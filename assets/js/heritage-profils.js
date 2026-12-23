@@ -25,6 +25,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART?.define) return;
@@ -259,7 +260,7 @@
         const picked = new Set(cur), blk = new Set(blk0); // profils cochés ; blocs de la fiche cochés (« b:show_…_block », « c:<id> »)
         const kiosk = document.body.classList.contains('is-kiosk');
         const dlg = document.createElement('dialog'); dlg.className = 'modal pf-dlg'; CHOOSER = dlg;
-        dlg.innerHTML = `<form method="dialog" class="pf-form"><div class="modal-head"><div><span class="eyebrow">CETTE PERSONNE ÉTAIT…</span><h2>🧩 Profils de ${esc(name || 'cette personne')}</h2><small class="muted">Coche ce qui la décrit ; tu pourras régler les sections de chacun.</small></div>${kiosk || !PF.pick ? '' : '<button type="button" class="link-button pf-set-link" data-pf-settings title="Réglages : les profils et blocs proposés ici, leur ordre, ceux cochés d’office sur une nouvelle fiche">⚙ Régler…</button>'}<button class="icon-button" type="button" data-pf-x aria-label="Fermer">×</button></div>
+        dlg.innerHTML = `<form method="dialog" class="pf-form"><div class="modal-head"><div><span class="eyebrow">CETTE PERSONNE ÉTAIT…</span><h2>🧩 Profils ${deNom(esc(name || 'cette personne'))}</h2><small class="muted">Coche ce qui la décrit ; tu pourras régler les sections de chacun.</small></div>${kiosk || !PF.pick ? '' : '<button type="button" class="link-button pf-set-link" data-pf-settings title="Réglages : les profils et blocs proposés ici, leur ordre, ceux cochés d’office sur une nouvelle fiche">⚙ Régler…</button>'}<button class="icon-button" type="button" data-pf-x aria-label="Fermer">×</button></div>
             <div class="pf-cbody"><input type="search" data-pf-q placeholder="Chercher un profil… (sportif, maire, médecin)" aria-label="Chercher un profil"><div class="pf-voc" data-pf-voc></div></div>
             <div class="modal-actions"><button type="button" class="button secondary" data-pf-create>＋ Créer mon propre profil…</button><span class="spacer"></span><button type="button" class="button secondary" data-pf-x>Annuler</button><button type="submit" class="button">Enregistrer</button></div></form>`;
         document.body.appendChild(dlg);

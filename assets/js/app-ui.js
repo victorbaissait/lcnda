@@ -1638,6 +1638,8 @@
         (root.matches?.('input[data-ui-date]') ? [root] : []).concat([...root.querySelectorAll('input[data-ui-date]')]).forEach(inp => { if (!inp.dataset.uiDone && !isOff(inp)) buildDate(inp, {calendar: inp.dataset.uiDate !== 'nocal'}); });
     }
     UI.scan = (root = document) => scan(root);
+    /** la page affichée dans #workspace : sa .page, sinon son premier grand bloc ; jamais un bandeau posé au-dessus (« Les réglages ont été rangés autrement »…) */
+    UI.pageTop = w => w?.querySelector(':scope > .page') || [...(w?.children || [])].find(c => /^(SECTION|ARTICLE|DIV)$/.test(c.tagName) && !c.matches('.lnv-annonce, .succ-fbanner')) || null;
     UI.enhance = el => enhanceOne(el);
     let queued = new Set(), timer = 0, since = 0;
     // une page qui bouge sans arrêt (horloge, widgets du tableau de bord) ne doit pas retarder les cases : au plus 300 ms d'attente

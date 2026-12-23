@@ -290,9 +290,9 @@ function ael_build_lines(PDO $pdo, PDO $tmp, string $site): array
     foreach ($fams as $f0) {
         $f = ['p1' => $shown($f0['p1']) ? $f0['p1'] : null, 'p2' => $shown($f0['p2']) ? $f0['p2'] : null, 'kids' => array_values(array_filter($f0['kids'], $shown))];
         $parents = array_values(array_filter([$f['p1'], $f['p2']]));
-        foreach ($f['kids'] as $k) { if ($parents) { $relOf[$k][] = ($incAll[$k]['gender'] ?? '') === 'female' ? 'fille de ' . implode(' et ', array_map($label, $parents)) : 'enfant de ' . implode(' et ', array_map($label, $parents)); } }
-        if ($f['p1'] && $f['p2']) { $relOf[$f['p1']][] = 'conjoint de ' . $label($f['p2']); $relOf[$f['p2']][] = 'conjoint de ' . $label($f['p1']); }
-        foreach ($parents as $pp) { foreach ($f['kids'] as $k) { $relOf[$pp][] = 'parent de ' . $label($k); } }
+        foreach ($f['kids'] as $k) { if ($parents) { $relOf[$k][] = ($incAll[$k]['gender'] ?? '') === 'female' ? 'fille ' . i18n_fr_de(implode(' et ', array_map($label, $parents))) : 'enfant ' . i18n_fr_de(implode(' et ', array_map($label, $parents))); } }
+        if ($f['p1'] && $f['p2']) { $relOf[$f['p1']][] = 'conjoint ' . i18n_fr_de($label($f['p2'])); $relOf[$f['p2']][] = 'conjoint ' . i18n_fr_de($label($f['p1'])); }
+        foreach ($parents as $pp) { foreach ($f['kids'] as $k) { $relOf[$pp][] = 'parent ' . i18n_fr_de($label($k)); } }
     }
     $personPayload = static function (int $id) use ($tmpPersons, $incEv, $incNotes, $incAll): array {
         $p = $tmpPersons[$id];
@@ -327,7 +327,7 @@ function ael_build_lines(PDO $pdo, PDO $tmp, string $site): array
             $c = $map[$k] ?? null; if (!$c || (!$a && !$b)) { continue; }
             $linked = false; foreach ($mineKids[$c] ?? [] as $pp) { if (($a && in_array($a, $pp, true)) || ($b && in_array($b, $pp, true))) { $linked = true; } }
             if ($linked || count($mineKids[$c] ?? []) > 0 && $a && $b) { continue; } // déjà des parents ailleurs : pas un deuxième jeu
-            $add('child', 'k|' . $pKey($k) . '|' . ($f['p1'] ? $pKey($f['p1']) : '') . '|' . ($f['p2'] ? $pKey($f['p2']) : ''), 'Lien : ' . $mText($c) . ' enfant de ' . implode(' et ', array_map($mText, array_filter([$a, $b]))),
+            $add('child', 'k|' . $pKey($k) . '|' . ($f['p1'] ? $pKey($f['p1']) : '') . '|' . ($f['p2'] ? $pKey($f['p2']) : ''), 'Lien : ' . $mText($c) . ' enfant ' . i18n_fr_de(implode(' et ', array_map($mText, array_filter([$a, $b])))),
                 ['child' => $c, 'a' => $a, 'b' => $b]);
         }
     }

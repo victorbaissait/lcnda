@@ -156,7 +156,7 @@ function srcm_link_target(PDO $pdo, string $type, int $id): array
             $m = $pdo->prepare('SELECT person_id FROM census_members WHERE census_id=? AND person_id IS NOT NULL ORDER BY is_primary DESC, ' . (srcm_has_col($pdo, 'census_members', 'role') ? "CASE role WHEN 'head' THEN 0 ELSE 1 END, " : '') . 'id'); $m->execute([$id]);
             $ids = array_map('intval', $m->fetchAll(PDO::FETCH_COLUMN));
             $head = $ids ? $person($ids[0]) : null;
-            return ['kind' => 'Recensement', 'label' => trim('Recensement ' . $c['year'] . ($c['place'] ? ', ' . $c['place'] : '') . ($head ? ' — foyer de ' . $name($head) : '') . (count($ids) > 1 ? ' (' . count($ids) . ' personnes)' : '')), 'person_id' => $ids[0] ?? 0, 'census_id' => $id];
+            return ['kind' => 'Recensement', 'label' => trim('Recensement ' . $c['year'] . ($c['place'] ? ', ' . $c['place'] : '') . ($head ? ' — foyer ' . i18n_fr_de($name($head)) : '') . (count($ids) > 1 ? ' (' . count($ids) . ' personnes)' : '')), 'person_id' => $ids[0] ?? 0, 'census_id' => $id];
         case 'note': // 📝 une note libre lue sur l'acte (« Saisir depuis l'acte », transcription d'actes)
             $s = $pdo->prepare('SELECT entity_type, entity_id, title FROM notes WHERE id=?'); $s->execute([$id]); $n = $s->fetch(PDO::FETCH_ASSOC);
             if (!$n) { return ['kind' => 'Note', 'label' => 'Note supprimée', 'person_id' => 0]; }
@@ -268,7 +268,7 @@ function srcm_ee(string $model, array $f): array
             break;
         case 'recensement':
             $entry = $j([$g('departement'), $g('commune'), 'Recensement de ' . ($g('annee') ?: '?'), $g('depot')], '. ');
-            $first = $j([$j([$place, 'recensement de ' . ($g('annee') ?: '?'), $g('quartier'), $g('page') !== '' ? 'p. ' . $g('page') : '', $g('qui') !== '' ? 'foyer de ' . $g('qui') : '']), $online !== '' ? $online . ($g('cote') !== '' ? ', cote ' . $g('cote') : '') . ($g('vue') !== '' ? ', vue ' . $g('vue') : '') : $where], ' ; ');
+            $first = $j([$j([$place, 'recensement de ' . ($g('annee') ?: '?'), $g('quartier'), $g('page') !== '' ? 'p. ' . $g('page') : '', $g('qui') !== '' ? 'foyer ' . i18n_fr_de($g('qui')) : '']), $online !== '' ? $online . ($g('cote') !== '' ? ', cote ' . $g('cote') : '') . ($g('vue') !== '' ? ', vue ' . $g('vue') : '') : $where], ' ; ');
             $next = $j([$g('commune'), 'recensement ' . ($g('annee') ?: '?'), $g('page') !== '' ? 'p. ' . $g('page') : '', $g('qui')]);
             break;
         case 'notaire':
@@ -277,8 +277,8 @@ function srcm_ee(string $model, array $f): array
             $next = $j([$g('acte'), $g('qui'), $g('date_acte')]);
             break;
         case 'militaire':
-            $entry = $j([$g('departement'), 'Registres matricules du recrutement militaire', $g('bureau') !== '' ? 'bureau de ' . $g('bureau') : '', $g('depot')], '. ');
-            $first = $j([$j(['registre matricule', 'classe ' . ($g('annee') ?: '?'), $g('bureau') !== '' ? 'bureau de ' . $g('bureau') : '', $g('acte') !== '' ? 'n° ' . $g('acte') : '', $g('qui')]), $online !== '' ? $online . ($g('cote') !== '' ? ', cote ' . $g('cote') : '') . ($g('vue') !== '' ? ', vue ' . $g('vue') : '') : $where], ' ; ');
+            $entry = $j([$g('departement'), 'Registres matricules du recrutement militaire', $g('bureau') !== '' ? 'bureau ' . i18n_fr_de($g('bureau')) : '', $g('depot')], '. ');
+            $first = $j([$j(['registre matricule', 'classe ' . ($g('annee') ?: '?'), $g('bureau') !== '' ? 'bureau ' . i18n_fr_de($g('bureau')) : '', $g('acte') !== '' ? 'n° ' . $g('acte') : '', $g('qui')]), $online !== '' ? $online . ($g('cote') !== '' ? ', cote ' . $g('cote') : '') . ($g('vue') !== '' ? ', vue ' . $g('vue') : '') : $where], ' ; ');
             $next = $j(['matricule ' . ($g('acte') ?: '?'), 'classe ' . ($g('annee') ?: '?'), $g('qui')]);
             break;
         case 'livre':

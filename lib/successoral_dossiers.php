@@ -896,7 +896,7 @@ function succ_move(PDO $pdo, array $d): array
     $token = bin2hex(random_bytes(12));
     $cache = DATA_DIR . '/cache/succ'; if (!is_dir($cache)) { @mkdir($cache, 0775, true); }
     file_put_contents($cache . '/move-' . $token . '.json', json_encode(['bundle' => $bundle, 'from' => $here, 'to' => $to, 'case_id' => $caseId], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
-    $line = 'Déplacé de ' . succ_gname($here) . ' vers ' . succ_gname($to) . ' le ' . succ_fr_date();
+    $line = 'Déplacé ' . i18n_fr_de(succ_gname($here)) . ' vers ' . succ_gname($to) . ' le ' . succ_fr_date();
     $target->beginTransaction();
     try {
         $files = new ArrayObject();

@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const key of ['exportPanels', 'afterExport']) ext[key] = ext[key] || [];
@@ -43,7 +44,7 @@
         const s = r.summary, n = s.living_hidden + s.living_first, t = (x, v) => esc(window.LCNDA_I18N ? window.LCNDA_I18N.t(x, v) : String(x).replace(/\{(\w+)\}/g, (_, k) => (v && k in v ? v[k] : `{${k}}`)));
         const line = (ico, txt) => `<li><span aria-hidden="true">${ico}</span> ${txt}</li>`;
         const items = [
-            line('👥', `<b>${plural(s.people, 'personne')}</b>${s.branches ? ` (${plural(s.branches, 'branche')})` : ' (toute la base)'}${r.root ? `, à partir de <b>${esc(r.root.name)}</b>` : ''}`),
+            line('👥', `<b>${plural(s.people, 'personne')}</b>${s.branches ? ` (${plural(s.branches, 'branche')})` : ' (toute la base)'}${r.root ? `, à partir ${deNom(`<b>${esc(r.root.name)}`)}</b>` : ''}`),
             line('📅', `${plural(s.events, 'événement')} et ${plural(s.families, 'famille')}`),
             st.photos ? line('📷', plural(s.photos, 'photo')) : '', st.docs ? line('📄', plural(s.docs, 'acte ou document', 'actes ou documents')) : '', st.notes ? line('📝', plural(s.notes, 'note')) : '',
             !st.recits ? '' : s.texts_off ? line('🔒', t('Aucun récit ni souvenir : tu as choisi que personne ne lise tes textes (Réglages → 👪 Site familial → « 💬 Commentaires » → ⚙️ Réglages avancés).')) : line('📖', t('Récits : {a} · souvenirs : {b}', {a: s.recits, b: s.souvenirs})),

@@ -337,8 +337,8 @@ function i36a_bio_generate(PDO $pdo, int $id, array $F, array $options): array
         $span = static fn($c) => $c['to_year'] && $c['to_year'] !== $c['from_year'] ? "de {$c['from_year']} à {$c['to_year']}" : "en {$c['from_year']}";
         $list = array_map(static fn($c) => '« ' . $c['title'] . ' » (' . $span($c) . ')', $ch);
         $para = $o['tone'] === 'child'
-            ? 'La vie de ' . $first . ' a eu ' . (count($ch) > 1 ? count($ch) . ' grands moments' : 'un grand moment') . ' : ' . bio_join($list) . '.'
-            : (count($ch) > 1 ? "La vie de $first se lit en " . count($ch) . ' chapitres : ' : "Un chapitre de la vie de $first : ") . bio_join($list) . '.';
+            ? 'La vie ' . i18n_fr_de($first) . ' a eu ' . (count($ch) > 1 ? count($ch) . ' grands moments' : 'un grand moment') . ' : ' . bio_join($list) . '.'
+            : (count($ch) > 1 ? "La vie " . i18n_fr_de($first) . " se lit en " . count($ch) . ' chapitres : ' : "Un chapitre de la vie " . i18n_fr_de($first) . " : ") . bio_join($list) . '.';
         $out['paragraphs'][] = $para;
         $parts = explode("\n\nNotes :\n", $out['text'], 2);
         $out['text'] = trim($parts[0] . "\n\n" . $para) . (isset($parts[1]) ? "\n\nNotes :\n" . $parts[1] : '');
@@ -363,7 +363,7 @@ function i36a_bio_child(array $F, array $o): array
     } elseif ($birth && $place($birth)) {
         $P[] = "$first est né$e " . $place($birth) . '.';
     } else {
-        $P[] = "Voici l’histoire de $first.";
+        $P[] = "Voici l’histoire " . i18n_fr_de($first) . ".";
     }
     $father = null; $mother = null;
     foreach ($F['parents'] as $q) { if (($q['gender'] ?? '') === 'female') { $mother = $q; } else { $father ??= $q; } }

@@ -579,7 +579,7 @@ function pa_import(PDO $pdo, array $data): array
     $imports[] = ['at' => date('c'), 'rid' => $r['rid'], 'created' => $created, 'updated' => $updated, 'prev_status' => $row['status']];
     $pdo->prepare("UPDATE photo_asks SET replies_json=?, imports_json=?, status='answered', updated_at=CURRENT_TIMESTAMP WHERE id=?")
         ->execute([json_encode(array_slice($replies, -50), JSON_UNESCAPED_UNICODE), json_encode(array_slice($imports, -20), JSON_UNESCAPED_UNICODE), (int) $row['id']]);
-    log_change($pdo, 'photo_ask', (int) $row['id'], 'update', 'Réponses de ' . $from . ' importées : ' . $row['title']);
+    log_change($pdo, 'photo_ask', (int) $row['id'], 'update', 'Réponses ' . i18n_fr_de($from) . ' importées : ' . $row['title']);
     return ['ok' => true, 'id' => (int) $row['id'], 'from' => $from, 'counts' => $counts, 'created' => $created, 'updated' => count($updated)];
 }
 

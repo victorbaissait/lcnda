@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const plural = (n, one, many) => (window.LCNDA_APP?.plural ? window.LCNDA_APP.plural(n, one, many) : `${n} ${n > 1 ? many || one + 's' : one}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -150,7 +151,7 @@
             const value = p => by === 'score' ? String(p.score) : by === 'century' ? (p.birth_year ? i18n('{n}e siècle', {n: roman(Math.ceil(p.birth_year / 100))}) : '') : by === 'gender' ? ({male: i18n('Homme'), female: i18n('Femme')}[p.gender] || i18n('Inconnu')) : str(p[by], 80);
             const s = io.spec(), detail = p => [p.birth ? `° ${String(p.birth).replace(/-00/g, '').slice(0, 10)}${p.birth_place ? ' ' + p.birth_place : ''}` : '', p.death ? `† ${String(p.death).replace(/-00/g, '').slice(0, 10)}` : ''].filter(Boolean).join(' · ');
             s.rows = r.rows.map(p => ({sosa: p.sosa, name: p.name, value: value(p), detail: detail(p)}));
-            s.cats = by === 'gender' ? ['Homme', 'Femme', 'Inconnu'].map(v => ({value: v, color: KNOWN[fold(v)]})) : []; s.o = {...s.o, gens: r.gens, scale: by === 'score' ? 'num' : 'cat', ...(by === 'score' ? {min: 0, max: 100, unit: '%', lowColor: '#f6d5d0', highColor: '#2e7d32'} : {min: '', max: '', unit: ''}), title: `Ascendance de ${r.root_name} — ${pane.querySelector('[data-gn="by"]').selectedOptions[0].textContent.replace(/\s*\(.*$/, '').toLowerCase()}`};
+            s.cats = by === 'gender' ? ['Homme', 'Femme', 'Inconnu'].map(v => ({value: v, color: KNOWN[fold(v)]})) : []; s.o = {...s.o, gens: r.gens, scale: by === 'score' ? 'num' : 'cat', ...(by === 'score' ? {min: 0, max: 100, unit: '%', lowColor: '#f6d5d0', highColor: '#2e7d32'} : {min: '', max: '', unit: ''}), title: `Ascendance ${deNom(r.root_name)} — ${pane.querySelector('[data-gn="by"]').selectedOptions[0].textContent.replace(/\s*\(.*$/, '').toLowerCase()}`};
             io.apply(s); return i18n('{n} ancêtres pris dans l’app.', {n: r.rows.length});
         }),
     };
@@ -225,7 +226,7 @@
             const label = new Map(r.nodes.map(n => [n.id, count.get(n.name) > 1 ? `${n.name} (${n.year || 'n° ' + n.id})` : n.name]));
             const used = new Set(); label.forEach((v, k) => { let x = v; if (used.has(x)) x = `${v} · n° ${k}`; used.add(x); label.set(k, x); });
             const s = io.spec(); s.rows = r.nodes.map(n => ({name: label.get(n.id), parent: n.parent ? label.get(n.parent) || '' : '', value: ''}));
-            s.o = {...s.o, sizeBy: 'desc', depth: Number(val(pane, 'gens')), title: `Descendance de ${r.nodes[0].name}`};
+            s.o = {...s.o, sizeBy: 'desc', depth: Number(val(pane, 'gens')), title: `Descendance ${deNom(r.nodes[0].name)}`};
             io.apply(s); return r.truncated ? i18n('{n} personnes prises dans l’app (les 3 000 premières).', {n: r.nodes.length}) : i18n('{n} personnes prises dans l’app.', {n: r.nodes.length});
         }),
     };

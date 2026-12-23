@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender; if (!R?.KINDS) return;
@@ -655,7 +656,7 @@
             const r = await getF({what: 'implexe', root: rootOf(pane), gens: val(pane, 'gens')});
             if (!r.rows?.length) throw new Error('Aucun ancêtre trouvé pour cette personne.');
             const s = io.spec(); s.rows = r.rows.map(x => ({gen: String(x.gen), theo: x.theo, found: String(x.found), distinct: String(x.distinct), ids: x.ids}));
-            titleIf(s, K.faimplexe.sample(), `Implexe de ${r.root_name}`); io.apply(s);
+            titleIf(s, K.faimplexe.sample(), `Implexe ${deNom(r.root_name)}`); io.apply(s);
             return r.truncated ? i18n('{n} générations prises dans ta base (arrêt à 250 000 places).', {n: r.rows.length}) : i18n('{n} générations prises dans ta base.', {n: r.rows.length});
         }),
     };

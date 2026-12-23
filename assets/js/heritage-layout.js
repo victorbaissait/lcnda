@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const A = () => window.LCNDA_APP;
@@ -678,7 +679,7 @@
         const data = await fam(kind === 'cousinade' || kind === 'chronicle' ? 'descendants' : photosOf === 'family' && kind === 'gallery' ? 'both' : 'ancestors', kind === 'cousinade' ? gens : kind === 'chronicle' || (kind === 'gallery' && photosOf === 'family') ? 2 : 1);
         const p = (data.persons || []).find(x => Number(x.id) === Number(root)) || data.persons?.[0];
         if (!p) throw new Error('Personne introuvable (ou cachée à l’export).');
-        doc.title = title || {bio: `Vie de ${p.name}`, tree2: `L’arbre de ${p.name}`, gallery: `Album de ${p.name}`, chronicle: 'Livret de famille', cousinade: `Cousinade des descendants de ${p.name}`}[kind];
+        doc.title = title || {bio: `Vie ${deNom(p.name)}`, tree2: `L’arbre ${deNom(p.name)}`, gallery: `Album ${deNom(p.name)}`, chronicle: 'Livret de famille', cousinade: `Cousinade des descendants ${deNom(p.name)}`}[kind];
         const cover = (sub) => doc.pages.push({id: nid('p'), master: 'B', items: coverItems(doc, th, {title: doc.title, subtitle: sub, author, photo: p.portrait_full || p.portrait ? `media/${p.portrait_full || p.portrait}` : (p.photos?.[0] ? `media/${p.photos[0].full || p.photos[0].file}` : '')})});
         if (kind === 'bio') {
             cover(p.life);
@@ -699,7 +700,7 @@
         } else if (kind === 'tree2') {
             { const {pg, b} = page(); pg.items.push(textItem({x: b.x, y: b.y + b.h * 0.35, w: b.w, h: 30, html: `<p data-ps="ps-title">${esc(doc.title)}</p><p data-ps="ps-subtitle">${esc(A().plural(clamp(gens, 2, 6), 'génération'))}</p>`, name: 'Titre'})); }
             const L = page(), R = page();
-            L.pg.items.push(head(L.b, `Les ancêtres de ${p.name}`));
+            L.pg.items.push(head(L.b, `Les ancêtres ${deNom(p.name)}`));
             await treePage({root: p.id, mode: 'asc', gens: clamp(gens, 2, 6), style: 'classic', photos: true, dates: true, places: false}, L.b, L.pg, R);
         } else if (kind === 'gallery') {
             const seen = new Set(), photos = []; (data.persons || []).forEach(x => (x.photos || []).forEach(m => { const k = m.id || m.full; if (!seen.has(k)) { seen.add(k); photos.push(m); } }));
@@ -2663,7 +2664,7 @@
         const pad = 8, w = r1(maxX - minX + pad * 2), h = r1(maxY - minY + pad * 2);
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="${esc(F)}, serif"><defs>${defs.join('')}</defs><g transform="translate(${r1(pad - minX)},${r1(pad - minY)})">${out.join('')}</g></svg>`;
         const kind = {asc: 'Ascendance', desc: 'Descendance', both: 'Arbre', fan: 'Éventail'}[cfg.mode] || 'Arbre';
-        return {svg, w, h, name: `${kind} de ${data.root?.name || 'la personne'}`, count: new Set(people.filter(Boolean).map(p => p.id)).size};
+        return {svg, w, h, name: `${kind} ${deNom(data.root?.name || 'la personne')}`, count: new Set(people.filter(Boolean).map(p => p.id)).size};
     }
     /* ═════════════ 📱 ePub (EPUB 3) : fabriqué dans le navigateur, un petit ZIP (« stored », ou deflate si le navigateur sait) ═════════════ */
     /** files : [{name, data (Uint8Array ou texte), store}] → Blob ZIP (le premier fichier tel quel : le « mimetype » de l'ePub) */

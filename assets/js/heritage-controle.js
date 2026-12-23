@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
     const A = () => window.LCNDA_APP;
@@ -404,7 +405,7 @@
         const pct = Math.round(100 * (oneIdx + 1) / oneQueue.length);
         const fam = a.people.map(id => {
             const p = DATA.people[id], mine = (a.dates || []).filter(d => Number(d.person_id) === Number(id) && d.event_id);
-            return `<div class="ctl-one-person${mine.length ? ' is-hot' : ''}">${personChip(p)}<div class="ctl-one-dates">${mine.length ? mine.map(d => `<label class="ctl-one-date"><span>${esc(d.label)}</span><input data-ui-date="nocal" data-ctl-date="${Number(d.event_id)}" value="${esc(d.text)}" data-was="${esc(d.text)}" aria-label="${esc(d.label)} de ${esc(nm(p))}"></label>`).join('') : `<small class="muted">${esc([p?.birth ? '° ' + p.birth : '', p?.death ? '† ' + p.death : ''].filter(Boolean).join(' · '))}</small>`}</div></div>`;
+            return `<div class="ctl-one-person${mine.length ? ' is-hot' : ''}">${personChip(p)}<div class="ctl-one-dates">${mine.length ? mine.map(d => `<label class="ctl-one-date"><span>${esc(d.label)}</span><input data-ui-date="nocal" data-ctl-date="${Number(d.event_id)}" value="${esc(d.text)}" data-was="${esc(d.text)}" aria-label="${esc(d.label)} ${deNom(esc(nm(p)))}"></label>`).join('') : `<small class="muted">${esc([p?.birth ? '° ' + p.birth : '', p?.death ? '† ' + p.death : ''].filter(Boolean).join(' · '))}</small>`}</div></div>`;
         }).join('') + (a.place ? `<div class="ctl-one-person">${placeChip(a.place)}</div>` : '');
         ws.innerHTML = `<section class="page ctl-page ctl-one">${UI().pageHeader({title: 'Une à une', icon: '▶', attrs: 'data-ph-title', help: 'Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite.',
             primary: '<button type="button" class="button secondary" data-ctl-list-back>☰ ' + i18n('Liste') + '</button>', actions: ['<button type="button" class="icon-button" data-ctl-one-close aria-label="Fermer" title="Fermer (Échap)">×</button>']})}

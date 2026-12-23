@@ -154,7 +154,7 @@ function cpb_degree_text(array $f, mixed $v): string
         if ($law !== 'canon') { $deg[] = $o['civil'] . 'e degré civil'; }
         if ($law !== 'civil') { $deg[] = $o['canon'] . 'e degré canonique'; }
     }
-    return $nb . ' est ' . $o['label'] . ' de ' . $na . ($deg ? ' (' . implode(', ', $deg) . ')' : '');
+    return $nb . ' est ' . $o['label'] . ' ' . i18n_fr_de($na) . ($deg ? ' (' . implode(', ', $deg) . ')' : '');
 }
 
 /** le chemin le plus court de a à b : [[id, lien vers le suivant]…] ; par l'ancêtre commun le plus proche, sinon (alliances) par parents, enfants et conjoints */
@@ -349,7 +349,7 @@ function cpb_placeat_calc(string $place, ?array $pt, string $date): array
         if (!function_exists('cp_mod_label') && is_file(__DIR__ . '/cartes_plus.php')) { require_once __DIR__ . '/cartes_plus.php'; }
         $mod = ''; $kept = '';
         foreach ($idx['out'][$code][$last[1]] ?? [] as [$m, $cap, $lap, $tap]) { $mod = function_exists('cp_mod_label') ? cp_mod_label((int) $m) : ''; if (in_array($tap, ['COMD', 'COMA'], true) && $cap === $code) { $kept = $tap === 'COMD' ? 'commune déléguée' : 'commune associée'; } }
-        $lines[] = ['Changement', trim(($kept !== '' ? $last[2] . ' : ' . $kept . ' de ' . $nowName : $last[2] . ' → ' . $nowName) . ', le ' . ch_date_fr($last[1]) . ($mod !== '' ? ' (' . $mod . ')' : '')), $i];
+        $lines[] = ['Changement', trim(($kept !== '' ? $last[2] . ' : ' . $kept . ' ' . i18n_fr_de($nowName) : $last[2] . ' → ' . $nowName) . ', le ' . ch_date_fr($last[1]) . ($mod !== '' ? ' (' . $mod . ')' : '')), $i];
     } elseif ($last && count($rows) > 1 && $rows[count($rows) - 2][2] !== $nowName) {
         $lines[] = ['Changement', $rows[count($rows) - 2][2] . ' → ' . $nowName . ', le ' . ch_date_fr($last[0]) . ' (changement de nom)', $i];
     }

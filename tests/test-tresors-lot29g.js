@@ -163,7 +163,7 @@ const LEAK = /\bLéa\b|Léonie|Hortense|\b1993\b/;
             await open('affiche-lien'); await p.waitForSelector('[data-al-term]');
             assert.equal(await p.$eval('[data-tr-page] [name=b]', e => e.value), '1016', 'par défaut, un cousin');
             assert.match(await p.$eval('[data-al-term]', e => e.textContent), /Henri VALOMBRE est cousin germain de Jean MAZAUD/);
-            assert.match(await p.$eval('[data-al-why]', e => e.textContent), /descendent tous deux de Antoine LACOMBE et Rose DURAND/);
+            assert.match(await p.$eval('[data-al-why]', e => e.textContent), /descendent tous deux d’Antoine LACOMBE et Rose DURAND/);
             assert.match(await p.$eval('[data-al-why]', e => e.textContent), /parents au 4e degré/);
             assert.match(await svgText(), /Notre lien/); assert.match(await svgText(), /Marie Jeanne LACOMBE/);
             await pick('[name=b]', 1010); await p.fill('[data-tr-page] [name=lb]', 'Ma petite Lou'); await sleep(900);

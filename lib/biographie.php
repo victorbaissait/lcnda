@@ -242,7 +242,7 @@ function bio_write(array $F, array $o): array
     $parentTxt = '';
     if ($F['parents']) {
         $ps = array_map(static fn($q) => bio_name($q) . $jobOf($q), $F['parents']);
-        $parentTxt = ($f ? 'fille' : ($m ? 'fils' : 'enfant')) . ' de ' . (count($ps) > 1 ? $ps[0] . ($jobOf($F['parents'][0]) !== '' ? ',' : '') . ' et de ' . $ps[1] : $ps[0]);
+        $parentTxt = ($f ? 'fille' : ($m ? 'fils' : 'enfant')) . ' ' . i18n_fr_de($ps[0]) . (count($ps) > 1 ? ($jobOf($F['parents'][0]) !== '' ? ',' : '') . ' et ' . i18n_fr_de($ps[1]) : '');
     }
     if ($birth && (trim((string) $birth['date_text']) !== '' || $birth['year'] || $birth['place_name'])) {
         $when = bio_when($birth['date_text'], $birth['year']); $where = bio_place($birth);
@@ -261,7 +261,7 @@ function bio_write(array $F, array $o): array
     } elseif ($bapt && !$P1) {
         $P1[] = $lk($bapt) . "$full est baptisé$e " . trim(bio_when($bapt['date_text'], $bapt['year']) . ' ' . bio_place($bapt)) . '.';
     }
-    if (!$P1) { $P1[] = $warm ? "Voici ce que l’on sait de $full." : "La naissance de $full n’est pas encore notée dans la fiche."; }
+    if (!$P1) { $P1[] = $warm ? "Voici ce que l’on sait " . i18n_fr_de($full) . "." : "La naissance " . i18n_fr_de($full) . " n’est pas encore notée dans la fiche."; }
     if ($long && $F['siblings'] > 0) { $P1[] = ($F['siblings'] === 1 ? "$il a un frère ou une sœur dans la base." : "$il a {$F['siblings']} frères et sœurs dans la base."); }
 
     // ── 2. métiers ──

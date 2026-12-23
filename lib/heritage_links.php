@@ -869,7 +869,7 @@ function languages_overview(PDO $pdo): array
             $next = [];
             foreach (h_children($pdo, $level) as $child) {
                 if (isset($speakers[$lang][$child]) || isset($blocked[$child])) { continue; }
-                $speakers[$lang][$child] = ['how' => 'hérité de ' . $d['person_name'], 'certainty' => $d['certainty']];
+                $speakers[$lang][$child] = ['how' => 'hérité ' . i18n_fr_de($d['person_name']), 'certainty' => $d['certainty']];
                 if (empty($own[$child])) { $next[] = $child; }
             }
             $level = $next; $depth++;
@@ -916,12 +916,12 @@ function person_mentions(PDO $pdo, int $personId): array
     foreach ($s->fetchAll() as $r) {
         $owner = $r['entity_type'] === 'person' ? (int) $r['entity_id'] : ($r['entity_type'] === 'event' ? (int) $pdo->query('SELECT person_id FROM events WHERE id=' . (int) $r['entity_id'])->fetchColumn() : 0);
         if ($owner === $personId) { continue; }
-        $out[] = ['kind' => 'note', 'label' => 'Note' . ($r['title'] ? ' « ' . $r['title'] . ' »' : '') . ($owner ? ' de ' . question_person_name($pdo, $owner) : ''), 'person_id' => $owner ?: null, 'snippet' => $snip((string) $r['body'])];
+        $out[] = ['kind' => 'note', 'label' => 'Note' . ($r['title'] ? ' « ' . $r['title'] . ' »' : '') . ($owner ? ' ' . i18n_fr_de(question_person_name($pdo, $owner)) : ''), 'person_id' => $owner ?: null, 'snippet' => $snip((string) $r['body'])];
     }
     $s = $pdo->prepare('SELECT id, title, transcription FROM media WHERE transcription LIKE ?'); $s->execute([$needle]);
     foreach ($s->fetchAll() as $r) { $out[] = ['kind' => 'transcription', 'label' => 'Transcription « ' . ($r['title'] ?: 'sans titre') . ' »', 'media_id' => (int) $r['id'], 'snippet' => $snip((string) $r['transcription'])]; }
     $s = $pdo->prepare("SELECT e.id, e.person_id, e.description, t.label FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.description LIKE ? AND COALESCE(e.person_id,0)<>?"); $s->execute([$needle, $personId]);
-    foreach ($s->fetchAll() as $r) { $out[] = ['kind' => 'event', 'label' => $r['label'] . ($r['person_id'] ? ' de ' . question_person_name($pdo, (int) $r['person_id']) : ''), 'person_id' => $r['person_id'] ? (int) $r['person_id'] : null, 'snippet' => $snip((string) $r['description'])]; }
+    foreach ($s->fetchAll() as $r) { $out[] = ['kind' => 'event', 'label' => $r['label'] . ($r['person_id'] ? ' ' . i18n_fr_de(question_person_name($pdo, (int) $r['person_id'])) : ''), 'person_id' => $r['person_id'] ? (int) $r['person_id'] : null, 'snippet' => $snip((string) $r['description'])]; }
     $s = $pdo->prepare("SELECT id, title, person_id, question, known_facts, documents FROM investigations WHERE question LIKE ? OR known_facts LIKE ? OR documents LIKE ?"); $s->execute([$needle, $needle, $needle]);
     foreach ($s->fetchAll() as $r) { $out[] = ['kind' => 'investigation', 'label' => 'Enquête « ' . $r['title'] . ' »', 'investigation_id' => (int) $r['id'], 'snippet' => $snip($r['question'] . ' ' . $r['known_facts'] . ' ' . $r['documents'])]; }
     $s = $pdo->prepare("SELECT id, title, notes FROM investigation_items WHERE notes LIKE ?"); $s->execute([$needle]);

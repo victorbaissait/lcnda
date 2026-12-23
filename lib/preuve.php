@@ -143,8 +143,8 @@ function preuve_default_question(PDO $pdo, string $subject, int $pid, int $rid, 
     return match ($subject) {
         'parent' => $r ? "{$pn} est-{$il} bien " . preuve_child_word($p['gender'] ?? '') . ' ' . preuve_de($r['name']) . ' ?' : 'Qui sont les parents ' . preuve_de($pn) . ' ?',
         'couple' => $r ? "{$pn} et {$r['name']} formaient-ils bien un couple ?" : "Avec qui {$pn} était-{$il} en couple ?",
-        'date' => $ev ? "La date de " . mb_strtolower((string) $ev['label']) . " de {$pn} (" . ($ev['date_text'] ?: 'sans date') . ') est-elle juste ?' : "Cette date est-elle juste pour {$pn} ?",
-        'place' => $ev ? "Le lieu de " . mb_strtolower((string) $ev['label']) . " de {$pn} (" . ($ev['place'] ?: 'sans lieu') . ') est-il juste ?' : "Ce lieu est-il juste pour {$pn} ?",
+        'date' => $ev ? "La date de " . mb_strtolower((string) $ev['label']) . " " . i18n_fr_de($pn) . " (" . ($ev['date_text'] ?: 'sans date') . ') est-elle juste ?' : "Cette date est-elle juste pour {$pn} ?",
+        'place' => $ev ? "Le lieu de " . mb_strtolower((string) $ev['label']) . " " . i18n_fr_de($pn) . " (" . ($ev['place'] ?: 'sans lieu') . ') est-il juste ?' : "Ce lieu est-il juste pour {$pn} ?",
         'identity' => $r ? "{$pn} et {$r['name']} sont-ils la même personne ?" : "{$pn} est-{$il} bien la personne de cet acte ?",
         default => "Ce fait sur {$pn} est-il juste ?",
     };
@@ -817,7 +817,7 @@ function picker_citations(PDO $pdo, string $q, int $offset, int $limit, ?array $
     $items = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $who = $r['entity_type'] === 'person' ? $r['p_name'] : ($r['ep_name'] !== '' ? $r['ep_name'] : trim($r['f1_name'] . ($r['f2_name'] !== '' ? ' et ' . $r['f2_name'] : '')));
-        $on = $r['entity_type'] === 'person' ? 'fiche de ' . $who : ($r['entity_type'] === 'family' ? 'famille ' . $who : mb_strtolower((string) ($r['ev_label'] ?: 'événement')) . ' de ' . $who . ($r['date_text'] ? ' (' . $r['date_text'] . ')' : ''));
+        $on = $r['entity_type'] === 'person' ? 'fiche ' . i18n_fr_de($who) : ($r['entity_type'] === 'family' ? 'famille ' . $who : mb_strtolower((string) ($r['ev_label'] ?: 'événement')) . ' ' . i18n_fr_de($who) . ($r['date_text'] ? ' (' . $r['date_text'] . ')' : ''));
         $q2 = trim((string) $r['quality']);
         $items[] = ['kind' => 'citation', 'id' => (int) $r['id'], 'title' => (trim((string) $r['title']) ?: 'Source sans titre') . (trim((string) $r['page']) !== '' ? ' — ' . trim((string) $r['page']) : ''),
             'meta' => 'Citée sur : ' . $on, 'badge' => isset($quay[$q2]) ? 'Qualité ' . $q2 : '', 'badge_style' => '', 'group' => 'citation', 'icon' => '🔖', 'short' => $who, 'quay' => $q2];

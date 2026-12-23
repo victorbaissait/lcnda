@@ -81,7 +81,7 @@ echo 'ok';`);
             const f = q('SELECT celeb_q, hops, label FROM pcel_found ORDER BY hops');
             assert.deepStrictEqual(f.map(x => [x.celeb_q, x.hops]), [['Q9000012', 2], ['Q9000100', 3]]);
         });
-        await t('celeb_person (Jan) : « Parent éloigné de Armand Mazaud, 3 degrés » — 1 lien dans l’arbre, 2 dans Wikidata, chaque maillon sourcé', async () => {
+        await t('celeb_person (Jan) : « Parent éloigné d’Armand Mazaud, 3 degrés » — 1 lien dans l’arbre, 2 dans Wikidata, chaque maillon sourcé', async () => {
             const r = await api('celeb_person', {id: 1});
             const a = r.results[0];
             assert.strictEqual(a.label, 'Armand Mazaud'); assert.strictEqual(a.degrees, 3); assert.strictEqual(a.by_marriage, false);
@@ -147,7 +147,7 @@ echo 'ok';`);
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'data_celebres'; A.setModule('listes'); });
             await p.waitForSelector('[data-pc-results] .pc-row', {timeout: 20000});
             const txt = await p.textContent('.pc-page');
-            assert.match(txt, /Parent éloigné de Armand Mazaud, 3 degrés/); assert.match(txt, /Allié\(e\) de Célestin Lacombe, 4 degrés/);
+            assert.match(txt, /Parent éloigné d’Armand Mazaud, 3 degrés/); assert.match(txt, /Allié\(e\) de Célestin Lacombe, 4 degrés/);
             assert.match(txt, /à vérifier : ces arbres sont collaboratifs/i); assert.match(txt, /CC0 1\.0/);
             assert.ok(await p.$$eval('.pc-page a[target="_blank"][rel*="noopener"]', a => a.some(x => /wikidata\.org\/wiki\/Q9000002#P22/.test(x.href))));
             assert.match(await p.textContent('[data-pc-props]'), /Maria LACOMBE/);
@@ -158,11 +158,11 @@ echo 'ok';`);
             await undo(/Fiche reliée à Wikidata/); await sleep(800);
             assert.strictEqual(q('SELECT wikidata_id FROM persons WHERE id=3')[0].wikidata_id, '');
         });
-        await t('la fiche de Jan : « ⭐ Parent éloigné de Armand Mazaud, 3 degrés », le chemin dépliable, « à vérifier »', async () => {
+        await t('la fiche de Jan : « ⭐ Parent éloigné d’Armand Mazaud, 3 degrés », le chemin dépliable, « à vérifier »', async () => {
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
             await p.waitForSelector('[data-pc-person-block="1"] .pc-result', {timeout: 20000});
             const txt = await p.textContent('[data-pc-person-block="1"]');
-            assert.match(txt, /⭐ Parent éloigné de Armand Mazaud, 3 degrés/); assert.match(txt, /son père/); assert.match(txt, /son fils/); assert.match(txt, /Wikidata \(P22\)/); assert.match(txt, /collaboratifs/);
+            assert.match(txt, /⭐ Parent éloigné d’Armand Mazaud, 3 degrés/); assert.match(txt, /son père/); assert.match(txt, /son fils/); assert.match(txt, /Wikidata \(P22\)/); assert.match(txt, /collaboratifs/);
         });
         await t('WikiTree allumé (Réglages) : la fiche de Pieter montre le chemin WikiTree et « 🌲 Chercher dans WikiTree »', async () => {
             await p.evaluate(() => localStorage.setItem('genealogie-parents-celebres', JSON.stringify({wikitree: true})));

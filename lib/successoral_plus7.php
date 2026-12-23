@@ -76,7 +76,7 @@ function succ_p7_id_set(PDO $pdo, array $d): array
     if ($entry === null) { unset($ids[(string) $pid]); }
     else {
         $due = date('Y-m-d', strtotime($entry['expire'] . ' -' . $entry['warn'] . ' days'));
-        $label = mb_substr('🪪 Pièce d’identité de ' . $entry['name'] . ' : expire le ' . succ_p7_fr_date($entry['expire']) . ' — à faire renouveler', 0, 300);
+        $label = mb_substr('🪪 Pièce d’identité ' . i18n_fr_de($entry['name']) . ' : expire le ' . succ_p7_fr_date($entry['expire']) . ' — à faire renouveler', 0, 300);
         $pdo->prepare("INSERT INTO succ_deadlines(case_id, due, label, kind) VALUES(?,?,?,'autre')")->execute([$cid, $due, $label]);
         $entry['dl'] = (int) $pdo->lastInsertId();
         $ids[(string) $pid] = $entry;
@@ -203,7 +203,7 @@ function succ_p7_merge(PDO $pdo, array $d): array
     }
     $m['notes'] = succ_p7_notes_clean($notes); succ_p7_meta_put($pdo, $cid, $m);
     $added = count($ids['deadlines']) + count($ids['p4']) + count($ids['notes']);
-    succ_journal($pdo, $cid, 'other', '🤝 Fichier de ' . $by . ' fusionné : ' . $added . ' ajout(s), ' . $dup . ' doublon(s) écarté(s)');
+    succ_journal($pdo, $cid, 'other', '🤝 Fichier ' . i18n_fr_de($by) . ' fusionné : ' . $added . ' ajout(s), ' . $dup . ' doublon(s) écarté(s)');
     return ['ids' => $ids, 'added' => $added, 'dup' => $dup];
 }
 function succ_p7_merge_undo(PDO $pdo, array $d): array

@@ -5384,7 +5384,7 @@ function graph_network_data(PDO $pdo, string $kind, int $personId): never
         foreach ($stmt->fetchAll() as $row) {
             $target = $addPerson($row, 'Témoin / parrain / marraine');
             $role = trim((string)$row['note']);
-            $role = $role !== '' ? $role : 'Témoin de '.$row['event_label'];
+            $role = $role !== '' ? $role : 'Témoin '.i18n_fr_de($row['event_label']);
             $key = 'p'.$personId.'|'.$target.'|'.$role;
             $links[$key] = ($links[$key] ?? 0) + 1;
         }
@@ -5398,7 +5398,7 @@ function graph_network_data(PDO $pdo, string $kind, int $personId): never
             if (!(int)$row['owner_id'] || (int)$row['owner_id'] === $personId) continue;
             $target = $addPerson(['id'=>$row['owner_id'],'first_name'=>$row['owner_first_name'],'last_name'=>$row['owner_last_name']], 'Personne pour laquelle il ou elle témoigne');
             $role = trim((string)$row['note']);
-            $role = $role !== '' ? $role : 'Témoin de '.$row['event_label'];
+            $role = $role !== '' ? $role : 'Témoin '.i18n_fr_de($row['event_label']);
             $key = 'p'.$personId.'|'.$target.'|'.$role;
             $links[$key] = ($links[$key] ?? 0) + 1;
         }
@@ -7038,8 +7038,8 @@ function compute_issues(PDO $pdo): array
         $age=(int)$r['child_birth']-(int)$r['parent_birth'];
         // Même clé qu'avant : une exception déjà mémorisée reste valable.
         $issues[]=$age<=0
-            ?['key'=>"young-parent:{$r['parent_id']}:{$r['child_id']}",'severity'=>'error','person_id'=>(int)$r['parent_id'],'title'=>'Parent né après son enfant','detail'=>"{$r['parent_name']} (né en {$r['parent_birth']}) est indiqué comme parent de {$r['child_name']} (né en {$r['child_birth']}) : date ou filiation à vérifier."]
-            :['key'=>"young-parent:{$r['parent_id']}:{$r['child_id']}",'severity'=>'warning','person_id'=>(int)$r['parent_id'],'title'=>'Âge parental improbable','detail'=>"{$r['parent_name']} aurait {$age} ".($age>1?'ans':'an')." à la naissance de {$r['child_name']}."];
+            ?['key'=>"young-parent:{$r['parent_id']}:{$r['child_id']}",'severity'=>'error','person_id'=>(int)$r['parent_id'],'title'=>'Parent né après son enfant','detail'=>"{$r['parent_name']} (né en {$r['parent_birth']}) est indiqué comme parent " . i18n_fr_de($r['child_name']) . " (né en {$r['child_birth']}) : date ou filiation à vérifier."]
+            :['key'=>"young-parent:{$r['parent_id']}:{$r['child_id']}",'severity'=>'warning','person_id'=>(int)$r['parent_id'],'title'=>'Âge parental improbable','detail'=>"{$r['parent_name']} aurait {$age} ".($age>1?'ans':'an')." à la naissance " . i18n_fr_de($r['child_name']) . "."];
     }
     $afterDeath=$pdo->query("SELECT c.id child_id,trim(c.first_name||' '||c.last_name) child_name,cb.year child_birth,p.id parent_id,trim(p.first_name||' '||p.last_name) parent_name,pd.year parent_death
       FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons c ON c.id=fc.child_id
@@ -7047,7 +7047,7 @@ function compute_issues(PDO $pdo): array
       JOIN events cb ON cb.person_id=c.id AND cb.event_type_id IN (SELECT id FROM event_types WHERE gedcom_tag='BIRT')
       JOIN events pd ON pd.person_id=p.id AND pd.event_type_id IN (SELECT id FROM event_types WHERE gedcom_tag='DEAT')
       WHERE cb.year IS NOT NULL AND pd.year IS NOT NULL AND cb.year>pd.year+1 LIMIT 500")->fetchAll();
-    foreach($afterDeath as $r)$issues[]=['key'=>"child-after-parent-death:{$r['parent_id']}:{$r['child_id']}",'severity'=>'error','person_id'=>(int)$r['parent_id'],'title'=>'Enfant né après le décès du parent','detail'=>"{$r['child_name']} naît en {$r['child_birth']}, après le décès de {$r['parent_name']} en {$r['parent_death']}."];
+    foreach($afterDeath as $r)$issues[]=['key'=>"child-after-parent-death:{$r['parent_id']}:{$r['child_id']}",'severity'=>'error','person_id'=>(int)$r['parent_id'],'title'=>'Enfant né après le décès du parent','detail'=>"{$r['child_name']} naît en {$r['child_birth']}, après le décès " . i18n_fr_de($r['parent_name']) . " en {$r['parent_death']}."];
     $marriageAfterDeath=$pdo->query("SELECT e.id event_id,e.year marriage_year,p.id person_id,trim(p.first_name||' '||p.last_name) person_name,d.year death_year
       FROM events e JOIN families f ON f.id=e.family_id JOIN persons p ON p.id=f.partner1_id OR p.id=f.partner2_id
       JOIN events d ON d.person_id=p.id AND d.event_type_id IN (SELECT id FROM event_types WHERE gedcom_tag='DEAT')
@@ -7144,7 +7144,7 @@ function date_check_issues(PDO $pdo): array
         foreach ([(int) $r['partner1_id'], (int) $r['partner2_id']] as $id) {
             $p = $who[$id] ?? null; if (!$p || $p['b'] === null) { continue; }
             $age = $c['b'] - $p['b']; $max = $p['g'] === 'female' ? 55 : ($p['g'] === 'male' ? 85 : 0);
-            if ($max && $age > $max) { $issues[] = ['key' => "old-parent:{$id}:{$r['child_id']}", 'severity' => 'warning', 'person_id' => $id, 'title' => $p['g'] === 'female' ? 'Mère de plus de 55 ans' : 'Père de plus de 85 ans', 'detail' => "{$p['n']} aurait {$age} ans à la naissance de {$c['n']} ({$c['b']})."]; }
+            if ($max && $age > $max) { $issues[] = ['key' => "old-parent:{$id}:{$r['child_id']}", 'severity' => 'warning', 'person_id' => $id, 'title' => $p['g'] === 'female' ? 'Mère de plus de 55 ans' : 'Père de plus de 85 ans', 'detail' => "{$p['n']} aurait {$age} ans à la naissance " . i18n_fr_de($c['n']) . " ({$c['b']})."]; }
         }
     }
     return $issues;
@@ -11978,7 +11978,7 @@ function set_person_lock(PDO $pdo,array $data): array
     if(!$before)throw new RuntimeException('Personne introuvable');
     $pdo->prepare('UPDATE persons SET is_locked=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$locked,$id]);
     $stmt->execute([$id]);$after=$stmt->fetch();
-    log_change($pdo,'person',$id,$locked?'lock':'unlock',($locked?'Verrouillage':'Déverrouillage').' de '.full_name($after),$before,$after);
+    log_change($pdo,'person',$id,$locked?'lock':'unlock',($locked?'Verrouillage':'Déverrouillage').' '.i18n_fr_de(full_name($after)),$before,$after);
     return ['id'=>$id,'is_locked'=>$locked];
 }
 
@@ -12033,7 +12033,7 @@ function event_label_by_id(PDO $pdo, int $eventId): string
     if(!$e)return 'un événement';
     $what=trim((string)($e['label']??''))?:'Événement';
     $who=!empty($e['person_id'])?person_label_by_id($pdo,(int)$e['person_id']):(!empty($e['family_id'])?family_couple_label($pdo,(int)$e['family_id']):'');
-    return $who!==''?$what.' de '.$who:$what;
+    return $who!==''?$what.' '.i18n_fr_de($who):$what;
 }
 
 /** « Louis MAZAUD et Anne LACOMBE » : un couple par ses noms (pour le journal et ⌘Z), jamais « famille #N ». */
@@ -12616,14 +12616,14 @@ function add_census_member(PDO $pdo,array $data): array
         $exists=$pdo->prepare('SELECT id FROM census_members WHERE census_id=? AND person_id=?');$exists->execute([$censusId,$personId]);
         if($existing=(int)$exists->fetchColumn()){
             $pdo->prepare('UPDATE census_members SET person_id=?,first_name=?,display_name=?,age_text=?,birth_place=?,occupation=?,employer=?,nationality=?,household_position=?,personal_status=?,extra_info=?,is_primary=0,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$memberValues,$existing]);
-            log_change($pdo,'census',$censusId,'update-member','Mise à jour de '.$displayName.' dans le recensement '.$record['year']);
+            log_change($pdo,'census',$censusId,'update-member','Mise à jour '.i18n_fr_de($displayName).' dans le recensement '.$record['year']);
             return ['id'=>$existing,'census_id'=>$censusId,'person_id'=>$personId,'updated_existing'=>true];
         }
     }
     $pdo->prepare('INSERT INTO census_members(census_id,person_id,first_name,display_name,age_text,birth_place,occupation,employer,nationality,household_position,personal_status,extra_info,is_primary) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,0)')
         ->execute([$censusId,...$memberValues]);
     $id=(int)$pdo->lastInsertId();
-    log_change($pdo,'census',$censusId,'add-member','Ajout de '.$displayName.' au recensement '.$record['year']);
+    log_change($pdo,'census',$censusId,'add-member','Ajout '.i18n_fr_de($displayName).' au recensement '.$record['year']);
     return ['id'=>$id,'census_id'=>$censusId,'person_id'=>$personId,'updated_existing'=>false];
 }
 
@@ -12648,7 +12648,7 @@ function update_census_member(PDO $pdo,array $data): array
     $pdo->prepare('UPDATE census_members SET person_id=?,first_name=?,display_name=?,age_text=?,birth_place=?,occupation=?,employer=?,nationality=?,household_position=?,personal_status=?,extra_info=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')
         ->execute([$personId,$memberFirstName,$displayName,safe_text($data['age_text']??''),safe_text($data['birth_place']??''),safe_text($data['occupation']??''),safe_text($data['employer']??''),safe_text($data['nationality']??''),safe_text($data['household_position']??''),safe_text($data['personal_status']??''),safe_text($data['extra_info']??''),$id]);
     $afterStmt=$pdo->prepare('SELECT * FROM census_members WHERE id=?');$afterStmt->execute([$id]);$after=$afterStmt->fetch();
-    log_change($pdo,'census',(int)$before['census_id'],'update-member','Modification de '.$displayName.' dans le foyer recensé',$before,$after);
+    log_change($pdo,'census',(int)$before['census_id'],'update-member','Modification '.i18n_fr_de($displayName).' dans le foyer recensé',$before,$after);
     return ['id'=>$id,'census_id'=>(int)$before['census_id'],'person_id'=>$personId];
 }
 
@@ -12672,7 +12672,7 @@ function delete_census_member(PDO $pdo,array $data): array
     if((int)$before['is_primary']===1)throw new RuntimeException('Le membre principal se modifie depuis le recensement, il ne se retire pas ici.');
     census_assert_unlocked($pdo,(int)$before['census_id'],(int)$before['person_id']);
     $pdo->prepare('DELETE FROM census_members WHERE id=?')->execute([$id]);
-    log_change($pdo,'census',(int)$before['census_id'],'delete-member','Retrait de '.$before['display_name'].' du foyer recensé',$before,null);
+    log_change($pdo,'census',(int)$before['census_id'],'delete-member','Retrait '.i18n_fr_de($before['display_name']).' du foyer recensé',$before,null);
     return ['id'=>$id,'census_id'=>(int)$before['census_id']];
 }
 
@@ -13992,14 +13992,14 @@ function relation_log_text(string $verb, PDO $pdo, int $personId, int $relatedId
 {
     $a=person_label_by_id($pdo,$personId);$b=person_label_by_id($pdo,$relatedId);
     if($type==='spouse')return $verb.' du lien de couple entre '.$a.' et '.$b;
-    return $verb.' de '.$b.' comme '.($type==='parent'?'parent':'enfant').' de '.$a;
+    return $verb.' '.i18n_fr_de($b).' comme '.($type==='parent'?'parent':'enfant').' '.i18n_fr_de($a);
 }
 
 function detach_parent_child(PDO $pdo, int $parentId, int $childId): void
 {
     $stmt=$pdo->prepare('SELECT f.id,f.partner1_id,f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=CAST(? AS INTEGER) AND (f.partner1_id=CAST(? AS INTEGER) OR f.partner2_id=CAST(? AS INTEGER))');$stmt->execute([$childId,$parentId,$parentId]);
     $families=$stmt->fetchAll();
-    if(!$families)throw new RuntimeException(person_label_by_id($pdo,$parentId).' n’est pas parent de '.person_label_by_id($pdo,$childId).' : rien à retirer.');
+    if(!$families)throw new RuntimeException(person_label_by_id($pdo,$parentId).' n’est pas parent '.i18n_fr_de(person_label_by_id($pdo,$childId)).' : rien à retirer.');
     foreach($families as $family){
         $other=(int)($family['partner1_id']==$parentId?($family['partner2_id']??0):($family['partner1_id']??0));
         $otherRel=$other?child_relation_to($pdo,$childId,$other):'biological';
@@ -14163,7 +14163,7 @@ function save_person(PDO $pdo,array $data): array
         // un animal : une fiche comme une personne, avec sa fiche d'animal (caractéristiques, pedigree)
         if(function_exists('profils_sync_artist')&&!empty($data['is_artist']))profils_sync_artist($pdo,$id,1); // 🧩 profil « artist »
         if(($data['kind']??'')==='animal'){$pdo->prepare("UPDATE persons SET kind='animal' WHERE id=?")->execute([$id]);pet_of_person($pdo,$id,true);}
-        if(array_key_exists('mort_pour_la_france',$data)){$pdo->prepare('UPDATE persons SET mort_pour_la_france=? WHERE id=?')->execute([safe_text($data['mort_pour_la_france'])?:'unknown',$id]);}$created=$pdo->query('SELECT * FROM persons WHERE id='.$id)->fetch();log_change($pdo,'person',$id,'create','Création de '.full_name($created),null,$created);rebuild_search($pdo,$id);return $created;
+        if(array_key_exists('mort_pour_la_france',$data)){$pdo->prepare('UPDATE persons SET mort_pour_la_france=? WHERE id=?')->execute([safe_text($data['mort_pour_la_france'])?:'unknown',$id]);}$created=$pdo->query('SELECT * FROM persons WHERE id='.$id)->fetch();log_change($pdo,'person',$id,'create','Création '.i18n_fr_de(full_name($created)),null,$created);rebuild_search($pdo,$id);return $created;
     }
     $stmt=$pdo->prepare('SELECT * FROM persons WHERE id=?');$stmt->execute([$id]);$before=$stmt->fetch();
     if(!$before)throw new RuntimeException('Personne introuvable : la fiche a peut-être été supprimée.'); // supprimée dans un autre onglet pendant que la fenêtre était ouverte
@@ -14209,7 +14209,7 @@ function save_person(PDO $pdo,array $data): array
     if(!$set)return $before;
     $values[]=$id;$pdo->prepare('UPDATE persons SET '.implode(',',$set).',updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute($values);
     if(function_exists('profils_sync_artist')&&$sent('is_artist'))profils_sync_artist($pdo,$id,isset($data['is_artist'])&&$data['is_artist']?1:0); // 🧩 la case « Artiste » = le profil « artist »
-    $stmt->execute([$id]);$after=$stmt->fetch();log_change($pdo,'person',$id,'update','Modification de '.full_name($after),$before,$after);
+    $stmt->execute([$id]);$after=$stmt->fetch();log_change($pdo,'person',$id,'update','Modification '.i18n_fr_de(full_name($after)),$before,$after);
     rebuild_search($pdo,$id);return $after;
 }
 
@@ -14257,7 +14257,7 @@ function delete_person(PDO $pdo,array $data): array
     $pdo->prepare('DELETE FROM event_witnesses WHERE person_id=?')->execute([$id]);
     if($ids)$pdo->prepare('DELETE FROM event_witnesses WHERE event_id IN ('.implode(',',array_fill(0,count($ids),'?')).')')->execute($ids);
     $pdo->prepare('DELETE FROM persons WHERE id=?')->execute([$id]);
-    log_change($pdo,'person',$id,'delete','Suppression de '.full_name($person),$person+['_restore_kind'=>'person_delete','_snapshot'=>$snapshot],null);
+    log_change($pdo,'person',$id,'delete','Suppression '.i18n_fr_de(full_name($person)),$person+['_restore_kind'=>'person_delete','_snapshot'=>$snapshot],null);
     return ['id'=>$id];
 }
 
@@ -14405,7 +14405,7 @@ function set_primary_variant(PDO $pdo,array $data): array
         ->execute([safe_text($variant['first_name']??''),safe_text($variant['middle_name']??''),safe_text($variant['last_name']??''),$personId]);
     $pdo->prepare('UPDATE name_variants SET first_name=?,middle_name=?,last_name=? WHERE id=?')
         ->execute([$person['first_name']??'',$person['middle_name']??'',$person['last_name']??'',$id]);
-    log_change($pdo,'person',$personId,'set-primary-name','Changement de prénom/nom principal de '.person_label_by_id($pdo,(int)$personId));
+    log_change($pdo,'person',$personId,'set-primary-name','Changement de prénom/nom principal '.i18n_fr_de(person_label_by_id($pdo,(int)$personId)));
     rebuild_search($pdo,$personId);
     return ['id'=>$personId];
 }
@@ -14833,7 +14833,7 @@ function save_note(PDO $pdo,array $data): array
     if($before['entity_type']==='person')assert_person_unlocked($pdo,(int)$before['entity_id']);
     $data=keep_other_window($before,$data);$body=safe_text($data['body']??'');
     $pdo->prepare('UPDATE notes SET title=?,body=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([safe_text($data['title']??''),$body,$id]);
-    $stmt->execute([$id]);$after=$stmt->fetch();log_change($pdo,'note',$id,'update','Modification d’une note'.($before['entity_type']==='person'?' de '.person_label_by_id($pdo,(int)$before['entity_id']):''),$before,$after);return $after;
+    $stmt->execute([$id]);$after=$stmt->fetch();log_change($pdo,'note',$id,'update','Modification d’une note'.($before['entity_type']==='person'?' '.i18n_fr_de(person_label_by_id($pdo,(int)$before['entity_id'])):''),$before,$after);return $after;
 }
 
 function delete_note(PDO $pdo,array $data): array
@@ -14850,7 +14850,7 @@ function delete_note(PDO $pdo,array $data): array
     ];
     $pdo->prepare("DELETE FROM label_links WHERE entity_type='note' AND entity_id=?")->execute([$id]);
     $pdo->prepare('DELETE FROM notes WHERE id=?')->execute([$id]);
-    log_change($pdo,'note',$id,'delete','Suppression d’une note'.($before['entity_type']==='person'?' de '.person_label_by_id($pdo,(int)$before['entity_id']):''),$snapshot,null);return ['id'=>$id];
+    log_change($pdo,'note',$id,'delete','Suppression d’une note'.($before['entity_type']==='person'?' '.i18n_fr_de(person_label_by_id($pdo,(int)$before['entity_id'])):''),$snapshot,null);return ['id'=>$id];
 }
 
 function add_web_source(PDO $pdo,array $data): array
@@ -15725,7 +15725,7 @@ function add_grave_person(PDO $pdo, array $data): array
     if ((int)$existingGrave === $graveId) throw new RuntimeException('Cette personne est déjà associée à cette sépulture');
     $pos = (int)$pdo->query('SELECT COALESCE(MAX(position),0)+1 FROM grave_persons WHERE grave_id='.(int)$graveId)->fetchColumn();
     $pdo->prepare('INSERT INTO grave_persons(grave_id,person_id,position) VALUES(?,?,?)')->execute([$graveId,$personId,$pos]);
-    log_change($pdo, 'grave', $graveId, 'link-person', 'Ajout de '.trim($personRow['first_name'].' '.$personRow['last_name']).' à la sépulture');
+    log_change($pdo, 'grave', $graveId, 'link-person', 'Ajout '.i18n_fr_de(trim($personRow['first_name'].' '.$personRow['last_name'])).' à la sépulture');
     return grave_full($pdo, $graveId);
 }
 
@@ -15868,7 +15868,7 @@ function save_media_tag(PDO $pdo, array $data): array
         $pos=(int)$pdo->query("SELECT COALESCE(MAX(position),0)+1 FROM media_links WHERE entity_type='person' AND entity_id=".(int)$personId)->fetchColumn();
         $pdo->prepare("INSERT INTO media_links(media_id,entity_type,entity_id,position,media_tag_id) VALUES(?,'person',?,?,?)")->execute([$mediaId,$personId,$pos,$tagId]);
     }
-    log_change($pdo,'media',$mediaId,'tag',($tagType==='signature'?'Signature':'Identification').' de '.trim($person['first_name'].' '.$person['last_name']).' sur le média « '.media_title_by_id($pdo,(int)$mediaId).' »');
+    log_change($pdo,'media',$mediaId,'tag',($tagType==='signature'?'Signature':'Identification').' '.i18n_fr_de(trim($person['first_name'].' '.$person['last_name'])).' sur le média « '.media_title_by_id($pdo,(int)$mediaId).' »');
     $out=$pdo->prepare("SELECT mt.id,mt.media_id,mt.person_id,COALESCE(mt.tag_type,'person') AS tag_type,mt.x,mt.y,mt.w,mt.h,mt.confidence,mt.note,p.first_name,p.last_name FROM media_tags mt JOIN persons p ON p.id=mt.person_id WHERE mt.id=?");$out->execute([$tagId]);return $out->fetch();
 }
 
@@ -15903,7 +15903,7 @@ function update_media_tag(PDO $pdo, array $data): array
     } else {
         $pdo->prepare("UPDATE media_links SET media_tag_id=? WHERE media_id=? AND entity_type='person' AND entity_id=? AND media_tag_id IS NULL")->execute([$tagId,$mediaId,$personId]);
     }
-    log_change($pdo,'media',$mediaId,'tag','Modification de '.($tagType==='signature'?'la signature':'l\'identification').' de '.trim($person['first_name'].' '.$person['last_name']).' sur le média « '.media_title_by_id($pdo,(int)$mediaId).' »');
+    log_change($pdo,'media',$mediaId,'tag','Modification de '.($tagType==='signature'?'la signature':'l\'identification').' '.i18n_fr_de(trim($person['first_name'].' '.$person['last_name'])).' sur le média « '.media_title_by_id($pdo,(int)$mediaId).' »');
     $out=$pdo->prepare("SELECT mt.id,mt.media_id,mt.person_id,COALESCE(mt.tag_type,'person') AS tag_type,mt.x,mt.y,mt.w,mt.h,mt.confidence,mt.note,p.first_name,p.last_name FROM media_tags mt JOIN persons p ON p.id=mt.person_id WHERE mt.id=?");$out->execute([$tagId]);return $out->fetch();
 }
 
@@ -15916,7 +15916,7 @@ function delete_media_tag(PDO $pdo, array $data): array
     if((int)$remaining->fetchColumn()===0){
         $pdo->prepare("DELETE FROM media_links WHERE media_id=? AND entity_type='person' AND entity_id=? AND media_tag_id IS NOT NULL")->execute([$tag['media_id'],$tag['person_id']]);
     }
-    log_change($pdo,'media',$tag['media_id'],'untag','Suppression de '.($tag['tag_type']==='signature'?'la signature':'l\'identification').' de '.trim($tag['first_name'].' '.$tag['last_name']).' sur le média « '.media_title_by_id($pdo,(int)$tag['media_id']).' »');
+    log_change($pdo,'media',$tag['media_id'],'untag','Suppression de '.($tag['tag_type']==='signature'?'la signature':'l\'identification').' '.i18n_fr_de(trim($tag['first_name'].' '.$tag['last_name'])).' sur le média « '.media_title_by_id($pdo,(int)$tag['media_id']).' »');
     return ['id'=>$tagId,'media_id'=>$tag['media_id'],'person_id'=>$tag['person_id']];
 }
 

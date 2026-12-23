@@ -143,7 +143,7 @@ const LEAK = /\bLéa\b|Hortense|\b1993\b|diamant/;
             await open('inventaire-illustre');
             const opts = await p.$$eval('[data-l21-form] [name=inv] option', l => l.map(o => o.value)); assert.deepEqual(opts, ['81']);
             const kinds = await p.$$eval('[data-inv-item]', l => l.map(e => e.dataset.invItem)); assert.deepEqual(kinds.sort(), ['bed', 'cow', 'linen', 'tool']);
-            const b = await p.$eval('[data-tr-body]', e => e.textContent); assert.match(b, /Une vache rouge/); assert.match(b, /Étable/); assert.match(b, /Inventaire après décès de Antoine MAZAUD/); assert.match(b, /Total : 368 F/);
+            const b = await p.$eval('[data-tr-body]', e => e.textContent); assert.match(b, /Une vache rouge/); assert.match(b, /Étable/); assert.match(b, /Inventaire après décès d’Antoine MAZAUD/); assert.match(b, /Total : 368 F/);
             assert.match(await p.$eval('[data-inv-total]', e => e.textContent), /€ d’aujourd’hui/); assert.ok(await p.$('[data-tr-body] a[href*="insee.fr"]'), 'la source de l’estimation ↗');
             await seg('est', 'jours'); assert.match(await p.$eval('[data-inv-total]', e => e.textContent), /journées de travail/);
             const csv = String(await download('Tableau (CSV)', /inventaire-illustre\.csv/)); assert.match(csv, /vache/); noLeak(csv, 'CSV');

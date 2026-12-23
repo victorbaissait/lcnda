@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -1360,7 +1361,7 @@
         async function addFile(f, at) {
             const [W, H] = WH(), kind = /^image\//.test(f.type) ? 'image' : /^video\//.test(f.type) ? 'video' : /^audio\//.test(f.type) ? 'audio' : '';
             if (!kind) return toast(i18n('{name} : ni une image, ni une vidéo, ni un son.', {name: f.name}), 'error');
-            status(`Envoi de ${f.name}…`);
+            status(`Envoi ${deNom(f.name)}…`);
             try { const u = await uploadBlob(f, f.name || `image.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, kind); status('');
                 if (kind === 'image') { const [nw, nh] = await imgSize(mediaUrl(u.filename)), k = Math.min(W * .5 / nw, H * .6 / nh), w = nw * k, h = nh * k; return addObj({id: uid(), t: 'image', ...u, fit: 'cover', name: f.name.replace(/\.[^.]+$/, ''), x: Math.round((at?.x ?? W / 2) - w / 2), y: Math.round((at?.y ?? H / 2) - h / 2), w: Math.round(w), h: Math.round(h)}); }
                 addObj({id: uid(), t: kind, ...u, name: f.name.replace(/\.[^.]+$/, ''), controls: kind === 'video', autoplay: kind === 'audio', ...(kind === 'video' ? center(W * .6, W * .6 * 9 / 16) : center(H * .14, H * .14))});

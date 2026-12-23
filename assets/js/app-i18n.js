@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 306; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 307; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -432,13 +432,15 @@
     /* 🇫🇷 L'élision : « la fiche de {nm} » avec Anne → « la fiche d’Anne » ; « que {nm} » → « qu’Anne ». Devant une voyelle, un « y » suivi
        d'une consonne (Yves), un « h » muet connu (Hélène, Henri) ; jamais devant « onze », « oui », un nombre ou un guillemet. Jumeau : i18n_fr_elide, lib/i18n.php */
     const FR_H = /^h(?:é(?:l[èéo]|ctor|rault)|e(?:nri|rv[ée]|rmi|rman|ctor)|i(?:laire|ppoly)|o(?:nor|rten|race)|u(?:bert|gu)|y(?:a|è))/i;
-    const frVowel = w => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(w) && !/^(?:onz|oui(?![a-zà-ÿ])|ouistiti|uhlan)/i.test(w)) || /^y[^aeiouyàâéèêëîïôöùûü\s\d]/i.test(w) || FR_H.test(w);
+    const frVowel = w => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(w) && !/^(?:onze(?![a-zà-ÿ])|onzi[èe]me|oui(?![a-zà-ÿ])|ouistiti|uhlan)/i.test(w)) || /^y[^aeiouyàâéèêëîïôöùûü\s\d]/i.test(w) || FR_H.test(w);
     function frElide(s, vars) {
         if (!vars || typeof s !== 'string' || !/e[ \u00a0](?:\{|<[a-z][^<>]*>\{)/i.test(s)) return s;
         return s.replace(/(^|[^\p{L}\d’'-])(d|qu|lorsqu|puisqu)e[ \u00a0]((?:<[a-z][^<>]*>)*)\{([a-z_][a-z0-9_]*)\}/giu, (m, a, d, tags, k) =>
             (own(vars, k) && frVowel(String(vars[k] ?? '').replace(/^(?:\s*<[^>]*>)+/, '')) ? `${a}${d}’${tags}{${k}}` : m));
     }
     const frSay = (s, vars) => interpolate(frElide(frAgree(s, vars), vars), vars); // le français, dit comme il faut
+    /** « de Jean », « d’Anne », « d’<b>Uzerche</b> » : pour une phrase écrite sans t() (un nom ou un lieu, texte ou HTML déjà échappé). Jumeau : i18n_fr_de, lib/i18n.php */
+    const de = x => frElide('de {x}', {x}).replace('{x}', () => String(x ?? ''));
     const memo = new Map(); // ce que le filet a déjà lu → sa traduction
     /* Un texte déjà traduit ne se retraduit pas : « Prénom » donne « Nombre » en espagnol, et « Nombre » est aussi un mot
        français (→ « Cantidad »). t() et plural() gardent ce qu'ils ont écrit ; le filet laisse ces textes tels quels.
@@ -723,7 +725,7 @@
     return {
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
-        t, has, plural, frPlural, frAgree, frElide, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
+        t, has, plural, frPlural, frAgree, frElide, de, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
         setLang, provide, load, translateText, translate: walk, revert, compose,
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,

@@ -466,7 +466,7 @@ function enqp3_where(PDO $pdo, array $q): array
     }
     $france = $dept !== '' || in_array(world_fold((string) ($r['country'] ?? '')), ['', 'france', 'fr'], true);
     if ($france) {
-        $list[] = ['k' => 'mairie', 'ico' => '🏤', 'n' => 'La mairie de ' . $r['name'], 'what' => 'Actes de moins de 100 ans, livrets de famille, tables décennales', 'url' => 'https://www.service-public.fr/particuliers/vosdroits/F1427', 'src' => 'Service-public.fr'];
+        $list[] = ['k' => 'mairie', 'ico' => '🏤', 'n' => 'La mairie ' . i18n_fr_de($r['name']), 'what' => 'Actes de moins de 100 ans, livrets de famille, tables décennales', 'url' => 'https://www.service-public.fr/particuliers/vosdroits/F1427', 'src' => 'Service-public.fr'];
         $list[] = ['k' => 'mdh', 'ico' => '🎖', 'n' => 'Mémoire des hommes', 'what' => 'Morts pour la France, registres militaires', 'url' => 'https://www.memoiredeshommes.defense.gouv.fr/', 'src' => 'Ministère des Armées'];
         $list[] = ['k' => 'fa', 'ico' => '🗂', 'n' => 'FranceArchives', 'what' => 'Tous les fonds d’archives de France, par lieu', 'url' => 'https://francearchives.gouv.fr/fr/search?q=' . rawurlencode((string) $r['name']), 'src' => 'FranceArchives'];
         $list[] = ['k' => 'insee', 'ico' => '✝️', 'n' => 'Fichier des décès de l’INSEE', 'what' => 'Les décès depuis 1970', 'url' => 'https://www.insee.fr/fr/information/4190491', 'src' => 'INSEE'];

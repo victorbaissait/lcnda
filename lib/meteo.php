@@ -431,7 +431,7 @@ function meteo_german_1940(string $date): int
  */
 function meteo_offset(string $date, float $lat, float $lon, string $cc, string $placeName = ''): array
 {
-    $solar = [round($lon * 4, 2), 'heure solaire' . ($placeName !== '' ? ' de ' . $placeName : ' du lieu')];
+    $solar = [round($lon * 4, 2), 'heure solaire' . ($placeName !== '' ? ' ' . i18n_fr_de($placeName) : ' du lieu')];
     switch ($cc) {
         case 'FR':
             if ($date < '1891-03-15') { return $solar; }

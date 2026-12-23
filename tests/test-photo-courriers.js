@@ -221,7 +221,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
         checks.push(['la lettre selon le cas : délais (décès libre, 75 ans, plus de 100 ans), lien deviné, destinataire, modèle à soi', () => {
             for (const [k, r] of Object.entries(L)) if (k !== 'noPerson') assert.equal(r.status, 200, k);
             const d = L.deces.body; assert.equal(d.legal.public, true); assert.equal(d.recipient_kind, 'mairie'); assert.match(d.letter, /^Paul Borie\n1 rue des Lilas/); assert.match(d.letter, /Mairie de Tulle\nService de l’état civil/);
-            assert.match(d.letter, /À Tulle, le \d/); assert.match(d.letter, /copie intégrale de l’acte de décès de Marie BORIE, fille de Jean BORIE et de Anne PEYRE, décédée le 5 juin 1950 à Tulle \(Corrèze\)/);
+            assert.match(d.letter, /À Tulle, le \d/); assert.match(d.letter, /copie intégrale de l’acte de décès de Marie BORIE, fille de Jean BORIE et d’Anne PEYRE, décédée le 5 juin 1950 à Tulle \(Corrèze\)/);
             assert.match(d.legal.rule, /L213-2/);
             assert.equal(L.old.body.legal.online, true); assert.match(L.old.body.legal.says.join(' '), /plus de 100 ans.*en ligne/);
             const ro = L.recentOther.body; assert.equal(ro.legal.public, false); assert.equal(ro.what, 'extrait_sans'); assert.equal(ro.asked, 'integrale'); assert.equal(ro.legal.status, 'warn'); assert.match(ro.letter, /extrait sans filiation/);

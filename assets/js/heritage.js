@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const key of ['personBlocks', 'dashboard', 'lists', 'graphStats']) ext[key] = ext[key] || {};
@@ -729,7 +730,7 @@
         const unitRow = (u = {}) => `<div class="transfer-row h-unit-row"><input name="unit_name" value="${esc(u.unit_name || '')}" placeholder="152e régiment d’infanterie" list="h-units"><input type="date" data-iso-date="nocal" name="date_from" value="${esc(u.date_from || '')}" title="${i18n('Du')}"><input type="date" data-iso-date="nocal" name="date_to" value="${esc(u.date_to || '')}" title="Au"><input name="jmo_cote" value="${esc(u.jmo_cote || '')}" placeholder="Cote JMO (26 N 698/1)"><input name="jmo_url" value="${esc(u.jmo_url || '')}" placeholder="Adresse du journal (https://…)"><input name="note" value="${esc(u.note || '')}" placeholder="Compagnie, bataillon…"><button type="button" class="button small secondary" data-h-row-remove aria-label="Retirer">✕</button></div>`;
         const eventRow = (e = {}) => `<div class="transfer-row h-event-row"><input type="date" data-iso-date="nocal" name="event_date" value="${esc(e.event_date || '')}"><select name="kind">${Object.entries(poiluKinds).map(([k, l]) => `<option value="${k}" ${e.kind === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><input name="place_text" value="${esc(e.place_text || '')}" placeholder="Lieu (Verdun, bois des Caures…)"><input name="note" value="${esc(e.note || '')}" placeholder="Détail (éclat d’obus à la jambe…)"><button type="button" class="button small secondary" data-h-row-remove aria-label="Retirer">✕</button></div>`;
         openDialog({
-            eyebrow: 'POILU 14-18', title: 'Parcours de ' + A().personName(detail.person), wide: true, labels: ['poilu', data.labels],
+            eyebrow: 'POILU 14-18', title: 'Parcours ' + deNom(A().personName(detail.person)), wide: true, labels: ['poilu', data.labels],
             body: `<p class="muted">Le registre matricule (bloc Militaire) donne les unités successives et leurs dates, les blessures, les citations.</p>
                 <h4>Unités (régiments, bataillons…)</h4><div class="h-rows" data-h-rows="units">${(data.units.length ? data.units : [{}]).map(unitRow).join('')}</div><button type="button" class="button small secondary" data-h-row-add="units">＋ Unité</button><template data-h-template="units">${unitRow()}</template>
                 <datalist id="h-units"><option>régiment d’infanterie</option><option>régiment d’infanterie territoriale</option><option>bataillon de chasseurs à pied</option><option>régiment d’artillerie de campagne</option><option>régiment de dragons</option><option>régiment du génie</option><option>régiment de tirailleurs</option><option>régiment d’infanterie coloniale</option></datalist>

@@ -81,7 +81,7 @@ function booklet_title(array $d): string
     if (($d['title'] ?? '') !== '') { return $d['title']; }
     $n = static fn($s) => trim((string) ($s['written_name'] ?? ''));
     $couple = implode(' et ', array_filter([$n($d['husband'] ?? []), $n($d['wife'] ?? [])]));
-    return $couple !== '' ? 'Livret de ' . $couple : 'Livret de famille';
+    return $couple !== '' ? 'Livret ' . i18n_fr_de($couple) : 'Livret de famille';
 }
 
 /** L'image de couverture choisie (sinon la première photo) */
@@ -197,9 +197,9 @@ function booklet_proposals(PDO $pdo, int $id): array
     $slots = array_merge(array_map(static fn($r) => [$r, $d[$r]], ['husband', 'wife', 'husband_father', 'husband_mother', 'wife_father', 'wife_mother']), array_map(static fn($c, $i) => ['child:' . $i, $c], $d['children'], array_keys($d['children'])));
     foreach ($slots as [$k, $s]) {
         $pid = (int) ($s['person_id'] ?? 0); if (!$pid) { continue; }
-        if (($s['birth_date'] !== '' || $s['birth_place'] !== '') && !$has($pdo, $pid, ['BIRT', 'CHR', 'BAPM'])) { $add("$k:birth", 'Naissance de ' . $name($s), trim($s['birth_date'] . ($s['birth_place'] !== '' ? ' à ' . $s['birth_place'] : ''))); }
-        if (($s['death_date'] !== '' || $s['death_place'] !== '') && !$has($pdo, $pid, ['DEAT', 'BURI'])) { $add("$k:death", 'Décès de ' . $name($s), trim($s['death_date'] . ($s['death_place'] !== '' ? ' à ' . $s['death_place'] : ''))); }
-        if ($s['occupation'] !== '') { $p = $pdo->prepare('SELECT occupation FROM persons WHERE id=?'); $p->execute([$pid]); if (trim((string) $p->fetchColumn()) === '') { $add("$k:occupation", 'Métier de ' . $name($s), $s['occupation']); } }
+        if (($s['birth_date'] !== '' || $s['birth_place'] !== '') && !$has($pdo, $pid, ['BIRT', 'CHR', 'BAPM'])) { $add("$k:birth", 'Naissance ' . i18n_fr_de($name($s)), trim($s['birth_date'] . ($s['birth_place'] !== '' ? ' à ' . $s['birth_place'] : ''))); }
+        if (($s['death_date'] !== '' || $s['death_place'] !== '') && !$has($pdo, $pid, ['DEAT', 'BURI'])) { $add("$k:death", 'Décès ' . i18n_fr_de($name($s)), trim($s['death_date'] . ($s['death_place'] !== '' ? ' à ' . $s['death_place'] : ''))); }
+        if ($s['occupation'] !== '') { $p = $pdo->prepare('SELECT occupation FROM persons WHERE id=?'); $p->execute([$pid]); if (trim((string) $p->fetchColumn()) === '') { $add("$k:occupation", 'Métier ' . i18n_fr_de($name($s)), $s['occupation']); } }
     }
     $h = (int) $d['husband']['person_id']; $w = (int) $d['wife']['person_id'];
     if ($h || $w) {

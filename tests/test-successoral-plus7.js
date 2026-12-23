@@ -252,7 +252,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             assert.ok(D.deadlines.some(x => x.label === 'Écrire au consulat (apporté par Hélène DURAND)'));
             const it = D.p4.items.actif.find(x => (x.data || x).label === 'Livret A'); assert.match((it.data || it).note, /Apporté par Hélène DURAND/); assert.equal((it.data || it).person_id, undefined);
             assert.ok(D.p7.notes.some(x => x.text === 'Nouvelle piste à Naves' && x.by === 'Hélène DURAND'));
-            assert.match(D.journal.map(j => j.text).join('\n'), /Fichier de Hélène DURAND fusionné : 3 ajouts, 2 doublons/);
+            assert.match(D.journal.map(j => j.text).join('\n'), /Fichier d’Hélène DURAND fusionné : 3 ajouts, 2 doublons/);
             const again = await w({ op: 'p7_merge', case_id: A, by: 'Hélène DURAND', deadlines: [{ due: '2027-01-10', label: 'Écrire au consulat' }], p4: [], notes: [] }); assert.equal(again.added, 0, 'deux fois : doublon');
             await w({ op: 'p7_merge_undo', case_id: A, ids: r.ids });
             D = await get('get', { id: A });

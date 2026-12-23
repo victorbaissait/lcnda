@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
     const P = () => window.LCNDA_PICKER || window.LCNDA_APP;
@@ -63,7 +64,7 @@
     function titleOf(a) {
         if (String(a.title || '').trim()) return a.title;
         const m = mainsOf(a)[0];
-        return `${kindOf(a.kind)[1]}${m ? ' de ' + m.title : ''}${a.year ? ` (${a.year})` : ''}`;
+        return `${kindOf(a.kind)[1]}${m ? ' ' + deNom(m.title) : ''}${a.year ? ` (${a.year})` : ''}`;
     }
     const goodName = g => (g.ref_id ? (g.ref_title || GOODS[g.kind]?.[1]) + (g.label ? ` — ${g.label}` : '') : g.label || GOODS[g.kind]?.[1] || 'Bien');
     function valueText(g) {
@@ -499,7 +500,7 @@
         const k = x => kindOf(x.kind);
         const when = x => [x.date_text, x.place].filter(Boolean).join(' · ');
         const gotRows = got.map(x => ({thumb: `<span class="ui-card-ico" aria-hidden="true">${k(x)[0]}</span>`, name: x.received.length ? x.received.map(goodName).join(', ') : f ? i18n('{kind} (sans bien noté pour elle)', {kind: k(x)[1]}) : i18n('{kind} (sans bien noté pour lui)', {kind: k(x)[1]}), open: `data-sc-open="${x.id}"`,
-            lines: [[k(x)[1], when(x)].filter(Boolean).join(' · '), x.main.length ? `de ${x.main.map(p => p.title).join(', ')}` : '', [x.role, ...x.received.map(g => [valueText(g), g.share_text].filter(Boolean).join(', '))].filter(Boolean).join(' · ')].filter(Boolean)}));
+            lines: [[k(x)[1], when(x)].filter(Boolean).join(' · '), x.main.length ? `${deNom(x.main.map(p => p.title).join(', '))}` : '', [x.role, ...x.received.map(g => [valueText(g), g.share_text].filter(Boolean).join(', '))].filter(Boolean).join(' · ')].filter(Boolean)}));
         const gaveRows = gave.map(x => ({thumb: `<span class="ui-card-ico" aria-hidden="true">${k(x)[0]}</span>`, name: titleOf({...x, people: x.main.map(p => ({...p, zone: 'main'}))}), open: `data-sc-open="${x.id}"`,
             lines: [when(x), x.goods.length ? x.goods.map(g => goodName(g)).slice(0, 4).join(', ') + (x.goods.length > 4 ? '…' : '') : '', x.beneficiaries.length ? `→ ${x.beneficiaries.map(p => p.title).join(', ')}` : ''].filter(Boolean)}));
         const otherRows = other.map(x => ({thumb: `<span class="ui-card-ico" aria-hidden="true">${k(x)[0]}</span>`, name: titleOf({...x, people: x.main.map(p => ({...p, zone: 'main'}))}), open: `data-sc-open="${x.id}"`, lines: [[x.role, when(x)].filter(Boolean).join(' · ')]}));

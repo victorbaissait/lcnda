@@ -1180,7 +1180,7 @@ function fc_apply(PDO $pdo, array $prop, array $o, string $who): array
                 if ($before !== $after) {
                     $pdo->prepare("UPDATE persons SET $field=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$after, $pid]);
                     $ops[] = ['t' => 'upd', 'table' => 'persons', 'id' => $pid, 'before' => [$field => $before], 'after' => [$field => $after]];
-                    log_change($pdo, 'person', $pid, 'update', $note('👪 ' . i18n_t(FC_FIELD_LABELS[$field]) . ' de ' . fc_person_name($person)), [$field => $before], [$field => $after]);
+                    log_change($pdo, 'person', $pid, 'update', $note('👪 ' . i18n_t(FC_FIELD_LABELS[$field]) . ' ' . i18n_fr_de(fc_person_name($person))), [$field => $before], [$field => $after]);
                     fc_rebuild_search($pdo, $pid);
                 }
             } else {
@@ -1220,7 +1220,7 @@ function fc_apply(PDO $pdo, array $prop, array $o, string $who): array
                 $nid = (int) $pdo->lastInsertId();
                 $ops[] = ['t' => 'ins', 'table' => 'persons', 'id' => $nid];
                 $ops['created_person'] = $nid;
-                log_change($pdo, 'person', $nid, 'create', $note('👪 Création de ' . trim($new['first_name'] . ' ' . $new['last_name'])));
+                log_change($pdo, 'person', $nid, 'create', $note('👪 Création ' . i18n_fr_de(trim($new['first_name'] . ' ' . $new['last_name']))));
                 fc_set_event($pdo, $nid, 'BIRT', (array) ($new['birth'] ?? []), $ops, true);
                 fc_set_event($pdo, $nid, 'DEAT', (array) ($new['death'] ?? []), $ops, true);
                 fc_rebuild_search($pdo, $nid);

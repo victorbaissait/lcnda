@@ -33,6 +33,7 @@ Ce qui n’est **pas** touché :
 - un curseur dont la valeur affichée n’a pas de rapport simple avec sa valeur (ex. un curseur 0–20 affiché « 2 mm ») : on le laisse tel quel (`data-ui-done="other-scale"`). Pour qu’il ait la case, mettre `data-unit` et afficher la vraie valeur, ou utiliser `rangeField`.
 
 Relancer à la main si besoin : `UI.scan(element)`.
+La page affichée : `UI.pageTop(document.getElementById('workspace'))` (sa `.page`, sinon son premier grand bloc ; jamais un bandeau posé au-dessus).
 
 ---
 

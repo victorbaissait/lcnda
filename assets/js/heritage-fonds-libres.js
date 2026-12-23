@@ -16,6 +16,7 @@
  */
 (function (root) {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const link = (url, label) => `${window.LCNDA_UI.extLink(url, label)}`;
@@ -483,7 +484,7 @@
         'P|VERSAILLES1989|Versailles|1989|1.87654,48.6315,2.33943,48.8789|16'
     ].map(s => s.split('|')).forEach(([t, lid, place, yr, bb, zmax]) => {
         const box = bb.split(',').map(Number), map = t === 'C', layer = `${map ? 'GEOGRAPHICALGRIDSYSTEMS' : 'ORTHOIMAGERY'}.EDUGEO.${lid}`;
-        ign('libres_fr_villes', `edugeo_${map ? 'c' : 'p'}_${lid.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`, map ? `Carte IGN de ${place} en ${yr} (EduGéo)` : `Photo aérienne IGN de ${place} en ${yr} (EduGéo)`, `${place} et environs`,
+        ign('libres_fr_villes', `edugeo_${map ? 'c' : 'p'}_${lid.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`, map ? `Carte IGN ${deNom(place)} en ${yr} (EduGéo)` : `Photo aérienne IGN ${deNom(place)} en ${yr} (EduGéo)`, `${place} et environs`,
             [(box[1] + box[3]) / 2, (box[0] + box[2]) / 2, map ? 12 : 13], [layer, 'normal', `PM_6_${zmax}`, 'image/png', 6, +zmax, box], `${map ? 'carte' : 'photographie aérienne'} ${place} ${yr} (EduGéo)`);
     });
     // départements (photos de l'IGN, fiches data.gouv.fr en Licence Ouverte)

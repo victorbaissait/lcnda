@@ -426,7 +426,7 @@ function parish_register_links(PDO $pdo, string $code): array
                 try { $url = (string) (online_registers($pdo, (string) $pp['admin4_code'], (string) $pp['name'], false)['links'][0]['url'] ?? ''); } catch (Throwable $_) {}
             }
         }
-        $links[] = ['label' => '⛪ Avant ' . $p['until'] . ', chercher dans les registres de la paroisse de ' . $p['parish'], 'url' => $url ?: 'https://www.google.com/search?q=' . rawurlencode('registres paroissiaux ' . $p['parish']), 'kind' => 'link',
+        $links[] = ['label' => '⛪ Avant ' . $p['until'] . ', chercher dans les registres de la paroisse ' . i18n_fr_de($p['parish']), 'url' => $url ?: 'https://www.google.com/search?q=' . rawurlencode('registres paroissiaux ' . $p['parish']), 'kind' => 'link',
             'note' => trim(($p['from'] ? 'Depuis ' . $p['from'] . '. ' : '') . $p['note']) ?: 'Rattachement noté dans Listes → Paroisses d’Ancien Régime.'];
     }
     return $links;
@@ -882,13 +882,13 @@ function sync_label(array $byUid, string $t, ?array $r): string
     $person = static fn($uid) => $uid && isset($byUid['persons'][$uid]) ? trim(($byUid['persons'][$uid]['first_name'] ?? '') . ' ' . ($byUid['persons'][$uid]['last_name'] ?? '')) : '?';
     $media = static fn($uid) => $uid && isset($byUid['media'][$uid]) ? (string) ($byUid['media'][$uid]['title'] ?? '') : '';
     $source = static fn($uid) => $uid && isset($byUid['sources'][$uid]) ? (string) ($byUid['sources'][$uid]['title'] ?? '') : '';
-    $on = static fn($r) => ($r['entity_type'] ?? '') === 'person' ? ' de ' . $person($r['entity_id'] ?? null) : '';
+    $on = static fn($r) => ($r['entity_type'] ?? '') === 'person' ? ' ' . i18n_fr_de($person($r['entity_id'] ?? null)) : '';
     return match ($t) {
         'persons' => trim(($r['first_name'] ?? '') . ' ' . ($r['last_name'] ?? '')) ?: 'Fiche sans nom',
         'places' => trim(($r['name'] ?? '') . (($r['county'] ?? '') ? ', ' . $r['county'] : '')),
-        'families' => 'Union de ' . $person($r['partner1_id'] ?? null) . ' et ' . $person($r['partner2_id'] ?? null),
+        'families' => 'Union ' . i18n_fr_de($person($r['partner1_id'] ?? null)) . ' et ' . $person($r['partner2_id'] ?? null),
         'family_children' => 'Enfant ' . $person($r['child_id'] ?? null),
-        'events' => ($r['event_type_id']['label'] ?? 'Événement') . (($r['person_id'] ?? null) ? ' de ' . $person($r['person_id']) : '') . (($r['date_text'] ?? '') ? ' (' . $r['date_text'] . ')' : ''),
+        'events' => ($r['event_type_id']['label'] ?? 'Événement') . (($r['person_id'] ?? null) ? ' ' . i18n_fr_de($person($r['person_id'])) : '') . (($r['date_text'] ?? '') ? ' (' . $r['date_text'] . ')' : ''),
         'notes' => 'Note' . (($r['title'] ?? '') ? ' « ' . $r['title'] . ' »' : '') . $on($r),
         'sources' => 'Source « ' . ((string) ($r['title'] ?? '') ?: 'sans titre') . ' »',
         'media' => 'Média « ' . ((string) ($r['title'] ?? '') ?: (string) ($r['filename'] ?? '') ?: 'sans titre') . ' »',

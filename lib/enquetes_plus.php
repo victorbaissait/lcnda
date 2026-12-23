@@ -559,7 +559,7 @@ function enqp_reminders_sync(PDO $pdo, int $invId, array &$custom, array $before
                         $rid = $old[$p . ':' . $x['id']] ?? 0;
                         $due = $p === 't' ? (empty($x['done']) ? (string) $x['d'] : '') : (empty($x['got']) && ($x['dir'] ?? '') === 'out' ? ((string) ($x['rel'] ?? '') !== '' ? (string) $x['rel'] : (string) $x['exp']) : ''); // ✉️ une relance prévue passe avant la réponse attendue
                         if ($due === '') { $x['rid'] = 0; continue; }
-                        $title = $p === 't' ? 'Enquête « ' . $inv . ' » : ' . $x['t'] : 'Enquête « ' . $inv . ' » : réponse attendue' . ($x['who'] !== '' ? ' de ' . $x['who'] : '') . ($x['subj'] !== '' ? ' — ' . $x['subj'] : '');
+                        $title = $p === 't' ? 'Enquête « ' . $inv . ' » : ' . $x['t'] : 'Enquête « ' . $inv . ' » : réponse attendue' . ($x['who'] !== '' ? ' ' . i18n_fr_de($x['who']) : '') . ($x['subj'] !== '' ? ' — ' . $x['subj'] : '');
                         $title = mb_substr($title, 0, 300);
                         if ($exists($rid)) { $pdo->prepare("UPDATE standalone_reminders SET title=?, reminder_due_at=?, reminder_done=0, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$title, $due, $rid]); }
                         else { $pdo->prepare("INSERT INTO standalone_reminders(title, notes, reminder_mode, reminder_due_at, reminder_category) VALUES(?,?,'on',?,'Enquêtes')")->execute([$title, 'Voir l’enquête « ' . $inv . ' ».', $due]); $rid = (int) $pdo->lastInsertId(); }

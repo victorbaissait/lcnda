@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
@@ -241,13 +242,13 @@ a { color: var(--lc-principale); }
                 return {html, name: d.name}; },
             html: (ctx, o) => section(o.name ? `Document ${o.name}` : 'Document', `    <article class="lc-document" data-lc-name="Document">\n${o.name ? `      <h2>${esc(o.name)}</h2>\n` : ''}      ${o.html}\n    </article>`)},
         {key: 'tree', group: 'genea', icon: '🌳', label: 'Arbre', hint: 'Les ancêtres d’une personne (2 à 5 générations)', ask: async () => { const p = await pickPerson('L’arbre de qui ?'); return p && {p}; },
-            html: (ctx, o) => geneaBlock('tree', {person: o.p.id, gens: 4}, `Arbre de ${o.p.name}`, `L’arbre de ${o.p.name}`)},
+            html: (ctx, o) => geneaBlock('tree', {person: o.p.id, gens: 4}, `Arbre ${deNom(o.p.name)}`, `L’arbre ${deNom(o.p.name)}`)},
         {key: 'person', group: 'genea', icon: '👤', label: 'Fiche', hint: 'Naissance, décès, parents, événements', ask: async () => { const p = await pickPerson('La fiche de qui ?'); return p && {p}; },
-            html: (ctx, o) => geneaBlock('person', {person: o.p.id}, `Fiche de ${o.p.name}`, o.p.name)},
+            html: (ctx, o) => geneaBlock('person', {person: o.p.id}, `Fiche ${deNom(o.p.name)}`, o.p.name)},
         {key: 'timeline', group: 'genea', icon: '📅', label: 'Frise', hint: 'Sa vie, année par année', ask: async () => { const p = await pickPerson('La frise de qui ?'); return p && {p}; },
-            html: (ctx, o) => geneaBlock('timeline', {person: o.p.id}, `Frise de ${o.p.name}`, `La vie de ${o.p.name}`)},
+            html: (ctx, o) => geneaBlock('timeline', {person: o.p.id}, `Frise ${deNom(o.p.name)}`, `La vie ${deNom(o.p.name)}`)},
         {key: 'map', group: 'genea', icon: '🗺', label: 'Carte', hint: 'Les lieux d’une personne (ou de ses ancêtres)', ask: async () => { const p = await pickPerson('La carte de qui ?'); return p && {p}; },
-            html: (ctx, o) => geneaBlock('map', {person: o.p.id, scope: 'ancestors', gens: 6, fond: defaultFond(), vive: 0}, `Carte de ${o.p.name}`, `Les lieux de ${o.p.name} et de ses ancêtres`)},
+            html: (ctx, o) => geneaBlock('map', {person: o.p.id, scope: 'ancestors', gens: 6, fond: defaultFond(), vive: 0}, `Carte ${deNom(o.p.name)}`, `Les lieux ${deNom(o.p.name)} et de ses ancêtres`)},
         {key: 'mymap', group: 'genea', icon: '🗺', label: 'Une de mes cartes', hint: 'Une carte sur mesure (Carte → 🗺 Mes cartes), mise en image sans personne vivante ni fiche confidentielle', ask: async () => {
                 const mc = window.LCNDA_EXT?.mesCartes, it = mc && await PK().openPicker?.({kind: 'custommap', title: 'Quelle carte ?'}); if (!it?.id) return null;
                 const m = await mc.renderPng(it.id, {dpi: 150}); return m ? {m: {...m, title: String(it.title || m.title || 'Carte')}} : null; },
@@ -256,9 +257,9 @@ a { color: var(--lc-principale); }
             html: (ctx, o) => geneaBlock('diagram', {diagram: o.d.id}, `Diagramme ${o.d.name}`, o.d.name)},
         {key: 'chart', group: 'genea', icon: '📊', label: 'Chiffres', hint: 'Naissances par décennie, prénoms les plus portés', html: () => geneaBlock('chart', {chart: 'naissances'}, 'Chiffres de la famille', 'La famille en chiffres')},
         {key: 'photos', group: 'genea', icon: '📷', label: 'Photos d’une personne', hint: 'Ses photos publiables, toutes seules', ask: async () => { const p = await pickPerson('Les photos de qui ?'); return p && {p}; },
-            html: (ctx, o) => geneaBlock('photos', {person: o.p.id, max: 12}, `Photos de ${o.p.name}`, `Les photos de ${o.p.name}`)},
+            html: (ctx, o) => geneaBlock('photos', {person: o.p.id, max: 12}, `Photos ${deNom(o.p.name)}`, `Les photos ${deNom(o.p.name)}`)},
         {key: 'place', group: 'genea', icon: '📍', label: 'Gens d’un lieu', hint: 'Qui est né, s’est marié ou est mort là', ask: async () => { const p = await pickPlace('Quel village, quelle ville ?'); return p && {p}; },
-            html: (ctx, o) => geneaBlock('place', {place: o.p.id}, `Gens de ${o.p.name}`, `Les nôtres à ${o.p.name}`)},
+            html: (ctx, o) => geneaBlock('place', {place: o.p.id}, `Gens ${deNom(o.p.name)}`, `Les nôtres à ${o.p.name}`)},
     ];
     const GROUPS = [['page', 'La page'], ['img', 'Images'], ['media', 'Vidéo, son, dessin et texte'], ['genea', 'Ma généalogie (rempli tout seul)']];
 
@@ -290,7 +291,7 @@ a { color: var(--lc-principale); }
         {key: 'ancetre', icon: '🧓', name: 'Mon ancêtre', hint: 'Sa fiche, sa vie en frise, son arbre, ses lieux, ses photos', make: async () => {
             const p = await pickPerson('Quel ancêtre ?'); if (!p) return null;
             const title = p.name; const ctx = {title};
-            return {settings: {title, tpl: 'ancetre', desc: `La vie de ${p.name}.`}, theme: theme({primary: '#2f4f6f', accent: '#b98b4e', bg: '#f7f5f0'}), css: BASE_CSS, js: '', pages: [
+            return {settings: {title, tpl: 'ancetre', desc: `La vie ${deNom(p.name)}.`}, theme: theme({primary: '#2f4f6f', accent: '#b98b4e', bg: '#f7f5f0'}), css: BASE_CSS, js: '', pages: [
                 page('Sa vie', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', 'Ce que nous savons de sa vie, acte après acte.'), H('person', ctx, {p}), H('timeline', ctx, {p}), H('footer', ctx)]),
                 page('Son arbre', 'arbre', [H('header', ctx), H('tree', ctx, {p}), H('footer', ctx)]),
                 page('Ses lieux', 'lieux', [H('header', ctx), H('map', ctx, {p}), H('footer', ctx)]),
@@ -301,7 +302,7 @@ a { color: var(--lc-principale); }
             const pl = await pickPlace('Quel village ?'); if (!pl) return null;
             const name = pl.name.split(',')[0].trim(); const title = name; const ctx = {title};
             return {settings: {title, tpl: 'village', desc: `${name} : son histoire et ses familles.`}, theme: theme({primary: '#3d5a2a', accent: '#c9a227', bg: '#f8f7f1'}), css: BASE_CSS, js: '', pages: [
-                page('Le village', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', () => `L’histoire de ${esc(name)} et des familles qui y ont vécu.`), H('text', ctx).replace('Un titre', () => `${esc(name)} autrefois`), H('place', ctx, {p: pl}), H('footer', ctx)]),
+                page('Le village', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', () => `L’histoire ${deNom(esc(name))} et des familles qui y ont vécu.`), H('text', ctx).replace('Un titre', () => `${esc(name)} autrefois`), H('place', ctx, {p: pl}), H('footer', ctx)]),
                 page('Son histoire', 'histoire', [H('header', ctx), H('text', ctx).replace('Un titre', 'Les grandes dates'), H('quote', ctx), H('footer', ctx)]),
                 page('Nous écrire', 'contact', [H('header', ctx), H('contact', ctx), H('footer', ctx)]),
             ]};

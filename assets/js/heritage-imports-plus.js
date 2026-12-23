@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     for (const key of ['exportPanels', 'afterExport']) ext[key] = ext[key] || [];
@@ -168,7 +169,7 @@
                             body.querySelector('[data-ip-prev]').innerHTML = `<table><thead><tr><th>Ligne</th><th>Personne</th><th>Naissance</th><th>Décès</th><th>Famille</th></tr></thead><tbody>${p.persons.slice(0, 12).map(x => {
                                 const par = p.families.find(f => f.children.includes(x.k)), sp = p.families.filter(f => f.a === x.k || f.b === x.k).map(f => name(f.a === x.k ? f.b : f.a)).filter(n => n !== '?');
                                 const b = x.events.BIRT || x.events.CHR, d = x.events.DEAT || x.events.BURI;
-                                return `<tr><td>${x.row}</td><td><b>${esc(IM().personText(x))}</b>${x.sosa ? ` <span class="ui-badge is-sosa">${x.sosa}</span>` : ''}</td><td>${esc([b?.date, b?.place].filter(Boolean).join(', '))}${readD(b?.date)}</td><td>${esc([d?.date, d?.place].filter(Boolean).join(', '))}${readD(d?.date)}</td><td>${par ? `enfant de ${esc([par.a, par.b].filter(Boolean).map(name).join(' et '))}` : ''}${sp.length ? `${par ? ' · ' : ''}conjoint de ${esc(sp.join(', '))}` : ''}</td></tr>`;
+                                return `<tr><td>${x.row}</td><td><b>${esc(IM().personText(x))}</b>${x.sosa ? ` <span class="ui-badge is-sosa">${x.sosa}</span>` : ''}</td><td>${esc([b?.date, b?.place].filter(Boolean).join(', '))}${readD(b?.date)}</td><td>${esc([d?.date, d?.place].filter(Boolean).join(', '))}${readD(d?.date)}</td><td>${par ? `enfant ${deNom(esc([par.a, par.b].filter(Boolean).map(name).join(' et ')))}` : ''}${sp.length ? `${par ? ' · ' : ''}conjoint ${deNom(esc(sp.join(', ')))}` : ''}</td></tr>`;
                             }).join('')}</tbody></table>${p.persons.length > 12 ? `<p class="ui-hint">… et ${esc(plural(p.persons.length - 12, 'autre personne', 'autres personnes'))}.</p>` : ''}`;
                             body.querySelector('[data-ip-issues]').innerHTML = p.issues.length ? `<details class="ip-issues"><summary>⚠️ ${esc(plural(p.issues.length, 'remarque', 'remarques'))} sur les liens</summary><ul>${p.issues.slice(0, 40).map(i => `<li>Ligne ${i.row} : ${esc(i.text)}</li>`).join('')}</ul></details>` : '';
                             const g = goBtn(body); if (g) { g.textContent = `⤒ Importer ${plural(p.persons.length, 'personne')}`; g.disabled = !p.persons.length; }

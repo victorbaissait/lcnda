@@ -90,7 +90,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => /· 1[78]\d\d/.test(document.querySelector('.an-dlg [data-an-time]').textContent) && document.querySelector('.an-dlg [data-an-acap]'), null, {timeout: 40000}); // le fond de carte : sans Internet, on attend qu'il renonce
             const s = await p.evaluate(() => ({time: document.querySelector('.an-dlg [data-an-time]').textContent, caps: [...document.querySelectorAll('.an-dlg [data-an-acap]')].map(x => x.dataset.anAcap)}));
             assert.match(s.time, /0:24 \/ .* · 1[78]\d\d/);
-            assert.ok(s.caps.some(c => /Jean MAZAUD part de Aurillac pour Paris/.test(c)), JSON.stringify(s.caps));
+            assert.ok(s.caps.some(c => /Jean MAZAUD part d’Aurillac pour Paris/.test(c)), JSON.stringify(s.caps));
             const sel = await p.$eval('.an-dlg [data-an-f="cam.mode"]', e => e.value); assert.equal(sel, 'follow');
             if (process.env.SHOT) { await sleep(500); await p.screenshot({path: process.env.SHOT + '-mig.png'}); await p.click('.an-dlg [data-an-sc="2"]'); await p.evaluate(() => { const A = window.LCNDA_EXT.__anim; A.t = 44 + 12; return A.draw(); }); await sleep(1500); await p.screenshot({path: process.env.SHOT + '-race.png'}); await p.click('.an-dlg [data-an-sc="1"]'); await sleep(300); }
         });

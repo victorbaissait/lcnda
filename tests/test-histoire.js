@@ -144,7 +144,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const txt = (await blockText(1)).replace(/\s+/g, ' ').replace(/ | /g, ' ');
             assert.match(txt, /Tulle comptait 15 342 habitants quand Pierre y naît \(recensement de 1876\), 15 021 habitants à sa mort, en 1932 \(recensement de 1931\)/);
             assert.match(txt, /Uzerche comptait 3 163 habitants à sa mort, en 1932 \(recensement de 1931\)\. \(trouvée par son nom\)/);
-            assert.match(txt, /Le train arrive à Lubersac \(14 km de Uzerche\) en 1875 : Pierre a 5 ans\./);
+            assert.match(txt, /Le train arrive à Lubersac \(14 km d’Uzerche\) en 1875 : Pierre a 5 ans\./);
             assert.match(txt, /Quand Pierre naît, le train passe déjà à Brive-la-Gaillarde, depuis 1860\./);
             assert.match(txt, /Une gare a existé à Tulle \(2 km\), mais sa date d’ouverture n’est pas dans les données\./);
             assert.match(txt, /De Tulle à Brive-la-Gaillarde \(22 km à vol d’oiseau\), en 1898 : à pied ≈ 7 h, en diligence ≈ 4 h\./);

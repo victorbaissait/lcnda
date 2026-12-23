@@ -1056,7 +1056,7 @@ function succ_p2_q_apply(PDO $pdo, array $d): array
     $undoToken = $chk['token'];
     if ($undoToken !== '') { $pdo->prepare('UPDATE succ_questionnaires SET answered_at=CURRENT_TIMESTAMP, applied_json=? WHERE token=?')->execute([json_encode($made), $undoToken]); }
     else { $undoToken = 'papier-' . bin2hex(random_bytes(12)); $pdo->prepare("INSERT INTO succ_questionnaires(case_id, person_id, token, fields_json, answered_at, applied_json) VALUES(?,?,?,?, CURRENT_TIMESTAMP, ?)")->execute([$cid, $pid, $undoToken, json_encode(['paper' => true]), json_encode($made)]); }
-    succ_journal($pdo, $cid, 'edit', '📋 Réponses de ' . $chk['name'] . ' : ' . $n . ' changement(s) écrit(s)' . ($chk['paper'] ? ' (questionnaire papier)' : ''));
+    succ_journal($pdo, $cid, 'edit', '📋 Réponses ' . i18n_fr_de($chk['name']) . ' : ' . $n . ' changement(s) écrit(s)' . ($chk['paper'] ? ' (questionnaire papier)' : ''));
     if (function_exists('log_change')) { log_change($pdo, 'person', $pid, 'update', 'Réponses au questionnaire d’héritier écrites'); }
     return ['changes' => $n, 'made' => $made, 'persons' => count($made['persons']), 'undo_token' => $undoToken];
 }
@@ -1250,7 +1250,7 @@ function succ_p2_link_case(PDO $pdo, array $d): array
     $o = succ_p2_options($pdo, $cid); $o['linked'] = array_values(array_unique(array_merge((array) ($o['linked'] ?? []), [$new]))); succ_p2_options_save($pdo, $cid, $o);
     $on = succ_p2_options($pdo, $new); $on['linked'] = array_values(array_unique(array_merge((array) ($on['linked'] ?? []), [$cid]))); $on['linked_from'] = $cid; succ_p2_options_save($pdo, $new, $on);
     $nn = (string) succ_row($pdo, $new)['number'];
-    succ_journal($pdo, $cid, 'edit', '🔗 Dossier lié ' . $nn . ' : succession de ' . succ_person_name($pdo, $pid) . ' (mort après le défunt)');
+    succ_journal($pdo, $cid, 'edit', '🔗 Dossier lié ' . $nn . ' : succession ' . i18n_fr_de(succ_person_name($pdo, $pid)) . ' (mort après le défunt)');
     succ_journal($pdo, $new, 'edit', '🔗 Lié au dossier ' . $c['number'] . ' (sa part y vient de cette succession)' . ($attached ? ' ; ' . count($attached) . ' descendant(s) rattaché(s)' : ''));
     return ['id' => $new, 'created' => $created, 'attached' => count($attached), 'number' => $nn];
 }

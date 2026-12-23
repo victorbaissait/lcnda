@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
@@ -772,7 +773,7 @@
             if (k === 'voicedel' && s) { delete s.voice; touch(); paint(); return; }
             if (k === 'voicefit' && s?.voice) { const d = await audioDur(mediaUrl(s.voice.filename)); if (d) { s.dur = Math.ceil(d + .8); touch(); paint(); } return; }
             if (k === 'voicepick' && s) { const l = await pickMedia({kind: 'audio', multi: false, title: 'Une voix, un son'}); if (l[0]) { s.voice = {media_id: l[0].media_id, filename: l[0].filename}; touch(); paint(); } return; }
-            if (k === 'routeperson' && s) { const pid = await askPerson('Les lieux de la vie de qui ?'); if (!pid) return; try { const {route, p} = await placesOf(pid); if (!route.length) return toast('Aucun lieu avec des coordonnées pour cette personne (Lieux → coordonnées).', 'error'); s.route = [...(s.route || []), ...route]; if (!s.title || s.title === 'Le trajet') s.title = `Les lieux de la vie de ${p.first_name || ''}`.trim(); touch(); await rebuild(); } catch (err) { toast(err.message, 'error'); } return; }
+            if (k === 'routeperson' && s) { const pid = await askPerson('Les lieux de la vie de qui ?'); if (!pid) return; try { const {route, p} = await placesOf(pid); if (!route.length) return toast('Aucun lieu avec des coordonnées pour cette personne (Lieux → coordonnées).', 'error'); s.route = [...(s.route || []), ...route]; if (!s.title || s.title === 'Le trajet') s.title = `Les lieux de la vie ${deNom(p.first_name || '')}`.trim(); touch(); await rebuild(); } catch (err) { toast(err.message, 'error'); } return; }
         });
         dlg.addEventListener('input', async e => {
             const el = e.target, s = show.slides[cur];

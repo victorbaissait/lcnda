@@ -11,6 +11,7 @@
  */
 (function (root) {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const PALETTE = ['#2f6fdf', '#d9534f', '#2e9d5b', '#e08a1e', '#8a4fd0', '#1aa3a3', '#c2477f', '#7a6a2a', '#4a5a7a', '#b8452a', '#3f8f2f', '#9a3f9a'];
     const branchColor = i => PALETTE[((Number(i) || 0) % PALETTE.length + PALETTE.length) % PALETTE.length];
     const up = s => String(s || '').trim().toLocaleUpperCase('fr-FR');
@@ -132,8 +133,8 @@
         const branches = project.branches || [], bi = branches.findIndex(b => b.id === g.branch_id), b = bi >= 0 ? branches[bi] : null;
         const color = (b && project.options?.branchColors?.[b.id]) || (bi >= 0 ? branchColor(bi) : '#8a8f98');
         const anc = project.ancestor_name || '', ref = project.ref;
-        const toAnc = g.kin_ancestor ? ucfirst(`${g.kin_ancestor} de ${anc}`) : '';
-        const toRef = g.kin_ref === 'self' ? (ref ? 'La personne de référence' : '') : g.kin_ref && ref ? ucfirst(`${g.kin_ref} de ${ref.first || ref.name}`) : '';
+        const toAnc = g.kin_ancestor ? ucfirst(`${g.kin_ancestor} ${deNom(anc)}`) : '';
+        const toRef = g.kin_ref === 'self' ? (ref ? 'La personne de référence' : '') : g.kin_ref && ref ? ucfirst(`${g.kin_ref} ${deNom(ref.first || ref.name)}`) : '';
         const lines = rel === 'both' ? [toAnc, toRef] : rel === 'ref' ? [toRef || toAnc] : [toAnc || toRef];
         return {first: String(g.first_name || '').trim() || up(g.last_name), last: up(g.last_name), branch: b ? `Branche ${b.first || b.name}` : '', color, lines: lines.filter(Boolean),
             photo: photo && g.portrait ? g.portrait : '', id: g.id, person_id: g.person_id || null};

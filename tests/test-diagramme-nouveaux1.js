@@ -281,7 +281,7 @@ const serve = async (dir, port) => {
             n1braid: [null, s => { assert.equal(count(s, /data-thread="/g), 8); assert.ok(count(s, /data-thread="\d+"[^>]+stroke-dasharray/g) >= 4, 'des quartiers inconnus'); }],
             n1history: [null, s => { assert.ok(count(s, /data-hist="/g) > 3); assert.match(s, /Sources ↗/); assert.doesNotMatch(s, /sans source/i); assert.match(s, /data-life="1"/); }],
             n1horizon: [null, s => { assert.match(s, /Tulle/); assert.match(s, /Lyon/); assert.ok(count(s, /data-band="\+/g) >= 4); }],
-            n1compare: [async () => { await setPk(p, 'n1_a', ids.jean); await setPk(p, 'n1_b', ids.antoine); }, s => { assert.match(s, /Descendants de Jean MAZAUD/); assert.match(s, /Descendants de Antoine LACOMBE/); assert.match(s, /data-cmp="a"/); assert.match(s, /trop peu \(n = 4\)/, 'métiers : 4 de chaque côté'); assert.match(s, /trop peu \(n = 0\)/, 'LACOMBE : aucune signature notée'); }],
+            n1compare: [async () => { await setPk(p, 'n1_a', ids.jean); await setPk(p, 'n1_b', ids.antoine); }, s => { assert.match(s, /Descendants de Jean MAZAUD/); assert.match(s, /Descendants d’Antoine LACOMBE/); assert.match(s, /data-cmp="a"/); assert.match(s, /trop peu \(n = 4\)/, 'métiers : 4 de chaque côté'); assert.match(s, /trop peu \(n = 0\)/, 'LACOMBE : aucune signature notée'); }],
         };
         for (const k of ALL) {
             await tt(`« Depuis l’app » : ${k}`, async () => {

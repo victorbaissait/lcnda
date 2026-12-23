@@ -582,7 +582,7 @@ function echanges_ics_events(PDO $pdo, array $q): array
             $names = implode(' et ', array_map(static fn($w) => $w['name'], $e['who']));
             $fem = ($e['who'][0]['gender'] ?? '') === 'female';
             $what = $e['group'] === 'birth' ? (($fem ? 'née' : 'né') . ' en ' . $e['y']) : mb_strtolower((string) $e['type']) . ' en ' . $e['y'];
-            $vevent('lcnda-anniv-' . (int) $e['id'] . '@lcnda.local', (int) $e['y'], (int) $e['m'], (int) $e['d'], $label[$e['group']] . ' de ' . $names . ' (' . $what . ')',
+            $vevent('lcnda-anniv-' . (int) $e['id'] . '@lcnda.local', (int) $e['y'], (int) $e['m'], (int) $e['d'], $label[$e['group']] . ' ' . i18n_fr_de($names) . ' (' . $what . ')',
                 $e['type'] . ' : ' . $e['text'] . ($e['place'] ? ' à ' . $e['place'] : '') . "\nExporté depuis LCNDA (généalogie).");
         }
     }
@@ -592,7 +592,7 @@ function echanges_ics_events(PDO $pdo, array $q): array
             foreach (array_slice(saint_days_for_name((string) $p['first_name']), 0, 1) as [$md, $saint]) {
                 [$m, $dd] = array_map('intval', explode('-', $md));
                 $first = preg_split('/\s+/u', trim((string) $p['first_name']))[0];
-                $vevent('lcnda-fete-' . $id . '-' . $md . '@lcnda.local', 2000, $m, $dd, 'Fête de ' . $first . ' ' . trim((string) $p['last_name']) . ' (' . $saint . ')',
+                $vevent('lcnda-fete-' . $id . '-' . $md . '@lcnda.local', 2000, $m, $dd, 'Fête ' . i18n_fr_de($first) . ' ' . trim((string) $p['last_name']) . ' (' . $saint . ')',
                     'Fête du prénom : ' . saint_day_label($md) . "\nExporté depuis LCNDA (généalogie).");
             }
         }

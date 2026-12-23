@@ -263,7 +263,7 @@ function tresor_mem_text(string $kind, string $body, array $d): array
     if ($kind === 'recipe') {
         $ing = trim((string) ($d['ingredients'] ?? ''));
         $content = ($ing !== '' ? "Ingrédients :\n" . $ing . "\n\n" : '') . ($body !== '' ? ($ing !== '' ? "Préparation :\n" : '') . $body : '');
-        $origin = trim(($from !== '' ? 'La recette de ' . $from : '') . (($d['serves'] ?? '') !== '' ? ($from !== '' ? ', ' : '') . (string) $d['serves'] : ''));
+        $origin = trim(($from !== '' ? 'La recette ' . i18n_fr_de($from) : '') . (($d['serves'] ?? '') !== '' ? ($from !== '' ? ', ' : '') . (string) $d['serves'] : ''));
     } elseif ($kind === 'song') {
         $content = $body; $origin = trim(($from !== '' ? 'Chantée par ' . $from : '') . (($d['tune'] ?? '') !== '' ? ($from !== '' ? ', ' : '') . 'sur l’air de « ' . $d['tune'] . ' »' : ''));
     } elseif (in_array($kind, ['remedy', 'quote', 'value'], true)) { // lot 32 : le texte lisible dans la Mémoire familiale (les champs restent dans data_json)

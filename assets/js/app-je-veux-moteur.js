@@ -21,6 +21,7 @@
  *       LCNDA_EXT.intents = le registre (après build). Essais : tests/test-je-veux.js, tests/test-je-veux-couverture.js. */
 (function (root) {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const A = () => root.LCNDA_APP || {};
     const S = () => A().state || {};
@@ -137,7 +138,7 @@
     const enq = tab => mod('enquetes', st => { st.enquetesTab = tab; st.currentInvestigationId = 0; st.currentBattueId = 0; });
     const sheet = async (c = {}) => { const id = pid(c) || startId(); if (id && A().openPersonById) return A().openPersonById(id); return A().setModule?.('personnes'); };
     const call = (name, ...a) => () => { const f = name.split('.').reduce((o, k) => o?.[k], X()); return typeof f === 'function' ? f(...a) : undefined; };
-    const data = q => async c => { const say = [q, c?.place?.title ? `près de ${c.place.title}` : '', c?.when || ''].filter(Boolean).join(' '); if (X().dataHome?.ask) return X().dataHome.ask(say); return A().setModule?.('donnees'); };
+    const data = q => async c => { const say = [q, c?.place?.title ? `près ${deNom(c.place.title)}` : '', c?.when || ''].filter(Boolean).join(' '); if (X().dataHome?.ask) return X().dataHome.ask(say); return A().setModule?.('donnees'); };
 
     /* ═════ les intentions écrites à la main ═════
      * H(id, famille, icône, nom, ce que ça fait, chemin, {act, obj, words, phrases, needs, ro, go, last, target(s), into, pour, pr, pre}) */

@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -68,7 +69,7 @@
             return what === 'biblio' ? list.sort((a, b) => a.localeCompare(b, 'fr', {sensitivity: 'base'})) : list;
         };
         const textAll = () => lines().map((t, i) => (what === 'note' ? `${i + 1}. ${t}` : t)).join('\n');
-        ext.openDialog({eyebrow: 'SOURCES DE LA FICHE', title: `❝ Les citations de ${name}`, wide: true,
+        ext.openDialog({eyebrow: 'SOURCES DE LA FICHE', title: `❝ Les citations ${deNom(name)}`, wide: true,
             body: `<div class="h-cite-bar"><label>Style<select data-cite-all-style>${Object.entries(STYLES).map(([k, l]) => `<option value="${k}"${k === style ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                 <div class="ui-filters" role="group" aria-label="Forme"><button type="button" class="is-active" data-cite-what="note">Notes (${items.length})</button><button type="button" data-cite-what="biblio">Bibliographie</button></div>
                 <span class="h-cite-sp"></span><button type="button" class="button small secondary" data-cite-all-copy>📋 Copier tout</button><button type="button" class="button small secondary" data-cite-all-txt>⤓ Exporter en texte</button><button type="button" class="button small secondary" data-cite-all-print>🖨 Imprimer</button></div>

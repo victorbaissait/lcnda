@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -256,7 +257,7 @@
         }
         function crumbHtml(it) {
             const def = ART.defs[it.kind] || {}, owner = it.person_id ? BL.chip({pid: it.person_id, title: it.owner || store.personTitle(it.person_id)}, '', store) : '';
-            return `<div class="ar-crumb"><button type="button" class="ar-linkbtn" data-ar-tab="${esc(it.kind)}">${esc(D.icon)} ${esc(D.kinds.length > 1 ? def.many : D.label)}</button> › <b>${esc(it.title || S.draft?.title || 'Nouvelle fiche')}</b>${owner ? ` <span class="bl-owner">· fiche de ${owner}</span>` : ''}</div>`;
+            return `<div class="ar-crumb"><button type="button" class="ar-linkbtn" data-ar-tab="${esc(it.kind)}">${esc(D.icon)} ${esc(D.kinds.length > 1 ? def.many : D.label)}</button> › <b>${esc(it.title || S.draft?.title || 'Nouvelle fiche')}</b>${owner ? ` <span class="bl-owner">· fiche ${deNom(owner)}</span>` : ''}</div>`;
         }
         function paint(top = true) {
             if (top) $('[data-ar-top]').innerHTML = topHtml();

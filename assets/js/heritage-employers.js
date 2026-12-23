@@ -6,6 +6,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const esc = v => A().escapeHtml(v ?? '');
@@ -119,7 +120,7 @@
             dlg.querySelector('[data-emp-print]').addEventListener('click', () => {
                 const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(x => x.cssText).join('\n'); } catch (_) { return ''; } }).join('\n');
                 const doc = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.name)}</title><base href="${esc(location.href)}"><style>${css}body{background:#fff;padding:20px}.h-emp-actions{display:none}</style></head><body>${dlg.querySelector('.h-emp-body').innerHTML}</body></html>`;
-                if (window.LCNDA_UI?.openPrintDialog) { window.LCNDA_UI.openPrintDialog({title: `Fiche de ${r.name}`, html: doc}); return; } // K13 : la fenêtre « Imprimer » commune
+                if (window.LCNDA_UI?.openPrintDialog) { window.LCNDA_UI.openPrintDialog({title: `Fiche ${deNom(r.name)}`, html: doc}); return; } // K13 : la fenêtre « Imprimer » commune
                 const w = window.open('', '_blank', 'width=1000,height=800'); if (!w) { toast('Fenêtre d’impression bloquée.', 'error'); return; }
                 w.document.write(doc.replace('</body>', (window.LCNDA_CSP?.withNonce||String)('<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body>'))); w.document.close();
             });

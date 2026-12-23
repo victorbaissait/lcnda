@@ -24,6 +24,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -488,9 +489,9 @@
     function suggestions(u) {
         const F = LF()?.data?.(), pl = (F?.places || [])[0]?.name || 'Tulle', who = (F?.people || []).find(p => p.b);
         // des phrases que la lecture comprend (elle lit le français, comme « Poser une question en français »)
-        const out = [`les séismes à moins de 50 km de ${pl}`, `les monuments historiques autour de ${pl}`];
-        if (who) out.push(`les batailles près des lieux de la famille pendant la vie de ${who.n}`);
-        if (u.place?.name || u.around?.name) out.unshift(`les musées autour de ${u.place?.name || u.around?.name}`);
+        const out = [`les séismes à moins de 50 km ${deNom(pl)}`, `les monuments historiques autour ${deNom(pl)}`];
+        if (who) out.push(`les batailles près des lieux de la famille pendant la vie ${deNom(who.n)}`);
+        if (u.place?.name || u.around?.name) out.unshift(`les musées autour ${deNom(u.place?.name || u.around?.name)}`);
         return out.slice(0, 3);
     }
     const ansApi = () => { const d = ST.u?.d, rows = ST.res?.rows || []; return {d, base: d, state: () => ST.res?.st || E().blank?.() || {}, rows: () => rows, total: () => ST.res?.total || 0, more: () => false,

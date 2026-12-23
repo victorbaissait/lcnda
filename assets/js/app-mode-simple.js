@@ -19,6 +19,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -694,7 +695,7 @@
             if (b?.date || b?.place) out.push(`${nm} est né${E2}${b.date ? ' ' + leD(b.date) : ''}${b.place ? ' à ' + b.place : ''}.`);
             if (bp?.date || bp?.place) out.push(`${b?.date || b?.place ? il : nm} a été baptisé${E2}${bp.date ? ' ' + leD(bp.date) : ''}${bp.place ? ' à ' + bp.place : ''}.`);
             if (!out.length) out.push(`${nm} fait partie de la famille.`);
-            const ps = visA(parentsOf(id)); if (ps.length) out.push(`${f ? 'C’est la fille' : p.g === 'm' ? 'C’est le fils' : 'C’est l’enfant'} de ${joinFr(ps.map(x => nameT(P(x))))}.`);
+            const ps = visA(parentsOf(id)); if (ps.length) out.push(`${f ? 'C’est la fille' : p.g === 'm' ? 'C’est le fils' : 'C’est l’enfant'} ${deNom(joinFr(ps.map(x => nameT(P(x)))))}.`);
             if (p.job) { const job = p.job.charAt(0).toLowerCase() + p.job.slice(1); const age = ageAt(b?.date, todayD); if (!p.living) out.push(`${il} était ${job}.`); else if (age !== null && age >= 65) out.push(`${il} a été ${job}.`); else out.push(`${il} est ${job}.`); }
             famsOf(id).forEach(fm => {
                 const sp = fm.a === id ? fm.b : fm.a; if (!sp || !vis(sp)) return; const md = fm.marr?.date, mp = fm.marr?.place;

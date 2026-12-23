@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const DR = ext.diagramRender, GC = ext.diagramCartes; if (!DR?.KINDS || !GC) return;
@@ -628,7 +629,7 @@
             const label = new Map(r.nodes.map(n => [n.id, count.get(n.name) > 1 ? `${n.name} (${n.year || 'n° ' + n.id})` : n.name])), used = new Set();
             label.forEach((v, k) => { let x = v; if (used.has(x)) x = `${v} · n° ${k}`; used.add(x); label.set(k, x); });
             const s = io.spec(); s.rows = r.nodes.map(n => ({name: label.get(n.id), parent: n.parent ? label.get(n.parent) || '' : '', value: '', pid: n.id, gender: n.gender || '', year: n.year ? String(n.year) : ''}));
-            s.o = {...s.o, sizeBy: 'desc', depth: gens, title: `Descendance de ${r.nodes[0].name}`}; io.apply(s);
+            s.o = {...s.o, sizeBy: 'desc', depth: gens, title: `Descendance ${deNom(r.nodes[0].name)}`}; io.apply(s);
             return r.truncated ? i18n('{n} personnes prises dans l’app (les 3 000 premières).', {n: r.nodes.length}) : i18n(r.nodes.length > 1 ? '{n} personnes prises dans l’app.' : '{n} personne prise dans l’app.', {n: r.nodes.length});
         }),
     };

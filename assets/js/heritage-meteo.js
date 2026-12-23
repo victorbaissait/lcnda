@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -298,7 +299,7 @@
         try { if (!r) r = (await api('meteo_event', {id})).result; }
         catch (e) { dlg.querySelector('[data-wx-body]').innerHTML = UI().notice ? UI().notice('error', e.message) : esc(e.message); return; }
         const s = settings();
-        const what = `${r.type || 'Événement'}${r.who ? ' de ' + r.who : ''}`;
+        const what = `${r.type || 'Événement'}${r.who ? ' ' + deNom(r.who) : ''}`;
         dlg.querySelector('[data-wx-eye]').textContent = `${i18n('🌦 MÉTÉO D’AUTREFOIS')} · ${i18n(what).toUpperCase()}`;
         dlg.querySelector('[data-wx-title]').textContent = r.date ? `${cap(weekday(r.date))} ${dayLong(r.date)}${r.place ? ' · ' + r.place : ''}` : (r.place || 'Météo');
         const body = dlg.querySelector('[data-wx-body]');
@@ -771,7 +772,7 @@
             const town = r.station?.short || r.place || 'ici';
             const amount = [r.day?.rr >= 0.3 && !r.regional_rain ? R(r.day.rr, s) : '', r.day?.tx != null ? T(r.day.tx, s) : ''].filter(Boolean).join(' et ');
             cache.set(Number(r.event_id), r);
-            body = `<div class="wx-wid"><span class="wx-big" aria-hidden="true">${lk.icon}</span><p>Il y a <b>${A().plural(r.ago, 'an')}</b>, le jour ${esc(EV_DU[k] || 'de l’événement')} de ${whoText(r.people)}, ${esc(lk.verb)} à <b>${esc(town)}</b>${amount ? ` : ${esc(amount)}` : ''}.</p></div>
+            body = `<div class="wx-wid"><span class="wx-big" aria-hidden="true">${lk.icon}</span><p>Il y a <b>${A().plural(r.ago, 'an')}</b>, le jour ${esc(EV_DU[k] || 'de l’événement')} ${deNom(whoText(r.people))}, ${esc(lk.verb)} à <b>${esc(town)}</b>${amount ? ` : ${esc(amount)}` : ''}.</p></div>
                 <div class="wx-wid-ft">${badge(r)}<button type="button" class="link-button" data-wx-open-person="${Number(r.people?.[0]?.id) || 0}">↗ Voir ${esc(EV_OF[k] || 'l’événement')}</button><button type="button" class="link-button" data-wx-day="${Number(r.event_id)}">Le détail du jour</button></div>`;
         }
         return A().card(index, '🌦 Météo d’autrefois', '', `<div class="wx-wid-host"><span class="wx-wid-date muted">${esc(md)}</span>${body}</div>`, span);

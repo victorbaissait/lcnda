@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI || {};
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -123,7 +124,7 @@
         const name = document.querySelector('#workspace .person-hero h2')?.textContent?.trim() || 'cette personne';
         const items = [
             {icon: '📒', label: 'Dans une nouvelle Fiche', run: async () => {
-                try { const r = await post('save_topic_sheet', {title: `Biographie de ${name}`.slice(0, 200), icon: '📖', subtitle: 'Écrite d’après la fiche, à compléter', blocks: [
+                try { const r = await post('save_topic_sheet', {title: `Biographie ${deNom(name)}`.slice(0, 200), icon: '📖', subtitle: 'Écrite d’après la fiche, à compléter', blocks: [
                     {type: 'text', title: 'Sa vie', width: '8', text: d.text}, {type: 'people', title: 'La personne', width: '4', ids: [pid]}]});
                     toast('Fiche créée', '', {action: {label: '↗ Ouvrir', run: () => { A().state.ficheId = Number(r.id); A().setModule('fiches'); }}});
                 } catch (e) { toast(e.message, 'error'); } }},

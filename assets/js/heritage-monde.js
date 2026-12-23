@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI || {};
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -40,7 +41,7 @@
         const ticks = []; for (let y = Math.ceil(a / 10) * 10; y <= b; y += (b - a > 120 ? 20 : 10)) ticks.push(`<text x="${x(y)}" y="${H - 2}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${y}</text>`);
         const bars = list.map(e => { const c = catOf(e.cat).color, x1 = x(Math.max(a, e.from)), x2 = x(Math.min(b, e.to)); return `<rect x="${x1}" y="${e.hit === 'local' ? 6 : 14}" width="${Math.max(3, x2 - x1)}" height="10" rx="2" fill="${esc(c)}" opacity=".75"><title>${esc(yrs(e) + ' · ' + e.title)}</title></rect>`; }).join('');
         const life = `<line x1="${x(a)}" y1="34" x2="${x(b)}" y2="34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>${d.person.birth ? `<circle cx="${x(d.person.birth)}" cy="34" r="5" fill="currentColor"><title>Naissance ${d.person.birth}</title></circle>` : ''}${d.person.death ? `<circle cx="${x(d.person.death)}" cy="34" r="5" fill="#111" stroke="currentColor"><title>Décès ${d.person.death}</title></circle>` : ''}`;
-        return `<svg class="h-world-frise" viewBox="0 0 ${W} ${H}" role="img" aria-label="Frise de la vie de ${esc(d.person.first)} (${a}–${b}) et des événements">${bars}${life}${ticks.join('')}</svg>`;
+        return `<svg class="h-world-frise" viewBox="0 0 ${W} ${H}" role="img" aria-label="Frise de la vie ${deNom(esc(d.person.first))} (${a}–${b}) et des événements">${bars}${life}${ticks.join('')}</svg>`;
     }
 
     function rowHtml(e, withAge = true) {
@@ -63,7 +64,7 @@
         const cur = st.cat;
         const list = cur === 'local' ? local : cur ? d.events.filter(e => e.cat === cur) : d.events;
         const btn = (k, l, n) => `<button type="button" class="${cur === k ? 'is-active' : ''}" data-world-cat="${k}">${l} (${n})</button>`;
-        host.innerHTML = `<p class="h-world-lead">De ${d.span[0]} à ${d.span[1]} : ${A().plural(d.events.length, 'événement')} pendant la vie de ${esc(d.person.first)}${local.length ? `, dont ${A().plural(local.length, 'événement')} de l’histoire locale` : ''}.</p>
+        host.innerHTML = `<p class="h-world-lead">De ${d.span[0]} à ${d.span[1]} : ${A().plural(d.events.length, 'événement')} pendant la vie ${deNom(esc(d.person.first))}${local.length ? `, dont ${A().plural(local.length, 'événement')} de l’histoire locale` : ''}.</p>
             <div data-mv-person="${pid}" data-mv-first="${esc(d.person.first)}"></div>
             ${frise(d, list)}
             <div class="h-world-bar"><div class="ui-filters" role="toolbar" aria-label="Sortes d’événements">${btn('', 'Tout', d.events.length)}${local.length ? btn('local', '📍 Histoire locale', local.length) : ''}${Object.entries(counts).map(([k, n]) => btn(k, `${catOf(k).icon} ${catOf(k).label}`, n)).join('')}</div>

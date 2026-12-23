@@ -61,7 +61,7 @@
     function current() {
         const w = ws(), st = A().state || {}; if (!w) return null;
         const mod = st.module || ''; if (!mod || SKIP_MODULES.includes(mod)) return null;
-        const root = w.querySelector(':scope > .page, :scope > section, :scope > article, :scope > div') || w;
+        const root = window.LCNDA_UI.pageTop(w) || w;
         if (w.querySelector(OWN)) return null;
         // une page qui n'a pas encore ses cartes (rien de choisi : « Où chercher ? » sans personne…) dit lesquelles elle montrera : data-cadres-kinds="cards,panels"
         const said = new Set(String(root.closest?.('[data-cadres-kinds]')?.dataset.cadresKinds || root.querySelector?.('[data-cadres-kinds]')?.dataset.cadresKinds || '').split(/[\s,]+/).filter(Boolean));
@@ -388,7 +388,7 @@
         const id = pageId(); if (!id) return null;
         markFrames(w, true);
         for (const el of els(w, `${STRONG}, ${ALL[2]}`)) { if (!canFrame(el)) continue; const t = targetOf(el); if (t) return {...t, pk: ALL[0], pkName: ALL[1], pkSel: ALL[2]}; }
-        const root = w.querySelector(':scope > .page, :scope > section, :scope > article, :scope > div') || w;
+        const root = window.LCNDA_UI.pageTop(w) || w;
         return {el: root, id, k: ikey('x', 'page'), cx: ctxId(), kind: 'x', pk: ALL[0], pkName: ALL[1], pkSel: ALL[2], ty: '', noHere: true}; // (une page sans cadre : la page et l'app)
     }
     const editPage = anchor => editT(pageTarget(), anchor, 'page');

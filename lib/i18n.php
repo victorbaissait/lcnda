@@ -70,7 +70,7 @@ function i18n_t(string $text, array $vars = [], string $ctx = ''): string
 /** 🇫🇷 L'élision : « la fiche de {nm} » avec Anne → « la fiche d’Anne » ; « que {nm} » → « qu’Anne » (jumeau de frElide, assets/js/app-i18n.js) */
 function i18n_fr_vowel(string $w): bool
 {
-    return (preg_match('/^[aeiouàâäéèêëîïôöùûüœæ]/iu', $w) && !preg_match('/^(?:onz|oui(?!\p{L})|ouistiti|uhlan)/iu', $w)) || preg_match('/^y[^aeiouyàâéèêëîïôöùûü\s\d]/iu', $w)
+    return (preg_match('/^[aeiouàâäéèêëîïôöùûüœæ]/iu', $w) && !preg_match('/^(?:onze(?!\p{L})|onzi[èe]me|oui(?!\p{L})|ouistiti|uhlan)/iu', $w)) || preg_match('/^y[^aeiouyàâéèêëîïôöùûü\s\d]/iu', $w)
         || preg_match('/^h(?:é(?:l[èéo]|ctor|rault)|e(?:nri|rv[ée]|rmi|rman|ctor)|i(?:laire|ppoly)|o(?:nor|rten|race)|u(?:bert|gu)|y(?:a|è))/iu', $w);
 }
 function i18n_fr_elide(string $s, array $vars): string
@@ -80,6 +80,12 @@ function i18n_fr_elide(string $s, array $vars): string
         if (!array_key_exists($m[4], $vars) || !is_scalar($vars[$m[4]]) || !i18n_fr_vowel((string) preg_replace('/^(?:\s*<[^>]*>)+/u', '', (string) $vars[$m[4]]))) { return $m[0]; }
         return $m[1] . $m[2] . '’' . $m[3] . '{' . $m[4] . '}';
     }, $s) ?? $s;
+}
+/** « de Jean », « d’Anne », « d’Uzerche » : pour une phrase composée à la main (un nom, un lieu). Jumeau : LCNDA_I18N.de, assets/js/app-i18n.js */
+function i18n_fr_de(?string $x): string
+{
+    $x = (string) $x;
+    return (i18n_fr_vowel((string) preg_replace('/^(?:\s*<[^>]*>)+/u', '', $x)) ? 'd’' : 'de ') . $x;
 }
 /**
  * 🇫🇷 L'accord en français : « {n} personnes vivantes sont là » avec n = 1 → « 1 personne vivante est là » ; « {n} photo(s) » →

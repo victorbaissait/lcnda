@@ -34,6 +34,7 @@
     if (root) root.LCNDA_SOURCES_OUVERTES_7 = api;
 })(typeof window !== 'undefined' ? window : null, function () {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js (dans Node : le français)
     const CHECKED = '2026-11-09';
     const MENTION = 'Lu sur un site d’archives en ligne et recopié : à vérifier sur le document';
@@ -350,7 +351,7 @@
     /** le titre de la source créée à l'import */
     function sourceTitle(kind, f = {}, siteKey = '') {
         const s = site(siteKey); const who = clean([f.first, f.last].filter(Boolean).join(' '));
-        const base = kind === 'monument' ? `Monument aux morts${f.commune ? ' de ' + clean(f.commune) : ''}` : kind === 'carte' ? `Plan cadastral${f.territory ? ' — ' + clean(f.territory) : ''}${f.date ? ' (' + clean(f.date) + ')' : ''}`
+        const base = kind === 'monument' ? `Monument aux morts${f.commune ? ' ' + deNom(clean(f.commune)) : ''}` : kind === 'carte' ? `Plan cadastral${f.territory ? ' — ' + clean(f.territory) : ''}${f.date ? ' (' + clean(f.date) + ')' : ''}`
             : kind === 'juste' ? 'Juste parmi les nations' : kind === 'enfant' ? `Enfant assisté${f.matricule ? ', matricule ' + clean(f.matricule) : ''}` : (KINDS[kind]?.label || 'Archives en ligne');
         return `${base}${who && !['monument', 'carte'].includes(kind) ? ` — ${who}` : ''}${s ? ` (${s.label.split(' — ')[0]})` : ''}`.slice(0, 240);
     }

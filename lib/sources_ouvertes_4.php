@@ -265,8 +265,8 @@ function so4_import(PDO $pdo, ?array $file, array $data): array
         }
         // 4. la source, avec le lien ; reliée à la fiche, à l'événement créé et au média
         $what = match ($c['kind']) {
-            'memorial' => $siteName . ' — ' . $who . (!empty($f['monument']) ? ', monument de ' . $f['monument'] : '') . (!empty($f['death_date']) ? ', décédé(e) le ' . $f['death_date'] : ''),
-            'sepulture' => 'Sépulture de ' . $who . (!empty($f['cemetery']) ? ' — ' . $f['cemetery'] : '') . (!empty($f['city']) ? ', ' . $f['city'] : '') . ' (' . $siteName . ')',
+            'memorial' => $siteName . ' — ' . $who . (!empty($f['monument']) ? ', monument ' . i18n_fr_de($f['monument']) : '') . (!empty($f['death_date']) ? ', décédé(e) le ' . $f['death_date'] : ''),
+            'sepulture' => 'Sépulture ' . i18n_fr_de($who) . (!empty($f['cemetery']) ? ' — ' . $f['cemetery'] : '') . (!empty($f['city']) ? ', ' . $f['city'] : '') . ' (' . $siteName . ')',
             default => $kindTitle . ' — ' . $who . (!empty($f['date']) ? ', ' . $f['date'] : '') . (!empty($f['place']) ? ', ' . $f['place'] : '') . ' (' . $siteName . ')',
         };
         $text = SO_MENTION . '.' . (trim((string) ($f['bio'] ?? '')) !== '' ? "\n\n" . so4_text($f['bio'], 20000) : '') . (trim((string) ($f['text'] ?? '')) !== '' ? "\n\n" . so4_text($f['text'], 20000) : '');

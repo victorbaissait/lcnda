@@ -207,8 +207,12 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...env, XSS}});
             assert.ok(await p.locator('.ui-listbar-menu', {hasText: 'En français seulement'}).count());
             await p.locator('.ui-listbar-menu input[data-lb-f="cats"][value="journaux"]').check();
             await p.keyboard.press('Escape');
-            await p.waitForFunction(() => document.querySelectorAll('.ouc-page .ouc-list .ouc-row').length === 6, null, {timeout: 10000}) // 4 🎖 + 2 📰 : l'un ou l'autre
+            // 🎖 + 📰 : l'un ou l'autre. Le registre grandit : le nombre attendu se lit dans la liste entière (les 4 militaires et tous les journaux proposés), pas dans l'essai
+            const want = await p.evaluate(async () => { const O = window.LCNDA_EXT.ouChercher, S = window.LCNDA_OUC_SORTES, l = O.suggest(await O.loadPerson(1, {fresh: true}), {free: true}).list.map(x => S.catsOf(x.site)); return {mil: l.filter(c => c.includes('militaire')).length, jou: l.filter(c => c.includes('journaux')).length, un: l.filter(c => c.includes('militaire') || c.includes('journaux')).length}; });
+            assert.ok(want.mil === 4 && want.jou >= 2 && want.un > want.mil && want.un <= want.mil + want.jou, JSON.stringify(want));
+            await p.waitForFunction(n => document.querySelectorAll('.ouc-page .ouc-list .ouc-row').length === n, want.un, {timeout: 10000})
                 .catch(async e => { throw new Error(e.message.split('\n')[0] + ' ' + JSON.stringify(await p.evaluate(() => ({cats: JSON.parse(localStorage.getItem('lcnda-listbar:recherche:ou_chercher') || '{}').f, lignes: [...document.querySelectorAll('.ouc-page .ouc-list .ouc-row')].map(x => x.innerText.replace(/\s+/g, ' ').slice(0, 90))})))); });
+            assert.match(await p.locator('[data-ouc-tab="todo"] .ouc-tab-long').innerText(), new RegExp(`Proposés \\(${want.un} sur ${total}\\)`));
             if (SHOTS) await p.screenshot({path: path.join(SHOTS, 'ouf2-page-1440.png')});
         });
         await t('liste vide : ⚓ (tous écartés, avec les raisons) et 📰 + Pologne (aucun dans le registre)', async () => {

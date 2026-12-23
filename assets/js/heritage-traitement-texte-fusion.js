@@ -34,8 +34,10 @@
         return String(p[k] ?? '').trim();
     }
     const FIELD_RX = /<span class="wp-field" data-field="merge-([a-z_]+)"[^>]*>[\s\S]*?<\/span>/g;
+    // « acte de «Nom» » avec Anne → « acte d’Anne » (en français seulement)
+    const elides = v => { const I = globalThis.LCNDA_I18N; return !!(v && I?.de && I.lang === 'fr' && I.de(v).startsWith('d’')); }, DE_RX = new RegExp(`(^|[^\\p{L}\\d’'-])(d|qu)e[ \\u00a0](?=${FIELD_RX.source})`, 'giu');
     /** remplace chaque champ de fusion d'un HTML par la valeur de la personne (échappée) ; missing : ce qu'on écrit quand c'est vide */
-    function fill(html, p, {missing = '…'} = {}) { return String(html || '').replace(FIELD_RX, (m, k) => { if (!LABEL[k]) return m; const v = valueOf(p, k); return esc(v || missing); }); }
+    function fill(html, p, {missing = '…'} = {}) { return String(html || '').replace(DE_RX, (m, a, d, k) => (LABEL[k] && elides(valueOf(p, k)) ? `${a}${d}’` : m)).replace(FIELD_RX, (m, k) => { if (!LABEL[k]) return m; const v = valueOf(p, k); return esc(v || missing); }); }
     const fieldsIn = html => [...String(html || '').matchAll(FIELD_RX)].map(m => m[1]).filter(k => LABEL[k]);
     const fieldHtml = k => `<span class="wp-field" data-field="merge-${k}" contenteditable="false">«${esc(i18n(LABEL[k]))}»</span>`;
     ext.textDocMerge = {FIELDS, valueOf, fill, fieldsIn, fieldHtml};
@@ -62,7 +64,7 @@
         const it = await P().openPicker({kind: 'person', title: i18n('Remplir avec la fiche de qui ?')}); if (!it || !Number(it.id)) return;
         const p = (await people([it.id]))[String(it.id)]; if (!p) return toast(i18n('Fiche introuvable.'), 'error');
         ed.commit(); let n = 0;
-        ed.bodies().forEach(b => b.querySelectorAll('.wp-field[data-field^="merge-"]').forEach(x => { const k = x.dataset.field.slice(6); if (!LABEL[k]) return; x.replaceWith(document.createTextNode(valueOf(p, k) || '…')); n++; }));
+        ed.bodies().forEach(b => b.querySelectorAll('.wp-field[data-field^="merge-"]').forEach(x => { const k = x.dataset.field.slice(6); if (!LABEL[k]) return; const v = valueOf(p, k), av = x.previousSibling; if (av?.nodeType === 3 && elides(v)) av.data = av.data.replace(/(^|[^\p{L}\d’'-])(d|qu)e[ \u00a0]$/iu, '$1$2’'); x.replaceWith(document.createTextNode(v || '…')); n++; }));
         ['header', 'footer'].forEach(h => { if (ed.doc[h]?.html) ed.doc[h].html = fill(ed.doc[h].html, p); if (ed.doc[h]?.firstHtml) ed.doc[h].firstHtml = fill(ed.doc[h].firstHtml, p); });
         ed.commit(); ed.layoutSoon(0); ed.status?.flash?.(i18n('{n} avec la fiche de {name} (↶ pour revenir).', {n: plural(n, 'champ rempli', 'champs remplis'), name: p.name}));
     }

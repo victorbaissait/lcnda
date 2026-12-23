@@ -75,7 +75,8 @@ async function inBrowser() {
             assert.ok(await p.evaluate(() => document.querySelector('#event-dialog').open), 'fenêtre fermée'); assert.match(await said(), /connexion|serveur/i);
         });
         await b('recensement : « Ajouter ou relier un média » ne perd pas la note tapée', async () => {
-            await B.go(`#personnes/${B.ids.pierre}/tout`); await see('un recensement', () => { window.LCNDA_SHEET_LAZY?.showAll?.(); return !!document.querySelector('[data-edit-census-year]'); }, null, 90000); await B.quiet(400, 15000); await click('[data-edit-census-year]'); await see('la fenêtre', () => document.querySelector('#census-dialog').open);
+            await B.go(`#personnes/${B.ids.pierre}/tout`); await B.quiet(400, 15000); await see('un recensement', () => { window.LCNDA_SHEET_LAZY?.showAll?.(); const b = document.querySelector('[data-edit-census-year]'); b?.click(); return !!b; }, null, 90000); // (vu et cliqué d'un coup : la fiche peut être redessinée entre les deux)
+            await see('la fenêtre', () => document.querySelector('#census-dialog').open);
             await type('#census-form [name=notes]', 'Note longuement tapée'); await click('#census-manage-media-btn'); await sleep(1200); await B.quiet(400, 10000); const kept = await p.evaluate(() => document.querySelector('#census-dialog').open && document.querySelector('#census-form').elements.notes.value); assert.ok(kept === 'Note longuement tapée' || B.sql("SELECT COUNT(*) FROM census_records WHERE notes='Note longuement tapée'")[0][0] > 0, 'la note est perdue');
         });
         await b('recueil : serveur coupé, la fenêtre et sa saisie restent, avec un message', async () => {

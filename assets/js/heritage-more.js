@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const accord = (who, w, o) => (window.LCNDA_ACCORD?.accord || ((_, t) => t))(who, w, o); // ✍️ accordé avec la fiche (app-accord.js)
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -889,7 +890,7 @@
                     if (b.dataset.hTplMine) {
                         const t = mine.find(x => Number(x.id) === Number(b.dataset.hTplMine)); if (!t) return;
                         const m = mineCopy(t);
-                        return start(t, 'Copie de ' + t.name, m.fields, m.parts);
+                        return start(t, 'Copie ' + deNom(t.name), m.fields, m.parts);
                     }
                 });
             },
@@ -4153,7 +4154,7 @@
                 d.querySelectorAll('[data-h-lcopy]').forEach(b => b.addEventListener('click', () => {
                     const l = lists.find(x => x.id === Number(b.dataset.hLcopy)); if (!l) return;
                     const def = JSON.parse(JSON.stringify(l.definition)); def.in_lists = false; (def.custom || []).forEach(c => { delete c.key; });
-                    start({icon: l.icon, description: l.description, source: l.source, definition: def}, 'Copie de ' + l.name);
+                    start({icon: l.icon, description: l.description, source: l.source, definition: def}, 'Copie ' + deNom(l.name));
                 }));
             },
         })));
@@ -4199,7 +4200,7 @@
         if (meta.ui === 'range') input = numInputs(r);
         if (meta.ui === 'years_old') input = numInputs(r, ' ans <small class="muted">d’après les années</small>', 'min="0"');
         if (meta.ui === 'count' || meta.ui === 'count_types') input = numInputs(r, '', 'min="0"') + (meta.ui === 'count_types' ? ` <select data-lr="values" multiple size="4">${listMeta.event_types.map(t => `<option value="${t.id}" ${(r.values || []).map(Number).includes(Number(t.id)) ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>` : '') + '<small class="muted">« 0 » : aucun ; une case vide : pas de limite</small>';
-        if (meta.ui === 'near') input = `<input type="number" min="1" max="1000" data-lr="km" value="${esc(r.km || 20)}" class="h-lr-year" aria-label="Kilomètres"> km de ${placeValue(r)}<small class="muted">lieux qui ont des coordonnées sur la carte</small>`;
+        if (meta.ui === 'near') input = `<input type="number" min="1" max="1000" data-lr="km" value="${esc(r.km || 20)}" class="h-lr-year" aria-label="Kilomètres"> km ${deNom(placeValue(r))}<small class="muted">lieux qui ont des coordonnées sur la carte</small>`;
         const pick0 = `<option value="">choisir…</option>`;
         if (meta.ui === 'sector') input = `<select data-lr="value" aria-label="Secteur">${r.value ? '' : pick0}${RULE_SECTORS.map(([v, l]) => `<option value="${v}" ${r.value === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">métier de la fiche, des actes « Profession » et des recensements</small>`;
         if (meta.ui === 'lineage') input = `<select data-lr="value" aria-label="Lignée">${r.value ? '' : pick0}${[['pat', 'côté père (lignée paternelle)'], ['mat', 'côté mère (lignée maternelle)']].map(([v, l]) => `<option value="${v}" ${r.value === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">les ancêtres de la personne de départ</small>`;

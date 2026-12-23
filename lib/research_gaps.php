@@ -66,7 +66,7 @@ function gaps_archive_of_raw(array $place): array
         return ['key' => $hit['code'], 'label' => $service, 'department' => $hit['name'], 'code' => $hit['code'], 'france' => true];
     }
     if ($french) { return ['key' => '?', 'label' => 'Archives départementales (département à préciser)', 'department' => '', 'code' => '', 'france' => true]; }
-    return ['key' => 'x-' . mb_strtolower($country), 'label' => 'Archives de ' . $country, 'department' => '', 'code' => '', 'france' => false, 'country' => $country];
+    return ['key' => 'x-' . mb_strtolower($country), 'label' => 'Archives ' . i18n_fr_de($country), 'department' => '', 'code' => '', 'france' => false, 'country' => $country];
 }
 
 /** les années d'un dépouillement (« 1823-1848 », « 1830 ») recoupent-elles la recherche ? (sans années : oui) */

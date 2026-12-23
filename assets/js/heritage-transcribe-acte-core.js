@@ -9,6 +9,7 @@
  */
 (function (root) {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’]/g, "'");
 
     /* ═════════ 1. Recadrer sur le document ═════════ */
@@ -234,7 +235,7 @@
         out.act = [KL[o.kind] || '', names.join(' – ')].filter(Boolean).join(' ') + (o.date ? `, ${o.date}` : '');
         const civil = o.year ? o.year >= 1793 : !/\b(?:bapt|s[ée]pult|B\s*,\s*M\s*,\s*S)/i.test(all);
         const com = out.commune || String(o.place || '');
-        out.title = [out.archive, com ? (civil ? `État civil de ${com}` : `Registres paroissiaux de ${com}`) : ''].filter(Boolean).join(' — ') || String(o.source || '').trim();
+        out.title = [out.archive, com ? (civil ? `État civil ${deNom(com)}` : `Registres paroissiaux ${deNom(com)}`) : ''].filter(Boolean).join(' — ') || String(o.source || '').trim();
         return out;
     }
 

@@ -117,12 +117,12 @@ function dmo_siblings(PDO $pdo, int $person, string $mode): array
     if ($mode === 'children') {
         $s = $pdo->prepare('SELECT fc.child_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner1_id=? OR f.partner2_id=? ORDER BY fc.position, fc.id');
         $s->execute([$person, $person]); $kids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN));
-        $title = 'Les enfants de ' . $lives[$person]['name'];
+        $title = 'Les enfants ' . i18n_fr_de($lives[$person]['name']);
     } else {
         $s = $pdo->prepare('SELECT family_id FROM family_children WHERE child_id=? ORDER BY id LIMIT 1'); $s->execute([$person]); $fid = (int) $s->fetchColumn();
         if ($fid) { $s = $pdo->prepare('SELECT child_id FROM family_children WHERE family_id=? ORDER BY position, id'); $s->execute([$fid]); $kids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); }
         else { $kids = [$person]; }
-        $title = 'La fratrie de ' . $lives[$person]['name'];
+        $title = 'La fratrie ' . i18n_fr_de($lives[$person]['name']);
     }
     $kids = array_slice(array_values(array_unique($kids)), 0, 40);
     $out = [];

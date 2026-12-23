@@ -314,7 +314,7 @@ function so_import(PDO $pdo, ?array $file, array $data): array
             'mdh' => ['Mémoire des hommes — ' . $who . (!empty($f['death_date']) ? ', décédé le ' . $f['death_date'] : ''), 'Ministère des Armées (SGA) — Mémoire des hommes', so_text($f['base'] ?? '', 120) ?: 'Morts pour la France'],
             'leonore' => ['Dossier de Légion d’honneur — ' . $who . (!empty($f['cote']) ? ' (' . $f['cote'] . ')' : ''), 'Archives nationales — base Léonore', 'Légion d’honneur'],
             'matricule' => ['Registre matricule — ' . $who . (!empty($f['classe_mobilisation']) ? ', classe ' . $f['classe_mobilisation'] : '') . (!empty($f['matricule']) ? ', n° ' . $f['matricule'] : ''),
-                so_text($f['service'] ?? '', 200) ?: ($ctx['dept']['service'] ?? 'Archives départementales'), 'Registres matricules' . (!empty($f['bureau_recrutement']) ? ' — bureau de ' . $f['bureau_recrutement'] : '')],
+                so_text($f['service'] ?? '', 200) ?: ($ctx['dept']['service'] ?? 'Archives départementales'), 'Registres matricules' . (!empty($f['bureau_recrutement']) ? ' — bureau ' . i18n_fr_de($f['bureau_recrutement']) : '')],
             default => [trim((so_text($f['journal'] ?? '', 200) ?: 'Journal') . (!empty($f['date']) ? ', ' . $f['date'] : '') . (!empty($f['page']) ? ', p. ' . preg_replace('/^p\.?\s*/i', '', (string) $f['page']) : '') . (!empty($f['title']) ? ' — « ' . $f['title'] . ' »' : '')),
                 (['gallica' => 'Gallica (BnF)', 'retronews' => 'RetroNews (BnF)', 'europeana' => 'Europeana'] + (function_exists('so4_press_agencies') ? so4_press_agencies() : []))[$c['site']] ?? 'Presse ancienne', so_text($f['journal'] ?? '', 200)],
         };

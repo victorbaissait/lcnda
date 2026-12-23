@@ -251,7 +251,7 @@ function cl_recipients(PDO $pdo, array $ctx): array
     $place = $ctx['place']; $dep = $ctx['department'];
     $commune = $place && $place['france'] ? trim((string) preg_replace('/\s*,.*$/', '', $place['name'])) : '';
     $out = [];
-    $out['mairie'] = ['kind' => 'mairie', 'label' => $commune !== '' ? 'Mairie de ' . $commune : 'Mairie', 'address' => ($commune !== '' ? "Mairie de {$commune}\nService de l’état civil\n[code postal] {$commune}" : "Mairie de [commune]\nService de l’état civil\n[code postal] [commune]"), 'email' => ''];
+    $out['mairie'] = ['kind' => 'mairie', 'label' => $commune !== '' ? 'Mairie ' . i18n_fr_de($commune) : 'Mairie', 'address' => ($commune !== '' ? "Mairie " . i18n_fr_de($commune) . "\nService de l’état civil\n[code postal] {$commune}" : "Mairie de [commune]\nService de l’état civil\n[code postal] [commune]"), 'email' => ''];
     $ad = null;
     if (function_exists('archive_services_ready') && archive_services_ready($pdo)) {
         $s = $pdo->prepare("SELECT * FROM archive_services WHERE kind='ad' AND dept_code<>'' AND dept_code=? ORDER BY id LIMIT 1");
@@ -341,7 +341,7 @@ function cl_build(PDO $pdo, array $in): array
     $evenement = trim($verb . ' ' . $when . $sep . $where);
     if ($what === 'dispense') { $evenement = 'mariés ' . $when . $sep . $where; }
     $filiation = '';
-    if ($ctx['parents'] && $act !== 'mariage') { $filiation = ', ' . ($p['gender'] === 'female' ? 'fille' : ($p['gender'] === 'male' ? 'fils' : 'enfant')) . ' de ' . implode(' et de ', array_column($ctx['parents'], 'name')); }
+    if ($ctx['parents'] && $act !== 'mariage') { $filiation = ', ' . ($p['gender'] === 'female' ? 'fille' : ($p['gender'] === 'male' ? 'fils' : 'enfant')) . ' ' . implode(' et ', array_map(i18n_fr_de(...), array_column($ctx['parents'], 'name'))); }
     $demande = match ($what) {
         'integrale' => "une copie intégrale de l’acte de {$kind}", 'extrait_filiation' => "un extrait avec filiation de l’acte de {$kind}", 'extrait_sans' => "un extrait sans filiation de l’acte de {$kind}",
         'transcription' => 'une copie intégrale', 'recherche' => "l’acte de {$kind}", default => 'le dossier de dispense',
@@ -352,8 +352,8 @@ function cl_build(PDO $pdo, array $in): array
         ? 'Je joins la copie de ma pièce d’identité' . (in_array($relation, ['descendant', 'ascendant'], true) ? ' et les actes qui établissent ma filiation avec la personne concernée.' : '.') : '';
     $retour = $byEmail ? ($sEmail !== '' ? 'Vous pouvez me répondre à l’adresse ' . $sEmail . '.' : '') : 'Vous trouverez ci-joint une enveloppe timbrée à mon adresse pour la réponse.';
     $objet = match ($what) {
-        'recherche' => "Recherche de l’acte de {$kind} de {$p['name']}" . ($date !== '' ? " ({$date})" : ''),
-        'transcription' => "Demande de copie de la transcription de l’acte de {$kind} de {$p['name']}",
+        'recherche' => "Recherche de l’acte de {$kind} " . i18n_fr_de($p['name']) . ($date !== '' ? " ({$date})" : ''),
+        'transcription' => "Demande de copie de la transcription de l’acte de {$kind} " . i18n_fr_de($p['name']),
         'dispense' => "Recherche d’un dossier de dispense de mariage — {$p['name']}" . ($ctx['spouse'] ? ' et ' . $ctx['spouse']['name'] : ''),
         default => 'Demande ' . ($what === 'integrale' ? 'de copie intégrale' : ($what === 'extrait_filiation' ? 'd’extrait avec filiation' : 'd’extrait sans filiation')) . " d’acte de {$kind} — {$p['name']}" . ($date !== '' ? " ({$date})" : ''),
     };
@@ -363,7 +363,7 @@ function cl_build(PDO $pdo, array $in): array
         '{lien_phrase}' => $lien, '{pieces_phrase}' => $pieces, '{precision}' => $precision, '{retour_phrase}' => $retour, '{signature}' => $sName !== '' ? $sName : '[Signature]'];
     $tpl = cl_text($in['template'] ?? '', 8000, true);
     if ($tpl === '' || !str_contains($tpl, '{')) { $tpl = cl_default_templates()[$what]; }
-    $letter = strtr($tpl, $vals);
+    $letter = strtr(i18n_fr_elide($tpl, ['personne' => $p['name'], 'conjoint' => $ctx['spouse']['name'] ?? '']), $vals); // « de {personne} » → « d’Anne »
     // une ligne devenue vide au milieu (repère vide) ne laisse pas de trou en trop
     $letter = (string) preg_replace("/\n{3,}/", "\n\n", (string) preg_replace('/^[ \t]+$/m', '', $letter));
     $letter = trim($letter);
@@ -394,7 +394,7 @@ function cl_file(PDO $pdo, array $in): array
     $reminder = 0;
     if (!empty($in['remind_open']) && !$b['legal']['public'] && $b['legal']['open_at']) {
         $pdo->prepare("INSERT INTO standalone_reminders(title,notes,reminder_mode,reminder_due_at,reminder_category) VALUES(?,?,'on',?,'Archives')")
-            ->execute(['Acte de ' . CL_ACT_LABEL[$b['act']] . ' de ' . $b['context']['person']['name'] . ' : libre d’accès', 'Il devient communicable à tous (75 ans) : copie intégrale possible pour tout le monde.', $b['legal']['open_at']]);
+            ->execute(['Acte de ' . CL_ACT_LABEL[$b['act']] . ' ' . i18n_fr_de($b['context']['person']['name']) . ' : libre d’accès', 'Il devient communicable à tous (75 ans) : copie intégrale possible pour tout le monde.', $b['legal']['open_at']]);
         $reminder = (int) $pdo->lastInsertId();
     }
     $json = ['what' => $b['what'], 'asked' => $b['asked'], 'act' => $b['act'], 'relation' => $b['relation'], 'recipient' => $b['recipient_kind'], 'recipient_address' => $b['recipient']['address'],

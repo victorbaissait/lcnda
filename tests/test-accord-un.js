@@ -90,6 +90,15 @@ let ok = 0, ko = 0; const t = async (n, f) => { try { await f(); ok++; console.l
         const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `define('APP_ROOT', getcwd()); require 'lib/i18n.php'; echo json_encode(array_map(fn($x) => i18n_t($x[0], (array)$x[1]), json_decode(getenv('CAS'), true)), JSON_UNESCAPED_UNICODE);`], {cwd: appRoot, env: {...process.env, CAS: JSON.stringify(L.map(x => [x[0], x[1]]))}, encoding: 'utf8'});
         assert.equal(r.status, 0, String(r.error || r.stderr || r.stdout).slice(0, 400)); assert.deepEqual(JSON.parse(r.stdout), L.map(x => x[2]));
     });
+    await t('un nom écrit sans t() : LCNDA_I18N.de et i18n_fr_de disent pareil (« d’Anne », « de Jean », « d’<b>Uzerche</b> ») ; plus de « de ${nom} » écrit à la main', () => {
+        const L = {'Anne DURAND': 'd’Anne DURAND', 'Jean': 'de Jean', '<b>Uzerche</b>': 'd’<b>Uzerche</b>', 'Hélène': 'd’Hélène', 'Yves': 'd’Yves', 'Yann': 'de Yann', 'Onzain': 'd’Onzain', 'onze personnes': 'de onze personnes', '1850': 'de 1850', '« Anne »': 'de « Anne »', 'Haguenau': 'de Haguenau', '': 'de '};
+        for (const [x, w] of Object.entries(L)) assert.equal(I.de(x), w);
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `define('APP_ROOT', getcwd()); require 'lib/i18n.php'; echo json_encode(array_map(fn($x) => i18n_fr_de((string) $x), json_decode(getenv('CAS'), true)), JSON_UNESCAPED_UNICODE);`], {cwd: appRoot, env: {...process.env, CAS: JSON.stringify(Object.keys(L))}, encoding: 'utf8'});
+        assert.equal(r.status, 0, String(r.error || r.stderr || r.stdout).slice(0, 400)); assert.deepEqual(JSON.parse(r.stdout), Object.values(L));
+        const dir = path.join(appRoot, 'assets/js'), bad = []; // (le nom d’une personne ou d’un lieu, reconnu à sa variable)
+        for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.js'))) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/[ >(]de \$\{(?:esc\(|escapeHtml\()?(?:[a-z.]*\.)?(?:p\.name|person_name|root_name|ancestor_name|personName\(|fullName\(|place\.title)/g)) bad.push(f + ' : ' + m[0]);
+        assert.deepEqual(bad, [], 'écrire deNom(nom), pas « de ${nom} »');
+    });
     await t('dans une autre langue, une phrase déjà élidée (« la fiche d’Anne ») est reconnue ; un nom propre n’est pas découpé', () => {
         const J = require('../assets/js/app-i18n.js'); J.provide('en', D.dict || D); J.setLang('en');
         try {

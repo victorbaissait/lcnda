@@ -459,7 +459,7 @@
     function autoScan() {
         autoQ = 0;
         const w = document.getElementById('workspace'); if (!w) return;
-        const page = w.querySelector(':scope > .page, :scope > section, :scope > article, :scope > div'); if (!page) return;
+        const page = UI().pageTop(w); if (!page) return;
         if (AUTO_SKIP_MODULES.includes(A().state?.module) || safeMatch(page, AUTO_SKIP) || page.querySelector(AUTO_SKIP) || page.querySelector('[data-pb-root]:not([data-pb-auto])')) return;
         const root = autoRoot(page); if (!root || root.closest('dialog')) return;
         const id = autoPageId(page, root); if (!okPage(id)) return;

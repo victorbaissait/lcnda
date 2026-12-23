@@ -886,7 +886,7 @@ function mcp_monuments(PDO $pdo, array $c): array
             $y = $bd[$pid]['d'][2] ?? null;
             if (!mcp_year_ok($c, $y) || !mcp_where_ok($c, $lon, $lat)) { continue; }
             $k = "$lat,$lon";
-            $by[$k] ??= ['g' => 'p', 'c' => mcp_pt($lat, $lon), 'y' => $y, 't' => 'Monument aux morts de ' . $pn, 's' => '', 'lab' => $pn, 'p' => $pid, 'cat' => 'Monument aux morts', 'who' => []];
+            $by[$k] ??= ['g' => 'p', 'c' => mcp_pt($lat, $lon), 'y' => $y, 't' => 'Monument aux morts ' . i18n_fr_de($pn), 's' => '', 'lab' => $pn, 'p' => $pid, 'cat' => 'Monument aux morts', 'who' => []];
             $by[$k]['who'][] = $names[$pid] ?? '';
         }
         foreach ($by as $m) { $m['s'] = implode(', ', array_slice(array_filter($m['who']), 0, 8)) . (count($m['who']) > 8 ? '…' : ''); unset($m['who']); $o[] = $m; }

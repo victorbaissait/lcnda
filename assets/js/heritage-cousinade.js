@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI, P = () => window.LCNDA_PICKER || window.LCNDA_APP, C = () => window.LCNDA_COUSINADE;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const k of ['lists']) ext[k] = ext[k] || {};
@@ -64,7 +65,7 @@
             body.querySelector('[data-cous-items]').innerHTML = list.length ? UI().itemsHtml(st.view, list.map(r => ({
                 thumb: r.cover ? `<img src="media/${encodeURIComponent(r.cover)}" alt="" loading="lazy">` : '<span class="ui-card-ico" aria-hidden="true">🎉</span>',
                 name: r.title, open: `data-cous-open="${r.id}"`, attrs: `data-cous-row="${r.id}" data-ctx-menu`,
-                lines: [r.ancestor ? `Descendants de ${r.ancestor}${r.ancestor2 ? ' et ' + r.ancestor2 : ''}` : '', [r.date_text, r.place_text].filter(Boolean).join(' · ')].filter(Boolean),
+                lines: [r.ancestor ? `Descendants ${deNom(r.ancestor)}${r.ancestor2 ? ' et ' + r.ancestor2 : ''}` : '', [r.date_text, r.place_text].filter(Boolean).join(' · ')].filter(Boolean),
                 badges: [{text: plural(r.invited, 'invité'), kind: 'blue'}, r.yes ? {text: i18n('{n} oui', {n: r.yes}), kind: 'green'} : null, r.waiting ? {text: i18n('{n} sans réponse', {n: r.waiting}), kind: 'yellow'} : null].filter(Boolean),
                 when: r.updated_at, whenLabel: 'Modifié',
                 menu: kiosk() ? [] : [`<button type="button" data-cous-ren="${r.id}">✎ Renommer</button>`, `<button type="button" class="danger" data-cous-del="${r.id}">🗑 Supprimer</button>`]}))) : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">Aucune cousinade ne correspond.</span></p>';
@@ -173,7 +174,7 @@
     };
     const kinLines = (d, g) => {
         const ref = d.ref, out = [];
-        if (g.kin_ancestor) out.push(`${g.kin_ancestor} de ${d.ancestor_name}`);
+        if (g.kin_ancestor) out.push(`${g.kin_ancestor} ${deNom(d.ancestor_name)}`);
         if (ref && g.kin_ref) out.push(g.kin_ref === 'self' ? i18n('la personne de référence') : i18n('{x} de {who} (lien)', {x: g.kin_ref, who: ref.first || ref.name}));
         return out;
     };
@@ -369,7 +370,7 @@
         UI().openPrintDialog({title: i18n('Invités — {name}', {name: d.title}), key: 'cousinade-invites', zone: 'Liste des invités', photos: false, margin: 12,
             options: [{key: 'who', type: 'radio', value: 'inv', choices: [['inv', 'Les invités cochés'], ['yes', 'Ceux qui viennent'], ['all', 'Tout le monde']]}, {key: 'contacts', label: 'Avec les coordonnées', checked: false}],
             html: c => { const list = bySort(d, d.guests.filter(g => c.who === 'all' || (c.who === 'yes' ? g.invited && g.answer === 'yes' : g.invited)), 'branch');
-                return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>${printCss}</style></head><body><h1>🎉 ${esc(d.title)}</h1><p class="sub">${esc([d.ancestor_name && 'Descendants de ' + d.ancestor_name, d.date_text, d.place_text].filter(Boolean).join(' · '))} · ${esc(plural(list.length, 'personne'))}</p>
+                return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>${printCss}</style></head><body><h1>🎉 ${esc(d.title)}</h1><p class="sub">${esc([d.ancestor_name && 'Descendants ' + deNom(d.ancestor_name), d.date_text, d.place_text].filter(Boolean).join(' · '))} · ${esc(plural(list.length, 'personne'))}</p>
                     <table><thead><tr><th>Personne</th><th>Branche</th><th>Lien</th>${c.contacts ? '<th>Coordonnées</th>' : ''}<th>Réponse</th><th>Nb</th><th>Régime</th></tr></thead><tbody>${list.map(g => { const b = branchOf(d, g.branch_id); return `<tr><td>${esc(C().fullName(g))}</td><td>${b ? `<span class="dot" style="background:${esc(b.color)}"></span>${esc(b.first || b.name)}` : ''}</td><td>${esc(kinLines(d, g).join(' ; '))}</td>${c.contacts ? `<td>${esc([g.address, [g.postal_code, g.city].filter(Boolean).join(' '), g.email, g.phone].filter(Boolean).join(', '))}</td>` : ''}<td>${esc(answerOf(g.answer)[1])}</td><td>${g.people_count ?? ''}</td><td>${esc(g.diet)}</td></tr>`; }).join('')}</tbody></table></body></html>`; }});
     }
 
@@ -592,7 +593,7 @@
                 ${ro ? '' : '<button type="button" class="button" data-cous-plan>✨ Faire le plan par branche</button>'}${nos.length ? '<button type="button" class="button secondary" data-cous-tpr>🖨 Imprimer le plan…</button>' : ''}</div>
             <p class="ui-hint">Un foyer n’est jamais séparé. Change la table d’une personne avec sa case ; ↶ Annuler défait le plan.</p>
             ${nos.length ? `<p class="muted">${esc(plural(nos.length, 'table'))} · ${esc(plural(seated, 'personne placée', 'personnes placées'))}</p><div class="cous-tables">${nos.map(no => { const gs = groups.get(no), b = branchOf(d, gs[0].branch_id);
-                return `<section class="cous-tablecard" style="--cous-c:${esc(b?.color || '#8a8f98')}"><h4>Table ${no} <small>${esc(b ? b.first || b.name : '')} · ${gs.reduce((s, g) => s + C().seats(g), 0)} pl.</small></h4><ul>${gs.map(g => `<li>${esc(C().fullName(g))}${g.people_count > 1 ? ` <small>(${g.people_count})</small>` : ''}${ro ? '' : `<input type="number" min="1" max="500" class="cous-num" data-cous-tno="${g.id}" value="${no}" aria-label="Table de ${esc(C().fullName(g))}">`}</li>`).join('')}</ul></section>`; }).join('')}</div>`
+                return `<section class="cous-tablecard" style="--cous-c:${esc(b?.color || '#8a8f98')}"><h4>Table ${no} <small>${esc(b ? b.first || b.name : '')} · ${gs.reduce((s, g) => s + C().seats(g), 0)} pl.</small></h4><ul>${gs.map(g => `<li>${esc(C().fullName(g))}${g.people_count > 1 ? ` <small>(${g.people_count})</small>` : ''}${ro ? '' : `<input type="number" min="1" max="500" class="cous-num" data-cous-tno="${g.id}" value="${no}" aria-label="Table ${deNom(esc(C().fullName(g)))}">`}</li>`).join('')}</ul></section>`; }).join('')}</div>`
                 : A().empty('Pas encore de plan de table : note les réponses, puis « ✨ Faire le plan par branche ».', {icon: '🍽'})}`;
         const opts = () => ({size: Number(sb.querySelector('[data-cous-tsize]').value) || 8, maybe: !!sb.querySelector('[data-cous-tmaybe]')?.checked, mix: !!sb.querySelector('[data-cous-tmix]')?.checked});
         sb.addEventListener('change', async e => {

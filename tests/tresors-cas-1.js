@@ -20,7 +20,7 @@ module.exports = async (t, {page, open, body}, assert) => {
         await open('aton-age'); await page.fill('[data-age-form] [name="age"]', '26'); await page.click('[data-age-form] button[type="submit"]'); await page.waitForTimeout(200);
         let b = await body(); assert.match(b, /Antoine MARTIN[\s\S]*arrière-arrière-grand-père[\s\S]*se mariait avec Marie DURAND à Naves \(20 mai 1876\)/);
         await page.fill('[data-age-form] [name="age"]', '28'); await page.click('[data-age-form] button[type="submit"]'); await page.waitForTimeout(200);
-        b = await body(); assert.match(b, /Jean MARTIN[\s\S]*devenait père de Henri MARTIN/);
+        b = await body(); assert.match(b, /Jean MARTIN[\s\S]*devenait père d’Henri MARTIN/);
     });
     await t('🃏 7 familles : MARTIN et FAURE, 6 cartes chacune, les planches et la règle s’impriment', async () => {
         await open('sept-familles'); assert.match(await body(), /MARTIN/); assert.match(await body(), /FAURE/);

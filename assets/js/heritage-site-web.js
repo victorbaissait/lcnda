@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -1346,7 +1347,7 @@
                 this.mutate((doc, el) => { if (!el) return false; el.setAttribute('src', src); el.querySelectorAll('a[href], source[src]').forEach(x => x.setAttribute(x.tagName === 'A' ? 'href' : 'src', src)); if (m.title) el.setAttribute('title', m.title); const cap = el.parentElement?.querySelector(':scope > figcaption'); if (cap && m.title) cap.textContent = m.title; });
                 this.post({type: 'info'}); return this.hist.commit(); }
             if (act === 'image') { const l = await K().pickImages(false, 'Une autre image'); if (!l?.[0]) return; this.setAttr('src', K().mediaSrc(l[0])); if (!s.alt) this.setAttr('alt', l[0].title || ''); return; }
-            if (act === 'block-person') { const p = await K().pickPerson('Quelle personne ?'); if (!p) return; this.setBlockAttr('person', String(p.id)); const w = {tree: 'Arbre', person: 'Fiche', timeline: 'Frise', map: 'Carte', photos: 'Photos'}[s.block]; if (w && p.name) this.setAttr('data-lc-name', `${w} de ${p.name}`); return; }
+            if (act === 'block-person') { const p = await K().pickPerson('Quelle personne ?'); if (!p) return; this.setBlockAttr('person', String(p.id)); const w = {tree: 'Arbre', person: 'Fiche', timeline: 'Frise', map: 'Carte', photos: 'Photos'}[s.block]; if (w && p.name) this.setAttr('data-lc-name', `${w} ${deNom(p.name)}`); return; }
             if (act === 'dg-pick' || act === 'dg-new') {
                 let d = null;
                 if (act === 'dg-pick') { const it = await (window.LCNDA_PICKER || A()).openPicker?.({kind: 'diagram', title: 'Quel diagramme ?'}); d = it ? {id: Number(it.id), name: String(it.title || 'Diagramme')} : null; }
@@ -1354,7 +1355,7 @@
                 if (!d) return; this.setBlockAttr('diagram', String(d.id)); this.setAttr('data-lc-name', `Diagramme ${d.name}`); return;
             }
             if (act === 'dg-edit') { const id = Number(s.battrs?.diagram) || 0; if (!id || !ext.openDiagramEditor) return; ext.openDiagramEditor(id, {onSave: () => { delete this.site.frozen[`diagram:${id}`]; delete this.site.frozen[`course:${id}`]; this.freezeDiagram(id, true); }}); return; }
-            if (act === 'block-place') { const p = await K().pickPlace('Quel lieu ?'); if (!p) return; this.setBlockAttr('place', String(p.id)); if (p.name) this.setAttr('data-lc-name', `Gens de ${p.name}`); }
+            if (act === 'block-place') { const p = await K().pickPlace('Quel lieu ?'); if (!p) return; this.setBlockAttr('place', String(p.id)); if (p.name) this.setAttr('data-lc-name', `Gens ${deNom(p.name)}`); }
         }
         setAttrStyle(style) {
             this.mutate((doc, el) => { if (!el) return false; if (style) el.setAttribute('style', style); else el.removeAttribute('style'); }, {push: false});

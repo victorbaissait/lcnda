@@ -5,6 +5,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.dashboard = ext.dashboard || {};
@@ -16,7 +17,7 @@
     function sentence(it) {
         const f = it.gender === 'female';
         const when = it.from && it.to ? (it.from === it.to ? `en ${it.from}` : `entre ${it.from} et ${it.to}`) : it.from ? `après ${it.from}` : it.to ? `avant ${it.to}` : '';
-        const where = it.place ? ` de ${it.place}` : '';
+        const where = it.place ? ` ${deNom(it.place)}` : '';
         const whereIn = it.place ? ` à ${it.place}` : '';
         switch (it.kind) {
             case 'birth': return `n’a pas de naissance : cherche son baptême${whereIn} ${when}`.trim();

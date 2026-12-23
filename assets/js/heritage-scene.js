@@ -16,6 +16,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const A = () => window.LCNDA_APP, P = () => window.LCNDA_PICKER || window.LCNDA_APP, ext = () => window.LCNDA_EXT || {};
@@ -155,7 +156,7 @@
             const notes = [];
             if (r.first) notes.push('<span class="ar-badge b">1re fois en public</span>');
             if (r.last) notes.push('<span class="ar-badge">dernière fois</span>');
-            if (r.cover) notes.push(`<span class="ar-badge">reprise</span> de ${U.personChip(r.cover, '', ctx)}`);
+            if (r.cover) notes.push(`<span class="ar-badge">reprise</span> ${deNom(U.personChip(r.cover, '', ctx))}`);
             if (r.version) notes.push(esc(r.version));
             if (r.t === 'medley') notes.push('en medley avec le précédent');
             if (r.with) notes.push(`avec ${esc(r.with)}`);

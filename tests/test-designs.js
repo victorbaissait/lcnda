@@ -138,7 +138,7 @@ function sandbox(store = {}) {
         const {D} = sandbox();
         const det = {person: {id: 3, first_name: 'Louise', last_name: 'BORIE', gender: 'female'}, events: [{gedcom_tag: 'BIRT', date_text: '9 mars 1922', place_name: 'Tulle', county: 'Corrèze'}, {gedcom_tag: 'DEAT', date_text: '9 décembre 1999', place_name: 'Brive'}], parents: [{first_name: 'Antoine', last_name: 'BORIE'}], partners: [{first_name: 'Jean', last_name: 'MARTIN'}]};
         const s = D.acteText(det, 'tout');
-        assert.match(s, /^Née le <b>9 mars 1922<\/b> à <b>Tulle \(Corrèze\)<\/b>, fille de Antoine BORIE, épouse de Jean MARTIN, décédée le <b>9 décembre 1999<\/b> à <b>Brive<\/b>\.$/);
+        assert.match(s, /^Née le <b>9 mars 1922<\/b> à <b>Tulle \(Corrèze\)<\/b>, fille d’Antoine BORIE, épouse de Jean MARTIN, décédée le <b>9 décembre 1999<\/b> à <b>Brive<\/b>\.$/);
         assert.match(D.acteText({person: {...det.person, first_name: '<img src=x>', gender: 'male'}, events: [], parents: [], partners: []}, 'dates'), /&lt;img/, 'nom échappé');
         assert.doesNotMatch(D.acteText({...det, parents: [{first_name: '<b>x</b>', last_name: 'Y'}]}, 'tout'), /<b>x/, 'parent échappé');
     });

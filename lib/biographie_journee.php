@@ -157,9 +157,9 @@ function bio_day(PDO $pdo, int $id, array $q = []): array
     $isDeath = $chosen && $deathEv && (int) $chosen['id'] === (int) $deathEv['id'];
     $age = $bD && !$isBirth ? bio_age($bD, $T) : null;
     if ($isBirth) { $say('qui', 'fiche', bio_cap($whenTxt) . ", $first " . (strtoupper((string) $chosen['tag']) === 'BIRT' ? 'vient au monde' : "est baptisé$e") . '.', $evSrc($chosen)); }
-    elseif ($isDeath) { $say('qui', 'fiche', bio_cap($whenTxt) . ", c’est le dernier jour de $first" . ($age ? ', à ' . $ageWords($age) : '') . '.', $evSrc($chosen)); }
+    elseif ($isDeath) { $say('qui', 'fiche', bio_cap($whenTxt) . ", c’est le dernier jour " . i18n_fr_de($first) . ($age ? ', à ' . $ageWords($age) : '') . '.', $evSrc($chosen)); }
     elseif ($age) { $say('qui', 'fiche', bio_cap($whenTxt) . ", $first a " . $ageWords($age) . '.', $evSrc($birthEv)); }
-    elseif ($chosen) { $say('qui', 'fiche', bio_cap($whenTxt) . ", c’est " . (in_array(mb_strtolower(mb_substr((string) $chosen['type_label'], 0, 1)), ['a', 'e', 'i', 'o', 'u', 'é', 'h'], true) ? 'l’' : 'le jour de : ') . mb_strtolower(trim((string) $chosen['type_label'])) . " de $first.", $evSrc($chosen)); }
+    elseif ($chosen) { $say('qui', 'fiche', bio_cap($whenTxt) . ", c’est " . (in_array(mb_strtolower(mb_substr((string) $chosen['type_label'], 0, 1)), ['a', 'e', 'i', 'o', 'u', 'é', 'h'], true) ? 'l’' : 'le jour de : ') . mb_strtolower(trim((string) $chosen['type_label'])) . " " . i18n_fr_de($first) . ".", $evSrc($chosen)); }
     else { $say('qui', 'fiche', bio_cap($whenTxt) . ", on suit $first" . ($bD ? '' : ' (sa date de naissance n’est pas notée : son âge n’est pas connu)') . '.', []); }
     if ($chosen && !$isBirth && !$isDeath && $age && trim((string) ($chosen['title'] ?: $chosen['description'])) !== '' && mb_strlen(trim((string) ($chosen['title'] ?: $chosen['description']))) < 200) {
         $say('qui', 'fiche', 'La fiche note : « ' . trim((string) ($chosen['title'] ?: $chosen['description'])) . ' ».', $evSrc($chosen));
@@ -403,7 +403,7 @@ function bio_day(PDO $pdo, int $id, array $q = []): array
     return [
         'person' => ['id' => $id, 'name' => bio_name($p), 'first' => $first, 'gender' => $g],
         'date' => ['text' => $dateText, 'when' => $whenTxt, 'year' => $Y, 'month' => $M, 'day' => $D, 'precise' => $precise, 'event_id' => $chosen ? (int) $chosen['id'] : 0, 'event_label' => $chosen ? trim((string) $chosen['type_label']) : ''],
-        'title' => 'Une journée dans la vie de ' . bio_name($p),
+        'title' => 'Une journée dans la vie ' . i18n_fr_de(bio_name($p)),
         'subtitle' => bio_cap($whenTxt) . ($place && trim((string) ($place['place_name'] ?? '')) !== '' ? ' · ' . trim((string) $place['place_name']) : ''),
         'sentences' => $out,
         'meteo' => $meteo,

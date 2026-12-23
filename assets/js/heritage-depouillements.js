@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.lists = ext.lists || {};
@@ -375,7 +376,7 @@
                     bands += `<tr class="h-dp-colhead">${COLS2.map(([c, l], j) => `${j === FICHE_AT ? '<th class="h-dp-fiche">Fiche</th>' : ''}<th>${esc(l)}</th>`).join('')}<th></th></tr>`; // les colonnes, dans chaque foyer
                     lastUid = uid;
                 }
-                const fiche = `<td class="h-dp-fiche">${x.person_id ? `<button type="button" class="link-button h-dp-plink" data-open-person="${x.person_id}" title="Ouvrir la fiche de ${esc(x.person_name || '')}">👤 ${esc(x.person_name || 'la fiche')}</button>${locked ? '' : '<button type="button" class="h-dp-mini" data-dp-unp title="Ne plus rattacher à la fiche">✕</button>'}` : locked ? '' : `<button type="button" class="h-dp-mini is-faint" data-dp-p title="Relier à une fiche existante, ou créer la fiche">＋ ${i18n('fiche')}</button>`}</td>`;
+                const fiche = `<td class="h-dp-fiche">${x.person_id ? `<button type="button" class="link-button h-dp-plink" data-open-person="${x.person_id}" title="Ouvrir la fiche ${deNom(esc(x.person_name || ''))}">👤 ${esc(x.person_name || 'la fiche')}</button>${locked ? '' : '<button type="button" class="h-dp-mini" data-dp-unp title="Ne plus rattacher à la fiche">✕</button>'}` : locked ? '' : `<button type="button" class="h-dp-mini is-faint" data-dp-p title="Relier à une fiche existante, ou créer la fiche">＋ ${i18n('fiche')}</button>`}</td>`;
                 return `${bands}<tr data-dp-i="${i}" class="${x.id ? '' : 'is-draft'}">${COLS2.map(([c], j) => `${j === FICHE_AT ? fiche : ''}<td><input data-dp-k="${c}" value="${esc(x[c] || '')}" ${x._ditto?.has(c) && !x.id ? `class="is-ditto" title="${esc(i18n('Repris de la ligne d’avant'))}"` : ''} ${locked ? 'readonly tabindex="-1"' : ''}></td>`).join('')}
                     <td>${locked ? '' : '<button type="button" class="h-dp-mini is-danger is-faint" data-dp-del title="Supprimer cette personne relevée">🗑</button>'}</td></tr>`; }).join('') || `<tr><td colspan="${span}" class="muted">Personne relevée sur cette page : « ＋ Foyer », puis les noms ; ou colle des lignes depuis un tableur.</td></tr>`}</tbody></table>`;
             bind();

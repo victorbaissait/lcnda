@@ -453,7 +453,7 @@ function dgn_events(PDO $pdo, array $types, string $scope, int $root): array
             if (!dgn_year_ok((string) $r['d'])) { continue; }
             if (dgn_hide($pdo, (int) $r['pid']) !== '' || dgn_hide($pdo, (int) $r['fa']) !== '' || dgn_hide($pdo, (int) $r['fb']) !== '') { continue; } // 🔒 vivants et fiches confidentielles
             $who = $type === 'marriage' ? trim(dgn_name(['first_name' => $r['a1'], 'last_name' => $r['a2']]) . ' et ' . dgn_name(['first_name' => $r['b1'], 'last_name' => $r['b2']])) : dgn_name($r);
-            $out[] = ['date' => str_replace('-00', '', (string) $r['d']), 'label' => $label[$type] . ' de ' . $who, 'kind' => $label[$type]];
+            $out[] = ['date' => str_replace('-00', '', (string) $r['d']), 'label' => $label[$type] . ' ' . i18n_fr_de($who), 'kind' => $label[$type]];
         }
     }
     usort($out, static fn($a, $b) => strcmp($a['date'], $b['date']));

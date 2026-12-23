@@ -21,6 +21,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -52,7 +53,7 @@
         dp_prefets: {name: 'name', period: r => [r.from, r.to], place: r => placeOf('', '', r.depName), role: r => (r.depName ? `${T(r.post || 'Préfet')} (${r.depName})` : T(r.post || 'Préfet'))},
         dp_eveques: {name: 'name', period: r => [r.from, r.to], role: r => T('Évêque ({d})', {d: r.diocese || '?'}), event: (r, role) => occ(role, r, {tags: ['OCCU', 'ORDN']})},
         dp_chefs_etat: {name: 'name', period: r => [r.from, r.to], role: r => `${r.title || T('Chef de l’État')} (${r.country || ''})`.replace(/ \(\)$/, '')},
-        l8c_seigneurs: {name: 'name', period: r => [r.from, r.to], place: r => placeOf('', r.commune), role: r => elide(`${r.title || T('Seigneur')} de ${r.commune || '?'}`.replace(/^(\S+) de \1\b/, '$1')),
+        l8c_seigneurs: {name: 'name', period: r => [r.from, r.to], place: r => placeOf('', r.commune), role: r => elide(`${r.title || T('Seigneur')} ${deNom(r.commune || '?')}`.replace(/^(\S+) de \1\b/, '$1')),
             event: (r, role) => occ(role, r, {place_name: r.commune})},
         bo_mpf: {last: 'nom', first: 'prenoms', born: r => r.year, died: r => yr(r.deces), place: r => placeOf('', r.lieu, r.dep), role: () => T('Mort pour la France'),
             event: (r, role) => ({tags: ['DEAT'], title: role, date_text: String(r.deces || ''), place_name: r.lieu_deces || '', description: [r.grade, r.unite].filter(Boolean).join(', ')}), dated: false},

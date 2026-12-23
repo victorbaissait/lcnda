@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.dashboard = ext.dashboard || {};
@@ -35,16 +36,16 @@
     function sentence(it) {
         const ps = it.persons || [], one = ps[0] || {first: '?'};
         const ago = it.years ? ` <span class="muted">il y a ${it.years} ans (${it.year})</span>` : '';
-        if (it.masked) return it.kind === 'union' ? `💍 Anniversaire de mariage de ${both(ps)}` : `🎂 Anniversaire de ${link(one)}`;
+        if (it.masked) return it.kind === 'union' ? `💍 Anniversaire de mariage ${deNom(both(ps))}` : `🎂 Anniversaire ${deNom(link(one))}`;
         if (it.kind === 'birth') {
             if (it.living) return it.days === 0 ? `🎂 ${link(one)} a <b>${it.years} ans</b> aujourd’hui` : `🎂 ${link(one)} aura <b>${it.years} ans</b>`;
-            return `👶 Naissance de ${link(one)}${ago}`;
+            return `👶 Naissance ${deNom(link(one))}${ago}`;
         }
         if (it.kind === 'union') {
             if (it.living) return `💍 ${both(ps)} : <b>${it.years} ans de mariage</b>${it.noces ? ` <span class="muted">(${esc(it.noces)})</span>` : ''}`;
-            return `💍 Mariage de ${both(ps)}${ago}`;
+            return `💍 Mariage ${deNom(both(ps))}${ago}`;
         }
-        return `🕯 Décès de ${link(one)}${ago}`;
+        return `🕯 Décès ${deNom(link(one))}${ago}`;
     }
     function rowHtml(it, i) {
         const p = (it.persons || [])[0] || {};
@@ -88,9 +89,9 @@
         const off = {eve: -1, week: -7, day: 0}[at], due = addDays(it.date, off);
         if (due < iso) return A().toast('Cette date est déjà passée : choisis « le jour même ».', 'error');
         const ps = it.persons || [], names = ps.map(who).join(' et ');
-        const what = it.kind === 'birth' ? (it.living ? `Anniversaire de ${names}${it.years && !it.masked ? ` (${it.years} ans)` : ''}` : `${it.years} ans de la naissance de ${names}`)
-            : it.kind === 'union' ? (it.living ? `${it.years && !it.masked ? it.years + ' ans de mariage' : 'Anniversaire de mariage'} de ${names}${it.noces ? ` (${it.noces})` : ''}` : `${it.years} ans du mariage de ${names}`)
-                : `${it.years} ans du décès de ${names}`;
+        const what = it.kind === 'birth' ? (it.living ? `Anniversaire ${deNom(names)}${it.years && !it.masked ? ` (${it.years} ans)` : ''}` : `${it.years} ans de la naissance ${deNom(names)}`)
+            : it.kind === 'union' ? (it.living ? `${it.years && !it.masked ? it.years + ' ans de mariage' : 'Anniversaire de mariage'} ${deNom(names)}${it.noces ? ` (${it.noces})` : ''}` : `${it.years} ans du mariage ${deNom(names)}`)
+                : `${it.years} ans du décès ${deNom(names)}`;
         try {
             const r = await A().api('save_standalone_reminder', {}, {method: 'POST', body: {title: `${it.kind === 'death' ? '🕯' : it.kind === 'union' ? '💍' : '🎂'} ${what} — le ${longDate(it.date)}`, reminder_due_at: due, reminder_mode: 'on', reminder_category: 'autre',
                 notes: `Posé depuis « Dates à fêter » du tableau de bord.${ps.filter(p => p.id).map(p => `\nFiche : ${who(p)} (n° ${p.id})`).join('')}`}});

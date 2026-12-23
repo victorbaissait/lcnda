@@ -32,6 +32,7 @@
     if (root) root.LCNDA_SOURCES_OUVERTES_5 = api;
 })(typeof window !== 'undefined' ? window : null, function () {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js (dans Node : le français)
     const CHECKED = '2026-11-09';
     const MENTION = 'Lu sur un site d’archives en ligne et recopié : à vérifier sur le document';
@@ -440,7 +441,7 @@
             }
             case 'biographie':
                 add('BIRT', f.birth_date, f.birth_place, ''); add('DEAT', f.death_date, f.death_place, '');
-                if (f.text) out.note = {title: `Notice du Maitron${f.name ? ' — ' + clean(f.name) : ''}`, text: String(f.text).slice(0, 20000) + (f.author ? `\n\nNotice de ${clean(f.author)}.` : ''), checked: true};
+                if (f.text) out.note = {title: `Notice du Maitron${f.name ? ' — ' + clean(f.name) : ''}`, text: String(f.text).slice(0, 20000) + (f.author ? `\n\nNotice ${deNom(clean(f.author))}.` : ''), checked: true};
                 break;
             case 'fonds':
                 if (f.description || f.title) out.note = {title: `Fonds d’archives : ${clean(f.title) || 'sans titre'}`, text: [f.title && i18n('Titre : {nm}', {nm: clean(f.title)}), f.repository && i18n('Conservé à : {nm}', {nm: clean(f.repository)}), f.cote && i18n('Cote : {nm}', {nm: clean(f.cote)}), f.dates && i18n('Dates : {nm}', {nm: clean(f.dates)}), f.description && String(f.description).slice(0, 4000)].filter(Boolean).join('\n'), checked: false};

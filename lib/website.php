@@ -910,7 +910,7 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
             $gender = (string) $p['gender'];
             $h = '<article class="lc-fiche">' . website_portrait($pdo, $pid, $img) . '<div class="lc-fiche-txt"><h3>' . website_e(website_name($p)) . '</h3>';
             if ($lines) { $h .= '<p class="lc-fiche-dates">' . implode('<br>', array_map('website_e', $lines)) . '</p>'; }
-            if ($parTxt) { $h .= '<p class="lc-fiche-parents">' . website_e(($gender === 'female' ? 'Fille de ' : ($gender === 'male' ? 'Fils de ' : 'Enfant de ')) . implode(' et de ', $parTxt)) . '</p>'; }
+            if ($parTxt) { $h .= '<p class="lc-fiche-parents">' . website_e(($gender === 'female' ? 'Fille ' : ($gender === 'male' ? 'Fils ' : 'Enfant ')) . implode(' et ', array_map(i18n_fr_de(...), $parTxt))) . '</p>'; }
             $more = array_values(array_filter($ev, static fn($e) => !in_array($e['tag'], ['BIRT', 'DEAT'], true)));
             if ($more && ($a['events'] ?? '1') !== '0') {
                 $h .= '<ul class="lc-fiche-ev">' . implode('', array_map(static fn($e) => '<li><b>' . website_e($e['t']) . '</b> ' . website_e(trim($e['d'] . ($e['p'] !== '' ? ' · ' . $e['p'] : ''))) . '</li>', array_slice($more, 0, 30))) . '</ul>';

@@ -115,7 +115,7 @@ function act_request_letter(PDO $pdo, int $eventId, string $requester, string $r
     $parents = '';
     if ($act['tag'] === 'BIRT') {
         $par = collection_people($pdo, h_parents($pdo, (int) $act['people'][0]['id']));
-        if ($par) { $parents = ', ' . (count($par) > 1 ? 'enfant de ' : 'enfant de ') . implode(' et de ', array_map(static fn($p) => trim($p['first_name'] . ' ' . $p['last_name']), $par)); }
+        if ($par) { $parents = ', enfant ' . implode(' et ', array_map(static fn($p) => i18n_fr_de(trim($p['first_name'] . ' ' . $p['last_name'])), $par)); }
     }
     $restricted = !$act['public'];
     $kind = $act['kind'];
@@ -130,13 +130,13 @@ function act_request_letter(PDO $pdo, int $eventId, string $requester, string $r
     $body = implode("\n", array_filter([
         ($requester !== '' ? $requester : '[Prénom Nom]') . "\n[Adresse]\n[Courriel / téléphone]",
         '',
-        "Service de l’état civil\nMairie de {$place}",
+        "Service de l’état civil\nMairie " . i18n_fr_de($place),
         '',
         'Objet : ' . $objet,
         '',
         'Madame, Monsieur,',
         '',
-        "Dans le cadre de recherches généalogiques, je vous serais reconnaissant(e) de bien vouloir m’adresser {$what} de {$names}{$parents}, {$verb} le {$date} à {$place}.",
+        "Dans le cadre de recherches généalogiques, je vous serais reconnaissant(e) de bien vouloir m’adresser {$what} " . i18n_fr_de($names) . "{$parents}, {$verb} le {$date} à {$place}.",
         $relText,
         $restricted ? 'Je joins la copie de ma pièce d’identité' . (in_array($relation, ['descendant', 'ascendant'], true) ? ' et les actes établissant ma filiation avec la personne concernée.' : '.') : '',
         'Vous trouverez ci-joint une enveloppe timbrée à mon adresse pour la réponse.',
@@ -145,7 +145,7 @@ function act_request_letter(PDO $pdo, int $eventId, string $requester, string $r
         '',
         ($requester !== '' ? $requester : '[Signature]'),
     ], static fn($l) => $l !== null));
-    return ['objet' => $objet, 'destinataire' => 'Mairie de ' . $place . ($act['county'] ? ' (' . $act['county'] . ')' : ''), 'letter' => $body, 'act' => $act];
+    return ['objet' => $objet, 'destinataire' => 'Mairie ' . i18n_fr_de($place) . ($act['county'] ? ' (' . $act['county'] . ')' : ''), 'letter' => $body, 'act' => $act];
 }
 
 /** Crée le courrier (Registre de courriers) et, si l'acte n'est pas encore public, un rappel à sa date d'ouverture. */
@@ -161,7 +161,7 @@ function create_act_request(PDO $pdo, array $data): array
     if (!$l['act']['public'] && !empty($data['remind_open']) && $l['act']['open_at']) {
         $names = implode(' et ', array_map(static fn($p) => trim($p['first_name'] . ' ' . $p['last_name']), $l['act']['people']));
         $pdo->prepare("INSERT INTO standalone_reminders(title,notes,reminder_mode,reminder_due_at,reminder_category) VALUES(?,?,'on',?,'Archives')")
-            ->execute(['Acte de ' . $l['act']['kind'] . ' de ' . $names . ' : ouvert au public', 'L’acte du ' . $l['act']['date_text'] . ' à ' . ($l['act']['place'] ?: '?') . ' devient communicable à tous (75 ans). Copie intégrale possible pour tous.', $l['act']['open_at']]);
+            ->execute(['Acte de ' . $l['act']['kind'] . ' ' . i18n_fr_de($names) . ' : ouvert au public', 'L’acte du ' . $l['act']['date_text'] . ' à ' . ($l['act']['place'] ?: '?') . ' devient communicable à tous (75 ans). Copie intégrale possible pour tous.', $l['act']['open_at']]);
         $reminder = true;
     }
     return ['courrier_id' => $courrierId, 'reminder' => $reminder];
@@ -174,7 +174,7 @@ function act_open_reminder(PDO $pdo, array $data): array
         if ($a['event_id'] !== $eventId || $a['public'] || !$a['open_at']) { continue; }
         $names = implode(' et ', array_map(static fn($p) => trim($p['first_name'] . ' ' . $p['last_name']), $a['people']));
         $pdo->prepare("INSERT INTO standalone_reminders(title,notes,reminder_mode,reminder_due_at,reminder_category) VALUES(?,?,'on',?,'Archives')")
-            ->execute(['Acte de ' . $a['kind'] . ' de ' . $names . ' : ouvert au public', 'L’acte du ' . $a['date_text'] . ' à ' . ($a['place'] ?: '?') . ' devient communicable à tous.', $a['open_at']]);
+            ->execute(['Acte de ' . $a['kind'] . ' ' . i18n_fr_de($names) . ' : ouvert au public', 'L’acte du ' . $a['date_text'] . ' à ' . ($a['place'] ?: '?') . ' devient communicable à tous.', $a['open_at']]);
         return ['ok' => true, 'date' => $a['open_at']];
     }
     throw new RuntimeException('Cet acte est déjà ouvert au public.');

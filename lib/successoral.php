@@ -432,7 +432,7 @@ function succ_save(PDO $pdo, array $d): array
             if (($vals['death_date_text'] ?? '') === '') { $vals['death_date_text'] = $p['death']['text'] ?: (string) ($p['death']['year'] ?? ''); }
             if (($vals['death_place_text'] ?? '') === '' && empty($vals['death_place_id'])) { $vals['death_place_text'] = $p['death']['place']; }
         }
-        if (($vals['title'] ?? '') === '') { $vals['title'] = 'Succession de ' . succ_person_name($pdo, $did); }
+        if (($vals['title'] ?? '') === '') { $vals['title'] = 'Succession ' . i18n_fr_de(succ_person_name($pdo, $did)); }
     }
     if (array_key_exists('death_date_text', $vals)) {
         $p = $did ? (succ_persons($pdo, [$did])[$did] ?? null) : null;
@@ -639,7 +639,7 @@ function succ_courrier_set(PDO $pdo, array $d): array
     if ((int) $r['succ_case_id'] && empty($d['undo'])) {
         $who = succ_person_name($pdo, (int) $r['person_id']);
         if (($vals['signe_le'] ?? '') !== '') { succ_journal($pdo, (int) $r['succ_case_id'], 'courrier', 'Contrat signé reçu : ' . $who . ' (' . $vals['signe_le'] . ')'); }
-        elseif (isset($vals['reponse'])) { succ_journal($pdo, (int) $r['succ_case_id'], 'courrier', 'Réponse de ' . $who . ' : ' . (['' => '—', 'none' => 'rien', 'yes' => 'a répondu', 'no' => 'refuse', 'later' => 'rappellera'][$vals['reponse']])); }
+        elseif (isset($vals['reponse'])) { succ_journal($pdo, (int) $r['succ_case_id'], 'courrier', 'Réponse ' . i18n_fr_de($who) . ' : ' . (['' => '—', 'none' => 'rien', 'yes' => 'a répondu', 'no' => 'refuse', 'later' => 'rappellera'][$vals['reponse']])); }
     }
     return ['courrier_id' => $kid, 'prev' => $prev];
 }

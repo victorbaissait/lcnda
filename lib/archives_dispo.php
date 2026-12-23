@@ -426,7 +426,7 @@ function ad_write(PDO $pdo, array $in): array
     $cid = (int) $pdo->lastInsertId();
     $sourceId = 0; $linkId = 0;
     if ($verdict === 'yes' && !empty($in['add_source'])) {
-        $title = mb_substr(trim((string) ($in['source_title'] ?? '')), 0, 300) ?: 'AD ' . $st['dept']['name'] . ', état civil de ' . $st['commune'];
+        $title = mb_substr(trim((string) ($in['source_title'] ?? '')), 0, 300) ?: 'AD ' . $st['dept']['name'] . ', état civil ' . i18n_fr_de($st['commune']);
         $pdo->prepare("INSERT INTO sources(title, agency, url) VALUES(?,?,?)")->execute([$title, $st['dept']['service'], $url ?: $st['site']]);
         $sourceId = (int) $pdo->lastInsertId();
         $pdo->prepare("INSERT INTO source_links(entity_type, entity_id, source_record_id, page, note) VALUES('event',?,?,?,?)")->execute([$eid, $sourceId, mb_substr((string) ($in['page'] ?? ''), 0, 120), 'Trouvé en ligne (🏛 Archives en ligne)']);

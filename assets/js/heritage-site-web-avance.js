@@ -10,6 +10,7 @@
  */
 (function (root) {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const A = () => root.LCNDA_APP || {};
     const UI = () => root.LCNDA_UI || {};
@@ -127,11 +128,11 @@
         fixed('alerte', '📣', 'Bandeau d’alerte', 'Une annonce en haut, qu’on peut fermer', () => `<div class="lc-alerte" role="status" data-lc-name="Bandeau d’alerte" data-id="${nid('a')}">\n  <p><b>Nouveau :</b> les inscriptions sont ouvertes !</p>\n  <button type="button" class="lc-alerte-x">✕</button>\n</div>`),
         fixed('haut', '⬆', 'Bouton « haut de page »', 'Paraît quand on descend dans la page', () => '<a class="lc-haut" href="#" data-lc-name="Haut de page">↑ Haut de page</a>'),
         {key: 'arbrevif', group: 'genea', icon: '🌳', label: 'Arbre interactif', hint: 'On le fait glisser, on zoome, on déplie (au doigt aussi, sans réseau)', ask: async () => { const p = await K().pickPerson('L’arbre de qui ?'); return p && {p}; },
-            html: (ctx, o) => gblock('arbrevif', {person: o.p.id, gens: 5, ouvert: 3}, `Arbre interactif de ${o.p.name}`, `L’arbre de ${o.p.name}`)},
+            html: (ctx, o) => gblock('arbrevif', {person: o.p.id, gens: 5, ouvert: 3}, `Arbre interactif ${deNom(o.p.name)}`, `L’arbre ${deNom(o.p.name)}`)},
         {key: 'frisevive', group: 'genea', icon: '📅', label: 'Frise interactive', hint: 'Les vies côte à côte, l’époque, les photos au survol', ask: async () => { const p = await K().pickPerson('La frise de qui ?'); return p && {p}; },
-            html: (ctx, o) => gblock('frisevive', {person: o.p.id, scope: 'ancetres', epoque: 1}, `Frise interactive de ${o.p.name}`, `${o.p.name} et les siens dans l’histoire`)},
+            html: (ctx, o) => gblock('frisevive', {person: o.p.id, scope: 'ancetres', epoque: 1}, `Frise interactive ${deNom(o.p.name)}`, `${o.p.name} et les siens dans l’histoire`)},
         {key: 'mur', group: 'genea', icon: '👥', label: 'Mur des descendants', hint: 'Tous les descendants qui peuvent paraître, en mosaïque ou en éventail', ask: async () => { const p = await K().pickPerson('Les descendants de qui ?'); return p && {p}; },
-            html: (ctx, o) => gblock('mur', {person: o.p.id, gens: 4, style: 'mosaique'}, `Descendants de ${o.p.name}`, `Les descendants de ${o.p.name}`)},
+            html: (ctx, o) => gblock('mur', {person: o.p.id, gens: 4, style: 'mosaique'}, `Descendants ${deNom(o.p.name)}`, `Les descendants ${deNom(o.p.name)}`)},
         fixed('chiffresvifs', '🔢', 'Chiffres de la famille', 'Personnes, noms, lieux : comptés tout seuls, animés', () => gblock('chiffresvifs', {}, 'Chiffres de la famille', 'La famille en chiffres')),
         {key: 'acte', group: 'genea', icon: '📜', label: 'Acte : image et texte', hint: 'L’acte à gauche, sa transcription à droite, surlignés ensemble', ask: askActe, html: (ctx, o) => acteHtml(o)},
         {key: 'pdf', group: 'genea', icon: '📄', label: 'Document PDF', hint: 'Ses pages dans une visionneuse, et le PDF à télécharger', ask: async () => { const ed = ext.siteWeb?.current; if (!ed) return null; try { return await askPdf(ed); } catch (e) { throw new Error(i18n('Ce PDF n’a pas pu être lu : {err}', {err: e.message})); } },
@@ -142,7 +143,7 @@
     /* ═════ 🗂️ modèles de pages ═════ */
     const PAGE_TPLS = [
         {key: 'lieu', icon: '📍', name: 'Un lieu', hint: 'Le village, ses photos, les gens qui y ont vécu', make: async () => { const pl = await K().pickPlace('Quel lieu ?'); if (!pl) return null; const n = pl.name.split(',')[0].trim();
-            return {name: n, html: [sec('Lieu', `    <h1>${esc(n)}</h1>\n    <p>Ce que nous savons de ${esc(n)} : son histoire, ses maisons, ses familles.</p>`), gblock('place', {place: pl.id}, `Gens de ${pl.name}`, `Les nôtres à ${n}`), K().BLOCKS.find(b => b.key === 'text').html({}).replace('Un titre', 'Souvenirs')]}; }},
+            return {name: n, html: [sec('Lieu', `    <h1>${esc(n)}</h1>\n    <p>Ce que nous savons ${deNom(esc(n))} : son histoire, ses maisons, ses familles.</p>`), gblock('place', {place: pl.id}, `Gens ${deNom(pl.name)}`, `Les nôtres à ${n}`), K().BLOCKS.find(b => b.key === 'text').html({}).replace('Un titre', 'Souvenirs')]}; }},
         {key: 'source', icon: '📚', name: 'Une source', hint: 'Un acte, sa transcription, ce qu’il nous apprend', make: async () => { const o = await askActe(); if (!o) return null;
             return {name: o.m.title || 'Source', html: [acteHtml(o), sec('Ce que la source nous apprend', '    <h2>Ce qu’elle nous apprend</h2>\n    <p>Les personnes citées, les dates, les témoins…</p>')]}; }},
         {key: 'evenement', icon: '🎉', name: 'Un événement', hint: 'Une date, un lieu, le récit, les photos', make: async () => ({name: 'Un événement', html: [sec('Événement', '    <h1>Le mariage de 1912</h1>\n    <p><b>Quand :</b> 14 mai 1912 · <b>Où :</b> Valombre</p>'), sec('Récit', '    <h2>Le récit</h2>\n    <p>Ce qui s’est passé ce jour-là.</p>'), BLOCKS.find(b => b.key === 'accordeon').html()]})},
@@ -170,9 +171,9 @@
         const p = await K().pickPerson('Les descendants de qui se retrouvent ?'); if (!p) return null;
         const o = await askDate(); if (!o) return null;
         const last = p.name.split(/\s+/).pop(), title = `Cousinade ${last}`, ctx = {title}, H = (k, x) => K().BLOCKS.find(b => b.key === k).html(ctx, x), pg = (name, slug, parts) => ({name, slug, html: parts.join('\n\n') + '\n', title: '', desc: ''});
-        return {settings: {title, tpl: 'cousinade', desc: `La cousinade des descendants de ${p.name}.`}, theme: {primary: '#3d5a2a', accent: '#c9a227', bg: '#f8f7f1', text: '#28301f', font: 'Georgia', headFont: 'Georgia', width: 1100, radius: 14, size: 17}, css: K().BASE_CSS, js: '',
+        return {settings: {title, tpl: 'cousinade', desc: `La cousinade des descendants ${deNom(p.name)}.`}, theme: {primary: '#3d5a2a', accent: '#c9a227', bg: '#f8f7f1', text: '#28301f', font: 'Georgia', headFont: 'Georgia', width: 1100, radius: 14, size: 17}, css: K().BASE_CSS, js: '',
             avA: {...DEF(), theme: 'campagne', toggle: true, crumbs: true, plan: true},
-            pages: [pg('Accueil', 'index', [H('header'), H('hero').replace('Une phrase pour dire de quoi parle ce site.', () => `Tous les descendants de ${esc(p.name)} se retrouvent !`), ...cousinadeParts(o).slice(0, 2), H('chiffresvifs'), H('footer')]),
+            pages: [pg('Accueil', 'index', [H('header'), H('hero').replace('Une phrase pour dire de quoi parle ce site.', () => `Tous les descendants ${deNom(esc(p.name))} se retrouvent !`), ...cousinadeParts(o).slice(0, 2), H('chiffresvifs'), H('footer')]),
                 pg('Les descendants', 'descendants', [H('header'), H('mur', {p}), H('footer')]),
                 pg('Notre arbre', 'arbre', [H('header'), H('arbrevif', {p}), H('frisevive', {p}), H('footer')]),
                 pg('Inscription', 'inscription', [H('header'), ...cousinadeParts(o).slice(2), H('footer')])]};

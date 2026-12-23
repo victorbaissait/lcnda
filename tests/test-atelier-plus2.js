@@ -436,9 +436,9 @@ echo json_encode(['m' => $m, 'a1' => $a1, 'a2' => $a2, 'a3' => $a3, 'a4' => $a4,
             assert.ok(out.releveDlg.seg.includes('register:true'), JSON.stringify(out.releveDlg)); assert.match(out.releveDlg.count, /2 lignes/); assert.match(out.releveAll, /vivantes ou confidentielles/); assert.match(out.releveAll, /moins de 75 ans/);
             assert.ok(out.exportDlg.fmts.some(f => /CSV/.test(f)), JSON.stringify(out.exportDlg)); assert.match(out.csv, /Date;Type d’acte;Nom;Prénom;Père;Mère/); assert.match(out.csv, /MAZAUD;Jean;Pierre MAZAUD, laboureur/);
         });
-        check('👥 20 : la fiche vierge (6 lignes numérotées, le lecteur) ; gardée « 👥 Lecture de Anne DURAND » (reader:…) ; ⚖️ comparée mot à mot ; mon texte caché pendant la saisie', () => {
+        check('👥 20 : la fiche vierge (6 lignes numérotées, le lecteur) ; gardée « 👥 Lecture d’Anne DURAND » (reader:…) ; ⚖️ comparée mot à mot ; mon texte caché pendant la saisie', () => {
             assert.match(out.pack, /Lecteur : Anne DURAND/); assert.match(out.pack, /006 \| \n$/); assert.equal(out.secondHide, true); assert.equal(out.hideAfter, false);
-            assert.deepEqual(out.versions, ['reader:Anne DURAND|👥 Lecture de Anne DURAND']); assert.ok(out.compare.list.some(l => /Lecture de Anne DURAND.*:true/.test(l)), JSON.stringify(out.compare)); assert.equal(out.compare.word, true); assert.match(out.compare.diff, /diffèrent|passage/);
+            assert.deepEqual(out.versions, ['reader:Anne DURAND|👥 Lecture d’Anne DURAND']); assert.ok(out.compare.list.some(l => /Lecture d’Anne DURAND.*:true/.test(l)), JSON.stringify(out.compare)); assert.equal(out.compare.word, true); assert.match(out.compare.diff, /diffèrent|passage/);
         });
         check('📚 23 : « Acte suivant » reprend les réglages « Mieux voir » et la main ; les abréviations fréquentes du scribe ; ses lettres', () => {
             assert.equal(out.viewBefore, '160'); assert.equal(out.viewNext.contrast, '160'); assert.match(out.viewNext.filter, /contrast\((1\.6|160%)/); assert.equal(out.viewNext.hand, true);

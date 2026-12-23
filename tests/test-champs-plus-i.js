@@ -214,7 +214,8 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'v' => $v, 'v2' 
             await p.fill(`${D('nro')} input[name="f_nro"]`, 'XIV'); await sleep(300);
             assert.match(await p.textContent(`${D('nro')} [data-fxi-numout]`), /XIV \(14\)/);
             await p.fill(`${D('tim')} [data-fxi-saidt]`, '3 heures de relevée'); await sleep(200);
-            assert.strictEqual(await p.$eval(`${D('tim')} input[type="time"]`, e => e.value), '15:00', 'l’heure se met toute seule');
+            assert.strictEqual(await p.$eval(`${D('tim')} input[name="f_tim"]`, e => e.value), '15:00', 'l’heure se met toute seule');
+            assert.match(await p.$eval(`${D('tim')} .ui-hm-input`, e => e.value), /^15 h( 00)?$/, 'et la case visible le dit'); // (case texte « 14 h 30 » : app-saisies.js)
             assert.match(await p.textContent(`${D('tim')} [data-fxi-timeout]`), /15 h 00/);
             await p.fill(`${D('son')} [data-fxi-cs]`, '0:05'); await p.fill(`${D('son')} [data-fxi-ce]`, '0:12');
             await p.fill(`${D('vid')} [data-fxi-cs]`, '1:00');

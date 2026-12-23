@@ -313,7 +313,7 @@ function carte_vie_data(PDO $pdo, array $get): array
                 [$nm, $g] = $names[$p] ?? ['?', ''];
                 $rel = $who[$p][0] === 'spouse' ? ($g === 'female' ? 'son épouse' : ($g === 'male' ? 'son époux' : 'son conjoint')) : ($g === 'female' ? 'sa fille' : ($g === 'male' ? 'son fils' : 'son enfant'));
                 $pl = $e['place_id'] ? ($places[(int) $e['place_id']] ?? null) : null;
-                $extra[] = carte_vie_step((string) ($e['date_text'] ?: ''), $y, ($LAB[$e['gedcom_tag']] ?? $e['label']) . ' de ' . $nm, $rel, $pl, is_numeric($e['precise_lat']) ? (float) $e['precise_lat'] : null, is_numeric($e['precise_lon']) ? (float) $e['precise_lon'] : null, $who[$p][0] === 'spouse' ? 'spouse' : 'child', '', $rel, $p);
+                $extra[] = carte_vie_step((string) ($e['date_text'] ?: ''), $y, ($LAB[$e['gedcom_tag']] ?? $e['label']) . ' ' . i18n_fr_de($nm), $rel, $pl, is_numeric($e['precise_lat']) ? (float) $e['precise_lat'] : null, is_numeric($e['precise_lon']) ? (float) $e['precise_lon'] : null, $who[$p][0] === 'spouse' ? 'spouse' : 'child', '', $rel, $p);
             }
         }
     }

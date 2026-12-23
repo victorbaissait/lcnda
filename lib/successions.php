@@ -365,7 +365,7 @@ function succ_display_title(array $a): string
     if (trim((string) ($a['title'] ?? '')) !== '') { return (string) $a['title']; }
     $names = ['testament' => 'Testament', 'partage' => 'Partage', 'inventaire' => 'Inventaire après décès', 'donation' => 'Donation', 'vente' => 'Vente entre héritiers', 'contrat' => 'Contrat de mariage', 'declaration' => 'Déclaration de succession', 'autre' => 'Acte'];
     $main = array_values(array_filter($a['people'] ?? [], static fn($p) => $p['zone'] === 'main'))[0]['title'] ?? '';
-    return trim(($names[$a['kind'] ?? 'autre'] ?? 'Acte') . ($main !== '' ? ' de ' . $main : '') . (!empty($a['year']) ? ' (' . $a['year'] . ')' : ''));
+    return trim(($names[$a['kind'] ?? 'autre'] ?? 'Acte') . ($main !== '' ? ' ' . i18n_fr_de($main) : '') . (!empty($a['year']) ? ' (' . $a['year'] . ')' : ''));
 }
 
 function delete_succession(PDO $pdo, array $data): array
@@ -408,6 +408,6 @@ function picker_probates(PDO $pdo, string $q, int $offset, int $limit): array
     $params = [];
     $where = picker_text_where(['p.first_name', 'p.last_name', 'i.notary', 'i.date_text', 'i.place_text', 'i.reference'], $q, $params);
     [$total, $rows] = picker_page($pdo, "SELECT i.id, i.date_text, i.notary, i.place_text, i.reference, trim(p.first_name||' '||upper(p.last_name)) AS who", "FROM probate_inventories i JOIN persons p ON p.id=i.person_id WHERE {$where}", 'i.year, i.id', $params, $offset, $limit);
-    return ['total' => $total, 'items' => array_map(static fn($r) => ['kind' => 'probate', 'id' => (int) $r['id'], 'title' => 'Inventaire de ' . $r['who'] . ($r['date_text'] !== '' ? ' (' . $r['date_text'] . ')' : ''),
+    return ['total' => $total, 'items' => array_map(static fn($r) => ['kind' => 'probate', 'id' => (int) $r['id'], 'title' => 'Inventaire ' . i18n_fr_de($r['who']) . ($r['date_text'] !== '' ? ' (' . $r['date_text'] . ')' : ''),
         'meta' => implode(' · ', array_filter([$r['notary'] !== '' ? 'chez ' . $r['notary'] : '', (string) $r['place_text'], (string) $r['reference']])), 'badge' => '', 'badge_style' => '', 'group' => 'probate', 'icon' => '⚖️'], $rows)];
 }

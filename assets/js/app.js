@@ -1,5 +1,6 @@
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
 
     /* 🗂 Plusieurs généalogies : TOUT envoi vers api.php / upload.php dit quelle généalogie la page a ouverte (X-Genealogy),
      * aussi les fetch directs (imports, médias, réglages) ; le serveur refuse si une autre a été ouverte ailleurs. */
@@ -3798,9 +3799,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const isLocked=Number(person.is_locked)===1;
         const editOnly=html=>isLocked?'':html;
         const orderedMedia = [...media].sort((a,b) => mediaChronologyKey(a) - mediaChronologyKey(b) || Number(a.link_position||0) - Number(b.link_position||0) || Number(a.id) - Number(b.id));
-        const portraitOld = person.portrait ? `<img class="portrait" src="media/${encodeURIComponent(person.portrait)}" alt="Portrait de ${escapeHtml(personName(person))}">` : `<div class="portrait portrait-placeholder">${escapeHtml(([...(person.first_name || '')][0] || '') + ([...(person.last_name || '')][0] || ''))}</div>`;
+        const portraitOld = person.portrait ? `<img class="portrait" src="media/${encodeURIComponent(person.portrait)}" alt="Portrait ${deNom(escapeHtml(personName(person)))}">` : `<div class="portrait portrait-placeholder">${escapeHtml(([...(person.first_name || '')][0] || '') + ([...(person.last_name || '')][0] || ''))}</div>`;
         // K7 : le portrait commun (88 px) si Apparence → Portraits n'est pas « Comme avant »
-        const portrait = window.LCNDA_UI?.avatarOn?.() ? `<span class="portrait-lc" role="img" aria-label="Portrait de ${escapeHtml(personName(person))}">${window.LCNDA_UI.avatar({...person, name: personName(person), photo: person.portrait ? `media/${encodeURIComponent(person.portrait)}` : ''}, 88)}</span>` : portraitOld;
+        const portrait = window.LCNDA_UI?.avatarOn?.() ? `<span class="portrait-lc" role="img" aria-label="Portrait ${deNom(escapeHtml(personName(person)))}">${window.LCNDA_UI.avatar({...person, name: personName(person), photo: person.portrait ? `media/${encodeURIComponent(person.portrait)}` : ''}, 88)}</span>` : portraitOld;
         const parishes=detail.heritage?.parishes||{};
         // Avant 1790 (ou la date du rattachement), un hameau dépendait souvent de la paroisse d'à côté (Listes → Paroisses d'Ancien Régime)
         const parishText=event=>{const year=Number(event.year)||Number(String(event.date_text||'').match(/\b(1[0-9]{3})\b/)?.[1])||0;const p=(parishes[event.place_id]||[]).find(item=>!year||(year<item.until&&(!item.from||year>=item.from)));return p&&(!year||year<p.until)?` · ${i18n('⛪ avant {year}, chercher dans les registres de la paroisse de {name}',{year:String(p.until),name:p.parish})}`:'';};
@@ -4452,7 +4453,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             dialog = $('#person-history-dialog');
             $$('[data-close-person-history]', dialog).forEach(button => button.addEventListener('click', () => dialog.close()));
         }
-        $('#person-history-title').textContent = detail?.person ? `Historique de ${personName(detail.person)}` : 'Historique de la fiche';
+        $('#person-history-title').textContent = detail?.person ? `Historique ${deNom(personName(detail.person))}` : 'Historique de la fiche';
         const body = $('#person-history-body');
         body.innerHTML = waitHtml(i18n('Chargement de l’historique…'));
         dialog.showModal();
@@ -6448,7 +6449,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const existing=(detail.closed_branches||[]).find(b=>Number(b.id)===branchId);
         const partners=detail.partners||[];
         const dialog=document.createElement('dialog');dialog.className='modal small-modal';
-        dialog.innerHTML=`<form method="dialog" class="closed-branch-form"><div class="modal-head"><div><span class="eyebrow">BRANCHE FERMÉE</span><h2>${direction==='ascendance'?'Ascendance':'Descendance'} de ${escapeHtml(personName(detail.person))}</h2><p>${direction==='ascendance'?'Il n’y a plus d’ancêtres à trouver au-delà (enfant naturel, registres perdus…).':'La lignée s’arrête : plus de descendants à chercher.'}</p></div><button class="icon-button" type="button" data-cb-cancel aria-label="Fermer">×</button></div>
+        dialog.innerHTML=`<form method="dialog" class="closed-branch-form"><div class="modal-head"><div><span class="eyebrow">BRANCHE FERMÉE</span><h2>${direction==='ascendance'?'Ascendance':'Descendance'} ${deNom(escapeHtml(personName(detail.person)))}</h2><p>${direction==='ascendance'?'Il n’y a plus d’ancêtres à trouver au-delà (enfant naturel, registres perdus…).':'La lignée s’arrête : plus de descendants à chercher.'}</p></div><button class="icon-button" type="button" data-cb-cancel aria-label="Fermer">×</button></div>
             <div class="form-grid one-column">
             ${direction==='descendance'&&partners.length?`<label>Depuis<select name="partner_id"><option value="">${escapeHtml(personName(detail.person))} ${accord(detail.person,'seul(e)',{x:'uniquement'})}</option>${partners.map(p=>`<option value="${p.id}" ${Number(existing?.partner_id)===Number(p.id)?'selected':''}>Le couple avec ${escapeHtml(personName(p))}</option>`).join('')}</select></label>`:''}
             <label>Degré de certitude<select name="certainty">${Object.entries(branchCertainties).map(([k,l])=>`<option value="${k}" ${(existing?.certainty||'likely')===k?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select></label>
@@ -8672,7 +8673,7 @@ ${backupSectionHtml()}
     function icsEventEntry(person,ev,{yearly=true,alarm=true}={}){
         const date=icsDateOf(ev);if(date.why)return {why:date.why};
         const who=personName(person),born=person?.gender==='female'?'née':'né',what=ev.type_label||'Événement';
-        const summary=yearly?`${EVENT_ANNIV[ev.gedcom_tag]||`Anniversaire : ${what.toLowerCase()}`} de ${who} (${ev.gedcom_tag==='BIRT'?`${born} en ${date.y}`:`${what.toLowerCase()} en ${date.y}`})`:`${what} de ${who}`;
+        const summary=yearly?`${EVENT_ANNIV[ev.gedcom_tag]||`Anniversaire : ${what.toLowerCase()}`} ${deNom(who)} (${ev.gedcom_tag==='BIRT'?`${born} en ${date.y}`:`${what.toLowerCase()} en ${date.y}`})`:`${what} ${deNom(who)}`;
         const place=[ev.place_name,ev.county].filter(Boolean).join(', ');
         return {uid:`lcnda-evt-${Number(ev.id)||icsSlug(what)}-${yearly?'y':'1'}@lcnda.local`,date,summary,description:[`${what} : ${displayDate(ev.date_text)}${place?` à ${place}`:''}`,'Exporté depuis LCNDA (généalogie).'].join('\n'),yearly,alarm};
     }

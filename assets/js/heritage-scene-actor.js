@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ART = window.LCNDA_ART, SC = ART?.scene; if (!ART?.define || !SC) return;
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI || {};
@@ -111,7 +112,7 @@
         // les fiches d'autres catalogues qui la citent (distribution d'un film, invité d'un épisode…)
         const ACT_FIELDS = {film: ['cast', 'credits', 'director'], episode: ['guests', 'writers', 'director'], series: ['participants', 'creator'], concert: ['on_stage', 'cast_night', 'soloists', 'conductor', 'setlist']};
         (store.cited || []).forEach(c => { if (!ACT_FIELDS[c.kind] || byWork.has(c.id) || c.person_id === Number(store.pid) || !(c.fields || []).some(f => ACT_FIELDS[c.kind].includes(f))) return;
-            out.push({key: `x${c.id}`, src: 'cited', id: c.id, domain: c.kind === 'film' ? 'cinema' : c.kind === 'concert' ? 'scene' : 'tv', year: Number(c.year) || 0, work: {iid: c.id, title: c.title, kind: c.kind}, character: (c.roles || []).join(', '), rkind: '', director: null, credit: c.person ? `catalogue de ${c.person}` : '', thumb: c.thumb}); });
+            out.push({key: `x${c.id}`, src: 'cited', id: c.id, domain: c.kind === 'film' ? 'cinema' : c.kind === 'concert' ? 'scene' : 'tv', year: Number(c.year) || 0, work: {iid: c.id, title: c.title, kind: c.kind}, character: (c.roles || []).join(', '), rkind: '', director: null, credit: c.person ? `catalogue ${deNom(c.person)}` : '', thumb: c.thumb}); });
         return out;
     };
     const perfOf = e => (e.perfs || 0) + (e.counted || 0);
@@ -164,7 +165,7 @@
         const head = document.createElement('div'); head.className = 'ar-listhead'; const pills = document.createElement('div'); pills.className = 'ui-filters sc-dompills'; pills.setAttribute('role', 'group'); pills.setAttribute('aria-label', 'Domaine');
         const note = document.createElement('div'); const out = document.createElement('div'); out.className = 'ar-listout';
         body.append(note, head, pills, out);
-        if (!SC.isActor(store)) note.innerHTML = `<div class="sc-notice">${UI().notice ? UI().notice('info', `Le profil « ${SC.actorWord(store)} » n’est pas coché sur la fiche de ${store.name} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page.`) : ''}<button type="button" class="button small secondary" data-sc-setactor>🎬 Cocher le profil « ${esc(SC.actorWord(store))} »</button></div>`;
+        if (!SC.isActor(store)) note.innerHTML = `<div class="sc-notice">${UI().notice ? UI().notice('info', `Le profil « ${SC.actorWord(store)} » n’est pas coché sur la fiche ${deNom(store.name)} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page.`) : ''}<button type="button" class="button small secondary" data-sc-setactor>🎬 Cocher le profil « ${esc(SC.actorWord(store))} »</button></div>`;
         const bar = UI().listBar({key: `artistes:role:${C.pid}`, search: {placeholder: 'Chercher un rôle, un film, un partenaire…'}, filters, view: seg, sort: {options: ART.defs.role.sorts, value: 'old'}, onChange: () => { shown = 30; draw(); }});
         head.appendChild(bar);
         seg.addEventListener('click', e => { const b = e.target.closest('[data-scv]'); if (!b) return; e.stopPropagation(); view = b.dataset.scv; writeJ(VKEY, view); paintSeg(); draw(); });
@@ -259,7 +260,7 @@
     const rowsSec = (key, icon, label, field, fmt, w = '⅓') => { PS[key] = {icon, label, w, profile: 'actor', render: C => { const p = prof(C), l = p?.data?.[field] || [], ctx = p ? ART.ctx(C.store, p) : null;
         return {count: l.length || '', body: l.length ? l.slice(0, 12).map(r => `<div class="sc-mline">${fmt(r, ctx)}</div>`).join('') : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📭</span><span class="empty-line-text">Rien de noté : « … » pour l’écrire.</span></p>', actions: editBtn}; }}; };
     const span = (a, b) => esc([a, b].filter(Boolean).join('-'));
-    rowsSec('actor_training', '🎓', 'Formation', 'training', (r, ctx) => `${esc(r.school || '')} ${span(r.from, r.to)}${r.master ? ` · classe de ${U.personChip(r.master, '', ctx)}` : ''}${r.diploma ? ` · ${esc(r.diploma)}` : ''}`);
+    rowsSec('actor_training', '🎓', 'Formation', 'training', (r, ctx) => `${esc(r.school || '')} ${span(r.from, r.to)}${r.master ? ` · classe ${deNom(U.personChip(r.master, '', ctx))}` : ''}${r.diploma ? ` · ${esc(r.diploma)}` : ''}`);
     PS.actor_agents = {icon: '💼', label: 'Agents, troupes', w: '⅓', profile: 'actor', render: C => { const d = prof(C)?.data || {}, l = [...(d.agents || []).map(r => `${U.refChip(r.agent, '💼')} ${span(r.from, r.to)}`), ...(d.troupes || []).map(r => `${U.refChip(r.troupe, '🎭')} ${span(r.from, r.to)}${r.status ? ` · ${esc(r.status)}` : ''}`)];
         return {count: l.length || '', body: (l.length ? l.map(x => `<div class="sc-mline">${x}</div>`).join('') : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📭</span><span class="empty-line-text">Rien de noté : « … » pour l’écrire.</span></p>') + (d.union ? `<p class="ar-g">Syndicat : ${esc(d.union)}</p>` : ''), actions: editBtn}; }};
     PS.actor_castings = {icon: '🎬', label: 'Castings', w: '⅓', profile: 'actor', render: C => { const l = prof(C)?.data?.castings || [], ok = l.filter(r => r.result === 'obtenu').length;

@@ -253,7 +253,7 @@ function onglets_document(PDO $pdo, int $id): array
     $l->execute([$id]);
     foreach ($l->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $label = match ((string) $r['entity_type']) {
-            'person' => $r['p_name'] !== '' ? 'Fiche de ' . $r['p_name'] : 'Fiche individuelle', 'family' => 'Famille', 'source' => 'Source', 'military' => $r['p_name'] !== '' ? 'Dossier militaire de ' . $r['p_name'] : 'Dossier militaire', 'battue_item' => 'Annotation de battue',
+            'person' => $r['p_name'] !== '' ? 'Fiche ' . i18n_fr_de($r['p_name']) : 'Fiche individuelle', 'family' => 'Famille', 'source' => 'Source', 'military' => $r['p_name'] !== '' ? 'Dossier militaire ' . i18n_fr_de($r['p_name']) : 'Dossier militaire', 'battue_item' => 'Annotation de battue',
             'census' => trim('Recensement ' . $r['cr_year']), 'event' => trim(($r['ev_label'] ?: 'Événement') . ($r['ev_date'] !== '' ? ' — ' . $r['ev_date'] : '')), default => 'Autre',
         };
         $links[] = ['type' => (string) $r['entity_type'], 'label' => mb_substr($label, 0, 160)];

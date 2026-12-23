@@ -24,7 +24,7 @@ module.exports = async (t, {page, open, body}, assert) => {
         assert.deepEqual(ch.map(c => c.title), ['Ta naissance', 'Le métier', 'L’amour', 'Partir ?', 'Les enfants', 'La fin du voyage']);
         assert.ok(ch[1].choices.some(c => c.real && c.label === 'Devenir cheminot')); assert.ok(ch[2].choices.some(c => c.real && /Louise FAURE/.test(c.label))); assert.match(ch[3].real, /Paris/);
         await open('heros'); await page.evaluate(() => { const {T} = window.LCNDA_EXT.tresors; return T.tree().then(tr => { const el = document.querySelector('[data-tr-body] [name="hero"]'); el.value = String(tr.people.find(p => T.name(p) === 'Jean MARTIN').id); el.dispatchEvent(new Event('change', {bubbles: true})); }); });
-        await page.click('[data-he-go]'); assert.match(await body(), /Tu es Jean\. Tu nais le 12 mars 1877 à Naves, fils de Antoine MARTIN et de Marie DURAND/);
+        await page.click('[data-he-go]'); assert.match(await body(), /Tu es Jean\. Tu nais le 12 mars 1877 à Naves, fils d’Antoine MARTIN et de Marie DURAND/);
         for (let k = 0; k < 8; k++) { const real = await page.$('[data-he-c]'); if (real) { const btns = await page.$$('[data-he-c]'); for (const b of btns) { if (/cheminot|Louise|Paris/.test(await b.textContent())) { await b.click(); break; } } await page.click('[data-he-next]'); } else if (await page.$('[data-he-next]')) await page.click('[data-he-next]'); else break; }
         assert.match(await body(), /Tu as fait 3 choix sur 3 comme Jean/);
     });

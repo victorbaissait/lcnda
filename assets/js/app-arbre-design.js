@@ -657,7 +657,7 @@
     }
     function titleHtmlD(d, o = {}) {
         if (!d.title.on) return '';
-        const name = String(o.name || '').trim(), raw = d.title.text || t('Ascendance de {personne}');
+        const name = String(o.name || '').trim(), I = globalThis.LCNDA_I18N, said = d.title.text || t('Ascendance de {personne}'), raw = I?.frElide && I.lang === 'fr' ? I.frElide(said, {personne: name}) : said; // « d’Anne »
         const txt = raw.replace(/\{personne\}/g, () => name).replace(/\s+/g, ' ').trim();
         return txt ? `<div class="td-title" style="font-size:${d.title.size}px;${d.title.color ? `color:${d.title.color};` : ''}${escA(roleCss(d.font.title, d.font.title.f !== d.font.name.f))}">${esc(txt)}</div>` : '';
     }

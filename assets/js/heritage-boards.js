@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.lists = ext.lists || {};
@@ -2602,7 +2603,7 @@
                 const id0 = pid('bd_tree'); if (!id0) return window.LCNDA_UI.fail(dlg.querySelector('[name=bd_tree]'), 'Choisis la personne.');
                 close(); await buildTree(id0, dlg.querySelector('[data-bd-treemode]').value, Math.max(1, Math.min(6, Number(dlg.querySelector('[data-bd-treegens]').value) || 3)), dlg.querySelector('[data-bd-treespouse]').checked, dlg.querySelector('[data-bd-treearrow]').checked);
             });
-            dlg.querySelector('[data-bd-addtl]').addEventListener('click', async () => { const id0 = pid('bd_tl'); if (!id0) return window.LCNDA_UI.fail(dlg.querySelector('[name=bd_tl]'), 'Choisis la personne.'); const p = await personBrief(id0); place({type: 'timeline', person_id: id0, tlMode: dlg.querySelector('[data-bd-tlmode]').value, title: 'Frise de ' + p.name, w: 960, h: 300, fs: 12}); close(); });
+            dlg.querySelector('[data-bd-addtl]').addEventListener('click', async () => { const id0 = pid('bd_tl'); if (!id0) return window.LCNDA_UI.fail(dlg.querySelector('[name=bd_tl]'), 'Choisis la personne.'); const p = await personBrief(id0); place({type: 'timeline', person_id: id0, tlMode: dlg.querySelector('[data-bd-tlmode]').value, title: 'Frise ' + deNom(p.name), w: 960, h: 300, fs: 12}); close(); });
             dlg.querySelector('[data-bd-addmap]').addEventListener('click', async () => { const id0 = pid('bd_map'), mode = dlg.querySelector('[data-bd-mapmode]').value; if (mode && !id0) return window.LCNDA_UI.fail(dlg.querySelector('[name=bd_map]'), i18n('Choisis la personne (ou « seulement mes repères »).')); const p = id0 ? await personBrief(id0) : null; place({type: 'map', mapSrc: mode && id0 ? `${mode}:${id0}` : '', pins: [], title: p ? i18n('Les lieux de {name}', {name: p.name}) : i18n('Carte'), w: 640, h: 460}); close(); });
             dlg.querySelector('[data-bd-addframe]').addEventListener('click', () => {
                 const name = dlg.querySelector('[data-bd-framename]').value.trim() || 'Cadre', z0 = items.reduce((m, i) => Math.min(m, i.z || 0), 0) - 1, inside = selItems().filter(i => !hiddenIds.has(i.id));

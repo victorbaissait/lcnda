@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const S = () => A().state;
@@ -158,7 +159,7 @@
             const gi = e.target.closest('[data-gap-inv]'); // 🧺 « Que manque-t-il ? » → une piste d'enquête choisie (heritage-connexions.js)
             if (gi) {
                 const it = items.find(x => x._i === Number(gi.closest('[data-gap-i]').dataset.gapI)); if (!it) return;
-                const label = `${KINDS[it.kind]?.[1] || it.what} de ${it.name}`;
+                const label = `${KINDS[it.kind]?.[1] || it.what} ${deNom(it.name)}`;
                 const where = await ext.connexions.leadTarget(Number(it.person_id), `Que manque-t-il ? — ${it.name}`); if (where === null) return;
                 const notes = [`${it.place ? `À ${it.place}` : 'Lieu inconnu'}${years(it) ? `, ${years(it)}` : ''} — ${it.why}`, ...(it.where || []).map(w => `${w.series} : ${w.detail}`), it.archive?.label ? `🏛️ ${it.archive.label}` : ''].filter(Boolean).join('\n');
                 try {
@@ -177,7 +178,7 @@
             b.disabled = true;
             try {
                 await api('save_archive_digest', {}, {method: 'POST', body: {id: 0, place_id: it.place_id || 0, city_name: it.place || '', department: it.archive?.department || '', archive_service: it.archive?.label || '', year_text: years(it), record_type: it.record_type || 'autre', status: 'todo',
-                    searched: `${KINDS[it.kind]?.[1] || it.what} de ${it.name} (Sosa ${it.sosa}) — ${it.why}`, notes}});
+                    searched: `${KINDS[it.kind]?.[1] || it.what} ${deNom(it.name)} (Sosa ${it.sosa}) — ${it.why}`, notes}});
                 it.digested = [...(it.digested || []), {year_text: years(it), status: 'todo'}]; b.textContent = '✓ Ajouté'; toast('Ajouté au suivi : Recherche → Dépouillement d’archive.');
                 const art = b.closest('[data-gap-i]'); art.outerHTML = row(it, {noPerson: cadres.on() || v.group === 'person', noArchive: v.group === 'archives'});
             } catch (err) { b.disabled = false; toast(err.message, 'error'); }

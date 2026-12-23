@@ -531,7 +531,7 @@ function rcdp2_colis_import(PDO $pdo, array $data): array
     $res = save_archive_digest($pdo, ['city_name' => mb_substr(safe_text($g['city_name'] ?? ''), 0, 200), 'city_alias' => mb_substr(safe_text($g['city_alias'] ?? ''), 0, 200), 'department' => mb_substr(safe_text($g['department'] ?? ''), 0, 120),
         'region' => mb_substr(safe_text($g['region'] ?? ''), 0, 120), 'archive_service' => mb_substr(safe_text($g['archive_service'] ?? ''), 0, 300), 'archive_reference' => mb_substr(safe_text($g['archive_reference'] ?? ''), 0, 300),
         'archive_url' => preg_match('#^https?://#i', (string) ($g['archive_url'] ?? '')) ? mb_substr((string) $g['archive_url'], 0, 2000) : '', 'year_text' => mb_substr(safe_text($g['year_text'] ?? ''), 0, 80),
-        'record_type' => (string) ($g['record_type'] ?? 'autre'), 'status' => 'todo', 'notes' => '📦 ' . ($from !== '' ? 'Reçu de ' . $from : 'Reçu dans un colis'), 'pages_json' => is_string($g['pages_json'] ?? null) ? mb_substr($g['pages_json'], 0, 500000) : '[]']);
+        'record_type' => (string) ($g['record_type'] ?? 'autre'), 'status' => 'todo', 'notes' => '📦 ' . ($from !== '' ? 'Reçu ' . i18n_fr_de($from) : 'Reçu dans un colis'), 'pages_json' => is_string($g['pages_json'] ?? null) ? mb_substr($g['pages_json'], 0, 500000) : '[]']);
     $did = (int) $res['id'];
     $cols = ['first_name', 'last_name', 'age_text', 'birth_place', 'occupation', 'employer', 'nationality', 'household_position', 'personal_status', 'extra_info', 'page_number', 'household_key', 'address'];
     $ins = $pdo->prepare('INSERT INTO archive_digest_people(archive_digest_id,' . implode(',', $cols) . ') VALUES(?' . str_repeat(',?', count($cols)) . ')');

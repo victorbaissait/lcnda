@@ -113,7 +113,7 @@ function cite_parts(array $src, array $c = [], array $ctx = []): array
 function cite_subject(array $p, bool $capital = false): string
 {
     $what = $p['what'] !== '' ? mb_strtolower($p['what'], 'UTF-8') : '';
-    $s = $what !== '' && $p['who'] !== '' ? $what . ' de ' . $p['who'] : ($p['who'] !== '' ? $p['who'] : $what);
+    $s = $what !== '' && $p['who'] !== '' ? $what . ' ' . i18n_fr_de($p['who']) : ($p['who'] !== '' ? $p['who'] : $what);
     $s = cite_join([$s, $p['when'] ?: $p['act_date']]);
     if ($p['extra'] !== '') { $s = cite_join([$s, $p['extra']]); }
     return $capital && $s !== '' ? mb_strtoupper(mb_substr($s, 0, 1)) . mb_substr($s, 1) : $s;
@@ -158,7 +158,7 @@ function cite_format(array $p): array
         $out['chicago'] = ['note' => cite_end(cite_join([$item, cite_act($p['c'], 'fr'), cite_register($p) ?: $p['title'], $p['commune'], $p['cote'], cite_view($p['c'], 'fr'), $page, $p['repo'], $p['repo_city'], $p['url']])),
             'biblio' => cite_end(cite_join([cite_join([$p['repo'] ?: $p['title'], $p['commune'] ?: $p['repo_city']], '. '), cite_register($p), $p['cote']], '. '))];
         // ─ Généanet / forum : une phrase claire, avec le lien
-        $head = $p['what'] !== '' || $p['who'] !== '' ? cite_join([cite_join([$p['what'] !== '' ? $p['what'] . ($p['who'] !== '' ? ' de ' . $p['who'] : '') : $p['who'], $p['when'] !== '' ? 'le ' . $p['when'] : '', $p['where'] !== '' ? 'à ' . $p['where'] : ''], ' ')], '') : '';
+        $head = $p['what'] !== '' || $p['who'] !== '' ? cite_join([cite_join([$p['what'] !== '' ? $p['what'] . ($p['who'] !== '' ? ' ' . i18n_fr_de($p['who']) : '') : $p['who'], $p['when'] !== '' ? 'le ' . $p['when'] : '', $p['where'] !== '' ? 'à ' . $p['where'] : ''], ' ')], '') : '';
         $ref = cite_join([$p['repo_short'] ?: $p['repo'], $p['commune'], cite_register($p), $p['cote'], cite_view($p['c'], 'fr'), cite_act($p['c'], 'fr'), $page]);
         $forum = cite_join([$head, $ref !== '' ? 'Source : ' . $ref : $p['title'], $p['url'] !== '' ? 'lien : ' . $p['url'] : ''], ' — ');
         $out['forum'] = ['note' => $forum, 'biblio' => cite_join([$p['repo_short'] ?: $p['repo'], $p['commune'], cite_register($p) ?: $p['title'], $p['cote']])];
@@ -176,10 +176,10 @@ function cite_format(array $p): array
             'biblio' => cite_join([$p['title'], $eeAuthor, $pub])];
     } elseif ($p['kind'] === 'testimony') {
         $who = $p['author'] !== '' ? $p['author'] : 'un proche';
-        $out['fr'] = ['note' => cite_end(cite_join(['Témoignage de ' . $who, $p['title'], $p['date'], $subject !== '' ? '(' . $subject . ')' : ''])), 'biblio' => cite_end(cite_join(['Témoignage de ' . $who, $p['title'], $p['date']]))];
+        $out['fr'] = ['note' => cite_end(cite_join(['Témoignage ' . i18n_fr_de($who), $p['title'], $p['date'], $subject !== '' ? '(' . $subject . ')' : ''])), 'biblio' => cite_end(cite_join(['Témoignage ' . i18n_fr_de($who), $p['title'], $p['date']]))];
         $out['ee'] = ['note' => cite_end(cite_join([$who, $p['title'] !== '' ? '"' . $p['title'] . '"' : '', 'interview', $p['date'], $subject])), 'biblio' => cite_end(cite_join([$who, $p['title'], $p['date']], '. '))];
         $out['chicago'] = ['note' => cite_end(cite_join([$who, 'entretien', $p['title'], $p['date']])), 'biblio' => cite_end(cite_join([$who, $p['title'], $p['date']], '. '))];
-        $out['forum'] = ['note' => cite_join([$subject !== '' ? cite_subject($p, true) : '', 'Source : témoignage de ' . $who . ($p['date'] !== '' ? ' (' . $p['date'] . ')' : '')], ' — '), 'biblio' => 'Témoignage de ' . $who];
+        $out['forum'] = ['note' => cite_join([$subject !== '' ? cite_subject($p, true) : '', 'Source : témoignage ' . i18n_fr_de($who) . ($p['date'] !== '' ? ' (' . $p['date'] . ')' : '')], ' — '), 'biblio' => 'Témoignage ' . i18n_fr_de($who)];
     } else { // internet
         $site = $p['publisher'];
         // « consulté le » seulement devant une vraie date : la case peut aussi tenir une publication ou une cote (import GEDCOM PUBL…)

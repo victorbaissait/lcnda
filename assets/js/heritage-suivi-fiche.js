@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.suivi = ext.suivi || {};
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI || {}, P = () => window.LCNDA_PICKER, C = () => window.LCNDA_SUIVI;
@@ -404,7 +405,7 @@
         const obs = det.observations.filter(o => o.pet_id === id && Number.isFinite(o.lat));
         let sel = 0, link = true;
         const zoneAll = C().hull(all.length ? all : obs.map(o => [0, o.lat, o.lon]));
-        panel.innerHTML = `<div class="sv-health-head"><h3>🗺 ${trips.length ? 'Trajets' : 'Carte'} de ${esc(me.title)}</h3><div class="page-actions">${UI().toggleHtml('Relier les points dans l’ordre', {checked: true, attrs: 'data-link'})}${ro ? '' : `<button type="button" class="button secondary" data-sv-import="${id}">⤒ Importer un trajet…</button>`}<button type="button" class="button secondary" data-sv-trips-export>⤓ Exporter ▾</button></div></div>
+        panel.innerHTML = `<div class="sv-health-head"><h3>🗺 ${trips.length ? 'Trajets' : 'Carte'} ${deNom(esc(me.title))}</h3><div class="page-actions">${UI().toggleHtml('Relier les points dans l’ordre', {checked: true, attrs: 'data-link'})}${ro ? '' : `<button type="button" class="button secondary" data-sv-import="${id}">⤒ Importer un trajet…</button>`}<button type="button" class="button secondary" data-sv-trips-export>⤓ Exporter ▾</button></div></div>
             <div class="sv-trip-grid"><div><div class="sv-map-host" data-map></div><div class="sv-legend" data-legend></div><div data-replay></div></div>
             <aside>${trips.length ? `<div class="sv-kpis is-col" data-kpis></div><h4>${i18n('{what} (une sortie = un trajet)', {what: U().plural(trips.length, 'sortie')})}</h4><div class="sv-trips">${trips.slice(0, 60).map((t, i) => `<button type="button" class="sv-trip${i === 0 ? ' is-on' : ''}" data-trip="${i}"><b>${esc(tripName(t))}</b><small class="muted">${U().plural(t.points.length, 'point')} · ${esc(U().kmText(t.km))}${home ? ` · ${i18n('plus loin {x}', {x: esc(U().kmText(C().farthest(t.points, home).km))})}` : ''}</small></button>`).join('')}<button type="button" class="sv-trip" data-trip="all"><b>Tous les points</b><small class="muted">${U().plural(all.length, 'point')} · ${i18n('zone ≈ {x}', {x: esc(areaTxt(zoneAll.km2))})}</small></button></div>` : A().empty('Pas de trajet GPS.', {icon: '📡', hint: 'Une balise ou un collier GPS ? Importe son fichier (GPX, KML, CSV).', action: ro ? null : {label: '⤒ Importer un trajet…', attrs: `data-sv-import="${id}"`}})}
                 ${det.imports.length ? `<h4>Fichiers importés</h4>${det.imports.map(imp => `<div class="sv-row"><span class="sv-what">📄 ${esc(imp.filename || 'fichier')} <small class="muted">${esc(imp.format)} · ${U().plural(imp.points, 'point')}</small></span>${ro ? '' : `<button type="button" class="icon-button small danger" data-sv-imp-del="${imp.id}" title="Retirer ces points" aria-label="Retirer ces points">🗑</button>`}</div>`).join('')}` : ''}</aside></div>`;

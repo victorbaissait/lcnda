@@ -412,7 +412,7 @@ function sd_pull(PDO $pdo): array
         $summary = implode(' ; ', array_filter($summaries));
         $pdo->prepare('UPDATE sync_merges SET summary=?, applied=?, undo_json=? WHERE id=?')->execute([$summary, $out['applied'],
             json_encode(['rows' => $undoRows, 'snap' => array_values($undoSnap), 'packages' => $pkgUids, 'conflicts' => $conflictIds], JSON_UNESCAPED_UNICODE), $mergeId]);
-        if ($out['applied']) { log_change($pdo, 'meta', 0, 'update', '🔄 Deux ordinateurs : ' . $out['applied'] . ' changement(s) reçu(s) de ' . implode(', ', array_keys($out['from']))); }
+        if ($out['applied']) { log_change($pdo, 'meta', 0, 'update', '🔄 Deux ordinateurs : ' . $out['applied'] . ' changement(s) reçu(s) ' . i18n_fr_de(implode(', ', array_keys($out['from'])))); }
         $pdo->commit();
         $out['merge_id'] = $mergeId;
     } catch (Throwable $e) {

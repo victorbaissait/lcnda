@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ART = window.LCNDA_ART, SC = ART?.scene; if (!ART?.define || !SC) return;
     const A = () => window.LCNDA_APP, P = () => window.LCNDA_PICKER || window.LCNDA_APP;
@@ -81,7 +82,7 @@
             <label class="sc-fld"><span>Au générique</span><input class="ar-in" data-sp="credit" value="${esc(D.credit)}" placeholder="${esc(whoName)}"></label>
             <label class="sc-fld"><span>Cachet par ${esc(w.e)}</span><input class="ar-in" data-sp="fee" value="${esc(D.fee)}" placeholder="1 200 F"></label>
             <label class="sc-fld"><span>${i18n('Note')}</span><input class="ar-in" data-sp="note" value="${esc(D.note)}"></label>
-            <p class="ar-note">Sur la fiche de ${esc(whoShort)} : « ${esc([D.mode === 'job' ? (D.job || 'métier') : (RKINDS.find(r => r[0] === D.rkind) || [, ''])[1], label].filter(Boolean).join(' · ') || '…')} ».</p></div>
+            <p class="ar-note">Sur la fiche ${deNom(esc(whoShort))} : « ${esc([D.mode === 'job' ? (D.job || 'métier') : (RKINDS.find(r => r[0] === D.rkind) || [, ''])[1], label].filter(Boolean).join(' · ') || '…')} ».</p></div>
             ${mine ? `<div class="sc-pf">${D.saved ? '<button type="button" class="button small secondary danger" data-sc-pdel>Retirer</button>' : ''}<span class="spacer"></span><button type="button" class="button small secondary" data-sc-pcancel>Annuler</button><button type="button" class="button small" data-sc-psave>💾 Enregistrer</button></div>` : ''}</aside>`;
         return `<div class="sc-tree"><div class="sc-tmain">
             <section class="ar-sec sc-flat"><div class="ar-sh"><small class="ar-g">${esc([seasons.length && plural(seasons.length, w.s, w.ss), it.data?.total_seasons && `sur ${it.data.total_seasons}`].filter(Boolean).join(' '))}</small><span class="spacer"></span>${mine ? `<button type="button" class="button small secondary" data-sc-addseason>＋ Ajouter une ${esc(w.s)}</button>` : ''}</div>

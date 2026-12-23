@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)));
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -916,7 +917,7 @@
                 case 'gender': return not + ({female: 'femmes', male: 'hommes', unknown: 'sexe inconnu'}[r.value] || '');
                 case 'sosa': return not + 'mes ancêtres';
                 case 'no_parents': case 'no_source': return not + label.toLowerCase();
-                case 'near_place': return `${not}à moins de ${r.km || '?'} km de ${r.value || '?'}`;
+                case 'near_place': return `${not}à moins de ${r.km || '?'} km ${deNom(r.value || '?')}`;
                 case 'date_range': return `${not}${label.toLowerCase()} ${[fr(r.date_from) && 'le ' + fr(r.date_from), fr(r.date_to) && 'le ' + fr(r.date_to)].filter(Boolean).join(' et ')}`;
                 case 'age_at': return `${not}âge ${range(r.from, r.to, ' ans')}${r.values?.length ? ' à : ' + types(r.values) : ''}`;
                 case 'lifespan': return `${not}a vécu ${range(r.from, r.to, ' ans')}`;

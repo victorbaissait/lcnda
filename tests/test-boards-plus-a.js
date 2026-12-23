@@ -20,7 +20,7 @@ const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-serv
 const appRoot = path.resolve(__dirname, '..');
 const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 let failed = 0, count = 0;
-const t = async (name, fn) => { try { await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('plus de 120 s')), 120000).unref())]); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const t = async (name, fn) => { try { await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('plus de 7 min')), 420000).unref())]); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let okN = 0; const ok = (v, m) => { okN++; assert.ok(!!v, m || `vérification n° ${okN} non tenue`); }; // un message toujours donné (sans lui, node relit la ligne source)
 

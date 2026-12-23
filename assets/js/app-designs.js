@@ -23,6 +23,7 @@
  */
 (() => {
     'use strict';
+    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -520,9 +521,9 @@
         if (b) parts.push(`${b.gedcom_tag === 'BIRT' ? (f ? 'Née' : 'Né') : (f ? 'Baptisée' : 'Baptisé')}${b.date_text ? ` le <b>${esc(b.date_text)}</b>` : ''}${at(b)}`);
         const occ = occOf(detail); if (under === 'tout' && occ) parts.push(`<b>${esc(occ.toLocaleLowerCase('fr-FR'))}</b>`);
         const par = (detail.parents || []).slice(0, 2);
-        if (par.length) parts.push(`${f ? 'fille' : 'fils'} de ${par.map(x => esc(nameOf(x))).join(' et de ')}`);
+        if (par.length) parts.push(`${f ? 'fille' : 'fils'} ${deNom(par.map(x => esc(nameOf(x))).join(' et de '))}`);
         const sp = (detail.partners || [])[0];
-        if (sp && under !== 'dates') parts.push(`${f ? 'épouse' : 'époux'} de ${esc(nameOf(sp))}`);
+        if (sp && under !== 'dates') parts.push(`${f ? 'épouse' : 'époux'} ${deNom(esc(nameOf(sp)))}`);
         if (d) parts.push(`${d.gedcom_tag === 'DEAT' ? (f ? 'décédée' : 'décédé') : (f ? 'inhumée' : 'inhumé')}${d.date_text ? ` le <b>${esc(d.date_text)}</b>` : ''}${at(d)}`);
         if (!parts.length) return `${esc(nameOf(p))} : rien n’est encore noté sur sa naissance ni sur son décès.`;
         const s = parts.join(', ') + '.';
@@ -575,7 +576,7 @@
         if (d.v === 'acte') {
             add('<div class="lc-acte-orn lc-dz" aria-hidden="true">— ❦ —</div>', 'afterbegin');
             const grp = p.surname_group ? ` · Groupe ${esc(p.surname_group)}` : ''; const pn = ndName(p, [p.first_name, p.last_name].filter(Boolean).join(' '));
-            nm?.querySelector('h2, h1')?.insertAdjacentHTML('beforebegin', `<div class="lc-acte-k lc-dz">Extrait de la fiche${pn ? ` de ${esc(pn)}` : ''}${grp}</div>`);
+            nm?.querySelector('h2, h1')?.insertAdjacentHTML('beforebegin', `<div class="lc-acte-k lc-dz">Extrait de la fiche${pn ? ` ${deNom(esc(pn))}` : ''}${grp}</div>`);
             add(`<p class="lc-acte-txt lc-dz">${acteText(detail, d.under)}</p>`);
             const sosa = hero.querySelector('.ui-badge.is-sosa');
             if (sosa) { const n = (sosa.textContent.match(/[\d&\s]+$/) || [''])[0].trim(); sosa.classList.add('lc-dz-hide'); sosa.insertAdjacentHTML('beforebegin', `<span class="lc-acte-stamp lc-dz" title="${esc(sosa.title || 'Numéro Sosa')}"><span>SOSA<b>${esc(n)}</b></span></span>`); }
@@ -1224,10 +1225,11 @@
         document.getElementById('lcd-apparence-link').addEventListener('click', e => { if (e.target.closest('[data-lcd-go-designs]')) goDesigns(); });
     });
     // A6 Boutons : à la fin de « Notifications et boutons » (juste après les messages), dans les deux présentations des Réglages
+    // (présentation A : « Notifications » ne montre que les messages, ces cadres y naissent cachés ; sinon ils passaient un instant à l’écran avant le rangement en onglets)
     ext.afterDesign.push(() => {
         const st = A().state; if (!['design', 'look_msgs', 'look_formes'].includes(st?.maintenanceTab)) return; // 🔘 « Formes et tailles » (présentation A)
         const tp = document.querySelector('#workspace .toast-prefs'); if (!tp || document.getElementById('lc-a6-host')) return;
-        tp.insertAdjacentHTML('afterend', '<section class="person-block-config lc-a6-host" id="lc-a6-host"><header><span class="eyebrow">BOUTONS</span><h3>Forme des boutons</h3><p>Les boutons secondaires de toute l’app (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste plein, à la couleur principale.</p></header><div data-a6-host></div></section>');
+        tp.insertAdjacentHTML('afterend', '<section class="person-block-config lc-a6-host' + (st.maintenanceTab === 'look_msgs' ? ' reg-a-off' : '') + '" id="lc-a6-host"><header><span class="eyebrow">BOUTONS</span><h3>Forme des boutons</h3><p>Les boutons secondaires de toute l’app (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste plein, à la couleur principale.</p></header><div data-a6-host></div></section>');
         ext.designsA6Frame(document.querySelector('#lc-a6-host [data-a6-host]'));
     });
     // K16 : les interrupteurs, montrés comme interrupteurs (conseillé, la règle de l'app) ou comme cases à cocher (réglage), juste après « Forme des boutons »
@@ -1239,7 +1241,7 @@
         const st = A().state; if (!['design', 'look_msgs', 'look_formes'].includes(st?.maintenanceTab)) return; // 🔘 « Formes et tailles » (présentation A)
         const at = document.getElementById('lc-a6-host') || document.querySelector('#workspace .toast-prefs'); if (!at || document.getElementById('lc-k16-host')) return;
         const t = (k, v) => (window.LCNDA_I18N?.t ? window.LCNDA_I18N.t(k, v) : k), mode = togglesMode();
-        at.insertAdjacentHTML('afterend', `<section class="person-block-config lc-k16-host" id="lc-k16-host"><header><span class="eyebrow">${esc(t('INTERRUPTEURS'))}</span><h3>${esc(t('Réglages qui agissent tout de suite'))}</h3><p>${esc(t('Ils sont montrés comme des interrupteurs ; tu peux préférer des cases à cocher partout. Rien d’autre ne change.'))}</p></header>
+        at.insertAdjacentHTML('afterend', `<section class="person-block-config lc-k16-host${st.maintenanceTab === 'look_msgs' ? ' reg-a-off' : ''}" id="lc-k16-host"><header><span class="eyebrow">${esc(t('INTERRUPTEURS'))}</span><h3>${esc(t('Réglages qui agissent tout de suite'))}</h3><p>${esc(t('Ils sont montrés comme des interrupteurs ; tu peux préférer des cases à cocher partout. Rien d’autre ne change.'))}</p></header>
             <div class="lc-k16-opts" role="radiogroup" aria-label="${esc(t('Forme des interrupteurs'))}">${[['switch', t('Interrupteurs (conseillé)')], ['check', t('Cases à cocher')]].map(([v, l]) => `<label class="checkbox-line"><input type="radio" name="lc_k16" value="${v}" ${mode === v ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div>
             <p class="lc-k16-demo"><label class="ui-toggle"><input type="checkbox" checked><i></i>${esc(t('Exemple : afficher les zones sur la photo'))}</label></p></section>`);
         document.querySelectorAll('#lc-k16-host [name="lc_k16"]').forEach(r => r.addEventListener('change', () => { try { if (r.value === 'check') localStorage.setItem(TOGGLES_KEY, 'check'); else localStorage.removeItem(TOGGLES_KEY); } catch (_) {} applyToggles(); }));

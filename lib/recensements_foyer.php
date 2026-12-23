@@ -188,7 +188,7 @@ function rcf_member_remove(PDO $pdo, int $memberId): array
     census_assert_unlocked($pdo, (int) $m['census_id'], (int) $m['person_id']);
     $undo = evp_undo_keep($pdo, 'Retrait d’un membre du foyer', [['census_member', $memberId]], (int) $m['census_id']);
     $pdo->prepare('DELETE FROM census_members WHERE id=?')->execute([$memberId]);
-    log_change($pdo, 'census', (int) $m['census_id'], 'delete-member', 'Retrait de ' . $m['display_name'] . ' du foyer recensé');
+    log_change($pdo, 'census', (int) $m['census_id'], 'delete-member', 'Retrait ' . i18n_fr_de($m['display_name']) . ' du foyer recensé');
     return ['member_id' => $memberId, 'undo_id' => $undo];
 }
 

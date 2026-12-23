@@ -431,7 +431,7 @@ function suivi_share_apply(PDO $pdo, array $pkg, array $an, array $dec, array $m
             }
         }
         if ($a['gps']) {
-            $pdo->prepare('INSERT INTO animal_gps_imports(pet_id, filename, format) VALUES(?,?,?)')->execute([$tid, 'Reçu' . ($source !== '' ? ' de ' . $source : ''), 'Suivi partagé']);
+            $pdo->prepare('INSERT INTO animal_gps_imports(pet_id, filename, format) VALUES(?,?,?)')->execute([$tid, 'Reçu' . ($source !== '' ? ' ' . i18n_fr_de($source) : ''), 'Suivi partagé']);
             $imp = (int) $pdo->lastInsertId(); $undo['imports'][] = $imp;
             $g = $pdo->prepare('INSERT OR IGNORE INTO animal_gps(pet_id, t, lat, lon, alt, import_id) VALUES(?,?,?,?,?,?)');
             $added = 0; foreach ($a['gps'] as $p) { $g->execute([$tid, $p[0], $p[1], $p[2], $p[3], $imp]); $added += $g->rowCount(); }
@@ -453,7 +453,7 @@ function suivi_share_apply(PDO $pdo, array $pkg, array $an, array $dec, array $m
     $summary = implode(', ', [$pl($n['animals_new'], 'animal ajouté', 'animaux ajoutés'), $pl($n['animals_merged'], 'complété', 'complétés'), $pl($n['lines'], 'ligne ajoutée', 'lignes ajoutées'), $pl($n['replaced'], 'remplacée', 'remplacées'), $pl($n['gps'], 'point GPS', 'points GPS')]);
     $pdo->prepare('INSERT INTO suivi_receipts(source, summary, undo_json) VALUES(?,?,?)')->execute([$source, $summary, json_encode($undo, JSON_UNESCAPED_UNICODE)]);
     $rid = (int) $pdo->lastInsertId();
-    log_change($pdo, 'suivi_share', $rid, 'create', 'Suivi des animaux reçu' . ($source !== '' ? ' de ' . $source : '') . ' le ' . date('d/m/Y') . ' : ' . $summary);
+    log_change($pdo, 'suivi_share', $rid, 'create', 'Suivi des animaux reçu' . ($source !== '' ? ' ' . i18n_fr_de($source) : '') . ' le ' . date('d/m/Y') . ' : ' . $summary);
     return ['receipt' => $rid, 'counts' => $n, 'summary' => $summary];
 }
 

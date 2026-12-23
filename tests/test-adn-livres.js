@@ -178,11 +178,12 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => /Peut-être l’auteur de « Mémoire sur la culture du lin » \(1884\)/.test(document.querySelector('.adnl-book')?.textContent || ''), null, {timeout: 20000});
             assert.match(await p.textContent('.adnl-book'), /notice BnF/);
             await p.click('.adnl-book [data-adnl-yes]');
+            const said = p.locator('.ui-toast', {hasText: 'Notice BnF'}).last(); await said.waitFor(); await said.hover(); // sous la souris, le message attend (une machine lente ne le laisse pas partir avant le clic)
             await p.waitForFunction(() => document.querySelector('.adnl-book.is-yes'), null, {timeout: 10000});
             assert.strictEqual((await api('so6_context', {person_id: ID.auteur})).sheets.length, 1);
-            await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /Notice BnF/.test(x.textContent)).querySelector('button').click()); await sleep(1200);
-            assert.strictEqual((await api('so6_context', {person_id: ID.auteur})).sheets.length, 0, '↶ Annuler');
+            await said.locator('button', {hasText: 'Annuler'}).first().click();
             await p.waitForFunction(() => document.querySelector('.adnl-book [data-adnl-yes]'), null, {timeout: 10000});
+            assert.strictEqual((await api('so6_context', {person_id: ID.auteur})).sheets.length, 0, '↶ Annuler');
             await p.click('.adnl-book [data-adnl-no]'); await p.waitForFunction(() => !document.querySelector('.adnl-book'), null, {timeout: 10000});
             assert.strictEqual((await api('adn_livres', {person_id: ID.auteur})).candidates[0].verdict, 'no', '✗ Pas lui gardé');
             await post({op: 'mark', person_id: ID.auteur, ark: 'cb11111111a', verdict: ''});

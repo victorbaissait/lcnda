@@ -849,7 +849,7 @@ function generate_field_trip_stops(PDO $pdo, int $tripId): array
     $communes = [];
     $commune = static function (array $base, string $line) use (&$communes): void {
         $k = mb_strtolower($base['place_text'] . '|' . $base['county']);
-        if (!isset($communes[$k])) { $communes[$k] = ['kind' => 'autre', 'title' => 'Commune de ' . $base['place_text'], 'address' => ''] + $base + ['lines' => [], 'photos' => ['Le village : panneau d’entrée, église, mairie, place, rues et maisons anciennes, monument aux morts']]; }
+        if (!isset($communes[$k])) { $communes[$k] = ['kind' => 'autre', 'title' => 'Commune ' . i18n_fr_de($base['place_text']), 'address' => ''] + $base + ['lines' => [], 'photos' => ['Le village : panneau d’entrée, église, mairie, place, rues et maisons anciennes, monument aux morts']]; }
         if ($line !== '' && !in_array($line, $communes[$k]['lines'], true) && count($communes[$k]['lines']) < 30) { $communes[$k]['lines'][] = $line; }
     };
     foreach (array_chunk($idList, 300) as $chunk) {
@@ -868,7 +868,7 @@ function generate_field_trip_stops(PDO $pdo, int $tripId): array
             $whoIds = array_filter([(int) $e['who1'], (int) $e['who2']], static fn($i) => isset($people[$i]));
             $who = implode(' et ', array_map(static fn($i) => $name($people[$i]), $whoIds)) ?: 'la famille';
             $when = trim((string) ($e['date_text'] ?: ($year ?: '')));
-            $what = mb_strtolower((string) $e['type_label']) . ' de ' . $who . ($when !== '' ? " ({$when})" : '');
+            $what = mb_strtolower((string) $e['type_label']) . ' ' . i18n_fr_de($who) . ($when !== '' ? " ({$when})" : '');
             $lat = $e['precise_lat'] ?? null; $lon = $e['precise_lon'] ?? null;
             $plat = $e['latitude'] !== null ? (float) $e['latitude'] : null; $plon = $e['longitude'] !== null ? (float) $e['longitude'] : null;
             $base = ['place_text' => $place, 'county' => (string) ($e['county'] ?: $e['state']), 'country' => (string) $e['country'], 'lat' => $plat, 'lon' => $plon, 'people' => []];
@@ -883,17 +883,17 @@ function generate_field_trip_stops(PDO $pdo, int $tripId): array
                 continue;
             }
             if ($tag === 'BURI' && (!$year || $year >= 1793)) {
-                $add('tombe|' . mb_strtolower($place), ['kind' => 'tombe', 'title' => 'Cimetière de ' . $place, 'address' => ''] + $base,
-                    'Tombe de ' . $who . ($when !== '' ? " (inhumé·e {$when})" : ''), 'Chercher la tombe de ' . $who . ' : pierre entière, inscription lisible, emplacement (allée, carré)');
+                $add('tombe|' . mb_strtolower($place), ['kind' => 'tombe', 'title' => 'Cimetière ' . i18n_fr_de($place), 'address' => ''] + $base,
+                    'Tombe ' . i18n_fr_de($who) . ($when !== '' ? " (inhumé·e {$when})" : ''), 'Chercher la tombe ' . i18n_fr_de($who) . ' : pierre entière, inscription lisible, emplacement (allée, carré)');
                 continue;
             }
             if ($religious) {
-                $add('eglise|' . mb_strtolower($place), ['kind' => 'eglise', 'title' => 'Église de ' . $place, 'address' => ''] + $base,
+                $add('eglise|' . mb_strtolower($place), ['kind' => 'eglise', 'title' => 'Église ' . i18n_fr_de($place), 'address' => ''] + $base,
                     ucfirst($what), 'Église : façade, intérieur, fonts baptismaux, plaques et vitraux de donateurs');
                 continue;
             }
             if (in_array($tag, ['BIRT', 'MARR', 'DEAT', 'MRCI', 'DIV', 'ADOP', 'MARB', 'ENGA'], true)) {
-                $add('mairie|' . mb_strtolower($place), ['kind' => 'mairie', 'title' => 'Mairie de ' . $place, 'address' => ''] + $base,
+                $add('mairie|' . mb_strtolower($place), ['kind' => 'mairie', 'title' => 'Mairie ' . i18n_fr_de($place), 'address' => ''] + $base,
                     ucfirst($what), 'Mairie : façade (la salle des mariages si possible) ; demander à voir les registres ou une copie intégrale des actes');
                 continue;
             }
@@ -932,7 +932,7 @@ function generate_field_trip_stops(PDO $pdo, int $tripId): array
                 $place = (string) ($g['city'] ?: $g['cemetery_name']);
                 $geo = $g['gps_lat'] !== null ? ['lat' => (float) $g['gps_lat'], 'lon' => (float) $g['gps_lon']] : (heritage_geocode($pdo, $place) ?? ['lat' => null, 'lon' => null]);
                 $add('grave|' . (int) $g['id'], ['kind' => 'tombe', 'title' => trim(($g['cemetery_name'] ?: 'Cimetière') . ($g['city'] ? ' — ' . $g['city'] : '')), 'address' => (string) $g['address'], 'place_text' => $place, 'county' => '', 'country' => (string) $g['country'], 'lat' => $geo['lat'], 'lon' => $geo['lon'], 'people' => []],
-                    'Tombe de ' . $name($p) . ($g['plan_ref'] ? ' — emplacement ' . $g['plan_ref'] : ''), 'Tombe de ' . $name($p) . ($g['plan_ref'] ? ' (' . $g['plan_ref'] . ')' : '') . ' : pierre entière, inscription, état' . ((int) $g['grave_exists'] ? '' : ' — signalée disparue : vérifier sur place'));
+                    'Tombe ' . i18n_fr_de($name($p)) . ($g['plan_ref'] ? ' — emplacement ' . $g['plan_ref'] : ''), 'Tombe ' . i18n_fr_de($name($p)) . ($g['plan_ref'] ? ' (' . $g['plan_ref'] . ')' : '') . ' : pierre entière, inscription, état' . ((int) $g['grave_exists'] ? '' : ' — signalée disparue : vérifier sur place'));
             }
         } catch (Throwable $_) {}
     }
@@ -942,8 +942,8 @@ function generate_field_trip_stops(PDO $pdo, int $tripId): array
         $stmt = $pdo->prepare("SELECT pl.name, pl.county, pl.country, pl.latitude, pl.longitude FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN places pl ON pl.id=e.place_id WHERE e.person_id=? AND t.gedcom_tag IN ('BIRT','RESI','DEAT') ORDER BY t.gedcom_tag='BIRT' DESC LIMIT 1");
         $stmt->execute([$pid]);
         if ($pl = $stmt->fetch()) {
-            $add('monument|' . mb_strtolower((string) $pl['name']), ['kind' => 'monument', 'title' => 'Monument aux morts de ' . $pl['name'], 'address' => '', 'place_text' => (string) $pl['name'], 'county' => (string) $pl['county'], 'country' => (string) $pl['country'], 'lat' => $pl['latitude'] !== null ? (float) $pl['latitude'] : null, 'lon' => $pl['longitude'] !== null ? (float) $pl['longitude'] : null, 'people' => []],
-                $name($p) . ', mort pour la France', 'Le nom de ' . $name($p) . ' sur le monument (gros plan) et le monument entier');
+            $add('monument|' . mb_strtolower((string) $pl['name']), ['kind' => 'monument', 'title' => 'Monument aux morts ' . i18n_fr_de($pl['name']), 'address' => '', 'place_text' => (string) $pl['name'], 'county' => (string) $pl['county'], 'country' => (string) $pl['country'], 'lat' => $pl['latitude'] !== null ? (float) $pl['latitude'] : null, 'lon' => $pl['longitude'] !== null ? (float) $pl['longitude'] : null, 'people' => []],
+                $name($p) . ', mort pour la France', 'Le nom ' . i18n_fr_de($name($p)) . ' sur le monument (gros plan) et le monument entier');
         }
     }
     // Archives départementales des départements traversés
