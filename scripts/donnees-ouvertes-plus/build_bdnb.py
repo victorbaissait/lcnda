@@ -14,7 +14,7 @@ Chaque commune est écrite sur UNE ligne du fichier (lib/donnees_ouvertes_plus.p
   python3 -I scripts/donnees-ouvertes-plus/build_bdnb.py <dossier de sortie> [<dossier de travail>] [départements…]
   python3 -I scripts/donnees-ouvertes-plus/build_bdnb.py --essai <dossier de csv> <dossier de sortie>   (sans réseau : des CSV déjà là)
 """
-import csv, gzip, http.client, io, json, math, os, re, sqlite3, subprocess, sys, tarfile, threading, time, unicodedata, urllib.request
+import csv, gzip, http.client, io, json, math, os, re, sqlite3, struct, subprocess, sys, tarfile, threading, time, unicodedata, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dop  # noqa: E402
 
@@ -54,7 +54,7 @@ def street_key(s):
 
 def house_key(num, rep):
     """« 3 », « bis » → « 3b » (lib/addr_map.php addr_house_key)"""
-    n = re.sub(r'\D', '', str(num or ''))
+    n = re.sub(r'\D', '', re.sub(r'\.0+$', '', str(num or '').strip()))   # (« 12.0 » = 12, jamais 120)
     if not n:
         return ''
     r = str(rep or '').strip().lower()
@@ -80,9 +80,48 @@ def lambert93_to_wgs84(x, y):
     return round(math.degrees(phi), 5), round(math.degrees(lon), 5)
 
 
-def centre(wkt):
-    """centre du rectangle englobant d'une géométrie WKT (Lambert-93) → (lat, lon) ; (None, None) si illisible ou hors métropole"""
-    nums = re.findall(r'(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)', wkt or '')
+def wkb_points(h):
+    """les points d'une géométrie WKB ou EWKB écrite en hexadécimal (l'écriture de PostGIS) → [(x, y)] ; [] si elle est abîmée"""
+    b, pts = bytes.fromhex(h), []
+
+    def geom(i):
+        e = '<' if b[i] == 1 else '>'
+        t, = struct.unpack_from(e + 'I', b, i + 1); i += 5
+        if t & 0x20000000:
+            i += 4   # le numéro de la projection
+        dim = 2 + bool(t & 0x80000000) + bool(t & 0x40000000) + {1: 1, 2: 1, 3: 2}.get((t & 0xffff) // 1000, 0)
+        k = (t & 0xffff) % 1000
+
+        def run(i, n):
+            for _ in range(n):
+                pts.append(struct.unpack_from(e + '2d', b, i)); i += 8 * dim
+            return i
+        if k == 1:
+            return run(i, 1)
+        n, = struct.unpack_from(e + 'I', b, i); i += 4
+        if k == 2:
+            return run(i, n)
+        if k == 3:
+            for _ in range(n):
+                m, = struct.unpack_from(e + 'I', b, i); i = run(i + 4, m)
+            return i
+        for _ in range(n):
+            i = geom(i)
+        return i
+    try:
+        geom(0)
+    except (struct.error, IndexError):
+        return []
+    return pts
+
+
+def centre(g):
+    """centre du rectangle englobant d'une géométrie (WKT, ou WKB en hexadécimal ; Lambert-93) → (lat, lon) ; (None, None) si illisible ou hors métropole"""
+    g = (g or '').strip()
+    if re.match(r'0[01][0-9A-Fa-f]{8}', g) and len(g) % 2 == 0 and not re.search(r'[^0-9A-Fa-f]', g):
+        nums = wkb_points(g)
+    else:
+        nums = re.findall(r'(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)', g)
     if not nums:
         return None, None
     xs = [float(a) for a, _ in nums]; ys = [float(b) for _, b in nums]
@@ -112,8 +151,10 @@ def position(wkt):
 
 def load_csv(db, table, fh):
     """un CSV (flux texte) → la table de travail (colonnes utiles seulement)"""
-    rd = csv.reader(fh)
-    head = [h.strip().lower() for h in next(rd, [])]
+    first = fh.readline().lstrip('\ufeff')
+    sep = max(';,\t|', key=first.count)   # le séparateur change d'un export à l'autre : celui de la ligne des noms de colonnes
+    head = [h.strip().lower() for h in next(csv.reader([first], delimiter=sep), [])]
+    rd = csv.reader(fh, delimiter=sep)
     want = TABLES[table]
     idx = [head.index(c) if c in head else -1 for c in want]
     if 'geom_groupe' in want and 'geom_groupe' not in head and 'wkt' in head:   # l'autre nom que ces exports donnent à la géométrie
@@ -126,15 +167,22 @@ def load_csv(db, table, fh):
         dop.log(f"  {table} : sans {', '.join(empty)} (resteront vides)")
     ig = want.index('geom_groupe') if 'geom_groupe' in want else -1
     db.execute(f'CREATE TABLE IF NOT EXISTS {table} ({", ".join(c + " TEXT" for c in want)})')
-    n, batch = 0, []
+    # la colonne qui fait l'intérêt de la table : vide partout au bout d'un demi-million de lignes = écriture inconnue, on s'arrête
+    key = want.index({'batiment_groupe': 'geom_groupe', 'batiment_groupe_ffo_bat': 'annee_construction'}.get(table, want[0]))
+    n, full, batch = 0, 0, []
     q = f'INSERT INTO {table} VALUES ({",".join("?" * len(want))})'
     for r in rd:
         v = [r[i] if 0 <= i < len(r) else '' for i in idx]
+        if not n and not batch:
+            dop.log(f'  {table}, première ligne : ' + ' ; '.join(f'{c} = {str(x)[:70]}' for c, x in zip(want, v)))
         if ig >= 0:
             v[ig] = position(v[ig])
+        full += 1 if v[key] else 0
         batch.append(v)
         if len(batch) >= 50000:
             db.executemany(q, batch); n += len(batch); batch = []
+            if n == 500000 and full < n / 100:
+                dop.log(f'⛔ {table} : « {want[key]} » illisible ou vide sur {n - full:,} des {n:,} premières lignes'); sys.exit(4)
     if batch:
         db.executemany(q, batch); n += len(batch)
     db.commit()

@@ -173,6 +173,36 @@ const HISCO_FIX = {fields: ['t', 'lang', 'cc', 'h', 'hc'], rows: [['cordonnier',
             assert.strictEqual(r.status, 4, r.o + r.e); assert.match(r.e, /⛔ adresse : colonnes attendues absentes \(colonne_renommee\) — le fichier contient : cle_interop_adr, code_commune_insee/);
         } finally { srv.close(); }
     });
+    await t('BDNB, l’écriture des vrais fichiers : colonnes séparées par « ; », « , » ou une tabulation ; géométrie WKT, EWKT ou WKB (hexadécimal) → même position ; « 12.0 » = 12 ; position illisible partout → arrêt', async () => {
+        const run = code => spawnSync('python3', ['-I', '-c', `import sys, io, struct, sqlite3, json; sys.path.insert(0, ${JSON.stringify(path.join(root, 'scripts/donnees-ouvertes-plus'))}); import build_bdnb as b\n${code}`], {encoding: 'utf8'});
+        let r = run(`ring = [(171000.5, 6788000.25), (171020.5, 6788000.25), (171020.5, 6788030.25), (171000.5, 6788000.25)]
+wkt = 'MULTIPOLYGON(((' + ','.join(f'{x} {y}' for x, y in ring) + ')))'
+poly = struct.pack('<BIII', 1, 3, 1, 4) + b''.join(struct.pack('<2d', *p) for p in ring)
+ewkb = (struct.pack('<BIII', 1, 6 | 0x20000000, 2154, 1) + poly).hex().upper()
+pos = [b.position(x) for x in (wkt, 'SRID=2154;' + wkt, ewkb, ewkb[:60], 'illisible')]
+rows = []
+for sep in ';,\\t':
+    db = sqlite3.connect(':memory:')
+    b.load_csv(db, 'adresse', io.StringIO('\\ufeff' + sep.join(['geom_adresse', 'cle_interop_adr', 'numero', 'rep', 'type_voie', 'nom_voie', 'code_commune_insee']) + '\\r\\n' + sep.join(['x', 'K1', '12', 'bis', 'Rue', '"du Bourg' + sep + ' haut"', '29232']) + '\\r\\n', newline=''))
+    rows.append(db.execute('SELECT numero, rep, code_commune_insee, nom_voie FROM adresse').fetchone())
+print(json.dumps([pos, rows, [b.house_key('12.0', ''), b.house_key('12', 'bis')]]))`);
+        assert.strictEqual(r.status, 0, r.stderr.slice(-600)); const [pos, rows, keys] = JSON.parse(r.stdout);
+        assert.match(pos[0], /^4\d\.\d+ -\d\.\d+$/); assert.deepStrictEqual(pos, [pos[0], pos[0], pos[0], '', '']);
+        assert.deepStrictEqual(rows.map(x => x.slice(0, 3).join(' ')), Array(3).fill('12 bis 29232')); assert.ok(rows[0][3] === 'du Bourg; haut' && rows[1][3] === 'du Bourg, haut', JSON.stringify(rows)); assert.deepStrictEqual(keys, ['12', '12b']);
+        r = run(`b.load_csv(sqlite3.connect(':memory:'), 'batiment_groupe', io.StringIO('batiment_groupe_id;code_departement_insee;geom_groupe\\n' + 'x;01;illisible\\n' * 500001))`);
+        assert.strictEqual(r.status, 4, r.stderr); assert.match(r.stderr, /⛔ batiment_groupe : « geom_groupe » illisible ou vide sur 500,000/);
+    });
+    await t('SNCF : un numéro n’est pas un nom de ligne ; le vrai nom vient du fichier de formes (même licence, relue) ; licence changée → sans nom', async () => {
+        const r = spawnSync('python3', ['-I', '-c', `import sys, json; sys.path.insert(0, ${JSON.stringify(path.join(root, 'scripts/donnees-ouvertes-plus'))}); import build_sncf as b
+fc = {'features': [{'properties': {'code_ligne': '123000', 'lib_ligne': '123000', 'statut': 'Déclassée vendue'}, 'geometry': {'type': 'LineString', 'coordinates': [[1, 45], [1.5, 45.5]]}}, {'properties': {'code_ligne': '9', 'lib_ligne': 'Ligne de Brive à Tulle', 'statut': 'Fermée'}, 'geometry': None}]}
+lic = ['odc-odbl']
+b.dop.get_json = lambda u, **k: {'license': lic[0], 'resources': [{'url': 'https://x/exports/csv?a'}, {'url': 'https://x/exports/json'}]}
+b.dop.get = lambda *a, **k: json.dumps([{'code_ligne': '123000', 'lib_ligne': ' Ligne de  Lure à Loulans '}, {'code_ligne': '123000', 'lib_ligne': 'autre'}, {'code_ligne': '2', 'lib_ligne': '2'}]).encode()
+one = b.names(); lic[0] = 'notspecified'
+print(json.dumps([[x[:3] for x in b.parse(fc)], one, b.names()]))`], {encoding: 'utf8'});
+        assert.strictEqual(r.status, 0, r.stderr.slice(-600)); const [rows, names, none] = JSON.parse(r.stdout);
+        assert.deepStrictEqual(rows, [['123000', '', 'Déclassée vendue'], ['9', 'Ligne de Brive à Tulle', 'Fermée']]); assert.deepStrictEqual(names, {123000: 'Ligne de Lure à Loulans'}); assert.deepStrictEqual(none, {});
+    });
     await t('HISCO --parse : un fichier délimité (en-têtes par leur nom) → intitulé, langue, pays, code sur 5 chiffres', async () => {
         const f = path.join(work, 'hisco.tsv');
         fs.writeFileSync(f, 'Original\tLanguage\tCountry\tHisco\tHisclass\ncordonnier\tFrench\tFrance\t80110\t9\nBauer\tGerman\tGermany\t61110\t8\n\tFrench\tFrance\t1\t\nxx\tFrench\tFrance\tabc\t\n');

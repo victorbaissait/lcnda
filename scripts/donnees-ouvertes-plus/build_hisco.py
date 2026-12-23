@@ -29,7 +29,7 @@ def licence_of(meta):
     v = (meta.get('data') or {}).get('latestVersion') or {}
     lic = v.get('license')
     if isinstance(lic, dict):
-        return str(lic.get('name') or ''), str(lic.get('uri') or '')
+        return str(lic.get('name') or ''), re.sub(r'^http://(?=(www\.)?creativecommons\.org/)', 'https://', str(lic.get('uri') or ''))
     if isinstance(lic, str):
         return lic, ''
     return str(v.get('termsOfUse') or '')[:200], ''
