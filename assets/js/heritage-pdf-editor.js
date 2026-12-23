@@ -29,6 +29,10 @@
     const setPrefs = p => { try { localStorage.setItem(KEY, JSON.stringify({...prefs(), ...p})); } catch (_) {} };
 
     /* ═════ les bibliothèques, chargées à la demande ═════ */
+    /** un PDF abîmé ou protégé : une phrase de l'app à la place du message anglais de pdf.js (sert aussi à « Regarder un fichier » et à la bibliothèque) */
+    const clearPdf = ext.clearPdf = lib => ({...lib, getDocument: o => { const task = lib.getDocument(o); return {destroy: () => task.destroy(), promise: task.promise.catch(e => {
+        if (e?.name === 'PasswordException') throw new Error(i18n('Ce PDF est protégé par un mot de passe : ouvre-le dans ton lecteur de PDF, puis enregistre une copie sans mot de passe.'));
+        throw /^(InvalidPDF|FormatError)/.test(e?.name || '') ? new Error(i18n('Ce PDF est abîmé ou incomplet : il ne s’ouvre pas.')) : e; })}; }});
     let libsP = null;
     function loadLibs() {
         if (libsP) return libsP;
@@ -36,7 +40,7 @@
             if (!window.PDFLib) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/vendor/pdf-lib/pdf-lib.min.js?v=1'; s.onload = () => ok(); s.onerror = () => ko(new Error(i18n('Le module PDF (pdf-lib) est introuvable.'))); document.head.appendChild(s); });
             const pdfjs = await import(new URL('assets/vendor/pdfjs/pdf.min.mjs?v=1', location.href).href);
             pdfjs.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs/pdf.worker.min.mjs?v=1', location.href).href;
-            return {L: window.PDFLib, pdfjs};
+            return {L: window.PDFLib, pdfjs: clearPdf(pdfjs)};
         })();
         libsP.catch(() => { libsP = null; });
         return libsP;

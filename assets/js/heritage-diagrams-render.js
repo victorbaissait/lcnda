@@ -183,7 +183,7 @@
             if (legPos === 'right') { const ly = y + Math.max(0, body.h / 2 - body.legend.length * legSt.size * .85); const L = legendSvg(body.legend, bodyX + bodyW + pad, ly + legTH, legW, fs, true, legSt); out += tag('dg-legend', legTitle(bodyX + bodyW + pad, ly) + L.svg); bottom = Math.max(bottom, ly + legTH + L.h); }
             else { const L0 = legendSvg(body.legend, 0, 0, bodyW, fs, false, legSt), lx = Math.max(bodyX, bodyX + (bodyW - L0.w) / 2); const t0 = legTitle(lx, bottom + fs * .8); const L = legendSvg(body.legend, lx, bottom + fs * .8 + legTH, bodyW, fs, false, legSt); out += tag('dg-legend', t0 + L.svg); bottom += fs * .8 + legTH + L.h; }
         }
-        if (fpos === 'below' && foot.length) { const F = footSvg(foot, o, pad, bottom + fs * .7, W - pad * 2, fs, fg); if (F.h) bottom += fs * .7 + F.h + fs * .3; out += F.svg; }
+        if (fpos === 'below' && foot.length) { const F = footSvg(foot, o, pad, bottom + fs * .7, body.footW > 0 ? Math.min(W - pad * 2, body.footW) : W - pad * 2, fs, fg); /* footW : la place laissée par le dessin (l'année d'une course, à droite) */ if (F.h) bottom += fs * .7 + F.h + fs * .3; out += F.svg; }
         if (colW && foot.length) { const F = footSvg(foot, o, fpos === 'left' ? pad : W - pad - colW, top, colW, fs, fg); out += F.svg; bottom = Math.max(bottom, top + F.h); }
         const H = Math.ceil(bottom + pad);
         // ⚙️ Personnaliser (heritage-diagram-perso.js) : les axes du dessin (lignes de repère, annotations à une date), puis ce qu'on pose dessus

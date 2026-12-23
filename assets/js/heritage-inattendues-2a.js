@@ -161,7 +161,7 @@
     let zipP = null;
     const loadZip = () => (zipP = zipP || new Promise((ok, ko) => { if (window.zip?.ZipReader) return ok(window.zip); const s = document.createElement('script'); s.src = 'assets/vendor/zipjs/zip-full.min.js'; s.onload = () => (window.zip?.ZipReader ? (window.zip.configure?.({useWebWorkers: false}), ok(window.zip)) : ko(new Error(T('Le lecteur de livres n’a pas pu se préparer.')))); s.onerror = () => { zipP = null; ko(new Error(T('Le lecteur de livres n’a pas pu se préparer.'))); }; document.head.appendChild(s); }));
     let pdfjsP = null;
-    const loadPdf = () => { if (!pdfjsP) { pdfjsP = (async () => { const m = await import(new URL('assets/vendor/pdfjs/pdf.min.mjs?v=1', location.href).href); m.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs/pdf.worker.min.mjs?v=1', location.href).href; return m; })(); pdfjsP.catch(() => { pdfjsP = null; }); } return pdfjsP; };
+    const loadPdf = () => { if (!pdfjsP) { pdfjsP = (async () => { const m = await import(new URL('assets/vendor/pdfjs/pdf.min.mjs?v=1', location.href).href); m.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs/pdf.worker.min.mjs?v=1', location.href).href; return ext.clearPdf?.(m) || m; })(); pdfjsP.catch(() => { pdfjsP = null; }); } return pdfjsP; };
     /** un EPUB ouvert : {entries (nom → entrée zip), opf, toc, drm} */
     async function openEpub(blob) {
         const zip = await loadZip(); const reader = new zip.ZipReader(new zip.BlobReader(blob)); const list = await reader.getEntries();

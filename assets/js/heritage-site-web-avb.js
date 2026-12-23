@@ -92,7 +92,8 @@
         for (const m of h.matchAll(/<img\b[^>]*>/gi)) {
             if (/\salt\s*=\s*"[^"]*\S[^"]*"/i.test(m[0]) || /\srole\s*=\s*"presentation"/i.test(m[0]) || /\salt\s*=\s*""/i.test(m[0]) && /\saria-hidden\s*=\s*"true"/i.test(m[0])) continue;
             const src = (m[0].match(/\ssrc\s*=\s*"([^"]*)"/i) || [])[1] || '';
-            const guess = decodeURIComponent((src.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, '')).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+            let nm = (src.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, ''); try { nm = decodeURIComponent(nm); } catch (_) { /* un « % » dans le nom de l'image : tel quel */ }
+            const guess = nm.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
             out.push({kind: 'alt', where: 'html', at: m.index, len: m[0].length, msg: i18n('Image sans texte de remplacement (« {f} ») : un lecteur d’écran ne peut pas la décrire.', {f: src.split('/').pop() || '?'}), guess: guess ? guess[0].toUpperCase() + guess.slice(1) : ''});
         }
         // ordre des titres

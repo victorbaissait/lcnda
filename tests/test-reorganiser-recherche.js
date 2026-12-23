@@ -7,7 +7,8 @@
  *     inchangées, nom près de l'icône, masquer une ligne trouvée (gardé après rechargement), ↑ pendant une recherche (ordre complet),
  *     glisser en pause, Échap en deux temps, états ; un réglage redessiné garde le texte ; aucune erreur JavaScript. Tout est revu en 390 px, sombre.
  *  Noms inventés : MAZAUD, LACOMBE.
- *   node tests/test-reorganiser-recherche.js        (LCNDA_SHOTS=dossier : des images de « Réorganiser cette barre », et de chaque fenêtre dans dossier/s/) */
+ *   node tests/test-reorganiser-recherche.js        (LCNDA_SHOTS=dossier : des images de « Réorganiser cette barre », et de chaque fenêtre dans dossier/s/ ;
+ *                                                    LCNDA_ONLY="^images|^390|^les pages des|^les Réglages" : seulement ces essais-là) */
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -17,7 +18,8 @@ const net = require('net');
 const {spawn, spawnSync} = require('child_process');
 const root = path.join(__dirname, '..');
 let fails = 0;
-const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
+const ONLY = process.env.LCNDA_ONLY ? new RegExp(process.env.LCNDA_ONLY, 'i') : null;
+const t = async (name, fn) => { if (ONLY && !ONLY.test(name)) return; try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
@@ -47,6 +49,8 @@ const MUST = ['colonne', 'reordonner', 'ordre', 'panneau', 'tableau', 'reglages'
         assert.deepStrictEqual(L.filterRows(rows, {q: 'export', st: ''}), [true, true, true, false]);
         assert.deepStrictEqual(L.filterRows(rows, {q: 'export', st: 'hidden'}), [false, true, true, false]);
         assert.deepStrictEqual(L.filterRows(rows, {}), [true, true, true, true]);
+        const tips = [{text: 'Fond de carte', more: 'Plan ou photo'}, {text: 'Calques', more: 'Ce que montre la carte'}, {text: 'Aide', more: ''}];
+        assert.deepStrictEqual(L.filterRows(tips, {q: 'carte'}), [true, false, false], 'ce qui se lit passe avant les bulles d’aide'); assert.deepStrictEqual(L.filterRows(tips, {q: 'photo'}), [true, false, false]); assert.deepStrictEqual(L.filterRows(tips, {q: 'montre'}), [false, true, false], 'rien dans les noms : les bulles d’aide');
         assert.strictEqual(JSON.stringify(rows), copy);
         assert.strictEqual(L.MIN, 8);
     });
@@ -61,7 +65,7 @@ const MUST = ['colonne', 'reordonner', 'ordre', 'panneau', 'tableau', 'reglages'
     });
 
     await t('nos noms (lc-rs-…, data-lrs-…) ne servent à personne d’autre, et notre style ne touche qu’à eux', () => {
-        const dir = d => fs.readdirSync(path.join(root, d)).filter(f => /\.(js|css)$/.test(f)).map(f => `${d}/${f}`), others = [...dir('assets/js'), ...dir('assets/css')].filter(f => !/reorder-search|app-barres\.js$/.test(f)); // (app-barres.js écrit data-lrs-text)
+        const dir = d => fs.readdirSync(path.join(root, d)).filter(f => /\.(js|css)$/.test(f)).map(f => `${d}/${f}`), others = [...dir('assets/js'), ...dir('assets/css')].filter(f => !/reorder-search|app-barres\.js$|app-reglages-recherche\.js$/.test(f)); // (app-barres.js écrit data-lrs-text ; app-reglages-recherche.js laisse .lc-rs-bar tranquille)
         assert.ok(others.length > 200); assert.deepStrictEqual(others.filter(f => /(?<![\w-])(lc-rs-|data-lrs-)/.test(read(f))), []);
         const css = read('assets/css/reorder-search.css').replace(/\/\*[\s\S]*?\*\//g, ''), sels = [...css.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(x => !x.startsWith('@'));
         assert.ok(sels.length > 15); assert.deepStrictEqual(sels.filter(x => !/lc-rs-|::highlight\(lc-reorder\)/.test(x)), [], 'une règle sans un de nos noms');
@@ -96,6 +100,8 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
         p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('dialogue du navigateur : ' + d.message()); d.dismiss().catch(() => {}); });
         const load = async () => { await p.goto(base, {waitUntil: 'domcontentloaded'}); await p.waitForFunction(READY, null, {timeout: 90000}); await sleep(800); };
         await load();
+        /** clair ou sombre comme le fait l’app : le thème et ses couleurs (data-theme tout seul laisse les cartes blanches) */
+        const theme = async th => { const got = await p.evaluate(x => { const k = 'genealogie-design', d = JSON.parse(localStorage.getItem(k) || '{}'); d.preset = x === 'dark' ? 'dark' : 'portfolio'; d.themeMode = 'fixe'; localStorage.setItem(k, JSON.stringify(d)); window.LCNDA_APP.applyDesign(); return document.documentElement.dataset.theme || 'light'; }, th); assert.strictEqual(got, th); await sleep(150); };
 
         /** toutes les listes connues à l'écran : la case est là s'il le faut ; une recherche réduit, ne déplace rien, n'enregistre rien ; effacer remet tout */
         const check = () => p.evaluate(async () => {
@@ -124,7 +130,9 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
                 const br = c.bar.getBoundingClientRect(), lr = list.getBoundingClientRect(), fr = c.input.closest('.ui-search').getBoundingClientRect(), nr = c.count.getBoundingClientRect(), px = r => `${Math.round(r.width)} × ${Math.round(r.height)}`; // (une case écrasée marche encore, mais ne se lit pas)
                 if (br.width < Math.min(lr.width, list.parentElement.clientWidth, innerWidth) * .9 - 2 || fr.width < 120 || fr.height < 30) bad.push(`${where} : case trop petite (${px(br)}, champ ${px(fr)}, liste ${px(lr)})`);
                 if (nr.left < fr.right - 1 && nr.top < fr.bottom && nr.bottom > fr.top) bad.push(where + ' : le nombre est écrit sur la case');
-                if (Math.abs(lr.left - br.left) > 60) bad.push(`${where} : la case est à côté de la liste (${Math.round(br.left)} / ${Math.round(lr.left)})`);
+                const ls = getComputedStyle(list), pad = k => (parseFloat(ls.borderLeftWidth) > 0 ? 0 : parseFloat(ls[k]) || 0), left = Math.max(br.left, lr.left + pad('paddingLeft')), right = Math.min(br.right, lr.right - pad('paddingRight')), line = c.bar.querySelector('.lc-rs-line').getBoundingClientRect();
+                if (Math.abs(fr.left - left) > 2 || Math.abs(line.right - right) > 2) bad.push(`${where} : la case n’est pas aux bords de la liste (${Math.round(fr.left)} → ${Math.round(line.right)} au lieu de ${Math.round(left)} → ${Math.round(right)})`);
+                if (d && fr.left - d.getBoundingClientRect().left < 8) bad.push(`${where} : la case touche le bord de la fenêtre`);
                 if (br.right > innerWidth + 1 || br.left < -1) bad.push(`${where} : la case sort de l’écran (${Math.round(br.left)} → ${Math.round(br.right)} / ${innerWidth})`);
                 if (c.bar.scrollWidth > c.bar.clientWidth + 1) { const R = c.bar.getBoundingClientRect().right; bad.push(`${where} : la case dépasse (${c.bar.scrollWidth} / ${c.bar.clientWidth} : ${[...c.bar.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > R + 1).map(e => e.className || e.tagName).join(' ; ').slice(0, 120)})`); }
             }
@@ -238,16 +246,22 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             assert.deepStrictEqual(r, {a: ['k0', 'k5', 'k10'], b: ['k0', 'k5', 'k10'], val: 'ete', focus: true, neuf: true});
         });
         const shots = process.env.LCNDA_SHOTS;
-        if (shots) { await p.evaluate(() => localStorage.removeItem('genealogie-barres')); await openBar(); await type('car'); await p.screenshot({path: path.join(shots, 'barre-1280-clair.png')}); await type(''); await p.screenshot({path: path.join(shots, 'barre-1280-tout.png')}); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await type('car'); await p.screenshot({path: path.join(shots, 'barre-1280-sombre.png')}); await type(''); }
+        if (shots) await t('images : « Réorganiser cette barre », au clair et au sombre', async () => {
+            await closeAll(); await p.setViewportSize({width: 1280, height: 900}); await p.evaluate(() => localStorage.removeItem('genealogie-barres'));
+            for (const [th, name] of [['light', 'clair'], ['dark', 'sombre']]) { await theme(th); await openBar(); if (th === 'light') await p.screenshot({path: path.join(shots, 'barre-1280-tout.png')}); await type('car'); await p.screenshot({path: path.join(shots, `barre-1280-${name}.png`)}); }
+            await theme('light');
+        });
         await t('390 px, sombre : rien ne dépasse, la case ne prend pas le curseur toute seule', async () => {
-            await closeAll(); await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await openBar();
+            await closeAll(); await p.setViewportSize({width: 390, height: 844}); await theme('dark'); await openBar();
             const g = await p.evaluate(d => { const D = document.querySelector(d), b = D.querySelector('.lc-rs-bar'); return {doc: document.documentElement.scrollWidth - innerWidth, dlg: D.scrollWidth - D.clientWidth, right: b.getBoundingClientRect().right - innerWidth, field: Math.round(b.querySelector('.ui-search').getBoundingClientRect().width), over: [...b.querySelectorAll('button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent), focus: !!document.activeElement.closest?.('.lc-rs-bar'), bg: getComputedStyle(b).backgroundColor}; }, DLG);
-            if (shots) { await type('car'); await p.screenshot({path: path.join(shots, 'barre-390-sombre.png')}); await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await sleep(150); await p.screenshot({path: path.join(shots, 'barre-390-clair.png')}); }
+            await type('car'); const up = await p.evaluate(d => { const D = document.querySelector(d), b = D.querySelector('.lc-rs-bar').getBoundingClientRect(), r = [...D.querySelectorAll('[data-bar-list] > .order-row')].find(x => x.getClientRects().length).getBoundingClientRect(); return {under: Math.round(b.top - D.querySelector('.modal-head').getBoundingClientRect().bottom), row: Math.round(r.top), h: innerHeight}; }, DLG);
+            if (shots) { await p.screenshot({path: path.join(shots, 'barre-390-sombre.png')}); await theme('light'); await p.screenshot({path: path.join(shots, 'barre-390-clair.png')}); await theme('dark'); }
             assert.ok(g.field >= 180, `la case : ${g.field} px`); assert.ok(g.doc <= 0 && g.dlg <= 0 && g.right <= 0, JSON.stringify(g)); assert.deepStrictEqual(g.over, []); assert.ok(!g.focus, 'pas de curseur tout seul');
+            assert.ok(up.row < up.h * .6, 'téléphone : dès la première lettre, les résultats se voient dans le haut de l’écran ' + JSON.stringify(up));
             assert.ok(g.bg.match(/\d+/g).slice(0, 3).every(x => Number(x) < 70), g.bg);
         });
         await t('la petite barre d’avancement des recueils (.rs-bar), les notes (.rs-note, .rs-empty) : rien de notre style ne les touche', async () => {
-            await closeAll(); await p.setViewportSize({width: 1280, height: 900}); await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; return window.LCNDA_APP.setModule('recueils'); }); await sleep(800);
+            await closeAll(); await p.setViewportSize({width: 1280, height: 900}); await theme('light'); await p.evaluate(() => window.LCNDA_APP.setModule('recueils')); await sleep(800);
             const g = await p.evaluate(() => { const box = document.createElement('div'); box.id = 'essai-recueil'; box.style.cssText = 'padding:16px;width:420px'; // (le HTML de heritage-recueil-sommaire.js et de heritage-reseau.js)
                 box.innerHTML = '<p><span class="rs-prog"><span class="rs-bar"><i class="is-doing" style="width:50%"></i></span><small>4/8</small></span></p><p><span class="rs-prog"><span class="rs-bar"><i class="is-full" style="width:100%"></i></span><small>8/8</small></span></p><p class="rs-note">Une note du sommaire.</p><p class="muted rs-empty">Personne pour l’instant.</p>';
                 document.getElementById('workspace').prepend(box); const els = [...box.querySelectorAll('.rs-bar, .rs-bar i, .rs-note, .rs-empty')], all = () => JSON.stringify(els.map(e => { const c = getComputedStyle(e); return [...c].map(k => k + ':' + c.getPropertyValue(k)); }));
@@ -258,6 +272,38 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             assert.ok(g.same, 'avec ou sans notre style : la même allure'); assert.ok(g.w >= 68 && g.w <= 74 && g.h >= 7 && g.h <= 12 && g.half >= 44 && g.half <= 52 && g.pos === 'static', JSON.stringify(g));
         });
 
+        const cfgPage = async tab => { await closeAll(); await p.evaluate(x => { const A = window.LCNDA_APP; A.state.maintenanceTab = x; return A.setModule('maintenance'); }, tab); await sleep(900); };
+        const PAGES = ['nav_menus', 'designs', 'design_maps', 'montage_prefs', 'pet_prefs', 'dna_prefs'];
+        await t('les pages des Réglages : en descendant, la case reste entière, sous « Chercher dans cette page » ; sa couleur est celle du fond, au clair et au sombre', async () => {
+            await p.setViewportSize({width: 1280, height: 900}); const bad = [], log = []; let both = 0;
+            for (const th of ['light', 'dark']) { await theme(th);
+                for (const tab of th === 'light' ? PAGES : PAGES.slice(0, 2)) { await cfgPage(tab);
+                    const g = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), bar = [...document.querySelectorAll('#workspace .lc-rs-bar:not([hidden])')].find(b => b.getClientRects().length); if (!bar) return null;
+                        const list = bar.nextElementSibling, c = window.LCNDA_UI.reorderSearch.of(list), rows = c.rows(), y0 = bar.getBoundingClientRect().top; rows[Math.floor(rows.length / 2)].scrollIntoView({block: 'center'}); await wait(350);
+                        const f = c.input.closest('.ui-search').getBoundingClientRect(), b = bar.getBoundingClientRect(), l6 = document.querySelector('#workspace .ui-l6'), at = (x, y) => bar.contains(document.elementFromPoint(x, y));
+                        let e = bar.parentElement; while (e && /^rgba|transparent/.test(getComputedStyle(e).backgroundColor)) e = e.parentElement;
+                        return {n: rows.length, moved: Math.round(y0 - rows[0].getBoundingClientRect().top), l6: l6 ? Math.round(l6.getBoundingClientRect().bottom) : 0, top: Math.round(b.top), seen: at(f.left + 40, f.top + 4) && at(f.left + f.width / 2, f.top + f.height / 2) && at(f.left + 40, b.bottom - 6), bg: getComputedStyle(bar).backgroundColor, want: getComputedStyle(e).backgroundColor}; });
+                    if (!g) { log.push(`${tab} : pas de liste`); continue; } log.push(`${tab} (${th}) : ${JSON.stringify(g)}`); if (g.l6 && g.moved > 200) both++;
+                    if (!g.seen) bad.push(`${tab} (${th}) : la case est recouverte`); if (g.l6 && g.moved > 200 && g.top < g.l6 - 1) bad.push(`${tab} (${th}) : la case passe sous « Chercher dans cette page »`); if (g.bg !== g.want) bad.push(`${tab} (${th}) : fond ${g.bg}, attendu ${g.want}`); } 
+                if (shots) await p.screenshot({path: path.join(shots, `reglages-1280-${th === 'light' ? 'clair' : 'sombre'}.png`)}); }
+            await theme('light'); console.log('    ' + log.join('\n    ')); assert.deepStrictEqual(bad, []); assert.ok(both >= 1, 'une page avec les deux recherches');
+        });
+        await t('les Réglages : une ligne changée pendant une recherche reste sous le doigt, même si la page se redessine', async () => {
+            const bad = [], log = [];
+            for (const tab of ['designs', 'nav_menus', 'dna_prefs']) { await cfgPage(tab);
+                const g = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), S = window.LCNDA_UI.reorderSearch, bar = [...document.querySelectorAll('#workspace .lc-rs-bar:not([hidden])')].find(b => b.getClientRects().length); if (!bar) return null;
+                    const list = bar.nextElementSibling, c = S.of(list); c.set({q: 'e'}); await wait(150); const vis = c.rows().filter(r => r.getClientRects().length), row = vis[Math.floor(vis.length / 2)]; row.scrollIntoView({block: 'center'}); await wait(200);
+                    const name = r => (r.querySelector('b')?.textContent || r.textContent).trim(), who = name(row), y = row.getBoundingClientRect().top, b = row.querySelector('[data-hh-st="hidden"], [data-mc-st="hidden"], input[type="checkbox"], [data-eye], [class*="-eye"]'); if (!b) return {who, none: true}; b.click(); await wait(1200);
+                    const c2 = [...document.querySelectorAll('#workspace .lc-rs-bar:not([hidden])')].filter(x => x.getClientRects().length).map(x => S.of(x.nextElementSibling)).find(x => x?.q === 'e'), r2 = c2?.rows().find(r => name(r) === who); return {who, redrawn: c2 !== c, q: c2?.q, dy: r2?.getClientRects().length ? Math.round(r2.getBoundingClientRect().top - y) : null}; });
+                log.push(`${tab} : ${JSON.stringify(g)}`); if (g && !g.none && (g.q !== 'e' || g.dy === null || Math.abs(g.dy) > 6)) bad.push(log.at(-1)); }
+            console.log('    ' + log.join('\n    ')); assert.deepStrictEqual(bad, []);
+        });
+        await t('les Réglages : « Réordonner les pages » (une liste avec sa marge) : la case est aux bords des lignes, pas à ceux de la fenêtre', async () => {
+            await p.evaluate(() => document.getElementById('maintenance-reorder').click()); await sleep(900); const r = await check(); assert.deepStrictEqual(r.bad, []); assert.ok(r.out.length, 'une liste');
+            if (shots) { await p.evaluate(() => { const i = document.querySelector('dialog[open] [data-lrs-q]'); i.value = 'cart'; i.dispatchEvent(new Event('input', {bubbles: true})); }); await sleep(500); await p.screenshot({path: path.join(shots, 'reglages-pages-1280-clair.png')}); }
+            await closeAll();
+        });
+
         /* ── toutes les pages, toutes les fenêtres : à 1280 px, puis en 390 px sombre celles où il y a une liste ── */
         const go = (name, ms, fn, arg) => ({name, ms, run: () => p.evaluate(fn, arg).catch(() => {})});
         const WINS = [
@@ -266,7 +312,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             ['Aller vers', () => window.LCNDA_UI.allerVers.openDialog({key: 'listes', kind: 'listes'})],
             ['Raccourcis', () => { const d = document.createElement('dialog'); d.className = 'modal'; d.innerHTML = '<div class="modal-head"><h2>Raccourcis</h2></div>' + window.LCNDA_EXT.shortcuts.editorHtml({links: Array.from({length: 10}, (_, i) => ({id: 'l_essai' + i, target: 'module:carte', label: 'Raccourci ' + 'abcdefghij'[i].repeat(3)}))}); document.body.appendChild(d); d.showModal(); }],
         ];
-        const size = async (width, height, theme) => { await closeAll(); await p.setViewportSize({width, height}); await p.evaluate(th => { document.documentElement.dataset.theme = th; }, theme); };
+        const size = async (width, height, th) => { await closeAll(); await p.setViewportSize({width, height}); await theme(th); };
         const tour = async (pages, wins) => {
             for (const g of pages) { await g.run(); await sleep(g.ms); await p.waitForFunction(() => ![...document.querySelectorAll('#workspace .ui-spinner')].some(x => x.getClientRects().length), null, {timeout: 6000}).catch(() => {}); await visit(g.name).catch(e => bad.add(`${g.name} : ${e.message.split('\n')[0]}`)); }
             // ce qui ne s'ouvre pas par un bouton de ces pages : les sortes de champs, un menu ⋯, « Aller vers », les raccourcis

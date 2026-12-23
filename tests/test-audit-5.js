@@ -475,5 +475,51 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
     assert.deepEqual(bad, []); // (heritage-diagrams.js, fenêtre d'un diagramme : suivi à part)
   });
 
+  /* ═════════ la base elle-même : toute première création, ouverture d'une sauvegarde, « Base active » ═════════ */
+  await step('Première création de la base coupée net (0 octet) : l’écran d’installation la refait ; rien à moitié fait n’est laissé', async () => {
+    const d = dir('neuve'); fs.writeFileSync(path.join(d, 'genealogy.sqlite'), '');
+    await withServer(d, async s => {
+      let r = await s.post('premier_start', { usages: ['genealogie'], settings: {} }); assert.equal(r.status, 200, JSON.stringify(r.data));
+      r = await s.post('save_person', { first_name: 'Louis', last_name: 'VALOMBRE' }); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(q(d, 'SELECT count(*) n FROM persons')[0].n, 1);
+    });
+    // disque plein pendant la création : ni base ni morceau, et le deuxième essai marche
+    const e = dir('neuve-pleine'), code = `require 'lib/bootstrap.php'; try { init_empty_database(); echo 'faite'; } catch (Throwable $e) { echo 'refus'; }`;
+    const r = spawnSync('bash', ['-c', `trap '' XFSZ; ulimit -f 200; exec php -r "$1"`, 'x', code], { cwd: APP, encoding: 'utf8', env: env(e) }); assert.match(r.stdout, /refus/); assert.deepEqual(fs.readdirSync(e).filter(f => /\.sqlite(-|$)/.test(f)), []);
+    assert.match(php(e, code), /faite/); assert.ok(q(e, `SELECT count(*) n FROM sqlite_master WHERE type='table'`)[0].n > 20);
+  });
+  await step('Ouvrir une sauvegarde là où il n’y a personne, mais un carnet et une photo : ils sont gardés dans une copie, et c’est dit', async () => {
+    const src = base('ouvre-src'), d = base('ouvre'); let zip; await withServer(src, async s => { zip = path.join(src, 's.zip'); fs.writeFileSync(zip, Buffer.from(await (await s.raw('export_full_backup')).arrayBuffer())); });
+    const x = (f, sql) => php(d, `$c=new PDO('sqlite:'.$argv[1]);$c->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$c->exec($argv[2]);`, [f, sql]), D = path.join(d, 'genealogy.sqlite'); x(D, "DELETE FROM persons; INSERT INTO media(title,filename) VALUES('Photo','p.jpg')");
+    const open = s => s.upload('import_package', zip, 's.zip'), kept = p => (fs.existsSync(path.join(p, 'backups')) ? fs.readdirSync(path.join(p, 'backups')).filter(f => /-avant-restauration\.db$/.test(f)) : []);
+    await withServer(d, async s => {
+      const w = await s.post('carnets_vie_write', { op: 'save', carnet: 'journal', kind: 'ent', title: 'Jour', date: '2026-12-01', data: { text: 'Mon journal' } }); assert.equal(w.status, 200, JSON.stringify(w.data));
+      const r = await open(s); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(q(d, 'SELECT count(*) n FROM persons')[0].n, 3); const c = kept(d); assert.equal(c.length, 1, 'une copie de ce qui était là'); assert.ok(r.data.stats.warnings.some(t => t.includes(c[0])), 'et c’est dit');
+      await s.login(); const b = await s.post('autobackup_restore', { name: c[0] }); assert.equal(b.status, 200, JSON.stringify(b.data)); assert.deepEqual(q(d, 'SELECT (SELECT count(*) FROM cv_items) c, (SELECT count(*) FROM media) m'), [{ c: 1, m: 1 }]); assert.doesNotMatch(await s.login(), /id="install-screen"/, 'l’écran d’installation ne la cache pas');
+    });
+    // une installation vraiment vide : pas de copie inutile
+    const v = dir('vide'); await withServer(v, async s => { await s.post('premier_start', { usages: ['genealogie'], settings: {} }); const r = await open(s); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.deepEqual(kept(v), []); });
+  });
+  await step('« Base active » changée dans une fenêtre : l’autre, restée sur l’ancienne, n’écrit rien dans la nouvelle', async () => {
+    const d = base('active'), o = base('active-b'); php(o, `$c=new PDO('sqlite:'.$argv[1]);$c->exec("UPDATE persons SET first_name='Rose', last_name='DURAND' WHERE id=1; PRAGMA wal_checkpoint(TRUNCATE)");`, [path.join(o, 'genealogy.sqlite')]);
+    fs.mkdirSync(path.join(d, 'bases')); fs.copyFileSync(path.join(o, 'genealogy.sqlite'), path.join(d, 'bases', 'cousins.sqlite'));
+    const one = f => JSON.parse(php(d, `$c=new PDO('sqlite:'.$argv[1]); echo json_encode($c->query('SELECT first_name,last_name FROM persons WHERE id=1')->fetch(PDO::FETCH_ASSOC));`, [f])), C = path.join(d, 'bases', 'cousins.sqlite');
+    await withServer(d, async s => {
+      await s.get('bootstrap'); assert.equal((await s.post('switch_database', { key: 'data/bases/cousins.sqlite' })).status, 200);
+      const r = await s.post('save_person', { id: 1, first_name: 'Pierre Louis', last_name: 'MAZAUD', gender: 'male', living_status: 'deceased' }); assert.equal(r.status, 419, JSON.stringify(r.data).slice(0, 200)); assert.match(r.data.error, /autre fenêtre/); assert.deepEqual(one(C), { first_name: 'Rose', last_name: 'DURAND' });
+      await s.login(); const b = await s.post('save_person', { id: 1, first_name: 'Rosalie', last_name: 'DURAND', gender: 'female', living_status: 'deceased' }); assert.equal(b.status, 200, 'une fois la page rechargée'); assert.equal(one(C).first_name, 'Rosalie'); assert.equal(one(path.join(d, 'genealogy.sqlite')).first_name, 'Pierre');
+    });
+  });
+  await step('« Histoire d’une maison », « Archives »… : une base sans aucune personne se rouvre, ici et ailleurs', async () => {
+    const d = dir('maison'); let zip;
+    await withServer(d, async s => {
+      assert.equal((await s.post('premier_start', { usages: ['maison'], settings: {} })).status, 200); await s.login(); assert.equal((await s.post('carnets_vie_write', { op: 'save', carnet: 'maison', kind: 'rec', title: 'Toiture', data: { note: 'refaite en 1998' } })).status, 200);
+      const a = await s.post('autobackup_now'); assert.equal(a.status, 200); const r = await s.post('autobackup_restore', { name: a.data.files[0].file }); assert.equal(r.status, 200, JSON.stringify(r.data)); await s.login(); assert.equal(q(d, 'SELECT count(*) n FROM cv_items')[0].n, 1);
+      zip = path.join(d, 's.zip'); fs.writeFileSync(zip, Buffer.from(await (await s.raw('export_full_backup')).arrayBuffer()));
+    });
+    const e = dir('maison-ailleurs'); await withServer(e, async s => { const r = await s.upload('import_package', zip, 's.zip'); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(q(e, 'SELECT count(*) n FROM cv_items')[0].n, 1); assert.doesNotMatch(await s.login(), /id="install-screen"/); });
+    // une base où il n'y a vraiment rien est toujours refusée
+    const n = dir('rien'); await withServer(n, async s => { await s.post('premier_start', { usages: ['genealogie'], settings: {} }); fs.writeFileSync(zip, Buffer.from(await (await s.raw('export_full_backup')).arrayBuffer())); }); const v = dir('rien-b'); await withServer(v, async s => { const r = await s.upload('import_package', zip, 's.zip'); assert.equal(r.status, 422); assert.match(r.data.error, /aucune personne/); });
+  });
+
   console.log(`\n${passed} réussis, ${failed} ratés`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

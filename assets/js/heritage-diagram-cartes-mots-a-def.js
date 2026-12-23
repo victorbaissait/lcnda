@@ -27,7 +27,9 @@
     const ADV = C('adv', '⚙️ Réglages avancés ▸', 'check', {def: false, src: false});
     const avances = list => [ADV, ...list.map(x => { const o = {...x, when: s => !!s.o?.adv && (!x.when || x.when(s))}, c = Object.getOwnPropertyDescriptor(x, 'choices'); if (c?.get) Object.defineProperty(o, 'choices', c); return o; })];
     const PREMIERS = ['map', 'country', 'cmw', 'level', 'frame', 'frameZone', 'view'], JAMAIS = ['idf', 'parentLines', 'sea', 'seaColor'];
-    const carteSimple = () => GC.mapOpts().filter(x => PREMIERS.includes(x.k)), carteFine = () => GC.mapOpts().filter(x => !PREMIERS.includes(x.k) && !JAMAIS.includes(x.k));
+    // 🏘 les communes d'un pays entier : trop nombreuses ; on dit comment les voir toutes dans un coin
+    const VILLES = C('t_com', '', 'html', {src: false, when: s => GC.levelOf(s.o || {})[0] === 'com' && !['zone', 'custom'].includes(s.o?.frame), html: s => `<p class="ui-hint">${esc(i18n('🏘 Trop de communes pour les dessiner toutes : on voit seulement celles qui ont un mot. Pour les voir toutes dans un coin : « {cadrage} » → « {zoom} ».', {cadrage: i18n('Partie de la carte (cadrage)'), zoom: i18n(`📍 Zoomer sur ${GC.MAPS[GC.mapOf(s.o || {})].zoneWord?.[0] || 'un département'}…`)}))}</p>`});
+    const carteSimple = () => [...GC.mapOpts().filter(x => PREMIERS.includes(x.k)), VILLES], carteFine = () => GC.mapOpts().filter(x => !PREMIERS.includes(x.k) && !JAMAIS.includes(x.k));
     /** les réglages du mot : la même liste pour les six cartes, avec les valeurs de départ de chacune */
     const motSimple = ({hab = 'papier', pol = 'gras', max = 64, min = 15, sens = 'auto', petits = 'trait', haut = 160} = {}) => [
         choix('hab', 'Habillage', enTete(HABILLAGES, hab), {def: hab}), police(pol),
@@ -42,7 +44,7 @@
         titre('bord', 'Le contour et la matière'), ...(email ? [] : [regle('ep', 'Épaisseur du contour', 0, 12, 3.5, {step: .5}), coul('cTrait', 'Couleur du contour', '#fffaf0'), coche('relief', 'Le relief de la matière')]), coche('ombre', 'L’ombre du pays'), coche('grain', 'Le grain du fond'),
         ...(avance ? [titre('mvt', 'Le mouvement'), choix('ordre', 'Les mots arrivent', [['ouest', 'D’ouest en est'], ['nord', 'Du nord au sud'], ['table', 'Dans l’ordre du tableau'], ['hasard', 'Au hasard']])] : []),
         titre('fond', 'Le fond de carte'), ...carteFine(), regle('air', 'Place autour du pays (en %)', 0, 60, 4), coche('showMissing', 'Dire quelles lignes ne sont pas sur la carte')];
-    const PIECES = {fond: 'Le fond', voisins: 'Les pays autour', ombre: 'L’ombre', vignette: 'Les vignettes des îles', zone: 'Les zones', mot: 'Les mots', rappel: 'Les mots au bout d’un trait', num: 'Les numéros', liste: 'La liste sous la carte', nom: 'Les noms des zones sans mot', source: 'Le fond de carte (sa source)'};
+    const PIECES = {fond: 'Le fond', voisins: 'Les pays autour', ombre: 'L’ombre', vignette: 'Les vignettes des îles', autour: 'Les zones sans mot, d’un bloc', zone: 'Les zones', mot: 'Les mots', rappel: 'Les mots au bout d’un trait', num: 'Les numéros', liste: 'La liste sous la carte', nom: 'Les noms des zones sans mot', source: 'Le fond de carte (sa source)'};
     const AVANCE = label => [{key: 'avance', label, min: 0, max: 1, step: .01, default: 1}];
     /** la case « Zone » du tableau propose les zones de la carte pendant qu'on tape (la même liste que la carte colorée) */
     const cases = (...ks) => (pane, api) => { pane.querySelectorAll(ks.map(k => `input[data-k="${k}"]`).join()).forEach(inp => { if (!inp.placeholder) inp.placeholder = i18n('Tape un nom ou un code…'); GC.zoneField?.(inp, {spec: () => api.spec(), here: true}); }); };

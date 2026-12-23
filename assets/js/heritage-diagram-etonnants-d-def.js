@@ -3,7 +3,7 @@
  *  🧣 etecharpe — L'écharpe de la famille : un rang par année, une laine par nombre de naissances, et le patron à tricoter ;
  *  🪡 etfrise   — La frise brodée d'une vie : des scènes au fil de laine sur une toile, avec leurs légendes ;
  *  🧾 calligram, habillage « portrait » — Le portrait en noms : les noms font l'ombre et la lumière d'un visage ;
- *  🧵 o.matiere — Les matières (néon, craie, papier découpé, plan d'architecte, gravure, feutre, broderie, aquarelle, bois, lin) :
+ *  🧵 o.matiere — Les matières (néon, craie, papier découpé, plan d'architecte, gravure, feutre, broderie, aquarelle, bois, lin, tricot) :
  *                 une option commune à TOUS les diagrammes, rangée dans ⚙️ Personnaliser › « Les matières », appliquée au dessin fini (R.finish).
  * Ici : les noms, les aides, les tableaux, les réglages, les exemples (la galerie en a besoin tout de suite) et le moteur des matières.
  * Les dessins : heritage-diagram-etonnants-d.js (gros, chargé à la demande par ext.diagramTard, groupe « etonnants-d »).
@@ -249,7 +249,6 @@
         {rx: /frises? brodee|brod(er|erie|eries|ee|ees)\b|vie en scenes|scenes? de (la |sa )?vie/, kind: 'etfrise', reason: 'Une vie en scènes brodées : la naissance, la noce, la moisson, le départ…'},
         {rx: /(portraits?|visages?) (en|avec|fait de|faits de|ecrits? avec) (des |les )?(noms|prenoms|lettres|mots)|noms? qui (font|dessinent|forment) un visage/, kind: 'calligram', preset: 'portrait', reason: 'Le portrait en noms : les noms de la famille dessinent un visage.'},
         ...(ext.diagramAssistantWords || [])];
-
 
     ext.diagramEtonnantsD = {LOT, KINDS: ['etcordes', 'etecharpe', 'etfrise'], tricot, patron, resume, lainesOf};
 })();

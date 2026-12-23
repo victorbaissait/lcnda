@@ -11,7 +11,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { checkPhp, phpRuntimeKey, devBundledPhp } = require('./php-server');
+const { checkPhp, phpRuntimeKey, devBundledPhp, phpRuntimeArgs } = require('./php-server');
 
 const ROOT = path.resolve(__dirname, '..');
 const VENDOR = path.join(ROOT, 'vendor', 'php');
@@ -92,6 +92,8 @@ async function install(key, rt) {
     const c = checkPhp(bin);
     if (!c.ok) throw new Error('PHP installé mais incomplet : ' + (c.error || c.missing.join(', ')));
     console.log(`  ✓ PHP ${c.version} fonctionne, extensions complètes (SQLite + FTS5, gd, zip…)`);
+    // l'app démarre sans elle, mais « Mes clés » et les carnets confidentiels ne s'enregistreraient pas (« ::warning:: » : visible dans la fabrication sur GitHub)
+    if (spawnSync(bin, [...phpRuntimeArgs(bin), '-r', "echo extension_loaded('sodium') ? 'oui' : 'non';"], { encoding: 'utf8' }).stdout !== 'oui') console.log('::warning::PHP livré sans l’extension sodium : « Mes clés » et les carnets confidentiels ne marcheront pas');
     if (devBundledPhp() !== bin) throw new Error('chemin inattendu : ' + bin);
   } else {
     console.log('  (autre système : vérification des extensions à faire sur ce système)');

@@ -228,7 +228,7 @@ function validate_restore_database(string $path): array
         throw new RuntimeException('La base est abîmée (contrôle d’intégrité : ' . mb_substr($quick, 0, 120) . ').');
     }
     $persons = (int) $check->query('SELECT count(*) FROM persons')->fetchColumn();
-    if ($persons === 0) { throw new RuntimeException('Cette base ne contient aucune personne.'); }
+    if ($persons === 0 && !database_has_other_content($check)) { throw new RuntimeException('Cette base ne contient aucune personne.'); } // (une maison, des archives, des souvenirs… : une base sans personne se rouvre aussi)
     $files = [];
     foreach ($check->query("SELECT filename FROM media WHERE trim(COALESCE(filename,''))<>''") as $row) {
         $name = trim((string) $row['filename']);
@@ -296,10 +296,17 @@ function zip_entry_copy_bounded(ZipArchive $zip, string $entry, string $dest, in
 function database_has_other_content(PDO $pdo): bool
 {
     foreach ($pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")->fetchAll(PDO::FETCH_COLUMN) as $t) {
-        if (str_starts_with($t, 'person_search') || in_array($t, ['meta', 'event_types', 'app_migrations', 'app_settings', 'item_types', 'profiles', 'data_gen'], true)) { continue; }
+        if (str_starts_with($t, 'person_search') || in_array($t, ['meta', 'event_types', 'app_migrations', 'app_settings', 'item_types', 'profiles', 'data_gen', 'access_log'], true)) { continue; }
         if ((int) $pdo->query('SELECT count(*) FROM (SELECT 1 FROM "' . str_replace('"', '""', $t) . '" LIMIT 2)')->fetchColumn() > ($t === 'change_log' ? 1 : 0)) { return true; } // le journal a une ligne : « Premier lancement »
     }
     return false;
+}
+
+/** Une base remise sans aucune personne est déjà commencée : sinon l'écran d'installation cacherait ce qu'elle contient (premier_db_ready) */
+function mark_restored_base_started(PDO $pdo): void
+{
+    if ($pdo->query('SELECT 1 FROM persons LIMIT 1')->fetchColumn()) { return; }
+    $pdo->prepare("INSERT OR IGNORE INTO app_settings(key,value,updated_at) VALUES('genealogie-premier',?,CURRENT_TIMESTAMP)")->execute([json_encode(['v' => 1, 'usages' => ['genealogie'], 'at' => date('c')])]);
 }
 
 function restore_package_upload(array $file): never
@@ -459,6 +466,7 @@ function restore_package_upload(array $file): never
     }
     // Ouvre la base : mode WAL remis et structure mise à jour (avec copie de sécurité) si elle est ancienne.
     $pdo = db();
+    mark_restored_base_started($pdo);
     $stats['schema_version'] = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
     // 🔒 carnets confidentiels, coins secrets… chiffrés ailleurs : gardés, mais illisibles ici ; dit tout de suite, pas découvert plus tard
     require_once __DIR__ . '/mes_cles.php';

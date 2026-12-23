@@ -36,9 +36,7 @@ function succ_p7_ensure(PDO $pdo): void
 function succ_p7_real(PDO $pdo, string $col = ''): string { return function_exists('succ_p6_real') ? succ_p6_real($pdo, $col) : ''; }
 function succ_p7_fold(string $s): string
 {
-    $s = mb_strtolower(trim($s));
-    $t = function_exists('iconv') ? @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s) : false;
-    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $t !== false ? strtolower($t) : $s));
+    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', ascii_fold(mb_strtolower(trim($s)))));
 }
 
 /* ═════════ Ce que le dossier garde (clé « p7 ») ═════════ */

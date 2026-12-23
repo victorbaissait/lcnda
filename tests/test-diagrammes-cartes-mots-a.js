@@ -175,6 +175,31 @@ async function calculs() {
     });
 }
 
+/* ═════════ Les villes : 35 000 communes sans 35 000 tracés ═════════ */
+async function villes() {
+    const V = (rows, o = {}, kind = 'cmunmot') => ({ kind, o: { level: 'com', ...o }, groupes: [], rows }), L = [['Tulle', 'Dentelle'], ['Brive-la-Gaillarde', 'Le rugby'], ['Ussel', 'La neige'], ['Uzerche', 'La perle'], ['Meymac', 'Vieilles pierres']].map(([zone, mot]) => ({ zone, mot }));
+    const ko = v => v.length / 1024, ms = async f => { const d = Date.now(); const v = await f(); return [v, Date.now() - d]; }, zones = C => C.filter(c => c.startsWith('zone:')).map(c => c.slice(5));
+    await t('villes : un département choisi montre toutes ses communes, et les départements autour ; « Ussel » y est sans ambiguïté', async () => {
+        const v = await dessin(V(L, { frame: 'zone', frameZone: '19' })), C = morceaux(v, 'communes 19'), Z = zones(C), com = Z.filter(z => z.length === 5), dep = Z.filter(z => z.length < 5); assert.ok(!BAD.test(v)); assert.ok(com.length > 250 && com.every(z => z.startsWith('19')), com.length + ' communes'); assert.ok(dep.includes('87') && dep.includes('23') && !dep.includes('19'), 'les voisins, pas la Corrèze elle-même : ' + dep);
+        for (const r of L) assert.ok(new RegExp(`<title>${r.zone}[^<]* : ${r.mot}</title>`).test(v), r.zone + ' a son mot'); assert.ok(!/Pas trouvé|plusieurs communes|homonyme/i.test(v.replace(/data-[\w-]+="[^"]*"/g, ''))); assert.ok(ko(v) < 250, Math.round(ko(v)) + ' Ko');
+    });
+    await t('villes : la France entière, seulement les communes qui ont un mot, en peu de temps et peu de place', async () => {
+        const S = V([...L.filter(r => r.zone !== 'Ussel'), { zone: 'Ussel (19)', mot: 'La neige' }, { zone: 'Paris', mot: 'Le travail' }, { zone: 'Marseille', mot: 'Le bateau' }]); await dessin(S); const [v, d] = await ms(() => dessin(S, 901)), C = morceaux(v, 'communes FR'), com = zones(C).filter(z => z.length === 5);
+        assert.deepEqual([...com].sort(), ['13055', '19031', '19136', '19272', '19275', '19276', '75056']); assert.ok(zones(C).filter(z => z.length < 5).length >= 94, 'les départements dessous'); assert.ok(ko(v) < 320, Math.round(ko(v)) + ' Ko'); assert.ok(d < 5000, d + ' ms');
+        const deux = await dessin(V([{ zone: 'Ussel', mot: 'La neige' }])); assert.ok(!zones(morceaux(deux, 'homonymes')).some(z => z.length === 5), 'trois Ussel en France : on ne choisit pas à la place de quelqu’un'); assert.match(deux, /Ussel/);
+        const choisi = await dessin({ ...V([{ zone: 'Ussel', mot: 'La neige' }]), places: { ussel: { lat: 45.548, lon: 2.309 } } }); assert.deepEqual(zones(morceaux(choisi, 'choisi')).filter(z => z.length === 5), ['19275'], 'le lieu choisi dans la liste est gardé'); assert.match(choisi, /<title>Ussel[^<]* : La neige<\/title>/);
+    });
+    await t('villes : un pays sans niveau au-dessus (comtés des États-Unis) garde ses limites, d’un seul tracé', async () => { const v = await dessin(V([{ zone: 'Los Angeles', mot: 'Le cinéma' }, { zone: 'Cook', mot: 'Le vent' }], { map: 'pays', country: 'US', level: 'cty' })), C = morceaux(v, 'comtés'); assert.ok(C.includes('autour'), C.join()); assert.ok(zones(C).length <= 2 && ko(v) < 700, Math.round(ko(v)) + ' Ko'); });
+    await t('villes : les six sortes se dessinent par communes ; un « ? » qui ne tient pas ne remplit pas la liste', async () => {
+        const o = { frame: 'zone', frameZone: '19' }, actes = [['Tulle', 1700, 'MAZAUD', 'Maçon', 3], ['Tulle', 1890, 'DURAND', 'Ouvrier', 9], ['Naves', 1720, 'LACOMBE', 'Laboureur', 5], ['Naves', 1900, 'LACOMBE', 'Cultivateur', 5]].map(([zone, annee, nom, metier, n]) => ({ zone, annee, nom, prenom: 'Jean', metier, n }));
+        const M = await dessin(V([{ vue: 'Mamie', mot: 'Chez nous', zones: 'Tulle, Naves, Chameyrat' }], o, 'cmmamie')); assert.match(M, /<title>Chez nous : [^<]*Tulle[^<]*<\/title>/); morceaux(M, 'Mamie');
+        const S = await dessin(V(actes, o, 'cmseule')); assert.match(S, /DURAND/); morceaux(S, 'seule'); const Q = await dessin({ ...V(actes, { ...o, quoi: 'metier', an1: 1720, an2: 1900 }, 'cmcontre'), mots: [] }); assert.match(Q, /Laboureur/); assert.match(Q, /Cultivateur/); morceaux(Q, 'contre');
+        const P = await dessin(V([{ objet: 'Le pain', zone: 'Tulle', mot: 'la miche', ok: 'oui' }, { objet: 'Le pain', zone: 'Ussel', mot: 'la tourte', ok: '' }], o, 'cmparler')), CP = morceaux(P, 'parler'); assert.ok((P.match(/>\?</g) || []).length > 100, 'les « ? » sont sur la carte'); assert.ok(CP.filter(c => c.startsWith('liste')).length <= 2, 'pas de liste de « ? »');
+        const D = await dessin(V([{ zone: 'Ussel', titre: 'Le plus vieil acte', chiffre: '1640', detail: 'un baptême', acte: '' }], o, 'cmrecords')); assert.match(D, /1640/); morceaux(D, 'records'); for (const v of [M, S, Q, P, D]) { assert.ok(!BAD.test(v)); assert.ok(ko(v) < 300, Math.round(ko(v)) + ' Ko'); }
+    });
+    await t('villes : la phrase qui explique où sont passées les autres communes, seulement quand il le faut', () => { const O = R.KINDS.cmunmot.options.find(x => x.k === 't_com'); assert.ok(O, 'la phrase'); assert.ok(O.when({ o: { level: 'com' } })); assert.ok(!O.when({ o: { level: 'dep' } })); assert.ok(!O.when({ o: { level: 'com', frame: 'zone', frameZone: '19' } })); assert.match(O.html({ o: { level: 'com' } }), /Zoomer sur un département/); assert.ok(!/undefined/.test(O.html({ o: { map: 'ch', level: 'com' } }))); });
+}
+
 async function donnees() {
     const tout = {}; const de = async (k, src, o = {}) => { const s = await R.KINDS[k].app.fill({ ...sampleOf(k), o: { ...sampleOf(k).o, ...o } }, src); assert.equal(s.kind, k); tout[k + ':' + src] = s; const v = await dessin(s, 900); assert.ok(!BAD.test(v), `${k} ${src} ${BAD.exec(v)?.[0]}`); morceaux(v, `${k} ${src}`); tout[k + ':' + src + ':svg'] = v; return s; };
     await t('« Partir des données » : chaque source de chaque sorte se remplit et se dessine', async () => { for (const k of KINDS) for (const [src2] of R.KINDS[k].app.sources) await de(k, src2, k === 'cmunmot' && !src2.startsWith('x-') ? { level: 'dep' } : {}); });
@@ -203,6 +228,6 @@ async function reste2() {
 }
 
 (async () => {
-    await GC.resolve({ kind: 'cmunmot', o: {} }); await moteur(); await sortes(); await calculs(); await donnees(); await reste2();
+    await GC.resolve({ kind: 'cmunmot', o: {} }); await moteur(); await sortes(); await calculs(); await villes(); await donnees(); await reste2();
     console.log(`\n${passed} essais réussis, ${failed} ratés.`); process.exit(failed ? 1 : 0);
 })();

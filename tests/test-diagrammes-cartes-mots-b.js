@@ -11,6 +11,8 @@
  *  3. Calculs vérifiés : les lettres restent dans leur zone, les mots tassés ne se recouvrent pas, chaque hameau prend le terrain le plus proche,
  *     les trous sont comptés et la solution dit les mêmes noms, les lettres se suivent sur la ligne.
  *  4. « Partir des données » sur une petite base inventée : comptes faits à la main, jamais un vivant ni une fiche confidentielle.
+ *  5. « 🎨 Refaire le dessin », avec son vrai moteur (app-refaire-core.js) : chaque morceau est reconnu et nommé ; la couleur choisie se voit, sur les bonnes
+ *     formes ; on déplace, on cache, on récrit ; un mot de la phrase se lit en entier ; une lettre de la carte postale emporte son relief et son image.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -84,7 +86,7 @@ async function declaration() {
     await t('déclaration : six sortes et deux habillages, avec icône, groupe, aide, tableaux, réglages, modèles prêts, morceaux, mouvement, « Partir des données »', () => {
         assert.deepEqual(J(DEF.KINDS).sort(), KINDS.slice().sort()); assert.deepEqual([...TD.lookOf('wordcloud')], ['zone']); assert.ok([...TD.lookOf('flagmap')].includes('image'));
         for (const k of KINDS) { const K = R.KINDS[k]; assert.ok(K.icon && K.label && K.help, k); assert.ok(['Cartes', 'Lieux'].includes(K.group), k + ' groupe ' + K.group); assert.equal(typeof K.render, 'function'); assert.equal(typeof K.sample, 'function'); assert.equal(typeof K.afterDraw, 'function'); assert.ok(K.vector, k + ' : ✏');
-            assert.ok((K.grids.length >= 1 || k === 'cmbonjour') && K.grids.every(g => g.key && g.label && g.cols.length), k); // la carte postale : tout est dans ses réglages (un seul lieu) assert.ok(K.options.length >= 12, k); assert.ok(K.options.some(o => o.k === 'adv'), k + ' : réglages avancés'); assert.ok(K.presets.length >= 2 && K.presets.every(p => p.id && p.icon && p.label && typeof p.sample === 'function'), k + ' : modèles');
+            assert.ok((K.grids.length >= 1 || k === 'cmbonjour') && K.grids.every(g => g.key && g.label && g.cols.length), k); /* la carte postale : tout est dans ses réglages (un seul lieu) */ assert.ok(K.options.length >= 12, k); assert.ok(K.options.some(o => o.k === 'adv'), k + ' : réglages avancés'); assert.ok(K.presets.length >= 2 && K.presets.every(p => p.id && p.icon && p.label && typeof p.sample === 'function'), k + ' : modèles');
             assert.ok(K.app && K.app.sources.length >= 3 && K.app.sources.at(-1)[0] === 'ex', k + ' : « Partir des données »'); assert.ok(K.pieces.fond && K.pieces.pied && K.multiWhy, k); assert.ok(K.animParams.some(a => a.key === 'avance' && a.min === 0 && a.max === 1 && a.default === 1), k + ' : ▶');
             for (const o of K.options) { assert.ok(o.type !== 'color' || /^#[0-9a-f]{6}$/.test(o.def), `${k}.${o.k} : couleur par défaut`); if (/couleur/i.test(o.label || '') && !o.choices) assert.equal(o.type, 'color', `${k}.${o.k}`); } }
         for (const k of ['wordcloud', 'flagmap']) assert.ok(R.KINDS[k].options.some(o => o.k === 'look' && o.choices.some(c => ['zone', 'image'].includes(c[0]))) && R.KINDS[k].animParams.some(a => a.key === 'avance'), k);
@@ -224,7 +226,44 @@ async function donnees() {
     });
 }
 
+async function refaire() {
+    if (SEUL && !'Refaire le dessin : morceaux, couleurs, textes'.includes(SEUL) && !SEUL.startsWith('Refaire')) return;
+    const sb2 = bac(['app-refaire-core.js', ...AVANT, ...CMB]), e2 = sb2.window.LCNDA_EXT, C = e2.refaireCore, R2 = e2.diagramRender, VERT = '#12ab56', un = m => ({ v: 1, m });
+    const dess = async (s, w) => { let v = R2.svg(J(s), w); for (let i = 0; i < 2000 && /data-geo-wait/.test(v); i++) { await new Promise(q => setTimeout(q, 15)); v = R2.svg(J(s), w); } return v; };
+    /** ce qu'il y a dans un morceau (balises comprises) */
+    const dans = (svg, cle) => { const i = svg.indexOf(`data-pc="${cle}"`); assert.ok(i > 0, cle + ' absent'); let j = svg.indexOf('>', i) + 1, n = 1; const a = svg.lastIndexOf('<', i), rx = /<(\/?)g\b[^>]*?(\/?)>/g; rx.lastIndex = j; let m; while (n && (m = rx.exec(svg))) { if (m[2]) continue; n += m[1] ? -1 : 1; j = rx.lastIndex; } return svg.slice(a, j); };
+    const VUES = [...PREMIERS.map(([n, , s]) => [n, s]), ['cmbonjour, le dos', avec(PREMIERS.find(p => p[0] === 'cmbonjour')[2], { face: 'verso' })], ['cmtrous, la solution', avec(PREMIERS.find(p => p[0] === 'cmtrous')[2], { feuille: 'solution' })]], vues = {};
+    await t('Refaire le dessin : à 900 et 390 px, chaque morceau est reconnu, nommé, rangé avec ses pareils ; relu et récrit, le dessin est le même octet pour octet', async () => {
+        for (const [n, s] of VUES) for (const w of [900, 390]) { const v = await dess(s, w), noms = R2.KINDS[s.kind].pieces, L = C.pieces(v, noms), par = new Map(L.map(p => [p.key, p])); vues[n + w] = v; assert.equal(C.write(C.parse(v)), v, `${n} ${w} : relu`);
+            for (const m of v.matchAll(/data-pc="([^"]+)"/g)) { const p = par.get(m[1]); assert.ok(p, `${n} ${w} : ${m[1]} pas reconnu`); assert.ok(p.name && p.group, `${n} ${w} : ${m[1]} sans nom ou sans groupe`); } }
+    });
+    await t('Refaire le dessin : pour chaque sorte de morceaux, changer la couleur, déplacer, agrandir, tourner, cacher et récrire marche', () => {
+        for (const [n, s] of VUES) { const v = vues[n + 900], L = C.pieces(v, R2.KINDS[s.kind].pieces).filter(p => !p.auto), roles = new Map(); L.forEach(p => { if (!roles.has(p.role)) roles.set(p.role, p); });
+            for (const [r, p] of roles) { const q = `${n} : ${p.key}`, info = C.info(v, p.key), f = ch => { const x = C.apply(v, un({ [p.key]: ch }), { W: 900 }); assert.doesNotMatch(x, BAD, q); assert.ok(C.parse(x), q); return x; };
+                const c = f({ c: VERT }); assert.ok(c !== v && dans(c, p.key).replace(/<rect width="0" height="0"[^>]*>/g, '').includes(VERT), q + ' : la couleur ne se voit pas'); assert.notEqual(f({ dx: 9, dy: -4, s: 1.3, r: 8 }), v, q + ' : ne bouge pas');
+                if (r !== 'fond') assert.ok(!f({ h: 1 }).includes(`data-pc="${p.key}"`), q + ' : reste visible'); if (info.texts.length) assert.ok(f({ t: ['Essai récrit'] }).includes('Essai récrit'), q + ' : texte pas récrit'); }
+        }
+    });
+    await t('Refaire le dessin : la couleur choisie va sur les bonnes formes (relief, liseré, mots du haut, habits, crayon, adresse)', () => {
+        const v = vues['cmbonjour900'], fonces = s => [...s.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/g)].map(m => m[1]).filter(c => { const [a, b, d] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return a > b + 25 && a > d + 25; });
+        const re = dans(C.apply(v, un({ 'relief:*': { c: VERT } }), { W: 900 }), 'relief:c'); assert.ok(fonces(dans(v, 'relief:c')).length > 8); assert.deepEqual(fonces(re), [], 'tout le relief change de couleur'); assert.ok(new Set([...re.matchAll(/fill="(#[0-9a-f]{6})"/g)].map(m => m[1])).size > 4, 'en gardant ses ombres');
+        const li = dans(C.apply(v, un({ 'lisere:*': { c: VERT } }), { W: 900 }), 'lisere:c'); assert.match(li, /stroke="#12ab56"/); assert.doesNotMatch(li, /#fffaf0/);
+        const ha = dans(C.apply(v, un({ haut: { c: VERT, st: '#1b3f7a' } }), { W: 900 }), 'haut'); assert.match(ha, /<g fill="#12ab56" stroke="#1b3f7a"/); assert.equal((ha.match(/stroke="#1b3f7a"/g) || []).length, 2);
+        const PEAUX = ['#f1c9a5', '#e8b98f', '#f5d5b8', '#d9a57c', '#a9714b'], b = vues['cmbulles900'], bv = C.apply(b, un({ 'perso:*': { c: VERT } }), { W: 900 }), P = [...b.matchAll(/data-pc="(perso:[^"]+)"/g)].map(m => m[1]); assert.ok(P.length >= 8); for (const k of P) { const av = dans(b, k), ap = dans(bv, k); assert.ok(ap.includes(VERT), k); PEAUX.forEach(x => assert.equal(av.split(x).length, ap.split(x).length, `${k} : le visage garde sa couleur`)); }
+        const cr = dans(C.apply(vues['cmtrous900'], un({ crayon: { c: VERT } }), { W: 900 }), 'crayon'); assert.match(cr, /<rect y="-9" width="250" height="18" fill="#12ab56"/); assert.match(dans(C.apply(vues['cmbonjour, le dos900'], un({ adresse: { c: VERT } }), { W: 900 }), 'adresse'), /<text[^>]*fill="#12ab56"/);
+    });
+    await t('Refaire le dessin : un mot de la phrase se lit et se récrit en entier ; une bulle garde ses lignes', () => {
+        for (const w of [900, 390]) { const v = vues['cmphrase' + w], P = C.pieces(v, R2.KINDS.cmphrase.pieces).filter(p => p.role === 'mot'); assert.ok(P.length >= 15); for (const p of P) assert.deepEqual([...C.info(v, p.key).texts], [p.name], p.key); }
+        const x = C.apply(vues['cmphrase900'], un({ 'mot:parti': { t: ['En route'] } }), { W: 900 }), m = dans(x, 'mot:parti'); assert.match(m, /<text transform="translate\([^"]+rotate\([^"]+" x="0" y="0"[^>]*>En route<\/text>/, 'droit, dans le sens du mot'); assert.doesNotMatch(m, /tspan/);
+        const b = vues['cmbulles900'], k = [...b.matchAll(/data-pc="(bulle:[^"]+)"/g)].map(q => q[1]).find(q => C.info(b, q).texts[0].includes('\n')); assert.ok(k, 'une bulle de plusieurs lignes'); assert.equal(C.info(b, k).texts.length, 1); assert.match(dans(C.apply(b, un({ [k]: { t: ['Une\ndeux\ntrois'] } }), { W: 900 }), k), /Une<\/tspan><tspan[^>]*>deux<\/tspan><tspan[^>]*>trois</);
+    });
+    await t('Refaire le dessin : une lettre de la carte postale emporte son relief, son liseré et son image ; les retouches passent dans le dessin de l’app, même pendant le mouvement', async () => {
+        const v = vues['cmbonjour900'], K = [...v.matchAll(/data-pc="(lettre:[^"]+)"/g)].map(m => m[1]); assert.equal(K.length, 7); for (const k of K) { const d = dans(v, k); for (const r of ['relief', 'lisere', 'image']) assert.ok(d.includes(`data-pc="${k.replace('lettre', r)}"`), `${k} : ${r}`); }
+        const s = PREMIERS.find(p => p[0] === 'cmbonjour')[2], rd = un({ 'lettre:o': { dy: -40, r: 10 }, 'relief:*': { c: VERT }, bas: { h: 1 } }); for (const av of [1, .5]) { const x = await dess(avec(s, { rd, avance: av }), 600); assert.doesNotMatch(x, BAD); assert.ok(x.includes(VERT) && !x.includes('data-pc="bas"')); assert.match(x, /data-pc="lettre:o"[^>]*transform=|transform="[^"]*"[^>]*data-pc="lettre:o"|data-rd="1" transform/); }
+    });
+}
+
 (async () => {
-    await declaration(); await dessins(); await calculs(); await donnees();
+    await declaration(); await dessins(); await calculs(); await donnees(); await refaire();
     console.log(`\n${passed} essais réussis, ${failed} ratés`); process.exit(failed ? 1 : 0);
 })();

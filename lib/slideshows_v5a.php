@@ -56,6 +56,7 @@ function keynote_v5a_clean_slide(mixed $v): ?array
  *  hidden  : les personnes qui ne paraissent pas (vivantes, peut-être vivantes, confidentielles : website_v5a_people) ;
  *  refused : les fichiers où une personne cachée est reliée ou repérée (ou inconnus de la base) ;
  *  forbidden : les noms complets des personnes cachées, à retirer des textes écrits à la main (« [nom retiré] »).
+ * {diagram: spec} → {diagram} : 📊 un diagramme qui sort, sans les personnes cachées (diagram_sans_vivants, lib/diagrams.php ; heritage-diagrams.js).
  */
 function keynote_v5a_privacy(PDO $pdo, array $q): array
 {
@@ -65,6 +66,7 @@ function keynote_v5a_privacy(PDO $pdo, array $q): array
     $pp = website_v5a_people($pdo);
     if (!empty($pp['failed'])) { throw new RuntimeException('La vérification des personnes vivantes ou confidentielles n’a pas répondu : rien n’a été fabriqué.'); }
     $open = $pp['open'];
+    if (is_array($q['diagram'] ?? null)) { require_once __DIR__ . '/diagrams.php'; return ['ok' => true, 'diagram' => (object) diagram_sans_vivants($pdo, $q['diagram'])]; }
     $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', is_array($q['ids'] ?? null) ? array_slice($q['ids'], 0, 2000) : [])))), 0, 500);
     $people = []; $hidden = [];
     foreach ($ids as $id) {

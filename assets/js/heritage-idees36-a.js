@@ -274,14 +274,14 @@
                     html: () => `${blankSvg(r)}<ul>${r.gaps.map(g => `<li><b>${g.a} – ${g.b}</b> (${esc(T('{n} ans sans rien', {n: String(g.n)}))}) : ${esc(g.ideas.map(x => x.text).join(' · '))}</li>`).join('')}</ul>`,
                     lines: () => r.gaps.map(g => `${g.a} – ${g.b} : ${g.ideas.map(x => x.text).join(', ')}`)});
                 const pb = e.target.closest('[data-i36-blank-piste]'); if (!pb) return;
-                const g = r.gaps[Number(pb.dataset.i36BlankPiste)]; if (!g) return;
+                const g = r.gaps[Number(pb.dataset.i36BlankPiste)]; if (!g || pb._busy) return; pb._busy = true; // double clic : un seul rappel
                 const due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
                 try {
                     const res = await post('save_standalone_reminder', {title: `🕳 ${T('Chercher {x} entre {a} et {b}', {x: r.name, a: String(g.a), b: String(g.b)})}`, reminder_due_at: due, reminder_mode: 'on', reminder_category: 'chercher_acte',
                         notes: `${T('Années blanches de la fiche.')}\n${g.ideas.map(x => '· ' + x.text).join('\n')}\n${T('Fiche')} : ${r.name}`});
                     const id = Number(res?.id) || 0;
                     A().undoToast?.(T('📌 Piste notée dans Listes → Rappels (dans une semaine).'), {undo: async () => { if (id) await post('delete_standalone_reminder', {id}); }});
-                } catch (err) { toast(err.message, 'error'); }
+                } catch (err) { toast(err.message, 'error'); } finally { pb._busy = false; }
             });
     function registerBlock() {
         const app = A(), B = app.defaultPersonBlocks; if (!Array.isArray(B)) return false;

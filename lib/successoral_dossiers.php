@@ -885,7 +885,7 @@ function succ_move(PDO $pdo, array $d): array
     // de quoi annuler : le lot est gardé (cache du dossier de données)
     $token = bin2hex(random_bytes(12));
     $cache = DATA_DIR . '/cache/succ'; if (!is_dir($cache)) { @mkdir($cache, 0775, true); }
-    file_put_contents($cache . '/move-' . $token . '.json', json_encode(['bundle' => $bundle, 'from' => $here, 'to' => $to, 'case_id' => $caseId], JSON_UNESCAPED_UNICODE));
+    file_put_contents($cache . '/move-' . $token . '.json', json_encode(['bundle' => $bundle, 'from' => $here, 'to' => $to, 'case_id' => $caseId], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
     $line = 'Déplacé de ' . succ_gname($here) . ' vers ' . succ_gname($to) . ' le ' . succ_fr_date();
     $target->beginTransaction();
     try {
@@ -1047,7 +1047,9 @@ function succ_archive_file(PDO $pdo, array $d): array
     $path = succ_archive_dir() . '/' . date('Ymd-His') . '-' . $name;
     $zip = new ZipArchive();
     if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Impossible de créer le fichier d’archive.'); }
-    $zip->addFromString('dossier.json', (string) json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    $json = json_encode($bundle, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE); // un octet mal codé (vieil import) ne vide pas le fichier
+    if (!is_string($json) || $json === '') { throw new RuntimeException('Le fichier d’archive n’a pas pu être préparé : rien n’est retiré, le dossier est toujours là.'); }
+    $zip->addFromString('dossier.json', $json);
     $svg = is_string($d['svg'] ?? null) && str_starts_with(trim($d['svg']), '<svg') ? (string) $d['svg'] : '';
     if ($svg !== '' && strlen($svg) < 4000000) { $zip->addFromString('arbre-devolution.svg', $svg); }
     $html = is_string($d['notary_html'] ?? null) ? (string) $d['notary_html'] : '';
@@ -1056,7 +1058,8 @@ function succ_archive_file(PDO $pdo, array $d): array
         foreach (['filename', 'thumbnail'] as $col) { $fn = (string) ($m[$col] ?? ''); if ($fn !== '' && !str_contains($fn, '..') && is_file(MEDIA_DIR . '/' . $fn)) { $zip->addFile(MEDIA_DIR . '/' . $fn, 'medias/' . $fn); } }
     }
     $zip->addFromString('LISEZMOI.txt', "Archive d’un dossier de succession (LCNDA). À réimporter dans l’app : ⚖️ Successions → ⋯ → ⤒ Réimporter un dossier archivé…\nAdresses des vivants : " . ($keep ? 'gardées' : 'retirées') . "\n");
-    $zip->close();
+    // le dossier et ses fiches ne quittent la base que si leur fichier est écrit en entier (disque plein, clé débranchée : close() le dit)
+    if (!@$zip->close() || !is_file($path)) { @unlink($path); throw new RuntimeException('Le fichier d’archive n’a pas pu être écrit en entier (disque plein ?) : rien n’est retiré, le dossier est toujours là.'); }
     $line = 'Archivé dans le fichier ' . $name . ' (' . count($bundle['persons']) . ' fiches' . ($keep ? ', adresses gardées' : ', adresses retirées') . ') puis retiré de la base';
     succ_case_leave($pdo, $caseId, $line, $rm['remove']);
     if (function_exists('log_change')) { log_change($pdo, 'succ_case', $caseId, 'delete', 'Dossier de succession archivé dans un fichier : ' . $c['title']); }

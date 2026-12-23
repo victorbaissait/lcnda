@@ -85,7 +85,7 @@ function owc_ne_iso(string $ne): string
     if (isset($short[$ne])) { return $short[$ne]; }
     if ($map === null) {
         $map = [];
-        $fold = static fn(string $v) => trim((string) preg_replace('/[^a-z0-9]+/', ' ', strtolower((string) (function_exists('transliterator_transliterate') ? transliterator_transliterate('Any-Latin; Latin-ASCII', $v) : iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $v)))));
+        $fold = static fn(string $v) => trim((string) preg_replace('/[^a-z0-9]+/', ' ', strtolower((string) (function_exists('transliterator_transliterate') ? transliterator_transliterate('Any-Latin; Latin-ASCII', $v) : ascii_fold($v)))));
         $j = json_decode((string) @file_get_contents(APP_ROOT . '/assets/data/geo/pays/index.json'), true);
         foreach ((array) ($j['countries'] ?? []) as $e) { if (!isset($e['c'])) { continue; } $map[$fold((string) ($e['n'] ?? ''))] ??= (string) $e['c']; foreach ((array) ($e['a'] ?? []) as $a) { $map[$fold((string) $a)] ??= (string) $e['c']; } }
         $map['__fold'] = $fold;
@@ -250,7 +250,7 @@ function owc_tile_paths(int $z, array $b, float $padLon, float $padLat, callable
 function owc_country_of_name(string $s): string
 {
     static $map = null;
-    $norm = static fn(string $v) => trim((string) preg_replace('/[^a-z0-9]+/', ' ', strtolower((string) (function_exists('transliterator_transliterate') ? transliterator_transliterate('Any-Latin; Latin-ASCII', $v) : iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $v)))));
+    $norm = static fn(string $v) => trim((string) preg_replace('/[^a-z0-9]+/', ' ', strtolower((string) (function_exists('transliterator_transliterate') ? transliterator_transliterate('Any-Latin; Latin-ASCII', $v) : ascii_fold($v)))));
     if ($map === null) {
         $map = [];
         foreach (OWC_NE_ISO as $n => $cc) { $map[$norm($n)] = $cc; }

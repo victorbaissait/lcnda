@@ -152,7 +152,7 @@
     }
 
     /* ═════════ Trouver les morceaux ═════════ */
-    const CLS = [['dg-title', 'titre', 'Le titre'], ['dg-subtitle', 'sous-titre', 'Le sous-titre'], ['dg-legend', 'legende', 'La légende'], ['dg-src', 'source', 'La source'], ['dg-fnote', 'note', 'La note'], ['dg-grpkey', 'groupes', 'Les groupes'], ['dg-bg', 'fond', 'Le fond']], FIXES = new Set(CLS.map(x => x[1]));
+    const CLS = [['dg-title', 'titre', 'Le titre'], ['dg-subtitle', 'sous-titre', 'Le sous-titre'], ['dg-legend', 'legende', 'La légende'], ['dg-src', 'source', 'La source'], ['dg-fnote', 'note', 'La note'], ['dg-grpkey', 'groupes', 'Les groupes'], ['dg-bg', 'page', 'Le fond de la page']], FIXES = new Set(CLS.map(x => x[1]));
     const SHAPE = new Set(['rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'image', 'text']);
     const FMAX = 1500; // au-delà, les formes sans nom ne sont plus des morceaux
     const NAMES = {rect: 'Rectangle', circle: 'Rond', ellipse: 'Ovale', line: 'Trait', polyline: 'Trait', polygon: 'Forme', path: 'Forme', image: 'Image', text: 'Texte'};
@@ -241,14 +241,22 @@
     /* ═════════ Redessiner ═════════ */
     /** la place d'une image posée sur un morceau : sa boîte, plus ce qui dépasse (m : part de la taille ; un trait tout plat a quand même une épaisseur) */
     const around = (b, m) => { const w = Math.max(b.w, 4, b.h * .02), h = Math.max(b.h, 4, b.w * .02), mw = m * w, mh = m * h; return {x: b.x + b.w / 2 - w / 2 - mw, y: b.y + b.h / 2 - h / 2 - mh, w: w + 2 * mw, h: h + 2 * mh}; };
+    /** avant de réécrire un texte : sa case (la plus petite forme de son morceau qui le contenait en entier, sinon le dessin) → la fonction qui, une fois réécrit, le rétrécit s'il en sort */
+    function fitter(t, p, env) {
+        const at = env.at(), fs0 = env.fs(t), b0 = boxOf(t, at.get(t) || ID, fs0); if (!b0 || !(b0.w > 0)) return null; const inside = (b, c, e = 1.5) => b.x >= c.x - e && b.y >= c.y - e && b.x + b.w <= c.x + c.w + e && b.y + b.h <= c.y + c.h + e; let c = null;
+        const go = k => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; if (/^(rect|circle|ellipse|path|polygon)$/.test(k.tag)) { const b = boxOf(k, at.get(k) || ID); if (b && inside(b0, b) && (!c || b.w * b.h < c.w * c.h)) c = b; } k.kids.forEach(go); }; let top = p; while (top.up) top = top.up; go(top.node);
+        const own = !!c; c = c || env.view; if (!c || !inside(b0, c, 4)) return null; const left = Math.max(0, b0.x - c.x), right = Math.max(0, c.x + c.w - b0.x - b0.w), pad = Math.min(left, right, own ? c.w * .06 : 8), an = get(t, 'text-anchor');
+        return () => { const b = boxOf(t, at.get(t) || ID, fs0); if (!b) return; const L = c.x + pad, R = c.x + c.w - pad, room = an === 'middle' ? 2 * Math.min(b.x + b.w / 2 - L, R - b.x - b.w / 2) : an === 'end' ? b.x + b.w - L : R - b.x, k = Math.max(.35, Math.min(1, room / Math.max(1, b.w), own ? (c.h * .96) / Math.max(1, b.h) : 1)); if (!(k < .985)) return;
+            set(t, 'font-size', String(r3(fs0 * k))); nodes(t).forEach(x => { if (num(get(x, 'dy'))) set(x, 'dy', String(r3(num(get(x, 'dy')) * k))); if (get(x, 'font-size')) set(x, 'font-size', String(r3(num(get(x, 'font-size')) * k))); }); };
+    }
     let seq = 0;
     function retouch(p, ch, env) {
         const n = p.node, at = p.parent.kids.indexOf(n); if (at < 0) return;
         if (ch.h) { p.parent.kids.splice(at, 1); return; }
         const texts = textsIn(n);
-        if (ch.t !== undefined && texts.length) { const T = Array.isArray(ch.t) ? ch.t : [ch.t]; T.forEach((s, i) => { const t = texts[i]; if (!t || typeof s !== 'string' || (ch.w?.[i] && ch.w[i] !== hash(linesOf(t)))) return; const L = s.split('\n'), keep = nodes(t).filter(k => k.tag === 'title'), inPath = nodes(t).find(k => k.tag === 'textPath'); if (inPath) { inPath.kids = [esc(s.replace(/\n/g, ' '))]; return; }
+        if (ch.t !== undefined && texts.length) { const T = Array.isArray(ch.t) ? ch.t : [ch.t]; T.forEach((s, i) => { const t = texts[i]; if (!t || typeof s !== 'string' || (ch.w?.[i] && ch.w[i] !== hash(linesOf(t)))) return; const fit = ch.ts === undefined ? fitter(t, p, env) : null; if (get(t, 'textLength') !== null) { t.at?.delete('textLength'); t.at?.delete('lengthAdjust'); } const L = s.split('\n'), keep = nodes(t).filter(k => k.tag === 'title'), inPath = nodes(t).find(k => k.tag === 'textPath'); if (inPath) { inPath.kids = [esc(s.replace(/\n/g, ' '))]; return; }
             const old = nodes(t).filter(k => k.tag === 'tspan'), x = get(t, 'x') ?? get(old[0] || t, 'x') ?? '0', dy = (() => { const d = old.slice(1).map(k => num(get(k, 'dy'))).find(v => v > 0); return d || num(get(t, 'font-size'), 12) * 1.2; })();
-            t.kids = [...keep, ...(L.length > 1 ? L.map((l, j) => el('tspan', {x, dy: j ? String(r3(dy)) : '0'}, [esc(l) || ' '])) : [esc(s)])]; if (old.length && get(old[0], 'y') !== null && get(t, 'y') === null) set(t, 'y', get(old[0], 'y')); }); }
+            t.kids = [...keep, ...(L.length > 1 ? L.map((l, j) => el('tspan', {x, dy: j ? String(r3(dy)) : '0'}, [esc(l) || ' '])) : [esc(s)])]; if (old.length && get(old[0], 'y') !== null && get(t, 'y') === null) set(t, 'y', get(old[0], 'y')); fit?.(); }); }
         if (ch.c) { const main = mainColor(n, env.grads);
             const map = v => { const id = gradId(v), g = id && env.grads.get(id); if (g) { const nid = `${id}r${(++seq).toString(36)}`, k = clone(g); set(k, 'id', nid); nodes(k).forEach(s => { const c = hex6(get(s, 'stop-color')); if (c) set(s, 'stop-color', recolorOf(c, main, ch.c)); }); env.defs.push(k); return `url(#${nid})`; } const c = hex6(v); return c ? recolorOf(c, main, ch.c) : v; };
             const memo = new Map(), one = v => { if (!memo.has(v)) memo.set(v, map(v)); return memo.get(v); }, only = !!texts.length && isText(n);
@@ -271,10 +279,16 @@
         const wrap = tr.length || ch.op !== undefined ? el('g', {'data-rd': '1', ...(tr.length ? {transform: tr.join(' ')} : {}), ...(ch.op !== undefined ? {opacity: String(ch.op)} : {})}, [body]) : body;
         p.parent.kids[at] = wrap; if (ch.z) { p.parent.kids.splice(at, 1); if (ch.z > 0) p.parent.kids.push(wrap); else { const first = p.parent.kids.findIndex(k => typeof k !== 'string' && !SKIP.has(k.tag) && !/(^| )dg-bg( |$)/.test(get(k, 'class') || '') && get(k, 'data-pc') !== 'fond'); p.parent.kids.splice(first < 0 ? p.parent.kids.length : first, 0, wrap); } }
     }
+    /** au besoin seulement : où est chaque nœud (matrice), sa taille de texte héritée, et le cadre du dessin */
+    function places(top) {
+        let at = null, fs = null; const go = (n, m, f) => nodes(n).forEach(k => { const f2 = num(get(k, 'font-size'), f); at.set(k, m); fs.set(k, f2); go(k, get(k, 'transform') ? mul(m, matrixOf(get(k, 'transform'))) : m, f2); }), init = () => { if (!at) { at = new Map(); fs = new Map(); go(top, ID, 12); } };
+        const s = nodes(top).find(k => k.tag === 'svg'), v = String((s && get(s, 'viewBox')) || '').trim().split(/[\s,]+/).map(Number), w = num(s && get(s, 'width')), h = num(s && get(s, 'height'));
+        return {at: () => (init(), at), fs: n => (init(), fs.get(n) || 12), view: v.length === 4 && v.every(Number.isFinite) && v[2] > 0 ? {x: v[0], y: v[1], w: v[2], h: v[3]} : w > 0 && h > 0 ? {x: 0, y: 0, w, h} : null};
+    }
     /** le dessin avec ses retouches ; sans retouche (ou si le dessin n'est pas lisible) : le même, à l'octet près ; pieces : une liste vide à remplir → chaque morceau porte sa clé (data-rk) pour l'écran */
     function apply(svg, rd, {pieces: list = null, noms = {}, W = 0} = {}) {
         const R0 = clean(rd) || (list ? {m: {}} : null); if (!R0) return svg; const top = parse(svg); if (!top) return svg;
-        const L = find(top); if (list) { list.push(...listOf(L, noms)); L.forEach(p => set(p.node, 'data-rk', p.key)); } const env = {grads: gradients(top), defs: [], k: W > 0 && R0.W > 0 ? W / R0.W : 1}, all = {}; Object.entries(R0.m).forEach(([k, v]) => { if (k.endsWith(':*')) all[k.slice(0, -2)] = v; }); seq = 0; let n = 0;
+        const L = find(top); if (list) { list.push(...listOf(L, noms)); L.forEach(p => set(p.node, 'data-rk', p.key)); } const env = {grads: gradients(top), defs: [], k: W > 0 && R0.W > 0 ? W / R0.W : 1, ...places(top)}, all = {}; Object.entries(R0.m).forEach(([k, v]) => { if (k.endsWith(':*')) all[k.slice(0, -2)] = v; }); seq = 0; let n = 0;
         // les morceaux du dedans d'abord : le dehors est ensuite déplacé avec eux
         for (const p of L.slice().reverse()) { const a = all[p.role], b = R0.m[p.key]; if (!a && !b) continue; n++; try { retouch(p, {...(a || {}), ...(b || {})}, env); } catch (e) { root.console?.error?.(e); } }
         if (!n) return list ? str(top) : svg; if (env.defs.length) { const s = nodes(top).find(k => k.tag === 'svg'); s.kids.unshift(el('defs', {}, env.defs)); }
@@ -311,7 +325,7 @@
         const out = L.map(p => one(p.key, p.name, under(p))).filter(Boolean);
         // ce qui n'est pas un morceau à part (ou qui dépasse le nombre de blocs) : tout le reste, en un seul bloc, juste au-dessus du fond
         L.forEach(p => { const i = p.parent.kids.indexOf(p.node); if (i >= 0) p.parent.kids.splice(i, 1); }); const rest = one('reste', i18n('Le reste du dessin'), el('g', {}, root0.kids.filter(k => typeof k !== 'string')), 0);
-        if (rest) out.splice(out[0]?.key === 'fond' ? 1 : 0, 0, rest); return out;
+        if (rest) out.splice(out[0]?.key === 'page' ? 1 : 0, 0, rest); return out;
     }
     /** un seul morceau dans son propre SVG, avec de la place autour (m : part de sa taille) : à redessiner, puis à reposer au même endroit ({href, fit: 'fill', m}) */
     function lift(svg, key, m = .25) {

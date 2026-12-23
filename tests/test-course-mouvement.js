@@ -122,6 +122,11 @@ const place = (svg, k) => { const i = svg.indexOf(`data-course-place="${k}"`); r
         assert.deepEqual(J(P.map(x => [x.t.key, x.kind])), [['montage-new', 'video'], ['layout', 'svg'], ['keynote', 'image'], ['sheet', 'rows'], ['retouch', 'image']]);
         const r = S.rowsOf(race()); assert.equal(r.length, 16); assert.deepEqual(J(r[1]), ['MAZAUD', '1800', '10']);
     });
+    await t('18. dans le Studio d’animation, une course est relue sans les vivants ; un ancien ⏩, comme avant', async () => {
+        const e = app(true, ['heritage-anim-render.js']), seen = []; e.diagramsInternals = {resolveLive: async (s, ro) => { seen.push([s.kind, !!ro?.share]); return {...s, rows: s.rows.filter(r => !ro?.share || r.name !== 'DURAND')}; }}; // DURAND : « vivant », montré à l'écran seulement
+        const past = race(); delete past.o.course; delete past.o.motion; const st = await e.animRender.prepare({id: 'a', type: 'diagram', dur: 3, spec: race()}, 640, 360), sp = await e.animRender.prepare({id: 'b', type: 'diagram', dur: 3, spec: past}, 640, 360);
+        assert.deepEqual(seen, [['barrace', true], ['barrace', false]]); const last = e.diagramRender.svg(st.time.at(1840)); assert.match(last, /MAZAUD/); assert.doesNotMatch(last, /DURAND/); assert.match(e.diagramRender.svg(sp.time.at(1840)), /DURAND/);
+    });
     let PK = null;
     await t('19. la page à manipuler : le lecteur redonne chaque image, glisse entre deux, rien d’extérieur', async () => {
         for (const kind of CM.KINDS) { const s = {...J(ext.course.sample(kind === 'bubblemove' ? 'barrace' : kind)), kind}; if (kind === 'bubblemove') { Object.assign(s, J(R.KINDS.bubblemove.sample())); s.o = {...s.o, course: {sources: []}, motion: {dur: 10}}; }

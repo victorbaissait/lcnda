@@ -662,6 +662,7 @@
 
     /* ═════════ ④ Mes trésors ═════════ */
     let vSel = 0;
+    const manageHere = () => { const ws = A().$('#workspace'); if (ws?.querySelector('[data-tm-manage]')) return manage(ws); }; // jamais par-dessus un autre écran
     async function manage(ws, selId = vSel) {
         const l = M().list(), Tt = T(), ro = RO();
         const fi = window.LCNDA_SIDEGROUPS?.instances?.tresors?.prefs?.();
@@ -686,12 +687,12 @@
             if (b.dataset.tmMopen) return ext.tresors.open(M().keyOf(id));
             if (b.dataset.tmMver) { vSel = id; return manage(ws, id); }
             if (b.dataset.tmMfile) return exportFile(id);
-            if (b.dataset.tmMdup) { const dr = draftFrom(M().keyOf(id)); const it = await createItem(dr, i18n('Créé à partir de « {name} »', {name: M().byId(id).name})); A().undoToast?.(i18n('« {name} » dupliqué.', {name: it.name}), {undo: async () => { await M().remove(it.id, {after: () => manage(ws)}); }}); return manage(ws, it.id); }
-            if (b.dataset.tmMdel) return M().remove(id, {after: () => manage(A().$('#workspace'))});
+            if (b.dataset.tmMdup) { const dr = draftFrom(M().keyOf(id)); const it = await createItem(dr, i18n('Créé à partir de « {name} »', {name: M().byId(id).name})); A().undoToast?.(i18n('« {name} » dupliqué.', {name: it.name}), {undo: async () => { await M().remove(it.id, {after: manageHere}); }}); return manage(ws, it.id); }
+            if (b.dataset.tmMdel) return M().remove(id, {after: manageHere});
             if (b.dataset.tmMren) { const r = b.closest('[data-tm-row]'), nameEl = r.querySelector('[data-tm-rname]'), it = M().byId(id);
                 nameEl.outerHTML = `<input type="text" class="tm-rinput" data-tm-rin value="${esc(it.name)}" maxlength="120" aria-label="${esc(i18n('Nouveau nom'))}">`;
                 const inp = r.querySelector('[data-tm-rin]'); inp.focus(); inp.select();
-                const done = async ok => { if (inp.dataset.done) return; inp.dataset.done = '1'; const v = inp.value.trim(); if (ok && v && v !== it.name) { const before = it.name; await M().save({...it, name: v}, {label: i18n('Renommé'), session: 'r' + Date.now().toString(36)}); A().undoToast?.(i18n('Renommé en « {name} ».', {name: v}), {undo: async () => { await M().save({...M().byId(id), name: before}, {label: i18n('↶ Nom remis'), session: 'r' + Date.now().toString(36)}); manage(A().$('#workspace')); }}); } manage(A().$('#workspace')); };
+                const done = async ok => { if (inp.dataset.done) return; inp.dataset.done = '1'; const v = inp.value.trim(); if (ok && v && v !== it.name) { const before = it.name; await M().save({...it, name: v}, {label: i18n('Renommé'), session: 'r' + Date.now().toString(36)}); A().undoToast?.(i18n('Renommé en « {name} ».', {name: v}), {undo: async () => { await M().save({...M().byId(id), name: before}, {label: i18n('↶ Nom remis'), session: 'r' + Date.now().toString(36)}); manageHere(); }}); } manageHere(); };
                 inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); done(true); } if (ev.key === 'Escape') done(false); });
                 inp.addEventListener('blur', () => done(true));
             }

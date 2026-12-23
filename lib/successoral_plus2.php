@@ -1306,8 +1306,10 @@ function succ_p2_archive_file(PDO $pdo, array $d): array
     if ($pw !== '') {
         if (!function_exists('vault_encrypt_file')) { require_once __DIR__ . '/heritage_more.php'; }
         $path = succ_archive_dir() . '/' . $r['token']; $tmp = $path . '.chiffre';
-        vault_encrypt_file($path, $tmp, $pw, ['kind' => 'lcnda-succ', 'number' => $number]); // l'en-tête (lisible sans le mot de passe) : le numéro du dossier seulement, jamais le nom du défunt
-        @unlink($path); rename($tmp, $path);
+        try {
+            vault_encrypt_file($path, $tmp, $pw, ['kind' => 'lcnda-succ', 'number' => $number]); // l'en-tête (lisible sans le mot de passe) : le numéro du dossier seulement, jamais le nom du défunt
+            if (!@rename($tmp, $path)) { throw new RuntimeException('Le fichier d’archive n’a pas pu être écrit en entier (disque plein ?) : rien n’est retiré, le dossier est toujours là.'); }
+        } catch (Throwable $e) { @unlink($tmp); @unlink($path); throw $e; } // ni moitié de fichier, ni copie en clair laissée là
         $r['encrypted'] = true;
     }
     succ_p2_access($pdo, 'export', $id, 'succ_archive|' . ($pw !== '' ? 'enc' : 'plain'));

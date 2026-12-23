@@ -351,7 +351,7 @@
             const t = u.match(/\/tree\/person\/(?:details\/|about\/)?([A-Z0-9]{4}-[A-Z0-9]{3,4})\b/i); if (t) { out.fsId = t[1].toUpperCase(); out.site = 'fs_tree'; }
             const a = u.match(/\/ark:\/61903\/([0-9]:[0-9]:[A-Z0-9-]+)/i); if (a) out.fsArk = a[1];
         } else if (/(^|\.)wikitree\.com$/.test(host)) {
-            out.site = 'wikitree'; const m = u.match(/\/wiki\/([^/?#]+-\d{1,9})/); if (m) out.wikitreeId = decodeURIComponent(m[1]).replace(/_/g, ' ');
+            out.site = 'wikitree'; const m = u.match(/\/wiki\/([^/?#]+-\d{1,9})/); if (m) { let id = m[1]; try { id = decodeURIComponent(id); } catch (_) { /* un « % » seul : tel quel */ } out.wikitreeId = id.replace(/_/g, ' '); }
         } else if (/(^|\.)fichierorigine\.com$/.test(host)) {
             out.site = 'fichier_origine'; const m = u.match(/[?&]numero=(\d{1,7})/); if (m) out.numero = m[1];
         } else if (/(^|\.)castlegarden\.org$/.test(host)) out.site = 'castle_garden';

@@ -3,7 +3,8 @@
  *  - des attentes sur ce qui est dessiné (calm), pas des temps fixes ;
  *  - une page tuée par le système (mémoire pleine) n'est pas un échec : on en rouvre une, avec les mêmes réglages, et l'étape recommence ;
  *  - chaque étape note ses échecs et la suite continue ;
- *  - PARCELLE_FAIT=<fichier> : les étapes réussies y sont notées et ne sont pas refaites la fois suivante (l'essai peut se finir en plusieurs fois ; effacer le fichier après un changement).
+ *  - PARCELLE_FAIT=<fichier> : les étapes réussies y sont notées et ne sont pas refaites la fois suivante (l'essai peut se finir en plusieurs fois ; effacer le fichier après un changement) ;
+ *    {always: true} : une étape jamais notée (« erreurs » : celles des étapes de cette fois-ci).
  * const N = await require('./inc-parcelle-nav')({pw, base, shots, prefix, from, bye}) → {t, page, step, ok, eq, near, fits, done} (from : vérifications déjà faites ; bye : ce qu'il faut fermer si le temps est dépassé) */
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path');
@@ -60,7 +61,7 @@ module.exports = async ({pw, base, shots = '', prefix = '', from = 0, bye = () =
         return {large: e.scrollWidth - e.clientWidth, gauche: Math.round(b.left), droite: Math.round(b.right), ecran: innerWidth, out, over}; }, sel);
         ok(r.large <= 1 && r.gauche >= 0 && r.droite <= r.ecran + 1 && !r.out.length && !r.over.length, `${what} : tient en largeur ${show(r)}`); };
     const FAIT = process.env.PARCELLE_FAIT || '', past = new Set(FAIT && fs.existsSync(FAIT) ? fs.readFileSync(FAIT, 'utf8').split('\n').filter(Boolean) : []); let old = 0;
-    const step = async (name, f) => { const key = where() + name; if (past.has(key)) { old++; return; } for (let go = 1; ; go++) { const at = fails.length; try { if (!t.page) await t.revive(); await t.be(); await f(); if (FAIT && fails.length === at) fs.appendFileSync(FAIT, key + '\n'); return; } catch (e) { if (!CRASH.test(e.message) || go > 4) return bad(`${where()}${name} : ${first(e)}`); fails.length = at; console.log(`  – ${where()}${name} : page arrêtée par la machine, on recommence`); for (let k = 0; k < 4; k++) { try { await t.revive(); break; } catch (_) { await new Promise(r => setTimeout(r, 4000)); } } } } };
+    const step = async (name, f, {always = false} = {}) => { const key = where() + name; if (always ? !t.page : past.has(key)) { old += always ? 0 : 1; return; } for (let go = 1; ; go++) { const at = fails.length; try { if (!t.page) await t.revive(); await t.be(); await f(); if (FAIT && !always && fails.length === at) fs.appendFileSync(FAIT, key + '\n'); return; } catch (e) { if (!CRASH.test(e.message) || go > 4) return bad(`${where()}${name} : ${first(e)}`); fails.length = at; console.log(`  – ${where()}${name} : page arrêtée par la machine, on recommence`); for (let k = 0; k < 4; k++) { try { await t.revive(); break; } catch (_) { await new Promise(r => setTimeout(r, 4000)); } } } } };
     const done = async () => { console.log(fails.length ? `  ✗ ${fails.length} échec(s) sur ${n} vérifications` : `  ✓ navigateur : ${n} vérifications en tout${old ? ` (et ${old} étapes déjà réussies avant)` : ''}`); if (fails.length) process.exitCode = 1; await browser.close().catch(() => {}); };
     return {t, page, step, ok, eq, near, fits, done, BLOCK};
 };

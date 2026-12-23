@@ -106,7 +106,8 @@ function i18n_fr_agree(string $s, array $vars): string
  *  slovène (sl) : one (1, 101…) | two (2, 102…) | few (3, 4, 103, 104… et les nombres à virgule) | other (0, 5 et plus) —
  *  lituanien (lt) : one (1, 21, 31… sauf 11) | few (2–9, 22–29… sauf 12–19) | many (les nombres à virgule ; dans le
  *  dictionnaire = la forme other) | other (0, 10–20, 30…) ;
- *  letton (lv) : zero (0, 10–20, 30…) | one (1, 21… sauf 11) | other (le reste, et les nombres à virgule) ;
+ *  letton (lv) : zero (0, 10–20, 30…) | one (1, 21… sauf 11) | other (le reste) ;
+ *  croate et letton, nombres à virgule : la partie après la virgule décide (10,1 → one) ;
  *  islandais (is) : one (1, 21, 31, 101… sauf 11, 111… ; à virgule : 0,1, 1,1… quand la partie après la virgule finit par 1
  *  sauf 11) | other (0, 2–20, 111… et 1,5) ;
  *  maltais (mt, CLDR 42 et plus) : one (1) | two (2) | few (0, 3–10, 103–110…) | many (11–19, 111–119…) | other (20–102,
@@ -149,7 +150,15 @@ function i18n_plural_cat(string $lang, float $n): ?string
         $k = $dot === false ? (int) $s : (int) substr($s, $dot + 1); // nombre entier, sinon la partie après la virgule
         return ($k % 10 === 1 && $k % 100 !== 11) ? 'one' : 'other';
     }
-    if (floor($n) != $n) { return ['sl' => 'few', 'lt' => 'many', 'lv' => 'other'][$lang] ?? 'other'; }
+    if (floor($n) != $n) {
+        if ($lang === 'sl') { return 'few'; }
+        if ($lang === 'lt') { return 'many'; }
+        // croate et letton : c'est la partie après la virgule qui décide (10,1 comme 1 ; 1,2 comme 2 en croate)
+        $dec = substr(strrchr(rtrim(sprintf('%.6F', $n), '0'), '.'), 1); $f = (int) $dec; $f10 = $f % 10; $f100 = $f % 100;
+        if ($lang === 'hr') { return $f10 === 1 && $f100 !== 11 ? 'one' : ($f10 >= 2 && $f10 <= 4 && ($f100 < 12 || $f100 > 14) ? 'few' : 'other'); }
+        if (strlen($dec) === 2 && $f100 >= 11 && $f100 <= 19) { return 'zero'; }
+        return $f10 === 1 ? 'one' : 'other';
+    }
     $m10 = fmod($n, 10.0); $m100 = fmod($n, 100.0);
     if ($lang === 'lt') {
         if ($m100 >= 11.0 && $m100 <= 19.0) { return 'other'; }

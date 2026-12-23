@@ -25,7 +25,7 @@ Un village : clochers et toits ¦ A village: steeples and roofs ¦ Un pueblo: ca
 Des usines ¦ Factories ¦ Fábricas ¦ Fabriken ¦ Fabbriche ¦ Fábricas ¦ Fabryki ¦ Fabrieken
 Des phares ¦ Lighthouses ¦ Faros ¦ Leuchttürme ¦ Fari ¦ Faróis ¦ Latarnie morskie ¦ Vuurtorens
 Larges ¦ Wide ¦ Anchas ¦ Breit ¦ Larghe ¦ Largas ¦ Szerokie ¦ Breed
-Fines ¦ Narrow ¦ Finas ¦ Schmal ¦ Sottili ¦ Finas ¦ Wąskie ¦ Smal
+Étroites ¦ Narrow ¦ Estrechas ¦ Schmal ¦ Strette ¦ Estreitas ¦ Wąskie ¦ Smal
 Quelqu’un derrière chaque vitre ¦ Someone behind each window pane ¦ Alguien detrás de cada cristal ¦ Jemand hinter jeder Scheibe ¦ Qualcuno dietro ogni vetro ¦ Alguém atrás de cada vidro ¦ Ktoś za każdą szybą ¦ Iemand achter elk raam
 Une couleur par tour ¦ One colour per tower ¦ Un color por torre ¦ Eine Farbe pro Turm ¦ Un colore per torre ¦ Uma cor por torre ¦ Jeden kolor na wieżę ¦ Eén kleur per toren
 Le soir ¦ The evening ¦ El atardecer ¦ Der Abend ¦ La sera ¦ O fim do dia ¦ Wieczór ¦ De avond
@@ -91,7 +91,8 @@ Enfant du ménage ¦ Child of the household ¦ Hijo del hogar ¦ Kind des Hausha
 Marié dans le ménage ¦ Married in the household ¦ Casado en el hogar ¦ Verheiratet im Haushalt ¦ Sposato nella famiglia ¦ Casado no lar ¦ Małżonek w rodzinie ¦ Gehuwd in het huishouden
 Les ménages (une pièce par ligne) ¦ The households (one room per row) ¦ Los hogares (una habitación por fila) ¦ Die Haushalte (ein Zimmer pro Zeile) ¦ Le famiglie (una stanza per riga) ¦ Os lares (um quarto por linha) ¦ Rodziny (jeden pokój w wierszu) ¦ De huishoudens (één kamer per regel)
 Étage (1 : les plus anciens) ¦ Floor (1: the oldest) ¦ Piso (1: los más antiguos) ¦ Stockwerk (1: die Ältesten) ¦ Piano (1: i più antichi) ¦ Andar (1: os mais antigos) ¦ Piętro (1: najstarsi) ¦ Verdieping (1: de oudsten)
-Les prénoms sous les pièces ¦ The first names under the rooms ¦ Los nombres bajo las habitaciones ¦ Die Vornamen unter den Zimmern ¦ I nomi sotto le stanze ¦ Os nomes por baixo dos quartos ¦ Imiona pod pokojami ¦ De voornamen onder de kamers
+Les noms sous les pièces ¦ The names under the rooms ¦ Los nombres debajo de las habitaciones ¦ Die Namen unter den Zimmern ¦ I nomi sotto le stanze ¦ Os nomes por baixo das divisões ¦ Imiona i nazwiska pod pokojami ¦ De namen onder de kamers
+Écrit sous les pièces ¦ Written under the rooms ¦ Escrito debajo de las habitaciones ¦ Unter den Zimmern steht ¦ Scritto sotto le stanze ¦ Escrito por baixo das divisões ¦ Napis pod pokojami ¦ Onder de kamers geschreven
 Les plus anciens en haut ¦ The oldest at the top ¦ Los más antiguos arriba ¦ Die Ältesten oben ¦ I più antichi in alto ¦ Os mais antigos em cima ¦ Najstarsi na górze ¦ De oudsten bovenaan
 Il neige ¦ It is snowing ¦ Está nevando ¦ Es schneit ¦ Nevica ¦ Está a nevar ¦ Pada śnieg ¦ Het sneeuwt
 Un immeuble de ville ¦ A town building ¦ Un edificio de ciudad ¦ Ein Stadthaus ¦ Un palazzo di città ¦ Um prédio de cidade ¦ Miejska kamienica ¦ Een stadsgebouw
@@ -193,7 +194,7 @@ Les wagons ¦ The carriages ¦ Los vagones ¦ Die Wagen ¦ I vagoni ¦ As carrua
 Les noms sur les wagons ¦ The names on the carriages ¦ Los nombres en los vagones ¦ Die Namen auf den Wagen ¦ I nomi sui vagoni ¦ Os nomes nas carruagens ¦ Imiona na wagonach ¦ De namen op de wagons
 Les noms au-dessus ¦ The names above ¦ Los nombres de encima ¦ Die Namen darüber ¦ I nomi sopra ¦ Os nomes por cima ¦ Imiona nad wagonami ¦ De namen erboven
 La locomotive ¦ The engine ¦ La locomotora ¦ Die Lokomotive ¦ La locomotiva ¦ A locomotiva ¦ Lokomotywa ¦ De locomotief
-La plaque ¦ The nameplate ¦ La placa ¦ Das Schild ¦ La targa ¦ A placa ¦ Tabliczka ¦ De naamplaat
+La plaque des parents ¦ The parents’ nameplate ¦ La placa de los padres ¦ Das Schild der Eltern ¦ La targa dei genitori ¦ A placa dos pais ¦ Tabliczka rodziców ¦ Het naambord van de ouders
 Le tender ¦ The tender ¦ El ténder ¦ Der Tender ¦ Il tender ¦ O tênder ¦ Tender ¦ De tender
 La fumée ¦ The smoke ¦ El humo ¦ Der Rauch ¦ Il fumo ¦ O fumo ¦ Dym ¦ De rook
 Le quai de la gare ¦ The station platform ¦ El andén de la estación ¦ Der Bahnsteig ¦ Il marciapiede della stazione ¦ A plataforma da estação ¦ Peron ¦ Het perron
@@ -407,6 +408,7 @@ Une étoile ¦ A star ¦ Una estrella ¦ Ein Stern ¦ Una stella ¦ Uma estrela 
 Un établi ¦ A workbench ¦ Un banco de carpintero ¦ Eine Werkbank ¦ Un banco da falegname ¦ Uma bancada de carpinteiro ¦ Stół warsztatowy ¦ Een werkbank
 Des baleines qui dorment debout ¦ Whales sleeping upright ¦ Ballenas que duermen de pie ¦ Wale, die im Stehen schlafen ¦ Balene che dormono in piedi ¦ Baleias que dormem de pé ¦ Wieloryby śpiące na stojąco ¦ Walvissen die rechtop slapen
 Une passerelle de bois ¦ A wooden footbridge ¦ Una pasarela de madera ¦ Ein Holzsteg ¦ Una passerella di legno ¦ Uma passarela de madeira ¦ Drewniana kładka ¦ Een houten loopbrug
+Des pas japonais, une pierre par vie ¦ Stepping stones, one stone per life ¦ Piedras para cruzar, una por vida ¦ Trittsteine, ein Stein pro Leben ¦ Pietre per attraversare, una per ogni vita ¦ Pedras para atravessar, uma por vida ¦ Kamienie w wodzie, jeden na każde życie ¦ Stapstenen, één steen per leven
 Les poteaux et les croix de bois ¦ The wooden posts and braces ¦ Los postes y los travesaños de madera ¦ Die Holzpfosten und Streben ¦ I pali e le traverse di legno ¦ Os postes e as travessas de madeira ¦ Drewniane słupy i zastrzały ¦ De houten palen en schoren
 Couleur des fenêtres ¦ Colour of the windows ¦ Color de las ventanas ¦ Farbe der Fenster ¦ Colore delle finestre ¦ Cor das janelas ¦ Kolor okien ¦ Kleur van de ramen
 Une par tour ¦ One per tower ¦ Uno por torre ¦ Eine pro Turm ¦ Uno per torre ¦ Uma por torre ¦ Jeden na wieżę ¦ Eén per toren
@@ -427,3 +429,4 @@ Le remorqueur : les parents ¦ The tugboat: the parents ¦ El remolcador: los pa
 Le cheval et la charrette des parents ¦ The horse and the parents’ cart ¦ El caballo y la carreta de los padres ¦ Das Pferd und der Karren der Eltern ¦ Il cavallo e il carretto dei genitori ¦ O cavalo e a carroça dos pais ¦ Koń i wóz rodziców ¦ Het paard en de kar van de ouders
 La rive d’en face ¦ The far bank ¦ La orilla de enfrente ¦ Das andere Ufer ¦ La riva di fronte ¦ A margem oposta ¦ Drugi brzeg ¦ De overkant
 L’eau du canal ¦ The canal water ¦ El agua del canal ¦ Das Wasser des Kanals ¦ L’acqua del canale ¦ A água do canal ¦ Woda w kanale ¦ Het water van het kanaal
+Une enveloppe ¦ An envelope ¦ Un sobre ¦ Ein Umschlag ¦ Una busta ¦ Um envelope ¦ Koperta ¦ Een envelop

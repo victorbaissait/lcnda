@@ -378,12 +378,14 @@
             if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); const i = ed.cur; change(g2 => { M().erase(g2, i); }); return; }
             if (e.key === 'Escape' && ed.rectA >= 0) { ed.rectA = -1; ed.rectB = -1; drawBoard(); }
         }, sig);
-        document.addEventListener('keydown', e => {
-            if (!ws?.isConnected || view !== 'atelier' || !(e.ctrlKey || e.metaKey) || e.altKey) return;
-            if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-            const k = e.key.toLowerCase();
-            if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); }
-        }, sig);
+        // ⌘Z : l'atelier, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js, écouté en capture sur document) ; data-own-undo : le ⌘Z du menu aussi
+        ws.dataset.ownUndo = 'screen';
+        window.addEventListener('keydown', e => {
+            if (!ws?.isConnected || !ws.offsetParent || view !== 'atelier' || !(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+            if (!(ws.contains(e.target) || e.target === document.body) || e.target.closest('input, textarea, select, [contenteditable]')) return;
+            const k = String(e.key).toLowerCase(); if (k !== 'z' && k !== 'y') return;
+            e.preventDefault(); e.stopPropagation(); if (k === 'z' && !e.shiftKey) undo(); else redo();
+        }, {...sig, capture: true});
     }
 
     /* ── 📅 les années des ancêtres (décédés seulement) ── */

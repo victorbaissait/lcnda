@@ -39,17 +39,40 @@ return (static function (): array {
     $war = 'val(?:k(?:a|y|u|ou)|ce)';                              // válka, války, válce, válku, válkou
     $pat = '(?:z (?:otcovy|tatovy) strany|ze strany (?:otce|taty)|po (?:otci|tatovi)|od otce)';
     $mat = '(?:z (?:matciny|maminciny|maminy) strany|ze strany (?:matky|mamy|maminky)|po (?:matce|mame|mamince)|od matky)';
+    // « bez », « Kdo nemá uvedené… », « Komu chybí… », « U koho není známo… »
+    $sans = "(?:bez|(?:{$rel} )?nema(?:ji)?|(?:(?:u (?:kterych|koho)|ve kterych|komu|kterym|kde) )?(?:chybi|schazi|neni(?= (?:znam|uveden|zapsan))|nejsou(?= (?:znam|uveden|zapsan))))(?: (?:(?:znam|uveden|zapsan|vyplnen)(?:eho|e|y|a|o|ych|i)?|zadn(?:eho|e|y|ych)))?";
     $E = '\x{E000}.';                                              // un nom ou un lieu mis de côté par le moteur
+
+    // ── deux liens qui se suivent : « otec matky X », « matčin otec », « žena syna X » → un seul lien (le moteur français n'en suit qu'un : « le père de la mère de X » donnerait le père de X)
+    $uv = '(?:uv|ov(?:a|o|i|y|e|u|ou|ych|ym|ymi|em))'; $in = 'in(?:a|o|i|y|e|u|ou|ych|ym|ymi|em)?';
+    $of = ['F' => ['(?:otce|taty|tatinka)', "(?:otc|tat|tatink){$uv}"], 'M' => ['(?:matky|mamy|maminky)', "(?:matc|mam|maminc){$in}"], 'S' => ['(?:syna|synu)', "syn{$uv}"], 'D' => ['(?:dcery|dcer)', "dcer{$in}"],
+        'W' => ['(?:manzelky|zeny|manzela|muze)', "(?:(?:manzelc|zen){$in}|(?:manzel|muz){$uv})"], 'B' => ['(?:bratra|bratru|sestry|sester|sourozencu)', "(?:bratr{$uv}|sestr{$in})"], 'b' => ['(?:bratra|bratru)', "bratr{$uv}"], 's' => ['(?:sestry|sester)', "sestr{$in}"]];
+    // « Kolik má X sourozenců? » : le nom avant ce que l'on compte
+    $many = [];
+    foreach (['deti' => "d'enfants", 'sourozencu' => 'de frères et sœurs', 'bratru' => 'de frères', 'sester' => 'de sœurs', 'synu' => 'de fils', 'dcer' => 'de filles', 'vnoucat|vnuku' => 'de petits-enfants', 'vnucek' => 'de petites-filles', 'pravnoucat|pravnuku' => "d'arrière-petits-enfants",
+        'potomku' => 'de descendants', 'predku' => "d'ancêtres", 'manzelek|zen' => "d'épouses", 'manzelu|muzu' => 'de maris', 'stry(?:cu|cku)' => "d'oncles", 'tet' => 'de tantes', 'bratrancu a sestrenic|bratrancu' => 'de cousins', 'sestrenic' => 'de cousines', 'synovcu a neteri|synovcu' => 'de neveux', 'neteri' => 'de nièces', 'kmotrencu' => 'de filleuls'] as $k => $fr) {
+        $many[] = ["kolik (?:mel[aiyo]?|ma|maji) ((?:{$E} ){1,5})(?:od )?(?:{$k})", "combien {$fr} a $1"];
+    }
+    $two = [];
+    foreach ([['(?:otec|otce|otci|otcem|tata|tatinek)', ['F' => 'mon grand-père paternel', 'M' => 'mon grand-père maternel', 'W' => 'mon beau-père']],
+        ['(?:matk(?:a|u|ou)|matce|mama|maminka)', ['F' => 'ma grand-mère paternelle', 'M' => 'ma grand-mère maternelle', 'W' => 'ma belle-mère']],
+        ['rodic(?:e|u|um|i)', ['F' => 'mes grands-parents paternels', 'M' => 'mes grands-parents maternels', 'W' => 'mes beaux-parents']],
+        ['bratr(?:i|a|u|y|em|um)?', ['F' => 'mes oncles paternels', 'M' => 'mes oncles maternels', 'W' => 'mes beaux-frères']],
+        ['sest(?:ra|ry|er|ru|re|rou)', ['F' => 'mes tantes paternelles', 'M' => 'mes tantes maternelles', 'W' => 'mes belles-sœurs']],
+        ['(?:manzelk|zen)(?:a|y|u|ou)', ['S' => 'mes belles-filles', 'b' => 'mes belles-sœurs']], ['(?:manzel|muz)(?:e|a|em)?', ['D' => 'mes gendres', 's' => 'mes beaux-frères']],
+        ['det(?:i|em|mi)', ['B' => 'mes neveux et nièces']], ['syn(?:a|ove|u|em)?', ['B' => 'mes neveux']], ['dcer(?:a|y|u|ou)?', ['B' => 'mes nièces']]] as [$k, $list]) {
+        foreach ($list as $o => $fr) { [$gen, $adj] = $of[$o]; $two[] = ["(?:{$k} {$gen}|{$adj} {$k})(?= (?:od|{$E}))", preg_replace('/^m\p{L}+ /', '', $fr)]; $two[] = ["{$adj} {$k}(?= ?\\?? *$)", $fr]; }
+    }
 
     return [
     'name' => 'tchèque',
     'near' => ['sl'],
     'markers' => 'kdy kde kolik kteri ktere ktera ktery kterych kterem jaky jaci jakem jakych narodil narodila narodili narodily narozeni narozeny narozene narozena narozen zemrel zemrela zemreli zemrely umrel umrti'
         . ' ozenil ozenili vdala vdaly snatek snatku svatbe svatbu predkove predci predku predek deti manzel manzelka manzele prarodice stoleti roce rokem letech lety mezi nebo jsou jsem nejsou neni meli mely mela'
-        . ' zena zeny muzi osoby zil zila zili nejdele nejvic nejvice nejstarsi nejmladsi nejcastejsi nejcasteji prumerny prumerne veku veku pri behem krome stejny stejne stejneho zazil prozil valka valky valku valce'
-        . ' zahynul bezdetni zijici nazivu pribuzny pribuzna pribuzni vztah kmotr kmotra jmena prijmeni krestni povolani uzavreli uzavrel svobodni znovu alespon kterou jakou jejich vsichni vsechny chybi hledat mam mame sourozenci sourozence sourozencu sourozenec rekni povez neco dozil dozila dozili dnes nikdy dvakrat podruhe'
+        . ' zena zeny muzi osoby zil zila zili nejdele nejvic nejvice nejstarsi nejmladsi nejcastejsi nejcasteji prumerny prumerne veku veku behem krome stejny stejne stejneho zazil prozil valka valky valku valce'
+        . ' zahynul bezdetni zijici nazivu pribuzny pribuzna pribuzni vztah kmotr kmotra jmena prijmeni krestni povolani uzavreli uzavrel svobodni znovu alespon kterou jakou jejich vsichni vsechny chybi hledat mam sourozenci sourozence sourozencu sourozenec rekni povez neco dozil dozila dozili dnes nikdy dvakrat podruhe'
         . ' prumerne prumeru zemrele nenarodil nenarodila nenarodili nezemrel nemel nemela nemeli nemaji kolika jakeho ktereho stejnem tehoz jmenem jmenuje jmenuji delka doziti nevlastni polorodi pribuzenskem priblizne zhruba prumernou pramen pramenu prameny pramene zdroje zdroju cim nejdelsi nejvyssi nejvyssiho nejvetsi nejpocetnejsi nejbeznejsi nejdrive nejpozdeji nejstarsiho strany matciny otcovy'
-        . ' svetove svetovou kolena druheho tretiho prvniho strome uzaviraly uzavirali prumerna databazi revoluce cisarstvi dovrsenim chripku cetnik jmenoval jmenovala jmenovali zaznamy zaznam znamych neznamym nenarodily bezdetne neozenil nevdala nevdaly pracoval pracovala pochazi pochazeji pochazel pochazejici nesmyslnymi druhou zivot manzeli narozenim rocnim ' . implode(' ', array_keys($ordinals)),
+        . ' svetove svetovou kolena druheho tretiho prvniho strome stromu uzaviraly uzavirali prumerna databazi revoluce cisarstvi dovrsenim chripku cetnik jmenoval jmenovala jmenovali zaznamy zaznam znamych neznamym nenarodily bezdetne neozenil nevdala nevdaly pracoval pracovala pochazi pochazeji pochazel pochazejici nesmyslnymi druhou zivot manzeli narozenim rocnim ' . implode(' ', array_keys($ordinals)),
     'words' => [
         '' => 'se si tento toto toho tech tehdy uz jiz jeste pouze prosim ukaz ukazte zobraz zobrazte vypis vypiste najdi najdete vyhledej vyhledejte hledam hledej chci videt existuji existuje zivota svuj svoje svych sveho svym svymi'
             . ' departementu kraji okrese obci meste vesnici prijmenim',
@@ -89,12 +112,18 @@ return (static function (): array {
         'adultes' => 'dospeli dospelych dospely dospele', 'premier' => 'prvni', 'jeune' => 'mlady mlada mladi', 'paternels' => 'otcovsti otcovske', 'maternels' => 'materske matersti',
     ],
     // des mots très tchèques, mais français, italiens, polonais ou espagnols une fois sans accents (dite, mama, tata, vis, vite) : l'accent fait foi
-    'detect' => ['/(?<!\p{L})(?:dítě|dítěte|dítěti|máma|mámy|mámu|mámou|táta|táty|tátu|tátou|víš|víte)(?!\p{L})/iu' => 2, '/^\s*(?:kdo|co|čím|cim|kým|kym)\s+(?:je|byl[ao]?)\s.{1,80}\spro\s/iu' => 2],
+    'detect' => ['/(?<!\p{L})(?:dítě|dítěte|dítěti|máma|mámy|mámu|mámou|táta|táty|tátu|tátou|víš|víte)(?!\p{L})/iu' => 2, '/^\s*(?:kdo|co|čím|cim|kým|kym)\s+(?:je|byl[ao]?)\s.{1,80}\spro\s/iu' => 2,
+        '/(?<!\p{L})kolik\s+(?:let\s+by|by\s+let)(?!\p{L})/iu' => 2, '/(?<!\p{L})jak\s+star(?:ý|á|é|ší)(?!\p{L})/iu' => 3,
+        '/(?<!\p{L})(?:máme|(?:otc|bratr|syn)(?:ov(?:a|o|i|y|ě|u|ou|ých|ým)|ův)|(?:matč|sestř|dceř|manželč|maminč)in(?:a|o|i|y|ě|u|ou|ých|ým)?|často|jméno|jména|příjmení|děl[aá](?:l[aiyo]?|jí)?|než|při|(?:nej)?starší(?:ch|m|ho|mu|mi)?|mladší(?:ch|m|ho|mu|mi)?)(?!\p{L})/iu' => 1, '/(?<!\p{L})(?:kdo\s+(?:padl[aiyo]?|zahynul[aiyo]?)|mrtv[íýé])(?!\p{L})/iu' => 1, '/(?<!\p{L})\p{Lu}\p{Ll}{3,}ov(?:i|ých|ým|ými)(?!\p{L})/u' => 1], // « Durandovi z Lille »
     'rules' => static fn(string $Y, string $N, string $months): array => [
         ["{$who}(?:se )?(?:(?:narodil[aiyo]?|narozen[aeiy]?|ma|maji|slavi|mel[aiy]?) )?(?:se )?(?:narozeniny )?(?:ve? )?(?:stejny den|stejneho dne|stejnem dni|tentyz den|tyz den|tehoz dne)(?:,? (?:jako|co) ja|,? kdy jsem se narodila?(?: ja)?)(?: (?:se )?narodil[aiy]?)?|{$who}(?:ma|maji) stejne (?:datum narozeni|narozeniny) jako ja", 'qui est né le même jour que moi'],
         ['(?:ve? )?(?:stejny den|stejneho dne|tentyz den|tyz den|tehoz dne) jako', 'le même jour que'],
+        // « na začátku 18. století », « v první polovině… » : le moteur français ne garde que le siècle
+        ['(?:(?:ke?|na|od|do|ve?|kolem) )?(?:(?:samem|samotnem|samy|samotny) )?(?:konci|konce|koncem|sklonku|zaveru|zaverem|zacatku|zacatkem|pocatku|pocatkem|uprostred|prostred|prostredku|prelomu|(?:(?:prvni|druhe|druhou) )?(?:polovin(?:e|y|a|u|ou)|pulce|pulky))(?= {1,2}\x{E001})', ''],
         // mon lien avec X : « Jak jsem příbuzný s… », « Jaký je můj vztah k… », « Co je mi… »
         ['(?:jaky je |jaky mam |jake je |jaka je )?(?:muj |moje |ma |nas |nase )?(?:pribuzensky |rodinny |pokrevni )?(?:vztah|pomer|pribuzenstvi|pribuznost|pouto|spojitost|souvislost|vazba) (?:mezi mnou a|ke?|se?)(?= ' . $E . ')|(?:jak|cim) jsem (?:pribuzn[yai]|spriznen[ay]?|spojen[ay]?) (?:se?|ke?)|v jakem (?:jsem )?(?:pribuzenskem |rodinnem )?(?:vztahu|pomeru|pribuzenstvi)(?: jsem)? (?:se?|ke?)|jsem (?:nejak )?pribuzn[yai] (?:se?|ke?)|(?:co|kdo|cim|kym) (?:je mi|mi je|mi byl[a]?|byl[a]? mi)(?= ' . $E . ')', 'mon lien avec'],
+        // « Kdo žil v Lille? » (sans date) : « a vécu à » garde toutes les fiches de ce lieu, « vivait à » seulement les résidences ; « Kdo padl u Verdunu? »
+        ["(?:zil|bydlel|pobyval)[aiyo]?(?= (?:ve?|na|u) {$E} ?\?? *$)", 'a vécu'], ["padl[aiyo]?(?= (?:ve?|na|u) {$E})", 'mort'],
         // le lien entre deux personnes : « Jaké je pouto mezi X a Y? », « Jaký je vztah X k Y? », « Jak je X příbuzný s Y? », « Kým je X pro Y? »
         ['(?:jak[yae] (?:je|jsou|byl[ao]?) )?(?:pribuzensk[yae] |rodinn[yae] |pokrevni )?(?:pouto|spojitost|souvislost|pomer|svazek|vazba|vztah|pribuzenstvi|pribuznost)(?= mezi (?!mnou))', 'quel est le lien'],
         ["(?:v )?jak(?:y|e|em) (?:je |byl |ma |mel[ao]? )?(?:pribuzensk(?:y|em) |rodinn(?:y|em) |pokrevni(?:m)? )?(?:vztahu?|pomeru?|pribuzenstvi) (?:je |byl[ao]? |ma |mel[ao]? )?((?:{$E} ){1,5})(?:ke?|se?|vuci)(?= {$E})", 'quel est le lien entre $1et'],
@@ -111,15 +140,16 @@ return (static function (): array {
         ["(?:(?:ve? )?(?:kterem|jakem) rocnim obdobi|(?:ve? )?(?:ktere|jake) rocni (?:dob[eu]|obdobi)) (?:se )?(?:{$sup} )?(?:se )?(?:(?:lide|lidi|osob|osoby) )?(?:bylo )?(?:{$sup} )?(?:umir(?:a|alo|ali|aly|aji)(?: se)?|(?:zemr|umr|zahynu)(?:el[oiy]|l[oiy])|umrti)(?: {$sup})?(?: (?:lide|lidi|osob|osoby))?", 'en quelle saison y a-t-il le plus de décès'],
         ["kde se (?:{$sup} (?:(?:lide|lidi|osob|osoby|deti) )?(?:na)?rod(?:i|ilo|ili|ily)|(?:na)?rod(?:i|ilo|ili|ily) {$sup})(?: (?:lide|lidi|osob|osoby|deti))?", 'lieux de naissance les plus fréquents'],
         ["kde (?:se )?(?:{$sup} (?:(?:lide|lidi|osob|osoby) )?(?:umir(?:alo|ali|aly)|(?:zemr|umr)el[oiy])|(?:umir(?:alo|ali|aly)|(?:zemr|umr)el[oiy]) {$sup})(?: (?:lide|lidi|osob|osoby))?", 'lieux de décès les plus fréquents'],
-        ['kolik (?:mame? |znam |zname |je |ma muj strom |ma strom )?(?:znamych )?generaci(?: (?:mame?|znam|zname|je|predku))?(?: (?:v|ve) (?:(?:mem|nasem|tomto) )?(?:strome|rodokmenu|databazi))?', 'combien de générations'],
+        ['kolik (?:mame? |znam |zname |je |ma muj strom |ma strom )?(?:znamych )?generaci(?: (?:mame?|znam|zname|je|predku))?(?: (?:v|ve) (?:(?:mem|nasem|tomto) )?(?:strom[eu]|rodokmenu|databazi))?', 'combien de générations'],
         ['kolik (?:let )?by (?:dnes |dneska |ted |nyni )?(?:bylo|mel[aiyo]?)(?: let)?|jak (?:stary|stara|stari) by (?:dnes |dneska )?(?:byl[aiy]?)', 'quel âge aurait'],
         // moyennes (avant « při úmrtí » seul)
         ['prumern(?:y|eho|em) vek(?:u|em)? (?:rodicu |matek |otcu |zen |muzu )?(?:pri|v dobe) narozeni prvniho (?:ditete|potomka)|prumern(?:y|eho|em) vek(?:u|em)? prvnich rodicu', 'âge moyen au premier enfant'],
         ['prumern(?:y|eho|em) (?:snatkovy vek|vek(?:u|em)? (?:pri |v dobe )?(?:prvni(?:ho|m)? )?(?:snatku|svatby|svatbe|uzavreni snatku|uzavreni manzelstvi|vstupu do manzelstvi|novomanzelu))', 'âge moyen au mariage'],
         ['prumern(?:y|eho|em) vek(?:u|em)? (?:pri |v dobe |v okamziku )?(?:umrti|smrti|skonu|doziti)|(?:prumern(?:a|e|ou)|stredni) delk(?:a|y|u|ou) zivota|nadej(?:e|i) (?:na )?doziti|prumerne (?:se )?(?:dozivali|dozil[aiy]?)', 'âge moyen au décès'],
-        ['kolik (?:je |bylo )?mi (?:je |bylo )?let', 'quel âge a moi'],
+        ['kolik (?:je |bylo )?mi (?:je |bylo )?let', 'quel âge a moi'], ['pris(?:el|la|li|ly) na svet', 'né'],
         ["(?:ve? kolika(?: letech| rocich)?|ve? (?:jakem|kterem) veku|jak star[yaie]) {$dead}", 'à quel âge est mort'], ["(?:ve? kolika(?: letech| rocich)?|ve? (?:jakem|kterem) veku|jak star[yaie]) (?:se )?{$wed}(?: se)?", "à quel âge s'est marié"],
-        ['kolik (?:let )?(?:bylo|mel[aiyo]?|je|ma|maji)(?: let)?(?= ' . $E . ')|kolik let (?:bylo|mel[aiyo]?|je|ma|maji)|(?:v|ve) kolika(?: letech| rocich)?|(?:v|ve) (?:jakem|kterem) veku|jak (?:stary|stara|stari|stare) (?:je|byl[aiyo]?|jsou)|(?:jakeho|ktereho) veku se dozil[aiyo]?|kolika let se dozil[aiyo]?|jakeho veku', 'quel âge avait'],
+        ...$many,
+        ['kolik (?:let )?(?:bylo|mel[aiyo]?|je|ma|maji)(?: let)?(?= ' . $E . ')|kolik let (?:bylo|mel[aiyo]?|je|ma|maji)|(?:v|ve) kolika(?: letech| rocich)?|(?:v|ve) (?:jakem|kterem) veku|jak (?:stary|stara|stari|stare) (?:je|byl[aiyo]?|jsou)|(?:jakeho|ktereho) veku se dozil[aiyo]?|kolika? let (?:se dozil|zil)[aiyo]?|jakeho veku', 'quel âge avait'],
         ["(?:kdyz|v dobe,? kdy) {$dead}|(?:pri|v dobe|v okamziku|v den|ve chvili) (?:sve |jeho |jeji |jejich )?(?:smrti|umrti|skonu)", 'à sa mort'],
         ["(?:kdyz|v dobe,? kdy) (?:se )?{$wed}(?: se)?|(?:pri|v dobe|v den|v okamziku|ve chvili) (?:sve |svem |jeho |jejim |jeji |jejich |prvni |prvnim |prvniho )?(?:svatby|svatbe|snatku|uzavreni snatku|uzavreni manzelstvi)", 'à son mariage'],
         ['vek(?:u|em)? (?:umrti|smrti)', 'âge au décès'], ['median(?:u|ovy)? (?:vek|veku)', 'âge médian'],
@@ -131,18 +161,18 @@ return (static function (): array {
         ["(?:se )?{$wed} (?:se )?(?:jako )?(?:nejstarsi|nejpozdeji|v nejvyssim veku)|(?:nejstarsi|nejpozdeji) (?:se )?{$wed}|nejstarsi (?:nevest(?:a|y)|zenich(?:ove)?|novomanzel(?:e|ka)?)", "s'est marié le plus tard"],
         ['nejvetsi(?:m|ho)? (?:vekov(?:y|ym|eho) rozdil(?:em|u)?|rozdil(?:em|u)? (?:ve )?veku)(?: (?:mezi|u|v) (?:manzel(?:i|y|u)|manzelstvi|partnery|paru))?', "plus grand écart d'âge entre époux"],
         ['(?:ktera|jaka) (?:zena|matka) (?:mela|ma) nejvic(?:e)? deti', "quelle femme a eu le plus d'enfants"], ['(?:s )?nejvice? det(?:i|mi)|nejpocetnejsi(?:ch)? rodin(?:a|y|u)?|nejvetsi(?:ch)? rodin(?:a|y|u)?', "le plus d'enfants"],
-        ['(?:se )?dozil[aiyo]? (?:se )?(?:alespon |aspon |vice nez |pres )?100 let|stolet[iy](?:ch)? (?:lide|lidi|osob[ya]?|predkove|predci|predku)|stoletnici|stoletniku', 'centenaires'],
+        ['(?:(?:se )?dozil|zil)[aiyo]? (?:se )?(?:alespon |aspon |vice nez |pres )?100 let|stolet[iy](?:ch)? (?:lide|lidi|osob[ya]?|predkove|predci|predku)|stoletnici|stoletniku', 'centenaires'],
         // les propositions relatives : « které se narodily v… », « kteří zemřeli… »
         ["(?:{$rel} |kdo )?(?:se )?nenarodil[aiyo]?(?: se)?", 'pas nés'], ["(?:{$rel} |kdo )?(?:nezemrel|neumrel)[aiyo]?", 'pas morts'],
         ["{$rel} (?:se )?(?:byl[aiy]? |jsou )?(?:narodil|narozen)[aeiyo]?(?: se)?", 'nés'], ["{$rel} {$dead}", 'morts'], ["{$rel} (?:se )?(?:byl[aiy]? |jsou )?{$wed}(?: se)?", 'mariés'],
         ["{$rel} (?:byl[aiy]? |jsou )?pokrten[aeiy]?", 'baptisés'], ["{$rel} (?:byl[aiy]? |jsou )?(?:pohrben|pochovan)[aeiy]?", 'inhumés'],
         ["{$dead} (?:za|behem) {$war}", 'mort à la guerre'],
         // comptes
-        ['kolik (?:je |mam |znam |mame )?(?:tu |tam |celkem )?(?:osob|lidi|jmen)(?: je| mam| mame| celkem)?(?: (?:ve?|na) (?:(?:mem|tomto|nasem) )?(?:strome|databazi|rodokmenu))?|kolik (?:je |mam )?ve? (?:(?:mem|me) )?(?:strome|databazi|rodokmenu) (?:osob|lidi)', 'combien de personnes'],
-        ['kolik (?:je |mam |mame )?(?:tu |tam |celkem )?zvirat(?: je| mam| mame| celkem)?(?: (?:ve?|na) (?:(?:mem|me|tomto|nasem) )?(?:strome|databazi|rodokmenu))?|kolik (?:je |mam )?ve? (?:(?:mem|me) )?(?:strome|databazi|rodokmenu) zvirat', "combien d'animaux"],
+        ['kolik (?:je |mam |znam |mame )?(?:tu |tam |celkem )?(?:osob|lidi|jmen)(?: je| mam| mame| celkem)?(?: (?:ve?|na) (?:(?:mem|tomto|nasem) )?(?:strom[eu]|databazi|rodokmenu))?|kolik (?:je |mam )?ve? (?:(?:mem|me) )?(?:strom[eu]|databazi|rodokmenu) (?:osob|lidi)', 'combien de personnes'],
+        ['kolik (?:je |mam |mame )?(?:tu |tam |celkem )?zvirat(?: je| mam| mame| celkem)?(?: (?:ve?|na) (?:(?:mem|me|tomto|nasem) )?(?:strom[eu]|databazi|rodokmenu))?|kolik (?:je |mam )?ve? (?:(?:mem|me) )?(?:strom[eu]|databazi|rodokmenu) zvirat', "combien d'animaux"],
         ['kolik (?:(?:mame?|zname?) (?:znamych )?predku|(?:znamych )?predku (?:mame?|zname?))', "combien d'ancêtres ai-je"],
         ['kolik mame?|kolik(?= [^?.,]{1,60} mame?(?: ?\?|$))', 'mes'], ['mame?(?= ?\?|$)', ''], // « combien de X ai-je » n'est pas compris en français, « mes X » donne le compte
-        ['kolik', 'combien de'], ['prumern(?:y|eho|em) pocet (?:deti|potomku)', "nombre moyen d'enfants"], ['(?:cim|kym) (?:byl[aiy]?|je|jsou)(?= ' . $E . ')|(?:jake|ktere) (?:povolani|zamestnani|remeslo) (?:mel[aiy]?|ma|mela)(?= ' . $E . ')', 'quel métier avait'],
+        ['jak casto se (?:vyskytuje|objevuje|opakuje)(?: (?:krestni jmeno|jmeno|prijmeni))?|kolikrat se (?:vyskytuje|objevuje|opakuje)(?: (?:krestni jmeno|jmeno|prijmeni))?', 'combien de'], ['kolik', 'combien de'], ['prumern(?:y|eho|em) pocet (?:deti|potomku)', "nombre moyen d'enfants"], ['cim se (?:zivil[aiy]?|zivi)|co (?:delal[aiy]?|dela|delaji)(?= ' . $E . ')|jak si vydelaval[aiy]?|(?:jake|ktere) (?:bylo|je) (?:povolani|zamestnani|remeslo)(?= ' . $E . ')|(?:cim|kym) (?:byl[aiy]?|je|jsou)(?= ' . $E . ')|(?:jake|ktere) (?:povolani|zamestnani|remeslo) (?:mel[aiy]?|ma|mela)(?= ' . $E . ')', 'quel métier avait'],
         ['nejcastejsi(?:ch|m|mi|ho|mu)?|nejbeznejsi(?:ch|m|mi|ho)?|nejrozsirenejsi(?:ch|m|mi|ho)?|nejoblibenejsi(?:ch|m|mi|ho)?|nejpopularnejsi(?:ch|m|mi|ho)?|nejhojnejsi(?:ch|m|mi|ho)?', 'les plus fréquents'],
         ["(?:se )?(?:nejcasteji|nejvice|nejvic) (?:se )?(?:{$wed}|(?:uzaviral[aiyo]?|konal[aiyo]?|slavil[aiyo]?) (?:se )?(?:snatky|svatby)|svateb|snatku)|(?:uzaviral[aiyo]?|konal[aiyo]?) (?:se )?(?:nejcasteji|nejvice|nejvic) (?:svateb|snatku|svatby|snatky)|nejvic(?:e)? (?:svateb|snatku)", 'marié le plus'],
         ['nejcasteji|nejvice|nejvic', 'le plus'], ['nejstarsi(?:ho|ch|m)?', 'le plus vieux'], ['nejmladsi(?:ho|ch|m)?', 'le plus jeune'],
@@ -159,19 +189,19 @@ return (static function (): array {
         ["(?:behem|v prubehu|v dobe|po dobu|za) {$war}", 'pendant la guerre'], ['behem|v prubehu|v dobe|po dobu', 'pendant'],
         // absences
         ["(?:{$rel} |jez )?(?:nejsou|nebyl[aiyo]?|neni) (?:mezi )?(?:mymi |moji |moje |mi |nasimi |zadni |zadnym )?predk(?:y|ove|em|u)|(?:{$rel} )?nepatri mezi (?:me |moje |nase )?predky|nepredkove", 'qui ne sont pas des ancêtres'],
-        ["(?:bez|(?:{$rel} )?nema(?:ji)?|(?:u |ve )kterych chybi) (?:znameho |uvedeneho )?(?:dat(?:a|um) )?(?:umrti|smrti)|s neznamym datem (?:umrti|smrti)", 'sans date de décès'],
-        ["(?:bez|(?:{$rel} )?nema(?:ji)?|(?:u |ve )kterych chybi) (?:znameho |uvedeneho )?(?:dat(?:a|um) )?narozeni|s neznamym datem narozeni", 'sans date de naissance'],
-        ["(?:bez|(?:{$rel} )?nema(?:ji)?|(?:u |ve )kterych chybi) (?:znameho |uvedeneho )?dat(?:a|um) (?:snatku|svatby)|s neznamym datem (?:snatku|svatby)", 'sans date de mariage'],
+        ["{$sans} (?:dat(?:a|um) )?(?:umrti|smrti)|(?:s (?:neznamym|chybejicim|neuvedenym) datem|chybejici dat(?:a|um)) (?:umrti|smrti)", 'sans date de décès'],
+        ["{$sans} (?:dat(?:a|um) )?narozeni|(?:s (?:neznamym|chybejicim|neuvedenym) datem|chybejici dat(?:a|um)) narozeni", 'sans date de naissance'],
+        ["{$sans} dat(?:a|um) (?:snatku|svatby)|(?:s (?:neznamym|chybejicim|neuvedenym) datem|chybejici dat(?:a|um)) (?:snatku|svatby)", 'sans date de mariage'],
         ['dat(?:um|a) narozeni(?= ' . $E . ')', 'quand est né'], ['dat(?:um|a) (?:umrti|smrti)(?= ' . $E . ')', 'quand est mort'], ['dat(?:um|a) (?:snatku|svatby)(?= ' . $E . ')', "quand s'est marié"], ['(?:rodiste|misto narozeni)(?= ' . $E . ')', 'où est né'], ['misto (?:umrti|smrti)(?= ' . $E . ')', 'où est mort'],
         ['datum narozeni|dat(?:a|u|em) narozeni', 'date de naissance'], ['datum (?:umrti|smrti)', 'date de décès'], ['datum (?:snatku|svatby)', 'date de mariage'], ['rodiste|mist(?:o|a|e) narozeni', 'lieux de naissance'], ['(?:' . $rel . ' )?pochaz(?:i|eji|el[aiy]?|ejici(?:ch|ho|m)?)|puvodem', 'né'], ['mist(?:o|a|e) (?:umrti|smrti)', 'lieux de décès'],
-        ["(?:bez|(?:{$rel} )?nema(?:ji)?) (?:znam(?:ych|e) |uvedenych )?rodic(?:u|e)|s neznamymi rodici", 'sans parents connus'], ["(?:bez|(?:{$rel} )?nema(?:ji)?) (?:uvedeneho |zadneho |zadny )?(?:zdroj(?:e|u)?|pramen(?:e|u)?)", 'sans source'],
-        ["(?:bez|(?:{$rel} )?nema(?:ji)?) (?:znameho |uvedeneho |uvedene )?(?:povolani|zamestnani|remesla|profese)", 'sans profession'],
+        ["{$sans} rodic(?:u|e)|s neznamymi rodici", 'sans parents connus'], ["{$sans} (?:zdroj(?:e|u)?|pramen(?:e|u)?)", 'sans source'],
+        ["{$sans} (?:povolani|zamestnani|remesla|profese)", 'sans profession'],
         ["bez deti|bez potomku|bezdetn(?:i|a|e|y|ych)|(?:{$rel} |kdo )?(?:nemel[aiyo]?|nemaji|nema) (?:zadne )?deti", 'sans enfant'],
-        ["(?:{$rel} |kdo )?(?:se )?nikdy (?:se )?(?:neozenil|nezenil|nevdal|neprovdal|nevzal)[aiyo]?|(?:{$rel} |kdo )?(?:se )?(?:neozenil|nevdal|neprovdal)[aiyo]?(?: se)?|nezenat(?:y|i|ych)|neprovdan(?:a|e|ych)|nevdan(?:a|e|ych)|svobodn(?:i|y|a|e|ych)|star(?:a|e) pann(?:a|y)|star(?:y|i) mladen(?:ec|ci)|nesezdan(?:i|e|ych)", 'jamais mariés'],
+        ["(?:{$rel} |kdo )?(?:se )?nikdy (?:se )?(?:neozenil|nezenil|nevdal|neprovdal|nevzal)[aiyo]?|(?:{$rel} |kdo )?(?:se )?(?:neozenil|nevdal|neprovdal)[aiyo]?(?: se)?|nezenat(?:y|i|ych)|neprovdan(?:a|e|ych)|nevdan(?:a|e|ych)|svobodn(?:i|y|a|e|ych)|star(?:a|e) pann(?:a|y)|star(?:y|i) mladen(?:ec|ci)|nesezdan(?:i|e|ych)|(?:{$rel} |kdo )?(?:nikdy )?(?:nevstoupil[aiyo]? do (?:stavu manzelskeho|manzelstvi)|neuzavrel[aiyo]? (?:snatek|manzelstvi)|nemel[aiyo]? svatbu)", 'jamais mariés'],
         ["(?:{$rel} |kdo )?(?:se )?(?:znovu|opet|podruhe|opakovane|dvakrat|2x|vicekrat|nekolikrat) (?:se )?{$wed}|(?:se )?{$wed} (?:se )?(?:znovu|opet|podruhe|opakovane|dvakrat|vicekrat|nekolikrat)", 'remariés'],
         ["(?:se )?{$w1} (?:ci|nebo|anebo|a) (?:se )?{$w1}(?: se)?|(?:uzavrel|uzaviral)[aiyo]? (?:snatek|snatky|manzelstvi)|vstoupil[aiyo]? do (?:stavu manzelskeho|manzelstvi)|(?:mel|slavil)[aiyo]? svatbu", 'marié'],
         ["(?:{$rel} )?(?:jeste|stale|dosud|doposud) (?:ziji|zije|zijici(?:ch)?|nazivu|zivi)|(?:{$rel} )(?:ziji|jsou nazivu)|(?:ziji|zije|jsou|je) (?:jeste|stale|dosud)(?: nazivu)?|zijici(?:ch|m)?|nazivu", 'vivants'],
-        ['(?:se )?dozil[aiyo]? (?:se )?(?:veku )?' . $N . ' let', 'mort à $1 ans'], ['(?:se )?dozil[aiyo]? (?:se )?(?:veku )?(?=\x{E001})', 'mort'],
+        ['(?:se )?dozil[aiyo]? (?:se )?(?:veku )?' . $N . ' let', 'mort à $1 ans'], ['(?:se )?dozil[aiyo]? (?:se )?(?:veku )? ?(?=\x{E001})', 'mort'], ['zil[aiyo]? ' . $N . ' let', 'mort à $1 ans'],
         // âge en telle année : « Komu bylo 20 let v roce 1914? », « Kdo měl v roce 1914 dvacet let? »
         ["{$who}(?:bylo|mel[aiyo]?) {$N} (?:let|roku|roky) (?:ve? )?(?:roce |roku |r\\. )?{$Y}", 'qui avait $1 ans en $2'],
         ["{$who}(?:bylo|mel[aiyo]?) (?:ve? )?(?:roce |roku |r\\. )?{$Y} {$N} (?:let|roku|roky)|{$who}(?:ve? )?(?:roce |roku |r\\. )?{$Y} (?:bylo|mel[aiyo]?) {$N} (?:let|roku|roky)", 'qui avait $2 ans en $1'],
@@ -181,6 +211,7 @@ return (static function (): array {
         // années
         ["(?:mezi|v obdobi|v obdobi od) (?:lety |roky |rokem |roku )?{$Y} (?:a|az|do) (?:rokem |roku )?{$Y}|(?:ve? )?(?:letech|rocich) {$Y} ?(?:az|do|[-–—]) ?{$Y}|{$Y} ?[-–—] ?{$Y}", 'entre $1 et $2'],
         ["(?:ve? )?(?:letech|rocich) {$Y} (?:a|nebo) {$Y}", 'en $1 et $2'], ["od (?:roku |r\\. )?{$Y} (?:az )?do (?:roku |r\\. )?{$Y}", 'de $1 à $2'],
+        ['(?:(?:ve?|z|za) )?(?:roce|roku|rok) (i{1,3}|iv|v|vi{1,3}|ix|x|xi{1,3}|xiv)(?: (?:republiky|revoluce|republikanskeho kalendare))?', "en l'an $1"],
         ['(?:(?:ve?|ze?|behem|od|do) )?letech (\d{3})0', 'dans les années $10'],
         ["(?:nekdy |asi |snad )?(?:kolem|okolo|cca\\.?|circa|ca\\.?|asi|priblizne|zhruba|nekdy|pribl\\.) (?:ve? )?(?:roku |roce |r\\. )?{$Y}", 'vers $1'],
         ["(?:pred|do|drive nez|driv nez) (?:ve? )?(?:rokem |roku |roce |r\\. )?{$Y}", 'avant $1'], ["(?:po|pozdeji nez) (?:ve? )?(?:roce |roku |r\\. )?{$Y}", 'après $1'], ["od (?:roku |r\\. )?{$Y}", 'depuis $1'],
@@ -196,8 +227,10 @@ return (static function (): array {
         ['zemrel[aiyo]? pred (?:svym |vlastnim |jejich )?narozenim', 'mort avant sa naissance'], ['(?:nesmysln|chybn|nemozn|nesouhlasic|spatn)(?:a|i|y|ych|ymi|imi|ich) dat(?:a|y|ech)?|chyby v datech|nesrovnalosti(?: v datech)?', 'dates incohérentes'],
         ['(?:rekni|povez|vypravej|povidej|napis) (?:mi )?(?:neco )?o|co (?:vis|vime|vite) o|(?:kdo|kdoze) (?:to )?(?:je|byl[a]?)(?: to)?(?= ' . $E . ')', 'parle-moi de'],
         ['prumerne|v prumeru', 'en moyenne'], ['na (?:jeden |kazdy )?(?:manzelsky )?par|na (?:jedno |kazde )?manzelstvi|(?:jeden|kazdy) (?:manzelsky )?par|manzelsky par', 'par couple'], ['na (?:jednu |kazdou )?rodinu', 'par famille'], ['mezi (?:mymi |nasimi |mych )?(?:predky|predku)', 'parmi mes ancêtres'],
+        ['(?:m[ae]|moj[ei]|mou) (?:matk(?:a|y|u|ou)|matce|mam(?:a|y|u|e|ou)|mamink(?:a|y|u|ou)|mamince)', 'ma mère'], ['(?:muj|meho|mojeho|memu|mojemu|mem|mojem|mym) (?:ot(?:ec|ce|ci|cem|covi)|tat(?:a|y|u|ovi|ou)|tatin(?:ek|ka|ku|kem|kovi))', 'mon père'],
         ['mame?', 'mes'], ['ma(?= (?:babick|matk|mam|sestr|tet|dcer|vnuck|pravnuck|manzelk|zena|rodina|neter|kmotra|tchyn|svagrov|snach|prababick))', 'mes'],
         // parenté composée
+        ...$two,
         ['(?:nevlastni|polorodi) (?:sourozenci|sourozencu|sourozence|sourozenec|bratri a sestry)', 'demi-frères et demi-sœurs'], ['(?:nevlastni|polorod(?:y|i|eho)) brat(?:r|ra|ri|ru|ry|rem)', 'demi-frères'], ['(?:nevlastni|polorod(?:a|e)) sest(?:ra|ry|er|ru|re|rou)', 'demi-sœurs'],
         ['nevlastni (?:otec|otce|otcove)', 'beaux-pères'], ['nevlastni mat(?:ka|ky|ku|ek)', 'belles-mères'], ['nevlastni (?:syn|syna|synove|synu)|pastor(?:ek|ka|ci|ku)', 'beaux-fils'], ['nevlastni dcer(?:a|y|u)?|pastorkyn(?:e|i)', 'belles-filles'],
         ['bratr\p{L}{0,3} a sest(?:er|r\p{L}{1,3})|sest(?:er|r\p{L}{1,3}) a bratr\p{L}{0,3}|sourozen(?:ec|c(?:e|i|u|ovi|em|um|ich))', 'frères et sœurs'],
@@ -206,6 +239,7 @@ return (static function (): array {
         ['kmotr(?:i|ove|u)? a kmotr(?:y|a|icky)?|kmotr(?:a|y) a kmotr(?:i|ove)?|kmotri|kmotrove', 'parrains et marraines'],
         ["prarodic(?:e|u|um|i)? {$pat}|otcovi rodice", 'grands-parents paternels'], ["prarodic(?:e|u|um|i)? {$mat}|matcini rodice", 'grands-parents maternels'],
         ["(?:dede[ck]\\p{L}*|ded[aouy]\\p{L}{0,2}) {$pat}", 'grands-pères paternels'], ["(?:dede[ck]\\p{L}*|ded[aouy]\\p{L}{0,2}) {$mat}", 'grands-pères maternels'],
+        ['otcovsk\p{L}{1,3} ded\p{L}*', 'grands-pères paternels'], ['matersk\p{L}{1,3} ded\p{L}*', 'grands-pères maternels'], ['otcovsk\p{L}{1,3} babic\p{L}*', 'grands-mères paternelles'], ['matersk\p{L}{1,3} babic\p{L}*', 'grands-mères maternelles'],
         ["babic(?:ka|ky|ek|ku|kou|ce) {$pat}", 'grands-mères paternelles'], ["babic(?:ka|ky|ek|ku|kou|ce) {$mat}", 'grands-mères maternelles'],
         ["(?:stryc(?:e|ove|i|u|em|ek)?|otcovi bratri) {$pat}|otcuv bratr|otcovi bratri", 'oncles paternels'], ["stryc(?:e|ove|i|u|em|ek)? {$mat}|matcin bratr|matcini bratri", 'oncles maternels'],
         ["tet(?:a|y|u|e|ou)? {$pat}|otcov(?:a|y) sestr(?:a|y)", 'tantes paternelles'], ["tet(?:a|y|u|e|ou)? {$mat}|matcin(?:a|y) sestr(?:a|y)", 'tantes maternelles'],
@@ -287,6 +321,12 @@ return (static function (): array {
         $q = (string) preg_replace('/(\p{L}{4,10})\s+roku\s+(?=\d{3,4}(?!\d))/iu', '$1 ', (string) preg_replace('/(?<![\p{L}])(do|od|z|kolem|okolo|v[eě]?|p[rř]ed|po|a)\s+roku\s+(?=\d)/iu', '$1 r. ', $q)); // « v květnu roku 1950 »
         // « průměrný věk žen při sňatku » → « průměrný věk při sňatku žen »
         $q = (string) preg_replace('/(?<![\p{L}])(v[eě]k(?:u|em)?)\s+((?:\p{Ll}+\s+)?(?:[zž]en|mu[zž][uů]|p[rř]edk[uů]|osob|lid[ií]|dosp[eě]l[yý]ch))\s+((?:p[rř]i|v\s+dob[eě])\s+(?:prvn[ií]\p{L}*\s+)?\p{Ll}+)/iu', '$1 $3 $2', $q);
+        // « dědeček Sophie Durand z otcovy strany » → « dědeček z otcovy strany od Sophie Durand »
+        $q = (string) preg_replace_callback('/(?<![\p{L}])(\p{L}\p{Ll}+)((?:\s+\p{Lu}[\p{L}\'’-]*){1,5})\s+(z\s+(?:otcovy|matčiny|matciny|tátovy|tatovy|maminčiny|mamincin[y]|máminy|maminy)\s+strany|ze\s+strany\s+(?:otce|matky|táty|mámy)|po\s+(?:otci|matce))(?![\p{L}])/u',
+            static fn($m) => !$isName($m[1]) && preg_match('/^' . $kin . '/', $fold($m[1])) ? $m[1] . ' ' . $m[3] . ' od' . $m[2] : $m[0], $q);
+        // « žil déle než 70 let » → « zemřel ve věku více než 70 let »
+        $q = (string) preg_replace('/(?<![\p{L}])[zž]il[aiyo]?\s+(?:(?:d[eé]le|v[ií]ce?)\s+ne[zž]|p[rř]es|nad|alespo[nň]|aspo[nň]|nejm[eé]n[eě])\s+(?=(?:\d{1,3}|\p{L}{3,14}(?:\s+\p{L}{3,8})?)\s+(?:let|rok[uů])(?![\p{L}]))/iu', 'zemřel ve věku více než ', $q);
+        $q = (string) preg_replace('/(?<![\p{L}])[zž]il[aiyo]?\s+(?:m[eé]n[eě]|m[ií][nň]|krat[sš][ií]\s+dobu)\s+ne[zž]\s+(?=(?:\d{1,3}|\p{L}{3,14}(?:\s+\p{L}{3,8})?)\s+(?:let|rok[uů])(?![\p{L}]))/iu', 'zemřel ve věku méně než ', $q);
         // l'accent fait foi : « mámě » (datif) et « máme » (nous avons), « kmotrů » (des parrains) et « kmotru » (la marraine)
         $q = (string) preg_replace(['/(?<![\p{L}])m[aá]mě(?![\p{L}])/iu', '/(?<![\p{L}])kmotrů(?![\p{L}])/iu'], ['matce', 'kmotrove'], $q);
         // un nom de pays qui fait partie d'une tournure

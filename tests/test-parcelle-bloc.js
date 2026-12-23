@@ -128,14 +128,14 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
                 if (lay === 'none') eq(await count(`${PV} .cadb-sw`), 4, 'sans carte : la liste reste');
             });
             await step('réglages avancés', async () => { await settings(); await page.locator('.cadb-adv').scrollIntoViewIfNeeded(); await t.calm(); await fits(SET, 'réglages avancés'); await t.shot('avances'); await page.locator(`${SET} [data-part=parcels]`).scrollIntoViewIfNeeded(); await t.shot('parcelles'); });
-            await step('erreurs', async () => t.clean());
+            await step('erreurs', async () => t.clean(), {always: true});
         }
         t.as();
 
         const prep = async () => { await settings(); await setv('[data-title]', 'Ses terres'); await setv('[data-s=op]', '45'); await setv('[data-key="com:19272"] [data-m=name]', 'Les terres'); if (!(await count(`${PV} .cadb-poly[fill="#00aa55"]`))) await setv(`[data-c="p:${p1}"]`, '#00aa55'); };
         const forget = () => page.evaluate(ids => { const K = window.LCNDA_EXT.cadastreBloc; [K.KEY, K.HAND, 'genealogie-person-blocks', ...ids.flatMap(id => [K.ficheKey(id), `genealogie-person-blocks-${id}`])].forEach(k => localStorage.removeItem(k)); return K.redraw(ids[0]); }, [paul, louis]); // rien de gardé (l'étape peut recommencer)
         const px = () => page.locator(`${PV} .cadb-poly`).first().evaluate(e => { const b = e.getBBox(); return [b.x, b.width]; }), names = () => page.locator(`${PV} .ui-row-name`).allInnerTexts();
-        const blk = () => page.evaluate(() => { const s = document.querySelector('.person-page [data-pblock="parcels"]'); return [s.querySelector('h3').textContent.trim(), (s.className.match(/span-(\d+)/) || [])[1], s.querySelector('.cadb-poly')?.getAttribute('fill-opacity')]; });
+        const blk = async () => { await page.waitForSelector(`${BL} .cadb-poly`, {state: 'attached'}); return page.evaluate(() => { const s = document.querySelector('.person-page [data-pblock="parcels"]'); return [s.querySelector('h3').textContent.trim(), (s.className.match(/span-(\d+)/) || [])[1], s.querySelector('.cadb-poly')?.getAttribute('fill-opacity')]; }); };
         /** ce que l'étape « garder » laisse (refait si la page est neuve, ou si cette étape a déjà été réussie une autre fois) */
         const kept = async () => { if (await page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null')?.style?.op === 55, `genealogie-bloc-parcelles-${paul}`)) return; await forget(); await prep(); await setv('[data-width]', '6'); await keep(); };
         await step('seulement à l’écran', async () => { await t.shut(); await page.setViewportSize({width: 1280, height: 200}); await page.evaluate(id => window.LCNDA_APP.openPersonById(id), paul); await page.waitForSelector('.person-page [data-pblock="parcels"]', {state: 'attached'}); await t.calm(); await page.evaluate(() => window.LCNDA_SHEET_LAZY.show(document.querySelector('.person-page [data-pblock="parcels"]'))); await page.waitForTimeout(900);
@@ -220,7 +220,7 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
             await page.evaluate(() => { window.LCNDA_APP.state.mapCenter = null; }); await t.sheet(paul); await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', {get: () => false, configurable: true}); window.LCNDA_EXT.cadastreBloc.redraw(window.LCNDA_APP.state.currentPersonId); }); t.out.length = 0; await page.waitForTimeout(900);
             eq([await count(`${BL} image`), await count(`${BL} .cadb-poly`) > 0, await count(`${BL} .cadb-sw`), t.out.filter(u => /geopf|openstreetmap/.test(u)).length], [0, true, 4, 0], 'hors ligne : contours et liste, sans fond'); await t.shot('hors-ligne');
         });
-        await step('erreurs', async () => t.clean());
+        await step('erreurs', async () => t.clean(), {always: true});
         t.as(1280, false, 'en'); await step('anglais', async () => { await page.evaluate(() => { delete navigator.onLine; }); await t.shut(); await t.sheet(louis); await settings(louis); const en = await page.innerText('.cadb-dlg'); ok(/One map per municipality/.test(en) && /Advanced settings/.test(en), 'anglais'); const fr = en.match(/[^\n]*(Combien|Réglages|Épaisseur|Espace|Garder|Couleur|parcelle|carte)[^\n]*/i); ok(!fr, 'anglais : reste en français « ' + (fr || [''])[0] + ' »'); await setv('[name=cadb_lay][value=mine]', true); ok((await page.locator(`${SET} [data-on] option`).allTextContents()).includes('Map 1'), '« Map 1 » (une carte, pas une carte à jouer)'); await t.shot('anglais'); });
         t.as();
         /* — consultation — */
@@ -231,7 +231,7 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
             await page.locator(`${BL} [data-cadb-more]`).first().click(); await t.calm(); const M = await page.locator('button, [role=menuitem]').allTextContents(); ok(M.some(x => /Garder l’image/.test(x)) && !M.some(x => /Améliorer dans l’atelier|Ouvrir sur la grande Carte|Cartes et couleurs…/.test(x)), 'invité : l’image seulement'); await page.keyboard.press('Escape');
             await page.evaluate(() => window.LCNDA_EXT.cadastreBlocReglages.open(window.LCNDA_APP.state.currentPersonId)); await t.calm(); eq(await count('.cadb-dlg'), 0, 'invité : la fenêtre ne s’ouvre pas');
         });
-        await step('erreurs', async () => t.clean());
+        await step('erreurs', async () => t.clean(), {always: true});
         await done();
     } finally { proc.kill(); }
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => fs.rmSync(dir, {recursive: true, force: true}));

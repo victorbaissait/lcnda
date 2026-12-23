@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1739 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1742 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1001,6 +1001,18 @@ Only in the editor’s “📊 Start from data” tab, at the top: the “🎯 W
 ### What is in “⚙️ Customise +” in a chart’s editor?
 
 For all charts, in the “⚙️ Customise” tab: “🔤 Texts around the drawing” sets the title, subtitle, legend, note and source separately (text, size, colour, font, weight, alignment); “🖼 Format, note, template”: screen, 16:9, A4 landscape or portrait, square, banner, 9:16 (phone), the width, the margins, a border and the frame’s shadow; “🎨 Fixed colours, hatching, highlight”: the default colours, colours fixed by name for ALL your charts (“Men” always blue, “MAZAUD branch” always green), ▦ hatching instead of colours for the printer, one item highlighted and the rest in grey; “🔢 Numbers”: decimals, thousands separator, unit, and the numbers written on the drawing; “🏷 Legend”: at the bottom, at the top, on the right or none, its title, its order, and for a map the number of classes and how they are split; “✍️ Signature, image, watermark”: family, date, automatic source, figure number, your coat of arms or logo in a corner, a watermark; “✨ Effects”: drop shadow, hand-drawn line, old paper, black and white; “🧭 North arrow and map scale”: compass rose, star, line or bar scale; “🌐 Chart language”; “♿ Accessibility”: a description written automatically (copyable, put into the image) and a warning when a text is hard to read. Everything goes with the chart when exporting to SVG, PNG, PDF and when printing; your image stays in the chart, nothing is sent.
+
+### How do I redo the drawing of a chart to my taste?
+
+Open the chart, then the “🎨 Redo the drawing” tab. Touch a piece in the picture, or pick it from the list: its colour, text, size, position (with the mouse, a finger or the arrow keys), hide it, or put an image in its place. “All similar ones” changes every bar or every town at once, and Shift + click selects several. “⚙️ Advanced settings ▸”: rotate, outline, transparency, font, in front or behind. When the figures in your database change, your changes stay. “◧ See before” shows the original drawing, and ↺ brings it back.
+
+### Can I redraw one piece of a chart by hand, or the whole drawing?
+
+Yes: “🎨 Redo the drawing” tab → “⚙️ Redo it from scratch ▸”. “✏ Redraw this piece” opens the piece on its own in Vector drawing, and “✓ Put back in the chart” returns it to its place. When the figures change, its position and size follow, but no longer its shape. You can also open the whole drawing, in separate pieces, in Vector drawing or in the layout studio (one block per piece), in the photo editor (a single image) or as code. “💾 Keep as my template…” keeps the colours, sizes and positions for another chart, without figures or names.
+
+### If data changes or I send the chart, what happens to my changes?
+
+Nothing is lost: if a piece is no longer in the drawing (data changed, a name hidden), its change is “asleep” and comes back with it. When you export, print or share, only the changes to visible pieces go out: nothing about a hidden person. A confidential image put in place of a piece is removed from everything that leaves.
 
 ### How do I give the same style to all my diagrams?
 
@@ -4326,7 +4338,7 @@ Open the Game, choose “❌ Free-rules noughts and crosses”. Choose the grid 
 
 ### Archive box pusher: how many levels, and can I get unlimited hints?
 
-Three parts: 560 classic levels, 6,019 special rooms (part 2, 23 chapters) and 5,252 stores on the move (part 3, 19 chapters). Each chapter goes from the easiest to the hardest, in pages of 20; most have 300 levels. In part 3, after Big mixes I and II come Big mixes III (three or four mechanisms per room) and IV (four at once, harder), then The last inventory. In the game settings, “💡 Hints” offers None, 3, 5, 10 or Unlimited: the button then shows “💡 unlimited” and always gives the next step. Your records stay attached to each level, even when new levels are slotted in between.
+Three parts: 560 classic levels, 6,348 special rooms (part 2, 23 chapters) and 5,492 stores on the move (part 3, 19 chapters). Each chapter goes from the easiest to the hardest, in pages of 20; most have 300 levels. In part 3, after Big mixes I and II come Big mixes III (three or four mechanisms per room) and IV (four at once, harder), then The last inventory. In the game settings, “💡 Hints” offers None, 3, 5, 10 or Unlimited: the button then shows “💡 unlimited” and always gives the next step. Your records stay attached to each level, even when new levels are slotted in between.
 
 ### How do I create my own level?
 

@@ -3,7 +3,8 @@
  *  textes qui se cherchent et se copient, un calque PDF (à allumer ou éteindre dans le lecteur) par calque de la carte.
  *  · bibliothèque : pdf-lib (MIT, assets/vendor/pdf-lib), déjà dans l'app ; polices : Carte LCNDA Sans et Serif (SIL OFL 1.1, assets/fonts/carte-lcnda),
  *    incorporées ; couleurs sRGB (profil de heritage-layout-pdfa.js). Ce n'est PAS un PDF/A : pour l'archivage, l'atelier de mise en page le fait ;
- *  · ce qui n'existe pas en PDF (flou, halo flou, papier granuleux, carte de chaleur) devient une image, et le rapport le dit.
+ *  · ce qui n'existe pas en PDF (flou, halo flou, papier granuleux, carte de chaleur) devient une image de son cadre seulement (288 points par pouce, 150 au-delà de 40 pages),
+ *    faite une fois pour tout le document ; trop grande, elle est refaite plus petite ; impossible, la forme est dessinée sans son effet. Le rapport le dit toujours.
  *  API : window.LCNDA_EXT.carteSortiesPdf = {build(pages, opts) → {bytes, report}, parseSvg, parsePath, readTtf}
  *    pages = [{svg, w, h (px de la carte), pt: [largeur, hauteur] en points ou null}] ;
  *    opts = {PDFLib, fonts: {sans, sansB, sansI, sansBI, serif, serifB, serifI, serifBI : Uint8Array}, layers: [{id, name, group}], raster(svg, w, h, échelle) → Promise<Uint8Array PNG>,

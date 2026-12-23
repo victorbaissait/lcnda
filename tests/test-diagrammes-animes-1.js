@@ -25,7 +25,9 @@ const J = x => JSON.parse(JSON.stringify(x));
 const BAD = /Dessin impossible|NaN|undefined|Infinity/;
 const FILES = ['heritage-diagrams-render.js', 'heritage-diagram-genea.js', 'heritage-diagram-chiffres.js', 'heritage-diagram-more.js', 'heritage-diagram-famille.js', 'heritage-diagram-perso.js', 'heritage-diagram-anime-construit.js'];
 // l'horloge du bac à sable est arrêtée : le réseau fixe se pose « autant que le temps le permet » (runFor), donc autrement sur un ordinateur chargé
-const box = (more, app = {}) => { const sb = { window: {}, console, setTimeout, clearTimeout, performance: { now: () => 0 }, Intl, MutationObserver: class { observe() {} }, CSS: { escape: s => s }, fetch: () => new Promise(() => {}), document: { documentElement: {}, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({}) } };
+// i18n comme dans l'app : un nombre passé tel quel prend une espace (« 1 926 »), donc une année doit partir en texte
+const I18N = { lang: 'fr', t: (s, v) => String(s ?? '').replace(/\{([a-z_][a-z0-9_]*)\}/gi, (m, k) => (!v || !(k in v) ? m : typeof v[k] === 'number' ? v[k].toLocaleString('fr-FR') : String(v[k] ?? ''))), plural: (n, a, b) => `${Number(n).toLocaleString('fr-FR')} ${Math.abs(n) < 2 ? a : b || a + 's'}` };
+const box = (more, app = {}) => { const sb = { window: { LCNDA_I18N: I18N }, console, setTimeout, clearTimeout, performance: { now: () => 0 }, Intl, MutationObserver: class { observe() {} }, CSS: { escape: s => s }, fetch: () => new Promise(() => {}), document: { documentElement: {}, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({}) } };
     sb.window.LCNDA_APP = { state: { bootstrap: { startPersonId: 1 } }, ...app }; vm.createContext(sb); for (const f of [...FILES, ...more]) vm.runInContext(src('assets/js/' + f), sb, { filename: f }); return sb.window.LCNDA_EXT; };
 const old = box([]), ext = box(['heritage-diagram-anime-temps.js']), R = ext.diagramRender, P = ext.diagramPerso, A = ext.animeTemps;
 const KINDS = ['bump', 'radar', 'treemap', 'wordcloud', 'parliament', 'violin', 'histogram', 'boxplot', 'chord', 'network', 'monthrose', 'fasurvie'];
@@ -44,7 +46,7 @@ async function sandbox() {
     });
     await t('chaque sorte a son film : curseur, images à la même taille, titre et phrase, sans erreur (900 et 390 px)', () => {
         KINDS.forEach(k => { const s = demo(k), T = P.timeInfo(s); assert.ok(T && T.to > T.from && T.years.length > 2, k); [900, 390].forEach(W => { const sizes = new Set();
-            for (let i = 0; i <= 12; i++) { const v = at(s, T.from + (T.to - T.from) * i / 12, W); assert.doesNotMatch(v, BAD, `${k} ${W} ${i}`); assert.ok(cap(v), k + ' : la phrase de l’image'); sizes.add(size(v)); }
+            for (let i = 0; i <= 12; i++) { const v = at(s, T.from + (T.to - T.from) * i / 12, W); assert.doesNotMatch(v, BAD, `${k} ${W} ${i}`); assert.ok(cap(v), k + ' : la phrase de l’image'); assert.doesNotMatch(v.replace(/<[^>]+>/g, '|'), /(?<!\d[\s\u00a0\u202f]?)1[\s\u00a0\u202f][6-9]\d\d(?!\d)/, k + ' : une année s’écrit sans espace'); sizes.add(size(v)); }
             assert.equal(sizes.size, 1, `${k} ${W} : ${[...sizes].join(' / ')}`); }); });
     });
     await t('une image se calcule seule : dans l’ordre, à l’envers ou dans un bac à sable neuf, le même dessin', () => {
@@ -150,7 +152,7 @@ async function sandbox() {
         const yr = Array.from({ length: 200 }, (_, i) => 1700 + i), lab = yr.map((year, i) => ({ year, label: ['Jean', 'Marie', 'Louis', 'Rose', 'Autres'][i % 5], value: 2 })), R1 = {
             occupations: lab, firstnames: lab, birthplaces: lab, ages_death: yr.map((year, i) => ({ year, value: i % 90, group: i % 2 ? 'Hommes' : 'Femmes' })), lives: yr.map((year, i) => ({ year, age: i % 90, group: 'Hommes' })), villages: yr.map((year, i) => ({ year, from: 'A' + i % 5, to: 'B' + i % 3, value: 1 })),
             links: yr.map((year, i) => ({ year: i ? year : '', a: 'Jean MAZAUD ' + i % 20, b: 'Rose DURAND ' + i % 13, kind: 'témoin' })), Mariages: yr.map((year, i) => ({ year, month: i % 12 + 1, value: 1, serie: i % 3 ? 'Mariages' : 'Décès' })) };
-        Object.entries({ radar: 'occupations', treemap: 'birthplaces', wordcloud: 'firstnames', bump: 'firstnames', violin: 'ages_death', histogram: 'ages_death', boxplot: 'ages_death', chord: 'villages', network: 'links', monthrose: 'Mariages', fasurvie: 'lives' }).forEach(([k, w]) => { const s = A.fill(sample(k), w, { rows: J(R1[w]), capped: 1926 }, 'Titre'); const D = A.prep(s); assert.equal(D.why, undefined, k + ' ' + D.why); assert.doesNotMatch(at(s, (D.from + D.to) / 2), BAD, k); assert.doesNotMatch(R.svg(s), BAD, k); assert.match(s.o.source, /sans les personnes vivantes/); });
+        Object.entries({ radar: 'occupations', treemap: 'birthplaces', wordcloud: 'firstnames', bump: 'firstnames', violin: 'ages_death', histogram: 'ages_death', boxplot: 'ages_death', chord: 'villages', network: 'links', monthrose: 'Mariages', fasurvie: 'lives' }).forEach(([k, w]) => { const s = A.fill(sample(k), w, { rows: J(R1[w]), capped: 1926 }, 'Titre'); const D = A.prep(s); assert.equal(D.why, undefined, k + ' ' + D.why); assert.doesNotMatch(at(s, (D.from + D.to) / 2), BAD, k); assert.doesNotMatch(R.svg(s), BAD, k); assert.match(s.o.source, /sans les personnes vivantes.* ; naissances jusqu’en 1926$/); });
         // le radar des mois : douze axes, trois séries ; les métiers sans date sont placés 30 ans après la naissance, et c'est écrit
         const mo = A.fill(sample('radar'), 'months', { rows: yr.map((year, i) => ({ year, month: i % 12 + 1, value: 1, serie: ['Naissances', 'Mariages', 'Décès'][i % 3] })) }, 'Mois'); assert.equal(A.prep(mo).keys.length, 12); assert.deepEqual(J(A.prep(mo).series), ['Naissances', 'Mariages', 'Décès']); assert.equal(mo.rows[0].label, 'janvier'); assert.doesNotMatch(at(mo, 1800), BAD); assert.match(A.fill(sample('radar'), 'occupations', { rows: J(lab), estimated: 12 }, 'Métiers').o.source, /métiers sans date, comptés 30 ans après la naissance : 12/); assert.match(A.fill(sample('network'), 'links', { rows: J(R1.links), limited: 1200 }, 'Liens').o.source, /liste coupée à 1.200 lignes/);
         const v = A.fill(sample('violin'), 'ages_death', { rows: J(R1.ages_death) }, 'T'); assert.match(cap(at(v, 1800)), /^Personnes nées entre 1775 et 1824 : 50$/);
@@ -173,6 +175,8 @@ async function sandbox() {
 async function serverPart() {
     let php = null, phpArgs = []; try { const Q = require('../electron/php-server'); php = Q.findPhp([Q.devBundledPhp()]); phpArgs = Q.phpRuntimeArgs(php); } catch (_) {}
     if (!php) { console.log('— PHP absent : base et navigateur sautés'); return; }
+    const port = Number(process.env.PORT_ANIME1) || 21061, base = `http://127.0.0.1:${port}/`;
+    await new Promise((res, rej) => { const s = net.createServer(); s.once('error', rej); s.listen(port, '127.0.0.1', () => s.close(res)); }).catch(() => { throw new Error(`le port ${port} est pris (PORT_ANIME1=…)`); });
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-anime1-')), dir = path.join(tmp, 'data'); fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
     const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4' };
     // 200 couples de 1700 à 1899 ; un couple vivant (Zéphirin VIVANTNOM, né en 1990 à Vivantville) et une fiche confidentielle (Ursule SECRETNOM, née en 1800 à Secretville)
@@ -200,8 +204,6 @@ require_once 'lib/relations_reseau.php'; rs_schema($pdo); $rel = $pdo->prepare('
 foreach ([[1, 3, '', 'voisin', 1730], [5, 7, '', 'employe', 1740], [2, 9, '', 'filleul', null], [1, 5, '', 'conflit', 1750], [401, 1, '', 'voisin', 2000], [1, null, 'Fulbert SANSFICHE', 'ami', 1760]] as $r) { $rel->execute($r); }
 echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
     if (seed.status !== 0 || !String(seed.stdout).includes('ok')) throw new Error(seed.stderr || seed.stdout);
-    const port = Number(process.env.PORT_ANIME1) || 21061, base = `http://127.0.0.1:${port}/`;
-    await new Promise((res, rej) => { const s = net.createServer(); s.once('error', rej); s.listen(port, '127.0.0.1', () => s.close(res)); }).catch(() => { throw new Error(`le port ${port} est pris (PORT_ANIME1=…)`); });
     const proc = spawn(php, [...phpArgs, '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env, stdio: 'ignore' });
     const SECRET = /VIVANTNOM|Zéphirin|Vivantville|SECRETNOM|Ursule|Secretville|Astronaute|Espionne|Cacheville|SANSFICHE/i;
     const get = async (q, code = 200) => { const r = await fetch(base + 'api.php?action=' + q); assert.equal(r.status, code, q); return r.json(); };

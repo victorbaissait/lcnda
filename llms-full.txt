@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1739 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1742 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1001,6 +1001,18 @@ Onglet « 📊 Partir des données » → « ＋ Ajouter une donnée » ou « �
 ### Que contient « ⚙️ Personnaliser + » dans l’éditeur d’un diagramme ?
 
 Pour tous les diagrammes, dans l’onglet « ⚙️ Personnaliser » : « 🔤 Textes autour du dessin » règle à part le titre, le sous-titre, la légende, la note et la source (texte, taille, couleur, police, graisse, alignement) ; « 🖼 Format, note, modèle » : écran, 16:9, A4 paysage ou portrait, carré, bandeau, 9:16 (téléphone), la largeur, les marges, une bordure et l’ombre du cadre ; « 🎨 Couleurs fixes, hachures, mise en avant » : les couleurs par défaut, des couleurs fixées par nom pour TOUS tes diagrammes (« Hommes » toujours bleu, « Branche MAZAUD » toujours verte), ▦ des hachures au lieu des couleurs pour l’imprimante, un élément mis en avant et le reste en gris ; « 🔢 Nombres » : décimales, séparateur des milliers, unité, et les nombres écrits sur le dessin ; « 🏷 Légende » : en bas, en haut, à droite ou aucune, son titre, son ordre, et pour une carte le nombre de classes et leur découpage ; « ✍️ Signature, image, filigrane » : famille, date, source automatique, numéro de figure, ton blason ou logo dans un coin, un filigrane ; « ✨ Effets » : ombre portée, trait à la main, vieux papier, noir et blanc ; « 🧭 Nord et échelle de la carte » : rose des vents, étoile, échelle en trait ou en barre ; « 🌐 Langue du diagramme » ; « ♿ Accessibilité » : une description écrite toute seule (copiable, mise dans l’image) et une alerte quand un texte se lit mal. Tout part avec le diagramme à l’export SVG, PNG, PDF et à l’impression ; ton image reste dans le diagramme, rien n’est envoyé.
+
+### Comment refaire le dessin d’un diagramme à mon goût ?
+
+Ouvre le diagramme, puis l’onglet « 🎨 Refaire le dessin ». Touche un morceau dans l’image, ou choisis-le dans la liste : sa couleur, son texte, sa taille, sa place (à la souris, au doigt ou avec les flèches du clavier), le cacher, une image à la place. « Tous les pareils » change d’un coup toutes les barres, toutes les villes… et Maj + clic en prend plusieurs. « ⚙️ Réglages avancés ▸ » : tourner, contour, transparence, police, devant ou derrière. Quand les chiffres de ta base changent, tes retouches restent. « ◧ Voir avant » montre le dessin de départ, et ↺ le remet.
+
+### Peut-on redessiner à la main un morceau d’un diagramme, ou tout le dessin ?
+
+Oui : onglet « 🎨 Refaire le dessin » → « ⚙️ Refaire à fond ▸ ». « ✏ Redessiner ce morceau » ouvre le morceau seul dans le Dessin vectoriel, et « ✓ Remettre dans le diagramme » le repose à sa place. Quand les chiffres changent, sa place et sa taille suivent, mais plus sa forme. Tu peux aussi ouvrir tout le dessin, en morceaux séparés, dans le Dessin vectoriel ou dans la mise en page (un bloc par morceau), dans la Retouche (une seule image) ou en code. « 💾 Garder comme mon modèle… » garde les couleurs, les tailles et les places pour un autre diagramme, sans chiffres ni noms.
+
+### Si une donnée change ou si j’envoie le diagramme, que deviennent mes retouches ?
+
+Rien n’est perdu : si un morceau n’est plus dans le dessin (une donnée changée, un nom masqué), sa retouche est « en sommeil » et revient avec lui. Quand tu exportes, imprimes ou partages, seules partent les retouches des morceaux qu’on voit : rien d’une personne masquée. Une image confidentielle mise à la place d’un morceau est retirée de tout ce qui sort.
 
 ### Comment donner le même style à tous mes diagrammes ?
 
@@ -4326,7 +4338,7 @@ Ouvre le Jeu, choisis « ❌ Morpion à règles libres ». Choisis la grille (de
 
 ### Pousse-cartons : combien de niveaux, et peut-on avoir des conseils sans limite ?
 
-Trois parties : 560 niveaux classiques, 6 019 salles spéciales (partie 2, 23 chapitres) et 5 252 réserves en mouvement (partie 3, 19 chapitres). Chaque chapitre va du plus facile au plus dur, par pages de 20 ; la plupart ont 300 niveaux. Dans la partie 3, après les Grands mélanges I et II viennent les Grands mélanges III (trois ou quatre mécanismes par salle) et IV (quatre à la fois, plus durs), puis Le dernier inventaire. Dans les réglages de la partie, « 💡 Conseils » propose Aucun, 3, 5, 10 ou Illimités : le bouton affiche alors « 💡 illimités » et donne toujours le pas suivant. Tes records restent attachés à chaque niveau, même quand de nouveaux niveaux viennent se ranger entre eux.
+Trois parties : 560 niveaux classiques, 6 348 salles spéciales (partie 2, 23 chapitres) et 5 492 réserves en mouvement (partie 3, 19 chapitres). Chaque chapitre va du plus facile au plus dur, par pages de 20 ; la plupart ont 300 niveaux. Dans la partie 3, après les Grands mélanges I et II viennent les Grands mélanges III (trois ou quatre mécanismes par salle) et IV (quatre à la fois, plus durs), puis Le dernier inventaire. Dans les réglages de la partie, « 💡 Conseils » propose Aucun, 3, 5, 10 ou Illimités : le bouton affiche alors « 💡 illimités » et donne toujours le pas suivant. Tes records restent attachés à chaque niveau, même quand de nouveaux niveaux viennent se ranger entre eux.
 
 ### Comment créer mon propre niveau ?
 

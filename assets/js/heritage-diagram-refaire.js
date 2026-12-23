@@ -17,7 +17,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const toast = (m, k) => A()?.toast?.(m, k), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r1 = v => Math.round(v * 10) / 10;
-    const SVGNS = 'http://www.w3.org/2000/svg', OPEN_KEY = 'lcnda-refaire-ouvert', LIST = 40, FIXED = new Set(['fond']);
+    const SVGNS = 'http://www.w3.org/2000/svg', OPEN_KEY = 'lcnda-refaire-ouvert', LIST = 40, FIXED = new Set(['page', 'fond']);
     const states = new WeakMap();
     const stateOf = prev => { let st = states.get(prev); if (!st) { st = {prev, sel: [], all: false, q: '', more: new Set(), on: false, m: null, api: null, el: null, hist: [], hi: -1}; states.set(prev, st); } return st; };
     const opened = () => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) || '{}') || {}; } catch (_) { return {}; } };

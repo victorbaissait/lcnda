@@ -319,11 +319,11 @@
     async function prepDiagram(scene, st) {
         const P = ext.diagramPerso, R = ext.diagramRender; st.ok = !!(R && scene.spec);
         if (!st.ok) return;
-        // préparé comme dans Graphiques : fonds de carte chargés, données suivies relues, tuiles du fond mises dedans (data:)
+        // préparé comme dans Graphiques : fonds de carte chargés, données suivies relues, tuiles du fond mises dedans (data:) ; 🎢 une course : relue sans les vivants, comme dans ses exports
         let spec = dgOf(scene);
         try {
             const copy = JSON.parse(JSON.stringify(spec)), I = ext.diagramsInternals, kr = R.KINDS?.[copy.kind]?.resolve;
-            const out = await withTimeout(I?.resolveLive ? I.resolveLive(copy) : kr ? kr(copy) : Promise.resolve(copy), 25000, null);
+            const out = await withTimeout(I?.resolveLive ? I.resolveLive(copy, ext.courseMouvement?.on?.(copy) ? {share: true} : {}) : kr ? kr(copy) : Promise.resolve(copy), 25000, null);
             if (out && typeof out === 'object' && out.kind && out.kind !== '_missing') spec = out;
             if (!I?.resolveLive && ext.diagramFondCarte?.isMap?.(spec) && ext.diagramFondCarte.read(spec.o || {}).tile) await withTimeout(ext.diagramFondCarte.prefetch(spec), 15000, null);
         } catch (_) { spec = dgOf(scene); }

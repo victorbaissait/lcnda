@@ -164,9 +164,9 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/noms-dates.css?v=1"><!-- ✍️ 📅 Noms et dates : le cadre de réglage -->
     <link rel="stylesheet" href="assets/css/couleurs-distances.css?v=1"><!-- 🎨 couleurs des lignes de la liste Personnes, 📏 unité des distances -->
     <link rel="stylesheet" href="assets/css/icone-app.css?v=1"><!-- 🎨 Icône de l’app (app-icone-app.js) -->
-    <link rel="stylesheet" href="assets/css/barres.css?v=6"><!-- ⚙ barres d’actions à la carte -->
+    <link rel="stylesheet" href="assets/css/barres.css?v=7"><!-- ⚙ barres d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/menus.css?v=2"><!-- ⚙ menus d’actions à la carte -->
-    <link rel="stylesheet" href="assets/css/reorder-search.css?v=3"><!-- 🔍 chercher dans les listes à ranger -->
+    <link rel="stylesheet" href="assets/css/reorder-search.css?v=4"><!-- 🔍 chercher dans les listes à ranger -->
     <link rel="stylesheet" href="assets/css/aller-vers.css?v=1"><!-- 🔗 « Aller vers… » dans le ⋯ des listes -->
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=4">
     <link rel="stylesheet" href="assets/css/carres.css?v=2"><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut -->
@@ -1444,7 +1444,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-chronologie.js?v=23" defer></script>
 <script src="assets/js/app-comparaison.js?v=16" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
-<script src="assets/js/app-carte.js?v=38" defer></script>
+<script src="assets/js/app-carte.js?v=39" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=38" defer></script>
 <script src="assets/js/app-enquetes.js?v=40" defer></script>
 <script src="assets/js/heritage-battue-carte.js?v=3" defer></script><!-- 🗺 Battue « Sur la carte » : fond IGN, niveaux en km ou en marche, où chercher en premier, paroisses, noms, avancement rejoué, autres battues -->
@@ -1531,7 +1531,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-photos-meta.js?v=2" defer></script>
 <script src="assets/js/app-saisies.js?v=2" defer></script>
 <script src="assets/js/app-icones.js?v=8" defer></script>
-<script src="assets/js/app-reglages-recherche.js?v=1" defer></script>
+<script src="assets/js/app-reglages-recherche.js?v=2" defer></script>
 <script src="assets/js/app-forms.js?v=4" defer></script>
 <script src="assets/js/app-mots.js?v=3" defer></script>
 <script src="assets/js/app-portraits.js?v=5" defer></script>
@@ -1602,7 +1602,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=34" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=593" defer></script>
+<script src="assets/js/heritage-more.js?v=594" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -1621,7 +1621,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-personne-plus.js?v=6" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=3" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
-<script src="assets/js/app-reorder-search.js?v=3" defer></script><!-- 🔍 chercher dans les listes à ranger (8 éléments ou plus) -->
+<script src="assets/js/app-reorder-search.js?v=4" defer></script><!-- 🔍 chercher dans les listes à ranger (8 éléments ou plus) -->
 <script src="assets/js/heritage-controle.js?v=17" defer></script>
 <script src="assets/js/heritage-commune-histoire.js?v=2" defer></script>
 <script src="assets/js/heritage-records.js?v=16" defer></script>
@@ -2198,7 +2198,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-course-mouvement.js?v=1" defer></script><!-- 🎢 l’onglet Mouvement : rythme, numéro 1, année, bulles, placer à la souris -->
 <script src="assets/js/heritage-diagram-course-sorties.js?v=1" defer></script><!-- 🎬 vidéo, GIF, images, fond transparent, 📤 vers tous les outils, 🖱 page à manipuler -->
 <script src="assets/js/heritage-diagram-anime-construit.js?v=5" defer></script><!-- 🎬 diagrammes animés 11 à 20 : arbres, Lexis, spirales, cernes, briques, constellation, cascade, trains, cube, journée -->
-<script src="assets/js/heritage-diagram-anime-temps.js?v=5" defer></script><!-- 📅 diagrammes animés 1 à 10 : classement, radar, rectangles, mots, assemblée, répartitions, accord, réseau, rose des mois, survie -->
+<script src="assets/js/heritage-diagram-anime-temps.js?v=6" defer></script><!-- 📅 diagrammes animés 1 à 10 : classement, radar, rectangles, mots, assemblée, répartitions, accord, réseau, rose des mois, survie -->
 <script src="assets/js/heritage-diagram-anime-tous.js?v=1" defer></script><!-- 🎬 diagrammes animés 21 et 22 : un diagramme devient un autre, l’entrée en scène de toutes les sortes -->
 <script src="assets/js/heritage-diagram-recit.js?v=3" defer></script><!-- 📖 récit défilant avec des diagrammes (lecture commune avec la Carte-récit : ext.storyKit) -->
 <script src="assets/js/heritage-droit-pouvoir.js?v=4" defer></script>

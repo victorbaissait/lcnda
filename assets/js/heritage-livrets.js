@@ -305,15 +305,17 @@
                     if (fs && e.target.closest('[data-bk-remove]')) { fs.remove(); renumber(body); return; }
                     if (fs && e.target.closest('[data-bk-up]') && fs.previousElementSibling) { fs.parentElement.insertBefore(fs, fs.previousElementSibling); renumber(body); return; }
                     if (fs && e.target.closest('[data-bk-down]') && fs.nextElementSibling) { fs.parentElement.insertBefore(fs.nextElementSibling, fs); renumber(body); return; }
-                    if (fs && e.target.closest('[data-bk-create]')) {
+                    const make = fs && e.target.closest('[data-bk-create]');
+                    if (make && !make._busy) {
                         const s = readSlot(fs); if (!s.written_name) return window.LCNDA_UI.fail(fs.querySelector('[name=written_name], [data-k=written_name], input'), 'Écris d’abord le nom et les prénoms.');
                         if (s.person_id && !await A().confirmBox('Cette case est déjà reliée à une fiche. En créer une autre ?', {title: 'Case déjà reliée', okLabel: 'Créer une autre fiche'})) return;
                         const role = fs.dataset.bkSlot, gender = s.sex === 'F' || /wife|mother/.test(role) ? 'female' : s.sex === 'M' || /husband|father/.test(role) ? 'male' : 'unknown';
+                        make._busy = true; // double clic : une seule fiche
                         try {
                             const r = await api('save_person', {}, {method: 'POST', body: {...splitName(s.written_name), gender, living_status: s.death_date ? 'deceased' : 'unknown', occupation: s.occupation}});
                             const pid = Number(r.result?.id || r.id); const pkEl = fs.querySelector('.pk'); if (pkEl) window.LCNDA_PICKER.pickerSet(pkEl, {id: pid, title: s.written_name}); // la pastille montre la fiche créée
                             toast(i18n('Fiche créée pour {nm}. « Reporter sur les fiches » ajoutera ses dates.', {nm: s.written_name}));
-                        } catch (error) { toast(error.message, 'error'); }
+                        } catch (error) { toast(error.message, 'error'); } finally { make._busy = false; }
                     }
                 });
             },

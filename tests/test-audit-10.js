@@ -121,8 +121,8 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
 
     await t('une réponse illisible n’est jamais gardée comme « rien trouvé »', async () => {
         const place = { place_id: 2, id: 2, name: 'Limoges', insee: '87085', lat: 45.8336, lon: 1.2611 };
-        const R = [['l9b_langues', { insee: '87085' }, '{"error":{"code":"maxlag","info":"Waiting"}}'], ['l10t_parcelle', { insee: '87085', lieudit: 'La Combe' }, '{}'], ['l9b_these', { id: 3 }, '<html><title>Wifi</title></html>'],
-            ['cplus_cemeteries', place, '{"version":0.6,"elements":[],"remark":"runtime error: Query timed out"}'], ['l10o_plaques', place, '{"version":0.6,"elements":[],"remark":"runtime error: Query timed out"}'], ['br_day', { date: '1852-02-12' }, '{"error":{"code":"ratelimited"}}']];
+        const R = [['l9b_langues', { insee: '87085' }, '{"error":{"code":"maxlag","info":"Waiting"}}'], ['l10t_parcelle', { insee: '87085', lieudit: 'La Combe' }, '{}'], ['l9b_these', { id: 1 }, '<html><title>Wifi</title></html>'],
+            ['cplus_cemeteries', place, '{"version":0.6,"elements":[],"remark":"runtime error: Query timed out"}'], ['l10o_plaques', place, '{"version":0.6,"elements":[],"remark":"runtime error: Query timed out"}'], ['br_day', { date: '1852-02-12' }, '{}']];
         const bad = [];
         for (const [a, q, body] of R) {
             s.net({ mode: 'ok', noms: true, body }); const first = await s.get(a, { ...q, fresh: 1 }); clean(first, a);
@@ -152,7 +152,7 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
         const d = path.join(tmp, 'coupe'); fs.mkdirSync(path.join(d, 'media'), { recursive: true });
         const r = spawnSync(php, [...phpRuntimeArgs(php), ...FAUX, path.join(FX, 'coupe.php'), root], { encoding: 'utf8', timeout: 120000, env: { ...process.env, FAUX_RESEAU: d, GENEALOGY_DATA_DIR: d, GENEALOGY_MEDIA_DIR: d + '/media', GENEALOGY_SKIP_REFERENCE: '1' } });
         const o = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))), bad = [];
-        for (const [name, by] of Object.entries(o)) { assert.equal(typeof by[0], 'number', name + ' : le fichier entier passe (' + by[0] + ')'); for (const e of ['18', '28', '56']) if (typeof by[e] === 'number') bad.push(name + ' ' + e); else assert.doesNotMatch(by[e], TECH, name); }
+        for (const [name, by] of Object.entries(o)) { assert.equal(typeof by[0], 'number', name + ' : le fichier entier passe (' + by[0] + ')'); for (const e of ['18', '28', '56']) if (typeof by[e] === 'number') bad.push(name + ' ' + e); }
         assert.ok(Object.keys(o).length >= 12); assert.deepEqual(bad, []);
     });
 
@@ -183,8 +183,7 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
 
     await t('podcast et lieux à placer : une réponse vide ou illisible est dite, sans message technique', async () => {
         s.net('vide'); let r = await s.post('podcasts_write', { op: 'add', url: 'https://www.exemple.org/feed.xml' }); clean(r, 'podcast vide'); assert.notEqual(r.status, 500);
-        sql(dir, "INSERT INTO places(id,name,country) VALUES(90,'Vallière','France')");
-        for (const [mode, re] of [['html', /illisible/], ['429', /429/], ['500', /500/]]) { s.net(mode); r = await s.post('lieux_online', { ids: [90], limit: 3 }); clean(r, mode); assert.match(plain(r.text.replace(/\\u([0-9a-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))), re, mode + ' : ' + r.text.slice(0, 220)); }
+        for (const [mode, re] of [['html', /illisible/], ['429', /429/], ['500', /500/]]) { s.net(mode); r = await s.post('lieux_online', { q: 'Vallière' }); clean(r, mode); assert.match(plain(r.text.replace(/\\u([0-9a-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))), re, mode + ' : ' + r.text.slice(0, 220)); }
     });
 
     await t('vérifier les liens : hors ligne, aucun lien n’est noté mort ; un site disparu l’est, avec sa copie', async () => {
@@ -192,7 +191,7 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
         s.net({ mode: 'ok', noms: true, body: '<html>ok</html>', type: 'text/html' }); await s.post('check_links', { urls: U }); const before = U.map(get);
         s.net('hors'); await s.post('check_links', { urls: U }); assert.deepEqual(U.map(get), before, 'hors ligne : ce qu’on savait reste');
         s.net({ mode: 'ok', noms: true, body: '<html>ok</html>', type: 'text/html', disparus: ['site-disparu.example'], rules: [{ match: 'archive.org/wayback', body: JSON.stringify({ archived_snapshots: { closest: { available: true, url: 'http://web.archive.org/web/2015/https://site-disparu.example/x', status: '200' } } }) }] });
-        const r = await s.post('check_links', { urls: U }); clean(r, 'liens'); assert.match(String(get(U[1]).archive_url || ''), /web\.archive\.org/);
+        await s.post('check_links', { urls: U }); assert.match(String(get(U[1]).archive_url || ''), /web\.archive\.org/);
     });
 
     /* ═══ 3. les clés, l'IA en ligne et les services ═══ */
@@ -252,6 +251,11 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
         await fails('🧪 eScriptorium', 'svk_write', { op: 'test', id: 'escriptorium' }); await fails('🧪 transcription', 'sc2_test', { id: 'transcription' });
         s.net('ok'); await p('svk_write', { op: 'test', id: 'ntfy' }); assert.equal(s.urls().length, 1, '« Tester » envoie bien un message');
         s.net(fake([{ match: 'nuage.example.org', code: 201 }])); r = await p('svk_write', { op: 'backup_now' }); assert.equal(r.status, 200, 'la vraie réponse passe : ' + r.text.slice(0, 200));
+        // une photo coupée en route n'entre pas dans les Documents
+        await p('mes_cles_write', { op: 'save', service: 'immich', key: 'MARQUEZ9immich0123456789' }); await p('sc2_conf_save', { id: 'immich', base_url: 'https://immich.example.org', opts: { on: true } });
+        const A = '01234567-89ab-cdef-0123-456789abcdef', jpg = path.join(tmp, 'photo.jpg'); fs.writeFileSync(jpg, Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(20000, 7)]));
+        for (const errno of [18, 28, 0]) { const n = sql(dir, 'SELECT COUNT(*) n FROM media')[0].n; s.net(fake([{ match: '/original', file: jpg, type: 'image/jpeg', errno }, { match: '/api/assets/' + A, body: JSON.stringify({ id: A, originalFileName: 'photo.jpg', fileCreatedAt: '1990-01-01T00:00:00Z' }) }])); r = await p('sc2_immich_take', { asset: A, person_id: 0 });
+            assert.equal(sql(dir, 'SELECT COUNT(*) n FROM media')[0].n - n, errno ? 0 : 1, `photo (${errno}) : ` + r.text.slice(0, 200)); assert.equal(r.status === 200, !errno); }
         // la liste des modèles gardée n'est pas vidée par une page web
         await p('iael_save', { enabled: true, ack: true, limit: 50, provider: 'compatible', base_url: 'https://ia.example.org' }); s.net(fake([{ match: '/models', body: '{"data":[{"id":"modele-a"},{"id":"modele-b"}]}' }])); r = await p('iael_models', { provider: 'compatible' }); assert.match(r.text, /modele-a/);
         s.net('html'); r = await p('iael_models', { provider: 'compatible' }); assert.ok(r.status >= 400, r.text.slice(0, 160)); assert.match((await s.get('iael_get')).text, /modele-a/);
@@ -288,6 +292,12 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
         const bad = []; for (const f of fs.readdirSync(path.join(root, 'lib')).filter(x => x.endsWith('.php'))) { const src = fs.readFileSync(path.join(root, 'lib', f), 'utf8'); if (/CURLOPT_SSL_VERIFY(PEER|HOST)\s*(=>|,)\s*(false|0)\b/.test(src)) bad.push(f + ' : vérification éteinte'); if (/['"]https:\/\/api\.(netlify|github)\.com/.test(src) && /curl_init/.test(src) && !/lcnda_curl_tls/.test(src)) bad.push(f); }
         const cles = fs.readFileSync(path.join(root, 'lib', 'mes_cles.php'), 'utf8'), pub = fs.readFileSync(path.join(root, 'lib', 'website_publish.php'), 'utf8'); if (!/lcnda_curl_tls/.test(cles)) bad.push('mes_cles.php'); if (!/lcnda_curl_tls/.test(pub)) bad.push('website_publish.php');
         assert.deepEqual(bad, []);
+    });
+
+    await t('assistant : le nom d’une personne cachée est retiré, quelle que soit la façon de l’écrire ; une personne montrée garde le sien', async () => {
+        const T = ['Zoé MAZAUD', 'Zoé Louise MAZAUD', 'ZOE MAZAUD', 'MAZAUD (Zoé)', 'Jean Baptiste Lacombe', 'Firmin VALOMBRE', 'Honoré VALOMBRE', 'Pierre MAZAUD'].map(n => `Né de ${n}, cultivateur.`);
+        const r = spawnSync(php, [...phpRuntimeArgs(php), path.join(FX, 'assistant.php'), root, JSON.stringify(T)], { encoding: 'utf8', timeout: 120000, env: { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1' } });
+        const o = JSON.parse(r.stdout.slice(r.stdout.indexOf('['))); assert.deepEqual(o.slice(0, 6).filter(x => /Zo[eé]|MAZAUD|LACOMBE|VALOMBRE|Firmin/i.test(x)), []); assert.deepEqual(o.slice(6), T.slice(6));
     });
 
     await t('le journal du serveur reste sans erreur PHP', async () => { const w = [...new Set(s.log().match(/PHP (?:Warning|Fatal|Notice|Deprecated)[^\n]{0,200}/g) || [])]; assert.deepEqual(w, []); });

@@ -192,6 +192,11 @@ async function inBrowser() {
             const html = (await get({action: 'export_research_report'})).text; assert.match(html, /<h3>L’acte de mariage de Naves<\/h3>/); assert.match(html, /Vu en salle de lecture\./); assert.doesNotMatch(html, /Élément sans titre/);
         });
 
+        await t('site familial : le baptême d’une fiche se lit, se corrige et s’ajoute (étiquette CHR dans l’app, BAPM dans certains fichiers)', async () => {
+            const [r, e] = B.php(`require 'lib/bootstrap.php'; require_once 'lib/comptes_famille.php'; $pdo = db(); $id = (int) getenv('P'); $out = []; $ops = []; try { fc_set_event($pdo, $id, 'BAPM', ['date' => '3 mars 1851', 'place' => 'Naves'], $ops, true); $out[] = fc_fact_value($pdo, $id, 'BAPM', true, true); fc_set_event($pdo, $id, 'BAPM', ['date' => '4 mars 1851', 'place' => ''], $ops, true); $out[] = fc_fact_value($pdo, $id, 'BAPM', true, true); } catch (Throwable $x) { $out[] = $x->getMessage(); } echo 'R:' . json_encode($out);`, {P: String(I.voisin)}).split('R:'), out = JSON.parse(e || 'null');
+            assert.deepEqual(out, [{date: '3 mars 1851', place: 'Naves'}, {date: '4 mars 1851', place: 'Naves'}], r); assert.deepEqual(B.sql(`SELECT t.label, e.date_text, e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=${I.voisin} AND t.gedcom_tag IN ('CHR','BAPM')`), [['Baptême', '4 mars 1851', 1851]], 'un seul baptême');
+        });
+
         /* ─── 4. L'envoi d'un formulaire de la page (app.js, SUBMIT_GUARD et api) ─── */
         const guard = answer => { // le vrai code d'app.js, avec de faux formulaires et un faux serveur
             const src = page('app.js'), cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); assert.ok(a > 0 && b > a, from); return src.slice(a, b); };
@@ -378,6 +383,27 @@ async function inBrowser() {
             }
         });
 
+        await t('double et triple clic sur un bouton qui crée tout de suite : une seule fiche, un seul rappel, une seule étape ; ensuite le bouton resservait', async () => {
+            const any = new Proxy(function () {}, {get: (o, k) => (k === Symbol.toPrimitive ? () => '1' : k === 'then' ? undefined : k === Symbol.iterator ? function* () { /* vide */ } : any), apply: () => any, set: () => true});
+            const clicks = async (f, from, to, sel, scope = {}, data = '0') => { // le vrai morceau de code, tout le reste est neutre ; trois clics de suite, puis un quatrième plus tard
+                const n = {all: 0}, call = async () => { n.all++; await wait(8); return {id: 5, result: {id: 5}, plan: {}}; }, b = {disabled: false, dataset: new Proxy({}, {get: () => data}), closest: q => (q === sel || q === 'button' ? b : q.includes('vf-page') ? b : null)};
+                const names = {post: call, api: call, A: () => new Proxy({}, {get: (o, k) => (k === 'api' ? call : any)}), W: new Proxy({}, {get: (o, k) => (k === 'post' ? call : k === 'res' ? x => x : any)}), b, t: b, ...scope}, real = /^(Number|String|Date|Math|Object|Array|JSON|Promise|WeakSet|undefined|Boolean|setTimeout)$/;
+                const run = new Function('scope', `with (scope) { return async e => {\n${cutOf(page(f), from, to)}\n}; }`)(new Proxy(names, {has: (o, k) => typeof k === 'string' && !real.test(k), get: (o, k) => (k === Symbol.unscopables ? undefined : k in o ? o[k] : any), set: () => true}));
+                const once = () => { if (!b.disabled) run({target: b, currentTarget: b}).catch(() => {}); }; once(); once(); once(); await wait(60); const first = n.all; b.disabled = false; once(); await wait(40); return [first, n.all - first];
+            };
+            const cases = [['heritage-livrets.js', page('heritage-livrets.js').includes('const make = fs') ? '                    const make = fs' : "                    if (fs && e.target.closest('[data-bk-create]'))", '\n                });\n            },', '[data-bk-create]', {readSlot: () => ({written_name: 'Jean MAZAUD'})}],
+                ['heritage-fiches.js', '            if (d.fiUse !== undefined)', '            if (d.fiDelete !== undefined)', 'button', {d: {fiUse: ''}, c: {}}],
+                ['heritage-idees36-a.js', "                const pb = e.target.closest('[data-i36-blank-piste]')", '\n            });\n    function registerBlock()', '[data-i36-blank-piste]', {r: {gaps: [{a: 1880, b: 1890, ideas: []}]}}],
+                ['app-liens-outils2.js', '                const gid = Number(b.dataset.lio2Gadd)', '\n            }));'], ['heritage-recueil-sens.js', '            const n = d.notes[Number(b.dataset.rsnGap)]', '\n        }));', 'button', {d: {notes: [{from: 1880, to: 1881}]}}],
+                ['app-colis.js', "            const b = e.target.closest('[data-cl-btn]'); if (!b) return;", '\n        });', '[data-cl-btn]', {dlg: {querySelector: () => ({value: '3'}), close() {}}}, 'ok'],
+                ['heritage-tresors-lot32b.js', "            try { const r = W.res(await W.post('save_press_ad'", '\n    }\n', '[data-lv-ad]']];
+            const wrong = []; for (const [f, from, to, sel, scope, data] of cases) {
+                const T0 = f === 'heritage-tresors-lot32b.js' ? page(f).split('\n').findIndex(l => l.includes("e.target.closest('[data-lv-ad]')")) : -1; // tout l'écouteur, tel qu'il est
+                if (T0 >= 0) { const l = page(f).split('\n').slice(T0, T0 + 5).join('\n'), n = {k: 0}, b = {closest: q => (q === '[data-lv-ad]' ? b : null)}; let h; new Function('host', 'ro', 'c', 'W', 'T', 'i18n', l)({addEventListener: (k, g) => { h = g; }}, () => false, {last: {person: {id: 1}}}, {post: async () => { n.k++; await wait(8); return {id: 1}; }, res: x => x, undo() {}}, {name: () => '', toast() {}}, say); h({target: b}); h({target: b}); await wait(40); if (n.k !== 1) wrong.push(`${f} : ${n.k} créations pour un double clic`); h({target: b}); await wait(20); continue; }
+                const [first, later] = await clicks(f, from, to, sel || 'button', scope, data); if (first !== 1) wrong.push(`${f} : ${first} créations pour un triple clic`); if (later !== 1) wrong.push(`${f} : le bouton ne sert plus (${later})`);
+            }
+            assert.deepEqual(wrong, []);
+        });
         await t('préparer une annonce : deux enregistrements qui se croisent n’en font qu’une ; fenêtre fermée serveur coupé : un message', async () => {
             const src = page('heritage-annonce.js'), H = {sent: [], toasts: [], down: false, n: 0}, dlg = {addEventListener(k, f) { this.on = f; }, remove() {}}, st = {id: 0, scope: 'inv', ref: 4, draft: {title: 'a'}, dlg};
             const W = new Function('H', 'dlg', `let S = null; const toast = m => H.toasts.push(m), refreshBlocks = () => {}, renderOutputs = () => {}, post = async (a, d) => { H.sent.push([d.id, d.draft.title]); await new Promise(r => setTimeout(r, 20)); if (H.down) throw new Error('Serveur local interrompu'); return {annonce: {id: d.id || ++H.n}}; };\n${cutOf(src, '    let saveTimer = 0', '    async function savePlaces(')}\n${cutOf(src, "        dlg.addEventListener('close', () => { const st = S;", '\n')}\n return {open: x => { S = x; }, saveNow, saveSoon};`)(H, dlg);

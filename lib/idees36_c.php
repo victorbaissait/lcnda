@@ -80,9 +80,7 @@ function i36c_tour_save(PDO $pdo, array $d): array
 
 function i36c_fold(string $s): string
 {
-    $s = mb_strtolower($s);
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    return ' ' . trim(preg_replace('/[^a-z0-9]+/', ' ', $t !== false ? $t : $s)) . ' ';
+    return ' ' . trim(preg_replace('/[^a-z0-9]+/', ' ', ascii_fold(mb_strtolower($s)))) . ' ';
 }
 
 /** des lieux connus (base, puis communes installées) : [nom replié => [lat, lon, nom]], les plus longs d'abord */

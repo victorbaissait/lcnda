@@ -265,13 +265,17 @@ $q = ['archive' => 'abc', 'identifier' => '1', 'lang' => 'fr']; ksort($q); $pdo-
                 const step = async () => { const id = +php(String.raw`require 'lib/bootstrap.php'; $pdo = db(); require_once 'lib/pistes_auto.php'; $pdo->exec("DELETE FROM ouc_oa_cache WHERE qkey LIKE '%identifier=2%'"); echo pst_job_new($pdo, 'pistes', 'x', ['scope' => 'all', 'ids' => [920], 'pos' => 0, 'sources' => ['oa'], 'sub' => ['pid' => 920, 'phase' => 'oa_show', 'todo' => [['abc:1', 60], ['abc:2', 60]]], 'counts' => ['done' => 0, 'found' => 0, 'private' => 0, 'net' => 0, 'cached' => 0, 'errors' => 0]])['id'];`);
                     return () => ask('POST', '/api.php?action=pistes_step', { body: { id, csrf: token }, headers: { origin: other.origin, 'x-csrf-token': token } }); };
                 assert.equal((await bnf()).status, 200); // la première réponse est gardée ; ensuite « 🔄 redemander »
-                for (const [name, go] of [['BnF', bnf], ['pistes', await step()], ['BnF', bnf], ['pistes', await step()]]) {
-                    assert.ok(pipe()); let ended = false; const r = go().then(x => { ended = true; return x; }); await sleep(name === 'BnF' ? 700 : 1500);
+                for (const [name, make] of [['BnF', async () => bnf], ['pistes', step], ['BnF', async () => bnf], ['pistes', step]]) {
+                    const go = await make(); assert.ok(pipe()); let ended = false; const r = go().then(x => { ended = true; return x; }); await sleep(name === 'BnF' ? 700 : 1500);
                     const wait = !ended, note = await mainPost('add_note', { person_id: 3, title: 'Pendant ' + name, body: 'x' });
-                    const fd = fs.openSync(log, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK); await sleep(300); fs.closeSync(fd); const x = await r; // le « site » répond
+                    const fd = fs.openSync(log, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK), x = await r; fs.closeSync(fd); // le « site » répond
                     assert.ok(wait, `${name} : la demande attendait le site (${x.status} ${x.text.slice(0, 200)})`); assert.equal(note.status, 200, note.text); assert.equal(x.status, 200, `${name} : ${x.text.slice(0, 200)}`);
                     if (name === 'pistes') assert.equal(val("SELECT COUNT(*) FROM ouc_oa_cache WHERE qkey LIKE '%identifier=2%'"), '1', 'la réponse d’Open Archives est gardée');
                 }
+                // la base refuse pour de bon (une table disparue) : une phrase, jamais le message brut de la base
+                const go = await step(); assert.ok(pipe()); const r = go(); await sleep(1500); val('DROP TABLE lcnda_bg_jobs');
+                const fd = fs.openSync(log, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK), x = await r; fs.closeSync(fd);
+                assert.ok(x.status >= 400, x.text); assert.doesNotMatch(x.text, /SQLSTATE|bg_jobs/); assert.match(x.json().error, /erreur de la base/);
             } finally { for (const k of ['GENEALOGY_TEST', 'LCNDA_TEST_BNF_DIR', 'LCNDA_TEST_OPENARCH_DIR']) delete process.env[k]; await other.stop(); }
         });
 
@@ -373,6 +377,16 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
             assert.deepEqual([b.photo, b['téléphone'], b.colis, b['part absente']], [['tournée 700×900', ''], ['tournée 700×900', ''], ['bonne', 1], 0]);
         });
 
+        await t('⬇ l’archive d’installation (telecharger.php) part sans les réglages gardés par l’utilisateur', () => {
+            const copy = path.join(tmp, 'app-source'); fs.mkdirSync(path.join(copy, 'data'), { recursive: true });
+            for (const n of ['lib', 'config', 'telecharger.php']) fs.cpSync(path.join(root, n), path.join(copy, n), { recursive: true });
+            fs.copyFileSync(path.join(root, 'data/schema.sql'), path.join(copy, 'data/schema.sql'));
+            fs.writeFileSync(path.join(copy, 'config/site-defaults.json'), JSON.stringify({ 'genealogie-tile-wms': 'https://exemple.invalid/wms?cle=CLE-PRIVEE' }));
+            const env = { ...process.env, TMPDIR: tmp, TEMP: tmp, TMP: tmp }; for (const k of Object.keys(env)) if (k.startsWith('GENEALOGY_')) delete env[k]; // l'app lancée depuis son dossier (MAMP…)
+            const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), 'telecharger.php'], { cwd: copy, env, timeout: 120000, maxBuffer: 256 * 1048576 });
+            assert.equal(r.stdout.subarray(0, 2).toString(), 'PK', String(r.stderr).slice(0, 300)); const names = r.stdout.toString('latin1');
+            assert.ok(names.includes('LCNDA/config/htr-models.json') && names.includes('LCNDA/data/schema.sql')); assert.ok(!names.includes('site-defaults.json'), 'les réglages de l’utilisateur sont dans l’archive');
+        });
         await t('🗂 des généalogies créées au même moment restent toutes dans la liste ; un repère sans sorte est un « lieu »', async () => {
             const names = [];
             for (let k = 1; k <= 4; k++) {

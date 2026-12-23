@@ -7,7 +7,7 @@
  *    Ce qui est enregistré est donc le même avec ou sans recherche ; ↑ ↓ agissent sur l'ordre complet, le numéro est la vraie place ;
  *  - glisser est en pause pendant une recherche (on ne verrait pas entre quelles lignes on pose) : une phrase le dit ; ↑ ↓ et Alt + ↑ ↓ marchent ;
  *  - une ligne que l'on vient de changer reste là jusqu'à la prochaine recherche ; la liste redessinée garde le texte cherché et le curseur.
- *  Une liste à laisser tranquille : data-lrs-off (sur elle ou autour). Un texte de plus à chercher pour une ligne : data-lrs-text.
+ *  Une liste à laisser tranquille : data-lrs-off (sur elle ou autour). Un texte de plus à chercher pour une ligne (si rien ne répond dans les noms) : data-lrs-text.
  *  Essais : tests/test-reorganiser-recherche.js
  */
 (() => {
@@ -32,9 +32,11 @@
         out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
         return out.reduce((acc, r) => { const l = acc[acc.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else if (r[1] > r[0]) acc.push([...r]); return acc; }, []);
     }
-    /** rows : [{key, text, state, kept}] ; f = {q, st} → [vrai / faux] : la ligne se voit-elle ? (rien d'autre : jamais l'ordre) */
-    const filterRows = (rows, {q = '', st = ''} = {}) => rows.map(r => !!r.kept || (match(q, r.text || '') && (!st || r.state === st)));
-    const logic = {MIN, fold, words, match, spans, filterRows};
+    /** les lignes qui répondent à « q » : d'abord ce qui se lit (nom, groupe) ; si rien n'y répond, aussi les bulles d'aide (« more ») */
+    const hits = (rows, q) => { const h = rows.map(r => match(q, r.text || '')); return h.some(Boolean) ? h : rows.map(r => match(q, r.text || '', r.more || '')); };
+    /** rows : [{key, text, more, state, kept}] ; f = {q, st} → [vrai / faux] : la ligne se voit-elle ? (rien d'autre : jamais l'ordre) */
+    const filterRows = (rows, {q = '', st = ''} = {}) => { const h = hits(rows, q); return rows.map((r, i) => !!r.kept || (h[i] && (!st || r.state === st))); };
+    const logic = {MIN, fold, words, match, spans, hits, filterRows};
     if (typeof module !== 'undefined' && module.exports) module.exports = logic;
     if (typeof document === 'undefined') return;
 
@@ -82,11 +84,11 @@
     const KEYS = ['orderKey', 'menuKey', 'fsedBlock', 'dgsRow', 'soRow', 'pbRow', 'k', 'okey', 'pfkey', 'fkey', 'f', 'ck', 'dgrId', 'frType', 'dpRow', 'vlRow', 'infKey', 'rk', 'dnoRow', 'dgoRow', 'dkId', 'it', 'sp', 'fieldRow', 'blFld', 'avO', 'xpKey', 'lk', 'pk', 'pfmSec'];
     const textNodes = el => { const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, n => (n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : n.matches(NOT_TEXT) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP));
         while (w.nextNode()) if (/\S/.test(w.currentNode.data)) out.push(w.currentNode); return out; };
-    const ownText = el => { if (!el) return ''; const t = textNodes(el).map(n => n.data);
-        if (el.title) t.push(el.title); if (el.dataset.lrsText) t.push(el.dataset.lrsText);
-        el.querySelectorAll(`[title]:not(button, ${GRIP})`).forEach(x => t.push(x.title));
-        el.querySelectorAll('input:not([type]), input[type="text"]').forEach(x => t.push(x.value, x.placeholder));
-        return t.join(' ').replace(/\s+/g, ' ').trim(); };
+    const flatText = t => t.join(' ').replace(/\s+/g, ' ').trim();
+    /** ce qui se lit sur une ligne */
+    const ownText = el => { if (!el) return ''; const t = textNodes(el).map(n => n.data); el.querySelectorAll('input:not([type]), input[type="text"]').forEach(x => t.push(x.value || x.placeholder)); return flatText(t); };
+    /** ce que disent ses bulles d'aide */
+    const hintText = el => flatText([el.title, el.dataset.lrsText || '', ...[...el.querySelectorAll(`[title]:not(button, ${GRIP})`)].map(x => x.title)]);
     const keyOf = (row, text) => { for (const k of KEYS) if (row.dataset[k]) return `${k}:${row.dataset[k]}`; return `t:${fold(text)}`; };
     const HID = ['is-hidden', 'is-hidden-row', 'is-off', 'off', 'is-fp-hidden'];
     const EYE = '[data-eye], [data-eye-k], [data-o-eye], [data-so-eye], [data-pb-eye], [data-dgs-eye], [data-fr-eye], [data-dgr-a="eye"], [data-act="eye"], [class*="-eye"]';
@@ -108,7 +110,14 @@
     const HL = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
     const paintMarks = () => { if (!HL) return; const rs = [...live].flatMap(c => c.marks); if (rs.length) CSS.highlights.set('lc-reorder', new Highlight(...rs)); else CSS.highlights.delete('lc-reorder'); };
     const out = (el, on) => { if (el.hasAttribute('data-lrs-out') !== on) el.toggleAttribute('data-lrs-out', on); };
+    const STUCK = '.modal-head, .ui-l6, .tool-strip'; // ce qui peut rester collé en haut, au-dessus de la case
+    const solid = c => !!c && !/^rgba|\/|transparent/.test(c); // une couleur qui ne laisse rien voir derrière
     const scrollerOf = el => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (o === 'auto' || o === 'scroll') return p; } return document.scrollingElement; };
+    /** ce qui défile vraiment (sur un téléphone, une page défile en entier) */
+    const moverOf = el => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return p; return document.scrollingElement; };
+    const edges = sc => (sc === document.scrollingElement ? {top: 0, bottom: root.innerHeight} : sc.getBoundingClientRect());
+
+    let pf = 0; const placeSoon = () => { if (live.size && !pf) pf = requestAnimationFrame(() => { pf = 0; live.forEach(c => { if (!c.bar.isConnected) return; c.place(); if (c.spot && c.touched?.isConnected) c.spot.y = c.touched.getBoundingClientRect().top; }); }); };
 
     class Search {
         constructor(list, o) {
@@ -134,18 +143,24 @@
         bind(list) {
             this.mo?.disconnect(); this.list = list; byRoot.set(list, this); live.add(this);
             list.before(this.bar);
-            const touch = e => { if (!this.active) return; const r = this.rowOf(e.target); if (!r || !e.target.closest('button, input, select, label')) return; this.kept.add(keyOf(r, ownText(r))); this.touched = r; if (e.type === 'change') queueMicrotask(() => this.apply()); };
+            const touch = e => { if (!this.active) return; const r = this.rowOf(e.target); if (!r || !e.target.closest('button, input, select, label')) return; const key = keyOf(r, ownText(r)); this.kept.add(key); this.touched = r; this.spot = {key, y: r.getBoundingClientRect().top, at: Date.now()}; if (e.type === 'change') queueMicrotask(() => this.apply()); };
             this.off?.(); const ls = ['click', 'change'].map(ev => [ev, touch]); ls.push(['change', () => queueMicrotask(() => this.apply())]);
             ls.forEach(([ev, fn]) => list.addEventListener(ev, fn, true)); this.off = () => ls.forEach(([ev, fn]) => list.removeEventListener(ev, fn, true));
-            this.mo = new MutationObserver(() => this.apply()); this.mo.observe(list, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden']});
+            this.mo = new MutationObserver(() => { this.apply(); this.hold(); }); this.mo.observe(list, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden']});
             const dlg = list.closest('dialog.modal'); if (dlg && !dlg.matches('.ar-dlg') && !list.closest('.ar-right, .ar-left')) dlg.classList.add('lc-rs-win'); // une seule barre de défilement (reorder-search.css)
+            this.ro?.disconnect(); if (typeof ResizeObserver === 'function') { this.ro = new ResizeObserver(placeSoon); this.ro.observe(list); } // (une fenêtre ouverte plus tard, une liste qui s'élargit)
             this.place(); this.apply();
         }
-        /** collée sous le titre de la fenêtre (qui reste en haut, lui aussi) */
+        /** collée sous ce qui reste déjà en haut (titre de la fenêtre, « Chercher dans cette page »…), aux mêmes bords que la liste (certaines ont leur marge à elles),
+         *  avec la couleur du fond où elle est posée (n'importe quel thème) */
         place() {
-            const sc = this.scroller = scrollerOf(this.bar), head = this.list.closest('dialog')?.querySelector('.modal-head');
-            const h = head && sc && sc.contains(head) && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
-            this.bar.style.setProperty('--lc-rs-top', `${h}px`);
+            const bar = this.bar, sc = this.scroller = scrollerOf(bar); let top = 0, bg = '';
+            (this.list.closest('dialog') || document).querySelectorAll(STUCK).forEach(x => { if (x.contains(bar) || !x.parentElement?.contains(bar) || !(x.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+                const s = getComputedStyle(x); if (s.position === 'sticky' && scrollerOf(x) === sc) top = Math.max(top, (parseFloat(s.top) || 0) + x.offsetHeight); });
+            for (let p = bar.parentElement; p && !bg; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (solid(c)) bg = c; }
+            const b = bar.getBoundingClientRect(), l = this.list.getBoundingClientRect(), s = getComputedStyle(this.list), px = k => parseFloat(s[k]) || 0, frame = px('borderLeftWidth') > 0; // (une liste encadrée : au bord du cadre)
+            let x0 = Math.max(0, Math.round(l.left + (frame ? 0 : px('paddingLeft')) - b.left)), x1 = Math.max(0, Math.round(b.right - l.right + (frame ? 0 : px('paddingRight')))); if (!b.width || !l.width || b.width - x0 - x1 < 200) x0 = x1 = 0;
+            [['--lc-rs-top', `${top}px`], ['--lc-rs-bg', bg], ['--lc-rs-l', `${x0}px`], ['--lc-rs-r', `${x1}px`]].forEach(([k, v]) => { if (bar.style.getPropertyValue(k) !== v) bar.style.setProperty(k, v); });
         }
         get active() { return !!(this.q.trim() || this.st); }
         rows() { return [...this.list.querySelectorAll(this.o.row || ':scope > *')].filter(r => !r.hidden); }
@@ -158,20 +173,30 @@
                 rows.forEach(r => { const x = all.filter(a => a.el.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING).pop(); if (x) { x.rows.push(r); by.set(r, x); } }); all.forEach(x => by.set(x.el, x)); }
             return by;
         }
-        set({q = this.q, st = this.st} = {}) {
+        /** again : la liste vient d'être redessinée, rien ne bouge à l'écran */
+        set({q = this.q, st = this.st} = {}, again = false) {
             if (q === this.q && st === this.st) return;
             const was = this.active; this.q = q; this.st = st; this.kept.clear();
             if (this.input.value !== q) { this.input.value = q; this.input.closest('.ui-search')?.classList.toggle('has-value', !!q); }
-            this.apply();
-            const sc = this.scroller; // les résultats commencent juste sous la case (une longue liste déjà descendue)
-            if (this.active && sc) { const d = this.list.getBoundingClientRect().top - this.bar.getBoundingClientRect().bottom; if (d < -1) sc.scrollTop += d; }
-            if (was && !this.active && this.touched?.isConnected) { this.touched.scrollIntoView({block: 'nearest'}); this.touched = null; }
+            this.apply(); if (again) return;
+            const sc = moverOf(this.bar), b = this.bar.getBoundingClientRect(), {top, bottom} = edges(sc);
+            if (this.active) { const d = this.list.getBoundingClientRect().top - b.bottom; if (d < -1) sc.scrollTop += d; // les résultats commencent juste sous la case (une longue liste déjà descendue)
+                else if (!was && root.innerWidth <= 850 && b.bottom > (root.visualViewport?.height || root.innerHeight) * .6) sc.scrollTop += b.top - top - this.lid(); } // téléphone (le clavier prend la moitié de l'écran) : la case monte, les résultats se voient
+            else if (was && this.touched?.isConnected) { const r = this.touched.getBoundingClientRect(); if (r.top < b.bottom || r.bottom > bottom - 90) this.touched.scrollIntoView({block: 'center'}); this.touched = null; } // la dernière ligne changée reste en vue
         }
+        /** la ligne que l'on vient de changer reste sous le doigt, même si la liste vient d'être redessinée */
+        hold() {
+            const s = this.spot; if (!s || Date.now() - s.at > 4000 || this.touched?.isConnected) return;
+            const r = this.rows().find(x => keyOf(x, ownText(x)) === s.key); if (!r?.getClientRects().length) return;
+            this.touched = r; const d = r.getBoundingClientRect().top - s.y; if (Math.abs(d) > 1) moverOf(this.bar).scrollTop += d;
+        }
+        /** la hauteur de ce qui reste collé au-dessus de la case (sur un téléphone, une page passe sous l'en-tête de l'app) */
+        lid() { const tb = this.list.closest('dialog') ? null : document.querySelector('.topbar'); return Math.max(parseFloat(this.bar.style.getPropertyValue('--lc-rs-top')) || 0, tb && getComputedStyle(tb).position === 'sticky' ? tb.offsetHeight : 0); }
         clear() { this.set({q: '', st: ''}); }
         apply() {
             if (!this.list.isConnected) return;
             const rows = this.rows(), on = this.active, heads = this.heads(rows);
-            const data = rows.map(r => { const t = ownText(r); return {el: r, key: keyOf(r, t), text: `${t} ${heads.get(r)?.text || ''}`, state: stateOf(r)}; });
+            const data = rows.map(r => { const t = ownText(r); return {el: r, key: keyOf(r, t), text: `${t} ${heads.get(r)?.text || ''}`, get more() { return hintText(r); }, state: stateOf(r)}; });
             if (data.some(d => d.state)) data.forEach(d => { d.state = d.state || 'shown'; }); // (une ligne que l'on ne peut pas masquer est affichée : les nombres font toujours le total)
             data.forEach(d => { d.kept = on && this.kept.has(d.key); });
             const vis = on ? filterRows(data, this) : data.map(() => true);
@@ -195,14 +220,14 @@
         drawStates(data) {
             const has = data.some(d => d.state), more = data.some(d => d.state === 'menu') || !!this.list.querySelector('[data-hh-st="menu"], [data-mc-st="more"]');
             const sig0 = has ? [['', T('Tous')], ['shown', T('Affichés')], ...(more ? [['menu', T('Dans ⋯')]] : []), ['hidden', T('Masqués')]] : [];
-            const items = sig0.map(([v, l]) => { const n = data.filter(d => (!v || d.state === v) && match(this.q, d.text)).length; return [v, l, n]; });
+            const h = hits(data, this.q), items = sig0.map(([v, l]) => [v, l, data.filter((d, i) => (!v || d.state === v) && h[i]).length]);
             const sig = JSON.stringify([items, this.st]); if (sig === this.sig) return; this.sig = sig;
             const had = this.states.contains(document.activeElement) ? document.activeElement.dataset.lrsSt : null;
             this.states.hidden = !items.length;
             this.states.innerHTML = items.length ? UI.segmented({label: T('Montrer seulement'), cls: `lc-rs-seg is-${items.length}`, items: items.map(([v, l, n]) => ({on: this.st === v, attrs: `data-lrs-st="${v}"`, html: `${esc(l)} <small>${n}</small>`}))}) : '';
             if (had !== null) this.states.querySelector(`[data-lrs-st="${had}"]`)?.focus();
         }
-        stop() { this.mo?.disconnect(); this.off?.(); live.delete(this); this.marks = []; }
+        stop() { this.mo?.disconnect(); this.ro?.disconnect(); this.off?.(); live.delete(this); this.marks = []; }
     }
 
     /** UI.reorderSearch(liste, {id, row, group, head, flat, min, label}) : la recherche au-dessus d'une liste à ranger (rend l'objet : .set({q, st}), .clear(), .active) */
@@ -226,7 +251,7 @@
             const old = gone.find(g => g.c.o.id === k && g.c.ord === ord && g.scope === scope);
             if (!old && list.querySelectorAll(rule.row).length < (rule.min || MIN)) return;
             const c = new Search(list, rule); c.ord = ord; c.scope = scope;
-            if (old) { gone.splice(gone.indexOf(old), 1); c.set({q: old.c.q, st: old.c.st}); old.c.kept.forEach(x => c.kept.add(x)); c.apply();
+            if (old) { gone.splice(gone.indexOf(old), 1); c.set({q: old.c.q, st: old.c.st}, true); old.c.kept.forEach(x => c.kept.add(x)); c.apply(); c.spot = old.c.spot; c.hold();
                 if (old.focus && !c.bar.hidden) { c.input.focus({preventScroll: true}); try { c.input.setSelectionRange(old.caret, old.caret); } catch (_) {} } }
         }));
         paintMarks();
@@ -238,7 +263,9 @@
         return recs.some(r => { if (!r.addedNodes.length) return false; if (!seen.has(r.target)) { seen.add(r.target); if (r.target.nodeType === 1 && r.target.closest(ALL)) return true; } return [...r.addedNodes].some(near); }); };
     new MutationObserver(recs => { if (!q && concerns(recs)) later(); }).observe(document.documentElement, {childList: true, subtree: true}); later();
     UI.reorderSearch.scan = scan;
-    root.addEventListener('resize', () => live.forEach(c => c.place()));
+    root.addEventListener('resize', placeSoon);
+    document.addEventListener('scroll', placeSoon, {capture: true, passive: true}); // (« Chercher dans cette page » arrive après nous, ou passe sur deux lignes)
+    new MutationObserver(() => { if (live.size) { placeSoon(); setTimeout(placeSoon, 400); } }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'style']}); // un autre thème : le fond suit
 
     /* ═════════ Échap, glisser, Alt + ↑ ↓ ═════════ */
     const filtered = t => (t instanceof Element ? [...live].find(c => c.active && c.list.contains(t)) || null : null);

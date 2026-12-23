@@ -201,7 +201,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
             else if (k === 'letter') { if (UI().printDocument) UI().printDocument(letterHtml(cur), {title: T('Lettre — ma généalogie')}); }
             else if (k === 'usb') ext.openPortableGuide();
             else if (k === 'done') {
-                const before = plan.last_made || '';
+                const before = plan.last_made || ''; b.disabled = true; // double clic : un seul rappel
                 try {
                     const res = await post('transm_done', {}); plan = res.plan;
                     let remId = 0;
@@ -211,7 +211,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
                     }
                     undoToast(cur.reminder ? T('🕊 Paquet noté, rappel dans un an.') : T('🕊 Paquet noté.'), {icon: '🕊', undo: async () => { await post('transm_done', {undo: before}); if (remId) { try { await post('delete_standalone_reminder', {id: remId}); } catch (_) {} } if (S().module === 'maintenance' && S().maintenanceTab === 'transmettre') ext.maintenance.transmettre(++S().workspaceToken); }});
                     ext.maintenance.transmettre(++S().workspaceToken);
-                } catch (err) { toast(err.message, 'error'); }
+                } catch (err) { b.disabled = false; toast(err.message, 'error'); }
             }
         });
     };

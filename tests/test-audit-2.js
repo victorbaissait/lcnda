@@ -397,6 +397,57 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         }
     });
 
+    /* ═════ Le PHP livré n'est pas celui des essais : pas d'extension intl (Mac, Linux), extensions à demander une à une (Windows) ═════ */
+    /** un PHP sans l'extension intl → {php, args, env}, ou null si elle ne s'enlève pas de celui-ci */
+    const phpNoIntl = () => {
+        const php = PS.findPhp([PS.devBundledPhp()]), args = PS.phpRuntimeArgs(php), ask1 = (env) => JSON.parse(spawnSync(php, [...args, '-r', 'echo json_encode([extension_loaded("intl"), (string) php_ini_scanned_files()]);'], { encoding: 'utf8', env }).stdout);
+        const [has, files] = ask1(process.env); if (!has) return { php, args, env: process.env };
+        const d = dir('sans-intl'); for (const f of files.split(',').map((x) => x.trim()).filter(Boolean)) if (!/intl/i.test(path.basename(f))) fs.copyFileSync(f, path.join(d, path.basename(f)));
+        const env = { ...process.env, PHP_INI_SCAN_DIR: d }; return ask1(env)[0] ? null : { php, args, env };
+    };
+    const phpJson = (p, code) => {
+        const f = path.join(dir('php-seul'), 'x.php'); fs.writeFileSync(f, `<?php error_reporting(E_ALL & ~E_DEPRECATED); chdir(${JSON.stringify(appRoot)}); require 'lib/bootstrap.php';\n${code}`);
+        const r = spawnSync(p.php, [...p.args, f], { encoding: 'utf8', env: { ...p.env, GENEALOGY_DATA_DIR: dir('php-seul-data') }, maxBuffer: 1 << 26 });
+        try { return JSON.parse(r.stdout); } catch { throw new Error('PHP : ' + (r.stdout + r.stderr).slice(0, 800)); }
+    };
+    const bare = phpNoIntl(); if (!bare) console.log('— extension intl impossible à enlever de ce PHP : trois essais sautés');
+    if (bare) await t('PHP sans l’extension intl : « Hélène » et « Helene » se retrouvent partout, un vieux GEDCOM garde des accents d’une seule lettre', () => {
+        const r = phpJson(bare, `foreach (['annonces', 'listes_donnees', 'pays_memoire', 'exemple', 'donnees_plus', 'adn_livres', 'gedcom', 'atelier'] as $f) { require_once "lib/$f.php"; }
+            $s = 'Hélène François Müller Dvořák'; $out = []; foreach (['ann_fold', 'ld_fold', 'pmem_fold', 'exemple_fold', 'dplus_fold', 'adnl_fold', 'nd_fold'] as $f) { $out[$f] = trim($f($s)); }
+            echo json_encode([$out, gedcom_ansel_to_utf8("H\\xE2el\\xE1ene MAZAUD"), atelier_unlatex("H{\\\\'e}l{\\\\\`e}ne et Fran\\\\c{c}ois"), Normalizer::normalize("\\xE9")]);`);
+        for (const [f, v] of Object.entries(r[0])) assert.equal(v, 'helene francois muller dvorak', f);
+        assert.deepEqual(r.slice(1), ['Hélène MAZAUD', 'Hélène et François', false]);
+    });
+    if (bare) await t('PHP sans l’extension intl : une date s’écrit dans chaque langue de l’app, comme avec elle', () => {
+        const code = `$o = []; foreach (glob('assets/i18n/*.json') as $f) { $l = basename($f, '.json'); if (preg_match('/^[a-z]{2,3}$/', $l)) { $o[$l] = [display_date('12/05/1850', '', null, $l), display_date('05/1850', '', null, $l)]; } }
+            $long = display_date('12/05/1850', '', ['style' => 'long', 'country' => ''], 'en');
+            $_SERVER['HTTP_X_LCNDA_LANG'] = 'sv'; require_once 'lib/semaine.php'; echo json_encode([$o, $long, i18n_lang(), semaine_fr_date('2026-02-12')]);`;
+        const [o, long, lang, week] = phpJson(bare, code); assert.deepEqual([lang, week], ['sv', '2026-02-12'], 'pas de mois en français'); assert.ok(Object.keys(o).length > 20); assert.equal(o.sv[0], '1850-05-12'); assert.equal(o.hu[0], '1850. 05. 12.'); assert.match(long, /1850/);
+        const full = { php: bare.php, args: bare.args, env: process.env }; if (phpJson(full, 'echo json_encode(extension_loaded("intl"));')) assert.deepEqual(o, phpJson(full, code)[0]);
+    });
+    if (bare) await t('PHP sans l’extension intl : notre classe Normalizer donne exactement ce que donne celle de PHP', () => {
+        const full = { php: bare.php, args: bare.args, env: process.env }; if (!phpJson(full, 'echo json_encode(extension_loaded("intl"));')) return;
+        const bad = phpJson(full, `eval('?>' . str_replace(['declare(strict_types=1);', "class_exists('Normalizer', false)", 'final class Normalizer'], ['', 'false', 'final class NotreClasse'], file_get_contents('lib/normalizer.php')));
+            $bad = []; for ($c = 0x20; $c < 0xF900; $c++) { if ($c >= 0xAC00 && $c <= 0xDFFF) { continue; } $s = mb_chr($c, 'UTF-8'); $d = Normalizer::normalize($s, Normalizer::FORM_D); if (NotreClasse::normalize($s, 4) !== $d || NotreClasse::normalize($d, 16) !== Normalizer::normalize($d, 16)) { $bad[] = dechex($c); } }
+            mt_srand(7); $b = mb_str_split('aeiouAEIOUnsczéèçñöœøđłăơưάήёй', 1, 'UTF-8'); for ($i = 0; $i < 20000; $i++) { $s = ''; for ($k = mt_rand(1, 3); $k > 0; $k--) { $s .= $b[mt_rand(0, count($b) - 1)]; for ($m = mt_rand(0, 3); $m > 0; $m--) { $s .= mb_chr(mt_rand(0x300, 0x36F), 'UTF-8'); } } foreach ([4, 16] as $f) { if (NotreClasse::normalize($s, $f) !== Normalizer::normalize($s, $f)) { $bad[] = bin2hex($s); } } }
+            echo json_encode(array_slice($bad, 0, 10));`);
+        assert.deepEqual(bad, []);
+    });
+    await t('Windows : le chiffrement de « Mes clés » et des carnets confidentiels (extension sodium) est demandé au PHP livré', () => {
+        const need = { sodium: /\bsodium_[a-z]\w+\s*\(/, curl: /\bcurl_init\s*\(/, zip: /\bnew ZipArchive\b/, gd: /\bimagecreatetruecolor\s*\(/, mbstring: /\bmb_substr\s*\(/, openssl: /\bopenssl_encrypt\s*\(/, fileinfo: /\bnew finfo\b/ };
+        const src = fs.readdirSync(path.join(appRoot, 'lib')).filter((f) => f.endsWith('.php')).map((f) => fs.readFileSync(path.join(appRoot, 'lib', f), 'utf8')).join('\n');
+        const { extensions } = require('../electron/php-runtimes.json')['win32-x64'];
+        assert.deepEqual(Object.keys(need).filter((e) => need[e].test(src) && !extensions.includes(e)), []);
+    });
+    await t('comparer deux noms sans accents ne dépend pas du système (iconv écrit « H\'el`ene » sur Mac et Windows)', () => {
+        // les fichiers connus : tout ce qui n'est pas une lettre ou un chiffre y est ENLEVÉ, ou iconv n'est qu'un secours, ou c'est une adresse déjà publiée (site, balado) ;
+        // partout ailleurs, l'apostrophe d'iconv coupe le mot en deux : ascii_fold (lib/text.php)
+        const known = ['battue_plus', 'boussole_rues', 'commune_histoire', 'cotes', 'elections', 'enquetes_plus', 'gedcom', 'idees36_a', 'lot10_terre_gens', 'lot9_monde_coutumes', 'podcasts', 'profils', 'recueil_depouillement', 'relations_reseau', 'text', 'tout_chercher_fam', 'website'];
+        assert.deepEqual(fs.readdirSync(path.join(appRoot, 'lib')).filter((f) => f.endsWith('.php') && /ASCII\/\/TRANSLIT/.test(fs.readFileSync(path.join(appRoot, 'lib', f), 'utf8'))).map((f) => f.slice(0, -4)).filter((f) => !known.includes(f)), []);
+        const php = PS.findPhp([PS.devBundledPhp()]), p = { php, args: PS.phpRuntimeArgs(php), env: process.env };
+        assert.deepEqual(phpJson(p, `require_once 'lib/idees36_a.php'; require_once 'lib/idees36_c.php'; require_once 'lib/colis.php'; echo json_encode([i36a_first_match('Helene', 'Hélène'), i36c_fold('Saint-Léonard, Évaux'), colis_file_base(['base' => '', 'to' => 'Hélène Mazaud', 'groups' => []])]);`), [true, ' saint leonard evaux ', 'colis-helene-mazaud']);
+    });
+
     /* ═════ Convertir une vidéo (FFmpeg déjà installé) ═════ */
     const F = require('../electron/ffmpeg');
     const real = (await F.detect()).path || '';

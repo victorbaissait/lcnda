@@ -122,6 +122,62 @@ function diagram_links_map(PDO $pdo, array $ids): array
     return $out;
 }
 
+/**
+ * 🔒 Un diagramme tel qu'il sort de l'app, ou tel que le voit un invité : une personne vivante ou une fiche confidentielle n'y est ni
+ * nommée ni datée, quoi qu'ait dit « 👁 Montrer aussi les vivants (seulement chez toi) » quand il a été rempli : comme si ce réglage
+ * était éteint (lib/diagram_genea.php). Une ligne qui parle d'elle (son n° de fiche, son nom) garde seulement sa place dans l'arbre ;
+ * dans les réglages (titre, note…), son nom devient « Personne vivante ».
+ */
+function diagram_sans_vivants(PDO $pdo, array $spec): array
+{
+    static $memo = [];
+    $k = spl_object_id($pdo);
+    if (!isset($memo[$k])) {
+        require_once __DIR__ . '/noms_caches.php'; require_once __DIR__ . '/visibilite.php';
+        $hidden = vis_guest_hidden_ids($pdo); $shown = []; // lu dans main.* : juste aussi derrière les vues qui cachent
+        foreach ($pdo->query('SELECT id FROM main.persons') as $p) { if (!isset($hidden[(int) $p['id']])) { $shown[(int) $p['id']] = true; } }
+        $priv = array_filter($hidden, static fn($h) => $h === 'private');
+        $memo[$k] = [$hidden, ['Fiche confidentielle' => noms_caches($pdo, $priv, $shown), 'Personne vivante' => noms_caches($pdo, array_diff_key($hidden, $priv), $shown)]];
+    }
+    [$hidden, $lists] = $memo[$k];
+    if (!$hidden) { return $spec; }
+    $text = static function (string $t) use ($lists): string { foreach (str_starts_with($t, 'data:') ? [] : $lists as $label => $names) { $t = noms_retirer($t, $names, $label); } return $t; };
+    // le nom d'une personne sert aussi de repère entre deux lignes (« parent », « a → b ») : le même nom reçoit partout le même remplaçant
+    $as = []; $count = [];
+    $name = static function (string $t) use ($text, &$as, &$count): string {
+        if (isset($as[$t])) { return $as[$t]; }
+        $out = $text($t); if ($out === $t) { return $t; }
+        $label = str_contains($out, 'Personne vivante') ? 'Personne vivante' : 'Fiche confidentielle';
+        if (preg_match('/^[\p{P}\p{S}\p{N}\s]*$/u', str_replace([$label, ' n°'], '', $out))) { $n = $count[$label] = ($count[$label] ?? 0) + 1; $out = $n > 1 ? "$label ($n)" : $label; } // « Zoé DURAND (1985) » : l'année part avec le nom
+        return $as[$t] = $out;
+    };
+    $place = array_flip(explode(' ', 'sosa gen key pkey parent up link id pid pa pb cid mid ida idb ids ids0 ids1 a b from to mother father child kin degree sex gender kind roles role color root weight living priv'));
+    $soft = array_flip(explode(' ', 'note notes source detail text comment desc')); // un nom cité là : retiré, la ligne parle d'autre chose
+    $row = static function (array $r) use ($hidden, $text, $name, $place, $soft): array {
+        $hit = !empty($r['living']) && preg_match('/^(1|oui|yes|x|vrai|true|vivante?)$/i', (string) (is_scalar($r['living']) ? $r['living'] : '')) ? 'living' : '';
+        foreach (['pid', 'person_id', 'cid', 'mid'] as $f) { $id = is_scalar($r[$f] ?? null) ? (int) $r[$f] : 0; if ($id > 0 && isset($hidden[$id])) { $hit = $hidden[$id]; } }
+        $out = $r; $cite = false;
+        foreach ($r as $f => $v) {
+            if (is_array($v)) { array_walk_recursive($v, static function (&$x) use ($text): void { if (is_string($x)) { $x = $text($x); } }); $out[$f] = $v; }
+            elseif (is_string($v) && $v !== '') { $out[$f] = isset($soft[$f]) ? $text($v) : $name($v); if ($out[$f] !== $v && !isset($soft[$f]) && !in_array($f, ['parent', 'pkey', 'up', 'link'], true)) { $cite = true; } }
+        }
+        if ($hit === '' && !$cite) { return $out; }
+        foreach ($out as $f => $v) {
+            if (isset($place[$f]) || $v !== $r[$f]) { continue; }
+            $out[$f] = $hit !== '' && in_array($f, ['name', 'person', 'who', 'label'], true) && $v !== '' ? ($hit === 'private' ? 'Fiche confidentielle' : 'Personne vivante') : (is_array($v) ? [] : '');
+        }
+        return $out;
+    };
+    foreach ($spec as $k => $v) {
+        if (is_string($v)) { $spec[$k] = in_array($k, ['kind'], true) ? $v : $text($v); continue; }
+        if (!is_array($v)) { continue; }
+        if (array_is_list($v)) { foreach ($v as $i => $r) { $spec[$k][$i] = is_array($r) ? (array_is_list($r) ? array_map(static fn($x) => is_string($x) ? $name($x) : $x, $r) : $row($r)) : (is_string($r) ? $name($r) : $r); } continue; }
+        array_walk_recursive($spec[$k], static function (&$x) use ($text): void { if (is_string($x)) { $x = $text($x); } });
+        if ($k !== 'o' && $k !== 'live') { foreach (array_keys($v) as $f) { if (is_string($f) && $text($f) !== $f) { unset($spec[$k][$f]); } } }
+    }
+    return $spec;
+}
+
 function diagrams_all(PDO $pdo, array $q = []): array
 {
     // une lecture ne crée rien : sans table, aucun diagramme ; une base d'avant la corbeille (sans deleted_at) se lit telle quelle
@@ -142,6 +198,13 @@ function diagrams_all(PDO $pdo, array $q = []): array
     }
     $rows = $s->fetchAll();
     if (function_exists('csep_guest_specs')) { $rows = csep_guest_specs($pdo, $rows); } // 🔒 consultation : lignes de vivants et de fiches confidentielles ôtées des Cartes à dessiner
+    require_once __DIR__ . '/diagram_bulle.php';
+    if ($rows && !dbl_viewer_is_owner()) { // 🔒 … et leurs noms, dans tous les autres diagrammes
+        foreach ($rows as &$r) {
+            $r['name'] = diagram_sans_vivants($pdo, ['name' => (string) $r['name']])['name'];
+            $s = json_decode((string) $r['spec_json'], true); if (is_array($s)) { $r['spec_json'] = json_encode(diagram_sans_vivants($pdo, $s), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); }
+        } unset($r);
+    }
     $links = diagram_links_map($pdo, array_map(static fn($r) => (int) $r['id'], $rows));
     $labels = labels_for_entities($pdo, 'diagram', array_map(static fn($r) => (int) $r['id'], $rows));
     return ['diagrams' => array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'kind' => $r['kind'], 'spec' => json_decode((string) $r['spec_json'], true) ?: new stdClass(),

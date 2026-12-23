@@ -233,6 +233,17 @@ nées au {x} siècle ¦ {x} syntyneet ¦ a {x} században születettek
 au {n}e siècle ¦ {n}. vuosisadalla ¦ a {n}. században
 # la FAQ, quand aucune réponse ne vient (assets/js/heritage-more.js)
 Pas de réponse avec ces mots : essaie d’autres mots (« photo », « sauvegarde », « arbre »…). Pour une question sur ta généalogie elle-même (« Qui était boulanger à Lille ? »), va dans Recherche → « Poser une question ». ¦ Näillä sanoilla ei löydy vastausta: kokeile muita sanoja (”valokuva”, ”varmuuskopio”, ”sukupuu”…). Jos kysymys koskee omaa sukututkimustasi (”Kuka oli leipuri Lillessä?”), avaa Tutkimus → ”Esitä kysymys”. ¦ Ezekre a szavakra nincs válasz: próbálj más szavakat („fénykép”, „biztonsági mentés”, „családfa”…). Ha a saját családfádról kérdezel („Ki volt pék Lille-ben?”), nyisd meg ezt: Kutatás → „Kérdés feltevése”.
+# réponses jusque-là en français (dates impossibles, calendrier républicain, dates incohérentes) : lib/question_more.php
+La date {date} n’existe pas. ¦ Päivämäärää {date} ei ole olemassa. ¦ Nem létezik ilyen dátum: {date}.
+La date {date} n’existe pas : {y} n’est pas une année bissextile. ¦ Päivämäärää {date} ei ole olemassa: {y} ei ole karkausvuosi. ¦ Nem létezik ilyen dátum: {date} ({y} nem szökőév).
+Peut-être aussi {n} personne(s) : seule l’année {a} ou {b} est connue. ¦ Mahdollisesti lisäksi henkilöitä: {n}. Vain vuosi {a} tai {b} on tiedossa. ¦ Talán még {n} személy: csak az év ismert ({a} vagy {b}).
+décès ({d}) avant la naissance ({n}) ¦ kuolema ({d}) ennen syntymää ({n}) ¦ halálozás ({d}) a születés ({n}) előtt
+mariage ({d}) avant la naissance ({n}) ¦ avioliitto ({d}) ennen syntymää ({n}) ¦ házasságkötés ({d}) a születés ({n}) előtt
+mariage avant la naissance ¦ avioliitto ennen syntymää ¦ házasságkötés a születés előtt
+âge au décès peu croyable : {age} ¦ epäuskottava kuolinikä: {age} ¦ valószínűtlen életkor a halálkor: {age}
+naissance en {a}, et son parent {who} en {b} ¦ syntynyt vuonna {a}, vanhempi {who} vuonna {b} ¦ született: {a}, a szülő ({who}): {b}
+naissance en {a}, après la mort de son parent {who} ({b}) ¦ syntynyt vuonna {a}, vanhemman kuoleman jälkeen ({who}, {b}) ¦ született: {a}, a szülő halála után ({who}, {b})
+{n} fiche(s) à vérifier : {list} ¦ Tarkistettavia kortteja: {n}. {list} ¦ {n} ellenőrizendő adatlap: {list}
 # des textes de la réponse dont la clé est dans un autre fichier français, pas encore traduits en finnois ni en hongrois
 en {y} ¦ vuonna {y} ¦ {y}
 le {date} ¦ {date} ¦ {date}

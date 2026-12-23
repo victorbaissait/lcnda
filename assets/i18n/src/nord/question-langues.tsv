@@ -233,6 +233,17 @@ nées au {x} siècle ¦ födda på {x} ¦ født i {x}
 au {n}e siècle ¦ under {n}:e århundradet ¦ i det {n}. århundrede
 # la FAQ, quand aucune réponse ne vient (assets/js/heritage-more.js)
 Pas de réponse avec ces mots : essaie d’autres mots (« photo », « sauvegarde », « arbre »…). Pour une question sur ta généalogie elle-même (« Qui était boulanger à Lille ? »), va dans Recherche → « Poser une question ». ¦ Inget svar med de orden: prova andra ord (”foto”, ”säkerhetskopia”, ”träd”…). För en fråga om själva släktforskningen (”Vem var bagare i Lille?”), gå till Forskning → ”Ställ en fråga”. ¦ Intet svar med de ord: prøv andre ord (»foto«, »sikkerhedskopi«, »træ«…). Har du et spørgsmål om selve slægtsforskningen (»Hvem var bager i Lille?«), så gå til Forskning → »Stil et spørgsmål«.
+# réponses jusque-là en français (dates impossibles, calendrier républicain, dates incohérentes) — lib/question_more.php
+La date {date} n’existe pas. ¦ Datumet {date} finns inte. ¦ Datoen {date} findes ikke.
+La date {date} n’existe pas : {y} n’est pas une année bissextile. ¦ Datumet {date} finns inte: {y} är inget skottår. ¦ Datoen {date} findes ikke: {y} er ikke et skudår.
+Peut-être aussi {n} personne(s) : seule l’année {a} ou {b} est connue. ¦ Kanske även {n} person(er): bara årtalet {a} eller {b} är känt. ¦ Måske også {n} person(er): kun årstallet {a} eller {b} er kendt.
+décès ({d}) avant la naissance ({n}) ¦ dödsfall ({d}) före födelsen ({n}) ¦ dødsfald ({d}) før fødslen ({n})
+mariage ({d}) avant la naissance ({n}) ¦ vigsel ({d}) före födelsen ({n}) ¦ vielse ({d}) før fødslen ({n})
+mariage avant la naissance ¦ vigsel före födelsen ¦ vielse før fødslen
+âge au décès peu croyable : {age} ¦ osannolik ålder vid död: {age} ¦ usandsynlig alder ved død: {age}
+naissance en {a}, et son parent {who} en {b} ¦ född {a}, föräldern {who} först {b} ¦ født i {a}, forælderen {who} først i {b}
+naissance en {a}, après la mort de son parent {who} ({b}) ¦ född {a}, efter att föräldern {who} dött ({b}) ¦ født i {a}, efter at forælderen {who} var død ({b})
+{n} fiche(s) à vérifier : {list} ¦ {n} post(er) att kontrollera: {list} ¦ {n} post(er) at tjekke: {list}
 # des textes du même moteur dont la clé est dans un autre fichier français, pas encore traduits dans ces langues
 le {date} ¦ den {date} ¦ den {date}
 en {y} ¦ {y} ¦ i {y}

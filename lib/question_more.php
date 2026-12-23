@@ -576,6 +576,7 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
             $lab = 'le ' . ($d === 1 ? '1er' : $d) . ' ' . (QM_MONTHS[$mo] ?? $mo) . ' ' . $y;
             if (!qm_valid_date($d, $mo, $y)) {
                 $why = $mo === 2 && $d === 29 ? " : {$y} n’est pas une année bissextile" : '';
+                if (function_exists('qi_fr') && !qi_fr()) { $n = sprintf('%d/%d/%d', $d, $mo, $y); return qm_answer(['date impossible'], $why ? i18n_t('La date {date} n’existe pas : {y} n’est pas une année bissextile.', ['date' => $n, 'y' => $y]) : i18n_t('La date {date} n’existe pas.', ['date' => $n])); } // 🌐
                 return qm_answer(['date impossible'], "Je n’ai pas compris la date : " . ($mo >= 1 && $mo <= 12 ? $lab : "{$d}/{$mo}/{$y}") . " n’existe pas{$why}. Vérifie la date (exemples : « le 7 mai 1950 », « le 08/12/1960 »).");
             }
             $iso = sprintf('%04d-%02d-%02d', $y, $mo, $d);
@@ -600,12 +601,15 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
             if ($yTxt !== '') {
                 $ry = qm_roman($yTxt); $iso = $ry ? qm_rep_to_iso($ry, $mo, $d) : null;
                 $lab = "le {$txt} an " . ($ry ? qm_roman_str($ry) : strtoupper($yTxt));
+                if (!$iso && function_exists('qi_fr') && !qi_fr()) { return qm_answer(['date impossible'], i18n_t('La date {date} n’existe pas.', ['date' => preg_replace('/^le /u', '', $lab)])); } // 🌐
                 if (!$iso) { return qm_answer(['date impossible'], "Je n’ai pas compris la date : {$lab} n’existe pas" . ($mo === 13 && $d === 6 && $ry ? ' (seules les années III, VII et XI ont un 6e jour complémentaire)' : (!$ry ? ' (le calendrier républicain va de l’an I à l’an XIV)' : '')) . '.'); }
                 $ids = array_column(array_filter($dated(), static fn($r) => $r[1] === $iso), 0);
+                if (function_exists('qi_fr') && !qi_fr()) { $lab = preg_replace('/^le /u', '', $lab); return qm_answer(array_merge([i18n_t($evLab) . ' : ' . $lab, '= ' . qi_date($iso)], $fl), $say($ids, $lab . ' (' . qi_date($iso) . ')'), ['ids' => array_values(array_unique($ids))]); } // 🌐
                 return qm_answer(array_merge(["{$evLab} {$lab}", 'soit le ' . (new DateTime($iso))->format('j') . ' ' . QM_MONTHS[(int) substr($iso, 5, 2)] . ' ' . substr($iso, 0, 4)], $fl), $say($ids, $lab), ['ids' => array_values(array_unique($ids))]);
             }
-            if ($d < 1 || ($mo <= 12 && $d > 30) || ($mo === 13 && $d > 6)) { return qm_answer(['date impossible'], "Je n’ai pas compris la date : le {$txt} n’existe pas."); }
+            if ($d < 1 || ($mo <= 12 && $d > 30) || ($mo === 13 && $d > 6)) { return qm_answer(['date impossible'], function_exists('qi_fr') && !qi_fr() ? i18n_t('La date {date} n’existe pas.', ['date' => $txt]) : "Je n’ai pas compris la date : le {$txt} n’existe pas."); }
             $ids = array_column(array_filter($dated(), static function ($r) use ($mo, $d) { $x = qm_iso_to_rep($r[1]); return $x && $x[1] === $mo && $x[2] === $d; }), 0);
+            if (function_exists('qi_fr') && !qi_fr()) { return qm_answer(array_merge([i18n_t($evLab) . ' : ' . $txt . ' (' . i18n_t('calendrier républicain') . ')'], $fl), $say($ids, $txt), ['ids' => array_values(array_unique($ids))]); } // 🌐
             return qm_answer(array_merge(["{$evLab} un {$txt} (calendrier républicain)"], $fl), $say($ids, "un {$txt}"), ['ids' => array_values(array_unique($ids))]);
         }
         if (preg_match('/\bl[\'’]\s*an ([ivx]+|\d{1,2})\b/', $t, $m) && ($ry = qm_roman($m[1]))) {
@@ -613,6 +617,10 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
             $lab = 'en l’an ' . qm_roman_str($ry);
             $rows = $dated(); $ids = array_column(array_filter($rows, static fn($r) => $r[1] && $r[1] >= $from && $r[1] <= $to), 0);
             $maybe = array_values(array_unique(array_column(array_filter($rows, static fn($r) => !$r[1] && $r[2] !== null && $r[2] >= (int) substr($from, 0, 4) && $r[2] <= (int) substr($to, 0, 4)), 0)));
+            if (function_exists('qi_fr') && !qi_fr()) { // 🌐
+                $lab = '« an ' . qm_roman_str($ry) . ' » (' . qi_date($from) . ' – ' . qi_date($to) . ')';
+                return qm_answer(array_merge([i18n_t($evLab) . ' : ' . $lab], $fl), $say($ids, $lab) . ($maybe ? ' ' . i18n_t('Peut-être aussi {n} personne(s) : seule l’année {a} ou {b} est connue.', ['n' => count($maybe), 'a' => substr($from, 0, 4), 'b' => substr($to, 0, 4)]) : ''), ['ids' => array_values(array_unique(array_merge($ids, $maybe)))]);
+            }
             $range = 'du ' . (new DateTime($from))->format('j') . ' ' . QM_MONTHS[(int) substr($from, 5, 2)] . ' ' . substr($from, 0, 4) . ' au ' . (new DateTime($to))->format('j') . ' ' . QM_MONTHS[(int) substr($to, 5, 2)] . ' ' . substr($to, 0, 4);
             return qm_answer(array_merge(["{$evLab} {$lab}", $range], $fl), $say($ids, $lab) . ($maybe ? ' Peut-être aussi ' . qm_n(count($maybe), 'autre personne', 'autres personnes') . ' (seule l’année ' . substr($from, 0, 4) . ' ou ' . substr($to, 0, 4) . ' est connue) : à vérifier.' : ''), ['ids' => array_values(array_unique(array_merge($ids, $maybe)))]);
         }
@@ -631,19 +639,19 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
 
     // ── les dates incohérentes : « mort avant sa naissance », « dates impossibles », « incohérences »
     if (preg_match('/\b(avant (?:sa|son|leur) naissance|incoheren\w*|dates? impossibles?|erreurs? de dates?|dates? fausses?)\b/', $t)) {
-        $onlyBirth = (bool) preg_match('/\bavant (?:sa|son|leur) naissance\b/', $t);
+        $onlyBirth = (bool) preg_match('/\bavant (?:sa|son|leur) naissance\b/', $t); $tr = function_exists('qi_fr') && !qi_fr(); // 🌐 $tr : l'app n'est pas en français
         $l = [];
         foreach ($P() as $id => $p) {
             if ($p['by'] === null || $p['dy'] === null || ($a = qm_age($p['bd'], $p['by'], $p['dd'], $p['dy'])) === null) { continue; }
-            if ($a < 0 && $evt !== 'm') { $l[] = [$id, qm_name($p), "décès ({$p['dy']}) avant la naissance ({$p['by']})"]; }
-            elseif (!$onlyBirth && $a >= 125) { $l[] = [$id, qm_name($p), 'mort à ' . qm_years($a) . ' : âge peu croyable']; }
+            if ($a < 0 && $evt !== 'm') { $l[] = [$id, qm_name($p), $tr ? i18n_t('décès ({d}) avant la naissance ({n})', ['d' => $p['dy'], 'n' => $p['by']]) : "décès ({$p['dy']}) avant la naissance ({$p['by']})"]; }
+            elseif (!$onlyBirth && $a >= 125) { $l[] = [$id, qm_name($p), $tr ? i18n_t('âge au décès peu croyable : {age}', ['age' => qm_years($a)]) : 'mort à ' . qm_years($a) . ' : âge peu croyable']; }
         }
-        foreach (qm_couples($pdo) as $c) { foreach ([$c['a'], $c['b']] as $x) { $p = $P()[$x] ?? null; if ($p && $c['my'] !== null && $p['by'] !== null && $c['my'] < $p['by'] && ($evt === 'm' || !$onlyBirth)) { $l[] = [$x, qm_name($p), "mariage ({$c['my']}) avant la naissance ({$p['by']})"]; } } }
+        foreach (qm_couples($pdo) as $c) { foreach ([$c['a'], $c['b']] as $x) { $p = $P()[$x] ?? null; if ($p && $c['my'] !== null && $p['by'] !== null && $c['my'] < $p['by'] && ($evt === 'm' || !$onlyBirth)) { $l[] = [$x, qm_name($p), $tr ? i18n_t('mariage ({d}) avant la naissance ({n})', ['d' => $c['my'], 'n' => $p['by']]) : "mariage ({$c['my']}) avant la naissance ({$p['by']})"]; } } }
         if (!$onlyBirth) {
             $pp = $P();
             foreach ($pp as $id => $p) { if ($p['by'] === null) { continue; } foreach (qm_parents($pdo, $id) as $par) { $q2 = $pp[$par] ?? null; if (!$q2) { continue; }
-                if ($q2['by'] !== null && $p['by'] - $q2['by'] < 12) { $l[] = [$id, qm_name($p), 'né' . ($p['gender'] === 'female' ? 'e' : '') . " en {$p['by']}, " . ($q2['gender'] === 'female' ? 'sa mère' : ($q2['gender'] === 'male' ? 'son père' : 'son parent')) . ' ' . qm_name($q2) . " est né" . ($q2['gender'] === 'female' ? 'e' : '') . " en {$q2['by']}"]; }
-                elseif ($q2['dy'] !== null && $p['by'] > $q2['dy'] + ($q2['gender'] === 'female' ? 0 : 1)) { $l[] = [$id, qm_name($p), 'né' . ($p['gender'] === 'female' ? 'e' : '') . " en {$p['by']}, après la mort de " . ($q2['gender'] === 'female' ? 'sa mère' : 'son père') . ' ' . qm_name($q2) . " ({$q2['dy']})"]; } } }
+                if ($q2['by'] !== null && $p['by'] - $q2['by'] < 12) { $l[] = [$id, qm_name($p), $tr ? i18n_t('naissance en {a}, et son parent {who} en {b}', ['a' => $p['by'], 'who' => qm_name($q2), 'b' => $q2['by']]) : 'né' . ($p['gender'] === 'female' ? 'e' : '') . " en {$p['by']}, " . ($q2['gender'] === 'female' ? 'sa mère' : ($q2['gender'] === 'male' ? 'son père' : 'son parent')) . ' ' . qm_name($q2) . " est né" . ($q2['gender'] === 'female' ? 'e' : '') . " en {$q2['by']}"]; }
+                elseif ($q2['dy'] !== null && $p['by'] > $q2['dy'] + ($q2['gender'] === 'female' ? 0 : 1)) { $l[] = [$id, qm_name($p), $tr ? i18n_t('naissance en {a}, après la mort de son parent {who} ({b})', ['a' => $p['by'], 'who' => qm_name($q2), 'b' => $q2['dy']]) : 'né' . ($p['gender'] === 'female' ? 'e' : '') . " en {$p['by']}, après la mort de " . ($q2['gender'] === 'female' ? 'sa mère' : 'son père') . ' ' . qm_name($q2) . " ({$q2['dy']})"]; } } }
             // les jours qui n'existent pas (« 29 février 1900 », « 31 avril », « 6e jour complémentaire an II »)
             $monthsMap = array_flip(array_map(static fn($x) => strtolower(ascii_fold($x)), QM_MONTHS));
             foreach ($pdo->query("SELECT e.person_id, e.date_text, t.label FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IS NOT NULL AND trim(COALESCE(e.date_text,''))<>''") as $e) {
@@ -651,11 +659,12 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
                 $bad = false;
                 if (preg_match('/\b(1er|\d{1,2})(?:er)? (' . implode('|', array_keys($monthsMap)) . ') (\d{3,4})\b/', $dt, $m)) { $bad = !qm_valid_date((int) $m[1], $monthsMap[$m[2]], (int) $m[3]); }
                 elseif (preg_match('/\b(\d{1,2})(?:er|e)? (' . implode('|', QM_REP_MONTHS) . '|jour complementaire|sans-?culottide)s? (?:de )?(?:l[\'’] ?)?an ([ivx]+|\d{1,2})\b/', $dt)) { $bad = qm_rep_text_iso($dt) === null; }
-                if ($bad) { $l[] = [$id, qm_name($pp[$id]), 'date impossible : « ' . $e['date_text'] . ' » (' . mb_strtolower((string) $e['label']) . ')']; }
+                if ($bad) { $l[] = [$id, qm_name($pp[$id]), $tr ? i18n_t('date impossible', [], 'question') . ' : « ' . $e['date_text'] . ' » (' . i18n_t((string) $e['label']) . ')' : 'date impossible : « ' . $e['date_text'] . ' » (' . mb_strtolower((string) $e['label']) . ')']; }
             }
         }
         $what = $onlyBirth ? ($evt === 'm' ? 'mariage avant la naissance' : 'décès avant la naissance') : 'dates incohérentes';
         $ids = array_values(array_unique(array_column($l, 0)));
+        if ($tr && $l) { return qm_answer(array_merge([$what], $fl), i18n_t('{n} fiche(s) à vérifier : {list}', ['n' => count($ids), 'list' => implode(' ; ', array_map(static fn($r) => "{$r[1]} — {$r[2]}", array_slice($l, 0, 5))) . (count($l) > 5 ? '…' : '.')]), ['ids' => $ids, 'rows' => qm_rows($l, 100)]); } // 🌐
         return qm_answer(array_merge([$what], $fl), $l ? qm_n(count($ids), 'fiche a', 'fiches ont') . ' ' . ($onlyBirth ? 'cette incohérence' : 'des dates à vérifier') . ' : ' . implode(' ; ', array_map(static fn($r) => "{$r[1]} — {$r[2]}", array_slice($l, 0, 5))) . (count($l) > 5 ? '…' : '') . '.' : 'Aucune incohérence trouvée' . ($onlyBirth ? ' : personne n’est ' . ($evt === 'm' ? 'marié' : 'mort') . ' avant sa naissance.' : ' dans les dates.'),
             ['ids' => $ids, 'rows' => qm_rows($l, 100)]);
     }

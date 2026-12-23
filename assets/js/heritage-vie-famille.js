@@ -425,9 +425,10 @@
     /* ═════════ Les clics et les formulaires de ces pages ═════════ */
     const reloadCur = () => { const st = A().state; if (st?.module === 'listes' && ext.vieFamilleRender[st.listType]) ext.vieFamilleRender[st.listType](++st.workspaceToken); };
     const delRow = async (id, msg) => { try { await post('delete', {id}); } catch (e) { return toast(e.message, 'error'); } const w = ws(); (w?._vf?.reload || reloadCur)(); undo(msg || T('Supprimé'), async () => { await post('restore', {id}); (ws()?._vf?.reload || reloadCur)(); }); };
+    const busy = new WeakSet(); // double clic sur « ＋ Ajouter » : une seule fois
     document.addEventListener('click', async e => {
         const t = e.target; if (!t.closest || !t.closest('#workspace .vf-page, dialog')) return;
-        const w = ws(), V = w?._vf, q = s => t.closest(s);
+        const w = ws(), V = w?._vf, q = s => t.closest(s), btn = q('button'); if (btn && busy.has(btn)) return; if (btn) busy.add(btn);
         try {
             if (q('[data-vf-back]')) return openList(q('[data-vf-back]').dataset.vfBack, 0);
             if (q('[data-vf-tresor]')) return tresor(q('[data-vf-tresor]').dataset.vfTresor);
@@ -480,7 +481,7 @@
                 await post('save', {kind: 'plante_gift', parent_id: V.p.id, date: f.elements.date.value, data: {from_id: Number(valOf(f, 'from_id')) || 0, from_name: f.elements.from_name.value, to_id: to, to_name: f.elements.to_name.value, how: f.elements.how.value, parent: Number(f.elements.parent.value) || 0}}); return openList('vf_semences', V.p.id); }
             if (q('[data-vf-plant-print]') && V?.svg) return printHtml(V.p.title, `<h1>🌱 ${esc(V.p.title)}</h1>${V.svg}`);
             if (q('[data-vf-plant-layout]') && V?.svg) return toLayout(V.p.title, V.svg);
-        } catch (err) { toast(err?.message || String(err), 'error'); }
+        } catch (err) { toast(err?.message || String(err), 'error'); } finally { busy.delete(btn); }
     });
     document.addEventListener('change', async e => {
         const t = e.target; if (!t.closest?.('#workspace .vf-page') || RO()) return;

@@ -225,25 +225,40 @@ t('5. 💶 Droits de succession : la représentation suit le lien du représent�
     const parts = X.abatParts(rows);
     assert.equal(parts.get(2), 1, 'l’enfant vivant garde tout son abattement');
     assert.equal(parts.get(11), 0.5, 'deux représentants : la moitié de l’abattement chacun');
-    const d = X.droits(100000, X.lienOf(rows[2]), {abatPart: parts.get(11)});
+    const d = X.droits(100000, X.lienOf(rows[2], rows), {abatPart: parts.get(11)});
     assert.equal(d.abattement, 50000, 'abattement de 50 000 €');
     assert.equal(d.droits, 8194, '8 194 € de droits (et non 0 avec un abattement entier)');
-    // Un neveu à la place d'un frère mort : tarif et abattement des frères et sœurs (art. 777 ; Cass. 1re civ. 3 oct. 2019, 18-18.736)
-    const nev = {id: 21, role: 'heir', a: 1, b: 2, via: 'repr', deg: 3, share: '1/1', parent: 20};
-    assert.equal(X.lienOf(nev), 'frere', 'le neveu représentant prend la place du frère');
-    const dn = X.droits(100000, X.lienOf(nev), {abatPart: X.abatParts([{id: 20, role: 'souche', via: 'chef', share: '1/1'}, nev]).get(21)});
+    // Un neveu à la place d'un frère mort, une sœur vit : tarif et abattement des frères et sœurs (art. 777 et 779 IV)
+    const frere = {id: 20, role: 'souche', a: 1, b: 1, via: 'chef', deg: 2, share: '1/2', parent: null}, soeur = {id: 19, role: 'heir', a: 1, b: 1, via: 'chef', deg: 2, share: '1/2', parent: null};
+    const nev = {id: 21, role: 'heir', a: 1, b: 2, via: 'repr', deg: 3, share: '1/2', parent: 20}, deux = [soeur, frere, nev];
+    assert.equal(X.lienOf(nev, deux), 'frere', 'le neveu représentant prend la place du frère');
+    const dn = X.droits(100000, X.lienOf(nev, deux), {abatPart: X.abatParts(deux).get(21)});
     assert.equal(dn.abattement, 15932, 'abattement de 15 932 € (frère ou sœur)');
     assert.equal(dn.droits, 35388, '35 388 € (35 % puis 45 %), et non 50 618 € (55 %)');
+    // Une seule souche (un frère unique, mort) : pas de représentation en ligne collatérale (Cass. 1re civ. 14 mars 2018, 17-14.583 ; 3 oct. 2019, 18-18.736)
+    const seule = [{...frere, share: '1'}, {...nev, share: '1/2'}, {...nev, id: 22, share: '1/2'}], part1 = X.abatParts(seule).get(21);
+    assert.equal(X.lienOf(seule[1], seule), 'neveu', 'une seule souche : le neveu vient de son propre chef');
+    assert.equal(part1, 1, 'chacun a son abattement de neveu, entier');
+    const d1 = X.droits(100000, X.lienOf(seule[1], seule), {abatPart: part1});
+    assert.deepEqual([d1.abattement, d1.droits], [7967, 50618], '7 967 € d’abattement, puis 55 %');
     // De son propre chef, le neveu reste au tarif des neveux
     assert.equal(X.lienOf({id: 22, role: 'heir', a: 1, b: 2, via: 'chef', deg: 3}), 'neveu');
     assert.equal(X.droits(100000, 'neveu').droits, 50618, 'neveu de son chef : 55 %');
     // Les lignes du vrai moteur, sur deux étages : Paul (frère mort) laisse Claire et Henri, mort aussi, qui laisse Lucas et Emma
-    const S = require('../assets/js/heritage-successoral-core.js'), g = {persons: {}, parents: [], unions: []};
+    const S = require('../assets/js/heritage-successoral-core.js'), g = {persons: {}, parents: [], unions: []}, taxe = (R, id, net) => { const r = R.rows.find(x => x.id === id), [n, m] = r.share.split('/').map(Number); return X.droits(net * n / (m || 1), X.lienOf(r, R.rows), {abatPart: X.abatParts(R.rows).get(id)}).droits; };
     const p = (id, first, birth, death) => { g.persons[id] = {id, first, last: 'MAZAUD', gender: 'male', birth: {date: birth, year: Number(birth.slice(0, 4))}, death: death ? {date: death, year: Number(death.slice(0, 4))} : null, status: death ? 'deceased' : 'living', dead_event: !!death, children_status: 'unknown'}; };
     p(1, 'Louis', '1900', '1980-06-01'); p(10, 'Marcel', '1938', '2026-03-03'); p(21, 'Paul', '1936', '2010-05-05'); p(22, 'Suzanne', '1941'); p(30, 'Claire', '1962'); p(31, 'Henri', '1965', '2018-04-04'); p(40, 'Lucas', '1993'); p(41, 'Emma', '1996');
     [[10, 1], [21, 1], [22, 1], [30, 21], [31, 21], [40, 31], [41, 31]].forEach(([child, parent]) => g.parents.push({child, parent, rel: 'biological'}));
     const R = S.compute(g, {deceasedId: 10}), Q = X.abatParts(R.rows);
     assert.deepEqual([22, 30, 40, 41].map(i => Q.get(i)), [1, 0.5, 0.25, 0.25], 'Suzanne garde tout ; l’abattement de Paul : Claire 1/2, Lucas et Emma 1/4 (en tout, un seul abattement)');
+    assert.deepEqual([22, 30, 40, 41].map(i => taxe(R, i, 600000)), [125388, 61472, 29515, 29515], 'les droits sur 600 000 €');
+    // la même famille sans Suzanne : Paul est la seule souche, Claire est taxée comme nièce
+    const g1 = {...g, parents: g.parents.filter(l => l.child !== 22)}, R1 = S.compute(g1, {deceasedId: 10});
+    assert.equal(X.lienOf(R1.rows.find(r => r.id === 30), R1.rows), 'neveu', 'une seule souche : nièce, pas « à la place de Paul »');
+    // l'enfant unique, mort avant : ses deux enfants se partagent son abattement de 100 000 € (admis en ligne directe)
+    const g2 = {persons: g.persons, unions: [], parents: [[21, 10], [30, 21], [31, 21]].map(([child, parent]) => ({child, parent, rel: 'biological'}))};
+    const R2 = S.compute({...g2, persons: {...g.persons, 31: {...g.persons[31], death: null, status: 'living', dead_event: false}}}, {deceasedId: 10});
+    assert.deepEqual([30, 31].map(i => taxe(R2, i, 400000)), [28194, 28194], 'ligne directe, une seule souche : 50 000 € d’abattement chacun');
 });
 
 t('6. 📅 Le calendrier républicain s’arrête le 31 décembre 1805 (10 nivôse an XIV) partout', () => {

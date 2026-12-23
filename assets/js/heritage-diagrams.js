@@ -836,9 +836,10 @@
             dlg.querySelector('[data-dg-undo]').addEventListener('click', () => travel(-1)); dlg.querySelector('[data-dg-redo]').addEventListener('click', () => travel(1));
             // ⌘Z / ⇧⌘Z dans l'éditeur : son ↶ ↷, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js,
             // écouté sur document en capture : il passait avant et ne défaisait rien du diagramme) ; data-own-undo : le ⌘Z du menu aussi
-            dlg.dataset.ownUndo = '1';
+            dlg.dataset.ownUndo = 'screen'; // une ligne retirée emporte le bouton cliqué, la touche arrive au document : ⌘Z reste au diagramme, pas à une fiche
+            const lost = e => e.target === document.body && dlg.offsetParent && !document.querySelector('dialog[open]');
             const onZ = e => { if (!dlg.isConnected) { window.removeEventListener('keydown', onZ, true); return; }
-                if (!(e.metaKey || e.ctrlKey) || e.altKey || String(e.key || '').toLowerCase() !== 'z' || !dlg.contains(e.target) || e.target.matches?.('input, textarea, select, [contenteditable]')) return;
+                if (!(e.metaKey || e.ctrlKey) || e.altKey || String(e.key || '').toLowerCase() !== 'z' || !(dlg.contains(e.target) || lost(e)) || e.target.matches?.('input, textarea, select, [contenteditable]')) return;
                 e.preventDefault(); e.stopPropagation(); travel(e.shiftKey ? 1 : -1);
                 // l'aperçu est redessiné : le focus reste dans l'éditeur (un ⇧⌘Z juste après revient encore ici)
                 if (prev.contains(e.target) || !dlg.contains(document.activeElement)) { dlg.tabIndex = -1; dlg.style.outline = 'none'; dlg.focus({preventScroll: true}); } };
@@ -892,12 +893,14 @@
         dlg.querySelector('[data-dg-save]').addEventListener('click', async () => {
             if (local) { dirty = false; dlg.close(); dlg.remove(); try { local(clone(spec), rec.name); } catch (e) { console.error(e); } return; }
             if (inline) return saveInline();
-            const btn = dlg.querySelector('[data-dg-save]'); btn.disabled = true;
+            const btn = dlg.querySelector('[data-dg-save]'), now = () => JSON.stringify([spec, rec.name, rec.links]), sent = now(); btn.disabled = true;
             try {
                 const {kind: k, ...rest} = spec;
                 const r = await post('save_diagram', {id: rec.id || 0, name: rec.name.trim() || spec.o.title || 'Mon diagramme', kind: k, spec: ext.course?.slim ? ext.course.slim(rest) : rest, links: rec.links.map(l => ({type: l.type, id: l.id}))});
-                rec.id = Number(r.result?.id || r.id || rec.id); dirty = false;
+                rec.id = Number(r.result?.id || r.id || rec.id);
                 await list(true); refreshEmbeds(rec.id); liveMem.clear();
+                if (now() !== sent) { dirty = true; showStatus(); onSave?.(rec.id); afterSave(rec.id); return; } // changé pendant l'envoi : la fenêtre reste ouverte, rien n'est perdu
+                dirty = false;
                 window.LCNDA_UI?.savedStatus?.(dlg.querySelector('[data-ui-status]'), 'saved');
                 dlg.close(); dlg.remove();
                 onSave?.(rec.id); afterSave(rec.id);

@@ -477,6 +477,7 @@ function sa_restore(array $data): never
         json_response(['error' => $e->getMessage()], 422);
     }
     $pdo = db(); // mode WAL remis, structure mise à jour si la copie est plus ancienne
+    mark_restored_base_started($pdo);
     if (!empty($before['locked']) && function_exists('glock_keep_after_restore')) { glock_keep_after_restore($pdo, $before); } // 🔐 jamais « ouverte » par une restauration
     log_change($pdo, 'meta', 0, 'update', '🗓 Base remise comme dans la copie « ' . $name . ' » (la base d’avant est gardée : ' . $safety . ')');
     json_response(['ok' => true, 'restored' => $name, 'safety' => $safety, 'persons' => $check['persons']]);

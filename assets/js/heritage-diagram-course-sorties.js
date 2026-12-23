@@ -111,7 +111,7 @@
     async function makeFilm(spec, {format = '16:9', kind = 'mp4', transparent = false, size = 'normal', fps = 30, onProgress = null, alive = () => true} = {}) {
         const X = ext.animExport; if (!X?.encodeFrames) throw new Error(T('Le Studio d’animation n’est pas encore chargé : réessaie dans un instant.'));
         const F = filmOf(spec); let k = SIZE[size] || .75;
-        if (kind === 'gif') { k = {small: .25, normal: .35, big: .5}[size] || .35; fps = Math.min(fps, 12, Math.max(4, Math.floor(320 / F.total))); } // un GIF garde toutes ses images en mémoire
+        if (kind === 'gif') { k = {small: .25, normal: .35, big: .5}[size] || .35; fps = Math.min(fps, 12, Math.max(4, Math.floor(320 / F.total))); } // un GIF pèse vite lourd : plus petit, moins d'images par seconde
         if (kind === 'mp4') transparent = false;
         const [W, H] = dims(format, k), paint = painter(F, W, H, {format, transparent});
         return X.encodeFrames({W, H, fps, total: F.total, format: kind, transparent, onProgress, draw: async (g, sec) => { if (!alive()) throw new Error(T('Arrêté.')); await paint(g, F.yearAt(sec)); }});

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+if (!class_exists('Normalizer')) { require_once __DIR__ . '/normalizer.php'; } // le PHP livré n'a pas partout l'extension intl
+
 /**
  * Retire les accents d'un texte (« Évelyne Çelik » → « Evelyne Celik »).
  *

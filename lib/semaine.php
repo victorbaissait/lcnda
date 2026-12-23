@@ -86,6 +86,7 @@ function semaine_fr_date(string $d): string
         $s = $f->format(new DateTimeImmutable($d . ' 12:00:00', new DateTimeZone('UTC')));
         if (is_string($s) && $s !== '') { return $s; }
     }
+    if (function_exists('i18n_lang') && i18n_lang() !== 'fr' && function_exists('display_date')) { return display_date($d); } // PHP sans l'extension intl : pas de mois en français dans une autre langue
     $m = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     return (int) substr($d, 8, 2) . ' ' . $m[(int) substr($d, 5, 2) - 1] . ' ' . substr($d, 0, 4);
 }

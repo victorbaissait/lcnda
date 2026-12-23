@@ -721,6 +721,30 @@ $sha=hash('sha256',file_get_contents($argv[4]));try{$o['colis']=filesize(MEDIA_D
             const src = fs.readFileSync(path.join(appRoot, 'assets/js/app-outils-b-regarder.js'), 'utf8'), fn = /function gedSummary\(text\) \{[\s\S]*?\n    \}\n/.exec(src)[0], g = new Function(fn + 'return gedSummary;')()(make('  ', '\n').toString('latin1'));
             assert.deepEqual([g.vers, g.soft, g.chars, g.people.length, g.cnt.SOUR], ['5.5.1', 'ESSAI', 'IBM DOS', 2, 1]);
         });
+        await step('ADN : deux correspondances du même nom dans un fichier : l’aperçu dit que la deuxième n’est pas prise, et compte juste ; rien à dire pour les segments', async () => {
+            const src = fs.readFileSync(path.join(appRoot, 'assets/js/heritage-dna.js'), 'utf8'), cut = (a, b) => { const i = src.indexOf(a); assert.ok(i >= 0, a); const j = src.indexOf(b, i); assert.ok(j > i, b); return src.slice(i, j); };
+            const code = cut('    const FIELDS = [[', '    /** ⤓ Segments d\'un test pour DNA Painter'), i18n = (t, v = {}) => String(t).replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m), plural = (n, a, b) => `${n} ${n > 1 ? (b || a + 's') : a}`;
+            const csv = t => String(t).trim().split('\n').map(l => l.split(',')), win = { LCNDA_UI: { openImportDialog: cfg => cfg }, LCNDA_SHEET: { decodeBytes: b => ({ text: Buffer.from(b).toString('utf8') }), parseCSV: csv } };
+            const open = new Function('window', 'ext', 'esc', 'i18n', 'plural', 'data', 'toast', 'go', 'kitName', 'filt', 'post', 'refresh', code + '\nreturn importDialog;')(win, {}, String, i18n, plural, { kits: [{ id: 1, label: 'Test' }] }, () => {}, () => {}, k => k.label, () => ({ kit: 1 }), null, null);
+            const look = text => open([]).analyze([{ name: 'a.csv', size: text.length, arrayBuffer: async () => new TextEncoder().encode(text) }]);
+            let a = await look('DNA Match ID,Name,Total cM shared,Number of shared segments\nA1,Jean MAZAUD,45.2,3\nA2,Rose DURAND,30,2\nA3,Jean MAZAUD,12.5,1\nA4,Jean MAZAUD,9,1\n');
+            assert.equal(a.count, 2); assert.match(a.notices.map(n => n.text).join('\n'), /^2 lignes de ce fichier : le nom est déjà pris/m);
+            a = await look('DNA Match ID,Name,Total cM shared,Number of shared segments\nA1,Jean MAZAUD,45.2,3\nA2,Rose DURAND,30,2\n'); assert.doesNotMatch(a.notices.map(n => n.text).join('\n'), /déjà pris/);
+            a = await look('Name,Surname,Total cM shared,Number of shared segments\nJean,MAZAUD,45.2,3\nJean,DURAND,30,2\n'); assert.equal(a.count, 2, 'prénom et nom dans deux colonnes : deux personnes'); assert.doesNotMatch(a.notices.map(n => n.text).join('\n'), /déjà pris/);
+            a = await look('Display Name,Chromosome Number,Chromosome Start Point,Chromosome End Point,Genetic Distance\nJean MAZAUD,1,100,200,12\nJean MAZAUD,2,100,200,8\n'); assert.doesNotMatch(a.notices.map(n => n.text).join('\n'), /déjà pris/, 'une ligne par segment');
+        });
+        await step('PDF abîmé, vide ou protégé par un mot de passe : une phrase de l’app dans tous les écrans qui en ouvrent un ; un PDF ordinaire s’ouvre comme avant', async () => {
+            const src = f => fs.readFileSync(path.join(appRoot, 'assets/js', f + '.js'), 'utf8'), V = path.join(appRoot, 'assets/vendor/pdfjs/');
+            const helper = /const clearPdf = ext\.clearPdf = (lib => \(\{[\s\S]*?\}\));\n/.exec(src('heritage-pdf-editor')); assert.ok(helper, 'les messages clairs sont là');
+            for (const f of ['app-outils-b-regarder', 'heritage-inattendues-2a']) assert.match(src(f), /return ext\.clearPdf\?\.\(m\) \|\| m;/, f);
+            const code = `globalThis.DOMMatrix??=class{};globalThis.Path2D??=class{};globalThis.ImageData??=class{};
+                const m=await import(${JSON.stringify('file://' + V + 'pdf.min.mjs')});m.GlobalWorkerOptions.workerSrc=${JSON.stringify('file://' + V + 'pdf.worker.min.mjs')};
+                const i18n=t=>t,lib=(${helper[1]})(m),enc=s=>new TextEncoder().encode(s),H='<'+'41'.repeat(32)+'>',say=async b=>{try{return (await lib.getDocument({data:b,isEvalSupported:false,verbosity:0}).promise).numPages;}catch(e){return e.message;}};
+                const page='1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\\n';
+                console.log(JSON.stringify([await say(enc('%PDF-1.4\\n'+page+'trailer<</Root 1 0 R/Size 4>>\\n%%EOF')),await say(enc('%PDF-1.4\\n'+'xyz '.repeat(500))),await say(new Uint8Array(0)),await say(enc('%PDF-1.4\\n'+page+'4 0 obj<</Filter/Standard/V 1/R 2/O '+H+'/U '+H+'/P -4>>endobj\\ntrailer<</Root 1 0 R/Size 5/Encrypt 4 0 R/ID['+H+H+']>>\\n%%EOF'))]));process.exit(0);`;
+            const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 60000 }), out = JSON.parse(r.stdout.trim().split('\n').pop());
+            assert.equal(out[0], 1, 'un PDF ordinaire'); assert.match(out[1], /^Ce PDF est abîmé/); assert.match(out[2], /^Ce PDF est abîmé/); assert.match(out[3], /^Ce PDF est protégé par un mot de passe/);
+        });
     } finally {
         try { proc.kill('SIGKILL'); } catch (_) { /* déjà arrêté */ }
         try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) { /* rien */ }

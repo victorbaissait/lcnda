@@ -261,8 +261,9 @@
             if (err) toast(T('« {n} » n’a pas pu se mettre à jour : {e}', {n: L0.name, e: err}), 'error');
         } } finally { running.delete(tool.el); }
     }
-    function openSql(tool) {
-        const cur = D().live(tool).layers.find(L => L.id === tool.sel?.() && L.meta?.sql), kept = cur?.meta.sql.names, names = K().sqlNames(D().layers(tool).filter(L => L.id !== cur?.id), kept); if (!names.length) { toast(T('Aucun calque de données sur la carte.')); return null; }
+    /** le calque choisi est déjà une couche calculée : le panneau la modifie ; fresh : en faire une autre (qui peut la lire) */
+    function openSql(tool, {fresh = false} = {}) {
+        const cur = fresh ? null : D().live(tool).layers.find(L => L.id === tool.sel?.() && L.meta?.sql), kept = cur?.meta.sql.names, names = K().sqlNames(D().layers(tool).filter(L => L.id !== cur?.id), kept); if (!names.length) { toast(T('Aucun calque de données sur la carte.')); return null; }
         const q = n => '"' + n + '"', a = q(names[0].name), z = names.find(n => /Polygon$/.test(tool.dataOf(n.id)?.features[0]?.geometry?.type || '')), p = names.find(n => tool.dataOf(n.id)?.features[0]?.geometry?.type === 'Point');
         const EX = [['Tout un calque', `SELECT * FROM ${a}`], ...(z && p ? [['Compter les points dans chaque zone', `SELECT z.*, COUNT(p.fid) AS nombre\nFROM ${q(z.name)} z LEFT JOIN ${q(p.name)} p ON st_contains(z.geom, p.geom)\nGROUP BY z.fid`]] : []), ['Un point au centre de chaque forme', `SELECT *, st_centroid(geom) AS geom FROM ${a}`], ['Les plus grandes', `SELECT * FROM ${a} ORDER BY st_area(geom) DESC LIMIT 10`]];
         const d = U().dock(tool, T('🔎 Couche calculée par une question'), `<p class="cl-mini">${esc(T('Chaque calque de cette carte est un tableau. La question (SQL) lit une copie en mémoire, sans personne vivante : elle ne touche ni aux calques, ni à ta généalogie.'))}</p>
@@ -272,7 +273,7 @@
                 <p class="cl-mini">st_area(geom) ${esc(T('en m²'))} · st_length(geom), st_distance(a, b) ${esc(T('en m'))} · st_contains(zone, geom) · st_centroid(geom) · st_x(geom), st_y(geom) · st_makepoint(lon, lat) · annee(${esc(T('texte'))}) · sans_accent(${esc(T('texte'))})</p></div></details>
             <label class="cd-f">${esc(T('Nom de la couche'))}<input type="text" name="nm" maxlength="80" value="${esc(cur?.name || T('Résultat'))}"></label>
             <label class="cl-chk"><input type="checkbox" name="auto"${!cur || cur.meta.sql.auto ? ' checked' : ''}> ${esc(T('Se met à jour seule quand les calques changent'))}</label>
-            <div class="clo-row">${btn('try', 'Essayer', {icon: '▶'})}${btn('go', cur ? 'Remplacer la couche' : 'Créer la couche', {pri: true, icon: '✓', dis: true})}</div>${msgP}<div data-cd-prev></div>`, {wide: true});
+            <div class="clo-row">${btn('try', 'Essayer', {icon: '▶'})}${btn('go', cur ? 'Remplacer la couche' : 'Créer la couche', {pri: true, icon: '✓', dis: true})}${cur ? btn('new', '＋ Nouvelle couche') : ''}</div>${msgP}<div data-cd-prev></div>`, {wide: true});
         const $ = s => d.querySelector(s); let res = null;
         const tryIt = async () => { res = null; $('[data-cd=go]').disabled = true; $('[data-cd-prev]').innerHTML = ''; const src = $('[name=q]').value; res = {...(await askSql(tool, src, {except: cur?.id, kept})), q: src};
             $('[data-cd-prev]').innerHTML = `<div class="sig-twrap"><table class="sig-table"><thead><tr>${res.columns.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${res.rows.slice(0, 50).map(r => `<tr>${r.map(v => `<td>${esc(typeof v === 'string' && /^\{"type":"/.test(v) ? '⬡ ' + v.slice(9, v.indexOf('"', 9)) : cell(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -284,7 +285,7 @@
         d.addEventListener('input', e => { if (e.target.name === 'q') { res = null; $('[data-cd=go]').disabled = true; } });
         d.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.name === 'q') { e.preventDefault(); $('[data-cd=try]').click(); } });
         d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = $('[name=q]'), touched = () => { res = null; $('[data-cd=go]').disabled = true; t.focus(); };
-            if (b.dataset.cdQ != null) { t.value = b.dataset.cdQ; touched(); } if (b.dataset.cdIns != null) { t.setRangeText(b.dataset.cdIns, t.selectionStart, t.selectionEnd, 'end'); touched(); } if (b.dataset.cd === 'try') busy(d, b, 'Calcul…', tryIt); if (b.dataset.cd === 'go') go(); });
+            if (b.dataset.cdQ != null) { t.value = b.dataset.cdQ; touched(); } if (b.dataset.cdIns != null) { t.setRangeText(b.dataset.cdIns, t.selectionStart, t.selectionEnd, 'end'); touched(); } if (b.dataset.cd === 'try') busy(d, b, 'Calcul…', tryIt); if (b.dataset.cd === 'go') go(); if (b.dataset.cd === 'new') openSql(tool, {fresh: true})?.querySelector('[name=q]').focus(); });
         return d;
     }
 

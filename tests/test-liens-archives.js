@@ -174,13 +174,16 @@ echo 'ok|' . DATA_DIR . '|' . SHARED_DATA_DIR;`], {cwd: appRoot, encoding: 'utf8
             assert.equal(calls().length, before);
             assert.deepEqual((await get('ukus_state')).json, {kiosk: false, nara_key: false});
         });
-        await t('NARA avec la clé : enregistrée (600), jamais renvoyée ; envoyée en en-tête ; réponse gardée 30 jours', async () => {
+        await t('NARA avec la clé : enregistrée chiffrée, jamais renvoyée ; envoyée en en-tête ; réponse gardée 30 jours', async () => {
             assert.equal((await post('ukus_nara_key_save', {key: 'court'})).status, 422);
             const k = 'TEST-key_0123456789abcdef';
             const s = await post('ukus_nara_key_save', {key: k});
             assert.equal(s.status, 200, JSON.stringify(s.json)); assert.ok(!JSON.stringify(s.json).includes(k));
-            const f = path.join(SHARED, 'genealogie-nara-cle.json');
-            assert.ok(fs.existsSync(f)); if (process.platform !== 'win32') assert.equal(fs.statSync(f).mode & 0o777, 0o600);
+            // gardée chiffrée dans « 🔑 Mes clés » : plus de fichier en clair, et la clé ne se lit dans aucun fichier de l'app
+            assert.ok(!fs.existsSync(path.join(SHARED, 'genealogie-nara-cle.json')));
+            const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.isFile() ? [path.join(d, e.name)] : []);
+            assert.deepEqual([...new Set([...walk(DATA), ...walk(SHARED)])].filter(f => fs.readFileSync(f).includes(k)), []);
+            const lock = path.join(DATA, '.mes-cles.key'); if (process.platform !== 'win32' && fs.existsSync(lock)) assert.equal(fs.statSync(lock).mode & 0o777, 0o600);
             const st = await get('ukus_state'); assert.deepEqual(st.json, {kiosk: false, nara_key: true});
             const before = calls().length;
             const r = await get('ukus_nara_search', {id: 1});
@@ -200,10 +203,11 @@ echo 'ok|' . DATA_DIR . '|' . SHARED_DATA_DIR;`], {cwd: appRoot, encoding: 'utf8
                 assert.equal(calls().length, before);
                 assert.equal((await get('ukus_state')).json.kiosk, true);
                 assert.equal((await post('ukus_nara_key_forget', {})).status, 423);
-                assert.ok(fs.existsSync(path.join(SHARED, 'genealogie-nara-cle.json')));
             } finally { fs.unlinkSync(path.join(DATA, 'consultation.json')); }
+            assert.equal((await get('ukus_state')).json.nara_key, true, 'la clé est toujours là');
             assert.equal((await post('ukus_nara_key_forget', {})).status, 200);
-            assert.ok(!fs.existsSync(path.join(SHARED, 'genealogie-nara-cle.json')));
+            assert.equal((await get('ukus_state')).json.nara_key, false);
+            const before = calls().length; assert.equal((await get('ukus_nara_search', {id: 1, last: 'LACOMBE', first: 'Marie'})).json.need_key, true); assert.equal(calls().length, before);
         });
     } finally { kill(); fs.rmSync(dir, {recursive: true, force: true}); fs.rmSync(site, {recursive: true, force: true}); }
     console.log(`\n${pass} ✓, ${fail} ✗`);

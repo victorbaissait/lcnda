@@ -34,7 +34,8 @@
     const yearWord = y => String(Math.floor(y + 1e-6));
     const textW = (s, fs) => R.textW(String(s ?? ''), fs) * 1.04; // les noms sont en gras : un peu plus larges que l'estimation commune
     const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s, fs) + fs * .9 > max) s = s.slice(0, -1); return s.length > 1 ? s.trimEnd() + '…' : ''; }; // « … » est large : presque un cadratin
-    const wrap = (s, max, f, n = 2) => { const out = []; let cur = ''; String(s ?? '').split(/\s+/).filter(Boolean).forEach(w => { const t = cur ? cur + ' ' + w : w; if (cur && textW(t, f) > max) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); const l = out.slice(0, n).map(x => cut(x, max, f)); if (out.length > n) l[n - 1] = cut(l[n - 1] + '…', max, f); return l; };
+    /** en n lignes au plus ; un nom trop long passe aussi à la ligne après un trait d'union (DURAND-VALOMBRE, Saint-Martin-la-Méanne) */
+    const wrap = (s, max, f, n = 2) => { const out = []; let cur = ''; String(s ?? '').split(/\s+/).filter(Boolean).flatMap(w => (textW(w, f) > max && /-./.test(w) ? w.match(/[^-]*-+|[^-]+$/g).map((x, i) => (i ? '\u0001' + x : x)) : [w])).forEach(w => { const glue = w[0] === '\u0001'; if (glue) w = w.slice(1); const t = cur ? cur + (glue ? '' : ' ') + w : w; if (cur && textW(t, f) > max) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); const l = out.slice(0, n).map(x => cut(x, max, f)); if (out.length > n) l[n - 1] = cut(l[n - 1] + '…', max, f); return l; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', op = 0, rotate = 0, halo = '', extra = ''} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="middle" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}${halo ? ` stroke="${halo}" stroke-width="${r2(size / 4)}" stroke-linejoin="round" paint-order="stroke"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}${extra}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -119,11 +120,16 @@
     /** deux noms qui se croisent : celui qui passe derrière s'efface un instant, les textes ne se mélangent pas ; need : l'écart de rang où ils ne se touchent plus */
     const cross = (rows, r, need) => { let d = 9; rows.forEach(q => { if (q !== r && q.alpha > .3 && (q.rank < r.rank || (q.rank === r.rank && q.i < r.i))) d = Math.min(d, Math.abs(q.rank - r.rank)); }); return need > .05 ? clamp(d / Math.min(need, .95) * 2 - 1, 0, 1) : 1; };
     /* ═════════ 🏁 Course de barres ═════════ */
-    function drawBars(spec, table, st, {W, H, fs, m, compact = false, zone}) {
+    function drawBars(spec, table, st, box) {
+        // sous la carte du premier et l'année : des barres plus courtes (elles s'arrêtent à gauche), ou un dessin moins haut (il s'arrête au-dessus) — ce qui perd le moins de place, pour tout le film
+        const Z0 = boxes(box.zone), a = Z0.length ? barsIn(spec, table, st, box) : null, stop = Z0.length ? Math.min(...Z0.map(z => z.y)) - box.fs * .5 : 0; if (!a) return barsIn(spec, table, st, {...box, zone: null});
+        return a.kept >= .999 || a.kept >= stop / box.H || stop < box.fs * 1.3 * Math.min(table.top, table.series.length) + box.fs * 1.5 ? a : {...barsIn(spec, table, st, {...box, H: Math.min(box.H, stop), zone: null}), corner: [box.W, box.H]};
+    }
+    function barsIn(spec, table, st, {W, H, fs, m, compact = false, zone}) {
         const o = spec.o || {}, F = fmtOf(table), n = Math.min(table.top, Math.max(1, table.series.length)), axis = o.axis === false ? 0 : fs * 1.5, slot = (H - axis) / n, bh = slot * thickOf(o), f = clamp(Math.min(fs * .95, bh * .8), fs * .5, fs * 1.3);
         const imgs = st.rows.some(r => imgOf(spec, r)), names = o.names === 'in' ? 'in' : 'left', lw = names === 'left' ? clamp(table.series.reduce((a, s) => Math.max(a, textW(s.label, f)), 0) + f, W * .12, W * (compact ? .38 : .32)) : 0;
         const vw = textW(F(table.max) + '≈  %', f) + (imgs ? bh + 4 : 0) + 6, x0 = lw, tail = o.values === false ? (imgs ? bh + 6 : 4) : vw, max = topOf(o, table, st), Z = boxes(zone), gz = fs * .6;
-        let svg = '', x1 = W - tail; if (Z.length) { const rat = ratios(table, o.scale === 'fixed'), full = x1 - x0; for (let k = 0; k < n; k++) { const y = axis + slot * k + (slot - bh) / 2, lim = limAt(Z, y, y + bh, W, gz); if (lim < W && rat[k] > 0) x1 = Math.min(x1, x0 + Math.max(full * .45, (lim - tail - x0) / rat[k])); } } x1 = Math.max(x0 + 20, x1);
+        let svg = '', x1 = W - tail; const full = x1 - x0; if (Z.length) { const rat = ratios(table, o.scale === 'fixed'); for (let k = 0; k < n; k++) { const y = axis + slot * k + (slot - bh) / 2, lim = limAt(Z, y, y + bh, W, gz); if (lim < W && rat[k] > 0) x1 = Math.min(x1, x0 + Math.max(full * .2, (lim - tail - x0) / rat[k])); } } x1 = Math.max(x0 + 20, x1);
         if (axis) tickSet(max, Math.max(2, Math.round((x1 - x0) / (fs * 9)))).forEach(v => { const x = x0 + (x1 - x0) * v / max; svg += `<line class="dg-grid" x1="${r1(x)}" y1="${r1(axis - fs * .3)}" x2="${r1(x)}" y2="${r1(H)}" stroke="${LINE}" stroke-width=".7"/>` + T(x, fs * .5, fmt(v), {size: fs * .72, anchor: v ? 'middle' : 'start', op: .7}); });
         // les premiers dessus : celui qui double passe devant
         [...st.rows].sort((a, b) => b.rank - a.rank).forEach(r => {
@@ -138,26 +144,32 @@
         });
         svg += `<line x1="${r1(x0)}" y1="${r1(axis)}" x2="${r1(x0)}" y2="${r1(H)}" stroke="currentColor" stroke-width="1"/>`;
         const cid = uid('crs'); // un nom qui sort par le bas ne déborde jamais du dessin
-        return {svg: `<clipPath id="${cid}"><rect x="0" y="0" width="${r1(W)}" height="${r1(H)}"/></clipPath><g clip-path="url(#${cid})">${svg}</g>`, corner: [W, H]};
+        return {svg: `<clipPath id="${cid}"><rect x="0" y="0" width="${r1(W)}" height="${r1(H)}"/></clipPath><g clip-path="url(#${cid})">${svg}</g>`, corner: [W, H], kept: (x1 - x0) / (full || 1)};
     }
     /* ═════════ 📊 Colonnes qui se dépassent ═════════ */
-    function drawCols(spec, table, st, {W, H, fs, m, zone}) {
+    function drawCols(spec, table, st, box) {
+        // la carte et l'année sont en haut à droite : des colonnes moins hautes, ou serrées à gauche — ce qui perd le moins de place, pour tout le film
+        const Z0 = boxes(box.zone).filter(z => z.y + z.h < box.H * .8), a = colsIn(spec, table, st, {...box, zone: Z0.length ? box.zone : null}); if (!Z0.length || a.kept >= .999) return a;
+        const left = Math.min(...Z0.map(z => z.x)) - box.fs * .6, n = Math.min(table.top, table.series.length), slot = (left - textW(fmt(table.max), box.fs * .72) - box.fs * .7) / n;
+        return a.kept >= left / box.W || slot < textW(fmtOf(table)(table.max), box.fs * .8) + 4 ? a : {...colsIn(spec, table, st, {...box, W: left, zone: null}), corner: a.corner};
+    }
+    function colsIn(spec, table, st, {W, H, fs, m, zone}) {
         const o = spec.o || {}, F = fmtOf(table), n = Math.min(table.top, Math.max(1, table.series.length)), max = topOf(o, table, st), ax = o.axis === false ? 0 : textW(fmt(max), fs * .72) + fs * .7, slot = (W - ax) / n, bw = slot * thickOf(o);
         const f = clamp(Math.min(fs * .9, slot * .3), fs * .62, fs), long = table.series.reduce((a, s) => Math.max(a, textW(s.label, f)), 0), turn = long > slot * 1.9, foot = turn ? Math.min(H * .36, long * .72 + f * 1.8) : f * 2.8, imgs = st.rows.some(r => imgOf(spec, r)), is = Math.min(bw, fs * 3), top = fs * 1.5 + (imgs ? is + 4 : 0), y0 = H - foot, Z = boxes(zone).filter(z => z.y + z.h < y0 - fs * 2);
-        const need = turn ? f * 1.6 / slot : (Math.max(0, ...st.rows.flatMap(r => wrap(r.label, slot * .98, f, 2)).map(l => textW(l, f))) + f * .5) / slot; let svg = '', ph = Math.max(20, y0 - top);
-        if (Z.length) { const rat = ratios(table, o.scale === 'fixed'), full = ph; for (let k = 0; k < n; k++) { const a = ax + slot * k + (slot - bw) / 2; Z.forEach(z => { if (a + bw > z.x - fs * .4 && a < z.x + z.w + fs * .4 && rat[k] > 0) ph = Math.min(ph, Math.max(full * .4, (y0 - top - z.y - z.h) / rat[k])); }); } }
+        const need = turn ? f * 1.6 / slot : (Math.max(0, ...st.rows.flatMap(r => wrap(r.label, slot * .98, f, 2)).map(l => textW(l, f))) + f * .5) / slot; let svg = '', ph = Math.max(20, y0 - top); const full = ph, fv = Math.min(fs * .85, slot * .34 + 3), needV = (textW(F(table.max), fv) + fv * .5) / slot;
+        if (Z.length) { const rat = ratios(table, o.scale === 'fixed'); for (let k = 0; k < n; k++) { const a = ax + slot * k + (slot - bw) / 2; Z.forEach(z => { if (a + bw > z.x - fs * .4 && a < z.x + z.w + fs * .4 && rat[k] > 0) ph = Math.min(ph, Math.max(full * .3, (y0 - top - z.y - z.h) / rat[k])); }); } }
         if (ax) tickSet(max, Math.max(2, Math.round(ph / (fs * 4)))).forEach(v => { const y = y0 - ph * v / max; svg += `<line class="dg-grid" x1="${r1(ax)}" y1="${r1(y)}" x2="${r1(W)}" y2="${r1(y)}" stroke="${LINE}" stroke-width=".7"/>` + T(ax - fs * .35, y, fmt(v), {size: fs * .72, anchor: 'end', op: .7}); });
         [...st.rows].sort((a, b) => b.rank - a.rank).forEach(r => {
             const g = going(m, r, {W, H}), x = ax + slot * r.rank + (slot - bw) / 2, h = Math.max(r.value > 0 ? 1.5 : 0, ph * clamp(r.value / max, 0, 1) * (g.scale ?? 1)), c = colorOf(spec, table, r), im = imgOf(spec, r), cx = x + bw / 2, seen = cross(st.rows, r, need), op = seen < 1 ? seen : 0;
             let s = bar(spec, {horiz: false, x, y: y0 - h, w: bw, h, fill: c, v: r.value, img: im, attrs: '', tip: tipOf(table, st, r, F)});
             if (im) s += pic(im, cx - is / 2, y0 - h - is - 3, is, r.name);
-            if (o.values !== false && seen > .02) s += T(cx, y0 - h - (im ? is + 3 : 0) - fs * .7, valueText(table, r, F), {size: Math.min(fs * .85, slot * .34 + 3), anchor: 'middle', op, extra: ' class="dg-val"'});
-            if (seen > .02) s += turn ? T(cx, y0 + f * .9, cut(r.label, (foot - f * 1.7) / .7, f), {size: f, anchor: 'end', weight: 600, op, rotate: -45}) : wrap(r.label, slot * .98, f, 2).map((l, i) => T(cx, y0 + f * (.95 + i * 1.12), l, {size: f, anchor: 'middle', weight: 600, op})).join('');
+            const sv = cross(st.rows, r, needV); if (o.values !== false && sv > .02) s += T(cx, y0 - h - (im ? is + 3 : 0) - fs * .7, valueText(table, r, F), {size: fv, anchor: 'middle', op: sv < 1 ? sv : 0, extra: ' class="dg-val"'});
+            if (seen > .02) s += turn ? T(cx, y0 + f * .9, cut(r.label, Math.min((foot - f * 1.7) / .7, Math.max(f * 4, (cx - f * .3) / .72)), f), {size: f, anchor: 'end', weight: 600, op, rotate: -45}) : wrap(r.label, slot * .98, f, 2).map((l, i) => T(cx, y0 + f * (.95 + i * 1.12), l, {size: f, anchor: 'middle', weight: 600, op})).join('');
             svg += wrapG('data-crs-bar', r, g, s);
         });
         svg += `<line x1="${r1(ax)}" y1="${r1(y0)}" x2="${r1(W)}" y2="${r1(y0)}" stroke="currentColor" stroke-width="1"/>`;
         const cid = uid('crs');
-        return {svg: `<clipPath id="${cid}"><rect x="0" y="0" width="${r1(W)}" height="${r1(H)}"/></clipPath><g clip-path="url(#${cid})">${svg}</g>`, corner: [W, H * .42]};
+        return {svg: `<clipPath id="${cid}"><rect x="0" y="0" width="${r1(W)}" height="${r1(H)}"/></clipPath><g clip-path="url(#${cid})">${svg}</g>`, corner: [W, H * .42], kept: ph / full};
     }
     /* ═════════ L'axe des années (courbes, aires) ═════════ */
     function yearsAxis(table, x, y, y1, fs) {
@@ -180,15 +192,15 @@
         return out;
     }
     /** la place libre à droite : la carte du premier et l'année (posées par 🎢 Mouvement sur l'image entière) ne cachent ni une courbe ni son nom */
-    const freeX = (zone, x1, W, fs) => { const l = boxes(zone).map(z => z.x - fs * .5); const f = Math.min(x1, ...l); return f > W * .4 ? f : x1; };
+    const freeX = (zone, x1, W, fs) => { const l = boxes(zone).map(z => z.x - fs * 1.1); /* l'année écrite au bout de l'axe dépasse un peu */ const f = Math.min(x1, ...l); return f > W * .4 ? f : x1; };
     /** les noms au bout des courbes [{y}] → ly : rangés de haut en bas, écartés de hL, et à côté des zones (t : 0 loin d'elles, 1 à leur hauteur — en douceur, rien ne saute) */
     function spread(ends, hL, hi, zones = [], t = 0) {
-        const m = hL * .55, run = Z => { const bad = y => Z.find(z => y > z.y - m && y < z.y + z.h + m), out = []; let prev = -Infinity;
+        const m = hL * .75, run = Z => { const bad = y => Z.find(z => y > z.y - m && y < z.y + z.h + m), out = []; let prev = -Infinity;
             ends.forEach(e => { let y = Math.max(e.y, prev + hL); const z = bad(y); if (z) y = e.y < z.y + z.h / 2 && z.y - m >= prev + hL ? z.y - m : z.y + z.h + m; out.push(prev = y); });
             for (let i = out.length - 1, lim = hi; i >= 0; i--) { let y = Math.min(out[i], lim); for (let k = 0, z; k < 3 && (z = bad(y)); k++) y = z.y - m; out[i] = y; lim = y - hL; } return out; };
         const a = run([]), b = t > 0 && zones.length ? run(zones) : a; ends.forEach((e, i) => { e.ly = a[i] + (b[i] - a[i]) * t; });
     }
-    const near = (zone, px, w) => { const l = boxes(zone); return l.length ? {zones: l, t: clamp((px + w - Math.min(...l.map(z => z.x))) / (w || 1), 0, 1)} : {zones: [], t: 0}; };
+    const near = (zone, px, w) => { const l = boxes(zone); return l.length ? {zones: l, t: clamp((px + w - Math.min(...l.map(z => z.x))) / (w * .35 || 1) + 1, 0, 1)} : {zones: [], t: 0}; };
     /* ═════════ 📈 Courbes qui avancent ensemble ═════════ */
     function drawLines(spec, table, st, {W, H, fs, m, zone}) {
         const o = spec.o || {}, F = fmtOf(table), rows = st.rows.filter(r => !r.none), names = rows.length ? rows : [], f = fs * .85, imgs = names.some(r => imgOf(spec, r)), is = fs * 1.8;
@@ -223,7 +235,14 @@
     }
     function drawRing(spec, table, st, box) {
         const o = spec.o || {}; if (o.view === 'area' || o.view === 'area100') return drawArea(spec, table, st, box);
-        const {W, H, fs, zone} = box, F = fmtOf(table), P = partsOf(table, st), side = W > H * 1.25, Rr = Math.max(20, Math.min(side ? W * .28 : W * .44, H * .47)), cx = side ? Rr + fs : W / 2, nP = st.rows.length + 1, cy = side ? H / 2 : Rr + fs * .5 + Math.max(0, (H - Rr * 2 - fs * 2 - Math.ceil(nP / 2) * fs * 2) / 2), ri = o.view === 'pie' ? 0 : Rr * clamp(num(o.hole) || 58, 20, 85) / 100;
+        const {W, H, fs, zone} = box, F = fmtOf(table), P = partsOf(table, st), side = W > H * 1.25;
+        // la liste des noms garde ses lignes (les noms montrés, « Autres », et celui qui passe) : l'anneau ne change jamais de taille en route
+        const more = table.series.length > table.top, nS = Math.min(table.top, table.series.length) + (more || table.rest?.length ? 1 : 0), nR = nS + (more ? 1 : 0), f0 = fs * .92, need = clamp(table.series.reduce((a, s) => Math.max(a, textW(s.label, f0)), 0), fs * 5, fs * 16) + f0 * 3 + (o.values === false ? 0 : textW('100,0 %', f0));
+        const Z = boxes(zone), zT = Z.length ? Math.max(H * .3, Math.min(H, ...Z.map(z => z.y - fs * .5))) : H, zL = Z.length ? Math.min(W, ...Z.map(z => z.x - fs * .8)) : W, gridOf = w => { const cols = clamp(Math.floor(w / need), 1, 3), lines = Math.ceil(nR / cols); return {cols, lines, w, h: lines * fs * 1.6}; };
+        let G, Rr, cx, cy, lx, ys, bottom; // G : la grille des noms ; dessous, elle va au-dessus de la carte du premier, ou à sa gauche : là où l'anneau reste le plus grand
+        if (side) { Rr = Math.max(20, Math.min(W * .28, H * .47)); cx = Rr + fs; cy = H / 2; lx = cx + Rr + fs * 1.6; const beside = zL - lx > Math.min(need, fs * 12); bottom = beside ? H : zT; const w = Math.min((beside ? zL : W) - lx, need + fs * 1.5); G = {cols: 1, lines: nR, w}; }
+        else { const a = gridOf(W), b = Z.length && zL > W * .45 ? gridOf(zL) : null, ra = Math.min(W * .44, (zT - a.h - fs * 1.4) / 2), rb = b ? Math.min(W * .44, zT / 2 - fs * .4, (H - b.h - fs * 1.4) / 2) : 0, left = rb > ra + 1; G = left ? b : a; bottom = left ? H : zT; Rr = Math.max(20, Math.min(W, H) * .2, left ? rb : ra); cx = W / 2; cy = Rr + fs * .3 + Math.max(0, Math.min(bottom - Rr * 2 - fs * 1.4 - G.h, zT - Rr * 2 - fs * .8) / 2); lx = left ? 0 : Math.max(0, (W - Math.min(W, G.cols * need * 1.25)) / 2); G.w -= lx * 2; }
+        const ri = o.view === 'pie' ? 0 : Rr * clamp(num(o.hole) || 58, 20, 85) / 100;
         const parts = [...P.list.map(p => ({...p, c: colorOf(spec, table, p.r), l: p.r.label})), ...(P.others ? [{v: P.others, c: GREY, l: i18n('Autres'), other: true}] : [])], tot = P.all || 1; let a = -Math.PI / 2, svg = '';
         const arc = (r, t) => `${r2(cx + r * Math.cos(t))} ${r2(cy + r * Math.sin(t))}`;
         parts.forEach(p => { const d = p.v / tot * Math.PI * 2, b = a + d; if (d < 1e-4) { a = b; return; } const big = d > Math.PI ? 1 : 0, name = p.l, full = d > Math.PI * 2 - 1e-4;
@@ -233,9 +252,9 @@
             svg += `<g data-crs-part="${esc(p.r?.name ?? name)}"><path d="${path}" fill="${p.c}" stroke="${NOTE_BG(o) || '#ffffff'}" stroke-width="1.5" fill-rule="evenodd">${tip(`${name} : ${F(p.v)}${table.unit && table.unit !== '%' ? ' ' + table.unit : ''} · ${fmt(p.v / tot * 100, 1)} % (${yearWord(st.year)})`)}</path>${im && d * rm > is * 1.1 ? pic(im, cx + rm * Math.cos(mid) - is / 2, cy + rm * Math.sin(mid) - is / 2, is, p.r.name) : d * rm > fs * 2.6 ? T(cx + rm * Math.cos(mid), cy + rm * Math.sin(mid), fmt(p.v / tot * 100, 0) + ' %', {size: Math.min(fs, (Rr - ri) * .4), anchor: 'middle', weight: 700, fill: contrast(p.c)}) : ''}</g>`; a = b; });
         if (!P.all) svg += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(Rr)}" fill="none" stroke="${LINE}"/>`;
         // la liste des noms à côté (ou dessous) : elle ne saute pas, l'ordre reste le même
-        const lx = side ? cx + Rr + fs * 1.6 : 0, lw = side ? Math.min(freeX(zone, W, W, fs) - lx > fs * 12 ? freeX(zone, W, W, fs) - lx : W - lx, table.series.reduce((a, s) => Math.max(a, textW(s.label, fs)), fs * 6) + fs * 6) : W, n = parts.length, y0 = side ? 0 : cy + Rr + fs, lh = clamp((side ? H : H - y0) / Math.max(1, side ? n : Math.ceil(n / 2)), fs * .8, fs * (side ? 1.7 : 2)), cw = side ? lw : lw / 2, f = Math.min(fs * .92, lh * .8), ys = side ? Math.max(0, H / 2 - n * lh / 2) : y0;
-        parts.forEach((p, i) => { const x = side ? lx : (i % 2) * cw, y = ys + (side ? i : Math.floor(i / 2)) * lh + lh / 2, v = o.values === false ? '' : `${fmt(p.v / tot * 100, 1)} %`; svg += `<rect x="${r1(x)}" y="${r1(y - f * .45)}" width="${r1(f * .9)}" height="${r1(f * .9)}" fill="${p.c}"/>` + T(x + f * 1.3, y, cut(p.l, cw - f * 2 - textW(v + '  ', f), f), {size: f, weight: 600}) + (v ? T(x + cw - f * .5, y, v, {size: f, anchor: 'end'}) : ''); });
-        if (ri > fs * 2.4) svg += T(cx, cy + fs * 2, table.calc === 'pct' ? '' : F(P.all) + (table.unit ? ' ' + table.unit : ''), {size: Math.min(fs * .85, ri * 2 / Math.max(1, textW(F(P.all) + ' ' + table.unit, 1)) * .85), anchor: 'middle', op: .8});
+        const y0 = side ? 0 : cy + Rr + fs, lh = clamp((bottom - y0) / Math.max(1, G.lines), fs * .8, fs * (side ? 1.7 : 1.6)), cw = G.w / G.cols, f = Math.min(f0, lh * .8); ys = side ? Math.max(0, Math.min(bottom / 2 - nS * lh / 2, bottom - nR * lh)) : y0;
+        parts.forEach((p, i) => { const x = lx + (i % G.cols) * cw, y = ys + Math.floor(i / G.cols) * lh + lh / 2, v = o.values === false ? '' : `${fmt(p.v / tot * 100, 1)} %`; svg += `<rect x="${r1(x)}" y="${r1(y - f * .45)}" width="${r1(f * .9)}" height="${r1(f * .9)}" fill="${p.c}"/>` + T(x + f * 1.3, y, cut(p.l, cw - f * 2 - textW(v + '  ', f), f), {size: f, weight: 600}) + (v ? T(x + cw - f * .5, y, v, {size: f, anchor: 'end'}) : ''); });
+        if (ri > fs * 2.4 && table.calc !== 'pct') svg += T(cx, box.noYear ? cy : cy + fs * 2, F(P.all) + (table.unit ? ' ' + table.unit : ''), {size: Math.min(fs * (box.noYear ? 1.1 : .85), ri * 2 / Math.max(1, textW(F(P.all) + ' ' + table.unit, 1)) * .85), anchor: 'middle', op: .8});
         return {svg, year: ri > fs * 2 ? {x: cx, y: cy - fs * .5, size: Math.min(ri * .6, fs * 4), anchor: 'middle', op: .9} : null, corner: [W, H]};
     }
     function drawArea(spec, table, st, {W, H, fs, zone}) {
@@ -268,11 +287,11 @@
         d.max = list.reduce((a, e) => Math.max(a, ...e.s.map(p => p[1])), 0) || 1; d.top = new Set([...list].sort((a, b) => Math.max(0, ...b.s.map(p => p[1])) - Math.max(0, ...a.s.map(p => p[1]))).slice(0, table.top).map(e => e.name));
         bubMem.set(table, {a: JSON.stringify(ax), d}); if (bubMem.size > 8) bubMem.delete(bubMem.keys().next().value); return d;
     }
-    function drawBubbles(spec, table, st, {W, H, fs}) {
+    function drawBubbles(spec, table, st, {W, H, fs, zone}) {
         const o = spec.o || {}, D = bubbleData(spec, table), L = D.list.filter(e => D.top.has(e.name)); if (!L.length) return empty(W, fs, 'Les bulles demandent deux données : une pour aller de gauche à droite, une pour monter. Ajoute-les dans « Partir des données ».');
         const Y = st.year, log = !!o.logX, step = table.step, at = (p, y) => X.valueAt(p, y, table.gap, step), xs = L.flatMap(e => e.x.map(p => p[1])).filter(v => !log || v > 0), vs = L.flatMap(e => e.y.map(p => p[1])); if (!xs.length) return empty(W, fs, 'L’échelle logarithmique demande des valeurs plus grandes que 0.');
         const pad = (a, b) => { const d = (b - a) || Math.abs(a) || 1; return [a >= 0 && a - d * .12 < 0 ? 0 : a - d * .12, b + d * .14]; }, lx = log ? [Math.log10(Math.min(...xs)) - .1, Math.log10(Math.max(...xs)) + .1] : pad(Math.min(...xs), Math.max(...xs)), ly = pad(Math.min(...vs), Math.max(...vs)), tx = R.ticks(lx[0], lx[1], Math.max(3, Math.round(W / (fs * 10)))), ty = R.ticks(ly[0], ly[1], Math.max(3, Math.round(H / (fs * 5))));
-        const x0 = fs * 3.8, x1 = W - fs * .5, y1 = fs * .3, y0 = H - fs * 3, sx = v => x0 + ((log ? Math.log10(Math.max(v, 1e-9)) : v) - tx.lo) / ((tx.hi - tx.lo) || 1) * (x1 - x0), sy = v => y0 - (v - ty.lo) / ((ty.hi - ty.lo) || 1) * (y0 - y1), rM = clamp(Math.min(W, H) * .1, 8, 90) * clamp(num(o.bubble) || 1, .3, 3);
+        const yz = zone?.year, x0 = fs * 3.8, x1 = W - fs * .5, y1 = fs * .3, y0 = Math.min(H - fs * 3, yz && yz.y > H * .55 ? yz.y - fs * 2.9 : H), sx = v => x0 + ((log ? Math.log10(Math.max(v, 1e-9)) : v) - tx.lo) / ((tx.hi - tx.lo) || 1) * (x1 - x0), sy = v => y0 - (v - ty.lo) / ((ty.hi - ty.lo) || 1) * (y0 - y1), rM = clamp(Math.min(W, H) * .1, 8, 90) * clamp(num(o.bubble) || 1, .3, 3);
         const groups = [...new Set(L.map(e => e.group).filter(Boolean))], tints = L.flatMap(e => e.c.map(p => p[1])), cLo = Math.min(...tints), cHi = Math.max(...tints), col = e => { const c = e.c.length ? at(e.c, Y) : null; if (c && cHi > cLo) return mix(hex(o.tint1) ? o.tint1 : '#ffe08a', hex(o.tint2) ? o.tint2 : '#b3261e', (c.v - cLo) / (cHi - cLo)); if (e.color) return e.color; const s = table.series.find(x => x.name === (e.group ? L.find(q => q.group === e.group).name : e.name)); return s ? colorOf(spec, table, s) : '#4e79a7'; };
         let svg = '';
         tx.ticks.forEach(t => { const v = log ? 10 ** t : t, x = sx(v); if (x < x0 - 1 || x > x1 + 1) return; svg += `<line class="dg-grid" x1="${r1(x)}" y1="${r1(y1)}" x2="${r1(x)}" y2="${r1(y0)}" stroke="${LINE}" stroke-width=".6"/>` + T(x, y0 + fs * .85, fmt(v), {size: fs * .75, anchor: 'middle', op: .75}); });
@@ -289,7 +308,8 @@
     /* ═════════ 🗺️ Carte et classement ensemble ═════════ */
     function drawMap(spec, table, st, box) {
         const {W, H, fs, m, zone} = box, o = spec.o || {}, G = GC(), side = W > H * .95 && W > 520, mw = side ? W * clamp(num(o.mapW) || 58, 30, 75) / 100 : W, gap = fs * 1.4, mh = side ? H : H * .55;
-        const under = Math.min(...[zone?.leader, zone?.year].filter(z => z && z.x + z.w > mw + gap).map(z => z.y - fs * .5), H), rk = {W: side ? W - mw - gap : W, H: side ? (under > H * .4 ? under : H) : H - mh - gap, fs, m, compact: true}, B = rk.W > 80 ? drawBars(spec, table, st, rk) : {svg: ''}, ranking = `<g transform="translate(${side ? r1(mw + gap) : 0} ${side ? 0 : r1(mh + gap)})">${B.svg}</g>`;
+        const under = Math.min(...boxes(zone).filter(z => z.x + z.w > mw + gap).map(z => z.y - fs * .5), H), above = side && under > H * .4, dx = side ? mw + gap : 0, dy = side ? 0 : mh + gap, by = z => (z ? {...z, x: z.x - dx, y: z.y - dy} : null); // à côté de la carte, le classement s'arrête au-dessus de ce qui est posé ; dessous, ses barres s'arrêtent à gauche
+        const rk = {W: side ? W - mw - gap : W, H: side ? (above ? under : H) : H - mh - gap, fs, m, compact: true, zone: above ? null : {leader: by(zone?.leader), year: by(zone?.year)}}, B = rk.W > 80 ? drawBars(spec, table, st, rk) : {svg: ''}, ranking = `<g transform="translate(${side ? r1(mw + gap) : 0} ${side ? 0 : r1(mh + gap)})">${B.svg}</g>`;
         if (!G?.fitView) return {svg: ranking, corner: [W, H], foot: [{k: 'warn', text: i18n('Le fond de carte n’est pas chargé.')}]};
         const S = {...spec, o: {...o, height: mh}, places: spec.places}, M = G.MAPS[G.mapOf(o)], pre = G.viewOf(o), b0 = G.baseIdOf(S.o, pre), c0 = G.ctxIdOf(S.o, b0, pre);
         const w0 = G.needBases(spec, mw, [b0, c0, 'monde-110m']); if (w0) return {svg: `<g>${w0.svg}</g>` + ranking, corner: [W, H], wait: true};
@@ -312,7 +332,7 @@
     function bodyH(spec, table, W, fs) {
         const o = spec.o || {}, k = spec.kind, own = num(o.bodyH); if (own > 0) return clamp(own, 120, 4000);
         const n = Math.min(table.top, Math.max(1, table.series.length));
-        const h = k === 'barrace' ? n * clamp(fs * 2.3, 18, 60) + fs * 1.5 : k === 'coursemap' ? (W > 520 ? W * .58 : W * 1.5) : k === 'coursering' && !String(o.view || '').startsWith('area') ? (W > 520 ? W * .5 : W * 1.35) : clamp(W * .56, 240, 900);
+        const h = k === 'barrace' ? n * clamp(fs * 2.3, 18, 60) + fs * 1.5 : k === 'coursemap' ? (W > 520 ? W * .58 : W * 1.5) : k === 'coursering' && !String(o.view || '').startsWith('area') ? (W > 520 ? W * .5 : W * 1.35) : W > 520 ? clamp(W * .56, 240, 900) : W * (k === 'coursecols' ? 1.3 : .8); // sur un téléphone, plus haut que large : les colonnes gardent leur place sous l'année
         return clamp(h, 160, 2400);
     }
     const CALC_NOTE = {pct: 'En pour cent du total de chaque année.', per100: 'Pour 100 habitants.', base100: 'Base 100 : la première année connue de chaque nom vaut 100.', cumul: 'Total qui s’ajoute depuis la première année.', avg: 'Moyenne sur {n} ans.'};
@@ -334,55 +354,75 @@
         const Y = shown(o, table), st = X.atYear(table, Y, m), H = live.h > 0 ? live.h : bodyH(spec, table, W, fs), draw = DRAW[kind] || drawBars; let svg = '', legend = [], foot = [], D, geo;
         if (table.split?.length > 1 && kind !== 'bubblemove') { // 🪟 un dessin par donnée, une seule horloge
             const n = table.split.length, cols = table.cfg.dir === 'col' || W < 480 || (!table.cfg.dir && live.h > 0 && H > W * 1.05 && n < 4) ? 1 : n === 4 ? 2 : W / n < 230 ? 2 : n, lines = Math.ceil(n / cols), g = fs * 1.6, cw = (W - g * (cols - 1)) / cols, all = live.h > 0 ? H : lines * (kind === 'barrace' ? H : H * .8) + g * (lines - 1), yz = live.zone?.year, high = yz && yz.y + yz.h / 2 < all * .5, y9 = yz && high && yz.y + yz.h < all * .4 ? yz.y + yz.h + fs * .4 : 0, end = yz && !high && yz.y > all * .6 ? Math.min(all, yz.y - fs * .2) : all, ch = (end - y9 - g * (lines - 1)) / lines, th = fs * 1.7, f2 = fs * (cols > 1 ? .88 : 1); // l'année garde sa bande : elle ne passe sur aucun dessin
-            table.split.forEach((t2, i) => { const x = (i % cols) * (cw + g), y = y9 + Math.floor(i / cols) * (ch + g), s2 = X.atYear(t2, Y, m), d = draw(spec, t2, s2, {W: cw, H: ch - th, fs: f2, m}); foot.push(...(d.foot || [])); legend = legend.length ? legend : d.legend || [];
+            table.split.forEach((t2, i) => { const x = (i % cols) * (cw + g), y = y9 + Math.floor(i / cols) * (ch + g), s2 = X.atYear(t2, Y, m), d = draw(spec, t2, s2, {W: cw, H: ch - th, fs: f2, m, noYear: true}); foot.push(...(d.foot || [])); legend = legend.length ? legend : d.legend || [];
                 svg += `<g data-crs-split="${esc(t2.src)}" transform="translate(${r1(x)} ${r1(y)})">${T(0, fs * .6, cut(t2.label || i18n('Donnée {n}', {n: i + 1}), cw * (t2.unit ? .68 : 1), fs * .95), {size: fs * .95, weight: 700})}${t2.unit ? T(cw, fs * .6, cut(t2.unit, cw * .3, fs * .75), {size: fs * .75, anchor: 'end', op: .75}) : ''}<g transform="translate(0 ${r1(th)})">${d.svg}</g></g>`; });
             D = {corner: [W, all]};
-        } else { D = draw(spec, table, st, {W, H, fs, m, zone: live.zone}); if (D.h) return D; svg = D.svg; legend = D.legend || []; foot = D.foot || []; geo = D.geo; }
+        } else {
+            const z0 = live.zone, wide = z0?.year && z0.year.w > z0.year.h * 5 && z0.year.y > H * .55, zone = wide ? {...z0, year: null} : z0; // une frise prend toute la largeur : le dessin s'arrête au-dessus
+            D = draw(spec, table, st, {W, H: wide ? Math.min(H, z0.year.y - fs * .5) : H, fs, m, zone, noYear: !!live.noYear}); if (D.h) return D; svg = D.svg; legend = D.legend || []; foot = D.foot || []; geo = D.geo; }
         const HH = D.corner && table.split?.length > 1 && kind !== 'bubblemove' ? Math.max(D.corner[1], live.h > 0 ? H : 0) : H;
         // l'année en grand dans le fond ; l'onglet 🎢 Mouvement peut la remplacer (cadran, compteur, frise) et poser la carte du premier, les bulles
         let dec = null; try { dec = typeof ext.courseDecor === 'function' ? ext.courseDecor({spec, st, table, W, H: HH, fs, format: str(live.format, 10), kind}) : null; } catch (e) { console.error(e); }
         const yOff = obj(obj(o.motion).year).on === false || dec?.noYear || live.noYear; let back = '';
         if (!yOff) { const y0 = D.year || {x: D.corner[0] - fs * .2, y: D.corner[1] - fs * 1.7, size: clamp(fs * 3.6, 20, W * .13), anchor: 'end', op: .24}, t = T(y0.x, y0.y, yearWord(st.year), {size: y0.size, anchor: y0.anchor, weight: 800, op: y0.op, extra: ' data-crs-year="1"'}); if (y0.back) back = t; else svg += t; }
         svg = back + svg + (dec?.svg || '');
-        return {h: HH, svg: `<g data-crs="${esc(kind)}" data-crs-at="${r2(st.year)}">${svg}</g>`, legend, foot: [...footNotes(spec, table), ...foot], ...(geo ? {geo} : {}), desc: i18n('{what}, année {y} : {list}.', {what: i18n(K[kind]?.label || ''), y: yearWord(st.year), list: st.rows.slice(0, 5).map(r => `${r.label} ${fmt(r.value)}`).join(', ')})};
+        const low = boxes(live.zone).filter(z => z.y + z.h > HH + fs * .3), footW = low.length ? Math.min(...low.map(z => z.x)) - fs : 0; // les notes passent à la ligne avant l'année
+        return {h: HH, ...(footW > W * .35 ? {footW} : {}), svg: `<g data-crs="${esc(kind)}" data-crs-at="${r2(st.year)}">${svg}</g>`, legend, foot: [...footNotes(spec, table), ...foot], ...(geo ? {geo} : {}), desc: i18n('{what}, année {y} : {list}.', {what: i18n(K[kind]?.label || ''), y: yearWord(st.year), list: st.rows.slice(0, 5).map(r => `${r.label} ${fmt(r.value)}`).join(', ')})};
     }
 
     /* ═════════ La taille exacte d'un format (vidéo, image, impression) ═════════ */
     const fitMem = new Map(), sizeOf = svg => { const x = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/); return x ? [Number(x[1]), Number(x[2])] : null; };
     /** où commence le dessin dans l'image entière : [x, y] */
     const offsetOf = svg => { const i = svg.indexOf('<g data-crs="'), l = i < 0 ? [] : [...svg.slice(0, i).matchAll(/<g[^>]* transform="translate\((-?[\d.]+)[ ,]+(-?[\d.]+)\)([^"]*)"/g)]; return !l.length || l.some(x => /scale/.test(x[3])) ? null : l.reduce((a, x) => [a[0] + Number(x[1]), a[1] + Number(x[2])], [0, 0]); };
-    /** les dessins qui se poussent pour la carte du premier et l'année ; les barres et les colonnes ont déjà leur coin libre */
-    const wantsZone = (spec, tb) => !!ext.courseMouvement?.decor && !!obj(spec.o?.__course).noYear && (['courselines', 'coursering', 'coursemap'].includes(spec.kind) || (tb.split?.length > 1 && spec.kind !== 'bubblemove'));
+    /** 🎢 Mouvement pose la carte du premier et l'année ? Alors chaque dessin leur laisse la place */
+    const wantsZone = spec => !!ext.courseMouvement?.decor && !!obj(spec.o?.__course).noYear;
+    const realMotion = o => obj(obj(o.motion).__real || o.motion);
     const zoneMem = new Map();
     /** la place de la carte et de l'année, en coordonnées du dessin : {leader, year} ({x, y, w, h} ou null : pas montrée, ou mise ailleurs à la souris — on la laisse où on l'a voulue) */
     function zonesOf(spec, W, H, format, [ox, oy]) {
-        const CM = ext.courseMouvement, o = spec.o || {}, m0 = obj(obj(o.motion).__real || o.motion), f = CM.FORMATS?.[format] ? format : CM.formatOf?.(spec) || '16:9';
+        const CM = ext.courseMouvement, o = spec.o || {}, m0 = realMotion(o), f = CM.FORMATS?.[format] ? format : CM.formatOf?.(spec) || '16:9';
         const key = JSON.stringify([spec.kind, W, H, f, r1(ox), r1(oy), m0.leader, m0.year, obj(m0.place)[f], o.scale]); if (zoneMem.has(key)) return zoneMem.get(key); let out = null;
         try {
             const m = CM.norm(m0), P = m.place[f] || {}, d = CM.decor({...spec, rows: [], o: {...o, motion: {...m0, __real: undefined, bubbles: []}}}, {year: 1888, leader: {key: 'x', label: 'X', value: 1, color: '#000000'}}, {W, H, format: f, range: [1800, 2000]});
             const boxOf = k => { const g = (d.match(new RegExp(`data-course-place="${k}"[^>]*>([\\s\\S]*?)</g>`)) || [])[1] || ''; let a = Infinity, b = Infinity, c = -Infinity, e = -Infinity; const add = (x, y, w, h) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x + w); e = Math.max(e, y + h); }, n = (s, q) => Number((s.match(new RegExp(` ${q}="(-?[\\d.]+)"`)) || [])[1]);
                 (g.match(/<(?:rect|circle|text)\b[^>]*>[^<]*/g) || []).forEach(s => { if (s.startsWith('<rect')) return add(n(s, 'x'), n(s, 'y'), n(s, 'width'), n(s, 'height')); if (s.startsWith('<circle')) { const r = n(s, 'r'); return add(n(s, 'cx') - r, n(s, 'cy') - r, r * 2, r * 2); }
-                    const q = n(s, 'font-size'), w = q * .62 * s.slice(s.indexOf('>') + 1).length, an = /anchor="end"/.test(s) ? w : /anchor="middle"/.test(s) ? w / 2 : 0; add(n(s, 'x') - an, n(s, 'y') - q * .75, w, q * .8); });
+                    const q = n(s, 'font-size'), w = q * .67 * s.slice(s.indexOf('>') + 1).length, an = /anchor="end"/.test(s) ? w : /anchor="middle"/.test(s) ? w / 2 : 0; add(n(s, 'x') - an, n(s, 'y') - q * .75, w, q * .8); });
                 return [a, b, c, e].every(Number.isFinite) ? {x: a - ox, y: b - oy, w: c - a, h: e - b} : null; };
             out = {leader: m.leader.on && !P.leader && !X.build(spec).split ? boxOf('leader') : null, year: m.year.on && !P.year ? boxOf('year') : null};
         } catch (e) { console.error(e); }
         zoneMem.set(key, out); if (zoneMem.size > 60) zoneMem.delete(zoneMem.keys().next().value); return out;
     }
+    /** le titre sur deux lignes : [ligne 1, ligne 2], les plus égales possible */
+    const halves = s => { const w = s.split(' '); let b = null; for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(textW(l[0], 1), textW(l[1], 1)); if (!b || m < b.m) b = {l, m}; } return b; };
+    /** un titre plus large que l'image rapetisse un peu, passe sur deux lignes, et n'est coupé qu'au-delà (le cadre commun l'écrit sur une seule) ; les légendes des bulles passent en haut, l'année est en bas */
+    function dress(spec, W) {
+        const o = spec.o || {}, fs = 12 * clamp(num(o.fontScale) || num(o.scale) || 1, .5, 3), tx = obj(o.tx), out = {...o};
+        [['title', 'title', 1.6], ['subtitle', 'sub', 1.05]].forEach(([k, t, size]) => { const s = str(o[k], 400); if (!s) return; const k0 = clamp(num(obj(tx[t]).size) || 1, .3, 6), w = textW(s, fs * size * k0) * 1.02, max = W - 32; if (w <= max) return;
+            const h = k === 'title' && max / w < .8 ? halves(s) : null; if (h) { const k2 = k0 * clamp(max / (h.m * fs * size * k0 * 1.02), .5, 1), f = fs * size * k2; out.tx = {...obj(out.tx), title: {...obj(tx.title), size: k2 * 1.86}}; out.__t2 = {lines: h.l.map(x => cut(x, max, f)), f, up: fs * .9 * k2 * .86}; return; } // la hauteur de deux lignes est demandée au cadre, puis le texte est remis en deux (lines2)
+            const z = Math.max(.5, max / w) * k0; out.tx = {...obj(out.tx), [t]: {...obj(tx[t]), size: z}}; if (max / w < .5) out[k] = cut(s, max, fs * size * z); });
+        if (spec.kind === 'bubblemove' && !o.legend && wantsZone(spec) && realMotion(o).year?.on !== false) out.legend = 'top';
+        return {...spec, o: out};
+    }
+    const lines2 = (svg, t) => (!t ? svg : svg.replace(/(<g class="dg-title"[^>]*>\s*)(<text\b[^>]*>)[^<]*<\/text>/, (all, g, tag) => { const y = Number((tag.match(/ y="(-?[\d.]+)"/) || [])[1]); if (!Number.isFinite(y)) return all; return g + t.lines.map((l, i) => tag.replace(/ y="-?[\d.]+"/, ` y="${r2(y - t.up + i * t.f * 1.18)}"`).replace(/ font-size="[\d.]+"/, ` font-size="${r2(t.f)}"`) + esc(l) + '</text>').join(''); }));
+    /** ce qui change la taille d'un dessin (la clé des mesures gardées) */
+    const sizeKey = (spec, tb, a, b) => { const o = spec.o || {}, m = realMotion(o); return JSON.stringify([spec.kind, a, b, footNotes(spec, tb).map(x => x.text), tb.series.length, spec.kind === 'coursemap' ? tb.series.map(x => x.name) : 0, wantsZone(spec) ? [m.year, m.leader, m.place, obj(o.__course).format] : 0, Object.entries(o).filter(([x]) => !x.startsWith('__') && x !== 'p2h' && x !== 'motion').map(([x, v]) => [x, typeof v === 'string' && v.length > 500 ? v.length : v])]) + (spec.rows?.length || 0); };
+    const keep = (mem, k, v) => { mem.set(k, v); if (mem.size > 40) mem.delete(mem.keys().next().value); };
     const natMem = new Map();
     /** le dessin à sa taille naturelle (aperçu) : mesuré une fois, puis dessiné en laissant leur place à la carte et à l'année */
     function natural(spec, width = 0) {
-        const W = width || undefined, tb = X.build(spec), o = spec.o || {}; if (!wantsZone(spec, tb)) return R.svg(spec, W);
-        const key = JSON.stringify([spec.kind, W, footNotes(spec, tb).map(x => x.text), tb.series.length, Object.entries(o).filter(([x]) => !x.startsWith('__') && x !== 'motion').map(([x, v]) => [x, typeof v === 'string' && v.length > 500 ? v.length : v])]); let z = natMem.get(key);
-        if (!z) { const v = R.svg(spec, W), d = sizeOf(v), at = offsetOf(v); if (!d || !at || /data-geo-wait/.test(v)) return v; natMem.set(key, z = [d, at]); if (natMem.size > 40) natMem.delete(natMem.keys().next().value); }
-        return R.svg({...spec, o: {...o, __course: {...obj(o.__course), zone: zonesOf(spec, z[0][0], z[0][1], '', z[1])}}}, W);
+        const W = width || clamp(num(spec.o?.width) || 900, 200, 4000), s = dress(spec, W); if (!wantsZone(spec)) return lines2(R.svg(s, W), s.o.__t2);
+        const key = sizeKey(spec, X.build(spec), W, 0), draw = zone => lines2(R.svg({...s, o: {...s.o, __course: {...obj(s.o.__course), zone}}}, W), s.o.__t2); let zone = natMem.get(key), v = '';
+        if (!zone) { let h = 0; for (let i = 0; i < 4; i++) { v = draw(zone); const d = sizeOf(v), at = offsetOf(v); if (!d || !at) return v; if (d[1] === h) break; h = d[1]; zone = zonesOf(spec, d[0], h, '', at); } if (/data-geo-wait/.test(v)) return v; keep(natMem, key, zone || {}); } // la place de l'année dépend de la hauteur, et la hauteur des notes : deux ou trois tours suffisent
+        return draw(zone);
     }
-    /** le même dessin en w × h : la hauteur du dessin est ajustée (deux passes, gardée pour les images suivantes), les textes suivent la taille de l'image */
+    /** le même dessin en w × h : la hauteur du dessin est ajustée (gardée pour les images suivantes), les textes suivent la taille de l'image */
     function fit(spec, [w, h], width = 0) {
-        const o = spec.o || {}, k = Math.sqrt(w * h) / 600, base = num(o.fontScale) || num(o.scale) || 1, s = {...spec, o: {...o, width: w, format: undefined, fontScale: clamp(base * k, .5, 3), __course: {...obj(o.__course), h: 0}}};
-        const tb = X.build(spec), key = JSON.stringify([spec.kind, w, h, footNotes(spec, tb).map(x => x.text), tb.series.length, spec.kind === 'coursemap' ? tb.series.map(x => x.name) : 0, Object.entries(o).filter(([x, v]) => !x.startsWith('__') && x !== 'p2h' && x !== 'motion').map(([x, v]) => [x, typeof v === 'string' && v.length > 500 ? v.length : v])]) + (spec.rows?.length || 0);
-        let bh = fitMem.get(key), svg = ''; const draw = v => { s.o.__course = {...s.o.__course, h: v}; return R.svg(s, w); };
-        let at = null; if (bh) [bh, at] = bh; else { bh = h * .72; for (let i = 0; i < 3; i++) { const z = sizeOf(svg = draw(bh)); at = offsetOf(svg); if (!z || Math.abs(z[1] - h) <= 1) break; bh = Math.max(60, bh + h - z[1]); } if (!/data-geo-wait/.test(svg)) { fitMem.set(key, [bh, at]); if (fitMem.size > 40) fitMem.delete(fitMem.keys().next().value); } }
-        s.o.__course.zone = wantsZone(spec, tb) && at ? zonesOf(spec, w, h, str(obj(o.__course).format, 10), at) : null; svg = draw(bh); const W2 = width > 0 ? width : w, H2 = Math.round(W2 * h / w);
+        const o = spec.o || {}, k = Math.sqrt(w * h) / 600, base = num(o.fontScale) || num(o.scale) || 1, s = dress({...spec, o: {...o, width: w, format: undefined, fontScale: clamp(base * k, .5, 3), __course: {...obj(o.__course), h: 0}}}, w);
+        const key = sizeKey(spec, X.build(spec), w, h), draw = (v, zone) => { s.o.__course = {...s.o.__course, h: v, zone}; return lines2(R.svg(s, w), s.o.__t2); };
+        let hit = fitMem.get(key), svg = '';
+        if (!hit) { let bh = h * .72, zone = null; const settle = () => { for (let i = 0; i < 4; i++) { const z = sizeOf(svg = draw(bh, zone)); if (!z || Math.abs(z[1] - h) <= 1) break; bh = Math.max(60, bh + h - z[1]); } };
+            settle(); const at = wantsZone(spec) ? offsetOf(svg) : null; if (at) { zone = zonesOf(spec, w, h, str(obj(o.__course).format, 10), at); settle(); } hit = [bh, zone]; if (!/data-geo-wait/.test(svg)) keep(fitMem, key, hit); }
+        svg = draw(...hit); const W2 = width > 0 ? width : w, H2 = Math.round(W2 * h / w);
         return svg.replace(/viewBox="0 0 [\d.]+ [\d.]+" width="[\d.]+" height="[\d.]+"/, `viewBox="0 0 ${w} ${h}" width="${W2}" height="${H2}"`);
     }
     /** tout ce qu'il faut avant de dessiner hors de l'écran (les fonds de carte) */

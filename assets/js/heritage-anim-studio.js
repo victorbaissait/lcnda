@@ -1359,12 +1359,15 @@
         dlg.addEventListener('input', e => { const pv = e.target.closest('[data-an-pv]'), s = S(); if (!pv || !s) return; const P = paramsOf(s).find(x => x.key === pv.dataset.anPv); if (P) dlg.querySelectorAll(`[data-an-pvo="${CSS.escape(P.key)}"]`).forEach(o => { o.textContent = fmtPv(P, Number(pv.value)); }); });
         $('[data-an-name]').addEventListener('change', e => { P.title = e.target.value.trim().slice(0, 200) || T('Mon film'); changed({list: false, tl: false, redraw: false}); });
         $('[data-an-scrub]').addEventListener('input', e => { stopPlay(); t = Number(e.target.value) / 1000 * total(); liveCam = null; const at = RN().scenesAt(D(), t); if (at && at.i !== sel) { sel = at.i; paintList(); paintPane(); paintTimeline(); } draw(); });
-        dlg.addEventListener('keydown', e => {
+        const onKey = e => {
             if (e.target.closest('input, select, textarea')) return;
             if (e.key === ' ') { e.preventDefault(); play(); }
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
-        });
+        };
+        // le bouton cliqué est parti avec sa ligne (scène ou élément supprimé) : la touche arrive au document, plus à la fenêtre ; ⌘Z marche encore
+        const lostKey = e => { if (e.target === document.body && [...document.querySelectorAll('dialog[open]')].at(-1) === dlg) onKey(e); };
+        dlg.addEventListener('keydown', onKey); document.addEventListener('keydown', lostKey);
         dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
         const ro2 = new ResizeObserver(() => { sizePreview(); }); ro2.observe(view);
         async function close(skipRemake = false) {
@@ -1373,7 +1376,7 @@
             if (closing) return; closing = true; stopPlay();
             try { await save(); if (dirty && !ro && !await A().confirmBox('Les dernières modifications seront perdues.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; } finally { closing = false; } // pas enregistré (serveur arrêté…) : on ne perd rien sans le dire
             if (!dlg.isConnected) return;
-            ro2.disconnect(); dlg.close(); dlg.remove(); making?.abort(); onClose?.();
+            document.removeEventListener('keydown', lostKey); ro2.disconnect(); dlg.close(); dlg.remove(); making?.abort(); onClose?.();
         }
         function moreMenu(btn) {
             UI().menuAt?.(btn, [

@@ -151,23 +151,27 @@
     /**
      * Le lien fiscal d'un héritier d'après sa ligne du tableau (rôle, a, b, degré, via).
      * En représentation (via = 'repr'), l'abattement et le tarif suivent le lien du représenté : « enfants vivants ou
-     * représentés » (art. 779 I), « frères et sœurs vivants ou représentés » (art. 777) — Cass. 1re civ. 3 octobre 2019,
-     * n° 18-18.736 : la représentation s'entend de la même façon pour les deux articles.
+     * représentés » (art. 779 I), « frères et sœurs vivants ou représentés » (art. 777 et 779 IV).
+     * En ligne collatérale, il faut au moins deux souches : les enfants d'un frère unique (ou d'une sœur unique), mort
+     * avant, sont taxés de leur propre chef, comme neveux (Cass. 1re civ. 14 mars 2018, n° 17-14.583, et 3 octobre 2019,
+     * n° 18-18.736 ; BOFiP BOI-ENR-DMTG-10-50-80). rows : toutes les lignes du tableau, pour compter les souches.
      */
-    const lienOf = r => (r.role === 'spouse' ? 'conjoint' : r.a === 0 && r.b === 1 ? 'enfant' : r.a === 0 && r.b >= 2 ? (r.via === 'repr' ? 'enfant' : 'petitenfant') : r.b === 0 && r.a >= 1 ? 'parent' : r.a === 1 && r.b === 1 ? 'frere' : r.a === 1 && r.b >= 2 && r.via === 'repr' ? 'frere' : r.a === 1 && r.b === 2 ? 'neveu' : (r.deg || 99) <= 4 ? 'parent4' : 'autre');
+    const souches = rows => (rows || []).filter(r => r && r.a === 1 && r.b === 1 && (r.role === 'heir' || r.role === 'souche')).length;
+    const represente = (r, rows) => r.via === 'repr' && !(r.a === 1 && souches(rows) < 2);
+    const lienOf = (r, rows) => (r.role === 'spouse' ? 'conjoint' : r.a === 0 && r.b === 1 ? 'enfant' : r.a === 0 && r.b >= 2 ? (r.via === 'repr' ? 'enfant' : 'petitenfant') : r.b === 0 && r.a >= 1 ? 'parent' : r.a === 1 && r.b === 1 ? 'frere' : r.a === 1 && r.b >= 2 && represente(r, rows) ? 'frere' : r.a === 1 && r.b === 2 ? 'neveu' : (r.deg || 99) <= 4 ? 'parent4' : 'autre');
     /**
      * La part de l'abattement de chaque héritier (0 à 1) : entre les représentants d'un héritier prédécédé ou
      * renonçant, l'abattement du représenté se divise d'après les règles de la dévolution légale (art. 779 I du CGI).
-     * rows : les lignes des héritiers (id, via, parent, share) → Map(id → part).
+     * rows : les lignes du tableau (id, role, a, b, via, parent, share) → Map(id → part).
      */
     function abatParts(rows) {
         const list = (rows || []).filter(r => r && r.id != null).map(r => ({...r, id: Number(r.id)})), byId = new Map(list.map(r => [r.id, r]));
         const souche = r => { let x = r, n = 0; while (x && x.via === 'repr' && x.parent !== null && x.parent !== undefined && n++ < 32) { x = byId.get(Number(x.parent)); } return x && x.id !== r.id ? x.id : null; };
         const share = r => { try { return num(parse(String(r.share || '0'))); } catch (_) { return 0; } };
         const tot = new Map();
-        list.forEach(r => { const s = r.via === 'repr' && r.role !== 'souche' ? souche(r) : null; if (s !== null) { tot.set(s, (tot.get(s) || 0) + share(r)); } }); // un petit-enfant mort lui aussi (souche) : sa part est déjà celle de ses enfants
+        list.forEach(r => { const s = represente(r, list) && r.role !== 'souche' ? souche(r) : null; if (s !== null) { tot.set(s, (tot.get(s) || 0) + share(r)); } }); // un petit-enfant mort lui aussi (souche) : sa part est déjà celle de ses enfants
         const out = new Map();
-        list.forEach(r => { const s = r.via === 'repr' ? souche(r) : null, t = s === null ? 0 : (tot.get(s) || 0); out.set(r.id, s === null || t <= 0 ? 1 : share(r) / t); });
+        list.forEach(r => { const s = represente(r, list) ? souche(r) : null, t = s === null ? 0 : (tot.get(s) || 0); out.set(r.id, s === null || t <= 0 ? 1 : share(r) / t); });
         return out;
     }
     /** abatPart : la part de l'abattement du représenté qui revient à cet héritier (abatParts) ; 1 = l'abattement entier */

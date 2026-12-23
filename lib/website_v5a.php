@@ -384,7 +384,7 @@ function website_v5a_extend(PDO $pdo, array $site, array &$files, array &$sum, c
         $S['people'] = count($people['open']); $S['hidden'] = $people['hidden'];
         $open = $people['open'];
         $name = static fn(array $p) => website_name($p);
-        $sortKey = static function (array $p): string { $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', mb_strtoupper(trim((string) $p['last_name'])) . ' ' . trim((string) $p['first_name'])); return strtoupper($t !== false ? $t : (string) $p['last_name']); };
+        $sortKey = static fn(array $p): string => strtoupper(ascii_fold(trim((string) $p['last_name']) . ' ' . trim((string) $p['first_name'])));
         uasort($open, static fn($a, $b) => strcmp($sortKey($a), $sortKey($b)));
         // le nom de fichier : lisible, ou opaque si la page est protégée (le nom ne doit pas se lire dans l'adresse)
         $salt = $locked ? random_bytes(16) : '';
@@ -420,7 +420,7 @@ function website_v5a_extend(PDO $pdo, array $site, array &$files, array &$sum, c
                 if (!$locked && $lang === $main) { $sitemap[] = $fileOf[$id]; }
                 if ($lang === $main) {
                     $bp = ''; foreach ($ev as $e) { if (in_array($e['tag'], ['BIRT', 'CHR', 'BAPM'], true) && $e['p'] !== '') { $bp = $e['p']; break; } }
-                    $index[] = ['n' => $nm, 'y' => $yrs, 'u' => $fileOf[$id], 'p' => $bp, 'f' => mb_strtolower((string) (@iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $nm . ' ' . $bp) ?: $nm . ' ' . $bp))];
+                    $index[] = ['n' => $nm, 'y' => $yrs, 'u' => $fileOf[$id], 'p' => $bp, 'f' => mb_strtolower(ascii_fold($nm . ' ' . $bp))];
                 }
             }
             // l'index des noms, par lettre

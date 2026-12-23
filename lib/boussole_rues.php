@@ -98,7 +98,7 @@ function br_wp_events(string $title, ?int $century = null, bool $fresh = false):
         if (($j['error']['code'] ?? '') === 'missingtitle') { return ['ok' => false, 'missing' => true, 'title' => $title]; }
         if (isset($j['error']['info'])) { throw new RuntimeException(mb_substr((string) $j['error']['info'], 0, 200)); }
         $page = (string) ($j['parse']['title'] ?? $title); $revid = (int) ($j['parse']['revid'] ?? 0);
-        $secs = $j['parse']['sections'] ?? [];
+        $secs = $j['parse']['sections'] ?? null; if (!is_array($secs)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
         $inEv = false; $ev = null; $pick = null;
         foreach ($secs as $x) {
             $line = trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags((string) ($x['line'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')));

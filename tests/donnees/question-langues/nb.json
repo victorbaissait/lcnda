@@ -62,7 +62,10 @@
     ["Hvem ble gift i år III?", "mariés en l'an III"],
     ["Hva heter min mors brors barn?", "les enfants de mes oncles maternels"],
     ["Hvor gammel er faren min?", "quel âge aurait mon père"],
-    ["Hvem falt i krigen 14-18?", "morts pendant la grande guerre"]
+    ["Hvem falt i krigen 14-18?", "morts pendant la grande guerre"],
+    ["Hvem er født utenfor Lille?", "qui n'est pas né à Lille"],
+    ["Hvilke datoer er motstridende?", "dates incohérentes"],
+    ["I hvilken alder giftet man seg?", "âge moyen au mariage"]
   ],
   "ui": ["Hvor mange barn fikk Petrus Mazaud?", "^spørsmål lest på norsk$", "^Petrus MAZAUD: 2 barn\\.$", "^barn (?:til|av) Petrus MAZAUD"],
   "yes": ["Hvem ble født i Lille før 1850?", "Hvilke aner var bakere", "barna til Petrus Mazaud", "Når ble Petrus Mazaud født", "Hvor mange barn fikk Petrus Mazaud", "født i 1850"],

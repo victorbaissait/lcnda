@@ -164,7 +164,7 @@ try {
         // laisserait une base vide sur le disque et bloquerait l'écran d'installation.
         throw new RuntimeException('Indique au moins un prénom ou un nom');
     }
-    if ($isWrite && !is_file(DB_PATH) && (in_array($action, $uploadActions, true) || $autoInitFirstPerson)) {
+    if ($isWrite && (!is_file(DB_PATH) || !filesize(DB_PATH)) && (in_array($action, $uploadActions, true) || $autoInitFirstPerson)) { // 0 octet : sa toute première création a été coupée
         init_empty_database();
         $justInitialized = true;
     }
@@ -6105,7 +6105,7 @@ function transcription_excerpt(string $text, string $query): string
 {
     $clean = trim((string) preg_replace('/\s+/u', ' ', $text));
     if ($clean === '') return '';
-    $pos = stripos($clean, $query);
+    $pos = mb_stripos($clean, $query); // en lettres, comme mb_substr plus bas : en octets, chaque accent décalait l'extrait et le mot cherché n'y était plus
     if ($pos === false) {
         $excerpt = function_exists('mb_substr') ? mb_substr($clean, 0, 240) : substr($clean, 0, 240);
         return $excerpt . ((function_exists('mb_strlen') ? mb_strlen($clean) : strlen($clean)) > 240 ? '…' : '');
@@ -8480,11 +8480,11 @@ function verify_gedcom(PDO $pdo): never
     if($text===false){json_response(['error'=>'Lecture impossible'],500);}
     // Détection encodage
     $encoding=gedcom_detect_encoding($text);
-    $text=gedcom_text_to_utf8($text); // BOM, ANSEL, MS-DOS, Mac, UTF-16
+    $text=gedcom_plain_lines(gedcom_text_to_utf8($text)); // BOM, ANSEL, MS-DOS, Mac, UTF-16 ; lignes en retrait
     $lines=preg_split('/\r\n|\r|\n/',$text);
     // Version GEDCOM
-    $version='inconnue';
-    foreach($lines as $l){if(preg_match('/^2 VERS (.+)/',$l,$m)){$version=trim($m[1]);break;}}
+    $version='inconnue';$gedc=false; // « 2 VERS » sous « 1 GEDC » : celui sous « 1 SOUR » est la version du logiciel
+    foreach($lines as $l){if(preg_match('/^[01] /',$l))$gedc=str_starts_with($l,'1 GEDC');elseif($gedc&&preg_match('/^2 VERS (.+)/',$l,$m)){$version=trim($m[1]);break;}}
     $isGedcom7=version_compare(preg_replace('/[^0-9.]/','',$version),'7.0','>=');
 
     $errors=[];$warnings=$encoding===GEDCOM_ANSEL_LATIN1?[GEDCOM_ANSEL_LATIN1_WARNING]:[];$dupDefs=[];
@@ -8569,9 +8569,11 @@ function verify_gedcom(PDO $pdo): never
     ]);
 }
 
-function gedcom_comparison_snapshot(string $text): array
+function gedcom_comparison_snapshot(string $text, string $file=''): array
 {
-    $text=gedcom_text_to_utf8($text);
+    $text=gedcom_plain_lines(gedcom_text_to_utf8($text));
+    // un autre fichier choisi par erreur ne se compare pas : tout l'arbre paraîtrait retiré, ou « rien n'a changé »
+    if(!preg_match('/^0 (?:HEAD\b|@[^@]+@ INDI\b)/m',$text))json_response(['error'=>ltrim($file.' : ',' :').i18n_t('Ce fichier n’est pas un GEDCOM : aucune personne ni en-tête « HEAD » trouvé.')],422);
     $people=[];$sources=[];$current=null;$section='';$inBirth=false;$inDeath=false;
     // une fiche est rangée quand la suivante commence : même sans aucun événement ; les homonymes sont gardés tous
     $keep=static function()use(&$people,&$current,&$section):void{if($section!=='person'||!$current)return;$key=mb_strtolower(trim($current['first'].' '.$current['last']));if($key!=='')$people[$key][]=$current;};
@@ -8600,7 +8602,7 @@ function compare_gedcom(PDO $pdo): never
     $left=$_FILES['file_a']??null;$right=$_FILES['file_b']??null;
     if(!$left||$left['error']!==UPLOAD_ERR_OK)json_response(['error'=>upload_failure_message($left,'Le GEDCOM de référence')],422);
     if(!$right||$right['error']!==UPLOAD_ERR_OK)json_response(['error'=>upload_failure_message($right,'Le nouveau GEDCOM')],422);
-    $a=gedcom_comparison_snapshot((string)file_get_contents($left['tmp_name']));$b=gedcom_comparison_snapshot((string)file_get_contents($right['tmp_name']));
+    $a=gedcom_comparison_snapshot((string)file_get_contents($left['tmp_name']),(string)$left['name']);$b=gedcom_comparison_snapshot((string)file_get_contents($right['tmp_name']),(string)$right['name']);
     $added=[];$removed=[];$changed=[];$conflicts=[];
     $conflict=static function(array $p)use(&$conflicts):void{if($p['birth']!==''&&$p['death']!==''&&preg_match('/(\d{4})/',$p['birth'],$birth)&&preg_match('/(\d{4})/',$p['death'],$death)&&(int)$death[1]<(int)$birth[1])$conflicts[]=['name'=>trim($p['first'].' '.$p['last']),'detail'=>'décès antérieur à la naissance'];};
     foreach($b['people'] as $key=>$group){

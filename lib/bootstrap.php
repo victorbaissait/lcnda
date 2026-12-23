@@ -1641,12 +1641,23 @@ function memory_for_persons(PDO $pdo, float $kbPerPerson, int $minMb = 2048): vo
     memory_at_least((int) min(8192, max($minMb, ceil($n * $kbPerPerson / 1024) + 512)));
 }
 
+/** Une erreur de la base (« SQLSTATE[HY000]: General error: 5 database is locked ») n'arrive jamais telle quelle à l'écran : la phrase d'api.php. */
+function db_error_text(string $raw): string
+{
+    $e = new PDOException($raw);
+    if (preg_match('/General error: (\d+)/', $raw, $m)) { $e->errorInfo = ['HY000', (int) $m[1], $raw]; }
+    if (function_exists('readable_error_message')) { return readable_error_message($e); }
+    error_log('LCNDA erreur base : ' . $raw);
+    return db_error_is_busy($e) ? 'La base est occupée par une autre opération. Réessaie dans un instant.' : 'L’enregistrement a échoué (erreur de la base). Réessaie ; si ça recommence, fais une sauvegarde et signale-le.';
+}
+
 function json_response(mixed $data, int $status = 200): never
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
     header('X-Content-Type-Options: nosniff');
+    if (is_array($data) && is_string($data['error'] ?? null) && str_contains($data['error'], 'SQLSTATE[')) { $data['error'] = db_error_text($data['error']); }
     // 🌐 un message d'erreur connu part dans la langue de la page (lib/i18n.php) ; en français rien ne change
     if (is_array($data) && isset($data['error']) && is_string($data['error']) && function_exists('i18n_t') && i18n_lang() !== 'fr') { $data['error'] = i18n_t($data['error']); }
     // « ＋ Ajouter un critère » : la réponse dit si les critères ont vraiment servi (lib/diagram_options.php : dgo_people) — la page ne l'annonce qu'alors
@@ -1981,7 +1992,7 @@ function nd_find_dates(string $s): array
 /** un motif ICU (« d MMMM y ») rempli avec nos nombres (sans passer par le calendrier d'ICU, qui change de calendrier en 1582) */
 function nd_icu_fill(string $pattern, string $locale, int $y, int $m, int $d): ?string
 {
-    if (!class_exists('IntlDateFormatter')) { return null; }
+    if (!class_exists('IntlDateFormatter') && preg_match('/[ML]{3}/', $pattern)) { return null; } // sans intl, seuls les motifs tout en chiffres se remplissent
     try {
         $monthName = static function (string $tok) use ($locale, $m): string {
             $f = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, 'UTC', IntlDateFormatter::GREGORIAN, $tok);
@@ -2003,8 +2014,18 @@ function nd_icu_fill(string $pattern, string $locale, int $y, int $m, int $d): ?
     } catch (Throwable) { return null; }
 }
 
+/** les dates en chiffres « jour|mois seul » (motifs d'ICU) quand PHP n'a pas l'extension intl : c'est le cas de celui livré pour Mac et Linux */
+const ND_NUM = ['bg' => "dd.MM.yyyy\u{202F}'г'.|MM.yyyy\u{202F}'г'.", 'cs' => 'dd. MM. yyyy|MM/yyyy', 'da' => 'dd.MM.yyyy|MM.yyyy', 'el' => 'dd/MM/yyyy|MM/yyyy', 'et' => 'dd.MM.yyyy|MM.yyyy',
+    'fi' => 'dd.MM.yyyy|M.yyyy', 'hr' => 'dd. MM. yyyy.|MM. yyyy.', 'hu' => 'yyyy. MM. dd.|yyyy. MM.', 'id' => 'dd/MM/yyyy|MM/yyyy', 'is' => 'dd.MM.yyyy|MM. yyyy', 'lt' => 'yyyy-MM-dd|yyyy-MM',
+    'lv' => 'dd.MM.yyyy|MM.yyyy.', 'mt' => 'dd/MM/yyyy|yyyy-MM', 'nb' => 'dd.MM.yyyy|MM.yyyy', 'ro' => 'dd.MM.yyyy|MM.yyyy', 'ru' => 'dd.MM.yyyy|MM.yyyy', 'sk' => 'dd. MM. yyyy|MM/yyyy',
+    'sl' => 'dd. MM. yyyy|MM/yyyy', 'sq' => 'dd.MM.yyyy|MM.yyyy', 'sr' => 'dd.MM.yyyy.|MM.yyyy.', 'sv' => 'yyyy-MM-dd|yyyy-MM', 'tr' => 'dd.MM.yyyy|MM.yyyy', 'uk' => 'dd.MM.yyyy|MM.yyyy',
+    'vi' => "dd/MM/yyyy|'tháng' MM, yyyy"];
 function nd_icu_pattern(string $locale, string $skeleton, int $fallbackStyle): ?string
 {
+    if (!class_exists('IntlDateFormatter')) {
+        [$day, $month] = explode('|', ND_NUM[$locale] ?? '|');
+        return ($skeleton === 'ddMMyyyy' ? $day : ($skeleton === 'MMyyyy' ? $month : '')) ?: null;
+    }
     try {
         if (class_exists('IntlDatePatternGenerator')) { $g = new IntlDatePatternGenerator($locale); $p = $g->getBestPattern($skeleton); if (is_string($p) && $p !== '') { return $p; } }
         if (class_exists('IntlDateFormatter')) { return (new IntlDateFormatter($locale, $fallbackStyle, IntlDateFormatter::NONE, 'UTC'))->getPattern() ?: null; }
@@ -2027,7 +2048,7 @@ function nd_fmt_parts(array $x, array $cfg): ?string
             $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][$m - 1];
             return $d ? ($d === 1 ? '1er' : (string) $d) . ' ' . $mois . ' ' . $y : $mois . ' ' . $y;
         }
-        $pat = nd_icu_pattern($loc, $d ? 'dMMMMy' : 'MMMMy', IntlDateFormatter::LONG);
+        $pat = nd_icu_pattern($loc, $d ? 'dMMMMy' : 'MMMMy', 1); // 1 = IntlDateFormatter::LONG (classe absente du PHP livré)
         $out = $pat !== null ? nd_icu_fill($pat, $loc, $y, $m, $d) : null;
         if ($out === null || $out === '') { return null; }
         return $d === 1 && str_starts_with($loc, 'fr') ? (string) preg_replace('/^1(?=\s)/u', '1er', $out) : $out;
@@ -2039,7 +2060,7 @@ function nd_fmt_parts(array $x, array $cfg): ?string
         case 'de': return $d ? "{$p2($d)}.{$p2($m)}.$y" : "{$p2($m)}.$y";
         case 'nl': return $d ? "{$p2($d)}-{$p2($m)}-$y" : "{$p2($m)}-$y";
         case 'intl':
-            $loc = $LOC[$lang] ?? $lang; $pat = nd_icu_pattern($loc, $d ? 'ddMMyyyy' : 'MMyyyy', IntlDateFormatter::SHORT);
+            $loc = $LOC[$lang] ?? $lang; $pat = nd_icu_pattern($loc, $d ? 'ddMMyyyy' : 'MMyyyy', 3); // 3 = IntlDateFormatter::SHORT
             return $pat !== null ? nd_icu_fill($pat, $loc, $y, $m, $d) : null;
     }
     return $d ? "{$p2($d)}/{$p2($m)}/$y" : "{$p2($m)}/$y"; // fr, gb

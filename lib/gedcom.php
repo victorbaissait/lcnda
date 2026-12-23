@@ -1263,15 +1263,32 @@ function gedcom_event_type_id(PDO $pdo, array &$cache, string $scope, string $ta
  * Windows-1252. La marque BOM est retirée.
  */
 /** L'encodage d'origine d'un GEDCOM (affiché dans l'analyse) */
+/** Le codage annoncé par la ligne « 1 CHAR », aussi en retrait ou dans un fichier Mac aux lignes finies par « \r » (Reunion) : ANSEL, DOS, MAC, ou '' pour tout le reste */
+function gedcom_declared_charset(string $text): string
+{
+    $c = preg_match('/(*ANYCRLF)^[ \t]*1[ \t]+CHAR[ \t]+([^\r\n]+)/m', $text, $m) ? str_replace([' ', '-', '_'], '', strtoupper(trim($m[1]))) : '';
+    return match (true) {
+        $c === 'ANSEL' => 'ANSEL', in_array($c, ['IBMPC', 'MSDOS', 'IBMDOS', 'CP850', 'CP437', 'DOS'], true) => 'DOS',
+        in_array($c, ['MACINTOSH', 'MAC', 'MACROMAN'], true) => 'MAC', default => '',
+    };
+}
+
+/** Un GEDCOM à lire ligne par ligne : fins de ligne « \n », sans le retrait ni les espaces doubles de certains logiciels (permis, l'import les accepte aussi) */
+function gedcom_plain_lines(string $text): string
+{
+    $text = preg_replace('/^[ \t]*(\d+)[ \t]+(?=[@A-Za-z_])/m', '$1 ', str_replace(["\r\n", "\r"], "\n", $text)) ?? $text;
+    return preg_replace('/^(\d+ @[^@\n]+@)[ \t]+/m', '$1 ', $text) ?? $text;
+}
+
 function gedcom_detect_encoding(string $text): string
 {
     if (str_starts_with($text, "\xFF\xFE") || str_starts_with($text, "\xFE\xFF") || (strlen($text) > 3 && ($text[0] === "\0" || $text[1] === "\0"))) { return 'UTF-16'; }
     if (mb_check_encoding($text, 'UTF-8')) { return 'UTF-8'; }
     if (gedcom_utf8_repair($text, $broken) !== null) { return $broken ? GEDCOM_UTF8_DAMAGED : 'UTF-8'; }
-    $char = preg_match('/(?:^|\r)1 CHAR ([^\r\n]+)/m', $text, $m) ? strtoupper(trim($m[1])) : ''; // aussi les fichiers Mac aux lignes finies par « \r » (Reunion)
+    $char = gedcom_declared_charset($text);
     if ($char === 'ANSEL') { return gedcom_ansel_mismatch($text) ? GEDCOM_ANSEL_LATIN1 : 'ANSEL'; }
-    if (in_array($char, ['IBMPC', 'MSDOS', 'IBM PC', 'CP850', 'DOS'], true)) { return 'MS-DOS (CP850)'; }
-    if (in_array($char, ['MACINTOSH', 'MAC', 'MACROMAN'], true)) { return 'Mac Roman'; }
+    if ($char === 'DOS') { return 'MS-DOS (CP850)'; }
+    if ($char === 'MAC') { return 'Mac Roman'; }
     return 'Windows-1252';
 }
 
@@ -1284,10 +1301,10 @@ function gedcom_text_to_utf8(string $text): string
     $text = preg_replace('/^\xEF\xBB\xBF/', '', $text) ?? $text;
     if (mb_check_encoding($text, 'UTF-8')) { return $text; }
     if (($fixed = gedcom_utf8_repair($text)) !== null) { return $fixed; }
-    $char = preg_match('/(?:^|\r)1 CHAR ([^\r\n]+)/m', $text, $m) ? strtoupper(trim($m[1])) : ''; // aussi les fichiers Mac aux lignes finies par « \r » (Reunion)
+    $char = gedcom_declared_charset($text);
     if ($char === 'ANSEL' && !gedcom_ansel_mismatch($text)) { return gedcom_ansel_to_utf8($text); }
-    if (in_array($char, ['IBMPC', 'MSDOS', 'IBM PC', 'CP850', 'DOS'], true)) { $out = @mb_convert_encoding($text, 'UTF-8', 'CP850'); if (is_string($out)) { return $out; } }
-    if (in_array($char, ['MACINTOSH', 'MAC', 'MACROMAN'], true) && function_exists('iconv')) { $out = @iconv('MACINTOSH', 'UTF-8//TRANSLIT', $text); if (is_string($out) && $out !== '') { return $out; } }
+    if ($char === 'DOS') { $out = @mb_convert_encoding($text, 'UTF-8', 'CP850'); if (is_string($out)) { return $out; } }
+    if ($char === 'MAC' && function_exists('iconv')) { $out = @iconv('MACINTOSH', 'UTF-8//TRANSLIT', $text); if (is_string($out) && $out !== '') { return $out; } }
     return (string) @mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
 }
 
@@ -1304,7 +1321,7 @@ const GEDCOM_UTF8_DAMAGED_WARNING = 'Quelques caractères du fichier sont abîm�
 function gedcom_utf8_repair(string $text, ?int &$broken = null): ?string
 {
     $broken = 0; $good = 0;
-    $utf8 = preg_match('/^\xEF\xBB\xBF|(?:^|[\r\n])1 CHAR UTF-?8/', substr($text, 0, 20000)) === 1;
+    $utf8 = preg_match('/^\xEF\xBB\xBF|(?:^|[\r\n])[ \t]*1[ \t]+CHAR[ \t]+UTF-?8/', substr($text, 0, 20000)) === 1;
     // lettre coupée par une ligne CONC : ses derniers octets, passés à la ligne suivante, sont ramenés
     $text = preg_replace('/([\xC2-\xDF]|[\xE0-\xEF][\x80-\xBF]?|[\xF0-\xF4][\x80-\xBF]{0,2})(\r\n|\r|\n)([ \t]*\d{1,3}[ \t]+CONC )([\x80-\xBF]{1,3})/', '$1$4$2$3', $text) ?? $text;
     // fichier coupé au milieu de sa dernière lettre : ce début de lettre ne veut rien dire, il est retiré

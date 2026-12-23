@@ -49,9 +49,7 @@ function w3_hidden(PDO $pdo): array
 
 function w3_fold(string $s): string
 {
-    $s = mb_strtolower(trim($s));
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $t !== false && $t !== '' ? $t : $s));
+    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', ascii_fold(mb_strtolower(trim($s)))));
 }
 
 /** « AAAA-MM-JJ » et une vraie date (une date tapée de travers, « 2026-13-40 », ferait planter DateTimeImmutable) */

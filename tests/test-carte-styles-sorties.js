@@ -137,7 +137,7 @@ const env = {...process.env, GENEALOGY_DATA_DIR: TMP, GENEALOGY_MEDIA_DIR: path.
 (async () => {
     try {
         await nodePart();
-        if (!process.env.CL_NOBROWSER) { const o = spawnSync('php', ['-r', 'require "lib/paths.php"; (new PDO("sqlite:".DATA_DIR."/genealogy.sqlite"))->exec(file_get_contents(APP_ROOT."/data/schema.sql")); require "lib/bootstrap.php"; db()->exec("INSERT INTO persons(first_name,last_name,gender,living_status) VALUES(\'Jean\',\'MAZAUD\',\'male\',\'deceased\')"); echo "ok";'], {cwd: R, env, encoding: 'utf8'}); assert.match(o.stdout, /ok$/, o.stdout + o.stderr); await require('./inc-carte-styles-sorties-nav.js')({R, PORT, env, TMP, t, mk, Z, PT, RT, FC, near, E}); }
+        if (!process.env.CL_NOBROWSER) { const o = spawnSync('php', ['-r', 'require "lib/paths.php"; (new PDO("sqlite:".DATA_DIR."/genealogy.sqlite"))->exec(file_get_contents(APP_ROOT."/data/schema.sql")); require "lib/bootstrap.php"; db()->exec("INSERT INTO persons(first_name,last_name,gender,living_status) VALUES(\'Jean\',\'MAZAUD\',\'male\',\'deceased\')"); echo "ok";'], {cwd: R, env, encoding: 'utf8'}); assert.match(o.stdout, /ok$/, o.stdout + o.stderr); await require('./inc-carte-styles-sorties-nav.js')({R, PORT, env, TMP, t, mk, Z, PT, RT, FC, near, E, readPage}); }
     } finally { fs.rmSync(TMP, {recursive: true, force: true}); }
     skipped.forEach(s => console.log('⚠ non vérifié :', s)); console.log(`\n${n} réussi(s), ${failed} échec(s)`); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

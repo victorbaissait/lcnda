@@ -717,13 +717,15 @@ function fc_guest_search(PDO $pdo, array $a, string $q): never
     fc_json(['people' => $out]);
 }
 
+/** Le baptême porte l'étiquette CHR dans l'app et BAPM dans certains fichiers GEDCOM : les deux se lisent. */
+function fc_twin_tag(string $tag): string { return $tag === 'BAPM' ? 'CHR' : $tag; }
 /** Un fait de la fiche (pour la page et pour comparer une proposition) : texte ou {date, place}. Jamais un événement 🔒 (sauf $priv) ; un lieu 🔒 : sans son nom (sauf $owner). */
 function fc_fact_value(PDO $pdo, int $pid, string $field, bool $priv = false, bool $owner = false): array|string|null
 {
     if (!isset(FC_FIELDS[$field])) { return null; }
     if (FC_FIELDS[$field] === 'text') { $s = $pdo->prepare("SELECT $field FROM main.persons WHERE id=?"); $s->execute([$pid]); return (string) $s->fetchColumn(); }
-    $s = $pdo->prepare('SELECT e.id, e.date_text, COALESCE(e.is_private,0) AS priv, e.place_id, pl.name AS place FROM main.events e JOIN main.event_types t ON t.id=e.event_type_id LEFT JOIN main.places pl ON pl.id=e.place_id WHERE e.person_id=? AND t.gedcom_tag=? ORDER BY e.id LIMIT 1');
-    $s->execute([$pid, $field]);
+    $s = $pdo->prepare('SELECT e.id, e.date_text, COALESCE(e.is_private,0) AS priv, e.place_id, pl.name AS place FROM main.events e JOIN main.event_types t ON t.id=e.event_type_id LEFT JOIN main.places pl ON pl.id=e.place_id WHERE e.person_id=? AND t.gedcom_tag IN (?,?) ORDER BY e.id LIMIT 1');
+    $s->execute([$pid, $field, fc_twin_tag($field)]);
     $e = $s->fetch(PDO::FETCH_ASSOC);
     if (!$e) { return ['date' => '', 'place' => '']; }
     if ((int) $e['priv'] === 1 && !$priv) { return null; }
@@ -761,7 +763,7 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
         $facts[] = ['field' => $f, 'label' => i18n_t(FC_FIELD_LABELS[$f]), 'type' => $type, 'value' => $v];
     }
     // les autres événements (pas les quatre ci-dessus) : sorte, date, lieu — jamais leur description
-    $ev = $pdo->prepare("SELECT t.label, e.date_text, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE e.person_id=? AND COALESCE(t.gedcom_tag,'') NOT IN ('BIRT','BAPM','DEAT','BURI') ORDER BY COALESCE(e.year,9999), e.id LIMIT 60");
+    $ev = $pdo->prepare("SELECT t.label, e.date_text, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE e.person_id=? AND COALESCE(t.gedcom_tag,'') NOT IN ('BIRT','CHR','BAPM','DEAT','BURI') ORDER BY COALESCE(e.year,9999), e.id LIMIT 60");
     $ev->execute([$id]);
     $events = array_map(static fn($e) => ['label' => (string) $e['label'], 'date' => (string) $e['date_text'], 'place' => (string) ($e['place'] ?? '')], $ev->fetchAll(PDO::FETCH_ASSOC));
     // parents, couples, enfants
@@ -1097,7 +1099,7 @@ function fc_place_id(PDO $pdo, string $name): ?int
 }
 function fc_type_id(PDO $pdo, string $tag, string $scope = 'person'): int
 {
-    $s = $pdo->prepare('SELECT id FROM event_types WHERE gedcom_tag=? AND scope=? ORDER BY is_custom, id LIMIT 1'); $s->execute([$tag, $scope]);
+    $s = $pdo->prepare('SELECT id FROM event_types WHERE gedcom_tag IN (?,?) AND scope=? ORDER BY is_custom, id LIMIT 1'); $s->execute([$tag, fc_twin_tag($tag), $scope]);
     $id = (int) $s->fetchColumn();
     if (!$id) { throw new LcndaBadInput('Type d’événement introuvable.'); }
     return $id;
@@ -1113,8 +1115,8 @@ function fc_rebuild_search(PDO $pdo, int $pid): void
 /** Un événement (naissance, décès…) : ajouté ou corrigé (les cases vides ne changent rien). */
 function fc_set_event(PDO $pdo, int $pid, string $tag, array $v, array &$ops, bool $priv = false): void
 {
-    $s = $pdo->prepare('SELECT e.id, e.date_text, e.year, e.place_id, COALESCE(e.is_private,0) AS priv FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag=? ORDER BY e.id LIMIT 1');
-    $s->execute([$pid, $tag]);
+    $s = $pdo->prepare('SELECT e.id, e.date_text, e.year, e.place_id, COALESCE(e.is_private,0) AS priv FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag IN (?,?) ORDER BY e.id LIMIT 1');
+    $s->execute([$pid, $tag, fc_twin_tag($tag)]);
     $e = $s->fetch(PDO::FETCH_ASSOC);
     $date = fc_line($v['date'] ?? '', 80); $place = fc_line($v['place'] ?? '', 120);
     if ($date === '' && $place === '') { return; }

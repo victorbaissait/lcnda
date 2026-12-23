@@ -24,12 +24,14 @@
  *   tient(G, bloc, taille, marge, haut) → la case où le bloc tient, ou -1 ; retour(G, case) → [x, y]
  *
  *  ── Toute une carte ──
- *   place({L, H, formes: [{cle, nom, mot, rings, petit?}], police, max, min, sens, lignes, marge, haut, maj, noms, petits, plancher, cadres, obstacles, taille, nb, loin, large}) →
+ *   place({L, H, formes: [{cle, nom, mot, rings, petit?}], police, max, min, sens, lignes, marge, haut, maj, noms, petits, plancher, cadres, obstacles, taille, nb, loin, large, surVides}) →
  *     {dedans: [{f, F}], traits: [{f, lignes, nom, x, y, w, h, taille, ancre: [x, y], bout: [x, y], anchor, tx, ty: [y de chaque ligne], nomY}], liste: [{f, n, x, y}]}
  *     Dans l'ordre pour chaque mot : écrit dedans s'il tient à « min » ou plus ; sinon un trait de rappel vers une place libre (petits: 'trait') ;
  *     sinon un numéro et la liste (petits: 'liste' : toujours ça ; 'petit' : écrit tout petit). cadres : [[x, y, w, h]…] des vignettes (on n'y écrit pas),
  *     noms : le nom de la zone au-dessus du mot (mot en une seule chaîne). forme.texte : ce qu'on écrit au bout du trait ou dans la liste (sinon le mot).
  *     forme.repli : un texte plus court, essayé dans la forme avant le trait et la liste (revient dans « dedans » avec repli: true).
+ *     forme.discret : le mot (un « ? ») s'écrit s'il tient dans sa forme, sinon rien : ni trait ni liste.
+ *     surVides: true (communes) : les textes au bout d'un trait peuvent se poser sur les formes sans mot.
  *     Dans un mot fait de lignes, {t, k, acc: true} est une ligne accessoire : laissée de côté quand elle ferait moins de 8,6 pixels. taille, nb, loin, large : texte des traits, leur nombre, leur longueur, leur largeur au plus.
  *   rappels({L, H, formes, petits: [{f, t}], …}) → {traits, reste} (la partie « traits » seule)
  *   liste(textes, largeur, taille, police, colonnes) → {lignes: [{t, x, y, i, suite}], h, taille} : la liste numérotée, pliée, en colonnes
@@ -163,7 +165,7 @@
     /* ═════════ Le mot : ses découpages en lignes, puis la plus grande taille ═════════ */
     // on évite de finir une ligne sur ces petits mots (français, puis anglais, espagnol, allemand, italien, portugais, polonais, néerlandais)
     const COURT = new Set('de du des la le les un une à au aux et en on il sa son ses ma mon mes ne se si par pour sur dans que qui plus trop très pas the a an of to in and el los las y del der die das und ein il lo gli di e o os as do da w z i na het een van'.split(' '));
-    const colle = t => String(t ?? '').replace(/\s+/g, ' ').trim().replace(/ ([?!:;»…])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+    const colle = t => String(t ?? '').replace(/[^\S\u00a0]+/g, ' ').trim().replace(/ ([?!:;»…])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
     /** des lignes empilées, pour une taille de 1 : la ligne de base de chacune par rapport au centre du bloc */
     function bloc(L, police, serre = .17) {
         const M = L.map(l => { const o = typeof l === 'string' ? {t: l, k: 1} : {k: 1, ...l}, m = mesure(o.t, o.police || police); return {...o, w: m.w * o.k, a: m.a * o.k, d: m.d * o.k}; });
@@ -270,7 +272,7 @@
         });
         return {traits, reste};
     }
-    function place({L, H, formes, police, max = 64, min = 17, sens = 'auto', lignes: nl = 4, marge = 2.2, maj = false, noms = false, haut = .5, petits = 'trait', cadres = [], obstacles = [], taille, nb, loin, large, plancher = 4}) {
+    function place({L, H, formes, police, max = 64, min = 17, sens = 'auto', lignes: nl = 4, marge = 2.2, maj = false, noms = false, haut = .5, petits = 'trait', cadres = [], obstacles = [], taille, nb, loin, large, plancher = 4, surVides = false}) {
         const cadre = [0, 0, L, H], out = {dedans: [], traits: [], liste: []}, D = [];
         formes.forEach(f => {
             const m = f.mot; if (m === undefined || m === null || m === '' || (Array.isArray(m) && !m.length)) return;
@@ -279,9 +281,9 @@
             if (Array.isArray(m) && m.some(l => l.acc)) for (let L = m, k = 0; k < 4 && L.length > 1; k++) { const p = L.filter(l => l.acc && (!F || F.s * (l.k || 1) < 8.6)).sort((a, b) => (a.k || 1) - (b.k || 1))[0]; if (!p) break; L = L.filter(l => l !== p); F = ajuste(f.rings, L, o); }
             // lisible : la plus petite ligne qui compte l'est elle aussi
             const lu = (G, t) => !!G && G.s * (Array.isArray(t) ? Math.min(...t.filter(l => !l.acc).map(l => l.k || 1), 1) : 1) >= Math.min(8.6, plancher) && (G.s >= min || ((petits === 'petit' || f.petit) && G.s >= plancher));
-            let F2 = null; if (lu(F, m)) out.dedans.push({f, F}); else if (f.repli && lu(F2 = ajuste(f.rings, f.repli, o), f.repli)) out.dedans.push({f, F: F2, repli: true}); else if (F || grille(f.rings, 0, cadre).n) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
+            let F2 = null; if (lu(F, m)) out.dedans.push({f, F}); else if (f.repli && lu(F2 = ajuste(f.rings, f.repli, o), f.repli)) out.dedans.push({f, F: F2, repli: true}); else if (!f.discret && (F || grille(f.rings, 0, cadre).n)) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
         });
-        let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes, petits: D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = r.reste; }
+        let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes: surVides ? formes.filter(f => f.mot && f.mot.length && !f.discret) : formes, petits: D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = r.reste; }
         // la liste, dans l'ordre des noms : on y retrouve vite sa zone
         out.liste = R.map(d => ({f: d.f, t: d.t, p: d.p || ancre(d.f.rings, cadre)})).sort((a, b) => String(a.f.nom || a.f.cle).localeCompare(String(b.f.nom || b.f.cle), 'fr') || (a.f.cle < b.f.cle ? -1 : 1)).map((d, i) => ({f: d.f, t: d.t, n: i + 1, x: d.p[0], y: d.p[1]}));
         return out;

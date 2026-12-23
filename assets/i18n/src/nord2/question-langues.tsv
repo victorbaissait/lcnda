@@ -233,6 +233,17 @@ nées au {x} siècle ¦ født på {x}
 au {n}e siècle ¦ i det {n}. århundre
 # la FAQ, quand aucune réponse ne vient (assets/js/heritage-more.js)
 Pas de réponse avec ces mots : essaie d’autres mots (« photo », « sauvegarde », « arbre »…). Pour une question sur ta généalogie elle-même (« Qui était boulanger à Lille ? »), va dans Recherche → « Poser une question ». ¦ Ingen svar med disse ordene: prøv andre ord («bilde», «sikkerhetskopi», «tre»…). Har du et spørsmål om selve slektsforskningen («Hvem var baker i Lille?»), gå til Forskning → «Still et spørsmål».
+# réponses jusque-là en français (dates impossibles, calendrier républicain, dates incohérentes) — lib/question_more.php
+La date {date} n’existe pas. ¦ Datoen {date} finnes ikke.
+La date {date} n’existe pas : {y} n’est pas une année bissextile. ¦ Datoen {date} finnes ikke: {y} er ikke et skuddår.
+Peut-être aussi {n} personne(s) : seule l’année {a} ou {b} est connue. ¦ Kanskje også {n} person(er): bare årstallet {a} eller {b} er kjent.
+décès ({d}) avant la naissance ({n}) ¦ dødsfall ({d}) før fødselen ({n})
+mariage ({d}) avant la naissance ({n}) ¦ vielse ({d}) før fødselen ({n})
+mariage avant la naissance ¦ vielse før fødselen
+âge au décès peu croyable : {age} ¦ usannsynlig alder ved død: {age}
+naissance en {a}, et son parent {who} en {b} ¦ født i {a}, forelderen {who} først i {b}
+naissance en {a}, après la mort de son parent {who} ({b}) ¦ født i {a}, etter at forelderen {who} var død ({b})
+{n} fiche(s) à vérifier : {list} ¦ {n} oppføring(er) å sjekke: {list}
 # des textes du même moteur dont la clé est dans un autre fichier français, pas encore traduits dans cette langue
 le {date} ¦ {date}
 en {y} ¦ i {y}

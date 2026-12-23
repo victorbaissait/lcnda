@@ -39,13 +39,13 @@
     const formatOf = spec => FKEY[spec?.o?.format] || '16:9';
     const PLACES = ['title', 'year', 'leader', 'bubble', 'images'];
     /** o.motion complet et sûr (les absents : leur valeur de départ ; les inconnus : ignorés) */
-    function norm(m) {
+    function norm(m, kind = '') {
         m = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
         const same = {both: 'inout', none: 'linear', smooth: 'smooth'}, one = (v, l, d) => (l.includes(v) ? v : d), arr = v => (Array.isArray(v) ? v : []);
-        const place = {}; Object.keys(FORMATS).forEach(f => { const p = m.place?.[f]; if (!p || typeof p !== 'object') return; const o = {}; PLACES.forEach(k => { const x = num(p[k]?.x), y = num(p[k]?.y); if (x === undefined && y === undefined) return; o[k] = {x: clamp(x ?? 0, -.2, 1.2), y: clamp(y ?? 0, -.2, 1.2), ...(num(p[k].k) > 0 ? {k: clamp(num(p[k].k), .3, 4)} : {})}; }); place[f] = o; });
+        const place = {}; Object.keys(FORMATS).forEach(f => { const p = m.place?.[f]; if (!p || typeof p !== 'object') return; const o = {}; PLACES.forEach(k => { const x = num(p[k]?.x), y = num(p[k]?.y); if (x === undefined && y === undefined) { if (k === 'bubble' && num(p[k]?.k) > 0) o[k] = {k: clamp(num(p[k].k), .3, 4)}; return; } o[k] = {x: clamp(x ?? 0, -.2, 1.2), y: clamp(y ?? 0, -.2, 1.2), ...(num(p[k].k) > 0 ? {k: clamp(num(p[k].k), .3, 4)} : {})}; }); place[f] = o; });
         return {dur: clamp(num(m.dur, 20), 2, 900), hold: clamp(num(m.hold, 2), 0, 60), ease: one(same[m.ease] || m.ease, EASES, 'inout'), enter: one(m.enter, ENTER, 'bottom'), exit: one(m.exit, ENTER, 'bottom'), overtake: one(m.overtake, OVER, 'slide'),
             slow: arr(m.slow).map(s => ({from: num(s?.from), to: num(s?.to), k: clamp(num(s?.k, 3), 1, 20)})).filter(s => s.from !== undefined && s.to !== undefined && s.to > s.from).slice(0, 40),
-            leader: {on: m.leader?.on !== false}, year: {on: m.year?.on !== false, style: one(m.year?.style, YSTYLE, 'count')},
+            leader: {on: m.leader?.on === undefined ? kind !== 'bubblemove' : m.leader.on !== false}, year: {on: m.year?.on !== false, style: one(m.year?.style, YSTYLE, 'count')},
             bubbles: arr(m.bubbles).map(b => ({at: num(b?.at), text: String(b?.text ?? '').slice(0, 160), ...(num(b?.x) !== undefined ? {x: clamp(num(b.x), 0, 1)} : {}), ...(num(b?.y) !== undefined ? {y: clamp(num(b.y), 0, 1)} : {}), ...(b?.key ? {key: String(b.key)} : {}), ...(b?.other ? {other: String(b.other)} : {}), ...(posOk(b?.pos) ? {pos: posOk(b.pos)} : {})})).slice(0, 200),
             bubbleSec: clamp(num(m.bubbleSec, 3.5), .5, 60), place};
     }
@@ -81,7 +81,7 @@
     }
 
     /* ═════════ Le film d'un diagramme : ce que la barre ▶, la vidéo et les envois emploient ═════════ */
-    const real = spec => norm(spec?.o?.motion?.__real || spec?.o?.motion);
+    const real = spec => norm(spec?.o?.motion?.__real || spec?.o?.motion, spec?.kind);
     /** le film : {from, to, full, dur, hold, total, motion, yearAt(secondes), secOf(année), svg(année, {format, transparent, natural}), years}
      *  ou null si le diagramme n'a pas de mouvement ou pas de dates */
     function film(spec) {
@@ -101,7 +101,7 @@
         const own = !FKEY[s.o?.format] && !FORMATS[format], fmt = FORMATS[format] ? format : formatOf(s); // sans format choisi, un A4, un bandeau : la taille du diagramme
         let svg = String(C().svgAt(s, (year - full[0]) / ((full[1] - full[0]) || 1), {year, format: own ? '' : fmt, transparent, width}) || '');
         const [W, H] = sizeOf(svg);
-        if (!/data-course-decor/.test(svg)) svg = svg.replace(/<\/svg>\s*$/, () => decor(s, stateAt(s, year), {W, H, format: fmt, range}) + '</svg>');
+        if (!/data-course-decor/.test(svg)) svg = svg.replace(/<\/svg>\s*$/, () => decor(s, stateAt(s, year), {W, H, format: fmt, range, spot: spotter(s, W, H, {format, width, range, full})}) + '</svg>');
         return placeAll(svg, real(s).place[fmt] || {}, W, H, s.o?.titleAlign);
     }
     /** l'année d'une image à l'arrêt : celle qu'on lit, celle choisie (o.at), sinon la dernière */
@@ -128,18 +128,27 @@
         '1:1': {year: {x: .96, y: .92}, leader: {x: .96, y: .76}, bubble: {x: .5, y: .64}},
         '9:16': {year: {x: .95, y: .94}, leader: {x: .95, y: .83}, bubble: {x: .5, y: .72}},
     };
-    /** des colonnes : la place libre est en haut à droite (les plus petites sont à droite) */
-    const HOME_COLS = {'16:9': {year: {x: .97, y: .22}, leader: {x: .97, y: .36}}, '1:1': {year: {x: .96, y: .2}, leader: {x: .96, y: .31}}, '9:16': {year: {x: .95, y: .16}, leader: {x: .95, y: .24}}};
-    const homeAt = (kind, f, k) => (kind === 'coursecols' && HOME_COLS[f]?.[k]) || HOME[f][k];
+    /** chaque sorte a ses places libres : la bulle va là où elle ne cache ni nom ni chiffre. end : x est son bord droit ; w : sa largeur (un texte long prend plus) */
+    const HOME_OF = {
+        barrace: {'16:9': {bubble: {x: .97, y: .53, end: 1, w: 200}}, '1:1': {bubble: {x: .32, y: .8}}, '9:16': {bubble: {x: .32, y: .832}}},
+        bubblemove: {'16:9': {leader: {x: .97, y: .24}, bubble: {x: .42, y: .885}}, '1:1': {leader: {x: .96, y: .18}, bubble: {x: .32, y: .905}}, '9:16': {leader: {x: .95, y: .135}, bubble: {x: .23, y: .92, w: 240}}},
+        // des colonnes : la place libre est en haut à droite (les plus petites sont à droite)
+        coursecols: {'16:9': {year: {x: .97, y: .22}, leader: {x: .97, y: .36}, bubble: {x: .53, y: .15, w: 200}}, '1:1': {year: {x: .96, y: .2}, leader: {x: .96, y: .31}, bubble: {x: .96, y: .42, end: 1, w: 200}}, '9:16': {year: {x: .95, y: .16}, leader: {x: .95, y: .24}, bubble: {x: .95, y: .33, end: 1, w: 200}}},
+        courselines: {'16:9': {bubble: {x: .5, y: .72}}, '1:1': {bubble: {x: .4, y: .765}}, '9:16': {bubble: {x: .36, y: .815}}},
+        coursering: {'16:9': {bubble: {x: .58, y: .8}}, '1:1': {bubble: {x: .32, y: .875}}, '9:16': {bubble: {x: .32, y: .8}}},
+        coursemap: {'16:9': {bubble: {x: .69, y: .72, w: 230}}, '1:1': {bubble: {x: .29, y: .85}}, '9:16': {bubble: {x: .32, y: .845}}},
+    };
+    const DIAL = {'1:1': {x: .96, y: .945}, '9:16': {x: .95, y: .962}}; // le cadran est plus haut que le compteur : un peu plus bas, pour ne pas toucher la carte du premier
+    const homeAt = (kind, f, k, style = '') => HOME_OF[kind]?.[f]?.[k] || (k === 'year' && style === 'dial' && DIAL[f]) || HOME[f][k];
     const wide = (s, fs) => [...String(s)].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .3 : /[mwMW@]/.test(ch) ? .9 : /[A-Z]/.test(ch) ? .7 : /\s/.test(ch) ? .3 : .57), 0) * fs;
     const cut = (s, max, fs) => { s = String(s ?? ''); const n = Math.max(2, Math.ceil(max / fs / .29) + 2); if (s.length > n) s = s.slice(0, n); if (wide(s, fs) <= max) return s; while (s.length > 1 && wide(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; }; // d'abord la longueur : un texte de 2 000 signes collé dans une case se redessine aussi vite
     const lines = (s, max, fs, n = 3) => { const out = ['']; String(s).split(/\s+/).forEach(w => { const c = out[out.length - 1]; if (c && wide(c + ' ' + w, fs) > max) out.push(w); else out[out.length - 1] = c ? c + ' ' + w : w; }); if (out.length > n) { out.length = n; out[n - 1] = cut(out[n - 1] + ' …', max, fs); } return out.map(l => cut(l, max, fs)); };
     /** decor(spec, état, {W, H, format, range}) → le groupe SVG (coordonnées de l'image entière) */
-    function decor(spec, state, {W = 1280, H = 720, format = '', range = null} = {}) {
+    function decor(spec, state, {W = 1280, H = 720, format = '', range = null, spot = null} = {}) {
         const m = real(spec), fmt = FORMATS[format] ? format : formatOf(spec), P = m.place[fmt] || {}, o = spec?.o || {}, u = Math.sqrt(W * H) / 960 * clamp(num(o.scale, 1), .6, 2.5), y = Number(state?.year);
         const hex = (v, d) => (/^#[0-9a-f]{3,8}$/i.test(String(v || '')) ? v : d), fg = hex(o.fg, '#1d1d1f'), paper = o.bg === 'custom' ? hex(o.bgColor, '#ffffff') : '#ffffff';
         if (!range) { const F = film(spec); range = F ? [F.from, F.to] : [y, y + 1]; }
-        const at = (k, b) => { const h = homeAt(spec.kind, fmt, k), p = b || P[k] || h, z = P[k]?.k || 1; return {X: p.x * W, Y: p.y * H, z}; };
+        const at = (k, b) => { const h = homeAt(spec.kind, fmt, k, m.year.style), p = b || (P[k]?.x !== undefined ? P[k] : h), z = P[k]?.k || 1; return {X: p.x * W, Y: p.y * H, z, h: p === h ? h : {}}; };
         const txt = (x, yy, s, size, {anchor = 'start', weight = 700, op = 1, fill = fg} = {}) => `<text x="${r1(x)}" y="${r1(yy)}" font-size="${r1(size)}" text-anchor="${anchor}" font-weight="${weight}" fill="${fill}"${op < 1 ? ` opacity="${op}"` : ''}>${esc(s)}</text>`;
         const card = (x, yy, w, h) => `<rect x="${r1(x + 4 * u)}" y="${r1(yy + 4 * u)}" width="${r1(w)}" height="${r1(h)}" fill="${fg}" opacity=".22"/><rect x="${r1(x)}" y="${r1(yy)}" width="${r1(w)}" height="${r1(h)}" fill="${paper}" stroke="${fg}" stroke-width="${r1(1.6 * u)}"/>`;
         let out = '';
@@ -163,11 +172,41 @@
             if (b.at === undefined || !b.text.trim() || !Number.isFinite(y) || y < b.at - 1e-6) return;
             if (known && [b.key, b.other].some(k => k && !known.has(k))) return; // une ligne n'est plus là (un vivant retiré de ce qui sort) : la bulle qui la nomme non plus, celui qui dépasse comme celui qui est dépassé
             const age = (unwarp(y, m, range) - unwarp(b.at, m, range)) * m.dur, end = y >= range[1] - 1e-9; if (age > m.bubbleSec && !end) return; if (end && (1 - unwarp(b.at, m, range)) * m.dur > m.bubbleSec) return;
-            const {X, Y, z} = at('bubble', b.pos?.[fmt] || (b.x !== undefined && b.y !== undefined ? b : null)), s = u * z, fs = 17 * s, L = lines(b.text.trim(), Math.min(W * .42, 330 * s), fs), w = Math.max(...L.map(l => wide(l, fs))) + 24 * s, h = L.length * fs * 1.3 + 16 * s, x = clamp(X - w / 2, 4, Math.max(4, W - w - 8)), yy = clamp(Y - h / 2, 4, Math.max(4, H - h - 18 * s)), op = end ? 1 : clamp(Math.min((age + .08) / .3, (m.bubbleSec - age) / .3), 0, 1);
+            const {X, Y, z, h: home} = at('bubble', b.pos?.[fmt] || (b.x !== undefined && b.y !== undefined ? b : null)), s = u * z, fs = 17 * s, tight = home.w && lines(b.text.trim(), home.w * s, fs, 9).length <= 3 ? home.w : 330, L = lines(b.text.trim(), Math.min(W * .42, tight * s), fs), w = Math.max(...L.map(l => wide(l, fs))) + 24 * s, h = L.length * fs * 1.3 + 16 * s, q = home.x !== undefined && spot ? spot(i, b, w, h + 13 * s, [home.end ? X - w : X - w / 2, Y - h / 2]) : null, x = clamp(q ? q[0] : home.end ? X - w : X - w / 2, 4, Math.max(4, W - w - 8)), yy = clamp(q ? q[1] : Y - h / 2, 4, Math.max(4, H - h - 18 * s)), op = end ? 1 : clamp(Math.min((age + .08) / .3, (m.bubbleSec - age) / .3), 0, 1);
             out += `<g data-course-place="bubble" data-course-bubble="${i}"${op < 1 ? ` opacity="${r3(op)}"` : ''}>${card(x, yy, w, h)}<path d="M${r1(x + 22 * s)} ${r1(yy + h - .8 * s)}l0 ${r1(13 * s)}l${r1(15 * s)} ${r1(-13 * s)}" fill="${paper}" stroke="${fg}" stroke-width="${r1(1.6 * s)}"/>${L.map((l, j) => txt(x + 12 * s, yy + 8 * s + fs * (1 + j * 1.3), l, fs, {weight: 700})).join('')}</g>`;
         });
         return `<g data-course-decor="1">${out}</g>`;
     }
+
+    /* ═════════ La place d'une bulle qu'on n'a pas déplacée : là où elle ne cache ni nom ni chiffre, tout le temps où elle est montrée ═════════ */
+    /** les textes d'un dessin (et ses ronds, pour peu), avec leur boîte en points de l'image : [x, y, largeur, hauteur, poids] ; les déplacements et grandeurs des groupes sont suivis */
+    function textBoxes(svg) {
+        const stack = [[0, 0, 1]], out = [], re = /<(\/?)([a-zA-Z]+)\b([^>]*?)(\/?)>([^<]*)/g, n = (s, q) => Number((s.match(new RegExp(` ${q}="(-?[\\d.]+)"`)) || [])[1]) || 0; let m;
+        while ((m = re.exec(svg))) {
+            const [, end, tag, at, self, txt] = m; if (end) { if (stack.length > 1) stack.pop(); continue; }
+            let [X, Y, K] = stack[stack.length - 1]; const tr = (at.match(/ transform="([^"]*)"/) || [])[1] || '';
+            for (const [, op, a] of tr.matchAll(/(translate|scale)\(([^)]*)\)/g)) { const v = a.trim().split(/[\s,]+/).map(Number); if (op === 'translate') { X += v[0] * K; Y += (v[1] || 0) * K; } else K *= v[0]; }
+            if (tag === 'text' && txt.trim()) {
+                const f = n(at, 'font-size') * K, w = wide(txt.trim(), f), x = X + n(at, 'x') * K, y = Y + n(at, 'y') * K;
+                if (/rotate/.test(tr)) out.push([x - w * .75, y - f, w * .75 + f, w * .75 + f, 1]); // un nom penché sous sa colonne
+                else out.push([x - (/anchor="end"/.test(at) ? w : /anchor="middle"/.test(at) ? w / 2 : 0), y - f * (/baseline="(?:middle|central)"/.test(at) ? .5 : .78), w, f, 1]);
+            } else if (tag === 'circle' && n(at, 'r') * K > 5) { const r = n(at, 'r') * K * .8; out.push([X + n(at, 'cx') * K - r, Y + n(at, 'cy') * K - r, r * 2, r * 2, .1]); }
+            if (!self) stack.push([X, Y, K]);
+        }
+        return out;
+    }
+    const spots = new WeakMap(); // par film : la place de chaque bulle ne se calcule qu'une fois, et ne dépend pas de l'image qu'on demande
+    const spotter = (s, W, H, {format, width, range, full}) => (i, b, w, h, home) => {
+        let mem = spots.get(s); if (!mem) spots.set(s, mem = new Map()); const key = `${i}|${W}x${H}|${r1(w)}`; if (mem.has(key)) return mem.get(key);
+        const m = real(s), t0 = unwarp(b.at, m, range), calm = {...s, o: {...s.o, motion: {...s.o.motion, __real: {...(s.o.motion?.__real || {}), bubbles: []}}}}; let best = home;
+        try {
+            const B = [0, .5, 1].flatMap(k => textBoxes(frame(calm, warp(Math.min(1, t0 + k * m.bubbleSec / m.dur), m, range), {format, width, range, full}))), lim = (v, max) => clamp(v, 6, Math.max(6, max));
+            const cost = ([x, y]) => B.reduce((a, [bx, by, bw, bh, k]) => { const dx = Math.min(x + w + 4, bx + bw) - Math.max(x - 4, bx), dy = Math.min(y + h + 4, by + bh) - Math.max(y - 4, by); return dx > 0 && dy > 0 ? a + dx * dy * k : a; }, 0);
+            let low = cost(home); if (low > 0) { const L = []; for (let y = .1; y < .97; y += .035) for (const x of [.03, .16, .3, .44, .58, .72, .97]) L.push([lim(x * W - (x > .9 ? w : 0), W - w - 8), lim(y * H, H - h - 6)]);
+                L.map(p => [Math.hypot(p[0] - home[0], p[1] - home[1]), p]).sort((p, q) => p[0] - q[0]).forEach(([, p]) => { if (low <= 0) return; const c = cost(p); if (c < low - 1) { low = c; best = p; } }); }
+        } catch (e) { console.error(e); }
+        mem.set(key, best); return best;
+    };
 
     /* ═════════ 16. Les places du titre et des images (l'année, la carte et les bulles sont déjà posées par decor) ═════════ */
     /** le décalage déjà donné par le cadre commun (heritage-diagram-donnees.js : finish) */
@@ -232,7 +271,7 @@
             <p>${esc(T('Ce diagramme s’ouvre et se dessine comme avant. La nouvelle course avance en douceur, avec un rythme à toi, la carte du numéro 1, des bulles et une vraie vidéo.'))}</p>
             <p class="cm-pc">✓ ${esc(T('tes chiffres et tes réglages sont gardés'))} · ✗ ${esc(T('le dessin prend un format d’image fixe (16:9 au départ)'))}</p>
             <button type="button" class="button" data-cm-upgrade>${esc(T('✨ Passer à la nouvelle course'))}</button></section></div>`;
-        const m = norm(spec.o?.motion), F = film(shown), fmt = formatOf(spec), cur = FKEY[spec.o?.format] || '', moved = Object.keys(m.place[fmt] || {}).length || m.bubbles.some(b => b.x !== undefined || b.pos?.[fmt]);
+        const m = norm(spec.o?.motion, spec.kind), F = film(shown), fmt = formatOf(spec), cur = FKEY[spec.o?.format] || '', moved = Object.keys(m.place[fmt] || {}).length || m.bubbles.some(b => b.x !== undefined || b.pos?.[fmt]);
         if (!F) return `<div class="cm"><p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📅</span><span class="empty-line-text">${esc(T('Pas encore de dates : ajoute au moins deux années dans tes données, et la course pourra avancer.'))}</span></p></div>`;
         const bub = m.bubbles.map((b, i) => `<li class="cm-bub" data-i="${i}"><input type="number" data-cm-b="at" value="${esc(b.at ?? '')}" step="1" aria-label="${esc(T('Année de la bulle'))}"><input type="text" data-cm-b="text" value="${esc(b.text)}" maxlength="160" placeholder="${esc(T('Ce que dit la bulle'))}" aria-label="${esc(T('Texte de la bulle'))}"><button type="button" class="icon-button small" data-cm-see="${i}" title="${esc(T('La voir'))}" aria-label="${esc(T('La voir'))}">👁</button><button type="button" class="icon-button small" data-cm-bdel="${i}" title="${esc(T('Retirer'))}" aria-label="${esc(T('Retirer la bulle'))}">×</button></li>`).join('');
         const slow = m.slow.length || (spec.o?.motion?.slow || []).length ? (spec.o.motion.slow || []).map((s, i) => `<li class="cm-slow" data-i="${i}"><label>${esc(T('De'))}<input type="number" step="1" data-cm-s="from" value="${esc(s.from ?? '')}"></label><label>${esc(T('à'))}<input type="number" step="1" data-cm-s="to" value="${esc(s.to ?? '')}"></label><select data-cm-s="k" aria-label="${esc(T('Combien de fois plus lent'))}">${[2, 3, 5, 10].map(k => `<option value="${k}"${Number(s.k || 3) === k ? ' selected' : ''}>${esc(T('{n} fois plus lent', {n: k}))}</option>`).join('')}</select><button type="button" class="icon-button small" data-cm-sdel="${i}" title="${esc(T('Retirer'))}" aria-label="${esc(T('Retirer le ralenti'))}">×</button></li>`).join('') : '';
@@ -274,7 +313,7 @@
                 return api.changed(); }
             if (t.dataset.cmB && m.bubbles?.[i]) { m.bubbles[i][t.dataset.cmB] = t.dataset.cmB === 'at' ? num(t.value) : t.value; return api.changed(); }
             if (t.dataset.cmS && m.slow?.[i]) { m.slow[i][t.dataset.cmS] = num(t.value); return api.changed(); }
-            if (t.dataset.cmK) { const f = formatOf(api.spec()), k = t.dataset.cmK, p = placeOf(m, f); p[k] = {...(p[k] || homeOf(api.prev, f, k, api.spec().kind)), k: num(t.value, 1)}; return api.changed(); }
+            if (t.dataset.cmK) { const f = formatOf(api.spec()), k = t.dataset.cmK, p = placeOf(m, f); p[k] = {...(p[k] || (k === 'bubble' ? {} : homeOf(api.prev, f, k, api.spec()))), k: num(t.value, 1)}; return api.changed(); }
         }, sig);
         el.addEventListener('toggle', e => { if (e.target.matches?.('.cm-adv')) OPEN.adv = e.target.open; }, {capture: true, signal: ac.signal});
         el.addEventListener('click', e => {
@@ -304,12 +343,16 @@
     function yearOf(api) { const F = film(shownOf(api)), s = posOf(api.prev); return F ? (s === undefined ? F.to : F.yearAt(s)) : null; }
     const placeOf = (m, f) => { m.place = m.place && typeof m.place === 'object' ? m.place : {}; return (m.place[f] = m.place[f] && typeof m.place[f] === 'object' ? m.place[f] : {}); };
     /** la place d'un élément qu'on n'a pas encore bougé (le titre : là où il est écrit) */
-    function homeOf(prev, f, k, kind) {
-        if (homeAt(kind, f, k)) return {...homeAt(kind, f, k)}; if (k === 'images') return {x: 0, y: 0};
+    function homeOf(prev, f, k, spec) {
+        const h = homeAt(spec.kind, f, k, norm(spec.o?.motion).year.style); if (k === 'images') return {x: 0, y: 0};
+        if (k === 'bubble') { const [W, H] = FORMATS[f]; return midOf(prev?.querySelector('[data-course-place="bubble"]')) || {x: h.end ? r3(h.x - (h.w + 24) * Math.sqrt(W * H) / 960 / W / 2) : h.x, y: h.y}; }
+        if (h) return {x: h.x, y: h.y};
         const svg = prev?.querySelector('svg'), t = svg?.querySelector('[data-course-place="title"] text'); if (!t) return {x: .5, y: .06};
         const [W, H] = [svg.viewBox.baseVal.width || 1, svg.viewBox.baseVal.height || 1], fr = svg.querySelector('.dgd-fmt'), tr = fr?.transform?.baseVal?.consolidate?.()?.matrix;
         return {x: r3((num(t.getAttribute('x'), 0) + (tr?.e || 0)) / W), y: r3((num(t.getAttribute('y'), 0) + (tr?.f || 0)) / H)};
     }
+    /** où une bulle est dessinée : le milieu de son cadre, en part de l'image */
+    const midOf = g => { const r = g?.querySelectorAll('rect')[1], v = g?.ownerSVGElement?.viewBox.baseVal, n = k => num(r.getAttribute(k), 0); return r && v?.width ? {x: r3((n('x') + n('width') / 2) / v.width), y: r3((n('y') + n('height') / 2) / v.height)} : null; };
     /** ✋ glisser sur l'aperçu, tant que l'onglet est ouvert */
     function bindPlace(api, sig, paint, M) {
         const prev = api.prev; if (!prev) return;
@@ -318,8 +361,8 @@
         const mo = new MutationObserver(() => { mark(); if (api.empty?.() && film(shownOf(api))) paint(); }); mo.observe(prev, {childList: true, subtree: false}); sig.signal.addEventListener('abort', () => mo.disconnect()); mark();
         /** déplacer de (dx, dy), en part de l'image */
         const put = (g, dx, dy) => { const k = g.dataset.coursePlace, m = M(), f = formatOf(api.spec()), q = v => r3(clamp(v, -.1, 1.1));
-            if (k === 'bubble') { const b = m.bubbles?.[Number(g.dataset.courseBubble)]; if (!b) return; const h = b.pos?.[f] || (b.x !== undefined && b.y !== undefined ? b : m.place?.[f]?.bubble?.x !== undefined ? m.place[f].bubble : HOME[f].bubble); b.pos = {...(b.pos || {}), [f]: {x: clamp(q(h.x + dx), 0, 1), y: clamp(q(h.y + dy), 0, 1)}}; }
-            else { const p = placeOf(m, f), h = p[k] || homeOf(prev, f, k, api.spec().kind); p[k] = {...h, x: q(h.x + dx), y: q(h.y + dy)}; }
+            if (k === 'bubble') { const b = m.bubbles?.[Number(g.dataset.courseBubble)]; if (!b) return; const h = b.pos?.[f] || (b.x !== undefined && b.y !== undefined ? b : m.place?.[f]?.bubble?.x !== undefined ? m.place[f].bubble : midOf(g) || homeOf(prev, f, k, api.spec())); b.pos = {...(b.pos || {}), [f]: {x: clamp(q(h.x + dx), 0, 1), y: clamp(q(h.y + dy), 0, 1)}}; }
+            else { const p = placeOf(m, f), h = p[k] || homeOf(prev, f, k, api.spec()); p[k] = {...h, x: q(h.x + dx), y: q(h.y + dy)}; }
             const s = api.spec(); if (!FKEY[s.o.format]) s.o.format = KEYF[f]; // une place vaut pour un format
             api.changed(); };
         prev.addEventListener('pointerdown', e => {

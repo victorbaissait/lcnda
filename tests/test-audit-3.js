@@ -8,7 +8,7 @@
  *  5. 🧩 Les types d'œuvres, trésors, réglages enregistrés et projets reçus : rien ne se perd, une taille est un nombre.
  *  6. 📈 Les diagrammes : étiquette entière, motifs, dessin tout prêt d'un diagramme en code reçu (navigateur).
  *  7. ⏳ Un texte ou un fichier plein de répétitions (ligne de tirets, dessin importé) ne fige pas la fenêtre.
- *     node tests/test-audit-3.js            (SANS_NAVIGATEUR=1 : sans les essais 6b, 6c et 6d)
+ *     node tests/test-audit-3.js            (SANS_NAVIGATEUR=1 : sans les essais 6b, 6c, 6d et 6e)
  */
 'use strict';
 process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
@@ -268,6 +268,13 @@ echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JS
         const v = RC.apply(g('Tulle'), rd); assert.match(v, /fill="#112233"/); assert.ok(!v.includes('<image')); assert.equal(RC.stats(g('Tulle'), rd).used, 1);
         assert.doesNotThrow(() => encodeURIComponent(RC.named(g('x'.repeat(39) + '😀 fin')))); assert.equal(RC.clean({m: {'ville:tulle': {t: 'x'.repeat(599) + '😀'}}}).m['ville:tulle'].t, 'x'.repeat(599));
     });
+    await t('5j. 🔗 Un lien coupé en plein « %3A », une image nommée « remise 50% » : la lecture continue', () => {
+        const S4 = load('app-sources-ouvertes-4-core.js'), S5 = load('app-sources-ouvertes-5-core.js'), P4 = load('app-paniers-liens-core.js'), A = load('heritage-site-web-avb.js'), dl = 'https://www.delpher.nl/nl/tijdschriften/view?identifier=';
+        assert.equal(S4.parseLink(dl + 'dts%3A2938').notice, 'dts:2938'); assert.equal(S4.parseLink(dl + 'dts%3A2938%3').notice, 'dts%3A2938%3');
+        assert.equal(S5.parseLink('https://www.wikitree.com/wiki/Lacomb%C3%A9-12').wikitreeId, 'Lacombé-12'); assert.equal(S5.parseLink('https://www.wikitree.com/wiki/Lacomb%-12').wikitreeId, 'Lacomb%-12');
+        assert.equal(P4.momentOf('https://example.org/v#t=50%25'), P4.momentOf('https://example.org/v#t=50%'));
+        const alt = h => A.auditHtml(h, '').filter(x => x.kind === 'alt').map(x => x.guess); assert.deepEqual(alt('<h1>Tulle</h1><img src="media/rue-de-tulle.jpg"><img src="remise 50%.png">'), ['Rue de tulle', 'Remise 50%']);
+    });
     await t('7. ⏳ Un texte ou un fichier plein de répétitions ne fige pas la fenêtre', () => {
         const run = (what, file, pattern, body) => { const r = spawnSync(process.execPath, ['-e', `const L = eval(require('fs').readFileSync(${JSON.stringify(path.join(root, 'assets/js', file))}, 'utf8').match(${pattern})[1]); console.log(JSON.stringify((${body})(L)))`], {timeout: 15000, encoding: 'utf8'}); assert.ok(!r.error, what + ' : plus de 15 secondes'); assert.equal(r.status, 0, what + ' : ' + String(r.stderr).slice(0, 300)); return JSON.parse(r.stdout); };
         assert.equal(run('publipostage, une ligne de tirets', 'heritage-layout.js', /\.replace\((\/\(\?:\\s\*\[,·–—\].*?\/g), '\$1'\)/, `L => ('<p>Né à Tulle. ' + '— '.repeat(30) + 'fin.</p>').replace(L, '$1').length + '|' + '<p>Né à Tulle, , —</p>'.replace(L, '$1')`), 15 + 60 + 8 + '|<p>Né à Tulle</p>');
@@ -307,6 +314,16 @@ echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JS
                     return out;
                 }, [one('app-chronologie.js', '    async function pngBlob('), one('heritage-tresors-mes-atelier.js', '    async function pngBlob(')]);
                 assert.deepEqual(r, {chrono: 'image/png', tresor: 'image/png'});
+            });
+            await t('6e. 🎨 Refaire le dessin : les retouches d’un diagramme reçu passent par le tri avant d’arriver dans les réglages', async () => {
+                for (const f of ['app-refaire-core.js', 'heritage-diagram-refaire.js']) await pg.addScriptTag({url: `${base}assets/js/${f}`});
+                const r = await pg.evaluate(async list => { const E = window.LCNDA_EXT, out = [];
+                    for (const rd of list) { document.body.innerHTML = '<div id="prev"></div><div id="el"></div>'; const prev = document.getElementById('prev'), el = document.getElementById('el'), spec = {kind: 'columns', rows: [{label: 'Tulle', value: 4}, {label: 'Uzerche', value: 7}], o: {title: 'Essai', rd}};
+                        const api = {prev, spec: () => spec, changed() { api.redraw(); }, redraw() { prev.innerHTML = E.diagramRefaire.render(prev, () => E.diagramRender.svg(spec, 600)); E.diagramRefaire.after(prev, spec, api); }, id: () => 0, name: () => 'x', goTab() {}}; let bad = '';
+                        try { E.diagramRefaire.pane(el, api); if (!E.diagramRefaire.stateOf(prev).m) api.redraw(); const k = E.diagramRefaire.stateOf(prev).m.pieces.find(p => /tulle/.test(p.key))?.key; E.diagramRefaire.choose(prev, [k]); } catch (e) { bad = e.message; }
+                        out.push([bad, el.querySelectorAll('x-pwn').length, el.querySelector('[data-rf-n=dx]')?.value ?? 'pas de réglage']); }
+                    return out; }, [{v: 1, m: {'a:tulle': {dx: 12}}}, {v: 1, m: {'a:tulle': {dx: '"><x-pwn>', dy: '"><x-pwn>'}}}, {v: 1, m: {'a:tulle': null, 'a:uzerche': 5}}, 7]);
+                assert.deepEqual(r, [['', 0, '12'], ['', 0, '0'], ['', 0, '0'], ['', 0, '0']]);
             });
         } finally { await br.close(); srv.close(); }
     }

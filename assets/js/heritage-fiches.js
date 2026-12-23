@@ -574,7 +574,7 @@
             if (d.fiDfreeze !== undefined) return dFreeze(d.fiDfreeze);
             if (d.fiDopen !== undefined) return dOpenList(c.blocks.find(x => x.id === d.fiDopen), c);
             if (d.fiCopy !== undefined) return duplicateSheet();
-            if (d.fiUse !== undefined) { const r = await post('save_topic_sheet', {title: 'Nouvelle fiche', subtitle: '', icon: c.icon, color: c.color, blocks: emptyBlocks(c.blocks, true), print: c.print || {}, garde: c.garde && Object.keys(c.garde).length ? {...c.garde, title: ''} : {}}); toast('Fiche créée avec ce modèle : change son titre dans « ⚙️ Titre, icône, couleur ».'); S().ficheId = Number(r.result?.id || r.id); editing = true; return A().setModule('fiches'); }
+            if (d.fiUse !== undefined) { t.disabled = true; let r; try { r = await post('save_topic_sheet', {title: 'Nouvelle fiche', subtitle: '', icon: c.icon, color: c.color, blocks: emptyBlocks(c.blocks, true), print: c.print || {}, garde: c.garde && Object.keys(c.garde).length ? {...c.garde, title: ''} : {}}); } finally { t.disabled = false; } /* double clic : une seule fiche */ toast('Fiche créée avec ce modèle : change son titre dans « ⚙️ Titre, icône, couleur ».'); S().ficheId = Number(r.result?.id || r.id); editing = true; return A().setModule('fiches'); }
             if (d.fiDelete !== undefined) { // R7 : supprimée tout de suite, « ↶ Annuler » la remet (même numéro, images et étiquettes)
                 t.closest('details')?.removeAttribute('open');
                 try { await post('delete_topic_sheet', {id: c.id}); } catch (err) { return toast(err.message, 'error'); }

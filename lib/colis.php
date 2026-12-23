@@ -669,7 +669,7 @@ function colis_parts_out(array $j, string $dir): array
 function colis_file_base(array $j): string
 {
     $s = $j['base'] !== '' ? $j['base'] : ($j['to'] !== '' ? $j['to'] : ($j['groups'][0]['title'] ?? 'colis'));
-    $s = strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '-', (string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s)), '-'));
+    $s = strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '-', ascii_fold($s)), '-'));
     return 'colis-' . (substr($s, 0, 40) ?: 'lcnda');
 }
 

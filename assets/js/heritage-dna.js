@@ -434,7 +434,8 @@
                 const fmtd = sniffDna(head); if (!fmtd) throw new Error('Colonnes non reconnues : il faut au moins le nom et les cM (correspondances), ou le chromosome, le début et la fin (segments).');
                 const kind = fmtd.kind, mMap = autoMap(head, MF), sMap = autoMap(head, SEG_FIELDS);
                 const thousands = rows.slice(0, 200).some(r => r.some(c => /^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+\.\d+$/.test(numClean(c))));
-                const names = new Set(); if (kind !== 'segments') rows.forEach(r => { const nm = mMap.name >= 0 ? String(r[mMap.name] || '').trim() : ''; if (nm) names.add(nm); });
+                const surCol = head.findIndex(h => normH(h) === 'surname'), nameOf = r => { const nm = mMap.name >= 0 ? String(r[mMap.name] || '').trim() : '', sn = surCol >= 0 ? String(r[surCol] || '').trim() : ''; return sn && !nm.includes(sn) ? `${nm} ${sn}`.trim() : nm; };
+                const names = new Set(); let twice = 0; if (kind !== 'segments') rows.forEach(r => { const nm = nameOf(r); if (nm && names.has(nm)) twice++; if (nm) names.add(nm); });
                 const nMatch = kind === 'segments' ? 0 : names.size, nSeg = kind === 'matches' ? 0 : rows.length;
                 const what = [nMatch ? `<b>${esc(plural(nMatch, 'correspondance', 'correspondances'))}</b>` : '', nSeg ? `<b>${esc(plural(nSeg, 'segment', 'segments'))}</b>` : ''].filter(Boolean).reduce((a, b) => a ? i18n('{a} et {b}', {a, b}) : b, '');
                 const prev = `<table><thead><tr>${head.slice(0, 7).map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 3).map(r => `<tr>${r.slice(0, 7).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -442,6 +443,7 @@
                 return {count: nMatch + nSeg, noun: nMatch ? 'correspondance' : 'segment', feminine: !!nMatch, data: {head, rows, kind, thousands, company: fmtd.company, ga},
                     summaryHtml: `${what}${fmtd.company ? ` — ${i18n('fichier de <b>{name}</b>', {name: esc(fmtd.company)})}` : ''}`, preview: prev,
                     notices: [{kind: 'info', text: 'Une correspondance déjà présente (même nom, même test) est mise à jour : tes notes, groupes, suivi et fiche liée sont gardés.'},
+                        ...(twice && kind === 'matches' ? [{kind: 'warn', text: i18n('{n} de ce fichier : le nom est déjà pris par une ligne plus haut, et l’app garde une seule correspondance par nom. Pour les garder aussi, ajoute quelque chose à leur nom dans le fichier (« Jean MAZAUD 2 »).', {n: plural(twice, 'ligne', 'lignes')})}] : []), // homonymes, initiales : fréquents chez Ancestry et MyHeritage
                         ...(clusters.size ? [{kind: 'info', text: i18n('{n} de {tool} : chacune devient un groupe (« {tool} 1 »…), retrouvé dans « 🗂️ Groupes ».', {n: plural(clusters.size, 'grappe', 'grappes'), tool: ga})}] : [])],
                     goLabel: i18n('⤒ Importer {what}', {what: [nMatch ? plural(nMatch, 'correspondance', 'correspondances') : '', nSeg ? plural(nSeg, 'segment', 'segments') : ''].filter(Boolean).reduce((a, b) => a ? i18n('{a} et {b}', {a, b}) : b, '')}),
                     extra: `<label class="h-dna-kitpick">Test<select name="kit">${data.kits.map(k => `<option value="${k.id}" ${filt().kit === k.id ? 'selected' : ''}>${esc(kitName(k))}</option>`).join('')}</select></label>

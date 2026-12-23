@@ -65,7 +65,7 @@
         const q = u.searchParams.get('t') ?? u.searchParams.get('start') ?? u.searchParams.get('time_continue');
         if (q != null && q !== '') { const s = parseTime(q); if (s != null) return s; }
         const h = u.hash.replace(/^#/, ''), m = h.match(/(?:^|&)(?:t|start)=([^&]+)/);
-        if (m) { const s = parseTime(decodeURIComponent(m[1])); if (s != null) return s; }
+        if (m) { let v = m[1]; try { v = decodeURIComponent(v); } catch (_) { /* un « % » seul : tel quel */ } const s = parseTime(v); if (s != null) return s; }
         return null;
     }
     /** l'adresse qui ouvre la vidéo à ce moment (sec null : l'adresse telle quelle) ; jamais autre chose que http(s) */

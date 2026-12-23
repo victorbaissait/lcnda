@@ -64,7 +64,10 @@
     ["Hvem blev gift i år III?", "mariés en l'an III"],
     ["Min mors brors børn", "les enfants de mes oncles maternels"],
     ["Hvor gammel er Pierre Durand?", "quel âge aurait Pierre Durand"],
-    ["Hvem døde i krigen 14-18?", "morts pendant la grande guerre"]
+    ["Hvem døde i krigen 14-18?", "morts pendant la grande guerre"],
+    ["Hvem er født uden for Lille?", "qui n'est pas né à Lille"],
+    ["Hvilke datoer er modstridende?", "dates incohérentes"],
+    ["I hvilken alder giftede man sig?", "âge moyen au mariage"]
   ],
   "ui": ["Hvor mange børn fik Petrus Mazaud?", "^spørgsmål læst på dansk$", "^Petrus MAZAUD: 2 børn\\.$", "^børn(?::| af) Petrus MAZAUD"],
   "yes": ["Hvem er født i Lille før 1850?", "Hvilke aner var bagere", "børn af Petrus Mazaud", "Hvornår blev Petrus Mazaud født", "Hvor mange børn fik Petrus Mazaud", "født i 1850"],

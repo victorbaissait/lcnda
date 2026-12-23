@@ -832,7 +832,7 @@ function museum_export(PDO $pdo, int $id, string $format): never
     $zip = new ZipArchive();
     if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { json_response(['error' => 'Impossible de préparer le fichier.'], 500); }
     $pkg = museum_package($pdo, $id, $format, $zip);
-    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT', $pkg['title'] ?: 'musee'))), '-') ?: 'musee';
+    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(ascii_fold((string) ($pkg['title'] ?: 'musee')))), '-') ?: 'musee';
     if ($format === 'site') {
         $zip->addFromString('index.html', museum_site_html($pkg));
         $zip->addFromString('LISEZ-MOI.txt', "Musée « {$pkg['title']} »\r\n\r\nOuvrez le fichier index.html (double-clic) : la visite se fait dans le navigateur, sans internet ni logiciel à installer.\r\nPour le mettre en ligne, copiez tout ce dossier sur un hébergement web.\r\n\r\nFait avec LCNDA — Le Carnet numérique des ancêtres.\r\n");

@@ -120,7 +120,7 @@ return [
             ['(?:som )?(?:aldrig (?:har varit |varit |var |blev )?(?:gifta?|gifte sig)|gifte sig (?:aldrig|inte|ej)|(?:har|var) aldrig (?:varit )?gifta?|inte (?:ar |var )?gifta?)|ogifta?|ungkarlar|ungkarl', 'jamais mariés'],
             ['omgifta?|gifte om sig|gifte sig (?:igen|pa nytt|(?:2|tva|flera) ganger)|gifta? (?:2|tva|flera) ganger', 'remariés'],
             ['(?:som )?(?:fortfarande|annu) (?:lever|levande|i livet)|(?:som )?lever (?:fortfarande|annu|an|kvar|idag|i dag)?|(?:nu)?levande|(?:som )?(?:ar )?(?:i livet|vid liv)', 'vivants'],
-            ['(?:dog|avled|dott|dod|doda) (?:fore|innan) (?:sin |sin egen |sina )?fodelsen?', 'mort avant sa naissance'], ['(?:finns det |vilka )?(?:nagra )?(?:omojliga|orimliga|motstridiga|motsagelsefulla|felaktiga|konstiga) datum(?:en)?|fel i datum(?:en)?', 'dates incohérentes'],
+            ['(?:dog|avled|dott|dod|doda) (?:fore|innan) (?:(?:sin |sin egen |sina )?fodelsen?|(?:han|hon|de) (?:foddes|(?:var|blev) fodda?))', 'mort avant sa naissance'], ['(?:gifte sig|gifta?|vigda?|vigdes) (?:fore|innan) (?:(?:sin |sina )?fodelsen?|(?:han|hon|de) (?:foddes|(?:var|blev) fodda?))', 'mariés avant leur naissance'], ['(?:finns det |vilka )?(?:nagra )?(?:omojliga|orimliga|motstridiga|motsagelsefulla|felaktiga|konstiga) datum(?:en)?|(?:vilka )?datum(?:en)? (?:som )?ar (?:omojliga|orimliga|motstridiga|motsagelsefulla|felaktiga|konstiga)|(?:finns det |ar det )?(?:nagra )?fel i datum(?:en)?', 'dates incohérentes'],
             // les années (« Vem var 20 år 1914? », « på 1850-talet », « runt 1850 », « 1850 »)
             ['(?:(?:vem|vilka) )?(?:som )?(?:var|fyllde|blev|ar) ' . $N . ' ar(?: gam(?:mal|la))?(?: (?:ar|i|under))? ' . $Y, 'qui avait $1 ans en $2'],
             ['(?:(?:vem|vilka) )?(?:som )?(?:var|fyllde) (?:ar )?' . $Y . ' ' . $N . ' ar(?: gam(?:mal|la))?', 'qui avait $2 ans en $1'],
@@ -267,6 +267,17 @@ return [
         $q = (string) preg_replace('/^(\s*(?:när|var|vilket|i vilken|hur).{0,120}?(?<![\p{L}])gift(?:e\s+sig)?)\s+med\s+\p{Lu}.*$/iu', '$1', $q); // « När gifte sig Jean Durand med Marie Le Gall? » : la date
         $q = (string) preg_replace_callback('/(?<!\d)(1\d{3}|20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(?!\d)/', static fn(array $m): string => (int) $m[3] . '/' . (int) $m[2] . '/' . $m[1], $q); // « 1960-03-12 »
         $q = (string) preg_replace('/(?<![\p{L}])har\s+(?:jag|vi)\s+(?:(?:några|någon|något|många)\s+)?(?!(?:anor|ana|anfäder|förfäder|släkt|släktingar)(?![\p{L}]))(' . $kin . ')(?![\p{L}])/iu', 'mina $1', $q); // « Har jag några kusiner? »
+        // « för 100 år sedan », « för mer än 50 år sedan », « de senaste 100 åren » : l'année (« mort il y a 100 ans » serait lu « mort à 100 ans »)
+        $year = static function (string $w): int { // 0 : pas un nombre
+            $w = str_replace(' ', '', qi_fold($w)); $t = ['ett' => 1] + qi_numbers('sv');
+            $n = ctype_digit($w) ? (int) $w : ($t[$w] ?? (str_ends_with($w, 'hundra') ? ($t[substr($w, 0, -6)] ?? 0) * 100 : 0));
+            return $n < 1 ? 0 : max(0, (int) date('Y') - $n);
+        };
+        $q = (string) preg_replace_callback('/(?<![\p{L}])för\s+(?:(mer\s+än|över|drygt|minst)\s+|(mindre\s+än|under|knappt|högst)\s+|(ungefär|omkring|cirka|ca\.?|runt)\s+)?(\d{1,4}|(?:(?:ett|två|tre|fyra|fem)\s+)?\p{L}{2,16})\s+år\s+sedan(?![\p{L}])/iu', static function (array $m) use ($year): string {
+            $y = $year($m[4]);
+            return $y ? ($m[1] !== '' ? 'före ' : ($m[2] !== '' ? 'efter ' : ($m[3] !== '' ? 'omkring ' : ''))) . $y : $m[0];
+        }, $q);
+        $q = (string) preg_replace_callback('/(?<![\p{L}])(?:(?:under|på|i)\s+)?de\s+senaste\s+(\d{1,4}|(?:(?:ett|två|tre|fyra|fem)\s+)?\p{L}{2,16})\s+åren(?![\p{L}])/iu', static function (array $m) use ($year): string { $y = $year($m[1]); return $y ? 'efter ' . $y : $m[0]; }, $q);
         $q = (string) preg_replace('/(?<![\p{L}])(fyller\s+år|har\s+födelsedag|födda?|föddes)\s+i\s?dag(?![\p{L}])/iu', '$1 den ' . date('j') . ' ' . $mois[(int) date('n') - 1], $q); // « Vem fyller år i dag? »
         $q = (string) preg_replace(['/(?<![\p{L}])(?:(?:på\s+)?vilken\s+dag|(?:på\s+)?vilket\s+datum)(?=\s+(?:föddes|dog|avled|gifte|vigdes|döptes|begravdes|blev|är|var)(?![\p{L}])(?!\s+flest))/iu', '/(?<![\p{L}])(?:i|på)\s+vilke[nt]\s+(?:stad|by|ort|plats|kommun|socken|församling|land)(?=\s+(?:föddes|dog|avled|gifte|vigdes|döptes|begravdes|bodde|levde|blev|är|var|ligger)(?![\p{L}])(?!\s+flest))/iu'], ['när', 'var'], $q); // « Vilken dag föddes… », « I vilken stad föddes… »
         $q = (string) preg_replace('/hur\s+många\s+(' . $kin . ')\s+har\s+(?:jag|vi)(?![\p{L}])(?<!anfäder har jag|förfäder har jag|anor har jag)/iu', 'mina $1', $q); // « Hur många kusiner har jag? »

@@ -297,9 +297,10 @@
         dlg.querySelector('[data-cl-acts]').addEventListener('click', async e => {
             const b = e.target.closest('[data-cl-btn]'); if (!b) return;
             if (b.dataset.clBtn !== 'ok') { dlg.close(); return; }
+            b.disabled = true; // double clic : un seul rappel
             const d = new Date(); d.setMonth(d.getMonth() + Number(dlg.querySelector('[data-cl-months]').value || 3));
             try { await post('save_standalone_reminder', {title: T('📦 Envoyer les nouveautés à {to}', {to}), notes: T('Réglages → 📤 Partager → 📦 Colis → « 🔁 Colis de suite » pour {to}.', {to}), reminder_mode: 'on', reminder_due_at: d.toISOString().slice(0, 10), reminder_category: 'autre'}); toast(T('🗓 Rappel ajouté pour le {d}.', {d: d.toLocaleDateString('fr-FR')})); dlg.close(); }
-            catch (err) { toast(err.message, 'error'); }
+            catch (err) { b.disabled = false; toast(err.message, 'error'); }
         });
     }
 

@@ -49,7 +49,7 @@ if (!function_exists('curl_init')) {
     }
     function curl_getinfo($c, ?int $k = null) { if ($k === null) { return ['http_code' => $c->info[CURLINFO_RESPONSE_CODE] ?? 0, 'url' => $c->url]; } $v = $c->info[$k] ?? 0; return $v === '' ? ($k === CURLINFO_REDIRECT_URL ? false : null) : $v; }
     function curl_errno($c): int { return $c->errno; }
-    function curl_error($c): string { return $c->errno ? (string) curl_strerror($c->errno) : ''; }
+    function curl_error($c): string { return $c->errno === 22 ? 'The requested URL returned error: ' . $c->info[CURLINFO_RESPONSE_CODE] : ($c->errno ? (string) curl_strerror($c->errno) : ''); }
     function curl_close($c): void {}
     function curl_reset($c): void { $c->o = []; }
     function curl_multi_init() { return new FauxMulti(); }
