@@ -1,0 +1,278 @@
+<title>La mort vue par le fisc</title>
+<meta name="claude:search" content="Maquette à essayer : un bloc pour recopier la ligne d’un ancêtre dans la table des décès du bureau de l’enregistrement. L’app ferme les pistes devenues inutiles, en ouvre d’autres, montre où une faute de lecture a commencé et prépare une pièce numérotée pour le rapport d’enquête.">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270;--ok:#0b6b34;--ko:#b42318}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--ok:#4ade80;--ko:#ff8a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--ok:#4ade80;--ko:#ff8a7a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}select,input,textarea{font-weight:400!important}
+[hidden]{display:none!important}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1180px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:18px 0 6px;font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.two>*>h3:first-child{margin-top:0}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px){.stick{position:sticky;top:72px}}
+ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
+.mut,.pc{color:var(--mut)}.pc{display:block;font-size:12.5px}
+.radios{display:grid;gap:8px;margin:8px 0;border:0;padding:0}
+.radios legend{font-weight:800;padding:0;margin-bottom:6px}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:3px;flex:none;width:18px;height:18px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.f label{display:grid;gap:4px;font-weight:700;font-size:13px;align-content:end}.f input,.f select,.f textarea{font-size:15px}.f.d{grid-template-columns:repeat(2,minmax(0,1fr))}.f.t{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+.f .w{grid-column:1/-1}
+input[type=text],input[type=number],select,textarea{border:2px solid var(--line);background:var(--paper);padding:8px;min-height:44px;width:100%}
+input[type=color]{width:100%;height:44px;border:2px solid var(--line);padding:3px;background:none;cursor:pointer}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px 12px}
+.ck label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px}.ck input{width:18px;height:18px;flex:none}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:8px 0}.adv>summary{list-style:none}.adv>summary::-webkit-details-marker{display:none}.adv>summary::after{content:" ▸"}.adv[open]>summary::after{content:" ▾"}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:#055dff;color:#fff}
+.sm{border:2px solid var(--line);background:var(--paper);font-weight:800;padding:6px 10px;min-height:40px;cursor:pointer}
+:is(button,a,select,input,textarea,summary):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.reg{border:2px solid var(--line);background:#cdb98a;margin:10px 0 4px;display:grid;gap:0}
+.reg canvas{display:block;width:100%;height:auto}
+.sheet{border:2px solid var(--line);background:var(--bg);padding:12px;display:grid;gap:12px}
+.id{display:flex;gap:12px;align-items:center}.id i{flex:none;width:48px;height:48px;border:2px solid var(--line);background:var(--pale);display:grid;place-items:center;font-style:normal;font-size:22px}
+.blk{border:2px solid var(--line);background:var(--paper);padding:10px 12px;box-shadow:4px 4px 0 var(--blue)}
+.blk header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;font-weight:800;font-size:16px;margin-bottom:6px}
+.num{display:inline-block;background:var(--pc,#055dff);color:var(--pi,#fff);font-weight:900;padding:2px 9px;border:2px solid var(--line);white-space:nowrap}
+.blk p{margin:6px 0}.blk .reg{margin:8px 0}
+.lead{border:2px solid var(--line);padding:10px 12px;margin:0 0 10px;background:var(--paper);display:grid;gap:4px}
+.lead.off{border-style:dashed;border-color:var(--mut);background:var(--bg)}
+.lead .h{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;font-weight:800}
+.lead.off .h b{text-decoration:line-through;text-decoration-thickness:2px}
+.st{font-size:12.5px;font-weight:800;border:1.5px solid currentColor;padding:1px 7px}
+.st.no{color:var(--mut)}.st.go{color:var(--ok)}.st.ask{color:var(--new)}
+.sauf{font-size:13.5px;border-left:4px solid var(--new);padding-left:9px;color:var(--mut)}.sauf b{color:var(--ink)}
+.note{background:var(--pale);border-left:4px solid var(--blue);padding:8px 11px;margin:10px 0;font-size:14px}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:12px 0;padding:0;list-style:none}
+.chain li{position:relative;border:2px solid var(--line);padding:10px;margin:0;background:var(--paper);display:grid;gap:6px;align-content:start}
+.chain li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:28px;font-weight:900;font-size:18px}
+.chain li.bad{border-color:var(--ko)}.chain li.first{box-shadow:4px 4px 0 var(--ko)}
+.chain b{line-height:1.25}.chain small{color:var(--mut)}
+.chain .r{font-weight:800;font-size:13px}.r.ok{color:var(--ok)}.r.ko{color:var(--ko)}.r.nv{color:var(--mut)}
+.flag{background:var(--ko);color:var(--paper);font-weight:800;font-size:12.5px;padding:2px 8px;justify-self:start}
+@media(max-width:860px){.chain{grid-template-columns:minmax(0,1fr)}.chain li:not(:last-child)::after{content:"↓";right:auto;left:14px;top:auto;bottom:-25px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips span{border:2px solid var(--line);padding:3px 9px;font-weight:700}.chips .n{border-color:var(--new);color:var(--new)}
+.vn{border-top:1.5px solid var(--line);padding:8px 0}.vn:first-of-type{border-top:0}
+.piece{border:2px solid var(--line);background:var(--paper);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0}
+.piece .k{background:var(--pc,#055dff);color:var(--pi,#fff);font-weight:900;font-size:24px;padding:14px 12px;border-right:2px solid var(--line);white-space:nowrap}
+.piece .k.long{font-size:17px}.piece .b{padding:12px 14px}
+.piece h4{margin:0;font-size:19px;line-height:1.2}.piece .rf{color:var(--mut);font-size:13.5px;margin:3px 0 8px}.piece p{margin:7px 0}
+@media(max-width:480px){.piece{grid-template-columns:minmax(0,1fr)}.piece .k{border-right:0;border-bottom:2px solid var(--line);padding:7px 12px}}
+.toast{position:fixed;left:16px;bottom:16px;max-width:calc(100vw - 32px);background:#111;color:#fff;border:2px solid #fff;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:5}
+.toast button{background:none;border:2px solid #fff;color:#fff;font-weight:800;min-height:36px;padding:4px 10px;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<div class="top"><h1>🧾 La mort vue par le fisc</h1><p>Le bureau de l’enregistrement tenait la liste des morts et notait si la famille avait quelque chose à déclarer. Tu recopies la ligne de ton ancêtre une seule fois. L’app en tire les pistes à fermer, celles à ouvrir, et la pièce pour ton rapport. Noms, lieux et cotes de cette page sont inventés.</p></div>
+<nav class="scroll" aria-label="Dans cette page"><a href="#fi-bloc">Le bloc</a><a href="#fi-pistes">Les pistes</a><a href="#fi-faute">La faute</a><a href="#fi-piece">La pièce</a><a href="#fi-ou">Où, et la FAQ</a><a href="#fi-avis">Je l’ajoute ?</a></nav>
+<main>
+<section class="card"><h2>Ce qui existe, ce qui manque</h2><div class="two"><div><h3>Déjà dans l’app <span class="tag t-same">existait déjà</span></h3><ul>
+<li><b>🗃 Dépouillements</b> : une ligne « Succession », avec la cote, l’année et ce que tu as trouvé.</li>
+<li><b>🧭 Plan de recherche</b> : il te conseille la table des successions quand un acte manque.</li>
+<li><b>🚫 Recherches sans résultat</b> : la cote, les années, et l’alerte « Déjà parcouru ».</li>
+<li><b>🗑 Ce que j’ai écarté et pourquoi</b> : à remplir à la main.</li>
+<li><b>🔤 Variantes du nom à essayer</b>, et « Variantes de nom » sur la fiche.</li>
+<li><b>🖨 Rapport d’enquête</b> : les pièces en images, sans numéro.</li></ul></div>
+<div><h3>Ce qui manque <span class="tag t-new">nouveau</span></h3><ul>
+<li>Un endroit pour la ligne du fisc : certificat d’indigence, « néant », ou déclaration.</li>
+<li>Des pistes qui se ferment toutes seules, avec la raison, et qu’on rouvre d’un clic.</li>
+<li>Dire qu’un nom est une <b>mauvaise lecture</b>, et depuis quand.</li>
+<li>Des pièces numérotées (P1, P2…) à citer dans le rapport.</li></ul>
+<p class="note">Rien n’est refait : le nouveau bloc remplit les anciens à ta place.</p></div></div></section>
+
+<section class="card" id="fi-bloc"><h2>1 · Tu recopies la ligne <span class="tag t-new">nouveau</span></h2>
+<p>L’image, c’est la tienne : une photo ou une vue des archives. Ici, un registre dessiné. Change un mot dessous : la page, le bloc et la pièce suivent.</p>
+<div class="reg" id="fi-reg"><canvas id="fi-a" role="img"></canvas><canvas id="fi-b" role="img" aria-label="La suite de la même page : certificat, déclaration, observations" hidden></canvas></div>
+<div class="two" style="margin-top:16px"><div>
+<h3>À remplir (une minute)</h3>
+<div class="f d"><label>Bureau<input type="text" id="fi-bureau" data-k="bureau"></label><label>Cote<input type="text" id="fi-cote" data-k="cote"></label><label>Image ou page<input type="text" id="fi-img" data-k="img"></label><label>Le nom, écrit comme sur la page<input type="text" id="fi-lu" data-k="lu"></label>
+<label class="w">Au bout de la ligne<select id="fi-sel"><option value="neant">Certificat d’indigence, « néant »</option><option value="decl">Une déclaration de succession</option><option value="abs">Il n’est pas dans la table</option></select></label></div>
+<div class="f" data-if="neant"><label>Certificat du<input type="text" id="fi-cert" data-k="cert"></label><label>Donné par<input type="text" id="fi-par" data-k="par"></label></div>
+<div class="f" data-if="decl"><label>Déclaration du<input type="text" id="fi-ddecl" data-k="ddecl"></label><label>Numéro<input type="text" id="fi-num" data-k="num"></label><label>Valeur écrite<input type="text" id="fi-val" data-k="val"></label></div>
+<h3>Réglages</h3>
+<fieldset class="radios"><legend class="sr">Où le montrer</legend>
+<label><input type="radio" name="fi-ou" value="enq" checked><span><b>Dans l’enquête</b><span class="pc">✓ à côté des pistes · ✗ pas vu depuis la fiche</span></span></label>
+<label><input type="radio" name="fi-ou" value="fiche"><span><b>Sur la fiche de la personne</b><span class="pc">✓ on le retrouve en ouvrant la fiche · ✗ une fiche plus longue</span></span></label>
+<label><input type="radio" name="fi-ou" value="deux"><span><b>Aux deux endroits</b><span class="pc">✓ écrit une fois, montré deux fois · ✗ la fiche s’allonge aussi</span></span></label></fieldset>
+<div class="f t"><label>Le titre du bloc<input type="text" id="fi-titre" data-k="titre"></label><label>Couleur du numéro<input type="color" id="fi-coul" data-k="coul"></label></div>
+<details class="adv"><summary>⚙️ Réglages avancés</summary>
+<h3>Ce qu’on montre</h3><div class="ck" id="fi-show"></div>
+<h3>Quand la ligne dit « néant »</h3>
+<fieldset class="radios"><legend class="sr">Fermer les pistes</legend>
+<label><input type="radio" name="fi-fer" value="seul" checked><span><b>Fermer les pistes toutes seules</b><span class="pc">✓ rien à faire, un clic pour rouvrir · ✗ il faut lire le « sauf si »</span></span></label>
+<label><input type="radio" name="fi-fer" value="prop"><span><b>Me le proposer</b><span class="pc">✓ tu décides piste par piste · ✗ un clic de plus à chaque fois</span></span></label>
+<label><input type="radio" name="fi-fer" value="non"><span><b>Ne jamais fermer</b><span class="pc">✓ rien ne bouge · ✗ les pistes inutiles restent à faire</span></span></label></fieldset>
+<div class="f"><label class="w">Les mots d’une piste fermée<input type="text" id="fi-mot" data-k="mot"></label></div>
+<h3>Le numéro des pièces</h3>
+<div class="f"><label>Écrit comme<select id="fi-nst"><option value="P">P9</option><option value="L">Pièce 9</option><option value="N">n° 9</option></select></label><label>Numéro<input type="number" id="fi-no" min="1" max="999"></label></div>
+<fieldset class="radios"><legend class="sr">Si une pièce est retirée</legend>
+<label><input type="radio" name="fi-fig" value="1" checked><span><b>Un numéro donné ne change plus</b><span class="pc">✓ les renvois restent justes · ✗ un trou si une pièce est retirée</span></span></label>
+<label><input type="radio" name="fi-fig" value="0"><span><b>Toujours 1, 2, 3 sans trou</b><span class="pc">✓ une liste nette · ✗ les renvois déjà imprimés deviennent faux</span></span></label></fieldset>
+</details>
+<button type="button" class="sm" id="fi-reset">↺ Remettre comme au départ</button>
+</div>
+<div class="stick"><h3 style="margin-top:0">Ce que tu vois</h3><div id="fi-prev"></div></div></div></section>
+
+<section class="card" id="fi-pistes"><h2>2 · Ce que ça ferme, ce que ça ouvre <span class="tag t-new">nouveau</span></h2>
+<fieldset class="radios" id="fi-st"><legend>Au bout de la ligne, il est écrit :</legend>
+<label><input type="radio" name="fi-st" value="neant"><span><b>« Néant », avec un certificat d’indigence</b><span class="pc">Le maire certifie qu’il ne laissait rien.</span></span></label>
+<label><input type="radio" name="fi-st" value="decl"><span><b>Une déclaration, avec sa date et son numéro</b><span class="pc">Quelqu’un a déclaré ses biens : on sait où aller.</span></span></label>
+<label><input type="radio" name="fi-st" value="abs"><span><b>Il n’est pas dans la table</b><span class="pc">On ne peut encore rien conclure.</span></span></label></fieldset>
+<div class="two" style="margin-top:14px"><div><h3 id="fi-ht"></h3><div id="fi-close"></div></div><div><h3>Ce que ça ouvre</h3><div id="fi-open"></div></div></div></section>
+
+<section class="card" id="fi-faute"><h2>3 · D’où vient la faute ? <span class="tag t-new">nouveau</span></h2>
+<p>Son nom a été recopié plusieurs fois. Écris ce que tu lis à chaque étape (vide = pas vu). L’app montre où la faute commence.</p>
+<ol class="chain" id="fi-chain"></ol><p class="note" id="fi-dit"></p>
+<div class="two"><div><fieldset class="radios"><legend>« <span data-lu></span> », c’est quoi ?</legend>
+<label><input type="radio" name="fi-typ" value="lecture" checked><span><b>Une mauvaise lecture</b><span class="pc">✓ les recherches l’essaient · ✗ jamais montrée comme un nom qu’il a porté</span></span></label>
+<label><input type="radio" name="fi-typ" value="porte"><span><b>Un autre nom qu’il a porté</b><span class="pc">✓ peut s’afficher dans l’arbre · ✗ seulement s’il s’en servait vraiment</span></span></label></fieldset>
+<button type="button" class="btn" id="fi-var"></button></div>
+<div><h3>Sur sa fiche : « Variantes de nom »</h3><div class="sheet" id="fi-vars"></div><h3>Les recherches essaient</h3><div class="chips" id="fi-chips"></div><p class="pc">Dans la base, dans les relevés et dans les liens vers les archives en ligne. Son nom reste MAZAUD partout.</p></div></div></section>
+
+<section class="card" id="fi-piece"><h2>4 · La pièce, prête pour le rapport <span class="tag t-new">nouveau</span></h2>
+<p>Le texte est fait tout seul avec tes champs. Tu peux le réécrire avant d’imprimer.</p>
+<div class="two"><div id="fi-cart"></div><div>
+<div class="f"><label class="w">Titre de la pièce<input type="text" id="fi-ptitre"></label><label class="w">Ce qu’on en conclut<textarea id="fi-concl" rows="4"></textarea></label></div>
+<p class="note">Dans le texte de l’enquête, tu écris <b data-num></b> : c’est un lien vers la pièce. À la fin du rapport, la liste des pièces se fait toute seule, dans l’ordre.</p></div></div></section>
+
+<section class="card" id="fi-ou"><h2>5 · Où ce sera, et la FAQ</h2><div class="two"><div><h3>Où le trouver</h3><ul>
+<li>🕵️ Une enquête → « ＋ Ajouter un bloc » → « Pour chercher ».</li>
+<li>👤 La fiche d’une personne décédée → « ＋ Bloc ».</li>
+<li>🗃 Un dépouillement « Succession » → « 🧾 En faire une pièce ».</li>
+<li>🖨 Le rapport d’enquête : la pièce et son numéro.</li></ul>
+<h3>Ce qui reste privé</h3><ul><li>Une fiche vivante ou confidentielle : jamais montrée à un invité, ni dans un export.</li><li>Un invité lit, il ne ferme et n’ouvre aucune piste.</li><li>Rien ne part sur Internet.</li></ul></div>
+<div><h3>Les questions de la FAQ</h3>
+<details><summary>Une table des décès du fisc, c’est quoi ? Où la trouver ?</summary><p>Un registre du bureau de l’enregistrement, aux Archives départementales (série Q). Tous les trois mois, les mairies y envoyaient la liste des morts. À partir de 1825, il s’appelle « table des successions et absences ».</p></details>
+<details><summary>Que veulent dire « certificat d’indigence » et « néant » ?</summary><p>Le maire certifie que la personne ne laissait rien, et le bureau n’a rien à réclamer. Cela vaut pour ce bureau : un bien situé ailleurs se déclarait ailleurs.</p></details>
+<details><summary>Pourquoi l’app a-t-elle fermé des pistes ? Comment les rouvrir ?</summary><p>Parce que la ligne dit « néant ». La raison est écrite sur chaque piste. « ↩ Rouvrir » la remet à faire, et un réglage empêche toute fermeture.</p></details>
+<details><summary>Un index écrit mal son nom : comment garder cette écriture ?</summary><p>Range-la en « mauvaise lecture » : les recherches l’essaient, et son vrai nom ne change nulle part.</p></details></div></div></section>
+
+<section class="card" id="fi-avis"><h2>Je l’ajoute ?</h2><fieldset class="radios"><legend class="sr">Ta réponse</legend>
+<label><input type="radio" name="fi-rep" value="Tout" checked><span><b>Tout</b><span class="pc">Le bloc, les pistes, l’origine de la faute et les pièces numérotées. ✓ une seule écriture sert partout · ✗ un peu plus long à faire</span></span></label>
+<label><input type="radio" name="fi-rep" value="Seulement le bloc et les pistes"><span><b>Seulement le bloc et les pistes</b><span class="pc">✓ plus vite prêt · ✗ ni l’origine de la faute, ni les numéros de pièces</span></span></label></fieldset>
+<button type="button" class="btn pri" id="fi-copie">Copier ma réponse</button> <span class="mut" id="fi-copie-t" role="status">Ou écris-la dans la conversation.</span></section>
+</main><div class="toast" id="fi-toast" role="status" hidden><span></span><button type="button">↶ Annuler</button></div>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={st:'neant',bureau:'Villeneuve',cote:'3 Q 145',img:'27',lu:'Mazand',cert:'20 septembre 1824',par:'le maire',ddecl:'3 juin 1824',num:'214',val:'640 francs',titre:'La mort vue par le fisc',coul:'#055dff',ou:'enq',fer:'seul',mot:'sans doute rien à chercher',nst:'P',no:9,fig:'1',typ:'lecture',rg:true,ptitre:'',concl:'',acte:'Mazaud',liste:'',index:'MAZAND',re:{},show:{img:1,ref:1,txt:1,nom:1,pis:1,sauf:1}};
+const copy=o=>JSON.parse(JSON.stringify(o));let S=copy(DEF);
+const NOM='Mazaud',plat=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),faux=()=>plat(S.lu)&&plat(S.lu)!==plat(NOM);
+const num=()=>S.nst==='P'?'P'+S.no:S.nst==='L'?'Pièce '+S.no:'n° '+S.no,an=()=>(String(S.st==='decl'?S.ddecl:S.cert).match(/\d{4}/)||['1824'])[0];
+const encre=h=>{const n=parseInt(h.slice(1),16),f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)>.36?'#111':'#fff'};
+/* ── les pistes ── */
+const FERME=[
+ ['succ','Déclaration de succession','La table dit « néant » : aucun bien déclaré dans ce bureau.','il avait une terre dans un autre canton. Avant 1901, elle se déclarait au bureau de l’endroit où elle se trouvait.'],
+ ['inv','Inventaire après décès','Un notaire coûtait cher : sans bien, la famille s’en passait presque toujours.','il laissait des enfants mineurs ou des dettes. Un petit inventaire a pu être fait.'],
+ ['test','Testament','Rien à léguer : un testament est peu probable.','il l’a écrit plus tôt, quand il avait encore un bien. La table des testaments du même bureau le dira vite.']];
+const OUVRE={neant:[
+ ['Les secours aux pauvres','Bureau de bienfaisance : archives de la commune (série Q) ou Archives départementales (série X). Des listes avec l’âge et la famille.'],
+ ['Sa veuve et ses enfants','S’il en laissait : recensement de 1836, ou plus tôt si la commune en garde un. Chez qui vivent-ils ?'],
+ ['La tutelle des enfants','Justice de paix (série U) : s’ils étaient mineurs, le conseil de famille nomme des oncles et des proches.'],
+ ['Sa femme, au même bureau','Si elle est morte après lui, elle a pu laisser quelque chose. À partir de 1825, cherche dans les « successions et absences ».']],
+decl:[
+ ['Le registre des déclarations','Au n° {num}, le {ddecl} : les héritiers, leur métier, leur adresse et les biens un par un. À lire en premier.'],
+ ['Inventaire après décès','S’il existe, la déclaration le cite souvent, avec le notaire et la date.'],
+ ['Testament','S’il y en a un, la déclaration le dit.'],
+ ['Ses biens','Une maison ou une terre : le cadastre dit où, et qui l’a eue après lui.']],
+abs:[
+ ['Les années d’après','Le bureau recopiait les morts quand la liste arrivait : parfois des mois plus tard.'],
+ ['Une autre écriture du nom','Certaines tables suivent la première lettre, d’autres les dates : lis toute la page.'],
+ ['Le bureau d’à côté','Chaque bureau couvrait un ou plusieurs cantons, et les limites ont changé.'],
+ ['L’autre table','Avant 1825, un même bureau tenait souvent deux tables : les décès, et les successions payées.']]};
+/* ── le registre dessiné ── */
+const COL={n:['N°',56],nom:['Noms et prénoms',216],met:['Métier, demeure',214],dec:['Décès',112],cert:['Certificat d’indigence',196],decl:['Déclaration',150],obs:['Observations',136]};
+const rows=()=>{const L=[['31','Lacombe Jeanne','fileuse, à la Vergne','3 janvier','','2 mai, n° 188','120 francs'],['32','Durand Léonard','laboureur, au Mas','9 janvier','','28 juin, n° 231','1 400 francs'],0,['34','Valombre Marie','âgée de 3 ans, au bourg','15 janvier','','','néant'],['35','Durand Antoine','tisserand, au bourg','21 janvier','2 octobre 1824','','néant']];
+ L[2]=S.st==='abs'?['33','Lacombe Pierre','charron, au bourg','12 janvier','','30 mai, n° 209','310 francs']:['33',`${S.lu||'?'} Pierre`,'journalier, au bourg','12 janvier',S.st==='neant'?S.cert:'',S.st==='decl'?`${S.ddecl.replace(/\s*\d{4}\s*$/,'')}, n° ${S.num}`:'',S.st==='neant'?'néant':S.val];return L};
+const KEYS=Object.keys(COL),MAIN="'Apple Chancery','Snell Roundhand','URW Chancery L',Z003,'Segoe Script','Palatino Linotype',Georgia,serif";
+function dessine(cv,cols,lignes,W,surligne=true){
+ const H=74+lignes.length*52+16,c=cv.getContext('2d');cv.width=W*2;cv.height=H*2;c.scale(2,2);
+ let s=7;const R=()=>(s=s*16807%2147483647)/2147483647,g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#f1e6c9');g.addColorStop(.6,'#e8d9b3');g.addColorStop(1,'#d9c596');c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let i=0;i<26;i++){const r=30+R()*120,x=R()*W,y=R()*H,q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(122,86,34,${.03+R()*.07})`);q.addColorStop(1,'rgba(122,86,34,0)');c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)}
+ for(let i=0;i<W*H/420;i++){c.fillStyle=`rgba(90,60,20,${R()*.14})`;c.fillRect(R()*W,R()*H,1.3,1.3)}
+ const b=c.createLinearGradient(0,0,34,0);b.addColorStop(0,'rgba(60,36,8,.45)');b.addColorStop(1,'rgba(60,36,8,0)');c.fillStyle=b;c.fillRect(0,0,34,H);
+ const M=16,T=cols.reduce((a,k)=>a+COL[k][1],0),k=(W-2*M)/T;let x=M;
+ const fit=(t,w,px,font)=>{do c.font=font(px);while(c.measureText(t).width>w&&(px-=.5)>9)};
+ if(surligne&&S.st!=='abs'){const y=74+lignes.findIndex(l=>l[0]==='33')*52;c.globalCompositeOperation='multiply';c.fillStyle='#ffe25a';c.beginPath();c.moveTo(M+2,y+5);c.lineTo(W-M-4,y+3);c.lineTo(W-M-2,y+47);c.lineTo(M+4,y+49);c.fill();c.globalCompositeOperation='source-over'}
+ c.strokeStyle='rgba(84,52,18,.75)';c.lineWidth=1.6;c.strokeRect(M,14,W-2*M,H-28);c.lineWidth=1;c.beginPath();c.moveTo(M,70);c.lineTo(W-M,70);c.moveTo(M,73.5);c.lineTo(W-M,73.5);c.stroke();
+ cols.forEach((q,i)=>{const w=COL[q][1]*k,ix=KEYS.indexOf(q);c.strokeStyle='rgba(84,52,18,.7)';c.lineWidth=1.1;if(i){c.beginPath();c.moveTo(x,14);c.lineTo(x,H-14);c.stroke()}
+  c.fillStyle='#4a2f12';c.textAlign='center';c.textBaseline='middle';const m=COL[q][0].split(' '),two=c.font&&COL[q][0].length>12&&m.length>1,f=p=>`700 ${p}px Georgia,'Times New Roman',serif`;
+  if(two){const h=Math.ceil(m.length/2),a=m.slice(0,h).join(' '),d=m.slice(h).join(' ');fit(a.length>d.length?a:d,w-10,18,f);c.fillText(a,x+w/2,33);c.fillText(d,x+w/2,54)}else{fit(COL[q][0],w-10,18,f);c.fillText(COL[q][0],x+w/2,43)}
+  lignes.forEach((l,j)=>{const y=74+j*52,t=l[ix];if(!i&&j){c.strokeStyle='rgba(84,52,18,.22)';c.beginPath();c.moveTo(M,y);c.lineTo(W-M,y);c.stroke()}
+   if(!t)return;c.save();c.translate(q==='n'?x+w/2:x+9,y+27+(R()-.5)*3);c.rotate((R()-.5)*.018);c.fillStyle=l[0]==='33'&&S.st!=='abs'?'#24150a':'rgba(58,37,18,.86)';c.textAlign=q==='n'?'center':'left';fit(t,w-14,q==='nom'?27:24,p=>`italic ${p}px ${MAIN}`);c.fillText(t,0,0);c.restore()});x+=w});
+}
+function registre(){const large=$('#fi-reg').clientWidth>=760,L=rows(),a=$('#fi-a'),b=$('#fi-b');b.hidden=large;
+ if(large)dessine(a,KEYS,L,1000);else{dessine(a,['n','nom','dec'],L,560);dessine(b,['cert','decl','obs'],L,560)}
+ a.setAttribute('aria-label',S.st==='abs'?'Page de registre dessinée : son nom n’y est pas':`Page de registre dessinée : « ${S.lu} Pierre » est surligné`)}
+/* ── les textes ── */
+const ref=()=>`Archives départementales, ${S.cote}, bureau de ${S.bureau}, table des décès, image ${S.img}`;
+const texte=()=>S.st==='neant'?`Le bureau notait chaque mort pour savoir s’il y avait des droits à payer. En face de Pierre, il écrit un certificat d’indigence donné par ${S.par} le ${S.cert}, puis « néant ».`:S.st==='decl'?`En face de Pierre, le bureau écrit une déclaration de succession : le ${S.ddecl}, n° ${S.num}, pour ${S.val}. Avant 1901, les dettes n’étaient pas retirées : ce n’est pas ce que la famille a reçu.`:'Pierre n’est pas dans cette table.';
+const conclu=()=>S.st==='neant'?'Il ne laissait rien à déclarer dans ce bureau. Succession, inventaire et testament : sans doute rien à chercher, sauf preuve d’un bien ailleurs.':S.st==='decl'?`Il y a bien une succession. Le registre des déclarations, au n° ${S.num}, donne les héritiers et les biens.`:'Ce n’est pas la preuve qu’il ne laissait rien : il faut chercher ailleurs.';
+const etapes=()=>[['acte','📜','L’acte de décès','12 janvier 1824','écrit par la mairie','le 12 janvier 1824'],['liste','✉️','La liste envoyée au bureau','avril 1824','la mairie, tous les trois mois','en avril 1824'],['lu','🧾','La table du bureau',an(),'recopiée par un commis','en '+an()],['index','🌐','L’index en ligne','aujourd’hui','lu par quelqu’un d’autre']];
+const etat=v=>!plat(v)?'nv':plat(v)===plat(NOM)?'ok':'ko';
+function faute(){const E=etapes(),e=E.map(([k])=>etat(S[k])),f=e.indexOf('ko');
+ const bas=x=>x[2].replace(/^L/,'l');let dit='Aucune faute : le nom est juste partout où tu l’as lu.';
+ if(f>=0){let j=f-1;while(j>=0&&e[j]==='nv')j--;const av=E.slice(j+1,f),mot=S[E[f][0]];
+  dit=(f===3?`La faute « ${mot} » n’est que dans l’index en ligne.`+(e.slice(0,3).includes('ok')?' Les papiers d’époque que tu as lus sont justes.':''):`La faute « ${mot} » est déjà dans ${bas(E[f])}, ${E[f][5]}.`)+(av.length===1?` Elle a pu naître juste avant : ${bas(av[0])} n’a pas été vu${av[0][0]==='acte'||av[0][0]==='index'?'':'e'}.`:av.length?` Elle a pu naître avant : ${av.length} étapes n’ont pas été vues.`:'')+(f<3&&e[3]==='ko'?' L’index d’aujourd’hui n’a rien inventé : il a recopié.':'')}
+ return {E,e,f,dit}}
+/* ── tout redessiner ── */
+const lead=(t,p,cls,st,extra='')=>`<div class="lead ${cls}"><div class="h"><b>${esc(t)}</b>${st}</div><div>${esc(p)}</div>${extra}</div>`;
+function pistes(){
+ const n=S.st==='neant',ferm=n?FERME.filter(([k])=>S.fer==='seul'?!S.re[k]:S.fer==='prop'?S.re[k]===2:false):[];
+ $('#fi-ht').textContent=n?'Ce que ça ferme':'Rien ne se ferme';
+ $('#fi-close').innerHTML=!n?`<p class="note">${S.st==='decl'?'Au contraire : les pistes « Succession », « Inventaire après décès » et « Testament » passent en tête.':'La recherche est notée toute seule dans « 🚫 Recherches sans résultat », avec la cote et les années. Les pistes restent à faire.'}</p>`:FERME.map(([k,t,p,sf])=>{const off=ferm.some(x=>x[0]===k),ask=!off&&S.fer==='prop'&&S.re[k]!==1;
+  return lead(t,p,off?'off':'',`<span class="st ${off?'no':ask?'ask':'go'}">${esc(off?S.mot:ask?'à toi de dire':'à faire')}</span>`,(S.show.sauf?`<div class="sauf"><b>Sauf si</b> ${esc(sf)}</div>`:'')+(off?`<div><button type="button" class="sm" data-re="${k}">↩ Rouvrir</button></div>`:ask?`<div class="chips" style="margin:2px 0"><button type="button" class="sm" data-fe="${k}">Fermer</button><button type="button" class="sm" data-ga="${k}">Garder ouverte</button></div>`:S.fer==='non'?'':`<div><button type="button" class="sm" data-fe="${k}">Fermer</button></div>`))}).join('')+(S.fer==='non'?'<p class="pc">Réglage « Ne jamais fermer » : tout reste à faire.</p>':'<p class="pc">Une piste fermée va dans « 🗑 Ce que j’ai écarté et pourquoi », avec sa raison et le numéro de la pièce.</p>');
+ $('#fi-open').innerHTML=OUVRE[S.st].map(([t,p])=>lead(t,p.replace('{num}',S.num).replace('{ddecl}',S.ddecl),'','<span class="st go">à faire</span>')).join('');
+ return ferm.length}
+function rendu(tout=true){
+ document.documentElement.style.setProperty('--pc',S.coul);document.documentElement.style.setProperty('--pi',encre(S.coul));
+ if(tout){$$('[data-k]').forEach(i=>{if(i!==document.activeElement)i.value=S[i.dataset.k]});$('#fi-sel').value=S.st;$('#fi-nst').value=S.nst;$('#fi-no').value=S.no;['st','ou','fer','fig','typ'].forEach(k=>$$(`[name=fi-${k}]`).forEach(r=>r.checked=r.value===S[k]));$$('[data-show]').forEach(c=>c.checked=!!S.show[c.dataset.show])}
+ $$('[data-if]').forEach(d=>d.hidden=d.dataset.if!==S.st);$$('[data-lu]').forEach(e=>e.textContent=S.lu||'?');$$('[data-num]').forEach(e=>e.textContent=num());
+ registre();const nf=pistes(),F=faute();
+ const bloc=`<div class="blk"><header><span>🧾 ${esc(S.titre||'La mort vue par le fisc')}</span>${S.st==='abs'?'':`<span class="num">${esc(num())}</span>`}</header>${S.show.img&&S.st!=='abs'?'<div class="reg"><canvas class="fi-ex" role="img" aria-label="La ligne découpée dans la page"></canvas></div>':''}${S.show.txt?`<p>${esc(texte())}</p>`:''}${S.show.ref?`<p class="pc">${esc(ref())}</p>`:''}${S.show.nom&&faux()&&S.st!=='abs'?`<p>Écrit « ${esc(S.lu)} » : <b>${S.typ==='lecture'?'mauvaise lecture':'autre nom porté'}</b>.</p>`:''}${S.show.pis?`<p><b>${nf?`${nf} piste${nf>1?'s':''} fermée${nf>1?'s':''}`:'Aucune piste fermée'}</b>, 4 ouvertes. <a href="#fi-pistes">Voir les pistes</a></p>`:''}</div>`;
+ const vue=(i,t,s)=>`<div class="sheet"><div class="id"><i>${i}</i><div><b>${t}</b><br><span class="mut">${s}</span></div></div>${bloc}</div>`;
+ $('#fi-prev').innerHTML=(S.ou!=='fiche'?vue('🕵️','Que laissait Pierre MAZAUD ?','Enquête en cours'):'')+(S.ou==='deux'?'<div style="height:14px"></div>':'')+(S.ou!=='enq'?vue('👤','Pierre MAZAUD','vers 1763 – 1824 · journalier'):'');
+ $$('.fi-ex').forEach(cv=>dessine(cv,['nom',S.st==='decl'?'decl':'cert','obs'],[rows()[2]],560));
+ if(tout)$('#fi-chain').innerHTML=F.E.map(([k,i,t,d,w],j)=>`<li data-et="${k}"><b>${i} ${t}</b><small>${esc(d)} · ${w}</small><input type="text" id="fi-et-${k}" data-etk="${k}" value="${esc(S[k])}" placeholder="pas vu" aria-label="Le nom lu : ${esc(t)}"><span class="r"></span></li>`).join('');
+ F.E.forEach(([k],j)=>{const li=$(`[data-et=${k}]`),r=li.querySelector('.r'),e=F.e[j];li.className=(e==='ko'?'bad':'')+(j===F.f?' first':'');r.className='r '+e;r.textContent=e==='ok'?'✓ juste':e==='ko'?'✗ faute':'? pas vu';li.querySelector('.flag')?.remove();if(j===F.f)r.insertAdjacentHTML('afterend','<span class="flag">première fois</span>')});
+ $('#fi-dit').textContent=F.dit;
+ const v=$('#fi-var');v.disabled=!faux();v.className='btn'+(S.rg?'':' pri');v.textContent=S.rg?`↩ Retirer « ${S.lu} » de ses variantes`:`＋ Ranger « ${S.lu} » dans ses variantes`;
+ $('#fi-vars').innerHTML=`<div class="vn"><b>MAZAUD</b> <span class="st go">son nom</span></div>`+(S.rg&&faux()?`<div class="vn"><b>${esc(S.lu)}</b> <span class="st ask">${S.typ==='lecture'?'mauvaise lecture':'autre nom porté'}</span><span class="pc">table des décès, ${an()} · ${esc(num())}</span></div>`:'');
+ $('#fi-chips').innerHTML=`<span>MAZAUD</span>${S.rg&&faux()?`<span class="n">${esc(S.lu)}</span>`:''}<span>Mazeau</span><span>Mazaux</span>`;
+ const pt=$('#fi-ptitre'),pc=$('#fi-concl');if(pt!==document.activeElement)pt.value=S.ptitre||S.titre;if(pc!==document.activeElement)pc.value=S.concl||conclu();
+ $('#fi-cart').innerHTML=S.st==='abs'?`<p class="note">Pas de pièce cette fois : il n’est pas dans la table. La recherche va dans « 🚫 Recherches sans résultat », et « ${esc(num())} » attend la prochaine.</p>`:`<div class="piece"><div class="k${S.nst==='L'?' long':''}">${esc(num())}</div><div class="b"><h4>${esc(S.ptitre||S.titre)}</h4><div class="rf">${esc(ref())}.</div><p><b>Ce qu’elle dit.</b> ${esc(texte())}</p>${faux()?`<p><b>Le nom.</b> ${esc(F.dit)}</p>`:''}<p><b>Ce qu’on en conclut.</b> ${esc(S.concl||conclu())}</p></div></div>`}
+/* ── les gestes ── */
+let avant=null,tm;const T=$('#fi-toast');
+const dit=(t,p)=>{avant=p;T.firstElementChild.textContent=t;T.hidden=false;clearTimeout(tm);tm=setTimeout(()=>T.hidden=true,6000)};
+T.lastElementChild.onclick=()=>{if(avant)S=avant;T.hidden=true;rendu()};
+$('#fi-show').innerHTML=[['img','L’image de la ligne'],['ref','La référence'],['txt','Ce qui est écrit'],['nom','L’écriture du nom'],['pis','Le compte des pistes'],['sauf','Les « sauf si »']].map(([k,t])=>`<label><input type="checkbox" data-show="${k}">${t}</label>`).join('');
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k||t.dataset.etk;
+ if(k){S[k]=t.value;if(k==='lu'){const i=$('#fi-et-lu');if(i&&i!==t)i.value=t.value;const j=$('#fi-lu');if(j!==t)j.value=t.value}rendu(false)}
+ else if(t.id==='fi-ptitre'){S.ptitre=t.value;rendu(false)}else if(t.id==='fi-concl'){S.concl=t.value;rendu(false)}
+ else if(t.id==='fi-no'){S.no=Math.max(1,Math.min(999,Math.round(+t.value)||1));rendu(false)}});
+document.addEventListener('change',e=>{const t=e.target,m=/^fi-(st|ou|fer|fig|typ)$/.exec(t.name||'');
+ if(m){S[m[1]]=t.value;if(m[1]==='fer')S.re={};if(m[1]==='st')S.concl='';rendu()}else if(t.id==='fi-sel'){S.st=t.value;S.concl='';rendu()}else if(t.id==='fi-nst'){S.nst=t.value;rendu()}else if(t.dataset.show){S.show[t.dataset.show]=t.checked?1:0;rendu()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=copy(S),nom=k=>FERME.find(x=>x[0]===k)[1];
+ if(b.dataset.re){S.re[b.dataset.re]=1;rendu();dit(`« ${nom(b.dataset.re)} » est de nouveau à faire.`,p)}
+ else if(b.dataset.fe){if(S.fer==='prop')S.re[b.dataset.fe]=2;else delete S.re[b.dataset.fe];rendu();dit(`« ${nom(b.dataset.fe)} » est fermée.`,p)}
+ else if(b.dataset.ga){S.re[b.dataset.ga]=1;rendu();dit(`« ${nom(b.dataset.ga)} » reste à faire.`,p)}
+ else if(b.id==='fi-var'){S.rg=!S.rg;rendu();dit(S.rg?`« ${S.lu} » est rangé dans ses variantes.`:`« ${S.lu} » est retiré de ses variantes.`,p)}
+ else if(b.id==='fi-reset'){S=copy(DEF);rendu();dit('Tout est remis comme au départ.',p)}
+ else if(b.id==='fi-copie'){const t='La mort vue par le fisc : '+$('[name=fi-rep]:checked').value.toLowerCase()+'.',o=$('#fi-copie-t');Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>o.textContent=`Copié : « ${t} » Colle-le dans la conversation.`,()=>o.textContent=`À écrire dans la conversation : « ${t} »`)}});
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('#fi-reg').clientWidth>=760?1:0;if(w!==lw){lw=w;registre()}});ro.observe($('#fi-reg'));
+rendu();
+}</script>
