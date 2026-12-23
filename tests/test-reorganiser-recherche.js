@@ -112,7 +112,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
                 if (nVis() !== before) bad.push(`${where} : effacer ne remet pas tout (${nVis()} / ${before})`);
                 const now = [...list.querySelectorAll(rule.row)].filter(r => !r.hidden); if (now.length !== order0.length || now.some((r, i) => r !== order0[i])) bad.push(where + ' : ordre changé');
                 if (dump() !== saved) bad.push(where + ' : un réglage a été enregistré');
-                if (c.bar.scrollWidth > c.bar.clientWidth + 1) bad.push(where + ' : la case dépasse');
+                if (c.bar.scrollWidth > c.bar.clientWidth + 1) { const R = c.bar.getBoundingClientRect().right; bad.push(`${where} : la case dépasse (${c.bar.scrollWidth} / ${c.bar.clientWidth} : ${[...c.bar.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > R + 1).map(e => e.className || e.tagName).join(' ; ').slice(0, 120)})`); }
             }
             document.querySelectorAll('dialog.rs-win[open]').forEach(d => {
                 const inner = [d, ...d.querySelectorAll('*')].filter(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1 && e.clientHeight > 40 && !e.matches('textarea, select'); });

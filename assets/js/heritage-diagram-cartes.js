@@ -2279,6 +2279,7 @@
     const tplOk = x => { if (!x || typeof x !== 'object' || !/^[a-z0-9]{1,16}$/.test(String(x.id ?? ''))) return null; const z = zoomsOf({zooms: [x]})[0]; if (!z) return null; z.hide = false; return {id: String(x.id), ...zoomStore(z)}; };
     function zoomTemplates() { try { const j = JSON.parse(localStorage.getItem(ZT_KEY) || 'null'); return (Array.isArray(j?.list) ? j.list : []).map(tplOk).filter(Boolean).slice(0, ZT_MAX); } catch (_) { return []; } }
     function writeZoomTemplates(list) { try { localStorage.setItem(ZT_KEY, JSON.stringify({v: 1, list: list.map(tplOk).filter(Boolean).slice(0, ZT_MAX)})); return true; } catch (_) { return false; } }
+    const backZoomTemplates = (from, to) => { const U = window.LCNDA_UI; writeZoomTemplates(U?.undoOnly ? U.undoOnly(zoomTemplates(), from, to) : to); }; // ↶ ce modèle-là seulement : ceux gardés ou retirés depuis restent
 
     /* ═════════ 🔍 ⚙️ Personnaliser → Zooms et îles (carte colorée par zones) ═════════
      * La liste des zooms (titre, taille, position, trait, cadre ; retirer), en ajouter un (nom d'un lieu dans la case de recherche des zones,
@@ -2418,15 +2419,15 @@
                     if (on) A()?.toast?.(i18n('Trace la nouvelle zone de « {name} » sur la grande carte : appuie, glisse, lâche.', {name: zoomTitle(cur)})); return; }
                 if (D.dziTplSave !== undefined) { // ☆ le zoom tel qu'on le voit : sa zone, la taille et la place de son cadre (en fraction de la carte), son titre, son style
                     const z = {...zoomStore(cur)}; if (dz) freezeZoom(z, dz, true); delete z.hide; const m = tplOk({...z, t: zoomTitle(cur), id: Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6)}); if (!m) return;
-                    const before = zoomTemplates(); if (!writeZoomTemplates([...before, m].slice(-ZT_MAX))) return A()?.toast?.(i18n('Modèle non enregistré (plus de place).'));
+                    const before = zoomTemplates(); if (!writeZoomTemplates([...before, m].slice(-ZT_MAX))) return A()?.toast?.(i18n('Modèle non enregistré (plus de place).')); const now = zoomTemplates();
                     repaint(); refocus(i, '[data-dzi-tpl-save]');
-                    return A()?.undoToast?.(i18n('Modèle enregistré : {name}', {name: zoomTitle(m)}), {undo: () => { writeZoomTemplates(before); repaint(); }}); }
+                    return A()?.undoToast?.(i18n('Modèle enregistré : {name}', {name: zoomTitle(m)}), {undo: () => { backZoomTemplates(now, before); repaint(); }}); }
             }
             const tu = e.target.closest?.('[data-dzi-tpl-use]'); if (tu && el.contains(tu)) { const m = zoomTemplates().find(x => x.id === tu.dataset.dziTplUse); if (!m) return;
                 const {id, t: tt, b, k, ...more} = m; return addZoom(api, b.slice(), tt || zoomTitle(m), k || '', more); }
             const td = e.target.closest?.('[data-dzi-tpl-del]'); if (td && el.contains(td)) { const before = zoomTemplates(), m = before.find(x => x.id === td.dataset.dziTplDel); if (!m) return;
-                writeZoomTemplates(before.filter(x => x !== m)); repaint();
-                return A()?.undoToast?.(i18n('Modèle supprimé : {name}', {name: zoomTitle(m)}), {undo: () => { writeZoomTemplates(before); repaint(); }}); }
+                writeZoomTemplates(before.filter(x => x !== m)); repaint(); const now = zoomTemplates();
+                return A()?.undoToast?.(i18n('Modèle supprimé : {name}', {name: zoomTitle(m)}), {undo: () => { backZoomTemplates(now, before); repaint(); }}); }
             const mv = e.target.closest?.('[data-dzi-up],[data-dzi-down]');
             if (mv && el.contains(mv)) { const keys = [...el.querySelectorAll('[data-dzi-key]')].map(x => x.dataset.dziKey), k = mv.dataset.dziUp ?? mv.dataset.dziDown, i = keys.indexOf(k), j = i + (mv.dataset.dziUp !== undefined ? -1 : 1);
                 if (i < 0 || j < 0 || j >= keys.length) return; [keys[i], keys[j]] = [keys[j], keys[i]];

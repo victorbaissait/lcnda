@@ -1809,8 +1809,9 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=22" defer></script>
-<script src="assets/js/heritage-diagrams-render.js?v=18" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=72" defer></script>
+<script src="assets/js/app-refaire-core.js?v=1" defer></script><!-- 🎨 Refaire le dessin : le moteur des retouches gardées dans un diagramme (l’écran : heritage-diagram-refaire.js, à la demande) -->
+<script src="assets/js/heritage-diagrams-render.js?v=19" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=73" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=14" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=15" defer></script>
 <script src="assets/js/heritage-diagram-source.js?v=4" defer></script><!-- 🎯 Qui, les années, ce qui est compté : seulement dans « Partir des données » ; ＋ plusieurs données par type -->

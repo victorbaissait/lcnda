@@ -512,7 +512,7 @@ function museum_upload(PDO $pdo, ?array $file, array $post): never
     $table = $target === 'museum_music' ? 'museums' : (in_array($target, ['room_audio', 'room_music'], true) ? 'museum_rooms' : 'museum_items');
     $q = $table === 'museums' ? 'SELECT id FROM museums WHERE id=?' : ($table === 'museum_rooms' ? 'SELECT museum_id FROM museum_rooms WHERE id=?' : 'SELECT r.museum_id FROM museum_items i JOIN museum_rooms r ON r.id=i.room_id WHERE i.id=?');
     $s = $pdo->prepare($q); $s->execute([$id]);
-    $museumId = (int) $s->fetchColumn();
+    $museumId = (int) $s->fetchColumn(); $s->closeCursor(); // lecture fermée avant de ranger le fichier : si une autre fenêtre écrit pendant ce temps, l’enregistrement serait refusé (« base occupée »)
     if (!$museumId) { json_response(['error' => 'Salle ou œuvre introuvable.'], 404); }
     try { museum_writable($pdo, $museumId); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); }
     $name = bin2hex(random_bytes(10)) . '.' . $ext;
@@ -522,7 +522,7 @@ function museum_upload(PDO $pdo, ?array $file, array $post): never
     $rel = 'musee/' . $museumId . '/' . $name;
     if ($isMusic) {
         $st = $pdo->prepare("SELECT settings_json FROM {$table} WHERE id=?"); $st->execute([$id]);
-        $set = museum_settings((string) $st->fetchColumn()); $old = (string) ($set['music'] ?? ''); $set['music'] = $rel;
+        $set = museum_settings((string) $st->fetchColumn()); $st->closeCursor(); $old = (string) ($set['music'] ?? ''); $set['music'] = $rel;
         $pdo->prepare("UPDATE {$table} SET settings_json=? WHERE id=?")->execute([json_encode($set, JSON_UNESCAPED_UNICODE), $id]);
         museum_gc($pdo, [$old]);
     } elseif ($isAudio) {
@@ -530,7 +530,7 @@ function museum_upload(PDO $pdo, ?array $file, array $post): never
         $pdo->prepare("UPDATE {$table} SET audio_file=? WHERE id=?")->execute([$rel, $id]);
     } else {
         $old = $pdo->prepare('SELECT file FROM museum_items WHERE id=?'); $old->execute([$id]);
-        $o = (string) $old->fetchColumn();
+        $o = (string) $old->fetchColumn(); $old->closeCursor();
         $pdo->prepare('UPDATE museum_items SET file=?, media_id=NULL WHERE id=?')->execute([$rel, $id]);
         museum_gc($pdo, [$o]);
     }

@@ -1,0 +1,276 @@
+fr ¦ nb
+# 🌐 Poser une question dans 8 langues (lib/question_i18n.php) : la question récrite en français, la réponse dans la langue de l’app
+question lue en {lang} ¦ spørsmål lest på {lang}
+Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ». ¦ Jeg forsto ikke spørsmålet. Eksempler: «{a}», «{b}», «{c}».
+# les mots qui ont servi
+né le même jour (jour et mois) que {name} ¦ født samme dag (dag og måned) som {name}
+personne de référence introuvable (« moi » = la personne de départ de l’arbre) ¦ referansepersonen ble ikke funnet («meg» = startpersonen i treet)
+plusieurs fiches ¦ flere oppføringer
+parmi les ancêtres de la personne de départ ¦ blant startpersonens aner
+lieu : {x} ¦ sted: {x}
+{what} de « {name} » ¦ {what} til «{name}»
+{what} de {name} ¦ {what} til {name}
+{n} fiches portent ce nom : réponse pour celle-ci ¦ {n} oppføringer har dette navnet: svaret gjelder denne
+Plusieurs fiches ont le prénom « {word} » : laquelle ? Choisis-la ci-dessus (« Répondre pour celle-ci »), ou écris aussi le nom de famille. ¦ Flere oppføringer har fornavnet «{word}»: hvilken? Velg den ovenfor («Svar for denne»), eller skriv også etternavnet.
+1 fiche répond à la question. ¦ 1 oppføring passer til spørsmålet.
+{n} fiches répondent à la question. ¦ {n} oppføringer passer til spørsmålet.
+# frères et sœurs, réponses de parenté
+même mère : {name} ¦ samme mor: {name}
+même père : {name} ¦ samme far: {name}
+parent en commun : {name} ¦ felles forelder: {name}
+Mêmes parents : {list}. ¦ Samme foreldre: {list}.
+{n} demi-frère(s) ou demi-sœur(s) ¦ {n} halvsøsken
+Un seul parent connu, frère ou demi-frère ? {list}. ¦ Bare én kjent forelder, hel- eller halvsøsken? {list}.
+Non : ¦ Nei:
+{name} a {what} dans l’arbre, mais aucun ne répond aux autres critères de la question. ¦ {name} har {what} i treet, men ingen oppfyller de andre kriteriene i spørsmålet.
+Oui, {what}. ¦ Ja, {what}.
+Non : aucun {kin} connu dans l’arbre pour {name}. ¦ Nei: ingen opplysninger om {kin} for {name} i treet.
+{name} : {what}. ¦ {name}: {what}.
+Aucun {kin} connu dans l’arbre pour {name}. ¦ Ingen opplysninger om {kin} for {name} i treet.
+# les mots de parenté, au singulier et au pluriel (QUESTION_RELATIONS) : un|plusieurs
+=parenté|arrière-grands-parents ¦ oldeforelder|oldeforeldre
+=parenté|arrière-grands-pères ¦ oldefar|oldefedre
+=parenté|arrière-grands-mères ¦ oldemor|oldemødre
+=parenté|grands-parents paternels ¦ farfar eller farmor|farforeldre
+=parenté|grands-parents maternels ¦ morfar eller mormor|morforeldre
+=parenté|grands-pères paternels ¦ farfar|farfedre
+=parenté|grands-pères maternels ¦ morfar|morfedre
+=parenté|grands-mères paternelles ¦ farmor|farmødre
+=parenté|grands-mères maternelles ¦ mormor|mormødre
+=parenté|oncles paternels ¦ onkel på farssiden|onkler på farssiden
+=parenté|oncles maternels ¦ onkel på morssiden|onkler på morssiden
+=parenté|tantes paternelles ¦ tante på farssiden|tanter på farssiden
+=parenté|tantes maternelles ¦ tante på morssiden|tanter på morssiden
+=parenté|oncles et tantes ¦ onkel eller tante|onkler og tanter
+=parenté|neveux et nièces ¦ nevø eller niese|nevøer og nieser
+=parenté|beaux-parents ¦ svigerforelder|svigerforeldre
+=parenté|beaux-pères ¦ svigerfar|svigerfedre
+=parenté|belles-mères ¦ svigermor|svigermødre
+=parenté|beaux-frères et belles-sœurs ¦ svoger eller svigerinne|svogere og svigerinner
+=parenté|beaux-frères ¦ svoger|svogere
+=parenté|belles-sœurs ¦ svigerinne|svigerinner
+=parenté|belles-filles ¦ svigerdatter|svigerdøtre
+=parenté|beaux-fils ¦ svigersønn|svigersønner
+=parenté|parrains et marraines ¦ gudfar eller gudmor|gudfedre og gudmødre
+=parenté|arrière-petits-enfants ¦ oldebarn|oldebarn
+=parenté|arrière-petits-fils ¦ oldebarn (gutt)|oldebarn (gutter)
+=parenté|arrière-petites-filles ¦ oldebarn (jente)|oldebarn (jenter)
+=parenté|petits-enfants ¦ barnebarn|barnebarn
+=parenté|petits-fils ¦ barnebarn (gutt)|barnebarn (gutter)
+=parenté|petites-filles ¦ barnebarn (jente)|barnebarn (jenter)
+=parenté|grands-parents ¦ besteforelder|besteforeldre
+=parenté|grands-pères ¦ bestefar|bestefedre
+=parenté|grands-mères ¦ bestemor|bestemødre
+=parenté|descendants ¦ etterkommer|etterkommere
+=parenté|ancêtres ¦ ane|aner
+=parenté|enfants ¦ barn|barn
+=parenté|fils ¦ sønn|sønner
+=parenté|filles ¦ datter|døtre
+=parenté|parents ¦ forelder|foreldre
+=parenté|pères ¦ far|fedre
+=parenté|mères ¦ mor|mødre
+=parenté|demi-frères et demi-sœurs ¦ halvsøsken|halvsøsken
+=parenté|frères et sœurs ¦ søsken|søsken
+=parenté|demi-frères ¦ halvbror|halvbrødre
+=parenté|demi-sœurs ¦ halvsøster|halvsøstre
+=parenté|frères ¦ bror|brødre
+=parenté|sœurs ¦ søster|søstre
+=parenté|conjoints ¦ ektefelle|ektefeller
+=parenté|oncles ¦ onkel|onkler
+=parenté|tantes ¦ tante|tanter
+=parenté|neveux ¦ nevø|nevøer
+=parenté|nièces ¦ niese|nieser
+=parenté|gendres ¦ svigersønn|svigersønner
+=parenté|brus ¦ svigerdatter|svigerdøtre
+=parenté|parrains ¦ gudfar|gudfedre
+=parenté|marraines ¦ gudmor|gudmødre
+=parenté|filleuls ¦ gudbarn|gudbarn
+# un lien de sang (lib/question_i18n.php, qi_kin_label), sans article
+lien|père ou mère ¦ far eller mor
+lien|grand-père ou grand-mère ¦ bestefar eller bestemor
+lien|arrière-grand-père ou arrière-grand-mère ¦ oldefar eller oldemor
+lien|ancêtre à la {n}e génération ¦ ane i {n}. generasjon
+lien|fils ou fille ¦ sønn eller datter
+lien|petit-fils ou petite-fille ¦ barnebarn
+lien|arrière-petit-fils ou arrière-petite-fille ¦ oldebarn
+lien|descendant à la {n}e génération ¦ etterkommer i {n}. generasjon
+lien|frère ou sœur ¦ bror eller søster
+lien|oncle ou tante ¦ onkel eller tante
+lien|grand-oncle ou grand-tante ¦ grandonkel eller grandtante
+lien|neveu ou nièce ¦ nevø eller niese
+lien|petit-neveu ou petite-nièce ¦ grandnevø eller grandniese
+lien|cousin germain ou cousine germaine ¦ fetter eller kusine
+lien|cousin au {n}e degré ¦ fetter i {n}. ledd
+lien|cousine au {n}e degré ¦ kusine i {n}. ledd
+lien|cousin ou cousine au {n}e degré ¦ fetter eller kusine i {n}. ledd
+lien|la même personne ¦ samme person
+lien|demi- ¦ halv
+avec {n} génération(s) d’écart ¦ ({n} generasjon(er) forskjøvet)
+# lien entre deux personnes (lib/question_more.php)
+question|lien de parenté ¦ slektskap
+{x} est le conjoint de {y}. ¦ {x} er ektefelle til {y}.
+Par alliance : {x} est le conjoint de {o}, qui est {kin} de {y}. ¦ Ved giftermål: {x} er ektefelle til {o}, som er {kin} til {y}.
+Par alliance : {x} est {kin} de {o}, conjoint de {y}. ¦ Ved giftermål: {x} er {kin} til {o}, som er ektefelle til {y}.
+Par alliance : {x} est le conjoint de {ox}, qui est {kin} de {oy}, conjoint de {y}. ¦ Ved giftermål: {x} er ektefelle til {ox}, som er {kin} til {oy}, som igjen er ektefelle til {y}.
+Aucun ancêtre commun connu dans l’arbre entre {x} et {y}. ¦ Ingen kjent felles ane for {x} og {y} i treet.
+{kin} de {y} ¦ {kin} til {y}
+{x} est {kin} de {y}. ¦ {x} er {kin} til {y}.
+Ancêtre(s) commun(s) : {anc}. ¦ Felles aner: {anc}.
+question|Ancêtre(s) commun(s) ¦ Felles aner
+question|Degré (droit civil) ¦ Grad (sivilrett)
+question|Lien ¦ Slektskap
+question|Moyenne ¦ Gjennomsnitt
+question|Le plus ¦ Flest
+question|Fiches ¦ Oppføringer
+{name} : {n} cousin(s). ¦ Fettere og kusiner til {name}: {n}.
+Aucun cousin connu dans l’arbre pour {name}. ¦ Ingen kjent fetter eller kusine for {name} i treet.
+cousins de {name} ¦ fettere og kusiner til {name}
+# faits d’une personne
+Attention, dates incohérentes : le décès ({d}) est daté avant la naissance ({b}). Vérifie la fiche de {name}. ¦ Obs, motstridende datoer: dødsfallet ({d}) er datert før fødselen ({b}). Sjekk oppføringen til {name}.
+décès avant la naissance ¦ død før fødsel
+{name} aurait {age} aujourd’hui (décès en {y}). ¦ {name} ville ha vært {age} i dag (død i {y}).
+{name} aurait {age} aujourd’hui. ¦ {name} ville vært {age} i dag.
+{name} avait {age} à son mariage ({y}). ¦ {name} var {age} ved vielsen ({y}).
+{name} est mort(e) à {age}. ¦ {name} døde {age} gammel.
+{name} s’est marié(e) {when}. ¦ {name} giftet seg {when}.
+Pas de mariage daté pour {name}. ¦ Ingen datert vielse for {name}.
+{name} est né(e) à {place}{when}. ¦ {name} ble født i {place}{when}.
+{name} est mort(e) à {place}{when}. ¦ {name} døde i {place}{when}.
+{name} est né(e) {when}{place}. ¦ {name} ble født {when}{place}.
+{name} est mort(e) {when}{place}. ¦ {name} døde {when}{place}.
+Le lieu n’est pas connu pour {name}. ¦ Ikke noe kjent sted for {name}.
+La date n’est pas connue pour {name}. ¦ Ingen kjent dato for {name}.
+question|âge aujourd’hui ¦ alder i dag
+# époques, comptes, dates
+Plusieurs villes de ta base s’appellent « {w} » : laquelle ? Choisis-la ci-dessous. ¦ Flere steder i databasen din heter «{w}»: hvilket? Velg det nedenfor.
+question|plusieurs villes ¦ flere steder
+{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}). ¦ {n} person(er) var omkring {a} år i {y} (født omkring {b}).
+vivants pendant {x} ¦ i live under {x}
+vivants en {y} ¦ i live i {y}
+Dont {n} homme(s) en âge d’être mobilisés (18 à 45 ans) : à chercher dans les registres matricules et Mémoire des hommes. ¦ Av disse {n} mann/menn i vernepliktig alder (18 til 45 år): søk i de franske militærrullene (registres matricules) og på Mémoire des hommes.
+{n} personne(s) ont vécu {x}. ¦ {n} person(er) opplevde {x}.
+{n} personne(s) ont vécu en {y}. ¦ {n} person(er) levde i {y}.
+la Grande Guerre (1914-1918) ¦ første verdenskrig (1914-1918)
+la Seconde Guerre mondiale (1939-1945) ¦ andre verdenskrig (1939-1945)
+la guerre de 1870-1871 ¦ den fransk-tyske krigen 1870-1871
+la guerre d’Algérie (1954-1962) ¦ krigen i Algerie (1954-1962)
+la Révolution française (1789-1799) ¦ den franske revolusjon (1789-1799)
+le Premier Empire (1804-1815) ¦ det første franske keiserdømmet (1804-1815)
+la Commune de Paris (1871) ¦ Pariserkommunen (1871)
+la grippe espagnole (1918-1919) ¦ spanskesyken (1918-1919)
+la Belle Époque (1890-1914) ¦ Belle Époque (1890-1914)
+{n} animal(aux) dans la base. ¦ {n} dyr i databasen.
+{n} personne(s) dans la base. ¦ {n} person(er) i databasen.
+(sans compter {n} animal(aux)) ¦ ({n} dyr ikke medregnet)
+question|personnes dans la base ¦ personer i databasen
+question|animaux ¦ dyr
+question|Aucun animal dans la base. ¦ Ingen dyr i databasen.
+{n} personne(s) — {what} {when}. ¦ {n} person(er) — {what} {when}.
+avant {n} ans ¦ før {n} års alder
+à moins de {n} ans ¦ under {n} år
+après {n} ans ¦ etter {n} års alder
+à plus de {n} ans ¦ over {n} år
+# records, moyennes, les plus fréquents
+question|plus longue vie ¦ lengste liv
+question|mort le plus jeune ¦ døde yngst
+question|familles les plus nombreuses ¦ familier med flest barn
+question|plus grand écart d’âge entre époux ¦ største aldersforskjell mellom ektefeller
+question|mariés les plus âgés ¦ eldst ved vielsen
+question|mariés les plus jeunes ¦ yngst ved vielsen
+question|les plus anciens ¦ de eldste
+question|nombre moyen d’enfants par couple ¦ gjennomsnittlig antall barn per par
+âge moyen au premier mariage ¦ gjennomsnittsalder ved første vielse
+âge moyen à la naissance du premier enfant ¦ gjennomsnittsalder ved det første barnets fødsel
+(adultes) ¦ (voksne)
+{who} a vécu le plus longtemps : {age}. ¦ {who} levde lengst: {age}.
+{who} : {n} enfant(s). ¦ {who}: {n} barn.
+{a} et {b} (mariés en {y}) ¦ {a} og {b} (gift i {y})
+{x} d’écart ¦ {x}s forskjell
+{who}, né(e) en {y}. ¦ {who}, født i {y}.
+{avg} ans (médiane {med}, sur {n}) ¦ {avg} år (median {med}, av {n})
+En moyenne {avg} enfants par couple (sur {n} couples avec enfants ; de {min} à {max}). ¦ I gjennomsnitt {avg} barn per par ({n} par med barn; fra {min} til {max}).
+{what} : {avg} ans ¦ {what}: {avg} år
+(hommes {m}, femmes {f}) ¦ (menn {m}, kvinner {f})
+La mortalité des enfants fait beaucoup baisser cette moyenne : demande « âge moyen au décès des adultes ». ¦ Barnedødeligheten trekker gjennomsnittet mye ned: spør «voksnes gjennomsnittsalder ved død».
+{what} : en tête, « {k} » ({n} fois sur {tot}), puis {rest}. ¦ {what}: øverst «{k}» ({n} ganger av {tot}), deretter {rest}.
+prénoms les plus fréquents ¦ vanligste fornavn
+noms les plus fréquents ¦ vanligste etternavn
+métiers les plus fréquents ¦ vanligste yrker
+mois des naissances ¦ fødsler per måned
+mois des décès ¦ dødsfall per måned
+mois des mariages ¦ vielser per måned
+saisons des naissances ¦ fødsler per årstid
+saisons des décès ¦ dødsfall per årstid
+saisons des mariages ¦ vielser per årstid
+lieux de naissance les plus fréquents ¦ vanligste fødesteder
+lieux de décès les plus fréquents ¦ vanligste dødssteder
+question|Aucune fiche avec une naissance et un décès datés. ¦ Ingen oppføring med både datert fødsel og datert dødsfall.
+question|Pas assez de dates (naissance et mariage). ¦ For få datoer (fødsel og vielse).
+question|Pas assez de dates pour calculer. ¦ For få datoer til å regne det ut.
+question|Pas de données. ¦ Ingen data.
+question|C’est la même personne. ¦ Det er samme person.
+question|ancêtres trouvés par génération ¦ aner funnet per generasjon
+Génération {g} — {name} ¦ Generasjon {g} — {name}
+arrière-arrière-grands-parents ¦ tippoldeforeldre
+{n} ancêtres possibles ¦ {n} mulige aner
+la personne de départ ({name}) ¦ startpersonen ({name})
+ancêtres de {name} ¦ aner til {name}
+pour la personne de départ : {name} ¦ for startpersonen: {name}
+{who} : {n} ancêtre(s) connu(s) sur {g} génération(s) ¦ {who}: {n} kjent(e) ane(r) over {g} generasjon(er)
+{n} place(s) occupée(s) par un même ancêtre : implexe ¦ {n} plass(er) med samme ane: anetap
+sans implexe ¦ ingen anetap
+Aucun ancêtre connu pour {who}. ¦ Ingen kjent ane for {who}.
+{n} personne(s). ¦ {n} person(er).
+question|date impossible ¦ umulig dato
+question|dates incohérentes ¦ motstridende datoer
+décès ou inhumation ¦ død eller begravelse
+# l’écran « Poser une question » (assets/js/heritage-links.js)
+Sans Internet, en français ou dans une autre langue (English, español, Deutsch, italiano, português, polski, Nederlands) : l’app comprend les formules courantes (métier, lieu, avant / après / entre / siècle, prénom, nom, naissance, mariage, décès, « ancêtres », « le même jour que moi », et la parenté d’une fiche : « Jean Dupont a-t-il eu des enfants ? », « les petites-filles de Marie Durand », parents, frères et sœurs, conjoints, descendants). ¦ Uten internett, på norsk eller et annet språk (français, English, español, Deutsch, italiano, português, polski, Nederlands): appen forstår vanlige formuleringer (yrke, sted, før / etter / mellom / århundre, fornavn, etternavn, fødsel, vielse, død, «aner», «samme dag som meg» og slektskapet i en oppføring: «Fikk Jean Dupont barn?», «barnebarna til Marie Durand», foreldre, søsken, ektefeller, etterkommere).
+Écris ta question comme tu la dirais, en français ou dans une autre langue (English, español, Deutsch, italiano, português, polski, Nederlands) : l’app cherche dans toute la base, sans Internet. ¦ Skriv spørsmålet slik du ville sagt det, på norsk eller et annet språk (français, English, español, Deutsch, italiano, português, polski, Nederlands): appen søker i hele databasen, uten internett.
+# le siècle écrit comme dans chaque langue ({x} : 18th, XVIII, 18., 18e)
+nés au {x} siècle ¦ født på {x}
+nées au {x} siècle ¦ født på {x}
+au {n}e siècle ¦ i det {n}. århundre
+# la FAQ, quand aucune réponse ne vient (assets/js/heritage-more.js)
+Pas de réponse avec ces mots : essaie d’autres mots (« photo », « sauvegarde », « arbre »…). Pour une question sur ta généalogie elle-même (« Qui était boulanger à Lille ? »), va dans Recherche → « Poser une question ». ¦ Ingen svar med disse ordene: prøv andre ord («bilde», «sikkerhetskopi», «tre»…). Har du et spørsmål om selve slektsforskningen («Hvem var baker i Lille?»), gå til Forskning → «Still et spørsmål».
+# des textes du même moteur dont la clé est dans un autre fichier français, pas encore traduits dans cette langue
+le {date} ¦ {date}
+en {y} ¦ i {y}
+après {y} ¦ etter {y}
+{a} ans en {y} ¦ {a} år i {y}
+âge au décès : {x} ¦ alder ved død: {x}
+{n} enfant(s) ¦ {n} barn
+⚖️ Recherche d’héritiers ¦ ⚖️ Søk etter arvinger
+métier : {x} ¦ yrke: {x}
+prénom : {x} ¦ fornavn: {x}
+nom : {x} ¦ etternavn: {x}
+naissance ou baptême ¦ fødsel eller dåp
+âge moyen au décès ¦ gjennomsnittsalder ved død
+Aucune personne. ¦ Ingen personer.
+la personne de départ ¦ startpersonen
+vivants ¦ levende
+descendants ¦ etterkommere
+conjoints ¦ ektefeller
+petits-enfants ¦ barnebarn
+frères et sœurs ¦ søsken
+printemps ¦ vår
+été ¦ sommer
+automne ¦ høst
+hiver ¦ vinter
+# les langues (« spørsmål lest på polsk »)
+anglais ¦ engelsk
+espagnol ¦ spansk
+allemand ¦ tysk
+italien ¦ italiensk
+portugais ¦ portugisisk
+polonais ¦ polsk
+roumain ¦ rumensk
+tchèque ¦ tsjekkisk
+hongrois ¦ ungarsk
+ukrainien ¦ ukrainsk
+serbe ¦ serbisk
+slovène ¦ slovensk
+norvégien ¦ norsk
+suédois ¦ svensk
+danois ¦ dansk
+finnois ¦ finsk

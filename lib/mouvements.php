@@ -103,10 +103,11 @@ function mouvements_place_key(array $pl): array
 /** le lieu correspond-il à « de » ou « vers » ? → 3 (ville), 2 (département), 1 (pays), 0 (non) */
 function mouvements_hit(array $where, array $k): int
 {
-    foreach ($where['villes'] ?? [] as $v) { $f = world_fold((string) $v); if ($f !== '' && ($k['ville'] === $f || str_starts_with($k['ville'], $f . ' '))) { return 3; } }
+    static $fold = []; // les mêmes noms reviennent pour chaque lieu
+    foreach ($where['villes'] ?? [] as $v) { $f = $fold[$v] ??= world_fold((string) $v); if ($f !== '' && ($k['ville'] === $f || str_starts_with($k['ville'], $f . ' '))) { return 3; } }
     foreach ($where['dep'] ?? [] as $d) { if ($k['dep'] !== '' && strtoupper((string) $d) === $k['dep']) { return 2; } }
     $alias = ['usa' => 'etats unis', 'united states' => 'etats unis', 'quebec' => 'canada', 'angleterre' => 'royaume uni', 'la reunion' => 'reunion', 'saint domingue' => 'haiti', 'prusse' => 'allemagne'];
-    foreach ($where['pays'] ?? [] as $p) { $f = world_fold((string) $p); $f = $alias[$f] ?? $f; if ($f === $k['pays']) { return 1; } }
+    foreach ($where['pays'] ?? [] as $p) { $f = $fold[$p] ??= world_fold((string) $p); $f = $alias[$f] ?? $f; if ($f === $k['pays']) { return 1; } }
     return 0;
 }
 
@@ -120,11 +121,11 @@ function mouvements_tracks(PDO $pdo, array $only = []): array
               UNION ALL SELECT f.partner1_id, t.gedcom_tag, e.year, e.date_text, e.place_id FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN families f ON f.id=e.family_id WHERE e.place_id IS NOT NULL AND f.partner1_id IS NOT NULL
               UNION ALL SELECT f.partner2_id, t.gedcom_tag, e.year, e.date_text, e.place_id FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN families f ON f.id=e.family_id WHERE e.place_id IS NOT NULL AND f.partner2_id IS NOT NULL
             ) x JOIN places pl ON pl.id=x.place_id WHERE 1=1$w";
-    $out = [];
-    foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC) as $r) {
+    $out = []; $keys = [];
+    foreach ($pdo->query($sql, PDO::FETCH_ASSOC) as $r) {
         $y = world_year($r['date_text'], $r['year']); if (!$y) { continue; }
         $pl = $r; $pl['id'] = $r['place_id'] ?? $r['id'];
-        $out[(int) $r['pid']][] = [$y, (string) $r['tag'], mouvements_place_key($pl)];
+        $out[(int) $r['pid']][] = [$y, (string) $r['tag'], $keys[$pl['id']] ??= mouvements_place_key($pl)];
     }
     $rank = ['BIRT' => 0, 'CHR' => 1, 'BAPM' => 1];
     foreach ($out as &$t) { usort($t, static fn($a, $b) => [$a[0], $rank[$a[1]] ?? 5] <=> [$b[0], $rank[$b[1]] ?? 5]); }
@@ -179,11 +180,18 @@ function mouvements_list(PDO $pdo, array $q = []): array
         foreach ($pdo->query('SELECT id, first_name, last_name, gender FROM persons WHERE id IN (' . implode(',', array_keys($tracks)) . ')')->fetchAll(PDO::FETCH_ASSOC) as $p) { $names[(int) $p['id']] = $p; }
     }
     $withNon = !empty($q['non']) && (string) $q['non'] !== '0';
+    // qui est passé par chaque lieu : un mouvement ne regarde que ceux qui ont un lieu de départ ET un lieu d'arrivée
+    $places = []; $went = [];
+    foreach ($tracks as $pid => $t) { foreach ($t as [, , $k]) { $places[$k['id']] = $k; $went[$k['id']][$pid] = true; } }
     $rows = []; $people = [];
     foreach ($all as $m) {
-        $who = [];
+        $who = []; $left = []; $came = [];
+        foreach ($places as $id => $k) {
+            if (mouvements_hit($m['de'], $k)) { $left += $went[$id]; }
+            if (mouvements_hit($m['vers'], $k)) { $came += $went[$id]; }
+        }
         foreach ($tracks as $pid => $t) {
-            if (!isset($names[$pid])) { continue; }
+            if (!isset($left[$pid], $came[$pid], $names[$pid])) { continue; }
             $r = mouvements_match($t, $m); if (!$r) { continue; }
             $v = $marks[$pid . '|' . $m['id']] ?? '';
             if ($v === 'non' && !$withNon) { continue; }

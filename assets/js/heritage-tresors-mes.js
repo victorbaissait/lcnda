@@ -590,12 +590,11 @@
      *  qui seraient venus d'un trésor de l'app posé tel quel deviennent « Personne vivante », leurs portraits disparaissent */
     function scrub(root, ctx) {
         const hid = ctx.tr.people.filter(p => p.living || p.priv || p.sh); if (!hid.length) return;
-        const names = [...new Set(hid.flatMap(p => [ctx.T.name(p), [p.first, p.last].filter(Boolean).join(' '), [p.last, p.first].filter(Boolean).join(' ')]).filter(n => n && n.length > 3))].sort((a, b) => b.length - a.length); // « VALOMBRE Catherine » aussi
-        const re = names.length ? new RegExp(names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi') : null;
+        const who = i18n('Personne vivante'), names = window.LCNDA_NOMS_DATES.peopleScrubber(hid.map(p => ({first: p.first, last: p.last, name: ctx.T.name(p)})), ctx.tr.people.filter(p => !(p.living || p.priv || p.sh))); // « VALOMBRE Catherine », « Helene Durand » aussi
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
-        if (re) nodes.forEach(n => { if (re.test(n.nodeValue)) { re.lastIndex = 0; n.nodeValue = n.nodeValue.replace(re, i18n('Personne vivante')); } re.lastIndex = 0; });
+        nodes.forEach(n => { if (names.has(n.nodeValue)) n.nodeValue = names.scrub(n.nodeValue, who); });
         // les attributs aussi (alt, title, aria-label, data-… d'un trésor de l'app posé tel quel) : ils partent dans l'export HTML
-        if (re) root.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { if (a.name === 'src' || a.name === 'href' || a.name === 'class' || a.name === 'style') return; re.lastIndex = 0; if (re.test(a.value)) { re.lastIndex = 0; el.setAttribute(a.name, a.value.replace(re, i18n('Personne vivante'))); } re.lastIndex = 0; }));
+        root.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { if (a.name === 'src' || a.name === 'href' || a.name === 'class' || a.name === 'style') return; if (names.has(a.value)) el.setAttribute(a.name, names.scrub(a.value, who)); }));
         const pics = new Set(hid.map(p => p.portrait).filter(Boolean).map(f => `media/${encodeURIComponent(f)}`));
         root.querySelectorAll('img').forEach(img => { if (pics.has(img.getAttribute('src'))) img.remove(); });
         root.querySelectorAll('[data-h-person]').forEach(b => { const q = ctx.tr.byId.get(Number(b.dataset.hPerson)); if (q && (q.living || q.priv || q.sh)) b.replaceWith(document.createTextNode(i18n('Personne vivante'))); });

@@ -190,7 +190,7 @@ function lot_item(PDO $pdo, ?array $file, array $post): array
     $media = null;
     if ($id) {
         $s = $pdo->prepare('SELECT * FROM media WHERE id=?'); $s->execute([$id]);
-        $media = $s->fetch() ?: null;
+        $media = $s->fetch() ?: null; $s->closeCursor(); // lecture fermée avant de ranger le fichier : si une autre fenêtre écrit pendant ce temps, l’enregistrement serait refusé (« base occupée »)
         if (!$media) { throw new LcndaBadInput('Média introuvable (il a peut-être été supprimé entre-temps).'); }
     }
     if (in_array($mode, ['version', 'meta'], true) && !$media) { throw new LcndaBadInput('Ce fichier n’est pas encore dans les médias.'); }

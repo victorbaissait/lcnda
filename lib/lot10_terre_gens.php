@@ -175,11 +175,11 @@ function l10t_person(PDO $pdo, array $q): array
         $r = $pdo->prepare('SELECT id, first_name, last_name, gender, is_private, living_status FROM persons WHERE id=?'); $r->execute([$sid]); $r = $r->fetch(PDO::FETCH_ASSOC); if (!$r) { continue; }
         $hidden = (int) $r['is_private'] === 1 && $kiosk;
         [$spl, $sev] = $collect($sid);
-        $spouses[] = ['id' => $sid, 'first' => $hidden ? '' : trim((string) $r['first_name']), 'gender' => (string) $r['gender'], 'private' => (int) $r['is_private'] === 1, 'living' => (string) $r['living_status'] === 'living',
+        $spouses[] = ['id' => $sid, 'first' => $hidden ? '' : trim((string) $r['first_name']), 'gender' => (string) $r['gender'], 'private' => (int) $r['is_private'] === 1, 'living' => (string) $r['living_status'] === 'living' || envoi_fiche($pdo, $sid) === 'living',
             'places' => (object) $spl, 'events' => array_values(array_filter($sev, static fn($e) => !$e['family']))];
     }
     return ['ok' => true, 'id' => $pid, 'first' => ($private && $kiosk) ? '' : trim((string) $p['first_name']), 'last' => trim((string) $p['last_name']), 'gender' => (string) ($p['gender'] ?? ''),
-        'kind' => (string) ($p['kind'] ?? 'human'), 'living' => $living, 'private' => $private, 'online' => !$living && !$private,
+        'kind' => (string) ($p['kind'] ?? 'human'), 'living' => $living, 'private' => $private, 'online' => envoi_fiche($pdo, $pid) === '',
         'places' => (object) $places, 'events' => $events, 'jobs' => array_values(array_unique($jobs)), 'spouses' => $spouses];
 }
 

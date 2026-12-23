@@ -475,7 +475,7 @@
         // Enregistrement au fil de la frappe
         const saved = body.querySelector('[data-rc-saved]');
         let timer = 0, pending = {};
-        const flush = async () => { const data = pending; pending = {}; if (!Object.keys(data).length) return; try { await post('save_recueil_page', {id: p.id, ...data}); Object.assign(p, data); saved.textContent = '✓ enregistré'; } catch (e) { saved.textContent = ''; toast(e.message, 'error'); } };
+        const flush = async () => { const data = pending; pending = {}; if (!Object.keys(data).length) return; try { await post('save_recueil_page', {id: p.id, ...data}); Object.assign(p, data); saved.textContent = '✓ enregistré'; } catch (e) { pending = {...data, ...pending}; saved.textContent = ''; toast(e.message, 'error'); } }; // raté : gardé pour le prochain enregistrement
         body.querySelectorAll('[data-rc-field]').forEach(el => el.addEventListener('input', () => { pending[el.dataset.rcField] = el.value; saved.textContent = '…'; clearTimeout(timer); timer = setTimeout(flush, 700); }));
         body.querySelectorAll('[data-rc-field]').forEach(el => el.addEventListener('blur', () => { clearTimeout(timer); flush(); }));
         body.querySelector('[data-rc-usemedia]')?.addEventListener('click', () => { const t = body.querySelector('[data-rc-field=transcription]'); t.value = cur.media_transcription; t.dispatchEvent(new Event('input')); });
@@ -555,7 +555,7 @@
                 await post('save_recueil_page', {id: p.id, table: t}); p.table = t; saved.textContent = '✓ enregistré';
                 // la note du rattachement suit le texte de la ligne
                 for (const r of t.rows) if (r.person?.link) { const note = rowNote(t, r); if (r._note !== note) { r._note = note; await post('save_recueil_link', {id: r.person.link, recueil_id: D.recueil.id, entity_type: 'person', entity_key: String(r.person.id), page_from: p.id, page_to: p.id, note}).catch(() => {}); } }
-            } catch (e) { saved.textContent = '⚠ ' + e.message; }
+            } catch (e) { saved.textContent = '⚠ ' + e.message; if (!saved.isConnected) toast(e.message, 'error'); }
         };
         const start = t => {
             t.rows.forEach(r => { if (r.person) r._note = rowNote(t, r); });

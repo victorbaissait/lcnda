@@ -209,7 +209,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
                         const d = new Date(); d.setFullYear(d.getFullYear() + 1);
                         try { const rr = await post('save_standalone_reminder', {title: T('🕊 Refaire le paquet de ma généalogie'), notes: T('Réglages → 🕊 Transmettre ma généalogie.'), reminder_mode: 'on', reminder_due_at: d.toISOString().slice(0, 10), reminder_category: 'autre'}); remId = Number(rr?.id || rr?.result?.id || 0); } catch (_) {}
                     }
-                    undoToast(cur.reminder ? T('🕊 Paquet noté, rappel dans un an.') : T('🕊 Paquet noté.'), {icon: '🕊', undo: async () => { await post('transm_done', {undo: before}); if (remId) { try { await post('delete_standalone_reminder', {id: remId}); } catch (_) {} } ext.maintenance.transmettre(++S().workspaceToken); }});
+                    undoToast(cur.reminder ? T('🕊 Paquet noté, rappel dans un an.') : T('🕊 Paquet noté.'), {icon: '🕊', undo: async () => { await post('transm_done', {undo: before}); if (remId) { try { await post('delete_standalone_reminder', {id: remId}); } catch (_) {} } if (S().module === 'maintenance' && S().maintenanceTab === 'transmettre') ext.maintenance.transmettre(++S().workspaceToken); }});
                     ext.maintenance.transmettre(++S().workspaceToken);
                 } catch (err) { toast(err.message, 'error'); }
             }

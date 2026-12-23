@@ -77,6 +77,7 @@
         render();
         return true;
     }
+    const here = () => !!ws?.querySelector?.('.atn'); // l'atelier est encore à l'écran : un « ↶ Annuler » cliqué plus tard ne se dessine pas sur la page qu'on lit
     function leave() { stopPlay(); solver?.stop?.(true); ac?.abort(); ac = null; }
     function backToGame() { leave(); ed = null; J()?.renderSetup?.(ws, ctx, 'cartons'); }
     function stopPlay() { if (playStop) { const f = playStop; playStop = null; f(); } }
@@ -543,7 +544,7 @@
         if (st.list.length >= MAX_LEVELS) { toast(T('{n} niveaux au plus : supprimes-en un pour en garder un autre.', {n: MAX_LEVELS}), 'error'); return; }
         const n = {...JSON.parse(JSON.stringify(lv)), uid: newUid(), name: M().cleanName(T('{name} (copie)', {name: lv.name})), recs: [], made: new Date().toISOString().slice(0, 10)};
         const at = st.list.indexOf(lv); st.list.splice(at + 1, 0, n);
-        if (persist()) { render(); A().undoToast ? A().undoToast(T('« {name} » est dupliqué.', {name: lv.name}), {undo: () => { st.list = st.list.filter(x => x.uid !== n.uid); persist(); if (view === 'mes') render(); }}) : toast(T('« {name} » est dupliqué.', {name: lv.name})); }
+        if (persist()) { render(); A().undoToast ? A().undoToast(T('« {name} » est dupliqué.', {name: lv.name}), {undo: () => { st.list = st.list.filter(x => x.uid !== n.uid); persist(); if (view === 'mes' && here()) render(); }}) : toast(T('« {name} » est dupliqué.', {name: lv.name})); }
     }
     function del(lv) {
         const at = st.list.indexOf(lv); if (at < 0) return;
@@ -551,8 +552,8 @@
         if (!persist()) return;
         render();
         const msg = T('« {name} » est supprimé.', {name: lv.name});
-        const back = () => { if (byUid(lv.uid)) return {already: true}; st.list.splice(Math.min(at, st.list.length), 0, lv); persist(); if (view === 'mes') render(); return null; };
-        A().undoToast ? A().undoToast(msg, {undo: back, redo: () => { st.list = st.list.filter(x => x.uid !== lv.uid); persist(); if (view === 'mes') render(); }}) : toast(msg);
+        const back = () => { if (byUid(lv.uid)) return {already: true}; st.list.splice(Math.min(at, st.list.length), 0, lv); persist(); if (view === 'mes' && here()) render(); return null; };
+        A().undoToast ? A().undoToast(msg, {undo: back, redo: () => { st.list = st.list.filter(x => x.uid !== lv.uid); persist(); if (view === 'mes' && here()) render(); }}) : toast(msg);
     }
     async function copyText(t) {
         if (EXT().outilsB?.copy) return EXT().outilsB.copy(t);
@@ -594,7 +595,7 @@
             ...(full ? [`<li class="is-bad">✗ ${esc(T('{n} niveaux au plus : supprimes-en un pour en garder un autre.', {n: MAX_LEVELS}))}</li>`] : []),
             ...(refused || []).map(r => `<li class="is-bad">✗ ${esc(T('Refusé : {err}', {err: T(r.err, r.v ? {err: T(r.v.err, r.vv)} : undefined)}))}</li>`)];
         if (ul) ul.innerHTML = lines.join('');
-        if (added.length && A().undoToast) A().undoToast(T('Niveaux ajoutés : {n}', {n: added.length}), {undo: () => { const ids = new Set(added.map(l => l.uid)); st.list = st.list.filter(l => !ids.has(l.uid)); persist(); if (view === 'mes') render(); }});
+        if (added.length && A().undoToast) A().undoToast(T('Niveaux ajoutés : {n}', {n: added.length}), {undo: () => { const ids = new Set(added.map(l => l.uid)); st.list = st.list.filter(l => !ids.has(l.uid)); persist(); if (view === 'mes' && here()) render(); }});
     }
     /* ── ⤓ le fichier, 🖨 l'impression ── */
     function exportFile(list) {

@@ -428,7 +428,7 @@ function tr_person_data(PDO $pdo, int $pid): array
         if (in_array($tag, ['EDUC', 'GRAD'], true)) { $edu = true; if ($k !== null) { $places[$k]['edu'] = true; } }
     }
     return ['id' => $pid, 'first' => trim((string) $p['first_name']), 'last' => trim((string) $p['last_name']), 'gender' => (string) ($p['gender'] ?? ''), 'kind' => (string) ($p['kind'] ?? 'human'),
-        'private' => (int) ($p['is_private'] ?? 0) === 1 || (string) ($p['living_status'] ?? '') === 'living', 'jobs' => $jobs, 'edu' => $edu, 'places' => array_values($places)];
+        'private' => envoi_fiche($pdo, $pid) !== '', 'jobs' => $jobs, 'edu' => $edu, 'places' => array_values($places)];
 }
 /** un métier écrit → ce qu'il touche : ['aoc' => [sortes], 'farm' => espèce ('' = toutes), 'school' => bool] */
 function tr_job_topics(string $job): array

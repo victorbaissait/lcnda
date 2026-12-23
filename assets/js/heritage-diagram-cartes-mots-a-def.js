@@ -24,7 +24,6 @@
     /** les huit polices de la maquette, puis toute la liste de l'app */
     const police = d => { const o = C('pol', 'Police', 'select', {def: d}); Object.defineProperty(o, 'choices', {enumerable: true, get: () => { const own = enTete(POLICES, d); try { const L = root.LCNDA_FONTS?.LIST; if (Array.isArray(L)) return [...own, ...L.filter(x => Array.isArray(x) && x[0]).slice(0, 200).map(x => [String(x[0]), String(x[1])])]; } catch (_) {} return own; }}); return o; };
     const titre = (k, t, when) => C('t_' + k, '', 'html', {src: false, ...(when ? {when} : {}), html: () => `<h5 class="h-dg-opth">${esc(i18n(t))}</h5>`});
-    const conseil = (k, plus, moins) => C('c_' + k, '', 'html', {src: false, html: () => `<small class="ui-hint">✓ ${esc(i18n(plus))} · ✗ ${esc(i18n(moins))}</small>`});
     const ADV = C('adv', '⚙️ Réglages avancés ▸', 'check', {def: false, src: false});
     const avances = list => [ADV, ...list.map(x => { const o = {...x, when: s => !!s.o?.adv && (!x.when || x.when(s))}, c = Object.getOwnPropertyDescriptor(x, 'choices'); if (c?.get) Object.defineProperty(o, 'choices', c); return o; })];
     const PREMIERS = ['map', 'country', 'cmw', 'level', 'frame', 'frameZone', 'view'], JAMAIS = ['idf', 'parentLines', 'sea', 'seaColor'];
@@ -76,21 +75,21 @@
         Object.entries(D).forEach(([zone, [n, a0, q, s]]) => { for (let i = 0; i < n; i++) { const y = i ? Math.round(a0 + (1920 - a0) * (.03 + .97 * Math.sqrt(R()))) : a0, e = y < 1740 ? 0 : y < 1845 ? 1 : 2, f = (s + e * 3) % 6; out.push({zone, annee: y, nom: i && R() > .62 ? N[R() * 4 | 0] : N[+q[e]], prenom: i && R() > .45 ? P[e][R() * 6 | 0] : P[e][f], metier: i && R() > .55 ? AUT[R() * 6 | 0] : M[zone][e]}); } });
         return out;
     }
-    const CENTRE = '-1.2, 43.4, 5.2, 47.9', ACTES = [Z(), C('annee', 'Année', 'number'), C('nom', 'Nom de famille'), C('prenom', 'Prénom'), C('metier', 'Métier'), C('n', 'Nombre (1 si vide)', 'number')];
+    const CENTRE = '-1.2, 43.4, 5.2, 47.9', LIMOUSIN = '-0.75, 43.65, 4.6, 47.35', ACTES = [Z(), C('annee', 'Année', 'number'), C('nom', 'Nom de famille'), C('prenom', 'Prénom'), C('metier', 'Métier'), C('n', 'Nombre (1 si vide)', 'number')];
     const QUOI = [['nom', 'Le nom de famille le plus fréquent'], ['prenom', 'Le prénom le plus fréquent'], ['metier', 'Le métier le plus fréquent'], ['annee', 'L’année du plus vieil acte'], ['nb', 'Le nombre d’actes']];
     const seule = () => ({o: {title: i18n('Les noms de la famille'), level: 'dep', frame: 'custom', view: CENTRE, note: ''}, rows: famille()});
     const contre = () => ({o: {title: i18n('Les métiers, avant et après'), level: 'dep', frame: 'custom', view: CENTRE, quoi: 'metier', an1: 1740, an2: 1910}, rows: famille(), mots: []});
 
     /* ═════════ 🗣 4. Comment on dit chez nous ═════════ */
     const ditR = (objet, s) => s.split(';').flatMap(x => { const [mot, l] = x.split('|'); return l.split(',').map(k => ({objet, zone: NOMS22[k.replace('!', '')], mot, ok: k.includes('!') ? i18n('oui') : ''})); });
-    const parler = () => ({o: {title: i18n('Chez toi, comment on dit « le pain au chocolat » ?'), level: 'reg15', insets: false}, rows: [
+    const parler = () => ({o: {title: i18n('Comment on dit chez nous'), level: 'reg15', insets: false}, rows: [
         ...ditR(i18n('Le pain au chocolat'), 'chocolatine|72,73,74!,91,54;petit pain|31,22;petit pain au chocolat|42,41;pain au chocolat|11,24,25,23,53,52,26,43,82,83,93,94,21'),
         ...ditR(i18n('La serpillière'), 'wassingue|31,22;loque|21;panosse|43,82;cinse|74!,54,72;peille|73;pièce|91,93;toile|25,23'),
         ...ditR(i18n('Le sac des commissions'), 'poche|72,73,74!,54,91,83;pochon|52,53,25;cornet|41,43;sachet|31,22,42,93;sac|11,24,21'),
         ...ditR(i18n('« Il pleut fort »'), 'il drache|31,22;il crachine|53;il mouille|52,54,74!;il roille|43,82;il tombe des cordes|11,24')]});
 
     /* ═════════ 🏅 5. Les records de la famille ═════════ */
-    const records = () => { const R = (zone, titre, chiffre, detail, acte) => ({zone, titre, chiffre, detail, acte}); return {o: {title: i18n('Les records de la famille'), level: 'dep', frame: 'custom', view: '-0.75, 43.65, 4.6, 47.35'}, rows: [
+    const records = () => { const R = (zone, titre, chiffre, detail, acte) => ({zone, titre, chiffre, detail, acte}); return {o: {title: i18n('Les records de la famille'), level: 'dep', frame: 'custom', view: LIMOUSIN}, rows: [
         R('Corrèze', i18n('La doyenne'), i18n('97 ans'), 'Jeanne MAZAUD', i18n('née en 1741, morte en 1838')), R('Corrèze', i18n('Le plus de Léonard'), i18n('31 fois'), i18n('avant 1870'), i18n('actes de 1620 à 1870')), R('Corrèze', i18n('Né sur la route'), '1788', 'Antoine LACOMBE', i18n('baptême du 3 mars 1788')),
         R('Haute-Vienne', i18n('La grande fratrie'), i18n('14 enfants'), i18n('chez les DURAND'), i18n('baptêmes de 1768 à 1791')), R('Haute-Vienne', i18n('Le même jour'), i18n('3 noces'), i18n('dans la famille'), i18n('mariages du 12 février 1811')),
         R('Creuse', i18n('À pied'), '380 km', i18n('jusqu’à Paris'), i18n('Jean DURAND, maçon, 1832')), R('Creuse', i18n('Parti maçon'), i18n('62 fois'), i18n('au printemps'), i18n('campagnes de 1801 à 1863')),
@@ -118,10 +117,10 @@
             options: [choix('quoi', 'Ce qu’on écrit', QUOI, {def: 'nom'}), C('at', 'Jusqu’en (année, vide = la dernière)', 'number', {min: 1000, max: 2100}), choix('periode', 'On compte', [['', 'Depuis le premier acte'], ['100', 'Les 100 dernières années'], ['50', 'Les 50 dernières années'], ['25', 'Les 25 dernières années'], ['10', 'Les 10 dernières années']]), coche('compte', 'Écrire le compte sous le mot (« 38 sur 61 »)'), ...motSimple({max: 58, sens: 'droit'}), ...carteSimple(), choix('couleurs', 'La couleur dit', [['', 'Le mot'], ['age', 'Du plus ancien au plus récent'], ['nombre', 'Peu ou beaucoup d’actes'], ['une', 'Rien : une seule couleur']]), coul('c1', 'La couleur', '#b5432e', {when: s => ['une', 'nombre', 'age'].includes(s.o?.couleurs)}),
                 ...avances([choix('rang', 'Quel mot', [['', 'Le plus fréquent'], ['2', 'Le deuxième'], ['3', 'Les trois premiers'], ['rare', 'Le plus rare']]), coche('exaequo', 'À égalité, écrire les deux mots', false), regle('mini', 'Il faut au moins (actes)', 1, 50, 1), coche('grandir', 'Le mot plus petit quand il y a peu d’actes', false), coche('grandeAnnee', 'Écrire l’année en grand sur la carte'), ...motFin({sur: true})])], sample: seule,
             apps: [['tous', '📜 Tous les actes placés de ma base'], ['moi', '🌳 Seulement mes ancêtres'], ['mariages', '💍 Seulement les mariages']]},
-        cmparler: {...commun, icon: '🗣', label: 'Comment on dit chez nous (carte des mots d’ici)', noLegend: true, multiWhy: WHY, pieces: PIECES, animParams: AVANCE('Les mots arrivent l’un après l’autre'), dataPane: cases('zone'),
+        cmparler: {...commun, icon: '🗣', label: 'Comment on dit chez nous (carte des mots d’ici)', noLegend: true, multiWhy: WHY, pieces: {...PIECES, titre: 'De quoi on parle', pointilles: 'Les limites en pointillé'}, animParams: AVANCE('Les mots arrivent l’un après l’autre'), dataPane: cases('zone'),
             help: 'Le même objet, dans le parler de chaque région. Les voisines qui disent pareil se réunissent sous un seul grand mot. Les « ? » attendent la famille, et chaque mot reste pâle tant que personne ne l’a confirmé. Les exemples sont donnés de mémoire : à vérifier un par un avec les anciens.',
             grids: [{key: 'rows', label: 'Les mots d’ici', cols: [C('objet', 'De quoi on parle'), Z(), C('mot', 'On dit'), C('ok', 'Confirmé ? (oui)'), C('qui', 'Qui l’a dit, et quand'), C('coul', 'Couleur', 'color')]}],
-            options: [C('objet', 'Ce qu’on demande', 'select', {choices: [], groups: spec => [[i18n('Dans le tableau'), [['', i18n('Le premier du tableau')], ...noms(spec, 'objet').map(n => [n, n])]]]}), coche('unir', 'Réunir les voisines qui disent pareil'), coche('pale', 'Garder pâle ce qui est à vérifier'), coche('question', 'Un « ? » dans les zones sans réponse'), ...motSimple({pol: 'ronde', max: 92, min: 14}), ...carteSimple(),
+            options: [C('objet', 'Ce qu’on demande', 'select', {choices: [], groups: spec => [[i18n('Dans le tableau'), [['', i18n('Le premier du tableau')], ...noms(spec, 'objet').map(n => [n, n])]]]}), coche('unir', 'Réunir les voisines qui disent pareil'), coche('pale', 'Garder pâle ce qui est à vérifier'), coche('question', 'Un « ? » dans les zones sans réponse'), ...motSimple({pol: 'ronde', max: 92, min: 11}), ...carteSimple(),
                 ...avances([coche('vu', 'Une coche ✓ à côté des mots confirmés'), coche('pointilles', 'Les limites des zones réunies en pointillé', false), ...motFin({avance: true, nomVide: false})])], sample: parler,
             apps: [['langues', '🗣 La langue d’avant, département par département (table de l’app)'], ['vide', '❓ Une carte de « ? » à faire remplir par la famille']]},
         cmrecords: {...commun, icon: '🏅', label: 'Les records de la famille (plaques émaillées)', noLegend: true, multiWhy: WHY, pieces: {...PIECES, zone: 'Les plaques', acte: 'Les actes sous la carte', vis: 'Les vis'}, animParams: AVANCE('Les plaques se posent une par une'), dataPane: cases('zone'),
@@ -148,5 +147,5 @@
         {rx: /(un|des|ecrire|mettre|ecris|mets).{0,14}mots?.{0,24}(par|dans|sur).{0,14}(zones?|etats?|regions?|departements?|villes?|pays|cantons?|provinces?|carte)|carte (a|avec des|de) mots?|mots? sur (une|la) carte/, kind: 'cmunmot', first: true, reason: 'Un mot par zone : ton mot écrit le plus gros possible dans chaque état, région ou ville.'},
     ];
     ext.diagramAssistantWords = [...WORDS, ...(ext.diagramAssistantWords || [])];
-    ext.cartesMotsA = {LOT, famille, GROUPES, COULEURS, NOMS22, pret: false};
+    ext.cartesMotsA = {LOT, famille, GROUPES, COULEURS, NOMS22, CADRES: [CENTRE, LIMOUSIN], pret: false};
 })();

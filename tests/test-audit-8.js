@@ -13,7 +13,7 @@ const step = (name, fn) => steps.push([name, fn]);
 
 /* ───────── les diagrammes, sans navigateur ───────── */
 const sandbox = { window: {}, console, setTimeout, clearTimeout, Intl }; vm.createContext(sandbox);
-for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-chiffres.js', 'heritage-diagram-vie.js', 'heritage-diagram-manquants.js', 'heritage-diagram-nouveaux4.js', 'heritage-diagram-logigramme.js', 'heritage-diagram-lot17.js', 'heritage-diagram-plus25.js', 'heritage-diagram-plus40b.js', 'heritage-diagram-cartes.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), sandbox, { filename: f });
+for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-chiffres.js', 'heritage-diagram-vie.js', 'heritage-diagram-manquants.js', 'heritage-diagram-nouveaux4.js', 'heritage-diagram-logigramme.js', 'heritage-diagram-lot17.js', 'heritage-diagram-plus25.js', 'heritage-diagram-plus40b.js', 'heritage-diagram-pousses.js', 'heritage-diagram-cartes.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), sandbox, { filename: f });
 const R = sandbox.window.LCNDA_EXT.diagramRender, draw = (kind, spec, W = 900) => R.svg({ kind, ...spec }, W);
 const sane = (svg, what) => { assert.doesNotMatch(svg, /Dessin impossible|NaN|undefined|="-?Infinity/, what); assert.equal(svg.match(/<(?:rect|circle|ellipse)[^>]* (?:width|height|r|rx|ry)="-[\d.]+"/)?.[0], undefined, `${what} : une taille négative`);
     assert.doesNotMatch(svg, /font-size="-/, what); const [, , w, h] = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/).slice(1).map(Number); assert.ok(w > 0 && h > 20, `${what} : cadre ${w} × ${h}`); };
@@ -56,6 +56,13 @@ step('des tranches d’années : une année tapée de travers (« 18500512 ») n
 step('cartes : une longitude collée sans sa virgule (« 1987654321 ») ne fait pas des millions de tours', () => {
     const G = sandbox.window.LCNDA_EXT.diagramCartes, view = Object.values(G.MAPS)[0].view, at = lon => ['robinson', 'laea', 'mercator', 'ortho'].map(p => [...G.fitProj(p, view, 600, 400, false).p(lon, 45.1)]), c0 = process.cpuUsage(), far = at(1987654321), c = process.cpuUsage(c0);
     assert.ok((c.user + c.system) / 1000 < 1000, `${Math.round((c.user + c.system) / 1000)} ms de calcul`); assert.ok(far.flat().every(Number.isFinite)); far.flat().forEach((v, i) => assert.ok(Math.abs(v - at(1987654321 % 360).flat()[i]) < .1));
+});
+step('fils des personnages : une année de fin tapée de travers se dessine quand même', () => {
+    const s = R.KINDS.storyline.sample(), g = R.KINDS.storyline.grids.find(x => (s[x.key] || []).some(r => 'to' in r)); assert.ok(g, 'une colonne « à »'); for (const to of ['18500512', '1000000000']) { const c0 = process.cpuUsage(), svg = draw('storyline', { ...s, [g.key]: s[g.key].map((r, i) => (i ? r : { ...r, to })) }), c = process.cpuUsage(c0); sane(svg, `storyline ${to}`); assert.ok((c.user + c.system) / 1000 < 1500 && svg.length < 3e6, `${to} : ${Math.round((c.user + c.system) / 1000)} ms, ${svg.length} caractères`); }
+});
+step('nuage d’unités : une population entière tapée dans la liste reste un dessin qu’on peut voir, avec son vrai total', () => {
+    const s = R.KINDS.unitdots.sample(), g = R.KINDS.unitdots.grids[0], num = g.cols.find(c => c.type === 'number').k, c0 = process.cpuUsage(), svg = draw('unitdots', { ...s, [g.key]: s[g.key].map((r, i) => (i ? r : { ...r, [num]: '36000000' })) }), c = process.cpuUsage(c0);
+    sane(svg, 'unitdots'); assert.ok((c.user + c.system) / 1000 < 1500 && svg.length < 3e6, `${svg.length} caractères`); assert.ok(Number(svg.match(/viewBox="[-\d.]+ [-\d.]+ [-\d.]+ ([-\d.]+)"/)[1]) < 20000); assert.match(svg, />3600\d{4}</, 'le vrai total est écrit');
 });
 step('briques des ancêtres : dix générations sur un petit écran, chaque brique garde une largeur', () => {
     const s = R.KINDS.p25bricks.sample(); for (const [gens, W] of [[10, 900], [8, 360], [10, 360]]) { const svg = draw('p25bricks', { ...s, o: { ...s.o, gens } }, W); sane(svg, `${gens} générations`); assert.equal([...svg.matchAll(/<rect[^>]* width="0(?:\.0)?"/g)].length, 0); }
@@ -159,6 +166,47 @@ step('site web, réglages changés en plusieurs pas : « ↶ Annuler » remet l�
     v = { a: 2 }; say(undefined); v = { a: 3 }; assert.throws(() => toast.undo(), /d’autres changements ont suivi/); assert.equal(v.a, 3); v = { a: 2 }; toast.undo(); assert.equal(v, undefined);
     v = { a: 2 }; say({ a: 1 }); ed.closed = true; assert.throws(() => toast.undo(), /Le site est fermé/); assert.equal(v.a, 2);
 });
+/** UI.undoOnly (app-ui.js) : reprendre un seul geste quand d'autres ont suivi */
+const undoOnly = new Function('i18n', `return (${fs.readFileSync(path.join(JS, 'app-ui.js'), 'utf8').match(/UI\.undoOnly = (function only\([\s\S]*?\n {4}\});/)[1]})`)(x => x), copy = v => JSON.parse(JSON.stringify(v));
+step('Carte, mes couches : « ↶ Annuler » d’un point ne reprend que lui, le point posé juste après reste', async () => {
+    const src = fs.readFileSync(path.join(JS, 'heritage-cartes-outils.js'), 'utf8').match(/async function changeLayer\([\s\S]*?\n {4}\}\n/)[0], L = { list: [{ id: 1, name: 'Ma couche', color: '#d9480f', visible: true, features: [] }] }, said = []; let n = 0;
+    const change = new Function('ctx', `with (ctx) { return (${src}); }`)({ L, clone: copy, layerById: id => L.list.find(l => l.id === id), redraw() {}, closePop() {}, toast() {}, i18n: x => x, UI: () => ({ undoOnly }), A: () => ({ undoToast: (m, o) => said.push(o) }), saveLayer: async l => (L.list[0] = { ...copy(l), updated_at: String(++n) }) });
+    const pt = name => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [1.77, 45.27] }, properties: { kind: 'point', name } }), names = () => L.list[0].features.map(f => f.properties.name);
+    await change(1, l => l.features.push(pt('Moulin')), 'a'); await change(1, l => l.features.push(pt('Lavoir')), 'b');
+    await said[0].undo(); assert.deepEqual(names(), ['Lavoir']); await said[0].redo(); assert.deepEqual(names(), ['Moulin', 'Lavoir']);
+    L.list[0].visible = false; await said[1].undo(); assert.deepEqual([names(), L.list[0].visible], [['Moulin'], false]);
+    await change(1, l => { l.features[0].properties.name = 'Moulin de VALOMBRE'; }, 'c'); await assert.rejects(async () => said[0].undo(), /d’autres changements ont suivi/); assert.deepEqual(names(), ['Moulin de VALOMBRE']);
+});
+step('diagrammes, couleur fixée par nom et modèles de zoom : « ↶ Annuler » ne défait pas ceux choisis juste après', () => {
+    const store = {}, said = [], w = { window: {}, console, setTimeout, clearTimeout, Intl, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } }, document: { addEventListener() {}, querySelectorAll: () => [], documentElement: { classList: { contains: () => false }, dataset: {} }, body: { classList: { contains: () => false } } }, navigator: {}, addEventListener() {} };
+    Object.assign(w.window, { LCNDA_APP: { undoToast: (m, o) => said.push(o), toast() {} }, LCNDA_UI: { undoOnly }, localStorage: w.localStorage, document: w.document, addEventListener() {} }); vm.createContext(w); for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-perso-plus.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), w, { filename: f });
+    const ext = w.window.LCNDA_EXT, on = {}, spec = { kind: 'columns', o: {} }, host = { dataset: { dgppName: '' }, contains: () => true, addEventListener: (k, f) => (on[k] = on[k] || []).push(f) }, api = { spec: () => spec, changed() {} }, P = ext.diagramPersoPlus, names = () => copy(P.named());
+    ext.diagramPersoExtra.find(x => x.bind).bind(host, api, undefined);
+    const pick = (name, value) => { const t = { value, dataset: {}, matches: () => false, hasAttribute: a => a === 'data-dgpp-ncol', closest: q => (q === '[data-dgpp-name]' ? { dataset: { dgppName: name } } : null) }; on.change[0]({ type: 'change', target: t }); };
+    pick('DURAND', '#ff0000'); pick('MAZAUD', '#0000ff'); assert.deepEqual(names(), { DURAND: '#ff0000', MAZAUD: '#0000ff' }); said[0].undo(); assert.deepEqual(names(), { MAZAUD: '#0000ff' });
+    const src = fs.readFileSync(path.join(JS, 'heritage-diagram-cartes.js'), 'utf8'); assert.doesNotMatch(src, /undo: \(\) => \{ writeZoomTemplates\(before\)/);
+    let list = []; const back = new Function('window', 'zoomTemplates', 'writeZoomTemplates', `${src.match(/\n {4}const backZoomTemplates = [^\n]+/)[0]}\nreturn backZoomTemplates;`)(w.window, () => copy(list), x => { list = x; }); list = [{ id: 'a' }, { id: 'b' }]; back([{ id: 'a' }], []); assert.deepEqual(list, [{ id: 'b' }]);
+});
+step('fiche d’un spectacle : « ↶ Annuler » d’un geste garde ce qui a été écrit depuis dans la fiche', async () => {
+    const src = fs.readFileSync(path.join(JS, 'heritage-scene.js'), 'utf8').match(/SC\.saveWithUndo = (async \(C, it, data, msg\) => \{[\s\S]*?\n {4}\});/)[1], it = { id: 5, kind: 'artwork', data: { skind: 'concert', notes: '', setlist: [{ t: 'item', txt: 'Bourrée' }] } }; let said = null;
+    const C = { store: { get: () => it }, reload: async () => {}, paint() {} }, keep = new Function('ctx', `with (ctx) { const SC = {}; return SC.saveWithUndo = ${src}; }`)({ U: { clone: copy }, ART: { saveItem: async (st, k, id, d) => { it.data = copy(d); } }, window: { LCNDA_UI: { undoOnly } }, A: () => ({ toast() {}, undoToast: (m, o) => { said = o; } }) });
+    await keep(C, it, { ...copy(it.data), skind: 'bal', setlist: [...it.data.setlist, { t: 'item', txt: 'Valse' }] }, 'Ce soir devient : bal'); it.data = { ...it.data, notes: 'Chez les VALOMBRE' };
+    await said.undo(); assert.deepEqual(it.data, { skind: 'concert', notes: 'Chez les VALOMBRE', setlist: [{ t: 'item', txt: 'Bourrée' }] }); await said.redo(); assert.equal(it.data.skind, 'bal'); assert.equal(it.data.notes, 'Chez les VALOMBRE'); assert.equal(it.data.setlist.length, 2);
+});
+step('tableaux : « poser du panier » sans rien pouvoir poser rend le bouton, au lieu de le laisser grisé', async () => {
+    const src = fs.readFileSync(path.join(JS, 'heritage-boards.js'), 'utf8').match(/\[data-bd-bkput\]'\)\?\.addEventListener\('click', (async e => \{[\s\S]*?\n {12}\})\);/)[1], btn = { disabled: false }, ev = { currentTarget: btn };
+    const run = new Function('ctx', `with (ctx) { return (${src}); }`)({ bk: { items: [{ id: 1 }] }, picked: new Set([1]), K: {}, toast() {}, i18n: x => x, placeCx: async () => { ev.currentTarget = null; return null; }, close() { throw new Error('fermé'); } });
+    await run(ev); assert.equal(btn.disabled, false);
+});
+step('atelier de niveaux : « ↶ Annuler » cliqué après avoir quitté l’atelier ne se dessine pas sur la page qu’on lit', () => {
+    const store = {}, said = [], w = { window: {}, console, setTimeout, clearTimeout, Intl, AbortController, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, document: { body: { classList: { contains: () => false } }, documentElement: { classList: { contains: () => false } }, createElement: () => ({ className: '', innerHTML: '', querySelector: () => ({ addEventListener() {} }), appendChild() {} }), addEventListener() {} } };
+    Object.assign(w.window, { localStorage: w.localStorage, document: w.document, LCNDA_APP: { undoToast: (m, o) => said.push(o), toast() {} } }); w.globalThis = w; vm.createContext(w); for (const f of ['app-jeu-atelier-niveaux-moteur.js', 'app-jeu-atelier-niveaux.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), w, { filename: f });
+    const lv = { uid: 'abcdefgh', part: 1, w: 7, h: 5, name: 'Le grenier de VALOMBRE', d: '#######' + '#     #'.repeat(3) + '#######', o: ' '.repeat(35), x: {}, recs: [] }; store['genealogie-cartons-mes-niveaux'] = JSON.stringify({ v: 1, me: '', list: [lv] });
+    const on = [], ws = { innerHTML: '', isConnected: true, contains: () => true, querySelectorAll: () => [], querySelector: q => (q === '.atn' && ws.innerHTML.includes(' atn"') ? {} : null), addEventListener: (k, f) => on.push(f) }, AT = w.window.LCNDA_ATELIER_NIVEAUX, saved = () => JSON.parse(store['genealogie-cartons-mes-niveaux']).list.length;
+    assert.equal(AT.open(ws, {}, 'mes'), true); const b = { dataset: { atnR: 'del' }, closest: q => (q === 'button' ? b : { dataset: { uid: 'abcdefgh' } }) }; on.at(-1)({ target: b }); assert.equal(saved(), 0);
+    ws.innerHTML = '<p>Une autre page</p>'; said[0].undo(); assert.equal(ws.innerHTML, '<p>Une autre page</p>'); assert.equal(saved(), 1, 'le niveau est bien revenu');
+    AT.open(ws, {}, 'mes'); on.at(-1)({ target: b }); said[1].undo(); assert.match(ws.innerHTML, /Le grenier de VALOMBRE/, 'dans l’atelier, il se redessine');
+});
 /* ───────── les fichiers vidéo et GIF ───────── */
 const exportOf = () => { let cur = 0, peak = 0; const sb = { console, TextEncoder, Uint8Array, Uint8ClampedArray, Uint16Array, Uint32Array, Float32Array, DataView, Math, Number, Map, Set, Intl, DOMException, setTimeout, Blob: class { constructor(p) { this.p = p; } }, LCNDA_EXT: {} }; sb.window = sb;
     const shot = c => { const d = new Uint8ClampedArray(c.width * c.height * 4); for (let i = 0; i < d.length; i++) d[i] = ((i >> 4) * 7 + cur * (3 + (i & 3) * 5)) & 255; peak = Math.max(peak, process.memoryUsage().arrayBuffers); return { data: d }; };
@@ -188,9 +236,10 @@ if (!process.argv.includes('--node')) {
     const menu = async text => { await page.locator('.ui-actmenu-i', { hasText: text }).last().dispatchEvent('click'); await sleep(500); };
     const ask = () => js(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); return /Fermer sans enregistrer/.test(d?.innerText || ''); });
     const state = sel => js(q => { const t = [...document.querySelectorAll(`${q} .ui-status-txt`)].map(x => x.className).join(' '); return /is-dirty/.test(t) ? 'modifié' : /is-saved/.test(t) ? 'enregistré' : /is-error/.test(t) ? 'erreur' : /is-saving/.test(t) ? 'en cours' : ''; }, sel);
-    const web = (name, fn) => step(name, async () => { if (!B) { B = await Robot.start({ base: 'famille', browserArgs: ['--autoplay-policy=no-user-gesture-required'] }); page = B.page; const rate = 8000, n = rate * 3, w = Buffer.alloc(44 + n * 2); w.write('RIFF', 0); w.writeUInt32LE(36 + n * 2, 4); w.write('WAVEfmt ', 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22); w.writeUInt32LE(rate, 24); w.writeUInt32LE(rate * 2, 28); w.writeUInt16LE(2, 32); w.writeUInt16LE(16, 34); w.write('data', 36); w.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) w.writeInt16LE(Math.round(Math.sin(i / 6) * 9000), 44 + i * 2); fs.writeFileSync(path.join(B.data, 'media', 'son.wav'), w);
+    const web = (name, fn) => step(name, async () => { try { await turn(fn); } catch (e) { if (!/Target crashed|has been closed/.test(String(e))) throw e; console.log('  … la page a été arrêtée par l’ordinateur (mémoire) : l’essai recommence'); await turn(fn); } });
+    const turn = async fn => { if (B && !(await page.evaluate(() => 1).catch(() => 0))) { page = B.page = await B.openPage(); await js(() => { window.confirm = () => { throw new Error('confirm'); }; }); } if (!B) { B = await Robot.start({ base: 'famille', browserArgs: ['--autoplay-policy=no-user-gesture-required'] }); page = B.page; const rate = 8000, n = rate * 3, w = Buffer.alloc(44 + n * 2); w.write('RIFF', 0); w.writeUInt32LE(36 + n * 2, 4); w.write('WAVEfmt ', 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22); w.writeUInt32LE(rate, 24); w.writeUInt32LE(rate * 2, 28); w.writeUInt16LE(2, 32); w.writeUInt16LE(16, 34); w.write('data', 36); w.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) w.writeInt16LE(Math.round(Math.sin(i / 6) * 9000), 44 + i * 2); fs.writeFileSync(path.join(B.data, 'media', 'son.wav'), w);
             await js(() => { window.confirm = () => { throw new Error('confirm'); }; }); }
-        try { await fn(); } finally { await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {}); await B.back2?.(); await js(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); }).catch(() => {}); } });
+        try { await fn(); } finally { await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {}); await B.back2?.(); await js(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); }).catch(() => {}); } };
     /** les ateliers : ouvrir, faire un changement n, enregistrer (⌘S), l'état affiché, fermer (×) */
     const T = {
         anim: { nom: 'studio d’animation', action: 'save_anim_project', sel: '.an-dlg[open]', open: () => js(() => { LCNDA_EXT.openAnimStudio({ template: 'grandfilm' }); }), ready: () => until(() => !!document.querySelector('.an-dlg[open]') && !!LCNDA_EXT.__anim),
@@ -245,7 +294,7 @@ if (!process.argv.includes('--node')) {
             await js(i => { window.__mk = []; window.__retour = 0; LCNDA_EXT.openAnimStudio({ id: i, remake: true, toMontage: async () => { window.__retour++; } }); }, id()); await T.anim.ready(); await sleep(1500); await T.anim.change(2);
             await T.anim.close(); await until(() => window.__mk.length === 1); await T.anim.close(); await sleep(1200); assert.equal((await mk()).n, 1, 'un seul film à la fois');
             await js(() => { window.__mk[0].end(); }); await until(() => window.__retour === 1 && !document.querySelector('.an-dlg[open]')); await sleep(500); assert.equal(await js(() => window.__retour), 1, 'un seul retour dans le montage');
-        } finally { await js(() => { [LCNDA_EXT.animExport.makeVideo, LCNDA_MEDIA_PICKER.importMediaFile, LCNDA_EXT.openAvEditor] = window.__vrai; }); }
+        } finally { await js(() => { [LCNDA_EXT.animExport.makeVideo, LCNDA_MEDIA_PICKER.importMediaFile, LCNDA_EXT.openAvEditor] = window.__vrai; }).catch(() => {}); }
     });
     web('serveur arrêté : fermer le studio d’animation ou la carte demande avant de perdre le travail', async () => {
         await T.anim.open(); await T.anim.ready(); await sleep(2500); await T.anim.change(3); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };

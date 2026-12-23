@@ -8,7 +8,7 @@
  *  elle avance en continu (ext.courseMouvement.film) au lieu d'une année à la fois ; sa vidéo passe par heritage-diagram-course-sorties.js.
  *  Un ancien ⏩ / 🫧 sans o.course ni o.motion ne change pas : l'onglet propose « ✨ Passer à la nouvelle course » (↶ Annuler).
  *  Gardé DANS le diagramme : spec.o.motion = {dur, ease, enter, exit, overtake, hold, slow: [{from, to, k}], leader: {on}, year: {on, style},
- *   bubbles: [{at, text, x?, y?, key?, pos?: {format: {x, y}}}], bubbleSec, place: {'16:9' | '1:1' | '9:16': {title | year | leader | bubble | images: {x, y, k?}}}}.
+ *   bubbles: [{at, text, x?, y?, key?, other?, pos?: {format: {x, y}}}], bubbleSec, place: {'16:9' | '1:1' | '9:16': {title | year | leader | bubble | images: {x, y, k?}}}}.
  *  Rien n'est accumulé d'une image à l'autre : l'image de l'instant t se calcule seule (aperçu, vidéo, impression : la même).
  *  API : ext.courseMouvement = {KINDS, is, on, norm, warp, unwarp, film, frame, decor, leaders, suggest, upgrade, pane, player hooks}
  *  Essai : tests/test-course-mouvement.js */
@@ -47,7 +47,7 @@
         return {dur: clamp(num(m.dur, 20), 2, 900), hold: clamp(num(m.hold, 2), 0, 60), ease: one(same[m.ease] || m.ease, EASES, 'inout'), enter: one(m.enter, ENTER, 'bottom'), exit: one(m.exit, ENTER, 'bottom'), overtake: one(m.overtake, OVER, 'slide'),
             slow: arr(m.slow).map(s => ({from: num(s?.from), to: num(s?.to), k: clamp(num(s?.k, 3), 1, 20)})).filter(s => s.from !== undefined && s.to !== undefined && s.to > s.from).slice(0, 40),
             leader: {on: m.leader?.on !== false}, year: {on: m.year?.on !== false, style: one(m.year?.style, YSTYLE, 'count')},
-            bubbles: arr(m.bubbles).map(b => ({at: num(b?.at), text: String(b?.text ?? '').slice(0, 160), ...(num(b?.x) !== undefined ? {x: clamp(num(b.x), 0, 1)} : {}), ...(num(b?.y) !== undefined ? {y: clamp(num(b.y), 0, 1)} : {}), ...(b?.key ? {key: String(b.key)} : {}), ...(posOk(b?.pos) ? {pos: posOk(b.pos)} : {})})).slice(0, 200),
+            bubbles: arr(m.bubbles).map(b => ({at: num(b?.at), text: String(b?.text ?? '').slice(0, 160), ...(num(b?.x) !== undefined ? {x: clamp(num(b.x), 0, 1)} : {}), ...(num(b?.y) !== undefined ? {y: clamp(num(b.y), 0, 1)} : {}), ...(b?.key ? {key: String(b.key)} : {}), ...(b?.other ? {other: String(b.other)} : {}), ...(posOk(b?.pos) ? {pos: posOk(b.pos)} : {})})).slice(0, 200),
             bubbleSec: clamp(num(m.bubbleSec, 3.5), .5, 60), place};
     }
     /** la place d'une bulle, format par format */
@@ -103,7 +103,7 @@
         let svg = String(C().svgAt(s, (year - full[0]) / ((full[1] - full[0]) || 1), {year, format: own ? '' : fmt, transparent, width}) || '');
         const [W, H] = sizeOf(svg);
         if (!/data-course-decor/.test(svg)) svg = svg.replace(/<\/svg>\s*$/, () => decor(s, stateAt(s, year), {W, H, format: fmt, range}) + '</svg>');
-        return placeAll(svg, real(s).place[fmt] || {}, W, H);
+        return placeAll(svg, real(s).place[fmt] || {}, W, H, s.o?.titleAlign);
     }
     /** l'année d'une image à l'arrêt : celle qu'on lit, celle choisie (o.at), sinon la dernière */
     const stillYear = (spec, F) => (Number.isFinite(spec.o?.__year) ? spec.o.__year : num(spec.o?.at, F.to));
@@ -115,12 +115,12 @@
     /** l'état des noms à une année : {year, rows: [{key, label, value, rank, color, img}], leader, computed} */
     function stateAt(s, year) { const tb = tableOf(s); if (!tb) return {year, rows: []}; const st = C().atYear(tb, year, s.o?.motion || {}) || {}; return {...st, year, rows: Array.isArray(st.rows) ? st.rows : []}; }
     /** qui est en tête, et depuis quand : [{from, key, label}] */
-    function leaders(s) { const tb = tableOf(s); return tb && C().overtakes ? C().overtakes(tb).map(o => ({from: o.year, key: o.key, label: o.label, before: o.prevLabel || ''})) : []; }
+    function leaders(s) { const tb = tableOf(s); return tb && C().overtakes ? C().overtakes(tb).map(o => ({from: o.year, key: o.key, label: o.label, before: o.prevLabel || '', prev: o.prev || ''})) : []; }
     /** 💬 les bulles proposées : quand un nom passe en tête (elles ne s'ajoutent que si on les prend) */
     function suggest(spec) {
         const F = film(spec); if (!F) return [];
         const L = leaders(F.spec), have = new Set(F.motion.bubbles.map(b => `${Math.round(b.at)}|${b.key || ''}`));
-        return L.slice(1).filter(l => l.from >= F.from && l.from <= F.to).map(l => { const at = Math.ceil(l.from - 1e-6), before = l.before; return {at, key: l.key, text: before ? T('{a} dépasse {b}', {a: l.label, b: before}) : T('{a} passe en tête', {a: l.label})}; }).filter(b => !have.has(`${b.at}|${b.key}`));
+        return L.slice(1).filter(l => l.from >= F.from && l.from <= F.to).map(l => { const at = Math.ceil(l.from - 1e-6), before = l.before; return {at, key: l.key, ...(before && l.prev ? {other: String(l.prev)} : {}), text: before ? T('{a} dépasse {b}', {a: l.label, b: before}) : T('{a} passe en tête', {a: l.label})}; }).filter(b => !have.has(`${b.at}|${b.key}`));
     }
 
     /* ═════════ 14. Le numéro 1, l'année, les bulles : le décor posé sur l'image ═════════ */
@@ -159,10 +159,10 @@
             const since = Number.isFinite(first.since) ? Math.floor(y - Math.max(first.since, range[0]) + 1e-6) : 0;
             out += `<g data-course-place="leader">${card(x, yy, w, h)}${img ? `<image href="${esc(img)}" x="${r1(x + pad)}" y="${r1(yy + 12 * s)}" width="${r1(46 * s)}" height="${r1(50 * s)}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${r1(x)}" y="${r1(yy)}" width="${r1(22 * s)}" height="${r1(h)}" fill="${hex(first.color, (R()?.PALETTES?.[o.palette] || R()?.PALETTES?.vive || [fg])[(first.i || 0) % 8] || fg)}"/>${txt(x + 11 * s, yy + h / 2 + 6 * s, '1', 17 * s, {anchor: 'middle', weight: 800, fill: '#ffffff'})}`}${txt(tx, yy + 28 * s, cut(first.label ?? first.key, x + w - pad - tx, 18 * s), 18 * s, {weight: 800})}${txt(tx, yy + 48 * s, cut(nf(Number(first.value)) + (o.unit ? ' ' + o.unit : ''), x + w - pad - tx, 14 * s), 14 * s, {weight: 600})}${since >= 1 ? txt(tx, yy + 64 * s, cut(T(since > 1 ? 'en tête depuis {n} ans' : 'en tête depuis {n} an', {n: since}), x + w - pad - tx, 11 * s), 11 * s, {weight: 400, op: .75}) : ''}</g>`;
         }
-const tb = m.bubbles.some(b => b.key) ? tableOf(spec) : null, known = tb ? new Set(tb.series.map(x => String(x.key))) : null;
+        const tb = m.bubbles.some(b => b.key || b.other) ? tableOf(spec) : null, known = tb ? new Set(tb.series.map(x => String(x.key))) : null;
         m.bubbles.forEach((b, i) => {
             if (b.at === undefined || !b.text.trim() || !Number.isFinite(y) || y < b.at - 1e-6) return;
-            if (b.key && known && !known.has(b.key)) return; // la ligne n'est plus là (un vivant retiré de ce qui sort) : sa bulle non plus
+            if (known && [b.key, b.other].some(k => k && !known.has(k))) return; // une ligne n'est plus là (un vivant retiré de ce qui sort) : la bulle qui la nomme non plus, celui qui dépasse comme celui qui est dépassé
             const age = (unwarp(y, m, range) - unwarp(b.at, m, range)) * m.dur, end = y >= range[1] - 1e-9; if (age > m.bubbleSec && !end) return; if (end && (1 - unwarp(b.at, m, range)) * m.dur > m.bubbleSec) return;
             const {X, Y, z} = at('bubble', b.pos?.[fmt] || (b.x !== undefined && b.y !== undefined ? b : null)), s = u * z, fs = 17 * s, L = lines(b.text.trim(), Math.min(W * .42, 330 * s), fs), w = Math.max(...L.map(l => wide(l, fs))) + 24 * s, h = L.length * fs * 1.3 + 16 * s, x = clamp(X - w / 2, 4, Math.max(4, W - w - 8)), yy = clamp(Y - h / 2, 4, Math.max(4, H - h - 18 * s)), op = end ? 1 : clamp(Math.min((age + .08) / .3, (m.bubbleSec - age) / .3), 0, 1);
             out += `<g data-course-place="bubble" data-course-bubble="${i}"${op < 1 ? ` opacity="${r3(op)}"` : ''}>${card(x, yy, w, h)}<path d="M${r1(x + 22 * s)} ${r1(yy + h - .8 * s)}l0 ${r1(13 * s)}l${r1(15 * s)} ${r1(-13 * s)}" fill="${paper}" stroke="${fg}" stroke-width="${r1(1.6 * s)}"/>${L.map((l, j) => txt(x + 12 * s, yy + 8 * s + fs * (1 + j * 1.3), l, fs, {weight: 700})).join('')}</g>`;
@@ -173,13 +173,23 @@ const tb = m.bubbles.some(b => b.key) ? tableOf(spec) : null, known = tb ? new S
     /* ═════════ 16. Les places du titre et des images (l'année, la carte et les bulles sont déjà posées par decor) ═════════ */
     /** le décalage déjà donné par le cadre commun (heritage-diagram-donnees.js : finish) */
     const shiftOf = svg => { const m = String(svg).match(/class="dgd-fmt" transform="translate\((-?[\d.]+)[ ,]+(-?[\d.]+)\)"/); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
-    function placeAll(svg, P, W, H) {
+    /** les attributs d'un morceau, avec sa place en plus : une seule fois, et tout ce qu'il portait déjà est gardé (les repères data-rk de « 🎨 Refaire le dessin », un décalage) */
+    const placed = (attrs, k, move = '') => {
+        if (/ data-course-place="/.test(attrs) && (!move || / transform="/.test(attrs))) return attrs; // déjà placé
+        let was = ''; const rest = attrs.replace(/ data-course-place="[^"]*"/g, '').replace(/ transform="([^"]*)"/, (all, v) => { if (!move) return all; was = ' ' + v; return ''; });
+        return `${rest} data-course-place="${k}"${move ? ` transform="${move}${was}"` : ''}`;
+    };
+    function placeAll(svg, P, W, H, align = '') {
         const [sx, sy] = shiftOf(svg);
-        if (P.title) svg = svg.replace(/<g class="dg-title"( data-course-place="title")?>\s*(<text\b[^>]*>)/, (all, _x, t) => { const x0 = num((t.match(/\sx="(-?[\d.]+)"/) || [])[1], W / 2), y0 = num((t.match(/\sy="(-?[\d.]+)"/) || [])[1], 30), z = P.title.k || 1; return `<g class="dg-title" data-course-place="title" transform="translate(${r1(P.title.x * W - sx - x0 * z)} ${r1(P.title.y * H - sy - y0 * z)}) scale(${z})">${t}`; });
-        else svg = svg.replace('<g class="dg-title">', '<g class="dg-title" data-course-place="title">');
+        svg = svg.replace(/<g class="dg-title"((?: [\w:-]+="[^"]*")*)>(\s*(?:<g clip-path="[^"]*">)?<(?:text|image)\b[^>]*>)?/, (all, attrs, t = '') => {
+            if (!P.title || !t) return `<g class="dg-title"${placed(attrs, 'title')}>${t}`;
+            const at = (k, d) => num((t.match(new RegExp(`\\s${k}="(-?[\\d.]+)"`)) || [])[1], d), pic = /<image\b/.test(t), z = P.title.k || 1; // un titre remplacé par une image : le même point que le texte
+            const x0 = at('x', W / 2) + (pic ? at('width', 0) * (align === 'left' ? 0 : align === 'right' ? 1 : .5) : 0), y0 = at('y', 30) + (pic ? at('height', 0) / 2 : 0);
+            return `<g class="dg-title"${placed(attrs, 'title', `translate(${r1(P.title.x * W - sx - x0 * z)} ${r1(P.title.y * H - sy - y0 * z)}) scale(${z})`)}>${t}`;
+        });
         // les images au bout des barres : toutes du même décalage (x et y en part de l'image, 0 = à leur place)
-        const mv = P.images ? ` transform="translate(${r1(P.images.x * W)} ${r1(P.images.y * H)})"` : '';
-        return svg.replace(/<g (data-(?:course|crs)-img="[^"]*"(?: opacity="[^"]*")?)>/g, `<g data-course-place="images"${mv} $1>`);
+        const mv = P.images ? `translate(${r1(P.images.x * W)} ${r1(P.images.y * H)})` : '';
+        return svg.replace(/<g( data-(?:course|crs)-img="[^"]*"(?: [\w:-]+="[^"]*")*)>/g, (all, attrs) => `<g${placed(attrs, 'images', mv)}>`);
     }
 
     /* ═════════ ✨ Passer à la nouvelle course ═════════ */

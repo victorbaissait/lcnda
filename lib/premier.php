@@ -149,8 +149,9 @@ function premier_example_open(): array
     if ($id === '') {
         require_once __DIR__ . '/exemple.php';
         $id = (string) genealogy_action('genealogy_create', ['name' => EXEMPLE_NAME])['id'];
-        $reg = genealogies_registry();
     }
+    $lock = genealogies_registry_lock();
+    $reg = genealogies_registry();
     foreach ($reg['list'] as &$g) {
         if ($g['id'] === $id) { $g['example'] = true; $g['from'] = GENEALOGY_ID; }
     }
@@ -200,6 +201,7 @@ function premier_example_leave(): array
 {
     $entry = premier_example_entry();
     if (!$entry) { throw new RuntimeException('Ce n’est pas la base d’exemple.'); }
+    $lock = genealogies_registry_lock();
     $reg = genealogies_registry();
     $from = (string) ($entry['from'] ?? '');
     if ($from !== '' && !in_array($from, array_column($reg['list'], 'id'), true)) { $from = ''; }

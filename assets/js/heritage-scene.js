@@ -462,7 +462,9 @@
         const old = U.clone(it.data || {}), kind = it.kind, id = it.id;
         const put = async d => { await ART.saveItem(C.store, kind, id, d); await C.reload(); C.paint(true); };
         try { await put(data); } catch (e) { if (e.message) A().toast(e.message, 'error', {retry: () => SC.saveWithUndo(C, it, data, msg)}); return false; }
-        if (msg) A().undoToast(msg, {undo: () => put(old), redo: () => put(data)});
+        // ↶ : ce geste seulement ; ce qui a été écrit depuis dans la fiche reste
+        const done = U.clone(C.store.get(id)?.data || data), back = (from, to) => { const now = C.store.get(id)?.data, X = window.LCNDA_UI; return put(now && X?.undoOnly ? X.undoOnly(now, from, to) : to); };
+        if (msg) A().undoToast(msg, {undo: () => back(done, old), redo: () => back(old, done)});
         return true;
     };
     const busy = new WeakSet();

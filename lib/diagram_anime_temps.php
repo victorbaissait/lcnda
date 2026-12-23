@@ -125,7 +125,7 @@ function diagram_epoques(PDO $pdo, array $q): array
         $add = static function (int $a, int $b, string $role, ?int $y) use (&$cand, $all, $in): void { if ($a && $b && $a !== $b && isset($all[$a], $all[$b]) && ($in($a) || $in($b)) && dgo_year_ok($y)) { $cand[] = [$a, $b, $role, $y]; } };
         $nm = static function (int $id) use ($all, &$label): string { // deux homonymes : l'année de naissance, sinon un numéro d'ordre, jamais le numéro de fiche
             static $by = []; if (isset($label[$id])) { return $label[$id]; }
-            $p = $all[$id]; $n = trim(trim($p['first']) . ' ' . $p['last']); if ($n === '') { $n = 'Sans nom'; }
+            $p = $all[$id]; $n = trim(trim($p['first']) . ' ' . $p['last']); if ($n === '') { $n = 'Personne sans nom'; }
             $t = $n; if (isset($by[mb_strtolower($t)]) && $p['b']) { $t = $n . ' (' . $p['b'][0] . ')'; } $i = 2; while (isset($by[mb_strtolower($t)])) { $t = $n . ' (' . $i++ . ')'; }
             $by[mb_strtolower($t)] = true; return $label[$id] = $t; };
         if ($what !== 'links_net') {

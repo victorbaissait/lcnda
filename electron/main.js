@@ -634,11 +634,13 @@ function openDeskDash(spec, opts = {}) {
   return true;
 }
 const AUTOSTART_ARGS = ['--widgets'];
+/** Windows et Mac : ce qui se lance avec l'ordinateur. Version portable : son .exe, pas la copie déballée dans un dossier temporaire et effacée en la fermant */
+const autostartItem = () => ({ ...(process.env.PORTABLE_EXECUTABLE_FILE ? { path: process.env.PORTABLE_EXECUTABLE_FILE } : {}), args: AUTOSTART_ARGS });
 function autostartFile() { return path.join(app.getPath('home'), '.config', 'autostart', 'lcnda-widgets.desktop'); }
 function getAutostart() {
   try {
     if (process.platform === 'linux') return fs.existsSync(autostartFile());
-    return !!app.getLoginItemSettings({ args: AUTOSTART_ARGS }).openAtLogin;
+    return !!app.getLoginItemSettings(autostartItem()).openAtLogin;
   } catch { return false; }
 }
 function setAutostart(on) {
@@ -651,7 +653,7 @@ function setAutostart(on) {
       fs.writeFileSync(f, desk.linuxAutostartEntry({ exec: process.env.APPIMAGE || process.execPath, args, name: APP_TITLE }));
       return true;
     }
-    app.setLoginItemSettings({ openAtLogin: !!on, args: AUTOSTART_ARGS }); // Mac : les arguments sont ignorés (wasOpenedAtLogin, voir boot)
+    app.setLoginItemSettings({ openAtLogin: !!on, ...autostartItem() }); // Mac : les arguments sont ignorés (wasOpenedAtLogin, voir boot)
     return true;
   } catch { return false; }
 }

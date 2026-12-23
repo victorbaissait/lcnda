@@ -97,17 +97,24 @@ function owc_ne_iso(string $ne): string
 function owc_country_at(float $lon, float $lat): string
 {
     if (!function_exists('offline_world_countries')) { require_once __DIR__ . '/offline_map.php'; }
+    static $bands = []; // par pays, les côtés de ses contours rangés par demi-degré de latitude : un point ne regarde que ceux de sa hauteur (des milliers de lieux à la suite)
     $x = $lon * 100; $y = $lat * 100;
-    foreach (offline_world_countries() as $c) {
+    foreach (offline_world_countries() as $ci => $c) {
         [$x0, $y0, $x1, $y1] = $c['b'];
         if ($x < $x0 || $x > $x1 || $y < $y0 || $y > $y1) { continue; }
-        $inside = false;
-        foreach ($c['r'] as $r) {
-            $n = intdiv(count($r), 2);
-            for ($i = 0, $j = $n - 1; $i < $n; $j = $i++) {
-                $xi = $r[2 * $i]; $yi = $r[2 * $i + 1]; $xj = $r[2 * $j]; $yj = $r[2 * $j + 1];
-                if ((($yi > $y) !== ($yj > $y)) && ($x < ($xj - $xi) * ($y - $yi) / (($yj - $yi) ?: 1e-9) + $xi)) { $inside = !$inside; }
+        if (!isset($bands[$ci])) {
+            $bands[$ci] = [];
+            foreach ($c['r'] as $r) {
+                $n = intdiv(count($r), 2);
+                for ($i = 0, $j = $n - 1; $i < $n; $j = $i++) {
+                    $yi = $r[2 * $i + 1]; $yj = $r[2 * $j + 1]; if ($yi == $yj) { continue; }
+                    for ($k = (int) floor(min($yi, $yj) / 50), $last = (int) floor(max($yi, $yj) / 50); $k <= $last; $k++) { $bands[$ci][$k][] = [$r[2 * $i], $yi, $r[2 * $j], $yj]; }
+                }
             }
+        }
+        $inside = false;
+        foreach ($bands[$ci][(int) floor($y / 50)] ?? [] as [$xi, $yi, $xj, $yj]) {
+            if ((($yi > $y) !== ($yj > $y)) && ($x < ($xj - $xi) * ($y - $yi) / ($yj - $yi) + $xi)) { $inside = !$inside; }
         }
         if ($inside) { return owc_ne_iso((string) $c['n']); }
     }

@@ -26,6 +26,8 @@ declare(strict_types=1);
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_CPLUS_DIR (un fichier <étape>.json par appel, image.jpg) à la place du réseau ; fichier absent = hors ligne.
  */
 
+require_once __DIR__ . '/envoi_prive.php'; // envoi_fiche : une fiche vivante, peut-être vivante ou confidentielle ne part jamais
+
 const CPLUS_UA = 'LCNDA-genealogie/1.0 (application de bureau ; recherche a la demande ; https://github.com/victorbaissait/lcnda)';
 const CPLUS_TTL = ['cemeteries' => 90 * 86400, 'images' => 30 * 86400, 'church' => 90 * 86400, 'newspapers' => 30 * 86400, 'commune' => 180 * 86400];
 const CPLUS_OSM = ['label' => '© OpenStreetMap contributors', 'licence' => 'ODbL 1.0', 'url' => 'https://www.openstreetmap.org/copyright'];
@@ -423,7 +425,7 @@ function cplus_person(PDO $pdo, int $pid): array
     $s = $pdo->prepare('SELECT id, first_name, last_name, is_private FROM persons WHERE id=?'); $s->execute([$pid]);
     $p = $s->fetch(PDO::FETCH_ASSOC);
     if (!$p) { throw new LcndaBadInput('Fiche introuvable.'); }
-    if ((int) $p['is_private'] === 1) { throw new RuntimeException(i18n_t('Fiche confidentielle : son nom n’est pas envoyé sur Internet.')); }
+    if (($why = envoi_fiche($pdo, $pid)) !== '') { throw new RuntimeException($why === 'private' ? i18n_t('Fiche confidentielle : son nom n’est pas envoyé sur Internet.') : i18n_t('Personne vivante (ou peut-être vivante) : rien n’est envoyé à un site extérieur.')); }
     $ev = $pdo->prepare("SELECT e.year, COALESCE(t.gedcom_tag,'') AS tag, COALESCE(pl.name,'') AS place, COALESCE(pl.country,'') AS country FROM events e LEFT JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
         WHERE e.person_id=? ORDER BY COALESCE(e.year, 9999)");
     $ev->execute([$pid]);

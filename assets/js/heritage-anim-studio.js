@@ -73,7 +73,7 @@
         addXT();
         if (!RN() || !EX()) return A().toast(T('Le Studio d’animation n’est pas encore chargé : réessaie dans un instant.'), 'error');
         let P = {id: 0, title: T('Mon film'), data: newProject()};
-        if (id) { try { const r = await A().api('anim_project', {id}); P = {id: r.project.id, title: r.project.title, data: {...newProject(), ...(r.project.data || {})}}; } catch (e) { return A().toast(e.message, 'error'); } }
+        if (id) { try { const r = await A().api('anim_project', {id}); P = {id: r.project.id, title: r.project.title, data: {...newProject(), ...(r.project.data || {})}}; P.data.scenes = (Array.isArray(P.data.scenes) ? P.data.scenes : []).filter(s => s && typeof s === 'object'); } catch (e) { return A().toast(e.message, 'error'); } }
         else if (diagram?.spec) { P.title = diagram.name || T('Mon diagramme animé'); P.data.scenes = [newScene('diagram', {spec: diagram.spec, name: diagram.name || T('Diagramme'), title: diagram.name || '', ...((ext.diagramAnime || ext.animeConstruit)?.sceneParams?.(diagram.spec) || {}), ...(Number(diagram.id) > 0 ? {dgId: Number(diagram.id), follow: true} : {})})]; }
         else if (scene?.type && TYPES[scene.type]) { P.title = scene.title || T(TYPES[scene.type].label); P.data.scenes = [newScene(scene.type, scene)]; } // 🧩 une scène toute faite (« 🎞 Animer » d'un diagramme de heritage-diagram-cartes-anim.js)
         else if (template && TEMPLATES[template]) { P.data.scenes = TEMPLATES[template](); P.title = P.data.scenes.find(s => s.title)?.title || P.title; }

@@ -1288,7 +1288,7 @@ function website_av_clean(string $path, string $ext, ?string $ff): ?string
     $out = tempnam(sys_get_temp_dir(), 'lcav');
     $err = tempnam(sys_get_temp_dir(), 'lcae');
     if ($out === false || $err === false) { if ($out) { @unlink($out); } if ($err) { @unlink($err); } return null; }
-    $args = [$ff, '-hide_banner', '-nostdin', '-v', 'error', '-y', '-i', $path,
+    $args = [$ff, '-hide_banner', '-nostdin', '-v', 'error', '-y', '-format_whitelist', MEDIA_FFMPEG_FORMATS, '-i', $path,
         '-map', '0:V?', '-map', '0:a?', // l'image et le son seulement : ni pochette (une photo, avec son EXIF), ni piste de données (GPS des téléphones, GoPro), ni sous-titres
         '-map_metadata', '-1', '-map_metadata:s:v', '-1', '-map_metadata:s:a', '-1', '-map_chapters', '-1',
         '-c', 'copy', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact'];

@@ -29,10 +29,10 @@ return [
     'markers' => 'vem vilka vilken vilket hur nar och jag inte fran fodd fodda foddes gifte gifta mellan nagon nagra varfor finns skulle upplevde upplevt stupade stupat forsta varldskriget vanligaste vanligast langst yngst aldst'
         . ' manga lever slakt slakten slakttrad slakttradet databasen fornamn fornamnen efternamn talet genomsnitt minst hogst sig jobbade arbetade heter hette aldrig fler beratta'
         . ' medelalder medelaldern medellivslangd kusin kusiner kusinerna syssling sysslingar tremanningar bryllingar syskon syskonen syskonbarn halvsyskon mostrar fastrar morbroder farbroder farbror morbror moster farfar morfar farmor mormor farforaldrar morforaldrar gudforaldrar faddrar'
-        . ' pappas mammas ogift ogifta barnlosa omgifta dodsar fodelsear stupad handlingar saknar saknas doptes begravdes namnet namnen vet gick miste barnen foraldrar foraldrarna broderna systrarna anfader anfaderna forfader forfaderna svarforaldrar',
+        . ' pappas mammas ogift ogifta barnlosa omgifta dodsar fodelsear stupad handlingar saknar saknas doptes begravdes namnet namnen vet gick miste barnen foraldrar foraldrarna broderna systrarna anfader anfaderna forfader forfaderna svarforaldrar genomsnittlig genomsnittliga genomsnittligt genomsnittet omojliga orimliga motstridiga',
 
     // « Jean Durands son » : « son » (fils) est aussi un mot français ; « Alla Durand i Lille » : « alla » (tous) est aussi un mot italien
-    'detect' => ['/(?<![\p{L}])\p{Lu}[\p{L}-]*s\s+son\s*[?.!]?\s*$/u' => 2, '/(?<![\p{L}])[Aa]lla\s+(?:\p{Lu}[\p{L}\'-]*\s+){1,3}(?:i|från|på|som|födda)(?![\p{L}])/u' => 2],
+    'detect' => ['/(?<![\p{L}])\p{Lu}[\p{L}-]*s\s+son\s*[?.!]?\s*$/u' => 2, '/(?<![\p{L}])[Aa]lla\s+(?:\p{Lu}[\p{L}\'-]*\s+){1,3}(?:i|från|på|som|födda)(?![\p{L}])/u' => 2, '/(?<![\p{L}])(?:omöjliga|orimliga|motstridiga)\s+datum(?![\p{L}])/iu' => 1],
 
     /* ═════ les tournures, des plus précises aux plus courtes ═════ */
     'rules' => static function (string $Y, string $N, string $months): array {
@@ -68,8 +68,8 @@ return [
             // les records
             ['(?:som )?(?:har |hade )?(?:levde|levt|levat|blev|blivit) (?:allra )?(?:langst|aldst)|(?:det )?langsta livet|hogst alder', 'a vécu le plus longtemps'],
             ['(?:som )?(?:dog|avled|har dott) (?:allra )?(?:som )?yngst|yngst (?:nar (?:han|hon|de) dog|vid (?:sin )?dod)', 'mort le plus jeune'],
-            ['(?:som )?(?:gifte sig|ar gift|blev gift|gift) (?:allra )?(?:som )?(?:yngst|tidigast)|yngst (?:nar (?:han|hon|de) gifte sig|vid (?:vigseln|giftermalet|brollopet)|gift)', "s'est marié le plus jeune"],
-            ['(?:som )?(?:gifte sig|ar gift|blev gift|gift) (?:allra )?(?:som )?(?:aldst|senast)|aldst (?:nar (?:han|hon|de) gifte sig|vid (?:vigseln|giftermalet|brollopet)|gift)', "s'est marié le plus tard"],
+            ['(?:som )?(?:gifte sig|ar gift|blev gift|gift) (?:allra )?(?:som )?(?:yngst|tidigast)|yngst (?:nar (?:han|hon|de) gifte sig|vid (?:sin |sitt |sina )?(?:vigseln?|giftermal(?:et)?|brollop(?:et)?)|gift)', "s'est marié le plus jeune"],
+            ['(?:som )?(?:gifte sig|ar gift|blev gift|gift) (?:allra )?(?:som )?(?:aldst|senast)|aldst (?:nar (?:han|hon|de) gifte sig|vid (?:sin |sitt |sina )?(?:vigseln?|giftermal(?:et)?|brollop(?:et)?)|gift)', "s'est marié le plus tard"],
             ['(?:den )?storsta? (?:alders)?skillnaden?(?: i alder)?(?: mellan (?:tva )?(?:makarna|makar|akta makar|man och hustru))?', "plus grand écart d'âge entre époux"],
             ['var (?:foddes|ar|har) (?:det )?(?:de )?(?:allra )?(?:flest|mest)(?: (?:personer|manniskor|barn|anfader))?(?: fodda| fotts)?|vanligaste fodelse(?:orten|orterna|platsen|platserna)', 'lieux de naissance les plus fréquents'],
             ['var (?:dog|avled) (?:det )?(?:de )?(?:allra )?(?:flest|mest)(?: (?:personer|manniskor|anfader))?|vanligaste dods(?:orten|orterna|platsen|platserna)', 'lieux de décès les plus fréquents'],
@@ -108,6 +108,7 @@ return [
             ['(?:som )?(?:aldrig (?:har varit |varit |var |blev )?(?:gifta?|gifte sig)|gifte sig aldrig|(?:har|var) aldrig (?:varit )?gifta?|inte (?:ar |var )?gifta?)|ogifta?|ungkarlar|ungkarl', 'jamais mariés'],
             ['omgifta?|gifte om sig|gifte sig (?:igen|pa nytt|(?:2|tva|flera) ganger)|gifta? (?:2|tva|flera) ganger', 'remariés'],
             ['(?:som )?(?:fortfarande|annu) (?:lever|levande|i livet)|(?:som )?lever (?:fortfarande|annu|an|kvar|idag|i dag)?|(?:nu)?levande|(?:som )?(?:ar )?(?:i livet|vid liv)', 'vivants'],
+            ['(?:dog|avled|dott|dod|doda) (?:fore|innan) (?:sin |sin egen |sina )?fodelsen?', 'mort avant sa naissance'], ['(?:finns det |vilka )?(?:nagra )?(?:omojliga|orimliga|motstridiga|motsagelsefulla|felaktiga|konstiga) datum(?:en)?|fel i datum(?:en)?', 'dates incohérentes'],
             // les années (« Vem var 20 år 1914? », « på 1850-talet », « runt 1850 », « 1850 »)
             ['(?:(?:vem|vilka) )?(?:som )?(?:var|fyllde|blev|ar) ' . $N . ' ar(?: gam(?:mal|la))?(?: (?:ar|i|under))? ' . $Y, 'qui avait $1 ans en $2'],
             ['(?:(?:vem|vilka) )?(?:som )?(?:var|fyllde) (?:ar )?' . $Y . ' ' . $N . ' ar(?: gam(?:mal|la))?', 'qui avait $2 ans en $1'],
@@ -229,6 +230,7 @@ return [
     'months' => 'januari|jan februari|febr marsmanad april maj juni juli augusti|aug september|sept oktober|okt november|nov december|dec', // « mars » s'écrit pareil en français : rien à traduire, et le mot ne doit pas faire croire à du suédois
     'month_names' => 'januari februari mars april maj juni juli augusti september oktober november december',
     'date' => '{d} {m} {y}',
+    'month_in' => 'i januari|i februari|i mars|i april|i maj|i juni|i juli|i augusti|i september|i oktober|i november|i december', // l'année se dit sans « i » (« född 1850 »), le mois avec (« född i maj 1850 »)
     'age' => ['pre' => ['fore|innan|under|yngre an|(?:som )?(?:inte )?annu inte' => 'avant', 'efter|over|aldre an' => 'après', 'vid|som|(?:i|vid) en alder av' => 'à'], 'word' => '(?:ars alder|ar(?: gam(?:mal|la))?)', 'of' => '(?:en alder av )?'],
     'participles' => ['aux' => 'ar var blev har hade', 'part' => 'fodd fodda fott dod doda dott gift gifta begravd begravda dopt dopta bott levt'],
 
@@ -248,7 +250,7 @@ return [
         // « Petrus Mazauds barn », « Jean Combes gudfar » → « barn av Petrus Mazaud », « gudfar av Jean Combes »
         $voc = qi_words('sv') + array_flip(preg_split('/\s+/', qi_pack('sv')['markers'])) + ['var' => 1, 'for' => 1, 'men' => 1, 'heter' => 1, 'hette' => 1, 'man' => 1];
         $word = '[\p{L}\p{M}]+(?:[-\'][\p{L}\p{M}]+)*';
-        $noun = '(?:(?:första|andra|tredje|äldsta|yngsta|levande|egna|två|tre|fyra|fem)\s+){0,2}(?:' . $kin . ')(?:\s+(?:och|eller|samt)\s+(?:' . $kin . '))?';
+        $noun = '(?!släkt\s+(?:med|till)(?![\p{L}]))(?:(?:första|andra|tredje|äldsta|yngsta|levande|egna|två|tre|fyra|fem)\s+){0,2}(?:' . $kin . ')(?:\s+(?:och|eller|samt)\s+(?:' . $kin . '))?';
         $q = (string) preg_replace_callback('/(?<![\p{L}\p{M}\'-])((?:' . $word . '\'?\s+){1,8}?)(' . $noun . ')(?![\p{L}\p{M}])/iu', static function (array $m) use ($isName, $voc): string {
             $w = preg_split('/\s+/u', trim($m[1]));
             $name = static fn(string $x): bool => (preg_match('/^\p{Lu}/u', $x) || $isName($x)) && !isset($voc[qi_fold($x)]);
@@ -268,6 +270,15 @@ return [
         $q = (string) preg_replace('/(?<![\p{L}])(?:familjen|släkten|ätten)\s+(?=(?:Le|La|Les|De|Du|Des)\s+\p{Lu})/iu', 'les ', $q); // « släkten Le Gall »
         // « Durands som är födda i Lille » : une famille
         return (string) preg_replace_callback('/^(\s*)(\p{Lu}[\p{L}\p{M}]*(?:[-\'][\p{L}\p{M}]+)*)s(?=\s+(?:som|födda|gifta|döda|avlidna|begravda|i|från|på|före|efter|mellan)(?![\p{L}]))/u', static fn(array $m): string => isset($voc[qi_fold($m[2] . 's')]) || (!$isName($m[2]) && $isName($m[2] . 's')) ? $m[0] : $m[1] . 'familjen ' . $m[2], $q);
+    },
+    // la dernière main sur une phrase de la réponse, l'app étant en suédois : « 7 person(er) » → « 7 personer », « 1 gånger » → « 1 gång »
+    'polish' => static function (string $s): string {
+        static $n = ['person(er)' => ['person', 'personer'], 'kusin(er)' => ['kusin', 'kusiner'], 'generation(er)' => ['generation', 'generationer'], 'plats(er)' => ['plats', 'platser'], 'man/män' => ['man', 'män'],
+            'känd(a) ana/anor' => ['känd ana', 'kända anor'], 'gånger' => ['gång', 'gånger'], 'djur inte medräknade' => ['djur inte medräknat', 'djur inte medräknade']];
+        static $ev = ['né' => 'född', 'nés' => 'födda', 'mort' => 'död', 'morts' => 'döda', 'marié' => 'gift', 'mariés' => 'gifta', 'baptisé' => 'döpt', 'baptisés' => 'döpta', 'inhumé' => 'begravd', 'inhumés' => 'begravda', 'enterré' => 'begravd', 'enterrés' => 'begravda'];
+        $s = (string) preg_replace_callback('/(?<![\d.,\/–-])(\d+) (' . implode('|', array_map(static fn(string $x): string => preg_quote($x, '/'), array_keys($n))) . ')(?![\p{L}])/u', static fn(array $m): string => $m[1] . ' ' . $n[$m[2]][$m[1] === '1' ? 0 : 1], $s);
+        $s = (string) preg_replace_callback('/(?<=^inte )”([\p{L}]+)”(?= i )/u', static fn(array $m): string => $ev[(string) preg_replace('/ée(s?)$/u', 'é$1', str_replace('morte', 'mort', $m[1]))] ?? $m[0], $s); // « inte ”né” i Lille »
+        return (string) preg_replace('/(?<=\S) :(?=\s)/u', ':', $s);
     },
     'exonyms' => [
         'Bourgogne' => 'burgund', 'Picardie' => 'pikardien pikardiet', 'Flandre' => 'flandern', 'Alsace' => 'elsass', 'Lorraine' => 'lothringen', 'Savoie' => 'savojen', 'Corse' => 'korsika', 'Bruxelles' => 'bryssel', 'Belgique' => 'belgien', 'Luxembourg' => 'luxemburg', 'Allemagne' => 'tyskland', 'Prusse' => 'preussen', 'Bavière' => 'bayern',

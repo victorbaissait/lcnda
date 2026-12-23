@@ -27,7 +27,7 @@ return [
     'name' => 'danois',
     'near' => ['nb', 'sv'],
     'markers' => 'hvornar hvem hvad hvilke hvilken hvilket hvor hvordan hvorfor af og ikke uden mellem efter blev havde fik jeg mig sig fodt giftede levede dode oplevede faldt faldne foraeldre forfaedre soskende bornene maend kvinder'
-        . ' aeldste laengst yngst yngste hyppigste almindelige verdenskrig erhverv slaegt slaegten slaegtstrae slaegtstraeet stamtrae databasen efternavn efternavnet fornavn fornavne navnet stadig oftest flest mange nogen nogle noget gennemsnit gennemsnitsalder gennemsnitsalderen middellevetid tallet'
+        . ' aeldste laengst yngst yngste hyppigste almindelige verdenskrig erhverv slaegt slaegten slaegtstrae slaegtstraeet stamtrae stamtraeet databasen efternavn efternavnet fornavn fornavne navnet stadig oftest flest mange nogen nogle noget gennemsnit gennemsnitsalder gennemsnitsalderen gennemsnitlig gennemsnitlige gennemsnitligt middellevetid tallet datoer umulige urimelige modstridende'
         . ' faetter faetre kusine kusiner onkler tanter farbror morbror faster fastre moster mostre farfar morfar farmor mormor bedsteforaeldre nevoer niecer svogre svigerinder ugift ugifte bornlos bornlose barnlos barnlose arbejdede lavede boede hedder hed ved fortael vis mangler dodsdato mistede',
 
     'detect' => ['/(?<![\p{L}])børn(?![\p{L}])/iu' => 2, '/(?<![\p{L}])før(?![\p{L}])/iu' => 1], // avec leur ø : sans accents, « born » et « for » sont anglais
@@ -68,8 +68,8 @@ return [
             // les records
             [$W . '(?:har )?(?:levede|levet|blev|blevet) (?:aller)?(?:laengst|aeldst)|(?:det )?laengste liv|hojeste alder', 'a vécu le plus longtemps'],
             [$W . '(?:dode|er dod) (?:som )?(?:den |de )?(?:aller)?yngste?|yngste? (?:da (?:han|hun|de) dode|ved (?:sin )?dod(?:en)?)', 'mort le plus jeune'],
-            [$W . '(?:blev gift|giftede sig|er gift|blev viet|gift) (?:som )?(?:den |de )?(?:aller)?(?:yngste?|tidligst)|yngste? (?:da (?:han|hun|de) (?:blev gift|giftede sig)|ved (?:vielsen|brylluppet|giftermalet)|gift)', "s'est marié le plus jeune"],
-            [$W . '(?:blev gift|giftede sig|er gift|blev viet|gift) (?:som )?(?:den |de )?(?:aller)?(?:aeldste?|senest)|aeldste? (?:da (?:han|hun|de) (?:blev gift|giftede sig)|ved (?:vielsen|brylluppet|giftermalet)|gift)', "s'est marié le plus tard"],
+            [$W . '(?:blev gift|giftede sig|er gift|blev viet|gift) (?:som )?(?:den |de )?(?:aller)?(?:yngste?|tidligst)|yngste? (?:da (?:han|hun|de) (?:blev gift|giftede sig)|ved (?:sin |sit |deres )?(?:vielsen?|bryllup(?:pet)?|giftermal(?:et)?)|gift)', "s'est marié le plus jeune"],
+            [$W . '(?:blev gift|giftede sig|er gift|blev viet|gift) (?:som )?(?:den |de )?(?:aller)?(?:aeldste?|senest)|aeldste? (?:da (?:han|hun|de) (?:blev gift|giftede sig)|ved (?:sin |sit |deres )?(?:vielsen?|bryllup(?:pet)?|giftermal(?:et)?)|gift)', "s'est marié le plus tard"],
             ['(?:den )?storste? (?:alders)?forskel(?:len)?(?: i alder)?(?: mellem (?:to )?(?:aegtefaellerne|aegtefaeller|aegtefolk|mand og kone))?', "plus grand écart d'âge entre époux"],
             ['hvor (?:er|blev) (?:der )?(?:de )?(?:aller)?fleste?(?: (?:personer|mennesker|born|aner))?(?: fodt)?|hvor (?:er|blev) (?:der )?fodt (?:aller)?flest(?: (?:personer|mennesker|born|aner))?|hyppigste fodested(?:er)?', 'lieux de naissance les plus fréquents'],
             ['hvor dode (?:der )?(?:de )?(?:aller)?fleste?(?: (?:personer|mennesker|aner))?|hyppigste dodssted(?:er)?', 'lieux de décès les plus fréquents'],
@@ -108,6 +108,7 @@ return [
             [$W . '(?:(?:blev|var|er) aldrig (?:blevet )?gifte?|har aldrig vaeret gifte?|aldrig (?:har vaeret |blev |er blevet |var )?gifte?|giftede sig aldrig|(?:er |var |blev )?ikke gifte?)|ugifte?|ungkarle?|pebersvende?', 'jamais mariés'],
             ['gengifte?|giftede sig (?:igen|pa ny|(?:2|flere) gange)|(?:blev )?gifte? (?:igen|pa ny|(?:2|flere) gange)', 'remariés'],
             [$W . '(?:er )?(?:stadig|endnu|fortsat) (?:lever|levende|i live)|' . $W . 'lever (?:stadig|endnu|fortsat|i ?dag)?|(?:nu)?levende|' . $W . '(?:er )?i live', 'vivants'],
+            ['(?:er )?(?:dode|dod) for (?:sin |sin egen |deres )?fodsel(?:en)?', 'mort avant sa naissance'], ['(?:er der |hvilke )?(?:nogen |nogle )?(?:umulige|urimelige|modstridende|selvmodsigende|fejlagtige|forkerte) datoer(?:ne)?|fejl i datoer(?:ne)?', 'dates incohérentes'],
             // les années (« Hvem var 20 år i 1914? », « i 1850'erne », « omkring 1850 », « i 1850 »)
             ['(?:(?:hvem|hvilke) )?' . $W . '(?:var|fyldte|blev|er) ' . $N . ' ar(?: gam(?:mel|le))?(?: (?:i aret|i ar|i|under))? ' . $Y, 'qui avait $1 ans en $2'],
             ['(?:(?:hvem|hvilke) )?' . $W . '(?:var|fyldte) i ' . $Y . ' ' . $N . ' ar(?: gam(?:mel|le))?', 'qui avait $2 ans en $1'],
@@ -271,6 +272,22 @@ return [
             return 'familien ' . (!$isName($m[1]) && $isName($m[1] . 'e') ? $m[1] . 'e' : $m[1]); // « Lacomberne » : Lacombe
         }, $q);
         return (string) preg_replace('/(?<![\p{L}])(?:familien|slægten)\s+(?=(?:Le|La|Les|De|Du|Des)\s+\p{Lu})/iu', 'les ', $q); // « slægten Le Gall »
+    },
+    // la dernière main sur une phrase de la réponse, l'app étant en danois : « 7 person(er) » → « 7 personer » ; « søn … » → « søn af »,
+    // « fætter … » → « fætter til » (la traduction, elle, dit « i forhold til » ou « børn: », justes pour tous les mots)
+    'polish' => static function (string $s): string {
+        static $n = ['person(er)' => ['person', 'personer'], 'generation(er)' => ['generation', 'generationer'], 'plads(er)' => ['plads', 'pladser'], 'mand/mænd' => ['mand', 'mænd'], 'barn/børn' => ['barn', 'børn'],
+            'kendt(e) ane(r)' => ['kendt ane', 'kendte aner'], 'gange' => ['gang', 'gange']];
+        static $ev = ['né' => 'født', 'mort' => 'død', 'marié' => 'gift', 'baptisé' => 'døbt', 'inhumé' => 'begravet', 'enterré' => 'begravet'];
+        $s = (string) preg_replace_callback('/(?<![\d.,\/–-])(\d+) (' . implode('|', array_map(static fn(string $x): string => preg_quote($x, '/'), array_keys($n))) . ')(?![\p{L}])/u', static fn(array $m): string => $m[1] . ' ' . $n[$m[2]][$m[1] === '1' ? 0 : 1], $s);
+        $af = '(?:børnebørn|barnebarn|oldebørn|oldebarn|børn|barn|sønner|søn|døtre|datter|efterkommere|efterkommer)';
+        $til = '(?:(?:olde|bedste|far|mor|sviger|gud)?(?:forældre|forælder|fædre|mødre|far|mor)|(?:far|mor|halv)?(?:brødre|bror)|(?:halv)?(?:søstre|søster|søskende|fætre|fætter|kusiner|kusine)|fastre|faster|mostre|moster|(?:grand)?(?:onkler|onkel|tanter|tante|nevøer|nevø|niecer|niece)|svogre|svoger|svigerinder|svigerinde|svigersønner|svigersøn|svigerdøtre|svigerdatter|ægtefæller|ægtefælle|aner|ane|gudbørn|gudbarn)';
+        $kin = "(?:{$af}|{$til})(?: (?:eller|og) (?:{$af}|{$til}))?";
+        $word = static fn(string $w): string => preg_match('/^' . $af . '(?![\p{L}])/iu', $w) ? ' af ' : ' til ';
+        $s = (string) preg_replace_callback('/(?<![\p{L}])((?i:' . $kin . '))((?: i \d+\. (?:generation|led))?(?: \(\d+ generation[^()]{0,20}\))?) i forhold til (?=\S)/u', static fn(array $m): string => $m[1] . $m[2] . $word($m[1]), $s); // « søn i forhold til Rose »
+        $s = (string) preg_replace_callback('/^(»?)(' . $kin . ')((?: \((?:drenge?|piger?)\))?): (?=[»\p{Lu}<])/u', static fn(array $m): string => $m[1] . $m[2] . $m[3] . $word($m[2]), $s); // « børn: Petrus Mazaud »
+        $s = (string) preg_replace_callback('/(?<=^ikke )»([\p{L}]+)«(?= i )/u', static fn(array $m): string => $ev[(string) preg_replace(['/ée?s?$/u', '/^morte?s?$/u'], ['é', 'mort'], $m[1])] ?? $m[0], $s); // « ikke »né« i Lille »
+        return (string) preg_replace('/(?<=\S) :(?=\s)/u', ':', $s);
     },
     'exonyms' => [
         'Normandie' => 'normandiet', 'Bourgogne' => 'burgund', 'Picardie' => 'picardiet', 'Flandre' => 'flandern', 'Alsace' => 'elsass', 'Lorraine' => 'lothringen', 'Savoie' => 'savoyen', 'Corse' => 'korsika', 'Belgique' => 'belgien', 'Luxembourg' => 'luxemborg', 'Allemagne' => 'tyskland', 'Prusse' => 'preussen', 'Bavière' => 'bayern',

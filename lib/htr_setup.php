@@ -145,12 +145,21 @@ function htr_dir_size(): int
     return $n;
 }
 
-/** Les options du PHP livré avec l'app, les mêmes que celles du serveur (electron/php-server.js) : il n'a pas de php.ini, ses extensions (mbstring, curl, sqlite…) ne viennent que d'elles sous Windows */
+/**
+ * Les options du PHP livré avec l'app, les mêmes que celles du serveur (electron/php-server.js) : il n'a pas de php.ini, ses extensions
+ * (mbstring, curl, sqlite…) ne viennent que d'elles sous Windows. Elles sont écrites dans un petit php.ini : un chemin entre guillemets
+ * ne passe pas par escapeshellarg sous Windows.
+ */
 function htr_php_args(string $php): array
 {
     if (!is_file(dirname($php) . '/runtime.json')) { return []; } // le PHP de l'ordinateur : son php.ini
     require_once __DIR__ . '/website_php.php';
-    return ['-n', ...website_php_runtime_args($php)];
+    $args = website_php_runtime_args($php);
+    if (!$args) { return ['-n']; } // Mac et Linux : tout est dans le programme
+    $ini = implode("\n", array_diff($args, ['-d'])) . "\n";
+    $file = website_php_cache('php') . DIRECTORY_SEPARATOR . 'php.ini';
+    if (@file_get_contents($file) !== $ini) { @file_put_contents($file . '.' . getmypid(), $ini); @rename($file . '.' . getmypid(), $file); }
+    return ['-c', $file];
 }
 
 function htr_spawn_php(array $args, string $log): void

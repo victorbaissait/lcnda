@@ -137,8 +137,8 @@ function noms_re(string $name, bool $short = false): string
     static $memo = [];
     $keep = noms_entiers(noms_plier($name)); $k = $name . '|' . count($keep);
     if (!isset($memo[$k])) {
-        $sp = '\s\x{A0}\x{AD}\x{2000}-\x{2015}\x{2018}\x{2019}\x{202F}\x{2060}\'`´ʼ\-'; $ent = '&(?:nbsp|shy|apos|[lr]squo|n?dash|\#0*(?:39|45|160|173|8209|8217)|\#x0*(?:27|2d|a0|ad|2011|2019));|<[^<>]{0,300}>';
-        $re = implode("(?:[$sp,]|\\.(?=\\p{L})|$ent){1,12}", noms_mots_re($name));
+        $sp = '\s_\x{A0}\x{AD}\x{2000}-\x{2015}\x{2018}\x{2019}\x{202F}\x{2060}\'`´ʼ\-'; $ent = '&(?:nbsp|shy|apos|[lr]squo|n?dash|\#0*(?:39|45|160|173|8209|8217)|\#x0*(?:27|2d|a0|ad|2011|2019));|<[^<>]{0,300}>';
+        $re = implode("(?:[$sp,(\/]|\\.(?=\\p{L})|$ent){1,12}", noms_mots_re($name));
         if ($keep) { // le nom entier d'une personne montrée (jamais par-dessus une virgule : « Jean MARTIN, DURAND Paul » en nomme deux)
             $re = '(?:(?:' . implode('|', array_map(static fn($s) => implode("(?:[$sp]|$ent){1,12}", noms_mots_re($s)), $keep)) . ')(?![\p{L}\p{Mn}])(*SKIP)(*F)|' . $re . ')';
         }
@@ -172,7 +172,7 @@ function noms_lettre_re(string $c, array $map): string
 /** Ceux de $names qui ont tous leurs mots dans ce texte (un tri rapide : la plupart des textes n'en ont aucun) */
 function noms_presents(string $text, array $names): array
 {
-    if (!$names || strcspn($text, " ,.-'`<&\t\n\r\xC2\xCA\xE2") === strlen($text)) { return []; } // un seul mot : aucun nom entier
+    if (!$names || strcspn($text, " ,.-'`<&_/(\t\n\r\xC2\xCA\xE2") === strlen($text)) { return []; } // un seul mot : aucun nom entier
     static $memo = []; // [[la liste, le mot le plus rare de chaque nom => [[n° du nom, ses mots]…]]…] : un export pose la même question des milliers de fois
     $index = null;
     foreach ($memo as [$l, $ix]) { if ($l === $names) { $index = $ix; break; } }
@@ -203,7 +203,9 @@ function noms_presents(string $text, array $names): array
 function noms_retirer(string $text, array $names, string $mark, ?int &$n = null): string
 {
     $n = (int) $n;
-    foreach (noms_presents($text, $names) as $name) {
+    $found = noms_presents($text, $names);
+    if ($found && !mb_check_encoding($text, 'UTF-8')) { $text = mb_scrub($text, 'UTF-8'); } // un octet abîmé (vieil import) : l'expression ne lirait plus rien
+    foreach ($found as $name) {
         $out = preg_replace_callback(noms_re($name, strlen($text) < 20000), static function ($m) use ($mark, &$n) {
             $n++;
             return $mark . (preg_match_all('/<[^<>]*>/', $m[0], $tags) ? implode('', $tags[0]) : '');
@@ -216,8 +218,16 @@ function noms_retirer(string $text, array $names, string $mark, ?int &$n = null)
 /** Le premier de ces noms trouvé dans le texte, ou null */
 function noms_trouver(string $text, array $names): ?string
 {
-    foreach (noms_presents($text, $names) as $name) { if (preg_match(noms_re($name, strlen($text) < 20000), $text)) { return $name; } }
+    $found = noms_presents($text, $names);
+    if ($found && !mb_check_encoding($text, 'UTF-8')) { $text = mb_scrub($text, 'UTF-8'); }
+    foreach ($found as $name) { if (preg_match(noms_re($name, strlen($text) < 20000), $text)) { return $name; } }
     return null;
+}
+
+/** … dans tout un tableau (jamais dans un nom de fichier) */
+function noms_retirer_partout(array &$v, array $noms, string $mark = '[nom retiré]'): void
+{
+    array_walk_recursive($v, static function (&$x, $k) use ($noms, $mark): void { if (is_string($x) && !in_array($k, ['filename', 'thumbnail', 'img'], true)) { $x = noms_retirer($x, $noms, $mark); } });
 }
 
 /** Un export en « Mode confidentialité » (ou sans les vivants) : une valeur, ou tout un tableau, sans le nom des personnes laissées de côté, écrit à la main dans un texte. */
@@ -227,6 +237,6 @@ function export_sans_noms(PDO $pdo, mixed $v): mixed
     if ($noms === null) { require_once __DIR__ . '/vivants.php'; $noms = noms_caches($pdo, vivants_export_hidden($pdo)); }
     if (!$noms) { return $v; }
     if (is_string($v)) { return noms_retirer($v, $noms, '[nom retiré]'); }
-    if (is_array($v)) { array_walk_recursive($v, static function (&$x, $k) use ($noms): void { if (is_string($x) && $k !== 'filename' && $k !== 'thumbnail') { $x = noms_retirer($x, $noms, '[nom retiré]'); } }); }
+    if (is_array($v)) { noms_retirer_partout($v, $noms); }
     return $v;
 }

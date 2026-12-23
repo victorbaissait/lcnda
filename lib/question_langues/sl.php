@@ -77,7 +77,7 @@ return (static function (): array {
         'demi-frères' => 'polbrat polbrata polbratje polbratov', 'demi-sœurs' => 'polsestra polsestre polsester', 'conjoints' => 'zakonec zakonca zakonci zakoncev zakoncu partnerji partnerjev', 'mari' => 'moz moza mozje mozu soprog', 'épouse' => 'zena zene zeni zeno soproga soproge soprogo',
         'oncles' => 'stric strica strici stricev stricu', 'tantes' => 'teta tete tet teti', 'neveux' => 'necak necaka necaki necakov necaku', 'nièces' => 'necakinja necakinje necakinj necakinjo', 'cousins' => 'bratranec bratranca bratranci bratrancev bratrancu bratrance',
         'cousines' => 'sestricna sestricne sestricen sestricno', 'beaux-pères' => 'tast tasta tastov ocim ocima', 'belles-mères' => 'tasca tasce tasc tasci tasco maceha macehe', 'beaux-frères' => 'svak svaka svaki svakov svaku', 'belles-sœurs' => 'svakinja svakinje svakinj svakinjo',
-        'gendres' => 'zet zeta zeti zetje zetov', 'belles-filles' => 'snaha snahe snah snaho snahi', 'beaux-fils' => 'pastorek pastorka pastorki pastorkov', 'parrains' => 'boter botru botrov', 'marraines' => 'botra botre botro botrica', 'parrains et marraines' => 'botri',
+        'gendres' => 'zet zeta zeti zetje zetov', 'belles-filles' => 'snaha snahe snah snaho snahi pastorka pastorke pastorko', 'beaux-fils' => 'pastorek pastorki pastorkov', 'parrains' => 'boter botru botrov', 'marraines' => 'botra botre botro botrica', 'parrains et marraines' => 'botri',
         'filleuls' => 'krscenec krscenca krscenci krscencev krscenka krscenke', 'héritiers' => 'dedic dedici dedicev dedinja dedinje', 'animaux' => 'zivali zival',
         'lien' => 'povezava povezavo povezave sorodstvo sorodstvu sorodstva sorodu sorodnik sorodniki soroden sorodna', 'famille' => 'druzina druzine druzin druzini druzino rodbina rodbine', 'couple' => 'parov', 'générations' => 'generacij generacije generacija rodov',
         'métiers' => 'poklic poklica poklici poklicev poklicu poklice', 'lieux' => 'kraji krajev', 'communes' => 'obcine mesta mesto', 'doublons' => 'dvojniki dvojnikov dvojnik podvojeni podvojene', 'adultes' => 'odrasli odraslih odrasle',
@@ -103,6 +103,7 @@ return (static function (): array {
         ['povprecn(?:a|e|i|o) starost(?:i)? (?:ob |pri |v trenutku |v casu )(?:smrti|umrl\p{L}+)|(?:povprecn(?:a|e|i|o) )?(?:pricakovan(?:a|e|i|o) )?zivljenjsk(?:a|e|i|o) dob(?:a|e|i|o)|(?:povprecn(?:a|e|i|o) |pricakovan(?:a|e|i|o) )+(?:trajanje|dolzin(?:a|e|i|o)|dolgost) zivljenja|povprecn(?:a|e|i|o) (?:dolzin(?:a|e|i|o)|dolgost) zivljenja|povprecno (?:so )?(?:ziveli|docakali)', 'âge moyen au décès'],
         ['koliko (?:let imam|sem star[a]?|let sem star[a]?)', 'quel âge a moi'],
         ['koliko (?:let )?(?:ima|je star[aieo]?|imata|imajo)(?: let)?(?= ' . $E . ')', 'quel âge a'],
+        ["(?:(?:pri|v) (?:kateri|kaksni) starosti|pri (?:koliko|katerih|kolikih) letih|(?:kako|koliko) star[aieo]?) {$dead}", 'à quel âge est mort'], ["(?:(?:pri|v) (?:kateri|kaksni) starosti|pri (?:koliko|katerih|kolikih) letih|(?:kako|koliko) star[aieo]?) {$wed}", "à quel âge s'est marié"],
         ['koliko (?:let )?(?:je |sta |so )?(?:bil[aieo]? star[aieo]?|imel[aieo]?|star[aieo]? bil[aieo]?)(?: let)?|(?:kako|koliko) star[aieo]? (?:je|sta|so) (?:bil[aieo]?)?|koliko (?:je|sta|so) (?:bil[aieo]? )?star[aieo]?(?: bil[aieo]?)?|(?:pri|v) (?:kateri|kaksni) starosti|pri (?:koliko|katerih|kolikih) letih|(?:koliko let|kaksno starost|katero starost) (?:je |sta |so )?(?:docakal|dosegel|dosegl)[aieo]?', 'quel âge avait'],
         ['ko (?:je|sta|so) (?:umrl|preminil|preminul)[aieo]?|(?:ob|v trenutku|v casu|na dan|v uri) (?:svoji |svoje |njegovi |njeni |njegove |njene )?smrti', 'à sa mort'],
         ["ko (?:se je|sta se|so se|je|sta|so) (?:bil[aieo]? )?{$w1}|(?:ob|na dan|v casu|na) (?:svoji |svoje |njegovi |njeni |prvi |sklenitvi )?(?:poroki|poroke|zakonske zveze)", 'à son mariage'],
@@ -123,6 +124,7 @@ return (static function (): array {
         ['prihaja(?:jo|ta)? iz|izvira(?:jo|ta)? iz|izhaja(?:jo|ta)? iz', 'né à'],
         // comptes
         ['koliko (?:oseb|ljudi|imen)(?: je| imam| imamo)? v (?:(?:mojem|nasem|tem) )?(?:drevesu|bazi|rodovniku|druzinskem drevesu)|koliko (?:oseb|ljudi) (?:imam|imamo|je)|koliko je (?:oseb|ljudi)(?: v (?:(?:mojem|nasem|tem) )?(?:drevesu|bazi|rodovniku|druzinskem drevesu))?', 'combien de personnes'],
+        ['koliko (?:je |imam |imamo )?zivali(?: je| imam| imamo)?(?: v (?:(?:mojem|nasem|tem) )?(?:drevesu|bazi|rodovniku|druzinskem drevesu))?', "combien d'animaux"],
         ['koliko (?:(?:imamo?|poznamo?) (?:znanih )?prednikov|(?:znanih )?prednikov (?:imamo?|poznamo?))', "combien d'ancêtres ai-je"],
         ['koliko ima(?:m|mo|va)|koliko(?= [^?.,]{1,60} ima(?:m|mo|va)(?: ?\?|$))', 'mes'], ['ima(?:m|mo|va)(?= ?\?|$)', ''], // « combien de X ai-je » n'est pas compris en français, « mes X » donne le compte
         ['(?:(?:je|so|sta) )?(?:delal|sluzil)[aieo]? kot', 'était'], ['koliko', 'combien de'], ['povprecno stevilo otrok|povprecnega stevila otrok', "nombre moyen d'enfants"],
@@ -131,6 +133,7 @@ return (static function (): array {
         ["(?:(?:se je|so se|sta se|se) )?(?:ljudje |pari |predniki )?(?:najpogosteje|najvec|najveckrat) (?:(?:se je|so se|se) )?(?:porocalo|{$w1})|(?:(?:je )?bilo |je )?najvec (?:porok|zakonov)|(?:(?:se je|so se|se) )?{$w1} najpogosteje", 'marié le plus'],
         ['(?:(?:je )?bilo |je )?najvec rojstev|(?:(?:se je|so se) )?(?:najpogosteje|najvec) (?:rojevalo|rodilo|rojevali)|(?:se je|so se) (?:rojevalo|rodilo|rodili) najvec(?: otrok)?', 'né le plus'], ['(?:(?:je )?bilo |je )?najvec (?:smrti|umrlih)|(?:(?:je|so) )?najvec (?:umrlo|umiralo|umirali)|(?:(?:je|so) )?(?:umiralo|umirali|umrlo) najvec|(?:so )?najpogosteje umirali', 'mort le plus'],
         ['najvec(?= \d)', 'au plus'], ['najpogosteje|najvec|najveckrat', 'le plus'], ['najstarejs(?:i|a|e|ega|ih|o)', 'le plus vieux'], ['najmlajs(?:i|a|e|ega|ih|o)', 'le plus jeune'],
+        ['kako (?:se )?(?:je|sta|so) (?:se )?(?:bilo )?(?:ime|imenoval[aieo]?)|kako se imenuje(?:jo|ta)?|kako je ime|kaksno je (?:bilo )?ime', 'qui est'],
         ["(?:{$rel} )?(?:jim |mu |ji )?(?:je |se )?(?:ime |imenuje(?:jo)?|imenoval[aieo]?)(?: je)?|(?:ima|imajo|nosi|nosijo) ime|po imenu|z imenom", 'prénommés'], ['(?:krstn(?:a|ih|o)|osebn(?:a|ih|o)|lastn(?:a|ih|o)) (?:imen(?:a|i)?|ime)|imen(?:a|i)?|ime', 'prénoms'], ['(?:s|z) priimkom|(?:ki )?se pise(?:jo)?', ''], ['priimk(?:i|ov|a|e)|priimek', 'noms'],
         // guerres et époques
         ['(?:(?:je|so|sta) )?(?:dozivel|prezivel|izkusil|poznal|pomnil)[aieo]?', 'a connu'],
@@ -180,7 +183,6 @@ return (static function (): array {
         ['kje (?:naj |lahko |moram )?(?:iscem|isces|iskati|poiscem|poiskati)', 'où chercher'], ['podvojen(?:i|e) (?:osebe|zapisi)', 'doublons'],
         ['umrl[aieo]? pred (?:svojim |lastnim )?rojstvom', 'mort avant sa naissance'], ['(?:nemogoc|napacn|neskladn|nesmiseln|cudn)(?:i|e|a|ih|imi) datum(?:i|ov|a|ih)?|napake v datumih', 'dates incohérentes'],
         ['(?:povej|povejte|pripoveduj) (?:mi )?(?:kaj |nekaj |vec )?o|kaj (?:ves|veste|vemo) o|(?:kdo) (?:je bil[a]?|je|bil[a]? je)(?= ' . $E . ')', 'parle-moi de'],
-        ['kako (?:se )?(?:je|sta|so) (?:se )?(?:bilo )?(?:ime|imenoval[aieo]?)|kako se imenuje(?:jo|ta)?|kako je ime|kaksno je (?:bilo )?ime', 'qui est'],
         ['na (?:en |vsak |posamezen )?(?:zakonski )?par|na zakon|(?:en|vsak) par', 'par couple'], ['na (?:eno |vsako )?druzino', 'par famille'], ['(?:med|izmed) (?:mojimi |mojih |nasimi |nasih )?predniki?(?:ov)?', 'parmi mes ancêtres'], ['izmed', 'de'],
         ['(?:ali )?ima(?:m|mo|va)', 'mes'],
         // parenté composée
@@ -193,8 +195,8 @@ return (static function (): array {
         ["tet(?:a|e|i|o)? {$pat}|ocetov(?:a|e) sestr(?:a|e)", 'tantes paternelles'], ["tet(?:a|e|i|o)? {$mat}|(?:mamin|materin)(?:a|e) sestr(?:a|e)", 'tantes maternelles'],
         ['(?:stric|strici|stricev) in (?:teta|tete|tet)|(?:teta|tete|tet) in (?:stric|strici|stricev)', 'oncles et tantes'], ['(?:necak|necaki|necakov) in necakinj(?:a|e)?|necakinj(?:a|e)? in necak(?:i|ov)?', 'neveux et nièces'],
         ['polbrat(?:je|ov)? in polsest(?:ra|re|er)|polsest(?:ra|re|er) in polbrat(?:je|ov)?|polsorojenc(?:i|ev)', 'demi-frères et demi-sœurs'], ['brat(?:je|ov|a|e)? in sest(?:ra|re|er|ri)|sest(?:ra|re|er|ri) in brat(?:je|ov|a|e)?', 'frères et sœurs'],
-        ['tast(?:a|i)? in tasc(?:a|e)|tasc(?:a|e) in tast(?:a|i)?|tasta', 'beaux-parents'], ['svak(?:i|ov|a)? in svakinj(?:a|e)?|svakinj(?:a|e)? in svak(?:i|ov|a)?', 'beaux-frères et belles-sœurs'],
-        ['botri? in botr(?:a|e|ca|ce)|boter in botr(?:a|ca)|botr(?:a|e) in boter|botri', 'parrains et marraines'], ['pastork(?:a|e|i)(?= pastorkov)', 'belles-filles'],
+        ['tast(?:a|i)? in tasc(?:a|e)|tasc(?:a|e) in tast(?:a|i)?', 'beaux-parents'], ['svak(?:i|ov|a)? in svakinj(?:a|e)?|svakinj(?:a|e)? in svak(?:i|ov|a)?', 'beaux-frères et belles-sœurs'],
+        ['botri? in botr(?:a|e|ca|ce)|boter in botr(?:a|ca)|botr(?:a|e) in boter|botri', 'parrains et marraines'],
         ['(?:bratran(?:ec|ca|ci|cev))(?: in sestricn(?:a|e)| in sestricen)? v tretjem kolenu|tretj(?:i|a) bratranc(?:i|a)', "cousins issus d'issus de germains"],
         ['(?:bratran(?:ec|ca|ci|cev))(?: in sestricn(?:a|e)| in sestricen)? v drugem kolenu|(?:mrzl(?:i|a|ega|ih)|drug(?:i|a|ega|ih)) bratran(?:ec|ca|ci|cev)(?: in (?:mrzle )?sestricn(?:a|e))?', 'cousins issus de germains'], ['sestricn(?:a|e) v drugem kolenu|(?:mrzl|drug)(?:a|e) sestricn(?:a|e)', 'cousines issues de germains'],
         ['prav(?:i|a|ega|ih|e) bratran(?:ec|ca|ci|cev|ce)(?: in (?:prave )?sestricn(?:a|e))?|(?:bratran(?:ec|ca|ci|cev))(?: in sestricn(?:a|e)| in sestricen)? v prvem kolenu|prv(?:i|a|ih) bratran(?:ec|ca|ci|cev)(?: in (?:prve )?sestricn(?:a|e))?', 'cousins germains'],
@@ -230,14 +232,17 @@ return (static function (): array {
         '(?:v starosti )?(?:po dopolnjenem|po|nad|cez|vec kot|starejs[iae] od|starejs[iae] kot)' => 'après',
         'pri|v starosti|kot' => 'à'], 'word' => '(?:let|letih|letom|letu|leta)(?: starosti)?', 'of' => ''],
     'name_ends' => ['ovih', 'ovim', 'ovi', 'ova', 'ove', 'ovo', 'oma', 'jem', 'jev', 'jih', 'om', 'em', 'ov', 'ev', 'ja', 'ju', 'ji', 'jo', 'a', 'u', 'i', 'e', 'o', 's'],
-    // le radical change : « Pierra » → pierre, « Lillu » → lille, « Ane » → ana, « Jeannino » → jeannine
+    // le radical change : « Pierra » → pierre, « Lillu » → lille, « Ane » → ana, « Jeannino » → jeannine, « Toneta » → tone ;
+    // les lieux : « na Jesenicah », « z Jesenic » → jesenice, « v Trbovljah » → trbovlje, « v Kopru » → koper, « v Krškem » → krsko
     'name_forms' => static function (string $f): array {
         $o = [];
-        foreach (['ovih', 'ovim', 'ovi', 'ova', 'ove', 'ovo', 'jem', 'om', 'em', 'ov', 'ev', 'ja', 'ju', 'ji', 'jo', 'a', 'u', 'e', 'i', 'o'] as $e) {
+        if (preg_match('/^(.{2,}e)t(?:a|u|om|ov[aeio]?)$/', $f, $m)) { $o[] = $m[1]; }
+        if (preg_match('/.{3}ic$/', $f)) { $o[] = $f . 'e'; }
+        foreach (['ovih', 'ovim', 'ovi', 'ova', 'ove', 'ovo', 'jem', 'ega', 'emu', 'ah', 'ih', 'om', 'em', 'ov', 'ev', 'ja', 'ju', 'ji', 'jo', 'a', 'u', 'e', 'i', 'o'] as $e) {
             if (strlen($f) <= strlen($e) + 1 || !str_ends_with($f, $e)) { continue; }
             $s = substr($f, 0, -strlen($e));
             array_push($o, $s . 'e', $s . 'a', $s . 'o', $s . 'ie');
-            if (preg_match('/^(.+[^aeiou])([^aeiou])$/', $s, $m)) { $o[] = $m[1] . 'e' . $m[2]; } // « Tineta », « Pavla » → pavel
+            if (preg_match('/^(.+[^aeiou])([^aeiou])$/', $s, $m)) { $o[] = $m[1] . 'e' . $m[2]; } // « Pavla » → pavel
         }
         return $o;
     },
@@ -295,6 +300,8 @@ return (static function (): array {
         $q = (string) preg_replace('/(?<![\p{L}])(druž?in[aeio]|druzin[aeio])\s+les\s+(?=\p{Lu})/u', 'les ', $q); // « družina Durandovih »
         // un métier au féminin (« pekovke v Lillu ») : des femmes
         $q = (string) preg_replace_callback('/(?<![\p{L}])(\p{L}{3,}(?:k|ic|inj)(?:a|e|o|i|))(?![\p{L}])/iu', static fn($m) => preg_match('/(?:ark|ovk|alk|avk|ark|ovk|enk|aric|jic|nic|dic|ric|ljic|kinj)(?:a|e|o|i)$/', $fold($m[1])) && preg_match(qi_occ_regex('sl'), $fold($m[1])) ? 'ženske ' . $m[1] : $m[0], $q);
+        // « oče Jeana Duranda » : le génitif, « de » en français (« quand est mort le père de Jean Durand ») → « oče od Jeana Duranda »
+        $q = (string) preg_replace_callback('/(?<![\p{L}])(\p{L}\p{Ll}+)(?=\s+(\p{Lu}[\p{L}\'-]*))/u', static fn($m) => $isName($m[2]) && !$isName($m[1]) && !preg_match('/^druzin/', $fold($m[1])) && preg_match('/^' . $kin . '/', $fold($m[1])) ? $m[1] . ' od' : $m[0], $q);
         return $q;
     },
     'exonyms' => [
@@ -306,7 +313,14 @@ return (static function (): array {
         'Pologne' => 'poljska poljske poljski poljsko', 'Algérie' => 'alzirija alzirije alziriji alzirijo', 'France' => 'francija francije franciji francijo', 'Pays-Bas' => 'nizozemska nizozemske nizozemski nizozemsko holandija holandije holandiji',
         'Luxembourg' => 'luksemburg luksemburga luksemburgu', 'Autriche' => 'avstrija avstrije avstriji avstrijo', 'Portugal' => 'portugalska portugalske portugalski', 'Hongrie' => 'madzarska madzarske madzarski ogrska ogrske ogrski', 'Slovénie' => 'slovenija slovenije sloveniji slovenijo',
         'Croatie' => 'hrvaska hrvaske hrvaski', 'République tchèque' => 'ceska ceske ceski', 'Slovaquie' => 'slovaska slovaske slovaski', 'Serbie' => 'srbija srbije srbiji', 'Canada' => 'kanada kanade kanadi kanado', 'Londres' => 'london londona londonu', 'Genève' => 'zeneva zeneve zenevi zenevo',
-        'Vienne' => 'dunaj dunaja dunaju', 'Prague' => 'praga prage pragi', 'Trieste' => 'trst trsta trstu',
+        'Vienne' => 'dunaj dunaja dunaju', 'Prague' => 'praga prage pragi prago', 'Trieste' => 'trst trsta trstu',
+        'Anvers' => 'antwerpen antwerpna antwerpnu', 'Gand' => 'gent genta gentu', 'Rome' => 'rim rima rimu', 'Venise' => 'benetke benetk benetkah', 'Milan' => 'milano milana milanu', 'Turin' => 'torino torina torinu', 'Gênes' => 'genova genove genovi',
+        'Naples' => 'neapelj neaplja neaplju', 'Bâle' => 'basel basla baslu', 'Berlin' => 'berlin berlina berlinu', 'Munich' => 'munchen munchna munchnu', 'Varsovie' => 'varsava varsave varsavi', 'Cracovie' => 'krakov krakova krakovu',
+        'Moscou' => 'moskva moskve moskvi', 'Budapest' => 'budimpesta budimpeste budimpesti', 'Zagreb' => 'zagreb zagreba zagrebu', 'Belgrade' => 'beograd beograda beogradu', 'Klagenfurt' => 'celovec celovca celovcu', 'Villach' => 'beljak beljaka beljaku',
+        'Royaume-Uni' => 'britanija britanije britaniji britanijo', 'Irlande' => 'irska irske irski', 'Écosse' => 'skotska skotske skotski', 'Danemark' => 'danska danske danski', 'Suède' => 'svedska svedske svedski', 'Norvège' => 'norveska norveske norveski',
+        'Finlande' => 'finska finske finski', 'Russie' => 'rusija rusije rusiji rusijo', 'Ukraine' => 'ukrajina ukrajine ukrajini ukrajino', 'Roumanie' => 'romunija romunije romuniji', 'Bulgarie' => 'bolgarija bolgarije bolgariji', 'Grèce' => 'grcija grcije grciji',
+        'Turquie' => 'turcija turcije turciji', 'Bosnie' => 'bosna bosne bosni bosno', 'Istrie' => 'istra istre istri istro', 'Carinthie' => 'koroska koroske koroski', 'Styrie' => 'stajerska stajerske stajerski', 'Prusse' => 'prusija prusije prusiji', 'Bavière' => 'bavarska bavarske bavarski',
+        'Sicile' => 'sicilija sicilije siciliji', 'Sardaigne' => 'sardinija sardinije sardiniji', 'Maroc' => 'maroko maroka maroku', 'Tunisie' => 'tunizija tunizije tuniziji', 'États-Unis' => 'zda', 'Amérique' => 'amerika amerike ameriki ameriko',
     ],
     ];
 })();

@@ -60,7 +60,7 @@
     ["Hvem døde under Første Verdenskrig?", "morts pendant la grande guerre"],
     ["Hvem er født den 12. marts 1960?", "né le 12 mars 1960"]
   ],
-  "ui": ["Hvor mange børn fik Petrus Mazaud?", "^spørgsmål læst på dansk$", "^Petrus MAZAUD: 2 børn\\.$", "^børn af Petrus MAZAUD"],
+  "ui": ["Hvor mange børn fik Petrus Mazaud?", "^spørgsmål læst på dansk$", "^Petrus MAZAUD: 2 børn\\.$", "^børn: Petrus MAZAUD"],
   "yes": ["Hvem er født i Lille før 1850?", "Hvilke aner var bagere", "børn af Petrus Mazaud", "Hvornår blev Petrus Mazaud født", "Hvor mange børn fik Petrus Mazaud", "født i 1850"],
   "js": {
     "first": ["hvem", "hvad", "hvilke", "hvilken", "hvilket", "hvor", "hvornar", "hvordan", "hvorfor", "fortael"],

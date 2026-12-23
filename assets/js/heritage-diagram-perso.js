@@ -42,7 +42,7 @@
     const ls = {get(k, d) { try { const v = JSON.parse(root.localStorage?.getItem(k) || 'null'); return v ?? d; } catch (_) { return d; } }, set(k, v) { try { root.localStorage?.setItem(k, JSON.stringify(v)); } catch (_) {} }};
 
     /* ═════════ 🎨 Styles ═════════ */
-    const STYLE_KEYS = ['colors', 'font', 'bg', 'bgColor', 'fg', 'lineW', 'radius', 'scale', 'grid', 'p2', 'p3']; // p2 : ⚙️ Personnaliser ++ (heritage-diagram-perso-plus2.js : dégradés, pictogrammes, règles, polices, axes…) ; p3 : ⚙️ Personnaliser +++ (heritage-diagram-perso-plus3.js)
+    const STYLE_KEYS = ['colors', 'font', 'bg', 'bgColor', 'fg', 'lineW', 'radius', 'scale', 'grid', 'p2', 'p3', 'matiere']; // p2 : ⚙️ Personnaliser ++ (heritage-diagram-perso-plus2.js : dégradés, pictogrammes, règles, polices, axes…) ; p3 : ⚙️ Personnaliser +++ (heritage-diagram-perso-plus3.js)
     const SEPIA = ['#6f4e37', '#a0522d', '#8b6f47', '#556b2f', '#704214', '#987654', '#c19a6b', '#4b3621'];
     const READY = [
         {id: 'sobre', name: 'Sobre', help: 'Gris-bleu calme, traits fins, quadrillage léger.', v: {colors: ['#4e79a7', '#9aa5b1', '#59a14f', '#e0a458', '#7d6b91', '#c9cdd2', '#2f4b7c', '#a3a380'], font: '', bg: '', bgColor: '', fg: '#2b2f36', lineW: 1.6, radius: 2, scale: 1, grid: 'light'}},
@@ -68,6 +68,8 @@
         if (s.bulle && typeof s.bulle === 'object' && ext.diagramBulle?.clean) out.bulle = ext.diagramBulle.clean(s.bulle); // 💬 la bulle par défaut (heritage-diagram-bulle.js)
         if (s.p2 && typeof s.p2 === 'object' && ext.diagramPerso2?.clean) { const p = ext.diagramPerso2.clean(s.p2); if (p && Object.keys(p).length) out.p2 = p; } // ⚙️ Personnaliser ++
         if (s.p3 && typeof s.p3 === 'object' && ext.diagramPerso3?.cleanStyle) { const p = ext.diagramPerso3.cleanStyle(s.p3); if (p && Object.keys(p).length) out.p3 = p; } // ⚙️ Personnaliser +++ (l'allure seulement)
+        if (s.matiere && typeof s.matiere === 'object' && ext.diagramMatieres?.clean) { const m = ext.diagramMatieres.clean(s.matiere); if (m) out.matiere = m; } // 🧵 Les matières (heritage-diagram-etonnants-d-def.js)
+        if (s.rd && ext.refaireCore) { const r = ext.refaireCore.looksOnly(s.rd, {fixes: true}); if (r) out.rd = r; } // 🎨 le titre, la légende, la source, le fond refaits (app-refaire-core.js)
         return out;
     }
     const mine = () => { const l = ls.get(MINE_KEY, []); return Array.isArray(l) ? l.filter(x => x && typeof x.name === 'string').slice(0, 60).map(x => ({name: x.name.slice(0, 60), date: x.date || '', v: cleanStyle(x.v)})) : []; };
@@ -88,18 +90,26 @@
     function applyStyle(spec, st) {
         spec.o = spec.o || {};
         const keep = {}; OWNABLE.forEach(k => { if (owns(spec.kind, k) && spec.o[k] !== undefined) keep[k] = spec.o[k]; });
+        restyleRd(spec, st);
         const own3 = ext.diagramPerso3?.dataPart?.(spec.o.p3) || null; // ⚙️ +++ : l'ordre, les noms, les cachées, l'image de fond restent à ce diagramme
         STYLE_KEYS.forEach(k => { delete spec.o[k]; }); delete spec.o.fontScale;
         const put3 = () => { if (own3 && Object.keys(own3).length) spec.o.p3 = {...(spec.o.p3 || {}), ...own3}; };
         if (!st) { spec.o.style = 'none'; Object.assign(spec.o, keep); put3(); return spec; }
-        const v = clone(cleanStyle(st.v));
+        const v = clone(cleanStyle(st.v)); delete v.rd; // déjà posé (restyleRd)
         if (owns(spec.kind, 'scale') && v.scale !== undefined) { v.fontScale = v.scale; delete v.scale; }
         if (owns(spec.kind, 'bg')) { delete v.bg; delete v.bgColor; }
         Object.assign(spec.o, v); spec.o.style = st.id || st.name || 'mine'; if (!owns(spec.kind, 'palette')) delete spec.o.palette;
         Object.assign(spec.o, keep); put3();
         return spec;
     }
-    const ownStyle = o => [...STYLE_KEYS, 'fontScale'].reduce((m, k) => { if (o?.[k] !== undefined && o[k] !== '') m[k] = o[k]; return m; }, {});
+    /** 🎨 les retouches d'un style (titre, légende, fond…) prennent la place de celles du style d'avant ; celles que l'utilisateur a faites sur ce diagramme restent */
+    function restyleRd(spec, st) {
+        const RC = ext.refaireCore; if (!RC) return; const old = styleById(spec.o.style)?.v?.rd?.m || {}, add = st ? cleanStyle(st.v).rd : null; let rd = spec.o.rd || null;
+        Object.entries(old).forEach(([k, x]) => { if (rd?.m?.[k] && JSON.stringify(rd.m[k]) === JSON.stringify(x)) rd = RC.merge(rd, k, null); });
+        Object.entries(add?.m || {}).forEach(([k, x]) => { rd = RC.merge(rd || {W: add.W, m: {}}, k, x); });
+        if (rd) spec.o.rd = rd; else delete spec.o.rd;
+    }
+    const ownStyle = o => [...STYLE_KEYS, 'fontScale', 'rd'].reduce((m, k) => { if (o?.[k] !== undefined && o[k] !== '') m[k] = o[k]; return m; }, {});
     /** <style> du dessin : coins, quadrillage (les traits des courbes : o.lineW, lu par le dessin) */
     function styleCss(o, scope = 'dgs') {
         let css = ''; const S = '.' + String(scope).replace(/[^a-z0-9_-]/gi, '') + ' '; // toujours limité au dessin (un SVG posé dans la page ne touche pas le reste)
@@ -151,7 +161,7 @@
     /** le dessin commun appelle prepare avant d'assembler : style par défaut, petits multiples */
     function prepare(s, kind) {
         const dfs = s.o.style ? null : defFor(s.kind);
-        if (!s.o.style && dfs) { const v = dfs.v; STYLE_KEYS.forEach(k => { if (v[k] === undefined) return; let key = k; if (k === 'scale' && owns(s.kind, 'scale')) key = 'fontScale'; else if ((k === 'bg' || k === 'bgColor') && owns(s.kind, 'bg')) return; if (s.o[key] === undefined || s.o[key] === '') s.o[key] = v[k]; }); if (v.colors && !s.o.colors && !owns(s.kind, 'palette')) delete s.o.palette; }
+        if (!s.o.style && dfs) { const v = dfs.v; STYLE_KEYS.forEach(k => { if (v[k] === undefined) return; let key = k; if (k === 'scale' && owns(s.kind, 'scale')) key = 'fontScale'; else if ((k === 'bg' || k === 'bgColor') && owns(s.kind, 'bg')) return; if (s.o[key] === undefined || s.o[key] === '') s.o[key] = v[k]; }); if (v.colors && !s.o.colors && !owns(s.kind, 'palette')) delete s.o.palette; if (v.rd) s.o.rd = s.o.rd ? {...v.rd, ...s.o.rd, m: {...v.rd.m, ...s.o.rd.m}} : v.rd; } // 🎨 rd : ce que le diagramme a refait passe devant
         if (s.o.facet && canFacet(s.kind) && seriesOf(s).length >= 2) return {spec: s, kind: facetKind(kind, s)};
         return null;
     }

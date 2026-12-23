@@ -842,8 +842,8 @@
                     start(t, i18n('Copie de « {name} »', {name}), fields, parts);
                     const def = editorDef; if (!def) { tg = before; return; }
                     (A().undoToast || (m => toast(m)))(i18n('Copie de « {name} » prête : l’original ne change pas', {name}), {
-                        undo: () => { if (editorDef !== def) return; editorDef = null; ext.maintenance.block_editor(++S().workspaceToken); chooseTemplate(S().workspaceToken, mine, before.length ? before : targets, from); },
-                        redo: () => { document.querySelectorAll('dialog[open]').forEach(x => { if (x.querySelector('[data-be-starts]')) x.close(); }); editorDef = def; renderBlockEditor(++S().workspaceToken); }});
+                        undo: () => { if (editorDef !== def) return; editorDef = null; if (S().module !== 'maintenance' || S().maintenanceTab !== 'block_editor') return; ext.maintenance.block_editor(++S().workspaceToken); chooseTemplate(S().workspaceToken, mine, before.length ? before : targets, from); },
+                        redo: () => { if (S().module !== 'maintenance' || S().maintenanceTab !== 'block_editor') return; document.querySelectorAll('dialog[open]').forEach(x => { if (x.querySelector('[data-be-starts]')) x.close(); }); editorDef = def; renderBlockEditor(++S().workspaceToken); }});
                 };
                 /** 📋 « À partir d'un bloc existant » : tous les blocs (Personnes, Enquêtes, Fiches, ⭐ Mes blocs), la même fenêtre, la même 🔍 */
                 const existing = () => {
@@ -1210,7 +1210,7 @@
                 <form id="h-vault-store" class="page-actions"><input type="file" name="file" accept=".lcnda-coffre" required><button class="button small" type="submit">Ranger la copie d’un cousin</button></form>
                 ${s.held.length ? `<table class="data-table"><thead><tr><th>De</th><th>Copie du</th><th>Reçue le</th><th>Taille</th><th></th></tr></thead><tbody>${s.held.map(h => { const age = h.copy_created_at ? Math.floor((Date.now() - new Date(h.copy_created_at)) / 864e5) : null; return `<tr><td><strong>${esc(h.owner)}</strong></td><td>${(window.LCNDA_UI?.when?.(h.copy_created_at) || esc(h.copy_created_at))}${age > 180 ? `<br><small class="h-offsite-sentence is-warn">${i18n('ancienne ({n}) : demande-lui une copie récente', {n: plural(age, 'jour', 'jours')})}</small>` : ''}</td><td>${(window.LCNDA_UI?.when?.(h.received_at) || esc(h.received_at))}</td><td>${sizeText(h.size)}</td><td><a class="button small secondary" href="api.php?action=vault_download&id=${h.id}" download>Lui rendre (télécharger)</a> <button type="button" class="icon-button danger" data-h-vault-del="${h.id}" title="Supprimer">🗑</button></td></tr>`; }).join('')}</tbody></table>` : A().emptyState({text: 'Aucune copie gardée pour l’instant', icon: '🗄️', hint: 'Quand un cousin te confie sa copie chiffrée, range-la avec le bouton ci-dessus.'})}</section></div></section>`;
         const ws = A().$('#workspace');
-        const rerender = () => ext.maintenance.cousin_vault(++S().workspaceToken);
+        const rerender = () => (S().module === 'maintenance' && S().maintenanceTab === 'cousin_vault' ? ext.maintenance.cousin_vault(++S().workspaceToken) : null); // « ↶ Annuler » : jamais par-dessus un autre écran
         ws.querySelector('#h-vault-export').addEventListener('submit', async e => {
             e.preventDefault();
             const f = e.currentTarget, status = f.querySelector('[data-h-vault-status]');
@@ -1773,9 +1773,9 @@
         arrangeVillage(ws);
         ws.querySelector('[data-h-village-layout]').addEventListener('click', () => villageLayoutDialog(again));
         ws.querySelector('[data-h-village-cadreall]')?.addEventListener('click', e => { const dt = e.currentTarget.closest('details'); dt?.removeAttribute('open'); villageCadres(ws.querySelector('.h-village'))?.editAll(dt?.querySelector('summary') || e.currentTarget); });
-        const memo = ws.querySelector('[data-h-village-memo]'); let memoT = 0;
-        memo?.addEventListener('input', () => { ws.querySelector('[data-h-village-memosaved]').textContent = '…'; clearTimeout(memoT); memoT = setTimeout(async () => {
-            try { await api('save_village_memo', {}, {method: 'POST', body: {key, name: v.name, memo: memo.value}}); ws.querySelector('[data-h-village-memosaved]').textContent = '✓ enregistré'; } catch (e) { ws.querySelector('[data-h-village-memosaved]').textContent = '⚠ ' + e.message; }
+        const memo = ws.querySelector('[data-h-village-memo]'), memoSaid = ws.querySelector('[data-h-village-memosaved]'); let memoT = 0; // page déjà quittée quand l'enregistrement rate : un message, pas un « ⚠ » que personne ne voit
+        memo?.addEventListener('input', () => { memoSaid.textContent = '…'; clearTimeout(memoT); memoT = setTimeout(async () => {
+            try { await api('save_village_memo', {}, {method: 'POST', body: {key, name: v.name, memo: memo.value}}); memoSaid.textContent = '✓ enregistré'; } catch (e) { memoSaid.textContent = '⚠ ' + e.message; if (!memoSaid.isConnected) toast(e.message, 'error'); }
         }, 600); });
         const am = ws.querySelector('[data-vsec="addrmap"]');
         if (am && !am.hidden && ext.addrMap) ext.addrMap(am.querySelector('[data-addrmap-box]'), {insee: am.dataset.insee});
@@ -3624,7 +3624,7 @@
      * on ouvre la FAQ ou une bulle « En savoir plus (FAQ) → ». Chaque question y a un repère tiré de sa question française
      * (faqId) : les liens data-help-faq et UI.openFaq('…') qui citent la question française la retrouvent dans toutes les langues.
      * Une question ou une réponse pas encore traduite reste en français. */
-    const FAQ_I18N_V = 213; // monter avec VERSION de scripts/build-faq-i18n.js
+    const FAQ_I18N_V = 214; // monter avec VERSION de scripts/build-faq-i18n.js
     const faqI18n = () => window.LCNDA_I18N;
     const tt = (s, v) => (faqI18n() ? faqI18n().t(s, v) : s);
     const faqLang = () => faqI18n()?.lang || 'fr';

@@ -149,16 +149,13 @@ function ann_names_in(PDO $pdo, string $text): array
     }
     return $out;
 }
-/** un texte prérempli : les noms donnés (vivants, confidentiels) remplacés */
+/** un texte prérempli : les noms donnés (vivants, confidentiels) remplacés — tous les prénoms ou le premier, avant et après le nom, avec ou sans accents */
 function ann_scrub(string $s, array $names): string
 {
-    foreach ($names as $n) {
-        $parts = array_values(array_filter([trim((string) ($n['first'] ?? '')), trim((string) ($n['last'] ?? ''))]));
-        if (count($parts) < 2) { continue; }
-        $a = preg_quote($parts[0], '/'); $b = preg_quote($parts[1], '/');
-        $s = preg_replace("/\\b($a\\s+$b|$b\\s+$a)\\b/iu", i18n_t('une personne de la famille'), $s) ?? $s;
-    }
-    return $s;
+    require_once __DIR__ . '/noms_caches.php';
+    $all = [];
+    foreach ($names as $n) { $f = trim((string) ($n['first'] ?? '')); $all = array_merge($all, noms_ecritures(['first_name' => $f, 'last_name' => (string) ($n['last'] ?? '')], [preg_split('/[\s-]+/u', $f)[0]], [], false)); }
+    return noms_retirer($s, $all, i18n_t('une personne de la famille'));
 }
 /** les lignes d'un texte (« Ce que je sais ») : une par ligne ou par puce ; gras et italique retirés */
 function ann_lines(string $s, int $max = 12): array

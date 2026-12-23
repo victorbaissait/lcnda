@@ -617,30 +617,30 @@
 
     /* ═════════ 23. 📋 le rapport pour un expert ═════════ */
     async function reportHtml(api) {
-        const inq = api.inq, c = inq.conclusion || {}, privNames = (inq.links || []).filter(l => l.private).map(l => l.label.replace(/\s*\(.*\)$/, '')).filter(Boolean);
-        const hide = t => privNames.some(n => n && String(t || '').includes(n));
+        const inq = api.inq, c = inq.conclusion || {}, say = await X()._noNames(); // 🔒 sans le nom d'une personne vivante ou confidentielle
+        const hide = t => say(String(t || '')) !== String(t || '');
         const clues = api.clues.filter(x => x.source !== 'visage' && !hide(x.text) && !hide(x.why) && !x.data?.who);
         const certW = k => T(api.CERT[k]?.[0] || ''), p = settings(api).provenance || {}, ins = (settings(api).inscriptions || []).filter(x => !hide(x.text) && !hide(x.writer));
         const qs = [...clues.filter(x => x.certainty === 'supposed' && !x.data?.todo).map(x => T('{n}. « {t} » : est-ce juste ?', {n: x.num, t: x.text})), ...clues.filter(x => x.data?.todo).map(x => x.text), ...C().missing(inq).map(m => X().missingText?.(m)).filter(Boolean)];
         const css = 'body{font:14px/1.5 Georgia,serif;color:#222;max-width:860px;margin:24px auto;padding:0 16px}h1{font-size:24px}h2{font-size:17px;border-bottom:1px solid #ccc;margin-top:22px}figure{margin:10px 0}img{max-width:100%;max-height:120mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;vertical-align:top;font-size:13px}.r{text-decoration:line-through;color:#888}.b{font:11px system-ui;border:1px solid;padding:0 4px;text-transform:uppercase}';
-        const images = X()._imagesHtml ? await X()._imagesHtml(api, {safe: true, layers: true}) : '';
-        return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${esc(inq.title)}</title><style>${css}</style><body>
-            <h1>📋 ${esc(T('Dossier pour un expert : {t}', {t: inq.title}))}</h1><p>${esc(T('Une photo de famille dont on cherche le lieu et la date. Merci pour votre regard : les questions précises sont à la fin.'))}</p>${images}
-            <h2>${esc(T('Ce que l’on pense'))}</h2><p>${c.place ? `🗺 ${esc(c.place.name || '')} <span class="b">${esc(certW(c.place.certainty))}</span>` : ''}${c.date ? `<br>📅 ${esc(c.date.text || '')} <span class="b">${esc(certW(c.date.certainty))}</span>` : ''}${!c.place && !c.date ? esc(T('Pas encore de conclusion.')) : ''}</p>
+        const images = X()._imagesHtml ? await X()._imagesHtml(api, {safe: true, layers: true, say}) : '';
+        return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${esc(say(inq.title))}</title><style>${css}</style><body>
+            <h1>📋 ${esc(T('Dossier pour un expert : {t}', {t: say(inq.title)}))}</h1><p>${esc(T('Une photo de famille dont on cherche le lieu et la date. Merci pour votre regard : les questions précises sont à la fin.'))}</p>${images}
+            <h2>${esc(T('Ce que l’on pense'))}</h2><p>${c.place ? `🗺 ${esc(say(c.place.name || ''))} <span class="b">${esc(certW(c.place.certainty))}</span>` : ''}${c.date ? `<br>📅 ${esc(say(c.date.text || ''))} <span class="b">${esc(certW(c.date.certainty))}</span>` : ''}${!c.place && !c.date ? esc(T('Pas encore de conclusion.')) : ''}</p>
             <h2>${esc(T('Les indices relevés'))}</h2><table><thead><tr><th>N°</th><th>${esc(T('Indice'))}</th><th>${esc(T('Certitude'))}</th><th>${esc(T('Pourquoi'))}</th></tr></thead><tbody>${clues.map(x => `<tr class="${x.certainty === 'refuted' ? 'r' : ''}"><td>${x.num}</td><td>${esc(x.text)}${x.url ? ` (<a href="${esc(x.url)}">${esc(T('source'))}</a>)` : ''}</td><td><span class="b">${esc(certW(x.certainty))}</span></td><td>${esc(x.why || '')}</td></tr>`).join('')}</tbody></table>
-            ${p.album || p.owner || p.given_when ? `<h2>${esc(T('Provenance du tirage'))}</h2><p>${esc([p.album && T('Album : {a}', {a: p.album}), p.given_when && T('Reçue en {w}', {w: p.given_when})].filter(Boolean).join(' · '))}</p>` : ''}
+            ${p.album || p.owner || p.given_when ? `<h2>${esc(T('Provenance du tirage'))}</h2><p>${esc(say([p.album && T('Album : {a}', {a: p.album}), p.given_when && T('Reçue en {w}', {w: p.given_when})].filter(Boolean).join(' · ')))}</p>` : ''}
             ${ins.length ? `<h2>${esc(T('Inscriptions au dos'))}</h2><ul>${ins.map(x => `<li>« ${esc(x.text)} » — ${esc([T(INKS.find(k => k[0] === x.ink)?.[1] || ''), x.when].filter(Boolean).join(' · '))}</li>`).join('')}</ul>` : ''}
             <h2>${esc(T('Nos questions précises'))}</h2><ol>${qs.slice(0, 20).map(q => `<li>${esc(String(q).replace(/^\d+\.\s*/, ''))}</li>`).join('') || `<li>${esc(T('Où et quand cette photo a-t-elle été prise ?'))}</li>`}</ol>
             <p><small>${esc(T('Dossier sans risque : visages des vivants floutés, noms des vivants, notes, journal et propositions de visages retirés.'))}</small></p></body></html>`;
     }
     async function report(api) {
-        const html = await reportHtml(api);
+        const html = await reportHtml(api), title = (await X()._noNames())(api.inq.title);
         dlgOpen({eyebrow: T('📋 RAPPORT D’EXPERT'), title: T('Un dossier pour un expert'), submitLabel: T('Fermer'), wide: true,
             body: `<p class="ui-hint">${esc(T('Pour un musée, un archiviste, un forum d’entraide : la photo, les indices et des questions précises. Comme « Partager sans risque » : rien de privé.'))}</p><iframe class="ep-story" sandbox="" title="${esc(T('Aperçu'))}"></iframe>
                 <div class="ep-row"><button type="button" class="button small" data-xprint>🖨 ${esc(T('Imprimer ou PDF…'))}</button><button type="button" class="button small secondary" data-xdl>⤓ ${esc(T('Télécharger la page (.html)'))}</button></div>`,
             onOpen: dg => { dg.querySelector('iframe').srcdoc = html; dg.addEventListener('click', e => {
-                if (e.target.closest('[data-xprint]')) { UI().openPrintDialog ? UI().openPrintDialog({title: api.inq.title, key: 'enquete-photo-rapport', html}) : toast(T('L’impression n’est pas prête.'), 'error'); api.post('log_export', {id: api.inq.id, kind: 'print', what: 'rapport'}).catch(() => {}); }
-                if (e.target.closest('[data-xdl]')) { download(new Blob([html], {type: 'text/html'}), `${safeName(api.inq.title)}-rapport.html`); api.post('log_export', {id: api.inq.id, what: 'rapport'}).catch(() => {}); } }); },
+                if (e.target.closest('[data-xprint]')) { UI().openPrintDialog ? UI().openPrintDialog({title, key: 'enquete-photo-rapport', html}) : toast(T('L’impression n’est pas prête.'), 'error'); api.post('log_export', {id: api.inq.id, kind: 'print', what: 'rapport'}).catch(() => {}); }
+                if (e.target.closest('[data-xdl]')) { download(new Blob([html], {type: 'text/html'}), `${safeName(title)}-rapport.html`); api.post('log_export', {id: api.inq.id, what: 'rapport'}).catch(() => {}); } }); },
             onSubmit: () => true});
     }
 

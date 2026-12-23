@@ -1062,6 +1062,7 @@
         if (u8[0] === 0xff && u8[1] === 0xfe) return {text: dec('utf-16le').replace(/^﻿/, ''), encoding: 'utf-16le', bom: true};
         if (u8[0] === 0xfe && u8[1] === 0xff) return {text: dec('utf-16be').replace(/^﻿/, ''), encoding: 'utf-16be', bom: true};
         try { return {text: dec('utf-8', true), encoding: 'utf-8'}; } catch (_) {}
+        const kept = dec('utf-8'); if (kept.replace(/[\x00-\x7f\ufffd]+/g, '').length > kept.split('\ufffd').length - 1) return {text: kept, encoding: 'utf-8'}; // quelques octets abîmés dans un fichier UTF-8 (coupé au milieu d'un « é »…) : ses autres accents restent bons
         try { return {text: dec('windows-1252'), encoding: 'windows-1252'}; } catch (_) { return {text: dec('latin1'), encoding: 'latin1'}; }
     }
     const ENC_LABEL = {'utf-8': 'UTF-8', 'windows-1252': 'Windows (vieil Excel)', latin1: 'Windows (vieil Excel)', 'utf-16le': 'UTF-16', 'utf-16be': 'UTF-16', macintosh: 'Mac Roman'};

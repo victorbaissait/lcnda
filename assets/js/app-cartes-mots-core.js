@@ -13,7 +13,7 @@
  *
  *  ── Le mot dans la forme ──
  *   ajuste(rings, texte, o) → null (forme vide) ou F = {s: taille, x, y: centre, a: angle (radians), deg, L: [{t, k, w, y…}], w, h}
- *     o.police 'gras'… (POLICES) ou {css, poids, k: largeur} ; o.max 70 ; o.lignes 4 (1 à 6) ; o.marge 2.2 (pixels libres jusqu'au bord) ;
+ *     o.police 'gras'… (POLICES) ou {css, poids, k: largeur} ; o.max 70 ; o.lignes 4 (1 à 6) ; o.marge 2.2 (pixels libres jusqu'au bord, à gauche et à droite) ; o.haut .5 (la même chose au-dessus et dessous, en part de la marge) ;
  *     o.sens 'auto' (debout si c'est étroit) | 'droit' | 'forme' (penché comme elle) ; o.maj (capitales) ; o.sur (petit texte au-dessus) ;
  *     o.cadre [x0, y0, x1, y1] : ce qu'on voit de la carte ; « / » dans le texte force le passage à la ligne.
  *     texte peut être une liste de lignes : [{t, k: taille relative, c: couleur…}] (elles ne sont alors pas recoupées ; leurs champs reviennent dans F.L).
@@ -21,10 +21,10 @@
  *   mesure(texte, police) → {w, a: hauteur au-dessus de la ligne, d: dessous} pour une taille de 1 ; plie(texte, police, taille, largeur) → [lignes]
  *   coupes(texte, police, max, sur) → les découpages possibles ; bloc(lignes, police) → {L, h, w} pour une taille de 1
  *   grille(rings, angle, cadre) → la forme en petites cases {nx, ny, u, x0, y0, T: distance au bord en cases, n, cx, cy, axe, long, list, S} ;
- *   tient(G, bloc, taille, marge) → la case où le bloc tient, ou -1 ; retour(G, case) → [x, y]
+ *   tient(G, bloc, taille, marge, haut) → la case où le bloc tient, ou -1 ; retour(G, case) → [x, y]
  *
  *  ── Toute une carte ──
- *   place({L, H, formes: [{cle, nom, mot, rings, petit?}], police, max, min, sens, lignes, marge, maj, noms, petits, cadres, obstacles, taille, nb, loin, large}) →
+ *   place({L, H, formes: [{cle, nom, mot, rings, petit?}], police, max, min, sens, lignes, marge, haut, maj, noms, petits, plancher, cadres, obstacles, taille, nb, loin, large}) →
  *     {dedans: [{f, F}], traits: [{f, lignes, nom, x, y, w, h, taille, ancre: [x, y], bout: [x, y], anchor, tx, ty: [y de chaque ligne], nomY}], liste: [{f, n, x, y}]}
  *     Dans l'ordre pour chaque mot : écrit dedans s'il tient à « min » ou plus ; sinon un trait de rappel vers une place libre (petits: 'trait') ;
  *     sinon un numéro et la liste (petits: 'liste' : toujours ça ; 'petit' : écrit tout petit). cadres : [[x, y, w, h]…] des vignettes (on n'y écrit pas),
@@ -182,9 +182,9 @@
         return out;
     }
     /** la première case (en partant du milieu) où toutes les lignes tiennent à cette taille, ou -1 */
-    function tient(G, A, s, marge) {
+    function tient(G, A, s, marge, haut = .5) {
         const {u, nx, ny, S} = G, W = nx + 1, n = A.L.length, R = new Int32Array(n * 3);
-        A.L.forEach((l, i) => { R[i * 3] = Math.ceil((s * l.w / 2 + marge) / u - .5); R[i * 3 + 1] = Math.floor((s * (l.y - l.a) - marge * .5) / u + .5); R[i * 3 + 2] = Math.ceil((s * (l.y + l.d) + marge * .5) / u - .5) + 1; });
+        A.L.forEach((l, i) => { R[i * 3] = Math.ceil((s * l.w / 2 + marge) / u - .5); R[i * 3 + 1] = Math.floor((s * (l.y - l.a) - marge * haut) / u + .5); R[i * 3 + 2] = Math.ceil((s * (l.y + l.d) + marge * haut) / u - .5) + 1; });
         if (2 * R[0] + 1 > nx || R[n * 3 - 1] - R[1] > ny) return -1;
         sui: for (const q of G.list) {
             const i = q % nx, j = (q / nx) | 0;
@@ -194,9 +194,9 @@
         return -1;
     }
     function ajuste(rings, texte, o = {}) {
-        if (!rings?.length) return null; const max = clamp(o.max ?? 70, 1, 2000), sens = o.sens || 'auto', marge = o.marge ?? 2.2, cadre = o.cadre || null, nl = clamp(Math.round(o.lignes || 4), 1, 6);
+        if (!rings?.length) return null; const max = clamp(o.max ?? 70, 1, 2000), sens = o.sens || 'auto', marge = o.marge ?? 2.2, cadre = o.cadre || null, haut = o.haut ?? .5, nl = clamp(Math.round(o.lignes || 4), 1, 6);
         const maj = t => (o.maj ? String(t ?? '').toLocaleUpperCase('fr') : t), T = Array.isArray(texte) ? texte.map(l => (typeof l === 'string' ? maj(l) : {...l, t: maj(l.t)})) : maj(texte);
-        const M = memoire(rings), cle = 'F' + JSON.stringify([T, o.police ?? '', max, sens, marge, cadre, nl, o.sur || '']); if (M.has(cle)) return M.get(cle);
+        const M = memoire(rings), cle = 'F' + JSON.stringify([T, o.police ?? '', max, sens, marge, cadre, nl, o.sur || '', haut]); if (M.has(cle)) return M.get(cle);
         const G0 = grille(rings, 0, cadre), fin = F => { M.set(cle, F); return F; }; if (!G0.n) return fin(null);
         const C = Array.isArray(T) ? (T.length ? [{...bloc(T, o.police), q: 1}] : []) : coupes(T, o.police, nl, o.sur || ''); if (!C.length) return fin(null);
         const angles = [[0, 1]]; let ax = G0.axe; if (ax > Math.PI / 2.4) ax -= Math.PI;
@@ -205,9 +205,9 @@
         for (const [a, k] of angles) {
             const G = grille(rings, a, cadre), borne = A => Math.min(max, G.ny * G.u / A.h, G.nx * G.u / A.w, Math.sqrt(G.n / A.s2) * G.u); // au mieux : toute la boîte, toute la surface
             for (const A of [...C].sort((p, q) => borne(q) * q.q - borne(p) * p.q)) {
-                const v = k * A.q, ok = s => tient(G, A, s, Math.max(marge, s * .07)); let lo = best ? best.v / v * 1.02 : Math.min(3, max), hi = borne(A); if (lo > hi) continue;
-                let q = ok(lo); if (q < 0) continue; const haut = ok(hi);
-                if (haut >= 0) { lo = hi; q = haut; } else for (let i = 0; i < 8 && hi - lo > .15; i++) { const m = (lo + hi) / 2, r = ok(m); if (r >= 0) { lo = m; q = r; } else hi = m; }
+                const v = k * A.q, ok = s => tient(G, A, s, Math.max(marge, s * .07), haut); let lo = best ? best.v / v * 1.02 : Math.min(3, max), hi = borne(A); if (lo > hi) continue;
+                let q = ok(lo); if (q < 0) continue; const tout = ok(hi);
+                if (tout >= 0) { lo = hi; q = tout; } else for (let i = 0; i < 8 && hi - lo > .15; i++) { const m = (lo + hi) / 2, r = ok(m); if (r >= 0) { lo = m; q = r; } else hi = m; }
                 const [x, y] = retour(G, q); best = {v: lo * v, s: lo, x, y, a, deg: a * 180 / Math.PI, L: A.L, w: A.w * lo, h: A.h * lo};
             }
         }
@@ -261,21 +261,23 @@
                 v += Math.max(0, terre - 2) * (vig ? .6 : 3.4) * pas; if (!best || v < best.v) best = {v, x: q.x, y: q.y, cx, cy};
             }
             if (!best || best.v > loin) { reste.push(d); return; }
+            if (vig) { const c = cadres.find(c => d.b[0] >= c[0] - 1 && d.b[2] <= c[0] + c[2] + 1 && d.b[1] >= c[1] - 1 && d.b[3] <= c[1] + c[3] + 1); d.p = [clamp(best.cx, c[0], c[0] + c[2]), clamp(best.cy, c[1], c[1] + c[3])]; } // une vignette : le trait part de son bord, pas par-dessus son titre
             const gauche = best.cx < d.p[0] - 4 * ep, milieu = Math.abs(best.cx - d.p[0]) < 4 * ep, anchor = milieu ? 'middle' : gauche ? 'end' : 'start', tx = milieu ? best.x + w / 2 : gauche ? best.x + w - 3 * ep : best.x + 3 * ep;
             segs.push([d.p[0], d.p[1], best.cx, best.cy]); let y = best.y + 2 * ep, nomY = 0; if (nom) { y += taille * k; nomY = y; y += taille * k * .25; }
             const ty = T.map(() => { y += taille * .98; const q = y; y += taille * .14; return q; });
-            traits.push({f: d.f, lignes: T, nom, x: best.x, y: best.y, w, h, taille, tailleNom: taille * k, ancre: d.p, bout: [best.cx + (milieu ? 0 : gauche ? 4 * ep : -4 * ep), best.cy], anchor, tx, ty, nomY});
+            traits.push({f: d.f, lignes: T, nom, x: best.x, y: best.y, w, h, taille, tailleNom: taille * k, ancre: d.p, bout: [best.cx + (milieu ? 0 : gauche ? 4 * ep : -4 * ep), milieu ? (d.p[1] < best.y ? best.y - 2 * ep : d.p[1] > best.y + h ? best.y + h + 2 * ep : best.cy) : best.cy], anchor, tx, ty, nomY});
         });
         return {traits, reste};
     }
-    function place({L, H, formes, police, max = 64, min = 17, sens = 'auto', lignes: nl = 4, marge = 2.2, maj = false, noms = false, petits = 'trait', cadres = [], obstacles = [], taille, nb, loin, large}) {
+    function place({L, H, formes, police, max = 64, min = 17, sens = 'auto', lignes: nl = 4, marge = 2.2, maj = false, noms = false, haut = .5, petits = 'trait', cadres = [], obstacles = [], taille, nb, loin, large, plancher = 4}) {
         const cadre = [0, 0, L, H], out = {dedans: [], traits: [], liste: []}, D = [];
         formes.forEach(f => {
             const m = f.mot; if (m === undefined || m === null || m === '' || (Array.isArray(m) && !m.length)) return;
-            const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}; let F = ajuste(f.rings, m, o);
+            const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, haut, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}; let F = ajuste(f.rings, m, o);
             // une ligne accessoire (acc : le nom de la zone, le compte…) qu'on ne pourrait pas lire s'en va, la plus petite d'abord : le mot grandit
             if (Array.isArray(m) && m.some(l => l.acc)) for (let L = m, k = 0; k < 4 && L.length > 1; k++) { const p = L.filter(l => l.acc && (!F || F.s * (l.k || 1) < 8.6)).sort((a, b) => (a.k || 1) - (b.k || 1))[0]; if (!p) break; L = L.filter(l => l !== p); F = ajuste(f.rings, L, o); }
-            if (F && (F.s >= min || ((petits === 'petit' || f.petit) && F.s >= 4))) out.dedans.push({f, F}); else if (F || grille(f.rings, 0, cadre).n) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
+            const km = Array.isArray(m) ? Math.min(...m.filter(l => !l.acc).map(l => l.k || 1), 1) : 1; // la plus petite ligne qui compte : lisible elle aussi
+            if (F && F.s * km >= Math.min(8.6, plancher) && (F.s >= min || ((petits === 'petit' || f.petit) && F.s >= plancher))) out.dedans.push({f, F}); else if (F || grille(f.rings, 0, cadre).n) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
         });
         let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes, petits: D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = r.reste; }
         // la liste, dans l'ordre des noms : on y retrouve vite sa zone

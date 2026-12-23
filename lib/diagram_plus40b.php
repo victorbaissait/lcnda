@@ -55,7 +55,7 @@ function diagram_plus40b_texts(PDO $pdo, array $q): array
     $add = static function (string $text, ?int $year, string $source, string $kind, string $ref) use (&$rows, $clean, $max) {
         if (count($rows) >= $max) { return; }
         $t = $clean($text); if ($t === '') { return; }
-        $rows[] = ['text' => $t, 'year' => $year === null ? '' : (string) $year, 'source' => mb_substr(trim($source), 0, 90), 'kind' => $kind, 'ref' => $ref];
+        $rows[] = ['text' => $t, 'year' => $year === null ? '' : (string) $year, 'source' => mb_substr($clean($source), 0, 90), 'kind' => $kind, 'ref' => $ref];
     };
     if (dp4b_has($pdo, 'act_transcriptions')) {
         foreach ($pdo->query("SELECT id, title, media_id, date_text, body, data_json FROM act_transcriptions WHERE TRIM(body)<>'' ORDER BY id LIMIT 20000") as $t) {

@@ -24,8 +24,10 @@
     const col = (c, d) => { const x = color(c, d); return /^#[0-9a-f]{6}$/i.test(x) ? x : /^#[0-9a-f]{3}$/i.test(x) ? '#' + x.slice(1).replace(/./g, ch => ch + ch) : d; };
     const pl = (n, un, des) => i18n(n > 1 ? des : un, {n});
     const hash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return h >>> 0; };
-    const nomDe = s => { const m = String(s).match(/(\p{Lu}[\p{Lu}'’-]+(?:\s+\p{Lu}[\p{Lu}'’-]+)*)\s*$/u); return m ? m[1] : (String(s).trim().split(/\s+/).pop() || ''); };
-    const prenomDe = s => { const n = nomDe(s), p = String(s).slice(0, String(s).lastIndexOf(n)).trim(); return p || String(s); };
+    /** « Jeanne VALOMBRE (1578) » → VALOMBRE, Jeanne */
+    const sansPar = s => String(s).replace(/\s*\([^()]*\)\s*$/, '').trim() || String(s);
+    const nomDe = s0 => { const s = sansPar(s0), m = s.match(/(\p{Lu}[\p{Lu}'’-]+(?:\s+\p{Lu}[\p{Lu}'’-]+)*)\s*$/u); return m ? m[1] : (s.split(/\s+/).pop() || ''); };
+    const prenomDe = s0 => { const s = sansPar(s0), n = nomDe(s), p = s.slice(0, s.lastIndexOf(n)).trim(); return p || s; };
 
     /** la clé de chaque morceau, tirée des données (e.k) : le premier texte, puis avec le second si deux se ressemblent, puis un signe tiré de toute la ligne ; jamais le rang */
     const cles = (L, un, deux, tout = e => JSON.stringify([un(e), deux(e)])) => { const passe = (A, f) => { const m = new Map(); A.forEach(e => { const k = keyOf('a:' + (e.k = f(e))); (m.get(k) || m.set(k, []).get(k)).push(e); }); return [...m.values()].filter(g => g.length > 1).flat(); };
@@ -124,6 +126,7 @@
         if (L.length > TMAX) { const S = L.slice().sort((a, b) => b.n - a.n), keep = new Set(S.slice(0, TMAX - 1)), rest = S.slice(TMAX - 1); L = L.filter(x => keep.has(x)); L.push({s: i18n('Autres'), n: rest.reduce((a, x) => a + x.n, 0), c: '', autres: rest.length}); }
         const mx = max(0, ...L.map(x => x.n)), par = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 1e5, 1e6, 1e7].find(p => mx / p <= FMAX) || Math.ceil(mx / FMAX);
         L.forEach((x, i) => { x.i = i; x.f = Math.ceil(x.n / par); x.c = x.c || TOURS[i % TOURS.length]; });
+        cles(L, x => (x.autres ? 'autres-groupes' : x.s), x => hash(x.s).toString(36)); L.forEach(x => { x.cle = x.k; });
         return {L, tot, par, groupes, fen: L.reduce((a, x) => a + x.f, 0)};
     }
     const TOITS = {'': [0, 1, 2, 3, 4, 5, 6, 7], village: [3, 5, 2], usines: [8], phares: [9]};
@@ -173,7 +176,7 @@
             t.F.forEach(f => { const {x: a, y: c, w: fw, h: fh} = f; if (!f.lit) { off += rcd(a, c, fw, fh); return; } tein[(f.u < .5 ? 0 : 3) + floor(f.v * 2.99)] += rcd(a, c, fw, fh); halo += rcd(a - 3.4, c - 3.4, fw + 6.8, fh + 6.8); refl += rcd(a, c, fw, fh * .45);
                 const px = a + fw * (.32 + f.v * .36), r = fh * .17; gens += eld(px, c + fh * .44, r, r) + D('M', px - r * 1.9, c + fh, 'A', r * 1.9, fh * .33, '0 0 1', px + r * 1.9, c + fh, 'Z'); });
             const nL = t.F.filter(f => f.on).length, fenS = Pa(off, '#96afe6', {o: .14}) + Pa(halo, lu, {o: .22}) + tein.map((d, i) => Pa(d, i < 3 ? mix(lu, '#ffffff', .04 + i * .15) : mix(lu, '#ff8a3a', (i - 3) * .14))).join('') + Pa(refl, '#ffffff', {o: .3}) + (on(o, 'people') ? Pa(gens, '#32160a', {o: .82}) : '');
-            svg += pc('tour:' + t.s, t.s, s + pc('fenetres:' + t.s, i18n('Les fenêtres : {name}', {name: t.s}), fenS) + pc('bande:' + t.s, i18n('La bande de couleur : {name}', {name: t.s}), R(x + 4, EY - 30, w - 8, 4, t.c)), ` data-n="${nL}"`);
+            svg += pc('tour:' + t.cle, t.s, s + pc('fenetres:' + t.cle, i18n('Les fenêtres : {name}', {name: t.s}), fenS) + pc('bande:' + t.cle, i18n('La bande de couleur : {name}', {name: t.s}), R(x + 4, EY - 30, w - 8, 4, t.c)), ` data-n="${nL}"`);
         });
         /* le quai, ses arbres et ses réverbères */
         let bois = ''; for (let x = 8; x < DW; x += 30) bois += eld(x + q12() * 12, EY - 32, 7 + q12() * 5, 7 + q12() * 5);
@@ -186,7 +189,7 @@
             const onde = y => sin(y * .34 + 1) * (.8 + y / PE * 5) + sin(y * .11 - .6) * y / PE * 7;
             O.forEach(t => { const {x, w} = t, bot = min(PE - 6, (EY - t.y + 14) / 1.35), a = [], z = []; for (let y = 0; y <= bot; y += 4) { a.push([x + onde(y), EY + y]); z.push([x + w + 9 + onde(y), EY + y]); }
                 const b = mix(mix(ci, '#0a0d1c', .5), t.c, .14); let fw = '', hs = ''; t.F.forEach(f => { if (!f.lit) return; const y = (EY - f.y - f.h) / 1.35, h2 = f.h / 1.35, d1 = onde(y), d2 = onde(y + h2 / 2), d3 = onde(y + h2); if (y + h2 > PE - 4) return; fw += D('M', f.x + d1, EY + y, 'l', f.w, 0, 'L', f.x + f.w + d2, EY + y + h2 / 2, 'L', f.x + f.w + d3, EY + y + h2, 'l', -f.w, 0, 'L', f.x + d2, EY + y + h2 / 2, 'Z'); hs += f.w; });
-                svg += pc('reflet:' + t.s, i18n('Le reflet : {name}', {name: t.s}), Pa(pts([...a, ...z.reverse()]) + 'Z', g.v([0, mix(b, '#dfe8ff', .06), .95], [.6, b, .62], [1, b, .12])) + (hs ? Pa(fw, g.v([0, mix(lu, '#ffffff', .1), .74], [.5, lu, .42], [1, lu, .1])) : '')); });
+                svg += pc('reflet:' + t.cle, i18n('Le reflet : {name}', {name: t.s}), Pa(pts([...a, ...z.reverse()]) + 'Z', g.v([0, mix(b, '#dfe8ff', .06), .95], [.6, b, .62], [1, b, .12])) + (hs ? Pa(fw, g.v([0, mix(lu, '#ffffff', .1), .74], [.5, lu, .42], [1, lu, .1])) : '')); });
             const r3 = rnd(3), gl = ['', '']; for (let i = 0; i < (tel ? 46 : 70); i++) { const lw = 14 + r3() * 52; gl[i % 2] += rcd(r3() * (DW - lw), EY + 6 + r3() * r3() * PE * .92, lw, 1.5); }
             svg += pc('rides', i18n('Les reflets de l’eau'), Pa(gl[0], '#d2e1ff', {o: .08}) + Pa(gl[1], '#d2e1ff', {o: .15}) + (on(o, 'moon') ? Pa(Array.from({length: 13}, (_, i) => rcd(mx - 9 - (i * 37 % 26), EY + 10 + i * 17, 20 + (i * 53 % 34), 2.2)).join(''), '#fff2cc', {o: .3}) : ''));
         }
@@ -203,7 +206,7 @@
             const m = t.x + t.w / 2, s = mode === 'nom' ? t.s : mode === 'pct' ? `${t.s} ${PCT(t.n)}` : `${t.s} ${fmt(t.n, 0)}`, sz = tel ? 20 : 22, c = mix(t.c, '#ffffff', .3), lh = th(sz) + 5; let s2 = s; if (tw(s2, sz) > DW * .62) s2 = cut(s, DW * .62 * Z, rs(sz));
             const w2 = tw(s2, sz) / 2 + 9; for (let k = 0; k < 14; k++) { const l = k % 7, y = EY + 38 + l * lh, tige = D('M', m, EY + 4, 'V', y - lh * .6); if (l && k < 7 && !P.libre(m - 1, EY + 6, 2, y - EY - 6 - lh * .7, 1, 0)) continue; // la tige ne barre pas un autre nom (sauf s'il ne reste plus de place)
                 const r = P.put(s2, sz, {c, h: '#030510', ho: .8}, [[m, y], [max(m, w2), y], [min(m, DW - w2), y], [clamp(m + 40, w2, DW - w2), y], [clamp(m - 40, w2, DW - w2), y]]); if (!r) continue;
-                if (l) P.prend(m - 1, EY + 6, 2, y - EY - 6 - lh * .7); svg += pc('nom:' + t.s, t.s, (l ? St(tige, t.c, 2, {so: .5}) : '') + r.svg); break; } });
+                if (l) P.prend(m - 1, EY + 6, 2, y - EY - 6 - lh * .7); svg += pc('nom:' + t.cle, t.s, (l ? St(tige, t.c, 2, {so: .5}) : '') + r.svg); break; } });
         /* la phrase dans le ciel */
         const ph = str(o.phrase, 90), t1 = av < 1 ? pl(nOn, '{n} fenêtre allumée', '{n} fenêtres allumées') : ph || (par > 1 ? `${pl(tot, '{n} personne', '{n} personnes')}, ${i18n('une fenêtre pour {n} personnes', {n: par})}` : `${pl(tot, '{n} personne', '{n} personnes')}, ${pl(fen, '{n} fenêtre', '{n} fenêtres')}`);
         if (o.phraseOn !== false) { const mw = DW - 52 - (on(o, 'moon') ? 170 : 0), sz = 28, l = plie(t1, mw, sz, 3); svg += pc('phrase', i18n('La phrase dans le ciel'), l.map((s, i) => TX(26, 40 + i * th(sz), s, sz, {a: 'start', f: 1, c: jour ? '#ffffff' : '#fff6dc', h: '#050819', ho: .5})).join('')); }
@@ -232,7 +235,7 @@
             L.push({s, n: floor(n), d: floor(d), e: clamp(num(r.events) || 6, 1, 60), nom: str(r.branch, 40) || nomDe(s), h: A0 - floor(d), b: A0 - floor(n), q: q1});
         });
         L.sort((a, b) => a.h - b.h || a.b - b.b || a.s.localeCompare(b.s)); const plus = max(0, L.length - 160); L.length = min(L.length, 160);
-        const cnt = new Map(); L.forEach(p => cnt.set(p.s, (cnt.get(p.s) || 0) + 1)); L.forEach(p => { p.k = cnt.get(p.s) > 1 ? `${p.s} ${p.n}` : p.s; });
+        cles(L, p => p.s, p => String(p.n), p => `${p.s}|${p.n}|${p.d}`);
         /* les couloirs : une vie ne passe pas sur une autre */
         const fin1 = []; L.forEach(p => { let k = fin1.findIndex(x => x + 9 < p.h); if (k < 0) { if (fin1.length < 26) { k = fin1.length; fin1.push(0); } else k = fin1.indexOf(min(...fin1)); } fin1[k] = p.b; p.c = k; });
         return {L, A0, sans, dev, plus, n: fin1.length, FD: L.length ? max(60, Math.ceil(max(...L.map(p => p.b)) + 4)) : 60};
@@ -332,7 +335,7 @@
         const P = rowsOf(spec, 'rows', 1500).map(r => { const s = str(r.name, 80), n0 = yearOf(r.birth), d0 = yearOf(r.death); if (!s || (n0 === null && d0 === null)) return null; let q1 = false, n = n0, d = d0; if (n === null) { n = d - 60; q1 = true; } if (d === null) { if (n > NOWY - 100) d = 9999; else { d = n + 60; q1 = true; } } if (q1) dev++;
             const p = {s, f: /^(f|femme|feminin|féminin|female|w)/i.test(str(r.sex)), n: floor(n), d: max(floor(n), floor(d)), q: q1, m: parCle.get(kk(r.home)) || null, o: parCle.get(kk(r.of)) || null}; if (p.m) p.m.gens.push(p); if (p.o) (p.o.enf ||= []).push(p); return p; }).filter(Boolean);
         H.forEach(h => { if (h.y === null) { const L = [...(h.enf || [])].map(p => p.n), G = h.gens.map(p => p.n); h.y = L.length ? min(...L) - 1 : G.length ? max(...G) + 25 : null; h.dq = h.y !== null; } const a = h.gens.find(p => !p.f) || h.gens[0]; h.nom = a ? nomDe(a.s) : nomDe(h.s); });
-        const cnt = new Map(); P.forEach(p => cnt.set(p.s, (cnt.get(p.s) || 0) + 1)); P.forEach(p => { p.k = cnt.get(p.s) > 1 ? `${p.s} ${p.n}` : p.s; });
+        cles(P, p => p.s, p => String(p.n), p => `${p.s}|${p.n}|${p.d}|${p.o?.s}|${p.m?.s}`); cles(H, h => h.s, h => String(h.y), h => `${h.s}|${h.e}`);
         const K = H.filter(h => h.y !== null && (h.gens.length || h.enf)), ets = [...new Set(K.map(h => h.e))].sort((a, b) => a - b).slice(0, EMAX), E = ets.map(e => K.filter(h => h.e === e).slice(0, PMAX)); let hors = K.length - E.reduce((a, L) => a + L.length, 0);
         E.forEach((L, e) => L.forEach((h, i) => { h.et = e; h.i = i; h.nb = L.length; }));
         const vus = new Set(E.flat()), chez = (p, y) => (y < p.n || y > p.d ? null : p.m && vus.has(p.m) && p.m.y <= y ? p.m : p.m && p.m.y <= y ? null : p.o && vus.has(p.o) && p.o.y <= y ? p.o : null);
@@ -408,8 +411,8 @@
                 s = g.clip(`<rect x="${q(x)}" y="${q(y)}" width="${q(w)}" height="${q(hh)}"/>`, s);
             }
             const dal = R(b.x, f, b.w, DA, mix(mu, '#2a1a10', .16)) + R(b.x, f, b.w, 2.5, '#3c230f', {o: .35}); let mot = '';
-            if (on(o, 'names')) { const V = [h.gens.length > 1 ? h.gens.slice(0, 2).sort((p, r) => p.f - r.f).map(p => prenomDe(p.s)).join(` ${i18n('et')} `) : '', h.s.length < 34 ? h.s : '', i18n('Famille {name}', {name: h.nom}), h.nom].filter(Boolean), sz = tel ? 17 : 20, t = V.find(v => tw(v, sz) < b.w - 4) || cut(h.nom, (b.w - 4) * Z, rs(sz)); mot = pc('nom:' + h.s, h.s, TX(b.x + b.w / 2, f + DA / 2 + 1, t, sz, {c: lit ? '#2c1608' : mix(mu, '#2c1608', plein ? .8 : .62)})); }
-            svg += pc('piece:' + h.s, h.s, tip(`${h.s} (${h.dq ? '≈ ' : ''}${h.y}). ${Y} : ${dit}`) + s + dal) + mot;
+            if (on(o, 'names')) { const V = [h.gens.length > 1 ? h.gens.slice(0, 2).sort((p, r) => p.f - r.f).map(p => prenomDe(p.s)).join(` ${i18n('et')} `) : '', h.s.length < 34 ? h.s : '', i18n('Famille {name}', {name: h.nom}), h.nom].filter(Boolean), sz = tel ? 17 : 20, t = V.find(v => tw(v, sz) < b.w - 4) || cut(h.nom, (b.w - 4) * Z, rs(sz)); mot = pc('nom:' + h.k, h.s, TX(b.x + b.w / 2, f + DA / 2 + 1, t, sz, {c: lit ? '#2c1608' : mix(mu, '#2c1608', plein ? .8 : .62)})); }
+            svg += pc('piece:' + h.k, h.s, tip(`${h.s} (${h.dq ? '≈ ' : ''}${h.y}). ${Y} : ${dit}`) + s + dal) + mot;
         });
         /* la neige qui tombe */
         if (neige) { const r = rnd(4), d = ['', '']; for (let i = 0; i < (tel ? 80 : 140); i++) { const x = r() * DW, y = (r() * GY + (Y - y0) * 9 * (.5 + r())) % GY, s = 1.2 + r() * 2.4; if (x > BX - 6 && x < BR + 6 && y > HT - 112) continue; d[i % 2] += eld(x, y, s, s); } svg += pc('neige', i18n('La neige'), Pa(d[0], '#ffffff', {o: .6}) + Pa(d[1], '#ffffff', {o: .95})); }
@@ -439,17 +442,20 @@
     /* ═════════ 🚂 Le train de la fratrie (un habillage d'« Âges comparés d'une fratrie ») : un wagon par enfant, long comme sa vie ═════════ */
     const WAGONS = ['#b5404b', '#2f6fa8', '#d18b22', '#7a55a8', '#2f8f83', '#c2623a', '#4d6fd0', '#a14f86', '#6f8a35', '#8a5a3a'], WMAX = 14;
     function trainCalc(spec) {
-        const L = []; let sans = 0, dev = 0; const cnt = new Map();
+        /* « Naissance de ses enfants » : une date par enfant ; un petit nombre seul est déjà un compte */
+        const enf = v => { const t = str(v, 400); if (!t) return 0; if (/^\d{1,2}$/.test(t)) return +t; return t.split(/[,;/]+/).filter(x => x.trim()).length; };
+        const L = []; let sans = 0, dev = 0;
         rowsOf(spec, 'rows', 200).forEach(r => { const s = str(r.name, 60), a = yearOf(r.birth), b = yearOf(r.death); if (!s) return; if (a === null) { sans++; return; } const n = floor(a), vif = b === null && (/^(1|oui|yes|true|vivant|vivante)$/i.test(str(r.living)) || n > NOWY - 100); let d = b === null ? (vif ? NOWY : n + 60) : max(n, floor(b)); const qq = b === null && !vif; if (qq) dev++;
-            cnt.set(s, (cnt.get(s) || 0) + 1); L.push({s, n, d, vif, q: qq, f: /^(f|femme|feminin|féminin|female|w)/i.test(str(r.sex)), g: /^(h|m|homme|masculin|male|garçon)/i.test(str(r.sex)), kids: max(0, Math.round(num(r.children) || 0)), note: str(r.note, 120)}); });
-        L.sort((a, b) => a.n - b.n || a.s.localeCompare(b.s)); const plus = max(0, L.length - WMAX); L.length = min(L.length, WMAX); L.forEach((v, i) => { v.i = i; v.k = cnt.get(v.s) > 1 ? `${v.s} ${v.n}` : v.s; });
+            L.push({s, n, d, vif, q: qq, f: /^(f|femme|feminin|féminin|female|w)/i.test(str(r.sex)), g: /^(h|m|homme|masculin|male|garçon)/i.test(str(r.sex)), kids: enf(r.children), note: str(r.note, 120)}); });
+        L.sort((a, b) => a.n - b.n || a.s.localeCompare(b.s)); const plus = max(0, L.length - WMAX); L.length = min(L.length, WMAX); L.forEach((v, i) => { v.i = i; }); cles(L, v => v.s, v => String(v.n), v => `${v.s}|${v.n}|${v.d}|${v.note}`);
         const A0 = L.length ? min(...L.map(v => v.n)) - 1 : NaN, A1 = L.length ? max(...L.map(v => v.d)) + 1 : NaN;
         return {L, A0, A1, sans, dev, plus, ans: L.reduce((a, v) => a + v.d - v.n, 0)};
     }
     const PAYS = {matin: {c: ['#5fb2e8', '#bfe3f5', '#fdf0cf'], s: '#fff6d0', m: ['#8fb3cf', '#7fa77a', '#6d9a4b', '#86b04f'], r: '#4c7a35', e: 0}, soir: {c: ['#1d2358', '#8a4b80', '#ffa35e'], s: '#ffd18a', m: ['#4c3f78', '#3f3a5e', '#34334e', '#2c2f45'], r: '#20233a', e: 1}, neige: {c: ['#8fa9c6', '#c9d8e6', '#f3f1ec'], s: '#ffffff', m: ['#aabfd3', '#c3d1de', '#dbe5ee', '#f2f6fa'], r: '#ffffff', e: .25}};
     PC.train = (spec, W, fs) => {
-        const o = spec.o || {}, tel = W < 560, DW = tel ? 760 : 1000, H = tel ? 640 : 600, dy = H - 600, RY = 446 + dy; debut(W, fs, DW);
-        const {L: V, A0, A1, sans, dev, plus, ans} = trainCalc(spec); if (!V.length) return empty(W, fs, 'un train', 'une ligne par enfant, avec son année de naissance.');
+        const {L: V, A0, A1, sans, dev, plus, ans} = trainCalc(spec);
+        /* plus il y a d'enfants, plus le ciel est haut : chaque nom garde sa ligne */
+        const o = spec.o || {}, tel = W < 560, DW = tel ? 760 : 1000, H = (tel ? 640 : 600) + max(0, V.length - (tel ? 5 : 6)) * 31, dy = H - 600, RY = 446 + dy; debut(W, fs, DW); if (!V.length) return empty(W, fs, 'un train', 'une ligne par enfant, avec son année de naissance.');
         const P = PAYS[o.scenery] || PAYS.matin, neige = o.scenery === 'neige', soir = P.e === 1, lum = P.e, g = encre(spec), LX = DW - 1000, X0 = 690 + LX, cL = col(o.trainColor, '#1d6b45');
         const AF = A1 + 8, Y0 = num(o.__an), Yr = ok(Y0) ? Y0 : o.trainYear !== '' && o.trainYear !== null && o.trainYear !== undefined && ok(num(o.trainYear)) ? num(o.trainYear) : AF, an = clamp(Yr, A0, AF), ter = an >= A1 ? ss(A1, A1 + 6, an) : 0, plein = an >= A1, sc = (min(an, A1) - A0) * 48 + (plein ? 200 * ter : 0), t = an * .19;
         /* la longueur des wagons : les années vécues (ou le nombre d'enfants) */
@@ -499,13 +505,13 @@
                 + Pa(D('M', X(924), y - 114, 'L', X(920), y - 160, 'L', X(948), y - 160, 'L', X(944), y - 114, 'Z'), g.h([0, '#2a2d31'], [.35, '#7f868d'], [1, '#14161a'])) + R(X(916), y - 168, 36, 11, g.h([0, '#2a2d31'], [.35, '#7f868d'], [1, '#14161a']), {r: 4}) + Pa(D('M', X(862), y - 110, 'V', y - 126, 'Q', X(877), y - 146, X(892), y - 126, 'V', y - 110, 'Z'), g.h([0, '#a8741c'], [.35, '#ffe9a6'], [1, '#8a5a10'])) + Pa(D('M', X(826), y - 110, 'Q', X(838), y - 134, X(850), y - 110, 'Z'), mix(cL, '#000000', .3))
                 + R(X(764), y - 140, 48, 104, g.v([0, c2], [.35, cL], [1, fo]), {r: 4}) + R(X(770), y - 86, 36, 44, 'none', {s: or, w: 2}) + R(X(771), y - 130, 34, 34, lum > .5 ? '#ffd77a' : '#bfe1ee', {r: 4}) + g.clip(`<rect x="${q(X(771))}" y="${q(y - 130)}" width="${q(34)}" height="${q(34)}"/>`, sil(X(781), y - 92, 40, {f: 1, c: '#1a1c20'}) + sil(X(796), y - 90, 42, {c: '#1a1c20', chapeau: 1})) + R(X(771), y - 130, 34, 34, 'none', {s: or, w: 2.4, r: 4}) + Pa(D('M', X(756), y - 138, 'Q', X(788), y - 160, X(822), y - 138, 'V', y - 133, 'H', X(756), 'Z'), '#23262b');
             s += lueur(g, X(957), y - 104, lum ? 60 : 24, '#ffdf9a', lum ? .95 : .5) + Ci(X(957), y - 104, 4.5, '#fff3c9');
-            const pa = str(o.plate, 60) || i18n('Les parents'), sz = tient(pa, 164, 21, 9), lw = min(178, max(60, tw(pa, sz) + 18)), pt = tw(pa, sz) > 168 ? cut(pa, 164 * Z, rs(sz)) : pa, ph = max(28, th(sz) + 4); s += pc('plaque', i18n('La plaque'), R(X(865) - lw / 2, y - 79 - ph / 2, lw, ph, g.v([0, '#ffeaa8'], [.5, '#e2b04a'], [1, '#a8741c']), {r: 5, s: '#5a3a08', w: 1.6}) + TX(X(865), y - 78, pt, sz, {w: 800, c: '#3a2202'}));
+            const tp = i18n('Les enfants de {name}', {name: '\u0001'}).split('\u0001'), ti = str(o.title, 90), duT = tp.length === 2 && ti.startsWith(tp[0]) && ti.endsWith(tp[1]) ? ti.slice(tp[0].length, ti.length - tp[1].length).trim() : '', pa = str(o.plate, 60) || (duT.includes('{') ? '' : duT) || i18n('Les parents'), sz = tient(pa, 164, 21, 9), lw = min(178, max(60, tw(pa, sz) + 18)), pt = tw(pa, sz) > 168 ? cut(pa, 164 * Z, rs(sz)) : pa, ph = max(28, th(sz) + 4); s += pc('plaque', i18n('La plaque'), R(X(865) - lw / 2, y - 79 - ph / 2, lw, ph, g.v([0, '#ffeaa8'], [.5, '#e2b04a'], [1, '#a8741c']), {r: 5, s: '#5a3a08', w: 1.6}) + TX(X(865), y - 78, pt, sz, {w: 800, c: '#3a2202'}));
             svg += pc('loco', i18n('La locomotive : les parents'), tip(pa) + s);
         }
         /* les wagons : ceux qui se sont arrêtés passent devant, sur la voie de garage */
         const LB = []; [...V.filter(v => v.vu && !v.la), ...V.filter(v => v.vu && v.la)].forEach(v => {
             const {x, w} = v, y = RY + v.y, h = 96, tp = y - 30 - h, gr = w > 44, c = v.c, nb = v.d - v.n; let s = El(x + w / 2, y + 5, w / 2 + 6, 6, '#000000', {o: .24}) + R(x - 4, y - 34, w + 8, 9, '#1c1f24') + R(x - 13, y - 31, 14, 4, '#1c1f24') + R(x + w - 1, y - 31, 14, 4, '#1c1f24');
-            const rx = gr ? [x + min(24, w * .26), x + w - min(24, w * .26)] : w > 24 ? [x + w / 2 - 7, x + w / 2 + 7] : [x + w / 2], r = gr ? 15 : 9; rx.forEach(X => { s += roue(X, y - r, r, -sc * .02 * (15 / r), '#6b737b'); }); if (w > 110) rx.forEach((X, i) => { s += roue(X + (i ? -34 : 34), y - 15, 15, -sc * .02, '#6b737b'); });
+            const rx = gr ? [x + min(24, w * .26), x + w - min(24, w * .26)] : w > 24 ? [x + w / 2 - 7, x + w / 2 + 7] : [x + w / 2], r = gr ? 15 : 9; rx.forEach(X => { s += roue(X, y - r, r, -sc * .02 * (15 / r), '#6b737b'); }); if (w > 150) rx.forEach((X, i) => { s += roue(X + (i ? -34 : 34), y - 15, 15, -sc * .02, '#6b737b'); });
             s += R(x, tp, w, h - 4, g.v([0, mix(c, '#ffffff', .4)], [.2, mix(c, '#ffffff', .1)], [.6, c], [1, mix(c, '#000000', .42)]), {r: 7, s: mix(c, '#000000', .55), w: 2}) + R(x + 4, tp + 52, w - 8, 2.6, mix(c, '#ffffff', .75), {o: .85}) + R(x + 4, tp + h - 14, w - 8, 2.6, mix(c, '#ffffff', .75), {o: .85});
             /* une fenêtre tous les dix ans */
             const nf = floor(nb / 10), lu = v.la ? 1 : lum, vit = lu > .5 ? g.v([0, '#fff2c0'], [1, '#ffc55a']) : g.v([0, '#dff3fb'], [.5, '#9cc7dc'], [.52, '#7fb0c8'], [1, '#b9dbe8']); if (nf) { const p = (w - 14) / nf, fw = min(24, p * .66); let f = ''; for (let i = 0; i < nf; i++) f += R(x + 7 + p * (i + .5) - fw / 2, tp + 16, fw, 30, vit, {r: 4, s: mix(c, '#000000', .45), w: 2}); s += f; } else s += Ci(x + w / 2, tp + 31, min(8, w * .3), lu > .5 ? '#ffd77a' : '#cfeaf5', {s: mix(c, '#000000', .45), w: 2});
@@ -521,7 +527,7 @@
         AF1.slice().reverse().forEach(A => { const {v, x, s} = A, sz = 22, w = tw(s, sz), w2 = w / 2, yr = r => (v.la ? A.y : rg0) - 10 - r * 31, mets = (X, r) => { const p = PL.put(s, sz, {w: 800, h: '#141822', ho: .82}, [[X, yr(r)]]); if (!p) return false; A.r = r; A.g = X - w2; if (r) PL.prend(x - 1, yr(r) + 14, 2, 31 * r - 14);
                 svg += pc('nom:' + v.k, v.s, (r ? St(D('M', x, yr(r) + 14, 'L', x, A.y + 12), '#ffffff', 2, {so: .85}) : '') + p.svg); return true; };
             const seul = AF1.every(B => B === A || B.x < x - w2 - 8 || B.x > x + w2 + 8) && x - w2 > 8 && x + w2 < DW - 8; if (seul && mets(x, 0)) return;
-            for (let r = 0; r < 9; r++) { const g0 = min(x - 12, DW - w - 10); if (AF1.some(B => B.r >= r && B.x > x && B.x < g0 + w + 8) || yr(r) < 96) continue; if (mets(g0 + w2, r)) return; } });
+            for (let r = 0; r < 16; r++) { const g0 = min(x - 12, DW - w - 10); if (AF1.some(B => B.r >= r && B.x > x && B.x < g0 + w + 8) || yr(r) < 96) continue; if (mets(g0 + w2, r)) return; } });
         /* les herbes au bord, la neige */
         { const A = ['', ''], F = ['', '', '']; const k0 = floor(sc * 1.25 / 22) - 1; for (let k = k0; k < sc * 1.25 / 22 + DW / 22 + 1; k++) { const x = k * 22 - sc * 1.25 + hh(k) * 16, y = H - 6 - hh(k + 3) * 46; for (let j = -1; j < 2; j++) A[hh(k) > .5 ? 1 : 0] += D('M', x, y + 12, 'Q', x + j * 3, y, x + j * 8, y - 8 - hh(k + j) * 9); if (!neige && hh(k + 77) < .16) F[((k % 3) + 3) % 3] += eld(x + 8, y - 12, 4, 4); }
             svg += pc('herbes', i18n('Les herbes'), neige ? St(A.join(''), '#aab9c8', 2, {so: .8}) : St(A[0], mix(P.r, soir ? '#0a0c16' : '#9ccf55', .18), 2) + St(A[1], mix(P.r, soir ? '#0a0c16' : '#9ccf55', .5), 2)) + pc('fleurs', i18n('Les fleurs'), F.map((d, i) => Pa(d, ['#ff5a4d', '#ffe066', '#ffffff'][i])).join('')); }
@@ -587,7 +593,7 @@
                 s += Pa(pol(F.slice(0, 4).map(w => pr(...f(...w)))), F[5] ? g.v([0, mix(co, '#ffffff', .1)], [1, mix(co, '#1a0a08', .1)]) : co, {s: mix(co, '#ffffff', .4), w: 1.4}); if (!F[5]) return;
                 /* ce qui est gravé sur la face : on l'écrit à plat, puis on l'incline avec le domino */
                 const de = F[5] === 'd', G2 = (w, h) => pr(...f(de ? -EP : 0, w, h)), Y = de ? [0, HH / 2, HH] : [HH, HH / 2, 0], pose = (h0, h1b, hl, dedans) => { const A0 = G2(-b, h0), A1 = G2(b, h0), A2 = G2(-b, h1b), A3 = G2(b, h1b), M = [(A1[0] - A0[0] + A3[0] - A2[0]) / 184, (A1[1] - A0[1] + A3[1] - A2[1]) / 184, (A2[0] - A0[0] + A3[0] - A1[0]) / 2 / hl, (A2[1] - A0[1] + A3[1] - A1[1]) / 2 / hl].map(w => Math.round(w * Z * 1000) / 1000); return `<g transform="matrix(${M.join(' ')} ${q((A0[0] + A1[0] + A2[0] + A3[0]) / 4)} ${q((A0[1] + A1[1] + A2[1] + A3[1]) / 4)})">${dedans}</g>`; };
-                if (e.toi) { const sz = min(50, 50 * 80 / max(1, textW(der, 50) * 1.08)); mot += pose(Y[0], Y[2], 165, T(0, 4 + sz * .02, der, {size: r2(sz), weight: 800, fill: en, extra: ` font-family="${SERIF}"`})); return; }
+                if (e.toi) { /* le mot du dernier : le plus gros possible, sur quatre lignes au plus */ let sz = 50, l = [der]; for (; sz >= 16; sz -= 2) { l = wrap(der, 82 / 1.08, sz, 4); if (l.length * sz * 1.06 <= 140 && l.every(w => textW(w, sz) * 1.08 <= 84) && l.join(' ').length >= der.length) break; } sz = max(16, sz); mot += pose(Y[0], Y[2], 165, l.map((w, i) => T(0, (i - (l.length - 1) / 2) * sz * 1.06 + 4, cut(w, 84, sz), {size: r2(sz), weight: 800, fill: en, extra: ` font-family="${SERIF}"`})).join('')); return; }
                 const moitie = (h0, h1b, s2) => pose(h0, h1b, 82.5, o.face === 'points' ? (() => { const v1 = s2 % 7, Q = {1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]}[v1] || []; return `<g fill="${en}">${Q.map(([x, y]) => `<circle cx="${x * 24}" cy="${y * 24}" r="8.5"/>`).join('')}</g>`; })() : T(0, 3, String(s2).padStart(2, '0'), {size: 62, weight: 800, fill: en}));
                 if (o.face !== 'rien' && e.a !== null) { const a4 = Math.abs(e.a); mot += moitie(Y[0], Y[1], floor(a4 / 100) % 100) + moitie(Y[1], Y[2], a4 % 100); } const m0 = G2(-b * .8, HH / 2), m1 = G2(b * .8, HH / 2), mm = G2(0, HH / 2); s += St(pts([m0, m1]), en, 2.4) + Ci(mm[0], mm[1], 3.6, m[2]);
             });
@@ -708,7 +714,7 @@
         const ecart = min(...PI1.map((p, i) => (i ? PI1[i - 1].m - p.m : 999)), 999), ks = clamp(ecart / 122, .34, 1), nz = '#1d1a22';
         if (on(o, 'people')) PI1.forEach(p => { const lx = p.m - 46 * ks > 20 ? p.m - 46 * ks : p.m + 48 * ks, ly = YT - 30 - 52 * ks, n2 = `${p.b.s}, ${p.a.s}`; svg += pc('lanterne:' + p.b.k + ' ' + p.a.k, i18n('Une lanterne'), lueur(g, lx, ly, 74 * ks, '#ffcf80', nuit ? 1 : .85) + St(D('M', lx, YT - 29, 'V', ly + 12 * ks), nz, 4 * ks) + R(lx - 9 * ks, ly - 15 * ks, 18 * ks, 4 * ks, nz) + R(lx - 7 * ks, ly + 9 * ks, 14 * ks, 4 * ks, nz) + R(lx - 6 * ks, ly - 11 * ks, 12 * ks, 20 * ks, '#fff1c2', {s: nz, w: 2 * ks})); if (ks > .42) svg += pc('gens:' + p.b.k + ' ' + p.a.k, n2, tip(n2) + sil(p.m - 15 * ks, YT - 29, 62 * ks, {f: p.b.f, c: nz, canne: 1, d: -1, bras: 1}) + sil(p.m + 22 * ks, YT - 29, 37 * ks, {f: p.a.f, e: 1, c: nz})); });
         /* le drapeau de l'année d'arrivée */
-        const lf = 76 * (tel ? 1.05 : 1); if (C.ok) { const X = x(C.ci); svg += pc('drapeau', i18n('Le drapeau de l’arrivée'), R(X - 2, YT - 92, 4, 64, nz) + Pa(D('M', X + 2, YT - 92, 'Q', X + lf / 2, YT - 99, X + lf, YT - 89, 'V', YT - 55, 'Q', X + lf / 2, YT - 65, X + 2, YT - 58, 'Z'), g.h([0, '#d8443a'], [.5, '#b32a26'], [1, '#d8443a'])) + TX(X + lf / 2 + 1, YT - 76, String(C.ci), tient(String(C.ci), lf - 8, 24, 10), {w: 800})); }
+        const lf = 76 * (tel ? 1.05 : 1), Xd = x(C.ci), yd = PI1.some(p => p.m + 34 * ks > Xd - 6 && p.m - 58 * ks < Xd + lf + 6) ? 78 * ks : 0; if (C.ok) { const X = Xd, YT = 300 - yd; svg += pc('drapeau', i18n('Le drapeau de l’arrivée'), R(X - 2, YT - 92, 4, 64 + yd, nz) + Pa(D('M', X + 2, YT - 92, 'Q', X + lf / 2, YT - 99, X + lf, YT - 89, 'V', YT - 55, 'Q', X + lf / 2, YT - 65, X + 2, YT - 58, 'Z'), g.h([0, '#d8443a'], [.5, '#b32a26'], [1, '#d8443a'])) + TX(X + lf / 2 + 1, YT - 76, String(C.ci), tient(String(C.ci), lf - 8, 24, 10), {w: 800})); }
         /* le marcheur à la lanterne : pendant la traversée */
         if (an !== null) { const X = x(an); svg += pc('marcheur', i18n('Le marcheur à la lanterne'), lueur(g, X - 19, YT - 64, 96, '#ffe096', .95) + sil(X, YT - 29, 60 + abs(sin(av * 120)) * 2, {c: '#0d0b12', chapeau: 1, bras: 1, d: -1}) + Ci(X - 19, YT - 64, 5, '#fff6d8')); }
         /* les textes */
@@ -717,9 +723,10 @@
         if (an !== null) { const y = Math.round(an), L = V.filter(v => v.n <= y && v.d >= y), s2 = L.map(v => `${prenomDe(v.s)}, ${pl(y - v.n, '{n} an', '{n} ans')}`).join('  ·  ') || i18n('Personne ne fait encore le lien.'); tit += TX(DW / 2, y1 + 42, s2, tient(s2, DW - 40, 27, 14), {w: 700, c: '#fff3d8', h: ENC, ho: .6}); }
         if (on(o, 'title1')) svg += pc('phrase', i18n('La phrase du haut'), tit);
         if (on(o, 'names')) {
-            const PL = placeur(DW, H, 8); PL.prend(0, 0, DW, y1 + (an !== null ? 64 : 30)); if (on(o, 'people')) PI1.forEach(p => PL.prend(p.m - 62 * ks, YT - 30 - 74 * ks, 116 * ks, 74 * ks)); if (C.ok) PL.prend(x(C.ci) - 6, YT - 101, lf + 14, 74); if (an !== null) PL.prend(x(an) - 34, YT - 96, 56, 68); const sz = tel ? 24 : 23, sd = tel ? 21 : 21, hl = th(sz) + th(sd) - 2;
+            const PL = placeur(DW, H, 8); PL.prend(0, 0, DW, y1 + (an !== null ? 64 : 30)); if (on(o, 'people')) PI1.forEach(p => PL.prend(p.m - 62 * ks, YT - 30 - 74 * ks, 116 * ks, 74 * ks)); if (C.ok) PL.prend(Xd - 6, YT - 101 - yd, lf + 14, 74); if (an !== null) PL.prend(x(an) - 34, YT - 96, 56, 68); const sz = tel ? 24 : 23, sd = tel ? 21 : 21, hl = th(sz) + th(sd) - 2;
             AR.forEach(a => { const v = a.v, dates = `${v.q ? '≈ ' : ''}${v.n}–${v.vif ? '' : v.d}`, VN = tw(v.s, sz) < max(a.w + 60, 150) ? [v.s, prenomDe(v.s)] : [prenomDe(v.s), nomDe(v.s)], cx = a.m, mm = (x(v.n) + x(v.d)) / 2;
-                for (const s of VN) { const w = max(tw(s, sz), tw(dates, sd)) + 4, ys = []; for (let y = YT - 30 - 74 * ks - hl / 2 - 6; y > y1 + 44; y -= 26) ys.push(y); ys.splice(1, 0, YT - 60); const X = [cx, mm, clamp(cx, w / 2 + 8, DW - w / 2 - 8)]; let mis = false; for (const y of ys) { for (const X2 of X) { if (X2 - w / 2 < 5 || X2 + w / 2 > DW - 5 || !PL.libre(X2 - w / 2, y - hl / 2, w, hl)) continue; PL.prend(X2 - w / 2, y - hl / 2, w, hl); svg += pc('nom:' + v.k, v.s, TX(X2, y - hl / 2 + th(sz) / 2, s, sz, {w: 800, h: ENC, ho: .62}) + TX(X2, y + hl / 2 - th(sd) / 2, dates, sd, {w: 700, c: '#ffeccb', h: ENC, ho: .62})); mis = true; break; } if (mis) break; } if (mis) break; } });
+                for (const s of VN) { const w = max(tw(s, sz), tw(dates, sd)) + 4, y0 = YT - 30 - 74 * ks - hl / 2 - 6, ys = [y0, YT - 60, y0 - hl - 3, y0 - hl / 2 - 2, y0 - 2 * hl - 6]; const X = [cx, mm, clamp(cx, w / 2 + 8, DW - w / 2 - 8)]; let mis = false; for (const y of ys) { for (const X2 of X) { if (X2 - w / 2 < 5 || X2 + w / 2 > DW - 5 || !PL.libre(X2 - w / 2, y - hl / 2, w, hl)) continue; PL.prend(X2 - w / 2, y - hl / 2, w, hl); svg += pc('nom:' + v.k, v.s, TX(X2, y - hl / 2 + th(sz) / 2, s, sz, {w: 800, h: ENC, ho: .62}) + TX(X2, y + hl / 2 - th(sd) / 2, dates, sd, {w: 700, c: '#ffeccb', h: ENC, ho: .62})); mis = true; break; } if (mis) break; } if (mis) return; }
+                /* plus de place au-dessus : en petit, dans l'arche */ const p1 = prenomDe(v.s), s3 = tient(p1, a.w + 20, 19, 17); if (tw(dates, 17) < a.w + 34 && tw(p1, s3) < a.w + 34) svg += pc('nom:' + v.k, v.s, TX(cx, YE - 74, p1, s3, {w: 800, h: ENC, ho: .7}) + TX(cx, YE - 52, dates, 17, {w: 700, c: '#ffeccb', h: ENC, ho: .7})); });
         }
         if (on(o, 'years')) { const ser = PI1.some((p, i) => i && PI1[i - 1].m - p.m < 142 * (tel ? 1.05 : 1)), sm = tel ? 32 : 34, bout1 = PI1.some((p, i) => i && PI1[i - 1].m - p.m < tw(pl(88, '{n} an', '{n} ans'), sm) + 8), petit = clamp(ecart / 1.7, 16, sm); PI1.forEach(p => { const t2 = o.ages ? i18n('{name} avait {n} ans', {name: prenomDe(p.a.s), n: p.o}) : ''; svg += pc('commun:' + p.b.k + ' ' + p.a.k, i18n('{a} et {b} : {n}', {a: prenomDe(p.b.s), b: prenomDe(p.a.s), n: pl(p.o, '{n} an en commun', '{n} ans en commun')}), TX(p.m, YE + 44, bout1 ? String(p.o) : pl(p.o, '{n} an', '{n} ans'), bout1 ? petit : sm, {w: 800, h: '#0a1228', ho: .72}) + (ser ? '' : TX(p.m, YE + 76, i18n('en commun'), 22, {w: 700, c: '#ffe9c4', h: '#0a1228', ho: .72}) + (t2 ? TX(p.m, YE + 104, t2, tient(t2, ecart - 12, 20, 12), {w: 600, i: 1, c: '#e6ecff', h: '#0a1228', ho: .72}) : ''))); });
             if (ser && PI1.length) svg += pc('commun', i18n('Le mot des années en commun'), TX(DW / 2, YE + 88, i18n('années en commun, d’une vie à l’autre'), 23, {w: 700, c: '#ffe9c4', h: '#0a1228', ho: .72})); }
@@ -737,5 +744,5 @@
     const impl = {}; Object.keys(PC).filter(k => k !== 'train').forEach(k => { impl[k] = {render: PC[k], from: FROM[k]}; });
     TARD.fill(GROUP, impl);
     if (PC.train) TARD.fillLook(GROUP, 'siblings', {train: PC.train});
-    ext.diagramEtonnantsF = {CALC: {}, KINDS: Object.keys(impl)};
+    ext.diagramEtonnantsF = {CALC: {horizonCalc, plongeeCalc, immeubleCalc, trainCalc, dominosCalc, pontCalc}, KINDS: Object.keys(impl)};
 })();

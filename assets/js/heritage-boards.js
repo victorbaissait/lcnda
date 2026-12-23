@@ -2066,8 +2066,8 @@
             });
             ksec.querySelector('[data-bd-bkput]')?.addEventListener('click', async e => {
                 const list = (bk?.items || []).filter(it => picked.has(Number(it.id))); if (!list.length) { toast(i18n('Coche d’abord ce que tu poses.'), 'error'); return; }
-                e.currentTarget.disabled = true;
-                const r = await placeCx(list.map(x => K.cleanIt ? K.cleanIt(x) : x)); if (!r) { e.currentTarget.disabled = false; return; }
+                const put = e.currentTarget; put.disabled = true;
+                const r = await placeCx(list.map(x => K.cleanIt ? K.cleanIt(x) : x)); if (!r) { put.disabled = false; return; }
                 close();
                 // 🧺 comme ailleurs : ce qui a servi est marqué « ✓ utilisé » (il reste dans le panier) ; ↶ défait les deux
                 const cxw = body => api('cx_write', {}, {method: 'POST', body}).then(x => x?.result ?? x);

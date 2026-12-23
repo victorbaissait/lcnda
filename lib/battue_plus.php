@@ -222,6 +222,10 @@ function bplus_hidden_names(PDO $pdo, int $battueId): array
 }
 function bplus_scrub(string $s, array $names): string
 {
+    require_once __DIR__ . '/noms_caches.php';
+    $all = []; // tous les prénoms, avec ou sans accents, une virgule après le nom ; ensuite le premier prénom seul, et ce qui le suit
+    foreach ($names as $n) { $all = array_merge($all, noms_ecritures(['first_name' => (string) $n['first'], 'last_name' => (string) $n['last']], [preg_split('/[\s-]+/u', trim((string) $n['first']))[0]], [], false)); }
+    $s = noms_retirer($s, $all, i18n_t('une personne de la famille'));
     foreach ($names as $n) {
         $first = trim((string) preg_split('/[\s-]+/u', (string) $n['first'])[0]); $last = trim((string) $n['last']);
         if ($last === '') { continue; }

@@ -112,6 +112,12 @@ function findPhp(bundledCandidates = []) {
 }
 
 /**
+ * Un chemin dans un réglage donné à PHP (« -d réglage=… ») : entre guillemets. Sans eux, un dossier Windows avec ( ) ~ & ! ; = '
+ * (« Program Files (x86) », « JEAN-M~1 »…) est mal lu et PHP ne trouve pas ses extensions. Comme lib/website_php.php : website_php_ini.
+ */
+const iniText = (p) => '"' + p.replace(/["\\]/g, '\\$&') + '"';
+
+/**
  * Options de lancement propres au PHP embarqué (repéré par le runtime.json posé à côté par fetch-php.js) :
  *  -n : ignorer tout php.ini présent sur l'ordinateur, pour ne dépendre d'aucun réglage extérieur ;
  *  extensions séparées (Windows) chargées depuis le dossier ext/ voisin, par chemin absolu.
@@ -124,7 +130,7 @@ function phpRuntimeArgs(phpPath) {
   const args = ['-n'];
   const exts = Array.isArray(info.extensions) ? info.extensions : [];
   if (exts.length) {
-    args.push('-d', 'extension_dir=' + path.join(dir, 'ext'));
+    args.push('-d', 'extension_dir=' + iniText(path.join(dir, 'ext')));
     for (const e of exts) args.push('-d', 'extension=' + e);
   }
   return args;

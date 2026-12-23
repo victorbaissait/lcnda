@@ -49,7 +49,8 @@
         // UTF-16 sans BOM : un octet nul sur deux
         if (b.length >= 4 && b[1] === 0 && b[3] === 0 && b[0] && b[2]) return dec('utf-16le', b);
         if (b.length >= 4 && b[0] === 0 && b[2] === 0 && b[1] && b[3]) return dec('utf-16be', b);
-        return isUtf8(b) ? dec('utf-8', b) : dec('windows-1252', b);
+        if (isUtf8(b)) return dec('utf-8', b);
+        const kept = dec('utf-8', b); return kept.replace(/[\x00-\x7f\ufffd]+/g, '').length > kept.split('\ufffd').length - 1 ? kept : dec('windows-1252', b); // quelques octets abîmés dans un fichier UTF-8 (coupé au milieu d'un « é »…) : ses autres accents restent bons
     }
     function b64(bytes) {
         const b = u8(bytes); if (typeof Buffer !== 'undefined') return Buffer.from(b).toString('base64');

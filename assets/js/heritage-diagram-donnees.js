@@ -409,6 +409,7 @@
     function modelOf(spec, name = '') {
         const o = spec?.o || {}, fo = {};
         FORMAT_KEYS.forEach(k => { const v = o[k]; if (v === undefined || v === '' || v === null) return; if (typeof v === 'number' || typeof v === 'boolean') fo[k] = v; else if (k === 'colors' && Array.isArray(v)) fo[k] = v.filter(c => /^#[0-9a-f]{3,8}$/i.test(String(c))).slice(0, 16); else if (typeof v === 'string' && v.length <= 40 && /^[\p{L}\p{N} #._:-]*$/u.test(v)) fo[k] = v; });
+        const rd = ext.refaireCore?.looksOnly?.(o.rd); if (rd) fo.rd = rd; // 🎨 « Refaire le dessin » : ce qui vaut pour tous les morceaux pareils, le titre, la légende… (jamais un texte réécrit, une image, ni la clé d'un seul morceau : elle dit son nom)
         const data = {}, c = spec?.live?.data || {};
         RECIPE_KEYS.forEach(k => { const v = c[k]; if (v === undefined || v === null || v === '') return; if (['fam', 'famOnly', 'live'].includes(k)) data[k] = !!v; else if (k === 'km' || k === 'bin') data[k] = Number(v) || 0; else if (['from', 'to'].includes(k)) { if (/^-?\d{1,4}$/.test(String(v))) data[k] = String(v); } else if (/^[a-z0-9_:.-]{1,80}$/i.test(String(v))) data[k] = String(v); });
         if (data.src === 'ask') data.src = 'list'; // la question peut contenir un lieu, un nom : seulement la liste trouvée

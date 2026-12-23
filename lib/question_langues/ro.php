@@ -8,7 +8,8 @@ declare(strict_types=1);
  *  - « meu, mea, mei, mele » suit le nom (« bunicii mei materni ») : remis devant (« mes grands-parents maternels ») par « prepare »,
  *    comme les liens enchaînés (« fratele tatălui meu » → « frères de mes pères ») ;
  *  - « mai » = le mois de mai, mais surtout « plus » (« cel mai vechi ») : « prepare » écrit « maiu » quand c'est le mois ;
- *  - ș et ț avec virgule ou avec cédille (anciens claviers), ou sans signe : lus pareil ;
+ *  - ș et ț avec virgule ou avec cédille (anciens claviers), ou sans signe : lus pareil ; l'écriture d'avant 1993 (« cînd », « vîrsta »)
+ *    et le trait d'union oublié (« sa născut », « sau născut ») : remis par « prepare » ;
  *  - le roumain partage beaucoup de mots avec l'italien, l'espagnol, le portugais, le français et l'anglais (« mama », « data », « luna »,
  *    « care », « este », « fin »…) : ceux-là sont dans les dernières lignes de « rules », qui ne comptent pas pour reconnaître la
  *    langue ; « words » et « markers » ne gardent que des mots bien roumains, ou déjà connus de la langue qui les partage.
@@ -29,6 +30,10 @@ return [
         '/(?<![\p{L}])f[aă]r[aă] (?:dat[aăe] |deces|p[aă]rin|surs|copi|meseri|ocupa|profesi|c[aă]s[aă]tor|urma[sșş]|na[sșş]ter|nume|nici)/iu' => 2,
         '/(?:^|[ "])cine (?:(?:a|au) \p{L}+t(?![\p{L}])|e |este |era|sunt |s-au? |are |ave|nu |mai |din|locui|tr[aă]|lucr|purt|poart|se |[iî]|mi-)/iu' => 2,
         '/(?<![\p{L}])care (?:nu |este |e |sunt |era|au |a |s-au? |are |ave|dintre |mai |locui|tr[aă]i|se |[iî]mi )/iu' => 1,
+        '/(?<![\p{L}\'’-])(?:fără|[șş]i|să|că|dacă|până|to[țţ]i|toată|ace[șş]ti|câ[țţ]i|câtă)(?![\p{L}])/iu' => 1, // jamais « tout mot avec ă, ș, ț » : « nés à timișoara », « enfants de mureșanu » restent français
+        '/(?<![\p{L}])(?:str[aă]mo[sșş]|ce v[aâ]rst[aă]|mor[țţ]i|adul[țţ]i|po[șş]ta[șş]|pe la (?=1\d{3}|sf[aâ]r|[iî]nceput|jum[aă]t|mijloc))/iu' => 2, // « morți » : pas l'italien « morti »
+        '/(?<![\p{L}])s[ -]?au? (?:nu )?(?:n[aă]scut|(?:re)?c[aă]s[aă]torit|m[aă]ritat|[iî]nsurat|cununat|botezat)(?![\p{L}])/iu' => 2, // « s-a născut », « sa nascut »
+        '/(?<![\p{L}])(?:cî(?:nd|te|t[aă]?|[tțţ]i)|cind|v[iî]rst\p{L}*|sînt|b[aă]trîn\p{L}*)(?![\p{L}])/iu' => 1, // l'écriture d'avant 1993
         '/(?<![\p{L}])c[aâ](?:te|[tțţ]i|t[aă]) (?=\p{L})/iu' => 1,
         '/(?:^|[ "])(?:are|avea|au) (?:[\p{L}\'’-]+ ){1,5}(?:un |o )?(?:copii|copil|fra[tțţ]i|frate|surori|sor[aă]|p[aă]rin[tțţ]i|bunici|nepo[tțţ]i|veri|unchi|m[aă]tu[sșş]i|so[tțţ]ie|so[tțţ]|nevast[aă])(?![\p{L}])/iu' => 2,
         '/(?:^|[ "])(?:era|erau|a fost|au fost) (?:[\p{L}\'’-]+ ){0,5}(?:plugar|morar|rotar|pitar|pescar|selar|funar|vacar|marinar|gardian|proprietar|primar|comerciant|agricultor|b[aă]can|po[sșş]ta[sșş])i?(?![\p{L}])/iu' => 2,
@@ -69,6 +74,7 @@ return [
             ['(?:care (?:este|e) )?' . $my . '(?:legatura|relatia|inrudirea|rudenia|gradul)(?: de (?:rudenie|inrudire|familie))? ' . $my . '(?:cu|intre mine si|dintre mine si)'
                 . '|ce (?:legatura|relatie|grad|fel)(?: de (?:rudenie|inrudire|familie|ruda|rude))? (?:am|avem|exista|este|e|sunt)(?: eu)?(?: cu| intre mine si)|cum (?:sunt|sint|ma)(?: eu)? (?:inrudita?|ruda|inrudesc)(?: eu)? cu|(?:sunt|sint) (?:inrudita?|ruda) cu'
                 . '|ce(?:-mi| imi) (?:este|e|vine)|ce ruda imi (?:este|e|vine)', 'mon lien avec'],
+            ['(?:care (?:este|e|a fost|era) )?(?:legatura|relatia|inrudirea|rudenia|gradul)(?: de (?:rudenie|inrudire|familie))? (?:dintre|intre)|ce (?:legatura|relatie|grad)(?: de (?:rudenie|inrudire|familie))? (?:este|e|exista|era|au) (?:dintre|intre)|(?:cum|in ce fel) (?:sunt|sint|erau|se) (?:inruditi|inrudite|rude|inrudesc)', 'quel est le lien entre'],
             ['(?:cati ani|ce varsta) (?:ar (?:avea|fi avut|fi implinit|implini)|ar fi)(?: (?:azi|astazi|acum))?', 'quel âge aurait'],
             ['cat(?: timp)? (?:a|au) trait(?! cel)|cati ani (?:a|au) trait', 'combien de temps a vécu'],
             ['la ce varsta (?:a|au) (?:murit|decedat|raposat)', 'à quel âge est mort'], ['la ce varsta s-(?:a|au) (?:casatorit|insurat|maritat|cununat)', "à quel âge s'est marié"],
@@ -95,11 +101,14 @@ return [
             ['(?:cel|cea|cei|cele) mai in varsta', 'le plus âgé'], ['(?:cel|cea|cei|cele) mai (?:mult(?:i|e|a)?|des|adesea)', 'le plus'],
 
             // ── les noms, « prénommés »
+            ['cum (?:se (?:numea|numeau|numeste|numesc)|(?:o|il|ii|le) (?:chema|cheama)|(?:a|au) fost numi(?:t|ta|ti|te))(?: pe)?', 'qui est'],
+            ['(?:care (?:este|e|era|a fost) )?nume(?:le)? (?:de fata|de domnisoara|dinainte de casatorie)(?: al| a| ale)?(?: lui)?', 'qui est'],
+            ['(?:as (?:vrea|dori)|vreau|doresc|(?:imi |mi-)?(?:poti|puteti|ai putea))(?: (?:sa|te rog))?(?: (?:stiu|aflu|vad|gasesc|vedem|stim|imi (?:spui|arati|spuneti|aratati)))?|(?:sa-mi|sa ne) (?:spui|arati|spuneti|aratati)|(?:mi|ne) (?:spui|arati)', ''],
             ['(?:cu |avand )?nume(?:le|lor|lui)? de familie', 'noms'], ['nume(?:le|lor|lui)? (?:de botez|mic(?:i)?)|prenume(?:le|lor|lui)?(?! \x{E000})', 'prénoms'],
             ['(?:(?:care|ce) )?(?:se|s-a|s-au) (?:numesc|numeste|numeau|numea|cheama|chemau|chema|numit)|(?:pe )?care (?:ii|il|o|le) (?:cheama|chema)|(?:cu|avand|purtand) (?:prenumele|numele)(?: de)?|(?:pe )?prenumele(?= \x{E000})|pe nume|numit(?:i|a|e)?', 'prénommés'],
 
             // ── les guerres et les époques (« a murit în Primul Război… » : pendant, pas « à la guerre »)
-            ['(?:(?:a|au) )?(?:murit|mort(?:i|a|e)?|cazut(?:i|a|e)?|decedat(?:i|a|e)?|ucis(?:i|a|e)?) (?:in timpul|pe timpul|in vremea|pe vremea|in)(?= (?:celui |cel |al |de-al )*(?:primul|doilea|marele|marelui|' . $razboi . ' (?:cel|din|franco|algerian|de)|razboaiel|revolut|grip|comun|epoc|belle|epidemi))', 'mort pendant'],
+            ['(?:(?:a|au) )?(?:murit|mort(?:ii|i|a|e)?|cazut(?:ii|i|a|e)?|decedat(?:ii|i|a|e)?|ucis(?:ii|i|a|e)?) (?:in timpul|pe timpul|in vremea|pe vremea|in|din)(?= (?:celui |cel |al |de-al )*(?:primul|doilea|marele|marelui|' . $razboi . ' (?:cel|din|franco|algerian|de)|razboaiel|revolut|grip|comun|epoc|belle|epidemi))', 'mort pendant'],
             ['(?:(?:a|au) )?trait (?:in timpul|pe timpul|in vremea|pe vremea|in)(?= (?:celui |cel |al |de-al )*(?:primul|doilea|marele|marelui|' . $razboi . '|razboaiel|revolut|grip|comun|epoc|belle))', 'a vécu pendant'],
             ['primul(?:ui)? ' . $razboi . ' mondial|marele(?:ui)? razboi|marelui razboi|' . $razboi . ' cel mare|(?:' . $razboi . ' din )?1914 ?- ?1918|' . $razboi . ' din (?:19)?14(?: ?- ?(?:19)?18)?|(?:prima|intaia) conflagratie mondiala', 'la grande guerre'],
             ['(?:(?:celui|cel) )?(?:de-?al |al )?doilea ' . $razboi . ' mondial|(?:' . $razboi . ' din )?1939 ?- ?1945|' . $razboi . ' din (?:19)?39(?: ?- ?(?:19)?45)?', 'la seconde guerre mondiale'],
@@ -159,7 +168,7 @@ return [
             ['unde (?:(?:sa|pot|as putea|ar trebui sa|trebuie sa|e bine sa|se poate)(?: (?:il|o|ii|le|sa|sa-l|sa-i|sa-o))? )?(?:caut(?:a|am|i)?|cauta|gasesc)(?: pe)?', 'où chercher'],
             ['(?:povesteste-mi|spune-mi|vorbeste-mi|zi-mi)(?: ceva| mai multe| totul)? despre|ce (?:stii|se stie|stim) despre|(?:informatii|detalii|date) despre|despre|cine (?:este|e|a fost|era)(?= \x{E000})', 'parle-moi de'],
             ['(?:pe|per|de|la un|la fiecare|intr-un) cuplu|(?:pe|per|la o) pereche', 'par couple'], ['(?:pe|per|la o|la fiecare|intr-o) familie', 'par famille'], ['in randul|in cazul', 'chez'],
-            ['cum (?:se (?:numea|numeau|numeste|numesc)|(?:o|il|ii|le) (?:chema|cheama)|(?:a|au) fost numi(?:t|ta|ti|te))(?: pe)?|pe (?:cine|care) (?:a|au) avut (?:ca|drept)', 'qui est'],
+            ['pe (?:cine|care) (?:a|au) avut (?:ca|drept)', 'qui est'],
             ['(?:cu|din) ce (?:se (?:ocupa|ocupau|indeletnicea|indeletniceau)|traia|traiau)|ce (?:lucra|lucrau|muncea|munceau|facea|faceau)(?: ca meserie)?|ce (?:meserie|ocupatie|profesie) (?:avea|aveau|a avut|au avut|facea|a facut|a exercitat|exercita)', 'quel métier avait'],
             ['de unde|din ce loc(?:uri)?', "d'où"], ['vin|vine|provin|provine|veneau|venea|proveneau|se trag|se tragea', 'viennent'], ['cu cine (?:s-a|a fost|era|este|e|s-au|erau) (?:casatorit|insurat|maritat|cununat)(?:a|i|e)?', 'conjoints de'],
             ['(?:eu )?am(?: eu)?', 'ai-je'],
@@ -205,7 +214,7 @@ return [
 
             // ── les mots partagés avec d'autres langues (ils ne comptent pas pour reconnaître le roumain)
             ['cine|care', 'qui'], ['fara', 'sans'], ['sau', 'ou'], ['insa', 'mais'], ['din', 'de'], ['trait', 'vivaient'], ['zi', 'jour'], ['frate', 'frères'], ['sot', 'mari'], ['sotie', 'épouse'], ['familii', 'familles'], ['materni', 'maternels'], ['paterni', 'paternels'],
-            ['generatie', 'générations'], ['centenari', 'centenaires'], ['feminine?', 'féminin'], ['masculine?', 'masculin'], ['maritat(?:a|e|i)', 'marié'], ['defunct', 'mort'], ['vad|poti|arati?|lucra|cauta', ''],
+            ['generatie', 'générations'], ['centenari', 'centenaires'], ['feminine?', 'féminin'], ['masculine?', 'masculin'], ['maritat(?:a|e|i)', 'marié'], ['defunct', 'mort'], ['vad|poti|arat(?:a|i)?|lucra|cauta|spui', ''],
             ['este|e', 'est'], ['are', 'a'], ['sint', 'sont'], ['ani', 'ans'], ['pe', ''], ['nici', 'ni'], ['cui', 'qui'], ['ce', 'quels'], ['cum', 'comment'], ['mine|mie', 'moi'], ['ar', 'aurait'], ['ori', 'ou'], ['dar', 'mais'], ['mai(?= (?:mult|putin))', ''],
             ['al|ai|ale|cel|cea|cei|cele|unor|o|sa|isi|imi|ma|va|ca|acest|acesta', ''], ['ei|lor|sai|sale', 'leurs'], ['lista|listele', 'liste'],
             ['mama|maica|mamica|mami|mame', 'mères'], ['tata|taica|tati', 'pères'], ['fata|fete|fetei', 'filles'], ['baiat', 'fils'], ['sora', 'sœurs'], ['nas(?:ul)?', 'parrains'], ['nasa', 'marraines'], ['fin|fini|fina|fine|finele', 'filleuls'], ['nora', 'belles-filles'],
@@ -259,8 +268,8 @@ return [
     'occ' => [
         'boulanger' => 'brutar|pitari|pitarul', 'meunier' => 'morari|morarul|morarului', 'tisserand' => 'tesator|tesatoare|tesatoarea', 'laboureur' => 'plugari|plugarul|plugarului', 'cultivateur' => 'agricultori|agricultorul|agricultorului|agricultoare|cultivator|taran', 'journalier' => 'zilier|ziler|muncitor cu ziua|muncitori cu ziua',
         'forgeron' => 'fierar|potcovar', 'menuisier' => 'tamplar', 'charpentier' => 'dulgher|lemnar', 'cordonnier' => 'cizmar|pantofar|ciubotar', 'tailleur' => 'croitor', 'notaire' => 'notar', 'cure' => 'paroh|preot paroh', 'pretre' => 'preot',
-        'instituteur' => 'invatator|dascal', 'marin' => 'marinari|marinarul|marinarului', 'pecheur' => 'pescari|pescarul|pescarului', 'mineur' => 'miner', 'soldat' => 'soldat', 'militaire' => 'militar', 'gendarme' => 'jandarm', 'couturière' => 'croitoreasa|croitorese|croitoresei|cusatoreasa|cusatorese|cusatoresei',
-        'domestique' => 'servitor|slujitor|argat|sluga|slugi', 'servante' => 'servitoare|servitoarea|slujnica|slujnice|slujnicei', 'vigneron' => 'viticultor|podgorean|podgoreni', 'berger' => 'cioban|oier', 'marchand' => 'negustor|negutator|negustoreasa|negustorese', 'negociant' => 'angrosist|toptangiu|toptangii',
+        'instituteur' => 'invatator|dascal|institutor', 'marin' => 'marinari|marinarul|marinarului', 'pecheur' => 'pescari|pescarul|pescarului', 'mineur' => 'miner', 'soldat' => 'soldat', 'militaire' => 'militar', 'gendarme' => 'jandarm', 'couturière' => 'croitoreasa|croitorese|croitoresei|cusatoreasa|cusatorese|cusatoresei',
+        'domestique' => 'servitor|slujitor|argat|sluga|slugi', 'servante' => 'servitoare|servitoarea|slujnica|slujnice|slujnicei', 'vigneron' => 'viticultor|podgorean|podgoreni', 'berger' => 'cioban|oier', 'marchand' => 'negustor|negutator|negustoreasa|negustorese', 'negociant' => 'negocianti|negociantul|angrosist|toptangiu|toptangii',
         'aubergiste' => 'hangiu|hangii|hangita|hangite', 'cabaretier' => 'carciumar|carciumareasa|carciumarese|crasmar|crasmarita|crasmarite|birtas', 'boucher' => 'macelar|casap', 'charcutier' => 'mezelar|carnatar', 'charron' => 'rotari|rotarul|rotarului', 'maçon' => 'zidar',
         'sabotier' => 'sabotar|fabricant de saboti|cioplitor de saboti', 'tonnelier' => 'dogar|butnar', 'fileuse' => 'torcatoare|torcatoarea|filatoare|filatoarea', 'dentellière' => 'dantelareasa|dantelarese|dantelaresei|horbotareasa|horbotarese', 'brasseur' => 'berar', 'épicier' => 'bacani|bacanul|bacanului',
         'médecin' => 'medic|doctorita|doctorite', 'chirurgien' => 'chirurg', 'sage-femme' => 'moasa|moase|moasei', 'nourrice' => 'doica|doici|doicile|doicei', 'cheminot' => 'feroviar|ceferist', 'ouvrier' => 'muncitor|lucrator|lucratoare|lucratoarea', 'employé' => 'angajat|angajata|angajate|functionar|functionara|functionare|slujbas', 'commerçant' => 'comercianti|comerciantul|comerciantului|vanzator|vanzatoare|vanzatoarea',
@@ -283,7 +292,7 @@ return [
     'century_ord' => '{rom}',
     'age' => [
         'pre' => ['inainte de(?: a implini)?|inaintea|sub|mai devreme de|pana la|mai tineri de|mai tinere de' => 'avant', 'dupa|peste|trecuti de|trecute de|mai batrani de' => 'après', 'la|in(?= varsta)|cu(?= varsta)' => 'à'],
-        'word' => '(?:de )?ani(?: impliniti)?', 'of' => '(?:implinirea )?(?:varst(?:a|ei) de )?',
+        'word' => '(?:(?:de )?ani(?: impliniti)?|an(?=(?: implinit)?(?![\p{L}\p{N}])))', 'of' => '(?:implinirea )?(?:varst(?:a|ei) de )?',
     ],
     'article' => 'familia|familiei|neamul|neamului',
     'name_ends' => ['-ului', '-ilor', '-ul', '-ii', '-ei', '-i', 'ului', 'ilor', 'lui', 'ul', 'ii', 'i'],
@@ -305,10 +314,21 @@ return [
         $re = static fn(string $p): string => '/(?<![\p{L}\p{N}-])(?:' . strtr($p, ['a' => '[aăâ]', 'i' => '[iîâ]', 's' => '[sș]', 't' => '[tț]']) . ')(?![\p{L}\p{N}])/iu';
         $sub = static function (string $p, string $by) use (&$q, $re): void { $q = (string) preg_replace($re($p), $by, $q); };
 
+        // l'écriture d'avant 1993 (« cînd », « cîți », « vîrsta », « bătrîn », « înmormîntat ») et le trait d'union oublié (« sa născut », « s a născut », « sau născut »)
+        // (une liste de mots, jamais « tout î » : « Nîmes » et les noms de famille restent tels quels)
+        $sub('sînt', 'sunt'); $sub('cînd|cind', 'când');
+        $q = (string) preg_replace(['/(?<![\p{L}])cî(?=(?:t|te|t[aă]|[tț]i|teva|[tț]iva)(?![\p{L}]))/iu', '/(?<![\p{L}])ci(?=(?:te|t[aă]|[tț]i) (?:copii|fra[tț]i|surori|ani|persoane|femei|b[aă]rba[tț]i|nepo[tț]i))/iu', '/(?<![\p{L}])v[iî]rst/iu', '/(?<![\p{L}])b[aă]tr[iî]n/iu', '/(?<![\p{L}])tîn[aă]r/iu',
+            '/(?<![\p{L}])[iî]nmorm[iî]nt/iu', '/(?<![\p{L}])morm[iî]nt/iu', '/(?<![\p{L}])(?:pîn[aă]|pina)(?![\p{L}])/iu', '/(?<![\p{L}])(c|br|f|h|v|p)[iî](?=(?:rciumar|nzar|nt[iî]nar|nt[aă]re[tț]|n[aă]tor|nz[aă]tor|rn[aă][tț]ar|rtier|ndar|slar)\p{L}{0,4}(?![\p{L}]))/u'],
+            ['câ', 'câ', 'vârst', 'bătrân', 'tânăr', 'înmormânt', 'mormânt', 'până', '$1â'], $q);
+        $part = '(?=(?: nu)? (?:n[aă]scut|(?:re)?c[aă]s[aă]torit|m[aă]ritat|[iî]nsurat|cununat|botezat|mutat|stabilit|recunoscut)(?![\p{L}]))';
+        $q = (string) preg_replace(['/(?<![\p{L}])s(?: a|a)' . $part . '/iu', '/(?<![\p{L}])(?<![tțv] )s(?: au|au)' . $part . '/iu'], ['s-a', 's-au'], $q);
+
         // « 7 mai », « în mai 1950 », « luna mai » : le mois ; « mai mult », « cel mai » : plus
         $q = (string) preg_replace('/(?<=\d) mai(?![\p{L}\p{N}])(?! (?:mul[tț]|pu[tț]in|t[aâ]n|b[aă]tr|vech|des |mar[ei] ))/iu', ' maiu', $q);
         $q = (string) preg_replace('/(?<![\p{L}])([iî]n|din|prin|luna|lunii|de|spre) mai(?![\p{L}\p{N}])(?! (?:mul[tț]|pu[tț]in|t[aâ]n|b[aă]tr|vech|mar[ei] ))/iu', '$1 maiu', $q);
         $q = (string) preg_replace('/(?<![\p{L}\p{N}])mai(?= \d{3,4}(?!\d)| *[?!.]* *$)/iu', 'maiu', $q);
+        // « la sfârșitul secolului al XVIII-lea » : tout le siècle, comme en français
+        $sub('(?:pe )?(?:(?:de )?la|spre|catre|in) (?:sfarsitul|finele|inceputul|mijlocul|jumatatea|(?:prima|a doua) (?:jumatate|parte) a)(?= (?:secolului|veacului|anilor) )', 'în');
         // « anii '50 » → « anii 1950 »
         $q = (string) preg_replace('/(?<![\p{L}])(anii|anilor) \'?([1-9])0(?!\d)/iu', '$1 19${2}0', $q);
         // « al douăzeci și unulea » ; « douăzeci și cinci » → 25 ; un nombre en lettres devant « ani » → en chiffres
@@ -323,6 +343,7 @@ return [
         $sub('(?:tarile|tarilor) de jos', 'Olanda'); $sub('(?:marea|marii) britani(?:e|a|ei)|regatul unit', 'Anglia'); $sub('statele unite(?: ale americii)?|statelor unite(?: ale americii)?', 'America');
         $sub('(comuna|comunei) din paris', 'comuna pariziana'); $sub('(razboi|razboiul|razboiului)(?: de (?:independenta|eliberare))? (?:din|al) algeri(?:a|ei)', '$1 algerian');
         $sub('pentru (?:franta|patria sa|patria lor)', 'pentru patrie');
+        $sub('(a|au) trait (?:peste|mai mult de|dupa)(?= \d{1,3}(?: de)? ani)', '$1 murit dupa'); $sub('(a|au) trait (?:sub|mai putin de)(?= \d{1,3}(?: de)? ani)', '$1 murit inainte de'); $sub('(a|au) trait(?: pana la(?: varsta de)?)?(?= \d{1,3}(?: de)? ani)', '$1 murit la'); // « a trăit peste 75 de ani »
         // une question d'âge : « Câți ani avea Pierre Durand când a murit? » → « … la moarte » (sinon « când a murit » = quand)
         if (preg_match($re('cati ani|varsta|cat de (?:batran|tanar)a?'), $q)) {
             $sub('(?:atunci )?(?:cand|in ziua in care|in momentul in care|in anul in care) (?:a|au) (?:murit|decedat|raposat)', 'la moarte');

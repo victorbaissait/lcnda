@@ -654,13 +654,19 @@
         L.saves = (L.saves || 0) + 1;
         return saved;
     }
-    /** un changement d'une couche avec « ↶ Annuler » (H7) : before / after sont deux états complets de la couche */
+    /** un changement d'une couche avec « ↶ Annuler » (H7) : ne reprend que ce que ce geste a changé, ce qui a suivi dans la couche reste */
     async function changeLayer(id, mutate, message) {
         const l = layerById(id); if (!l) return;
         const before = clone(l), after = clone(l); mutate(after);
-        try { await saveLayer(after); } catch (e) { toast(e.message, 'error'); return; }
+        let done; try { done = clone(await saveLayer(after)); } catch (e) { toast(e.message, 'error'); return; }
         redraw();
-        A()?.undoToast?.(message, {undo: async () => { await saveLayer(before); redraw(); }, redo: async () => { await saveLayer(after); redraw(); }});
+        const same = (a, b) => ['name', 'color', 'visible', 'features'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+        const back = async (from, to) => {
+            closePop(); const now = layerById(id), next = now && UI().undoOnly ? UI().undoOnly(now, from, to) : to;
+            if (now && same(now, next)) throw new Error(i18n('d’autres changements ont suivi : annule d’abord les plus récents (🕘 Historique)'));
+            await saveLayer(next); redraw();
+        };
+        A()?.undoToast?.(message, {undo: () => back(done, before), redo: () => back(before, done)});
     }
     // une seule création à la fois : l'outil choisi crée la couche ; « ✓ Terminer » avant la réponse du serveur attend celle-là au lieu d'en créer une seconde
     function newLayer(name) {

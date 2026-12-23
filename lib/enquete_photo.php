@@ -1221,7 +1221,7 @@ function ep_journal_add(PDO $pdo, int $id, string $what, string $result = ''): v
 
 function ep_landmark_save(PDO $pdo, array $d): array
 {
-    $v = ['label' => ep_text($d['label'] ?? '', 160), 'kind' => in_array($d['kind'] ?? 'lieu', EP_KINDS, true) ? (string) $d['kind'] : 'lieu', 'place_id' => safe_int($d['place_id'] ?? 0) ?: null,
+    $v = ['label' => ep_text($d['label'] ?? '', 160), 'kind' => in_array($d['kind'] ?? null, EP_KINDS, true) ? (string) $d['kind'] : 'lieu', 'place_id' => safe_int($d['place_id'] ?? 0) ?: null,
         'media_id' => safe_int($d['media_id'] ?? 0) ?: null, 'inquiry_id' => safe_int($d['inquiry_id'] ?? 0) ?: null, 'note' => ep_text($d['note'] ?? '', 1000, true)];
     if ($v['label'] === '') { throw new LcndaBadInput(i18n_t('Donne un nom au repère.')); }
     $lid = safe_int($d['id'] ?? 0);

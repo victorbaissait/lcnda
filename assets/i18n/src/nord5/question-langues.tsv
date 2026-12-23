@@ -134,8 +134,8 @@ décès avant la naissance ¦ smrt pred rojstvom
 {name} est mort(e) à {age}. ¦ {name} je umrl(a) v starosti: {age}.
 {name} s’est marié(e) {when}. ¦ {name} se je poročil(a) {when}.
 Pas de mariage daté pour {name}. ¦ Pri osebi {name} ni datuma poroke.
-{name} est né(e) à {place}{when}. ¦ {name} se je rodil(a) v {place}{when}.
-{name} est mort(e) à {place}{when}. ¦ {name} je umrl(a) v {place}{when}.
+{name} est né(e) à {place}{when}. ¦ {name} se je rodil(a) v kraju {place}{when}.
+{name} est mort(e) à {place}{when}. ¦ {name} je umrl(a) v kraju {place}{when}.
 {name} est né(e) {when}{place}. ¦ {name} se je rodil(a) {when}{place}.
 {name} est mort(e) {when}{place}. ¦ {name} je umrl(a) {when}{place}.
 Le lieu n’est pas connu pour {name}. ¦ Pri osebi {name} kraj ni znan.

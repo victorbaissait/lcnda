@@ -454,7 +454,7 @@ function website_avb_book(PDO $pdo, array $row, array $site): array
     }
     ksort($index, SORT_FLAG_CASE | SORT_STRING);
     $title = $site['settings']['title'] !== '' ? $site['settings']['title'] : (string) $row['name'];
-    $css = website_full_css($site);
+    [$css] = website_redact($pdo, website_full_css($site));
     $toc = ''; $main = '';
     foreach ($chapters as $k => $c) {
         $toc .= '<li><a href="#ch' . ($k + 1) . '">' . website_e($c['title']) . '</a></li>';

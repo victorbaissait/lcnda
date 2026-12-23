@@ -481,37 +481,40 @@
         let pref = defaultPrivacy; if (!pref) { try { pref = JSON.parse(G.localStorage.getItem('genealogie-export-privacy') || '{}').enabled ? 'hide' : 'show'; } catch (_) { pref = 'show'; } }
         const content = personContent(detail);
         const pick = () => { const p = content.current?.(); return pickIsDefault(p) ? null : p; };
-        const model = o => buildModel(detail, {privacy: ro ? 'hide' : (o?.fields?.privacy || pref), pick: pick()});
+        const pv = f => (ro ? 'hide' : (f?.privacy || pref));
+        // 🔒 « Masqués (pour partager) » : la fiche relue sans ses éléments confidentiels ni le nom d'une personne cachée dans un texte (lib/noms_caches.php fiche_a_partager)
+        let shared = null; const detailOf = async f => (ro || pv(f) === 'show' ? detail : shared || (shared = await A().api('person', {id: detail.person.id, share: 1})));
+        const model = async o => buildModel(await detailOf(o?.fields), {privacy: pv(o?.fields), pick: pick()});
         const done = ext => A().toast?.(T('Fiche exportée ({f}).', {f: ext}), 'success');
-        const md = o => toMarkdown(model(o));
+        const md = async o => toMarkdown(await model(o));
         const fmt = (id, label, hint, ext, run, more = {}) => ({id, label, hint, ext, quality: false, copy: false, run, ...more});
         const withImages = async m => (wantsImages(m) ? readImages(imagesOf(m)) : null);
         const formats = [
             print && fmt('pdf', '📄 PDF', T('aperçu d’impression'), '', async o => {
-                const m = model(o); if (!m.pick) return print(); // sans choix : l'aperçu d'impression de la fiche, comme avant
+                const m = await model(o); if (!m.pick) return print(); // sans choix : l'aperçu d'impression de la fiche, comme avant
                 const imgs = await withImages(m), html = toHtml(m, imgs ? {mediaHref: x => imgs.get(x.id)?.url || ''} : {});
                 if (UI.openPrintDialog) UI.openPrintDialog({title: m.name, icon: '📄', key: 'fiche-export-choix', html, photos: false, pdf: true}); else print();
             }, {goLabel: T('📄 Ouvrir l’aperçu (PDF)')}),
-            fmt('html', T('🌐 Page web'), '.html', 'html', async o => { const m = model(o), imgs = await withImages(m); save(text(toHtml(m, imgs ? {mediaHref: x => imgs.get(x.id)?.url || ''} : {}), 'text/html;charset=utf-8'), o.filename); done('.html'); }),
-            fmt('md', '📝 Markdown', '.md', 'md', async o => { save(text(md(o), 'text/markdown;charset=utf-8'), o.filename); done('.md'); }),
-            TX?.toDocx && fmt('docx', '📄 Word', '.docx', 'docx', async o => { save(await textFormat('toDocx', md(o)), o.filename); done('.docx'); }),
-            TX?.toOdt && fmt('odt', '📄 LibreOffice', '.odt', 'odt', async o => { save(await textFormat('toOdt', md(o)), o.filename); done('.odt'); }),
-            TX?.toRtf && fmt('rtf', '📄 RTF', '.rtf', 'rtf', async o => { save(await textFormat('toRtf', md(o), 'application/rtf'), o.filename); done('.rtf'); }),
-            fmt('txt', T('🗒 Texte simple'), '.txt', 'txt', async o => { save(TX?.toText ? await textFormat('toText', md(o), 'text/plain;charset=utf-8') : text(md(o), 'text/plain;charset=utf-8'), o.filename); done('.txt'); }),
-            fmt('tex', '🧾 LaTeX', '.tex', 'tex', async o => { save(text(toLatex(model(o)), 'application/x-tex;charset=utf-8'), o.filename); done('.tex'); }),
-            fmt('json', T('🧩 Données'), '.json', 'json', async o => { save(text(toJson(model(o), detail), 'application/json;charset=utf-8'), o.filename); done('.json'); }),
-            SH?.makeZip && fmt('epub', '📱 ePub', T('liseuse, téléphone'), 'epub', async o => { const m = model(o), imgs = await withImages(m); save(await SH.makeZip(epubFiles(m, {images: imgs}), 'application/epub+zip'), o.filename); done('.epub'); }),
+            fmt('html', T('🌐 Page web'), '.html', 'html', async o => { const m = await model(o), imgs = await withImages(m); save(text(toHtml(m, imgs ? {mediaHref: x => imgs.get(x.id)?.url || ''} : {}), 'text/html;charset=utf-8'), o.filename); done('.html'); }),
+            fmt('md', '📝 Markdown', '.md', 'md', async o => { save(text(await md(o), 'text/markdown;charset=utf-8'), o.filename); done('.md'); }),
+            TX?.toDocx && fmt('docx', '📄 Word', '.docx', 'docx', async o => { save(await textFormat('toDocx', await md(o)), o.filename); done('.docx'); }),
+            TX?.toOdt && fmt('odt', '📄 LibreOffice', '.odt', 'odt', async o => { save(await textFormat('toOdt', await md(o)), o.filename); done('.odt'); }),
+            TX?.toRtf && fmt('rtf', '📄 RTF', '.rtf', 'rtf', async o => { save(await textFormat('toRtf', await md(o), 'application/rtf'), o.filename); done('.rtf'); }),
+            fmt('txt', T('🗒 Texte simple'), '.txt', 'txt', async o => { save(TX?.toText ? await textFormat('toText', await md(o), 'text/plain;charset=utf-8') : text(await md(o), 'text/plain;charset=utf-8'), o.filename); done('.txt'); }),
+            fmt('tex', '🧾 LaTeX', '.tex', 'tex', async o => { save(text(toLatex(await model(o)), 'application/x-tex;charset=utf-8'), o.filename); done('.tex'); }),
+            fmt('json', T('🧩 Données'), '.json', 'json', async o => { save(text(toJson(await model(o), await detailOf(o?.fields)), 'application/json;charset=utf-8'), o.filename); done('.json'); }),
+            SH?.makeZip && fmt('epub', '📱 ePub', T('liseuse, téléphone'), 'epub', async o => { const m = await model(o), imgs = await withImages(m); save(await SH.makeZip(epubFiles(m, {images: imgs}), 'application/epub+zip'), o.filename); done('.epub'); }),
             !ro && fmt('ged', '🌳 GEDCOM', T('autre logiciel de généalogie'), 'ged', async o => { const p = pick(); save(text(await fetchGedcom(detail.person.id, {scope: o.fields.scope, version: o.fields.gver, privacy: o.fields.privacy || pref, ...(p ? {notes: partOn(p, 'notes'), sources: partOn(p, 'sources'), media: partOn(p, 'media')} : {})}), 'text/plain;charset=utf-8'), o.filename); done('.ged'); }),
-            fmt('csv', T('📊 Ses événements'), T('tableau CSV'), 'csv', async o => { save(text(toCsv(eventRows(eventsModel(detail, o, ro, pref, pick()))), 'text/csv;charset=utf-8'), o.filename); done('.csv'); }),
-            SH?.toXlsx && fmt('xlsx', T('📊 Ses événements'), 'Excel', 'xlsx', async o => { const wb = SH.newWorkbook(); wb.sheets[0].name = T('Événements'); wb.sheets[0].cells = SH.rowsToCells(eventRows(eventsModel(detail, o, ro, pref, pick()))); save(await SH.toXlsx(wb), o.filename); done('.xlsx'); }),
+            fmt('csv', T('📊 Ses événements'), T('tableau CSV'), 'csv', async o => { save(text(toCsv(eventRows(eventsModel(await detailOf(o?.fields), o, ro, pref, pick()))), 'text/csv;charset=utf-8'), o.filename); done('.csv'); }),
+            SH?.toXlsx && fmt('xlsx', T('📊 Ses événements'), 'Excel', 'xlsx', async o => { const wb = SH.newWorkbook(); wb.sheets[0].name = T('Événements'); wb.sheets[0].cells = SH.rowsToCells(eventRows(eventsModel(await detailOf(o?.fields), o, ro, pref, pick()))); save(await SH.toXlsx(wb), o.filename); done('.xlsx'); }),
             A().ics?.build && fmt('ics', T('📅 Ses anniversaires'), T('agenda (.ics)'), 'ics', async o => {
                 const p = detail.person, keep = pick() ? new Set(eventsModel(detail, o, ro, pref, pick()).events.map(e => e.id)) : null;
                 const list = (detail.events || []).filter(e => !Number(e.is_private) && (!keep || keep.has(num(e.id)))).map(e => A().ics.eventEntry(p, e, {yearly: true, alarm: false})).filter(x => x && !x.why);
                 if (!list.length) throw new Error(T('Aucun événement avec un jour précis : rien à mettre dans un agenda.'));
-                save(text(A().ics.build(list, {name: model(o).name}), 'text/calendar;charset=utf-8'), o.filename); done('.ics');
+                save(text(A().ics.build(list, {name: (await model(o)).name}), 'text/calendar;charset=utf-8'), o.filename); done('.ics');
             }),
             !ro && SH?.makeZip && fmt('zip', T('📦 Dossier complet'), T('fiche, médias, sources'), 'zip', async o => {
-                const r = await dossierZip(detail, model(o), {withMedia: o.checks.media !== false, privacy: o.fields.privacy || pref});
+                const r = await dossierZip(await detailOf(o.fields), await model(o), {withMedia: o.checks.media !== false, privacy: o.fields.privacy || pref});
                 save(r.blob, o.filename); A().toast?.(T('Dossier complet exporté : {n}.', {n: A().plural ? A().plural(r.count, 'fichier de média', 'fichiers de médias') : String(r.count)}) + (r.left.length ? ' ' + T('{n} laissé(s) de côté (voir LISEZ-MOI.txt).', {n: String(r.left.length)}) : ''), r.left.length ? '' : 'success');
             }),
         ].filter(Boolean);
@@ -520,7 +523,7 @@
             m0.living || m0.private ? T('Cette personne est vivante ou sa fiche est confidentielle : pense à sa vie privée avant de partager le fichier.') : ''].filter(Boolean).join(' ');
         // ⚙ et 📤 : la privacy choisie dans la fenêtre vaut aussi pour l'envoi dans un outil
         content.get = async (p, {fields = {}} = {}) => {
-            const m = buildModel(detail, {privacy: ro ? 'hide' : (fields.privacy || pref), pick: pickIsDefault(p) ? null : p});
+            const m = buildModel(await detailOf(fields), {privacy: pv(fields), pick: pickIsDefault(p) ? null : p});
             return {title: m.name, html: bodyHtml(m), md: toMarkdown(m), rows: eventRows(m), medias: [...(m.photo ? [m.photo] : []), ...m.media].filter(x => x.type === 'image' && x.filename)};
         };
         return UI.openExportDialog({title: T('Fiche de {nm}', {nm: m0.name}), defaultName: m0.name, quality: false, info, value: G.localStorage ? (() => { try { return G.localStorage.getItem('lcnda-fiche-export-format') || 'docx'; } catch (_) { return 'docx'; } })() : 'docx', formats,

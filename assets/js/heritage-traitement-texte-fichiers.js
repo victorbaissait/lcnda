@@ -272,7 +272,7 @@
     /* ═════════ ⤒ Importer (K13) : un nouveau document fait du fichier ═════════ */
     async function readAny(file) {
         const buf = await file.arrayBuffer();
-        if (/\.lcnda-texte$/i.test(file.name)) { const j = JSON.parse(new TextDecoder().decode(buf)); if (j?.format !== 'lcnda-texte' || !j.data?.sections) throw new Error(i18n('ce n’est pas un fichier du traitement de texte')); return {kind: 'lcnda', data: j.data, name: j.name, notices: []}; }
+        if (/\.lcnda-texte$/i.test(file.name)) { let j = null; try { j = JSON.parse(new TextDecoder().decode(buf)); } catch (_) {} if (j?.format !== 'lcnda-texte' || !j.data?.sections) throw new Error(i18n('ce n’est pas un fichier du traitement de texte')); return {kind: 'lcnda', data: j.data, name: j.name, notices: []}; }
         const r = await T().readFile(file.name, buf);
         if (r.kind === 'html') { const c = K().cleanHtml(r.html.replace(/^[\s\S]*?<body[^>]*>|<\/body>[\s\S]*$/gi, '')); const notes = []; if (c.dropped) notes.push(i18n(c.dropped > 1 ? '{n} du fichier (scripts, formulaires, cadres…) retirés : ils ne sont jamais lancés.' : '{n} du fichier (scripts, formulaires, cadres…) retiré : ils ne sont jamais lancés.', {n: plural(c.dropped, 'élément')})); if (c.extImg) notes.push(i18n(c.extImg > 1 ? '{n} du web non reprises.' : '{n} du web non reprise.', {n: plural(c.extImg, 'image')})); return {kind: 'html', data: dataOf(c.html), notices: notes}; }
         const im = r.doc, ed0 = new (K().Editor)({data: null}), base = ed0.doc;

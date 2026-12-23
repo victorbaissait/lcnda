@@ -7,6 +7,9 @@ declare(strict_types=1);
  * Rend '' (il peut partir), 'living' (vivante ou peut-être vivante) ou 'private' (confidentielle). Si la vérification échoue : 'private'.
  */
 
+require_once __DIR__ . '/vivants.php'; // la règle elle-même : vivants_hidden, vivants_birth_years
+require_once __DIR__ . '/calc_cache.php';
+
 function envoi_regle(PDO $pdo): array
 {
     if (!function_exists('website_privacy')) { require_once __DIR__ . '/website.php'; }
@@ -24,6 +27,30 @@ function envoi_fiches(PDO $pdo, array $ids): string
         if (isset($pv['hidden'][$id])) { $why = 'living'; }
     }
     return $why;
+}
+
+/**
+ * Une seule fiche, pour une page qui s'ouvre ou une recherche en ligne faite pour elle : la même règle (lib/vivants.php), sans relire
+ * toute la base. Une fiche sans aucun indice (aucune date, ni chez elle ni dans sa famille) : 'living' — dans le doute, rien ne part.
+ */
+function envoi_fiche(PDO $pdo, int $pid): string
+{
+    $s = $pdo->prepare('SELECT living_status, is_private FROM main.persons WHERE id=?'); $s->execute([$pid]); $p = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
+    if (!$p || (int) $p['is_private'] === 1) { return 'private'; }
+    if ((string) $p['living_status'] === 'living') { return 'living'; }
+    if ((string) $p['living_status'] === 'deceased') { return ''; }
+    $s = $pdo->prepare("SELECT MAX(t.gedcom_tag IN ('DEAT','BURI','CREM')) AS dead, MIN(CASE WHEN t.gedcom_tag IN ('BIRT','CHR','BAPM') AND e.year>0 THEN e.year END) AS born
+        FROM main.events e JOIN main.event_types t ON t.id=e.event_type_id WHERE e.person_id=?");
+    $s->execute([$pid]); $e = $s->fetch(PDO::FETCH_ASSOC) ?: []; $s->closeCursor();
+    if (!empty($e['dead'])) { return ''; }
+    $born = $e['born'] ?? null;
+    if ($born === null) { // estimée d'après ses autres actes, sinon sa famille : gardée tant que la base ne change pas
+        static $memo = [];
+        $years = static fn(): array => array_intersect_key(vivants_birth_years($pdo, []), array_flip($pdo->query("SELECT id FROM main.persons WHERE living_status NOT IN ('living','deceased')")->fetchAll(PDO::FETCH_COLUMN)));
+        $memo[spl_object_id($pdo)] ??= calc_cached($pdo, 'annees-estimees', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [], $years, true, true);
+        $born = $memo[spl_object_id($pdo)][$pid] ?? null;
+    }
+    return $born !== null && (int) $born < (int) date('Y') - VIVANTS_AGE ? '' : 'living';
 }
 
 /** toutes les fiches d'un document : reliées (fiche, événement, couple), visage repéré, portrait */

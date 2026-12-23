@@ -483,7 +483,8 @@
             try {
                 const r = await api('controle_seuils_save', {}, {method: 'POST', body: {values: next}});
                 Object.assign(vals, r.result.values); UI().pageSaved?.();
-                if (msg) A().undoToast(msg, {undo: async () => { await api('controle_seuils_save', {}, {method: 'POST', body: {values: prev}}); ext.maintenance.controle_seuils(++S().workspaceToken); }, redo: async () => { await api('controle_seuils_save', {}, {method: 'POST', body: {values: next}}); ext.maintenance.controle_seuils(++S().workspaceToken); }});
+                const again = () => { if (S().module === 'maintenance' && S().maintenanceTab === 'controle_seuils') ext.maintenance.controle_seuils(++S().workspaceToken); }; // jamais par-dessus un autre écran
+                if (msg) A().undoToast(msg, {undo: async () => { await api('controle_seuils_save', {}, {method: 'POST', body: {values: prev}}); again(); }, redo: async () => { await api('controle_seuils_save', {}, {method: 'POST', body: {values: next}}); again(); }});
             } catch (error) { toast(error.message, 'error', {retry: () => save(next, msg, prev)}); }
         };
         ws.querySelectorAll('[data-ctl-seuil]').forEach(inp => inp.addEventListener('change', () => {

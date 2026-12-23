@@ -58,7 +58,7 @@
     ["Hvor mange søskenbarn har jeg?", "mes cousins germains"],
     ["Fortell om Petrus Mazaud", "parle-moi de Petrus Mazaud"]
   ],
-  "ui": ["Hvor mange barn fikk Petrus Mazaud?", "^spørsmål lest på norsk$", "^Petrus MAZAUD: 2 barn\\.$", "^barn av Petrus MAZAUD"],
+  "ui": ["Hvor mange barn fikk Petrus Mazaud?", "^spørsmål lest på norsk$", "^Petrus MAZAUD: 2 barn\\.$", "^barn til Petrus MAZAUD"],
   "yes": ["Hvem ble født i Lille før 1850?", "Hvilke aner var bakere", "barna til Petrus Mazaud", "Når ble Petrus Mazaud født", "Hvor mange barn fikk Petrus Mazaud", "født i 1850"],
   "js": {
     "first": ["hvem", "hva", "hvilke", "hvilken", "hvilket", "hvor", "nar", "hvordan", "hvorfor", "fortell"],

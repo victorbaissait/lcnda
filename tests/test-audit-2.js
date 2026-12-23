@@ -88,13 +88,15 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
 
     /* ═════ Le PHP de l'app : aucun php.ini, ses extensions ne viennent que des options données au lancement (runtime.json) ═════ */
     const PS = require('../electron/php-server');
+    const ODD = "Jean & l’été (PC) ~1 d'Eu; a=b! #1"; // un nom de dossier permis partout, Windows compris
     /** le PHP embarqué s'il est là ; sinon une copie de celui de l'ordinateur, rangée comme lui (ext/, runtime.json) ; null si ce n'est pas possible ici */
     const bundledPhp = () => {
         const php = PS.findPhp([PS.devBundledPhp()]);
         if (!php || PS.phpRuntimeArgs(php).length) return php;
         if (process.platform === 'win32') return null;
-        const d = dir('php-embarque'), copy = path.join(d, 'php');
+        const d = path.join(dir('php-embarque'), ODD), copy = path.join(d, 'php');
         if (!fs.existsSync(copy)) {
+            fs.mkdirSync(d);
             const [ext, loaded] = JSON.parse(spawnSync(php, ['-r', 'echo json_encode([PHP_EXTENSION_DIR, get_loaded_extensions()]);'], { encoding: 'utf8' }).stdout);
             const order = (n) => ['mysqlnd', 'pdo', 'xml', 'dom'].indexOf(n) + 1 || 9; // celles dont d'autres ont besoin d'abord
             const separate = loaded.map((n) => n.toLowerCase()).filter((n) => fs.existsSync(path.join(ext, n + '.so'))).sort((a, b) => order(a) - order(b));
@@ -103,6 +105,24 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         }
         return copy;
     };
+    await t('PHP de l’app : installé dans un dossier au nom compliqué (« Program Files (x86) », « JEAN-M~1 »…), il trouve ses extensions et garde ses réglages', async () => {
+        const phpPath = bundledPhp(); if (!phpPath) { console.log('— essai sauté ici'); return; }
+        // un chemin qui commence par une lettre, comme « C:\\… » : PHP ne met alors rien entre guillemets lui-même
+        const d = dir('windows'), there = path.dirname(phpPath), cwd = process.cwd(); fs.mkdirSync(path.join(d, ODD));
+        fs.symlinkSync(fs.realpathSync(path.join(there, 'ext')), path.join(d, ODD, 'ext'), 'junction'); fs.copyFileSync(path.join(there, 'runtime.json'), path.join(d, ODD, 'runtime.json'));
+        const env = { ...process.env, PHP_INI_SCAN_DIR: dir('sans-ini-2') }, look = `echo json_encode([ini_get('extension_dir'), extension_loaded('mbstring'), ini_get('open_basedir'), ini_get('memory_limit')]);`;
+        const want = [path.join(ODD, 'ext'), true, ODD, '77M'], run = (args) => { const r = spawnSync(phpPath, args, { cwd: d, env, encoding: 'utf8' }); try { return JSON.parse(r.stdout); } catch { return r.stdout + r.stderr; } };
+        process.chdir(d);
+        try { assert.deepEqual(run([...PS.phpRuntimeArgs(path.join(ODD, 'php')), '-d', `open_basedir="${ODD}"`, '-d', 'memory_limit=77M', '-r', look]), want, 'electron/php-server.js'); } finally { process.chdir(cwd); }
+        assert.deepEqual(run([...PS.phpRuntimeArgs(phpPath), '-r', `require ${JSON.stringify(path.join(appRoot, 'lib/website_php.php'))}; $n = ${JSON.stringify(ODD).replace(/\$/g, '\\$')};
+            $p = proc_open([PHP_BINARY, '-n', ...website_php_runtime_args($n . DIRECTORY_SEPARATOR . 'php'), '-d', 'open_basedir=' . website_php_ini($n), '-d', 'memory_limit=77M', '-r', ${JSON.stringify(look)}], [1 => ['pipe', 'w']], $w); echo stream_get_contents($w[1]);`]), want, 'lib/website_php.php');
+        for (const f of ['lib/website_php.php', 'lib/carte_donnees.php']) assert.deepEqual([...fs.readFileSync(path.join(appRoot, f), 'utf8').matchAll(/'(?:-d', ')?([\w.]+(?:_dir|_path|basedir))=' \. (?!website_php_ini\()/g)].map((m) => m[1]), [], f + ' : chemin sans guillemets');
+    });
+    await t('aperçu des pages .php d’un site : les classes de base de données de PHP 8.4 et 8.5 (Pdo\\…) sont reconnues comme les anciennes, SQLite reste permis', () => {
+        const phpPath = PS.findPhp([PS.devBundledPhp()]); if (!phpPath) { console.log('— essai sauté ici'); return; }
+        const code = `require ${JSON.stringify(path.join(appRoot, 'lib/website_php.php'))}; echo json_encode(array_map(static fn($c) => preg_match(SITE_PHP_NET_CLASSES, $c), ['PDO', 'Pdo\\\\Mysql', 'Pdo\\\\Pgsql', 'Pdo\\\\Sqlite', 'PDOStatement', 'DateTime']));`;
+        assert.equal(spawnSync(phpPath, [...PS.phpRuntimeArgs(phpPath), '-r', code], { encoding: 'utf8' }).stdout, '[1,1,1,0,0,0]');
+    });
     await t('PHP de l’app : pas une ligne de plus au journal à chaque demande (les paramètres d’une adresse ne vont pas dans argv)', async () => {
         const phpPath = bundledPhp(); if (!phpPath) { console.log('— essai sauté ici'); return; }
         const web = dir('mini-site'), user = dir('mini-donnees');
@@ -299,7 +319,15 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         assert.equal(seen('0.9.2').newer, true, 'la nouvelle version est annoncée quand même (page des versions)');
     });
 
-    /* ═════ Les widgets au démarrage de l'ordinateur (Linux) ═════ */
+    /* ═════ Les widgets au démarrage de l'ordinateur ═════ */
+    await t('widgets au démarrage (Windows) : la version portable lance son .exe, pas sa copie temporaire effacée à la fermeture ; la version installée ne change pas', () => {
+        const main = fs.readFileSync(path.join(appRoot, 'electron/main.js'), 'utf8'), i = main.indexOf('const AUTOSTART_ARGS'), j = main.indexOf('/** 🌐 Mon site web', i), asked = [];
+        const app = { getLoginItemSettings: (o) => { asked.push(o); return { openAtLogin: true }; }, setLoginItemSettings: (o) => { asked.push(o); } };
+        const make = (env) => new Function('app', 'process', 'fs', 'path', 'desk', 'APP_TITLE', main.slice(i, j) + '; return { getAutostart, setAutostart };')(app, { platform: 'win32', env, execPath: 'C:\\Temp\\2ab\\LCNDA.exe' }, fs, path, {}, 'LCNDA');
+        const args = ['--widgets'], file = 'E:\\Clé\\LCNDA-portable.exe', key = make({ PORTABLE_EXECUTABLE_FILE: file }), installed = make({});
+        key.setAutostart(true); key.getAutostart(); installed.setAutostart(false); installed.getAutostart();
+        assert.deepEqual(asked, [{ openAtLogin: true, path: file, args }, { path: file, args }, { openAtLogin: false, args }, { args }]);
+    });
     await t('widgets au démarrage (Linux) : l’entrée lance bien ce programme-là, même dans un dossier au nom difficile', () => {
         const { linuxAutostartEntry } = require('../electron/desk-widgets');
         /** relit « Exec » comme le dit la norme Desktop Entry : échappements, guillemets, « %% » ; hors guillemets, aucun caractère réservé */

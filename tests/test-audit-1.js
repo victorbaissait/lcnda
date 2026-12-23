@@ -325,6 +325,18 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
             assert.deepEqual([b.photo, b['téléphone'], b.colis, b['part absente']], [['tournée 700×900', ''], ['tournée 700×900', ''], ['bonne', 1], 0]);
         });
 
+        await t('🗂 des généalogies créées au même moment restent toutes dans la liste ; un repère sans sorte est un « lieu »', async () => {
+            const names = [];
+            for (let k = 1; k <= 4; k++) {
+                const tour = ['MAZAUD', 'LACOMBE', 'DURAND', 'VALOMBRE'].map(n => `Essai ${k} ${n}`); names.push(...tour);
+                for (const r of await Promise.all(tour.map(name => mainPost('genealogy_create', { name })))) assert.equal(r.status, 200, r.text);
+            }
+            const list = (await main('GET', '/api.php?action=genealogies')).json().genealogies.map(g => g.name);
+            assert.deepEqual(names.filter(n => !list.includes(n)), [], 'absentes de la liste');
+            const lm = await mainPost('ep_write', { op: 'landmark_save', label: 'Clocher de VALOMBRE' }); assert.equal(lm.status, 200, lm.text);
+            assert.equal(val(`SELECT kind FROM photo_landmarks WHERE id=${lm.json().id}`), 'lieu');
+        });
+
         await t('aucune erreur « base occupée » dans le journal du serveur', async () => { assert.equal((log().match(/database is locked/g) || []).length, 0); });
     } finally {
         try { await gate.close('fin'); } catch { /* déjà fermée */ }

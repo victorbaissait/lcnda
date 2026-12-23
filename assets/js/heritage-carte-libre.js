@@ -544,10 +544,10 @@
         const draw = L => {
             const st = L.style || {};
             if (L.type === 'text') {
-                const t = String(st.text ?? T('Texte libre')), sz = num(st.size, 18), x = num(st.x, W / 2), y = num(st.y, H / 2), curve = num(st.curve, 0), anchor = st.anchor || 'middle';
+                const t = String(st.text ?? T('Texte libre')), sz = num(st.size, 18), x = num(st.x, W / 2), y = num(st.y, H / 2), curve = num(st.curve, 0), anchor = ['start', 'end'].includes(st.anchor) ? st.anchor : 'middle';
                 const a = txtAttr(th, st, {size: sz}), rot = num(st.rotate, 0);
                 const lines = String(up(st, th, t)).split('\n');
-                if (curve) { const w = Math.max(40, textW(t, sz) * 1.15), id = `${u}-tp${L.id}`; defs.push(`<path id="${id}" d="M${f1(x - w / 2)} ${f1(y)}Q${f1(x)} ${f1(y - curve / 100 * w * .7)} ${f1(x + w / 2)} ${f1(y)}"/>`);
+                if (curve) { const w = Math.max(40, textW(t, sz) * 1.15), id = `${u}-tp${esc(L.id)}`; defs.push(`<path id="${id}" d="M${f1(x - w / 2)} ${f1(y)}Q${f1(x)} ${f1(y - curve / 100 * w * .7)} ${f1(x + w / 2)} ${f1(y)}"/>`);
                     return `<g data-cl-drag="${esc(L.id)}" data-cl-text="${esc(L.id)}"${rot ? ` transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})"` : ''}><text ${a} text-anchor="middle"><textPath href="#${id}" startOffset="50%">${esc(lines.join(' '))}</textPath></text>${tool ? `<rect x="${f1(x - w / 2)}" y="${f1(y - sz - Math.abs(curve) / 100 * w * .35)}" width="${f1(w)}" height="${f1(sz * 1.4 + Math.abs(curve) / 100 * w * .35)}" fill="transparent"/>` : ''}</g>`; }
                 return `<g data-cl-drag="${esc(L.id)}" data-cl-text="${esc(L.id)}"${rot ? ` transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})"` : ''}><text x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}" ${a}>${lines.map((l, i) => `<tspan x="${f1(x)}"${i ? ` dy="${f1(sz * 1.2)}"` : ''}>${esc(l)}</tspan>`).join('')}</text></g>`;
             }
@@ -607,7 +607,7 @@
                         if (st.labels && nm && j === 0 && ln.length > 1) {
                             let pts = ln.map(c => pr.p(c[0], c[1])); if (pts[pts.length - 1][0] < pts[0][0]) pts = pts.reverse();
                             const sz = num(lst.size, role === 'water' ? 15 : 9);
-                            if (st.follow !== false) { const id = `${u}-ln${L.id}-${i}`; defs.push(`<path id="${id}" d="M${pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}"/>`);
+                            if (st.follow !== false) { const id = `${u}-ln${esc(L.id)}-${i}`; defs.push(`<path id="${id}" d="M${pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}"/>`);
                                 const cs = off => `<text ${txtAttr(th, lst, {size: sz, fill: lst.color || (role === 'water' ? th.labelColor : th.ink)})} dy="${role === 'water' ? f1(sz * .35) : f1(-w / 2 - 2)}"><textPath href="#${id}" startOffset="${off}%" text-anchor="middle">${esc(up(lst, th, nm))}</textPath></text>`;
                                 const cv = lab({kind: 'curve', pts, size: sz, text: up(lst, th, nm), font: labelFont(th, lst), prio: 1e11 / Math.max(1, 4 - rank) + num(st.labelPrio, 0) * 1e14, svg: cs}, f, L); labels += cv.avoid ? labelSlot(labQ, cv) : cs(50); }
                             else { const m = pts[Math.floor(pts.length / 2)]; labels += `<text x="${f1(m[0])}" y="${f1(m[1] - w)}" text-anchor="middle" ${txtAttr(th, lst, {size: sz, fill: lst.color || (role === 'water' ? th.labelColor : th.ink)})}>${esc(up(lst, th, nm))}</text>`; } } });
@@ -636,7 +636,7 @@
             return out;
         }
         function drawHeat(L, fc) {
-            const st = L.style, col = st.color || th.acc, R0 = num(st.radius, 26), id = `${u}-hg${L.id}`;
+            const st = L.style, col = st.color || th.acc, R0 = num(st.radius, 26), id = `${u}-hg${esc(L.id)}`;
             defs.push(`<radialGradient id="${id}"><stop offset="0" stop-color="${esc(col)}" stop-opacity="${f2(clamp(num(st.intensity, 62), 5, 100) / 100)}"/><stop offset="1" stop-color="${esc(col)}" stop-opacity="0"/></radialGradient>`);
             legend.push({kind: 'heat', color: col, label: T('Beaucoup → très peu d’événements')});
             return byPlace(fc, pr).map(g => `<circle cx="${f1(g.x)}" cy="${f1(g.y)}" r="${f1(R0 + Math.sqrt(g.n) * R0 * .35)}" fill="url(#${id})"><title>${esc(tipOf(g))}</title></circle>`).join('');
@@ -701,7 +701,7 @@
         if (labQ.length) body = fillLabels(body, labQ, placeLabels(labQ, decoBoxes(deco, spec, th, W, H), {W, H, mode: th.overlap, obstacles: labObs}));
         const w = opts.width ? Math.round(num(opts.width, W)) : W, h = opts.height ? Math.round(num(opts.height, H)) : opts.width ? Math.round(w * H / W) : H;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}" data-carte-libre="1"${pending.length ? ` data-cl-pending="${esc(pending.join(' '))}"` : ''} role="img" aria-label="${esc(spec.title || T('Carte à dessiner'))}"><defs>${defs.join('')}</defs>${body}${deco}</svg>`;
-        return svg;
+        return svg.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); // un caractère invisible collé d'un PDF : le fichier ne s'ouvrirait plus
     }
     renderSync.lastProj = null;
     /** le rendu pur, données chargées (aperçu, export, Animer, HTML…) */

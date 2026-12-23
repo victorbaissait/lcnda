@@ -205,7 +205,7 @@ function colis_person_state(PDO $pdo, int $pid): string
 function colis_media_why(PDO $pdo, int $mid, array $masked, array $sealed): string
 {
     if (isset($masked[$mid])) { return 'image masquée'; }
-    if (function_exists('vis_item_blocked') && (vis_item_blocked($pdo, 'media', $mid) || colis_media_only_conf($pdo, $mid))) { return 'confidentiel'; }
+    if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'media', $mid)) { return 'confidentiel'; }
     if ($sealed && colis_has_table($pdo, 'investigation_media')) {
         $s = $pdo->prepare('SELECT investigation_id FROM investigation_media WHERE media_id=?'); $s->execute([$mid]);
         foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $iid) { if (isset($sealed[(int) $iid])) { return 'dossier confidentiel ou protégé'; } }
@@ -223,16 +223,6 @@ function colis_media_why(PDO $pdo, int $mid, array $masked, array $sealed): stri
         foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $pid) { if (colis_person_state($pdo, (int) $pid) === 'private') { return 'fiche confidentielle'; } }
     }
     return '';
-}
-
-/** une image jointe seulement à une source confidentielle, ou rangée seulement à un lieu confidentiel : elle part avec lui (comme vis_shadow) */
-function colis_media_only_conf(PDO $pdo, int $mid): bool
-{
-    $s = $pdo->prepare('SELECT DISTINCT entity_type, entity_id FROM media_links WHERE media_id=? LIMIT 300'); $s->execute([$mid]); $links = $s->fetchAll(PDO::FETCH_ASSOC);
-    if ($links) { foreach ($links as $l) { if ($l['entity_type'] !== 'source' || !vis_item_blocked($pdo, 'source', (int) $l['entity_id'])) { return false; } } return true; }
-    if (!pn_has_col($pdo, 'media', 'place_id')) { return false; }
-    $s = $pdo->prepare('SELECT place_id FROM media WHERE id=?'); $s->execute([$mid]);
-    return vis_item_blocked($pdo, 'place', (int) $s->fetchColumn());
 }
 
 /** les personnes vues sur des médias (liens directs, par un événement, identifications) : [mid => [pid…]] */

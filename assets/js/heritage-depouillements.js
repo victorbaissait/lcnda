@@ -277,7 +277,7 @@
             if (!f.number) { saved.textContent = '⚠ Le numéro ne peut pas être vide.'; return; }
             try { await post('save_archive_digest_page', {archive_digest_id: r.id, old_number: p.number, ...f}); saved.textContent = '✓ enregistré';
                 if (f.number !== p.number) { st().page = f.number; await reload(); } else { Object.assign(p, f, {described: true}); const rp = (r.pages ||= []).find(x => x.number === p.number); if (rp) Object.assign(rp, f); else r.pages.push({...f}); } }
-            catch (e) { saved.textContent = '⚠ ' + e.message; }
+            catch (e) { saved.textContent = '⚠ ' + e.message; if (!saved.isConnected) toast(e.message, 'error'); } // page déjà quittée : le « ⚠ » ne se verrait pas
         };
         body.querySelectorAll('[data-dp-pf]').forEach(el => {
             el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { saved.textContent = '…'; clearTimeout(timer); timer = setTimeout(savePage, el.dataset.dpPf === 'number' ? 1200 : 600); });

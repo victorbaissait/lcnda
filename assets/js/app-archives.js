@@ -138,8 +138,10 @@
         const picked = () => items.filter(it => st.on[it.kind] && !it.masked);
         const pickedTexts = () => texts.filter(x => st.on[x.kind]);
         const share = () => st.purpose === 'share' && !local;
-        const kept = () => R.shareSplit(picked(), share() ? 'share' : 'me').kept;
-        const keptTexts = () => pickedTexts().filter(x => !share() || !x.blocked);
+        const said = x => (share() ? {...x, title: x.share_title ?? x.title, ...(x.text != null ? {text: x.share_text ?? x.text} : {})} : x); // 📤 sans le nom d'une personne cachée (lib/archives.php)
+        const kept = () => R.shareSplit(picked(), share() ? 'share' : 'me').kept.map(said);
+        const keptTexts = () => pickedTexts().filter(x => !share() || !x.blocked).map(said);
+        const outTitle = () => (share() && data.share_title) || title;
         const left = () => [...(share() && data.person_why && (st.fiche || st.gedcom) ? [{title: T('La fiche et le GEDCOM'), why: data.person_why}] : []), ...(share() ? picked().filter(x => x.blocked) : []), ...items.filter(x => st.on[x.kind] && x.masked), ...(share() ? pickedTexts().filter(x => x.blocked) : [])];
         const splitSize = () => { const s = R.SPLITS.find(x => x.id === st.split) || R.SPLITS[0]; return s.size < 0 ? Math.max(1, Number(st.custom) || 1) * 1048576 : s.size; };
         function paint() {
@@ -212,7 +214,7 @@
             for (const x of keptTexts()) { const path = R.pathFor({title: x.title, filename: x.title + '.txt', kind: x.kind === 'source' ? 'source' : 'document', year: null, persons: []}, {layout: st.layout === 'flat' ? 'flat' : 'kind', naming: 'title', used}); files.push({name: path, data: x.text}); summary.push({path, title: x.title}); }
             if (sc.kind === 'person' && (st.fiche || st.gedcom) && !(share() && data.person_why)) { // une fiche vivante ou 🔒 : ni la fiche ni le GEDCOM ne partent en partage
                 const FE = window.LCNDA_FICHE_EXPORTS, privacy = share() ? 'hide' : 'show';
-                if (st.fiche && FE?.buildModel) { try { const detail = await A().api('person', {id: sc.id}); const m = FE.buildModel(detail, {privacy}); const path = R.pathFor({title: T('Fiche de {n}', {n: m.name || title}), filename: 'x.html', kind: 'other'}, {layout: 'flat', used}); files.push({name: path, data: FE.toHtml(m)}); summary.push({path, title: T('La fiche')}); } catch (_) { summary.push({path: '', title: T('La fiche n’a pas pu être ajoutée.')}); } }
+                if (st.fiche && FE?.buildModel) { try { const detail = await A().api('person', {id: sc.id, ...(share() ? {share: 1} : {})}); const m = FE.buildModel(detail, {privacy}); const path = R.pathFor({title: T('Fiche de {n}', {n: m.name || title}), filename: 'x.html', kind: 'other'}, {layout: 'flat', used}); files.push({name: path, data: FE.toHtml(m)}); summary.push({path, title: T('La fiche')}); } catch (_) { summary.push({path: '', title: T('La fiche n’a pas pu être ajoutée.')}); } }
                 if (st.gedcom && FE?.gedcomUrl) { try { const r = await fetch(FE.gedcomUrl(sc.id, {scope: 'person', privacy}), {credentials: 'same-origin', headers: typeof window.LCNDA_GENEALOGY === 'string' ? {'X-Genealogy': window.LCNDA_GENEALOGY} : {}}); if (r.ok) { const path = R.pathFor({title, filename: 'x.ged', kind: 'other'}, {layout: 'flat', used}); files.push({name: path, data: new Uint8Array(await r.arrayBuffer())}); summary.push({path, title: 'GEDCOM'}); } } catch (_) {} }
             }
             return {files, summary};
@@ -228,10 +230,10 @@
                 const {files, summary} = await gather(setNow);
                 if (st.summary && !f.single) {
                     const nParts = splitSize() ? '…' : 1;
-                    files.push({name: R.pathFor({title: T('Sommaire'), filename: 'x.txt', kind: 'other'}, {layout: 'flat', used: new Set(files.map(x => x.name.toLowerCase()))}), data: R.summaryText({title, entries: summary.filter(x => x.path), purpose: share() ? 'share' : 'me', left: left().length, parts: nParts === 1 ? 1 : Math.ceil((files.reduce((a, x) => a + (x.data.length || 0), 0)) / splitSize()), format: st.format, password: !!pw})});
+                    files.push({name: R.pathFor({title: T('Sommaire'), filename: 'x.txt', kind: 'other'}, {layout: 'flat', used: new Set(files.map(x => x.name.toLowerCase()))}), data: R.summaryText({title: outTitle(), entries: summary.filter(x => x.path), purpose: share() ? 'share' : 'me', left: left().length, parts: nParts === 1 ? 1 : Math.ceil((files.reduce((a, x) => a + (x.data.length || 0), 0)) / splitSize()), format: st.format, password: !!pw})});
                 }
                 now.textContent = T('Compression ({f})…', {f: f.label});
-                const made = await R.create({format: st.format, files, level: st.level, password: pw, encryptNames: st.encNames && !!pw, split: splitSize(), baseName: title, control,
+                const made = await R.create({format: st.format, files, level: st.level, password: pw, encryptNames: st.encNames && !!pw, split: splitSize(), baseName: outTitle(), control,
                     onProgress: (i, n) => { bar.max = Math.max(1, n * 2); bar.value = n + i; }});
                 let check = null;
                 if (st.test && !['shar'].includes(f.id)) { now.textContent = T('Vérification…'); check = await R.verify(made, files, {password: pw}); }

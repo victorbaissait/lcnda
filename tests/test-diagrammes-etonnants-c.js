@@ -9,7 +9,7 @@
  *     rien hors du cadre ; chaque réglage ; un chiffre changé ; vide, une ligne, 200 lignes, textes piégés ; le mouvement.
  *  3. Les calculs vérifiés à la main ; « 🎨 Refaire le dessin » (recolorer, réécrire, cacher) sur chaque sorte.
  *  4. « Partir des données » sur une petite base : ni vivant, ni fiche confidentielle ; les comptes vérifiés à la main.
- *  5. « Je veux représenter… » et les textes traduits (7 langues).
+ *  5. « Je veux représenter… », les textes traduits (7 langues), et les dessins dans ces langues.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -39,7 +39,11 @@ const FORBIDDEN = /<(filter|mask|foreignObject|use|symbol|pattern|style|script|a
 const TRAP = '<img src=x onerror="window.__xss=1">\'"&';
 const GROUPS = ['Généalogie', 'Frises', 'Chiffres', 'Couples et familles', 'Cartes', 'Lieux', 'Art et son', 'Ma recherche', 'Vie et mort'];
 const specOf = (k, x = {}) => { const s = J(R.KINDS[k].sample()); return {kind: k, ...s, ...x, o: {...(s.o || {}), ...(x.o || {})}}; };
-const draw = (s, w = 900) => R.svg(J(s), w);
+/** heard : les textes que nos dessins et nos « Partir des données » demandent à la traduction (pas ceux du moteur commun) */
+let heard = null; const NEEDS = new Set(), listen = fn => { heard = NEEDS; try { return fn(); } finally { heard = null; } };
+const draw = (s, w = 900) => listen(() => R.svg(J(s), w));
+/** ce qui n'est dans aucun morceau (les textes d'un morceau sont eux aussi des morceaux : ils disent lequel les contient, « up ») */
+const stray = svg => RC.pieces(svg).filter(p => p.auto && !p.up);
 const keysIn = svg => [...svg.matchAll(/data-pc="([^"]*)"/g)].map(m => m[1]);
 /** le dessin sans la balise du dessus (celle de la page, commune à toutes les sortes) */
 const inner = svg => svg.replace(/^<svg[^>]*>/, '');
@@ -64,14 +68,16 @@ const bodyH = svg => Number(svg.match(/<svg[^>]*\sviewBox="0 0 [\d.]+ ([\d.]+)"/
     await t('avant le gros fichier : « Chargement du dessin… », pas d’erreur, et l’exemple se remplit sans lui', async () => {
         KINDS.forEach(k => { assert.ok(TD.wants({kind: k})); assert.match(draw(specOf(k)), /data-geo-wait="tard\d+"/, k); }); for (const k of KINDS) { const s = await R.KINDS[k].app.fill({kind: k, o: {}}, 'ex'); assert.ok(s.rows.length >= 4); }
     });
+    sb.window.LCNDA_I18N = {t: (s, v) => { heard?.add((v?.ctx ? v.ctx + '|' : '') + s); return String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)); }}; // les textes vraiment demandés par les dessins
     vm.runInContext(src('assets/js/' + BIG), sb, {filename: BIG}); const LC = ext.diagramEtonnantsC;
+    for (const k of KINDS) { for (const w of [900, 390]) { draw(specOf(k), w); draw(specOf(k, {o: {adv: true}}), w); draw({kind: k, o: {}, rows: [], lining: []}, w); } } // et tout ce que les essais suivants demandent
     await t('le gros fichier : les six dessins branchés, « Partir des données » aussi', () => { for (const k of KINDS) { assert.ok(!TD.wants({kind: k}), k); assert.equal(typeof R.KINDS[k].from, 'function', k); } });
 
     await t('les exemples à 900 et 390 px : sans NaN, le même dessin à chaque fois, moins de 250 Ko, rien d’interdit, une description', () => {
         for (const k of KINDS) for (const w of [900, 390]) { const a = draw(specOf(k), w); assert.doesNotMatch(a, BAD, `${k} ${w}`); assert.equal(a, draw(specOf(k), w), k + ' : pas déterministe'); assert.ok(a.length < 250 * 1024, k + ' : ' + a.length); assert.doesNotMatch(inner(a), FORBIDDEN, k); assert.ok(R.KINDS[k].render(specOf(k), w - 32, 12).desc.length > 40, k + ' : description'); }
     });
     await t('tout ce qui se voit est dans un morceau ; clés uniques, rôles déclarés, noms lisibles', () => {
-        for (const k of KINDS) for (const w of [900, 390]) for (const avance of [1, .5]) { const svg = draw(specOf(k, {o: {avance}}), w), P = RC.pieces(svg, R.KINDS[k].pieces); const auto = P.filter(p => p.auto); assert.equal(auto.length, 0, `${k} ${w} : hors d’un morceau : ${auto.map(p => p.key).join(', ')}`);
+        for (const k of KINDS) for (const w of [900, 390]) for (const avance of [1, .5]) { const svg = draw(specOf(k, {o: {avance}}), w), P = RC.pieces(svg, R.KINDS[k].pieces); const auto = stray(svg); assert.equal(auto.length, 0, `${k} ${w} : hors d’un morceau : ${auto.map(p => p.key).join(', ')}`);
             const keys = keysIn(svg); assert.equal(new Set(keys).size, keys.length, k + ' : clés en double : ' + keys.filter((x, i) => keys.indexOf(x) !== i)); keys.forEach(x => assert.ok(R.KINDS[k].pieces[x.split(':')[0]], `${k} : rôle sans nom : ${x}`)); P.forEach(p => assert.ok(p.name.trim(), k + ' : nom vide ' + p.key));
             const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]); assert.equal(new Set(ids).size, ids.length, k + ' : ids en double'); for (const m of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(m[1]), `${k} : dégradé absent ${m[1]}`); }
     });
@@ -88,16 +94,17 @@ const bodyH = svg => Number(svg.match(/<svg[^>]*\sviewBox="0 0 [\d.]+ ([\d.]+)"/
     await t('un chiffre changé change le dessin ; l’ordre des lignes ne change pas les clés', () => {
         const edit = {etticket: r => { r[0].value = '9'; }, etetiquette: r => { r[1].n = '300'; }, etpalettes: r => { r[0].n = '8'; }, etcarnet: r => { r[0].got = '100'; }, etperforee: r => { r[0].kids = '2'; }, etnotice: r => { r[1].a = '8'; }};
         for (const k of KINDS) { const a = specOf(k), b = specOf(k); if (k === 'etperforee') [a, b].forEach(s => { s.rows = s.rows.slice(0, 7); s.o.top = a.rows[0].name; }); edit[k](b.rows); const A = draw(a), B = draw(b); assert.notEqual(A, B, k); const c = J(a); c.rows.reverse(); if (c.lining) c.lining.reverse(); assert.deepEqual(keysIn(draw(c)).sort(), keysIn(A).sort(), k + ' : les clés dépendent de l’ordre'); if (k !== 'etnotice') assert.deepEqual(keysIn(B).filter(x => !/^trou:/.test(x)).sort(), keysIn(A).filter(x => !/^trou:/.test(x)).sort(), k + ' : les clés dépendent du chiffre'); }
+        for (const [k, piece, f] of [['etticket', 'total', r => { r[5].value = '50'; }], ['etcarnet', 'moyenne', r => { r[0].got = '100'; }], ['etnotice', 'manque', null]]) { const a = specOf(k), b = specOf(k); if (f) f(b.rows); else b.o.missing = '17'; const of = s => RC.pieces(draw(s)).filter(p => p.role.startsWith(piece + '.t') || p.role === piece).map(p => p.key).sort(); assert.ok(of(a).length >= 2, k + ' : ' + of(a)); assert.deepEqual(of(b), of(a), `${k} : la clé de « ${piece} » dépend du chiffre`); assert.notEqual(draw(a), draw(b)); }
         const two = specOf('etticket', {rows: [{what: 'Maison', value: '1'}, {what: 'Maison', value: '4'}, {what: 'Maison', value: '4'}]}); assert.deepEqual(keysIn(draw(two)).filter(x => x.startsWith('ligne:')).sort(), ['ligne:maison-1', 'ligne:maison-4', 'ligne:maison-4-2']);
     });
     await t('vide, une seule ligne, 200 lignes, textes piégés', () => {
-        for (const k of KINDS) { const empty = {kind: k, o: {}, rows: [], lining: []}; const e = draw(empty, 390); assert.match(e, /Pas encore assez de données/, k); assert.doesNotMatch(e, BAD); assert.equal(RC.pieces(e).filter(p => p.auto).length, 0, k + ' : message hors morceau'); draw({kind: k}, 390); draw({kind: k, o: null, rows: [null, 3, 'x', [], {}]}, 390);
+        for (const k of KINDS) { const empty = {kind: k, o: {}, rows: [], lining: []}; const e = draw(empty, 390); assert.match(e, /Pas encore assez de données/, k); assert.doesNotMatch(e, BAD); assert.equal(stray(e).length, 0, k + ' : message hors morceau'); draw({kind: k}, 390); draw({kind: k, o: null, rows: [null, 3, 'x', [], {}]}, 390);
             const one = specOf(k); one.rows = one.rows.slice(0, 1); if (one.lining) one.lining = []; for (const w of [900, 390]) assert.doesNotMatch(draw(one, w), new RegExp(BAD.source + '|Pas encore assez'), k + ' : une ligne');
             const many = specOf(k), base = many.rows; many.rows = Array.from({length: 200}, (_, i) => ({...base[i % base.length], [k === 'etperforee' ? 'name' : k === 'etpalettes' ? 'to' : k === 'etnotice' ? 'a' : 'what']: `Valeur ${i}`})); for (const w of [900, 390]) { const svg = draw(many, w), keys = keysIn(svg); assert.doesNotMatch(svg, BAD, k); assert.equal(new Set(keys).size, keys.length, k + ' : 200 lignes, clés en double'); assert.ok(svg.length < 600 * 1024, k + ' : ' + svg.length); }
             const trap = specOf(k); trap.rows = trap.rows.map(r => Object.fromEntries(Object.entries(r).map(([c, v]) => [c, ['unit', 'sex', 'side', 'job', 'sign', 'gone', 'step'].includes(c) || /^\d/.test(String(v)) ? v : TRAP]))); R.KINDS[k].options.forEach(o => { if (o.type === 'text' || o.type === 'color') trap.o[o.k] = TRAP; }); trap.o.adv = true; for (const w of [900, 390]) { const svg = draw(trap, w); assert.doesNotMatch(svg, /<img|onerror="|<script/i, k + ' : texte piégé'); assert.ok(RC.parse(svg), k + ' : SVG lisible'); } }
     });
     await t('le mouvement : 1 = le dessin complet, 0 et 0,5 sans NaN, chaque image se calcule seule', () => {
-        for (const k of KINDS) for (const w of [900, 390]) { const full = draw(specOf(k), w), id = s => s.replace(/e[0-9a-z]{4,8}(?=[a-z])/g, ''); assert.equal(id(draw(specOf(k, {o: {avance: 1}}), w)), id(full), k + ' : 1 doit être le dessin complet'); const half = draw(specOf(k, {o: {avance: .5}}), w); assert.notEqual(id(half), id(full), k); const n = [0, .01, .13, .33, .5, .52, .77, .99].map(avance => { const svg = draw(specOf(k, {o: {avance}}), w); assert.doesNotMatch(svg, BAD, `${k} à ${avance}`); assert.equal(RC.pieces(svg).filter(p => p.auto).length, 0, `${k} à ${avance}`); return bodyH(svg); }); assert.equal(new Set(n).size, 1, k + ' : la hauteur change pendant le mouvement'); assert.equal(half, draw(specOf(k, {o: {avance: .5}}), w), k); }
+        for (const k of KINDS) for (const w of [900, 390]) { const full = draw(specOf(k), w), id = s => s.replace(/e[0-9a-z]{4,8}(?=[a-z])/g, ''); assert.equal(id(draw(specOf(k, {o: {avance: 1}}), w)), id(full), k + ' : 1 doit être le dessin complet'); const half = draw(specOf(k, {o: {avance: .5}}), w); assert.notEqual(id(half), id(full), k); const n = [0, .01, .13, .33, .5, .52, .77, .99].map(avance => { const svg = draw(specOf(k, {o: {avance}}), w); assert.doesNotMatch(svg, BAD, `${k} à ${avance}`); assert.equal(stray(svg).length, 0, `${k} à ${avance}`); return bodyH(svg); }); assert.equal(new Set(n).size, 1, k + ' : la hauteur change pendant le mouvement'); assert.equal(half, draw(specOf(k, {o: {avance: .5}}), w), k); }
     });
 
     await t('🧾 le ticket : les années s’additionnent, « dont » ne compte pas', () => {
@@ -115,7 +122,7 @@ const bodyH = svg => Number(svg.match(/<svg[^>]*\sviewBox="0 0 [\d.]+ ([\d.]+)"/
     });
     await t('📒 le carnet : les notes au demi-point, la moyenne au dixième, sur 20 et sur 10, trois maîtres', () => {
         const D = LC.marks(specOf('etcarnet')); assert.deepEqual(J(D.L.map(l => l.m)), [13, 18, 16, 10.5, 3, 4.5]); assert.equal(D.m, 10.8); assert.equal(D.L[0].r, 'Bien. Encore 144 fiches à compléter.');
-        const T = LC.marks(specOf('etcarnet', {o: {outof: '10', teacher: 'severe'}})); assert.deepEqual(J(T.L.map(l => l.m)), [6.5, 9, 8, 5, 1.5, 2.5]); assert.equal(T.L[4].r, 'Presque zéro : 350 fiches vides !'); const X = LC.marks({o: {}, rows: [{what: 'A', got: 9, total: 3}, {what: 'B', got: -2, total: 4}, {what: 'C', got: 1, total: 0}, {what: 'D', got: 2, total: 4, note: 'Mon mot'}]}); assert.deepEqual(J(X.L.map(l => [l.n, l.m])), [['A', 20], ['B', 0], ['D', 10]]); assert.equal(X.L[2].r, 'Mon mot');
+        const T = LC.marks(specOf('etcarnet', {o: {outof: '10', teacher: 'severe'}})); assert.deepEqual(J(T.L.map(l => l.m)), [6.5, 9, 8, 5, 1.5, 2.5]); assert.equal(T.L[4].r, 'Presque zéro : 350 fiches vides !'); ['', 'gentil', 'severe'].forEach(teacher => assert.deepEqual(J(LC.marks(specOf('etcarnet', {o: {teacher}})).L.map(l => l.m)), [13, 18, 16, 10.5, 3, 4.5], 'le caractère du maître ne change pas les notes')); const X = LC.marks({o: {}, rows: [{what: 'A', got: 9, total: 3}, {what: 'B', got: -2, total: 4}, {what: 'C', got: 1, total: 0}, {what: 'D', got: 2, total: 4, note: 'Mon mot'}]}); assert.deepEqual(J(X.L.map(l => [l.n, l.m])), [['A', 20], ['B', 0], ['D', 10]]); assert.equal(X.L[2].r, 'Mon mot');
     });
     await t('🗃 la carte perforée : les bons trous, un fait inconnu reste sans trou, les cadrans comptent', () => {
         assert.deepEqual(J(LC.holesOf({name: 'x', sex: 'm', side: 'p', born: '1795', month: 3, age: 84, weddings: 1, kids: 7, job: 'terre', sign: 'non', gone: 'non'})), {sexe: 0, cote: 0, signe: 1, parti: 0, siecle: 2, annees: 9, mois: 2, mariages: 1, dizaines: 8, unites: 4, enfants: 7, metier: 0});
@@ -129,7 +136,7 @@ const bodyH = svg => Number(svg.match(/<svg[^>]*\sviewBox="0 0 [\d.]+ ([\d.]+)"/
         assert.equal(LC.stepsOf({rows: [{step: 'couple', a: 'A', b: 'B', text: 'Ma phrase'}]}).L[0].t, 'Ma phrase');
     });
     await t('🎨 refaire le dessin : chaque morceau se recolore, se réécrit, se déplace, se cache', () => {
-        const cases = {etticket: ['papier', 'enseigne'], etetiquette: ['tissu', 'nom'], etpalettes: ['cadre', 'ville:1826-paris'], etcarnet: ['page', 'intitule'], etperforee: ['carte:jean-mazaud', 'phrase'], etnotice: ['sachet', 'texte:couple-pierre']};
+        const cases = {etticket: ['papier', 'enseigne'], etetiquette: ['tissu', 'nom'], etpalettes: ['cadre', 'ville:1826-paris'], etcarnet: ['page', 'intitule'], etperforee: ['carte:jean-mazaud', 'phrase:carte'], etnotice: ['sachet', 'texte:couple-pierre']};
         for (const k of KINDS) { const svg = draw(specOf(k)), keys = RC.pieces(svg).map(p => p.key), [shape, word] = cases[k]; assert.ok(keys.includes(shape) && keys.includes(word), `${k} : ${shape}, ${word} dans ${keys.join(' ')}`); const red = RC.apply(svg, {v: 1, m: {[shape]: {c: '#13a5b7'}}}); assert.match(red, /#13a5b7/, k + ' : couleur'); assert.doesNotMatch(red, BAD);
             assert.match(RC.apply(svg, {v: 1, m: {[word]: {t: 'LIMOGES'}}}), />LIMOGES</, k + ' : texte'); assert.match(RC.apply(svg, {v: 1, m: {[word]: {dx: 12, dy: -5}}}), /translate\(12 -5\)/, k + ' : déplacé'); assert.ok(!RC.apply(svg, {v: 1, m: {[shape]: {h: 1}}}).includes(`data-pc="${shape}"`), k + ' : caché');
             const role = keys.map(x => x.split(':')).find(x => x.length > 1)[0]; assert.notEqual(RC.apply(svg, {v: 1, m: {[role + ':*']: {c: '#13a5b7', tc: '#13a5b7'}}}), svg, k + ' : tous les pareils'); for (const key of keys) { const x = RC.apply(svg, {v: 1, m: {[key]: {c: '#aa3377', tc: '#aa3377', s: 1.1}}}); assert.ok(x !== svg && !BAD.test(x), `${k} : ${key} ne se laisse pas refaire`); } }
@@ -145,7 +152,7 @@ const bodyH = svg => Number(svg.match(/<svg[^>]*\sviewBox="0 0 [\d.]+ ([\d.]+)"/
     const asked = []; ext.diagramManquants.loadBase = async () => J(DATA);
     sb.window.LCNDA_APP = {state: {bootstrap: {startPersonId: 1}}, api: async (action, q) => { asked.push([action, q]); return ({hidden: {living: [1, 2, 21], private: [20]}, l18bwork: {rows: [3, 4, 5, 6, 10].map(pid => ({pid, has: [1, 1, 1, 1, 0, pid === 4 || pid === 6 ? 1 : 0]}))}, p25quality: {rows: [3, 4, 5, 6].map(id => ({ref: 'person:' + id, photo: id === 3 ? '1' : '0'}))}, p4texts: {rows: [{ref: 'person:4', text: 'x'}, {ref: 'act:9', text: 'y'}]}, p25sigs: {rows: [{person: 'Henri DURAND', signed: 'oui'}, {person: 'Rose MAZAUD', signed: 'non'}]}})[q.what] || {}; }};
     const SECRET = /Zoé|Yvon|Vivien|Secrète|espionne|pilote|1980|1938|1990|1911/;
-    const from = async (k, key, o = {}) => { const s = J(await R.KINDS[k].app.fill({kind: k, o, rows: []}, key)); assert.equal(s.kind, k); const {rows, lining, o: oo} = s; assert.doesNotMatch(JSON.stringify([rows, lining, oo]), SECRET, `${k}/${key} : un vivant ou une fiche confidentielle`); for (const w of [900, 390]) { const svg = draw(s, w); assert.doesNotMatch(svg, new RegExp(BAD.source + '|Pas encore assez'), `${k}/${key}`); assert.doesNotMatch(svg, SECRET, `${k}/${key} : dans le dessin`); } return s; };
+    const from = async (k, key, o = {}) => { heard = NEEDS; const s = J(await R.KINDS[k].app.fill({kind: k, o, rows: []}, key).finally(() => { heard = null; })); assert.equal(s.kind, k); const {rows, lining, o: oo} = s; assert.doesNotMatch(JSON.stringify([rows, lining, oo]), SECRET, `${k}/${key} : un vivant ou une fiche confidentielle`); for (const w of [900, 390]) { const svg = draw(s, w); assert.doesNotMatch(svg, new RegExp(BAD.source + '|Pas encore assez'), `${k}/${key}`); assert.doesNotMatch(svg, SECRET, `${k}/${key} : dans le dessin`); } return s; };
     await t('« Partir des données » : toutes les sources marchent, sans vivant ni fiche confidentielle, en lecture seule', async () => {
         for (const k of KINDS) for (const [key] of R.KINDS[k].app.sources) { if (k === 'etticket' && ['start', 'who'].includes(key)) continue; if (key === 'ex') continue; await from(k, key); }
         assert.ok(asked.every(([a, q]) => a === 'diagram_lot17' && q.share === '1'), 'une seule route, en lecture seule, avec la règle des exports');
@@ -181,11 +188,20 @@ const bodyH = svg => Number(svg.match(/<svg[^>]*\sviewBox="0 0 [\d.]+ ([\d.]+)"/
     await t('tous les textes ont leur ligne de traduction (7 langues), sans guillemets français ailleurs', () => {
         const dir = path.join(appRoot, 'assets/i18n/src'), known = new Set(), mine = src('assets/i18n/src/diagrammes-etonnants-c.tsv').split('\n').filter(l => l.trim()); assert.equal(mine[0], 'fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl');
         for (const l of mine.slice(1)) { const c = l.split(' ¦ '); assert.ok(c.length === 8 && c.every(x => x.trim()), 'ligne incomplète : ' + l.slice(0, 80)); const v = s => (s.match(/\{\w+\}/g) || []).sort().join(); c.slice(1).forEach(x => assert.equal(v(x), v(c[0]), 'variables : ' + x)); [1, 3, 5, 6, 7].forEach(i => assert.ok(!c[i].includes('«'), 'guillemets français : ' + c[i])); }
-        for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.tsv'))) for (const l of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) { const c = l.split(' ¦ '); if (c.length >= 8) known.add(c[0].replace(/^[a-zé=]+\|/, '')); }
+        for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.tsv'))) for (const l of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) { const c = l.split(' ¦ '); if (c.length >= 8) known.add(c[0]); }
         const need = new Set(), add = s => { if (typeof s === 'string' && /[A-Za-zÀ-ÿ]{2}/.test(s)) need.add(s); };
         for (const k of KINDS) { const K = R.KINDS[k]; [K.label, K.help, K.multiWhy, ...Object.values(K.pieces), ...K.app.sources.map(s => s[1]), K.animParams[0].label].forEach(add); K.grids.forEach(g => { add(g.label); g.cols.forEach(c => { add(c.label); (c.choices || []).forEach(x => add(x[1])); }); }); K.options.forEach(o => { add(o.label); if (o.k !== 'palette') (o.choices || []).forEach(x => add(x[1])); }); }
-        ext.diagramAssistantWords.filter(w => KINDS.includes(w.kind)).forEach(w => add(w.reason)); const code = src('assets/js/' + BIG); for (const m of code.matchAll(/(?:i18n|err|empty|add|row|txt)\(([^;]*)/g)) for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)) if (/[a-zà-ÿ]{2}/.test(q[1]) && /^[A-ZÀ-Ý{]|\s|’/.test(q[1]) && !/[<=;#]|^[\w:-]+$|sans-serif|monospace/.test(q[1])) add(q[1]);
-        const miss = [...need].filter(s => !known.has(s)); assert.deepEqual(miss, [], `${miss.length} textes sans traduction`);
+        ext.diagramAssistantWords.filter(w => KINDS.includes(w.kind)).forEach(w => add(w.reason)); NEEDS.forEach(add); const code = src('assets/js/' + BIG);
+        for (const m of code.matchAll(/(?:i18n|word|err|empty|add|row|txt)\(([^;]*)/g)) for (const q of m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)) if (/[a-zà-ÿ]{2}/.test(q[1]) && /^[A-ZÀ-Ý{]|\s|’/.test(q[1]) && !/[<=;#]|sans-serif|monospace/.test(q[1])) add(q[1]);
+const found = s => known.has(s) || (/^[a-z]+\|/.test(s) && known.has(s.slice(s.indexOf('|') + 1))) || ['ticket', 'bulletin', 'perfo', 'depart'].some(c => known.has(`${c}|${s}`) && !NEEDS.has(s)); // comme app-i18n.js : « ctx|texte », sinon « texte »
+        if (process.env.TEXTES) fs.writeFileSync(process.env.TEXTES, [...need].join('\n')); const miss = [...need].filter(s => !found(s)); assert.deepEqual(miss, [], `${miss.length} textes sans traduction`);
+    });
+    await t('dans les 7 autres langues : aucun mot coupé, rien hors du cadre, aucun texte sous 9 px (900 et 390 px)', () => {
+        const LANG = ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl'], dir = path.join(appRoot, 'assets/i18n/src'), dict = LANG.map(() => new Map()), before = sb.window.LCNDA_I18N;
+        for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.tsv')).sort((a, b) => /etonnants-c/.test(a) - /etonnants-c/.test(b))) for (const l of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) { const c = l.split(' ¦ '); if (c.length >= 8) LANG.forEach((_, i) => dict[i].set(c[0], c[i + 1])); }
+        const wrong = []; LANG.forEach((lang, i) => { sb.window.LCNDA_I18N = {lang, t: (s, v) => String((v?.ctx && dict[i].get(`${v.ctx}|${s}`)) || dict[i].get(s) || s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m))};
+            for (const k of KINDS) for (const w of [900, 390]) { const s = specOf(k), svg = draw(s, w), h = R.KINDS[k].render(J(s), w - 32, 12).h; assert.doesNotMatch(svg, BAD); if (/<(?:text|tspan)[^>]*>[^<]*…/.test(svg)) wrong.push(`${lang} ${k} ${w} : coupé`); if ([...svg.matchAll(/<(?:text|tspan)[^>]*font-size="([\d.]+)"/g)].some(m => +m[1] < 8.95)) wrong.push(`${lang} ${k} ${w} : trop petit`); RC.pieces(svg).forEach(p => { if (p.box && (p.box.x < -3 || p.box.y < -3 || p.box.x + p.box.w > w - 29 || p.box.y + p.box.h > h + 3)) wrong.push(`${lang} ${k} ${w} : ${p.key} dépasse`); }); } });
+        sb.window.LCNDA_I18N = before; assert.deepEqual(wrong, []);
     });
     console.log(`\n${passed} réussis, ${failed} ratés`); process.exit(failed ? 1 : 0);
 })();

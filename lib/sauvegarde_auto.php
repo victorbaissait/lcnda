@@ -203,7 +203,9 @@ function sa_vacuum_into(PDO $src, string $to): void
     try { $src->exec('VACUUM main INTO ' . $src->quote($to)); }
     catch (Throwable $e) {
         @unlink($to); @unlink($to . '-journal');
-        throw str_contains($e->getMessage(), 'full') ? new RuntimeException(i18n_t('plus assez de place dans le dossier des copies')) : $e;
+        if (str_contains($e->getMessage(), 'full')) { throw new RuntimeException(i18n_t('plus assez de place dans le dossier des copies')); }
+        if (preg_match('#disk I/O error|unable to open#i', $e->getMessage())) { throw new RuntimeException(i18n_t('le dossier des copies ne répond plus (clé ou disque débranché ?)')); }
+        throw $e;
     }
 }
 

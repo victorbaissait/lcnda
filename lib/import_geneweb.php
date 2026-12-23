@@ -94,7 +94,8 @@ function geneweb_to_gedcom(string $raw): array
     // enregistré en « Unicode » (UTF-16) par le Bloc-notes de Windows : relu en UTF-8 (sinon pris pour une base binaire .gwb)
     elseif (str_starts_with($raw, "\xFF\xFE") || str_starts_with($raw, "\xFE\xFF")) { $raw = (string) mb_convert_encoding(substr($raw, 2), 'UTF-8', $raw[0] === "\xFF" ? 'UTF-16LE' : 'UTF-16BE'); }
     if (str_contains(substr($raw, 0, 4096), "\0")) { throw new RuntimeException('Ce fichier n’est pas un fichier texte GeneWeb (.gw) : il contient des données binaires. Une base GeneWeb (.gwb) ne se lit pas : dans GeneWeb, fais « gwu » (ou « Exporter en .gw ») puis importe ce fichier.'); }
-    if (!mb_check_encoding($raw, 'UTF-8')) { $raw = mb_convert_encoding($raw, 'UTF-8', 'ISO-8859-1'); }
+    $damaged = false;
+    if (!mb_check_encoding($raw, 'UTF-8')) { $kept = gedcom_utf8_repair($raw); $damaged = $kept !== null; $raw = $kept ?? mb_convert_encoding($raw, 'UTF-8', 'ISO-8859-1'); }
     $lines = preg_split('/\r\n|\r|\n/', $raw) ?: [];
     if (count($lines) > GW_MAX_LINES) { throw new RuntimeException('Ce fichier GeneWeb a trop de lignes.'); }
     if (!preg_match('/^\s*(fam|notes|pevt|rel)\s/m', substr($raw, 0, 2000000))) { throw new RuntimeException('Ce fichier n’est pas un fichier GeneWeb (.gw) : aucun bloc « fam », « pevt » ou « notes » trouvé.'); }
@@ -102,7 +103,7 @@ function geneweb_to_gedcom(string $raw): array
     $P = [];          // personnes : n° => données
     $keyOf = [];      // « nom|prénom|occ » → n°
     $F = [];          // familles
-    $warn = [];
+    $warn = $damaged ? [GEDCOM_UTF8_DAMAGED_WARNING] : [];
     $counts = ['persons' => 0, 'families' => 0, 'events' => 0, 'notes' => 0, 'witnesses' => 0, 'sources' => 0, 'skipped_blocks' => 0, 'db_notes' => 0];
     $i = 0; $n = count($lines);
     $fail = static function (string $msg) { throw new InvalidArgumentException($msg); };

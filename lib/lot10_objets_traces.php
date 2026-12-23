@@ -19,6 +19,8 @@ declare(strict_types=1);
  * Essai : tests/test-lot10-objets-traces.js (GENEALOGY_TEST=1 + LCNDA_TEST_L10O_DIR : réponses lues dans ce dossier).
  */
 
+require_once __DIR__ . '/envoi_prive.php'; // envoi_fiche : une fiche vivante, peut-être vivante ou confidentielle ne part jamais
+
 const L10O_UA = 'LCNDA-genealogie/1.0 (application de bureau ; recherche a la demande)';
 const L10O_HOSTS = ['api.pop.culture.gouv.fr', 'api.gbif.org', 'overpass-api.de'];
 const L10O_TTL = ['pop' => 180 * 86400, 'joconde' => 60 * 86400, 'gbif' => 90 * 86400, 'osm' => 30 * 86400, 'gbifds' => 365 * 86400];
@@ -102,15 +104,12 @@ function l10o_fold(string $s): string
 function l10o_str($v): string { return is_array($v) ? implode(' ; ', array_map('strval', array_filter($v, 'is_scalar'))) : trim((string) ($v ?? '')); }
 function l10o_km(float $a, float $b, float $c, float $d): float { $r = M_PI / 180; $x = ($d - $b) * $r * cos(($a + $c) / 2 * $r); $y = ($c - $a) * $r; return 6371 * sqrt($x * $x + $y * $y); }
 
-/** une fiche vivante ou confidentielle (paramètre pid) : rien ne part sur Internet pour elle */
+/** une fiche vivante (ou peut-être vivante) ou confidentielle (paramètre pid) : rien ne part sur Internet pour elle */
 function l10o_private(PDO $pdo, array $q): bool
 {
     $pid = safe_int($q['pid'] ?? 0);
     if ($pid <= 0) { return false; }
-    try {
-        $s = $pdo->prepare('SELECT living_status, is_private FROM persons WHERE id=?'); $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC);
-        return !$r || $r['living_status'] === 'living' || !empty($r['is_private']);
-    } catch (Throwable) { return true; }
+    try { return envoi_fiche($pdo, $pid) !== ''; } catch (Throwable) { return true; }
 }
 
 /** la commune demandée : {id, name, insee, dep, lat, lon} (le lieu de la base, ou le code INSEE / la position donnés) */

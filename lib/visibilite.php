@@ -677,7 +677,10 @@ function vis_get(PDO $pdo, string $kind, int $id): array
     if ($kind === 'media') { $s = $pdo->prepare('SELECT media_type, filename FROM media WHERE id=?'); $s->execute([$id]); $m = $s->fetch(PDO::FETCH_ASSOC) ?: []; $s->closeCursor(); $canMask = vis_is_image($m); }
     $living = false;
     if ($kind === 'person') { $s = $pdo->prepare("SELECT living_status FROM persons WHERE id=?"); $s->execute([$id]); $living = $s->fetchColumn() === 'living'; $s->closeCursor(); }
-    return ['kind' => $kind, 'id' => $id, 'title' => $title, 'confidential' => $conf, 'masked' => $masked, 'reason' => $reason, 'can_mask' => $canMask, 'own' => (bool) $own, 'living' => $living];
+    // une photo qui ne part jamais (elle, ou ce qu'elle montre, est confidentiel) : la même règle que le colis ; dans le doute, elle ne part pas
+    $blocked = $conf || $masked;
+    if ($kind === 'media' && !$blocked) { try { foreach (['paniers' => 'pn_person_blocked', 'colis' => 'colis_media_why'] as $lib => $fn) { if (!function_exists($fn)) { require_once __DIR__ . "/$lib.php"; } } $blocked = colis_media_why($pdo, $id, vis_masked($pdo), colis_sealed_investigations($pdo)) !== ''; } catch (Throwable $_) { $blocked = true; } }
+    return ['kind' => $kind, 'id' => $id, 'title' => $title, 'confidential' => $conf, 'masked' => $masked, 'reason' => $reason, 'can_mask' => $canMask, 'own' => (bool) $own, 'living' => $living, 'blocked' => $blocked];
 }
 
 function vis_check_code(PDO $pdo, string $password, string $why): void
@@ -867,6 +870,24 @@ function vis_masked_sql(string $col): string
     return $ids ? " AND $col NOT IN (" . implode(',', array_map('intval', $ids)) . ')' : '';
 }
 
+/**
+ * 📤 La fiche ouverte, « Masqués (pour partager) » (app-fiche-exports.js, app-archives.js) : lue derrière les vues de share=1 (rien de
+ * confidentiel), les proches (peut-être) vivants marqués vivants, et, dans les textes, sans le nom d'une autre personne cachée.
+ */
+function fiche_a_partager(PDO $pdo, int $id, array $d): array
+{
+    require_once __DIR__ . '/noms_caches.php';
+    $hidden = vis_guest_hidden_ids($pdo); unset($hidden[$id]);
+    foreach (['parents', 'partners', 'children', 'siblings'] as $k) {
+        foreach ($d[$k] ?? [] as $i => $p) { if (($hidden[(int) $p['id']] ?? '') === 'living') { $d[$k][$i]['living_status'] = 'living'; } }
+    }
+    if ($noms = noms_caches($pdo, $hidden)) {
+        $d['biography'] = noms_retirer((string) $d['biography'], $noms, i18n_t('Personne vivante'));
+        noms_retirer_partout($d, $noms);
+    }
+    return $d;
+}
+
 /** Un élément envoyé à quelqu'un (🧺 panier, partage) : confidentiel, ou image masquée ? (pn_item_blocked, lib/paniers.php) */
 function vis_item_blocked(PDO $pdo, string $kind, int $id): bool
 {
@@ -878,9 +899,31 @@ function vis_item_blocked(PDO $pdo, string $kind, int $id): bool
             $s = $pdo->prepare("SELECT COALESCE($own,0) FROM main.$table WHERE id=?"); $s->execute([$id]); $v = (int) $s->fetchColumn(); $s->closeCursor();
             return $v === 1;
         }
-        if (!vis_has_table($pdo)) { return false; }
-        $s = $pdo->prepare('SELECT 1 FROM main.' . VIS_TABLE . ' WHERE entity_type=? AND entity_id=? AND (confidential=1 OR masked=1)'); $s->execute([$kind, $id]);
-        $v = (bool) $s->fetchColumn(); $s->closeCursor();
-        return $v;
+        if (vis_has_table($pdo)) {
+            $s = $pdo->prepare('SELECT 1 FROM main.' . VIS_TABLE . ' WHERE entity_type=? AND entity_id=? AND (confidential=1 OR masked=1)'); $s->execute([$kind, $id]);
+            $v = (bool) $s->fetchColumn(); $s->closeCursor();
+            if ($v) { return true; }
+        }
+        return in_array($kind, ['media', 'source'], true) && vis_only_conf($pdo, $kind, $id);
     } catch (Throwable $_) { return true; } // dans le doute : ne part pas
+}
+
+/** Une image ou une source qui ne tient qu'à des éléments confidentiels (source, événement ; lieu où l'image est rangée) part avec eux, comme derrière les vues */
+function vis_only_conf(PDO $pdo, string $kind, int $id): bool
+{
+    [$table, $col] = $kind === 'media' ? ['media_links', 'media_id'] : ['source_links', 'source_record_id'];
+    $s = $pdo->prepare("SELECT DISTINCT entity_type, entity_id FROM main.$table WHERE $col=? LIMIT 300"); $s->execute([$id]); $links = $s->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($links as $l) {
+        if ($l['entity_type'] === 'event' && vis_has_col($pdo, 'events', 'is_private')) {
+            $s = $pdo->prepare('SELECT COALESCE(is_private,0) FROM main.events WHERE id=?'); $s->execute([(int) $l['entity_id']]); if ((int) $s->fetchColumn() === 1) { continue; }
+        } elseif ($kind === 'media' && $l['entity_type'] === 'source' && vis_item_blocked($pdo, 'source', (int) $l['entity_id'])) { continue; }
+        return false;
+    }
+    if ($kind === 'media') { // le portrait d'une fiche reste avec elle
+        $s = $pdo->prepare('SELECT 1 FROM main.persons WHERE portrait_media_id=? LIMIT 1'); $s->execute([$id]); if ($s->fetchColumn()) { return false; }
+    }
+    if ($links) { return true; }
+    if ($kind !== 'media' || !vis_has_col($pdo, 'media', 'place_id')) { return false; }
+    $s = $pdo->prepare('SELECT place_id FROM main.media WHERE id=?'); $s->execute([$id]);
+    return vis_item_blocked($pdo, 'place', (int) $s->fetchColumn());
 }

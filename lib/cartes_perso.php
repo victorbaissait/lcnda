@@ -506,6 +506,10 @@ function mcp_data(PDO $pdo, array $def, bool $share): array
         $all = array_merge($all, $ys);
         $out[] = ['id' => $layer['id'], 'kind' => $layer['kind'], 'n' => count($feats), 'features' => $feats, 'years' => $ys ? [min($ys), max($ys)] : null, 'note' => $note, 'cut' => $cut];
     }
+    if ($share) { // 🔒 le nom d'une personne cachée, écrit à la main dans un titre ou une note
+        require_once __DIR__ . '/visibilite.php'; require_once __DIR__ . '/noms_caches.php';
+        if ($noms = noms_caches($pdo, vis_guest_hidden_ids($pdo))) { noms_retirer_partout($out, $noms); }
+    }
     return ['layers' => $out, 'years' => $all ? [min($all), max($all)] : null, 'share' => $share, 'hidden' => $hidden !== null ? count($hidden) : 0];
 }
 

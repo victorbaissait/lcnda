@@ -212,5 +212,44 @@
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({id: 'matieres', title: '🧵 ' + i18n('Les matières'), hint: i18n('Le même diagramme, dessiné en craie, en bois, au fil… Les textes et le fond ne changent pas.'), html: matHtml, bind: matBind});
     ext.diagramMatieres = {LIST: Object.entries(MAT).map(([k, [label]]) => [k, label]), clean: cleanMat, finish: matiere, html: matHtml, FONDS};
 
+    /* ═════════ 🧾 Le portrait en noms : un habillage du Calligramme ═════════ */
+    const cal = R.KINDS.calligram;
+    if (cal) {
+        // le Calligramme d'avant s'écrit aussi ligne par ligne (avance < 1) ; sans ce réglage, pas un octet ne change
+        const ecrit = cal.render, avant = cal.afterDraw;
+        cal.render = function (spec, W, fs) { const r = ecrit.call(this, spec, W, fs), a = spec?.o?.avance, v = a === undefined || a === null || a === '' ? 1 : Number(a); if (!(v >= 0 && v < 1) || !r?.svg) return r; const nb = (r.svg.match(/<text data-p4b-cl="/g) || []).length * v; return {...r, svg: r.svg.replace(/<text data-p4b-cl="(\d+)"[^>]*>[^<]*<\/text>/g, (m, k) => (Number(k) < nb ? m : ''))}; };
+        if (!cal.animParams) cal.animParams = AVANCE('Le texte s’écrit ligne par ligne');
+        cal.afterDraw = function (prev, api) { ext.diagramEtonnantsD.api = api; return avant?.call(this, prev, api); };
+        let vue = {}; // le diagramme montré : « when » passe juste avant l'affichage de chaque réglage
+        const por = s => { vue = s; return s.o?.look === 'portrait'; }, padv = s => por(s) && !!s.o?.pAdv, P = (k, label, type = 'text', extra = {}) => ({k, label, type, when: por, ...extra}), jour = () => vue.o?.pLum === 'jour', deux = (a, b) => ({get def() { return jour() ? b : a; }});
+        const teinte = (k, label, a, b, when = por) => Object.defineProperty({k, label, type: 'color', when}, 'def', {enumerable: true, get: deux(a, b).__lookupGetter__('def')});
+        (cal.options || []).forEach(x => { const w = x.when; x.when = s => s.o?.look !== 'portrait' && (!w || w(s)); });
+        TD.look(LOT, 'calligram', {portrait: {label: 'Le portrait en noms', pieces: {fond: 'Le fond', nom: 'Les noms', titre: 'Le titre'}, options: [
+            P('pQui', 'Le modèle', 'select', {choices: [['', 'L’aïeul au chapeau (inventé)'], ['femme', 'L’aïeule à la coiffe (inventée)'], ['profil', 'Un profil en ombre'], ['maison', 'La maison sous la lune'], ['photo', 'Une vieille photo à toi']]}),
+            P('pPhotoB', '', 'html', {when: s => por(s) && s.o?.pQui === 'photo', html: s => (lecture() ? '' : `<label class="button small secondary">📷 ${esc(i18n(s.o?.pPhoto ? 'Changer de photo…' : 'Choisir la photo…'))}<input type="file" accept="image/*" data-etd-photo hidden></label><small class="ui-hint">${esc(i18n('Un visage de près, bien éclairé, et une personne disparue. La photo reste sur cet ordinateur : le diagramme n’en garde que 112 points de gris sur 140.'))}</small>`)}),
+            P('pLum', 'La lumière', 'select', {choices: [['', 'Lettres claires dans la nuit'], ['jour', 'Encre sur papier']]}),
+            P('pTaille', 'Taille des lettres', 'range', {min: 8, max: 26, step: 1, def: 10}), P('pContraste', 'Contraste', 'range', {min: 30, max: 130, step: 1, def: 56}),
+            Object.defineProperty(P('pNom', 'Le nom qui s’allume partout', 'select'), 'choices', {enumerable: true, get: () => [['', i18n('Aucun')], ...[...new Set((vue.rows || []).map(r => String(r?.text ?? '').trim()).filter(Boolean))].slice(0, 600).map(x => [x, x])]}),
+            teinte('pFond', 'Fond', '#0e1526', '#f7efdd'), teinte('pEncre', 'Lettres', '#ffe9c6', '#2a1b12'), teinte('pAllume', 'Couleur du nom allumé', '#ff8a3d', '#c62828'),
+            P('pAdv', '⚙️ Réglages avancés ▸', 'check', {def: false, src: false}),
+            P('pLignes', 'Les lignes', 'select', {when: padv, choices: [['', 'Droites'], ['vagues', 'En vagues']]}), P('pDeux', 'Une seconde encre dans les demi-teintes', 'check', {when: padv}), teinte('pEncre2', 'La seconde encre', '#e07a3a', '#a5432f', s => padv(s) && !!s.o?.pDeux), P('pFamille', 'Une couleur par nom de famille', 'check', {when: padv}),
+            P('pMaj', 'Les noms en capitales', 'check', {when: padv, def: true}), P('pOrdre', 'L’ordre des noms', 'select', {when: padv, choices: [['', 'Celui du tableau'], ['alpha', 'Alphabétique']]}), P('pPolice', 'Les caractères', 'select', {when: padv, choices: [['', 'Ceux de l’app'], ['serif', 'Livre ancien'], ['mono', 'Machine à écrire']]}),
+            P('pMarge', 'Marge (en % de la largeur)', 'range', {when: padv, min: 0, max: 15, step: 1, def: 3}), P('pTitre', 'Un titre sous le portrait', 'text', {when: padv}), P('pFondM', 'La feuille', 'select', {when: padv, choices: [['', 'Unie'], ['papier', 'Vieux papier'], ['toile', 'Toile']]}),
+        ]}});
+        // une tuile à lui dans la galerie ; le Calligramme de toujours garde la sienne (sans l'habillage retenu de la dernière fois)
+        const modele = cal.sample, sans = s => { ['look', 'pNom', 'pPhoto', 'avance'].forEach(k => delete s.o?.[k]); if (s.o?.pQui === 'photo') delete s.o.pQui; return s; };
+        cal.sample = () => sans(modele());
+        if (!cal.presets) cal.presets = [{id: 'forme', icon: cal.icon, label: cal.label, sample: cal.sample}, {id: 'portrait', icon: '🧾', label: 'Le portrait en noms (un visage écrit)', sample: () => { const s = cal.sample(); return {...s, o: {...s.o, title: i18n('Ceux d’avant nous (exemple inventé)'), look: 'portrait'}, rows: [...s.rows, ...['Étienne VALOMBRE', 'Joseph MAZAUD', 'Catherine VALOMBRE', 'François DURAND', 'Marguerite LACOMBE', 'Léonard MAZAUD', 'Françoise DURAND', 'Martial VALOMBRE', 'Léonie MAZAUD', 'Émile LACOMBE', 'Adèle VALOMBRE', 'Mathilde MAZAUD'].map(text => ({text}))]}; }}];
+    }
+
+    /* ═════════ 💬 « Je veux représenter… » ═════════ */
+    ext.diagramAssistantWords = [
+        {rx: /cordes? a n(oe|œ)uds?|n(oe|œ)uds? (de|sur) (la |une |des )?cordes?|quipus?|khipus?/, kind: 'etcordes', reason: 'Les cordes à nœuds : une corde par personne, un nœud par enfant.'},
+        {rx: /echarpes?|tricot\w*|pelotes?|couverture (de|en) (laine|annees)/, kind: 'etecharpe', reason: 'L’écharpe de la famille : deux rangs par année, avec son patron à tricoter.'},
+        {rx: /frises? brodee|brod(er|erie|eries|ee|ees)\b|vie en scenes|scenes? de (la |sa )?vie/, kind: 'etfrise', reason: 'Une vie en scènes brodées : la naissance, la noce, la moisson, le départ…'},
+        {rx: /(portraits?|visages?) (en|avec|fait de|faits de|ecrits? avec) (des |les )?(noms|prenoms|lettres|mots)|noms? qui (font|dessinent|forment) un visage/, kind: 'calligram', preset: 'portrait', reason: 'Le portrait en noms : les noms de la famille dessinent un visage.'},
+        ...(ext.diagramAssistantWords || [])];
+
+
     ext.diagramEtonnantsD = {LOT, KINDS: ['etcordes', 'etecharpe', 'etfrise'], tricot, patron, resume, lainesOf};
 })();

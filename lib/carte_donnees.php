@@ -28,7 +28,7 @@ function cd_child(array $in, int $seconds): array
     $json = json_encode($in, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION); unset($in);
     try {
         $args = [$php, '-n', ...website_php_runtime_args($php), '-d', 'memory_limit=384M', '-d', 'display_errors=0', '-d', 'enable_dl=0', '-d', 'allow_url_fopen=0', '-d', 'max_execution_time=' . ($seconds + 2),
-            '-d', 'open_basedir=' . dirname($script), '-d', 'disable_functions=exec,shell_exec,system,passthru,proc_open,popen,curl_exec,curl_multi_exec,fsockopen,pfsockopen,stream_socket_client,mail', $script];
+            '-d', 'open_basedir=' . website_php_ini(dirname($script)), '-d', 'disable_functions=exec,shell_exec,system,passthru,proc_open,popen,curl_exec,curl_multi_exec,fsockopen,pfsockopen,stream_socket_client,mail', $script];
         $proc = @proc_open($args, [0 => ['pipe', 'r'], 1 => ['file', $outFile, 'w'], 2 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'w']], $pipes, null, null, ['bypass_shell' => true, 'suppress_errors' => true]);
         if (!is_resource($proc)) { throw new RuntimeException(i18n_t('Cette installation ne permet pas de lancer un calcul à part.')); }
         for ($o = 0, $n = strlen($json); $o < $n;) { $w = @fwrite($pipes[0], substr($json, $o, 1 << 20)); if (!$w) { break; } $o += $w; }

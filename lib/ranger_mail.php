@@ -302,7 +302,12 @@ function rm_undo(PDO $pdo, array $d): array
         }
         $noteId = (int) $m['note_id']; $note = null;
         if ($noteId) {
-            $note = rm_row($pdo, 'SELECT * FROM notes WHERE id=?', [$noteId]); // gardée dans le journal : elle peut être restaurée
+            $note = rm_row($pdo, 'SELECT * FROM notes WHERE id=?', [$noteId]);
+            if ($note) { // gardée dans le journal, dans la forme que « Restaurer » sait remettre (restore_deleted_note)
+                $l = $pdo->prepare("SELECT * FROM label_links WHERE entity_type='note' AND entity_id=?"); $l->execute([$noteId]);
+                $note = ['_restore_kind' => 'note_delete', 'note' => $note, 'label_links' => $l->fetchAll(PDO::FETCH_ASSOC)];
+                if ($vis) { $l = $pdo->prepare('SELECT * FROM ' . VIS_TABLE . " WHERE entity_type='note' AND entity_id=?"); $l->execute([$noteId]); $note['visibility'] = $l->fetchAll(PDO::FETCH_ASSOC); }
+            }
             $pdo->prepare("DELETE FROM label_links WHERE entity_type='note' AND entity_id=?")->execute([$noteId]);
             $pdo->prepare('DELETE FROM notes WHERE id=?')->execute([$noteId]);
             if ($vis) { $pdo->prepare("DELETE FROM " . VIS_TABLE . " WHERE entity_type='note' AND entity_id=?")->execute([$noteId]); }

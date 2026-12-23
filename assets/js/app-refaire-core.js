@@ -7,13 +7,15 @@
  *   dx, dy : déplacé (dans le repère du dessin) · s : taille · r : tourné (degrés) · op : transparence · h : caché
  *   c : couleur principale (les ombres et les reflets de la même famille suivent) · st : couleur du trait · sw : épaisseur du trait (×)
  *   t : texte (ou liste de textes, null = inchangé) · f : police · b, i : gras, italique · ts : taille du texte (×) · tc : couleur du texte
- *   img : {href, fit: 'cover' | 'contain', shape: '' | 'round' | 'piece'} : une image à la place · z : 1 devant, -1 derrière
+ *   img : {href, fit: 'cover' | 'contain' | 'fill', shape: '' | 'round' | 'piece', m, cf} : une image à la place (photo, ou un dessin refait dans le Dessin vectoriel :
+ *         un SVG vérifié, posé comme une image, jamais exécuté) ; m : ce qui dépasse autour du morceau (part de sa taille) ; cf : image confidentielle, retirée de tout ce qui sort
+ *   z : 1 devant, -1 derrière
  *   w, iw : l'empreinte du texte (du nom) d'origine. Un texte réécrit, une image posée ne valent que pour lui : si le chiffre change ou si la personne
  *   est masquée (partage sans les vivants), le dessin montre le vrai texte, jamais l'ancien.
  *   rd.W : la largeur du dessin quand il a été retouché (un dessin plus petit ou plus grand : les déplacements suivent)
  * Les chiffres changent : le dessin est refait, et chaque retouche retrouve son morceau. Un morceau disparu : sa retouche dort, sans rien casser.
  *
- * ext.refaireCore = {apply(svg, rd, {pieces, noms}), pieces(svg, noms), info(svg, clé), clean(rd), merge(rd, clé, retouche), explode(svg), named(svg), stats(svg, rd), boxOf, recolorOf, looksOnly}
+ * ext.refaireCore = {apply(svg, rd, {pieces, noms, W}), pieces(svg, noms), info(svg, clé), clean(rd), merge(rd, clé, retouche), looksOnly(rd), recast(rd), prune(svg, rd), stats(svg, rd), explode(svg), named(svg), markOf(info), svgHref(svg), boxOf, recolorOf}
  * Essai : tests/test-diagrammes-refaire.js.
  */
 (root => {
@@ -150,7 +152,7 @@
     }
 
     /* ═════════ Trouver les morceaux ═════════ */
-    const CLS = [['dg-title', 'titre', 'Le titre'], ['dg-subtitle', 'sous-titre', 'Le sous-titre'], ['dg-legend', 'legende', 'La légende'], ['dg-src', 'source', 'La source'], ['dg-fnote', 'note', 'La note'], ['dg-grpkey', 'groupes', 'Les groupes'], ['dg-bg', 'fond', 'Le fond']];
+    const CLS = [['dg-title', 'titre', 'Le titre'], ['dg-subtitle', 'sous-titre', 'Le sous-titre'], ['dg-legend', 'legende', 'La légende'], ['dg-src', 'source', 'La source'], ['dg-fnote', 'note', 'La note'], ['dg-grpkey', 'groupes', 'Les groupes'], ['dg-bg', 'fond', 'Le fond']], FIXES = new Set(CLS.map(x => x[1]));
     const SHAPE = new Set(['rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'image', 'text']);
     const FMAX = 1500; // au-delà, les formes sans nom ne sont plus des morceaux
     const NAMES = {rect: 'Rectangle', circle: 'Rond', ellipse: 'Ovale', line: 'Trait', polyline: 'Trait', polygon: 'Forme', path: 'Forme', image: 'Image', text: 'Texte'};
@@ -161,26 +163,29 @@
     function find(top) {
         const out = [], used = new Map(), uniq = k => { const n = (used.get(k) || 0) + 1; used.set(k, n); return n > 1 ? `${k}~${n}` : k; };
         const push = (node, parent, key, name, auto, up) => { const p = {key: uniq(key), name: String(name || '').slice(0, 90), role: key.split(':')[0], node, parent, auto, up}; out.push(p); return p; };
+        // les textes d'un morceau sont des morceaux aussi (le nom d'une ville se déplace sans la ville) : « ville.t1:limoges », et « legende.t:naissances » quand le morceau n'a pas de nom à lui
+        const inside = (n, p) => { if (n.tag !== 'g') return; const acc = {texts: [], shapes: 0}; nodes(n).forEach(k => scan(k, n, p, acc)); if (acc.texts.length < 2 && !acc.shapes) return; const own = p.key.slice(p.role.length + 1);
+            acc.texts.forEach(([k, up], i) => { const s = textOf(k).trim(); if (s) push(k, up, own ? `${p.role}.t${i + 1}:${own}` : `${p.role}.t:${keyOf(s)}`, s, true, p); }); };
         const go = (n, parent, up) => {
             if (SKIP.has(n.tag)) return;
-            const pc = get(n, 'data-pc'); if (pc) { const p = push(n, parent, pc, get(n, 'data-pn') || pc, false, up); nodes(n).forEach(k => { if (n.tag === 'g') scan(k, n, p); }); return; }
+            const pc = get(n, 'data-pc'); if (pc) { inside(n, push(n, parent, pc, get(n, 'data-pn') || pc, false, up)); return; }
             const cls = ` ${get(n, 'class') || ''} `, c = CLS.find(x => cls.includes(` ${x[0]} `));
-            if (c) { const p = push(n, parent, c[1], i18n(c[2]), false, up); if (n.tag === 'g' && c[1] === 'legende') nodes(n).forEach(k => scan(k, n, p)); return; }
+            if (c) { const p = push(n, parent, c[1], i18n(c[2]), false, up); if (c[1] === 'legende') inside(n, p); return; }
             const tip = tipOf(n);
-            if (tip && (n.tag === 'g' || SHAPE.has(n.tag))) { const p = push(n, parent, 'a:' + keyOf(tipKey(tip)), tip.split('\n')[0], true, up); if (n.tag === 'g') nodes(n).forEach(k => scan(k, n, p)); return; }
+            if (tip && (n.tag === 'g' || SHAPE.has(n.tag))) { const p = push(n, parent, 'a:' + keyOf(tipKey(tip)), tip.split('\n')[0], true, up); inside(n, p); return; }
             if (n.tag === 'text') { const s = textOf(n).trim(); if (s) push(n, parent, 't:' + keyOf(s), s, true, up); return; }
             if (SHAPE.has(n.tag)) { push(n, parent, 'f:' + n.tag, i18n(NAMES[n.tag] || 'Forme'), true, up); return; }
             nodes(n).forEach(k => go(k, n, up));
         };
-        // dans un morceau : seulement ce qui est nommé, et les textes (pour les réécrire un par un)
-        const scan = (n, parent, up) => { if (SKIP.has(n.tag)) return; if (get(n, 'data-pc')) return go(n, parent, up); nodes(n).forEach(k => scan(k, n, up)); };
+        // dans un morceau : seulement ce qui est nommé, et les textes
+        const scan = (n, parent, up, acc) => { if (SKIP.has(n.tag)) return; if (get(n, 'data-pc')) { acc.shapes++; return go(n, parent, up); } if (n.tag === 'text') { acc.texts.push([n, parent]); return; } if (SHAPE.has(n.tag)) { acc.shapes++; return; } nodes(n).forEach(k => scan(k, n, up, acc)); };
         const svg = nodes(top).find(n => n.tag === 'svg'); if (svg) nodes(svg).forEach(n => go(n, svg, null));
         // des milliers de petites formes sans nom (un semis de points, une grille) : on les laisse ensemble, seuls comptent les morceaux qui ont un nom
         return out.length > FMAX ? out.filter(p => p.role !== 'f').slice(0, FMAX * 2) : out;
     }
     const textsIn = n => { const t = []; const go = k => { if (typeof k === 'string' || SKIP.has(k.tag)) return; if (k.tag === 'text') { t.push(k); return; } k.kids.forEach(go); }; go(n); return t; };
     const linesOf = t => { const s = nodes(t).filter(k => k.tag === 'tspan'); return s.length > 1 && s.every(k => get(k, 'x') !== null) ? s.map(textOf).join('\n') : textOf(t); };
-    const listOf = (L, noms) => { const cnt = {}; L.forEach(p => { cnt[p.role] = (cnt[p.role] || 0) + 1; }); return L.map(p => ({key: p.key, name: p.name, role: p.role, up: p.up?.key || '', auto: p.auto, n: cnt[p.role], group: noms[p.role] ? i18n(noms[p.role]) : p.auto ? i18n(p.role === 't' ? 'Les textes' : p.role === 'f' ? 'Les autres formes' : 'Les formes') : ''})); };
+    const listOf = (L, noms) => { const cnt = {}; L.forEach(p => { cnt[p.role] = (cnt[p.role] || 0) + 1; }); return L.map(p => ({key: p.key, name: p.name, role: p.role, up: p.up?.key || '', auto: p.auto, n: cnt[p.role], group: noms[p.role] ? i18n(noms[p.role]) : /\.t\d*$/.test(p.role) ? (g => (g ? i18n('{g} : les textes', {g: i18n(g)}) : i18n('Les textes des morceaux')))(noms[p.role.replace(/\.t\d*$/, '')] || (CLS.find(x => p.role === x[1] + '.t') || [])[2]) : p.auto ? i18n(p.role === 't' ? 'Les textes' : p.role === 'f' ? 'Les autres formes' : 'Les formes') : ''})); };
     /** pour l'écran : [{key, name, role, up (le morceau qui le contient), group (nom des pareils), n (combien de pareils), auto}] ; tout : + texts, color, box (plus long) */
     function pieces(svg, noms = {}, {tout = false} = {}) {
         const top = parse(svg); if (!top) return []; const L = find(top), out = listOf(L, noms); if (tout) { const g = gradients(top); L.forEach((p, i) => Object.assign(out[i], detail(p, g))); } return out;
@@ -193,27 +198,49 @@
     /* ═════════ Nettoyer les retouches ═════════ */
     const IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/, KMAX = 600, IMG1 = 700e3, IMGS = 1.1e6;
     const line = (s, n) => String(s ?? '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').slice(0, n);
-    function cleanOne(v) {
-        const o = {}; if (!v || typeof v !== 'object') return null; const nb = (k, a, b, d) => { const x = Number(v[k]); if (v[k] !== '' && v[k] !== null && v[k] !== undefined && Number.isFinite(x)) { const y = r3(clamp(x, a, b)); if (y !== d) o[k] = y; } };
+    const B64 = 'data:image/svg+xml;base64,', SVG1 = 300e3;
+    const from64 = s => { try { const b = typeof atob === 'function' ? atob(s) : ''; return decodeURIComponent(escape(b)); } catch (_) { return ''; } };
+    const to64 = s => btoa(unescape(encodeURIComponent(s)));
+    /** un dessin refait par l'utilisateur : seulement des formes, des textes, des dégradés et des images embarquées ; rien qui s'exécute, rien qui aille chercher ailleurs */
+    const SVG_OK = new Set(['svg', 'g', 'defs', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'textPath', 'image', 'linearGradient', 'radialGradient', 'stop', 'pattern', 'clipPath', 'mask', 'use', 'symbol',
+        ...['filter', 'feGaussianBlur', 'feOffset', 'feMerge', 'feMergeNode', 'feFlood', 'feComposite', 'feBlend', 'feColorMatrix', 'feDropShadow', 'feTurbulence', 'feDisplacementMap', 'feMorphology', 'feComponentTransfer', 'feFuncR', 'feFuncG', 'feFuncB', 'feFuncA']]); // pas feImage : il va chercher une image ailleurs
+    function safeSvg(s) {
+        if (typeof s !== 'string' || !s || s.length > SVG1 || /<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(s)) return false; const top = parse(s); if (!top || nodes(top).filter(n => n.tag === 'svg').length !== 1) return false; let ok = true;
+        walk(top, n => { if (!SVG_OK.has(n.tag)) ok = false; for (const [k, v0] of attrs(n)) { const v = unesc(v0).trim(); if (/^on/i.test(k) || /^(xml:base|begin|formaction|srcdoc)$/i.test(k) || (/(^|:)href$/i.test(k) && !(/^#/.test(v) || (n.tag === 'image' && IMG.test(v)))) || (/url\(/i.test(v) && [...v.matchAll(/url\(\s*['"]?([^'")]*)/gi)].some(m => m[1][0] !== '#')) || /javascript:|expression\(|@import/i.test(v)) ok = false; } return ok; });
+        return ok;
+    }
+    const memoSvg = new Map(); // vérifié une fois, pas à chaque dessin
+    const okHref = h => { if (IMG.test(h)) return true; if (!h.startsWith(B64)) return false; if (!memoSvg.has(h)) { if (memoSvg.size > 200) memoSvg.clear(); memoSvg.set(h, safeSvg(from64(h.slice(B64.length)))); } return memoSvg.get(h); };
+    /** un SVG de l'utilisateur → une image à poser à la place d'un morceau ('' s'il n'est pas sûr) */
+    const svgHref = s => { s = String(s ?? ''); return safeSvg(s) ? B64 + to64(s) : ''; };
+    /** un, tout seul (own) : une valeur « normale » se garde (« celui-ci à 100 % » quand tous les pareils sont à 120 %) */
+    function cleanOne(v, own = false) {
+        const o = {}; if (!v || typeof v !== 'object') return null; const nb = (k, a, b, d) => { const x = Number(v[k]); if (v[k] !== '' && v[k] !== null && v[k] !== undefined && Number.isFinite(x)) { const y = r3(clamp(x, a, b)); if (own || y !== d) o[k] = y; } };
         nb('dx', -8000, 8000, 0); nb('dy', -8000, 8000, 0); nb('s', .05, 20, 1); nb('r', -360, 360, 0); nb('op', 0, 1, 1); nb('sw', 0, 20, 1); nb('ts', .2, 8, 1);
-        ['c', 'st', 'tc'].forEach(k => { const c = hex6(v[k]); if (c) o[k] = c; }); if (v.h) o.h = 1; if (Number(v.z)) o.z = Number(v.z) > 0 ? 1 : -1;
+        ['c', 'st', 'tc'].forEach(k => { const c = hex6(v[k]); if (c) o[k] = c; }); if (v.h) o.h = 1; else if (own && (v.h === 0 || v.h === false)) o.h = 0; if (Number(v.z)) o.z = Number(v.z) > 0 ? 1 : -1; else if (own && v.z === 0) o.z = 0;
         if (typeof v.t === 'string') o.t = line(v.t, 600); else if (Array.isArray(v.t)) { const t = v.t.slice(0, 12).map(x => (typeof x === 'string' ? line(x, 600) : null)); while (t.length && t[t.length - 1] === null) t.pop(); if (t.length) o.t = t; }
         if (Array.isArray(v.w)) o.w = v.w.slice(0, 12).map(x => String(x ?? '').replace(/[^a-z0-9]/g, '').slice(0, 8)); if (typeof v.iw === 'string') o.iw = v.iw.replace(/[^a-z0-9]/g, '').slice(0, 8); if (!o.t) delete o.w;
         if (typeof v.f === 'string' && v.f.trim()) o.f = v.f.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60); ['b', 'i'].forEach(k => { if (v[k] === 1 || v[k] === true) o[k] = 1; else if (v[k] === 0 || v[k] === false) o[k] = 0; });
-        const g = v.img; if (g && typeof g === 'object' && typeof g.href === 'string' && g.href.length <= IMG1 && IMG.test(g.href)) o.img = {href: g.href, ...(g.fit === 'contain' ? {fit: 'contain'} : {}), ...(['round', 'piece'].includes(g.shape) ? {shape: g.shape} : {})}; if (!o.img) delete o.iw;
+        const g = v.img; if (g && typeof g === 'object' && typeof g.href === 'string' && g.href.length <= IMG1 && okHref(g.href)) { const m = r3(clamp(num(g.m), 0, 2)); o.img = {href: g.href, ...(['contain', 'fill'].includes(g.fit) ? {fit: g.fit} : {}), ...(['round', 'piece'].includes(g.shape) ? {shape: g.shape} : {}), ...(m ? {m} : {}), ...(g.cf ? {cf: 1} : {})}; } if (!o.img) delete o.iw;
         return Object.keys(o).length ? o : null;
     }
     /** les retouches sûres et rangées ; null s'il n'y en a pas. looks : sans ce qui ne vaut que pour ces chiffres-là (pour un style) */
     function clean(rd) {
         const m = rd && typeof rd === 'object' && rd.m && typeof rd.m === 'object' && !Array.isArray(rd.m) ? rd.m : null; if (!m) return null; const out = {}; let n = 0, img = 0;
-        for (const [k, v] of Object.entries(m)) { if (n >= KMAX) break; const key = k.endsWith(':*') ? keyOf(k.slice(0, -2)) + ':*' : k.replace(/[^a-z0-9:_.~-]/g, '').slice(0, 90), c = key && key !== ':*' ? cleanOne(v) : null; if (!c) continue; if (key.endsWith(':*')) { delete c.t; delete c.w; if (!Object.keys(c).length) continue; } /* un même texte partout n'a pas de sens */ if (c.img) { img += c.img.href.length; if (img > IMGS) { delete c.img; if (!Object.keys(c).length) continue; } } out[key] = c; n++; }
+        for (const [k, v] of Object.entries(m)) { if (n >= KMAX) break; const key = k.endsWith(':*') ? keyOf(k.slice(0, -2)) + ':*' : k.replace(/[^a-z0-9:_.~-]/g, '').slice(0, 90), c = key && key !== ':*' ? cleanOne(v, !key.endsWith(':*')) : null; if (!c) continue; if (key.endsWith(':*')) { delete c.t; delete c.w; if (!Object.keys(c).length) continue; } /* un même texte partout n'a pas de sens */ if (c.img) { img += c.img.href.length; if (img > IMGS) { delete c.img; if (!Object.keys(c).length) continue; } } out[key] = c; n++; }
         const W = Math.round(Number(rd.W)); return n ? {v: 1, ...(W >= 200 && W <= 8000 ? {W} : {}), m: out} : null;
     }
-    const looksOnly = rd => { const c = clean(rd); if (!c) return null; const m = {}; Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') || !k.includes(':')) { const {t, w, img, iw, ...x} = v; if (Object.keys(x).length) m[k] = x; } }); return Object.keys(m).length ? {v: 1, ...(c.W ? {W: c.W} : {}), m} : null; };
+    /** sans ce qui ne vaut que pour ces chiffres-là (un modèle) ; fixes : seulement le titre, la légende, la source, le fond… (un style, qui sert à toutes les sortes) */
+    const looksOnly = (rd, {fixes = false} = {}) => { const c = clean(rd); if (!c) return null; const m = {}; Object.entries(c.m).forEach(([k, v]) => { if (fixes ? FIXES.has(k) : k.endsWith(':*') || !k.includes(':')) { const {t, w, img, iw, ...x} = v; if (Object.keys(x).length) m[k] = x; } }); return Object.keys(m).length ? {v: 1, ...(c.W ? {W: c.W} : {}), m} : null; };
     /** une retouche de plus sur un morceau (undefined ou null dans p : on enlève ce réglage) → le nouveau rd, ou null */
     function merge(rd, key, p) { const m = {...(rd?.m || {})}, c = {...(m[key] || {})}; if (p === null) delete m[key]; else { Object.entries(p || {}).forEach(([k, v]) => { if (v === undefined || v === null || v === '') delete c[k]; else c[k] = v; }); m[key] = c; } return clean({v: 1, W: rd?.W, m}); }
 
+    /** pour une autre sorte de diagramme : les couleurs et les textes restent (« Rennes » est toujours Rennes), pas les places ni les tailles */
+    const recast = rd => { const c = clean(rd); if (!c) return null; const m = {}; Object.entries(c.m).forEach(([k, v]) => { const x = {}; ['c', 'st', 'tc', 't', 'w', 'f', 'b', 'i'].forEach(a => { if (v[a] !== undefined) x[a] = v[a]; }); if (Object.keys(x).length) m[k] = x; }); return clean({v: 1, m}); };
+
     /* ═════════ Redessiner ═════════ */
+    /** la place d'une image posée sur un morceau : sa boîte, plus ce qui dépasse (m : part de la taille ; un trait tout plat a quand même une épaisseur) */
+    const around = (b, m) => { const w = Math.max(b.w, 4, b.h * .02), h = Math.max(b.h, 4, b.w * .02), mw = m * w, mh = m * h; return {x: b.x + b.w / 2 - w / 2 - mw, y: b.y + b.h / 2 - h / 2 - mh, w: w + 2 * mw, h: h + 2 * mh}; };
     let seq = 0;
     function retouch(p, ch, env) {
         const n = p.node, at = p.parent.kids.indexOf(n); if (at < 0) return;
@@ -233,7 +260,7 @@
             if (ch.ts !== undefined && ch.ts !== 1) { set(t, 'font-size', String(r3(num(get(t, 'font-size'), 12) * ch.ts))); nodes(t).forEach(k => { if (num(get(k, 'dy'))) set(k, 'dy', String(r3(num(get(k, 'dy')) * ch.ts))); if (get(k, 'font-size')) set(k, 'font-size', String(r3(num(get(k, 'font-size')) * ch.ts))); }); } });
         if (ch.img && ch.iw && ch.iw !== hash(tipKey(p.name))) { ch = {...ch}; delete ch.img; }
         const box = ch.img || ch.s !== undefined || ch.r !== undefined ? boxOf(n) : null; let body = n;
-        if (ch.img && box && box.w > 0 && box.h > 0) { const id = `rdi${(++seq).toString(36)}`, im = el('image', {href: ch.img.href, x: String(r3(box.x)), y: String(r3(box.y)), width: String(r3(box.w)), height: String(r3(box.h)), preserveAspectRatio: `xMidYMid ${ch.img.fit === 'contain' ? 'meet' : 'slice'}`}); let clip = null;
+        if (ch.img && box && (box.w > 0 || box.h > 0)) { const id = `rdi${(++seq).toString(36)}`, B = around(box, ch.img.m || 0), im = el('image', {href: ch.img.href, x: String(r3(B.x)), y: String(r3(B.y)), width: String(r3(B.w)), height: String(r3(B.h)), preserveAspectRatio: ch.img.fit === 'fill' ? 'none' : `xMidYMid ${ch.img.fit === 'contain' ? 'meet' : 'slice'}`}); let clip = null;
             if (ch.img.shape === 'round') clip = el('ellipse', {cx: String(r3(box.x + box.w / 2)), cy: String(r3(box.y + box.h / 2)), rx: String(r3(box.w / 2)), ry: String(r3(box.h / 2))});
             else if (ch.img.shape === 'piece') { let best = null, ba = 0; const go = (k, tr) => { if (typeof k === 'string' || SKIP.has(k.tag)) return; const t2 = get(k, 'transform') ? `${tr} ${get(k, 'transform')}`.trim() : tr; if (/^(rect|circle|ellipse|path|polygon)$/.test(k.tag) && get(k, 'fill') !== 'none') { const b = boxOf(k); if (b && b.w * b.h > ba) { ba = b.w * b.h; best = [k, t2]; } } k.kids.forEach(c => go(c, t2)); }; go(n, ''); if (best) { clip = clone(best[0]); clip.kids = []; if (best[1]) set(clip, 'transform', best[1]); } }
             if (clip) { env.defs.push(el('clipPath', {id}, [clip])); }
@@ -256,7 +283,7 @@
     const markOf = info => ({w: (info?.texts || []).map(hash), iw: hash(tipKey(info?.name || ''))});
     /** les retouches qui servent vraiment dans ce dessin-ci (à donner avec un diagramme qu'on partage : rien d'une personne masquée) */
     function prune(svg, rd) { const c = clean(rd); if (!c) return null; const top = parse(svg), L = top ? find(top) : [], by = new Map(L.map(p => [p.key, p])), roles = new Set(L.map(p => p.role)), m = {};
-        Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') ? !roles.has(k.slice(0, -2)) : !by.has(k)) return; const p = by.get(k), x = {...v}; if (p && x.t && x.w) { const T = textsIn(p.node).map(t => hash(linesOf(t))), t = (Array.isArray(x.t) ? x.t : [x.t]).map((s, i) => (x.w[i] && x.w[i] !== T[i] ? null : s)); if (t.some(s => s !== null)) x.t = t; else delete x.t; } if (p && x.img && x.iw && x.iw !== hash(tipKey(p.name))) delete x.img; m[k] = x; });
+        Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') ? !roles.has(k.slice(0, -2)) : !by.has(k)) return; const p = by.get(k), x = {...v}; if (p && x.t && x.w) { const T = textsIn(p.node).map(t => hash(linesOf(t))), t = (Array.isArray(x.t) ? x.t : [x.t]).map((s, i) => (x.w[i] && x.w[i] !== T[i] ? null : s)); if (t.some(s => s !== null)) x.t = t; else delete x.t; } if (x.img && (x.img.cf || (p && x.iw && x.iw !== hash(tipKey(p.name))))) delete x.img; m[k] = x; });
         return clean({...c, m}); }
     /** combien de retouches ont trouvé leur morceau : {used, asleep: [clés]} */
     function stats(svg, rd) { const R0 = clean(rd); if (!R0) return {used: 0, asleep: []}; const top = parse(svg), L = top ? find(top) : [], k = new Set(L.map(p => p.key)), r = new Set(L.map(p => p.role)), asleep = Object.keys(R0.m).filter(x => (x.endsWith(':*') ? !r.has(x.slice(0, -2)) : !k.has(x))); return {used: Object.keys(R0.m).length - asleep.length, asleep}; }
@@ -264,13 +291,24 @@
     /* ═════════ Vers les outils ═════════ */
     /** chaque morceau dans son propre SVG : [{key, name, svg, box}] (l'atelier de mise en page : un bloc par morceau) */
     function explode(svg, max = 200) {
-        const top = parse(svg); if (!top) return []; const root0 = nodes(top).find(n => n.tag === 'svg'), L = find(top).filter(p => !p.up && p.parent), defs = []; walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
+        const top = parse(svg); if (!top) return []; const root0 = nodes(top).find(n => n.tag === 'svg'), L = find(top).filter(p => !p.up && p.parent).slice(0, max), defs = []; walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
         const chain = new Map(); const map = (n, m) => nodes(n).forEach(k => { chain.set(k, m); const t = get(k, 'transform'); map(k, t ? [...m, t] : m); }); map(root0, []); const keep = ['font-family', 'color', 'fill', 'font-size'].map(k => [k, get(root0, k)]).filter(x => x[1]);
-        return L.slice(0, max).map(p => { const trs = chain.get(p.node) || [], g = trs.length ? el('g', {transform: trs.join(' ')}, [p.node]) : p.node, b = boxOf(g); if (!b || b.w <= 0 && b.h <= 0) return null; const pad = 3, x = r3(b.x - pad), y = r3(b.y - pad), w = r3(b.w + pad * 2), h = r3(b.h + pad * 2);
-            return {key: p.key, name: p.name, box: {x, y, w, h}, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"${keep.map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${defs.filter(d => /id="([^"]+)"/.test(d) && [...d.matchAll(/id="([^"]+)"/g)].some(m => str(g).includes(`#${m[1]}`))).join('')}${str(g)}</svg>`}; }).filter(Boolean);
+        const one = (key, name, g, pad = 3) => { const b = boxOf(g); if (!b || b.w <= 0 && b.h <= 0) return null; const x = r3(b.x - pad), y = r3(b.y - pad), w = r3(b.w + pad * 2), h = r3(b.h + pad * 2), inner = str(g);
+            return {key, name, box: {x, y, w, h}, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"${keep.map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${defs.filter(d => [...d.matchAll(/id="([^"]+)"/g)].some(m => inner.includes(`#${m[1]}`))).join('')}${inner}</svg>`}; };
+        const under = p => { const trs = chain.get(p.node) || []; return trs.length ? el('g', {transform: trs.join(' ')}, [p.node]) : p.node; };
+        const out = L.map(p => one(p.key, p.name, under(p))).filter(Boolean);
+        // ce qui n'est pas un morceau à part (ou qui dépasse le nombre de blocs) : tout le reste, en un seul bloc, juste au-dessus du fond
+        L.forEach(p => { const i = p.parent.kids.indexOf(p.node); if (i >= 0) p.parent.kids.splice(i, 1); }); const rest = one('reste', i18n('Le reste du dessin'), el('g', {}, root0.kids.filter(k => typeof k !== 'string')), 0);
+        if (rest) out.splice(out[0]?.key === 'fond' ? 1 : 0, 0, rest); return out;
+    }
+    /** un seul morceau dans son propre SVG, avec de la place autour (m : part de sa taille) : à redessiner, puis à reposer au même endroit ({href, fit: 'fill', m}) */
+    function lift(svg, key, m = .25) {
+        const top = parse(svg), p = top && find(top).find(x => x.key === key); if (!p) return null; const root0 = nodes(top).find(n => n.tag === 'svg'), b = boxOf(p.node); if (!b) return null; const B = around(b, m), defs = [], inner = str(p.node); walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
+        const keep = ['font-family', 'color', 'fill', 'font-size'].map(k => [k, get(root0, k)]).filter(x => x[1]), k = Math.max(1, Math.min(12, 640 / Math.max(B.w, B.h)));
+        return {name: p.name, w: r3(B.w * k), h: r3(B.h * k), m, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r3(B.x)} ${r3(B.y)} ${r3(B.w)} ${r3(B.h)}" width="${r3(B.w * k)}" height="${r3(B.h * k)}"${keep.map(([a, v]) => ` ${a}="${esc(v)}"`).join('')}>${defs.filter(d => [...d.matchAll(/id="([^"]+)"/g)].some(x => inner.includes(`#${x[1]}`))).join('')}${inner}</svg>`};
     }
     /** le même dessin, chaque morceau portant son nom en id (le Dessin vectoriel en fait des groupes nommés) */
     function named(svg) { const top = parse(svg); if (!top) return svg; find(top).forEach(p => { if (p.node.tag === 'g') set(p.node, 'id', p.name.slice(0, 40) || p.key); }); return str(top); }
 
-    ext.refaireCore = {apply, pieces, info, clean, looksOnly, merge, explode, named, stats, prune, markOf, recolorOf, keyOf, parse, write: str, boxOf: s => { const t = parse(s); const n = t && nodes(t)[0]; return n ? boxOf(n) : null; }, hex6, KMAX, IMG1};
+    ext.refaireCore = {apply, pieces, info, clean, looksOnly, recast, merge, explode, lift, named, stats, prune, markOf, svgHref, recolorOf, keyOf, parse, write: str, boxOf: s => { const t = parse(s); const n = t && nodes(t)[0]; return n ? boxOf(n) : null; }, hex6, KMAX, IMG1};
 })(typeof window !== 'undefined' ? window : globalThis);

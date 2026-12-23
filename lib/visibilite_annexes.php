@@ -157,7 +157,7 @@ function vis_annex_hidden(PDO $pdo): array
         . ($pers && vis_has_col($pdo, 'investigations', 'person_id') ? ' UNION ALL SELECT id FROM main.investigations WHERE person_id IN (SELECT id FROM temp.vis_hid_person)' : ''));
     foreach (['album' => 'photo_albums', 'inquiry' => 'photo_inquiries'] as $k => $t) { $on[$k] = $has($t) && vis_has_col($pdo, $t, 'is_private') && vis_hid_fill($pdo, $k, "SELECT id FROM main.$t WHERE is_private=1"); }
     // une source, une image : celles que leur vue (déjà posée) ne montre plus, cherchées parmi ce qui est marqué ou joint à un élément caché
-    $out = static function (string $link) use ($on): string {
+    $out = static function (string $link) use (&$on): string { // par référence : la source est ajoutée à la liste juste après
         $o = [];
         foreach (['person', 'family', 'event', 'source'] as $k) { if (!empty($on[$k])) { $o[] = "($link.entity_type='$k' AND $link.entity_id IN (SELECT id FROM temp.vis_hid_$k))"; } }
         return $o ? implode(' OR ', $o) : '0';

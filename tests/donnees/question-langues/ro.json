@@ -65,7 +65,15 @@
     ["mama lui Jean Durand", "la mère de Jean Durand"],
     ["tata lui Jean Durand", "le père de Jean Durand"],
     ["nașa lui Jean Durand", "la marraine de Jean Durand"],
-    ["fără dată de deces", "sans date de décès"]
+    ["fără dată de deces", "sans date de décès"],
+    ["Care e legătura dintre Jean Durand și Paul Mazaud?", "Quel est le lien entre Jean Durand et Paul Mazaud ?"],
+    ["Cum se numeau părinții lui Louis Durand?", "Qui étaient les parents de Louis Durand ?"],
+    ["Cine a trăit peste 75 de ani?", "Qui est mort après 75 ans ?"],
+    ["cine sa nascut la lille", "qui est né à lille"],
+    ["Cînd s-a născut Rose Mazaud?", "Quand est née Rose Mazaud ?"],
+    ["născuți la sfârșitul secolului al XVIII-lea", "nés à la fin du XVIIIe siècle"],
+    ["morții din Primul Război Mondial", "morts pendant la Grande Guerre"],
+    ["ce strămoși am în Bretania?", "quels ancêtres ai-je en Bretagne ?"]
   ],
   "ui": ["copiii lui Petrus Mazaud", "^întrebare citită în română$", "^Petrus MAZAUD: 2 copii\\.$", "^copii: Petrus MAZAUD"],
   "yes": ["Cine s-a născut la Lille înainte de 1850", "Câți copii a avut Petrus Mazaud", "copiii lui Petrus Mazaud", "strămoșii mei din Bretania", "născuți la Lille", "Unde a murit Pierre Durand"],

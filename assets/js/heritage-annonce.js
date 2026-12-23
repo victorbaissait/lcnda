@@ -38,9 +38,10 @@
     };
     const scan = s => { const out = {}; for (const k of Object.keys(RE)) out[k] = [...new Set(String(s || '').match(RE[k]) || [])].map(x => x.trim()); return out; };
     const on = l => (l || []).filter(x => x && x.on && String(x.t || '').trim()).map(x => String(x.t).trim());
-    /** remplace les noms donnés (prénom + nom, dans un sens ou l'autre) */
+    /** remplace les noms donnés (tous les prénoms ou le premier + nom, dans un sens ou l'autre, avec ou sans accents) */
     function scrubText(s, names, by) {
-        let t = String(s ?? '');
+        const ND = window.LCNDA_NOMS_DATES;
+        let t = ND.nameScrubber((names || []).flatMap(n => ND.nameWritings(n, false))).scrub(s, by);
         for (const n of names || []) {
             const a = String(n.first || '').split(/[\s-]+/)[0], b = String(n.last || ''); if (!a || !b) continue;
             const q = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -1728,7 +1728,8 @@ function save_site_defaults(PDO $pdo,array $data): array
     if(!is_dir(dirname(SITE_DEFAULTS_PATH))&&!mkdir(dirname(SITE_DEFAULTS_PATH),0775,true)&&!is_dir(dirname(SITE_DEFAULTS_PATH)))throw new RuntimeException('Impossible de créer le dossier de configuration.');
     $payload=['updated_at'=>date('c'),'settings'=>$settings];
     $json=json_encode($payload,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
-    if($json===false||file_put_contents(SITE_DEFAULTS_PATH,$json."\n")===false)throw new RuntimeException('Impossible d’enregistrer les défauts du site.');
+    $part=SITE_DEFAULTS_PATH.'.'.bin2hex(random_bytes(3)).'.part'; // à côté puis renommé : disque plein, les défauts d'avant restent
+    if($json===false||@file_put_contents($part,$json."\n")===false||!@rename($part,SITE_DEFAULTS_PATH)){@unlink($part);throw new RuntimeException('Impossible d’enregistrer les défauts du site.');}
     log_change($pdo,'settings',0,'site-defaults','Réglages d’apparence définis comme défaut du site',null,['keys'=>array_keys($settings)]);
     return ['count'=>count($settings),'updated_at'=>$payload['updated_at']];
 }
@@ -3211,7 +3212,7 @@ function person_detail(PDO $pdo, int $id): never
     }, $onlineSheets->fetchAll());
 
     if (kiosk_state()['on']) { $person['is_locked'] = 1; $person['kiosk'] = 1; } // mode consultation : fiche en lecture seule
-    json_response([
+    $fiche = [
         'person' => $person,
         'estimates' => date_estimates($pdo, $id),
         'saint' => person_saint_info($pdo, $person),
@@ -3242,7 +3243,8 @@ function person_detail(PDO $pdo, int $id): never
         'completion' => ['score'=>$completion['score'],'items'=>$completion['items']],
         'biography' => automatic_biography($person,$completion['_events'],$completion['_parents'],$completion['_partners'],$completion['_children']),
         'surnameGroups' => $groups,
-    ]);
+    ];
+    json_response(empty($_GET['share']) ? $fiche : fiche_a_partager($pdo, $id, $fiche)); // 📤 « Masqués (pour partager) »
 }
 
 function completion_score(array $person,array $events,array $parents,array $partners,array $children,array $media,array $sources,array $notes,array $investigations,array $evidence): array
@@ -7158,6 +7160,14 @@ function genealogies_list_data(): array
     return ['active' => GENEALOGY_ID, 'genealogies' => $list];
 }
 
+/** Une seule demande à la fois lit puis réécrit la liste des généalogies : deux fenêtres ensemble, et la deuxième effaçait de la liste ce
+ *  que la première venait d'y mettre. Le verrou est rendu quand la variable disparaît (fin de la fonction). */
+function genealogies_registry_lock(): mixed
+{
+    $h = @fopen(SHARED_DATA_DIR . '/genealogies.lock', 'c');
+    if ($h) { @flock($h, LOCK_EX); }
+    return $h;
+}
 function genealogies_registry_save(array $reg): void
 {
     $file = SHARED_DATA_DIR . '/genealogies.json';
@@ -7171,6 +7181,7 @@ function genealogies_registry_save(array $reg): void
     genealogies/_mises-de-cote/ (on peut le remettre à la main). La principale ne se met pas de côté. */
 function genealogy_action(string $action, array $data): array
 {
+    $lock = genealogies_registry_lock();
     $reg = genealogies_registry();
     $id = (string) ($data['id'] ?? '');
     $known = $id === '' || in_array($id, array_column($reg['list'], 'id'), true);
@@ -7773,6 +7784,7 @@ function restore_deleted_note(PDO $pdo,array $change,array $before): array
     if(!entity_target_exists($pdo,(string)($note['entity_type']??''),safe_int($note['entity_id']??0)))throw new RuntimeException('Le rattachement de la note n’existe plus.');
     insert_snapshot_row($pdo,'notes',$note);
     foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+    foreach(($before['visibility']??[]) as $row)insert_snapshot_row($pdo,'element_visibility',$row,true); // la note d'un mail rangé : confidentielle avant, confidentielle après
     log_change($pdo,'note',$noteId,'restore','Restauration d’une note supprimée',null,['restored_from_change_id'=>(int)$change['id'],'note_id'=>$noteId]);
     return ['entity_type'=>'note','entity_id'=>$noteId];
 }

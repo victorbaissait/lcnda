@@ -1,0 +1,247 @@
+'use strict';
+/**
+ * Grand audit, équipe 4 : la vie privée. Un essai par défaut corrigé.
+ * Une base temporaire (noms fictifs), un vrai serveur PHP (php -S) lu par le propriétaire et par un appareil invité du wifi, puis les
+ * modules de la page sans navigateur. Rien ne sort de l'ordinateur (proxy qui ne répond pas).
+ *   node tests/test-audit-4.js
+ *
+ * Dans la base : Pierre MAZAUD (1820-1890), Marie Paul LACOMBE (1830-1900) et Louis MAZAUD (1850-1920) paraissent toujours (pas de
+ * sur-masquage) ; Hélène Louise DURAND est vivante, Paul LACOMBE (son fils) n'a ni date ni décès, Jeanne VALOMBRE est confidentielle.
+ * Ce qui est 🔒 porte un mot en « …tue » ; la photo « portrait.jpg » porte un point GPS et un texte dans son en-tête.
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const net = require('node:net');
+const path = require('node:path');
+const http = require('node:http');
+const zlib = require('node:zlib');
+const { spawn, spawnSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
+
+let failed = 0;
+const only = process.env.SEUL || '';
+const t = async (name, fn) => { if (only && !name.includes(only)) return; try { await fn(); console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n  ', String(e && e.message || e).split('\n').slice(0, 6).join('\n   ')); } };
+const GATE = 'porte-de-test-0123456789';
+const guest = { 'x-carnet-gate': GATE, 'x-carnet-device': '0123456789abcdef', 'x-carnet-device-name': 'Telephone' };
+const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
+
+/** tout le texte d'une réponse : tel quel, dans un .zip, dans un .tar.gz, dans une image en base64 */
+function texts(buf) {
+    const out = [buf.toString('utf8')];
+    if (buf[0] === 0x50 && buf[1] === 0x4b) {
+        for (let i = buf.length - 22; i >= 0; i--) { // le sommaire du .zip
+            if (buf.readUInt32LE(i) !== 0x06054b50) continue;
+            let n = buf.readUInt16LE(i + 10), p = buf.readUInt32LE(i + 16);
+            for (; n > 0; n--) {
+                const m = buf.readUInt16LE(p + 10), cs = buf.readUInt32LE(p + 20), ln = buf.readUInt16LE(p + 28), lx = buf.readUInt16LE(p + 30), lc = buf.readUInt16LE(p + 32), at = buf.readUInt32LE(p + 42);
+                out.push(buf.toString('utf8', p + 46, p + 46 + ln));
+                const from = at + 30 + buf.readUInt16LE(at + 26) + buf.readUInt16LE(at + 28), raw = buf.subarray(from, from + cs);
+                out.push(texts(m === 8 ? zlib.inflateRawSync(raw) : raw)); p += 46 + ln + lx + lc;
+            }
+            break;
+        }
+    }
+    if (buf[0] === 0x1f && buf[1] === 0x8b) out.push(zlib.gunzipSync(buf).toString('utf8'));
+    for (const m of out[0].matchAll(/data:image\/\w+;base64,([A-Za-z0-9+/=]+)/g)) out.push(Buffer.from(m[1], 'base64').toString('latin1'));
+    return out.join('\n');
+}
+// ce qui ne doit jamais paraître dans ce qui sort
+const LIVING = /H[ée]l[èe]ne|HELENE|DURAND|Durand/;                       // la vivante, sous toutes ses écritures
+const MAYBE = /(?<!Marie )\bPaul"?[ ;,\t]\s*["/]?LACOMBE|LACOMBE["/]?[ ;,\t]\s*"?Paul\b|"first_name": ?"Paul"/i;                // peut-être vivant ; « Marie Paul LACOMBE », ancienne, peut paraître
+const CONF = /Jeanne|VALOMBRE/;                                           // la fiche confidentielle
+const TUE = /\w*tue\b|Valombre-le-Secret|44\.9123/;                       // événement, note, source, lieu, enquête, image confidentiels
+const EXIF = /GPS-DE-LA-MAISON/;
+const clean = (txt, what, re = [LIVING, MAYBE, CONF, TUE]) => { const bad = re.map(r => (r.exec(txt) ? txt.slice(Math.max(0, r.exec(txt).index - 40), r.exec(txt).index + 60).replace(/\s+/g, ' ') : null)).filter(Boolean); assert.deepEqual(bad, [], what); };
+
+(async () => {
+    const phpPath = findPhp([devBundledPhp()]);
+    if (!phpPath) { console.log('— PHP absent, essai sauté'); return; }
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-audit-4-')), mediaDir = path.join(dir, 'media');
+    fs.mkdirSync(mediaDir);
+    const off = { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', http_proxy: 'http://127.0.0.1:9', https_proxy: 'http://127.0.0.1:9' };
+    const env = { ...process.env, ...off, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: mediaDir, GENEALOGY_SKIP_REFERENCE: '1', GENEALOGY_GATE_SECRET: GATE, PHP_CLI_SERVER_WORKERS: '3' };
+    const php = code => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], { cwd: root, encoding: 'utf8', timeout: 180000, env, maxBuffer: 64e6 }); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout; };
+    php(String.raw`
+require 'lib/paths.php'; $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$t = static function (string $tag) use ($pdo): int { $s = $pdo->prepare('SELECT id FROM event_types WHERE gedcom_tag=? ORDER BY id LIMIT 1'); $s->execute([$tag]); return (int) $s->fetchColumn(); };
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,is_private) VALUES
+ (1,'Pierre','MAZAUD','male','deceased',1,0),(2,'Marie Paul','LACOMBE','female','deceased',0,0),(3,'Louis','MAZAUD','male','deceased',0,0),
+ (4,'Hélène Louise','DURAND','female','living',0,0),(5,'Paul','LACOMBE','male','unknown',0,0),(6,'Jeanne','VALOMBRE','female','deceased',0,1)");
+$pdo->exec("INSERT INTO places(id,name,county,latitude,longitude) VALUES(1,'Tulle','Corrèze',45.267,1.771),(2,'Uzerche','Corrèze',45.42,1.56),(3,'Valombre-le-Secret','',44.9123,1.2)");
+$pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(1,1,2),(2,3,6),(3,NULL,4)");
+$pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES(1,3),(3,5)");
+$ev = $pdo->prepare("INSERT INTO events(id,scope,person_id,family_id,event_type_id,date_text,year,sort_date,place_id,description,is_private) VALUES(?,?,?,?,?,?,?,?,?,?,?)");
+$ev->execute([1,'person',1,null,$t('BIRT'),'3 mai 1820',1820,'1820-05-03',1,'',0]);
+$ev->execute([2,'person',1,null,$t('DEAT'),'9 juin 1890',1890,'1890-06-09',2,'',0]);
+$ev->execute([3,'person',1,null,$t('RESI'),'12 mars 1861',1861,'1861-03-12',2,'Demeure tue',1]);
+$ev->execute([4,'person',2,null,$t('BIRT'),'1830',1830,'1830',1,'',0]);
+$ev->execute([5,'person',2,null,$t('DEAT'),'1900',1900,'1900',2,'',0]);
+$ev->execute([6,'person',3,null,$t('BIRT'),'1850',1850,'1850',1,'',0]);
+$ev->execute([7,'person',3,null,$t('DEAT'),'1920',1920,'1920',2,'',0]);
+$ev->execute([8,'person',4,null,$t('BIRT'),'3 mai 1985',1985,'1985-05-03',2,'',0]);
+$ev->execute([9,'person',6,null,$t('BIRT'),'1800',1800,'1800',1,'',0]);
+$ev->execute([10,'person',6,null,$t('DEAT'),'1870',1870,'1870',1,'',0]);
+$ev->execute([11,'person',1,null,$t('OCCU'),'1850',1850,'1850',3,'',0]); // un métier ordinaire, dans un lieu confidentiel
+// une photo avec un en-tête EXIF : un texte, un sens de lecture (6)
+$im = imagecreatetruecolor(320, 200); imagefill($im, 0, 0, imagecolorallocate($im, 90, 120, 60)); ob_start(); imagejpeg($im, null, 90); $jpg = ob_get_clean();
+$txt = "GPS-DE-LA-MAISON 44.9123\0"; $ifd = pack('v', 2) . pack('vvVV', 0x010E, 2, strlen($txt), 38) . pack('vvVvv', 0x0112, 3, 1, 6, 0) . pack('V', 0);
+$app = "Exif\0\0II*\0" . pack('V', 8) . $ifd . $txt; $exif = substr($jpg, 0, 2) . "\xFF\xE1" . pack('n', strlen($app) + 2) . $app . substr($jpg, 2);
+foreach (['portrait.jpg', 'image-tue.jpg', 'masque-tue.jpg', 'de-source-tue.jpg', 'de-lieu-tue.jpg'] as $f) { file_put_contents(MEDIA_DIR . '/' . $f, $exif); }
+$pdo->exec("INSERT INTO media(id,title,description,transcription,filename,media_type,place_id) VALUES(1,'Mariage d’Hélène DURAND','Avec Helene Durand et Pierre MAZAUD','DURAND, Hélène','portrait.jpg','image',1),
+ (2,'Image tue','','','image-tue.jpg','image',NULL),(3,'Masque tue','','','masque-tue.jpg','image',NULL),(4,'Jointe tue','','','de-source-tue.jpg','image',NULL),(5,'Rangée tue','','','de-lieu-tue.jpg','image',3)");
+$pdo->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES(1,'person',1),(2,'person',1),(3,'person',1),(4,'source',2)");
+$pdo->exec("UPDATE persons SET portrait_media_id=1 WHERE id=1");
+$pdo->exec("INSERT INTO notes(id,entity_type,entity_id,title,body) VALUES(1,'person',1,'Vue par Helene Durand','Raconté par DURAND, Hélène et par Louis MAZAUD'),(2,'person',1,'Note tue','Rien ne sort : tue')");
+$pdo->exec("INSERT INTO sources(id,title,author,agency) VALUES(1,'Registre de Tulle','','Archives de Corrèze'),(2,'Lettre tue','','Étude tue'),(3,'Acte récent','','Mairie discrète')");
+$pdo->exec("INSERT INTO source_links(source_record_id,entity_type,entity_id,page,note) VALUES(1,'person',1,'p. 3',''),(2,'person',1,'page tue',''),(3,'person',4,'','')");
+$pdo->exec("INSERT INTO investigations(id,person_id,title,question) VALUES(1,1,'Où est née Hélène DURAND ?','Demander à Paul LACOMBE'),(2,1,'Origine tue','Une naissance tue')");
+$pdo->exec("INSERT INTO pets(id,person_id,data_json) VALUES(1,1,'{\"name\":\"Médor\",\"species\":\"dog\"}'),(2,6,'{\"name\":\"Minou tue\",\"species\":\"cat\"}')");
+require_once 'lib/visibilite.php'; vis_ensure($pdo);
+$pdo->exec("INSERT INTO element_visibility(entity_type,entity_id,confidential,masked) VALUES('media',2,1,0),('media',3,0,1),('note',2,1,0),('source',2,1,0),('place',3,1,0),('investigation',2,1,0)");
+$pdo->prepare('INSERT OR REPLACE INTO app_settings(key,value) VALUES(?,?)')->execute(['lcnda-vis-guests', '{"hide":true}']);
+require_once 'lib/suivi.php'; suivi_schema($pdo);
+$pdo->exec("INSERT INTO animal_profiles(pet_id,status) VALUES(1,'suivi'),(2,'suivi')");
+$pdo->exec("INSERT INTO animal_observations(pet_id,obs_date,obs_iso,lat,lon,note,media_id,observer_id) VALUES(1,'3 mai 2020','2020-05-03',45.4,1.5,'Vu par Helene Durand',1,4),(2,'4 mai 2020','2020-05-04',45.3,1.4,'Observation tue',NULL,NULL)");
+echo 'ok';`);
+
+    const port = await freePort();
+    const srv = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-d', 'memory_limit=512M', '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], { env, stdio: 'ignore' });
+    const call = (method, url, headers = {}, body = null) => new Promise((res, rej) => {
+        const q = http.request({ host: '127.0.0.1', port, method, path: url, headers, agent: false }, r => { const c = []; r.on('data', d => c.push(d)); r.on('end', () => res({ status: r.statusCode, headers: r.headers, buf: Buffer.concat(c) })); });
+        q.on('error', rej); q.setTimeout(120000, () => q.destroy(new Error('trop long'))); q.end(body);
+    });
+    try {
+        for (let i = 0; i < 300; i++) { try { await call('GET', '/api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
+        const home = await call('GET', '/'), cookie = (home.headers['set-cookie'] || []).map(c => c.split(';')[0]).join('; '), csrf = (home.buf.toString('utf8').match(/window\.INSTALL_CSRF\s*=\s*"([^"]+)"/) || [])[1] || '';
+        assert.ok(csrf, 'la page du propriétaire');
+        const get = async (q, h = { cookie }) => { const r = await call('GET', '/api.php?action=' + q, h); return { ...r, text: texts(r.buf), json: () => JSON.parse(r.buf.toString('utf8')) }; };
+        const post = async (action, body) => { const r = await call('POST', '/api.php?action=' + action, { cookie, 'content-type': 'application/json', 'x-csrf-token': csrf, origin: `http://127.0.0.1:${port}` }, JSON.stringify({ ...body, csrf })); return { ...r, text: texts(r.buf), json: () => JSON.parse(r.buf.toString('utf8')) }; };
+
+        /* ═════════ les fichiers ═════════ */
+        await t('GEDCOM « Pour partager » : ni une personne sans date peut-être vivante, ni son nom dans un titre ou une note ; l’ancienne au prénom proche paraît', async () => {
+            const r = await get('export_gedcom&gedcom_version=7&share=1'); assert.equal(r.status, 200);
+            clean(r.text, 'GEDCOM'); assert.match(r.text, /Marie Paul \/LACOMBE\//); assert.match(r.text, /Pierre \/MAZAUD\//); assert.match(r.text, /Louis MAZAUD/);
+        });
+        await t('GEDCOM « Pour partager » : le dépôt d’archives d’une source qui ne part pas ne part pas non plus', async () => {
+            const r = await get('export_gedcom&gedcom_version=7&share=1'); assert.match(r.text, /Archives de Corrèze/); assert.doesNotMatch(r.text, /Étude tue|Mairie discrète/);
+        });
+        for (const [q, name, keep] of [['export_csv&type=persons&privacy=1', 'personnes .csv', /MAZAUD/], ['export_csv&type=media&privacy=1', 'médias .csv', /portrait|nom retiré/], ['export_csv_global&privacy=1', 'tout en .csv', /MAZAUD/],
+            ['export_json&privacy=1', 'JSON', /MAZAUD/], ['export_research_report&privacy=1', 'rapport de recherche', /./], ['export_family_book&format=html&privacy=1', 'livre de famille', /MAZAUD/]]) {
+            await t(`« Mode confidentialité » : ${name}, sans personne cachée ni élément 🔒`, async () => { const r = await get(q); assert.equal(r.status, 200); clean(r.text, name); assert.match(r.text, keep); });
+        }
+        await t('livre de famille : les photos partent sans leur en-tête (lieu, appareil)', async () => {
+            const r = await get('export_family_book&format=html'); assert.match(r.text, /data:image\/jpeg;base64/); assert.doesNotMatch(r.text, EXIF);
+        });
+        await t('⤓ Exporter la fiche « Masqués (pour partager) » : la fiche lue pour partager', async () => {
+            const own = (await get('person&id=1')).text; assert.match(own, /Note tue/); assert.match(own, /DURAND/); // la fiche du propriétaire, elle, ne change pas
+            const r = await get('person&id=1&share=1'); assert.equal(r.status, 200); clean(r.text, 'fiche'); const d = r.json();
+            assert.equal(d.person.first_name, 'Pierre'); assert.deepEqual(d.media.map(m => m.id), [1]); assert.equal(d.notes.length, 1); assert.match(d.notes[0].body, /Louis MAZAUD/);
+        });
+        await t('🗜 Compresser « 📤 Partager » : titres sans nom caché, photo d’une source confidentielle retenue', async () => {
+            const d = (await get('arch_items&scope=person&id=1')).json(), out = JSON.stringify([d, ...d.items, ...d.texts].filter(x => !x.blocked).map(x => [x.share_title ?? x.title, x.share_text ?? x.text]));
+            clean(out, 'archive'); assert.match(out, /Registre de Tulle/); assert.match(out, /Mariage d’\[/);
+        });
+        await t('🧺 un panier en fichier : sans le nom d’une personne cachée', async () => {
+            const b = (await post('cx_write', { op: 'pn_create', name: 'Pour Hélène DURAND' })).json(), id = Number(b.id || b.basket?.id || b.basket_id || b.result?.id);
+            php(`require 'lib/bootstrap.php'; $s = db()->prepare("INSERT INTO cx_basket_items(basket_id, kind, title, value) VALUES(?,?,?,?)"); $s->execute([${id || 1}, 'text', 'Vu par Helene Durand', 'DURAND, Hélène et Louis MAZAUD']);`);
+            const r = await post('cx_write', { op: 'pn_share_build', basket_id: id, include: php(`require 'lib/bootstrap.php'; echo implode(',', db()->query('SELECT id FROM cx_basket_items')->fetchAll(PDO::FETCH_COLUMN));`).trim().split(',').map(Number) });
+            assert.equal(r.status, 200, r.text.slice(0, 200)); clean(r.text, 'panier', [LIVING]); assert.match(r.text, /Louis MAZAUD/);
+        });
+        await t('📤 Partager le suivi d’animaux : ni l’animal d’une fiche confidentielle, ni un nom caché', async () => {
+            const r = await get('suivi&op=share&scope=all&gps=1&photos=1&names=0'); assert.equal(r.status, 200, r.text.slice(0, 200)); assert.match(r.text, /2020-05-03|3 mai 2020/); clean(r.text, 'suivi');
+        });
+        await t('🗺 une carte personnalisée partagée : sans élément 🔒 ni animal d’une fiche confidentielle', async () => {
+            const def = { layers: ['births', 'deaths', 'events', 'media', 'places', 'sources', 'animals'].map((kind, i) => ({ id: 'l' + i, kind, f: { undated: true } })) };
+            const r = await get('cartes_perso&op=data&share=1&def=' + encodeURIComponent(JSON.stringify(def))); assert.equal(r.status, 200, r.text.slice(0, 200)); clean(r.text, 'carte'); assert.match(r.text, /Tulle/);
+        });
+        await t('« Pour partager » (diagrammes, cartes, listes) : une lecture share=1 ne porte aucun élément 🔒', async () => {
+            for (const q of ['list&type=media', 'list&type=sources', 'list&type=events', 'investigations', 'places']) { const r = await get(q + '&share=1'); if (r.status === 200) clean(r.text, q, [TUE]); }
+            const d = await get('diagram_lot17&what=p4texts&share=1'); assert.equal(d.status, 200); clean(d.text, 'les textes'); assert.match(d.text, /Louis MAZAUD/);
+        });
+        await t('🪟 widget « Photo du jour » en fichier : le titre sans nom caché', async () => { const r = await get('desk_widget_file&kind=photo'); assert.equal(r.status, 200); assert.match(r.text, /data:image/); clean(r.text, 'widget', [LIVING, TUE]); assert.doesNotMatch(r.text, EXIF); });
+
+        /* ═════════ le site web ═════════ */
+        const page = (id, name, html) => ({ id, name, html });
+        const site = { settings: { title: 'Site d’Hélène DURAND', lang: 'fr', description: 'Écrit par Helene Durand' }, theme: {}, css: '/* DURAND, Hélène */', js: '',
+            pages: [page('p1', 'Accueil', '<h1>Chez Hélène DURAND</h1><p>Vu par <b>Hélène</b> DURAND et Louis MAZAUD</p><img src="media/portrait.jpg" alt="Helene Durand"><section data-lc-block="person" data-person="1" data-events="1"></section>'), page('p2', 'Mariage de Hélène DURAND', '<p>Bonjour</p>')],
+            files: [], v5a: { people: true, search: true, rss: true, sitemap: true, url: 'https://exemple.test/', og: true, portraits: true, map: true, index: true, places: true, photos: true, stats: true } };
+        let siteId = 0;
+        await t('site web : ni nom caché ni élément 🔒 dans les pages, les adresses, les noms de fichiers, les images', async () => {
+            const sv = await post('save_website', { name: 'Famille de Hélène DURAND', data: site }); siteId = Number(sv.json().result?.id || sv.json().id); assert.ok(siteId, sv.text.slice(0, 200));
+            const r = await get('website_export&id=' + siteId); assert.equal(r.status, 200, r.text.slice(0, 300)); clean(r.text + '\n' + (r.headers['content-disposition'] || ''), 'site .zip'); assert.doesNotMatch(r.text, EXIF); assert.match(r.text, /Louis MAZAUD/);
+            const h = await get('website_export&format=html&page=index&id=' + siteId); assert.equal(h.status, 200); clean(h.text, 'page seule'); assert.doesNotMatch(h.text, EXIF);
+        });
+        await t('site web avancé (pages des personnes, recherche, sous-site, livre) : pareil', async () => {
+            const a = await post('website_v5a', { id: siteId, mode: 'zip' }); assert.equal(a.status, 200, a.text.slice(0, 300)); clean(a.text, 'site avancé'); assert.doesNotMatch(a.text, EXIF); assert.match(a.text, /Louis MAZAUD/);
+            const b = await post('website_avb', { op: 'book', id: siteId }); if (b.status === 200) clean(b.text, 'livre du site');
+        });
+        await t('🎤 une présentation en page HTML : le serveur donne tous les noms à retirer', async () => {
+            const d = (await post('keynote_v5a_privacy', { ids: [1, 4, 5, 6], files: ['portrait.jpg', 'image-tue.jpg', 'masque-tue.jpg'] })).json();
+            assert.deepEqual([...d.hidden].map(Number).sort(), [4, 5, 6]); assert.equal(d.refused.length, 2); assert.ok(!d.refused.includes('portrait.jpg'));
+            const f = d.forbidden.join('|'); for (const n of [/Hélène Louise DURAND/, /Hélène DURAND/, /Jeanne VALOMBRE/]) assert.match(f, n);
+        });
+        await t('📦 un colis sans accord des vivants : sans personne cachée, sans élément 🔒, photos sans en-tête', async () => {
+            const b = await post('colis_build', { src: 'person:1,media:1-2-3-4-5,investigation:1,investigation:2', to: 'Léa', from: 'Moi', message: 'Voilà', opts: { notes: 1 }, consent: [] }), j = b.json(), token = j.token || j.result?.token; assert.ok(token, b.text.slice(0, 200));
+            for (let i = 0; i < 60; i++) { const s = await post('colis_step', { token }), x = s.json(), r = x.result || x; if (r.phase === 'done' || s.status !== 200) break; }
+            const r = await get(`colis_dl&token=${token}&n=1`); assert.equal(r.status, 200, r.text.slice(0, 200)); clean(r.text + r.headers['content-disposition'], 'colis'); assert.doesNotMatch(r.text, EXIF); assert.match(r.text, /Pierre MAZAUD/);
+        });
+
+        /* ═════════ un appareil invité, réglage « 👀 Masquer » ═════════ */
+        await t('invité, « Masquer » : une personne sans date peut-être vivante est masquée comme une vivante', async () => {
+            const r = await get('people&limit=50', guest); assert.equal(r.status, 200); clean(r.text, 'Personnes'); assert.match(r.text, /Personne vivante/); assert.match(r.text, /Marie Paul/);
+            const own = await get('people&limit=50'); assert.match(own.text, /DURAND/); // le propriétaire voit tout
+        });
+        await t('invité : ce qui est rattaché à une fiche ou à un élément caché, dans les autres tables', async () => {
+            for (const q of ['suivi&op=home', 'suivi&op=all', 'dashboard', 'bootstrap', 'map', 'list&type=media', 'list&type=sources', 'list&type=notes', 'person&id=1', 'investigations']) { const r = await get(q, guest); if (r.status === 200) clean(r.text, q, [TUE]); }
+        });
+        await t('invité : une image confidentielle, masquée, ou qui ne tient qu’à un élément 🔒 n’est pas servie', async () => {
+            const st = async f => (await call('GET', '/media/' + f, guest)).status;
+            assert.equal(await st('portrait.jpg'), 200); for (const f of ['image-tue.jpg', 'masque-tue.jpg', 'de-source-tue.jpg', 'de-lieu-tue.jpg']) assert.ok([403, 404].includes(await st(f)), f + ' est servie');
+        });
+
+        /* ═════════ les textes, côté serveur ═════════ */
+        await t('retirer un nom : toutes les écritures, et jamais le nom d’une personne montrée', async () => {
+            const out = php(String.raw`
+require 'lib/bootstrap.php'; require 'lib/visibilite.php'; require 'lib/noms_caches.php'; $pdo = db(); $n = noms_caches($pdo, vis_guest_hidden_ids($pdo));
+$say = static fn(string $s): string => noms_retirer($s, $n, '[X]');
+echo json_encode(array_map($say, ["H\u{e9}l\u{e8}ne DURAND \xE9 Tulle", 'Hélène_DURAND', 'DURAND (Hélène', 'DURAND/Hélène', 'Hélène DURAND', 'Helene Durand', 'HÉLÈNE LOUISE DURAND', 'DURAND, Hélène', 'Louise DURAND', "He\u{301}le\u{300}ne DURAND", 'Paul LACOMBE', 'Marie Paul LACOMBE', 'Louis MAZAUD', 'les DURANDEAU']), JSON_UNESCAPED_UNICODE);`);
+            const o = JSON.parse(out); assert.match(o.shift(), /^\[X\] . Tulle$/);
+            assert.deepEqual(o, ['[X]', '[X]', '[X]', '[X]', '[X]', '[X]', '[X]', '[X]', '[X]', '[X]', 'Marie Paul LACOMBE', 'Louis MAZAUD', 'les DURANDEAU']);
+        });
+        await t('annonces et battues : tous les prénoms, sans accents, le nom d’abord', async () => {
+            const grab = (f, fn) => { const m = new RegExp(`^function ${fn}\\([\\s\\S]*?^\\}`, 'm').exec(fs.readFileSync(path.join(root, 'lib', f), 'utf8')); return m[0].replaceAll('__DIR__', "'" + path.join(root, 'lib').replaceAll('\\', '/') + "'"); };
+            const out = php(`require 'lib/bootstrap.php'; ${grab('annonces.php', 'ann_scrub')} ${grab('battue_plus.php', 'bplus_scrub')} $n = [['first' => 'Hélène Louise', 'last' => 'DURAND']]; $o = [];
+foreach (['Hélène DURAND', 'Hélène Louise DURAND', 'Helene Durand', 'DURAND, Hélène', 'Marie DURAND'] as $s) { $o[] = (int) (ann_scrub("Vu $s hier", $n) === "Vu $s hier"); $o[] = (int) (bplus_scrub("Vu $s hier", $n) === "Vu $s hier"); } echo implode('', $o);`);
+            assert.equal(out.trim(), '0000000011');
+        });
+    } finally { srv.kill(); }
+
+    /* ═════════ les modules de la page (sans navigateur) ═════════ */
+    const js = f => path.join(root, 'assets/js', f), src = f => fs.readFileSync(js(f), 'utf8');
+    const grabJs = (f, re) => { const m = re.exec(src(f)); assert.ok(m, 'introuvable dans ' + f); return m[0]; };
+    await t('page : le retrait des noms commun (annonce, présentation, trésors)', async () => {
+        const ND = require(js('app-noms-dates.js')); global.window = { LCNDA_NOMS_DATES: ND };
+        const scrub = new Function(grabJs('heritage-annonce.js', /function scrubText\([\s\S]*?\n {4}\}/) + '; return scrubText;')(), names = [{ first: 'Hélène Louise', last: 'DURAND' }];
+        for (const s of ['Hélène DURAND', 'Hélène Louise DURAND', 'Helene Durand', 'HELENE DURAND', 'DURAND, Hélène', 'He\u0301le\u0300ne DURAND']) assert.equal(scrub(`Vu ${s} hier`, names, '[X]'), 'Vu [X] hier');
+        assert.equal(scrub('Marie DURAND et Jeanne DURANDEAU', names, '[X]'), 'Marie DURAND et Jeanne DURANDEAU');
+        const P = ND.peopleScrubber([{ first: 'Paul', last: 'LACOMBE', name: 'Paul LACOMBE' }], [{ first: 'Marie Paul', last: 'LACOMBE', name: 'Marie Paul LACOMBE' }]);
+        assert.equal(P.scrub('Paul LACOMBE et Marie Paul LACOMBE', '[X]'), '[X] et Marie Paul LACOMBE');
+    });
+    await t('🔎 l’enquête photo « Partager sans risque », la lettre au cousin et le dossier d’expert s’appuient sur la liste du serveur', async () => {
+        const ND = require(js('app-noms-dates.js')), noNames = grabJs('heritage-enquete-photo-aides.js', /async function noNames\(\) \{[\s\S]*?\n {4}\}/);
+        global.window = { LCNDA_NOMS_DATES: ND }; const make = api => new Function('A', 'T', noNames + '; return noNames;')(() => ({ api }), s => s);
+        const say = await make(async () => ({ forbidden: ['Hélène Louise DURAND', 'Hélène DURAND'] }))(); assert.equal(say('Chez Helene Durand'), 'Chez [nom retiré]');
+        await assert.rejects(make(async () => { throw new Error('panne'); })()); // sans la liste, rien n'est fabriqué
+        assert.match(src('heritage-enquete-photo-plus.js'), /_noNames\(\)/);
+    });
+    await t('📤 le suivi d’animaux et le colis : une photo part sans son en-tête, dans le bon sens', async () => {
+        assert.match(src('heritage-suivi-partage.js'), /noExif\(/);
+    });
+
+    fs.rmSync(dir, { recursive: true, force: true });
+    console.log(failed ? `${failed} essai(s) raté(s)` : 'Tout est bon.');
+    process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

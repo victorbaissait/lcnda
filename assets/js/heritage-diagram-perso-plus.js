@@ -52,6 +52,7 @@
         return out;
     }
     const putNamed = m => ls.set(NAMED_KEY, m);
+    const backNamed = (from, to) => { const U = window.LCNDA_UI; putNamed(U?.undoOnly ? U.undoOnly(named(), from, to) : to); }; // ↶ ce nom-là seulement : les couleurs choisies depuis restent
     const namedMap = () => { const m = new Map(); Object.entries(named()).forEach(([k, c]) => m.set(normName(k), c)); return m; };
 
     /* ═════════ R.prepare : couleurs par nom, mise en avant ═════════ */
@@ -451,8 +452,8 @@
                 if (t.value === 'off') { delete cq[k]; delete cq.L[lay].on; } else { cq.L[lay].on = true; if (t.value) cq[k] = t.value; else delete cq[k]; delete cq.L[lay].h; }
                 if (!Object.keys(cq.L[lay]).length) delete cq.L[lay]; if (!Object.keys(cq.L).length) delete cq.L;
                 if (Object.keys(cq).length) s.o.cq = cq; else delete s.o.cq; return api.changed(); }
-            if (t.hasAttribute?.('data-dgpp-ncol') && e.type === 'change') { const n = t.closest('[data-dgpp-name]')?.dataset.dgppName; if (!n) return; const M = named(), before = clone(M), k = Object.keys(M).find(x => normName(x) === normName(n)) || n; M[k] = t.value.toLowerCase(); putNamed(M);
-                A()?.undoToast?.(i18n('« {n} » aura cette couleur dans tous tes diagrammes.', {n}), {undo: () => { putNamed(before); api.changed(); }}); return api.changed(); }
+            if (t.hasAttribute?.('data-dgpp-ncol') && e.type === 'change') { const n = t.closest('[data-dgpp-name]')?.dataset.dgppName; if (!n) return; const M = named(), before = clone(M), k = Object.keys(M).find(x => normName(x) === normName(n)) || n; M[k] = t.value.toLowerCase(); putNamed(M); const now = named();
+                A()?.undoToast?.(i18n('« {n} » aura cette couleur dans tous tes diagrammes.', {n}), {undo: () => { backNamed(now, before); api.changed(); }}); return api.changed(); }
         };
         el.addEventListener('input', e => { const t = e.target; if (t.dataset?.dgpp && (t.type === 'range' || t.type === 'color' || t.type === 'number')) live(e); }, sig);
         el.addEventListener('change', live, sig);
@@ -465,8 +466,8 @@
             const b = e.target.closest?.('button'); if (!b || !el.contains(b)) return;
             const s = api.spec();
             if (b.hasAttribute('data-dgpp-logodel')) { const was = ppOf(s.o).sig?.logo; setPath(s, 'sig.logo', ''); api.changed(); A()?.undoToast?.(i18n('Image retirée'), {undo: () => { setPath(api.spec(), 'sig.logo', was); api.changed(); }}); return; }
-            if (b.hasAttribute('data-dgpp-nunset')) { const n = b.closest('[data-dgpp-name]')?.dataset.dgppName, M = named(), before = clone(M); Object.keys(M).forEach(k => { if (normName(k) === normName(n)) delete M[k]; }); putNamed(M); api.changed();
-                A()?.undoToast?.(i18n('« {n} » n’a plus de couleur fixée.', {n}), {undo: () => { putNamed(before); api.changed(); }}); return; }
+            if (b.hasAttribute('data-dgpp-nunset')) { const n = b.closest('[data-dgpp-name]')?.dataset.dgppName, M = named(), before = clone(M); Object.keys(M).forEach(k => { if (normName(k) === normName(n)) delete M[k]; }); putNamed(M); const now = named(); api.changed();
+                A()?.undoToast?.(i18n('« {n} » n’a plus de couleur fixée.', {n}), {undo: () => { backNamed(now, before); api.changed(); }}); return; }
             if (b.hasAttribute('data-dgpp-copy')) { const t = altOf(s); try { navigator.clipboard?.writeText(t); A()?.toast?.(i18n('Description copiée.')); } catch (_) {} }
         }, sig);
     }

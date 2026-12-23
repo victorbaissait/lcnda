@@ -222,7 +222,8 @@
         text.split(/(?<=[.!?;\n])\s*/).map(s => s.trim()).filter(s => s.length > 6).forEach(sent => {
             const f = fold(sent).replace(/[’]/g, "'"); let who = null, kin = '';
             for (const [re, get, label] of KIN) if (re.test(f)) { who = get(); kin = label; break; }
-            const named = family.filter(p => { const w = fold(p.first).replace(/^[^\p{L}\p{N}]+/u, '').split(/[\s-]/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return w && new RegExp(`\\b${w}\\b`).test(f); }); // « ? », « (Marie » : un prénom n'est pas une expression if (named.length && (!who || who.length > 1)) { who = who?.length ? who.filter(p => named.includes(p)) : named; if (!who.length) who = named; if (!kin) kin = 'nommé'; }
+            const named = family.filter(p => { const w = fold(p.first).replace(/^[^\p{L}\p{N}]+/u, '').split(/[\s-]/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return w && new RegExp(`\\b${w}\\b`).test(f); }); // « ? », « (Marie » : un prénom n'est pas une expression
+            if (named.length && (!who || who.length > 1)) { who = who?.length ? who.filter(p => named.includes(p)) : named; if (!who.length) who = named; if (!kin) kin = 'nommé'; }
             if (!who?.length) return; const date = dateIn(sent), place = placeIn(sent), push = (tag, extra = {}) => out.push({who: who.map(p => p.id), kin, tag, date, place, sentence: sent, ...extra});
             if (/\b(ne|nee|naquit|suis ne|est ne)\b/.test(f) && !/\bne (pas|plus|jamais)\b/.test(f)) push('BIRT');
             if (/\b(mort|morte|decede|decedee|deces|disparu|disparue|parti trop tot)\b/.test(f)) push('DEAT');

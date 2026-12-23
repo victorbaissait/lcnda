@@ -26,6 +26,8 @@ declare(strict_types=1);
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_OPENARCH_DIR (search.json, show-<archive>-<identifier>.json) à la place du réseau.
  */
 
+require_once __DIR__ . '/envoi_prive.php'; // envoi_fiche : une fiche vivante, peut-être vivante ou confidentielle ne part jamais
+
 const OUC_OA_API = 'https://api.openarch.nl/1.1/';
 const OUC_OA_TTL = 30 * 86400;
 const OUC_OA_UA = 'LCNDA-genealogie/1.0 (application de bureau ; recherche a la demande ; https://github.com/victorbaissait/lcnda)';
@@ -122,16 +124,12 @@ function ouc_oa_cached(PDO $pdo, string $method, array $q, bool $fresh = false):
 /* ═════════════════════ la personne → la question ═════════════════════ */
 
 /** prénom usuel, nom, années de vie, lieux : ce qu'on envoie (le moins possible : un nom et une période) */
-/** 🔒 vivant, ou « probablement vivant » comme l'export (export_person_allowed) : statut inconnu, né il y a moins de 100 ans, sans décès connu */
+/** 🔒 vivant, ou « probablement vivant » : la même règle que tout ce qui part (envoi_fiche, lib/envoi_prive.php) */
 function ouc_oa_probably_living(PDO $pdo, int $pid, string $status): bool
 {
     if ($status === 'living') { return true; }
     if ($status === 'deceased') { return false; }
-    $s = $pdo->prepare("SELECT MIN(CASE WHEN t.gedcom_tag IN ('BIRT','CHR','BAPM') THEN e.year END) AS b, MAX(CASE WHEN t.gedcom_tag IN ('DEAT','BURI','CREM') THEN 1 ELSE 0 END) AS d
-        FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=?");
-    $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: [];
-    $b = (int) ($r['b'] ?? 0);
-    return !(int) ($r['d'] ?? 0) && $b > (int) date('Y') - 100;
+    return envoi_fiche($pdo, $pid) === 'living';
 }
 
 function ouc_oa_person(PDO $pdo, int $pid): array

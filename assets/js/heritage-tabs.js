@@ -247,7 +247,7 @@
         }));
         ws.querySelector('[data-ct-import]').addEventListener('change', async e => {
             const file = e.target.files[0]; if (!file) return;
-            try { const t = importTab(JSON.parse(await file.text())); save([...tabs(), t]); toast(`Onglet « ${t.name} » importé : il est dans la barre du haut.`); refresh(); }
+            try { const t = importTab(await file.text().then(JSON.parse).catch(() => null)); save([...tabs(), t]); toast(`Onglet « ${t.name} » importé : il est dans la barre du haut.`); refresh(); }
             catch (error) { toast('Fichier d’onglet illisible : ' + error.message, 'error'); }
         });
     };

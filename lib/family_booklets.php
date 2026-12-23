@@ -234,6 +234,7 @@ function booklet_family(PDO $pdo, int $h, int $w, bool $create): int
 /** Reporte sur les fiches ce qui a été coché (proposals) : naissances, décès, métiers, mariage, liens parents-enfants */
 function apply_booklet(PDO $pdo, array $data): array
 {
+    require_once __DIR__ . '/imports.php'; // import_link_loops, import_self_couple_message
     $id = safe_int($data['id'] ?? 0);
     $keys = array_values(array_filter(array_map('strval', is_array($data['keys'] ?? null) ? $data['keys'] : [])));
     $d = booklet_detail($pdo, $id)['data'];

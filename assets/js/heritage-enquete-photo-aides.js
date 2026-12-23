@@ -522,42 +522,48 @@
     }
 
     /* ═════════ 📖 raconter, 🛡 partager sans risque, ✉️ demander à un cousin ═════════ */
-    async function imagesHtml(api, {safe = false, layers = true} = {}) {
-        const out = [];
+    /** 🔒 ce qui part : sans le nom d'une personne vivante, peut-être vivante ou confidentielle (la liste vient du serveur ; sans elle, rien n'est fabriqué) */
+    async function noNames() {
+        const r = await A().api('keynote_v5a_privacy', {}, {method: 'POST', body: {ids: [], files: []}}).catch(() => null);
+        if (!Array.isArray(r?.forbidden)) throw new Error(T('La vérification des personnes vivantes ou confidentielles n’a pas répondu : la page n’a pas été fabriquée.'));
+        const N = window.LCNDA_NOMS_DATES.nameScrubber(r.forbidden); return t => N.scrub(t, '[nom retiré]');
+    }
+    async function imagesHtml(api, {safe = false, layers = true, say = null} = {}) {
+        const out = []; if (safe && !say) say = await noNames(); if (!say) say = t => t;
         for (const im of api.images) { if (im.media?.media_type !== 'image' || !im.media.filename) continue;
             const faces = safe ? (im.faces || []).filter(f => f.private).map(f => ({...f, t: 'blur'})) : [];
             try { const cv = await api.composite(im, {layers, extraBlur: faces}); const k = Math.min(1, 1400 / Math.max(cv.width, cv.height)), sm = document.createElement('canvas'); sm.width = Math.round(cv.width * k); sm.height = Math.round(cv.height * k); sm.getContext('2d').drawImage(cv, 0, 0, sm.width, sm.height);
-                out.push(`<figure><img src="${sm.toDataURL('image/jpeg', 0.85)}" alt=""><figcaption>${esc(api.letterOf(im))} · ${esc(im.label || im.media.title || '')}</figcaption></figure>`); } catch (_) {} }
+                out.push(`<figure><img src="${sm.toDataURL('image/jpeg', 0.85)}" alt=""><figcaption>${esc(api.letterOf(im))} · ${esc(say(im.label || im.media.title || ''))}</figcaption></figure>`); } catch (_) {} }
         return out.join('');
     }
     async function storyHtml(api, {safe = false} = {}) {
-        const inq = api.inq, c = inq.conclusion || {}, privNames = (inq.links || []).filter(l => l.private).map(l => l.label.replace(/\s*\(.*\)$/, '')).filter(Boolean);
-        const hide = t => (safe && privNames.some(n => n && String(t).includes(n)));
+        const inq = api.inq, c = inq.conclusion || {}, say = safe ? await noNames() : t => t;
+        const hide = t => safe && say(String(t ?? '')) !== String(t ?? '');
         const clues = api.clues.filter(x => !hide(x.text) && !hide(x.why) && !(safe && (x.source === 'visage' || x.data?.who))); // 👤 en partage : jamais une proposition de visage
         const css = 'body{font:15px/1.5 Georgia,serif;color:#222;max-width:820px;margin:24px auto;padding:0 16px}h1{font-size:26px}figure{margin:12px 0}img{max-width:100%}li.r{text-decoration:line-through;color:#888}.b{font:11px system-ui;border:1px solid;padding:0 4px;text-transform:uppercase}';
         const certW = k => T(api.CERT[k]?.[0] || '');
-        return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${esc(inq.title)}</title><style>${css}</style><body>
-            <h1>🔎 ${esc(T('Comment on a retrouvé ce lieu : {t}', {t: inq.title}))}</h1>${await imagesHtml(api, {safe})}
+        return `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${esc(say(inq.title))}</title><style>${css}</style><body>
+            <h1>🔎 ${esc(T('Comment on a retrouvé ce lieu : {t}', {t: say(inq.title)}))}</h1>${await imagesHtml(api, {safe, say})}
             <h2>${esc(T('Les indices'))}</h2><ol>${clues.map(x => `<li class="${x.certainty === 'refuted' ? 'r' : ''}"><b>${esc(x.text)}</b> <span class="b">${esc(certW(x.certainty))}</span>${x.why && !safe ? ` — ${esc(x.why)}` : ''}${x.url ? ` (<a href="${esc(x.url)}">${esc(T('source'))}</a>)` : ''}</li>`).join('')}</ol>
-            ${(inq.hypotheses || []).length ? `<h2>${esc(T('Les hypothèses'))}</h2><ul>${inq.hypotheses.map(h => { const s = C().hypScore(h, api.clues); return `<li>${esc(h.label)} — ${esc(T('Pour : {a} · À vérifier : {b} · Contre : {c}', {a: s.pour, b: s.check, c: s.contre}))}</li>`; }).join('')}</ul>` : ''}
-            <h2>${esc(T('Ma conclusion'))}</h2><p>${c.place ? `🗺 ${esc(c.place.name || '')} <span class="b">${esc(certW(c.place.certainty))}</span>` : ''}${c.date ? `<br>📅 ${esc(c.date.text || '')} <span class="b">${esc(certW(c.date.certainty))}</span>` : ''}${!c.place && !c.date ? esc(T('Pas encore de conclusion.')) : ''}</p>
+            ${(inq.hypotheses || []).length ? `<h2>${esc(T('Les hypothèses'))}</h2><ul>${inq.hypotheses.map(h => { const s = C().hypScore(h, api.clues); return `<li>${esc(say(h.label))} — ${esc(T('Pour : {a} · À vérifier : {b} · Contre : {c}', {a: s.pour, b: s.check, c: s.contre}))}</li>`; }).join('')}</ul>` : ''}
+            <h2>${esc(T('Ma conclusion'))}</h2><p>${c.place ? `🗺 ${esc(say(c.place.name || ''))} <span class="b">${esc(certW(c.place.certainty))}</span>` : ''}${c.date ? `<br>📅 ${esc(say(c.date.text || ''))} <span class="b">${esc(certW(c.date.certainty))}</span>` : ''}${!c.place && !c.date ? esc(T('Pas encore de conclusion.')) : ''}</p>
             ${!safe && (inq.journal || []).length ? `<h2>${esc(T('Le journal de l’enquête'))}</h2><ul>${inq.journal.slice().reverse().map(j => `<li>${esc(j.created_at.slice(0, 10))} — ${esc(j.what)}${j.result ? ` : ${esc(j.result)}` : ''}</li>`).join('')}</ul>` : ''}
             ${safe ? `<p><small>${esc(T('Partagé sans risque : visages des vivants floutés, données privées retirées.'))}</small></p>` : ''}</body></html>`;
     }
     async function story(api, {safe = false} = {}) {
-        const html = await storyHtml(api, {safe});
+        const html = await storyHtml(api, {safe}), title = safe ? (await noNames())(api.inq.title) : api.inq.title;
         dlgOpen({eyebrow: safe ? T('🛡 PARTAGER SANS RISQUE') : T('📖 RACONTER L’ENQUÊTE'), title: safe ? T('Partager sans risque') : T('Raconter l’enquête'), submitLabel: T('Fermer'), wide: true,
             body: `<p class="ui-hint">${esc(safe ? T('Les visages des personnes vivantes ou confidentielles (identifiées sur l’image) et les zones ▦ sont floutés ; les notes, le journal et les noms des vivants sont retirés.') : T('Une page « Comment on a retrouvé ce lieu » pour le livre ou le site familial.'))}</p>
                 <iframe class="ep-story" sandbox="" title="${esc(T('Aperçu'))}"></iframe><div class="ep-row"><button type="button" class="button small" data-st-print>🖨 ${esc(T('Imprimer ou PDF…'))}</button><button type="button" class="button small secondary" data-st-dl>⤓ ${esc(T('Télécharger la page (.html)'))}</button></div>`,
             onOpen: dg => { dg.querySelector('iframe').srcdoc = html;
-                dg.addEventListener('click', e => { if (e.target.closest('[data-st-print]')) { UI().openPrintDialog ? UI().openPrintDialog({title: api.inq.title, key: 'enquete-photo', html}) : toast(T('L’impression n’est pas prête.'), 'error'); api.post('log_export', {id: api.inq.id, kind: 'print', what: safe ? 'partage' : 'raconter'}).catch(() => {}); }
-                    if (e.target.closest('[data-st-dl]')) { download(new Blob([html], {type: 'text/html'}), `${safeName(api.inq.title)}${safe ? '-partage' : ''}.html`); api.post('log_export', {id: api.inq.id, what: safe ? 'partage' : 'raconter'}).catch(() => {}); } }); },
+                dg.addEventListener('click', e => { if (e.target.closest('[data-st-print]')) { UI().openPrintDialog ? UI().openPrintDialog({title, key: 'enquete-photo', html}) : toast(T('L’impression n’est pas prête.'), 'error'); api.post('log_export', {id: api.inq.id, kind: 'print', what: safe ? 'partage' : 'raconter'}).catch(() => {}); }
+                    if (e.target.closest('[data-st-dl]')) { download(new Blob([html], {type: 'text/html'}), `${safeName(title)}${safe ? '-partage' : ''}.html`); api.post('log_export', {id: api.inq.id, what: safe ? 'partage' : 'raconter'}).catch(() => {}); } }); },
             onSubmit: () => true});
     }
     async function cousin(api) {
-        const qs = [...api.clues.filter(c => c.certainty !== 'proven' && c.certainty !== 'refuted').map(c => T('{n}. « {t} » : est-ce juste ? Que sais-tu de plus ?', {n: c.num, t: c.text})), ...C().missing(api.inq).map(missingText), T('Qui est sur la photo ? Où et quand a-t-elle été prise ?')];
-        const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${esc(api.inq.title)}</title><style>body{font:14px/1.5 Georgia,serif;margin:0}h1{font-size:20px}figure{margin:6px 0}img{max-width:100%;max-height:120mm}li{margin:6px 0 18px}.l{border-bottom:1px dotted #999;height:22px}</style><body>
-            <h1>✉️ ${esc(T('Peux-tu m’aider à reconnaître cette photo ?'))}</h1>${await imagesHtml(api, {safe: true})}<p>${esc(T('Les zones entourées ont un numéro. Écris ce que tu sais, même si tu n’es pas sûr.'))}</p>
+        const say = await noNames(), qs = [...api.clues.filter(c => c.certainty !== 'proven' && c.certainty !== 'refuted').map(c => T('{n}. « {t} » : est-ce juste ? Que sais-tu de plus ?', {n: c.num, t: say(c.text)})), ...C().missing(api.inq).map(missingText), T('Qui est sur la photo ? Où et quand a-t-elle été prise ?')];
+        const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${esc(say(api.inq.title))}</title><style>body{font:14px/1.5 Georgia,serif;margin:0}h1{font-size:20px}figure{margin:6px 0}img{max-width:100%;max-height:120mm}li{margin:6px 0 18px}.l{border-bottom:1px dotted #999;height:22px}</style><body>
+            <h1>✉️ ${esc(T('Peux-tu m’aider à reconnaître cette photo ?'))}</h1>${await imagesHtml(api, {safe: true, say})}<p>${esc(T('Les zones entourées ont un numéro. Écris ce que tu sais, même si tu n’es pas sûr.'))}</p>
             <ol>${qs.map(q => `<li>${esc(q.replace(/^\d+\.\s*/, ''))}<div class="l"></div><div class="l"></div></li>`).join('')}</ol></body></html>`;
         if (!UI().openPrintDialog) return toast(T('L’impression n’est pas prête.'), 'error');
         UI().openPrintDialog({title: T('Demander à un cousin'), key: 'enquete-photo-cousin', html}); api.post('log_export', {id: api.inq.id, kind: 'print', what: 'cousin'}).catch(() => {});
@@ -787,5 +793,5 @@
     }
 
     ext.enquetePhotoAides = {suggestions, renderSearches, renderAides, open, guide, chipHint, guessLang, friseHtml, missingText, hypothesesHtml, hypClick, searchData, keepLandmark, shadow, perspective, compareOnline, mirror, saveCrop, ai, story: api => story(api), safeShare: api => story(api, {safe: true}), cousin, nextUnnamed, openGlobal,
-        fontGuess, paintFonts, renderFont, GUIDES, FONTS, _matrix3d: matrix3d, _storyHtml: storyHtml, _imagesHtml: imagesHtml, placeOf, yearWin, guessLangs: LANGS};
+        fontGuess, paintFonts, renderFont, GUIDES, FONTS, _matrix3d: matrix3d, _storyHtml: storyHtml, _imagesHtml: imagesHtml, _noNames: noNames, placeOf, yearWin, guessLangs: LANGS};
 })();

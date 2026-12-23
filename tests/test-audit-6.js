@@ -644,6 +644,34 @@ $sha=hash('sha256',file_get_contents($argv[4]));try{$o['colis']=filesize(MEDIA_D
             assert.deepEqual(run('ulimit -f 4096;'), all(full, full, 0)); // aucun fichier de plus de 2 Mo : comme un disque qui se remplit
             assert.deepEqual(run(''), all('fini', photo.length, 1));
         });
+        await step('arbre GeneWeb, tableau, liste, carte, musique : un octet abîmé (ou un fichier coupé au milieu d’un « é ») ne casse pas tous les accents', async () => {
+            let gw = 'encoding: utf-8\n\n'; for (let i = 0; i < 12; i++) gw += `fam MAZAUD Désiré.${i} 1850 + LACOMBE Zoé.${i} 1855\nbeg\n- h François.${i} 1880\nend\n\n`;
+            const whole = Buffer.from(gw), i = whole.indexOf('é'), hole = (b, k) => Buffer.concat([b.subarray(0, k + 1), Buffer.from(' '), b.subarray(k + 2)]);
+            for (const b of [hole(whole, i), whole.subarray(0, whole.lastIndexOf('é') + 1)]) {
+                fresh(); const p = await upload('import_preview', { file: [b, 'arbre.gw'] }); assert.equal(p.status, 200, JSON.stringify(p.body).slice(0, 300)); assert.match(JSON.stringify(p.body), /caractères du fichier sont abîmés/, 'l’aperçu le dit');
+                await impOk(b, 'arbre.gw'); assert.equal(Number(one("SELECT count(*) AS n FROM persons WHERE first_name IN ('Désiré','Zoé','François')").n) >= 33, true, names().slice(0, 5).join()); assert.equal(names().filter(n => /Ã[©§]/.test(n)).length, 0);
+            }
+            const js = f => require(path.join(appRoot, 'assets/js', f)), had = 'window' in globalThis; globalThis.window ??= globalThis;
+            const read = { tableur: b => js('app-tableur-engine.js').decodeBytes(b).text, liste: b => js('app-listes-perso-core.js').decodeBytes(b).text, musique: b => js('app-musique-core.js').decodeText(b) };
+            const csv = 'nom;prénom\n' + 'Désiré;Hélène\n'.repeat(30), b = Buffer.from(csv);
+            for (const [k, f] of Object.entries(read)) {
+                for (const x of [b, hole(b, b.lastIndexOf('è')), b.subarray(0, b.lastIndexOf('é') + 1), Buffer.from(csv, 'latin1')]) assert.equal(f(x).slice(0, 25), 'nom;prénom\nDésiré;Hélène\n'.slice(0, 25), k);
+                assert.equal(f(Buffer.from('nom\nRené', 'latin1')), 'nom\nRené', k + ' : un vrai fichier Windows, un seul accent');
+            }
+            assert.doesNotMatch(fs.readFileSync(path.join(appRoot, 'assets/js/app-carte-formats-core.js'), 'utf8'), /catch \(_\) \{ return new TextDecoder\('windows-1252'\)\.decode\(u\); \}/);
+            if (!had) delete globalThis.window;
+        });
+        await step('textes : un fichier qui n’est pas du JSON : la phrase de l’app, jamais le message technique du navigateur', async () => {
+            const src = f => fs.readFileSync(path.join(appRoot, 'assets/js', f + '.js'), 'utf8'), fake = t => ({ text: async () => t });
+            for (const f of ['heritage-atelier-donnees', 'heritage-boards-plus-b', 'heritage-diagram-cartes-plus3', 'heritage-diagram-donnees', 'heritage-tresors-mes-atelier', 'heritage-widgets', 'heritage-diagrams', 'heritage-tabs']) {
+                const s = src(f), m = /await ([\w.[\]]+)\.text\(\)\.then\(JSON\.parse\)\.catch\(\(\) => null\)/.exec(s);
+                assert.ok(m, f + ' : lecture qui ne plante pas'); assert.doesNotMatch(s, /JSON\.parse\(await [\w.[\]]+\.text\(\)\)/, f);
+                const read = new Function('f0', `return (async () => ${m[0].replace(m[1] + '.text', 'f0.text')})();`);
+                for (const bad of ['', 'abc', '<html>', '{"a":1', '0 HEAD\n']) assert.equal(await read(fake(bad)), null, f + ' : ' + JSON.stringify(bad));
+                assert.deepEqual(await read(fake('{"a":[1]}')), { a: [1] }, f);
+            }
+            for (const f of ['heritage-diagram-kinds', 'heritage-traitement-texte-fichiers', 'heritage-outils-ecran']) assert.match(src(f), /try \{[^{}]{0,120}JSON\.parse\([^{}]{0,120}\} catch \(_\) \{/, f);
+        });
     } finally {
         try { proc.kill('SIGKILL'); } catch (_) { /* déjà arrêté */ }
         try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) { /* rien */ }

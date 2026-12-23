@@ -68,7 +68,8 @@
     function textOf(b, enc = '') {
         if (typeof b === 'string') return b.replace(/^\uFEFF/, ''); const u = u8of(b); if (u[0] === 0xff && u[1] === 0xfe) return new TextDecoder('utf-16le').decode(u.subarray(2)); if (u[0] === 0xfe && u[1] === 0xff) return new TextDecoder('utf-16be').decode(u.subarray(2));
         const decl = enc || (/^[^>]{0,80}encoding=["']([\w-]+)["']/.exec(String.fromCharCode(...u.subarray(0, 200))) || [])[1]; if (decl && !/^utf-?8$/i.test(decl)) try { return new TextDecoder(decl).decode(u); } catch (_) {}
-        try { return new TextDecoder('utf-8', {fatal: true}).decode(u).replace(/^\uFEFF/, ''); } catch (_) { return new TextDecoder('windows-1252').decode(u); }
+        try { return new TextDecoder('utf-8', {fatal: true}).decode(u).replace(/^\uFEFF/, ''); } catch (_) {}
+        const kept = new TextDecoder('utf-8').decode(u); return kept.replace(/[\x00-\x7f\ufffd]+/g, '').length > kept.split('\ufffd').length - 1 ? kept : new TextDecoder('windows-1252').decode(u); // quelques octets abîmés dans un fichier UTF-8 (coupé au milieu d'un « é »…) : ses autres accents restent bons
     }
     /** les compteurs d'une lecture : objets, sommets, temps, arrêt */
     function guard(o = {}) {
