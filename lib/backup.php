@@ -292,13 +292,25 @@ function zip_entry_copy_bounded(ZipArchive $zip, string $entry, string $dest, in
     return $copied === false ? 'Lecture impossible dans l’archive (fichier abîmé ou plus gros qu’annoncé).' : '';
 }
 
+/** Une base sans personne garde peut-être autre chose (carnets, photos, lieux, documents…) : vrai si une table que l'app ne remplit pas toute seule a une ligne */
+function database_has_other_content(PDO $pdo): bool
+{
+    foreach ($pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")->fetchAll(PDO::FETCH_COLUMN) as $t) {
+        if (str_starts_with($t, 'person_search') || in_array($t, ['meta', 'event_types', 'app_migrations', 'app_settings', 'item_types', 'profiles', 'data_gen'], true)) { continue; }
+        if ((int) $pdo->query('SELECT count(*) FROM (SELECT 1 FROM "' . str_replace('"', '""', $t) . '" LIMIT 2)')->fetchColumn() > ($t === 'change_log' ? 1 : 0)) { return true; } // le journal a une ligne : « Premier lancement »
+    }
+    return false;
+}
+
 function restore_package_upload(array $file): never
 {
     @set_time_limit(0);
-    if (is_file(DB_PATH)) {
+    $hasOther = false;
+    if (is_file(DB_PATH) && filesize(DB_PATH) > 0) {
         try {
             $current = new PDO('sqlite:' . DB_PATH, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             $hasPeople = (int) $current->query('SELECT count(*) FROM persons')->fetchColumn() > 0;
+            $hasOther = !$hasPeople && database_has_other_content($current);
         } catch (Throwable) {
             $hasPeople = true; // illisible : on ne prend pas le risque de l'écraser
         }
@@ -417,6 +429,16 @@ function restore_package_upload(array $file): never
         if ($refused) {
             $stats['warnings'][] = i18n_t('Fichiers de la sauvegarde qui n’ont pas été repris (l’app ne range pas cette sorte de fichier) : {names}. Ils restent dans la sauvegarde.',
                 ['names' => implode(', ', array_slice($refused, 0, 10)) . (count($refused) > 10 ? '… (' . count($refused) . ')' : '')]);
+        }
+
+        // Aucune personne, mais des carnets, des photos, des documents… : d'abord en lieu sûr (« Revenir à cette copie » les retrouve)
+        if ($hasOther) {
+            $safeDir = DATA_DIR . '/backups';
+            if (!is_dir($safeDir) && !@mkdir($safeDir, 0775, true) && !is_dir($safeDir)) { throw new RuntimeException('Impossible de créer le dossier des sauvegardes.'); }
+            $safety = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-restauration.db';
+            $current = new PDO('sqlite:' . DB_PATH, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]); $current->exec('PRAGMA busy_timeout = 30000');
+            db_copy_to($current, $safeDir . '/' . $safety); $current = null;
+            $stats['warnings'][] = i18n_t('Il n’y avait encore aucune personne ici, mais d’autres choses (carnets, photos, documents, lieux…) : elles sont gardées dans la copie « {file} ». Pour les retrouver : Réglages → Sauvegarde automatique → « ↺ Revenir à cette copie ».', ['file' => $safety]);
         }
 
         // Remplace la base vide de l'installation par la base reçue

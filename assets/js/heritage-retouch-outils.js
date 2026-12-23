@@ -269,7 +269,7 @@
             if (e.target.closest('[data-v3s^="chan:"]')) return stats();
             const d = e.target.closest('[data-hi-del]'); if (d) { pts.splice(Number(d.dataset.hiDel), 1); return drawPts(); }
             if (e.target.closest('[data-hi-clear]')) { pts.length = 0; return drawPts(); }
-            if (e.target.closest('[data-hi-copy]')) { const txt = pts.map((q, i) => `${i + 1}\tx ${Math.round(q.x)}\ty ${Math.round(q.y)}\tRVB ${q.v.r},${q.v.g},${q.v.b}\tTSL ${q.v.h},${q.v.s},${q.v.l}\t${q.v.hex}`).join('\n'); navigator.clipboard?.writeText(txt).then(() => toast(T('Valeurs copiées.'), 'success'), () => toast(txt)); }
+            if (e.target.closest('[data-hi-copy]')) { const txt = pts.map((q, i) => `${i + 1}\tx ${Math.round(q.x)}\ty ${Math.round(q.y)}\tRVB ${q.v.r},${q.v.g},${q.v.b}\tTSL ${q.v.h},${q.v.s},${q.v.l}\t${q.v.hex}`).join('\n'); window.LCNDA_UI?.colors?.copyText?.(txt).then(ok => toast(ok ? T('Valeurs copiées.') : txt, 'success')); }
         });
         p.pn.addEventListener('change', e => { if (e.target.matches('[data-hi-sel]')) stats(); if (e.target.dataset.v3 === 'avg') { setPref('histo', {avg: Number(e.target.value)}); pts.forEach(q => { q.v = R().infoAt(fd, q.x, q.y, Number(e.target.value)); }); drawPts(); } });
         stats(); drawPts();

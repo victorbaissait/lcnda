@@ -468,7 +468,7 @@
             if (b.hasAttribute('data-dgpp-logodel')) { const was = ppOf(s.o).sig?.logo; setPath(s, 'sig.logo', ''); api.changed(); A()?.undoToast?.(i18n('Image retirée'), {undo: () => { setPath(api.spec(), 'sig.logo', was); api.changed(); }}); return; }
             if (b.hasAttribute('data-dgpp-nunset')) { const n = b.closest('[data-dgpp-name]')?.dataset.dgppName, M = named(), before = clone(M); Object.keys(M).forEach(k => { if (normName(k) === normName(n)) delete M[k]; }); putNamed(M); const now = named(); api.changed();
                 A()?.undoToast?.(i18n('« {n} » n’a plus de couleur fixée.', {n}), {undo: () => { backNamed(now, before); api.changed(); }}); return; }
-            if (b.hasAttribute('data-dgpp-copy')) { const t = altOf(s); try { navigator.clipboard?.writeText(t); A()?.toast?.(i18n('Description copiée.')); } catch (_) {} }
+            if (b.hasAttribute('data-dgpp-copy')) window.LCNDA_UI?.colors?.copyText?.(altOf(s)).then(ok => A()?.toast?.(ok ? i18n('Description copiée.') : i18n('Copie impossible ici.'), ok ? undefined : 'error'));
         }, sig);
     }
 

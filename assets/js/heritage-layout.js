@@ -2537,7 +2537,7 @@
         copy.forEach(it => {
             if (it.next) { if (map.has(it.next)) it.next = map.get(it.next); else delete it.next; }
             if (it.type === 'text') it.html = String(it.html || '').replace(/\{([^{}<>]{2,40})\}/g, (m, k) => { const f = MERGE_KEY.get(foldKey(k)); return f ? esc(val(f)) : m; })
-                .replace(/(?:\s*[,·–—]\s*)+(<\/(?:p|li|h\d|div)>)/g, '$1').replace(/(<(?:p|li|h\d|div)\b[^>]*>)(?:\s*[,·]\s*)+/g, '$1'); // pas de virgule orpheline quand un champ est vide
+                .replace(/(?:\s*[,·–—])+\s*(<\/(?:p|li|h\d|div)>)/g, '$1').replace(/(<(?:p|li|h\d|div)\b[^>]*>)(?:\s*[,·]\s*)+/g, '$1'); // pas de virgule orpheline quand un champ est vide
             if (isPortraitFrame(it)) { const file = p.portrait_full || p.portrait || p.photos?.[0]?.full || ''; it.name = `Portrait — ${p.name || ''}`.slice(0, 80); if (file) { it.src = `media/${file}`; it.srcName = p.name || ''; if (p.portrait_id && (p.portrait_full || p.portrait)) it.mediaId = p.portrait_id; else if (p.photos?.[0]?.id) it.mediaId = p.photos[0].id; } else { delete it.src; delete it.mediaId; } }
         });
         return copy;

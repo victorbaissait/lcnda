@@ -40,6 +40,15 @@ function received_file_append(string $path, string $bytes): void
 }
 
 /**
+ * PHP garde au plus « max_file_uploads » fichiers par envoi (20 par défaut) et laisse les suivants de côté sans un mot : 34 photos
+ * choisies, 20 rangées. Tout est refusé avec des mots. Dans l'app installée, la limite est bien plus haute (electron/php-server.js).
+ */
+function received_files_left_out(): never
+{
+    json_response(['error' => i18n_t('Trop de fichiers d’un coup : {n} au plus à la fois. Rien n’a été ajouté : recommence en plusieurs fois.', ['n' => (string) ini_get('max_file_uploads')])], 422);
+}
+
+/**
  * Un fichier qui s'arrête avant sa fin (copie d'une clé USB ou téléchargement coupé en route) ? Seulement les formats qui disent
  * où ils finissent, et seulement ses en-têtes : rien n'est décodé. Dans le doute, la réponse est non.
  */

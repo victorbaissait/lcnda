@@ -63,8 +63,8 @@
                 else if (I.pos === 'bottom') { const per = Math.max(1, Math.floor((W * .92 - e) / pas)); x = e + (i % per) * pas; y = HT - (Math.ceil(n / per) - Math.floor(i / per)) * pas; }
                 else { const nr = Math.ceil(n / 2); x = e + (i % 2) * pas; y = HT - (nr - Math.floor(i / 2)) * pas; }
                 if (I.pos === 'free' && I.at[g.k]) { x = I.at[g.k][0] * W; y = I.at[g.k][1] * HT; } x = clamp(x, 0, Math.max(0, W - S)); y = clamp(y, 0, Math.max(0, HT - S));
-                let court = nomZ(g); if (K.textW(court) * 9.2 > S - 4) { court = court.replace(/^(La|Le|Les|L’) ?/, ''); while (court.length > 3 && K.textW(court + '.') * 9.2 > S - 4) court = court.slice(0, -1); if (court !== nomZ(g).replace(/^(La|Le|Les|L’) ?/, '')) court = court.trim() + '.'; }
-                const t = Math.max(8.6, Math.min(clamp(S / 8, 9, 13), (S - 4) / Math.max(1, K.textW(court) * 1.02))), cap = t * 1.4, mh = Math.max(10, S - cap - (motIles ? 15 * Math.max(.8, Math.min(1.2, W / 868)) : 0)), b = g.bbox, mx = Math.max(.05, (b[2] - b[0]) * .08), my = Math.max(.05, (b[3] - b[1]) * .08);
+                const tientV = t => K.textW(t) * 8.8 <= S - 2, sansArt = nomZ(g).replace(/^(La|Le|Les|L’) ?/, ''); let court = [nomZ(g), sansArt].find(tientV); if (!court) { const v = /[aeiouyàâéèêëîïôöùûü]/i; let k = sansArt.length - 2; while (k > 3 && !(tientV(sansArt.slice(0, k) + '.') && !/[aeiouyqàâéèêëîïôöùûü]/i.test(sansArt[k - 1]) && v.test(sansArt[k]))) k--; court = sansArt.slice(0, k).trim() + '.'; } // une vraie abréviation : Guadel., Martin.
+                const t = Math.max(8.6, Math.min(clamp(S / 8, 9, 13), (S - 2) / Math.max(1, K.textW(court) * 1.02))), cap = t * 1.4, mh = Math.max(10, S - cap - (motIles ? 15 * Math.max(.8, Math.min(1.2, W / 868)) : 0)), b = g.bbox, mx = Math.max(.05, (b[2] - b[0]) * .08), my = Math.max(.05, (b[3] - b[1]) * .08);
                 const ipr = GC.fitProj('laea', [b[0] - mx, b[1] - my, b[2] + mx, b[3] + my], S, mh, false); ipr.allOutre = true; const dans = new Set(g.zs);
                 tracesDe(base, ipr, S, mh).forEach(({z, d}) => { if (!dans.has(z)) return; const rings = K.anneaux(d).map(r => r.map(p => [p[0] + x, p[1] + y + cap])); if (rings.length) zones.push({z, d: K.trace(rings), rings, vig: g.k}); });
                 vig.push({k: g.k, nom: nomZ(g), court, x, y, s: S, cap, t});
@@ -157,9 +157,9 @@
         const iles = new Map(); if (F.motIles) pleines.forEach(f => { const v = f.vig && F.vig.find(x => x.k === f.vig); if (!v || pleines.filter(x => x.vig === f.vig).length > 1) return; const t = (Array.isArray(f.mot) ? f.mot.map(l => l.t).join(' ') : String(f.mot)).replace(/ \/ /g, ', '), s = Math.min(13 * Math.max(.8, u), (v.s - 8) / Math.max(.1, K.mesure(t, police).w)); if (s >= 9) iles.set(f, {t, s, x: v.x + v.s / 2, y: v.y + v.s - s * .42}); });
         const marge = (q.marge ?? th.ep / 2 + (th.matiere === 'papier' ? 3.4 : 2.6) * Math.max(.6, u)) + clamp(n0(o.marge, 0), 0, 30) * u, petits = ['trait', 'liste', 'petit'].includes(o.petits) ? o.petits : q.petits === 'petit' && W < 520 && !q.sansListe ? 'liste' : q.petits || 'trait';
         const opt = {L: W, H: HT, police, max, min, haut: q.haut || .5, plancher: o.petits === 'petit' ? 5 : 9, large: Math.max(W * .19, 88 * Math.max(.6, Math.min(1, u * 2))), sens: ['auto', 'droit', 'forme'].includes(o.sens) ? o.sens : q.sens || 'auto', lignes: clamp(Math.round(n0(o.lignes, 4)), 1, 5), marge, maj: !!o.maj, noms: !!(o.sur ?? q.sur), petits, cadres, taille: Math.max(12.5, clamp(n0(o.taillePetits, 16), 8, 40) * u), nb: petits === 'liste' ? 0 : Math.round(clamp(n0(o.nbTraits, q.nb || 14), 0, 60)), loin: W * clamp(n0(o.loin, 27), 5, 80) / 100};
-        const parCle = new Map(formes.map(f => [f.cle, f])), dejaMis = new Set(pleines), aPlacer = formes.map(f => (dejaMis.has(f) && !iles.has(f) ? {cle: f.cle, nom: f.sansNom ? '' : f.nom, rings: f.rings, qs: f.qs, max: f.max, texte: f.texte || (Array.isArray(f.mot) ? enTexte(f.mot) : ''), mot: Array.isArray(f.mot) && opt.noms ? [{t: f.nom, k: q.kNom || .42, acc: true}, ...f.mot] : f.mot} : {cle: f.cle, nom: f.nom, rings: f.rings, mot: ''})), relie = l => l.map(x => ({...x, f: parCle.get(x.f.cle)}));
+        const parCle = new Map(formes.map(f => [f.cle, f])), dejaMis = new Set(pleines), aPlacer = formes.map(f => (dejaMis.has(f) && !iles.has(f) ? {cle: f.cle, nom: f.sansNom ? '' : f.nom, rings: f.rings, qs: f.qs, max: f.max, repli: f.repli, texte: f.texte || (Array.isArray(f.mot) ? enTexte(f.mot) : ''), mot: Array.isArray(f.mot) && opt.noms ? [{t: f.nom, k: q.kNom || .42, acc: true}, ...f.mot] : f.mot} : {cle: f.cle, nom: f.nom, rings: f.rings, mot: ''})), relie = l => l.map(x => ({...x, f: parCle.get(x.f.cle)}));
         // la place de chaque mot, gardée d'un dessin à l'autre (▶ et les réglages de couleur ne la changent pas)
-        const P0 = garde('p|' + F.cle + JSON.stringify([opt, aPlacer.map(f => [f.cle, f.mot, f.max || 0, f.nom, f.qs ? f.qs.length : 0])]), () => K.place({...opt, formes: aPlacer})), Pl = {dedans: relie(P0.dedans), traits: relie(P0.traits), liste: relie(P0.liste)};
+        const P0 = garde('p|' + F.cle + JSON.stringify([opt, aPlacer.map(f => [f.cle, f.mot, f.max || 0, f.nom, f.qs ? f.qs.length : 0, f.repli || 0])]), () => K.place({...opt, formes: aPlacer})), Pl = {dedans: relie(P0.dedans), traits: relie(P0.traits), liste: relie(P0.liste)};
         // ▶ l'ordre d'arrivée des mots
         const a = clamp(n0(o.avance, 1), 0, 1), rang = new Map(); if (a < 1) { const m = f => K.ancre(f.rings), cl = {ouest: (x, y) => m(x)[0] - m(y)[0], nord: (x, y) => m(x)[1] - m(y)[1], hasard: (x, y) => H.hashN(x.cle + 'o') - H.hashN(y.cle + 'o')}[o.ordre || q.ordre || 'ouest']; (cl ? [...pleines].sort((x, y) => cl(x, y) || (x.cle < y.cle ? -1 : 1)) : pleines).forEach((f, i) => rang.set(f, i)); }
         const vu = f => (a >= 1 || !rang.has(f) ? 1 : arrive(a, rang.get(f), pleines.length)), pose = (f, t, s) => { const v = vu(f); if (v >= 1) return s; if (v <= 0) return ''; const k = .7 + .3 * v, [x, y] = t; return `<g opacity="${Math.round(v * 100) / 100}" transform="translate(${r1(x * (1 - k))} ${r1(y * (1 - k))}) scale(${Math.round(k * 1000) / 1000})">${s}</g>`; };
@@ -184,10 +184,12 @@
         // les numéros, et leur liste sous la carte
         if (q.sansListe) Pl.liste.length = 0;
         let liste = '', h = HT; const tl = Math.max(11, 12 * Math.min(1.25, u + .2));
-        if (Pl.liste.length) {
-            const rn = Math.max(7.6, 9 * u), L = K.liste(Pl.liste.map(l => l.f.sansNom ? `${l.n}. ${l.t}` : `${l.n}. ${l.f.nom} : ${l.t}`), W - 12, tl, PETITE, Math.round(clamp(n0(o.colonnes, 0), 0, 6))); h = HT + 8;
+        // un mot raccourci dans sa zone (repli) : son texte entier va dans la liste, à sa place dans l'ordre des noms, sans numéro
+        const enListe = q.sansListe ? [] : [...Pl.liste, ...Pl.dedans.filter(x => x.repli && !(q.sansRepli && q.sansRepli(x.f))).map(x => ({f: x.f, t: x.f.texte}))].sort((x, y) => String(x.f.nom).localeCompare(String(y.f.nom), 'fr') || (x.f.cle < y.f.cle ? -1 : 1));
+        if (enListe.length) {
+            const rn = Math.max(7.6, 9 * u), L = K.liste(enListe.map(l => (l.n ? l.n + '. ' : '') + (l.f.sansNom ? '' : l.f.nom + ' : ') + l.t), W - 12, tl, PETITE, Math.round(clamp(n0(o.colonnes, 0), 0, 6))); h = HT + 8;
             Pl.liste.forEach(l => { mots += pc(`${R.num}:${l.f.cle}`, dit(l.f), tip(l.f.bulle || dit(l.f)) + pose(l.f, [l.x, l.y], `<circle cx="${r1(l.x)}" cy="${r1(l.y)}" r="${r1(rn)}" fill="${th.sombre ? th.encre : '#ffffff'}" stroke="${th.sombre ? th.fond : th.encre}" stroke-width="1"/><text x="${r1(l.x)}" y="${r1(l.y + rn * .42)}" font-size="${r1(rn * 1.3 / (l.n > 99 ? 1.4 : l.n > 9 ? 1.12 : 1))}" text-anchor="middle" ${fontAttrs({...PETITE, poids: 700})} fill="#1f1913">${l.n}</text>`)); });
-            Pl.liste.forEach((l, i) => { liste += pc(`${R.liste}:${l.f.cle}`, dit(l.f), pose(l.f, [6, h], L.lignes.filter(x => x.i === i).map(x => `<text x="${r1(6 + x.x)}" y="${r1(h + x.y)}" font-size="${r1(tl)}" ${fontAttrs(PETITE)} fill="#2b2621">${esc(x.t)}</text>`).join(''))); });
+            enListe.forEach((l, i) => { liste += pc(`${R.liste}:${l.f.cle}`, dit(l.f), pose(l.f, [6, h], L.lignes.filter(x => x.i === i).map(x => `<text x="${r1(6 + x.x)}" y="${r1(h + x.y)}" font-size="${r1(tl)}" ${fontAttrs(PETITE)} fill="#2b2621">${esc(x.t)}</text>`).join(''))); });
             h += L.h + 2;
         }
         const S = attributionSvg(F, th, sa, dansCarte, h, q); h = S.h;
@@ -197,8 +199,8 @@
     }
     function attributionSvg(F, th, sa, dansCarte, h, q) {
         if (q.source === false) return {svg: '', h}; const {W} = F, HT = F.H, t = F.attribution, y0 = q.sourceY ?? HT;
-        if (dansCarte) return {svg: pc('source', i18n('Le fond de carte'), `<text x="${r1(W - 7)}" y="${r1(y0 - sa * .6)}" font-size="${r1(sa)}" text-anchor="end" ${fontAttrs({...PETITE, poids: 400})} fill="${th.encre}" fill-opacity=".8" stroke="${th.fond}" stroke-width="2.5" stroke-opacity=".75" paint-order="stroke">${esc(t)}</text>`), h};
-        const L = K.plie(t, PETITE, 9, W - 8); return {svg: pc('source', i18n('Le fond de carte'), L.map((l, i) => `<text x="${r1(W - 2)}" y="${r1(h + 11 + i * 11)}" font-size="9" text-anchor="end" ${fontAttrs({...PETITE, poids: 400})} fill="#5f6670">${esc(l)}</text>`).join('')), h: h + 6 + L.length * 11};
+        if (dansCarte) return {svg: pc('source', i18n('Le fond de carte (sa source)'), `<text x="${r1(W - 7)}" y="${r1(y0 - sa * .6)}" font-size="${r1(sa)}" text-anchor="end" ${fontAttrs({...PETITE, poids: 400})} fill="${th.encre}" fill-opacity=".8" stroke="${th.fond}" stroke-width="2.5" stroke-opacity=".75" paint-order="stroke">${esc(t)}</text>`), h};
+        const L = K.plie(t, PETITE, 9, W - 8); return {svg: pc('source', i18n('Le fond de carte (sa source)'), L.map((l, i) => `<text x="${r1(W - 2)}" y="${r1(h + 11 + i * 11)}" font-size="9" text-anchor="end" ${fontAttrs({...PETITE, poids: 400})} fill="#5f6670">${esc(l)}</text>`).join('')), h: h + 6 + L.length * 11};
     }
     /** le fond : la mer (ou la table), les pays autour, l'ombre du pays */
     function fondSvg(spec, F, th, D, formes, q = {}) {
@@ -207,7 +209,7 @@
         const plat = th.matiere === 'plat' || th.matiere === 'trame', rim = F.pr.explicit && F.pr.outline ? F.pr.outline() : '';
         s += rim ? `<path d="${rim}" fill="${plat ? th.fond : `url(#${id})`}"/><rect data-geo-hit="1" width="${r1(W)}" height="${HT}" fill="none"/>` : `<rect data-geo-hit="1" width="${r1(W)}" height="${HT}" rx="${r1(9 * u)}" fill="${plat ? th.fond : `url(#${id})`}"/>`;
         if (!plat && !rim && o.grain !== false) { let g = ''; const n = th.matiere === 'lueur' ? 90 : 170; for (let i = 0; i < n; i++) g += `M${Math.round(R() * (W - 8) + 4)} ${Math.round(R() * (HT - 8) + 4)}h${r1(.4 + R() * (th.matiere === 'papier' ? 3 : 1.2))}`; s += `<path d="${g}" fill="none" stroke="${th.sombre ? '#ffffff' : mix(th.fond, '#3a2410', .7)}" stroke-opacity="${th.matiere === 'lueur' ? .45 : .2}" stroke-width="${r1(1.2 * Math.max(.7, u))}" stroke-linecap="round"/>`; }
-        const qui = q.qui ? ':' + q.qui : '', clip = q.coupe || D.id + 'k'; let out = pc('fond' + qui, i18n('Le fond'), q.coupe ? `<g clip-path="url(#${clip})">${s}</g>` : s); if (o.__frame?.bare) out = '';
+        const qui = q.qui ? ':' + q.qui : '', clip = q.coupe || D.id + 'k'; let out = pc('fond' + qui, i18n('Le fond de la carte'), q.coupe ? `<g clip-path="url(#${clip})">${s}</g>` : s); if (o.__frame?.bare) out = '';
         if (F.voisins && o.context !== false) out += pc('voisins' + qui, i18n('Les pays autour'), `<g clip-path="url(#${clip})"><path d="${F.voisins}" fill="${th.terre}" stroke="${mix(th.terre, th.encre, .3)}" stroke-width="${r1(.8 * Math.max(.7, u))}" stroke-linejoin="round"/></g>`);
         if (o.ombre !== false && th.matiere !== 'trame') { const d = formes.filter(f => !f.vig).map(f => leger(f.rings, 4)).join(''); if (d) out += pc('ombre' + qui, i18n('L’ombre'), `<g clip-path="url(#${clip})"><path d="${d}" fill="#1c1206" fill-opacity="${th.sombre ? .4 : .2}" stroke="#1c1206" stroke-opacity="${th.sombre ? .2 : .1}" stroke-width="${r1(5 * u)}" stroke-linejoin="round" transform="translate(${r1(4 * u)} ${r1(6 * u)})"/></g>`); }
         return out;
@@ -271,11 +273,11 @@
         if (o.qui === '*' && gens.length > 1) { // tout le monde, côte à côte
             const n = Math.round(clamp(n0(o.cols, 2), 1, 4)), nc = W < 520 ? 1 : Math.min(n, gens.length), e = 14, w = (W - e * (nc - 1)) / nc, lh = fs * 2.1; let svg = '', y = 0, h = 0, perdus = [];
             for (let i = 0; i < gens.length && i < 24; i++) { const k = i % nc; if (!k && i) { y += h + e; h = 0; } const R = carteDe(spec, w, fs, de(gens[i]), {suf: 'm' + i, min: nc > 1 ? 10 : 15, qui: K.plat(gens[i]).replace(/ /g, '-') || String(i + 1), source: i === gens.length - 1}); if (R.wait) return R.wait; perdus.push(...R.perdus);
-                svg += `<g transform="translate(${r1(k * (w + e))} ${r1(y)})">` + pc('titre:' + (gens[i] || i + 1), gens[i], `<text x="${r1(w / 2)}" y="${r1(fs * 1.25)}" font-size="${r1(fs * 1.25)}" text-anchor="middle" ${fontAttrs(R.th.police)} fill="#2b2621">${esc(gens[i])}</text>`) + `<g transform="translate(0 ${r1(lh)})">${R.svg}</g></g>`; h = Math.max(h, R.h + lh); }
+                svg += `<g transform="translate(${r1(k * (w + e))} ${r1(y)})">` + pc('vue:' + (gens[i] || i + 1), gens[i], `<text x="${r1(w / 2)}" y="${r1(fs * 1.25)}" font-size="${r1(fs * 1.25)}" text-anchor="middle" ${fontAttrs(R.th.police)} fill="#2b2621">${esc(gens[i])}</text>`) + `<g transform="translate(0 ${r1(lh)})">${R.svg}</g></g>`; h = Math.max(h, R.h + lh); }
             y += h; const S = signe(y, null); return {h: y + (S ? fs * 1.8 : 0), svg: svg + S, legend: [], foot: piedPerdus(o, perdus), desc: i18n('{n} cartes à comparer : {list}.', {n: String(gens.length), list: gens.join(', ')})};
         }
         const v = gens.includes(str(o.qui, 60)) ? str(o.qui, 60) : gens[0], E0 = v ? etiquette(allureDe(o, W, 'ecole', 'ronde'), v, W) : null, R = carteDe(spec, W, fs, de(v), {reserve: E0 ? [E0.boite] : []}); if (R.wait) return R.wait;
-        let svg = R.svg + (E0 ? pc('titre:' + v, v, E0.svg) : ''), h = R.h;
+        let svg = R.svg + (E0 ? pc('vue:' + v, v, E0.svg) : ''), h = R.h;
         const S = signe(h, R.th); if (S) { svg += S; h += fs * 1.8; }
         return {F: R.F, h, svg, legend: [], foot: piedPerdus(o, R.perdus), desc: (v ? v + ' : ' : '') + R.formes.filter(f => f.mot).map(f => f.mot).join(', ') + '.'};
     }
@@ -332,7 +334,7 @@
         F.zones.forEach(q => { if (!vues.has(q)) ajoute([q]); }); formes.sort((a, b) => (a.cle < b.cle ? -1 : 1));
         const E0 = ob ? etiquette(th, ob, W) : null, R = dessine(spec, F, th, formes, {max: 92, min: 11, nomVide: false, nb: 12, reserve: E0 ? [E0.boite] : [], entre: D => (o.pointilles ? formes.map(f => pointilles(th, F, f, D, D.id + 'k')).join('') : '')}), n = [...dits.values()].filter(d => d.ok).length;
         const note = dits.size && pale && n < dits.size ? [{k: 'note', text: i18n('Pâle : à vérifier. Vif ✓ : confirmé par quelqu’un de la famille ({a} sur {b}).', {a: String(n), b: String(dits.size)})}] : [];
-        return {F, h: R.h, svg: R.svg + (E0 ? pc('titre:objet', ob, E0.svg) : ''), legend: [], foot: [...note, ...piedPerdus(o, E.perdus)], desc: (ob ? ob + ' : ' : '') + [...new Set([...dits.values()].map(d => d.mot))].slice(0, 20).join(', ') + '.'};
+        return {F, h: R.h, svg: R.svg + (E0 ? pc('objet', ob, E0.svg) : ''), legend: [], foot: [...note, ...piedPerdus(o, E.perdus)], desc: (ob ? ob + ' : ' : '') + [...new Set([...dits.values()].map(d => d.mot))].slice(0, 20).join(', ') + '.'};
     }
 
     /* ═════════ 🏅 5. Les records de la famille ═════════ */
@@ -370,13 +372,13 @@
         F.zones.forEach(q => {
             const r = M.get(q), f = formeDe(F, [q], {mot: ''}); formes.push(f); if (!r) return; const so = o.email === 'sorte' ? EMAIL[SORTES[sortes.indexOf(fold(str(r.titre, 90))) % 5]] : EMAIL[o.email] || EMAIL.bleu, c = color(r.coul || (o.email === 'perso' ? o.cEmail : ''), so[0]);
             f.c = c; f.encre = o.cMot ? color(o.cMot, '#ffffff') : c === so[0] ? so[1] : K.encre(c, '#17356f', '#ffffff'); f.record = r; f.reflet = o.reflet !== false; f.lisere = clamp(n0(o.lisere, 4), 0, 14); const a = str(r.titre, 90), ch = str(r.chiffre, 60), d = str(r.detail, 90);
-            f.mot = [...(a ? [{t: a, k: ch ? .66 : 1}] : []), ...(ch ? [{t: ch, k: K0}] : []), ...(d ? [{t: d, k: .56, acc: !!(a && ch)}] : [])]; f.texte = [a, ch, d].filter(Boolean).join(' · '); f.bulle = `${f.nom} : ${f.texte}` + (str(r.acte) ? ` (${str(r.acte, 200)})` : '');
+            f.mot = [...(a ? [{t: a, k: ch ? .66 : 1}] : []), ...(ch ? [{t: ch, k: K0}] : []), ...(d ? [{t: d, k: .56, acc: !!(a && ch)}] : [])]; f.texte = [a, ch, d].filter(Boolean).join(' · '); if (ch && (a || d)) f.repli = [{t: ch, k: 1}]; f.bulle = `${f.nom} : ${f.texte}` + (str(r.acte) ? ` (${str(r.acte, 200)})` : '');
         });
         const pl = formes.filter(f => f.record), nues = formes.filter(f => !f.record); if (!pl.length && !E.perdus.length) return pasDeZone(W, fs, i18n('Aucune plaque pour ce choix.'));
-        const R = dessine({...spec, o: {...o, ombre: false, ep: 0, nomVide: o.nomVide ?? false}}, F, th, formes, {max: 62, min: 11, sens: 'droit', nomVide: false, sur: false, marge: (11 + clamp(n0(o.lisere, 4), 0, 14)) * u, haut: .85, nb: 10, peau: (f, c, D) => (f.record ? plaque(th, f, c, D) : `<path d="${f.d}" fill="#fffcf0" fill-opacity=".34" stroke="#3c3223" stroke-opacity=".38" stroke-width="${r1(1.3 * u)}" stroke-linejoin="round"/>`), ordreZones: [...nues, ...pl],
+        const R = dessine({...spec, o: {...o, ombre: false, ep: 0, nomVide: o.nomVide ?? false}}, F, th, formes, {max: 62, min: 11, sens: 'droit', nomVide: false, sur: false, sansRepli: f => !!o.actes && !!str(f.record.acte), marge: (11 + clamp(n0(o.lisere, 4), 0, 14)) * u, haut: .85, nb: 10, peau: (f, c, D) => (f.record ? plaque(th, f, c, D) : `<path d="${f.d}" fill="#fffcf0" fill-opacity=".34" stroke="#3c3223" stroke-opacity=".38" stroke-width="${r1(1.3 * u)}" stroke-linejoin="round"/>`), ordreZones: [...nues, ...pl],
             fondA: D => murSvg(o, F, th, D) + (o.ombre === false ? '' : pc('ombre', i18n('L’ombre'), `<g clip-path="url(#${D.id}k)">${[[9, .13, 5], [4, .2, 3]].map(([w, a, d]) => `<path d="${pl.map(f => leger(f.rings, 4)).join('')}" fill="#140f05" fill-opacity="${a}" stroke="#140f05" stroke-opacity="${a}" stroke-width="${r1(w * u)}" stroke-linejoin="round" transform="translate(${r1(d * u)} ${r1(d * 1.7 * u)})"/>`).join('')}</g>`)),
             entre: () => (o.vis ? pl.map(f => pc('vis:' + f.cle, i18n('Les vis'), visDe(f, u))).join('') : '')});
-        let svg = R.svg, h = R.h; if (o.actes) { const L = pl.filter(f => str(f.record.acte)), T = K.liste(L.map(f => `${f.nom}. ${f.texte} : ${str(f.record.acte, 200)}`), W - 8, Math.max(10.5, fs * .92), PETITE, W > 640 ? 2 : 1); h += 8; L.forEach((f, i) => { svg += pc('acte:' + f.cle, f.nom, T.lignes.filter(x => x.i === i).map(x => `<text x="${r1(4 + x.x)}" y="${r1(h + x.y)}" font-size="${r1(T.taille)}" ${fontAttrs({...PETITE, poids: x.suite ? 400 : 500})} fill="#2b2621">${esc(x.t)}</text>`).join('')); }); h += T.h; }
+        let svg = R.svg, h = R.h; if (o.actes) { const L = pl.filter(f => str(f.record.acte)).sort((x, y) => x.nom.localeCompare(y.nom, 'fr') || (x.cle < y.cle ? -1 : 1)), T = K.liste(L.map(f => `${f.nom}. ${f.texte} : ${str(f.record.acte, 200)}`), W - 8, Math.max(10.5, fs * .92), PETITE, W > 640 ? 2 : 1); h += 8; L.forEach((f, i) => { svg += pc('acte:' + f.cle, f.nom, T.lignes.filter(x => x.i === i).map(x => `<text x="${r1(4 + x.x)}" y="${r1(h + x.y)}" font-size="${r1(T.taille)}" ${fontAttrs({...PETITE, poids: x.suite ? 400 : 500})} fill="#2b2621">${esc(x.t)}</text>`).join('')); }); h += T.h; }
         return {F, h, svg, legend: [], foot: piedPerdus(o, E.perdus), desc: i18n('{n} records.', {n: String(pl.length)}) + ' ' + pl.slice(0, 14).map(f => f.bulle).join(' ; ') + '.'};
     }
 
@@ -395,7 +397,7 @@
         if (vue === 'barre') {
             const fo = F.zones.map(q => { const v = V.get(q), f = formeDe(F, [q], {mot: ''}); if (!v) return f; const diff = v.a && v.b && fold(v.a) !== fold(v.b), m = v.b || v.a; f.bulle = `${f.nom} : ${dit(v)}`; f.c = diff ? c1(m) : mix(c1(m), th1.vide, .72); const ink = encreSur(th1, f.c, o); f.mot = diff ? [{t: v.a, k: .6, barre: true, acc: true, c: mix(f.c, ink, .72)}, {t: v.b, k: 1}] : [{t: m, k: .8}]; f.texte = dit(v); return f; });
             const A = panneau(th1, `${n1} → ${n2}`, i18n(change.length > 1 ? 'Le mot d’avant est barré, celui d’après est dessous : {n} changements.' : 'Le mot d’avant est barré, celui d’après est dessous : {n} changement.', {n: String(change.length)}), W, .62), R = dessine(spec, F, th1, fo, {...defaut, max: 54, reserve: [A.boite]});
-            const L = W < 520 ? listeChange(R.h, 30) : {svg: '', h: 0}; return {F, h: R.h + L.h, svg: R.svg + pc('annee', i18n('Les années'), A.svg) + L.svg, legend: [], foot, desc};
+            return {F, h: R.h, svg: R.svg + pc('annee', i18n('Les années'), A.svg), legend: [], foot, desc};
         }
         const ruban = (th, t, cote) => { const s = Math.max(15, 30 * th.u), lw = K.mesure(t, th.police).w * s + s * .9, x = cote ? F.W - lw - 9 * th.u : 9 * th.u, y = 9 * th.u; return {boite: [x, y, lw, s * 1.5], svg: `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(lw)}" height="${r1(s * 1.5)}" rx="${r1(6 * th.u)}" fill="${mix(th.fond, th.sombre ? '#000000' : '#ffffff', .5)}" fill-opacity=".92" stroke="${mix(th.fond, th.encre, .35)}"/><text x="${r1(x + lw / 2)}" y="${r1(y + s * 1.09)}" font-size="${r1(s)}" text-anchor="middle" ${fontAttrs(th.police)} fill="${th.encre}">${esc(t)}</text>`}; };
         if (vue === 'cote') {
@@ -483,7 +485,7 @@
     }
     /* ─── la France vue par… ─── */
     async function deMamie(spec, k) {
-        const o0 = {...(spec.o || {}), qui: ''}; if (k === 'vide') return {...spec, o: {...o0, title: i18n('La France vue par…'), nomVide: true}, rows: DEF.COULEURS.slice(0, 8).map((coul, i) => ({vue: i ? '' : '', mot: '', zones: '', coul}))};
+        const o0 = {...(spec.o || {}), qui: ''}; if (k === 'vide') return {...spec, o: {...o0, title: i18n('La France vue par…'), nomVide: true}, rows: DEF.COULEURS.slice(0, 8).map(coul => ({vue: '', mot: '', zones: '', coul}))};
         const D = await H.base(), r = H.rootOf(D), S = H.sosaOf(D, r, 3), GP = [4, 5, 6, 7].map(s => [s, S.get(s)]).filter(x => x[1]); if (!GP.length) throw new Error(i18n('Il faut au moins un grand-parent dans l’arbre.'));
         const J = GP.map(([s, g]) => [s, g, [...ancetres(D, g)].map(id => D.byId.get(id)).filter(p => p && p.bp && !D.isLiving(p))]), sp = {...spec, o: o0}, b = await fondChoisi(sp, J.flatMap(x => x[2]).map(p => D.ll(p.bp)).filter(Boolean).map(([la, lo]) => [lo, la])), zo = zoneurDe(D, b), N = nommeur(sp, b), M = new Map();
         J.forEach(([s, , L]) => L.forEach(p => { const z = zo(p.bp); if (!z) return; const c = M.get(z) || M.set(z, new Map()).get(z); c.set(s, (c.get(s) || 0) + 1); })); if (!M.size) throw new Error(i18n('Aucun lieu de naissance sur cette carte.')); cadreSur(sp.o, b, [...M.keys()]);
@@ -512,7 +514,7 @@
         });
         const noces = new Map(); (D.couples || []).forEach(([a, c, y, pl]) => { const p = D.byId.get(a), q = D.byId.get(c); if (!p || !q || D.isLiving(p) || D.isLiving(q) || !F(y)) return;
             [p, q].forEach(x => { if (moi && !moi.has(x.id)) return; noces.set(x, [...(noces.get(x) || []), y]); const a2 = F(x.by) ? y - x.by : NaN; if (a2 >= 45 && a2 <= 95) pose(zo(pl) || zo(x.bp), 'noce', a2, {titre: g3(x, i18n('Marié à'), i18n('Mariée à'), i18n('Des noces à')), chiffre: '≈ ' + i18n('{n} ans', {n: String(a2)}), detail: D.nameOf(x), acte: `${D.nameOf(p)} × ${D.nameOf(q)}, ${y}`}); });
-            const fin = F(p.dy) && F(q.dy) ? Math.min(p.dy, q.dy) : NaN, n = fin - y; if (n >= 40 && n <= 85 && (!moi || moi.has(p.id) || moi.has(q.id))) pose(zo(pl) || zo(p.bp), 'duree', n, {titre: i18n('Mariés'), chiffre: i18n('{n} ans', {n: String(n)}), detail: nomDe(p) ? i18n('les {nom}', {nom: nomDe(p)}) : '', acte: `${D.nameOf(p)} × ${D.nameOf(q)}, ${y} – ${fin}`}); });
+            const fin = F(p.dy) && F(q.dy) ? Math.min(p.dy, q.dy) : NaN, n = fin - y; if (n >= 40 && n <= 85 && [p, q].every(x => !F(x.by) || y - x.by >= 12) && (!moi || moi.has(p.id) || moi.has(q.id))) pose(zo(pl) || zo(p.bp), 'duree', n, {titre: i18n('Mariés'), chiffre: i18n('{n} ans', {n: String(n)}), detail: nomDe(p) ? i18n('les {nom}', {nom: nomDe(p)}) : '', acte: `${D.nameOf(p)} × ${D.nameOf(q)}, ${y} – ${fin}`}); });
         noces.forEach((l, p) => { if (l.length >= 3) pose(zo(p.bp) || zo(p.dp), 'fois', l.length, {titre: g3(p, i18n('Marié'), i18n('Mariée'), i18n('Des noces')), chiffre: i18n('{n} fois', {n: String(l.length)}), detail: D.nameOf(p), acte: `${D.nameOf(p)}, ${l.sort((x, y) => x - y).join(', ')}`}); });
         par.forEach((l, z) => { const G = [...l.values()], top = de => compte(G.map(p => ({r: {m: de(p)}, n: 1})), 'm')[0], p1 = top(prenomDe), n1 = top(nomDe), t = i18n('sur {n} personnes', {n: String(G.length)}); if (p1 && p1[1] >= 3) pose(z, 'prenom', p1[1], {titre: i18n('Le plus de {prenom}', {prenom: p1[0]}), chiffre: i18n('{n} fois', {n: String(p1[1])}), detail: t, acte: ''}); if (n1 && n1[1] >= 3) pose(z, 'nom', n1[1], {titre: i18n('Le nom d’ici'), chiffre: n1[0], detail: i18n('{a} sur {b}', {a: String(n1[1]), b: String(G.length)}), acte: ''}); });
         if (!C.size) throw new Error(i18n('Pas encore de record : il faut des personnes décédées, avec des dates et des lieux.'));
@@ -531,32 +533,50 @@
         const r = hit.getBoundingClientRect(), x = (e.clientX - r.left) / Math.max(1, r.width) * F.W, y = (e.clientY - r.top) / Math.max(1, r.height) * F.H; return {F, x, y, q: F.zones.find(z => K.dedans(z.rings, x, y)) || F.zones.find(z => z.cle === e.target.closest('[data-cm-z]')?.dataset.cmZ) || null};
     }
     const ligneDe = (F, L, q, more = () => true) => L.findIndex(r => r && more(r) && F.trouve(str(r.zone, 120)).z === q.z);
-    const refais = (api, s) => { api.changed(); if (s) root.LCNDA_APP?.toast?.(s); };
+    /** le diagramme a changé : le dessin se refait, et le tableau aussi s'il est ouvert */
+    const refais = (prev, api) => { const d = prev.closest?.('.h-dg-dlg'), t = d?.querySelector('[data-dg-tab="data"].is-active'), p = d?.querySelector('.h-dg-pane'), y = p?.scrollTop || 0; api.changed(); if (t) { t.click(); p.scrollTop = y; } };
+    const aCote = (prev, s) => prev.parentElement?.querySelector(':scope > ' + s);
+    /** l'allure du formulaire et du pinceau : une feuille construite (permise par la CSP), une seule fois */
+    let habille = false; function habits() {
+        if (habille) return; habille = true;
+        try { const f = new CSSStyleSheet(); f.replaceSync(`.cm-saisie{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px;margin:12px 4px 6px 0;padding:10px 12px;border:2px solid var(--ink,#111);background:var(--card-bg,var(--white,#fff));box-shadow:4px 4px 0 var(--blue-bright,#055dff);font-size:13px}
+.cm-saisie>b{flex:1 0 100%;font-size:15px}.cm-saisie label{display:grid;gap:3px;flex:1 1 170px;min-width:0;margin:0}.cm-saisie label input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}.cm-saisie label.is-ok{display:flex;flex:0 0 auto;align-items:center;gap:6px;padding-bottom:8px}.cm-saisie .button{flex:0 0 auto;margin:0}
+.cm-pinceau{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:none;margin:0 0 10px;font-size:13px}.cm-pinceau select{max-width:100%;min-width:0}.cm-astuce{margin:0 0 8px}`); document.adoptedStyleSheets = [...document.adoptedStyleSheets, f]; } catch (_) {}
+    }
     /** le petit formulaire sous l'aperçu : la zone touchée et ses cases */
     function formulaire(prev, api, q, champs, valide) {
-        const f = document.createElement('form'); f.className = 'cm-saisie ui-hint'; f.innerHTML = `<b>${esc(nomZ(q.z))}</b> ${champs.map(([k, l, v, t]) => `<label>${esc(l)} <input ${t === 'check' ? `type="checkbox"${v ? ' checked' : ''}` : `type="text" value="${esc(v)}"`} name="${k}" autocomplete="off"></label>`).join(' ')} <button class="button small">${esc(i18n('Écrire sur la carte'))}</button> <button type="button" class="button small secondary" data-cm-non>${esc(i18n('Fermer'))}</button>`;
-        prev.parentElement?.querySelector(':scope > .cm-saisie')?.remove(); prev.after(f); const i = f.querySelector('input'); i?.focus(); i?.select?.();
+        habits(); const f = document.createElement('form'); f.className = 'cm-saisie'; f.innerHTML = `<b>${esc(nomZ(q.z))}</b> ${champs.map(([k, l, v, t]) => `<label${t === 'check' ? ' class="is-ok"' : ''}>${esc(l)} <input ${t === 'check' ? `type="checkbox"${v ? ' checked' : ''}` : `type="text" value="${esc(v)}"`} name="${k}" autocomplete="off"></label>`).join(' ')} <button class="button small">${esc(i18n('Écrire sur la carte'))}</button> <button type="button" class="button small secondary" data-cm-non>${esc(i18n('Fermer'))}</button>`;
+        aCote(prev, '.cm-saisie')?.remove(); (prev.nextElementSibling?.classList.contains('dgm-src') ? prev.nextElementSibling : prev).after(f); // sous la ligne « Source du fond de carte »
+         const i = f.querySelector('input'); i?.focus(); i?.select?.();
         f.addEventListener('submit', e => { e.preventDefault(); const v = {}; champs.forEach(([k, , , t]) => { const c = f.elements.namedItem(k); v[k] = t === 'check' ? c.checked : c.value.trim(); }); f.remove(); valide(v); }); f.querySelector('[data-cm-non]').addEventListener('click', () => f.remove());
     }
     const TOUCHE = {
-        cmunmot: (prev, api, d) => { const s = api.spec(), L = s.rows = Array.isArray(s.rows) ? s.rows : [], i = ligneDe(d.F, L, d.q); formulaire(prev, api, d.q, [['mot', i18n('Mot'), L[i]?.mot || ''], ['groupe', i18n('Groupe de couleur'), L[i]?.groupe || '']], v => { if (i >= 0) Object.assign(L[i], v); else L.push({zone: nommeur(s, d.F.base)(d.q.z), ...v}); refais(api); }); },
-        cmparler: (prev, api, d) => { const s = api.spec(), L = s.rows = Array.isArray(s.rows) ? s.rows : [], ob = str(s.o?.objet, 90) || str(L[0]?.objet, 90), i = ligneDe(d.F, L, d.q, r => str(r.objet, 90) === ob); formulaire(prev, api, d.q, [['mot', i18n('On dit'), L[i]?.mot || ''], ['qui', i18n('Qui l’a dit, et quand'), L[i]?.qui || ''], ['ok', i18n('Confirmé'), OUI.test(str(L[i]?.ok)), 'check']], v => { v.ok = v.ok ? i18n('oui') : ''; if (i >= 0) Object.assign(L[i], v); else L.push({objet: ob, zone: nommeur(s, d.F.base)(d.q.z), ...v}); refais(api); }); },
+        cmunmot: (prev, api, d) => { const s = api.spec(), L = s.rows = Array.isArray(s.rows) ? s.rows : [], i = ligneDe(d.F, L, d.q); formulaire(prev, api, d.q, [['mot', i18n('Mot'), L[i]?.mot || ''], ['groupe', i18n('Groupe de couleur'), L[i]?.groupe || '']], v => { if (i >= 0) Object.assign(L[i], v); else L.push({zone: nommeur(s, d.F.base)(d.q.z), ...v}); refais(prev, api); }); },
+        cmparler: (prev, api, d) => { const s = api.spec(), L = s.rows = Array.isArray(s.rows) ? s.rows : [], ob = str(s.o?.objet, 90) || str(L[0]?.objet, 90), i = ligneDe(d.F, L, d.q, r => str(r.objet, 90) === ob); formulaire(prev, api, d.q, [['mot', i18n('On dit'), L[i]?.mot || ''], ['qui', i18n('Qui l’a dit, et quand'), L[i]?.qui || ''], ['ok', i18n('Confirmé'), OUI.test(str(L[i]?.ok)), 'check']], v => { v.ok = v.ok ? i18n('oui') : ''; if (i >= 0) Object.assign(L[i], v); else L.push({objet: ob, zone: nommeur(s, d.F.base)(d.q.z), ...v}); refais(prev, api); }); },
         cmrecords: (prev, api, d) => { const s = api.spec(), n = (Array.isArray(s.rows) ? s.rows : []).filter(r => r && F1(d, r)).length; if (n > 1) { const c = {...(s.o?.choix || {})}; c[d.q.cle] = ((Number(c[d.q.cle]) || 0) + 1) % n; api.set({choix: c}); } },
         cmcontre: (prev, api, d) => { const o = api.spec().o || {}; if (!o.vue || o.vue === 'rideau') api.set({rideau: Math.round(clamp(d.x / d.F.W * 100, 0, 100))}); },
-        cmmamie: (prev, api, d) => { const s = api.spec(), n = Number(prev._cmPinceau ?? -1), L = Array.isArray(s.rows) ? s.rows : []; if (n < 0 || s.o?.qui === '*' || !d.q) return; const vue = str(L[n]?.vue ?? L.find(r => r)?.vue, 60), sans = r => String(r.zones ?? '').split(/[,;\n]+/).map(t => t.trim()).filter(t => t && d.F.trouve(t).z !== d.q.z); L.forEach((r, i) => { if (r && str(r.vue, 60) === vue) r.zones = [...sans(r), ...(i === n ? [nommeur(s, d.F.base)(d.q.z)] : [])].join(', '); }); refais(api); },
+        cmmamie: (prev, api, d) => { const s = api.spec(), n = Number(prev._cmPinceau ?? -1), L = Array.isArray(s.rows) ? s.rows : []; if (n < 0 || s.o?.qui === '*' || !d.q) return; const vue = str(L[n]?.vue ?? L.find(r => r)?.vue, 60), sans = r => String(r.zones ?? '').split(/[,;\n]+/).map(t => t.trim()).filter(t => t && d.F.trouve(t).z !== d.q.z); L.forEach((r, i) => { if (r && str(r.vue, 60) === vue) r.zones = [...sans(r), ...(i === n ? [nommeur(s, d.F.base)(d.q.z)] : [])].join(', '); }); refais(prev, api); },
     };
     const F1 = (d, r) => (str(r.chiffre) || str(r.titre)) && d.F.trouve(str(r.zone, 120)).z === d.q.z;
     /** 🖌 la France vue par Mamie : le pinceau, au-dessus de l'aperçu */
     function pinceau(prev, api) {
-        let b = prev.parentElement?.querySelector(':scope > .cm-pinceau'); const s = api.spec(), on = s.kind === 'cmmamie' && s.o?.qui !== '*' && !invite(); if (!on) { b?.remove(); return; }
+        let b = aCote(prev, '.cm-pinceau'); const s = api.spec(), on = s.kind === 'cmmamie' && s.o?.qui !== '*' && !invite(); if (!on) { b?.remove(); return; }
         const L = (Array.isArray(s.rows) ? s.rows : []), vues = [...new Set(L.map(r => str(r?.vue, 60)))], vue = vues.includes(str(s.o?.qui, 60)) ? str(s.o?.qui, 60) : vues[0], l = L.map((r, i) => [i, r]).filter(([, r]) => r && str(r.vue, 60) === vue);
-        if (!b) { b = document.createElement('label'); b.className = 'cm-pinceau ui-hint'; b.innerHTML = `🖌 <span></span> <select></select>`; prev.before(b); b.querySelector('select').addEventListener('change', e => { prev._cmPinceau = Number(e.target.value); }); }
+        if (!b) { habits(); b = document.createElement('label'); b.className = 'cm-pinceau ui-hint'; b.innerHTML = `🖌 <span></span> <select></select>`; prev.before(b); b.querySelector('select').addEventListener('change', e => { prev._cmPinceau = Number(e.target.value); }); }
         b.querySelector('span').textContent = i18n('Choisis une grande zone, puis touche les départements à lui donner :'); const sel = b.querySelector('select'), v = l.some(([i]) => i === prev._cmPinceau) ? prev._cmPinceau : -1; prev._cmPinceau = v;
-        sel.innerHTML = `<option value="-1">${esc(i18n('(aucune : je regarde)'))}</option>` + l.map(([i, r], k) => `<option value="${i}">${esc(str(r.mot, 60) || i18n('Grande zone {n}', {n: String(k + 1)}))}</option>`).join(''); sel.value = String(v);
+        sel.innerHTML = `<option value="-1">${esc(i18n('(aucune : je regarde)'))}</option>` + l.map(([i, r], k) => `<option value="${i}"${i === v ? ' selected' : ''}>${esc(str(r.mot, 60) || i18n('Grande zone {n}', {n: String(k + 1)}))}</option>`).join('');
+    }
+    /** autour de l'aperçu : une phrase d'aide, le pinceau, le petit formulaire. Une autre sorte est choisie : tout s'en va, et ses boutons de cadrage reviennent */
+    const ASTUCE = {cmunmot: '👆 Touche une zone de la carte pour y écrire un mot.', cmparler: '👆 Touche une zone de la carte pour écrire ce qu’on y dit.', cmrecords: '👆 Touche une plaque pour voir un autre record de sa zone.', cmcontre: '👆 Touche la carte : le rideau vient là.'};
+    function autour(prev) {
+        const s = prev._cmApi?.spec?.(), k = s?.kind, mien = !!DESSINS[k], villes = aCote(prev, '.dgm-bar')?.querySelector('[data-dgm="villes"]'); if (villes) villes.hidden = mien; // les villes ne s'écrivent pas sur ces cartes
+        if (k !== 'cmunmot' && k !== 'cmparler') aCote(prev, '.cm-saisie')?.remove(); if (k !== 'cmmamie') aCote(prev, '.cm-pinceau')?.remove();
+        let a = aCote(prev, '.cm-astuce'); const t = mien && !invite() && ASTUCE[k] && !(k === 'cmcontre' && s.o?.vue && s.o.vue !== 'rideau') ? i18n(ASTUCE[k]) : ''; if (!t) { a?.remove(); return; }
+        if (!a) { habits(); a = document.createElement('small'); a.className = 'cm-astuce ui-hint'; prev.before(a); } if (a.textContent !== t) a.textContent = t;
     }
     function apres(prev, api) {
-        GC.afterDraw(prev, api); const bar = prev.parentElement?.querySelector(':scope > .dgm-bar'); bar?.querySelectorAll('[data-dgm="spin"],[data-dgm="villes"],[data-dgm="recentre"]').forEach(x => { x.hidden = true; });
-        prev._cmApi = api; pinceau(prev, api); if (prev._cmClic) return; prev._cmClic = true;
+        GC.afterDraw(prev, api); prev._cmApi = api; pinceau(prev, api); autour(prev); if (prev._cmClic) return; prev._cmClic = true;
+        try { new MutationObserver(() => autour(prev)).observe(prev, {childList: true}); } catch (_) {}
         prev.addEventListener('click', e => { const a = prev._cmApi, t = a && TOUCHE[a.spec()?.kind]; if (!t || invite() || prev._dgmBox || !e.target.closest?.('[data-geo-map]')) return; const d = sousLeDoigt(prev, a, e); if (d && (d.q || a.spec().kind === 'cmcontre')) t(prev, a, d); });
     }
     /** une seule carte dans le dessin : elle se cadre à la souris dans l'éditeur (molette, glisser, tracer un cadre), comme les autres cartes de l'app */

@@ -133,6 +133,26 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         assert.doesNotMatch(fs.readFileSync(path.join(user, 'php.log'), 'utf8'), /PHP (Deprecated|Warning)/);
     });
 
+    await t('PHP de l’app : un dossier de photos envoyé d’un coup arrive entier (PHP seul en garde 20 et laisse les autres sans le dire)', async () => {
+        const phpPath = bundledPhp(); if (!phpPath) { console.log('— essai sauté ici'); return; }
+        const web = dir('envoi-site'), user = dir('envoi-donnees'), b = 'limite-des-parties', n = 34;
+        fs.writeFileSync(path.join(web, 'router.php'), '<?php echo count($_FILES["files"]["name"] ?? []);');
+        const s = new PS.PhpServer({ phpPath, appRoot: web, dataDir: path.join(user, 'data'), mediaDir: path.join(user, 'media'), sessionDir: path.join(user, 'sessions'), logFile: path.join(user, 'php.log') });
+        await s.start();
+        try {
+            const body = Array.from({ length: n }, (_, i) => `--${b}\r\nContent-Disposition: form-data; name="files[]"; filename="photo-${i}.jpg"\r\nContent-Type: image/jpeg\r\n\r\nphoto ${i}\r\n`).join('') + `--${b}--\r\n`;
+            assert.equal((await s.request('/upload.php', { method: 'POST', headers: { 'content-type': `multipart/form-data; boundary=${b}` }, body })).body.toString(), String(n));
+        } finally { await s.stop(); }
+    });
+    await t('PHP de l’app : ouvrir la base ou un menu de choix n’écrit rien au journal, même quand PHP trouve un nom ancien (PHP 8.5)', () => {
+        const phpPath = PS.findPhp([PS.devBundledPhp()]); if (!phpPath) { console.log('— essai sauté ici'); return; }
+        const code = `class Ancien extends PDO { public $f = []; public function sqliteCreateFunction(...$a) { $this->f[$a[0]] = $a[1]; trigger_error('nom ancien', E_USER_DEPRECATED); return true; } }
+            $n = 0; set_error_handler(static function ($t) use (&$n) { if (error_reporting() & $t) { $n++; } return true; });
+            foreach (['text', 'picker'] as $f) { require_once ${JSON.stringify(appRoot)} . "/lib/$f.php"; }
+            $p = new Ancien('sqlite::memory:'); register_search_fold($p); picker_register($p); echo json_encode([$n, array_keys($p->f), $p->f['lc_fold']('Éléonore d’Aulnay')]);`;
+        const r = spawnSync(phpPath, [...PS.phpRuntimeArgs(phpPath), '-r', code], { encoding: 'utf8' });
+        assert.deepEqual(JSON.parse(r.stdout), [0, ['lc_fold', 'picker_fold'], 'eleonore d aulnay'], r.stderr);
+    });
     await t('PHP de l’app : les programmes lancés en arrière-plan (lecture d’actes, traduction…) ont les mêmes extensions que le serveur', async () => {
         const phpPath = bundledPhp(); if (!phpPath) { console.log('— essai sauté ici'); return; }
         const web = dir('fond-site'), user = dir('fond-donnees'), out = path.join(user, 'sonde.json'), noIni = dir('sans-ini');
@@ -245,6 +265,23 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         } finally { await gate.close('main'); }
     });
 
+    await t('porte : un appareil retiré ne revient pas au prochain lancement, même si le disque est plein ou le fichier tenu par l’antivirus ; un ajout n’abîme jamais la liste déjà écrite', async () => {
+        const d = dir('porte-retrait'), mk = () => new LanGate({ server: { port: 1, origin: 'http://127.0.0.1:1', secret: 's', gateSecret: 'g' }, dataDir: d, appRoot, test: TEST }), kept = () => mk().devices.map((x) => x.name);
+        const dev = (i) => ({ id: String(i).repeat(16), hash: String(i).repeat(64), name: 'Appareil ' + i, kind: 'lecture', duration: 'toujours' });
+        const g = mk(), write = fs.writeFileSync, rename = fs.renameSync, fail = (code) => { throw Object.assign(new Error(code), { code }); };
+        g.devices.push(dev(1), dev(2), dev(3)); g._saveDevices(); assert.deepEqual(kept(), ['Appareil 1', 'Appareil 2', 'Appareil 3']);
+        try {
+            fs.writeFileSync = (f, ...a) => (/\.tmp$/.test(f) ? fail('ENOSPC') : write(f, ...a)); // disque plein : plus de place pour un nouveau fichier
+            assert.equal(g.remove(dev(2).id).ok, true); assert.deepEqual(kept(), ['Appareil 1', 'Appareil 3']);
+            g.devices.push(dev(4), dev(5), dev(6)); g._saveDevices(); assert.deepEqual(kept(), ['Appareil 1', 'Appareil 3'], 'liste d’avant encore entière');
+            fs.writeFileSync = write; fs.renameSync = () => fail('EPERM');
+            assert.equal(g.remove(dev(1).id).ok, true); assert.deepEqual(kept(), ['Appareil 3', 'Appareil 4', 'Appareil 5', 'Appareil 6']);
+            fs.writeFileSync = () => fail('EBUSY'); g.remove(dev(3).id); assert.equal(kept().length, 4);
+        } finally { fs.writeFileSync = write; fs.renameSync = rename; }
+        await g.close('quit', { keepWasOpen: true }); assert.deepEqual(kept(), ['Appareil 4', 'Appareil 5', 'Appareil 6'], 'réessayé en fermant');
+        assert.deepEqual(fs.readdirSync(path.join(d, 'reseau-local')), ['appareils.json']);
+    });
+
     /* ═════ La salle des jeux ═════ */
     await t('salle des jeux : deux ouvertures en même temps = une seule salle ; fermée pendant l’ouverture, elle ne reste pas ouverte', async () => {
         const salle = new JeuSalle({ appRoot, test: TEST });
@@ -317,6 +354,18 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         assert.equal(seen('9.1.0').asset.name, 'LCNDA-9.1.0-windows-x64.exe');
         for (const v of ['0.9.2', '9.1', '9.1.0.1', '19.1.0']) assert.equal(seen(v).asset, null, v);
         assert.equal(seen('0.9.2').newer, true, 'la nouvelle version est annoncée quand même (page des versions)');
+    });
+
+    await t('mises à jour : fichier neuf tenu un instant par l’antivirus (Windows) = on attend ; tenu pour de bon, ou dossier impossible = une réponse, jamais un téléchargement arrêté à 100 %', async () => {
+        const real = fs.renameSync, d = dir('maj3'), d2 = dir('maj4'), f = path.join(dir('maj5'), 'un-fichier'); fs.writeFileSync(f, ''); let no = 3;
+        const held = () => { throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' }); };
+        try {
+            fs.renameSync = (...a) => (no-- > 0 ? held() : real(...a));
+            assert.equal((await within(U.download({ fetchImpl: github(), release, sys, dir: d }))).ok, true); assert.deepEqual(fs.readdirSync(d), [inst]);
+            fs.renameSync = held;
+            const r = await within(U.download({ fetchImpl: github(), release, sys, dir: d2 }), 40000); assert.equal(r.ok, false); assert.match(r.error, /EPERM/); assert.deepEqual(fs.readdirSync(d2), []);
+        } finally { fs.renameSync = real; }
+        const r = await within(U.download({ fetchImpl: github(), release, sys, dir: path.join(f, 'dossier') })); assert.equal(r.ok, false); assert.match(r.error, /ENOTDIR/);
     });
 
     /* ═════ Les widgets au démarrage de l'ordinateur ═════ */

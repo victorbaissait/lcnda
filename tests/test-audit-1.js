@@ -227,6 +227,54 @@ echo 'ok';`);
             } finally { fs.writeFileSync(stop, ''); await gone; }
         });
 
+        await t('🔁 pendant qu’un autre programme garde la base, un fichier envoyé (lot, retouche, musée, document d’un lieu) attend son tour aussi', async () => {
+            const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'); fs.writeFileSync(path.join(mediaDir, 'envoi.png'), png);
+            val("INSERT INTO media(id,media_type,filename,title) VALUES(910,'image','envoi.png','Photo')"); val("INSERT INTO places(id,name,country) VALUES(910,'Tulle','France')");
+            val("INSERT INTO museum_rooms(id,museum_id,name) VALUES(910,5,'Salle')"); val("INSERT INTO museum_items(id,room_id,title) VALUES(910,910,'Œuvre')");
+            const token = (await mainPost('lot_begin', { count: 5, name: 'Essai' })).json().result.token;
+            const send = (action, fields) => {
+                const b = 'essai' + crypto.randomBytes(8).toString('hex'), part = (h, v) => Buffer.concat([Buffer.from(`--${b}\r\nContent-Disposition: form-data; ${h}\r\n\r\n`), Buffer.from(v), Buffer.from('\r\n')]);
+                const body = Buffer.concat([...Object.entries({ ...fields, csrf: mainCsrf }).map(([k, v]) => part(`name="${k}"`, String(v))), part('name="file"; filename="photo.png"\r\nContent-Type: image/png', png), Buffer.from(`--${b}--\r\n`)]);
+                return main('POST', '/api.php?action=' + action, { body, headers: { origin: server.origin, 'x-csrf-token': mainCsrf, 'content-type': 'multipart/form-data; boundary=' + b } });
+            };
+            const doc = o => ({ data: JSON.stringify({ place_id: '910', fields: { title: 'Monument', text: 'Morts pour la France' }, ...o }) });
+            const calls = { lot_item: { token, mode: 'version', media_id: 910, name: 'photo.png' }, retouch_media: { media_id: 910, mode: 'version', show: 1 }, museum_upload: { target: 'item_image', id: 910 }, so6_import: doc({ kind: 'document' }), so7_import: doc({ kind: 'monument', site: 'monumentsmorts' }) };
+            const stop = path.join(tmp, 'assez-2'); // garde le verrou d'écriture 25 ms, le rend 10 ms, et recommence
+            const other = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`$p = new PDO('sqlite:' . $argv[1]); $p->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $p->exec('PRAGMA busy_timeout=2000'); for ($i = 0; $i < 6000 && !is_file($argv[2]); $i++) { try { $p->exec('BEGIN IMMEDIATE'); $p->exec('PRAGMA application_id=' . ($i % 2)); usleep(25000); $p->exec('COMMIT'); } catch (Throwable $e) {} usleep(10000); clearstatcache(); }`, path.join(dataDir, 'genealogy.sqlite'), stop], { stdio: 'ignore' });
+            const gone = new Promise(r => other.on('exit', r)), bad = {};
+            try { for (const [a, f] of Object.entries(calls)) for (let i = 0; i < 5; i++) { const r = await send(a, f); if (r.status !== 200) (bad[a] = bad[a] || []).push(r.status + ' ' + r.text.slice(0, 120)); } } finally { fs.writeFileSync(stop, ''); await gone; }
+            assert.deepEqual(bad, {});
+        });
+
+        await t('🔎 une recherche en ligne attend le site, une fiche s’enregistre pendant ce temps : la réponse du site est gardée quand même', async () => {
+            const site = path.join(tmp, 'site'), log = path.join(site, 'calls.log'), pipe = () => { fs.rmSync(log, { force: true }); return spawnSync('mkfifo', [log]).status === 0; }; // l'appel au « site » attend tant que personne ne lit ce tuyau
+            fs.mkdirSync(site); if (process.platform === 'win32' || !pipe()) { console.log('  (pas de tuyau nommé ici : sauté)'); return; }
+            fs.rmSync(log); fs.writeFileSync(path.join(site, 'authors.json'), '{"results":{"bindings":[]}}'); fs.writeFileSync(path.join(site, 'show-abc-2.json'), '{}');
+            php(String.raw`require 'lib/bootstrap.php'; $pdo = db(); require_once 'lib/pistes_auto.php'; require_once 'lib/ou_chercher_openarch.php'; pst_schema($pdo); ouc_oa_schema($pdo);
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status) VALUES(920,'Louis','MAZAUD','male','deceased')");
+$pdo->exec("INSERT INTO events(scope,person_id,event_type_id,date_text,year) SELECT 'person',920,id,'1790',1790 FROM event_types WHERE gedcom_tag='BIRT' LIMIT 1");
+$pdo->exec("INSERT INTO pistes(person_id,src,rec_key,score) VALUES(920,'oa','abc:1',60)");
+$q = ['archive' => 'abc', 'identifier' => '1', 'lang' => 'fr']; ksort($q); $pdo->prepare('INSERT INTO ouc_oa_cache(qkey,body,fetched_at) VALUES(?,?,?)')->execute(['records/show.json?' . http_build_query($q), '{}', time()]);`);
+            Object.assign(process.env, { GENEALOGY_TEST: '1', LCNDA_TEST_BNF_DIR: site, LCNDA_TEST_OPENARCH_DIR: site });
+            const other = new PhpServer({ phpPath, appRoot: root, pool: 2, dataDir, mediaDir, sessionDir: path.join(tmp, 'sess-2'), logFile: path.join(tmp, 'php-2.log') });
+            try {
+                fs.mkdirSync(path.join(tmp, 'sess-2')); await other.start(); const j = jar();
+                const ask = async (method, p, o = {}) => { const r = await raw(other.port, method, p, { ...o, headers: { host: `127.0.0.1:${other.port}`, 'x-carnet-secret': other.secret, cookie: j.header(), ...(o.headers || {}) } }); j.take(r); return r; };
+                const token = csrfOf((await ask('GET', '/')).text);
+                const bnf = () => ask('GET', '/api.php?action=adn_livres&person_id=920&fresh=1');
+                const step = async () => { const id = +php(String.raw`require 'lib/bootstrap.php'; $pdo = db(); require_once 'lib/pistes_auto.php'; $pdo->exec("DELETE FROM ouc_oa_cache WHERE qkey LIKE '%identifier=2%'"); echo pst_job_new($pdo, 'pistes', 'x', ['scope' => 'all', 'ids' => [920], 'pos' => 0, 'sources' => ['oa'], 'sub' => ['pid' => 920, 'phase' => 'oa_show', 'todo' => [['abc:1', 60], ['abc:2', 60]]], 'counts' => ['done' => 0, 'found' => 0, 'private' => 0, 'net' => 0, 'cached' => 0, 'errors' => 0]])['id'];`);
+                    return () => ask('POST', '/api.php?action=pistes_step', { body: { id, csrf: token }, headers: { origin: other.origin, 'x-csrf-token': token } }); };
+                assert.equal((await bnf()).status, 200); // la première réponse est gardée ; ensuite « 🔄 redemander »
+                for (const [name, go] of [['BnF', bnf], ['pistes', await step()], ['BnF', bnf], ['pistes', await step()]]) {
+                    assert.ok(pipe()); let ended = false; const r = go().then(x => { ended = true; return x; }); await sleep(name === 'BnF' ? 700 : 1500);
+                    const wait = !ended, note = await mainPost('add_note', { person_id: 3, title: 'Pendant ' + name, body: 'x' });
+                    const fd = fs.openSync(log, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK); await sleep(300); fs.closeSync(fd); const x = await r; // le « site » répond
+                    assert.ok(wait, `${name} : la demande attendait le site (${x.status} ${x.text.slice(0, 200)})`); assert.equal(note.status, 200, note.text); assert.equal(x.status, 200, `${name} : ${x.text.slice(0, 200)}`);
+                    if (name === 'pistes') assert.equal(val("SELECT COUNT(*) FROM ouc_oa_cache WHERE qkey LIKE '%identifier=2%'"), '1', 'la réponse d’Open Archives est gardée');
+                }
+            } finally { for (const k of ['GENEALOGY_TEST', 'LCNDA_TEST_BNF_DIR', 'LCNDA_TEST_OPENARCH_DIR']) delete process.env[k]; await other.stop(); }
+        });
+
         await t('👀 un appareil ou la consultation regarde : un mur résolu reste à annoncer à l’ordinateur, l’avancement d’un recueil n’est pas noté à sa place', async () => {
             val('INSERT INTO families(id,partner1_id,partner2_id) VALUES(50,1,2)'); val('INSERT INTO family_children(family_id,child_id) VALUES(50,3)'); // les deux parents de Pierre sont connus
             assert.equal((await mainPost('mur_save', { person_id: 3, note: 'à chercher' })).status, 200);

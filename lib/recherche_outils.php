@@ -319,11 +319,12 @@ function ro_replace_apply(PDO $pdo, array $data): array
 
 const RO_KIN_RELATIONS = ['ancestors', 'descendants', 'parents', 'grandparents', 'children', 'grandchildren', 'siblings', 'uncles', 'nephews', 'cousins', 'second_cousins', 'spouses'];
 
-function ro_family_maps(PDO $pdo): array
+/** $blood : sans le beau-parent ni la famille d'accueil (h_not_blood), comme les frères, oncles et cousins de la fiche */
+function ro_family_maps(PDO $pdo, bool $blood = false): array
 {
     $parents = []; $children = []; $spouses = [];
-    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id')->fetchAll(PDO::FETCH_NUM) as [$c, $a, $b]) {
-        foreach ([$a, $b] as $par) { if ($par) { $parents[(int) $c][(int) $par] = true; $children[(int) $par][(int) $c] = true; } }
+    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id, fc.relation_to_partner1, fc.relation_to_partner2 FROM family_children fc JOIN families f ON f.id=fc.family_id')->fetchAll(PDO::FETCH_NUM) as [$c, $a, $b, $ra, $rb]) {
+        foreach ([[$a, $ra], [$b, $rb]] as [$par, $rel]) { if ($par && !($blood && h_not_blood($rel))) { $parents[(int) $c][(int) $par] = true; $children[(int) $par][(int) $c] = true; } }
     }
     foreach ($pdo->query('SELECT partner1_id, partner2_id FROM families WHERE partner1_id IS NOT NULL AND partner2_id IS NOT NULL')->fetchAll(PDO::FETCH_NUM) as [$a, $b]) {
         $spouses[(int) $a][(int) $b] = true; $spouses[(int) $b][(int) $a] = true;
@@ -345,7 +346,7 @@ function ro_kin_walk(array $map, array $start, int $max): array
 
 function ro_kin_ids(PDO $pdo, int $pid, string $rel): array
 {
-    [$P, $C, $S] = ro_family_maps($pdo);
+    [$P, $C, $S] = ro_family_maps($pdo, !in_array($rel, ['parents', 'children'], true)); // les parents et les enfants directs : tous, comme sur la fiche
     $up = fn(array $ids, int $n) => array_keys(array_filter(ro_kin_walk($P, $ids, $n), static fn($g) => $g === $n));
     $down = fn(array $ids, int $n) => array_keys(array_filter(ro_kin_walk($C, $ids, $n), static fn($g) => $g === $n));
     $siblingsOf = function (array $ids) use ($P, $C): array { $out = []; foreach ($ids as $id) { foreach (array_keys($P[$id] ?? []) as $par) { foreach (array_keys($C[$par] ?? []) as $sib) { if ($sib !== $id) { $out[$sib] = true; } } } } return array_keys(array_diff_key($out, array_flip($ids))); };

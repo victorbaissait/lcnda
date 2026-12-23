@@ -9,6 +9,8 @@
  *    art. 752) ; 2. père et mère + frères et sœurs et leurs descendants (art. 736 à 738-1, représentation art. 752-2) ;
  *    3. autres ascendants (fente art. 747-748, le plus proche dans chaque branche) ; 4. collatéraux ordinaires jusqu'au
  *    6e degré (art. 745, fente art. 749-750, pas de représentation) ;
+ *    2e ordre, une seule souche (un seul frère, mort avant) : pas de représentation non plus, ses descendants viennent de leur
+ *    chef et le plus proche exclut les autres (art. 744 ; Cass. 1re civ., 14 mars 2018, n° 17-14.583 et 3 oct. 2019, n° 18-18.736) ;
  *  - frères et sœurs germains, consanguins et utérins : parts égales depuis la loi du 3 décembre 2001 (en vigueur le
  *    1er juillet 2002) — l'ancien partage par lignes (ancien art. 752) n'existe plus ;
  *  - partage par souche puis par tête (art. 753) ; on représente le prédécédé, le renonçant (depuis le 1er janvier 2007,
@@ -155,6 +157,15 @@
         return {G, t, dead, D, ov, deathDate, flags, legalParents, legalKids, baseTiming, partnersOf};
     }
 
+    /** une seule souche en ligne collatérale, son auteur mort ou renonçant : ses descendants viennent de leur chef, le plus proche en degré exclut les autres, par tête */
+    function ownRight(top, share, out) {
+        const leaves = [], walk = n => { n.own = true; n.share = ZERO; if (n.kind === 'heir') leaves.push(n); else { if (n.kind === 'souche') { n.kind = 'out'; n.reason = 'norepr'; } n.kids.forEach(walk); } };
+        walk(top);
+        const deg = Math.min(...leaves.map(n => n.deg)), near = leaves.filter(n => n.deg === deg);
+        leaves.forEach(n => { if (n.deg !== deg) { n.kind = 'out'; n.reason = 'farther'; } });
+        near.forEach(n => { n.share = div(share, near.length); out.push({id: n.id, share: n.share, role: 'heir', via: 'chef'}); });
+    }
+
     const HEIR = new Set(['surv', 'post', 'abs']);
     const REPR = new Set(['pre', 'ren', 'ind']);
 
@@ -245,10 +256,12 @@
                 pAlive.forEach(p => parentRow(p, F(1, 4), '738'));
                 const rest = sub(ONE, F(pAlive.length, 4));
                 const out = [];
-                sibsCome.forEach(s => spread(s.node, div(rest, sibsCome.length), out, meta(2)));
+                const lone = sibsCome.length === 1 && sibsCome[0].node.kind === 'souche'; // un seul frère (ou une seule sœur) à représenter
+                if (lone) ownRight(sibsCome[0].node, rest, out); else sibsCome.forEach(s => spread(s.node, div(rest, sibsCome.length), out, meta(2)));
                 shares.push(...out);
                 notes.push(pAlive.length === 2 ? t('Le père et la mère ont chacun un quart, les frères et sœurs (ou leurs descendants) la moitié (art. 738).') : pAlive.length === 1 ? t('Le parent survivant a un quart, les frères et sœurs (ou leurs descendants) trois quarts (art. 738).') : t('Père et mère décédés : les frères et sœurs ou leurs descendants prennent tout (art. 737).'));
-                notes.push(t('Frères et sœurs germains, consanguins ou utérins : parts égales, par souche (art. 744, 752-2, 753 ; loi du 3 décembre 2001).'));
+                notes.push(lone ? t('Un seul frère (ou une seule sœur), mort avant ou renonçant : pas de représentation avec une seule souche. Ses descendants héritent de leur propre chef, à parts égales ; le plus proche en degré exclut les autres (art. 744 ; Cour de cassation, 1re chambre civile, 14 mars 2018, n° 17-14.583).')
+                    : t('Frères et sœurs germains, consanguins ou utérins : parts égales, par souche (art. 744, 752-2, 753 ; loi du 3 décembre 2001).'));
             } else if (pAlive.length === 2) {
                 pAlive.forEach(p => parentRow(p, F(1, 2), '736')); notes.push(t('Sans descendant ni frère ni sœur : le père et la mère ont chacun la moitié (art. 736).'));
             } else {
@@ -461,8 +474,8 @@
         res.shares.filter(s => s.role === 'parent').forEach(s => push(s.id, {role: 'parent', via: 'chef', depth: 0, art: s.art}));
         const walk = (node, depth, parent) => {
             const role = node.kind === 'heir' ? 'heir' : node.kind === 'souche' ? 'souche' : 'out';
-            push(node.id, {role, via: depth > 0 ? 'repr' : 'chef', depth, parent, share: node.share || ZERO, reason: node.reason || ''});
-            if (node.kind === 'souche') node.kids.forEach(k => walk(k, depth + 1, node.id));
+            push(node.id, {role, via: depth > 0 && !node.own ? 'repr' : 'chef', depth, parent, share: node.share || ZERO, reason: node.reason || ''});
+            if (node.kind === 'souche' || node.own) node.kids.forEach(k => walk(k, depth + 1, node.id));
         };
         (res.tree?.nodes || []).forEach(n => walk(n, 0, null));
         // 738-1, 3e et 4e ordres : les héritiers de chaque branche

@@ -54,7 +54,7 @@
         return {sources: (Array.isArray(c.sources) ? c.sources : []).filter(s => s && typeof s === 'object').slice(0, 24).map((s, i) => ({...s, id: str(s.id, 40) || 's' + (i + 1), type: ['tree', 'list', 'ask', 'table', 'diagram'].includes(s.type) ? s.type : 'table', label: str(s.label, 120), meta: obj(s.meta)})),
             show: c.show === 'split' ? 'split' : 'one', dir: ['row', 'col'].includes(c.dir) ? c.dir : '', calc: CALCS.includes(c.calc) ? c.calc : (o.cumul && !o.course ? 'cumul' : 'n'),
             window: clamp(num(c.window) || 10, 1, 200), gap: GAPS.includes(c.gap) ? c.gap : 'smooth', top: clamp(Math.round(num(c.top) || num(o.top) || 10), 1, 60),
-            order: c.order === 'fixed' ? 'fixed' : 'rank', merge: !!c.merge, colorBy: c.colorBy === 'src' ? 'src' : 'key', from: yearOf(c.from), to: yearOf(c.to), hide: Array.isArray(c.hide) ? c.hide.map(x => str(x, 160)) : []};
+            order: c.order === 'fixed' ? 'fixed' : 'rank', merge: !!c.merge && spec?.kind !== 'bubblemove', colorBy: c.colorBy === 'src' && spec?.kind !== 'bubblemove' ? 'src' : 'key', from: yearOf(c.from), to: yearOf(c.to), hide: Array.isArray(c.hide) ? c.hide.map(x => str(x, 160)) : []};
     }
     const EASE = {none: 'none', linear: 'none', in: 'in', out: 'out', both: 'both', inout: 'both', smooth: 'both'}, OVER = ['slide', 'snap', 'slow'];
     function motionOf(m) {
@@ -102,14 +102,15 @@
     const hash = rows => { let h = rows.length, g = 5381; const f = v => { const t = String(v ?? ''), n = Math.min(t.length, 200); for (let i = 0; i < n; i++) { const c = t.charCodeAt(i); h = (h * 31 + c) | 0; g = (Math.imul(g, 33) ^ c) | 0; } h = (h * 31 + 7) | 0; g = (Math.imul(g, 33) ^ t.length) | 0; }; for (const r of rows) if (r) { f(r.name); f(r.year); f(r.value); f(r.color); f(r.src); f(r.img); f(r.group); f(r.lat); f(r.x); f(r.y); f(r.size); f(r.rest); } return `${rows.length}.${h}.${g}`; };
     /** build(spec) → la table (gardée tant que les lignes et les réglages ne changent pas) */
     function build(spec) {
-        const rows = Array.isArray(spec?.rows) ? spec.rows : [], C = courseOf(spec), id = JSON.stringify([C, obj(spec?.o).course, spec?.o?.unit, spec?.o?.palette, spec?.o?.pp?.hl ? 0 : spec?.o?.colors]) + hash(rows);
+        const rows = Array.isArray(spec?.rows) ? spec.rows : [], C = courseOf(spec), id = JSON.stringify([C, spec?.kind === 'bubblemove', obj(spec?.o).course, spec?.o?.unit, spec?.o?.palette, spec?.o?.pp?.hl ? 0 : spec?.o?.colors]) + hash(rows);
         const hit = mem.get(id); if (hit) { mem.delete(id); mem.set(id, hit); return hit; }
         const t = build0(spec, rows, C); mem.set(id, t); if (mem.size > 12) mem.delete(mem.keys().next().value); return t;
     }
     function build0(spec, rows, C) {
-        const by = new Map(), srcs = new Map(C.sources.map(s => [s.id, s])), used = new Set();
+        const by = new Map(), srcs = new Map(C.sources.map(s => [s.id, s])), used = new Set(), bub = spec?.kind === 'bubblemove';
         rows.forEach(r => {
-            if (!r || typeof r !== 'object') return; const name = str(r.name ?? r.label, 120), y = yearOf(r.year), v = num(r.value ?? r.size); if (!name || y === null || !Number.isFinite(v)) return;
+            if (!r || typeof r !== 'object') return; const name = str(r.name ?? r.label, 120), y = yearOf(r.year); let v = num(r.value ?? r.size); if (bub && !Number.isFinite(v) && Number.isFinite(num(r.x)) && Number.isFinite(num(r.y))) v = 1; // une bulle sans taille : toutes pareilles
+            if (!name || y === null || !Number.isFinite(v)) return;
             const src = str(r.src, 40), key = (C.merge ? '' : src) + SEP + name; used.add(src);
             let e = by.get(key); if (!e) by.set(key, e = {key, name, label: name, src, i: by.size, color: '', img: '', group: '', rest: false, m: new Map()});
             e.m.set(y, (e.m.get(y) || 0) + v); if (!e.color) e.color = str(r.color, 40); if (!e.img) e.img = str(r.img, 200000); if (!e.group) e.group = str(r.group, 80); if (r.rest) e.rest = true;
@@ -128,18 +129,22 @@
         const noPop = C.calc === 'per100' ? [...new Set(series.filter(s => !pops.has(s.src) && !(srcs.get(s.src)?.popOf || num(srcs.get(s.src)?.pop) > 0)).map(s => srcs.get(s.src)?.label || s.src))] : [];
         const out = series.map(s => ({...s, raw: s.pts, pts: calcPts(s, C, ctx)})).filter(s => s.pts.length && !s.rest && !C.hide.includes(s.label) && !(C.calc === 'per100' && pops.has(s.src)));
         // le même nom dans deux données : on dit laquelle
-        const seen = new Map(); out.forEach(s => seen.set(s.name, (seen.get(s.name) || 0) + 1)); out.forEach(s => { if (seen.get(s.name) > 1) { const l = srcs.get(s.src)?.label; if (l) s.label = `${s.name} (${l})`; } });
+        const seen = new Map(); out.forEach(s => seen.set(s.name, (seen.get(s.name) || 0) + 1)); out.forEach(s => { if (!bub && seen.get(s.name) > 1) { const l = srcs.get(s.src)?.label; if (l) s.label = `${s.name} (${l})`; } });
         out.forEach((s, i) => { s.i = i; s.max = s.pts.reduce((a, p) => Math.max(a, p[1]), 0); if (C.colorBy === 'src') s.color = str(srcs.get(s.src)?.color, 40) || s.color; });
         // la couleur : la sienne, sinon la palette dans l'ordre des plus grands (les premiers ne se ressemblent pas) ; l'image : celle de la ligne, sinon celle choisie pour ce nom
         const O = obj(spec?.o), PALS = ext.diagramRender?.PALETTES || {}, mine = !O.pp?.hl && Array.isArray(O.colors) ? O.colors.filter(c => /^#[0-9a-f]{3,8}$/i.test(String(c))) : [], pal = mine.length ? mine : PALS[O.palette] || PALS.vive || ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f'];
-        const imgs = obj(obj(O.course).imgs), cols = obj(obj(O.course).cols); [...out].sort((a, b) => b.max - a.max || a.i - b.i).forEach((s, k) => { if (C.colorBy !== 'src' && /^#[0-9a-f]{6}$/i.test(String(cols[s.name] || ''))) s.color = cols[s.name]; if (!/^#[0-9a-f]{3,8}$/i.test(s.color)) s.color = pal[k % pal.length]; if (!s.img && typeof imgs[s.name] === 'string') s.img = imgs[s.name]; });
+        // des bulles faites de plusieurs données : le premier est celui de la taille (sinon celui de la hauteur), jamais un mélange d'unités ; une couleur par nom
+        const ax = obj(obj(O.course).axes), ids = [...new Set(out.map(s => s.src))], lead = bub && ids.length > 1 ? [ax.size === '' ? null : ax.size ?? ids[2], ax.y ?? ids[1], ids[0]].find(x => ids.includes(x)) : undefined;
+        const big = [...out].sort((a, b) => b.max - a.max || a.i - b.i), rankOf = new Map(); if (lead !== undefined) [...big.filter(s => s.src === lead), ...out].forEach(s => { if (!rankOf.has(s.name)) rankOf.set(s.name, rankOf.size); });
+        const imgs = obj(obj(O.course).imgs), cols = obj(obj(O.course).cols); big.forEach((s, k0) => { const k = rankOf.get(s.name) ?? k0; if (C.colorBy !== 'src' && /^#[0-9a-f]{6}$/i.test(String(cols[s.name] || ''))) s.color = cols[s.name]; s.own = /^#[0-9a-f]{3,8}$/i.test(s.color) ? s.color : ''; if (!s.own) s.color = pal[k % pal.length]; if (!s.img && typeof imgs[s.name] === 'string') s.img = imgs[s.name]; });
         const ys = knots(out), from = C.from ?? (ys.length ? ys[0] : NaN), to = C.to ?? (ys.length ? ys[ys.length - 1] : NaN);
         const units = [...new Set(C.sources.map(s => str(s.meta.unit, 60)).filter(Boolean))], u0 = str(spec?.o?.unit, 60) || (units.length === 1 ? units[0] : '');
         const unit = {pct: '%', per100: T('pour 100 habitants'), base100: T('base 100')}[C.calc] || u0;
         const table = {series: out, from, to: to > from ? to : from, years: ys.filter(y => y >= from - EPS && y <= to + EPS), step, unit, unit0: u0, calc: C.calc, gap: C.gap, top: C.top, order: C.order, window: C.window, noPop, rest: C.calc === 'pct' || C.calc === 'n' || C.calc === 'cumul' ? series.filter(s => s.rest).map(s => ({...s, raw: s.pts, pts: calcPts(s, C, ctx)})) : [], own: many && used.size > 1,
             max: out.reduce((a, s) => Math.max(a, s.max), 0), sources: C.sources, cfg: C, holes: out.some(s => s.pts.some((p, i) => i && p[0] - s.pts[i - 1][0] > step * 1.5))};
+        if (lead !== undefined) table.ranked = out.filter(s => s.src === lead);
         if (C.order === 'fixed') [...out].sort((a, b) => b.max - a.max || a.i - b.i).slice(0, C.top).sort((a, b) => a.i - b.i).forEach((s, k) => { s.fixed = k; });
-        table.split = C.show === 'split' && used.size > 1 ? [...used].filter(u => out.some(s => s.src === u)).slice(0, MAX_SPLIT).map(u => { const l = out.filter(s => s.src === u).map(s => ({...s, label: s.name})), S = srcs.get(u), t2 = {...table, series: l, rest: table.rest.filter(s => s.src === u), max: l.reduce((a, s) => Math.max(a, s.max), 0), label: S?.label || '', src: u, unit: table.calc === 'n' || table.calc === 'cumul' || table.calc === 'avg' ? str(S?.meta?.unit, 60) || u0 : unit, split: null};
+        table.split = C.show === 'split' && used.size > 1 ? [...used].filter(u => out.some(s => s.src === u)).slice(0, MAX_SPLIT).map(u => { const l = out.filter(s => s.src === u).map(s => ({...s, label: s.name})), S = srcs.get(u), t2 = {...table, series: l, rest: table.rest.filter(s => s.src === u), max: l.reduce((a, s) => Math.max(a, s.max), 0), label: S?.label || '', src: u, unit: table.calc === 'n' || table.calc === 'cumul' || table.calc === 'avg' ? str(S?.meta?.unit, 60) || u0 : unit, split: null, ranked: null};
             if (C.order === 'fixed') { t2.series = l.map(s => ({...s, fixed: undefined})); [...t2.series].sort((a, b) => b.max - a.max || a.i - b.i).slice(0, C.top).sort((a, b) => a.i - b.i).forEach((s, k) => { s.fixed = k; }); } return t2; }) : null;
         table.splitMore = C.show === 'split' ? Math.max(0, used.size - MAX_SPLIT) : 0;
         return table;
@@ -162,7 +167,7 @@
     function tOf(table, year, motion) { const m = motionOf(motion); if (!(table.to > table.from) || year <= table.from) return 0; let a = 0, b = m.dur / (m.dur + m.hold); if (year >= table.to) return b; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (yearAt(table, c, m) < year) a = c; else b = c; } return (a + b) / 2; }
 
     /* ═════════ L'instant : valeurs, rangs qui glissent, premier ═════════ */
-    const order = (table, y) => table.series.map(s => ({s, r: valueAt(s.pts, y, table.gap, table.step)})).filter(x => x.r && (x.r.v > 0 || x.s.fixed !== undefined)).sort((p, q) => q.r.v - p.r.v || p.s.i - q.s.i);
+    const order = (table, y) => (table.ranked || table.series).map(s => ({s, r: valueAt(s.pts, y, table.gap, table.step)})).filter(x => x.r && (x.r.v > 0 || x.s.fixed !== undefined)).sort((p, q) => q.r.v - p.r.v || p.s.i - q.s.i);
     function atYear(table, y, motion) {
         const m = motionOf(motion), top = table.top; y = clamp(num(y), table.from, table.to);
         const now = order(table, y); let rows;
@@ -175,7 +180,7 @@
             rows = [...acc.values()].map(e => ({s: e.x.s, r: e.x.r, rank: e.w ? e.sum / e.w : e.k, k: e.k, going: e.d > 0 ? 'out' : 'in'})).map(e => ({...e, alpha: clamp(top - e.rank, 0, 1)})).filter(e => e.alpha > .001).sort((p, q) => p.rank - q.rank || p.k - q.k);
         }
         const out = rows.map(({s, r, rank, alpha, going}) => ({key: s.key, name: s.name, label: s.label, src: s.src, group: s.group, value: r.v, rank, alpha, ...(going ? {going} : {}), color: s.color, img: s.img, i: s.i, computed: !!r.computed, missing: !!r.missing, none: !!r.none, lat: s.lat, lon: s.lon}));
-        let leader = null; if (now.length) { const L = now[0]; leader = {key: L.s.key, label: L.s.label, value: L.r.v, color: L.s.color, img: L.s.img, i: L.s.i, computed: L.r.computed, since: leaderSince(table, y)}; }
+        let leader = null; if (now.length && !table.split) { /* un dessin par donnée : chacun a son premier, il n'y en a pas un pour tous */ const L = now[0]; leader = {key: L.s.key, label: L.s.label, value: L.r.v, color: L.s.color, img: L.s.img, i: L.s.i, computed: L.r.computed, since: leaderSince(table, y)}; }
         const span = (table.to - table.from) / m.dur * 3; // une bulle reste trois secondes à l'écran
         const bubbles = m.bubbles.map(b => ({...b, at: yearOf(b.at), text: str(b.text, 300)})).filter(b => b.at !== null && b.text && y >= b.at - EPS && y <= b.at + span + EPS).map(b => ({...b, alpha: clamp(Math.min((y - b.at) / (span * .12) + .15, (b.at + span - y) / (span * .15) + .05), 0, 1)}));
         return {year: y, rows: out, leader, bubbles, computed: out.some(r => r.computed), missing: out.some(r => r.missing && !r.none)};
@@ -186,8 +191,9 @@
     const oMem = new WeakMap();
     function overtakes(table) {
         if (oMem.has(table)) return oMem.get(table);
+        if (table.split) { const l = table.split.flatMap(overtakes).sort((a, b) => a.year - b.year); oMem.set(table, l); return l; } // un dessin par donnée : les passages en tête de chacun
         const out = [], ys = table.years.length ? [...new Set([table.from, ...table.years, table.to])].sort((a, b) => a - b) : [];
-        const head = y => { let b = null; for (const s of table.series) { const r = valueAt(s.pts, y, table.gap, table.step); if (r && r.v > 0 && (!b || r.v > b.v)) b = {s, v: r.v}; } return b; };
+        const head = y => { let b = null; for (const s of table.ranked || table.series) { const r = valueAt(s.pts, y, table.gap, table.step); if (r && r.v > 0 && (!b || r.v > b.v)) b = {s, v: r.v}; } return b; };
         const push = (y, h, p) => out.push({year: r2(y), key: h.s.key, label: h.s.label, color: h.s.color, value: h.v, prev: p?.s.key || '', prevLabel: p?.s.label || ''});
         const dig = (a, ha, b, hb, d) => { // entre deux années : où le premier change (par moitiés)
             if ((ha?.s || null) === (hb?.s || null)) return; if (d <= 0 || b - a < .02) { if (hb) push(b, hb, ha); return; }
@@ -275,7 +281,7 @@
         const s = {...spec, o: {...obj(spec?.o), time: undefined, __ae: 1, __year: y, __course: {t: clamp(num(t), 0, 1), year: y, format, live: true, noYear: !!ext.courseMouvement}}}; if (transparent) s.o.bg = 'transparent';
         if (!R?.svg) { const st = atYear(tb, y, m), W = F?.[0] || 900, H = F?.[1] || 500, k = (H - 60) / Math.max(1, tb.top), e = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
             return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${st.rows.map(r => `<rect x="160" y="${r2(30 + r.rank * k)}" width="${r2(r.value / (tb.max || 1) * (W - 260))}" height="${r2(k * .7)}" fill="${e(r.color || '#4e79a7')}"/><text x="150" y="${r2(30 + r.rank * k + k * .4)}" text-anchor="end">${e(r.label)}</text>`).join('')}</svg>`; }
-        if (!F) return R.svg(s, width || undefined);
+        if (!F) return ext.courseDraw?.natural ? ext.courseDraw.natural(s, width) : R.svg(s, width || undefined);
         return ext.courseDraw?.fit ? ext.courseDraw.fit(s, F, width) : R.svg({...s, o: {...s.o, width: F[0]}}, F[0]);
     }
 

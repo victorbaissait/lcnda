@@ -112,7 +112,7 @@
     }
     J().register({
         key: 'cartons', short: 'Pousse-cartons', icon: '📦', label: '📦 Pousse-cartons des archives', title: 'Pousse-cartons des archives', eyebrow: 'POUSSE-CARTONS',
-        desc: C3() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 6 019 salles spéciales + 5 252 réserves en mouvement, du plus simple au plus rusé.' : C2() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 6 019 salles spéciales, du plus simple au plus rusé.' : 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux, du plus simple au plus rusé.',
+        desc: C3() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 6 348 salles spéciales + 5 492 réserves en mouvement, du plus simple au plus rusé.' : C2() ? 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux + 6 348 salles spéciales, du plus simple au plus rusé.' : 'Pousse les cartons d’archives sur leurs emplacements, sans les coincer : 560 niveaux, du plus simple au plus rusé.',
         rulesHint: 'Flèches ou glisser du doigt ; on pousse un carton à la fois. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Le rangement du grenier', fieldsTitle: 'Les niveaux',
         scope: false, players: {min: 1, max: 1, def: 1},

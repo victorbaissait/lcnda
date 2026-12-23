@@ -28,9 +28,9 @@ return [
     'near' => ['nb', 'sv'],
     'markers' => 'hvornar hvem hvad hvilke hvilken hvilket hvor hvordan hvorfor af og ikke uden mellem efter blev havde fik jeg mig sig fodt giftede levede dode oplevede faldt faldne foraeldre forfaedre soskende bornene maend kvinder'
         . ' aeldste laengst yngst yngste hyppigste almindelige verdenskrig erhverv slaegt slaegten slaegtstrae slaegtstraeet stamtrae stamtraeet databasen efternavn efternavnet fornavn fornavne navnet stadig oftest flest mange nogen nogle noget gennemsnit gennemsnitsalder gennemsnitsalderen gennemsnitlig gennemsnitlige gennemsnitligt middellevetid tallet datoer umulige urimelige modstridende'
-        . ' faetter faetre kusine kusiner onkler tanter farbror morbror faster fastre moster mostre farfar morfar farmor mormor bedsteforaeldre nevoer niecer svogre svigerinder ugift ugifte bornlos bornlose barnlos barnlose arbejdede lavede boede hedder hed ved fortael vis mangler dodsdato mistede',
+        . ' faetter faetre kusine kusiner onkler tanter farbror morbror faster fastre moster mostre farfar morfar farmor mormor bedsteforaeldre nevoer niecer svogre svigerinder ugift ugifte bornlos bornlose barnlos barnlose arbejdede lavede boede hedder hed ved fortael vis mangler dodsdato mistede udenfor frankrig',
 
-    'detect' => ['/(?<![\p{L}])børn(?![\p{L}])/iu' => 2, '/(?<![\p{L}])før(?![\p{L}])/iu' => 1], // avec leur ø : sans accents, « born » et « for » sont anglais
+    'detect' => ['/(?<![\p{L}])i\s+familie\s+med(?![\p{L}])/iu' => 2, '/(?<![\p{L}])min\s+\p{L}+s\s+mand(?![\p{L}])/iu' => 1, '/(?<![\p{L}])(?:min|mit|mine)\s+(?:\p{L}{0,12})(?:far|mor|bror|søster|moster|faster|søn|datter|fætter|kusine|onkel|tante|kone|hustru|mand|forældre|søskende|brødre|søstre|børn|sønner|døtre|fætre|kusiner)s\s+\p{L}/iu' => 2, '/(?<![\p{L}])børn(?![\p{L}])/iu' => 2, '/(?<![\p{L}])før(?![\p{L}])/iu' => 1], // avec leur ø : sans accents, « born » et « for » sont anglais
 
     /* ═════ les tournures, des plus précises aux plus courtes ═════ */
     'rules' => static function (string $Y, string $N, string $months): array {
@@ -40,13 +40,15 @@ return [
         $X = '(\x{E000}.(?: \x{E000}.){0,4})'; // un nom de la base
         $W = '(?:der |som )?'; // « … der blev gift »
         $year = '(1\d{3}|20\d{2})'; // une année écrite seule
+        $L = '(?= (?:i|pa|fra|ved) \x{E000})'; // « … i Lille »
         $B = 'b(?:orn|arn)'; // børn, et « barn » (au pluriel, en norvégien : à égalité, la question est lue en danois)
         $R = [
             // un âge ou une date déjà lus juste après (« blev over 90 år »)
             [$W . '(?:blev|levede|naede|har levet|er blevet)(?: (?:til|i))?(?=\s+\x{E001})', 'mort'],
             [$W . '(?:var|er)\s+(\x{E001}.)\s+(?:da (?:han|hun|de) (?:blev gift|giftede sig|blev viet)|ved (?:vielsen|brylluppet|giftermalet))', 'marié $1'], [$W . '(?:var|er)\s+(\x{E001}.)\s+(?:da (?:han|hun|de) dode|ved (?:sin )?dod(?:en)?)', 'mort $1'],
-            [$W . '(?:dode|er dod) (?:inden|for) (?:han|hun|de) (?:fyldte|blev|var) ' . $N . '(?: ar)?', 'mort avant $1 ans'], [$W . '(?:blev gift|giftede sig) (?:inden|for) (?:han|hun|de) (?:fyldte|blev|var) ' . $N . '(?: ar)?', 'marié avant $1 ans'],
+            [$W . '(?:dode|er dod),? (?:inden|for) (?:han|hun|de) (?:fyldte|blev|var) ' . $N . '(?: ar)?', 'mort avant $1 ans'], [$W . '(?:blev gift|giftede sig),? (?:inden|for) (?:han|hun|de) (?:fyldte|blev|var) ' . $N . '(?: ar)?', 'marié avant $1 ans'],
             [$W . '(?:blev|er blevet) (?:over )?100 ar(?: gam(?:mel|le))?|hundredarige?', 'centenaires'],
+            ['(?:(?:i|under) )?ar (1[0-4]|[1-9])(?! ar(?![\p{L}]))', "en l'an $1"], // « år III » : le calendrier républicain (« prepare » a mis le chiffre)
             // « le même jour que moi », le lien
             ['(?:(?:hvem|hvilke) )?(?:(?:er|blev|har) )?(?:fodt |fodselsdag )?(?:pa )?(?:(?:den|praecis|nojagtig) )?samme (?:dag|fodselsdag|dato)(?: og maned)? som (?:mig|jeg|min)(?: (?:er )?fodt)?|(?:(?:hvem|hvilke) )?deler (?:min )?fodselsdag(?: med mig)?', 'qui est né le même jour que moi'],
             ['(?:(?:hvordan|pa hvilken made) )?er (?:jeg|vi) (?:i familie|i slaegt|beslaegtede?t?|relateret|forbundet) (?:med|til)', 'mon lien avec'],
@@ -61,7 +63,8 @@ return [
             ['(?:hvad|hvilke|hvilket) (?:hedder|hed|kaldes|kaldtes|(?:er|var) navne(?:t|ne) pa)', 'quels sont'], ['(?:kan|kunne|vil) du (?:vise|liste|finde|give|sige|fortaelle)(?: mig| os)?(?: en liste (?:over|med))?|(?:vis|giv|find|sig)(?: mig| os)(?: en liste (?:over|med))?|ved du(?: om)?|jeg (?:vil(?: gerne)?|vil godt) (?:vide|se)|(?:en )?liste (?:over|med)', ''],
             ['(?:i|fra|inden for) (?:(?:min|mit|mine|hele|vores|denne|dette) )?' . $T, ''],
             // les moyennes (avant « ved døden », « blev gift »)
-            [$M . ' (?:ved|nar|da) (?:(?:fodslen af )?(?:det |deres |sit )?forste barn|(?:det )?forste barns fodsel|(?:de|man|hun|han) fik (?:deres |sit |det )?forste barn)|' . $M . ' for forstegangsforaeldre', 'âge moyen au premier enfant'],
+            ['(?:i hvilken alder|hvor gam(?:mel|le)) (?:giftede (?:man|folk|de) sig|blev (?:man|folk|de) gifte?|var (?:man|folk|de),? (?:da|nar) (?:man|de) (?:giftede sig|blev gifte?))|hvornar giftede (?:man|folk) sig', 'âge moyen au mariage'], ['i hvilken alder dode (?:man|folk|de)|hvor laenge levede (?:man|folk)', 'âge moyen au décès'],
+            [$M . ' (?:ved|nar|da) (?:(?:fodslen af )?(?:det |deres |sit )?forste barn|(?:det )?forste barn(?:et)?s fodsel|(?:de|man|hun|han) fik (?:deres |sit |det )?forste barn)|' . $M . ' for forstegangsforaeldre', 'âge moyen au premier enfant'],
             [$M . ' (?:ved|for|nar|da) (?:det )?(?:forste )?(?:vielsen?|brylluppet|bryllup|giftermalet|giftermal|aegteskabet|aegteskab|(?:de|man|folk) (?:blev gift|giftede sig))', 'âge moyen au mariage'],
             [$M . ' (?:ved|for) (?:deres |sin )?(?:doden|dod|dodsfaldet|dodsfald)|middellevetiden?|(?:gennemsnitlige? )?(?:levealderen?|dodsalderen?|levetiden?)|hvor gamle blev (?:man|folk|de)(?: i gennemsnit)?', 'âge moyen au décès'],
             [$M, 'âge moyen'], ['medianalderen?', 'âge médian'], ['i gennemsnit|gennemsnitligt', 'en moyenne'], ['gennemsnitlige?|gennemsnittet', 'moyen'],
@@ -81,7 +84,7 @@ return [
             ['(?:(?:den|de) )?(?:aller)?aeldste (?:person|personer|menneske|mennesker|slaegtning|slaegtninge)|(?:den )?(?:aller)?aeldste?(?! i )', 'le plus vieux'],
             ['(?:de |den |det )?(?:(?:aller)?(?:hyppigste?|almindeligste?|populaereste?)|(?:aller)?mest (?:almindelige?|udbredte?|brugte?|anvendte?|populaere?)|oftest forekommende)', 'les plus fréquents'],
             // l'âge d'une personne
-            ['hvor gam(?:mel|le) ville', 'quel âge aurait'], ['hvor gam(?:mel|le) (?:var|er|blev|naede)|i hvilken alder|hvilken alder (?:havde|naede|var|blev)|alder(?:en)? (?:af|for|pa)', 'quel âge avait'], ['hvor laenge levede', 'combien de temps a vécu'],
+            ['hvor gam(?:mel|le) (?:ville|er)', 'quel âge aurait'], ['hvor gam(?:mel|le) (?:var|blev|naede)|i hvilken alder|hvilken alder (?:havde|naede|var|blev)|alder(?:en)? (?:af|for|pa)', 'quel âge avait'], ['hvor (?:laenge levede|mange ar (?:levede|blev))', 'combien de temps a vécu'],
             ['(?:da|nar) (?:han|hun|de) (?:blev gift|giftede sig|blev viet)|ved (?:sit |sin |deres |hans |hendes )?(?:forste )?(?:brylluppet|bryllup|vielsen|vielse|giftermalet|giftermal|aegteskab)', 'à son mariage'],
             ['(?:da|nar) (?:han|hun|de) (?:dode|gik bort)|ved (?:sin |deres |hans |hendes )?(?:doden|dod|dodsfaldet|dodsfald)', 'à sa mort'],
             // les comptes
@@ -90,7 +93,11 @@ return [
             ['hvor mange|antallet af|antal', 'combien de'],
             // les guerres, la Révolution, l'épidémie
             [$W . '(?:har |havde )?(?:oplev(?:ede|et|er)|gennemlev(?:ede|et)|deltog i|kaempede i|var med i)', 'a connu'],
-            ['(?:den )?(?:forste verdenskrig|1\. ?verdenskrig|store krig)|1914-1918', 'la grande guerre'], ['(?:den )?(?:anden verdenskrig|2\. ?verdenskrig)|1939-1945', 'la seconde guerre mondiale'],
+            // « døde i første verdenskrig » : « en la Grande Guerre » ne veut rien dire en français ; « 1914-1918 » seul reste une période (« født 1914-1918 »)
+            ['(?:levede|var i live) (?:under |mellem |i |arene )?1914(?: ?[-–] ?| og )(?:19)?18', 'vivants pendant la grande guerre'], ['(?:levede|var i live) (?:under |mellem |i |arene )?1939(?: ?[-–] ?| og )(?:19)?45', 'vivants pendant la seconde guerre mondiale'],
+            ['(?:i|under) (?:den )?(?:forste verdenskrig|1\. ?verdenskrig|store krig)', 'pendant la grande guerre'], ['(?:i|under) (?:den )?(?:anden verdenskrig|2\. ?verdenskrig)', 'pendant la seconde guerre mondiale'],
+            ['(?:i|under) (?:(?:den )?(?:fransk-tyske|fransk-preussiske|tysk-franske) krig|krigen (?:i )?1870(?:-1871|-71)?)', 'pendant la guerre de 1870'],
+            ['(?:den )?(?:forste verdenskrig|1\. ?verdenskrig|store krig)', 'la grande guerre'], ['(?:den )?(?:anden verdenskrig|2\. ?verdenskrig)', 'la seconde guerre mondiale'],
             ['(?:den )?(?:fransk-tyske|fransk-preussiske|tysk-franske) krig|krigen (?:i )?1870(?:-1871|-71)?', 'la guerre de 1870'], ['algeriekrigen|algierkrigen|(?:den )?algeriske (?:krig|frihedskrig|uafhaengighedskrig)', "la guerre d'algérie"],
             ['(?:den )?franske revolution|revolutionen', 'la révolution française'], ['(?:det )?forste kejserdomme|napoleonskrigene|napoleonstiden|napoleons tid', 'le premier empire'],
             ['pariserkommunen', 'la commune de paris'], ['(?:den )?spanske syge', 'la grippe espagnole'], ['(?:la )?belle epoque', 'la belle époque'],
@@ -98,6 +105,11 @@ return [
             [$W . '(?:(?:er|blev|har) )?(?:faldt|falden|faldne|faldet)(?: i (?:krig|krigen|kamp|felten|strid))?|' . $W . '(?:dode|dod|omkom|draebt|blev draebt) i (?:en )?krig(?:en)?|krigsdode?|krigsfaldne', 'mort à la guerre'],
             ['(?:dode|dod) under', 'mort pendant'], ['under(?=\s+(?:de[nt]?\s+)?\x{E001})|under(?= (?:de[nt]|krigen|revolutionen))', 'pendant'],
             // ce qui manque
+            [$W . '(?:(?:er|blev|var) )?fodt uden ?for(?= \x{E000})', 'pas né à'], [$W . '(?:er )?dode? uden ?for(?= \x{E000})', 'pas mort à'], [$W . '(?:(?:blev|er|var) )?(?:gifte?|viet|giftede sig) uden ?for(?= \x{E000})', 'pas marié à'], // « født uden for Frankrig »
+            // « der ikke er født i Lille », « døde ikke i Verdun » : la négation devant le participe, comme en français
+            [$W . '(?:ikke (?:(?:er|var|blev|ble) )?fodt|(?:er|var|blev|ble) ikke fodt)' . $L, 'pas né'], [$W . '(?:ikke (?:er )?dode?|er ikke dode?|dode ikke)' . $L, 'pas mort'],
+            [$W . '(?:ikke (?:(?:er|var|blev|ble) )?(?:gifte?|viet)|(?:er|var|blev|ble) ikke (?:gifte?|viet)|ikke giftede sig|giftede sig ikke)' . $L, 'pas marié'],
+            [$W . '(?:ikke (?:(?:er|blev|ble) )?dobt|(?:er|blev|ble) ikke dobt)' . $L, 'pas baptisé'], [$W . '(?:er ikke|ikke er) dode?', 'vivants'],
             [$W . '(?:hvilke )?(?:ikke er|ikke var|er ikke|var ikke|ikke horer til)(?: blandt)? (?:mine |direkte |nogen |nogle )?' . $A . '|ikke-' . $A, 'qui ne sont pas des ancêtres'],
             ['(?:uden|mangler|med ukendt) (?:kendt |nogen |en )?(?:dodsdato|dodsdag|dodsar)|dodsdato(?:en)? (?:mangler|er ukendt)', 'sans date de décès'],
             ['(?:uden|mangler|med ukendt) (?:kendt |nogen |en )?(?:fodselsdato|fodselsdag|fodselsar)|fodselsdato(?:en)? (?:mangler|er ukendt)', 'sans date de naissance'],
@@ -105,7 +117,7 @@ return [
             ['(?:uden (?:kendte )?|mangler (?:kendte )?|med ukendte )foraeldre', 'sans parents connus'], ['(?:uden|mangler) (?:nogen )?(?:kildehenvisninger|kildehenvisning|kildeangivelse|kilder|kilde)', 'sans source'],
             ['(?:uden|mangler) (?:kendt |angivet |noget |et )?(?:erhverv|beskaeftigelse|stilling|fag|arbejde|job|titel)', 'sans profession'],
             [$W . '(?:uden|fik ingen|har ingen|havde ingen|fik aldrig(?: nogen)?|ikke (?:fik|har|havde)(?: nogen)?|(?:fik|har|havde) ikke(?: nogen)?) ' . $B . '|b(?:orn|arn)lose?', 'sans enfant'],
-            [$W . '(?:(?:blev|var|er) aldrig (?:blevet )?gifte?|har aldrig vaeret gifte?|aldrig (?:har vaeret |blev |er blevet |var )?gifte?|giftede sig aldrig|(?:er |var |blev )?ikke gifte?)|ugifte?|ungkarle?|pebersvende?', 'jamais mariés'],
+            [$W . '(?:(?:blev|var|er) aldrig (?:blevet )?gifte?|har aldrig vaeret gifte?|aldrig (?:har vaeret |blev |er blevet |var )?gifte?|giftede sig (?:aldrig|ikke)|(?:er |var |blev )?ikke gifte?)|ugifte?|ungkarle?|pebersvende?', 'jamais mariés'],
             ['gengifte?|giftede sig (?:igen|pa ny|(?:2|flere) gange)|(?:blev )?gifte? (?:igen|pa ny|(?:2|flere) gange)', 'remariés'],
             [$W . '(?:er )?(?:stadig|endnu|fortsat) (?:lever|levende|i live)|' . $W . 'lever (?:stadig|endnu|fortsat|i ?dag)?|(?:nu)?levende|' . $W . '(?:er )?i live', 'vivants'],
             ['(?:er )?(?:dode|dod) for (?:sin |sin egen |deres )?fodsel(?:en)?', 'mort avant sa naissance'], ['(?:er der |hvilke )?(?:nogen |nogle )?(?:umulige|urimelige|modstridende|selvmodsigende|fejlagtige|forkerte) datoer(?:ne)?|fejl i datoer(?:ne)?', 'dates incohérentes'],
@@ -183,7 +195,7 @@ return [
         'mes' => 'min mine vores', 'moi' => 'mig', 'je' => 'jeg', 'leurs' => 'hans hendes deres sin sit sine',
         'femmes' => 'kvinder kvinderne kvinders kvindernes kvinde kvinden kvindelig kvindelige piger pigerne pige', 'hommes' => 'mandlig mandlige drenge drengene dreng', 'personnes' => 'personer personerne folk individer',
         'ancêtres' => 'ane anen aner anerne aners anernes forfader forfaderen forfaedre forfaedrene formoder formodre stamfader', 'descendants' => 'efterkommer efterkommere efterkommerne', 'morts' => 'afdode',
-        'né' => 'fodt fodte', 'baptisé' => 'dobt dobte', 'marié' => 'gift gifte giftede viet viede', 'mort' => 'dod dodt dode afdod omkom', 'inhumé' => 'begravet begravede begravne', 'vivaient' => 'levede boede bor levet boet', 'connu' => 'kendte',
+        'né' => 'fodt fodte', 'baptisé' => 'dobt dobte', 'marié' => 'gift gifte giftede viet viede', 'mort' => 'dod dodt dode afdod omkom', 'inhumé' => 'begravet begravede begravne', 'vivaient' => 'levede levet', 'habitaient' => 'boede bor boet', 'connu' => 'kendte',
         'mariage' => 'vielse vielsen vielser bryllup brylluppet bryllupper giftermal giftermalet aegteskab aegteskabet aegteskaber', 'naissance' => 'fodsel fodslen fodsler fodselsdag', 'décès' => 'dodsfald dodsfaldet doden', 'baptême' => 'dab daben', 'inhumation' => 'begravelse begravelsen begravelser', 'fois' => 'gange gang',
         'date de naissance' => 'fodselsdato fodselsdatoen', 'date de décès' => 'dodsdato dodsdatoen dodsdag', 'date de mariage' => 'vielsesdato bryllupsdato', 'lieux de naissance' => 'fodested fodestedet fodesteder fodestederne', 'lieux de décès' => 'dodssted dodsstedet dodssteder',
         'date' => 'dato datoen', 'année' => 'aret', 'années' => 'arene', 'ans' => 'ar', 'âge' => 'alder alderen', 'mois' => 'maned maneden maneder', 'jours' => 'dage dagene', 'siècle' => 'arhundrede arhundredet', 'aujourd’hui' => 'idag',
@@ -237,14 +249,30 @@ return [
     'article' => 'familien|slægten|slaegten',
     'name_ends' => ['s', "'s"],
     'prepare' => static function (string $q, callable $isName) use ($kin): string {
+        foreach (['14\s*[-–\/]\s*(?:19)?18' => 'første verdenskrig', '39\s*[-–\/]\s*(?:19)?45' => 'anden verdenskrig'] as $y => $w) { // « krigen 14-18 », « 1914-18 »
+            $q = (string) preg_replace(['/(?<![\p{L}])krig(?:et|en)?\s+(?:(?:i|från|fra|åren|årene)\s+)?(?:19)?' . $y . '(?!\d)/iu', '/(?<!\d)(?:19)?' . $y . '\s*-?\s*krig(?:et|en)(?![\p{L}])/iu'], $w, $q);
+        }
+        // « 21/2 1916 », « 21/2-1916 », « den 5/6 », « 21 feb. 1916 », « feb 1916 » ; « år III », « 12 brumaire år III » (calendrier républicain)
+        $mois = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december']; $abr = ['jan' => 0, 'febr' => 1, 'feb' => 1, 'mar' => 2, 'apr' => 3, 'jun' => 5, 'jul' => 6, 'aug' => 7, 'sept' => 8, 'sep' => 8, 'okt' => 9, 'nov' => 10, 'dec' => 11];
+        $q = (string) preg_replace('~(?<![\d/.-])(0?[1-9]|[12]\d|3[01])[/.](0?[1-9]|1[0-2])(?:[/.-]|\s+)(1\d{3}|20\d{2})(?!\d)~u', '$1/$2/$3', $q);
+        $q = (string) preg_replace_callback('~(?<![\d/.-])(0?[1-9]|[12]\d|3[01])(?:/(0?[1-9]|1[0-2])(?![\d/]|[.-]\d)|\.(0?[1-9]|1[0-2])\.(?!\d))~u', static fn(array $m): string => $m[1] . ' ' . $mois[(int) ($m[3] ?? $m[2]) - 1], $q);
+        $q = (string) preg_replace_callback('/(?<!\d)(\d{1,2})\.?\s+(febr|sept|jan|feb|mar|apr|jun|jul|aug|sep|okt|nov|dec)\.?(?![\p{L}])/iu', static fn(array $m): string => $m[1] . ' ' . $mois[$abr[mb_strtolower($m[2])]], $q);
+        $q = (string) preg_replace_callback('/(?<![\p{L}\p{N}])(febr|sept|jan|feb|mar|apr|jun|jul|aug|sep|okt|nov|dec)\.?(?=\s+(?:1\d{3}|20\d{2})(?!\d))/u', static fn(array $m): string => $mois[$abr[$m[1]]], $q);
+        $rep = '(?:vend[ée]miaire|brumaire|frimaire|niv[ôo]se|pluvi[ôo]se|vent[ôo]se|germinal|flor[ée]al|prairial|messidor|thermidor|fructidor)';
+        $q = (string) preg_replace_callback('/(?<![\p{L}])(år|an)\s+(XIV|XI{0,3}|IX|IV|VI{0,3}|I{1,3}|xiv|xi{0,3}|ix|iv|vi{0,3}|i{2,3})(?![\p{L}\p{N}])/u', static fn(array $m): string => $m[1] . ' ' . array_search(strtoupper($m[2]), [1 => 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV'], true), $q);
+        $q = (string) preg_replace(['/(?<!\d)(\d{1,2})\.\s*(?=' . $rep . '(?![\p{L}]))/iu', '/(?<![\p{L}])(' . $rep . ')\s+(?:i\s+)?(?:år|an)\s+(?=\d)/iu'], ['$1 ', '$1 an '], $q);
         // « som 20-årig », « før 20-årsalderen », « tres år », « 12/3-1960 », « krigen i Algeriet », « vores aner »
         $q = (string) preg_replace(['/(?<![\p{L}\p{N}])(\d{1,3})-år(?:ige?|salderen)(?![\p{L}])/iu', '/(?<![\p{L}])tres(?=\s+år)/iu', '/(?<![\d\/.-])(\d{1,2})(?:[.\/]|-)(\d{1,2})(?:[.\/]|-)(1\d{3}|20\d{2})(?!\d)/', '/krigen\s+i\s+Algeriet/iu', '/(?<!\d)(\d{1,2})\.\s*(?=(?:mars|mai)(?![\p{L}]))/iu'], ['$1 år', '60', '$1/$2/$3', 'algeriekrigen', '$1 '], $q);
         $q = (string) preg_replace(['/(?<![\p{L}])(?:gik\s+bort|mistede\s+livet|afgik\s+ved\s+døden)(?![\p{L}])/iu', '/(?<![\p{L}])(?:er|har)\s+(?:gået\s+bort|mistet\s+livet)(?![\p{L}])/iu', '/(?<![\d\/.-])(1\d{3}|20\d{2})-(\d{1,2})-(\d{1,2})(?![\d-])/'], ['døde', 'er død', '$3/$2/$1'], $q); // « gik bort » : mort ; « 1960-03-12 »
         $q = (string) preg_replace('/^(\s*(?:hvornår|hvor|hvilket|i hvilk).{0,120}?(?<![\p{L}])gift(?:ede\s+sig)?)\s+med\s+\p{Lu}.*$/iu', '$1', $q); // « Hvornår blev Jean Durand gift med Marie Le Gall? » : la date
+        $q = (string) preg_replace('/(?<![\p{L}])har\s+(?:jeg|vi)\s+(?:(?:nogen|nogle|noget|mange)\s+)?(?!(?:aner|ane|forfædre|slægt|slægtninge)(?![\p{L}]))(' . $kin . ')(?![\p{L}])/iu', 'mine $1', $q); // « Har jeg nogen fætre? »
+        $q = (string) preg_replace('/(?<![\p{L}])(fylder\s+år|har\s+fødselsdag|født)\s+i\s?dag(?![\p{L}])/iu', '$1 den ' . date('j') . '. ' . $mois[(int) date('n') - 1], $q); // « Hvem har fødselsdag i dag? »
+        $q = (string) preg_replace(['/(?<![\p{L}])(?:på\s+)?hvilken\s+(?:dag|dato)(?=\s+(?:døde|giftede|blev|er|var)(?![\p{L}])(?!\s+flest))/iu', '/(?<![\p{L}])(?:(?:i|på)\s+)?hvilke[nt]\s+(?:by|landsby|sted|kommune|sogn|land)(?=\s+(?:døde|giftede|boede|levede|blev|er|var|ligger)(?![\p{L}])(?!\s+flest))/iu'], ['hvornår', 'hvor'], $q); // « Hvilken dag blev … født? », « I hvilken by … »
         $q = (string) preg_replace('/hvor\s+mange\s+(?!(?:aner|forfædre)(?![\p{L}]))(' . $kin . ')\s+har\s+(?:jeg|vi)(?![\p{L}])/iu', 'mine $1', $q); // « Hvor mange fætre har jeg? »
         $q = (string) preg_replace('/(?<![\p{L}])((?:min|mit|mine|hans|hendes)\s+)(far|mor)s\s+(far|mor)(s?)(?![\p{L}])/iu', '$1$2$3$4', $q); // « min mors far » = min morfar
+        $q = (string) preg_replace_callback('/(?<![\p{L}])((?:min|mit|mine|hans|hendes)\s+)(far|mor)s\s+(?:(bror)|søster)s(?=\s+\p{L})/iu', static fn(array $m): string => $m[1] . (isset($m[3]) ? $m[2] . 'brors' : (mb_strtolower($m[2]) === 'far' ? 'fasters' : 'mosters')), $q); // « min mors brors børn » = min morbrors børn
         // « min mors brødre », « fars fætre » → « brødre af min mor »
-        $q = (string) preg_replace('/(?<![\p{L}])((?:min|mit|mine)\s+(?:far|mor|farfar|farmor|morfar|mormor|bedstefar|bedstemor|bror|søster|søn|datter|farbror|morbror|faster|moster|onkel|tante|fætter|kusine|mand|kone|hustru|svigerfar|svigermor|gudfar|gudmor))s\s+((?:' . $kin . ')(?:\s+(?:og|eller)\s+(?:' . $kin . '))?)(?![\p{L}])(?!\s+side(?![\p{L}]))/iu', '$2 af $1', $q);
+        $q = (string) preg_replace('/(?<![\p{L}])((?:min|mit|mine)\s+(?:far|mor|farfar|farmor|morfar|mormor|bedstefar|bedstemor|bror|søster|søn|datter|farbror|morbror|faster|moster|onkel|tante|fætter|kusine|mand|kone|hustru|svigerfar|svigermor|gudfar|gudmor|forældre|bedsteforældre|farforældre|morforældre|svigerforældre|oldeforældre|oldefar|oldemor|søskende|brødre|søstre|børn|børnebørn|sønner|døtre|fætre|kusiner|farbrødre|morbrødre|onkler|tanter))s\s+((?:' . $kin . ')(?:\s+(?:og|eller)\s+(?:' . $kin . '))?)(?![\p{L}])(?!\s+side(?![\p{L}]))/iu', '$2 af $1', $q);
         $q = (string) preg_replace('/(?<![\p{L}])(?<!hans )(?<!hendes )(?<!på )(farfar|farmor|morfar|mormor|far|mor)s\s+((?:' . $kin . ')(?:\s+(?:og|eller)\s+(?:' . $kin . '))?)(?![\p{L}])(?!\s+(?:til|af|side)(?![\p{L}]))/iu', '$2 af min $1', $q);
         // « Petrus Mazauds børn », « Jean Combes' gudfar » → « børn af Petrus Mazaud », « gudfar af Jean Combes »
         $voc = qi_words('da') + array_flip(explode(' ', qi_pack('da')['markers'])) + ['for' => 1, 'men' => 1, 'mand' => 1, 'kun' => 1, 'mens' => 1];
@@ -285,6 +313,7 @@ return [
         $kin = "(?:{$af}|{$til})(?: (?:eller|og) (?:{$af}|{$til}))?";
         $word = static fn(string $w): string => preg_match('/^' . $af . '(?![\p{L}])/iu', $w) ? ' af ' : ' til ';
         $s = (string) preg_replace_callback('/(?<![\p{L}])((?i:' . $kin . '))((?: i \d+\. (?:generation|led))?(?: \(\d+ generation[^()]{0,20}\))?) i forhold til (?=\S)/u', static fn(array $m): string => $m[1] . $m[2] . $word($m[1]), $s); // « søn i forhold til Rose »
+        $s = (string) preg_replace('/^«([^«»]+)«(?= )/u', '»$1«', $s); // un premier guillemet à l'envers dans une traduction
         $s = (string) preg_replace_callback('/^(»?)(' . $kin . ')((?: \((?:drenge?|piger?)\))?): (?=[»\p{Lu}<])/u', static fn(array $m): string => $m[1] . $m[2] . $m[3] . $word($m[2]), $s); // « børn: Petrus Mazaud »
         $s = (string) preg_replace_callback('/(?<=^ikke )»([\p{L}]+)«(?= i )/u', static fn(array $m): string => $ev[(string) preg_replace(['/ée?s?$/u', '/^morte?s?$/u'], ['é', 'mort'], $m[1])] ?? $m[0], $s); // « ikke »né« i Lille »
         return (string) preg_replace('/(?<=\S) :(?=\s)/u', ':', $s);

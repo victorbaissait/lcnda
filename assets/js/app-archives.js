@@ -206,7 +206,7 @@
                 }
                 const e = (it.filename || it.name || '').toLowerCase();
                 if (st.lighten && it.kind === 'image' && /\.(jpe?g|webp)$/.test(e)) data = await lighten(data) || data;
-                if (st.gps && B && it.kind === 'image') { try { if (/\.jpe?g$/.test(e) && B.stripJpeg) data = new Uint8Array(B.stripJpeg(data)); else if (/\.png$/.test(e) && B.stripPng) data = new Uint8Array(B.stripPng(data)); } catch (_) {} }
+                if (st.gps && B && it.kind === 'image') data = B.noMeta(data); // (le sens de la photo est gardé)
                 const path = R.pathFor({...it, kind: it.kind}, {layout: st.layout, naming: st.naming, used});
                 files.push({name: path, data, date: st.dates ? date : null});
                 summary.push({path, title: it.title, date: it.date, persons: it.persons});

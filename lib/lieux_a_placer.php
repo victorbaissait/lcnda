@@ -253,10 +253,12 @@ function lap_online(PDO $pdo, array $d): array
     $base = (string) (getenv('LCNDA_LAP_GEOCODE') ?: LAP_GEOCODE);
     $url = str_starts_with($base, 'file://') ? $base : $base . '?' . http_build_query(['q' => $q, 'index' => 'address', 'type' => 'municipality', 'limit' => 5]);
     $res = db_wait_unlocked($pdo, static fn() => cp_http_get($url, 400000, 15));
+    if (!$res['ok'] && preg_match('/returned error: (\d{3})/', (string) ($res['error'] ?? ''), $m)) { throw new LcndaBadInput(i18n_t('Le site répond {code}.', ['code' => $m[1]])); } // le site a répondu : la demande est bien partie
     if (!$res['ok']) { return ['ok' => false, 'offline' => true, 'props' => [], 'error' => 'Pas de réseau : rien n’a été envoyé.']; }
     $j = json_decode((string) $res['body'], true);
+    if (!is_array($j['features'] ?? null)) { throw new LcndaBadInput(i18n_t('Réponse illisible du site.')); } // une page web (wifi d'hôtel…) n'est pas « rien trouvé »
     $props = [];
-    foreach (is_array($j['features'] ?? null) ? $j['features'] : [] as $f) {
+    foreach ($j['features'] as $f) {
         $c = $f['geometry']['coordinates'] ?? null; $pr = $f['properties'] ?? [];
         if (!is_array($c) || !is_numeric($c[0] ?? null) || !is_numeric($c[1] ?? null)) { continue; }
         $insee = preg_match('/^\d[\dAB]\d{3}$/', (string) ($pr['citycode'] ?? '')) ? (string) $pr['citycode'] : '';

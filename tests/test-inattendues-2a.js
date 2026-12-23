@@ -244,6 +244,8 @@ const CHAT = `12/03/2021, 14:05 - Jeanne MAZAUD: Bonjour mon grand
             assert.equal(outside.length, before);
             await p.evaluate(() => window.LCNDA_APP.openPersonById(3000)); await p.waitForFunction(() => Number(window.LCNDA_APP.state.currentPerson?.person?.id) === 3000, null, {timeout: 20000}); await sleep(900);
             await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); await sleep(900);
+            // (machine chargée : on attend le bloc rempli au lieu d'une pause fixe)
+            await p.waitForFunction(() => /Registre de Valombre/.test(document.getElementById('workspace')?.innerText || ''), null, {timeout: 30000}).catch(() => {});
             assert.match(await p.$eval('#workspace', e => e.innerText), /Registre de Valombre/);
             await open('i2a_signets', {}, '#workspace .i2a-bm'); assert.match(await text('#workspace .i2a-bm'), /Registre de Valombre/);
         });
@@ -264,7 +266,8 @@ const CHAT = `12/03/2021, 14:05 - Jeanne MAZAUD: Bonjour mon grand
         await t('✍️ roman : plan, âges dans les scènes, une version gardée puis reprise', async () => {
             const r = await post('roman_save', {id: 0, title: 'Les Moulins', data: {acts: [{title: 'Acte I', scenes: [{title: 'L’aube', year: 1912, place: 'Valombre', persons: [3000], text: 'Le meunier…'}, {title: 'Avant', year: 1890, persons: [3000], text: ''}]}], notes: ''}, version: 'premier jet'});
             assert.ok(r.id, r.error);
-            await open('i2a_roman', {}, '#workspace .i2a-page'); await p.click(`#workspace [data-i2a-ropen="${r.id}"]`).catch(() => {}); await sleep(1500);
+            await open('i2a_roman', {}, '#workspace .i2a-page'); await p.click(`#workspace [data-i2a-ropen="${r.id}"]`).catch(() => {}); await sleep(600);
+            await p.waitForFunction(() => /12 ans/.test(document.querySelector('#workspace .i2a-page')?.innerText || ''), null, {timeout: 30000}).catch(() => {});
             const txt = await text('#workspace .i2a-page'); assert.match(txt, /12 ans/, txt.slice(0, 600)); assert.match(txt, /pas encore née/);
             const g = await api('roman', {id: r.id}); assert.ok(g.versions.length >= 1); const v = await api('roman_version', {id: g.versions[0].id}); assert.equal(v.data.acts[0].scenes.length, 2);
         });

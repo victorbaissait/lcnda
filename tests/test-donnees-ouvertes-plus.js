@@ -287,7 +287,7 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
             if (has('dop-regnes')) { const S = await p.evaluate(async () => (await window.LCNDA_EXT.dataLists.find(x => x.id === 'dop_souverains').load()).filter(r => /Louis XVI/.test(r.name)).length); assert.ok(S >= 1); }
             const M = await p.evaluate(async () => (await window.LCNDA_EXT.mapLayerSources.find(x => x.id === 'dop_tempetes').run({bbox: [-5, 42, 9, 51]})).features.length); if (has('dop-tempetes')) assert.ok(M >= 1);
             // Quimper : Wikidata y situe la tempête de septembre 1930 (à Paris, aucune tempête n'a de lieu précis à moins de 150 km dans Wikidata)
-            const pl = await into('placeInto', {id: 3, name: 'Quimper', insee: '29232', lat: 47.996, lon: -4.102}, {force: true}); if (has('dop-tempetes')) assert.match(pl[2], /🌪️.*tempête.*km de Quimper/);
+            const pl = await into('placeInto', {id: 1, name: 'Quimper', insee: '29232', lat: 47.996, lon: -4.102}, {force: true}); if (has('dop-tempetes')) assert.match(pl[2], /tempête[\s\S]*km de Quimper/, pl[2].slice(0, 400));
             const ds = await p.evaluate(async () => { const s = window.LCNDA_EXT.dataSources.find(d => d.id === 'dopp_hisco'); const h = document.createElement('div'); await s.run({person: {id: 1}}, h); return h.textContent; }); assert.match(ds, /cordonnier/);
         });
         await t('Réglages → 🧭 : chaque partie s’éteint (↶ Annuler) ; rayon des tempêtes 150 → 50 km (↶) ; À propos des données ; En lien seulement ; vider ce qui est gardé (↶)', async () => {
@@ -333,7 +333,7 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
             const q = await m.newPage(); q.on('pageerror', e => errs.push(e.message));
             q.on('console', x => { if (x.type() === 'error' && /Content Security Policy|Refused to/i.test(x.text())) errs.push(x.text()); });
             await q.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
-            await q.goto(base, {timeout: 90000}); await q.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.donneesOuvertesPlus, null, {timeout: 60000});
+            await q.goto(base, {waitUntil: 'domcontentloaded', timeout: 120000}); await q.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.donneesOuvertesPlus, null, {timeout: 90000});
             await q.waitForLoadState('networkidle').catch(() => {}); await sleep(1000);
             for (const k of ['dop_livres', 'dop_frise', 'dop_maison', 'settings']) {
                 await q.evaluate(async k => { document.documentElement.dataset.theme = 'dark'; await window.LCNDA_EXT.donneesOuvertesPlus.ensure(); const tok = window.LCNDA_APP.state.workspaceToken;

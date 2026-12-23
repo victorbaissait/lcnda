@@ -52,6 +52,7 @@ function family_book_options(array $q): array
 /** Tout le contenu du livre, prêt pour n'importe quel format */
 function family_book_model(PDO $pdo, array $o, array $q): array
 {
+    memory_for_persons($pdo, 40, 1024); // toutes les fiches, leurs événements et leurs textes en mémoire
     $people = array_values(array_filter($pdo->query(person_select() . " ORDER BY COALESCE(birth_year,9999),p.last_name COLLATE NOCASE,p.first_name COLLATE NOCASE,p.id")->fetchAll(), 'export_person_allowed'));
     $scope = in_array($q['scope'] ?? 'all', ['all', 'ancestors', 'descendants', 'both'], true) ? (string) ($q['scope'] ?? 'all') : 'all';
     $allowed = $people; // les parents, conjoints et enfants hors de la branche sont nommés quand même

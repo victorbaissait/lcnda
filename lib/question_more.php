@@ -705,10 +705,11 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
 
     // ── moyennes
     if (preg_match('/\b(moyen|moyenne|en moyenne|esperance de vie|age median)\b/', $t)) {
-        $stats = static function (array $v) { if (!$v) { return null; } sort($v); $n = count($v); return ['avg' => array_sum($v) / $n, 'med' => $v[intdiv($n, 2)], 'n' => $n, 'min' => $v[0], 'max' => $v[$n - 1]]; };
+        $stats = static function (array $v) { if (!$v) { return null; } sort($v); $n = count($v); return ['avg' => array_sum($v) / $n, 'med' => $n % 2 ? $v[intdiv($n, 2)] : ($v[$n / 2 - 1] + $v[$n / 2]) / 2, 'n' => $n, 'min' => $v[0], 'max' => $v[$n - 1]]; };
         $byGender = static function (callable $val) use ($kept) { $o = ['male' => [], 'female' => [], 'all' => []]; foreach ($kept() as $p) { $v = $val($p); if ($v === null) { continue; } $o['all'][] = $v; if (isset($o[$p['gender']])) { $o[$p['gender']][] = $v; } } return $o; };
         $facts = []; $what = '';
-        $fmtS = static fn(?array $s, string $u = 'ans') => $s ? i18n_t('{avg} ans (médiane {med}, sur {n})', ['avg' => number_format($s['avg'], 1, ',', ' '), 'med' => number_format((float) $s['med'], 0, ',', ' '), 'n' => $s['n']]) : '—';
+        $fmtM = static fn(int|float $m): string => number_format((float) $m, fmod((float) $m, 1) ? 1 : 0, ',', ' '); // « 50 », ou « 50,5 » entre deux valeurs
+        $fmtS = static fn(?array $s, string $u = 'ans') => $s ? i18n_t('{avg} ans (médiane {med}, sur {n})', ['avg' => number_format($s['avg'], 1, ',', ' '), 'med' => $fmtM($s['med']), 'n' => $s['n']]) : '—';
         if (preg_match('/\b(mariage|marie|mariee|maries|se mari)/', $t)) {
             $first = []; foreach (qm_couples($pdo) as $c) { if (!$c['my'] || (!empty($f['place']) && !isset($f['place']['ids'][$c['mp']]))) { continue; } foreach ([$c['a'], $c['b']] as $x) { if ($x && (!isset($first[$x]) || $c['my'] < $first[$x][1])) { $first[$x] = [$c['md'], $c['my']]; } } }
             $v = $byGender(static fn($p) => isset($first[$p['id']]) && $p['by'] ? (($a = qm_age($p['bd'], $p['by'], $first[$p['id']][0], $first[$p['id']][1])) !== null && $a >= 12 && $a < 90 ? $a : null) : null); $what = 'âge moyen au premier mariage';
@@ -718,7 +719,7 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
         } elseif (preg_match('/\b(enfants?)\b/', $t)) {
             $l = array_values(array_map(static fn($c) => $c['kids'], array_filter(qm_couples($pdo), static fn($c) => $c['kids'] > 0 && qm_keep(['gender' => ''] + $f, ($P()[$c['a']] ?? $P()[$c['b']] ?? ['gender' => '', 'id' => 0, 'by' => null]), $c['my']))));
             $s = $stats($l);
-            return qm_answer(array_merge(['nombre moyen d’enfants par couple'], $fl), $s ? i18n_t('En moyenne {avg} enfants par couple (sur {n} couples avec enfants ; de {min} à {max}).', ['avg' => number_format($s['avg'], 1, ',', ' '), 'n' => $s['n'], 'min' => $s['min'], 'max' => $s['max']]) : 'Aucun couple avec des enfants.', ['facts' => $s ? [['Moyenne', number_format($s['avg'], 1, ',', ' ')], ['Médiane', (string) $s['med']], ['Couples', (string) $s['n']], ['Le plus', (string) $s['max']]] : []]);
+            return qm_answer(array_merge(['nombre moyen d’enfants par couple'], $fl), $s ? i18n_t('En moyenne {avg} enfants par couple (sur {n} couples avec enfants ; de {min} à {max}).', ['avg' => number_format($s['avg'], 1, ',', ' '), 'n' => $s['n'], 'min' => $s['min'], 'max' => $s['max']]) : 'Aucun couple avec des enfants.', ['facts' => $s ? [['Moyenne', number_format($s['avg'], 1, ',', ' ')], ['Médiane', $fmtM($s['med'])], ['Couples', (string) $s['n']], ['Le plus', (string) $s['max']]] : []]);
         } else {
             $v = $byGender(static fn($p) => $p['by'] && $p['dy'] && (empty($f['place']) || isset($f['place']['ids'][$p['dplace_id']])) ? (($a = qm_age($p['bd'], $p['by'], $p['dd'], $p['dy'])) !== null && $a >= 0 && $a < 125 ? $a : null) : null); $what = 'âge moyen au décès';
             if (preg_match('/\badulte/', $t)) { $v = array_map(static fn($l) => array_values(array_filter($l, static fn($a) => $a >= 18)), $v); $what .= ' (adultes)'; }

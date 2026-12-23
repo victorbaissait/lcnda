@@ -129,9 +129,38 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
         assert.match(lazy, /etalonnage: \['app-etalonnage-engine\.js\?v=\d+', 'heritage-etalonnage-pro\.js\?v=\d+'\]/);
         assert.ok(!html.includes('assets/js/heritage-etalonnage-pro.js') && !html.includes('assets/js/app-etalonnage-engine.js'), 'pas dans index.php');
         for (const k of ['montageGrade.prepIn(', 'montageGrade.prep(', 'montageGrade.overlay(', "LCNDA_LAZY.load('etalonnage')", "a === 'grade'", 'montageGrade?.paneHtml', 'montageGrade?.attach']) assert.ok(av.includes(k), k);
+        for (const k of ['montageGrade?.scopeExtra?.(', 'montageGrade?.frame?.()']) assert.ok(read('assets/js/heritage-montage-plus.js').includes(k), 'vectorscope : ' + k);
         assert.ok(read('assets/js/app.js').includes("'genealogie-etalonnage-pro'") && read('api.php').includes("'genealogie-etalonnage-pro'"));
         assert.doesNotMatch(ui + read('assets/js/app-etalonnage-engine.js'), /\b(S-?Log|V-?Log|C-?Log|F-?Log|N-?Log|D-?Log|Kodak|Fuji|Sony|Canon|Panasonic|Nikon|DJI|ARRI|RED|Blackmagic|Resolve|Premiere|Kodachrome|Ektachrome)\b/, 'aucune marque');
         assert.doesNotMatch(ui, /\son[a-z]+=|\beval\(|new Function|confirm\(|prompt\(|alert\(/, 'CSP et pas de boîtes du navigateur');
+    });
+    await t('panneau dessiné sans navigateur (vm) : 5 sections, sous-parties gardées ouvertes, données brutes sans « NaN », projet nettoyé, menus', () => {
+        const vm = require('node:vm'), store = {};
+        const el = () => ({ style: {}, dataset: {}, classList: { contains: () => false, add() {}, remove() {} }, appendChild() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], setAttribute() {}, remove() {} });
+        const sb = { console, setTimeout, clearTimeout, matchMedia: () => ({ matches: false }), navigator: {},
+            localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+            document: { getElementById: () => null, createElement: el, head: el(), body: el(), documentElement: el(), querySelector: () => null, querySelectorAll: () => [] } };
+        sb.window = sb; sb.self = sb; vm.createContext(sb);
+        for (const f of ['app-outils-v3a-engine.js', 'app-montage-pro-engine.js', 'app-etalonnage-engine.js', 'heritage-etalonnage-pro.js']) vm.runInContext(read('assets/js/' + f), sb, { filename: f });
+        const G = sb.LCNDA_EXT.montageGrade, P = { v1: [], v2: [], luts: [] };
+        const ok = (label, h) => { assert.equal(typeof h, 'string', label); assert.doesNotMatch(h, /undefined|NaN|\[object /, `${label} : ${(h.match(/.{0,60}(undefined|NaN|\[object ).{0,40}/) || [''])[0]}`); return h; };
+        const h0 = ok('sans étalonnage', G.paneHtml({ id: 'va' }, P, 'v1', false));
+        for (const k of ['nodes', 'log', 'fade', 'film', 'keep']) assert.ok(h0.includes(`data-etp-sec="${k}"`), k);
+        assert.equal(G.paneHtml({ id: 'va' }, P, 't', false) || '', '', 'pas sur une piste de textes');
+        const grade = { inp: { mode: 'log', exp: 0.5 }, fade: { on: true }, film: { look: 'silver', iso: 400 },
+            nodes: [{ id: 'b', name: 'Ciel', q: { on: true, h: 210 }, hs: [[0, 0.5], [120, 1.2]], mask: 'pm' }, { id: 'a', name: 'Équilibre', exp: 0.2 }] };
+        const h1 = ok('données brutes incomplètes', G.paneHtml({ id: 'vb', grade }, P, 'v1', false));
+        assert.match(h1, /data-etp-det="q" open/); assert.match(h1, /data-etp-det="hc" open/); assert.ok(h1.includes('data-etp-det="node"') && h1.includes('data-etp-det="fade"'));
+        assert.ok(h1.includes('etp-nbtns') && h1.includes('⚠️'), 'boutons des étapes groupés ; masque dessiné absent signalé');
+        const h2 = ok('étape sans couleur', G.paneHtml({ id: 'vc', grade: { nodes: [{ id: 'a', name: 'Équilibre' }] } }, P, 'v1', false));
+        assert.doesNotMatch(h2, /data-etp-det="q" open|data-etp-det="hc" open/);
+        const d = { v1: [{ id: 'x', grade: { nodes: [{ id: 'z', exp: 'abc', q: { h: 999 } }], inp: { mode: 'marque' } }, gradeVer: 'C' }], v2: [{ id: 'y', grade: 42 }],
+            gradeStills: [{ url: 'javascript:alert(1)' }, { url: 'data:image/svg+xml;base64,AAAA' }, { url: 'data:image/png;base64,AAAA', name: 'ok' }] };
+        const Q = { v1: JSON.parse(JSON.stringify(d.v1)), v2: JSON.parse(JSON.stringify(d.v2)) }; G.clean(Q, d);
+        assert.equal(Q.gradeStills.length, 1); const n0 = Q.v1[0].grade?.nodes?.[0];
+        assert.ok(n0 && !n0.q && !('exp' in n0) && !Q.v1[0].grade.inp && Q.v1[0].gradeVer !== 'C' && !Q.v2[0].grade, JSON.stringify(Q));
+        for (const k of ['file', 'fx', 'view']) assert.ok(G.menu(k).length, k);
+        assert.equal(G.frame(), null, 'sans aide : les instruments lisent l’aperçu lui-même');
     });
 
     /* ═════════ dans le navigateur ═════════ */
@@ -193,6 +222,8 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
             await cmd('grade:aids'); await p.waitForSelector('dialog[open] [data-etp-pref]');
             const a = await px(0.25, 0.4);
             await p.check('dialog[open] [data-etp-pref][value="false"]'); const b = await px(0.25, 0.4); assert.notDeepEqual(a, b, `fausses couleurs ${a} → ${b}`);
+            const fr = await p.evaluate(() => { const f = window.LCNDA_EXT.montageGrade.frame(); return f ? [...f.getContext('2d').getImageData(Math.floor(f.width * 0.25), Math.floor(f.height * 0.4), 1, 1).data].slice(0, 3) : null; });
+            assert.deepEqual(fr, a, 'forme d’onde, vectorscope, pipette et références lisent l’image sans les fausses couleurs');
             await p.check('dialog[open] [data-etp-pref][value="illegal"]'); await p.check('dialog[open] [data-etp-pref][value="zebra"]');
             await p.evaluate(() => document.querySelector('dialog[open] [data-etp-do="vscope"]').click()); await p.waitForTimeout(400);
             await p.check('dialog[open] [data-etp-pref][value=""]'); await p.click('dialog[open] [data-etp-x2]');
@@ -221,8 +252,8 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
             await set(X => { X.P.v1[0].grade = { nodes: [{ id: 'q', name: 'Ciel', sat: 0, q: { on: true, h: 240, s: 1, l: 0.5, ht: 25, st: 0.5, lt: 0.4, soft: 0.2 } }] }; X.select('v1', 'va'); });
             const R = await px(0.25, 0.5), B = await px(0.75, 0.5); assert.ok(R[0] > 180 && R[1] < 70, `rouge gardé ${R}`); assert.ok(Math.abs(B[0] - B[2]) < 40, `bleu devenu gris ${B}`);
             await cmd('grade:qual'); await p.waitForTimeout(300); await p.evaluate(() => { const s = document.querySelector('[data-etp-sec="nodes"]'); if (s) s.open = true; }); await p.waitForTimeout(150); await p.evaluate(() => { const d = document.querySelectorAll('[data-etp-sec="nodes"] .etp-node > details')[1]; if (d) d.open = true; });
-            await p.check('[data-etp-k="q.view"]'); await p.waitForTimeout(200); const m1 = await px(0.75, 0.5), m0 = await px(0.25, 0.5);
-            assert.ok(m1[0] > 200 && m1[1] > 200 && m0[0] < 40 && m0[1] < 40, `sélection ${m0} / ${m1}`); await p.uncheck('[data-etp-k="q.view"]');
+            await p.click('label.ui-toggle:has([data-etp-k="q.view"])'); await until(() => document.querySelector('[data-etp-k="q.view"]')?.checked); await p.waitForTimeout(200); const m1 = await px(0.75, 0.5), m0 = await px(0.25, 0.5);
+            assert.ok(m1[0] > 200 && m1[1] > 200 && m0[0] < 40 && m0[1] < 40, `sélection ${m0} / ${m1}`); await p.click('label.ui-toggle:has([data-etp-k="q.view"])'); await until(() => !document.querySelector('[data-etp-k="q.view"]')?.checked);
             assert.ok(await p.$('[data-etp-do="qpick"]')); assert.ok(await p.$('[data-etp-sec="nodes"] [data-etp-k="q.skin"]'));
         });
         await t('5 〰️ courbe teinte → saturation : double-clic ajoute un point', async () => {

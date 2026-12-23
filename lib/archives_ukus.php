@@ -249,7 +249,7 @@ function ukus_nara_search(PDO $pdo, array $g): array
     $qkey = http_build_query($params);
     $j = null; $cached = false; $at = time();
     if (empty($g['fresh'])) {
-        $s = $pdo->prepare('SELECT body, fetched_at FROM ukus_nara_cache WHERE qkey=?'); $s->execute([$qkey]); $r = $s->fetch(PDO::FETCH_ASSOC);
+        $s = $pdo->prepare('SELECT body, fetched_at FROM ukus_nara_cache WHERE qkey=?'); $s->execute([$qkey]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
         if ($r && (int) $r['fetched_at'] > time() - UKUS_NARA_TTL) { $j = json_decode((string) $r['body'], true); $cached = is_array($j); $at = (int) $r['fetched_at']; }
     }
     if (!is_array($j)) {

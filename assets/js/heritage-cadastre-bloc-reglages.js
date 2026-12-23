@@ -105,8 +105,8 @@
             else if (d.newmap !== undefined) { fi().n = nMaps() + 1; part('parcels'); }
             else if (d.z !== undefined) { const key = b.closest('[data-key]').dataset.key; if (d.z === '0') { delete mapOf(key).view; show(); } else frameBy(key, {dz: Number(d.z) / 2}); }
             else if (d.reset !== undefined) {
-                const was = copy({style: D.style, fiche: D.fiche, width: D.width}); D.style = K.cleanStyle(null); D.fiche = K.cleanFiche(null); D.width = WIDE; all();
-                A().undoToast(T('Réglages de départ remis (les couleurs choisies à la main restent).'), {undo: () => { if (dlg.isConnected) { Object.assign(D, was); all(); } }});
+                const now = () => copy({style: D.style, fiche: D.fiche, width: D.width}), was = now(); D.style = K.cleanStyle(null); D.fiche = K.cleanFiche(null); D.width = WIDE; const start = now(); all();
+                A().undoToast(T('Réglages de départ remis (les couleurs choisies à la main restent).'), {undo: () => { if (dlg.isConnected) { Object.assign(D, UI().undoOnly(now(), start, was)); all(); } }}); // ce qu'on a réglé depuis reste
             }
         }
         function drag() {
@@ -119,13 +119,14 @@
         }
 
         function keep() {
-            const exc = `genealogie-person-blocks-${pid}`, keys = [K.KEY, K.ficheKey(pid), K.HAND, 'genealogie-person-blocks', exc], snap = () => keys.map(k => localStorage.getItem(k)), back = L => { L.forEach((v, i) => (v === null ? localStorage.removeItem(keys[i]) : localStorage.setItem(keys[i], v))); K.redraw(pid); };
+            const exc = `genealogie-person-blocks-${pid}`, keys = [K.KEY, K.ficheKey(pid), K.HAND, 'genealogie-person-blocks', exc], snap = () => keys.map(k => localStorage.getItem(k));
+            const back = (to, from) => { snap().forEach((v, i) => { const x = UI().undoOnlyRaw(v, from[i], to[i]); if (x == null) localStorage.removeItem(keys[i]); else localStorage.setItem(keys[i], x); }); K.redraw(pid); }; // seulement ce que ce geste a changé : ce qui a suivi reste (app-ui.js)
             const before = snap(), style = K.cleanStyle(D.style), fiche = K.cleanFiche({...D.fiche, style: scope === 'fiche' ? style : null});
             if (scope === 'all') K.write(K.KEY, style);
             K.write(K.ficheKey(pid), fiche); K.write(K.HAND, Object.keys(D.hand).length ? D.hand : null);
             if (D.width && D.width !== wide0()) { const one = id => { const s = A().personBlockSettings(id, 'human'); s.widths = {...(s.widths || {}), parcels: D.width}; A().savePersonBlockSettings(s, id, 'human'); }; if (scope === 'fiche') one(pid); else { one(0); if (localStorage.getItem(exc) !== null) one(pid); } }
             const after = snap(); K.redraw(pid);
-            A().undoToast(scope === 'fiche' ? T('Réglages gardés pour cette fiche.') : T('Réglages gardés pour toutes les fiches.'), {undo: () => back(before), redo: () => back(after)});
+            A().undoToast(scope === 'fiche' ? T('Réglages gardés pour cette fiche.') : T('Réglages gardés pour toutes les fiches.'), {undo: () => back(before, after), redo: () => back(after, before)});
         }
         ext.openDialog({eyebrow: T('CADASTRE'), title: T('⚙️ Cartes et couleurs des parcelles'), wide: true, submitLabel: T('✓ Garder'), onSubmit: () => { keep(); },
             body: `<div class="cadb-set"><div class="cadb-prev"><div data-prev></div></div><div class="cadb-opts"><div data-part="simple">${simple()}</div>

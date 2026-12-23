@@ -213,7 +213,8 @@ async function download({ fetchImpl = globalThis.fetch, release, sys = {}, dir, 
     expected = parseSums((await r.text()).slice(0, 200000)).get(asset.name);
   } catch { return { ok: false, error: 'Le fichier d’empreintes n’a pas pu être lu. Vérifie la connexion à internet.' }; }
   if (!expected) return { ok: false, error: 'L’installateur n’est pas dans le fichier d’empreintes : téléchargement refusé par prudence.' };
-  fs.mkdirSync(dir, { recursive: true });
+  const failed = (err) => ({ ok: false, error: 'Téléchargement impossible : ' + (err && err.message ? err.message : 'erreur') });
+  try { fs.mkdirSync(dir, { recursive: true }); } catch (err) { return failed(err); }
   const target = freeName(dir, asset.name);
   const part = target + '.part';
   const hash = crypto.createHash('sha256');
@@ -239,14 +240,21 @@ async function download({ fetchImpl = globalThis.fetch, release, sys = {}, dir, 
   } catch (err) {
     try { fs.unlinkSync(part); } catch { /* rien */ }
     if (signal && signal.aborted) return { ok: false, error: 'Téléchargement arrêté.', aborted: true };
-    return { ok: false, error: 'Téléchargement impossible : ' + (err && err.message ? err.message : 'erreur') + '. Vérifie la connexion à internet.' };
+    const r = failed(err);
+    return { ...r, error: r.error + '. Vérifie la connexion à internet.' };
   }
   const got = hash.digest('hex');
   if (got !== expected) {
     try { fs.unlinkSync(part); } catch { /* rien */ }
     return { ok: false, error: 'Le fichier téléchargé est abîmé (empreinte différente) : il a été effacé. Réessaie.' };
   }
-  fs.renameSync(part, target);
+  for (let i = 0; ; i++) { // Windows : l'antivirus garde souvent un fichier neuf ouvert quelques instants
+    try { fs.renameSync(part, target); break; } catch (err) {
+      if (i < 20 && /^(EPERM|EACCES|EBUSY)$/.test(err.code)) { await new Promise((r) => setTimeout(r, 250)); continue; }
+      try { fs.unlinkSync(part); } catch { /* rien */ }
+      return failed(err);
+    }
+  }
   return { ok: true, file: target, name: path.basename(target), sha256: got, size: received };
 }
 

@@ -301,7 +301,8 @@
         const snapshot = async () => { try { const c = await canvasOf(C, {long: 260, hide: true}); return c.toDataURL('image/jpeg', 0.7); } catch (_) { return ''; } };
         const save = async () => {
             name = ($('[data-cl-name]').value || '').trim() || T('Collage');
-            const r = await post('tool_doc_write', {op: 'save', id, kind: 'collage', name, data: C, thumb: await snapshot()}); id = (r?.result || r).id; dirty = false; toast(T('Collage enregistré.'));
+            const thumb = await snapshot(), mark = dirty = dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
+            const r = await post('tool_doc_write', {op: 'save', id, kind: 'collage', name, data: C, thumb}); id = (r?.result || r).id; if (dirty === mark) dirty = false; toast(T('Collage enregistré.'));
         };
         const close = async () => { if (dirty && !await A().confirmBox(T('Les derniers changements du collage ne sont pas enregistrés.'), {title: T('Fermer sans enregistrer ?'), okLabel: T('Fermer sans enregistrer'), danger: false})) return; dlg.close(); };
         const exportIt = async () => {

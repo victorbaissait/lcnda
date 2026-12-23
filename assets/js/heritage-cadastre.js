@@ -701,5 +701,5 @@
     const addList = () => { const app = A(); if (app?.defaultListTypes && !app.defaultListTypes.some(x => x[0] === 'cadastre')) app.defaultListTypes.push(['cadastre', '25a', '🗺 Cadastre']); };
     addBlock(); addList(); document.addEventListener('DOMContentLoaded', () => { addBlock(); addList(); }, {once: true});
 
-    ext.cadastre = {open, edit, showOnMap, tilesHtml, miniMap, reload: () => loadAll(true), surfaceText, shapeSvg, changed, titleOf, ROLES, RO, ATTR, baseBg, blockRows, cadTiles};
+    ext.cadastre = {open, edit, showOnMap, tilesHtml, miniMap, reload: () => loadAll(true), surfaceText, shapeSvg, changed, titleOf, ROLES, RO, GUEST, ATTR, baseBg, blockRows, cadTiles};
 })();

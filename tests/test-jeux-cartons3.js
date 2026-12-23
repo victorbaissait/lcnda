@@ -41,8 +41,8 @@ const L = C.LEVELS, CH = C.CHAPTERS, ofCh = n => C.byCh.get(n);
 const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
 const SINGLE = ['chrono', 'fusion', 'tapis', 'tourniquet', 'fragile', 'fuite', 'gardien', 'reflet'];
 /** le nombre de niveaux par chapitre. But : 300 partout (17 : autant que possible). Pas encore atteint (le générateur n'a pas fini :
- *  voir tools/cartons3-gen/README.md) : 11 à 14. Un chapitre garde toujours tous ses niveaux d'avant. */
-const COUNTS = {1: 300, 2: 300, 3: 300, 4: 300, 5: 300, 6: 300, 7: 300, 8: 300, 9: 300, 10: 300, 11: 278, 12: 229, 13: 221, 14: 250, 15: 300, 16: 300, 17: 74, 18: 300, 19: 300};
+ *  voir tools/cartons3-gen/README.md) : 17 seulement. Un chapitre garde toujours tous ses niveaux d'avant. */
+const COUNTS = {1: 300, 2: 300, 3: 300, 4: 300, 5: 300, 6: 300, 7: 300, 8: 300, 9: 300, 10: 300, 11: 300, 12: 300, 13: 300, 14: 300, 15: 300, 16: 300, 17: 92, 18: 300, 19: 300};
 /** l'ordre montré : 18 et 19 (les Grands mélanges III et IV) juste après 16 ; 17, le dernier inventaire, reste à la fin */
 const ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 17];
 /** la première version publiée (1 780 niveaux) : ses niveaux gardent leur identifiant, donc leurs records */
@@ -160,10 +160,10 @@ const each = (A, f) => A.forEach((r, y) => r.forEach((ch, c) => f(ch, y, c, r)))
     });
 
     console.log(`📦 Partie 3 · les ${L.length} niveaux`);
-    await t(`19 chapitres (1 à 16, 18, 19, puis 17) : 300 dans les chapitres finis (dont Grands mélanges III et IV), jamais moins qu'avant ; 13 × 12 cases au plus ; les mécanismes de chaque chapitre`, () => {
+    await t(`19 chapitres (1 à 16, 18, 19, puis 17) : 300 dans chacun, sauf 17 (autant que possible), jamais moins qu'avant ; 13 × 12 cases au plus ; les mécanismes de chaque chapitre`, () => {
         assert.equal(CH.length, 19); assert.deepEqual(CH.map(c => c.n), ORDER); assert.equal(L.length, Object.values(COUNTS).reduce((a, b) => a + b, 0));
         for (const c of CH) { assert.equal(ofCh(c.n).length, COUNTS[c.n], `chapitre ${c.n}`); assert.ok(COUNTS[c.n] <= 300 && COUNTS[c.n] >= BASE.filter(b => b.ch === c.n).length, `chapitre ${c.n}`); }
-        [15, 16, 18, 19].forEach(n => assert.equal(ofCh(n).length, 300, `chapitre ${n} : 300`));
+        CH.filter(c => c.n !== 17).forEach(c => assert.equal(ofCh(c.n).length, 300, `chapitre ${c.n} : 300`));
         assert.deepEqual(CH.filter(c => c.n >= 15).map(c => c.name), ['Grands mélanges I', 'Grands mélanges II', 'Grands mélanges III', 'Grands mélanges IV', 'Le dernier inventaire']);
         for (const lv of L) {
             const rows = lv.t.split('|'); assert.ok(rows.length <= 12 && Math.max(...rows.map(r => r.length)) <= 13, `${lv.id} trop grand`);
@@ -567,7 +567,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
     } finally { await browser.close(); proc.kill(); fs.rmSync(dir, {recursive: true, force: true}); }
 }
 const FINGERPRINT = '781f5496da8b9206'; // l'empreinte des 2 450 niveaux déjà publiés (identifiant, décor, objets) : ne doit plus changer
-const FINGERPRINT3 = '37beb4bcb79ac6ca'; // l'empreinte des niveaux ajoutés (300 par chapitre, Grands mélanges III et IV)
+const FINGERPRINT3 = 'b040bda2a75dbf65'; // l'empreinte des niveaux ajoutés (300 par chapitre, Grands mélanges III et IV)
 function SIZE17() { return COUNTS[17]; } // le dernier inventaire : autant qu'il y en a au-dessus des 10 % les plus durs des autres chapitres
 const P90_2450 = 80.3; // le p90 des autres chapitres dans la version à 2 450 niveaux (les 50 du chapitre 17 d'alors étaient au-dessus)
 const fmtN = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');

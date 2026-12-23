@@ -7,7 +7,8 @@
  *  4. 🗝 Des noms qui sont aussi des mots de JavaScript, ou de la ponctuation (« ? », « (Marie »).
  *  5. 🧩 Les types d'œuvres, trésors, réglages enregistrés et projets reçus : rien ne se perd, une taille est un nombre.
  *  6. 📈 Les diagrammes : étiquette entière, motifs, dessin tout prêt d'un diagramme en code reçu (navigateur).
- *     node tests/test-audit-3.js            (SANS_NAVIGATEUR=1 : sans les essais 6b et 6c)
+ *  7. ⏳ Un texte ou un fichier plein de répétitions (ligne de tirets, dessin importé) ne fige pas la fenêtre.
+ *     node tests/test-audit-3.js            (SANS_NAVIGATEUR=1 : sans les essais 6b, 6c et 6d)
  */
 'use strict';
 process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
@@ -143,6 +144,11 @@ $try('photos', static function () use ($pdo, $api) { // un colis (GedZip, Gramps
     foreach ($names as $i => $n) { file_put_contents("$d/media/$n", base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==') . $i); $ged .= "1 OBJE\n2 FILE media/$n\n" . ($i ? '' : "2 TITL Naissance de Zoé\n"); } file_put_contents("$d/a.ged", $ged . "0 TRLR\n");
     import_gedcom_into_db($pdo, "$d/a.ged", $d); $files = count(glob(MEDIA_DIR . '/*.png')); import_gedcom_into_db($pdo, "$d/a.ged", $d); $out = [];
     foreach ($pdo->query('SELECT title, filename FROM media ORDER BY id LIMIT 5')->fetchAll(PDO::FETCH_ASSOC) as $x) { $out[] = [$x['title'], layout_src_ok('media/' . $x['filename']), is_file(MEDIA_DIR . '/' . $x['filename'])]; } return [$out, $files, count(glob(MEDIA_DIR . '/*.png'))]; });
+$part = static function (string $src, string $name): string { return preg_match('/\nfunction ' . $name . '\(.*?\n\}\n/s', $src, $m) ? $m[0] : ''; };
+$try('demi', static function () use ($part) { eval(str_replace(["function request_json(", "file_get_contents('php://input')"], ['function a3_request_json(', "\$GLOBALS['corps']"], $part((string) file_get_contents(getcwd() . '/lib/bootstrap.php'), 'request_json'))); $out = [];
+    foreach (['{"name":"abc\ud83d","id":4}', '{"name":"a\ud83d\ude00b\ud83d c","id":4}', '{"name":"C:\\\\ud83d \u00e9 \ude00","id":4}', '{"name":"😀 é","id":4}', '{"name":'] as $c) { $GLOBALS['corps'] = $c; $out[] = a3_request_json(); } return $out; });
+$try('extrait', static function () use ($part, $api) { if (!function_exists('transcription_excerpt')) { eval($part($api, 'transcription_excerpt')); } $t = str_repeat('né à Égletons, baptisé en l’église de Tulle, décédé à Uzerche ; ', 60) . 'témoin : Étienne MAZAUD, maréchal-ferrant. ' . str_repeat('été passé ; ', 60);
+    return array_map(static fn($q) => mb_stripos(transcription_excerpt($t, $q), $q) !== false, ['mazaud', 'MAZAUD', 'étienne', 'ÉTIENNE', 'Tulle']); });
 echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), "\n";`;
     const out = spawnSync(php, [...phpRuntimeArgs(php), '-r', code], {cwd: root, env, encoding: 'utf8', maxBuffer: 64e6}), P = (() => { try { return JSON.parse(String(out.stdout).split('#R#')[1]); } catch (_) { console.log(String(out.stderr || out.stdout).slice(0, 600)); return {}; } })();
     await t('2f. 🌳 GEDCOM, agenda (.ics), contacts (.vcf) et instrument de recherche (EAD) : aucun caractère interdit, le texte entier', () => {
@@ -249,6 +255,26 @@ echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JS
     await t('6. 📈 Une étiquette « 10 $& puis 5 $` » ressort entière ; les cartes à motifs font un fichier lisible', async () => {
         const label = 'Loyer 10 $& puis 5 $` fin', s = String(R.svg({kind: 'chrono', o: {uncertain: true}, rows: [{date: 'vers 1850', label}, {date: '1860', label: 'b'}]}, 700)); assert.ok(s.includes('Loyer 10 $&amp; puis 5 $` fin'), (/<title>[^<]*/.exec(s) || [''])[0]);
         for (const k of ['choropleth', 'bivarmap', 'dotdensity']) { const d = {kind: k, ...clone(R.KINDS[k].sample())}; R.svg(d, 700); for (let i = 0; i < 40 && String(R.svg(d, 700)).length < 20000; i++) await new Promise(r => setTimeout(r, 100)); const v = String(R.svg({...d, o: {...(d.o || {}), patterns: true}}, 700)); assert.deepEqual(xmlFaults(v).slice(0, 2), [], k); }
+    });
+    await t('5g. 😀 Un texte coupé au milieu d’un émoji : la fiche s’enregistre, seule la moitié d’émoji disparaît', () => {
+        assert.deepEqual(P.demi, [{name: 'abc', id: 4}, {name: 'a😀b c', id: 4}, {name: 'C:\\ud83d é ', id: 4}, {name: '😀 é', id: 4}, []]);
+        const emo = 'a' + '😀'.repeat(70), rep = v => (typeof v === 'string' ? (/^[-\d.,\s#]*$/.test(v) ? v : emo) : Array.isArray(v) ? v.map(rep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, /^(kind|type|id|key|from|to|color)$/.test(k) ? x : rep(x)])) : v);
+        for (const k of ['violin', 'kinmatrix', 'spiral', 'accordion']) { const d = {kind: k, ...clone(R.KINDS[k].sample())}; d.rows = rep(d.rows); const v = String(R.svg(d, 700)); assert.ok(v.includes('😀'), k); assert.doesNotThrow(() => encodeURIComponent(v), k + ' : le dessin ne peut plus devenir une image'); }
+    });
+    await t('5h. 🔎 Recherche dans les transcriptions : l’extrait montre le mot cherché, même loin dans un texte plein d’accents', () => assert.deepEqual(P.extrait, [true, true, true, true, true]));
+    await t('5i. 🎨 Refaire le dessin : une image reçue faite de milliers de groupes emboîtés est refusée sans empêcher le dessin ; un nom coupé garde des lettres entières', () => {
+        load('app-refaire-core.js'); const RC = globalThis.LCNDA_EXT.refaireCore, g = n => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><g data-pc="ville:tulle" data-pn="${n}"><rect x="1" y="1" width="50" height="20" fill="#cc0000"/><text x="5" y="15">Tulle</text></g></svg>`;
+        const href = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg">' + '<g>'.repeat(21000) + '</g>'.repeat(21000) + '</svg>'), rd = {v: 1, m: {'ville:tulle': {c: '#112233', img: {href}}}};
+        const v = RC.apply(g('Tulle'), rd); assert.match(v, /fill="#112233"/); assert.ok(!v.includes('<image')); assert.equal(RC.stats(g('Tulle'), rd).used, 1);
+        assert.doesNotThrow(() => encodeURIComponent(RC.named(g('x'.repeat(39) + '😀 fin')))); assert.equal(RC.clean({m: {'ville:tulle': {t: 'x'.repeat(599) + '😀'}}}).m['ville:tulle'].t, 'x'.repeat(599));
+    });
+    await t('7. ⏳ Un texte ou un fichier plein de répétitions ne fige pas la fenêtre', () => {
+        const run = (what, file, pattern, body) => { const r = spawnSync(process.execPath, ['-e', `const L = eval(require('fs').readFileSync(${JSON.stringify(path.join(root, 'assets/js', file))}, 'utf8').match(${pattern})[1]); console.log(JSON.stringify((${body})(L)))`], {timeout: 15000, encoding: 'utf8'}); assert.ok(!r.error, what + ' : plus de 15 secondes'); assert.equal(r.status, 0, what + ' : ' + String(r.stderr).slice(0, 300)); return JSON.parse(r.stdout); };
+        assert.equal(run('publipostage, une ligne de tirets', 'heritage-layout.js', /\.replace\((\/\(\?:\\s\*\[,·–—\].*?\/g), '\$1'\)/, `L => ('<p>Né à Tulle. ' + '— '.repeat(30) + 'fin.</p>').replace(L, '$1').length + '|' + '<p>Né à Tulle, , —</p>'.replace(L, '$1')`), 15 + 60 + 8 + '|<p>Né à Tulle</p>');
+        assert.deepEqual(run('texte en colonnes, un nom de commune très long', 'heritage-tableur.js', /const m = (\/\^\((?:\(\?:)?\[A-Z.*?\$\/)\.exec/, `L => [!!L.exec('SAINT-REMY-EN-BOUZEMONT-SAINT-GENEST-ET-ISSON'), [...L.exec('SAINT MARTIN Jean Pierre')].slice(1)]`), [false, ['SAINT MARTIN', 'Jean Pierre']]);
+        for (const [what, file, pattern] of [['cadre reçu', 'heritage-cadres.js', /transform: (\/\^\(\?:\\s\*\(\?:matrix.*?\$\/),/], ['fond reçu', 'app-fond.js', /const SV_TR = (\/.*?\/);/], ['pictogramme reçu', 'app-apparence.js', /const T_OK = (\/.*?\/);/]]) assert.deepEqual(run(what, file, pattern, `L => [L.test('scale(1  1)  '.repeat(20) + '!'), L.test('translate(10 20) rotate(45 5 5)')]`), [false, true], what);
+        assert.equal(run('dessin importé, une feuille de style', 'heritage-vector.js', /st\.textContent\)\.matchAll\((\/.*?\/g)\)/, `L => [...('.a  '.repeat(18) + '> g {} .b, .c{fill:red}').matchAll(L)].map(m => m[1]).join('|')`).trim(), '.b, .c');
+        assert.equal(run('partition importée, une balise jamais fermée', 'app-musique-core.js', /const rx = (\/<!\\\[CDATA.*?\/g);/, `L => { L.lastIndex = 0; L.exec('<note ' + 'a="1" '.repeat(26)); return 1; }`), 1);
     });
     fs.rmSync(dir, {recursive: true, force: true});
 

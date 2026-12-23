@@ -173,6 +173,7 @@ function mmw_id3_v4to3(string $id, string $b): ?array
     $re = static function (string $t, int $enc): string { return mmw_u16(str_replace("\0", '/', mmw_id3_dec($enc, $t))); };
     if ($id === 'TDRC' || $id === 'TDOR') { $y = substr(mmw_id3_dec($enc, substr($b, 1)), 0, 4); return preg_match('/^\d{4}$/', $y) ? [$id === 'TDRC' ? 'TYER' : 'TORY', "\0" . $y] : null; }
     if ($id === 'TXXX' || $id === 'WXXX') { [$d, $rest] = mmw_id3_cut($enc, substr($b, 1)); return [$id, "\x01" . mmw_u16(mmw_id3_dec($enc, $d)) . "\0\0" . ($id === 'TXXX' ? mmw_u16(mmw_id3_dec($enc, $rest)) : $rest)]; }
+    if (in_array($id, ['TDEN', 'TDRL', 'TDTG', 'TIPL', 'TMCL', 'TMOO', 'TPRO', 'TSST'], true)) { return null; } // seulement en v2.4
     if ($id[0] === 'T') { return [$id, "\x01" . $re(substr($b, 1), $enc)]; }
     if ($id === 'COMM' || $id === 'USLT') { $lang = substr($b, 1, 3); [$d, $rest] = mmw_id3_cut($enc, substr($b, 4)); return [$id, "\x01" . $lang . mmw_u16(mmw_id3_dec($enc, $d)) . "\0\0" . mmw_u16(mmw_id3_dec($enc, $rest))]; }
     if ($id === 'APIC') { $q = strpos($b, "\0", 1); if ($q === false) { return null; } $mime = substr($b, 1, $q - 1); $type = $b[$q + 1] ?? "\0"; [$d, $data] = mmw_id3_cut($enc, substr($b, $q + 2)); return [$id, "\x01" . $mime . "\0" . $type . mmw_u16(mmw_id3_dec($enc, $d)) . "\0\0" . $data]; }
@@ -428,15 +429,19 @@ function mmw_crc16(string $d): int
     for ($i = 0; $i < $n; $i++) { $c = (($c << 8) & 0xFFFF) ^ $t[(($c >> 8) ^ ord($d[$i])) & 0xFF]; }
     return $c;
 }
-/** @param resource $fh : le fichier finit-il sur la fin d'une trame (CRC-16 de la dernière trame juste) ? sinon : tronqué */
+/** @param resource $fh : le fichier finit-il sur la fin d'une trame (CRC-16 de la dernière trame juste) ? sinon : tronqué.
+ *  Une ID3v1 (« TAG », 128 octets) collée à la fin par certains logiciels est tolérée : elle est recopiée telle quelle. */
 function mmw_flac_end($fh, array $blocks, int $audio, int $size): void
 {
     $max = unpack('N', "\0" . mmw_rdx($fh, $blocks[0][1] + 7, 3))[1];
-    $win = min($size - $audio, $max > 0 ? $max + 64 : 262144);
-    $tail = mmw_rdx($fh, $size - $win, $win); $want = unpack('n', substr($tail, -2))[1];
-    for ($i = strlen($tail) - 6; $i >= 0; $i--) {
-        if ($tail[$i] !== "\xFF" || (ord($tail[$i + 1]) & 0xFE) !== 0xF8) { continue; }
-        if (mmw_crc16(substr($tail, $i, strlen($tail) - 2 - $i)) === $want) { return; }
+    $ends = [$size]; if ($size - $audio > 128 + 16 && mmw_rd($fh, $size - 128, 3) === 'TAG') { $ends[] = $size - 128; }
+    foreach ($ends as $end) {
+        $win = min($end - $audio, $max > 0 ? $max + 64 : 262144);
+        $tail = mmw_rdx($fh, $end - $win, $win); $want = unpack('n', substr($tail, -2))[1];
+        for ($i = strlen($tail) - 6; $i >= 0; $i--) {
+            if ($tail[$i] !== "\xFF" || (ord($tail[$i + 1]) & 0xFE) !== 0xF8) { continue; }
+            if (mmw_crc16(substr($tail, $i, strlen($tail) - 2 - $i)) === $want) { return; }
+        }
     }
     mmw_trunc();
 }
@@ -685,12 +690,14 @@ function mmw_mp4_moov(string $moov, array $w): string
     $um = mmw_mp4_find($ud, mmw_mp4_kids($ud, 8, strlen($ud)), 'meta');
     $hdlr = mmw_box('hdlr', "\0\0\0\0" . "\0\0\0\0" . 'mdir' . 'appl' . "\0\0\0\0\0\0\0\0" . "\0");
     if ($um) {
+        if ($um[3] !== 8) { mmw_no('Fichier M4A inhabituel : il n’est pas touché.'); }
         $meta = substr($ud, $um[1], $um[2]);
         if (substr($meta, 16, 4) === 'hdlr') { $skip = 4; } elseif (substr($meta, 12, 4) === 'hdlr') { $skip = 0; } else { mmw_no('Fichier M4A inhabituel : il n’est pas touché.'); }
         $mk = mmw_mp4_kids($meta, 8 + $skip, strlen($meta));
         $h = mmw_mp4_find($meta, $mk, 'hdlr');
         if (!$h || substr($meta, $h[1] + 16, 4) !== 'mdir') { mmw_no('Fichier M4A inhabituel : il n’est pas touché.'); }
         $il = mmw_mp4_find($meta, $mk, 'ilst');
+        if ($il && $il[3] !== 8) { mmw_no('Fichier M4A inhabituel : il n’est pas touché.'); }
         $meta = mmw_mp4_set($meta, $skip, 'ilst', mmw_ilst_build($il ? substr($meta, $il[1], $il[2]) : '', $w));
     } else {
         $meta = pack('N', 12) . 'meta' . "\0\0\0\0";
@@ -967,7 +974,7 @@ function mmw_check(PDO $pdo, array $d): array
     $ids = array_values(array_unique(array_filter(array_map('intval', is_array($d['ids'] ?? null) ? array_slice($d['ids'], 0, 2000) : []), static fn($x) => $x > 0)));
     $out = [];
     foreach ($ids as $id) {
-        try { [$file, $fmt, $r] = mmw_target($pdo, $id); $ok = mmw_has(mmw_wanted($r)); $out[] = ['id' => $id, 'ok' => $ok, 'fmt' => $fmt, 'file' => basename($file), 'reason' => $ok ? '' : i18n_t('Rien à écrire : aucune étiquette n’est remplie dans l’app.')]; }
+        try { [$file, $fmt, $r] = mmw_target($pdo, $id); $ok = mmw_has(['cover' => (string) $r['cover'] !== '' ? 'x' : ''] + mmw_wanted(['cover' => ''] + $r)); $out[] = ['id' => $id, 'ok' => $ok, 'fmt' => $fmt, 'file' => basename($file), 'reason' => $ok ? '' : i18n_t('Rien à écrire : aucune étiquette n’est remplie dans l’app.')]; }
         catch (MmwRefuse $e) { $out[] = ['id' => $id, 'ok' => false, 'fmt' => '', 'file' => '', 'reason' => $e->getMessage()]; }
     }
     return ['items' => $out];
@@ -1005,7 +1012,7 @@ function mmw_undo(PDO $pdo, array $d): array
     foreach ($ids as $id) {
         try {
             $s = $pdo->prepare('SELECT * FROM mm_write_backup WHERE track_id=?'); $s->execute([$id]); $b = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
-            if (!$b || !is_file((string) $b['orig'])) { mmw_no('Rien à annuler.'); }
+            if (!$b || !str_starts_with((string) $b['orig'], mmw_backup_dir() . '/') || !is_file((string) $b['orig'])) { mmw_no('Rien à annuler.'); }
             $file = mm_file_path($pdo, $id);
             if ($file === '' || $file !== $b['file']) { mmw_no('Fichier introuvable (déplacé ou effacé ?).'); }
             if (sha1_file($file) !== $b['new_sha1']) { mmw_no('Le fichier a changé depuis : il n’est pas remis en arrière.'); }
@@ -1020,7 +1027,7 @@ function mmw_undo(PDO $pdo, array $d): array
             clearstatcache(true, $file);
             $pdo->prepare('UPDATE mm_tracks SET size=?, mtime=? WHERE id=?')->execute([(int) filesize($file), (int) filemtime($file), $id]);
             $done[] = $id;
-        } catch (LcndaBadInput $e) { $errors[] = ['id' => $id, 'error' => $e->getMessage()]; }
+        } catch (RuntimeException $e) { $errors[] = ['id' => $id, 'error' => $e->getMessage()]; } // un refus ou un disque plein : on passe au suivant
     }
     if (!$done && $errors) { throw new LcndaBadInput($errors[0]['error']); }
     return ['ok' => true, 'done' => $done, 'errors' => $errors];

@@ -241,7 +241,7 @@
         el.addEventListener('click', e => {
             const b = e.target.closest?.('button'); if (!b || !b.closest('[data-dgd-pane]')) return;
             const pane = b.closest('[data-dgd-pane]'), s = api.spec();
-            if (b.hasAttribute('data-dgd-copy')) { try { navigator.clipboard?.writeText(text(s)); A()?.toast?.(T('Phrase copiée.')); } catch (_) {} return; }
+            if (b.hasAttribute('data-dgd-copy')) { window.LCNDA_UI?.colors?.copyText?.(text(s)).then(ok => A()?.toast?.(ok ? T('Phrase copiée.') : T('Copie impossible ici.'), ok ? undefined : 'error')); return; }
             if (kiosk()) return;
             if (b.hasAttribute('data-dgd-rewrite')) { const ed = pane.querySelector('[data-dgd-edit]'); ed.hidden = false; const ta = ed.querySelector('textarea'); ta.value = text(s); ta.focus(); return; }
             if (b.hasAttribute('data-dgd-keep')) { const v = String(pane.querySelector('[data-dgd-text]').value || '').trim().slice(0, 800), before = snap(s);

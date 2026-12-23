@@ -232,7 +232,7 @@
 
     /* ═════════ 🧑 47. L'ancêtre moyen (Notre famille en chiffres, amélioré) ═════════ */
     X.average = (T, tr) => { const safe = tr.people.filter(H().safe), top = arr => { const m = new Map(); arr.filter(Boolean).forEach(v => m.set(v, (m.get(v) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1])[0]?.[0] || ''; };
-        const med = arr => { const a = arr.filter(Number.isFinite).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+        const med = arr => { const a = arr.filter(Number.isFinite).sort((x, y) => x - y); return a.length ? Math.round((a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2) : null; };
         const one = sex => { const l = safe.filter(p => p.gender === sex); return {first: top(l.map(X.first)), occ: top(l.map(p => p.occ && p.occ.toLowerCase())), age: med(l.filter(p => p.by && p.dy).map(p => p.dy - p.by)), place: top(l.map(p => T.place(tr, p.bplace))), born: med(l.map(p => p.by)), n: l.length}; };
         return {m: one('male'), f: one('female'), n: safe.length}; };
     X.decorate('famille-chiffres', async (host, T) => {

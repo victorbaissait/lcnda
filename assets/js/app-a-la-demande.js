@@ -74,9 +74,9 @@
         // 📒 Carnets de la vie : le moteur, les 25 carnets et leurs vues, à la première ouverture (app-carnets-vie.js : ensure())
         carnets: ['app-carnets-vie-core.js?v=1', 'heritage-carnets-vie-defs.js?v=1', 'heritage-carnets-vie.js?v=1', 'heritage-carnets-vie-b.js?v=2'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
-        musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=2'],
+        musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=3'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())
-        inattendues2b: ['app-inattendues-2b-core.js?v=3', 'heritage-inattendues-2b-terrain.js?v=2', 'heritage-inattendues-2b-fete.js?v=1', 'heritage-inattendues-2b-plus.js?v=1'],
+        inattendues2b: ['app-inattendues-2b-core.js?v=3', 'heritage-inattendues-2b-terrain.js?v=3', 'heritage-inattendues-2b-fete.js?v=2', 'heritage-inattendues-2b-plus.js?v=1'],
         // 💡 Idées inattendues 3 : urgence mémoire, ma vie, livre audio, guide matricule, mes chiffres, défi, médailles, concours, sauvegarde réseau (app-inattendues3.js : ensure())
         inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=3'],
         // 💡 Idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets, réveil, écran de veille (app-inattendues-2a.js : ensure())
@@ -92,7 +92,7 @@
         // 🖌 Carte à dessiner : calculs (formes, statistiques, krigeage, relief, chemins, modeleur, petits programmes), au premier clic (heritage-carte-calculs.js : need())
         carteCalculs: ['app-carte-geometrie-core.js?v=1', 'app-carte-stats-core.js?v=1', 'app-carte-raster-core.js?v=2', 'app-carte-reseau-core.js?v=1', 'app-carte-expressions-core.js?v=1', 'heritage-carte-calculs-ui.js?v=1', 'heritage-carte-calculs-modele.js?v=1'],
         // 🗞 Carte à dessiner : page de plusieurs cartes, atlas, PDF vectoriel, projets et styles QGIS, codes EPSG (heritage-carte-sorties.js : need())
-        carteSorties: ['app-carte-formats-core.js?v=1', 'heritage-carte-styles-qgis.js?v=1', 'heritage-carte-sorties-pdf.js?v=1', 'heritage-carte-sorties-proj.js?v=1', 'heritage-carte-sorties-qgis.js?v=2', 'heritage-carte-sorties-page.js?v=1'],
+        carteSorties: ['app-carte-formats-core.js?v=1', 'heritage-carte-styles-qgis.js?v=2', 'heritage-carte-sorties-pdf.js?v=2', 'heritage-carte-sorties-proj.js?v=2', 'heritage-carte-sorties-qgis.js?v=2', 'heritage-carte-sorties-page.js?v=2'],
         // ⏱️ le temps au jour près, 🏔️ la carte en 3D ou sur un globe, 📍 la carte de terrain
         carteTemps: ['heritage-carte-temps3d-jour.js?v=1'], carte3d: ['heritage-carte-temps3d-relief.js?v=1'], carteTerrain: ['heritage-carte-calculs-terrain.js?v=1']
     };

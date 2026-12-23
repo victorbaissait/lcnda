@@ -77,7 +77,7 @@
         const c = H().creation(host, T, {intro: `<p class="h-l21-note">${esc(i18n('Combien de kilomètres séparaient les lieux de naissance des futurs mariés ? Autrefois, on se mariait souvent avec quelqu’un du village d’à côté.'))}</p>`,
             controls: `${X.colorSlot('ink', i18n('La couleur'), '#c2185b')}`,
             draw: form => {
-                const ink = X.color(form, 'ink', '#c2185b'), r = H().r, x = H().x, kms = list.map(o => o.km), avg = kms.reduce((a, b) => a + b, 0) / kms.length, med = kms.slice().sort((a, b) => a - b)[Math.floor(kms.length / 2)], max = Math.max(1, ...kms);
+                const ink = X.color(form, 'ink', '#c2185b'), r = H().r, x = H().x, kms = list.map(o => o.km), avg = kms.reduce((a, b) => a + b, 0) / kms.length, kmS = kms.slice().sort((a, b) => a - b), med = (kmS[(kmS.length - 1) >> 1] + kmS[kmS.length >> 1]) / 2, max = Math.max(1, ...kms);
                 let s = `<text x="105" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="${ink}">${x(i18n('La distance de l’amour'))}</text><text x="105" y="27" text-anchor="middle" font-size="4.2">${x(i18n('En moyenne {a} km, la moitié à moins de {m} km', {a: String(Math.round(avg)), m: String(Math.round(med))}))}</text>`;
                 list.slice(0, 26).forEach((o, i) => { const y = 38 + i * 9.6, w = Math.max(0.8, o.km / max * 70);
                     s += `<text x="12" y="${r(y)}" font-size="3.3" font-weight="700">${x(`${T.name(o.a)} ♥ ${T.name(o.b)}`.slice(0, 58))}</text><text x="12" y="${r(y + 3.6)}" font-size="2.7" fill="#555">${x(`${o.y || '?'} · ${o.pa.name} — ${o.pb.name}`.slice(0, 70))}</text>`;

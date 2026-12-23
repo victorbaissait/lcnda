@@ -419,14 +419,14 @@
     async function docFromMarkdown(md) { const TX = G.LCNDA_TEXT; if (!TX?.fromMarkdown) throw new Error(T('Le traitement de texte n’est pas chargé : réessaie dans un instant.')); const r = TX.fromMarkdown(md); return r?.doc || r; }
     async function textFormat(fn, md, type) { const TX = G.LCNDA_TEXT; if (!TX?.[fn]) throw new Error(T('Ce format n’est pas disponible ici.')); const out = await TX[fn](await docFromMarkdown(md)); return out instanceof Blob ? out : new Blob([out], {type}); }
     /** les images choisies, lues une fois (pour la page web et l'ePub) : Map id → {file, type, data, url} ; 40 images, 30 Mo au plus */
-    async function readImages(list) {
+    async function readImages(list, share = false) {
         const out = new Map(); let total = 0;
         for (const x of list.slice(0, 40)) {
             if (!x?.filename || x.type !== 'image' || !/^[A-Za-z0-9._-]{1,200}$/.test(x.filename) || out.has(x.id)) continue;
             try {
                 const r = await fetch(`media/${encodeURIComponent(x.filename)}`); if (!r.ok) continue;
                 const blob = await r.blob(); if (!/^image\/(png|jpeg|gif|webp)$/.test(blob.type) || total + blob.size > 30 * 1048576) continue;
-                total += blob.size; const data = new Uint8Array(await blob.arrayBuffer());
+                total += blob.size; let data = new Uint8Array(await blob.arrayBuffer()); if (share) data = G.LCNDA_BATCH.noMeta(data); // 🔒 sans le lieu GPS, l'appareil ni la date de prise
                 let bin = ''; for (let i = 0; i < data.length; i += 32768) bin += String.fromCharCode.apply(null, data.subarray(i, i + 32768));
                 out.set(x.id, {file: `images/i${x.id}.${blob.type.split('/')[1].replace('jpeg', 'jpg')}`, type: blob.type, data, url: `data:${blob.type};base64,${btoa(bin)}`});
             } catch (_) {}
@@ -447,7 +447,7 @@
             if (!x.filename || !/^[A-Za-z0-9._-]{1,200}$/.test(x.filename)) { left.push(`${x.title} : ${T('pas de fichier')}`); continue; }
             try {
                 const r = await fetch(`media/${encodeURIComponent(x.filename)}`); if (!r.ok) throw new Error(String(r.status));
-                const u8 = new Uint8Array(await r.arrayBuffer());
+                let u8 = new Uint8Array(await r.arrayBuffer()); if (m.privacy !== 'show') u8 = G.LCNDA_BATCH.noMeta(u8);
                 if (total + u8.length > MAX) { left.push(`${x.title} : ${T('le dossier dépasserait 400 Mo')}`); continue; }
                 total += u8.length;
                 const name = 'medias/' + zipName(x.title, (x.filename.match(/\.[a-z0-9]{1,5}$/i) || [''])[0].toLowerCase(), used);
@@ -488,7 +488,7 @@
         const done = ext => A().toast?.(T('Fiche exportée ({f}).', {f: ext}), 'success');
         const md = async o => toMarkdown(await model(o));
         const fmt = (id, label, hint, ext, run, more = {}) => ({id, label, hint, ext, quality: false, copy: false, run, ...more});
-        const withImages = async m => (wantsImages(m) ? readImages(imagesOf(m)) : null);
+        const withImages = async m => (wantsImages(m) ? readImages(imagesOf(m), m.privacy !== 'show') : null);
         const formats = [
             print && fmt('pdf', '📄 PDF', T('aperçu d’impression'), '', async o => {
                 const m = await model(o); if (!m.pick) return print(); // sans choix : l'aperçu d'impression de la fiche, comme avant

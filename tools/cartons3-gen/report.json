@@ -6,7 +6,7 @@
   "want": 300,
   "min": 13.3,
   "max": 109.1,
-  "avg": 51.9
+  "avg": 52.3
  },
  {
   "n": 2,
@@ -42,7 +42,7 @@
   "want": 300,
   "min": 7,
   "max": 118.6,
-  "avg": 51.8
+  "avg": 52.3
  },
  {
   "n": 6,
@@ -92,38 +92,38 @@
  {
   "n": 11,
   "name": "Dates et fuite",
-  "count": 278,
+  "count": 300,
   "want": 300,
-  "min": 29.6,
+  "min": 26.6,
   "max": 114.5,
-  "avg": 54.2
+  "avg": 54
  },
  {
   "n": 12,
   "name": "Le classement sur tapis",
-  "count": 229,
+  "count": 300,
   "want": 300,
-  "min": 26.2,
+  "min": 20.8,
   "max": 166.7,
-  "avg": 64.6
+  "avg": 62.4
  },
  {
   "n": 13,
   "name": "Les dossiers de nuit",
-  "count": 221,
+  "count": 300,
   "want": 300,
   "min": 20.1,
   "max": 137.9,
-  "avg": 61.2
+  "avg": 60.6
  },
  {
   "n": 14,
   "name": "Dossiers et tourniquets",
-  "count": 250,
+  "count": 300,
   "want": 300,
   "min": 13,
   "max": 114.9,
-  "avg": 52.2
+  "avg": 51.1
  },
  {
   "n": 15,
@@ -168,11 +168,11 @@
  {
   "n": 17,
   "name": "Le dernier inventaire",
-  "count": 74,
+  "count": 92,
   "want": 300,
   "min": 74.1,
   "max": 185.8,
-  "avg": 94.3,
-  "combos": "chrono+gardien 12, fragile+gardien 8, tapis+tourniquet 8, chrono+tapis+gardien 5, chrono+tourniquet+reflet 5, fusion+tourniquet+gardien 5, gardien+reflet 4, chrono+gardien+reflet 4, tourniquet+gardien+reflet 3, chrono+tapis 3, fragile+reflet 3, chrono+tourniquet 3, fragile+fuite 2, tourniquet+reflet 2, fragile+fuite+gardien 2, chrono+fuite 2, tourniquet+gardien 1, fusion+tourniquet+reflet 1, chrono+tapis+tourniquet 1"
+  "avg": 91.2,
+  "combos": "chrono+gardien 12, fragile+gardien 8, fusion+gardien 8, chrono+tapis 8, tapis+tourniquet 8, chrono+tapis+gardien 5, chrono+tourniquet+reflet 5, fusion+tourniquet+gardien 5, chrono+fuite 4, gardien+reflet 4, chrono+gardien+reflet 4, tourniquet+gardien+reflet 3, fusion+tourniquet 3, fragile+reflet 3, chrono+tourniquet 3, fragile+fuite 2, tourniquet+reflet 2, fragile+fuite+gardien 2, tourniquet+gardien 1, fusion+tourniquet+reflet 1, chrono+tapis+tourniquet 1"
  }
 ]

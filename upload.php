@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
+$filesLeftOut = str_contains((string) (error_get_last()['message'] ?? ''), 'allowable file uploads'); // plus de fichiers que PHP n'en garde par envoi (lu avant tout autre avis de PHP) : voir received_files_left_out()
 require __DIR__ . '/lib/bootstrap.php';
+json_answer_when_php_stops();
 require_once __DIR__ . '/lib/fichier_recu.php';
 require_once __DIR__ . '/lib/tableurs.php'; // 📊 .xlsx, .ods, .csv : contrôlés ici, servis en téléchargement seulement (router.php)
 
@@ -13,6 +15,7 @@ try {
     glock_guard('upload', true, $_POST); // 🔐 généalogie verrouillée : rien n'entre (lib/verrou.php)
     verify_csrf($_POST);
     kiosk_guard('upload', true);
+    if ($filesLeftOut) { received_files_left_out(); }
     $personId=safe_int($_POST['person_id']??0);$eventId=safe_int($_POST['event_id']??0);$censusId=safe_int($_POST['census_id']??0);$investigationId=safe_int($_POST['investigation_id']??0);$battueItemId=safe_int($_POST['battue_item_id']??0);$archiveDigestId=safe_int($_POST['archive_digest_id']??0);$archiveDigestPageNumber=safe_text($_POST['archive_digest_page_number']??'');$title=safe_text($_POST['title']??'');
     $documentReference=safe_text($_POST['document_reference']??'');$documentTitle=safe_text($_POST['document_title']??'');$documentUrl=safe_text($_POST['document_url']??'');$documentPages=safe_text($_POST['document_pages']??'');
 	    $isPersonPhoto=isset($_POST['is_person_photo'])&&$_POST['is_person_photo']!=='0'?1:0;

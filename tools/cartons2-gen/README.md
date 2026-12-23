@@ -43,3 +43,7 @@ nombre de niveaux trouvés dépend de la vitesse de la machine.
   vite les chapitres 4 à 20), `jobs-300e.txt` (grands mélanges durs, graines 1001…), et `climb.js` pour les plus durs
   (il ne reprend jamais un niveau déjà publié). Les graines 801 à 812 et 900 à 912 du chapitre 21 servent déjà aux 1 820.
 - `node select.js --dry` : le bilan sans écrire le fichier.
+- `file-douce.sh <tâches> [N]` : file qui ne lance jamais plus de N générateurs à la fois (nice 19) ; lignes `p2|`, `p2h|` (dur).
+- État au 23 décembre (sélection finale, 6 348 niveaux) : 300 partout sauf 18 (273), 20 (173), 22 (180) et 23 (22). Pour le 23
+  (difficulté ≥ 92) : `climb.js` 12 h → 0 niveau ≥ 92 (le plus dur : 86,1) ; mélanges durs (graines 1001 à 1005) → 2 sur 125,
+  soit environ 1 par 4,5 h de calcul : 300 n'est pas à portée. Le 22 avance d'environ 6 niveaux par tâche dure de 90 minutes.

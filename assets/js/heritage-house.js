@@ -231,6 +231,7 @@
     const H_WORD = new Set(['mtl', 'style', 'mat', 'floor', 'kind', 'type', 'id', 'unit', 'swing', 'wall', 'room', 'icon', 'ext', 'side', 'model', 'pid', 'key', 'cat', 'shape', 'axis', 's2', 's3', 'matl', 'feet', 'ver', 'lMat', 'rMat', 'ceil', 'fit', 'rail', 'turn']);
     const H_COLOR = /^(color2?|.*Color)$/, H_IMG = /^(src|img|image|href|top|thumb|tex|texture)$/;
     const imgSafe = v => /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v) || /^media\/[\w.%-]+$/.test(v) || /^api\.php\?action=house_model_file&id=\d+$/.test(v);
+    const SIZE = 100000, sized = (v, k) => (/^(w|d|h|height)$/.test(k) ? Math.min(v, SIZE) : v); // 1 km : une taille tapée de travers (« 1000000000 ») dessinait des millions de lames et figeait la page, à chaque ouverture
     function cleanHouse(v, key = '') {
         if (Array.isArray(v)) return v.slice(0, 20000).map(x => cleanHouse(x, key));
         if (v && typeof v === 'object') { const o = {}; Object.entries(v).slice(0, 200).forEach(([k, x]) => { if (/^[\w$-]{1,40}$/.test(k)) o[k] = cleanHouse(x, k); }); return o; }
@@ -239,9 +240,9 @@
             if (H_COLOR.test(key)) return /^#[0-9a-f]{3,8}$/i.test(v) ? v : '#999999';
             if (H_IMG.test(key)) return imgSafe(v) ? v : '';
             if (H_WORD.has(key)) return /^[\w.:-]{0,60}$/.test(v) ? v : '';
-            const n = Number(v); return Number.isFinite(n) ? n : 0;
+            const n = Number(v); return Number.isFinite(n) ? sized(n, key) : 0;
         }
-        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+        if (typeof v === 'number') return Number.isFinite(v) ? sized(v, key) : 0;
         return typeof v === 'boolean' || v === null ? v : null;
     }
 
@@ -1394,7 +1395,7 @@
         pane.addEventListener('input', e => {
             const el = e.target, f = F(), v = el.type === 'checkbox' ? el.checked : el.value;
             if (el.matches('[data-hs-libq]')) { libQ = el.value; clearTimeout(tmr); tmr = setTimeout(() => { const p0 = el.selectionStart; el.blur(); paintSide(); /* le champ quitté le temps de redessiner (sinon le panneau ne bouge pas pendant la frappe) */ const i = pane.querySelector('[data-hs-libq]'); i.focus(); i.setSelectionRange(p0, p0); }, 200); return; }
-            if (el.dataset.hsF) { const k = el.dataset.hsF; f[k] = ['level', 'height', 'wallT', 'knee'].includes(k) ? Number(v) : v; if (k === 'knee') f.knee = clamp(f.knee || 0, 0, 300); later(k === 'attic' ? 'Combles' : 'Étage'); if (k === 'attic') setTimeout(paintSide, 0); return; }
+            if (el.dataset.hsF) { const k = el.dataset.hsF; f[k] = ['level', 'height', 'wallT', 'knee'].includes(k) ? sized(Number(v), k) : v; if (k === 'knee') f.knee = clamp(f.knee || 0, 0, 300); later(k === 'attic' ? 'Combles' : 'Étage'); if (k === 'attic') setTimeout(paintSide, 0); return; }
             if (el.matches('[data-hs-tipon]') && sel?.type === 'label') { const lb = f.labels.find(q => q.id === sel.id); if (!lb) return; if (v) lb.tip = [Math.round(lb.x + 120), Math.round(lb.y + 90)]; else delete lb.tip; commit(v ? 'Flèche ajoutée' : 'Flèche retirée'); paintSide(); return; }
             if (el.matches('[data-hs-cad]')) { H.cad = !!v; later('Affichage'); return; }
             if (el.dataset.hsH) { H[el.dataset.hsH] = Number(v); later('Grille'); return; }
@@ -1421,12 +1422,12 @@
                     f.walls.forEach(q => { if (q !== o) ['a', 'b'].forEach(kk => { if (q[kk][0] === oa[0] && q[kk][1] === oa[1]) q[kk] = [...o.a]; else if (q[kk][0] === ob[0] && q[kk][1] === ob[1]) q[kk] = [...o.b]; }); }); }
                 else if (sel.type === 'opening' && (k === 'from' || k === 'to')) { const w = f.walls.find(q => q.id === o.wall), L = w ? wallLen(w) : 0, n = Number(v); if (!L || v === '' || !Number.isFinite(n)) return; const s0 = k === 'from' ? n : L - n - o.w; o.pos = clamp((s0 + o.w / 2) / L, (o.w / 2) / L, 1 - (o.w / 2) / L); }
                 else if (k === 'pos') o.pos = Number(v) / 1000;
-                else if (k === 'hgt') { o.h = Number(v); if (VD()?.isStair(o)) o.hFix = true; }
+                else if (k === 'hgt') { o.h = sized(Number(v), 'h'); if (VD()?.isStair(o)) o.hFix = true; }
                 else if (k === 'hauto') { if (v) { delete o.hFix; delete o.h; } else { o.hFix = true; o.h = Math.round(VD().stairH(H, f, {...o, hFix: false, h: undefined})); } setTimeout(paintSide, 0); }
                 else if (k === 'railH') o.railH = v === '' ? undefined : clamp(Number(v) || 100, 30, 200);
                 else if (k === 'void' || k === 'open') { o[k] = !!v; if (k === 'void' && v && o.follow !== false) o.follow = false; if (k === 'void' && v && !o.rail) o.rail = 'bois'; setTimeout(paintSide, 0); }
                 else if (k === 'bulge') { const n = Number(v), L = wallLen(o); if (!n || !Number.isFinite(n)) delete o.bulge; else o.bulge = clamp(n, -L / 2, L / 2); }
-                else if (['t', 'w', 'd', 'h', 'rot', 'sill', 'size', 'elev', 'rad', 'doors', 'drawers'].includes(k)) o[k] = v === '' || (['rad', 'doors', 'drawers'].includes(k) && !Number(v)) ? undefined : Number(v);
+                else if (['t', 'w', 'd', 'h', 'rot', 'sill', 'size', 'elev', 'rad', 'doors', 'drawers'].includes(k)) o[k] = v === '' || (['rad', 'doors', 'drawers'].includes(k) && !Number(v)) ? undefined : sized(Number(v), k);
                 else if (k === 'matl') { if (v) { o.matl = v; const mc = OBJ_MATS.find(m => m[0] === v)?.[2]; if (mc) o.color = mc; } else delete o.matl; setTimeout(paintSide, 0); } // la matière propose sa couleur
                 else if (k === 'feet' && !v) delete o.feet;
                 else if ((k === 'x' || k === 'y') && v !== '' && Number.isFinite(Number(v))) o[k] = Number(v);

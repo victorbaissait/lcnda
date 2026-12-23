@@ -735,7 +735,8 @@
         function save() { if (savingP) return savingP; savingP = saveNow().finally(() => { savingP = null; }); return savingP; }
         async function saveNow() {
             name = curName() || 'Mon diaporama'; state('saving');
-            try { const r = await post('save_slideshow', {id, name, show}); id = r.result.id; dirty = false; state('saved'); ctx.onSaved?.(id); } catch (e) { state('error'); toast(e.message, 'error'); }
+            const mark = dirty = dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
+            try { const r = await post('save_slideshow', {id, name, show}); id = r.result.id; if (dirty === mark) dirty = false; state(dirty ? 'dirty' : 'saved'); ctx.onSaved?.(id); } catch (e) { state('error'); toast(e.message, 'error'); }
         }
         async function close() { if (dirty && !await A().confirmBox('Les dernières modifications du diaporama seront perdues.', {title: 'Fermer sans enregistrer le diaporama ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; playing = false; cancelAnimationFrame(raf); stopAudio(); recording?.stop(); dlg.close(); dlg.remove(); ctx.onClose?.(); }
         /* ─── événements ─── */

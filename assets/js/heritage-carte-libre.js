@@ -849,10 +849,10 @@
         function snap() { const d = {}; const s = {...spec, layers: spec.layers.map(L => { if (!L.data?.features) return L; d[L.id] = textOf(L.data); const {data, ...rest} = L; void data; return rest; })}; if (spec.frozen?.data && Object.keys(spec.frozen.data).length) { d['*frozen'] = textOf(spec.frozen.data); s.frozen = {...spec.frozen, data: {}}; } return {s: JSON.stringify(s), d}; }
         function unsnap(h) { const s = JSON.parse(h.s); s.layers.forEach(L => { if (h.d[L.id]) L.data = JSON.parse(h.d[L.id]); }); if (h.d['*frozen']) s.frozen.data = JSON.parse(h.d['*frozen']); return s; }
         function trimHist() { if (hist.length > 120) hist.shift(); if (hist.length < 2) return; const seen = new Set(); let n = 0; for (let i = hist.length - 1; i >= 0; i--) { n += hist[i].s.length; Object.values(hist[i].d).forEach(t => { if (!seen.has(t)) { seen.add(t); n += t.length; } }); if (n > HIST_MAX && i > 0) { hist.splice(0, i); return; } } }
-        function mutate(fn, key = '', {redraw = true, panel = true, layers = true} = {}) {
+        /** step: false = un calcul fait tout seul après un changement (couche SQL) : il appartient à l'étape ↶ d'avant, il n'en crée pas */
+        function mutate(fn, key = '', {redraw = true, panel = true, layers = true, step = true} = {}) {
             if (ro) return;
-            const now = Date.now(); if (!(key && key === lastKey && now - lastT < 900)) { hist.push(snap()); trimHist(); fut.length = 0; }
-            lastKey = key; lastT = now;
+            const now = Date.now(); if (step) { if (!(key && key === lastKey && now - lastT < 900)) { hist.push(snap()); trimHist(); fut.length = 0; } lastKey = key; lastT = now; }
             const before = new Set(spec.layers.map(L => L.id)), bb0 = JSON.stringify(spec.view.bbox);
             const had = new Map(spec.layers.filter(L => L.store && L.data).map(L => [`${L.id}|${L.store.set}`, L.data]));
             fn(spec); if (had.size) spec.layers.forEach(L => { if (L.store && !L.data && !L.source) { const d = had.get(`${L.id}|${L.store.set}`); if (d) L.data = d; } }); // une copie prise avant la lecture des lignes ne les fait pas disparaître

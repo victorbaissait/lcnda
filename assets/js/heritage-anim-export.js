@@ -350,7 +350,8 @@
     }
     /** makeGif(proj, {W (≤ 960), fps (≤ 15)}) */
     async function makeGif(proj, {W = 640, H = 360, fps = 10, onProgress = null, signal = null} = {}) {
-        const R = RN(), total = R.totalDur(proj), cv = makeCanvas(W, H), g = cv.getContext('2d', {willReadFrequently: true}), n = Math.max(1, Math.round(total * fps));
+        const R = RN(), total = R.totalDur(proj); if (!total) throw new Error(T('Le film est vide : ajoute une scène.'));
+        const cv = makeCanvas(W, H), g = cv.getContext('2d', {willReadFrequently: true}), n = Math.max(1, Math.round(total * fps));
         for (const s of proj.scenes) await R.prepare(s, W, H);
         const shot = async i => { if (signal?.aborted) throw new DOMException(T('Arrêté'), 'AbortError'); await R.drawFrame(g, proj, i / fps, W, H); return g.getImageData(0, 0, W, H).data; }, sample = [];
         onProgress?.(0, T('Les couleurs…')); for (let i = 0; i < n; i += gifStep(n)) sample.push(await shot(i));
@@ -362,7 +363,8 @@
     }
     /** une image par seconde (ou par année), en PNG, dans un .zip */
     async function makePngZip(proj, {W = 1920, H = 1080, every = 1, onProgress = null, signal = null} = {}) {
-        const R = RN(), total = R.totalDur(proj), cv = makeCanvas(W, H), g = cv.getContext('2d'), files = [], n = Math.max(1, Math.floor(total / every));
+        const R = RN(), total = R.totalDur(proj); if (!total) throw new Error(T('Le film est vide : ajoute une scène.'));
+        const cv = makeCanvas(W, H), g = cv.getContext('2d'), files = [], n = Math.max(1, Math.floor(total / every));
         for (const s of proj.scenes) await R.prepare(s, W, H);
         for (let i = 0; i <= n; i++) {
             if (signal?.aborted) throw new DOMException(T('Arrêté'), 'AbortError');

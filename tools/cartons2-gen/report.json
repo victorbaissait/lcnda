@@ -158,15 +158,15 @@
  {
   "n": 13,
   "name": "Les deux archivistes",
-  "count": 232,
-  "fresh": 152,
-  "cand": 212,
+  "count": 300,
+  "fresh": 220,
+  "cand": 331,
   "d": [
    12.3,
    75.4
   ],
   "oldMax": 75.4,
-  "avg": 42.5
+  "avg": 42.4
  },
  {
   "n": 14,
@@ -197,80 +197,80 @@
  {
   "n": 16,
   "name": "Sens uniques et cartons cotés",
-  "count": 271,
-  "fresh": 191,
-  "cand": 253,
+  "count": 300,
+  "fresh": 220,
+  "cand": 313,
   "d": [
    8,
    116.3
   ],
   "oldMax": 116.3,
-  "avg": 56.3
+  "avg": 56.7
  },
  {
   "n": 17,
   "name": "Dalles et deux archivistes",
-  "count": 229,
-  "fresh": 149,
-  "cand": 209,
+  "count": 300,
+  "fresh": 220,
+  "cand": 309,
   "d": [
    13,
    71.8
   ],
   "oldMax": 71.8,
-  "avg": 43.8
+  "avg": 43.9
  },
  {
   "n": 18,
   "name": "Grand mélange : chariot, carton lourd et trappes",
-  "count": 166,
-  "fresh": 86,
-  "cand": 146,
+  "count": 273,
+  "fresh": 193,
+  "cand": 253,
   "d": [
    12.2,
    95.4
   ],
   "oldMax": 95.4,
-  "avg": 58.7
+  "avg": 59.1
  },
  {
   "n": 19,
   "name": "Grand mélange : sens uniques, clés et poussées comptées",
-  "count": 271,
-  "fresh": 191,
-  "cand": 272,
+  "count": 300,
+  "fresh": 220,
+  "cand": 312,
   "d": [
    9.3,
    82.6
   ],
   "oldMax": 82.6,
-  "avg": 43.1
+  "avg": 43
  },
  {
   "n": 20,
   "name": "Grand mélange : grand carton, dalles, deux archivistes, sans lumière",
-  "count": 148,
-  "fresh": 68,
-  "cand": 143,
+  "count": 173,
+  "fresh": 93,
+  "cand": 175,
   "d": [
    24.5,
    81
   ],
   "oldMax": 81,
-  "avg": 42.1
+  "avg": 41.6
  },
  {
   "n": 21,
   "name": "Grand mélange · difficile",
   "count": 300,
   "fresh": 200,
-  "cand": 692,
+  "cand": 710,
   "d": [
-   49.4,
+   50.3,
    79.3
   ],
   "oldMax": 79.3,
-  "avg": 63.5,
+  "avg": 63.8,
   "cover": 13
  },
  {
@@ -278,7 +278,7 @@
   "name": "Grand mélange · très difficile",
   "count": 180,
   "fresh": 80,
-  "cand": 692,
+  "cand": 710,
   "d": [
    71.4,
    112.6
@@ -292,7 +292,7 @@
   "name": "Extrême",
   "count": 22,
   "fresh": 2,
-  "cand": 692,
+  "cand": 710,
   "d": [
    92,
    143.3

@@ -416,7 +416,7 @@
         const s = decodeText(text);
         if (/<!ENTITY/i.test(s)) throw new Error(T('Ce fichier déclare des entités XML : refusé par sécurité.'));
         const rootN = {name: '#root', kids: [], text: ''}, stack = [rootN];
-        const rx = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>[]*(\[[\s\S]*?\])?\s*>|<\/\s*([^\s>]+)\s*>|<([^\s/>]+)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)/g;
+        const rx = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>[]*(\[[\s\S]*?\])?\s*>|<\/\s*([^\s>]+)\s*>|<([^\s/>]+)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"(?=[\s>]|\/>)|'[^']*'(?=[\s>]|\/>)|(?!(?:"[^"]*"|'[^']*')(?:[\s>]|\/>))[^\s>]+))?)*)\s*(\/?)>|([^<]+)/g; // un attribut ne se lit que d'une façon : une balise coupée ne fige plus la lecture
         let m;
         while ((m = rx.exec(s))) {
             const top = stack[stack.length - 1];

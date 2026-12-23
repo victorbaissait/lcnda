@@ -44,7 +44,7 @@
             animParams: [AV('Les ancêtres trouvés, des plus proches aux plus lointains'), LOOP('eau', 'L’eau qui bouge', .16)],
             pieces: {fond: 'Le ciel', astre: 'Le soleil ou la lune', montagnes: 'Les montagnes', mer: 'La mer', connu: 'Les couches hors de l’eau', cache: 'Les couches sous l’eau', vague: 'La ligne d’eau', etiquette: 'Les étiquettes', total: 'Les totaux', poissons: 'Les poissons', bulles: 'Les bulles', brume: 'La brume'},
             multi: false, multiWhy: 'Deux nombres par génération (connus, à trouver) : une autre donnée n’aurait pas sa place dans la glace. Pour comparer, coche « Deux icebergs ».',
-            apps: [['tree', '🌳 Mes ancêtres (un nom suffit)'], ['dates', '📅 Mes ancêtres datés (une naissance ou un décès)'], ['acts', '📜 Mes ancêtres avec un acte (au moins une source)'], ['sides', '👪 Deux icebergs : côté père et côté mère']]},
+            apps: [['tree', '🌳 Mes ancêtres (un nom suffit)'], ['dates', '📅 Mes ancêtres datés (une naissance ou un décès)'], ['acts', '📜 Mes ancêtres avec un acte (au moins une source)'], ['places', '📍 Mes ancêtres dont un lieu est connu'], ['sides', '👪 Deux icebergs : côté père et côté mère']]},
 
         etmobile: {icon: '🎐', label: 'Le mobile suspendu', group: 'Généalogie', sample: sampleMobile, noLegend: true,
             help: 'Tes grands-parents pendus à un fil. Chaque pièce pèse le nombre que tu choisis (ancêtres connus, actes trouvés, photos…), et chaque barre penche vraiment du côté le plus lourd. Le déséquilibre de tes recherches se voit tout de suite ; pour l’écart exact, lis les nombres. De 1 à 16 pièces : la moitié du tableau à gauche, l’autre à droite.',
@@ -85,7 +85,7 @@
             animParams: [AV('La réparation : les morceaux se rejoignent, puis l’or coule')],
             pieces: {fond: 'La table', ombre: 'L’ombre', pied: 'Le pied', dedans: 'Les morceaux vus à l’intérieur', joint: 'Les coutures vues à l’intérieur', morceau: 'Les morceaux', trou: 'Les trous (à trouver)', couture: 'Les coutures', fissure: 'Les fissures', bord: 'Le bord', reflet: 'Le reflet', nom: 'Les noms'},
             multi: false, multiWhy: 'Un morceau = une branche et son état (retrouvée, supposée, à trouver) : pas une série de chiffres à laquelle ajouter une donnée.',
-            apps: [['eight', '🌳 Mes 8 arrière-grands-parents'], ['sixteen', '🌳 Mes 16 trisaïeuls'], ['places', '📍 Les villages de mes ancêtres'], ['siblings', '👧 Les frères et sœurs d’un ancêtre']]},
+            apps: [['eight', '🌳 Mes 8 arrière-grands-parents'], ['eight2', '📜 Mes 8 arrière-grands-parents : retrouvés s’ils ont deux sources'], ['sixteen', '🌳 Mes 16 trisaïeuls'], ['places', '📍 Les villages de mes ancêtres'], ['siblings', '👧 Les frères et sœurs d’un ancêtre']]},
 
         etpapillons: {icon: '🦋', label: 'La vitrine aux papillons', group: 'Couples et familles', sample: sampleMoths,
             help: 'Un papillon par couple, une aile pour chacun. Plus l’aile est grande, plus la vie a été longue. Une tache = un enfant ; une tache vide = un enfant mort jeune (avant 15 ans). Un âge inconnu laisse une aile en pointillé. Très beau imprimé, à encadrer.',
@@ -99,7 +99,7 @@
             animParams: [AV('Les couples, dans l’ordre des mariages'), LOOP('ailes', 'Les ailes battent', .5)],
             pieces: {cadre: 'Le cadre', fond: 'Le papier', papillon: 'Les papillons', aile: 'Les ailes', taches: 'Les taches (les enfants)', corps: 'Les corps', etiquette: 'Les étiquettes', plaque: 'La plaque', verre: 'Le reflet du verre'},
             multi: false, multiWhy: 'Chaque papillon montre déjà quatre faits par couple (deux âges, les enfants, la date) : un de plus ne se lirait plus.',
-            apps: [['tree', '🌳 Les couples de mes ancêtres'], ['all', '🌳 Tous les couples de ma base'], ['wed', '💍 Mes ancêtres : l’âge au mariage'], ['years', '⏳ Mes ancêtres : les années ensemble']]},
+            apps: [['tree', '🌳 Les couples de mes ancêtres'], ['fa', '👪 Les couples du côté de mon père'], ['mo', '👪 Les couples du côté de ma mère'], ['siblings', '👧 Les couples des frères et sœurs d’un ancêtre'], ['all', '🌳 Tous les couples de ma base'], ['wed', '💍 Mes ancêtres : l’âge au mariage'], ['years', '⏳ Mes ancêtres : les années ensemble']]},
 
         ettrousseau: {icon: '🗝', label: 'Le trousseau des maisons', group: 'Lieux', sample: sampleKeys, noLegend: true,
             help: 'L’anneau est une personne. Chaque clé est une maison où elle a vécu, et chaque dent une année passée là. Une dent longue marque une année importante : naissance, mariage, décès. Entre deux actes, les années sont « estimées » : leurs dents sont creuses. Au-delà de 7 maisons, il faut un deuxième anneau.',
@@ -111,7 +111,7 @@
             time: {range: s => { const y = [...rowsOf(s).flatMap(r => [yearOf(r.from), yearOf(r.to)])].filter(v => v !== null); return y.length ? [Math.floor(Math.min(...y)), Math.ceil(Math.max(...y))] : [NaN, NaN]; }, at: (s, y) => { s.o = {...(s.o || {}), __year: y}; return s; }},
             pieces: {fond: 'La table', clou: 'Le clou', ombre: 'Les ombres', anneau: 'L’anneau', medaillon: 'Le médaillon', cle: 'Les clés', dents: 'Les dents (les années)', nom: 'Les noms des maisons', duree: 'Les nombres d’années', annee: 'Les années importantes'},
             multi: false, multiWhy: 'La vie d’une seule personne, maison après maison. Pour en comparer deux, fais deux trousseaux.',
-            apps: [['closest', '🌳 Mon ancêtre le plus proche'], ['longest', '🏠 L’ancêtre qui a le plus déménagé']]},
+            apps: [['closest', '🌳 Mon ancêtre le plus proche'], ['longest', '🏠 L’ancêtre qui a le plus déménagé'], ['named', '🔎 La personne écrite dans « Prénom et nom » (ajoute son année s’il y a des homonymes)']]},
     });
 
     /* ═════════ « Je veux représenter… » ═════════ */

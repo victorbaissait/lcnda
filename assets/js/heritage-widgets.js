@@ -758,7 +758,7 @@
                 if (posed) ext.forgetMyGraph?.(d.id);
                 const settings = A().dashboardBlockSettings(); A().saveDashboardBlockSettings(settings); // les exemplaires posés partent (type inconnu)
             };
-            if (!posed && A().undoLocalChange) A().undoLocalChange(i18n('Widget « {name} » supprimé.', {name: d.name || i18n('Mon widget')}), [KEY, 'genealogie-dashboard-blocks'], drop, () => backToList());
+            if (!posed && A().undoLocalChange) A().undoLocalChange(i18n('Widget « {name} » supprimé.', {name: d.name || i18n('Mon widget')}), [KEY, 'genealogie-dashboard-blocks'], drop, () => { if (!editing && S().module === 'maintenance' && S().maintenanceTab === (mode === 'stats' ? 'stats_editor' : 'widget_editor')) backToList(); });
             else { drop(); toast('Widget supprimé.'); }
             backToList();
         }));
@@ -1154,7 +1154,7 @@
             <div class="page-actions"><button type="button" class="button" data-cw-save>Enregistrer</button>${root.inStats ? '<button type="button" class="button secondary" data-cw-savegraph>Enregistrer et ouvrir dans Graphiques</button>' : ''}${root._existing ? '' : '<button type="button" class="button secondary" data-cw-saveadd>Enregistrer et ajouter au tableau de bord</button>'}<button type="button" class="button secondary" data-cw-cancel>Annuler</button></div>
             </div><aside class="h-cw-preview"><h3>Aperçu <button type="button" class="link-button" data-cw-refresh>actualiser</button></h3><div class="card-grid" data-cw-preview></div></aside></div></section>`;
         const ws = A().$('#workspace');
-        const again = () => renderEditor(token);
+        const again = () => { if (editing === root && isCurrent(token)) renderEditor(token); }; // un vieux « ↶ Annuler » ne dessine rien par-dessus un autre écran
         let previewTimer = 0;
         const preview = () => { clearTimeout(previewTimer); previewTimer = setTimeout(async () => {
             const box = ws.querySelector('[data-cw-preview]'); if (!box) return;

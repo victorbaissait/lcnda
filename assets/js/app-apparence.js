@@ -224,7 +224,7 @@
         const NS = 'http://www.w3.org/2000/svg';
         const host = document.createElementNS(NS, 'svg');
         host.setAttribute('style', 'position:absolute;left:-99999px;top:0;width:10px;height:10px;overflow:hidden;visibility:hidden');
-        const T_OK = /^\s*((matrix|translate|scale|rotate|skewX|skewY)\s*\(\s*[-+0-9.eE,\s]*\)\s*,?\s*)*$/;
+        const T_OK = /^\s*((matrix|translate|scale|rotate|skewX|skewY)\s*\([-+0-9.eE,\s]*\)\s*(,\s*)?)*$/;
         const SKIP = new Set(['defs', 'clippath', 'mask', 'symbol', 'pattern', 'marker', 'lineargradient', 'radialgradient', 'filter', 'style', 'script', 'title', 'desc', 'metadata', 'foreignobject', 'text', 'image', 'use', 'a', 'switch']);
         const n = (el, a) => { const v = parseFloat(el.getAttribute(a) || '0'); return Number.isFinite(v) ? v : 0; };
         const evenOdd = el => /evenodd/i.test(el.getAttribute('fill-rule') || '') || /fill-rule\s*:\s*evenodd/i.test(el.getAttribute('style') || '');

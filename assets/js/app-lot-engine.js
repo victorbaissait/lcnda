@@ -362,6 +362,26 @@
         const n = parts.reduce((s, p) => s + p.length, 0), outB = new Uint8Array(n); let o = 0; parts.forEach(p => { outB.set(p, o); o += p.length; });
         return outB;
     }
+    /** 🔒 une photo qui part chez quelqu'un : sans métadonnées (lieu GPS, appareil, date), dans le bon sens (comme image_strip_metadata, lib/text.php) */
+    function noMeta(bytes) {
+        const u = u8of(bytes), four = i => String.fromCharCode(...u.subarray(i, i + 4));
+        if (u[0] === 0x89 && u[1] === 0x50) return stripPng(u);
+        if (four(0) === 'RIFF' && four(8) === 'WEBP') { // WebP : sans les blocs EXIF ni XMP, et sans leur drapeau
+            const parts = []; let i = 12;
+            while (i + 8 <= u.length) {
+                const n = (u[i + 4] | (u[i + 5] << 8) | (u[i + 6] << 16)) + u[i + 7] * 16777216, end = i + 8 + n + (n & 1); if (i + 8 + n > u.length) return u;
+                if (!['EXIF', 'XMP '].includes(four(i))) { const c = u.slice(i, Math.min(end, u.length)); if (four(i) === 'VP8X') c[8] &= ~0x0c; parts.push(c); }
+                i = end;
+            }
+            const n = parts.reduce((s, p) => s + p.length, 4), r = new Uint8Array(n + 8); r.set(u.subarray(0, 12)); [0, 8, 16, 24].forEach((k, j) => { r[4 + j] = (n >>> k) & 255; });
+            let o = 12; parts.forEach(p => { r.set(p, o); o += p.length; }); return r;
+        }
+        if (u[0] !== 0xff || u[1] !== 0xd8) return u;
+        const o = Number(exifInfo(u)?.orientation) || 1, out = stripJpeg(u); if (!(o > 1 && o < 9)) return out;
+        const seg = [0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x12, 1, 3, 0, 1, 0, 0, 0, o, 0, 0, 0, 0, 0, 0, 0]; // l'orientation seule
+        const at = out[2] === 0xff && out[3] === 0xe0 ? 4 + ((out[4] << 8) | out[5]) : 2, r = new Uint8Array(out.length + seg.length); // après le JFIF
+        r.set(out.subarray(0, at)); r.set(seg, at); r.set(out.subarray(at), at + seg.length); return r;
+    }
     /** des métadonnées repérables (pour les essais et l'aperçu) : Exif/XMP d'un JPEG, textes d'un PNG */
     function hasMeta(bytes) {
         const u = u8of(bytes);
@@ -399,5 +419,5 @@
 
     return {ACTIONS, ORDER, FORMATS, RATIOS, POSITIONS, TOKENS, MIME, STORABLE, KIND_LABEL, KIND_ICON, EXT_KIND, BUILTIN,
         extOf, baseOf, normExt, kindOf, cleanParams, cleanRecipe, newCard, renameBase, folderOf, takenFmt, safeName, uniqueNames, noAccents,
-        cropBox, fitSize, plan, dupOf, OCR_LANGS, exifInfo, stripJpeg, stripPng, hasMeta, sizeText, summary, today};
+        cropBox, fitSize, plan, dupOf, OCR_LANGS, exifInfo, stripJpeg, stripPng, noMeta, hasMeta, sizeText, summary, today};
 });

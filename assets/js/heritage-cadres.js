@@ -132,7 +132,7 @@
     const SVG_EL = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon'];
     const SVG_NUM = /^-?(?:\d{1,6}(?:\.\d{1,4})?|\.\d{1,4})$/, SVG_COL = /^(?:none|currentColor|transparent|#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})$/;
     const SVG_AT = {viewBox: /^-?[\d.]{1,8}(?:[\s,]+-?[\d.]{1,8}){3}$/, d: /^[MmLlHhVvCcSsQqTtAaZz\d\s.,eE+-]{1,4000}$/, points: /^[\d\s.,eE+-]{1,4000}$/,
-        transform: /^(?:\s*(?:matrix|translate|scale|rotate|skewX|skewY)\s*\(\s*-?[\d.]{1,10}(?:\s*[,\s]\s*-?[\d.]{1,10}){0,5}\s*\)\s*,?)+\s*$/,
+        transform: /^(?:\s*(?:matrix|translate|scale|rotate|skewX|skewY)\s*\(\s*-?[\d.]{1,10}(?:(?:\s*,\s*|\s+)-?[\d.]{1,10}){0,5}\s*\)(?:\s*,)?)+\s*$/,
         fill: SVG_COL, stroke: SVG_COL, 'stroke-linecap': /^(?:butt|round|square)$/, 'stroke-linejoin': /^(?:miter|round|bevel)$/, 'fill-rule': /^(?:nonzero|evenodd)$/,
         'clip-rule': /^(?:nonzero|evenodd)$/, 'stroke-dasharray': /^(?:none|[\d.]{1,8}(?:[\s,]+[\d.]{1,8}){0,11})$/, overflow: /^(?:hidden|visible)$/};
     ['x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry', 'x1', 'y1', 'x2', 'y2', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity', 'stroke-miterlimit', 'stroke-dashoffset'].forEach(k => { SVG_AT[k] = SVG_NUM; });

@@ -326,7 +326,7 @@
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { tip.style.left = Math.round(left - dx) + 'px'; tip.style.top = Math.round(Math.max(6, top) - dy) + 'px'; }
     }
     function hide() { if (curMark?.el) curMark.el.removeAttribute('aria-describedby'); curMark = null; if (tip) tip.hidden = true; }
-    function blocked(host) { if (B()?.current?.()) return true; const st = B()?.settings?.(host._blSpec || {}); return !!(st && st.on !== false && st.open === 'hover'); }
+    function blocked(host) { if (host.classList?.contains('is-refaire') || B()?.current?.()) return true; const st = B()?.settings?.(host._blSpec || {}); return !!(st && st.on !== false && st.open === 'hover'); }
     function show(m, x, y, {focus = false} = {}) {
         if (!m || blocked(m.host)) { hide(); return; }
         if (curMark?.el === m.el && tip && !tip.hidden) { place(x, y); return; }

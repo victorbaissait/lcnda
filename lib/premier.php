@@ -52,6 +52,8 @@ function premier_csrf_for(string $id): string
 {
     $s = (string) ($_SESSION['csrf'] ?? '');
     if ($s === '') { return ''; }
+    $base = $id === '' ? substr(premier_genealogy_db_path(''), strlen(SHARED_DATA_DIR) + 1) : 'genealogy.sqlite'; // « Base active »
+    if ($base !== 'genealogy.sqlite') { $id = '|data/' . $base; }
     return $id === '' ? $s : substr(hash_hmac('sha256', 'genealogy:' . $id, $s), 0, 48);
 }
 

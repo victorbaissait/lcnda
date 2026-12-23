@@ -494,6 +494,7 @@ class PhpServer extends EventEmitter {
     const args = [
       ...phpRuntimeArgs(o.phpPath),
       '-d', 'upload_max_filesize=8G', '-d', 'post_max_size=8G',
+      '-d', 'max_file_uploads=5000', // un dossier de photos en un envoi : au-delà de 20 (réglage d'origine), PHP laissait les suivantes de côté sans le dire
       '-d', 'memory_limit=1024M', '-d', 'max_execution_time=300', '-d', 'max_input_time=-1',
       '-d', 'display_errors=0', '-d', 'log_errors=1',
       '-d', 'register_argc_argv=0', // PHP 8.5 (celui de l'app) : sinon une ligne « Deprecated » au journal pour chaque adresse avec des paramètres

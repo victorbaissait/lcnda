@@ -3,11 +3,11 @@
  *  dès qu'elle a 8 éléments. Une nouvelle liste : une ligne dans RULES, ou UI.reorderSearch(liste, {row, group, head}).
  *  - la case « 🔍 Chercher un élément » (UI.searchField, UI.listMatch : sans accents, plusieurs mots, dans n'importe quel ordre) reste collée en haut ;
  *  - « Tous / Affichés / Dans ⋯ / Masqués » avec leurs nombres, quand la liste a des états ;
- *  - elle ne fait que CACHER des lignes à l'écran (attribut data-rs-out) : ni l'ordre, ni ce qui est montré ou masqué, ni la page (rien n'est déplacé).
+ *  - elle ne fait que CACHER des lignes à l'écran (attribut data-lrs-out) : ni l'ordre, ni ce qui est montré ou masqué, ni la page (rien n'est déplacé).
  *    Ce qui est enregistré est donc le même avec ou sans recherche ; ↑ ↓ agissent sur l'ordre complet, le numéro est la vraie place ;
  *  - glisser est en pause pendant une recherche (on ne verrait pas entre quelles lignes on pose) : une phrase le dit ; ↑ ↓ et Alt + ↑ ↓ marchent ;
  *  - une ligne que l'on vient de changer reste là jusqu'à la prochaine recherche ; la liste redessinée garde le texte cherché et le curseur.
- *  Une liste à laisser tranquille : data-rs-off (sur elle ou autour). Un texte de plus à chercher pour une ligne : data-rs-text.
+ *  Une liste à laisser tranquille : data-lrs-off (sur elle ou autour). Un texte de plus à chercher pour une ligne : data-lrs-text.
  *  Essais : tests/test-reorganiser-recherche.js
  */
 (() => {
@@ -17,7 +17,8 @@
 
     /* ═════════ la logique seule (essayée dans Node) ═════════ */
     const foldChar = c => c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const fold = s => [...String(s ?? '')].map(foldChar).join('');
+    const memo = new Map(); // (une liste de 450 lignes est relue à chaque lettre tapée : le texte simplifié est gardé)
+    const fold = v => { const s = String(v ?? ''); let f = memo.get(s); if (f === undefined) { f = /[^ -~]/.test(s) ? [...s].map(foldChar).join('') : s.toLowerCase(); if (memo.size > 4000) memo.clear(); memo.set(s, f); } return f; };
     const words = q => fold(q).split(/\s+/).filter(Boolean);
     const match = (q, ...hay) => { const s = fold(hay.flat(Infinity).join(' ')); return words(q).every(w => s.includes(w)); };
     /** les morceaux de « text » à surligner pour « q » : [[début, fin]…] dans le texte d'origine (accents compris), fusionnés */
@@ -73,19 +74,22 @@
         {id: 'adn', root: '[data-dna-order], [data-dna-cols]', row: ':scope > .h-dna-orow'},                                  // ADN : parties et colonnes
     ];
     const ALL = RULES.map(r => r.root).join(', ');
-    const OFF = '[data-rs-off]';
+    const OFF = '[data-lrs-off]';
 
     /* ═════════ ce qu'une ligne dit ═════════ */
-    const NOT_TEXT = 'button, select, option, kbd, textarea, .order-number, .order-grip, .dnd-grip, .segmented, .org-new, .ord-arrow, [data-rs-skip], script, style';
-    const KEYS = ['orderKey', 'menuKey', 'fsedBlock', 'dgsRow', 'soRow', 'pbRow', 'k', 'okey', 'pfkey', 'fkey', 'f', 'ck', 'dgrId', 'frType', 'dpRow', 'vlRow', 'infKey', 'rk', 'dnoRow', 'dgoRow', 'dkId', 'it', 'sp', 'fieldRow', 'blFld', 'avO', 'xpK'];
-    const textNodes = el => { const out = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (/\S/.test(n.data) && !(n.parentElement.closest(NOT_TEXT) && el.contains(n.parentElement.closest(NOT_TEXT)))) out.push(n); } return out; };
+    const GRIP = '[class*="-grip"]:not(html)', NUM = '.order-number, .av-ord-n, .lc-cr-num'; // la poignée ⠿ (pas <html class="lc-grip-held">) et la place d'une ligne, quelle que soit la liste
+    const NOT_TEXT = `button, select, option, kbd, textarea, ${NUM}, ${GRIP}, .segmented, .org-new, .ord-arrow, [data-lrs-skip], script, style`;
+    const KEYS = ['orderKey', 'menuKey', 'fsedBlock', 'dgsRow', 'soRow', 'pbRow', 'k', 'okey', 'pfkey', 'fkey', 'f', 'ck', 'dgrId', 'frType', 'dpRow', 'vlRow', 'infKey', 'rk', 'dnoRow', 'dgoRow', 'dkId', 'it', 'sp', 'fieldRow', 'blFld', 'avO', 'xpKey', 'lk', 'pk', 'pfmSec'];
+    const textNodes = el => { const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, n => (n.nodeType === 3 ? NodeFilter.FILTER_ACCEPT : n.matches(NOT_TEXT) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP));
+        while (w.nextNode()) if (/\S/.test(w.currentNode.data)) out.push(w.currentNode); return out; };
     const ownText = el => { if (!el) return ''; const t = textNodes(el).map(n => n.data);
-        if (el.title) t.push(el.title); if (el.dataset.rsText) t.push(el.dataset.rsText);
-        el.querySelectorAll('[title]:not(button, .order-grip, .dnd-grip)').forEach(x => t.push(x.title));
+        if (el.title) t.push(el.title); if (el.dataset.lrsText) t.push(el.dataset.lrsText);
+        el.querySelectorAll(`[title]:not(button, ${GRIP})`).forEach(x => t.push(x.title));
         el.querySelectorAll('input:not([type]), input[type="text"]').forEach(x => t.push(x.value, x.placeholder));
         return t.join(' ').replace(/\s+/g, ' ').trim(); };
     const keyOf = (row, text) => { for (const k of KEYS) if (row.dataset[k]) return `${k}:${row.dataset[k]}`; return `t:${fold(text)}`; };
     const HID = ['is-hidden', 'is-hidden-row', 'is-off', 'off', 'is-fp-hidden'];
+    const EYE = '[data-eye], [data-eye-k], [data-o-eye], [data-so-eye], [data-pb-eye], [data-dgs-eye], [data-fr-eye], [data-dgr-a="eye"], [data-act="eye"], [class*="-eye"]';
     /** l'état d'une ligne : 'shown' | 'menu' | 'hidden' | '' (elle n'en a pas) */
     function stateOf(row) {
         const seg = row.querySelector('[data-hh-st].is-active, [data-mc-st].is-active');
@@ -93,7 +97,7 @@
         const box = [...row.querySelectorAll('input[type="checkbox"]')].find(i => !i.closest('.segmented'));
         if (box) return (box.dataset.cfg === 'hidden' ? !box.checked : box.checked) ? 'shown' : 'hidden'; // (Atelier : la case dit « masquer »)
         if (HID.some(c => row.classList.contains(c))) return 'hidden';
-        return row.querySelector('[data-eye], [data-eye-k], [data-so-eye], [data-pb-eye], [data-dgs-eye], [data-dgr-eye], [data-fsed-eye], [data-fr-eye], [data-act="eye"], [aria-pressed]') ? 'shown' : '';
+        return row.classList.contains('has-visibility') || row.querySelector(EYE) ? 'shown' : '';
     }
 
     /* ═════════ une recherche posée sur une liste ═════════ */
@@ -103,7 +107,7 @@
     document.addEventListener('focusin', e => { lastFocus = e.target; }, true);
     const HL = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
     const paintMarks = () => { if (!HL) return; const rs = [...live].flatMap(c => c.marks); if (rs.length) CSS.highlights.set('lc-reorder', new Highlight(...rs)); else CSS.highlights.delete('lc-reorder'); };
-    const out = (el, on) => { if (el.hasAttribute('data-rs-out') !== on) el.toggleAttribute('data-rs-out', on); };
+    const out = (el, on) => { if (el.hasAttribute('data-lrs-out') !== on) el.toggleAttribute('data-lrs-out', on); };
     const scrollerOf = el => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (o === 'auto' || o === 'scroll') return p; } return document.scrollingElement; };
 
     class Search {
@@ -113,17 +117,17 @@
         }
         build() {
             const bar = this.bar = document.createElement('div');
-            bar.className = 'rs-bar no-print no-export'; bar.setAttribute('role', 'search'); bar.setAttribute('data-no-dirty', ''); bar.dataset.rsBar = this.o.id || '';
+            bar.className = 'lc-rs-bar no-print no-export'; bar.setAttribute('role', 'search'); bar.setAttribute('data-no-dirty', ''); bar.dataset.lrsBar = this.o.id || '';
             const label = this.o.label || T('Chercher un élément');
-            bar.innerHTML = `<div class="rs-line"><span class="rs-field"></span><span class="rs-count" role="status" aria-live="polite"></span></div><div class="rs-states"></div>
-                <p class="rs-note muted" hidden>${esc(T('Glisser est en pause pendant la recherche. ↑ ↓ (ou Alt + ↑ ↓ sur ⠿) marchent : ils rangent dans l’ordre complet, le numéro est la vraie place.'))}</p>
-                <div class="rs-empty empty-line" hidden><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(T('Rien ne correspond dans cette liste.'))}</span> <button type="button" class="button small secondary" data-rs-clear>${esc(T('Vider la recherche'))}</button></div>`;
+            bar.innerHTML = `<div class="lc-rs-line"><span class="lc-rs-field"></span><span class="lc-rs-count" role="status" aria-live="polite"></span></div><div class="lc-rs-states"></div>
+                <p class="lc-rs-note muted" hidden>${esc(T('Glisser est en pause pendant la recherche. ↑ ↓ (ou Alt + ↑ ↓ sur ⠿) marchent : ils rangent dans l’ordre complet, le numéro est la vraie place.'))}</p>
+                <div class="lc-rs-empty empty-line" hidden><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(T('Rien ne correspond dans cette liste.'))}</span> <button type="button" class="button small secondary" data-lrs-clear>${esc(T('Vider la recherche'))}</button></div>`;
             const sf = UI.searchField({placeholder: label, label: T('Chercher un élément dans cette liste'), delay: 60, onInput: v => this.set({q: v})});
-            bar.querySelector('.rs-field').appendChild(sf); this.input = sf.input; this.input.dataset.rsQ = '';
-            this.count = bar.querySelector('.rs-count'); this.states = bar.querySelector('.rs-states'); this.note = bar.querySelector('.rs-note'); this.empty = bar.querySelector('.rs-empty');
+            bar.querySelector('.lc-rs-field').appendChild(sf); this.input = sf.input; this.input.dataset.lrsQ = '';
+            this.count = bar.querySelector('.lc-rs-count'); this.states = bar.querySelector('.lc-rs-states'); this.note = bar.querySelector('.lc-rs-note'); this.empty = bar.querySelector('.lc-rs-empty');
             // rien de cette barre ne compte comme un réglage changé (ni « à enregistrer », ni enregistrement tout seul, ni envoi de la fenêtre)
             bar.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
-                if (b.dataset.rsSt !== undefined) this.set({st: b.dataset.rsSt}); else if (b.hasAttribute('data-rs-clear')) { this.clear(); this.input.focus(); } });
+                if (b.dataset.lrsSt !== undefined) this.set({st: b.dataset.lrsSt}); else if (b.hasAttribute('data-lrs-clear')) { this.clear(); this.input.focus(); } });
             ['input', 'change', 'search'].forEach(ev => bar.addEventListener(ev, e => e.stopPropagation()));
             bar.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === this.input) e.preventDefault(); });
         }
@@ -134,14 +138,14 @@
             this.off?.(); const ls = ['click', 'change'].map(ev => [ev, touch]); ls.push(['change', () => queueMicrotask(() => this.apply())]);
             ls.forEach(([ev, fn]) => list.addEventListener(ev, fn, true)); this.off = () => ls.forEach(([ev, fn]) => list.removeEventListener(ev, fn, true));
             this.mo = new MutationObserver(() => this.apply()); this.mo.observe(list, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden']});
-            const dlg = list.closest('dialog.modal'); if (dlg && !dlg.matches('.ar-dlg') && !list.closest('.ar-right, .ar-left')) dlg.classList.add('rs-win'); // une seule barre de défilement (reorder-search.css)
+            const dlg = list.closest('dialog.modal'); if (dlg && !dlg.matches('.ar-dlg') && !list.closest('.ar-right, .ar-left')) dlg.classList.add('lc-rs-win'); // une seule barre de défilement (reorder-search.css)
             this.place(); this.apply();
         }
         /** collée sous le titre de la fenêtre (qui reste en haut, lui aussi) */
         place() {
             const sc = this.scroller = scrollerOf(this.bar), head = this.list.closest('dialog')?.querySelector('.modal-head');
             const h = head && sc && sc.contains(head) && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
-            this.bar.style.setProperty('--rs-top', `${h}px`);
+            this.bar.style.setProperty('--lc-rs-top', `${h}px`);
         }
         get active() { return !!(this.q.trim() || this.st); }
         rows() { return [...this.list.querySelectorAll(this.o.row || ':scope > *')].filter(r => !r.hidden); }
@@ -168,13 +172,14 @@
             if (!this.list.isConnected) return;
             const rows = this.rows(), on = this.active, heads = this.heads(rows);
             const data = rows.map(r => { const t = ownText(r); return {el: r, key: keyOf(r, t), text: `${t} ${heads.get(r)?.text || ''}`, state: stateOf(r)}; });
+            if (data.some(d => d.state)) data.forEach(d => { d.state = d.state || 'shown'; }); // (une ligne que l'on ne peut pas masquer est affichée : les nombres font toujours le total)
             data.forEach(d => { d.kept = on && this.kept.has(d.key); });
             const vis = on ? filterRows(data, this) : data.map(() => true);
             data.forEach((d, i) => { out(d.el, !vis[i]); this.number(d.el, on ? i + 1 : 0); });
-            new Set(heads.values()).forEach(x => out(x.el, on && !x.rows.some(r => !r.hasAttribute('data-rs-out')) && (!!this.st || !match(this.q, x.text))));
+            new Set(heads.values()).forEach(x => out(x.el, on && !x.rows.some(r => !r.hasAttribute('data-lrs-out')) && (!!this.st || !match(this.q, x.text))));
             // un groupe replié s'ouvre le temps de la recherche
             if (on) this.list.querySelectorAll('details:not([open])').forEach(d => { d.open = true; this.opened.push(d); }); else if (this.opened.length) this.opened.splice(0).forEach(d => { d.open = false; });
-            this.list.classList.toggle('rs-on', on);
+            this.list.classList.toggle('lc-rs-on', on);
             this.marks = [];
             if (HL && this.q.trim()) { const els = [...data.filter((d, i) => vis[i]).map(d => d.el), ...[...new Set(heads.values())].map(x => x.head).filter(Boolean)];
                 els.forEach(el => textNodes(el).forEach(n => spans(n.data, this.q).forEach(([a, b]) => { const r = new Range(); r.setStart(n, a); r.setEnd(n, b); this.marks.push(r); }))); }
@@ -182,20 +187,20 @@
             this.bar.hidden = rows.length < (this.o.min || MIN) && !on;
             const n = vis.filter(Boolean).length;
             const txt = on ? T('{n} sur {total}', {n, total: rows.length}) : T('{n} éléments', {n: rows.length}); if (this.count.textContent !== txt) this.count.textContent = txt;
-            this.note.hidden = !on || !n || !this.list.querySelector('.order-grip, .dnd-grip, [draggable="true"]'); this.empty.hidden = !on || n > 0;
+            this.note.hidden = !on || !n || !this.list.querySelector(`${GRIP}, [draggable="true"]`); this.empty.hidden = !on || n > 0;
             this.drawStates(data);
         }
         /** la vraie place, écrite devant une ligne qui n'a pas de numéro (le temps de la recherche) */
-        number(row, n) { const want = n && row.tagName !== 'TR' && !row.querySelector('.order-number, .av-ord-n, .lc-cr-num') ? String(n) : ''; if ((row.dataset.rsPos || '') !== want) { if (want) row.dataset.rsPos = want; else delete row.dataset.rsPos; } }
+        number(row, n) { const want = n && row.tagName !== 'TR' && !row.querySelector(NUM) ? String(n) : ''; if ((row.dataset.lrsPos || '') !== want) { if (want) row.dataset.lrsPos = want; else delete row.dataset.lrsPos; } }
         drawStates(data) {
             const has = data.some(d => d.state), more = data.some(d => d.state === 'menu') || !!this.list.querySelector('[data-hh-st="menu"], [data-mc-st="more"]');
             const sig0 = has ? [['', T('Tous')], ['shown', T('Affichés')], ...(more ? [['menu', T('Dans ⋯')]] : []), ['hidden', T('Masqués')]] : [];
             const items = sig0.map(([v, l]) => { const n = data.filter(d => (!v || d.state === v) && match(this.q, d.text)).length; return [v, l, n]; });
             const sig = JSON.stringify([items, this.st]); if (sig === this.sig) return; this.sig = sig;
-            const had = this.states.contains(document.activeElement) ? document.activeElement.dataset.rsSt : null;
+            const had = this.states.contains(document.activeElement) ? document.activeElement.dataset.lrsSt : null;
             this.states.hidden = !items.length;
-            this.states.innerHTML = items.length ? UI.segmented({label: T('Montrer seulement'), cls: `rs-seg is-${items.length}`, items: items.map(([v, l, n]) => ({on: this.st === v, attrs: `data-rs-st="${v}"`, html: `${esc(l)} <small>${n}</small>`}))}) : '';
-            if (had !== null) this.states.querySelector(`[data-rs-st="${had}"]`)?.focus();
+            this.states.innerHTML = items.length ? UI.segmented({label: T('Montrer seulement'), cls: `lc-rs-seg is-${items.length}`, items: items.map(([v, l, n]) => ({on: this.st === v, attrs: `data-lrs-st="${v}"`, html: `${esc(l)} <small>${n}</small>`}))}) : '';
+            if (had !== null) this.states.querySelector(`[data-lrs-st="${had}"]`)?.focus();
         }
         stop() { this.mo?.disconnect(); this.off?.(); live.delete(this); this.marks = []; }
     }
@@ -212,7 +217,6 @@
             if (c.list.isConnected) { c.list.before(c.bar); return; } // (la barre seule a été enlevée)
             c.stop(); if (c.active || c.input === lastFocus) gone.push({c, at: now, scope: c.scope, focus: c.input === lastFocus && (document.activeElement === document.body || !document.activeElement || document.activeElement.matches('dialog')), caret: c.input.selectionStart}); c.bar.remove(); });
         gone = gone.filter(g => now - g.at < 4000 && (g.scope.isConnected || g.scope === document.body));
-        const taken = [...document.querySelectorAll(ALL)]; if (!taken.length) { paintMarks(); return; }
         const seen = new Map();
         RULES.forEach(rule => document.querySelectorAll(rule.root).forEach(list => {
             if (list.closest(OFF)) return;
@@ -228,7 +232,11 @@
         paintMarks();
     }
     let q = 0; const later = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { scan(); } catch (e) { console.error(e); } }); };
-    new MutationObserver(later).observe(document.documentElement, {childList: true, subtree: true}); later();
+    /** une liste à ranger vient-elle d'arriver, de partir ou de grandir ? (tout le reste de la page peut bouger sans rien coûter) */
+    const near = n => n.nodeType === 1 && (n.matches(ALL) || !!n.querySelector(ALL));
+    const concerns = recs => { if ([...live].some(c => !c.list.isConnected || !c.bar.isConnected)) return true; const seen = new Set();
+        return recs.some(r => { if (!r.addedNodes.length) return false; if (!seen.has(r.target)) { seen.add(r.target); if (r.target.nodeType === 1 && r.target.closest(ALL)) return true; } return [...r.addedNodes].some(near); }); };
+    new MutationObserver(recs => { if (!q && concerns(recs)) later(); }).observe(document.documentElement, {childList: true, subtree: true}); later();
     UI.reorderSearch.scan = scan;
     root.addEventListener('resize', () => live.forEach(c => c.place()));
 
@@ -237,17 +245,17 @@
     root.addEventListener('keydown', e => {
         const t = e.target instanceof Element ? e.target : null; if (!t) return;
         if (e.key === 'Escape' && !e.defaultPrevented) { // d'abord la recherche, ensuite seulement la fenêtre
-            const dlg = t.closest('dialog') || [...document.querySelectorAll('dialog[open]')].at(-1); if (!dlg && !t.closest('.rs-bar')) return;
+            const dlg = t.closest('dialog') || [...document.querySelectorAll('dialog[open]')].at(-1); if (!dlg && !t.closest('.lc-rs-bar')) return;
             if (document.querySelector('.ui-actmenu')) return; // (un menu ouvert se ferme d'abord)
             const c = [...live].find(x => x.active && (x.bar.contains(t) || x.list.contains(t))) || [...live].find(x => x.active && x.list.closest('dialog') === dlg); if (!c) return;
             e.preventDefault(); e.stopImmediatePropagation(); c.clear(); return;
         }
         if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { // la ligne d'à côté peut être cachée : on la rend au calcul de heritage-dnd.js, le temps de la touche
             const c = filtered(t); if (!c) return; const r = c.rowOf(t); if (r) c.kept.add(keyOf(r, ownText(r))), c.touched = r;
-            c.list.classList.add('rs-susp'); const el = c.list; setTimeout(() => { el.classList.remove('rs-susp'); live.forEach(x => x.apply()); }, 0);
+            c.list.classList.add('lc-rs-susp'); const el = c.list; setTimeout(() => { el.classList.remove('lc-rs-susp'); live.forEach(x => x.apply()); }, 0);
         }
     }, true);
     const hold = e => { if (!e.isTrusted || !filtered(e.target)) return; e.preventDefault(); e.stopImmediatePropagation(); };
     root.addEventListener('dragstart', hold, true);
-    root.addEventListener('pointerdown', e => { if (e.target instanceof Element && e.target.closest('.dnd-grip')) hold(e); }, true);
+    root.addEventListener('pointerdown', e => { if (e.target instanceof Element && e.target.closest(GRIP)) hold(e); }, true); // (certaines listes glissent au pointeur)
 })();

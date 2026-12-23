@@ -167,9 +167,13 @@ const safeEqual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(
 function readJson(file, fallback) { try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); return v && typeof v === 'object' ? v : fallback; } catch { return fallback; } }
 function writeJson(file, data) {
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    const tmp = file + '.' + process.pid + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 1), { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    const tmp = file + '.' + process.pid + '.tmp', text = JSON.stringify(data, null, 1);
+    try { fs.writeFileSync(tmp, text, { mode: 0o600 }); fs.renameSync(tmp, file); }
+    catch (e) { // fichier tenu par l'antivirus, disque plein : écrit sur place (disque plein : seulement si la place déjà prise suffit)
+        try { fs.rmSync(tmp, { force: true }); } catch { /* tenu lui aussi */ }
+        if (e.code === 'ENOSPC' && Buffer.byteLength(text) > fs.statSync(file).size) throw e;
+        fs.writeFileSync(file, text, { mode: 0o600 });
+    }
     try { fs.chmodSync(file, 0o600); } catch { /* Windows */ }
 }
 /** Un nom d'appareil donné par l'appareil lui-même : il peut être faux (on compare le code), jamais de caractère de contrôle. */
@@ -243,7 +247,7 @@ class LanGate extends EventEmitter {
         return out;
     }
     _saveState() { try { writeJson(this.settingsFile, this.state); } catch (e) { this.lastError = e.message; } }
-    _saveDevices() { try { writeJson(this.devicesFile, { devices: this.devices }); this._dirty = false; } catch (e) { this.lastError = e.message; } }
+    _saveDevices() { try { writeJson(this.devicesFile, { devices: this.devices }); this._dirty = false; } catch (e) { this.lastError = e.message; this._dirty = true; } } // pas écrit : réessayé (_tick, close), un appareil retiré ne revient pas
     _dropTemporary() {
         const before = this.devices.length;
         this.devices = this.devices.filter((d) => d.duration !== 'fermeture' && !(d.expires && d.expires < now()));

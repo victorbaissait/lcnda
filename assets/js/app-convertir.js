@@ -159,7 +159,7 @@
             // « 🪶 Plus léger » ne rend jamais plus lourd : même format, même taille → l'original (sans ses informations privées)
             const e0 = (it.info.ext || it.ext || '').replace('jpeg', 'jpg');
             if (s.mode === 'light' && e0 === s.out && out.size >= blob.size && c.width === it.info.w && c.height === it.info.h && !s.dpi) {
-                let o = await u8of(blob); if (s.meta === 'strip') o = s.out === 'jpg' ? B().stripJpeg(o) : s.out === 'png' ? B().stripPng(o) : o;
+                let o = await u8of(blob); if (s.meta === 'strip') o = B().noMeta(o); // (le sens de la photo est gardé)
                 out = new Blob([o], {type: out.type}); notes.push(T('Déjà léger : l’image d’origine est gardée (sans ses informations privées).'));
             }
         }

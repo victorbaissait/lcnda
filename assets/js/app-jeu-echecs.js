@@ -145,7 +145,7 @@
             }
             function copyMoves() {
                 const txt = R.sans.map((m, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + m).join(' ') + (g.result ? ` ${g.result}` : '');
-                navigator.clipboard?.writeText(txt).then(() => api.toast?.(i18n('Coups copiés.')), () => api.toast?.(txt));
+                window.LCNDA_UI?.colors?.copyText?.(txt).then(ok => api.toast?.(ok ? i18n('Coups copiés.') : txt));
             }
             async function offerDraw() {
                 const ai = ['w', 'b'].find(sd => seat(sd)?.ai);

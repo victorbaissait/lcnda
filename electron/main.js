@@ -943,7 +943,7 @@ ipcMain.handle('lcnda:updates', async (event, cmd, arg) => {
         return { ok: true, name: r.name, size: r.size, sha256: r.sha256 };
       }
       return r;
-    })().finally(() => { updateState.job = null; updateState.ctrl = null; });
+    })().catch((err) => ({ ok: false, error: 'Téléchargement impossible : ' + err.message })).finally(() => { updateState.job = null; updateState.ctrl = null; });
     return updateState.job;
   }
   if (cmd === 'cancel') { try { updateState.ctrl?.abort(); } catch { /* rien */ } return { ok: true }; }

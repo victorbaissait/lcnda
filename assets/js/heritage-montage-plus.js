@@ -138,7 +138,7 @@
         const frame = now => {
             if (!box.isConnected || !dl.isConnected) return; requestAnimationFrame(frame); if (now - last < 160) return; last = now;
             if (!cv.width || !cv.height) return; const SH = Math.max(1, Math.round(SW * cv.height / cv.width)); sm.width = SW; sm.height = SH;
-            try { sg.drawImage(cv, 0, 0, SW, SH); } catch (_) { return; }
+            try { sg.drawImage(ext.montageGrade?.frame?.() || cv, 0, 0, SW, SH); } catch (_) { return; } // l'image sans les aides à l'exposition (heritage-etalonnage-pro.js)
             let px; try { px = sg.getImageData(0, 0, SW, SH).data; } catch (_) { return; }
             const R = 92, C = 100; vg.fillStyle = '#0d0f12'; vg.fillRect(0, 0, 200, 200);
             vg.strokeStyle = 'rgba(255,255,255,.18)'; vg.lineWidth = 1; [1, 0.5].forEach(k => { vg.beginPath(); vg.arc(C, C, R * k, 0, Math.PI * 2); vg.stroke(); });

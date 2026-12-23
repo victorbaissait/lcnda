@@ -99,6 +99,8 @@ function ouc_oa_fetch(string $method, array $q): array
     if ($code < 200 || $code >= 300) { throw new RuntimeException($err !== '' ? i18n_t('Pas de connexion à Open Archives : {err}', ['err' => $err]) : i18n_t('Open Archives répond {code}.', ['code' => (string) $code])); }
     $j = json_decode($body, true);
     if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible d’Open Archives.')); }
+    // ni « rien trouvé » ni un acte vide gardés 30 jours : il manque la liste (recherche) ou l'acte lui-même
+    if (empty($j['error_description']) && !is_array($method === 'records/show.json' ? ($j['Person'] ?? $j['Event'] ?? null) : ($j['response'] ?? null))) { throw new RuntimeException(i18n_t('Réponse illisible d’Open Archives.')); }
     if (!empty($j['error_description'])) { throw new RuntimeException(i18n_t('Open Archives : {err}', ['err' => mb_substr((string) $j['error_description'], 0, 200)])); }
     return $j;
 }

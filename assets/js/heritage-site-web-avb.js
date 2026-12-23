@@ -329,7 +329,7 @@
         try {
             const r = await post('website_avb', {op: 'links', id: ed.id}), res = r.result || r, L = res.links || [];
             const bad = L.filter(x => !x.ok && !x.doubtful), doubt = L.filter(x => x.doubtful);
-            const row = x => `<tr class="${x.ok ? 'is-ok' : x.doubtful ? 'is-doubt' : 'is-bad'}"><td>${x.ok ? '✓' : x.doubtful ? '?' : '✗'}</td><td class="avb-url">${esc(x.url)}${x.final ? `<br><small>→ ${esc(x.final)}</small>` : ''}</td><td>${esc(x.code || '')} ${esc(x.error || (x.doubtful ? i18n('le site refuse les robots : vérifie à la main') : ''))}</td><td>${esc((x.pages || []).join(', '))}</td></tr>`;
+            const row = x => `<tr class="${x.ok ? 'is-ok' : x.doubtful ? 'is-doubt' : 'is-bad'}"><td>${x.ok ? '✓' : x.doubtful ? '?' : '✗'}</td><td class="avb-url">${esc(x.url)}${x.final ? `<br><small>→ ${esc(x.final)}</small>` : ''}</td><td>${esc(x.code || '')} ${esc(x.error ? i18n(x.error) : (x.doubtful ? i18n('le site refuse les robots : vérifie à la main') : ''))}</td><td>${esc((x.pages || []).join(', '))}</td></tr>`;
             out.innerHTML = (L.length ? UI().notice(bad.length ? 'warn' : 'ok', esc(i18n('{n} lien(s) vérifié(s) : {b} cassé(s) ou refusé(s), {d} à vérifier à la main.', {n: L.length, b: bad.length, d: doubt.length})))
                 + `<div class="avb-tablewrap"><table class="avb-table"><thead><tr><th></th><th>${esc(i18n('Adresse'))}</th><th>${esc(i18n('Réponse'))}</th><th>${esc(i18n('Pages'))}</th></tr></thead><tbody>${[...bad, ...doubt, ...L.filter(x => x.ok)].map(row).join('')}</tbody></table></div>`
                 : UI().notice('info', esc(i18n('Aucun lien extérieur dans le site.'))));
@@ -338,7 +338,7 @@
     }
     async function checkHttps(dom, b, out) {
         busy(b, true, 'Vérification…'); out.innerHTML = '';
-        try { const r = await post('website_avb', {op: 'https', domain: dom}), res = r.result || r; out.innerHTML = UI().notice(res.https ? 'ok' : 'warn', esc(i18n(res.message))); }
+        try { const r = await post('website_avb', {op: 'https', domain: dom}), res = r.result || r; out.innerHTML = UI().notice(res.https ? 'ok' : 'warn', esc(i18n(res.message, {c: res.code}))); }
         catch (e) { out.innerHTML = UI().notice('error', esc(e.message)); }
         busy(b, false);
     }

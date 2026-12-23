@@ -15,13 +15,14 @@ PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
 export PHP_CLI_SERVER_WORKERS
 
 echo "Application disponible sur http://127.0.0.1:${PORT}   (Ctrl+C pour arrêter)"
+# - max_file_uploads=5000 : un dossier de photos en un envoi (PHP en garde 20 par défaut et laisse les autres de côté) ;
 # - max_input_time=-1 : pas de minuteur séparé pour la lecture de la requête (certains php.ini,
 #   comme celui de Homebrew, le fixent à 60 s, ce qui peut entrer en conflit avec le délai d'exécution) ;
 # - max_execution_time=300 : délai fini ; les imports longs le lèvent eux-mêmes (set_time_limit) ;
 # - boucle de relance : si PHP s'arrête de lui-même, il redémarre en 1 s et le message d'erreur reste affiché.
 while true; do
   php \
-    -d upload_max_filesize=8G -d post_max_size=8G \
+    -d upload_max_filesize=8G -d post_max_size=8G -d max_file_uploads=5000 \
     -d memory_limit=1024M -d max_execution_time=300 -d max_input_time=-1 \
     -S "127.0.0.1:${PORT}" -t . router.php
   code=$?

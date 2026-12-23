@@ -85,6 +85,7 @@ $ev->execute([8,'person',4,null,$t('BIRT'),'3 mai 1985',1985,'1985-05-03',2,'',0
 $ev->execute([9,'person',6,null,$t('BIRT'),'1800',1800,'1800',1,'',0]);
 $ev->execute([10,'person',6,null,$t('DEAT'),'1870',1870,'1870',1,'',0]);
 $ev->execute([11,'person',1,null,$t('OCCU'),'1850',1850,'1850',3,'',0]); // un métier ordinaire, dans un lieu confidentiel
+$ev->execute([12,'person',3,null,$t('BURI'),'4 mai 1920',1920,'1920-05-04',3,'',0]);
 // une photo avec un en-tête EXIF : un texte, un sens de lecture (6)
 $im = imagecreatetruecolor(320, 200); imagefill($im, 0, 0, imagecolorallocate($im, 90, 120, 60)); ob_start(); imagejpeg($im, null, 90); $jpg = ob_get_clean();
 $txt = "GPS-DE-LA-MAISON 44.9123\0"; $ifd = pack('v', 2) . pack('vvVV', 0x010E, 2, strlen($txt), 38) . pack('vvVvv', 0x0112, 3, 1, 6, 0) . pack('V', 0);
@@ -134,6 +135,10 @@ echo 'ok';`);
         }
         await t('livre de famille : les photos partent sans leur en-tête (lieu, appareil)', async () => {
             const r = await get('export_family_book&format=html'); assert.match(r.text, /data:image\/jpeg;base64/); assert.doesNotMatch(r.text, EXIF);
+        });
+        await t('📦 GedZip et paquet Gramps « Pour partager » : les photos sans leur en-tête (pour soi : telles quelles)', async () => {
+            for (const f of ['gedzip', 'gpkg']) { const r = await get('export_plus&share=1&format=' + f); assert.equal(r.status, 200, r.text.slice(0, 200)); assert.match(r.text, /media\/portrait\.jpg/); assert.doesNotMatch(r.text, EXIF, f); clean(r.text, f); }
+            assert.match((await get('export_plus&share=0&format=gedzip')).text, EXIF);
         });
         await t('⤓ Exporter la fiche « Masqués (pour partager) » : la fiche lue pour partager', async () => {
             const own = (await get('person&id=1')).text; assert.match(own, /Note tue/); assert.match(own, /DURAND/); // la fiche du propriétaire, elle, ne change pas
@@ -202,6 +207,13 @@ echo 'ok';`);
             assert.equal(await st('portrait.jpg'), 200); for (const f of ['image-tue.jpg', 'masque-tue.jpg', 'de-source-tue.jpg', 'de-lieu-tue.jpg']) assert.ok([403, 404].includes(await st(f)), f + ' est servie');
         });
 
+        await t('👪 compte de la famille : un fait garde sa date sans le nom d’un lieu 🔒 ; un titre ou une liste ne nomme une personne cachée ni par un autre prénom, ni par son nom de mariage', async () => {
+            const o = JSON.parse(php(String.raw`require 'lib/bootstrap.php'; require 'lib/comptes_famille.php'; require_once 'lib/donnees_plus.php'; $p = db(); $n = dplus_hidden_names($p);
+echo json_encode(['f' => [fc_fact_value($p, 3, 'BURI'), fc_fact_value($p, 3, 'BURI', true), fc_fact_value($p, 3, 'BURI', true, true)], 'n' => array_map(static fn($t) => dplus_names_hit("Vu avec $t hier", $n), ['Hélène DURAND', 'Louise DURAND', 'Jeanne MAZAUD', 'Louis MAZAUD', 'les DURANDEAU'])], JSON_UNESCAPED_UNICODE);`));
+            assert.deepEqual(o.f, [{ date: '4 mai 1920', place: '' }, { date: '4 mai 1920', place: '' }, { date: '4 mai 1920', place: 'Valombre-le-Secret' }]); // le compte, le compte « gérer », le propriétaire
+            assert.deepEqual(o.n, [true, true, true, false, false]);
+        });
+
         /* ═════════ les textes, côté serveur ═════════ */
         await t('retirer un nom : toutes les écritures, et jamais le nom d’une personne montrée', async () => {
             const out = php(String.raw`
@@ -237,8 +249,15 @@ foreach (['Hélène DURAND', 'Hélène Louise DURAND', 'Helene Durand', 'DURAND,
         await assert.rejects(make(async () => { throw new Error('panne'); })()); // sans la liste, rien n'est fabriqué
         assert.match(src('heritage-enquete-photo-plus.js'), /_noNames\(\)/);
     });
-    await t('📤 le suivi d’animaux et le colis : une photo part sans son en-tête, dans le bon sens', async () => {
-        assert.match(src('heritage-suivi-partage.js'), /noExif\(/);
+    await t('📤 une photo qui part (suivi, dossier complet, archive, conversion) : sans son en-tête, dans le bon sens', async () => {
+        const B = require(js('app-lot-engine.js')), b = (...x) => Buffer.from(x), mark = Buffer.from('GPS-DE-LA-MAISON'), seg = (m, d) => Buffer.concat([b(0xff, m, (d.length + 2) >> 8, (d.length + 2) & 255), d]);
+        const tiff = b(0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x12, 1, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0); // sens 6 : un téléphone tenu droit
+        const jpg = Buffer.concat([b(0xff, 0xd8), seg(0xe0, Buffer.from('JFIF\0\x01\x01\0\0\x01\0\x01\0\0', 'latin1')), seg(0xe1, Buffer.concat([Buffer.from('Exif\0\0'), tiff, mark])), b(0xff, 0xda, 0, 2, 1, 2, 3, 0xff, 0xd9)]);
+        const out = B.noMeta(new Uint8Array(jpg)); assert.ok(EXIF.test(jpg.toString('latin1'))); assert.doesNotMatch(Buffer.from(out).toString('latin1'), EXIF); assert.equal(B.exifInfo(out).orientation, 6); assert.deepEqual([...out.slice(-9)], [...jpg.subarray(-9)]);
+        const u32 = n => { const x = Buffer.alloc(4); x.writeUInt32LE(n); return x; }, ch = (n, d) => Buffer.concat([Buffer.from(n), u32(d.length), d, d.length & 1 ? b(0) : b()]);
+        const body = Buffer.concat([ch('VP8X', b(0x1c, 0, 0, 0, 1, 0, 0, 1, 0, 0)), ch('VP8 ', b(1, 2, 3)), ch('EXIF', mark), ch('XMP ', mark)]), webp = Buffer.concat([Buffer.from('RIFF'), u32(4 + body.length), Buffer.from('WEBP'), body]);
+        const w = Buffer.from(B.noMeta(new Uint8Array(webp))); assert.doesNotMatch(w.toString('latin1'), EXIF); assert.equal(w.readUInt32LE(4), w.length - 8); assert.equal(w[20], 0x10); assert.ok(w.includes(Buffer.from([1, 2, 3])));
+        for (const f of ['heritage-suivi-partage.js', 'app-fiche-exports.js', 'app-archives.js', 'app-convertir.js']) assert.match(src(f), /\.noMeta\(/, f);
     });
 
     fs.rmSync(dir, { recursive: true, force: true });

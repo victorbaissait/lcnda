@@ -482,9 +482,10 @@
                         mirror: {a: !!st.a.mirror, b: !!st.b.mirror}, more: st.more.map(S => Number(S.item?.id)).filter(Boolean), dates: st.dates, ann: {a: st.a.ann || [], b: st.b.ann || []},
                         ...(place ? {purpose: 'place', adj: {x: Math.round(st.adjX * 10) / 10, y: Math.round(st.adjY * 10) / 10, k: st.adjK, r: st.adjR}} : {})},
                     score: st.verdict ? st.verdict.score : null, verdict: st.verdict ? st.verdict.text : ''};
+                const mark = st.dirty = st.dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
                 const r = await post('photo_comparison_write', body), c = r.comparison;
                 st.id = c.id; if (!st.title) { st.title = c.title; const n = $('[data-pc-name]'); if (n) n.value = c.title; }
-                st.dirty = false; status('saved'); opts.onSaved?.(c);
+                if (st.dirty === mark) st.dirty = false; status(st.dirty ? 'dirty' : 'saved'); opts.onSaved?.(c);
             } catch (err) { status('error'); toast(err.message || 'Enregistrement impossible.', 'error', {retry: save}); }
             finally { st.saving = false; }
         }

@@ -311,7 +311,7 @@ function txi_iiif_open(PDO $pdo, array $d): array
 
 function txi_iiif_open_locked(PDO $pdo, string $url, int $n, int $total, array $v, array $p, array $reg): array
 {
-    $s = $pdo->prepare('SELECT v.media_id, m.filename FROM atelier_iiif_views v JOIN media m ON m.id=v.media_id WHERE v.manifest=? AND v.n=?'); $s->execute([$url, $n]); $have = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT v.media_id, m.filename FROM atelier_iiif_views v JOIN media m ON m.id=v.media_id WHERE v.manifest=? AND v.n=?'); $s->execute([$url, $n]); $have = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
     if ($have && is_file(MEDIA_DIR . '/' . $have['filename'])) { return ['media_id' => (int) $have['media_id'], 'filename' => (string) $have['filename'], 'n' => $n, 'total' => $total, 'label' => $v['label'], 'reg' => $reg, 'reused' => true]; }
     require_once __DIR__ . '/recueil_iiif.php';
     $bytes = '';

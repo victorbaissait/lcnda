@@ -2864,7 +2864,7 @@
             let rec = []; try { rec = JSON.parse(ls(GL_RECENT, '[]')); } catch (_) {} lsSet(GL_RECENT, JSON.stringify([c, ...rec.filter(x => x !== c)].slice(0, 16)));
             if (editingTA) { const ta = editingTA.ta; ta.focus(); ta.setRangeText(c, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); renderGlyphs(); return; }
             const t = selText(); if (t && !lockedDeep(t.l)) { t.op.text += c; renderLayer(t.l); draw(); commit(i18n('Glyphe {what} ajouté', {what: c})); renderGlyphs(); return; }
-            navigator.clipboard?.writeText(c).then(() => toast(i18n('« {what} » copié : colle-le dans un texte (⌘V).', {what: c})), () => toast('Choisis d’abord un texte (outil T).', 'error')); renderGlyphs();
+            window.LCNDA_UI?.colors?.copyText?.(c).then(ok => (ok ? toast(i18n('« {what} » copié : colle-le dans un texte (⌘V).', {what: c})) : toast('Choisis d’abord un texte (outil T).', 'error'))); renderGlyphs();
         }
         loadFaces().then(() => syncChar()); chPage(ls('genealogie-retouch-chpage', 'char') || 'char');
         $('[data-rt-shape]').addEventListener('change', e => { shapeKind = e.target.value; });

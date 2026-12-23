@@ -42,7 +42,6 @@
     ["Ko je moj najstariji predak?", "Quel est l’ancêtre le plus ancien ?"],
     ["Prosečna starost u trenutku smrti", "Âge moyen au décès"],
     ["Ko je još živ?", "Les vivants"],
-
     ["Ко је рођен у Лилу?", "Qui est né à Lille ?"],
     ["Деца Петруса Мазауда", "Les enfants de Petrus Mazaud"],
     ["Где је умро Pierre Durand?", "Où est mort Pierre Durand ?"],
@@ -59,10 +58,10 @@
   ],
   "yes": ["Ko je rođen u Lilu?", "Koliko dece ima Petrus Mazaud?", "Kada je rođen Petrus Mazaud?", "Деца Петруса Мазауда", "Rođeni pre 1800. godine", "Koji preci su bili mlinari?"],
   "js": {
-    "first": ["ko", "koji", "koja", "koje", "koliko", "kada", "kad", "gde", "gdje", "tko"],
-    "kin": ["deca"],
+    "first": ["ko", "tko", "koji", "koja", "koje", "kojeg", "kojem", "kojoj", "kog", "koliko", "kolika", "kada", "kad", "gde", "gdje", "sta", "sto", "ciji", "cija", "cije", "kome", "koga", "ima", "imam", "pokazi", "nađi", "nadji", "nadi", "ispricaj", "pricaj", "reci", "ко", "тко", "који", "која", "које", "којег", "којем", "којој", "ког", "колико", "колика", "када", "кад", "где", "гдје", "шта", "што", "чији", "чија", "чије", "коме", "кога", "има", "имам", "покажи", "нађи", "испричај", "причај", "реци"],
+    "kin": ["deca", "djeca", "dete", "dijete", "sin", "sinovi", "cerka", "cerke", "kcerka", "kcerke", "kci", "kceri", "roditelji", "otac", "majka", "mama", "tata", "brat", "braca", "sestra", "sestre", "polubraca", "polusestre", "suprug", "supruga", "supruznik", "supruznici", "muz", "zena", "zene", "deda", "dede", "djed", "djedovi", "dedovi", "baba", "babe", "baka", "bake", "pradeda", "pradedovi", "pradjed", "prabaka", "prabake", "prababa", "prababe", "unuk", "unuci", "unuka", "unuke", "unucad", "praunuci", "praunuke", "praunucad", "stric", "stricevi", "ujak", "ujaci", "tetka", "tetke", "bratanac", "bratanci", "bratanica", "bratanice", "sestric", "sestrici", "sestricina", "sestricine", "necak", "necaci", "necakinja", "necakinje", "rođak", "rodjak", "rodak", "rođaci", "rodjaci", "rodaci", "rođake", "rodjake", "rodake", "svekar", "svekrva", "tast", "tasta", "zet", "zetovi", "snaja", "snaje", "snaha", "dever", "surak", "zaova", "svastika", "kum", "kuma", "kumovi", "kumce", "kumcad", "predak", "preci", "predaka", "potomak", "potomci", "naslednici", "деца", "дјеца", "дете", "дијете", "син", "синови", "ћерка", "ћерке", "кћерка", "кћерке", "кћи", "кћери", "родитељи", "отац", "мајка", "мама", "тата", "брат", "браћа", "сестра", "сестре", "полубраћа", "полусестре", "супруг", "супруга", "супружник", "супружници", "муж", "жена", "жене", "деда", "деде", "дјед", "дједови", "дедови", "баба", "бабе", "бака", "баке", "прадеда", "прадедови", "прадјед", "прабака", "прабаке", "прабаба", "прабабе", "унук", "унуци", "унука", "унуке", "унучад", "праунуци", "праунуке", "праунучад", "стриц", "стричеви", "ујак", "ујаци", "тетка", "тетке", "братанац", "братанци", "братаница", "братанице", "сестрић", "сестрићи", "сестричина", "сестричине", "нећак", "нећаци", "нећакиња", "нећакиње", "рођак", "рођаци", "рођаке", "свекар", "свекрва", "таст", "ташта", "зет", "зетови", "снаја", "снаје", "снаха", "девер", "шурак", "заова", "свастика", "кум", "кума", "кумови", "кумче", "кумчад", "предак", "преци", "предака", "потомак", "потомци", "наследници"],
     "of": [],
-    "event": ["rođen"],
-    "after": ["u"]
+    "event": ["rođen", "rodjen", "roden", "rođena", "rodjena", "rodena", "rođeni", "rodjeni", "rodeni", "rođene", "rodjene", "rodene", "rodio", "rodila", "rodili", "umro", "umrla", "umrli", "umrle", "preminuo", "preminula", "preminuli", "vencan", "vencana", "vencani", "vencane", "vjencani", "vencali", "ozenjen", "ozenjeni", "udata", "udate", "krsten", "krstena", "krsteni", "krstene", "sahranjen", "sahranjena", "sahranjeni", "sahranjene", "poginuo", "poginula", "poginuli", "рођен", "рођена", "рођени", "рођене", "родио", "родила", "родили", "умро", "умрла", "умрли", "умрле", "преминуо", "преминула", "преминули", "венчан", "венчана", "венчани", "венчане", "вјенчани", "венчали", "ожењен", "ожењени", "удата", "удате", "крштен", "крштена", "крштени", "крштене", "сахрањен", "сахрањена", "сахрањени", "сахрањене", "погинуо", "погинула", "погинули"],
+    "after": ["u", "na", "pre", "prije", "posle", "poslije", "nakon", "između", "izmedju", "izmedu", "od", "do", "oko", "tokom", "kod", "у", "на", "пре", "прије", "после", "послије", "након", "између", "од", "до", "око", "током", "код"]
   }
 }

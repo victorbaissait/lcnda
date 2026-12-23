@@ -1478,7 +1478,7 @@
         dl.querySelector('.h-mt-side').addEventListener('click', e => {
             const cgo = e.target.closest('[data-mt-chapgo]'); if (cgo) { eng.seek(Number(cgo.dataset.mtChapgo)); return; }
             const cdel = e.target.closest('[data-mt-chapdel]'); if (cdel) { P.chapters = (P.chapters || []).filter(x => x.id !== cdel.dataset.mtChapdel); touch(0); return; }
-            if (e.target.closest('[data-mt-chapcopy]')) { const txt = chaptersText(); navigator.clipboard?.writeText(txt).then(() => toast('Chapitres copiés : colle-les dans la description de la vidéo.'), () => prompt('Copie ce texte :', txt)); return; }
+            if (e.target.closest('[data-mt-chapcopy]')) { copyOut(chaptersText(), 'Chapitres copiés : colle-les dans la description de la vidéo.'); return; }
             if (e.target.closest('[data-mt-chapvtt]')) { const list = [...P.chapters].sort((a, b) => a.t - b.t), T = montageEnd(P), ts = x => { const ms = Math.round(x * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s2 = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s2).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`; };
                 saveText(`${(projName || media.title || 'montage').replace(/[^\p{L}\p{N} _-]+/gu, '')}-chapitres.vtt`, 'WEBVTT\n\n' + list.map((c, i) => `${i + 1}\n${ts(c.t)} --> ${ts(list[i + 1]?.t ?? T)}\n${String(c.title).replace(/-->/g, '->').replace(/\s*\n\s*/g, ' ')}\n`).join('\n'), 'text/vtt'); return; }
             const tab = e.target.closest('[data-mt-tab]'); if (tab) { dl.querySelectorAll('[data-mt-tab]').forEach(b => b.classList.toggle('is-active', b === tab)); dl.querySelectorAll('[data-mt-pane]').forEach(p => { p.hidden = p.dataset.mtPane !== tab.dataset.mtTab; }); return; }
@@ -1922,6 +1922,8 @@
         });
         /* ── 🔖 Chapitres, 💬 sous-titres, 🎙 voix off, 🪄 modèles ── */
         const saveText = (name, text, type) => { if (ext.downloadText) return ext.downloadText(name, text, type); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); };
+        /** 📋 copier : l'outil commun (il marche aussi depuis un autre appareil, en http, où navigator.clipboard n'existe pas) */
+        const copyOut = async (txt, msg) => { const ok = await window.LCNDA_UI?.colors?.copyText?.(txt); toast(ok ? msg : 'Copie impossible ici.', ok ? undefined : 'error'); };
         const chaptersText = () => { const list = [...(P.chapters || [])].sort((a, b) => a.t - b.t); if (list[0] && list[0].t > 0.5) list.unshift({t: 0, title: 'Début'}); const ts = x => { const s2 = Math.floor(x), h = Math.floor(s2 / 3600), m = Math.floor(s2 / 60) % 60; return `${h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')}:${String(s2 % 60).padStart(2, '0')}`; }; return list.map(c => `${ts(c.t)} ${c.title}`).join('\n'); };
         const subTrack = () => P.tracks.find(t => t.kind === 't' && /^sous-titres/i.test(t.name))?.id || (() => { const id = addTrack('t'); P.tracks.find(t => t.id === id).name = 'Sous-titres'; return id; })();
         const subItem = (at, dur, text) => ({id: nid('t'), at, dur, text, size: 4.6, color: '#ffffff', bg: '#000000', font: 'Helvetica, Arial, sans-serif', x: 50, y: 89, anim: 'none', align: 'center', fade: false, shadow: false, sub: true, track: subTrack()});
@@ -2203,7 +2205,7 @@
             if (k === 'scope') return ext.montageScope?.(dl, cv);
             if (k === 'subexport') return exportSubs();
             if (k === 'sendto') return sendVideo(dl.querySelector('.h-mt-menubar') || b);
-            if (k === 'chapcopy') { if (!(P.chapters || []).length) return toast('Aucun chapitre : « 🔖 Chapitre ici ».', 'error'); const txt = chaptersText(); navigator.clipboard?.writeText(txt).then(() => toast('Chapitres copiés.'), () => prompt('Copie ce texte :', txt)); return; }
+            if (k === 'chapcopy') { if (!(P.chapters || []).length) return toast('Aucun chapitre : « 🔖 Chapitre ici ».', 'error'); copyOut(chaptersText(), 'Chapitres copiés.'); return; }
             if (k === 'subimport') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.srt,.vtt,text/vtt,application/x-subrip'; inp.onchange = async () => { const fl = inp.files?.[0]; if (fl) importSubs(window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await fl.arrayBuffer()).text : await fl.text()); /* accents des .srt de Windows */ }; inp.click(); return; }
             if (a === 'tpl') return templateDialog(v);
             if (k === 'multicam') return ext.montageMulti?.dialog({P, nid, done: (n, offs) => { touch(2); toast(i18n('🎥 {what} à la piste 1 (décalages : {offs}).', {what: A().plural(n, 'plan ajouté', 'plans ajoutés'), offs: offs.map(o => `${o.toFixed(2).replace('.', ',')} s`).join(', ')}), 'success'); }});

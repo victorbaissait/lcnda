@@ -84,7 +84,9 @@
     const rangeF = (k, label, min, max, step, v, unit = '') => `<label class="etp-f"><span>${esc(T(label))}</span><input type="range" data-etp-k="${esc(k)}" min="${min}" max="${max}" step="${step}" value="${esc(v)}"><output>${esc(fmtN(v))}${esc(unit)}</output></label>`;
     const tog = (k, label, on) => `<label class="ui-toggle"><input type="checkbox" data-etp-k="${esc(k)}" ${on ? 'checked' : ''}><i></i>${esc(T(label))}</label>`;
     const radios = (name, list, cur, attr = 'data-etp-k') => `<div class="etp-radios" role="radiogroup">${list.map(([v, l, pro, con]) => `<label><input type="radio" name="etp-${esc(name)}" ${attr}="${esc(name)}" value="${esc(v)}" ${String(cur) === String(v) ? 'checked' : ''}><span><b>${esc(T(l))}</b>${pro || con ? `<span class="etp-pc">${pro ? `✓ ${esc(T(pro))}` : ''}${pro && con ? ' · ' : ''}${con ? `✗ ${esc(T(con))}` : ''}</span>` : ''}</span></label>`).join('')}</div>`;
-    const adv = body => `<details class="etp-adv"><summary>⚙️ ${esc(T('Réglages avancés'))} ▸</summary>${body}</details>`;
+    const detOpen = new Map(); // sous-parties d’une section (⚙️, 🎯, 〰️) : ouvertes ou fermées par la personne, gardées quand le panneau est redessiné
+    const detAttr = (key, def = false) => ` data-etp-det="${key}"${(detOpen.has(key) ? detOpen.get(key) : def) ? ' open' : ''}`;
+    const adv = (body, key = '') => `<details class="etp-adv"${key ? detAttr(key) : ''}><summary>⚙️ ${esc(T('Réglages avancés'))} ▸</summary>${body}</details>`;
     const openSecs = new Set();
     const sec = (k, title, body, open = false) => `<details class="h-mt-isec etp-sec" data-etp-sec="${k}" ${open || openSecs.has(k) ? 'open' : ''}><summary><b>${esc(T(title))}</b></summary>${body}</details>`;
     const btn = (k, label, extra = '') => `<button type="button" class="button small secondary" data-etp-do="${esc(k)}" ${extra}>${esc(T(label))}</button>`;
@@ -178,7 +180,7 @@
     };
     api.prep = (src, vw, vh, c, P, local, out) => {
         const g = c.grade || {}, mv = matteView && matteView.clip === c.id && out === 'preview' ? matteView.node : null;
-        const st = (mv ? (g.nodes || []).slice(0, Math.max(0, (g.nodes || []).findIndex(n => n.id === mv))).filter(n => n.on !== false).map(n => ({fn: E().nodeFn({...n, q: undefined, mask: ''}), mask: '', id: n.id})).filter(s => s.fn) : E().stages(g))
+        const st = (mv ? (g.nodes || []).slice(0, Math.max(0, (g.nodes || []).findIndex(n => n.id === mv))).filter(n => n.on !== false).map(n => ({fn: E().nodeFn(n), mask: n.mask || '', id: n.id})).filter(s => s.fn) : E().stages(g))
             .map((s, i) => ({...s, table: tableFor(`st|${mv ? 'mv' + i : i}|${gradeKey(mv ? (g.nodes || []).find(n => n.id === s.id) : [g.nodes, g.film?.look, g.film?.amt])}|${s.id || ''}`, () => s.fn)})).filter(s => s.table);
         const fl = mv ? null : g.film || null;
         if (!st.length && !fl?.iso && !fl?.hal && !fl?.bloom && !mv) return null;
@@ -213,9 +215,14 @@
     }
 
     /* ═════════ 2 🚦 aides à l'exposition · 3 🖥️ deuxième écran (aperçu seulement : jamais dans le fichier) ═════════ */
+    let cleanCv = null, cleanOn = false;
+    /** l'image du moment SANS les aides (fausses couleurs, zébrures) : pour la forme d'onde, le vectorscope, la pipette et les références ; null = l'aperçu est déjà propre */
+    api.frame = () => (cleanOn && cleanCv && !raw() && prefs().aid ? cleanCv : null);
+    const liveCv = () => api.frame() || C.cv;
     api.overlay = (g, W, H) => {
         if (raw()) return; mirror(g.canvas);
-        const pf = prefs(); if (!pf.aid) return;
+        const pf = prefs(); if (!pf.aid) { cleanOn = false; return; }
+        try { const e = workCv('etp-clean', W, H); e.g.clearRect(0, 0, W, H); e.g.drawImage(g.canvas, 0, 0); cleanCv = e.cv; cleanOn = true; } catch (_) { cleanOn = false; }
         let im; try { im = g.getImageData(0, 0, W, H); } catch (_) { return; }
         const ph = Math.floor(performance.now() / 150) % 8;
         if (pf.aid === 'false') E().falseColor(im.data); else if (pf.aid === 'zebra') E().zebra(im.data, W, H, pf.zebra / 100, ph); else E().markIllegal(im.data, W, H, ph);
@@ -252,7 +259,7 @@
         const sg = box.querySelector('canvas').getContext('2d'), sm = document.createElement('canvas'), smg = sm.getContext('2d', {willReadFrequently: true}), dom = box.querySelector('[data-etp-dom]');
         let last = 0;
         const frame = now => {
-            if (!box.isConnected || !C) return; requestAnimationFrame(frame); if (now - last < 180) return; last = now; const cv = C.cv; if (!cv.width) return;
+            if (!box.isConnected || !C) return; requestAnimationFrame(frame); if (now - last < 180) return; last = now; const cv = liveCv(); if (!cv?.width) return;
             const SW = 192, SH = Math.max(1, Math.round(SW * cv.height / cv.width)); sm.width = SW; sm.height = SH; try { smg.drawImage(cv, 0, 0, SW, SH); } catch (_) { return; }
             let px; try { px = smg.getImageData(0, 0, SW, SH).data; } catch (_) { return; }
             api.lastScope = drawScope(sg, px, SW, SH, prefs().scope); dom.textContent = api.lastScope.dom;
@@ -297,20 +304,20 @@
         return `<svg class="etp-svg" viewBox="-6 -6 372 112" data-etp-hc="${kind}" role="img" aria-label="${esc(T('Courbe de teinte'))}">${grad}<path class="ax" d="M0 ${yOf(K.one).toFixed(1)}H360M90 0V100M180 0V100M270 0V100" fill="none"/><path class="cv" d="M${path}"/>${(E().hcClean(kind, pts) || []).map(([x, y], i) => `<circle cx="${(K.wrap ? x : x * 360).toFixed(1)}" cy="${yOf(y).toFixed(1)}" r="6" data-etp-pt="${i}"/>`).join('')}</svg>`;
     };
     function nodeHtml(c, n) {
-        const q = n.q || null, hasPm = !!c.pmask, hasV3 = !!c.mask;
+        const q = E().qualClean(n.q), hasPm = !!c.pmask, hasV3 = !!c.mask; // valeurs par défaut même si le projet vient d’ailleurs
         const masks = [['', 'Toute l’image'], ['pm', 'Dans le masque dessiné'], ['pm-out', 'Hors du masque dessiné'], ['v3', 'Dans le masque ⬭'], ['v3-out', 'Hors du masque ⬭']];
         const qHsl = q ? E().hsl2rgb(q.h, q.s, q.l, [0, 0, 0]).map(v => Math.round(v * 255)) : [58, 123, 213], hex = '#' + qHsl.map(v => v.toString(16).padStart(2, '0')).join('');
         return `<div class="etp-node" data-etp-node="${esc(n.id)}">
             <div class="etp-grid">${rangeF('n.exp', 'Exposition (diaphragmes)', -3, 3, 0.05, n.exp || 0)}${rangeF('n.con', 'Contraste', -1, 1, 0.02, n.con || 0)}${rangeF('n.sat', 'Saturation', 0, 2, 0.02, n.sat ?? 1, ' ×')}${rangeF('n.temp', 'Température (froid ↔ chaud)', -1, 1, 0.02, n.temp || 0)}${rangeF('n.tint', 'Teinte (vert ↔ magenta)', -1, 1, 0.02, n.tint || 0)}</div>
             ${adv(`<div class="etp-grid">${rangeF('n.hue', 'Rotation des teintes', -180, 180, 1, n.hue || 0, '°')}${rangeF('n.pivot', 'Pivot du contraste', 0.1, 0.9, 0.01, n.pivot ?? 0.45)}${rangeF('n.mix', 'Force de l’étape', 0, 1, 0.02, n.mix ?? 1)}</div>
-                <label class="etp-f"><span>${esc(T('Masque de l’étape'))}</span>${sel('n.mask', masks, n.mask || '')}</label>${(n.mask?.startsWith('pm') && !hasPm) || (n.mask?.startsWith('v3') && !hasV3) ? `<p class="etp-warn">⚠️ ${esc(T('Ce morceau n’a pas encore ce masque : dessine-le d’abord (✏️ Masque dessiné, ou ⬭ Masque).'))}</p>` : `<p class="etp-note">${esc(T('Le masque reprend la forme du morceau (même si son effet est éteint).'))}</p>`}`)}
-            <details class="etp-adv" ${q ? 'open' : ''}><summary>🎯 ${esc(T('Ne corriger qu’une couleur'))} ▸</summary>
+                <label class="etp-f"><span>${esc(T('Masque de l’étape'))}</span>${sel('n.mask', masks, n.mask || '')}</label>${(n.mask?.startsWith('pm') && !hasPm) || (n.mask?.startsWith('v3') && !hasV3) ? `<p class="etp-warn">⚠️ ${esc(T('Ce morceau n’a pas encore ce masque : dessine-le d’abord (✏️ Masque dessiné, ou ⬭ Masque).'))}</p>` : `<p class="etp-note">${esc(T('Le masque reprend la forme du morceau (même si son effet est éteint).'))}</p>`}`, 'node')}
+            <details class="etp-adv"${detAttr('q', !!q)}><summary>🎯 ${esc(T('Ne corriger qu’une couleur'))} ▸</summary>
                 ${tog('q.on', 'Seulement la couleur choisie', !!q)}
                 <div class="etp-row">${btn('qpick', '🎯 Pipette : clique la couleur sur l’image')}<span>${esc(T('ou'))}</span><span data-etp-color="etp-q" data-etp-value="${hex}" data-etp-k="q.color"></span></div>
                 ${q ? `<div class="etp-grid">${rangeF('q.ht', 'Tolérance de teinte', 1, 90, 1, q.ht, '°')}${rangeF('q.st', 'Tolérance de saturation', 0.02, 1, 0.01, q.st)}${rangeF('q.lt', 'Tolérance de luminosité', 0.02, 1, 0.01, q.lt)}${rangeF('q.soft', 'Bord adouci', 0, 1, 0.02, q.soft)}</div>
                 ${tog('q.skin', 'Protéger les tons chair', q.skin)}${tog('q.inv', 'Inverser (tout sauf cette couleur)', q.inv)}${tog('q.view', 'Voir la sélection en noir et blanc', matteView?.node === n.id)}` : ''}
                 <p class="etp-pc">✓ ${esc(T('un ciel plus bleu sans toucher aux visages'))} · ✗ ${esc(T('réglage fin à apprendre'))}</p></details>
-            <details class="etp-adv" ${n.hh || n.hs || n.ls ? 'open' : ''}><summary>〰️ ${esc(T('Courbes de teinte'))} ▸</summary>
+            <details class="etp-adv"${detAttr('hc', !!(n.hh || n.hs || n.ls))}><summary>〰️ ${esc(T('Courbes de teinte'))} ▸</summary>
                 ${radios('hc.mode', HC, hcMode, 'data-etp-hcm')}${hcSvg(hcMode, n[hcMode])}
                 <p class="etp-note">${esc(T('Double-clic sur la courbe : un point ; tire-le vers le haut ou le bas ; double-clic sur un point : l’enlever.'))}</p>
                 <div class="etp-row">${btn('hcreset', '↺ Courbe à plat')}</div></details>
@@ -332,11 +339,11 @@
             ${inp.mode === 'cube' ? `<label class="etp-f"><span>${esc(T('LUT d’entrée'))}</span>${luts.length ? sel('inp.lut', [['', T('— choisir —')], ...luts.map(L => [L.id, L.name])], inp.lut || '') : `<span class="etp-note">${esc(T('Aucune LUT dans ce projet.'))}</span>`}</label>` : ''}
             <div class="etp-row"><label class="button small secondary">⤒ ${esc(T('Importer un fichier .cube…'))}<input type="file" accept=".cube,text/plain" data-etp-cube hidden></label></div>
             <p class="etp-note">${esc(T('Aucune LUT de fabricant n’est copiée dans l’app : importe celle fournie avec ton appareil. Elle se pose avant tous les autres réglages.'))}</p>`, !!g.inp));
-        const fd = g.fade;
+        const fd = E().fadeClean(g.fade); // toujours complet (force, retouche par couche), même pour un projet venu d’ailleurs
         out.push(sec('fade', '🎞️ Raviver les couleurs passées', `<p class="etp-note">${esc(T('Pour les films Super 8, 8 mm et les diapositives numérisés qui ont viré au rouge ou au magenta.'))}</p>
             ${radios('fkind', [['film', 'Film (Super 8, 8 mm)', 'corrige fort la dérive', ''], ['slide', 'Diapositive', 'garde les noirs profonds', '']], fd?.kind || 'film', 'data-etp-fkind')}
             <div class="etp-row">${btn('fadeauto', '🪄 Corriger automatiquement (cette image)')}${fd ? btn('fadeoff', '✕ Enlever la correction') : ''}</div>
-            ${fd ? `${rangeF('fade.amt', 'Force', 0, 1, 0.02, fd.amt)}${adv(`<p class="etp-note">${esc(T('Retouche à la main, couche par couche :'))}</p><div class="etp-grid">${rangeF('fade.bal.0', 'Rouge', -1, 1, 0.02, fd.bal[0])}${rangeF('fade.bal.1', 'Vert', -1, 1, 0.02, fd.bal[1])}${rangeF('fade.bal.2', 'Bleu', -1, 1, 0.02, fd.bal[2])}</div>`)}` : ''}
+            ${fd ? `${rangeF('fade.amt', 'Force', 0, 1, 0.02, fd.amt)}${adv(`<p class="etp-note">${esc(T('Retouche à la main, couche par couche :'))}</p><div class="etp-grid">${rangeF('fade.bal.0', 'Rouge', -1, 1, 0.02, fd.bal[0])}${rangeF('fade.bal.1', 'Vert', -1, 1, 0.02, fd.bal[1])}${rangeF('fade.bal.2', 'Bleu', -1, 1, 0.02, fd.bal[2])}</div>`, 'fade')}` : ''}
             <p class="etp-pc">✓ ${esc(T('grand-mère retrouve ses vraies couleurs'))} · ✗ ${esc(T('ne recrée pas une couleur complètement disparue'))}</p>`, !!fd));
         const fl = g.film || {};
         out.push(sec('film', '🌫️ Rendu film', `<div class="etp-grid"><label class="etp-f"><span>${esc(T('Tirage'))}</span>${sel('film.look', E().PRINTS, fl.look || '')}</label>${fl.look ? rangeF('film.amt', 'Force du tirage', 0, 1, 0.02, fl.amt ?? 1) : ''}
@@ -424,7 +431,7 @@
         const pick = async e => {
             if (e.target !== cv) { stop(); return; } e.preventDefault(); e.stopPropagation(); stop();
             const r = cv.getBoundingClientRect(), x = Math.round((e.clientX - r.left) / r.width * cv.width), y = Math.round((e.clientY - r.top) / r.height * cv.height);
-            const d = cv.getContext('2d').getImageData(clamp(x - 2, 0, cv.width - 5), clamp(y - 2, 0, cv.height - 5), 5, 5).data; let R = 0, G = 0, B = 0; for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; } const n = d.length / 4;
+            const src = liveCv(), d = src.getContext('2d').getImageData(clamp(x - 2, 0, src.width - 5), clamp(y - 2, 0, src.height - 5), 5, 5).data; let R = 0, G = 0, B = 0; for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; } const n = d.length / 4;
             setQual(c, E().qualFromPick(R / n, G / n, B / n)); await C.touch(0); C.undoable(T('🎯 Couleur choisie'));
         };
         root.addEventListener('pointerdown', pick, true); root.addEventListener('keydown', esc2, true);
@@ -440,7 +447,7 @@
         const pm = ext.montagePro; const was = pm?.raw; if (pm) pm.raw = true; // l'image sans réglages de couleur
         try { await C.eng?.redraw(); } finally { if (pm) pm.raw = was; }
         const cv = C.cv, sw = Math.min(320, cv.width), sh = Math.max(1, Math.round(sw * cv.height / cv.width)), t = document.createElement('canvas'); t.width = sw; t.height = sh; const tg = t.getContext('2d', {willReadFrequently: true}); tg.drawImage(cv, 0, 0, sw, sh);
-        const f = E().fadeAnalyze(tg.getImageData(0, 0, sw, sh).data, {kind}); if (!f) { if (old) c.grade = old; return toast(T('Image vide : place-toi sur une image du film.'), 'error'); }
+        const f = E().fadeAnalyze(tg.getImageData(0, 0, sw, sh).data, {kind}); if (!f) { if (old) c.grade = old; C.eng?.redraw(); return toast(T('Image vide : place-toi sur une image du film.'), 'error'); }
         const g = clone(c.grade) || {}; g.fade = f; setGrade(c, g); await C.touch(0); C.undoable(T('🎞️ Couleurs ravivées (réglage automatique)'));
     }
 
@@ -462,7 +469,7 @@
 
     /* ═════════ 10 📋 images de référence ═════════ */
     async function keepStill() {
-        const P = C.P, cv = C.cv; P.gradeStills = P.gradeStills || [];
+        const P = C.P, cv = liveCv(); P.gradeStills = P.gradeStills || [];
         if (P.gradeStills.length >= E().STILLS_MAX) return toast(T('{n} images de référence au plus : enlèves-en une dans « Comparer aux références ».', {n: E().STILLS_MAX}), 'error');
         const w = Math.min(480, cv.width), h = Math.max(1, Math.round(w * cv.height / cv.width)), t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').drawImage(cv, 0, 0, w, h);
         const tt = C.eng?.t || 0, m = Math.floor(tt / 60), s = Math.floor(tt % 60);
@@ -482,7 +489,7 @@
         const cc = w.$('[data-etp-cmpc]'), g = cc.getContext('2d'), imgs = new Map();
         const imgOf = s => { let im = imgs.get(s.id); if (!im) { im = new Image(); im.src = s.url; im.addEventListener('load', draw); imgs.set(s.id, im); } return im; };
         function draw() {
-            const s = (P.gradeStills || []).find(x => x.id === cur); if (!s) return; const im = imgOf(s), live = C.cv, ar = live.width / Math.max(1, live.height);
+            const s = (P.gradeStills || []).find(x => x.id === cur); if (!s) return; const im = imgOf(s), live = liveCv(), ar = live.width / Math.max(1, live.height);
             if (mode === 'side') { const cw = 960, ch = Math.round(cw / 2 / ar); cc.width = cw; cc.height = ch; g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch); if (im.complete && im.naturalWidth) g.drawImage(im, 0, 0, cw / 2 - 2, ch); g.drawImage(live, cw / 2 + 2, 0, cw / 2 - 2, ch); }
             else { const cw = 960, ch = Math.round(cw / ar), x = Math.round(split * cw); cc.width = cw; cc.height = ch; g.drawImage(live, 0, 0, cw, ch); if (im.complete && im.naturalWidth) g.drawImage(im, 0, 0, im.naturalWidth * split, im.naturalHeight, 0, 0, x, ch); g.fillStyle = '#fff'; g.fillRect(x - 1, 0, 2, ch); }
         }
@@ -528,7 +535,7 @@
         dl.__etalonnage = {prefs, savePrefs, get matteView() { return matteView; }}; // pour les essais
         dl.addEventListener('close', () => { C = null; matteView = null; if (OUT && !OUT.closed) { try { OUT.close(); } catch (_) {} } OUT = null; }, {once: true});
         const curC = () => C?.selected();
-        dl.addEventListener('toggle', e => { const s = e.target.closest?.('[data-etp-sec]'); if (s) { if (s.open) openSecs.add(s.dataset.etpSec); else openSecs.delete(s.dataset.etpSec); } }, true);
+        dl.addEventListener('toggle', e => { const s = e.target, k = s?.dataset?.etpSec, d = s?.dataset?.etpDet; if (k) { if (s.open) openSecs.add(k); else openSecs.delete(k); } else if (d) detOpen.set(d, !!s.open); }, true);
         const onField = (e, commit) => {
             const f = e.target.closest?.('[data-etp-k],[data-etp-hcm],[data-etp-fkind],[data-etp-cube]'); if (!f || !dl.contains(f) || f.closest('.etp-dlg')) return;
             if (f.hasAttribute('data-etp-hcm')) { if (commit) { hcMode = f.value; C.redraw(true); } return; }

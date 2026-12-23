@@ -26,6 +26,12 @@ step('un texte de 2 400 signes collé dans chaque case : le dessin reste immédi
         assert.ok(ms < 900, `${k} : ${Math.round(ms)} ms de calcul`);
     }
 });
+step('film d’un classement (les rangs au fil des années) : un nom de 5 000 signes ne le ralentit pas', () => {
+    const box = { window: { matchMedia: () => ({ matches: false, addEventListener() {} }) }, document: { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }, console, setTimeout, clearTimeout, Intl }; vm.createContext(box);
+    for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-chiffres.js', 'heritage-diagram-vie.js', 'heritage-diagram-manquants.js', 'heritage-diagram-anime-temps.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), box, { filename: f });
+    const Q = box.window.LCNDA_EXT.diagramRender, at = (o, label) => { const s = Q.KINDS.bump.sample(); if (label) s.rows[0].label = label; const c0 = process.cpuUsage(), svg = Q.svg({ kind: 'bump', ...s, o: { ...s.o, ...o } }, 900), c = process.cpuUsage(c0); return [svg, (c.user + c.system) / 1000]; };
+    assert.notEqual(at({ __anime: 1850 })[0], at({})[0], 'une image du film'); const [svg, ms] = at({ __anime: 1850 }, LONG.repeat(3).slice(0, 5000)); sane(svg, 'film'); assert.ok(ms < 700, `${Math.round(ms)} ms de calcul`);
+});
 step('toile d’araignée et pyramide : des noms trop longs sont coupés, le dessin garde sa place', () => {
     for (const k of ['radar', 'pyramid']) { const s = R.KINDS[k].sample(); s.rows.forEach(r => { r.label = `${r.label} ${LONG.slice(0, 200)}`; }); sane(draw(k, s), k); sane(draw(k, s, 360), `${k} 360`); }
 });
@@ -207,6 +213,59 @@ step('atelier de niveaux : « ↶ Annuler » cliqué après avoir quitté l’at
     ws.innerHTML = '<p>Une autre page</p>'; said[0].undo(); assert.equal(ws.innerHTML, '<p>Une autre page</p>'); assert.equal(saved(), 1, 'le niveau est bien revenu');
     AT.open(ws, {}, 'mes'); on.at(-1)({ target: b }); said[1].undo(); assert.match(ws.innerHTML, /Le grenier de VALOMBRE/, 'dans l’atelier, il se redessine');
 });
+step('Carte, options créées : « ↶ Annuler » ne touche pas aux options cochées ou changées depuis', () => {
+    const file = fs.readFileSync(path.join(JS, 'heritage-carte-options-plus.js'), 'utf8'), a = file.indexOf('    /** ↶ : ce geste seulement'), b = file.indexOf('    const newId = ', a), said = []; assert.ok(a > 0 && b > a); let list = ['a', 'b', 'c'].map(id => ({ id, name: `Option ${id}`, on: false, conds: [] })), n = 0;
+    const F = new Function('ctx', `with (ctx) { ${file.slice(a, b)}; return { remove, duplicate }; }`)({ customs: () => copy(list), setCustoms: l => { list = copy(l); }, after() {}, reside() {}, T: x => x, newId: () => `n${++n}`, undoToast: (m, o) => said.push(o), UI: () => ({ undoOnly }) }), state = () => list.map(x => x.id + (x.on ? '+' : '')).join(' ');
+    F.remove('a'); list.find(x => x.id === 'b').on = true; said[0].undo(); assert.equal(state(), 'a b+ c');
+    F.duplicate('c'); assert.equal(state(), 'a b+ c n1'); list.find(x => x.id === 'c').on = true; list.push({ id: 'z', name: 'Créée après', on: true, conds: [] }); said[1].undo(); assert.equal(state(), 'a b+ c+ z+');
+    assert.doesNotMatch(file, /undo: \(\) => \{ setCustoms\(before\)/); // « créée » et « modifiée » : la même règle
+});
+step('maison : une taille tapée de travers (« 1000000000 ») ne fige pas la page, ni à la frappe, ni quand la maison est rouverte', () => {
+    const file = fs.readFileSync(path.join(JS, 'heritage-house.js'), 'utf8'), el = () => ({ style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, append() {}, appendChild() {}, setAttribute() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] });
+    const win = { LCNDA_EXT: {}, LCNDA_APP: {}, LCNDA_UI: {}, LCNDA_I18N: { t: x => x }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) }, noStore = { getItem: () => null, setItem() {} }; win.window = win;
+    const box = vm.createContext({ window: win, document: { createElement: el, head: el(), body: el(), documentElement: { ...el(), lang: 'fr' }, addEventListener() {}, querySelector: () => null, getElementById: () => null, querySelectorAll: () => [] }, localStorage: noStore, navigator: { userAgent: '', language: 'fr' }, console, setTimeout, clearTimeout, Intl, URL, CSS: { escape: x => x } });
+    const at = file.indexOf('    const H_FREE = '), clean = new Function(`${file.slice(at, file.indexOf('    /* ═════════ L\'éditeur', at))}; return { cleanHouse, sized: typeof sized === 'function' ? sized : v => v };`)(); assert.ok(at > 0);
+    const back = clean.cleanHouse({ floors: [{ height: 1e9, items: [{ kind: 'cloture', w: 1e9, d: '1000000000', h: 120, x: 5e8 }, { kind: 'lit', w: 140.5, d: 190, h: 55 }] }], meta: { census: [123456789] } });
+    assert.deepEqual(back.floors[0].items.map(i => [i.w, i.d, i.h]), [[100000, 100000, 120], [140.5, 190, 55]]); assert.equal(back.floors[0].height, 100000); assert.equal(back.meta.census[0], 123456789, 'les numéros ne sont pas des tailles');
+    assert.equal(clean.sized(1e9, 'w'), 100000); assert.equal(clean.sized(80, 'h'), 80); assert.ok((file.match(/\bsized\(Number\(v\)/g) || []).length >= 3, 'à la frappe aussi : objet, hauteur, étage');
+    for (const f of ['heritage-house.js', 'heritage-house-lib.js', 'heritage-house-more.js', 'heritage-house-plus.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), box, { filename: f });
+    const H = win.LCNDA_EXT, time = f => { const c = process.cpuUsage(), out = f(), d = process.cpuUsage(c); return [out, (d.user + d.system) / 1000]; };
+    /* les combles : la surface « Carrez » d'une pièce de 1 km ; les vraies pièces gardent le même chiffre */
+    const attic = (W, D) => { const p = [[0, 0], [W, 0], [W, D], [0, D]], f = { id: 'f', level: 1, height: 250, wallT: 20, knee: 60, attic: true, walls: p.map((a, i) => ({ id: `w${i}`, a, b: p[(i + 1) % 4], t: 20 })), rooms: [{ id: 'r', pts: p, name: 'Grenier' }], items: [], openings: [], dims: [], labels: [] }; return [{ floors: [f], roof: { on: true, shape: 'gable', pitch: 40, over: 35 } }, f]; };
+    const [h1, f1] = attic(1200, 900), s1 = H.housePlus.roomSurfaces(h1, f1, f1.rooms[0]); assert.equal(Math.round(s1.carrez), 744000); assert.equal(Math.round(s1.hmin * 10), 642); assert.equal(H.housePlus.lowZones(h1, f1).length, 14);
+    const [h2, f2] = attic(1e9, 1e9), [, ms] = time(() => [H.housePlus.roomSurfaces(h2, f2, f2.rooms[0]), H.housePlus.lowZones(h2, f2)]); assert.ok(ms < 9000, `${Math.round(ms)} ms de calcul`);
+    /* les meubles dessinés lame par lame, à la plus grande taille possible */
+    for (const kind of ['cloture', 'haie', 'paravent', 'escalier', 'n_bookcase']) { const [svg, t] = time(() => H.houseInternals.sym2d({ kind, w: clean.sized(1e7, 'w'), d: clean.sized(1e7, 'd'), h: 100 })); assert.ok(svg.length > 50 && svg.length < 5e6, `${kind} : ${svg.length} signes`); assert.ok(t < 2000, `${kind} : ${Math.round(t)} ms`); }
+});
+/* ───────── le film, les flux de cartes, la copie ───────── */
+const cut = (f, from, to) => { const src = fs.readFileSync(path.join(JS, f), 'utf8'), a = src.indexOf(from), b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${f} : ${from}`); return src.slice(a, b); };
+step('film : un âge maximum ou une année tapés de travers ne bloquent pas la page, et un film normal ne change pas', () => {
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), make = (name, end) => new Function('clamp', `${cut('heritage-anim-render.js', `    function ${name}(`, end)}; return ${name};`)(clamp);
+    const pyramid = make('pyramidData', '    /** 📈'), warp = make('makeWarp', '    /** la caméra'), people = [1, 2, 3, 4].map(i => ({ g: i % 2 ? 'm' : 'f', by: 1800 + i * 9, dy: 1860 + i * 9 }));
+    const c0 = process.cpuUsage(), P = pyramid({ people }, { step: 5, maxAge: 1000000000 }), w = warp(1800, 18500512, [1850, 1860, 1900], .55), c = process.cpuUsage(c0);
+    assert.ok(P.bands <= 200, `${P.bands} tranches`); assert.equal(pyramid({ people }, { step: 5, maxAge: 100 }).bands, 20); assert.equal(pyramid({ people }, { step: 1, maxAge: 120 }).bands, 120);
+    assert.equal(w.length, 101); assert.ok(w.every(Number.isFinite) && w[0] === 1800 && Math.round(w[100]) === 18500512); assert.ok((c.user + c.system) / 1000 < 1500);
+    const n = warp(1800, 1900, [1810, 1811, 1812, 1890], .55); assert.ok(n.every((y, i) => !i || y >= n[i - 1])); assert.equal(n[0], 1800); assert.ok(Math.abs(n[100] - 1900) < 1e-6);
+});
+step('film abîmé (la liste des scènes est vide, nulle, ou contient autre chose que des scènes) : il s’ouvre avec ce qui se lit', () => {
+    const line = fs.readFileSync(path.join(JS, 'heritage-anim-studio.js'), 'utf8').match(/P\.data\.scenes = (\(Array\.isArray\(P\.data\.scenes\)[^;]*);/)[1], read = scenes => new Function('P', `return ${line}`)({ data: { scenes } });
+    for (const bad of [null, undefined, 'abc', 5, {}]) assert.deepEqual(read(bad), []); assert.deepEqual(read([null, { type: 'title' }, 'x', 4]), [{ type: 'title' }]);
+});
+step('carte, flux d’un service : un zoom absurde annoncé par le service ne fait pas chercher des tuiles sans fin', () => {
+    const w = { window: {}, console, URL }; w.globalThis = w; vm.createContext(w); vm.runInContext(fs.readFileSync(path.join(JS, 'heritage-carte-donnees-core.js'), 'utf8'), w, { timeout: 20000 });
+    const K = Object.values(w.window.LCNDA_EXT || w.LCNDA_EXT).find(x => x?.readTileJson), read = minzoom => K.readTileJson({ tiles: ['https://exemple.test/{z}/{x}/{y}.pbf'], minzoom, maxzoom: 14 }, 'https://exemple.test/t.json');
+    for (const z of [1000, 100000, -4]) { const m = read(z), zoom = K.pickZoom([1.4, 45, 1.9, 45.4], { min: m.minzoom, max: m.maxzoom, tiles: 16 }); assert.ok(zoom >= 0 && zoom <= 30, String(zoom)); w.K = K; w.z = zoom; vm.runInContext('K.tilesOf([1.4, 45, 1.9, 45.4], z, 24)', w, { timeout: 4000 }); }
+    assert.equal(read(5).minzoom, 5); assert.equal(read('abc').minzoom, 0);
+});
+step('« copié » n’est dit que si c’est copié ; jamais de fenêtre du navigateur pour recopier à la main', async () => {
+    const said = [], src = cut('heritage-studio-av.js', '        const copyOut = async', '        const chaptersText');
+    for (const [ok, want] of [[true, ['Chapitres copiés.', undefined]], [false, ['Copie impossible ici.', 'error']], [undefined, ['Copie impossible ici.', 'error']]]) {
+        const window = ok === undefined ? {} : { LCNDA_UI: { colors: { copyText: async () => ok } } }; await new Function('window', 'toast', `${src}; return copyOut;`)(window, (...a) => said.push(a))('0:00 Début', 'Chapitres copiés.'); assert.deepEqual(said.pop(), want);
+    }
+    for (const f of ['heritage-studio-av.js', 'heritage-retouch-outils.js', 'app-jeu-echecs.js', 'heritage-diagram-description.js', 'heritage-diagram-perso-plus.js', 'heritage-studio.js', 'heritage-successoral-plus2.js']) {
+        const s = fs.readFileSync(path.join(JS, f), 'utf8'); assert.doesNotMatch(s, /navigator\.clipboard\?\.writeText/, `${f} : le presse-papiers n’existe pas depuis un autre appareil`); assert.match(s, /colors\?\.copyText/, f); assert.doesNotMatch(s, /[^.\w]prompt\(/, f);
+    }
+});
 /* ───────── les fichiers vidéo et GIF ───────── */
 const exportOf = () => { let cur = 0, peak = 0; const sb = { console, TextEncoder, Uint8Array, Uint8ClampedArray, Uint16Array, Uint32Array, Float32Array, DataView, Math, Number, Map, Set, Intl, DOMException, setTimeout, Blob: class { constructor(p) { this.p = p; } }, LCNDA_EXT: {} }; sb.window = sb;
     const shot = c => { const d = new Uint8ClampedArray(c.width * c.height * 4); for (let i = 0; i < d.length; i++) d[i] = ((i >> 4) * 7 + cur * (3 + (i & 3) * 5)) & 255; peak = Math.max(peak, process.memoryUsage().arrayBuffers); return { data: d }; };
@@ -220,6 +279,9 @@ step('vidéo MP4 : un film d’une heure avec le son s’écrit (avant : arrêt 
 step('GIF d’un film : les images ne restent pas toutes en mémoire, et le fichier est le même', async () => {
     const { X, draw, peak } = exportOf(), all = Array.from({ length: 400 }, (_, k) => { const d = new Uint8ClampedArray(160 * 90 * 4); for (let i = 0; i < d.length; i++) d[i] = ((i >> 4) * 7 + k * (3 + (i & 3) * 5)) & 255; return d; }), whole = Buffer.from(X.gif({ w: 160, h: 90, frames: all, delay: 10 })); all.length = 0;
     for (const make of [() => X.makeGif({ scenes: [{}], dur: 40 }, { W: 160, H: 90, fps: 10 }), () => X.encodeFrames({ W: 160, H: 90, fps: 10, total: 40, format: 'gif', draw })]) { peak(); const m0 = process.memoryUsage().arrayBuffers, r = await make(); assert.ok(Buffer.from(r.blob.p[0]).equals(whole), 'le même fichier'); assert.ok(peak() - m0 < 20e6, `mémoire des images : ${Math.round((peak() - m0) / 1e6)} Mo`); }
+});
+step('film sans scène : le GIF et les images le disent (avant : une image noire)', async () => {
+    const { X } = exportOf(); for (const make of [X.makeGif, X.makePngZip]) await assert.rejects(make({ scenes: [], dur: 0 }, { W: 160, H: 90 }), /Le film est vide/);
 });
 
 /* ───────── au navigateur ───────── */
@@ -265,20 +327,20 @@ if (!process.argv.includes('--node')) {
         assert.equal(await state(t.sel), 'modifié', 'le geste 2 n’est pas parti : « ✓ Enregistré » serait faux');
         if (k === 'site') assert.match(await js(() => LCNDA_EXT.siteWeb.current.page().html), /Geste 2/, 'ce qui est tapé pendant l’enregistrement reste dans la page');
         await closeBy(t); await sleep(1500);
-        if (k === 'anim') { assert.equal(await js(q => !!document.querySelector(q), t.sel), false); assert.match(B.sql('SELECT data FROM anim_projects ORDER BY id DESC LIMIT 1')[0].data, /Geste 2/); return; } // le studio enregistre en fermant
+        if (k === 'anim') { await until(() => !document.querySelector('.an-dlg[open]')); assert.match(B.sql('SELECT data FROM anim_projects ORDER BY id DESC LIMIT 1')[0][0], /Geste 2/); return; } // le studio enregistre en fermant
         assert.ok(await ask(), 'la fermeture demande avant de perdre le geste 2');
         await js(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); [...d.querySelectorAll('button')].find(b => /Fermer sans enregistrer/.test(b.textContent)).click(); }); await sleep(600);
         assert.equal(await js(q => !!document.querySelector(q), t.sel), false, 'fermé');
     });
     web('studio d’animation : la scène supprimée, ⌘Z, puis « ↶ Annuler » du message : une seule scène remise', async () => {
         await T.anim.open(); await T.anim.ready(); await sleep(900); const n = () => js(() => LCNDA_EXT.__anim.P.data.scenes.length), n0 = await n();
-        await page.locator('.an-dlg[open] [data-an-scm="0"]').dispatchEvent('click'); await menu('Supprimer la scène'); assert.equal(await n(), n0 - 1);
+        await page.locator('.an-dlg[open] [data-an-scm="0"]').click(); await page.locator('.ui-actmenu-i', { hasText: 'Supprimer la scène' }).last().click(); await sleep(500); assert.equal(await n(), n0 - 1);
         await page.keyboard.press('Control+z'); await sleep(500); assert.equal(await n(), n0, '⌘Z a remis la scène'); assert.match(await undoFrom('Scène supprimée'), /Déjà remis/); assert.equal(await n(), n0, 'pas de scène en double');
         await page.locator('.an-dlg[open] [data-an-scm="0"]').dispatchEvent('click'); await menu('Supprimer la scène'); await T.anim.change(7); assert.match(await undoFrom('Scène supprimée'), /↶ Annulé/); assert.equal(await n(), n0); assert.ok(await js(() => LCNDA_EXT.__anim.P.data.scenes.some(s => s.name === 'Geste 7')), 'le travail fait depuis est gardé');
         await T.anim.close(); await sleep(1200);
     });
     web('studio d’animation : ouvrir et fermer aussitôt n’enregistre qu’un seul film', async () => {
-        const c = () => Number(B.sql('SELECT count(*) n FROM anim_projects')[0].n), n0 = c(); await T.anim.open(); await T.anim.ready(); await T.anim.change(1); const h = await hold('save_anim_project'); await T.anim.save(); await h.seen; await T.anim.save(); T.anim.close(); await sleep(300); await h.go(); await sleep(1500);
+        const c = () => Number(B.sql('SELECT count(*) n FROM anim_projects')[0][0]), n0 = c(); await T.anim.open(); await T.anim.ready(); await T.anim.change(1); const h = await hold('save_anim_project'); await T.anim.save(); await h.seen; await T.anim.save(); T.anim.close(); await sleep(300); await h.go(); await until(() => !document.querySelector('.an-dlg[open]')); await sleep(500);
         assert.equal(c() - n0, 1);
     });
     web('film d’un montage : fermer deux fois pendant qu’il est refait n’en fabrique qu’un ; fermer pendant « Continuer dans le Montage vidéo » l’arrête', async () => {
@@ -286,11 +348,11 @@ if (!process.argv.includes('--node')) {
         await js(() => { const X = LCNDA_EXT.animExport, P = LCNDA_MEDIA_PICKER; window.__mk = []; window.__ouvert = 0; window.__vrai = [X.makeVideo, P.importMediaFile, LCNDA_EXT.openAvEditor];
             X.makeVideo = (p, o) => new Promise((ok, no) => { const c = { stop: false, end: () => ok({ blob: new Blob(['x'], { type: 'video/mp4' }), ext: 'mp4' }) }; window.__mk.push(c); o.signal?.addEventListener('abort', () => { c.stop = true; no(new DOMException('Arrêté', 'AbortError')); }); });
             P.importMediaFile = async () => ({ id: 1, filename: 'film.mp4' }); LCNDA_EXT.openAvEditor = () => { window.__ouvert++; }; });
-        const mk = () => js(() => ({ n: window.__mk.length, stop: window.__mk.at(-1)?.stop, ouvert: window.__ouvert })), id = () => Number(B.sql('SELECT max(id) n FROM anim_projects')[0].n), gone = () => js(() => !document.querySelector('.an-dlg[open]'));
+        const mk = () => js(() => ({ n: window.__mk.length, stop: window.__mk.at(-1)?.stop, ouvert: window.__ouvert })), id = () => Number(B.sql('SELECT max(id) n FROM anim_projects')[0][0]), gone = () => js(() => !document.querySelector('.an-dlg[open]'));
         try {
             await T.anim.open(); await T.anim.ready(); await sleep(1500); await T.anim.change(1); await T.anim.save(); await sleep(1500);
             await page.locator('.an-dlg[open] [data-an="export"]').first().dispatchEvent('click'); await until(() => !!document.querySelector('dialog.an-exp[open] [data-montage]')); await page.locator('dialog.an-exp[open] [data-montage]').dispatchEvent('click');
-            await until(() => window.__mk.length === 1); await T.anim.close(); await sleep(2000); assert.deepEqual(await mk(), { n: 1, stop: true, ouvert: 0 }, 'fermé : la fabrication s’arrête, le montage ne s’ouvrira pas tout seul'); assert.ok(await gone());
+            await until(() => window.__mk.length === 1); await T.anim.close(); await until(() => window.__mk.at(-1).stop && !document.querySelector('.an-dlg[open]')).catch(() => {}); await sleep(500); assert.deepEqual(await mk(), { n: 1, stop: true, ouvert: 0 }, 'fermé : la fabrication s’arrête, le montage ne s’ouvrira pas tout seul'); assert.ok(await gone());
             await js(i => { window.__mk = []; window.__retour = 0; LCNDA_EXT.openAnimStudio({ id: i, remake: true, toMontage: async () => { window.__retour++; } }); }, id()); await T.anim.ready(); await sleep(1500); await T.anim.change(2);
             await T.anim.close(); await until(() => window.__mk.length === 1); await T.anim.close(); await sleep(1200); assert.equal((await mk()).n, 1, 'un seul film à la fois');
             await js(() => { window.__mk[0].end(); }); await until(() => window.__retour === 1 && !document.querySelector('.an-dlg[open]')); await sleep(500); assert.equal(await js(() => window.__retour), 1, 'un seul retour dans le montage');
@@ -300,7 +362,7 @@ if (!process.argv.includes('--node')) {
         await T.anim.open(); await T.anim.ready(); await sleep(2500); await T.anim.change(3); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };
         await T.anim.close(); await sleep(2500); assert.ok(await js(() => !!document.querySelector('.an-dlg[open]')), 'le film est toujours là'); assert.ok(await ask(), 'la question est posée');
         await js(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); [...d.querySelectorAll('button')].find(b => /Annuler|Retour|Non/.test(b.textContent)).click(); }); await sleep(400); await B.back2(); await sleep(300);
-        await T.anim.close(); await sleep(2500); assert.equal(await js(() => !!document.querySelector('.an-dlg[open]')), false); assert.match(B.sql('SELECT data FROM anim_projects ORDER BY id DESC LIMIT 1')[0].data, /Geste 3/, 'le serveur revenu, rien n’est perdu');
+        await T.anim.close(); await until(() => !document.querySelector('.an-dlg[open]')); assert.match(B.sql('SELECT data FROM anim_projects ORDER BY id DESC LIMIT 1')[0][0], /Geste 3/, 'le serveur revenu, rien n’est perdu');
         await js(() => { window.__carte = LCNDA_EXT.carteLibre.openTool({ name: 'Carte MAZAUD' }).tool; }); await sleep(1500); await js(() => { window.__carte.mutate(s => { s.layers = [...(s.layers || []), { id: 'texte1', type: 'text', text: 'Bourg', at: [1.77, 45.27] }]; }); }); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };
         await js(() => { const d = document.querySelector('dialog.cl-tool[open]'); d.querySelector('[data-cl-cmd="close"]').click(); }); await sleep(2500); assert.ok(await js(() => !!document.querySelector('dialog.cl-tool[open]')), 'la carte est toujours là');
         await B.back2();

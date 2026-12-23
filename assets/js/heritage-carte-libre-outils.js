@@ -138,19 +138,19 @@
     const decode = u8 => (SH()?.decodeBytes ? SH().decodeBytes(u8).text : new TextDecoder().decode(u8));
     const baseName = n => String(n || '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '') || T('Fichier');
     /** les propriétés : des noms courts, des valeurs simples (texte de 20 000 signes au plus), 40 au plus ; les « _… » sont à nous */
-    let cutCols = null, cutTxt = null; // les colonnes laissées de côté et les textes coupés pendant une lecture (noteCols)
+    let cutCols = null, cutTxt = null, colMax = LIM.fields; // les colonnes laissées de côté et les textes coupés pendant une lecture (noteCols)
     const cutText = v => { if (v.length > LIM.text) { if (cutTxt) cutTxt.n++; return v.slice(0, LIM.text); } return v; };
     const cutPhrase = n => T('{n} texte(s) de plus de {m} signes coupé(s)', {n: n.toLocaleString('fr-FR'), m: LIM.text.toLocaleString('fr-FR')});
-    /** lire en notant les colonnes en trop (jamais en silence) : → le résultat + lost: [phrases] */
-    function noteCols(fn) {
-        const prev = cutCols, prevT = cutTxt, mine = cutCols = new Set(), txt = cutTxt = {n: 0}; let r; try { r = fn(); } finally { cutCols = prev; cutTxt = prevT; }
+    /** lire en notant les colonnes en trop (jamais en silence) : → le résultat + lost: [phrases] ; max : colonnes gardées au plus */
+    function noteCols(fn, max = LIM.fields) {
+        const prev = cutCols, prevT = cutTxt, prevM = colMax, mine = cutCols = new Set(), txt = cutTxt = {n: 0}; colMax = max; let r; try { r = fn(); } finally { cutCols = prev; cutTxt = prevT; colMax = prevM; }
         if (txt.n) r = {...r, lost: [...(r?.lost || []), cutPhrase(txt.n)]};
-        return mine.size ? {...r, lost: [...(r?.lost || []), T('Trop de colonnes ({m} au plus) : laissées de côté : {l}', {m: LIM.fields, l: [...mine].slice(0, 8).join(', ') + (mine.size > 8 ? ` … (${mine.size})` : '')})]} : r;
+        return mine.size ? {...r, lost: [...(r?.lost || []), T('Trop de colonnes ({m} au plus) : laissées de côté : {l}', {m: max, l: [...mine].slice(0, 8).join(', ') + (mine.size > 8 ? ` … (${mine.size})` : '')})]} : r;
     }
     function cleanProps(o) {
         const out = {}; let k = 0;
         for (const [key0, v] of Object.entries(o && typeof o === 'object' ? o : {})) {
-            if (k >= LIM.fields) { if (!cutCols) break; if (v != null && v !== '' && cutCols.size < 2000) cutCols.add(String(key0).slice(0, 60)); continue; } let key = String(key0).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); if (!key) continue; if (key.startsWith('_')) key = 'x' + key;
+            if (k >= colMax) { if (!cutCols) break; if (v != null && v !== '' && cutCols.size < 2000) cutCols.add(String(key0).slice(0, 60)); continue; } let key = String(key0).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); if (!key) continue; if (key.startsWith('_')) key = 'x' + key;
             if (v == null || v === '') continue;
             if (typeof v === 'number') { if (Number.isFinite(v)) out[key] = v; else continue; }
             else if (typeof v === 'boolean') out[key] = v;
@@ -179,6 +179,8 @@
         default: return [];
         }
     }
+    /** des formes lues par un autre lecteur (GeoPackage, GML, dessin technique, tuiles…) : passées au même tamis que les nôtres → {fc, lost} */
+    const cleanFC = (fc, max = 200) => noteCols(() => { if (fc?.features?.length > LIM.features) throw new Error(T('Trop d’éléments dans ce fichier ({n} au plus).', {n: LIM.features.toLocaleString('fr-FR')})); return {fc: FC((fc?.features || []).flatMap(f => { const p = cleanProps(f?.properties); return cleanGeom(f?.geometry).map((g, i) => feat(g, i ? {...p} : p)); }))}; }, max);
     const eachCoord = (g, fn) => { const w = c => { if (typeof c[0] === 'number') fn(c); else c.forEach(w); }; if (g?.coordinates) w(g.coordinates); };
     const mapCoords = (g, fn) => { const w = c => (typeof c[0] === 'number' ? fn(c) : c.map(w)); return {...g, coordinates: w(g.coordinates)}; };
     /** Lambert-93 (EPSG:2154, RGF93 / GRS80, constantes de l'IGN) → longitude, latitude */
@@ -1146,7 +1148,7 @@
     if (!install() && hasDoc()) document.addEventListener('lcnda:carte-libre-ready', install, {once: true});
     if (hasDoc()) document.addEventListener('DOMContentLoaded', () => { install(); ensureKindTime(); });
 
-    const api = {classesOf, repairRings, assembleRings, mapExtent, readFile, parseGeoJSON, parseGPX, parseKML, parseShapefileZip, parseTable, pasteTable, tableToFC, guessCols, buildLayers, fieldsOf, fitBudget, dissolve, neighbours, circle, clipFC, kmBetween,
+    const api = {classesOf, repairRings, assembleRings, mapExtent, readFile, noteCols, cleanFC, parseGeoJSON, parseGPX, parseKML, parseShapefileZip, parseTable, pasteTable, tableToFC, guessCols, buildLayers, fieldsOf, fitBudget, dissolve, neighbours, circle, clipFC, kmBetween,
         fmtDate, yearLabel, readDate, calendars, SWITCH, SWITCH_URL, switchOf, switchNote, lambert93ToWgs84, filter, styler, overlay, openAdd, dlg, msg, optH, resolvePlace, familyPlaces, install, ensureKindTime, yearsRange, loadCommunes, _set: o => { if ('communes' in o) { communesBase = o.communes; zoneIdx = null; } if ('liveAt' in o) liveAt = o.liveAt; }};
     ext.carteLibreOutils = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -215,6 +215,7 @@ function dplus_names_of(PDO $pdo, array $ids): array
             $out[$words[0]][] = [$words, ' ' . $first . ' ']; // tous les mots du nom, dans n'importe quel ordre (« FONTAINE (de la) »)
         }
     }
+    if ($ids) { require_once __DIR__ . '/noms_caches.php'; $out["\0noms"] = noms_caches($pdo, array_fill_keys($ids, true)); } // aussi ses autres prénoms, son nom de mariage, ses « autres noms »
     return $out;
 }
 
@@ -239,7 +240,7 @@ function dplus_names_hit(string $txt, array $idx): bool
             if ($all) { return true; }
         }
     }
-    return false;
+    return !empty($idx["\0noms"]) && noms_trouver($txt, $idx["\0noms"]) !== null;
 }
 
 /** un partage nettoyé : jamais un nom caché, ni dans les lignes, ni dans le titre, les colonnes, les filtres ou les sources */

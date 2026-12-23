@@ -470,7 +470,7 @@ function pst_step(PDO $pdo, array $d): array
                 try { [$j, $cached] = ouc_oa_cached($pdo, 'records/show.json', $q); } catch (Throwable $_) { continue; }
                 if (!$cached) { $net = true; $st['counts']['net']++; }
                 $s = $pdo->prepare("SELECT id, score, data FROM pistes WHERE person_id=? AND src='oa' AND rec_key=?"); $s->execute([$pid, $k]);
-                $row = $s->fetch(PDO::FETCH_ASSOC);
+                $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
                 $data = $row ? (json_decode((string) $row['data'], true) ?: []) : null;
                 [$bonus, $why] = pst_oa_parents($f, ouc_oa_parse_record($j, $arch, $ident), (string) ($data['pid'] ?? ''));
                 if (!$why) { continue; }

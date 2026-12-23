@@ -516,16 +516,18 @@
     }
     const moreMenu = (btn, id) => UI().menuAt?.(btn, moreItems(id), {id: 'carte:option-creee', title: customs().find(c => c.id === id)?.name || ''});
     const after = c => { if (c?.effect === 'filter' && c.on) reload(); else { reside(); redraw(); } };
+    /** ↶ : ce geste seulement ; les options cochées, créées ou changées depuis restent comme elles sont */
+    const backTo = (from, to) => setCustoms(UI().undoOnly ? UI().undoOnly(customs(), from, to) : to);
     function remove(id) {
         const before = customs(), c = before.find(x => x.id === id); if (!c) return;
-        setCustoms(before.filter(x => x.id !== id)); after(c);
-        undoToast(T('Option « {x} » supprimée', {x: c.name}), {undo: () => { setCustoms(before); after(c); }});
+        setCustoms(before.filter(x => x.id !== id)); const done = customs(); after(c);
+        undoToast(T('Option « {x} » supprimée', {x: c.name}), {undo: () => { backTo(done, before); after(c); }});
     }
     function duplicate(id) {
         const before = customs(), c = before.find(x => x.id === id); if (!c) return;
         const copy = {...JSON.parse(JSON.stringify(c)), id: newId(), name: T('{x} (copie)', {x: c.name}), on: false};
-        const list = [...before]; list.splice(list.indexOf(c) + 1, 0, copy); setCustoms(list); reside();
-        undoToast(T('Option « {x} » dupliquée', {x: c.name}), {undo: () => { setCustoms(before); reside(); }});
+        const list = [...before]; list.splice(list.indexOf(c) + 1, 0, copy); setCustoms(list); const done = customs(); reside();
+        undoToast(T('Option « {x} » dupliquée', {x: c.name}), {undo: () => { backTo(done, before); reside(); }});
     }
     const newId = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -616,8 +618,8 @@
             d.conds = d.conds.filter(x => { const k = KIND(x.f); return x.f === 'place' ? !!x.v?.id : k === 'radius' ? isF(Number(x.v?.lat)) : ['gen', 'period'].includes(x.f) ? (x.a || x.b) : k === 'range' || k === 'date' ? String(x.a ?? '') !== '' || String(x.b ?? '') !== '' : String(x.v ?? '').trim() !== ''; });
             const before = customs(), next = [...before], i = next.findIndex(c => c.id === d.id);
             if (i >= 0) next[i] = d; else next.push(d);
-            setCustoms(next); compMemo.delete(d.id); close(); needData(); after(d);
-            undoToast(T(i >= 0 ? 'Option « {x} » modifiée' : 'Option « {x} » créée', {x: d.name}), {undo: () => { setCustoms(before); after(d); }, redo: () => { setCustoms(next); after(d); }});
+            setCustoms(next); const done = customs(); compMemo.delete(d.id); close(); needData(); after(d);
+            undoToast(T(i >= 0 ? 'Option « {x} » modifiée' : 'Option « {x} » créée', {x: d.name}), {undo: () => { backTo(done, before); after(d); }, redo: () => { backTo(before, done); after(d); }});
         };
         dialog.addEventListener('cancel', e => { if (e.target !== dialog) return; e.preventDefault(); close(); });
         document.body.append(dialog); draw(); dialog.showModal(); count(); fetchFor();

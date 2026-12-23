@@ -90,12 +90,12 @@
     /** la table « ralentir là où il se passe beaucoup » : années d'événements → 101 années, plus serrées où c'est dense */
     function makeWarp(from, to, years, strength = .6) {
         if (!(to > from) || !years?.length) return null;
-        const n = Math.max(1, Math.round(to - from)), bins = new Array(n).fill(0);
-        years.forEach(y => { const i = Math.floor(y - from); if (i >= 0 && i < n) bins[i]++; });
+        const span = Math.max(1, Math.round(to - from)), n = Math.min(span, 20000), u = span / n, bins = new Array(n).fill(0); // u : une case = un an (année mal tapée « 18500512 » : des cases plus larges)
+        years.forEach(y => { const i = Math.floor((y - from) / u); if (i >= 0 && i < n) bins[i]++; });
         const max = Math.max(...bins) || 1, w = bins.map(b => (1 - strength) + strength * (b / max)), cum = [0];
         w.forEach(x => cum.push(cum[cum.length - 1] + x));
         const tot = cum[cum.length - 1], out = [];
-        for (let j = 0; j <= 100; j++) { const target = tot * j / 100; let i = 0; while (i < n && cum[i + 1] < target) i++; const k = cum[i + 1] > cum[i] ? (target - cum[i]) / (cum[i + 1] - cum[i]) : 0; out.push(from + i + clamp(k, 0, 1)); }
+        for (let j = 0; j <= 100; j++) { const target = tot * j / 100; let i = 0; while (i < n && cum[i + 1] < target) i++; const k = cum[i + 1] > cum[i] ? (target - cum[i]) / (cum[i + 1] - cum[i]) : 0; out.push(from + i * u + clamp(k, 0, 1) * u); }
         return out;
     }
     /** la caméra à l'avancement p : {x, y (centre, 0..1), z (zoom ≥ 1)} ; keys = [{t, x, y, z}] (t de 0 à 1) */
@@ -150,7 +150,7 @@
     function pyramidData(D, {step = 5, maxAge = 100} = {}) {
         const list = (D.people || []).filter(p => Number.isFinite(p.by) && (p.g === 'm' || p.g === 'f')).map(p => ({g: p.g, by: p.by, dy: Number.isFinite(p.dy) ? p.dy : Math.min(p.by + 80, new Date().getFullYear())}));
         if (!list.length) return null;
-        const st = clamp(Number(step) || 5, 1, 20), bands = Math.ceil((Number(maxAge) || 100) / st);
+        const st = clamp(Number(step) || 5, 1, 20), bands = Math.ceil(clamp(Number(maxAge) || 100, 10, 200) / st); // âge mal tapé (1000000000) : pas des millions de tranches
         const from = Math.min(...list.map(x => x.by)), to = Math.min(new Date().getFullYear(), Math.max(...list.map(x => x.dy)));
         const at = y => { const m = new Array(bands).fill(0), f = new Array(bands).fill(0); list.forEach(x => { if (x.by <= y && x.dy >= y) { const b = Math.min(bands - 1, Math.floor((y - x.by) / st)); (x.g === 'm' ? m : f)[b]++; } }); return {m, f}; };
         const table = new Map(); let max = 1;

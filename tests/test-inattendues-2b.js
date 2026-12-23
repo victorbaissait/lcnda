@@ -288,8 +288,9 @@ echo 'ok';`);
                         const svg = await p.$eval('.i2b-sheet', el => el.innerHTML), said = svg.match(/<text[^>]*>[^<]*<\/text>/g)?.join(' ') || svg.slice(0, 300); assert.ok(/Livret de famille de Paul/.test(svg), said); assert.match(svg, /Montre de gousset/); assert.match(svg, /Paul LACOMBE/); assert.ok(!/Jeanne MAZAUD/.test(svg), 'pas de vivant');
                         await p.check('input[name=mode][value=texte]'); await p.check('input[name=fmt][value=dos]');
                         assert.match(await p.$eval('.i2b-sheet', el => el.innerHTML), /viewBox="0 0 210 297"/);
-                        // comme un code QR lu au téléphone : l’adresse de la boîte ouverte telle quelle
-                        await p.goto(base + '#tresors/etiquettes-archives?boite=Bo%C3%AEte%20A', {waitUntil: 'domcontentloaded', timeout: 180000});
+                        // comme un code QR lu au téléphone : l’adresse de la boîte ouverte telle quelle, dans une page neuve
+                        // (about:blank d’abord : un simple changement de # ne recharge pas la page)
+                        await p.goto('about:blank'); await p.goto(base + '#tresors/etiquettes-archives?boite=Bo%C3%AEte%20A', {waitUntil: 'domcontentloaded', timeout: 180000});
                         await p.waitForSelector('[data-i2b-box]', {timeout: 120000}); assert.match(await p.textContent('[data-i2b-box]'), /Livret de famille de Paul/);
                     } finally { await ctx.close(); }
                 });

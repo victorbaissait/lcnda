@@ -119,7 +119,7 @@ d'autres salles. Une fois la partie 3 publiée, n'ajouter des niveaux qu'**à la
   difficulté (identifiants suivants : p3-c01-151…, p3-c09-151…). Dans les chapitres 1 à 8, les 3 premiers d'avant (ceux qui font
   découvrir le mécanisme) restent en tête.
 - Deux chapitres de plus, montrés juste après les Grands mélanges II : 18 « Grands mélanges III » et 19 « Grands mélanges IV »,
-  quatre mécanismes à la fois (III : du plus facile au moyen ; IV : les plus durs). 17 « Le dernier inventaire » reste le
+  plusieurs mécanismes à la fois, tous utiles (III : trois ou quatre, du plus facile au moyen ; IV : quatre, les plus durs). 17 « Le dernier inventaire » reste le
   dernier montré. Seul l'ordre d'affichage change (`CHAPTERS` dans l'ordre 1…16, 18, 19, 17) ; les numéros d'affichage suivent cet
   ordre, après ceux de la partie 2 (`NUM_BASE` = 560 + le nombre de niveaux de la partie 2).
 - `graft3.js <m1+m2+m3+m4> <graine> <combien> <xmin> <xmax> [minutes]` : part d'un niveau déjà trouvé (C3_FROM=1 ; `out/`, ou
@@ -128,3 +128,8 @@ d'autres salles. Une fois la partie 3 publiée, n'ajouter des niveaux qu'**à la
   dans `run3.sh`. Cinq mécanismes : essayés (graines 841 et 891), rien en 15 à 20 minutes ; on s'en tient à quatre.
 - Tâches : `jobs-300a.txt` (chapitres 1 à 14), `jobs-300b.txt` (15, 16 et 17), `C3_GCLIMB=6 ./run3.sh jobs-graft3.txt 2` et
   `jobs-graft3b.txt` (III), `C3_GCLIMB=25 ./run3.sh jobs-graft4.txt 1` (IV).
+- `../cartons2-gen/file-douce.sh <tâches> [N]` : une file qui ne lance jamais plus de N générateurs à la fois (nice 19), pour
+  laisser la machine aux autres ; lignes `p3|`, `p3l|`, `p3lh|`, `p3g|<pas>|` (voir le script).
+- État au 23 décembre (sélection finale, 5 492 niveaux) : 300 dans chaque chapitre sauf 17 « Le dernier inventaire » : 92
+  (les 50 d'avant + 42 neufs, sur tous les fichiers de `out/`, au-dessus du seuil ≈ 74). 300 dans le 17 n'est pas à portée
+  avec ce générateur sans baisser le seuil de difficulté.

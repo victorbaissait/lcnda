@@ -11,7 +11,7 @@ declare(strict_types=1);
  * (setAuthorizer) qui ne laisse passer que la lecture et des fonctions sans danger ; SQLite3Stmt::readOnly() ; PRAGMA query_only.
  *
  * Entrée (JSON) : {sql, max, layers: [{name, features: [{geometry, properties}]}]}
- * Sortie (JSON) : {ok, columns, rows, truncated} | {error}
+ * Sortie (JSON) : {ok, columns, rows, truncated} | {error, vars} (la phrase est traduite par cd_child)
  * Fonctions de lieu (géométries en GeoJSON, longueurs et surfaces sur la sphère de rayon 6 371 008,8 m) : st_area (m²), st_length (m), st_x, st_y,
  * st_distance (m, entre les centres), st_centroid, st_contains(zone, forme : son centre), st_within, st_makepoint(lon, lat), st_type ; annee(texte), sans_accent(texte).
  */
@@ -139,6 +139,7 @@ function cds_sql(array $in): array
         return SQLite3::DENY; // écrire, ATTACH, PRAGMA, tables virtuelles, transactions… : refusé
     });
     $st = $db->prepare($sql); if (!$st || !$st->readOnly()) { return ['error' => 'Seulement une question de lecture : elle commence par SELECT ou WITH.']; }
+    $ghost = cds_ghost($db, $sql); if ($ghost !== '') { return ['error' => 'Il n’y a pas de colonne « {c} » dans ces calques.', 'vars' => ['c' => mb_substr($ghost, 0, 80)]]; }
     $r = $st->execute(); $cols = []; for ($i = 0; $i < $r->numColumns(); $i++) { $cols[] = $r->columnName($i); }
     $rows = []; $size = 0; $cut = false;
     while (($row = $r->fetchArray(SQLITE3_NUM)) !== false) {
@@ -150,12 +151,42 @@ function cds_sql(array $in): array
     return ['ok' => true, 'columns' => $cols, 'rows' => $rows, 'truncated' => $cut];
 }
 
+/** un nom entre guillemets qui n'existe pas : SQLite le prend pour un texte, sans le dire, et la réponse est fausse. → ce nom, ou '' */
+function cds_ghost(SQLite3 $db, string $sql): string
+{
+    if (!preg_match_all('/\'((?:[^\']|\'\')*)\'|"((?:[^"]|"")*)"|--[^\n]*|\/\*.*?\*\//s', $sql, $m, PREG_SET_ORDER)) { return ''; }
+    $ids = $texts = []; foreach ($m as $x) { if (isset($x[2])) { $ids[str_replace('""', '"', $x[2])] = 1; } elseif ($x[0][0] === "'") { $texts[str_replace("''", "'", $x[1])] = 1; } }
+    $ids = array_diff_key($ids, $texts); if (!$ids) { return ''; }
+    $r = $db->query('EXPLAIN ' . $sql); $found = '';
+    while ($found === '' && ($row = $r->fetchArray(SQLITE3_ASSOC)) !== false) { if (($row['opcode'] ?? '') === 'String8' && isset($ids[(string) $row['p4']])) { $found = (string) $row['p4']; } }
+    $r->finalize(); return $found;
+}
+
+/** le message de SQLite, dit simplement : {error, vars} */
+function cds_why(string $m): array
+{
+    $m = preg_replace('/^Unable to (?:prepare|execute) statement: (?:\d+, )?/', '', $m) ?? $m;
+    if (preg_match('/not authorized|prohibited|readonly/i', $m)) { return ['error' => 'Refusé : cette question ne peut que lire les calques de la carte.']; }
+    if (preg_match('/out of memory|heap/i', $m)) { return ['error' => 'La question demande trop de mémoire.']; }
+    foreach ([
+        '/no such table: (.+)$/s' => 'Il n’y a pas de calque « {c} » : les noms à écrire sont dans « Tableaux, colonnes et fonctions ».',
+        '/no such column: (.+)$/s' => 'Il n’y a pas de colonne « {c} » dans ces calques.',
+        '/no such function: (.+)$/s' => 'La fonction « {c} » n’existe pas ici.',
+        '/ambiguous column name: (.+)$/s' => 'La colonne « {c} » est dans plusieurs calques : écris le nom du calque devant (calque.colonne).',
+        '/wrong number of arguments to function (.+?)\(\)/s' => 'La fonction « {c} » n’a pas reçu le bon nombre de valeurs.',
+        '/misuse of (?:aggregate|window)(?: function)?:? (.+?)\(\)/s' => 'La fonction « {c} » fait un total : elle va après SELECT ou HAVING, pas après WHERE.',
+        '/near "(.*)": syntax error/s' => 'Faute dans la question, près de « {c} ».',
+        '/unrecognized token: "(.*)"/s' => 'Un signe n’est pas compris : {c} (un guillemet oublié ?).',
+        '/^(incomplete input)$/' => 'La question n’est pas finie.',
+        '/do not have the same (number) of result columns/' => 'Les deux côtés de UNION doivent avoir le même nombre de colonnes.',
+        '/^(no tables specified)$/' => 'Il manque le calque à lire : ajoute FROM et son nom.',
+    ] as $re => $phrase) { if (preg_match($re, $m, $x)) { return ['error' => $phrase, 'vars' => ['c' => mb_substr($x[1], 0, 80)]]; } }
+    return ['error' => 'Cette question ne marche pas : {c}', 'vars' => ['c' => mb_substr($m, 0, 300)]];
+}
+
 if (defined('CDS_LIB')) { return; } // chargé par un essai : les fonctions seulement
 try {
     $in = json_decode((string) stream_get_contents(STDIN), true, 32);
     $out = is_array($in) ? cds_sql($in) : ['error' => 'Demande illisible.'];
-} catch (Throwable $e) {
-    $m = $e->getMessage(); $m = preg_replace('/^Unable to prepare statement: (\d+, )?/', '', $m) ?? $m;
-    $out = ['error' => preg_match('/not authorized|prohibited|readonly/i', $m) ? 'Refusé : cette question ne peut que lire les calques de la carte.' : (preg_match('/out of memory|heap/i', $m) ? 'La question demande trop de mémoire.' : mb_substr($m, 0, 300))];
-}
+} catch (Throwable $e) { $out = cds_why($e->getMessage()); }
 echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRESERVE_ZERO_FRACTION);

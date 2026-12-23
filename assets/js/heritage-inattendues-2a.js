@@ -412,7 +412,7 @@
         drawRomans();
     };
     function drawRomans() {
-        const w = ws(); R.cur = null;
+        const w = ws(); R.cur = R.page = null; R.dirty = false;
         w.innerHTML = `<section class="page i2a-page i2a-roman">${head('✍️ L’atelier du roman familial', 'Passer de l’arbre à un vrai récit : un plan en actes et en scènes, les personnages tirés de l’arbre, une chronologie vérifiée (« il avait 12 ans à cette date »), des versions. L’atelier ne rédige rien à ta place.', [`<button type="button" class="button" data-i2a-rnew>＋ ${esc(T('Nouveau récit'))}</button>`])}
             ${R.list.length ? `<ul class="i2a-rlist">${R.list.map(r => `<li><button type="button" class="link-button" data-i2a-ropen="${r.id}">✍️ ${esc(r.title)}</button> <small class="muted">${esc(T('Modifié le {d}', {d: String(r.updated_at).slice(0, 10)}))}</small></li>`).join('')}</ul>` : empty('Pas encore de récit. Commence par un plan : trois actes, quelques scènes, les personnages.', '✍️')}
             <p class="muted small">🔒 ${esc(T('Les brouillons restent sur cet ordinateur : jamais en ligne, jamais en consultation.'))}</p></section>`;
@@ -455,7 +455,9 @@
             page.querySelectorAll('.i2a-scene').forEach(s => { const sc = d.acts[Number(s.dataset.ai)]?.scenes?.[Number(s.dataset.si)]; if (!sc) return; s.querySelectorAll('[data-f]').forEach(i => { sc[i.dataset.f] = i.dataset.f === 'year' ? (Number(i.value) || 0) : i.value; }); const pk = s.querySelector(`[name="sp_${s.dataset.ai}_${s.dataset.si}"]`); if (pk) sc.persons = idsOf(pk.value); });
             const ch = page.querySelector('[name=chars]'); if (ch) d.characters = idsOf(ch.value);
         };
-        page.addEventListener('input', () => { R.dirty = true; });
+        // chaque lettre va dans le récit en mémoire ; quitter la page pour une autre l'enregistre (comme « ← Mes récits »), fermer l'app pose la question
+        page.addEventListener('input', () => { R.dirty = true; sync(); }); R.page = page;
+        const left = new MutationObserver(() => { if (page.isConnected) return; left.disconnect(); if (R.page === page && R.dirty) saveRoman('', true).catch(e => toast(e.message, 'error')); }); left.observe(w, {childList: true});
         page.addEventListener('change', e => { if (e.target.closest('.pk, [data-f="year"]')) { sync(); if (R.tab !== 'plan' || e.target.matches('[data-f="year"]') || e.target.closest('.pk')) { const y = window.scrollY; drawRoman(); window.scrollTo(0, y); } } });
         page.addEventListener('click', async e => {
             const tab = e.target.closest('[data-i2a-rtab]'); if (tab) { sync(); R.tab = tab.dataset.i2aRtab; return drawRoman(); }
@@ -468,7 +470,7 @@
             if (e.target.closest('[data-i2a-rsave]')) { sync(); return saveRoman(); }
             if (e.target.closest('[data-i2a-rver]')) { sync(); return saveRoman(T('Version du {d}', {d: new Date().toLocaleString(lang())})); }
             const vb = e.target.closest('[data-i2a-rvback]'); if (vb) { sync(); const keep = JSON.parse(JSON.stringify(r.data)); const v = await get('roman_version', {id: Number(vb.dataset.i2aRvback)}); r.data = v.data; R.dirty = true; R.tab = 'plan'; drawRoman(); return undo(T('Version « {v} » reprise (pas encore enregistrée).', {v: v.label}), async () => { r.data = keep; }, drawRoman); }
-            if (e.target.closest('[data-i2a-rdel]')) { const id = r.id; await post('remove', {what: 'roman', id}); R.list = (await get('romans')).romans || []; drawRomans(); return undo(T('Récit retiré.'), () => post('restore', {what: 'roman', id}), async () => { R.list = (await get('romans')).romans || []; drawRomans(); }); }
+            if (e.target.closest('[data-i2a-rdel]')) { sync(); if (R.dirty) await saveRoman('', true); const id = r.id; await post('remove', {what: 'roman', id}); R.list = (await get('romans')).romans || []; drawRomans(); return undo(T('Récit retiré.'), () => post('restore', {what: 'roman', id}), async () => { R.list = (await get('romans')).romans || []; drawRomans(); }); }
             if (e.target.closest('[data-i2a-rprint]')) { sync(); return ext.i36a?.printDoc ? ext.i36a.printDoc(r.title, romanHtml(r)) : toast(T('La fenêtre « Imprimer » n’est pas chargée.'), 'error'); }
             if (e.target.closest('[data-i2a-rlayout]')) { sync(); return ext.i36a?.toLayout ? ext.i36a.toLayout(r.title, null, romanLines(r)) : toast(T('L’atelier de mise en page n’est pas disponible ici.'), 'error'); }
             const pe = e.target.closest('[data-i2a-person]'); if (pe) openPerson(pe.dataset.i2aPerson);
@@ -476,9 +478,12 @@
     }
     const romanLines = r => { const out = []; (r.data.acts || []).forEach(a => { out.push(a.title); (a.scenes || []).forEach(s => { if (s.title) out.push(s.title); String(s.text || '').split(/\n{2,}/).forEach(p => { if (p.trim()) out.push(p.trim()); }); }); }); return out; };
     const romanHtml = r => (r.data.acts || []).map(a => `<h2>${esc(a.title)}</h2>${(a.scenes || []).map(s => `${s.title ? `<h3>${esc(s.title)}</h3>` : ''}${String(s.text || '').split(/\n{2,}/).filter(p => p.trim()).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}`).join('')}`).join('');
-    async function saveRoman(version = '') {
-        const r = R.cur; const res = await post('roman_save', {id: r.id, title: r.title, data: r.data, version});
-        r.id = res.id; R.dirty = false; if (version) R.versions = (await get('roman', {id: r.id})).versions; drawRoman(); toast(version ? T('Version gardée.') : T('Récit enregistré.'), 'success');
+    window.addEventListener('beforeunload', ev => { if (R.dirty && R.page?.isConnected) { ev.preventDefault(); ev.returnValue = ''; } }); // comme une fenêtre de saisie (app.js)
+    async function saveRoman(version = '', quiet = false) {
+        const r = R.cur, mark = R.dirty = R.dirty && {}; // ce qui s'écrit pendant l'envoi remplace cette marque : il reste à enregistrer
+        const res = await post('roman_save', {id: r.id, title: r.title, data: r.data, version});
+        r.id = res.id; const same = R.dirty === mark; if (same) R.dirty = false; if (quiet) return;
+        if (version) R.versions = (await get('roman', {id: r.id})).versions; if (same) drawRoman(); toast(version ? T('Version gardée.') : T('Récit enregistré.'), 'success');
     }
 
     ext.i2a = Object.assign(ext.i2a || {}, {h: H, pages, chapterDom, openEpub, render: (key, token, go) => (pages[key] ? pages[key](token, go) : null)});

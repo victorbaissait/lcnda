@@ -243,7 +243,7 @@ function svk_notify(PDO $pdo, string $event, string $anon, string $named = '', a
     $tags = ['vol' => 'airplane', 'train' => 'train', 'backup' => 'floppy_disk', 'birthday' => 'birthday', 'test' => 'wave'][$event];
     $r = svk_http(['method' => 'POST', 'url' => $c['url'], 'hosts' => [$c['host']], 'private_ok' => $c['private_ok'], 'max' => 64 * 1024, 'timeout' => 8, 'body' => $text,
         'headers' => array_merge(['Title: LCNDA', 'Tags: ' . $tags, 'Content-Type: text/plain; charset=utf-8'], $tok !== null ? ['Authorization: Bearer ' . $tok] : [])]);
-    $ok = $r['code'] >= 200 && $r['code'] < 300;
+    $ok = $r['code'] >= 200 && $r['code'] < 300 && !svk_web_page($r); // la page d'un wifi d'hôtel n'est pas un avis envoyé
     svk_sent_ensure($pdo); $pdo->prepare('INSERT INTO svk_sent(service, ref, ok, created_at) VALUES(?,?,?,?)')->execute(['ntfy', $event, $ok ? 1 : 0, time()]);
     if (!$ok) { throw new RuntimeException(svk_http_error($r['code'])); }
     return ['sent' => true, 'text' => $text];

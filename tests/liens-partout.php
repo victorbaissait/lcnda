@@ -142,6 +142,10 @@ if ($quoi === 'photo') {
 if ($quoi === 'diff') {
     [$a, $b, $o] = [json_decode((string) file_get_contents($f), true), json_decode((string) file_get_contents($argv[3]), true), []];
     $moins = static function (array $x, array $y): array { $n = array_count_values($y); return array_values(array_filter($x, static function ($r) use (&$n) { if (($n[$r] ?? 0) > 0) { $n[$r]--; return false; } return true; })); };
+    foreach ($a as $t => $rows) { // une colonne ajoutée entre les deux photos (table complétée à la demande) n'est pas une différence
+        $cols = array_flip(array_keys(json_decode($rows[0], true))); if (!isset($b[$t][0]) || !array_diff_key(json_decode($b[$t][0], true), $cols)) { continue; }
+        $b[$t] = array_map(static fn($r) => json_encode(array_intersect_key(json_decode($r, true), $cols), JSON_UNESCAPED_UNICODE), $b[$t]); $a[$t] = array_map(static fn($r) => json_encode(json_decode($r, true), JSON_UNESCAPED_UNICODE), $rows);
+    }
     foreach (array_unique([...array_keys($a), ...array_keys($b)]) as $t) { foreach ($moins($a[$t] ?? [], $b[$t] ?? []) as $r) { $o[] = "PERDUE $t " . mb_substr($r, 0, 240); } foreach ($moins($b[$t] ?? [], $a[$t] ?? []) as $r) { $o[] = "EN PLUS $t " . mb_substr($r, 0, 240); } }
     echo json_encode($o, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 }

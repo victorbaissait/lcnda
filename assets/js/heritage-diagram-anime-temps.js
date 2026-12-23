@@ -31,7 +31,7 @@
     const list = v => (Array.isArray(v) ? v : []).filter(r => r && typeof r === 'object');
     const pal = spec => { const own = Array.isArray(spec.o?.colors) ? spec.o.colors.map(c => R.color(c, '')).filter(Boolean).slice(0, 24) : []; return own.length ? own : R.PALETTES[spec.o?.palette] || R.PALETTES.vive; };
     const contrast = c => { const m = String(c).match(/^#([0-9a-f]{6})\b/i); if (!m) return '#fff'; const [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1d1d1f' : '#fff'; };
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (R.textW(s, fs) <= max) return s; while (s.length > 1 && R.textW(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (R.textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && R.textW(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, halo = ''} = {}) => `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="middle" font-weight="${weight}" fill="${fill}"${halo ? ` stroke="${halo}" stroke-width="${r2(size * .25)}" paint-order="stroke"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}>${esc(s)}</text>`;
     const noTitles = s => s.replace(/<title>[^<]*<\/title>/g, '');
     const orig = {};

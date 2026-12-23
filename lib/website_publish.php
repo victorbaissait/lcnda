@@ -158,6 +158,7 @@ function website_publish_settings(PDO $pdo, array $d): array
         }
         if (empty($old['hostkey'])) { throw new LcndaBadInput('Donne la clé publique du serveur : sans elle, impossible de savoir qu’on parle au bon serveur.'); }
         $key = str_replace("\r", '', trim((string) ($d['key'] ?? '')));
+        if ($key !== '' && pub_key_encrypted($key)) { throw new LcndaBadInput('Cette clé est protégée par une phrase de passe : l’app ne peut pas l’ouvrir. Fais-en une sans phrase, réservée au site (ssh-keygen -t ed25519 -N "" -f cle-site), et donne sa partie publique (cle-site.pub) à ton hébergeur.'); }
         if ($key !== '') { pub_key_save($pdo, 'site-sftp', $key); }
         elseif (pub_key($pdo, 'site-sftp') === '') { throw new LcndaBadInput('Colle ta clé privée SFTP (elle sera rangée chiffrée dans 🔑 Mes clés).'); }
         $c['sftp'] = ['host' => $host, 'port' => max(1, min(65535, safe_int($d['port'] ?? 22) ?: 22)), 'user' => $user, 'dir' => $dir === '/' ? '/' : $dir . '/', 'hostkey_type' => $old['hostkey_type'], 'hostkey' => $old['hostkey']];
@@ -291,9 +292,28 @@ function pub_key_forget(PDO $pdo, string $svc): void
     if (!function_exists('mes_cles_write')) { require_once __DIR__ . '/mes_cles.php'; }
     try { mes_cles_write($pdo, ['op' => 'forget', 'id' => 's_' . $svc]); } catch (Throwable $_) { /* déjà oubliée */ }
 }
+/** une clé privée protégée par une phrase de passe (PEM « ENCRYPTED », ou format OpenSSH dont le chiffre n'est pas « none ») : curl ne peut pas l'ouvrir ici */
+function pub_key_encrypted(string $pem): bool
+{
+    if (str_contains($pem, 'ENCRYPTED')) { return true; } // « Proc-Type: 4,ENCRYPTED » ou « BEGIN ENCRYPTED PRIVATE KEY »
+    if (preg_match('/-----BEGIN OPENSSH PRIVATE KEY-----(.+?)-----END OPENSSH PRIVATE KEY-----/s', $pem, $m)) {
+        $bin = base64_decode((string) preg_replace('/\s+/', '', $m[1]), true);
+        if (is_string($bin) && strlen($bin) >= 19 && str_starts_with($bin, "openssh-key-v1\0")) {
+            $n = (int) unpack('N', substr($bin, 15, 4))[1];
+            return $n > 0 && $n < 64 && substr($bin, 19, $n) !== 'none';
+        }
+    }
+    return false;
+}
 function pub_sftp_ok(): bool
 {
     return function_exists('curl_version') && in_array('sftp', (array) (curl_version()['protocols'] ?? []), true) && defined('CURLOPT_SSH_KNOWNHOSTS');
+}
+/** un message avec des valeurs, traduit avant d'y mettre les valeurs (json_response ne retrouverait plus le texte) */
+function pub_t(string $fr, array $vars): string
+{
+    if (function_exists('i18n_t')) { return i18n_t($fr, $vars); }
+    return (string) preg_replace_callback('/\{([a-z_]+)\}/', static fn($m) => (string) ($vars[$m[1]] ?? $m[0]), $fr);
 }
 function pub_enc_path(string $path): string { return implode('/', array_map('rawurlencode', explode('/', $path))); }
 
@@ -474,7 +494,7 @@ function pub_webdav(PDO $pdo, array $c, array &$mine, array $files): array
         $code = $dav('PUT', $path, (string) $files[$path]);
         if ($code === 401 || $code === 403) { throw new RuntimeException('Le serveur WebDAV refuse l’identifiant ou le mot de passe.'); }
         if ($code === 0) { throw new RuntimeException(svk_http_error(200)); }
-        if ($code < 200 || $code >= 300) { throw new RuntimeException('Le serveur WebDAV n’a pas pris « ' . $path . ' » (erreur ' . $code . ').'); }
+        if ($code < 200 || $code >= 300) { throw new RuntimeException(pub_t('Le serveur WebDAV n’a pas pris « {f} » (erreur {code}).', ['f' => $path, 'code' => $code])); }
     }
     foreach ($removed as $path) { $dav('DELETE', $path); }
     $mine['webdav_url'] = $base; $mine['manifest'][$key] = $new;
@@ -506,7 +526,7 @@ function pub_sftp(PDO $pdo, array $c, array &$mine, array $files): array
             if (in_array($err, [6, 7, 28], true)) { throw new RuntimeException('Le serveur SFTP ne répond pas : vérifie son nom, son port et ta connexion.'); }
             if ($err === 60 || $err === 51) { throw new RuntimeException('La clé du serveur SFTP ne correspond pas à celle que tu as donnée : par sûreté, rien n’est envoyé.'); }
             if ($err === 67) { throw new RuntimeException('Le serveur SFTP refuse la clé (vérifie l’identifiant, et que la clé publique est bien chez l’hébergeur).'); }
-            throw new RuntimeException('Envoi SFTP impossible (erreur ' . $err . ').');
+            throw new RuntimeException(pub_t('Envoi SFTP impossible (erreur {code}).', ['code' => $err]));
         };
         foreach ($changed as $path) {
             $bytes = (string) $files[$path];

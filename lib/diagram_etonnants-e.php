@@ -26,7 +26,8 @@ function dlee_facts(PDO $pdo): array
     foreach (dn2_person_sources($pdo) as $id => $k) { if (isset($show[$id])) { $show[$id][1] = (int) array_sum($k); } }
     $cols = array_flip(array_column($pdo->query('PRAGMA table_info(persons)')->fetchAll(PDO::FETCH_ASSOC), 'name'));
     if (isset($cols['portrait_media_id'])) { foreach ($pdo->query('SELECT id FROM persons WHERE portrait_media_id IS NOT NULL') as $r) { if (isset($show[(int) $r['id']])) { $show[(int) $r['id']][2] = 1; } } }
-    if (dl17_has_table($pdo, 'media_links')) { foreach ($pdo->query("SELECT DISTINCT ml.entity_id AS id FROM media_links ml JOIN media m ON m.id=ml.media_id WHERE ml.entity_type='person' AND m.media_type IN ('image','photo','portrait')") as $r) { if (isset($show[(int) $r['id']])) { $show[(int) $r['id']][2] = 1; } } }
+    // une photo de la personne, pas l'image d'un acte (la même règle que lib/picker.php)
+    if (dl17_has_table($pdo, 'media_links')) { foreach ($pdo->query("SELECT DISTINCT ml.entity_id AS id FROM media_links ml JOIN media m ON m.id=ml.media_id WHERE ml.entity_type='person' AND m.media_type='image' AND COALESCE(m.is_person_photo,0)=1") as $r) { if (isset($show[(int) $r['id']])) { $show[(int) $r['id']][2] = 1; } } }
     // les faits notés deux fois autrement : la même règle que « Contradictions entre sources » (une année ou un lieu qui diffère)
     $WHAT = ['BIRT' => 'Naissance', 'CHR' => 'Baptême', 'BAPM' => 'Baptême', 'MARR' => 'Mariage', 'DEAT' => 'Décès', 'BURI' => 'Sépulture']; $g = [];
     foreach ($pdo->query("SELECT e.person_id, e.family_id, e.date_text, e.year, COALESCE(p.name,'') AS place, t.gedcom_tag AS tag FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places p ON p.id=e.place_id WHERE t.gedcom_tag IN ('BIRT','CHR','BAPM','MARR','DEAT','BURI') ORDER BY e.id") as $e) {

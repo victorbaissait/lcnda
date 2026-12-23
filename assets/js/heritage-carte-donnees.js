@@ -10,8 +10,10 @@
  *    readFile(nom, octets) → Promise<[{name, format, fc, crs, lost}] | [{name, format, layer}] | null>   appelé par « ＋ Ajouter des données » (null : pas pour nous)
  *    afterDraw(tool, idCalque)   une forme vient d'être dessinée : son formulaire s'ouvre si le calque en a un
  *    data : L'ADAPTATEUR DES DONNÉES, le seul endroit qui sait où elles sont (L.data en mémoire ; rangées à part par heritage-cartes-separees.js) :
- *      layers(tool) ; get(tool, id) → Promise<FC> ; own(tool, id) → Promise<{spec, L, fc, copied}> (une copie à soi si le calque venait de l'arbre ou d'une liste,
- *      sans personne vivante) ; put(spec, L, features) (chaque f.rid reste unique) ; commit(tool, spec, message) (une étape ↶ + le message avec son bouton) ;
+ *      live(tool) : la Spec montrée, à LIRE seulement ; draft(tool) : un brouillon à changer puis à donner à commit (les lignes y sont partagées, jamais recopiées :
+ *      toujours put, jamais un changement sur place) ; frame(tool, bbox) cadre la carte ; layers(tool) ; get(tool, id) → Promise<FC> ;
+ *      own(tool, id) → Promise<{spec, L, fc, copied, from}> (une copie à soi si le calque venait de l'arbre ou d'une liste, sans personne vivante ; from : les rangs d'avant) ;
+ *      put(spec, L, features) (chaque f.rid reste unique) ; commit(tool, spec, message) (une étape ↶ + le message avec son bouton) ;
  *      clean({id: FC}) → Promise (sans personne vivante ni confidentielle) ; locked(f) : ligne venue de l'arbre (f.ref), en lecture seule
  *  }
  *  Dans la Spec : spec.relations ; calque : L.form, L.meta.sql = {q, auto, inputs, at}, L.meta.flux = {kind, url, …}. Styles : assets/css/carte-donnees-dessin.css.
@@ -37,23 +39,35 @@
     }
 
     /* ═════════ l'adaptateur des données ═════════ */
+    const live = tool => tool.live?.() || tool.spec();
+    const cp = v => { const t = JSON.stringify(v); return t === undefined ? undefined : JSON.parse(t); };
+    const copyBut = (o, keep) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Object.hasOwn(keep, k) ? keep[k](v) : cp(v)]).filter(([, v]) => v !== undefined));
     const data = {
+        live,
         locked: f => !!f?.ref,
-        layers: tool => tool.spec().layers.filter(L => ['source', 'points', 'heat', 'hex'].includes(L.type)),
-        async get(tool, lid) { const L = tool.spec().layers.find(x => x.id === lid); if (!L) return FC([]); const fc = await SU().fcOf(tool, lid); return SU().calcFilter(fc, L, {dataOf: x => tool.dataOf(x), spec: tool.spec()}); },
+        layers: tool => live(tool).layers.filter(L => ['source', 'points', 'heat', 'hex'].includes(L.type)),
+        async get(tool, lid) { const L = live(tool).layers.find(x => x.id === lid); if (!L) return FC([]); const fc = await SU().fcOf(tool, lid); return SU().calcFilter(fc, L, {dataOf: x => tool.dataOf(x), spec: live(tool)}); },
         async clean(map) { const f = ext.carteLibreExport?.cleanData; const r = f ? (await f(map, {hideLiving: true})).data : map, out = {}; for (const [k, fc] of Object.entries(r)) out[k] = {...fc, features: (fc?.features || []).filter(x => !x.properties?.private && !x.properties?.living && !x.properties?.vivant)}; return out; },
+        draft: tool => copyBut(live(tool), {layers: l => l.map(L => copyBut(L, {data: x => x})), frozen: z => (z ? copyBut(z, {data: x => (x ? {...x} : x)}) : z)}),
+        /** cadrer la carte sur [ouest, sud, est, nord] : une seule étape ↶ pour une suite de cadrages ; en consultation, seulement à l'écran */
+        frame(tool, bbox) { if (tool.ro) { live(tool).view.bbox = bbox; tool.drawMap?.(); return; } tool.mutate(s => { s.view.bbox = bbox; }, 'cd-vue', {panel: false, layers: false}); },
         async own(tool, lid) {
-            const gone = () => new Error(T('Ce calque n’existe plus.')), L0 = tool.spec().layers.find(x => x.id === lid); if (!L0) throw gone();
-            let fc = null; const copied = !L0.data?.features || !!L0.source;
-            if (copied) fc = (await data.clean({[lid]: await SU().fcOf(tool, lid)}))[lid];
-            const spec = tool.spec(), L = spec.layers.find(x => x.id === lid); if (!L) throw gone();
-            if (copied) { const from = L.source; L.source = null; L.params = {}; L.meta = {...(L.meta || {}), copiedFrom: from || ''}; data.put(spec, L, fc.features.map(({rid, ref, ...f}) => f), fc); }
-            return {spec, L, fc: spec.frozen?.data?.[lid] || L.data, copied};
+            const gone = () => new Error(T('Ce calque n’existe plus.')), L0 = live(tool).layers.find(x => x.id === lid); if (!L0) throw gone();
+            const copied = !!L0.source || (!L0.data?.features && !L0.store); let fc = null, from = null; // L.store sans L.data : ses lignes, rangées à part, ne sont pas encore lues
+            if (copied) { const src = await SU().fcOf(tool, lid); fc = (await data.clean({[lid]: {...src, features: src.features.map((f, i) => ({...f, rang: i}))}}))[lid]; from = fc.features.map(f => f.rang); }
+            else if (!L0.data?.features) fc = await SU().fcOf(tool, lid);
+            const spec = data.draft(tool), L = spec.layers.find(x => x.id === lid); if (!L) throw gone();
+            if (copied) { const was = L.source; L.source = null; L.params = {}; L.meta = {...(L.meta || {}), copiedFrom: was || ''}; data.put(spec, L, fc.features.map(({rid, ref, rang, ...f}) => f), fc); }
+            else if (!L.data?.features) { if (!fc.features.length) throw new Error(T('Les lignes de ce calque ne sont pas encore lues : attends un instant, puis réessaie.')); L.data = fc; }
+            return {spec, L, fc: spec.frozen?.data?.[lid] || L.data, copied, from};
         },
         put(spec, L, features, base = null) {
             const seen = new Set(), F = features.map(f => { if (f.rid == null) return f; if (!seen.has(f.rid)) { seen.add(f.rid); return f; } const {rid, ref, ...x} = f; return x; }); // une forme coupée en deux : la première garde son numéro
             const fc = {...(base || L.data || {}), type: 'FeatureCollection', features: F}; L.data = fc; if (spec.frozen?.data?.[L.id]) spec.frozen.data[L.id] = fc; if (L.meta?.count != null) L.meta.count = F.length; return fc; },
-        commit(tool, spec, message) { tool.set(spec); if (message) tool.undoable(message); },
+        commit(tool, spec, message) {
+            const had = new Set(live(tool).layers.map(L => L.id)); // un calque neuf reçoit les réglages de départ du moteur ; les autres les ont déjà
+            spec.layers = spec.layers.map(L => { if (had.has(L.id)) return L; const {data: d, ...x} = L, n = C().normalize({layers: [x]}).layers[0]; if (!n) return L; if (d) n.data = d; return n; });
+            tool.mutate(x => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, spec); }); if (message) tool.undoable(message); },
     };
 
     const TOOLS = [
@@ -80,18 +94,18 @@
         if (!bin && !/\.(gpkg|topojson|gml|dxf|fgb|tiff?|geotiff)$/.test(low) && !/"type"\s*:\s*"Topology"/.test(head) && !/<(\w+:)?FeatureCollection[\s>]/.test(head) && !/^\s*0\s*\r?\n\s*SECTION/.test(head)) return null;
         await ready(); return ext.carteDonneesUi.readFile(name, u8);
     }
-    async function afterDraw(tool, lid) { if (ro(tool) || !tool.spec().layers.find(L => L.id === lid)?.form?.fields?.length) return; await ready(); const n = tool.dataOf(lid)?.features.length || 0; if (n) ext.carteDonneesUi.editRow(tool, lid, n - 1, {fresh: true}); }
+    async function afterDraw(tool, lid) { if (ro(tool) || !live(tool).layers.find(L => L.id === lid)?.form?.fields?.length) return; await ready(); const n = tool.dataOf(lid)?.features.length || 0; if (n) ext.carteDonneesUi.editRow(tool, lid, n - 1, {fresh: true}); }
 
     /** 🔎 les couches calculées se remettent à jour quand un calque qu'elles lisent a changé (jamais en consultation) */
     const timers = new WeakMap();
     function watchSql(tool) {
-        if (ro(tool) || !tool.spec().layers.some(L => L.meta?.sql?.auto)) return; clearTimeout(timers.get(tool.el));
+        if (ro(tool) || !live(tool).layers.some(L => L.meta?.sql?.auto)) return; clearTimeout(timers.get(tool.el));
         timers.set(tool.el, setTimeout(() => { if (tool.el.isConnected) ready().then(() => ext.carteDonneesUi.refreshSql(tool)).catch(() => {}); }, 900));
     }
     /** le panneau du calque : ce qu'il a de particulier, et le bouton pour y aller */
     function panel(c) {
         const L = c.L; if (!L || !['source', 'points'].includes(L.type)) return ''; const b = [], dis = kiosk() ? ' disabled' : '', btn = (k, t) => `<button type="button" class="cl-tb" data-cl-cmd="${k}"${dis}>${esc(T(t))}</button>`;
-        if (L.meta?.sql) b.push(`<p class="cl-mini">${esc(T('Couche calculée : {q}', {q: String(L.meta.sql.q).slice(0, 160)}))}</p>${btn('cd-sql', '🔎 Changer la question')}`);
+        if (L.meta?.sql) b.push(`<p class="cl-mini">${esc(T('Couche calculée : {q}', {q: String(L.meta.sql.q).slice(0, 160)}))}</p>${L.meta.sql.error ? `<p class="cl-warn">⚠ ${esc(T('Dernière mise à jour impossible : {e}', {e: L.meta.sql.error}))}</p>` : ''}${btn('cd-sql', '🔎 Changer la question')}`);
         if (L.meta?.flux) b.push(`<p class="cl-mini">${esc(T('Flux : {u} · lu le {d}', {u: L.meta.flux.title || L.meta.flux.url, d: String(L.meta.flux.at || '').slice(0, 10).split('-').reverse().join('/')}))}</p>${btn('cd-flux', '🌐 Mettre à jour le flux')}`);
         if (L.form?.fields?.length) b.push(btn('cd-form', '📝 Son formulaire'));
         if ((c.spec.relations || []).some(r => r.parent === L.id || r.child === L.id)) b.push(`<button type="button" class="cl-tb" data-cl-cmd="cd-rel">${esc(T('🧬 Ses relations'))}</button>`);

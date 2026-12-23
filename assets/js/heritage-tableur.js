@@ -1497,7 +1497,7 @@
             this._saving = p; p.then(done, done); return p;
         },
         async _saveNow({asNew = false, kind = this.kind, name = this.name, force = false} = {}) {
-            const S = X(); this.wb.active = this.si;
+            const S = X(); this.wb.active = this.si; let mark = false;
             // « ✓ Enregistrer et revenir » : les données repartent dans l'outil qui les a confiées (rien n'est rangé dans le Tableur, sauf « Enregistrer une copie… »)
             if (this.ctx.back && !asNew) {
                 if (this.edit && !this.commitEdit(0, 0)) return 0;
@@ -1507,8 +1507,9 @@
             UI()?.savedStatus?.(this.dlg, 'saving');
             try {
                 const own = !asNew && this.id;
+                if (!asNew) mark = this.dirty = this.dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
                 const r = await post('save_workbook', {id: asNew ? 0 : this.id, name, kind, data: S.compact(this.wb), ...(own && this.rev ? {base_rev: this.rev} : {}), ...(force ? {force: 1} : {})}), id = Number(r.result?.id || 0);
-                if (!asNew) { const first = !this.id; this.id = id; this.rev = r.result?.rev || ''; this.dirty = false; UI()?.savedStatus?.(this.dlg, 'saved'); if (first) toast(i18n('Rangé dans Listes → Outils de modification → 🧾 Tableur.')); }
+                if (!asNew) { const first = !this.id; this.id = id; this.rev = r.result?.rev || ''; if (this.dirty === mark) this.dirty = false; UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved'); if (first) toast(i18n('Rangé dans Listes → Outils de modification → 🧾 Tableur.')); }
                 else { UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved'); toast(kind === 'template' ? i18n('Modèle « {name} » enregistré (Partir d’un modèle → Mes modèles).', {name}) : i18n('Copie « {name} » enregistrée.', {name})); }
                 this.ctx.onSaved?.(this.id);
                 document.dispatchEvent(new CustomEvent('lcnda:workbook-saved', {detail: {id: this.id || id}})); // les diagrammes liés à une plage se redessinent

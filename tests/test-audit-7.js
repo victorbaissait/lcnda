@@ -14,26 +14,29 @@
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const R = require('./robot-maladroit.js');
 const root = path.join(__dirname, '..');
 const page = name => fs.readFileSync(path.join(process.env.AVANT || path.join(root, 'assets/js'), name), 'utf8'); // AVANT=dossier : les fichiers d'avant la correction
-const onlyServer = process.argv.includes('--serveur'), onlyBrowser = process.argv.includes('--navigateur');
+const onlyServer = process.argv.includes('--serveur'), onlyBrowser = process.argv.includes('--navigateur'); const only = (process.argv.find(x => x.startsWith('--essai=')) || '').slice(8); // un bout du nom d’un essai, ou plusieurs séparés par « | »
 let ok = 0, failed = 0;
-const t = async (name, fn) => { try { await fn(); ok++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n   ', String(e && e.message || e).slice(0, 900)); } };
+const t = async (name, fn) => { if (only && !only.split('|').some(x => name.includes(x))) return; try { await fn(); ok++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n   ', String(e && e.message || e).slice(0, 900)); } };
 
 /* ─── 6. Dans le navigateur : ce qui est tapé reste, une fenêtre qui en ouvre une autre ne perd rien, ↶ depuis un autre écran ─── */
 async function inBrowser() {
-    const B = await R.start({base: 'famille', w: 1300, h: 850}), p = B.page, sleep = R.sleep, api = '**/api.php*';
-    const until = async (fn, arg, ms = 60000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await p.evaluate(fn, arg).catch(() => false)) return true; await sleep(150); } return false; };
+    const B = await R.start({base: 'famille', w: 1300, h: 850, context: {reducedMotion: 'reduce'}}), p = B.page, sleep = R.sleep, api = '**/api.php*';
+    const slow = Math.max(1, Math.min(4, os.loadavg()[0] / os.cpus().length / 3)); // machine chargée : des attentes plus longues
+    const until = async (fn, arg, ms = 60000) => { const end = Date.now() + ms * slow; while (Date.now() < end) { if (await p.evaluate(fn, arg).catch(() => false)) return true; await sleep(150); } return false; };
     const see = async (what, fn, arg, ms) => assert.ok(await until(fn, arg, ms), what), said = async () => (await B.toasts()).filter(x => !/Pense à une copie/.test(x)).join(' | ');
     const cut = () => p.route(api, r => (r.request().method() === 'POST' ? r.abort('connectionrefused') : r.continue())), back = () => p.unrouteAll({behavior: 'ignoreErrors'}).then(old);
     const old = async () => { if (process.env.AVANT) for (const f of fs.readdirSync(process.env.AVANT)) await p.route('**/assets/js/' + f + '*', r => r.fulfill({contentType: 'application/javascript; charset=utf-8', body: page(f)})); }; // AVANT : les fichiers d'avant la correction, servis à la place
     const type = (sel, text) => p.evaluate(([q, v]) => { const e = document.querySelector(q); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }, [sel, text]), click = sel => p.evaluate(q => document.querySelector(q).click(), sel);
-    const b = async (name, fn) => t(name, async () => { try { await fn(); } finally { await B.closeAll().catch(() => {}); await back().catch(() => {}); B.take(); await B.toasts().catch(() => {}); } });
+    const b = async (name, fn) => t(name, async () => { try { await fn(); } catch (e) { const l = await p.evaluate(() => `${location.hash} · ${window.LCNDA_APP?.state?.module} · ${[...document.querySelectorAll('dialog[open]')].map(d => d.id || d.className).join()} · « ${(document.querySelector('#workspace')?.innerText || '').replace(/\s+/g, ' ').slice(0, 220)} »`).catch(() => ''); e.message += '\n    écran : ' + l; throw e; } finally { await B.closeAll().catch(() => {}); await back().catch(() => {}); B.take(); await B.toasts().catch(() => {}); } });
     const tab = async m => { await p.evaluate(x => document.querySelector(`.main-nav [data-module="${x}"]`).click(), m); await see('onglet ' + m, x => window.LCNDA_APP.state.module === x, m); await B.quiet(300, 15000); };
     try {
         if (process.env.AVANT) { await old(); await p.reload({waitUntil: 'commit', timeout: 180000}); await see('page d’avant', () => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.state.hasRendered, null, 180000); await B.quiet(400, 20000); }
+        await p.evaluate(() => { let m = {}; try { m = JSON.parse(localStorage.getItem('genealogie-messages') || '{}'); } catch (_) { /* de départ */ } localStorage.setItem('genealogie-messages', JSON.stringify({...m, ms: 0})); }); // les messages restent : une machine lente a le temps de cliquer « ↶ Annuler »
         const sheet = async () => { await p.evaluate(id => { window.LCNDA_APP.state.ficheId = id; window.LCNDA_APP.setModule('fiches'); }, B.ids.fiche); await see('la fiche', () => !!document.querySelector('#workspace .h-fi-head')); await B.quiet(300, 15000); }, area = '#workspace form.h-fi-back textarea[name=text]';
         const seed = await B.post('save_topic_sheet', {id: B.ids.fiche, title: 'Le moulin', blocks: [{id: 'b_aa1', type: 'text', title: 'Premier', text: 'un', width: '6'}, {id: 'b_bb2', type: 'text', title: 'Second', text: 'deux', width: '6'}]}); assert.ok(!seed.error, seed.error);
         const texts = () => B.sql(`SELECT data_json FROM topic_sheets WHERE id=${B.ids.fiche}`).map(r => JSON.parse(r[0]).blocks.map(x => x.text))[0], val = q => p.evaluate(x => document.querySelector(x)?.value ?? null, q);
@@ -56,10 +59,10 @@ async function inBrowser() {
             await type(ta, 'Ce que je sais, longuement'); await click('#workspace .enq-editor [data-ed-ok]'); await see('enregistré', q => !document.querySelector(q), ta); assert.equal(B.sql(`SELECT known_facts FROM investigations WHERE id=${id}`)[0][0], 'Ce que je sais, longuement');
         });
         await b('tableau de bord : « ↶ Annuler » cliqué depuis un autre écran ne dessine pas le tableau de bord par-dessus', async () => {
-            await tab('dashboard'); await see('un widget', () => !!document.querySelector('[data-delete-dashboard-widget]')); const ids = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-dashboard-blocks') || '{}')), n = await p.evaluate(() => document.querySelectorAll('[data-delete-dashboard-widget]').length);
+            await tab('dashboard'); await see('un widget', () => !!document.querySelector('[data-delete-dashboard-widget]')); const gone = await p.evaluate(() => document.querySelector('[data-delete-dashboard-widget]').dataset.deleteDashboardWidget), there = k => [...document.querySelectorAll('[data-delete-dashboard-widget]')].some(x => x.dataset.deleteDashboardWidget === k);
             await click('[data-delete-dashboard-widget]'); await see('le message', () => [...document.querySelectorAll('#toast-region .ui-toast-btn')].some(x => /↶/.test(x.textContent))); await p.evaluate(() => { window.__undo = [...document.querySelectorAll('#toast-region .ui-toast-btn')].filter(x => /↶/.test(x.textContent)).pop(); document.querySelector('.main-nav [data-module="listes"]').click(); });
             await see('les listes', () => window.LCNDA_APP.state.module === 'listes'); await B.quiet(500, 15000); await p.evaluate(() => window.__undo.click()); await sleep(800); await B.quiet(400, 15000);
-            assert.equal(await p.evaluate(() => document.querySelectorAll('#workspace [data-delete-dashboard-widget], #workspace .dashboard-widget').length), 0, 'le tableau de bord par-dessus les listes'); assert.ok(await ids()); await tab('dashboard'); await see('le widget remis', k => document.querySelectorAll('[data-delete-dashboard-widget]').length === k, n, 20000);
+            assert.equal(await p.evaluate(() => document.querySelectorAll('#workspace [data-delete-dashboard-widget], #workspace .dashboard-widget').length), 0, 'le tableau de bord par-dessus les listes'); await tab('dashboard'); await see('le widget remis', there, gone);
         });
         const form = '#event-form', openEvent = async who => { await B.go('#personnes/' + who); await see('＋ Événement', () => !!document.querySelector('[data-add-event-inline]')); await B.quiet(400, 15000); await click('[data-add-event-inline]'); await see('la fenêtre', () => document.querySelector('#event-dialog').open); };
         await b('événement : « Nouveau type » puis Échap : la saisie est encore là', async () => {
@@ -360,8 +363,33 @@ async function inBrowser() {
                 new Function('S', 'ext', 'got', 'T', `const post = async () => ({}), cur = {}, before = {}, remId = 0, undoToast = (m, o) => { got.f = o.undo; }; ${cutOf(src, from, to)}\n if (!got.f) got.f = typeof rerender === 'function' ? rerender : again;`)(() => st, {maintenance: {[tab]: () => { drawn++; }}}, got, say);
                 await got.f(); assert.equal(drawn, 0, `${tab} : dessinée par-dessus une fiche`); st.module = 'maintenance'; await got.f(); assert.equal(drawn, 1, `${tab} : redessinée quand on y est`);
             }
+            { // éditeur de widgets et de graphiques : ligne retirée d’un tableau, puis ↶ depuis une fiche ; widget supprimé, puis ↶ pendant qu’on en modifie un autre
+                const src = page('heritage-widgets.js'), st = {module: 'maintenance', maintenanceTab: 'widget_editor', workspaceToken: 4}, got = {}; let drawn = 0;
+                const E = new Function('S', 'got', 'renderEditor', `let editing = {id: 'a'}; const isCurrent = t => t === S().workspaceToken && S().module === 'maintenance', root = editing, token = 4;\n${cutOf(src, '        const again = () => ', '\n')}\n return {again, leave: () => { editing = null; }};`)(() => st, got, () => { drawn++; });
+                E.again(); assert.equal(drawn, 1, 'éditeur affiché : redessiné'); st.module = 'personnes'; st.workspaceToken = 5; E.again(); assert.equal(drawn, 1, 'éditeur de widgets dessiné par-dessus une fiche'); st.module = 'maintenance'; E.leave(); E.again(); assert.equal(drawn, 1, 'brouillon déjà quitté');
+                const L = new Function('S', 'got', 'i18n', 'backToList', `let editing = null; const mode = 'widgets', posed = null, d = {}, KEY = 'k', drop = () => {}, A = () => ({undoLocalChange: (m, k, f, r) => { got.r = r; }});\n${cutOf(src, '            if (!posed && A().undoLocalChange)', '\n')}\n return {edit: v => { editing = v; }};`)(() => st, got, say, () => { drawn++; });
+                got.r(); assert.equal(drawn, 2, 'liste affichée : redessinée'); L.edit({id: 'b'}); got.r(); assert.equal(drawn, 2, 'un widget en cours de modification est gardé'); L.edit(null); st.module = 'listes'; got.r(); assert.equal(drawn, 2, 'liste des widgets dessinée par-dessus une autre');
+            }
+            { // Mes trésors : 🗑, ⧉ et le nom, puis ↶ depuis une fiche
+                const src = page('heritage-tresors-mes-atelier.js'); let drawn = 0, here = true; const after = [], ws = {querySelector: () => (here ? {} : null)};
+                const run = new Function('M', 'A', 'manage', 'ws', `const id = 3, i18n = x => x, esc = x => x, createItem = async () => ({id: 4, name: 'copie'}), draftFrom = () => ({}); ${src.includes('    const manageHere = ') ? cutOf(src, '    const manageHere = ', '\n') : ''}\n return async b => {\n${cutOf(src, "            if (b.dataset.tmMdup)", "            if (b.dataset.tmMren)")}\n};`)(() => ({byId: () => ({name: 'Le coffre'}), keyOf: () => 'k', remove: async (x, o) => { after.push(o.after); }}), () => ({$: () => ws, undoToast: (m, o) => { after.push(o.undo); }}), () => { drawn++; }, ws);
+                await run({dataset: {tmMdel: '3'}}); after[0](); assert.equal(drawn, 1, 'page affichée : redessinée'); here = false; after[0](); assert.equal(drawn, 1, '« Mes trésors » dessiné par-dessus une fiche');
+                here = true; await run({dataset: {tmMdup: '3'}}); drawn = 0; here = false; await after[1](); after[2](); assert.equal(drawn, 0, '⧉ puis ↶ : dessiné par-dessus une fiche');
+            }
         });
 
+        await t('préparer une annonce : deux enregistrements qui se croisent n’en font qu’une ; fenêtre fermée serveur coupé : un message', async () => {
+            const src = page('heritage-annonce.js'), H = {sent: [], toasts: [], down: false, n: 0}, dlg = {addEventListener(k, f) { this.on = f; }, remove() {}}, st = {id: 0, scope: 'inv', ref: 4, draft: {title: 'a'}, dlg};
+            const W = new Function('H', 'dlg', `let S = null; const toast = m => H.toasts.push(m), refreshBlocks = () => {}, renderOutputs = () => {}, post = async (a, d) => { H.sent.push([d.id, d.draft.title]); await new Promise(r => setTimeout(r, 20)); if (H.down) throw new Error('Serveur local interrompu'); return {annonce: {id: d.id || ++H.n}}; };\n${cutOf(src, '    let saveTimer = 0', '    async function savePlaces(')}\n${cutOf(src, "        dlg.addEventListener('close', () => { const st = S;", '\n')}\n return {open: x => { S = x; }, saveNow, saveSoon};`)(H, dlg);
+            W.open(st); const one = W.saveNow(); st.draft = {title: 'ab'}; const two = W.saveNow(); await Promise.all([one, two]); assert.equal(H.n, 1, 'deux annonces créées pour une'); assert.deepEqual(H.sent.pop(), [1, 'ab'], 'le dernier texte');
+            H.down = true; st.draft = {title: 'abc'}; W.saveSoon(); dlg.on(); await wait(60); assert.deepEqual(H.toasts, ['Serveur local interrompu']);
+        });
+        await t('agrandissement d’une image : « Utiliser comme portrait » s’enregistre pour la personne dont on regarde les images, même après « retour arrière »', async () => {
+            const src = page('app.js'), state = {currentPersonId: 8, module: 'personnes'}, sent = [], shown = [], el = () => ({style: {}, dataset: {}, open: true, close() {}, showModal() {}});
+            const P = new Function('state', 'api', 'selectPerson', '$', 'toast', `const renderLightboxItem = () => {}, normalizedMediaType = () => 'image';\n${cutOf(src, '    function openLightbox(', '    function mediaCompareThumb(')}\n${cutOf(src, src.includes('    const portraitPerson=') ? '    const portraitPerson=' : '    async function setCurrentPortrait(', '\n    async function removeCurrentPortrait(')}\n${cutOf(src, '    async function removeCurrentPortrait(', '\n')}\n return {openLightbox, setCurrentPortrait, removeCurrentPortrait};`)(state, async (a, q, o) => { sent.push([o.body.person_id, o.body.media_id]); }, async id => { shown.push(id); }, el, () => {});
+            P.openLightbox([{id: 5}], 0); await P.setCurrentPortrait(); P.openLightbox([{id: 6}], 0); state.currentPersonId = 11; await P.setCurrentPortrait(); await P.removeCurrentPortrait();
+            assert.deepEqual(sent, [[8, 5], [8, 6], [8, '']]); assert.deepEqual(shown, [8], 'la fiche ouverte entre-temps reste à l’écran');
+        });
         await t('page quittée ou fenêtre fermée juste après avoir tapé : les mots s’enregistrent dans LEUR fiche ; un échec se dit et se retente', async () => {
             const sent = [], toasts = []; let down = false; const post = async (a, d) => { if (down) throw new Error('Serveur local interrompu'); sent.push(d); return {}; }, fast = f => setTimeout(f, 5);
             const ta = {addEventListener(k, f) { this.on = f; }}, S = {ro: false, inq: {id: 3}, dlg: {querySelector: () => ta}};

@@ -24,8 +24,10 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, num(v, a)));
     const f1 = v => Math.round(v * 10) / 10, f2 = v => Math.round(v * 100) / 100;
     const hex = (c, d = '#d7301f') => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : d);
-    const fr = v => Number(v).toLocaleString('fr-FR', {maximumFractionDigits: 2});
+    const NF = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2}), fr = v => NF.format(Number(v)); // un seul outil pour tous : des milliers de petits graphiques écrivent des centaines de milliers de nombres
     const PAL = ['#1d6fb8', '#e8590c', '#2a9d8f', '#d7301f', '#7b4bb7', '#f2a900', '#d8468b', '#0f766e', '#8a5a2b', '#6b6b6b'];
+    /** le plus grand d'une liste (au moins m) : une boucle, parce que Math.max(...liste) échoue au-delà d'environ 60 000 valeurs */
+    const maxOf = (a, m = 1e-9) => { for (const v of a) if (v > m) m = v; return m; };
     const isPoly = f => /Polygon$/.test(f?.geometry?.type || ''), isPoint = f => f?.geometry?.type === 'Point';
 
     /* ═════════ Colonnes et valeurs ═════════ */
@@ -33,10 +35,11 @@
     /** les colonnes d'un calque : [{key, label, number}] (celles déclarées, puis celles vues dans les données) */
     function fieldsOf(L, fc) {
         const out = new Map(); (Array.isArray(L?.meta?.fields) ? L.meta.fields : []).forEach(f => out.set(f.key, {key: f.key, label: f.label || f.key, number: f.type !== 'text' && f.type !== 'date'}));
-        const seen = new Map(); (fc?.features || []).forEach(f => Object.entries(f.properties || {}).forEach(([k, v]) => { if (HIDE.test(k) || (typeof v === 'object' && v)) return; const e = seen.get(k) || {n: 0, num: 0}; if (v != null && v !== '') { e.n++; if (typeof v === 'number' || (typeof v === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(v))) e.num++; } seen.set(k, e); }));
-        seen.forEach((e, k) => { if (!out.has(k) && e.n) out.set(k, {key: k, label: k === '_year' ? T('Année') : k, number: e.num === e.n}); });
+        const seen = new Map(); for (const f of fc?.features || []) { const p = f.properties || {}; for (const k of Object.keys(p)) { let e = seen.get(k); if (e === undefined) seen.set(k, e = HIDE.test(k) ? null : {n: 0, number: true}); const v = p[k]; if (!e || v == null || v === '' || typeof v === 'object') continue; e.n = 1; if (e.number && typeof v !== 'number' && !(typeof v === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(v))) e.number = false; } }
+        seen.forEach((e, k) => { if (e?.n && !out.has(k)) out.set(k, {key: k, label: k === '_year' ? T('Année') : k, number: e.number}); });
         return [...out.values()];
     }
+    const labelOf = (L, k) => (Array.isArray(L?.meta?.fields) ? L.meta.fields : []).find(f => f.key === k)?.label || (k === '_year' ? T('Année') : k);
     const numOf = (f, k) => { const v = f?.properties?.[k]; return v == null || v === '' || typeof v === 'boolean' ? NaN : Number(typeof v === 'string' ? v.replace(',', '.') : v); };
     const valuesOf = (feats, k) => feats.map(f => numOf(f, k)).filter(Number.isFinite);
     /** la clé d'une entité, la même d'un dessin à l'autre : sa ligne du tableur (rid), son identifiant, sinon son nom et sa place */
@@ -105,7 +108,11 @@
 
     /* ═════════ Ce qui n'est pas dessiné : toujours dit (légende, bandeau sur la carte, compte rendu des exports) ═════════ */
     const notes = new Map(), CHART_MAX = 600, CHART_TOP = 5000, FIELD_MAX = 12, FX_MAX = 8;
-    const note = (L, c, msg) => { const l = notes.get(L.id) || []; if (!l.includes(msg)) l.push(msg); notes.set(L.id, l); c?.legend?.unshift({kind: 'text', label: '⚠ ' + msg}); };
+    const note = (L, msg) => { const l = notes.get(L.id) || []; if (!l.includes(msg)) l.push(msg); notes.set(L.id, l); };
+    /** une case vide n'est pas un zéro : les lignes sans nombre sont dites */
+    const noNumber = (L, feats, k, msg = '{n} élément(s) sans nombre dans « {c} », laissés de côté.') => { const n = k ? feats.filter(f => !Number.isFinite(numOf(f, k))).length : 0; if (n) note(L, T(msg, {n, c: labelOf(L, k)})); };
+    /** la même chose en très court dans la légende (elle s'élargit avec ses textes) : c'est elle qui part dans le PNG, le SVG et la page web */
+    const inLegend = (L, c, text, n) => { const s = String(L.name || T('Calque')); c?.legend?.unshift({kind: 'text', label: '⚠ ' + T(text, {l: s.length > 18 ? s.slice(0, 17) + '…' : s, n})}); };
     /** les messages des calques visibles, pour la carte qui vient d'être dessinée (puis oubliés) */
     function takeNotes(spec) { const o = (spec?.layers || []).filter(L => L.visible !== false).flatMap(L => (notes.get(L.id) || []).map(m => `${L.name || T('Calque')} : ${m}`)); notes.clear(); return [...new Set(o)]; }
 
@@ -117,7 +124,7 @@
         if (!bi && !dd && !st.hatch && !st.arrow && !dots) return null;
         let base = null; busy = true; try { for (const fn of C()?.hooks?.styler || []) { if (fn === styler) continue; try { base = fn(L, feats, ctx); } catch (_) { base = null; } if (base) break; } } finally { busy = false; }
         const res = {...(base || {}), legend: [...(base?.legend || [])]}, th = ctx?.spec?.theme || {}, uid = `cst${(++seq).toString(36)}${Date.now().toString(36).slice(-4)}`; res.defs = base?.defs || '';
-        const many = d => ({kind: 'text', label: T('{n} valeurs différentes : couleurs non listées ici.', {n: d.cats.size})}), lab = k => fieldsOf(L, {features: feats}).find(x => x.key === k)?.label || k;
+        const many = d => ({kind: 'text', label: T('{n} valeurs différentes : couleurs non listées ici.', {n: d.cats.size})}), lab = k => labelOf(L, k);
         if (bi) { const B = bivariate(feats, bi.a, bi.b, bi.pal); res.fill = f => { const c = B.classOf(f); return c ? B.pal[c[0]][c[1]] : null; };
             let svg = ''; B.pal.forEach((row, a) => row.forEach((c, b) => { svg += `<rect x="${b * 16}" y="${(2 - a) * 16 + 4}" width="16" height="16" fill="${c}"/>`; }));
             svg += `<path d="M54 52V8M50 13L54 7L58 13M2 58H46M41 54L47 58L41 62" fill="none" stroke="${esc(th.ink || '#222')}" stroke-width="1.2"/>`;
@@ -164,13 +171,13 @@
         if (st.dots?.on && st.dots.field && L.type === 'source') out += drawDots(L, feats, c);
         if (st.tall?.on && feats.some(isPoly)) out = drawTall(out, L, feats, c);
         if (st.invert?.on && feats.some(isPoly)) {
-            let keep = feats.filter(isPoly); if (String(st.invert.when || '').trim()) { try { const q = S().compile(st.invert.when); keep = keep.filter((f, i) => q.test(f, i)); } catch (_) {} }
+            let keep = feats.filter(isPoly); if (String(st.invert.when || '').trim()) { try { const q = S().compile(st.invert.when); keep = keep.filter((f, i) => q.test(f, i)); } catch (_) { note(L, T('« Seulement si » n’est pas compris : toutes les zones sont gardées.')); } }
             const inner = keep.map(f => ringsOf(f.geometry).map(r => pathOf(ringPx(r, pr))).join('')).join('');
             const outline = st.invert.outline === false ? '' : `<path d="${inner}" fill="none" stroke="${esc(st.stroke || th.ink)}" stroke-width="${f1(num(st.strokeWidth, 1))}" stroke-linejoin="round"/>`;
             out = keep.length ? `<g data-cst-invert="${keep.length}"><path d="M-30 -30H${W + 30}V${H + 30}H-30Z${inner}" fill="${hex(st.invert.color, '#111827')}" fill-opacity="${f2(clamp(num(st.invert.op, .6), 0, 1))}" fill-rule="evenodd"/>${outline}</g>` : out;
         }
         if (st.chart?.on) out += drawCharts(L, feats, c);
-        const fx = (Array.isArray(st.fx) ? st.fx : []).filter(e => e && e.on !== false && FX.some(x => x[0] === e.k)); if (fx.length > FX_MAX) { fx.length = FX_MAX; note(L, c, T('{n} effets au plus par calque.', {n: FX_MAX})); }
+        const fx = (Array.isArray(st.fx) ? st.fx : []).filter(e => e && e.on !== false && FX.some(x => x[0] === e.k)); if (fx.length > FX_MAX) { fx.length = FX_MAX; note(L, T('{n} effets au plus par calque.', {n: FX_MAX})); }
         if (fx.length && out) { const id = `${c.u}-fx${String(L.id).replace(/[^\w-]/g, '')}`; c.defs.push(fxFilter(id, fx, W, H)); out = `<g filter="url(#${id})">${out}</g>`; }
         return out;
     }
@@ -179,14 +186,15 @@
         const st = L.style.dots, D = dotsOf(feats, st.field, st.per), col = hex(st.color, th.acc || '#d7301f'), R = clamp(num(st.size, 1.3), .4, 6); let d = '';
         const inG = S()?.inGeom; if (!inG) return '';
         D.zones.forEach(({f, n}) => { const r = rng(seedOf(featKey(f))), b = S().boxOf(f.geometry); let k = 0, tries = 0; while (k < n && tries++ < n * 40 + 200) { const x = b[0] + r() * (b[2] - b[0]), y = b[1] + r() * (b[3] - b[1]); if (!inG([x, y], f.geometry)) continue; const q = pr.p(x, y); d += `M${f1(q[0] - R)} ${f1(q[1])}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0`; k++; } lost += n - k; });
-        if (num(st.per, 0) > 0 && D.per > num(st.per, 0)) note(L, c, T('1 point = {a} donnait trop de points : dessiné à {b}.', {a: fr(num(st.per)), b: fr(D.per)})); if (lost) note(L, c, T('{k} point(s) sans place dans leur zone : non dessiné(s).', {k: lost}));
+        if (num(st.per, 0) > 0 && D.per > num(st.per, 0)) note(L, T('1 point = {a} donnait trop de points : dessiné à {b}.', {a: fr(num(st.per)), b: fr(D.per)})); if (lost) { note(L, T('{k} point(s) sans place dans leur zone : non dessiné(s).', {k: lost})); inLegend(L, c, '{l} : {n} non dessiné(s)', lost); }
+        noNumber(L, feats.filter(isPoly), st.field); const none = D.zones.filter(z => !z.n).length; if (none) note(L, T('{k} zone(s) sans aucun point : leur nombre est trop petit pour « 1 point = {b} ».', {k: none, b: fr(D.per)}));
         return d ? `<path data-cst-dots="${D.zones.reduce((s, z) => s + z.n, 0) - lost}" d="${d}" fill="${col}" fill-opacity=".85"/>` : '';
     }
     /** bâtiments (ou zones) en faux relief : les murs du fond vers l'avant, puis le toit */
     function drawTall(svg, L, feats, {pr}) {
         const t = L.style.tall, polys = feats.filter(isPoly), found = [...svg.matchAll(PATH_RE)].map(m => ({fill: m[1], stroke: m[3], sw: m[4], title: m[5] || ''}));
-        const ang = clamp(num(t.angle, 70), 0, 180) * Math.PI / 180, big = clamp(num(t.h, 14), 1, 200), mx = Math.max(1e-9, ...polys.map(f => Math.abs(numOf(f, t.field)) || 0));
-        const items = polys.map((f, i) => { const v = t.field ? numOf(f, t.field) : NaN, h = t.field ? (Number.isFinite(v) ? Math.max(1, v / mx * big) : 1) : big, rings = ringsOf(f.geometry).map(r => ringPx(r, pr)), ys = rings[0]?.map(q => q[1]) || [0]; return {s: found.length === polys.length ? found[i] : {fill: L.style.fill || '#d9c7a8', stroke: '#333333', sw: .6, title: ''}, h, rings, y: Math.max(...ys)}; }).sort((a, b) => a.y - b.y);
+        const ang = clamp(num(t.angle, 70), 0, 180) * Math.PI / 180, big = clamp(num(t.h, 14), 1, 200), mx = maxOf(polys.map(f => Math.abs(numOf(f, t.field)) || 0)); noNumber(L, polys, t.field, '{n} élément(s) sans nombre dans « {c} » : dessiné(s) à plat.');
+        const items = polys.map((f, i) => { const v = t.field ? numOf(f, t.field) : NaN, h = t.field ? (Number.isFinite(v) ? Math.max(1, v / mx * big) : 1) : big, rings = ringsOf(f.geometry).map(r => ringPx(r, pr)), ys = rings[0]?.map(q => q[1]) || [0]; return {s: found.length === polys.length ? found[i] : {fill: L.style.fill || '#d9c7a8', stroke: '#333333', sw: .6, title: ''}, h, rings, y: maxOf(ys, -Infinity)}; }).sort((a, b) => a.y - b.y);
         return `<g data-cst-tall="${items.length}">` + items.map(o => { const dx = Math.cos(ang) * o.h, dy = -Math.sin(ang) * o.h, flat = /^#/.test(o.s.fill) ? o.s.fill : '#d9c7a8', base = hex(t.wall, flat), stroke = o.s.stroke === 'none' ? shade(base, .5) : o.s.stroke; let w = '';
             const walls = []; o.rings.forEach(r => { for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .05) continue; walls.push({y: (a[1] + b[1]) / 2, k: .55 + .3 * Math.abs((b[0] - a[0]) / l), d: `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(b[0] + dx)} ${f1(b[1] + dy)}L${f1(a[0] + dx)} ${f1(a[1] + dy)}Z`}); } });
             walls.sort((a, b) => a.y - b.y).forEach(x => { w += `<path d="${x.d}" fill="${shade(base, x.k)}" stroke="${esc(shade(base, .45))}" stroke-width=".3" stroke-linejoin="round"/>`; });
@@ -196,22 +204,23 @@
     function chartData(L, feats, c) {
         const ch = L.style.chart, out = [];
         if (ch.time) {
-            const yr = f => num(f.properties?._year ?? f.properties?.year, NaN), ys = feats.map(yr).filter(Number.isFinite); if (!ys.length) return {items: [], labels: []};
-            let lo = Infinity, b = -Infinity; ys.forEach(y => { lo = Math.min(lo, y); b = Math.max(b, y); }); const step = clamp(num(ch.step, 25), 1, 200); let a = Math.floor(lo / step) * step; while ((b - a) / step > 40) a += step; const early = ys.filter(y => y < a).length, blank = feats.filter(isPoint).length - feats.filter(f => isPoint(f) && Number.isFinite(yr(f))).length; if (early) note(L, c, T('{k} événement(s) avant {a} non compté(s) : 40 périodes au plus. Prends plus d’années par barre.', {k: early, a})); if (blank) note(L, c, T('{k} événement(s) sans année : non compté(s).', {k: blank})); const nb = Math.floor((b - a) / step) + 1, by = new Map();
-            feats.forEach(f => { if (!isPoint(f)) return; const y = yr(f); if (!Number.isFinite(y) || y < a) return; const [x, la] = f.geometry.coordinates, k = `${x.toFixed(4)},${la.toFixed(4)}`; let g = by.get(k); if (!g) { const q = c.pr.p(x, la); g = {x: q[0], y: q[1], vals: new Array(nb).fill(0), name: f.properties?.place || f.properties?.name || ''}; by.set(k, g); } g.vals[Math.floor((y - a) / step)] += num(f.properties?.n, 1) || 1; });
+            const yr = f => num(f.properties?._year ?? f.properties?.year, NaN), P = feats.filter(isPoint), ys = P.map(yr).filter(Number.isFinite), blank = P.length - ys.length; if (blank) note(L, T('{k} événement(s) sans année : non compté(s).', {k: blank})); if (!ys.length) { if (blank) inLegend(L, c, '{l} : {n} non compté(s)', blank); return {items: [], labels: []}; }
+            let lo = Infinity, b = -Infinity; ys.forEach(y => { lo = Math.min(lo, y); b = Math.max(b, y); }); const step = clamp(num(ch.step, 25), 1, 200); let a = Math.floor(lo / step) * step; while ((b - a) / step > 40) a += step; const early = ys.filter(y => y < a).length; if (early) note(L, T('{k} événement(s) avant {a} non compté(s) : 40 périodes au plus. Prends plus d’années par barre.', {k: early, a})); if (early + blank) inLegend(L, c, '{l} : {n} non compté(s)', early + blank); const nb = Math.floor((b - a) / step) + 1, by = new Map();
+            P.forEach(f => { const y = yr(f); if (!Number.isFinite(y) || y < a) return; const [x, la] = f.geometry.coordinates, k = `${x.toFixed(4)},${la.toFixed(4)}`; let g = by.get(k); if (!g) { const q = c.pr.p(x, la); g = {x: q[0], y: q[1], vals: new Array(nb).fill(0), name: f.properties?.place || f.properties?.name || ''}; by.set(k, g); } g.vals[Math.floor((y - a) / step)] += num(f.properties?.n, 1) || 1; });
             return {items: [...by.values()], labels: Array.from({length: nb}, (_, i) => `${a + i * step}`), time: {a, b: a + nb * step - 1, step}};
         }
-        const fs = (Array.isArray(ch.fields) ? ch.fields : []).slice(0, FIELD_MAX); if (ch.fields?.length > FIELD_MAX) note(L, c, T('{n} colonnes au plus par petit graphique.', {n: FIELD_MAX})); if (!fs.length) return {items: [], labels: []}; const F = fieldsOf(L, {features: feats});
+        const fs = (Array.isArray(ch.fields) ? ch.fields : []).slice(0, FIELD_MAX); if (ch.fields?.length > FIELD_MAX) note(L, T('{n} colonnes au plus par petit graphique.', {n: FIELD_MAX})); if (!fs.length) return {items: [], labels: []};
         feats.forEach(f => { const vals = fs.map(k => numOf(f, k)); if (!vals.some(Number.isFinite)) return; const g = c.centroidOf(f.geometry); if (!g) return; const q = c.pr.p(g[0], g[1]); out.push({x: q[0], y: q[1], vals, name: f.properties?.name || ''}); });
-        return {items: out, labels: fs.map(k => F.find(x => x.key === k)?.label || k)};
+        return {items: out, labels: fs.map(k => labelOf(L, k))};
     }
     function drawCharts(L, feats, c) {
         const ch = L.style.chart, D = chartData(L, feats, c), sz = clamp(num(ch.size, 26), 10, 120), kind = ch.kind || 'barres', ink = c.th.ink, bg = c.th.bg, col = hex(ch.color, c.th.acc || '#d7301f'), many = !D.time && kind !== 'courbe';
         const items = D.items.filter(o => o.x > -sz && o.x < c.W + sz && o.y > -sz && o.y < c.H + sz), top = Math.round(clamp(num(ch.max, CHART_MAX) || CHART_MAX, 1, CHART_TOP)); if (!items.length) return '';
-        if (items.length > top) { note(L, c, T('{k} petit(s) graphique(s) non dessiné(s) : {m} au plus (réglable dans le style).', {k: items.length - top, m: top})); items.length = top; }
-        const all = Math.max(1e-9, ...items.flatMap(o => o.vals.filter(Number.isFinite).map(Math.abs))), axis = kind === 'etoile' ? D.labels.map((_, i) => Math.max(1e-9, ...items.map(o => Math.abs(num(o.vals[i], 0))))) : null, colAt = i => (many ? hex(ch.colors?.[i], PAL[i % PAL.length]) : col); let out = '';
+        if (items.length > top) { note(L, T('{k} petit(s) graphique(s) non dessiné(s) : {m} au plus (réglable dans le style).', {k: items.length - top, m: top})); inLegend(L, c, '{l} : {n} non dessiné(s)', items.length - top); items.length = top; }
+        const under = items.reduce((s, o) => s + o.vals.filter(v => v < 0).length, 0); if (under) { note(L, T('{k} valeur(s) négative(s) : ces petits graphiques ne montrent que le positif.', {k: under})); inLegend(L, c, '{l} : {n} non dessiné(s)', under); }
+        const all = maxOf(items.map(o => maxOf(o.vals.filter(Number.isFinite).map(Math.abs)))), axis = kind === 'etoile' ? D.labels.map((_, i) => maxOf(items.map(o => Math.abs(num(o.vals[i], 0))))) : null, colAt = i => (many ? hex(ch.colors?.[i], PAL[i % PAL.length]) : col); let out = '';
         items.sort((a, b) => a.y - b.y).forEach(o => {
-            const mx = ch.own ? Math.max(1e-9, ...o.vals.filter(Number.isFinite).map(Math.abs)) : all, n = o.vals.length, w = kind === 'etoile' ? sz : Math.max(sz, n * 4), h = sz, x0 = o.x - w / 2, y0 = o.y - h / 2, v01 = v => (Number.isFinite(v) ? Math.max(0, v) / mx : 0);
+            const mx = ch.own ? maxOf(o.vals.filter(Number.isFinite).map(Math.abs)) : all, n = o.vals.length, w = kind === 'etoile' ? sz : Math.max(sz, n * 4), h = sz, x0 = o.x - w / 2, y0 = o.y - h / 2, v01 = v => (Number.isFinite(v) ? Math.max(0, v) / mx : 0);
             let s = `<title>${esc((o.name ? o.name + ' — ' : '') + o.vals.map((v, i) => `${D.labels[i]} : ${Number.isFinite(v) ? fr(v) : '?'}`).join(' ; '))}</title>`;
             if (kind === 'etoile') { const m = Math.max(3, n), R = sz / 2, at = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / m; return [o.x + Math.cos(a) * r, o.y + Math.sin(a) * r]; };
                 s += `<circle cx="${f1(o.x)}" cy="${f1(o.y)}" r="${f1(R)}" fill="${esc(bg)}" fill-opacity=".8" stroke="${esc(ink)}" stroke-width=".6"/>`; const P = Array.from({length: m}, (_, i) => at(i, Math.max(.06, i < n && Number.isFinite(o.vals[i]) ? Math.max(0, o.vals[i]) / axis[i] : 0) * R));
@@ -361,8 +370,8 @@
     }
     function paintMove(t) { if (!t?.el) return; t.el.classList.toggle('cst-moving', moveOn && !t.ro); t.el.querySelectorAll('[data-cl-lab]').forEach(x => { if (moveOn && !t.ro) x.setAttribute('tabindex', '0'); else x.removeAttribute('tabindex'); }); paintColors(t); }
 
-    /** le bandeau sur la carte : ce que les limites ont laissé de côté */
-    function showNotes(t) { const m = t?.el?.querySelector('[data-cl-map]'), l = takeNotes(t?.live?.() || t?.spec?.()); if (!m) return; m.querySelector('[data-cst-note]')?.remove(); if (!l.length) return; const d = document.createElement('div'); d.className = 'cst-note'; d.setAttribute('data-cst-note', ''); d.setAttribute('role', 'status'); d.textContent = '⚠ ' + l.join(' · '); m.appendChild(d); }
+    /** la ligne sous la carte : ce que les limites ont laissé de côté (sous, pour ne cacher ni l'échelle ni les sources) */
+    function showNotes(t) { const m = t?.el?.querySelector('[data-cl-map]'), l = takeNotes(t?.live?.() || t?.spec?.()); if (!m) return; let d = t.el.querySelector('[data-cst-note]'); if (!l.length) { d?.remove(); return; } if (!d) { d = document.createElement('p'); d.className = 'cst-note'; d.setAttribute('data-cst-note', ''); d.setAttribute('role', 'status'); m.after(d); } const x = '⚠ ' + l.join(' · '); if (d.textContent !== x) d.textContent = x; }
 
     function install() {
         const CL = C(); if (install.done) return true; if (!CL?.addHook || !CL.hooks?.layer) return false; install.done = true;

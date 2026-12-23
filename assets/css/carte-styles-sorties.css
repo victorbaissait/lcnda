@@ -74,6 +74,11 @@ dialog.clo-dlg.cso-dlg { width: min(1240px, calc(100vw - 24px)); }
     .cso-prev { position: static; }
     .cso-bar output { min-width: 0; flex: 1 1 100%; }
 }
-/* ⚠ ce que les limites de dessin ont laissé de côté */
-.cst-note { position: absolute; left: 8px; right: 8px; bottom: 8px; width: fit-content; max-width: calc(100% - 16px); padding: 5px 9px; font-size: 12px; line-height: 1.35; color: #111; background: #ffe9a8; border: 1.5px solid #080808; pointer-events: none; overflow-wrap: anywhere; max-height: 40%; overflow: auto; }
+/* ⚠ ce que les limites de dessin ont laissé de côté : sous la carte, pour ne cacher ni l'échelle ni les sources */
+.cst-note { margin: 10px 0 0; padding: 6px 9px; max-width: 100%; box-sizing: border-box; font-size: 12px; line-height: 1.4; color: #111; background: #ffe9a8; border: 1.5px solid #080808; overflow-wrap: anywhere; max-height: 7.5em; overflow: auto; }
 .cso-outs { position: sticky; bottom: 0; z-index: 2; background: var(--white, #fff); padding: 6px 0; }
+/* ⚙️ Réglages avancés ▸ : une seule flèche, qui tourne */
+summary:has(> .cso-arr) { list-style: none; cursor: pointer; margin: 4px 0; }
+summary:has(> .cso-arr)::-webkit-details-marker { display: none; }
+.cso-arr { display: inline-block; }
+details[open] > summary > .cso-arr { transform: rotate(90deg); }

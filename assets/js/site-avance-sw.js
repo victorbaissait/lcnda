@@ -21,7 +21,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(caches.open(CACHE).then(function (c) {
         return c.match(r, {ignoreSearch: true}).then(function (hit) {
             if (hit) return hit;
-            return fetch(r).then(function (res) { if (res && res.ok && res.type === 'basic') c.put(r, res.clone()); return res; })
+            return fetch(r).then(function (res) { if (res && res.status === 200 && res.type === 'basic') c.put(r, res.clone()).catch(function () { /* disque plein : la page s'affiche quand même */ }); return res; }) // 206 (morceau de vidéo) : jamais gardé
                 .catch(function () { return r.mode === 'navigate' ? c.match('./') : Response.error(); });
         });
     }));

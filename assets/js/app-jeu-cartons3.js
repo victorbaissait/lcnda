@@ -54,7 +54,7 @@
             tip: 'Ton reflet fait les mêmes pas que toi, en miroir : quand tu vas à gauche, il va à droite.'},
     };
     const MECH_ORDER = ['chrono', 'fusion', 'tapis', 'tourniquet', 'fragile', 'fuite', 'gardien', 'reflet'];
-    const TOTAL_TXT = '5 252'; // le nombre de niveaux de la partie 3 (le fichier des niveaux est chargé à la demande)
+    const TOTAL_TXT = '5 492'; // le nombre de niveaux de la partie 3 (le fichier des niveaux est chargé à la demande)
 
     /* ═════════ les chapitres et les niveaux ═════════ */
     const chapters = () => (E()?.CHAPTERS || []).map(c => ({...c, title: i18n(c.name, CTX)}));
@@ -259,7 +259,7 @@
     /* ═════════ les listes : parties, chapitres, pages, niveaux, accueil ═════════ */
     function partsHtml(opts) {
         const b = (k, txt, on, attr) => `<button type="button" class="${on ? 'is-active' : ''}" ${attr} aria-pressed="${on}">${esc(txt)}</button>`;
-        return `<div class="jdf-lvls c3-parts" role="group" aria-label="${esc(i18n('Les parties'))}">${b(1, i18n('Partie 1 · {n}', {n: '560'}), false, opts.onPart1 ? 'data-c3-part1' : 'disabled')}${b(2, i18n('Partie 2 · {n}', {n: '6 019'}), false, opts.onPart2 ? 'data-c3-part2' : 'disabled')}${b(3, i18n('Partie 3 · {n}', {n: TOTAL_TXT}), true, 'data-c3-part3')}</div>`;
+        return `<div class="jdf-lvls c3-parts" role="group" aria-label="${esc(i18n('Les parties'))}">${b(1, i18n('Partie 1 · {n}', {n: '560'}), false, opts.onPart1 ? 'data-c3-part1' : 'disabled')}${b(2, i18n('Partie 2 · {n}', {n: '6 348'}), false, opts.onPart2 ? 'data-c3-part2' : 'disabled')}${b(3, i18n('Partie 3 · {n}', {n: TOTAL_TXT}), true, 'data-c3-part3')}</div>`;
     }
     function chaptersHtml(view, solved = () => false) {
         return `<p class="jf-lab jf-small">${esc(i18n('Les chapitres'))}</p><div class="jdf-lvls c2-chs c3-chs" role="group" aria-label="${esc(i18n('Les chapitres'))}">${chapters().map(c => {
@@ -305,7 +305,7 @@
      */
     function mount(host, g, api, opts = {}) {
         const Pl = P(); if (!Pl || !E()) return;
-        const cu = opts.custom || null; // 🛠 un niveau de l'atelier : pas besoin des 5 252 salles
+        const cu = opts.custom || null; // 🛠 un niveau de l'atelier : pas besoin des 5 492 salles
         if (cu) { CUSTOM.set(cu.lv.id, cu.lv); statics.delete(cu.lv.id); g.p3home = false; }
         if (!cu && !loaded()) {
             host.innerHTML = `<p class="goose-status jf-big c2-loading" role="status">⏳ ${esc(i18n('On prépare les réserves en mouvement…'))}</p>`;

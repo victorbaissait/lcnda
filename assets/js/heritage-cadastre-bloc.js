@@ -185,12 +185,12 @@
     const write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
     const readHand = () => Object.fromEntries(Object.entries(isObj(read(HAND)) ? read(HAND) : {}).filter(([k, c]) => Number(k) > 0 && hex(c)));
     const readAll = pid => { const fiche = cleanFiche(read(ficheKey(pid))); return {style: fiche.style || cleanStyle(read(KEY)), fiche, hand: readHand()}; };
-    const offline = () => C().RO() || navigator.onLine === false; // RO : invité, consultation, base en lecture seule
+    const offline = () => C().GUEST() || navigator.onLine === false; // un invité, la consultation : comme sans Internet
     const attrOf = id => ext.fondsLibres?.attributionOf?.(id);
 
     let plans = null; // les plans anciens calés de l'app
     const loadPlans = () => (plans ||= A().api('old_maps').then(r => (r.maps || []).filter(m => m.filename && Array.isArray(m.transform) && Number(m.img_w) > 0 && Number(m.img_h) > 0)).catch(() => { plans = null; return []; }));
-    const geoms = new Map(); // fiche → Promise des parcelles avec leur contour
+    const geoms = new Map(), seenAt = new Map(); // fiche → Promise des parcelles avec leur contour ; et la liste pour laquelle ils ont été lus
     const load = pid => { if (!geoms.has(pid)) geoms.set(pid, A().api('cadastre_for', {kind: 'person', id: pid, with_geom: 1}).then(r => r.items || []).catch(e => { geoms.delete(pid); throw e; })); return geoms.get(pid); };
     document.addEventListener('lcnda:cadastre-changed', () => geoms.clear());
     document.addEventListener('lcnda:oldmap-saved', () => { plans = null; });
@@ -259,7 +259,8 @@
     const title0 = items => (items.every(it => it.mine?.primary || /propri|usufr|héritier/i.test(it.mine?.role || '')) ? '🗺 Propriétaire de…' : '🗺 Parcelles du cadastre');
     /** pour ext.personBlocks.parcels : {title, count, body} */
     function html(detail) {
-        const pid = Number(detail.person.id), items = detail.heritage.parcels, set = readAll(pid);
+        const pid = Number(detail.person.id), items = detail.heritage.parcels, set = readAll(pid), now = items.map(p => `${p.id} ${p.updated_at}`).join();
+        if (seenAt.get(pid) !== now) { seenAt.set(pid, now); geoms.delete(pid); } // la liste a changé (un autre onglet, un autre appareil) : les contours sont relus
         return {title: set.style.title ? `🗺 ${set.style.title}` : title0(items), count: pick(items, set.style, set.fiche).length, body: bodyHtml(pid, items, set)};
     }
 
@@ -340,7 +341,8 @@
         if (b.matches('[data-cadb-set]')) { if (!RO) ext.cadastreBlocReglages?.open(Number(root.dataset.cadb)); return; }
         if (b.matches('[data-cadb-print]')) { b.disabled = true; run(() => print(root))().finally(() => { b.disabled = false; }); return; }
         UI().menuAt(b, [{icon: '⤓', label: T('Garder l’image de cette carte'), run: run(() => saveImage(fig))},
-            ...(RO ? [] : [{icon: '🗺', label: T('Ouvrir sur la grande Carte'), run: run(() => toMap(fig))}, {icon: '📐', label: T('Améliorer dans l’atelier de mise en page'), run: run(() => toLayout(fig))}, {icon: '⚙️', label: T('Cartes et couleurs…'), run: () => ext.cadastreBlocReglages?.open(Number(root.dataset.cadb))}])], {title: fig.querySelector('.cadb-name')?.textContent || T('Cette carte')});
+            ...(C().GUEST() ? [] : [{icon: '🗺', label: T('Ouvrir sur la grande Carte'), run: run(() => toMap(fig))}]),
+            ...(RO ? [] : [{icon: '📐', label: T('Améliorer dans l’atelier de mise en page'), run: run(() => toLayout(fig))}, {icon: '⚙️', label: T('Cartes et couleurs…'), run: () => ext.cadastreBlocReglages?.open(Number(root.dataset.cadb))}])], {title: fig.querySelector('.cadb-name')?.textContent || T('Cette carte')});
     });
 
     ext.cadastreBloc = {...core, KEY, HAND, ficheKey, read, write, readAll, load, loadPlans, html, paint, fill, redraw, standalone, saveImage, print, title0, bgName};

@@ -166,7 +166,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/icone-app.css?v=1"><!-- 🎨 Icône de l’app (app-icone-app.js) -->
     <link rel="stylesheet" href="assets/css/barres.css?v=6"><!-- ⚙ barres d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/menus.css?v=2"><!-- ⚙ menus d’actions à la carte -->
-    <link rel="stylesheet" href="assets/css/reorder-search.css?v=1"><!-- 🔍 chercher dans les listes à ranger -->
+    <link rel="stylesheet" href="assets/css/reorder-search.css?v=3"><!-- 🔍 chercher dans les listes à ranger -->
     <link rel="stylesheet" href="assets/css/aller-vers.css?v=1"><!-- 🔗 « Aller vers… » dans le ⋯ des listes -->
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=4">
     <link rel="stylesheet" href="assets/css/carres.css?v=2"><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut -->
@@ -337,10 +337,10 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/carte-libre-sig.css?v=4">
     <link rel="stylesheet" href="assets/css/carte-libre-qgis2.css?v=1">
     <link rel="stylesheet" href="assets/css/carte-libre-qgis3.css?v=2">
-    <link rel="stylesheet" href="assets/css/carte-styles-sorties.css?v=1"><!-- 🎨 Carte à dessiner : styles avancés, pages, atlas, projets QGIS, projections (heritage-carte-styles*.js, heritage-carte-sorties*.js) -->
+    <link rel="stylesheet" href="assets/css/carte-styles-sorties.css?v=2"><!-- 🎨 Carte à dessiner : styles avancés, pages, atlas, projets QGIS, projections (heritage-carte-styles*.js, heritage-carte-sorties*.js) -->
     <link rel="stylesheet" href="assets/css/carte-donnees-dessin.css?v=1">
     <link rel="stylesheet" href="assets/css/carte-calculs.css?v=2"><!-- 🖌 Carte à dessiner : calculs, modeleur, 3D, terrain (heritage-carte-calculs*.js, heritage-carte-temps3d*.js) -->
-    <link rel="stylesheet" href="assets/css/cartes-separees.css?v=2"><!-- 🗂 Cartes séparées : onglets, tableur, toutes les données (heritage-cartes-separees-ui.js) -->
+    <link rel="stylesheet" href="assets/css/cartes-separees.css?v=3"><!-- 🗂 Cartes séparées : onglets, tableur, toutes les données (heritage-cartes-separees-ui.js) -->
     <link rel="stylesheet" href="assets/css/lieux-precision.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-perso.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-nouvelles.css?v=3">
@@ -1423,7 +1423,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=16" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=828" defer></script>
+<script src="assets/js/app.js?v=829" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=18" defer></script>
 <script src="assets/js/app-visibilite.js?v=3" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1439,7 +1439,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=2" defer></script>
 <script src="assets/js/app-media-picker.js?v=5" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=56" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-a-la-demande.js?v=58" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=48" defer></script>
 <script src="assets/js/app-chronologie.js?v=23" defer></script>
 <script src="assets/js/app-comparaison.js?v=16" defer></script>
@@ -1542,7 +1542,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-versions.js?v=6" defer></script>
 <script src="assets/js/app-formats.js?v=1" defer></script>
 <script src="assets/js/app-pages.js?v=25" defer></script>
-<script src="assets/js/app-barres.js?v=9" defer></script><!-- ⚙ barres d’actions à la carte : « ⚙ Réorganiser cette barre… », une ligne, le reste dans ⋯ -->
+<script src="assets/js/app-barres.js?v=10" defer></script><!-- ⚙ barres d’actions à la carte : « ⚙ Réorganiser cette barre… », une ligne, le reste dans ⋯ -->
 <script src="assets/js/app-aller-vers.js?v=2" defer></script><!-- 🔗 « Aller vers… » dans le ⋯ des listes : tes raccourcis vers les autres outils et listes -->
 <script src="assets/js/app-access.js?v=27" defer></script>
 <script src="assets/js/app-lecteurs-ecran.js?v=4" defer></script><!-- ♿ lecteurs d’écran et clavier : « Aller au contenu », fenêtres (nom, focus rendu), messages (⌘/Ctrl + ⌥/Alt + M), noms lus des boutons-signes, cartes, dessins, arbres -->
@@ -1602,7 +1602,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=34" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=592" defer></script>
+<script src="assets/js/heritage-more.js?v=593" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -1621,7 +1621,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-personne-plus.js?v=6" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=3" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
-<script src="assets/js/app-reorder-search.js?v=1" defer></script><!-- 🔍 chercher dans les listes à ranger (8 éléments ou plus) -->
+<script src="assets/js/app-reorder-search.js?v=3" defer></script><!-- 🔍 chercher dans les listes à ranger (8 éléments ou plus) -->
 <script src="assets/js/heritage-controle.js?v=17" defer></script>
 <script src="assets/js/heritage-commune-histoire.js?v=2" defer></script>
 <script src="assets/js/heritage-records.js?v=16" defer></script>
@@ -2088,9 +2088,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-site-web-blocs.js?v=14" defer></script>
 <script src="assets/js/heritage-site-web-diagramme.js?v=5" defer></script><!-- 📈 Diagramme en code : Mermaid, Vega-Lite, Graphviz (bibliothèques chargées à la demande, dans une page isolée) -->
 <script src="assets/js/heritage-site-web.js?v=43" defer></script>
-<script src="assets/js/heritage-site-web-avance.js?v=2" defer></script><!-- ✨ site avancé (1re moitié) : grille, blocs avancés, thèmes, clair/sombre, modèles de pages, fil d’Ariane, arbre et frise interactifs, actes, PDF, mur, branches, visionneuse, images légères, verrou des pages -->
+<script src="assets/js/heritage-site-web-avance.js?v=3" defer></script><!-- ✨ site avancé (1re moitié) : grille, blocs avancés, thèmes, clair/sombre, modèles de pages, fil d’Ariane, arbre et frise interactifs, actes, PDF, mur, branches, visionneuse, images légères, verrou des pages -->
 <script src="assets/js/heritage-site-web-v5a.js?v=2" defer></script><!-- 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR -->
-<script src="assets/js/heritage-site-web-avb.js?v=2" defer></script><!-- 🚀 diffusion et qualité : liens, moteurs, langues, hors ligne, visiteurs, auteurs, présentation + télécommande, livre, domaine, ♿ ; 📤 WebDAV/SFTP, journal (lib/website_avance_b.php) -->
+<script src="assets/js/heritage-site-web-avb.js?v=3" defer></script><!-- 🚀 diffusion et qualité : liens, moteurs, langues, hors ligne, visiteurs, auteurs, présentation + télécommande, livre, domaine, ♿ ; 📤 WebDAV/SFTP, journal (lib/website_avance_b.php) -->
 <script src="assets/js/heritage-desk-widgets.js?v=8" defer></script>
 <script src="assets/js/app-signaler.js?v=2" defer></script>
 <script src="assets/js/app-mises-a-jour.js?v=3" defer></script>
@@ -2376,7 +2376,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-carte-v2b.js?v=2" defer></script><!-- 🗺️ Carte : ➶ flux, ▣ carte de situation, 🏷 noms, ⤒ GeoJSON/GPX/KML, 📏 mesurer, ⛰ relief IGN, 🧩 plusieurs feuilles, 📐 atelier (V2b) -->
 <script src="assets/js/heritage-carte-libre-v2b.js?v=4" defer></script><!-- 🖌 Cartes à dessiner : 🌐 WMS/XYZ, 🔗 tableau joint, ⊕ regroupement, ◔ camemberts, 📖 carte-récit (V2b) -->
 <script src="assets/js/heritage-carte-libre-qgis3.js?v=5" defer></script><!-- 🖌 Carte à dessiner, vague « façon QGIS 3 » : opérations entre deux calques, pentes et orientation, ensoleillement et ombre, surface à partir de points chiffrés, choix de la projection (globe), emporter sur le téléphone (PDF géolocalisé, MBTiles), grille régulière -->
-<script src="assets/js/heritage-carte-styles.js?v=1" defer></script><!-- 🎨 Carte à dessiner : classes Jenks, bivarié, densité, hachures, style d’après les données, noms à la main, effets, 2.5D, barres par lieu -->
+<script src="assets/js/heritage-carte-styles.js?v=2" defer></script><!-- 🎨 Carte à dessiner : classes Jenks, bivarié, densité, hachures, style d’après les données, noms à la main, effets, 2.5D, barres par lieu -->
 <script src="assets/js/heritage-carte-sorties.js?v=1" defer></script><!-- 🗞 Carte à dessiner : pages, atlas, PDF vectoriel, projets QGIS, projections à soi : les entrées seulement, le reste vient à la demande (app-a-la-demande.js « carteSorties ») -->
 <script src="assets/js/heritage-carte-donnees.js?v=1" defer></script><!-- 🖌 Carte à dessiner : 📂 formats en plus, 🌐 flux, 🧮 calculatrice, 🔎 SQL, 📝 formulaires, 🧬 relations, ✏️ dessin de précision, 🩺 vérifier, 🗺️ calage (le reste à la demande : groupe carteDonnees) -->
 <script src="assets/js/heritage-carte-calculs.js?v=1" defer></script><!-- 🖌 Carte à dessiner : 🧮 calculs avancés, ⏱️ temps au jour près, 🏔️ 3D, 📍 terrain : les entrées seulement, le reste vient à la demande (app-a-la-demande.js) -->

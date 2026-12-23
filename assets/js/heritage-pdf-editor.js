@@ -460,8 +460,9 @@
             if (!st.sources.length) return toast(i18n('Ajoute d’abord un PDF ou une image.'), 'error');
             st.name = nameIn.value.trim() || st.name || 'PDF';
             let thumb = ''; try { if (st.pages[0]) thumb = (await thumbOf(st.pages[0])).toDataURL('image/jpeg', .7); } catch (_) {}
+            const mark = st.dirty = st.dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
             const r = await post('pdf_project_write', {op: 'save', id: st.id || 0, name: st.name, project: projectData(), thumb});
-            st.id = (r.result || r).id; st.dirty = false; nameIn.value = st.name;
+            st.id = (r.result || r).id; if (st.dirty === mark) { st.dirty = false; nameIn.value = st.name; }
             window.LCNDA_UI?.savedStatus ? toast(`💾 ${i18n('Projet « {name} » enregistré.', {name: st.name})}`, 'success') : toast(i18n('Projet enregistré.'), 'success');
         }
 

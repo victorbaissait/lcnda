@@ -4,10 +4,11 @@
  *  API : window.LCNDA_EXT.carteDonneesCore = {
  *    — Flux (fonction 10)   n = nœud de carteFormats.parseXML : {name, attrs, children, text}
  *    readCaps(n) → {kind: 'wfs', version, url, title, layers: [{name, title, json: format|''}]} | {kind: 'wmts', title, layers: [{name, title, template, minzoom, maxzoom, image}], skipped}
- *    capsUrl(adresse, 'wfs'|'wmts') ; wfsUrl(caps, couche, {bbox, count, json}) ; fixAxis(fc, bbox) → fc (lat/lon remis dans l'ordre si besoin)
+ *    capsUrl(adresse, 'wfs'|'wmts') ; getUrl(caps, adresse tapée) → où demander les formes ; wfsUrl(caps, couche, {bbox, count, json}) ; fixAxis(fc, bbox) → fc (lat/lon remis dans l'ordre si besoin)
  *    readTileJson(objet, adresse) → {template, minzoom, maxzoom, layers: [noms], attribution} ; tilesOf(bbox, zoom, max) ; pickZoom(bbox, {min, max, tiles}) ; fillTile(modele, {z, x, y})
  *    dropOutside(fc, tuile) : les points de la marge d'une tuile (ils sont aussi dans la voisine)
- *    — Question (12)   sqlNames(calques) → [{id, name}] (noms uniques) ; usedNames(sql, noms) → ids ; rowsToFC(colonnes, lignes) → {fc, geom: 'geom'|'lonlat'|''} ; stamp(fc) → empreinte
+ *    — Question (12)   sqlNames(calques, noms gardés) → [{id, name}] (noms uniques) ; usedNames(sql, noms) → ids ; rowsToFC(colonnes, lignes) → {fc, geom: 'geom'|'lonlat'|''} ; stamp(fc) → empreinte ;
+ *                      sqlTodo(empreintes gardées, empreintes d'à présent) → 'wait' (un calque pas encore lu : '') | 'same' | 'run' ; sqlLoop(calques, id, ids lus) → l'id qui ferme la boucle, ou ''
  *    — Formulaire (13)  L.form = {fields: [{key, label, type, required, def, min, max, choices: []}]}   types : FIELD_TYPES ; min / max d'une année : nombre ou 'auj'
  *    blankOf(form) → propriétés ; checkForm(form, props) → {props (valeurs mises en forme), errors: [{key, message}]} ; auditForm(form, features) → [{i, errors}]
  *    formFrom(features) → un formulaire deviné
@@ -32,11 +33,18 @@
     const attr = (n, name) => { for (const [k, v] of Object.entries(n?.attrs || {})) if (k.replace(/^.*:/, '') === name) return String(v); return ''; };
     const httpOk = u => /^https?:\/\/[^\s<>"'\\]+$/i.test(String(u || ''));
     /** l'adresse d'un service + ses paramètres (ceux déjà écrits, sans tenir compte des majuscules, sont remplacés) */
+    const dec = s => { try { return decodeURIComponent(s); } catch (_) { return s; } }; // un « % » mal écrit dans une adresse ne casse rien
     function withParams(url, params) {
-        const [base, q = ''] = String(url).split('#')[0].split('?'), keep = q.split('&').filter(x => x && !Object.keys(params).some(k => k.toLowerCase() === decodeURIComponent(x.split('=')[0]).toLowerCase()));
+        const [base, q = ''] = String(url).split('#')[0].split('?'), keep = q.split('&').filter(x => x && !Object.keys(params).some(k => k.toLowerCase() === dec(x.split('=')[0]).toLowerCase()));
         return base + '?' + [...keep, ...Object.entries(params).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${k}=${encodeURIComponent(v).replace(/%2C/g, ',').replace(/%3A/g, ':').replace(/%2F/g, '/')}`)].join('&');
     }
     const capsUrl = (url, kind) => (/\.xml(\?|$)/i.test(url) ? url : withParams(url.replace(/([?&])(typenames?|bbox|count|maxfeatures|outputformat|srsname|layer|tilematrix|tilerow|tilecol|tilematrixset|format|style)=[^&]*/gi, '$1').replace(/&+/g, '&').replace(/\?&/, '?').replace(/[?&]$/, ''), kind === 'wmts' ? {SERVICE: 'WMTS', REQUEST: 'GetCapabilities', VERSION: '1.0.0'} : {SERVICE: 'WFS', REQUEST: 'GetCapabilities'}));
+    /** où demander les formes : l'adresse annoncée par le service si elle est sur le même site (ou si l'on a donné un fichier .xml) ; sinon celle tapée, avec ses paramètres à elle (map=…) */
+    function getUrl(caps, typed) {
+        const at = u => { try { return new URL(u); } catch (_) { return null; } }, a = at(caps.url), t = at(typed); if (a && (!t || /\.xml(\?|$)/i.test(typed))) return caps.url;
+        if (a && a.host === t.host) return t.protocol === 'https:' ? caps.url.replace(/^http:/i, 'https:') : caps.url;
+        return withParams(capsUrl(typed, 'wfs'), {SERVICE: '', REQUEST: '', VERSION: ''}).replace(/\?$/, '');
+    }
     const Z0 = 559082264.0287178; // échelle du zoom 0 (tuiles de 256, pixel de 0,28 mm)
     function readCaps(n) {
         const top = ln(n);
@@ -94,7 +102,7 @@
         if ((x1 - x0 + 1) * (y1 - y0 + 1) > max) return null; const o = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) o.push({z, x, y}); return o;
     }
     function pickZoom(b, {min = 0, max = 14, tiles = 16} = {}) { for (let z = Math.min(max, 20); z > min; z--) if (tilesOf(b, z, tiles)) return z; return min; }
-    const fillTile = (tpl, t) => tpl.replace(/\{z\}/g, t.z).replace(/\{x\}/g, t.x).replace(/\{y\}/g, t.y).replace(/\{-y\}/g, 2 ** t.z - 1 - t.y);
+    const fillTile = (tpl, t) => tpl.replace(/\{z\}/g, t.z).replace(/\{x\}/g, t.x).replace(/\{y\}/g, t.y).replace(/\{-y\}/g, 2 ** t.z - 1 - t.y).replace(/\{s\}/g, 'a').replace(/\{r\}/g, '');
     const dropOutside = (fc, t) => { const b = tileBox(t); return {...fc, features: fc.features.filter(f => f.geometry?.type !== 'Point' || (f.geometry.coordinates[0] >= b[0] && f.geometry.coordinates[0] < b[2] && f.geometry.coordinates[1] >= b[1] && f.geometry.coordinates[1] < b[3]))}; };
     const abs = (u, base) => { try { return decodeURI(new URL(u, base).href).replace(/ /g, '%20'); } catch (_) { return ''; } };
     /** TileJSON, ou un style (Mapbox GL / MapLibre) qui a une source vectorielle : {next} = une autre adresse à lire d'abord */
@@ -102,11 +110,12 @@
         if (!j || typeof j !== 'object') throw new Error(T('Description de tuiles illisible.'));
         if (j.sources && typeof j.sources === 'object') { const s = Object.values(j.sources).find(x => x?.type === 'vector'); if (!s) throw new Error(T('Ce style n’a pas de tuiles vectorielles.')); if (s.url && !s.tiles) return {next: abs(s.url, base)}; j = s; }
         const tpl = Array.isArray(j.tiles) ? abs(String(j.tiles[0] || ''), base) : ''; if (!httpOk(tpl) || !/\{z\}/.test(tpl) || !/\{x\}/.test(tpl)) throw new Error(T('Description de tuiles illisible.'));
-        return {template: tpl, minzoom: Number(j.minzoom) || 0, maxzoom: Number.isFinite(+j.maxzoom) && j.maxzoom != null ? Number(j.maxzoom) : 14, layers: (Array.isArray(j.vector_layers) ? j.vector_layers : []).map(l => String(l?.id || '')).filter(Boolean).slice(0, 300), attribution: String(j.attribution || '').replace(/<[^>]*>/g, '').slice(0, 200)};
+        return {template: tpl, minzoom: Math.min(30, Math.max(0, Number(j.minzoom) || 0)), maxzoom: Number.isFinite(+j.maxzoom) && j.maxzoom != null ? Number(j.maxzoom) : 14, layers: (Array.isArray(j.vector_layers) ? j.vector_layers : []).map(l => String(l?.id || '')).filter(Boolean).slice(0, 300), attribution: String(j.attribution || '').replace(/<[^>]*>/g, '').slice(0, 200)};
     }
 
     /* ═════════ question SQL ═════════ */
-    function sqlNames(layers) { const used = new Set(); return layers.map((L, i) => { let b = String(L.name || '').replace(/["[\]`;\0]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) || T('Calque {n}', {n: i + 1}); if (/^sqlite_/i.test(b)) b = 'c_' + b; let n = b, k = 2; while (used.has(n.toLowerCase())) n = `${b} ${k++}`; used.add(n.toLowerCase()); return {id: L.id, name: n}; }); }
+    /** kept : les noms qu'une question gardée utilise déjà ({id: nom}) : un calque renommé depuis garde ce nom-là pour elle */
+    function sqlNames(layers, kept = null) { const old = id => { const n = kept && Object.hasOwn(kept, id) ? kept[id] : ''; return typeof n === 'string' && !/["\0]/.test(n) ? n.slice(0, 60) : ''; }, used = new Set(layers.map(L => old(L.id).toLowerCase()).filter(Boolean)); return layers.map((L, i) => { if (old(L.id)) return {id: L.id, name: old(L.id)}; let b = String(L.name || '').replace(/["[\]`;\0]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) || T('Calque {n}', {n: i + 1}); if (/^sqlite_/i.test(b)) b = 'c_' + b; let n = b, k = 2; while (used.has(n.toLowerCase())) n = `${b} ${k++}`; used.add(n.toLowerCase()); return {id: L.id, name: n}; }); }
     const usedNames = (sql, names) => { const s = String(sql).toLowerCase(); return names.filter(n => s.includes(n.name.toLowerCase())).map(n => n.id); };
     const asGeom = v => { if (typeof v !== 'string' || v[0] !== '{') return null; try { const g = JSON.parse(v); return /^(Multi)?(Point|LineString|Polygon)$/.test(g?.type) && Array.isArray(g.coordinates) ? {type: g.type, coordinates: g.coordinates} : null; } catch (_) { return null; } };
     function rowsToFC(cols, rows) {
@@ -117,6 +126,13 @@
             const g = gi != null ? asGeom(r[gi]) : r[xi] != null && r[yi] != null && Math.abs(r[xi]) <= 180 && Math.abs(r[yi]) <= 90 ? {type: 'Point', coordinates: [+r[xi], +r[yi]]} : null; if (!g) continue;
             const p = {}; names.forEach((n, i) => { if (i !== gi && i !== xi && i !== yi && !asGeom(r[i])) p[n] = r[i]; }); F.push({type: 'Feature', geometry: g, properties: p}); }
         return {fc: FC(F), geom: kind, names};
+    }
+    const sqlTodo = (kept, now) => { const ids = Object.keys(kept || {}); return ids.some(k => now[k] === '') ? 'wait' : ids.every(k => now[k] === kept[k]) ? 'same' : 'run'; };
+    /** une couche calculée qui en lit une autre, qui la lit : elles se referaient sans fin */
+    function sqlLoop(layers, id, reads) {
+        const by = new Map(layers.map(L => [L.id, L.meta?.sql?.auto ? Object.keys(L.meta.sql.inputs || {}) : []])), seen = new Set();
+        const back = k => { if (k === id) return true; if (seen.has(k)) return false; seen.add(k); return (by.get(k) || []).some(back); };
+        return id ? reads.find(back) || '' : '';
     }
     const mem = new WeakMap();
     function stamp(fc) { if (!fc) return '0'; let h = mem.get(fc); if (h) return h; const s = JSON.stringify(fc.features || []); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31 + c) | 0; } h = `${s.length}.${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`; mem.set(fc, h); return h; }
@@ -164,7 +180,7 @@
         return {parents: P.size, linked, orphans, max: Math.max(0, ...P.values())};
     }
 
-    const api = {readCaps, capsUrl, wfsUrl, fixAxis, withParams, readTileJson, tilesOf, tileBox, pickZoom, fillTile, dropOutside, httpOk, sqlNames, usedNames, rowsToFC, stamp, FIELD_TYPES, blankOf, checkForm, auditForm, formFrom, relKey, childrenOf, parentsOf, relStats};
+    const api = {readCaps, capsUrl, getUrl, sqlTodo, sqlLoop, wfsUrl, fixAxis, withParams, readTileJson, tilesOf, tileBox, pickZoom, fillTile, dropOutside, httpOk, sqlNames, usedNames, rowsToFC, stamp, FIELD_TYPES, blankOf, checkForm, auditForm, formFrom, relKey, childrenOf, parentsOf, relStats};
     ext.carteDonneesCore = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

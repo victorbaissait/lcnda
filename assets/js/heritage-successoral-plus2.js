@@ -321,7 +321,7 @@
                 const chk = () => { warn.hidden = !num.value.trim() || C().recNumOk(num.value); }; num.addEventListener('input', chk); chk();
                 d.querySelector('[data-sp2-ar-today]').addEventListener('click', () => { f.ar_date.value = today(); });
                 d.querySelector('[data-sp2-track]')?.addEventListener('click', () => { const u = C().trackUrl(set.rec_url, num.value); if (!u) return toast(i18n('Tape d’abord le numéro.'), 'error'); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove(); });
-                d.querySelector('[data-sp2-copynum]')?.addEventListener('click', () => { navigator.clipboard?.writeText(num.value.trim()).then(() => toast(i18n('Numéro copié'))).catch(() => {}); });
+                d.querySelector('[data-sp2-copynum]')?.addEventListener('click', () => { window.LCNDA_UI?.colors?.copyText?.(num.value.trim()).then(ok => (ok ? toast(i18n('Numéro copié')) : toast(i18n('Copie impossible dans ce navigateur.'), 'error'))); });
             },
             onSubmit: async f => {
                 const body = {op: 'p2_rec_set', courrier_id: kid, kind: f.querySelector('[name=kind]:checked')?.value ?? '', num: f.num.value.trim(), date_envoi: f.date_envoi.value, ar_date: f.ar_date.value, days: Number(f.days.value) || null, reponse_le: f.reponse_le.value, state: f.state.value};

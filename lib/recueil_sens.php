@@ -70,7 +70,7 @@ function recueil_sens(PDO $pdo, array $rids): array
     foreach ($byYear as $y => $k) { $deaths[$y] = ($k['deces'] ?? 0) + ($k['sepulture'] ?? 0); }
     $vals = array_values(array_filter($deaths)); sort($vals);
     if (count($vals) >= 3) {
-        $med = $vals[intdiv(count($vals), 2)];
+        $n = count($vals); $med = $n % 2 ? $vals[intdiv($n, 2)] : ($vals[$n / 2 - 1] + $vals[$n / 2]) / 2; // la même médiane que lib/atelier_registre.php
         foreach ($deaths as $y => $n) { if ($n >= 5 && $med > 0 && $n >= 2 * $med) { $notes[] = ['type' => 'deaths', 'year' => $y, 'n' => $n, 'median' => $med]; } }
     }
     foreach ($gaps as $g) { $notes[] = ['type' => 'gap', 'from' => $g[0], 'to' => $g[1]]; }

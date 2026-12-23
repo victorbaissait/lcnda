@@ -113,28 +113,13 @@ function aia_hidden(PDO $pdo): array
 }
 function aia_is_hidden(PDO $pdo, int $id): bool { return isset(aia_hidden($pdo)[$id]); }
 
-/** retire des textes les noms des personnes cachées (« Lucie DURAND » → « personne vivante ») */
+/** retire des textes les noms des personnes cachées (« Lucie DURAND » → « personne vivante »), toutes les écritures : 2e prénom, particule, sans accents… (lib/noms_caches.php) */
 function aia_scrub(PDO $pdo, string $text): string
 {
-    static $re = null;
-    if ($re === null) {
-        $re = [];
-        $ids = array_keys(aia_hidden($pdo));
-        $names = [];
-        foreach (array_chunk($ids, 500) as $chunk) {
-            $s = $pdo->query('SELECT first_name, last_name FROM persons WHERE id IN (' . implode(',', array_map('intval', $chunk)) . ')');
-            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) {
-                $first = trim((string) $p['first_name']); $last = trim((string) $p['last_name']);
-                if ($first === '' || $last === '') { continue; }
-                $f1 = (string) (preg_split('/[\s,]+/u', $first)[0] ?? $first);
-                foreach (array_unique([$first . ' ' . $last, $f1 . ' ' . $last, $last . ' ' . $first, $last . ' ' . $f1]) as $n) { $names[] = preg_quote($n, '/'); }
-            }
-        }
-        usort($names, static fn($a, $b) => strlen($b) <=> strlen($a));
-        foreach (array_chunk(array_unique($names), 300) as $c) { $re[] = '/(?<!\p{L})(?:' . implode('|', array_map(static fn($n) => str_replace('\\ ', '\s+', $n), $c)) . ')(?!\p{L})/iu'; }
-    }
-    foreach ($re as $r) { $text = (string) preg_replace($r, i18n_t('personne vivante'), $text); }
-    return $text;
+    static $names = null;
+    require_once __DIR__ . '/noms_caches.php';
+    $names ??= noms_caches($pdo, aia_hidden($pdo), []);
+    return noms_retirer($text, $names, i18n_t('personne vivante'));
 }
 
 /* ═════════════════════ les fiches, vues par l'assistant ═════════════════════ */

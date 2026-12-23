@@ -280,10 +280,13 @@
     const writable = t => t && t.src === 'folder' && WEXT.includes(String(t.ext || '').toLowerCase()) && !t.missing;
     function writeDialog(ids, o = {}) {
         if (roStop() || !ids.length) return;
-        let ok = [];
+        let ok = [], ran = false;
+        const editToast = () => A().undoToast?.(T('Étiquettes corrigées (dans l’app)'), {undo: async () => { await o.undoEdit(); await refresh(); }});
         dlg({eyebrow: T('🎵 MA MUSIQUE'), title: T('✍️ Écrire les étiquettes dans les fichiers'), submitLabel: T('✍️ Écrire'), wide: true,
             body: `<p class="muted">${esc(T(WHY))}</p><div class="mm-wlist" data-mm-wlist aria-live="polite"><p class="muted">${esc(T('Vérification des fichiers…'))}</p></div><div class="mm-wprog" data-mm-wprog hidden><progress max="1" value="0"></progress> <span></span></div>`,
             onOpen: async d => {
+                // fermée sans rien écrire, après « Corriger » : le ↶ de la correction reste proposé
+                d.addEventListener('close', () => { if (!ran && o.undoEdit) editToast(); });
                 const btn = d.querySelector('[type=submit]'); if (btn) btn.disabled = true;
                 let r; try { r = await post({op: 'write_check', ids}); } catch (e) { d.querySelector('[data-mm-wlist]').innerHTML = `<p class="mm-wno">${esc(e.message)}</p>`; return; }
                 ok = r.items.filter(x => x.ok).map(x => x.id);
@@ -294,8 +297,10 @@
             },
             onSubmit: async form => {
                 if (!ok.length) return false;
-                const list = ok; ok = []; // une seule fois
+                const list = ok; ok = []; ran = true; // une seule fois
                 const d = form.closest('dialog'), pr = d.querySelector('[data-mm-wprog]'), bar = pr.querySelector('progress'), lab = pr.querySelector('span');
+                /** des refus pendant l'écriture : la fenêtre reste ouverte pour les lire, avec « Fermer » seul */
+                const stay = text => { lab.textContent = text; const sb = form.querySelector('[type=submit]'); if (sb) sb.hidden = true; form.querySelectorAll('.modal-actions [data-h-close]').forEach(b => { b.textContent = T('Fermer'); }); return false; };
                 pr.hidden = false; bar.max = list.length; form.querySelectorAll('button').forEach(b => { if (!b.hasAttribute('data-h-close')) b.disabled = true; });
                 const done = [], errs = [];
                 for (const [i, id] of list.entries()) {
@@ -307,14 +312,14 @@
                     bar.value = i + 1;
                 }
                 await refresh();
-                if (errs.length && !done.length) { lab.textContent = T('Aucun fichier modifié.'); if (o.undoEdit) A().undoToast?.(T('Étiquettes corrigées (dans l’app)'), {undo: async () => { await o.undoEdit(); await refresh(); }}); return false; }
+                if (errs.length && !done.length) { if (o.undoEdit) editToast(); return stay(T('Aucun fichier modifié.')); }
                 const msg = (done.length === 1 ? T('Étiquettes écrites dans 1 fichier') : T('Étiquettes écrites dans {n} fichiers', {n: done.length})) + (errs.length ? ' · ' + (errs.length === 1 ? T('1 laissé tel quel') : T('{n} laissés tels quels', {n: errs.length})) : '');
                 A().undoToast?.(msg, {undo: async () => {
                     try { const u = await post({op: 'write_tags_undo', ids: done}); if (u.errors?.length) toast(u.errors[0].error, 'error'); } catch (e) { toast(e.message, 'error'); }
                     if (o.undoEdit) await o.undoEdit();
                     await refresh();
                 }});
-                if (errs.length) { lab.textContent = msg; return false; }
+                if (errs.length) return stay(msg);
             }});
     }
     function lyricsDialog(id) {

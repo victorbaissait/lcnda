@@ -132,7 +132,8 @@
         const changed = () => { dirty = true; try { localStorage.setItem(PREF, JSON.stringify({dur: G.dur, boomerang: G.boomerang, fade: G.fade, loop: G.loop, width: G.width, shape: G.shape, textPos: G.textPos, textColor: G.textColor, font: G.font})); } catch (_) {} preview(); };
         sync(); drawList(); preview();
         const save = async () => { name = ($('[data-gif-name]').value || '').trim() || T('GIF'); let thumb = ''; try { const im = await loadImg(mediaUrl(G.frames[0].filename)); const c = document.createElement('canvas'); c.width = 160; c.height = 120; paint(c.getContext('2d'), 160, 120, im, G); thumb = c.toDataURL('image/jpeg', 0.7); } catch (_) {}
-            const r = await post('tool_doc_write', {op: 'save', id, kind: 'gif', name, data: G, thumb}); id = (r?.result || r).id; dirty = false; toast(T('GIF enregistré.')); };
+            const mark = dirty = dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
+            const r = await post('tool_doc_write', {op: 'save', id, kind: 'gif', name, data: G, thumb}); id = (r?.result || r).id; if (dirty === mark) dirty = false; toast(T('GIF enregistré.')); };
         const mine = async anchor => {
             const docs = (await api('tool_docs', {kind: 'gif'})).docs || [];
             const items = docs.map(d => ({icon: '🎞', label: `${d.name} · ${d.info}`, run: () => openGifSimple({id: d.id, onClose: opts.onClose})}));

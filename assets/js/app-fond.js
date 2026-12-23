@@ -269,7 +269,7 @@
     /* ═════════ ✏️ Mes fonds : le SVG assaini (liste blanche), la liste gardée, le rendu ═════════ */
     const PERSO_KEY = 'genealogie-fonds-perso', PERSO_MAX = 40, SVG_MAX = 16384, OP_MAX = .25, ROTS = [0, 45, 90, 135, 180, 225, 270, 315];
     const SV_N = /^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i, SV_01 = /^(0?\.\d+|0|1|1\.0*)$/, SV_ID = /^[A-Za-z][\w-]{0,30}$/;
-    const SV_TR = /^(\s*(matrix|translate|scale|rotate|skewX|skewY)\(\s*[-\d.eE]+(\s*[,\s]\s*[-\d.eE]+){0,5}\s*\)\s*)+$/;
+    const SV_TR = /^\s*((matrix|translate|scale|rotate|skewX|skewY)\(\s*[-\d.eE]+((\s*,\s*|\s+)[-\d.eE]+){0,5}\s*\)\s*)+$/;
     const SV_COL = /^(none|currentColor|#[0-9a-f]{3}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\(\s*[\d.]+%?\s*(,\s*[\d.]+%?\s*){2,3}\))$/i;
     const SV_PAINT = v => SV_COL.test(v) || /^url\(#[A-Za-z][\w-]{0,30}\)$/.test(v);
     const SV_ATTR = {x: SV_N, y: SV_N, width: SV_N, height: SV_N, cx: SV_N, cy: SV_N, r: SV_N, rx: SV_N, ry: SV_N, x1: SV_N, y1: SV_N, x2: SV_N, y2: SV_N, fx: SV_N, fy: SV_N,

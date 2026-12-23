@@ -359,7 +359,7 @@
     }
     async function play(sound, {loop = false} = {}) {
         if (sound?.kind === 'voice' && sound.file) { const a = new Audio(`media/${encodeURIComponent(sound.file)}`); a.loop = loop; a.play().catch(() => beep()); return {stop: () => a.pause()}; }
-        if (sound?.kind === 'music' && sound.id && ext.musique?.play) { await ext.musique.play([sound.id]); return {stop: () => ext.musiquePlayer?.pause?.()}; }
+        if (sound?.kind === 'music' && sound.id && ext.musique?.play) { try { await ext.musique.play([sound.id]); return {stop: () => ext.musiquePlayer?.pause?.()}; } catch (_) { /* morceau retiré ou illisible : la sonnerie simple, le réveil sonne quand même */ } }
         if (sound?.kind === 'tts') { ext.access?.speak ? ext.access.speak(sound.text || '') : beep(); return {stop: () => ext.access?.stop?.()}; }
         beep(loop ? 6 : 3); const t = loop ? setInterval(() => beep(3), 4000) : 0; return {stop: () => clearInterval(t)};
     }
@@ -433,9 +433,12 @@
         };
         show(); const t = setInterval(show, Math.max(3, Number(v.speed) || 8) * 1000);
         const started = Date.now();
-        const stop = () => { if (Date.now() - started < 1200) return; clearInterval(t); ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(x => window.removeEventListener(x, stop, true)); el.remove(); VE = null; ext.i2aArmVeille?.(); };
-        ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(x => window.addEventListener(x, stop, true));
-        VE = {stop: () => { clearInterval(t); el.remove(); VE = null; }, el};
+        const EV = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'];
+        // (arrêt par l'app aussi : les écouteurs partent avec l'écran, sinon un geste plus tard « arrêterait » l'écran de veille suivant)
+        const end = () => { clearInterval(t); EV.forEach(x => window.removeEventListener(x, stop, true)); el.remove(); if (VE?.el === el) VE = null; };
+        const stop = () => { if (Date.now() - started < 1200) return; end(); ext.i2aArmVeille?.(); };
+        EV.forEach(x => window.addEventListener(x, stop, true));
+        VE = {stop: end, el};
     }
 
     Object.assign(I, {themeDialog, bmDialog, ring, chime, birthdays, veilleStart, veilleStop: () => VE?.stop(), ready: true});

@@ -1747,9 +1747,10 @@ Maquette : `docs/design/petits-outils.html`. Une fenêtre qui **rassemble** les 
 
 ## 🔍 Chercher dans une liste à ranger : `UI.reorderSearch` (app-reorder-search.js, reorder-search.css)
 Toute fenêtre ou page où l’on range, montre ou masque une liste a la même recherche, dès **8 éléments**. Rien à écrire dans l’écran : elle se pose seule au-dessus des listes connues (`RULES`, en tête du fichier).
-- **Une nouvelle liste à ranger** : reprendre une forme connue (`.order-list > .order-row`, `.dashboard-reorder-list > li.dashboard-reorder-row`, `.dgs-plist > li`…), sinon ajouter une ligne à `RULES` (`root`, `row`, et s’il y en a `group` / `head` ou `flat`). À la main : `UI.reorderSearch(liste, {row, group, head, min})` → `.set({q, st})`, `.clear()`, `.active`. Refuser : `data-rs-off`. Un texte de plus à chercher sur une ligne : `data-rs-text`.
-- **Elle cache, c’est tout** (`data-rs-out`) : ne jamais lire ce qui est « visible » pour enregistrer un ordre ; lire toutes les lignes. ↑ ↓ rangent dans l’ordre complet ; glisser est en pause.
-- **États** (Tous / Affichés / Dans ⋯ / Masqués) : lus sur la ligne (choix segmenté, case, classe `is-hidden`…).
-- **Une seule barre de défilement** : la fenêtre (`dialog.rs-win`) ; pas de `max-height` + `overflow` sur la liste dedans.
+- **Une nouvelle liste à ranger** : reprendre une forme connue (`.order-list > .order-row`, `.dashboard-reorder-list > li.dashboard-reorder-row`, `.dgs-plist > li`…), sinon ajouter une ligne à `RULES` (`root`, `row`, et s’il y en a `group` / `head` ou `flat`). À la main : `UI.reorderSearch(liste, {row, group, head, min})` → `.set({q, st})`, `.clear()`, `.active`. Refuser : `data-lrs-off`. Un texte de plus à chercher sur une ligne : `data-lrs-text`.
+- **Elle cache, c’est tout** (`data-lrs-out`) : ne jamais lire ce qui est « visible » pour enregistrer un ordre ; lire toutes les lignes. ↑ ↓ rangent dans l’ordre complet ; glisser est en pause.
+- **États** (Tous / Affichés / Dans ⋯ / Masqués) : lus sur la ligne (choix segmenté, case, classe `is-hidden`…). Un œil porte `data-…-eye` ou une classe en `-eye` ; une poignée ⠿, une classe en `-grip`.
+- **Noms** : tout commence par `lc-rs-` et `data-lrs-`. Pas `rs-` tout court : la barre d’avancement des recueils, le réseau d’une commune et la retouche s’en servent déjà.
+- **Une seule barre de défilement** : la fenêtre (`dialog.lc-rs-win`) ; pas de `max-height` + `overflow` sur la liste dedans.
 - **Noms de « Réorganiser cette barre »** : `data-bar-name="📍 Nom clair"` sur une place qui montre une valeur ou plusieurs boutons ; la clé gardée (`data-bar-item`) n’en dépend jamais.
 - **Essai** : `node tests/test-reorganiser-recherche.js`.

@@ -233,8 +233,10 @@ function csrf_token(): string
     if (empty($_SESSION['csrf'])) {
         $_SESSION['csrf'] = bin2hex(random_bytes(24));
     }
-    // un jeton par généalogie : une fenêtre restée sur une autre généalogie (changée ailleurs) ne peut pas écrire dans celle-ci
+    // un jeton par généalogie, et par base quand on en a ouvert une autre (« Base active ») : une fenêtre restée sur l'ancienne ne peut pas écrire dans celle-ci
     $g = defined('GENEALOGY_ID') ? (string) GENEALOGY_ID : '';
+    $base = active_database_key();
+    if ($base !== 'data/genealogy.sqlite') { $g .= '|' . $base; }
     return $g === '' ? $_SESSION['csrf'] : substr(hash_hmac('sha256', 'genealogy:' . $g, $_SESSION['csrf']), 0, 48);
 }
 
@@ -597,7 +599,7 @@ function drop_unexpected_schema_objects(PDO $pdo): void
 
 function init_empty_database(): void
 {
-    if (is_file(DB_PATH)) {
+    if (is_file(DB_PATH) && filesize(DB_PATH) > 0) {
         return;
     }
     $dir = dirname(DB_PATH);
@@ -606,13 +608,27 @@ function init_empty_database(): void
     }
     $schemaPath = APP_ROOT . '/data/schema.sql';
     $schemaSql = is_file($schemaPath) ? (string) file_get_contents($schemaPath) : default_schema_sql();
-    $pdo = new PDO('sqlite:' . DB_PATH, null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
-    $pdo->exec('PRAGMA foreign_keys = OFF');
-    $pdo->exec($schemaSql);
-    $pdo->exec('PRAGMA foreign_keys = ON');
+    // Écrite à côté puis renommée : coupée en route (courant, disque plein), elle ne laisse pas une base à moitié faite que
+    // plus aucun bouton de l'écran d'installation n'ouvrirait. Deux fenêtres en même temps : une seule la crée.
+    $lock = @fopen(DB_PATH . '.migration-lock', 'c');
+    if ($lock) { flock($lock, LOCK_EX); clearstatcache(true, DB_PATH); }
+    $new = $dir . '/.nouvelle-' . bin2hex(random_bytes(6)) . '.sqlite';
+    $pdo = null;
+    try {
+        if (is_file(DB_PATH) && filesize(DB_PATH) > 0) { return; }
+        $pdo = new PDO('sqlite:' . $new, null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+        $pdo->exec('PRAGMA foreign_keys = OFF');
+        $pdo->exec($schemaSql);
+        $pdo = null;
+        if (!@rename($new, DB_PATH)) { throw new RuntimeException('Écriture impossible dans le dossier des données.'); }
+    } finally {
+        $pdo = null;
+        foreach ([$new, $new . '-wal', $new . '-shm', $new . '-journal'] as $file) { if (is_file($file)) { @unlink($file); } }
+        if ($lock) { fclose($lock); }
+    }
 }
 
 /**
@@ -1641,6 +1657,28 @@ function json_response(mixed $data, int $status = 200): never
     exit;
 }
 
+/**
+ * PHP s'arrête net quand la mémoire ou le temps permis sont épuisés (un film choisi à la place d'un arbre, un fichier énorme) : sans
+ * cela, la page recevait une réponse vide. Pas de « exit » ici : les ménages demandés ensuite (fichiers de travail) se font encore.
+ */
+function json_answer_when_php_stops(): void
+{
+    register_shutdown_function(static function (): void {
+        $e = error_get_last(); $why = (string) ($e['message'] ?? '');
+        $slow = str_starts_with($why, 'Maximum execution time');
+        if (($e['type'] ?? 0) !== E_ERROR || headers_sent() || (!$slow && !str_starts_with($why, 'Allowed memory size'))) { return; }
+        @ini_set('memory_limit', (string) (memory_get_usage(true) + 256 * 1048576)); @set_time_limit(20);
+        while (ob_get_level() > 0) { ob_end_clean(); }
+        foreach (['Content-Length', 'Content-Disposition', 'Content-Encoding'] as $h) { header_remove($h); } // un téléchargement commencé
+        $say = $slow ? 'Trop long : l’app s’est arrêtée avant la fin. Recommence avec moins d’éléments à la fois.'
+            : 'Trop gros pour être traité d’un coup : l’app a manqué de mémoire et s’est arrêtée avant la fin. Si c’est un fichier, vérifie que c’est le bon.';
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        echo json_encode(['error' => function_exists('i18n_t') ? i18n_t($say) : $say], JSON_UNESCAPED_UNICODE);
+    });
+}
+
 /** Une réponse JSON déjà encodée (comme json_response, pour un calcul gardé tel quel : lib/calc_cache.php) */
 function json_response_encoded(string $json, int $status = 200): never
 {
@@ -1659,6 +1697,10 @@ function request_json(): array
         return $_POST;
     }
     $data = json_decode($raw, true);
+    // Un émoji coupé en deux (texte raccourci à l'écran) : JSON refusé en entier. La moitié seule est retirée, le reste s'enregistre.
+    if ($data === null && json_last_error() === JSON_ERROR_UTF16) {
+        $data = json_decode((string) preg_replace_callback('/\\\\(?:u[dD][89abAB][0-9a-fA-F]{2}\\\\u[dD][c-fC-F][0-9a-fA-F]{2}|u[dD][89a-fA-F][0-9a-fA-F]{2}|.)/s', static fn(array $m): string => strlen($m[0]) === 6 ? '' : $m[0], $raw), true);
+    }
     // Les envois de fichiers utilisent multipart/form-data : php://input contient alors
     // le flux binaire, qui n'est pas du JSON, tandis que PHP a déjà rempli $_POST/$_FILES.
     // Revenir à $_POST évite de perdre le jeton CSRF et les paramètres de l'import.

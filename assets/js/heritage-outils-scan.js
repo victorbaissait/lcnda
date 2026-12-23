@@ -196,8 +196,9 @@
 
     /** enregistrer le projet d'un outil → id */
     async function saveProject(kind, st, doc, thumb, info) {
+        const mark = st.dirty = st.dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
         const r = await post('scan_tool_write', {op: 'save', id: st.id || 0, kind, name: st.name, doc, thumb, info});
-        st.id = Number((r?.result || r).id) || st.id; st.dirty = false; return st.id;
+        st.id = Number((r?.result || r).id) || st.id; if (st.dirty === mark) st.dirty = false; return st.id;
     }
     /** fermer : si rien n'est enregistré, « ↶ Rouvrir » (jamais « Es-tu sûr ? ») */
     function closeWith(sh, st, reopen) {

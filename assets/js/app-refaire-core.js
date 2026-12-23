@@ -264,6 +264,7 @@
             if (ch.img.shape === 'round') clip = el('ellipse', {cx: String(r3(box.x + box.w / 2)), cy: String(r3(box.y + box.h / 2)), rx: String(r3(box.w / 2)), ry: String(r3(box.h / 2))});
             else if (ch.img.shape === 'piece') { let best = null, ba = 0; const go = (k, tr) => { if (typeof k === 'string' || SKIP.has(k.tag)) return; const t2 = get(k, 'transform') ? `${tr} ${get(k, 'transform')}`.trim() : tr; if (/^(rect|circle|ellipse|path|polygon)$/.test(k.tag) && get(k, 'fill') !== 'none') { const b = boxOf(k); if (b && b.w * b.h > ba) { ba = b.w * b.h; best = [k, t2]; } } k.kids.forEach(c => go(c, t2)); }; go(n, ''); if (best) { clip = clone(best[0]); clip.kids = []; if (best[1]) set(clip, 'transform', best[1]); } }
             if (clip) { env.defs.push(el('clipPath', {id}, [clip])); }
+            if (ch.img.m && get(n, 'data-rk') !== null) set(im, 'data-rm', String(ch.img.m)); // l'écran « Refaire le dessin » : la marge invisible autour du morceau redessiné
             const tip = nodes(n).find(k => k.tag === 'title'), pcA = {}; ['data-pc', 'data-pn', 'data-rk', 'class', 'data-cq-layer'].forEach(k => { const v = get(n, k); if (v !== null) pcA[k] = v; }); body = el('g', pcA, [...(tip ? [clone(tip)] : []), clip ? el('g', {'clip-path': `url(#${id})`}, [im]) : im]); }
         const tr = []; if (ch.dx || ch.dy) tr.push(`translate(${r3((ch.dx || 0) * env.k)} ${r3((ch.dy || 0) * env.k)})`);
         if (box && (ch.s !== undefined || ch.r !== undefined)) { const cx = r3(box.x + box.w / 2), cy = r3(box.y + box.h / 2); tr.push(`translate(${cx} ${cy})`); if (ch.r) tr.push(`rotate(${r3(ch.r)})`); if (ch.s !== undefined && ch.s !== 1) tr.push(`scale(${r3(ch.s)})`); tr.push(`translate(${-cx} ${-cy})`); }
@@ -285,6 +286,17 @@
     function prune(svg, rd) { const c = clean(rd); if (!c) return null; const top = parse(svg), L = top ? find(top) : [], by = new Map(L.map(p => [p.key, p])), roles = new Set(L.map(p => p.role)), m = {};
         Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') ? !roles.has(k.slice(0, -2)) : !by.has(k)) return; const p = by.get(k), x = {...v}; if (p && x.t && x.w) { const T = textsIn(p.node).map(t => hash(linesOf(t))), t = (Array.isArray(x.t) ? x.t : [x.t]).map((s, i) => (x.w[i] && x.w[i] !== T[i] ? null : s)); if (t.some(s => s !== null)) x.t = t; else delete x.t; } if (x.img && (x.img.cf || (p && x.iw && x.iw !== hash(tipKey(p.name))))) delete x.img; m[k] = x; });
         return clean({...c, m}); }
+    /** les textes posés tout près d'une forme et qui parlent d'elle (« 42 » et « Treignac » pour « Treignac : 42 ») : ils la suivent quand on la déplace ou la cache.
+     *  Un nom partagé par plusieurs formes (le village sous trois barres) ne suit personne. svg : le dessin nu → les clés de ces textes */
+    function mates(svg, keys) {
+        const top = parse(svg); if (!top) return []; const want = new Set([].concat(keys || [])), L = find(top), shapes = L.filter(p => p.role === 'a'), texts = L.filter(p => p.role === 't' && !p.up); if (!texts.length || !shapes.some(p => want.has(p.key))) return [];
+        const at = new Map(), go = (n, m) => nodes(n).forEach(k => { at.set(k, m); go(k, get(k, 'transform') ? mul(m, matrixOf(get(k, 'transform'))) : m); }); go(top, ID);
+        const words = p => new Set(String(p.name).split(/\s(?::|·|—|–)\s|\s*[()]\s*/).filter(w => w.trim()).map(keyOf)), W1 = new Map(shapes.map(p => [p, words(p)])), T1 = new Map(texts.map(t => [t, keyOf(t.name)])), box = new Map(), boxAt = p => { if (!box.has(p)) box.set(p, boxOf(p.node, at.get(p.node) || ID)); return box.get(p); }, out = new Set();
+        for (const p of shapes) { if (!want.has(p.key)) continue; const r = boxAt(p); if (!r) continue;
+            W1.get(p).forEach(w => { const T = texts.filter(t => T1.get(t) === w); if (!T.length || shapes.reduce((n, x) => n + (W1.get(x).has(w) ? 1 : 0), 0) > T.length) return; let best = null, bd = Infinity;
+                T.forEach(t => { const b = boxAt(t); if (!b) return; const d = Math.hypot(Math.max(r.x - b.x - b.w, 0, b.x - r.x - r.w), Math.max(r.y - b.y - b.h, 0, b.y - r.y - r.h)); if (d < bd && d <= b.h * 1.3) { bd = d; best = t; } }); if (best) out.add(best.key); }); }
+        return [...out].filter(k => !want.has(k));
+    }
     /** combien de retouches ont trouvé leur morceau : {used, asleep: [clés]} */
     function stats(svg, rd) { const R0 = clean(rd); if (!R0) return {used: 0, asleep: []}; const top = parse(svg), L = top ? find(top) : [], k = new Set(L.map(p => p.key)), r = new Set(L.map(p => p.role)), asleep = Object.keys(R0.m).filter(x => (x.endsWith(':*') ? !r.has(x.slice(0, -2)) : !k.has(x))); return {used: Object.keys(R0.m).length - asleep.length, asleep}; }
 
@@ -310,5 +322,5 @@
     /** le même dessin, chaque morceau portant son nom en id (le Dessin vectoriel en fait des groupes nommés) */
     function named(svg) { const top = parse(svg); if (!top) return svg; find(top).forEach(p => { if (p.node.tag === 'g') set(p.node, 'id', p.name.slice(0, 40) || p.key); }); return str(top); }
 
-    ext.refaireCore = {apply, pieces, info, clean, looksOnly, recast, merge, explode, lift, named, stats, prune, markOf, svgHref, recolorOf, keyOf, parse, write: str, boxOf: s => { const t = parse(s); const n = t && nodes(t)[0]; return n ? boxOf(n) : null; }, hex6, KMAX, IMG1};
+    ext.refaireCore = {apply, pieces, info, clean, looksOnly, recast, merge, explode, lift, named, mates, stats, prune, markOf, svgHref, recolorOf, keyOf, parse, write: str, boxOf: s => { const t = parse(s); const n = t && nodes(t)[0]; return n ? boxOf(n) : null; }, hex6, KMAX, IMG1};
 })(typeof window !== 'undefined' ? window : globalThis);

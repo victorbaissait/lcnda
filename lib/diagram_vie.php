@@ -287,7 +287,7 @@ function dvi_cradle(PDO $pdo, int $root, int $gens, string $ref, int $place): ar
         $km = []; foreach ($list as $id => $p) { $km[$id] = dfa_km($refPt[0], $refPt[1], $p[0], $p[1])[0]; }
         $vals = array_values($km); sort($vals); $n = count($vals);
         $far = $km; arsort($far);
-        $rows[] = ['gen' => $g, 'n' => $n, 'avg' => round(array_sum($vals) / max(1, $n), 1), 'median' => $vals[intdiv($n, 2)] ?? 0, 'max' => $vals[$n - 1] ?? 0, 'ids' => dvi_ids(array_keys($far))];
+        $rows[] = ['gen' => $g, 'n' => $n, 'avg' => round(array_sum($vals) / max(1, $n), 1), 'median' => $n % 2 ? $vals[intdiv($n, 2)] : ($n ? round(($vals[$n / 2 - 1] + $vals[$n / 2]) / 2, 1) : 0), 'max' => $vals[$n - 1] ?? 0, 'ids' => dvi_ids(array_keys($far))];
     }
     return ['rows' => $rows, 'ref' => $refName, 'root_name' => $lives[$root]['name'] ?? ''];
 }

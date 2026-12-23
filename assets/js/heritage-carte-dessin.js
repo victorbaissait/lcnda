@@ -2,12 +2,12 @@
  *  ✏️ points à déplacer, ajouter, retirer ; bord entier ; forme entière ; couper ; trou ; île ; remodeler ; décaler ; simplifier ; angles droits.
  *  🧲 accrochage (points, milieux, traits, distance en pixels, calques) et bords partagés : la limite de deux parcelles bouge pour les deux.
  *  📐 angle, longueur, coordonnées tapées ; angles droits ; distance depuis deux points connus. 🩺 vérifier et réparer.
- *  Souris, doigt et clavier : sur la carte, « , » et « . » vont d'un point (ou d'une forme) à l'autre, les flèches le déplacent (Maj : plus loin), Inser en ajoute un,
+ *  Souris, doigt et clavier : pendant un tracé, deux doigts ou le bouton du milieu bougent la carte ; sur la carte, « , » et « . » vont d'un point (ou d'une forme) à l'autre, les flèches le déplacent (Maj : plus loin), Inser en ajoute un,
  *  Suppr le retire ; en dessin, les flèches bougent la croix, Espace pose un point, Entrée finit, Échap annule. Chaque geste = une étape ↶.
  *  Toute la géométrie vient de carteGeometrie (app-carte-geometrie-core.js) ; les données passent par carteDonnees.data.
  *
  *  API : window.LCNDA_EXT.carteDessin = {openEdit(tool, {lid, tool}), openCheck(tool), state(tool),
- *    P: calculs purs, essayés dans Node : {parseLL(texte) → [lon, lat]|null, shiftGeom(geom, [dLon, dLat]), insertShared(features, a, b, c, tolM), deleteShared(features, i, adr, shared),
+ *    P: calculs purs, essayés dans Node : {parseLL(texte) → [lon, lat]|null, shiftGeom(geom, [dLon, dLat]), insertShared(features, a, b, c, tolM), deleteShared(features, i, adr, shared), weld(features, i, tolM),
  *       reshapeShared(features, i, ligne, shared) → {features, changed}, buildSnap(listes, view, sauf)}}
  *  Réglages gardés : genealogie-carte-libre → {snap: {on, px, vertex, mid, seg, all, shared}}.
  *  Textes : assets/i18n/src/carte-donnees-dessin.tsv. Essai : tests/test-carte-donnees-dessin.js. */
@@ -36,12 +36,22 @@
         let n = 0; const out = features.map(f => { let g = f.geometry; const R = ringsOf(g); for (let p = 0; p < R.length; p++) for (let r = 0; r < R[p].length; r++) { const l = R[p][r]; for (let i = 0; i < l.length - 1; i++) if ((near(l[i], a, tolM) && near(l[i + 1], b, tolM)) || (near(l[i], b, tolM) && near(l[i + 1], a, tolM))) { n++; return {...f, geometry: G().insertVertex(g, {part: p, ring: r, vertex: i}, c)}; } } return f; });
         return {features: out, n};
     }
-    /** retire un point (et le même point dans les voisines) */
+    /** les deux points d'à côté, dans le même contour (null au bout d'un trait) */
+    const sides = (g, a) => { const R = G().vertices(g).filter(v => v.part === a.part && v.ring === a.ring).map(v => v.c), n = R.length, w = /Polygon$/.test(g.type); return [R[a.vertex - 1] || (w ? R[n - 1] : null), R[a.vertex + 1] || (w ? R[0] : null)]; };
+    /** retire un point (et le même point dans une voisine, si le bord y est le même des deux côtés : un coin commun à trois parcelles reste chez les autres) */
     function deleteShared(features, i, adr, shared = true) {
         const c = G().vertices(features[i].geometry).find(v => v.part === adr.part && v.ring === adr.ring && v.vertex === adr.vertex)?.c; if (!c) return features;
-        const out = features.slice(); out[i] = {...features[i], geometry: G().deleteVertex(features[i].geometry, adr)};
-        if (shared && !/Point$/.test(features[i].geometry.type)) G().whereVertex(features, c).filter(w => w.feature !== i && !features[w.feature].ref && !/Point$/.test(features[w.feature].geometry.type)).reverse().forEach(w => { try { out[w.feature] = {...out[w.feature], geometry: G().deleteVertex(out[w.feature].geometry, w)}; } catch (_) {} });
+        const out = features.slice(), S0 = sides(features[i].geometry, adr), eq = (a, b) => (a && b ? near(a, b, .01) : a === b); out[i] = {...features[i], geometry: G().deleteVertex(features[i].geometry, adr)};
+        if (shared && !/Point$/.test(features[i].geometry.type)) G().whereVertex(features, c).filter(w => { const f = features[w.feature]; if (w.feature === i || f.ref || /Point$/.test(f.geometry.type)) return false; const s = sides(f.geometry, w); return (eq(s[0], S0[0]) && eq(s[1], S0[1])) || (eq(s[0], S0[1]) && eq(s[1], S0[0])); })
+            .reverse().forEach(w => { try { out[w.feature] = {...out[w.feature], geometry: G().deleteVertex(out[w.feature].geometry, w)}; } catch (_) {} });
         return out;
+    }
+    /** un point posé sur le bord d'une voisine : elle le reçoit aussi (à 2 cm près), et la forme i reçoit les leurs ; le reste ne change pas */
+    function weld(features, i, tolM = .02) {
+        const poly = f => /Polygon$/.test(f?.geometry?.type || ''); if (!poly(features[i])) return features; const b = gbox(features[i].geometry), e = 1e-6, L = [];
+        features.forEach((f, k) => { if (k !== i && (f?.ref || !poly(f))) return; const q = gbox(f.geometry); if (q[0] <= b[2] + e && q[2] >= b[0] - e && q[1] <= b[3] + e && q[3] >= b[1] - e) L.push(k); });
+        if (L.length < 2) return features; const r = G().nodeTopology(L.map(k => features[k]), {tolM}); if (!r.added && !r.moved) return features;
+        const out = features.slice(); L.forEach((k, n) => { out[k] = r.features[n]; }); return out;
     }
     /** remodèle le bord de la forme i ; une voisine suit seulement si les deux surfaces réunies ne changent pas (donc ni trou ni recouvrement) */
     function reshapeShared(features, i, line, shared = true) {
@@ -52,7 +62,7 @@
     const gbox = g => { const b = [Infinity, Infinity, -Infinity, -Infinity]; if (g?.coordinates) walk(g.coordinates, c => { b[0] = Math.min(b[0], c[0]); b[1] = Math.min(b[1], c[1]); b[2] = Math.max(b[2], c[0]); b[3] = Math.max(b[3], c[1]); return c; }); return b; };
     /** l'index d'accrochage : seulement ce qui se voit, sans les formes qu'on est en train de bouger */
     function buildSnap(lists, view, except = new Set()) { const F = []; lists.forEach(l => l.forEach(f => { if (!f?.geometry || except.has(f)) return; const b = gbox(f.geometry); if (b[0] <= view[2] && b[2] >= view[0] && b[1] <= view[3] && b[3] >= view[1]) F.push(f); })); return F.length ? G().snapIndex(F) : null; }
-    const P = {parseLL, shiftGeom, insertShared, deleteShared, reshapeShared, buildSnap, gbox};
+    const P = {parseLL, shiftGeom, insertShared, deleteShared, weld, reshapeShared, buildSnap, gbox};
     if (typeof document === 'undefined') { ext.carteDessin = {P}; if (typeof module !== 'undefined' && module.exports) module.exports = P; return; }
 
     /* ═════════ l'écran ═════════ */
@@ -62,7 +72,7 @@
     const snapPref = () => { try { return {...SNAP0, ...(JSON.parse(localStorage.getItem(PREF) || '{}').snap || {})}; } catch (_) { return {...SNAP0}; } };
     const keepSnap = s => { try { localStorage.setItem(PREF, JSON.stringify({...JSON.parse(localStorage.getItem(PREF) || '{}'), snap: s})); } catch (_) {} };
     const states = new WeakMap(), state = tool => states.get(tool.el) || null;
-    const live = tool => tool.live?.() || tool.spec();
+    const live = tool => D().live(tool);
     const svgOf = tool => tool.el.querySelector('[data-cl-map] svg');
     const prOf = tool => { const v = live(tool).view; return C().project(v.bbox, v.width, v.height, v.projection); };
     const svgPt = (tool, e) => { const m = svgOf(tool)?.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [p.x, p.y]; };
@@ -98,7 +108,7 @@
                 <div class="clo-row"><label>${esc(T('Décaler de (m)'))} <input type="text" name="off" inputmode="decimal" size="7" value="10"></label><select name="join" aria-label="${esc(T('Coins'))}"><option value="round">${esc(T('coins ronds'))}</option><option value="mitre">${esc(T('coins pointus'))}</option><option value="bevel">${esc(T('coins coupés'))}</option></select><label class="cl-chk"><input type="checkbox" name="offnew" checked> ${esc(T('garder l’original'))}</label>${btn('offset', 'Décaler', {icon: '⇉'})}</div><p class="cl-mini">${esc(T('Zone : + agrandit, − rétrécit. Trait : + à gauche du tracé, − à droite.'))}</p>
                 <div class="clo-row"><label>${esc(T('Simplifier à (m)'))} <input type="text" name="tol" inputmode="decimal" size="7" value="5"></label><label class="cl-chk"><input type="checkbox" name="simall"> ${esc(T('tout le calque'))}</label>${btn('simplify', 'Simplifier', {icon: '〽'})}</div>
                 <div class="clo-row">${btn('ortho', 'Rendre droits les angles presque droits', {icon: '∟'})}</div></div></details>
-            <details class="cd-adv"><summary>${esc(T('⌨️ Au clavier'))}</summary><div class="cd-adv-b"><p class="cl-mini">${esc(T('Sur la carte : « , » et « . » passent d’un point (ou d’une forme) à l’autre ; les flèches le déplacent (avec Maj : plus loin) ; Inser ajoute un point, Suppr le retire. En dessin : les flèches bougent la croix, Espace pose un point, Entrée finit, Échap annule.'))}</p></div></details>`,
+            <details class="cd-adv"><summary>${esc(T('⌨️ Au clavier, au doigt'))}</summary><div class="cd-adv-b"><p class="cl-mini">${esc(T('Sur la carte : « , » et « . » passent d’un point (ou d’une forme) à l’autre ; les flèches le déplacent (avec Maj : plus loin) ; Inser ajoute un point, Suppr le retire. En dessin : les flèches bougent la croix, Espace pose un point, Entrée finit, Échap annule.'))}</p><p class="cl-mini">${esc(T('Pendant un tracé, la carte bouge avec deux doigts, ou avec le bouton du milieu de la souris ; la molette zoome.'))}</p></div></details>`,
         {wide: true, onClose: () => { states.delete(tool.el); svgOf(tool)?.querySelector('g.cd-over')?.remove(); tool.el.classList.remove('cd-editing'); }});
         st.d = d; states.set(tool.el, st); U().startMode(tool, 'q2'); tool.el.classList.add('cd-editing'); bind(tool); const $ = q => d.querySelector(q);
         Object.keys(SNAP0).forEach(k => { const x = $(`[name=s_${k}]`); if (x.type === 'checkbox') x.checked = !!st.snap[k]; else x.value = st.snap[k]; }); const pxOut = () => { $('[data-cd-px]').textContent = T('{n} pixels', {n: st.snap.px}); }; pxOut();
@@ -118,8 +128,13 @@
     /** écrit de nouvelles formes : une étape ↶ */
     function write(tool, st, features, message, {key = '', sel = st.sel} = {}) {
         const put = s => { const L = s.layers.find(x => x.id === st.lid); if (L) D().put(s, L, features); }; st.sel = sel; st.idx = null;
-        if (key && tool.mutate) { tool.mutate(put, key); paint(tool); return; }
-        const s = tool.spec(); put(s); D().commit(tool, s, message); paint(tool);
+        if (key) { tool.mutate(put, key); paint(tool); return; }
+        const s = D().draft(tool); put(s); D().commit(tool, s, message); paint(tool);
+    }
+    /** bords partagés : les voisines reçoivent le point posé sur leur bord ; le point choisi reste choisi */
+    function welded(st, F) {
+        const f = F[st.sel]; if (!st.snap.shared || !f) return F; const at = st.v && G().vertices(f.geometry).find(v => sameV(v, st.v))?.c, W = P.weld(F, st.sel); if (!at || W === F) return W;
+        const d2 = q => (q.c[0] - at[0]) ** 2 + (q.c[1] - at[1]) ** 2, v = G().vertices(W[st.sel].geometry).reduce((a, q) => (!a || d2(q) < d2(a) ? q : a), null); st.v = {part: v.part, ring: v.ring, vertex: v.vertex}; return W;
     }
     const own = async (tool, st) => { const {spec, L, copied} = await D().own(tool, st.lid); if (copied) { D().commit(tool, spec, T('✓ « {n} » est maintenant une copie à toi (sans personne vivante)', {n: L.name})); st.sel = -1; } paint(tool); };
     const doneMsg = (st, text) => say(st.d, text);
@@ -163,10 +178,10 @@
     function moved(tool, st, to, F = feats(tool, st)) {
         const f = F[st.sel], from = coordOf(tool, st); if (!f || !from) return F; to = r7(to);
         if (st.snap.shared && !isPt(f.geometry)) { const r = G().moveShared(F, from, to); return r.features.map((x, i) => (F[i].ref ? F[i] : x)); } return F.map((x, i) => (i === st.sel ? {...x, geometry: G().moveVertex(x.geometry, st.v, to)} : x)); }
-    function moveV(tool, to, key = '') { const st = state(tool); chosen(tool, st); if (!st.v) throw new Error(T('Choisis d’abord un point.')); write(tool, st, moved(tool, st, to), T('✓ Point déplacé'), {key}); }
+    function moveV(tool, to, key = '') { const st = state(tool); chosen(tool, st); if (!st.v) throw new Error(T('Choisis d’abord un point.')); const F = moved(tool, st, to); write(tool, st, key ? F : welded(st, F), T('✓ Point déplacé'), {key}); }
     function insertHere(tool) { const st = state(tool), f = chosen(tool, st); if (!st.v || isPt(f.geometry)) throw new Error(T('Choisis d’abord un point.')); const R = G().vertices(f.geometry).filter(v => v.part === st.v.part && v.ring === st.v.ring), i = st.v.vertex, a = R[i].c, b = R[i + 1]?.c || (isPoly(f.geometry) ? R[0].c : null); if (!b) throw new Error(T('Le dernier point d’un trait : choisis celui d’avant.')); addV(tool, st, a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], {...st.v}); }
-    function addV(tool, st, a, b, c, adr, key = '') { const F = feats(tool, st); let out; c = r7(c); if (st.snap.shared) out = P.insertShared(F, a, b, c).features.map((x, i) => (F[i].ref ? F[i] : x)); else out = F.map((x, i) => (i === st.sel ? {...x, geometry: G().insertVertex(x.geometry, adr, c)} : x)); st.v = {part: adr.part, ring: adr.ring, vertex: adr.vertex + 1}; write(tool, st, out, T('✓ Point ajouté'), {key}); }
-    function deleteHere(tool) { const st = state(tool); chosen(tool, st); if (!st.v) throw new Error(T('Choisis d’abord un point.')); const out = P.deleteShared(feats(tool, st), st.sel, st.v, st.snap.shared), v = st.v; st.v = {...v, vertex: Math.max(0, v.vertex - 1)}; write(tool, st, out, T('✓ Point retiré')); }
+    function addV(tool, st, a, b, c, adr, key = '') { const F = feats(tool, st); let out; c = r7(c); if (st.snap.shared) out = P.insertShared(F, a, b, c).features.map((x, i) => (F[i].ref ? F[i] : x)); else out = F.map((x, i) => (i === st.sel ? {...x, geometry: G().insertVertex(x.geometry, adr, c)} : x)); st.v = {part: adr.part, ring: adr.ring, vertex: adr.vertex + 1}; write(tool, st, welded(st, out), T('✓ Point ajouté'), {key}); }
+    function deleteHere(tool) { const st = state(tool); chosen(tool, st); if (!st.v) throw new Error(T('Choisis d’abord un point.')); const c = coordOf(tool, st), out = P.deleteShared(feats(tool, st), st.sel, st.v, st.snap.shared), v = st.v, rest = st.snap.shared ? G().whereVertex(out, c).filter(w => w.feature !== st.sel && isPoly(out[w.feature].geometry)).length : 0; st.v = {...v, vertex: Math.max(0, v.vertex - 1)}; write(tool, st, out, T('✓ Point retiré')); if (rest) doneMsg(st, T('Ce point est aussi un coin de {n} forme(s) voisine(s) : elles le gardent. « Vérifier les formes » te dira s’il reste un vide.', {n: rest})); }
     function step(tool, dir) { const st = state(tool), F = feats(tool, st); if (st.mode !== 'pts' || st.sel < 0) { if (F.length) pick(tool, (st.sel + dir + F.length) % F.length, true); return; } const V = G().vertices(F[st.sel].geometry); if (!V.length) return; const i = V.findIndex(v => sameV(v, st.v)); const v = V[i < 0 ? (dir > 0 ? 0 : V.length - 1) : (i + dir + V.length) % V.length]; st.v = {part: v.part, ring: v.ring, vertex: v.vertex}; paint(tool); }
     /** pose un point au tracé en cours (ou déplace le point choisi, ou prend A / B) */
     function place(tool, c, exact = false) {
@@ -179,7 +194,7 @@
     function finish(tool) {
         const st = state(tool), pts = st.pts.slice(), F = feats(tool, st), zone = closes(st); if (!editable(tool, st)) throw new Error(T('Fais d’abord une copie à toi de ce calque.'));
         try {
-            if (st.mode === 'add') { const need = st.geom === 'point' ? 1 : st.geom === 'zone' ? 3 : 2; if (pts.length < need) throw new Error(T('Il faut {n} points au moins.', {n: need})); const g = st.geom === 'point' ? {type: 'Point', coordinates: pts[0]} : st.geom === 'zone' ? {type: 'Polygon', coordinates: [[...pts, pts[0]]]} : {type: 'LineString', coordinates: pts}; st.pts = []; const n = F.length; write(tool, st, [...F, {type: 'Feature', geometry: g, properties: {}}], T('✓ Forme ajoutée'), {sel: n}); ext.carteDonnees.afterDraw(tool, st.lid); return; }
+            if (st.mode === 'add') { const need = st.geom === 'point' ? 1 : st.geom === 'zone' ? 3 : 2; if (pts.length < need) throw new Error(T('Il faut {n} points au moins.', {n: need})); const g = st.geom === 'point' ? {type: 'Point', coordinates: pts[0]} : st.geom === 'zone' ? {type: 'Polygon', coordinates: [[...pts, pts[0]]]} : {type: 'LineString', coordinates: pts}; st.pts = []; const n = F.length, F2 = [...F, {type: 'Feature', geometry: g, properties: {}}]; write(tool, st, st.snap.shared ? P.weld(F2, n) : F2, T('✓ Forme ajoutée'), {sel: n}); ext.carteDonnees.afterDraw(tool, st.lid); return; }
             if (zone ? pts.length < 3 : pts.length < 2) throw new Error(T('Il faut {n} points au moins.', {n: zone ? 3 : 2}));
             if (st.mode === 'split') { const only = st.sel >= 0 ? [st.sel] : F.map((f, i) => i).filter(i => !F[i].ref); const r = G().splitFeatures(F, pts, {only}); if (!r.cut.length) throw new Error(T('La ligne ne traverse aucune forme de part en part.')); st.pts = []; write(tool, st, r.features, T('✓ Coupé : {n} forme(s) de plus', {n: r.added})); return; }
             const f = chosen(tool, st), out = F.slice();
@@ -195,14 +210,16 @@
         $('[name=shape]').innerHTML = `<option value="-1">—</option>` + F.slice(0, 1000).map((f, i) => `<option value="${i}"${i === st.sel ? ' selected' : ''}>${esc(H.nameOf(f, i).slice(0, 60))}</option>`).join('') + (st.sel >= 1000 ? `<option value="${st.sel}" selected>${esc(H.nameOf(F[st.sel], st.sel))}</option>` : '');
         $('[data-cd-own]').innerHTML = can ? '' : `<p class="cl-warn">⚠ ${esc(T('Ce calque vient de l’app : pour le modifier, fais-en une copie à toi. Elle ne contiendra aucune personne vivante et ne suivra plus l’arbre.'))}</p><div class="clo-row">${btn('own', 'Faire une copie à moi', {pri: true})}</div>`;
         const t = TOOLS.find(x => x[0] === st.mode); $('[data-cd-help]').textContent = st.take ? T('Clique le point {p} sur la carte.', {p: st.take}) : T(t[3]);
-        const f = F[st.sel], ctx = $('[data-cd-ctx]'), focusLl = document.activeElement?.name === 'vll'; let h = '';
+        const f = F[st.sel], ctx = $('[data-cd-ctx]'), act = ctx.contains(document.activeElement) ? document.activeElement : null, typed = act?.name === 'vll' ? {v: act.value, a: act.selectionStart, z: act.selectionEnd, was: act.defaultValue} : null; let h = '';
+        const back = act && (act.dataset.cd ? `[data-cd="${act.dataset.cd}"]` : act.type === 'radio' ? `[name="${act.name}"]:checked` : act.name ? `[name="${act.name}"]` : '');
         if (DRAWS.includes(st.mode)) h = `${st.mode === 'add' ? `<div class="clo-row" role="radiogroup" aria-label="${esc(T('Sorte de forme'))}">${[['zone', 'Zone'], ['trait', 'Trait'], ['point', 'Point']].map(([k, l]) => `<label class="cl-chk"><input type="radio" name="geom" value="${k}"${st.geom === k ? ' checked' : ''}> ${esc(T(l))}</label>`).join('')}</div>` : ''}<div class="clo-row">${btn('finish', 'Finir', {pri: true, icon: '✓', dis: !st.pts.length})}${btn('undo1', 'Retirer le dernier point', {icon: '⌫', dis: !st.pts.length})}${btn('drop', 'Effacer le tracé', {dis: !st.pts.length})}</div><p class="cl-mini" data-cd-live></p>`;
         else if (f) { const c = st.v && coordOf(tool, st), V = G().vertices(f.geometry), i = V.findIndex(v => sameV(v, st.v)); h = `<div class="clo-row">${btn('prev', '', {icon: '◀', title: 'Point précédent'})}<span>${esc(i >= 0 ? T('Point {i} sur {n}', {i: i + 1, n: V.length}) + (st.v.ring > 0 ? ' · ' + T('trou') : '') : T('{n} points', {n: V.length}))}</span>${btn('next', '', {icon: '▶', title: 'Point suivant'})}${btn('ins', 'Ajouter après', {icon: '＋', dis: !c || isPt(f.geometry)})}${btn('del', 'Retirer', {icon: '−', dis: !c})}</div>
             ${c ? `<div class="clo-row"><label>${esc(T('Sa position'))} <input type="text" name="vll" size="22" value="${esc(fmtLL(c))}"></label>${btn('vll', 'Déplacer là', {icon: '📌'})}</div>` : ''}
             <p class="cl-mini">${esc(isPoly(f.geometry) ? T('Surface : {a} · tour : {l}', {a: S().fmtArea(G().areaM2(f.geometry) / 1e6), l: fmtM(G().lengthM(f.geometry))}) : isPt(f.geometry) ? '' : T('Longueur : {l}', {l: fmtM(G().lengthM(f.geometry))}))}</p>
             <div class="clo-row">${st.v && (st.v.ring > 0 || /^Multi/.test(f.geometry.type)) ? btn('rmring', st.v.ring > 0 ? 'Retirer ce trou' : 'Retirer ce morceau') : ''}${btn('form', 'Sa fiche', {icon: '📝'})}${btn('rmshape', 'Supprimer la forme', {icon: '🗑'})}</div>`; }
         else h = `<p class="cl-mini">${esc(T('Clique une forme sur la carte pour la choisir.'))}</p>`;
-        ctx.innerHTML = h; ctx.querySelectorAll('[data-cd=prev],[data-cd=next]').forEach(b => b.setAttribute('aria-label', b.title)); if (focusLl) ctx.querySelector('[name=vll]')?.focus();
+        ctx.innerHTML = h; ctx.querySelectorAll('[data-cd=prev],[data-cd=next]').forEach(b => b.setAttribute('aria-label', b.title));
+        const again = back && ctx.querySelector(back); if (again && !again.disabled) { again.focus({preventScroll: true}); if (typed && again.defaultValue === typed.was) { again.value = typed.v; again.setSelectionRange(typed.a, typed.z); } } // on reste sur le même bouton, et ce qu'on tapait n'est pas effacé
         d.querySelectorAll('[data-cd=takeA],[data-cd=takeB]').forEach(b => b.setAttribute('aria-pressed', String(st.take === b.dataset.cd.slice(4)))); $('[data-cd-ab]').textContent = [st.A && `A : ${fmtLL(st.A)}`, st.B && `B : ${fmtLL(st.B)}`].filter(Boolean).join(' · ');
         over(tool);
     }
@@ -230,8 +247,19 @@
             V.forEach((v, i) => { const n = V[i + 1], b = n && n.part === v.part && n.ring === v.ring ? n.c : isPoly(f.geometry) ? V.find(x => x.part === v.part && x.ring === v.ring).c : null; if (!b) return; const m = [(v.c[0] + b[0]) / 2, (v.c[1] + b[1]) / 2], p = pr.p(m[0], m[1]), a = pr.p(v.c[0], v.c[1]), z = pr.p(b[0], b[1]), q = Math.hypot(p[0] - xy[0], p[1] - xy[1]); if (q < bd && Math.hypot(a[0] - z[0], a[1] - z[1]) > 34 / scale(tool)) { bd = q; best = {mid: {a: v.c, b, m, adr: {part: v.part, ring: v.ring, vertex: v.vertex}}}; } }); return best; };
         const segAt = (st, xy, e) => { const f = feats(tool, st)[st.sel]; if (!f || isPt(f.geometry)) return null; const pr = prOf(tool); let best = null, bd = HIT(e) / scale(tool); ringsOf(f.geometry).flat().forEach(r => { for (let i = 0; i < r.length - 1; i++) { const a = pr.p(r[i][0], r[i][1]), b = pr.p(r[i + 1][0], r[i + 1][1]), dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((xy[0] - a[0]) * dx + (xy[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))), q = Math.hypot(xy[0] - a[0] - t * dx, xy[1] - a[1] - t * dy); if (q < bd) { bd = q; best = [r[i], r[i + 1]]; } } }); return best; };
         const touching = (st, c) => { const F = feats(tool, st); return st.snap.shared ? G().whereVertex(F, c).map(w => F[w.feature]) : [F[st.sel]]; };
+        /* pendant un tracé, la carte bouge encore : deux doigts (glisser, écarter) ou le bouton du milieu de la souris ; le tracé reste */
+        const fingers = new Map(), mid = L => (L.length > 1 ? [(L[0][0] + L[1][0]) / 2, (L[0][1] + L[1][1]) / 2] : L[0]), span = L => (L.length > 1 ? Math.max(1, Math.hypot(L[0][0] - L[1][0], L[0][1] - L[1][1])) : 1); let grip = null;
+        const tracing = st => !!st.take || DRAWS.includes(st.mode), hold = () => [...fingers.values()].slice(0, 2);
+        const gripNow = () => ({m0: mid(grip.at), m1: mid(hold()), f: Math.max(.1, Math.min(10, span(grip.at) / span(hold())))}); // un point p du dessin se voit en m1 + (p − m0) / f
+        const gripMove = () => { const {m0, m1, f} = gripNow(); svgOf(tool)?.querySelectorAll('[data-cl-pan], g.cd-over').forEach(g => g.setAttribute('transform', `translate(${m1[0] - m0[0] / f} ${m1[1] - m0[1] / f}) scale(${1 / f})`)); };
+        const gripEnd = () => { const {m0, m1, f} = gripNow(), {pr, w, h} = grip; grip = null; if (Math.hypot(m1[0] - m0[0], m1[1] - m0[1]) < 1 && Math.abs(f - 1) < .01) { svgOf(tool)?.querySelectorAll('[data-cl-pan], g.cd-over').forEach(g => g.removeAttribute('transform')); return; } const a = pr.inv(m0[0] - m1[0] * f, m0[1] + (h - m1[1]) * f), b = pr.inv(m0[0] + (w - m1[0]) * f, m0[1] - m1[1] * f); if ([...a, ...b].every(Number.isFinite)) D().frame(tool, [a[0], a[1], b[0], b[1]]); };
+        const gripOn = (st, e) => { stop(e); st.drag = null; st.hit = null; st.down = null; const v = live(tool).view; if (v.lock) return; grip = {at: hold().map(p => p.slice()), pr: prOf(tool), w: v.width, h: v.height}; cap(e); };
+        el.addEventListener('mousedown', e => { const st = get(); if (e.button === 1 && st && inMap(e) && tracing(st)) e.preventDefault(); }, true); // sinon le navigateur se met à défiler
         el.addEventListener('pointerdown', e => {
-            const st = get(); if (!st || !inMap(e) || e.button !== 0) return; const xy = svgPt(tool, e); if (!xy) return; const ll = prOf(tool).inv(xy[0], xy[1]); st.down = null;
+            const st = get(); if (!st || !inMap(e) || e.button > 1) return; const xy = svgPt(tool, e); if (!xy) return; if (grip) { stop(e); return; }
+            if (e.button === 1) { if (!tracing(st)) return; fingers.clear(); fingers.set(e.pointerId, xy); gripOn(st, e); return; }
+            if (e.pointerType === 'touch') { if (e.isPrimary) fingers.clear(); fingers.set(e.pointerId, xy); if (fingers.size === 2 && tracing(st)) { gripOn(st, e); return; } }
+            const ll = prOf(tool).inv(xy[0], xy[1]); st.down = null;
             if (st.drag) { stop(e); return; } // un second doigt pendant un glisser : rien
             if (st.take || DRAWS.includes(st.mode)) { stop(e); if (!st.take && !editable(tool, st)) { say(st.d, T('Fais d’abord une copie à toi de ce calque.'), true); return; } st.drag = {kind: 'place', id: e.pointerId, except: []}; st.cur = resolve(tool, st, ll); over(tool); box().focus({preventScroll: true}); cap(e); return; }
             const f = feats(tool, st)[st.sel];
@@ -249,17 +277,18 @@
             const dl = [ll[0] - g.ll[0], ll[1] - g.ll[1]]; if (g.kind === 'edge') { const only = st.snap.shared ? F : F.map((x, i) => (i === st.sel ? x : {type: 'Feature', geometry: null, properties: {}})); const r = G().moveSharedEdge(only, g.s, dl).features; return F.map((x, i) => (x.ref || (!st.snap.shared && i !== st.sel) ? x : r[i])); }
             return F.map((x, i) => (i === st.sel ? {...x, geometry: P.shiftGeom(x.geometry, dl)} : x)); };
         el.addEventListener('pointermove', e => {
-            const st = get(); if (!st) return; const xy = (st.drag || inMap(e)) && svgPt(tool, e); if (!xy) return; const ll = prOf(tool).inv(xy[0], xy[1]);
+            const st = get(); if (!st) return; if (grip) { const p = fingers.has(e.pointerId) && svgPt(tool, e); if (p) { stop(e); fingers.set(e.pointerId, p); gripMove(); } return; }
+            const xy = (st.drag || inMap(e)) && svgPt(tool, e); if (!xy) return; const ll = prOf(tool).inv(xy[0], xy[1]);
             if (!st.drag || st.drag.kind === 'place') { if (!st.take && !DRAWS.includes(st.mode)) return; if (st.drag) stop(e); st.cur = resolve(tool, st, ll); over(tool); return; }
             if (e.pointerId !== st.drag.id) return; stop(e); if (!st.drag.on && Math.hypot(e.clientX - st.drag.x, e.clientY - st.drag.y) < 3) return; st.drag.on = true; guard(() => over(tool, during(st, ll, e)));
         }, true);
         el.addEventListener('pointerup', e => {
-            const st = get(); if (!st) return; const g = st.drag, dn = st.down; st.down = null;
+            const st = get(), mine = fingers.has(e.pointerId); if (!st) { grip = null; fingers.clear(); return; } if (grip && mine) { e.stopPropagation(); gripEnd(); fingers.delete(e.pointerId); return; } fingers.delete(e.pointerId); const g = st.drag, dn = st.down; st.down = null;
             if (g) { if (e.pointerId !== g.id) return; e.stopPropagation(); const xy = svgPt(tool, e), ll = xy && prOf(tool).inv(xy[0], xy[1]);
-                guard(() => { if (g.kind === 'place') { const c = resolve(tool, st, ll); st.drag = null; st.hit = null; place(tool, c); return; } const F = g.on ? during(st, ll, e) : null; st.drag = null; st.hit = null; if (F) { if (g.kind === 'mid') st.v = {...g.mid.adr, vertex: g.mid.adr.vertex + 1}; write(tool, st, F, T({v: '✓ Point déplacé', mid: '✓ Point ajouté', edge: '✓ Bord déplacé', move: '✓ Forme déplacée'}[g.kind])); } else if (g.kind === 'mid') addV(tool, st, g.mid.a, g.mid.b, g.mid.m, g.mid.adr); else paint(tool); }); st.drag = null; st.idx = null; return; }
+                guard(() => { if (g.kind === 'place') { const c = resolve(tool, st, ll); st.drag = null; st.hit = null; place(tool, c); return; } const F = g.on ? during(st, ll, e) : null; st.drag = null; st.hit = null; if (F) { if (g.kind === 'mid') st.v = {...g.mid.adr, vertex: g.mid.adr.vertex + 1}; write(tool, st, g.kind === 'v' || g.kind === 'mid' ? welded(st, F) : F, T({v: '✓ Point déplacé', mid: '✓ Point ajouté', edge: '✓ Bord déplacé', move: '✓ Forme déplacée'}[g.kind])); } else if (g.kind === 'mid') addV(tool, st, g.mid.a, g.mid.b, g.mid.m, g.mid.adr); else paint(tool); }); st.drag = null; st.idx = null; return; }
             if (dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 5) { const i = H.hitAt(tool, {features: feats(tool, st)}, dn.ll, HIT(e) / scale(tool)); if (i !== st.sel) { pick(tool, i); box().focus({preventScroll: true}); } }
         }, true);
-        el.addEventListener('pointercancel', () => { const st = get(); if (st) { st.drag = null; st.hit = null; over(tool); } }, true);
+        el.addEventListener('pointercancel', e => { const st = get(), g = grip; fingers.delete(e.pointerId); grip = null; if (st) { st.drag = null; st.hit = null; if (g) tool.drawMap(); else over(tool); } }, true);
         el.addEventListener('dblclick', e => { const st = get(); if (!st || !inMap(e)) return; if (DRAWS.includes(st.mode) && st.pts.length) { stop(e); guard(() => finish(tool)); } }, true);
         el.addEventListener('keydown', e => {
             const st = get(); if (!st || !inMap(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key, draw = DRAWS.includes(st.mode) || st.take, arrows = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[k], pr = prOf(tool), u = (e.shiftKey ? 20 : 3) / scale(tool);
@@ -291,10 +320,10 @@
         }
         async function fix(list0) {
             if (!editable(tool, st)) throw new Error(T('Fais d’abord une copie à toi de ce calque.')); if (F() !== F0) { await check(); throw new Error(T('Les données ont changé : la liste vient d’être refaite.')); } if (F0.some(f => f.ref) && list0.some(x => x.features.some(i => F0[i].ref))) throw new Error(T('Des lignes viennent de l’arbre : elles ne se réparent pas ici.'));
-            stop = false; let r; try { r = await G().repair(F0, list0, {overlapTo: $('[name=to]:checked').value, ...o()}); } catch (e) { if (e.stopped) { say(d, T('Arrêté.')); return; } throw e; } if (F() !== F0) throw new Error(T('Les données ont changé pendant le calcul : recommence.')); const s = tool.spec(), L = s.layers.find(x => x.id === lid); D().put(s, L, r.features); D().commit(tool, s, T('✓ {n} problème(s) réparé(s)', {n: r.done.length})); await check(); if (r.left.length) say(d, T('{n} réparé(s), {k} à faire à la main : {w}', {n: r.done.length, k: r.left.length, w: r.left[0].why}), true);
+            stop = false; let r; try { r = await G().repair(F0, list0, {overlapTo: $('[name=to]:checked').value, ...o()}); } catch (e) { if (e.stopped) { say(d, T('Arrêté.')); return; } throw e; } if (F() !== F0) throw new Error(T('Les données ont changé pendant le calcul : recommence.')); const s = D().draft(tool), L = s.layers.find(x => x.id === lid); D().put(s, L, r.features); D().commit(tool, s, T('✓ {n} problème(s) réparé(s)', {n: r.done.length})); await check(); if (r.left.length) say(d, T('{n} réparé(s), {k} à faire à la main : {w}', {n: r.done.length, k: r.left.length, w: r.left[0].why}), true);
         }
         const mark = x => { const svg = svgOf(tool); svg?.querySelector('g.cd-check')?.remove(); if (!svg || !x) return; const pr = prOf(tool), k = 1 / scale(tool), p = pr.p(x.at[0], x.at[1]); let h = ''; if (x.geometry && isPoly(x.geometry)) ringsOf(x.geometry).forEach(q => { h += `<path fill-rule="evenodd" class="cd-bad" d="${q.map(r => 'M' + r.map(c => pr.p(c[0], c[1]).map(v => v.toFixed(1)).join(' ')).join('L') + 'Z').join('')}"/>`; }); h += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${14 * k}" class="cd-badc"/>`; const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'cd-check'); g.innerHTML = h; svg.appendChild(g); };
-        const go = x => { const b = P.gbox(x.geometry?.coordinates ? x.geometry : {coordinates: x.at}), kx = Math.max(.0004, (b[2] - b[0]) * 1.5, ...x.features.slice(0, 2).map(i => { const q = P.gbox(F()[i]?.geometry); return Number.isFinite(q[0]) ? (q[2] - q[0]) / 4 : 0; })), s = tool.spec(); s.view.bbox = C().fitBox([x.at[0] - kx, x.at[1] - kx * .6, x.at[0] + kx, x.at[1] + kx * .6], 0); U().state(tool).sel = {lid, ids: new Set(x.features)}; tool.set(s); U().redrawOver(tool); mark(x); };
+        const go = x => { const b = P.gbox(x.geometry?.coordinates ? x.geometry : {coordinates: x.at}), kx = Math.max(.0004, (b[2] - b[0]) * 1.5, ...x.features.slice(0, 2).map(i => { const q = P.gbox(F()[i]?.geometry); return Number.isFinite(q[0]) ? (q[2] - q[0]) / 4 : 0; })); U().state(tool).sel = {lid, ids: new Set(x.features)}; D().frame(tool, C().fitBox([x.at[0] - kx, x.at[1] - kx * .6, x.at[0] + kx, x.at[1] + kx * .6], 0)); U().redrawOver(tool); mark(x); };
         const ownBox = () => { $('[data-cd-own]').innerHTML = editable(tool, st) ? '' : `<p class="cl-mini">${esc(T('Ce calque vient de l’app : tu peux le vérifier ; pour le réparer, fais-en une copie à toi.'))}</p><div class="clo-row">${btn('own', 'Faire une copie à moi')}</div>`; };
         d.addEventListener('change', e => { if (e.target.name === 'lay') { lid = st.lid = e.target.value; res = null; list(); ownBox(); say(d, ''); $('[data-cd=all]').disabled = true; } });
         d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const by = id => res?.issues.find(x => x.id === id); if (b.dataset.cd === 'run') busy(d, b, 'Vérification…', check); if (b.dataset.cd === 'stop') stop = true; if (b.dataset.cd === 'all') busy(d, b, 'Réparation…', () => fix(todo())); if (b.dataset.cdFix) busy(d, b, 'Réparation…', () => fix([by(b.dataset.cdFix)])); if (b.dataset.cdGo) go(by(b.dataset.cdGo));

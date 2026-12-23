@@ -1,10 +1,10 @@
 'use strict';
 /**
  * 🎬 Diagrammes animés, propositions 11 à 20 (assets/js/heritage-diagram-anime-construit.js et les sortes qu'il anime).
- *     node tests/test-diagrammes-animes-2.js        (NO_BROWSER=1 : sans navigateur ; ANIME_SHOTS=<dossier> : captures)
+ *     node tests/test-diagrammes-animes-2.js        (NO_BROWSER=1 : sans navigateur ; SANS_FILM=1 : sans fabriquer le GIF ; ANIME_SHOTS=<dossier> : captures)
  * 1. Sans navigateur, tous les fichiers de diagrammes et du Studio chargés comme dans index.php : sans animation demandée le dessin est le même
  *    au caractère près ; chaque image se calcule seule ; rien ne saute ; ce que dit la barre est juste ; pas assez de dates : le nombre est dit.
- * 2. Navigateur : la barre ▶, « 🎬 Se construit », 390 px, thème sombre, aucune erreur.
+ * 2. Navigateur, à 1440 px puis à 390 px (sombre, mouvements réduits) : la barre ▶ des 19 sortes, « 🎬 Se construit », l'export, un GIF, le Studio, aucune erreur.
  */
 const assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), vm = require('node:vm');
 const {spawn, spawnSync} = require('node:child_process');
@@ -153,24 +153,42 @@ const browserPart = async () => {
     fs.mkdirSync(path.join(dir, 'media'), {recursive: true}); spawnSync(php, ['-r', 'require "lib/paths.php"; (new PDO("sqlite:".DATA_DIR."/genealogy.sqlite"))->exec(file_get_contents(APP_ROOT."/data/schema.sql")); require "lib/bootstrap.php"; db();'], {cwd: root, env});
     const port = 20000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}/`, proc = spawn(php, ['-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
     for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
-    const browser = await chromium.launch(), errors = [], SHOTS = process.env.ANIME_SHOTS;
+    const browser = await chromium.launch(), SHOTS = process.env.ANIME_SHOTS, D = '.h-dg-dlg', V = `${D} [data-dg-preview]`, X = `${D} [data-dgp-xsec="construit"]`, BAR = `${D} [data-dgp-play]`, there = {state: 'attached'};
     try {
-        for (const [w, dark] of [[1440, false], [390, true]]) await t(`navigateur ${w} px${dark ? ', sombre' : ''} : ▶ joue, « Se construit » est là, rien ne déborde`, async () => {
-            const p = await (await browser.newContext({viewport: {width: w, height: 900}, colorScheme: dark ? 'dark' : 'light'})).newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text()); });
-            p.setDefaultTimeout(60000); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); // rien d'Internet
-            await p.goto(base, {waitUntil: 'domcontentloaded', timeout: 120000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.openDiagramEditor && window.LCNDA_EXT?.animeConstruit && window.LCNDA_EXT?.animExport, null, {timeout: 120000});
-            for (const k of ['butterfly', 'lexis', 'marey', 'metro']) {
-                await p.evaluate(([s, k2]) => { document.querySelectorAll('.h-dg-dlg').forEach(d => { d.close?.(); d.remove(); }); window.LCNDA_EXT.openDiagramEditor(null, {spec: s, name: k2}); }, [mk(k), k]); await p.waitForSelector('.h-dg-dlg [data-dg-preview] svg');
-                await p.waitForSelector('.h-dg-dlg [data-dgp-play] [data-dgp-p]'); const svg = () => p.$eval('.h-dg-dlg [data-dg-preview] svg', s => s.outerHTML), a = await svg();
-                await p.$eval('.h-dg-dlg [data-dgp-p]', b => b.click()); await p.waitForTimeout(900); const b = await svg(); await p.waitForTimeout(600); const c = await svg(); assert.ok(a !== b && b !== c, k + ' ne bouge pas'); await p.$eval('.h-dg-dlg [data-dgp-p]', x => x.click());
-                await p.$eval('.h-dg-dlg [data-dgp-play] input[type=range]', r => { r.value = String(Number(r.max) * .55); r.dispatchEvent(new Event('input', {bubbles: true})); }); assert.ok((await p.$eval('.h-dg-dlg [data-dgp-play] output', x => x.textContent)).length > 2);
-                if (SHOTS) { fs.mkdirSync(SHOTS, {recursive: true}); await p.screenshot({path: path.join(SHOTS, `${k}-${w}.png`)}); }
-                await p.$eval('.h-dg-dlg [data-dg-tab="perso"]', x => x.click()); await p.waitForSelector('.h-dg-dlg [data-dgp-xsec="construit"]', {state: 'attached'}); await p.$eval('.h-dg-dlg [data-dgp-xsec="construit"]', d => { d.open = true; d.scrollIntoView(); }); if (SHOTS) await p.screenshot({path: path.join(SHOTS, `${k}-${w}-perso.png`)});
-                const over = await p.evaluate(() => { const s = document.querySelector('[data-dgp-xsec="construit"]'), r = document.querySelector('.h-dgp-play'); return [document.documentElement.scrollWidth - innerWidth, s.scrollWidth - s.clientWidth, r.getBoundingClientRect().right - innerWidth]; }); assert.ok(over.every(x => x <= 1), k + ' déborde : ' + over.join());
-            }
-            await p.close();
-        });
-        await t('navigateur : aucune erreur', () => assert.deepEqual(errors, []));
+        for (const [w, dark, opts] of [[1440, false, {}], [390, true, {hasTouch: true, reducedMotion: 'reduce'}]]) {
+            const lab = `${w} px${dark ? ', sombre, mouvements réduits' : ''}`, ctx = await browser.newContext({viewport: {width: w, height: 900}, colorScheme: dark ? 'dark' : 'light', ...opts}), p = await ctx.newPage(), errors = [], off = []; p.setDefaultTimeout(60000);
+            p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
+            await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { off.push(r.request().url()); return r.abort(); }); // rien d'Internet
+            const tap = q => p.$eval(q, e => e.click()), svg = async () => norm(await p.$eval(`${V} svg`, e => e.outerHTML)), shot = async name => { if (SHOTS) { fs.mkdirSync(SHOTS, {recursive: true}); await p.screenshot({path: path.join(SHOTS, `${name}-${w}.png`)}); } };
+            const open = async (k, o) => { await p.evaluate(([s, k2]) => { document.querySelectorAll('dialog').forEach(d => { if (d.open) d.close(); if (d.matches('.h-dg-dlg, .ui-export')) d.remove(); }); document.querySelectorAll('.h-dg-dlg').forEach(d => d.remove()); window.LCNDA_EXT.openDiagramEditor(null, {spec: s, name: k2}); }, [mk(k, o), k]); await p.waitForSelector(`${V} svg`, there); await p.waitForSelector(`${BAR} [data-dgp-p]`, there); };
+            const seek = x => p.$eval(`${BAR} input[type=range]`, (r, v) => { r.value = String(Number(r.max) * v); r.dispatchEvent(new Event('input', {bubbles: true})); }, x), say = () => p.$eval(`${BAR} output`, e => e.textContent);
+            const fits = async (q, k) => { const r = await p.$eval(q, e => [document.documentElement.scrollWidth - innerWidth, e.scrollWidth - e.clientWidth, Math.round(e.getBoundingClientRect().right - innerWidth)]); assert.ok(r.every(v => v <= 1), `${k} : ${q} déborde : ${r.join()}`); };
+            const perso = async () => { await tap(`${D} [data-dg-tab="perso"]`); await p.waitForSelector(X, there); await p.$eval(X, e => { for (let x = e; x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true; e.scrollIntoView(); }); };
+            await t(`navigateur ${lab} : l’app démarre`, async () => { await p.goto(base, {waitUntil: 'domcontentloaded', timeout: 120000}); await p.waitForFunction(() => { const E = window.LCNDA_EXT; return window.LCNDA_APP?.state?.bootstrap && E?.openDiagramEditor && E.animeConstruit && E.animExport && E.openAnimStudio && E.diagramsInternals; }, null, {timeout: 120000}); if (dark) await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); off.length = 0; });
+            await t(`navigateur ${lab} : chaque sorte a sa barre ▶ ; le curseur change l’image, « ⤢ Tout » rend le dessin, rien ne déborde`, async () => {
+                for (const k of [...BUILD, ...YEARS]) { await open(k); const rest = await svg(); await seek(.55); const mid = await svg(); assert.notEqual(mid, rest, k); assert.doesNotMatch(mid, BAD, k); assert.ok((await say()).length > 2, k); await fits(BAR, k); await shot(k);
+                    await tap(`${BAR} [data-dgp-all]`); assert.equal(await svg(), rest, k + ' : ⤢ Tout'); assert.equal(await p.$eval(BAR, e => !!e.querySelector('[data-dgp-anim]') && !!e.querySelector('[data-dgp-video]')), true, k + ' : 🎬 et 🎞'); }
+            });
+            await t(`navigateur ${lab} : ▶ joue, ⏸ arrête`, async () => {
+                const raw = () => p.$eval(`${V} svg`, e => e.outerHTML), other = (v, k) => p.waitForFunction(([q, x]) => { const e = document.querySelector(q); return e && e.outerHTML !== x; }, [`${V} svg`, v]).catch(() => { throw new Error(k + ' ne bouge pas'); });
+                for (const k of ['butterfly', 'lexis', 'marey', 'metro']) { await open(k); const a = await raw(); await tap(`${BAR} [data-dgp-p]`); await other(a, k); const b = await raw(); await other(b, k); assert.equal(await p.$eval(`${BAR} [data-dgp-p]`, e => e.textContent), '⏸'); await tap(`${BAR} [data-dgp-p]`); assert.equal(await p.$eval(`${BAR} [data-dgp-p]`, e => e.textContent), '▶'); const c = await raw(); await p.waitForTimeout(1500); assert.equal(await raw(), c, k + ' bouge encore à l’arrêt'); }
+            });
+            await t(`navigateur ${lab} : ⚙️ 🎬 Se construit — la durée, construction ou années, l’export`, async () => {
+                for (const k of ['butterfly', 'lexis', 'marey', 'metro', 'icicle']) { await open(k); await perso(); await fits(X, k); await fits(BAR, k); await shot(k + '-perso'); }
+                await p.$eval(`${X} [data-dga-dur]`, e => { e.value = '5'; e.dispatchEvent(new Event('change', {bubbles: true})); }); await p.waitForFunction(q => Number(document.querySelector(q)?.max) === 5, `${BAR} input[type=range]`);
+                await p.$eval(`${X} [data-dga-by][value="years"]`, e => { e.checked = true; e.dispatchEvent(new Event('change', {bubbles: true})); }); await p.waitForFunction(([q, r]) => document.querySelector(q)?.checked && document.querySelector(r)?.step === '1', [`${X} [data-dga-by][value="years"]`, `${BAR} input[type=range]`]);
+                await tap(`${X} [data-dga-by][value="build"]`); await p.waitForFunction(q => document.querySelector(q)?.step === 'any', `${BAR} input[type=range]`);
+                await tap(`${X} [data-dga-out]`); await p.waitForSelector('dialog.ui-export[open]', there); const txt = await p.$eval('dialog.ui-export[open]', e => e.textContent); for (const f of ['MP4', 'WebM', 'GIF']) assert.ok(txt.includes(f), f); await fits('dialog.ui-export[open]', 'export'); await shot('export');
+            });
+            if (!process.env.SANS_FILM) await t(`navigateur ${lab} : un vrai GIF se fabrique`, async () => {
+                const g = await p.evaluate(async s => { const o = await window.LCNDA_EXT.animeConstruit.makeFilm(s, {kind: 'gif'}), b = new Uint8Array(await o.blob.arrayBuffer()); let c = 0; for (let i = 0; i < b.length - 2; i++) if (b[i] === 0x21 && b[i + 1] === 0xf9 && b[i + 2] === 4) c++; return {ext: o.ext, head: String.fromCharCode(...b.slice(0, 6)), c}; }, mk('waterfall', {time: {dur: 2}})); assert.equal(g.ext, 'gif'); assert.match(g.head, /^GIF8/); assert.ok(g.c >= 8, `${g.c} images`);
+            });
+            await t(`navigateur ${lab} : 🎞 le Studio s’ouvre avec les deux points ◆ de la construction`, async () => {
+                await open('p25bricks'); await tap(`${BAR} [data-dgp-anim]`); await p.waitForSelector('dialog.an-dlg[open] canvas[data-an-cv]', there); const q = await p.evaluate(() => { const s = window.LCNDA_EXT.__anim.P.data.scenes[0]; return [s.type, s.spec.kind, s.dur, (s.params?.avance || []).map(x => x.v)]; }); assert.deepEqual(q, ['diagram', 'p25bricks', 14, [0, 1]]); await shot('studio');
+            });
+            await t(`navigateur ${lab} : aucune erreur, rien demandé à Internet pour ces diagrammes`, () => { assert.deepEqual(errors, []); assert.deepEqual(off.filter(u => !/tile|openstreetmap|geopf/.test(u)), []); });
+            await ctx.close();
+        }
     } finally { await browser.close(); proc.kill(); fs.rmSync(dir, {recursive: true, force: true}); }
 };
 (async () => { await nodePart(); if (!process.env.NO_BROWSER) await browserPart(); console.log(failed ? `\n✗ ${failed} échec(s), ${n} réussi(s)` : `\n✓ ${n} essais réussis`); process.exit(failed ? 1 : 0); })();

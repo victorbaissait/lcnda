@@ -132,7 +132,7 @@ echo 'ok';`);
                 { id: 'p2', name: 'Histoire', slug: 'histoire', html: '<header><a href="index.html">Accueil</a></header><h1>Histoire</h1><p>Texte.</p>' },
                 { id: 'p3', name: 'Coffre', slug: 'coffre', html: '<header><a href="index.html">Accueil</a></header><h1>Trésor caché de la famille</h1><img src="media/avant.jpg" alt="La maison">' },
             ],
-            avA: { theme: 'archives', toggle: true, crumbs: true, plan: true, lightbox: true, light: { on: true, webp: true }, locked: ['p3'], parents: { p3: 'p2' }, branches: [{ id: 'bmz', name: 'Côté MAZAUD', person: 1, primary: '#123456', accent: '#abcdef' }] },
+            avA: { theme: 'archives', toggle: true, crumbs: true, plan: true, lightbox: true, light: { on: true, webp: true }, locked: ['p3'], parents: { p3: 'p2' }, branches: [{ id: 'bmz', name: 'Côté MAZAUD', person: 1, personName: 'Pierre MAZAUD', primary: '#123456', accent: '#abcdef' }] },
         };
         const saved = await post('save_website', { name: 'Site avancé', data: site });
         ok(saved.status === 200 && saved.j.result.id, 'site enregistré ' + JSON.stringify(saved.j).slice(0, 200));
@@ -140,7 +140,7 @@ echo 'ok';`);
         const back = await get({ action: 'website', id });
         const bj = JSON.parse(back.buf.toString('utf8'));
         const data = bj.result?.data || bj.data || bj.website?.data || {};
-        ok(data.avA?.theme === 'archives' && data.avA.locked.join() === 'p3' && data.avA.branches[0].primary === '#123456', 'site.avA gardé à l’enregistrement');
+        ok(data.avA?.theme === 'archives' && data.avA.locked.join() === 'p3' && data.avA.branches[0].primary === '#123456' && data.avA.branches[0].personName === 'Pierre MAZAUD', 'site.avA gardé à l’enregistrement (avec le nom de la personne de la branche, jamais un numéro)');
         ok(data.frozen?.['pdf:7:1'], 'la page du PDF (frozen pdf:7:1) gardée');
 
         /* ── 2. l'export .zip ── */
@@ -176,7 +176,7 @@ echo 'ok';`);
         ok(!/Trésor caché/.test(names.map(T).join('\n')) && /elle ne part qu’avec un mot de passe/.test(T('coffre.html')), '🔒 sans mot de passe : la page verrouillée part vide');
 
         /* ── 3. le verrou étendu : site familial complet, mot de passe ── */
-        const v5 = await post('save_website', { id, name: 'Site avancé', data: { ...site, v5a: { lock: true, people: false } } });
+        const v5 = await post('save_website', { id, name: 'Site avancé', data: { ...site, v5a: { lock: true, people: false, sitemap: true, url: 'https://famille-mazaud.example/' } } });
         ok(v5.status === 200, 'site + verrou enregistré');
         const short = await post('website_v5a', { id, mode: 'zip', password: 'court' });
         ok(short.status === 422, 'mot de passe trop court refusé (pages verrouillées, sans pages de personnes)');
@@ -186,9 +186,18 @@ echo 'ok';`);
         const V = readZip(vzip), vnames = Object.keys(V), VT = f => (V[f] ? V[f].toString('utf8') : '');
         ok(/data-lc5-c="[A-Za-z0-9+/=]{40,}"/.test(VT('coffre.html')) && /js\/verrou-lcnda\.js/.test(VT('coffre.html')) && vnames.includes('js/verrou-lcnda.js'), '🔒 page chiffrée, script du verrou');
         ok(!vnames.some(f => /^images\/m3/.test(f)) && !/Trésor caché/.test(vnames.map(f => V[f].toString('utf8')).join('\n')), '🔒 ni le texte ni la photo de la page ne restent en clair');
-        ok(!/coffre\.html/.test(VT('sitemap.xml')), 'la page verrouillée n’est pas au sitemap');
+        ok(/histoire\.html/.test(VT('sitemap.xml')) && !/coffre\.html/.test(VT('sitemap.xml')), 'sitemap.xml : Histoire oui, la page verrouillée non');
         const vLeaks = vnames.flatMap(f => leaks(f, V[f].toString('utf8')));
         ok(vLeaks.length === 0, 'site verrouillé sans fuite ' + vLeaks.join(' ; '));
+        {   // le même calcul que js/verrou-lcnda.js (PBKDF2-SHA-256 → AES-256-GCM), fait ici sans navigateur
+            const { webcrypto } = require('node:crypto');
+            const cle = JSON.parse((VT('js/verrou-lcnda.js').match(/window\.LCNDA_VERROU_CLE=(\{.*?\});/) || [])[1] || '{}'), co = VT('coffre.html');
+            const iv = (co.match(/data-lc5-v="([^"]+)"/) || [])[1] || '', ct = (co.match(/data-lc5-c="([^"]+)"/) || [])[1] || '';
+            const unseal = async pw => { const k0 = await webcrypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']); const k = await webcrypto.subtle.deriveKey({ name: 'PBKDF2', salt: Buffer.from(cle.s || '', 'base64'), iterations: cle.i || 1, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); return Buffer.from(await webcrypto.subtle.decrypt({ name: 'AES-GCM', iv: Buffer.from(iv, 'base64') }, k, Buffer.from(ct, 'base64'))).toString('utf8'); };
+            const clair = await unseal('motdepasse-solide').catch(e => 'ÉCHEC ' + e.message);
+            ok(/Trésor caché de la famille/.test(clair) && /<img[^>]+src="data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]{100,}"/.test(clair), '🔒 avec le bon mot de passe : texte et photo (dans la page chiffrée) ' + clair.slice(0, 120));
+            ok(await unseal('mauvais-mot-de-passe').then(() => false, () => true), '🔒 un mauvais mot de passe n’ouvre rien');
+        }
         await post('save_website', { id, name: 'Site avancé', data: site }); // sans le verrou, pour la suite
 
         /* ── 4. branche, images du navigateur, demandes refusées ── */
@@ -255,8 +264,8 @@ echo 'ok';`);
             const ap = await actx.newPage(); const aerr = [];
             ap.on('pageerror', e => aerr.push(e.message)); ap.on('console', m => { if (m.type() === 'error' && /Content Security Policy|Refused to/i.test(m.text())) aerr.push(m.text()); });
             ap.on('dialog', d => { aerr.push('dialogue natif : ' + d.message()); d.dismiss(); });
-            await ap.goto(base);
-            await ap.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.siteWeb && window.LCNDA_EXT?.siteAvance && window.LCNDA_EXT?.siteKit, null, { timeout: 60000 });
+            await ap.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 }); // (machine chargée : l’app entière met parfois plus de 30 s à finir « load »)
+            await ap.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.siteWeb && window.LCNDA_EXT?.siteAvance && window.LCNDA_EXT?.siteKit, null, { timeout: 120000 });
             ok(await ap.evaluate(() => window.LCNDA_EXT.siteKit.BLOCKS.some(b => b.key === 'arbrevif') && window.LCNDA_EXT.siteKit.GROUPS.some(g => g[0] === 'avance') && window.LCNDA_EXT.siteKit.TEMPLATES.some(t => t.key === 'cousinade')), 'app : blocs, groupe et modèle branchés');
             await ap.evaluate(i => window.LCNDA_EXT.siteWeb.open({ id: i }), id);
             await ap.waitForSelector('.sw-bar [data-sw-cmd="avA"]', { timeout: 30000 });

@@ -78,7 +78,7 @@
                 C('cHaut', 'La corde du haut', 'color', {def: '#a98458'}), ADV(),
                 ...advd([
                     C('forme', 'Forme', 'select', {choices: [['', 'Cordes droites'], ['cercle', 'Cordes en cercle']]}),
-                    C('sorteNoeud', 'Sorte de nœud', 'select', {choices: [['', 'Simple'], ['long', 'Long (plusieurs tours)'], ['double', 'Double']]}),
+                    C('sorteNoeud', 'Sorte de nœud', 'select', {choices: [['', 'Nœud simple'], ['long', 'Nœud long (plusieurs tours)'], ['double', 'Nœud double']]}),
                     C('second', 'Une petite corde par remariage', 'check', {def: true}),
                     C('deux', 'Cordes à deux couleurs', 'check'), C('cDeux', 'La deuxième couleur', 'color', {def: '#f1e4c6', when: s => !!s.o?.deux}),
                     C('noms', 'Les prénoms', 'select', {choices: [['', 'Au-dessus, en biais'], ['etiquette', 'Sur une étiquette de papier'], ['bout', 'Au bout de la corde'], ['non', 'Sans prénom']]}),
@@ -89,9 +89,9 @@
                     C('mouv', 'Le mouvement', 'select', {choices: [['', 'Les cordes se nouent l’une après l’autre'], ['balance', 'Les cordes balancent']]}),
                 ])],
             apps: [['tree', '🌳 Mes ancêtres'], ['desc', '👶 Les descendants d’un aïeul'], ['kids', '👪 Ceux qui ont eu le plus d’enfants'], ['old', '🎂 Ceux qui ont vécu le plus longtemps']],
-            pieces: {fond: 'Le fond', titre: 'Le titre', barre: 'La corde du haut', corde: 'Les cordes', cle: 'Les couleurs'},
+            pieces: {fond: 'Le fond', dit: 'Ce que dit un nœud', barre: 'La corde du haut', corde: 'Les cordes', cle: 'Les couleurs'},
             animParams: AVANCE('Les cordes se nouent'),
-            sample: () => ({title: 'Les cordes de la famille', o: {}, rows: [['Jean', 'Mazaud', '7', 84, 1742, 'h', 1, 9], ['Jeanne', 'Lacombe', '7', 76, 1748, 'f', 2, 7], ['Louis', 'Mazaud', '4', 61, 1771, 'h', 3, 6], ['Marie', 'Durand', '4', 69, 1776, 'f', 1, 5], ['Antoine', 'Valombre', '5+4', 58, 1780, 'h', 2, 8], ['Rose', 'Valombre', '3', 80, 1804, 'f', 4, 6], ['Pierre', 'Durand', '11', 71, 1801, 'h', 0, 12], ['Anne', 'Lacombe', '8', 45, 1809, 'f', 1, 4], ['Joseph', 'Mazaud', '2', 66, 1834, 'h', 5, 7], ['Louise', 'Valombre', '6', 90, 1838, 'f', 2, 10], ['Étienne', 'Lacombe', '0', 31, 1840, 'h', 3, 3], ['Catherine', 'Durand', '3+2', 52, 1845, 'f', 2, 5]]
+            sample: () => ({o: {title: i18n('Les cordes de la famille')}, rows: [['Jean', 'Mazaud', '7', 84, 1742, 'h', 1, 9], ['Jeanne', 'Lacombe', '7', 76, 1748, 'f', 2, 7], ['Louis', 'Mazaud', '4', 61, 1771, 'h', 3, 6], ['Marie', 'Durand', '4', 69, 1776, 'f', 1, 5], ['Antoine', 'Valombre', '5+4', 58, 1780, 'h', 2, 8], ['Rose', 'Valombre', '3', 80, 1804, 'f', 4, 6], ['Pierre', 'Durand', '11', 71, 1801, 'h', 0, 12], ['Anne', 'Lacombe', '8', 45, 1809, 'f', 1, 4], ['Joseph', 'Mazaud', '2', 66, 1834, 'h', 5, 7], ['Louise', 'Valombre', '6', 90, 1838, 'f', 2, 10], ['Étienne', 'Lacombe', '0', 31, 1840, 'h', 3, 3], ['Catherine', 'Durand', '3+2', 52, 1845, 'f', 2, 5]]
                 .map(([name, branch, kids, age, year, sex, moves, acts]) => ({name, branch, kids, age, year, sex, moves, acts}))})},
         etecharpe: {icon: '🧣', label: 'Écharpe de la famille', group: 'Art et son', noLegend: true, multi: false, multiWhy: WHY,
             help: 'Un rang par année, une laine par nombre de naissances (ou de décès, de mariages, de personnes en vie), et le vrai patron à tricoter : rangs, couleurs, pelotes. Le « Tapis de famille » tisse une rangée par personne ; ici, c’est le temps, et tu peux le porter. La laine est estimée : prends une pelote de plus.',
@@ -99,9 +99,9 @@
             options: [
                 C('quoi', 'La laine dit', 'select', {choices: [['', 'Les naissances de l’année'], ['vie', 'Les personnes en vie'], ['deces', 'Les décès de l’année'], ['mariages', 'Les mariages de l’année'], ['temp', 'La température de l’année']]}),
                 C('de', 'De (année)', 'number'), C('a', 'À (année)', 'number'),
-                C('rangs', 'Rangs par année', 'select', {choices: [['', '2 rangs (le plus facile)'], ['1', '1 rang'], ['4', '4 rangs']]}),
+                C('rangs', 'Rangs par année', 'select', {choices: [['', '2 rangs (le plus facile)'], ['1', '1 rang'], ['4', '4 rangs (deux fois plus long)']]}),
                 C('mailles', 'Mailles', 'range', {min: 24, max: 60, step: 1, def: 45}),
-                C('point', 'Le point', 'select', {choices: [['', 'Jersey (des petits V)'], ['mousse', 'Point mousse (bords plats)']]}),
+                C('point', 'Le point de tricot', 'select', {choices: [['', 'Jersey (des petits V)'], ['mousse', 'Point mousse (bords plats)']]}),
                 C('frange', 'Des franges', 'check', {def: true}),
                 C('laines', 'Les laines', 'select', {choices: [['', 'Hiver'], ['foret', 'Forêt'], ['rose', 'Vieux rose'], ['feu', 'Couchant']]}),
                 C('patronTexte', 'Le patron', 'html', {html: patronHtml}), C('montrerPatron', 'Écrire le patron sous le tricot', 'check'), ADV(),
@@ -115,22 +115,22 @@
             apps: [['all', '👪 Toute la famille'], ['tree', '🌳 Mes ancêtres'], ['couple', '👶 Un couple d’ancêtres et ses descendants']],
             pieces: {fond: 'Le fond', tricot: 'Le tricot', rang: 'Les rangs', frange: 'Les franges', annee: 'Les années', pelote: 'Les laines', aiguille: 'L’aiguille', patron: 'Le patron'},
             animParams: AVANCE('Rang par rang'),
-            sample: () => ({title: 'L’écharpe de la famille', o: {}, rows: exempleTricot()})},
+            sample: () => ({o: {title: i18n('L’écharpe de la famille')}, rows: exempleTricot()})},
         etfrise: {icon: '🪡', label: 'Frise brodée d’une vie', group: 'Frises', noLegend: true, multi: false, multiWhy: WHY,
             help: 'Une vie en quelques scènes, au fil de laine sur toile, à la manière des broderies du Moyen Âge : la naissance, l’école, la noce, la moisson, la forge, la guerre, le départ, le retour, le repos. Les légendes se brodent avec tes mots. Les gens sont dessinés, pas ressemblants. (Le marquoir au point de croix des Trésors, lui, brode des lettres et des grilles.)',
-            grids: [{key: 'rows', label: 'Les scènes', cols: [C('scene', 'Scène (naissance, école, noce, moisson, forge, guerre, départ, retour, repos)'), C('text', 'Légende'), C('year', 'Année'), C('who', 'Prénoms (au-dessus des têtes)')]}],
+            grids: [{key: 'rows', label: 'Les scènes', cols: [C('scene', 'Scène (naissance, école, noce, moisson, forge, guerre, départ, retour, repos)'), C('text', 'Légende brodée'), C('year', 'Année'), C('who', 'Prénoms (au-dessus des têtes)')]}],
             options: [
                 C('cTerre', 'Laine terre', 'color', {def: '#a5432f'}), C('cBleu', 'Laine bleue', 'color', {def: '#3f6a78'}), C('cVert', 'Laine verte', 'color', {def: '#6f8146'}), C('cOcre', 'Laine ocre', 'color', {def: '#c99a3e'}), C('cToile', 'La toile', 'color', {def: '#e8dcc0'}), ADV(),
                 ...advd([
                     C('parBande', 'Scènes par bande', 'select', {choices: [['', 'Selon la largeur'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]}),
                     C('cContour', 'Le fil du contour', 'color', {def: '#4a2c1c'}), C('capitales', 'Légendes en capitales', 'check'), C('annees', 'L’année après la légende', 'check', {def: true}), C('prenoms', 'Les prénoms au-dessus des têtes', 'check', {def: true}),
-                    C('bordure', 'Les bordures (oiseaux, fleurs, chiens)', 'check', {def: true}), C('bord', 'Le bord de la toile', 'select', {choices: [['', 'Ourlé'], ['cadre', 'Encadré'], ['roulee', 'Roulé aux deux bouts']]}), C('usee', 'Toile usée, avec des taches', 'check', {def: true}),
+                    C('bordure', 'Les bordures (oiseaux, fleurs, chiens)', 'check', {def: true}), C('bord', 'Le bord de la toile', 'select', {choices: [['', 'Ourlé'], ['cadre', 'Dans un cadre'], ['roulee', 'Roulé aux deux bouts']]}), C('usee', 'Toile usée, avec des taches', 'check', {def: true}),
                     C('fond', 'Fond', 'select', {choices: [['', 'Table sombre'], ['bois', 'Planches de bois'], ['lin', 'Toile de lin'], ['mur', 'Mur blanc']]}),
                 ])],
             apps: [['best', '👴 L’ancêtre dont on sait le plus'], ['old', '🕰 Mon plus ancien ancêtre daté'], ['start', '🌳 La personne de départ']],
             pieces: {fond: 'Le fond', toile: 'La toile', bordure: 'Les bordures', scene: 'Les scènes', aiguille: 'L’aiguille'},
-            animParams: AVANCE('Point par point'),
-            sample: () => ({title: 'La vie de Pierre, brodée', o: {}, rows: [['naissance', 'Ici naît Pierre'], ['noce', 'Ici il épouse Jeanne'], ['moisson', 'Ici on moissonne'], ['depart', 'Ici Louis part au loin']].map(([scene, text]) => ({scene, text, year: '', who: ''}))})},
+            animParams: AVANCE('La broderie avance point par point'),
+            sample: () => ({o: {title: i18n('La vie de {name}, brodée', {name: 'Pierre'})}, rows: [['naissance', 'Ici naît {name}', 'Pierre'], ['noce', 'Ici il épouse {name}', 'Jeanne'], ['moisson', 'Ici on moissonne'], ['depart', 'Ici {name} part au loin', 'Louis']].map(([scene, text, name]) => ({scene, text: i18n(text, {name}), year: '', who: ''}))})},
     });
 
     /* ═════════ 🧵 Les matières : o.matiere = {k, f (force, 20 à 100), t (grain, 50 à 200), e (une seule encre, « #rrggbb » ou rien)} ═════════
@@ -209,7 +209,7 @@
         el.addEventListener('input', e => { const t = e.target, k = t?.dataset?.dgmatV; if (k && t.closest('[data-dgmat-pane]')) put(v => ({...v, [k]: k === 'e' ? t.value : Number(t.value)}), false); }, sig);
         el.addEventListener('change', e => { const t = e.target; if (t?.hasAttribute?.('data-dgmat-one')) put(v => ({...v, e: t.checked ? '#2b3a55' : ''})); }, sig);
     }
-    (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({id: 'matieres', title: '🧵 ' + i18n('Les matières'), hint: i18n('Le même diagramme, dessiné en craie, en bois, au fil… Les textes et le fond ne changent pas.'), html: matHtml, bind: matBind});
+    (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({id: 'matieres', title: '🧵 ' + i18n('Les matières (bois, papier, fil…)'), hint: i18n('Le même diagramme, dessiné en craie, en bois, au fil… Les textes et le fond ne changent pas.'), html: matHtml, bind: matBind});
     ext.diagramMatieres = {LIST: Object.entries(MAT).map(([k, [label]]) => [k, label]), clean: cleanMat, finish: matiere, html: matHtml, FONDS};
 
     /* ═════════ 🧾 Le portrait en noms : un habillage du Calligramme ═════════ */
@@ -224,17 +224,17 @@
         const por = s => { vue = s; return s.o?.look === 'portrait'; }, padv = s => por(s) && !!s.o?.pAdv, P = (k, label, type = 'text', extra = {}) => ({k, label, type, when: por, ...extra}), jour = () => vue.o?.pLum === 'jour', deux = (a, b) => ({get def() { return jour() ? b : a; }});
         const teinte = (k, label, a, b, when = por) => Object.defineProperty({k, label, type: 'color', when}, 'def', {enumerable: true, get: deux(a, b).__lookupGetter__('def')});
         (cal.options || []).forEach(x => { const w = x.when; x.when = s => s.o?.look !== 'portrait' && (!w || w(s)); });
-        TD.look(LOT, 'calligram', {portrait: {label: 'Le portrait en noms', pieces: {fond: 'Le fond', nom: 'Les noms', titre: 'Le titre'}, options: [
+        TD.look(LOT, 'calligram', {portrait: {label: 'Le portrait en noms', pieces: {fond: 'Le fond', nom: 'Les noms écrits', plaque: 'Le titre sous le portrait'}, options: [
             P('pQui', 'Le modèle', 'select', {choices: [['', 'L’aïeul au chapeau (inventé)'], ['femme', 'L’aïeule à la coiffe (inventée)'], ['profil', 'Un profil en ombre'], ['maison', 'La maison sous la lune'], ['photo', 'Une vieille photo à toi']]}),
             P('pPhotoB', '', 'html', {when: s => por(s) && s.o?.pQui === 'photo', html: s => (lecture() ? '' : `<label class="button small secondary">📷 ${esc(i18n(s.o?.pPhoto ? 'Changer de photo…' : 'Choisir la photo…'))}<input type="file" accept="image/*" data-etd-photo hidden></label><small class="ui-hint">${esc(i18n('Un visage de près, bien éclairé, et une personne disparue. La photo reste sur cet ordinateur : le diagramme n’en garde que 112 points de gris sur 140.'))}</small>`)}),
             P('pLum', 'La lumière', 'select', {choices: [['', 'Lettres claires dans la nuit'], ['jour', 'Encre sur papier']]}),
             P('pTaille', 'Taille des lettres', 'range', {min: 8, max: 26, step: 1, def: 10}), P('pContraste', 'Contraste', 'range', {min: 30, max: 130, step: 1, def: 56}),
             Object.defineProperty(P('pNom', 'Le nom qui s’allume partout', 'select'), 'choices', {enumerable: true, get: () => [['', i18n('Aucun')], ...[...new Set((vue.rows || []).map(r => String(r?.text ?? '').trim()).filter(Boolean))].slice(0, 600).map(x => [x, x])]}),
-            teinte('pFond', 'Fond', '#0e1526', '#f7efdd'), teinte('pEncre', 'Lettres', '#ffe9c6', '#2a1b12'), teinte('pAllume', 'Couleur du nom allumé', '#ff8a3d', '#c62828'),
+            teinte('pFond', 'Fond', '#0e1526', '#f7efdd'), teinte('pEncre', 'Couleur du texte', '#ffe9c6', '#2a1b12'), teinte('pAllume', 'Couleur du nom allumé', '#ff8a3d', '#c62828'),
             P('pAdv', '⚙️ Réglages avancés ▸', 'check', {def: false, src: false}),
-            P('pLignes', 'Les lignes', 'select', {when: padv, choices: [['', 'Droites'], ['vagues', 'En vagues']]}), P('pDeux', 'Une seconde encre dans les demi-teintes', 'check', {when: padv}), teinte('pEncre2', 'La seconde encre', '#e07a3a', '#a5432f', s => padv(s) && !!s.o?.pDeux), P('pFamille', 'Une couleur par nom de famille', 'check', {when: padv}),
+            P('pLignes', 'Les lignes de texte', 'select', {when: padv, choices: [['', 'Droites'], ['vagues', 'En vagues']]}), P('pDeux', 'Une seconde encre dans les demi-teintes', 'check', {when: padv}), teinte('pEncre2', 'La seconde encre', '#e07a3a', '#a5432f', s => padv(s) && !!s.o?.pDeux), P('pFamille', 'Une couleur par nom de famille', 'check', {when: padv}),
             P('pMaj', 'Les noms en capitales', 'check', {when: padv, def: true}), P('pOrdre', 'L’ordre des noms', 'select', {when: padv, choices: [['', 'Celui du tableau'], ['alpha', 'Alphabétique']]}), P('pPolice', 'Les caractères', 'select', {when: padv, choices: [['', 'Ceux de l’app'], ['serif', 'Livre ancien'], ['mono', 'Machine à écrire']]}),
-            P('pMarge', 'Marge (en % de la largeur)', 'range', {when: padv, min: 0, max: 15, step: 1, def: 3}), P('pTitre', 'Un titre sous le portrait', 'text', {when: padv}), P('pFondM', 'La feuille', 'select', {when: padv, choices: [['', 'Unie'], ['papier', 'Vieux papier'], ['toile', 'Toile']]}),
+            P('pMarge', 'Marge (en % de la largeur)', 'range', {when: padv, min: 0, max: 15, step: 1, def: 3}), P('pTitre', 'Un titre sous le portrait', 'text', {when: padv}), P('pFondM', 'Le grain de la feuille', 'select', {when: padv, choices: [['', 'Unie'], ['papier', 'Vieux papier'], ['toile', 'Toile']]}),
         ]}});
         // une tuile à lui dans la galerie ; le Calligramme de toujours garde la sienne (sans l'habillage retenu de la dernière fois)
         const modele = cal.sample, sans = s => { ['look', 'pNom', 'pPhoto', 'avance'].forEach(k => delete s.o?.[k]); if (s.o?.pQui === 'photo') delete s.o.pQui; return s; };

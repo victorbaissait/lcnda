@@ -558,7 +558,7 @@ $a=false;try{$a=received_file_keep($argv[1],$argv[2].'/a.bin');}catch(LcndaBadIn
             r = await send([{ tbl: 'family_children', uid: id(), op: 'create', before: null, after: { family_id: f2, child_id: jean } }, { tbl: 'family_children', uid: link, op: 'delete', before: { family_id: fam, child_id: pierre }, after: null }]);
             assert.deepEqual(r.errors, []); assert.deepEqual(links(), ['Jean ← Pierre']);
             // la même règle quand deux ordinateurs se mélangent tout seuls, et pour un conflit réglé en « prendre l'autre »
-            const src = fs.readFileSync(path.join(appRoot, 'lib/sync_dossier.php'), 'utf8'); assert.match(src, /sync_apply_core\(\$pdo, \$pkg\['changes'\]/); assert.match(src, /'update', \$theirs, \$errors, true\)/);
+            const src = fs.readFileSync(path.join(appRoot, 'lib/sync_dossier.php'), 'utf8'); assert.match(src, /sync_apply_core\(\$pdo, \$pkg\['changes'\]/); assert.match(src, /'update', \$theirs, \$errors, true[,)]/);
         });
         await step('coffre d’un cousin : la même copie rangée plusieurs fois n’efface pas les plus anciennes ; un fichier abîmé est refusé avec des mots', async () => {
             const copy = (when, body) => Buffer.concat([Buffer.from(`LCNDA-COFFRE-2\n{"owner":"Louise MAZAUD","created_at":"${when}","base_uid":"${'ab'.repeat(16)}","salt":"x","iv":"y"}\n`), Buffer.alloc(900, body)]);
@@ -671,6 +671,55 @@ $sha=hash('sha256',file_get_contents($argv[4]));try{$o['colis']=filesize(MEDIA_D
                 assert.deepEqual(await read(fake('{"a":[1]}')), { a: [1] }, f);
             }
             for (const f of ['heritage-diagram-kinds', 'heritage-traitement-texte-fichiers', 'heritage-outils-ecran']) assert.match(src(f), /try \{[^{}]{0,120}JSON\.parse\([^{}]{0,120}\} catch \(_\) \{/, f);
+        });
+        await step('plus de vingt photos d’un coup : l’app les range toutes ; un serveur réglé plus bas refuse tout avec des mots, jamais une partie sans le dire', async () => {
+            const jpg = Buffer.from(php("$i=imagecreatetruecolor(60,40);ob_start();imagejpeg($i);echo base64_encode(ob_get_clean());"), 'base64');
+            const send = async (root, head, n, file = 'upload.php', field = 'files[]') => { const fd = new FormData(); fd.append('person_id', '1'); fd.append('csrf', head.csrf); for (let k = 1; k <= n; k++) fd.append(field, new Blob([jpg, 'n' + k]), `photo-${k}.jpg`); const r = await fetch(root + file, { method: 'POST', headers: { Cookie: head.cookie, 'X-CSRF-Token': head.csrf }, body: fd }); return { status: r.status, body: await r.json() }; };
+            exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(1,'Jean','MAZAUD','male')");
+            const had = media().length; let r = await send(base, { cookie, csrf }, 34); assert.equal(r.status, 422, JSON.stringify(r.body).slice(0, 200)); assert.match(r.body.error, /Trop de fichiers d’un coup : 20 au plus à la fois\. Rien n’a été ajouté/); assert.equal(count('media'), 0); assert.equal(media().length, had);
+            r = await send(base, { cookie, csrf }, 25, 'api.php?action=photomap_upload'); assert.equal(r.status, 422); assert.match(r.body.error, /Trop de fichiers d’un coup/);
+            r = await send(base, { cookie, csrf }, 20); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200)); assert.equal(count('media'), 20);
+            // l'app installée : la limite de son serveur (electron/php-server.js)
+            const most = Number((/'max_file_uploads=(\d+)'/.exec(fs.readFileSync(path.join(appRoot, 'electron/php-server.js'), 'utf8')) || [])[1] || 20); assert.ok(most >= 1000, 'limite de l’app : ' + most);
+            fresh(); exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(1,'Jean','MAZAUD','male')");
+            const p2 = await freePort(), base2 = `http://127.0.0.1:${p2}/`, app = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-d', 'max_file_uploads=' + most, '-d', 'display_errors=0', '-S', `127.0.0.1:${p2}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env, stdio: 'ignore' });
+            try {
+                for (let i = 0; i < 100; i++) { try { await fetch(base2 + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(res => setTimeout(res, 100)); } }
+                const page = await fetch(base2), head = { cookie: (page.headers.get('set-cookie') || '').split(';')[0], csrf: JSON.parse((await page.text()).match(/window\.INSTALL_CSRF = ("[^"]*")/)[1]) };
+                r = await send(base2, head, 34); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200)); assert.equal(count('media'), 34);
+            } finally { app.kill('SIGKILL'); }
+        });
+        await step('PHP arrêté net (mémoire ou temps épuisés par un fichier énorme) : une phrase, jamais une réponse vide ; un film d’enquête plus gros que la mémoire de PHP est rangé entier', async () => {
+            const p2 = await freePort(), base2 = `http://127.0.0.1:${p2}/`, small = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-d', 'memory_limit=40M', '-d', 'upload_max_filesize=1G', '-d', 'post_max_size=1G', '-d', 'display_errors=0', '-S', `127.0.0.1:${p2}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env, stdio: 'ignore' });
+            try {
+                for (let i = 0; i < 100; i++) { try { await fetch(base2 + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(res => setTimeout(res, 100)); } }
+                const page = await fetch(base2), head = { cookie: (page.headers.get('set-cookie') || '').split(';')[0], csrf: JSON.parse((await page.text()).match(/window\.INSTALL_CSRF = ("[^"]*")/)[1]) };
+                const huge = Buffer.alloc(44 * 1048576, '0123456789abcdef,;\n');
+                const send = async (action, name, fields = {}) => { const fd = new FormData(); fd.append('csrf', head.csrf); for (const [k, v] of Object.entries(fields)) fd.append(k, v); fd.append('file', new Blob([huge]), name); const r = await fetch(`${base2}api.php?action=${action}`, { method: 'POST', headers: { Cookie: head.cookie, 'X-CSRF-Token': head.csrf }, body: fd }); const t = await r.text(); let body; try { body = JSON.parse(t); } catch (_) { body = { _raw: t.slice(0, 200) }; } return { status: r.status, body }; };
+                for (const [action, name] of [['import_preview', 'arbre.ged'], ['verify_gedcom', 'film.mp4'], ['import_analyse', 'x.json']]) { const r = await send(action, name); assert.equal(r.status, 500, action); assert.match(String(r.body.error), /a manqué de mémoire/, action + ' : ' + JSON.stringify(r.body)); }
+                Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypmp42\0\0\0\0mp42isom')]).copy(huge);
+                const r = await send('ep_write', 'film.mp4', { op: 'zv_upload' }); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300));
+                assert.deepEqual(media(), [r.body.media.filename], 'un seul fichier, rien à moitié écrit à côté'); assert.ok(fs.readFileSync(path.join(dir, 'media', r.body.media.filename)).equals(huge), 'le film est entier');
+            } finally { small.kill('SIGKILL'); }
+            const late = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-d', 'display_errors=0', '-r', "require 'lib/bootstrap.php'; json_answer_when_php_stops(); echo ''; set_time_limit(1); while (true) { $x = 1; }"], { cwd: appRoot, encoding: 'utf8', env });
+            assert.match(String((() => { try { return JSON.parse(late.stdout).error; } catch (_) { return late.stdout + late.stderr; } })()), /Trop long : l’app s’est arrêtée avant la fin/);
+        });
+        await step('gedcom : lignes en retrait ou finies par « \\r » : accents gardés, et « Vérifier », « Comparer », « Convertir » le lisent comme l’import ; un autre fichier ne se compare pas', async () => {
+            const lines = ['0 HEAD', '1 SOUR ESSAI', '2 VERS 14.0', '1 GEDC', '2 VERS 5.5.1', '2 FORM LINEAGE-LINKED', '1 CHAR IBM DOS', '0 @I1@ INDI', '1 NAME D\x82sir\x82 /MAZAUD/', '1 BIRT', '2 DATE 1 MAR 1850', '0 @I2@ INDI', '1 NAME Rose /DURAND/', '0 @S1@ SOUR', '1 TITL Registre', '0 TRLR'];
+            const make = (indent, eol) => Buffer.from(lines.map(l => indent.repeat(Number(l[0])) + l).join(eol) + eol, 'latin1');
+            const plain = make('', '\n');
+            for (const [what, buf] of [['retrait', make('  ', '\r\n')], ['tabulations', make('\t', '\n')], ['Mac', make('', '\r')], ['Mac en retrait', make('  ', '\r')]]) {
+                fresh(); await impOk(buf); assert.deepEqual(names(), ['Désiré MAZAUD', 'Rose DURAND'], what + ' : import'); assert.equal(count('sources'), 1);
+                const v = (await upload('verify_gedcom', { file: [buf, 'a.ged'] })).body; assert.deepEqual([v.errors, v.valid, v.version, v.is_gedcom7, v.counts.INDI], [[], true, '5.5.1', false, 2], what + ' : ' + JSON.stringify(v).slice(0, 300));
+                const c = (await upload('compare_gedcom', { file_a: [plain, 'a.ged'], file_b: [buf, 'b.ged'] })).body; assert.deepEqual(Object.values(c.summary || { e: c.error }), [0, 0, 0, 0, 0], what + ' : comparé');
+                const fd = new FormData(); fd.append('csrf', csrf); fd.append('target', 'utf8'); fd.append('file', new Blob([buf]), 'a.ged');
+                const u = await (await fetch(base + 'api.php?action=conv_gedcom', { method: 'POST', headers: { Cookie: cookie, 'X-CSRF-Token': csrf }, body: fd })).text();
+                assert.deepEqual(u.split(/[\r\n]+/).filter(l => /CHAR/.test(l)).map(l => l.trim()), ['1 CHAR UTF-8'], what + ' : une seule ligne CHAR'); assert.match(u, /Désiré/);
+            }
+            for (const [a, b, n] of [[plain, Buffer.alloc(3000, 7), 'film.mp4'], [plain, Buffer.alloc(0), 'vide.ged']]) { const r = await upload('compare_gedcom', { file_a: [a, 'a.ged'], file_b: [b, n] }); assert.equal(r.status, 422, JSON.stringify(r.body).slice(0, 200)); assert.match(r.body.error, new RegExp('^' + n + ' : Ce fichier n’est pas un GEDCOM')); }
+            // 👁 Regarder un fichier : la version du GEDCOM, pas celle du logiciel
+            const src = fs.readFileSync(path.join(appRoot, 'assets/js/app-outils-b-regarder.js'), 'utf8'), fn = /function gedSummary\(text\) \{[\s\S]*?\n    \}\n/.exec(src)[0], g = new Function(fn + 'return gedSummary;')()(make('  ', '\n').toString('latin1'));
+            assert.deepEqual([g.vers, g.soft, g.chars, g.people.length, g.cnt.SOUR], ['5.5.1', 'ESSAI', 'IBM DOS', 2, 1]);
         });
     } finally {
         try { proc.kill('SIGKILL'); } catch (_) { /* déjà arrêté */ }

@@ -45,7 +45,7 @@ module.exports = async ({pw, base, shots = '', prefix = '', from = 0, bye = () =
     /** la largeur, le thème et la langue de la suite ; posés au début de chaque étape (be), même sur une page neuve */
     t.as = (w = 1280, dark = false, code = 'fr') => Object.assign(t, {w, dark, code});
     t.be = async () => {
-        if (page.viewportSize().width !== t.w) { await t.shut(); await page.setViewportSize({width: t.w, height: 900}); }
+        const v = page.viewportSize(); if (v.width !== t.w || v.height !== 900) { await t.shut(); await page.setViewportSize({width: t.w, height: 900}); }
         await page.evaluate(async ([dark, code]) => { const root = document.documentElement; if ((root.dataset.theme === 'dark') !== dark) { const d = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); if (dark) d.preset = 'dark'; else delete d.preset; localStorage.setItem('genealogie-design', JSON.stringify(d)); window.LCNDA_APP.applyDesign(); }
             if ((window.LCNDA_I18N.lang || 'fr') !== code) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); window.LCNDA_I18N.setLang(code); } }, [t.dark, t.code]);
         await t.calm(); eq(await page.evaluate(() => [innerWidth, document.documentElement.dataset.theme === 'dark', window.LCNDA_I18N.lang || 'fr']), [t.w, t.dark, t.code], 'largeur, thème et langue posés');

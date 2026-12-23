@@ -5,9 +5,9 @@
  *     une liste de 8 éléments ou plus a sa case ; une recherche la réduit, ne déplace rien et n'enregistre rien ; effacer remet tout ;
  *     une seule barre de défilement, titre et bas en vue. Puis, en détail, « Réorganiser cette barre » (Carte) : noms clairs et clés gardées
  *     inchangées, nom près de l'icône, masquer une ligne trouvée (gardé après rechargement), ↑ pendant une recherche (ordre complet),
- *     glisser en pause, Échap en deux temps, états ; un réglage redessiné garde le texte ; 390 px, sombre ; aucune erreur JavaScript.
+ *     glisser en pause, Échap en deux temps, états ; un réglage redessiné garde le texte ; aucune erreur JavaScript. Tout est revu en 390 px, sombre.
  *  Noms inventés : MAZAUD, LACOMBE.
- *   node tests/test-reorganiser-recherche.js        (LCNDA_SHOTS=dossier : deux images de la fenêtre) */
+ *   node tests/test-reorganiser-recherche.js        (LCNDA_SHOTS=dossier : des images de « Réorganiser cette barre », et de chaque fenêtre dans dossier/s/) */
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -60,6 +60,13 @@ const MUST = ['colonne', 'reordonner', 'ordre', 'panneau', 'tableau', 'reglages'
         [...src.matchAll(/\bT\('([^']+)'/g)].forEach(m => assert.ok(en[m[1]] !== undefined, 'à traduire : ' + m[1]));
     });
 
+    await t('nos noms (lc-rs-…, data-lrs-…) ne servent à personne d’autre, et notre style ne touche qu’à eux', () => {
+        const dir = d => fs.readdirSync(path.join(root, d)).filter(f => /\.(js|css)$/.test(f)).map(f => `${d}/${f}`), others = [...dir('assets/js'), ...dir('assets/css')].filter(f => !/reorder-search|app-barres\.js$/.test(f)); // (app-barres.js écrit data-lrs-text)
+        assert.ok(others.length > 200); assert.deepStrictEqual(others.filter(f => /(?<![\w-])(lc-rs-|data-lrs-)/.test(read(f))), []);
+        const css = read('assets/css/reorder-search.css').replace(/\/\*[\s\S]*?\*\//g, ''), sels = [...css.matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(x => !x.startsWith('@'));
+        assert.ok(sels.length > 15); assert.deepStrictEqual(sels.filter(x => !/lc-rs-|::highlight\(lc-reorder\)/.test(x)), [], 'une règle sans un de nos noms');
+    });
+
     /* ═════════ 2. navigateur ═════════ */
     let chromium = null;
     try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (__) { chromium = null; } }
@@ -96,11 +103,13 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             S.scan(); await wait(30);
             const taken = [], dump = () => JSON.stringify(Object.entries({...localStorage}).filter(([k]) => /^(genealogie|lcnda)-/.test(k) && !/vus|recent|organiser|perf|last|seen|hash/.test(k)).sort());
             for (const rule of S.RULES) for (const list of document.querySelectorAll(rule.root)) {
-                if (!list.isConnected || !list.getClientRects().length || list.closest('[data-rs-off]') || taken.some(x => x.contains(list) || list.contains(x))) continue; taken.push(list);
+                if (!list.isConnected || !list.getClientRects().length || list.closest('[data-lrs-off]') || taken.some(x => x.contains(list) || list.contains(x))) continue; taken.push(list);
                 const rows = [...list.querySelectorAll(rule.row)].filter(r => !r.hidden), d = list.closest('dialog'), where = `${rule.id} · ${(d ? d.querySelector('h2')?.textContent : list.id || list.className) || '?'}`.slice(0, 70), c = S.of(list);
                 if (rows.length < 8) { if (c && !c.bar.hidden) bad.push(where + ' : case pour ' + rows.length); continue; }
-                out.push({id: rule.id, where, n: rows.length});
-                if (!c || c.bar.hidden || !c.input.getClientRects().length) { bad.push(where + ' : pas de case (' + rows.length + ')'); continue; }
+                if (!c || c.bar.hidden || !c.input.getClientRects().length) { out.push({id: rule.id, where, n: rows.length, st: ''}); bad.push(where + ' : pas de case (' + rows.length + ')'); continue; }
+                const nb = [...c.bar.querySelectorAll('[data-lrs-st]')].map(x => Number(x.querySelector('small').textContent)); // Tous, Affichés (, Dans ⋯), Masqués
+                out.push({id: rule.id, where, n: rows.length, st: nb.slice(1).join(' + ')});
+                if (nb.length && (nb[0] !== rows.length || nb.slice(1).reduce((x, y) => x + y, 0) !== nb[0])) bad.push(`${where} : les états ne font pas le total (${nb.join(', ')})`);
                 const nVis = () => rows.filter(r => r.getClientRects().length).length, order0 = rows.slice(), before = nVis(), saved = dump();
                 const mid = rows[Math.floor(rows.length / 2)], words = (mid.querySelector('b, strong, label, span:not([aria-hidden], .order-grip, .order-number)')?.textContent || mid.textContent).replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(w => w.length > 2).slice(0, 3).reverse().join(' ');
                 const inputVal = [...mid.querySelectorAll('input[type="text"], input:not([type])')].map(i => i.value).find(Boolean), q = words || inputVal || '';
@@ -112,9 +121,14 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
                 if (nVis() !== before) bad.push(`${where} : effacer ne remet pas tout (${nVis()} / ${before})`);
                 const now = [...list.querySelectorAll(rule.row)].filter(r => !r.hidden); if (now.length !== order0.length || now.some((r, i) => r !== order0[i])) bad.push(where + ' : ordre changé');
                 if (dump() !== saved) bad.push(where + ' : un réglage a été enregistré');
+                const br = c.bar.getBoundingClientRect(), lr = list.getBoundingClientRect(), fr = c.input.closest('.ui-search').getBoundingClientRect(), nr = c.count.getBoundingClientRect(), px = r => `${Math.round(r.width)} × ${Math.round(r.height)}`; // (une case écrasée marche encore, mais ne se lit pas)
+                if (br.width < Math.min(lr.width, list.parentElement.clientWidth, innerWidth) * .9 - 2 || fr.width < 120 || fr.height < 30) bad.push(`${where} : case trop petite (${px(br)}, champ ${px(fr)}, liste ${px(lr)})`);
+                if (nr.left < fr.right - 1 && nr.top < fr.bottom && nr.bottom > fr.top) bad.push(where + ' : le nombre est écrit sur la case');
+                if (Math.abs(lr.left - br.left) > 60) bad.push(`${where} : la case est à côté de la liste (${Math.round(br.left)} / ${Math.round(lr.left)})`);
+                if (br.right > innerWidth + 1 || br.left < -1) bad.push(`${where} : la case sort de l’écran (${Math.round(br.left)} → ${Math.round(br.right)} / ${innerWidth})`);
                 if (c.bar.scrollWidth > c.bar.clientWidth + 1) { const R = c.bar.getBoundingClientRect().right; bad.push(`${where} : la case dépasse (${c.bar.scrollWidth} / ${c.bar.clientWidth} : ${[...c.bar.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > R + 1).map(e => e.className || e.tagName).join(' ; ').slice(0, 120)})`); }
             }
-            document.querySelectorAll('dialog.rs-win[open]').forEach(d => {
+            document.querySelectorAll('dialog.lc-rs-win[open]').forEach(d => {
                 const inner = [d, ...d.querySelectorAll('*')].filter(e => { const o = getComputedStyle(e).overflowY; return (o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1 && e.clientHeight > 40 && !e.matches('textarea, select'); });
                 const nested = inner.filter(e => inner.some(x => x !== e && x.contains(e))), h = d.querySelector('h2')?.textContent;
                 if (nested.length) bad.push(`${h} : ${nested.length + 1} barres de défilement (${nested.map(e => e.className || e.tagName).join(' ; ').slice(0, 80)})`);
@@ -124,43 +138,28 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             return {out, bad};
         });
         const RE = /Réorganiser|Réordonner|Organiser|Ranger|Personnaliser|Colonnes|Boutons de l/.source;
-        const found = new Map(), bad = new Set(), tried = new Set();
-        const note = (r, at) => { r.out.forEach(x => { if (!found.has(x.where)) found.set(x.where, {...x, at}); }); r.bad.forEach(x => { const m = `${at} → ${x}`; if (!bad.has(m)) console.log('  ! ' + m); bad.add(m); }); };
+        const found = new Map(), all = new Map(), bad = new Set(), shot = new Set(), tried = {1280: new Set(), 390: new Set()};
+        const slug = x => x.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).toLowerCase(), SHOTS = process.env.LCNDA_SHOTS;
+        const note = async (r, at) => { const w = p.viewportSize().width, neuf = r.out.filter(x => !shot.has(w + x.where));
+            r.out.forEach(x => { if (!found.has(x.where)) found.set(x.where, {...x, at}); if (!all.has(x.where)) { all.set(x.where, x); console.log(`    ${x.n}${x.st ? ` (états ${x.st})` : ''} · ${x.where}  (${at})`); } });
+            r.bad.forEach(x => { const m = `${at} (${w} px) → ${x}`; if (!bad.has(m)) console.log('  ! ' + m); bad.add(m); }); neuf.forEach(x => shot.add(w + x.where));
+            if (SHOTS && neuf.length) { fs.mkdirSync(path.join(SHOTS, 's'), {recursive: true}); // une image de chaque fenêtre, une recherche tapée
+                await p.evaluate(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1), b = [...(d || document).querySelectorAll('.lc-rs-bar:not([hidden])')].find(x => x.getClientRects().length); if (!b) return; const i = b.querySelector('[data-lrs-q]'); i.value = 'a'; i.dispatchEvent(new Event('input', {bubbles: true})); b.scrollIntoView({block: 'center'}); });
+                await sleep(200); await p.screenshot({path: path.join(SHOTS, 's', `${slug(neuf[0].id + ' ' + at)}-${p.viewportSize().width}.png`)}).catch(() => {}); await p.evaluate(() => document.querySelectorAll('.lc-rs-bar:not([hidden]) .ui-search-clear').forEach(b => b.click())); await sleep(100); } };
         const closeAll = () => p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelectorAll('.ui-actmenu').forEach(m => m.remove()); });
         const visit = async at => {
-            note(await check(), at);
+            await note(await check(), at);
             const list = await p.evaluate(re => { const RX = new RegExp(re); document.querySelectorAll('[data-t-op]').forEach(x => x.removeAttribute('data-t-op'));
-                return [...document.querySelectorAll('#workspace button, #sidebar-content button, .sidebar button')].filter(b => !b.closest('.rs-bar') && RX.test(`${b.textContent} ${b.title} ${b.getAttribute('aria-label') || ''}`)).map((b, i) => { b.dataset.tOp = i;
+                return [...document.querySelectorAll('#workspace button, #sidebar-content button, .sidebar button')].filter(b => !b.closest('.lc-rs-bar') && RX.test(`${b.textContent} ${b.title} ${b.getAttribute('aria-label') || ''}`)).map((b, i) => { b.dataset.tOp = i;
                     return [b.id, ...[...b.attributes].filter(a => a.name.startsWith('data-') && a.name !== 'data-t-op').map(a => a.name), b.closest('[data-bar-key]')?.dataset.barKey || '', (b.textContent.trim() || b.title).slice(0, 40)].join('|'); }); }, RE);
-            for (let i = 0; i < list.length; i++) { if (tried.has(list[i])) continue; tried.add(list[i]);
+            const seen = tried[p.viewportSize().width];
+            for (let i = 0; i < list.length; i++) { if (seen.has(list[i])) continue; seen.add(list[i]);
                 await p.evaluate(k => document.querySelector(`[data-t-op="${k}"]`)?.click(), i); await sleep(350);
-                if (await p.evaluate(() => !!document.querySelector('dialog[open]'))) note(await check(), `${at} › ${list[i].split('|').pop()}`);
+                if (await p.evaluate(() => !!document.querySelector('dialog[open]'))) await note(await check(), `${at} › ${list[i].split('|').pop()}`);
                 await closeAll(); await sleep(60); }
         };
-        await t('chaque page et chaque fenêtre à ranger : case dès 8 éléments, recherche, rien d’enregistré, une seule barre de défilement', async () => {
-            const mods = await p.evaluate(() => [...new Set([...document.querySelectorAll('[data-module]')].map(b => b.dataset.module))]);
-            for (const m of mods) { await p.evaluate(x => window.LCNDA_APP.setModule(x), m).catch(() => {}); await sleep(700); await visit(m).catch(e => bad.add(`${m} : ${e.message.split('\n')[0]}`)); }
-            await p.evaluate(id => { window.LCNDA_APP.state.ficheId = id; window.LCNDA_APP.setModule('fiches'); }, ID.fiche); await sleep(1000); await visit('une fiche');
-            const tabs = await p.evaluate(() => [...new Set([...(window.LCNDA_APP.orderedMaintenanceTabs?.() || []).map(x => x[0]), ...Object.keys(window.LCNDA_EXT.maintenance || {})])]);
-            assert.ok(tabs.length > 20, 'les pages des Réglages');
-            for (const m of tabs) { await p.evaluate(x => { const A = window.LCNDA_APP; A.state.maintenanceTab = x; return A.setModule('maintenance'); }, m).catch(() => {}); await sleep(400); await visit('Réglages : ' + m).catch(e => bad.add(`${m} : ${e.message.split('\n')[0]}`)); }
-            // ce qui ne s'ouvre pas par un bouton de ces pages : la fiche d'une personne et ses éditeurs, les sortes de champs, un menu ⋯, « Aller vers », les raccourcis
-            await p.evaluate(async () => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; await A.setModule('personnes'); await A.selectPerson(1, false); }); await sleep(1500); await visit('une personne');
-            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'design_sheets'; return A.setModule('maintenance'); }); await p.waitForSelector('.fsed-list'); await sleep(500); await visit('Réglages : éditeur des fiches');
-            for (const [name, fn] of [
-                ['Champs → Ranger', () => window.LCNDA_FIELDS.openRanger()],
-                ['un menu ⋯', () => window.LCNDA_UI.menus.open('t:essai', Array.from({length: 12}, (_, i) => ({key: 'l:e' + i, g: i > 6 ? 1 : 0, label: 'Action numéro ' + 'abcdefghijkl'[i].repeat(3), icon: i ? '✎' : '', danger: false})), 'Essai')],
-                ['Aller vers', () => window.LCNDA_UI.allerVers.openDialog({key: 'listes', kind: 'listes'})],
-                ['Raccourcis', () => { const d = document.createElement('dialog'); d.className = 'modal'; d.innerHTML = '<div class="modal-head"><h2>Raccourcis</h2></div>' + window.LCNDA_EXT.shortcuts.editorHtml({links: Array.from({length: 10}, (_, i) => ({id: 'l_essai' + i, target: 'module:carte', label: 'Raccourci ' + 'abcdefghij'[i].repeat(3)}))}); document.body.appendChild(d); d.showModal(); }],
-            ]) { await closeAll(); try { await p.evaluate(fn); await sleep(600); note(await check(), name); } catch (e) { bad.add(`${name} : ${e.message.split('\n')[0]}`); } }
-            await closeAll();
-            console.log(`  ${found.size} listes de 8 éléments ou plus :`); [...found.values()].forEach(x => console.log(`    ${x.n} · ${x.where}  (${x.at})`));
-            assert.deepStrictEqual([...bad], []);
-            const ids = new Set([...found.values()].map(x => x.id)); for (const id of MUST) assert.ok(ids.has(id), 'pas rencontrée : ' + id);
-        });
-
         /* ── « Réorganiser cette barre » de la Carte, en détail ── */
-        const DLG = 'dialog.bar-cfg-dlg[open]', Q = `${DLG} .bar-cfg-main [data-rs-q]`;
+        const DLG = 'dialog.bar-cfg-dlg[open]', Q = `${DLG} .bar-cfg-main [data-lrs-q]`;
         const openBar = async () => { await closeAll(); await p.evaluate(() => window.LCNDA_APP.setModule('carte')); await p.waitForSelector('.map-layout .tool-strip[data-bar-key] [data-bar-item]', {state: 'attached', timeout: 30000}); await sleep(1500);
             await p.evaluate(() => window.LCNDA_UI.bars.open(document.querySelector('.map-layout .tool-strip'))); await p.waitForSelector(Q); await sleep(500); };
         const rows = () => p.$$eval(`${DLG} [data-bar-list] > .order-row`, rs => rs.map(r => ({k: r.dataset.orderKey, n: r.querySelector('.order-number').textContent, st: r.querySelector('[data-hh-st].is-active').dataset.hhSt, name: r.querySelector('b').textContent.trim(), ico: r.querySelector('.lc-hh-ico').textContent.trim(), vis: r.getClientRects().length > 0})));
@@ -171,8 +170,8 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             await openBar(); const R = await rows();
             assert.ok(R.length >= 8, String(R.length));
             for (const r of R) { assert.ok(r.name && !/[•▾]/.test(r.name + r.ico) && !/^\d/.test(r.name), JSON.stringify(r)); }
-            assert.ok(R.some(r => r.name === 'Parcelles du cadastre et « Parcelle ici »' && r.k === '.cad-ctl'), JSON.stringify(R.map(r => r.k + '=' + r.name)));
-            assert.ok(R.some(r => r.name === 'Outils de la carte et mes couches' && r.k === '.cpo-ctl'));
+            assert.ok(R.some(r => r.name === 'Parcelles du cadastre et « Parcelle ici »' && r.k === 'in:cad-layer'), JSON.stringify(R.map(r => r.k + '=' + r.name)));
+            assert.ok(R.some(r => r.name === 'Outils de la carte et mes couches' && r.k === 'in:cpo-tools'));
             assert.ok(R.some(r => r.name === 'Nombre de points sur la carte' && r.k === 't:evt'));
             const keys = await p.evaluate(() => { const src = document.querySelector('.map-layout .tool-strip'), mk = strip => { const c = src.cloneNode(true); c.querySelectorAll('*').forEach(e => { ['barItem', 'barN', 'barDef', 'barLabel'].forEach(k => delete e.dataset[k]); if (strip) e.removeAttribute('data-bar-name'); }); c.querySelector(':scope > details.ui-ph-more')?.remove(); c.removeAttribute('data-bar-key'); document.body.appendChild(c); window.LCNDA_UI.bars.tool(c, 'essai:' + strip, {tool: true}); const ks = [...c.querySelectorAll('[data-bar-item]')].map(e => e.dataset.barItem); c.remove(); return ks; }; return [mk(false), mk(true)]; });
             assert.ok(keys[0].length > 5); assert.deepStrictEqual(keys[0], keys[1], 'avec ou sans data-bar-name : les mêmes clés');
@@ -182,50 +181,50 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
         let first = [];
         await t('chercher, puis masquer la ligne trouvée : elle reste là, c’est gardé, et toujours vrai après rechargement', async () => {
             first = await rows(); await type('ICI parcélle'); let v = await shown();
-            assert.deepStrictEqual(v.map(r => r.k), ['.cad-ctl']);
-            assert.strictEqual(await p.textContent(`${DLG} .bar-cfg-main .rs-count`), `1 sur ${first.length}`);
-            assert.strictEqual(v[0].n, first.find(r => r.k === '.cad-ctl').n, 'le numéro : la vraie place');
+            assert.deepStrictEqual(v.map(r => r.k), ['in:cad-layer']);
+            assert.strictEqual(await p.textContent(`${DLG} .bar-cfg-main .lc-rs-count`), `1 sur ${first.length}`);
+            assert.strictEqual(v[0].n, first.find(r => r.k === 'in:cad-layer').n, 'le numéro : la vraie place');
             assert.strictEqual(await saved(), null, 'chercher n’enregistre rien');
-            await p.click(`${DLG} [data-order-key=".cad-ctl"] [data-hh-st="hidden"]`); await sleep(500);
-            assert.strictEqual((await saved()).st['.cad-ctl'], 'hidden');
-            assert.deepStrictEqual((await shown()).map(r => r.k), ['.cad-ctl']); assert.strictEqual(await p.inputValue(Q), 'ICI parcélle');
+            await p.click(`${DLG} [data-order-key="in:cad-layer"] [data-hh-st="hidden"]`); await sleep(500);
+            assert.strictEqual((await saved()).st['in:cad-layer'], 'hidden');
+            assert.deepStrictEqual((await shown()).map(r => r.k), ['in:cad-layer']); assert.strictEqual(await p.inputValue(Q), 'ICI parcélle');
             await type(''); assert.deepStrictEqual((await rows()).map(r => [r.k, r.vis]), first.map(r => [r.k, true]), 'tout est revenu, dans le même ordre');
-            await load(); await openBar(); assert.strictEqual((await rows()).find(r => r.k === '.cad-ctl').st, 'hidden');
+            await load(); await openBar(); assert.strictEqual((await rows()).find(r => r.k === 'in:cad-layer').st, 'hidden');
             assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector('.map-layout .cad-ctl')).display), 'none', 'et vraiment caché dans la barre');
         });
         await t('Tous / Affichés / Dans ⋯ / Masqués : leurs nombres ; une ligne remise reste jusqu’au prochain choix', async () => {
-            assert.match(await p.textContent(`${DLG} .bar-cfg-main [data-rs-st="hidden"]`), /Masqués\s*1$/);
-            await p.click(`${DLG} .bar-cfg-main [data-rs-st="hidden"]`); await sleep(150);
-            assert.deepStrictEqual((await shown()).map(r => r.k), ['.cad-ctl']);
-            await p.click(`${DLG} [data-order-key=".cad-ctl"] [data-hh-st="button"]`); await sleep(400);
-            assert.deepStrictEqual((await shown()).map(r => r.k), ['.cad-ctl'], 'toujours là');
-            await p.click(`${DLG} .bar-cfg-main [data-rs-st=""]`); await sleep(150); assert.strictEqual((await shown()).length, first.length);
+            assert.match(await p.textContent(`${DLG} .bar-cfg-main [data-lrs-st="hidden"]`), /Masqués\s*1$/);
+            await p.click(`${DLG} .bar-cfg-main [data-lrs-st="hidden"]`); await sleep(150);
+            assert.deepStrictEqual((await shown()).map(r => r.k), ['in:cad-layer']);
+            await p.click(`${DLG} [data-order-key="in:cad-layer"] [data-hh-st="button"]`); await sleep(400);
+            assert.deepStrictEqual((await shown()).map(r => r.k), ['in:cad-layer'], 'toujours là');
+            await p.click(`${DLG} .bar-cfg-main [data-lrs-st=""]`); await sleep(150); assert.strictEqual((await shown()).length, first.length);
         });
         await t('↑ pendant une recherche : un cran dans l’ordre complet, le numéro suit ; Alt + ↓ sur ⠿ le remet ; glisser est en pause', async () => {
-            const b4 = (await rows()).map(r => r.k), i = b4.indexOf('.cpo-ctl'); assert.ok(i > 0);
-            await type('mes couches'); assert.deepStrictEqual((await shown()).map(r => r.k), ['.cpo-ctl']);
-            assert.ok(await p.isVisible(`${DLG} .bar-cfg-main .rs-note`), 'la phrase « Glisser est en pause »');
-            assert.strictEqual(await p.evaluate(d => { const g = document.querySelector(`${d} [data-order-key=".cpo-ctl"] .order-grip`); return getComputedStyle(g).cursor; }, DLG), 'not-allowed');
-            await p.click(`${DLG} [data-order-key=".cpo-ctl"] [data-hh-move="-1"]`); await sleep(400);
+            const b4 = (await rows()).map(r => r.k), i = b4.indexOf('in:cpo-tools'); assert.ok(i > 0);
+            await type('mes couches'); assert.deepStrictEqual((await shown()).map(r => r.k), ['in:cpo-tools']);
+            assert.ok(await p.isVisible(`${DLG} .bar-cfg-main .lc-rs-note`), 'la phrase « Glisser est en pause »');
+            assert.strictEqual(await p.evaluate(d => { const g = document.querySelector(`${d} [data-order-key="in:cpo-tools"] .order-grip`); return getComputedStyle(g).cursor; }, DLG), 'not-allowed');
+            await p.click(`${DLG} [data-order-key="in:cpo-tools"] [data-hh-move="-1"]`); await sleep(400);
             const want = b4.slice(); [want[i - 1], want[i]] = [want[i], want[i - 1]];
             const r1 = await rows(); assert.deepStrictEqual(r1.map(r => r.k), want); assert.deepStrictEqual((await saved()).order.slice(0, want.length), want);
             assert.strictEqual(r1[i - 1].n, String(i).padStart(2, '0')); assert.strictEqual((await shown()).length, 1);
-            await p.focus(`${DLG} [data-order-key=".cpo-ctl"] .order-grip`); await p.keyboard.press('Alt+ArrowDown'); await sleep(600);
+            await p.focus(`${DLG} [data-order-key="in:cpo-tools"] .order-grip`); await p.keyboard.press('Alt+ArrowDown'); await sleep(600);
             assert.deepStrictEqual((await rows()).map(r => r.k), b4);
-            const box = await p.locator(`${DLG} [data-order-key=".cpo-ctl"] .order-grip`).boundingBox(); await p.mouse.move(box.x + 5, box.y + 5); await p.mouse.down(); await p.mouse.move(box.x + 5, box.y + 90, {steps: 5}); await p.mouse.up(); await sleep(300);
+            const box = await p.locator(`${DLG} [data-order-key="in:cpo-tools"] .order-grip`).boundingBox(); await p.mouse.move(box.x + 5, box.y + 5); await p.mouse.down(); await p.mouse.move(box.x + 5, box.y + 90, {steps: 5}); await p.mouse.up(); await sleep(300);
             assert.deepStrictEqual((await rows()).map(r => r.k), b4, 'glisser ne range rien');
         });
         await t('Échap : d’abord la recherche, ensuite la fenêtre ; Entrée ne ferme rien ; × efface ; rien trouvé : « Vider la recherche »', async () => {
             await p.focus(Q); await p.keyboard.press('Enter'); await sleep(150); assert.ok(await p.isVisible(DLG));
             await p.keyboard.press('Escape'); await sleep(200); assert.ok(await p.isVisible(DLG)); assert.strictEqual(await p.inputValue(Q), ''); assert.strictEqual((await shown()).length, first.length);
-            await type('zzz'); assert.ok(await p.isVisible(`${DLG} .bar-cfg-main .rs-empty`)); await p.click(`${DLG} .bar-cfg-main .rs-empty [data-rs-clear]`); await sleep(200); assert.strictEqual((await shown()).length, first.length);
+            await type('zzz'); assert.ok(await p.isVisible(`${DLG} .bar-cfg-main .lc-rs-empty`)); await p.click(`${DLG} .bar-cfg-main .lc-rs-empty [data-lrs-clear]`); await sleep(200); assert.strictEqual((await shown()).length, first.length);
             await type('carte'); await p.click(`${DLG} .bar-cfg-main .ui-search-clear`); await sleep(250); assert.strictEqual((await shown()).length, first.length);
             await p.focus(Q); await p.keyboard.press('Escape'); await sleep(300); assert.ok(!(await p.isVisible(DLG)), 'vide : la fenêtre se ferme');
         });
         await t('une barre de défilement, titre, case et bas en vue quand on descend', async () => {
             await p.setViewportSize({width: 1280, height: 560}); await openBar();
             await p.evaluate(d => { document.querySelector(d).scrollTop = 260; }, DLG); await sleep(150);
-            const g = await p.evaluate(d => { const D = document.querySelector(d), r = s => { const x = D.querySelector(s).getBoundingClientRect(); return [x.top, x.bottom]; }; return {dlg: [D.getBoundingClientRect().top, D.getBoundingClientRect().bottom], scr: D.scrollTop, body: getComputedStyle(D.querySelector('.h-dialog-body')).overflowY, head: r('.modal-head'), bar: r('.bar-cfg-main .rs-bar'), foot: r('.modal-actions')}; }, DLG);
+            const g = await p.evaluate(d => { const D = document.querySelector(d), r = s => { const x = D.querySelector(s).getBoundingClientRect(); return [x.top, x.bottom]; }; return {dlg: [D.getBoundingClientRect().top, D.getBoundingClientRect().bottom], scr: D.scrollTop, body: getComputedStyle(D.querySelector('.h-dialog-body')).overflowY, head: r('.modal-head'), bar: r('.bar-cfg-main .lc-rs-bar'), foot: r('.modal-actions')}; }, DLG);
             assert.ok(g.scr > 100, JSON.stringify(g)); assert.strictEqual(g.body, 'visible');
             assert.ok(g.head[0] >= g.dlg[0] - 1 && g.foot[1] <= g.dlg[1] + 1 && Math.abs(g.bar[0] - g.head[1]) <= 2, JSON.stringify(g));
         });
@@ -234,18 +233,67 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             const r = await p.evaluate(async () => { const box = document.createElement('div'); document.getElementById('workspace').appendChild(box); const wait = ms => new Promise(r => setTimeout(r, ms));
                 const draw = () => { box.innerHTML = `<div class="order-list" id="essai-rs">${Array.from({length: 12}, (_, i) => `<div class="order-row" data-order-key="k${i}"><b>Ligne ${i} ${i % 5 ? '' : 'été'}</b><input type="checkbox" checked></div>`).join('')}</div>`; };
                 const vis = () => [...box.querySelectorAll('.order-row')].filter(x => x.getClientRects().length).map(x => x.dataset.orderKey);
-                draw(); await wait(120); const inp = box.querySelector('[data-rs-q]'); inp.focus(); inp.value = 'ete'; inp.dispatchEvent(new Event('input', {bubbles: true})); await wait(150); const a = vis(); draw(); await wait(150);
-                const n = box.querySelector('[data-rs-q]'), out = {a, b: vis(), val: n?.value, focus: document.activeElement === n, neuf: n !== inp}; box.remove(); return out; });
+                draw(); await wait(120); const inp = box.querySelector('[data-lrs-q]'); inp.focus(); inp.value = 'ete'; inp.dispatchEvent(new Event('input', {bubbles: true})); await wait(150); const a = vis(); draw(); await wait(150);
+                const n = box.querySelector('[data-lrs-q]'), out = {a, b: vis(), val: n?.value, focus: document.activeElement === n, neuf: n !== inp}; box.remove(); return out; });
             assert.deepStrictEqual(r, {a: ['k0', 'k5', 'k10'], b: ['k0', 'k5', 'k10'], val: 'ete', focus: true, neuf: true});
         });
         const shots = process.env.LCNDA_SHOTS;
-        if (shots) { await p.evaluate(() => localStorage.removeItem('genealogie-barres')); await openBar(); await type('car'); await p.screenshot({path: path.join(shots, 'barre-1280-clair.png')}); await type(''); await p.screenshot({path: path.join(shots, 'barre-1280-tout.png')}); }
+        if (shots) { await p.evaluate(() => localStorage.removeItem('genealogie-barres')); await openBar(); await type('car'); await p.screenshot({path: path.join(shots, 'barre-1280-clair.png')}); await type(''); await p.screenshot({path: path.join(shots, 'barre-1280-tout.png')}); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await type('car'); await p.screenshot({path: path.join(shots, 'barre-1280-sombre.png')}); await type(''); }
         await t('390 px, sombre : rien ne dépasse, la case ne prend pas le curseur toute seule', async () => {
             await closeAll(); await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await openBar();
-            const g = await p.evaluate(d => { const D = document.querySelector(d), b = D.querySelector('.rs-bar'); return {doc: document.documentElement.scrollWidth - innerWidth, dlg: D.scrollWidth - D.clientWidth, right: b.getBoundingClientRect().right - innerWidth, over: [...b.querySelectorAll('button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent), focus: !!document.activeElement.closest?.('.rs-bar'), bg: getComputedStyle(b).backgroundColor}; }, DLG);
-            assert.ok(g.doc <= 0 && g.dlg <= 0 && g.right <= 0, JSON.stringify(g)); assert.deepStrictEqual(g.over, []); assert.ok(!g.focus, 'pas de curseur tout seul');
+            const g = await p.evaluate(d => { const D = document.querySelector(d), b = D.querySelector('.lc-rs-bar'); return {doc: document.documentElement.scrollWidth - innerWidth, dlg: D.scrollWidth - D.clientWidth, right: b.getBoundingClientRect().right - innerWidth, field: Math.round(b.querySelector('.ui-search').getBoundingClientRect().width), over: [...b.querySelectorAll('button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent), focus: !!document.activeElement.closest?.('.lc-rs-bar'), bg: getComputedStyle(b).backgroundColor}; }, DLG);
+            if (shots) { await type('car'); await p.screenshot({path: path.join(shots, 'barre-390-sombre.png')}); await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await sleep(150); await p.screenshot({path: path.join(shots, 'barre-390-clair.png')}); }
+            assert.ok(g.field >= 180, `la case : ${g.field} px`); assert.ok(g.doc <= 0 && g.dlg <= 0 && g.right <= 0, JSON.stringify(g)); assert.deepStrictEqual(g.over, []); assert.ok(!g.focus, 'pas de curseur tout seul');
             assert.ok(g.bg.match(/\d+/g).slice(0, 3).every(x => Number(x) < 70), g.bg);
-            if (shots) { await type('car'); await p.screenshot({path: path.join(shots, 'barre-390-sombre.png')}); }
+        });
+        await t('la petite barre d’avancement des recueils (.rs-bar), les notes (.rs-note, .rs-empty) : rien de notre style ne les touche', async () => {
+            await closeAll(); await p.setViewportSize({width: 1280, height: 900}); await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; return window.LCNDA_APP.setModule('recueils'); }); await sleep(800);
+            const g = await p.evaluate(() => { const box = document.createElement('div'); box.id = 'essai-recueil'; box.style.cssText = 'padding:16px;width:420px'; // (le HTML de heritage-recueil-sommaire.js et de heritage-reseau.js)
+                box.innerHTML = '<p><span class="rs-prog"><span class="rs-bar"><i class="is-doing" style="width:50%"></i></span><small>4/8</small></span></p><p><span class="rs-prog"><span class="rs-bar"><i class="is-full" style="width:100%"></i></span><small>8/8</small></span></p><p class="rs-note">Une note du sommaire.</p><p class="muted rs-empty">Personne pour l’instant.</p>';
+                document.getElementById('workspace').prepend(box); const els = [...box.querySelectorAll('.rs-bar, .rs-bar i, .rs-note, .rs-empty')], all = () => JSON.stringify(els.map(e => { const c = getComputedStyle(e); return [...c].map(k => k + ':' + c.getPropertyValue(k)); }));
+                const mine = [...document.styleSheets].find(x => /reorder-search\.css/.test(x.href || '')), avec = all(); mine.disabled = true; const sans = all(); mine.disabled = false;
+                const b = box.querySelector('.rs-bar'), r = b.getBoundingClientRect(), i = b.querySelector('i').getBoundingClientRect(); return {same: avec === sans, w: Math.round(r.width), h: Math.round(r.height), half: Math.round(i.width / r.width * 100), pos: getComputedStyle(b).position}; });
+            if (process.env.LCNDA_SHOTS) await p.locator('#essai-recueil').screenshot({path: path.join(process.env.LCNDA_SHOTS, 'recueil-avancement.png')});
+            await p.evaluate(() => document.getElementById('essai-recueil').remove());
+            assert.ok(g.same, 'avec ou sans notre style : la même allure'); assert.ok(g.w >= 68 && g.w <= 74 && g.h >= 7 && g.h <= 12 && g.half >= 44 && g.half <= 52 && g.pos === 'static', JSON.stringify(g));
+        });
+
+        /* ── toutes les pages, toutes les fenêtres : à 1280 px, puis en 390 px sombre celles où il y a une liste ── */
+        const go = (name, ms, fn, arg) => ({name, ms, run: () => p.evaluate(fn, arg).catch(() => {})});
+        const WINS = [
+            ['Champs → Ranger', () => window.LCNDA_FIELDS.openRanger()],
+            ['un menu ⋯', () => window.LCNDA_UI.menus.open('t:essai', Array.from({length: 12}, (_, i) => ({key: 'l:e' + i, g: i > 6 ? 1 : 0, label: 'Action numéro ' + 'abcdefghijkl'[i].repeat(3), icon: i ? '✎' : '', danger: false})), 'Essai')],
+            ['Aller vers', () => window.LCNDA_UI.allerVers.openDialog({key: 'listes', kind: 'listes'})],
+            ['Raccourcis', () => { const d = document.createElement('dialog'); d.className = 'modal'; d.innerHTML = '<div class="modal-head"><h2>Raccourcis</h2></div>' + window.LCNDA_EXT.shortcuts.editorHtml({links: Array.from({length: 10}, (_, i) => ({id: 'l_essai' + i, target: 'module:carte', label: 'Raccourci ' + 'abcdefghij'[i].repeat(3)}))}); document.body.appendChild(d); d.showModal(); }],
+        ];
+        const size = async (width, height, theme) => { await closeAll(); await p.setViewportSize({width, height}); await p.evaluate(th => { document.documentElement.dataset.theme = th; }, theme); };
+        const tour = async (pages, wins) => {
+            for (const g of pages) { await g.run(); await sleep(g.ms); await p.waitForFunction(() => ![...document.querySelectorAll('#workspace .ui-spinner')].some(x => x.getClientRects().length), null, {timeout: 6000}).catch(() => {}); await visit(g.name).catch(e => bad.add(`${g.name} : ${e.message.split('\n')[0]}`)); }
+            // ce qui ne s'ouvre pas par un bouton de ces pages : les sortes de champs, un menu ⋯, « Aller vers », les raccourcis
+            for (const [name, fn] of wins) { await closeAll(); try { await p.evaluate(fn); await sleep(600); await note(await check(), name); } catch (e) { bad.add(`${name} : ${e.message.split('\n')[0]}`); } }
+            await closeAll();
+        };
+        /** 1280 px au clair, puis 390 px au sombre là où il y a une liste */
+        const both = async (pages, wins) => { bad.clear(); found.clear(); await size(1280, 900, 'light'); await tour(pages, wins); const n = found.size, hit = new Set([...found.values()].map(x => x.at.split(' › ')[0]));
+            found.clear(); await size(390, 844, 'dark'); await tour(pages.filter(g => hit.has(g.name)), wins);
+            console.log(`  ${n} listes de 8 éléments ou plus à 1280 px, ${found.size} revues à 390 px`); assert.deepStrictEqual([...bad], []); assert.ok(found.size >= n - 3, `${found.size} sur ${n}`); };
+        const FIRST = new Set(['dashboard', 'successoral', 'suivi', 'graphiques', 'carte', 'listes', 'recherche', 'donnees', 'adn', ...['design_maps', 'nav_menus', 'montage_prefs', 'pet_prefs', 'diagram_kinds', 'atelier', 'dna_prefs', 'export', 'designs', 'connexions'].map(x => 'Réglages : ' + x), 'Réglages : éditeur des fiches']);
+        let pages = [];
+        await t('les grandes fenêtres à ranger, à 1280 px puis en 390 px sombre : case dès 8 éléments, bien dessinée ; recherche ; rien d’enregistré ; une seule barre de défilement', async () => {
+            await size(1280, 900, 'light');
+            const mods = await p.evaluate(() => [...new Set([...document.querySelectorAll('[data-module]')].map(b => b.dataset.module))]);
+            const tabs = await p.evaluate(() => [...new Set([...(window.LCNDA_APP.orderedMaintenanceTabs?.() || []).map(x => x[0]), ...Object.keys(window.LCNDA_EXT.maintenance || {})])]);
+            assert.ok(mods.length > 15 && tabs.length > 20, `${mods.length} pages, ${tabs.length} pages des Réglages`);
+            const cfg = x => { const A = window.LCNDA_APP; A.state.maintenanceTab = x; return A.setModule('maintenance'); };
+            pages = [...mods.map(m => go(m, 700, x => window.LCNDA_APP.setModule(x), m)),
+                go('une fiche', 1000, id => { window.LCNDA_APP.state.ficheId = id; return window.LCNDA_APP.setModule('fiches'); }, ID.fiche),
+                ...tabs.map(m => go('Réglages : ' + m, 400, cfg, m)), go('Réglages : éditeur des fiches', 2500, cfg, 'design_sheets'),
+                go('une personne', 1500, async () => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; await A.setModule('personnes'); await A.selectPerson(1, false); })];
+            await both(pages.filter(g => FIRST.has(g.name)), WINS);
+        });
+        await t('toutes les autres pages et leurs fenêtres, pareil ; chaque forme de liste a été rencontrée', async () => {
+            assert.ok(pages.length, 'la liste des pages'); await both(pages.filter(g => !FIRST.has(g.name)), []);
+            const ids = new Set([...all.values()].map(x => x.id)); for (const id of MUST) assert.ok(ids.has(id), 'pas rencontrée : ' + id);
         });
         await t('aucune erreur JavaScript', () => assert.deepStrictEqual([...new Set(errs)], []));
     } finally { await browser.close().catch(() => {}); proc.kill(); await sleep(200); fs.rmSync(tmp, {recursive: true, force: true}); }

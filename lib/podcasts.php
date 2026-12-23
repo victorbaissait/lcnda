@@ -131,7 +131,7 @@ function pc_xml(string $xml): ?DOMDocument
     $xml = preg_replace('/^\xEF\xBB\xBF/', '', $xml) ?? $xml;
     $d = new DOMDocument();
     $old = libxml_use_internal_errors(true);
-    $ok = $d->loadXML($xml, LIBXML_NONET | LIBXML_NOCDATA | LIBXML_COMPACT);
+    $ok = $xml !== '' && $d->loadXML($xml, LIBXML_NONET | LIBXML_NOCDATA | LIBXML_COMPACT); // une réponse vide n'est pas un flux
     libxml_clear_errors(); libxml_use_internal_errors($old);
     if (!$ok || !$d->documentElement) { return null; }
     foreach ($d->childNodes as $n) { if ($n instanceof DOMDocumentType && ($n->internalSubset ?? '') !== '' && stripos((string) $n->internalSubset, 'ENTITY') !== false) { throw new LcndaBadInput(i18n_t('Ce flux déclare des entités XML : refusé par sécurité.')); } }

@@ -241,7 +241,7 @@ function adnl_lookup(PDO $pdo, int $pid, bool $fresh = false, bool $cachedOnly =
         'candidates' => [], 'fetched_at' => null, 'cached' => false, 'searched' => false, 'credit' => ADNL_CREDIT, 'licence_url' => 'https://data.bnf.fr/fr/licence'];
     if ($p['why'] !== '') { return $base; }
     $key = 'a1|' . adnl_fold($p['last']) . '|' . adnl_fold($p['first']) . '|' . $p['birth'];
-    $s = $pdo->prepare('SELECT body, fetched_at FROM adn_livres_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT body, fetched_at FROM adn_livres_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
     if ($r && !$fresh && (int) $r['fetched_at'] > time() - ADNL_TTL) {
         $cands = json_decode((string) $r['body'], true) ?: []; $at = (int) $r['fetched_at']; $base['cached'] = true;
     } elseif ($cachedOnly) {

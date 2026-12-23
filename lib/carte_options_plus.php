@@ -287,8 +287,8 @@ function cop_part_kin(PDO $pdo, callable $ok): array
     $root = (int) $pdo->query('SELECT id FROM persons WHERE is_start=1 LIMIT 1')->fetchColumn();
     if (!$root) { return ['rel' => (object) [], 'deg' => (object) [], 'root' => 0]; }
     $parents = []; $children = []; $spouses = [];
-    foreach ($pdo->query('SELECT fc.child_id AS c, f.partner1_id AS a, f.partner2_id AS b FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) {
-        $c = (int) $r['c']; foreach ([(int) $r['a'], (int) $r['b']] as $p) { if ($p && $c) { $parents[$c][] = $p; $children[$p][] = $c; } }
+    foreach ($pdo->query('SELECT fc.child_id AS c, f.partner1_id AS a, f.partner2_id AS b, fc.relation_to_partner1 AS ra, fc.relation_to_partner2 AS rb FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) {
+        $c = (int) $r['c']; foreach ([[(int) $r['a'], $r['ra']], [(int) $r['b'], $r['rb']]] as [$p, $how]) { if ($p && $c && !h_not_blood($how)) { $parents[$c][] = $p; $children[$p][] = $c; } } // un beau-parent est un allié, pas un ancêtre
     }
     foreach ($pdo->query('SELECT partner1_id AS a, partner2_id AS b FROM families WHERE partner1_id IS NOT NULL AND partner2_id IS NOT NULL') as $r) { $spouses[(int) $r['a']][] = (int) $r['b']; $spouses[(int) $r['b']][] = (int) $r['a']; }
     // ⬆ les ancêtres et leur distance

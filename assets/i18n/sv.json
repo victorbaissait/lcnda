@@ -1715,7 +1715,7 @@
  "{n} personne prise dans l’app.": "{n} person hämtad från appen.",
  "{n} personne sans doute vivante ne sera pas proposée (coche la case pour la garder).": "{n} troligen levande person föreslås inte (markera rutan för att behålla den).",
  "{n} personne(s) — {what} {when}.": "{n} person(er) — {what} {when}.",
- "{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}).": "{n} person(er) var i {a}-årsåldern {y} (födda omkring {b}).",
+ "{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}).": "{n} person(er) var i {a}-årsåldern {y} (födelseår omkring {b}).",
  "{n} personne(s) dans la base.": "{n} person(er) i databasen.",
  "{n} personne(s) ont vécu {x}.": "{n} person(er) upplevde {x}.",
  "{n} personne(s) ont vécu en {y}.": "{n} person(er) levde {y}.",

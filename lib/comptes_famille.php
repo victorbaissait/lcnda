@@ -717,17 +717,28 @@ function fc_guest_search(PDO $pdo, array $a, string $q): never
     fc_json(['people' => $out]);
 }
 
-/** Un fait de la fiche (pour la page et pour comparer une proposition) : texte ou {date, place}. Jamais un événement 🔒 (sauf $priv). */
-function fc_fact_value(PDO $pdo, int $pid, string $field, bool $priv = false): array|string|null
+/** Un fait de la fiche (pour la page et pour comparer une proposition) : texte ou {date, place}. Jamais un événement 🔒 (sauf $priv) ; un lieu 🔒 : sans son nom (sauf $owner). */
+function fc_fact_value(PDO $pdo, int $pid, string $field, bool $priv = false, bool $owner = false): array|string|null
 {
     if (!isset(FC_FIELDS[$field])) { return null; }
     if (FC_FIELDS[$field] === 'text') { $s = $pdo->prepare("SELECT $field FROM main.persons WHERE id=?"); $s->execute([$pid]); return (string) $s->fetchColumn(); }
-    $s = $pdo->prepare('SELECT e.id, e.date_text, COALESCE(e.is_private,0) AS priv, pl.name AS place FROM main.events e JOIN main.event_types t ON t.id=e.event_type_id LEFT JOIN main.places pl ON pl.id=e.place_id WHERE e.person_id=? AND t.gedcom_tag=? ORDER BY e.id LIMIT 1');
+    $s = $pdo->prepare('SELECT e.id, e.date_text, COALESCE(e.is_private,0) AS priv, e.place_id, pl.name AS place FROM main.events e JOIN main.event_types t ON t.id=e.event_type_id LEFT JOIN main.places pl ON pl.id=e.place_id WHERE e.person_id=? AND t.gedcom_tag=? ORDER BY e.id LIMIT 1');
     $s->execute([$pid, $field]);
     $e = $s->fetch(PDO::FETCH_ASSOC);
     if (!$e) { return ['date' => '', 'place' => '']; }
     if ((int) $e['priv'] === 1 && !$priv) { return null; }
+    if (!$owner) { require_once __DIR__ . '/visibilite.php'; if (vis_item_blocked($pdo, 'place', (int) $e['place_id'])) { $e['place'] = ''; } }
     return ['date' => (string) $e['date_text'], 'place' => (string) ($e['place'] ?? '')];
+}
+/** Ce qu'une proposition d'avant montrait (« ancien → nouveau »), relu avec les règles d'aujourd'hui : sans un lieu 🔒 ni le nom d'une personne cachée. */
+function fc_old_shown(PDO $pdo, mixed $old, array $names): mixed
+{
+    if (is_string($old)) { return fc_redact($old, $names); }
+    if (!is_array($old) || (string) ($old['place'] ?? '') === '') { return $old; }
+    require_once __DIR__ . '/visibilite.php';
+    $s = $pdo->prepare('SELECT id FROM main.places WHERE name=?'); $s->execute([(string) $old['place']]);
+    foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $id) { if (vis_item_blocked($pdo, 'place', (int) $id)) { $old['place'] = ''; break; } }
+    return $old;
 }
 function fc_value_text(mixed $v): string
 {
@@ -741,10 +752,12 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
     if (fc_mode($pdo, $a, $id, $scope, true) !== 'full') { fc_json(['error' => 'Fiche introuvable.'], 404); } // la même réponse qu'une fiche qui n'existe pas
     $s = $pdo->prepare('SELECT * FROM persons WHERE id=?'); $s->execute([$id]); $p = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     $priv = $a['role'] === 'gerer';
+    $names = fc_forbidden_names($pdo, $a, $scope);
     $facts = [];
     foreach (FC_FIELDS as $f => $type) {
         $v = fc_fact_value($pdo, $id, $f, $priv);
         if ($v === null) { continue; }
+        if ($f === 'occupation') { $v = fc_redact((string) $v, $names); }
         $facts[] = ['field' => $f, 'label' => i18n_t(FC_FIELD_LABELS[$f]), 'type' => $type, 'value' => $v];
     }
     // les autres événements (pas les quatre ci-dessus) : sorte, date, lieu — jamais leur description
@@ -784,7 +797,6 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
     unset($ph);
     $notes = [];
     if ((int) $a['can_notes'] === 1 || $a['role'] === 'gerer') {
-        $names = fc_forbidden_names($pdo, $a, $scope);
         $n = $pdo->prepare("SELECT title, body FROM notes WHERE entity_type='person' AND entity_id=? ORDER BY id LIMIT 30"); $n->execute([$id]);
         foreach ($n->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $txt = trim(strip_tags((string) $r['title']) . "\n" . html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>'], "\n", (string) $r['body'])), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
@@ -1022,12 +1034,12 @@ function fc_prop_summary(string $kind, string $field, mixed $old, mixed $new): s
 function fc_guest_mine(PDO $pdo, array $a): never
 {
     $s = $pdo->prepare('SELECT * FROM fc_proposals WHERE account_id=? ORDER BY created_ts DESC, id DESC LIMIT 200'); $s->execute([(int) $a['id']]);
-    $scope = fc_scope_ids($pdo, $a);
+    $scope = fc_scope_ids($pdo, $a); $names = fc_forbidden_names($pdo, $a, $scope);
     $out = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $visible = fc_mode($pdo, $a, (int) $r['person_id'], $scope, true) === 'full';
         $out[] = ['id' => (int) $r['id'], 'status' => (string) $r['status'], 'direct' => (int) $r['direct'] === 1, 'kind' => (string) $r['kind'], 'person' => $visible ? (int) $r['person_id'] : 0,
-            'label' => $visible ? fc_label($pdo, (int) $r['person_id'], true) : '', 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], json_decode((string) $r['old_json'], true), json_decode((string) $r['new_json'], true)),
+            'label' => $visible ? fc_label($pdo, (int) $r['person_id'], true) : '', 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], fc_old_shown($pdo, json_decode((string) $r['old_json'], true), $names), json_decode((string) $r['new_json'], true)),
             'note' => (string) $r['decision_note'], 'at' => (int) $r['created_ts']];
     }
     $count = ['attente' => 0, 'acceptee' => 0, 'refusee' => 0];
@@ -1418,8 +1430,8 @@ function fc_owner_props(PDO $pdo, string $status): array
             'old' => $old, 'new' => $new, 'comment' => (string) $r['comment'], 'file' => (string) $r['file'] !== '', 'status' => (string) $r['status'], 'direct' => (int) $r['direct'] === 1,
             'note' => (string) $r['decision_note'], 'decided' => (int) $r['decided_ts'], 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], $old, $new)];
         if ($r['status'] === 'attente' && $r['kind'] === 'fait') {
-            $now = fc_fact_value($pdo, (int) $r['person_id'], (string) $r['field'], true);
-            if ($now !== null && fc_value_text($now) !== fc_value_text($old)) { $o['changed'] = fc_value_text($now); }
+            $now = fc_fact_value($pdo, (int) $r['person_id'], (string) $r['field'], true, true);
+            if ($now !== null && fc_value_text($now) !== fc_value_text($old) && fc_value_text(fc_fact_value($pdo, (int) $r['person_id'], (string) $r['field'], true)) !== fc_value_text($old)) { $o['changed'] = fc_value_text($now); } // (un lieu 🔒 n'était pas montré au compte)
         }
         if ($r['status'] === 'attente' && $r['kind'] === 'personne') {
             $o['dups'] = fc_similar($pdo, (string) ($new['first_name'] ?? ''), (string) ($new['last_name'] ?? ''), fc_year_of((string) ($new['birth']['date'] ?? '')));

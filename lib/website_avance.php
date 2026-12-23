@@ -45,7 +45,7 @@ function website_avA_clean(mixed $v, array $pages = []): array
         if ($name === '' || $pid <= 0) { continue; }
         $id = is_string($b['id'] ?? null) && preg_match('/^[a-z0-9\-]{1,40}$/', $b['id']) && !isset($seen[$b['id']]) ? $b['id'] : 'b' . bin2hex(random_bytes(4));
         $seen[$id] = true;
-        $out['branches'][] = ['id' => $id, 'name' => $name, 'person' => $pid, 'primary' => website_color($b['primary'] ?? '', '#2f4f6f'), 'accent' => website_color($b['accent'] ?? '', '#b98b4e')];
+        $out['branches'][] = ['id' => $id, 'name' => $name, 'person' => $pid, 'personName' => mb_substr(trim(safe_text($b['personName'] ?? '')), 0, 120), 'primary' => website_color($b['primary'] ?? '', '#2f4f6f'), 'accent' => website_color($b['accent'] ?? '', '#b98b4e')];
     }
     return $out;
 }
@@ -160,9 +160,10 @@ picture>img,img[srcset]{max-width:100%;height:auto}
 .lc-chiffres,.lc-av-chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:16px;text-align:center}.lc-chiffre b,.lc-av-chiffre b{display:block;font-size:2.4em;color:var(--lc-principale,#7a2a2a);line-height:1.1}
 .lc-alerte{display:flex;gap:12px;align-items:flex-start;border:2px solid currentColor;border-left-width:8px;padding:.8em 1em;background:color-mix(in srgb,var(--lc-accent,#c8a45c) 22%,transparent)}.lc-alerte p{margin:0;flex:1}.lc-alerte-x{border:0;background:transparent;font:inherit;font-size:1.3em;cursor:pointer;color:inherit}
 .lc-haut{position:fixed;right:16px;bottom:16px;z-index:50;border:2px solid currentColor;background:var(--lc-fond,#fff);color:var(--lc-texte,#222);padding:.5em .8em;text-decoration:none;font-weight:700}.lc-js .lc-haut:not(.is-vu){display:none}
-.lc-av-mode{position:fixed;right:12px;top:12px;z-index:60;border:2px solid currentColor;background:var(--lc-fond,#fff);color:var(--lc-texte,#222);font:inherit;padding:.3em .6em;cursor:pointer}
+@media print{.lc-av-mode,.lc-haut{display:none!important}}
+.lc-av-mode{position:fixed;left:12px;bottom:16px;z-index:60;border:2px solid currentColor;background:var(--lc-fond,#fff);color:var(--lc-texte,#222);font:inherit;padding:.3em .6em;cursor:pointer}
 .lc-ariane ol{list-style:none;display:flex;flex-wrap:wrap;gap:.2em .5em;margin:0;padding:.6em 0;font-size:.9em}.lc-ariane li+li::before{content:'›';margin-right:.5em}.lc-ariane [aria-current]{font-weight:700}
-.lc-av-pied{text-align:center;font-size:.85em;padding:.6em 16px}.lc-av-plan ul{padding-left:1.3em}.lc-av-plan li{margin:.2em 0}
+.lc-av-pied{text-align:center;font-size:.85em;padding:.6em 16px}.lc-av-mode~.lc-av-pied{padding-bottom:64px}.lc-av-plan ul{padding-left:1.3em}.lc-av-plan li{margin:.2em 0}
 .lc-av-arbre-vue{position:relative;overflow:hidden;border:2px solid currentColor;min-height:280px;max-height:80vh;touch-action:none;cursor:grab;background:rgba(127,127,127,.05)}.lc-av-arbre-vue.is-prise{cursor:grabbing}
 .lc-av-arbre-plan{transform-origin:0 0;padding:52px 16px 16px;width:max-content}.lc-av-boutons{position:absolute;right:6px;top:6px;z-index:2;display:flex;gap:4px}.lc-av-boutons button{font:inherit;min-width:36px;min-height:36px;border:2px solid currentColor;background:var(--lc-fond,#fff);color:inherit;cursor:pointer}
 .lc-av-arbre ul{list-style:none;margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;justify-content:center;border-left:2px solid rgba(127,127,127,.5)}.lc-av-arbre>ul{border:0;padding:0}

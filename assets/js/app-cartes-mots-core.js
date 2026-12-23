@@ -29,6 +29,7 @@
  *     Dans l'ordre pour chaque mot : écrit dedans s'il tient à « min » ou plus ; sinon un trait de rappel vers une place libre (petits: 'trait') ;
  *     sinon un numéro et la liste (petits: 'liste' : toujours ça ; 'petit' : écrit tout petit). cadres : [[x, y, w, h]…] des vignettes (on n'y écrit pas),
  *     noms : le nom de la zone au-dessus du mot (mot en une seule chaîne). forme.texte : ce qu'on écrit au bout du trait ou dans la liste (sinon le mot).
+ *     forme.repli : un texte plus court, essayé dans la forme avant le trait et la liste (revient dans « dedans » avec repli: true).
  *     Dans un mot fait de lignes, {t, k, acc: true} est une ligne accessoire : laissée de côté quand elle ferait moins de 8,6 pixels. taille, nb, loin, large : texte des traits, leur nombre, leur longueur, leur largeur au plus.
  *   rappels({L, H, formes, petits: [{f, t}], …}) → {traits, reste} (la partie « traits » seule)
  *   liste(textes, largeur, taille, police, colonnes) → {lignes: [{t, x, y, i, suite}], h, taille} : la liste numérotée, pliée, en colonnes
@@ -276,8 +277,9 @@
             const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, haut, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}; let F = ajuste(f.rings, m, o);
             // une ligne accessoire (acc : le nom de la zone, le compte…) qu'on ne pourrait pas lire s'en va, la plus petite d'abord : le mot grandit
             if (Array.isArray(m) && m.some(l => l.acc)) for (let L = m, k = 0; k < 4 && L.length > 1; k++) { const p = L.filter(l => l.acc && (!F || F.s * (l.k || 1) < 8.6)).sort((a, b) => (a.k || 1) - (b.k || 1))[0]; if (!p) break; L = L.filter(l => l !== p); F = ajuste(f.rings, L, o); }
-            const km = Array.isArray(m) ? Math.min(...m.filter(l => !l.acc).map(l => l.k || 1), 1) : 1; // la plus petite ligne qui compte : lisible elle aussi
-            if (F && F.s * km >= Math.min(8.6, plancher) && (F.s >= min || ((petits === 'petit' || f.petit) && F.s >= plancher))) out.dedans.push({f, F}); else if (F || grille(f.rings, 0, cadre).n) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
+            // lisible : la plus petite ligne qui compte l'est elle aussi
+            const lu = (G, t) => !!G && G.s * (Array.isArray(t) ? Math.min(...t.filter(l => !l.acc).map(l => l.k || 1), 1) : 1) >= Math.min(8.6, plancher) && (G.s >= min || ((petits === 'petit' || f.petit) && G.s >= plancher));
+            let F2 = null; if (lu(F, m)) out.dedans.push({f, F}); else if (f.repli && lu(F2 = ajuste(f.rings, f.repli, o), f.repli)) out.dedans.push({f, F: F2, repli: true}); else if (F || grille(f.rings, 0, cadre).n) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
         });
         let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes, petits: D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = r.reste; }
         // la liste, dans l'ordre des noms : on y retrouve vite sa zone

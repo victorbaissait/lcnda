@@ -165,7 +165,7 @@
         const souche = r => { let x = r, n = 0; while (x && x.via === 'repr' && x.parent !== null && x.parent !== undefined && n++ < 32) { x = byId.get(Number(x.parent)); } return x && x.id !== r.id ? x.id : null; };
         const share = r => { try { return num(parse(String(r.share || '0'))); } catch (_) { return 0; } };
         const tot = new Map();
-        list.forEach(r => { const s = r.via === 'repr' ? souche(r) : null; if (s !== null) { tot.set(s, (tot.get(s) || 0) + share(r)); } });
+        list.forEach(r => { const s = r.via === 'repr' && r.role !== 'souche' ? souche(r) : null; if (s !== null) { tot.set(s, (tot.get(s) || 0) + share(r)); } }); // un petit-enfant mort lui aussi (souche) : sa part est déjà celle de ses enfants
         const out = new Map();
         list.forEach(r => { const s = r.via === 'repr' ? souche(r) : null, t = s === null ? 0 : (tot.get(s) || 0); out.set(r.id, s === null || t <= 0 ? 1 : share(r) / t); });
         return out;

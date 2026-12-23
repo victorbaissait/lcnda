@@ -14,6 +14,7 @@
  *  Options : --onglets=a,b · --ecrans=listes/heads,personnes/1 · --largeur=1440,390 · --sombre · --langue=en · --profondeur=1|2 (2 : aussi les
  *  boutons des fenêtres ouvertes) · --max=N clics par écran · --secondes=N (s'arrête proprement au bout de N secondes) ·
  *  --photos=dossier (une capture par défaut) · --rapport=fichier.json · --reprise=fichier.json (ne refait pas ce qui est déjà dedans)
+ *  · --animations (sinon, animations coupées : bien plus léger pour l'ordinateur)
  *
  *  Relevé : erreurs JavaScript (exception, promesse, console.error), requêtes en échec (4xx, 5xx, coupées), fenêtres natives
  *  (alert, confirm, prompt), fenêtres vides, ronds qui tournent sans fin, boutons sans effet, « undefined » / « NaN » /
@@ -629,7 +630,7 @@ async function main() {
     const save = () => { if (file) fs.writeFileSync(file, JSON.stringify({at: new Date().toISOString(), part, problems: all, openers, seen: [...done], screens: [...doneScreens]}, null, 1)); };
     for (const w of widths) {
         const dark = arg.sombre === '1' || (!('sombre' in arg) && w < 500);
-        const B = await start({base: arg.base || 'famille', w, h: Number(arg.hauteur) || (w < 500 ? 844 : 900), dark, lang: arg.langue || ''});
+        const B = await start({base: arg.base || 'famille', w, h: Number(arg.hauteur) || (w < 500 ? 844 : 900), dark, lang: arg.langue || '', context: {reducedMotion: arg.animations ? 'no-preference' : 'reduce'}}); // sans animations : bien plus léger pour l'ordinateur
         const tag = `${w}${dark ? ' sombre' : ''}`; const photo = async id => { if (!arg.photos) return; fs.mkdirSync(arg.photos, {recursive: true}); await B.page.screenshot({path: path.join(arg.photos, `${w}${dark ? 'd' : ''}-${id.replace(/[^\wÀ-ÿ]+/g, '_').slice(0, 110)}.png`), timeout: 20000}).catch(() => {}); };
         const note = p => { all.push({w, ...p}); console.log(`✗ [${tag}] ${p.where} → ${p.what}`); save(); };
         try {

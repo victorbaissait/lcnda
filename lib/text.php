@@ -135,10 +135,10 @@ function search_fold(?string $value): string
     return $cache[$value] = trim((string) preg_replace('/[^a-z0-9]+/', ' ', strtolower(ascii_fold($value))));
 }
 
-/** Fonction SQL lc_fold(x) = search_fold(x), branchée sur chaque connexion (db()). */
+/** Fonction SQL lc_fold(x) = search_fold(x), branchée sur chaque connexion (db()). « @ » : PHP 8.5 noterait au journal, à chaque demande, que ces noms sont anciens. */
 function register_search_fold(PDO $pdo): void
 {
-    $pdo->sqliteCreateFunction('lc_fold', static fn($v): string => search_fold($v === null ? '' : (string) $v), 1, defined('PDO::SQLITE_DETERMINISTIC') ? PDO::SQLITE_DETERMINISTIC : 0);
+    @$pdo->sqliteCreateFunction('lc_fold', static fn($v): string => search_fold($v === null ? '' : (string) $v), 1, defined('PDO::SQLITE_DETERMINISTIC') ? PDO::SQLITE_DETERMINISTIC : 0);
 }
 
 /**

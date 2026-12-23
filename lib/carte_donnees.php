@@ -39,7 +39,7 @@ function cd_child(array $in, int $seconds): array
         if ($late) { throw new LcndaBadInput(i18n_t('Arrêté au bout de {n} secondes : la demande est trop longue. Ajoute une condition (WHERE, ON) ou prends moins de lignes.', ['n' => (string) $seconds])); }
         $r = json_decode((string) file_get_contents($outFile), true);
         if (!is_array($r)) { throw new LcndaBadInput(i18n_t('Le calcul s’est arrêté : trop de données ou de mémoire.')); }
-        if (isset($r['error'])) { throw new LcndaBadInput(i18n_t((string) $r['error'])); }
+        if (isset($r['error'])) { throw new LcndaBadInput(i18n_t((string) $r['error'], array_map('strval', array_filter((array) ($r['vars'] ?? []), 'is_scalar')))); }
         return $r;
     } finally { @unlink($outFile); }
 }

@@ -58,15 +58,15 @@
     function roomSurfaces(H, f, rm) {
         const pts = roomOutline(f, rm), tot = area(pts); if (rm.void) return {area: 0, carrez: 0, hmin: 0, hmax: 0};
         const at = atticOf(H, f), full = Number(f.height || 270); if (!at) return {area: tot, carrez: full >= 180 ? tot : 0, hmin: full, hmax: full};
-        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), step = 10; let n = 0, ok = 0, hmin = Infinity, hmax = 0;
-        for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) for (let y = Math.min(...ys) + step / 2; y < Math.max(...ys); y += step) { if (!pointIn(pts, [x, y])) continue; n++; const h = heightAt(H, f, [x, y], at); hmin = Math.min(hmin, h); hmax = Math.max(hmax, h); if (h >= 180) ok++; }
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), sx = Math.max(10, (x1 - x0) / 1000), sy = Math.max(10, (y1 - y0) / 1000); let n = 0, ok = 0, hmin = Infinity, hmax = 0; // au-delà de 100 m, la grille s'élargit : un mur tapé trop long ne fige pas la page
+        for (let x = x0 + sx / 2; x < x1; x += sx) for (let y = y0 + sy / 2; y < y1; y += sy) { if (!pointIn(pts, [x, y])) continue; n++; const h = heightAt(H, f, [x, y], at); hmin = Math.min(hmin, h); hmax = Math.max(hmax, h); if (h >= 180) ok++; }
         return {area: tot, carrez: n ? tot * ok / n : 0, hmin: n ? hmin : full, hmax: n ? hmax : full};
     }
     /** les bandes de moins de 1,80 m (plan des combles) : des carrés de 20 cm, regroupés par ligne */
     function lowZones(H, f, step = 20) {
         const at = atticOf(H, f); if (!at) return [];
-        const out = [], {box} = at;
-        for (let y = box.y0; y < box.y1; y += step) { let run = null; for (let x = box.x0; x <= box.x1; x += step) { const low = x < box.x1 && heightAt(H, f, [x + step / 2, y + step / 2], at) < 180; if (low && !run) run = [x, y]; if (!low && run) { out.push([run[0], y, x - run[0], step]); run = null; } } }
+        const out = [], {box} = at, sx = Math.max(step, (box.x1 - box.x0) / 1000); step = Math.max(step, (box.y1 - box.y0) / 1000);
+        for (let y = box.y0; y < box.y1; y += step) { let run = null; for (let x = box.x0; x <= box.x1; x += sx) { const low = x < box.x1 && heightAt(H, f, [x + sx / 2, y + step / 2], at) < 180; if (low && !run) run = [x, y]; if (!low && run) { out.push([run[0], y, x - run[0], step]); run = null; } } }
         return out;
     }
 

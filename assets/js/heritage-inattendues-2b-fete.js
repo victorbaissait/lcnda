@@ -202,8 +202,9 @@
             return pages; };
         form.addEventListener('change', draw); draw();
         // 🔒 seulement imprimé : ni « ⤓ Exporter », ni « 📁 Ranger dans les médias »
-        T.actions(host, {print: [{label: t('📖 L’album à cases'), run: async () => printSvgs(t('L’album des cousins'), await sheet(true), '.pg svg{width:210mm;height:297mm}')}, {label: t('🃏 Les vignettes à découper'), run: async () => printSvgs(t('Les vignettes à découper'), await sheet(false), '.pg svg{width:210mm;height:297mm}')}],
-            layout: async () => toLayout(T, t('L’album des cousins'), (await sheet(true))[0])});
+        T.actions(host, {print: [{label: t('📖 L’album à cases'), run: async () => printSvgs(t('L’album des cousins'), await sheet(true), '.pg svg{width:210mm;height:297mm}')}, {label: t('🃏 Les vignettes à découper'), run: async () => printSvgs(t('Les vignettes à découper'), await sheet(false), '.pg svg{width:210mm;height:297mm}')}]});
+        // 📐 « Améliorer dans l’atelier de mise en page » : par le ⋯ de l’en-tête (heritage-tresors-t3.js lit page._trLayout), sans bouton « ⤓ Exporter ▾ »
+        const pg = host.closest('.h-tr-page'); if (pg) pg._trLayout = async () => toLayout(T, t('L’album des cousins'), (await sheet(true))[0]);
     }
     I.views['album-cousins'] = viewAlbum;
 })();

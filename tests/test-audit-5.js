@@ -296,5 +296,184 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
     });
   });
 
+  for (const [title, kind, table, del, body, back, more] of [
+    ['🔎 Enquête', 'investigation', 'investigations', 'delete_investigation', { id: 2 }], ['🔎 Piste d’une enquête', 'investigation_item', 'investigation_items', 'delete_investigation_item', { id: 2 }], ['🗂 Battue', 'battue', 'battues', 'delete_battue', { id: 2 }], ['🗂 Registre d’une battue', 'battue_item', 'battue_search_items', 'delete_battue_search_item', { id: 2 }],
+    ['✉️ Contact vivant', 'contact,living_contact', 'living_contacts', 'delete_living_contact', { id: 2 }, 'living_contact'], ['🕵 Enquête photo', 'photo_inquiry', 'photo_inquiries', 'ep_write', { op: 'delete', id: 2 }], ['📒 Album', 'photo_album', 'photo_albums', 'albums_write', { op: 'delete', id: 2 }], ['📋 Ma liste', 'custom_list', 'custom_lists', 'delete_my_list', { id: 2 }, 'my_list']]) {
+    await step(`${title} : supprimé puis « ↶ Annuler », tout ce qui était dedans ou relié revient`, async () => {
+      const b = full('d' + table, kind, 2, table);
+      if (table === 'investigations') b.x('DELETE FROM investigation_battues'); if (table === 'battues') b.x('DELETE FROM investigation_battues WHERE investigation_id NOT IN (SELECT id FROM investigations)');
+      await withServer(b.d, async s => {
+        await s.get('bootstrap'); const a = b.photo(), x = await s.post(del, body); assert.equal(x.status, 200, JSON.stringify(x.data)); assert.ok(b.diff(a, b.photo()).length > 0);
+        const r = await s.post('restore_last_delete', { entity_type: back || kind, entity_id: 2 }); assert.equal(r.status, 200, JSON.stringify(r.data)); same(b, a, b.photo(), title);
+      });
+    });
+  }
+
+  /* ═════════ « ↶ Annuler » exactement comme avant ═════════ */
+  const kin = d => JSON.stringify([q(d, 'SELECT * FROM families ORDER BY id'), q(d, 'SELECT * FROM family_children ORDER BY id'), q(d, 'SELECT count(*) n FROM persons'), q(d, 'SELECT count(*) n FROM events')]);
+  await step('« Saisie rapide d’une famille » puis « ↶ Annuler » : l’enfant retrouve ses parents d’avant, adoptif compris', async () => {
+    for (const [seed, body] of [
+      [`$pdo->exec("INSERT INTO families(id,partner1_id) VALUES(1,1)");$pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES(1,3)");`, { father: { id: 1 }, mother: { first_name: 'Rose', last_name: 'DURAND' }, children: [{ id: 3 }] }],
+      [`$pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(1,1,2)");$pdo->exec("INSERT INTO family_children(family_id,child_id,relation_to_partner1,relation_to_partner2) VALUES(1,3,'adopted','natural')");`, { father: { first_name: 'Louis', last_name: 'VALOMBRE' }, mother: { id: 2 }, children: [{ id: 3 }] }],
+      ['', { father: { id: 1 }, mother: { id: 2 }, children: [{ id: 3 }, { first_name: 'Paul' }] }]]) {
+      const d = base('qf', seed);
+      await withServer(d, async s => { await s.get('bootstrap'); const a = kin(d), r = await s.post('quick_family', body); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.notEqual(kin(d), a); assert.equal((await s.post('quick_family_undo', r.data.result)).status, 200); assert.equal(kin(d), a); });
+    }
+  });
+  await step('« Lien retiré » puis « ↶ Annuler » : même famille, même filiation ; et ⌘Z d’un lien ajouté n’enlève que lui', async () => {
+    const S = `$pdo->exec("INSERT INTO persons(first_name,last_name) VALUES('Paul','MAZAUD'),('Rose','MAZAUD')");$pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(1,1,2)");$pdo->exec("INSERT INTO family_children(family_id,child_id,relation_to_partner1,relation_to_partner2) VALUES(1,3,'adopted','biological'),(1,4,'biological','biological'),(1,5,'biological','biological')");`;
+    for (const [seed, rel] of [['', { person_id: 3, related_id: 1, relation_type: 'parent' }], ['', { person_id: 2, related_id: 4, relation_type: 'child' }], [`$pdo->exec("UPDATE families SET partner2_id=NULL");`, { person_id: 3, related_id: 1, relation_type: 'parent' }], [`$pdo->exec("DELETE FROM family_children");`, { person_id: 1, related_id: 2, relation_type: 'spouse' }]]) {
+      const d = base('rl', S + seed);
+      await withServer(d, async s => { await s.get('bootstrap'); const a = kin(d); assert.equal((await s.post('remove_relation', rel)).status, 200); assert.notEqual(kin(d), a); const r = await s.post('add_relation', { ...rel, undo: 1 }); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(kin(d), a, JSON.stringify(rel)); });
+    }
+    const d = base('rz');
+    await withServer(d, async s => {
+      await s.get('bootstrap'); assert.equal((await s.post('add_relation', { person_id: 3, related_id: 1, relation_type: 'parent' })).status, 200); const a = kin(d);
+      assert.equal((await s.post('add_relation', { person_id: 3, related_id: 2, relation_type: 'parent' })).status, 200); const c = await s.get('undo_candidate'); assert.equal(c.data.mode, 'unrelate');
+      assert.equal((await s.post('undo_change', { id: c.data.id })).status, 200); assert.equal(kin(d), a);
+    });
+  });
+  await step('🖼 Une image gardée puis « ↶ Annuler » : elle part, sauf si elle sert déjà ailleurs', async () => {
+    const d = base('ck'), out = php(d, `require 'lib/bootstrap.php'; $pdo = db(); require_once 'lib/commune_plus.php'; require_once 'lib/albums.php'; cplus_schema($pdo); albums_ready($pdo);
+      $add = function (int $n) use ($pdo) { $f = str_repeat((string) $n, 32) . '.jpg'; file_put_contents(MEDIA_DIR . '/' . $f, "image $n"); $pdo->exec("INSERT INTO media(title,filename,thumbnail,media_type) VALUES('Image $n','$f','$f','image')"); $m = (int) $pdo->lastInsertId(); $pdo->exec("INSERT INTO sources(title) VALUES('Origine $n')"); $s = (int) $pdo->lastInsertId(); $pdo->exec("INSERT INTO media_links(media_id,entity_type,entity_id,position) VALUES($m,'source',$s,0)"); $b = 'cplus-' . str_repeat((string) $n, 12); $pdo->prepare('INSERT INTO cplus_keeps(batch,media_id,source_id,link_id,filename,file) VALUES(?,?,?,?,?,?)')->execute([$b, $m, $s, (int) $pdo->lastInsertId(), $f, 'x']); return [$m, $b, $f]; };
+      $o = []; foreach (['seule' => '', 'portrait' => 'UPDATE persons SET portrait_media_id=%d WHERE id=1', 'album' => 'INSERT INTO photo_album_items(album_id,media_id) VALUES(1,%d)', 'fiche' => "INSERT INTO media_links(media_id,entity_type,entity_id,position) VALUES(%d,'person',1,0)"] as $k => $sql) { if ($k === 'album') $pdo->exec("INSERT INTO photo_albums(id,title) VALUES(1,'Album')"); $x = $add(count($o) + 1); if ($sql) $pdo->exec(sprintf($sql, $x[0])); try { cplus_keep_undo($pdo, ['batch' => $x[1]]); } catch (Throwable $e) {} $o[$k] = [(int) $pdo->query("SELECT count(*) FROM media WHERE id={$x[0]}")->fetchColumn(), (int) is_file(MEDIA_DIR . '/' . $x[2])]; } echo json_encode($o);`);
+    assert.deepEqual(JSON.parse(out), { seule: [0, 0], portrait: [1, 1], album: [1, 1], fiche: [1, 1] });
+  });
+  await step('📚 Recueil supprimé « avec ses photos » : celles qui servent ailleurs restent, dans la base et sur le disque', async () => {
+    const N = ['seule', 'portrait', 'album', 'carte', 'enquete', 'musee', 'diapo'];
+    const d = base('rc', `require_once 'lib/recueils.php'; require_once 'lib/albums.php'; require_once 'lib/photomaps.php'; require_once 'lib/enquete_photo.php'; require_once 'lib/museum.php'; require_once 'lib/slideshows.php'; foreach (['recueils_ensure','albums_ensure','albums_ready','photomaps_ensure','ep_ensure','ep_schema','albums_schema','museum_ensure','slideshows_ensure'] as $f) { if (function_exists($f)) { $f($pdo); } }
+      foreach (['${N.join("','")}'] as $i => $n) { file_put_contents(MEDIA_DIR . "/$n.jpg", 'image ' . $n); $pdo->exec("INSERT INTO media(id,title,filename,media_type) VALUES(" . ($i + 10) . ",'$n','$n.jpg','image')"); }
+      $pdo->exec("INSERT INTO recueils(id,title) VALUES(1,'Registre de Valombre')"); $pdo->exec("INSERT INTO recueil_versions(id,recueil_id) VALUES(1,1)"); for ($i = 10; $i <= 16; $i++) { $pdo->exec("INSERT INTO recueil_images(recueil_id,version_id,media_id) VALUES(1,1,$i)"); }
+      $pdo->exec("UPDATE persons SET portrait_media_id=11 WHERE id=1"); $pdo->exec("INSERT INTO photo_albums(id,title) VALUES(1,'Album DURAND')"); $pdo->exec("INSERT INTO photo_album_items(album_id,media_id) VALUES(1,12)"); $pdo->exec("INSERT INTO photo_maps(id,name) VALUES(1,'Carte')"); $pdo->exec("INSERT INTO photo_map_items(map_id,media_id) VALUES(1,13)");
+      $pdo->exec("INSERT INTO photo_inquiries(id,title) VALUES(1,'Qui est-ce ?')"); $pdo->exec("INSERT INTO photo_inquiry_images(inquiry_id,media_id) VALUES(1,14)"); $pdo->exec("INSERT INTO museums(id,title) VALUES(1,'Musée')"); $pdo->exec("INSERT INTO museum_rooms(id,museum_id,name) VALUES(1,1,'Salle')"); $pdo->exec("INSERT INTO museum_items(id,room_id,media_id) VALUES(1,1,15)");
+      $pdo->prepare("INSERT INTO slideshows(name,data_json) VALUES('Diaporama',?)")->execute([json_encode(['slides' => [['media' => ['id' => 16, 'filename' => 'diapo.jpg']]]])]);`);
+    await withServer(d, async s => { await s.get('bootstrap'); const r = await s.post('delete_recueil', { id: 1, delete_media: 1 }); assert.equal(r.status, 200, JSON.stringify(r.data)); });
+    assert.deepEqual(q(d, 'SELECT title FROM media ORDER BY id').map(x => x.title), N.slice(1)); assert.deepEqual(N.filter(n => fs.existsSync(path.join(d, 'media', n + '.jpg'))), N.slice(1));
+  });
+  await step('🗑 Corbeille : une carte de photos y reste les 30 jours annoncés', async () => {
+    const d = base('cb'), out = php(d, `require 'lib/bootstrap.php'; $pdo = db(); require_once 'lib/photomaps.php'; require_once 'lib/corbeille.php'; photomaps_ensure($pdo);
+      foreach ([5, 29, 40] as $n) { $pdo->exec("INSERT INTO photo_maps(name, deleted_at) VALUES('il y a $n jours', datetime('now','-$n days'))"); } photomaps_purge($pdo); echo json_encode($pdo->query('SELECT name FROM photo_maps ORDER BY id')->fetchAll(PDO::FETCH_COLUMN));`);
+    assert.deepEqual(JSON.parse(out), ['il y a 5 jours', 'il y a 29 jours']);
+  });
+  await step('📝 Un document ou un site supprimé puis « ↶ Annuler » : le même numéro, donc ses étiquettes', async () => {
+    const d = base('td', `$pdo->exec("INSERT INTO labels(id,name) VALUES(1,'À relire')");`);
+    await withServer(d, async s => {
+      const res = r => { assert.equal(r.status, 200, JSON.stringify(r.data)); return r.data.result || r.data; }, doc = { sections: [{ html: '<p>Bonjour</p>' }] }, site = { pages: [{ name: 'Accueil', html: '<p>Bonjour</p>' }] };
+      const { id } = res(await s.post('save_textdoc', { name: 'Lettre', data: doc })); php(d, `$c=new PDO('sqlite:'.$argv[1]);$c->exec("INSERT INTO label_links(label_id,entity_type,entity_id) VALUES(1,'textdoc',".(int)$argv[2].")");`, [path.join(d, 'genealogy.sqlite'), String(id)]);
+      const gone = res(await s.post('delete_textdoc', { id })).doc; res(await s.post('save_textdoc', { name: 'Un autre', data: doc })); assert.equal(res(await s.post('restore_textdoc', { doc: gone })).id, id);
+      assert.equal(q(d, `SELECT count(*) n FROM label_links WHERE entity_type='textdoc' AND entity_id=${id}`)[0].n, 1);
+      const w = res(await s.post('save_website', { name: 'Site', data: site })).id, g = res(await s.post('delete_website', { id: w })).site; res(await s.post('save_website', { name: 'Site 2', data: site })); assert.equal(res(await s.post('restore_website', { site: g })).id, w);
+    });
+  });
+  await step('🎧 📧 Un épisode effacé, un mail « ↶ Annuler » : ce qui a servi depuis reste, et la note du mail se remet, toujours confidentielle', async () => {
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    const d = base('pm', `require_once 'lib/podcasts.php'; pc_ensure($pdo); require_once 'lib/ranger_mail.php'; rm_ensure($pdo); $pdo->exec("INSERT INTO podcasts(kind,title) VALUES('feed','Essai')"); $pdo->exec("INSERT INTO labels(id,name) VALUES(1,'Radio')");
+      foreach ([1,2] as $i) { $pdo->exec("INSERT INTO media(title,media_type,filename) VALUES('Épisode $i','audio','podcast-$i-essai.mp3')"); $m=$pdo->lastInsertId(); file_put_contents(MEDIA_DIR."/podcast-$i-essai.mp3",'ID3'); $pdo->exec("INSERT INTO podcast_episodes(podcast_id,guid,title,local_file,local_media_id) VALUES(1,'g$i','Épisode $i','podcast-$i-essai.mp3',$m)"); } $pdo->exec("INSERT INTO label_links(label_id,entity_type,entity_id) VALUES(1,'media',1)");`);
+    const M = path.join(d, 'media'), x = sql => php(d, `$c=new PDO('sqlite:'.$argv[1]);$c->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$c->exec($argv[2]);`, [path.join(d, 'genealogy.sqlite'), sql]);
+    await withServer(d, async s => {
+      await s.get('bootstrap'); for (const id of [1, 2]) assert.equal((await s.post('podcasts_write', { op: 'undownload', id })).status, 200);
+      assert.deepEqual(q(d, `SELECT id FROM media`), [{ id: 1 }]); assert.deepEqual(fs.readdirSync(M), ['podcast-1-essai.mp3']);
+      const f = new FormData(); f.append('op', 'save'); f.append('data', JSON.stringify({ person_id: 1, subject: 'Acte demandé', from_name: 'Archives', from_addr: 'a@b.fr', date: '2026-01-02', text: 'Voici.', confidential: true, attachments: [{ source: 1 }, { source: 1 }, {}] }));
+      for (const n of ['acte.png', 'autre.png', 'plan.png']) f.append('files[]', new Blob([Buffer.concat([PNG, Buffer.from(n)])], { type: 'image/png' }), n);
+      const r = await s.raw('rm_write', {}, { method: 'POST', body: f }); assert.equal(r.status, 200); const mail = q(d, 'SELECT * FROM mails_recus')[0], med = JSON.parse(mail.media_json);
+      x(`UPDATE persons SET portrait_media_id=${med[0].id} WHERE id=2; UPDATE notes SET body=body||' ma remarque' WHERE id=${mail.note_id}`);
+      const u = await s.post('rm_write', { op: 'undo', id: mail.id }); assert.equal(u.status, 200, JSON.stringify(u.data)); assert.equal((u.data.result || u.data).kept, 1);
+      assert.deepEqual(q(d, `SELECT id FROM media WHERE id<>1`), [{ id: med[0].id }]); assert.deepEqual(q(d, 'SELECT id FROM sources'), [{ id: med[0].source_id }]); assert.equal(fs.readdirSync(M).length, 2);
+      assert.equal(q(d, `SELECT count(*) n FROM notes`)[0].n, 0); const b = await s.post('restore_last_delete', { entity_type: 'note', entity_id: mail.note_id }); assert.equal(b.status, 200, JSON.stringify(b.data));
+      assert.match(q(d, `SELECT body FROM notes WHERE id=${mail.note_id}`)[0].body, /ma remarque/); assert.deepEqual(q(d, `SELECT confidential FROM element_visibility WHERE entity_type='note' AND entity_id=${mail.note_id}`), [{ confidential: 1 }]);
+    });
+  });
+  await step('🗄 Deux cotes fusionnées : les deux notes sont gardées, et « ↶ Annuler » remet les deux', async () => {
+    const d = base('co');
+    await withServer(d, async s => {
+      await s.get('bootstrap'); const all = () => JSON.stringify(q(d, 'SELECT id,cote,title,note,description FROM archive_cotes ORDER BY id')), add = async b => { const r = await s.post('enquetes_plus', { op: 'cote_save', ...b }); assert.equal(r.status, 200, JSON.stringify(r.data)); return (r.data.result || r.data).id; };
+      const a = await add({ cote: '3 E 123', title: 'Minutes', note: 'Manque le folio 12', description: 'Registre de 1780' }), b = await add({ cote: '3 E 123 bis', title: '', note: 'Demandé le 3 mai', description: 'Registre de 1780' }), before = all();
+      const r = await s.post('enquetes_plus', { op: 'cote_merge', into_id: a, from_id: b }), res = r.data.result || r.data; assert.equal(r.status, 200);
+      const [k, ...rest] = q(d, 'SELECT note, description FROM archive_cotes'); assert.equal(rest.length, 0); assert.ok(k.note.includes('folio 12') && k.note.includes('3 mai')); assert.equal(k.description, 'Registre de 1780');
+      assert.equal((await s.post('enquetes_plus', { op: 'cote_merge_undo', before_into: res.before_into, before_from: res.before_from })).status, 200); assert.equal(all(), before);
+    });
+  });
+  await step('📦 Colis retiré : une personne reliée à la famille et une photo relue restent, le reste part', async () => {
+    const d = base('cl', `require_once 'lib/colis.php'; colis_schema($pdo); $J=[]; $p=function($f) use($pdo,&$J){ $pdo->prepare("INSERT INTO persons(first_name,last_name) VALUES(?,'VALOMBRE')")->execute([$f]); $id=(int)$pdo->lastInsertId(); $J[]=['person',$id]; return $id; }; $m=function($t) use($pdo,&$J){ $pdo->prepare('INSERT INTO media(title,filename) VALUES(?,?)')->execute([$t,md5($t).'.jpg']); $id=(int)$pdo->lastInsertId(); file_put_contents(MEDIA_DIR.'/'.md5($t).'.jpg',$t); $J[]=['media',$id]; return $id; };
+      $a=$p('Louis'); $b=$p('Rose'); $x=$m('Acte'); $y=$m('Vue'); foreach([[$x,$a],[$y,$b]] as [$i,$j]){ $pdo->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES($i,'person',$j)"); $J[]=['media_link',(int)$pdo->lastInsertId()]; }
+      $pdo->prepare("INSERT INTO colis_log(dir,colis_id,peer,peer_key,at,code,summary,items_json,undo_json) VALUES('recv',?,'Cousin','cousin',?,'ABC','x','{}',?)")->execute([str_repeat('a',32),date('Y-m-d H:i:s',time()-3600),json_encode(['steps'=>$J,'files'=>[md5('Acte').'.jpg',md5('Vue').'.jpg']])]);
+      $pdo->exec("INSERT INTO families(partner1_id) VALUES($a)"); $pdo->exec("INSERT INTO family_children(family_id,child_id) SELECT max(id),3 FROM families"); $pdo->exec("UPDATE media SET transcription='L an 1850' WHERE id=$x");`);
+    await withServer(d, async s => { await s.get('bootstrap'); const r = await s.post('colis_remove_all', { colis_id: 'a'.repeat(32) }); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.ok((r.data.result || r.data).kept, 'dit ce qui est gardé'); });
+    assert.deepEqual(q(d, `SELECT first_name FROM persons WHERE last_name='VALOMBRE'`), [{ first_name: 'Louis' }]); assert.deepEqual(q(d, 'SELECT title FROM media'), [{ title: 'Acte' }]); assert.equal(fs.readdirSync(path.join(d, 'media')).length, 1);
+    assert.equal(q(d, 'SELECT count(*) n FROM family_children WHERE child_id=3')[0].n, 1, 'le lien de parenté'); assert.equal(q(d, 'SELECT count(*) n FROM media_links')[0].n, 1);
+  });
+
+  /* ═════════ deux ordinateurs, un dossier partagé ═════════ */
+  await step('🔄 Deux ordinateurs : une citation passe de l’un à l’autre ; une suppression reçue se remet en entier', async () => {
+    const F = dir('partage'), a = base('oa', `$pdo->exec("INSERT INTO sources(title) VALUES('Registre commun'),('Autre registre')"); $pdo->exec("INSERT INTO source_links(source_id,entity_type,entity_id,source_record_id,page) SELECT 2,'person', id, 1, 'f. '||id FROM persons"); $pdo->exec("INSERT INTO source_links(entity_type,entity_id,source_record_id,page) VALUES('person',2,2,'f. 9')"); $pdo->exec("INSERT INTO media(title,filename) VALUES('Photo commune','p.jpg')"); $pdo->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES(1,'person',3)");`), b = dir('ob');
+    const cit = d => JSON.stringify(q(d, `SELECT s.title AS src, p.first_name AS qui, l.page FROM source_links l LEFT JOIN sources s ON s.id=l.source_record_id LEFT JOIN persons p ON p.id=l.entity_id ORDER BY 1,2,3`)), sync = async s => { const r = await s.post('sd_sync'); assert.equal(r.status, 200, JSON.stringify(r.data)); return r.data.result || r.data; };
+    await withServer(a, async A => {
+      await A.get('bootstrap'); assert.equal((await A.post('sd_setup', { folder: F, author: 'Ana', auto: false })).status, 200);
+      const start = Object.keys(tree(F)).find(f => f.endsWith('/depart.db')); fs.copyFileSync(path.join(F, start), path.join(b, 'genealogy.sqlite'));
+      await withServer(b, async B => {
+        await B.get('bootstrap'); assert.equal((await B.post('sd_setup', { folder: F, author: 'Bob', auto: false })).status, 200);
+        assert.equal((await A.post('add_web_source', { person_id: 1, title: 'Acte trouvé par A', source_type: 'archive', entity_type: 'person', url: '', note: '' })).status, 200);
+        await sync(A); await sync(B); assert.equal(cit(b), cit(a)); assert.ok(cit(b).includes('Acte trouvé par A')); assert.equal(q(b, `SELECT count(*) n FROM sync_conflicts WHERE status='open'`)[0].n, 0);
+        // B a mis une étiquette sur la photo, qui sert de portrait ; A supprime la photo, une source et une personne
+        const x = sql => php(b, `$c=new PDO('sqlite:'.$argv[1]);$c->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$c->exec($argv[2]);`, [path.join(b, 'genealogy.sqlite'), sql]);
+        x(`INSERT INTO labels(id,name) VALUES(50,'À garder'); INSERT INTO label_links(label_id,entity_type,entity_id) VALUES(50,'media',1),(50,'person',3); UPDATE persons SET portrait_media_id=1 WHERE id=2`);
+        const see = () => JSON.stringify([cit(b), q(b, 'SELECT id,title FROM media'), q(b, 'SELECT entity_type,entity_id FROM label_links ORDER BY 1,2'), q(b, 'SELECT id,first_name,portrait_media_id FROM persons ORDER BY id'), q(b, 'SELECT media_id,entity_type,entity_id FROM media_links')]), before = see();
+        for (const [act, body] of [['delete_source', { id: 2 }], ['delete_person', { id: 3 }], ['delete_media', { media_id: 1 }]]) assert.equal((await A.post(act, body)).status, 200);
+        await sync(A); const r = await sync(B); assert.equal(cit(b), cit(a), 'seules les citations de la source et de la personne supprimées partent'); assert.ok(cit(b).includes('Registre commun')); assert.equal(q(b, 'SELECT count(*) n FROM media')[0].n, 0);
+        const u = await B.post('sd_undo', { merge_id: r.merge_id }); assert.equal(u.status, 200, JSON.stringify(u.data)); assert.equal(see(), before, '« ↶ Annuler » : étiquettes, portrait, liens et citations compris');
+      }, { GENEALOGY_MACHINE_NAME: 'Ordi B' });
+    }, { GENEALOGY_MACHINE_NAME: 'Ordi A' });
+  });
+
+  /* ═════════ deux fenêtres, disque plein, texte mal codé ═════════ */
+  await step('Deux fenêtres sur la même note, le même événement, la même source : la seconde n’efface pas la première sans le dire', async () => {
+    const d = base('df');
+    await withServer(d, async s => {
+      await s.get('bootstrap'); const ty = q(d, `SELECT id FROM event_types WHERE gedcom_tag='BIRT'`)[0].id;
+      const note = (await s.post('add_note', { person_id: 1, title: 'Souvenir', body: 'Début.' })).data.result.id, ev = (await s.post('add_event', { person_id: 1, event_type_id: ty, date_text: '1 JAN 1820', description: 'né à midi' })).data.result.id, so = (await s.post('add_web_source', { person_id: 1, entity_type: 'person', title: 'Registre', url: '', source_type: 'archive', text: 'extrait' })).data.result.id, l = q(d, `SELECT id FROM source_links WHERE source_record_id=${so}`)[0].id;
+      const src = { id: so, link_id: l, person_id: 1, entity_type: 'person', source_type: 'archive', title: 'Registre' }, evt = { id: ev, event_type_id: ty };
+      for (const [act, first, other, same, seen, sql] of [
+        ['save_note', { id: note, title: 'Souvenir', body: 'Début. Dix lignes de plus.' }, { id: note, title: 'Souvenir de 1912', body: 'Début.' }, { id: note, title: 'Souvenir de 1912', body: 'Autre texte.' }, { title: 'Souvenir', body: 'Début.' }, `SELECT title AS a, body AS b FROM notes WHERE id=${note}`],
+        ['save_event', { ...evt, date_text: '1 JAN 1820', description: 'né à midi, acte n° 12' }, { ...evt, date_text: '2 JAN 1820', description: 'né à midi' }, { ...evt, date_text: '2 JAN 1820', description: 'né le soir' }, { date_text: '1 JAN 1820', description: 'né à midi', title: '', address: '' }, `SELECT date_text AS a, description AS b FROM events WHERE id=${ev}`],
+        ['save_source', { ...src, author: '', text: 'extrait long' }, { ...src, author: 'Mairie', text: 'extrait' }, { ...src, author: 'Mairie', text: 'autre extrait' }, { title: 'Registre', text: 'extrait', author: '' }, `SELECT author AS a, text AS b FROM sources WHERE id=${so}`]]) {
+        const sent = b => { const { title, body, date_text, description, author, text } = b; return act === 'save_note' ? { a: title, b: body } : act === 'save_event' ? { a: date_text, b: description } : { a: author, b: text }; }, now = () => q(d, sql)[0], _base = JSON.stringify(seen);
+        assert.equal((await s.post(act, first)).status, 200); let r = await s.post(act, { ...other, _base }); assert.equal(r.status, 200, act + ' ' + JSON.stringify(r.data)); assert.deepEqual(now(), { a: sent(other).a, b: sent(first).b }, act + ' : chacune a changé autre chose, les deux changements sont gardés');
+        const kept = now(); r = await s.post(act, { ...same, _base }); assert.equal(r.status, 409, act + ' ' + JSON.stringify(r.data)); assert.match(JSON.stringify(r.data), /autre fenêtre/); assert.deepEqual(now(), kept, act + ' : même texte changé des deux côtés, rien n’est écrasé');
+        assert.equal((await s.post(act, { ...same, _base, _force: 1 })).status, 200, 'enregistrer quand même'); assert.deepEqual(now(), sent(same));
+      }
+      // une note importée d'un fichier Windows : ses fins de ligne ne comptent pas comme un changement
+      php(d, `(new PDO('sqlite:'.$argv[1]))->prepare('UPDATE notes SET title=?,body=? WHERE id=?')->execute(['Neuf',"un\r\ndeux",$argv[2]]);`, [path.join(d, 'genealogy.sqlite'), note]);
+      const r = await s.post('save_note', { id: note, title: 'Mien', body: 'un\ndeux', _base: JSON.stringify({ title: 'Ancien', body: 'un\ndeux' }), _force: 1 }), w = await s.post('save_note', { id: note, title: 'Mien', body: 'un\ndeux\ntrois', _base: JSON.stringify({ title: 'Mien', body: 'un\r\ndeux' }) }); assert.deepEqual([r.status, w.status], [200, 200]); assert.equal(q(d, `SELECT body b FROM notes WHERE id=${note}`)[0].b, 'un\ndeux\ntrois');
+    });
+  });
+  await step('Disque plein, clé débranchée, fichier protégé ou abîmé : une phrase qui le dit, et rien d’abîmé', async () => {
+    const d = base('dp'), say = m => php(d, `require 'lib/bootstrap.php'; require 'tests/api_functions.php'; ini_set('error_log','/dev/null'); $e=new PDOException('SQLSTATE[HY000]: General error: '.$argv[1]); $e->errorInfo=['HY000',(int)$argv[1],substr($argv[1],3)]; echo readable_error_message($e);`, [m]);
+    assert.match(say('13 database or disk is full'), /disque.*plein/i); assert.match(say('10 disk I/O error'), /débranché/); assert.match(say('08 attempt to write a readonly database'), /protégé en écriture/); assert.match(say('11 database disk image is malformed'), /abîmé/);
+    // les réglages rangés à côté de la base : une écriture ratée laisse ceux d'avant
+    const code = `require 'lib/bootstrap.php'; require 'tests/api_functions.php'; require_once 'lib/website_publish.php'; $n=(int)$argv[1]; try { pub_write(['host'=>'ftp.exemple.fr','n'=>str_repeat('a',$n)]); } catch (Throwable $e) { echo 'refus '; } try { save_site_defaults(db(),['settings'=>['genealogie-theme'=>'dark','genealogie-ui-font'=>str_repeat('a',$n)]]); } catch (Throwable $e) { echo 'refus '; }`;
+    php(d, code, ['10']); const files = () => ['site-defaults.json', ...fs.readdirSync(d).filter(f => /publish.*\.json$/.test(f))].map(f => [f, fs.readFileSync(path.join(d, f), 'utf8')]), before = files(); assert.equal(before.length, 2); before.forEach(f => JSON.parse(f[1]));
+    const r = spawnSync('bash', ['-c', `trap '' XFSZ; ulimit -f 8; exec php -r "$1" 60000`, 'x', code], { cwd: APP, encoding: 'utf8', env: env(d) }); assert.match(r.stdout, /refus/); assert.deepEqual(files(), before); assert.deepEqual(fs.readdirSync(d).filter(f => /\.part$/.test(f)), []);
+  });
+  await step('Un octet mal codé dans la base : les écrans se lisent, et une fiche supprimée se restaure', async () => {
+    const d = base('oc', `$t=(int)$pdo->query("SELECT id FROM event_types WHERE gedcom_tag='BIRT' LIMIT 1")->fetchColumn(); $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,description) VALUES('person',2,?,'1852',1852,?)")->execute([$t,"n\\xE9e au moulin"]); $pdo->prepare("UPDATE persons SET occupation=? WHERE id=2")->execute(["m\\xE9tayer"]);`);
+    await withServer(d, async s => {
+      for (const [act, p] of [['bootstrap', {}], ['people', {}], ['person', { id: 2 }]]) { const r = await s.get(act, p); assert.equal(r.status, 200, act + ' ' + JSON.stringify(r.data).slice(0, 200)); }
+      assert.equal((await s.post('delete_person', { id: 2 })).status, 200); const c = q(d, `SELECT id, length(before_json) l FROM change_log WHERE action='delete' ORDER BY id DESC LIMIT 1`)[0]; assert.ok(c.l > 100);
+      const r = await s.post('restore_change', { id: c.id }); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(q(d, 'SELECT count(*) n FROM events WHERE person_id=2')[0].n, 1);
+    });
+    assert.deepEqual(JSON.parse(php(d, `require 'lib/bootstrap.php'; require_once 'lib/carres_suite.php'; echo json_encode(cs_sentences('Il aimait beaucoup la petite Zoë. Il a payé tout ce qui était dû.'));`)).filter(t => /Zo$|\\ufffd|�| d$/.test(t)), [], 'jamais une lettre accentuée coupée en deux');
+  });
+
+  /* ═════════ les écrans : ce qui change pendant un enregistrement ═════════ */
+  await step('Un changement fait pendant un enregistrement n’est jamais marqué « ✓ Enregistré »', async () => {
+    // dans tous les écrans : après « await post(…) », l'état « modifié » ne s'éteint que si rien n'a changé depuis l'envoi
+    const J = path.join(APP, 'assets/js'), bad = [];
+    for (const f of fs.readdirSync(J).filter(f => f.endsWith('.js'))) {
+      const s = fs.readFileSync(path.join(J, f), 'utf8');
+      for (const m of s.matchAll(/await (?:A\(\)\.)?post\('(?:save_|tool_doc_write|pdf_project_write|photo_comparison_write|scan_tool_write|roman_save)[^;]*;([^\n]{0,400})/g)) { const off = /(?<![\w.])((?:this\.|st\.|R\.)?dirty) = false/.exec(m[1]); if (off && !/if \([^()]*===[^()]*\) \{?\s*$/.test(m[1].slice(0, off.index)) && !/heritage-diagrams\.js$/.test(f)) bad.push(f + ' : ' + m[0].slice(0, 80)); }
+    }
+    assert.deepEqual(bad, []); // (heritage-diagrams.js, fenêtre d'un diagramme : suivi à part)
+  });
+
   console.log(`\n${passed} réussis, ${failed} ratés`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

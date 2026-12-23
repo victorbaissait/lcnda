@@ -10,6 +10,10 @@
  *     plus haut pour une correspondance plus âgée (oncle) que pour une plus jeune (neveu).
  *  4. 🔗 Les mots des liens : « cousin au 5e degré » en français (compte de l'Église), « degré 4 » dans les autres langues ;
  *     un parent inconnu ne fait pas un demi-frère.
+ *  5–10. 💶 représentation (droits de succession), 📅 fin du calendrier républicain, 🕰 âge révolu, 8 mai, d'Aboville, cousinade.
+ *  11. 📊 La médiane d'un nombre pair de valeurs est la moyenne des deux du milieu (questions, berceau, registres, trésors).
+ *  12. 🧬 « Recherche par lien de parenté » et les cartes : un beau-père n'est pas un ancêtre, son fils n'est pas un frère.
+ *  13. 🔢 « SOSA manquants proches » ne montre pas deux fois le même manquant (implexe), comme la liste SOSA.
  *     node tests/test-audit-9.js
  */
 'use strict';
@@ -54,7 +58,10 @@ const g1 = n('Époux', 'VALOMBRE', 'male'), h1 = n('Épouse', 'MAZAUD', 'female'
 fam(20, a1, b1, [[c1, 'biological', 'biological'], [d1, 'biological', 'biological']]);
 fam(21, c1, h1, [[e1, 'biological', 'biological']]);
 fam(22, g1, d1, [[f1, 'biological', 'biological']]);
-fam(23, e1, f1, []);                               // le couple de cousins germains
+// le couple de cousins germains et leur enfant (100) : Sosa 8 et 14 sont le même homme, 9 et 15 la même femme
+add(100, 'Enfant', 'VALOMBRE', 'male'); add(101, 'Bisaïeule', 'DURAND', 'female');
+fam(23, e1, f1, [[100, 'biological', 'biological']]);
+fam(24, 0, 101, [[b1, 'biological', 'biological']]); // la mère de la souche : Sosa 19, et 31 de l'autre côté
 // doubles cousins germains : deux frères épousent deux sœurs → F = 1/8
 const a2 = n('Aïeul', 'MAZAUD', 'male'), b2 = n('Aïeule', 'MAZAUD', 'female');
 const a3 = n('Aïeul', 'LACOMBE', 'male'), b3 = n('Aïeule', 'LACOMBE', 'female');
@@ -70,13 +77,17 @@ fam(34, k1, k2, []);                               // le couple de doubles cousi
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-audit9-'));
 fs.mkdirSync(path.join(dir, 'media'), {recursive: true});
 const sqlFile = path.join(dir, 'base.sql');
-fs.writeFileSync(sqlFile, 'PRAGMA foreign_keys=OFF;\n' + P.join('\n') + '\n' + F.join('\n'));
+// deux vies datées (20 et 80 ans) et trois lieux de naissance : Tulle (l'enfant), Brive (son père), Lille (sa mère)
+const ev = (pid, tag, year, place) => `INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id) VALUES('person',${pid},(SELECT id FROM event_types WHERE gedcom_tag='${tag}' LIMIT 1),'${year}',${year},${place || 'NULL'});`;
+const EV = ["INSERT INTO places(id,name,latitude,longitude) VALUES(9001,'Tulle',45.267,1.767),(9002,'Brive',45.159,1.533),(9003,'Lille',50.63,3.06);",
+    ev(1, 'BIRT', 1850, 9001), ev(2, 'BIRT', 1820, 9002), ev(2, 'DEAT', 1840), ev(3, 'BIRT', 1810, 9003), ev(3, 'DEAT', 1890)];
+fs.writeFileSync(sqlFile, 'PRAGMA foreign_keys=OFF;\n' + P.join('\n') + '\n' + F.join('\n') + '\n' + EV.join('\n'));
 const env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', http_proxy: 'http://127.0.0.1:9', https_proxy: 'http://127.0.0.1:9'};
 const run = code => { const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', code], {cwd: root, env, encoding: 'utf8', maxBuffer: 1 << 26}); if (r.status !== 0) throw new Error((r.stderr || r.stdout || '').slice(-2000)); return r.stdout; };
 run(`require 'lib/bootstrap.php'; init_empty_database(); db()->exec(file_get_contents(${JSON.stringify(sqlFile)})); echo 'ok';`);
 
 const PHP = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_functions.php';
-    foreach (['filiation', 'lot_o', 'research', 'cartes_perso', 'research_gaps', 'tableau_de_bord_plus', 'diagram_genea'] as $f) { require_once APP_ROOT . "/lib/\$f.php"; }
+    foreach (['filiation', 'lot_o', 'research', 'cartes_perso', 'research_gaps', 'tableau_de_bord_plus', 'diagram_genea', 'diagram_vie', 'recherche_outils', 'carte_options_plus'] as $f) { require_once APP_ROOT . "/lib/\$f.php"; }
     $pdo = db(); $out = [];
     $out['filiation'] = filiation_parents($pdo, [1, 11, 12]);
     $out['sosa_parent_ids'] = sosa_parent_ids($pdo, 1);
@@ -98,6 +109,13 @@ const PHP = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_func
     $out['f_inconnus'] = filiation_kinship($pdo, 2, 3);
     $out['dispense_cousins'] = lo_dispense_pair($pdo, ${e1}, ${f1});
     $out['dispense_doubles'] = lo_dispense_pair($pdo, ${k1}, ${k2});
+    $out['question_deces'] = question_special($pdo, 'âge moyen au décès')['facts'];
+    $out['berceau'] = array_column(dvi_cradle($pdo, 1, 3, 'root', 0)['rows'], 'median', 'gen');
+    foreach (['ancestors', 'grandparents', 'siblings', 'parents'] as $r) { $k = array_map('intval', array_keys(ro_kin_ids($pdo, 1, $r))); sort($k); $out['lien_' . $r] = $k; }
+    $k = array_map('intval', array_keys(ro_kin_ids($pdo, 4, 'descendants'))); $out['lien_descendants_beaupere'] = $k;
+    $out['carte_rel'] = cop_part_kin($pdo, static fn(\$id) => true)['rel'];
+    $out['manquants'] = array_column(dashboard_sosa_missing_near($pdo, 100), 'sosa');
+    $out['liste_manquants'] = array_column(array_filter(sosa_list_rows($pdo, '%%', 500, 0, 100, 'sosa_asc', true, false), static fn(\$r) => \$r['missing']), 'sosa_number');
     echo json_encode($out);`));
 
 t('1. 👪 le beau-père n’est jamais le père (Sosa 2), le parent adoptif ne prend qu’une place vide', () => {
@@ -219,6 +237,13 @@ t('5. 💶 Droits de succession : la représentation suit le lien du représent�
     // De son propre chef, le neveu reste au tarif des neveux
     assert.equal(X.lienOf({id: 22, role: 'heir', a: 1, b: 2, via: 'chef', deg: 3}), 'neveu');
     assert.equal(X.droits(100000, 'neveu').droits, 50618, 'neveu de son chef : 55 %');
+    // Les lignes du vrai moteur, sur deux étages : Paul (frère mort) laisse Claire et Henri, mort aussi, qui laisse Lucas et Emma
+    const S = require('../assets/js/heritage-successoral-core.js'), g = {persons: {}, parents: [], unions: []};
+    const p = (id, first, birth, death) => { g.persons[id] = {id, first, last: 'MAZAUD', gender: 'male', birth: {date: birth, year: Number(birth.slice(0, 4))}, death: death ? {date: death, year: Number(death.slice(0, 4))} : null, status: death ? 'deceased' : 'living', dead_event: !!death, children_status: 'unknown'}; };
+    p(1, 'Louis', '1900', '1980-06-01'); p(10, 'Marcel', '1938', '2026-03-03'); p(21, 'Paul', '1936', '2010-05-05'); p(22, 'Suzanne', '1941'); p(30, 'Claire', '1962'); p(31, 'Henri', '1965', '2018-04-04'); p(40, 'Lucas', '1993'); p(41, 'Emma', '1996');
+    [[10, 1], [21, 1], [22, 1], [30, 21], [31, 21], [40, 31], [41, 31]].forEach(([child, parent]) => g.parents.push({child, parent, rel: 'biological'}));
+    const R = S.compute(g, {deceasedId: 10}), Q = X.abatParts(R.rows);
+    assert.deepEqual([22, 30, 40, 41].map(i => Q.get(i)), [1, 0.5, 0.25, 0.25], 'Suzanne garde tout ; l’abattement de Paul : Claire 1/2, Lucas et Emma 1/4 (en tout, un seul abattement)');
 });
 
 t('6. 📅 Le calendrier républicain s’arrête le 31 décembre 1805 (10 nivôse an XIV) partout', () => {
@@ -264,6 +289,32 @@ t('10. 🎉 Cousinade : la même famille que « Quel lien ? » (pas les beaux-en
     assert.deepEqual(n(PHP.cous_parents['1']), n(PHP.qm_parents_1), 'la cousinade et la question « Quel lien ? » d’accord');
     assert.deepEqual(PHP.cous_parents['12'], [], 'deux beaux-parents : aucun ascendant');
     assert.deepEqual(PHP.cous_kids_beaupere, [], 'le beau-père n’a aucun descendant à inviter');
+});
+
+t('11. 📊 la médiane d’un nombre pair de valeurs : entre les deux du milieu', () => {
+    // deux vies de 20 et 80 ans : 50 (et non 80) ; Brive à 22 km et Lille à 604 km de Tulle : 313 (et non 604)
+    assert.match(PHP.question_deces.find(f => f[0] === 'Tous')[1], /médiane 50, sur 2/, JSON.stringify(PHP.question_deces));
+    assert.ok(Math.abs(PHP.berceau[2] - 313) < 1.5, 'berceau, génération des parents : ' + PHP.berceau[2]);
+    const A = sandbox(['heritage-tresors-lot26c.js'], {LCNDA_EXT: {maintenance: {}}}).LCNDA_EXT;
+    const src = fs.readFileSync(path.join(root, 'assets/js/heritage-tresors-lot26c.js'), 'utf8'), m = src.match(/const med = (arr => \{.*?\});\n/);
+    assert.ok(m && A, 'la médiane de « L’ancêtre moyen »'); const med = vm.runInNewContext(m[1]);
+    assert.equal(med([20, 80]), 50); assert.equal(med([20, 30, 80]), 30); assert.equal(med([]), null);
+});
+
+t('12. 🧬 « Recherche par lien de parenté » et les cartes : le beau-père n’est pas un ancêtre', () => {
+    assert.deepEqual(PHP.lien_ancestors, [2, 3, 5, 6, 7, 8, 9, 10], 'les parents de sang et d’adoption, pas le beau-père (4)');
+    assert.deepEqual(PHP.lien_grandparents, [7, 8, 9, 10]);
+    assert.deepEqual(PHP.lien_siblings, [11], 'l’enfant des mêmes parents adoptifs, pas le fils du beau-père (12)');
+    assert.deepEqual(PHP.lien_parents, [2, 3, 4, 5, 6], 'les parents directs : tous, comme sur la fiche');
+    assert.deepEqual(PHP.lien_descendants_beaupere, [], 'le beau-père n’a pas de descendant');
+    assert.equal(PHP.carte_rel[4], 5, 'cartes : le beau-père est un allié (conjoint d’un parent)');
+    assert.equal(PHP.carte_rel[2], 2, 'cartes : le père est un ancêtre');
+});
+
+t('13. 🔢 « SOSA manquants proches » : la copie d’un manquant (implexe) n’est pas comptée deux fois', () => {
+    assert.ok([16, 17, 18].every(n => PHP.manquants.includes(n)), 'les vrais manquants : ' + JSON.stringify(PHP.manquants));
+    assert.deepEqual([28, 29, 30].filter(n => PHP.manquants.includes(n)), [], '28, 29 et 30 sont les copies de 16, 17 et 18');
+    assert.deepEqual(PHP.manquants, Object.values(PHP.liste_manquants), 'les mêmes numéros que Listes → SOSA → « Afficher les SOSA manquants »');
 });
 
 fs.rmSync(dir, {recursive: true, force: true});

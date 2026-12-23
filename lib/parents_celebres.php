@@ -116,6 +116,7 @@ function pcel_wd_entities(PDO $pdo, array $qs, bool &$net): array
     // une par une dans le cache (une entité déjà lue ne se redemande pas)
     $s = $pdo->prepare('SELECT body, fetched_at FROM pcel_cache WHERE qkey=?');
     foreach ($qs as $q) { $s->execute(['wd:' . $q]); $r = $s->fetch(PDO::FETCH_ASSOC); $j = $r && (int) $r['fetched_at'] > time() - PC_TTL ? json_decode((string) $r['body'], true) : null; if (is_array($j)) { $out[$q] = $j; } else { $missing[] = $q; } }
+    $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
     if (!$missing) { return $out; }
     $dir = pcel_test_dir();
     if ($dir !== '') {

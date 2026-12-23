@@ -821,7 +821,8 @@
     // marked(dessiner) : l'écran de retouche demande aussi la liste des morceaux et le dessin d'origine ; un dessin dans un dessin (petits multiples) ne repasse pas les mêmes retouches (rdOn)
     let want = null; const rdOn = [];
     const seenRd = rd => rdOn.some(x => x === rd || JSON.stringify(x) === JSON.stringify(rd));
-    function marked(draw) { const w = want = {pieces: [], raw: '', W: 0}; try { const out = draw(); return {...w, out}; } finally { if (want === w) want = null; } }
+    function marked(draw, {bare = false} = {}) { const w = want = {pieces: [], raw: '', W: 0, bare}; // bare : le dessin d'avant les retouches (« Voir avant »)
+        try { const out = draw(); return {...w, out}; } finally { if (want === w) want = null; } }
     function svg(spec, width) {
         let kind = KINDS[spec?.kind] || KINDS.columns, s = {...spec, o: {...(spec?.o || {})}};
         const W = clamp(num(width || s.o.width) || 900, 200, 4000);
@@ -832,7 +833,7 @@
         const w = want, RC = ext.refaireCore, rd = RC && s.o.rd && !seenRd(s.o.rd) ? s.o.rd : null; want = null; if (rd) rdOn.push(rd); if (rd || w) s.o.__rd = 1;
         try {
             let out = compose(s, kind, W); if (w) { w.raw = out; w.W = W; }
-            if (rd || (w && RC)) out = RC.apply(out, rd, {W, pieces: w ? w.pieces : null, noms: kind.pieces || {}});
+            if (rd || (w && RC)) out = RC.apply(out, w?.bare ? null : rd, {W, pieces: w ? w.pieces : null, noms: kind.pieces || {}});
             return String(typeof R0?.finish === 'function' ? R0.finish(out, s) : out).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
         } catch (e) { console.error(e); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 60" width="${W}" height="60"><text x="10" y="35" font-size="14" fill="#c00">Dessin impossible : ${esc(e.message)}</text></svg>`; } finally { if (rd) rdOn.pop(); }
     }

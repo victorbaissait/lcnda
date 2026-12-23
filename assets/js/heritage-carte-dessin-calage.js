@@ -35,7 +35,7 @@
     const pixels = async (href, max = 4096) => { const im = await loadImg(href), k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k)), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0, w, h); return {width: w, height: h, rgba: g.getImageData(0, 0, w, h).data}; };
 
     function openGeoref(tool, {lid = ''} = {}) {
-        const imgs = () => tool.spec().layers.filter(L => L.type === 'image' && L.style?.href); if (!imgs().length) { toast(T('Ajoute d’abord l’image de la vieille carte : « ＋ Calque ▾ » → « Image (vieille carte scannée…) ».')); return null; }
+        const imgs = () => D().live(tool).layers.filter(L => L.type === 'image' && L.style?.href); if (!imgs().length) { toast(T('Ajoute d’abord l’image de la vieille carte : « ＋ Calque ▾ » → « Image (vieille carte scannée…) ».')); return null; }
         const all = imgs(); lid = lid || (all.some(L => L.id === tool.sel?.()) ? tool.sel() : (all.find(L => L.style.georef?.pts?.length >= 2) || all[all.length - 1]).id); const L0 = all.find(L => L.id === lid), g0 = L0.style.georef || {}, src = g0.src || L0.style.href, w = g0.srcW || g0.w || 0, h = g0.srcH || g0.h || 0;
         const pts = (g0.pts || []).map(q => ({...q, on: q.on !== false})); let F = null, cur = g0.method || 'affine';
         const d = U().dock(tool, T('🗺️ Calage précis'), `<div class="clo-row"><label class="sig-inl">${esc(T('Image'))} <select name="lay">${U().layerOpts(all, lid)}</select></label>${btn('pts', 'Ajouter des repères sur l’image', {icon: '📍'})}</div>
@@ -53,8 +53,9 @@
         }
         const nfp = v => String(Math.round(v * 10) / 10);
         async function apply() {
-            const r = F[cur], s = tool.spec(), L = s.layers.find(x => x.id === lid); if (!r?.ok || !L) return; const W0 = w || (await loadImg(src)).naturalWidth, H0 = h || (await loadImg(src)).naturalHeight, keep = {pts: pts.map(q => ({px: q.px, py: q.py, lon: q.lon, lat: q.lat, ...(q.on ? {} : {on: false})})), method: cur, rms: Math.round(r.rmseM * 10) / 10, rmsBy: Object.fromEntries(METHODS.map(m => m[0]).filter(k => F[k].ok).map(k => [k, Math.round(F[k].rmseM * 10) / 10]))};
-            if (r.m) L.style = {...L.style, href: src, georef: {w: W0, h: H0, m: r.m.map(v => +v.toPrecision(12)), ...keep}}; else { const W = await warpHref(src, r.model, W0, H0); L.style = {...L.style, href: W.href, georef: {w: W.w, h: W.h, m: W.m.map(v => +v.toPrecision(12)), ...keep, src, srcW: W0, srcH: H0}}; }
+            const r = F[cur]; if (!r?.ok) return; const W0 = w || (await loadImg(src)).naturalWidth, H0 = h || (await loadImg(src)).naturalHeight, bent = r.m ? null : await warpHref(src, r.model, W0, H0), s = D().draft(tool), L = s.layers.find(x => x.id === lid); if (!L) throw new Error(T('Ce calque n’existe plus.')); // le brouillon se prend après l'attente : rien de ce qui a changé entre-temps ne se perd
+            const keep = {pts: pts.map(q => ({px: q.px, py: q.py, lon: q.lon, lat: q.lat, ...(q.on ? {} : {on: false})})), method: cur, rms: Math.round(r.rmseM * 10) / 10, rmsBy: Object.fromEntries(METHODS.map(m => m[0]).filter(k => F[k].ok).map(k => [k, Math.round(F[k].rmseM * 10) / 10]))};
+            if (r.m) L.style = {...L.style, href: src, georef: {w: W0, h: H0, m: r.m.map(v => +v.toPrecision(12)), ...keep}}; else L.style = {...L.style, href: bent.href, georef: {w: bent.w, h: bent.h, m: bent.m.map(v => +v.toPrecision(12)), ...keep, src, srcW: W0, srcH: H0}};
             D().commit(tool, s, T('✓ Vieille carte calée : {m} (erreur moyenne {e})', {m: T(METHODS.find(x => x[0] === cur)[1]), e: fm(r.rmseM)})); $('[data-cd=tif]').disabled = false; const wb = $('[data-cd=world]'); if (wb) wb.disabled = false; say(d, T('✓ Calage appliqué.'));
         }
         d.addEventListener('change', e => { const t = e.target; if (t.name === 'lay') return openGeoref(tool, {lid: t.value}); if (t.name === 'm') { cur = t.value; return draw(); } if (t.dataset.on != null) { pts[t.dataset.on].on = t.checked; return draw(); }
@@ -62,23 +63,23 @@
             if (t.dataset.xy != null) { const m = t.value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/); if (!m) { draw(); return say(d, T('Écris deux nombres : x, y.'), true); } Object.assign(pts[t.dataset.xy], {px: +m[1], py: +m[2]}); return draw(); } return undefined; });
         d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.rm != null) { const i = +b.dataset.rm, gone = pts.splice(i, 1)[0]; draw(); ext_undo(T('Repère {n} retiré', {n: i + 1}), () => { pts.splice(i, 0, gone); draw(); }); }
             if (b.dataset.cd === 'pts') U().openGeoref(tool, lid); if (b.dataset.cd === 'ok') busy(d, b, 'Calage…', apply); if (b.dataset.cd === 'tif') busy(d, b, 'Fabrication du GeoTIFF…', async () => { await exportImage(tool, lid); say(d, T('✓ GeoTIFF enregistré (dernier calage appliqué).')); });
-            if (b.dataset.cd === 'world') { const L = tool.spec().layers.find(x => x.id === lid); H.save(R().writeWorldFile(L.style.georef.m), H.fileName(L.name) + '.pgw', 'text/plain'); } });
+            if (b.dataset.cd === 'world') { const L = D().live(tool).layers.find(x => x.id === lid); H.save(R().writeWorldFile(L.style.georef.m), H.fileName(L.name) + '.pgw', 'text/plain'); } });
         U().startMode(tool, 'q2', {pairs: []}); U().state(tool).mode = 'georef'; draw(); return d;
     }
     const ext_undo = (m, undo) => root.LCNDA_APP?.undoToast?.(m, {undo});
     /** l'image calée d'un calque → GeoTIFF en degrés (EPSG:4326) */
     async function exportImage(tool, lid) {
-        const L = tool.spec().layers.find(x => x.id === lid), g = L?.style?.georef; if (!g?.m) throw new Error(T('Applique d’abord un calage.')); const im = await pixels(L.style.href), kx = g.w / im.width, ky = g.h / im.height, m = [g.m[0] * kx, g.m[1] * ky, g.m[2], g.m[3] * kx, g.m[4] * ky, g.m[5]];
+        const L = D().live(tool).layers.find(x => x.id === lid), g = L?.style?.georef; if (!g?.m) throw new Error(T('Applique d’abord un calage.')); const im = await pixels(L.style.href), kx = g.w / im.width, ky = g.h / im.height, m = [g.m[0] * kx, g.m[1] * ky, g.m[2], g.m[3] * kx, g.m[4] * ky, g.m[5]];
         const u8 = await R().writeGeoTIFF({width: im.width, height: im.height, rgba: im.rgba, m, epsg: 4326, deflate: true}); H.save(u8, H.fileName(L.name) + '.tif', 'image/tiff'); return u8;
     }
     /** toute la carte dessinée → GeoTIFF : l'image de l'export (personnes vivantes masquées), redressée en degrés */
     function exportMap(tool) {
         return ext.carteLibreOutils.dlg(T('🗺️ La carte en GeoTIFF'), `<p class="cl-mini">${esc(T('Une image qui sait où elle est : un autre logiciel de cartes la pose au bon endroit. Le titre et la légende y sont dessinés aussi : masque-les avant si tu n’en veux pas.'))}</p><fieldset class="clo-fs"><legend>${esc(T('Finesse'))}</legend>${H.radio('dpr', '2', 'Normale', 'fichier léger', 'un peu floue à l’impression', true)}${H.radio('dpr', '4', 'Fine', 'nette à l’impression', 'fichier lourd')}</fieldset>
             <label class="cl-chk"><input type="checkbox" checked disabled> ${esc(T('Sans les personnes vivantes, peut-être vivantes ou confidentielles (toujours)'))}</label>`, {ok: T('Enregistrer'), onOk: async el => {
-            const u8 = await mapTiff(tool, +el.querySelector('[name=dpr]:checked').value); H.save(u8, H.fileName(tool.spec().title || T('carte')) + '.tif', 'image/tiff'); return true; }});
+            const u8 = await mapTiff(tool, +el.querySelector('[name=dpr]:checked').value); H.save(u8, H.fileName(D().live(tool).title || T('carte')) + '.tif', 'image/tiff'); return true; }});
     }
     async function mapTiff(tool, dpr = 2) {
-        const s = tool.spec(), raw = {}; s.layers.forEach(L => { if (L.type !== 'image') { const fc = tool.dataOf(L.id); if (fc) raw[L.id] = fc; } });
+        const s = D().draft(tool), raw = {}; for (const L of s.layers) if (['source', 'points', 'heat', 'hex'].includes(L.type)) raw[L.id] = tool.dataOf(L.id) || await U().fcOf(tool, L.id); // toutes les lignes passent par le masque, même celles qui n'étaient pas encore lues
         s.frozen = {...(s.frozen || {}), data: await D().clean(raw)}; s.layers.forEach(L => { if (s.frozen.data[L.id] && L.data) L.data = s.frozen.data[L.id]; });
         const blob = await C().exportAs('png', s, {download: false, dpr}), href = URL.createObjectURL(blob); let im; try { im = await pixels(href, 6000); } finally { URL.revokeObjectURL(href); }
         const v = s.view, pr = C().project(v.bbox, v.width, v.height, v.projection), k = im.width / v.width, B = [Infinity, Infinity, -Infinity, -Infinity];

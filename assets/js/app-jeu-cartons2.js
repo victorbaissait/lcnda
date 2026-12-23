@@ -265,11 +265,11 @@
     /**
      * g : la partie gardée par les Jeux de la famille ; g.p2 : la partie 2 en cours (créée si besoin, niveau g.cfg.level2 ou le premier) ;
      * api : celle des Jeux de la famille (esc, save, sub, sidebar, plural, signal, onCleanup). opts : {onPart1: () => …} pour revenir à la partie 1,
-     * {onPart3: () => …} pour passer à la partie 3 (le bouton « Partie 3 · 5 252 »).
+     * {onPart3: () => …} pour passer à la partie 3 (le bouton « Partie 3 · 5 492 »).
      */
     function mount(host, g, api, opts = {}) {
         const Pl = P(); if (!Pl || !E()) return;
-        const cu = opts.custom || null; // 🛠 un niveau de l'atelier : pas besoin des 6 019 salles
+        const cu = opts.custom || null; // 🛠 un niveau de l'atelier : pas besoin des 6 348 salles
         if (cu) CUSTOM.set(cu.lv.id, cu.lv);
         if (!cu && !loaded()) { // le premier passage : on charge les niveaux, puis on remonte
             host.innerHTML = `<p class="goose-status jf-big c2-loading" role="status">⏳ ${esc(i18n('On prépare les salles spéciales…'))}</p>`;

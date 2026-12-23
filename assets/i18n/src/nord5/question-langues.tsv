@@ -109,9 +109,9 @@ avec {n} génération(s) d’écart ¦ (razlika v rodovih: {n})
 # lien entre deux personnes (lib/question_more.php)
 question|lien de parenté ¦ sorodstvena vez
 {x} est le conjoint de {y}. ¦ {x} in {y} sta zakonca.
-Par alliance : {x} est le conjoint de {o}, qui est {kin} de {y}. ¦ Svaštvo: {x} in {o} sta zakonca, {o} je {kin} osebe {y}.
-Par alliance : {x} est {kin} de {o}, conjoint de {y}. ¦ Svaštvo: {x} je {kin} osebe {o}; {o} in {y} sta zakonca.
-Par alliance : {x} est le conjoint de {ox}, qui est {kin} de {oy}, conjoint de {y}. ¦ Svaštvo: {x} in {ox} sta zakonca, {ox} je {kin} osebe {oy}; {oy} in {y} sta zakonca.
+Par alliance : {x} est le conjoint de {o}, qui est {kin} de {y}. ¦ Svaštvo: {x} je v zakonu z osebo {o}, ki je {kin} osebe {y}.
+Par alliance : {x} est {kin} de {o}, conjoint de {y}. ¦ Svaštvo: {x} je {kin} osebe {o}, ki je v zakonu z osebo {y}.
+Par alliance : {x} est le conjoint de {ox}, qui est {kin} de {oy}, conjoint de {y}. ¦ Svaštvo: {x} je v zakonu z osebo {ox}, ki je {kin} osebe {oy}, ta pa je v zakonu z osebo {y}.
 Aucun ancêtre commun connu dans l’arbre entre {x} et {y}. ¦ {x} in {y} v drevesu nimata znanega skupnega prednika.
 {kin} de {y} ¦ {kin} osebe {y}
 {x} est {kin} de {y}. ¦ {x} je {kin} osebe {y}.

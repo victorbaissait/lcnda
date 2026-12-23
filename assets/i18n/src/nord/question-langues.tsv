@@ -144,7 +144,7 @@ question|âge aujourd’hui ¦ ålder i dag ¦ alder i dag
 # époques, comptes, dates
 Plusieurs villes de ta base s’appellent « {w} » : laquelle ? Choisis-la ci-dessous. ¦ Flera orter i din databas heter ”{w}”: vilken? Välj den nedan. ¦ Flere byer i din database hedder »{w}«: hvilken? Vælg den nedenfor.
 question|plusieurs villes ¦ flera orter ¦ flere byer
-{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}). ¦ {n} person(er) var i {a}-årsåldern {y} (födda omkring {b}). ¦ {n} person(er) var omkring {a} år i {y} (født omkring {b}).
+{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}). ¦ {n} person(er) var i {a}-årsåldern {y} (födelseår omkring {b}). ¦ {n} person(er) var omkring {a} år i {y} (født omkring {b}).
 vivants pendant {x} ¦ i livet under {x} ¦ i live under {x}
 vivants en {y} ¦ i livet {y} ¦ i live i {y}
 Dont {n} homme(s) en âge d’être mobilisés (18 à 45 ans) : à chercher dans les registres matricules et Mémoire des hommes. ¦ Varav {n} man/män i värnpliktsåldern (18 till 45 år): sök i de franska militärrullorna (registres matricules) och på Mémoire des hommes. ¦ Heraf {n} mand/mænd i den værnepligtige alder (18 til 45 år): søg i de franske lægdsruller (registres matricules) og på Mémoire des hommes.

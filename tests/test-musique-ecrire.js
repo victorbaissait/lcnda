@@ -68,6 +68,9 @@ require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`);
         files[k] = path.join(music, 'Bal', `${k}.${EXT(k)}`); make(files[k], k, META, 2, 300 + Object.keys(files).length * 20);
         files['nu-' + k] = path.join(music, 'Bal', `nu-${k}.${EXT(k)}`); make(files['nu-' + k], k, null, 1, 500 + Object.keys(files).length * 20);
     }
+    // un FLAC avec une ID3v1 collée à la fin (certains logiciels le font) : accepté, la fin recopiée telle quelle
+    const V1 = Buffer.concat([Buffer.from('TAG'), ...['Titre v1', 'Artiste v1', 'Album v1'].map(x => { const b = Buffer.alloc(30); b.write(x, 'latin1'); return b; }), Buffer.from('1950'), Buffer.alloc(30), Buffer.from([12])]);
+    files['flac-tag'] = path.join(music, 'Bal', 'flac-tag.flac'); fs.writeFileSync(files['flac-tag'], Buffer.concat([fs.readFileSync(files.flac), V1]));
     // les cas inhabituels
     const odd = {};
     const trunc = (src, name, cut = 300) => { const b = fs.readFileSync(src); odd[name] = path.join(music, 'Bizarres', name); fs.writeFileSync(odd[name], b.subarray(0, b.length - cut)); };
@@ -134,15 +137,18 @@ require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`);
                 assert.match(String(p.track || p.tracknumber || ''), /^3/, k + ' piste');
                 if (!k.startsWith('nu-')) assert.equal(p.comment, 'garder ce commentaire', k + ' : une étiquette qu’on ne gère pas est gardée');
                 const row = sql(`SELECT size FROM mm_tracks WHERE id=${id[k]}`)[0]; assert.equal(row.size, now.length, k + ' : taille tenue à jour');
+                if (k === 'flac-tag') assert.ok(now.subarray(-128).equals(V1), 'l’ID3v1 de la fin est recopiée telle quelle');
             }
             noTmp();
             assert.equal(fs.readdirSync(path.join(dir, 'musique-originaux')).length, Object.keys(files).length, 'un original gardé par fichier');
         });
-        await t('✍️ une deuxième écriture réutilise la place laissée (MP3, FLAC : le son ne bouge pas d’un octet)', async () => {
-            await w({op: 'edit', ids: [id.mp3, id.flac], patch: {title: 'Valse VALOMBRE'}});
-            for (const k of ['mp3', 'flac']) {
+        await t('✍️ une deuxième écriture réutilise la place laissée (MP3, FLAC : le son ne bouge pas d’un octet ; M4A : le « free » après moov)', async () => {
+            await w({op: 'edit', ids: [id.mp3, id.flac, id.m4afast], patch: {title: 'Valse VALOMBRE'}});
+            for (const k of ['mp3', 'flac', 'm4afast']) { // M4A (moov avant mdat) : le « free » qui suit moov prend la différence
+                const pcm0 = pcm(files[k]);
                 const s0 = fs.statSync(files[k]).size; afterFirst[k] = fs.readFileSync(files[k]); await w({op: 'write_tags', id: id[k]});
                 assert.equal(fs.statSync(files[k]).size, s0, k + ' même taille'); assert.equal((await M.readTagsBuffer(fs.readFileSync(files[k]))).title, 'Valse VALOMBRE');
+                assert.equal(pcm(files[k]), pcm0, k + ' : le son décodé est identique');
             }
             assert.equal(fs.readdirSync(path.join(dir, 'musique-originaux')).length, Object.keys(files).length, 'toujours un seul original par fichier (celui d’avant la dernière écriture)');
         });

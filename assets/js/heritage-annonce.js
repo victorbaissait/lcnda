@@ -220,12 +220,12 @@
     }
 
     /* ═════════ enregistrer ═════════ */
-    let saveTimer = 0;
+    let saveTimer = 0, saving = Promise.resolve();
     function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveNow().catch(e => toast(e.message, 'error')); }, 500); renderOutputs(); }
     async function saveNow() {
         clearTimeout(saveTimer); if (!S) return;
-        const st = S, r = await post('save', {id: st.id || 0, scope: st.scope, ref: st.ref, draft: st.draft});
-        st.id = r.annonce.id; refreshBlocks(); return r.annonce;
+        const st = S, run = async () => { const r = await post('save', {id: st.id || 0, scope: st.scope, ref: st.ref, draft: st.draft}); st.id = r.annonce.id; refreshBlocks(); return r.annonce; };
+        return saving = saving.then(run, run); // l'un après l'autre : le deuxième connaît le numéro donné au premier (jamais deux annonces pour une)
     }
     async function savePlaces(places, msg, before) {
         if (!S.id) await saveNow();
@@ -268,7 +268,7 @@
                 <section data-ann-pane="where" hidden></section>
             </div><div class="ann-check" data-ann-check hidden></div>`;
         document.body.appendChild(dlg);
-        dlg.addEventListener('close', () => { const st = S; if (st && st.dlg === dlg) { if (saveTimer) saveNow().catch(() => {}); S = null; } dlg.remove(); });
+        dlg.addEventListener('close', () => { const st = S; if (st && st.dlg === dlg) { if (saveTimer) saveNow().catch(e => toast(e.message, 'error')); S = null; } dlg.remove(); });
         dlg.querySelector('[data-ann-x]').addEventListener('click', () => dlg.close());
         dlg.querySelectorAll('[data-ann-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.annTab)));
         dlg.querySelectorAll('[data-ann-fmt]').forEach(b => b.addEventListener('click', () => { S.fmt = b.dataset.annFmt; dlg.querySelectorAll('[data-ann-fmt]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }); renderOutputs(); }));

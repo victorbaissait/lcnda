@@ -134,7 +134,7 @@ function website_avb_t(string $lang, string $k): string
         'mail' => ['✉️ Écrire par courriel', '✉️ Write by e-mail', '✉️ Escribir por correo', '✉️ Per E-Mail schreiben', '✉️ Scrivi per e-mail', '✉️ Escrever por e-mail', '✉️ Napisz e-mail', '✉️ Per e-mail schrijven'],
         'moder' => ['Les messages du livre d’or sont relus avant d’être affichés ici.', 'Guestbook messages are read before being shown here.', 'Los mensajes se revisan antes de mostrarse aquí.', 'Einträge werden vor der Veröffentlichung gelesen.', 'I messaggi vengono letti prima di essere pubblicati qui.', 'As mensagens são lidas antes de aparecerem aqui.', 'Wpisy są czytane przed publikacją.', 'Berichten worden gelezen voordat ze hier verschijnen.'],
         'book' => ['Le livre d’or', 'The guestbook', 'El libro de visitas', 'Das Gästebuch', 'Il libro degli ospiti', 'O livro de visitas', 'Księga gości', 'Het gastenboek'],
-        'stats' => ['Les visites sont comptées par un outil libre, sans cookie ni donnée personnelle.', 'Visits are counted by a free (open-source) tool, without cookies or personal data.', 'Las visitas se cuentan con una herramienta libre, sin cookies ni datos personales.', 'Besuche werden mit einem freien Werkzeug gezählt, ohne Cookies und ohne persönliche Daten.', 'Le visite sono contate da uno strumento libero, senza cookie né dati personali.', 'As visitas são contadas por uma ferramenta livre, sem cookies nem dados pessoais.', 'Odwiedziny są liczone wolnym narzędziem, bez plików cookie i danych osobowych.', 'Bezoeken worden geteld met een vrij hulpmiddel, zonder cookies of persoonsgegevens.'],
+        'stats' => ['Les visites sont comptées par un outil libre de mesure, hébergé par l’auteur du site.', 'Visits are counted by a free (open-source) measurement tool hosted by the site’s author.', 'Las visitas se cuentan con una herramienta libre de medición, alojada por el autor del sitio.', 'Besuche werden mit einem freien Messwerkzeug gezählt, das der Autor der Website selbst betreibt.', 'Le visite sono contate da uno strumento libero di misurazione, ospitato dall’autore del sito.', 'As visitas são contadas por uma ferramenta livre de medição, alojada pelo autor do site.', 'Odwiedziny są liczone wolnym narzędziem pomiarowym, utrzymywanym przez autora witryny.', 'Bezoeken worden geteld met een vrij meethulpmiddel dat de auteur van de site zelf host.'], // rien de promis sur l'outil (cookies…) : c'est le propriétaire qui l'a choisi
         'notr' => ['pas encore traduite', 'not translated yet', 'aún no traducida', 'noch nicht übersetzt', 'non ancora tradotta', 'ainda não traduzida', 'jeszcze nie przetłumaczona', 'nog niet vertaald'],
     ];
     $i = array_search($lang, SITE_AVB_LANGS, true);
@@ -325,7 +325,7 @@ function website_avb_extend(PDO $pdo, array $site, array &$files, array &$sum, c
             $path = (string) $path;
             if ($path === 'sw.js' || str_starts_with($path, 'LISEZ-MOI')) { continue; }
             hash_update($h, $path . "\0" . hash('sha256', (string) $b) . "\n");
-            if (str_starts_with($path, 'medias/') || $bytes + strlen((string) $b) > 60000000) { continue; } // vidéos et sons : gardés quand on les a ouverts une fois
+            if (str_starts_with($path, 'medias/') || $bytes + strlen((string) $b) > 60000000) { continue; } // vidéos et sons : pas gardés d'avance (lus par morceaux, en ligne)
             $bytes += strlen((string) $b); $list[] = $path;
         }
         $ver = substr(hash_final($h), 0, 16);
@@ -537,7 +537,7 @@ function website_avb_dispatch(PDO $pdo, string $action, bool $isWrite, array $q)
                 if ($r['ok']) { json_response(['ok' => true, 'https' => true, 'code' => $r['code'], 'message' => 'HTTPS en place : le certificat est valable et le site répond.']); }
                 $cert = in_array((int) ($r['errno'] ?? 0), [35, 51, 58, 60, 77, 83, 90, 91], true);
                 json_response(['ok' => true, 'https' => false, 'code' => $r['code'], 'message' => !empty($r['refused']) ? 'Ce nom ne pointe pas (encore) vers une adresse publique : le changement chez le registraire peut prendre quelques heures.'
-                    : ($cert ? 'Le site répond, mais son certificat HTTPS n’est pas (encore) valable : l’hébergeur le fabrique souvent dans l’heure qui suit.' : ($r['code'] ? 'Le site répond par une erreur (' . $r['code'] . ').' : 'Pas de réponse en HTTPS pour l’instant.'))]);
+                    : ($cert ? 'Le site répond, mais son certificat HTTPS n’est pas (encore) valable : l’hébergeur le fabrique souvent dans l’heure qui suit.' : ($r['code'] ? 'Le site répond par une erreur ({c}).' : 'Pas de réponse en HTTPS pour l’instant.'))]); // {c} : le code, mis par l'écran (i18n)
             }
             case 'book': {
                 [$row, $site] = website_load($pdo, safe_int($q['id'] ?? 0));

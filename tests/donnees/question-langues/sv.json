@@ -57,7 +57,13 @@
     ["Vilka blev äldre än 70 år?", "morts après 70 ans"],
     ["Vem gifte sig aldrig?", "jamais mariés"],
     ["Vem dog under första världskriget?", "morts pendant la grande guerre"],
-    ["Vem är född den 12 mars 1960?", "né le 12 mars 1960"]
+    ["Vem är född den 12 mars 1960?", "né le 12 mars 1960"],
+    ["Vilka är inte födda i Lille?", "qui n'est pas né à Lille"],
+    ["Vem dog den 21/2 1916?", "mort le 21 février 1916"],
+    ["Vem gifte sig år III?", "mariés en l'an III"],
+    ["Vad heter min mors brors barn?", "les enfants de mes oncles maternels"],
+    ["Hur gammal är Pierre Durand?", "quel âge aurait Pierre Durand"],
+    ["Vem dog i kriget 14-18?", "morts pendant la grande guerre"]
   ],
   "ui": ["Hur många barn fick Petrus Mazaud?", "^fråga läst på svenska$", "^Petrus MAZAUD: 2 barn\\.$", "^barn till Petrus MAZAUD"],
   "yes": ["Vem är född i Lille före 1850?", "Vilka anfäder var bagare", "barn till Petrus Mazaud", "När föddes Petrus Mazaud", "Hur många barn fick Petrus Mazaud", "födda 1850"],

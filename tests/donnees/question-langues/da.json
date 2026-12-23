@@ -58,9 +58,15 @@
     ["Hvem blev over 70 år?", "morts après 70 ans"],
     ["Hvem blev aldrig gift?", "jamais mariés"],
     ["Hvem døde under Første Verdenskrig?", "morts pendant la grande guerre"],
-    ["Hvem er født den 12. marts 1960?", "né le 12 mars 1960"]
+    ["Hvem er født den 12. marts 1960?", "né le 12 mars 1960"],
+    ["Personer, der ikke er født i Lille", "qui n'est pas né à Lille"],
+    ["Hvem døde den 21/2 1916?", "mort le 21 février 1916"],
+    ["Hvem blev gift i år III?", "mariés en l'an III"],
+    ["Min mors brors børn", "les enfants de mes oncles maternels"],
+    ["Hvor gammel er Pierre Durand?", "quel âge aurait Pierre Durand"],
+    ["Hvem døde i krigen 14-18?", "morts pendant la grande guerre"]
   ],
-  "ui": ["Hvor mange børn fik Petrus Mazaud?", "^spørgsmål læst på dansk$", "^Petrus MAZAUD: 2 børn\\.$", "^børn: Petrus MAZAUD"],
+  "ui": ["Hvor mange børn fik Petrus Mazaud?", "^spørgsmål læst på dansk$", "^Petrus MAZAUD: 2 børn\\.$", "^børn(?::| af) Petrus MAZAUD"],
   "yes": ["Hvem er født i Lille før 1850?", "Hvilke aner var bagere", "børn af Petrus Mazaud", "Hvornår blev Petrus Mazaud født", "Hvor mange børn fik Petrus Mazaud", "født i 1850"],
   "js": {
     "first": ["hvem", "hvad", "hvilke", "hvilken", "hvilket", "hvor", "hvornar", "hvordan", "hvorfor", "fortael"],

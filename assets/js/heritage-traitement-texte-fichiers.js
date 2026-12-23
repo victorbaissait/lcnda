@@ -53,8 +53,9 @@
                 if (this.typeT) this.commit();
                 UI()?.savedStatus?.(this.dlg, 'saving');
                 try {
+                    const mark = asNew ? null : (this.dirty = this.dirty && {}); // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
                     const r = await post('save_textdoc', {id: asNew ? 0 : this.id, name, kind, data: this.docData(), rev: asNew ? '' : this.rev, force}), res = r.result || r, id = Number(res.id || 0);
-                    if (!asNew) { const first = !this.id; this.id = id; this.rev = res.rev || ''; this.dirty = false; this.savedAt = Date.now(); UI()?.savedStatus?.(this.dlg, 'saved'); if (first && !quiet) toast(i18n('Rangé dans Listes → 🛠️ Outils de modification → 📝 Traitement de texte.')); }
+                    if (!asNew) { const first = !this.id; this.id = id; this.rev = res.rev || ''; if (this.dirty === mark) this.dirty = false; this.savedAt = Date.now(); UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved'); if (first && !quiet) toast(i18n('Rangé dans Listes → 🛠️ Outils de modification → 📝 Traitement de texte.')); }
                     else { UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved'); toast(kind === 'template' ? i18n('Modèle « {name} » enregistré (Partir d’un modèle → Mes modèles).', {name}) : i18n('Copie « {name} » enregistrée.', {name})); }
                     this.ctx.onSaved?.(this.id);
                     return id;

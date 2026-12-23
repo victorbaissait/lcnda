@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
+$filesLeftOut = str_contains((string) (error_get_last()['message'] ?? ''), 'allowable file uploads'); // plus de fichiers que PHP n'en garde par envoi (lu avant tout autre avis de PHP) : voir received_files_left_out()
 require __DIR__ . '/lib/bootstrap.php';
+json_answer_when_php_stops();
 require __DIR__ . '/lib/gedcom.php';   // import / export GEDCOM
 require_once __DIR__ . '/lib/saisie_manques.php'; // 👶 enfant sans vie, 💧 ondoiement : types prêts à l’emploi, GEDCOM, symbole des arbres
 require __DIR__ . '/lib/heredis.php';  // fichier Hérédis natif (.hmw / .heredis)
@@ -96,6 +98,7 @@ try {
     }
     if ($isWrite && $action === 'website_present_remote') { website_avb_remote(is_array($payload) ? $payload : []); } // 🖥️ télécommande de la présentation du site : un téléphone relié par 🖧 Plusieurs ordinateurs, rien n’est écrit dans la base (lib/website_avance_b.php)
     kiosk_guard((string) $action, $isWrite);
+    if ($filesLeftOut) { require_once __DIR__ . '/lib/fichier_recu.php'; received_files_left_out(); }
     if (is_string($action) && str_starts_with($action, 'donnees_maj_')) { // 🗂 Données installées : date, vérifier, mettre à jour, ↶ (lib/donnees_maj.php)
         require_once __DIR__ . '/lib/donnees_maj.php';
         donnees_maj_api($action, $isWrite, is_array($payload) ? $payload : []);
@@ -1995,7 +1998,8 @@ function dashboard_sosa_missing_near(PDO $pdo, int $rootId = 0): array
     $max = min(255, max(array_keys($positions)));
     $rows = [];
     for ($n = 1; $n <= $max && count($rows) < 80; $n++) {
-        if (!isset($positions[$n])) $rows[] = ['sosa'=>$n, 'side'=>($n < 2 ? '' : ((($n >> ((int) floor(log($n, 2)) - 1)) & 1) ? 'Maternel' : 'Paternel')), 'generation'=>(int)floor(log($n, 2)) + 1];
+        // la copie d'un manquant déjà compté (implexe) reste cachée, comme dans la liste SOSA
+        if (!isset($positions[$n]) && !sosa_missing_is_impossible($n, $data['collapsed'] ?? [])) $rows[] = ['sosa'=>$n, 'side'=>($n < 2 ? '' : ((($n >> ((int) floor(log($n, 2)) - 1)) & 1) ? 'Maternel' : 'Paternel')), 'generation'=>(int)floor(log($n, 2)) + 1];
     }
     return $rows;
 }
@@ -2162,12 +2166,19 @@ function dashboard_sosa_progress(PDO $pdo, int $rootId = 0): array
     $found = count($positions);
     $duplicates = count($data['collapsed'] ?? []);
     $missing = max(0, $max - $found);
+    // les générations entièrement trouvées (la racine = 1 génération), pour le badge « 5 générations SOSA »
+    $complete = 0;
+    for ($g = 0; $g < 20; $g++) {
+        for ($n = 1 << $g, $end = $n * 2; $n < $end; $n++) { if (!isset($positions[$n])) { break 2; } }
+        $complete = $g + 1;
+    }
     return [
         'root_id' => (int)$root['id'],
         'root_name' => full_name($root) ?: 'Racine SOSA',
         'found' => $found,
         'missing' => $missing,
         'duplicates' => $duplicates,
+        'complete_generations' => $complete,
         'percent' => $max ? round($found * 100 / $max, 1) : 0,
     ];
 }
@@ -2806,23 +2817,12 @@ function phonetic_key(string $value): string
     return rfr_phon($value);
 }
 
+/** Le père et la mère Sosa d'un enfant : la règle commune (le sang d'abord, l'adoption ensuite, jamais un beau-parent) */
 function sosa_parent_ids(PDO $pdo, int $childId): array
 {
-    $stmt = $pdo->prepare("SELECT p.id,p.gender FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons p ON p.id=f.partner1_id OR p.id=f.partner2_id WHERE fc.child_id=?");
-    $stmt->execute([$childId]);
-    $rows = $stmt->fetchAll();
-    $father = null; $mother = null; $others = [];
-    foreach ($rows as $r) {
-        $pid = (int) $r['id'];
-        if ($r['gender'] === 'male' && $father === null) $father = $pid;
-        elseif ($r['gender'] === 'female' && $mother === null) $mother = $pid;
-        else $others[] = $pid;
-    }
-    foreach ($others as $o) {
-        if ($father === null) $father = $o;
-        elseif ($mother === null) $mother = $o;
-    }
-    return [$father, $mother];
+    require_once APP_ROOT . '/lib/filiation.php';
+    [$father, $mother] = filiation_parents($pdo, [$childId])[$childId] ?? [0, 0];
+    return [$father ?: null, $mother ?: null];
 }
 
 // Calcule la numérotation Sosa-Stradonitz à partir d'une personne racine (sosa n°1) :
@@ -2862,8 +2862,9 @@ function daboville_children_ordered(PDO $pdo, int $personId): array
             (SELECT e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.family_id=f.id AND t.gedcom_tag IN ('MARR','MRCI','MRRE') ORDER BY e.year LIMIT 1) AS marriage_year,
             f.id AS family_id
         FROM family_children fc JOIN families f ON f.id=fc.family_id
-        WHERE f.partner1_id=? OR f.partner2_id=?
-        ORDER BY marriage_year IS NULL, marriage_year, f.id, fc.position, fc.child_id");
+        WHERE (f.partner1_id=? AND COALESCE(fc.relation_to_partner1,'') NOT IN ('step','foster'))
+           OR (f.partner2_id=? AND COALESCE(fc.relation_to_partner2,'') NOT IN ('step','foster'))
+        ORDER BY marriage_year IS NULL, marriage_year, f.id, fc.position, fc.child_id"); // un beau-fils n'est pas un descendant (h_not_blood)
     $stmt->execute([$personId, $personId]);
     $ids = [];
     foreach ($stmt->fetchAll() as $row) {
@@ -14783,9 +14784,7 @@ function add_note(PDO $pdo,array $data): array
 function keep_other_window(array $before,array $data): array
 {
     $base=is_array($data['_base']??null)?$data['_base']:(json_decode((string)($data['_base']??''),true)?:[]);
-    $norm=static fn($v)=>trim(str_replace("
-","
-",is_scalar($v)?(string)$v:''));
+    $norm=static fn($v)=>trim(str_replace(["\r\n","\r"],"\n",is_scalar($v)?(string)$v:''));
     foreach($base as $field=>$was){
         if(!is_string($field)||!array_key_exists($field,$before)||!array_key_exists($field,$data))continue;
         if($norm($before[$field])===$norm($was)||$norm($data[$field])===$norm($before[$field]))continue;

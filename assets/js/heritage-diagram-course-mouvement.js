@@ -18,7 +18,6 @@
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const T = (s, v) => (root.LCNDA_I18N?.t ? root.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const A = () => root.LCNDA_APP || {};
-    const UI = () => root.LCNDA_UI || {};
     const R = () => ext.diagramRender;
     const C = () => ext.course;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
