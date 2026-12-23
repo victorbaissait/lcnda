@@ -265,7 +265,7 @@ function family_book_html(array $m, array $o, string $mode = 'html'): string
     foreach ($o['sections'] as $s) {
         switch ($s) {
             case 'cover':
-                $out .= '<section class="sheet cover"><span class="eyebrow">Livre de famille</span><h1>' . $e($m['title']) . '</h1>' . ($m['subtitle'] !== '' ? '<p class="sub">' . $e($m['subtitle']) . '</p>' : '') . '<div class="rule"></div><p class="meta">' . ($m['author'] !== '' ? $e($m['author']) . ' · ' : '') . $e(count($m['persons'])) . ' personne(s) · ' . $e($m['date']) . '</p></section>';
+                $out .= '<section class="sheet cover"><span class="eyebrow">Livre de famille</span><h1>' . $e($m['title']) . '</h1>' . ($m['subtitle'] !== '' ? '<p class="sub">' . $e($m['subtitle']) . '</p>' : '') . '<div class="rule"></div><p class="meta">' . ($m['author'] !== '' ? $e($m['author']) . ' · ' : '') . $e(i18n_fr_s(count($m['persons']) . ' personne(s)')) . ' · ' . $e($m['date']) . '</p></section>';
                 break;
             case 'preface': if ($o['preface'] !== '') { $out .= '<section class="sheet"><span class="eyebrow">Préface</span><h2>Avant de commencer</h2><div class="text">' . $e($o['preface']) . '</div></section>'; } break;
             case 'epilogue': if ($o['epilogue'] !== '') { $out .= '<section class="sheet"><span class="eyebrow">Mot de la fin</span><h2>Pour finir</h2><div class="text">' . $e($o['epilogue']) . '</div></section>'; } break;
@@ -342,7 +342,7 @@ function family_book_markdown(array $m, array $o, bool $plain = false): string
     $L = [];
     foreach ($o['sections'] as $s) {
         switch ($s) {
-            case 'cover': $L[] = $h(1, $m['title']); if ($m['subtitle'] !== '') $L[] = $m['subtitle']; $L[] = ($m['author'] !== '' ? $m['author'] . ' · ' : '') . count($m['persons']) . ' personne(s) · ' . $m['date']; break;
+            case 'cover': $L[] = $h(1, $m['title']); if ($m['subtitle'] !== '') $L[] = $m['subtitle']; $L[] = ($m['author'] !== '' ? $m['author'] . ' · ' : '') . i18n_fr_s(count($m['persons']) . ' personne(s)') . ' · ' . $m['date']; break;
             case 'preface': if ($o['preface'] !== '') { $L[] = $h(2, 'Préface'); $L[] = $o['preface']; } break;
             case 'epilogue': if ($o['epilogue'] !== '') { $L[] = $h(2, 'Mot de la fin'); $L[] = $o['epilogue']; } break;
             case 'stats':

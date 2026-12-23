@@ -36,7 +36,8 @@ const finish = () => { console.log(`\n${count} réussi(s), ${failed} échec(s)`)
     await t('statique : person_detail lit tout avant les fonctions qui écrivent ; Ctrl+Z et « Garder » une seule fois ; fiche supprimée', () => {
         const a = php('api.php');
         const body = a.slice(a.indexOf('function person_detail('), a.indexOf('function completion_score('));
-        const resp = body.slice(body.lastIndexOf('json_response(['));
+        const k = body.lastIndexOf('$fiche = ['), resp = body.slice(k); // la réponse, écrite d’un bloc à la fin
+        assert.ok(k > 0 && /json_response\(/.test(resp), 'la réponse de person_detail');
         assert.doesNotMatch(resp, /\$[a-zA-Z]+->fetch(All|Column)?\(/, 'aucune lecture laissée ouverte jusqu’à la réponse (heritage_person_data peut créer une table)');
         assert.match(a, /throw new RuntimeException\('Personne introuvable : la fiche a peut-être été supprimée\.'\); \/\/ supprimée dans un autre onglet/);
         const app = js('app.js');
@@ -105,7 +106,7 @@ const finish = () => { console.log(`\n${count} réussi(s), ${failed} échec(s)`)
                 await Promise.all(all);
             }
             assert.deepEqual(bad, []);
-            assert.equal(tables().act, 1);
+            assert.equal(tables().act, 0, 'ouvrir une fiche ne crée plus la table : une lecture n’écrit rien');
         });
 
         const browser = pw ? await pw.chromium.launch() : null;

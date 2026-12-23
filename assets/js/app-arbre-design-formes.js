@@ -671,7 +671,7 @@
             if (!r || !r.ok || !r.shape?.paths?.length) return null;
             dropped = r.dropped || 0; shapes = r.shape.paths.map(p => ({d: p.d, m: Array.isArray(p.m) && p.m.length === 6 ? p.m.map(Number) : [1, 0, 0, 1, 0, 0]}));
         } else {
-            let doc; try { doc = new DOMParser().parseFromString(text, 'image/svg+xml'); } catch (_) { return null; }
+            let doc; try { doc = new DOMParser().parseFromString(text.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ' '), 'image/svg+xml'); } catch (_) { return null; }
             const root = doc?.documentElement; if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return null;
             shapes = [];
             root.querySelectorAll('*').forEach(el => {

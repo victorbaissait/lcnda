@@ -228,7 +228,7 @@
         async function ban(kind) {
             const b = box.querySelector('.is-ban');
             try {
-                if (kind === 'import') { b.innerHTML = '⏳ Lecture des adresses de la commune…'; const r = await post('addr_ban_import', {insee: D.insee}); const o = r.result || r; toast(o.warning || `${plural(o.imported, 'adresse', 'adresses')} lues · ${plural(o.placed || 0, 'adresse placée', 'adresses placées')}.`, o.warning ? 'error' : undefined); }
+                if (kind === 'import') { b.innerHTML = '⏳ Lecture des adresses de la commune…'; const r = await post('addr_ban_import', {insee: D.insee}); const o = r.result || r; toast(o.warning || `${plural(o.imported, 'adresse', 'adresses')} ${o.imported > 1 ? 'lues' : 'lue'} · ${plural(o.placed || 0, 'adresse placée', 'adresses placées')}.`, o.warning ? 'error' : undefined); }
                 else { b.innerHTML = `⏳ Téléchargement des adresses du département ${esc(D.ban.dept)} (adresse.data.gouv.fr)… cela peut prendre une minute.`; const r = await post('addr_ban_download', {dept: D.ban.dept, insee: D.insee}); const o = r.result || r; toast(`Adresses du département téléchargées (${Math.round(o.size / 1048576)} Mo) · ${plural(o.imported || 0, 'adresse', 'adresses')} pour la commune · ${plural(o.placed || 0, 'adresse placée', 'adresses placées')}.`); }
             } catch (e) { toast(e.message, 'error'); }
             reload(false);

@@ -172,7 +172,7 @@ function tableaux_chaines_html(array $model, array $info, callable $e): string
     if (!$model['tables']) return '';
     $per = (int) $model['per'];
     $out = '<section class="sheet asc-tables"><span class="eyebrow">Tableaux d’ascendance</span><h2>Tableaux d’ascendance chaînés</h2><p>'
-        . $e(count($model['tables']) . ' tableau(x) de ' . $per . ' générations. « → tableau n » : la suite de cette branche ; chaque tableau dit d’où il vient.') . '</p>';
+        . $e(i18n_fr_s(count($model['tables']) . ' tableau(x)') . ' de ' . $per . ' générations. « → tableau n » : la suite de cette branche ; chaque tableau dit d’où il vient.') . '</p>';
     $out .= '<style>.asc-t{border-collapse:collapse;width:100%;table-layout:fixed;font-size:9.5pt;margin:6px 0 14px}.asc-t td{border:1px solid #444;padding:3px 5px;vertical-align:middle}.asc-t b{display:block}.asc-t small{display:block;color:#444}.asc-t .asc-go{font-weight:700}.asc-tab{break-inside:avoid;page-break-inside:avoid}</style>';
     foreach ($model['tables'] as $t) {
         $out .= '<div class="asc-tab"><h3>Tableau ' . (int) $t['n'] . '</h3>';

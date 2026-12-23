@@ -311,7 +311,7 @@ echo json_encode(['inv' => $inv, 'm' => $m, 'lucie' => $lucie]);`));
             });
             await t('▦ floutage : le visage flouté perd son détail ; décoché → la vérification signale les visages (enfant et vivant), « Flouter » le remet', () => {
                 assert.ok(out.blur.off > 3000 && out.blur.on < out.blur.off / 4, JSON.stringify(out.blur));
-                assert.equal(out.blurState, false); assert.match(out.facesWarn, /1 visage\(s\) d’enfant et 1 visage\(s\) de vivant/); assert.equal(out.blurAfterFix, true); assert.equal(out.blurBox, true);
+                assert.equal(out.blurState, false); assert.match(out.facesWarn, /1 visage d’enfant et 1 visage de vivant/); assert.equal(out.blurAfterFix, true); assert.equal(out.blurBox, true);
             });
             await t('🖼 PNG 1 080 × 1 080 sans EXIF ni GPS ; ⤓ photos ré-enregistrées (JPEG) sans le bloc EXIF de l’original', () => {
                 assert.equal(out.srcExif, true, 'l’original a bien un EXIF');
@@ -331,7 +331,7 @@ echo json_encode(['inv' => $inv, 'm' => $m, 'lucie' => $lucie]);`));
                 assert.equal(out.lead.added, 1); assert.equal(out.lead.item.status, 'to_explore'); assert.match(out.lead.item.title, /La ferme ressemble à celle des MAZAUD/); assert.match(out.lead.badge, /Devenue une piste/);
                 assert.equal(out.lead.undo, true); assert.equal(out.lead.after, 0); assert.equal(out.lead.stored.lead, 0); assert.equal(out.lead.stored.t, 'La ferme ressemble à celle des MAZAUD à Meymac'); assert.equal(out.lead.buttonBack, true); assert.equal(out.lead.count, 1);
             });
-            await t('📣 le bloc « Mes annonces » : l’annonce, ses endroits et réponses ; clé dans la bibliothèque des blocs', () => { assert.equal(out.block.n, 1); assert.match(out.block.t, /1 endroit\(s\) · 1 réponse\(s\)/); assert.equal(out.blockKey, true); });
+            await t('📣 le bloc « Mes annonces » : l’annonce, ses endroits et réponses ; clé dans la bibliothèque des blocs', () => { assert.equal(out.block.n, 1); assert.match(out.block.t, /1 endroit · 1 réponse/); assert.equal(out.blockKey, true); });
             await t('🔎 depuis l’enquête photo (bouton de la barre) : indices et photo repris, le lieu, la date, les noms cherchés ; une réponse → indice « Supposé », ↶', () => {
                 assert.equal(out.ep.scope, 'ep'); assert.equal(out.ep.api, true); assert.match(out.ep.title, /^Qui reconnaît cette photo \?/); assert.equal(out.ep.photos, 1);
                 assert.ok(out.ep.known.some(k => /Photographe de Brive/.test(k.t) && k.on)); assert.ok(out.ep.sought.includes('Le lieu de la photo') && out.ep.sought.includes('La date de la photo'));

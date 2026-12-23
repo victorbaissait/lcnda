@@ -137,7 +137,7 @@
                 const items = m?.items || [];
                 if (items.length) {
                     const lines = items.slice(0, 6).map(it => `• ${it.person || '?'} : nomme ${it.mentions.map(x => `${x.name} (${x.why})`).join(', ')}`);
-                    if (items.length > 6) lines.push(`• … et ${items.length - 6} autre(s) récit(s)`);
+                    if (items.length > 6) lines.push(`• … et ${items.length - 6} autre${items.length - 6 > 1 ? 's' : ''} récit(s)`);
                     const ok = await A().confirmBox(`Ces récits, écrits par toi, sortent tels quels dans le livre :\n${lines.join('\n')}\n\nTu peux les relire dans la fiche (📖 Récit d’une vie) avant d’exporter.`,
                         {title: 'Un récit nomme une personne vivante', okLabel: 'Exporter quand même', danger: false});
                     if (!ok) return;

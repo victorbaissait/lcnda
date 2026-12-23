@@ -229,7 +229,7 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'v' => $stored, 
             await p.click(`${fx('taches')} [data-fx-trow]:nth-child(2) [data-fx-tdel]`); await sleep(200);
             assert.strictEqual(await p.$$eval(`${fx('taches')} [data-fx-trow]`, x => x.length), 2, 'retirée tout de suite (jamais de question)');
             await toastUndo('Tâche'); assert.deepStrictEqual(await p.$$eval(`${fx('taches')} [data-fx-ttext]`, x => x.map(e => e.value)), ['Demander l’acte de naissance', 'Lire le registre VALOMBRE', 'Écrire à la mairie de VALOMBRE'], '↶ Annuler la remet à sa place');
-            assert.match(await p.textContent(`${fx('taches')} [data-fx-tprog]`), /1 faite\(s\) sur 3/);
+            assert.match(await p.textContent(`${fx('taches')} [data-fx-tprog]`), /1 faite sur 3/);
             // 29 : tableau : 2 lignes de départ, une colonne de plus puis retirée (↶), une ligne
             assert.strictEqual(await p.$$eval(`${fx('tab')} tbody tr`, x => x.length), 2);
             await p.click(`${fx('tab')} [data-fx-tcoladd]`); await p.click(`${fx('tab')} [data-fx-tcoldel="2"]`); await toastUndo('Colonne');

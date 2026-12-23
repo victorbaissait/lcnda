@@ -133,7 +133,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             const tabs = await p.$$eval('.ldt-tabs button', a => a.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
             assert.deepStrictEqual(tabs, ['← Tous les thèmes', '🔀 Séismes d’essai réunis 2', 'Les 2 listes']);
             assert.match(await waitCount(/^5 lignes/), /5 lignes/); // 6 lignes dans les sources, 1 doublon fondu
-            assert.match(await p.textContent('[data-ldr-stats]'), /5 séismes réunis \(6 lignes dans les sources : 1 doublons fondus\)/);
+            assert.match(await p.textContent('[data-ldr-stats]'), /5 séismes réunis \(6 lignes dans les sources : 1 doublon fondu\)/);
             assert.match(await p.textContent('.ui-ph .eyebrow, .page-header .eyebrow'), /Thème d’essai/);
             const side = await p.$$eval('[data-mt-group="g_data"] [data-side-value]', a => a.map(b => b.dataset.sideValue));
             assert.ok(side.includes('data_theme_essai'));

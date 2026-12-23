@@ -247,8 +247,8 @@ try { $pdo->prepare("INSERT INTO family_collection_media(collection_type, collec
             await p.waitForFunction(s => { const e = document.querySelector(s); return e && /Ascendance connue/.test(e.textContent) && /descendants connus/.test(e.textContent) && /Quartiers connus/.test(e.textContent); }, card(), {timeout: 20000}).catch(() => {});
             const txt = await p.textContent(card());
             for (const re of [/Ascendance connue : 35,7 % sur 3 générations \(5 ancêtres sur 14 places\)/, /6 descendants connus sur 3 générations/,
-                /À son décès \(12 mars 1890\) : 3 enfants en vie/, /\(1 mort\(s\) avant\)/, /2 de moins de 15 ans : orphelins de père/, /Paul MAZAUD — 12 ans/, /Sophie MAZAUD — 9 ans/,
-                /2 union\(s\), 1 remariage\(s\)/, /veuf ou veuve le 3 février 1870/, /remarié\(e\) 2 ans, 2 mois et 12 jours après/, /écart d’âge : 10 ans/, /le conjoint lui a survécu/,
+                /À son décès \(12 mars 1890\) : 3 enfants en vie/, /\(1 mort avant\)/, /2 de moins de 15 ans : orphelins de père/, /Paul MAZAUD — 12 ans/, /Sophie MAZAUD — 9 ans/,
+                /2 unions, 1 remariage/, /veuf ou veuve le 3 février 1870/, /remarié\(e\) 2 ans, 2 mois et 12 jours après/, /écart d’âge : 10 ans/, /le conjoint lui a survécu/,
                 /En 1870, il ou elle avait environ 30 ans\./, /décès — Marie DURAND \(conjoint\)/, /En 1877, il ou elle avait environ 37 ans/, /naissance — Paul MAZAUD \(enfant\)/, /l’année de « Quand » dans ce bloc/,
                 /Recensement de 1876/, /Sous le même toit : 4 personnes/, /Rose VALOMBRE/, /domestique/, /Foyer probable en 1888/, /Domicile noté : rue de la Barrière, Tulle \(1874\)/,
                 /Quartiers connus : 1 sur 8/, /Jacques MAZAUD/,
@@ -277,7 +277,7 @@ try { $pdo->prepare("INSERT INTO family_collection_media(collection_type, collec
                 await q.evaluate(i => window.LCNDA_APP.openPersonById(i), ID.me); await shown(q);
                 await q.waitForFunction(s => /descendants connus/.test(document.querySelector(s)?.textContent || '') && /Quartiers connus/.test(document.querySelector(s)?.textContent || ''), card(), {timeout: 20000}).catch(() => {});
                 const txt = await q.textContent(card());
-                assert.match(txt, /6 descendants connus/); assert.match(txt, /Recensement de 1876/); assert.match(txt, /2 union\(s\)/);
+                assert.match(txt, /6 descendants connus/); assert.match(txt, /Recensement de 1876/); assert.match(txt, /2 unions/);
                 assert.ok(!/Claire/.test(txt), 'Claire (vivante) jamais nommée');
                 assert.ok(!await q.$(`${card()} [data-h-cb-edit], ${card()} input, ${card()} select`), 'ni ✎ ni case');
                 await c2.close();

@@ -406,7 +406,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await t('serveur : 📈 activité (lecture seule, sans nom d’héritier) ; ⚰️ cloche après un nouvel import (seulement le nombre)', async () => {
             const a = await get('p2_activity', { period: 'year' }); assert.ok(a.opened >= 1); assert.equal(a.delay, null, 'pas assez de dossiers pour une moyenne'); assert.ok(a.invoices.count >= 2, JSON.stringify(a.invoices)); assert.doesNotMatch(JSON.stringify(a.time), /Luc|Hélène|Jeanne/);
             php(`$pdo->exec("INSERT INTO insee_deces_imports(filename) VALUES('oct')");`);
-            const it = (await get('index')).bases.find(b => b.active).cases.find(x => x.id === A).due_items.find(x => x.kind === 'p2insee'); assert.ok(it); assert.match(it.label, /^⚰️ \d+ nouvelle\(s\) piste\(s\) INSEE \(score \d+\)$/); assert.doesNotMatch(it.label, /MAZAUD|André/);
+            const it = (await get('index')).bases.find(b => b.active).cases.find(x => x.id === A).due_items.find(x => x.kind === 'p2insee'); assert.ok(it); assert.match(it.label, /^⚰️ \d+ nouvelles? pistes? INSEE \(score \d+\)$/); assert.doesNotMatch(it.label, /MAZAUD|André/);
             await w({ op: 'due_mark', kind: 'p2insee', id: String(A), act: 'done' }); assert.ok(!(await get('index')).bases.find(b => b.active).cases.find(x => x.id === A).due_items.some(x => x.kind === 'p2insee'));
             await set({ insee_auto: 'manual' }); php(`$pdo->exec("INSERT INTO insee_deces_imports(filename) VALUES('nov')");`); assert.ok(!(await get('index')).bases.find(b => b.active).cases.find(x => x.id === A).due_items.some(x => x.kind === 'p2insee'), 'à la main : rien'); await set({ insee_auto: 'auto' });
         });

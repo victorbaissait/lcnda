@@ -570,7 +570,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 await shot(pg, 'serie-1440');
                 await dlg.locator('[type=submit]').click(); await toastHas(pg, /4 courriers rangés dans le Registre de courriers, relance le/);
                 let D = await get('get', { id: A });
-                assert.match(D.journal[0].text, /^Courriers en série : premier contact à 4 héritier\(s\)/);
+                assert.match(D.journal[0].text, /^Courriers en série : premier contact à 4 héritiers/);
                 const made = D.courriers.filter(x => x.kind === 'contact' && x.date_envoi === day(0)).length; assert.equal(made, 4);
                 await pg.locator('.toast-region button:has-text("Annuler")').last().click(); await pg.waitForTimeout(1000);
                 D = await get('get', { id: A }); assert.equal(D.courriers.filter(x => x.kind === 'contact' && x.date_envoi === day(0)).length, 0, '↶ Annuler enlève les 4 d’un coup');

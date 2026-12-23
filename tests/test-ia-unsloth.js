@@ -209,7 +209,7 @@ const KEY = 'sk-unsloth-essai123';
             assert.equal(await p.$eval(sel + ' [data-ias-keyrow]', x => x.hidden), false);
             await p.fill(sel + ' input[name="ias_url"]', `http://127.0.0.1:${uport}`); await p.fill(sel + ' input[name="ias_key"]', KEY);
             await p.click(sel + ' [data-ias-test]'); await p.waitForSelector(sel + ' [data-ias-result]');
-            assert.match(await p.$eval(sel + ' [data-ias-out]', x => x.textContent), /Unsloth répond.*2 modèle\(s\)/s);
+            assert.match(await p.$eval(sel + ' [data-ias-out]', x => x.textContent), /Unsloth répond.*2 modèles/s);
             await p.click(sel + ' input[name="ias_kind"][value="openai"]');
             assert.equal(await p.$eval(sel + ' input[name="ias_url"]', i => i.value), `http://127.0.0.1:${uport}`, 'une adresse tapée n’est pas écrasée');
             await p.fill(sel + ' input[name="ias_url"]', 'http://127.0.0.1:8888'); await p.click(sel + ' input[name="ias_kind"][value="ollama"]');

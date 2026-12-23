@@ -239,7 +239,7 @@ echo json_encode(['rid' => $rid, 'pages' => $pages, 'place' => $pl]);`], {cwd: r
             assert.equal(php(`echo (int) $pdo->query('SELECT COUNT(*) FROM persons')->fetchColumn();`), before);
             for (const i of [0, 1, 2]) await dlg.locator(`[data-rcdp2-p="${i}"] [data-rcdp2-on]`).check();
             await dlg.locator('button[type=submit]').click();
-            await page.locator('.toast', {hasText: '👪 3 fiche(s) créée(s), 3 reliée(s).'}).first().waitFor({timeout: 10000});
+            await page.locator('.toast', {hasText: '👪 3 fiches créées, 3 reliées.'}).first().waitFor({timeout: 10000});
             assert.equal(php(`echo (int) $pdo->query('SELECT COUNT(*) FROM persons')->fetchColumn();`), before + 3);
             const [je, ma, pa] = [await who('Jean', 'MAZAUD'), await who('Marie', 'MAZAUD'), await who('Paul', 'MAZAUD')];
             assert.ok(je.person_id && ma.person_id && pa.person_id, 'reliées à leur fiche');
@@ -267,9 +267,9 @@ echo json_encode(['rid' => $rid, 'pages' => $pages, 'place' => $pl]);`], {cwd: r
             const dlg = page.locator('dialog[open]');
             await dlg.locator('.rcdp2-cite').waitFor();
             assert.match(await dlg.locator('.rcdp2-cite').textContent(), /Recensement 1921, Valombre, cote DURAND 7, vue 1/);
-            assert.match(await dlg.textContent(), /3 fiche\(s\) reliée\(s\)/);
+            assert.match(await dlg.textContent(), /3 fiches reliées/);
             await dlg.locator('button[type=submit]').click();
-            await page.locator('.toast', {hasText: '❝ Citation ajoutée sur 2 fiche(s).'}).first().waitFor({timeout: 10000});
+            await page.locator('.toast', {hasText: '❝ Citation ajoutée sur 2 fiches.'}).first().waitFor({timeout: 10000});
             assert.equal(php(`echo (int) $pdo->query("SELECT COUNT(*) FROM source_links WHERE note LIKE 'rcdp:${did}:%'")->fetchColumn();`), 3);
             assert.match(php(`echo json_encode($pdo->query("SELECT page FROM source_links WHERE entity_id=3 AND note LIKE 'rcdp:%'")->fetchColumn());`), /vue 4$/);
             await toastUndo('Citation ajoutée');
@@ -282,8 +282,8 @@ echo json_encode(['rid' => $rid, 'pages' => $pages, 'place' => $pl]);`], {cwd: r
             const dlg = page.locator('dialog[open]');
             await dlg.locator('.rcdp2-streets').waitFor();
             assert.equal(await dlg.locator('svg.rcdp2-plan circle').count(), 1);
-            assert.match(await dlg.locator('.rcdp2-streets').textContent(), /📍 rue Haute 1 foyer\(s\)/);
-            assert.match(await dlg.textContent(), /1 rue\(s\) sur 1 placée\(s\)/);
+            assert.match(await dlg.locator('.rcdp2-streets').textContent(), /📍 rue Haute 1 foyer(?!s)/);
+            assert.match(await dlg.textContent(), /1 rue sur 1 placée/);
             await closeDlg();
             assert.deepStrictEqual(outside, [], 'rien n’est cherché ailleurs (pas de géocodage, pas d’Overpass)');
             const key = php(`$r = $pdo->query("SELECT id, name, county, admin4_code FROM places WHERE id=${ids.place}")->fetch(PDO::FETCH_ASSOC); echo json_encode(village_key($r));`);
@@ -304,7 +304,7 @@ echo json_encode(['rid' => $rid, 'pages' => $pages, 'place' => $pl]);`], {cwd: r
             const dlg = page.locator('dialog[open]');
             await dlg.locator('[name=sep]').first().waitFor();
             const txt = await dlg.textContent();
-            assert.match(txt, /6 ligne\(s\)/); assert.match(txt, /Laissées de côté : 1 personne\(s\) vivante\(s\) ou peut-être vivante\(s\), 1 fiche\(s\) confidentielle\(s\)/);
+            assert.match(txt, /6 lignes/); assert.match(txt, /Laissées de côté : 1 personne vivante ou peut-être vivante, 1 fiche confidentielle/);
             assert.match(txt, /✓ s’ouvre tel quel.*✗ certains sites attendent la virgule/s);
             await dlg.locator('[name=sep][value=","]').check();
             const [dl] = await Promise.all([page.waitForEvent('download', {timeout: 10000}), dlg.locator('button[type=submit]').click()]);

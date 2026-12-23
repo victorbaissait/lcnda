@@ -269,7 +269,7 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
                 return {pins: !!ws.querySelector('.h-fi-kit svg, .h-fi-kit .enq-pins, .h-fi-kit img'), qres: ws.querySelector('.enq-k-qres')?.textContent || '', tree: ws.querySelectorAll('.enq-k-tree .enq-k-tn').length, treeLines: ws.querySelectorAll('.enq-k-tree svg path').length,
                     inv: ws.querySelector('.enq-k-inv')?.textContent || '', sketch: ws.querySelectorAll('.enq-k-skbox svg path, .enq-k-skbox svg polyline').length, audio: ws.querySelector('.enq-k-voice audio')?.getAttribute('src') || '', strip: !!ws.querySelector('.h-fi-block .enq-k-tl .enq-k-tl-dot'), by: !!by}; });
             assert.ok(r.pins, 'la carte est dessinée'); assert.match(r.qres, /Pierre MAZAUD/); assert.strictEqual(r.tree, 3); assert.ok(r.treeLines >= 3, 'deux traits parent, un trait conjoint');
-            assert.match(r.inv, /Le mariage de Pierre MAZAUD/); assert.match(r.inv, /1 piste\(s\) faite\(s\) sur 2|1.*2/); assert.ok(r.sketch >= 1); assert.match(r.audio, /^media\/enquetes-audio\//); assert.ok(r.strip, 'la Frise de dates a sa petite frise');
+            assert.match(r.inv, /Le mariage de Pierre MAZAUD/); assert.match(r.inv, /1 piste faite sur 2/); assert.ok(r.sketch >= 1); assert.match(r.audio, /^media\/enquetes-audio\//); assert.ok(r.strip, 'la Frise de dates a sa petite frise');
         });
         await t('renommer un bloc riche : titre, icône, couleur (✎) ; ↶ Annuler', async () => {
             await openSheet(SID, true);

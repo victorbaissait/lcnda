@@ -3416,7 +3416,18 @@ html.is-screen-embed [data-h-village-back],html.is-screen-embed [data-h-village-
 .h-dg-hostname{display:block;margin-bottom:4px}
 .h-dg-host{margin:16px 0}
 @media (max-width:820px){.h-dg-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.h-dg-side{border-right:0;border-bottom:1px solid var(--line);max-height:55vh}}
-.h-dg-tabs{display:flex!important;grid-template-columns:none!important}.h-dg-tabs button{flex:1 1 0;padding:6px 4px;white-space:nowrap;font-size:13px}
+/* Les onglets de l'éditeur : deux lignes sur les mêmes colonnes, les traits se suivent (pas de trou ni de case toute seule) */
+.h-dg-tabs{display:grid!important;grid-template-columns:repeat(4,auto)!important;padding:2px 0 0 2px;container:dg-tabs/inline-size}
+.h-dg-tabs>button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:-2px 0 0 -2px;padding:5px 9px;font-size:13px;line-height:1.2;text-align:center}
+.h-dg-tabs>button>i{flex:none;font-style:normal;font-weight:800;font-size:14px;line-height:1}.h-dg-tabs>button>span{text-wrap:balance}
+.h-dg-tabs>[data-dg-tab=opts]{grid-column:1}.h-dg-tabs>[data-dg-tab=motion]{grid-column:4}
+.h-dg-tabs>[data-dg-tab=refaire]:last-child,.h-dg-tabs>[data-dg-tab=refaire]:has(+[hidden]){grid-column:3/-1}
+.h-dg-tabs>button:focus-visible{z-index:2;outline:2px solid currentColor;outline-offset:-6px}
+@container dg-tabs (max-width:460px){.h-dg-tabs>button{padding:5px 6px}.h-dg-tabs>button>i{display:none}}
+@container dg-tabs (max-width:400px){.h-dg-tabs:has(>[data-dg-tab=motion]:not([hidden]))>button{padding:5px 3px;font-size:12px}}
+@container dg-tabs (max-width:350px){.h-dg-tabs>button{padding:5px 3px;font-size:12px}}
+@container dg-tabs (max-width:320px){.h-dg-tabs.h-dg-tabs>button{padding:5px 2px;font-size:11px;letter-spacing:-.01em}}
+@container dg-tabs (max-width:350px){:root:is(:lang(bg),:lang(hu),:lang(lb),:lang(uk)) .h-dg-tabs>button>span{hyphens:auto;overflow-wrap:anywhere}}
 .h-dg-gallery{padding:18px 22px!important}
 .h-dg-big .h-dg-svg svg{max-height:78vh;width:auto;max-width:100%;margin:0 auto}
 .h-dg-grid td:first-child{white-space:nowrap}.h-dg-grid td:first-child .dnd-grip{display:inline-block;width:12px;cursor:grab;color:var(--muted)}

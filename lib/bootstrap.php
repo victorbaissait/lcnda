@@ -2099,7 +2099,7 @@ function log_change(PDO $pdo, string $entityType, ?int $entityId, string $action
         $entityType,
         $entityId,
         $action,
-        $summary,
+        i18n_fr_s($summary), // « 3 photo(s) ajoutée(s) » → « 3 photos ajoutées »
         // sans JSON_INVALID_UTF8_SUBSTITUTE, un seul octet mal codé rendait la copie VIDE : « Restaurer » ne rendait plus rien
         $before ? json_encode($before, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : null,
         $after ? json_encode($after, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : null,

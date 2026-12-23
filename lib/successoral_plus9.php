@@ -87,9 +87,9 @@ function succ_p9_set(PDO $pdo, array $d): array
     succ_p9_meta_put($pdo, $cid, $m);
     if (empty($d['undo'])) {
         $line = match ($part) {
-            'bord' => $v ? '🗂 Bordereau de pièces remis : ' . count($v['keys']) . ' pièce(s)' : '',
-            'noto' => $v ? '📥 Acte de notoriété : ' . count($v['lines']) . ' ligne(s) validée(s)' : '',
-            'remise' => $v ? '🔔 Version remise au notaire figée le ' . $v['at'] . ' (' . count($v['shares']) . ' part(s))' : '🔔 Version remise au notaire oubliée',
+            'bord' => $v ? i18n_fr_s('🗂 Bordereau de pièces remis : ' . count($v['keys']) . ' pièce(s)') : '',
+            'noto' => $v ? i18n_fr_s('📥 Acte de notoriété : ' . count($v['lines']) . ' ligne(s) validée(s)') : '',
+            'remise' => $v ? '🔔 Version remise au notaire figée le ' . $v['at'] . ' (' . i18n_fr_s(count($v['shares']) . ' part(s)') . ')' : '🔔 Version remise au notaire oubliée',
             'enq' => '🕵️ Enquête reliée à un héritier introuvable',
             default => '',
         };

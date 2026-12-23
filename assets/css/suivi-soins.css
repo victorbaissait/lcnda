@@ -7,7 +7,7 @@
 .ss-sec-head h4 { margin: 0; font-size: 1.02rem; }
 .ss-acts, .ss-row-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
 .ss-list { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
-.ss-li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; border: 1.5px solid var(--sv-line, #d0d4db); padding: 5px 8px; min-width: 0; }
+.ss-li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; border: 1.5px solid var(--sv-box, var(--ink)); padding: 5px 8px; min-width: 0; }
 .ss-when { flex: none; font-weight: 700; font-size: 12.5px; min-width: 6.5em; }
 .ss-what { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
 .ss-del { margin-left: auto; }
@@ -27,7 +27,7 @@
 .ss-course p { margin: 0 0 4px; }
 .ss-course-sum { font-weight: 700; }
 .ss-doses { display: flex; flex-wrap: wrap; gap: 4px; max-height: 230px; overflow: auto; }
-.ss-day { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1.5px solid var(--sv-line, #d0d4db); padding: 3px 4px; min-width: 46px; }
+.ss-day { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1.5px solid var(--sv-box, var(--ink)); padding: 3px 4px; min-width: 46px; }
 .ss-day.is-today { border-color: var(--blue-bright); box-shadow: 2px 2px 0 var(--blue-bright); }
 .ss-day small { font-size: 10.5px; white-space: nowrap; }
 .ss-dose { display: inline-flex; padding: 2px; cursor: pointer; }

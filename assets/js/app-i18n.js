@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 304; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 305; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -123,8 +123,8 @@
             const re = parts.map(p => {
                 const m = p.match(/^\{([a-z_][a-z0-9_]*)\}$/i);
                 if (m) { names.push(m[1]); return /^(n|count|nb|total|i|max|min)$/i.test(m[1]) ? '([\\d\\s  .,]+)' : '(.+?)'; }
-                if (p.length > lit.length) lit = p;
-                return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                p.split(/\((?:s|x|es|aux)\)/).forEach(x => { if (x.length > lit.length) lit = x; });
+                return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\((s|x|es)\\\)/g, '(?:\\($1\\)|$1)?'); // « {n} photo(s) » : aussi « 3 photos », « 1 photo »
             }).join('');
             if (lit.trim().length < 2) return; // « {n} » tout seul : trop large
             // deux mots libres (ou plus) autour d'un petit mot (« {a} de {b} », « {what} le {date} ») : trop large pour le filet,
@@ -243,41 +243,186 @@
         const a = dict[c[0]], b = dict[c[1]];
         return a == null && b == null ? null : `${pick(a) ?? c[0]} · ${pick(b) ?? c[1]}`;
     }
-    /* 🇫🇷 L'accord en français : « {n} personnes » avec n = 1 → « 1 personne » (et les mots accordés qui suivent : « 1 personne
-     * vivante », « 1 personne est… »). Seulement pour un nom connu juste après un nombre {x} ; un texte déjà écrit au singulier ne
-     * bouge pas. Même règle côté serveur : lib/i18n.php (i18n_fr_agree). */
-    const FR_SING = Object.freeze(Object.fromEntries(('personnes:personne enfants:enfant ancêtres:ancêtre fiches:fiche générations:génération vivants:vivant vivantes:vivante '
-        + 'descendants:descendant descendantes:descendante cousins:cousin cousines:cousine frères:frère sœurs:sœur petits-enfants:petit-enfant conjoints:conjoint '
-        + 'mariages:mariage sources:source photos:photo événements:événement individus:individu membres:membre invités:invité invitées:invitée familles:famille '
-        + 'médias:média documents:document actes:acte éléments:élément résultats:résultat notes:note lieux:lieu dates:date années:année jours:jour heures:heure '
-        + 'semaines:semaine ans:an liens:lien lignes:ligne pages:page fichiers:fichier dossiers:dossier listes:liste étiquettes:étiquette albums:album vidéos:vidéo '
-        + 'images:image cartes:carte questions:question réponses:réponse erreurs:erreur alertes:alerte doublons:doublon couples:couple foyers:foyer branches:branche '
-        + 'noms:nom prénoms:prénom métiers:métier villes:ville communes:commune parents:parent oncles:oncle tantes:tante neveux:neveu nièces:nièce filleuls:filleul '
-        + 'parrains:parrain marraines:marraine témoins:témoin hommes:homme femmes:femme garçons:garçon filles:fille objets:objet souvenirs:souvenir '
-        + 'recensements:recensement rappels:rappel pistes:piste enquêtes:enquête hypothèses:hypothèse preuves:preuve segments:segment correspondances:correspondance '
-        + 'étapes:étape voyages:voyage mots:mot lettres:lettre colonnes:colonne modèles:modèle versions:version sauvegardes:sauvegarde modifications:modification '
-        + 'ajouts:ajout tâches:tâche personnages:personnage animaux:animal générations:génération').split(' ').map(x => x.split(':'))));
-    const FR_AGREE = Object.freeze(Object.fromEntries(('vivantes:vivante vivants:vivant confidentielles:confidentielle confidentiels:confidentiel trouvées:trouvée '
-        + 'trouvés:trouvé datées:datée datés:daté placées:placée placés:placé connues:connue connus:connu anciennes:ancienne anciens:ancien possibles:possible '
-        + 'reliées:reliée reliés:relié relevées:relevée relevés:relevé retrouvées:retrouvée retrouvés:retrouvé introuvables:introuvable regroupées:regroupée '
-        + 'regroupés:regroupé proches:proche fusionnées:fusionnée fusionnés:fusionné sourcées:sourcée sourcés:sourcé ajoutées:ajoutée ajoutés:ajouté envoyées:envoyée '
-        + 'envoyés:envoyé retirées:retirée retirés:retiré cachées:cachée cachés:caché masquées:masquée masqués:masqué choisies:choisie choisis:choisi '
-        + 'sélectionnées:sélectionnée sélectionnés:sélectionné supprimées:supprimée supprimés:supprimé créées:créée créés:créé modifiées:modifiée modifiés:modifié '
-        + 'liées:liée liés:lié importées:importée importés:importé manquantes:manquante manquants:manquant inconnues:inconnue inconnus:inconnu nées:née nés:né '
-        + 'mariées:mariée mariés:marié décédées:décédée décédés:décédé différentes:différente différents:différent uniques:unique nouvelles:nouvelle nouveaux:nouveau '
-        + 'enregistrées:enregistrée enregistrés:enregistré vérifiées:vérifiée vérifiés:vérifié rangées:rangée rangés:rangé tirées:tirée tirés:tiré vues:vue vus:vu '
-        + 'restantes:restante restants:restant cochées:cochée cochés:coché seules:seule seuls:seul sont:est ont:a n’ont:n’a n\'ont:n\'a portent:porte manquent:manque attendent:attend '
-        + 'ou:ou et:et').split(' ').map(x => x.split(':'))));
-    const FR_NO_COMMA = new Set(['sont', 'ont', 'n’ont', "n'ont", 'portent', 'manquent', 'attendent', 'ou', 'et']);
-    const FR_NUM = v => (typeof v === 'number' ? v : Number(String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')));
+    /* 🇫🇷 L'accord en français : « {n} personnes sont prêtes » avec n = 1 → « 1 personne est prête » ; « les {n} fiches » → « la
+     * fiche » ; « {n} photo(s) » → « 1 photo », « 3 photos ». Un nom, ses adjectifs, son verbe (même après « de la famille » ou
+     * « sur {t} ») : la règle les accorde ; FR.fin finit quelques phrases (« leur » → « sa », « ils » → « il »). Un texte sans nombre
+     * ou déjà juste ne bouge pas. Même règle côté serveur : lib/i18n_accord.php (ses listes : scripts/i18n-accord-php.js). */
+    const FR = {
+        fixe: 'mois fois décès pays voix choix cas temps prix relais avis os flux parcours cours fils succès procès bras colis logis corps puits taux pas tapis repas '
+            + 'permis fonds nez bois concours discours recours héros propos croquis devis radis souris univers revers tiers virus corpus campus palais marais progrès '
+            + 'accès excès congrès poids mets vis km px ms croix noix gris français anglais précis assis clos inclus compris pris mis remis transmis repris promis '
+            + 'soumis admis omis surpris appris acquis conquis requis éclos mauvais frais épais gros bas bis précieux douteux heureux nombreux vieux religieux '
+            + 'curieux sérieux époux doux roux jaloux faux taux chaux pers lilas verglas cadenas matelas fracas trépas plâtras as anis pavois maïs', // ne changent pas au pluriel
+        outil: 'dans sans sous vers hors après près depuis dès très plus moins mais puis ailleurs dehors toujours jamais alors lors tous toutes nous vous les des ces '
+            + 'mes tes ses nos vos leurs aux ils elles eux d’après au-dessus au-dessous dessus dessous par-dessus par-dessous là-dessus quelques plusieurs trois '
+            + 'auxquels auxquelles lesquels lesquelles desquels desquelles ceux celles suis es avais étais dedans dès quoi parfois autrefois quelquefois toutefois '
+            + 'volontiers certes hélas las-bas là-bas exprès', // jamais un nom au pluriel
+        irr: 'animaux:animal journaux:journal généraux:général travaux:travail chevaux:cheval signaux:signal totaux:total canaux:canal vitraux:vitrail métaux:métal '
+            + 'hôpitaux:hôpital maréchaux:maréchal officiaux:official originaux:original principaux:principal locaux:local égaux:égal spéciaux:spécial finaux:final '
+            + 'nationaux:national mondiaux:mondial postaux:postal navals:naval familiaux:familial paroissiaux:paroissial communaux:communal municipaux:municipal '
+            + 'royaux:royal initiaux:initial verticaux:vertical horizontaux:horizontal médicaux:médical ruraux:rural lieux:lieu lieux-dits:lieu-dit jeux:jeu feux:feu '
+            + 'cheveux:cheveu vœux:vœu neveux:neveu petits-neveux:petit-neveu aveux:aveu enjeux:enjeu milieux:milieu essieux:essieu bijoux:bijou cailloux:caillou '
+            + 'choux:chou poux:pou hiboux:hibou joujoux:joujou fléaux:fléau boyaux:boyau landaux:landau préaux:préau étaux:étau baux:bail coraux:corail émaux:émail '
+            + 'vantaux:vantail soupiraux:soupirail maux:mal genoux:genou tuyaux:tuyau joyaux:joyau noyaux:noyau yeux:œil aïeux:aïeul bleus:bleu '
+            + 'petits-enfants:petit-enfant arrière-petits-enfants:arrière-petit-enfant beaux-parents:beau-parent grands-parents:grand-parent '
+            + 'arrière-grands-parents:arrière-grand-parent beaux-frères:beau-frère belles-sœurs:belle-sœur beaux-enfants:bel-enfant nouveaux-nés:nouveau-né '
+            + 'perles-lettres:perle-lettre cartes-maximum:carte-maximum mots-clés:mot-clé chefs-lieux:chef-lieu messieurs:monsieur rushes:rush matches:match '
+            + 'flashes:flash',
+        verbe: 'sont:est ont:a font:fait vont:va paraissent:paraît atteignent:atteint attendent:attend tiennent:tient viennent:vient contiennent:contient '
+            + 'reviennent:revient deviennent:devient conviennent:convient appartiennent:appartient proviennent:provient obtiennent:obtient peuvent:peut doivent:doit '
+            + 'veulent:veut savent:sait disent:dit lisent:lit écrivent:écrit vivent:vit suivent:suit servent:sert sortent:sort partent:part dorment:dort perdent:perd '
+            + 'répondent:répond descendent:descend rendent:rend vendent:vend étendent:étend entendent:entend prennent:prend comprennent:comprend apprennent:apprend '
+            + 'apparaissent:apparaît disparaissent:disparaît connaissent:connaît reconnaissent:reconnaît finissent:finit remplissent:remplit réunissent:réunit '
+            + 'choisissent:choisit grossissent:grossit agrandissent:agrandit subissent:subit correspondent:correspond confondent:confond diffèrent:diffère '
+            + 'relèvent:relève voient:voit croient:croit meurent:meurt naissent:naît dépendent:dépend mènent:mène possèdent:possède précèdent:précède '
+            + 'complètent:complète répètent:répète pèsent:pèse achètent:achète s’éteignent:s’éteint rejoignent:rejoint permettent:permet mettent:met battent:bat '
+            + 'reçoivent:reçoit doivent:doit rompent:rompt suffisent:suffit produisent:produit conduisent:conduit construisent:construit plaisent:plaît meuvent:meut '
+            + 'courent:court offrent:offre ouvrent:ouvre couvrent:couvre souffrent:souffre appellent:appelle rappellent:rappelle épellent:épelle jettent:jette '
+            + 'projettent:projette furent:fut eurent:eut firent:fit virent:vit vécurent:vécut moururent:mourut naquirent:naquit vinrent:vint tinrent:tint '
+            + 'prirent:prit mirent:mit partirent:partit', // pluriel:singulier (les verbes en -er, -aient, -ront se calculent)
+        ment: 'forment ferment aiment affirment confirment expriment impriment nomment transforment consomment animent estiment résument allument suppriment '
+            + 'programment renferment déforment réclament', // des verbes en -ment ; les autres mots en -ment sont des adverbes
+        isser: 'glissent hérissent tissent hissent plissent coulissent vissent dévissent tapissent esquissent ratissent bissent', // des verbes en -isser ; les autres (« finissent ») donnent « finit »
+        pasverbe: 'cent vent argent souvent couvent content récent présent absent différent fréquent évident excellent prudent urgent patient client parent talent dent '
+            + 'lent accident incident occident orient continent président agent ingrédient équivalent adolescent innocent précédent vraiment comment', // en -ent, mais pas des verbes
+        passe: 'pas plus encore déjà été toujours jamais aussi bien peut-être presque très trop y assez mal ensuite enfin non moins aujourd’hui ici là-bas maintenant '
+            + 'ailleurs tout peu souvent être pu', // on les passe sans rien changer
+        prep: 'de du des dans sur à au aux en avec pour par chez hors sans avant après depuis vers entre près contre', // un complément commence
+        masc: 'acte ancêtre animal calque chapitre dessin diagramme dossier département document élément enfant événement fichier graphique groupe jeton labyrinthe '
+            + 'lien lieu livre média morceau mot nom objet outil pack point prénom repère résultat site tableau thème trait trésor visage widget arbre album cadre '
+            + 'code registre modèle bloc mariage couple métier passage tampon rappel puzzle jeu bouton onglet texte titre hameau quartier pays coin film voyage '
+            + 'calcul conseil enregistrement porteur chef bassin', // le genre, pour « les {n} fiches » → « la fiche »
+        fem: 'photo personne fiche ligne image page liste famille carte version partie période zone mention différence recherche proposition action idée étape '
+            + 'commune part source piste question réponse vidéo note date branche génération copie donnée valeur couleur case tâche étiquette archive parcelle maison '
+            + 'ville rue colonne représentation nouveauté version pièce scène photographie sauvegarde table lettre porteuse tuile',
+        unite: 'ans jours mois semaines heures minutes secondes min h s ms mm cm m km px temps octets pixels kilomètres mètres centimètres points', // « les {n} jours » garde son nombre
+        fin: [ // [ce que la règle laisse, la phrase juste] : chaque morceau contient un mot déjà mis au singulier
+            ['Tout cocher le seul affiché', 'Cocher le seul affiché'],
+            ['a leur photo. La frise', 'a sa photo. La frise'], ['enregistrée : ils seront dans', 'enregistrée : il sera dans'], ['a trouvé leur ligne', 'a trouvé sa ligne'], ['manquant (gardés avec leur titre)', 'manquant (gardé avec son titre)'],
+            ['placé ({b}) · ils apparaissent', 'placé ({b}) · il apparaît'], ['animal a reçu leur fiche', 'animal a reçu sa fiche'], ['s’écrire : leur zone est en couleur. Rapproche la carte pour les lire', 's’écrire : sa zone est en couleur. Rapproche la carte pour le lire'],
+            ['centre, avec les colonnes de leur zone', 'centre, avec les colonnes de sa zone'], ['création (opéras, ballets, pièces) ont eu leur première', 'création (opéra, ballet, pièce) a eu sa première'], ['imprécise n’a pas leur cercle', 'imprécise n’a pas son cercle'],
+            ['élément n’a pas de date (ils manquent', 'élément n’a pas de date (il manque'], ['élément n’a pas de lieu (ils manquent', 'élément n’a pas de lieu (il manque'], ['flux n’a (n’ont) pas', 'flux n’a pas'], ['branche reste « inconnus »', 'branche reste « inconnu »'],
+            ['héritier trouvé, {u} dont on ne sait pas s’ils vivaient', 'héritier trouvé, {u} dont on ne sait pas s’il vivait'], ['pesé selon leur certitude', 'pesé selon sa certitude'], ['ancien (avant 1850) avec leur haplogroupe Y ou mitochondrial, leur date, leur groupe, leur lieu', 'ancien (avant 1850) avec son haplogroupe Y ou mitochondrial, sa date, son groupe, son lieu'],
+            ['lieu classé avec leur population', 'lieu classé avec sa population'], ['de coordonnées : ils sont à la fin', 'de coordonnées : il est à la fin'], ['laissée de côté : ce ne sont pas des recensements', 'laissée de côté : ce n’est pas un recensement'], ['ligne sans année de recensement : elles ne seront pas importées', 'ligne sans année de recensement : elle ne sera pas importée'],
+            ['registres en latin, avec leur traduction', 'registres en latin, avec sa traduction'], ['a vécu à Paris sont dans', 'a vécu à Paris est dans'], ['nom n’a pas la place d’être écrits (ils sont', 'nom n’a pas la place d’être écrit (il est'], ['a trouvé leur place', 'a trouvé sa place'],
+            ['personne célèbre (Europe, Amériques, monde de langue française), avec leur naissance et leur lieu', 'personne célèbre (Europe, Amériques, monde de langue française), avec sa naissance et son lieu'], ['personne sans année de décès : elles ne sont pas comptées', 'personne sans année de décès : elle n’est pas comptée'],
+            ['personne sans doute vivantes ne sera pas proposée (coche la case pour les garder)', 'personne sans doute vivante ne sera pas proposée (coche la case pour la garder)'], ['plaque n’a pas la place d’être écrites (ces mariages sont', 'plaque n’a pas la place d’être écrite (ce mariage est'], ['attend : ils paraîtront', 'attend : il paraîtra'],
+            ['portrait prêt : décoche ceux qui ne vont pas, puis', 'portrait prêt : décoche-le s’il ne va pas, puis'], ['posé sur le tableau, avec leur source', 'posé sur le tableau, avec sa source'], ['dates, branches) : elles seront dans', 'dates, branches) : elle sera dans'], ['gardée ({k} Ko). Sans Internet, ce sont elles qui s’affichent', 'gardée ({k} Ko). Sans Internet, c’est elle qui s’affiche'],
+            ['retiré de Ma musique (les fichiers restent où ils sont)', 'retiré de Ma musique (le fichier reste où il est)'], ['journal (importées) n’est pas comptée', 'journal (importée) n’est pas comptée'], ['vie avec leurs deux dates', 'vie avec ses deux dates'], ['pas encore transcrite sur {t} — elles ne seront pas', 'pas encore transcrite sur {t} — elle ne sera pas'],
+            ['zone a leur mot', 'zone a son mot'], ['repose sur moins de {min} personnes : elles restent pâles', 'repose sur moins de {min} personnes : elle reste pâle'], ['supprimé avec ce qu’ils contenaient', 'supprimé avec ce qu’il contenait'], ['est né après la mort de leur père', 'est né après la mort de son père'],
+            ['pas encore résolu (onglet 💬 Relecture). Ils ne s’impriment pas', 'pas encore résolu (onglet 💬 Relecture). Il ne s’imprime pas'], ['ressemble à des fiches déjà dans cette base ({names}) : elles seront proposées à la comparaison, jamais fusionnées seules', 'ressemble à une fiche déjà dans cette base ({names}) : elle sera proposée à la comparaison, jamais fusionnée seule'],
+            ['diagramme remis à leur place', 'diagramme remis à sa place'], ['relié à leur étude. Le nom tapé est gardé dans chaque dossier', 'relié à son étude. Le nom tapé est gardé dans le dossier'], ['refusé (ils ne reviendront plus', 'refusé (il ne reviendra plus'], ['valeur avec leur marge', 'valeur avec sa marge'],
+            ['étirée selon leur chiffre', 'étirée selon son chiffre'], ['réduite sur place selon leur chiffre', 'réduite sur place selon son chiffre'], ['grossie selon leur chiffre', 'grossie selon son chiffre'], ['porte le prénom de leur parrain', 'porte le prénom de son parrain'], ['correspondance et leurs segments', 'correspondance et ses segments'],
+            ['mot remplit leur zone', 'mot remplit sa zone'], ['pays a leurs régions', 'pays a ses régions'], ['peut être joué (nés entre', 'peut être joué (né entre'], ['diagramme a leur couleur fixée', 'diagramme a sa couleur fixée'], ['ans en {y} (nées vers', 'ans en {y} (née vers'], ['de tes médias n’a pas encore de fiche : elles sont marquées', 'de tes médias n’a pas encore de fiche : elle est marquée'],
+            ['ligne qui n’est pas des objets { } — ignorées', 'ligne qui n’est pas un objet { } — ignorée'], ['cadré au centre : coche-les seulement s’ils vont', 'cadré au centre : coche-le seulement s’il va'], ['ans : fais-les refaire', 'ans : fais-la refaire'], ['n’a pas été prise, choisis-les ensuite', 'n’a pas été prise, choisis-la ensuite'],
+            ['supprimée aussi (gardées dans', 'supprimée aussi (gardée dans'], ['est en ligne et pas encore liés', 'est en ligne et pas encore lié'], ['enfant arrive : {list}. Tu les regardes', 'enfant arrive : {list}. Tu le regardes'],
+            ['posée à droite, en groupe, déjà choisies : glisse-en une (tout le groupe suit) ou bouge-les', 'posée à droite, déjà choisie : glisse-la ou bouge-la'], ['remplie : il reste sur la fiche tant qu’elles existent. Efface-les', 'remplie : il reste sur la fiche tant qu’elle existe. Efface-la'], ['rendue par leurs points', 'rendue par ses points'], ['sans place dans leur zone : non dessiné(s)', 'sans place dans sa zone : non dessiné'],
+            ['zone sans aucun point : leur nombre', 'zone sans aucun point : son nombre'], ['champ deviné. Relis-les', 'champ deviné. Relis-le'], ['lue : leurs graisses', 'lue : ses graisses'], ['cadres…) retiré : ils ne sont jamais lancés', 'cadres…) retiré : il n’est jamais lancé'], ['fiche gardée : elles ont déjà', 'fiche gardée : elle a déjà'], ['pendant l’envoi : ils partiront', 'pendant l’envoi : il partira'],
+            ['reprise : dis d’où elles viennent', 'reprise : dis d’où elle vient'], ['lieu introuvable : ces points n’ont pas bougé', 'lieu introuvable : ce point n’a pas bougé'], ['de l’arbre laissée(s) telles quelles : elles se changent', 'de l’arbre laissée telle quelle : elle se change'], ['note trouvée. Corrige-les', 'note trouvée. Corrige-la'], ['repère posé à gauche : glisse-les à leur place', 'repère posé à gauche : glisse-le à sa place'],
+            ['ou qui nommaient quelqu’un : pas gardées', 'ou qui nommait quelqu’un : pas gardée'], ['rush ajouté : glisse-les sur la frise. Ils entrent', 'rush ajouté : glisse-le sur la frise. Il entre'], ['rush ajouté : glisse-les', 'rush ajouté : glisse-le'], ['ou à revoir : ces pages restent', 'ou à revoir : cette page reste'], ['personne vivante, envoyée(s) avec leur accord', 'personne vivante, envoyée avec son accord'], ['fiche verrouillée : elles ne changeront pas', 'fiche verrouillée : elle ne changera pas'],
+            ['personne vivante : leur fiche reste', 'personne vivante : sa fiche reste'], ['forme voisine : elles le gardent', 'forme voisine : elle le garde']
+        ]
+    };
+    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    let FRL = null; // les listes, prêtes au premier nombre qui vaut 1
+    const frLists = () => { if (FRL) return FRL; FRL = {}; for (const k of Object.keys(FR)) if (k !== 'fin') FRL[k] = /^(irr|verbe)$/.test(k) ? Object.fromEntries(FR[k].split(' ').map(x => x.split(':'))) : new Set(FR[k].split(' ')); return FRL; };
+    /** le singulier d'un mot au pluriel ; null si ce n'en est pas un */
+    function frOne(w) {
+        const L = frLists(); if (L.outil.has(w)) return null; if (own(L.irr, w)) return L.irr[w]; if (L.fixe.has(w)) return w;
+        const c = w[0].toLowerCase() + w.slice(1); if (c !== w) { if (L.fixe.has(c)) return w; if (L.outil.has(c)) return null; }
+        if (/-(ils|elles|nous|vous|les|tes)$/.test(w)) return null;
+        const e = /^((?:d|l|qu|n|s)[’'])(.+)$/.exec(w); if (e) { const r = frOne(e[2]); return r && e[1] + r; }
+        if (/eaux$/.test(w)) return w.slice(0, -1); if (/[^eoi]aux$/.test(w)) return w.slice(0, -2) + 'l';
+        return w.length > 2 && /[^s]s$/.test(w) ? w.slice(0, -1) : null;
+    }
+    /** « tiennent » → « tient », « n’ont » → « n’a », « seraient » → « serait » ; null si ce n'est pas un verbe au pluriel */
+    function frVerb(w) {
+        const L = frLists(); if (own(L.verbe, w)) return L.verbe[w];
+        const m = /^((?:n|s|l|d|qu|m|t|y)[’'])(.+)$/.exec(w); if (m) { const v = frVerb(m[2]); return v && m[1] + v; }
+        if (/aient$/.test(w)) return w.slice(0, -5) + 'ait'; if (/[eidvru]ront$/.test(w) && w !== 'affront') return w.slice(0, -3) + 'a'; if (/èrent$/.test(w)) return w.slice(0, -5) + 'a';
+        if (/[^a]issent$/.test(w)) return L.isser.has(w) ? w.slice(0, -2) : w.slice(0, -5) + 't'; if (/[tv]ient$|^(re|con|pres|)sent$/.test(w)) return null;
+        return L.ment.has(w) || (/[^m]ent$/.test(w) && w.length > 4 && !L.pasverbe.has(w)) ? w.slice(0, -2) : null;
+    }
+    const frWritten = v => typeof v === 'string' && /^(?:1|une?)[ \u00a0\u202f]\p{L}[^\d,;:.()]*$/u.test(v) && !/ (et|ou) /.test(v); // « 1 photo » déjà écrit
+    const FR_NUM = v => (typeof v === 'number' ? v : frWritten(v) ? 1 : Number(String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.') || NaN));
+    const FR_TOK = /(,?[ \u00a0\u202f])(\{[a-z_][a-z0-9_]*\}|\d+(?:[ \u00a0\u202f]\d{3})*|[\p{L}][\p{L}’'-]*)((?:\{[a-z]{1,2}\}|\([a-z]{1,3}\))*)/iuy;
+    const FR_BEFORE = /^(autres|premiers|premières|derniers|dernières|nouveaux|nouvelles|anciens|anciennes|petits|petites|grands|grandes|bons|bonnes|prochains|prochaines|vieux|vieilles|beaux|belles|longues|longs|vrais|vraies|jeunes|mêmes|principaux|principales|différents|différentes|fausses|faux|seuls|seules|courts|courtes|gros|grosses)$/;
+    /** ce qui suit le nombre (à partir de p), accordé au singulier : {txt, fin, genre} ; null si rien ne change */
+    function frAfter(s, p, before) {
+        const L = frLists(), sep = '[ \\u00a0]$';
+        const read = i => { FR_TOK.lastIndex = i; const m = FR_TOK.exec(s); return m ? {v: m[1][0] === ',', sp: m[1], w: m[2], q: m[3], end: FR_TOK.lastIndex} : null; };
+        const one = u => (u && !/^[\d{]/.test(u.w) ? frOne(u.w) ?? (/^\((s|x|es)\)/.test(u.q) ? u.w : null) : null), tail = u => u.q.replace(/\((s|x|es|aux)\)/g, '');
+        const adj = u => (u.v ? (/(és|ées|ies|ues)$/.test(u.w) && !L.outil.has(u.w) && !/^(années|journées|idées|musées)$/.test(u.w) ? frOne(u.w) : null) : one(u)); // après une virgule, un participe seulement (« 1 fiche seule, reliée à personne »)
+        const inner = new RegExp('(^|[\\s(«])(de|à|sur|dans|en|par|pour|avec|sans|après|avant|depuis|pendant|entre|vers|chez|contre|dès|sous|au|aux|que|qu’à|jusqu’à)' + sep, 'i').test(before); // « à moins de {r} km … sont » : pas le sujet
+        const joined = new RegExp('(^|\\s)(et|ou)' + sep, 'i').test(before) && !new RegExp('(^|[,;:.!?][ \\u00a0])(et|ou)' + sep, 'i').test(before); // « {a} photos et {b} vidéos sont » : le verbe reste au pluriel
+        const listed = /\{\w+\} [\p{L}’'-]+(?:s|x|\(s\)|\{s\})(?: [^,;:.!?()]{0,40})?, $/u.test(before);
+        let t = read(p), txt = '', fin = p, change = false, genre = null, noun = false; if (!t || t.v) return null;
+        const put = (w, u, q = u.q) => { txt += u.sp + w + q; fin = u.end; if (w !== u.w || q !== u.q) change = true; };
+        if (one(t) != null || t.q) {
+            for (let g = 0; g < 2; g++) { const n = read(t.end); if (!FR_BEFORE.test(t.w) || !n || n.v || one(n) == null) break; genre = /es$/.test(t.w) && !/^(autres|jeunes|mêmes)$/.test(t.w) ? 'f' : genre; put(/^(nouveau|beau|vieux)$/.test(one(t)) && /^[aeiouyàâéèêëîïôûœ]|^h(?!ameau|éros)/i.test(n.w) ? {nouveau: 'nouvel', beau: 'bel', vieux: 'vieil'}[one(t)] : one(t), t, tail(t)); t = n; }
+            const w = one(t) ?? t.w; if (L.unite.has(t.w)) genre = 'u'; else genre ||= L.fem.has(w) || (/(ée|tion|sion)$/.test(w) && w !== 'musée') || /^(première|dernière|suivante)$/.test(w) ? 'f' : L.masc.has(w) || /(é|ier|ien|ant|eur)$/.test(w) ? 'm' : null;
+            put(w, t, tail(t)); noun = true;
+            for (let g = 0; g < 4; g++) { // « {n} mots et formules » : le nombre compte les deux → « 1 mot ou formule »
+                let k = read(fin); const pile = []; while (k && k.v && one(k) != null && !adj(k)) { pile.push(k); k = read(k.end); } if (!k || k.v || !/^(et|ou)$/.test(k.w)) break;
+                const n = read(k.end); if (!n || n.v || one(n) == null || /(és|ées|ies|ues|autres)$/.test(n.w)) break; pile.forEach(x => put(one(x), x, tail(x))); put('ou', k); put(one(n), n, tail(n)); genre = 'x'; }
+        } else if (/^[\d{]/.test(t.w) || joined || inner || (/[^\s]s[ \u00a0]$/.test(before) && frOne(/(\S+)\s$/.exec(before)[1]) != null) || !(frVerb(t.w) || /^(ne|se|en|y|qui|le|s’y|s’en|n’y|n’en)$/.test(t.w) || L.prep.has(t.w))) return null; // sinon le nombre est lui-même le sujet : « {n} sont prêts »
+        let first = !noun; const noVerb = inner || joined || (listed && noun);
+        for (let i = 0; i < 16; i++) {
+            t = first ? t : read(fin); first = false; if (!t || /^[\d{]/.test(t.w)) break;
+            const v = frVerb(t.w); if (v) { if (t.v || noVerb) break; put(v, t); continue; }
+            if (/^(tous|toutes)$/.test(t.w)) { const n = read(t.end); if (!n || !/^(seuls|seules)$/.test(n.w)) break; put(t.w === 'tous' ? 'tout' : 'toute', t); continue; }
+            if (L.passe.has(t.w) || /ment$/.test(t.w)) { if (t.v) break; put(t.w, t); continue; }
+            const a = adj(t); if (a != null) { put(a, t, tail(t)); continue; }
+            if (t.v) break;
+            const n = read(t.end), nv = n && !n.v ? frVerb(n.w) : null;
+            if (/^(ne|se|qui|en|me|le|la|lui|leur|s’y|s’en|n’y|n’en)$/.test(t.w)) {
+                if (noVerb) break;
+                if (/^(ne|se)$/.test(t.w) && nv && /^[aeéiouh]/.test(nv)) { txt += `${t.sp}${t.w[0]}’${nv}`; fin = n.end; change = true; continue; } // « ne sont » → « n’est »
+                if (nv || (n && !n.v && /^(ne|se|en|y|lui|leur)$/.test(n.w))) { put(t.w, t); continue; }
+                if (t.w !== 'en') break;
+            }
+            if (/^(et|ou)$/.test(t.w)) { if (n && !n.v && ((adj(n) != null && !/^\p{Lu}/u.test(n.w)) || (!noVerb && (nv || /^(ne|se|en|y)$/.test(n.w))))) { put(t.w, t); continue; } break; }
+            if (noVerb || !(L.prep.has(t.w) || /^d[’'].+/.test(t.w))) break;
+            /* un complément (« de ta famille », « sur {t} (5 %) ») : passé seulement si le verbe ou un participe suit */
+            let f = t.end, ok = false, many = false, last = t.w, shut = false; const pile = [[t.sp + t.w + t.q, t.end]];
+            for (let j = 0; j < 10; j++) {
+                const par = /^ \([^()]{1,30}\)/.exec(s.slice(f)); if (par) { f += par[0].length; pile.push([par[0], f]); }
+                const u = read(f); if (!u || u.v) break; const z = read(u.end), zv = z && frVerb(z.w);
+                if (frVerb(u.w) || /^(ne|se|y)$/.test(u.w) || (u.w === 'en' && zv)) { ok = true; break; }
+                if (u.w === 'qui') { ok = !many && !!z && (!!zv || /^(ne|se)$/.test(z.w)); break; }
+                if (/^(et|ou)$/.test(u.w)) { if (z && (zv || /^(ne|se)$/.test(z.w))) { ok = true; break; } if (!z || !(L.prep.has(z.w) || /^d[’']/.test(z.w) || /(és|ées|ies|ues|elles|els)$/.test(z.w))) break; }
+                if (j && !many && /(és|ées|ies|ues)$/.test(u.w) && u.w !== 'invités' && one(u) != null && !L.prep.has(last) && !/^(l[ea]|les|des|ta|ton|tes|sa|son|ses|ma|mon|mes|ce|cette|ces|un|une)$/.test(last)) { ok = true; break; }
+                last = u.w; if (/^(que|dont|où|qu’.*)$/.test(u.w)) break;
+                if (one(u) != null || /^(des|les|tes|ses|mes|leurs|aux|ces)$/.test(u.w)) many = true;
+                pile.push([u.sp + u.w + tail(u), u.end]); if (tail(u) !== u.q) shut = true; f = u.end;
+            }
+            if (!ok) break; if (shut) change = true; for (const x of pile) { txt += x[0]; fin = x[1]; }
+        }
+        if (genre && genre !== 'x') { const n = read(fin); if (n && /^(et|ou|les|dont)$/.test(n.w)) genre = 'x'; }
+        return change ? {txt, fin, genre: genre === 'f' || genre === 'm' ? genre : null} : null;
+    }
+    const FR_DET = {les: ['le', 'la', 'l’'], ces: ['ce', 'cette', 'cet'], mes: ['mon', 'ma', 'mon'], tes: ['ton', 'ta', 'ton'], ses: ['son', 'sa', 'son'], nos: ['notre', 'notre', 'notre'], vos: ['votre', 'votre', 'votre'], leurs: ['leur', 'leur', 'leur']};
+    /** « les {n} photos » → « la photo » (le nombre s'en va) ; null : ne rien toucher (« les 1,5 km », « les {n} graphiques et widgets ») */
+    function frWith(before, r, exact) {
+        const m = /(^|[^\p{L}’'-])(les|ces|mes|tes|ses|nos|vos|leurs|des|aux)[ \u00a0]\{[a-z_][a-z0-9_]*\}$/iu.exec(before); if (!m) return before + r.txt;
+        const low = m[2].toLowerCase(), d = FR_DET[low]; if (!d || !exact || !r.genre || /(seuls|seules|tous|toutes|moins|plus) $/i.test(before.slice(0, m.index + m[1].length))) return null;
+        let w = r.txt.trimStart(); if (/^(affiché|attendu|choisi|coché|conseillé|gardé|proposé|retenu|sélectionné|trouvé)e?(?!\p{L})/u.test(w)) w = (r.genre === 'f' ? 'seule ' : 'seul ') + w; // « les {n} cochés » tout court : « le seul coché »
+        const vowel = /^[aeiouyàâéèêëîïôûœh]/i.test(w) && !/^(hameau|huit|onz|hé?ros|y)/i.test(w); let u = vowel ? (low === 'ces' && r.genre === 'f' ? 'cette' : d[2]) : r.genre === 'f' ? d[1] : d[0]; if (/^\p{Lu}/u.test(m[2])) u = u[0].toUpperCase() + u.slice(1);
+        return before.slice(0, m.index) + m[1] + u + (u.endsWith('’') ? '' : ' ') + w;
+    }
     function frAgree(s, vars) {
         if (!vars || typeof s !== 'string' || s.indexOf('{') < 0) return s;
-        return s.replace(/\{([a-z_][a-z0-9_]*)\}([ \u00a0\u202f])([\p{L}’'-]+)((?:,?[ \u00a0][\p{L}’'-]+){0,4})/giu, (m, k, sp, noun, rest) => {
-            const one = FR_SING[noun]; if (!one || !Object.prototype.hasOwnProperty.call(vars, k)) return m;
-            const n = FR_NUM(vars[k]); if (!Number.isFinite(n) || Math.abs(n) < 1 || Math.abs(n) >= 2) return m; // 1 seulement (« 0 fiches » reste comme l’app l’écrit)
-            let stop = false;
-            const after = rest.replace(/(,?[ \u00a0])([\p{L}’'-]+)/gu, (w, sp2, word) => { if (stop) return w; const a = FR_AGREE[word]; if (a == null || (sp2[0] === ',' && FR_NO_COMMA.has(word))) { stop = true; return w; } return sp2 + a; }); // après une virgule : un adjectif ou un participe seulement (« 1 fiche seule, reliée à personne »)
-            return `{${k}}${sp}${one}${after}`;
+        const R = /\{([a-z_][a-z0-9_]*)\}(?:<\/(?:b|strong|span|em|i)>)?(?=[ \u00a0\u202f])/gi; let out = '', i = 0, seen = false;
+        for (let m; (m = R.exec(s));) {
+            if (!own(vars, m[1])) continue; const n = FR_NUM(vars[m[1]]); if (!Number.isFinite(n) || Math.abs(n) < 1 || Math.abs(n) >= 2 || /[\p{L}\d.,’'/_-]$/u.test(s.slice(0, m.index))) continue; // 1 seulement (« 0 fiches » reste comme l’app l’écrit)
+            seen = true; const p = m.index + m[0].length, r = frAfter(s, p, s.slice(0, m.index)); if (!r) continue;
+            const d = frWith(s.slice(i, p), r, n === 1 && !frWritten(vars[m[1]])); if (d == null) continue; out += d; i = r.fin; R.lastIndex = r.fin;
+        }
+        if (seen) { out += s.slice(i); for (const [a, b] of FR.fin) if (out.includes(a)) out = out.replace(a, b); } else out = s;
+        if (!/\((s|x|es|aux)\)/.test(out)) return out; // « {n} photo(s) rangée(s) » → « 3 photos rangées », « 0 photo rangée »
+        return out.replace(/(\{([a-z_][a-z0-9_]*)\}(?:<\/(?:b|strong|span|em|i)>)?)((?:,?[ \u00a0\u202f][^{};·.:!?—()\n]*|\((?:s|x|e|es|aux)\)(?:-\p{L}+)?|:(?=[ \u00a0][\p{L} ]{2,24}\(s\))|(?<= sur )\{[a-z_][a-z0-9_]*\}(?=[ \u00a0](?:mort|morte|\p{L}+(?:é|ée))\(s\)))+)/giu, (m, a, k, rest) => {
+            if (!own(vars, k)) return m; const n = FR_NUM(vars[k]); if (!Number.isFinite(n)) return m;
+            return a + (Math.abs(n) < 2 ? rest.replace(/\((s|x|es|aux)\)/g, '') : rest.replace(/al\(aux\)/g, 'aux').replace(/nouvel\(s\)/g, 'nouveaux').replace(/œil\(s\)/g, 'yeux').replace(/\((s|x|es|aux)\)/g, '$1'));
         });
     }
     const memo = new Map(); // ce que le filet a déjà lu → sa traduction
@@ -564,7 +709,7 @@
     return {
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
-        t, has, plural, frPlural, frAgree, category, fmtNumber, fmtDate, fmtTime,
+        t, has, plural, frPlural, frAgree, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
         setLang, provide, load, translateText, translate: walk, revert, compose,
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,

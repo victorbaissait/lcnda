@@ -83,7 +83,7 @@ const sandbox = async () => {
         assert.match(svg, /stroke-dasharray="[\d.]+ [\d.]+"/, 'contour en tirets');
         const cat = layerSvg(svg, P.id); assert.ok((cat.match(/<path|<circle|<rect/g) || []).length >= 10);
         assert.match(svg, />Naissance<\/text>/); assert.match(svg, />Mariage<\/text>/); assert.match(svg, />Décès<\/text>/);
-        P.style.mode = 'prop'; svg = C.renderSync(s); assert.match(svg, />4 événement\(s\)<\/text>/, 'légende des tailles');
+        P.style.mode = 'prop'; svg = C.renderSync(s); assert.match(svg, />4 événements<\/text>/, 'légende des tailles');
         P.style.mode = 'points'; svg = C.renderSync(s); assert.equal((layerSvg(svg, P.id).match(/<circle/g) || []).length, 32, 'un point par événement (les 32 événements fictifs)');
         P.style.mode = 'tranches'; svg = C.renderSync(s); const auto = [...svg.matchAll(/>(\d+(?: à \d+| et plus)?)<\/text>/g)].map(m => m[1]); assert.ok(auto.length >= 2, auto.join('|'));
         P.style.breaks = '1, 3'; svg = C.renderSync(s); assert.match(svg, />1<\/text>/); assert.match(svg, />2 et plus<\/text>/, 'tranches modifiées');
@@ -121,7 +121,7 @@ const sandbox = async () => {
         const data = await C.collect(s); assert.equal(loads, 1); assert.equal(data.p.features.length, 1);
         s.frozen = {at: '2026-12-03', data: {p: {type: 'FeatureCollection', features: [{type: 'Feature', geometry: {type: 'Point', coordinates: [1.61, 45.21]}, properties: {place: 'Figé'}}]}}};
         C.registerSource('compteur', {...C.sources.compteur}); // vide la mémoire
-        const r = await C.render(s); assert.equal(loads, 1, 'rien relu'); assert.match(r.svg, /<title>Figé : 1 événement\(s\)<\/title>/); assert.doesNotMatch(r.svg, /Vivant/);
+        const r = await C.render(s); assert.equal(loads, 1, 'rien relu'); assert.match(r.svg, /<title>Figé : 1 événement<\/title>/); assert.doesNotMatch(r.svg, /Vivant/);
     });
     await t('« lieux de ma famille » : filtres famille, sortes, période, recensements, adresse précise ; le placer à l’adresse est appelé', async () => {
         const pts = async p => J((await C.familyPoints(p)).features.map(f => f.properties));

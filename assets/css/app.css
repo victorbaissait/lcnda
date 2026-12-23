@@ -4004,7 +4004,7 @@ html.is-screen-embed.is-screen-embed-sidebar .workspace{grid-column:2}
 .mt-group>summary::-webkit-details-marker{display:none}.mt-group>summary::after{content:'›';margin-left:auto;font-size:16px;transition:transform .15s}.mt-group[open]>summary::after{transform:rotate(90deg)}
 .mt-group>summary small{color:var(--muted,#777);font-weight:600}.mt-group[open]>summary{margin-bottom:8px}
 .mt-reorder .mt-rbody{max-height:62vh;overflow:auto;padding:0 20px}.mt-openmode{border:var(--line);padding:8px 12px;margin:0 0 12px}.mt-openmode legend{font-weight:800;padding:0 4px}.mt-closedmode{margin-left:22px}
-.mt-rgroup{border:var(--line);padding:8px 10px;margin:0 0 10px}.mt-rghead{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mt-ricon{width:46px;text-align:center}.mt-rlabel{flex:1;font-weight:800}
+.mt-rgroup{border:var(--line);padding:8px 10px;margin:0 0 10px}.mt-rghead{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mt-ricon{width:46px;text-align:center}.mt-rlabel{flex:1;min-width:0;font-weight:800}
 .mt-rgroup select{max-width:170px;font-size:12px}.mt-empty{padding:6px 10px}
 .mt-reorder .dashboard-reorder-row b{text-align:left;min-width:0}.mt-reorder .order-number{flex:0 0 auto}.mt-enable{align-items:flex-start;margin:4px 0 10px}.mt-enable small{display:block;font-weight:400}.mt-vis{display:inline-flex;align-items:center}.mt-rmine .mt-rghead small{margin-left:8px}
 .sg-panel .sg-sum{list-style:none;margin:8px 0;padding:0;font-size:.85rem}.sg-panel ol.sg-sum li{padding:3px 0;border-bottom:1px solid var(--line-soft,#e4e4e4)}.sg-panel>small{display:block;margin:-2px 0 4px}
@@ -4113,6 +4113,7 @@ html.is-screen-embed.is-screen-embed-sidebar .workspace{grid-column:2}
 select { max-width: 100%; }
 /* … ni du nom écrit devant lui : sans cela, dans une rangée, la case prend la largeur du plus long des choix et sort du cadre */
 :where(label:has(> select)) { min-width: 0; }
+:where(input[type=file]) { max-width: 100%; }
 /* fiche personne → complétude : 3 colonnes seulement s'il y a la place, et les longs mots passent à la ligne */
 .completion-groups { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .completion-group { min-width: 0; }
@@ -4740,7 +4741,7 @@ body.k-print-doc :is(.page-actions,.card-head-actions,.person-hero-tools,.person
 :root[data-theme="dark"] .k-import-prev th,:root[data-theme="dark"] .k-import-prev td{border-color:#3a3f46}
 :root[data-theme="dark"] .k-import .modal-actions{border-top-color:#e8e8e8}
 /* 🔎 Recherche → types de recherche à ranger (fenêtre « Réordonner » et Réglages → Apparence) : sur un téléphone, les boutons passent sous le nom */
-@media (max-width:560px){.research-kind-dialog .dashboard-reorder-row,#research-kinds-config .dashboard-reorder-row{grid-template-columns:18px 26px minmax(0,1fr)}.research-kind-dialog .dashboard-reorder-row b,#research-kinds-config .dashboard-reorder-row b{overflow-wrap:normal}.research-kind-dialog .dashboard-reorder-row .order-actions,#research-kinds-config .dashboard-reorder-row .order-actions{grid-column:2/-1;justify-self:end;margin-left:auto}.research-kind-dialog .dashboard-reorder-row.ord-row,#research-kinds-config .dashboard-reorder-row.ord-row{flex-wrap:wrap}.research-kind-dialog .dashboard-reorder-row.ord-row>b,#research-kinds-config .dashboard-reorder-row.ord-row>b{flex:1 1 150px!important}}
+@media (max-width:560px){.research-kind-dialog .dashboard-reorder-row,#research-kinds-config .dashboard-reorder-row,.mt-reorder .dashboard-reorder-row{grid-template-columns:18px 26px minmax(0,1fr)}.mt-reorder .dashboard-reorder-row:has(> .mt-vis){grid-template-columns:18px 22px 26px minmax(0,1fr)}.research-kind-dialog .dashboard-reorder-row b,#research-kinds-config .dashboard-reorder-row b,.mt-reorder .dashboard-reorder-row b{overflow-wrap:normal}.research-kind-dialog .dashboard-reorder-row .order-actions,#research-kinds-config .dashboard-reorder-row .order-actions,.mt-reorder .dashboard-reorder-row .order-actions{grid-column:2/-1;justify-self:end;margin-left:auto}.research-kind-dialog .dashboard-reorder-row.ord-row,#research-kinds-config .dashboard-reorder-row.ord-row,.mt-reorder .dashboard-reorder-row.ord-row{flex-wrap:wrap}.research-kind-dialog .dashboard-reorder-row.ord-row>b,#research-kinds-config .dashboard-reorder-row.ord-row>b,.mt-reorder .dashboard-reorder-row.ord-row>b{flex:1 1 150px!important}.mt-reorder .dashboard-reorder-row .order-actions{min-width:0;max-width:100%}.mt-reorder .order-actions select{flex:1 1 90px;min-width:0}.mt-rghead{flex-wrap:wrap;justify-content:flex-end}.mt-rlabel{flex:1 1 calc(100% - 92px)}}
 /* Personnes : « Recherche phonétique » détachée de la case de recherche */
 .search-box > label.ui-toggle.ui-toggle { margin: 12px 0 2px; font-weight: 600; }
 

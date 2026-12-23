@@ -142,7 +142,7 @@ const LEAK = /\bLéa\b|Léonie|Hortense|\b1993\b/;
             await open('femmes-lignee'); await p.waitForSelector('[data-fl-list] li');
             const l = await p.$eval('[data-fl-list]', e => e.textContent);
             assert.match(l, /Marie Jeanne LACOMBE/); assert.match(l, /Née LACOMBE · épouse MAZAUD/); assert.match(l, /Métier : couturière/); assert.match(l, /Anne DURAND/); assert.match(l, /Rose DURAND/);
-            assert.match(l, /2 enfant\(s\), le premier à 25 ans/);
+            assert.match(l, /2 enfants, le premier à 25 ans/);
             assert.equal(await p.$$eval('[data-fl-sig]', x => x.length), 1, 'la signature de Marie Jeanne, pas celle de la vivante');
             assert.match(await p.$eval('[data-fl-sum]', e => e.textContent), /3 femmes · 1 avec un métier noté · 1 avec une signature/);
             assert.ok(await p.$('[data-tr-page] [data-tr-body] svg image[href^="data:image/png"]'), 'la signature sur la page à imprimer');
@@ -192,7 +192,7 @@ const LEAK = /\bLéa\b|Léonie|Hortense|\b1993\b/;
         await t('🏡 le berceau du nom : Chamberet, 100 ans, deux générations', async () => {
             await open('berceau-nom'); await seg('set', 'asc');
             assert.match(await p.$eval('[data-bn-place]', e => e.textContent), /Chamberet/);
-            assert.match(await p.$eval('[data-bn-sentence]', e => e.textContent), /La lignée MAZAUD est restée environ 100 ans à Chamberet \(1830–1930\), sur 2 génération\(s\)/);
+            assert.match(await p.$eval('[data-bn-sentence]', e => e.textContent), /La lignée MAZAUD est restée environ 100 ans à Chamberet \(1830–1930\), sur 2 générations/);
             assert.match(await svgText(), /Treignac/);
         });
 

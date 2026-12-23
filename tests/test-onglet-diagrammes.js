@@ -140,6 +140,18 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await home();
         });
 
+        await t('les onglets de l’éditeur : deux lignes sur les mêmes colonnes (ce qu’il y a dedans, puis le dessin), rien ne dépasse, aucune case toute seule', async () => {
+            const vp = p.viewportSize(); await DO(id => { location.hash = `#diagrammes/${id}`; }, D3); await p.waitForSelector('#workspace .h-dg-inline .h-dg-tabs', {timeout: 15000}); await idle();
+            for (const w of [1280, 1700, 1040]) {
+                await p.setViewportSize({width: w, height: 900}); await idle(200);
+                const m = await p.evaluate(() => { const n = document.querySelector('#workspace .h-dg-tabs'), N = n.getBoundingClientRect(), b = [...n.children].filter(e => e.getClientRects().length).map(e => ({id: e.dataset.dgTab, r: e.getBoundingClientRect(), over: e.scrollWidth > e.clientWidth + 1})), rows = [...new Set(b.map(x => Math.round(x.r.top)))].sort((x, y) => x - y).map(y => b.filter(x => Math.round(x.r.top) === y));
+                    return {rows: rows.map(r => r.map(x => x.id).join(' ')), left: rows.map(r => r.map(x => Math.round(x.r.left))), right: rows.map(r => Math.round(r.at(-1).r.right - N.right)), over: b.filter(x => x.over).map(x => x.id), glue: rows.flatMap(r => r.slice(1).map((x, i) => Math.round(r[i].r.right - x.r.left)))}; });
+                assert.deepStrictEqual(m.rows, ['data app links code', 'opts perso refaire'], `${w} px`); assert.ok(m.left[1].every(x => m.left[0].includes(x)), `${w} px, les mêmes colonnes : ${JSON.stringify(m.left)}`);
+                assert.deepStrictEqual([m.right, m.over], [[0, 0], []], `${w} px`); assert.ok(m.glue.every(x => x === 2), `un seul trait entre deux cases : ${m.glue}`);
+            }
+            await p.setViewportSize(vp); await home();
+        });
+
         /* ═════════ 3. un diagramme posé sur une fiche ═════════ */
         let DF = 0;
         await t('posé sur la fiche d’une personne : « ↗ Ouvrir » arrive dans 📈 Diagrammes ; ← du navigateur ramène à la fiche', async () => {
@@ -215,7 +227,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         await t('vider la corbeille : ↶ Annuler la rend ; sinon effacé pour de bon', async () => {
             await DO(id => window.LCNDA_EXT.diagrammesOnglet.trash([id]), D3); await sleep(700);
             await DO(() => window.LCNDA_EXT.diagrammesOnglet.go({view: 'trash'})); await idle();
-            await p.click('#workspace [data-dgo-empty]'); await sleep(500);
+            await p.click('#workspace [data-dgo-empty]'); await p.locator(`#workspace [data-dgo-trow="${D3}"]`).waitFor({state: 'detached', timeout: 3000}).catch(() => {});
             assert.ok(!(await p.$(`#workspace [data-dgo-trow="${D3}"]`)), 'vidée tout de suite à l’écran');
             await clickUndo(); assert.ok(await p.$(`#workspace [data-dgo-trow="${D3}"]`), '↶ la corbeille revient');
             assert.ok((await trashList()).some(d => d.id === D3), 'rien d’effacé');

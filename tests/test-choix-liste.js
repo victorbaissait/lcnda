@@ -118,7 +118,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.equal(await p.inputValue(Q), ''); const j = await info(); assert.equal(j.count, '214 choix'); assert.equal(j.active, 'q');
         });
         await t('« Tout cocher les N affichés » quand on cherche ; les cochés montent en haut sous « Cochés (N) » ; « Tout décocher »', async () => {
-            let i = await type('guinée'); assert.equal(i.all, ''.concat('Tout cocher les ', i.labels.length, ' affichés')); assert.equal(i.labels.length, 1);
+            let i = await type('guinée'); assert.equal(i.labels.length, 1); assert.equal(i.all, 'Cocher le seul affiché'); // « Tout cocher les 1 affichés » s’écrivait mal
             i = await type('ie'); const n = i.labels.length; assert.ok(n > 5); assert.equal(i.all, `Tout cocher les ${n} affichés`);
             await p.click('[data-ld-ed-list] [data-choice-all]'); await sleep(60);
             i = await info(); assert.equal(i.checked.length, n);

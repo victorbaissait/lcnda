@@ -605,7 +605,7 @@ function succ_p2_insee_bell(PDO $pdo, array $caseRow): ?array
     if ((int) ($o['insee_seen'] ?? 0) >= $stats['import']) { return null; }
     $n = 0; $best = 0;
     foreach (succ_p2_insee_pistes($pdo, $caseRow) as $h) { foreach ($h['pistes'] as $p) { if (!$p['same']) { $n++; $best = max($best, $p['score']); } } }
-    return ['kind' => 'p2insee', 'id' => (int) $caseRow['id'], 'due' => date('Y-m-d'), 'label' => $n ? '⚰️ ' . $n . ' nouvelle(s) piste(s) INSEE (score ' . $best . ')' : '⚰️ Nouveau fichier INSEE : rien de nouveau', 'sort' => 'insee', 'n' => $n];
+    return ['kind' => 'p2insee', 'id' => (int) $caseRow['id'], 'due' => date('Y-m-d'), 'label' => $n ? i18n_fr_s('⚰️ ' . $n . ' nouvelle(s) piste(s) INSEE') . ' (score ' . $best . ')' : '⚰️ Nouveau fichier INSEE : rien de nouveau', 'sort' => 'insee', 'n' => $n];
 }
 /** 💶 l'état des reversements en attente (qui, combien), en empreinte : « ✓ fait » le cache tant qu'il ne change pas */
 function succ_p2_funds_sig(array $rows): string { $x = []; foreach ($rows as $r) { $x[(int) $r['person_id']] = (int) $r['rest']; } ksort($x); return hash('sha256', json_encode($x)); }
@@ -850,7 +850,7 @@ function succ_p2_research(PDO $pdo, int $caseId, int $pid): array
     }
     try {
         $s = $pdo->prepare("SELECT at, score, verdict FROM succ_insee_checks WHERE case_id=? AND person_id=? AND verdict IN ('run','same') ORDER BY id DESC LIMIT 20"); $s->execute([$caseId, $pid]);
-        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows[] = ['date' => substr((string) $r['at'], 0, 10), 'where' => 'Fichier INSEE des décès', 'what' => '⚰️ vérification', 'result' => $r['verdict'] === 'same' ? 'décès confirmé' : ((int) $r['score'] ? (int) $r['score'] . ' piste(s)' : 'rien trouvé dans le fichier'), 'negative' => $r['verdict'] === 'run' && !(int) $r['score'], 'src' => 'insee']; }
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows[] = ['date' => substr((string) $r['at'], 0, 10), 'where' => 'Fichier INSEE des décès', 'what' => '⚰️ vérification', 'result' => $r['verdict'] === 'same' ? 'décès confirmé' : ((int) $r['score'] ? i18n_fr_s((int) $r['score'] . ' piste(s)') : 'rien trouvé dans le fichier'), 'negative' => $r['verdict'] === 'run' && !(int) $r['score'], 'src' => 'insee']; }
         $s = $pdo->prepare("SELECT at, who_text, means, summary FROM succ_calls WHERE case_id=? AND person_id=? AND research=1 AND deleted_at IS NULL ORDER BY at DESC"); $s->execute([$caseId, $pid]);
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows[] = ['date' => substr((string) $r['at'], 0, 10), 'where' => (string) $r['who_text'] ?: '📞', 'what' => '📞 ' . (string) $r['means'], 'result' => mb_substr((string) $r['summary'], 0, 200), 'negative' => false, 'src' => 'call']; }
     } catch (Throwable $_) {}

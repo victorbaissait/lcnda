@@ -1,7 +1,6 @@
 /* LCNDA — 📊 Diagrammes, onglet « ⚙️ Personnaliser » (assets/js/heritage-diagram-perso.js) : style, annotations, lignes de
  * repère, petits multiples, lecture dans le temps ; poignées des annotations sur l'aperçu ; curseur ▶ des années.
  * Couleurs de l'app (variables) : suit le mode sombre tout seul. */
-.h-dg-tabs{flex-wrap:wrap}
 .h-dgp{display:grid;gap:8px}
 .h-dgp-sec{border:1px solid var(--line,#d9dde3);border-radius:10px;background:var(--panel-soft,transparent);min-width:0}
 .h-dgp-sec>summary{cursor:pointer;padding:9px 12px;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px}

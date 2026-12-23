@@ -318,7 +318,7 @@ function enqp3_cand(PDO $pdo, array $q): array
         $score = 0; $why = [];
         if ($fold($c['last']) === $fold($b['last'])) { $score += 20; $why[] = 'même nom'; }
         if ($fold($c['first']) !== '' && $fold($c['first']) === $fold($b['first'])) { $score += 20; $why[] = 'même prénom'; }
-        if ($c['birth'] && $b['birth']) { $d = abs($c['birth'] - $b['birth']); $score += max(0, 25 - $d * 3); $why[] = $d ? "né à $d an(s) d’écart" : 'même année de naissance'; }
+        if ($c['birth'] && $b['birth']) { $d = abs($c['birth'] - $b['birth']); $score += max(0, 25 - $d * 3); $why[] = $d ? i18n_t('né à {n} an(s) d’écart', ['n' => $d]) : 'même année de naissance'; }
         $km = enqb_km($b['blat'], $b['blon'], $c['blat'], $c['blon']);
         if ($km !== null) { $score += $km < 10 ? 20 : ($km < 40 ? 10 : 0); $why[] = 'naissances à ' . (int) round($km) . ' km'; }
         elseif ($c['bplace'] !== '' && $fold($c['bplace']) === $fold($b['bplace'])) { $score += 20; $why[] = 'même lieu de naissance'; }

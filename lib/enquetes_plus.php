@@ -777,11 +777,11 @@ function enqp_folder_path($v): string
 function enqp_check_negative(PDO $pdo, array $q): array
 {
     $key = enqp_cote_key((string) ($q['cote'] ?? ''));
-    if ($key === '' || !enqp_ready($pdo)) { return ['matches' => []]; } // 🔒 une lecture ne crée rien
-    enqp_ensure($pdo);
+    if ($key === '') { return ['matches' => []]; }
+    $ready = enqp_ready($pdo); if ($ready) { enqp_ensure($pdo); } // 🔒 une lecture ne crée rien ; sans recherche négative notée, les registres des battues comptent quand même
     $from = safe_int($q['year_from'] ?? 0); $to = safe_int($q['year_to'] ?? 0); if ($to && $from > $to) { [$from, $to] = [$to, $from]; }
     $except = safe_int($q['except'] ?? 0);
-    $rows = $pdo->query("SELECT n.*, i.title AS investigation_title FROM investigation_negatives n LEFT JOIN investigations i ON i.id=n.investigation_id ORDER BY n.searched_on DESC, n.id DESC")->fetchAll(PDO::FETCH_ASSOC);
+    $rows = !$ready ? [] : $pdo->query("SELECT n.*, i.title AS investigation_title FROM investigation_negatives n LEFT JOIN investigations i ON i.id=n.investigation_id ORDER BY n.searched_on DESC, n.id DESC")->fetchAll(PDO::FETCH_ASSOC);
     $out = [];
     foreach ($rows as $r) {
         if ((int) $r['id'] === $except || enqp_cote_key((string) $r['cote']) !== $key) { continue; }

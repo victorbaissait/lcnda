@@ -413,7 +413,7 @@ echo json_encode(['rid' => $rid, 'deces' => $d, 'mariage' => (int) $pdo->lastIns
             await dlg.locator('[name=reference]').fill('DURAND 8');
             await dlg.locator('button[type=submit]').click();
             await page.waitForSelector('#workspace .rcdp-refban', {timeout: 20000});
-            assert.match(await page.textContent('#workspace .rcdp-refban'), /Mettre aussi la cote « DURAND 8 » dans 3 dépouillements relié\(s\) \?/);
+            assert.match(await page.textContent('#workspace .rcdp-refban'), /Mettre aussi la cote « DURAND 8 » dans 3 dépouillements reliés \?/);
             await page.click('#workspace [data-rcdp-refyes]');
             await page.locator('.toast', {hasText: 'Cote mise à jour dans 3 dépouillements'}).first().waitFor({timeout: 10000});
             assert.equal((await api('archive_digest_search', {id: created})).rows[0].archive_reference, 'DURAND 8');

@@ -240,14 +240,14 @@ echo json_encode(['a' => $a, 'b' => $b, 'r' => $r, 'errs' => $errs], JSON_UNESCA
             assert.match(txt, /Métier noté : tisserand/, '75 : le résumé des autres champs');
             assert.match(txt, /Vers 1895–1905/); assert.match(txt, /la salle/); assert.match(txt, /Le total fait 1\/1|✓ Le total des parts fait bien 1\./);
             assert.match(txt, /Armes des MAZAUD/); assert.match(txt, /D’azur au moulin d’or/);
-            assert.match(txt, /2 segment\(s\), 40,5 cM en tout/); assert.match(txt, /H1script/);
+            assert.match(txt, /2 segments, 40,5 cM en tout/); assert.match(txt, /H1script/);
             assert.match(txt, /Fête nationale \(depuis 1880\)/, 'jour férié calculé'); assert.ok(!/La météo/.test(txt), 'la météo décochée n’est pas montrée');
             assert.match(txt, /Il faut un lieu placé sur la carte|pas installée/, 'population : dit clairement ce qui manque');
             assert.deepStrictEqual(await p.$$eval(`${c} .h-fxf-vign li`, x => x.map(e => e.textContent.trim())), ['1. Pierre MAZAUD', '2. Luc VALOMBRE', '3. inconnu'], 'vignettes nommées');
             assert.strictEqual(await p.$$eval(`${c} .h-fxf-cmp figure`, x => x.length), 2); assert.match(txt, /Avis : sans doute la même main/);
             assert.deepStrictEqual(await p.$$eval(`${c} .h-fxf-tg tbody tr`, x => x.map(r => [...r.cells].map(td => td.textContent.trim()).join(' | '))), ['armoire | ☑ coché | ☐ pas coché | 1', 'charrue | ☑ coché | ☑ coché | 2']);
             assert.match(await p.textContent(`${c} .h-fxf-tg tfoot`), /2\s*1/, 'ligne du bas : nombre de cases cochées');
-            assert.match(await p.textContent(`${c} .h-fxf-meter + span`), /75 % — 3 champ\(s\) rempli\(s\) sur 4/, 'avancement sur les champs choisis');
+            assert.match(await p.textContent(`${c} .h-fxf-meter + span`), /75 % — 3 champs remplis sur 4/, 'avancement sur les champs choisis');
             assert.deepStrictEqual(await p.$$eval(`${c} .h-fxf-tree .h-fxf-p`, x => x.map(e => e.textContent.trim())).then(a => a.filter(s => /MAZAUD|LACOMBE/.test(s))), ['Jean MAZAUD', 'Marie LACOMBE', 'Pierre MAZAUD'], '🌳 mini-arbre');
             assert.match(txt, /💬 Lu dans l’acte <img src=x/, '💬 le commentaire, en texte');
             assert.ok(await p.$(`${c} .h-fxf-noprint`), '🖨 marqué pour l’impression');

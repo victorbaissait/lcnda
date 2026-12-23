@@ -31,6 +31,7 @@
     let ST = null, stP = null;
     async function state(fresh = false) {
         if (ro()) return {ro: true, services: []};
+        if (window.GENEALOGY_READY === false) return {services: []}; // écran d’installation : pas encore de base à lire
         if (ST && !fresh) return ST;
         if (!stP || fresh) stP = A().api('sc2_state').then(r => (ST = r)).finally(() => { stP = null; });
         return stP;

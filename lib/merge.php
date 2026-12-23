@@ -69,7 +69,7 @@ function merge_score(array $a, array $b, array $aAll, array $bAll): array
     foreach (['birth' => 'naissance', 'death' => 'décès'] as $k => $label) {
         if ($a[$k] && $b[$k]) {
             $d = abs($a[$k] - $b[$k]);
-            if ($d === 0) { $score += 15; $why[] = "même année de {$label}"; } elseif ($d <= 2) { $score += 10; $why[] = "{$label} à {$d} an(s) près"; } elseif ($d <= 5) { $score += 3; } else { $score -= 35; $against[] = "{$label} : {$a[$k]} / {$b[$k]}"; }
+            if ($d === 0) { $score += 15; $why[] = "même année de {$label}"; } elseif ($d <= 2) { $score += 10; $why[] = "{$label} à {$d} " . ($d > 1 ? 'ans' : 'an') . " près"; } elseif ($d <= 5) { $score += 3; } else { $score -= 35; $against[] = "{$label} : {$a[$k]} / {$b[$k]}"; }
         }
     }
     if ($a['birth_place'] !== '' && $a['birth_place'] === $b['birth_place']) { $score += 8; $why[] = 'même lieu de naissance'; }

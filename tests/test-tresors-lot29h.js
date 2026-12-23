@@ -145,7 +145,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|confiseur|\bpilote\b|rue Secrète|Note 
 
         await t('🪙 les dots : les biens, les euros d’aujourd’hui, le graphique, le contrat noté dans l’arbre, ⤓ CSV', async () => {
             await open('dots-contrats'); await p.waitForSelector('[data-dc-list] article');
-            assert.match(await p.$eval('[data-dc-sum]', e => e.textContent), /3 contrat\(s\) de mariage · de 1885 à 1950/);
+            assert.match(await p.$eval('[data-dc-sum]', e => e.textContent), /3 contrats de mariage · de 1885 à 1950/);
             const l = await p.$eval('[data-dc-list]', e => e.textContent);
             assert.match(l, /Pierre MAZAUD et Marie LACOMBE/); assert.match(l, /dot en argent — 1[\s  ]?200 francs/); assert.match(l, /≈ .+ d’aujourd’hui/); assert.match(l, /En tout : ≈/); assert.doesNotMatch(l, /≈\s*≈/, 'un seul « ≈ »');
             assert.match(l, /Jean MAZAUD et Jeanne DURAND/); noLeak(l, 'dots');
@@ -163,9 +163,9 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|confiseur|\bpilote\b|rue Secrète|Note 
 
         await t('🖋 les testaments : l’âge, les années avant la mort, les biens et les euros, jamais la note', async () => {
             await open('testaments'); await p.waitForSelector('[data-tm-list] article');
-            assert.match(await p.$eval('[data-tm-sum]', e => e.textContent), /1 testament\(s\) · écrits en moyenne à 65 ans/);
+            assert.match(await p.$eval('[data-tm-sum]', e => e.textContent), /1 testament · écrits? en moyenne à 65 ans/);
             const l = await p.$eval('[data-tm-list]', e => e.textContent);
-            assert.match(l, /Testament de Pierre MAZAUD/); assert.match(l, /Il l’a écrit à 65 ans\. Il est mort 5 an\(s\) plus tard\./); assert.match(l, /Pour : Jean MAZAUD \(fils\)/);
+            assert.match(l, /Testament de Pierre MAZAUD/); assert.match(l, /Il l’a écrit à 65 ans\. Il est mort 5 ans plus tard\./); assert.match(l, /Pour : Jean MAZAUD \(fils\)/);
             assert.match(l, /le moulin de Chamberet — 20[\s  ]?000 francs — à Jean MAZAUD/); assert.match(l, /les livres de la bibliothèque — 50 francs/); assert.doesNotMatch(l, /à tous ses héritiers/, 'le bien laissé à une fiche cachée : ni son nom ni « à tous »'); assert.match(l, /≈ .+ d’aujourd’hui/);
             noLeak(await shown(), 'testaments'); noLeak((await preview()).text, 'testaments (impression)');
             const csv = String(await download('CSV', /testaments\.csv/)); assert.match(csv, /moulin de Chamberet/); noLeak(csv, 'CSV des testaments');
@@ -173,26 +173,26 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|confiseur|\bpilote\b|rue Secrète|Note 
 
         await t('📚 la bibliothèque : l’étagère, un livre ajouté puis retiré (↶ Annuler), gardé à part', async () => {
             await open('bibliotheque-famille'); await p.waitForSelector('[data-bk-list] li');
-            assert.match(await p.$eval('[data-bk-sum]', e => e.textContent), /4 livre\(s\)/);
+            assert.match(await p.$eval('[data-bk-sum]', e => e.textContent), /4 livres/);
             const l = await p.$eval('[data-bk-list]', e => e.textContent); assert.match(l, /Le missel de Marie.*à Marie LACOMBE/); assert.match(l, /douze volumes reliés.*inventaire après décès/); noLeak(l, 'bibliothèque');
             assert.ok(await p.$('[data-bk-shelf] svg [data-bk]'), 'les livres sont sur l’étagère');
             await p.fill('[data-bk-add] [data-bk="t"]', 'Le livre de cuisine'); await p.fill('[data-bk-add] [data-bk="y"]', '1932'); await p.fill('[data-bk-add] [data-bk="w"]', 'Mamie');
             await p.click('[data-bk-save]'); await sleep(700);
-            assert.match(await p.$eval('[data-bk-sum]', e => e.textContent), /5 livre\(s\)/); assert.match(await p.$eval('[data-bk-list]', e => e.textContent), /Le livre de cuisine.*1932.*à Mamie.*ajouté à la main/);
+            assert.match(await p.$eval('[data-bk-sum]', e => e.textContent), /5 livres/); assert.match(await p.$eval('[data-bk-list]', e => e.textContent), /Le livre de cuisine.*1932.*à Mamie.*ajouté à la main/);
             assert.match(await p.evaluate(() => localStorage.getItem('genealogie-tresors-lot29h-livres') || ''), /Le livre de cuisine/);
-            await p.click('[data-bk-del]'); await sleep(600); assert.match(await p.$eval('[data-bk-sum]', e => e.textContent), /4 livre\(s\)/);
-            await p.locator('.ui-toast button', {hasText: 'Annuler'}).last().click(); await sleep(800); assert.match(await p.$eval('[data-bk-sum]', e => e.textContent), /5 livre\(s\)/);
+            await p.click('[data-bk-del]'); await sleep(600); assert.match(await p.$eval('[data-bk-sum]', e => e.textContent), /4 livres/);
+            await p.locator('.ui-toast button', {hasText: 'Annuler'}).last().click(); await sleep(800); assert.match(await p.$eval('[data-bk-sum]', e => e.textContent), /5 livres/);
             await seg('view', 'liste'); assert.equal(await p.$('[data-bk-shelf]'), null); await seg('view', 'etagere');
             for (const f of ['assets/js/app.js', 'api.php']) assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /genealogie-tresors-lot29h-livres/, f + ' : les livres tapés ne sont pas dans les réglages enregistrés');
         });
 
         await t('📷 les maisons natales : les villages, l’adresse, la tournée, une maison cochée', async () => {
             await open('maisons-natales'); await p.waitForSelector('[data-mn-list] li');
-            assert.match(await p.$eval('[data-mn-sum]', e => e.textContent), /7 maison\(s\) dans 4 village\(s\) · 0 photographiée\(s\) · environ \d+ km de tournée/);
+            assert.match(await p.$eval('[data-mn-sum]', e => e.textContent), /7 maisons dans 4 villages · 0 photographiée · environ \d+ km de tournée/);
             const l = await p.$eval('[data-mn-list]', e => e.textContent); assert.match(l, /Treignac/); assert.match(l, /Chamberet/); assert.match(l, /Auch/); assert.match(l, /3 rue du Moulin/); assert.match(l, /adresse inconnue/);
             assert.ok(await p.$('[data-mn-map] svg'), 'la carte');
-            await p.check('[data-mn-done="1000"]'); await sleep(700); assert.match(await p.$eval('[data-mn-sum]', e => e.textContent), /1 photographiée\(s\)/);
-            await p.click('[data-tr-page] [name=todo]'); await sleep(700); assert.match(await p.$eval('[data-mn-sum]', e => e.textContent), /6 maison\(s\)/);
+            await p.check('[data-mn-done="1000"]'); await sleep(700); assert.match(await p.$eval('[data-mn-sum]', e => e.textContent), /1 photographiée(?!s)/);
+            await p.click('[data-tr-page] [name=todo]'); await sleep(700); assert.match(await p.$eval('[data-mn-sum]', e => e.textContent), /6 maisons/);
             await p.click('[data-tr-page] [name=todo]'); await sleep(500);
             const r = await preview(); assert.match(r.text, /Colle la photo ici/); assert.match(r.text, /3 rue du Moulin/);
             await pick('[name=who]', 1010); const s = await p.$eval('[data-mn-list]', e => e.textContent); noLeak(s, 'maisons depuis Léa'); noLeak((await preview()).text, 'maisons depuis Léa (impression)');
@@ -271,7 +271,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|confiseur|\bpilote\b|rue Secrète|Note 
 
         await t('🧑‍🏫 les métiers pour l’école : une fiche par métier, la lignée ou toute la famille', async () => {
             await open('metiers-ecole'); await p.waitForSelector('[data-me-list] li');
-            assert.match(await p.$eval('[data-me-sum]', e => e.textContent), /3 fiche\(s\) métier/);
+            assert.match(await p.$eval('[data-me-sum]', e => e.textContent), /3 fiches métier/);
             const l = await p.$eval('[data-me-list]', e => e.textContent); assert.match(l, /meunier/i); assert.match(l, /forgeron/i); assert.match(l, /instituteur/i); noLeak(l, 'métiers');
             const b = await body(); assert.match(b, /Questions pour la classe/); assert.match(b, /Dessine ce métier ici/); assert.match(b, /Dans notre famille/);
             await p.click('[data-tr-page] [name=ask]'); await sleep(600); assert.doesNotMatch(await body(), /Questions pour la classe/);

@@ -9813,7 +9813,7 @@ function delete_event_type(PDO $pdo, array $data): array
     $id = safe_int($data['id'] ?? 0);
     if (!$id) throw new RuntimeException('Identifiant manquant');
     $usage = (int)$pdo->query("SELECT count(*) FROM events WHERE event_type_id = $id")->fetchColumn();
-    if ($usage > 0) throw new RuntimeException("Ce type est utilisé par $usage événement(s) et ne peut pas être supprimé");
+    if ($usage > 0) throw new RuntimeException(i18n_t('Ce type est utilisé par {n} événement(s) et ne peut pas être supprimé', ['n' => $usage]));
     $pdo->prepare('DELETE FROM event_types WHERE id=?')->execute([$id]);
     log_change($pdo, 'event_type', $id, 'delete', "Type d'événement supprimé");
     return ['id' => $id];

@@ -819,7 +819,7 @@ function sacte_resi_share(PDO $pdo, array $d): array
         $merged++;
     }
     evp_touch($pdo, $eventId);
-    $undo = sacte_undo_keep($pdo, 'Domicile partagé avec ' . $added . ' personne(s)', $payload, $eventId);
+    $undo = sacte_undo_keep($pdo, i18n_fr_s('Domicile partagé avec ' . $added . ' personne(s)'), $payload, $eventId);
     log_change($pdo, 'event', $eventId, 'participants', 'Événement « ' . $e['type_label'] . ' » partagé avec ' . $added . ' personne(s)' . ($merged ? ', ' . $merged . ' doublon(s) réuni(s)' : ''));
     return ['event_id' => $eventId, 'added' => $added, 'merged' => $merged, 'undo_id' => $undo];
 }

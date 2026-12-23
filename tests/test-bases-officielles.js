@@ -238,7 +238,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             if (await p.evaluate(() => typeof window.LCNDA_EXT.ouChercher?.openPerson === 'function')) {
                 await p.evaluate(() => window.LCNDA_EXT.ouChercher.openPerson(1));
                 await p.waitForSelector('.bo-ouc [data-bo-ouc="mpf"]', {timeout: 20000});
-                assert.match(await p.textContent('.bo-ouc'), /1 fiche\(s\) qui lui ressemblent/);
+                assert.match(await p.textContent('.bo-ouc'), /1 fiche qui lui ressemble /);
             }
         });
         await t('le bloc est avec les blocs de contexte de la fiche ; il s’éteint dans les Réglages (genealogie-bases-officielles, ↶) ; caché quand il n’a rien à dire', async () => {

@@ -71,7 +71,7 @@ const startServer = async dir => {
         assert.match(s, /addEventListener\('beforeunload',\(\)=>\{if\(timer\|\|Object\.keys\(pending\.set\)\.length\|\|pending\.remove\.size\)flush\(true\);\}\)/);
         assert.match(s, /const UNSENT='genealogie-settings-unsent'/);
         // (avec le secret « genealogie-artist-keys », jeton Discogs / clé TMDb, lui aussi gardé sur cet ordinateur : docs/reglages-inventaire.md)
-        assert.match(s, /'genealogie-bg-photo','genealogie-artist-keys',UNSENT\]/, 'la clé reste sur cet ordinateur');
+        assert.match(s, /LOCAL_ONLY=new Set\(\[[^\]]*'genealogie-bg-photo','genealogie-artist-keys',(?:'[a-z0-9-]+',)*UNSENT\]/, 'la clé reste sur cet ordinateur');
     });
     await t('statique : petits écarts (7)', async () => {
         const idx = read('index.php'), et = read('assets/js/heritage-edittools.js'), app = read('assets/js/app.js'), css = read('assets/css/app.css');

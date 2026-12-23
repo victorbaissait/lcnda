@@ -170,7 +170,7 @@ const sandbox = async () => {
         assert.match(pages[0].svg, /Les MAZAUD et les LACOMBE/); assert.match(pages[0].svg, /3 villes/); assert.match(pages[0].svg, /data-clp="1"/, 'la planche en vignette');
         const som = pages[1].svg; assert.match(som, /Sommaire/); for (const [nm, p] of [['VALOMBRE \\(bourg\\)', 3], ['Saint-Lacombe', 4], ['Mazaud', 5]]) assert.match(som, new RegExp(`>${nm}<[\\s\\S]*?>${p}</text>`), nm);
         assert.match(som, />Légende et sources<[\s\S]*?>6<\/text>/);
-        assert.match(pages[2].svg, />VALOMBRE \(bourg\)</); assert.match(pages[2].svg, /2 événement\(s\) de la famille dans la commune/); assert.match(pages[2].svg, /Valombre \(2\)/);
+        assert.match(pages[2].svg, />VALOMBRE \(bourg\)</); assert.match(pages[2].svg, /2 événements de la famille dans la commune/); assert.match(pages[2].svg, /Valombre \(2\)/);
         assert.ok(pages[2].map && /^<svg/.test(pages[2].map)); assert.match(pages.at(-1).svg, /IGN ADMIN EXPRESS/); assert.match(pages.at(-1).svg, /geoservices\.ign\.fr/);
     });
 };

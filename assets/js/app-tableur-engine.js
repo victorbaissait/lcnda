@@ -520,7 +520,7 @@
         const col = /^#[0-9a-f]{6}$/i.test(String(a[2] ?? '')) ? String(a[2]) : ''; return new SSpark(vals.slice(0, 500), kind, col); }, {alias: ['SPARKLINE']});
     class SLam { constructor(params, body, ctx) { this.params = params; this.body = body; this.ctx = ctx; } }
     const varName = nd => (nd && nd.k === 'name' ? String(nd.v).toUpperCase() : nd && nd.k === 'ref' && !nd.sheet ? String(nd.raw || '').toUpperCase() : '');
-    const lamApply = (eng, lam, vals) => { if (!(lam instanceof SLam)) return err('#VALEUR!', {why: 'il faut une LAMBDA(…)'}); if (vals.length !== lam.params.length) return err('#VALEUR!', {why: `cette LAMBDA attend ${lam.params.length} valeur(s)`});
+    const lamApply = (eng, lam, vals) => { if (!(lam instanceof SLam)) return err('#VALEUR!', {why: 'il faut une LAMBDA(…)'}); if (vals.length !== lam.params.length) return err('#VALEUR!', {why: `cette LAMBDA attend ${lam.params.length} valeur${lam.params.length > 1 ? 's' : ''}`});
         const vars = new Map(lam.ctx.vars || []); lam.params.forEach((p, i) => vars.set(p, vals[i])); const v = eng.ev(lam.body, {...lam.ctx, vars, depth: (lam.ctx.depth || 0) + 1});
         return (lam.ctx.depth || 0) > 200 ? err('#CALC!', {why: 'trop de LAMBDA imbriquées'}) : v; };
     def('LET', 'Logique', 'LET(nom1; valeur1; [nom2; valeur2]; …; calcul)', 'Donne un nom à une valeur pour l’utiliser dans le calcul.', 'LET', (args, ctx, eng) => {

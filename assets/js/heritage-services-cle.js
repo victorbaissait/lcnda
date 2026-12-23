@@ -28,6 +28,7 @@
     let st = null, loading = null;
     async function status(force = false) {
         if (ro()) return {services: [], guest: true};
+        if (window.GENEALOGY_READY === false) return {services: [], options: {}}; // écran d’installation : pas encore de base à lire
         if (st && !force) return st;
         if (loading && !force) return loading;
         loading = (async () => { try { st = await A().api('svk_status'); } catch (_) { st = st || {services: [], options: {}}; } return st; })();

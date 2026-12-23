@@ -68,45 +68,31 @@ function i18n_t(string $text, array $vars = [], string $ctx = ''): string
 }
 
 /**
- * 🇫🇷 L'accord en français : « {n} personnes » avec n = 1 → « 1 personne » (et les mots accordés qui suivent : « vivante »,
- * « est »…). Seulement pour un nom connu juste après un nombre {x}. Même règle dans le navigateur : assets/js/app-i18n.js (frAgree).
+ * 🇫🇷 L'accord en français : « {n} personnes vivantes sont là » avec n = 1 → « 1 personne vivante est là » ; « {n} photo(s) » →
+ * « 1 photo », « 3 photos ». La règle est dans lib/i18n_accord.php (la même que frAgree, assets/js/app-i18n.js), chargée
+ * seulement quand elle sert : un nombre qui vaut 1, ou un « (s) » dans le texte.
  */
 function i18n_fr_agree(string $s, array $vars): string
 {
     if (!str_contains($s, '{')) { return $s; }
-    static $sing = null, $agree = null;
-    if ($sing === null) {
-        $pairs = static function (string $list): array { $o = []; foreach (preg_split('/\s+/', trim($list)) as $x) { [$a, $b] = explode(':', $x, 2); $o[$a] = $b; } return $o; };
-        $sing = $pairs('personnes:personne enfants:enfant ancêtres:ancêtre fiches:fiche générations:génération vivants:vivant vivantes:vivante descendants:descendant
-            cousins:cousin cousines:cousine frères:frère sœurs:sœur petits-enfants:petit-enfant conjoints:conjoint mariages:mariage sources:source photos:photo
-            événements:événement individus:individu membres:membre invités:invité familles:famille médias:média documents:document actes:acte éléments:élément
-            résultats:résultat notes:note lieux:lieu dates:date années:année jours:jour heures:heure semaines:semaine ans:an liens:lien lignes:ligne pages:page
-            fichiers:fichier dossiers:dossier listes:liste étiquettes:étiquette albums:album images:image cartes:carte questions:question réponses:réponse
-            erreurs:erreur alertes:alerte doublons:doublon couples:couple foyers:foyer branches:branche noms:nom prénoms:prénom métiers:métier villes:ville
-            communes:commune parents:parent témoins:témoin hommes:homme femmes:femme recensements:recensement rappels:rappel pistes:piste enquêtes:enquête
-            hypothèses:hypothèse preuves:preuve étapes:étape mots:mot modèles:modèle versions:version sauvegardes:sauvegarde modifications:modification animaux:animal');
-        $agree = $pairs('vivantes:vivante vivants:vivant confidentielles:confidentielle confidentiels:confidentiel trouvées:trouvée trouvés:trouvé datées:datée datés:daté
-            placées:placée placés:placé connues:connue connus:connu anciennes:ancienne anciens:ancien possibles:possible reliées:reliée reliés:relié relevées:relevée
-            relevés:relevé retrouvées:retrouvée retrouvés:retrouvé introuvables:introuvable proches:proche ajoutées:ajoutée ajoutés:ajouté envoyées:envoyée envoyés:envoyé
-            retirées:retirée retirés:retiré cachées:cachée cachés:caché masquées:masquée masqués:masqué choisies:choisie choisis:choisi supprimées:supprimée supprimés:supprimé
-            créées:créée créés:créé modifiées:modifiée modifiés:modifié liées:liée liés:lié importées:importée importés:importé manquantes:manquante manquants:manquant
-            inconnues:inconnue inconnus:inconnu nées:née nés:né mariées:mariée mariés:marié décédées:décédée décédés:décédé nouvelles:nouvelle nouveaux:nouveau
-            enregistrées:enregistrée enregistrés:enregistré vues:vue vus:vu seules:seule seuls:seul sont:est ont:a n’ont:n’a portent:porte manquent:manque ou:ou et:et');
+    $need = preg_match('/\((s|x|es|aux)\)/', $s) === 1;
+    foreach ($need ? [] : $vars as $v) {
+        if (is_int($v) || is_float($v) ? abs($v) >= 1 && abs($v) < 2 : is_string($v) && preg_match('/^\s*[-−]?(1|une?)(?![\p{L}\d])/u', $v)) { $need = true; break; }
     }
-    return (string) preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}([ \x{00a0}\x{202f}])([\p{L}’\'-]+)((?:,?[ \x{00a0}][\p{L}’\'-]+){0,4})/iu', static function (array $m) use ($vars, $sing, $agree): string {
-        $one = $sing[$m[3]] ?? null;
-        if ($one === null || !array_key_exists($m[1], $vars)) { return $m[0]; }
-        $raw = $vars[$m[1]];
-        $n = is_int($raw) || is_float($raw) ? (float) $raw : (is_numeric($x = str_replace([' ', "\u{00a0}", "\u{202f}", ','], ['', '', '', '.'], (string) $raw)) ? (float) $x : null);
-        if ($n === null || abs($n) < 1 || abs($n) >= 2) { return $m[0]; } // 1 seulement (« 0 fiches » reste comme l’app l’écrit)
-        $stop = false;
-        $after = (string) preg_replace_callback('/(,?[ \x{00a0}])([\p{L}’\'-]+)/u', static function (array $w) use (&$stop, $agree): string {
-            // après une virgule, seulement un adjectif ou un participe (« 1 fiche seule, reliée à personne ») : jamais un verbe ni « ou », « et »
-            if ($stop || !isset($agree[$w[2]]) || (str_starts_with($w[1], ',') && in_array($w[2], ['sont', 'ont', 'n’ont', "n'ont", 'portent', 'manquent', 'attendent', 'ou', 'et'], true))) { $stop = true; return $w[0]; }
-            return $w[1] . $agree[$w[2]];
-        }, $m[4]);
-        return '{' . $m[1] . '}' . $m[2] . $one . $after;
-    }, $s);
+    if (!$need) { return $s; }
+    require_once __DIR__ . '/i18n_accord.php';
+    return fr_agree($s, $vars);
+}
+
+/**
+ * Un texte déjà composé avec ses nombres (l'historique, le journal d'un dossier) : « 3 ajout(s), 1 doublon(s) écarté(s) » →
+ * « 3 ajouts, 1 doublon écarté ». Rien n'est touché entre « » : c'est un nom ou un titre tapé.
+ */
+function i18n_fr_s(string $s): string
+{
+    if (!preg_match('/\((s|x|es|aux)\)/', $s)) { return $s; }
+    return (string) preg_replace_callback('/«[^»]*»|(?<![\p{L}\d.,])(\d+(?:[ \x{00a0}\x{202f}]\d{3})*)((?:,?[ \x{00a0}\x{202f}][^«»;·.:!?—()\n\d]*|\((?:s|x|es|aux)\))+)/u', static fn (array $m): string => isset($m[2]) && preg_match('/\((s|x|es|aux)\)/', $m[2])
+        ? $m[1] . substr(i18n_fr_agree('{n}' . $m[2], ['n' => $m[1]]), 3) : $m[0], $s) ?: $s;
 }
 
 /** croate (hr) : one (1, 21, 31… sauf 11) | few (2–4, 22–24… sauf 12–14) | other ;

@@ -90,7 +90,7 @@ function vector_map_places(PDO $pdo, float $n, float $s, float $w, float $e): ar
         $key = mb_strtolower(trim((string) $r['name'])) . '|' . round((float) $r['lat'], 2) . '|' . round((float) $r['lon'], 2); // le même lieu saisi plusieurs fois : une seule fois sur le plan
         if (isset($seen[$key])) { continue; }
         $seen[$key] = true;
-        $places[] = ['id' => (int) $r['id'], 'label' => (string) $r['name'], 'detail' => trim(implode(', ', array_filter([(string) $r['county'], ((int) $r['n']) ? $r['n'] . ' événement(s)' : '']))), 'lat' => (float) $r['lat'], 'lon' => (float) $r['lon']];
+        $places[] = ['id' => (int) $r['id'], 'label' => (string) $r['name'], 'detail' => trim(implode(', ', array_filter([(string) $r['county'], ((int) $r['n']) ? i18n_fr_s($r['n'] . ' événement(s)') : '']))), 'lat' => (float) $r['lat'], 'lon' => (float) $r['lon']];
     }
     $addresses = [];
     $st = $pdo->prepare("SELECT e.id, e.address, e.year, e.precise_lat AS lat, e.precise_lon AS lon, t.label AS type, p.id AS person_id, trim(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')) AS person

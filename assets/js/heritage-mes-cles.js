@@ -69,7 +69,7 @@
     const items = () => state.items;
     const has = service => state.items.some(x => x.service === service && x.id === 's_' + service && x.readable);
     async function load(force = false) {
-        if (state.loaded && !force) return state;
+        if (window.GENEALOGY_READY === false || (state.loaded && !force)) return state; // écran d’installation : pas encore de base à lire
         if (loading && !force) return loading;
         loading = (async () => {
             try { const r = await api('mes_cles'); state = {loaded: true, ro: !!r.ro, protection: r.protection || 'file', items: Array.isArray(r.items) ? r.items : []}; }

@@ -598,7 +598,7 @@ function sp2_trap_import(PDO $pdo, array $d): array
 
 function sp2_batch(PDO $pdo, string $kind, string $summary, array $undo): int
 {
-    $pdo->prepare('INSERT INTO sp2_batches(kind, summary, undo_json) VALUES(?,?,?)')->execute([$kind, mb_substr($summary, 0, 300), json_encode($undo)]);
+    $pdo->prepare('INSERT INTO sp2_batches(kind, summary, undo_json) VALUES(?,?,?)')->execute([$kind, mb_substr(i18n_fr_s($summary), 0, 300), json_encode($undo)]);
     return (int) $pdo->lastInsertId();
 }
 /** ↶ une série entière : les lignes créées partent, les séjours fermés se rouvrent */

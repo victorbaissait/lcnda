@@ -367,7 +367,7 @@ champs_plus_register('tosee', [
         foreach (array_slice(is_array($v) && is_array($v['done'] ?? null) ? array_values($v['done']) : [], 0, 100) as $k) { $k = is_scalar($k) ? (string) $k : ''; if (preg_match('/^[A-Za-z0-9_:.\-]{1,60}$/', $k)) { $done[] = $k; } }
         return $done ? ['done' => array_values(array_unique($done))] : [];
     },
-    'text' => static fn(array $f, mixed $v): string => is_array($v) && !empty($v['done']) ? count($v['done']) . ' source(s) consultée(s)' : '',
+    'text' => static fn(array $f, mixed $v): string => is_array($v) && !empty($v['done']) ? i18n_fr_s(count($v['done']) . ' source(s) consultée(s)') : '',
 ]);
 
 /* ═════════ 118 📶 avancement (calculé) · 120-124 📆 ce jour-là ═════════ */

@@ -260,7 +260,7 @@
             function scoreHtml() {
                 const S = st();
                 if (isTeam) { const T = S.teamTotal || [0, 0]; return `<table class="cx-score"><tr><th>${esc(name(0))} + ${esc(name(2))}</th><td>${T[0]}</td></tr><tr><th>🤖 ${esc(name(1))} + ${esc(name(3))}</th><td>${T[1]}</td></tr></table><p class="muted jf-small">${esc(i18n('Manche {n}. Partie en {target} points.', {n: String(S.manche), target: String(CC.get('belote').E.target)}))}</p>`; }
-                if (K === 'bataille') return `<p class="jf-small">${api.plural(S.plis, 'pli')} joués.</p>`;
+                if (K === 'bataille') return `<p class="jf-small">${api.plural(S.plis, 'pli')} ${S.plis > 1 ? 'joués' : 'joué'}.</p>`;
                 if (K === 'crapette') return `<p class="jf-small">${esc(i18n('Cartes encore à poser :'))} ${[0, 1].map(p => `${label(p)} ${CC.get('crapette').E.left(S, p)}`).join(' · ')}</p>`;
                 const E = CC.get(K).E, goal = E.target ? i18n(K === 'huit' || K === 'dame' ? 'Partie en {n} points (le moins de points gagne).' : 'Partie en {n} points.', {n: String(E.target)}) : E.manches ? i18n(K === 'tarot' ? 'Partie en {n} donnes.' : 'Partie en {n} manches.', {n: String(E.manches)}) : '';
                 return `<table class="cx-score">${S.total.map((v, p) => `<tr><th>${label(p)}</th><td>${v}</td>${S.lastScore ? `<td class="muted">${S.lastScore[p] > 0 ? '+' : ''}${S.lastScore[p]}</td>` : ''}</tr>`).join('')}</table><p class="muted jf-small">${esc(i18n(K === 'tarot' ? 'Donne {n}.' : 'Manche {n}.', {n: String(S.manche)}))} ${esc(goal)}</p>`;

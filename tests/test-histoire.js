@@ -129,7 +129,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('fiche sans le pack : le bloc dit comment l’installer, et compte déjà les enfants de la famille', async () => {
             await openPerson(1);
             assert.ok(await p.$('[data-hist-life="1"] [data-hist-install]'), 'bouton « Installer »');
-            assert.match(await blockText(1), /2 enfant\(s\) sur 4 mort\(s\) avant 5 ans \(1 sans date de décès\)/);
+            assert.match(await blockText(1), /2 enfants sur 4 morts avant 5 ans \(1 sans date de décès\)/);
         });
         await t('un clic sur « 📦 Installer » dans le bloc : Réglages → 🏘 Histoire du lieu, téléchargé, vérifié, rangé', async () => {
             await p.click('[data-hist-life="1"] [data-hist-install]');
@@ -176,10 +176,10 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('.hist-settings [data-hist-fhmd]', {timeout: 20000});
             assert.match(await p.textContent('[data-hist-fhmd]'), /2 département/);
             await p.click('[data-hist-fhmd]');
-            await toastWith(/2 table\(s\) de mortalité/);
+            await toastWith(/2 tables de mortalité/);
             assert.deepStrictEqual((await api('hist_fhmd_status')).codes, ['06', '19']);
             await openPerson(1);
-            assert.match((await blockText(1)).replace(/\s+/g, ' '), /2 enfant\(s\) sur 4 mort\(s\) avant 5 ans \(1 sans date de décès\) ; en Corrèze, 1901–1905 : 1 enfant sur 6 \(18 %\)\./);
+            assert.match((await blockText(1)).replace(/\s+/g, ' '), /2 enfants sur 4 morts avant 5 ans \(1 sans date de décès\) ; en Corrèze, 1901–1905 : 1 enfant sur 6 \(18 %\)\./);
             await p.evaluate(() => window.LCNDA_EXT.histoire.openSettings());
             await p.waitForSelector('.hist-settings [data-hist-fhmd-remove]', {timeout: 20000});
             await p.click('[data-hist-fhmd-remove]'); await toastWith(/Tables de mortalité supprimées/);

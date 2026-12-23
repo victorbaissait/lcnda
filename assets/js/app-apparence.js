@@ -218,7 +218,7 @@
         if (typeof text !== 'string' || !text.trim()) { out.msg = 'Rien à lire.'; return out; }
         if (text.length > 2000000) { out.msg = 'Ce fichier est trop gros (2 Mo au plus).'; return out; }
         let doc;
-        try { doc = new DOMParser().parseFromString(text, 'image/svg+xml'); } catch (_) { doc = null; }
+        try { doc = new DOMParser().parseFromString(text.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ' '), 'image/svg+xml'); } catch (_) { doc = null; } // les « on…= » du fichier sont retirés avant même de le lire
         const root = doc?.documentElement;
         if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) { out.msg = 'Ce n’est pas un dessin SVG lisible.'; return out; }
         const NS = 'http://www.w3.org/2000/svg';

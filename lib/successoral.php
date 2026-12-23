@@ -362,7 +362,7 @@ function succ_case_out(PDO $pdo, array $r): array
 function succ_journal(PDO $pdo, int $caseId, string $kind, string $text): void
 {
     if (!in_array($kind, SUCC_JOURNAL_KINDS, true)) { $kind = 'other'; }
-    $pdo->prepare('INSERT INTO succ_journal(case_id, at, kind, text) VALUES(?,?,?,?)')->execute([$caseId, date('Y-m-d H:i:s'), $kind, mb_substr($text, 0, 1000)]);
+    $pdo->prepare('INSERT INTO succ_journal(case_id, at, kind, text) VALUES(?,?,?,?)')->execute([$caseId, date('Y-m-d H:i:s'), $kind, mb_substr(i18n_fr_s($text), 0, 1000)]);
 }
 /* ⚖️ « Un doute sur la loi ? » → « ✍️ Noter dans le dossier » : la question telle que tapée et, facultatif, un lien collé.
  * Le lien n'est gardé que s'il commence par https:// et que l'hôte est exactement un site officiel (même règle que

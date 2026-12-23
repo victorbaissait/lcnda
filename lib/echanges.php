@@ -763,7 +763,7 @@ function export_places_geo(PDO $pdo, string $format): never
         return strtolower('ff' . $m[3] . $m[2] . $m[1]);
     };
     $x = ['<?xml version="1.0" encoding="UTF-8"?>', '<kml xmlns="http://www.opengis.net/kml/2.2">', '<Document>', '<name>' . echanges_xml('Lieux de la famille') . '</name>',
-        '<description>' . echanges_xml('Exporté depuis LCNDA le ' . date('d/m/Y') . ' : ' . $count . ' lieu(x).') . '</description>'];
+        '<description>' . echanges_xml('Exporté depuis LCNDA le ' . date('d/m/Y') . ' : ' . i18n_fr_s($count . ' lieu(x).')) . '</description>'];
     $n = 0;
     foreach ($folders as $kind => $f) { $n++; $x[] = '<Style id="s' . $n . '"><IconStyle><color>' . $kmlColor((string) $f['color']) . '</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>'; }
     $n = 0;

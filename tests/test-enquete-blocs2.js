@@ -190,7 +190,7 @@ echo json_encode($I + ['inv' => $inv, 'inv2' => $inv2, 'acte' => $acte, 'photo' 
             await openInv(ID.inv);
             await act(() => p.check('[data-eb2-mdone="q"]'));
             assert.strictEqual((await bx('method')).done.q, true);
-            assert.match(await xb('method'), /1 étape\(s\) sur/);
+            assert.match(await xb('method'), /1 étape sur/);
             await p.fill('[data-eb2-add="method"] [name=t]', 'Écrire au curé de Tulle'); await act('[data-eb2-add="method"] [type=submit]');
             assert.strictEqual((await bx('method')).extra[0].t, 'Écrire au curé de Tulle');
             await toastUndo('Étape ajoutée'); assert.ok(!(await bx('method')).extra?.length, '↶');

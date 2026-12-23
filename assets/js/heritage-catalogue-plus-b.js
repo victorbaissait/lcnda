@@ -201,7 +201,7 @@
     /** 🔔 les retours de prêt dans les 14 jours : une cloche dans la barre du haut */
     let bellAt = 0;
     const bell = async () => {
-        if (kiosk() || Date.now() - bellAt < 60000) return; bellAt = Date.now();
+        if (kiosk() || window.GENEALOGY_READY === false || Date.now() - bellAt < 60000) return; bellAt = Date.now();
         let due = []; try { due = arr((await get('loans_due')).loans); } catch (_) { return; }
         const bar = document.querySelector('.topbar-meta'); let btn = document.querySelector('[data-crp-bell]');
         if (!due.length) { btn?.remove(); return; }
