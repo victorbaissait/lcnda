@@ -5,8 +5,10 @@
  *   node scripts/donnees-manifest.js [--branch main] [--check]
  *
  * Pour chaque pack : version (= date des données), built, sha256 et taille de chaque fichier, nombre de lignes, licence, source.
- * La date vient du champ « built » du fichier (mis par son script de fabrication) ; sinon la date du dernier enregistrement git
- * du fichier ; sinon la date du fichier sur le disque.
+ * La date vient du champ « built » du fichier (mis par son script de fabrication) ; sinon, si le fichier n'a pas changé depuis le
+ * sommaire précédent (même empreinte), la date de ce sommaire ; sinon la date du dernier enregistrement git du fichier ; sinon la
+ * date du fichier sur le disque. (Un clone sans tout l'historique, comme ceux des ateliers GitHub, donne à TOUS les fichiers la
+ * date du dernier enregistrement : sans la règle de l'empreinte, chaque atelier ferait croire que toutes les données sont neuves.)
  * L'app lit ce sommaire (lib/donnees_maj.php) : il dit ce qui est installé, et, lu sur GitHub
  * (raw.githubusercontent.com/victorbaissait/lcnda/<branche>/assets/data/manifest.json), s'il existe une version plus récente.
  * Relancé par .github/workflows/donnees-maj.yml après avoir refait des packs.
@@ -98,6 +100,10 @@ function readJson(abs) {
     try { return JSON.parse(b.toString('utf8')); } catch (_) { return null; }
 }
 
+/* le sommaire précédent : un fichier resté le même garde la date de son pack */
+const before = (() => { try { return JSON.parse(fs.readFileSync(OUT, 'utf8')).packs || {}; } catch (_) { return {}; } })();
+const keptDate = (id, f, sha) => { const p = before[id]; return p && p.files?.[f]?.sha256 === sha && isDate(p.built) ? p.built : null; };
+
 function build() {
     const files = walk(DATA), packs = packsOf(files), git = gitDates();
     const out = {format: 1, about: 'Sommaire des données livrées avec LCNDA (scripts/donnees-manifest.js)', repo: 'victorbaissait/lcnda', branch: BRANCH, packs: {}};
@@ -109,12 +115,13 @@ function build() {
             const abs = path.join(DATA, f), buf = fs.readFileSync(abs);
             entry.files[f] = {sha256: crypto.createHash('sha256').update(buf).digest('hex'), size: buf.length};
             entry.size += buf.length;
-            if (f.endsWith('.bin')) { dates.push(git[f] && !dirty.has(f) ? git[f] : fs.statSync(abs).mtime.toISOString().slice(0, 10)); continue; }
+            const when = () => keptDate(id, f, entry.files[f].sha256) || (git[f] && !dirty.has(f) ? git[f] : fs.statSync(abs).mtime.toISOString().slice(0, 10));
+            if (f.endsWith('.bin')) { dates.push(when()); continue; }
             const j = readJson(abs);
             entry.rows += rowsOf(j);
             const m = j && !Array.isArray(j) && typeof j === 'object' ? j : {};
             const built = [m.built, m.generated, m.updated, m.checked, m.meta?.built, m.source?.built].find(isDate);
-            dates.push(built ? built.slice(0, 10) : git[f] && !dirty.has(f) ? git[f] : fs.statSync(abs).mtime.toISOString().slice(0, 10));
+            dates.push(built ? built.slice(0, 10) : when());
             if (!meta && (m.licence || m.license || m.source || m.attr || m.src)) meta = m;
         }
         const d = dates.sort().pop() || '';

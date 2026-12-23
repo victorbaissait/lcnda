@@ -14,7 +14,7 @@ Chaque commune est écrite sur UNE ligne du fichier (lib/donnees_ouvertes_plus.p
   python3 -I scripts/donnees-ouvertes-plus/build_bdnb.py <dossier de sortie> [<dossier de travail>] [départements…]
   python3 -I scripts/donnees-ouvertes-plus/build_bdnb.py --essai <dossier de csv> <dossier de sortie>   (sans réseau : des CSV déjà là)
 """
-import csv, gzip, io, json, math, os, re, sqlite3, sys, tarfile, unicodedata, urllib.request
+import csv, gzip, http.client, io, json, math, os, re, sqlite3, subprocess, sys, tarfile, threading, time, unicodedata, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dop  # noqa: E402
 
@@ -27,6 +27,9 @@ TABLES = {
     'rel_batiment_groupe_adresse': ['batiment_groupe_id', 'cle_interop_adr'],
     'adresse': ['cle_interop_adr', 'code_commune_insee', 'numero', 'rep', 'nom_voie', 'type_voie', 'libelle_adresse'],
 }
+# sans ces colonnes le pack serait vide : on s'arrête tout de suite, au lieu de lire 40 Go pour rien
+NEED = {'batiment_groupe': ['batiment_groupe_id', 'code_departement_insee'], 'batiment_groupe_ffo_bat': ['batiment_groupe_id', 'annee_construction'],
+        'rel_batiment_groupe_adresse': ['batiment_groupe_id', 'cle_interop_adr'], 'adresse': ['cle_interop_adr', 'code_commune_insee', 'numero', 'nom_voie']}
 ABBR = {'r': 'rue', 'av': 'avenue', 'ave': 'avenue', 'bd': 'boulevard', 'bld': 'boulevard', 'boul': 'boulevard', 'pl': 'place', 'ch': 'chemin', 'chem': 'chemin', 'imp': 'impasse',
         'rte': 'route', 'fbg': 'faubourg', 'faub': 'faubourg', 'gde': 'grande', 'gd': 'grand', 'st': 'saint', 'ste': 'sainte', 'sq': 'square', 'all': 'allee', 'pas': 'passage',
         'crs': 'cours', 'sent': 'sentier', 'ham': 'hameau', 'lt': 'lieutenant', 'mal': 'marechal', 'gal': 'general', 'pdt': 'president'}
@@ -101,19 +104,35 @@ def table_of(name):
     return b if b in TABLES else None
 
 
+def position(wkt):
+    """la géométrie (longue) → « lat lon » : seul le centre est gardé, la base de travail reste petite"""
+    lat, lon = centre(wkt)
+    return '' if lat is None else f'{lat} {lon}'
+
+
 def load_csv(db, table, fh):
     """un CSV (flux texte) → la table de travail (colonnes utiles seulement)"""
     rd = csv.reader(fh)
     head = [h.strip().lower() for h in next(rd, [])]
     want = TABLES[table]
     idx = [head.index(c) if c in head else -1 for c in want]
-    if idx[0] < 0:
-        dop.log(f'  {table} : colonne {want[0]} absente — table sautée'); return 0
+    if 'geom_groupe' in want and 'geom_groupe' not in head and 'wkt' in head:   # l'autre nom que ces exports donnent à la géométrie
+        idx[want.index('geom_groupe')] = head.index('wkt')
+    lost = [c for c in NEED[table] if c not in head]
+    if lost:
+        dop.log(f"⛔ {table} : colonnes attendues absentes ({', '.join(lost)}) — le fichier contient : {', '.join(head)[:600]}"); sys.exit(4)
+    empty = [c for c, i in zip(want, idx) if i < 0]
+    if empty:
+        dop.log(f"  {table} : sans {', '.join(empty)} (resteront vides)")
+    ig = want.index('geom_groupe') if 'geom_groupe' in want else -1
     db.execute(f'CREATE TABLE IF NOT EXISTS {table} ({", ".join(c + " TEXT" for c in want)})')
     n, batch = 0, []
     q = f'INSERT INTO {table} VALUES ({",".join("?" * len(want))})'
     for r in rd:
-        batch.append([r[i] if 0 <= i < len(r) else '' for i in idx])
+        v = [r[i] if 0 <= i < len(r) else '' for i in idx]
+        if ig >= 0:
+            v[ig] = position(v[ig])
+        batch.append(v)
         if len(batch) >= 50000:
             db.executemany(q, batch); n += len(batch); batch = []
     if batch:
@@ -123,20 +142,122 @@ def load_csv(db, table, fh):
     return n
 
 
-def load_tar(db, url):
-    """l'export en .tar.gz, lu en flux (rien n'est écrit sur le disque que les colonnes utiles)"""
-    req = urllib.request.Request(url, headers={'User-Agent': dop.UA})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        with tarfile.open(fileobj=r, mode='r|gz') as tf:
+class Flux:
+    """un gros fichier lu en flux et repris là où il s'est arrêté quand la connexion tombe (en-tête Range) : ≈ 40 Go, une heure ou deux"""
+
+    def __init__(self, url, tries=20, pause=5):
+        self.url, self.tries, self.pause = url, tries, pause
+        self.pos, self.total, self.etag, self.r, self.said, self.t0, self.stop = 0, 0, '', None, 0, time.time(), False
+
+    def _open(self):
+        h = {'User-Agent': dop.UA, 'Accept-Encoding': 'identity'}
+        if self.pos:
+            h['Range'] = f'bytes={self.pos}-'
+            if self.etag:
+                h['If-Range'] = self.etag
+        r = urllib.request.urlopen(urllib.request.Request(self.url, headers=h), timeout=120)
+        if self.pos and r.status != 206:
+            r.close()
+            raise RuntimeError('le fichier a changé pendant la lecture, ou le serveur ne sait pas reprendre au milieu')
+        if not self.pos:
+            self.total, self.etag = int(r.headers.get('Content-Length') or 0), r.headers.get('ETag') or ''
+        self.r = r
+
+    def close(self):
+        r, self.r = self.r, None
+        if r is not None:
+            try:
+                r.close()
+            except OSError:
+                pass
+
+    def read(self, n):
+        fails = 0
+        while True:
+            try:
+                if self.r is None:
+                    self._open()
+                d = self.r.read(n)
+                if not d and self.pos < self.total:
+                    raise ConnectionError('connexion coupée')
+                self.pos += len(d)
+                if self.pos - self.said >= 2_000_000_000:
+                    self.said = self.pos
+                    dop.log(f'    {self.pos / 1e9:.0f} Go lus sur {self.total / 1e9:.0f} ({self.pos / 1e6 / max(1, time.time() - self.t0):.0f} Mo par seconde)')
+                return d
+            except (OSError, http.client.HTTPException) as e:
+                self.close()
+                fails += 1
+                if self.stop or fails > self.tries or getattr(e, 'code', 0) in (400, 401, 403, 404, 410, 416):
+                    raise
+                dop.log(f'    coupure à {self.pos:,} octets ({e}) : reprise')
+                time.sleep(min(120, self.pause * fails))
+
+
+class Piece(io.RawIOBase):
+    """un fichier de l'archive, lu d'un bout à l'autre par grands morceaux (un flux ne revient jamais en arrière)"""
+
+    def __init__(self, f):
+        self.f = f
+
+    def readable(self):
+        return True
+
+    def readinto(self, b):
+        d = self.f.read(len(b))
+        b[:len(d)] = d
+        return len(d)
+
+
+def load_tar(db, url, src=None):
+    """l'export en .tar.gz, lu en flux (rien n'est écrit sur le disque que les colonnes utiles) ; gzip décompresse à côté, et la
+    lecture s'arrête dès que les quatre tables sont là"""
+    src = src or Flux(url)
+    gz = subprocess.Popen(['gzip', '-dc'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    broken = []
+
+    def feed():
+        try:
+            while not src.stop:
+                d = src.read(1 << 20)
+                if not d:
+                    break
+                gz.stdin.write(d)
+        except BaseException as e:  # noqa — rendu au fil principal
+            broken.append(e)
+        finally:
+            src.close()
+            try:
+                gz.stdin.close()
+            except OSError:
+                pass
+    th = threading.Thread(target=feed, daemon=True)
+    th.start()
+    left = set(TABLES)
+    try:
+        with tarfile.open(fileobj=gz.stdout, mode='r|') as tf:
             for m in tf:
                 t = table_of(m.name) if m.isfile() else None
-                if not t:
-                    continue
-                f = tf.extractfile(m)
+                f = tf.extractfile(m) if t else None
                 if f is None:
                     continue
                 raw = gzip.GzipFile(fileobj=f) if m.name.endswith('.gz') else f
-                load_csv(db, t, io.TextIOWrapper(raw, encoding='utf-8', errors='replace', newline=''))
+                load_csv(db, t, io.TextIOWrapper(io.BufferedReader(Piece(raw), 1 << 20), encoding='utf-8', errors='replace', newline=''))
+                left.discard(t)
+                if not left:
+                    break
+    except (tarfile.TarError, EOFError, OSError, gzip.BadGzipFile) as e:
+        th.join(10)
+        raise (broken[0] if broken else e)
+    finally:
+        src.stop = True
+        gz.kill()
+        gz.wait()
+        th.join(10)
+    if left:
+        if broken:
+            raise broken[0]
+        dop.log(f"⛔ tables absentes de l'export : {', '.join(sorted(left))}"); sys.exit(4)
 
 
 def index(db):
@@ -181,7 +302,7 @@ def write_deps(db, out, only=None):
             street = street_key(' '.join(x for x in (tv, voie) if x) or re.sub(r'^\s*\d+\s*\w{0,6}\s+', '', lib or ''))
             if not street:
                 continue
-            lat, lon = centre(geom)
+            lat, lon = (float(x) for x in geom.split(' ')) if geom else (None, None)
             y = year(an)
             if y is None and not mur and not surf:
                 continue
@@ -242,7 +363,7 @@ def main():
     if os.path.exists(dbp):
         os.remove(dbp)
     db = sqlite3.connect(dbp)
-    db.execute('PRAGMA journal_mode=OFF'); db.execute('PRAGMA synchronous=OFF')
+    db.execute('PRAGMA journal_mode=OFF'); db.execute('PRAGMA synchronous=OFF'); db.execute('PRAGMA cache_size=-1500000')
     if deps:
         dop.log(f'{len(deps)} fichiers par département annoncés par le jeu de données')
         for r in deps:

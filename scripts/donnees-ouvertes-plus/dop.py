@@ -49,7 +49,10 @@ def get(url, accept='application/json', data=None, tries=6, check=None, cache=Tr
             if body.lstrip()[:9] == b'{"error":' or b'making too many requests' in body[:400].lower():
                 raise RuntimeError('réponse d’erreur : ' + body[:160].decode('utf-8', 'replace'))
             if check:
-                check(body)  # une réponse coupée n'est jamais gardée
+                try:
+                    check(body)  # une réponse coupée n'est jamais gardée
+                except ValueError as e:   # le début de la réponse dit ce que le serveur a envoyé à la place (page d'accueil, panne, refus…)
+                    raise RuntimeError(f"{e} — reçu : {re.sub(r'[ \t\r\n]+', ' ', body[:260].decode('utf-8', 'replace'))}") from e
             if cache:
                 open(f, 'wb').write(body)
             return body

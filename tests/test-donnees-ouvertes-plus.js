@@ -152,6 +152,27 @@ const HISCO_FIX = {fields: ['t', 'lang', 'cc', 'h', 'hc'], rows: [['cordonnier',
         assert.ok(Math.abs(b[7] - 48.0) < 0.2 && Math.abs(b[8] + 4.1) < 0.3, `position ${b[7]}, ${b[8]}`);
         fs.copyFileSync(f, path.join(work, 'ty-bdnb_dcj.json.gz'));
     });
+    await t('BDNB, le gros fichier lu en flux : deux coupures → repris au même octet ; une colonne attendue absente → arrêt tout de suite, avec les colonnes trouvées', async () => {
+        const csv = path.join(work, 'csv'), dir = path.join(work, 'tar'); fs.mkdirSync(dir); fs.cpSync(csv, dir, {recursive: true});
+        fs.writeFileSync(path.join(dir, 'autre_table.csv'), require('crypto').randomBytes(5e6)); // une grande table inutile, avant les nôtres
+        const tar = path.join(work, 'x.tar.gz'); assert.strictEqual(spawnSync('tar', ['-czf', tar, '-C', dir, 'autre_table.csv', 'adresse.csv', 'batiment_groupe.csv', 'batiment_groupe_ffo_bat.csv', 'rel_batiment_groupe_adresse.csv']).status, 0);
+        const body = fs.readFileSync(tar), asked = []; let cuts = 2;
+        const srv = require('http').createServer((q, r) => {
+            const m = /^bytes=(\d+)-$/.exec(q.headers.range || ''), from = m ? Number(m[1]) : 0; asked.push(from);
+            r.writeHead(m ? 206 : 200, {'Content-Length': body.length - from, ETag: '"essai"'});
+            if (cuts-- > 0) { r.write(body.subarray(from, from + 1.4e6), () => setTimeout(() => r.destroy(), 60)); return; }
+            r.end(body.subarray(from));
+        });
+        await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
+        const py = code => new Promise(ok => { const c = require('child_process').spawn('python3', ['-I', '-c', `import sys, sqlite3; sys.path.insert(0, ${JSON.stringify(path.join(root, 'scripts/donnees-ouvertes-plus'))}); import build_bdnb as b; u = 'http://127.0.0.1:${srv.address().port}/x.tar.gz'; db = sqlite3.connect(':memory:'); ${code}`]); let o = '', e = ''; c.stdout.on('data', d => { o += d; }); c.stderr.on('data', d => { e += d; }); c.on('close', status => ok({status, o, e})); });
+        try {
+            let r = await py("b.load_tar(db, u, b.Flux(u, pause=0.05)); print([db.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0] for t in b.TABLES], db.execute('SELECT geom_groupe FROM batiment_groupe').fetchone()[0])");
+            assert.strictEqual(r.status, 0, r.e.slice(-600)); assert.match(r.o, /^\[3, 3, 3, 3\] 4\d\.\d+ -\d\.\d+/, r.o + r.e);
+            assert.strictEqual(asked.length, 3, 'une lecture, deux reprises'); assert.ok(asked[0] === 0 && asked[1] > 0 && asked[2] > asked[1], `repris plus loin : ${asked}`); assert.match(r.e, /coupure à .* reprise/);
+            r = await py("b.NEED['adresse'] = ['cle_interop_adr', 'colonne_renommee']; b.load_tar(db, u, b.Flux(u, pause=0.05))");
+            assert.strictEqual(r.status, 4, r.o + r.e); assert.match(r.e, /⛔ adresse : colonnes attendues absentes \(colonne_renommee\) — le fichier contient : cle_interop_adr, code_commune_insee/);
+        } finally { srv.close(); }
+    });
     await t('HISCO --parse : un fichier délimité (en-têtes par leur nom) → intitulé, langue, pays, code sur 5 chiffres', async () => {
         const f = path.join(work, 'hisco.tsv');
         fs.writeFileSync(f, 'Original\tLanguage\tCountry\tHisco\tHisclass\ncordonnier\tFrench\tFrance\t80110\t9\nBauer\tGerman\tGermany\t61110\t8\n\tFrench\tFrance\t1\t\nxx\tFrench\tFrance\tabc\t\n');

@@ -34,7 +34,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: donnees-ouvertes-plus
+  # la BDNB (des heures) n'écrit rien dans la branche : elle a sa propre file, les autres n'attendent pas derrière elle
+  group: donnees-ouvertes-plus${{ github.event.inputs.quoi == 'bdnb' && '-bdnb' || '' }}
   cancel-in-progress: false
 
 jobs:

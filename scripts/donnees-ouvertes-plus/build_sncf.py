@@ -75,6 +75,8 @@ def main():
     if not res:
         dop.log('⛔ pas de fichier GeoJSON dans le jeu de données'); sys.exit(3)
     fc = json.loads(dop.get(res['url'], 'application/geo+json,application/json', check=json.loads, cache=False, max_bytes=300_000_000))
+    one = ((fc.get('features') or [{}])[0].get('properties') or {})
+    dop.log('  colonnes du fichier : ' + ' ; '.join(f'{k} = {str(v)[:60]}' for k, v in one.items()))
     rows = parse(fc)
     rows.sort(key=lambda r: (r[0], r[1]))
     meta = {'v': 1, 'built': dop.TODAY, 'what': 'Lignes du réseau ferré national et leur statut (exploitée, fermée, neutralisée, déposée…)',

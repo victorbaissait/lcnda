@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dop  # noqa: E402
 
 SOURCES = [{'api': 'https://datasets.iisg.amsterdam', 'pid': 'hdl:10622/JA9B8O', 'name': 'IISH — Files from HISCO database'},
-           {'api': 'https://dataverse.nl', 'pid': 'doi:10.34894/TCFH8N', 'name': 'HSN — Standardized, HISCO-coded and classified occupational titles'}]
+           {'api': 'https://dataverse.nl', 'pid': 'doi:10.34894/TCFH8N', 'name': 'HSN — Standardized, HISCO-coded and classified occupational titles', 'lang': 'nl'}]   # (un fichier sans colonne de langue : celle du jeu)
 OPEN = re.compile(r'^(cc0|cc[- ]?by(?:[- ]sa)?)\b|creativecommons\.org/(publicdomain/zero|licenses/by(-sa)?/)', re.I)
 CLOSED = re.compile(r'\b(nc|nd|non[- ]?commercial|no[- ]?deriv)', re.I)
 LANG = {'dutch': 'nl', 'nederlands': 'nl', 'english': 'en', 'french': 'fr', 'francais': 'fr', 'german': 'de', 'deutsch': 'de', 'swedish': 'sv', 'norwegian': 'no', 'danish': 'da',
@@ -101,6 +101,8 @@ def main():
             except Exception as e:  # noqa
                 dop.log(f'  {fn} : {e}'); continue
             got = parse(body.decode('utf-8', 'replace'))
+            for r in got:
+                r[1] = r[1] or s.get('lang', '')
             dop.log(f'  {fn} : {len(got)} intitulés')
             rows += got
         if len(rows) > n0:
