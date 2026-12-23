@@ -76,5 +76,22 @@
         io.observe(el);
         return function () { done = true; io.disconnect(); };
     };
-    window.LCNDA_PERF = Object.assign(window.LCNDA_PERF || {}, { whenSeen: whenSeen, idle: idle });
+    /* LCNDA_PERF.tantQue(el, cible, 'resize', fn, options) : écouter la fenêtre, le document… pour un morceau de page.
+     * Une écoute posée directement garde en mémoire tout ce que « fn » connaît, donc la page entière, même quittée depuis longtemps
+     * (≈ 78 000 éléments par page de Réglages ouverte). Ici la cible ne tient l'élément que du bout des doigts (WeakRef) : une page quittée
+     * s'en va, et l'écoute avec elle au premier signal. « fn » n'est appelée que si l'élément est dans la page. Renvoie de quoi arrêter. */
+    var KEEP = typeof Symbol === 'function' ? Symbol('lcndaTantQue') : '__lcndaTantQue';
+    var directe = function (cible, type, fn, opts) { cible.addEventListener(type, fn, opts); return function () { cible.removeEventListener(type, fn, opts); }; };
+    /* à part de tantQue : une fonction garde tout ce que ses voisines nomment ; ici, ni l'élément ni « fn » ne sont nommés */
+    var legere = function (elRef, fnRef, cible, type, opts) {
+        var ecoute = function (e) { var x = elRef.deref(), f = fnRef.deref(); if (!x || !f) { cible.removeEventListener(type, ecoute, opts); return; } if (x.isConnected) f.call(cible, e); };
+        cible.addEventListener(type, ecoute, opts);
+        return function () { cible.removeEventListener(type, ecoute, opts); var x = elRef.deref(), f = fnRef.deref(); if (x && f && x[KEEP]) x[KEEP].delete(f); };
+    };
+    var tantQue = function (el, cible, type, fn, opts) {
+        if (!el || typeof window.WeakRef !== 'function') return directe(cible, type, fn, opts);
+        (el[KEEP] || (el[KEEP] = new Set())).add(fn);
+        return legere(new window.WeakRef(el), new window.WeakRef(fn), cible, type, opts);
+    };
+    window.LCNDA_PERF = Object.assign(window.LCNDA_PERF || {}, { whenSeen: whenSeen, idle: idle, tantQue: tantQue });
 })();

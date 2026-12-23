@@ -1360,7 +1360,7 @@
                 else if (e.key === 'Home') { e.preventDefault(); setFoundSize('big'); } else if (e.key === 'End' || e.key === 'Escape') { if (e.key === 'Escape' && !dlg.dataset.txFoundSize) return; e.preventDefault(); e.stopPropagation(); setFoundSize(''); }
             });
             g.querySelector('[data-tx-foundbig]')?.addEventListener('click', foundBigToggle);
-            let rz = 0; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (dlg.isConnected) paintFoundSize(); }); });
+            let rz = 0; window.LCNDA_PERF.tantQue(dlg, window, 'resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (dlg.isConnected) paintFoundSize(); }); });
             setTimeout(() => paintFoundSize(), 0);
         })();
         function toggleFound(on = !foundOpen(flowView || flowCur)) { if (foundMode() === 'B') lsSet('genealogie-tx-trouve-ouvert', on ? '1' : '0'); else foundManual = on; paintFoundFold(); }

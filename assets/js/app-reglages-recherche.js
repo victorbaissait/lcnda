@@ -187,7 +187,7 @@
     const tabKey = () => { const st = A().state || {}; const sub = page?.querySelector(':scope > .segmented .is-active, :scope > .ms-pagetabs .is-active, :scope > .h-tabs .is-active'); return `${st.maintenanceTab || ''}|${sub ? sub.textContent.trim() : ''}`; };
     function setup() {
         const st = A().state || {};
-        if (st.module !== 'maintenance') { if (key) { key = ''; q = ''; } page = null; return; }
+        if (st.module !== 'maintenance') { if (key) { key = ''; q = ''; } page = null; if (bar && !bar.isConnected) bar = input = info = idx = null; return; } // (la page quittée ne reste pas en mémoire)
         const p = ws.querySelector(':scope > section.page, :scope > .page') || ws.firstElementChild;
         if (!p || p.hasAttribute('data-l6-off') || SKIP_TABS.has(st.maintenanceTab)) { page = p; idx = null; return; }
         const k = tabKey();

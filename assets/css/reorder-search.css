@@ -1,7 +1,8 @@
 /* LCNDA — 🔍 Chercher dans les listes à ranger (assets/js/app-reorder-search.js ; docs/UI.md).
    La case, les choix et la phrase viennent des modèles de l'app (UI.searchField, .segmented, .empty-line) : ici, la place seulement.
    Nos noms commencent par lc-rs- et data-lrs- (« rs- » tout court est pris : la barre d'avancement des recueils, le réseau d'une commune, la retouche). */
-.lc-rs-on:not(.lc-rs-susp) [data-lrs-out] { display: none !important; }
+/* « #lc-rs-jamais » n'existe pas : il donne seulement à la règle la force d'un id, plus forte que les « display: … !important » des lignes elles-mêmes (ex. « Menu » des Réglages) */
+.lc-rs-on:not(.lc-rs-susp) :is([data-lrs-out], #lc-rs-jamais) { display: none !important; }
 .lc-rs-bar { position: sticky; top: var(--lc-rs-top, 0px); z-index: 4; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 10px; padding: 8px var(--lc-rs-r, 0px) 8px var(--lc-rs-l, 0px); background: var(--lc-rs-bg, var(--white, #fff)); min-width: 0; max-width: 100%; grid-column: 1 / -1; }
 .lc-rs-bar[hidden], .lc-rs-bar [hidden] { display: none !important; }
 .lc-rs-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -26,5 +27,5 @@
 }
 /* une seule barre de défilement : la fenêtre défile, son titre et son bas restent en vue ; les listes dedans ne défilent plus à part */
 dialog.modal.lc-rs-win { overflow-x: hidden; overflow-y: auto; }
-dialog.modal.lc-rs-win :is(.h-dialog-body, .dashboard-reorder-list, .mt-rbody, .h-tbcfg-body, .h-pet-layout, .vl-wrap, .h-dk, .h-fr-list, .h-dgr-list, .dgs-plist, .h-cfg-list) { max-height: none !important; overflow: visible !important; }
+dialog.modal.lc-rs-win :is(.h-dialog-body, .dashboard-reorder-list, .mt-rbody, .h-tbcfg-body, .h-pet-layout, .vl-wrap, .h-dk, .h-dk-body, .h-fr-list, .h-dgr-list, .dgs-plist, .h-cfg-list) { max-height: none !important; overflow: visible !important; }
 dialog.modal.lc-rs-win .vl-table thead th { position: static; }

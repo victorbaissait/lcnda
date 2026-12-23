@@ -101,8 +101,8 @@
                         A().undoToast?.(T('Lien retiré'), {undo: async () => { await save(r.removed); await reload(); changed(cur); changed(l.media_id); }}); }},
                 ], {title: l.title}); }
         });
-        const onChanged = ev => { if (!host.isConnected) { document.removeEventListener('lcnda:doc-links-changed', onChanged); return; } if (Number(ev.detail?.media_id) === cur) reload(); };
-        document.addEventListener('lcnda:doc-links-changed', onChanged);
+        const onChanged = ev => { if (Number(ev.detail?.media_id) === cur) reload(); };
+        window.LCNDA_PERF.tantQue(host, document, 'lcnda:doc-links-changed', onChanged);
         draw(); reload();
         return {reload, setMedia: id => { if (Number(id) === cur) return; cur = Number(id); st = {items: [], text: ''}; draw(); reload(); }, state: () => st};
     }

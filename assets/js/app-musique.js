@@ -119,7 +119,7 @@
                 box.innerHTML = `<div class="mm-wmini"><div class="mm-wnow">${cur ? `<b>${esc(cur.title || '')}</b><small class="muted">${esc(cur.artist || '')}</small>` : `<span class="muted">${esc(T('Rien en cours.'))}</span>`}</div>
                     <div class="mm-wbtns"><button type="button" class="button small secondary" data-mmw="prev" aria-label="${esc(T('Morceau précédent'))}">⏮</button><button type="button" class="button small" data-mmw="toggle" aria-label="${esc(playing ? T('Pause') : T('Lecture'))}">${playing ? '⏸' : '▶'}</button><button type="button" class="button small secondary" data-mmw="next" aria-label="${esc(T('Morceau suivant'))}">⏭</button><button type="button" class="button small secondary" data-mmw="open">🎵 ${esc(T('Ouvrir'))}</button></div></div>`;
             };
-            draw(); document.addEventListener('lcnda:musique', () => { if (box.isConnected) draw(); });
+            draw(); window.LCNDA_PERF.tantQue(box, document, 'lcnda:musique', () => draw());
             box.addEventListener('click', async e => {
                 const b = e.target.closest('[data-mmw]'); if (!b) return;
                 if (b.dataset.mmw === 'open') return open('');
@@ -153,7 +153,7 @@
                 const next = q.slice(at, at + 6);
                 box.innerHTML = next.length ? `<ol class="mm-wlist">${next.map((t, i) => `<li${i === 0 ? ' class="is-now"' : ''}>${esc(t.title || t.file || '')}${t.artist ? ` <small class="muted">${esc(t.artist)}</small>` : ''}</li>`).join('')}</ol>` : `<p class="muted">${esc(T('La file de lecture est vide.'))}</p>`;
             };
-            draw(); document.addEventListener('lcnda:musique', () => { if (box.isConnected) draw(); });
+            draw(); window.LCNDA_PERF.tantQue(box, document, 'lcnda:musique', () => draw());
         }, 0);
         return A().card(index, T('📃 Ma musique : la liste en cours'), '', `<div id="${id}">${spin()}</div>`, span);
     }};

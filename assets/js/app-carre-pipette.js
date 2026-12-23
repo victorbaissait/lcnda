@@ -121,8 +121,7 @@
         };
         const nameHost = () => root.querySelector('[data-pp-namehost]');
         const menuAt = (c, at) => K()?.inlineMenu(p.el, K().menuItems(c, {host: nameHost(), done: draw}), at);
-        const onColors = () => { if (!p.el.isConnected) { document.removeEventListener('lcnda:colors', onColors); return; } if (!root.querySelector('.ui-cname')) draw(); };
-        document.addEventListener('lcnda:colors', onColors);
+        window.LCNDA_PERF.tantQue(p.el, document, 'lcnda:colors', () => { if (!root.querySelector('.ui-cname')) draw(); });
         root.addEventListener('contextmenu', e => { const b = e.target.closest('[data-c]'); if (!b) return; e.preventDefault(); const r = b.getBoundingClientRect(); menuAt(b.dataset.c, e.clientX || e.clientY ? {x: e.clientX, y: e.clientY} : {x: r.left + r.width / 2, y: r.bottom}); });
         root.addEventListener('change', e => {
             const t = e.target;

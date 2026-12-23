@@ -3349,8 +3349,7 @@
         const dropFiles = async files => { const f = files.find(x => /^image\//.test(x.type)); if (!f) return toast('Ce fichier n’est pas une image.', 'error'); placeFile(f); try { await ext.rtImportImage(f); } catch (err) { toast(i18n('Image placée, mais pas rangée dans les médias : {err}', {err: err.message}), 'error'); } };
         if (window.LCNDA_UI?.bindFileDrop) window.LCNDA_UI.bindFileDrop(stage, dropFiles, {accept: 'image/*'}); // E4 : la zone s'allume, le fichier entre dans les médias (⌘V aussi)
         else stage.addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); dropFiles([f]); } });
-        if (!window.LCNDA_UI?.bindFileDrop) document.addEventListener('paste', function onPaste(e) {
-            if (!dlg.isConnected) { document.removeEventListener('paste', onPaste); return; }
+        if (!window.LCNDA_UI?.bindFileDrop) window.LCNDA_PERF.tantQue(dlg, document, 'paste', e => {
             if (!dlg.open || e.target.closest?.('input, textarea, [contenteditable]')) return;
             // une autre fenêtre ouverte PAR-DESSUS la retouche (pas celle d'où elle a été ouverte, ex. la mise en page) garde le collage
             const over = document.activeElement?.closest?.('dialog'); if (over && over !== dlg) return;
@@ -3977,7 +3976,7 @@
             if (Math.abs(r) < 0.05) return toast('Cette ligne est déjà droite : rien à tourner.');
             rotateAngleDialog(Math.round(r * 100) / 100, {level: true});
         }, true);
-        window.addEventListener('keydown', e => { if (leveling && e.key === 'Escape' && dlg.open) { e.preventDefault(); e.stopImmediatePropagation(); stopLevel(); } }, true);
+        window.LCNDA_PERF.tantQue(dlg, window, 'keydown', e => { if (leveling && e.key === 'Escape' && dlg.open) { e.preventDefault(); e.stopImmediatePropagation(); stopLevel(); } }, true);
         /* 📱 Une photo de téléphone « couchée » : l'orientation Exif n'est pas appliquée par ce navigateur → « ↻ Remettre droite » */
         async function checkExif() {
             const OR = ext.rtOrient; if (!OR || project || fresh || st.docXf?.length) return;

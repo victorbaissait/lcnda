@@ -3489,6 +3489,9 @@
 :root[data-lc-density] .h-dk-group li{padding:calc(3px * var(--lc-sp)) 0}
 :root[data-lc-density] .h-dk-mv{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-dk-body{padding:0 calc(20px * var(--lc-sp))}
+@media (max-width:600px){
+  :root[data-lc-density] .h-dk-group li{padding:calc(6px * var(--lc-sp)) 0}
+}
 :root[data-lc-density] .h-dgi-tabs{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-dgi-tabs{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-dgi-tabs button{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp))}

@@ -394,7 +394,7 @@
             });
             draw(); packLine();
             packCodes().then(() => { if (!dg.isConnected) return; packLine(); if (st.q) refreshOut(); });
-            window.addEventListener('lcnda:installs-changed', function again() { if (!dg.isConnected) { window.removeEventListener('lcnda:installs-changed', again); return; } packCodes(true).then(() => { if (dg.isConnected) { packLine(); refreshOut(); } }); });
+            window.LCNDA_PERF.tantQue(dg, window, 'lcnda:installs-changed', () => { packCodes(true).then(() => { if (dg.isConnected) { packLine(); refreshOut(); } }); });
         }});
     }
 

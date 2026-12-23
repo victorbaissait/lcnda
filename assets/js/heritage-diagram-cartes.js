@@ -2782,7 +2782,7 @@
                 const dot = e.target.closest('[data-dgm-dot]'); if (dot) { const inp = dot.parentElement.querySelector('input[data-dgm-zone]'); if (inp) { inp.focus(); acOpen(inp, pane._dgmZCtx); } return; }
                 if (e.target.closest('[data-dgm-tocom]')) toCommunes();
             });
-            pane.addEventListener('scroll', acPlace, true); window.addEventListener('resize', acPlace);
+            pane.addEventListener('scroll', acPlace, true); if (window.LCNDA_PERF?.tantQue) window.LCNDA_PERF.tantQue(pane, window, 'resize', () => acPlace()); else window.addEventListener('resize', acPlace);
             // Échap ferme la liste, pas l'éditeur
             acKeepDialog(pane.closest('dialog'));
         }

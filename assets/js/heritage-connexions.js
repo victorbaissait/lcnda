@@ -2073,8 +2073,7 @@
             if (e.target.closest('[data-cx-patt-take]')) { openTake({dest: pisteDest(invId, cur)}).then(afterTake); return; }
             if (e.target.closest('[data-cx-patt-basket]')) { openTake({dest: pisteDest(invId, cur), tab: 'basket'}).then(afterTake); return; }
         });
-        const onLinks = () => { if (!box.isConnected) return document.removeEventListener('lcnda-piste-links', onLinks); refresh(); };
-        document.addEventListener('lcnda-piste-links', onLinks); // ✕ et ↶ Annuler
+        window.LCNDA_PERF.tantQue(box, document, 'lcnda-piste-links', () => refresh()); // ✕ et ↶ Annuler
         paint();
     }
     function linksHtml(item) {

@@ -72,7 +72,7 @@
                 undoToast(T('Taille du texte : {n} %', {n: Math.round(Number(next) * 100)}), () => setDesign(before), '🔠'); })}); }});
     const fsOn = () => !!document.fullscreenElement;
     reg({id: 'plein', icon: '⛶', label: 'Plein écran', tip: 'Plein écran (F11 ou Échap pour sortir)', group: 'Affichage',
-        mount: el => document.addEventListener('fullscreenchange', () => { setTip(el, fsOn() ? T('Quitter le plein écran') : T('Plein écran (F11 ou Échap pour sortir)')); el.classList.toggle('is-on', fsOn()); }),
+        mount: el => window.LCNDA_PERF.tantQue(el, document, 'fullscreenchange', () => { setTip(el, fsOn() ? T('Quitter le plein écran') : T('Plein écran (F11 ou Échap pour sortir)')); el.classList.toggle('is-on', fsOn()); }),
         go: async () => { try { if (fsOn()) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch (_) { toast(T('Le plein écran n’est pas permis ici.'), 'error'); } }});
     reg({id: 'langue', icon: '🌐', label: 'Langue de l’app', tip: 'Langue de l’app (le même choix que dans les Réglages ; existait déjà)', group: 'Affichage', pop: true,
         go: a => { const I = window.LCNDA_I18N; if (!I) return; const cur = I.getLang?.() || 'fr';
@@ -207,7 +207,7 @@
 
     /* ═══════════════════ Fiche ouverte ═══════════════════ */
     const needPerson = el => { const on = !!personOpen(); el.classList.toggle('is-off', !on); el.setAttribute('aria-disabled', String(!on)); };
-    const watchPerson = el => { needPerson(el); window.addEventListener('hashchange', () => setTimeout(() => needPerson(el), 300)); document.addEventListener('click', () => setTimeout(() => needPerson(el), 400)); };
+    const watchPerson = el => { needPerson(el); const on = window.LCNDA_PERF.tantQue; on(el, window, 'hashchange', () => setTimeout(() => needPerson(el), 300)); on(el, document, 'click', () => setTimeout(() => needPerson(el), 400)); };
     const box = (p, cls = '') => p ? `<button type="button" class="lc-cr-tree-box ${cls}" data-open-p="${Number(p.id)}"><b>${esc(nameOf(p))}</b><small>${esc(yearsOf(p))}</small></button>` : `<span class="lc-cr-tree-box is-none ${cls}">?</span>`;
     reg({id: 'miniarbre', icon: '🌳', label: 'Mini-arbre de la fiche ouverte', tip: 'Mini-arbre de la fiche ouverte : parents, grands-parents, enfants (grisé sans fiche ouverte)', group: 'Fiche ouverte', pop: true, mount: watchPerson,
         go: a => { const id = personOpen(); if (!id) return toast(T('Ouvre une fiche d’abord.'));

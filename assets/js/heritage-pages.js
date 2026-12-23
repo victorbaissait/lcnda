@@ -133,8 +133,8 @@
         host.addEventListener('keydown', e => { const li = e.target.closest?.('[data-mp-id]'); if (!li || ro() || !e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
             e.preventDefault(); const id = Number(li.dataset.mpId), i = st.pages.findIndex(p => Number(p.media_id) === id), j = i + (e.key === 'ArrowUp' ? -1 : 1); if (i < 0 || j < 0 || j >= st.pages.length) return;
             const next = listOf(st), [x] = next.splice(i, 1); next.splice(j, 0, x); apply(next, T('Ordre des pages changé')); });
-        const onChanged = ev => { const ids = new Set([cur, ...st.pages.map(p => Number(p.media_id)), ...(ev.detail?.state?.pages || []).map(p => Number(p.media_id)), Number(ev.detail?.media_id)]); if (!host.isConnected) { document.removeEventListener('lcnda:media-pages-changed', onChanged); return; } if (ids.has(cur)) load(true); };
-        document.addEventListener('lcnda:media-pages-changed', onChanged);
+        const onChanged = ev => { const ids = new Set([cur, ...st.pages.map(p => Number(p.media_id)), ...(ev.detail?.state?.pages || []).map(p => Number(p.media_id)), Number(ev.detail?.media_id)]); if (ids.has(cur)) load(true); };
+        window.LCNDA_PERF.tantQue(host, document, 'lcnda:media-pages-changed', onChanged);
         draw(); load(!!o.force);
         return {reload: () => load(true), setMedia: id => { if (Number(id) === cur) return; cur = Number(id); if (!st.pages.some(p => Number(p.media_id) === cur)) { st = {set_id: 0, pages: []}; draw(); } load(); }, state: () => st};
     }

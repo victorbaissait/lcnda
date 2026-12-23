@@ -214,8 +214,9 @@
         let drag = null, moved = false;
         if (o.compare !== false) cmp = window.LCNDA_EXT?.mapCompare?.mount(root, {key: 'lcnda-map-compare-suivi', bar: root.querySelector('.sv-map-zoom'), after: tilesEl, baseBg: () => bg, redraw: () => draw()}) || null;
         root.addEventListener('pointerdown', e => { if (e.target.closest('button, select, label, .sv-map-pt, .sv-map-pop')) return; drag = {x: e.clientX, y: e.clientY, cx, cy}; moved = false; });
-        window.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; cx = drag.cx - dx; cy = drag.cy - dy; requestAnimationFrame(draw); });
-        window.addEventListener('pointerup', () => { drag = null; setTimeout(() => { moved = false; }, 0); });
+        const on = window.LCNDA_PERF.tantQue;
+        on(root, window, 'pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; cx = drag.cx - dx; cy = drag.cy - dy; requestAnimationFrame(draw); });
+        on(root, window, 'pointerup', () => { drag = null; setTimeout(() => { moved = false; }, 0); });
         root.addEventListener('dblclick', e => { const r = root.getBoundingClientRect(); zoomBy(1, e.clientX - r.left, e.clientY - r.top); draw(); });
         if (o.wheel) root.addEventListener('wheel', e => { e.preventDefault(); const r = root.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top); draw(); }, {passive: false});
         fit(); draw();

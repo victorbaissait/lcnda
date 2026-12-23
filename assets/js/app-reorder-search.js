@@ -33,7 +33,7 @@
         return out.reduce((acc, r) => { const l = acc[acc.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else if (r[1] > r[0]) acc.push([...r]); return acc; }, []);
     }
     /** les lignes qui répondent à « q » : d'abord ce qui se lit (nom, groupe) ; si rien n'y répond, aussi les bulles d'aide (« more ») */
-    const hits = (rows, q) => { const h = rows.map(r => match(q, r.text || '')); return h.some(Boolean) ? h : rows.map(r => match(q, r.text || '', r.more || '')); };
+    const hits = (rows, q) => { if (!words(q).length) return rows.map(() => true); const h = rows.map(r => match(q, r.text || '')); return h.some(Boolean) ? h : rows.map(r => match(q, r.text || '', r.more || '')); };
     /** rows : [{key, text, more, state, kept}] ; f = {q, st} → [vrai / faux] : la ligne se voit-elle ? (rien d'autre : jamais l'ordre) */
     const filterRows = (rows, {q = '', st = ''} = {}) => { const h = hits(rows, q); return rows.map((r, i) => !!r.kept || (h[i] && (!st || r.state === st))); };
     const logic = {MIN, fold, words, match, spans, hits, filterRows};
@@ -146,7 +146,7 @@
             const touch = e => { if (!this.active) return; const r = this.rowOf(e.target); if (!r || !e.target.closest('button, input, select, label')) return; const key = keyOf(r, ownText(r)); this.kept.add(key); this.touched = r; this.spot = {key, y: r.getBoundingClientRect().top, at: Date.now()}; if (e.type === 'change') queueMicrotask(() => this.apply()); };
             this.off?.(); const ls = ['click', 'change'].map(ev => [ev, touch]); ls.push(['change', () => queueMicrotask(() => this.apply())]);
             ls.forEach(([ev, fn]) => list.addEventListener(ev, fn, true)); this.off = () => ls.forEach(([ev, fn]) => list.removeEventListener(ev, fn, true));
-            this.mo = new MutationObserver(() => { this.apply(); this.hold(); }); this.mo.observe(list, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden']});
+            this.mo = new MutationObserver(() => { if (this.active || this.lit || this.spot) { this.apply(); this.hold(); return; } if (!this.soon) this.soon = requestAnimationFrame(() => { this.soon = 0; if (live.has(this)) this.apply(); }); }); /* (rien de cherché : une fois par image) */ this.mo.observe(list, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden']});
             const dlg = list.closest('dialog.modal'); if (dlg && !dlg.matches('.ar-dlg') && !list.closest('.ar-right, .ar-left')) dlg.classList.add('lc-rs-win'); // une seule barre de défilement (reorder-search.css)
             this.ro?.disconnect(); if (typeof ResizeObserver === 'function') { this.ro = new ResizeObserver(placeSoon); this.ro.observe(list); } // (une fenêtre ouverte plus tard, une liste qui s'élargit)
             this.place(); this.apply();
@@ -154,6 +154,7 @@
         /** collée sous ce qui reste déjà en haut (titre de la fenêtre, « Chercher dans cette page »…), aux mêmes bords que la liste (certaines ont leur marge à elles),
          *  avec la couleur du fond où elle est posée (n'importe quel thème) */
         place() {
+            if (!this.bar.getClientRects().length) return; // (dans un onglet caché : placée quand il se montre, sa liste change alors de taille)
             const bar = this.bar, sc = this.scroller = scrollerOf(bar); let top = 0, bg = '';
             (this.list.closest('dialog') || document).querySelectorAll(STUCK).forEach(x => { if (x.contains(bar) || !x.parentElement?.contains(bar) || !(x.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
                 const s = getComputedStyle(x); if (s.position === 'sticky' && scrollerOf(x) === sc) top = Math.max(top, (parseFloat(s.top) || 0) + x.offsetHeight); });
@@ -195,8 +196,8 @@
         clear() { this.set({q: '', st: ''}); }
         apply() {
             if (!this.list.isConnected) return;
-            const rows = this.rows(), on = this.active, heads = this.heads(rows);
-            const data = rows.map(r => { const t = ownText(r); return {el: r, key: keyOf(r, t), text: `${t} ${heads.get(r)?.text || ''}`, get more() { return hintText(r); }, state: stateOf(r)}; });
+            const rows = this.rows(), on = this.active, heads = on || this.lit ? this.heads(rows) : new Map(); this.lit = on; // (rien de cherché : les textes ne sont pas lus, on ne fait que compter)
+            const data = rows.map(r => { let t; const own = () => (t ??= ownText(r)); return {el: r, get key() { return keyOf(r, own()); }, get text() { return `${own()} ${heads.get(r)?.text || ''}`; }, get more() { return hintText(r); }, state: stateOf(r)}; });
             if (data.some(d => d.state)) data.forEach(d => { d.state = d.state || 'shown'; }); // (une ligne que l'on ne peut pas masquer est affichée : les nombres font toujours le total)
             data.forEach(d => { d.kept = on && this.kept.has(d.key); });
             const vis = on ? filterRows(data, this) : data.map(() => true);
@@ -209,7 +210,7 @@
             if (HL && this.q.trim()) { const els = [...data.filter((d, i) => vis[i]).map(d => d.el), ...[...new Set(heads.values())].map(x => x.head).filter(Boolean)];
                 els.forEach(el => textNodes(el).forEach(n => spans(n.data, this.q).forEach(([a, b]) => { const r = new Range(); r.setStart(n, a); r.setEnd(n, b); this.marks.push(r); }))); }
             paintMarks();
-            this.bar.hidden = rows.length < (this.o.min || MIN) && !on;
+            const hide = rows.length < (this.o.min || MIN) && !on; if (this.bar.hidden !== hide) { this.bar.hidden = hide; if (!hide) placeSoon(); }
             const n = vis.filter(Boolean).length;
             const txt = on ? T('{n} sur {total}', {n, total: rows.length}) : T('{n} éléments', {n: rows.length}); if (this.count.textContent !== txt) this.count.textContent = txt;
             this.note.hidden = !on || !n || !this.list.querySelector(`${GRIP}, [draggable="true"]`); this.empty.hidden = !on || n > 0;
@@ -243,7 +244,8 @@
             c.stop(); if (c.active || c.input === lastFocus) gone.push({c, at: now, scope: c.scope, focus: c.input === lastFocus && (document.activeElement === document.body || !document.activeElement || document.activeElement.matches('dialog')), caret: c.input.selectionStart}); c.bar.remove(); });
         gone = gone.filter(g => now - g.at < 4000 && (g.scope.isConnected || g.scope === document.body));
         const seen = new Map();
-        RULES.forEach(rule => document.querySelectorAll(rule.root).forEach(list => {
+        const lists = [...document.querySelectorAll(ALL)]; // (une seule lecture de la page pour toutes les règles)
+        RULES.forEach(rule => lists.filter(l => l.isConnected && l.matches(rule.root)).forEach(list => {
             if (list.closest(OFF)) return;
             const scope = scopeOf(list), k = rule.id, ord = seen.get(scope)?.[k] || 0; seen.set(scope, {...seen.get(scope), [k]: ord + 1});
             if (byRoot.get(list) && live.has(byRoot.get(list))) { const c = byRoot.get(list); c.ord = ord; return; }

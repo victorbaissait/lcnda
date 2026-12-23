@@ -301,7 +301,7 @@
         // K18 : la barre du bas (taille de la photo et outil · aide · zoom) ; 100 % = un point de l'écran pour un point de la photo
         if (UI?.editorStatus) {
             sbar = UI.editorStatus({zoom: {get: () => (zoom || fitK()) * scale, set: k => setZoom(k / scale <= fitK() * 1.001 && k / scale >= fitK() * .999 ? 0 : k / scale), fit: () => setZoom(0), min: .1 * scale, max: 8 * scale}});
-            dlg.appendChild(sbar); setMode(mode); addEventListener('resize', () => sbar.sync()); 
+            dlg.appendChild(sbar); setMode(mode); if (window.LCNDA_PERF?.tantQue) window.LCNDA_PERF.tantQue(dlg, window, 'resize', () => sbar.sync()); else addEventListener('resize', () => sbar.sync());
         }
         UI?.editorRail?.(dlg.querySelector('.h-rs-rail'), {breaks: ['[data-rs-rot="ccw"]', '[data-rs-railcmd]']}); // K19 : colonne de 36 px
         /* ↺ ↻ Faire pivoter la photo (et les symétries) : le même moteur que Image → Rotation de l'image de la retouche complète ;
@@ -327,7 +327,7 @@
             draw(); commit(); sbar?.flash?.(label || OR.label(s));
         };
         dlg.querySelectorAll('[data-rs-rot]').forEach(b => b.addEventListener('click', () => rotate({r: b.dataset.rsRot === 'cw' ? 90 : -90})));
-        ext.rsRotate = rotate; // pour les essais
+        ext.rsRotate = rotate; dlg.addEventListener('close', () => { if (ext.rsRotate === rotate) ext.rsRotate = null; }); // pour les essais
         stage.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const z = zoom || fitK(); setZoom(e.deltaY < 0 ? z * 1.12 : (z / 1.12 <= fitK() ? 0 : z / 1.12)); }, {passive: false});
         dlg.querySelector('[data-rs-reset]').addEventListener('click', () => { Object.assign(st, rtDefault(), {strokes: st.strokes}); activePreset = -1; markPreset(); syncControls(); commit(); }); // les corrections de taches restent (↶ pour les défaire)
         const before = dlg.querySelector('[data-rs-before]');

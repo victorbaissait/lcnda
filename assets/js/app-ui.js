@@ -16,7 +16,8 @@
     };
     const fire = (el, type) => el.dispatchEvent(new Event(type, {bubbles: true}));
     const isOff = el => !!el.closest?.('[data-ui-off]');
-    const shown = el => el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    let known = null; // (scan : ce qui se voit est lu d'un coup avant de poser les cases ; sinon la page entière est remise en forme à chaque case)
+    const shown = el => known?.get(el) ?? (el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
     const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
     const plural = (n, one, many) => (A().plural ? A().plural(n, one, many) : `${(Number(n) || 0).toLocaleString('fr-FR')} ${Math.abs(Number(n) || 0) < 2 ? one : (many || one + 's')}`);
     const toast = (m, k) => (A().toast ? A().toast(m, k) : console.info(m));
@@ -339,8 +340,8 @@
         hx.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const c = hex6(hx.value); if (c) { apply(c.slice(0, 7)); pop.close(); btn.focus(); } } });
         hx.addEventListener('change', () => { const c = hex6(hx.value); if (c) apply(c.slice(0, 7)); });
         // 💧 ⭐ clic droit sur une couleur de l'historique ; l'historique se redessine quand il change (sans fermer la fenêtre)
-        const histEl = box.querySelector('[data-ui-hist]'), redraw = () => { if (!box.isConnected) { document.removeEventListener('lcnda:colors', redraw); return; } histEl.innerHTML = histHtml(); };
-        colorContext(histEl, box); document.addEventListener('lcnda:colors', redraw);
+        const histEl = box.querySelector('[data-ui-hist]'), redraw = () => { histEl.innerHTML = histHtml(); };
+        colorContext(histEl, box); window.LCNDA_PERF.tantQue(box, document, 'lcnda:colors', redraw);
         box.querySelector('.ui-sw-btn.is-on, .ui-sw-btn')?.focus();
     }
     /** C2 — openColorBox(élément, {get, set(v, final)}) : le cadre des couleurs posé sous n'importe quel élément (les deux carrés de la retouche…) */
@@ -1631,7 +1632,8 @@
         if (!root.querySelectorAll) return;
         const els = root.matches?.(WANT) ? [root] : [];
         els.push(...root.querySelectorAll(WANT));
-        els.forEach(el => { if (el.dataset.uiDone || el._uiSeen) return; el._uiSeen = true; if (!enhanceOne(el)) { if (io) io.observe(el); else el._uiSeen = false; } });
+        const todo = els.filter(el => !el.dataset.uiDone && !el._uiSeen); known = todo.length > 1 ? new Map(todo.map(el => [el, shown(el)])) : null;
+        try { todo.forEach(el => { if (el.dataset.uiDone || el._uiSeen) return; el._uiSeen = true; if (!enhanceOne(el)) { if (io) io.observe(el); else el._uiSeen = false; } }); } finally { known = null; }
         (root.matches?.('[data-help]') ? [root] : []).concat([...root.querySelectorAll('[data-help]')]).forEach(enhanceHelp);
         (root.matches?.('input[data-ui-date]') ? [root] : []).concat([...root.querySelectorAll('input[data-ui-date]')]).forEach(inp => { if (!inp.dataset.uiDone && !isOff(inp)) buildDate(inp, {calendar: inp.dataset.uiDate !== 'nocal'}); });
     }

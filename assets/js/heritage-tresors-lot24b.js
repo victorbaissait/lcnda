@@ -56,7 +56,7 @@
         let scratching = false;
         host.addEventListener('pointerdown', e => { if (!e.target.closest('[data-sc-map]')) return; scratching = true; reveal(e.target.closest('[data-c]')?.dataset.c); });
         host.addEventListener('pointermove', e => { if (!scratching) return; reveal(document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-c]')?.dataset.c); });
-        window.addEventListener('pointerup', () => { scratching = false; });
+        window.LCNDA_PERF.tantQue(host, window, 'pointerup', () => { scratching = false; });
         host.addEventListener('click', e => { const b = e.target.closest('[data-sc-chip]'); if (b) reveal(b.dataset.scChip); });
         draw();
     }

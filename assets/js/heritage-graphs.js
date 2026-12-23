@@ -187,7 +187,6 @@
             if (edit) return ext.diagrammesOnglet?.on?.() ? ext.openDiagram?.(Number(id)) : ext.openDiagramEditor?.(Number(id), {onSave: () => refresh()}); // 📈 chaque ligne s'ouvre dans l'onglet quand il est allumé
             ext.openDiagram?.(Number(id));
         });
-        const onChg = () => { if (!page.isConnected) { document.removeEventListener('lcnda:graphs-changed', onChg); return; } refresh(); };
-        document.addEventListener('lcnda:graphs-changed', onChg);
+        window.LCNDA_PERF.tantQue(page, document, 'lcnda:graphs-changed', () => refresh());
     };
 })();

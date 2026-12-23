@@ -359,3 +359,24 @@ HEAD : sans survol 192 → 137 / 216 → 164 ; survol 150 ms puis clic 163 → 1
 (avant : comme une première ouverture). Premier écran complet (plus aucune lecture en route) : 650 à 1 150 ms, avant comme après (ce
 sont les lectures des blocs). Tests : `test-fiche-defilement.js` (médiane < 450 ms après survol, < 300 ms pour une fiche gardée, fiche
 changée ailleurs redessinée).
+
+## 6ᵉ passe (2026-12-23) : les pages de Réglages, et la mémoire qui ne se vidait pas
+
+**La fuite.** Chaque page de Réglages ouverte restait en mémoire jusqu'à la fermeture de l'app : ≈ 78 000 éléments de plus par page (25 660 au
+départ, 415 913 après cinq pages). Cause : un morceau de page qui écoute la fenêtre ou le document (`lcnda:shapes`, `lcnda:colors`, `resize`,
+`paste`…). L'écoute garde tout ce que sa fonction connaît, donc la page entière ; se retirer « au prochain signal » ne suffit pas quand ce
+signal ne vient presque jamais.
+
+| Règle | Où |
+|---|---|
+| Une écoute posée sur `window` ou `document` **depuis un morceau de page ou une fenêtre** passe par `LCNDA_PERF.tantQue(el, cible, 'resize', fn, options)` : la cible ne tient l'élément que par une référence faible (WeakRef), `fn` n'est appelée que tant qu'il est dans la page, l'écoute s'en va avec lui. Renvoie de quoi arrêter. | `assets/js/app-observateurs.js` |
+| Appliquée à une vingtaine d'endroits (colonne, couleurs, musique, pipette, suivi, retouche, mise en page, tableaux, transcription, liens, pages, connexions, enquête photo, cartes en diagramme…). Un `Set` ou une `Map` d'un module se vide des éléments quittés avant d'en ajouter un. | les modules |
+| Dans un essai, `waitForSelector` et `page.$` rendent une poignée qui garde aussi la page : `locator(…).waitFor()` quand on mesure la mémoire. | `tests/test-memoire-pages.js` |
+
+**L'ouverture.** Trois lenteurs retirées : la recherche dans les listes à ranger relisait tous les textes à chaque petit changement ; deux
+observateurs de `#workspace` repassaient toute la page à chaque changement (une fois par image maintenant) ; la mise en page était refaite pour
+chaque case de nombre (toutes les visibilités sont lues d'un coup). Temps de calcul, page par page : Thème 8,5 → 3,1 s ; Menus 7,7 → 3,4 s ;
+Cartes et fonds de carte 9,9 → 4,1 s (machine d'essai chargée ; les rapports comptent, pas les secondes).
+
+Essai : `tests/test-memoire-pages.js` (six pages de Réglages, l'éditeur de diagrammes, le dessin vectoriel et la retouche ouverts et refermés :
+rien ne reste).

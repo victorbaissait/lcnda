@@ -104,7 +104,7 @@
             const f = [...(e.clipboardData?.items || [])].find(i => i.kind === 'file' && /^image\//.test(i.type))?.getAsFile();
             if (f) { e.preventDefault(); setBlob(f, T('Image collée')); }
         };
-        if (!drop) document.addEventListener('paste', onPaste); // sinon la zone « Glisse ici » reçoit déjà Ctrl+V (UI.bindFileDrop)
+        if (!drop) window.LCNDA_PERF.tantQue(host, document, 'paste', onPaste); // sinon la zone « Glisse ici » reçoit déjà Ctrl+V (UI.bindFileDrop)
         async function setBlob(blob, title, media = null) {
             if (!blob || (blob.type && !/^image\//.test(blob.type))) return toast(T('Choisis une image (JPG, PNG, WebP…).'), 'error');
             if (st.q?._local) URL.revokeObjectURL(st.q._local);

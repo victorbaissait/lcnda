@@ -519,7 +519,7 @@
         const svg = prev.querySelector('svg'); if (!svg) return;
         const sp = shown || api.spec(), p = p3Of(api.spec().o);
         // un portrait, un blason, une liste arrivés : l'aperçu est redessiné
-        if (!api.__p3w) { api.__p3w = true; const f = () => { if (prev.isConnected) api.redraw?.(); else waiters.delete(f); }; waiters.add(f); }
+        if (!api.__p3w) { api.__p3w = true; const f = () => { if (prev.isConnected) api.redraw?.(); else waiters.delete(f); }; waiters.forEach(w => { if (w.el && !w.el.isConnected) waiters.delete(w); }); f.el = prev; waiters.add(f); } // (un éditeur fermé ne reste pas en mémoire)
         livingPhotos(svg);
         grow(prev, api.spec());
         toolbar(prev, api, sp);
@@ -572,7 +572,7 @@
         const p = p3Of(spec.o); box.__p3spec = spec;
         if ((p.portrait || p.placeIc || p.crises || p.ref) && !box.__p3w) { box.__p3w = true;
             const f = () => { if (!box.isConnected) { waiters.delete(f); return; } const L = [...linked].find(x => x.box === box); draw(box, L?.cur ? {...box.__p3spec, o: {...box.__p3spec.o, __p3f: L.cur}} : box.__p3spec); const s2 = box.querySelector('svg'); if (s2 && !kiosk()) livingPhotos(s2); };
-            waiters.add(f); }
+            waiters.forEach(w => { if (w.el && !w.el.isConnected) waiters.delete(w); }); f.el = box; waiters.add(f); }
     }
 
     /* ═════════ ⚙️ Les sections ═════════ */

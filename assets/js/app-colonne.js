@@ -144,14 +144,16 @@
         src.classList.add('lc-lf-src');
     }
     let queued = false;
-    const schedule = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (document.documentElement.hasAttribute('data-lc-col-style') || document.documentElement.hasAttribute('data-lc-col-tabs') || read().mode !== 'avant' || read().numstyle !== 'origine' || read().lf !== 'bas' || document.querySelector('[data-lc-tab], .lc-lf-moved, .lc-lf-src')) decorate(); }); };
+    const run = () => { if (document.documentElement.hasAttribute('data-lc-col-style') || document.documentElement.hasAttribute('data-lc-col-tabs') || read().mode !== 'avant' || read().numstyle !== 'origine' || read().lf !== 'bas' || document.querySelector('[data-lc-tab], .lc-lf-moved, .lc-lf-src')) decorate(); };
+    const schedule = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; run(); }); };
     function watch() {
         const content = document.getElementById('sidebar-content'), ws = document.getElementById('workspace');
         if (!content || !ws) return false;
         const mo = new MutationObserver(schedule);
         mo.observe(content, {childList: true, subtree: true});
         mo.observe(ws, {childList: true});
-        new MutationObserver(() => { if (ws.querySelector(':scope > .page > .page-header') && !ws.querySelector('.lc-lf-moved')) schedule(); }).observe(ws, {childList: true, subtree: true});
+        let ask = false; // (une fois par image : relire toute la page à chaque petit changement coûtait des secondes dans les Réglages)
+        new MutationObserver(() => { if (ask || queued) return; ask = true; requestAnimationFrame(() => { ask = false; if (!queued && ws.querySelector(':scope > .page > .page-header') && !ws.querySelector('.lc-lf-moved')) run(); }); }).observe(ws, {childList: true, subtree: true});
         return true;
     }
     if (!watch()) document.addEventListener('DOMContentLoaded', watch, {once: true});
@@ -370,8 +372,7 @@
         $('#lck-p-dark').addEventListener('change', e => $('#lck-p-preview').classList.toggle('is-dark', e.target.checked));
         box.querySelectorAll('[data-lck-color]').forEach(i => i.addEventListener('change', e => { const v = e.target.value; if (/^#[0-9a-f]{6}$/i.test(v) && P().read()[i.dataset.lckColor] !== v.toLowerCase()) setP({[i.dataset.lckColor]: v}); }));
         // une forme ajoutée, rangée ou cachée dans « ⚙️ Gérer les formes » : la rangée suit
-        const onShapes = () => { if (!box.isConnected) { document.removeEventListener('lcnda:shapes', onShapes); return; } renderS(); };
-        document.addEventListener('lcnda:shapes', onShapes);
+        window.LCNDA_PERF.tantQue(box, document, 'lcnda:shapes', () => renderS());
         box.lckRender = all;
         all();
         UI().scan?.(box);

@@ -934,7 +934,7 @@
             if (f && t) f.it.html = sanitizeHtml(readEditing(t)) || '<p data-ps="ps-body"><br></p>';
             editingId = null; savedRange = null; commit(label); render();
         }
-        document.addEventListener('selectionchange', () => { if (!editingId || !dl.isConnected) return; const s = getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0), t = board.querySelector('.ly-txt[contenteditable="true"]'); if (t && t.contains(r.commonAncestorContainer)) savedRange = r.cloneRange(); });
+        window.LCNDA_PERF.tantQue(dl, document, 'selectionchange', () => { if (!editingId || !dl.isConnected) return; const s = getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0), t = board.querySelector('.ly-txt[contenteditable="true"]'); if (t && t.contains(r.commonAncestorContainer)) savedRange = r.cloneRange(); });
         const editEl = () => board.querySelector('.ly-txt[contenteditable="true"]');
         const restoreRange = () => { const t = editEl(); if (!t || !savedRange) return null; const s = getSelection(); s.removeAllRanges(); s.addRange(savedRange); return savedRange; };
         const blocksOf = (t, r) => { const all = [...t.children].filter(c => !c.classList.contains('ly-wrapf')); if (!r || r.collapsed && false) return all; return all.filter(b => r.intersectsNode(b)); };

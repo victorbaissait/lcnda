@@ -107,7 +107,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
         const check = () => p.evaluate(async () => {
             const UI = window.LCNDA_UI, S = UI.reorderSearch, wait = ms => new Promise(r => setTimeout(r, ms)), out = [], bad = [];
             S.scan(); await wait(30);
-            const taken = [], dump = () => JSON.stringify(Object.entries({...localStorage}).filter(([k]) => /^(genealogie|lcnda)-/.test(k) && !/vus|recent|organiser|perf|last|seen|hash/.test(k)).sort());
+            const taken = [], dump = () => JSON.stringify(Object.entries({...localStorage}).filter(([k]) => /^(genealogie|lcnda)-/.test(k) && !/vus|recent|organiser|perf|last|seen|hash|chrono-act/.test(k)).sort());
             for (const rule of S.RULES) for (const list of document.querySelectorAll(rule.root)) {
                 if (!list.isConnected || !list.getClientRects().length || list.closest('[data-lrs-off]') || taken.some(x => x.contains(list) || list.contains(x))) continue; taken.push(list);
                 const rows = [...list.querySelectorAll(rule.row)].filter(r => !r.hidden), d = list.closest('dialog'), where = `${rule.id} · ${(d ? d.querySelector('h2')?.textContent : list.id || list.className) || '?'}`.slice(0, 70), c = S.of(list);
@@ -117,7 +117,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
                 out.push({id: rule.id, where, n: rows.length, st: nb.slice(1).join(' + ')});
                 if (nb.length && (nb[0] !== rows.length || nb.slice(1).reduce((x, y) => x + y, 0) !== nb[0])) bad.push(`${where} : les états ne font pas le total (${nb.join(', ')})`);
                 const nVis = () => rows.filter(r => r.getClientRects().length).length, order0 = rows.slice(), before = nVis(), saved = dump();
-                const mid = rows[Math.floor(rows.length / 2)], words = (mid.querySelector('b, strong, label, span:not([aria-hidden], .order-grip, .order-number)')?.textContent || mid.textContent).replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(w => w.length > 2).slice(0, 3).reverse().join(' ');
+                const mid = rows[Math.floor(rows.length / 2)], said = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), t = []; while (w.nextNode()) t.push(w.currentNode.data); return t.join(' ').trim(); } /* morceau par morceau : « 84 » et « Départs » côte à côte ne font pas un mot */, words = (said(mid.querySelector('b, strong, label, span:not([aria-hidden], .order-grip, .order-number)') || mid) || said(mid)).replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(w => w.length > 2).slice(0, 3).reverse().join(' ');
                 const inputVal = [...mid.querySelectorAll('input[type="text"], input:not([type])')].map(i => i.value).find(Boolean), q = words || inputVal || '';
                 if (q) { c.set({q: q.toLocaleUpperCase('fr')}); const n = nVis();
                     if (!mid.getClientRects().length && before === rows.length) bad.push(`${where} : « ${q} » ne trouve pas sa ligne`);
@@ -310,7 +310,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             ['Champs → Ranger', () => window.LCNDA_FIELDS.openRanger()],
             ['un menu ⋯', () => window.LCNDA_UI.menus.open('t:essai', Array.from({length: 12}, (_, i) => ({key: 'l:e' + i, g: i > 6 ? 1 : 0, label: 'Action numéro ' + 'abcdefghijkl'[i].repeat(3), icon: i ? '✎' : '', danger: false})), 'Essai')],
             ['Aller vers', () => window.LCNDA_UI.allerVers.openDialog({key: 'listes', kind: 'listes'})],
-            ['Raccourcis', () => { const d = document.createElement('dialog'); d.className = 'modal'; d.innerHTML = '<div class="modal-head"><h2>Raccourcis</h2></div>' + window.LCNDA_EXT.shortcuts.editorHtml({links: Array.from({length: 10}, (_, i) => ({id: 'l_essai' + i, target: 'module:carte', label: 'Raccourci ' + 'abcdefghij'[i].repeat(3)}))}); document.body.appendChild(d); d.showModal(); }],
+            ['Raccourcis', () => { const d = document.createElement('dialog'); d.className = 'modal'; d.innerHTML = '<div class="modal-head"><h2>Raccourcis</h2></div><div class="h-dialog-body"></div>'; /* (l'éditeur vit toujours dans le corps d'une fenêtre : openDialog) */ d.lastElementChild.innerHTML = window.LCNDA_EXT.shortcuts.editorHtml({links: Array.from({length: 10}, (_, i) => ({id: 'l_essai' + i, target: 'module:carte', label: 'Raccourci ' + 'abcdefghij'[i].repeat(3)}))}); document.body.appendChild(d); d.showModal(); }],
         ];
         const size = async (width, height, th) => { await closeAll(); await p.setViewportSize({width, height}); await theme(th); };
         const tour = async (pages, wins) => {

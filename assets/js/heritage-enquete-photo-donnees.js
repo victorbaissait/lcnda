@@ -397,7 +397,7 @@
             const m = t.closest('[data-epd-gomore]'); if (m) { dg.close(); G().open(m.dataset.epdGomore, {api, filter: {q: $('[data-epd-q]').value.trim()}}); return; }
             const l = t.closest('[data-epd-golist]'); if (l) { dg.close(); try { E().open?.(l.dataset.epdGolist, {q: $('[data-epd-q]').value.trim()}); } catch (x) { toast(x.message, 'error'); } }
         });
-        window.addEventListener('lcnda:installs-changed', function again() { if (!dg.isConnected) { window.removeEventListener('lcnda:installs-changed', again); return; } if (res) setTimeout(run, 60); });
+        window.LCNDA_PERF.tantQue(dg, window, 'lcnda:installs-changed', () => { if (res) setTimeout(run, 60); });
         setTimeout(() => { $('[data-epd-q]')?.focus(); if (q0) run(); }, 30);
         return dg;
     }

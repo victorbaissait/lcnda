@@ -2080,8 +2080,7 @@
         }
         // 🧺 glissé du panier sur la toile : posé là où on lâche
         let cxDrop = null;
-        document.addEventListener('drop', function onCxDrop(e) { // le voile « Lâche ici » couvre la toile : on lit la place du pointeur
-            if (!root.isConnected) { document.removeEventListener('drop', onCxDrop, true); return; }
+        window.LCNDA_PERF.tantQue(root, document, 'drop', function onCxDrop(e) { // le voile « Lâche ici » couvre la toile : on lit la place du pointeur
             if (![...(e.dataTransfer?.types || [])].includes('application/x-lcnda-cx')) return;
             const r = stage.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) cxDrop = {at: toWorld(e.clientX, e.clientY), t: Date.now()};
         }, true);

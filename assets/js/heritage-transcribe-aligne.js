@@ -39,7 +39,7 @@
         if (desc?.set) Object.defineProperty(area, 'value', {configurable: true, get() { return desc.get.call(this); },
             set(v) { desc.set.call(this, v); if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); }});
         const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => paint()) : null; ro?.observe(area);
-        window.addEventListener('lcnda-txbar-change', paint);
+        if (window.LCNDA_PERF?.tantQue) window.LCNDA_PERF.tantQue(area, window, 'lcnda-txbar-change', () => paint()); else window.addEventListener('lcnda-txbar-change', paint);
         area._txGutter = {paint, wrap}; paint();
         return area._txGutter;
     }

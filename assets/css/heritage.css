@@ -3826,6 +3826,7 @@ dialog.modal.h-faces{width:var(--modal-xl);max-width:none;max-height:94vh}.h-fac
 .h-dk-group{border:var(--line);padding:8px 10px;margin:8px 0;background:var(--panel,#fff)}.h-dk-group header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .h-dk-group ol{list-style:none;margin:0;padding:0}.h-dk-group li{display:flex;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line,#e2e5ea)}.h-dk-group li label{flex:1;margin:0}.h-dk-mv{display:inline-flex;gap:4px}.h-dk-group select{max-width:170px}
 .h-dk-dlg{width:var(--modal-m)}.h-dk-body{padding:0 20px;max-height:70vh;overflow:auto}
+@media (max-width:600px){.h-dk-group li{flex-wrap:wrap;padding:6px 0}.h-dk-group li > label.checkbox-line{flex:1 1 0;width:auto;min-width:0}.h-dk-group li select{flex:1 1 100%;max-width:none;min-height:36px}} /* téléphone : le nom sur sa ligne, le groupe dessous (il passait sur le nom) */
 .h-dgi-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.h-dgi-tabs button{border:var(--line);background:var(--panel,#fff);padding:5px 10px;cursor:pointer;font:inherit}.h-dgi-tabs button.active{background:var(--accent,#0066cc);color:#fff}
 .h-dgi textarea{width:100%;font-family:ui-monospace,monospace}.h-dgi-list{max-height:260px;overflow:auto;padding-left:18px}.h-dgi-imgs{display:flex;flex-wrap:wrap;gap:6px}.h-dgi-imgs button{border:var(--line);padding:2px;background:#fff;cursor:pointer}.h-dgi-imgs img{height:90px;display:block}
 .h-dgi-howto{margin-top:10px}.h-dgi-howto summary{cursor:pointer;color:var(--accent,#0066cc)}

@@ -218,7 +218,7 @@
     let seq = 0;
     function mount(el, {cousinade = null, guests = [], compact = false} = {}) {
         const h = {id: ++seq, el, cousinade, guests, compact, ro: ro()};
-        hosts.add(h);
+        hosts.forEach(x => { if (!x.el.isConnected) hosts.delete(x); }); hosts.add(h); // (une page quittée ne reste pas en mémoire)
         el.innerHTML = UI().spinner ? UI().spinner(tr('Lecture des voyages…')) : '…';
         el.addEventListener('click', e => {
             const t = e.target;

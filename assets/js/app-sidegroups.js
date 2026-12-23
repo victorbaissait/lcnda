@@ -139,7 +139,8 @@
     const refreshPanels = () => { document.querySelectorAll('[data-sg-panel]').forEach(el => { const i = inst[el.dataset.sgPanel]; if (i) el.outerHTML = i.panel(el.querySelector('h3')?.textContent || i.title); }); mountPanels(); };
     /** les éditeurs posés dans une page : montés dès que leur place apparaît */
     const mountPanels = () => document.querySelectorAll('[data-sg-inline]:not([data-sg-on])').forEach(el => { const i = inst[el.dataset.sgInline]; if (!i) return; el.dataset.sgOn = '1'; i.editor(el); });
-    const watch = () => { const ws = document.getElementById('workspace'); if (!ws) return setTimeout(watch, 300); new MutationObserver(() => { if (ws.querySelector('[data-sg-inline]:not([data-sg-on])')) mountPanels(); }).observe(ws, {childList: true, subtree: true}); mountPanels(); };
+    const watch = () => { const ws = document.getElementById('workspace'); if (!ws) return setTimeout(watch, 300); let ask = 0; const look = () => { cancelAnimationFrame(ask); clearTimeout(late); ask = late = 0; mountPanels(); }; let late = 0; // une fois par image (100 ms si la fenêtre est cachée)
+        new MutationObserver(() => { if (ask) return; ask = requestAnimationFrame(look); late = setTimeout(look, 100); }).observe(ws, {childList: true, subtree: true}); mountPanels(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
     document.addEventListener('change', e => { const t = e.target; if (!t.matches?.('[data-sg-enable]')) return; const i = inst[t.closest('[data-sg-panel]')?.dataset.sgPanel]; if (!i) return; i.setEnabled(t.checked); A().renderSidebar(); refreshPanels(); A().toast(t.checked ? 'Rangé en groupes.' : 'Rangé en une seule liste.'); });
     document.addEventListener('click', e => { const b = e.target.closest?.('[data-sg-open]'); if (!b) return; inst[b.closest('[data-sg-panel]')?.dataset.sgPanel]?.openDialog(); });
