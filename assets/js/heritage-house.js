@@ -1174,7 +1174,7 @@
                     if (view3d) toggle3d(false);
                     let f = F(); if (fm.elements.to.value === 'new') { const lv = Math.max(...H.floors.map(q => q.level)) + 1; f = {...newFloor(lv), name: String(file.name.replace(/\.dxf$/i, '')).slice(0, 60) || 'Plan importé'}; H.floors.push(f); fi = H.floors.indexOf(f); }
                     f.walls.push(...r.walls); f.rooms.push(...r.rooms); f.labels.push(...r.labels); sel = null;
-                    commit('Plan DXF importé'); fit(); render(); toast(i18n('{walls}, {rooms} et {texts} importés.', {walls: plural(r.walls.length, 'mur'), rooms: nW(r.rooms.length, '{n} pièce', '{n} pièces'), texts: plural(r.labels.length, 'texte')}), 'success'); }});
+                    commit('Plan DXF importé'); fit(); render(); toast(i18n('{walls}, {rooms} et {texts} importés.', {walls: plural(r.walls.length, 'mur'), rooms: nW(r.rooms.length, '{n} pièce', '{n} pièces'), texts: plural(r.labels.length, 'texte')}) + (r.cut ? ' ' + i18n('Les {n} premiers seulement.', {n: '5 000'}) : ''), 'success'); }});
         }
         /* ─── 🔁 Répéter l'objet choisi (en ligne, en grille, en cercle autour d'un autre objet) ou la porte / fenêtre choisie (le long du mur) ─── */
         function repeatDlg() {

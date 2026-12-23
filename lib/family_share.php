@@ -22,11 +22,14 @@ declare(strict_types=1);
  *  - dans les textes qui partent (notes, titres, transcriptions), le nom complet d'une personne cachée est remplacé par
  *    « [nom retiré] » (sauf s'il est aussi celui d'une personne qui part, un homonyme ancien) ;
  *  - à la fin, tout le paquet est relu : s'il y reste le nom complet ou le numéro d'une personne cachée, rien n'est envoyé.
- *  - noms de fichiers fabriqués (photos/m12.jpg), jamais repris de la base ; un fichier hors du dossier des médias est ignoré.
+ *  - noms de fichiers fabriqués (photos/m12.jpg), jamais repris de la base ; un fichier hors du dossier des médias est ignoré ;
+ *  - 📖 🕯 récits et souvenirs (fs_texts, case « Les récits et les souvenirs ») : lus comme par un proche qui ne voit ni les vivants ni le
+ *    confidentiel (FcmReader, lib/famille_commente.php) — le récit d'une fiche qui part en entier, un souvenir dont AUCUNE personne reliée
+ *    n'est cachée, sans les phrases 🔒 ni celles qui nomment quelqu'un de caché, puis les noms retirés comme dans les autres textes.
  *
  * GET api.php?action=family_share_preview&… → {summary}   GET api.php?action=family_share_export&… → le .zip
  * Paramètres : branches=[{"mode":"ascendants"|"descendants","person":ID,"partner":ID,"generations":N,"spouses":1}] (vide = toute
- * la base), living=hide|first, photos=0|1, docs=0|1, notes=0|1, title=…, death_cutoff_year=AAAA (cacher aussi les décès récents).
+ * la base), living=hide|first, photos=0|1, docs=0|1, notes=0|1, recits=0|1 (0 si absent), title=…, death_cutoff_year=AAAA (cacher aussi les décès récents).
  * Mode consultation : refusé (kiosk_blocks, lib/heritage_tools.php).
  */
 
@@ -35,6 +38,11 @@ const FS_MAX_MEDIA = 3000;
 const FS_IMG_MAX = 1600;
 const FS_THUMB_MAX = 360;
 const FS_REDACTED = '[nom retiré]';
+const FS_TEXT_MAX = 60000;              // un récit ou un souvenir : au plus 60 000 lettres (comme une transcription), la page dit s'il est coupé
+const FS_TEXTS_BYTES = 8 * 1024 * 1024; // tous les récits et souvenirs d'une copie : au plus 8 Mo ; le reste est compté et annoncé
+/** les textes de la visionneuse écrits pour les récits et les souvenirs (dans la langue de l'app ; même liste que T('…') dans family-share-viewer.js) */
+const FS_WORDS = ['📖 Récits et souvenirs', 'Le récit de {n}', '📖 Son récit et ses souvenirs', '📖 Les récits', '🕯 Les souvenirs', 'Aucun récit ni souvenir ne correspond.', 'Avec', '💬 Commenter ce passage',
+    'Ton commentaire sur ce passage', 'Ton commentaire sur ce récit', 'Ton commentaire sur ce souvenir', 'La suite de ce texte est trop longue pour cette copie.', 'À lire : les récits et les souvenirs de la famille.', '💬 commenté', 'Chercher dans les récits et les souvenirs'];
 
 function fs_options(array $q): array
 {
@@ -61,7 +69,7 @@ function fs_options(array $q): array
         if ($rules) { $crit = ['match' => $match, 'rules' => $rules]; }
     }
     return ['branches' => $branches, 'crit' => $crit, 'living' => ($q['living'] ?? '') === 'first' ? 'first' : 'hide',
-        'photos' => $flag('photos', true), 'docs' => $flag('docs', true), 'notes' => $flag('notes', true), 'title' => mb_substr($title, 0, 120),
+        'photos' => $flag('photos', true), 'docs' => $flag('docs', true), 'notes' => $flag('notes', true), 'recits' => $flag('recits', false), 'title' => mb_substr($title, 0, 120),
         'review' => preg_match('/^[a-f0-9]{16,40}$/', (string) ($q['review'] ?? '')) ? (string) $q['review'] : '',
         'comments' => preg_match('/^[a-f0-9]{20}$/', is_string($q['comments'] ?? null) ? $q['comments'] : '') ? (string) $q['comments'] : '']; // 💬 la copie qu'on peut commenter (lib/famille_commente.php) ; 🖊 relecture demandée (lib/plus_famille.php)
 }
@@ -96,6 +104,65 @@ function fs_place(array $r, string $p = ''): string
 }
 
 /**
+ * 📖 🕯 Les récits gardés (« ta version » de 📖 Biographie) et les souvenirs qui partent, tels qu'un proche les verrait (fcm_target) ; en plus,
+ * ici : au moins une personne du souvenir est dans la copie. Jamais lus : les 💬 phrases cultes (comme en consultation), le coin secret des
+ * carnets, les enquêtes ; une image rangée dans une enquête confidentielle ou une lettre scellée ne suit pas son souvenir.
+ * @return array{list: array, media: array<int, int[]>} list : ce qui part ; media : numéro d'image => rangs des souvenirs qui la montrent
+ */
+function fs_texts(PDO $pdo, array $o, array $hidden, array $num, callable $open, callable $inScope, ?array $cm, array &$sum): array
+{
+    require_once __DIR__ . '/comptes_famille.php'; require_once __DIR__ . '/famille_commente.php';
+    $out = ['list' => [], 'media' => []];
+    // toujours « cachés », même en « prénom seulement » : « Hélène est née à Tulle en 1961 » donnerait une date et un lieu
+    $a = ['id' => 0, 'role' => 'lire', 'scope_kind' => 'tout', 'scope_person' => 0, 'living' => 'caches', 'can_notes' => 1];
+    if (!fcm_texts_ok($pdo, $a)) { $sum['texts_off'] = 1; return $out; } // réglage « Qui lit les récits, les souvenirs… ? Personne »
+    $r = new FcmReader($pdo, $a, $hidden);
+    $left = FS_TEXTS_BYTES; $mark = '[' . i18n_t('passage retiré') . ']';
+    $add = static function (string $kind, int $id, array $people) use ($r, $num, $cm, $mark, &$left, &$out, &$sum): ?int {
+        $t = $r->target($kind, $id);
+        if (!$t) { $sum['texts_skipped_hidden']++; return null; }
+        $x = bio_strip_private($t['text']); $named = substr_count($x, $mark);
+        if ($named && trim(str_replace($mark, '', $x)) === '') { $sum['texts_skipped_hidden']++; return null; } // il ne resterait rien à lire
+        $cut = mb_strlen($x) > FS_TEXT_MAX; if ($cut) { $x = mb_substr($x, 0, FS_TEXT_MAX); }
+        if (strlen($x) > $left) { $sum['texts_skipped_size']++; return null; }
+        $left -= strlen($x); $sum['bytes'] += strlen($x); $sum['passages_removed'] += $named;
+        $row = ['k' => $kind, 'p' => array_values(array_map(static fn($p) => $num[$p], $people)), 'x' => $x];
+        if ($kind === 'souvenir') { $row['t'] = $t['title']; }
+        if ($cut) { $row['cut'] = 1; }
+        if ($cm) { $row['ck'] = fcm_key($cm['secret'], $kind, $id); }
+        $out['list'][] = $row; $sum[$kind === 'recit' ? 'recits' : 'souvenirs']++;
+        return count($out['list']) - 1;
+    };
+    if (fc_has_table($pdo, 'person_biographies')) {
+        $bio = array_fill_keys(array_map('intval', $pdo->query("SELECT person_id FROM main.person_biographies WHERE TRIM(COALESCE(text,''))<>''")->fetchAll(PDO::FETCH_COLUMN)), true);
+        foreach (array_keys($bio) as $id) { if (isset($hidden[$id]) && $inScope($id)) { $sum['texts_skipped_hidden']++; } }
+        foreach (array_keys($num) as $id) { if (isset($bio[$id]) && $open($id)) { $add('recit', $id, [$id]); } }
+    }
+    if (!fc_has_table($pdo, 'family_memories') || !fc_has_table($pdo, 'family_memory_people')) { return $out; }
+    $who = []; foreach ($pdo->query('SELECT DISTINCT memory_id, person_id FROM main.family_memory_people ORDER BY id') as $l) { $who[(int) $l['memory_id']][] = (int) $l['person_id']; }
+    $never = function_exists('sealed_letter_media_ids') ? sealed_letter_media_ids($pdo) : [];
+    if (fc_has_table($pdo, 'investigation_media')) { // lu dans main : ici, les vues « sans le confidentiel » (vis_shadow) ont déjà retiré les enquêtes 🔐, plus rien ne dirait qu'elles le sont
+        $sealed = fc_has_table($pdo, 'investigation_conf') ? array_fill_keys($pdo->query("SELECT investigation_id FROM main.investigation_conf WHERE conf=1 OR COALESCE(lock_hash,'')<>''")->fetchAll(PDO::FETCH_COLUMN), true) : [];
+        foreach ($pdo->query('SELECT DISTINCT investigation_id FROM main.investigation_media')->fetchAll(PDO::FETCH_COLUMN) as $i) { if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'investigation', (int) $i)) { $sealed[$i] = true; } }
+        foreach ($sealed ? $pdo->query('SELECT media_id, investigation_id FROM main.investigation_media') : [] as $m) { if (isset($sealed[$m['investigation_id']])) { $never[(int) $m['media_id']] = true; } }
+    }
+    $imgs = fc_has_table($pdo, 'family_collection_media') ? $pdo->prepare("SELECT media_id FROM main.family_collection_media WHERE collection_type='family_memory' AND collection_id=? ORDER BY position, id") : null;
+    foreach ($pdo->query("SELECT id, title FROM main.family_memories WHERE kind<>'quote' ORDER BY title COLLATE NOCASE, id")->fetchAll(PDO::FETCH_ASSOC) as $mm) {
+        $id = (int) $mm['id']; $w = $who[$id] ?? [];
+        if (str_contains((string) $mm['title'], trim(BIO_PRIVATE_MARK))) { $sum['texts_skipped_hidden']++; continue; } // un titre marqué 🔒 à la main : gardé ici, comme une phrase 🔒
+        if (!$w) { $sum['texts_skipped_alone']++; continue; } // relié à personne : impossible de savoir de qui il parle
+        if (array_filter($w, static fn($p) => isset($hidden[$p]))) { if (array_filter($w, $inScope)) { $sum['texts_skipped_hidden']++; } continue; }
+        $shown = array_values(array_filter($w, $open));
+        if (!$shown) { continue; } // rien à voir avec la copie
+        $k = $add('souvenir', $id, $shown);
+        if ($k === null || !$imgs) { continue; }
+        $imgs->execute([$id]);
+        foreach ($imgs->fetchAll(PDO::FETCH_COLUMN) as $m) { if (!isset($never[(int) $m])) { $out['media'][(int) $m][] = $k; } }
+    }
+    return $out;
+}
+
+/**
  * Le paquet : ce qui part (données de la visionneuse), les fichiers à copier et le résumé.
  * @return array{data: array, files: array, summary: array, forbidden: array}
  */
@@ -115,7 +182,8 @@ function family_share_build(PDO $pdo, array $o): array
     foreach ($all as $p) { $byId[(int) $p['id']] = $p; }
     $inScope = static fn(int $id) => isset($byId[$id]) && ($branch === null || isset($branch[$id]));
     $sum = ['people' => 0, 'living_hidden' => 0, 'living_first' => 0, 'private_removed' => 0, 'families' => 0, 'events' => 0, 'photos' => 0, 'docs' => 0, 'notes' => 0,
-        'media_skipped_hidden' => 0, 'media_skipped_other' => 0, 'names_redacted' => 0, 'bytes' => 0, 'branches' => count($o['branches'])];
+        'media_skipped_hidden' => 0, 'media_skipped_other' => 0, 'names_redacted' => 0, 'bytes' => 0, 'branches' => count($o['branches']),
+        'recits' => 0, 'souvenirs' => 0, 'texts_skipped_hidden' => 0, 'texts_skipped_alone' => 0, 'texts_skipped_size' => 0, 'passages_removed' => 0, 'texts_off' => 0];
     // numéros de la copie : 1, 2, 3… (les numéros de la base ne partent pas)
     $num = []; $n = 0;
     foreach ($all as $p) {
@@ -203,6 +271,9 @@ function family_share_build(PDO $pdo, array $o): array
         }
     }
 
+    // 📖 🕯 les récits et les souvenirs (case cochée)
+    $tx = !empty($o['recits']) ? fs_texts($pdo, $o, $hidden, $num, $open, $inScope, $cm, $sum) : ['list' => [], 'media' => []];
+
     // médias : qui y est relié, et qui y est repéré ; une seule personne cachée suffit pour qu'il ne parte pas
     $media = []; $mediaFor = []; $files = [];
     if ($o['photos'] || $o['docs']) {
@@ -226,7 +297,7 @@ function family_share_build(PDO $pdo, array $o): array
             $mid = (int) $m['id'];
             $people = array_keys(($mlinks[$mid] ?? []) + ($tagged[$mid] ?? []));
             $shown = array_values(array_filter($people, static fn($pid) => isset($num[$pid]) && !isset($hidden[$pid])));
-            if (!$shown) { continue; } // rien à voir avec la copie
+            if (!$shown && !isset($tx['media'][$mid])) { continue; } // rien à voir avec la copie (ni une fiche, ni un souvenir qui part)
             if (array_filter($people, static fn($pid) => isset($hidden[$pid]))) { $sum['media_skipped_hidden']++; continue; } // un vivant ou une fiche confidentielle dessus
             $isDoc = (string) $m['sort'] === 'document';
             if (($isDoc && !$o['docs']) || (!$isDoc && !$o['photos'])) { continue; }
@@ -245,6 +316,7 @@ function family_share_build(PDO $pdo, array $o): array
             $sum[$isDoc ? 'docs' : 'photos']++;
             $sum['bytes'] += min((int) filesize($path), 450000) + 30000;
             foreach ($shown as $pid) { $mediaFor[$pid][] = count($media) - 1; }
+            foreach ($tx['media'][$mid] ?? [] as $ti) { $tx['list'][$ti]['md'][] = count($media) - 1; }
         }
     }
 
@@ -305,7 +377,7 @@ function family_share_build(PDO $pdo, array $o): array
     $redact = static function (string $s) use ($forbidden, &$sum): string { return noms_retirer($s, $forbidden, FS_REDACTED, $sum['names_redacted']); };
     $walk = static function ($v) use (&$walk, $redact) { if (is_string($v)) { return $redact($v); } if (is_array($v)) { foreach ($v as $k => $x) { $v[$k] = $walk($x); } } return $v; };
     $people = array_map(static function ($row) use ($walk) { $keep = ['f' => $row['f'], 'l' => $row['l'] ?? '']; $row = $walk($row); return array_merge($row, $keep); }, $people); // le nom de la fiche elle-même ne bouge pas
-    $fams = $walk($fams); $media = $walk($media);
+    $fams = $walk($fams); $media = $walk($media); $texts = $walk($tx['list']);
 
     $title = $o['title'] !== '' ? $o['title'] : 'L’arbre de la famille';
     $data = ['v' => 1, 'title' => $title, 'made' => date('Y-m-d'), 'living' => $o['living'], 'root' => $rootId ? ($num[$rootId] ?? 0) : 0,
@@ -313,6 +385,7 @@ function family_share_build(PDO $pdo, array $o): array
         'counts' => ['people' => $sum['people'], 'living_hidden' => $sum['living_hidden'] + $sum['living_first'], 'private' => $sum['private_removed']]];
     if ($rv) { $data['review'] = ['t' => $rv['token'], 'n' => $rvCount, 'title' => $rv['title']]; $sum['review_facts'] = $rvCount; }
     if ($cm) { $data['comments'] = ['t' => $cm['token'], 'e' => FCM_REACTIONS]; }
+    if ($texts) { $data['texts'] = $texts; if (i18n_lang() !== 'fr') { foreach (FS_WORDS as $w) { $data['w'][$w] = i18n_t($w); } } }
     return ['data' => $data, 'files' => $files, 'summary' => $sum, 'forbidden' => $forbidden, 'num' => $num]; // num : numéro de la copie de chaque fiche (gardé sur l'ordinateur : 👪 Relever, lib/comptes_famille_en_ligne.php)
 }
 
@@ -330,6 +403,12 @@ function family_share_check(array $pkg): void
     foreach ($pkg['data']['people'] as $p) {
         if (!empty($p['lv']) && (isset($p['b']) || isset($p['d']) || isset($p['ev']) || isset($p['md']) || isset($p['no']) || isset($p['ph']) || ($p['l'] ?? '') !== '')) {
             throw new RuntimeException('Contrôle : une personne vivante avait encore des renseignements. Rien n’a été fabriqué.');
+        }
+    }
+    $full = []; foreach ($pkg['data']['people'] as $p) { if (empty($p['lv'])) { $full[$p['i']] = true; } }
+    foreach ($pkg['data']['texts'] ?? [] as $x) { // un récit ou un souvenir : relié seulement à des fiches qui partent en entier, sans phrase 🔒
+        if (!$x['p'] || array_filter($x['p'], static fn($i) => !isset($full[$i])) || str_contains($x['x'], trim(BIO_PRIVATE_MARK))) {
+            throw new RuntimeException('Contrôle : un récit ou un souvenir parlait d’une personne cachée. Rien n’a été fabriqué.');
         }
     }
 }

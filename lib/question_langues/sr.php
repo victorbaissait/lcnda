@@ -280,6 +280,9 @@ $prepare = static function (string $q, callable $isName) use (&$exact, $options,
     $ordTen = static fn(string $w): string => $re("/^($tens)(?:e|te|oj|toj|u|tu)$/iu", static fn($m) => $ten($m[1]) . '.', $w);
     $q = $re("/$W(?:$tens)(?:e|oj|u)$Z/iu", static fn($m) => $ordTen($m[0]), $q);
     $q = $re("/$W(\\p{L}{3,12})(?=\\s+godin(?:a|e)$Z)/iu", static fn($m) => ($a = $num($m[1])) !== null ? (string) $a : $m[0], $q);
+    $q = $re("/{$W}pre\\s+koliko\\s+godina$Z/iu", 'kada', $q);
+    $q = $re("/{$W}pre\\s+(?:(više\\s+od|vise\\s+od|preko|najmanje|bar)|(manje\\s+od)|(?:oko|skoro|gotovo|otprilike|približno|priblizno|nekih))\\s+(\\d{1,3})\\s+godin(?:a|e)$Z/iu", static fn($m) => ($m[1] !== '' ? 'pre ' : ($m[2] !== '' ? 'posle ' : 'oko ')) . ((int) date('Y') - (int) $m[3]), $q);
+    $q = $re("/{$W}(?:(?:u|za|tokom)\\s+)?(?:pos?lj?ednj|zadnj|protekl)(?:ih|e)\\s+(\\d{1,3})\\s+godin(?:a|e)$Z/iu", static fn($m) => 'posle ' . ((int) date('Y') - (int) $m[1]), $q);
     $q = $re("/{$W}pre\\s+(\\d{1,3})\\s+godin(?:a|e)$Z(?!\\s+(?:starosti|života|zivota))/iu", static fn($m) => 'u ' . ((int) date('Y') - (int) $m[1]), $q);
     $q = $re("/{$W}pre\\s+(?:svoj(?:e|ih|oj)\\s+)?(?:navršen\\p{L}*\\s+|navrsen\\p{L}*\\s+)?(\\d{1,3})\\.(?:\\s*godin(?:e|a))?(?:\\s+(?:života|zivota|starosti))?(?!\\s*\\p{L}*\\s*(?:vek|stole))/iu", 'mlađi od $1 godina', $q);
     $q = $re("/{$W}posle\\s+(?:svoj(?:e|ih|oj)\\s+)?(?:navršen\\p{L}*\\s+|navrsen\\p{L}*\\s+)?(\\d{1,3})\\.(?:\\s*godin(?:e|a))?(?:\\s+(?:života|zivota|starosti))?(?!\\s*\\p{L}*\\s*(?:vek|stole))/iu", 'stariji od $1 godina', $q);
@@ -345,7 +348,7 @@ return [
         '/^\W*(?:ko|tko|gde|gdje|kada|kad|sta|šta|što)\s+(?:je|su|se|bi|mi|sam|zna[šs]|znate|znamo)(?![\p{L}])/iu' => 2, '/(?:(?<![\p{L}])(?:na|po|iz)?(?:rodj|radj|medj)|mladj)[aeiu]|(?<![\p{L}])prosj?e[čc](?:n|an)|^\W*datum\s+(?:ro(?:đ|d)enja|vj?en[čc]anja|smrti|kr[šs]tenja|sahrane)/iu' => 1, '/^\W*(?:da\s+li|je\s+li|ima\s+li|imaju\s+li|imam\s+li)(?![\p{L}])/iu' => 2,
         '/(?<![\p{L}])\p{Lu}\p{Ll}+(?:ić(?:a|u|em|i|ima)|ић(?:а|у|ем|и|има))(?![\p{L}])/u' => 1, // « Petrovića »
         '/(?<![\p{L}])u\s+\p{Lu}\p{Ll}+[^i\W]i(?![\p{L}])/u' => 1, // « u Kovačici »
-        '/^(?!.*[іїєґщюяьйыэёъѓќѕ]).*(?<![\p{L}])\p{Ll}*[јљњђћџ]\p{Ll}*(?![\p{L}])/su' => 2, '/^(?!.*[іїєґщюяьйыэёъѓќѕ]).*(?<![\p{L}])и\p{Ll}*(?![\p{L}])/su' => 1, // un mot en minuscules : un nom ne dit pas la langue
+        '/^(?!.*[іїєґщюяьйыэёъѓќѕ]).*(?<![\p{L}])\p{Ll}*[јљњђћџ]\p{Ll}*(?![\p{L}])/su' => 2, '/^(?!.*[іїєґщюяьйыэёъѓќѕ]).*(?<![\p{L}])и\p{Ll}*(?![\p{L}])/su' => 1, '/^(?!.*[іїєґщюяьйыэёъѓќѕ]).*\sи\s/su' => 2, // un mot en minuscules : un nom ne dit pas la langue
         '/^(?!.*[іїєґщюяьйыэёъѓќѕ])\P{L}*\p{Lu}\p{Ll}*[јљњђћџ]\p{Ll}*\s+(?:[а-ш]|\d)/su' => 1, '/^(?!.*[іїєґщюяьйыэёъѓќѕ]).*(?<![\p{L}])(?:[Уу]|[Оо]д)\s+\p{Lu}/su' => 1, '/^\W*(?:да|је|јесу|има|имају|имам|имамо)\s+ли\s/iu' => 2, '/\d{3,4}\.\s*годин[аеиу](?!\p{L})/iu' => 2,
         '/^(?!.*(?:[іїєґщюяьйыэёъѓќѕ]|[Чч]отири))(?:\P{L}*\p{Lu}|.*(?<![\p{L}])\p{Ll})(?:\p{Ll}{2,}(?:[аи]ри|[аи]чи|ци)|\p{Ll}ачи)(?![\p{L}])/su' => 1, // « пекари », « војници »
         '/^(?!.*[іїєґщюяьйыэёъѓќѕ])\P{L}*[Кк]ум(?:а|е|у|ом)?\s+(?=\p{Lu}).*[јљњђћџЈЉЊЂЋЏ]/su' => 1, '/(?<![\p{L}])\p{Lu}\p{Ll}+jin\s+mu[žz](?![\p{L}])/u' => 1, // « Кум Јована », « Marijin muž »
@@ -406,6 +409,7 @@ return [
             ['zensk(?:a|ih|o|im) ime(?:na|nima)?|imena zena', 'prénoms des femmes'], ['musk(?:a|ih|o|im) ime(?:na|nima)?|imena muskaraca', 'prénoms des hommes'], ['(?:licn(?:a|o|ih) )?ime(?:na|nima|nu|nom)?', 'prénoms'], ['prezime(?:na|nima|nu|nom)?', 'noms'],
             ["(?:,? ?$rel |ko )?(?:$wed|u braku) (?:dvaput|triput|[2-9] puta|vise puta|vise od jednom|nekoliko puta|(?:po )?drugi put)", ' remariés'],
             ['stogodisnj(?:ak|aci|aka|akinj(?:a|e))|(?:ko )?(?:doziv(?:eo|ela|eli)|napuni(?:o|la|li)|navrsi(?:o|la|li)) stotu(?: godinu)?', 'centenaires'], ["(?:ko )?nasled(?:uje|uju|io|ila|ili)(?= $E)", 'héritiers de'],
+            ["(?:van|izvan)(?: granica)?(?= $E)", 'hors de'], ['(?:van|izvan) braka', 'hors mariage'], ['u (?:inostranstvu|inozemstvu)|van zemlje', "à l'étranger"],
             // les personnes qui… (« ljudi koji su rođeni… ») ; « rođeni brat » = un frère, pas « né »
             ["roden(?:i|a|e|og|u|oj|ih|om)(?= (?:brat|brac|sest))", ''],
             ["(?:(?:s|sa) )?(?:kim|kime|kojom|kojim) (?:$wed|u braku)|za (?:koga|kog) $wed|ko (?:ozeni(?:o|la)|uze(?:o|la)|ozenjen(?:a)?|udat(?:a)?|vencan(?:a)?)(?: (?:s|sa|za))?(?= $E)", 'conjoints'], ["cij(?:i|a|e) (?:sin|k?cerka|kci|dete|potomak)(?= $E)", 'parents'],

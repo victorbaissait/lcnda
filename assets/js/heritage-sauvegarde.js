@@ -79,7 +79,7 @@
         const rows = st.copies || [];
         if (!rows.length) return emptyLine('🗓', 'Aucune copie dans ce dossier pour l’instant.', ' <button type="button" class="button small" data-sa-now>💾 Sauvegarder maintenant</button>');
         return `<div class="sa-table-wrap"><table class="data-table sa-copies"><thead><tr><th>Quand</th><th>Sorte</th><th>Taille</th><th>Contrôle</th><th></th></tr></thead><tbody>${rows.map(c => `<tr data-sa-copy="${esc(c.name)}">
-            <td>${when(c.time)}${c.persons != null ? `<br><small class="muted">${plural(c.persons, 'personne', 'personnes')}</small>` : ''}</td><td>${esc(KIND[c.kind] || c.kind)}</td><td>${size(c.size)}</td>
+            <td>${when(c.time)}${c.persons != null ? `<br><small class="muted">${plural(c.persons, 'personne', 'personnes')}</small>` : ''}</td><td>${esc(KIND[c.kind] || c.kind)}${/^bases\//.test(c.base || '') ? `<br><small class="muted">${esc(i18n('base de test « {name} »', {name: c.base.slice(6)}))}</small>` : ''}</td><td>${size(c.size)}</td>
             <td>${c.integrity === 'ok' ? badge('Vérifiée', 'green') : c.integrity ? badge('Abîmée', 'red') : badge('Pas vérifiée', 'grey')}</td>
             <td><button type="button" class="button small secondary" data-sa-restore="${esc(c.name)}" data-sa-when="${esc(whenText(c.time))}">↺ Revenir à cette copie</button></td></tr>`).join('')}</tbody></table></div>`;
     }

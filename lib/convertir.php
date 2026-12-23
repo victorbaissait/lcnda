@@ -53,7 +53,7 @@ function conv_gedcom(PDO $pdo, ?array $file, string $target): never
     if ($target === 'utf8') {
         $from = gedcom_detect_encoding($raw);
         $out = preg_replace('/(*ANYCRLF)^([ \t]*1[ \t]+CHAR[ \t]+)[^\r\n]*/m', '${1}UTF-8', $text, 1) ?? $text; // aussi en retrait, ou aux lignes finies par « \r »
-        if (!preg_match('/(*ANYCRLF)^[ \t]*1[ \t]+CHAR[ \t]/m', $out) && conv_gedcom_version($out) !== '7' && !str_starts_with(conv_gedcom_version($out), '7')) { $out = preg_replace('/^(0 HEAD[^\r\n]*\R)/', "$1" . "1 CHAR UTF-8\n", $out, 1) ?? $out; }
+        if (!preg_match('/(*ANYCRLF)^[ \t]*1[ \t]+CHAR[ \t]/m', $out) && conv_gedcom_version($out) !== '7' && !str_starts_with(conv_gedcom_version($out), '7')) { $out = preg_replace('/^(0 HEAD[^\r\n]*\R)/', '${1}' . "1 CHAR UTF-8\n", $out, 1) ?? $out; }
         conv_send($out, $name . '-utf8.ged', 'text/plain; charset=utf-8', ['X-Conv-From' => rawurlencode($from)]);
     }
     // le vrai import, dans une base vide en mémoire

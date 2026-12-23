@@ -14,6 +14,7 @@
  *  11. 📊 La médiane d'un nombre pair de valeurs est la moyenne des deux du milieu (questions, berceau, registres, trésors).
  *  12. 🧬 « Recherche par lien de parenté » et les cartes : un beau-père n'est pas un ancêtre, son fils n'est pas un frère.
  *  13. 🔢 « SOSA manquants proches » ne montre pas deux fois le même manquant (implexe), comme la liste SOSA.
+ *  14. 📢 La sonie (LUFS) : le Studio son et le montage donnent le même nombre, celui de la norme (UIT-R BS.1770).
  *     node tests/test-audit-9.js
  */
 'use strict';
@@ -116,6 +117,9 @@ const PHP = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_func
     $out['carte_rel'] = cop_part_kin($pdo, static fn(\$id) => true)['rel'];
     $out['manquants'] = array_column(dashboard_sosa_missing_near($pdo, 100), 'sosa');
     $out['liste_manquants'] = array_column(array_filter(sosa_list_rows($pdo, '%%', 500, 0, 100, 'sosa_asc', true, false), static fn(\$r) => \$r['missing']), 'sosa_number');
+    require_once APP_ROOT . '/lib/gedcom.php'; require_once APP_ROOT . '/lib/calendars.php';
+    foreach (['45 av. J.-C.', '45 B.C.', '12 MAR 45 BC', '450 BCE', '752 a.C.', '45 a. C.', '450 v. Chr.', '450 p.n.e.', '845', '12 mars 1845', '1712 b. Caen'] as $d) { $out['bc'][$d] = [event_year_from_text($d), (event_date_point($d, 'gregorian') ?? [null])[0]]; }
+    foreach ([2, 4, 9, 14, 79, 99] as $n) { $out['romain'][$n] = [gedcom_roman($n), gedcom_roman_value(gedcom_roman($n))]; }
     echo json_encode($out);`));
 
 t('1. 👪 le beau-père n’est jamais le père (Sosa 2), le parent adoptif ne prend qu’une place vide', () => {
@@ -270,6 +274,12 @@ t('6. 📅 Le calendrier républicain s’arrête le 31 décembre 1805 (10 nivô
     assert.equal(O.republican(1805, 12, 31).jour, 10, 'lot O : 10 nivôse an XIV');
     assert.equal(O.republican(1806, 1, 1), null, 'lot O : rien après le 31 décembre 1805');
     assert.equal(O.republican(1806, 9, 23), null, 'lot O : rien non plus à l’an XV');
+    // le convertisseur, l'agenda et les fiches (app.js)
+    const src = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8'), ligne = n => src.match(new RegExp(`^ {4}function ${n}\\(.*$`, 'm'))[0];
+    const J = vm.runInNewContext(`${['gregorianToJdn', 'republicanLeap', 'republicanYearDays', 'republicanToJdn', 'jdnToRepublican'].map(ligne).join('\n')}; ({g: gregorianToJdn, r: jdnToRepublican, inv: republicanToJdn})`);
+    assert.deepEqual({...J.r(J.g(1805, 12, 31))}, {year: 14, month: 4, day: 10}, 'app.js : 10 nivôse an XIV');
+    assert.equal(J.r(J.g(1806, 1, 1)), null, 'app.js : rien après le 31 décembre 1805');
+    assert.deepEqual({...J.r(J.g(1799, 11, 9))}, {year: 8, month: 2, day: 18}, 'app.js : 18 brumaire an VIII');
 });
 
 t('7. 🕰 L’horloge d’une vie donne le même âge que la fiche', () => {
@@ -332,6 +342,74 @@ t('13. 🔢 « SOSA manquants proches » : la copie d’un manquant (implexe) n�
     assert.deepEqual(PHP.manquants, Object.values(PHP.liste_manquants), 'les mêmes numéros que Listes → SOSA → « Afficher les SOSA manquants »');
 });
 
-fs.rmSync(dir, {recursive: true, force: true});
-console.log(`\n${done} essai(s) passé(s), ${fails} échec(s)`);
-process.exit(fails ? 1 : 0);
+t('15. 🌐 projection à soi (codes EPSG) : les coordonnées des villes au mètre près, même pour les anciens repères nationaux', () => {
+    const lib = require('../assets/vendor/proj4/proj4.js'), P = lib.default || lib, T = new Map(JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(path.join(root, 'assets/data/carte-epsg.json.gz')))).rows.map(r => [r[0], r[2]]));
+    // valeurs de PROJ 9.8.1 (jeu de données EPSG) : la table n'avait pas le décalage de ces anciens repères, d'où 75 à 200 m d'écart
+    for (const [ville, code, lon, lat, X, Y, tol] of [['Bruxelles', 31370, 4.3517, 50.8466, 148799.08, 170688.56, .1], ['Londres', 27700, -.1246, 51.5007, 530269.9, 179640.72, .1], ['Amsterdam', 28992, 4.8936, 52.3728, 121385.63, 487328.25, .1],
+        ['Milan', 3003, 9.19, 45.4642, 1514881.49, 5034556.81, .1], ['Bucarest', 3844, 26.1025, 44.4268, 587904.32, 325824.39, .1], ['Paris (ED50)', 23031, 2.3488, 48.8534, 452322.13, 5411571.24, 2],
+        ['Paris (Lambert-93)', 2154, 2.3488, 48.8534, 652216.63, 6861681.5, .1], ['Berne', 2056, 7.4474, 46.948, 2600667.48, 1199657.32, .1], ['Clermont-Ferrand (Lambert II étendu)', 27572, 3.087, 45.7772, 658367.06, 2086599.68, .1]]) {
+        const [x, y] = P('WGS84', T.get(code)).forward([lon, lat]), d = Math.hypot(x - X, y - Y); assert.ok(d < tol, `${ville}, EPSG:${code} : à ${d.toFixed(1)} m de sa place`);
+    }
+});
+
+t('16. 🕰 l’heure légale d’autrefois : celle de la base des fuseaux (IANA), pour la météo comme pour la Lune et le Soleil', () => {
+    const L = require('../assets/js/app-lune-core.js'), PARIS = [48.8534, 2.3488], MARSEILLE = [43.2965, 5.3698], BRUXELLES = [50.8466, 4.3517], LUX = [49.6117, 6.13];
+    // [pays, lieu, jour, minutes à l'est de l'heure universelle, à midi] : base IANA 2026e (Europe/Paris, Europe/Monaco pour la zone libre, Europe/Brussels, Europe/Luxembourg)
+    const cas = [['FR', PARIS, '1916-06-14', 0], ['FR', PARIS, '1916-06-15', 60], ['FR', PARIS, '1917-04-01', 60], ['FR', PARIS, '1921-10-20', 60], ['FR', PARIS, '1923-05-01', 0], ['FR', PARIS, '1939-11-10', 60], ['FR', PARIS, '1940-06-10', 60],
+        ['FR', PARIS, '1941-01-10', 120], ['FR', PARIS, '1941-12-25', 120], ['FR', PARIS, '1942-12-25', 60], ['FR', PARIS, '1943-10-04', 60], ['FR', PARIS, '1944-10-07', 120], ['FR', PARIS, '1945-09-16', 60],
+        ['FR', MARSEILLE, '1941-01-10', 60], ['FR', MARSEILLE, '1941-07-14', 120], ['FR', MARSEILLE, '1942-04-01', 120], ['FR', MARSEILLE, '1942-10-20', 120], ['FR', MARSEILLE, '1942-11-20', 60],
+        ['FR', PARIS, '1977-03-30', 60], ['FR', PARIS, '1978-09-28', 120], ['FR', PARIS, '1980-04-02', 60], ['FR', PARIS, '1995-10-01', 60], ['FR', PARIS, '1996-10-01', 120],
+        ['BE', BRUXELLES, '1916-05-20', 120], ['BE', BRUXELLES, '1917-04-01', 60], ['BE', BRUXELLES, '1918-10-01', 60], ['BE', BRUXELLES, '1923-05-01', 60], ['BE', BRUXELLES, '1944-09-10', 120],
+        ['LU', LUX, '1916-06-01', 120], ['LU', LUX, '1917-04-20', 60], ['LU', LUX, '1917-05-01', 120], ['LU', LUX, '1923-05-01', 60]];
+    const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', 'define("APP_ROOT", $argv[1]); define("DATA_DIR", $argv[2]); define("SHARED_DATA_DIR", $argv[2]); require $argv[1] . "/lib/meteo.php"; echo json_encode(array_map(fn($c) => meteo_offset($c[2], $c[1][0], $c[1][1], $c[0])[0], json_decode($argv[3], true)));', '--', root, dir, JSON.stringify(cas)], {encoding: 'utf8'});
+    let got; try { got = JSON.parse(r.stdout); } catch (_) { throw new Error('PHP : ' + r.stdout + r.stderr); }
+    cas.forEach(([pays, [lat, lon], jour, juste], i) => {
+        assert.equal(got[i], juste, `météo, ${pays} ${lat}, le ${jour}`);
+        if (pays === 'FR') { const [y, m, d] = jour.split('-').map(Number); assert.equal(L.legalOffset(L.jd(y, m, d, 12), lat, lon, 'France').h * 60, juste, `Lune, ${lat}, le ${jour}`); }
+    });
+});
+
+t('17. 📅 « 45 B.C. », « 450 v. Chr. » : pas l’an 45 après ; l’an républicain en vrais chiffres romains', () => {
+    for (const [d, [annee, point]] of Object.entries(PHP.bc)) { const juste = {845: 845, '12 mars 1845': 1845, '1712 b. Caen': 1712}[d] ?? null; assert.equal(annee, juste, `« ${d} » : année ${annee}`); assert.equal(point, juste, `« ${d} » : point ${point}`); }
+    assert.deepEqual(PHP.romain, {2: ['II', 2], 4: ['IV', 4], 9: ['IX', 9], 14: ['XIV', 14], 79: ['LXXIX', 79], 99: ['XCIX', 99]}); // (an LXXIX : la Commune de Paris, 1871)
+});
+
+/** Un OfflineAudioContext juste assez grand pour les filtres : les formules de la norme Web Audio (le Q d'un passe-haut est en décibels) */
+function fauxSon() {
+    class AudioBuffer { constructor({length, numberOfChannels, sampleRate}) { Object.assign(this, {length, numberOfChannels, sampleRate, duration: length / sampleRate, d: Array.from({length: numberOfChannels}, () => new Float32Array(length))}); } getChannelData(c) { return this.d[c]; } copyToChannel(x, c) { this.d[c].set(x); } }
+    const coef = (n, sr) => {
+        const w = 2 * Math.PI * n.frequency.value / sr, c = Math.cos(w), s = Math.sin(w); let b, a;
+        if (n.type === 'highpass') { const al = s / (2 * 10 ** (n.Q.value / 20)); b = [(1 + c) / 2, -(1 + c), (1 + c) / 2]; a = [1 + al, -2 * c, 1 - al]; }
+        else if (n.type === 'highshelf') { const A = 10 ** (n.gain.value / 40), r = s * Math.SQRT2 * Math.sqrt(A); b = [A * (A + 1 + (A - 1) * c + r), -2 * A * (A - 1 + (A + 1) * c), A * (A + 1 + (A - 1) * c - r)]; a = [A + 1 - (A - 1) * c + r, 2 * (A - 1 - (A + 1) * c), A + 1 - (A - 1) * c - r]; }
+        else throw new Error('filtre non prévu : ' + n.type);
+        return [...b, a[1], a[2]].map(v => v / a[0]);
+    };
+    class OfflineAudioContext {
+        constructor(ch, len, sr) { this.ch = ch; this.len = len; this.sampleRate = sr; this.destination = {}; this.chain = []; }
+        node(o) { o.connect = to => { to.from = o; return to; }; return o; }
+        createBufferSource() { return this.src = this.node({buffer: null, start() {}}); }
+        createBiquadFilter() { return this.node({type: 'lowpass', frequency: {value: 350}, gain: {value: 0}, Q: {value: 1}}); }
+        async startRendering() {
+            const out = new AudioBuffer({length: this.len, numberOfChannels: this.ch, sampleRate: this.sampleRate}), list = []; for (let n = this.destination.from; n && n !== this.src; n = n.from) list.unshift(n);
+            for (let c = 0; c < this.ch; c++) { let x = Float64Array.from(this.src.buffer.getChannelData(c)); for (const n of list) { const [b0, b1, b2, a1, a2] = coef(n, this.sampleRate), y = new Float64Array(x.length); for (let i = 0; i < x.length; i++) y[i] = b0 * x[i] + b1 * (x[i - 1] || 0) + b2 * (x[i - 2] || 0) - a1 * (y[i - 1] || 0) - a2 * (y[i - 2] || 0); x = y; } out.d[c].set(x); }
+            return out;
+        }
+    }
+    return {AudioBuffer, OfflineAudioContext};
+}
+(async () => {
+    try {
+        const K = fauxSon(), E = sandbox(['heritage-audio-engine.js'], K).LCNDA_EXT.audioEngine, M = require('../assets/js/heritage-montage-plus.js'), sr = 48000, n = sr * 4;
+        // des sons de sonie connue (libebur128 par FFmpeg, et pyloudnorm) : basse de 50 Hz, 100 Hz, la 440, 1 kHz, à 0,2 d'amplitude
+        for (const [hz, juste] of [[50, -21.64], [100, -18.85], [440, -17.72], [1000, -17.02]]) {
+            const x = Float32Array.from({length: n}, (_, i) => 0.2 * Math.sin(2 * Math.PI * hz * i / sr)), b = new K.AudioBuffer({length: n, numberOfChannels: 1, sampleRate: sr}); b.copyToChannel(x, 0);
+            const studio = await E.lufs(b), montage = M.lufs([x], sr).lufs;
+            assert.ok(Math.abs(studio - juste) < 0.1, `${hz} Hz, Studio son : ${studio.toFixed(2)} au lieu de ${juste}`);
+            assert.ok(Math.abs(montage - juste) < 0.1, `${hz} Hz, montage : ${montage.toFixed(2)} au lieu de ${juste}`);
+        }
+        done++; console.log('✓ 14. 📢 la sonie (LUFS) : la norme BS.1770, le même nombre dans le Studio son et dans le montage');
+    } catch (e) { fails++; console.log('✗ 14. 📢 la sonie (LUFS)\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); }
+    fs.rmSync(dir, {recursive: true, force: true});
+    console.log(`\n${done} essai(s) passé(s), ${fails} échec(s)`);
+    process.exit(fails ? 1 : 0);
+})();

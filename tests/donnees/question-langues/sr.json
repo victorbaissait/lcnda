@@ -55,7 +55,9 @@
     ["Pokaži mi žene rođene u Lilu", "Femmes nées à Lille"],
     ["Kada su se venčali Jean Durand i Marie Le Gall?", "Quand se sont mariés Jean Durand et Marie Le Gall ?"],
     ["Imam li braću ili sestre?", "Mes frères et sœurs"],
-    ["Koliko dece ima moj otac?", "Les enfants de mon père"]
+    ["Koliko dece ima moj otac?", "Les enfants de mon père"],
+    ["Čime se bavio Jean Durand?", "Parle-moi de Jean Durand"],
+    ["Ko je umro pre više od 50 godina?", "Qui est mort il y a plus de 50 ans ?"]
   ],
   "yes": ["Ko je rođen u Lilu?", "Koliko dece ima Petrus Mazaud?", "Kada je rođen Petrus Mazaud?", "Деца Петруса Мазауда", "Rođeni pre 1800. godine", "Koji preci su bili mlinari?"],
   "js": {

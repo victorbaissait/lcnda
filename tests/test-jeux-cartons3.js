@@ -197,7 +197,9 @@ const each = (A, f) => A.forEach((r, y) => r.forEach((ch, c) => f(ch, y, c, r)))
         for (const lv of L) { const u = used(lv); lv.mech.forEach(m => assert.ok(u.has(m), `${lv.id} : ${m} ne sert pas`)); }
     });
     await t('sans le mécanisme (un niveau sur 25, chapitres 1 à 14) : impossible, plus court, ou la solution ne marche plus', () => {
-        const search = (lv, moves) => C.search(C.parse(lv), {max: 400000, ms: 20000, moves});
+        // la borne qui compte est max (états) ; le délai (ms) n'est qu'un garde-fou : 120 s, car sur une machine très chargée
+        // (load 45 sur 4 cœurs) un niveau de 47 000 états a déjà dépassé 20 s
+        const search = (lv, moves) => C.search(C.parse(lv), {max: 400000, ms: 120000, moves});
         const cost = (lv, path, dynamic) => (dynamic ? path.length : C.replay(C.parse(lv), path).s.pushes);
         let n = 0;
         for (const lv of L.filter(l => l.ch <= 14 && l.rank % 25 === 0)) {

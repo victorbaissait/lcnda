@@ -442,7 +442,7 @@
     function tabsListHtml() {
         const o = tabsRead(), rows = Object.entries(o);
         if (!rows.length) return `<p class="muted lgd-tabnone">${esc(T('Aucun : tous les onglets ont le fond général.'))}</p>`;
-        return `<ul class="lgd-tablist">${rows.map(([m, k]) => `<li><b>${esc(tabName(m))}</b><span class="muted">→ ${esc(T(kindLabel(k)) || k)}</span>${ro() ? '' : `<button type="button" class="button small secondary" data-lgd-tabclear="${esc(m)}" aria-label="${esc(T('Retirer le fond de l’onglet « {t} »', {t: tabName(m)}))}">✕ ${esc(T('Retirer'))}</button>`}</li>`).join('')}</ul>`;
+        return `<ul class="lgd-tablist">${rows.map(([m, k]) => `<li><b>${esc(tabName(m))}</b><span class="muted">→ ${esc(T(kindLabel(k)) || k)}</span>${ro() ? '' : `<button type="button" class="button small secondary" data-lgd-tabclear="${esc(m)}" aria-label="${esc(T('Retirer le fond de l’onglet « {t} »', {t: tabName(m)}))}">× ${esc(T('Retirer'))}</button>`}</li>`).join('')}</ul>`;
     }
     /** « 🌍 Appliquer partout » ou « 📑 Seulement sur cet onglet : … » (sc = {mode: 'all'|'tab', tab}) */
     function scopeHtml(sc, name) {
@@ -493,7 +493,7 @@
                     <p class="muted">Bleu pâle = comme avant · gris · la couleur principale de l’Apparence (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi.</p></div>
                 <div class="lcf-set" data-lcf-set="photo" hidden><div class="lcf-k">Ta photo</div><div class="lcf-row"><label class="button small secondary">Choisir une photo…<input type="file" accept="image/*" data-lcf-file hidden></label><button type="button" class="button small secondary" data-lcf-nophoto>Retirer la photo</button><span class="muted" data-lcf-pname></span></div>
                     <div class="lcf-k" style="margin-top:10px"><label for="lcf-blur">Flou</label><output data-lcf-blurout></output></div><input type="range" id="lcf-blur" min="0" max="20" step="1" data-lcf-blur>
-                    <p class="muted">Pâlie par l’intensité et floutée, pour rester derrière sans gêner. Elle reste sur cet ordinateur (pas dans le défaut du site : là-bas, fond uni).</p></div>
+                    <p class="muted">Pâlie par l’intensité et floutée, pour rester derrière sans gêner. Elle reste sur cet ordinateur : elle n’est pas proposée aux autres appareils (chez eux, fond uni).</p></div>
                 <div class="lcf-set"><div class="lcf-k">Sur quelles pages</div><div class="lcf-where">${AREAS.map(([k, l]) => `<label><input type="checkbox" data-lcf-area="${k}"> ${l}</label>`).join('')}</div>
                     <p class="muted">Décoché : fond uni sur ces pages. La carte et les éditeurs plein écran gardent toujours le leur.</p></div>
                 <div class="lcf-set lgd-tabs" data-lcf-set="tabs"><div class="lcf-k">📑 ${esc(T('Fonds par onglet'))}</div><div data-lgd-tabs></div>
@@ -692,7 +692,7 @@
                         <input type="text" value="${esc(f.nom)}" maxlength="60" data-mk-name="${esc(f.id)}" aria-label="${esc(T('Nom du fond'))}">
                         <span class="lcf-mk-acts">
                             <button type="button" class="button small" data-mk-use="${esc(f.id)}">${esc(T('Utiliser'))}</button>
-                            <button type="button" class="button small secondary" data-mk-edit="${esc(f.id)}">✏️ ${esc(T('Modifier'))}</button>
+                            <button type="button" class="button small secondary" data-mk-edit="${esc(f.id)}">✎ ${esc(T('Modifier'))}</button>
                             <button type="button" class="icon-button small" data-mk-dup="${esc(f.id)}" title="${esc(T('⧉ Dupliquer'))}" aria-label="${esc(T('⧉ Dupliquer'))}">⧉</button>
                             <button type="button" class="icon-button small" data-mk-export="${esc(f.id)}" title="${esc(T('⤓ Exporter en fichier'))}" aria-label="${esc(T('⤓ Exporter en fichier'))}">⤓</button>
                             <button type="button" class="icon-button small" data-mk-del="${esc(f.id)}" title="${esc(T('🗑 Supprimer'))}" aria-label="${esc(T('🗑 Supprimer'))}">🗑</button>

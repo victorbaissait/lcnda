@@ -33,7 +33,8 @@
     const contrast = c => { const m = String(c).match(/^#([0-9a-f]{6})\b/i); if (!m) return '#fff'; const [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1d1d1f' : '#fff'; };
     const cut = (s, max, fs) => { s = String(s ?? ''); if (R.textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && R.textW(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, halo = ''} = {}) => `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="middle" font-weight="${weight}" fill="${fill}"${halo ? ` stroke="${halo}" stroke-width="${r2(size * .25)}" paint-order="stroke"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}>${esc(s)}</text>`;
-    const noTitles = s => s.replace(/<title>[^<]*<\/title>/g, '');
+    /** une image calculée entre deux dates : ses chiffres ne valent rien dans une bulle, seul le nom reste (« 🎨 Refaire le dessin » retrouve chaque morceau par ce nom, image après image) */
+    const nameTips = s => s.replace(/<title>([^<]*)<\/title>/g, (m, t) => { const n = t.split('\n')[0].split(/\s?:\s/)[0].replace(/\s[—·]\s[+−-]?\d[^—·]*$/, '').trim(); return n ? `<title>${n}</title>` : ''; });
     const orig = {};
 
     /* ═════════ Les époques ═════════ */
@@ -81,7 +82,7 @@
         // la grande année (dgp-year) est posée à droite, sur la même bande : elle ne recouvre pas le dessin
         const h = fs * (slim ? 2 : 3.1), size = fs * .95, left = !slim && W < fs * 42, own = str(spec.o?.tx?.note?.text, 2000), foot = (body.foot || []).filter(x => x.k !== 'note');
         const all = [...(own ? [own] : []), ...notes.filter(Boolean)].map(text2 => ({k: 'note', text: text2}));
-        const svg = plain ? noTitles(body.svg) : body.svg;
+        const svg = plain ? nameTips(body.svg) : body.svg;
         return {...body, axis: undefined, time: undefined, h: body.h + h, foot: [...all, ...foot], svg: `<g class="dga-cap">${T(left ? 0 : W / 2, slim ? fs * .8 : fs * 1.6, cut(text, slim ? W : left ? W - fs * 7 : W - fs * 14, size), {size, anchor: left ? 'start' : 'middle', weight: 700})}</g><g transform="translate(0 ${r2(h)})"${dim ? ' opacity=".28"' : ''}>${svg}</g>`};
     }
 
@@ -161,17 +162,17 @@
     PREP.radar = spec => { const D = cells(spec, 'radar'); return D.why || D.keys.length >= 3 ? D : stop(i18n('Il faut au moins 3 lignes (les axes).')); };
 
     /** les séries dessinées : leurs couleurs et leurs noms du tableau fixe */
-    const serOf = (spec, D) => { const st = list(spec.series), C = pal(spec); return D.series.map((s, j) => { const k = st.findIndex(x => str(x.name, 60) === s); return {name: s || i18n('Époque lue'), color: R.color(k >= 0 ? st[k].color : '', C[(k >= 0 ? k : j) % C.length])}; }); };
+    const serOf = (spec, D) => { const st = list(spec.series), C = pal(spec); return D.series.map((s, j) => { const k0 = st.findIndex(x => str(x.name, 60) === s), k = k0 < 0 && !s && D.series.length === 1 && st.length === 1 ? 0 : k0; return {name: s || (k === 0 && !period(st[0].name) && str(st[0].name, 60)) || i18n('Époque lue'), color: R.color(k >= 0 ? st[k].color : '', C[(k >= 0 ? k : j) % C.length])}; }); };
     const asRows = (V, labels) => labels.map((label, k) => Object.assign({label}, ...V.map((l, s) => ({['s' + s]: +l[k].toFixed(6)}))));
 
     /* 2. 🕸 le radar */
     DRAW.radar = (D, spec, W, fs, y) => {
         // ▦ petits multiples (heritage-diagram-perso.js) : un petit radar par série ; ici, celui de sa seule série, à l'échelle de toutes
         const panel = spec.o.__year === undefined, j = panel ? D.series.indexOf(str(list(spec.series)[0]?.name, 60)) : -1; if (panel && j < 0) return orig.radar(spec, W, fs); const AT = t => (panel ? D.at(t, j) : D.at(t));
-        const now = AT(y), o = spec.o, max = !panel && numOf(o.max) > 0 ? numOf(o.max) : R.ticks(0, Math.max(1e-9, ...D.maxK.flat()), 4).hi, S = panel ? [{name: D.series[j], color: list(spec.series)[0].color}] : serOf(spec, D), past = [];
-        if (epo(spec).ghost !== false && S.length <= 2) (D.mode === 'mid' ? D.spots : scan(D.from, D.to, 4)).filter(t => t < y - 1e-6).slice(-4).forEach(t => past.push(...AT(t).V));
+        const now = AT(y), o = spec.o, max = !panel && numOf(o.max) > 0 ? numOf(o.max) : R.ticks(0, Math.max(1e-9, ...D.maxK.flat()), 4).hi, S = panel ? [{name: D.series[j], color: list(spec.series)[0].color}] : serOf(spec, D), past = [], when = [];
+        if (epo(spec).ghost !== false && S.length <= 2) (D.mode === 'mid' ? D.spots : scan(D.from, D.to, 4)).filter(t => t < y - 1e-6).slice(-4).forEach(t => AT(t).V.forEach(l => { past.push(l); when.push(Y(t)); }));
         const g = past.length, b = orig.radar({...spec, series: [...past.map(() => ({name: '', color: '#8a8a8a'})), ...S], rows: asRows([...past, ...now.V], D.keys), o: {...o, max}}, W, fs);
-        let i = 0; const svg = b.svg.replace(/fill="[^"]*" fill-opacity="\.22" stroke="[^"]*" stroke-width="2"/g, m => (i++ < g ? 'fill="none" stroke="#8a8a8a" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"' : m));
+        let i = 0; const svg = b.svg.replace(/fill="[^"]*" fill-opacity="\.22" stroke="[^"]*" stroke-width="2">(<title>[^<]*<\/title>)?/g, m => (i++ < g ? `fill="none" stroke="#8a8a8a" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"><title>${when[i - 1]}</title>` : m));
         return frame(spec, W, fs, {...b, svg, legend: S.length > 1 ? S.map(s => ({label: s.name, color: s.color})) : []}, now.text, panel && j < D.series.length - 1 ? [] : [...D.notes, epo(spec).ghost !== false && S.length <= 2 ? i18n('En pointillé gris : les époques passées.') : ''], {dim: now.few, slim: panel});
     };
 
@@ -262,9 +263,9 @@
         const mk = e => orig.parliament({...spec, rows: D.order.map((name, k) => ({name, seats: e.m.get(name) || 0, color: D.col.get(name)?.color || C[k % C.length], side: D.col.get(name)?.side || ''})), o: {...spec.o, sort: '', legendSeats: false, showEmpty: true}}, W, fs);
         const A0 = mk(a); let svg = A0.svg; const hMax = Math.max(...E.map(e => mk(e).h));
         if (f > 0 && f < 1 && a.N === b.N) { // les mêmes sièges : ils changent de couleur un par un, de la gauche vers la droite
-            const RX = /<(?:circle|rect) [^>]*fill="([^"]*)"[^>]*><title>[^<]*<\/title><\/(?:circle|rect)>/g, next = [...mk(b).svg.matchAll(RX)].map(x => x[1]), diff = []; let q = 0;
+            const RX = /<(?:circle|rect) [^>]*fill="([^"]*)"[^>]*><title>([^<]*)<\/title><\/(?:circle|rect)>/g, nx = [...mk(b).svg.matchAll(RX)], next = nx.map(x => x[1]), diff = []; let q = 0;
             svg.replace(RX, (m, c) => { if (next[q] !== undefined && next[q] !== c) diff.push(q); q++; return m; });
-            const done = new Set(diff.slice(0, Math.floor(diff.length * f + 1e-6))); q = 0; svg = noTitles(svg.replace(RX, (m, c) => { const k = q++; return done.has(k) ? m.replace(`fill="${c}"`, `fill="${next[k]}"`) : m; })); }
+            const done = new Set(diff.slice(0, Math.floor(diff.length * f + 1e-6))); q = 0; svg = nameTips(svg.replace(RX, (m, c, nm) => { const k = q++; return done.has(k) ? m.replace(`fill="${c}"`, `fill="${next[k]}"`).replace(`<title>${nm}<`, () => `<title>${nx[k][2]}<`) : m; })); }
         // la légende, au même endroit toute la durée, avec les sièges de l'élection
         const cell = Math.max(...D.order.map(nm => R.textW(nm + ' (8888)', fs))) + fs * 2.2, per = Math.max(1, Math.min(D.order.length, Math.floor(W / cell))), lh = fs * 1.7, x0 = Math.max(0, (W - per * cell) / 2); let leg = '';
         if (spec.o.legend !== 'none') D.order.forEach((nm, k) => { const n = a.m.get(nm) || 0, x = x0 + (k % per) * cell, yy = hMax + fs * 1.4 + Math.floor(k / per) * lh; leg += `<g${n ? '' : ' opacity=".35"'}><rect x="${r2(x)}" y="${r2(yy - fs * .5)}" width="${r2(fs)}" height="${r2(fs)}" fill="${D.col.get(nm)?.color || C[k % C.length]}"/>${T(x + fs * 1.5, yy, cut(spec.o.legendSeats === false ? nm : `${nm} (${fmt(n)})`, W - x - fs * 1.5, fs), {size: fs})}</g>`; });
@@ -290,7 +291,7 @@
             if (S.from === undefined) return stop(i18n('Trop peu de données par époque : {n} au plus pour {w} ans, il en faut {m}. Élargis la fenêtre ou baisse le minimum.', {n: fmt(S.best), w, m: min}));
             const at = y => { const l = pick(y), n = wsum(l), few = n < min; return {few, mid: false, n, text: say(e, y, mode, w, lo, n) + (few ? ' ' + i18n('(trop peu pour conclure)') : ''), groups: G.map(g => ({name: g, l: single ? l : l.filter(r => r.g === g)}))}; };
             if (D0.length < L.length) notes.push(i18n('Lignes sans année, pas comptées : {n}.', {n: fmt(L.length - D0.length)}));
-            return {from: S.from, to: S.to, mode, w, G, at, ...axis, n: D0.length, spots: scan(S.from, S.to, 32), notes: [NOTE[mode](w), ...notes]};
+            return {from: S.from, to: S.to, mode, w, G, only: gs.length === 1 && !period(gs[0]) ? gs[0] : undefined, at, ...axis, n: D0.length, spots: scan(S.from, S.to, 32), notes: [NOTE[mode](w), ...notes]};
         }
         if (P0) {
             const lists = P0.map(p => L.filter(r => r.g === names[p.i]).flatMap(r => Array(Math.min(500, Math.max(1, Math.round(r.w)))).fill(r.v)).sort((a, b) => a - b));
@@ -303,9 +304,11 @@
         return stop(i18n(FEW, {n: D0.length}));
     }
     Object.keys(VK).forEach(k => { PREP[k] = spec => sample(spec, k); });
+    /** un seul groupe : son nom à lui, comme dans le dessin fixe ('' : celui que la sorte donne) ; plusieurs époques ou trop de groupes réunis : « Époque lue » */
+    const nameOf = D => D.only ?? i18n('Époque lue');
     /** les lignes de l'image ; un groupe vide garde sa place (valeurs de remplacement, cachées) */
     function sampleRows(D, now, key = 'value') {
-        const hide = [], rows = []; now.groups.forEach((g, i) => { let l = g.l; if (!l.length) { hide.push(i); l = [{v: D.lo, w: 1}, {v: D.hi, w: 1}]; } l.forEach(r => rows.push({group: g.name || i18n('Époque lue'), [key]: String(r.v), ...(r.w !== 1 ? {count: String(r.w)} : {}), ...(key === 'age' ? {dead: '1'} : {})})); });
+        const hide = [], rows = []; now.groups.forEach((g, i) => { let l = g.l; if (!l.length) { hide.push(i); l = [{v: D.lo, w: 1}, {v: D.hi, w: 1}]; } l.forEach(r => rows.push({group: g.name || nameOf(D), [key]: String(r.v), ...(r.w !== 1 ? {count: String(r.w)} : {}), ...(key === 'age' ? {dead: '1'} : {})})); });
         return {rows, hide};
     }
     const hideParts = (svg, hide) => { const p = svg.split('<!--g-->'); return p.map((s, i) => (i && hide.includes(i - 1) ? `<g opacity="0">${s}</g>` : s)).join(''); };
@@ -330,7 +333,7 @@
     DRAW.fasurvie = (D, spec, W, fs, y) => {
         const o = spec.o, maxAge = clamp(numOf(o.maxAge) || Math.min(110, Math.ceil(Math.max(D.hi, 10) / 10) * 10), 5, 125), now = D.at(y), C = pal(spec), one = D.G.length < 2;
         const draw = (s, oo, cats) => orig.fasurvie({...spec, rows: sampleRows(D, s, 'age').rows, cats, o: {...o, maxAge, sort: 'given', living: true, ...oo}}, W, fs);
-        const cats = list(spec.cats), nowCats = one ? [{value: i18n('Époque lue'), color: C[0]}] : cats, b = draw(now, {}, nowCats), curve = s => (draw(s, {median: false, markAge: ''}, []).svg.match(/<path d="[^"]*"[^>]*data-dfa-curve="\d+"[^>]*>/g) || []).map(p => p.match(/ d="([^"]*)"/)[1]);
+        const cats = list(spec.cats), nowCats = one ? [{value: nameOf(D), color: cats.find(c => D.only && fold(c.value) === fold(D.only))?.color || C[0]}] : cats, b = draw(now, {}, nowCats), curve = s => (draw(s, {median: false, markAge: ''}, []).svg.match(/<path d="[^"]*"[^>]*data-dfa-curve="\d+"[^>]*>/g) || []).map(p => p.match(/ d="([^"]*)"/)[1]);
         let ghosts = ''; if (epo(spec).ghost !== false) (D.mode === 'mid' ? D.spots : scan(D.from, D.to, 5)).filter(t => t < y - 1e-6).slice(-6).forEach(t => { once(D, spec, W, fs, 'survie ' + t, () => { const s = D.at(t); return s.few ? [] : curve({...s, groups: s.groups.filter(g => g.l.length)}); }).forEach(d => { ghosts += `<path d="${d}" fill="none" stroke="#8a8a8a" stroke-opacity=".5" stroke-width="1.1"/>`; }); });
         return frame(spec, W, fs, {...b, svg: ghosts + (now.groups.some(g => g.l.length) ? b.svg : `<g opacity="0">${b.svg}</g>`), legend: one ? [] : D.G.map((g, i) => ({label: g, color: cats.find(c => fold(c.value) === fold(g))?.color || C[i % C.length], type: 'line', width: 3}))}, now.text, [...D.notes, epo(spec).ghost !== false ? i18n('En gris : les époques passées.') : ''], {dim: now.few, plain: true});
     };

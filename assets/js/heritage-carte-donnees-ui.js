@@ -97,7 +97,7 @@
         const cs = [ll(0, 0), ll(w, 0), ll(w, h), ll(0, h), ll(0, 0)];
         return {name, format: 'GeoTIFF', crs: E === 4326 ? 'WGS84' : `EPSG:${E}`, fc: FC([{type: 'Feature', geometry: {type: 'Polygon', coordinates: [cs]}, properties: {name}}]), layer: {id: uid('i'), type: 'image', name, visible: true, locked: true, opacity: 1, blend: 'normal', style, meta: {origin: 'fichier', format: 'GeoTIFF'}}};
     }
-    const OUT = [['shp', 'Shapefile (.zip)', 'lu partout', 'noms de colonnes raccourcis à 10 lettres'], ['topojson', 'TopoJSON', 'léger, garde les bords communs', 'moins connu'], ['gml', 'GML', 'le format des services officiels', 'fichier lourd'], ['dxf', 'DXF', 'pour un logiciel de dessin technique', 'les colonnes ne passent pas']];
+    const OUT = [['shp', 'Shapefile (.zip)', 'lu par tous les logiciels de cartes', 'noms de colonnes raccourcis à 10 lettres'], ['topojson', 'TopoJSON', 'léger, garde les bords communs', 'moins connu'], ['gml', 'GML', 'le format des services officiels', 'fichier lourd'], ['dxf', 'DXF', 'pour un logiciel de dessin technique', 'les colonnes ne passent pas']];
     function exportFormats(tool) {
         const L = D().layers(tool); if (!L.length) { toast(T('Aucun calque de données à exporter.')); return null; }
         const body = `<fieldset class="clo-fs"><legend>${esc(T('Format'))}</legend>${OUT.map(([k, l, g, b], i) => radio('fmt', k, l, g, b, !i)).join('')}</fieldset>
@@ -175,7 +175,7 @@
             const attrib = $('[name=attr]').value.trim().replace(/[<>]/g, '').slice(0, 160); if (!attrib) { $('[name=attr]').focus(); throw new Error(T('Écris la source à citer : elle s’affiche sur la carte.')); }
             const l = caps.layers.find(x => x.name === ($('[name=lay]:checked')?.value || pick)); if (!l) throw new Error(T('Choisis une couche.'));
             if (caps.kind === 'wmts') {
-                if (!l.image) throw new Error(T('Cette couche n’est pas en images.')); const it = ext.userTiles.add({label: l.title, url: l.template, sub: ''}); // la liste commune : le fond sert aussi dans la Carte
+                if (!l.image) throw new Error(T('Cette couche n’est pas en images.')); if (!ext.userTiles?.add) throw new Error(T('La liste des fonds n’est pas chargée.')); const it = ext.userTiles.add({label: l.title, url: l.template, sub: ''}); // la liste commune : le fond sert aussi dans la Carte
                 try { const P = JSON.parse(localStorage.getItem('genealogie-outils-v2b') || '{}') || {}; P.libre = {...(P.libre || {}), attr: {...(P.libre?.attr || {}), [it.id]: attrib}}; localStorage.setItem('genealogie-outils-v2b', JSON.stringify(P)); } catch (_) {}
                 const s = D().draft(tool); s.layers.unshift({id: uid('f'), type: 'source', name: l.title.slice(0, 80), source: 'v2b-fond', params: {bg: it.id}, visible: true, locked: true, opacity: 1, blend: 'normal', style: {role: 'none', strokeWidth: 0, labels: false, legend: false}});
                 D().commit(tool, s, T('✓ Fond « {n} » ajouté, ici et dans tes fonds de carte', {n: l.title})); U().closeDock(tool); return;

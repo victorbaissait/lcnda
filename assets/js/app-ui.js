@@ -724,7 +724,7 @@
      * Une adresse javascript:, data:, vbscript: ou file: devient « # » (rien ne s'ouvre) ; un nom qui commence déjà par ↗ ou par un autre signe (« 🏛 Ouvrir ») le perd : un seul signe, ↗. */
     const SITE_NAMES = {'gallica.bnf.fr': 'Gallica', 'catalogue.bnf.fr': 'BnF', 'data.bnf.fr': 'BnF', 'francearchives.gouv.fr': 'FranceArchives', 'www.francearchives.gouv.fr': 'FranceArchives',
         'www.geneanet.org': 'Geneanet', 'gw.geneanet.org': 'Geneanet', 'www.wikidata.org': 'Wikidata', 'fr.wikipedia.org': 'Wikipédia', 'en.wikipedia.org': 'Wikipedia', 'commons.wikimedia.org': 'Wikimedia Commons',
-        'www.openstreetmap.org': 'OpenStreetMap', 'www.memoiredeshommes.sga.defense.gouv.fr': 'Mémoire des hommes', 'www.leonore.archives-nationales.culture.gouv.fr': 'Léonore', 'www.familysearch.org': 'FamilySearch',
+        'www.openstreetmap.org': 'OpenStreetMap', 'www.memoiredeshommes.defense.gouv.fr': 'Mémoire des hommes', 'www.memoiredeshommes.sga.defense.gouv.fr': 'Mémoire des hommes', 'www.leonore.archives-nationales.culture.gouv.fr': 'Léonore', 'www.familysearch.org': 'FamilySearch',
         'www.retronews.fr': 'RetroNews', 'www.geoportail.gouv.fr': 'Géoportail', 'remonterletemps.ign.fr': 'Remonter le temps', 'www.insee.fr': 'Insee', 'github.com': 'GitHub', 'archive.org': 'Internet Archive', 'web.archive.org': 'Internet Archive',
         'www.cadastre.gouv.fr': 'Cadastre', 'www.legifrance.gouv.fr': 'Légifrance', 'pop.culture.gouv.fr': 'POP (Culture)', 'www.persee.fr': 'Persée', 'www.europeana.eu': 'Europeana', 'www.findagrave.com': 'Find a Grave', 'www.geonames.org': 'GeoNames'};
     const GENERIC_LINK = /^(ouvrir|source|la source|sources?|lien|le lien|ouvrir le lien|voir|site|le site|ouvrir le site|en ligne)$/i;

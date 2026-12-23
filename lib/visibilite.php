@@ -223,7 +223,7 @@ function vis_shadow_for(PDO $pdo, string $action, bool $isWrite): bool
     if ($out) { $ok = vis_shadow_elements($pdo, true, true); }
     elseif (!$isWrite && vis_no_masked_action($action)) { $ok = vis_shadow_elements($pdo, false, true); }
     // 👀 réglage du propriétaire « Masquer les personnes vivantes et confidentielles » : toute lecture d'un invité (consultation, réseau)
-    if ($ok && !$isWrite && vis_kiosk() && vis_guests_hide($pdo)) { $ok = vis_guests_shadow($pdo); }
+    if ($ok && !$isWrite && vis_kiosk() && vis_guests_hide($pdo)) { $ok = vis_guests_shadow($pdo); $GLOBALS['LCNDA_VIS_NOMS'] = $pdo; }
     // ⤓ un export « Mode confidentialité » (ou sans les vivants) : ce qui est joint à une fiche laissée de côté part avec elle. Le GEDCOM
     // et ses cousins (export_plus) font eux-mêmes ce tri, et comptent ce qu'ils retirent (gedcom_share_hidden).
     elseif ($ok && in_array($action, VIS_PRIVACY_EXPORTS, true)) {
@@ -246,7 +246,8 @@ function vis_shadow_for(PDO $pdo, string $action, bool $isWrite): bool
  *  - ses événements, autres noms et témoignages : absents ; les événements d'un couple dont l'un est caché aussi (pas de date de mariage) ;
  *  - notes, médias liés, sources liées (entity_type / entity_id) : sans ce qui est joint à elle, à ses événements, à sa famille ; une
  *    image jointe seulement à elle part aussi ;
- *  - la recherche (rfr_person_run, lib/recherche_fr.php) ne la trouve pas par son vrai nom.
+ *  - la recherche (rfr_person_run, lib/recherche_fr.php) ne la trouve pas par son vrai nom ;
+ *  - son nom écrit à la main dans un texte (note, légende, titre, source…) devient « Personne vivante » (vis_guests_texts, à la sortie).
  * Le propriétaire (fenêtre principale hors consultation) n'est jamais concerné. */
 const VIS_GUESTS_KEY = 'lcnda-vis-guests';
 
@@ -462,9 +463,52 @@ function vis_unmask_payload(mixed $v, array $back): mixed
 /** json_response() : le texte JSON sans aucun nom de fichier d'image masquée (bootstrap.php) */
 function vis_json_filter(string $json): string
 {
+    if (($GLOBALS['LCNDA_VIS_NOMS'] ?? null) instanceof PDO) { $json = vis_guests_texts($GLOBALS['LCNDA_VIS_NOMS'], $json); }
     $pairs = $GLOBALS['LCNDA_VIS_PAIRS'] ?? null;
     if (!$pairs || !empty($GLOBALS['LCNDA_VIS_OFF'])) { return $json; }
     return strtr($json, $pairs);
+}
+
+/**
+ * Les noms des personnes cachées aux invités (lib/noms_caches.php) : « Fiche confidentielle » et « Personne vivante » => [nom => nom
+ * sans accents]. Gardé tant que les fiches ne changent pas ; tout est lu dans main.*.
+ */
+function vis_guest_names(PDO $pdo): array
+{
+    static $memo = [];
+    $k = spl_object_id($pdo);
+    if (isset($memo[$k])) { return $memo[$k]; }
+    require_once __DIR__ . '/noms_caches.php';
+    $run = static function () use ($pdo): array {
+        $hidden = vis_guest_hidden_ids($pdo); $shown = []; $out = ['noms' => [], 'entiers' => []];
+        foreach ($pdo->query('SELECT id FROM main.persons') as $p) { if (!isset($hidden[(int) $p['id']])) { $shown[(int) $p['id']] = true; } }
+        $priv = array_filter($hidden, static fn($h) => $h === 'private');
+        foreach (['Fiche confidentielle' => $priv, 'Personne vivante' => array_diff_key($hidden, $priv)] as $label => $ids) {
+            foreach (noms_caches($pdo, $ids, $shown) as $n) { $key = noms_plier($n); $out['noms'][$label][$n] = $key; if ($e = noms_entiers($key)) { $out['entiers'][$key] = $e; } }
+        }
+        return $out;
+    };
+    $r = function_exists('calc_cached') ? calc_cached($pdo, 'vis_noms', ['persons', 'name_variants', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y')], $run, true, true) : $run();
+    foreach ($r['entiers'] as $key => $list) { foreach ($list as $full) { noms_entiers((string) $key, $full); } }
+    return $memo[$k] = $r['noms'];
+}
+
+/** 👀 « Masquer » allumé : la réponse à un invité ne dit pas non plus leur nom dans un texte écrit à la main (note, légende, titre, source…) */
+function vis_guests_texts(PDO $pdo, string $json): string
+{
+    $lists = vis_guest_names($pdo);
+    $here = array_fill_keys(explode(' ', noms_plier((string) preg_replace('/\\\\(?:u[0-9a-f]{4}|.)/i', ' ', $json))), true);
+    $some = []; // ceux dont tous les mots sont quelque part dans la réponse : souvent aucun
+    foreach ($lists as $label => $names) { foreach ($names as $n => $key) { foreach (explode(' ', trim($key)) as $w) { if (!isset($here[$w])) { continue 2; } } $some[$label][] = (string) $n; } }
+    if (!$some) { return $json; }
+    $out = preg_replace_callback('/"(?:filename|thumbnail|img)":"(?:[^"\\\\]++|\\\\.)*+"(*SKIP)(*F)|"((?:[^"\\\\]++|\\\\.)*+)"(:?)/s', static function (array $m) use ($some): string {
+        if (strlen($m[1]) < 5 || str_starts_with($m[1], 'data:')) { return $m[0]; } // un mot trop court, une image
+        $t = str_contains($m[1], '\\') ? json_decode('"' . $m[1] . '"') : $m[1];
+        if (!is_string($t) || in_array($t, $_GET, true)) { return $m[0]; } // (ou les mots tapés par l'invité lui-même, redits tels quels)
+        $o = $t; foreach ($some as $label => $names) { $o = noms_retirer($o, $names, $label); }
+        return $o === $t ? $m[0] : json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . $m[2]; // une clé (« nom »: …) suit la même règle
+    }, $json);
+    return is_string($out) ? $out : (string) json_encode(['error' => i18n_t('Lecture impossible.')], JSON_UNESCAPED_UNICODE); // jamais la réponse avec les noms
 }
 
 /* ═══════════ Fichiers : router.php ═══════════ */
@@ -652,7 +696,8 @@ function vis_title(PDO $pdo, string $kind, int $id): ?string
         $who = trim((string) ($r['first_name'] ?? '') . ' ' . (string) ($r['last_name'] ?? ''));
         return trim(implode(' · ', array_filter([(string) $r['tl'] ?: i18n_t('Événement'), (string) $r['d'], $who])));
     }
-    $s = $pdo->prepare("SELECT $expr FROM main.$table WHERE id=?");
+    $from = vis_kiosk() ? $table : "main.$table"; // un invité, la consultation : seulement ce que leurs écrans montrent (les vues de cette demande)
+    $s = $pdo->prepare("SELECT $expr FROM $from WHERE id=?");
     $s->execute([$id]); $v = $s->fetchColumn(); $s->closeCursor();
     if ($v === false) { return null; }
     $v = trim((string) $v);
@@ -673,6 +718,7 @@ function vis_get(PDO $pdo, string $kind, int $id): array
         $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
         if ($r) { $conf = (int) $r['confidential'] === 1; $masked = (int) $r['masked'] === 1; $reason = (string) $r['reason']; }
     }
+    if (($conf || $masked) && $kind !== 'person' && vis_kiosk()) { throw new LcndaBadInput(i18n_t('Cet élément n’existe plus.')); }
     $canMask = false;
     if ($kind === 'media') { $s = $pdo->prepare('SELECT media_type, filename FROM media WHERE id=?'); $s->execute([$id]); $m = $s->fetch(PDO::FETCH_ASSOC) ?: []; $s->closeCursor(); $canMask = vis_is_image($m); }
     $living = false;
@@ -761,7 +807,7 @@ function vis_list(PDO $pdo): array
             if ($kind === 'media') { $s = $pdo->prepare('SELECT filename, media_type FROM media WHERE id=?'); $s->execute([$id]); $it += ($s->fetch(PDO::FETCH_ASSOC) ?: []); $s->closeCursor(); }
             $items[] = $it;
         }
-        usort($items, static fn($a, $b) => strcoll(mb_strtolower($a['title']), mb_strtolower($b['title'])));
+        usort($items, static fn($a, $b) => strcmp(fold_lower((string) $a['title']), fold_lower((string) $b['title'])));
         $groups[] = ['kind' => $kind, 'icon' => $icon, 'label' => i18n_t($label), 'own' => (bool) $own, 'items' => $items];
     }
     $masked = [];
@@ -833,7 +879,7 @@ function vis_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): void
                 'vis_state' => vis_state($pdo),
                 'vis_get' => vis_get($pdo, (string) ($_GET['kind'] ?? ''), (int) ($_GET['id'] ?? 0)),
                 'vis_list' => (vis_kiosk() ? ['groups' => [], 'masked' => [], 'ro' => true, 'mode' => vis_mode($pdo), 'effective' => vis_effective_mode($pdo), 'has_code' => vis_code_exists()] : vis_list($pdo)) + ['guests_hide' => vis_guests_hide($pdo)],
-                'vis_export_summary' => vis_export_summary($pdo),
+                'vis_export_summary' => vis_kiosk() ? ['by' => (object) [], 'total' => 0, 'masked' => 0] : vis_export_summary($pdo),
                 default => null,
             };
             if ($out !== null) { json_response($out); }

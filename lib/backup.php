@@ -52,6 +52,66 @@ function backup_media_files(): array
 }
 
 /**
+ * 📦 Ce que la base désigne sans que ce soit rangé avec les médias : photos du téléphone en attente (« À trier »), photos jointes aux propositions de la
+ * famille, objets 3D des maisons. Dans une sauvegarde : « annexes/<dossier>/<nom> ». Nom du dossier ⇒ [où il est ici, la règle de nom de l'app].
+ */
+function backup_side_dirs(?string $data = null): array
+{
+    $data ??= DATA_DIR; $photo = '/^[a-f0-9]{32}(-v)?\.(jpg|png|webp|avif)$/';
+    return ['a-trier' => [$data . '/a-trier', $photo], 'famille-propositions' => [$data . '/famille-propositions', $photo],
+        'house-models' => [SHARED_DATA_DIR . '/house-models', '/^[a-f0-9]{32}\.(obj|stl|glb|gltf|mtl)$/']];
+}
+
+/** Ces fichiers, pour une base (« dossier/nom » ⇒ chemin). Les objets 3D sont communs à toutes les généalogies : seulement ceux de cette base. */
+function backup_side_files(PDO $pdo, ?string $data = null): array
+{
+    $out = [];
+    foreach (backup_side_dirs($data) as $dir => [$path, $rule]) {
+        $names = is_dir($path) ? (@scandir($path) ?: []) : [];
+        if ($dir === 'house-models' && $names) {
+            try { $names = array_intersect($names, $pdo->query('SELECT filename FROM house_models')->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable) { $names = []; }
+        }
+        foreach ($names as $n) { if (preg_match($rule, $n) && is_file($path . '/' . $n)) { $out[$dir . '/' . $n] = $path . '/' . $n; } }
+    }
+    return $out;
+}
+
+/** Où va ce fichier d'une sauvegarde (« …annexes/<dossier>/<nom> ») ? Vide si ce n'en est pas un. */
+function backup_side_target(string $name): string
+{
+    if (!preg_match('#(?:^|/)annexes/([a-z-]+)/([^/]+)$#D', $name, $m)) { return ''; }
+    $d = backup_side_dirs()[$m[1]] ?? null;
+    return $d && preg_match($d[1] . 'D', $m[2]) ? $d[0] . '/' . $m[2] : '';
+}
+
+/**
+ * Les fichiers gardés à côté d'une copie automatique (« media » et « annexes ») et absents d'ici : remis à leur place, jamais par-dessus un fichier présent.
+ * $only : seulement ces médias (leur nom dans la base) ; null = tous. Rend [combien, ceux que l'app ne range pas, ceux qui n'ont pas pu l'être].
+ */
+function backup_files_beside(string $folder, array &$written, ?array $only = null): array
+{
+    $n = 0; $refused = []; $failed = []; $only = $only === null ? null : array_flip($only);
+    foreach (['media', 'annexes'] as $sub) {
+        $root = str_replace('\\', '/', $folder) . '/' . $sub;
+        if (!is_dir($root) || is_link($root)) { continue; }
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $info) {
+            if (!$info->isFile() || $info->isLink()) { continue; }
+            $rel = substr(str_replace('\\', '/', $info->getPathname()), strlen($root) + 1);
+            if (preg_match('#(^|/)\.#', $rel) || str_ends_with($rel, '.part')) { continue; }
+            if ($sub === 'annexes') { $to = $only === null ? backup_side_target('annexes/' . $rel) : ''; if ($to === '') { continue; } }
+            elseif ($only !== null && !isset($only[$rel])) { continue; }
+            elseif (media_import_name_ok($rel)) { $to = MEDIA_DIR . '/' . $rel; }
+            else { $refused[] = basename($rel); continue; }
+            if (is_file($to)) { continue; }
+            if ((is_dir(dirname($to)) || @mkdir(dirname($to), 0775, true)) && @copy($info->getPathname(), $to . '.part') && @filesize($to . '.part') === $info->getSize() && @rename($to . '.part', $to)) {
+                @touch($to, $info->getMTime()); $written[] = $to; $n++;
+            } else { @unlink($to . '.part'); $failed[] = $rel; }
+        }
+    }
+    return [$n, $refused, $failed];
+}
+
+/**
  * Sauvegarde complète (.zip). Avec un mot de passe ($password, 8 caractères au moins), chaque fichier est chiffré en
  * AES-256 (zip standard) : sans le mot de passe, la base et les photos sont illisibles. Seul le LISEZ-MOI reste en clair.
  * Le mot de passe n'est jamais enregistré : s'il est perdu, la sauvegarde ne peut plus être ouverte.
@@ -72,8 +132,9 @@ function export_full_backup(PDO $pdo, string $password = ''): never
         @rmdir($tmpDir);
     });
     $media = backup_media_files();
+    $side = backup_side_files($pdo);
     $mediaBytes = 0;
-    foreach ($media as $absolute) { $mediaBytes += (int) @filesize($absolute); }
+    foreach (array_merge(array_values($media), array_values($side)) as $absolute) { $mediaBytes += (int) @filesize($absolute); }
     $dbBytes = (int) @filesize(DB_PATH);
     $free = @disk_free_space($tmpDir);
     if ($free !== false && $free < ($mediaBytes + 2 * $dbBytes) * 1.1) {
@@ -97,7 +158,8 @@ function export_full_backup(PDO $pdo, string $password = ''): never
             'media_files' => count($media),
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $zip->addFromString('LISEZ-MOI.txt', "Sauvegarde complète du Carnet numérique des ancêtres (LCNDA).\n\n"
-            . "genealogie.db : la base (personnes, événements, notes, sources…).\nmedia/ : les photos, documents, sons et vidéos.\n\n"
+            . "genealogie.db : la base (personnes, événements, notes, sources…).\nmedia/ : les photos, documents, sons et vidéos.\n"
+            . ($side ? "annexes/ : les photos du téléphone et de la famille encore à trier, les objets 3D des maisons.\n\n" : "\n")
             . "Pour la rouvrir : sur l'écran de démarrage de LCNDA, « Importer un fichier » et choisir ce .zip.\n"
             . ($password !== '' ? "\nCette sauvegarde est PROTÉGÉE PAR UN MOT DE PASSE (chiffrement AES-256) : LCNDA le demandera à l'ouverture.\n"
                 . "Hors de LCNDA, l'utilitaire d'archives de macOS ne sait pas l'ouvrir : utiliser Keka (Mac) ou 7-Zip (Windows, Linux).\n"
@@ -108,6 +170,7 @@ function export_full_backup(PDO $pdo, string $password = ''): never
             // Les photos et vidéos sont déjà compressées : les stocker telles quelles est bien plus rapide.
             $zip->setCompressionName('media/' . $relative, ZipArchive::CM_STORE);
         }
+        foreach ($side as $relative => $absolute) { $zip->addFile($absolute, 'annexes/' . $relative); }
         if ($password !== '') {
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $entry = (string) $zip->getNameIndex($i);
@@ -336,7 +399,7 @@ function restore_package_upload(array $file): never
     $written = []; // médias copiés depuis l'archive (retirés si l'ouverture échoue)
     try {
         $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
-        $mediaEntries = [];
+        $mediaEntries = []; $sideEntries = [];
         $refused = []; // fichiers de media/ qui ne sont pas repris (une sorte que l'app ne range pas) : dits à la fin, jamais oubliés en silence
         if ($ext === 'zip') {
             $stats['format'] = 'sauvegarde complète';
@@ -356,6 +419,7 @@ function restore_package_upload(array $file): never
                 $name = (string) $zip->getNameIndex($i);
                 if (str_ends_with($name, '/') || str_contains($name, '..') || str_contains($name, '\\') || preg_match('#^(/|[A-Za-z]:)#', $name) || preg_match('#(^|/)(__MACOSX|\.)#', $name)) { continue; } // chemins absolus (Mac, Windows) refusés
                 if ($dbEntry === null && preg_match('/\.(db|sqlite)$/i', $name)) { $dbEntry = $i; continue; }
+                if (($to = backup_side_target($name)) !== '') { $sideEntries[$i] = $to; continue; }
                 // une photo, un son, un PDF : où qu'il soit dans l'archive ; un document (tableur, livre, courriel…) : seulement celui du dossier media/ (jamais le LISEZ-MOI)
                 $inMedia = (bool) preg_match('#(^|/)media/#', $name);
                 if (in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), BACKUP_MEDIA_EXTENSIONS, true) || ($inMedia && media_import_name_ok($name))) { $mediaEntries[$i] = $name; }
@@ -364,7 +428,7 @@ function restore_package_upload(array $file): never
             if ($dbEntry === null) { throw new RuntimeException('Aucune base (.db) dans cette archive.'); }
             // Taille une fois décompressée : jamais plus que la place libre (un petit .zip piégé peut gonfler à des Go)
             $declared = (int) ($zip->statIndex($dbEntry)['size'] ?? 0);
-            foreach (array_keys($mediaEntries) as $i) {
+            foreach (array_keys($mediaEntries + $sideEntries) as $i) {
                 $st = $zip->statIndex($i); $size = (int) ($st['size'] ?? 0); $packed = max(1, (int) ($st['comp_size'] ?? 0));
                 // une photo, un son ou une vidéo se compressent peu : 100 fois plus gros une fois ouvert = archive piégée
                 if ($size > 50 * 1048576 && $size / $packed > 100) { throw new RuntimeException('Cette archive contient un fichier anormal (« ' . basename((string) $st['name']) . ' ») : elle n’est pas ouverte.'); }
@@ -428,6 +492,30 @@ function restore_package_upload(array $file): never
                 $stats['media_copied']++;
             }
         }
+        // photos à trier, propositions de la famille, objets 3D : chacun à sa place
+        foreach ($sideEntries as $i => $target) {
+            if (is_file($target)) { continue; }
+            if (!is_dir(dirname($target))) { @mkdir(dirname($target), 0775, true); }
+            $in = $zip->getStream((string) $zip->getNameIndex($i)); $out = @fopen($target . '.part', 'wb'); $written[] = $target . '.part';
+            $copied = $in && $out ? backup_bounded_copy($in, $out, (int) ($zip->statIndex($i)['size'] ?? 0), $crc) : false;
+            if ($in) { fclose($in); } if ($out) { fclose($out); }
+            if ($copied === false) {
+                $free = @disk_free_space(dirname($target));
+                if (!$out || ($free !== false && $free < 64 * 1048576)) { throw new RuntimeException('Copie impossible : ' . basename($target)); }
+                @unlink($target . '.part'); $damaged[] = basename($target); continue;
+            }
+            if (zip_entry_damaged($zip, $i, $crc)) { $damaged[] = basename($target); }
+            rename($target . '.part', $target); $written[] = $target;
+        }
+        // une copie automatique ouverte là où elle est rangée (clé USB, disque) : ses photos sont juste à côté, dans « media »
+        if (!empty($file['local']) && $ext !== 'zip' && preg_match('/^genealogie-backup-[A-Za-z0-9._-]+\.db$/', (string) $file['name'])) {
+            [$stats['media_copied'], $refused, $lost] = backup_files_beside(dirname((string) $file['tmp_name']), $written);
+            if ($lost) {
+                $free = @disk_free_space(is_dir(MEDIA_DIR) ? MEDIA_DIR : dirname($incoming));
+                if ($free !== false && $free < 64 * 1048576) { throw new RuntimeException('Copie impossible : ' . $lost[0]); }
+                $damaged = array_merge($damaged, $lost);
+            }
+        }
         $missing = 0;
         foreach ($valid['media_files'] as $name) { if (!is_file(MEDIA_DIR . '/' . $name)) { $missing++; } }
         $stats['media'] = count($valid['media_files']);
@@ -467,6 +555,10 @@ function restore_package_upload(array $file): never
     // Ouvre la base : mode WAL remis et structure mise à jour (avec copie de sécurité) si elle est ancienne.
     $pdo = db();
     mark_restored_base_started($pdo);
+    if (!empty($file['local']) && $ext !== 'zip' && function_exists('sa_register_back')) { // 🧾 le registre des factures, copié à côté (celui d'une autre généalogie : un dossier plus haut)
+        $beside = dirname((string) $file['tmp_name']); $up = str_starts_with(basename($beside), 'genealogie-') ? dirname($beside) : $beside;
+        if (sa_register_back($up)) { $stats['warnings'][] = i18n_t('🧾 Le registre des devis et factures du cabinet a été remis lui aussi.'); }
+    }
     $stats['schema_version'] = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
     // 🔒 carnets confidentiels, coins secrets… chiffrés ailleurs : gardés, mais illisibles ici ; dit tout de suite, pas découvert plus tard
     require_once __DIR__ . '/mes_cles.php';

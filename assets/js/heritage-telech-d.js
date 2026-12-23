@@ -190,7 +190,7 @@
 
     /* ─────────── les morceaux (fiche, village, monographie, à la demande) ─────────── */
     const necroLi = x => `<li><b>${link(wp(x.r.frwiki) || wd(x.r.q), x.r.n)}</b> <small class="muted">(${esc(x.r.commune || x.r.country)}, ${esc(kmTxt(x.km))}${x.r.op ? ` · ${esc(x.r.op)}` : ''})</small>${x.r.mgw ? ` · ${link(x.r.mgw, T('les soldats qui y reposent (MémorialGenWeb)'))}` : ''} ${srcLink(wd(x.r.q))}</li>`;
-    const MDH_SEP = 'https://www.memoiredeshommes.sga.defense.gouv.fr/'; // « Sépultures de guerre » : depuis l'accueil (l'adresse exacte de la base n'a pas pu être relue)
+    const MDH_SEP = 'https://www.memoiredeshommes.defense.gouv.fr/'; // « Sépultures de guerre » : depuis l'accueil (l'adresse exacte de la base n'a pas pu être relue)
     async function gravesHtml(life, id) {
         const W = warDead(life); if (!W) return '';
         const D = await load('necropoles').catch(() => null); if (!D) return '';

@@ -56,7 +56,10 @@
     ["Які дівчата народилися у п’ятдесятих роках ХІХ століття?", "Quelles femmes sont nées dans les années 1850 ?"],
     ["Як звали моїх прадідів?", "Mes arrière-grands-pères"],
     ["Скільки дітей було у Петруса Мазауда?", "Combien d’enfants a Petrus Mazaud ?"],
-    ["Скільки дітей у мого батька?", "Les enfants de mon père"]
+    ["Скільки дітей у мого батька?", "Les enfants de mon père"],
+    ["Хто народився в Ліллі чи в Турі?", "Qui est né à Lille ou à Tours ?"],
+    ["Ким працював Jean Durand?", "Parle-moi de Jean Durand"],
+    ["Хто народився понад 100 років тому?", "Qui est né il y a plus de 100 ans ?"]
   ],
   "ui": [
     "Діти Petrus Mazaud",

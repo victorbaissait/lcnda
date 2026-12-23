@@ -72,6 +72,8 @@ ol,ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
 .work{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:20px;align-items:start}
 .stage{background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/18px 18px,var(--paper);border:2px solid var(--line);padding:34px 16px 14px;position:sticky;top:64px}
 .stage .h-dg-svg svg{display:block;width:100%;height:auto;max-width:100%;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+@media(min-width:821px){.stage .h-dg-svg svg{max-height:max(330px,calc(100vh - 178px));width:auto;margin:0 auto}}
+@media(min-width:821px) and (max-width:900px){.stage{top:8px}}
 .wait{min-height:300px;display:grid;place-items:center;color:var(--mut);background:var(--paper);text-align:center;padding:20px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
 .models{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
@@ -160,65 +162,67 @@ input[type=range]{accent-color:var(--blue)}
 </style>
 </head>
 <body>
-<div class="top"><h1>🎨 Refaire le dessin</h1><p>Touche un morceau du dessin, puis change ce que tu veux : sa couleur, son texte, sa taille, sa place. C’est le vrai outil, à essayer ici.</p></div>
+<div class="top"><h1>🎨 Refaire le dessin</h1><p>Touche un morceau du dessin, puis change ce que tu veux : sa couleur, son texte, sa taille, sa place. C’est le vrai outil, à essayer ici.</p></div>
 <nav class="scroll" aria-label="Dans cette page"><a href="#outil">L’outil</a><a href="#chiffres">Tes chiffres changent</a><a href="#avance">Simple ou avancé</a><a href="#nouveau">Ce qui est nouveau</a><a href="#limites">Les limites</a><a href="#faq">❓ La FAQ</a></nav>
 <main>
 
 <section class="card" id="outil" aria-label="L’outil">
-<fieldset class="pick" id="pick"><legend class="sr-only">Quel dessin veux-tu refaire ?</legend></fieldset>
+<fieldset class="pick" id="pick"><legend class="sr-only">Quel dessin veux-tu refaire ?</legend></fieldset>
 <div class="bar"><button type="button" class="btn pri" id="b-ex">✨ Un exemple tout fait</button><button type="button" class="btn" id="b-av" aria-pressed="false">◧ Avant / après</button><button type="button" class="btn" id="b-raz">↺ Comme au départ</button></div>
 <div class="models" id="models" hidden></div>
 <div class="work"><div class="stage" id="stage"><div class="wait" id="wait">Le dessin arrive…</div><p class="cap" id="cap"></p></div><div id="side"></div></div>
 </section>
 
 <section class="card" id="chiffres"><h2>Tes chiffres changent, ton dessin reste <span class="tag t-new">nouveau</span></h2>
-<p>Change un nombre : la barre bouge, et ce que tu as refait (couleurs, textes, images) reste en place. Décoche un village : sa retouche s’endort, et revient avec lui.</p>
+<p>Change un nombre : la barre bouge, et ce que tu as refait (couleurs, textes, images) reste en place. Décoche un village : sa retouche s’endort, et revient avec lui.</p>
 <div class="nums"><div><div class="nt" id="nt"></div><div class="row"><button type="button" class="btn" id="b-hasard">🎲 D’autres nombres</button><button type="button" class="btn" id="b-nombres">↺ Les nombres du départ</button></div></div>
 <div><div class="view" id="view" role="img" aria-label="Les barres, avec les nombres du tableau"></div><p class="mut" id="view-say"></p></div></div>
 </section>
 
 <section class="card" id="avance"><h2>Simple ou avancé <span class="tag t-new">nouveau</span></h2>
 <div class="two"><div><h3>👆 Simple</h3><p>Tout est dans le petit cadre bleu, dès que tu touches un morceau.</p>
-<ul class="steps"><li><span>👆</span><span><b>Toucher</b><small>dans le dessin, ou dans la liste « Tous les morceaux »</small></span></li><li><span>🎨</span><span><b>Sa couleur</b><small>les ombres et les reflets suivent tout seuls</small></span></li><li><span>✏</span><span><b>Son texte</b><small>le titre, un nom, une étiquette</small></span></li><li><span>⤢</span><span><b>Sa taille</b><small>au curseur, ou par le coin bleu</small></span></li><li><span>✋</span><span><b>Sa place</b><small>on le fait glisser, ou les flèches du clavier</small></span></li><li><span>🙈</span><span><b>Le cacher</b><small>il reste dans la liste, 👁 le remontre</small></span></li><li><span>🖼</span><span><b>Une image à la place</b><small>une photo de ta base, ou un dessin</small></span></li></ul></div>
-<div><h3>⚙️ Avancé</h3><p><b>« ⚙️ Réglages avancés ▸ »</b>, dans le même cadre : tourner, contour, police, gras, transparence, devant ou derrière. Et chaque réglage peut valoir pour « tous les pareils » d’un coup : toutes les barres, toutes les régions, toutes les étiquettes.</p>
-<p><b>« ⚙️ Refaire à fond ▸ »</b>, en bas du panneau : le dessin s’ouvre dans un autre outil. Essaie chaque porte, elle prend le dessin que tu as choisi en haut.</p>
+<ul class="steps"><li><span>👆</span><span><b>Toucher</b><small>dans le dessin, ou dans la liste « Tous les morceaux »</small></span></li><li><span>🎨</span><span><b>Sa couleur</b><small>les ombres et les reflets suivent tout seuls</small></span></li><li><span>✏</span><span><b>Son texte</b><small>le titre, un nom, une étiquette</small></span></li><li><span>⤢</span><span><b>Sa taille</b><small>au curseur, ou par le coin bleu</small></span></li><li><span>✋</span><span><b>Sa place</b><small>on le fait glisser, ou les flèches du clavier</small></span></li><li><span>🙈</span><span><b>Le cacher</b><small>il reste dans la liste, 👁 le remontre</small></span></li><li><span>🖼</span><span><b>Une image à la place</b><small>une photo de ta base, ou un dessin</small></span></li></ul></div>
+<div><h3>⚙️ Avancé</h3><p><b>« ⚙️ Réglages avancés ▸ »</b>, dans le même cadre : tourner, contour, police, gras, transparence, devant ou derrière. Et chaque réglage peut valoir pour « tous les pareils » d’un coup : toutes les barres, toutes les régions, toutes les étiquettes.</p>
+<p><b>« ⚙️ Refaire à fond ▸ »</b>, en bas du panneau : le dessin s’ouvre dans un autre outil. Essaie chaque porte, elle prend le dessin que tu as choisi en haut.</p>
 <div class="doors" id="doors"></div></div></div>
 </section>
 
 <section class="card" id="nouveau"><h2>Ce qui existait, ce qui est nouveau</h2>
+<p>Dans l’app, tout est dans un nouvel onglet de l’éditeur de diagrammes : « 🎨 Refaire le dessin ».</p>
 <div class="half"><div><h3><span class="tag t-same">existait déjà</span></h3><ul>
-<li><b>✏ Ouvrir dans le Dessin vectoriel</b> : une copie du diagramme, à retoucher à part.</li>
+<li><b>✏ Ouvrir dans le Dessin vectoriel</b> : une copie du diagramme, à retoucher à part.</li>
 <li><b>🗂 Calques</b>, pour les cartes.</li>
-<li><b>📐 L’atelier de mise en page</b> : le diagramme y arrivait en une seule image.</li>
+<li><b>📐 L’atelier de mise en page</b> : le diagramme y arrivait en une seule image.</li>
 <li><b>🎚️ La Retouche</b> des photos et <b>le Studio</b>.</li>
-<li><b>&lt;/&gt; Code</b> : tout le diagramme en texte.</li>
+<li><b>&lt;/&gt; Code</b> : tout le diagramme en texte.</li>
 <li><b>Les styles et mes modèles</b>.</li>
-<li><b>Les annotations</b> : flèches, bulles, lignes de repère.</li></ul></div>
+<li><b>Les annotations</b> : flèches, bulles, lignes de repère.</li></ul></div>
 <div><h3><span class="tag t-new">nouveau</span></h3><ul>
 <li><b>Chaque morceau se touche</b> et se change dans le diagramme lui-même.</li>
-<li><b>Les retouches suivent les chiffres</b> : ta base change, le dessin refait reste.</li>
+<li><b>Les retouches suivent les chiffres</b> : ta base change, le dessin refait reste.</li>
 <li><b>Un morceau redessiné à la main revient à sa place</b> dans le diagramme.</li>
 <li><b>Dans la mise en page, un bloc par morceau</b>, avec tes textes et tes photos autour.</li>
-<li><b>Pour toutes les sortes de diagrammes</b> : 416 essayées une par une, et les 49 nouvelles à mesure qu’elles arrivent.</li></ul></div></div>
+<li><b>Pour toutes les sortes de diagrammes</b> : 416 essayées une par une, et les 49 nouvelles à mesure qu’elles arrivent.</li></ul></div></div>
 </section>
 
 <section class="card" id="limites"><h2>Les limites, honnêtement</h2>
 <ul><li><b>Un morceau redessiné à la main ne change plus de forme</b> avec les chiffres. Sa place et sa taille, si.</li>
-<li><b>Quand une donnée disparaît, sa retouche s’endort.</b> Elle n’est pas perdue : elle revient avec la donnée.</li>
-<li><b>Une image confidentielle se voit ici, mais ne sort jamais</b> : ni à l’export, ni à l’impression, ni en partage. Essaie avec « Portrait de Paul 🔒 » dans « Une image à la place… », puis ouvre la mise en page : le portrait n’y est pas.</li>
+<li><b>Quand une donnée disparaît, sa retouche s’endort.</b> Elle n’est pas perdue : elle revient avec la donnée.</li>
+<li><b>Une image confidentielle se voit ici, mais ne sort jamais</b> : ni à l’export, ni à l’impression, ni en partage. Essaie avec « Portrait de Paul 🔒 » dans « Une image à la place… », puis ouvre la mise en page : le portrait n’y est pas.</li>
+<li><b>Quelques photos seulement par dessin</b> (1,1 Mo en tout) : quand c’est plein, la photo de trop ne se pose pas.</li>
 <li><b>600 retouches au plus</b> dans un même dessin.</li></ul>
 </section>
 
 <section class="card faq" id="faq"><h2>❓ La FAQ</h2>
-<details><summary>Est-ce que je peux tout remettre comme avant ?</summary><p>Oui, à tout moment. ↶ défait le dernier geste, « ↺ Comme avant » remet un seul morceau, et « ↺ Remettre tout le dessin d’avant » efface toutes les retouches. Même là, « Annuler » les fait revenir.</p></details>
-<details><summary>Est-ce que ça touche à mes chiffres ?</summary><p>Non. Les retouches ne changent que le dessin. Tes chiffres, tes personnes et tes lieux ne bougent pas, et si ta base change, le dessin se met à jour tout seul.</p></details>
-<details><summary>Et sur téléphone ?</summary><p>Tout se fait au doigt : on touche un morceau, on le fait glisser, on tire le coin bleu pour l’agrandir. Le dessin reste en haut de l’écran pendant qu’on règle dessous.</p></details>
-<details><summary>Je peux garder mon dessin comme modèle ?</summary><p>Oui, avec « 💾 Garder comme mon modèle… ». Le modèle garde ce qui vaut pour tous les morceaux pareils, le titre, la légende et le fond. Les textes réécrits et les images restent dans ce diagramme-ci.</p></details>
-<details><summary>Et pour l’imprimer ou l’envoyer ?</summary><p>Le dessin refait est celui qui sort partout : image, PDF, impression, dossier, partage. Seules les images confidentielles sont retirées.</p></details>
-<details><summary>Et les personnes vivantes ?</summary><p>Quand tu partages sans les vivants, leurs noms sont masqués avant le dessin. Une retouche faite sur l’un d’eux s’endort : ni son nom réécrit, ni sa photo ne partent avec.</p></details>
+<details><summary>Est-ce que je peux tout remettre comme avant ?</summary><p>Oui, à tout moment. ↶ défait le dernier geste, « ↺ Comme avant » remet un seul morceau, et « ↺ Remettre tout le dessin d’avant » efface toutes les retouches. Même là, « Annuler » les fait revenir.</p></details>
+<details><summary>Est-ce que ça touche à mes chiffres ?</summary><p>Non. Les retouches ne changent que le dessin. Tes chiffres, tes personnes et tes lieux ne bougent pas, et si ta base change, le dessin se met à jour tout seul.</p></details>
+<details><summary>Et sur téléphone ?</summary><p>Tout se fait au doigt : on touche un morceau, on le fait glisser, on tire le coin bleu pour l’agrandir. Le dessin reste en haut de l’écran pendant qu’on règle dessous.</p></details>
+<details><summary>Je peux garder mon dessin comme modèle ?</summary><p>Oui, avec « 💾 Garder comme mon modèle… ». Le modèle garde ce qui vaut pour tous les morceaux pareils, le titre, la légende et le fond. Les textes réécrits et les images restent dans ce diagramme-ci.</p></details>
+<details><summary>Et pour l’imprimer ou l’envoyer ?</summary><p>Le dessin refait est celui qui sort partout : image, PDF, impression, dossier, partage. Seules les images confidentielles sont retirées.</p></details>
+<details><summary>Et les personnes vivantes ?</summary><p>Quand tu partages sans les vivants, leurs noms sont masqués avant le dessin. Une retouche faite sur l’un d’eux s’endort : ni son nom réécrit, ni sa photo ne partent avec.</p></details>
 </section>
 
-<p class="mut" id="pied">Le dessin, le panneau et les retouches de cette page sont le vrai code de l’app. Les fenêtres pour choisir une couleur, une police ou une image, et les outils de « Refaire à fond », sont des remplaçants. Noms, villages et nombres inventés. Fonds de carte : INSEE COG 2014, IGN Admin Express (Licence Ouverte) ; Natural Earth.</p>
+<p class="mut" id="pied">Le dessin, le panneau et les retouches de cette page sont le vrai code de l’app. Les fenêtres pour choisir une couleur, une police ou une image, et les outils de « Refaire à fond », sont des remplaçants. Noms, villages et nombres inventés. Fonds de carte : INSEE COG 2014, IGN Admin Express (Licence Ouverte) ; Natural Earth.</p>
 </main>
 
 <script>
@@ -281,10 +285,14 @@ const esc = M.esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;'
 const el = M.el = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const uri = M.uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 
+// un « : » ou un « ? » ne passe jamais seul à la ligne
+const insec = s => String(s).replace(/(^|\S) (?=[:;!?%»](\s|$|[.,)]))/g, '$1\u00a0').replace(/«\s/g, '«\u00a0');
+const insecs = x => { const w = document.createTreeWalker(x, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (!n.parentElement?.closest('pre,code,textarea,svg,script,style')) { const v = insec(n.data); if (v !== n.data) n.data = v; } };
+
 /* ── les messages, en bas de l'écran (et par-dessus une fenêtre ouverte) ── */
 let bulle = null, bulleT = 0;
 function dire(m, {undo = null, genre = '', ms = 0} = {}) {
-    bulle?.remove(); clearTimeout(bulleT); bulle = el(`<div class="toast${genre === 'error' ? ' is-error' : ''}" role="status"><span></span></div>`); bulle.firstChild.textContent = m;
+    bulle?.remove(); clearTimeout(bulleT); bulle = el(`<div class="toast${genre === 'error' ? ' is-error' : ''}" role="status"><span></span></div>`); bulle.firstChild.textContent = insec(m);
     if (undo) { const b = el('<button type="button">↶ Annuler</button>'); b.addEventListener('click', () => { undo(); bulle?.remove(); }); bulle.append(b); }
     const open = [...document.querySelectorAll('dialog[open]')].pop(); (open || document.body).append(bulle); bulleT = setTimeout(() => bulle?.remove(), ms || (undo ? 8000 : 4500));
 }
@@ -305,7 +313,7 @@ const fenetre = M.fenetre = ({titre, sous = '', corps, pied = '', petite = false
     const d = el(`<dialog class="${petite ? 'sm' : ''}" aria-label="${esc(titre)}"><header><h2>${sous ? `<small>${esc(sous)}</small>` : ''}${esc(titre)}</h2><button type="button" class="x" aria-label="Fermer">×</button></header><div class="bd">${bande ? `<p class="bande">🧩 Dans l’app, c’est le vrai outil qui s’ouvre : ${bande}.</p>` : ''}${corps}</div>${pied ? `<footer>${pied}</footer>` : ''}</dialog>`);
     let fin; const promesse = new Promise(ok => { fin = ok; }), ferme = v => { if (d.isConnected) { if (bulle && d.contains(bulle)) document.body.append(bulle); d.close(); d.remove(); } fin(v ?? null); };
     d.querySelector('.x').addEventListener('click', () => ferme()); d.addEventListener('cancel', e => { e.preventDefault(); ferme(); }); d.addEventListener('pointerdown', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) ferme(); } });
-    document.body.append(d); d.showModal(); return {d, $: s => d.querySelector(s), $$: s => [...d.querySelectorAll(s)], ferme, promesse};
+    insecs(d); document.body.append(d); d.showModal(); return {d, $: s => d.querySelector(s), $$: s => [...d.querySelectorAll(s)], ferme, promesse};
 };
 
 /* ── la couleur ── */
@@ -342,7 +350,7 @@ window.LCNDA_PICKER = {openMediaPicker: async ({title}) => {
     f.addEventListener('change', () => { const x = f.files[0]; if (!x) return; const n = 'moi-' + M.perso.size + '-' + x.name.replace(/[^\w.-]/g, '_'); M.perso.set(n, x); F.ferme({id: 'moi', filename: n}); }); return F.promesse;
 }};
 
-/* ── une petite question (« Garder comme mon modèle ») ── */
+/* ── une petite question (« Garder comme mon modèle ») ── */
 ext.openDialog = ({eyebrow, title, submitLabel, body, onSubmit}) => { const F = fenetre({titre: title, sous: eyebrow, petite: true, corps: `<form id="maq-f">${body}</form>`, pied: `<button type="button" class="btn" data-non>Annuler</button><button type="submit" form="maq-f" class="btn pri">${esc(submitLabel)}</button>`});
     F.$('form').addEventListener('submit', e => { e.preventDefault(); if (onSubmit(e.target) !== false) F.ferme(); }); F.$('[data-non]').addEventListener('click', () => F.ferme()); F.$('input')?.select(); };
 
@@ -375,7 +383,7 @@ ext.openVectorEditor = async ({name, doc, use}) => {
 const boite = svg => svg.match(/viewBox="([^"]+)"/)[1].split(/[\s,]+/).map(Number), feuille = svg => /<rect[^>]* width="100%"/.test(svg), enGrand = (svg, vb) => svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${vb.join(' ')}" width="${vb[2]}" height="${vb[3]}"`);
 ext.diagramCalques = {toVector: async (spec, {name}) => {
     const out = ext.diagramRender.svg(spec, 900), vb = boite(out), L = ext.refaireCore.explode(out, 200).map(x => (feuille(x.svg) ? {...x, box: {x: vb[0], y: vb[1], w: vb[2], h: vb[3]}, svg: enGrand(x.svg, vb)} : x)), pos = L.map(() => [0, 0]), aire = vb[2] * vb[3]; let sel = -1, ecart = 0;
-    const fixe = L.map(x => x.key === 'fond' || x.box.w * x.box.h > aire * .4), cadre = e => { const m = 24 + e * 2.2; return `${vb[0] - m} ${vb[1] - m} ${vb[2] + m * 2} ${vb[3] + m * 2}`; };
+    const fixe = L.map(x => x.key === 'fond' || x.key === 'page' || x.box.w * x.box.h > aire * .4), cadre = e => { const m = 24 + e * 2.2; return `${vb[0] - m} ${vb[1] - m} ${vb[2] + m * 2} ${vb[3] + m * 2}`; };
     const F = fenetre({titre: name, sous: 'DESSIN VECTORIEL', bande: 'le Dessin vectoriel, chaque morceau dans un groupe à son nom', corps: `<div class="tl"><label>💥 Écarter les morceaux <input type="range" min="0" max="100" value="0" data-ec></label><button type="button" class="button" data-raz>↺ Tout remettre en place</button><span class="mut">${L.length} morceaux. Fais-les glisser.</span></div>
         <div class="vx"><div class="cv"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${cadre(0)}">${L.map((x, i) => `<g data-i="${i}"${fixe[i] ? ' class="lk"' : ''}>${x.svg.replace('<svg ', `<svg x="${x.box.x}" y="${x.box.y}" overflow="visible" `)}</g>`).join('')}</svg></div><ul class="vl">${L.map((x, i) => `<li><button type="button" data-n="${i}" aria-pressed="false">${fixe[i] ? '🔒' : '▫'} <span>${esc(x.name)}</span></button></li>`).reverse().join('')}</ul></div>`});
     const S = F.$('.cv svg'), G = F.$$('g[data-i]'), place = () => { S.setAttribute('viewBox', cadre(ecart)); G.forEach((g, i) => { const b = L[i].box, f = fixe[i] ? 0 : ecart / 100 * .55; g.setAttribute('transform', `translate(${pos[i][0] + (b.x + b.w / 2 - vb[2] / 2) * f} ${pos[i][1] + (b.y + b.h / 2 - vb[3] / 2) * f})`); }); };
@@ -389,8 +397,8 @@ ext.diagramCalques = {toVector: async (spec, {name}) => {
 let nid = 0;
 ext.layoutKit = {THEMES: [{}], themeDoc: () => ({masters: [{id: 'A'}], pages: []}), nid: p => p + (++nid), textItem: o => ({sorte: 'texte', ...o}), shapeItem: (f, o) => ({sorte: 'image', ...o}), openEditor: async ({name, doc}) => {
     const dit = String(name).trim(), items = doc.pages[0].items.map(x => ({...x})).filter((x, i) => !i || x.name !== dit), dec = x => { try { return decodeURIComponent(escape(atob(x.src.split(',')[1]))); } catch (_) { return ''; } };
-    items.filter(x => x.name === 'Le fond').forEach(x => { const t = dec(x); if (!feuille(t)) return; const vb = boite(ext.diagramRender.svg(M.cur().spec, 900)), k = x.w / boite(t)[2]; Object.assign(x, {x: (210 - vb[2] * k) / 2, y: x.y - boite(t)[1] * k, w: vb[2] * k, h: vb[3] * k, src: uri(enGrand(t, vb))}); });
-    const bas = Math.max(...items.map(x => x.y + x.h)) + 8; items.push({sorte: 'texte', x: 25, y: Math.min(bas, 262), w: 160, h: 22, name: 'Texte', html: '<p>Écris ici ton histoire. Par exemple : « Tout est parti d’un acte trouvé à Treignac, un soir de décembre… »</p>'});
+    items.filter(x => /^Le fond( de la page)?$/.test(x.name)).forEach(x => { const t = dec(x); if (!feuille(t)) return; const vb = boite(ext.diagramRender.svg(M.cur().spec, 900)), k = x.w / boite(t)[2]; Object.assign(x, {x: (210 - vb[2] * k) / 2, y: x.y - boite(t)[1] * k, w: vb[2] * k, h: vb[3] * k, src: uri(enGrand(t, vb))}); });
+    const bas = Math.max(...items.map(x => x.y + x.h)) + 8; items.push({sorte: 'texte', x: 25, y: Math.min(bas, 262), w: 160, h: 22, name: 'Texte', html: '<p>Écris ici ton histoire. Par exemple : « Tout est parti d’un acte trouvé à Treignac, un soir de décembre… »</p>'});
     const F = fenetre({titre: name, sous: 'ATELIER DE MISE EN PAGE', bande: 'l’atelier de mise en page', corps: `<div class="a4w"><div class="a4" tabindex="0" aria-label="La page : fais glisser les blocs"></div><div><p><b data-quoi>Touche un bloc</b><br><span class="mut">${items.length} blocs : un par morceau du dessin, plus le titre et un texte. Fais-les glisser, écris dans les textes.</span></p><div class="tl"><label>Taille du bloc <input type="range" min="30" max="250" value="100" data-t disabled></label><button type="button" class="button" data-photo>＋ Une photo</button><button type="button" class="button" data-texte>＋ Un texte</button><button type="button" class="button" data-suppr disabled>🗑 Enlever le bloc</button></div></div></div>`});
     const A = F.$('.a4'); let on = null; const pose = x => Object.assign(x.el.style, {left: `${x.x / 2.1}%`, top: `${x.y / 2.97}%`, width: `${x.w / 2.1}%`, ...(x.sorte === 'texte' ? {} : {height: `${x.h / 2.97}%`})});
     const ajoute = x => { x.k = 1; x.el = el(x.sorte === 'texte' ? `<div class="tx ${/ps-title/.test(x.html) ? 'h1' : 'p'}"><div contenteditable="true" role="textbox" aria-label="${esc(x.name)}"></div></div>` : `<div><img alt="" draggable="false" src="${x.src}"></div>`); if (x.sorte === 'texte') { const t = document.createElement('div'); t.innerHTML = x.html; x.el.firstChild.textContent = t.textContent; } A.append(x.el); pose(x); };
@@ -418,7 +426,7 @@ ext.diagramsInternals = {
 /* ── </> en code, et mes modèles ── */
 ext.diagramCodeTab = true;
 M.code = rd => { const court = JSON.stringify(rd || {}, (k, v) => (k === 'w' || k === 'iw' ? undefined : typeof v === 'string' && v.startsWith('data:') ? `(une image, ${Math.max(1, Math.round(v.length / 1366))} Ko)` : v), 2), n = Object.keys(rd?.m || {}).length, beau = esc(court).replace(/^(\s*)&quot;([^&]+)&quot;:/gm, '$1<b>"$2"</b>:').replace(/: &quot;(.*?)&quot;(,?)$/gm, ': <i>"$1"</i>$2').replace(/&quot;/g, '"');
-    fenetre({titre: 'Les retouches, en code', sous: 'CODE', bande: 'l’onglet « &lt;/&gt; Code », où tout le diagramme se lit et s’écrit', corps: (n ? `<pre class="code" tabindex="0">${beau}</pre>` : '<p>Rien n’est encore refait. Touche un morceau, change sa couleur, puis reviens ici.</p>') + '<div class="lex"><span><b>c</b> : la couleur</span><span><b>dx</b>, <b>dy</b> : déplacé à droite, en bas</span><span><b>s</b> : la taille (1.2 = 120 %)</span><span><b>r</b> : tourné, en degrés</span><span><b>t</b> : le texte réécrit</span><span><b>f</b>, <b>ts</b>, <b>tc</b> : police, taille et couleur du texte</span><span><b>st</b>, <b>sw</b> : le contour</span><span><b>h</b> : caché · <b>z</b> : devant, derrière</span><span><b>img</b> : une image à la place</span><span><b>« zone:* »</b> : tous les pareils</span></div>'}); };
+    fenetre({titre: 'Les retouches, en code', sous: 'CODE', bande: 'l’onglet « &lt;/&gt; Code », où tout le diagramme se lit et s’écrit', corps: (n ? `<pre class="code" tabindex="0">${beau}</pre>` : '<p>Rien n’est encore refait. Touche un morceau, change sa couleur, puis reviens ici.</p>') + '<div class="lex"><span><b>c</b> : la couleur</span><span><b>dx</b>, <b>dy</b> : déplacé à droite, en bas</span><span><b>s</b> : la taille (1.2 = 120 %)</span><span><b>r</b> : tourné, en degrés</span><span><b>t</b> : le texte réécrit</span><span><b>f</b>, <b>ts</b>, <b>tc</b> : police, taille et couleur du texte</span><span><b>st</b>, <b>sw</b> : le contour</span><span><b>h</b> : caché · <b>z</b> : devant, derrière</span><span><b>img</b> : une image à la place</span><span><b>« zone:* »</b> : tous les pareils</span></div>'}); };
 ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly(spec.o?.rd); M.models = M.models.filter(x => x.n !== n).concat({n, rd: r}); M.onModels?.(); }};
 })();
 </script>
@@ -584,13 +592,15 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     const tipOf = n => { const t = nodes(n).find(k => k.tag === 'title'); return t ? t.kids.map(k => (typeof k === 'string' ? unesc(k) : '')).join('').trim() : ''; };
     /** ce qui ne change pas dans une bulle quand les chiffres changent : « Rennes : 42 (40 %) » → « Rennes », « Gauche — 22 sièges » → « Gauche » */
     const tipKey = tip => { const a = tip.split('\n')[0], c = a.split(/\s:\s/)[0].trim() || a, d = c.replace(/\s[—·]\s[+−-]?\d[^—·]*$/, '').trim(); return d || c; };
+    /** le texte d'un <text> sur une ligne (« On mange / à midi ! » → « On mange à midi ! »), le même qu'il soit sur une ou deux lignes */
+    const flat = t => linesOf(t).replace(/\s+/g, ' ').trim();
     /** tous les morceaux d'un arbre : [{key, name, role, node, parent, auto, texts, inner}] ; auto : reconnu tout seul (sa clé vient de son texte ou de sa bulle) */
     function find(top) {
         const out = [], used = new Map(), uniq = k => { const n = (used.get(k) || 0) + 1; used.set(k, n); return n > 1 ? `${k}~${n}` : k; };
         const push = (node, parent, key, name, auto, up) => { const p = {key: uniq(key), name: String(name || '').slice(0, 90), role: key.split(':')[0], node, parent, auto, up}; out.push(p); return p; };
         // les textes d'un morceau sont des morceaux aussi (le nom d'une ville se déplace sans la ville) : « ville.t1:limoges », et « legende.t:naissances » quand le morceau n'a pas de nom à lui
         const inside = (n, p) => { if (n.tag !== 'g') return; const acc = {texts: [], shapes: 0}; nodes(n).forEach(k => scan(k, n, p, acc)); if (acc.texts.length < 2 && !acc.shapes) return; const own = p.key.slice(p.role.length + 1);
-            acc.texts.forEach(([k, up], i) => { const s = textOf(k).trim(); if (s) push(k, up, own ? `${p.role}.t${i + 1}:${own}` : `${p.role}.t:${keyOf(s)}`, s, true, p); }); };
+            acc.texts.forEach(([k, up], i) => { const s = flat(k); if (s) push(k, up, own ? `${p.role}.t${i + 1}:${own}` : `${p.role}.t:${keyOf(s)}`, s, true, p); }); };
         const go = (n, parent, up) => {
             if (SKIP.has(n.tag)) return;
             const pc = get(n, 'data-pc'); if (pc) { inside(n, push(n, parent, pc, get(n, 'data-pn') || pc, false, up)); return; }
@@ -598,7 +608,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
             if (c) { const p = push(n, parent, c[1], i18n(c[2]), false, up); if (c[1] === 'legende') inside(n, p); return; }
             const tip = tipOf(n);
             if (tip && (n.tag === 'g' || SHAPE.has(n.tag))) { const p = push(n, parent, 'a:' + keyOf(tipKey(tip)), tip.split('\n')[0], true, up); inside(n, p); return; }
-            if (n.tag === 'text') { const s = textOf(n).trim(); if (s) push(n, parent, 't:' + keyOf(s), s, true, up); return; }
+            if (n.tag === 'text') { const s = flat(n); if (s) push(n, parent, 't:' + keyOf(s), s, true, up); return; }
             if (SHAPE.has(n.tag)) { push(n, parent, 'f:' + n.tag, i18n(NAMES[n.tag] || 'Forme'), true, up); return; }
             nodes(n).forEach(k => go(k, n, up));
         };
@@ -615,8 +625,13 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     function pieces(svg, noms = {}, {tout = false} = {}) {
         const top = parse(svg); if (!top) return []; const L = find(top), out = listOf(L, noms); if (tout) { const g = gradients(top); L.forEach((p, i) => Object.assign(out[i], detail(p, g))); } return out;
     }
-    const detail = (p, grads) => ({name: p.name, texts: textsIn(p.node).slice(0, 12).map(linesOf), color: mainColor(p.node, grads), stroke: strokeOf(p.node), box: boxOf(p.node)});
-    const strokeOf = n => { let s = ''; walk({kids: [n]}, k => { if (SKIP.has(k.tag) || isText(k)) return false; s = s || hex6(get(k, 'stroke')); return !s; }); return s; };
+    const sameTexts = t => t.length > 1 && t.every(x => linesOf(x) === linesOf(t[0]));
+    /** same : le même mot, écrit plusieurs fois (texts n'en a alors qu'un) */
+    const detail = (p, grads) => { const all = textsIn(p.node), same = sameTexts(all); return {...detail0(p, grads, same ? all.slice(0, 1) : all), ...(same ? {same: all.length} : {})}; };
+    const detail0 = (p, grads, list) => ({name: p.name, texts: list.slice(0, 12).map(linesOf), color: mainColor(p.node, grads), stroke: strokeOf(p.node), box: boxOf(p.node)});
+    /** seulement des textes (un mot, une phrase, un nuage) ? alors sa couleur et son contour sont ceux des textes ; sinon, le contour blanc d'un nom sur une carte ne bouge pas */
+    const onlyTexts = n => { let shape = false, text = false; walk({kids: [n]}, k => { if (SKIP.has(k.tag)) return false; if (isText(k)) { text = true; return false; } if (SHAPE.has(k.tag)) shape = true; return !shape; }); return text && !shape; };
+    const strokeOf = n => { let s = ''; const only = onlyTexts(n); walk({kids: [n]}, k => { if (SKIP.has(k.tag) || (isText(k) && !only)) return false; s = s || hex6(get(k, 'stroke')); return !s; }); return s; };
     /** un seul morceau, en détail : {texts, color, stroke, box} ou null */
     function info(svg, key) { const top = parse(svg), p = top && find(top).find(x => x.key === key); return p ? detail(p, gradients(top)) : null; }
 
@@ -670,8 +685,9 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     function fitter(t, p, env) {
         const at = env.at(), fs0 = env.fs(t), b0 = boxOf(t, at.get(t) || ID, fs0); if (!b0 || !(b0.w > 0)) return null; const inside = (b, c, e = 1.5) => b.x >= c.x - e && b.y >= c.y - e && b.x + b.w <= c.x + c.w + e && b.y + b.h <= c.y + c.h + e; let c = null;
         const go = k => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; if (/^(rect|circle|ellipse|path|polygon)$/.test(k.tag)) { const b = boxOf(k, at.get(k) || ID); if (b && inside(b0, b) && (!c || b.w * b.h < c.w * c.h)) c = b; } k.kids.forEach(go); }; let top = p; while (top.up) top = top.up; go(top.node);
-        const own = !!c; c = c || env.view; if (!c || !inside(b0, c, 4)) return null; const left = Math.max(0, b0.x - c.x), right = Math.max(0, c.x + c.w - b0.x - b0.w), pad = Math.min(left, right, own ? c.w * .06 : 8), an = get(t, 'text-anchor');
-        return () => { const b = boxOf(t, at.get(t) || ID, fs0); if (!b) return; const L = c.x + pad, R = c.x + c.w - pad, room = an === 'middle' ? 2 * Math.min(b.x + b.w / 2 - L, R - b.x - b.w / 2) : an === 'end' ? b.x + b.w - L : R - b.x, k = Math.max(.35, Math.min(1, room / Math.max(1, b.w), own ? (c.h * .96) / Math.max(1, b.h) : 1)); if (!(k < .985)) return;
+        const fits = [[c, .6], [env.view, .35]].filter(([z]) => z && inside(b0, z, 4)).map(([z, min]) => { const left = Math.max(0, b0.x - z.x), right = Math.max(0, z.x + z.w - b0.x - b0.w); return {z, min, own: z === c, pad: Math.min(left, right, z === c ? z.w * .06 : 8)}; }); if (!fits.length) return null; const an = get(t, 'text-anchor');
+        return () => { // d'abord dans sa case, sans descendre sous 60 % (il doit rester lisible) ; puis, quoi qu'il arrive, dans le dessin
+            const b = boxOf(t, at.get(t) || ID, fs0); if (!b) return; let k = 1; fits.forEach(({z, min, own, pad}) => { const L = z.x + pad, R = z.x + z.w - pad, room = an === 'middle' ? 2 * Math.min(b.x + b.w / 2 - L, R - b.x - b.w / 2) : an === 'end' ? b.x + b.w - L : R - b.x; k = Math.min(k, Math.max(min, Math.min(1, room / Math.max(1, b.w), own ? (z.h * .96) / Math.max(1, b.h) : 1))); }); if (!(k < .985)) return;
             set(t, 'font-size', String(r3(fs0 * k))); nodes(t).forEach(x => { if (num(get(x, 'dy'))) set(x, 'dy', String(r3(num(get(x, 'dy')) * k))); if (get(x, 'font-size')) set(x, 'font-size', String(r3(num(get(x, 'font-size')) * k))); }); };
     }
     let seq = 0;
@@ -679,16 +695,17 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const n = p.node, at = p.parent.kids.indexOf(n); if (at < 0) return;
         if (ch.h) { p.parent.kids.splice(at, 1); return; }
         const texts = textsIn(n);
-        if (ch.t !== undefined && texts.length) { const T = Array.isArray(ch.t) ? ch.t : [ch.t]; T.forEach((s, i) => { const t = texts[i]; if (!t || typeof s !== 'string' || (ch.w?.[i] && ch.w[i] !== hash(linesOf(t)))) return; const fit = ch.ts === undefined ? fitter(t, p, env) : null; if (get(t, 'textLength') !== null) { t.at?.delete('textLength'); t.at?.delete('lengthAdjust'); } const L = s.split('\n'), keep = nodes(t).filter(k => k.tag === 'title'), inPath = nodes(t).find(k => k.tag === 'textPath'); if (inPath) { inPath.kids = [esc(s.replace(/\n/g, ' '))]; return; }
+        if (ch.t !== undefined && texts.length) { const T = Array.isArray(ch.t) ? ch.t : sameTexts(texts) ? texts.map(() => ch.t) : [ch.t]; T.forEach((s, i) => { const t = texts[i]; if (!t || typeof s !== 'string' || ((ch.w?.[i] ?? (Array.isArray(ch.t) ? '' : ch.w?.[0])) && (ch.w[i] ?? ch.w[0]) !== hash(linesOf(t)))) return; const fit = ch.ts === undefined ? fitter(t, p, env) : null; if (get(t, 'textLength') !== null) { t.at?.delete('textLength'); t.at?.delete('lengthAdjust'); } const L = s.split('\n'), keep = nodes(t).filter(k => k.tag === 'title'), inPath = nodes(t).find(k => k.tag === 'textPath'); if (inPath) { inPath.kids = [esc(s.replace(/\n/g, ' '))]; return; }
             const old = nodes(t).filter(k => k.tag === 'tspan'), x = get(t, 'x') ?? get(old[0] || t, 'x') ?? '0', dy = (() => { const d = old.slice(1).map(k => num(get(k, 'dy'))).find(v => v > 0); return d || num(get(t, 'font-size'), 12) * 1.2; })();
             t.kids = [...keep, ...(L.length > 1 ? L.map((l, j) => el('tspan', {x, dy: j ? String(r3(dy)) : '0'}, [esc(l) || ' '])) : [esc(s)])]; if (old.length && get(old[0], 'y') !== null && get(t, 'y') === null) set(t, 'y', get(old[0], 'y')); fit?.(); }); }
         if (ch.c) { const main = mainColor(n, env.grads);
             const map = v => { const id = gradId(v), g = id && env.grads.get(id); if (g) { const nid = `${id}r${(++seq).toString(36)}`, k = clone(g); set(k, 'id', nid); nodes(k).forEach(s => { const c = hex6(get(s, 'stop-color')); if (c) set(s, 'stop-color', recolorOf(c, main, ch.c)); }); env.defs.push(k); return `url(#${nid})`; } const c = hex6(v); return c ? recolorOf(c, main, ch.c) : v; };
-            const memo = new Map(), one = v => { if (!memo.has(v)) memo.set(v, map(v)); return memo.get(v); }, only = !!texts.length && isText(n);
+            const memo = new Map(), one = v => { if (!memo.has(v)) memo.set(v, map(v)); return memo.get(v); }, only = !!texts.length && onlyTexts(n);
             let any = false; const go = k => { if (typeof k === 'string' || SKIP.has(k.tag)) return; if (isText(k) && !only) { if (hex6(get(k, 'fill')) === main) set(k, 'fill', one(get(k, 'fill'))); } else { const f = get(k, 'fill'), s = get(k, 'stroke'); if (f && f !== 'none') { const v = one(f); if (v !== f) { set(k, 'fill', v); any = true; } } if (s && s !== 'none') { const v = one(s); if (v !== s) { set(k, 'stroke', v); any = true; } } } k.kids.forEach(go); }; go(n);
             if (!any && (only || !main || (n.tag !== 'g' && !get(n, 'fill')))) set(n, 'fill', ch.c); }
-        if (ch.st || (ch.sw !== undefined && ch.sw !== 1)) { let any = 0; const go = (k, inh) => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; const s = get(k, 'stroke'), own = s && s !== 'none'; if (own) { any++; if (ch.st) set(k, 'stroke', ch.st); } if (ch.sw !== undefined && (own || get(k, 'stroke-width') !== null)) set(k, 'stroke-width', String(r3(num(get(k, 'stroke-width'), 1) * ch.sw))); k.kids.forEach(c => go(c, inh || own)); }; go(n, false);
-            if (!any && ch.st) { const go2 = k => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; if (SHAPE.has(k.tag) && k.tag !== 'image') { set(k, 'stroke', ch.st); set(k, 'stroke-width', String(r3(Math.max(.5, 1.5 * (ch.sw ?? 1))))); } k.kids.forEach(go2); }; go2(n); } }
+        if (ch.st || (ch.sw !== undefined && ch.sw !== 1)) { const only = !!texts.length && onlyTexts(n); let any = 0; const go = (k, inh) => { if (typeof k === 'string' || SKIP.has(k.tag) || (isText(k) && !only)) return; const s = get(k, 'stroke'), own = s && s !== 'none'; if (own) { any++; if (ch.st) set(k, 'stroke', ch.st); } if (ch.sw !== undefined && (own || get(k, 'stroke-width') !== null)) set(k, 'stroke-width', String(r3(num(get(k, 'stroke-width'), 1) * ch.sw))); k.kids.forEach(c => go(c, inh || own)); }; go(n, false);
+            if (!any && ch.st && only) texts.forEach(t => { set(t, 'stroke', ch.st); set(t, 'stroke-width', String(r3(Math.max(.5, num(get(t, 'font-size'), 12) * .06 * (ch.sw ?? 1))))); set(t, 'paint-order', 'stroke'); set(t, 'stroke-linejoin', 'round'); });
+            else if (!any && ch.st) { const go2 = k => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; if (SHAPE.has(k.tag) && k.tag !== 'image') { set(k, 'stroke', ch.st); set(k, 'stroke-width', String(r3(Math.max(.5, 1.5 * (ch.sw ?? 1))))); } k.kids.forEach(go2); }; go2(n); } }
         texts.forEach(t => { if (ch.tc) { set(t, 'fill', ch.tc); nodes(t).forEach(k => { if (get(k, 'fill')) set(k, 'fill', ch.tc); }); } if (ch.f) set(t, 'font-family', ch.f); if (ch.b !== undefined) set(t, 'font-weight', ch.b ? '700' : '400'); if (ch.i !== undefined) set(t, 'font-style', ch.i ? 'italic' : 'normal');
             if (ch.ts !== undefined && ch.ts !== 1) { set(t, 'font-size', String(r3(num(get(t, 'font-size'), 12) * ch.ts))); nodes(t).forEach(k => { if (num(get(k, 'dy'))) set(k, 'dy', String(r3(num(get(k, 'dy')) * ch.ts))); if (get(k, 'font-size')) set(k, 'font-size', String(r3(num(get(k, 'font-size')) * ch.ts))); }); } });
         if (ch.img && ch.iw && ch.iw !== hash(tipKey(p.name))) { ch = {...ch}; delete ch.img; }
@@ -703,6 +720,11 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         if (box && (ch.s !== undefined || ch.r !== undefined)) { const cx = r3(box.x + box.w / 2), cy = r3(box.y + box.h / 2); tr.push(`translate(${cx} ${cy})`); if (ch.r) tr.push(`rotate(${r3(ch.r)})`); if (ch.s !== undefined && ch.s !== 1) tr.push(`scale(${r3(ch.s)})`); tr.push(`translate(${-cx} ${-cy})`); }
         const wrap = tr.length || ch.op !== undefined ? el('g', {'data-rd': '1', ...(tr.length ? {transform: tr.join(' ')} : {}), ...(ch.op !== undefined ? {opacity: String(ch.op)} : {})}, [body]) : body;
         p.parent.kids[at] = wrap; if (ch.z) { p.parent.kids.splice(at, 1); if (ch.z > 0) p.parent.kids.push(wrap); else { const first = p.parent.kids.findIndex(k => typeof k !== 'string' && !SKIP.has(k.tag) && !/(^| )dg-bg( |$)/.test(get(k, 'class') || '') && get(k, 'data-pc') !== 'fond'); p.parent.kids.splice(first < 0 ? p.parent.kids.length : first, 0, wrap); } }
+    }
+    /** « width="100%" » (le fond de la page) écrit en vraies mesures : une fois pris à part, un morceau n'a plus le même cadre */
+    function plain(top) {
+        if (!top) return top; const v = places(top).view; if (v) walk(top, n => { [['x', v.w, v.x], ['y', v.h, v.y], ['width', v.w, 0], ['height', v.h, 0]].forEach(([a, d, o]) => { const t = n.tag !== 'svg' && /^(rect|image|use|foreignObject)$/.test(n.tag) && n.raw.includes('%') ? get(n, a) : null; if (t && /%\s*$/.test(t)) set(n, a, String(r3(o + num(parseFloat(t)) * d / 100))); }); return true; });
+        return top;
     }
     /** au besoin seulement : où est chaque nœud (matrice), sa taille de texte héritée, et le cadre du dessin */
     function places(top) {
@@ -723,7 +745,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     const markOf = info => ({w: (info?.texts || []).map(hash), iw: hash(tipKey(info?.name || ''))});
     /** les retouches qui servent vraiment dans ce dessin-ci (à donner avec un diagramme qu'on partage : rien d'une personne masquée) */
     function prune(svg, rd) { const c = clean(rd); if (!c) return null; const top = parse(svg), L = top ? find(top) : [], by = new Map(L.map(p => [p.key, p])), roles = new Set(L.map(p => p.role)), m = {};
-        Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') ? !roles.has(k.slice(0, -2)) : !by.has(k)) return; const p = by.get(k), x = {...v}; if (p && x.t && x.w) { const T = textsIn(p.node).map(t => hash(linesOf(t))), t = (Array.isArray(x.t) ? x.t : [x.t]).map((s, i) => (x.w[i] && x.w[i] !== T[i] ? null : s)); if (t.some(s => s !== null)) x.t = t; else delete x.t; } if (x.img && (x.img.cf || (p && x.iw && x.iw !== hash(tipKey(p.name))))) delete x.img; m[k] = x; });
+        Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') ? !roles.has(k.slice(0, -2)) : !by.has(k)) return; const p = by.get(k), x = {...v}; if (p && x.t && x.w) { const T = textsIn(p.node).map(t => hash(linesOf(t))), t = (Array.isArray(x.t) ? x.t : [x.t]).map((s, i) => (x.w[i] && x.w[i] !== T[i] ? null : s)); if (t.some(s => s !== null)) x.t = Array.isArray(x.t) ? t : t[0]; else delete x.t; } if (x.img && (x.img.cf || (p && x.iw && x.iw !== hash(tipKey(p.name))))) delete x.img; m[k] = x; });
         return clean({...c, m}); }
     /** les textes posés tout près d'une forme et qui parlent d'elle (« 42 » et « Treignac » pour « Treignac : 42 ») : ils la suivent quand on la déplace ou la cache.
      *  Un nom partagé par plusieurs formes (le village sous trois barres) ne suit personne. svg : le dessin nu → les clés de ces textes */
@@ -742,7 +764,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     /* ═════════ Vers les outils ═════════ */
     /** chaque morceau dans son propre SVG : [{key, name, svg, box}] (l'atelier de mise en page : un bloc par morceau) */
     function explode(svg, max = 200) {
-        const top = parse(svg); if (!top) return []; const root0 = nodes(top).find(n => n.tag === 'svg'), L = find(top).filter(p => !p.up && p.parent).slice(0, max), defs = []; walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
+        const top = plain(parse(svg)); if (!top) return []; const root0 = nodes(top).find(n => n.tag === 'svg'), L = find(top).filter(p => !p.up && p.parent).slice(0, max), defs = []; walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
         const chain = new Map(); const map = (n, m) => nodes(n).forEach(k => { chain.set(k, m); const t = get(k, 'transform'); map(k, t ? [...m, t] : m); }); map(root0, []); const keep = ['font-family', 'color', 'fill', 'font-size'].map(k => [k, get(root0, k)]).filter(x => x[1]);
         const one = (key, name, g, pad = 3) => { const b = boxOf(g); if (!b || b.w <= 0 && b.h <= 0) return null; const x = r3(b.x - pad), y = r3(b.y - pad), w = r3(b.w + pad * 2), h = r3(b.h + pad * 2), inner = str(g);
             return {key, name, box: {x, y, w, h}, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"${keep.map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${defs.filter(d => [...d.matchAll(/id="([^"]+)"/g)].some(m => inner.includes(`#${m[1]}`))).join('')}${inner}</svg>`}; };
@@ -754,7 +776,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     }
     /** un seul morceau dans son propre SVG, avec de la place autour (m : part de sa taille) : à redessiner, puis à reposer au même endroit ({href, fit: 'fill', m}) */
     function lift(svg, key, m = .25) {
-        const top = parse(svg), p = top && find(top).find(x => x.key === key); if (!p) return null; const root0 = nodes(top).find(n => n.tag === 'svg'), b = boxOf(p.node); if (!b) return null; const B = around(b, m), defs = [], inner = str(p.node); walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
+        const top = plain(parse(svg)), p = top && find(top).find(x => x.key === key); if (!p) return null; const root0 = nodes(top).find(n => n.tag === 'svg'), b = boxOf(p.node); if (!b) return null; const B = around(b, m), defs = [], inner = str(p.node); walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
         const keep = ['font-family', 'color', 'fill', 'font-size'].map(k => [k, get(root0, k)]).filter(x => x[1]), k = Math.max(1, Math.min(12, 640 / Math.max(B.w, B.h)));
         return {name: p.name, w: r3(B.w * k), h: r3(B.h * k), m, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r3(B.x)} ${r3(B.y)} ${r3(B.w)} ${r3(B.h)}" width="${r3(B.w * k)}" height="${r3(B.h * k)}"${keep.map(([a, v]) => ` ${a}="${esc(v)}"`).join('')}>${defs.filter(d => [...d.matchAll(/id="([^"]+)"/g)].some(x => inner.includes(`#${x[1]}`))).join('')}${inner}</svg>`};
     }
@@ -1260,8 +1282,14 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const axT = a => (a === 'left' ? pad : a === 'right' ? W - pad : W / 2), anT = a => (a === 'left' ? 'start' : a === 'right' ? 'end' : 'middle');
         const styT = (c, el) => { const st = txStyle(o, el, ''); if (!st.font && o.p2) st.font = ext.diagramRender?.p2?.font?.(o, 'title') || ''; const ff = st.font ? ` font-family="${esc(st.font)}"` : ''; return {st, ff}; };
         const withFont = (svgText, ff) => (ff ? svgText.replace('<text ', `<text${ff} `) : svgText);
-        if (o.title && !cqHide('titre')) { const {st, ff} = styT(ttl, 'title'); head += tag('dg-title', withFont(T(axT(alT), y + fs * .9 * kT, o.title, {size: fs * 1.6 * kT, weight: st.weight || 700, anchor: anT(alT), ...(st.fill ? {fill: esc(st.fill)} : {})}), ff)); y += fs * 2.2 * kT; }
-        if (o.subtitle && !cqHide('titre')) { const {st, ff} = styT(sub, 'sub'); head += tag('dg-subtitle', withFont(T(axT(alS), y + fs * .6 * kS, o.subtitle, {size: fs * 1.05 * kS, anchor: anT(alS), fill: st.fill ? esc(st.fill) : fg, style: 'italic', ...(st.weight ? {weight: st.weight} : {})}), ff)); y += fs * 1.8 * kS; }
+        // un titre (ou un sous-titre) plus long que le dessin passe à la ligne, au lieu d'être coupé des deux côtés (téléphone) ; o.__t2 : une course met le sien en deux lignes elle-même
+        const inLines = (text, x, y0, size, opt) => {
+            const s = String(text), max = W - pad * 2; if (o.__t2 || W < 200 || textW(s, size) <= max) return {svg: T(x, y0, text, {size, ...opt}), dy: 0};
+            const l = wrapW(s, max, size), big = Math.max(...l.map(t => textW(t, size))), f = big > max ? Math.max(size * .5, size * max / big) : size;
+            return {svg: T(x, y0, '\u0001', {size: f, ...opt}).replace('\u0001', l.map((t, i) => `<tspan x="${r2(x)}" dy="${i ? r2(f * 1.2) : 0}">${esc(t)}</tspan>`).join('')), dy: (l.length - 1) * f * 1.2};
+        };
+        if (o.title && !cqHide('titre')) { const {st, ff} = styT(ttl, 'title'), L = inLines(o.title, axT(alT), y + fs * .9 * kT, fs * 1.6 * kT, {weight: st.weight || 700, anchor: anT(alT), ...(st.fill ? {fill: esc(st.fill)} : {})}); head += tag('dg-title', withFont(L.svg, ff)); y += fs * 2.2 * kT + L.dy; }
+        if (o.subtitle && !cqHide('titre')) { const {st, ff} = styT(sub, 'sub'), L = inLines(o.subtitle, axT(alS), y + fs * .6 * kS, fs * 1.05 * kS, {anchor: anT(alS), fill: st.fill ? esc(st.fill) : fg, style: 'italic', ...(st.weight ? {weight: st.weight} : {})}); head += tag('dg-subtitle', withFont(L.svg, ff)); y += fs * 1.8 * kS + L.dy; }
         if (o.title || o.subtitle) y += fs * .4;
         const legPos = kind.noLegend || txc(o, 'leg').hide || cqHide('legende') ? 'none' : (o.legend || kind.legend || 'bottom');
         const legSt = {size: txSize(o, 'leg', fs), sw: txc(o, 'leg').sw, ...txStyle(o, 'leg', '')}; if (!legSt.fill) delete legSt.fill;
@@ -5991,7 +6019,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     /** le trait [x0, y0, x1, y1] passe-t-il dans la boîte b (son départ, au rivet, ne compte pas) ? */
     const through = (l, b, gap = 2) => { let a = .06, z = 1; for (const [d, p, lo, hi] of [[l[2] - l[0], l[0], b[0] - gap, b[2] + gap], [l[3] - l[1], l[1], b[1] - gap, b[3] + gap]]) { if (Math.abs(d) < 1e-9) { if (p <= lo || p >= hi) return false; continue; } const t1 = (lo - p) / d, t2 = (hi - p) / d; a = Math.max(a, Math.min(t1, t2)); z = Math.min(z, Math.max(t1, t2)); if (a >= z) return false; } return true; };
     function gearPlan(N, F, links, W, fs, o) {
-        const cnt = on(o.counts, true), un = str(o.unit, 40), names = F.map(z => z.name), id = JSON.stringify([N, F.map(z => [z.name, z.n]), links, W, fs, o.plates || '', cnt, un]), old = plans.get(id); if (old) return old;
+        const cnt = on(o.counts, true), un = str(o.unit, 40), names = F.map(z => z.name), id = JSON.stringify([N, F.map(z => [z.name, z.n]), links, W, fs, o.plates || '', cnt, un, i18n('sans date'), fmt(1234.5, 1)]), old = plans.get(id); if (old) return old;
         const n = N.length, wide = W >= 560, many = n > 12, u = clamp(W / 1000, .42, 1.1), f = fs * (W >= 700 ? 1.2 : 1), G = gearLayout(N, names, links, wide ? (many ? 1.25 : 1.45) : many ? .62 : .92), pad = 24 * u + 8, ex = i => N[i] / 2 + 1.3;
         const x0 = Math.min(...G.pos.map((p, i) => p[0] - ex(i))), x1 = Math.max(...G.pos.map((p, i) => p[0] + ex(i))), y0 = Math.min(...G.pos.map((p, i) => p[1] - ex(i))), y1 = Math.max(...G.pos.map((p, i) => p[1] + ex(i))), m = Math.min((W - pad * 2) / (x1 - x0), W * (wide ? (many ? .84 : .72) : many ? 1.8 : 1.25) / (y1 - y0), 19 * Math.max(u, .6)), Hh = Math.round((y1 - y0) * m + pad * 2), P = G.pos.map(p => [W / 2 + (p[0] - (x0 + x1) / 2) * m, Hh / 2 + (p[1] - (y0 + y1) / 2) * m]), Rm = i => N[i] * m / 2;
         const hubs = F.map((_, i) => { const R0 = Rm(i); return Math.min(R0 - m * 1.9, Math.max(R0 * (R0 < 80 * u ? .78 : .56), Math.min(R0 - m * 2.2, Math.max(f * 2.4, textW(names[i], f * 1.25) / 1.72))), 130 * u + 10); }), rank = [...G.order].sort((p, q) => N[q] - N[p] || (names[p] < names[q] ? -1 : 1));
@@ -6366,13 +6394,14 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
  *   tient(G, bloc, taille, marge, haut) → la case où le bloc tient, ou -1 ; retour(G, case) → [x, y]
  *
  *  ── Toute une carte ──
- *   place({L, H, formes: [{cle, nom, mot, rings, petit?}], police, max, min, sens, lignes, marge, haut, maj, noms, petits, plancher, cadres, obstacles, taille, nb, loin, large, surVides}) →
- *     {dedans: [{f, F}], traits: [{f, lignes, nom, x, y, w, h, taille, ancre: [x, y], bout: [x, y], anchor, tx, ty: [y de chaque ligne], nomY}], liste: [{f, n, x, y}]}
+ *   place({L, H, formes: [{cle, nom, mot, rings, petit?}], police, max, min, sens, lignes, marge, haut, maj, noms, petits, plancher, cadres, obstacles, taille, nb, loin, large, nbListe, surVides}) →
+ *     {dedans: [{f, F}], traits: [{f, lignes, nom, x, y, w, h, taille, ancre: [x, y], bout: [x, y], anchor, tx, ty: [y de chaque ligne], nomY}], liste: [{f, n, t, x, y}], tus: [f]}
  *     Dans l'ordre pour chaque mot : écrit dedans s'il tient à « min » ou plus ; sinon un trait de rappel vers une place libre (petits: 'trait') ;
  *     sinon un numéro et la liste (petits: 'liste' : toujours ça ; 'petit' : écrit tout petit). cadres : [[x, y, w, h]…] des vignettes (on n'y écrit pas),
  *     noms : le nom de la zone au-dessus du mot (mot en une seule chaîne). forme.texte : ce qu'on écrit au bout du trait ou dans la liste (sinon le mot).
  *     forme.repli : un texte plus court, essayé dans la forme avant le trait et la liste (revient dans « dedans » avec repli: true).
  *     forme.discret : le mot (un « ? ») s'écrit s'il tient dans sa forme, sinon rien : ni trait ni liste.
+ *     nbListe : combien de mots au plus dans la liste (sans limite si absent) ; forme.poids : les plus grands d'abord, pour les traits et la liste. Les autres : « tus » → [formes].
  *     surVides: true (communes) : les textes au bout d'un trait peuvent se poser sur les formes sans mot.
  *     Dans un mot fait de lignes, {t, k, acc: true} est une ligne accessoire : laissée de côté quand elle ferait moins de 8,6 pixels. taille, nb, loin, large : texte des traits, leur nombre, leur longueur, leur largeur au plus.
  *   rappels({L, H, formes, petits: [{f, t}], …}) → {traits, reste} (la partie « traits » seule)
@@ -6561,7 +6590,9 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     /** chaque ligne d'un mot placé, prête pour un <text text-anchor="middle"> : sa ligne de base en (x, y), à tourner de deg autour de ce point */
     const lignes = F => (F ? F.L.map((l, i) => ({t: l.t, x: F.x - Math.sin(F.a) * l.y * F.s, y: F.y + Math.cos(F.a) * l.y * F.s, taille: F.s * l.k, deg: F.deg, i, l})) : []);
     function plie(texte, police, taille, largeur) {
-        const o = []; let l = ''; colle(String(texte ?? '').replace(/\s*[/\n]\s*/g, ' ')).split(/ +/).forEach(m => { const n = l ? l + ' ' + m : m; if (l && mesure(n, police).w * taille > largeur) { o.push(l); l = m; } else l = n; }); if (l) o.push(l); return o;
+        const o = [], G = /\u0001/g, large = t => mesure(t.replace(G, ' '), police).w * taille; let l = '';
+        const t = colle(String(texte ?? '').replace(/\u0001/g, ' ').replace(/\s*[/\n]\s*/g, ' ')).replace(/\([^()]{1,17}\)/g, m => (large(m) <= largeur ? m.replace(/ /g, '\u0001') : m)); // « (3 sur 4) » ne se coupe pas en deux
+        t.split(/ +/).forEach(m => { const n = l ? l + ' ' + m : m; if (l && large(n) > largeur) { o.push(l); l = m; } else l = n; }); if (l) o.push(l); return o.map(x => x.replace(G, ' '));
     }
 
     /* ═════════ Les mots trop grands pour leur zone : traits de rappel, puis liste ═════════ */
@@ -6614,18 +6645,24 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         });
         return {traits, reste};
     }
-    function place({L, H, formes, police, max = 64, min = 17, sens = 'auto', lignes: nl = 4, marge = 2.2, maj = false, noms = false, haut = .5, petits = 'trait', cadres = [], obstacles = [], taille, nb, loin, large, plancher = 4, surVides = false}) {
-        const cadre = [0, 0, L, H], out = {dedans: [], traits: [], liste: []}, D = [];
+    function place({L, H, formes, police, max = 64, min = 17, sens = 'auto', lignes: nl = 4, marge = 2.2, maj = false, noms = false, haut = .5, petits = 'trait', cadres = [], obstacles = [], taille, nb, loin, large, plancher = 4, surVides = false, nbListe = Infinity}) {
+        const cadre = [0, 0, L, H], out = {dedans: [], traits: [], liste: [], tus: []}, D = [];
+        // une forme minuscule (une commune sur la carte du pays) : son mot le plus long n'y entrera jamais, inutile de chercher sa place
+        const largeurMin = (t, p) => Math.max(0, ...(Array.isArray(t) ? t.filter(l => !l.acc).map(l => mesure(typeof l === 'string' ? l : l.t, p).w * (l.k || 1)) : colle(String(t).replace(/\//g, ' ')).split(' ').map(x => mesure(x, p).w))), poids = (a, b) => (b.f.poids || 0) - (a.f.poids || 0) || (a.f.cle < b.f.cle ? -1 : 1);
         formes.forEach(f => {
             const m = f.mot; if (m === undefined || m === null || m === '' || (Array.isArray(m) && !m.length)) return;
-            const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, haut, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}; let F = ajuste(f.rings, m, o);
+            const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, haut, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}, b = boite(f.rings), diag = Math.hypot(b[2] - b[0], b[3] - b[1]), mini = t => diag < 60 && diag < plancher * .98 * largeurMin(t, o.police); let F = mini(m) ? null : ajuste(f.rings, m, o);
             // une ligne accessoire (acc : le nom de la zone, le compte…) qu'on ne pourrait pas lire s'en va, la plus petite d'abord : le mot grandit
-            if (Array.isArray(m) && m.some(l => l.acc)) for (let L = m, k = 0; k < 4 && L.length > 1; k++) { const p = L.filter(l => l.acc && (!F || F.s * (l.k || 1) < 8.6)).sort((a, b) => (a.k || 1) - (b.k || 1))[0]; if (!p) break; L = L.filter(l => l !== p); F = ajuste(f.rings, L, o); }
+            if (Array.isArray(m) && m.some(l => l.acc)) for (let L = m, k = 0; k < 4 && L.length > 1 && !mini(m); k++) { const p = L.filter(l => l.acc && (!F || F.s * (l.k || 1) < 8.6)).sort((a, b) => (a.k || 1) - (b.k || 1))[0]; if (!p) break; L = L.filter(l => l !== p); F = ajuste(f.rings, L, o); }
             // lisible : la plus petite ligne qui compte l'est elle aussi
             const lu = (G, t) => !!G && G.s * (Array.isArray(t) ? Math.min(...t.filter(l => !l.acc).map(l => l.k || 1), 1) : 1) >= Math.min(8.6, plancher) && (G.s >= min || ((petits === 'petit' || f.petit) && G.s >= plancher));
-            let F2 = null; if (lu(F, m)) out.dedans.push({f, F}); else if (f.repli && lu(F2 = ajuste(f.rings, f.repli, o), f.repli)) out.dedans.push({f, F: F2, repli: true}); else if (!f.discret && (F || grille(f.rings, 0, cadre).n)) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
+            let F2 = null; if (lu(F, m)) out.dedans.push({f, F}); else if (f.repli && !mini(f.repli) && lu(F2 = ajuste(f.rings, f.repli, o), f.repli)) out.dedans.push({f, F: F2, repli: true}); else if (!f.discret && (F || (b[0] >= 0 && b[1] >= 0 && b[2] <= L && b[3] <= H && b[2] > b[0]) || grille(f.rings, 0, cadre).n)) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
         });
-        let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes: surVides ? formes.filter(f => f.mot && f.mot.length && !f.discret) : formes, petits: D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = r.reste; }
+        const auTrait = petits === 'trait' ? nb ?? 14 : 0; if (D.length > auTrait + nbListe) { const T = new Set([...D].sort(poids).slice(auTrait + nbListe)); out.tus = D.filter(d => T.has(d)).map(d => d.f); const G = D.filter(d => !T.has(d)); D.length = 0; D.push(...G); }
+        // beaucoup de mots et un poids : les plus importants au bout d'un trait, les autres dans la liste
+        const elus = auTrait && D.length > auTrait && D.some(d => d.f.poids) ? new Set([...D].sort(poids).slice(0, Math.ceil(auTrait * 1.5))) : null, versListe = elus ? D.filter(d => !elus.has(d)) : [];
+        let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes: surVides ? formes.filter(f => f.mot && f.mot.length && !f.discret) : formes, petits: elus ? D.filter(d => elus.has(d)) : D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = [...r.reste, ...versListe]; }
+        if (R.length > nbListe) { R = [...R].sort(poids); out.tus.push(...R.splice(nbListe).map(d => d.f)); }
         // la liste, dans l'ordre des noms : on y retrouve vite sa zone
         out.liste = R.map(d => ({f: d.f, t: d.t, p: d.p || ancre(d.f.rings, cadre)})).sort((a, b) => String(a.f.nom || a.f.cle).localeCompare(String(b.f.nom || b.f.cle), 'fr') || (a.f.cle < b.f.cle ? -1 : 1)).map((d, i) => ({f: d.f, t: d.t, n: i + 1, x: d.p[0], y: d.p[1]}));
         return out;
@@ -6742,7 +6779,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     const motFin = ({nomVide = true, sur = false, avance = false, email = false} = {}) => [
         titre('mots', 'Les mots'), coche('maj', 'Tout en MAJUSCULES', false), regle('lignes', 'Lignes par mot (au plus)', 1, 5, 4), regle('marge', 'Place libre autour du mot', 0, 20, 0), ...(sur !== null ? [coche('sur', 'Le nom de la zone au-dessus du mot', sur)] : []), coche('nomVide', 'Écrire le nom des zones sans mot', nomVide),
         choix('graisse', 'Épaisseur des lettres', [['', 'Celle de la police'], ['400', 'Fine'], ['600', 'Demi-grasse'], ['700', 'Grasse'], ['900', 'Très grasse']]), coche('halo', 'Un liseré autour des lettres', false),
-        regle('taillePetits', 'Taille des mots au bout d’un trait', 8, 36, 16), regle('nbTraits', 'Combien de traits (au plus)', 0, 60, 14), regle('loin', 'Longueur des traits (au plus, en % de la carte)', 5, 80, 27), regle('colonnes', 'Colonnes de la liste (0 : tout seul)', 0, 6, 0),
+        regle('taillePetits', 'Taille des mots au bout d’un trait', 8, 36, 16), regle('nbTraits', 'Combien de traits (au plus)', 0, 60, 14), regle('nbListe', 'Combien de mots dans la liste (au plus)', 0, 400, 100), regle('loin', 'Longueur des traits (au plus, en % de la carte)', 5, 80, 27), regle('colonnes', 'Colonnes de la liste (0 : tout seul)', 0, 6, 0),
         titre('coul', 'Les couleurs'), coul('cFond', 'Couleur du fond (la mer)', '#efe3cc'), ...(email ? [] : [coul('cVide', 'Couleur des zones sans mot', '#dccdb0')]), coul('landColor', 'Couleur des pays autour', '#e8dac0'), coul('cMot', 'Couleur des mots (sinon : la plus lisible)', '#ffffff'), coul('cEncre', 'Couleur des traits, des numéros et des petits textes', '#3b2a1d'),
         titre('bord', 'Le contour et la matière'), ...(email ? [] : [regle('ep', 'Épaisseur du contour', 0, 12, 3.5, {step: .5}), coul('cTrait', 'Couleur du contour', '#fffaf0'), coche('relief', 'Le relief de la matière')]), coche('ombre', 'L’ombre du pays'), coche('grain', 'Le grain du fond'),
         ...(avance ? [titre('mvt', 'Le mouvement'), choix('ordre', 'Les mots arrivent', [['ouest', 'D’ouest en est'], ['nord', 'Du nord au sud'], ['table', 'Dans l’ordre du tableau'], ['hasard', 'Au hasard']])] : []),
@@ -6907,7 +6944,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     /** beaucoup trop de zones pour les dessiner une à une (les 35 000 communes de France : plus d'une minute). Un département choisi : ses communes, et les départements
      *  autour. Sinon tout ce qu'on voit, jusqu'à 900 zones ; au-delà : les départements (ou toutes les zones, d'un seul tracé), et seulement les zones qui ont un mot. */
     function allege(spec, o, plein, deps, view) {
-        const noms = ['rows', 'mots'].flatMap(k => (Array.isArray(spec[k]) ? spec[k] : []).slice(0, 5000).flatMap(r => [str(r?.zone, 120), ...(r?.zones ? String(r.zones).split(/[,;\n]+/).map(t => t.trim().slice(0, 120)).slice(0, 3000) : [])])).filter(Boolean), uniques = [...new Set(noms)];
+        const noms = ['rows', 'mots'].flatMap(k => (Array.isArray(spec[k]) ? spec[k] : []).slice(0, 20000).flatMap(r => [str(r?.zone, 120), ...(r?.zones ? String(r.zones).split(/[,;\n]+/).map(t => t.trim().slice(0, 120)).slice(0, 3000) : [])])).filter(Boolean), uniques = [...new Set(noms)];
         return garde(`g|${plein.id}|${idOf({kind: [o.frame || '', o.frameZone || '', view], o: spec.places || '', rows: uniques})}`, () => {
             const chez = deps && o.frame === 'zone' && str(o.frameZone) ? GC.matchZone(deps, o.frameZone) : null, la = chez ? plein.zones.filter(z => String(z.parent) === String(chez.id)) : plein.zones.filter(z => z.bbox[2] > view[0] && z.bbox[0] < view[2] && z.bbox[3] > view[1] && z.bbox[1] < view[3]), grande = !chez && la.length > 900;
             const veut = new Set(), trouve = trouveur(spec, plein, chez ? la : null); uniques.forEach(t => { let z = trouve(t).z; if (!z) { const [a, b] = K.coupe(t); if (b) z = trouve(a).z; } if (z) veut.add(z); });
@@ -7014,7 +7051,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
             return s; }).join('');
     }
     /** un mot fait de plusieurs lignes, en une phrase : le compte entre parenthèses */
-    const enTexte = L => { const a = L.filter(l => !l.acc).map(l => l.t).join(' '), b = L.filter(l => l.acc).map(l => l.t).join(', '); return a + (b ? ` (${b.length < 18 ? b.replace(/ /g, '\u00a0') : b})` : ''); }; // un petit compte ne se coupe pas en deux
+    const enTexte = L => { const a = L.filter(l => !l.acc).map(l => l.t).join(' '), b = L.filter(l => l.acc).map(l => l.t).join(', '); return a + (b ? ` (${b})` : ''); };
     /** les mots arrivent l'un après l'autre (▶ avance) : combien de chacun on voit, de 0 à 1 */
     const arrive = (a, i, n) => { if (a >= 1) return 1; const d = Math.max(.08, 1.6 / (n + .6)), t = n > 1 ? i / (n - 1) * (1 - d) : 0, p = clamp((a - t) / d, 0, 1); return p * p * (3 - 2 * p); };
 
@@ -7030,16 +7067,16 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const pleines = formes.filter(f => f.mot !== undefined && f.mot !== null && f.mot !== '' && (!Array.isArray(f.mot) || f.mot.length)), max = clamp(n0(o.max, q.max || 64), 6, 400) * u, min = Math.max(9, clamp(n0(o.min, q.min || 17), 4, 120) * u);
         const iles = new Map(); if (F.motIles) pleines.forEach(f => { const v = f.vig && F.vig.find(x => x.k === f.vig); if (!v || pleines.filter(x => x.vig === f.vig).length > 1) return; const t = (Array.isArray(f.mot) ? f.mot.map(l => l.t).join(' ') : String(f.mot)).replace(/ \/ /g, ', '), s = Math.min(13 * Math.max(.8, u), (v.s - 8) / Math.max(.1, K.mesure(t, police).w)); if (s >= 9) iles.set(f, {t, s, x: v.x + v.s / 2, y: v.y + v.s - s * .42}); });
         const marge = (q.marge ?? thF.ep / 2 + (th.matiere === 'papier' ? 3.4 : 2.6) * Math.max(.6, u)) + clamp(n0(o.marge, 0), 0, 30) * u, petits = ['trait', 'liste', 'petit'].includes(o.petits) ? o.petits : q.petits === 'petit' && W < 520 && !q.sansListe ? 'liste' : q.petits || 'trait';
-        const opt = {L: W, H: HT, police, max, min, haut: q.haut || .5, plancher: o.petits === 'petit' ? 5 : 9, large: Math.max(W * .19, 88 * Math.max(.6, Math.min(1, u * 2))), sens: ['auto', 'droit', 'forme'].includes(o.sens) ? o.sens : q.sens || 'auto', lignes: clamp(Math.round(n0(o.lignes, 4)), 1, 5), marge, maj: !!o.maj, noms: !!(o.sur ?? q.sur), petits, cadres, taille: Math.max(12.5, clamp(n0(o.taillePetits, 16), 8, 40) * u), nb: petits === 'liste' ? 0 : Math.round(clamp(n0(o.nbTraits, q.nb || (F.fines ? (W < 520 ? 9 : 30) : 14)), 0, 60)), surVides: F.fines, loin: W * clamp(n0(o.loin, 27), 5, 80) / 100};
-        const parCle = new Map(formes.map(f => [f.cle, f])), dejaMis = new Set(pleines), aPlacer = formes.map(f => (dejaMis.has(f) && !iles.has(f) ? {cle: f.cle, nom: f.sansNom ? '' : f.nom, rings: f.rings, qs: f.qs, max: f.max, repli: f.repli, discret: f.vide, texte: f.texte || (Array.isArray(f.mot) ? enTexte(f.mot) : ''), mot: Array.isArray(f.mot) && opt.noms ? [{t: f.nom, k: q.kNom || .42, acc: true}, ...f.mot] : f.mot} : {cle: f.cle, nom: f.nom, rings: f.rings, mot: ''})), relie = l => l.map(x => ({...x, f: parCle.get(x.f.cle)}));
+        const opt = {L: W, H: HT, police, max, min, haut: q.haut || .5, plancher: o.petits === 'petit' ? 5 : 9, large: Math.max(W * .19, 88 * Math.max(.6, Math.min(1, u * 2))), sens: ['auto', 'droit', 'forme'].includes(o.sens) ? o.sens : q.sens || 'auto', lignes: clamp(Math.round(n0(o.lignes, 4)), 1, 5), marge, maj: !!o.maj, noms: !!(o.sur ?? q.sur), petits, cadres, taille: Math.max(12.5, clamp(n0(o.taillePetits, 16), 8, 40) * u), nb: petits === 'liste' ? 0 : Math.round(clamp(n0(o.nbTraits, F.fines ? (W < 520 ? 9 : 30) : q.nb || 14), 0, 60)), nbListe: Math.round(clamp(n0(o.nbListe, 100), 0, 1000)), surVides: F.fines, loin: W * clamp(n0(o.loin, 27), 5, 80) / 100};
+        const parCle = new Map(formes.map(f => [f.cle, f])), dejaMis = new Set(pleines), aPlacer = formes.map(f => (dejaMis.has(f) && !iles.has(f) ? {cle: f.cle, nom: f.sansNom ? '' : f.nom, rings: f.rings, qs: f.qs, max: f.max, repli: f.repli, discret: f.vide, poids: F.fines ? f.poids : 0, texte: f.texte || (Array.isArray(f.mot) ? enTexte(f.mot) : ''), mot: Array.isArray(f.mot) && opt.noms ? [{t: f.nom, k: q.kNom || .42, acc: true}, ...f.mot] : f.mot} : {cle: f.cle, nom: f.nom, rings: f.rings, mot: ''})), relie = l => l.map(x => ({...x, f: parCle.get(x.f.cle)}));
         // la place de chaque mot, gardée d'un dessin à l'autre (▶ et les réglages de couleur ne la changent pas)
-        const P0 = garde('p|' + F.cle + JSON.stringify([opt, aPlacer.map(f => [f.cle, f.mot, f.max || 0, f.nom, f.qs ? f.qs.length : 0, f.repli || 0])]), () => K.place({...opt, formes: aPlacer})), Pl = {dedans: relie(P0.dedans), traits: relie(P0.traits), liste: relie(P0.liste)};
+        const P0 = garde('p|' + F.cle + JSON.stringify([opt, aPlacer.map(f => [f.cle, f.mot, f.max || 0, f.nom, f.qs ? f.qs.length : 0, f.repli || 0, f.discret ? 1 : 0, f.texte || 0, f.poids || 0])]), () => K.place({...opt, formes: aPlacer})), Pl = {dedans: relie(P0.dedans), traits: relie(P0.traits), liste: relie(P0.liste)}, tus = [...(P0.tus || []).map(f => parCle.get(f.cle)), ...(q.sansListe ? Pl.liste.map(l => l.f) : [])].filter(f => f && !f.loin).length;
         // ▶ l'ordre d'arrivée des mots
         const a = clamp(n0(o.avance, 1), 0, 1), rang = new Map(); if (a < 1) { const m = f => K.ancre(f.rings), cl = {ouest: (x, y) => m(x)[0] - m(y)[0], nord: (x, y) => m(x)[1] - m(y)[1], hasard: (x, y) => H.hashN(x.cle + 'o') - H.hashN(y.cle + 'o')}[o.ordre || q.ordre || 'ouest']; (cl ? [...pleines].sort((x, y) => cl(x, y) || (x.cle < y.cle ? -1 : 1)) : pleines).forEach((f, i) => rang.set(f, i)); }
         const vu = f => (a >= 1 || !rang.has(f) ? 1 : arrive(a, rang.get(f), pleines.length)), pose = (f, t, s) => { const v = vu(f); if (v >= 1) return s; if (v <= 0) return ''; const k = .7 + .3 * v, [x, y] = t; return `<g opacity="${Math.round(v * 100) / 100}" transform="translate(${r1(x * (1 - k))} ${r1(y * (1 - k))}) scale(${Math.round(k * 1000) / 1000})">${s}</g>`; };
         const teinte = f => { const c0 = f.c || (dehors(f) ? th.terre : th.vide), c = f.pale ? mix(c0, th.sombre ? th.fond : '#fbf6ea', .62) : c0; return vu(f) >= 1 ? c : mix(th.vide, c, vu(f)); };
         // les zones
-        let zones = F.tous ? pc('autour' + (q.qui ? ':' + q.qui : ''), i18n('Les zones sans mot, d’un bloc'), `<g clip-path="url(#${q.coupe || cadreId})"><path d="${F.tous}" fill="${th.vide}" stroke="${th.trait}" stroke-width="${r1(Math.min(.7, thF.ep))}" stroke-linejoin="round"/></g>`) : ''; const O = q.ordreZones || formes; [...O.filter(dehors), ...O.filter(f => !dehors(f))].forEach(f => { if (f.loin) return; zones += pc(P(f), f.nom, tip(f.bulle || f.nom) + coupe(f, (q.peau || ((g, c) => peau(thDe(g), g, c, D)))(f, teinte(f), D)), `data-cm-z="${esc(f.cle)}"`); });
+        let zones = F.tous ? pc('autour' + (q.qui ? ':' + q.qui : ''), i18n('Les zones sans mot, d’un bloc'), `<g clip-path="url(#${q.coupe || cadreId})"><path d="${F.tous}" fill="${th.vide}" stroke="${th.trait}" stroke-width="${r1(Math.min(.7, thF.ep))}" stroke-linejoin="round"/></g>`) : ''; const O = q.ordreZones || formes; [...O.filter(dehors), ...O.filter(f => !dehors(f))].forEach(f => { if (f.loin) return; const bz = F.grande && f.c && !f.vig ? K.boite(f.rings) : null, rond = bz && Math.max(bz[2] - bz[0], bz[3] - bz[1]) < 9 * Math.max(.8, u) ? `<circle cx="${r1((bz[0] + bz[2]) / 2)}" cy="${r1((bz[1] + bz[3]) / 2)}" r="${r1(3.4 * Math.max(.8, u))}" fill="${teinte(f)}" stroke="${th.trait}" stroke-width="${r1(.9 * Math.max(.7, u))}"/>` : ''; zones += pc(P(f), f.nom, tip(f.bulle || f.nom) + coupe(f, rond || (q.peau || ((g, c) => peau(thDe(g), g, c, D)))(f, teinte(f), D)), `data-cm-z="${esc(f.cle)}"`); });
         if (q.entre) zones += q.entre(D);
         const vig = F.vig.map(v => pc('vignette:' + (q.qui ? q.qui + ':' : '') + v.k, v.nom, `<rect x="${r1(v.x)}" y="${r1(v.y)}" width="${r1(v.s)}" height="${r1(v.s)}" rx="${r1(5 * u)}" fill="${mix(th.fond, th.sombre ? '#ffffff' : '#fffdf6', th.sombre ? .07 : .55)}" stroke="${mix(th.fond, th.encre, .3)}" stroke-width="1"/><text x="${r1(v.x + v.s / 2)}" y="${r1(v.y + v.cap * .8)}" font-size="${r1(v.t)}" text-anchor="middle" ${fontAttrs(PETITE)} fill="${th.encre}">${esc(v.court)}</text>`)).join('');
         // les mots
@@ -7072,7 +7109,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const S = attributionSvg(F, th, sa, dansCarte, h, q); h = S.h;
         const fond = q.fondA ? q.fondA(D) : q.fond === false ? '' : fondSvg(spec, F, th, D, formes, q);
         const defs = [...D.grad.values(), ...D.clip, ...(q.coupe ? [] : [`<clipPath id="${cadreId}"><rect width="${r1(W)}" height="${HT}" rx="${r1(9 * u)}"/></clipPath>`])].join('');
-        return {svg: `<defs>${defs}</defs>${fond}${vig}${zones}${mots}${q.dessus || ''}${S.svg}${liste}`, h, D, place: Pl, pleines, teinte};
+        return {svg: `<defs>${defs}</defs>${fond}${vig}${zones}${mots}${q.dessus || ''}${S.svg}${liste}`, h, D, place: Pl, pleines, teinte, tus};
     }
     function attributionSvg(F, th, sa, dansCarte, h, q) {
         if (q.source === false) return {svg: '', h}; const {W} = F, HT = F.H, t = F.attribution, y0 = q.sourceY ?? HT;
@@ -7092,7 +7129,9 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         return out;
     }
     /** ce qu'on dit sous le dessin quand des lignes ne sont pas sur la carte */
-    const piedPerdus = (o, perdus) => (perdus.length && o.showMissing !== false ? [{k: 'warn', text: i18n('Pas trouvé sur cette carte : {list}.', {list: [...new Set(perdus)].slice(0, 8).join(', ') + (perdus.length > 8 ? '…' : '')})}] : []);
+    /** les mots dont la zone est sur la carte, mais hors de la partie montrée */
+    const horsVue = (F, E, ok = e => e.mot) => [...E.par].filter(([z, l]) => !F.parZ.has(z) && l.some(ok)).map(([z]) => nomZ(z));
+    const piedPerdus = (o, perdus, tus = 0, hors = []) => [...(hors.length && o.showMissing !== false ? [{k: 'note', text: i18n('Hors de la partie montrée : {list}.', {list: hors.slice(0, 8).join(', ') + (hors.length > 8 ? '…' : '')})}] : []), ...(tus ? [{k: 'note', text: i18n(tus > 1 ? '{n} autres mots n’ont pas la place de s’écrire : leur zone est en couleur. Rapproche la carte pour les lire.' : '{n} autre mot n’a pas la place de s’écrire : sa zone est en couleur. Rapproche la carte pour le lire.', {n: fmt(tus, 0)})}] : []), ...(perdus.length && o.showMissing !== false ? [{k: 'warn', text: i18n('Pas trouvé sur cette carte : {list}.', {list: [...new Set(perdus)].slice(0, 8).join(', ') + (perdus.length > 8 ? '…' : '')})}] : [])];
     const pasDeZone = (W, fs, t) => H.empty(W, fs, t);
     /** une zone ou un groupe de zones réunies → une forme à remplir */
     const formeDe = (F, qs, more = {}) => { const q = [...qs].sort((a, b) => (a.cle < b.cle ? -1 : 1)), u = union(F, q); return {cle: q[0].cle, nom: noms(q), d: u.d, rings: u.rings, qs: q, vig: q[0].vig, ...more}; };
@@ -7107,18 +7146,18 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         return {L, de: n => { const s = str(n, 60); if (!s) return null; return G.get(fold(s)) || L[Number(s) - 1] || null; }};
     }
     function cmunmot(spec, W, fs) {
-        const o = spec.o || {}, lignes = rowsOf(spec, 'rows', 2000), {F, E} = fondEt(spec, W, lignes, 'mot'); if (F.wait) return F.wait;
+        const o = spec.o || {}, lignes = rowsOf(spec, 'rows', 20000), {F, E} = fondEt(spec, W, lignes, 'mot'); if (F.wait) return F.wait;
         const th = allureDe(o, W, 'papier', 'gras'), G = groupesDe(spec, th, lignes), formes = [];
         const dits = new Map(); E.par.forEach((l, z) => { const q = F.parZ.get(z); if (!q) return; const m = l.map(e => e.mot).filter(Boolean).join(' / '), g = G.de(l.find(e => e.r.groupe)?.r.groupe); dits.set(q, {mot: m, g, c: color(l.find(e => e.r.coul)?.r.coul, ''), i: l[0].i}); });
-        if (!E.par.size && !lignes.some(r => str(r.zone))) return pasDeZone(W, fs, i18n('Écris un mot en face d’une zone : elle se remplit.'));
+        const rien = !lignes.some(r => str(r.zone)) ? [{k: 'note', text: i18n('Écris un mot en face d’une zone : elle se remplit.')}] : []; // la carte reste là : on peut toucher sa première zone
         // réunir les voisines qui ont le même mot
-        const Q = F.zones, vues = new Set(), ajoute = qs => { const d = dits.get(qs[0]) || {}, mot = d.mot || ''; qs.forEach(q => vues.add(q)); const f = formeDe(F, qs, {mot, dit: d}); f.bulle = f.nom + (mot ? ' : ' + mot.replace(/ \/ /g, ', ') : '') + (d.g ? ` (${d.g.nom})` : ''); formes.push(f); };
+        const Q = F.zones, vues = new Set(), ajoute = qs => { const d = dits.get(qs[0]) || {}, mot = d.mot || ''; qs.forEach(q => vues.add(q)); const f = formeDe(F, qs, {mot, dit: d}); f.poids = mot ? 1e6 - d.i : 0; f.bulle = f.nom + (mot ? ' : ' + mot.replace(/ \/ /g, ', ') : '') + (d.g ? ` (${d.g.nom})` : ''); formes.push(f); };
         if (o.unir && dits.size) { const de = new Map(Q.filter(q => !q.vig).map(q => [q.z, q])), Z = F.base.zones; K.grappes(Z.length, i => { const d = dits.get(de.get(Z[i])); return d?.mot ? fold(d.mot) + '|' + (d.g?.nom || d.c || '') : ''; }, limites(F)).forEach(g => { const qs = g.map(i => de.get(Z[i])).filter(Boolean); if (qs.length > 1) ajoute(qs); }); }
         Q.forEach(q => { if (!vues.has(q)) ajoute([q]); }); formes.sort((a, b) => (a.cle < b.cle ? -1 : 1));
         const pl = formes.filter(f => f.mot || f.dit.c || f.dit.g), nc = Math.max(4, th.pal.length), V = G.L.length ? null : couleursVoisines(F, pl, nc);
         pl.forEach(f => { const d = f.dit; f.c = d.c || d.g?.c || (V ? couleurN(spec, th, (V.get(f) + (n0(o.graine, 1) | 0) - 1 + nc * 9) % nc) : mix(th.vide, th.encre, .12)); if (d.g) d.g.n++; });
         const R = dessine(spec, F, th, formes, {max: 64, min: 15}), n = R.pleines.length;
-        return {F, h: R.h, svg: R.svg, legend: G.L.filter(g => g.n).map(g => ({label: g.nom + (th.matiere === 'trame' && K.clarte(g.c) > .97 ? ' ' + i18n('(en blanc)') : ''), color: th.matiere === 'craie' ? mix(th.fond, g.c, .7) : g.c})), foot: piedPerdus(o, E.perdus),
+        return {F, h: R.h, svg: R.svg, legend: G.L.filter(g => g.n).map(g => ({label: g.nom + (th.matiere === 'trame' && K.clarte(g.c) > .97 ? ' ' + i18n('(en blanc)') : ''), color: th.matiere === 'craie' ? mix(th.fond, g.c, .7) : g.c})), foot: [...rien, ...piedPerdus(o, E.perdus, R.tus, horsVue(F, E))],
             desc: i18n('{n} zones ont leur mot.', {n: String(n)}) + (n ? ' ' + formes.filter(f => f.mot).slice(0, 12).map(f => `${f.nom} : ${f.mot}`).join(' ; ') + '.' : '')};
     }
 
@@ -7183,7 +7222,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const th = allureDe(o, W, 'papier', 'gras'), k = ['nom', 'prenom', 'metier', 'annee', 'nb'].includes(o.quoi) ? o.quoi : 'nom', {M, a, b} = actesDe(F, E), y = shownYear(o, a, b), per = num(o.periode) > 0 ? num(o.periode) : 0, mini = clamp(n0(o.mini, 1), 1, 1e6), tous = [...M.values()].flat();
         const cMot = couleurMots(spec, th, tous, k), c1 = color(o.c1, '#b5432e'), formes = [], tot = [...M].map(([, A]) => dansPeriode(A, y, per).reduce((s, e) => s + e.n, 0)), maxN = Math.max(1, ...tot); let vus = 0;
         F.zones.forEach(q => {
-            const A = M.get(q), f = formeDe(F, [q], {mot: ''}); formes.push(f); if (!A) return; const D = dansPeriode(A, y, per), n = D.reduce((s, e) => s + e.n, 0); if (n < mini || !n) { f.bulle = f.nom; return; } vus += n;
+            const A = M.get(q), f = formeDe(F, [q], {mot: ''}); formes.push(f); if (!A) return; const D = dansPeriode(A, y, per), n = D.reduce((s, e) => s + e.n, 0); if (n < mini || !n) { f.bulle = f.nom; return; } vus += n; f.poids = n;
             const an0 = Math.min(...D.map(e => (e.y === null ? Infinity : e.y))), actes = i18n(n > 1 ? '{n} actes' : '{n} acte', {n: fmt(n, 0)}), kk = clamp(o.grandir ? .45 + .55 * Math.sqrt(n / maxN) : 1, .3, 1);
             let L = [], sous = '', cle = ''; if (k === 'annee') { if (!Number.isFinite(an0)) return; L = [an(an0)]; sous = actes; } else if (k === 'nb') { L = [fmt(n, 0)]; sous = n > 1 ? i18n('actes') : i18n('acte'); }
             else { const T = compte(D, k); if (!T.length) return; const avec = T.reduce((s, t) => s + t[1], 0), rang = o.rang === 'rare' ? T.length - 1 : o.rang === '2' ? 1 : 0; if (!T[rang]) return; cle = T[rang][0];
@@ -7194,7 +7233,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         });
         const dates = E.par.size && b > 0 && o.grandeAnnee !== false, dep = per ? i18n('de {a} à {b}', {a: an(y - per + 1), b: an(y)}) : i18n('jusqu’en {b}', {b: an(y)}), A = dates ? panneau(th, an(y), i18n(vus > 1 ? '{n} actes comptés, {p}' : '{n} acte compté, {p}', {n: fmt(vus, 0), p: dep}), W) : null;
         const R = dessine(spec, F, th, formes, {max: 58, min: 13, sens: 'droit', sur: true, nb: 8, reserve: A ? [A.boite] : []}), svg = R.svg + (A ? pc('annee', i18n('L’année'), A.svg) : '');
-        return {F, h: R.h, svg, legend: k === 'annee' || k === 'nb' || ['une', 'nombre', 'age'].includes(o.couleurs) ? [] : legendeMots(R.pleines, cMot, th), foot: piedPerdus(o, E.perdus), desc: i18n('{n} actes comptés.', {n: fmt(vus, 0)}) + ' ' + R.pleines.slice(0, 14).map(f => `${f.nom} : ${f.mot.map(l => l.t).join(', ')}`).join(' ; ') + '.'};
+        return {F, h: R.h, svg, legend: k === 'annee' || k === 'nb' || ['une', 'nombre', 'age'].includes(o.couleurs) ? [] : legendeMots(R.pleines, cMot, th), foot: piedPerdus(o, E.perdus, R.tus), desc: i18n('{n} actes comptés.', {n: fmt(vus, 0)}) + ' ' + R.pleines.slice(0, 14).map(f => `${f.nom} : ${f.mot.map(l => l.t).join(', ')}`).join(' ; ') + '.'};
     }
     /** la légende : les mots écrits, du plus fréquent sur la carte au plus rare (12 au plus) */
     function legendeMots(L, c, th) { const n = new Map(); L.forEach(f => { const t = f.mot[0].t; n.set(t, (n.get(t) || 0) + 1); }); return n.size > 12 ? [] : [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([label]) => ({label, color: th.matiere === 'craie' ? mix(th.fond, c(label), .7) : c(label)})); }
@@ -7206,12 +7245,12 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const th = allureDe(o, W, 'papier', 'ronde'), dits = new Map(); E.par.forEach((l, z) => { const q = F.parZ.get(z), A = l.filter(e => e.mot); if (!q || !A.length) return; const ok = A.some(e => OUI.test(str(e.r.ok))); dits.set(q, {mot: [...new Set(A.map(e => e.mot))].join(' / '), ok, qui: A.map(e => str(e.r.qui, 120)).filter(Boolean).join(', '), c: color(A.find(e => e.r.coul)?.r.coul, '')}); });
         const cMot = couleurMots(spec, th, [...dits.values()].map(d => ({r: {mot: d.mot}, n: 1})), 'mot'), pale = o.pale !== false, vu = o.vu !== false, formes = [], vues = new Set(), Z = F.base.zones, de = new Map(F.zones.filter(q => !q.vig).map(q => [q.z, q]));
         const ajoute = qs => { const d = dits.get(qs[0]); qs.forEach(q => vues.add(q)); const f = formeDe(F, qs, {mot: ''}); formes.push(f); if (!d) { if (o.question !== false && !f.vig && !qs[0].dehors) { f.mot = '?'; f.vide = true; f.encre = mix(th.vide, th.sombre ? '#ffffff' : th.encre, .5); f.max = 42 * th.u; f.bulle = i18n('{zone} : personne n’a encore répondu', {zone: f.nom}); } return; }
-            f.mot = d.mot + (d.ok && vu ? '\u00a0✓' : ''); f.c = d.c || cMot(d.mot); f.pale = pale && !d.ok; const Q = [...new Set(qs.map(q => dits.get(q)?.qui).filter(Boolean))].join(', '); f.bulle = `${f.nom} : ${d.mot.replace(/ \/ /g, ', ')}` + (Q ? ` (${Q})` : d.ok ? '' : ` (${i18n('à vérifier')})`); };
+            f.mot = d.mot + (d.ok && vu ? '\u00a0✓' : ''); f.c = d.c || cMot(d.mot); f.pale = pale && !d.ok; f.poids = d.ok ? 2 : 1; const Q = [...new Set(qs.map(q => dits.get(q)?.qui).filter(Boolean))].join(', '); f.bulle = `${f.nom} : ${d.mot.replace(/ \/ /g, ', ')}` + (Q ? ` (${Q})` : d.ok ? '' : ` (${i18n('à vérifier')})`); };
         if (o.unir !== false && dits.size) K.grappes(Z.length, i => { const d = dits.get(de.get(Z[i])); return d ? fold(d.mot) + (pale || vu ? '|' + d.ok : '') + (d.c || '') : ''; }, limites(F)).forEach(g => { const qs = g.map(i => de.get(Z[i])).filter(Boolean); if (qs.length > 1) ajoute(qs); });
         F.zones.forEach(q => { if (!vues.has(q)) ajoute([q]); }); formes.sort((a, b) => (a.cle < b.cle ? -1 : 1));
         const E0 = ob ? etiquette(th, ob, W) : null, R = dessine(spec, F, th, formes, {max: 92, min: 11, nomVide: false, nb: 12, reserve: E0 ? [E0.boite] : [], entre: D => (o.pointilles ? formes.map(f => pointilles(th, F, f, D, D.id + 'k')).join('') : '')}), n = [...dits.values()].filter(d => d.ok).length;
         const note = dits.size && pale && n < dits.size ? [{k: 'note', text: i18n('Pâle : à vérifier. Vif ✓ : confirmé par quelqu’un de la famille ({a} sur {b}).', {a: String(n), b: String(dits.size)})}] : [];
-        return {F, h: R.h, svg: R.svg + (E0 ? pc('objet', ob, E0.svg) : ''), legend: [], foot: [...note, ...piedPerdus(o, E.perdus)], desc: (ob ? ob + ' : ' : '') + [...new Set([...dits.values()].map(d => d.mot))].slice(0, 20).join(', ') + '.'};
+        return {F, h: R.h, svg: R.svg + (E0 ? pc('objet', ob, E0.svg) : ''), legend: [], foot: [...note, ...piedPerdus(o, E.perdus, R.tus, horsVue(F, E))], desc: (ob ? ob + ' : ' : '') + [...new Set([...dits.values()].map(d => d.mot))].slice(0, 20).join(', ') + '.'};
     }
 
     /* ═════════ 🏅 5. Les records de la famille ═════════ */
@@ -7256,7 +7295,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
             fondA: D => murSvg(o, F, th, D) + (o.ombre === false ? '' : pc('ombre', i18n('L’ombre'), `<g clip-path="url(#${D.id}k)">${[[9, .13, 5], [4, .2, 3]].map(([w, a, d]) => `<path d="${pl.map(f => leger(f.rings, 4)).join('')}" fill="#140f05" fill-opacity="${a}" stroke="#140f05" stroke-opacity="${a}" stroke-width="${r1(w * u)}" stroke-linejoin="round" transform="translate(${r1(d * u)} ${r1(d * 1.7 * u)})"/>`).join('')}</g>`)),
             entre: () => (o.vis ? pl.map(f => pc('vis:' + f.cle, i18n('Les vis'), visDe(f, u))).join('') : '')});
         let svg = R.svg, h = R.h; if (o.actes) { const L = pl.filter(f => str(f.record.acte)).sort((x, y) => x.nom.localeCompare(y.nom, 'fr') || (x.cle < y.cle ? -1 : 1)), T = K.liste(L.map(f => `${f.nom}. ${f.texte} : ${str(f.record.acte, 200)}`), W - 8, Math.max(10.5, fs * .92), PETITE, W > 640 ? 2 : 1); h += 8; L.forEach((f, i) => { svg += pc('acte:' + f.cle, f.nom, T.lignes.filter(x => x.i === i).map(x => `<text x="${r1(4 + x.x)}" y="${r1(h + x.y)}" font-size="${r1(T.taille)}" ${fontAttrs({...PETITE, poids: x.suite ? 400 : 500})} fill="#2b2621">${esc(x.t)}</text>`).join('')); }); h += T.h; }
-        return {F, h, svg, legend: [], foot: piedPerdus(o, E.perdus), desc: i18n('{n} records.', {n: String(pl.length)}) + ' ' + pl.slice(0, 14).map(f => f.bulle).join(' ; ') + '.'};
+        return {F, h, svg, legend: [], foot: piedPerdus(o, E.perdus, R.tus, horsVue(F, E, e => str(e.r.chiffre) || str(e.r.titre))), desc: i18n('{n} records.', {n: String(pl.length)}) + ' ' + pl.slice(0, 14).map(f => f.bulle).join(' ; ') + '.'};
     }
 
     /* ═════════ ⚖️ 6. Mot contre mot ═════════ */
@@ -7267,19 +7306,19 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const th1 = allureDe(o, w, 'ecole', 'gras'), th2 = allureDe({...o, hab: o.hab2 || 'affiche', cFond: '', cVide: '', cTrait: '', ep: ''}, w, 'affiche', 'gras'), EA = surZones(F, actes, ''), EM = surZones(F, main, ''), {M} = actesDe(F, EA), V = new Map(), tous = [];
         F.zones.forEach(q => { const h = (EM.par.get(q.z) || []).map(x => x.r)[0], A = M.get(q), top = y => { if (!A) return ''; const D = dansPeriode(A, y, per); tous.push(...D); return compte(D, k)[0]?.[0] || ''; }; const a = h ? str(h.avant, 120) : top(y1), b = h ? str(h.apres, 120) : top(y2); if (h) tous.push({r: {[k]: a}, n: 1}, {r: {[k]: b}, n: 1}); if (a || b) V.set(q, {a, b}); });
         const c1 = couleurMots(spec, th1, tous, k), c2 = couleurMots(spec, th2, tous, k), n1 = str(o.nom1, 40) || an(y1), n2 = str(o.nom2, 40) || an(y2), change = [...V].filter(([, v]) => v.a && v.b && fold(v.a) !== fold(v.b)).sort((x, y) => (x[0].z.name < y[0].z.name ? -1 : 1)), dit = v => (v.a === v.b ? v.a : `${v.a || '…'} → ${v.b || '…'}`);
-        const formes = (th, c, g) => F.zones.map(q => { const v = V.get(q), f = formeDe(F, [q], {mot: ''}); if (v) { const m = v[g]; f.bulle = `${f.nom} : ${dit(v)}`; if (m) { f.mot = m; f.c = c(m); } } return f; }), foot = piedPerdus(o, [...EA.perdus, ...EM.perdus]), desc = i18n('{n} changements entre {a} et {b}.', {n: String(change.length), a: n1, b: n2}) + ' ' + change.slice(0, 14).map(([q, v]) => `${nomZ(q.z)} : ${dit(v)}`).join(' ; ');
+        const formes = (th, c, g) => F.zones.map(q => { const v = V.get(q), f = formeDe(F, [q], {mot: ''}); if (v) { const m = v[g]; f.bulle = `${f.nom} : ${dit(v)}`; if (m) { f.mot = m; f.c = c(m); f.poids = 1 + (M.get(q)?.length || 0); } } return f; }), foot = piedPerdus(o, [...EA.perdus, ...EM.perdus]), desc = i18n('{n} changements entre {a} et {b}.', {n: String(change.length), a: n1, b: n2}) + ' ' + change.slice(0, 14).map(([q, v]) => `${nomZ(q.z)} : ${dit(v)}`).join(' ; ');
         const defaut = {max: 56, min: 13, sens: 'droit', petits: F.fines ? 'trait' : 'petit', nomVide: true, sur: false};
         // la liste des changements, sous la carte
         const listeChange = (y, max) => { const L = change.slice(0, max); if (!L.length) return {svg: '', h: 0}; const t = Math.max(11, fs), T = K.liste(L.map(([q, v]) => `${nomZ(q.z)} : ${dit(v)}`), W - 8, t, PETITE); return {svg: pc('change', i18n('La liste des changements'), `<text x="4" y="${r1(y + t * 1.25)}" font-size="${r1(t * 1.12)}" ${fontAttrs({...PETITE, poids: 700})} fill="#2b2621">${esc(i18n(change.length > 1 ? '{n} changements' : '{n} changement', {n: String(change.length)}))}</text>`) + L.map(([q], i) => pc('change:' + q.cle, nomZ(q.z), T.lignes.filter(x => x.i === i).map(x => `<text x="${r1(4 + x.x)}" y="${r1(y + t * 1.7 + x.y)}" font-size="${r1(t)}" ${fontAttrs({...PETITE, poids: 500})} fill="#2b2621">${esc(x.t)}</text>`).join(''))).join(''), h: t * 1.9 + T.h}; };
         if (vue === 'barre') {
             const fo = F.zones.map(q => { const v = V.get(q), f = formeDe(F, [q], {mot: ''}); if (!v) return f; const diff = v.a && v.b && fold(v.a) !== fold(v.b), m = v.b || v.a; f.bulle = `${f.nom} : ${dit(v)}`; f.c = diff ? c1(m) : mix(c1(m), th1.vide, .72); const ink = encreSur(th1, f.c, o); f.mot = diff ? [{t: v.a, k: .6, barre: true, acc: true, c: mix(f.c, ink, .72)}, {t: v.b, k: 1}] : [{t: m, k: .8}]; f.texte = dit(v); return f; });
             const A = panneau(th1, `${n1} → ${n2}`, i18n(change.length > 1 ? 'Le mot d’avant est barré, celui d’après est dessous : {n} changements.' : 'Le mot d’avant est barré, celui d’après est dessous : {n} changement.', {n: String(change.length)}), W, .62), R = dessine(spec, F, th1, fo, {...defaut, max: 54, reserve: [A.boite]});
-            return {F, h: R.h, svg: R.svg + pc('annee', i18n('Les années'), A.svg), legend: [], foot, desc};
+            return {F, h: R.h, svg: R.svg + pc('annee', i18n('Les années'), A.svg), legend: [], foot: [...foot, ...piedPerdus(o, [], R.tus)], desc};
         }
         const ruban = (th, t, cote) => { const s = Math.max(15, 30 * th.u), lw = K.mesure(t, th.police).w * s + s * .9, x = cote ? F.W - lw - 9 * th.u : 9 * th.u, y = 9 * th.u; return {boite: [x, y, lw, s * 1.5], svg: `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(lw)}" height="${r1(s * 1.5)}" rx="${r1(6 * th.u)}" fill="${mix(th.fond, th.sombre ? '#000000' : '#ffffff', .5)}" fill-opacity=".92" stroke="${mix(th.fond, th.encre, .35)}"/><text x="${r1(x + lw / 2)}" y="${r1(y + s * 1.09)}" font-size="${r1(s)}" text-anchor="middle" ${fontAttrs(th.police)} fill="${th.encre}">${esc(t)}</text>`}; };
         if (vue === 'cote') {
             const A = ruban(th1, n1, 0), B = ruban(th2, n2, 0), R1 = dessine(spec, F, th1, formes(th1, c1, 'a'), {...defaut, max: 40, min: 11, suf: 'a', source: false, reserve: [A.boite]}), R2 = dessine(spec, F, th2, formes(th2, c2, 'b'), {...defaut, max: 40, min: 11, suf: 'b', qui: 'apres', role: {zone: 'apres', mot: 'motapres', nom: 'nomapres'}, reserve: [B.boite]}), x = nc > 1 ? w + e : 0, y = nc > 1 ? 0 : R1.h + e, h = Math.max(R1.h, y + R2.h) + 6, L = listeChange(h, Math.round(clamp(n0(o.nbChange, 12), 0, 60)));
-            return {h: h + L.h, svg: `<g>${R1.svg}${pc('annee:avant', n1, A.svg)}</g><g transform="translate(${r1(x)} ${r1(y)})">${R2.svg}${pc('annee:apres', n2, B.svg)}</g>${L.svg}`, legend: [], foot, desc};
+            if (F.fines) foot.push(...piedPerdus(o, [], R1.tus + R2.tus)); return {h: h + L.h, svg: `<g>${R1.svg}${pc('annee:avant', n1, A.svg)}</g><g transform="translate(${r1(x)} ${r1(y)})">${R2.svg}${pc('annee:apres', n2, B.svg)}</g>${L.svg}`, legend: [], foot, desc};
         }
         // le rideau : à gauche l'époque d'avant, à droite celle d'après
         const p = clamp(n0(o.rideau, 50), 0, 100), x = Math.round(W * p) / 100, id = idOf(spec, 'r'), A = ruban(th1, n1, 0), B = ruban(th2, n2, 1), u = th1.u, voitA = x > A.boite[2] + 26 * u, voitB = x < W - B.boite[2] - 26 * u, petit = W < 520;
@@ -7288,7 +7327,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         let svg = `<defs><clipPath id="${id}1"><rect x="0" y="0" width="${r1(x)}" height="${F.H}"/></clipPath><clipPath id="${id}2"><rect x="${r1(x)}" y="0" width="${r1(W - x)}" height="${F.H}"/></clipPath></defs>${R1.svg}${R2.svg}` + (voitA ? pc('annee:avant', n1, A.svg) : '') + (voitB ? pc('annee:apres', n2, B.svg) : '');
         if (p > 0 && p < 100) svg += pc('rideau', i18n('Le rideau'), `<rect x="${r1(x - 5 * u)}" y="0" width="${r1(10 * u)}" height="${F.H}" fill="#000000" fill-opacity=".16"/><rect x="${r1(x - 2.6 * Math.max(.7, u))}" y="0" width="${r1(5.2 * Math.max(.7, u))}" height="${F.H}" fill="#ffffff"/><circle cx="${r1(x + 1)}" cy="${r1(hy + 2.5)}" r="${r1(rk * 1.06)}" fill="#000000" fill-opacity=".2"/><circle cx="${r1(x)}" cy="${r1(hy)}" r="${r1(rk)}" fill="#ffffff" stroke="#22201c" stroke-width="1"/><path d="M${r1(x - rk * .28)} ${r1(hy - rk * .34)}L${r1(x - rk * .6)} ${r1(hy)}L${r1(x - rk * .28)} ${r1(hy + rk * .34)}M${r1(x + rk * .28)} ${r1(hy - rk * .34)}L${r1(x + rk * .6)} ${r1(hy)}L${r1(x + rk * .28)} ${r1(hy + rk * .34)}" fill="none" stroke="#22201c" stroke-width="${r1(rk * .13)}" stroke-linecap="round" stroke-linejoin="round"/>`);
         const S = attributionSvg(F, th2, 9 * Math.max(1, u * .95), K.textW(F.attribution) * 9 * Math.max(1, u * .95) * .92 < W * .62, F.H, {}), L = petit ? listeChange(S.h, 30) : {svg: '', h: 0};
-        return {F, h: S.h + L.h, svg: svg + S.svg + L.svg, legend: [], foot, desc};
+        if (F.fines) foot.push(...piedPerdus(o, [], (R1.tus || 0) + (R2.tus || 0))); return {F, h: S.h + L.h, svg: svg + S.svg + L.svg, legend: [], foot, desc};
     }
 
     /* ═════════ « Partir des données » ═════════
@@ -8605,7 +8644,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     function cardHtml(st) {
         if (!st.sel.length) return `<p class="h-rf-empty">👆 ${esc(T('Touche un morceau du dessin, ou choisis-le dans la liste : sa couleur, son texte, sa taille, sa place… tout se change.'))}</p>`;
         const n = st.sel.length, key = st.sel[0], p = piece(st, key) || {name: key, role: '', n: 1}, i = infoOf(st, key), c = curOf(st, st.all ? `${p.role}:*` : key), many = st.all || n > 1, id = ++uid, pct = v => Math.round(v * 100), fixed = FIXED.has(p.role), texts = i.texts || [], tv = Array.isArray(c.t) ? c.t : typeof c.t === 'string' ? [c.t] : [];
-        const txt = (s, j) => { const v = tv[j] ?? s; return `<label class="h-rf-row is-text"><span>${esc(texts.length > 1 ? T('Texte {n}', {n: j + 1}) : T('Texte'))}</span><textarea rows="${Math.min(5, String(v).split('\n').length)}" maxlength="600" data-rf-t="${j}">${esc(v)}</textarea></label>`; };
+        const txt = (s, j) => { const v = tv[j] ?? s; return `<label class="h-rf-row is-text"><span>${esc(texts.length > 1 ? T('Texte {n}', {n: j + 1}) : T('Texte'))}${i.same ? ` ×${i.same}` : ''}</span><textarea rows="${Math.min(5, String(v).split('\n').length)}" maxlength="600" data-rf-t="${j}">${esc(v)}</textarea></label>`; };
         const group = p.group || T('Les pareils'), mates = matesAll(st), hidden = !!c.h, changed = Object.keys((rdOf(st)?.m || {})[st.all ? `${p.role}:*` : key] || {}).length > 0;
         return `<header class="h-rf-head"><b>${esc(n > 1 ? T('{n} morceaux choisis', {n}) : p.name)}</b>${n === 1 && p.up ? `<button type="button" class="link-button" data-rf-up="${esc(p.up)}">↰ ${esc(piece(st, p.up)?.name || '')}</button>` : ''}<button type="button" class="icon-button small" data-rf-none title="${esc(T('Ne plus choisir'))}" aria-label="${esc(T('Ne plus choisir'))}">×</button></header>
             ${n === 1 && p.n > 1 ? `<fieldset class="h-rf-who"><legend>${esc(T('Ce que je change vaut pour'))}</legend>${radios('rfwho' + id, [['one', T('Ce morceau seulement')], ['all', T('Tous les pareils : {g} ({n})', {g: group.toLowerCase(), n: p.n})]], st.all ? 'all' : 'one')}</fieldset>` : ''}
@@ -8673,7 +8712,8 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         if (keep) card.querySelector(`[data-${keep[0].replace(/[A-Z]/g, x => '-' + x.toLowerCase())}="${keep[1]}"]`)?.focus({preventScroll: true});
     }
     function textPut(st) {
-        const key = st.sel[0], i = infoOf(st, key), n = (i.texts || []).length, c = curOf(st, key), old = Array.isArray(c.t) ? c.t : typeof c.t === 'string' ? [c.t] : [], t = Array.from({length: Math.min(12, n)}, (_, j) => old[j] ?? null);
+        const key = st.sel[0], i = infoOf(st, key); if (i.same) { const a = st.el.querySelector('[data-rf-t="0"]'); if (a) put(st, a.value === i.texts[0] ? {t: undefined, w: undefined} : {t: a.value, w: RC().markOf(i).w}); return; } // le même mot partout : réécrit partout
+        const n = (i.texts || []).length, c = curOf(st, key), old = Array.isArray(c.t) ? c.t : typeof c.t === 'string' ? [c.t] : [], t = Array.from({length: Math.min(12, n)}, (_, j) => old[j] ?? null);
         st.el.querySelectorAll('[data-rf-t]').forEach(a => { const j = Number(a.dataset.rfT); t[j] = a.value === i.texts[j] ? null : a.value; });
         put(st, t.some(x => x !== null) ? {t, w: RC().markOf(i).w} : {t: undefined, w: undefined});
     }
@@ -8755,8 +8795,8 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     /** 📐 une page : un bloc par morceau, à sa place */
     async function toPage(svg, name) {
         const Kit = ext.layoutKit, L = RC().explode(svg, 160), vb = String((svg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 900 600').split(/[\s,]+/).map(Number), W = vb[2] || 900, H = vb[3] || 600, doc = Kit.themeDoc((Kit.THEMES || [])[0], ''); doc.title = name;
-        const k = Math.min(170 / W, 230 / H), x0 = (210 - W * k) / 2, y0 = 28, b64 = s => btoa(unescape(encodeURIComponent(s)));
-        const items = [Kit.textItem({x: x0, y: 12, w: Math.max(60, W * k), h: 12, html: `<p data-ps="ps-title">${esc(name)}</p>`, name: T('Titre')}), ...L.filter(x => x.key !== 'titre').map(x => Kit.shapeItem('frame', {x: x0 + (x.box.x - vb[0]) * k, y: y0 + (x.box.y - vb[1]) * k, w: Math.max(.5, x.box.w * k), h: Math.max(.5, x.box.h * k), src: 'data:image/svg+xml;base64,' + b64(x.svg), srcName: x.name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: x.name.slice(0, 60)}))];
+        const k = Math.min(170 / W, 220 / H), x0 = (210 - W * k) / 2, y0 = 42, b64 = s => btoa(unescape(encodeURIComponent(s)));
+        const items = [Kit.textItem({x: x0, y: 20, w: Math.max(60, W * k), h: 20, html: `<p data-ps="ps-title">${esc(name)}</p>`, name: T('Titre')}), ...L.filter(x => x.key !== 'titre').map(x => Kit.shapeItem('frame', {x: x0 + (x.box.x - vb[0]) * k, y: y0 + (x.box.y - vb[1]) * k, w: Math.max(.5, x.box.w * k), h: Math.max(.5, x.box.h * k), src: 'data:image/svg+xml;base64,' + b64(x.svg), srcName: x.name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: x.name.slice(0, 60)}))];
         doc.pages = [{id: Kit.nid ? Kit.nid('p') : 'p1', master: doc.masters?.[0]?.id || 'A', items}]; await Kit.openEditor({id: 0, name, doc});
     }
     function keepModel(st, btn) {
@@ -8819,14 +8859,14 @@ const image = (k, x = {}) => ({href: RC.svgHref(IM[k].svg), ...x});
 const EXEMPLES = {
     ice: P => ({dit: 'Voilà : le ciel du soir, une baleine à la place des poissons, un titre réécrit.', m: {
         titre: P.texte('titre', 'Ce que je sais… et ce qui m’attend dessous', {f: 'Georgia', ts: 1.35, tc: '#4a2540'}),
-        'fond~2': {c: '#f0906c'}, astre: {img: image('soleil', {fit: 'contain'}), dx: -34, dy: 92, s: 1.12}, montagnes: {c: '#b98aa6'}, mer: {c: '#2a8296'},
+        [P.cle('Le ciel')]: {c: '#f0906c'}, astre: {img: image('soleil', {fit: 'contain'}), dx: -34, dy: 92, s: 1.12}, montagnes: {c: '#b98aa6'}, mer: {c: '#2a8296'},
         poissons: {img: image('baleine', {fit: 'contain'}), s: 3.15, dx: -66, dy: -16}, 'total:connus': {tc: '#4a2540', f: 'Georgia', ts: 1.1}, 'total:trouver': {f: 'Georgia', ts: 1.1},
         ...Object.fromEntries(P.role('etiquette').filter(p => p.key.includes('connu')).map(p => [p.key, {tc: '#4a2540', c: '#4a2540'}]))}}),
     map: P => { const C = {'#3c828a': '#2f5d73', '#d0614a': '#dd7551', '#edbf64': '#f0c36d', '#82628f': '#5d8f7c'}; return {dit: 'Voilà : d’autres couleurs, une mer bleue, le Limousin devient un paysage, et deux textes réécrits.', m: {
-        titre: P.texte('titre', 'Ce qu’on ramène de chez les cousins', {f: 'Georgia', ts: 1.35, tc: '#24465a'}), 'fond~2': {c: '#cfe4ea'}, voisins: {c: '#eee9dc'}, legende: {h: 1}, source: {op: .6},
-        ...Object.fromEntries(P.role('zone').map(p => [p.key, {c: C[p.color] || p.color}])), 'zone:74': {img: image('paysage', {shape: 'piece'})}, 'mot:74': P.texte('mot:74', ['Chez', 'nous !'], {f: 'Georgia', dy: 39, dx: 3, ts: .74, tc: '#ffffff'}), 'vignette:*': {c: '#f6fafb'}}}; },
+        titre: P.texte('titre', 'Ce qu’on ramène de chez les cousins', {f: 'Georgia', ts: 1.35, tc: '#24465a'}), [P.cle('Le fond de la carte')]: {c: '#cfe4ea'}, voisins: {c: '#eee9dc'}, legende: {h: 1}, source: {op: .6},
+        ...Object.fromEntries(P.role('zone').map(p => [p.key, {c: C[p.color] || p.color}])), 'zone:74': {img: image('paysage', {shape: 'piece'})}, 'mot:74': P.texte('mot:74', ['Chez', 'moi'], {f: 'Georgia', dy: 35, dx: 4, tc: '#ffffff'}), 'vignette:*': {c: '#f6fafb'}}}; },
     bars: P => ({dit: 'Voilà : les barres sont devenues un village, et le clocher monte avec le nombre.', m: {
-        fond: {c: '#fdf6e7'}, titre: P.texte('titre', 'Où sont nés les MAZAUD', {f: 'Georgia', ts: 1.6, tc: D}), 't:*': {ts: 1.35, tc: D, b: 1}, 'f:*': {op: .3}, 'f:line': {c: '#6f9a5b', st: '#6f9a5b', sw: 7, op: 1},
+        [P.cle('Le fond de la page', 'Le fond')]: {c: '#fdf6e7'}, titre: P.texte('titre', 'Où sont nés les MAZAUD', {f: 'Georgia', ts: 1.6, tc: D}), 't:*': {ts: 1.35, tc: D, b: 1}, 'f:*': {op: .3}, 'f:line': {c: '#6f9a5b', st: '#6f9a5b', sw: 7, op: 1},
         ...Object.fromEntries([['treignac', 'clocher'], ['chamberet', 'maison'], ['eymoutiers', 'maisonnette'], ['tulle', 'grange']].map(([v, k]) => [`a:${v}`, P.image(`a:${v}`, image(k, {fit: 'fill'}))]))}}),
     fan: P => { const C = {'#4e79a7': D, '#59a14f': '#2a8f83', '#f28e2b': '#e9c46a', '#e15759': '#d9603f'}, un = P.L.find(p => p.key.startsWith('a:sosa-1-') || p.key === 'a:sosa-1') || {}, nom = P.L.find(p => p.role === 't' && p.name === 'Louise MAZAUD') || {}, lieu = P.L[P.L.indexOf(nom) + 1] || {}; return {dit: 'Voilà : quatre couleurs pour quatre villages, le portrait de Louise au centre, un titre réécrit.', m: {
         titre: P.texte('titre', 'Quatre villages dans mes veines', {f: 'Georgia', ts: 1.7, tc: D, dy: 26}), 'a:*': {sw: 2.4}, 't:*': {f: 'Georgia'},
@@ -8835,7 +8875,7 @@ const EXEMPLES = {
 };
 function exemple(t) {
     const nu = {...t.spec, o: {...t.spec.o}}; delete nu.o.rd; const Q = R.marked(() => R.svg(nu, 900)), L = RC.pieces(Q.raw, K[nu.kind].pieces || {}, {tout: true}), par = k => L.find(p => p.key === k) || {texts: [], name: ''};
-    const P = {L, role: r => L.filter(p => p.role === r), texte: (k, s, x = {}) => ({t: s, w: RC.markOf(par(k)).w, ...x}), image: (k, img, x = {}) => ({img, iw: RC.markOf(par(k)).iw, ...x})}, e = EXEMPLES[t.k](P);
+    const P = {L, role: r => L.filter(p => p.role === r), cle: (...noms) => (L.find(p => noms.includes(p.name)) || {key: 'fond'}).key, texte: (k, s, x = {}) => ({t: s, w: RC.markOf(par(k)).w, ...x}), image: (k, img, x = {}) => ({img, iw: RC.markOf(par(k)).iw, ...x})}, e = EXEMPLES[t.k](P);
     return {dit: e.dit, rd: RC.clean({v: 1, W: 900, m: e.m})};
 }
 
@@ -8890,11 +8930,11 @@ function leveRideau(anime = false) {
     const a = $('#stage').getBoundingClientRect(), b = svg.getBoundingClientRect(), cs = $('#stage'); Object.assign(rideau.style, {left: `${b.left - a.left - cs.clientLeft}px`, top: `${b.top - a.top - cs.clientTop}px`, width: `${b.width}px`, height: `${b.height}px`});
     $('.a', rideau).innerHTML = prefixe(st.m.raw, 'av-'); $('.b', rideau).innerHTML = prefixe(R.svg(cur.spec, W(cur)), 'ap-'); $('#b-av').setAttribute('aria-pressed', 'true');
 }
-$('#b-av').addEventListener('click', () => { if (rideau) return ferme(); if (!cur.spec.o.rd) return dire('Rien n’est encore refait : change un morceau, ou prends « ✨ Un exemple tout fait ».'); leveRideau(true); });
+$('#b-av').addEventListener('click', () => { if (rideau) return ferme(); if (!cur.spec.o.rd) return dire('Rien n’est encore refait : change un morceau, ou prends « ✨ Un exemple tout fait ».'); leveRideau(true); });
 
 /* ── ⭐ mes modèles ── */
 M.onModels = () => { const b = $('#models'); b.hidden = !M.models.length; b.innerHTML = `<b>⭐ Mes modèles :</b> ${M.models.map((m, i) => `<button type="button" class="button small" data-m="${i}">${esc(m.n)}</button>`).join('')}<small class="mut">Touche un modèle pour l’essayer sur ce dessin.</small>`; };
-$('#models').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = M.models[b.dataset.m]; if (!m.rd) return dire('Ce modèle est vide : il ne garde que ce qui vaut pour tous les morceaux pareils, le titre, la légende et le fond.'); const rd = RC.clean({v: 1, W: cur.spec.o.rd?.W || m.rd.W, m: {...(cur.spec.o.rd?.m || {}), ...m.rd.m}}); poseDit(cur, rd, `Le modèle « ${m.n} » est posé.`); });
+$('#models').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = M.models[b.dataset.m]; if (!m.rd) return dire('Ce modèle est vide : il ne garde que ce qui vaut pour tous les morceaux pareils, le titre, la légende et le fond.'); const rd = RC.clean({v: 1, W: cur.spec.o.rd?.W || m.rd.W, m: {...(cur.spec.o.rd?.m || {}), ...m.rd.m}}); poseDit(cur, rd, `Le modèle « ${m.n} » est posé.`); });
 
 /* ── ⚙️ les portes, avec les mêmes mots que dans l'app ── */
 let portesFaites = false;
@@ -8904,7 +8944,7 @@ function portes() {
 }
 $('#doors').addEventListener('click', e => {
     const k = e.target.closest('[data-d]')?.dataset.d; if (!k) return; const st = RF.stateOf(cur.prev);
-    if (k === 'modele') { const b = $('[data-rf-model]', cur.pane); return b ? b.click() : dire('Refais d’abord quelque chose en haut, ou prends « ✨ Un exemple tout fait » : il y aura alors un dessin à garder.'); }
+    if (k === 'modele') { const b = $('[data-rf-model]', cur.pane); return b ? b.click() : dire('Refais d’abord quelque chose en haut, ou prends « ✨ Un exemple tout fait » : il y aura alors un dessin à garder.'); }
     if (k === 'piece' && st.sel.length !== 1) { const p = st.m.pieces.find(x => x.key === cur.type) || st.m.pieces.find(x => x.key.startsWith(cur.type)) || st.m.pieces.find(x => x.role !== 'fond'); RF.choose(cur.prev, [p.key]); }
     $(`[data-rf-door="${k}"]`, cur.pane)?.click();
 });
@@ -8914,7 +8954,7 @@ const bars = TOUS.find(t => t.k === 'bars'); let N = NOMBRES.map(([l, v]) => ({l
 $('#nt').innerHTML = '<div class="hd"><span>Village</span><span></span><span>Naissances</span></div>' + N.map((r, i) => `<div data-l="${i}"><input type="checkbox" checked id="n-on-${i}" aria-label="Montrer ${esc(r.l)}"><b>${esc(r.l)}</b><span class="st"><button type="button" data-p="-1" aria-label="Moins">−</button><input type="number" inputmode="numeric" min="0" max="200" value="${r.v}" id="n-${i}" aria-label="Naissances à ${esc(r.l)}"><button type="button" data-p="1" aria-label="Plus">+</button></span></div>`).join('');
 const champs = () => N.forEach((r, i) => { const d = $(`[data-l="${i}"]`); d.classList.toggle('off', !r.on); $('[type=checkbox]', d).checked = r.on; const n = $('[type=number]', d); if (document.activeElement !== n || Number(n.value) !== r.v) n.value = r.v; });
 function vue(anime = true) {
-    cancelAnimationFrame(tour); modele = modele || exemple(bars).rd; const sien = bars.spec.o.rd, but = Object.fromEntries(N.filter(r => r.on).map(r => [r.l, r.v])), de = vus || but, t0 = performance.now(); $('#view-say').textContent = sien ? 'Ce sont tes barres, comme tu les as refaites en haut.' : 'Ici, l’exemple tout fait. Refais « 📊 Des barres » en haut, et ce sont les tiennes qui viendront ici.';
+    cancelAnimationFrame(tour); modele = modele || exemple(bars).rd; const sien = bars.spec.o.rd, but = Object.fromEntries(N.filter(r => r.on).map(r => [r.l, r.v])), de = vus || but, t0 = performance.now(); $('#view-say').textContent = sien ? 'Ce sont tes barres, comme tu les as refaites en haut.' : 'Ici, l’exemple tout fait. Refais « 📊 Des barres » en haut, et ce sont les tiennes qui viendront ici.';
     const pas = () => { const k = !anime || calme.matches ? 1 : Math.min(1, (performance.now() - t0) / 550), f = 1 - (1 - k) ** 3, val = {}; N.filter(r => r.on).forEach(r => { val[r.l] = (de[r.l] ?? 0) + (r.v - (de[r.l] ?? 0)) * f; }); vus = val;
         $('#view').innerHTML = prefixe(R.svg({...bars.spec, rows: Object.entries(val).map(([label, v]) => ({label, s0: Math.round(v)})), o: {...bars.spec.o, rd: sien || modele}}, W(bars)), 'v-'); if (k < 1) tour = requestAnimationFrame(pas); }; pas();
 }

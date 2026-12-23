@@ -693,7 +693,7 @@ function succ_insert(PDO $to, string $table, array $row, array $set = [], bool $
  * Renvoie ['map' => [ancien n° de fiche => nouveau], 'case_id' => n° du dossier posé, 'similar' => [[nouveau, existant]]].
  */
 function succ_bundle_import(PDO $to, array $b, string $mediaTo, ?callable $mediaRead = null, array $opts = []): array
-{
+{ // $opts['files'] (ArrayObject) : les fichiers posés, à retirer par l'appelant si la suite échoue
     $pmap = []; $fmap = []; $emap = []; $plmap = []; $tmap = []; $smap = []; $mmap = [];
     // fiches qui ressemblent à des fiches déjà là (jamais fusionnées seules)
     $existing = [];
@@ -729,20 +729,25 @@ function succ_bundle_import(PDO $to, array $b, string $mediaTo, ?callable $media
         if (!isset($fmap[(int) $fc['family_id']], $pmap[(int) $fc['child_id']])) { continue; }
         succ_insert($to, 'family_children', $fc, ['family_id' => $fmap[(int) $fc['family_id']], 'child_id' => $pmap[(int) $fc['child_id']]]);
     }
+    require_once __DIR__ . '/fichier_recu.php';
+    $newMedia = [];
     foreach ($b['media'] ?? [] as $m) {
-        $set = [];
+        $set = []; $here = 0;
         foreach (['filename', 'thumbnail'] as $col) {
             $fn = (string) ($m[$col] ?? ''); if ($fn === '' || str_contains($fn, '..') || preg_match('#^[a-z]+://#i', $fn)) { continue; }
             if (str_contains($fn, "\0") || str_contains($fn, '\\') || preg_match('#(^|/)\.#', $fn) || (function_exists('media_import_name_ok') && !media_import_name_ok($fn))) { continue; } // 🔒 jamais « .php », « .svg », « .js », fichier caché
             $data = $mediaRead ? $mediaRead($fn) : null;
             if ($data === null) { continue; }
+            if ($col === 'filename' && ($opts['how'] ?? '') === 'import' && ($here = succ_media_here($to, $mediaTo, $fn, (string) ($m['title'] ?? ''), $data))) { break; }
             $dest = $fn; $i = 1;
             while (is_file($mediaTo . '/' . $dest)) { $dest = preg_replace('#(^|/)([^/]+)$#', '$1succ' . $i++ . '-$2', $fn); }
             $dir = dirname($mediaTo . '/' . $dest);
             if (!is_dir($dir)) { @mkdir($dir, 0775, true); }
-            if (@file_put_contents($mediaTo . '/' . $dest, $data) !== false) { $set[$col] = $dest; }
+            if ($data !== '' && !file_replace_bytes($mediaTo . '/' . $dest, $data)) { throw new RuntimeException(i18n_t('Enregistrement impossible (disque plein ?).')); }
+            if ($data !== '') { $set[$col] = $dest; if (($opts['files'] ?? null) instanceof ArrayObject) { $opts['files'][] = $mediaTo . '/' . $dest; } }
         }
-        $mmap[(int) $m['id']] = succ_insert($to, 'media', $m, $set);
+        $mmap[(int) $m['id']] = $here ?: succ_insert($to, 'media', $m, $set);
+        if (!$here) { $newMedia[] = $mmap[(int) $m['id']]; }
     }
     foreach ($b['events'] ?? [] as $e) {
         $pid = $e['person_id'] ? ($pmap[(int) $e['person_id']] ?? null) : null; $fid = $e['family_id'] ? ($fmap[(int) $e['family_id']] ?? null) : null;
@@ -773,6 +778,7 @@ function succ_bundle_import(PDO $to, array $b, string $mediaTo, ?callable $media
         $notary = (int) ($c['notary_person_id'] ?? 0);
         $options = json_decode((string) ($c['options_json'] ?? '{}'), true); if (!is_array($options)) { $options = []; }
         $options['similar'] = array_map(static fn($x) => [$x[0], $x[1]], $similar);
+        unset($options['import_media']); if (($opts['how'] ?? '') === 'import' && $newMedia) { $options['import_media'] = $newMedia; } // ce que ↶ devra retirer
         $set = ['deceased_id' => $pmap[(int) $c['deceased_id']] ?? null, 'notary_person_id' => $notary ? ($pmap[$notary] ?? null) : null,
             'notary_text' => $notary && !isset($pmap[$notary]) ? ((string) ($opts['notary_name'] ?? '') ?: (string) ($c['notary_text'] ?? '')) : (string) ($c['notary_text'] ?? ''),
             'death_place_id' => null, 'overrides_json' => json_encode($ov2 ?: new stdClass(), JSON_UNESCAPED_UNICODE), 'snapshot_json' => is_array($snap) ? json_encode($snap, JSON_UNESCAPED_UNICODE) : '',
@@ -889,10 +895,11 @@ function succ_move(PDO $pdo, array $d): array
     $line = 'Déplacé de ' . succ_gname($here) . ' vers ' . succ_gname($to) . ' le ' . succ_fr_date();
     $target->beginTransaction();
     try {
-        $res = succ_bundle_import($target, $bundle, succ_media_dir_of($to), succ_media_reader(MEDIA_DIR), ['how' => 'move', 'notary_name' => (string) ($c['notary_person_id'] ? succ_person_name($pdo, (int) $c['notary_person_id']) : '')]);
+        $files = new ArrayObject();
+        $res = succ_bundle_import($target, $bundle, succ_media_dir_of($to), succ_media_reader(MEDIA_DIR), ['how' => 'move', 'files' => $files, 'notary_name' => (string) ($c['notary_person_id'] ? succ_person_name($pdo, (int) $c['notary_person_id']) : '')]);
         succ_journal($target, $res['case_id'], 'archive', $line);
         $target->commit();
-    } catch (Throwable $e) { if ($target->inTransaction()) { $target->rollBack(); } throw $e; }
+    } catch (Throwable $e) { if ($target->inTransaction()) { $target->rollBack(); } foreach ($files as $f) { @unlink($f); } throw $e; }
     $target = null;
     succ_case_leave($pdo, $caseId, $line, $rm['remove']);
     if (function_exists('log_change')) { log_change($pdo, 'succ_case', $caseId, 'update', 'Dossier de succession déplacé : ' . $c['title'] . ' → ' . succ_gname($to)); }
@@ -1120,28 +1127,50 @@ function succ_reimport(PDO $pdo, array $d): array
     $to = (string) ($d['to'] ?? succ_gid());
     $gs = succ_genealogies(); if (!isset($gs[$to])) { throw new LcndaBadInput('Généalogie introuvable.'); }
     [$b, $zip] = succ_archive_read($path);
-    $reader = static function (string $fn) use ($zip): ?string { $v = $zip->getFromName('medias/' . $fn); return is_string($v) ? $v : null; };
+    $damaged = []; $files = new ArrayObject();
+    $reader = static function (string $fn) use ($zip, &$damaged): ?string {
+        $i = $zip->locateName('medias/' . $fn); if ($i === false) { return null; }
+        $v = $zip->getFromIndex($i); if (zip_entry_damaged($zip, $i, is_string($v) ? hash('crc32b', $v) : '')) { $damaged[$fn] = $fn; }
+        return is_string($v) ? $v : null;
+    };
     $here = $to === succ_gid();
     $target = $here ? $pdo : succ_open_rw($to);
     if (!$here) { $target->beginTransaction(); }
     try {
-        $res = succ_bundle_import($target, $b, succ_media_dir_of($to), $reader, ['how' => 'import', 'state' => 'clos']);
+        $res = succ_bundle_import($target, $b, succ_media_dir_of($to), $reader, ['how' => 'import', 'state' => 'clos', 'files' => $files]);
         succ_journal($target, $res['case_id'], 'archive', 'Réimporté depuis le fichier ' . preg_replace('/^\d{8}-\d{6}-/', '', basename($path)) . ($res['similar'] ? ' ; ' . count($res['similar']) . ' fiche(s) à comparer' : ''));
         if (!$here) { $target->commit(); }
-    } catch (Throwable $e) { if (!$here && $target->inTransaction()) { $target->rollBack(); } $zip->close(); throw $e; }
+    } catch (Throwable $e) { if (!$here && $target->inTransaction()) { $target->rollBack(); } $zip->close(); foreach ($files as $f) { @unlink($f); } throw $e; }
     $zip->close();
-    return ['case_id' => $res['case_id'], 'to' => $to, 'here' => $here, 'persons' => count($res['map']), 'similar' => array_map(static fn($x) => ['id' => $x[0], 'other_id' => $x[1], 'name' => $x[2]], $res['similar'])];
+    return ['warnings' => $damaged ? [zip_damaged_message(array_values($damaged))] : [], 'case_id' => $res['case_id'], 'to' => $to, 'here' => $here, 'persons' => count($res['map']), 'similar' => array_map(static fn($x) => ['id' => $x[0], 'other_id' => $x[1], 'name' => $x[2]], $res['similar'])];
 }
-/** ↶ Annuler un réimport (ici) : le dossier et les fiches qu'il a posées sont retirés */
+/** la photo d'une archive est-elle encore ici, la même (archiver un dossier laisse ses photos dans les Médias) ? Son numéro, sinon 0 */
+function succ_media_here(PDO $to, string $dir, string $fn, string $title, string $data): int
+{
+    $p = $dir . '/' . $fn;
+    if (!is_file($p) || filesize($p) !== strlen($data) || hash_file('sha256', $p) !== hash('sha256', $data)) { return 0; }
+    $s = $to->prepare("SELECT id FROM media WHERE filename=? AND COALESCE(title,'')=? ORDER BY id LIMIT 1"); $s->execute([$fn, $title]);
+    return (int) $s->fetchColumn();
+}
+/** ↶ Annuler un réimport (ici) : le dossier, les fiches et les photos qu'il a posés sont retirés (pas une photo qui sert ailleurs depuis) */
 function succ_reimport_undo(PDO $pdo, array $d): array
 {
-    $caseId = safe_int($d['case_id'] ?? 0); succ_row($pdo, $caseId);
+    $caseId = safe_int($d['case_id'] ?? 0); $c = succ_row($pdo, $caseId);
     $s = $pdo->prepare("SELECT person_id FROM succ_case_persons WHERE case_id=? AND how IN ('import','open')"); $s->execute([$caseId]);
     $ids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN));
     $other = []; foreach (succ_select_in($pdo, 'succ_case_persons', 'person_id', $ids, ' AND case_id<>' . $caseId . ' AND deleted_at IS NULL') as $r) { $other[(int) $r['person_id']] = true; }
     $pdo->prepare('UPDATE succ_cases SET deleted_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$caseId]);
     $pdo->prepare('DELETE FROM succ_case_persons WHERE case_id=?')->execute([$caseId]);
     succ_remove_persons($pdo, array_values(array_filter($ids, static fn($x) => !isset($other[$x]))));
+    $o = json_decode((string) ($c['options_json'] ?? ''), true); $media = array_map('intval', is_array($o['import_media'] ?? null) ? $o['import_media'] : []);
+    if ($media) {
+        require_once __DIR__ . '/media_sert_ailleurs.php';
+        $used = media_sert_ailleurs($pdo, $media, ['succ_pieces', 'courriers']); // ces deux-là : seulement celles d'un autre dossier
+        foreach (array_merge(succ_select_in($pdo, 'succ_pieces', 'media_id', $media, ' AND case_id<>' . $caseId), succ_select_in($pdo, 'courriers', 'media_id', $media, ' AND COALESCE(succ_case_id,0)<>' . $caseId)) as $x) { $used[(int) $x['media_id']] = true; }
+        $gone = array_values(array_diff($media, array_keys($used))); $files = [];
+        foreach (succ_select_in($pdo, 'media', 'id', $gone) as $m) { $files[] = (string) $m['filename']; $files[] = (string) $m['thumbnail']; $pdo->prepare('DELETE FROM media WHERE id=?')->execute([(int) $m['id']]); }
+        media_fichiers_effacer($pdo, $files);
+    }
     return ['ok' => true];
 }
 /** l'avancement calculé par le navigateur (heritage-successoral-core.js, progress) : gardé pour la vue d'ensemble */

@@ -399,8 +399,8 @@
     }
     function jmoLinks(ref) {
         const u = unitLong(ref.kind, ref.n).replace('ᵉʳ', 'er').replace('ᵉ', 'e');
-        const q = `https://www.google.com/search?q=${encodeURIComponent(`"${u}" journal des marches et opérations site:memoiredeshommes.sga.defense.gouv.fr`)}`;
-        return `${link(q, T('📖 Trouver son journal de marche (JMO) ↗'))} · ${link('https://www.memoiredeshommes.sga.defense.gouv.fr/', T('Mémoire des hommes ↗'))}`;
+        const q = `https://www.google.com/search?q=${encodeURIComponent(`"${u}" journal des marches et opérations site:memoiredeshommes.defense.gouv.fr`)}`;
+        return `${link(q, T('📖 Trouver son journal de marche (JMO) ↗'))} · ${link('https://www.memoiredeshommes.defense.gouv.fr/', T('Mémoire des hommes ↗'))}`;
     }
     // 🗺️
     function frontHtml(life, R) {

@@ -14,6 +14,7 @@
     const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
     const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
     const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || '') ? String(v).toLowerCase() : d);
+    const r6 = v => Math.round(v * 1e6) / 1e6, clone = o => JSON.parse(JSON.stringify(o));
 
     /* ═════════ 1 · 2 couleurs : courbes, balance des blancs, teinte, exposition ═════════ */
     const CHANNELS = ['l', 'r', 'g', 'b'];
@@ -136,7 +137,8 @@
     function trackAt(track, t) {
         if (!track?.length) return null; if (t <= track[0].t) return track[0]; const L = track.at(-1); if (t >= L.t) return L;
         let i = 1; while (track[i].t < t) i++; const a = track[i - 1], b = track[i], f = (t - a.t) / ((b.t - a.t) || 1);
-        return {t, fx: a.fx + (b.fx - a.fx) * f, fy: a.fy + (b.fy - a.fy) * f};
+        const o = {t, fx: a.fx + (b.fx - a.fx) * f, fy: a.fy + (b.fy - a.fy) * f};
+        if (a.w && b.w) { o.w = a.w + (b.w - a.w) * f; o.h = a.h + (b.h - a.h) * f; } return o; // un visage qui s'approche grandit
     }
     /** une main levée trop dense → au plus n points (garde un point sur k, et le dernier) */
     function simplify(pts, n = 60) { if (pts.length <= n) return pts; const k = pts.length / n, out = []; for (let i = 0; i < n; i++) out.push(pts[Math.floor(i * k)]); return out; }
@@ -145,13 +147,66 @@
         if (!isObj(f)) return null;
         const boxes = (Array.isArray(f.boxes) ? f.boxes : []).filter(isObj).slice(0, 40).map((b, i) => {
             const o = {id: String(b.id || `f${i}`).replace(/[^\w-]/g, '').slice(0, 12) || `f${i}`, x: clamp(num(b.x, 40), -20, 120), y: clamp(num(b.y, 30), -20, 120), w: clamp(num(b.w, 20), 1, 100), h: clamp(num(b.h, 25), 1, 100)};
-            const tr = (Array.isArray(b.track) ? b.track : []).filter(p => isObj(p) && Number.isFinite(Number(p.t))).slice(0, 4000).map(p => ({t: Number(p.t), fx: clamp(num(p.fx, 0.5), 0, 1), fy: clamp(num(p.fy, 0.5), 0, 1)})); if (tr.length) o.track = tr; return o;
+            const tr = (Array.isArray(b.track) ? b.track : []).filter(p => isObj(p) && Number.isFinite(Number(p.t))).slice(0, FACE_PTS).map(p => ({t: Number(p.t), fx: clamp(num(p.fx, 0.5), 0, 1), fy: clamp(num(p.fy, 0.5), 0, 1), ...(num(p.w, 0) > 0 && num(p.h, 0) > 0 ? {w: clamp(num(p.w, 10), 0.5, 100), h: clamp(num(p.h, 10), 0.5, 100)} : {})})); if (tr.length) o.track = tr;
+            if (b.a != null && Number.isFinite(Number(b.a))) o.a = Number(b.a); if (b.z != null && Number.isFinite(Number(b.z))) o.z = Number(b.z); // vu seulement de a à z (temps de la source)
+            if (b.src === 'auto') o.src = 'auto'; return o;
         });
         if (!boxes.length) return null;
         return {on: f.on !== false, boxes, amt: clamp(num(f.amt, 18), 2, 60), pixel: !!f.pixel};
     }
-    /** la case d'un visage au temps local : elle suit son point si elle a été suivie */
-    function faceAt(b, local) { const p = b.track?.length ? trackAt(b.track, local) : null, p0 = b.track?.[0]; if (!p) return {x: b.x, y: b.y, w: b.w, h: b.h}; return {x: b.x + (p.fx - p0.fx) * 100, y: b.y + (p.fy - p0.fy) * 100, w: b.w, h: b.h}; }
+    /** la case d'un visage au temps local : elle suit son point (et sa taille) si elle a été suivie ; null : ce visage n'est pas à l'image à ce moment-là */
+    function faceAt(b, local) {
+        if ((b.a != null && local < b.a - 1e-6) || (b.z != null && local > b.z + 1e-6)) return null;
+        const p = b.track?.length ? trackAt(b.track, local) : null, p0 = b.track?.[0]; if (!p) return {x: b.x, y: b.y, w: b.w, h: b.h};
+        if (!p.w || !p0.w) return {x: b.x + (p.fx - p0.fx) * 100, y: b.y + (p.fy - p0.fy) * 100, w: b.w, h: b.h};
+        const w = b.w * p.w / p0.w, h = b.h * p.h / p0.h; return {x: b.x + b.w / 2 + (p.fx - p0.fx) * 100 - w / 2, y: b.y + b.h / 2 + (p.fy - p0.fy) * 100 - h / 2, w, h};
+    }
+    const FACE_PTS = 4000, FACE_MAX = 40; // positions par visage, visages par morceau
+    /** les moments à regarder d'un morceau : un tous les « step » secondes, au plus FACE_PTS (le pas s'allonge pour un très long morceau) → {times, step} */
+    function faceTimes(from, to, step = 0.5) {
+        const L = Math.max(0.01, to - from), st = Math.max(step, L / (FACE_PTS - 2)), n = Math.max(1, Math.ceil(L / st - 1e-9)), times = [];
+        for (let i = 0; i <= n; i++) times.push(Math.round(Math.min(to - 0.02, from + i * st) * 1000) / 1000); return {times: [...new Set(times)], step: st};
+    }
+    /** toute la vidéo, image après image : on rend la main entre deux (breathe), on s'arrête quand on veut (stopped) ; ce qui est déjà trouvé reste */
+    async function scanFaces(times, grab, detect, {onStep = null, stopped = null, breathe = null} = {}) {
+        const frames = [];
+        for (let i = 0; i < times.length; i++) {
+            if (stopped?.()) return {frames, stopped: true};
+            const img = await grab(times[i]); if (stopped?.()) return {frames, stopped: true};
+            const r = await detect(img) || {}; frames.push({t: times[i], boxes: r.boxes || [], how: r.how || ''});
+            onStep?.((i + 1) / times.length, frames); await breathe?.();
+        }
+        return {frames, stopped: false};
+    }
+    /** les cases trouvées image par image → un visage = une case qui avance : la plus proche (là où il allait), de taille voisine ; un visage perdu
+     *  pendant moins de « gap » secondes reste suivi (entre deux images, la place est interpolée). a / z : l'image regardée d'avant et celle d'après,
+     *  pour qu'il ne se voie pas entre deux ; sans borne au début et à la fin du morceau. Le plus présent d'abord. */
+    function faceLink(frames, {gap = 2} = {}) {
+        const open = [], done = [], C = b => [b.x + b.w / 2, b.y + b.h / 2];
+        frames.forEach((fr, i) => {
+            for (let k = open.length - 1; k >= 0; k--) if (fr.t - open[k].p.at(-1).t > gap + 1e-9) done.push(...open.splice(k, 1));
+            const pairs = [];
+            open.forEach((tr, k) => { const L = tr.p.at(-1), M = tr.p.at(-2), dt = fr.t - L.t, vx = M ? (L.cx - M.cx) / Math.max(1e-6, L.t - M.t) : 0, vy = M ? (L.cy - M.cy) / Math.max(1e-6, L.t - M.t) : 0, px = L.cx + vx * dt * 0.7, py = L.cy + vy * dt * 0.7;
+                fr.boxes.forEach((b, j) => { const [cx, cy] = C(b), size = Math.max(2, (L.w + L.h + b.w + b.h) / 4), dist = Math.min(Math.hypot(cx - px, cy - py), Math.hypot(cx - L.cx, cy - L.cy)) / size, ratio = Math.max(b.w / L.w, L.w / b.w);
+                    if (dist < 1.2 + 0.4 * (i - tr.last - 1) && ratio < 2.2) pairs.push([dist + (ratio - 1) * 0.3, k, j]); }); });
+            const usedT = new Set(), usedB = new Set(); pairs.sort((x, y) => x[0] - y[0]);
+            const point = b => { const [cx, cy] = C(b); return {t: fr.t, cx, cy, w: b.w, h: b.h}; };
+            pairs.forEach(([, k, j]) => { if (usedT.has(k) || usedB.has(j)) return; usedT.add(k); usedB.add(j); open[k].p.push(point(fr.boxes[j])); open[k].last = i; });
+            fr.boxes.forEach((b, j) => { if (!usedB.has(j)) open.push({p: [point(b)], first: i, last: i}); });
+        });
+        const N = frames.length, mid = (v, k) => (v[Math.max(0, k - 1)] + 2 * v[k] + v[Math.min(v.length - 1, k + 1)]) / 4, top = (v, k) => Math.max(v[Math.max(0, k - 1)], v[k], v[Math.min(v.length - 1, k + 1)]);
+        return [...done, ...open].map(tr => {
+            const X = tr.p.map(q => q.cx), Y = tr.p.map(q => q.cy), WW = tr.p.map(q => q.w), HH = tr.p.map(q => q.h); // adouci : la place en moyenne, la taille au plus grand (on déborde plutôt que d'en montrer)
+            const track = tr.p.map((q, k) => ({t: q.t, fx: clamp(mid(X, k) / 100, 0, 1), fy: clamp(mid(Y, k) / 100, 0, 1), w: top(WW, k), h: top(HH, k)})), p0 = track[0];
+            const o = {x: p0.fx * 100 - p0.w / 2, y: p0.fy * 100 - p0.h / 2, w: p0.w, h: p0.h, track, src: 'auto', seen: tr.p.length};
+            if (tr.first > 0) o.a = frames[tr.first - 1].t; if (tr.last < N - 1) o.z = frames[tr.last + 1].t; return o;
+        }).sort((p, q) => q.seen * q.w * q.h - p.seen * p.w * p.h).slice(0, FACE_MAX).map((o, i) => ({id: `a${i}`, ...o}));
+    }
+    /** la case d'un visage déplacée ou agrandie au moment « local » : tout son chemin suit (dx, dy en % de l'image ; k : la taille × k) */
+    function faceEdit(b, {dx = 0, dy = 0, kw = 1, kh = kw} = {}) {
+        const w = clamp(b.w * kw, 1, 100), h = clamp(b.h * kh, 1, 100), kx = w / b.w, ky = h / b.h, o = {...b, x: b.x + b.w / 2 + dx - w / 2, y: b.y + b.h / 2 + dy - h / 2, w, h};
+        if (b.track?.length) o.track = b.track.map(p => ({...p, ...(p.w ? {w: p.w * kx, h: p.h * ky} : {})})); return o;
+    }
     /** les cases rendues par FaceDetector (pixels) → % de l'image, un peu agrandies (le flou déborde le visage) */
     const boxesFromDetect = (list, W, H, grow = 0.25) => (list || []).map((r, i) => { const bb = r.boundingBox || r, w = bb.width * (1 + grow), h = bb.height * (1 + grow * 1.2); return {id: `f${i}`, x: (bb.x - (w - bb.width) / 2) / W * 100, y: (bb.y - (h - bb.height) / 2) / H * 100, w: w / W * 100, h: h / H * 100}; });
 
@@ -182,7 +237,7 @@
     /** la courbe : [{u (0 … 1 dans le morceau, en temps de la source), v (vitesse 0,1 … 10)}], le début et la fin toujours là ; null = vitesse simple */
     function scurveClean(sc) {
         if (!Array.isArray(sc)) return null;
-        let p = sc.map(q => (Array.isArray(q) ? {u: q[0], v: q[1]} : q)).filter(q => isObj(q) && Number.isFinite(Number(q.u)) && Number.isFinite(Number(q.v))).map(q => ({u: Math.round(clamp(Number(q.u), 0, 1) * 1000) / 1000, v: Math.round(clamp(Number(q.v), 0.1, 10) * 100) / 100}));
+        let p = sc.map(q => (Array.isArray(q) ? {u: q[0], v: q[1]} : q)).filter(q => isObj(q) && Number.isFinite(Number(q.u)) && Number.isFinite(Number(q.v))).map(q => ({u: r6(clamp(Number(q.u), 0, 1)), v: r6(clamp(Number(q.v), 0.1, 10))}));
         p.sort((a, b) => a.u - b.u); p = p.filter((q, i) => !i || q.u - p[i - 1].u > 1e-3).slice(0, 12);
         if (!p.length) return null; if (p[0].u > 0) p.unshift({u: 0, v: p[0].v}); if (p.at(-1).u < 1) p.push({u: 1, v: p.at(-1).v});
         if (p.length < 2 || p.every(q => q.v === p[0].v)) return null;
@@ -277,6 +332,85 @@
     /** des passages proches (moins de gap s d'écart) mis ensemble */
     function mergeRanges(list, gap = 0.05) { const s = [...(list || [])].filter(r => r.b > r.a).sort((x, y) => x.a - y.a), out = []; for (const r of s) { const L = out.at(-1); if (L && r.a <= L.b + gap) L.b = Math.max(L.b, r.b); else out.push({a: r.a, b: r.b}); } return out; }
 
+    /* ── 15 suite : couper des passages de la FRISE (secondes du film), sur toutes les pistes ensemble ou sur une seule ── */
+    const rampOf = c => { const r = c?.ramp; if (!isObj(r)) return null; const a = clamp(num(r.a, 1), 0.1, 10), b = clamp(num(r.b, 1), 0.1, 10); return Math.abs(a - b) < 1e-6 && Math.abs(a - 1) < 1e-6 ? null : {a, b}; };
+    /** la durée d'un morceau sur la frise (arrêt sur image, courbe, rampe, vitesse : comme le montage) */
+    function lenOf(c) {
+        if (Number(c?.freeze) > 0) return clamp(Number(c.freeze), 0.2, 30);
+        const sc = Array.isArray(c?.scurve) ? scurveLen(c) : null; if (sc != null) return sc;
+        const L = Math.max(0, num(c?.to, 0) - num(c?.from, 0)), r = rampOf(c); return r ? 2 * L / (r.a + r.b) : L / spd(c);
+    }
+    /** l'inverse : la place dans la source → les secondes de frise depuis le début du morceau */
+    function dtOf(c, local) {
+        const S = Math.max(1e-6, Number(c.to) - Number(c.from)), adv = clamp(c.rev ? Number(c.to) - local : local - Number(c.from), 0, S), tb = Array.isArray(c.scurve) && !c.freeze ? scurveTable(c) : null;
+        if (tb) { const u = adv / S, s = tb.seg.find(x => u <= x.b.u + 1e-12) || tb.seg.at(-1), {a, b} = s, dv = b.v - a.v, du = b.u - a.u; if (Math.abs(dv) < 1e-9) return s.t0 + S * (u - a.u) / a.v; return s.t0 + S * du / dv * Math.log((a.v + dv * (u - a.u) / du) / a.v); }
+        const r = rampOf(c); if (r) { const k = (r.b - r.a) / Math.max(1e-6, lenOf(c)); return Math.abs(k) < 1e-9 ? adv / r.a : (-r.a + Math.sqrt(Math.max(0, r.a * r.a + 2 * k * adv))) / k; }
+        return adv / spd(c);
+    }
+    /** le bout d'un morceau, de t0 à t1 (secondes de frise depuis son début) : la même image au même moment, à la même vitesse (rampe et courbe comprises) */
+    function clipPart(c, t0, t1) {
+        const x = clone(c), F = Number(c.from), S = Number(c.to) - F, put = (p, q) => { if (c.rev) { x.from = r6(Number(c.to) - q); x.to = r6(Number(c.to) - p); } else { x.from = r6(F + p); x.to = r6(F + q); } }, flat = v => { delete x.scurve; delete x.ramp; if (Math.abs(v - 1) > 1e-6) x.speed = r6(v); else delete x.speed; };
+        const sc = Array.isArray(c.scurve) ? scurveClean(c.scurve) : null, r = rampOf(c);
+        if (sc) {
+            const a = scurveAt(c, t0), b = scurveAt(c, t1), W = Math.max(1e-6, b.u - a.u), pts = [{u: 0, v: r6(a.v)}, ...sc.filter(q => q.u > a.u + W * 2e-3 && q.u < b.u - W * 2e-3).map(q => ({u: r6((q.u - a.u) / W), v: q.v})), {u: 1, v: r6(b.v)}];
+            put(a.u * S, b.u * S); if (pts.every(q => Math.abs(q.v - pts[0].v) < 1e-6)) flat(pts[0].v); else x.scurve = pts;
+        } else if (r) {
+            const D = lenOf(c), k = (r.b - r.a) / D, adv = t => r.a * t + k * t * t / 2, a = r.a + k * t0, b = r.a + k * t1; put(adv(t0), adv(t1)); if (Math.abs(a - b) < 1e-6) flat(a); else x.ramp = {a: r6(a), b: r6(b)};
+        } else put(t0 * spd(c), t1 * spd(c));
+        return x;
+    }
+    /** ce qui reste de list une fois R enlevé (des passages [{a, b}]) */
+    function minus(list, R) { let out = list.map(p => ({...p})); for (const r of R) out = out.flatMap(p => (r.b <= p.a || r.a >= p.b ? [p] : [{a: p.a, b: r.a}, {a: r.b, b: p.b}].filter(q => q.b - q.a > 1e-9))); return out; }
+    /** les passages à couper remis en ordre pour que TOUT reste calé : rien près d'un fondu enchaîné de Vidéo 1 (il raccourcirait et décalerait la suite),
+     *  et pas de miette de morceau (moins de 0,06 s ; 0,2 s pour une image figée) : elle part avec le blanc. L : layoutV1(P) */
+    function cutRanges(L, ranges) {
+        let R = mergeRanges(ranges.map(r => ({a: Math.max(0, Number(r.a)), b: Number(r.b)})), 0);
+        const guard = L.filter(x => x.cross > 0).map(x => ({a: x.at - x.cross, b: x.at + 2 * x.cross})); R = minus(R, guard).filter(r => r.b - r.a > 0.02);
+        L.forEach(x => { const min = Number(x.c.freeze) > 0 ? 0.2 : 0.06; minus([{a: x.at, b: x.end}], R).forEach(p => { if (p.b - p.a < min) R.push(p); }); R = mergeRanges(R, 1e-6); });
+        return R;
+    }
+    /** un moment du film → le même moment une fois les passages R enlevés */
+    const cutMap = R => t => { let s = 0; for (const r of R) { if (t >= r.b) s += r.b - r.a; else { if (t > r.a) s += t - r.a; break; } } return r6(t - s); };
+    /** la piste d'un élément (sans rien changer) */
+    const laneOf = (P, c, list) => { if (list === 'v1') return P.tracks.find(t => t.kind === 'main')?.id || 'V1'; const k = {v2: 'v', texts: 't', audio: 'a'}[list], id = typeof c.track === 'number' ? `A${c.track}` : c.track; return P.tracks.some(t => t.id === id && t.kind === k) ? id : P.tracks.find(t => t.kind === k)?.id || ''; };
+    const TIMED = ['kf', 'track'];
+    /** coupe les passages « ranges » (secondes du film). how : 'all' = toutes les pistes ensemble (images, sons, titres, chapitres, marqueurs, calques : tout reste calé) ;
+     *  'one' = la piste « track » seulement, sa suite se resserre ; 'hole' = la piste « track » seulement, un trou à la place du blanc : rien ne se décale.
+     *  → {n, sec, ranges} ; layoutV1 : celui du montage ; isImg(c) : une photo (elle raccourcit au lieu d'être coupée en deux) */
+    function cutTimeline(P, ranges, {how = 'all', track = '', nid, layoutV1, isImg = () => false}) {
+        const main = laneOf(P, null, 'v1'), v1 = how === 'all' || track === main, L = layoutV1(P), R = v1 ? cutRanges(L, ranges) : mergeRanges(ranges, 0), m = how === 'hole' && !v1 ? t => r6(t) : cutMap(R), born = new Map();
+        if (!R.length) return {n: 0, sec: 0, ranges: R};
+        const cut = (c, at, len, list) => {
+            const parts = minus([{a: at, b: at + len}], R).filter(p => p.b - p.a > (list === 'v1' ? 1e-6 : 0.04)); if (!parts.length) { born.set(c.id, []); return []; }
+            if (parts.length === 1 && Math.abs(parts[0].a - at) < 1e-6 && Math.abs(parts[0].b - at - len) < 1e-6) return [{x: c, a: at, b: at + len}];
+            const tot = parts.reduce((s, p) => s + p.b - p.a, 0), still = (Number(c.freeze) > 0 || (isImg(c) && !Object.values(c.kf || {}).some(k => k?.length))) && !(how === 'hole' && !v1);
+            if (still) { if (Number(c.freeze) > 0) c.freeze = r6(tot); else c.to = r6(Number(c.from) + tot * spd(c)); return [{x: c, a: parts[0].a, b: parts.at(-1).b}]; }
+            const out = parts.map((p, i) => {
+                const x = clipPart(c, p.a - at, p.b - at), last = i === parts.length - 1; if (i) { x.id = nid({v1: 'v', v2: 'i', audio: 'a'}[list] || 'v'); if (x.tr) x.tr = {type: 'none', d: 1}; }
+                if (parts.length > 1) { if (i && x.fadeIn) x.fadeIn = 0; if (!last && x.fadeOut) x.fadeOut = 0; if (list === 'v2' && c.fade !== false) x.fade = !i && c.fade !== 'out' ? 'in' : last && c.fade !== 'in' ? 'out' : false; } // le fondu au vrai début et à la vraie fin seulement
+                return {x, a: p.a, b: p.b};
+            });
+            born.set(c.id, out); return out;
+        };
+        const lanes = (P, list) => { P[list] = (P[list] || []).flatMap(c => { if (how !== 'all' && laneOf(P, c, list) !== track) return [c]; return cut(c, Number(c.at) || 0, lenOf(c), list).map(({x, a}) => { x.at = m(a); return x; }); }); };
+        const V = v1 ? L.flatMap(x => cut(x.c, x.at, x.end - x.at, 'v1')) : []; if (v1) P.v1.splice(0, P.v1.length, ...V.map(o => o.x));
+        lanes(P, 'v2'); lanes(P, 'audio');
+        if (how === 'all') {
+            P.texts = (P.texts || []).filter(x => {
+                const at = Number(x.at) || 0, parts = minus([{a: at, b: at + Number(x.dur)}], R); if (!parts.length) return false; const a2 = m(at), dur = r6(m(at + Number(x.dur)) - a2); if (Math.abs(dur - x.dur) > 1e-6) {
+                    const inCut = t => R.some(r => at + t > r.a + 1e-9 && at + t < r.b - 1e-9), move = l => l.filter(p => !inCut(Number(p.t))).map(p => ({...p, t: r6(m(at + Number(p.t)) - a2)}));
+                    TIMED.forEach(k => { if (Array.isArray(x[k])) x[k] = move(x[k]); else if (isObj(x[k])) Object.keys(x[k]).forEach(q => { if (Array.isArray(x[k][q])) x[k][q] = move(x[k][q]); }); }); x.dur = Math.max(0.05, dur); }
+                x.at = a2; return true;
+            });
+            ['chapters', 'markers'].forEach(k => (P[k] || []).forEach(q => { q.t = m(Number(q.t)); }));
+            P.adj = (P.adj || []).filter(a => { const s = m(a.at), e = m(a.at + a.dur); if (e - s < 0.05) return false; a.at = s; a.dur = r6(e - s); return true; });
+        }
+        // le son détaché d'une vidéo coupée : chaque bout d'image garde SON bout de son
+        [...P.v1, ...P.v2].forEach(c => { const l = c.detached && born.get(c.detached); if (!l) return; if (!l.length) { delete c.detached; return; } const me = [...born.values()].flat().find(o => o.x === c); const ov = o => Math.min(o.b, me.b) - Math.max(o.a, me.a); c.detached = (me ? [...l].sort((p, q) => ov(q) - ov(p))[0] : l[0]).x.id; });
+        anchorGroups(P, layoutV1(P));
+        return {n: R.length, sec: R.reduce((s, r) => s + r.b - r.a, 0), ranges: R};
+    }
+
     /* ═════════ 16 monter par le texte ═════════ */
     /** les phrases barrées (lignes de la transcription {t, end}) → les passages à enlever, en temps de la source */
     const struckRanges = (lines, struck) => mergeRanges((lines || []).filter((l, i) => struck.has(i)).map((l, i, arr) => ({a: Number(l.t), b: Number(l.end) || Number(arr[i + 1]?.t) || Number(l.t) + 2})), 0.3);
@@ -358,32 +492,98 @@
         return k + 0;
     }
 
-    /* ═════════ 21 séquences imbriquées (un bloc de morceaux de la piste 1, à ouvrir, étalonner, déplacer, dupliquer) ═════════ */
+    /* ═════════ 21 séquences imbriquées (un bloc de morceaux, à ouvrir, étalonner, déplacer, dupliquer) ═════════
+     *  Un groupe d'avant (sans « multi ») : des morceaux de Vidéo 1. Un groupe « multi » : des morceaux de n'importe quelles pistes, collés ou non ; ils
+     *  gardent leurs places les uns par rapport aux autres. Vidéo 1 n'a pas de trou : ses morceaux avancent dans l'ordre, et ceux des autres pistes
+     *  suivent le premier d'entre eux (an : son id, at : sa place, off : l'écart de chacun). was / had : ce que dégrouper doit rendre. */
+    const G_LISTS = ['v1', 'v2', 'audio', 'texts'];
+    const groupMembers = (P, gid) => { const g = (P.groups || []).find(x => x.id === gid); return (g?.multi ? G_LISTS : ['v1']).flatMap(l => (P[l] || []).filter(c => c.grp === gid).map(c => ({list: l, c}))); };
+    const durOf = (list, c) => (list === 'texts' ? Number(c.dur) || 0 : lenOf(c)), gkey = m => `${m.list}:${m.c.id}`;
+    function groupClean1(g) {
+        const o = {id: String(g.id).replace(/[^\w-]/g, '').slice(0, 20), name: String(g.name || '').slice(0, 80) || 'Séquence'}; const pc = colorClean(g.pc); if (pc) o.pc = pc; const mi = mirrorClean(g.mirror); if (mi) o.mirror = mi;
+        if (!g.multi) return o; o.multi = true;
+        if (typeof g.an === 'string' && Number.isFinite(Number(g.at)) && isObj(g.off)) { o.an = g.an.slice(0, 40); o.at = Number(g.at); o.off = Object.fromEntries(Object.entries(g.off).filter(([, v]) => Number.isFinite(Number(v))).slice(0, 5000).map(([k, v]) => [k, Number(v)])); }
+        if (isObj(g.was)) { const w = Object.entries(g.was).filter(([, v]) => typeof v === 'string').slice(0, 5000); if (w.length) o.was = Object.fromEntries(w); }
+        if (Array.isArray(g.had)) { const h = g.had.filter(x => isObj(x) && isObj(x.g) && x.g.id).slice(0, 100).map(x => ({i: Math.max(0, Math.round(num(x.i, 0))), g: groupClean1(x.g)})); if (h.length) o.had = h; }
+        return o;
+    }
     function groupsClean(P, d) {
-        const ids = new Set((P.v1 || []).map(c => c.grp).filter(Boolean));
-        P.groups = (Array.isArray(d?.groups) ? d.groups : []).filter(g => isObj(g) && ids.has(g.id)).slice(0, 100).map(g => { const o = {id: String(g.id).replace(/[^\w-]/g, '').slice(0, 20), name: String(g.name || '').slice(0, 80) || 'Séquence'}; const pc = colorClean(g.pc); if (pc) o.pc = pc; const mi = mirrorClean(g.mirror); if (mi) o.mirror = mi; return o; });
-        const ok = new Set(P.groups.map(g => g.id)); (P.v1 || []).forEach(c => { if (c.grp && !ok.has(c.grp)) delete c.grp; });
+        const inV1 = new Set((P.v1 || []).map(c => c.grp).filter(Boolean)), any = new Set(G_LISTS.flatMap(l => (P[l] || []).map(c => c.grp)).filter(Boolean));
+        P.groups = (Array.isArray(d?.groups) ? d.groups : []).filter(g => isObj(g) && (g.multi ? any : inV1).has(g.id)).slice(0, 100).map(groupClean1);
+        const ok = new Set(P.groups.map(g => g.id)); G_LISTS.forEach(l => (P[l] || []).forEach(c => { if (c.grp && !ok.has(c.grp)) delete c.grp; }));
         return P.groups;
     }
     /** les morceaux i0 … i1 de la piste 1 deviennent une séquence (un morceau déjà dans une autre la quitte) */
     function makeGroup(P, i0, i1, name, id) {
         const a = Math.max(0, Math.min(i0, i1)), b = Math.min(P.v1.length - 1, Math.max(i0, i1)); if (b < a) return null;
-        P.groups = P.groups || []; const g = {id, name: String(name || 'Séquence').slice(0, 80)}; P.groups.push(g);
-        for (let i = a; i <= b; i++) P.v1[i].grp = id;
-        P.groups = P.groups.filter(x => P.v1.some(c => c.grp === x.id)); return g;
+        return groupAny(P, P.v1.slice(a, b + 1).map(c => ({list: 'v1', id: c.id})), name, id);
+    }
+    /** des morceaux de n'importe quelles pistes [{list, id}] deviennent un groupe ; rien ne bouge. L : layoutV1(P), pour les faire suivre ensemble */
+    function groupAny(P, picks, name, id, L = null) {
+        const want = new Set((picks || []).map(p => `${p.list}:${p.id}`)), M = G_LISTS.flatMap(l => (P[l] || []).map(c => ({list: l, c}))).filter(m => want.has(gkey(m))); if (!M.length) return null;
+        const old = clone(P.groups || []), was = {}; M.forEach(m => { if (m.c.grp) was[gkey(m)] = m.c.grp; m.c.grp = id; });
+        const g = {id, name: String(name || 'Séquence').slice(0, 80), multi: true}; P.groups = (P.groups || []).filter(x => groupMembers(P, x.id).length);
+        if (Object.keys(was).length) { g.was = was; const had = old.map((x, i) => ({i, g: x})).filter(x => !P.groups.some(y => y.id === x.g.id)); if (had.length) g.had = had; }
+        P.groups.push(g); if (L) anchorGroups(P, L, id); return g;
+    }
+    /** la place de chacun par rapport au premier morceau de Vidéo 1 du groupe, notée telle quelle (rien ne bouge) */
+    function anchorGroups(P, L, only = '') {
+        (P.groups || []).forEach(g => {
+            if (!g.multi || (only && g.id !== only)) return; const mine = L.filter(x => x.c.grp === g.id), rest = groupMembers(P, g.id).filter(m => m.list !== 'v1');
+            if (!mine.length || !rest.length) { delete g.an; delete g.at; delete g.off; return; }
+            const x = mine.find(y => y.c.id === g.an) || mine[0]; g.an = x.c.id; g.at = r6(x.at); g.off = Object.fromEntries(rest.map(m => [gkey(m), r6(Number(m.c.at) - x.at)]));
+        });
+    }
+    /** à chaque dessin de la frise : si Vidéo 1 a déplacé un groupe, ses morceaux des autres pistes le suivent ; → true si quelque chose a bougé */
+    function followGroups(P, L) {
+        let moved = false;
+        (P.groups || []).forEach(g => {
+            if (!g.multi) return; const x = g.an ? L.find(y => y.c.id === g.an && y.c.grp === g.id) : null, rest = groupMembers(P, g.id).filter(m => m.list !== 'v1');
+            if (!x || !rest.length || !isObj(g.off)) return anchorGroups(P, L, g.id); // le premier morceau est parti (enlevé) : le suivant sert de repère, rien ne saute
+            const at = r6(x.at), same = Math.abs(at - g.at) < 1e-5, off = {};
+            rest.forEach(m => {
+                const k = gkey(m), c = m.c; let o = g.off[k];
+                if (same) { if (o == null || !(Number(c.at) === 0 && at + o < 0)) o = r6(Number(c.at) - at); } // posé ailleurs à la main : c'est sa nouvelle place dans le groupe
+                else { if (o == null) o = r6(Number(c.at) - g.at); const n = Math.max(0, r6(at + o)); if (Math.abs(n - c.at) > 1e-6) { c.at = n; moved = true; } }
+                off[k] = o;
+            });
+            g.at = at; g.off = off;
+        });
+        return moved;
     }
     const groupIdx = (P, gid) => (P.v1 || []).map((c, i) => (c.grp === gid ? i : -1)).filter(i => i >= 0);
-    function ungroup(P, gid) { (P.v1 || []).forEach(c => { if (c.grp === gid) delete c.grp; }); P.groups = (P.groups || []).filter(g => g.id !== gid); }
-    /** le bloc avance (dir −1) ou recule (dir +1) d'un morceau dans la piste 1 (il reste d'un seul tenant) */
-    function moveGroup(P, gid, dir) {
-        const ix = groupIdx(P, gid); if (!ix.length) return false; const blk = P.v1.filter(c => c.grp === gid), rest = P.v1.filter(c => c.grp !== gid);
-        let pos = ix[0] + (dir < 0 ? -1 : 1); pos = clamp(pos, 0, rest.length); if (pos === ix[0]) return false;
-        P.v1 = [...rest.slice(0, pos), ...blk, ...rest.slice(pos)]; return true;
+    /** du début du premier morceau à la fin du dernier, toutes pistes : {a, b} */
+    function groupSpan(P, gid, L) { const t = groupMembers(P, gid).map(m => { if (m.list === 'v1') { const x = L.find(y => y.c === m.c); return x ? [x.at, x.end] : null; } return [Number(m.c.at), Number(m.c.at) + durOf(m.list, m.c)]; }).filter(Boolean); return t.length ? {a: Math.min(...t.map(q => q[0])), b: Math.max(...t.map(q => q[1]))} : null; }
+    /** dégrouper : aucun morceau ne bouge ; ceux qui venaient d'un autre groupe y retournent (l'état d'avant) */
+    function ungroup(P, gid) {
+        const g = (P.groups || []).find(x => x.id === gid); G_LISTS.forEach(l => (P[l] || []).forEach(c => { if (c.grp !== gid) return; const o = g?.was?.[`${l}:${c.id}`]; if (o) c.grp = o; else delete c.grp; }));
+        P.groups = (P.groups || []).filter(x => x.id !== gid); const used = new Set(G_LISTS.flatMap(l => (P[l] || []).map(c => c.grp)));
+        [...(g?.had || [])].sort((p, q) => p.i - q.i).forEach(h => { if (used.has(h.g.id) && !P.groups.some(x => x.id === h.g.id)) P.groups.splice(Math.min(h.i, P.groups.length), 0, h.g); });
     }
-    /** une copie du bloc, juste après lui, en séquence neuve */
-    function dupGroup(P, gid, nid) {
-        const ix = groupIdx(P, gid); if (!ix.length) return null; const g0 = (P.groups || []).find(g => g.id === gid), ng = {...JSON.parse(JSON.stringify(g0 || {})), id: nid('g'), name: `${g0?.name || 'Séquence'} (copie)`.slice(0, 80)};
-        const copy = ix.map(i => ({...JSON.parse(JSON.stringify(P.v1[i])), id: nid('v'), grp: ng.id})); P.v1.splice(ix.at(-1) + 1, 0, ...copy); P.groups.push(ng); return ng;
+    /** le bloc avance (dir −1) ou recule (dir +1) d'un morceau dans la piste 1 ; les morceaux de cette piste pris entre deux du groupe suivent (elle n'a pas de trou) */
+    function moveGroup(P, gid, dir) {
+        const ix = groupIdx(P, gid); if (!ix.length) return false; const blk = P.v1.slice(ix[0], ix.at(-1) + 1), rest = P.v1.filter(c => !blk.includes(c)), pos = clamp(ix[0] + (dir < 0 ? -1 : 1), 0, rest.length);
+        if (pos === ix[0]) return false; P.v1 = [...rest.slice(0, pos), ...blk, ...rest.slice(pos)]; return true;
+    }
+    /** le groupe posé au moment t : dans l'ordre de Vidéo 1 s'il en a des morceaux, sinon à ce moment exact (tous du même écart) ; → true s'il a bougé */
+    function placeGroup(P, gid, t, layoutV1) {
+        const ix = groupIdx(P, gid);
+        if (ix.length) { const blk = P.v1.slice(ix[0], ix.at(-1) + 1), rest = P.v1.filter(c => !blk.includes(c)), Lr = layoutV1({...P, v1: rest}); let j = Lr.findIndex(x => t < (x.at + x.end) / 2); if (j < 0) j = rest.length; if (j === ix[0]) return false; P.v1 = [...rest.slice(0, j), ...blk, ...rest.slice(j)]; followGroups(P, layoutV1(P)); return true; }
+        const M = groupMembers(P, gid); if (!M.length) return false; const a = Math.min(...M.map(m => Number(m.c.at))), d = r6(Math.max(0, t) - a); if (Math.abs(d) < 1e-6) return false; M.forEach(m => { m.c.at = r6(Number(m.c.at) + d); }); return true;
+    }
+    /** une copie du bloc, juste après lui, en séquence neuve (toutes ses pistes, aux mêmes écarts) */
+    function dupGroup(P, gid, nid, layoutV1 = null) {
+        const g0 = (P.groups || []).find(g => g.id === gid), M = groupMembers(P, gid); if (!M.length) return null; const {was, had, an, at, off, ...g1} = clone(g0 || {}), ng = {...g1, id: nid('g'), name: `${g0?.name || 'Séquence'} (copie)`.slice(0, 80)};
+        const ix = groupIdx(P, gid), L0 = layoutV1 ? layoutV1(P) : null, a0 = L0 && ix.length ? L0[ix[0]].at : 0, rest = M.filter(m => m.list !== 'v1'), ids = new Map(); let first = null, d = 0;
+        if (ix.length) { const copy = P.v1.slice(ix[0], ix.at(-1) + 1).map(c => { const x = {...clone(c), id: nid('v')}; ids.set(c.id, x.id); if (c.grp === gid) x.grp = ng.id; else delete x.grp; return x; }); first = copy[0]; P.v1.splice(ix.at(-1) + 1, 0, ...copy); }
+        if (rest.length) {
+            if (first && layoutV1) d = layoutV1(P).find(x => x.c === first).at - a0;
+            else { const s = rest.map(m => [Number(m.c.at), Number(m.c.at) + durOf(m.list, m.c)]); d = Math.max(...s.map(q => q[1])) - Math.min(...s.map(q => q[0]));
+                for (let k = 0; k < 500; k++) { let hit = null; for (const m of rest) { const p = Number(m.c.at) + d, q = p + durOf(m.list, m.c); hit = P[m.list].find(c => laneOf(P, c, m.list) === laneOf(P, m.c, m.list) && Number(c.at) < q - 1e-6 && p < Number(c.at) + durOf(m.list, c) - 1e-6); if (hit) { d = Number(hit.at) + durOf(m.list, hit) - Number(m.c.at); break; } } if (!hit) break; } } // la première place libre après lui, sur toutes ses pistes
+            rest.forEach(m => { const x = {...clone(m.c), id: nid({v2: 'i', audio: 'a', texts: 't'}[m.list]), grp: ng.id, at: r6(Number(m.c.at) + d)}; ids.set(m.c.id, x.id); P[m.list].push(x); });
+        }
+        [...P.v1, ...(P.v2 || [])].forEach(c => { if (c.grp === ng.id && c.detached && ids.has(c.detached)) c.detached = ids.get(c.detached); });
+        P.groups.push(ng); if (layoutV1) { const L = layoutV1(P); anchorGroups(P, L, ng.id); } return ng;
     }
 
     /* ═════════ 22 chutier ═════════ */
@@ -406,7 +606,7 @@
     const CADENCES = [[16, '16 images/s (8 mm, films anciens)'], [18, '18 images/s (Super 8)'], [24, '24 images/s (son, cinéma)']];
     /** un film tourné à « film » images/s, numérisé image par image et enregistré à « file » images/s : la vitesse qui le remet à son allure */
     const conformSpeed = (film, file) => Math.round(clamp(num(film, 16) / Math.max(1, num(file, 25)), 0.1, 10) * 10000) / 10000;
-    function restoreClean(r) { if (!isObj(r)) return null; const o = {on: r.on !== false, dust: clamp(num(r.dust, 0.6), 0, 1), stab: r.stab !== false, scratch: !!r.scratch}; if (CADENCES.some(c => c[0] === Number(r.film))) { o.film = Number(r.film); o.file = clamp(num(r.file, 25), 8, 60); } if ([10, 15, 25].includes(Number(r.sfps))) o.sfps = Number(r.sfps); return o; }
+    function restoreClean(r) { if (!isObj(r)) return null; const o = {on: r.on !== false, dust: clamp(num(r.dust, 0.6), 0, 1), stab: r.stab !== false, scratch: !!r.scratch}; if (CADENCES.some(c => c[0] === Number(r.film))) { o.film = Number(r.film); o.file = clamp(num(r.file, 25), 8, 60); } if ([10, 15, 25].includes(Number(r.sfps))) o.sfps = Number(r.sfps); if ([640, 1280].includes(Number(r.side))) o.side = Number(r.side); return o; }
     const med3 = (a, b, c) => (a > b ? (b > c ? b : a > c ? c : a) : (a > c ? a : b > c ? c : b));
     /** poussières : la médiane de l'image d'avant, celle-ci et celle d'après ; un pixel qui s'en écarte beaucoup (une poussière d'une seule image) prend la médiane.
      *  k (0 … 1) : la force (le seuil baisse quand elle monte). prev / next peuvent manquer (bout du film) : rien n'est changé. */
@@ -423,11 +623,11 @@
     }
     /** rayures verticales (elles restent d'une image à l'autre) : un pixel très différent de la médiane de ses 4 voisins de gauche et de droite la prend */
     function scratchFrame(d, W, H, k = 0.6) {
-        const thr = 60 - 35 * clamp(k, 0, 1), row = new Uint8ClampedArray(W * 4); let n = 0;
+        const thr = 60 - 35 * clamp(k, 0, 1), row = new Uint8ClampedArray(W * 4), m = [0, 0, 0]; let n = 0;
         for (let y = 0; y < H; y++) {
             row.set(d.subarray(y * W * 4, (y + 1) * W * 4));
-            for (let x = 2; x < W - 2; x++) { const i = x * 4; let off = 0; const m = [];
-                for (let c = 0; c < 3; c++) { const v = [row[i - 8 + c], row[i - 4 + c], row[i + 4 + c], row[i + 8 + c]].sort((a, b) => a - b), md = (v[1] + v[2]) / 2; m.push(md); off += Math.abs(row[i + c] - md); }
+            for (let x = 2; x < W - 2; x++) { const i = x * 4; let off = 0;
+                for (let c = 0; c < 3; c++) { const p = row[i - 8 + c], q = row[i - 4 + c], r = row[i + 4 + c], s = row[i + 8 + c], md = (p + q + r + s - Math.max(p, q, r, s) - Math.min(p, q, r, s)) / 2; m[c] = md; off += Math.abs(row[i + c] - md); }
                 if (off > thr * 3 && Math.abs(row[i - 8] - row[i + 8]) < thr) { const o = (y * W + x) * 4; d[o] = m[0]; d[o + 1] = m[1]; d[o + 2] = m[2]; n++; } }
         }
         return n;
@@ -470,6 +670,42 @@
         return {frames: out, dust, corr};
     }
 
+    /** la même restauration au fil de l'eau, pour un film de n'importe quelle longueur : push(image) → les images finies, end() → les dernières.
+     *  Neuf images en mémoire au plus (sept d'avance pour le cadre qui saute) ; le résultat est exactement celui de restoreFrames d'un seul coup.
+     *  Reprendre à l'image s : redonner les images depuis s − REST_BACK et laisser tomber celles d'avant s. */
+    const REST_WIN = 7, REST_BACK = 8;
+    function makeRestorer(W, H, opt = {}) {
+        const o = restoreClean({...opt, on: true}), f = Math.max(1, Math.round(Math.max(W, H) / 160)), R = Math.max(2, Math.round(Math.max(W, H) * 0.03 / f)), raw = new Map(), path = new Map(); let n = 0, next = 0, sm0 = null, dust = 0, most = 0;
+        const make = (i, last) => {
+            const cur = raw.get(i); let d = new Uint8ClampedArray(cur.length), fix = 0;
+            if (o.dust > 0) fix = dustFrame(raw.get(i - 1), cur, raw.get(i + 1), d, o.dust); else d.set(cur);
+            if (o.scratch) fix += scratchFrame(d, W, H, o.dust || 0.5);
+            if (o.stab && (last === Infinity || n > 2)) { let sx = 0, sy = 0, k = 0; for (let j = Math.max(0, i - REST_WIN); j <= Math.min(last, i + REST_WIN); j++) { const p = path.get(j); sx += p[0]; sy += p[1]; k++; } const p = path.get(i), dx = Math.round(sx / k - p[0]), dy = Math.round(sy / k - p[1]); if (dx || dy) d = shiftFrame(d, new Uint8ClampedArray(d.length), W, H, dx, dy); }
+            raw.delete(i - 1); path.delete(i - REST_WIN - 1); dust += fix; return {d, dust: fix};
+        };
+        return {
+            push(d) {
+                const i = n++; raw.set(i, d); most = Math.max(most, raw.size);
+                if (o.stab) { const sm = lumaSmall(d, W, H, f); if (i) { const s = shiftBetween(sm0.d, sm.d, sm.w, sm.h, R), p = path.get(i - 1); path.set(i, [p[0] + s[0] * f, p[1] + s[1] * f]); } else path.set(0, [0, 0]); sm0 = sm; }
+                const out = []; while (next + (o.stab ? REST_WIN : 1) <= i) out.push(make(next++, Infinity)); return out;
+            },
+            end() { const out = []; while (next < n) out.push(make(next++, n - 1)); raw.clear(); return out; },
+            get dust() { return dust; }, get most() { return most; },
+        };
+    }
+    /** le plan d'un film à restaurer. Les images sont numérotées sur tout le rush (fps par seconde) et rangées par tranches de « size », qui tiennent dans
+     *  mem octets : un morceau recoupé ou scindé retrouve les tranches déjà calculées. maxSide : le plus grand côté (jamais agrandi) ; dur : la durée du rush. */
+    function restorePlan(from, to, fps, vw, vh, {maxSide = 1920, mem = 160 * 1048576, dur = Infinity} = {}) {
+        const k = Math.min(1, maxSide / Math.max(vw, vh)), W = Math.max(16, Math.round(vw * k) & ~1), H = Math.max(16, Math.round(vh * k) & ~1), size = clamp(Math.floor(mem / (W * H * 4)) - REST_WIN - 2, 4, 48), N = Number.isFinite(dur) ? Math.max(1, Math.ceil(dur * fps - 1e-6)) : Infinity;
+        const at = t => clamp(Math.floor(t * fps + 1e-6), 0, N - 1), i0 = at(from), i1 = Math.max(i0, at(Math.max(from, to - 1e-4))), s0 = Math.floor(i0 / size), s1 = Math.floor(i1 / size);
+        return {W, H, size, fps, N, i0, i1, n: i1 - i0 + 1, s0, s1, slices: s1 - s0 + 1, reduced: k < 1, index: at, time: i => (i + 0.5) / fps};
+    }
+    /** ce qu'il reste à calculer : des suites de tranches [{a, b}] (images a … b − 1), chacune relue depuis « warm » jusqu'à « tail » pour que le résultat soit exact */
+    function restoreRuns(plan, done) {
+        const out = []; for (let s = plan.s0; s <= plan.s1; s++) { if (done.has(s)) continue; const a = s * plan.size, b = Math.min(plan.N, a + plan.size), l = out.at(-1); if (l && l.b === a) l.b = b; else out.push({a, b}); }
+        return out.map(r => ({...r, warm: Math.max(0, r.a - REST_BACK), tail: Math.min(plan.N, r.b + REST_WIN + 1)}));
+    }
+
     /* ═════════ 24 · 25 export ═════════ */
     const frameTimes = (T, fps, a = 0, b = T) => { const out = [], n = Math.max(1, Math.round((Math.min(T, b) - a) * fps)); for (let i = 0; i < n; i++) out.push(Math.round((a + i / fps) * 1e6) / 1e6); return out; };
     const seqName = (base, i, n) => `${String(base || 'image').replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'image'}-${String(i + 1).padStart(Math.max(4, String(n).length), '0')}.png`;
@@ -498,12 +734,12 @@
     const snap = P => ({markers: P.markers || [], adj: P.adj || [], groups: P.groups || []});
 
     const api = {clamp, CHANNELS, curveClean, curveLut, wbFromPick, colorClean, colorLuts, applyLuts, chainLuts,
-        ADJ_MAX, adjClean, adjActive, adjFilter, safeZones, gridLines, mirrorClean, PMASK_MODES, pmaskClean, pmaskAt, trackAt, simplify, facesClean, faceAt, boxesFromDetect,
+        ADJ_MAX, adjClean, adjActive, adjFilter, safeZones, gridLines, mirrorClean, PMASK_MODES, pmaskClean, pmaskAt, trackAt, simplify, facesClean, faceAt, boxesFromDetect, FACE_PTS, FACE_MAX, faceTimes, scanFaces, faceLink, faceEdit,
         LAYOUTS, layoutCells, cellPlace, SPEED_PRESETS, SPEED_LIST, scurveClean, scurveTable, scurveLen, scurveAt, scurveLocal, scurveRate,
-        EQ_BANDS, EQ_PRESETS, EQ_LIST, eqClean, biquadDb, eqCurve, trackMix, peaks, peaksSlice, frameRms, percentile, silenceRanges, cutClip, mergeRanges, struckRanges,
+        EQ_BANDS, EQ_PRESETS, EQ_LIST, eqClean, biquadDb, eqCurve, trackMix, peaks, peaksSlice, frameRms, percentile, silenceRanges, cutClip, mergeRanges, struckRanges, lenOf, dtOf, clipPart, cutRanges, cutMap, laneOf, cutTimeline,
         hist, histDiff, sceneCuts, MARK_COLORS, markersClean, nextMarker, SHUTTLE, shuttle, makeHistory, slip, roll, slide,
-        groupsClean, makeGroup, groupIdx, ungroup, moveGroup, dupGroup, binClean, usedSources, binFilter,
-        CADENCES, conformSpeed, restoreClean, dustFrame, scratchFrame, lumaSmall, shiftBetween, jitterCorrections, shiftFrame, restoreFrames,
+        groupsClean, makeGroup, groupAny, groupMembers, groupSpan, anchorGroups, followGroups, placeGroup, groupIdx, ungroup, moveGroup, dupGroup, binClean, usedSources, binFilter,
+        CADENCES, conformSpeed, restoreClean, dustFrame, scratchFrame, lumaSmall, shiftBetween, jitterCorrections, shiftFrame, restoreFrames, REST_WIN, REST_BACK, makeRestorer, restorePlan, restoreRuns,
         frameTimes, seqName, SEQ_MAX, projectClean, snap};
     if (typeof module === 'object' && module.exports) module.exports = api;
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};

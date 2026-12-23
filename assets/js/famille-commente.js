@@ -19,7 +19,9 @@
 
     const btn = (attr, id, label, cls = 'secondary') => `<button type="button" class="button small ${cls}" data-fcm-${attr}="${Number(id)}">${esc(label)}</button>`;
     const pageHtml = p => (p ? (p.person ? `<a href="#" data-cf-open="${Number(p.person)}">${esc(p.icon)} ${esc(p.title)}</a>` : `${esc(p.icon)} ${esc(p.title)}`) : `📌 ${esc(i18n('Tableau de la famille'))}`);
-    const body = x => (x.kind === 'reaction' ? `<b>${esc(D.reactions[x.text] || x.text)}</b>` : `${x.reply_to ? `<div class="fcm-re">↩ ${esc(i18n('répond à « {t} »', {t: x.reply_to}))}</div>` : ''}${x.quote ? `<blockquote class="fcm-quote">« ${esc(x.quote)} »</blockquote>` : ''}<div class="fcm-text">${lines(x.text)}</div>`);
+    /** le passage cité a changé dans le récit depuis, ou le texte n'existe plus : dit, jamais perdu */
+    const moved = x => (x.page?.gone && ['recit', 'souvenir', 'transcription'].includes(x.page.kind) ? `<div class="cf-warn">⚠ ${esc(i18n('Ce texte n’est plus dans l’app : le commentaire est gardé.'))}</div>` : x.quote_changed ? `<div class="cf-warn">⚠ ${esc(i18n('Ce passage a changé depuis : le commentaire est gardé, avec le passage d’origine.'))}</div>` : '');
+    const body = x => (x.kind === 'reaction' ? `<b>${esc(D.reactions[x.text] || x.text)}</b>` : `${x.reply_to ? `<div class="fcm-re">↩ ${esc(i18n('répond à « {t} »', {t: x.reply_to}))}</div>` : ''}${x.quote ? `<blockquote class="fcm-quote">« ${esc(x.quote)} »</blockquote>` : ''}${moved(x)}<div class="fcm-text">${lines(x.text)}</div>`);
     function row(x) {
         const wait = x.status === 'attente';
         return `<li class="cf-prop fcm-row" data-fcm-item="${x.id}"><span class="cf-ico" aria-hidden="true">${{commentaire: '💬', reaction: '❤️', annonce: '📌'}[x.kind] || '•'}</span><div class="cf-prop-main">
@@ -100,7 +102,7 @@
 
     /* ═════ 📦 le fichier de commentaires ═════ */
     function importFile({files = null, after = null} = {}) {
-        const line = (x, k, from) => `<article class="fcm-imp" data-fcm-imp="${esc(x.uid)}"><p><b>${esc(from)}</b> · ${esc(x.page.icon)} ${esc(x.page.title)}</p><p>${x.kind === 'reaction' ? esc(D?.reactions?.[x.text] || x.text) : `« ${lines(x.text)} »`}</p>
+        const line = (x, k, from) => `<article class="fcm-imp" data-fcm-imp="${esc(x.uid)}"><p><b>${esc(from)}</b> · ${esc(x.page.icon)} ${esc(x.page.title)}</p>${x.quote ? `<blockquote class="fcm-quote">« ${esc(x.quote)} »</blockquote>` : ''}${moved(x)}<p>${x.kind === 'reaction' ? esc(D?.reactions?.[x.text] || x.text) : `« ${lines(x.text)} »`}</p>
             ${x.names_hidden ? `<p class="cf-warn">⚠ ${esc(i18n('Ce texte nomme une personne vivante ou confidentielle : les comptes qui ne la voient pas ne verront pas ce message.'))}</p>` : ''}
             <div class="fcm-stack" role="radiogroup" aria-label="${esc(i18n('Que faire de ce commentaire ?'))}">${[['accept', i18n('✓ Accepter')], ['refuse', i18n('✕ Refuser')], ['later', i18n('Plus tard')]].map(([v, l]) => `<label><input type="radio" name="fcm-i${k}" value="${v}"${v === 'later' ? ' checked' : ''}> ${esc(l)}</label>`).join('')}</div></article>`;
         return UI().openImportDialog({title: i18n('Importer un fichier de commentaires'), accept: '.json,application/json', what: i18n('le fichier « commentaires-….json »'), noun: 'commentaire', files,
@@ -109,7 +111,7 @@
                 const f = fl[0]; if (!f) throw new Error(i18n('Aucun fichier.'));
                 if (f.size > 600 * 1024) throw new Error(i18n('Ce fichier est vide ou trop gros pour un fichier de commentaires.'));
                 const file = await f.text(), r = await SF().write('fcm_import_analyze', {file}), n = r.items.length, who = r.from || i18n('un proche');
-                const notes = [r.unknown ? i18n('{n} sur des pages qui n’existent plus ou inconnues : mis de côté.', {n: r.unknown}) : '', r.bad ? i18n('{n} illisible(s) : mis de côté.', {n: r.bad}) : '', r.already && n ? i18n('{n} déjà importé(s).', {n: r.already}) : ''].filter(Boolean);
+                const notes = [r.unknown ? i18n('{n} sur des pages qui n’existent plus ou inconnues : mis de côté.', {n: r.unknown}) : '', r.bad ? i18n('{n} illisible(s) : mis de côté.', {n: r.bad}) : '', r.code ? i18n('{n} avec du code de page web : refusé(s).', {n: r.code}) : '', r.already && n ? i18n('{n} déjà importé(s).', {n: r.already}) : ''].filter(Boolean);
                 return {count: n, noun: 'commentaire', ok: n > 0, data: {file}, summaryHtml: n ? esc(i18n('De {who}. Choisis pour chacun : rien n’est encore entré.', {who})) : esc(r.already ? i18n('Ces commentaires ont déjà été importés.') : i18n('Aucun commentaire à importer dans ce fichier.')),
                     notices: notes.map(text => ({kind: 'warn', text})), preview: n ? `<p><button type="button" class="link-button" data-fcm-every="accept">${esc(i18n('✓ Tout accepter'))}</button> · <button type="button" class="link-button" data-fcm-every="refuse">${esc(i18n('✕ Tout refuser'))}</button></p>${r.items.map((x, k) => line(x, k, who)).join('')}` : '',
                     onShow: box => box.addEventListener('click', e => { const b = e.target.closest('[data-fcm-every]'); if (b) { e.preventDefault(); box.querySelectorAll(`[data-fcm-imp] input[value="${b.dataset.fcmEvery}"]`).forEach(i => { i.checked = true; }); } }), goLabel: i18n('⤒ Importer les commentaires')};

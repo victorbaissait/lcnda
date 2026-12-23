@@ -27,7 +27,7 @@
     const KINDS = ['mpf', 'leonore'];
     const NAMES = {mpf: ['🎖️', 'Morts pour la France 1914–1918', 'Peut-être dans Morts pour la France', 'la base Morts pour la France'],
         leonore: ['🏅', 'Légion d’honneur — base Léonore', 'Peut-être dans la Léonore', 'la base Léonore']};
-    const HOME = {mpf: 'https://www.memoiredeshommes.sga.defense.gouv.fr/', leonore: 'https://www.leonore.archives-nationales.culture.gouv.fr/'};
+    const HOME = {mpf: 'https://www.memoiredeshommes.defense.gouv.fr/', leonore: 'https://www.leonore.archives-nationales.culture.gouv.fr/'};
     const lsJson = k => { try { const v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
     const lsSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
     const settings = () => { const s = lsJson(KEY); return {...s, dismiss: s.dismiss && typeof s.dismiss === 'object' ? s.dismiss : {}}; };

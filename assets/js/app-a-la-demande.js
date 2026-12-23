@@ -21,6 +21,8 @@
  *   - etalonnage : 🎨 Étalonnage pro (forme d'onde, une seule couleur, étapes, LOG, couleurs passées, rendu film, LUT…), demandé par heritage-studio-av.js à l'ouverture d'un montage.
  *   - carteDonnees : 🖌 Carte à dessiner, fonctions 9 à 19 (formats, flux, calculatrice, SQL, formulaires, relations, dessin, vérification, calage) et leurs moteurs, demandés par heritage-carte-donnees.js.
  *   - carteSorties : 🗞 Carte à dessiner, pages, atlas, PDF vectoriel, projets et styles QGIS, codes EPSG, demandés par heritage-carte-sorties.js et heritage-carte-styles.js.
+ *   - etonnants-a à etonnants-f : 📊 le dessin des 35 diagrammes étonnants, demandé par heritage-diagram-tard.js la première fois qu'on en montre un (sa déclaration, elle, est dans index.php : *-def.js).
+ *   - refaire : 🎨 « Refaire le dessin » d'un diagramme, demandé par heritage-diagrams.js à l'ouverture de l'onglet.
  *   - carteCalculs, carteTemps, carte3d, carteTerrain : 🖌 Carte à dessiner, fonctions 26 à 35 (calculs, temps au jour près, 3D et globe, carte de terrain), demandés par heritage-carte-calculs.js.
  *
  *  ⚠️ Un fichier d'un groupe modifié : incrémenter son ?v= ICI (plus dans index.php).
@@ -30,7 +32,7 @@
     'use strict';
     var GROUPS = {
         carteDonnees: [
-            'app-carte-geometrie-core.js?v=1', 'app-carte-expressions-core.js?v=1', 'app-carte-formats-core.js?v=1', 'app-carte-raster-core.js?v=2',
+            'app-carte-geometrie-core.js?v=1', 'app-carte-expressions-core.js?v=1', 'app-carte-formats-core.js?v=2', 'app-carte-raster-core.js?v=2',
             'heritage-carte-donnees-core.js?v=1', 'heritage-carte-donnees-ui.js?v=2', 'heritage-carte-dessin.js?v=1', 'heritage-carte-dessin-calage.js?v=1'
         ],
         jeux: [
@@ -83,6 +85,15 @@
         inattendues2a: ['app-inattendues-2a-core.js?v=2', 'heritage-inattendues-2a.js?v=2', 'heritage-inattendues-2a-b.js?v=2'],
         // 🎨 « Refaire le dessin » d'un diagramme, morceau par morceau : l'onglet de l'éditeur (heritage-diagrams.js : paint) ; son moteur, app-refaire-core.js, reste dans index.php (il dessine)
         refaire: ['heritage-diagram-refaire.js?v=1'],
+        // 📊 Diagrammes étonnants : le dessin de chaque lot, la première fois qu'on en montre un (heritage-diagram-tard.js : ready())
+        'etonnants-a': ['heritage-diagram-etonnants-a.js?v=1'],
+        'etonnants-b': ['heritage-diagram-etonnants-b.js?v=1'],
+        'etonnants-c': ['heritage-diagram-etonnants-c.js?v=1'],
+        'etonnants-d': ['heritage-diagram-etonnants-d.js?v=1'],
+        'etonnants-e': ['heritage-diagram-etonnants-e.js?v=1'],
+        'etonnants-f': ['heritage-diagram-etonnants-f.js?v=1'],
+        // 🗺 Cartes à mots : le moteur commun (placer, écrire sur une ligne, tasser) et les dessins de chaque lot
+        'cartes-mots-b': ['app-cartes-mots-core.js?v=1', 'heritage-diagram-cartes-mots-b.js?v=1'],
         // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)
         etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=1'],
         // 🧭 Données ouvertes en plus : le calcul et les écrans (app-donnees-ouvertes-plus.js : ensure())
@@ -92,7 +103,7 @@
         // 🖌 Carte à dessiner : calculs (formes, statistiques, krigeage, relief, chemins, modeleur, petits programmes), au premier clic (heritage-carte-calculs.js : need())
         carteCalculs: ['app-carte-geometrie-core.js?v=1', 'app-carte-stats-core.js?v=1', 'app-carte-raster-core.js?v=2', 'app-carte-reseau-core.js?v=1', 'app-carte-expressions-core.js?v=1', 'heritage-carte-calculs-ui.js?v=1', 'heritage-carte-calculs-modele.js?v=1'],
         // 🗞 Carte à dessiner : page de plusieurs cartes, atlas, PDF vectoriel, projets et styles QGIS, codes EPSG (heritage-carte-sorties.js : need())
-        carteSorties: ['app-carte-formats-core.js?v=1', 'heritage-carte-styles-qgis.js?v=2', 'heritage-carte-sorties-pdf.js?v=2', 'heritage-carte-sorties-proj.js?v=2', 'heritage-carte-sorties-qgis.js?v=2', 'heritage-carte-sorties-page.js?v=2'],
+        carteSorties: ['app-carte-formats-core.js?v=2', 'heritage-carte-styles-qgis.js?v=2', 'heritage-carte-sorties-pdf.js?v=2', 'heritage-carte-sorties-proj.js?v=2', 'heritage-carte-sorties-qgis.js?v=3', 'heritage-carte-sorties-page.js?v=2'],
         // ⏱️ le temps au jour près, 🏔️ la carte en 3D ou sur un globe, 📍 la carte de terrain
         carteTemps: ['heritage-carte-temps3d-jour.js?v=1'], carte3d: ['heritage-carte-temps3d-relief.js?v=1'], carteTerrain: ['heritage-carte-calculs-terrain.js?v=1']
     };

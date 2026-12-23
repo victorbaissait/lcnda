@@ -1602,7 +1602,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=34" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=594" defer></script>
+<script src="assets/js/heritage-more.js?v=595" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -1810,8 +1810,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=22" defer></script>
 <script src="assets/js/app-refaire-core.js?v=1" defer></script><!-- 🎨 Refaire le dessin : le moteur des retouches gardées dans un diagramme (l’écran : heritage-diagram-refaire.js, à la demande) -->
-<script src="assets/js/heritage-diagrams-render.js?v=19" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=73" defer></script>
+<script src="assets/js/heritage-diagrams-render.js?v=20" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=74" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=14" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=15" defer></script>
 <script src="assets/js/heritage-diagram-source.js?v=4" defer></script><!-- 🎯 Qui, les années, ce qui est compté : seulement dans « Partir des données » ; ＋ plusieurs données par type -->
@@ -2191,7 +2191,15 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-perso-plus2.js?v=2" defer></script><!-- ⚙️ Personnaliser ++ : dégradés, pictogrammes, espacement, règle de couleur, max / min / dernier, étiquettes sans chevauchement, deux polices, axes, couleurs d’une image, versions -->
 <script src="assets/js/heritage-diagram-perso-plus3.js?v=3" defer></script><!-- ⚙️ Personnaliser +++ : portraits, drapeaux et blasons, catégories rangées / renommées / cachées, imprimeur, daltonisme, projection, barres qui poussent, diagrammes liés, républicain, crises, repère national, formes des points, titre tout seul, clic droit, fond, frontières lissées, monnaies et mesures, avant / après -->
 <script src="assets/js/heritage-diagram-description.js?v=5" defer></script><!-- ♿ la phrase qui décrit chaque diagramme (title, desc, exports, sous le diagramme) -->
-<script src="assets/js/heritage-diagram-theme-survol.js?v=2" defer></script><!-- 🌗 clair ou sombre, 🎨 style par sorte, 🖱 chiffres au survol, 🌐 page web (maquette docs/design/diagrammes-theme-survol-web.html) -->
+<script src="assets/js/heritage-diagram-theme-survol.js?v=3" defer></script><!-- 🌗 clair ou sombre, 🎨 style par sorte, 🖱 chiffres au survol, 🌐 page web (maquette docs/design/diagrammes-theme-survol-web.html) -->
+<script src="assets/js/heritage-diagram-tard.js?v=1" defer></script><!-- 📊 diagrammes faits de morceaux, dessinés à la demande : la déclaration au démarrage, le dessin (LCNDA_LAZY) la première fois qu’on le montre -->
+<script src="assets/js/heritage-diagram-etonnants-a-def.js?v=1" defer></script><!-- 📊 étonnants a : iceberg, mobile, engrenages, bol réparé à l’or, vitrine aux papillons, trousseau -->
+<script src="assets/js/heritage-diagram-etonnants-b-def.js?v=1" defer></script><!-- 📊 étonnants b : bocaux, disque, château de cartes, balance, bougies… -->
+<script src="assets/js/heritage-diagram-etonnants-c-def.js?v=1" defer></script><!-- 📊 étonnants c : ticket de caisse, étiquette de composition, tableau des départs, carnet de notes, cartes perforées, notice de montage -->
+<script src="assets/js/heritage-diagram-etonnants-d-def.js?v=1" defer></script><!-- 📊 étonnants d : timbres, cordes à nœuds, matières, portrait en lettres, frise brodée -->
+<script src="assets/js/heritage-diagram-etonnants-e-def.js?v=1" defer></script><!-- 📊 étonnants e : feu d’artifice, système solaire, hélice, cœur, lignes de la main, empreinte, radiographie -->
+<script src="assets/js/heritage-diagram-etonnants-f-def.js?v=1" defer></script><!-- 📊 étonnants f : ligne d’horizon, plongée, immeuble, dominos, pont, train de la fratrie -->
+<script src="assets/js/heritage-diagram-cartes-mots-b-def.js?v=1" defer></script><!-- 🗺 cartes à mots 7 à 14 : mots tassés dans la forme, lettres étirées, phrase sur la route, images par zone, bonjour de…, bulles, carte à trous, ma commune -->
 <script src="assets/js/app-course-core.js?v=1" defer></script><!-- 🎢 vidéos d’évolution : les calculs d’une course (maquette docs/design/videos-evolution.html) -->
 <script src="assets/js/heritage-diagram-course.js?v=1" defer></script><!-- 🎢 les six dessins qui bougent, les formes des barres -->
 <script src="assets/js/heritage-diagram-course-donnees.js?v=1" defer></script><!-- 🎢 plusieurs données dans une course, 🎞 mettre en mouvement -->

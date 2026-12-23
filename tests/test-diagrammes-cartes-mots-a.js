@@ -99,6 +99,12 @@ async function moteur() {
         P.traits.forEach(p => assert.ok(p.x >= 0 && p.y >= 0 && p.x + p.w <= 500 && p.y + p.h <= 400, 'hors de la carte'));
         const L = K.place({ L: 500, H: 400, formes, max: 40, min: 14, petits: 'liste' }); assert.deepEqual(J(L.liste.map(l => l.n)), [1, 2, 3, 4]);
     });
+    await t('moteur : trop de mots pour les traits et la liste ; les plus lourds passent, les autres sont rendus dans « tus »', () => {
+        const F = Array.from({ length: 40 }, (_, i) => ({ cle: 'z' + i, nom: 'Zone ' + i, mot: 'Un mot bien trop long', poids: i, rings: carre(30 + (i % 8) * 70, 30 + Math.floor(i / 8) * 70, 5) })), O = { L: 640, H: 420, formes: F, police: { fam: 'inter', poids: 700 }, max: 40, min: 12, nb: 6, surVides: true }, R1 = K.place({ ...O, nbListe: 10 }), P = R1.traits.length + R1.liste.length;
+        assert.ok(R1.liste.length <= 10 && R1.traits.length <= 6 && P >= 10, `${R1.traits.length} traits, ${R1.liste.length} en liste`); assert.equal(P + R1.tus.length, 40); const vus = new Set([...R1.traits, ...R1.liste].map(x => x.f.poids)); assert.ok(Math.min(...vus) > Math.max(...R1.tus.map(f => f.poids)), 'les plus lourds d’abord'); assert.deepEqual(R1.liste.map(l => l.n), R1.liste.map((_, i) => i + 1));
+        const R2 = K.place(O); assert.equal(R2.tus.length, 0, 'sans limite, rien ne se tait'); assert.equal(R2.traits.length + R2.liste.length, 40); assert.deepEqual([...K.plie('LACOMBE (10 sur 10)', { fam: 'inter', poids: 700 }, 14, 90)], ['LACOMBE', '(10 sur 10)'], 'un petit compte reste entier');
+        const Q = K.place({ ...O, formes: [{ ...F[0], discret: true }] }); assert.equal(Q.traits.length + Q.liste.length + Q.dedans.length, 0, 'discret : ni trait ni liste');
+    });
     await t('moteur : deux zones voisines réunies font une seule forme, de la surface des deux ; une île reste à part', () => {
         const Z = [carre(0, 0, 10), carre(10, 0, 10), carre(50, 50, 10)]; assert.deepEqual(J(K.voisines(Z)), [[0, 1]]);
         const U = K.reunit([Z[0], Z[1]]); assert.equal(U.length, 1); assert.equal(Math.abs(K.aire(U[0])), 200); assert.deepEqual(J(K.grappes(3, i => ['a', 'a', 'a'][i], K.voisines(Z))).map(g => g.length).sort(), [1, 2]);
@@ -196,6 +202,16 @@ async function villes() {
         const S = await dessin(V(actes, o, 'cmseule')); assert.match(S, /DURAND/); morceaux(S, 'seule'); const Q = await dessin({ ...V(actes, { ...o, quoi: 'metier', an1: 1720, an2: 1900 }, 'cmcontre'), mots: [] }); assert.match(Q, /Laboureur/); assert.match(Q, /Cultivateur/); morceaux(Q, 'contre');
         const P = await dessin(V([{ objet: 'Le pain', zone: 'Tulle', mot: 'la miche', ok: 'oui' }, { objet: 'Le pain', zone: 'Ussel', mot: 'la tourte', ok: '' }], o, 'cmparler')), CP = morceaux(P, 'parler'); assert.ok((P.match(/>\?</g) || []).length > 100, 'les « ? » sont sur la carte'); assert.ok(CP.filter(c => c.startsWith('liste')).length <= 2, 'pas de liste de « ? »');
         const D = await dessin(V([{ zone: 'Ussel', titre: 'Le plus vieil acte', chiffre: '1640', detail: 'un baptême', acte: '' }], o, 'cmrecords')); assert.match(D, /1640/); morceaux(D, 'records'); for (const v of [M, S, Q, P, D]) { assert.ok(!BAD.test(v)); assert.ok(ko(v) < 300, Math.round(ko(v)) + ' Ko'); }
+    });
+    await t('villes : 600 mots ; les premiers sont écrits, la liste a une fin, et on dit combien il en reste', async () => {
+        const b = GC.loaded('fr-communes'), L = []; for (let i = 0; i < 600; i++) L.push(b.zones[(i * 58 + 7) % b.zones.length]); const S = V(L.map((z, i) => ({ zone: `${z.name} (${z.id})`, mot: ['Laboureur', 'Maçon', 'Tisserand'][i % 3] }))), [v, d] = await ms(() => dessin(S)), C = morceaux(v, '600 villes'), n = (r, c = C) => c.filter(x => x.startsWith(r + ':')).length, reste = s => Number((/([\d\s\u00a0\u202f]+) autres mots n’ont pas la place/.exec(s) || [0, '0'])[1].replace(/\D/g, ''));
+        assert.equal(zones(C).filter(z => z.length === 5).length, 600, 'chaque ville garde sa couleur'); assert.ok(n('liste') <= 100 && n('liste') > 60, n('liste') + ' dans la liste'); assert.ok(n('rappel') >= 10 && n('rappel') <= 30, n('rappel') + ' traits'); assert.equal(n('rappel') + n('mot') + n('liste') + reste(v), 600, 'aucun mot perdu en silence');
+        for (const z of L.slice(0, 40)) assert.ok(['rappel:', 'liste:', 'mot:'].some(r => C.includes(r + String(z.id).toLowerCase())), 'les premières lignes du tableau passent d’abord : ' + z.name); assert.ok(d < 20000, d + ' ms'); assert.ok(ko(v) < 600, Math.round(ko(v)) + ' Ko');
+        const w = await dessin(V(S.rows, { nbListe: 0 })), D = morceaux(w, 'sans liste'); assert.equal(n('liste', D) + n('num', D), 0); assert.equal(n('rappel', D) + n('mot', D) + reste(w), 600);
+    });
+    await t('villes : un mot hors de la partie montrée est annoncé ; un tableau vide laisse la carte, pour toucher sa première zone', async () => {
+        const v = await dessin(V([{ zone: 'Tulle', mot: 'Dentelle' }, { zone: 'Paris', mot: 'Le travail' }], { frame: 'zone', frameZone: '19' })); assert.match(v, /Hors de la partie montrée : Paris\./); assert.ok(!/Hors de la partie/.test(await dessin(V([{ zone: 'Tulle', mot: 'Dentelle' }], { frame: 'zone', frameZone: '19' }))));
+        const w = await dessin({ kind: 'cmunmot', rows: [], groupes: [], o: { level: 'dep' } }); assert.ok(zones(morceaux(w, 'vide')).length >= 96); assert.match(w, /Écris un mot en face/); assert.match(w, /data-geo-hit/);
     });
     await t('villes : la phrase qui explique où sont passées les autres communes, seulement quand il le faut', () => { const O = R.KINDS.cmunmot.options.find(x => x.k === 't_com'); assert.ok(O, 'la phrase'); assert.ok(O.when({ o: { level: 'com' } })); assert.ok(!O.when({ o: { level: 'dep' } })); assert.ok(!O.when({ o: { level: 'com', frame: 'zone', frameZone: '19' } })); assert.match(O.html({ o: { level: 'com' } }), /Zoomer sur un département/); assert.ok(!/undefined/.test(O.html({ o: { map: 'ch', level: 'com' } }))); });
 }

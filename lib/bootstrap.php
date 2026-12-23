@@ -154,10 +154,13 @@ function database_selector_path(): string
     return DATA_DIR . '/active_database.txt';
 }
 
+/** 🧾 Le registre des devis et factures du cabinet (lib/successoral_factures.php) est rangé à côté des bases, mais n'en est pas une : ni à ouvrir, ni à supprimer comme « base de test ». */
+function is_register_file(string $path): bool { return strcasecmp(basename(str_replace('\\', '/', $path)), 'factures-cabinet.sqlite') === 0; }
+
 function database_path_from_key(string $key): ?string
 {
     $key = trim(str_replace('\\', '/', $key));
-    if (!preg_match('#^data/(bases/)?[A-Za-z0-9._ -]+\.(sqlite|db)$#i', $key)) {
+    if (!preg_match('#^data/(bases/)?[A-Za-z0-9._ -]+\.(sqlite|db)$#i', $key) || is_register_file($key)) {
         return null;
     }
     // Les clés restent « data/… » (c'est ce que voit l'interface) ; le vrai dossier est DATA_DIR.
@@ -190,7 +193,7 @@ function available_database_profiles(): array
             continue;
         }
         foreach (array_merge(glob($dir . '/*.sqlite') ?: [], glob($dir . '/*.db') ?: []) as $path) {
-            if (preg_match('/-(wal|shm|journal)$/', $path)) {
+            if (preg_match('/-(wal|shm|journal)$/', $path) || is_register_file($path)) {
                 continue;
             }
             $key = 'data/' . (str_starts_with($path, DATA_DIR . '/bases/') ? 'bases/' : '') . basename($path);

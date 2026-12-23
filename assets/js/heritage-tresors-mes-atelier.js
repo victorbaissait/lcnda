@@ -147,7 +147,7 @@
         await T().tree(true).catch(() => null);
         S = {item: clone(it), sel: '', hist: [], fut: [], session: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), vars: false, view: 'screen', tab: 'prev', rtab: 'all', label: '', seed: Math.floor(Math.random() * 1e9), design: JSON.stringify(M().designOf(id))};
         ws.innerHTML = atelierHtml();
-        S.root = ws.querySelector('[data-tm-at]');
+        S.root = ws.querySelector('[data-tm-at]'); if (S.root) S.root.dataset.ownUndo = 'screen'; // le ⌘Z du menu lui revient aussi (app.js)
         bind(S.root);
         drawLib(); drawPanel(); await drawPreview();
         clearInterval(route.watch);
@@ -635,11 +635,13 @@
             onSubmit: form => { const url = form.closest('dialog').__cv.toDataURL('image/png'); if (url.length > 1500000) { toast(i18n('Ce dessin est trop lourd.'), 'error'); return false; } change(i18n('Dessin'), () => { p.opts.img = url; }); }});
     }
     async function flush() { if (S?.saveT) { clearTimeout(S.saveT); S.saveT = null; await doSave(); } }
-    document.addEventListener('keydown', e => {
-        if (!S?.root?.isConnected || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
-        if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
-        e.preventDefault(); if (e.shiftKey) redo(); else undo();
-    });
+    // ⌘Z, ⇧⌘Z : le trésor ouvert. Sur window en capture : app.js écoute ⌘Z sur document en capture (« Annuler la dernière modification d'une fiche »), il passait avant et défaisait une fiche
+    window.addEventListener('keydown', e => {
+        if (!S?.root?.isConnected || !S.root.offsetParent || !(e.ctrlKey || e.metaKey) || e.altKey || String(e.key || '').toLowerCase() !== 'z') return;
+        const t = e.target, loose = !t || t.nodeType !== 1 || t === document.body || t === document.documentElement;
+        if (!loose && (!S.root.contains(t) || t.closest('input, textarea, select, [contenteditable]')) || document.querySelector('dialog[open]')) return;
+        e.preventDefault(); e.stopPropagation(); if (e.shiftKey) redo(); else undo();
+    }, true);
     window.addEventListener('hashchange', () => { if (S && !location.hash.startsWith('#tresors/atelier-')) flush(); });
 
     /* ═════════ 🕘 Les versions ═════════ */

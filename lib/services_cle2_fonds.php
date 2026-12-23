@@ -235,6 +235,7 @@ function sc2_noaa_event(PDO $pdo, array $g): array
     $rows = meteo_event_rows($pdo, [safe_int($g['id'] ?? 0)]);
     $e = $rows[0] ?? null;
     if (!$e) { throw new LcndaBadInput(i18n_t('Événement introuvable.')); }
+    if (envoi_evenement_prive($pdo, (int) $e['id'])) { throw new LcndaBadInput(i18n_t('Événement confidentiel : rien n’est envoyé à un service extérieur.')); }
     $ids = [(int) ($e['person_id'] ?? 0)];
     if ((int) ($e['family_id'] ?? 0) > 0) { $st = $pdo->prepare('SELECT partner1_id, partner2_id FROM families WHERE id=?'); $st->execute([(int) $e['family_id']]); $f = $st->fetch(PDO::FETCH_ASSOC) ?: []; $st->closeCursor(); $ids[] = (int) ($f['partner1_id'] ?? 0); $ids[] = (int) ($f['partner2_id'] ?? 0); }
     sc2_privacy_check($pdo, array_filter($ids), '', false);

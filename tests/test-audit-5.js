@@ -521,5 +521,80 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
     const n = dir('rien'); await withServer(n, async s => { await s.post('premier_start', { usages: ['genealogie'], settings: {} }); fs.writeFileSync(zip, Buffer.from(await (await s.raw('export_full_backup')).arrayBuffer())); }); const v = dir('rien-b'); await withServer(v, async s => { const r = await s.upload('import_package', zip, 's.zip'); assert.equal(r.status, 422); assert.match(r.data.error, /aucune personne/); });
   });
 
+  /* ═════════ ce qui est rangé hors de la base et des médias, et la clé USB rouverte sur un ordinateur neuf ═════════ */
+  const hex = () => crypto.randomBytes(16).toString('hex');
+  await step('Copies sur une clé USB, puis ordinateur neuf : photos, photos à trier, objets 3D et registre des factures reviennent', async () => {
+    const tel = hex() + '.jpg', prop = hex() + '.jpg', glb = hex() + '.glb', autre = hex() + '.glb', cle = dir('cle');
+    const d = base('cle-src', `$pdo->exec("INSERT INTO media(title,filename,thumbnail) VALUES('Mariage','2026/mariage.jpg','vignettes/mariage.jpg')"); houses_ensure($pdo); $pdo->exec("INSERT INTO house_models(name,ext,filename) VALUES('Poêle','glb','${glb}')")`);
+    const w = (rel, t) => { fs.mkdirSync(path.dirname(path.join(d, rel)), { recursive: true }); fs.writeFileSync(path.join(d, rel), t); };
+    put(d, '2026/mariage.jpg', 'photo'); put(d, 'vignettes/mariage.jpg', 'vignette'); put(d, 'lots/registre.xlsx', 'tableur');
+    w('a-trier/' + tel, 'du téléphone'); w('famille-propositions/' + prop, 'de la tante'); w('house-models/' + glb, 'glTF poêle'); w('house-models/' + autre, 'glTF d’une autre généalogie');
+    const facture = s => s.post('successoral_write', { op: 'p2_inv_save', kind: 'facture', day: '2026-12-20', client_name: 'Luc MAZAUD', case_number: '2026-014', rate_text: '20', lines: [{ label: 'Recherche', qty: 1, unit_cents: 10000 }] });
+    const regs = () => fs.readdirSync(cle).filter(f => /^factures-cabinet-.*\.db$/.test(f)), copies = () => fs.readdirSync(cle).filter(f => /^genealogie-backup-.*\.db$/.test(f)).sort(); let zip;
+    await withServer(d, async s => {
+      assert.equal((await facture(s)).status, 200); await s.post('autobackup_settings', { dir: cle, media: true, freq: 'day' });
+      let r = await s.post('autobackup_now'); assert.ok(r.data.ok, JSON.stringify(r.data)); assert.equal(regs().length, 1, 'le registre est copié'); assert.ok(!fs.existsSync(path.join(cle, 'annexes', 'house-models', autre)), 'pas l’objet d’une autre généalogie');
+      await s.post('autobackup_now'); assert.equal(regs().length, 1, 'rien n’a changé : pas une copie de plus');
+      zip = path.join(d, 's.zip'); fs.writeFileSync(zip, Buffer.from(await (await s.raw('export_full_backup')).arrayBuffer()));
+      // une photo effacée depuis, encore à côté de la copie : « Revenir à cette copie » la remet, sans ramener un fichier que la base ne nomme pas
+      fs.rmSync(path.join(d, 'media', '2026', 'mariage.jpg')); fs.rmSync(path.join(d, 'media', 'lots', 'registre.xlsx')); r = await s.post('autobackup_restore', { name: copies()[0] }); assert.equal(r.status, 200, JSON.stringify(r.data));
+      assert.equal(fs.readFileSync(path.join(d, 'media', '2026', 'mariage.jpg'), 'utf8'), 'photo'); assert.ok(!fs.existsSync(path.join(d, 'media', 'lots', 'registre.xlsx')));
+    });
+    const secret = 'x'.repeat(40), here = (n, rel) => { const f = path.join(n, rel); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; };
+    const open = (s, file) => s.post('import_local_path', { path: file }, { 'X-Carnet-Local': secret });
+    const back = (n, what) => { assert.equal(here(n, 'media/2026/mariage.jpg'), 'photo', what); assert.equal(here(n, 'media/vignettes/mariage.jpg'), 'vignette', what); assert.equal(here(n, 'media/lots/registre.xlsx'), 'tableur', what);
+      assert.equal(here(n, 'a-trier/' + tel), 'du téléphone', what); assert.equal(here(n, 'famille-propositions/' + prop), 'de la tante', what); assert.equal(here(n, 'house-models/' + glb), 'glTF poêle', what); };
+    const n = dir('cle-neuf'); await withServer(n, async s => { const r = await open(s, path.join(cle, copies()[0])); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.stats.media_missing, 0); }, { GENEALOGY_LOCAL_SECRET: secret });
+    back(n, 'clé USB'); const inv = p => Number(JSON.parse(php(p, `$c=new PDO('sqlite:'.$argv[1]); echo json_encode($c->query('SELECT count(*) FROM succ_invoices')->fetchColumn());`, [path.join(p, 'factures-cabinet.sqlite')]))); assert.equal(inv(n), 1, 'le registre des factures est remis');
+    // un ordinateur où des factures sont déjà commencées : son registre n'est pas remplacé
+    const m = dir('cle-factures'); await withServer(m, async s => { await s.post('premier_start', { usages: ['genealogie'], settings: {} }); await s.login(); assert.equal((await facture(s)).status, 200); assert.equal((await facture(s)).status, 200); const r = await open(s, path.join(cle, copies()[0])); assert.equal(r.status, 200, JSON.stringify(r.data)); }, { GENEALOGY_LOCAL_SECRET: secret }); assert.equal(inv(m), 2);
+    // une base reçue de quelqu'un (pas une copie automatique) : le dossier « media » d'à côté n'est pas pris
+    const o = dir('cle-autre'); fs.copyFileSync(path.join(cle, copies()[0]), path.join(cle, 'cousins.db')); await withServer(o, async s => { assert.equal((await open(s, path.join(cle, 'cousins.db'))).status, 200); }, { GENEALOGY_LOCAL_SECRET: secret }); assert.equal(here(o, 'media/2026/mariage.jpg'), null);
+    const z = dir('cle-zip'); await withServer(z, async s => { const r = await s.upload('import_package', zip, 's.zip'); assert.equal(r.status, 200, JSON.stringify(r.data)); }); back(z, 'sauvegarde complète');
+  });
+  await step('🗄 Archiver un dossier de succession dans un fichier : disque plein, rien ne quitte la base ; un octet mal codé ne vide pas le fichier', async () => {
+    const d = base('archive', `succ_dossiers_ensure($pdo); $pdo->exec("INSERT INTO persons(first_name,last_name,gender,living_status) VALUES('Robert','VALOMBRE','male','deceased')"); $pdo->exec("INSERT INTO media(title,filename) VALUES('Acte','acte.jpg')"); $pdo->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES(1,'person',4)")`);
+    fs.writeFileSync(path.join(d, 'media', 'acte.jpg'), crypto.randomBytes(3 << 20)); let id;
+    await withServer(d, async s => { const r = await s.post('successoral_write', { op: 'save', deceased_id: 4, number: '2026-001' }); assert.equal(r.status, 200, JSON.stringify(r.data)); id = r.data.result.id; assert.equal((await s.post('successoral_write', { op: 'state', id, state: 'clos' })).status, 200); });
+    const state = () => q(d, `SELECT (SELECT count(*) FROM succ_cases WHERE deleted_at IS NULL) cases, (SELECT count(*) FROM persons WHERE last_name='VALOMBRE') persons`)[0], dirA = path.join(d, 'backups', 'succ-archives'), files = () => (fs.existsSync(dirA) ? fs.readdirSync(dirA) : []);
+    const code = pw => `require 'lib/bootstrap.php'; require 'tests/api_functions.php'; $pdo=db(); $pdo->beginTransaction(); try { $r=succ_p2_archive_file($pdo, ['id'=>${id}, 'keep_addresses'=>1, 'password'=>'${pw}']); $pdo->commit(); echo 'faite '.$r['token']; } catch (Throwable $e) { $pdo->rollBack(); echo 'refus : '.$e->getMessage(); }`;
+    const full = (pw, blocks) => spawnSync('bash', ['-c', `trap '' XFSZ; ulimit -f ${blocks}; exec php -r "$1"`, 'x', code(pw)], { cwd: APP, encoding: 'utf8', env: env(d, { GENEALOGY_TEST: '1' }) });
+    let r = full('', 2048); assert.match(r.stdout, /refus : .*rien n’est retiré/, r.stdout + r.stderr); assert.deepEqual(state(), { cases: 1, persons: 1 }); assert.deepEqual(files(), []);
+    php(d, `$c=new PDO('sqlite:'.$argv[1]); $c->exec("UPDATE persons SET first_name=CAST(x'526f62e9' AS TEXT) WHERE id=4"); $c->exec("UPDATE succ_cases SET title=CAST(x'446f737369e9' AS TEXT)");`, [path.join(d, 'genealogy.sqlite')]);
+    r = full('', 'unlimited'); assert.match(r.stdout, /^faite /, r.stdout + r.stderr); assert.deepEqual(state(), { cases: 0, persons: 0 });
+    const j = php(d, `$z=new ZipArchive(); $z->open($argv[1]); echo $z->getFromName('dossier.json');`, [path.join(dirA, files()[0])]); assert.match(j, /VALOMBRE/, 'le fichier contient le dossier');
+  });
+  await step('Base de test ouverte : ses copies ne chassent pas celles de la vraie, dont les derniers changements sont copiés aussi', async () => {
+    const d = base('essai'), cle = dir('essai-cle'), wait = () => new Promise(r => setTimeout(r, 1100)); const name = f => JSON.parse(php(d, `$c=new PDO('sqlite:'.$argv[1]); echo json_encode($c->query('SELECT first_name FROM persons WHERE id=1')->fetchColumn());`, [path.join(cle, f)]));
+    const all = () => fs.readdirSync(cle).filter(f => /^genealogie-backup-.*\.db$/.test(f)).sort().map(name), set = (s, n) => s.post('save_person', { id: 1, first_name: n, last_name: 'MAZAUD', gender: 'male', living_status: 'deceased' });
+    await withServer(d, async s => {
+      await s.post('autobackup_settings', { dir: cle, keep: 2, freq: 'day', media: false }); await set(s, 'Vraie'); await s.post('autobackup_now'); await set(s, 'Vraie et changée');
+      const k = (await s.post('clone_database', { name: 'essai' })).data.key; await s.post('switch_database', { key: k }); await s.login(); await set(s, 'Essai');
+      for (let i = 0; i < 3; i++) { await wait(); const r = await s.post('autobackup_now'); assert.ok(r.data.ok, JSON.stringify(r.data)); }
+      assert.deepEqual(all(), ['Vraie', 'Vraie et changée', 'Essai', 'Essai']); const st = (await s.get('autobackup_status')).data; assert.equal(st.genealogies, 1); assert.deepEqual(st.copies.map(c => c.base === 'genealogy.sqlite').filter(Boolean).length, 2);
+    });
+  });
+  await step('Registre des factures : ni proposé, ni ouvert, ni supprimé comme une « Base active »', async () => {
+    const d = base('registre'), f = path.join(d, 'factures-cabinet.sqlite');
+    await withServer(d, async s => {
+      assert.equal((await s.post('successoral_write', { op: 'p2_inv_save', kind: 'facture', day: '2026-12-20', client_name: 'Luc MAZAUD', rate_text: '20', lines: [{ label: 'x', qty: 1, unit_cents: 1000 }] })).status, 200); assert.ok(fs.existsSync(f));
+      assert.deepEqual((await s.get('database_profiles')).data.databases.map(b => b.key), ['data/genealogy.sqlite']);
+      for (const a of ['switch_database', 'delete_database']) for (const key of ['data/factures-cabinet.sqlite', 'data/Factures-Cabinet.sqlite']) assert.notEqual((await s.post(a, { key })).status, 200, a);
+      assert.ok(fs.existsSync(f)); assert.equal((await s.get('bootstrap')).status, 200);
+    });
+  });
+  await step('Tables créées à la première utilisation : plusieurs premiers enregistrements en même temps passent tous', async () => {
+    const d = base('ensemble'); await withServer(d, async s => {
+      const many = [];
+      for (let i = 0; i < 5; i++) {
+        many.push(s.post('carnets_vie_write', { op: 'save', carnet: 'peche', kind: 'rec', title: 'Coin ' + i, spot: { lat: 45 + i / 10, lon: 1 }, data: { t: 'coin' } }), s.post('carnets_vie_write', { op: 'save', carnet: 'journal', kind: 'ent', title: 'J' + i, date: '2026-12-01', data: { text: 't' } }),
+          s.post('successoral_write', { op: 'p2_inv_save', kind: 'devis', day: '2026-12-20', client_name: 'C' + i, rate_text: '20', lines: [{ label: 'x', qty: 1, unit_cents: 1000 }] }), s.post('gia_write', { op: 'page_save', kind: 'funeral', data: { mode: 'cremation', place: 'Le Puy ' + i } }));
+      }
+      const res = await Promise.all(many); assert.deepEqual(res.filter(r => r.status !== 200).map(r => r.status + ' ' + JSON.stringify(r.data).slice(0, 160)), []);
+    }, {}, 5);
+    assert.equal(q(d, 'SELECT count(*) n FROM cv_items')[0].n, 10); assert.equal(q(d, 'PRAGMA integrity_check')[0].integrity_check, 'ok');
+    assert.equal(Number(JSON.parse(php(d, `$c=new PDO('sqlite:'.$argv[1]); echo json_encode($c->query('SELECT count(*) FROM succ_invoices')->fetchColumn());`, [path.join(d, 'factures-cabinet.sqlite')]))), 5);
+  });
+
   console.log(`\n${passed} réussis, ${failed} ratés`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

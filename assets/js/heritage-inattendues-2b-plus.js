@@ -156,9 +156,10 @@
                 const r = await T.save(item); const id = cur?.id || r?.id; setPref('hum', {lastTitle: title});
                 list = await T.items('tune').catch(() => list); cur = list.find(x => x.id === id) || cur; drawTunes();
                 if (!item.id) undo(t('« {title} » est gardé.', {title}), async () => { await T.post('tresor_write', {op: 'delete', id}); list = await T.items('tune').catch(() => []); cur = null; drawTunes(); }); else toast(t('Enregistré.'), 'success'); return; }
-            if (e.target.closest('[data-i2b-carnet]') && sc) { const title = ed.querySelector('[data-i2b-title]').value.trim() || t('Air de la famille');
+            const note = e.target.closest('[data-i2b-carnet]');
+            if (note && sc) { if (note._busy) return; note._busy = true; const title = ed.querySelector('[data-i2b-title]').value.trim() || t('Air de la famille');
                 try { const r = await A().api('carnets_vie_write', {}, {method: 'POST', body: {op: 'save', carnet: 'instruments', kind: 'rec', title, data: {t: 'air', score: t('🎼 Noté dans ✨ Trésors › Noter un air fredonné'), note: `${t('Les notes')} : ${sc.notes.map(x => (x.m == null ? '—' : C.noteNameFr(x.m))).join(' ')}`.slice(0, 1900)}}});
-                    const id = r?.result?.id ?? r?.id; undo(t('L’air est dans « Instruments et répertoire ».'), async () => { if (id) await A().api('carnets_vie_write', {}, {method: 'POST', body: {op: 'delete', id}}); }); } catch (err) { toast(err.message || String(err), 'error'); } return; }
+                    const id = r?.result?.id ?? r?.id; undo(t('L’air est dans « Instruments et répertoire ».'), async () => { if (id) await A().api('carnets_vie_write', {}, {method: 'POST', body: {op: 'delete', id}}); }); } catch (err) { toast(err.message || String(err), 'error'); } finally { note._busy = false; } return; }
             if (e.target.closest('[data-i2b-songs]')) { ext.tresors?.open('chansons'); return; }
             const l = e.target.closest('[data-i2b-load]'); if (l) { const x = list.find(y => y.id === Number(l.dataset.i2bLoad)); if (x) openScore({bpm: Number(x.data?.bpm) || 90, beats: Number(x.data?.beats) || 4, notes: C.fromText(x.data?.score)}, x); return; }
             const d = e.target.closest('[data-i2b-del]'); if (d) await T.removeUndo(Number(d.dataset.i2bDel), {after: async () => { list = await T.items('tune').catch(() => []); drawTunes(); }});

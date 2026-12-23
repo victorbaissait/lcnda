@@ -691,8 +691,8 @@
     /* ═══════════════════════ 🎖️ POILUS ET JOURNAUX DE MARCHE ═══════════════════════ */
 
     const poiluKinds = {incorpore: 'Incorporé', blesse: 'Blessé', malade: 'Malade / évacué', gaze: 'Gazé', prisonnier: 'Fait prisonnier', disparu: 'Disparu', tue: 'Tué', cite: 'Cité / décoré', permission: 'Permission', mutation: 'Changement d’unité', autre: 'Autre'};
-    const MDH = 'https://www.memoiredeshommes.sga.defense.gouv.fr/';
-    const jmoSearch = unit => `https://www.google.com/search?q=${encodeURIComponent(`"${unit}" journal des marches et opérations site:memoiredeshommes.sga.defense.gouv.fr`)}`;
+    const MDH = 'https://www.memoiredeshommes.defense.gouv.fr/';
+    const jmoSearch = unit => `https://www.google.com/search?q=${encodeURIComponent(`"${unit}" journal des marches et opérations site:memoiredeshommes.defense.gouv.fr`)}`;
     const gallicaHistory = unit => `https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=${encodeURIComponent(`(gallica all "historique du ${unit}")`)}`;
     /** Unité où le soldat se trouvait à une date (d'après les périodes saisies). */
     function unitAt(units, date) {

@@ -91,7 +91,7 @@
     }
     /** 📄 un PDF de tes médias : ses pages dessinées ici (pdf.js, livré avec l'app, Apache-2.0), gardées dans le site */
     let pdfjsP = null;
-    const loadPdf = () => { if (!pdfjsP) { pdfjsP = (async () => { const m = await import(new URL('assets/vendor/pdfjs/pdf.min.mjs?v=1', location.href).href); m.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs/pdf.worker.min.mjs?v=1', location.href).href; return m; })(); pdfjsP.catch(() => { pdfjsP = null; }); } return pdfjsP; };
+    const loadPdf = () => { if (!pdfjsP) { pdfjsP = (async () => { const m = await import(new URL('assets/vendor/pdfjs/pdf.min.mjs?v=1', location.href).href); m.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs/pdf.worker.min.mjs?v=1', location.href).href; return ext.clearPdf?.(m) || m; })(); pdfjsP.catch(() => { pdfjsP = null; }); } return pdfjsP; };
     async function renderPdf(url, max = 30) {
         const lib = await loadPdf(), doc = await lib.getDocument({url, isEvalSupported: false}).promise, out = [];
         for (let i = 1; i <= Math.min(doc.numPages, max); i++) {

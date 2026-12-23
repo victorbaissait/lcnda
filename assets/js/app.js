@@ -803,7 +803,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         {id:'socface',name:'Projet SocFace',url:'https://socface.site.ined.fr/',access:'public',cost:'gratuit',category:'Population / histoire sociale',country:'France',description:'Projet scientifique utile pour croiser histoire sociale, familles et populations.'},
         {id:'francearchives',name:'FranceArchives',url:'https://francearchives.gouv.fr/',access:'public',cost:'gratuit',category:'Archives',country:'France',description:'Portail national des archives françaises.'},
         {id:'gallica',name:'Gallica',url:'https://gallica.bnf.fr/',access:'public',cost:'gratuit',category:'Bibliothèque numérique',country:'France',description:'Presse, livres, cartes, images et documents numérisés de la BnF.'},
-        {id:'memoire-hommes',name:'Mémoire des hommes',url:'https://www.memoiredeshommes.sga.defense.gouv.fr/',access:'public',cost:'gratuit',category:'Militaire',country:'France',description:'Bases militaires françaises, morts pour la France, unités, journaux de marche.'},
+        {id:'memoire-hommes',name:'Mémoire des hommes',url:'https://www.memoiredeshommes.defense.gouv.fr/',access:'public',cost:'gratuit',category:'Militaire',country:'France',description:'Bases militaires françaises, morts pour la France, unités, journaux de marche.'},
         {id:'familysearch',name:'FamilySearch',url:'https://www.familysearch.org/',access:'public',cost:'gratuit',category:'Généalogie',country:'',description:'Documents et arbres collaboratifs, compte souvent nécessaire.'},
         {id:'geneanet',name:'Geneanet',url:'https://www.geneanet.org/',access:'public',cost:'semi-gratuit',category:'Généalogie',country:'',description:'Arbres, relevés, bibliothèques et entraide généalogique.'},
         {id:'filae',name:'Filae',url:'https://www.filae.com/',access:'public',cost:'payant',category:'Généalogie',country:'France',description:'Recherches nominatives et collections indexées.'},
@@ -1264,7 +1264,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         ['findagrave','Find a Grave','Généalogie',p=>`https://www.findagrave.com/memorial/search?firstname=${webSearchEnc(p.first)}&lastname=${webSearchEnc(p.last)}${p.year?`&birthyear=${p.year}&birthyearfilter=5`:''}`],
         ['billiongraves','BillionGraves','Généalogie',p=>`https://billiongraves.com/search/results?given_names=${webSearchEnc(p.first)}&family_names=${webSearchEnc(p.last)}${p.year?`&birth_year=${p.year}&year_range=5`:''}`],
         ['matchid','Décès INSEE depuis 1970 (matchID)','Archives et bases',p=>`https://deces.matchid.io/search?q=${webSearchEnc([p.first,p.last,p.year].filter(Boolean).join(' '))}`],
-        ['memoiredeshommes','Mémoire des hommes','Archives et bases',p=>webSearchGoogleSite('memoiredeshommes.sga.defense.gouv.fr',p)],
+        ['memoiredeshommes','Mémoire des hommes','Archives et bases',p=>webSearchGoogleSite('memoiredeshommes.defense.gouv.fr',p)],
         ['leonore','Léonore (Légion d’honneur)','Archives et bases',p=>webSearchGoogleSite('leonore.archives-nationales.culture.gouv.fr',p)],
         ['francearchives','FranceArchives','Archives et bases',p=>`https://francearchives.gouv.fr/fr/search?q=${webSearchEnc(`"${p.name}"`)}`],
         // SocFace : adresse vérifiée EN PARTIE le 2026-11-10 (es_names, es_forenames, es_locations sur l'adresse réelle ; années et genre d'après le code du site)
@@ -1847,6 +1847,10 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const f=feet.at(-1);
             if(f){const r=f.getBoundingClientRect(),vh=window.innerHeight,base=window.innerWidth<=480?16:24,rh=toastRegion.getBoundingClientRect().height||64;
                 if(r.width&&r.top<vh&&r.bottom>vh-base-rh){const want=Math.round(vh-r.top+8);if(want<vh*0.7)lift=want;}}
+            // la barre d'une carte (＋ − 🌐 ↺ Recentrer), juste au-dessus de ce bas : le message passe au-dessus d'elle aussi
+            const bar=[...host.querySelectorAll('.dgm-bar')].find(b=>b.getClientRects().length);
+            if(bar){const b=bar.getBoundingClientRect(),t=toastRegion.getBoundingClientRect(),vh=window.innerHeight,at=lift||(window.innerWidth<=480?16:24);
+                if(b.width&&b.left<t.right&&b.right>t.left&&b.top<vh-at&&b.bottom>vh-at-(t.height||64)){const want=Math.round(vh-b.top+8);if(want<vh*0.7)lift=want;}}
         }else if(toastRegion.children.length&&!(host&&host.tagName==='DIALOG')&&!/^t/.test(document.documentElement.dataset.toastPos||'')){
             // en bas de l’écran : les messages ne couvrent jamais le pied de la colonne (« ＋ Nouvelle fiche », « Nouvel animal »…)
             const foot=document.getElementById('sidebar-footer');
@@ -1991,7 +1995,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     }
     /* ═════ 💾 Réglages enregistrés : un fichier par réglage, pour le garder ou le donner ═════
        Fichier « lcnda-reglage-<outil>-<nom>.json » = {lcnda:'reglage', outil, nom, version:1, donnees}. */
-    const SETTING_TOOLS={'mes-cartes':'« 🗺 Mes cartes » de la Carte',presets:'les designs (Apparence → Mes propres designs)','mes-sites':'« Mes sites » de Chercher sur internet (Réglages → Apparence)','diagram-style':'les styles des diagrammes (⚙️ Personnaliser)',designs:'les designs au choix (A1 à A8)','mode-simple':'le mode simple (Accessibilité → 🧓 Mode simple)',raccourcis:'les raccourcis clavier','widget-raccourcis':'les widgets « Raccourcis »',apparence:'l’apparence (designs)',tableaux:'les réglages des tableaux',animaux:'les animaux',atelier:'l’Atelier de recherche','palette-stats':'les couleurs des statistiques','palette-battues':'les couleurs des battues','palette-badges':'les couleurs des badges',artistes:'les réglages des artistes (champs affichés, page de l’artiste)','types-oeuvres':'les types d’œuvres (✎ Mes types)',labyrinthe:'les réglages du labyrinthe (Jeu)',calculette:'les réglages de la calculette 🧮'};
+    const SETTING_TOOLS={'mes-cartes':'« 🗺 Mes cartes » de la Carte',presets:'les thèmes (Thème et couleurs → ✎ Mes thèmes)','mes-sites':'« Mes sites » de Chercher sur internet (Réglages → Apparence)','diagram-style':'les styles des diagrammes (⚙️ Personnaliser)',designs:'les designs au choix (A1 à A8)','mode-simple':'le mode grand-parent (Accessibilité → 🧓 Mode grand-parent)',raccourcis:'les raccourcis clavier','widget-raccourcis':'les widgets « Raccourcis »',apparence:'l’apparence (Thème et couleurs)',tableaux:'les réglages des tableaux',animaux:'les animaux',atelier:'l’Atelier de recherche','palette-stats':'les couleurs des statistiques','palette-battues':'les couleurs des battues','palette-badges':'les couleurs des badges',artistes:'les réglages des artistes (champs affichés, page de l’artiste)','types-oeuvres':'les types d’œuvres (✎ Mes types)',labyrinthe:'les réglages du labyrinthe (Jeu)',calculette:'les réglages de la calculette 🧮'};
     const settingToolName=o=>(SETTING_TOOLS[o]?i18n(SETTING_TOOLS[o]):i18n('l’outil « {nm} »',{nm:o}));
     function settingFileName(outil,nom){return `lcnda-reglage-${safeExportFilename(outil,'outil')}-${safeExportFilename(nom,'reglage')}.json`;}
     /** ⤓ Exporter un réglage : télécharge le fichier .json */
@@ -2542,8 +2546,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         return `<section class="maintenance-panel my-presets" id="my-presets"><div class="item-title-row"><h3 data-help="Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Preset », dans « ✎ Mes thèmes »." data-help-faq="thème">✎ Mes thèmes</h3><div class="page-actions"><button type="button" class="button small" data-my-preset-new>＋ Nouveau thème…</button>${settingImportButton('data-my-preset-import')}</div></div>
             <details class="my-presets-manage" data-ui-section="my-presets-manage"${(()=>{try{return JSON.parse(localStorage.getItem('genealogie-ui-sections')||'{}')['my-presets-manage']?' open':'';}catch(_){return '';}})()}><summary>${i18n('⚙️ Gérer les presets ({n})',{n:orderedDesignPresets().length})}</summary>
             <p class="muted">Les thèmes proposés dans « Preset » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent.</p>
-            <div class="order-list my-preset-list" data-my-preset-list>${orderedDesignPresets().map((p,i)=>`<div class="order-row has-visibility" data-order-key="${escapeHtml(p.id)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i+1).padStart(2,'0')}</span><label class="order-visible" title="${p.id==='portfolio'?'Toujours proposé':'Proposer dans la liste'}"><input type="checkbox" data-my-preset-show ${p.hidden?'':'checked'} ${p.id==='portfolio'?'disabled':''}></label><b>${escapeHtml(p.label)}${p.own?' ★':''}${all[p.id].dark?' <small class="muted">· sombre</small>':''}</b><span class="my-preset-sws">${presetSwatches(all[p.id])}</span><span class="page-actions"><button type="button" class="icon-button small" data-my-preset-move="-1" title="Monter">↑</button><button type="button" class="icon-button small" data-my-preset-move="1" title="Descendre">↓</button>${p.own?`<button type="button" class="button small secondary" data-my-preset-edit>Modifier</button><button type="button" class="button small secondary" data-my-preset-rename>Renommer</button>`:''}<button type="button" class="button small secondary" data-my-preset-dup title="Créer un design à partir de celui-ci">Dupliquer</button>${settingExportButton('data-my-preset-export')}${p.own?'<button type="button" class="button small secondary danger" data-my-preset-del>Supprimer</button>':''}</span></div>`).join('')}</div>
-            <div class="page-actions"><button type="button" class="button small" data-my-preset-saveorder>Enregistrer l’ordre et les designs montrés</button></div></details></section>`;
+            <div class="order-list my-preset-list" data-my-preset-list>${orderedDesignPresets().map((p,i)=>`<div class="order-row has-visibility" data-order-key="${escapeHtml(p.id)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i+1).padStart(2,'0')}</span><label class="order-visible" title="${p.id==='portfolio'?'Toujours proposé':'Proposer dans la liste'}"><input type="checkbox" data-my-preset-show ${p.hidden?'':'checked'} ${p.id==='portfolio'?'disabled':''}></label><b>${escapeHtml(p.label)}${p.own?' ★':''}${all[p.id].dark?' <small class="muted">· sombre</small>':''}</b><span class="my-preset-sws">${presetSwatches(all[p.id])}</span><span class="page-actions"><button type="button" class="icon-button small" data-my-preset-move="-1" title="Monter">↑</button><button type="button" class="icon-button small" data-my-preset-move="1" title="Descendre">↓</button>${p.own?`<button type="button" class="button small secondary" data-my-preset-edit>Modifier</button><button type="button" class="button small secondary" data-my-preset-rename>Renommer</button>`:''}<button type="button" class="button small secondary" data-my-preset-dup title="Créer un thème à partir de celui-ci">Dupliquer</button>${settingExportButton('data-my-preset-export')}${p.own?'<button type="button" class="button small secondary danger" data-my-preset-del>Supprimer</button>':''}</span></div>`).join('')}</div>
+            <div class="page-actions"><button type="button" class="button small" data-my-preset-saveorder>Enregistrer l’ordre et les thèmes montrés</button></div></details></section>`;
     }
     const MY_PRESET_CSS=`.my-presets .order-row{flex-wrap:wrap}.my-preset-sws{display:inline-flex;gap:3px;margin:0 8px}.my-preset-sw{display:inline-block;width:16px;height:16px;border:1px solid rgba(0,0,0,.25)}
         .my-preset-row-actions{display:inline-flex;gap:4px}.my-preset-editor .my-preset-prev{border:2px solid #111;padding:12px;min-height:170px}.my-preset-prev .pv-card{border:2px solid #111;margin-top:10px}.my-preset-prev .pv-head{padding:6px 10px;font-weight:800}
@@ -2592,12 +2596,12 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const b=e.target.closest('button');if(!b)return;
             if(b.matches('[data-my-preset-new]'))return openPresetEditor({from:$('#design-form [name=preset]')?.value||'portfolio'});
             if(b.matches('[data-my-preset-move]')){const row=b.closest('.order-row');if(b.dataset.myPresetMove==='-1'&&row.previousElementSibling)row.after(row.previousElementSibling);else if(b.dataset.myPresetMove==='1'&&row.nextElementSibling)row.before(row.nextElementSibling);renumberOrderList(list);return;}
-            if(b.matches('[data-my-preset-saveorder]')){const store=presetStore();store.order=$$('.order-row',list).map(r=>r.dataset.orderKey);store.hidden=$$('.order-row',list).filter(r=>!r.querySelector('[data-my-preset-show]').checked).map(r=>r.dataset.orderKey);savePresetStore(store);toast('Liste des designs enregistrée.');renderDesignTools();return;}
+            if(b.matches('[data-my-preset-saveorder]')){const store=presetStore();store.order=$$('.order-row',list).map(r=>r.dataset.orderKey);store.hidden=$$('.order-row',list).filter(r=>!r.querySelector('[data-my-preset-show]').checked).map(r=>r.dataset.orderKey);savePresetStore(store);toast('Liste des thèmes enregistrée.');renderDesignTools();return;}
             const id=keyOf(b);if(!id)return;
             if(b.matches('[data-my-preset-edit]'))return openPresetEditor({id});
             if(b.matches('[data-my-preset-dup]'))return openPresetEditor({from:id});
             if(b.matches('[data-my-preset-export]'))return exportSettingFile('presets',presetLabel(id),{preset:{name:presetLabel(id),...allDesignPresets()[id]}});
-            if(b.matches('[data-my-preset-rename]')){const store=presetStore(),p=store.custom[id];const n=await askText({title:'Renommer le design',message:'Nouveau nom :',value:p.name,okLabel:'Renommer'});if(!n||!n.trim())return;p.name=n.trim().slice(0,60);savePresetStore(store);renderDesignTools();return;}
+            if(b.matches('[data-my-preset-rename]')){const store=presetStore(),p=store.custom[id];const n=await askText({title:'Renommer le thème',message:'Nouveau nom :',value:p.name,okLabel:'Renommer'});if(!n||!n.trim())return;p.name=n.trim().slice(0,60);savePresetStore(store);renderDesignTools();return;}
             if(b.matches('[data-my-preset-del]')){const store=presetStore(),p=store.custom[id];return undoLocalChange(i18n('Thème « {nm} » supprimé',{nm:p.name}),[CUSTOM_PRESETS_KEY,'genealogie-design'],()=>{delete store.custom[id];store.order=store.order.filter(x=>x!==id);store.hidden=store.hidden.filter(x=>x!==id);savePresetStore(store);
                 if(readDesignSettings().preset===id){const d=readDesignSettings();d.preset='portfolio';localStorage.setItem('genealogie-design',JSON.stringify(d));applyDesign();}renderDesignTools();},()=>{applyDesign();renderDesignTools();});}
         });
@@ -2605,7 +2609,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const store=presetStore();
             const got=await importSettingFile('presets',{names:orderedDesignPresets().map(p=>p.label),check:d=>d.preset&&typeof d.preset==='object'&&PRESET_COLOR_KEYS.some(([k])=>isHex(d.preset[k]))});
             if(!got)return;const pid=`my_${Date.now().toString(36)}`;store.custom[pid]={name:got.nom,...cleanPresetColors(got.donnees.preset)};store.order=[...orderedDesignPresets().map(p=>p.id),pid];savePresetStore(store);
-            toast(i18n('Design « {name} » importé : choisis-le dans « Preset ».',{name:got.nom}));renderDesignTools();
+            toast(i18n('Thème « {name} » importé : choisis-le dans « Preset ».',{name:got.nom}));renderDesignTools();
         });
     }
 
@@ -5753,7 +5757,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         $('#workspace').innerHTML=`<section class="page shortcut-page"><header class="page-header"><div><span class="eyebrow">RACCOURCIS CLAVIER</span><h2>Raccourcis clavier</h2><p>${i18n('Clique sur « Changer » puis appuie sur la nouvelle combinaison. Le logiciel te prévient si elle est déjà prise par {os} ou par un autre raccourci. Ces réglages suivent ta base (comme l’apparence). La liste s’affiche aussi avec {key}.',{os:IS_MAC?'macOS':SHORTCUT_PLATFORM==='win'?'Windows':'Linux',key:kbd(shortcutFor(SHORTCUT_DEFS.find(d=>d.id==='help')))})}</p></div><div class="page-actions"><button class="button secondary" type="button" id="shortcut-reset-all" ${customCount?'':'disabled'}>↺ Remettre comme au départ</button></div></header>
             <div data-presets-slot="raccourcis"></div>
             <div class="data-table-wrap"><table class="data-table shortcut-table is-editable">${shortcutTableHtml(true)}</table></div>
-            <div class="maintenance-panel h-ek-panel"><h3>⌨️ Dans les outils de modification</h3><p>Montage vidéo, son, retouche des photos, mise en page : des raccourcis à toi pour chaque outil (aussi dans Réglages → Montage, retouche, mise en page et son).</p><div id="editor-keys-box"></div></div></section>`;
+            <div class="maintenance-panel h-ek-panel"><h3>⌨️ Dans les outils de modification</h3><p>${i18n('Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. C’est le même réglage que dans Réglages → Montage, retouche, mise en page et son.')}</p><div id="editor-keys-box"></div></div></section>`;
         window.LCNDA_EXT?.editorKeysPanel?.($('#editor-keys-box'));
         $$('[data-shortcut-change]').forEach(button=>button.addEventListener('click',()=>captureShortcut(SHORTCUT_DEFS.find(d=>d.id===button.dataset.shortcutChange))));
         $$('[data-shortcut-reset]').forEach(button=>button.addEventListener('click',()=>{const o=shortcutOverrides();delete o[button.dataset.shortcutReset];saveShortcutOverrides(o);renderShortcutSettings();}));
@@ -6564,7 +6568,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function republicanLeap(year){return [3,7,11].includes(year);}
     function republicanYearDays(year){return republicanLeap(year)?366:365;}
     function republicanToJdn(year,month,day){let days=0;for(let y=1;y<year;y++)days+=republicanYearDays(y);return gregorianToJdn(1792,9,22)+days+(month-1)*30+day-1;}
-    function jdnToRepublican(jdn){const epoch=gregorianToJdn(1792,9,22);if(jdn<epoch)return null;let days=jdn-epoch,year=1;while(days>=republicanYearDays(year)){days-=republicanYearDays(year);year++;if(year>20)return null;}const month=Math.floor(days/30)+1,day=days%30+1;if(month>13||month===13&&day>(republicanLeap(year)?6:5))return null;return {year,month,day};}
+    function jdnToRepublican(jdn){const epoch=gregorianToJdn(1792,9,22);if(jdn<epoch||jdn>gregorianToJdn(1805,12,31))return null;let days=jdn-epoch,year=1;while(days>=republicanYearDays(year)){days-=republicanYearDays(year);year++;if(year>20)return null;}const month=Math.floor(days/30)+1,day=days%30+1;if(month>13||month===13&&day>(republicanLeap(year)?6:5))return null;return {year,month,day};}
     function formatCalendarDate(date){return `${String(date.day).padStart(2,'0')}/${String(date.month).padStart(2,'0')}/${date.year}`;}
     function formatRepublicanDate(date){return date?`${date.day} ${republicanMonths[date.month-1]} an ${date.year}`:'Hors période républicaine officielle';}
     // Calendrier juif (calcul arithmétique de Reingold et Dershowitz) : mois numérotés depuis Nissan (1) ; l'année commence en Tichri (7) ; Adar II (13) les années embolismiques
@@ -7408,14 +7412,14 @@ ${backupSectionHtml()}
                 const result=await api('save_site_defaults',{}, {method:'POST',body:{settings:collectSiteDefaultSettings(extra)}});
                 await reloadBootstrap();
                 localStorage.setItem(SITE_DEFAULTS_APPLIED_KEY,String(state.bootstrap?.siteDefaults?.updated_at||''));
-                toast(i18n('{n} comme défaut du site.',{n:plural(result.result.count,'réglage défini','réglages définis')}));
+                toast(Number(result.result.count)>1?i18n('{n} réglages proposés aux autres appareils.',{n:result.result.count}):i18n('Réglages proposés aux autres appareils.'));
             }catch(error){toast(error.message,'error');}
         });
         $('#apply-site-defaults')?.addEventListener('click',()=>{
             // K2 : l'écran montre encore l'ancien design ; il ne doit pas le réécrire par-dessus les défauts qu'on applique
             const k2=window.LCNDA_UI?.autoSavePage?.();if(k2){clearTimeout(k2.timer);k2.pending=false;}
             const applied=applySiteDefaults(state.bootstrap?.siteDefaults,true);
-            toast(applied?'Défauts du site appliqués.':'Aucun défaut de site enregistré.');
+            toast(i18n(applied?'Réglages proposés : appliqués sur cet appareil.':'Aucun réglage n’a encore été proposé aux autres appareils.'));
             renderDesignTools();
             if(state.module==='personnes'&&state.currentPersonId)selectPerson(state.currentPersonId,false);
         });

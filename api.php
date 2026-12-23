@@ -14457,7 +14457,7 @@ function event_republican_text(string $date): string
 function event_year_from_text(string $text): ?int
 {
     $t = ' ' . $text . ' ';
-    if (preg_match('/\bav(?:ant|\.)?\s*J[.\s-]*C/iu', $t)) return null; // avant J.-C. : pas l'an 52 après
+    if (preg_match('/\bav(?:ant|\.)?\s*J[.\s-]*C|\d\s*(?:b\.?\s?c\.?(?:\s?e\.?)?|a\.\s?c\.?|v\.?\s?chr\.?|p\.\s?n\.\s?e\.?)(?![a-z])/iu', $t)) return null; // avant J.-C. (B.C., a. C., v. Chr., p.n.e.) : pas l'an 52 après
     if (preg_match('/(?<!\d)\d{1,2}[\/.\-]\d{1,2}[\/.\-](\d{1,4})(?!\d)/u', $t, $m)) { $y = (int) $m[1]; return $y >= 1 && $y <= 2099 ? $y : null; }
     if (preg_match('/(?<!\d)(\d{4})[\/.\-]\d{1,2}[\/.\-]\d{1,2}(?!\d)/u', $t, $m)) { $y = (int) $m[1]; return $y >= 1 && $y <= 2099 ? $y : null; }
     if (preg_match('/(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)/', $t, $m)) return (int) $m[1];

@@ -328,17 +328,27 @@
         }
         return res;
     }
-    /** JPEG sans métadonnées, sans perte : Exif, XMP, IPTC, commentaires partent ; le profil de couleur (ICC) et JFIF restent */
+    /** où finit l'image d'un JPEG (après sa marque de fin), depuis le début i de ses données ; sans marque de fin (fichier coupé) : tout le reste */
+    function jpegEnd(u, i) {
+        while (i >= 0 && i + 1 < u.length) {
+            const m = u[i + 1];
+            if (u[i] !== 0xff || m === 0 || m === 0xff || (m >= 0xd0 && m <= 0xd7)) { i = u.indexOf(0xff, i + 1); continue; }
+            if (m === 0xd9) return i + 2;
+            i += 2 + ((u[i + 2] << 8) | u[i + 3]); // une image progressive : ses tables et ses balayages suivants
+        }
+        return u.length;
+    }
+    /** JPEG sans métadonnées, sans perte : Exif, XMP, IPTC, commentaires partent, et ce qui est collé après l'image (la vidéo d'une « photo animée » de téléphone, avec sa position) ; le profil de couleur (ICC) et JFIF restent */
     function stripJpeg(bytes) {
         const u = u8of(bytes); if (u[0] !== 0xff || u[1] !== 0xd8) return u;
         const parts = [u.subarray(0, 2)]; let i = 2;
         while (i + 4 <= u.length) {
-            if (u[i] !== 0xff) return u; // mal formé : on ne touche à rien
-            const m = u[i + 1];
-            if (m === 0xda) { parts.push(u.subarray(i)); break; } // le début de l'image : tout le reste tel quel
+            if (u[i] !== 0xff) { i = u.indexOf(0xff, i); if (i < 0) return u; continue; } // des octets perdus entre deux blocs : sautés, comme dans les lecteurs d'images
+            const m = u[i + 1]; if (m === 0xff) { i++; continue; }
+            if (m === 0xda) { parts.push(u.subarray(i, jpegEnd(u, i))); break; } // l'image elle-même : telle quelle
             if (m === 0xd9) { parts.push(u.subarray(i, i + 2)); break; }
             if (m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { parts.push(u.subarray(i, i + 2)); i += 2; continue; }
-            const len = (u[i + 2] << 8) | u[i + 3]; if (len < 2 || i + 2 + len > u.length) return u;
+            const len = (u[i + 2] << 8) | u[i + 3]; if (len < 2 || i + 2 + len > u.length) return u; // coupé avant l'image : il n'y a rien à montrer
             const seg = u.subarray(i, i + 2 + len);
             const icc = m === 0xe2 && String.fromCharCode(...u.subarray(i + 4, i + 15)) === 'ICC_PROFILE';
             const drop = (m >= 0xe1 && m <= 0xef && !icc) || m === 0xfe;
@@ -355,7 +365,6 @@
         const parts = [u.subarray(0, 8)]; let i = 8;
         while (i + 12 <= u.length) {
             const len = ((u[i] << 24) >>> 0) + (u[i + 1] << 16) + (u[i + 2] << 8) + u[i + 3], type = String.fromCharCode(u[i + 4], u[i + 5], u[i + 6], u[i + 7]);
-            if (i + 12 + len > u.length) return u;
             if (!['tEXt', 'zTXt', 'iTXt', 'eXIf', 'tIME'].includes(type)) parts.push(u.subarray(i, i + 12 + len));
             i += 12 + len; if (type === 'IEND') break;
         }
@@ -369,7 +378,7 @@
         if (four(0) === 'RIFF' && four(8) === 'WEBP') { // WebP : sans les blocs EXIF ni XMP, et sans leur drapeau
             const parts = []; let i = 12;
             while (i + 8 <= u.length) {
-                const n = (u[i + 4] | (u[i + 5] << 8) | (u[i + 6] << 16)) + u[i + 7] * 16777216, end = i + 8 + n + (n & 1); if (i + 8 + n > u.length) return u;
+                const n = (u[i + 4] | (u[i + 5] << 8) | (u[i + 6] << 16)) + u[i + 7] * 16777216, end = i + 8 + n + (n & 1); // (un fichier coupé garde ce qui reste de son image)
                 if (!['EXIF', 'XMP '].includes(four(i))) { const c = u.slice(i, Math.min(end, u.length)); if (four(i) === 'VP8X') c[8] &= ~0x0c; parts.push(c); }
                 i = end;
             }

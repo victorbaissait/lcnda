@@ -509,7 +509,7 @@ const GESTES = {
         await B.go('#dashboard'); await B.quiet(300, 10000); B.cut(); await sleep(200); B.take(); await B.toasts();
         for (const h of MAIN.slice(1)) {
             await B.go(h); await sleep(1500); await B.quiet(300, 6000); const l = await B.look(), said = await B.toasts(), t = await B.page.evaluate(() => (document.querySelector('#workspace')?.innerText || '').replace(/\s+/g, ' ').trim());
-            for (const e of B.take()) if (!/requête coupée/.test(e)) bad(`serveur coupé, ${h}`, e);
+            for (const e of B.take()) if (!/requête coupée|Pas de connexion avec LCNDA/.test(e)) bad(`serveur coupé, ${h}`, e); // le journal de la console dit la panne : voulu
             if (l.spin) bad(`serveur coupé, ${h}`, 'rond qui tourne sans fin : ' + l.spin.join(' ; ')); if (l.blank) bad(`serveur coupé, ${h}`, 'écran vide');
             if (!/serveur|réessayer|répond|connexion/i.test(t + said.join(' '))) bad(`serveur coupé, ${h}`, `aucun message : « ${t.slice(0, 100)} »`);
         }

@@ -130,6 +130,15 @@ const SECRET = /SECRETVIVANT|Zoé|Yves|Xavière|Wilfrid|Cachou|CONFIDENTIEL|1991
         assert.ok(!cles(nu('etradio', exemple('etradio')).svg).includes('vivant') && cles(nu('etradio', exemple('etradio', { avance: .5 })).svg).includes('vivant'), 'l’arbre vivant avant les rayons X');
     });
 
+    await t('rien ne sort du cadre : la place de chaque morceau, à plusieurs moments, avec peu de générations et les plus grandes tailles', () => {
+        const s = boite(), E = s.window.LCNDA_EXT; vm.runInContext(src('assets/js/app-refaire-core.js'), s, { filename: 'app-refaire-core.js' }); const C = E.refaireCore, RR = E.diagramRender, trop = []; let n = 0;
+        // la main et l'ombre du feuillage dépassent exprès : le cadre les coupe (clipPath)
+        const coupes = { etmain: /^(main|ombre|pli)/, etradio: /^ombre/ }, cas = { etfeu: [{ at: 1850 }, { decor: 'mer' }, { size: 160 }], etsolaire: [{ avance: 0 }, { avance: .4 }, { avance: .63, size: 180 }, { tilt: 70 }], ethelice: [{ gens: 2 }, { gens: 2, avance: .4, tors: 60 }, { gens: 3, size: 160, thick: 180 }, { sens: 'debout', gens: 2 }], etcoeur: [{ at: 1850 }, { amp: 160 }], etmain: [{ side: 'droite' }], etempreinte: [{ gens: 3 }, { support: 'verre' }], etradio: [{ gens: 2 }, { hauteur: 150 }] };
+        for (const k of KINDS) for (const o of cas[k]) for (const x of Object.keys(o)) assert.ok(x === 'avance' || RR.KINDS[k].options.some(y => y.k === x), `${k} : réglage ${x} inconnu`);
+        for (const k of KINDS) for (const W of [868, 358]) for (const o of [{}, ...cas[k]]) { const r = RR.KINDS[k].render({ ...exemple(k, { adv: true, ...o }), kind: k }, W, W < 560 ? 11 : 12), v = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${r.h}">${r.svg}</svg>`; for (const p of C.pieces(v)) { if (coupes[k]?.test(p.key)) continue; const b = C.info(v, p.key)?.box; if (!b) continue; n++; const d = Math.max(-b.x, -b.y, b.x + b.w - W, b.y + b.h - r.h); if (d > 3) trop.push(`${k} ${W} ${JSON.stringify(o)} ${p.key} : ${Math.round(d)} px`); } }
+        assert.deepEqual(trop, []); console.log(`  (${n} places mesurées)`);
+    });
+
     /* ── 7. les calculs, vérifiés à la main ── */
     await t('feu d’artifice : une fusée par naissance passée, le compteur, la taille suit les années vécues', () => {
         const sp = { kind: 'etfeu', rows: [['A MAZAUD', 1800, 80], ['B MAZAUD', 1810, 5], ['C DURAND', 1820, 40], ['D DURAND', 1850, '']].map(([name, year, age]) => ({ name, year: String(year), age: String(age), branch: name.split(' ')[1] })), o: {} };

@@ -355,7 +355,7 @@
                 <div class="h-ia-advbtns">
                     <button type="button" class="button small secondary" data-ia-cs="save">💾 ${esc(i18n('Enregistrer'))}</button>
                     <span class="h-ia-advname"><input type="text" data-ia-cs-name maxlength="80" placeholder="${esc(i18n('Nom de la consigne'))}" aria-label="${esc(i18n('Nom de la consigne'))}" autocomplete="off" spellcheck="false"><button type="button" class="button small secondary" data-ia-cs="saveas">💾 ${esc(i18n('Enregistrer sous ce nom'))}</button></span>
-                    <button type="button" class="button small secondary" data-ia-cs="reset" title="${esc(i18n('Remettre le texte de la consigne choisie (ou celle d’origine), sans tes changements'))}">↺ ${esc(i18n('Réinitialiser'))}</button>
+                    <button type="button" class="button small secondary" data-ia-cs="reset" title="${esc(i18n('Remettre le texte de la consigne choisie (ou celle d’origine), sans tes changements'))}">↺ ${esc(i18n('Remettre comme au départ'))}</button>
                     <button type="button" class="button small secondary" data-ia-cs="orig">↩ ${esc(i18n('Revenir à la consigne d’origine'))}</button>
                     <button type="button" class="button small secondary danger" data-ia-cs="del">🗑 ${esc(i18n('Supprimer'))}</button>
                 </div></div></details>`;

@@ -67,13 +67,19 @@
     ["Ketkä elivät yli 70-vuotiaiksi?", "qui est mort après 70 ans"],
     ["Kuinka kauas sukupuu ulottuu?", "combien de générations"],
     ["Ranskan ulkopuolella syntyneet", "qui n’est pas né en France"],
-    ["Missä syntyi eniten ihmisiä?", "les lieux de naissance les plus fréquents"]
+    ["Missä syntyi eniten ihmisiä?", "les lieux de naissance les plus fréquents"],
+    ["Ristiriitaiset päivämäärät", "dates incohérentes"],
+    ["viimeistään vuonna 1800 syntyneet", "nés avant 1801"],
+    ["Sophie Durandin ja Paul Mazaudin yhteiset esivanhemmat", "lien entre Sophie Durand et Paul Mazaud"],
+    ["Durandit Lillessä", "les Durand à Lille"],
+    ["Ketkä syntyivät 12. maaliskuuta 1930 jälkeen?", "qui est né après le 12 mars 1930"],
+    ["Ketkä kuolivat 1.1.1900 ja 31.12.1950 välillä?", "qui est mort entre le 1er janvier 1900 et le 31 décembre 1950"]
   ],
   "ui": ["Petrus Mazaudin lapset", "^kysymys luettu kielellä: suomi$", "^Petrus MAZAUD: 2 lasta\\.$", "^lapset: Petrus MAZAUD"],
   "yes": ["Kuka on syntynyt Lillessä ennen vuotta 1850?", "Montako lasta Petrus Mazaudilla oli", "Milloin Petrus Mazaud syntyi", "Petrus Mazaudin lapset", "Ketkä ovat isovanhempani", "syntynyt ennen vuotta 1850"],
   "js": {
     "first": ["kuka", "ketka", "kenen", "kenella", "kenelta", "kenelle", "keta", "mitka", "minka", "mita", "missa", "mista", "mihin", "milloin", "koska", "montako", "kuinka", "miksi", "miten", "nayta", "luettele", "kerro"],
-    "kin": ["lapset", "lapsi", "pojat", "poika", "tyttaret", "tytar", "vanhemmat", "aiti", "sisarukset", "veljet", "sisaret", "siskot", "puolisisarukset", "isovanhemmat", "isoisa", "isoaiti", "isoisovanhemmat", "lapsenlapset", "lapsenlapsi", "lapsenlapsenlapset", "serkut", "serkku", "pikkuserkut", "sedat", "enot", "tadit", "puoliso", "puolisot", "aviomies", "vaimo", "appivanhemmat", "anoppi", "vavy", "minia", "kummit", "kummiseta", "kummitati", "kummilapset", "perilliset", "esivanhemmat", "esi-isat", "jalkelaiset", "lapseni", "lapsenlapseni", "vanhempani", "isani", "aitini", "isovanhempani", "isoisani", "isoaitini", "isoisovanhempani", "sisarukseni", "serkkuni", "puolisoni", "esivanhempani", "esi-isani", "jalkelaiseni", "syntyneet", "kuolleet", "avioituneet", "syntymapaikka", "kuolinpaikka", "syntymaaika", "kuolinaika", "syntymapaiva", "kuolinpaiva", "ammatti"],
+    "kin": ["lapset", "lapsi", "pojat", "poika", "tyttaret", "vanhemmat", "aiti", "sisarukset", "veljet", "sisaret", "siskot", "puolisisarukset", "isovanhemmat", "isoisa", "isoaiti", "isoisovanhemmat", "lapsenlapset", "lapsenlapsi", "lapsenlapsenlapset", "serkut", "serkku", "pikkuserkut", "enot", "tadit", "puoliso", "puolisot", "aviomies", "vaimo", "appivanhemmat", "anoppi", "kummit", "kummiseta", "kummitati", "kummilapset", "perilliset", "esivanhemmat", "esi-isat", "jalkelaiset", "lapseni", "lapsenlapseni", "vanhempani", "isani", "aitini", "isovanhempani", "isoisani", "isoaitini", "isoisovanhempani", "sisarukseni", "serkkuni", "puolisoni", "esivanhempani", "esi-isani", "jalkelaiseni", "syntyneet", "kuolleet", "avioituneet", "syntymapaikka", "kuolinpaikka", "syntymaaika", "kuolinaika", "syntymapaiva", "kuolinpaiva", "ammatti"],
     "of": [],
     "event": ["syntynyt", "syntyneet", "syntyi", "syntyivat", "kuollut", "kuolleet", "kuoli", "kuolivat", "avioitunut", "avioituneet", "avioitui", "avioituivat", "vihitty", "vihityt", "kastettu", "kastetut", "haudattu", "haudatut"],
     "after": ["ennen", "vuonna", "vuoden", "vuosien", "vuosina", "vuodesta", "noin", "samana", "alle", "yli", "naiset", "miehet", "henkilot"]

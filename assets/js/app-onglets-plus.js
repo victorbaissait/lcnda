@@ -333,7 +333,7 @@
                     return `<div class="order-row has-visibility${own.has(k) ? ' is-own' : ''}${on ? '' : ' is-hidden'}" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(++n).padStart(2, '0')}</span>${iconBtn(k, txt)}<b>${esc(stripIcon(txt) || k)}</b>${own.has(k) ? `<span class="tp-tag is-own">${esc(i18n('mon onglet'))}</span>` : ''}<label class="order-visible tp-vis" title="${esc(fixed ? i18n('Toujours visible') : i18n('Afficher dans le menu'))}"><input type="checkbox" data-tp-vis="${esc(k)}" ${on ? 'checked' : ''} ${fixed ? 'disabled' : ''} aria-label="${esc(i18n('Afficher « {name} » dans le menu', {name: txt || k}))}"></label></div>`; }).join('')}</div>
                 <label class="checkbox-line tp-own-last"><input type="checkbox" data-tp-own-last ${ownLast() ? 'checked' : ''}> ${esc(i18n('Mettre mes onglets à la fin du menu'))}</label>
                 <p class="ui-hint">${esc(i18n('Un onglet que tu crées arrive au bout du menu ; l’ordre que tu as déjà réglé ne bouge pas.'))}</p>
-                ${own.size && !grouped ? `<p><button type="button" class="button small secondary" data-tp-own-group>${esc(i18n('⤓ Regrouper mes onglets à la fin'))}</button></p>` : ''}`;
+                ${own.size && !grouped ? `<p><button type="button" class="button small secondary" data-tp-own-group>${esc(i18n('↓ Regrouper mes onglets à la fin'))}</button></p>` : ''}`;
         }
         function bodyHtml() {
             const u = usages(), all = CATALOG.filter(ready).map(item => ({item, st: status(item, u)})).filter(x => x.st !== 'off');

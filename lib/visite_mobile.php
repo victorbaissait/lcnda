@@ -316,7 +316,7 @@ function vm_media_insert(PDO $pdo, string $file, string $title, string $desc, in
 function visite_import(PDO $pdo, array $d, ?array $file): array
 {
     [$j, $zip, $photos] = vm_read_zip($file);
-    $files = []; $open = true;
+    $files = []; $open = true; $damaged = [];
     try {
         $p = vm_plan_of($pdo, $j);
         $vid = (int) $p['id'];
@@ -350,6 +350,7 @@ function visite_import(PDO $pdo, array $d, ?array $file): array
             $k = 0;
             foreach ($r['photos'] ?? [] as $ph) {
                 $bytes = (string) $zip->getFromIndex($photos[$ph], VM_MAX_PHOTO);
+                if (zip_entry_damaged($zip, (int) $photos[$ph], hash('crc32b', $bytes))) { $damaged[] = (string) $ph; }
                 $k++;
                 $f = vm_store_photo($bytes, '', $files);
                 $vw = $r['views'][$ph] ?? []; // 📸 « vue 123 », « p. 14 », « ⚠ floue » notés par l'assistant de prise de vue
@@ -378,7 +379,7 @@ function visite_import(PDO $pdo, array $d, ?array $file): array
         log_change($pdo, 'archive_visit_plan', $vid, 'update', 'Résultats de la visite rapportés du téléphone : ' . (string) $p['title']);
         vm_access($pdo, 'case_open', $p, 'visite_import');
         $open = false; $zip->close();
-        return ['visit_id' => $vid, 'digests' => $nDig, 'media' => $nMed, 'pieces' => $nPiece, 'cotes' => count($todo), 'done' => $set['visite_done'] === 'auto', 'report' => array_values(array_unique($persons))];
+        return ['warnings' => $damaged ? [zip_damaged_message($damaged)] : [], 'visit_id' => $vid, 'digests' => $nDig, 'media' => $nMed, 'pieces' => $nPiece, 'cotes' => count($todo), 'done' => $set['visite_done'] === 'auto', 'report' => array_values(array_unique($persons))];
     } catch (Throwable $e) {
         foreach ($files as $f) { @unlink($f); }
         if ($open) { try { $zip->close(); } catch (Throwable $_) {} }

@@ -49,7 +49,7 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ✓ ' +
         assert.equal(L.url('bulletin_lois', P), 'https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=' + encodeURIComponent('(gallica all "Jean MAZAUD") and (gallica all "Bulletin des lois")'));
         assert.equal(L.url('conscription', P), 'https://francearchives.gouv.fr/fr/search?q=' + encodeURIComponent('tirage au sort conscription Tulle'));
         assert.match(L.url('hathitrust', P), /^https:\/\/babel\.hathitrust\.org\/cgi\/ls\?q1=%22Jean%20MAZAUD%22/);
-        assert.equal(L.url('cie_indes', P), 'https://www.memoiredeshommes.sga.defense.gouv.fr/', 'pas de forme connue : l’accueil, le nom copié');
+        assert.equal(L.url('cie_indes', P), 'https://www.memoiredeshommes.defense.gouv.fr/', 'pas de forme connue : l’accueil, le nom copié');
         assert.equal(L.copyText('cie_indes', P), 'MAZAUD Jean');
         assert.equal(L.url('gedbas', P, {gedbas: 'https://gedbas.example/?n={nom}&p={prenom}'}), 'https://gedbas.example/?n=MAZAUD&p=Jean');
         assert.equal(L.url('gedbas', P, {gedbas: 'javascript:alert(1)'}), 'https://gedbas.genealogy.net/', 'un modèle dangereux est ignoré');

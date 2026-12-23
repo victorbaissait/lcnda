@@ -745,6 +745,62 @@ $sha=hash('sha256',file_get_contents($argv[4]));try{$o['colis']=filesize(MEDIA_D
             const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 60000 }), out = JSON.parse(r.stdout.trim().split('\n').pop());
             assert.equal(out[0], 1, 'un PDF ordinaire'); assert.match(out[1], /^Ce PDF est abîmé/); assert.match(out[2], /^Ce PDF est abîmé/); assert.match(out[3], /^Ce PDF est protégé par un mot de passe/);
         });
+        await step('archives : quelques octets de .bz2 qui deviennent des dizaines de Mo : arrêtés pendant la décompression, avec une phrase ; un .bz2 ordinaire s’ouvre', async () => {
+            const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8'), wasm = fs.readFileSync(path.join(appRoot, 'assets/vendor/7z-wasm/7zz.wasm')), seven = (await import(require('node:url').pathToFileURL(path.join(appRoot, 'assets/vendor/7z-wasm/7zz.es6.js')).href)).default;
+            const src = read('assets/js/app-archives-engine.js'), at = "(await import(vurl('7z-wasm/7zz.es6.js'))).default"; assert.ok(src.includes(at)); let wrote = 0;
+            const mod = { exports: {} }, make = async o => { const sz = await seven({ ...o, wasmBinary: wasm }), w = sz.FS.write; sz.FS.write = (...a) => { wrote += a[3]; return w(...a); }; return sz; };
+            new Function('module', 'exports', 'require', 'globalThis', '__make', src.replace(at, '__make'))(mod, mod.exports, require, { LCNDA_SHEET: require(path.join(appRoot, 'assets/js/app-tableur-engine.js')) }, make);
+            const AR = mod.exports, open = (b64, name) => AR.open(new File([Buffer.from(b64, 'base64')], name)), loc = globalThis.location; globalThis.location = { href: 'http://x/' };
+            try {
+                const good = await open('QlpoOTFBWSZTWXNTIWsAAJXXlAAQQAUkAgIQPiSeAAAgCAAgAJAoAMRppo0E1VRoDJoNPSMoaw3hwhzh1htDSGcO0NIZ0NKHyGsOMMoe4YhnDEOUPkN6GIbQxD7DeH6hnDEP4u5IpwoSDmpkLWA=', 'acte.txt.bz2'); assert.match(Buffer.from(await good.read(good.entries[0].path)).toString('utf8'), /^Acte de Désiré MAZAUD/);
+                wrote = 0; const bad = await open('QlpoOTFBWSZTWVfG138BQUFAgMAAAAEACCAAMMwFKaZAkCbFAkCeLuSKcKEgr42u/g==', 'registre.bz2'); // 40 Mo de zéros
+                await assert.rejects(() => bad.read(bad.entries[0].path), /archive refusée : elle se décompresse en beaucoup trop gros/); assert.ok(wrote < 4 * 1048576, 'arrêté tout de suite, pas après : ' + wrote);
+            } finally { if (loc === undefined) delete globalThis.location; else globalThis.location = loc; }
+        });
+        const up = (action, buf, name, fields = {}) => upload(action, { file: [buf, name] }, fields);
+        const spoil = (buf, name) => { const b = Buffer.from(buf), at = b.indexOf(Buffer.from(name)) + name.length + 1500; for (let i = 0; i < 6; i++) b[at + i] ^= 0xff; return b; }; // quelques octets changés au milieu d'une photo du .zip
+        const JPEG = Buffer.concat([Buffer.from('ffd8ffe000104a46494600010100000100010000', 'hex'), crypto.randomBytes(6000), Buffer.from('ffd9', 'hex')]);
+        await step('dossier de succession archivé : ↶ remet la même photo (pas en double) ; une photo abîmée dans l’archive est dite ; ↶ d’une reprise retire ses photos, une reprise ratée aussi', async () => {
+            fs.writeFileSync(path.join(dir, 'media', 'acte-lacombe.jpg'), JPEG);
+            exec("INSERT INTO persons(id, first_name, last_name, living_status) VALUES(1,'Robert','LACOMBE','deceased'),(2,'Jeanne','DURAND','deceased'),(3,'Paul','LACOMBE','deceased');INSERT INTO families(id, partner1_id, partner2_id) VALUES(1,1,2);INSERT INTO family_children(family_id, child_id) VALUES(1,3);INSERT INTO media(id, filename, title, media_type) VALUES(1,'acte-lacombe.jpg','Acte de décès','image');INSERT INTO media_links(media_id, entity_type, entity_id) VALUES(1,'person',1)");
+            const w = async b => { const r = await post('successoral_write', b); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300)); return r.body.result; };
+            const id = (await w({ op: 'save', deceased_id: 1, number: '2026-020' })).id; for (const p of [2, 3]) await w({ op: 'attach', case_id: id, person_id: p, role: 'heir' });
+            await w({ op: 'state', id, state: 'clos' }); const a = await w({ op: 'archive_file', id, keep_addresses: 1 }); assert.equal(count('persons'), 0);
+            const file = fs.readFileSync(path.join(dir, 'backups', 'succ-archives', a.token)), linked = () => sql("SELECT m.id, m.filename FROM media m JOIN media_links l ON l.media_id=m.id JOIN persons p ON p.id=l.entity_id AND l.entity_type='person' AND p.last_name='LACOMBE'");
+            const undone = await w({ op: 'reimport', token: a.token, to: '' }); // ↶ Annuler l'archivage
+            assert.deepEqual([count('persons'), count('media'), media(), linked(), undone.warnings], [3, 1, ['acte-lacombe.jpg'], [{ id: 1, filename: 'acte-lacombe.jpg' }], []]);
+            await w({ op: 'reimport_undo', case_id: undone.case_id }); assert.deepEqual([count('persons'), count('media'), media()], [0, 1, ['acte-lacombe.jpg']], 'une photo qui était là avant reste');
+            // sur un autre ordinateur : la photo n'y est pas, et l'archive a été abîmée en route
+            const bring = async buf => (await up('successoral_write', buf, a.file, { op: 'reimport_upload' })).body.result.token;
+            exec('DELETE FROM media'); fs.rmSync(path.join(dir, 'media', 'acte-lacombe.jpg'));
+            const good = await w({ op: 'reimport', token: await bring(file), to: '' }); assert.deepEqual([good.warnings, media(), count('media')], [[], ['acte-lacombe.jpg'], 1]); assert.deepEqual(fs.readFileSync(path.join(dir, 'media', 'acte-lacombe.jpg')), JPEG);
+            await w({ op: 'reimport_undo', case_id: good.case_id }); assert.deepEqual([count('persons'), count('media'), media()], [0, 0, []]);
+            const hurt = await w({ op: 'reimport', token: await bring(spoil(file, 'medias/acte-lacombe.jpg')), to: '' }); assert.match(hurt.warnings.join(' '), /abîmés.*acte-lacombe\.jpg/);
+            await w({ op: 'reimport_undo', case_id: hurt.case_id }); assert.deepEqual([count('persons'), count('media'), media()], [0, 0, []]);
+            // un dossier.json tordu : la reprise échoue après avoir posé la photo ; rien ne reste
+            const f = path.join(work, 'tordu.zip'); fs.writeFileSync(f, file); php(`$z=new ZipArchive();$z->open($argv[1]);$j=json_decode($z->getFromName('dossier.json'),true);foreach($j['family_children'] as &$x){unset($x['child_id']);}unset($x);$j['deadlines']=['x'];$z->addFromString('dossier.json',json_encode($j));$z->close();`, f);
+            const ko = await post('successoral_write', { op: 'reimport', token: await bring(fs.readFileSync(f)), to: '' }); assert.ok(ko.status >= 400, JSON.stringify(ko.body)); assert.deepEqual([count('persons'), count('media'), media()], [0, 0, []]);
+        });
+        await step('musée reçu, visite aux archives rapportée du téléphone : une photo abîmée dans le .zip est dite, le reste est rangé', async () => {
+            const box = zip([['musee.json', JSON.stringify({ type: 'lcnda-musee', title: 'Musée MAZAUD', rooms: [{ key: 'a', name: 'Salon', items: [{ kind: 'photo', title: 'Noces', image: 'fichiers/1.jpg' }, { kind: 'photo', title: 'La ferme', image: 'fichiers/2.jpg' }] }] })], ['fichiers/1.jpg', JPEG], ['fichiers/2.jpg', Buffer.from(JPEG).reverse()]]);
+            const ok = await up('museum_import', box, 'm.lcnda-musee.zip'); assert.deepEqual([ok.status, ok.body.warnings], [200, []], JSON.stringify(ok.body));
+            const ko = await up('museum_import', spoil(box, 'fichiers/2.jpg'), 'm.lcnda-musee.zip'); assert.equal(ko.status, 200); assert.match(ko.body.warnings.join(' '), /abîmés.*2\.jpg/); assert.doesNotMatch(ko.body.warnings.join(' '), /1\.jpg/);
+            assert.equal(sql('SELECT i.id FROM museum_items i JOIN museum_rooms r ON r.id=i.room_id WHERE r.museum_id=' + Number(ko.body.id)).length, 2);
+            const w = async (b, action = 'compl_write') => { const r = await post(action, b); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300)); return r.body.result; }, C = require(path.join(appRoot, 'assets/js/heritage-complements-core.js'));
+            const ad = (await w({ name: 'Archives départementales de la Corrèze', kind: 'ad', dept_code: '19', city: 'Tulle' }, 'save_archive_service')).id;
+            const plan = await w({ op: 'visite_prepare', service_id: ad, date: '2026-12-01', items: [{ cote: '2 E 145/7', title: 'Naissance', place: 'Tulle', kind: 'birth' }] }), page = (await w({ op: 'visite_render', id: plan.id })).data;
+            const items = [{ id: page.items[0].id, result: 'found', note: 'Acte n° 14', photos: ['p1.jpg', 'p2.jpg'], at: '' }], results = JSON.stringify({ format: 'lcnda-visite', version: 1, visit: page.visit, checksum: page.checksum, saved_at: new Date().toISOString(), items, extra: [], sum: C.fnv(JSON.stringify([items, []])) });
+            const phone = spoil(zip([['results.json', results], ['photos/p1.jpg', JPEG], ['photos/p2.jpg', Buffer.concat([JPEG.subarray(0, 40), Buffer.from(JPEG).reverse()])]]), 'photos/p2.jpg');
+            const seen = await up('compl_write', phone, 'v.zip', { op: 'visite_analyze' }); assert.equal(seen.status, 200, JSON.stringify(seen.body));
+            const put = await up('compl_write', phone, 'v.zip', { op: 'visite_import', choices: JSON.stringify(seen.body.result.rows.map(r => ({ key: r.key, on: true }))) }); assert.equal(put.status, 200, JSON.stringify(put.body));
+            assert.equal(put.body.result.media, 2); assert.match(put.body.result.warnings.join(' '), /abîmés.*p2\.jpg/); assert.doesNotMatch(put.body.result.warnings.join(' '), /p1\.jpg/);
+        });
+        await step('gedcom : « Convertir en UTF-8 » un fichier sans ligne CHAR garde sa première ligne « 0 HEAD » ; le fichier rendu se réimporte', async () => {
+            const src = '0 HEAD\r\n1 SOUR ESSAI\r\n1 GEDC\r\n2 VERS 5.5.1\r\n0 @I1@ INDI\r\n1 NAME Désiré /MAZAUD/\r\n0 TRLR\r\n', fd = new FormData(); fd.append('file', new Blob([src]), 'vieux.ged'); fd.append('target', 'utf8'); fd.append('csrf', csrf);
+            const r = await fetch(`${base}api.php?action=conv_gedcom`, { method: 'POST', headers: { Cookie: cookie, 'X-CSRF-Token': csrf }, body: fd }), out = await r.text(); assert.equal(r.status, 200, out.slice(0, 200));
+            assert.deepEqual(out.split(/\r?\n/).slice(0, 4), ['0 HEAD', '1 CHAR UTF-8', '1 SOUR ESSAI', '1 GEDC']);
+            await impOk(Buffer.from(out), 'vieux-utf8.ged'); assert.deepEqual(names(), ['Désiré MAZAUD']);
+        });
     } finally {
         try { proc.kill('SIGKILL'); } catch (_) { /* déjà arrêté */ }
         try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) { /* rien */ }

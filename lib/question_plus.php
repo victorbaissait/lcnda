@@ -458,9 +458,9 @@ function qp_direct(PDO $pdo, string $q, int $personId = 0): ?array
     }
 
     // ── 🎖 morts à la guerre, morts pour la France, morts pendant une guerre (champ « Mort pour la France » et dates de décès)
-    if (preg_match('/ (morts?|mortes?|tues?|tuees?|decedes?|decedees?|tombes?|disparus?) /', $t) && (preg_match('/ (a la guerre|au combat|au front|pour la france|a l ennemi|en guerre) /', $t) || (preg_match('/ (pendant|durant|lors de|a) /', $t) && preg_match('/ (guerre|guerres) /', $t)))) {
+    if (preg_match('/ (morts?|mortes?|tues?|tuees?|decedes?|decedees?|tombes?|disparus?) /', $t) && (preg_match('/ (a la guerre|au combat|au front|pour la france|a l ennemi|en guerre) /', $t) || (preg_match('/ (pendant|durant|lors de|a|dans|en|sous|au cours de) /', $t) && preg_match('/ (guerre|guerres|14[- ]18|39[- ]45|1914[- ]1918|1939[- ]1945) /', $t)))) {
         $era = null;
-        foreach (QM_ERAS as $re => $v) { if ($v[3] && preg_match('/\b(' . $re . ')\b/', $t)) { $era = $v; break; } }
+        foreach (QM_ERAS as $re => $v) { if ($v[3] && preg_match('/\b(' . str_replace('-', '[- ]', $re) . ')\b/', $t)) { $era = $v; break; } } // « 14-18 » : ici les traits d'union sont des espaces
         $wars = $era ? [$era] : array_values(array_filter(QM_ERAS, static fn($v) => $v[3]));
         $all = qm_humans($pdo); $mpf = [];
         try { foreach ($pdo->query("SELECT id FROM persons WHERE mort_pour_la_france='yes'")->fetchAll(PDO::FETCH_COLUMN) as $x) { $mpf[(int) $x] = true; } } catch (Throwable $_) {}
@@ -530,6 +530,11 @@ function qp_negations(string $q): array
     $cut('/(?:qui\s+)?(?:ne|n[\'’])\s*(?:sont|est|[ée]taient|[ée]tait)\s+pas\s+(?:des|mes|un|une|parmi\s+les|parmi\s+mes)?\s*(?:anc[êe]tres?|aïeux|aieux|ascendants?)(?![\p{L}])/iu', static function () use (&$crit, &$labels) { $crit['not_ancestors'] = 1; $labels[] = i18n_t('qui ne sont pas des ancêtres'); });
     // « qui ne sont pas nées à Lille », « pas nés en Bretagne », « non mariés à Tours »
     $cut('/(?:(?:qui\s+)?(?:ne|n[\'’])\s*(?:sont|est|[ée]taient|[ée]tait)\s+pas|(?<![\p{L}])pas|(?<![\p{L}])non)\s+' . $evRe . '\s+(?:à|a|en|au|aux|dans\s+l[ea]s?|dans\s+l[\'’])\s*([\p{L}][\p{L}\p{M}\'’-]*(?:[\s-](?:sur|sous|en|de|du|la|le|les|des|lès|lez|\p{Lu}[\p{L}\p{M}\'’-]*))*)/u', static function ($m) use (&$crit, &$labels, $evOf) {
+        $crit['not_place'] = trim($m[2]); $crit['not_place_event'] = $evOf($m[1]);
+        $labels[] = i18n_t('pas {ev} à {place}', ['ev' => mb_strtolower($m[1]), 'place' => $crit['not_place']]);
+    });
+    // « nés hors de France », « mort en dehors de Lille », « née ailleurs qu'à Lille »
+    $cut('/(?<![\p{L}])' . $evRe . '\s+(?:(?:hors|en\s+dehors)\s+(?:de\s+l[\'’]\s*|de\s+la\s+|du\s+|des\s+|de\s+|d[\'’]\s*)|ailleurs\s+qu(?:e\s+dans\s+l[ea]s?\s+|[\'’]\s*(?:à|a|en|au|aux)\s+))([\p{L}][\p{L}\p{M}\'’-]*(?:[\s-](?:sur|sous|en|de|du|la|le|les|des|lès|lez|\p{Lu}[\p{L}\p{M}\'’-]*))*)/u', static function ($m) use (&$crit, &$labels, $evOf) {
         $crit['not_place'] = trim($m[2]); $crit['not_place_event'] = $evOf($m[1]);
         $labels[] = i18n_t('pas {ev} à {place}', ['ev' => mb_strtolower($m[1]), 'place' => $crit['not_place']]);
     });

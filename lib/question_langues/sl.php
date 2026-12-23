@@ -108,7 +108,7 @@ return (static function (): array {
     ],
     // des tournures qui ne sont que slovènes, faites de mots communs avec le serbe : « Ali imam… ? », « so se rodili », « brate in sestre »
     'detect' => ['/(?<!\p{L})(?:bratje|oče|starši|učakal[aieo]?)(?!\p{L})/iu' => 1, '/(?<!\p{L})(?:o[cč]etov|materin|h[cč]erin|mo[zž]ev)(?:a|o|i|e|ega|emu|em|im|ih|imi)?(?!\p{L})/iu' => 2,
-        '/(?<!\p{L})(?:je\s+padel|dedič\p{L}{0,3})(?!\p{L})/iu' => 1, '/(?<!\p{L})\p{Lu}\p{Ll}{3,}ov(?:i|ih)(?!\p{L})/u' => 1, '/^\s*ali\s.{2,120}?\s(?:še|že|živ[iao]?|ima|imel[aio]?|bil[aio]?|poročen[aio]?|rojen[aio]?|umrl[aio]?)(?!\p{L})/iu' => 1, '/(?<!\p{L})(?:pri\s+kom|ni\s+znan[aoi]?|izhaja(?:jo|l[aio]?)?)(?!\p{L})/iu' => 2, '/(?<!\p{L})s\s+[cč]im\s+se\s+(?:je|sta|so)(?!\p{L})/iu' => 3,
+        '/(?<!\p{L})(?:je\s+padel|dedič\p{L}{0,3})(?!\p{L})/iu' => 1, '/(?<!\p{L})bi\s+(?:bil|imel)(?!\p{L})/iu' => 2, '/(?<!\p{L})\p{Lu}\p{Ll}{3,}ov(?:i|ih)(?!\p{L})/u' => 1, '/^\s*ali\s.{2,120}?\s(?:še|že|živ[iao]?|ima|imel[aio]?|bil[aio]?|poročen[aio]?|rojen[aio]?|umrl[aio]?)(?!\p{L})/iu' => 1, '/(?<!\p{L})(?:pri\s+kom|ni\s+znan[aoi]?|izhaja(?:jo|l[aio]?)?)(?!\p{L})/iu' => 2, '/(?<!\p{L})s\s+[cč]im\s+se\s+(?:je|sta|so)(?!\p{L})/iu' => 3,
         '/^\s*ali\s+(?:je|so|sta|sem|smo|ste|ima|imam|imamo|imajo|imata|ni|niso|nista)(?!\p{L})/iu' => 2,
         '/(?<!\p{L})(?:so|sta)\s+(?:se\s+)?(?:rodil|umrl|poro[cč]il|[zž]ivel|imel|bil|delal|padl)[aie](?!\p{L})/iu' => 1,
         '/(?<!\p{L})(?:brat(?:je|e|ov)|sest(?:re|er)|o[cč]e|mati|mo[zž]|[zž]ena|star[sš](?:i|ev)|otroci|dedki|babice|strici|tete|vnuki)\s+in\s+\p{Ll}/u' => 1],

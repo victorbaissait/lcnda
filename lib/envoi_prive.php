@@ -17,6 +17,21 @@ function envoi_regle(PDO $pdo): array
     return $pv + ['hidden' => [], 'persons' => [], 'failed' => false];
 }
 
+/** Avant de lire dans la base ce qui va partir (agenda en ligne, message) : sans les événements, lieux, notes… confidentiels, comme pour tout export (les mêmes vues, le temps de la demande). */
+function envoi_sans_confidentiel(PDO $pdo): void
+{
+    if (!function_exists('private_events_shadow')) { require_once __DIR__ . '/heritage_tools.php'; }
+    require_once __DIR__ . '/visibilite.php';
+    if (!private_events_shadow($pdo) || !vis_shadow($pdo, true, true)) { throw new RuntimeException(i18n_t('Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant.')); }
+}
+
+/** cet événement est-il confidentiel ? */
+function envoi_evenement_prive(PDO $pdo, int $eventId): bool
+{
+    $s = $pdo->prepare('SELECT is_private FROM main.events WHERE id=?'); $s->execute([$eventId]); $v = (int) $s->fetchColumn(); $s->closeCursor();
+    return $v === 1;
+}
+
 /** une de ces fiches est-elle cachée ? */
 function envoi_fiches(PDO $pdo, array $ids): string
 {

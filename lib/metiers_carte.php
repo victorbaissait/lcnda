@@ -228,11 +228,11 @@ function carte_vie_data(PDO $pdo, array $get): array
 {
     require_once __DIR__ . '/diagram_cartes2.php';
     $pid = is_scalar($get['person'] ?? null) ? (int) $get['person'] : 0;
-    $base = diagram_cartes2_data($pdo, ['what' => 'story', 'person' => $pid, 'vivants' => '1']); // la carte d'une fiche : le propriétaire voit ses vivants (jamais en consultation ni pour un invité : dgn_hidden)
+    $share = !empty($get['share']);
+    $base = diagram_cartes2_data($pdo, ['what' => 'story', 'person' => $pid, 'vivants' => $share ? '' : '1']); // la carte d'une fiche : le propriétaire voit ses vivants (jamais dans la vidéo à partager, en consultation ni pour un invité : dgn_hidden)
     $pid = (int) ($base['id'] ?? 0);
     if (!$pid) { return ['id' => 0, 'name' => '', 'steps' => [], 'missing' => 0]; }
     $hidden = metiers_hidden($pdo);
-    $share = !empty($get['share']);
     $me = ['id' => $pid, 'name' => (string) $base['name'], 'gender' => (string) ($base['gender'] ?? ''), 'hidden' => isset($hidden[$pid])];
     if ($share && $me['hidden']) { return $me + ['steps' => [], 'private' => true]; }
     $steps = [];
@@ -322,6 +322,7 @@ function carte_vie_data(PDO $pdo, array $get): array
     foreach ($extra as $k => $s) { $all[] = $s + ['o' => 100000 + $k]; }
     usort($all, static fn($a, $b) => (($a['year'] ?? 99999) <=> ($b['year'] ?? 99999)) ?: ($a['o'] <=> $b['o']));
     $all = array_slice(array_map(static function ($s) { unset($s['o']); return $s; }, $all), 0, 400);
+    if ($share) { require_once __DIR__ . '/noms_caches.php'; if ($noms = noms_caches($pdo, $hidden)) { noms_retirer_partout($all, $noms, 'Personne vivante'); } } // écrit à la main (« chez Zoé MAZAUD »)
     $missing = count(array_filter($all, static fn($s) => $s['place'] !== '' && ($s['lat'] === null || $s['lon'] === null)));
     return $me + ['steps' => $all, 'missing' => $missing];
 }

@@ -8,7 +8,7 @@
  *  - « ⤒ Importer un podcast… » partout : le carré 🎧, Mes podcasts, une fiche (📰 Dans les médias → « ＋ Un épisode de podcast »),
  *    une enquête (bloc « 🎧 Podcasts »), le catalogue des œuvres (une série de sorte « Podcast » : remplir les saisons et épisodes),
  *    les médias (Listes → Audios), le widget « 🎧 Nouveaux épisodes ». « 📎 Rattacher à… » un épisode : une fiche, une enquête,
- *    une œuvre, un lieu.
+ *    une œuvre, un lieu (il se voit alors sur la page du lieu : partie « 🎧 Podcasts sur ce lieu » de la Monographie de commune).
  *  - Le contenu d'un flux n'est pas de confiance : tout est échappé ; la description (déjà nettoyée par le serveur) est nettoyée
  *    encore ici (liste blanche, liens rel="noopener noreferrer").
  *  - Invités et mode consultation : on écoute ce qui est déjà téléchargé ; ni import, ni rangement, ni connexion.
@@ -61,7 +61,7 @@
     const podOf = id => LIB?.podcasts?.find(p => p.id === Number(id)) || null;
     const epItem = (e, p = podOf(e.podcast_id)) => ({k: 'ep', id: e.id, title: e.title, sub: e.podcast || p?.title || '', src: e.local || e.audio_url, cover: e.cover || p?.cover || '', pid: e.podcast_id, dur: e.duration, position: e.position, chapters: !!e.has_chapters, transcript: !!e.has_transcript, speed: p?.speed || 0});
     const canPlay = e => !!(e.local || (!ro() && e.audio_url));
-    function changed() { LIB = null; const S = A().state; if (S?.module === 'listes' && S.listType === 'podcasts') render(S.workspaceToken, {keep: true}); document.querySelectorAll('[data-pc-widget]').forEach(w => fillWidget(w)); }
+    function changed() { LIB = null; const S = A().state; if (S?.module === 'listes' && S.listType === 'podcasts') render(S.workspaceToken, {keep: true}); document.querySelectorAll('[data-pc-widget]').forEach(w => fillWidget(w)); document.querySelectorAll('[data-pc-host*=":"][data-pc-on]').forEach(h => drawHost(h)); }
 
     /* ═════════ 📁 les dossiers (la logique d'arbre de Graphiques, rangée dans la base) ═════════ */
     const FT = () => window.LCNDA_SIDE_FOLDERS?.tree || null;
@@ -176,7 +176,7 @@
                 <small class="pc-meta">${p && !ctx && ui().pod !== e.podcast_id ? `${esc(p.title)} · ` : ''}${esc(meta)}${prog ? ` · ${esc(T('{n} % écouté', {n: prog}))}` : ''}</small>
                 ${prog ? `<span class="pc-prog" aria-hidden="true"><i style="width:${prog}%"></i></span>` : ''}
                 ${e.excerpt ? `<p class="pc-ex">${esc(e.excerpt)}</p>` : ''}<div class="pc-desc" data-pc-desc hidden></div></div>
-            <div class="pc-ep-acts">${acts}</div></li>`;
+            <div class="pc-ep-acts no-export">${acts}</div></li>`;
     }
     async function epAction(b, list) {
         const id = Number(b.dataset.pcPlay || b.dataset.pcQueue || b.dataset.pcDl || b.dataset.pcPlayed || b.dataset.pcStar || b.dataset.pcAttach || b.dataset.pcMore);
@@ -474,16 +474,48 @@
         body: (key, e, ctx, o) => { if (key !== 'podcasts') return null; if (o?.plain) return ''; const inv = ctx?.inv || {}; return `<div class="pc-host" data-pc-host="investigation:${Number(inv.id) || 0}" data-pc-name="${esc(inv.title || '')}"><p class="muted">${esc(T('Chargement…'))}</p></div>`; },
         bind: page => fillHosts(page),
     });
+    /** les épisodes rattachés à une enquête, à un lieu : h.dataset.pcHost = « sorte:numéro » ; h._eps = la liste (null : pas lue) ; h._after(liste) après chaque dessin */
+    async function drawHost(h) {
+        const [type, id] = h.dataset.pcHost.split(':'), tok = h._tok = (h._tok || 0) + 1; let l = null, html = '';
+        try { await loadLib(); l = (await papi('links', {type, target_id: Number(id)})).episodes;
+            html = `${l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : `<p class="muted">${esc(T('Aucun épisode rattaché.'))}</p>`}${ro() ? '' : `<p class="pc-row no-export"><button type="button" class="button small secondary" data-pc-hostimp>⤒ ${esc(T('Importer un podcast…'))}</button></p>`}`;
+        } catch (err) { html = `<p class="muted">${esc(err.message)}</p>`; }
+        if (tok !== h._tok) return; // un dessin plus récent est en route
+        h._eps = l; h.innerHTML = html; h._after?.(l);
+    }
+    /** dans le détail d'un épisode : « ✕ Détacher », « 🗑 Effacer le fichier téléchargé » */
+    async function hostDetail(t) {
+        const un = t.closest('[data-pc-unlink]'), ud = t.closest('[data-pc-undl]'); if ((!un && !ud) || ro()) return;
+        try {
+            if (un) { await post({op: 'unlink', episode_id: Number(un.dataset.pcUnlink), type: un.dataset.t, target_id: Number(un.dataset.i)}); toast(T('Détaché.')); }
+            else { await post({op: 'undownload', id: Number(ud.dataset.pcUndl)}); toast(T('Fichier effacé : l’épisode s’écoute de nouveau en ligne.')); }
+            changed();
+        } catch (err) { toast(err.message, 'error'); }
+    }
+    // « *=":" » : l'attribut sans valeur de heritage-parents-celebres.js (la page ⭐ Parents célèbres) n'est jamais pris
     async function fillHosts(root = document) {
-        for (const h of root.querySelectorAll('[data-pc-host]:not([data-pc-on])')) {
+        for (const h of root.querySelectorAll('[data-pc-host*=":"]:not([data-pc-on])')) {
             h.dataset.pcOn = '1'; const [type, id] = h.dataset.pcHost.split(':');
-            try { await loadLib(); const l = (await papi('links', {type, target_id: Number(id)})).episodes; h._eps = l;
-                h.innerHTML = `${l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : `<p class="muted">${esc(T('Aucun épisode rattaché.'))}</p>`}${ro() ? '' : `<p class="pc-row"><button type="button" class="button small secondary" data-pc-hostimp>⤒ ${esc(T('Importer un podcast…'))}</button></p>`}`;
-                h.addEventListener('click', ev => { const b = ev.target.closest('[data-pc-play],[data-pc-queue],[data-pc-dl],[data-pc-played],[data-pc-star],[data-pc-attach],[data-pc-more]'); if (b) return epAction(b, h._eps || []);
-                    if (ev.target.closest('[data-pc-hostimp]')) importDialog({type, id: Number(id), name: h.dataset.pcName || '', pickLabel: T('Rattacher')}); });
-            } catch (err) { h.innerHTML = `<p class="muted">${esc(err.message)}</p>`; }
+            h.addEventListener('click', ev => { const b = ev.target.closest('[data-pc-play],[data-pc-queue],[data-pc-dl],[data-pc-played],[data-pc-star],[data-pc-attach],[data-pc-more]'); if (b) return epAction(b, h._eps || []);
+                if (ev.target.closest('[data-pc-hostimp]')) return importDialog({type, id: Number(id), name: h.dataset.pcName || '', pickLabel: T('Rattacher')});
+                hostDetail(ev.target); });
+            await drawHost(h);
         }
     }
+    // 📍 la page d'un lieu (Monographie de commune, heritage-monographie-plus.js) : les épisodes rattachés à ce lieu (📎 → 📍 Un lieu) ;
+    // aucun épisode : rien ne s'affiche. Tout vient de la base : aucune connexion ; un invité et la consultation regardent, sans rien changer
+    const PLACE = {id: 'podcasts', icon: '🎧', label: 'Podcasts sur ce lieu', group: 'Le lieu', render: async (place, host, ctx) => {
+        const id = Number(place?.id) || 0; if (!id) return false;
+        host.innerHTML = `<div class="pc-host" data-pc-host="place:${id}" data-pc-name="${esc(place.name || '')}"></div>`;
+        const h = host.firstElementChild; await fillHosts(host); // cette partie seulement, jamais toute la page
+        if (!h._eps?.length) { host.innerHTML = ''; return false; }
+        const sec = host.closest('.mp-sec'); ctx?.source?.(T('Mes podcasts')); ctx?.count?.(h._eps.length);
+        // le dernier épisode détaché d'ici : la partie s'en va (et revient si on en rattache un)
+        h._after = l => { if (!l) return; ctx?.count?.(l.length || ''); if (!sec) return; if (l.length) delete sec.dataset.mpEmpty; else sec.dataset.mpEmpty = '1'; ext.monographiePlus?.arrange?.(); };
+        return true;
+    }};
+    const regPlace = () => { const R = ext.monographSections = ext.monographSections || [], i = R.indexOf(PLACE); if (i >= 0) R.splice(i, 1); R.splice(R.findIndex(x => x?.id === 'gens') + 1, 0, PLACE); };
+    regPlace(); document.addEventListener('DOMContentLoaded', regPlace, {once: true}); // à la fin : juste après « 👥 Nés, mariés, morts ici » (app-fiche-lieu.js, chargé plus tard)
     // 🎭 le catalogue des œuvres : une série de sorte « Podcast » → importer le flux remplit les saisons et les épisodes
     async function fillSeries(C, it, podId) {
         const ART = window.LCNDA_ART, SC = ART?.scene; if (!ART?.saveItem || !SC) throw new Error(T('Pas disponible ici.'));

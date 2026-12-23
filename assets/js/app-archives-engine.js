@@ -545,7 +545,11 @@
         const read = async p => {
             if (!isSafePath(p) || !list.some(e => e.path === p)) return null;
             if (!extracted) {
-                mkdirp('/x'); const x = run(['x', '-scsUTF-8', '-y', '-o/x', pw, main]);
+                // bzip2, xz… ne disent pas leur taille d'avance : ce que 7-Zip écrit en mémoire est compté, et arrêté à la même borne que les .gz
+                const cap = Math.min(lim.total, Math.max(MB, size * lim.ratio)), write = FS.write; let wrote = 0, over = false;
+                FS.write = (...a) => { wrote += a[3]; if (wrote > cap) { over = true; throw new FS.ErrnoError(51); /* plus de place */ } return write(...a); };
+                mkdirp('/x'); let x; try { x = run(['x', '-scsUTF-8', '-y', '-o/x', pw, main]); } finally { FS.write = write; }
+                if (over) throw new Error(T('archive refusée : elle se décompresse en beaucoup trop gros (bombe)'));
                 if (x.rc !== 0) { if (/Wrong password|Data Error in encrypted/i.test(x.text)) throw wrongPw(); throw new Error(T('Extraction impossible : l’archive est abîmée ou incomplète.')); }
                 extracted = true;
             }

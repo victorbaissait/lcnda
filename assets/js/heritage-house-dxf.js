@@ -83,12 +83,14 @@
         res.layers = [...lay];
         return res;
     }
+    /** le plus petit et le plus grand : une boucle (« Math.max(...liste) » s'arrête en erreur vers 60 000 traits, un plan d'architecte avec ses hachures) */
+    const span = list => { let a = Infinity, b = -Infinity; for (const v of list) { if (v < a) a = v; if (v > b) b = v; } return [a, b]; };
     /** combien de centimètres dans une unité du fichier : $INSUNITS, sinon devinée d'après la taille du dessin */
     function unitsGuess(d) {
         const by = {1: 2.54, 2: 30.48, 4: .1, 5: 1, 6: 100};
         if (by[d.units]) return by[d.units];
         const xs = [...d.lines.flatMap(l => [l.a[0], l.b[0]]), ...d.polys.flatMap(p => p.pts.map(q => q[0]))], ys = [...d.lines.flatMap(l => [l.a[1], l.b[1]]), ...d.polys.flatMap(p => p.pts.map(q => q[1]))];
-        if (!xs.length) return 1; const big = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        if (!xs.length) return 1; const [x0, x1] = span(xs), [y0, y1] = span(ys), big = Math.max(x1 - x0, y1 - y0);
         return big > 8000 ? .1 : big < 80 ? 100 : 1; // un plan de maison : en mm il dépasse 8000, en m il tient sous 80
     }
     const ROOMY = /pi[eè]ce|room|surface|espace|local|zone/i;
@@ -100,14 +102,14 @@
         d.polys.filter(keep).forEach(p => { const pts = p.pts.map(S); if (p.closed && ROOMY.test(p.layer) && pts.length >= 3) { rooms.push(pts); return; }
             for (let k = 0; k + 1 < pts.length; k++) segs.push([pts[k], pts[k + 1]]); if (p.closed && pts.length > 2) segs.push([pts[pts.length - 1], pts[0]]); });
         const shapes = [...segs.flat(), ...rooms.flat()], all = shapes.length ? shapes : texts.map(t => t.p); if (!all.length) return {walls: [], rooms: [], labels: []}; // le coin du dessin (les textes suivent)
-        const ox = Math.min(...all.map(p => p[0])), oy = Math.min(...all.map(p => p[1])), M = p => [Math.round((p[0] - ox) * 10) / 10, Math.round((p[1] - oy) * 10) / 10];
+        const ox = span(all.map(p => p[0]))[0], oy = span(all.map(p => p[1]))[0], M = p => [Math.round((p[0] - ox) * 10) / 10, Math.round((p[1] - oy) * 10) / 10];
         const seen = new Set(), walls = [];
         segs.forEach(([a, b]) => { const A = M(a), B = M(b); if (Math.hypot(B[0] - A[0], B[1] - A[1]) < 3) return; const k = [A.join(','), B.join(',')].sort().join('|'); if (seen.has(k)) return; seen.add(k); walls.push({id: uid('w'), a: A, b: B, t: wallT}); });
         const used = new Set();
         const rms = rooms.map(r => { const pts = r.map(M), name = texts.find((t, i) => !used.has(i) && !/m²|m2\b/i.test(t.text) && pointIn(pts, M(t.p)) && used.add(i)); texts.forEach((t, i) => { if (/m²|m2\b/i.test(t.text) && pointIn(pts, M(t.p))) used.add(i); });
             return {id: uid('r'), name: (name?.text || 'Pièce').slice(0, 60), pts}; });
         const labels = texts.filter((t, i) => !used.has(i) && !/\(cm\)$/.test(t.text)).slice(0, 300).map(t => { const p = M(t.p); return {id: uid('l'), x: p[0], y: p[1], text: t.text.slice(0, 120), size: Math.max(10, Math.min(80, Math.round(t.h * scale) || 24))}; });
-        return {walls: walls.slice(0, 5000), rooms: rms.slice(0, 500), labels};
+        return {walls: walls.slice(0, 5000), rooms: rms.slice(0, 500), labels, cut: walls.length > 5000};
     }
     const api = {toDxf, parseDxf, unitsGuess, toFloor, dxfStr};
     ext.houseDxf = api;

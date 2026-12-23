@@ -115,7 +115,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
     }
     // Ordre des fiches
     if ($o['order'] === 'birth') { usort($people, static fn($a, $b) => [(int) ($a['birth_year'] ?: 9999), full_name_plain($a)] <=> [(int) ($b['birth_year'] ?: 9999), full_name_plain($b)]); /* le tri ne suit pas l’écriture des noms */ }
-    elseif ($o['order'] === 'name') { usort($people, static fn($a, $b) => strcoll(mb_strtolower(($a['last_name'] ?? '') . ' ' . ($a['first_name'] ?? '')), mb_strtolower(($b['last_name'] ?? '') . ' ' . ($b['first_name'] ?? '')))); }
+    elseif ($o['order'] === 'name') { usort($people, static fn($a, $b) => strcmp(fold_lower(($a['last_name'] ?? '') . ' ' . ($a['first_name'] ?? '')), fold_lower(($b['last_name'] ?? '') . ' ' . ($b['first_name'] ?? '')))); }
     elseif ($o['order'] === 'generation' && $numbers) { usort($people, static function ($a, $b) use ($numbers) { $g = static fn($p) => ($s = $numbers[(int) $p['id']]['sosa'][0] ?? null) ? (int) floor(log((float) $s, 2)) : (($d = $numbers[(int) $p['id']]['daboville'][0] ?? null) ? substr_count((string) $d, '.') : 99); return [$g($a), (int) ($a['birth_year'] ?: 9999)] <=> [$g($b), (int) ($b['birth_year'] ?: 9999)]; }); }
 
     $persons = []; $portraitStmt = null;
@@ -179,7 +179,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
         }
     }
     usort($chrono, static fn($a, $b) => $a['y'] <=> $b['y']);
-    usort($places, static fn($a, $b) => $b['events'] <=> $a['events'] ?: strcoll($a['place'], $b['place']));
+    usort($places, static fn($a, $b) => $b['events'] <=> $a['events'] ?: strcmp(fold_lower((string) $a['place']), fold_lower((string) $b['place'])));
     foreach ($places as &$pl) { $pl['people'] = count($pl['people']); } unset($pl);
     // Chiffres
     $years = array_filter(array_map(static fn($p) => (int) ($p['birth_year'] ?? 0), $people));
@@ -190,7 +190,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
         'from' => $years ? min($years) : null, 'to' => $years ? max($years) : null, 'age' => $ages ? (int) round(array_sum($ages) / count($ages)) : null,
         'surnames' => array_slice($surnames, 0, 12, true), 'places' => count($places), 'events' => count($chrono)];
     $index = $persons;
-    usort($index, static fn($a, $b) => strcoll(mb_strtolower($a['last_name'] . ' ' . $a['first_name']), mb_strtolower($b['last_name'] . ' ' . $b['first_name'])));
+    usort($index, static fn($a, $b) => strcmp(fold_lower($a['last_name'] . ' ' . $a['first_name']), fold_lower($b['last_name'] . ' ' . $b['first_name'])));
     require_once __DIR__ . '/noms_caches.php'; // « Mode confidentialité » : le nom d'une personne laissée de côté, écrit dans une note, une légende… (l'auteur du livre est un choix : il reste)
     return ['author' => $o['author']] + export_sans_noms($pdo, ['title' => $o['title'] ?: ($branchTitle !== '' ? $branchTitle : 'Généalogie familiale'), 'subtitle' => $o['subtitle'], 'date' => date('d/m/Y'),
         'persons' => $persons, 'tree' => $tree, 'tables' => $tables, 'tables_info' => $tablesInfo, 'chronology' => $chrono, 'places' => array_values($places), 'stats' => $stats,

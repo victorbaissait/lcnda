@@ -293,6 +293,7 @@
                 const choices = [...body.querySelectorAll('[data-vm-row]')].map(tr => ({key: tr.dataset.vmRow, on: !!tr.querySelector('[data-vm-on]')?.checked, report: !!tr.querySelector('[data-vm-report]')?.checked}));
                 const res = await X().postFiles({op: 'visite_import', choices}, {file: fs[0]});
                 refreshPlanner();
+                (res.warnings || []).forEach(w => toast(w, 'error', {duration: 20000}));
                 if (res.report?.length) setTimeout(() => toast(i18n('→ Reporter sur la fiche : le dépouillement et ses photos y sont reliés.'), '', {action: {label: i18n('↗ Fiche'), run: () => { S().currentPersonId = res.report[0]; A().setModule('personnes'); }}}), 600);
                 return {message: i18n('✓ Visite rangée : {d}, {m}, {p}.', {d: plural(res.digests, 'dépouillement'), m: plural(res.media, 'média'), p: i18n('{n} pièce(s) reçue(s)', {n: res.pieces})}) + (res.done ? ' ' + i18n('Visite marquée « faite ».') : ''),
                     undo: async () => { await post({op: 'visite_import_undo', id: an.data.visit.id}); refreshPlanner(); }};

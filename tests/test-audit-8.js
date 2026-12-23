@@ -262,7 +262,7 @@ step('« copié » n’est dit que si c’est copié ; jamais de fenêtre du nav
     for (const [ok, want] of [[true, ['Chapitres copiés.', undefined]], [false, ['Copie impossible ici.', 'error']], [undefined, ['Copie impossible ici.', 'error']]]) {
         const window = ok === undefined ? {} : { LCNDA_UI: { colors: { copyText: async () => ok } } }; await new Function('window', 'toast', `${src}; return copyOut;`)(window, (...a) => said.push(a))('0:00 Début', 'Chapitres copiés.'); assert.deepEqual(said.pop(), want);
     }
-    for (const f of ['heritage-studio-av.js', 'heritage-retouch-outils.js', 'app-jeu-echecs.js', 'heritage-diagram-description.js', 'heritage-diagram-perso-plus.js', 'heritage-studio.js', 'heritage-successoral-plus2.js']) {
+    for (const f of ['heritage-studio-av.js', 'heritage-retouch-outils.js', 'app-jeu-echecs.js', 'heritage-diagram-description.js', 'heritage-diagram-perso-plus.js', 'heritage-studio.js', 'heritage-successoral-plus2.js', 'heritage-vector.js']) {
         const s = fs.readFileSync(path.join(JS, f), 'utf8'); assert.doesNotMatch(s, /navigator\.clipboard\?\.writeText/, `${f} : le presse-papiers n’existe pas depuis un autre appareil`); assert.match(s, /colors\?\.copyText/, f); assert.doesNotMatch(s, /[^.\w]prompt\(/, f);
     }
 });
@@ -279,6 +279,15 @@ step('vidéo MP4 : un film d’une heure avec le son s’écrit (avant : arrêt 
 step('GIF d’un film : les images ne restent pas toutes en mémoire, et le fichier est le même', async () => {
     const { X, draw, peak } = exportOf(), all = Array.from({ length: 400 }, (_, k) => { const d = new Uint8ClampedArray(160 * 90 * 4); for (let i = 0; i < d.length; i++) d[i] = ((i >> 4) * 7 + k * (3 + (i & 3) * 5)) & 255; return d; }), whole = Buffer.from(X.gif({ w: 160, h: 90, frames: all, delay: 10 })); all.length = 0;
     for (const make of [() => X.makeGif({ scenes: [{}], dur: 40 }, { W: 160, H: 90, fps: 10 }), () => X.encodeFrames({ W: 160, H: 90, fps: 10, total: 40, format: 'gif', draw })]) { peak(); const m0 = process.memoryUsage().arrayBuffers, r = await make(); assert.ok(Buffer.from(r.blob.p[0]).equals(whole), 'le même fichier'); assert.ok(peak() - m0 < 20e6, `mémoire des images : ${Math.round((peak() - m0) / 1e6)} Mo`); }
+});
+step('des listes très longues (plan d’architecte, long parcours, cent mille lieux) passent jusqu’au bout', async () => {
+    const D = require(path.join(JS, 'heritage-house-dxf.js')), S = require(path.join(JS, 'heritage-carte-libre-sig.js')), F = require(path.join(JS, 'app-carte-formats-core.js')), { classBreaks } = require(path.join(JS, 'heritage-carte-libre-qgis3.js'));
+    const plan = n => ({ units: 0, polys: [], texts: [], skipped: {}, layers: ['MURS'], lines: Array.from({ length: n }, (_, i) => ({ layer: 'MURS', a: [(i % 300) * 9, Math.floor(i / 300) * 9], b: [(i % 300) * 9 + 8, Math.floor(i / 300) * 9 + 7] })) });
+    const big = plan(70000), few = plan(40), r = D.toFloor(big, { scale: D.unitsGuess(big) * 10 }); assert.equal(r.walls.length, 5000); assert.equal(r.cut, true, 'le reste n’est pas laissé sans le dire'); assert.equal(D.toFloor(few, { scale: 1 }).cut, false);
+    const track = n => [{ name: 'Chemin', fc: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: Array.from({ length: n }, (_, i) => [1 + i / 1e5, 45]) } }] } }]; assert.ok(S.toGPKG(track(70000)).length > 1.1e6, 'GeoPackage : le parcours entier');
+    const places = { type: 'FeatureCollection', features: Array.from({ length: 130000 }, (_, i) => ({ type: 'Feature', properties: { nom: `L${i}`, h: i % 977 }, geometry: { type: 'Point', coordinates: [1 + (i % 1000) / 1000, 45 + (i % 777) / 777] } })) }, land = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[0, 44], [3, 44], [3, 47], [0, 47], [0, 44]]] } }] };
+    const [z] = S.pointsInZones(land, places, { field: 'h' }); assert.deepEqual([z.n, z.min, z.max], [130000, 0, 976]); assert.equal(classBreaks(Array.from({ length: 160000 }, (_, i) => i % 500), 5).length, 5);
+    assert.ok((await F.writeShapefileZip([{ name: 'Lieux', fc: places }])).bytes.length > 1e6, 'Shapefile : tous les lieux');
 });
 step('film sans scène : le GIF et les images le disent (avant : une image noire)', async () => {
     const { X } = exportOf(); for (const make of [X.makeGif, X.makePngZip]) await assert.rejects(make({ scenes: [], dur: 0 }, { W: 160, H: 90 }), /Le film est vide/);
@@ -370,7 +379,7 @@ if (!process.argv.includes('--node')) {
     web('⌘Z juste après un clic : la carte libre et le diagramme de l’onglet défont leur geste, jamais celui d’une fiche', async () => {
         await js(() => { window.__c = LCNDA_EXT.carteLibre.openTool({ name: 'Carte MAZAUD' }).tool; }); await sleep(1800); await js(() => { window.__c.mutate(s => { s.layers = [...(s.layers || []), { id: 't1', type: 'text', text: 'Bourg', at: [1.77, 45.27] }, { id: 't2', type: 'text', text: 'Moulin', at: [1.8, 45.3] }]; }); }); await sleep(800);
         const layers = () => js(() => document.querySelectorAll('dialog.cl-tool[open] [data-cl-li]').length), n0 = await layers();
-        await noFiche(async () => { await page.locator('dialog.cl-tool[open] [data-cl-del]').first().click({ force: true }); await sleep(600); assert.equal(await layers(), n0 - 1, 'le calque est supprimé'); }); assert.equal(await layers(), n0, 'carte libre : le calque est revenu');
+        await noFiche(async () => { await page.click('dialog.cl-tool[open] [data-cl-li="t1"] [data-cl-pick]'); await page.click('dialog.cl-tool[open] [data-cl-li="t1"] [data-cl-del]'); await sleep(600); assert.equal(await layers(), n0 - 1, 'le calque est supprimé'); }); assert.equal(await layers(), n0, 'carte libre : le calque est revenu');
         await js(() => { window.__c = null; document.querySelector('dialog.cl-tool[open]').remove(); LCNDA_EXT.openDiagramEditor(null, { kind: 'columns' }); }); await until(() => !!document.querySelector('[data-dg-row="del"]')); await sleep(1200);
         const rows = () => js(() => document.querySelectorAll('[data-dg-row="del"]').length), r0 = await rows();
         await noFiche(async () => { await page.locator('[data-dg-row="del"]').first().click(); await sleep(600); assert.equal(await rows(), r0 - 1, 'la ligne est retirée'); }); assert.equal(await rows(), r0, 'diagramme : la ligne est revenue');
@@ -379,7 +388,7 @@ if (!process.argv.includes('--node')) {
         const setup = async key => { await js(async () => { document.documentElement.classList.add('a11y-calm'); await LCNDA_APP.setModule('jeu'); }); await until(() => window.LCNDA_LAZY?.load('jeux') && window.LCNDA_JEUX_FAMILLE?.KEYS?.includes('patience')); await js(() => LCNDA_APP.setModule('jeu')); await sleep(500); if (!await page.$('select[name="variant"]')) await page.click('[data-jf-new]'); await until(() => !!document.querySelector('select[name="variant"]')); await page.selectOption('select[name="variant"]', key); };
         await setup('patience'); await until(() => !!document.querySelector('.jf-patience #jf-setup-form')); await page.click('#jf-setup-form [type=submit]'); await until(() => !!document.querySelector('.pc-board')); await sleep(900); await noFiche(() => page.locator('.pc-board').click({ position: { x: 5, y: 5 } }));
         await setup('cartons'); await until(() => !!document.querySelector('[data-atn-open="atelier"]')); await page.click('[data-atn-open="atelier"]'); await until(() => !!document.querySelector('[data-atn-board]')); await page.click('[data-atn-el="carton"]');
-        const cell = () => page.locator('[data-atn-board] .atn-c').nth(20).evaluate(x => x.outerHTML.replace(/ is-cur| tabindex="[^"]*"/g, '')), before = await cell(); await noFiche(async () => { await page.locator('[data-atn-board] .atn-c').nth(20).click(); await sleep(500); assert.notEqual(await cell(), before, 'le carton est posé'); }); assert.equal(await cell(), before, 'atelier : le carton est retiré');
+        const cell = () => page.locator('[data-atn-board] .atn-c').nth(20).getAttribute('aria-label'), before = await cell(); await noFiche(async () => { await page.locator('[data-atn-board] .atn-c').nth(20).click(); await sleep(500); assert.notEqual(await cell(), before, 'le carton est posé'); }); assert.equal(await cell(), before, 'atelier : le carton est retiré');
     });
     web('serveur arrêté : fermer le studio d’animation ou la carte demande avant de perdre le travail', async () => {
         await T.anim.open(); await T.anim.ready(); await sleep(2500); await T.anim.change(3); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };
@@ -387,8 +396,10 @@ if (!process.argv.includes('--node')) {
         await js(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); [...d.querySelectorAll('button')].find(b => /Annuler|Retour|Non/.test(b.textContent)).click(); }); await sleep(400); await B.back2(); await sleep(300);
         await T.anim.close(); await until(() => !document.querySelector('.an-dlg[open]')); assert.match(B.sql('SELECT data FROM anim_projects ORDER BY id DESC LIMIT 1')[0][0], /Geste 3/, 'le serveur revenu, rien n’est perdu');
         await js(() => { window.__carte = LCNDA_EXT.carteLibre.openTool({ name: 'Carte MAZAUD' }).tool; }); await sleep(1500); await js(() => { window.__carte.mutate(s => { s.layers = [...(s.layers || []), { id: 'texte1', type: 'text', text: 'Bourg', at: [1.77, 45.27] }]; }); }); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };
-        await js(() => { const d = document.querySelector('dialog.cl-tool[open]'); d.querySelector('[data-cl-cmd="close"]').click(); }); await sleep(2500); assert.ok(await js(() => !!document.querySelector('dialog.cl-tool[open]')), 'la carte est toujours là');
+        await js(() => { const d = document.querySelector('dialog.cl-tool[open]'); d.querySelector('[data-cl-cmd="close"]').click(); }); await sleep(2500); assert.ok(await js(() => !!document.querySelector('dialog.cl-tool[open]')), 'la carte est toujours là'); assert.ok(await ask(), 'une carte jamais enregistrée : la question est posée');
         await B.back2();
+        await js(() => { document.querySelectorAll('dialog[open]').forEach(d => { d.close(); d.remove(); }); window.__carte = LCNDA_EXT.carteLibre.openTool({ name: 'Carte LACOMBE' }).tool; }); await sleep(900); await js(() => { window.__carte.mutate(s => { s.view.bbox = [1, 45, 2, 46]; }); document.querySelector('dialog.cl-tool[open] [data-cl-cmd="close"]').click(); });
+        await until(() => !document.querySelector('dialog[open]')); // on n’a fait que se déplacer : rien à demander
     });
     step('(fin du navigateur)', async () => { await B?.stop(); });
 }

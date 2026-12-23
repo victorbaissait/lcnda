@@ -271,6 +271,8 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
         await conf('https://agenda-a.example.org/cal/famille'); const first = await sync(); assert.ok(first.length > 3, 'premier envoi : ' + first.length); assert.equal((await sync()).length, 0, 'rien de neuf : rien ne part');
         await conf('https://agenda-b.example.org/cal/famille'); const again = await sync(); assert.equal(again.length, first.length); assert.ok(again.every(x => x.url.includes('agenda-b.')));
         const HIDDEN = ['Zoé', 'Jean-Baptiste LACOMBE', 'Paulin', 'Luce', 'Firmin']; const flat = again.map(x => String(x.post || '').replace(/\r?\n /g, '')).join('\n'); assert.match(flat, /Honoré/); assert.deepEqual(HIDDEN.filter(n => flat.includes(n)), []);
+        assert.doesNotMatch(flat, /1806/, 'l’événement confidentiel de Marie DURAND n’y est pas non plus');
+        await p('sc2_conf_save', { id: 'noaa', opts: { on: true } }); s.net('liste'); const w = await s.get('sc2_noaa_event', { id: 900 }); assert.equal(w.status, 422, w.text.slice(0, 200)); assert.deepEqual(s.urls(), []);
         const ics = (await s.get('export_plus', { format: 'ics', groups: 'birth,union,death,feast', privacy: 1 })).text.replace(/\r?\n /g, ''); assert.match(ics, /Honoré/); assert.deepEqual(HIDDEN.filter(n => ics.includes(n)), []);
     });
 
@@ -298,6 +300,19 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
         const T = ['Zoé MAZAUD', 'Zoé Louise MAZAUD', 'ZOE MAZAUD', 'MAZAUD (Zoé)', 'Jean Baptiste Lacombe', 'Firmin VALOMBRE', 'Honoré VALOMBRE', 'Pierre MAZAUD'].map(n => `Né de ${n}, cultivateur.`);
         const r = spawnSync(php, [...phpRuntimeArgs(php), path.join(FX, 'assistant.php'), root, JSON.stringify(T)], { encoding: 'utf8', timeout: 120000, env: { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1' } });
         const o = JSON.parse(r.stdout.slice(r.stdout.indexOf('['))); assert.deepEqual(o.slice(0, 6).filter(x => /Zo[eé]|MAZAUD|LACOMBE|VALOMBRE|Firmin/i.test(x)), []); assert.deepEqual(o.slice(6), T.slice(6));
+    });
+
+    await t('imports de disques et de films : la mention demandée par Discogs et par TMDB est écrite, et traduite', async () => {
+        const js = fs.readFileSync(path.join(root, 'assets/js/heritage-artist-import.js'), 'utf8'), tsv = fs.readFileSync(path.join(root, 'assets/i18n/src/listes4.tsv'), 'utf8').split('\n');
+        for (const [fr, en] of [['Ce produit utilise l’API TMDB, mais il n’est ni approuvé ni certifié par TMDB.', 'This product uses the TMDB API but is not endorsed or certified by TMDB.'], ['Cette app utilise l’API de Discogs, sans être liée à Discogs, ni parrainée ou approuvée par lui.', 'is not affiliated with, sponsored or endorsed by Discogs.']]) {
+            assert.ok(js.includes(fr), fr); const line = tsv.find(l => l.startsWith(fr)); assert.ok(line && line.includes(en), en); assert.equal(line.split(' ¦ ').length, 8); }
+        assert.match(js, /data-credit hidden/);
+    });
+
+    await t('application de bureau : la recherche d’une nouvelle version s’arrête toute seule quand le réseau ne répond jamais', async () => {
+        const mute = net.createServer(() => {}); await new Promise(r => mute.listen(0, '127.0.0.1', r)); const { check } = require(path.join(root, 'electron', 'updates.js'));
+        const r = await Promise.race([check({ current: '0.9.0', force: true, apiUrl: `http://127.0.0.1:${mute.address().port}/`, timeout: 400 }), new Promise(x => setTimeout(() => x(null), 6000))]); mute.close();
+        assert.ok(r, 'une réponse, pas une attente sans fin'); assert.equal(r.info.ok, false); assert.match(r.info.error, /Pas de réponse/);
     });
 
     await t('le journal du serveur reste sans erreur PHP', async () => { const w = [...new Set(s.log().match(/PHP (?:Warning|Fatal|Notice|Deprecated)[^\n]{0,200}/g) || [])]; assert.deepEqual(w, []); });

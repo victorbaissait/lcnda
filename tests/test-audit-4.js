@@ -214,6 +214,27 @@ echo json_encode(['f' => [fc_fact_value($p, 3, 'BURI'), fc_fact_value($p, 3, 'BU
             assert.deepEqual(o.n, [true, true, true, false, false]);
         });
 
+        await t('👀 invité, « Masquer » : une note, un titre ou un diagramme enregistré ne nomme pas non plus la personne cachée', async () => {
+            php(String.raw`require 'lib/bootstrap.php'; require_once 'lib/diagrams.php'; $p = db(); diagrams_ensure($p); $p->prepare("INSERT INTO diagrams(name, kind, spec_json, position) VALUES(?,?,?,1)")->execute(['La vie de Hélène DURAND', 'timeline', json_encode(['kind' => 'timeline', 'o' => ['title' => 'La vie de Hélène DURAND'], 'rows' => [['name' => 'Hélène DURAND', 'start' => '3 mai 1985', 'end' => ''], ['name' => 'Louis MAZAUD', 'start' => '1850', 'end' => '1920']]])]);`);
+            const own = await get('diagrams'); assert.match(own.text, /DURAND/); assert.match((await get('person&id=1')).text, /DURAND/); // le propriétaire lit tout
+            const d = await get('diagrams', guest); assert.equal(d.status, 200); clean(d.text, 'diagrammes'); assert.doesNotMatch(d.text, /1985/); assert.match(d.text, /La vie de Personne vivante/); assert.match(d.text, /Louis MAZAUD/);
+            for (const q of ['person&id=1', 'list&type=media', 'list&type=notes', 'dashboard', 'bootstrap']) { const r = await get(q, guest); if (r.status === 200) { r.json(); clean(r.text, q); } }
+            assert.match((await get('person&id=1', guest)).text, /Raconté par Personne vivante et par Louis MAZAUD/);
+        });
+        await t('📊 un diagramme qui sort : ni nom, ni date d’une personne cachée ; les autres lignes entières', async () => {
+            const spec = { kind: 'timeline', viv: 1, o: { title: 'Autour de Hélène DURAND' }, rows: [{ name: 'Hélène DURAND', start: '3 mai 1985', end: '', job: 'Dentiste' }, { name: 'Louis MAZAUD', start: '1850', end: '1920', note: 'Vu par Helene Durand' }, { name: 'H. D.', pid: 4, start: '1985' }] };
+            const r = await post('keynote_v5a_privacy', { diagram: spec }); assert.equal(r.status, 200, r.text.slice(0, 200)); const d = r.json().diagram;
+            clean(JSON.stringify(d), 'diagramme'); assert.doesNotMatch(JSON.stringify(d), /1985|Dentiste|H\. D\./); assert.equal(d.rows.length, 3); assert.equal(d.rows[1].name, 'Louis MAZAUD'); assert.equal(d.rows[1].start, '1850');
+        });
+        await t('🎬 films : la carte de la vie et les modèles du Studio ne nomment, ne datent ni ne comptent une personne cachée', async () => {
+            php(`require 'lib/bootstrap.php'; $p = db(); $p->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(9,3,4)"); $p->exec("INSERT INTO events(scope,family_id,event_type_id,date_text,year,sort_date,place_id) SELECT 'family',9,id,'3 mai 1910',1910,'1910-05-03',1 FROM event_types WHERE gedcom_tag='MARR' LIMIT 1");`);
+            assert.match((await get('carte_vie&person=3&family=1')).text, /DURAND/); // à l'écran, chez soi
+            const v = await get('carte_vie&person=3&family=1&share=1'); assert.equal(v.status, 200); clean(v.text, 'carte de la vie'); assert.match(v.text, /Louis MAZAUD/); assert.match(v.text, /Personne vivante/);
+            const a = await get('anim_people&share=1'), d = a.json(); clean(a.text, 'Studio'); const p4 = d.people.find(p => p.id === 4), p5 = d.people.find(p => p.id === 5);
+            assert.deepEqual([p4.f, p4.by, p4.bp, p4.occ], ['Personne vivante', null, null, '']); assert.equal(p5.mo, 4); // l'arbre garde sa forme
+            assert.ok(!d.events.some(e => [4, 5, 6].includes(e[0])) && !d.couples.length && d.events.some(e => e[0] === 3)); assert.match((await get('anim_people')).text, /DURAND/);
+        });
+
         /* ═════════ les textes, côté serveur ═════════ */
         await t('retirer un nom : toutes les écritures, et jamais le nom d’une personne montrée', async () => {
             const out = php(String.raw`
@@ -249,7 +270,26 @@ foreach (['Hélène DURAND', 'Hélène Louise DURAND', 'Helene Durand', 'DURAND,
         await assert.rejects(make(async () => { throw new Error('panne'); })()); // sans la liste, rien n'est fabriqué
         assert.match(src('heritage-enquete-photo-plus.js'), /_noNames\(\)/);
     });
-    await t('📤 une photo qui part (suivi, dossier complet, archive, conversion) : sans son en-tête, dans le bon sens', async () => {
+    await t('📊 un diagramme rempli par l’app sort sans vivants (SVG, CSV, JSON, film du Studio) ; tapé à la main, il sort tel quel ; sans réponse du serveur, rien ne sort', async () => {
+        const vm = require('node:vm'), asked = [], files = []; let mute = false;
+        const el = () => ({ style: {}, click() {}, remove() {}, classList: { add() {}, remove() {}, contains: () => false }, getContext: () => ({ measureText: s => ({ width: String(s).length * 7 }) }) });
+        const doc = { documentElement: el(), body: { ...el(), appendChild() {} }, head: { appendChild() {} }, querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {}, createElement: el }, ls = { getItem: () => null, setItem() {}, removeItem() {} }, win = { document: doc, localStorage: ls, addEventListener() {}, setTimeout };
+        win.LCNDA_APP = { state: { bootstrap: { startPersonId: 1 } }, toast() {}, esc: String, escapeHtml: String, api: async (a, p, o) => { asked.push([a, p?.share]);
+            if (a === 'keynote_v5a_privacy') { if (mute) throw new Error('HTTP 503'); return { diagram: JSON.parse(JSON.stringify(o.body.diagram).replaceAll('Hélène DURAND', 'Personne vivante').replaceAll('1985', '')) }; }
+            if (a === 'anim_people') return { people: [{ id: 1, f: 'Louis', l: 'MAZAUD', g: 'm', by: 1850 }], places: {}, events: [], couples: [], root: 1 }; return {}; } };
+        const sb = vm.createContext({ window: win, document: doc, localStorage: ls, console, setTimeout, clearTimeout, performance, Intl, Blob, structuredClone, addEventListener() {}, MutationObserver: class { observe() {} }, CSS: { escape: String }, fetch: () => new Promise(() => {}), navigator: { language: 'fr' }, location: { search: '' }, Image: class { set src(v) { setTimeout(() => this.onerror?.(), 0); } }, URL: { createObjectURL: b => { files.push(b); return 'blob:x'; }, revokeObjectURL() {} } });
+        for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-perso.js', 'heritage-diagrams.js', 'heritage-diagram-donnees.js', 'heritage-anim-render.js']) vm.runInContext(src(f), sb, { filename: f });
+        const I = win.LCNDA_EXT.diagramsInternals, R = win.LCNDA_EXT.animRender, rows = [{ name: 'Hélène DURAND', roles: 'Vie', start: '1985', end: '' }, { name: 'Louis MAZAUD', roles: 'Vie', start: '1850', end: '1920' }];
+        const out = async spec => { const o = {}; for (const f of ['svg', 'csv', 'json']) { files.length = 0; await I.exportAs(f, 'essai', spec); o[f] = await files.at(-1).text(); } o.film = JSON.stringify((await R.prepare({ id: 's' + asked.length, type: 'diagram', spec }, 640, 360)).spec); return o; };
+        const filled = { kind: 'timeline', viv: 1, o: { title: 'Autour de Hélène DURAND' }, rows }, typed = { kind: 'timeline', o: { title: 'Ma liste' }, rows };
+        for (const [f, x] of Object.entries(await out(filled))) { assert.doesNotMatch(x, /DURAND|1985/, f); assert.match(x, /Louis MAZAUD/, f); }
+        for (const [f, x] of Object.entries(await out(typed))) assert.match(x, /DURAND/, f);
+        assert.match(JSON.stringify(await I.resolveLive(filled)), /DURAND/); // chez soi, rien ne change
+        await R.prepare({ id: 'arbre', type: 'tree' }, 640, 360); assert.ok(asked.some(([a, share]) => a === 'anim_people' && share), 'le Studio demande des données à partager');
+        mute = true; files.length = 0; for (const f of ['svg', 'csv', 'json']) await assert.rejects(I.exportAs(f, 'essai', filled), f); assert.equal(files.length, 0); assert.equal((await R.prepare({ id: 'muet', type: 'diagram', spec: filled }, 640, 360)).ok, false);
+        const D = src('heritage-diagrams.js'); assert.equal((D.match(/apply: s => \{ spec = (?!viv\()/g) || []).length, 0, '« Partir des données » marque toujours le diagramme'); assert.match(D, /spec: viv\(clone\(given\)\)/);
+    });
+    await t('📤 une photo qui part (suivi, dossier complet, archive, conversion) : sans son en-tête, dans le bon sens, sans la vidéo d’une « photo animée »', async () => {
         const B = require(js('app-lot-engine.js')), b = (...x) => Buffer.from(x), mark = Buffer.from('GPS-DE-LA-MAISON'), seg = (m, d) => Buffer.concat([b(0xff, m, (d.length + 2) >> 8, (d.length + 2) & 255), d]);
         const tiff = b(0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x12, 1, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0); // sens 6 : un téléphone tenu droit
         const jpg = Buffer.concat([b(0xff, 0xd8), seg(0xe0, Buffer.from('JFIF\0\x01\x01\0\0\x01\0\x01\0\0', 'latin1')), seg(0xe1, Buffer.concat([Buffer.from('Exif\0\0'), tiff, mark])), b(0xff, 0xda, 0, 2, 1, 2, 3, 0xff, 0xd9)]);
@@ -258,6 +298,13 @@ foreach (['Hélène DURAND', 'Hélène Louise DURAND', 'Helene Durand', 'DURAND,
         const body = Buffer.concat([ch('VP8X', b(0x1c, 0, 0, 0, 1, 0, 0, 1, 0, 0)), ch('VP8 ', b(1, 2, 3)), ch('EXIF', mark), ch('XMP ', mark)]), webp = Buffer.concat([Buffer.from('RIFF'), u32(4 + body.length), Buffer.from('WEBP'), body]);
         const w = Buffer.from(B.noMeta(new Uint8Array(webp))); assert.doesNotMatch(w.toString('latin1'), EXIF); assert.equal(w.readUInt32LE(4), w.length - 8); assert.equal(w[20], 0x10); assert.ok(w.includes(Buffer.from([1, 2, 3])));
         for (const f of ['heritage-suivi-partage.js', 'app-fiche-exports.js', 'app-archives.js', 'app-convertir.js']) assert.match(src(f), /\.noMeta\(/, f);
+        // une « photo animée » de téléphone : une vidéo avec sa position, collée après l'image ; des octets perdus dans l'en-tête ; une photo coupée
+        const scan = b(0xff, 0xda, 0, 2, 1, 2, 0xff, 0, 3, 0xff, 0xd0, 4, 0xff, 0xc4, 0, 3, 9, 0xff, 0xda, 0, 2, 5, 0xff, 0xd9), head = jpg.subarray(0, -9), film = Buffer.concat([Buffer.from('\0\0\0\x18ftypmp42'), mark, scan]);
+        const shots = { animée: Buffer.concat([head, scan, film]), trouée: Buffer.concat([jpg.subarray(0, 2), seg(0xe0, Buffer.from('JFIF\0')), b(0, 0, 7), seg(0xe1, mark), scan]), coupée: Buffer.concat([head, scan.subarray(0, 8)]) };
+        const phpPath = findPhp([devBundledPhp()]), server = u => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', "require 'lib/text.php'; echo base64_encode(image_strip_metadata(base64_decode(stream_get_contents(STDIN))));"], { cwd: root, input: u.toString('base64'), encoding: 'utf8' }); return Buffer.from(r.stdout, 'base64'); };
+        for (const [n, u] of Object.entries(shots)) for (const [who, x] of [['page', Buffer.from(B.noMeta(new Uint8Array(u)))], ...(phpPath ? [['serveur', server(u)]] : [])]) {
+            assert.doesNotMatch(x.toString('latin1'), EXIF, `${n} (${who})`); const end = n === 'coupée' ? scan.subarray(0, 8) : scan; assert.deepEqual([...x.subarray(-end.length)], [...end], `${n} (${who}) : l’image entière, rien après`);
+        }
     });
 
     fs.rmSync(dir, { recursive: true, force: true });

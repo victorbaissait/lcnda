@@ -4,6 +4,7 @@
  *   13. le rythme : durée, départ et arrivée en douceur, façon de se doubler, d'entrer, de sortir, arrêt sur la dernière image, ralentis ;
  *   14. 🥇 la carte du numéro 1, 🕐 l'année (compteur, cadran, frise), 💬 les bulles (à soi, ou proposées quand un nom passe en tête) ;
  *   16. ✋ placer à la souris (ou aux flèches) titre, année, carte, bulles, images : une place par format (large, carré, vertical).
+ *       Une bulle qu'on n'a pas bougée se pose toute seule là où elle ne cache ni nom ni chiffre, tout le temps où elle est montrée (spotter).
  *  Il n'y a qu'UN lecteur : la barre ▶ de ⚙️ Personnaliser (heritage-diagram-perso.js : player). Quand le diagramme a un mouvement,
  *  elle avance en continu (ext.courseMouvement.film) au lieu d'une année à la fois ; sa vidéo passe par heritage-diagram-course-sorties.js.
  *  Un ancien ⏩ / 🫧 sans o.course ni o.motion ne change pas : l'onglet propose « ✨ Passer à la nouvelle course » (↶ Annuler).
@@ -43,11 +44,11 @@
         m = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
         const same = {both: 'inout', none: 'linear', smooth: 'smooth'}, one = (v, l, d) => (l.includes(v) ? v : d), arr = v => (Array.isArray(v) ? v : []);
         const place = {}; Object.keys(FORMATS).forEach(f => { const p = m.place?.[f]; if (!p || typeof p !== 'object') return; const o = {}; PLACES.forEach(k => { const x = num(p[k]?.x), y = num(p[k]?.y); if (x === undefined && y === undefined) { if (k === 'bubble' && num(p[k]?.k) > 0) o[k] = {k: clamp(num(p[k].k), .3, 4)}; return; } o[k] = {x: clamp(x ?? 0, -.2, 1.2), y: clamp(y ?? 0, -.2, 1.2), ...(num(p[k].k) > 0 ? {k: clamp(num(p[k].k), .3, 4)} : {})}; }); place[f] = o; });
-        return {dur: clamp(num(m.dur, 20), 2, 900), hold: clamp(num(m.hold, 2), 0, 60), ease: one(same[m.ease] || m.ease, EASES, 'inout'), enter: one(m.enter, ENTER, 'bottom'), exit: one(m.exit, ENTER, 'bottom'), overtake: one(m.overtake, OVER, 'slide'),
+        return Object.defineProperty({dur: clamp(num(m.dur, 20), 2, 900), hold: clamp(num(m.hold, 2), 0, 60), ease: one(same[m.ease] || m.ease, EASES, 'inout'), enter: one(m.enter, ENTER, 'bottom'), exit: one(m.exit, ENTER, 'bottom'), overtake: one(m.overtake, OVER, 'slide'),
             slow: arr(m.slow).map(s => ({from: num(s?.from), to: num(s?.to), k: clamp(num(s?.k, 3), 1, 20)})).filter(s => s.from !== undefined && s.to !== undefined && s.to > s.from).slice(0, 40),
             leader: {on: m.leader?.on === undefined ? kind !== 'bubblemove' : m.leader.on !== false}, year: {on: m.year?.on !== false, style: one(m.year?.style, YSTYLE, 'count')},
             bubbles: arr(m.bubbles).map(b => ({at: num(b?.at), text: String(b?.text ?? '').slice(0, 160), ...(num(b?.x) !== undefined ? {x: clamp(num(b.x), 0, 1)} : {}), ...(num(b?.y) !== undefined ? {y: clamp(num(b.y), 0, 1)} : {}), ...(b?.key ? {key: String(b.key)} : {}), ...(b?.other ? {other: String(b.other)} : {}), ...(posOk(b?.pos) ? {pos: posOk(b.pos)} : {})})).slice(0, 200),
-            bubbleSec: clamp(num(m.bubbleSec, 3.5), .5, 60), place};
+            bubbleSec: clamp(num(m.bubbleSec, 3.5), .5, 60), place}, '_n', {value: 1}); // déjà complet : warp ne le relit pas à chaque fois (jamais enregistré)
     }
     /** la place d'une bulle, format par format */
     const posOk = p => { if (!p || typeof p !== 'object') return null; const o = {}; Object.keys(FORMATS).forEach(f => { const x = num(p[f]?.x), y = num(p[f]?.y); if (x !== undefined && y !== undefined) o[f] = {x: clamp(x, 0, 1), y: clamp(y, 0, 1)}; }); return Object.keys(o).length ? o : null; };
@@ -77,7 +78,8 @@
     /** l'année → t : le premier instant où elle est montrée */
     function unwarp(year, motion, range) {
         if (year <= range[0]) return 0; if (year >= range[1]) return 1;
-        let a = 0, b = 1; for (let i = 0; i < 44; i++) { const c = (a + b) / 2; if (warp(c, motion, range) < year) a = c; else b = c; } return (a + b) / 2;
+        const m = motion?._n ? motion : norm(motion), segs = segments(m, range[0], range[1]), way = segs.reduce((s, [p, q, k]) => s + Math.max(0, Math.min(q, year) - p) * k, 0) / segs.reduce((s, [p, q, k]) => s + (q - p) * k, 0);
+        let a = 0, b = 1; for (let i = 0; i < 44; i++) { const c = (a + b) / 2; if (easeAt(c, m.ease) < way) a = c; else b = c; } return (a + b) / 2;
     }
 
     /* ═════════ Le film d'un diagramme : ce que la barre ▶, la vidéo et les envois emploient ═════════ */
@@ -172,7 +174,7 @@
             if (b.at === undefined || !b.text.trim() || !Number.isFinite(y) || y < b.at - 1e-6) return;
             if (known && [b.key, b.other].some(k => k && !known.has(k))) return; // une ligne n'est plus là (un vivant retiré de ce qui sort) : la bulle qui la nomme non plus, celui qui dépasse comme celui qui est dépassé
             const age = (unwarp(y, m, range) - unwarp(b.at, m, range)) * m.dur, end = y >= range[1] - 1e-9; if (age > m.bubbleSec && !end) return; if (end && (1 - unwarp(b.at, m, range)) * m.dur > m.bubbleSec) return;
-            const {X, Y, z, h: home} = at('bubble', b.pos?.[fmt] || (b.x !== undefined && b.y !== undefined ? b : null)), s = u * z, fs = 17 * s, tight = home.w && lines(b.text.trim(), home.w * s, fs, 9).length <= 3 ? home.w : 330, L = lines(b.text.trim(), Math.min(W * .42, tight * s), fs), w = Math.max(...L.map(l => wide(l, fs))) + 24 * s, h = L.length * fs * 1.3 + 16 * s, q = home.x !== undefined && spot ? spot(i, b, w, h + 13 * s, [home.end ? X - w : X - w / 2, Y - h / 2]) : null, x = clamp(q ? q[0] : home.end ? X - w : X - w / 2, 4, Math.max(4, W - w - 8)), yy = clamp(q ? q[1] : Y - h / 2, 4, Math.max(4, H - h - 18 * s)), op = end ? 1 : clamp(Math.min((age + .08) / .3, (m.bubbleSec - age) / .3), 0, 1);
+            const {X, Y, z, h: home} = at('bubble', b.pos?.[fmt] || (b.x !== undefined && b.y !== undefined ? b : null)), s = u * z, fs = 17 * s, slim = homeAt(spec.kind, fmt, 'bubble').w, tight = slim && lines(b.text.trim(), slim * s, fs, 9).length <= 3 ? slim : 330, L = lines(b.text.trim(), Math.min(W * .42, tight * s), fs), w = Math.max(...L.map(l => wide(l, fs))) + 24 * s, h = L.length * fs * 1.3 + 16 * s, q = home.x !== undefined && spot ? spot(i, b, w, h + 13 * s, [home.end ? X - w : X - w / 2, Y - h / 2]) : null, x = clamp(q ? q[0] : home.end ? X - w : X - w / 2, 4, Math.max(4, W - w - 8)), yy = clamp(q ? q[1] : Y - h / 2, 4, Math.max(4, H - h - 18 * s)), op = end ? 1 : clamp(Math.min((age + .08) / .3, (m.bubbleSec - age) / .3), 0, 1);
             out += `<g data-course-place="bubble" data-course-bubble="${i}"${op < 1 ? ` opacity="${r3(op)}"` : ''}>${card(x, yy, w, h)}<path d="M${r1(x + 22 * s)} ${r1(yy + h - .8 * s)}l0 ${r1(13 * s)}l${r1(15 * s)} ${r1(-13 * s)}" fill="${paper}" stroke="${fg}" stroke-width="${r1(1.6 * s)}"/>${L.map((l, j) => txt(x + 12 * s, yy + 8 * s + fs * (1 + j * 1.3), l, fs, {weight: 700})).join('')}</g>`;
         });
         return `<g data-course-decor="1">${out}</g>`;
@@ -195,12 +197,14 @@
         }
         return out;
     }
-    const spots = new WeakMap(); // par film : la place de chaque bulle ne se calcule qu'une fois, et ne dépend pas de l'image qu'on demande
+    const spots = new WeakMap(); // par table de chiffres : la place d'une bulle ne se calcule qu'une fois par réglage, et ne dépend pas de l'image qu'on demande
+    /** ce qui change la mise en page, en un texte (les chiffres, eux, sont dans la table ; une image collée : sa longueur et ses bouts suffisent) */
+    const layoutKey = s => { const {course, motion, ...o} = s.o || {}, {sources, imgs, ...c} = course || {}, {__real, ...mv} = motion || {}; return JSON.stringify([s.kind, {...o, at: 0}, c, {...(__real || mv), bubbles: 0}], (k, v) => (k[0] === '_' ? undefined : typeof v === 'string' && v.length > 400 ? v.length + v.slice(0, 60) + v.slice(-60) : v)); };
     const spotter = (s, W, H, {format, width, range, full}) => (i, b, w, h, home) => {
-        let mem = spots.get(s); if (!mem) spots.set(s, mem = new Map()); const key = `${i}|${W}x${H}|${r1(w)}`; if (mem.has(key)) return mem.get(key);
+        const tb = tableOf(s) || s; let mem = spots.get(tb); if (!mem) spots.set(tb, mem = new Map()); const key = `${W}x${H}|${width}|${r1(w)}x${r1(h)}|${b.at}|${range}|${layoutKey(s)}`; if (mem.has(key)) return mem.get(key); if (mem.size > 300) mem.clear();
         const m = real(s), t0 = unwarp(b.at, m, range), calm = {...s, o: {...s.o, motion: {...s.o.motion, __real: {...(s.o.motion?.__real || {}), bubbles: []}}}}; let best = home;
         try {
-            const B = [0, .5, 1].flatMap(k => textBoxes(frame(calm, warp(Math.min(1, t0 + k * m.bubbleSec / m.dur), m, range), {format, width, range, full}))), lim = (v, max) => clamp(v, 6, Math.max(6, max));
+            const B = [0, .25, .5, .75, 1].flatMap(k => textBoxes(frame(calm, warp(Math.min(1, t0 + k * m.bubbleSec / m.dur), m, range), {format, width, range, full}))), lim = (v, max) => clamp(v, 6, Math.max(6, max));
             const cost = ([x, y]) => B.reduce((a, [bx, by, bw, bh, k]) => { const dx = Math.min(x + w + 4, bx + bw) - Math.max(x - 4, bx), dy = Math.min(y + h + 4, by + bh) - Math.max(y - 4, by); return dx > 0 && dy > 0 ? a + dx * dy * k : a; }, 0);
             let low = cost(home); if (low > 0) { const L = []; for (let y = .1; y < .97; y += .035) for (const x of [.03, .16, .3, .44, .58, .72, .97]) L.push([lim(x * W - (x > .9 ? w : 0), W - w - 8), lim(y * H, H - h - 6)]);
                 L.map(p => [Math.hypot(p[0] - home[0], p[1] - home[1]), p]).sort((p, q) => p[0] - q[0]).forEach(([, p]) => { if (low <= 0) return; const c = cost(p); if (c < low - 1) { low = c; best = p; } }); }

@@ -834,7 +834,7 @@
         const voices = TTS ? frVoices() : [];
         const reduceOs = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         return `<section class="page a11y-page"><header class="page-header"><div><span class="eyebrow">RÉGLAGES</span><h2>♿ Accessibilité</h2>
-            <p>Pour voir, lire et utiliser l’app plus facilement (couleurs, texte, contraste, clavier, mouvement, voix, lecteur d’écran, sous-titres, dictée), et pour préparer le mode simple. Chaque réglage s’applique tout de suite et reste gardé avec ta généalogie.</p></div>
+            <p>Pour voir, lire et utiliser l’app plus facilement (couleurs, texte, contraste, clavier, mouvement, voix, lecteur d’écran, sous-titres, dictée), et pour préparer le mode grand-parent. Chaque réglage s’applique tout de suite et reste gardé avec ta généalogie.</p></div>
             <div class="page-actions"><button type="button" class="button secondary" data-a11y-reset>↺ Remettre comme au départ</button></div></header>
 
         <section class="maintenance-panel a11y-sec" id="a11y-colors"><h3>🎨 Couleurs et daltonisme ${help('Choisis la sorte de daltonisme : l’app corrige ses couleurs pour que tu les distingues mieux. Les petites pastilles montrent comment ces couleurs sont vues.')}</h3>

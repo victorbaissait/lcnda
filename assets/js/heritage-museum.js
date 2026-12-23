@@ -148,7 +148,7 @@
         dlg.querySelectorAll('[data-me-museum-del]').forEach(b => b.addEventListener('click', guard(async () => { if (!await A().confirmBox('Supprimer ce musée reçu ?', {title: 'Supprimer le musée', okLabel: 'Supprimer le musée'})) return; await post('delete_museum', {id: b.dataset.meMuseumDel}); toast('Musée supprimé.'); dlg.close(); openEditor(0, 0); })));
         dlg.querySelector('[data-me-import]').addEventListener('click', () => {
             const input = Object.assign(document.createElement('input'), {type: 'file', accept: '.zip,application/zip'});
-            input.addEventListener('change', guard(async () => { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); toast('Import du musée…'); const r = await postForm('museum_import', fd); toast('Musée importé : il est dans « Musées ».'); dlg.close(); openEditor(r.id, 0); }));
+            input.addEventListener('change', guard(async () => { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); toast('Import du musée…'); const r = await postForm('museum_import', fd); toast('Musée importé : il est dans « Musées ».'); (r.warnings || []).forEach(w => toast(w, 'error', {duration: 20000})); dlg.close(); openEditor(r.id, 0); }));
             input.click();
         });
         dlg.querySelectorAll('[data-me-book-del]').forEach(b => b.addEventListener('click', () => A().deleteWithUndo({action: 'delete_museum_guestbook', body: {id: b.dataset.meBookDel}, type: 'museum_guestbook', id: b.dataset.meBookDel, message: i18n('Message du livre d’or supprimé'), after: () => again()}))); // H7 : ↶ Annuler au lieu de demander

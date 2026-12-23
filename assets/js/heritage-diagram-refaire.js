@@ -168,7 +168,7 @@
     function cardHtml(st) {
         if (!st.sel.length) return `<p class="h-rf-empty">👆 ${esc(T('Touche un morceau du dessin, ou choisis-le dans la liste : sa couleur, son texte, sa taille, sa place… tout se change.'))}</p>`;
         const n = st.sel.length, key = st.sel[0], p = piece(st, key) || {name: key, role: '', n: 1}, i = infoOf(st, key), c = curOf(st, st.all ? `${p.role}:*` : key), many = st.all || n > 1, id = ++uid, pct = v => Math.round(v * 100), fixed = FIXED.has(p.role), texts = i.texts || [], tv = Array.isArray(c.t) ? c.t : typeof c.t === 'string' ? [c.t] : [];
-        const txt = (s, j) => { const v = tv[j] ?? s; return `<label class="h-rf-row is-text"><span>${esc(texts.length > 1 ? T('Texte {n}', {n: j + 1}) : T('Texte'))}</span><textarea rows="${Math.min(5, String(v).split('\n').length)}" maxlength="600" data-rf-t="${j}">${esc(v)}</textarea></label>`; };
+        const txt = (s, j) => { const v = tv[j] ?? s; return `<label class="h-rf-row is-text"><span>${esc(texts.length > 1 ? T('Texte {n}', {n: j + 1}) : T('Texte'))}${i.same ? ` ×${i.same}` : ''}</span><textarea rows="${Math.min(5, String(v).split('\n').length)}" maxlength="600" data-rf-t="${j}">${esc(v)}</textarea></label>`; };
         const group = p.group || T('Les pareils'), mates = matesAll(st), hidden = !!c.h, changed = Object.keys((rdOf(st)?.m || {})[st.all ? `${p.role}:*` : key] || {}).length > 0;
         return `<header class="h-rf-head"><b>${esc(n > 1 ? T('{n} morceaux choisis', {n}) : p.name)}</b>${n === 1 && p.up ? `<button type="button" class="link-button" data-rf-up="${esc(p.up)}">↰ ${esc(piece(st, p.up)?.name || '')}</button>` : ''}<button type="button" class="icon-button small" data-rf-none title="${esc(T('Ne plus choisir'))}" aria-label="${esc(T('Ne plus choisir'))}">×</button></header>
             ${n === 1 && p.n > 1 ? `<fieldset class="h-rf-who"><legend>${esc(T('Ce que je change vaut pour'))}</legend>${radios('rfwho' + id, [['one', T('Ce morceau seulement')], ['all', T('Tous les pareils : {g} ({n})', {g: group.toLowerCase(), n: p.n})]], st.all ? 'all' : 'one')}</fieldset>` : ''}
@@ -236,7 +236,8 @@
         if (keep) card.querySelector(`[data-${keep[0].replace(/[A-Z]/g, x => '-' + x.toLowerCase())}="${keep[1]}"]`)?.focus({preventScroll: true});
     }
     function textPut(st) {
-        const key = st.sel[0], i = infoOf(st, key), n = (i.texts || []).length, c = curOf(st, key), old = Array.isArray(c.t) ? c.t : typeof c.t === 'string' ? [c.t] : [], t = Array.from({length: Math.min(12, n)}, (_, j) => old[j] ?? null);
+        const key = st.sel[0], i = infoOf(st, key); if (i.same) { const a = st.el.querySelector('[data-rf-t="0"]'); if (a) put(st, a.value === i.texts[0] ? {t: undefined, w: undefined} : {t: a.value, w: RC().markOf(i).w}); return; } // le même mot partout : réécrit partout
+        const n = (i.texts || []).length, c = curOf(st, key), old = Array.isArray(c.t) ? c.t : typeof c.t === 'string' ? [c.t] : [], t = Array.from({length: Math.min(12, n)}, (_, j) => old[j] ?? null);
         st.el.querySelectorAll('[data-rf-t]').forEach(a => { const j = Number(a.dataset.rfT); t[j] = a.value === i.texts[j] ? null : a.value; });
         put(st, t.some(x => x !== null) ? {t, w: RC().markOf(i).w} : {t: undefined, w: undefined});
     }
@@ -318,8 +319,8 @@
     /** 📐 une page : un bloc par morceau, à sa place */
     async function toPage(svg, name) {
         const Kit = ext.layoutKit, L = RC().explode(svg, 160), vb = String((svg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 900 600').split(/[\s,]+/).map(Number), W = vb[2] || 900, H = vb[3] || 600, doc = Kit.themeDoc((Kit.THEMES || [])[0], ''); doc.title = name;
-        const k = Math.min(170 / W, 230 / H), x0 = (210 - W * k) / 2, y0 = 28, b64 = s => btoa(unescape(encodeURIComponent(s)));
-        const items = [Kit.textItem({x: x0, y: 12, w: Math.max(60, W * k), h: 12, html: `<p data-ps="ps-title">${esc(name)}</p>`, name: T('Titre')}), ...L.filter(x => x.key !== 'titre').map(x => Kit.shapeItem('frame', {x: x0 + (x.box.x - vb[0]) * k, y: y0 + (x.box.y - vb[1]) * k, w: Math.max(.5, x.box.w * k), h: Math.max(.5, x.box.h * k), src: 'data:image/svg+xml;base64,' + b64(x.svg), srcName: x.name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: x.name.slice(0, 60)}))];
+        const k = Math.min(170 / W, 220 / H), x0 = (210 - W * k) / 2, y0 = 42, b64 = s => btoa(unescape(encodeURIComponent(s)));
+        const items = [Kit.textItem({x: x0, y: 20, w: Math.max(60, W * k), h: 20, html: `<p data-ps="ps-title">${esc(name)}</p>`, name: T('Titre')}), ...L.filter(x => x.key !== 'titre').map(x => Kit.shapeItem('frame', {x: x0 + (x.box.x - vb[0]) * k, y: y0 + (x.box.y - vb[1]) * k, w: Math.max(.5, x.box.w * k), h: Math.max(.5, x.box.h * k), src: 'data:image/svg+xml;base64,' + b64(x.svg), srcName: x.name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: x.name.slice(0, 60)}))];
         doc.pages = [{id: Kit.nid ? Kit.nid('p') : 'p1', master: doc.masters?.[0]?.id || 'A', items}]; await Kit.openEditor({id: 0, name, doc});
     }
     function keepModel(st, btn) {

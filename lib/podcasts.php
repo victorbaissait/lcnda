@@ -721,7 +721,8 @@ function podcasts_dispatch(PDO $pdo, string $action, bool $isWrite, array $paylo
                 'episodes' => pc_episodes($pdo, $_GET),
                 'episode' => pc_episode($pdo, safe_int($_GET['id'] ?? 0)),
                 'new' => pc_episodes($pdo, ['filter' => 'new', 'limit' => safe_int($_GET['limit'] ?? 8) ?: 8]),
-                'links' => pc_kiosk() ? ['episodes' => []] : pc_links_for($pdo, (string) ($_GET['type'] ?? ''), safe_int($_GET['target_id'] ?? 0)),
+                // en consultation : seulement ce qui est rattaché à un lieu (sa page se regarde) ; jamais une personne, une enquête, une œuvre
+                'links' => pc_kiosk() && ($_GET['type'] ?? '') !== 'place' ? ['episodes' => []] : pc_links_for($pdo, (string) ($_GET['type'] ?? ''), safe_int($_GET['target_id'] ?? 0)),
                 default => throw new LcndaBadInput('Demande inconnue.'),
             });
         }

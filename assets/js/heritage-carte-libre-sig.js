@@ -241,7 +241,7 @@
         return (zones?.features || []).map(z => {
             const b = boxOf(z.geometry), inside = pts.filter(x => x.c[0] >= b[0] && x.c[0] <= b[2] && x.c[1] >= b[1] && x.c[1] <= b[3] && inGeom(x.c, z.geometry));
             const r = {n: inside.reduce((s, x) => s + weightOf(x.f), 0), points: inside.length};
-            if (field) { const v = inside.map(x => toN(fieldOf(x.f.properties, field))).filter(Number.isFinite); r.count = v.length; r.sum = v.reduce((s, x) => s + x, 0); r.mean = v.length ? r.sum / v.length : null; r.min = v.length ? Math.min(...v) : null; r.max = v.length ? Math.max(...v) : null; }
+            if (field) { const v = inside.map(x => toN(fieldOf(x.f.properties, field))).filter(Number.isFinite); r.count = v.length; r.sum = v.reduce((s, x) => s + x, 0); r.mean = v.length ? r.sum / v.length : null; r.min = v.length ? v.reduce((m, x) => (x < m ? x : m)) : null; r.max = v.length ? v.reduce((m, x) => (x > m ? x : m)) : null; }
             if (cat) { const m = new Map(); inside.forEach(x => { const v = fieldOf(x.f.properties, cat); if (!isEmpty(v)) m.set(String(v), (m.get(String(v)) || 0) + 1); }); r.top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3); }
             const km2 = geomAreaKm2(z.geometry); r.km2 = km2; r.density = km2 ? r.n / km2 : null;
             return r;
@@ -635,13 +635,13 @@
     /** GeoPackage geometry blob : en-tête GP (version 0, SRS 4326, enveloppe xy) + WKB petit-boutiste */
     function gpkgGeom(g) {
         const parts = []; const u32 = v => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v, true); return b; }, f64 = v => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, v, true); return b; };
-        const pt = c => [f64(c[0]), f64(c[1])], ring = r => [u32(r.length), ...r.flatMap(pt)];
+        const pt = c => [f64(c[0]), f64(c[1])], ring = r => [u32(r.length), ...r.flatMap(pt)], add = (o, l) => { for (const x of l) o.push(x); }; // un par un : « push(...liste) » échoue au-delà d'environ 60 000 points dans une seule forme (long parcours, contour très fin)
         const wkb = gg => { const T2 = {Point: 1, LineString: 2, Polygon: 3, MultiPoint: 4, MultiLineString: 5, MultiPolygon: 6}[gg.type]; const o = [new Uint8Array([1]), u32(T2)];
-            if (gg.type === 'Point') o.push(...pt(gg.coordinates)); else if (gg.type === 'LineString') o.push(...ring(gg.coordinates)); else if (gg.type === 'Polygon') o.push(u32(gg.coordinates.length), ...gg.coordinates.flatMap(ring));
-            else { const sub = {MultiPoint: 'Point', MultiLineString: 'LineString', MultiPolygon: 'Polygon'}[gg.type]; o.push(u32(gg.coordinates.length)); gg.coordinates.forEach(c => o.push(...wkb({type: sub, coordinates: c}))); }
+            if (gg.type === 'Point') add(o, pt(gg.coordinates)); else if (gg.type === 'LineString') add(o, ring(gg.coordinates)); else if (gg.type === 'Polygon') { o.push(u32(gg.coordinates.length)); add(o, gg.coordinates.flatMap(ring)); }
+            else { const sub = {MultiPoint: 'Point', MultiLineString: 'LineString', MultiPolygon: 'Polygon'}[gg.type]; o.push(u32(gg.coordinates.length)); gg.coordinates.forEach(c => add(o, wkb({type: sub, coordinates: c}))); }
             return o; };
         const b = boxOf(g), head = new Uint8Array(8 + 32); head.set([0x47, 0x50, 0, 0b00000011], 0); new DataView(head.buffer).setInt32(4, 4326, true); [b[0], b[2], b[1], b[3]].forEach((v, i) => new DataView(head.buffer).setFloat64(8 + i * 8, v, true));
-        parts.push(head, ...wkb(g)); const n = parts.reduce((s, x) => s + x.length, 0), out = new Uint8Array(n); let o = 0; parts.forEach(x => { out.set(x, o); o += x.length; }); return out;
+        parts.push(head); add(parts, wkb(g)); const n = parts.reduce((s, x) => s + x.length, 0), out = new Uint8Array(n); let o = 0; parts.forEach(x => { out.set(x, o); o += x.length; }); return out;
     }
     /** une table → ses pages (B-arbre de table : feuilles, puis pages intérieures) ; alloc() donne les numéros de page */
     function tablePages(rows, alloc, pages) {

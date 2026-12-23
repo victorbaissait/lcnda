@@ -153,14 +153,14 @@ function cleanPrefs(p) {
  * Regarde la dernière version (ou reprend celle gardée depuis moins d'un jour, sauf force).
  * @returns {Promise<{info, prefs, fromCache: boolean}>} ; prefs mis à jour (lastCheck, release) à ranger par l'appelant
  */
-async function check({ fetchImpl = globalThis.fetch, current, prefs = {}, force = false, now = Date.now(), apiUrl = API_URL, sys = {}, downloadPrefix, pagePrefix } = {}) {
+async function check({ fetchImpl = globalThis.fetch, current, prefs = {}, force = false, now = Date.now(), apiUrl = API_URL, sys = {}, downloadPrefix, pagePrefix, timeout = 30000 } = {}) {
   const p = cleanPrefs(prefs);
   if (!force && p.release && now - p.lastCheck < DAY && now >= p.lastCheck) {
     return { info: summarize(p.release, current, sys), prefs: p, fromCache: true };
   }
   let res;
   try {
-    res = await fetchImpl(apiUrl, { headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, redirect: 'follow', credentials: 'omit' });
+    res = await fetchImpl(apiUrl, { headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, redirect: 'follow', credentials: 'omit', signal: AbortSignal.timeout(timeout) }); // un wifi qui ne répond jamais : « Rechercher » ne tourne pas sans fin
   } catch (err) {
     return { info: { ok: false, current, error: 'Pas de réponse de GitHub : vérifie la connexion à internet.' }, prefs: p, fromCache: false };
   }

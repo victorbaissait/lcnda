@@ -1,16 +1,17 @@
 /* LCNDA — 🎢 Vidéos d'évolution : les données d'une course (« 📊 Partir des données » des six sortes de course).
  * Maquette validée : docs/design/videos-evolution.html. Calculs : app-course-core.js ; dessins : heritage-diagram-course.js.
  *
- *  Une course mêle autant de données qu'on veut ; chacune garde sa recette dans spec.o.course.sources :
+ *  Une course mêle jusqu'à 200 données (MAX_SOURCES, écrit à l'écran) ; chacune garde sa recette dans spec.o.course.sources :
  *   {id, type, label, named?, dateField, recipe, pop?, popOf?, color?, meta}
  *     tree    recipe = les options de « Compter dans ma base » (heritage-diagram-options.js) + step
  *     list    recipe = {cfg (celle de « Partir des données »), key: '_one'|'_name'|colonne, agg: 'n'|'open'|'sum:x'|'avg:x', step} ; dateField : '_period' ou une colonne ; endField
  *     ask     comme list, avec la question (recipe.ask)
  *     table   les lignes de spec.rows (src = id), ou recipe.sheet : une plage du Tableur, relue
  *     diagram recipe = {id} : un diagramme déjà fait, relu
+ *  Beaucoup de données : lues trois par trois en rendant la main à l'écran (inTurn), une liste repliable avec recherche, et au plus MAX_PTS chiffres gardés (trim).
  *  « Tenir à jour » : spec.live = {course: true} ; à l'enregistrement les lignes relues ne sont pas gardées (slim), la recette suffit.
  *  Vivants et confidentiels : jamais comptés ici, même à l'écran — ce qu'on voit est exactement ce que la vidéo montrera (share=1, comme ld_famille?share=1).
- *  API : ext.course.resolve(spec, ro), hydrate, slim, upgrade ; ext.courseData = {compute, canMove, toMotion, mountPane, …} */
+ *  API : ext.course.resolve(spec, ro), hydrate, slim, refill, upgrade ; ext.courseData = {compute, canMove, toMotion, mountPane, …} */
 (function () {
     'use strict';
     const root = window, ext = root.LCNDA_EXT = root.LCNDA_EXT || {}, X = ext.course;
@@ -22,7 +23,7 @@
     const kiosk = () => !!(A().state?.bootstrap?.kiosk || document.documentElement?.classList?.contains('is-kiosk') || ext.courseMouvement?.kiosk?.());
     const nf = n => Number(n || 0).toLocaleString(root.LCNDA_I18N?.locale?.() || 'fr-FR'), toast = (t, k) => A().toast?.(t, k);
     const isKind = k => X.KINDS.includes(k), courseOn = s => !!s && isKind(s.kind) && (!!ext.courseDraw?.on?.(s) || !['barrace', 'bubblemove'].includes(s.kind));
-    const MAX_SRC = 24, MEM = 60000, KEEP_NAMES = 200;
+    const MAX_SRC = X.MAX_SOURCES, MEM = 60000, KEEP_NAMES = 200, MAX_PTS = 30000, MANY = 12, PAGE = 30;
     const ICON = {tree: '🌳', list: '🧰', ask: '💬', table: '📋', diagram: '📈'};
 
     /* ═════════ Une donnée → ses lignes {name, year, value} ═════════ */
@@ -93,36 +94,76 @@
         const f = X.fromSpec(await I.resolveLive(I.specOf(d), {share: true, crs: (ro?.crs || 0) + 1})); if (!f.ok) throw new Error(f.why);
         return pack(f.rows.map(({src, ...r}) => r), {...(f.meta || {}), unit: d.spec?.o?.unit || '', source: d.name});
     }
-    /** compute(source) → {rows, meta} ; une erreur dit pourquoi (liste sans date, pas téléchargée…). Une minute de mémoire. */
-    async function compute(s, ro = {}) {
+    /** compute(source) → {rows, meta} ; une erreur dit pourquoi (liste sans date, pas téléchargée…). Une minute de mémoire, jusqu'à cinq quand il y a beaucoup de données. */
+    async function read(s, ro = {}) {
         const run = () => (s.type === 'tree' ? treeRows(s) : s.type === 'list' || s.type === 'ask' ? listRowsOf(s) : s.type === 'diagram' ? diagramRows(s, ro) : s.recipe?.sheet ? sheetRows(s) : Promise.resolve(null));
         const key = srcKey(s); let hit = mem.get(key);
-        if (!hit || Date.now() - hit.t > MEM) { hit = {t: Date.now(), p: run()}; mem.set(key, hit); if (mem.size > 60) mem.delete(mem.keys().next().value); hit.p.catch(() => mem.delete(key)); }
-        const r = await hit.p; if (r) mem.set(srcKey(s), hit); return r ? {rows: r.rows.map(x => ({...x})), meta: {...r.meta}} : null;
+        if (!hit || Date.now() - hit.t > MEM * Math.min(5, Math.max(1, mem.size / 20))) { hit = {t: Date.now(), p: run()}; mem.set(key, hit); if (mem.size > MAX_SRC * 2 + 60) mem.delete(mem.keys().next().value); hit.p.catch(() => mem.delete(key)); }
+        const r = await hit.p; if (r) mem.set(srcKey(s), hit); return r;
+    }
+    const compute = (s, ro) => read(s, ro).then(r => (r ? {rows: r.rows.map(x => ({...x})), meta: {...r.meta}} : null));
+    /* 🐢 beaucoup de données : trois à la fois, en rendant la main à l'écran entre deux ; l'avancement est dit (work.on) */
+    const work = {runs: [], on: new Set()}, tell = () => work.on.forEach(f => f(work.runs[work.runs.length - 1] || null)), pause = () => new Promise(r => setTimeout(r));
+    async function inTurn(L, fn) {
+        const me = {n: L.length, k: 0, t0: Date.now()}; let i = 0; work.runs.push(me);
+        let told = false, tm = setTimeout(function tick() { tell(); if (!told && L.length > MANY && Date.now() - me.t0 > 2400 && !work.on.size) { told = true; toast(T('Lecture de {n} données : encore un instant…', {n: nf(L.length)})); } tm = setTimeout(tick, 500); }, 500);
+        const one = async () => { while (i < L.length) { const x = L[i++], t = Date.now(); await fn(x); me.k++; if (Date.now() - t > 8) await pause(); } };
+        try { await Promise.all([one(), one(), one()]); } finally { clearTimeout(tm); work.runs = work.runs.filter(x => x !== me); setTimeout(tell, 30); }
     }
     const isStatic = s => s.type === 'table' && !s.recipe?.sheet;
     const sourcesOf = s => (Array.isArray(s?.o?.course?.sources) ? s.o.course.sources : []);
+    /** les lignes rangées par donnée ; rowsSeen : la même chose, gardée pour écrire toutes les fiches d'un écran (jamais pour enregistrer) */
+    const rowsBy = rows => { const m = new Map(); (rows || []).forEach(r => { const k = String(r?.src || ''); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; };
+    const IDX = new WeakMap(), rowsSeen = rows => { if (!rows) return new Map(); let m = IDX.get(rows); if (!m || m.n !== rows.length) { m = rowsBy(rows); m.n = rows.length; IDX.set(rows, m); } return m; };
+    /** ✂️ trop de chiffres pour un écran vivant (plus de 30 000) : chaque donnée garde ses noms les plus haut placés, à une date au moins ; les autres s'ajoutent dans « Autres », qui compte dans les parts.
+     *  Le premier de chaque date reste toujours, et tous ceux qu'on verrait à l'écran tant que cela tient dans quatre fois ce nombre. parts : [{rows, meta, own}] ; own : les chiffres de l'utilisateur, jamais touchés */
+    function trim(parts, top) {
+        const L = parts.map(p => { const by = new Map(); if (!p.own) p.rows.forEach(r => { if (!r.rest) { if (!by.has(r.name)) by.set(r.name, []); by.get(r.name).push(r); } }); const m = p.meta || {}, span = m.zero && m.step > 0 && m.to >= m.from ? (m.to - m.from) / m.step + 1 : 0; return {p, by, n: by.size, per: by.size ? Math.max(span, p.rows.length / by.size) : p.rows.length}; });
+        const size = f => L.reduce((t, x) => t + (x.n ? Math.min(x.n, f(x)) : 1) * x.per, 0), low = Math.max(10, top || 10); if (size(x => x.n) <= MAX_PTS) return parts;
+        L.forEach(x => { if (x.n <= low) return; const years = new Map(), tot = new Map(), best = x.best = new Map(); // le meilleur rang de chaque nom dans sa donnée
+            x.by.forEach((rows, name) => { let t = 0; rows.forEach(r => { const v = X.num(r.value) || 0; t += Math.abs(v); if (!years.has(r.year)) years.set(r.year, []); years.get(r.year).push([name, v]); }); tot.set(name, t); });
+            years.forEach(l => l.sort((a, b) => b[1] - a[1]).forEach(([name], k) => { if (k < (best.get(name) ?? Infinity)) best.set(name, k); })); x.names = [...x.by.keys()].sort((a, b) => best.get(a) - best.get(b) || tot.get(b) - tot.get(a)); });
+        const need = (x, t) => (x.names ? x.names.filter(n => x.best.get(n) < t).length : x.n), t = [low, Math.ceil(low / 2), 3, 1].find(t => t === 1 || size(x => need(x, t)) <= MAX_PTS * 4); L.forEach(x => { x.need = need(x, t); });
+        let N = Math.max(low, ...L.map(x => x.n)); while (N > low && size(x => Math.max(N, x.need)) > MAX_PTS) N = Math.max(low, Math.floor(N * .85));
+        L.forEach(({p, n, names, need: k}) => { const max = Math.max(N, k); if (n <= max) return; const keep = new Set(names.slice(0, max)), rest = new Map();
+            p.rows.forEach(r => { if (r.rest || !keep.has(r.name)) rest.set(r.year, (rest.get(r.year) || 0) + (X.num(r.value) || 0)); });
+            p.rows = [...p.rows.filter(r => !r.rest && keep.has(r.name)), ...(p.meta?.zero ? [...rest].sort((a, b) => X.num(a[0]) - X.num(b[0])).map(([year, v]) => ({name: T('Autres'), year, value: String(Math.round(v * 100) / 100), rest: 1})) : [])]; p.meta = {...p.meta, kept: max}; });
+        return parts;
+    }
     /** les lignes d'une donnée à leur place, dans l'ordre des données */
-    function put(spec, id, rows) { const by = new Map(); (spec.rows || []).forEach(r => { const k = String(r.src || ''); if (!by.has(k)) by.set(k, []); by.get(k).push(r); }); if (rows) by.set(id, rows.map(r => ({...r, src: id}))); spec.rows = sourcesOf(spec).flatMap(s => by.get(s.id) || []); return spec; }
+    function put(spec, id, rows) { const by = rowsBy(spec.rows); if (rows) by.set(id, rows.map(r => ({...r, src: id}))); spec.rows = sourcesOf(spec).flatMap(s => by.get(s.id) || []); return spec; }
 
+    const asked = new WeakMap(); // la recette de chaque donnée au moment où on l'a lue
     /** ext.course.resolve(spec, ro) → la course avec ses chiffres relus (une donnée qui ne répond pas garde les siens) */
     async function resolve(spec, ro = {}) {
         let out = spec;
         if (spec?.live?.course && isKind(spec.kind)) {
-            out = clone(spec); const S = sourcesOf(out);
-            const got = await Promise.all(S.map(s => (isStatic(s) ? null : compute(s, ro).then(r => r, e => ({err: e.message || String(e)})))));
-            S.forEach((s, i) => { const g = got[i]; if (!g) return; if (g.err) { s.meta = {...obj(s.meta), err: g.err}; return; } s.meta = g.meta; put(out, s.id, g.rows); });
+            const mine = rowsBy(spec.rows), ids = new Set(sourcesOf(spec).map(x => String(x.id))); out = clone({...spec, rows: []}); const S = sourcesOf(out), got = new Map(); asked.set(out, new Map(S.map(x => [x.id, srcKey(x)])));
+            await inTurn(S.filter(s => !isStatic(s)), async s => { try { got.set(s.id, await read(s, ro)); } catch (e) { got.set(s.id, {err: e.message || String(e)}); } });
+            const parts = S.map(s => { const g = got.get(s.id), old = mine.get(String(s.id)) || []; if (!g) return {s, rows: old, meta: s.meta, own: true}; if (g.err) return {s, rows: old, meta: {...obj(s.meta), err: g.err}, own: true}; return {s, rows: g.rows, meta: {...g.meta}}; });
+            trim(parts, X.courseOf(out).top); const rows = []; parts.forEach(({s, rows: l, meta, own}) => { if (meta !== s.meta) s.meta = meta; l.forEach(r => rows.push({...r, src: own && !r.src ? r.src : s.id})); });
+            mine.forEach((l, k) => { if (!ids.has(k)) l.forEach(r => rows.push({...r})); }); out.rows = rows; // des lignes sans donnée : gardées telles quelles
         }
         const kr = K[out?.kind]?.resolve; return kr ? kr(out, ro) : out;
     }
-    /** l'éditeur garde sous la main les chiffres relus → true si le tableau vient d'être rempli */
-    function hydrate(spec, s) { if (!spec?.live?.course || !s || s === spec) return false; const was = (spec.rows || []).length; spec.rows = clone(s.rows || []); sourcesOf(spec).forEach(x => { const y = sourcesOf(s).find(q => q.id === x.id); if (y) x.meta = clone(y.meta); }); return !was && spec.rows.length > 0; }
+    /** l'éditeur garde sous la main les chiffres relus → true si une donnée vient d'en recevoir. Ce qui a changé pendant la lecture (donnée ajoutée, réglée autrement, tableau retouché) n'est pas écrasé. */
+    function hydrate(spec, s) {
+        if (!spec?.live?.course || !s || s === spec) return false; const got = rowsBy(s.rows), mine = rowsBy(spec.rows), was = asked.get(s), S = sourcesOf(spec), ids = new Set(S.map(x => String(x.id))), rows = []; let news = false;
+        S.forEach(x => { const y = sourcesOf(s).find(q => q.id === x.id), id = String(x.id), ok = y && !isStatic(x) && (!was || was.get(x.id) === srcKey(x)), l = (ok ? got : mine).get(id) || []; if (ok) { x.meta = clone(y.meta); if (l.length && !mine.get(id)?.length) news = true; } l.forEach(r => rows.push({...r})); });
+        mine.forEach((l, k) => { if (!ids.has(k)) rows.push(...l); }); spec.rows = rows; if (news) setTimeout(() => work.on.forEach(f => f(work.runs[work.runs.length - 1] || null, true))); return news;
+    }
     /** ce qu'on enregistre : la recette ; les chiffres relus n'y sont pas, ceux des tableaux collés y restent */
     function slim(spec) { if (!spec?.live?.course) return spec; const keep = new Set(sourcesOf(spec).filter(isStatic).map(s => s.id)); return {...spec, rows: (spec.rows || []).filter(r => !r.src || keep.has(r.src))}; }
 
+    /** ↶ ↷ : l'historique de l'éditeur ne garde que la recette (slim) ; les chiffres encore justes sont repris du dessin qu'on avait sous les yeux, le reste est relu */
+    function refill(spec, from) {
+        if (!spec?.live?.course || !from) return spec; const had = new Map(sourcesOf(from).filter(x => !isStatic(x)).map(x => [x.id, srcKey(x)])), theirs = rowsBy(from.rows), mine = rowsBy(spec.rows), ids = new Set(sourcesOf(spec).map(x => String(x.id))), rows = [];
+        sourcesOf(spec).forEach(x => { const id = String(x.id), l = !isStatic(x) && had.get(x.id) === srcKey(x) ? theirs.get(id) : mine.get(id); (l || []).forEach(r => rows.push({...r})); }); mine.forEach((l, k) => { if (!ids.has(k)) rows.push(...l); }); spec.rows = rows; return spec;
+    }
+
     /* ═════════ Mettre une donnée dans la course ═════════ */
     const sampleRows = k => { try { return [X.sample(k).rows, K[k]?.sample?.()?.rows].map(r => JSON.stringify((r || []).map(x => [x.name, String(x.year), String(x.value ?? x.x ?? '')]))); } catch (_) { return []; } };
-    const isSample = s => { const j = JSON.stringify((s.rows || []).map(x => [x.name, String(x.year), String(x.value ?? x.x ?? '')])); return !(s.rows || []).length || (!sourcesOf(s).length && sampleRows(s.kind).includes(j)); };
+    const isSample = s => { if (!(s.rows || []).length) return true; if (sourcesOf(s).length || s.rows.length > 2000) return false; const j = JSON.stringify((s.rows || []).map(x => [x.name, String(x.year), String(x.value ?? x.x ?? '')])); return sampleRows(s.kind).includes(j); };
     /** l'exemple s'en va avec son titre, sa source et ses noms d'axes ; ce qu'on a écrit soi-même reste */
     function dropSample(s) {
         const ex = [obj(X.sample(s.kind).o)]; try { ex.push(obj(K[s.kind]?.sample?.()?.o)); } catch (_) { /* une sorte sans exemple */ }
@@ -216,11 +257,11 @@
             catch (e) { if (my !== seq[id] || !box.isConnected) return; st.busy.delete(id); st.err[id] = e.message || String(e); const s = cur(); put(s, id, []); api.setSpec(s); status(id); }
         }
         const card = id => [...box.querySelectorAll('[data-crs-src]')].find(x => x.dataset.crsSrc === id);
-        const infoOf = (s, src) => { const m = obj(src.meta), L = (s.rows || []).filter(r => r.src === src.id), ys = L.map(r => X.yearOf(r.year)).filter(Number.isFinite); if (!L.length) return ''; let a = Infinity, b = -Infinity; ys.forEach(y => { a = Math.min(a, y); b = Math.max(b, y); }); const n = new Set(L.filter(r => !r.rest).map(r => r.name)).size;
-            return [T(n > 1 ? '{n} noms' : '{n} nom', {n: nf(n)}), `${Math.floor(a)}–${Math.floor(b)}`, m.unit, m.noDate ? T('{n} sans date, laissés de côté', {n: nf(m.noDate)}) : ''].filter(Boolean).join(' · '); };
+        const infoOf = (s, src) => { const m = obj(src.meta), L = rowsSeen(s.rows).get(String(src.id)) || [], ys = L.map(r => X.yearOf(r.year)).filter(Number.isFinite); if (!L.length) return ''; let a = Infinity, b = -Infinity; ys.forEach(y => { a = Math.min(a, y); b = Math.max(b, y); }); const n = new Set(L.filter(r => !r.rest).map(r => r.name)).size;
+            return [T(n > 1 ? '{n} noms' : '{n} nom', {n: nf(n)}), `${Math.floor(a)}–${Math.floor(b)}`, m.unit, m.noDate ? T('{n} sans date, laissés de côté', {n: nf(m.noDate)}) : '', m.kept ? T(m.zero ? 'les {n} plus haut placés, les autres réunis dans « Autres »' : 'les {n} plus haut placés, les autres laissés de côté', {n: nf(m.kept)}) : '', m.source && m.source !== src.label ? T('Source : {s}', {s: m.source}) : ''].filter(Boolean).join(' · '); };
         const statusHtml = (s, src) => (st.busy.has(src.id) ? (UI().spinner?.(T('Lecture des données…'), {inline: true}) || '…') : st.err[src.id] || src.meta?.err ? `<span class="h-crs-err">⚠️ ${esc(st.err[src.id] || src.meta.err)}</span>` : esc(infoOf(s, src)));
-        const status = id => { const s = cur(), src = sourcesOf(s).find(x => x.id === id), el = card(id)?.querySelector('[data-crs-status]'); if (el && src) el.innerHTML = statusHtml(s, src); };
-        const head = id => { const src = sourcesOf(cur()).find(x => x.id === id), el = card(id)?.querySelector('[data-crs-label]'); if (el && src && document.activeElement !== el) el.value = src.label || ''; };
+        const status = id => { const el = card(id)?.querySelector('[data-crs-status]'), s = el ? api.spec() : null, src = s && sourcesOf(s).find(x => x.id === id); if (el && src) el.innerHTML = statusHtml(s, src); };
+        const head = id => { const src = sourcesOf(api.spec()).find(x => x.id === id), el = card(id)?.querySelector('[data-crs-label]'); if (el && src && document.activeElement !== el) el.value = src.label || ''; };
 
         /* une donnée ouverte : sa recette */
         function recipeHtml(s, src) {
@@ -244,17 +285,33 @@
             if (pct) h += `<label>${esc(T('Population, pour « pour 100 habitants »'))}<select data-crs-pop>${opt([['', T('Pas encore dite')], ['=', T('Un nombre fixe')], ...others.map(x => [x.id, `${T('La donnée')} « ${x.label} »`])], src.popOf || (src.pop ? '=' : st.pop === src.id ? '=' : ''))}</select></label>${src.pop || (st.pop === src.id && !src.popOf) ? `<label>${esc(T('Habitants'))}<input type="number" min="1" data-crs-popn value="${esc(src.pop || '')}"></label>` : ''}`;
             return h;
         }
-        const srcHtml = (s, src, i, n) => { const open = st.open === src.id, byS = C(s).colorBy === 'src'; return `<article class="h-crs-src${open ? ' is-open' : ''}" data-crs-src="${esc(src.id)}"><header><span aria-hidden="true">${ICON[src.type] || '📋'}</span><input type="text" data-crs-label value="${esc(src.label || '')}" maxlength="120" aria-label="${esc(T('Nom de cette donnée'))}"${ro ? ' readonly' : ''}>${byS ? `<span data-crs-col="${esc(src.color || '')}"></span>` : ''}${ro ? '' : `<span class="h-crs-tools">${n > 1 ? `<button type="button" class="mini" data-crs-up title="${esc(T('Monter'))}" aria-label="${esc(T('Monter'))}"${i ? '' : ' disabled'}>↑</button>` : ''}<button type="button" class="mini" data-crs-open aria-expanded="${open}" title="${esc(T('Régler'))}" aria-label="${esc(T('Régler'))}">⚙️</button><button type="button" class="mini" data-crs-del title="${esc(T('Retirer de la course'))}" aria-label="${esc(T('Retirer de la course'))}">×</button></span>`}</header>
+        const srcHtml = (s, src, i, n) => { const open = st.open === src.id, byS = C(s).colorBy === 'src'; return `<article class="h-crs-src${open ? ' is-open' : ''}" data-crs-src="${esc(src.id)}"><header><span aria-hidden="true">${ICON[src.type] || '📋'}</span><input type="text" data-crs-label value="${esc(src.label || '')}" maxlength="120" aria-label="${esc(T('Nom de cette donnée'))}"${ro ? ' readonly' : ''}>${byS ? `<span data-crs-col="${esc(src.color || '')}"></span>` : ''}${ro ? '' : `<span class="h-crs-tools">${n > 4 && i > 1 ? `<button type="button" class="mini" data-crs-first title="${esc(T('Mettre en premier'))}" aria-label="${esc(T('Mettre en premier'))}">⇈</button>` : ''}${n > 1 ? `<button type="button" class="mini" data-crs-up title="${esc(T('Monter'))}" aria-label="${esc(T('Monter'))}"${i ? '' : ' disabled'}>↑</button>` : ''}<button type="button" class="mini" data-crs-open aria-expanded="${open}" title="${esc(T('Régler'))}" aria-label="${esc(T('Régler'))}">⚙️</button><button type="button" class="mini" data-crs-del title="${esc(T('Retirer de la course'))}" aria-label="${esc(T('Retirer de la course'))}">×</button></span>`}</header>
             <p class="h-crs-status" data-crs-status aria-live="polite">${statusHtml(s, src)}</p>${open && !ro ? `<div class="h-crs-recipe" data-crs-recipe>${recipeHtml(s, src)}</div>` : ''}</article>`; };
+        /* la liste des données : au-delà de douze, elle se replie, se cherche et s'écrit trente par trente ; la donnée ouverte reste visible */
+        const WORD = {tree: 'Mon arbre', list: 'Une liste', ask: 'Une question', table: 'Tableau', diagram: 'Diagramme'}, isBad = x => !!(st.err[x.id] || x.meta?.err);
+        function cardsHtml(s, S) {
+            const q = S.length > MANY ? X.fold(st.q) : '', found = S.map((x, i) => [x, i]).filter(([x]) => x.id === st.open || ((!st.bad || isBad(x)) && (!q || X.fold([x.label, T(WORD[x.type] || ''), x.meta?.source, x.meta?.unit].join(' ')).includes(q)))), lim = S.length > MANY ? st.n || PAGE : S.length, L = found.filter(([x], k) => k < lim || x.id === st.open), more = found.length - L.length;
+            return `${L.map(([x, i]) => srcHtml(s, x, i, S.length)).join('')}${found.length ? '' : `<p class="h-crs-line">${esc(T('Aucune donnée ne porte ce nom dans la course.'))}</p>`}${more > 0 ? btn('data-crs-more', esc(T('Montrer {n} de plus (il en reste {k})', {n: Math.min(PAGE, more), k: more}))) : ''}`;
+        }
+        function listHtml(s, S) {
+            const cards = `<div class="h-crs-list" data-crs-list>${cardsHtml(s, S)}</div>`; if (S.length <= MANY) return cards; const bad = S.filter(isBad).length; if (!bad) st.bad = false;
+            return `<details class="h-crs-fold" data-crs-fold${st.fold ? '' : ' open'}><summary>${esc(T('{n} données', {n: nf(S.length)}))}${bad ? ` · ⚠️ ${bad}` : ''}</summary><label>${esc(T('Chercher une donnée de la course'))}<input type="search" data-crs-find value="${esc(st.q || '')}" autocomplete="off"></label>${bad ? `<button type="button" class="link-button" data-crs-bad aria-pressed="${!!st.bad}">${esc(st.bad ? T('Montrer toutes les données') : T('Montrer seulement celles qui n’ont pas pu être lues ({n})', {n: nf(bad)}))}</button>` : ''}${cards}</details>`;
+        }
+        const paintList = () => { const s = cur(), el = box.querySelector('[data-crs-list]'); if (el) { el.innerHTML = cardsHtml(s, sourcesOf(s)); wire(s); } };
+        /** 🐢 où en est la lecture ; rien pour une lecture d'un clin d'œil */
+        const calm = () => { const f = document.activeElement; return !box.contains(f) || !f.matches('input, textarea, select'); }, statuses = () => box.querySelectorAll('[data-crs-src]').forEach(c => status(c.dataset.crsSrc)); // on n'efface jamais un champ où l'on écrit
+        const reading = (run, news) => { if (!box.isConnected) { work.on.delete(reading); return; } if (news) { if (calm()) return paint(); statuses(); } const el = box.querySelector('[data-crs-work]'); if (!el) return; const t = run ? Date.now() - run.t0 : 0, on = !!run && run.n > 1 && t > 400, was = !el.hidden; el.hidden = !on;
+            if (on) el.textContent = T('Lecture des données : {a} sur {n}.', {a: nf(run.k), n: nf(run.n)}) + (t > 4000 ? ' ' + T('C’est long parce qu’il y en a beaucoup ; tu peux continuer pendant ce temps.') : ''); else if (was) { if (S0(api.spec()) !== st.seen && calm()) paint(); else statuses(); } };
+        const S0 = s => sourcesOf(s).filter(isBad).map(x => x.id).join(' ');
         const addHtml = () => `<div class="h-crs-add" data-crs-addbox><b>🌳 ${esc(T('Mon arbre'))}</b>${btn('data-crs-new="tree"', '🌳 ' + esc(T('Compter dans mon arbre')))}<b>🧰 ${esc(T('Une liste'))}</b>${btn('data-crs-new="list"', '🧰 ' + esc(T('Une liste de données de l’app')))}<b>💬 ${esc(T('Et aussi…'))}</b>${[['ask', '💬', 'Une question écrite avec tes mots'], ['table', '📋', 'Un tableau collé, un CSV'], ['sheet', '🧾', 'Un classeur du Tableur'], ['diagram', '📈', 'Un diagramme déjà fait'], ['hand', '✍️', 'Des chiffres écrits à la main']].map(([k, ic, l]) => btn(`data-crs-new="${k}"`, `${ic} ${esc(T(l))}`)).join('')}</div>`;
         function namesHtml(s) {
             const tb = X.build(s), c = obj(s.o.course), cols = obj(c.cols), imgs = obj(c.imgs), L = [...tb.series].sort((a, b) => b.max - a.max).slice(0, Math.max(12, tb.top)), seen = new Set(), hide = Array.isArray(c.hide) ? c.hide : [];
             return `<div class="h-crs-names">${L.filter(x => !seen.has(x.name) && seen.add(x.name)).map(x => `<div class="h-crs-name" data-crs-name="${esc(x.name)}"><span data-crs-ncol="${esc(cols[x.name] || x.color)}"></span><span class="h-crs-nm">${esc(x.name)}</span>${ext.barShapes?.okImg(x.img || imgs[x.name]) ? `<img src="${esc(ext.barShapes.okImg(x.img || imgs[x.name]))}" alt="">` : ''}<button type="button" class="mini" data-crs-img title="${esc(T('Une image de l’app'))}" aria-label="${esc(T('Une image de l’app'))}">🖼</button><label class="mini h-crs-file" title="${esc(T('Un fichier image'))}">⤒<input type="file" accept="image/png,image/jpeg,image/webp" data-crs-imgfile hidden aria-label="${esc(T('Un fichier image'))}"></label>${imgs[x.name] ? `<button type="button" class="mini" data-crs-imgdel title="${esc(T('Retirer l’image'))}" aria-label="${esc(T('Retirer l’image'))}">⌫</button>` : ''}<button type="button" class="mini" data-crs-hide title="${esc(T('Ne pas montrer'))}" aria-label="${esc(T('Ne pas montrer'))}">×</button></div>`).join('')}</div>${hide.length ? `<p class="h-crs-line">${esc(T('Pas montrés :'))} ${hide.map(h => `<button type="button" class="link-button" data-crs-unhide="${esc(h)}">${esc(h)} ↶</button>`).join(' ')}</p>` : ''}`;
         }
         function paint() {
-            if (!box.isConnected && pane.firstChild !== box) return; const s = cur(), S = sourcesOf(s), c = C(s), y0 = pane.scrollTop, axes = obj(s.o.course.axes), smp = !S.length;
-            box.innerHTML = `<h4>🏁 ${esc(T('Dans la course'))}</h4><p class="ui-hint">${esc(T('Mêle autant de données que tu veux : chacune garde ses réglages. Les personnes vivantes et confidentielles ne sont jamais comptées ici : ce que tu vois est ce que la vidéo montrera.'))}</p>
-                ${ro ? `<p class="ui-hint">🖥 ${esc(T('Mode consultation : lecture seule.'))}</p>` : ''}${smp ? `<p class="h-crs-line">${esc(T('Pour l’instant : un exemple inventé.'))}</p>` : `<div class="h-crs-list">${S.map((x, i) => srcHtml(s, x, i, S.length)).join('')}</div>`}
+            if (!box.isConnected && pane.firstChild !== box) return; const s = cur(), S = sourcesOf(s), c = C(s), y0 = pane.scrollTop, axes = obj(s.o.course.axes), smp = !S.length, f0 = document.activeElement, at = box.contains(f0) && f0.matches('[data-crs-find]') ? f0.selectionStart : null;
+            box.innerHTML = `<h4>🏁 ${esc(T('Dans la course'))}</h4><p class="ui-hint">${esc(T('Mêle jusqu’à {n} données : chacune garde ses réglages. Les personnes vivantes et confidentielles ne sont jamais comptées ici : ce que tu vois est ce que la vidéo montrera.', {n: nf(MAX_SRC)}))}</p><p class="h-crs-line" data-crs-work role="status" hidden></p>
+                ${ro ? `<p class="ui-hint">🖥 ${esc(T('Mode consultation : lecture seule.'))}</p>` : ''}${smp ? `<p class="h-crs-line">${esc(T('Pour l’instant : un exemple inventé.'))}</p>` : listHtml(s, S)}
                 ${ro ? '' : st.add || smp ? addHtml() : btn('data-crs-add', '＋ ' + esc(T('Ajouter une donnée')), 'small')}
                 ${ro ? '' : `${S.length > 1 && s.kind !== 'bubblemove' ? `<h4>${esc(T('Montrer'))}</h4>${radios('show', c.show, SHOW, uid)}${c.show === 'split' ? `<label>${esc(T('Les dessins'))}<select data-crs-c="dir">${opt([['', T('Comme la place le permet')], ['row', T('Côte à côte')], ['col', T('L’un sous l’autre')]], c.dir)}</select></label>${S.length > 4 ? `<p class="ui-hint">${esc(T('Quatre dessins au plus par image : les données suivantes ne sont pas montrées.'))}</p>` : ''}` : ''}` : ''}
                 ${s.kind === 'bubblemove' && S.length > 1 ? `<h4>${esc(T('Qui place les bulles'))}</h4>${[['x', 'De gauche à droite', 0], ['y', 'De bas en haut', 1], ['size', 'La taille', 2], ['color', 'La couleur', -1]].map(([k, l, d]) => `<label>${esc(T(l))}<select data-crs-axis="${k}">${opt([...(k === 'x' || k === 'y' ? [] : [['', T(k === 'size' ? 'Toutes pareilles' : 'Une par nom')]]), ...S.map(x => [x.id, x.label])], axes[k] ?? S[d]?.id ?? '')}</select></label>`).join('')}` : ''}
@@ -267,7 +324,7 @@
                     ${S.length > 1 && s.kind !== 'bubblemove' ? `<label class="ui-toggle"><input type="checkbox" data-crs-c="merge"${c.merge ? ' checked' : ''}><i></i>${esc(T('Additionner les mêmes noms de plusieurs données'))}</label><label class="ui-toggle"><input type="checkbox" data-crs-c="colorBy"${c.colorBy === 'src' ? ' checked' : ''}><i></i>${esc(T('Une couleur par donnée'))}</label>` : ''}
                     ${smp ? '' : `<h5>${esc(T('Couleur et image de chaque nom'))}</h5>${namesHtml(s)}`}</details>
                 ${S.some(x => !isStatic(x)) ? `<label class="ui-toggle"><input type="checkbox" data-crs-live${s.o.course.live !== false ? ' checked' : ''}><i></i>${esc(T('Tenir à jour'))}</label><p class="ui-hint">${esc(T('Les chiffres sont relus à chaque ouverture. Sans cela, ils restent tels qu’aujourd’hui.'))}</p>` : ''}`}`;
-            wire(s); pane.scrollTop = y0;
+            st.seen = S0(s); wire(s); pane.scrollTop = y0; if (at !== null) { const i = box.querySelector('[data-crs-find]'); i?.focus(); try { i?.setSelectionRange(at, at); } catch (_) { /* rien */ } } reading(work.runs[work.runs.length - 1]);
         }
         /** les pièces communes de l'app dans la page qu'on vient d'écrire */
         function wire(s) {
@@ -280,7 +337,7 @@
         }
         function picker(el, id, selected) { if (!ext.dataListPicker) { el.textContent = T('Les listes de données ne sont pas chargées.'); return; } ext.dataListPicker(el, {compact: true, onlyInstalled: true, filter: DD()?.eligible || (() => true), selected, onPick: d => { const n = cur(), x = sourcesOf(n).find(y => y.id === id); if (!x) return; x.recipe = {cfg: {list: d.id, km: DD()?.kmFor?.(d)}, key: '', agg: 'n'}; x.dateField = ''; delete x.endField; x.meta = {}; x.named = 0; x.label = T(d.label); put(n, id, []); api.setSpec(n); st.busy.add(id); paint(); refresh(id); }}); }
         /** ajouter : l'exemple s'en va, la nouvelle donnée s'ouvre */
-        function add(src, rows = []) { const before = clone(api.spec()), s = adopt(api.spec(), true); if (sourcesOf(s).length >= MAX_SRC) return toast(T('Vingt-quatre données au plus dans une course.'), 'error'), ''; const id = newId(s); s.o.course.sources.push({id, label: '', dateField: '', recipe: {}, meta: {}, ...src}); put(s, id, rows); st.open = id; st.add = false; save(s); undoable(T('Donnée ajoutée à la course.'), before); return id; }
+        function add(src, rows = []) { const before = clone(api.spec()), s = adopt(api.spec(), true); if (sourcesOf(s).length >= MAX_SRC) return toast(T('{n} données au plus dans une course : retires-en une pour en ajouter une autre.', {n: nf(MAX_SRC)}), 'error'), ''; const id = newId(s); s.o.course.sources.push({id, label: '', dateField: '', recipe: {}, meta: {}, ...src}); put(s, id, rows); st.open = id; st.add = false; save(s); undoable(T('Donnée ajoutée à la course.'), before); return id; }
         const takeCells = (cells, id) => { const r = X.fromCells(cells); if (!r.rows.length) { st.err[id] = r.why; status(id); return; } const n = cur(), x = sourcesOf(n).find(y => y.id === id); x.meta = {...(r.meta || {}), unit: x.meta?.unit || '', source: x.label}; delete st.err[id]; delete st.draft[id]; put(n, id, r.rows); save(n); };
         async function ask(id, q) { st.busy.add(id); status(id); try { const u = await DD().understand(q); if (!u.cfg.list) throw new Error(T('Je n’ai pas trouvé de liste pour cette question.')); const n = cur(), x = sourcesOf(n).find(y => y.id === id); x.recipe = {ask: q, cfg: u.cfg, key: '', agg: 'n'}; x.dateField = ''; if (!x.named) x.label = q.slice(0, 120), x.named = 1; api.setSpec(n); await refresh(id); } catch (e) { st.busy.delete(id); st.err[id] = e.message || String(e); status(id); } }
         /** une seule barre : son nom, sa couleur et son image suivent le nom de la donnée */
@@ -288,7 +345,10 @@
         const setSrc = (id, fn, again = true) => { const n = cur(), x = sourcesOf(n).find(y => y.id === id); if (!x) return; fn(x, n); if (again) { api.setSpec(n); refresh(id); } else save(n); };
 
         box.addEventListener('click', async e => {
-            const b = e.target.closest('button'); if (!b || ro) return; const d = b.dataset, id = b.closest('[data-crs-src]')?.dataset.crsSrc, has = k => b.hasAttribute('data-crs-' + k);
+            const b = e.target.closest('button'), has = k => b.hasAttribute('data-crs-' + k); if (!b) return;
+            if (has('more')) { st.n = (st.n || PAGE) + PAGE; return paintList(); }
+            if (has('bad')) { st.bad = !st.bad; st.n = 0; return paint(); }
+            if (ro) return; const d = b.dataset, id = b.closest('[data-crs-src]')?.dataset.crsSrc;
             if (has('add')) { st.add = true; return paint(); }
             if (d.crsNew) { const k = d.crsNew, map = api.spec().kind === 'coursemap';
                 if (k === 'tree') { const i = add({type: 'tree', recipe: {what: 'births', by: map ? 'commune' : 'last_name'}, label: T('Naissances')}); return i && refresh(i); }
@@ -297,6 +357,7 @@
                 if (k === 'sheet') return sheet(''); if (k === 'diagram') return diagram(''); return; }
             if (has('open')) { st.open = st.open === id ? '' : id; return paint(); }
             if (has('del')) { const before = clone(api.spec()), s = cur(); s.o.course.sources = sourcesOf(s).filter(x => x.id !== id); sourcesOf(s).forEach(x => { if (x.popOf === id) delete x.popOf; }); Object.entries(obj(s.o.course.axes)).forEach(([k, v]) => { if (v === id) delete s.o.course.axes[k]; }); put(s, '', null); save(s); return undoable(T('Donnée retirée de la course.'), before); }
+            if (has('first')) { const s = cur(), S = sourcesOf(s), i = S.findIndex(x => x.id === id); if (i > 0) { S.unshift(S.splice(i, 1)[0]); put(s, '', null); save(s); } return; }
             if (has('up')) { const s = cur(), S = sourcesOf(s), i = S.findIndex(x => x.id === id); if (i > 0) { [S[i - 1], S[i]] = [S[i], S[i - 1]]; put(s, '', null); save(s); } return; }
             if (has('relist')) { const p = box.querySelector('[data-crs-picker]'); p.hidden = false; return picker(p, id); }
             if (has('askgo')) { const q = box.querySelector('[data-crs-ask]').value.trim(); return q && ask(id, q); }
@@ -321,14 +382,18 @@
             if (!id) return add({type: 'table', label, meta}, c.rows); const before = clone(api.spec()), n = cur(), x = sourcesOf(n).find(y => y.id === id); if (!x) return; x.recipe = {}; x.meta = {...meta, unit: x.meta?.unit || ''}; if (!x.named) x.label = label; put(n, id, c.rows); save(n); undoable(T('Donnée remplacée.'), before); }
         async function diagram(id) { const n = await ext.pickDiagram?.({title: T('Quel diagramme mettre dans la course ?')}); if (!n || !box.isConnected) return; if (n === Number(api.id?.())) return toast(T('C’est ce diagramme-ci : choisis-en un autre.'), 'error'); const d = await DI().get?.(n); if (!id) id = add({type: 'diagram', recipe: {id: n}, label: d?.name || '', named: 1}); else setSrc(id, x => { x.recipe = {id: n}; x.label = d?.name || x.label; }, false); return id && refresh(id); }
         async function image(name, src) { try { const u = await ext.barShapes.shrink(src), s = cur(); s.o.course.imgs = {...obj(s.o.course.imgs), [name]: u}; save(s); } catch (_) { toast(T('Image illisible.'), 'error'); } }
-        /** « Tenir à jour » : remis, tout est relu */
-        const relive = on => { const s = cur(); if (on) { s.o.course.live = true; mem.clear(); } else s.o.course.live = false; save(s); if (on) sourcesOf(s).forEach(x => refresh(x.id)); };
-        box.addEventListener('input', e => { const t = e.target, id = t.closest('[data-crs-src]')?.dataset.crsSrc; if (t.hasAttribute('data-crs-text')) st.draft[id] = t.value; if (t.dataset.crsC === 'top') { const o = t.closest('label').querySelector('output'); if (o) o.textContent = t.value; } e.stopPropagation(); });
+        /** « Tenir à jour » : remis, tout est relu ; retiré, les chiffres sont écrits dans le diagramme, s'ils y tiennent */
+        const relive = async on => {
+            const s = cur(); if (!on && JSON.stringify(s.rows).length > 1.4e6) { toast(T('Trop de chiffres pour les garder tels quels : laisse « Tenir à jour », ou retire des données.'), 'error'); return paint(); }
+            if (on) { mem.clear(); st.err = {}; } s.o.course.live = on; save(s); if (!on) return;
+            sourcesOf(s).forEach(x => { if (!isStatic(x)) st.busy.add(x.id); }); paint(); const out = await resolve(api.spec()); if (!box.isConnected) return; st.busy.clear(); const n = cur(); hydrate(n, out); save(n);
+        };
+        box.addEventListener('input', e => { const t = e.target, id = t.closest('[data-crs-src]')?.dataset.crsSrc; if (t.hasAttribute('data-crs-text')) st.draft[id] = t.value; if (t.hasAttribute('data-crs-find')) { st.q = t.value; st.n = 0; clearTimeout(st.tq); st.tq = setTimeout(paintList, 150); } if (t.dataset.crsC === 'top') { const o = t.closest('label').querySelector('output'); if (o) o.textContent = t.value; } e.stopPropagation(); });
         box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-crs-ask]')) { e.preventDefault(); e.stopPropagation(); box.querySelector('[data-crs-askgo]')?.click(); } });
-        box.addEventListener('toggle', e => { if (e.target.hasAttribute?.('data-crs-adv')) st.adv = e.target.open; }, true);
+        box.addEventListener('toggle', e => { if (e.target.hasAttribute?.('data-crs-adv')) st.adv = e.target.open; if (e.target.hasAttribute?.('data-crs-fold')) st.fold = !e.target.open; }, true);
         box.addEventListener('change', async e => {
             const t = e.target, d = t.dataset, id = t.closest('[data-crs-src]')?.dataset.crsSrc; if (ro) return; e.stopPropagation();
-            if (d.crsSet) return setC({[d.crsSet]: t.value});
+            if (t.hasAttribute('data-crs-find')) return; if (d.crsSet) return setC({[d.crsSet]: t.value});
             if (d.crsC) { const k = d.crsC, v = t.value.trim(); if (k === 'merge') return setC({merge: t.checked}); if (k === 'colorBy') { const s = cur(); if (t.checked) { const P = R.PALETTES?.vive || ['#4e79a7', '#f28e2b', '#59a14f']; sourcesOf(s).forEach((x, i) => { x.color = x.color || P[i % P.length]; }); } s.o.course.colorBy = t.checked ? 'src' : 'key'; return save(s); }
                 if (k === 'from' || k === 'to') { if (v && X.yearOf(v) === null) { t.setCustomValidity(T('Une année, ex. 1789')); return t.reportValidity(); } t.setCustomValidity(''); return setC({[k]: v || undefined}); } return setC({[k]: k === 'top' || k === 'window' ? Number(v) : v}); }
             if (d.crsAxis) { const s = cur(); s.o.course.axes = {...obj(s.o.course.axes), [d.crsAxis]: t.value}; return save(s); }
@@ -344,7 +409,7 @@
             if (d.dgdF) { const v = t.value.trim(); if (v && !/^-?\d{1,4}$/.test(v)) { t.setCustomValidity(T('Une année, ex. 1789')); return t.reportValidity(); } t.setCustomValidity(''); return setSrc(id, x => { x.recipe.cfg[d.dgdF] = v; }); }
             if (d.dgdFkey !== undefined) { const c = obj(sourcesOf(cur()).find(x => x.id === id)?.recipe?.cfg); box.querySelector('[data-dgd-addf]').innerHTML = await DD().addFilterHtml(listOf(c.list), c, t.value); }
         });
-        paint();
+        work.on.add(reading); paint();
     }
 
     /* ═════════ Branché dans « 📊 Partir des données » ═════════ */
@@ -355,6 +420,6 @@
             b.querySelector('button').addEventListener('click', () => { const before = clone(api.spec()); api.setSpec((ext.courseMouvement?.upgrade || upgrade)(before)); api.goTab('app'); A().undoToast?.(T('✨ Nouvelle course : tes chiffres n’ont pas changé.'), {undo: () => { api.setSpec(before); api.goTab('app'); }}); }); } }; D.mount.__course = true; };
     wrapMount(); if (!DD()) document.addEventListener('DOMContentLoaded', wrapMount, {once: true});
 
-    Object.assign(X, {resolve, hydrate, slim, upgrade});
-    ext.courseData = {compute, toMotion, openMotion, mountPane, adopt, put, autoTitle, single, datesOf, groupsOf, guess, isSample, slim, rowsText, forget: () => mem.clear()};
+    Object.assign(X, {resolve, hydrate, slim, refill, upgrade});
+    ext.courseData = {compute, toMotion, openMotion, mountPane, adopt, put, autoTitle, single, datesOf, groupsOf, guess, isSample, slim, rowsText, trim, inTurn, MAX_PTS, forget: () => mem.clear()};
 })();

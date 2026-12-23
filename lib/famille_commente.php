@@ -18,7 +18,8 @@ declare(strict_types=1);
  *    personne qu'il ne voit pas en entier (premier prénom + nom ; pour les très proches de la page, le prénom seul suffit). Sinon le
  *    message n'existe pas pour lui — réponses, réactions, titres et « Quoi de neuf ? » compris ;
  *  - l'auteur n'est montré aux autres que par son prénom ; tout texte est gardé et rendu comme du texte (jamais du HTML) ;
- *  - un fichier rapporté est relu strictement (forme, taille, repères HMAC de la copie), montré, puis accepté ou refusé un par un ;
+ *  - un fichier rapporté est relu strictement (forme, taille, repères HMAC de la copie, pas de code de page web), montré, puis accepté ou
+ *    refusé un par un ; un commentaire sur un récit ou un souvenir changé ou retiré depuis est gardé avec le passage d'origine, et signalé ;
  *  - une lecture n'écrit rien : les tables ne se créent que dans un envoi (POST) ; rien de tout cela ne part dans un GEDCOM, le site
  *    public, le paquet « Publier » ou la copie partagée.
  */
@@ -87,13 +88,14 @@ final class FcmReader
     private array $near = [];
     private array $targets = [];
 
-    public function __construct(public readonly PDO $pdo, public readonly array $a)
+    /** $hidden : les personnes cachées déjà connues (📤 la copie partagée compte aussi les décès récents) ; elles s'ajoutent à la règle d'ici */
+    public function __construct(public readonly PDO $pdo, public readonly array $a, ?array $hidden = null)
     {
         require_once __DIR__ . '/donnees_plus.php';
         $less = [];
         $this->scope = fc_scope_ids($pdo, $a);
         if (($a['role'] ?? '') !== 'gerer') {
-            $hidden = fc_hidden($pdo);
+            $hidden = ($hidden ?? []) + fc_hidden($pdo);
             foreach ($pdo->query('SELECT id FROM main.persons')->fetchAll(PDO::FETCH_COLUMN) as $id) {
                 $m = fc_mode_of($a, (int) $id, $this->scope, $hidden[(int) $id] ?? '');
                 if ($m !== 'full') { $less[(int) $id] = $m; }
@@ -567,7 +569,29 @@ function fcm_owner_page(PDO $pdo, FcmReader $r, string $kind, int $id): ?array
     if ($kind === '') { return null; }
     $t = $r->target($kind, $id);
     if ($t) { return ['kind' => $kind, 'id' => $id, 'icon' => $t['icon'], 'title' => $t['title'], 'person' => (int) ($t['people'][0] ?? 0), 'media' => (int) ($t['media'] ?? 0)]; }
-    return ['kind' => $kind, 'id' => $id, 'icon' => '•', 'title' => i18n_t('Cette page n’existe plus, ou n’est plus montrée'), 'person' => 0, 'media' => 0];
+    if ($kind === 'recit' && $r->full($id)) { return ['kind' => $kind, 'id' => $id, 'icon' => '📖', 'title' => i18n_t('Le récit de {n}', ['n' => fc_label($pdo, $id, true)]), 'person' => $id, 'media' => 0, 'gone' => true]; } // récit effacé depuis : la fiche reste à ouvrir
+    return ['kind' => $kind, 'id' => $id, 'icon' => '•', 'title' => i18n_t('Cette page n’existe plus, ou n’est plus montrée'), 'person' => 0, 'media' => 0, 'gone' => true];
+}
+/** le passage cité n'est-il plus dans le texte d'aujourd'hui ? Majuscules, accents, ponctuation et retours à la ligne ne comptent pas, ni ce que la copie avait retiré (« [nom retiré] », phrases 🔒) */
+function fcm_quote_changed(FcmReader $r, string $kind, int $id, string $quote): bool
+{
+    if ($quote === '' || !in_array($kind, ['recit', 'souvenir', 'transcription'], true)) { return false; }
+    $t = $r->target($kind, $id);
+    if (!$t) { return true; }
+    $parts = preg_split('/\[[^\[\]\n]{3,60}\]/u', $quote) ?: [$quote]; $last = count($parts) - 1;
+    foreach (array_unique([$t['text'], bio_strip_private($t['text'])]) as $text) {
+        $hay = dplus_fold($text); $at = 0; $ok = true;
+        foreach ($parts as $i => $p) {
+            $w = trim(dplus_fold($p));
+            if ($i === $last && (str_ends_with($quote, '…') || mb_strlen($quote) >= FCM_QUOTE_MAX)) { $w = trim((string) preg_replace('/\S+$/u', '', $w)); } // passage coupé : son dernier mot peut l'être aussi
+            if ($w === '') { continue; }
+            $k = strpos($hay, $w, $at);
+            if ($k === false) { $ok = false; break; }
+            $at = $k + strlen($w);
+        }
+        if ($ok) { return false; }
+    }
+    return true;
 }
 function fcm_owner_state(PDO $pdo): array
 {
@@ -583,7 +607,7 @@ function fcm_owner_state(PDO $pdo): array
     foreach ($rows as $p) {
         $par = (int) $p['parent_id'] ? fcm_post($pdo, (int) $p['parent_id']) : null;
         $out['items'][] = ['id' => (int) $p['id'], 'kind' => (string) $p['kind'], 'account' => (int) $p['account_id'], 'author' => $p['origin'] === 'moi' ? i18n_t('Toi') : (string) $p['author'], 'origin' => (string) $p['origin'], 'device' => (string) $p['device_name'],
-            'text' => (string) $p['body'], 'quote' => (string) $p['quote'], 'at' => (int) $p['created_ts'], 'status' => (string) $p['status'], 'auto' => (int) $p['auto'] === 1, 'pinned' => (int) $p['pinned'] === 1, 'parent' => (int) $p['parent_id'],
+            'text' => (string) $p['body'], 'quote' => (string) $p['quote'], 'quote_changed' => fcm_quote_changed($r, (string) $p['target_kind'], (int) $p['target_id'], (string) $p['quote']), 'at' => (int) $p['created_ts'], 'status' => (string) $p['status'], 'auto' => (int) $p['auto'] === 1, 'pinned' => (int) $p['pinned'] === 1, 'parent' => (int) $p['parent_id'],
             'reply_to' => $par ? mb_substr((string) $par['body'], 0, 120) : '', 'page' => fcm_owner_page($pdo, $r, (string) $p['target_kind'], (int) $p['target_id']),
             'names_hidden' => $p['kind'] !== 'reaction' && fcm_names_hidden($pdo, $p['body'] . ' · ' . $p['quote'])];
     }
@@ -702,6 +726,19 @@ function fcm_copy(PDO $pdo, string $token): ?array
     $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     return $r ?: null;
 }
+/** tous les numéros déjà donnés dans une table, effacés compris (au plus 300 000) : un commentaire sur un souvenir supprimé depuis n'est pas perdu */
+function fcm_ids_ever(PDO $pdo, string $table): array
+{
+    if (!fc_has_table($pdo, $table)) { return []; }
+    $s = $pdo->prepare('SELECT seq FROM main.sqlite_sequence WHERE name=?'); $s->execute([$table]);
+    $max = max((int) $s->fetchColumn(), (int) $pdo->query("SELECT COALESCE(MAX(id),0) FROM main.$table")->fetchColumn());
+    return $max > 0 ? range(1, min(300000, $max)) : [];
+}
+/** du code de page web (script, image, cadre, onclick=…) : la copie ne laisse écrire que du texte, ce fichier a donc été fabriqué. « <i> » ou « <3 » restent du texte, jamais interprétés. */
+function fcm_has_code(string $s): bool
+{
+    return (bool) preg_match('~<\s*/?\s*(?:script|style|iframe|frame|object|embed|applet|link|meta|base|form|input|button|svg|math|img|image|video|audio|source|template|html|body)\b|<\s*a\s+[a-z-]+\s*=|<[^>]*\son[a-z]+\s*=|(?:java|vb)script\s*:|data\s*:\s*text/html~iu', $s);
+}
 /** Relit strictement le fichier renvoyé (rien n'est écrit) : sa forme, sa taille, sa copie, et chaque page visée. */
 function fcm_import_read(PDO $pdo, array $d): array
 {
@@ -715,23 +752,27 @@ function fcm_import_read(PDO $pdo, array $d): array
     $keys = [];
     foreach ($pdo->query('SELECT id FROM persons')->fetchAll(PDO::FETCH_COLUMN) as $id) { $keys[fcm_key($c['secret'], 'fiche', (int) $id)] = ['fiche', (int) $id]; }
     foreach ($pdo->query('SELECT id FROM media')->fetchAll(PDO::FETCH_COLUMN) as $id) { foreach (['media', 'transcription'] as $k) { $keys[fcm_key($c['secret'], $k, (int) $id)] = [$k, (int) $id]; } }
+    foreach (['recit' => 'persons', 'souvenir' => 'family_memories'] as $k => $table) { foreach (fcm_ids_ever($pdo, $table) as $id) { $keys[fcm_key($c['secret'], $k, $id)] = [$k, $id]; } } // même effacés depuis : le commentaire est gardé
     $from = fc_line($j['from'] ?? '', 80);
     $at = is_string($j['date'] ?? null) && preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $j['date'], $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? min(fc_now(), max((int) $c['created_ts'], gmmktime(12, 0, 0, (int) $m[2], (int) $m[3], (int) $m[1]))) : fc_now();
     $r = new FcmReader($pdo, FCM_OWNER);
     $has = $pdo->prepare('SELECT 1 FROM fcm_posts WHERE uid=?');
-    $items = []; $unknown = 0; $already = 0; $bad = 0;
+    $items = []; $unknown = 0; $already = 0; $bad = 0; $code = 0;
     foreach ($j['items'] as $x) {
         $k = is_array($x) && is_string($x['r'] ?? null) ? $x['r'] : '';
         $txt = is_array($x) ? fc_text($x['c'] ?? '', FCM_TEXT_MAX) : ''; $re = is_array($x) && is_string($x['e'] ?? null) ? $x['e'] : '';
         if (!preg_match('/^[a-f0-9]{16}$/', $k) || ($re !== '' && !isset(FCM_REACTIONS[$re])) || ($txt === '') === ($re === '')) { $bad++; continue; }
+        if (isset($x['q']) && !is_string($x['q'])) { $bad++; continue; }
         if (!isset($keys[$k])) { $unknown++; continue; }
-        $uid = hash('sha256', implode('|', [$c['token'], mb_strtolower($from), $k, $re, $txt]));
+        [$kind, $id] = $keys[$k];
+        $quote = $re === '' && in_array($kind, ['recit', 'souvenir', 'transcription'], true) ? fc_line($x['q'] ?? '', FCM_QUOTE_MAX) : ''; // le passage commenté
+        if (fcm_has_code($txt) || fcm_has_code($quote)) { $code++; continue; }
+        $uid = hash('sha256', implode('|', array_merge([$c['token'], mb_strtolower($from), $k, $re, $txt], $quote !== '' ? [$quote] : [])));
         $has->execute([$uid]); $dup = (bool) $has->fetchColumn(); $has->closeCursor();
         if ($dup || isset($items[$uid])) { $already++; continue; }
-        [$kind, $id] = $keys[$k];
-        $items[$uid] = ['uid' => $uid, 'kind' => $re !== '' ? 'reaction' : 'commentaire', 'text' => $re !== '' ? $re : $txt, 'page' => fcm_owner_page($pdo, $r, $kind, $id), 'names_hidden' => fcm_names_hidden($pdo, $txt)];
+        $items[$uid] = ['uid' => $uid, 'kind' => $re !== '' ? 'reaction' : 'commentaire', 'text' => $re !== '' ? $re : $txt, 'quote' => $quote, 'quote_changed' => fcm_quote_changed($r, $kind, $id, $quote), 'page' => fcm_owner_page($pdo, $r, $kind, $id), 'names_hidden' => fcm_names_hidden($pdo, $quote === '' ? $txt : $txt . ' · ' . $quote)];
     }
-    return ['from' => $from, 'at' => $at, 'title' => (string) $c['title'], 'items' => array_values($items), 'unknown' => $unknown, 'already' => $already, 'bad' => $bad];
+    return ['from' => $from, 'at' => $at, 'title' => (string) $c['title'], 'items' => array_values($items), 'unknown' => $unknown, 'already' => $already, 'bad' => $bad, 'code' => $code];
 }
 function fcm_import(PDO $pdo, array $d): array
 {
@@ -741,7 +782,7 @@ function fcm_import(PDO $pdo, array $d): array
     $n = ['accept' => 0, 'refuse' => 0, 'later' => 0];
     foreach ($f['items'] as $x) {
         $c = in_array($ch[$x['uid']] ?? '', ['accept', 'refuse'], true) ? $ch[$x['uid']] : 'later'; $n[$c]++;
-        fcm_insert($pdo, ['kind' => $x['kind'], 'target_kind' => $x['page']['kind'], 'target_id' => $x['page']['id'], 'body' => $x['text'], 'author' => $f['from'], 'origin' => 'fichier', 'import_no' => $no, 'uid' => $x['uid'],
+        fcm_insert($pdo, ['kind' => $x['kind'], 'target_kind' => $x['page']['kind'], 'target_id' => $x['page']['id'], 'body' => $x['text'], 'quote' => $x['quote'], 'author' => $f['from'], 'origin' => 'fichier', 'import_no' => $no, 'uid' => $x['uid'],
             'status' => ['accept' => 'publie', 'refuse' => 'refuse', 'later' => 'attente'][$c], 'created_ts' => $f['at'], 'pub_ts' => $c === 'accept' ? fc_now() : 0, 'decided_ts' => $c === 'later' ? 0 : fc_now()]);
     }
     fc_journal_add($pdo, null, 'com_fichier', 0, $f['from'], count($f['items']) . ' · ' . $f['title'], 0, '');

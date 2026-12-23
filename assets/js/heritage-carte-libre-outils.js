@@ -583,7 +583,7 @@
                 const stops = RAMPS[st.ramp] || [th.land || '#fffaf1', st.fill || th.acc || '#d7301f'], colors = br.map((_, i) => rampAt(stops, br.length > 1 ? .12 + .88 * i / (br.length - 1) : 1));
                 const cls = v => { for (let i = 0; i < br.length; i++) if (v <= br[i]) return i; return br.length - 1; };
                 res.fill = f => { const v = st.valueBy === '_year' ? yearOfProps(f.properties) : +f.properties?.[st.valueBy]; return Number.isFinite(v) && br.length ? colors[cls(v)] : null; };
-                const lab = (v, i) => { const lo = i ? br[i - 1] : Math.min(...vals.filter(Number.isFinite)); const fv = x => (fd.type === 'year' ? yearLabel(x, {...o, double: false}) : x.toLocaleString('fr-FR', {maximumFractionDigits: 2})); return i ? T('{a} à {b}', {a: fv(lo), b: fv(v)}) : T('jusqu’à {b}', {b: fv(v)}); };
+                const lab = (v, i) => { const lo = i ? br[i - 1] : vals.reduce((m, x) => (Number.isFinite(x) && x < m ? x : m), Infinity); const fv = x => (fd.type === 'year' ? yearLabel(x, {...o, double: false}) : x.toLocaleString('fr-FR', {maximumFractionDigits: 2})); return i ? T('{a} à {b}', {a: fv(lo), b: fv(v)}) : T('jusqu’à {b}', {b: fv(v)}); };
                 if (br.length) res.legend.push({kind: 'title', label: title}, ...br.map((b, i) => ({kind: 'box', color: colors[i], op: .9, label: lab(b, i)})));
             } else {
                 const count = new Map(); raw.forEach(v => { if (v != null && v !== '') count.set(String(v), (count.get(String(v)) || 0) + 1); });

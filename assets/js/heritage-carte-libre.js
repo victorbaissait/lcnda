@@ -839,7 +839,7 @@
             </div>`;
         document.body.appendChild(el); document.documentElement.classList.add('cl-open');
         try { el.showModal(); } catch (_) { el.setAttribute('open', ''); }
-        el.addEventListener('cancel', e => { e.preventDefault(); if (!el.querySelector('.cl-edit')) close(); });
+        el.addEventListener('cancel', e => { e.preventDefault(); if (!el.querySelector('.cl-edit')) leave(); });
         const $ = s => el.querySelector(s), mapBox = $('[data-cl-map]');
         const layerOf = lid => spec.layers.find(L => L.id === lid);
         const status = st => UI().savedStatus ? UI().savedStatus($('[data-ui-status]'), st) : ($('[data-ui-status]').textContent = st === 'saved' ? T('✓ Enregistré') : '');
@@ -916,10 +916,11 @@
         }
         /* ── la carte ── */
         let drawT = 0;
-        function drawMap() {
+        /** again : combien de fois de suite on a redessiné pour un calque qui n'arrive pas (source disparue, lignes introuvables, serveur arrêté) : on le redemande de moins en moins souvent, au lieu de tout refaire sans fin */
+        function drawMap(again = 0) {
             const svg = renderSync(spec, {tool: true}); mapBox.innerHTML = svg; mapBox.style.background = spec.theme.bg;
             const pend = mapBox.querySelector('svg')?.getAttribute('data-cl-pending');
-            if (pend) { clearTimeout(drawT); Promise.allSettled(pend.split(' ').map(lid => layerOf(lid) && loadLayer(layerOf(lid), spec))).then(() => { drawT = setTimeout(() => { if (el.isConnected) { drawMap(); drawLayers(); } }, 30); }); }
+            if (pend) { clearTimeout(drawT); Promise.allSettled(pend.split(' ').map(lid => layerOf(lid) && loadLayer(layerOf(lid), spec))).then(() => { drawT = setTimeout(() => { if (el.isConnected) { drawMap(again + 1); drawLayers(); } }, Math.min(5000, 30 * 2 ** again)); }); }
             mapBox.querySelectorAll('[data-cl-layer]').forEach(g => g.classList.toggle('is-sel', g.dataset.clLayer === sel));
             lockUi();
             if (!spec.layers.length && !ro) { const d = document.createElement('div'); d.className = 'cl-empty'; d.setAttribute('data-cl-empty', '');
@@ -1138,7 +1139,7 @@
             if (hooks.command[c]) return hooks.command[c](api, btn, {sel});
             if (c === 'undo') return travel(-1);
             if (c === 'redo') return travel(1);
-            if (c === 'close') return close();
+            if (c === 'close') return leave();
             if (c === 'save') return save().then(() => A().toast?.(T('✓ Carte enregistrée'))).catch(() => {});
             if (c === 'export') { const items = exps().map(x => ({icon: x.icon, label: T(x.label), help: x.hint ? T(x.hint) : '', run: async () => { try { status('saving'); await x.run(clone(spec), {name, tool: api}); status(dirty ? '' : 'saved'); } catch (e) { status(''); A().toast?.(e.message || String(e), 'error'); } }})); if (UI().menuAt) UI().menuAt(btn, items); else items[0]?.run(); return; }
             if (c === 'tools') { const items = Object.values(tools).map(x => ({icon: x.icon, label: T(x.label), help: x.hint ? T(x.hint) : '', run: async () => { try { const r = await x.run(clone(spec), {tool: api, sel}); if (r && typeof r === 'object' && Array.isArray(r.layers)) mutate(s => { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, normalize(r)); }); } catch (e) { A().toast?.(e.message || String(e), 'error'); } }})); if (UI().menuAt) UI().menuAt(btn, items); return; }
@@ -1179,13 +1180,16 @@
                 undoable(T('Calque « {n} » supprimé', {n: lname(L)})); }
         });
         el.addEventListener('toggle', e => { const d = e.target.closest?.('[data-cl-sec]'); if (!d) return; const p = readPref(); p.open = {...prefOpen(), [d.dataset.clSec]: d.open}; writePref(p); }, true);
-        el.addEventListener('keydown', e => {
+        const onKey = e => {
             const k = e.key.toLowerCase(), mod = e.metaKey || e.ctrlKey, typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox';
             if (mod && k === 'z' && !typing) { e.preventDefault(); travel(e.shiftKey ? 1 : -1); return; }
             if (mod && k === 'y' && !typing) { e.preventDefault(); travel(1); return; }
             if (mod && k === 's') { e.preventDefault(); cmd('save'); return; }
-            if (k === 'escape' && !e.target.closest('.cl-edit') && !e.defaultPrevented) { e.preventDefault(); close(); }
-        });
+            if (k === 'escape' && !e.target.closest('.cl-edit') && !e.defaultPrevented) { e.preventDefault(); leave(); }
+        };
+        // le bouton cliqué a disparu avec son calque : la touche arrive au document, pas à la fenêtre (⌘Z et ⌘S ne faisaient plus rien)
+        const lostKey = e => { if (e.target === document.body && e.key !== 'Escape' && [...document.querySelectorAll('dialog[open]')].at(-1) === el) onKey(e); };
+        el.addEventListener('keydown', onKey); document.addEventListener('keydown', lostKey);
         /* ── glisser les calques (ordre) ── */
         let dragId = null; const lay = $('[data-cl-lay]');
         lay.addEventListener('dragstart', e => { const li = e.target.closest('[data-cl-li]'); if (!li || li.dataset.clLi.startsWith('_')) return; dragId = li.dataset.clLi; li.classList.add('is-drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (_) {} });
@@ -1249,10 +1253,14 @@
             ta.addEventListener('blur', () => done(true));
         });
         /* ── fermer ── */
+        /** une carte jamais enregistrée où l'on a fait autre chose que se déplacer (↶ jusqu'au début : plus rien à perdre) */
+        const worked = () => { if (!hist.length || hist.length > 100) return !!hist.length; const bare = h => JSON.stringify({...JSON.parse(h.s), view: 0}), a = hist[0], b = snap(); return bare(a) !== bare(b) || Object.keys({...a.d, ...b.d}).some(k => a.d[k] !== b.d[k]); };
+        /** × et Échap : la même question que les autres ateliers avant de tout perdre (ouverte depuis le Dessin vectoriel, la carte y retourne en fermant : rien à demander) */
+        async function leave() { if (el.isConnected && dirty && !ro && !id && opts.from?.kind !== 'vector' && worked() && !await A().confirmBox('Les dernières modifications seront perdues.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; close(); }
         async function close({silent = false} = {}) {
             if (!el.isConnected) return;
             if (!silent && dirty && !ro && id) { try { await save(); } catch (e) { if (e.asked || !await A().confirmBox('Les dernières modifications seront perdues.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; } if (!el.isConnected) return; } // « autre fenêtre » sans réponse, ou serveur arrêté : la carte reste ouverte, rien n’est perdu
-            try { el.close(); } catch (_) {} el.remove(); if (!document.querySelector('.cl-tool')) document.documentElement.classList.remove('cl-open');
+            document.removeEventListener('keydown', lostKey); try { el.close(); } catch (_) {} el.remove(); if (!document.querySelector('.cl-tool')) document.documentElement.classList.remove('cl-open');
             if (current === api) current = null;
             if (!silent) opts.onClose?.(id);
             if (!silent && dirty && !ro && !id) A().toast?.(T('Carte fermée sans l’enregistrer.'));

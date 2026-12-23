@@ -35,7 +35,7 @@
  *   En plus, pour toute carte qui a une projection d'arrivée (spec.o.projTo, ext.diagramCartes.morphParam) : « Passage d'une projection à l'autre » (projMix, %).
  *   Le dessin : année (timeInfo, fondu d'une année à l'autre) PUIS les réglages, dans l'ordre de la liste ; une image par
  *   (année, valeurs arrondies), gardée (les 64 dernières) ; l'aperçu et l'export passent par le même chemin (image par image).
- *   Avant le premier dessin, le diagramme est préparé comme dans Graphiques (ext.diagramsInternals.resolveLive : fonds de carte,
+ *   Avant le premier dessin, le diagramme est préparé comme pour un export (ext.diagramsInternals.resolveLive, share : sans les vivants ; fonds de carte,
  *   données suivies, tuiles du fond mises en data:) ; les images « media/… » et « api.php?… » du SVG sont mises dedans.
  * Essais : tests/test-anim-studio.js (calculs, dans Node) et tests/test-anim-studio-ui.js (navigateur).
  */
@@ -118,11 +118,11 @@
         return [clamp(c.x * W - w / 2, 0, W - w), clamp(c.y * H - h / 2, 0, H - h), w, h];
     }
 
-    /* ═════ les données des modèles (anim_people) ═════ */
+    /* ═════ les données des modèles (anim_people ; share : un film sort de l'app, sans le nom ni les dates d'une personne vivante ou confidentielle) ═════ */
     let people = null, peopleLoading = null;
     async function loadPeople(force = false) {
         if (people && !force) return people;
-        if (!peopleLoading) peopleLoading = A().api('anim_people').then(d => { people = indexPeople(d); return people; }).finally(() => { peopleLoading = null; });
+        if (!peopleLoading) peopleLoading = A().api('anim_people', {share: 1}).then(d => { people = indexPeople(d); return people; }).finally(() => { peopleLoading = null; });
         return peopleLoading;
     }
     function indexPeople(d) {
@@ -249,6 +249,7 @@
             st.pics = new Map(); for (const pc of scene.pics || []) st.pics.set(mid(pc.media), await mediaImg(pc.media));
             return st;
         })();
+        pr.then(st => { if (st.err) setTimeout(() => cache.delete(key), 5000); }, () => cache.delete(key)); // raté : réessayé un peu plus tard
         cache.set(key, pr); if (cache.size > 40) cache.delete(cache.keys().next().value);
         return pr;
     }
@@ -320,13 +321,15 @@
         const P = ext.diagramPerso, R = ext.diagramRender; st.ok = !!(R && scene.spec);
         if (!st.ok) return;
         // préparé comme dans Graphiques : fonds de carte chargés, données suivies relues, tuiles du fond mises dedans (data:) ; 🎢 une course : relue sans les vivants, comme dans ses exports
-        let spec = dgOf(scene);
+        // sans les vivants ni les fiches confidentielles, comme tout ce qui sort de l'app : l'aperçu montre le film
+        const I = ext.diagramsInternals, from = dgOf(scene); let spec = from;
         try {
-            const copy = JSON.parse(JSON.stringify(spec)), I = ext.diagramsInternals, kr = R.KINDS?.[copy.kind]?.resolve;
-            const out = await withTimeout(I?.resolveLive ? I.resolveLive(copy, ext.courseMouvement?.on?.(copy) ? {share: true} : {}) : kr ? kr(copy) : Promise.resolve(copy), 25000, null);
+            const copy = JSON.parse(JSON.stringify(spec)), kr = R.KINDS?.[copy.kind]?.resolve;
+            const out = await withTimeout(I?.resolveLive ? I.resolveLive(copy, {share: true}) : kr ? kr(copy, {share: true}) : Promise.resolve(copy), 25000, null);
             if (out && typeof out === 'object' && out.kind && out.kind !== '_missing') spec = out;
             if (!I?.resolveLive && ext.diagramFondCarte?.isMap?.(spec) && ext.diagramFondCarte.read(spec.o || {}).tile) await withTimeout(ext.diagramFondCarte.prefetch(spec), 15000, null);
-        } catch (_) { spec = dgOf(scene); }
+        } catch (_) { spec = from; }
+        if (spec === from && I?.sansVivants) { try { spec = await I.sansVivants(from); } catch (e) { st.ok = false; st.err = e.message; return; } } // pas relu à temps : le diagramme enregistré, sans eux non plus
         st.spec = spec;
         st.params = animParamsOf(spec);
         // une scène qui le construit (points ◆ « Avancée ») ne fait pas défiler les années en plus (heritage-diagram-anime-construit.js) ; un film d'avant, sans ces points, lit ses années comme avant
@@ -1038,7 +1041,7 @@
     }
     async function drawDiagram(g, s, st, p, year, W, H, proj, local = 0) {
         g.fillStyle = s.bg || '#ffffff'; g.fillRect(0, 0, W, H);
-        if (!st.ok) { text(g, T('Diagramme introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', color: '#333', font: fontOf(proj)}); return; }
+        if (!st.ok) { text(g, st.err || T('Diagramme introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', color: '#333', font: fontOf(proj)}); return; }
         const {pad, top} = dgFit(s, W, H);
         const vals = st.params?.length ? paramValues(s, p, local, st.params) : null; // 🎚 les réglages qui bougent, à cet instant
         const pc = elc(s, 'picture'), pa = elOp(pc);

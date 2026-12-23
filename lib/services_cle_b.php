@@ -255,7 +255,7 @@ function svk_daily(PDO $pdo): array
     $o = svk_options($pdo); $n = $o['ntfy']; $today = date('Y-m-d');
     if (!$n['ev_birthday'] || $n['last_birthday'] === $today || !svk_ready($pdo, 'ntfy', $o)[0]) { return ['sent' => false]; }
     $o['ntfy']['last_birthday'] = $today; svk_options_save($pdo, $o);
-    require_once __DIR__ . '/calendars.php';
+    require_once __DIR__ . '/calendars.php'; require_once __DIR__ . '/envoi_prive.php'; envoi_sans_confidentiel($pdo);
     $t = new DateTimeImmutable('tomorrow'); $md = (int) $t->format('n') * 100 + (int) $t->format('j');
     $ids = []; $names = [];
     try { $ev = genea_calendar_events($pdo, [], [$md], ['BIRT'])['events'] ?? []; } catch (Throwable $_) { $ev = []; }
@@ -278,7 +278,8 @@ function svk_caldav_ensure(PDO $pdo): void
 /** les événements à mettre dans l'agenda : [uid => texte .ics complet] */
 function svk_caldav_events(PDO $pdo, array $c): array
 {
-    require_once __DIR__ . '/echanges.php'; require_once __DIR__ . '/calendars.php';
+    require_once __DIR__ . '/echanges.php'; require_once __DIR__ . '/calendars.php'; require_once __DIR__ . '/envoi_prive.php';
+    envoi_sans_confidentiel($pdo); // 🔒 un événement confidentiel ne part pas, comme dans le fichier .ics
     $groups = array_values(array_filter(['birth', 'union', 'death', 'feast'], static fn($g) => !empty($c['g_' . $g])));
     $out = [];
     if ($groups) {

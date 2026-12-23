@@ -16,6 +16,8 @@
     const api = (...a) => A().api(...a);
     const post = (action, body) => api(action, {}, {method: 'POST', body});
     const toast = (...a) => A().toast(...a);
+    /** 📋 copier : l'outil commun (il marche aussi depuis un autre appareil, en http, où navigator.clipboard n'existe pas) */
+    const copyOut = async (txt, msg) => { const ok = await window.LCNDA_UI?.colors?.copyText?.(txt); toast(ok ? msg : 'Copie impossible ici.', ok ? undefined : 'error'); };
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const n2 = v => Math.round((Number(v) || 0) * 100) / 100;
@@ -480,7 +482,7 @@
         svgImages(docx);
         function styleMap(css) { const o = {}; String(css || '').split(';').forEach(kv => { const i = kv.indexOf(':'); if (i > 0) o[kv.slice(0, i).trim().toLowerCase()] = kv.slice(i + 1).trim(); }); return o; }
         // couleurs des classes (<style> .cls-1{fill:#…})
-        const cls = {}; docx.querySelectorAll('style').forEach(st => { for (const m of String(st.textContent).matchAll(/((?:\.[\w-]+\s*,?\s*)+)\{([^}]*)\}/g)) m[1].split(',').map(s => s.trim().slice(1)).filter(Boolean).forEach(c => { cls[c] = {...(cls[c] || {}), ...styleMap(m[2])}; }); });
+        const cls = {}; docx.querySelectorAll('style').forEach(st => { for (const m of String(st.textContent).matchAll(/((?:\.[\w-]+\s*(?:,\s*)?)+)\{([^}]*)\}/g)) m[1].split(',').map(s => s.trim().slice(1)).filter(Boolean).forEach(c => { cls[c] = {...(cls[c] || {}), ...styleMap(m[2])}; }); });
         const ids = new Map(); docx.querySelectorAll('[id]').forEach(e => { if (!ids.has(e.id)) ids.set(e.id, e); });
         const refOf = v => { const m = String(v || '').match(/^url\(\s*['"]?#([^'")]+)['"]?\s*\)/); return m ? ids.get(m[1]) || null : null; }, hrefOf = e => ids.get(String(e.getAttribute('href') || e.getAttribute('xlink:href') || '').replace(/^#/, '')) || null;
         const part = (v, d) => { const s = String(v ?? '').trim(); if (!s) return d; const n = parseFloat(s); return Number.isFinite(n) ? (s.endsWith('%') ? n / 100 : n) : d; };
@@ -1427,7 +1429,7 @@
                 return; }
             if (b.dataset.blCharge) { blasonState.charge = b.dataset.blCharge; paintPanel(); return; }
             if (b.matches('[data-bl-make]')) { const {obj, blazon} = makeBlason(blasonState, {x: (doc.w - Math.min(doc.w * .7, doc.h * .7 / 1.2)) / 2, y: (doc.h - Math.min(doc.w * .7, doc.h * .7 / 1.2) * 1.2) / 2, width: Math.min(doc.w * .7, doc.h * .7 / 1.2)}); cur().push(obj); sel = [obj.id]; lastBlazon = blazon; ctx.onBlazon?.(blazon); commit('Blason créé'); paintPanel(); return; }
-            if (b.matches('[data-bl-copy]')) { navigator.clipboard?.writeText(lastBlazon || blasonText()).then(() => toast('Blasonnement copié.')).catch(() => {}); return; }
+            if (b.matches('[data-bl-copy]')) { copyOut(lastBlazon || blasonText(), 'Blasonnement copié.'); return; }
             if (b.matches('[data-bl-addcharge]')) { addCharge(blasonState.charge, tHex(blasonState.d)); return; }
             if (b.dataset.blTintc) { applyFree('data-bl-tintfree', b.dataset.blTintc, true); return; }
             if (b.dataset.blTint) { const hex = tHex(b.dataset.blTint); selObjs().filter(o => !o.locked && o.type !== 'image').forEach(o => { if (o.type === 'group') (o.children || []).forEach(c => { if (c.fill !== 'none') c.fill = hex; }); else { o.fill = hex; delete o.grad; } }); commit(i18n('Émail : {name}', {name: i18n(b.title)})); return; }
@@ -1506,7 +1508,7 @@
             exp_svg: () => exportDialog('svg'),
             exp_sel: () => { const l = sorted(); if (!l.length) return toast('Choisis d’abord des objets.', 'error'); download(new Blob([docSvg(doc, {only: l, pad: 2})], {type: 'image/svg+xml'}), fname('svg')); },
             exp_png: () => exportDialog('png'), exp_jpg: () => exportDialog('jpg'), exp_webp: () => exportDialog('webp'), exp_pdf: () => exportDialog('pdf'),
-            copysvg: () => navigator.clipboard?.writeText(docSvg(doc)).then(() => toast('Code SVG copié.')).catch(() => toast('Copie impossible ici.', 'error')),
+            copysvg: () => copyOut(docSvg(doc), 'Code SVG copié.'),
             copypng: async () => { try { const b = await exportImg('png'); await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); toast('Image copiée.'); } catch (_) { toast('Copie impossible ici : exporte en PNG.', 'error'); } },
             toshape: () => saveAsShape(), tomedia: () => saveToMedia(), tosend: async () => { // 📤 le même menu que dans chaque outil : en image (montage, studio, présentation…) ou en dessin (livre, site)
                 if (!ext.sendTo) return; const anchor = document.querySelector('.vx-menus'), title = name || 'Dessin';

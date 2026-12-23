@@ -68,13 +68,19 @@
     ["Kik éltek 70 évnél tovább?", "qui est mort après 70 ans"],
     ["Meddig nyúlik vissza a családfa?", "combien de générations"],
     ["Franciaországon kívül születettek", "qui n’est pas né en France"],
-    ["Hol születtek a legtöbben?", "les lieux de naissance les plus fréquents"]
+    ["Hol születtek a legtöbben?", "les lieux de naissance les plus fréquents"],
+    ["Ellentmondó dátumok", "dates incohérentes"],
+    ["Kik születtek legkésőbb 1800-ban?", "qui est né avant 1801"],
+    ["Kik a közös őseink Paul Mazauddal?", "mon lien avec Paul Mazaud"],
+    ["Durand családtagok Lille-ben", "les Durand à Lille"],
+    ["Kik születtek 1960. március 12. előtt?", "qui est né avant le 12 mars 1960"],
+    ["Kik haltak meg 1900. január 1. és 1950. december 31. között?", "qui est mort entre le 1er janvier 1900 et le 31 décembre 1950"]
   ],
   "ui": ["Petrus Mazaud gyermekei", "^a kérdés nyelve: magyar$", "^Petrus MAZAUD: 2 gyermek\\.$", "^gyermekek: Petrus MAZAUD"],
   "yes": ["Ki született Lille-ben 1850 előtt?", "Hány gyermeke volt Petrus Mazaudnak", "Mikor született Petrus Mazaud", "Petrus Mazaud gyermekei", "Kik a nagyszüleim", "született 1850 előtt"],
   "js": {
     "first": ["ki", "kik", "kiket", "kinek", "kiknek", "kivel", "mikor", "hol", "hany", "hanyan", "mennyi", "melyik", "melyek", "mely", "milyen", "miert", "hogyan", "meddig", "honnan", "kihez", "mutasd", "sorold", "meselj"],
-    "kin": ["gyermekei", "gyermeke", "gyerekei", "gyereke", "fiai", "lanya", "lanyai", "szulei", "apja", "anyja", "testverei", "testvere", "feltestverei", "nagyszulei", "nagyapja", "nagyanyja", "dedszulei", "unokai", "unokaja", "dedunokai", "unokatestverei", "nagybatyja", "nagybatyjai", "nagynenje", "nagynenjei", "unokaoccsei", "unokahugai", "felesege", "ferje", "hazastarsa", "keresztapja", "keresztanyja", "keresztszulei", "keresztgyermekei", "aposa", "anyosa", "veje", "menye", "sogora", "sogornoje", "osei", "felmenoi", "leszarmazottai", "gyermekeim", "unokaim", "szuleim", "nagyszuleim", "dedszuleim", "testvereim", "unokatestvereim", "oseim", "felmenoim", "szuletettek", "elhunytak", "szuletesenek", "halalanak", "helye", "foglalkozasa"],
+    "kin": ["gyermekei", "gyermeke", "gyerekei", "gyereke", "fiai", "lanyai", "szulei", "apja", "anyja", "testverei", "testvere", "feltestverei", "nagyszulei", "nagyapja", "nagyanyja", "dedszulei", "unokai", "unokaja", "dedunokai", "unokatestverei", "nagybatyja", "nagybatyjai", "nagynenje", "nagynenjei", "unokaoccsei", "unokahugai", "felesege", "ferje", "hazastarsa", "keresztapja", "keresztanyja", "keresztszulei", "keresztgyermekei", "aposa", "anyosa", "sogora", "sogornoje", "felmenoi", "leszarmazottai", "gyermekeim", "unokaim", "szuleim", "nagyszuleim", "dedszuleim", "testvereim", "unokatestvereim", "oseim", "felmenoim", "szuletettek", "elhunytak", "szuletesenek", "halalanak", "foglalkozasa", "hazassagkotesenek", "hazassaganak"],
     "of": [],
     "event": ["szuletett", "szulettek", "szuletettek", "meghalt", "meghaltak", "elhunyt", "elhunytak", "hazasodott", "hazasodtak", "megkereszteltek", "eltemettek"],
     "after": ["a", "az", "mint", "nok", "ferfiak", "szemelyek"]

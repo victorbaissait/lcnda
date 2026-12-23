@@ -143,6 +143,8 @@
         ['family', '🕰 Les animaux de la famille à travers le temps', '✓ un lien avec la généalogie · ✗ —'], ['beasts', '📜 Les bêtes des ancêtres', '✓ la ferme d’autrefois · ✗ à saisir à la main'],
         ['compare', '⇆ Comparer deux animaux', '✓ choisir un reproducteur · ✗ —'], ['lots', '🐄 Les lots', '✓ gros gain de temps · ✗ —'],
         ['ident', '🔔 L’identification à jour', '✓ un animal perdu est retrouvé · ✗ —'], ['livret', '📖 Le livret de l’animal', '✓ tout en un document · ✗ —']];
+    /** 🌡 l'alerte ne se montre (outil, widget, seuils, « vit dehors ») que si la météo de l'app sait prévoir : sinon elle ne dirait jamais rien */
+    const canForecast = () => typeof ext.meteo?.forecast === 'function';
     function prefs() {
         let v = {}; try { v = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (_) { v = {}; }
         const num = (x, d, a, b) => { const n = Number(x); return Number.isFinite(n) && n >= a && n <= b ? n : d; };
@@ -232,7 +234,7 @@
             sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🧳 Préparer un voyage'))}</h4><p>${t.country ? esc(i18n('{c}, départ le {d}', {c: t.country, d: t.go ? dFr(t.go) : '?'})) : esc(i18n('Aucun voyage en préparation.'))} <small class="muted">${esc(i18n('{n} sur {t} cochés', {n: done, t: TRAVEL.length}))}</small></p>
                 <button type="button" class="button small secondary" data-sp2-travel="${id}">${esc(i18n('🧳 La liste du voyage'))}</button></section>`);
         }
-        if (p.on.alert && SHOW.outdoor(d)) {
+        if (p.on.alert && canForecast() && SHOW.outdoor(d)) {
             const on = !!info.docs?.outdoor?.on;
             sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🌡 Dehors'))}</h4>${ro ? `<p>${esc(on ? i18n('Vit dehors.') : i18n('Vit à l’abri.'))}</p>` : UI().toggleHtml ? UI().toggleHtml(i18n('Vit dehors (pour l’alerte chaleur et gel)'), {checked: on, attrs: `data-sp2-outdoor="${id}"`}) : `<label class="checkbox-line"><input type="checkbox" data-sp2-outdoor="${id}" ${on ? 'checked' : ''}> ${esc(i18n('Vit dehors (pour l’alerte chaleur et gel)'))}</label>`}</section>`);
         }
@@ -915,7 +917,7 @@
         ['sv_alert2', '🌡 Alerte chaleur et gel', '🌡', '4', 'Pour les animaux qui vivent dehors, si la météo de l’app a des prévisions : eau fraîche et ombre, ou abri et eau gelée.', 'alert']];
     function registerWidgets() {
         const app = A(); if (!app?.defaultDashboardBlocks) return;
-        WIDGETS.forEach(([k, l, , w, info]) => { if (!app.defaultDashboardBlocks.some(x => x[0] === k)) app.defaultDashboardBlocks.push([k, l]); if (app.defaultDashboardBlockSpans) app.defaultDashboardBlockSpans[k] = w; if (app.dashboardWidgetInfo) app.dashboardWidgetInfo[k] = info; });
+        WIDGETS.filter(x => x[0] !== 'sv_alert2' || canForecast()).forEach(([k, l, , w, info]) => { if (!app.defaultDashboardBlocks.some(x => x[0] === k)) app.defaultDashboardBlocks.push([k, l]); if (app.defaultDashboardBlockSpans) app.defaultDashboardBlockSpans[k] = w; if (app.dashboardWidgetInfo) app.dashboardWidgetInfo[k] = info; });
         ext.widgetFamilies = Object.assign(ext.widgetFamilies || {}, Object.fromEntries(WIDGETS.map(x => [x[0], 'animals'])));
     }
     registerWidgets(); document.addEventListener('DOMContentLoaded', registerWidgets, {once: true});
@@ -948,14 +950,14 @@
         const cols = ws?.querySelector?.('.h-pp-cols'); if (!cols || ws.querySelector('[data-sp2-settings]')) return;
         const p = prefs(), tog = (k, l, sub) => (UI().toggleHtml ? UI().toggleHtml(i18n(l), {checked: p.on[k], attrs: `data-sp2-on="${k}"`, sub: i18n(sub)}) : `<label class="checkbox-line"><input type="checkbox" data-sp2-on="${k}" ${p.on[k] ? 'checked' : ''}> ${esc(i18n(l))} <small>${esc(i18n(sub))}</small></label>`);
         const sec = document.createElement('section'); sec.className = 'maintenance-panel sp2-settings'; sec.dataset.sp2Settings = '1';
-        sec.innerHTML = `<h3>${esc(i18n('🧰 Encore 20 outils du suivi'))}</h3><p class="muted">${esc(i18n('Coche ceux que tu veux voir. Ils s’affichent selon l’espèce (pas de sabots pour un chat).'))}</p><div class="sp2-togs">${FEATURES.map(([k, l, s]) => tog(k, l, s)).join('')}</div>
+        sec.innerHTML = `<h3>${esc(i18n('🧰 D’autres outils du suivi'))}</h3><p class="muted">${esc(i18n('Coche ceux que tu veux voir. Ils s’affichent selon l’espèce (pas de sabots pour un chat).'))}</p><div class="sp2-togs">${FEATURES.filter(([k]) => k !== 'alert' || canForecast()).map(([k, l, s]) => tog(k, l, s)).join('')}</div>
             <details class="sp2-adv"><summary>${esc(i18n('⚙️ Réglages avancés ▸'))}</summary><div class="form-grid">
             <label>${esc(i18n('Sabots : rythme habituel'))}<input type="number" min="1" max="52" data-sp2-n="hoofWeeks" value="${p.hoofWeeks}" data-unit="${esc(i18n('semaines'))}"></label>
             <label>${esc(i18n('Toilettage : rythme habituel'))}<input type="number" min="1" max="52" data-sp2-n="groomWeeks" value="${p.groomWeeks}" data-unit="${esc(i18n('semaines'))}"></label>
             <label>${esc(i18n('Piège photo : écart entre deux passages'))}<input type="number" min="0" max="240" data-sp2-n="trapGap" value="${p.trapGap}" data-unit="min"></label>
             <label>${esc(i18n('Pesée en série : écart mis en avant'))}<input type="number" min="1" max="100" data-sp2-n="gapPct" value="${p.gapPct}" data-unit="%"></label>
-            <label>${esc(i18n('Alerte chaleur à partir de'))}<input type="number" min="15" max="50" data-sp2-n="heat" value="${p.heat}" data-unit="°C"></label>
-            <label>${esc(i18n('Alerte gel en dessous de'))}<input type="number" min="-30" max="10" data-sp2-n="frost" value="${p.frost}" data-unit="°C"></label>
+            ${!canForecast() ? '' : `<label>${esc(i18n('Alerte chaleur à partir de'))}<input type="number" min="15" max="50" data-sp2-n="heat" value="${p.heat}" data-unit="°C"></label>
+            <label>${esc(i18n('Alerte gel en dessous de'))}<input type="number" min="-30" max="10" data-sp2-n="frost" value="${p.frost}" data-unit="°C"></label>`}
             ${Object.entries(INCUB).map(([k, [dd, ic, l]]) => `<label>${ic} ${esc(i18n('Incubation : {sp}', {sp: i18n(l).toLowerCase()}))}<input type="number" min="10" max="60" data-sp2-inc="${k}" value="${p.incub[k] || dd}" data-unit="${esc(i18n('jours'))}"></label>`).join('')}</div></details>`;
         cols.appendChild(sec);
         const collect = () => {

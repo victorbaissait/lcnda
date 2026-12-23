@@ -407,7 +407,7 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
     };
     const phpJson = (p, code) => {
         const f = path.join(dir('php-seul'), 'x.php'); fs.writeFileSync(f, `<?php error_reporting(E_ALL & ~E_DEPRECATED); chdir(${JSON.stringify(appRoot)}); require 'lib/bootstrap.php';\n${code}`);
-        const r = spawnSync(p.php, [...p.args, f], { encoding: 'utf8', env: { ...p.env, GENEALOGY_DATA_DIR: dir('php-seul-data') }, maxBuffer: 1 << 26 });
+        const r = spawnSync(p.php, [...p.args, f], { encoding: 'utf8', env: { ...p.env, GENEALOGY_DATA_DIR: dir('php-seul-data'), GENEALOGY_SKIP_REFERENCE: '1' }, maxBuffer: 1 << 26 });
         try { return JSON.parse(r.stdout); } catch { throw new Error('PHP : ' + (r.stdout + r.stderr).slice(0, 800)); }
     };
     const bare = phpNoIntl(); if (!bare) console.log('— extension intl impossible à enlever de ce PHP : trois essais sautés');
@@ -446,6 +446,33 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         assert.deepEqual(fs.readdirSync(path.join(appRoot, 'lib')).filter((f) => f.endsWith('.php') && /ASCII\/\/TRANSLIT/.test(fs.readFileSync(path.join(appRoot, 'lib', f), 'utf8'))).map((f) => f.slice(0, -4)).filter((f) => !known.includes(f)), []);
         const php = PS.findPhp([PS.devBundledPhp()]), p = { php, args: PS.phpRuntimeArgs(php), env: process.env };
         assert.deepEqual(phpJson(p, `require_once 'lib/idees36_a.php'; require_once 'lib/idees36_c.php'; require_once 'lib/colis.php'; echo json_encode([i36a_first_match('Helene', 'Hélène'), i36c_fold('Saint-Léonard, Évaux'), colis_file_base(['base' => '', 'to' => 'Hélène Mazaud', 'groups' => []])]);`), [true, ' saint leonard evaux ', 'colis-helene-mazaud']);
+    });
+
+    await t('ordre alphabétique (livre de famille, employeurs, éléments cachés, sortes d’étiquettes) : « Élie » est avec les E, pas après Z', () => {
+        const php = PS.findPhp([PS.devBundledPhp()]), p = { php, args: PS.phpRuntimeArgs(php), env: process.env };
+        const [book, order, jobs, hidden, kinds] = phpJson(p, `init_empty_database(); $pdo = db(); function export_person_allowed(array $p): bool { return true; } // personne de vivant dans cette base
+            foreach (['person_select', 'family_book_branch', 'family_book_person_set', 'family_book_life_label', 'automatic_biography', 'export_option_enabled', 'export_privacy_enabled'] as $n) { if (!function_exists($n) && preg_match('/\\nfunction ' . $n . '\\(.*?\\n\\}\\n/s', file_get_contents('api.php'), $m)) { eval($m[0]); } }
+            foreach (['VALOMBRE', 'ÉLIE', 'MAZAUD', 'eymard'] as $n) { $pdo->prepare("INSERT INTO persons (first_name, last_name, gender, living_status) VALUES ('Jean', ?, 'male', 'deceased')")->execute([$n]); }
+            $q = ['scope' => 'all', 'order' => 'name']; $m = family_book_model($pdo, family_book_options($q), $q);
+            $pdo->exec("INSERT INTO employer_records (key, name) VALUES ('zinc', 'Zinc'), ('etain', 'Étain'), ('mine', 'Mine')");
+            echo json_encode([array_column($m['index'], 'name'), array_column($m['persons'], 'last_name'), array_column(employer_list_all($pdo, ''), 'name'),
+                (function () use ($pdo) { require_once 'lib/visibilite.php'; foreach (['Zinc', 'Étang', 'Mare'] as $n) { $pdo->prepare("INSERT INTO places (name) VALUES (?)")->execute([$n]); vis_set($pdo, ['kind' => 'place', 'id' => (int) $pdo->lastInsertId(), 'confidential' => 1]); }
+                    foreach (vis_list($pdo)['groups'] as $g) { if ($g['kind'] === 'place') { return array_column($g['items'], 'title'); } } return []; })(),
+                (function () use ($pdo) { require_once 'lib/etiquettes_partout.php'; return array_column(etq_type_list($pdo), 'label'); })()]);`);
+        assert.deepEqual(book, ['ÉLIE Jean', 'EYMARD Jean', 'MAZAUD Jean', 'VALOMBRE Jean']); assert.deepEqual(order, ['ÉLIE', 'eymard', 'MAZAUD', 'VALOMBRE']); assert.deepEqual(jobs, ['Étain', 'Mine', 'Zinc']); assert.deepEqual(hidden, ['Étang', 'Mare', 'Zinc']);
+        assert.ok(kinds.indexOf('Éléments de l’Atelier') > 0 && kinds.indexOf('Éléments de l’Atelier') < kinds.indexOf('Familles'), kinds.join(' | '));
+    });
+
+    await t('app fermée pendant la première préparation des villes du monde : le morceau laissé est effacé à la préparation suivante', async () => {
+        const root = dir('monde-app'), data = dir('monde-data'), ref = path.join(root, 'data/reference'), cache = path.join(data, 'cache'); fs.mkdirSync(ref, { recursive: true }); fs.mkdirSync(cache, { recursive: true });
+        for (const f of ['geo-mc.sqlite.gz', 'catalogue.json']) fs.copyFileSync(path.join(appRoot, 'data/reference', f), path.join(ref, f)); // Monaco seul : quelques secondes au lieu d'une minute
+        fs.writeFileSync(path.join(cache, 'world-pays-br-1a2b3c.tmp'), 'morceau'); fs.writeFileSync(path.join(cache, 'note.tmp'), 'autre chose');
+        const php = PS.findPhp([PS.devBundledPhp()]), f = path.join(root, 'x.php'), q = (x) => JSON.stringify(x);
+        fs.writeFileSync(f, `<?php error_reporting(E_ALL & ~E_DEPRECATED); const APP_ROOT = ${q(root)}; const DATA_DIR = ${q(data)}; const SHARED_DATA_DIR = ${q(data)}; require ${q(path.join(appRoot, 'lib/text.php'))}; require ${q(path.join(appRoot, 'lib/reference.php'))};
+            prepare_world_reference(); $w = world_reference(); echo json_encode([$w ? (int) $w->query("SELECT COUNT(*) FROM world_places WHERE country_code='MC'")->fetchColumn() : -1]);`);
+        const env = { ...process.env, GENEALOGY_DATA_DIR: data }; delete env.GENEALOGY_SKIP_REFERENCE;
+        const r = spawnSync(php, [...PS.phpRuntimeArgs(php), f], { encoding: 'utf8', env }); const left = fs.readdirSync(cache).filter((x) => /\.(tmp|part)$/.test(x));
+        assert.ok(JSON.parse(r.stdout)[0] > 0, r.stdout + r.stderr); assert.deepEqual(left, ['note.tmp']);
     });
 
     /* ═════ Convertir une vidéo (FFmpeg déjà installé) ═════ */

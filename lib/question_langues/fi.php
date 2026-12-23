@@ -141,7 +141,7 @@ return (static function (): array {
         'qui' => 'kuka ketka keita kenen keta kenelle kenelta keiden kenella keilla joka jotka jonka joiden jota joita joilla jolla joilta jolta', 'quels' => 'mika mitka mita minka mitkaan millainen millaisia kummat', 'quand' => 'milloin koska', 'où' => 'missa mista mihin minne', 'comment' => 'miten kuinka', 'pourquoi' => 'miksi',
         'était' => 'oli', 'étaient' => 'olivat', 'aurait' => 'olisi', 'est-ce que' => 'onko ovatko oliko olivatko', 'et' => 'seka', 'ou' => 'tai', 'pas' => 'eivat', 'jamais' => 'koskaan ikina', 'mais' => 'mutta', 'sauf' => 'paitsi', 'sans' => 'ilman vailla',
         'avant' => 'ennen', 'après' => 'jalkeen', 'depuis' => 'lahtien alkaen', 'pendant' => 'aikana aikoina zzpendant', 'pour' => 'varten',
-        '⟨IN⟩' => 'zzin', 'de' => 'zzde', 'les' => 'zzles', 'avec' => 'zzavec kanssa', 'mon lien avec' => 'zzmonlien', 'lien entre' => 'zzlien', 'prénommés' => 'zzprenom', 'mort pour la France' => 'zzmpf',
+        'entre' => 'zzentre', '⟨IN⟩' => 'zzin', 'de' => 'zzde', 'les' => 'zzles', 'avec' => 'zzavec kanssa', 'mon lien avec' => 'zzmonlien', 'lien entre' => 'zzlien', 'prénommés' => 'zzprenom', 'mort pour la France' => 'zzmpf',
         'moi' => 'mina minua minut minulle minulla minulta minusta', 'tous' => 'kaikki kaikkien kaikkia jokainen',
         'femmes' => 'nainen naiset naisia naisten naisen naista naisilla naisista', 'hommes' => 'mies miehet miehia miesten miehen miesta miehilla miehista', 'personnes' => 'henkilo henkilot henkiloita henkiloiden henkiloa henkilon henkiloista ihminen ihmiset ihmisia ihmisten ihmista ihmisista',
         'né' => 'syntynyt syntyneet syntyneita syntyneiden syntyneen syntyneista syntyi syntyivat syntynytta', 'baptisé' => 'kastettu kastetut kastettuja kastettujen kastettiin', 'marié' => 'avioitunut avioituneet avioituneita avioituneiden avioitui avioituivat avioiduttiin naimisissa naimisiin vihitty vihityt vihittyja vihittiin',
@@ -157,7 +157,7 @@ return (static function (): array {
     foreach ($eras as $mark => [$fr]) { $words[$fr] = $mark; }
 
     // ── les mots repères (ceux de `words` comptent déjà) : les mots des tournures de `rules` que seul le finnois écrit ainsi
-    $markers = 'vauvoina vauvana imevaisina imevaisena lapsina nuorina ulkopuolella ulkomailla muualla isoisoisovanhemmat isoisoisovanhempani isoisoisovanhempien isoisoisoisa isoisoisoisani isoisoisoaiti isoisoisoaitini perheenjasen perheenjasenet perheenjasenia kuka ketka kenen keta kenella kenelle keilla mika mitka mita minka missa mista mihin minne milloin miten kuinka miksi monta montako paljonko keita moniko moni monetko onko ovatko oliko olivatko ovat oli olivat olisi olen olenko olemme eivat minun minulla minulle minua meidan samana kuin sukulaisuuteni ja'
+    $markers = 'viimeistaan aikaisintaan yhteiset paivamaaravirheet paivamaaravirheita vauvoina vauvana imevaisina imevaisena lapsina nuorina ulkopuolella ulkomailla muualla isoisoisovanhemmat isoisoisovanhempani isoisoisovanhempien isoisoisoisa isoisoisoisani isoisoisoaiti isoisoisoaitini perheenjasen perheenjasenet perheenjasenia kuka ketka kenen keta kenella kenelle keilla mika mitka mita minka missa mista mihin minne milloin miten kuinka miksi monta montako paljonko keita moniko moni monetko onko ovatko oliko olivatko ovat oli olivat olisi olen olenko olemme eivat minun minulla minulle minua meidan samana kuin sukulaisuuteni ja'
         . ' syntynyt syntyneet syntyneita syntyi syntyivat syntynytko kuollut kuolleet kuolleita kuoli kuolivat kuollessaan kuollessa kuolinhetkella kuolinhetkellaan kuolemansa menehtyi menehtyneet kaatui kaatuivat kaatunut kaatuneet kaatuneita kaatuneiden kaatuessaan sodassa sodissa rintamalla taistelussa taisteluissa sankarivainajat sankarivainajia sotavainajat uhrit menetti henkensa surmansa'
         . ' avioitui avioituivat avioitunut avioituneet avioituessaan avioituessa avioiduttiin naimisissa naimisiin mennyt menneet menivat mennessaan mennessa mentiin vihittiin vihitty vihittaessa vihkimishetkella haissaan haapaivanaan avioliiton avioliittoa avioliittoja solmi solmivat solmiessaan solmittiin puolisoiden aviopuolisoiden valilla valiset morsian sulhanen'
         . ' vuonna vuoden vuotta vuosien vuosina vuodesta vuoteen vuotena vuotias vuotiaat vuotiaana vuotiaina vuotiaita vuotiaaksi vuotiaiden luvulla luvun luvulta luvut luku vuosisadalla vuosisadan ennen jalkeen lahtien alkaen mennessa valissa valisena noin suunnilleen tienoilla paikkeilla aikoihin vaiheilla'
@@ -181,6 +181,9 @@ return (static function (): array {
         $none = static fn(string $n, string $p): string => "(?:ilman|vailla) (?:tunnettu(?:a|ja) |tarkkaa |mitaan |merkittya )?(?:{$p})|(?:(?:joilta|jolta|kenelta|keilta|joilla|jolla|kenella|keilla) )?(?:puuttuu|puuttuvat|ei ole|ei ollut|ei ole ollut|eivat ole) (?:tunnettu(?:a|ja) |lainkaan |mitaan )?(?:{$n}|{$p})"
             . "|(?:(?:joiden|jonka|kenen|keiden) )?(?:{$n}|{$p}) (?:puuttuu|puuttuvat|(?:on|ovat) (?:tuntematon|tuntemattomat|tuntemattomia)|tuntematon|tuntemattomat|ei tunneta|ei ole tiedossa|eivat ole tiedossa|ei tiedeta|ei ole merkitty)|(?:puuttuva|puuttuvat|tuntematon|tuntemattomat) (?:{$n})";
         $R = [
+            // les dates qui se contredisent : « ristiriitaiset päivämäärät », « Ketkä kuolivat ennen syntymäänsä? »
+            ['(?:ristiriitai(?:nen|set|sia)|mahdoton|mahdotto(?:mat|mia)|virheelli(?:nen|set|sia)|epajohdonmukai(?:set|sia)|epauskottav(?:at|ia)|vaar(?:at|ia)) (?:paivamaara(?:t)?|paivamaaria|ajat|aikoja|syntymaajat|kuolinajat)|paivamaaravirhe(?:et|ita)|virhe(?:et|ita) paivamaarissa|ristiriitaisuu(?:det|ksia)(?: paivamaarissa)?', 'dates incohérentes'],
+            ["{$died} ennen (?:omaa )?syntymaansa|ennen (?:omaa )?syntymaansa {$who}{$died}", 'mort avant sa naissance'], ["{$wed} ennen (?:omaa )?syntymaansa|ennen (?:omaa )?syntymaansa {$who}{$wed}", 'marié avant sa naissance'],
             // « Missä syntyi eniten ihmisiä? », « Kuka esivanhemmistani syntyi ensimmäisenä? », avant « eniten »
             ['(?:missa|milla paikkakunnalla)(?: (?:kaupungissa|kunnassa|pitajassa|kylassa|paikassa))? (?:(?:syntyi|syntyivat|synnyttiin|on syntynyt) (?:kaikkein )?(?:eniten|useimmin)(?: (?:ihmisia|lapsia|henkiloita))?|(?:kaikkein )?(?:eniten|useimmin)(?: (?:ihmisia|lapsia|henkiloita))? (?:syntyi|synnyttiin|on syntynyt))', 'les lieux de naissance les plus fréquents'],
             ['(?:missa|milla paikkakunnalla)(?: (?:kaupungissa|kunnassa|pitajassa|kylassa|paikassa))? (?:(?:kuoli|kuolivat|kuoltiin|on kuollut) (?:kaikkein )?(?:eniten|useimmin)(?: (?:ihmisia|henkiloita))?|(?:kaikkein )?(?:eniten|useimmin)(?: (?:ihmisia|henkiloita))? (?:kuoli|kuoltiin|on kuollut))', 'les lieux de décès les plus fréquents'],
@@ -232,6 +235,7 @@ return (static function (): array {
             [$none('lahde|lahteet|lahdeviite|lahdeviitteet', 'lahdetta|lahteita|lahdeviitetta|lahdeviitteita') . '|lahteetto(?:mat|mia)|lahteeton', 'sans source'], [$none('ammatti', 'ammattia|ammattiaan') . '|ammatitto(?:mat|mia)|ammatiton', 'sans profession'],
             [$none('lapset', 'lapsia|lasta|jalkelaisia') . "|lapsetto(?:mat|mia|mana|mina)|lapseton|{$who}(?:ei|eivat) (?:koskaan )?(?:saanut|saaneet) (?:koskaan )?(?:lapsia|lasta)", 'sans enfant'],
             ['naimattomat naiset|naimattomia naisia|vanhapiika|vanhatpiiat|vanhojapiikoja', 'femmes jamais mariées'], ['naimattomat miehet|naimattomia miehia|vanhapoika|vanhatpojat|poikamies|poikamiehet|poikamiehia', 'hommes jamais mariés'],
+            ["{$who}(?:ei|eivat) (?:ole |olleet )?(?:avioitunut|avioituneet|avioitunu|vihitty|vihityt|(?:mennyt|menneet) naimisiin) zzin(?= \x{E000})", 'pas mariés à'], // « ei Lillessä avioituneet » : ailleurs, et non jamais
             ["{$who}(?:ei|eivat) (?:koskaan |ikina )?(?:ole |olleet |ollut )?(?:koskaan |ikina )?(?:avioitunut|avioituneet|(?:mennyt|menneet) (?:koskaan |ikina )?naimisiin|naimisissa)(?: koskaan)?|naimatto(?:mat|mia|mana|mina)|naimaton|sinkku|sinkut", 'jamais mariés'],
             ["(?:uudelleen|uudestaan|kahdesti|kahteen kertaan|kaksi kertaa|2 kertaa|useasti|monta kertaa|useita kertoja|useamman kerran|useaan kertaan|useammin kuin kerran) (?:{$wed}|naimisissa(?: ollut| olleet)?|avioituneita)|{$wed} (?:uudelleen|uudestaan|kahdesti|kaksi kertaa|2 kertaa|useasti|monta kertaa|useamman kerran|useaan kertaan|useammin kuin kerran)|(?:meni|menivat|mennyt|menneet) (?:uudelleen|uudestaan|uusiin|kahdesti|kaksi kertaa|2 kertaa|useasti|monta kertaa) naimisiin|uusiin naimisiin (?:mennyt|menneet|meni|menivat)|{$on}(?:ollut |olleet )?naimisissa (?:kahdesti|kaksi kertaa|2 kertaa|useasti|monta kertaa|useamman kerran|useammin kuin kerran)", 'remariés'],
             // en vie
@@ -280,9 +284,31 @@ return (static function (): array {
         $q = (string) preg_replace('/(?<=\p{L}):(?=(?:i?n|s?s[aä]|st[aä]|ll[aä]|lt[aä]|lle|t[aä]?|[aä]|iin)(?!\p{L}))/iu', "'", $q); // « Lille:ssä »
         // « isoisoisovanhempani » : la génération que le moteur ne connaît pas, dite comme en français « les parents de mes arrière-grands-parents » (la réponse dit alors ce qui a été cherché)
         $q = (string) preg_replace_callback('/(?<!\p{L})isoisoiso(vanhem|is[aä]|[aä]i[td]i)(\p{L}*)/iu', static fn($m) => 'isoisovanhempie' . (preg_match('/(?:ni|mme)$/u', $m[2]) ? 'ni ' : 'n ') . ['v' => 'vanhemmat', 'i' => 'isä', 'a' => 'äiti'][qi_fold($m[1])[0]], $q);
+        // « viimeistään vuonna 1800 » : avant 1801 ; « aikaisintaan vuonna 1800 » : après 1799
+        $q = (string) preg_replace_callback('/(?<!\p{L})(viimeist[aä][aä]n|aikaisintaan) (?:vuonna |vuoteen |v\. ?)?(\d{4})(?: menness[aä])?(?![\p{L}\d])/iu', static fn($m) => qi_fold($m[1])[0] === 'v' ? 'ennen vuotta ' . ($m[2] + 1) : 'vuoden ' . ($m[2] - 1) . ' jälkeen', $q);
         // « Kenellä on tänään syntymäpäivä? », « tänään syntyneet » : le jour et le mois d'aujourd'hui ; « ulkomailla » : hors de France
         $today = date('j') . '. ' . explode(' ', $months)[(int) date('n') - 1] . 'kuuta'; $now = 't[aä]n[aä][aä]n'; $was = '(syntyn(?:yt|eet|eit[aä])|(?:ovat |on )?syntyneet|syntyi(?:v[aä]t)?|on syntynyt)';
         $q = (string) preg_replace(["/(?<!\\p{L})(?:{$now} )?(?:kenell[aä]|keill[aä]|joilla|jolla)(?: on)?(?: {$now})?(?: on)? syntym[aä]p[aä]iv[aä](?: {$now})?(?!\\p{L}| )/iu", "/(?<!\\p{L}){$now} t[aä]ytt[aä]\\p{L}* vuosia|(?<!\\p{L})t[aä]ytt[aä]\\p{L}* (?:{$now} vuosia|vuosia {$now})(?!\\p{L})/iu", "/(?<!\\p{L}){$now} {$was}(?!\\p{L})/iu", "/(?<!\\p{L}){$was} {$now}(?!\\p{L})/iu", '/(?<!\p{L})ulkomailla(?!\p{L})/iu'], ["syntyneet {$today}", "syntyneet {$today}", "\$1 {$today}", "\$1 {$today}", 'Ranskan ulkopuolella'], $q);
+        // « 100 vuotta sitten », « yli kaksisataa vuotta sitten » : l'année ; « sodassa 1914–1918 » : la première guerre mondiale
+        $q = (string) preg_replace_callback('/(?<![\p{L}\d-])(?:(yli|v[äa]hint[äa][äa]n|enemm[äa]n kuin) |(alle|v[äa]hemm[äa]n kuin) |(noin|suunnilleen|l[äa]hes|melkein) )?(\d{1,4}|\p{L}{3,18}) vuotta (?:sitten|takaperin)(?!\p{L})/iu', static function ($m) use ($numbers): string {
+            $n = ctype_digit($m[4]) ? (int) $m[4] : (int) ((['kymmenen' => 10, 'kaksikymmenta' => 20, 'kolmekymmenta' => 30, 'neljakymmenta' => 40, 'viisikymmenta' => 50, 'sata' => 100, 'sataviisikymmenta' => 150, 'kaksisataa' => 200, 'kolmesataa' => 300, 'neljasataa' => 400, 'viisisataa' => 500] + $numbers)[qi_fold($m[4])] ?? 0); $y = (int) date('Y') - $n;
+            return $n < 1 || $y < 1 ? $m[0] : ($m[1] !== '' ? "ennen vuotta {$y}" : ($m[2] !== '' ? "vuoden {$y} jälkeen" : ($m[3] !== '' ? "noin vuonna {$y}" : "vuonna {$y}")));
+        }, $q);
+        $q = (string) preg_replace(['/(?<!\p{L})(?:(?:vuosi(?:en|na) )?1914 ?[-–] ?(?:19)?18 sodassa|sodassa (?:vuosina )?1914 ?[-–] ?(?:19)?18)(?!\d)/iu', '/(?<!\p{L})(?:(?:vuosi(?:en|na) )?1939 ?[-–] ?(?:19)?45 sodassa|sodassa (?:vuosina )?1939 ?[-–] ?(?:19)?45)(?!\d)/iu'], ['ensimmäisessä maailmansodassa', 'toisessa maailmansodassa'], $q);
+        // « 12. maaliskuuta 1960 jälkeen », « … lähtien », « … ja … välillä », « 31.12.1950 mennessä » : la limite se dit avant la date, comme en français
+        $D = '((?:\d{1,2}\. ?)?(?:' . $acc(str_replace(' ', '|', $months)) . ')kuu(?:ta|n|ssa|sta|hun)? (?:vuo(?:nna|den|desta|teen) )?\d{4}|\d{1,2}\. ?\d{1,2}\. ?\d{4})(?!\d)';
+        $read = static function (string $d, bool $next = false) use ($months): string { // « 12/3/1960 », « maaliskuu 1960 » ; $next : le lendemain (« mennessä » : ce jour compris)
+            preg_match('/(\d{4})$/', $d, $m); $y = (int) $m[1]; $mo = 0; $j = 0;
+            if (preg_match('/^(\d{1,2})\. ?(\d{1,2})\. ?\d{4}$/', $d, $m)) { [$j, $mo] = [(int) $m[1], (int) $m[2]]; }
+            else { foreach (explode(' ', $months) as $i => $w) { if (preg_match('/(?:^| )' . $w . 'kuu/', qi_fold($d))) { $mo = $i + 1; } } $j = preg_match('/^(\d{1,2})\./', $d, $m) ? (int) $m[1] : 0; }
+            if ($next && checkdate($mo, max(1, $j), $y)) { [$y, $mo, $j] = array_map('intval', explode('-', date('Y-n-j', (int) gmmktime(12, 0, 0, $j ? $mo : $mo + 1, $j ? $j + 1 : 1, $y)))); }
+            return $j ? "{$j}/{$mo}/{$y}" : (explode(' ', $months)[$mo - 1] ?? '') . "kuu {$y}";
+        };
+        $q = (string) preg_replace_callback("/(?<![\\d-]){$D} ?(?:ja|[-–]) ?{$D} v[äa]li(?:ll[äa]|sen[äa] aikana|set|nen)(?!\\p{L})|(?<![\\d-]){$D} ?[-–] ?{$D}/iu", static fn($m) => 'zzentre ' . $read($m[1] !== '' ? $m[1] : $m[3]) . ' ja ' . $read($m[1] !== '' ? $m[2] : $m[4]), $q);
+        $q = (string) preg_replace_callback("/(?<!\\p{L})ennen {$D}|(?<![\\d-]){$D} (j[äa]lkeen|l[äa]htien|alkaen|menness[äa]|asti|saakka)(?!\\p{L})/iu", static function ($m) use ($read): string {
+            if ($m[1] !== '') { return 'ennen ' . $read($m[1]); }
+            $w = qi_fold($m[3]); return $w === 'jalkeen' ? 'jälkeen ' . $read($m[2]) : (in_array($w, ['lahtien', 'alkaen'], true) ? 'lähtien ' . $read($m[2]) : 'ennen ' . $read($m[2], true));
+        }, $q);
         // les dates : « 25.12.1950 », « joulukuun 25. päivänä », « joulukuussa 1950 »
         $mo = '(' . $acc(str_replace(' ', '|', $months)) . ')kuu';
         $q = (string) preg_replace('/(?<!\d)(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})(?!\d)/u', '$1/$2/$3', $q);
@@ -388,8 +414,8 @@ return (static function (): array {
 
         // ── « Mitä sukua olen Paul Mazaudille? » : mon lien avec ; « Jean Durandin ja Paul Mazaudin sukulaisuussuhde » : lien entre
         $people = array_values(array_filter($C, static fn($x) => $x['t'] === 'N' && !in_array($x['c'], ['zzin', 'zzles', 'zzprenom'], true)));
-        if ($people && preg_match('/ (?:sukua|sukulais\p{L}*|yhteys|suhde|yhteydessa|sukulaisuuteni|sukulaiseni|sukulainen) /u', $said) && !preg_match('/ (?:montako|monta|sukulaiset|sukulaisia) /', $said)) {
-            if (count($people) === 1 && preg_match('/ (?:olen|olemme|olenko|minun|minulle|minulla|mina|minuun|sukulaisuuteni|sukulaisuussuhteeni|suhteeni|yhteyteni) /', $said)) { return "zzmonlien {$people[0]['w']} ?"; }
+        if ($people && preg_match('/ (?:yhtei(?:set|sia|nen|set lahimmat) esi\p{L}*|sukua|sukulais\p{L}*|yhteys|suhde|yhteydessa|sukulaisuuteni|sukulaiseni|sukulainen) /u', $said) && !preg_match('/ (?:montako|monta|sukulaiset|sukulaisia) /', $said)) {
+            if (count($people) === 1 && preg_match('/ (?:olen|olemme|olenko|minun|minulle|minulla|mina|minuun|sukulaisuuteni|sukulaisuussuhteeni|suhteeni|yhteyteni|esivanhempamme|esi-isamme) /', $said)) { return "zzmonlien {$people[0]['w']} ?"; }
             if (count($people) === 1 && $people[0]['n'] > 3) { // « Jean Durand Paul Mazaudille » : les deux derniers mots (et « Le » de « Paul Le Gall ») sont la seconde personne
                 $w = explode(' ', $people[0]['w']); $s = count($w) - 1; while ($s > 1 && preg_match($part, qi_fold($w[$s - 1]))) { $s--; }
                 $people = [['w' => implode(' ', array_slice($w, 0, $s - 1))], ['w' => implode(' ', array_slice($w, $s - 1))]];
@@ -477,7 +503,9 @@ return (static function (): array {
         ],
         'name_ends' => ['qq'], // les vraies fins sont retirées par `prepare`, qui en a besoin pour l'ordre des mots ; « qq » : voir $exact
         'exonyms' => $places, 'prepare' => $prepare,
-        'detect' => ['/\p{L}{2,}(?:ss|st|ll|lt)ä(?!\p{L})/iu' => 1, // « Durandit Lillessä » : « ä » après « ss, st, ll, lt », en fin de mot
+        // la dernière main sur la réponse : « pas né à Lille », dont le verbe reste en français : « syntymäpaikka ei ole Lille »
+        'polish' => static fn(string $s): string => preg_replace_callback('/^ei ”(n|m|d|b)([aéeo]?)\p{L}*” paikassa (.+)$/u', static fn($m) => ($m[1] === 'n' ? 'syntymä' : ($m[1] === 'b' ? 'kaste' : ($m[1] . $m[2] === 'ma' ? 'vihki' : 'kuolin'))) . "paikka ei ole {$m[3]}", $s) ?? $s,
+        'detect' => ['/\p{L}{2,}(?:ss|st|ll|lt)ä(?!\p{L})|^\p{Lu}[\p{L}-]{2,}t \p{Lu}\p{L}{4,}issa\s*[?.!]?$/u' => 1, // « Durandit Lillessä » : « ä » après « ss, st, ll, lt », en fin de mot
             '/\p{L}{4,}vuoti(?:as|aa|ai)\p{L}*/u' => 1, // « kaksikymmentävuotiaana » : un seul mot, que rien d'autre ne connaît
             '/(?<!\p{L})(?:lapset|lapsia|lasta|vanhemmat|(?:iso|isoiso|esi)vanhemmat|sisarukset|vaimo|aviomies|puoliso|lapsenlapset|jälkeläiset|serkut)(?!\p{L})/iu' => 1], // « Matin lapset » (les enfants de Matti) : « matin » est aussi un mot français
     ];

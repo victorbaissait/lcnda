@@ -112,7 +112,8 @@
     /** une case vide n'est pas un zéro : les lignes sans nombre sont dites */
     const noNumber = (L, feats, k, msg = '{n} élément(s) sans nombre dans « {c} », laissés de côté.') => { const n = k ? feats.filter(f => !Number.isFinite(numOf(f, k))).length : 0; if (n) note(L, T(msg, {n, c: labelOf(L, k)})); };
     /** la même chose en très court dans la légende (elle s'élargit avec ses textes) : c'est elle qui part dans le PNG, le SVG et la page web */
-    const inLegend = (L, c, text, n) => { const s = String(L.name || T('Calque')); c?.legend?.unshift({kind: 'text', label: '⚠ ' + T(text, {l: s.length > 18 ? s.slice(0, 17) + '…' : s, n})}); };
+    const cut = (v, n = 40) => { const s = String(v ?? ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }; // un nom trop long dans la légende : la coupe se voit
+    const inLegend = (L, c, text, n) => c?.legend?.unshift({kind: 'text', label: '⚠ ' + T(text, {l: cut(L.name || T('Calque'), 18), n})});
     /** les messages des calques visibles, pour la carte qui vient d'être dessinée (puis oubliés) */
     function takeNotes(spec) { const o = (spec?.layers || []).filter(L => L.visible !== false).flatMap(L => (notes.get(L.id) || []).map(m => `${L.name || T('Calque')} : ${m}`)); notes.clear(); return [...new Set(o)]; }
 
@@ -131,8 +132,8 @@
             res.legend = [{kind: 'title', label: L.name || T('Deux variables')}, {kind: 'svg', svg, r: 32, label: ''}, {kind: 'text', label: `↑ ${lab(bi.a)}`}, {kind: 'text', label: `→ ${lab(bi.b)}`}]; }
         if (dots) { res.fill = () => null; const D = dotsOf(feats, st.dots.field, st.dots.per); res.legend = [{kind: 'shape', shape: 'rond', color: hex(st.dots.color, th.acc || '#d7301f'), r: 2.4, label: T('1 point = {n} ({c})', {n: fr(D.per), c: lab(st.dots.field)})}]; }
         if (dd) {
-            if (dd.color) { const b0 = res.fill; res.fill = f => dd.color(f) || b0?.(f) || null; if (dd.color.cats.size && dd.color.cats.size <= 9) res.legend.push({kind: 'title', label: lab(st.dd.color.by)}, ...[...dd.color.cats].map(([v, c]) => ({kind: 'box', color: c, op: .9, label: v.slice(0, 40)}))); else if (dd.color.cats.size) res.legend.push({kind: 'title', label: lab(st.dd.color.by)}, many(dd.color)); }
-            if (dd.stroke) { res.stroke = dd.stroke; if (dd.stroke.cats.size && dd.stroke.cats.size <= 9 && !dd.color) res.legend.push({kind: 'title', label: lab(st.dd.stroke.by)}, ...[...dd.stroke.cats].map(([v, c]) => ({kind: 'line', color: c, sw: 2, label: v.slice(0, 40)}))); else if (dd.stroke.cats.size > 9) res.legend.push({kind: 'title', label: lab(st.dd.stroke.by)}, many(dd.stroke)); }
+            if (dd.color) { const b0 = res.fill; res.fill = f => dd.color(f) || b0?.(f) || null; if (dd.color.cats.size && dd.color.cats.size <= 9) res.legend.push({kind: 'title', label: lab(st.dd.color.by)}, ...[...dd.color.cats].map(([v, c]) => ({kind: 'box', color: c, op: .9, label: cut(v)}))); else if (dd.color.cats.size) res.legend.push({kind: 'title', label: lab(st.dd.color.by)}, many(dd.color)); }
+            if (dd.stroke) { res.stroke = dd.stroke; if (dd.stroke.cats.size && dd.stroke.cats.size <= 9 && !dd.color) res.legend.push({kind: 'title', label: lab(st.dd.stroke.by)}, ...[...dd.stroke.cats].map(([v, c]) => ({kind: 'line', color: c, sw: 2, label: cut(v)}))); else if (dd.stroke.cats.size > 9) res.legend.push({kind: 'title', label: lab(st.dd.stroke.by)}, many(dd.stroke)); }
             ['rotate', 'opacity', 'width'].forEach(k => { if (dd[k]) res[k] = dd[k]; }); if (dd.size) { const b0 = res.size; res.size = f => { const v = dd.size(f); return Number.isFinite(v) ? v : b0?.(f); }; }
             if (dd.font || dd.labelSize) res.text = f => { const o = {}, ft = dd.font?.(f), sz = dd.labelSize?.(f); if (ft) o.font = fontKey(ft); if (Number.isFinite(sz)) o.size = clamp(sz, 4, 72); return o; };
             [['width', 'Épaisseur : {c}'], ['size', 'Taille : {c}'], ['opacity', 'Opacité : {c}']].forEach(([k, w]) => { if (dd[k]) res.legend.push({kind: 'text', label: T(w, {c: lab(st.dd[k].by)})}); });
@@ -205,7 +206,7 @@
         const ch = L.style.chart, out = [];
         if (ch.time) {
             const yr = f => num(f.properties?._year ?? f.properties?.year, NaN), P = feats.filter(isPoint), ys = P.map(yr).filter(Number.isFinite), blank = P.length - ys.length; if (blank) note(L, T('{k} événement(s) sans année : non compté(s).', {k: blank})); if (!ys.length) { if (blank) inLegend(L, c, '{l} : {n} non compté(s)', blank); return {items: [], labels: []}; }
-            let lo = Infinity, b = -Infinity; ys.forEach(y => { lo = Math.min(lo, y); b = Math.max(b, y); }); const step = clamp(num(ch.step, 25), 1, 200); let a = Math.floor(lo / step) * step; while ((b - a) / step > 40) a += step; const early = ys.filter(y => y < a).length; if (early) note(L, T('{k} événement(s) avant {a} non compté(s) : 40 périodes au plus. Prends plus d’années par barre.', {k: early, a})); if (early + blank) inLegend(L, c, '{l} : {n} non compté(s)', early + blank); const nb = Math.floor((b - a) / step) + 1, by = new Map();
+            let lo = Infinity, b = -Infinity; ys.forEach(y => { lo = Math.min(lo, y); b = Math.max(b, y); }); const step = clamp(num(ch.step, 25), 1, 200); let a = Math.floor(lo / step) * step; while ((b - a) / step > 40) a += step; const early = ys.filter(y => y < a).length; if (early) note(L, T('{k} événement(s) avant {a} non compté(s) : 40 périodes au plus. Prends plus d’années par barre.', {k: early, a: String(a)})); if (early + blank) inLegend(L, c, '{l} : {n} non compté(s)', early + blank); const nb = Math.floor((b - a) / step) + 1, by = new Map();
             P.forEach(f => { const y = yr(f); if (!Number.isFinite(y) || y < a) return; const [x, la] = f.geometry.coordinates, k = `${x.toFixed(4)},${la.toFixed(4)}`; let g = by.get(k); if (!g) { const q = c.pr.p(x, la); g = {x: q[0], y: q[1], vals: new Array(nb).fill(0), name: f.properties?.place || f.properties?.name || ''}; by.set(k, g); } g.vals[Math.floor((y - a) / step)] += num(f.properties?.n, 1) || 1; });
             return {items: [...by.values()], labels: Array.from({length: nb}, (_, i) => `${a + i * step}`), time: {a, b: a + nb * step - 1, step}};
         }
@@ -230,7 +231,7 @@
                 else { const bw = w / n; o.vals.forEach((v, i) => { const hh = v01(v) * h; if (hh > 0) s += `<rect x="${f1(x0 + i * bw + bw * .1)}" y="${f1(y0 + h - hh)}" width="${f1(bw * .8)}" height="${f1(hh)}" fill="${colAt(i)}"/>`; }); s += `<path d="M${f1(x0)} ${f1(y0 + h)}H${f1(x0 + w)}" stroke="${esc(ink)}" stroke-width=".8"/>`; } }
             out += `<g data-cst-ch="1">${s}</g>`;
         });
-        if (L.style.legend !== false) { c.legend.push({kind: 'title', label: L.name || T('Petits graphiques')}); if (D.time) c.legend.push({kind: 'text', label: T('De {a} à {b}, par {n} ans', {a: D.time.a, b: D.time.b, n: D.time.step})}); else if (many) D.labels.forEach((l, i) => c.legend.push({kind: 'box', color: colAt(i), op: 1, label: String(l).slice(0, 40)})); else c.legend.push({kind: 'text', label: `${D.labels[0]} → ${D.labels[D.labels.length - 1]}`.slice(0, 60)});
+        if (L.style.legend !== false) { c.legend.push({kind: 'title', label: L.name || T('Petits graphiques')}); if (D.time) c.legend.push({kind: 'text', label: T('De {a} à {b}, par {n} ans', {a: String(D.time.a), b: String(D.time.b), n: D.time.step})}); else if (many) D.labels.forEach((l, i) => c.legend.push({kind: 'box', color: colAt(i), op: 1, label: cut(l)})); else c.legend.push({kind: 'text', label: `${D.labels[0]} → ${D.labels[D.labels.length - 1]}`.slice(0, 60)});
             if (axis) c.legend.push({kind: 'text', label: T('Bord du cercle = le plus grand')}); else if (!ch.own) c.legend.push({kind: 'text', label: T('Le plus haut = {n}', {n: fr(all)})}); }
         return `<g data-cst-charts="${items.length}">${out}</g>`;
     }
@@ -251,16 +252,17 @@
 
     /* ═════════ Le panneau du calque ═════════ */
     const HW = 268, HH = 92;
-    function histHtml(vals, br, dis) {
+    const fmtOf = k => (/^_?(year|ann[ée]e|an)$/i.test(k || '') ? v => String(Math.round(v)) : fr); // une année s'écrit 1700, pas « 1 700 »
+    function histHtml(vals, br, dis, f = fr) {
         const h = histogram(vals), mx = Math.max(1, ...h.bins), w = (h.max - h.min) || 1, X = v => 8 + (v - h.min) / w * (HW - 16), lim = br.filter(v => v > h.min && v < h.max);
         const bars = h.bins.map((n, i) => { const bw = (HW - 16) / h.bins.length, hh = n / mx * (HH - 26); return n ? `<rect x="${f1(8 + i * bw)}" y="${f1(HH - 16 - hh)}" width="${f1(bw - 1)}" height="${f1(hh)}" class="cst-bar"/>` : ''; }).join('');
         return `<svg class="cst-hist" data-cst-hist data-min="${h.min}" data-max="${h.max}" viewBox="0 0 ${HW} ${HH}" role="group" aria-label="${esc(T('Histogramme : glisse une limite pour la déplacer'))}">${bars}<path d="M8 ${HH - 16}H${HW - 8}" class="cst-ax"/>
-            <path d="M${f1(X(h.mean))} 6V${HH - 16}" class="cst-mean"><title>${esc(T('Moyenne : {n}', {n: fr(h.mean)}))}</title></path>
+            <path d="M${f1(X(h.mean))} 6V${HH - 16}" class="cst-mean"><title>${esc(T('Moyenne : {n}', {n: f(h.mean)}))}</title></path>
             ${lim.map((v, i) => `<g class="cst-lim" data-cst-lim="${i}" data-v="${v}" transform="translate(${f1(X(v))} 0)"${dis ? '' : ' tabindex="0"'} role="slider" aria-valuemin="${h.min}" aria-valuemax="${h.max}" aria-valuenow="${v}" aria-label="${esc(T('Limite {i}', {i: i + 1}))}"><rect x="-9" y="0" width="18" height="${HH - 12}" fill="transparent"/><path d="M0 4V${HH - 14}"/><rect x="-4" y="1" width="8" height="8"/></g>`).join('')}
-            <text x="8" y="${HH - 3}">${esc(fr(h.min))}</text><text x="${HW - 8}" y="${HH - 3}" text-anchor="end">${esc(fr(h.max))}</text></svg>`;
+            <text x="8" y="${HH - 3}">${esc(f(h.min))}</text><text x="${HW - 8}" y="${HH - 3}" text-anchor="end">${esc(f(h.max))}</text></svg>`;
     }
     const METHODS = [['quantiles', 'Autant de lieux partout', 'des classes faciles à lire', 'sépare des valeurs presque égales'], ['egal', 'Intervalles égaux', 'légende simple', 'une valeur extrême écrase le reste'], ['jenks', 'Seuils naturels (Jenks)', 'suit les vrais écarts entre les valeurs', 'bornes peu rondes'], ['ecart', 'Écart-type', 'montre qui sort de l’ordinaire', 'demande des valeurs bien réparties']];
-    function advice(vals, n) { const st = stats(vals); if (!st.n) return ''; const o = [esc(T('{n} valeurs, de {a} à {b} ; moyenne {m}, médiane {d}.', {n: st.n, a: fr(st.min), b: fr(st.max), m: fr(st.mean), d: fr(st.median)}))]; if (st.n < n * 3) o.push(`<b class="cl-warn">⚠ ${esc(T('Peu de valeurs pour {n} classes : prends-en moins, sinon la carte exagère les écarts.', {n}))}</b>`); return o.join(' '); }
+    function advice(vals, n, f = fr) { const st = stats(vals); if (!st.n) return ''; const o = [esc(T('{n} valeurs, de {a} à {b} ; moyenne {m}, médiane {d}.', {n: st.n, a: f(st.min), b: f(st.max), m: f(st.mean), d: f(st.median)}))]; if (st.n < n * 3) o.push(`<b class="cl-warn">⚠ ${esc(T('Peu de valeurs pour {n} classes : prends-en moins, sinon la carte exagère les écarts.', {n}))}</b>`); return o.join(' '); }
     const kiosk = () => typeof document !== 'undefined' && !!document.body && (document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || !!root.LCNDA_GUEST);
     function panel(c) {
         const {L, sec, esc: e, spec} = c; if (ext.modeSimple?.isOpen?.() || !L || !['source', 'points'].includes(L.type)) return ''; const fc = c.dataOf(L.id); if (!fc?.features?.length) return '';
@@ -275,8 +277,8 @@
             if (isNum) { const vals = valuesOf(fc.features, S0.valueBy), n = clamp(num(S0.classes, 5), 2, 9), txt = String(S0.breaks || '').trim(), typed = txt ? txt.split(/[;\s]+/).map(x => Number(x.replace(',', '.'))).filter(Number.isFinite).sort((x, y) => x - y) : [], m = S0.classMethod || 'quantiles';
                 const br = typed.length ? typed : classesOf(vals, n, m) || ext.carteLibreOutils?.classesOf?.(vals, n, m) || [];
                 b += `<fieldset class="cst-opts"><legend>${e(T('Découpage des classes'))}</legend>${opts('cst-method', 'classMethod', METHODS, typed.length ? '' : m)}</fieldset>
-                    ${row('Classes', `<input type="range" min="2" max="9" step="1" value="${n}" data-cst-k="classes" data-num="1" aria-label="${e(T('Classes'))}"${dis}><output>${n}</output>`)}${histHtml(vals, br, ro)}
-                    <p class="cl-mini">${advice(vals, n)}${typed.length ? ` <button type="button" class="cl-link" data-cst-cmd="auto"${dis}>${e(T('Revenir au calcul automatique'))}</button>` : ` ${e(T('Glisse une limite (ou ← →) pour la placer toi-même.'))}`}</p>`; }
+                    ${row('Classes', `<input type="range" min="2" max="9" step="1" value="${n}" data-cst-k="classes" data-num="1" aria-label="${e(T('Classes'))}"${dis}><output>${n}</output>`)}${histHtml(vals, br, ro, fmtOf(S0.valueBy))}
+                    <p class="cl-mini">${advice(vals, n, fmtOf(S0.valueBy))}${typed.length ? ` <button type="button" class="cl-link" data-cst-cmd="auto"${dis}>${e(T('Revenir au calcul automatique'))}</button>` : ` ${e(T('Glisse une limite (ou ← →) pour la placer toi-même.'))}`}</p>`; }
             if (polys) b += `<div class="cl-row">${chk('hatch', 'Hachures au lieu des couleurs (noir et blanc)', S0.hatch)}</div>`;
             if (polys && N.length) { b += `<div class="cl-row">${chk('dots.on', 'Densité de points', S0.dots?.on)}</div>`; if (S0.dots?.on) b += row('Compter', sel('dots.field', N, S0.dots.field, '— choisir —')) + row('1 point =', nb('dots.per', S0.dots.per, T('auto'), {min: 0, l: '1 point ='}) + colr('dots.color', S0.dots.color || spec.theme?.acc, 'Couleur')) + row('Taille', nb('dots.size', S0.dots.size, '1.3', {min: .4, max: 6, step: .1, l: 'Taille'})) + `<p class="cl-mini">${e(T('Les points sont semés au hasard dans chaque zone : ils disent combien, pas où exactement.'))}</p>`; }
             if (N.length > 1) { b += `<div class="cl-row">${chk('bi.on', 'Deux variables à la fois', S0.bi?.on)}</div>`; if (S0.bi?.on) b += row('Première', sel('bi.a', N, S0.bi.a, '— choisir —')) + row('Seconde', sel('bi.b', N, S0.bi.b, '— choisir —')) + row('Couleurs', sel('bi.pal', [['roseturquoise', 'Rose et turquoise'], ['orangebleu', 'Orange et bleu']], S0.bi.pal || 'roseturquoise')); }

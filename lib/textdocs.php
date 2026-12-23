@@ -41,20 +41,22 @@ function textdocs_schema(PDO $pdo): void
 /** Retire d'un HTML ce qui pourrait s'exécuter : balises de script et d'objets, attributs on…, liens javascript:/data: hors images. */
 function textdoc_defuse(string $html): string
 {
+    require_once __DIR__ . '/html_attributs.php';
+    $html = preg_replace('/[\x00-\x08\x0B\x0E-\x1F]+/', '', $html) ?? '';
     $html = preg_replace('#<\s*(script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select|svg|math|template|noscript|frame|frameset|applet)\b[^>]*>.*?<\s*/\s*\1\s*>#is', '', $html) ?? '';
-    $html = preg_replace('#<\s*/?\s*(script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select|svg|math|template|noscript|frame|frameset|applet)\b[^>]*>#is', '', $html) ?? '';
+    $html = preg_replace('#<\s*/?\s*(script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select|svg|math|template|noscript|frame|frameset|applet)\b[^>]*(?:>|\z)#is', '', $html) ?? '';
     $html = preg_replace('#\s(on[a-z]+|formaction|srcdoc|xlink:href)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html) ?? '';
     // liens et sources : seulement http(s), mailto, # et media/… ; une image peut être en data:image (png, jpeg, gif, webp)
-    $html = preg_replace_callback('#\s(href|src)\s*=\s*("([^"]*)"|\'([^\']*)\')#i', static function ($m) {
-        $v = html_entity_decode($m[3] !== '' ? $m[3] : ($m[4] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $url = static function (string $name, string $v): bool {
         $v = trim(preg_replace('/[\x00-\x20]+/', '', $v) ?? '');
-        $ok = strtolower($m[1]) === 'src'
+        return $name === 'src'
             ? (bool) preg_match('#^(media/[A-Za-z0-9._%\-]{1,240}|data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+)$#', $v)
             : (bool) preg_match('#^(https?://|mailto:|\#)#i', $v);
-        return $ok ? $m[0] : '';
-    }, $html) ?? '';
+    };
+    $html = preg_replace_callback('#\s(href|src)\s*=\s*("([^"]*)"|\'([^\']*)\')#i', static fn($m) => $url(strtolower($m[1]), html_entity_decode($m[3] !== '' ? $m[3] : ($m[4] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ? $m[0] : '', $html) ?? '';
     $html = preg_replace('#(java|vb)script\s*:#i', '', $html) ?? '';
-    return $html;
+    // puis chaque balise relue comme un navigateur la lit (lib/html_attributs.php) : c'est ce passage qui décide
+    return html_filter_attributes($html, static fn(string $n, string $v): bool => !str_starts_with($n, 'on') && !in_array($n, ['formaction', 'srcdoc', 'xlink:href'], true) && (!in_array($n, ['href', 'src'], true) || $url($n, $v)));
 }
 
 /** Le texte d'un HTML, sans balises (pour compter les mots, l'aperçu) */

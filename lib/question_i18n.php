@@ -1056,6 +1056,30 @@ function qi_name_base(string $w, string $lang, array $nameWords): ?string
 }
 
 /**
+ * « 100 years ago », « vor 100 Jahren », « hace 100 años » : l'année, dite dans la même langue (« in 1926 »). Sans cela, « vor 100 Jahren »
+ * serait lu « avant 100 ans ». Dans l'expression : 1 = plus de, 2 = moins de, 3 = environ, 4 = le nombre ; puis avant, après, vers, en, fin, cent.
+ */
+const QI_AGO = [
+    'en' => ['(?:(more than|over|at least) |(less than|under) |(about|around|roughly|some|nearly|almost) )?(\d{1,4}|(?:a |one |two |three )?\p{L}{3,12}) years? ago', 'before ', 'after ', 'around ', 'in ', '', 'hundred'],
+    'es' => ['hace (?:(más de|al menos) |(menos de) |(unos|cerca de|aproximadamente|casi) )?(\d{1,4}|\p{L}{2,16}) años?', 'antes de ', 'después de ', 'hacia ', 'en ', '', 'cien'],
+    'de' => ['vor (?:(mehr als|über|mindestens) |(weniger als) |(etwa|ungefähr|rund|circa|ca\.?|fast|gut) )?(\d{1,4}|\p{L}{2,20}) Jahr(?:en)?', 'vor ', 'nach ', 'um ', '', '', 'hundert'],
+    'it' => ['(?:(più di|oltre|almeno) |(meno di) |(circa|quasi) )?(\d{1,4}|\p{L}{2,16}) ann[oi] fa', 'prima del ', 'dopo il ', 'verso il ', 'nel ', '', 'cento'],
+    'pt' => ['há (?:(mais de) |(menos de) |(cerca de|quase|uns) )?(\d{1,4}|\p{L}{2,16}) anos?(?: atrás)?', 'antes de ', 'depois de ', 'por volta de ', 'em ', '', 'cem'],
+    'pl' => ['(?:(ponad|więcej niż) |(mniej niż) |(około|prawie) )?(\d{1,4}|\p{L}{2,16}) lata? temu', 'przed ', 'po ', 'około ', 'w ', ' roku', 'sto'],
+    'nl' => ['(?:(meer dan|ruim) |(minder dan) |(ongeveer|bijna|zo\'n) )?(\d{1,4}|\p{L}{2,20}) jaar geleden', 'voor ', 'na ', 'rond ', 'in ', '', 'honderd'],
+];
+function qi_ago(string $q, string $lang): string
+{
+    if (!isset(QI_AGO[$lang])) { return $q; }
+    [$re, $before, $after, $about, $in, $end, $hundred] = QI_AGO[$lang];
+    return (string) preg_replace_callback('/(?<![\p{L}])' . $re . '(?![\p{L}])/iu', static function (array $m) use ($lang, $before, $after, $about, $in, $end, $hundred): string {
+        $w = qi_fold($m[4]); $w = (string) preg_replace('/^(?:a|one) /', '', $w); // « a hundred years ago »
+        $n = ctype_digit($w) ? (int) $w : ($w === $hundred ? 100 : (int) (qi_numbers($lang)[$w] ?? 0)); $y = (int) date('Y') - $n;
+        return $n < 1 || $y < 1 ? $m[0] : ($m[1] !== '' ? $before : ($m[2] !== '' ? $after : ($m[3] !== '' ? $about : $in))) . $y . $end;
+    }, $q);
+}
+
+/**
  * La question récrite en français : ['lang' => langue lue ('fr' = rien n'a changé), 'text' => la question en français,
  * 'map' => [mots français => mots de la question], 'original' => la question telle qu'écrite].
  */
@@ -1080,6 +1104,7 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
         $q = (string) preg_replace('/(?<![\p{L}])(trent|quarant|cinquant|sessant|settant|ottant|novant)\'(?=\p{L})/iu', '$1a ', $q);
         $q = (string) preg_replace('/(?<![\p{L}])(l|dell|all|nell|sull|dall|quest|un|c|qual|com|cos|dov|quand)\'(?=\p{L})/iu', '$1 ', $q);
     }
+    $q = qi_ago($q, $lang); // « 100 years ago », « vor 100 Jahren » : l'année
     // une langue ajoutée : l'ordre des mots remis comme en français (« Petrus Mazauds barn » → « barn av Petrus Mazaud »)
     if (isset($pack['prepare'])) {
         $isName = static fn(string $w): bool => isset($nameWords[qi_fold($w)]) || qi_name_base($w, $lang, $nameWords) !== null;
@@ -1366,6 +1391,7 @@ function qi_person_facts(PDO $pdo, array $p, array $marr, array $all, string $t,
     if (preg_match('/\bage\b/', $t) && preg_match('/\b(mariage|marie|mariee)\b/', $tk) && $marr && $marr[0]['my'] && $p['by']) {
         return $ans(['âge au mariage', $n], i18n_t('{name} avait {age} à son mariage ({y}).', ['name' => $n, 'age' => qm_years((float) qm_age($p['bd'], $p['by'], $marr[0]['md'], $marr[0]['my'])), 'y' => $marr[0]['my']]));
     }
+    if (preg_match('/\bage\b/', $t) && preg_match('/\ben (?:l an )?(1\d{3}|20\d{2})\b/', $tk, $m) && $p['by'] && (int) $m[1] > $p['by'] && (!$p['dy'] || (int) $m[1] < $p['dy'])) { return $ans([$n], $n . ' — ' . i18n_t('{a} ans en {y}', ['a' => (int) $m[1] - $p['by'], 'y' => $m[1]]) . '.'); } // « quel âge avait Louis en 1940 ? »
     if (preg_match('/\b(age|vecu|combien de temps)\b/', $t) && $bad) { return $ans(['âge au décès', $n], $bad); }
     if (preg_match('/\b(age|vecu|combien de temps)\b/', $t) && $p['by'] && $p['dy']) { return $ans(['âge au décès', $n], i18n_t('{name} est mort(e) à {age}.', ['name' => $n, 'age' => qm_years((float) qm_age($p['bd'], $p['by'], $p['dd'], $p['dy']))])); }
     $kind = preg_match('/\b(mort|morte|decede|decedee|deces)\b/', $tk) ? 'd' : (preg_match('/\b(marie|mariee|mariage)\b/', $tk) ? 'm' : 'b');

@@ -78,21 +78,24 @@ function sa_dir_ok(string $dir): bool
 function sa_targets(bool $all): array
 {
     $reg = genealogies_registry();
-    $make = static function (string $id, string $name): ?array {
+    $make = static function (string $id, string $name, bool $first = false): ?array {
         $data = $id === '' ? SHARED_DATA_DIR : genealogy_dir($id);
         $key = is_file($data . '/active_database.txt') ? trim((string) @file_get_contents($data . '/active_database.txt')) : '';
         $rel = preg_match('#^data/(bases/)?[A-Za-z0-9._ -]+\.(sqlite|db)$#i', $key) ? substr($key, 5) : 'genealogy.sqlite';
         $db = $id === GENEALOGY_ID ? DB_PATH : $data . '/' . $rel;
-        if (!is_file($db)) { return null; }
-        return ['id' => $id, 'name' => $name, 'db' => $db, 'data' => $data, 'media' => $id === '' ? SHARED_MEDIA_DIR : genealogy_dir($id) . '/media'];
+        if ($first) { // une base de test est ouverte (« Base active ») : la première base de cette généalogie est copiée aussi
+            if (basename($db) === 'genealogy.sqlite' && dirname($db) === $data) { return null; }
+            $rel = 'genealogy.sqlite'; $db = $data . '/' . $rel;
+        }
+        if (!is_file($db) || !filesize($db)) { return null; }
+        return ['id' => $id, 'name' => $name, 'base' => $id === GENEALOGY_ID && !$first ? substr(active_database_key(), 5) : $rel, 'other' => $first, 'db' => $db, 'data' => $data, 'media' => $id === '' ? SHARED_MEDIA_DIR : genealogy_dir($id) . '/media'];
     };
     $names = ['' => $reg['main_name']];
     foreach ($reg['list'] as $g) { if (empty($g['example'])) { $names[$g['id']] = $g['name']; } }
     $out = [];
     foreach ($names as $id => $name) {
         if (!$all && $id !== GENEALOGY_ID) { continue; }
-        $t = $make((string) $id, (string) $name);
-        if ($t) { $out[] = $t; }
+        foreach ([false, true] as $first) { $t = $make((string) $id, (string) $name, $first); if ($t) { $out[] = $t; } }
     }
     return $out;
 }
@@ -146,7 +149,7 @@ function sa_copies(string $folder): array
         $n = basename($f);
         $kind = preg_match('/-(auto|fermeture|manual)\.db$/', $n, $m) ? $m[1] : (str_contains($n, '-migration-') ? 'migration' : (str_contains($n, '-avant-') ? 'avant' : 'autre'));
         $out[] = ['name' => $n, 'size' => (int) @filesize($f), 'time' => date('c', (int) @filemtime($f)), 'mtime' => (int) @filemtime($f), 'kind' => $kind,
-            'integrity' => (string) ($idx[$n]['integrity'] ?? ''), 'persons' => isset($idx[$n]['persons']) ? (int) $idx[$n]['persons'] : null];
+            'integrity' => (string) ($idx[$n]['integrity'] ?? ''), 'persons' => isset($idx[$n]['persons']) ? (int) $idx[$n]['persons'] : null, 'base' => (string) ($idx[$n]['base'] ?? '')];
     }
     usort($out, static fn($a, $b) => $b['mtime'] <=> $a['mtime'] ?: strcmp($b['name'], $a['name']));
     return $out;
@@ -172,20 +175,77 @@ function sa_verify(string $file): array
 function sa_mirror_media(string $from, string $to): array
 {
     if (!is_dir($from)) { return [0, []]; }
-    $n = 0; $failed = [];
-    $base = rtrim(str_replace('\\', '/', $from), '/') . '/';
+    $base = rtrim(str_replace('\\', '/', $from), '/') . '/'; $files = [];
     $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($from, FilesystemIterator::SKIP_DOTS));
     foreach ($it as $info) {
         if (!$info->isFile()) { continue; }
         $rel = substr(str_replace('\\', '/', $info->getPathname()), strlen($base));
         if ($rel === '' || preg_match('#(^|/)\.#', $rel) || str_ends_with($rel, '.part')) { continue; }
-        $dest = $to . '/' . $rel;
-        if (is_file($dest) && (int) filesize($dest) === $info->getSize() && (int) filemtime($dest) >= $info->getMTime()) { continue; }
+        $files[$rel] = $info->getPathname();
+    }
+    return sa_mirror_files($files, $to);
+}
+
+/** Des fichiers (nom ⇒ chemin) recopiés dans un dossier : seulement les nouveaux ou les changés, d'abord sous un nom provisoire. */
+function sa_mirror_files(array $files, string $to): array
+{
+    $n = 0; $failed = [];
+    foreach ($files as $rel => $path) {
+        $rel = (string) $rel; $dest = $to . '/' . $rel; $time = (int) @filemtime($path);
+        if (is_file($dest) && (int) filesize($dest) === (int) @filesize($path) && (int) filemtime($dest) >= $time) { continue; }
         if (!is_dir(dirname($dest)) && !@mkdir(dirname($dest), 0775, true)) { $failed[] = $rel; continue; }
         $part = $dest . '.' . bin2hex(random_bytes(3)) . '.part';
-        if (@copy($info->getPathname(), $part) && @rename($part, $dest)) { @touch($dest, $info->getMTime()); $n++; } else { @unlink($part); $failed[] = $rel; }
+        if (@copy($path, $part) && @rename($part, $dest)) { @touch($dest, $time); $n++; } else { @unlink($part); $failed[] = $rel; }
     }
     return [$n, $failed];
+}
+
+/**
+ * 🧾 Le registre des devis et factures du cabinet est commun à toutes les généalogies, dans son propre fichier (lib/successoral_factures.php) : copié à côté
+ * de leurs copies quand il a changé ; les N dernières de cet ordinateur gardées. Vrai si une copie a été faite.
+ */
+function sa_register_copy(string $folder, int $keep): bool
+{
+    $db = SHARED_DATA_DIR . '/factures-cabinet.sqlite';
+    if (!is_file($db) || !filesize($db)) { return false; }
+    if (!is_dir($folder) && !@mkdir($folder, 0775, true) && !is_dir($folder)) { throw new RuntimeException('impossible de créer ' . $folder); }
+    $src = new PDO('sqlite:' . $db, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $src->exec('PRAGMA busy_timeout = 30000');
+    if (!(int) $src->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='succ_invoices'")->fetchColumn() || !(int) $src->query('SELECT count(*) FROM succ_invoices')->fetchColumn()) { return false; }
+    $me = function_exists('sd_machine') ? sd_machine()['key'] : 'ici';
+    $mine = array_values(array_filter(@scandir($folder, SCANDIR_SORT_DESCENDING) ?: [], static fn($n) => (bool) preg_match('/^factures-cabinet-' . preg_quote($me, '/') . '-\d{8}-\d{6}\.db$/', $n)));
+    $part = $folder . '/.factures-cabinet-' . bin2hex(random_bytes(4)) . '.part';
+    sa_vacuum_into($src, $part); $src = null;
+    if ($mine && @hash_file('sha256', $folder . '/' . $mine[0]) === hash_file('sha256', $part)) { @unlink($part); return false; } // rien n'a changé
+    $name = 'factures-cabinet-' . $me . '-' . date('Ymd-His') . '.db';
+    if (!@rename($part, $folder . '/' . $name)) { @unlink($part); throw new RuntimeException('impossible de nommer la copie'); }
+    foreach (array_slice($mine, max(1, $keep - 1)) as $old) { if ($old !== $name) { @unlink($folder . '/' . $old); } }
+    return true;
+}
+
+/** 🔐 Une de mes généalogies est-elle protégée par un mot de passe ? (rien de commun à toutes ne sort alors en clair) */
+function sa_any_locked(): bool
+{
+    if (!function_exists('glock_locked_at')) { return false; }
+    foreach (sa_targets(true) as $t) { if (glock_locked_at($t['data'], $t['db'])) { return true; } }
+    return false;
+}
+
+/** 🧾 Une copie rouverte sur un ordinateur qui n'a encore aucune facture : le registre rangé à côté d'elle est remis (jamais par-dessus un registre commencé). */
+function sa_register_back(string $folder): bool
+{
+    $db = SHARED_DATA_DIR . '/factures-cabinet.sqlite';
+    $all = array_values(array_filter(@scandir($folder) ?: [], static fn($n) => (bool) preg_match('/^factures-cabinet-[A-Za-z0-9]+-\d{8}-\d{6}\.db$/', $n)));
+    if (!$all) { return false; }
+    usort($all, static fn($a, $b) => strcmp(substr($b, -18), substr($a, -18))); // la plus récente, de quelque ordinateur qu'elle vienne
+    $rows = static function (string $f): int { $c = new PDO('sqlite:' . $f, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]); $c->exec('PRAGMA busy_timeout = 5000'); return (int) $c->query('SELECT count(*) FROM succ_invoices')->fetchColumn(); };
+    try { if (is_file($db) && filesize($db) && $rows($db) > 0) { return false; } } catch (Throwable) { return false; }
+    $new = $db . '.' . bin2hex(random_bytes(3)) . '.part';
+    try {
+        if (!@copy($folder . '/' . $all[0], $new) || $rows($new) < 1) { @unlink($new); return false; }
+        foreach (['-wal', '-shm'] as $x) { @unlink($db . $x); }
+        return @rename($new, $db);
+    } catch (Throwable) { @unlink($new); return false; }
 }
 
 /** Restes d'une copie ou d'une restauration coupée net (ordinateur éteint, clé retirée) : fichiers cachés à moitié écrits, retirés au bout d'un jour. */
@@ -226,17 +286,23 @@ function sa_copy_one(array $t, string $folder, string $kind, int $keep, bool $me
     if (!@rename($part, $folder . '/' . $name)) { @unlink($part); throw new RuntimeException('impossible de nommer la copie'); }
     $idx = sa_index_read($folder);
     $me = function_exists('sd_machine') ? sd_machine()['key'] : '';
-    $idx[$name] = ['integrity' => 'ok', 'checked_at' => date('c'), 'persons' => $check['persons'], 'genealogy' => $t['name'], 'kind' => $kind, 'machine' => $me];
+    $idx[$name] = ['integrity' => 'ok', 'checked_at' => date('c'), 'persons' => $check['persons'], 'genealogy' => $t['name'], 'base' => $t['base'], 'kind' => $kind, 'machine' => $me];
     $deleted = [];
     // les N dernières : les copies faites à la main d'un côté, les automatiques (et à la fermeture) de l'autre, pour qu'une copie faite exprès ne soit
-    // pas poussée dehors par les automatiques ; jamais celles d'un autre ordinateur qui range les siennes dans le même dossier (Dropbox, NAS…)
+    // pas poussée dehors par les automatiques ; jamais celles d'un autre ordinateur qui range les siennes dans le même dossier (Dropbox, NAS…),
+    // ni celles d'une autre base (une base de test ne chasse pas les copies de la vraie)
     $ours = array_values(array_filter(sa_copies($folder), static fn($c) => in_array($c['kind'], SA_KINDS, true) && ($c['kind'] === 'manual') === ($kind === 'manual')
-        && in_array((string) ($idx[$c['name']]['machine'] ?? $me), ['', $me], true)));
+        && in_array((string) ($idx[$c['name']]['machine'] ?? $me), ['', $me], true) && (string) ($idx[$c['name']]['base'] ?? 'genealogy.sqlite') === $t['base']));
     foreach (array_slice($ours, $keep) as $old) {
         if (@unlink($folder . '/' . $old['name'])) { $deleted[] = $old['name']; unset($idx[$old['name']]); }
     }
     foreach (array_keys($idx) as $n) { if (!is_file($folder . '/' . $n)) { unset($idx[$n]); } }
     [$copied, $failed] = $media ? sa_mirror_media($t['media'], $folder . '/media') : [0, []];
+    if ($media && function_exists('backup_side_files')) { // photos encore à trier, objets 3D des maisons (lib/backup.php)
+        $src = new PDO('sqlite:' . $folder . '/' . $name, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        [$n2, $f2] = sa_mirror_files(backup_side_files($src, $t['data']), $folder . '/annexes'); $src = null;
+        $copied += $n2; $failed = array_merge($failed, $f2);
+    }
     if (!$failed && $sig !== '') { $idx[$name]['sig'] = $sig; } // l'état de la base que ce dossier possède (rien n'a changé = pas de nouvelle copie) ; pas s'il manque des médias
     try { sa_write_json($folder . '/' . SA_INDEX, $idx); } catch (Throwable $_) {}
     return ['genealogy' => $t['name'], 'id' => $t['id'], 'file' => $name, 'size' => (int) @filesize($folder . '/' . $name), 'persons' => $check['persons'], 'integrity' => 'ok', 'deleted' => $deleted, 'media_copied' => $copied] + ($failed ? ['media_failed' => count($failed), 'media_failed_names' => array_slice($failed, 0, 5)] : []);
@@ -289,9 +355,9 @@ function sa_run(string $kind, bool $force = false): array
             // protégée (chiffrée) est faite à son ouverture avec le mot de passe (sa_protected_copy)
             if ($dir['custom'] && function_exists('glock_locked_at') && glock_locked_at($t['data'], $t['db'])) { $locked[] = $t['name']; continue; }
             $sig = sa_sig($t['db']);
-            $key = $t['id'] === '' ? 'main' : $t['id'];
+            $key = ($t['id'] === '' ? 'main' : $t['id']) . ($t['base'] === 'genealogy.sqlite' ? '' : '|' . $t['base']);
             $folder = sa_folder($s, $t['id'], $t['data']);
-            if (!$force && $kind !== 'manual' && ($state['sig'][$key] ?? '') === $sig && sa_folder_has($folder, $sig)) { $skipped[] = $t['name']; continue; }
+            if (((!$force && $kind !== 'manual') || $t['other']) && ($state['sig'][$key] ?? '') === $sig && sa_folder_has($folder, $sig)) { $skipped[] = $t['name']; continue; }
             try {
                 $done[] = $one = sa_copy_one($t, $folder, $kind, $s['keep'], $s['media'], $sig);
                 $state['sig'][$key] = $sig;
@@ -301,6 +367,11 @@ function sa_run(string $kind, bool $force = false): array
             } catch (Throwable $e) {
                 $errors[] = $t['name'] . ' : ' . $e->getMessage();
             }
+        }
+        // 🧾 le registre des factures nomme des clients de toutes les généalogies : pas de copie en clair dehors si l'une d'elles est protégée
+        if (!$dir['custom'] || !sa_any_locked()) {
+            try { sa_register_copy(sa_folder($s, '', SHARED_DATA_DIR), $s['keep']); }
+            catch (Throwable $e) { $errors[] = i18n_t('🧾 Registre des factures') . ' : ' . $e->getMessage(); }
         }
         if ($done || $skipped) {
             $state['last'] = ['time' => time(), 'kind' => $kind, 'ok' => !$errors, 'files' => $done, 'skipped' => $skipped, 'dir' => $dir['dir'], 'errors' => $errors];
@@ -401,7 +472,7 @@ function sa_status(): array
         'last_error' => $state['last_error'] ?? null, 'missing' => !$dir['ok'] && !empty($dir['missing']), 'dir_error' => $dir['ok'] ? null : $dir['error'],
         'folder' => $folder ?: $dir['dir'], 'custom' => $dir['custom'], 'cloud' => $exp !== '' && function_exists('offsite_is_cloud') && offsite_is_cloud($exp),
         'same_disk' => $dir['ok'] && $dir['custom'] && function_exists('offsite_same_disk') && offsite_same_disk($dir['dir']) && !(function_exists('offsite_is_cloud') && offsite_is_cloud($exp)),
-        'copies' => $folder !== '' ? array_slice(sa_copies($folder), 0, 60) : [], 'genealogies' => count(sa_targets(true)),
+        'copies' => $folder !== '' ? array_slice(sa_copies($folder), 0, 60) : [], 'genealogies' => count(array_unique(array_column(sa_targets(true), 'id'))),
         'next' => sa_next($s, $state), 'suggestions' => function_exists('offsite_suggestions') ? offsite_suggestions() : [],
         'sealed' => sa_sealed(), // 🔒 combien d'éléments chiffrés avec la clé de cet ordinateur (ils ne se relisent qu'ici)
         // 🔐 protégée par un mot de passe : dans un dossier choisi, seulement la copie chiffrée faite à l'ouverture
@@ -441,7 +512,7 @@ function sa_restore(array $data): never
         if (!@copy($file, $incoming)) { throw new RuntimeException('Impossible de lire la copie.'); }
         $check = sa_verify($incoming);
         if (!$check['ok']) { throw new RuntimeException('Cette copie est abîmée (contrôle d’intégrité : ' . $check['integrity'] . ') : choisis-en une autre.'); }
-        validate_restore_database($incoming); // tables de l'app, version, déclencheurs retirés
+        $valid = validate_restore_database($incoming); // tables de l'app, version, déclencheurs retirés
         // la base actuelle d'abord, en lieu sûr
         $safeDir = DATA_DIR . '/backups';
         if (!is_dir($safeDir) && !@mkdir($safeDir, 0775, true)) { throw new RuntimeException('Impossible de créer le dossier des sauvegardes.'); }
@@ -476,11 +547,14 @@ function sa_restore(array $data): never
         if (is_file($incoming)) { @unlink($incoming); }
         json_response(['error' => $e->getMessage()], 422);
     }
+    // des photos de cette copie effacées depuis, mais gardées à côté d'elle : remises (jamais par-dessus un fichier présent)
+    $written = []; [$back] = backup_files_beside(dirname($file), $written, $valid['media_files']);
+    sa_register_back($dir['ok'] ? sa_folder($s, '', SHARED_DATA_DIR) : dirname($file)); // 🧾 seulement si aucune facture n'est là
     $pdo = db(); // mode WAL remis, structure mise à jour si la copie est plus ancienne
     mark_restored_base_started($pdo);
     if (!empty($before['locked']) && function_exists('glock_keep_after_restore')) { glock_keep_after_restore($pdo, $before); } // 🔐 jamais « ouverte » par une restauration
     log_change($pdo, 'meta', 0, 'update', '🗓 Base remise comme dans la copie « ' . $name . ' » (la base d’avant est gardée : ' . $safety . ')');
-    json_response(['ok' => true, 'restored' => $name, 'safety' => $safety, 'persons' => $check['persons']]);
+    json_response(['ok' => true, 'restored' => $name, 'safety' => $safety, 'persons' => $check['persons'], 'media_back' => $back]);
 }
 
 /** La base de travail est-elle abîmée ? (demandé par la page seulement quand elle n'a pas pu lire la généalogie : le contrôle lit tout le fichier) */

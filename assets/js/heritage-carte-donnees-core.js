@@ -119,7 +119,7 @@
     const usedNames = (sql, names) => { const s = String(sql).toLowerCase(); return names.filter(n => s.includes(n.name.toLowerCase())).map(n => n.id); };
     const asGeom = v => { if (typeof v !== 'string' || v[0] !== '{') return null; try { const g = JSON.parse(v); return /^(Multi)?(Point|LineString|Polygon)$/.test(g?.type) && Array.isArray(g.coordinates) ? {type: g.type, coordinates: g.coordinates} : null; } catch (_) { return null; } };
     function rowsToFC(cols, rows) {
-        const names = []; cols.forEach(c => { let n = String(c || T('colonne')).slice(0, 60), b = n, k = 2; if (BAD.test(n)) n = b = '_' + n; while (names.includes(n)) n = `${b}_${k++}`; names.push(n); });
+        const names = []; cols.forEach(c => { let n = String(c || T('sans nom')).slice(0, 60), b = n, k = 2; if (BAD.test(n)) n = b = '_' + n; while (names.includes(n)) n = `${b}_${k++}`; names.push(n); });
         const cand = cols.map((c, i) => [i, /^(geom|geometry|the_geom)$/i.test(c) ? 1 : 0]).sort((a, b) => b[1] - a[1] || b[0] - a[0]).map(x => x[0]), gi = cand.find(i => rows.slice(0, 50).some(r => asGeom(r[i])));
         const xi = gi == null ? cols.findIndex(c => /^(lon|lng|longitude|x)$/i.test(c)) : -1, yi = gi == null ? cols.findIndex(c => /^(lat|latitude|y)$/i.test(c)) : -1, kind = gi != null ? 'geom' : xi >= 0 && yi >= 0 ? 'lonlat' : '';
         const F = []; if (kind) for (const r of rows) {

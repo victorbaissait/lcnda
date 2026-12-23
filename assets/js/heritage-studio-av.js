@@ -868,7 +868,7 @@
             const mainI = P.tracks.findIndex(tr => tr.kind === 'main');
             const drawV2 = it => {
                 const e = els.get(it.c.id); if (!dimsOf(e?.el).vw) return; const c = it.c, local = tt - c.at, len = clen(c);
-                let a = (c.opacity ?? 100) / 100; if (c.fade !== false) { if (local < 0.5) a *= local / 0.5; if (len - local < 0.5) a *= (len - local) / 0.5; }
+                let a = (c.opacity ?? 100) / 100; if (c.fade !== false) { if (local < 0.5 && c.fade !== 'out') a *= local / 0.5; if (len - local < 0.5 && c.fade !== 'in') a *= (len - local) / 0.5; } // 'in' / 'out' : un morceau coupé en deux garde le fondu à son vrai bout
                 drawClip(e.el, c, it.local, Math.max(0, a), false);
                 if (oldClean(c.old) && !filmOld) { const b = v2Box(c, dimsOf(e.el).vw, dimsOf(e.el).vh, W, H); oldFilm(oldClean(c.old), tt, {alpha: Math.max(0, Math.min(1, a)), clip: x => x.rect(b.x, b.y, b.w, b.h)}); }
             };
@@ -917,25 +917,25 @@
         let startTok = 0;
         const api = {
             get t() { return t; }, get playing() { return playing; }, ctx, stream: dest?.stream,
-            async seek(tt) { t = Math.max(0, Math.min(montageEnd(P), tt)); const was = playing; if (was) api.pause(); sync(t, true); await ready(); await seeked(); paint(t); onTime?.(t); if (was) api.play(); },
+            async seek(tt) { t = Math.max(0, Math.min(montageEnd(P), tt)); const was = playing; if (was) api.pause(); sync(t, true); await ready(); await seeked(); await ext.montageProEdit?.restoreReady?.(P, t); paint(t); onTime?.(t); if (was) api.play(); }, // 🎞️ l'image restaurée de cet instant, décodée
             get starting() { return !!startTok; },
             async play() {
                 if (playing || startTok) return; const tok = startTok = Date.now();
                 if (ctx.state === 'suspended') { if (out === 'record') await ctx.resume(); else ctx.resume().catch(() => {}); } // à l'aperçu, sans attendre : le son suit dès que le navigateur l'a rouvert
                 if (t >= montageEnd(P) - 0.05) t = 0;
-                const ids = sync(t, true); await ready(ids); await seeked(ids);
+                const ids = sync(t, true); await ready(ids); await seeked(ids); await ext.montageProEdit?.restoreReady?.(P, t);
                 if (startTok !== tok) return; startTok = 0; // ⏸ pendant le démarrage
                 playing = true; t0 = t; p0 = performance.now(); sync(t); raf = requestAnimationFrame(loop);
             },
             pause() { startTok = 0; playing = false; cancelAnimationFrame(raf); els.forEach(e => { if (!e.img) e.el.pause(); }); },
             redraw() { paint(t); },
             /** 🖼️ l'image exacte du moment tt (export d'images, export rapide : chaque vidéo calée à l'image près) */
-            async renderAt(tt) { if (playing) api.pause(); t = Math.max(0, Math.min(montageEnd(P), tt)); sync(t, true, 0.001); await ready(); await seeked(); paint(t); },
+            async renderAt(tt) { if (playing) api.pause(); t = Math.max(0, Math.min(montageEnd(P), tt)); sync(t, true, 0.001); await ready(); await seeked(); await ext.montageProEdit?.restoreReady?.(P, t); paint(t); },
             /** 📢 le niveau de sortie (volume standard à l'export) : k fois le volume du film, avec un limiteur à −1 dB */
             setLevel(k) { outGain.gain.value = (fx.mute ? 0 : fx.volume) * k; if (k <= 1 || !dest) return; const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1; outGain.disconnect(); outGain.connect(lim).connect(dest); },
             decorate: null,
             videoSize(id) { const d = dimsOf(els.get(id)?.el); return d.vw ? d : null; },
-            async refresh() { sync(t); await ready(); paint(t); },
+            async refresh() { sync(t); await ready(); await ext.montageProEdit?.restoreReady?.(P, t); paint(t); },
             destroy() { api.pause(); els.forEach(e => { e.el.removeAttribute('src'); if (!e.img) { try { e.el.load(); } catch (_) {} } }); els.clear(); if (out === 'record') ctx.close(); else { try { master.disconnect(); outGain.disconnect(); } catch (_) {} } },
         };
         return api;
@@ -1212,6 +1212,7 @@
         const selected = () => { const f = all().find(([tr, c]) => sel && tr === sel.track && c.id === sel.id); return f ? f[1] : null; };
         // frise : une ligne par piste
         function drawTl(pane = true) {
+            ext.montagePro?.follow?.(P); // 📦 un groupe de plusieurs pistes garde ses places (heritage-montage-pro.js)
             const L = layoutV1(P), T = montageEnd(P), W = Math.max(600, T * pxs + 160);
             const kfMarks = c => { const ts = [...new Set(Object.values(c.kf || {}).flat().map(k => Math.round(k.t * 100) / 100))]; return ts.map(t => `<i class="h-mt-kfm" style="left:${(t - (c.from || 0)) / spd(c) * pxs}px" title="${i18n('Image clé {time}', {time: fmt(t - (c.from || 0))})}"></i>`).join(''); };
             const block = (tr, c, at, len, label, cls = '') => `<button type="button" class="h-mt-clip ${cls} ${isImg(c) ? 'is-img' : ''} ${sel && sel.track === tr && sel.id === c.id ? 'is-sel' : ''}" style="left:${OFF + at * pxs}px;width:${Math.max(6, len * pxs)}px" data-mt-clip="${tr}:${c.id}" data-i18n-off title="${esc(label)} · ${fmt(at)} → ${fmt(at + len)}">${isImg(c) ? '🖼️ ' : ''}${esc(label)}${kfMarks(c)}${tr === 'audio' ? beatMarks(c) : ''}${envMarks(tr, c, len)}${ext.montagePro?.tlClip(tr, c, len, pxs, P) || ''}</button>`; // 📶 la forme du son (heritage-montage-pro.js)

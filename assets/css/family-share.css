@@ -82,3 +82,11 @@ a { color: var(--fs-blue); }
 .fs-cm-bar{border-width:2px;border-radius:0}.fs-cm{border-top:1px solid #b9c2cf;padding-top:8px}.fs-cm-t{flex:1 1 100%;font-size:14px}
 .fs-lightbox .fs-cm-box:empty{display:none}.fs-lightbox .fs-cm-box{background:#fff;color:#111;padding:4px 10px;margin-top:8px;max-width:640px;text-align:left}
 @media (prefers-color-scheme: dark){.fs-lightbox .fs-cm-box{background:#1a1e26;color:#eee}}
+/* 📖 🕯 récits et souvenirs : une colonne de lecture, un 💬 assez grand pour le doigt à côté de chaque passage */
+.fs-tx{max-width:760px;width:100%;margin:0 auto;overflow-wrap:anywhere}.fs-tx h2{font-family:Georgia,"Times New Roman",serif;font-size:1.4rem}
+.fs-tx-p{margin:0 0 .8rem;line-height:1.65;min-width:0}
+.fs-tx-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;align-items:start;margin-bottom:.5rem}.fs-tx-row .fs-tx-p{margin:0 0 .3rem}
+.fs-tx-b{width:44px;height:44px;border:1px solid var(--fs-line);border-radius:10px;background:var(--fs-bg);color:inherit;font-size:1.1rem;cursor:pointer}
+.fs-tx-b[aria-expanded="true"]{border-color:var(--fs-blue)}.fs-tx-b:focus-visible{outline:2px solid var(--fs-blue);outline-offset:1px}
+.fs-tx-row .fs-rv-c{grid-column:1 / -1;width:100%}.fs-tx-i{font-size:1.4rem;flex:none}.fs-plink>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width: 640px){.fs-tx{padding:.9rem .8rem}.is-reading .fs-top{position:static}}

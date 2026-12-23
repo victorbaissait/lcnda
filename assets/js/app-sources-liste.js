@@ -288,7 +288,7 @@
         function editNote(r) {
             ext.openDialog?.({eyebrow: T('NOTE'), title: T('Modifier la note'), wide: true, body: `<div class="form-grid one-column"><label>${esc(T('Titre'))}<input name="title" maxlength="500" value="${esc(r.title)}"></label><label>${esc(T('Texte'))}<textarea name="body" rows="12" required>${esc(r.body ?? '')}</textarea></label></div>`,
                 onSubmit: async f => { const v = Object.fromEntries(new FormData(f)), before = {title: r.title, body: r.body};
-                    await A().api('save_note', {}, {method: 'POST', body: {id: r.id, title: v.title, body: v.body}}); await load();
+                    await A().api('save_note', {}, {method: 'POST', body: {id: r.id, title: v.title, body: v.body, _base: JSON.stringify(before)}}); await load(); // changée ailleurs depuis : refus, le texte reste ici
                     A().undoToast?.(T('Note modifiée'), {undo: async () => { await A().api('save_note', {}, {method: 'POST', body: {id: r.id, ...before}}); await load(); }}); }});
         }
         body.addEventListener('click', e => {

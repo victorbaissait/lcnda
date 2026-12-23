@@ -7,6 +7,7 @@ declare(strict_types=1);
  * Cette classe la remplace, avec le même résultat que celle de PHP (tests/test-audit-2.js compare les deux) pour toutes les lettres
  * accentuées, sauf les syllabes coréennes et les idéogrammes « de compatibilité », rendus tels quels.
  * Chargée par lib/text.php, seulement quand la classe de PHP n'existe pas.
+ * Table : données d'Unicode (© Unicode, Inc., licence Unicode).
  */
 if (!class_exists('Normalizer', false)) {
 final class Normalizer

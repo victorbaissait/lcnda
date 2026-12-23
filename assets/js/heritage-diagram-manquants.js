@@ -478,6 +478,9 @@
     const critView = (D, pane) => { const ids = pane?._critIds; if (!ids) return D; pane._critUsed = true;
         return {...D, people: (D.people || []).filter(p => ids.has(Number(p.id))), couples: (D.couples || []).filter(([a, b]) => ids.has(Number(a)) || ids.has(Number(b)))}; };
     const loadBase = async () => (base ||= A().api('anim_people').then(d => ({...d, byId: new Map((d.people || []).map(p => [p.id, p]))})).catch(e => { base = null; throw e; }));
+    /** un nom écrit dans un tableau part avec le diagramme (export, site, envoi) : jamais celui d'un vivant ni d'une fiche confidentielle → p => bool */
+    const namedOf = async () => { let h = null; try { const r = await A().api('diagram_lot17', {what: 'hidden', share: '1'}); h = new Set([...(r?.living || []), ...(r?.private || [])].map(Number)); } catch (_) { /* pas de réponse : on juge aux dates */ }
+        const lim = new Date().getFullYear() - 100; return p => (h ? !h.has(Number(p.id)) : Number.isFinite(p.dy) || (Number.isFinite(p.by) && p.by < lim)); };
     const ROMAN = n => [['M', 1000], ['CM', 900], ['D', 500], ['CD', 400], ['C', 100], ['XC', 90], ['L', 50], ['XL', 40], ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]].reduce((s, [r, v]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
     const century = y => (Number.isFinite(y) ? i18n('{c}e siècle', {c: ROMAN(Math.floor((y - 1) / 100) + 1)}) : '');
     const placeName = (D, id) => (id && D.places[id] ? D.places[id][0] : '');
@@ -491,10 +494,10 @@
     const sel = (k, opts, def = '') => `<select data-dgm="${k}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(def) ? 'selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select>`;
     const val = (pane, k) => pane.querySelector(`[data-dgm="${k}"]`)?.value || '';
     const appBox = (title, intro, inner) => `<div class="h-dg-app dmo-app"><h4>${esc(i18n(title))}</h4><p class="muted">${esc(i18n(intro))}</p>${inner}<label>${esc(i18n('Au plus'))} <input type="number" data-dgm="top" value="12" min="2" max="60"></label><button type="button" class="button small" data-dgm-go>${esc(i18n('Prendre dans ma base'))}</button><p class="muted" data-dgm-msg aria-live="polite"></p></div>`;
-    const bind = run => (pane, io) => {
+    const bind = (run, names = false) => (pane, io) => {
         const btn = pane.querySelector('[data-dgm-go]'), msg = pane.querySelector('[data-dgm-msg]'); if (!btn) return;
         btn.addEventListener('click', async () => { btn.disabled = true; if (msg) msg.textContent = i18n('Lecture de ta généalogie…');
-            try { if (pane._critReady) await pane._critReady; const D = critView(await loadBase(), pane); const s = io.spec(); const t = run(D, pane, s); io.apply(s); A().toast?.(t || i18n('Données prises dans ta base.')); if (msg?.isConnected) msg.textContent = ''; } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
+            try { if (pane._critReady) await pane._critReady; const D0 = critView(await loadBase(), pane), named = names ? await namedOf() : null, D = named ? {...D0, people: (D0.people || []).filter(named)} : D0, left = D0.people.length - D.people.length; const s = io.spec(); const t = run(D, pane, s) + (left ? ' ' + i18n('Personnes vivantes ou confidentielles : laissées de côté.') : ''); io.apply(s); A().toast?.(t || i18n('Données prises dans ta base.')); if (msg?.isConnected) msg.textContent = ''; } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
     };
     const topN = (pane, d = 12) => clamp(Math.round(n0(val(pane, 'top')) || d), 2, 60);
     const people = D => (D.people || []);
@@ -511,11 +514,11 @@
         uncertain: {html: () => appBox('⏳ Les dates approchées de ma base', 'Les naissances et décès écrits « vers », « avant », « après », « entre » (et les dates sûres, si tu veux).', `<label>${esc(i18n('Montrer'))}${sel('what', [['fuzzy', 'Seulement les dates approchées'], ['all', 'Toutes les dates']], 'fuzzy')}</label>`),
             bind: bind((D, pane, s) => { const fz = val(pane, 'what') !== 'all', n = topN(pane, 30), rows = [];
                 people(D).forEach(p => { const nm = [p.f, String(p.l || '').toUpperCase()].filter(Boolean).join(' '); [['bt', 'naissance'], ['dt', 'décès']].forEach(([k, w]) => { const t = p[k]; if (!t) return; const f = fuzzy(t); if (f && (!fz || f.kind !== 'sure')) rows.push({label: `${nm}, ${i18n(w)}`, date: t, end: '', note: ''}); }); });
-                if (!rows.length) throw new Error(i18n('Aucune date approchée dans ta base.')); s.rows = rows.slice(0, n); s.o = {...(s.o || {}), sort: 'date'}; return i18n('{n} dates prises dans ta base.', {n: String(s.rows.length)}); })},
+                if (!rows.length) throw new Error(i18n('Aucune date approchée dans ta base.')); s.rows = rows.slice(0, n); s.o = {...(s.o || {}), sort: 'date'}; return i18n('{n} dates prises dans ta base.', {n: String(s.rows.length)}); }, true)},
         lifespans: {html: () => appBox('📏 Des vies de ma base', 'Une barre par personne, de sa naissance à son décès.', `<label>${esc(i18n('Couleur selon'))}${dimSel('g', 'surname')}</label><label>${esc(i18n('Un seul nom de famille (facultatif)'))}<input data-dgm="sur" maxlength="60"></label>`),
             bind: bind((D, pane, s) => { const g = val(pane, 'g'), sur = val(pane, 'sur').trim().toUpperCase(), n = topN(pane, 40);
                 const list = people(D).filter(p => Number.isFinite(p.by) && (!sur || String(p.l || '').toUpperCase() === sur)).sort((a, b) => a.by - b.by).slice(0, n); if (!list.length) throw new Error(i18n('Aucune personne avec une année de naissance.'));
-                s.rows = list.map(p => ({name: [p.f, String(p.l || '').toUpperCase()].filter(Boolean).join(' '), from: p.by, to: Number.isFinite(p.dy) ? p.dy : '', group: g ? DIMS[g][1](D, p) : ''})); s.o = {...(s.o || {}), sort: 'birth'}; return i18n('{n} vies prises dans ta base.', {n: String(list.length)}); })},
+                s.rows = list.map(p => ({name: [p.f, String(p.l || '').toUpperCase()].filter(Boolean).join(' '), from: p.by, to: Number.isFinite(p.dy) ? p.dy : '', group: g ? DIMS[g][1](D, p) : ''})); s.o = {...(s.o || {}), sort: 'birth'}; return i18n('{n} vies prises dans ta base.', {n: String(list.length)}); }, true)},
         density: {html: () => appBox('〰️ Des âges de ma base', 'Une valeur par personne (âge au décès), une courbe par groupe.', `<label>${esc(i18n('Groupes'))}${dimSel('g', 'century')}</label>`),
             bind: bind((D, pane, s) => { const g = val(pane, 'g'), keep = new Set(topKeys(people(D).map(p => (g ? DIMS[g][1](D, p) : '·')), topN(pane, 4)).map(x => x[0]));
                 const rows = people(D).filter(p => Number.isFinite(p.by) && Number.isFinite(p.dy) && p.dy >= p.by).map(p => ({group: g ? DIMS[g][1](D, p) : i18n('Tous'), value: p.dy - p.by})).filter(r => !g || keep.has(r.group)); if (rows.length < 3) throw new Error(i18n('Pas assez de personnes avec les deux dates.'));
@@ -612,5 +615,5 @@
             sample: sampleTimetable},
     };
     for (const [k, kind] of Object.entries(KINDS)) { if (FROM[k]) kind.fromApp = FROM[k]; if (!R.KINDS[k]) R.KINDS[k] = kind; }
-    ext.diagramManquants = {KINDS: Object.keys(KINDS), fuzzy, kde, DIMS, loadBase, reset: () => { base = null; }};
+    ext.diagramManquants = {KINDS: Object.keys(KINDS), fuzzy, kde, DIMS, loadBase, namedOf, reset: () => { base = null; }};
 })();

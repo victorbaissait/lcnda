@@ -165,10 +165,14 @@
     Object.assign(E, {fft, ifft, hann, stftProcess, spectrogram, spectrogramBg, bandEnergy, dominantFreq});
 
     /* ═════ Analyses ═════ */
-    /** Sonie intégrée (LUFS, BS.1770 : filtre K, blocs de 400 ms, portes absolue et relative) */
+    /**
+     * Sonie intégrée (LUFS, BS.1770 : filtre K, blocs de 400 ms, portes absolue et relative).
+     * Le Q d'un passe-haut Web Audio est en décibels : le Q de 0,5 de la norme s'écrit donc −6 dB ; et le plateau de Web Audio
+     * se règle à son milieu (1500 Hz). Même résultat que le montage (heritage-montage-plus.js).
+     */
     async function lufs(b) {
         if (b.length < b.sampleRate * 0.4) { const r = Math.sqrt(frameRms(b, b.length)[0] ** 2); return -0.691 + 10 * Math.log10(1e-12 + r * r); }
-        const k = await through(b, (oc, s) => { const sh = oc.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 1681; sh.gain.value = 4; const hp = oc.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.5; s.connect(sh).connect(hp); return hp; });
+        const k = await through(b, (oc, s) => { const sh = oc.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 1500; sh.gain.value = 4; const hp = oc.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38.135; hp.Q.value = -6.015; s.connect(sh).connect(hp); return hp; });
         const sr = k.sampleRate, blk = Math.round(sr * 0.4), step = Math.round(blk / 4), cs = chans(k), z = [];
         for (let s = 0; s + blk <= k.length; s += step) { let e = 0; for (const d of cs) { let q = 0; for (let i = s; i < s + blk; i++) q += d[i] * d[i]; e += q / blk; } z.push(e); }
         const L = e => -0.691 + 10 * Math.log10(1e-12 + e);

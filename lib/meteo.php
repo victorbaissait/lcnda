@@ -36,7 +36,7 @@ const METEO_WORLD_SAME_KM = 3.0;
 const METEO_MEASURED_KM = 15.0;
 const METEO_STATION_KM = 40.0;
 const METEO_MAX_ALT = 150.0;
-const METEO_CACHE_VERSION = 5; // à monter quand le calcul change
+const METEO_CACHE_VERSION = 6; // à monter quand le calcul change
 const METEO_HEADER_SIZE = 4096;
 const METEO_PACK_MAX = 16 * 1024 * 1024 * 1024; // un pack fait ≈ 3,5 Go au plus : au-delà, ce n'en est pas un
 /** les pays dont la grille des altitudes est dans le socle (meta.relief_countries) ; la météo, elle, reste FR, BE, CH, LU */
@@ -398,17 +398,19 @@ function meteo_eu_summer(string $date, string $cc): bool
     return $date >= meteo_last_sunday($y, 3) && $date < $end;
 }
 
-/** Heure d'été de l'entre-deux-guerres (France, Belgique, Luxembourg : règles principales) */
-function meteo_old_summer(string $date): bool
+/** Heure d'été de 1916 à 1940 (base IANA des fuseaux) : [soir du changement, à 23 h → l'heure d'été compte dès le lendemain ; jour du retour] */
+function meteo_old_summer(string $date, string $cc = 'FR'): bool
 {
     static $t = [1916 => ['06-14', '10-02'], 1917 => ['03-24', '10-08'], 1918 => ['03-09', '10-07'], 1919 => ['03-01', '10-06'], 1920 => ['02-14', '10-24'],
         1921 => ['03-14', '10-26'], 1922 => ['03-25', '10-08'], 1923 => ['05-26', '10-07'], 1924 => ['03-29', '10-05'], 1925 => ['04-04', '10-04'],
         1926 => ['04-17', '10-03'], 1927 => ['04-09', '10-02'], 1928 => ['04-14', '10-07'], 1929 => ['04-20', '10-06'], 1930 => ['04-12', '10-05'],
         1931 => ['04-18', '10-04'], 1932 => ['04-02', '10-02'], 1933 => ['03-25', '10-08'], 1934 => ['04-07', '10-07'], 1935 => ['03-30', '10-06'],
-        1936 => ['04-18', '10-04'], 1937 => ['04-03', '10-03'], 1938 => ['03-26', '10-02'], 1939 => ['04-15', '11-19'], 1940 => ['02-25', '12-31']];
-    $y = (int) substr($date, 0, 4);
-    if (!isset($t[$y])) { return false; }
-    return $date >= "$y-{$t[$y][0]}" && $date < "$y-{$t[$y][1]}";
+        1936 => ['04-18', '10-04'], 1937 => ['04-03', '10-03'], 1938 => ['03-26', '10-02'], 1939 => ['04-15', '11-19'], 1940 => ['02-24', '12-31']];
+    // Belgique et Luxembourg : l'heure d'été allemande pendant l'occupation (1916-1918), puis leurs propres dates
+    static $own = ['BE' => [1916 => ['04-30', '10-01'], 1917 => ['04-15', '09-17'], 1918 => ['04-14', '09-16'], 1919 => ['03-01', '10-05'], 1923 => ['04-21', '10-07']],
+        'LU' => [1916 => ['05-14', '10-01'], 1917 => ['04-28', '09-17'], 1918 => ['04-14', '09-16'], 1919 => ['03-01', '10-05'], 1923 => ['04-21', '10-07'], 1925 => ['04-05', '10-04']]];
+    $y = (int) substr($date, 0, 4); $r = $own[$cc][$y] ?? $t[$y] ?? null;
+    return $r !== null && $date > "$y-$r[0]" && $date < "$y-$r[1]";
 }
 
 /** Heure allemande pendant les occupations (1940–1944) : décalage en minutes */
@@ -434,10 +436,10 @@ function meteo_offset(string $date, float $lat, float $lon, string $cc, string $
         case 'FR':
             if ($date < '1891-03-15') { return $solar; }
             if ($date < '1911-03-11') { return [9 + 21 / 60, 'heure de Paris']; }
-            if ($date < '1940-06-14') { return meteo_old_summer($date) ? [60, 'heure d’été (UTC+1)'] : [0, 'heure légale (UTC)']; }
+            if ($date < '1940-06-15') { return meteo_old_summer($date) ? [60, 'heure d’été (UTC+1)'] : [0, 'heure légale (UTC)']; }
             if ($date < '1944-08-25') {
                 if ($date >= '1942-11-02' || meteo_occupied_zone($lat, $lon)) { $o = meteo_german_1940($date); return [$o, 'heure allemande (UTC+' . ($o / 60) . ')']; }
-                return [in_array(substr($date, 0, 4), ['1941', '1942'], true) && $date >= substr($date, 0, 4) . '-05-05' && $date < substr($date, 0, 4) . '-10-06' ? 120 : 60, 'heure de la zone libre'];
+                return [($date >= '1941-05-05' && $date < '1941-10-06') || $date >= '1942-03-09' ? 120 : 60, 'heure de la zone libre'];
             }
             if ($date < '1944-10-08') { return [120, 'heure de la Libération (UTC+2)']; }
             if ($date < '1945-04-02') { return [60, 'heure légale (UTC+1)']; }
@@ -447,15 +449,15 @@ function meteo_offset(string $date, float $lat, float $lon, string $cc, string $
             if ($date < '1880-01-01') { return $solar; }
             if ($date < '1892-05-01') { return [17.5, 'heure de Bruxelles']; }
             if ($date < '1914-11-08') { return [0, 'heure légale (UTC)']; }
-            if ($date < '1918-11-11') { return (meteo_old_summer($date) ? [120, 'heure allemande d’été (UTC+2)'] : [60, 'heure allemande (UTC+1)']); }
-            if ($date < '1940-05-20') { return meteo_old_summer($date) ? [60, 'heure d’été (UTC+1)'] : [0, 'heure légale (UTC)']; }
+            if ($date < '1918-11-11') { return (meteo_old_summer($date, 'BE') ? [120, 'heure allemande d’été (UTC+2)'] : [60, 'heure allemande (UTC+1)']); }
+            if ($date < '1940-05-20') { return meteo_old_summer($date, 'BE') ? [60, 'heure d’été (UTC+1)'] : [0, 'heure légale (UTC)']; }
             if ($date < '1944-09-03') { $o = meteo_german_1940(max($date, '1940-06-14')); return [$o, 'heure allemande (UTC+' . ($o / 60) . ')']; }
-            if (($date >= '1945-04-02' && $date < '1945-09-16') || ($date >= '1946-05-19' && $date < '1946-10-07')) { return [120, 'heure d’été (UTC+2)']; }
+            if ($date < '1944-09-17' || ($date >= '1945-04-02' && $date < '1945-09-16') || ($date >= '1946-05-19' && $date < '1946-10-07')) { return [120, 'heure d’été (UTC+2)']; }
             return meteo_eu_summer($date, 'BE') ? [120, 'heure d’été (UTC+2)'] : [60, 'heure légale (UTC+1)'];
         case 'LU':
             if ($date < '1904-06-01') { return $solar; }
-            if ($date < '1918-11-25') { return meteo_old_summer($date) ? [120, 'heure d’été (UTC+2)'] : [60, 'heure légale (UTC+1)']; }
-            if ($date < '1940-05-14') { return meteo_old_summer($date) ? [60, 'heure d’été (UTC+1)'] : [0, 'heure légale (UTC)']; }
+            if ($date < '1918-11-25') { return meteo_old_summer($date, 'LU') ? [120, 'heure d’été (UTC+2)'] : [60, 'heure légale (UTC+1)']; }
+            if ($date < '1940-05-14') { return meteo_old_summer($date, 'LU') ? [60, 'heure d’été (UTC+1)'] : [0, 'heure légale (UTC)']; }
             if ($date < '1944-09-18') { $o = meteo_german_1940(max($date, '1940-06-14')); return [$o, 'heure allemande (UTC+' . ($o / 60) . ')']; }
             if (($date >= '1945-04-02' && $date < '1945-09-16') || ($date >= '1946-05-19' && $date < '1946-10-07')) { return [120, 'heure d’été (UTC+2)']; }
             return meteo_eu_summer($date, 'LU') ? [120, 'heure d’été (UTC+2)'] : [60, 'heure légale (UTC+1)'];

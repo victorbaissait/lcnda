@@ -85,7 +85,7 @@
         },
         personField: (name, value = null) => window.LCNDA_PICKER.pickerField({name, kind: 'person', value}),
         items: (kind, personId = 0) => A().api('tresors', {kind, ...(personId ? {person_id: personId} : {})}).then(r => r.items || []),
-        save: item => T.post('tresor_write', {op: 'save', item}),
+        save: item => (item?.id || !A().once ? T.post('tresor_write', {op: 'save', item}) : A().once('tresor:' + JSON.stringify(item), () => T.post('tresor_write', {op: 'save', item}))), // double clic : le nouvel élément est gardé une seule fois
         remove: async id => { const r = await T.post('tresor_write', {op: 'delete', id}), tok = (r?.result || r)?.undo; return tok ? {undo: () => T.post('tresor_write', {op: 'restore', undo: tok})} : null; }, undo: true,
         /** R7 : supprimer tout de suite, avec « ↶ Annuler » (l'élément revient tel quel, même numéro) ; mem : un souvenir (« m12 ») */
         async removeUndo(id, {mem = false, label = '', msg = '', after = null} = {}) {

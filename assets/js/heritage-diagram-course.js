@@ -30,7 +30,7 @@
     const NF = [0, 1, 2].map(d => new Intl.NumberFormat('fr-FR', {maximumFractionDigits: d}));
     const fmt = (v, d) => NF[clamp(d ?? (Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2), 0, 2)].format(Number(v) || 0);
     /** le nombre qui défile : entier quand les chiffres le sont */
-    const fmtOf = table => { const whole = ['n', 'cumul'].includes(table.calc) && table.series.every(s => s.pts.every(p => Number.isInteger(p[1]))); return v => (whole ? fmt(Math.round(v), 0) : fmt(v, ['pct', 'base100'].includes(table.calc) ? 1 : undefined)); };
+    const whole0 = new WeakMap(), fmtOf = table => { let whole = whole0.get(table); if (whole === undefined) whole0.set(table, whole = ['n', 'cumul'].includes(table.calc) && table.series.every(s => s.pts.every(p => Number.isInteger(p[1])))); return v => (whole ? fmt(Math.round(v), 0) : fmt(v, ['pct', 'base100'].includes(table.calc) ? 1 : undefined)); };
     const yearWord = y => String(Math.floor(y + 1e-6));
     const textW = (s, fs) => R.textW(String(s ?? ''), fs) * 1.04; // les noms sont en gras : un peu plus larges que l'estimation commune
     const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s, fs) + fs * .9 > max) s = s.slice(0, -1); return s.length > 1 ? s.trimEnd() + '…' : ''; }; // « … » est large : presque un cadratin
@@ -342,10 +342,12 @@
         const bits = []; if (spec.kind !== 'bubblemove') { if (table.calc !== 'n') bits.push(i18n(CALC_NOTE[table.calc], {n: String(table.window)})); if (u && u !== '%' && table.calc !== 'per100' && table.calc !== 'base100') { if (!table.split) bits.push(i18n('Unité : {u}.', {u})); } else if (!u && !o.unit && !table.split) bits.push(i18n('Unité : nombre.')); }
         if (table.series.some(s => s.pts.length > 1)) bits.push(i18n({smooth: 'Entre deux dates connues, les valeurs sont calculées.', hold: 'Entre deux dates connues, les valeurs sont calculées ; quand des années manquent, la dernière valeur est gardée.', empty: 'Entre deux dates connues, les valeurs sont calculées ; quand des années manquent, rien n’est montré.'}[table.gap]) + (table.holes && table.gap !== 'empty' ? ' ' + i18n('Le signe ≈ marque les années manquantes.') : ''));
         if (bits.length) out.push({k: 'note', text: bits.join(' ')});
-        const more = table.series.length - table.top; if (more > 0 && spec.kind !== 'coursering' && !table.split) out.push({k: 'note', text: i18n('{n} noms en tout ; les {k} premiers sont montrés.', {n: fmt(table.series.length, 0), k: String(table.top)})});
+        // le vrai nombre de noms : une donnée très fournie n'en garde que les plus grands (meta.names dit combien elle en avait)
+        const by = new Map(), names = table.ranked || table.series; names.forEach(s => by.set(s.src, (by.get(s.src) || 0) + 1)); const had = s => num(s.meta.names) || 0, all = table.cfg.merge ? Math.max(names.length, ...table.sources.map(had)) : names.length + table.sources.reduce((t, s) => t + (by.has(s.id) ? Math.max(0, had(s) - by.get(s.id)) : 0), 0);
+        if (all > table.top && spec.kind !== 'coursering' && !table.split) out.push({k: 'note', text: i18n('{n} noms en tout ; les {k} premiers sont montrés.', {n: fmt(all, 0), k: String(table.top)})});
         if (table.splitMore) out.push({k: 'note', text: i18n('Quatre dessins au plus sur une image : {n} autres données ne sont pas montrées.', {n: String(table.splitMore)})});
         if (table.noPop?.length) out.push({k: 'warn', text: i18n('Pas de population pour : {list}. Choisis-la dans « Partir des données ».', {list: table.noPop.slice(0, 4).join(', ')})});
-        const src = [...new Set(table.sources.map(s => str(s.meta.source || s.source, 160) || s.label).filter(Boolean))]; if (src.length && !o.source) out.push({k: 'src', text: i18n('Source : {s}', {s: src.slice(0, 8).join(' ; ')})});
+        const src = [...new Set(table.sources.map(s => str(s.meta.source || s.source, 160) || s.label).filter(Boolean))]; if (src.length && !o.source) out.push({k: 'src', text: i18n('Source : {s}', {s: src.slice(0, 8).join(' ; ') + (src.length > 8 ? ' ; ' + i18n('et {n} autres', {n: String(src.length - 8)}) : '')})}); // beaucoup de données : les huit premières sources et le nombre des autres ; la liste entière est dans « Partir des données »
         return out;
     }
     function render(spec, W, fs) {

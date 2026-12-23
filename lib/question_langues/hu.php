@@ -129,7 +129,7 @@ return (static function (): array {
         'est' => 'van', 'sont' => 'vannak', 'était' => 'volt', 'étaient' => 'voltak', 'aurait' => 'lenne volna',
         'et' => 'valamint', 'ou' => 'vagy', 'pas' => 'nem nincs nincsenek', 'jamais' => 'soha sosem sohasem', 'aucun' => 'egyetlen', 'mais' => 'viszont', 'sauf' => 'kiveve', 'sans' => 'nelkul',
         'avant' => 'elott', 'après' => 'utan', 'vers' => 'korul', 'depuis' => 'ota', 'pendant' => 'alatt idejen soran zzpendant', 'pour' => 'szamara reszere',
-        '⟨IN⟩' => 'zzin', 'de' => 'zzde', 'les' => 'zzles', 'avec' => 'zzavec egyutt', 'est-ce que' => 'zzestce', 'mon lien avec' => 'zzmonlien', 'lien entre' => 'zzlien', 'prénommés' => 'zzprenom', 'mort pour la France' => 'zzmpf',
+        'entre' => 'zzentre', '⟨IN⟩' => 'zzin', 'de' => 'zzde', 'les' => 'zzles', 'avec' => 'zzavec egyutt', 'est-ce que' => 'zzestce', 'mon lien avec' => 'zzmonlien', 'lien entre' => 'zzlien', 'prénommés' => 'zzprenom', 'mort pour la France' => 'zzmpf',
         'moi' => 'velem hozzam tolem', 'tous' => 'osszes minden mindenki valamennyi',
         'femmes' => 'nok noket nonek noknek nokrol nokbol nokkel asszonyok asszony asszonyokrol holgyek holgyekrol', 'hommes' => 'ferfiak ferfi ferfiakat ferfiakrol', 'personnes' => 'szemelyek szemely szemelyt szemelyeket emberek ember embert embereket',
         'morts' => 'halottak halott', 'né' => 'szuletett szulettek szuletettek szuletik szulottek szuletesu szuletesuek', 'baptisé' => 'megkeresztelt megkereszteltek megkeresztelve kereszteltek keresztelt',
@@ -156,7 +156,7 @@ return (static function (): array {
         . ' elte eltek atelte ateltek megelte megeltek megerte haboru haborut haboruban haboruk vilaghaboru vilaghaborut vilaghaboruban forradalom forradalmat csaszarsag spanyolnatha spanyolnathat harcban fronton csataban harcolt harcoltak hosi elesett elesettek elestek aldozatai halottai napoleoni'
         . ' nelkul nelkuli nelkuliek nincsen ismeretlen ismeretlenek ismertek hianyzik hianyoznak hianyzo gyermektelen gyermektelenek gyerektelen gyerektelenek hajadon hajadonok notlen notlenek egyedulallo egyedulallok ujra ujrahazasodott ujrahazasodtak ketszer haromszor tobbszor masodszor eletben elok elnek lennenek'
         . ' legalabb legfeljebb pontosan kevesebb tobb tobbet honapban evszakban szuloktol iratok okmanyok okiratok dokumentumok anyakonyvek anyakonyvi kivonatok keressem keressek kereshetek kutassak meselj beszelj mondj mutasd mutass sorold tudsz tudunk paronkent hazasparonkent parra csaladonkent csaladra jut jutott'
-        . ' csecsemokent csecsemokorban csecsemokorukban gyermekkent gyerekkent gyermekkorban gyerekkorban fiatalon legkorabban legregebben kivul ukszulok ukszulei ukszuleim ukapa ukapam ukapja ukanya ukanyam ukanyja uknagyszulei uknagyszuleim uknagyapam uknagyanyam forras forrasok akik akiknek hivnak hivtak hivjak masodik masodfoku elsofoku pekek acsok papok';
+        . ' legkesobb csaladtagok kozos datumhiba datumhibak csecsemokent csecsemokorban csecsemokorukban gyermekkent gyerekkent gyermekkorban gyerekkorban fiatalon legkorabban legregebben kivul ukszulok ukszulei ukszuleim ukapa ukapam ukapja ukanya ukanyam ukanyja uknagyszulei uknagyszuleim uknagyapam uknagyanyam forras forrasok akik akiknek hivnak hivtak hivjak masodik masodfoku elsofoku pekek acsok papok';
     $spoken = array_flip(explode(' ', $markers)); $spoken += array_flip(explode(' ', implode(' ', $words)));
 
     /* ═════ les tournures, des plus précises aux plus courtes (« a », « az », l'article, partout facultatif) ═════ */
@@ -166,12 +166,15 @@ return (static function (): array {
         $front = '(?:a )?(?:haboruban|harcban|fronton|harcteren|csataban|csatateren)'; $young = '(?:a )?legfiatalabb(?:an|on|kent| koraban| korban)?'; $late = '(?:a )?(?:legkesobb(?:en)?|legidosebb(?:en|on|kent| koraban| korban))';
         $child = '(?:gyermek|gyerek)'; $age = '(?:atlageletkor|atlagos eletkor|atlagos kor)(?:a|uk)?'; $forms = static fn(string $s): string => '(?:' . str_replace(' ', '|', $s) . ')';
         $R = [
+            // les dates qui se contredisent : « ellentmondó dátumok », « Kik haltak meg a születésük előtt? »
+            ['(?:ellentmondo|ellentmondasos|kovetkezetlen|lehetetlen|hibas|teves|rossz|valoszinutlen) (?:datum(?:ok|u|uak)?|eletkor(?:ok)?)|(?:datum(?:ok)?beli |datum)(?:ellentmondas|hiba|hibak)(?:ok)?|(?:hibak|ellentmondasok) a datumokban', 'dates incohérentes'],
+            ["{$died} (?:a |az )?(?:sajat )?szuletes(?:e|uk) elott|(?:a |az )?(?:sajat )?szuletes(?:e|uk) elott {$who}{$died}", 'mort avant sa naissance'], ["{$wed} (?:meg |ossze )?(?:a |az )?(?:sajat )?szuletes(?:e|uk) elott|(?:a |az )?(?:sajat )?szuletes(?:e|uk) elott {$who}{$wed}", 'marié avant sa naissance'],
             // « Hol születtek a legtöbben? », « Melyik ősöm született a legkorábban? », avant « a legtöbben »
             ['(?:hol|(?:melyik|mely) (?:varosban|faluban|helyen|helysegben|telepulesen|kozsegben)) (?:szuletett|szulettek) (?:a )?legtobb(?:en| ember| szemely| gyermek| gyerek)?', 'les lieux de naissance les plus fréquents'], ['(?:hol|(?:melyik|mely) (?:varosban|faluban|helyen|helysegben|telepulesen|kozsegben)) (?:(?:halt|haltak) meg|(?:hunyt|hunytak) el) (?:a )?legtobb(?:en| ember| szemely)?', 'les lieux de décès les plus fréquents'],
             ['(?:melyik|mely|ki|kik) (?:volt |voltak )?(?:az )?(?:os|osom|oseim|felmeno|felmenom|felmenoim|elodom) (?:szuletett|szulettek|elt|eltek) (?:a )?(?:legkorabban|legregebben|legelobb|legeloszor|elsokent)', "quel est l'ancêtre le plus ancien"],
             ['mikor(?= (?:haltak|halt|hunytak|szulettek|szuletett|hazasodtak|kotottek|volt|voltak) (?:meg |el |ossze )?(?:a )?legtobb)', 'en quel mois'], // « Mikor haltak meg a legtöbben? »
             [$who . '(?:szuletett |szulettek )?(?:ugyanazon (?:a )?napon|ugyanaznap|egyazon napon|ugyanakkor)(?: szuletett| szulettek| szuletettek)?,? (?:mint|amikor|amelyiken|ahogy) en(?: szulettem| is)?', 'qui est né le même jour que moi'],
-            [$who . '(?:szuletett |szulettek )?(?:velem (?:egy|azonos|ugyanazon a) napon|(?:egy|azonos) napon velem|a szuletesnapomon)(?: szuletett| szulettek| szuletettek)?|(?:kivel|kinek) van (?:velem )?(?:egy|azonos|ugyanazon a) napon (?:a )?szuletesnap(?:om|ja)', 'qui est né le même jour que moi'],
+            [$who . '(?:szuletett |szulettek )?(?:velem (?:egy|azonos|ugyanazon a) napon|(?:egy|azonos) napon velem|(?:a |az en )?szuletesnapomon)(?: szuletett| szulettek| szuletettek)?|(?:kivel|kinek) van (?:velem )?(?:egy|azonos|ugyanazon a) napon (?:a )?szuletesnap(?:om|ja)', 'qui est né le même jour que moi'],
             [$who . '(?:szuletett |szulettek )?zzavec ((?:\x{E000}. ?)+)(?<= )(?:egy|azonos|ugyanazon a|ugyanazon) napon(?: szuletett| szulettek| szuletettek)?', 'qui est né le même jour que $1'],
             ['hany eves(?:ek)? (?:lenne|volna|lennenek)|milyen idos lenne|mennyi idos lenne', 'quel âge aurait'], ['mennyi ideig elt(?:ek)?|meddig elt(?:ek)?|hany evet elt(?:ek)?', 'combien de temps a vécu'],
             // les moyennes, avant « hány évesen » et « a házasságkötéskor »
@@ -214,6 +217,7 @@ return (static function (): array {
             ["(?:ismert )?(?:foglalkozas|szakma|mesterseg) nelkul(?:i|iek)?|(?:{$hasNo}|(?:akiknek|akinek) nem volt (?:ismert )?)(?:foglalkozas|szakma|mesterseg)(?:uk|a|aja|ajuk)|ismeretlen foglalkozasu(?:ak)?", 'sans profession'],
             ["{$child}(?:ek)? nelkul(?:i|iek)?|{$child}telen(?:ek|ul)?|(?:(?:akiknek|akinek|kinek|kiknek) )?(?:nem volt|nem voltak|nem szuletett|nincs|nincsenek|sosem volt|soha nem volt) {$child}(?:uk|e|eik|ei|ek)?", 'sans enfant'],
             ['hajadon(?:ok)?', 'femmes jamais mariées'], ['notlen(?:ek)?', 'hommes jamais mariés'],
+            ["{$who}nem {$wed}(?: meg| ossze)? zzin(?= \x{E000})", 'pas mariés à'], // « nem Lille-ben házasodtak » : ailleurs, et non jamais
             [$who . "(?:soha |sosem |sohasem )(?:nem )?(?:voltak hazasok|volt hazas|{$wed})(?: meg| ossze)?|{$who}nem {$wed}(?: meg)?(?: soha)?|{$who}nem (?:voltak hazasok|volt hazas)|nem hazas(?:ok)?|egyedulallo(?:k|ak)?|soha meg nem hazasodott(?:ak)?", 'jamais mariés'],
             ["ujrahazasod(?:ott|tak|ottak|ok)|ujra {$wed}(?: meg)?|ujra meg(?:hazasodott|hazasodtak|nosult|nosultak)|(?:ketszer|tobbszor|masodszor|haromszor)(?: is)? (?:{$wed}|meghazasodott|megnosult|meghazasodtak|voltak hazasok|volt hazas)(?: meg)?|{$wed} (?:meg )?(?:ketszer|tobbszor|masodszor|haromszor|ujra)(?: is)?|tobb hazassagot kotott(?:ek)?", 'remariés'],
             [$Y . $in . ' ' . $who . '(?:elt|eltek|elo|elok|eletben (?:volt|voltak|levok|levo))|' . $who . '(?:(?:volt|voltak) eletben|elt|eltek|elo|elok) ' . $Y . $in, 'vivants en $1'],
@@ -262,9 +266,31 @@ return (static function (): array {
         // « ükszüleim », « ükapám » : la génération que le moteur ne connaît pas, dite comme en français « les parents de mes arrière-grands-parents » (la réponse dit alors ce qui a été cherché)
         $q = (string) preg_replace_callback('/(?<!\p{L})[üu]k(?:nagy)?(sz[üu]l|ap|any)(\p{L}*)/iu', static fn($m) => ['dédszülők ', 'dédszüleinek a ', 'dédszüleim '][preg_match('/(?:m|nk)(?:[ae]t)?$/iu', $m[2]) ? 2 : (int) preg_match('/(?:j[aeáé]|i|ik|juk)t?$/iu', $m[2])]
             . ['szul' => 'szülei', 'ap' => 'apja', 'any' => 'anyja'][qi_fold($m[1])], $q);
+        // « legkésőbb 1800-ban » : avant 1801 ; « legkorábban 1800-ban » : après 1799
+        $q = (string) preg_replace_callback('/(?<!\p{L})legk(?:[eé]s[oöő]bb|or[aá]bban) (\d{4})(?:-[bi]\p{L}+)?(?![\p{L}\d])/iu', static fn($m) => preg_match('/^legke/', qi_fold($m[0])) ? ($m[1] + 1) . ' előtt' : ($m[1] - 1) . ' után', $q);
         // « Kinek van ma születésnapja? », « ma született » : le jour et le mois d'aujourd'hui ; « külföldön » : hors de France
         $today = date('j') . ' ' . explode(' ', $months)[(int) date('n') - 1]; $was = '(sz[üu]let(?:ett|tek|ettek))';
         $q = (string) preg_replace(['/(?<!\p{L})(?:ma )?(?:kinek|kiknek|akinek|akiknek) (?:van|lesz|volt) (?:ma )?(?:a )?sz[üu]let[ée]snap\p{L}*(?: ma)?(?!\p{L}| )/iu', "/(?<!\\p{L})(?:ma|a mai napon) {$was}(?!\\p{L})/iu", "/(?<!\\p{L}){$was} (?:ma|a mai napon)(?!\\p{L})/iu", '/(?<!\p{L})k[üu]lf[öo]ld[öo]n(?!\p{L})/iu'], ["születettek {$today}", "\$1 {$today}", "\$1 {$today}", 'Franciaországon kívül'], $q);
+        // « 100 évvel ezelőtt », « több mint kétszáz évvel ezelőtt », « 100 éve született » : l'année ; « az 1914-18-as háború » : la première guerre mondiale
+        $q = (string) preg_replace_callback('/(?<![\p{L}\d-])(?:(t[öo]bb,? mint|legal[áa]bb) |(kevesebb,? mint) |(k[öo]r[üu]lbel[üu]l|kb\.?|nagyj[áa]b[óo]l|majdnem|[úu]gy|k[öo]zel) )?(\d{1,4}|\p{L}{2,12}) (?:(?:[ée]vvel|esztend[őo]vel) ezel[őo]tt|[ée]ve(?= (?:sz[üu]let|halt |h[áa]zas)|[?.!]*$))(?!\p{L})/iu', static function ($m) use ($numbers): string {
+            $n = ctype_digit($m[4]) ? (int) $m[4] : (int) ((['egy' => 1, 'szazotven' => 150, 'masfelszaz' => 150, 'ketszaz' => 200, 'haromszaz' => 300, 'negyszaz' => 400, 'otszaz' => 500] + $numbers)[qi_fold($m[4])] ?? 0); $y = (int) date('Y') - $n;
+            return $n < 1 || $y < 1 ? $m[0] : ($m[1] !== '' ? "{$y} előtt" : ($m[2] !== '' ? "{$y} után" : ($m[3] !== '' ? "{$y} körül" : "{$y}-ban")));
+        }, $q);
+        $q = (string) preg_replace(['/(?<![\p{L}\d])1914 ?[-–] ?(?:19)?18(?:-?[aá]s)? (?=h[áa]bor[úu])/iu', '/(?<![\p{L}\d])1939 ?[-–] ?(?:19)?45(?:-?[öo]s)? (?=h[áa]bor[úu])/iu'], ['első világ', 'második világ'], $q);
+        // « 1960. március 12. előtt », « … után », « … óta », « … és … között », « 1900. január 1-től 1950. december 31-ig » : la limite se dit avant la date, comme en français
+        $D = '(\d{4}\.? ?(?:' . $acc(str_replace(' ', '|', $months)) . ')\p{L}*(?: \d{1,2}(?!\d)\.?)?|\d{4}(?:\. ?|-)\d{1,2}(?:\. ?|-)\d{1,2}(?!\d)\.?)'; $end = '(?:-\p{L}+)?';
+        $read = static function (string $d, bool $next = false) use ($months): string { // « 12 március 1960 », « március 1960 » ; $next : le lendemain (« -ig » : ce jour compris)
+            if (preg_match('/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/', $d, $m)) { [$y, $mo, $j] = [(int) $m[1], (int) $m[2], (int) $m[3]]; }
+            else { $mo = 0; foreach (explode(' ', $months) as $i => $w) { if (str_contains(qi_fold($d), $w)) { $mo = $i + 1; } } $y = (int) $d; $j = preg_match('/\p{L} (\d{1,2})/u', $d, $m) ? (int) $m[1] : 0; }
+            if ($next && checkdate($mo, max(1, $j), $y)) { [$y, $mo, $j] = array_map('intval', explode('-', date('Y-n-j', (int) gmmktime(12, 0, 0, $j ? $mo : $mo + 1, $j ? $j + 1 : 1, $y)))); }
+            $w = explode(' ', $months)[$mo - 1] ?? ''; return $w === '' ? $d : ($j ? "{$j} " : '') . "{$w} {$y}";
+        };
+        $q = (string) preg_replace_callback("/(?<![\\d-])(?:az? )?{$D}{$end} (?:[ée]s|meg) (?:az? )?{$D}{$end} k[öo]z[öo]tt(?:i(?:ek)?)?(?!\\p{L})/iu", static fn($m) => 'zzentre ' . $read($m[1]) . ' és ' . $read($m[2]), $q);
+        $q = (string) preg_replace_callback("/(?<![\\d-])(?:az? )?{$D}(?:-?(?:j?[eé]t[őo]l|t[óoőö]l|t[őo]l))(?: kezdve)?,? (?:eg[ée]szen )?(?:az? )?{$D}(?:-?(?:j?[eé]ig|ig))(?!\\p{L})/iu", static fn($m) => 'zzentre ' . $read($m[1]) . ' és ' . $read($m[2]), $q);
+        $q = (string) preg_replace_callback("/(?<![\\d-])(?:az? )?{$D}(?:{$end} (el[őo]tt|ut[áa]n|[óo]ta|k[öo]vet[őo]en|megel[őo]z[őo]en)(?:i(?:ek)?)?|-?(?:j?[eé])?(ig|t[őoóö]l)(?: kezdve)?)(?!\\p{L})/iu", static function ($m) use ($read): string {
+            $w = qi_fold($m[2] !== '' ? $m[2] : $m[3]); $w = ['utan' => 'után', 'kovetoen' => 'után', 'ota' => 'óta', 'tol' => 'óta'][$w] ?? 'előtt';
+            return "{$w} " . $read($m[1], $m[2] === '' && $w === 'előtt');
+        }, $q);
         // les dates : « 1990. június 5-én » → « 5 június 1990 », « december 25-én » → « 25 december », « 1990 júniusában » → « zzin június 1990 »
         $mo = '(' . $acc(str_replace(' ', '|', $months)) . ')'; $day = '(\d{1,2})(?:-\p{L}+|\.)?(?![\d\p{L}])';
         $q = (string) preg_replace('/(?<!\d)(\d{4})(?:\. ?|-)(\d{1,2})(?:\. ?|-)(\d{1,2})(?!\d)\.?(?:-\p{L}+)?/u', '$3/$2/$1', $q);
@@ -366,7 +392,7 @@ return (static function (): array {
                 if ($s > 0) { $C[] = ['w' => implode(' ', array_column(array_slice($run, 0, $s), 'w')), 'c' => '', 'n' => $s] + $run[0]; $run = array_slice($run, $s); }
             }
             $x = ['w' => implode(' ', array_column($run, 'w')), 'c' => $c, 'n' => count($run)] + $run[0]; $next = ($T[$i + 1]['b'] ?? '') === ' ' ? $T[$i + 1]['f'] : '';
-            if ($c === '' && $x['n'] < 3 && preg_match('/^(?:csalad(?:ban|bol|nak|ot|rol|okban)?|(?:csalad|vezetek)nevu(?:ek|t|eket)?)$/', $next)) { $x['c'] = 'zzles'; $i++; } // « a Durand család »
+            if ($c === '' && $x['n'] < 3 && preg_match('/^(?:csalad(?:ban|bol|nak|ot|rol|okban|tag(?:ok|jai|okat|jait))?|(?:csalad|vezetek)nevu(?:ek|t|eket)?)$/', $next)) { $x['c'] = 'zzles'; $i++; } // « a Durand család »
             elseif ($x['n'] === 1 && (($c === '' && preg_match('/^(?:kereszt|uto)?nevu(?:ek|t|eket)?$/', $next)) || ($c === 'zzde' && preg_match('/^(?:hiv|nevez)/', $next)))) { $x['c'] = 'zzprenom'; $i++; } // « Jean nevűek », « akiket Jeannak hívnak »
             elseif ($c === '' && preg_match('/^(?:(?:megye|varos|falu|kozseg|regio|tartomany|telepules|kornyek|videk|kerulet|jaras)(?:a|e|ja|je)?(?:ban|ben|bol|on|en|n|i|iek)|mellett|mellol|kozeleben)$/', $next)) { $x['c'] = 'zzin'; $i++; } // « Nord megyében », « Lille mellett »
             $C[] = $x;
@@ -374,8 +400,8 @@ return (static function (): array {
 
         // ── « Milyen rokonságban állok Paul Mazauddal? » : mon lien avec ; « Milyen rokonságban áll X és Y? » : lien entre
         $people = array_values(array_filter($C, static fn($x) => $x['t'] === 'N' && !in_array($x['c'], ['zzin', 'zzles', 'zzprenom'], true))); $said = implode(' ', array_column($T, 'f'));
-        if ($people && preg_match('/\b(?:rokon\p{L}*|kapcsolat\p{L}*|kapcsolodi?\p{L}*|viszony\p{L}*|kim|mim|kije)\b/u', $said) && !preg_match('/\b(?:hany|hanyan)\b/', $said)) {
-            if (count($people) === 1 && preg_match('/\b(?:allok|vagyok|vagyunk|allunk|rokonom|kapcsolatom|kapcsolodom|koztem|velem|nekem|hozzam|en|viszonyom|kim|mim)\b/', $said)) { return "zzmonlien {$people[0]['w']} ?"; }
+        if ($people && preg_match('/\b(?:rokon\p{L}*|kapcsolat\p{L}*|kapcsolodi?\p{L}*|viszony\p{L}*|kim|mim|kije|kozos (?:os\p{L}*|felmeno\p{L}*))\b/u', $said) && !preg_match('/\b(?:hany|hanyan)\b/', $said)) {
+            if (count($people) === 1 && preg_match('/\b(?:allok|vagyok|vagyunk|allunk|rokonom|kapcsolatom|kapcsolodom|koztem|velem|nekem|hozzam|en|viszonyom|kim|mim|osunk|oseink|felmenonk|felmenoink)\b/', $said)) { return "zzmonlien {$people[0]['w']} ?"; }
             if (count($people) === 1 && $people[0]['n'] > 3) { // « Jean Durand Paul Mazauddal » : les deux derniers mots (et « Le » de « Paul Le Gall ») sont la seconde personne
                 $w = explode(' ', $people[0]['w']); $s = count($w) - 1; while ($s > 1 && preg_match($part, qi_fold($w[$s - 1]))) { $s--; }
                 $people = [['w' => implode(' ', array_slice($w, 0, $s - 1))], ['w' => implode(' ', array_slice($w, $s - 1))]];
@@ -453,6 +479,11 @@ return (static function (): array {
         ],
         'name_ends' => ['qq'], // les vraies fins sont retirées par `prepare`, qui en a besoin pour l'ordre des mots ; « qq » : voir $exact
         'exonyms' => $places, 'prepare' => $prepare,
+        // la dernière main sur la réponse : « az 1850-es években » mais « az 1860-as években », « a 2000-es években » ; « pas né à Lille », dont le verbe reste en français : « a születés helye nem Lille »
+        'polish' => static function (string $s): string {
+            $s = preg_replace_callback('/(?<!\p{L})(a)z (\d{4})-as (?=évek)/iu', static fn($m) => $m[1] . ($m[2][0] === '1' ? 'z' : '') . " {$m[2]}-" . ((int) $m[2] % 1000 === 0 || in_array($m[2][2], ['1', '4', '5', '7', '9'], true) ? 'es ' : 'as '), $s) ?? $s;
+            return preg_replace_callback('/^nem „(n|m|d|b)([aéeo]?)\p{L}*” itt: (.+)$/u', static fn($m) => 'a ' . ($m[1] === 'n' ? 'születés' : ($m[1] === 'b' ? 'keresztelés' : ($m[1] . $m[2] === 'ma' ? 'házasságkötés' : 'halálozás'))) . " helye nem {$m[3]}", $s) ?? $s;
+        },
         'detect' => ['/(?<=\p{L})-(?:ban|ben|b[oó]l|b[oőö]l|nak|nek|t[oó]l|t[oőö]l|n[aá]l|n[eé]l)(?!\p{L})/u' => 1, // « Durandék Lille-ben »
             '/^a\s+(?:\p{Ll}*(?:k|gy|sz|zs|cs|ny|ty|ly|[őűöü]|[áé]im)|f[eé]rj|d[eé]d|testv|h[uú]g|s[oó]gor|vejem|ap[aá]m|fi(?:am|aim|ú)|meg|leg|t[aá]rs)/u' => 1,
             '/^(?:az? )?\p{Lu}[\p{L}-]{2,}ék\s*[?.!]?$|^az? \p{Lu}[\p{L}-]{2,}(?:ok|ek|ök|ák)\s*[?.!]?$/u' => 1], // « Durandék », « a Durandok » : rien d'autre dans la question

@@ -129,7 +129,7 @@
                         <input type="text" value="${esc(t.nom)}" maxlength="60" data-tr-name="${esc(t.id)}" aria-label="${esc(T('Nom du trait'))}">
                         <span class="cadre-tr-acts">
                             ${o.onUse ? `<button type="button" class="button small" data-tr-use="${esc(t.id)}">${esc(T('Utiliser'))}</button>` : ''}
-                            <button type="button" class="button small secondary" data-tr-edit="${esc(t.id)}">✏️ ${esc(T('Modifier'))}</button>
+                            <button type="button" class="button small secondary" data-tr-edit="${esc(t.id)}">✎ ${esc(T('Modifier'))}</button>
                             <button type="button" class="icon-button small" data-tr-dup="${esc(t.id)}" title="${esc(T('⧉ Dupliquer'))}" aria-label="${esc(T('⧉ Dupliquer'))}">⧉</button>
                             <button type="button" class="icon-button small" data-tr-export="${esc(t.id)}" title="${esc(T('⤓ Exporter en fichier'))}" aria-label="${esc(T('⤓ Exporter en fichier'))}">⤓</button>
                             <button type="button" class="icon-button small" data-tr-del="${esc(t.id)}" title="${esc(T('🗑 Supprimer'))}" aria-label="${esc(T('🗑 Supprimer'))}">🗑</button>

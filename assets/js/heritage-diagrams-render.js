@@ -153,8 +153,14 @@
         const axT = a => (a === 'left' ? pad : a === 'right' ? W - pad : W / 2), anT = a => (a === 'left' ? 'start' : a === 'right' ? 'end' : 'middle');
         const styT = (c, el) => { const st = txStyle(o, el, ''); if (!st.font && o.p2) st.font = ext.diagramRender?.p2?.font?.(o, 'title') || ''; const ff = st.font ? ` font-family="${esc(st.font)}"` : ''; return {st, ff}; };
         const withFont = (svgText, ff) => (ff ? svgText.replace('<text ', `<text${ff} `) : svgText);
-        if (o.title && !cqHide('titre')) { const {st, ff} = styT(ttl, 'title'); head += tag('dg-title', withFont(T(axT(alT), y + fs * .9 * kT, o.title, {size: fs * 1.6 * kT, weight: st.weight || 700, anchor: anT(alT), ...(st.fill ? {fill: esc(st.fill)} : {})}), ff)); y += fs * 2.2 * kT; }
-        if (o.subtitle && !cqHide('titre')) { const {st, ff} = styT(sub, 'sub'); head += tag('dg-subtitle', withFont(T(axT(alS), y + fs * .6 * kS, o.subtitle, {size: fs * 1.05 * kS, anchor: anT(alS), fill: st.fill ? esc(st.fill) : fg, style: 'italic', ...(st.weight ? {weight: st.weight} : {})}), ff)); y += fs * 1.8 * kS; }
+        // un titre (ou un sous-titre) plus long que le dessin passe à la ligne, au lieu d'être coupé des deux côtés (téléphone) ; o.__t2 : une course met le sien en deux lignes elle-même
+        const inLines = (text, x, y0, size, opt) => {
+            const s = String(text), max = W - pad * 2; if (o.__t2 || W < 200 || textW(s, size) <= max) return {svg: T(x, y0, text, {size, ...opt}), dy: 0};
+            const l = wrapW(s, max, size), big = Math.max(...l.map(t => textW(t, size))), f = big > max ? Math.max(size * .5, size * max / big) : size;
+            return {svg: T(x, y0, '\u0001', {size: f, ...opt}).replace('\u0001', l.map((t, i) => `<tspan x="${r2(x)}" dy="${i ? r2(f * 1.2) : 0}">${esc(t)}</tspan>`).join('')), dy: (l.length - 1) * f * 1.2};
+        };
+        if (o.title && !cqHide('titre')) { const {st, ff} = styT(ttl, 'title'), L = inLines(o.title, axT(alT), y + fs * .9 * kT, fs * 1.6 * kT, {weight: st.weight || 700, anchor: anT(alT), ...(st.fill ? {fill: esc(st.fill)} : {})}); head += tag('dg-title', withFont(L.svg, ff)); y += fs * 2.2 * kT + L.dy; }
+        if (o.subtitle && !cqHide('titre')) { const {st, ff} = styT(sub, 'sub'), L = inLines(o.subtitle, axT(alS), y + fs * .6 * kS, fs * 1.05 * kS, {anchor: anT(alS), fill: st.fill ? esc(st.fill) : fg, style: 'italic', ...(st.weight ? {weight: st.weight} : {})}); head += tag('dg-subtitle', withFont(L.svg, ff)); y += fs * 1.8 * kS + L.dy; }
         if (o.title || o.subtitle) y += fs * .4;
         const legPos = kind.noLegend || txc(o, 'leg').hide || cqHide('legende') ? 'none' : (o.legend || kind.legend || 'bottom');
         const legSt = {size: txSize(o, 'leg', fs), sw: txc(o, 'leg').sw, ...txStyle(o, 'leg', '')}; if (!legSt.fill) delete legSt.fill;

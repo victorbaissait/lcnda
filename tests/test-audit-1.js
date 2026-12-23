@@ -311,10 +311,35 @@ $q = ['archive' => 'abc', 'identifier' => '1', 'lang' => 'fr']; ksort($q); $pdo-
                 assert.ok(has((await main('GET', '/api.php?action=' + a)).text, dataDir), 'ordinateur, ' + a);
                 const g = await guest.ask('GET', '/api.php?action=' + a); assert.equal(g.status, 200, a); g.json(); assert.ok(!has(g.text, dataDir) && !has(g.text, root), `appareil, ${a} : ${g.text.slice(0, 200)}`);
             }
+            for (const a of ['frontieres_status', 'frontieres_remote']) { // les fichiers livrés avec l’app (adresse « file:// »)
+                assert.ok(has((await main('GET', '/api.php?action=' + a)).text, root), 'ordinateur, ' + a);
+                const g = await guest.ask('GET', '/api.php?action=' + a); assert.equal(g.status, 200, a); g.json(); assert.ok(!has(g.text, root), `appareil, ${a} : ${g.text.slice(0, 300)}`);
+            }
             gate.setSettings({ password: 'obligatoire' });
             assert.equal((await mainPost('kiosk_enter', { password: 'secret-1234' })).status, 200);
             for (const a of chat) { const r = await main('GET', '/api.php?action=' + a); assert.equal(r.status, 422, 'consultation, ' + a); assert.doesNotMatch(r.text, /LACOMBE/); }
             assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200);
+        });
+
+        await t('🔒 consultation et appareils invités : la fenêtre « Visibilité » ne donne ni le titre ni l’existence d’un élément confidentiel ou masqué', async () => {
+            php(`require 'lib/bootstrap.php'; require_once 'lib/albums.php'; $pdo = db(); albums_install($pdo);
+$pdo->exec("INSERT INTO notes(id,entity_type,entity_id,title,body) VALUES(950,'person',3,'','Secret de la ferme'),(951,'person',3,'Note ouverte','')");
+$pdo->exec("INSERT INTO media(id,title,filename,media_type) VALUES(950,'Secret de la lettre','lettre-950.jpg','image'),(951,'Photo ouverte','photo-951.jpg','image'),(952,'Secret de la photo','photo-952.jpg','image')");
+$pdo->exec("INSERT INTO places(id,name) VALUES(950,'Secret du lieu')"); $pdo->exec("INSERT INTO sources(id,title) VALUES(950,'Secret du notaire')");
+$pdo->exec("INSERT INTO investigations(id,person_id,title) VALUES(950,3,'Secret de l’enquête')"); $pdo->exec("INSERT INTO photo_albums(id,title) VALUES(950,'Secret de l’album'),(951,'Album ouvert')"); echo 'ok';`);
+            const closed = [['note', 950], ['media', 950], ['place', 950], ['source', 950], ['investigation', 950], ['album', 950]], open = [['note', 951, 'Note ouverte'], ['media', 951, 'Photo ouverte'], ['album', 951, 'Album ouvert'], ['person', 3, 'Pierre DURAND']];
+            for (const [kind, id] of closed) { const r = await mainPost('vis_set', { kind, id, confidential: 1 }); assert.equal(r.status, 200, r.text.slice(0, 200)); }
+            { const r = await mainPost('vis_set', { kind: 'media', id: 952, masked: 1, reason: 'Secret de famille' }); assert.equal(r.status, 200, r.text.slice(0, 200)); }
+            const look = async (who, ask) => {
+                for (const [kind, id] of [...closed, ['media', 952]]) { const r = await ask('GET', `/api.php?action=vis_get&kind=${kind}&id=${id}`); assert.equal(r.status, 422, `${who}, ${kind} : ${r.text.slice(0, 200)}`); assert.doesNotMatch(r.text, /Secret/); }
+                for (const [kind, id, title] of open) { const r = await ask('GET', `/api.php?action=vis_get&kind=${kind}&id=${id}`); assert.equal(r.status, 200, `${who}, ${kind} : ${r.text.slice(0, 200)}`); assert.equal(r.json().title, title); }
+                const n = (await ask('GET', '/api.php?action=vis_export_summary')).json(); assert.deepEqual([n.total, n.masked, n.by], [0, 0, {}], who + ' : ni leur nombre');
+            };
+            for (const [kind, id] of closed) assert.match((await main('GET', `/api.php?action=vis_get&kind=${kind}&id=${id}`)).text, /Secret/, 'moi, ' + kind);
+            { const n = (await main('GET', '/api.php?action=vis_export_summary')).json(); assert.equal(n.total, closed.length); assert.equal(n.masked, 1); }
+            gate.setSettings({ password: 'facultatif' }); await look('appareil', guest.ask); gate.setSettings({ password: 'obligatoire' });
+            assert.equal((await mainPost('kiosk_enter', { password: 'secret-1234' })).status, 200);
+            try { await look('consultation', main); } finally { assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200); }
         });
 
         await t('🙈 vivants cachés aux invités : le contrôle calculé pour l’ordinateur ne leur donne pas les noms, et le leur ne remplace pas celui de l’ordinateur', async () => {
@@ -377,6 +402,12 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
             assert.deepEqual([b.photo, b['téléphone'], b.colis, b['part absente']], [['tournée 700×900', ''], ['tournée 700×900', ''], ['bonne', 1], 0]);
         });
 
+        await t('🌐 les phrases d’erreur générales du serveur (base occupée, disque plein, fichier abîmé…) ont leur traduction', () => {
+            const api = fs.readFileSync(path.join(root, 'api.php'), 'utf8'), from = api.indexOf('function readable_error_message('), body = api.slice(from, api.indexOf('\n}', from));
+            const said = [...body.matchAll(/return '((?:[^'\\]|\\.)*)'/g)].map(m => m[1].replace(/\\'/g, "'")); assert.ok(said.length >= 14, String(said.length));
+            const src = path.join(root, 'assets/i18n/src'), known = new Set(fs.readdirSync(src).filter(f => f.endsWith('.tsv')).flatMap(f => fs.readFileSync(path.join(src, f), 'utf8').split('\n')).filter(l => l.includes(' ¦ ')).map(l => l.split(' ¦ ')[0].trim()));
+            assert.deepEqual(said.filter(x => !known.has(x)), []);
+        });
         await t('⬇ l’archive d’installation (telecharger.php) part sans les réglages gardés par l’utilisateur', () => {
             const copy = path.join(tmp, 'app-source'); fs.mkdirSync(path.join(copy, 'data'), { recursive: true });
             for (const n of ['lib', 'config', 'telecharger.php']) fs.cpSync(path.join(root, n), path.join(copy, n), { recursive: true });

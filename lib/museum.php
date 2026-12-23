@@ -893,17 +893,19 @@ function museum_import(PDO $pdo, ?array $file): never
             mb_substr(safe_text($pkg['author'] ?? ''), 0, 120), museum_clean_settings($pkg['settings'] ?? [], MUSEUM_SET_MUSEUM)]);
         $mid = (int) $pdo->lastInsertId();
         $dir = museum_dir($mid);
-        $taken = [];
-        $take = function ($ref, array $allowed) use ($zip, $dir, $mid, &$taken): string {
+        $taken = []; $damaged = [];
+        $take = function ($ref, array $allowed) use ($zip, $dir, $mid, &$taken, &$damaged): string {
             $ref = (string) $ref;
             if (isset($taken[$ref])) { return $taken[$ref]; } // même image pour deux œuvres : un seul fichier
             if (!preg_match('#^fichiers/(\d+)\.([a-z0-9]{2,5})$#', $ref, $mm) || !in_array($mm[2], $allowed, true)) { return ''; }
             $stat = $zip->statName($ref); // taille vérifiée AVANT de décompresser (un petit zip peut cacher un énorme fichier)
             if (!$stat || (int) $stat['size'] > 200 * 1024 * 1024) { return ''; }
             $bytes = $zip->getFromName($ref);
+            if (zip_entry_damaged($zip, (int) $stat['index'], is_string($bytes) ? hash('crc32b', $bytes) : '')) { $damaged[] = $ref; }
             if ($bytes === false) { return ''; }
             $name = bin2hex(random_bytes(10)) . '.' . $mm[2];
-            file_put_contents($dir . '/' . $name, $bytes);
+            require_once __DIR__ . '/fichier_recu.php';
+            if ($bytes !== '' && !file_replace_bytes($dir . '/' . $name, $bytes)) { throw new RuntimeException(i18n_t('Enregistrement impossible (disque plein ?).')); }
             return $taken[$ref] = 'musee/' . $mid . '/' . $name;
         };
         $images = array_values(array_unique(MUSEUM_IMAGES)); $sounds = array_values(array_unique(MUSEUM_AUDIO)); $videos = array_values(array_unique(MUSEUM_VIDEO)); $newIds = []; $itemMap = [];
@@ -952,7 +954,7 @@ function museum_import(PDO $pdo, ?array $file): never
         json_response(['error' => 'Import impossible : ' . $e->getMessage()], 500);
     }
     $zip->close();
-    json_response(['ok' => true, 'id' => $mid]);
+    json_response(['ok' => true, 'id' => $mid, 'warnings' => $damaged ? [zip_damaged_message($damaged)] : []]);
 }
 
 /* ═════════ 🏠 Bâtir le musée dans une maison (maquette docs/design/musee-maison.html) ═════════

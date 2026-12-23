@@ -159,13 +159,15 @@
     const tipOf = n => { const t = nodes(n).find(k => k.tag === 'title'); return t ? t.kids.map(k => (typeof k === 'string' ? unesc(k) : '')).join('').trim() : ''; };
     /** ce qui ne change pas dans une bulle quand les chiffres changent : « Rennes : 42 (40 %) » → « Rennes », « Gauche — 22 sièges » → « Gauche » */
     const tipKey = tip => { const a = tip.split('\n')[0], c = a.split(/\s:\s/)[0].trim() || a, d = c.replace(/\s[—·]\s[+−-]?\d[^—·]*$/, '').trim(); return d || c; };
+    /** le texte d'un <text> sur une ligne (« On mange / à midi ! » → « On mange à midi ! »), le même qu'il soit sur une ou deux lignes */
+    const flat = t => linesOf(t).replace(/\s+/g, ' ').trim();
     /** tous les morceaux d'un arbre : [{key, name, role, node, parent, auto, texts, inner}] ; auto : reconnu tout seul (sa clé vient de son texte ou de sa bulle) */
     function find(top) {
         const out = [], used = new Map(), uniq = k => { const n = (used.get(k) || 0) + 1; used.set(k, n); return n > 1 ? `${k}~${n}` : k; };
         const push = (node, parent, key, name, auto, up) => { const p = {key: uniq(key), name: String(name || '').slice(0, 90), role: key.split(':')[0], node, parent, auto, up}; out.push(p); return p; };
         // les textes d'un morceau sont des morceaux aussi (le nom d'une ville se déplace sans la ville) : « ville.t1:limoges », et « legende.t:naissances » quand le morceau n'a pas de nom à lui
         const inside = (n, p) => { if (n.tag !== 'g') return; const acc = {texts: [], shapes: 0}; nodes(n).forEach(k => scan(k, n, p, acc)); if (acc.texts.length < 2 && !acc.shapes) return; const own = p.key.slice(p.role.length + 1);
-            acc.texts.forEach(([k, up], i) => { const s = textOf(k).trim(); if (s) push(k, up, own ? `${p.role}.t${i + 1}:${own}` : `${p.role}.t:${keyOf(s)}`, s, true, p); }); };
+            acc.texts.forEach(([k, up], i) => { const s = flat(k); if (s) push(k, up, own ? `${p.role}.t${i + 1}:${own}` : `${p.role}.t:${keyOf(s)}`, s, true, p); }); };
         const go = (n, parent, up) => {
             if (SKIP.has(n.tag)) return;
             const pc = get(n, 'data-pc'); if (pc) { inside(n, push(n, parent, pc, get(n, 'data-pn') || pc, false, up)); return; }
@@ -173,7 +175,7 @@
             if (c) { const p = push(n, parent, c[1], i18n(c[2]), false, up); if (c[1] === 'legende') inside(n, p); return; }
             const tip = tipOf(n);
             if (tip && (n.tag === 'g' || SHAPE.has(n.tag))) { const p = push(n, parent, 'a:' + keyOf(tipKey(tip)), tip.split('\n')[0], true, up); inside(n, p); return; }
-            if (n.tag === 'text') { const s = textOf(n).trim(); if (s) push(n, parent, 't:' + keyOf(s), s, true, up); return; }
+            if (n.tag === 'text') { const s = flat(n); if (s) push(n, parent, 't:' + keyOf(s), s, true, up); return; }
             if (SHAPE.has(n.tag)) { push(n, parent, 'f:' + n.tag, i18n(NAMES[n.tag] || 'Forme'), true, up); return; }
             nodes(n).forEach(k => go(k, n, up));
         };
@@ -190,8 +192,13 @@
     function pieces(svg, noms = {}, {tout = false} = {}) {
         const top = parse(svg); if (!top) return []; const L = find(top), out = listOf(L, noms); if (tout) { const g = gradients(top); L.forEach((p, i) => Object.assign(out[i], detail(p, g))); } return out;
     }
-    const detail = (p, grads) => ({name: p.name, texts: textsIn(p.node).slice(0, 12).map(linesOf), color: mainColor(p.node, grads), stroke: strokeOf(p.node), box: boxOf(p.node)});
-    const strokeOf = n => { let s = ''; walk({kids: [n]}, k => { if (SKIP.has(k.tag) || isText(k)) return false; s = s || hex6(get(k, 'stroke')); return !s; }); return s; };
+    const sameTexts = t => t.length > 1 && t.every(x => linesOf(x) === linesOf(t[0]));
+    /** same : le même mot, écrit plusieurs fois (texts n'en a alors qu'un) */
+    const detail = (p, grads) => { const all = textsIn(p.node), same = sameTexts(all); return {...detail0(p, grads, same ? all.slice(0, 1) : all), ...(same ? {same: all.length} : {})}; };
+    const detail0 = (p, grads, list) => ({name: p.name, texts: list.slice(0, 12).map(linesOf), color: mainColor(p.node, grads), stroke: strokeOf(p.node), box: boxOf(p.node)});
+    /** seulement des textes (un mot, une phrase, un nuage) ? alors sa couleur et son contour sont ceux des textes ; sinon, le contour blanc d'un nom sur une carte ne bouge pas */
+    const onlyTexts = n => { let shape = false, text = false; walk({kids: [n]}, k => { if (SKIP.has(k.tag)) return false; if (isText(k)) { text = true; return false; } if (SHAPE.has(k.tag)) shape = true; return !shape; }); return text && !shape; };
+    const strokeOf = n => { let s = ''; const only = onlyTexts(n); walk({kids: [n]}, k => { if (SKIP.has(k.tag) || (isText(k) && !only)) return false; s = s || hex6(get(k, 'stroke')); return !s; }); return s; };
     /** un seul morceau, en détail : {texts, color, stroke, box} ou null */
     function info(svg, key) { const top = parse(svg), p = top && find(top).find(x => x.key === key); return p ? detail(p, gradients(top)) : null; }
 
@@ -245,8 +252,9 @@
     function fitter(t, p, env) {
         const at = env.at(), fs0 = env.fs(t), b0 = boxOf(t, at.get(t) || ID, fs0); if (!b0 || !(b0.w > 0)) return null; const inside = (b, c, e = 1.5) => b.x >= c.x - e && b.y >= c.y - e && b.x + b.w <= c.x + c.w + e && b.y + b.h <= c.y + c.h + e; let c = null;
         const go = k => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; if (/^(rect|circle|ellipse|path|polygon)$/.test(k.tag)) { const b = boxOf(k, at.get(k) || ID); if (b && inside(b0, b) && (!c || b.w * b.h < c.w * c.h)) c = b; } k.kids.forEach(go); }; let top = p; while (top.up) top = top.up; go(top.node);
-        const own = !!c; c = c || env.view; if (!c || !inside(b0, c, 4)) return null; const left = Math.max(0, b0.x - c.x), right = Math.max(0, c.x + c.w - b0.x - b0.w), pad = Math.min(left, right, own ? c.w * .06 : 8), an = get(t, 'text-anchor');
-        return () => { const b = boxOf(t, at.get(t) || ID, fs0); if (!b) return; const L = c.x + pad, R = c.x + c.w - pad, room = an === 'middle' ? 2 * Math.min(b.x + b.w / 2 - L, R - b.x - b.w / 2) : an === 'end' ? b.x + b.w - L : R - b.x, k = Math.max(.35, Math.min(1, room / Math.max(1, b.w), own ? (c.h * .96) / Math.max(1, b.h) : 1)); if (!(k < .985)) return;
+        const fits = [[c, .6], [env.view, .35]].filter(([z]) => z && inside(b0, z, 4)).map(([z, min]) => { const left = Math.max(0, b0.x - z.x), right = Math.max(0, z.x + z.w - b0.x - b0.w); return {z, min, own: z === c, pad: Math.min(left, right, z === c ? z.w * .06 : 8)}; }); if (!fits.length) return null; const an = get(t, 'text-anchor');
+        return () => { // d'abord dans sa case, sans descendre sous 60 % (il doit rester lisible) ; puis, quoi qu'il arrive, dans le dessin
+            const b = boxOf(t, at.get(t) || ID, fs0); if (!b) return; let k = 1; fits.forEach(({z, min, own, pad}) => { const L = z.x + pad, R = z.x + z.w - pad, room = an === 'middle' ? 2 * Math.min(b.x + b.w / 2 - L, R - b.x - b.w / 2) : an === 'end' ? b.x + b.w - L : R - b.x; k = Math.min(k, Math.max(min, Math.min(1, room / Math.max(1, b.w), own ? (z.h * .96) / Math.max(1, b.h) : 1))); }); if (!(k < .985)) return;
             set(t, 'font-size', String(r3(fs0 * k))); nodes(t).forEach(x => { if (num(get(x, 'dy'))) set(x, 'dy', String(r3(num(get(x, 'dy')) * k))); if (get(x, 'font-size')) set(x, 'font-size', String(r3(num(get(x, 'font-size')) * k))); }); };
     }
     let seq = 0;
@@ -254,16 +262,17 @@
         const n = p.node, at = p.parent.kids.indexOf(n); if (at < 0) return;
         if (ch.h) { p.parent.kids.splice(at, 1); return; }
         const texts = textsIn(n);
-        if (ch.t !== undefined && texts.length) { const T = Array.isArray(ch.t) ? ch.t : [ch.t]; T.forEach((s, i) => { const t = texts[i]; if (!t || typeof s !== 'string' || (ch.w?.[i] && ch.w[i] !== hash(linesOf(t)))) return; const fit = ch.ts === undefined ? fitter(t, p, env) : null; if (get(t, 'textLength') !== null) { t.at?.delete('textLength'); t.at?.delete('lengthAdjust'); } const L = s.split('\n'), keep = nodes(t).filter(k => k.tag === 'title'), inPath = nodes(t).find(k => k.tag === 'textPath'); if (inPath) { inPath.kids = [esc(s.replace(/\n/g, ' '))]; return; }
+        if (ch.t !== undefined && texts.length) { const T = Array.isArray(ch.t) ? ch.t : sameTexts(texts) ? texts.map(() => ch.t) : [ch.t]; T.forEach((s, i) => { const t = texts[i]; if (!t || typeof s !== 'string' || ((ch.w?.[i] ?? (Array.isArray(ch.t) ? '' : ch.w?.[0])) && (ch.w[i] ?? ch.w[0]) !== hash(linesOf(t)))) return; const fit = ch.ts === undefined ? fitter(t, p, env) : null; if (get(t, 'textLength') !== null) { t.at?.delete('textLength'); t.at?.delete('lengthAdjust'); } const L = s.split('\n'), keep = nodes(t).filter(k => k.tag === 'title'), inPath = nodes(t).find(k => k.tag === 'textPath'); if (inPath) { inPath.kids = [esc(s.replace(/\n/g, ' '))]; return; }
             const old = nodes(t).filter(k => k.tag === 'tspan'), x = get(t, 'x') ?? get(old[0] || t, 'x') ?? '0', dy = (() => { const d = old.slice(1).map(k => num(get(k, 'dy'))).find(v => v > 0); return d || num(get(t, 'font-size'), 12) * 1.2; })();
             t.kids = [...keep, ...(L.length > 1 ? L.map((l, j) => el('tspan', {x, dy: j ? String(r3(dy)) : '0'}, [esc(l) || ' '])) : [esc(s)])]; if (old.length && get(old[0], 'y') !== null && get(t, 'y') === null) set(t, 'y', get(old[0], 'y')); fit?.(); }); }
         if (ch.c) { const main = mainColor(n, env.grads);
             const map = v => { const id = gradId(v), g = id && env.grads.get(id); if (g) { const nid = `${id}r${(++seq).toString(36)}`, k = clone(g); set(k, 'id', nid); nodes(k).forEach(s => { const c = hex6(get(s, 'stop-color')); if (c) set(s, 'stop-color', recolorOf(c, main, ch.c)); }); env.defs.push(k); return `url(#${nid})`; } const c = hex6(v); return c ? recolorOf(c, main, ch.c) : v; };
-            const memo = new Map(), one = v => { if (!memo.has(v)) memo.set(v, map(v)); return memo.get(v); }, only = !!texts.length && isText(n);
+            const memo = new Map(), one = v => { if (!memo.has(v)) memo.set(v, map(v)); return memo.get(v); }, only = !!texts.length && onlyTexts(n);
             let any = false; const go = k => { if (typeof k === 'string' || SKIP.has(k.tag)) return; if (isText(k) && !only) { if (hex6(get(k, 'fill')) === main) set(k, 'fill', one(get(k, 'fill'))); } else { const f = get(k, 'fill'), s = get(k, 'stroke'); if (f && f !== 'none') { const v = one(f); if (v !== f) { set(k, 'fill', v); any = true; } } if (s && s !== 'none') { const v = one(s); if (v !== s) { set(k, 'stroke', v); any = true; } } } k.kids.forEach(go); }; go(n);
             if (!any && (only || !main || (n.tag !== 'g' && !get(n, 'fill')))) set(n, 'fill', ch.c); }
-        if (ch.st || (ch.sw !== undefined && ch.sw !== 1)) { let any = 0; const go = (k, inh) => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; const s = get(k, 'stroke'), own = s && s !== 'none'; if (own) { any++; if (ch.st) set(k, 'stroke', ch.st); } if (ch.sw !== undefined && (own || get(k, 'stroke-width') !== null)) set(k, 'stroke-width', String(r3(num(get(k, 'stroke-width'), 1) * ch.sw))); k.kids.forEach(c => go(c, inh || own)); }; go(n, false);
-            if (!any && ch.st) { const go2 = k => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; if (SHAPE.has(k.tag) && k.tag !== 'image') { set(k, 'stroke', ch.st); set(k, 'stroke-width', String(r3(Math.max(.5, 1.5 * (ch.sw ?? 1))))); } k.kids.forEach(go2); }; go2(n); } }
+        if (ch.st || (ch.sw !== undefined && ch.sw !== 1)) { const only = !!texts.length && onlyTexts(n); let any = 0; const go = (k, inh) => { if (typeof k === 'string' || SKIP.has(k.tag) || (isText(k) && !only)) return; const s = get(k, 'stroke'), own = s && s !== 'none'; if (own) { any++; if (ch.st) set(k, 'stroke', ch.st); } if (ch.sw !== undefined && (own || get(k, 'stroke-width') !== null)) set(k, 'stroke-width', String(r3(num(get(k, 'stroke-width'), 1) * ch.sw))); k.kids.forEach(c => go(c, inh || own)); }; go(n, false);
+            if (!any && ch.st && only) texts.forEach(t => { set(t, 'stroke', ch.st); set(t, 'stroke-width', String(r3(Math.max(.5, num(get(t, 'font-size'), 12) * .06 * (ch.sw ?? 1))))); set(t, 'paint-order', 'stroke'); set(t, 'stroke-linejoin', 'round'); });
+            else if (!any && ch.st) { const go2 = k => { if (typeof k === 'string' || SKIP.has(k.tag) || isText(k)) return; if (SHAPE.has(k.tag) && k.tag !== 'image') { set(k, 'stroke', ch.st); set(k, 'stroke-width', String(r3(Math.max(.5, 1.5 * (ch.sw ?? 1))))); } k.kids.forEach(go2); }; go2(n); } }
         texts.forEach(t => { if (ch.tc) { set(t, 'fill', ch.tc); nodes(t).forEach(k => { if (get(k, 'fill')) set(k, 'fill', ch.tc); }); } if (ch.f) set(t, 'font-family', ch.f); if (ch.b !== undefined) set(t, 'font-weight', ch.b ? '700' : '400'); if (ch.i !== undefined) set(t, 'font-style', ch.i ? 'italic' : 'normal');
             if (ch.ts !== undefined && ch.ts !== 1) { set(t, 'font-size', String(r3(num(get(t, 'font-size'), 12) * ch.ts))); nodes(t).forEach(k => { if (num(get(k, 'dy'))) set(k, 'dy', String(r3(num(get(k, 'dy')) * ch.ts))); if (get(k, 'font-size')) set(k, 'font-size', String(r3(num(get(k, 'font-size')) * ch.ts))); }); } });
         if (ch.img && ch.iw && ch.iw !== hash(tipKey(p.name))) { ch = {...ch}; delete ch.img; }
@@ -278,6 +287,11 @@
         if (box && (ch.s !== undefined || ch.r !== undefined)) { const cx = r3(box.x + box.w / 2), cy = r3(box.y + box.h / 2); tr.push(`translate(${cx} ${cy})`); if (ch.r) tr.push(`rotate(${r3(ch.r)})`); if (ch.s !== undefined && ch.s !== 1) tr.push(`scale(${r3(ch.s)})`); tr.push(`translate(${-cx} ${-cy})`); }
         const wrap = tr.length || ch.op !== undefined ? el('g', {'data-rd': '1', ...(tr.length ? {transform: tr.join(' ')} : {}), ...(ch.op !== undefined ? {opacity: String(ch.op)} : {})}, [body]) : body;
         p.parent.kids[at] = wrap; if (ch.z) { p.parent.kids.splice(at, 1); if (ch.z > 0) p.parent.kids.push(wrap); else { const first = p.parent.kids.findIndex(k => typeof k !== 'string' && !SKIP.has(k.tag) && !/(^| )dg-bg( |$)/.test(get(k, 'class') || '') && get(k, 'data-pc') !== 'fond'); p.parent.kids.splice(first < 0 ? p.parent.kids.length : first, 0, wrap); } }
+    }
+    /** « width="100%" » (le fond de la page) écrit en vraies mesures : une fois pris à part, un morceau n'a plus le même cadre */
+    function plain(top) {
+        if (!top) return top; const v = places(top).view; if (v) walk(top, n => { [['x', v.w, v.x], ['y', v.h, v.y], ['width', v.w, 0], ['height', v.h, 0]].forEach(([a, d, o]) => { const t = n.tag !== 'svg' && /^(rect|image|use|foreignObject)$/.test(n.tag) && n.raw.includes('%') ? get(n, a) : null; if (t && /%\s*$/.test(t)) set(n, a, String(r3(o + num(parseFloat(t)) * d / 100))); }); return true; });
+        return top;
     }
     /** au besoin seulement : où est chaque nœud (matrice), sa taille de texte héritée, et le cadre du dessin */
     function places(top) {
@@ -298,7 +312,7 @@
     const markOf = info => ({w: (info?.texts || []).map(hash), iw: hash(tipKey(info?.name || ''))});
     /** les retouches qui servent vraiment dans ce dessin-ci (à donner avec un diagramme qu'on partage : rien d'une personne masquée) */
     function prune(svg, rd) { const c = clean(rd); if (!c) return null; const top = parse(svg), L = top ? find(top) : [], by = new Map(L.map(p => [p.key, p])), roles = new Set(L.map(p => p.role)), m = {};
-        Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') ? !roles.has(k.slice(0, -2)) : !by.has(k)) return; const p = by.get(k), x = {...v}; if (p && x.t && x.w) { const T = textsIn(p.node).map(t => hash(linesOf(t))), t = (Array.isArray(x.t) ? x.t : [x.t]).map((s, i) => (x.w[i] && x.w[i] !== T[i] ? null : s)); if (t.some(s => s !== null)) x.t = t; else delete x.t; } if (x.img && (x.img.cf || (p && x.iw && x.iw !== hash(tipKey(p.name))))) delete x.img; m[k] = x; });
+        Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') ? !roles.has(k.slice(0, -2)) : !by.has(k)) return; const p = by.get(k), x = {...v}; if (p && x.t && x.w) { const T = textsIn(p.node).map(t => hash(linesOf(t))), t = (Array.isArray(x.t) ? x.t : [x.t]).map((s, i) => (x.w[i] && x.w[i] !== T[i] ? null : s)); if (t.some(s => s !== null)) x.t = Array.isArray(x.t) ? t : t[0]; else delete x.t; } if (x.img && (x.img.cf || (p && x.iw && x.iw !== hash(tipKey(p.name))))) delete x.img; m[k] = x; });
         return clean({...c, m}); }
     /** les textes posés tout près d'une forme et qui parlent d'elle (« 42 » et « Treignac » pour « Treignac : 42 ») : ils la suivent quand on la déplace ou la cache.
      *  Un nom partagé par plusieurs formes (le village sous trois barres) ne suit personne. svg : le dessin nu → les clés de ces textes */
@@ -317,7 +331,7 @@
     /* ═════════ Vers les outils ═════════ */
     /** chaque morceau dans son propre SVG : [{key, name, svg, box}] (l'atelier de mise en page : un bloc par morceau) */
     function explode(svg, max = 200) {
-        const top = parse(svg); if (!top) return []; const root0 = nodes(top).find(n => n.tag === 'svg'), L = find(top).filter(p => !p.up && p.parent).slice(0, max), defs = []; walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
+        const top = plain(parse(svg)); if (!top) return []; const root0 = nodes(top).find(n => n.tag === 'svg'), L = find(top).filter(p => !p.up && p.parent).slice(0, max), defs = []; walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
         const chain = new Map(); const map = (n, m) => nodes(n).forEach(k => { chain.set(k, m); const t = get(k, 'transform'); map(k, t ? [...m, t] : m); }); map(root0, []); const keep = ['font-family', 'color', 'fill', 'font-size'].map(k => [k, get(root0, k)]).filter(x => x[1]);
         const one = (key, name, g, pad = 3) => { const b = boxOf(g); if (!b || b.w <= 0 && b.h <= 0) return null; const x = r3(b.x - pad), y = r3(b.y - pad), w = r3(b.w + pad * 2), h = r3(b.h + pad * 2), inner = str(g);
             return {key, name, box: {x, y, w, h}, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"${keep.map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}>${defs.filter(d => [...d.matchAll(/id="([^"]+)"/g)].some(m => inner.includes(`#${m[1]}`))).join('')}${inner}</svg>`}; };
@@ -329,7 +343,7 @@
     }
     /** un seul morceau dans son propre SVG, avec de la place autour (m : part de sa taille) : à redessiner, puis à reposer au même endroit ({href, fit: 'fill', m}) */
     function lift(svg, key, m = .25) {
-        const top = parse(svg), p = top && find(top).find(x => x.key === key); if (!p) return null; const root0 = nodes(top).find(n => n.tag === 'svg'), b = boxOf(p.node); if (!b) return null; const B = around(b, m), defs = [], inner = str(p.node); walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
+        const top = plain(parse(svg)), p = top && find(top).find(x => x.key === key); if (!p) return null; const root0 = nodes(top).find(n => n.tag === 'svg'), b = boxOf(p.node); if (!b) return null; const B = around(b, m), defs = [], inner = str(p.node); walk(top, n => { if (n.tag === 'defs') { defs.push(str(n)); return false; } return true; });
         const keep = ['font-family', 'color', 'fill', 'font-size'].map(k => [k, get(root0, k)]).filter(x => x[1]), k = Math.max(1, Math.min(12, 640 / Math.max(B.w, B.h)));
         return {name: p.name, w: r3(B.w * k), h: r3(B.h * k), m, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r3(B.x)} ${r3(B.y)} ${r3(B.w)} ${r3(B.h)}" width="${r3(B.w * k)}" height="${r3(B.h * k)}"${keep.map(([a, v]) => ` ${a}="${esc(v)}"`).join('')}>${defs.filter(d => [...d.matchAll(/id="([^"]+)"/g)].some(x => inner.includes(`#${x[1]}`))).join('')}${inner}</svg>`};
     }

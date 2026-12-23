@@ -1865,6 +1865,8 @@ function offsite_copy_now(PDO $pdo, array $data): never
             foreach (array_slice($files, 5) as $old) { @unlink($old); }
             // les médias, sous-dossiers compris (le même miroir que la sauvegarde automatique)
             [$copied, $failed] = $withMedia ? sa_mirror_media(MEDIA_DIR, $dir . '/media') : [0, []];
+            if ($withMedia && function_exists('backup_side_files')) { [$n2, $f2] = sa_mirror_files(backup_side_files($pdo), $dir . '/annexes'); $copied += $n2; $failed = array_merge($failed, $f2); } // photos à trier, objets 3D
+            if (!sa_any_locked()) { sa_register_copy(offsite_expand((string) $d['path']), 5); } // 🧾 le registre des factures du cabinet
             if ($failed) {
                 $errors[] = ['dir' => $dir, 'error' => i18n_t('la base est copiée, mais pas tous les médias (place insuffisante ou nom refusé dans ce dossier) : {n} — {names}', ['n' => count($failed), 'names' => implode(', ', array_slice($failed, 0, 5))])];
             }

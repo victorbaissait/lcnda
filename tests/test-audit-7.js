@@ -52,7 +52,7 @@ async function inBrowser() {
             await see('le bloc revenu', () => document.querySelectorAll('#workspace [data-fi-block]').length === 2, null, 20000); assert.deepEqual(texts(), was); assert.doesNotMatch(await said(), /Impossible/);
         });
         await b('enquête : un texte commencé sur la page est encore là quand elle se redessine et après un autre onglet', async () => {
-            const id = B.sql('SELECT MIN(id) FROM investigations')[0][0], pen = '#workspace [data-enq-text="known_facts"]', ta = '#workspace .enq-editor textarea', open = async () => { await B.go('#enquetes/' + id); await see('l’enquête', q => !!document.querySelector(q), pen); await B.quiet(300, 15000); };
+            const id = B.sql('SELECT MIN(id) FROM investigations')[0][0], pen = '#workspace [data-enq-text="known_facts"]', ta = '#workspace .enq-editor textarea', open = async () => { await p.evaluate(x => { const A = window.LCNDA_APP; A.state.currentInvestigationId = x; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, Number(id)); await see('l’enquête', q => !!document.querySelector(q), pen); await B.quiet(300, 15000); };
             await open(); await click(pen); await see('la case', q => !!document.querySelector(q), ta); await type(ta, 'Ce que je sais, longuement'); await tab('listes'); await open(); await see('le texte tapé est perdu', q => document.querySelector(q)?.value === 'Ce que je sais, longuement', ta, 15000);
             await cut(); await B.toasts(); await click('#workspace .enq-editor [data-ed-ok]'); await sleep(600); await B.quiet(300, 10000); assert.equal(await val(ta), 'Ce que je sais, longuement'); assert.match(await said(), /connexion|serveur/i); await back();
             assert.equal(await p.evaluate(() => document.querySelector('#workspace .enq-editor [data-ed-ok]').disabled), false, 'le bouton reste grisé'); await type(ta, 'x'.repeat(60001)); await click('#workspace .enq-editor [data-ed-ok]'); await sleep(300); assert.match(await said(), /trop long/); assert.equal((await val(ta)).length, 60001);
@@ -75,7 +75,7 @@ async function inBrowser() {
             assert.ok(await p.evaluate(() => document.querySelector('#event-dialog').open), 'fenêtre fermée'); assert.match(await said(), /connexion|serveur/i);
         });
         await b('recensement : « Ajouter ou relier un média » ne perd pas la note tapée', async () => {
-            await B.go(`#personnes/${B.ids.pierre}/tout`); await see('un recensement', () => !!document.querySelector('[data-edit-census-year]'), null, 90000); await B.quiet(400, 15000); await click('[data-edit-census-year]'); await see('la fenêtre', () => document.querySelector('#census-dialog').open);
+            await B.go(`#personnes/${B.ids.pierre}/tout`); await see('un recensement', () => { window.LCNDA_SHEET_LAZY?.showAll?.(); return !!document.querySelector('[data-edit-census-year]'); }, null, 90000); await B.quiet(400, 15000); await click('[data-edit-census-year]'); await see('la fenêtre', () => document.querySelector('#census-dialog').open);
             await type('#census-form [name=notes]', 'Note longuement tapée'); await click('#census-manage-media-btn'); await sleep(1200); await B.quiet(400, 10000); const kept = await p.evaluate(() => document.querySelector('#census-dialog').open && document.querySelector('#census-form').elements.notes.value); assert.ok(kept === 'Note longuement tapée' || B.sql("SELECT COUNT(*) FROM census_records WHERE notes='Note longuement tapée'")[0][0] > 0, 'la note est perdue');
         });
         await b('recueil : serveur coupé, la fenêtre et sa saisie restent, avec un message', async () => {
@@ -205,16 +205,23 @@ async function inBrowser() {
             const document = new Target(), window = new Target(), toasts = [], sent = []; Object.assign(document, {body: {classList: {contains: () => false}}, querySelector: () => null}); window.dispatchEvent = () => {};
             const env = {EventTarget: Target, HTMLFormElement: Form, HTMLDialogElement: class extends Target {}, document, window, location: {href: 'http://127.0.0.1/'}, performance, URL, CustomEvent, setTimeout, Promise, Date, state: {csrf: 'x'}, toast: (m, k) => toasts.push([m, k]), schedulePersonCountRefresh() {}, API_INFLIGHT: new Map(), readSlot: async () => () => {},
                 fetch: async (url, init) => { sent.push([new URL(url).searchParams.get('action'), init?.method || 'GET']); return answer(sent.length); }};
-            const body = cut('const SUBMIT_GUARD=(()=>{', 'const NET_ERROR_MSG=') + cut('const NET_ERROR_MSG=', '\n') + '\n' + cut('    async function api(', '\n    }\n') + '\n    }\n';
-            const api = new Function(...Object.keys(env), body + '; return api;')(...Object.values(env));
+            const body = cut('const SUBMIT_GUARD=(()=>{', 'const NET_ERROR_MSG=') + cut("document.addEventListener('submit',event=>{const d=event.target.closest?.('dialog')", '\n') + '\n' + cut('const NET_ERROR_MSG=', '\n') + '\n' + cut('    async function api(', '\n    }\n') + '\n    }\n';
+            const [api, own] = new Function(...Object.keys(env), body + '; return [api, SUBMIT_GUARD];')(...Object.values(env));
             const submit = form => { const ev = {target: form, preventDefault() {}, stopImmediatePropagation() { this.stop = true; }}; document.fire('submit', ev); form.fire('submit', ev); }; // d'abord la page (capture), puis le formulaire
-            return {api, Form, submit, toasts, sent, on: e => window.fire('unhandledrejection', {reason: e})};
+            return {api, guard: own, Form, Target, submit, toasts, sent, on: e => window.fire('unhandledrejection', {reason: e})};
         };
         const wait = ms => new Promise(r => setTimeout(r, ms)), good200 = {ok: true, status: 200, json: async () => ({ok: true})}, no422 = {ok: false, status: 422, json: async () => ({error: 'Ce nom existe déjà.'})};
         await t('un double clic sur « Enregistrer » d’un formulaire de la page n’enregistre qu’une fois', async () => {
-            const G = guard(async () => { await wait(60); return good200; }), form = new G.Form(); form.addEventListener('submit', async () => { await G.api('save_label', {}, {method: 'POST', body: {name: 'À vérifier'}}); await wait(40); });
-            G.submit(form); await wait(10); G.submit(form); await wait(30); G.submit(form); await wait(40); G.submit(form); await wait(120); assert.equal(G.sent.length, 1, `${G.sent.length} enregistrements`);
-            G.submit(form); await wait(150); assert.equal(G.sent.length, 2, 'une fois fini, le formulaire resservait');
+            const doors = [], G = guard(() => new Promise(r => doors.push(() => r(good200)))), form = new G.Form(); let drawn = null; // le serveur puis l'écran finissent quand l'essai le dit (pas de course contre la montre)
+            form.addEventListener('submit', async () => { await G.api('save_label', {}, {method: 'POST', body: {name: 'À vérifier'}}); await new Promise(r => { drawn = r; }); });
+            G.submit(form); await wait(10); G.submit(form); G.submit(form); doors[0](); for (let i = 0; i < 200 && !drawn; i++) await wait(10); G.submit(form); await wait(10); assert.equal(G.sent.length, 1, `${G.sent.length} enregistrements`);
+            drawn(); await wait(40); G.submit(form); await wait(10); assert.equal(G.sent.length, 2, 'une fois fini, le formulaire resservait');
+        });
+        await t('fenêtre : après un refus (« Écris le titre. »), Échap demande encore avant de perdre ce qui est tapé ; rien à demander quand c’est enregistré', async () => {
+            const G = guard(async () => good200), dlg = Object.assign(new G.Target(), {dataset: {dirty: '1'}, open: true, querySelectorAll: () => []}), form = new G.Form(dlg); let title = '', bad = null; form.querySelector = q => (/aria-invalid/.test(q) ? bad : null);
+            form.addEventListener('submit', () => { bad = title ? null : {}; if (!title) return false; }); // comme la plupart des petites fenêtres : pas d'attente, le champ vide est marqué
+            G.submit(form); await wait(20); assert.equal(dlg.dataset.dirty, '1', 'refusé : la fenêtre se fermerait sans rien demander'); G.submit(form); await wait(20); assert.equal(dlg.dataset.dirty, '1', 'refusé deux fois');
+            title = 'Le moulin'; G.submit(form); await wait(20); assert.equal(dlg.dataset.dirty, '', 'accepté : rien à demander'); dlg.dataset.dirty = ''; title = ''; G.submit(form); await wait(20); assert.equal(dlg.dataset.dirty, '', 'rien n’a été tapé : rien à demander');
         });
         await t('une recherche se relance pendant que la première tourne encore', async () => {
             const G = guard(async () => { await wait(80); return good200; }), form = new G.Form(); form.addEventListener('submit', async () => { await G.api('ask_question', {q: 'a' + G.sent.length}, {signal: {}}); });
@@ -383,7 +390,7 @@ async function inBrowser() {
             }
         });
 
-        await t('double et triple clic sur un bouton qui crée tout de suite : une seule fiche, un seul rappel, une seule étape ; ensuite le bouton resservait', async () => {
+        for (const only of ['', 'Mes listes ⧉']) await t(only ? 'Mes listes › « ⧉ Dupliquer » : un double clic ne fait qu’une copie' : 'double et triple clic sur un bouton qui crée tout de suite : une seule fiche, un seul rappel, une seule étape ; ensuite le bouton resservait', async () => {
             const any = new Proxy(function () {}, {get: (o, k) => (k === Symbol.toPrimitive ? () => '1' : k === 'then' ? undefined : k === Symbol.iterator ? function* () { /* vide */ } : any), apply: () => any, set: () => true});
             const clicks = async (f, from, to, sel, scope = {}, data = '0') => { // le vrai morceau de code, tout le reste est neutre ; trois clics de suite, puis un quatrième plus tard
                 const n = {all: 0}, call = async () => { n.all++; await wait(8); return {id: 5, result: {id: 5}, plan: {}}; }, b = {disabled: false, dataset: new Proxy({}, {get: () => data}), closest: q => (q === sel || q === 'button' ? b : q.includes('vf-page') ? b : null)};
@@ -396,13 +403,39 @@ async function inBrowser() {
                 ['heritage-idees36-a.js', "                const pb = e.target.closest('[data-i36-blank-piste]')", '\n            });\n    function registerBlock()', '[data-i36-blank-piste]', {r: {gaps: [{a: 1880, b: 1890, ideas: []}]}}],
                 ['app-liens-outils2.js', '                const gid = Number(b.dataset.lio2Gadd)', '\n            }));'], ['heritage-recueil-sens.js', '            const n = d.notes[Number(b.dataset.rsnGap)]', '\n        }));', 'button', {d: {notes: [{from: 1880, to: 1881}]}}],
                 ['app-colis.js', "            const b = e.target.closest('[data-cl-btn]'); if (!b) return;", '\n        });', '[data-cl-btn]', {dlg: {querySelector: () => ({value: '3'}), close() {}}}, 'ok'],
+                ['heritage-inattendues-2b-plus.js', page('heritage-inattendues-2b-plus.js').includes('const note = e.target') ? '            const note = e.target' : "            if (e.target.closest('[data-i2b-carnet]')", "\n            if (e.target.closest('[data-i2b-songs]'))", '[data-i2b-carnet]', {sc: {notes: []}, t: x => x}],
                 ['heritage-tresors-lot32b.js', "            try { const r = W.res(await W.post('save_press_ad'", '\n    }\n', '[data-lv-ad]']];
+            if (only) cases.splice(0, cases.length, ['heritage-more.js', '            try {\n                const r = await api(\'save_my_list\', {}, {method: \'POST\', body: {id: 0, name: `${L.name} (copie)`', '\n        });', 'button', {L: {name: 'Ma liste'}, data: {rows: []}}]);
             const wrong = []; for (const [f, from, to, sel, scope, data] of cases) {
                 const T0 = f === 'heritage-tresors-lot32b.js' ? page(f).split('\n').findIndex(l => l.includes("e.target.closest('[data-lv-ad]')")) : -1; // tout l'écouteur, tel qu'il est
                 if (T0 >= 0) { const l = page(f).split('\n').slice(T0, T0 + 5).join('\n'), n = {k: 0}, b = {closest: q => (q === '[data-lv-ad]' ? b : null)}; let h; new Function('host', 'ro', 'c', 'W', 'T', 'i18n', l)({addEventListener: (k, g) => { h = g; }}, () => false, {last: {person: {id: 1}}}, {post: async () => { n.k++; await wait(8); return {id: 1}; }, res: x => x, undo() {}}, {name: () => '', toast() {}}, say); h({target: b}); h({target: b}); await wait(40); if (n.k !== 1) wrong.push(`${f} : ${n.k} créations pour un double clic`); h({target: b}); await wait(20); continue; }
                 const [first, later] = await clicks(f, from, to, sel || 'button', scope, data); if (first !== 1) wrong.push(`${f} : ${first} créations pour un triple clic`); if (later !== 1) wrong.push(`${f} : le bouton ne sert plus (${later})`);
             }
             assert.deepEqual(wrong, []);
+        });
+        await t('Personnes, serveur arrêté : la colonne dit la panne (elle restait sur « Chargement… ») ; une liste déjà là n’est pas effacée', async () => {
+            const L = {innerHTML: 'Chargement…', rows: null, querySelector: () => L.rows}, load = new Function('state', 'api', '$', 'emptyState', `let peopleSeq = 0; const animalsTabOn = () => false, baseMode = () => 'family', peopleFilterParams = () => ({});\n${cutOf(page('app.js'), '    async function loadPeople() {', '\n    }\n')}\n    }\n return loadPeople;`)({personTab: 'all', people: []}, async () => { throw new Error('Pas de connexion'); }, () => L, o => o.text);
+            await assert.rejects(load(), /Pas de connexion/); assert.equal(L.innerHTML, 'Pas de connexion'); Object.assign(L, {innerHTML: 'Pierre MAZAUD', rows: {}}); await assert.rejects(load()); assert.equal(L.innerHTML, 'Pierre MAZAUD');
+        });
+        await t('un écran dont la lecture échoue montre la panne et « Recharger », jamais un rond sans fin ni une page vide', async () => {
+            const src = page('app.js'), end = cutOf(src, "            $('#workspace > [data-ws-snap]')?.remove();", '            state.hasRendered=true;'), run = new Function('$', 'SUBMIT_GUARD', 'errorState', end), bad = new Error('Pas de connexion');
+            const left = (error, screen) => { const ws = {innerHTML: screen, get firstElementChild() { return this.innerHTML ? {} : null; }}; run(q => (q === '#workspace' ? ws : /loading-screen/.test(q) && /loading/.test(ws.innerHTML) ? {} : null), {readError: error}, e => 'ERREUR ' + e.message); return ws.innerHTML; };
+            assert.equal(left(bad, '<loading>'), 'ERREUR Pas de connexion', 'rond sans fin'); assert.equal(left(bad, ''), 'ERREUR Pas de connexion', 'page vide'); assert.equal(left(bad, 'Mon agenda'), 'Mon agenda'); assert.equal(left(null, '<loading>'), '<loading>', 'encore en train de lire');
+            const G = guard(async () => { throw new TypeError('Failed to fetch'); }); await assert.rejects(G.api('calendar'), /Pas de connexion/); assert.match(String(G.guard.readError?.message), /Pas de connexion/); await assert.rejects(G.api('save_label', {}, {method: 'POST', body: {}}));
+        });
+        await t('Mes trésors, l’atelier : ⌘Z défait le dernier geste du trésor, pas la dernière modification d’une fiche', () => {
+            const src = page('heritage-tresors-mes-atelier.js'), on = {window: [], document: []}, did = [], ear = who => ({addEventListener: (k, f, c) => { if (k === 'keydown') on[who].push([f, c === true || !!c?.capture]); }});
+            const body = {nodeType: 1, closest: () => null}, input = {nodeType: 1, closest: q => (/input/.test(q) ? input : null)}, root = {isConnected: true, offsetParent: {}, contains: x => x === input}, doc = Object.assign(ear('document'), {body, querySelector: () => null});
+            new Function('window', 'document', 'S', 'undo', 'redo', src.includes("window.addEventListener('keydown', e => {\n        if (!S?.root") ? cutOf(src, "    window.addEventListener('keydown', e => {\n        if (!S?.root", "    window.addEventListener('hashchange'") : cutOf(src, "    document.addEventListener('keydown', e => {\n        if (!S?.root", "    window.addEventListener('hashchange'"))(ear('window'), doc, {root}, () => did.push('trésor'), () => did.push('trésor refait'));
+            on.document.unshift([e => { if (e.stop) return; did.push('fiche'); e.stop = true; }, true]); // app.js : ⌘Z sur document, en capture
+            const press = (target, more = {}) => { const e = {target, key: 'z', metaKey: true, preventDefault() {}, stopPropagation() { this.stop = true; }, ...more}; for (const [who, cap] of [['window', true], ['document', true], ['document', false], ['window', false]]) for (const [f, c] of on[who]) if (c === cap && !e.stop) f(e); };
+            press(body); press(body, {shiftKey: true}); assert.deepEqual(did, ['trésor', 'trésor refait']); did.length = 0; root.offsetParent = null; press(body); assert.deepEqual(did, ['fiche'], 'un autre écran : le raccourci de l’app'); did.length = 0; root.offsetParent = {}; press(input); assert.notEqual(did[0], 'trésor', 'dans une case : le ⌘Z de la case');
+        });
+        await t('Trésors : un nouvel élément enregistré par un double clic n’est écrit qu’une fois ; un élément déjà gardé se réenregistre à chaque fois', async () => {
+            const sent = [], once = new Function(`const onceInflight = new Map();\n${cutOf(page('app.js'), '    function onceAtATime(', '\n')}\n return onceAtATime;`)(), T = {post: async (a, b) => { sent.push(b.item); await wait(10); return {id: 7}; }};
+            Object.assign(T, new Function('T', 'A', `return {${cutOf(page('heritage-tresors.js'), '        save: item => ', '\n        remove: ')}\n};`)(T, () => ({once}))); const air = () => ({kind: 'tune', title: 'La berceuse'});
+            const ids = await Promise.all([T.save(air()), T.save(air()), T.save({kind: 'tune', title: 'Une autre'})]); assert.deepEqual(sent.map(x => x.title), ['La berceuse', 'Une autre']); assert.deepEqual(ids.map(r => r.id), [7, 7, 7]);
+            await T.save(air()); assert.equal(sent.length, 3, 'plus tard, on peut en refaire un pareil'); await Promise.all([T.save({id: 7, ...air()}), T.save({id: 7, ...air()})]); assert.equal(sent.length, 5);
         });
         await t('préparer une annonce : deux enregistrements qui se croisent n’en font qu’une ; fenêtre fermée serveur coupé : un message', async () => {
             const src = page('heritage-annonce.js'), H = {sent: [], toasts: [], down: false, n: 0}, dlg = {addEventListener(k, f) { this.on = f; }, remove() {}}, st = {id: 0, scope: 'inv', ref: 4, draft: {title: 'a'}, dlg};

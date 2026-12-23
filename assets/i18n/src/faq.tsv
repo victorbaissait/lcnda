@@ -3,7 +3,7 @@ fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
 # Les questions et réponses elles-mêmes sont dans assets/i18n/faq/src/<code>/ (scripts/build-faq-i18n.js).
 # Les thèmes de la FAQ (t(thème, {ctx: 'faq'}))
 faq|Fiches ¦ Records ¦ Fichas ¦ Einträge ¦ Schede ¦ Fichas ¦ Karty ¦ Profielen
-faq|Graphiques et statistiques ¦ Charts and statistics ¦ Gráficos y estadísticas ¦ Diagramme und Statistiken ¦ Grafici e statistiche ¦ Gráficos e estatísticas ¦ Wykresy i statystyki ¦ Grafieken en statistieken
+faq|Graphiques et statistiques ¦ Charts and statistics ¦ Gráficos y estadísticas ¦ Grafiken und Statistiken ¦ Grafici e statistiche ¦ Gráficos e estatísticas ¦ Wykresy i statystyki ¦ Grafieken en statistieken
 faq|Recherche ¦ Research ¦ Investigación ¦ Forschung ¦ Ricerca ¦ Pesquisa ¦ Wyszukiwanie ¦ Zoeken
 faq|Lieux et cartes ¦ Places and maps ¦ Lugares y mapas ¦ Orte und Karten ¦ Luoghi e mappe ¦ Lugares e mapas ¦ Miejsca i mapy ¦ Plaatsen en kaarten
 faq|Documents ¦ Documents ¦ Documentos ¦ Dokumente ¦ Documenti ¦ Documentos ¦ Dokumenty ¦ Documenten

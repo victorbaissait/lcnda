@@ -176,8 +176,9 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const txt = await p.textContent('.bo-hit[data-bo-base="mpf"]');
             assert.match(txt, /Peut-être dans Morts pour la France/); assert.match(txt, /MAZAUD Jean Victor/); assert.match(txt, /6 mai 1892 à Gap \(05\)/);
             assert.match(txt, /28 août 1914 à Ménil-sur-Belvitte/); assert.match(txt, /157e régiment d'infanterie/); assert.match(txt, /même lieu de naissance \(Gap\)/); assert.match(txt, /Réseau Canopé/);
-            const href = await p.getAttribute('.bo-hit[data-bo-base="mpf"] a[target="_blank"]', 'href');
-            assert.match(href, /^https:\/\/www\.memoiredeshommes\.sga\.defense\.gouv\.fr\/fr\/arkotheque\/arkotheque_visionneuse_archives\.php\?arko=/);
+            // le site a changé d'adresse : l'ancien lien direct vers la fiche n'a pas d'équivalent connu → l'accueil du nouveau site
+            const a = p.locator('.bo-hit[data-bo-base="mpf"] a[target="_blank"]').first();
+            assert.strictEqual(await a.getAttribute('href'), 'https://www.memoiredeshommes.defense.gouv.fr/'); assert.match(await a.textContent(), /Chercher sur Mémoire des hommes/);
             assert.ok(!(await p.$('.bo-hit[data-bo-base="leonore"]')), 'pas dans la Léonore');
             assert.ok(!(await p.$('[data-bo-offer]')), 'les deux bases sont là : plus d’offre');
         });
@@ -187,7 +188,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('.bo-hit .bo-added', {timeout: 20000});
             let s = JSON.parse(sources().stdout);
             assert.strictEqual(s.length, 1); assert.match(s[0].title, /^Morts pour la France 1914–1918 — MAZAUD Jean Victor \(1892\)$/);
-            assert.match(s[0].text, /À VÉRIFIER : est-ce bien Jean MAZAUD/); assert.match(s[0].text, /ODC-BY/); assert.match(s[0].url, /arkotheque/); assert.strictEqual(s[0].entity_id, 1); assert.match(s[0].note, /À vérifier/);
+            assert.match(s[0].text, /À VÉRIFIER : est-ce bien Jean MAZAUD/); assert.match(s[0].text, /ODC-BY/); assert.strictEqual(s[0].url, 'https://www.memoiredeshommes.defense.gouv.fr/'); assert.strictEqual(s[0].entity_id, 1); assert.match(s[0].note, /À vérifier/);
             assert.match((await post('bo_add', {person_id: 1, kind: 'mpf', id: 1})).error || '', /déjà une source/);
             await toastClick('Source ajoutée, à vérifier');
             assert.strictEqual(JSON.parse(sources().stdout).length, 0, '↶ Annuler');
@@ -232,7 +233,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('« Où chercher » : LCNDA_EXT.officialBases.suggest(person) — en local quand c’est installé', async () => {
             const s = await p.evaluate(async () => (await window.LCNDA_EXT.officialBases.suggest({id: 1})).map(x => ({id: x.id, local: x.local, count: x.count, why: x.why, url: x.url, open: typeof x.open})));
             assert.deepStrictEqual(s.map(x => [x.id, x.local, x.count]), [['bo_mpf', true, 1], ['bo_leonore', true, 0]]);
-            assert.match(s[0].url, /arkotheque/); assert.strictEqual(s[0].open, 'function'); assert.match(s[1].why, /Rien sous son nom/);
+            assert.strictEqual(s[0].url, 'https://www.memoiredeshommes.defense.gouv.fr/'); assert.strictEqual(s[0].open, 'function'); assert.match(s[1].why, /Rien sous son nom/);
             if (await p.evaluate(() => typeof window.LCNDA_EXT.ouChercher?.openPerson === 'function')) {
                 await p.evaluate(() => window.LCNDA_EXT.ouChercher.openPerson(1));
                 await p.waitForSelector('.bo-ouc [data-bo-ouc="mpf"]', {timeout: 20000});
@@ -274,7 +275,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await toastWait('supprimée');
             assert.strictEqual((await api('bo_status')).bases.mpf.installed, false);
             const s = await p.evaluate(async () => (await window.LCNDA_EXT.officialBases.suggest({id: 1})).map(x => ({id: x.id, local: x.local, url: x.url, install: typeof x.install})));
-            assert.deepStrictEqual(s[0], {id: 'bo_mpf', local: false, url: 'https://www.memoiredeshommes.sga.defense.gouv.fr/', install: 'function'});
+            assert.deepStrictEqual(s[0], {id: 'bo_mpf', local: false, url: 'https://www.memoiredeshommes.defense.gouv.fr/', install: 'function'});
             await toastClick('supprimée');
             assert.strictEqual((await api('bo_status')).bases.mpf.installed, true, '↶ Annuler');
         });

@@ -24,13 +24,14 @@
  *   tient(G, bloc, taille, marge, haut) → la case où le bloc tient, ou -1 ; retour(G, case) → [x, y]
  *
  *  ── Toute une carte ──
- *   place({L, H, formes: [{cle, nom, mot, rings, petit?}], police, max, min, sens, lignes, marge, haut, maj, noms, petits, plancher, cadres, obstacles, taille, nb, loin, large, surVides}) →
- *     {dedans: [{f, F}], traits: [{f, lignes, nom, x, y, w, h, taille, ancre: [x, y], bout: [x, y], anchor, tx, ty: [y de chaque ligne], nomY}], liste: [{f, n, x, y}]}
+ *   place({L, H, formes: [{cle, nom, mot, rings, petit?}], police, max, min, sens, lignes, marge, haut, maj, noms, petits, plancher, cadres, obstacles, taille, nb, loin, large, nbListe, surVides}) →
+ *     {dedans: [{f, F}], traits: [{f, lignes, nom, x, y, w, h, taille, ancre: [x, y], bout: [x, y], anchor, tx, ty: [y de chaque ligne], nomY}], liste: [{f, n, t, x, y}], tus: [f]}
  *     Dans l'ordre pour chaque mot : écrit dedans s'il tient à « min » ou plus ; sinon un trait de rappel vers une place libre (petits: 'trait') ;
  *     sinon un numéro et la liste (petits: 'liste' : toujours ça ; 'petit' : écrit tout petit). cadres : [[x, y, w, h]…] des vignettes (on n'y écrit pas),
  *     noms : le nom de la zone au-dessus du mot (mot en une seule chaîne). forme.texte : ce qu'on écrit au bout du trait ou dans la liste (sinon le mot).
  *     forme.repli : un texte plus court, essayé dans la forme avant le trait et la liste (revient dans « dedans » avec repli: true).
  *     forme.discret : le mot (un « ? ») s'écrit s'il tient dans sa forme, sinon rien : ni trait ni liste.
+ *     nbListe : combien de mots au plus dans la liste (sans limite si absent) ; forme.poids : les plus grands d'abord, pour les traits et la liste. Les autres : « tus » → [formes].
  *     surVides: true (communes) : les textes au bout d'un trait peuvent se poser sur les formes sans mot.
  *     Dans un mot fait de lignes, {t, k, acc: true} est une ligne accessoire : laissée de côté quand elle ferait moins de 8,6 pixels. taille, nb, loin, large : texte des traits, leur nombre, leur longueur, leur largeur au plus.
  *   rappels({L, H, formes, petits: [{f, t}], …}) → {traits, reste} (la partie « traits » seule)
@@ -219,7 +220,9 @@
     /** chaque ligne d'un mot placé, prête pour un <text text-anchor="middle"> : sa ligne de base en (x, y), à tourner de deg autour de ce point */
     const lignes = F => (F ? F.L.map((l, i) => ({t: l.t, x: F.x - Math.sin(F.a) * l.y * F.s, y: F.y + Math.cos(F.a) * l.y * F.s, taille: F.s * l.k, deg: F.deg, i, l})) : []);
     function plie(texte, police, taille, largeur) {
-        const o = []; let l = ''; colle(String(texte ?? '').replace(/\s*[/\n]\s*/g, ' ')).split(/ +/).forEach(m => { const n = l ? l + ' ' + m : m; if (l && mesure(n, police).w * taille > largeur) { o.push(l); l = m; } else l = n; }); if (l) o.push(l); return o;
+        const o = [], G = /\u0001/g, large = t => mesure(t.replace(G, ' '), police).w * taille; let l = '';
+        const t = colle(String(texte ?? '').replace(/\u0001/g, ' ').replace(/\s*[/\n]\s*/g, ' ')).replace(/\([^()]{1,17}\)/g, m => (large(m) <= largeur ? m.replace(/ /g, '\u0001') : m)); // « (3 sur 4) » ne se coupe pas en deux
+        t.split(/ +/).forEach(m => { const n = l ? l + ' ' + m : m; if (l && large(n) > largeur) { o.push(l); l = m; } else l = n; }); if (l) o.push(l); return o.map(x => x.replace(G, ' '));
     }
 
     /* ═════════ Les mots trop grands pour leur zone : traits de rappel, puis liste ═════════ */
@@ -272,18 +275,24 @@
         });
         return {traits, reste};
     }
-    function place({L, H, formes, police, max = 64, min = 17, sens = 'auto', lignes: nl = 4, marge = 2.2, maj = false, noms = false, haut = .5, petits = 'trait', cadres = [], obstacles = [], taille, nb, loin, large, plancher = 4, surVides = false}) {
-        const cadre = [0, 0, L, H], out = {dedans: [], traits: [], liste: []}, D = [];
+    function place({L, H, formes, police, max = 64, min = 17, sens = 'auto', lignes: nl = 4, marge = 2.2, maj = false, noms = false, haut = .5, petits = 'trait', cadres = [], obstacles = [], taille, nb, loin, large, plancher = 4, surVides = false, nbListe = Infinity}) {
+        const cadre = [0, 0, L, H], out = {dedans: [], traits: [], liste: [], tus: []}, D = [];
+        // une forme minuscule (une commune sur la carte du pays) : son mot le plus long n'y entrera jamais, inutile de chercher sa place
+        const largeurMin = (t, p) => Math.max(0, ...(Array.isArray(t) ? t.filter(l => !l.acc).map(l => mesure(typeof l === 'string' ? l : l.t, p).w * (l.k || 1)) : colle(String(t).replace(/\//g, ' ')).split(' ').map(x => mesure(x, p).w))), poids = (a, b) => (b.f.poids || 0) - (a.f.poids || 0) || (a.f.cle < b.f.cle ? -1 : 1);
         formes.forEach(f => {
             const m = f.mot; if (m === undefined || m === null || m === '' || (Array.isArray(m) && !m.length)) return;
-            const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, haut, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}; let F = ajuste(f.rings, m, o);
+            const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, haut, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}, b = boite(f.rings), diag = Math.hypot(b[2] - b[0], b[3] - b[1]), mini = t => diag < 60 && diag < plancher * .98 * largeurMin(t, o.police); let F = mini(m) ? null : ajuste(f.rings, m, o);
             // une ligne accessoire (acc : le nom de la zone, le compte…) qu'on ne pourrait pas lire s'en va, la plus petite d'abord : le mot grandit
-            if (Array.isArray(m) && m.some(l => l.acc)) for (let L = m, k = 0; k < 4 && L.length > 1; k++) { const p = L.filter(l => l.acc && (!F || F.s * (l.k || 1) < 8.6)).sort((a, b) => (a.k || 1) - (b.k || 1))[0]; if (!p) break; L = L.filter(l => l !== p); F = ajuste(f.rings, L, o); }
+            if (Array.isArray(m) && m.some(l => l.acc)) for (let L = m, k = 0; k < 4 && L.length > 1 && !mini(m); k++) { const p = L.filter(l => l.acc && (!F || F.s * (l.k || 1) < 8.6)).sort((a, b) => (a.k || 1) - (b.k || 1))[0]; if (!p) break; L = L.filter(l => l !== p); F = ajuste(f.rings, L, o); }
             // lisible : la plus petite ligne qui compte l'est elle aussi
             const lu = (G, t) => !!G && G.s * (Array.isArray(t) ? Math.min(...t.filter(l => !l.acc).map(l => l.k || 1), 1) : 1) >= Math.min(8.6, plancher) && (G.s >= min || ((petits === 'petit' || f.petit) && G.s >= plancher));
-            let F2 = null; if (lu(F, m)) out.dedans.push({f, F}); else if (f.repli && lu(F2 = ajuste(f.rings, f.repli, o), f.repli)) out.dedans.push({f, F: F2, repli: true}); else if (!f.discret && (F || grille(f.rings, 0, cadre).n)) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
+            let F2 = null; if (lu(F, m)) out.dedans.push({f, F}); else if (f.repli && !mini(f.repli) && lu(F2 = ajuste(f.rings, f.repli, o), f.repli)) out.dedans.push({f, F: F2, repli: true}); else if (!f.discret && (F || (b[0] >= 0 && b[1] >= 0 && b[2] <= L && b[3] <= H && b[2] > b[0]) || grille(f.rings, 0, cadre).n)) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
         });
-        let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes: surVides ? formes.filter(f => f.mot && f.mot.length && !f.discret) : formes, petits: D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = r.reste; }
+        const auTrait = petits === 'trait' ? nb ?? 14 : 0; if (D.length > auTrait + nbListe) { const T = new Set([...D].sort(poids).slice(auTrait + nbListe)); out.tus = D.filter(d => T.has(d)).map(d => d.f); const G = D.filter(d => !T.has(d)); D.length = 0; D.push(...G); }
+        // beaucoup de mots et un poids : les plus importants au bout d'un trait, les autres dans la liste
+        const elus = auTrait && D.length > auTrait && D.some(d => d.f.poids) ? new Set([...D].sort(poids).slice(0, Math.ceil(auTrait * 1.5))) : null, versListe = elus ? D.filter(d => !elus.has(d)) : [];
+        let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes: surVides ? formes.filter(f => f.mot && f.mot.length && !f.discret) : formes, petits: elus ? D.filter(d => elus.has(d)) : D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = [...r.reste, ...versListe]; }
+        if (R.length > nbListe) { R = [...R].sort(poids); out.tus.push(...R.splice(nbListe).map(d => d.f)); }
         // la liste, dans l'ordre des noms : on y retrouve vite sa zone
         out.liste = R.map(d => ({f: d.f, t: d.t, p: d.p || ancre(d.f.rings, cadre)})).sort((a, b) => String(a.f.nom || a.f.cle).localeCompare(String(b.f.nom || b.f.cle), 'fr') || (a.f.cle < b.f.cle ? -1 : 1)).map((d, i) => ({f: d.f, t: d.t, n: i + 1, x: d.p[0], y: d.p[1]}));
         return out;

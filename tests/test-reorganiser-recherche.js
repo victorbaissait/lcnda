@@ -275,7 +275,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
         const cfgPage = async tab => { await closeAll(); await p.evaluate(x => { const A = window.LCNDA_APP; A.state.maintenanceTab = x; return A.setModule('maintenance'); }, tab); await sleep(900); };
         const PAGES = ['nav_menus', 'designs', 'design_maps', 'montage_prefs', 'pet_prefs', 'dna_prefs'];
         await t('les pages des Réglages : en descendant, la case reste entière, sous « Chercher dans cette page » ; sa couleur est celle du fond, au clair et au sombre', async () => {
-            await p.setViewportSize({width: 1280, height: 900}); const bad = [], log = []; let both = 0;
+            await p.setViewportSize({width: 1280, height: 900}); const bad = []; let both = 0;
             for (const th of ['light', 'dark']) { await theme(th);
                 for (const tab of th === 'light' ? PAGES : PAGES.slice(0, 2)) { await cfgPage(tab);
                     const g = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), bar = [...document.querySelectorAll('#workspace .lc-rs-bar:not([hidden])')].find(b => b.getClientRects().length); if (!bar) return null;
@@ -283,23 +283,23 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
                         const f = c.input.closest('.ui-search').getBoundingClientRect(), b = bar.getBoundingClientRect(), l6 = document.querySelector('#workspace .ui-l6'), at = (x, y) => bar.contains(document.elementFromPoint(x, y));
                         let e = bar.parentElement; while (e && /^rgba|transparent/.test(getComputedStyle(e).backgroundColor)) e = e.parentElement;
                         return {n: rows.length, moved: Math.round(y0 - rows[0].getBoundingClientRect().top), l6: l6 ? Math.round(l6.getBoundingClientRect().bottom) : 0, top: Math.round(b.top), seen: at(f.left + 40, f.top + 4) && at(f.left + f.width / 2, f.top + f.height / 2) && at(f.left + 40, b.bottom - 6), bg: getComputedStyle(bar).backgroundColor, want: getComputedStyle(e).backgroundColor}; });
-                    if (!g) { log.push(`${tab} : pas de liste`); continue; } log.push(`${tab} (${th}) : ${JSON.stringify(g)}`); if (g.l6 && g.moved > 200) both++;
+                    console.log(`    ${tab} (${th}) : ${g ? JSON.stringify(g) : 'pas de liste'}`); if (!g) continue; if (g.l6 && g.moved > 200) both++;
                     if (!g.seen) bad.push(`${tab} (${th}) : la case est recouverte`); if (g.l6 && g.moved > 200 && g.top < g.l6 - 1) bad.push(`${tab} (${th}) : la case passe sous « Chercher dans cette page »`); if (g.bg !== g.want) bad.push(`${tab} (${th}) : fond ${g.bg}, attendu ${g.want}`); } 
                 if (shots) await p.screenshot({path: path.join(shots, `reglages-1280-${th === 'light' ? 'clair' : 'sombre'}.png`)}); }
-            await theme('light'); console.log('    ' + log.join('\n    ')); assert.deepStrictEqual(bad, []); assert.ok(both >= 1, 'une page avec les deux recherches');
+            await theme('light'); assert.deepStrictEqual(bad, []); assert.ok(both >= 1, 'une page avec les deux recherches');
         });
         await t('les Réglages : une ligne changée pendant une recherche reste sous le doigt, même si la page se redessine', async () => {
-            const bad = [], log = [];
+            const bad = [];
             for (const tab of ['designs', 'nav_menus', 'dna_prefs']) { await cfgPage(tab);
                 const g = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), S = window.LCNDA_UI.reorderSearch, bar = [...document.querySelectorAll('#workspace .lc-rs-bar:not([hidden])')].find(b => b.getClientRects().length); if (!bar) return null;
                     const list = bar.nextElementSibling, c = S.of(list); c.set({q: 'e'}); await wait(150); const vis = c.rows().filter(r => r.getClientRects().length), row = vis[Math.floor(vis.length / 2)]; row.scrollIntoView({block: 'center'}); await wait(200);
                     const name = r => (r.querySelector('b')?.textContent || r.textContent).trim(), who = name(row), y = row.getBoundingClientRect().top, b = row.querySelector('[data-hh-st="hidden"], [data-mc-st="hidden"], input[type="checkbox"], [data-eye], [class*="-eye"]'); if (!b) return {who, none: true}; b.click(); await wait(1200);
                     const c2 = [...document.querySelectorAll('#workspace .lc-rs-bar:not([hidden])')].filter(x => x.getClientRects().length).map(x => S.of(x.nextElementSibling)).find(x => x?.q === 'e'), r2 = c2?.rows().find(r => name(r) === who); return {who, redrawn: c2 !== c, q: c2?.q, dy: r2?.getClientRects().length ? Math.round(r2.getBoundingClientRect().top - y) : null}; });
-                log.push(`${tab} : ${JSON.stringify(g)}`); if (g && !g.none && (g.q !== 'e' || g.dy === null || Math.abs(g.dy) > 6)) bad.push(log.at(-1)); }
-            console.log('    ' + log.join('\n    ')); assert.deepStrictEqual(bad, []);
+                console.log(`    ${tab} : ${JSON.stringify(g)}`); if (g && !g.none && (g.q !== 'e' || g.dy === null || Math.abs(g.dy) > 6)) bad.push(`${tab} : ${JSON.stringify(g)}`); }
+            assert.deepStrictEqual(bad, []);
         });
         await t('les Réglages : « Réordonner les pages » (une liste avec sa marge) : la case est aux bords des lignes, pas à ceux de la fenêtre', async () => {
-            await p.evaluate(() => document.getElementById('maintenance-reorder').click()); await sleep(900); const r = await check(); assert.deepStrictEqual(r.bad, []); assert.ok(r.out.length, 'une liste');
+            await cfgPage('nav_menus'); await p.evaluate(() => document.getElementById('maintenance-reorder').click()); await sleep(900); const r = await check(); assert.deepStrictEqual(r.bad, []); assert.ok(r.out.length, 'une liste');
             if (shots) { await p.evaluate(() => { const i = document.querySelector('dialog[open] [data-lrs-q]'); i.value = 'cart'; i.dispatchEvent(new Event('input', {bubbles: true})); }); await sleep(500); await p.screenshot({path: path.join(shots, 'reglages-pages-1280-clair.png')}); }
             await closeAll();
         });

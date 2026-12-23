@@ -34,5 +34,6 @@ Tout se compare **sans accents ni majuscules** (`qi_fold`) : « född » s'écri
 | `name_forms` | `static fn(string $f): array => […]` : d'autres formes de base possibles (radical changé), sans accents |
 | `prepare` | `static fn(string $q, callable $isName): string => …` : remettre l'ordre des mots (« Petrus Mazauds barn » → « barn av Petrus Mazaud ») ; `$isName($mot)` dit si le mot est un nom ou un lieu de la base, même décliné |
 | `exonyms` | `['Bretagne' => 'bretaniya …']` : les lieux dans la langue, sans accents, toutes les formes utiles |
+| `polish` | `static fn(string $phrase): string` : la dernière main sur chaque phrase de la réponse (réponse, « J'ai compris », faits, lignes), quand l'app est dans cette langue : « 7 person(er) » → « 7 personer ») ; facultatif |
 
 Un essai : `tests/donnees/question-langues/<code>.json` puis `QL_LANGS=<code> QL_NO_BROWSER=1 node tests/test-question-langues.js`.

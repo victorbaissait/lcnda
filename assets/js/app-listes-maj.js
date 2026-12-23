@@ -203,7 +203,7 @@
             source: 'Données électorales historiques (voir Élections d’autrefois)', licence: 'voir la page Élections', url: '', installed: s => !!s?.installed, built: s => s?.built || '', size: s => s?.size || 0, online: i => i?.pack,
             items: [one('elections', 'Élections d’autrefois', 'Les résultats commune par commune')]},
         {id: 'bo', icon: '🎖️', theme: 'Personnes et noms', tab: 'bases_officielles', status: 'bo_status', info: 'bo_dl_info', pre: 'bo', finish: 'bo_dl_finish', body: k => ({kind: k}),
-            source: 'Mémoire des hommes (ministère des Armées) ; base Léonore (Archives nationales)', licence: 'Licence Ouverte', url: 'https://www.memoiredeshommes.sga.defense.gouv.fr/',
+            source: 'Mémoire des hommes (ministère des Armées) ; base Léonore (Archives nationales)', licence: 'Licence Ouverte', url: 'https://www.memoiredeshommes.defense.gouv.fr/',
             installed: (s, k) => !!s?.bases?.[k]?.installed, built: (s, k) => s?.bases?.[k]?.built || '', size: (s, k) => s?.bases?.[k]?.size || 0, online: (i, k) => i?.packs?.[k],
             items: [one('mpf', 'Morts pour la France 1914–1918', 'Les fiches des soldats morts pour la France'), one('leonore', 'Légion d’honneur (base Léonore)', 'Les dossiers des décorés')]},
         {id: 'ba', icon: '📇', theme: 'Personnes et noms', tab: 'brevets_annuaires', status: 'ba_status', info: 'ba_dl_info', pre: 'ba', finish: 'ba_dl_finish', body: () => ({}),

@@ -133,11 +133,8 @@ function diagram_sans_vivants(PDO $pdo, array $spec): array
     static $memo = [];
     $k = spl_object_id($pdo);
     if (!isset($memo[$k])) {
-        require_once __DIR__ . '/noms_caches.php'; require_once __DIR__ . '/visibilite.php';
-        $hidden = vis_guest_hidden_ids($pdo); $shown = []; // lu dans main.* : juste aussi derrière les vues qui cachent
-        foreach ($pdo->query('SELECT id FROM main.persons') as $p) { if (!isset($hidden[(int) $p['id']])) { $shown[(int) $p['id']] = true; } }
-        $priv = array_filter($hidden, static fn($h) => $h === 'private');
-        $memo[$k] = [$hidden, ['Fiche confidentielle' => noms_caches($pdo, $priv, $shown), 'Personne vivante' => noms_caches($pdo, array_diff_key($hidden, $priv), $shown)]];
+        require_once __DIR__ . '/visibilite.php';
+        $memo[$k] = [vis_guest_hidden_ids($pdo), array_map(static fn($n) => array_map('strval', array_keys($n)), vis_guest_names($pdo))]; // lus dans main.* : juste aussi derrière les vues qui cachent
     }
     [$hidden, $lists] = $memo[$k];
     if (!$hidden) { return $spec; }

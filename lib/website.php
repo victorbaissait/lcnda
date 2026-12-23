@@ -87,11 +87,12 @@ function website_schema(PDO $pdo): void
 }
 
 /* ═════════ Nettoyage ═════════ */
+require_once __DIR__ . '/html_attributs.php';
 
 /** Une adresse sans danger : relative (sans « schéma »), http(s), mailto, tel, # ; pour une image aussi data:image (png, jpeg, gif, webp). */
 function website_url_ok(string $raw, bool $isSrc): bool
 {
-    $v = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $v = html_attr_value($raw);
     $v = trim((string) preg_replace('/[\x00-\x20\x7f]+/', '', $v));
     if ($v === '') { return true; }
     if ($isSrc && preg_match('#^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$#i', $v)) { return true; }
@@ -102,13 +103,13 @@ function website_url_ok(string $raw, bool $isSrc): bool
 /** Retire d'un HTML de page ce qui pourrait s'exécuter. $removed : combien de choses ont été retirées. */
 function website_defuse(string $html, int &$removed = 0): string
 {
-    $html = str_replace("\0", '', $html);
+    $html = (string) preg_replace('/[\x00-\x08\x0B\x0E-\x1F]+/', '', $html);
     $paired = 'script|style|iframe|object|applet|template|noscript|title|frameset|noembed|noframes|xmp|plaintext|handler|listener';
     $single = 'script|style|iframe|object|applet|template|noscript|title|frameset|noembed|noframes|xmp|plaintext|embed|base|meta|link|frame|portal|animate|set|animatemotion|animatetransform|discard|foreignobject|handler|listener|param';
     for ($i = 0; $i < 6; $i++) { // <scr<script>ipt> : on recommence jusqu'à ce que plus rien ne bouge
         $before = $html;
         $html = (string) preg_replace_callback('#<\s*(' . $paired . ')\b[^>]*>.*?<\s*/\s*\1\s*>#is', static function () use (&$removed) { $removed++; return ''; }, $html);
-        $html = (string) preg_replace_callback('#<\s*/?\s*(' . $single . ')\b[^>]*>#is', static function () use (&$removed) { $removed++; return ''; }, $html);
+        $html = (string) preg_replace_callback('#<\s*/?\s*(' . $single . ')\b[^>]*(?:>|\z)#is', static function () use (&$removed) { $removed++; return ''; }, $html);
         $html = (string) preg_replace('#<\s*/?\s*(html|head|body|!doctype)\b[^>]*>#is', '', $html);
         if ($html === $before) { break; }
     }
@@ -132,7 +133,9 @@ function website_defuse(string $html, int &$removed = 0): string
         return ' style="' . htmlspecialchars($clean, ENT_QUOTES | ENT_HTML5, 'UTF-8', false) . '"';
     }, $html);
     $html = (string) preg_replace('#(java|vb|live)script\s*:#i', '', $html);
-    return $html;
+    // puis chaque balise relue comme un navigateur la lit (lib/html_attributs.php) : c'est ce passage qui décide
+    return html_filter_attributes($html, static fn(string $n, string $v): bool => !str_starts_with($n, 'on') && !in_array($n, ['formaction', 'srcdoc', 'xlink:href', 'ping', 'srcset', 'imagesrcset'], true)
+        && (!in_array($n, ['href', 'src', 'action', 'poster', 'data', 'background', 'cite', 'codebase', 'dynsrc', 'lowsrc'], true) || website_url_ok($v, !in_array($n, ['href', 'action', 'cite'], true))), $removed);
 }
 
 /** Une page ou un fichier .php : le HTML autour du code est désamorcé comme une page ; le code (<?php … ?>, <?= … ?>) est
@@ -177,6 +180,7 @@ function website_svg_clean(string $svg, int &$removed = 0): string
     $svg = website_defuse($svg, $removed);
     $svg = str_replace('<?', '&lt;?', $svg); // jamais de code PHP dans un dessin
     $svg = (string) preg_replace('#\s(href)\s*=\s*("(?!\#)[^"]*"|\'(?!\#)[^\']*\')#i', '', $svg); // dans un SVG : seulement des liens internes (#…)
+    $svg = html_filter_attributes($svg, static fn(string $n, string $v): bool => $n !== 'href' || str_starts_with($v, '#'), $removed);
     return preg_match('#^<svg\b#i', ltrim($svg)) ? $svg : '';
 }
 
@@ -282,7 +286,7 @@ function website_css_clean(string $css): string
     $css = str_replace(['<!--', '-->'], '', $css);
     $css = (string) preg_replace('#expression\s*\(|(java|vb|live)script\s*:|-moz-binding|behavior\s*:#i', '', $css);
     $css = (string) preg_replace_callback('#@import\s+(url\()?\s*["\']?([^"\')\s;]+)["\']?\s*\)?[^;]*;?#i', static fn($m) => preg_match('#^https://fonts\.googleapis\.com/#', $m[2]) ? $m[0] : '', $css);
-    return $css;
+    return (string) preg_replace('#<(?=\s*/?\s*(?:style|script)|!--)#i', '\\\\3c ', $css); // rien de reformé par les retraits ci-dessus (\3c = « < » en CSS)
 }
 
 /** Le script : du texte, jamais lancé dans l'app ; « </script » coupé pour qu'il ne sorte pas de sa balise dans l'aperçu. */

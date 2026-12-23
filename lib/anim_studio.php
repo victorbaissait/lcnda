@@ -121,9 +121,13 @@ function restore_anim_project(PDO $pdo, array $data): array
  *  places : {id: [nom, lat, lon]}
  *  events : [[person_id, année, sorte, lieu id]] — les événements datés et placés (naissance, baptême, mariage, résidence, décès…)
  *  couples : [[personne, personne, année, lieu id]] — les mariages ; bt, dt : les dates écrites (« vers 1750 ») ; occ : le premier métier
+ *  share=1 (le Studio : un film sort de l'app), ou un invité : une personne vivante ou confidentielle garde sa place dans l'arbre, sans nom,
+ *  date, lieu, métier ni événement (elle n'est donc comptée nulle part) ; les événements d'un couple dont l'un est caché partent aussi.
  */
 function anim_people(PDO $pdo): array
 {
+    require_once __DIR__ . '/diagram_bulle.php'; require_once __DIR__ . '/visibilite.php';
+    $mask = !empty($_GET['share']) || !dbl_viewer_is_owner() ? vis_guest_hidden_ids($pdo) : [];
     $kiosk = anim_kiosk();
     $hide = $kiosk ? ' AND COALESCE(p.is_private,0)=0' : '';
     $types = [];
@@ -133,11 +137,12 @@ function anim_people(PDO $pdo): array
     $people = [];
     foreach ($pdo->query("SELECT p.id, p.first_name, p.last_name, p.gender FROM persons p WHERE p.kind<>'animal'$hide") as $p) {
         $people[(int) $p['id']] = ['id' => (int) $p['id'], 'f' => (string) $p['first_name'], 'l' => (string) $p['last_name'], 'g' => $p['gender'] === 'male' ? 'm' : ($p['gender'] === 'female' ? 'f' : 'u'), 'by' => null, 'dy' => null, 'bp' => null, 'dp' => null, 'fa' => null, 'mo' => null, 'bt' => '', 'dt' => '', 'occ' => ''];
+        if ($h = $mask[(int) $p['id']] ?? '') { $people[(int) $p['id']] = ['f' => i18n_t($h === 'private' ? 'Fiche confidentielle' : 'Personne vivante'), 'l' => ''] + $people[(int) $p['id']]; }
     }
     $events = []; $placeIds = [];
     // le métier : le premier événement « profession » (son titre ou sa description)
     foreach ($pdo->query("SELECT e.person_id, COALESCE(NULLIF(TRIM(e.title),''), NULLIF(TRIM(e.description),''), '') AS o, t.slug FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IS NOT NULL AND t.slug IN ('occupation','profession','metier','métier') ORDER BY COALESCE(e.year, 9999), e.id") as $r) {
-        $pid = (int) $r['person_id']; if (isset($people[$pid]) && $people[$pid]['occ'] === '' && $r['o'] !== '') { $people[$pid]['occ'] = mb_substr((string) $r['o'], 0, 80); }
+        $pid = (int) $r['person_id']; if (isset($people[$pid]) && !isset($mask[$pid]) && $people[$pid]['occ'] === '' && $r['o'] !== '') { $people[$pid]['occ'] = mb_substr((string) $r['o'], 0, 80); }
     }
     $q = $pdo->query("SELECT e.person_id, e.family_id, e.event_type_id, e.year, e.place_id, e.date_text FROM events e WHERE e.year IS NOT NULL AND e.year > 0 ORDER BY e.year, e.id");
     $couples = [];
@@ -147,6 +152,7 @@ function anim_people(PDO $pdo): array
         $slug = $types[(int) $e['event_type_id']] ?? 'event';
         $year = (int) $e['year']; $pl = $e['place_id'] !== null ? (int) $e['place_id'] : null;
         $who = $e['person_id'] !== null ? [(int) $e['person_id']] : ($partners[(int) $e['family_id']] ?? []);
+        if ($mask && array_intersect_key($mask, array_flip($who))) { continue; }
         if ($e['family_id'] !== null && preg_match('/^(marr|mari)/', $slug) && count($who) === 2 && isset($people[$who[0]], $people[$who[1]])) { $couples[] = [$who[0], $who[1], $year, $pl]; } // les couples mariés (cordes, distances)
         foreach ($who as $pid) {
             if (!isset($people[$pid])) { continue; }

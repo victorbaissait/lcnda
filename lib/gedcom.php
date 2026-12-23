@@ -184,7 +184,7 @@ function gedcom_date_calendar(string $value): string
 function gedcom_roman(int $n): string
 {
     $o = '';
-    foreach (['X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1] as $r => $v) { while ($n >= $v) { $o .= $r; $n -= $v; } }
+    foreach (['C' => 100, 'XC' => 90, 'L' => 50, 'XL' => 40, 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1] as $r => $v) { while ($n >= $v) { $o .= $r; $n -= $v; } }
     return $o !== '' ? $o : (string) $n;
 }
 
@@ -192,7 +192,7 @@ function gedcom_roman(int $n): string
 function gedcom_roman_value(string $v): int
 {
     if (ctype_digit($v)) { return (int) $v; }
-    $map = ['I' => 1, 'V' => 5, 'X' => 10, 'L' => 50]; $total = 0; $prev = 0;
+    $map = ['I' => 1, 'V' => 5, 'X' => 10, 'L' => 50, 'C' => 100]; $total = 0; $prev = 0;
     foreach (array_reverse(str_split(strtoupper($v))) as $ch) { $n = $map[$ch] ?? 0; $total += $n < $prev ? -$n : $n; $prev = max($prev, $n); }
     return $total;
 }
@@ -202,7 +202,7 @@ function gedcom_republican_core(string $text): ?string
 {
     $t = mb_strtolower(trim(ascii_fold($text)));
     $t = preg_replace('/^(le|du|au)\s+/u', '', $t) ?? $t;
-    if (preg_match('/^(?:(\d{1,2})(?:er|e)?\s+)?(?:(jours?\s+complementaires?|sans-?culottides?|[a-z]+)\s+)?(?:de\s+)?(?:l[\'’]\s*)?an\s+([ivxl]+|\d{1,2})$/u', $t, $m)) {
+    if (preg_match('/^(?:(\d{1,2})(?:er|e)?\s+)?(?:(jours?\s+complementaires?|sans-?culottides?|[a-z]+)\s+)?(?:de\s+)?(?:l[\'’]\s*)?an\s+([ivxlc]+|\d{1,2})$/u', $t, $m)) {
         $month = '';
         if (($m[2] ?? '') !== '') {
             $i = preg_match('/compl|culott/', $m[2]) ? 12 : array_search($m[2], array_map(static fn($x) => ascii_fold($x), GEDCOM_FR_REPUBLICAN_MONTHS), true);

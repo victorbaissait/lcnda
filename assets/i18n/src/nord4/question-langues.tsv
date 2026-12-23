@@ -244,6 +244,7 @@ mariage avant la naissance ¦ avioliitto ennen syntymää ¦ házasságkötés a
 naissance en {a}, et son parent {who} en {b} ¦ syntynyt vuonna {a}, vanhempi {who} vuonna {b} ¦ született: {a}, a szülő ({who}): {b}
 naissance en {a}, après la mort de son parent {who} ({b}) ¦ syntynyt vuonna {a}, vanhemman kuoleman jälkeen ({who}, {b}) ¦ született: {a}, a szülő halála után ({who}, {b})
 {n} fiche(s) à vérifier : {list} ¦ Tarkistettavia kortteja: {n}. {list} ¦ {n} ellenőrizendő adatlap: {list}
+Peut-être aussi {n} personne(s) : seule l’année {y} est connue. ¦ Mahdollisesti lisäksi henkilöitä: {n}. Vain vuosi {y} on tiedossa. ¦ Talán még {n} személy: csak az év ismert ({y}).
 # des textes de la réponse dont la clé est dans un autre fichier français, pas encore traduits en finnois ni en hongrois
 en {y} ¦ vuonna {y} ¦ {y}
 le {date} ¦ {date} ¦ {date}

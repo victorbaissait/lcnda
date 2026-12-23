@@ -162,6 +162,12 @@ echo json_encode(['ok' => 1]);`);
             assert.deepStrictEqual((await api('links', {type: 'person', target_id: 2})).episodes.map(e => e.id), [eps[0].id]);
             assert.match((await post({op: 'link', episode_id: eps[0].id, type: 'nope', target_id: 2})).error || '', /./);
         });
+        await t('rattacher à un lieu : la page de ce lieu le montre, pas celle d’un autre ; détacher le retire', async () => {
+            for (const e of [eps[0], eps[1]]) { const l = await post({op: 'link', episode_id: e.id, type: 'place', target_id: 7, title: 'VALOMBRE'}); assert.ok(!l.error, l.error); }
+            const at = async id => (await api('links', {type: 'place', target_id: id})).episodes.map(e => e.id).sort((a, b) => a - b);
+            assert.deepStrictEqual(await at(7), [eps[0].id, eps[1].id].sort((a, b) => a - b)); assert.deepStrictEqual(await at(8), []);
+            await post({op: 'unlink', episode_id: eps[1].id, type: 'place', target_id: 7}); assert.deepStrictEqual(await at(7), [eps[0].id]);
+        });
         await t('position d’écoute gardée ; recherche dans les titres et descriptions ; filtres', async () => {
             await post({op: 'pos', item: 'e:' + eps[0].id, position: 120, duration: 750}); await post({op: 'episode', id: eps[0].id, patch: {played: 0}});
             const one = (await api('episodes', {podcast_id: pod.id, filter: 'unfinished'})).episodes; assert.deepStrictEqual(one.map(e => [e.id, Math.round(e.position)]), [[eps[0].id, 120]]);
@@ -241,6 +247,10 @@ echo json_encode(['ok' => 1]);`);
             const e = (await api('episodes', {})).episodes; assert.ok(e.length && e.every(x => x.audio_url === ''), 'pas d’écoute en ligne');
             for (const b of [{op: 'add', url: O + '/feed.xml'}, {op: 'refresh'}, {op: 'folders', folders: [], of: {}}, {op: 'download', id: eps[0].id}]) assert.ok((await post(b)).error, 'refusé : ' + b.op);
             assert.strictEqual((await hget({action: 'podcasts', op: 'opml'})).status, 423);
+            // la page d'un lieu se regarde (sans adresse en ligne) ; ce qui est rattaché à une personne reste caché
+            const lieu = (await api('links', {type: 'place', target_id: 7})).episodes; assert.deepStrictEqual(lieu.map(x => [x.id, x.audio_url]), [[eps[0].id, '']]);
+            assert.deepStrictEqual((await api('links', {type: 'person', target_id: 2})).episodes, []);
+            assert.ok((await post({op: 'unlink', episode_id: eps[0].id, type: 'place', target_id: 7})).error, 'détacher : refusé');
             assert.strictEqual(hits, before, 'aucune connexion au site');
             fs.unlinkSync(path.join(tmp, 'consultation.json'));
         });

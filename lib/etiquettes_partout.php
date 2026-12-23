@@ -196,7 +196,7 @@ function etq_type_list(PDO $pdo): array
         if (!db_table_exists($pdo, $d[0])) { continue; }
         $out[] = ['type' => $type, 'icon' => $d[3], 'label' => etq_t($d[4]), 'new' => in_array($type, ETQ_NEW_TYPES, true)];
     }
-    usort($out, static fn($a, $b) => strcoll($a['label'], $b['label']));
+    usort($out, static fn($a, $b) => strcmp(fold_lower((string) $a['label']), fold_lower((string) $b['label'])));
     return $out;
 }
 

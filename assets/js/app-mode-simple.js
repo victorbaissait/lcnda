@@ -365,14 +365,14 @@
 
     /* ═════════════════════════ Le mode : un « moteur » dessiné dans un cadre ═════════════════════════
      * Le même moteur sert au plein écran, à « 👁 Essayer ici » (dans la page des réglages) et à l'aperçu vivant (non cliquable). */
-    const TITLES = {who: ['👋', 'Qui regarde ?'], tree: ['🌳', 'L’arbre'], photos: ['📷', 'Les photos'], slides: ['📷', 'Les photos'], person: ['👤', 'Sa fiche'], note: ['💌', 'Un mot'], house: ['🏠', 'La maison'], family: ['🏡', 'Ma famille proche'], bdays: ['🎈', 'Les anniversaires'], quiz: ['❓', 'Qui est-ce ?'], clock: ['🕰', 'L’heure et la date'], call: ['📞', 'Appeler'], media: ['🎬', 'Un film'], place: ['📍', 'Un lieu'], people: ['👥', 'Les personnes'], day: ['🎂', 'Ce jour-là'], code: ['🔒', 'Quitter'], loading: ['', 'Un instant…'], error: ['', 'Mode simple']};
+    const TITLES = {who: ['👋', 'Qui regarde ?'], tree: ['🌳', 'L’arbre'], photos: ['📷', 'Les photos'], slides: ['📷', 'Les photos'], person: ['👤', 'Sa fiche'], note: ['💌', 'Un mot'], house: ['🏠', 'La maison'], family: ['🏡', 'Ma famille proche'], bdays: ['🎈', 'Les anniversaires'], quiz: ['❓', 'Qui est-ce ?'], clock: ['🕰', 'L’heure et la date'], call: ['📞', 'Appeler'], media: ['🎬', 'Un film'], place: ['📍', 'Un lieu'], people: ['👥', 'Les personnes'], day: ['🎂', 'Ce jour-là'], code: ['🔒', 'Quitter'], loading: ['', 'Un instant…'], error: ['', 'Mode grand-parent']};
     const TILE = {tree: ['🌳', 'L’arbre', 'Toute la famille, de case en case'], photo: ['📷', 'Les photos', ''], people: ['👥', 'Les personnes', 'Chercher quelqu’un par son nom'], day: ['📅', 'Ce jour-là', '']};
 
     function makeMode(host, opts = {}) {
         const live = !opts.preview, full = !!opts.full;
         let S = opts.settings ? clean(opts.settings) : read();
         const V = {screen: 'home', note: '', slideAny: false, quiz: null, quizN: 0, stack: [], center: 0, zoom: 3, slide: 0, slideList: null, slideTags: false, slideTimer: 0, peopleTab: 'family', letter: null, query: '', choosing: false, code: '', photoFilter: 'all', person: 0, viewer: null, auto: false};
-        host.innerHTML = `<div class="ms" role="region" aria-label="Mode simple"><header class="ms-bar"></header><main class="ms-main"></main><div class="ms-msg" role="status" aria-live="polite" hidden></div></div>`;
+        host.innerHTML = `<div class="ms" role="region" aria-label="${esc(i18n('Mode grand-parent'))}"><header class="ms-bar"></header><main class="ms-main"></main><div class="ms-msg" role="status" aria-live="polite" hidden></div></div>`;
         const GP = host.firstElementChild, BAR = $('.ms-bar', GP), MAIN = $('.ms-main', GP), MSG = $('.ms-msg', GP);
         if (!live) GP.setAttribute('inert', '');
         let E = eff(S);
@@ -528,7 +528,7 @@
             MAIN.innerHTML = `<div class="ms-home"><div class="ms-hello"><div><h1 tabindex="-1">${n ? i18n('Bonjour {name} !', {name: esc(n)}) : i18n('Bonjour !')}</h1><p>Touche un gros bouton pour commencer.</p></div></div>
                 <div class="ms-tiles" data-n="${tiles.length}">${tiles.map(t => `<button type="button" class="ms-tile k-${t.base}${isCustom(t.k) ? ' is-added' : ''}${isCustom(t.k) && !t.ready ? ' is-todo' : ''}" data-act="tile" data-to="${t.k}"${t.color ? ` style="background:${t.color}"` : ''}><span class="ms-big" aria-hidden="true">${esc(t.icon)}</span><span><b>${esc(t.label)}</b><small>${esc(isCustom(t.k) && !t.ready ? i18n('⚠️ {what} (caché sur la tablette)', {what: i18n(tileNeed(S.tx[t.k] || {}) || 'Rien à montrer pour l’instant')}) : i18n(sub(t)))}</small>${t.k === 'day' && cnt ? `<span class="ms-badge">${i18n('{n} aujourd’hui', {n: plural(cnt, 'souvenir')})}</span>` : ''}</span></button>`).join('')}</div>
                 <div class="ms-foot"><button type="button" class="ms-btn" data-act="who"><span class="ms-ico" aria-hidden="true">👋</span><span>${n ? i18n('Ce n’est pas {name} ?', {name: esc(n)}) : 'Qui regarde ?'}</span></button>
-                <button type="button" class="ms-btn ms-hold" data-act="hold" aria-label="${i18n('Quitter le mode simple : garde le doigt appuyé {n} secondes, ou garde la touche Entrée enfoncée', {n: S.holdSec})}"><span class="ms-fill" aria-hidden="true"></span><span class="ms-ico" aria-hidden="true">🔒</span><span class="ms-hold-t">Quitter le mode simple<br><span class="ms-hint">${i18n('garde le doigt appuyé {n} s', {n: S.holdSec})}</span></span></button></div></div>`;
+                <button type="button" class="ms-btn ms-hold" data-act="hold" aria-label="${i18n('Quitter le mode grand-parent : garde le doigt appuyé {n} secondes, ou garde la touche Entrée enfoncée', {n: S.holdSec})}"><span class="ms-fill" aria-hidden="true"></span><span class="ms-ico" aria-hidden="true">🔒</span><span class="ms-hold-t">Quitter le mode grand-parent<br><span class="ms-hint">${i18n('garde le doigt appuyé {n} s', {n: S.holdSec})}</span></span></button></div></div>`;
             if (live) bindHold();
         }
         function bindHold() {
@@ -1180,7 +1180,7 @@
     function settingsHtml(s) {
         const ap = appA11y(), e = eff(s), pal = e.pal, rows = contrastRows(pal, s), bad = rows.filter(r => r.r < 7);
         const apCb = {none: 'Normal', protan: 'Protanopie', deutan: 'Deutéranopie', tritan: 'Tritanopie', achroma: 'Achromatopsie', protanomaly: 'Protanomalie', deuteranomaly: 'Deutéranomalie', tritanomaly: 'Tritanomalie'};
-        const linkRow = (k, ico, label, appTxt, own) => `<div class="ms-link"><div class="ms-link-l"><b><span aria-hidden="true">${ico}</span> ${label}</b><span class="ui-badge is-gray">App : ${esc(appTxt)}</span></div><div class="ms-link-r">${tg(`data-ms-link="${k}"`, s.link[k], s.link[k] ? 'Pareil que l’app' : 'Propre au mode simple')}${s.link[k] ? '' : `<div class="ms-own">${own}</div>`}</div></div>`;
+        const linkRow = (k, ico, label, appTxt, own) => `<div class="ms-link"><div class="ms-link-l"><b><span aria-hidden="true">${ico}</span> ${label}</b><span class="ui-badge is-gray">App : ${esc(appTxt)}</span></div><div class="ms-link-r">${tg(`data-ms-link="${k}"`, s.link[k], s.link[k] ? 'Pareil que l’app' : 'Propre au mode grand-parent')}${s.link[k] ? '' : `<div class="ms-own">${own}</div>`}</div></div>`;
         const sec = (k, n, body, summary) => { const [, ico, t] = SECTIONS.find(x => x[0] === k); const o = isOpenSec(k); return `<section class="ms-sec-s ${o ? 'is-open' : ''}" id="ms-s-${k}"><button type="button" class="ms-sec-h" data-ms-sec="${k}" aria-expanded="${o}"><span class="ms-num">${String(n).padStart(2, '0')}</span><span aria-hidden="true">${ico}</span><span class="ms-sec-t">${t}</span><span class="ms-sec-sum">${summary}</span><span class="ms-car" aria-hidden="true">${o ? '▴' : '▾'}</span></button>${o ? `<div class="ms-sec-b">${body}</div>` : ''}</section>`; };
         const vp = D && !s.notInTree ? (P(s.viewer) || P(D.start) || null) : null;
         const voices = TTS ? frVoices() : [];
@@ -1192,16 +1192,16 @@
         <section class="maintenance-panel ms-intro"><span class="ms-intro-ico" aria-hidden="true">🧓</span><div><h3>${esc(i18n('Le mode grand-parent'))} ${UI().badge ? UI().badge('Nouveau', 'blue') : ''}</h3>
             <p>De très gros boutons pour regarder l’arbre, les photos et les fiches, sans rien pouvoir modifier ni supprimer par erreur — pour une personne âgée, un enfant, ou n’importe qui qui veut juste regarder.</p>
             <div class="ms-intro-acts"><button type="button" class="button" data-ms-open="now">▶ ${esc(i18n('Ouvrir le mode grand-parent'))}</button><button type="button" class="button secondary" data-ms-try>${TRY ? 'Fermer l’essai' : '👁 Essayer ici'}</button></div>
-            <div class="ms-topbtn">${tg('data-ms-bool="forAll"', s.forAll, i18n('Montrer le bouton « 🧓 Mode grand-parent » en haut de l’app'), s.forAll ? 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Apparence → « Boutons en haut à droite »).' : 'Caché : le mode simple s’ouvre d’ici, ou par le widget du tableau de bord.')}</div>
+            <div class="ms-topbtn">${tg('data-ms-bool="forAll"', s.forAll, i18n('Montrer le bouton « 🧓 Mode grand-parent » en haut de l’app'), s.forAll ? (A().reglagesA?.() ? 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → « Boutons du haut »).' : 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Apparence → « Boutons en haut à droite »).') : 'Caché : le mode grand-parent s’ouvre d’ici, ou par le widget du tableau de bord.')}</div>
             <div class="ms-try" data-ms-try-box ${TRY ? '' : 'hidden'}></div></div></section>
 
         <section class="maintenance-panel"><h3><span aria-hidden="true">🔗</span> Tes réglages d’accessibilité valent aussi ici</h3>
-            ${UI().notice ? UI().notice('info', 'Ce que tu as réglé dans « ♿ Toute l’app » (daltonisme, contraste, taille du texte, mouvements, voix) s’applique aussi au mode simple. Pour un réglage différent, choisis « Propre au mode simple ».') : ''}
+            ${UI().notice ? UI().notice('info', 'Ce que tu as réglé dans « ♿ Toute l’app » (daltonisme, contraste, taille du texte, mouvements, voix) s’applique aussi au mode grand-parent. Pour un réglage différent, choisis « Propre au mode grand-parent ».') : ''}
             <p class="ms-goapp"><button type="button" class="link-button" data-ms-tab="app">♿ Voir les réglages de toute l’app</button></p>
-            ${linkRow('cb', '🎨', 'Daltonisme', apCb[ap.cb] || 'Normal', `<select data-ms-sel="cb" aria-label="Daltonisme propre au mode simple">${['none', 'protan', 'deutan', 'tritan', 'achroma'].map(k => `<option value="${k}" ${s.cb === k ? 'selected' : ''}>${apCb[k]}</option>`).join('')}</select>`)}
-            ${linkRow('contrast', '🌓', 'Contraste', ap.contrast ? 'élevé' : 'normal', tg('data-ms-bool="contrast"', s.contrast, 'Contraste fort dans le mode simple'))}
+            ${linkRow('cb', '🎨', 'Daltonisme', apCb[ap.cb] || 'Normal', `<select data-ms-sel="cb" aria-label="Daltonisme propre au mode grand-parent">${['none', 'protan', 'deutan', 'tritan', 'achroma'].map(k => `<option value="${k}" ${s.cb === k ? 'selected' : ''}>${apCb[k]}</option>`).join('')}</select>`)}
+            ${linkRow('contrast', '🌓', 'Contraste', ap.contrast ? 'élevé' : 'normal', tg('data-ms-bool="contrast"', s.contrast, 'Contraste fort dans le mode grand-parent'))}
             ${linkRow('size', '🔤', 'Taille du texte (Thème et couleurs)', ap.size + ' %', '<span class="muted">La taille de la section « Tailles » s’applique telle quelle.</span>')}
-            ${linkRow('motion', '🎞', 'Réduire les mouvements', ap.calm ? 'oui' : 'non', tg('data-ms-bool="calm"', s.calm, 'Moins d’animations dans le mode simple'))}
+            ${linkRow('motion', '🎞', 'Réduire les mouvements', ap.calm ? 'oui' : 'non', tg('data-ms-bool="calm"', s.calm, 'Moins d’animations dans le mode grand-parent'))}
             ${linkRow('voice', '🔊', 'Lecture à voix haute', 'vitesse ' + ap.rate + ' %', '<span class="muted">La voix et la vitesse de la section « Voix » s’appliquent.</span>')}
         </section>
 
@@ -1235,7 +1235,7 @@
             `${esc(fontLabel(s.font).replace(/ \(.*\)$/, ''))} · ${s.lnCaps ? 'NOMS en capitales' : 'Noms en minuscules'}`)}
 
         ${sec('voice', 5, `${line('Lecture à voix haute', `${tg('data-ms-bool="voice"', s.voice, 'Montrer les boutons « 🔊 Écouter »')}${TTS ? '' : '<p class="ms-help">⚠️ Ce navigateur ne sait pas lire à voix haute : les boutons 🔊 ne seront pas montrés.</p>'}${why('Une phrase écoutée se comprend même quand on lit mal.')}`)}
-            ${line('Voix', `${s.link.voice ? (UI().notice ? UI().notice('info', 'Pareil que l’app : la voix et la vitesse de « ♿ Toute l’app ».') : '') + '<p><button type="button" class="link-button" data-ms-link-off="voice">Choisir une voix propre au mode simple</button></p>' : ''}
+            ${line('Voix', `${s.link.voice ? (UI().notice ? UI().notice('info', 'Pareil que l’app : la voix et la vitesse de « ♿ Toute l’app ».') : '') + '<p><button type="button" class="link-button" data-ms-link-off="voice">Choisir une voix propre au mode grand-parent</button></p>' : ''}
                 <select data-ms-sel="voiceName" ${s.link.voice || !voices.length ? 'disabled' : ''} aria-label="Voix"><option value="">Voix française de l’appareil</option>${voices.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === s.voiceName ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
                 ${rangeH('rate', 'Vitesse de la voix', s.link.voice ? ap.rate : s.rate, 60, 130, 5, '%', 90).replace('<input', s.link.voice ? '<input disabled' : '<input')}
                 <div class="ms-row-s"><button type="button" class="button small secondary" data-ms-say ${TTS ? '' : 'disabled'}>▶ Essayer</button><button type="button" class="button small secondary" data-ms-hush ${TTS ? '' : 'disabled'}>■ Arrêter</button></div>
@@ -1251,8 +1251,8 @@
                 ${why('Un cadre par ligne se vise sans peine sur une tablette ; trois ou quatre par ligne montrent tout d’un coup sur un grand écran. Sur un téléphone, il n’y en a jamais plus de deux.')}`)}
             ${line('Personnes vivantes', `${segH('living', s.living, [['show', 'Tout montrer'], ['first', 'Prénom seulement'], ['hide', 'Cacher']])}${privacyOn() && s.living === 'show' ? '<p class="ms-help">ℹ️ Le « mode confidentialité » de l’app est allumé : les vivants sont montrés par leur prénom seulement.</p>' : ''}<p class="ms-help">Les fiches marquées « confidentielles » ne sont jamais montrées.</p>${why('Pour montrer l’arbre à un voisin ou à l’école sans dévoiler les vivants.')}`)}
             ${line('Branches', `${branches.length ? `<div class="ms-branches">${branches.map(b => `<label class="ms-branch"><input type="checkbox" data-ms-branch="${esc(b.key)}" ${s.branchesOff.includes(b.key) ? '' : 'checked'}><b>${i18n('Côté {branch}', {branch: esc(b.name)})}</b> <small>${plural(b.n, 'personne')}</small></label>`).join('')}</div>` : '<p class="ms-help">Les branches apparaîtront quand l’arbre sera lu.</p>'}${why('La personne qui regarde, sa famille proche et ses descendants restent toujours visibles.')}`)}
-            ${line('Photos retirées', `<div class="ms-hidden-ph">${hidden.map(m => `<span class="ms-hph"><img src="${esc(m.thumb)}" alt=""><b>${esc(m.title || 'Photo')}</b> <small>${esc(m.date ? String(m.date.y) : '')}</small><button type="button" class="ms-hph-x" data-ms-unhide="${m.id}" aria-label="${i18n('Remettre « {name} » dans le mode simple', {name: esc(m.title || i18n('Photo'))})}" title="Remettre dans le mode simple">×</button></span>`).join('')}</div>
-                <button type="button" class="button secondary" data-ms-pick-hidden>🖼 Choisir les photos à retirer…</button>${why('« Retirer » cache la photo du mode simple seulement : elle reste dans tes médias.')}`)}
+            ${line('Photos retirées', `<div class="ms-hidden-ph">${hidden.map(m => `<span class="ms-hph"><img src="${esc(m.thumb)}" alt=""><b>${esc(m.title || 'Photo')}</b> <small>${esc(m.date ? String(m.date.y) : '')}</small><button type="button" class="ms-hph-x" data-ms-unhide="${m.id}" aria-label="${i18n('Remettre « {name} » dans le mode grand-parent', {name: esc(m.title || i18n('Photo'))})}" title="Remettre dans le mode grand-parent">×</button></span>`).join('')}</div>
+                <button type="button" class="button secondary" data-ms-pick-hidden>🖼 Choisir les photos à retirer…</button>${why('« Retirer » cache la photo du mode grand-parent seulement : elle reste dans tes médias.')}`)}
             ${line('Actes et documents', `${tg('data-ms-bool="docs"', s.docs, 'Montrer aussi les actes et documents', 'Souvent difficiles à lire.')}${why('Une écriture ancienne ou une page dense découragent ; les photos parlent à tout le monde.')}`)}`,
             `${plural(s.tiles.filter(t => t[1]).length, 'gros bouton')} · ${plural(D ? D.media.filter(m => !s.hiddenPhotos.includes(m.id) && (s.docs || !m.doc)).length : 0, 'photo')}`)}
 
@@ -1261,12 +1261,12 @@
             ${line('Cadre photo', `${tg('data-ms-bool="idleFrame"', s.idleFrame, 'Quand personne ne touche, lancer le diaporama')}${rangeH('idleMin', 'Minutes sans toucher', s.idleMin, 1, 60, 1, 'min', 5).replace('<input', s.idleFrame ? '<input' : '<input disabled')}${why('La tablette posée sur le buffet devient un cadre photo de famille.')}`)}`,
             `${i18n('{n} s par photo', {n: s.slideSec})} · ${s.idleFrame ? i18n('cadre après {n} min', {n: s.idleMin}) : i18n('sans cadre photo')}`)}
 
-        ${sec('exit', 8, `${line('Pour quitter', `${rangeH('holdSec', 'Durée de l’appui long', s.holdSec, 1, 10, 0.5, 's', 3)}<p class="ms-help">Garder le doigt sur « 🔒 Quitter le mode simple » (sur l’accueil seulement).</p>${why('Un appui long ne se fait pas par hasard : on ne sort pas par erreur.')}`)}
+        ${sec('exit', 8, `${line('Pour quitter', `${rangeH('holdSec', 'Durée de l’appui long', s.holdSec, 1, 10, 0.5, 's', 3)}<p class="ms-help">Garder le doigt sur « 🔒 Quitter le mode grand-parent » (sur l’accueil seulement).</p>${why('Un appui long ne se fait pas par hasard : on ne sort pas par erreur.')}`)}
             ${line('Code à 4 chiffres', `${tg('data-ms-bool="useCode"', s.useCode, 'Demander aussi un code')}<div class="ms-codein" data-ms-codein>${[0, 1, 2, 3].map(i => `<input type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="${i18n('Chiffre {n} du code', {n: i + 1})}" data-ui-off ${s.useCode || !s.codeHash ? '' : ''}>`).join('')}</div>
                 <p class="ms-help">${s.codeHash ? '🔒 Un code est enregistré (il est gardé caché, même pour l’app). Tape 4 chiffres pour le changer.' : 'Tape 4 chiffres : le code est gardé caché, jamais en clair.'}</p>${why('Utile quand un petit-enfant joue aussi avec la tablette. Ce n’est pas une vraie protection : il évite seulement de sortir par erreur.')}`)}
-            ${line('Sur cet appareil', `${tg('data-ms-dev="start"', !!dev().start, 'Ouvrir l’app directement en mode simple')}<div class="ms-addr"><code>…/#mode-simple</code><button type="button" class="button small secondary" data-ms-copy>📋 Copier</button></div>${why('Sur la tablette de Mamie, l’app s’ouvre toute seule sur les gros boutons. Ajoute l’adresse à l’écran d’accueil de la tablette.')}`)}
+            ${line('Sur cet appareil', `${tg('data-ms-dev="start"', !!dev().start, 'Ouvrir l’app directement en mode grand-parent')}<div class="ms-addr"><code>…/#mode-simple</code><button type="button" class="button small secondary" data-ms-copy>📋 Copier</button></div>${why('Sur la tablette de Mamie, l’app s’ouvre toute seule sur les gros boutons. Ajoute l’adresse à l’écran d’accueil de la tablette.')}`)}
             <h4 class="ms-forall">Pour tout le monde</h4>
-            ${line('Réglages de base', `${tg('data-ms-bool="baseAll"', s.baseAll, 'Ces réglages servent de base sur tous les appareils', s.baseAll ? 'Ils sont gardés avec ta généalogie : chaque tablette ou ordinateur part d’ici.' : 'Coupé : cet appareil garde ses propres réglages du mode simple.')}${why('Tu prépares une fois, et chaque tablette ou ordinateur de la famille démarre pareil.')}`)}`,
+            ${line('Réglages de base', `${tg('data-ms-bool="baseAll"', s.baseAll, 'Ces réglages servent de base sur tous les appareils', s.baseAll ? 'Ils sont gardés avec ta généalogie : chaque tablette ou ordinateur part d’ici.' : 'Coupé : cet appareil garde ses propres réglages du mode grand-parent.')}${why('Tu prépares une fois, et chaque tablette ou ordinateur de la famille démarre pareil.')}`)}`,
             `Appui long ${String(s.holdSec).replace('.', ',')} s · ${s.useCode && s.codeHash ? 'avec code' : 'sans code'}`)}
         </div>
         <aside class="ms-preview" data-ms-preview><div class="ms-pv-head"><span class="eyebrow">Aperçu vivant</span>${bad.length ? (UI().badge ? UI().badge('⚠️ À corriger', 'yellow') : '') : (UI().badge ? UI().badge('✓ Très lisible', 'green') : '')}</div>
@@ -1274,7 +1274,7 @@
             <div class="ms-tablet"><div class="ms-tablet-in" data-ms-pv-host></div></div>
             <p class="ms-pv-meta">Texte <b>${e.fs} px</b> · boutons <b>${e.btnH} px</b> · police <b>${esc(fontLabel(s.font).replace(/ \(.*\)$/, ''))}</b></p>
             <p class="ms-pv-badges">${Object.values(s.link).every(Boolean) ? (UI().badge ? UI().badge('Suit l’accessibilité de l’app', 'blue') : '') : ''}${bad.length && UI().badge ? UI().badge('Contraste à corriger', 'yellow') : ''}</p>
-            <p class="muted ms-small">${vp && !s.notInTree ? i18n('Ce que verra {name} sur une tablette. Le mode simple ne permet <b>ni de modifier, ni de supprimer</b> : ni menu caché, ni clic droit.', {name: esc(vp.first)}) : i18n('Ce que verra la personne sur une tablette. Le mode simple ne permet <b>ni de modifier, ni de supprimer</b> : ni menu caché, ni clic droit.')}</p></aside>
+            <p class="muted ms-small">${vp && !s.notInTree ? i18n('Ce que verra {name} sur une tablette. Le mode grand-parent ne permet <b>ni de modifier, ni de supprimer</b> : ni menu caché, ni clic droit.', {name: esc(vp.first)}) : i18n('Ce que verra la personne sur une tablette. Le mode grand-parent ne permet <b>ni de modifier, ni de supprimer</b> : ni menu caché, ni clic droit.')}</p></aside>
         <button type="button" class="button ms-pv-jump" data-ms-pv-jump aria-label="Voir l’aperçu">👁 Aperçu</button>
         </div>`;
     }
@@ -1318,7 +1318,7 @@
         const slot = $('[data-ms-presets]', box);
         if (slot && UIx.presetsFrame) {
             const today = () => new Date().toISOString();
-            const frame = UIx.presetsFrame({id: 'mode-simple', what: 'les réglages du mode simple (couleurs, tailles, police, voix, ce qu’on montre)', list: presets, quietApply: true,
+            const frame = UIx.presetsFrame({id: 'mode-simple', what: 'les réglages du mode grand-parent (couleurs, tailles, police, voix, ce qu’on montre)', list: presets, quietApply: true,
                 apply: i => { const x = presets()[i]; if (!x) return false; change(st => Object.assign(st, clean({...x.data, ready: st.ready, codeHash: st.codeHash, viewer: st.viewer, notInTree: st.notInTree})), true); toast(i18n('Réglages « {name} » appliqués.', {name: x.name})); return false; },
                 save: name => { const l = presets(), it = {name, date: today(), data: strip(read())}, i = l.findIndex(x => x.name === name); if (i >= 0) l[i] = it; else l.push(it); savePresets(l); },
                 replace: i => { const l = presets(); if (!l[i]) return false; l[i] = {...l[i], date: today(), data: strip(read())}; savePresets(l); },
@@ -1352,7 +1352,7 @@
     function mountTry(box) {
         const host = $('[data-ms-try-box]', box); if (!host) return; host.hidden = false;
         host.innerHTML = '<div class="ms-try-in"></div>'; scaleBox(host.firstElementChild);
-        TRY?.destroy?.(); TRY = makeMode(host.firstElementChild, {onExit: () => { TRY?.destroy(); TRY = null; const p = document.querySelector('.a11y-page [data-ms-box]'); if (p) renderSettings(p); toast('Essai fermé : c’est ainsi qu’on quitte le mode simple.'); }});
+        TRY?.destroy?.(); TRY = makeMode(host.firstElementChild, {onExit: () => { TRY?.destroy(); TRY = null; const p = document.querySelector('.a11y-page [data-ms-box]'); if (p) renderSettings(p); toast('Essai fermé : c’est ainsi qu’on quitte le mode grand-parent.'); }});
         TRY.start('home');
     }
     /** un changement fait dans l'onglet : gardé tout de suite (K2 : app-pages.js voit le localStorage changer et propose « ↶ Annuler ») */
@@ -1403,14 +1403,14 @@
             if (b.dataset.msTileUp || b.dataset.msTileDown) { const k = b.dataset.msTileUp || b.dataset.msTileDown, d = b.dataset.msTileUp ? -1 : 1; change(st => { const i = st.tiles.findIndex(t => t[0] === k), j = i + d; if (j < 0 || j >= st.tiles.length) return; [st.tiles[i], st.tiles[j]] = [st.tiles[j], st.tiles[i]]; }, true); return; }
             if (b.dataset.msUnhide) { const id = Number(b.dataset.msUnhide); change(st => { st.hiddenPhotos = st.hiddenPhotos.filter(x => x !== id); }, true); return; }
             if (b.hasAttribute('data-ms-pick-hidden')) {
-                const cur = read().hiddenPhotos; const list = await A().openMediaPicker?.({multiple: true, types: ['image'], value: cur, title: 'Les photos à retirer du mode simple', intro: 'Coche les photos à ne pas montrer : elles restent dans tes médias.', okLabel: 'Retirer ces photos', allowImport: false});
+                const cur = read().hiddenPhotos; const list = await A().openMediaPicker?.({multiple: true, types: ['image'], value: cur, title: 'Les photos à retirer du mode grand-parent', intro: 'Coche les photos à ne pas montrer : elles restent dans tes médias.', okLabel: 'Retirer ces photos', allowImport: false});
                 if (Array.isArray(list)) { change(st => { st.hiddenPhotos = list.map(m => Number(m.id)).filter(Boolean); }, true); kick(box); } return;
             }
             if (b.dataset.msLinkOff) { change(st => { st.link[b.dataset.msLinkOff] = false; }, true); return; }
             if (b.dataset.msPvTab) { pvScreen = b.dataset.msPvTab; $$('[data-ms-pv-tab]', box).forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-selected', String(x === b)); }); PV?.show(pvScreen); return; }
             if (b.hasAttribute('data-ms-pv-jump')) { $('[data-ms-preview]', box)?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
             if (b.hasAttribute('data-ms-try')) { if (TRY) { TRY.destroy(); TRY = null; renderSettings(box); } else { TRY = true; mountTry(box); b.textContent = 'Fermer l’essai'; } return; }
-            if (b.hasAttribute('data-ms-font')) { const s0 = read(); const f = await UIx().openFontPicker?.({value: s0.font || 'Inter', sample: 'Louise CHASTANG, ta mère', title: 'La police du mode simple', top: ['Atkinson Hyperlegible', 'Luciole', 'OpenDyslexic']}); if (f) { UIx().rememberFont?.(f); change(st => { st.font = f === 'Inter' ? '' : f; }, true); } return; }
+            if (b.hasAttribute('data-ms-font')) { const s0 = read(); const f = await UIx().openFontPicker?.({value: s0.font || 'Inter', sample: 'Louise CHASTANG, ta mère', title: 'La police du mode grand-parent', top: ['Atkinson Hyperlegible', 'Luciole', 'OpenDyslexic']}); if (f) { UIx().rememberFont?.(f); change(st => { st.font = f === 'Inter' ? '' : f; }, true); } return; }
             if (b.hasAttribute('data-ms-say')) { const s0 = read(), e0 = eff(s0); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Bonjour ! Voici Louise Chastang, ta mère. Elle est née le 3 mai 1897 à Arnac-la-Poste.'); u.lang = 'fr-FR'; u.rate = e0.rate / 100; const v = frVoices().find(x => x.voiceURI === e0.voiceName); if (v) u.voice = v; speechSynthesis.speak(u); } catch (_) {} return; }
             if (b.hasAttribute('data-ms-hush')) { try { speechSynthesis.cancel(); } catch (_) {} return; }
             if (b.hasAttribute('data-ms-copy')) { const url = location.origin + location.pathname + '#mode-simple'; try { await navigator.clipboard.writeText(url); toast(i18n('Adresse copiée : {url}', {url})); } catch (_) { toast(url); } return; }

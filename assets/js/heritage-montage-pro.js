@@ -67,6 +67,7 @@
 .mtp-lane{position:relative;height:22px;border-bottom:1px solid rgba(127,127,127,.35)}
 .mtp-lane .mtp-lname{position:absolute;left:0;top:0;bottom:0;width:var(--mt-off,150px);display:flex;align-items:center;padding:0 6px;font-size:12px;font-weight:700;box-sizing:border-box;overflow:hidden;white-space:nowrap}
 .mtp-blk{position:absolute;top:2px;height:18px;border:2px solid var(--ink,#111);background:var(--pale,#e8efff);color:var(--ink,#111);font-size:11px;font-weight:700;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-sizing:border-box;cursor:grab;touch-action:none}
+.mtp-gtag{position:absolute;right:2px;top:1px;font-size:10px;font-style:normal;line-height:1;pointer-events:none}.mtp-gpick h4{margin:6px 0 2px;font-size:13px}.mtp-gpick{max-height:46vh;overflow:auto;border:1px solid var(--ink,#111);padding:4px 8px}
 .mtp-blk.is-grp{background:repeating-linear-gradient(135deg,var(--pale,#e8efff) 0 6px,transparent 6px 12px)}
 .mtp-blk .mtp-rs{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;background:var(--blue,#055dff);opacity:.5}
 .mtp-sm{font:700 10px/1 system-ui,sans-serif!important;min-width:18px}.mtp-sm.is-on{background:var(--blue,#055dff)!important;color:#fff!important}
@@ -170,7 +171,7 @@
         effectIn(cv, g, w, h, x => { pts.forEach(([px, py], i) => (i ? x.lineTo(px / 100 * w, py / 100 * h) : x.moveTo(px / 100 * w, py / 100 * h))); x.closePath(); }, m.mode, m.amt, m.feather / 100 * Math.min(w, h), !!m.invert);
     }
     function applyFaces(cv, g, w, h, f, local) {
-        const boxes = f.boxes.map(b => E().faceAt(b, local));
+        const boxes = f.boxes.map(b => E().faceAt(b, local)).filter(Boolean); if (!boxes.length) return; // un visage hors de l'image à ce moment-là : rien
         effectIn(cv, g, w, h, x => boxes.forEach(b => { x.moveTo((b.x + b.w) / 100 * w, (b.y + b.h / 2) / 100 * h); x.ellipse((b.x + b.w / 2) / 100 * w, (b.y + b.h / 2) / 100 * h, b.w / 200 * w, b.h / 200 * h, 0, 0, Math.PI * 2); }), f.pixel ? 'pixel' : 'blur', f.amt, Math.min(w, h) * 0.02);
     }
 
@@ -284,10 +285,12 @@
         if (!C || !D) return; const P = C.P, pxs = Number(C.pxs?.()) || 0; if (!pxs) return;
         D.querySelectorAll('[data-mt-clip]').forEach(el => {
             if (el.querySelector('.mtp-wave')) return; const [tr, id] = String(el.dataset.mtClip).split(':'); const c = Array.isArray(P[tr]) ? P[tr].find(x => String(x.id) === id) : null; if (!c) return;
-            const len = (parseFloat(el.style.width) || el.offsetWidth) / pxs, h = api.tlClip(tr, c, len, pxs, P); if (h) el.insertAdjacentHTML('beforeend', h);
+            const len = (parseFloat(el.style.width) || el.offsetWidth) / pxs, h = waveHtml(tr, c, len, pxs, P); if (h) el.insertAdjacentHTML('beforeend', h);
         });
     }
-    api.tlClip = (tr, c, len, pxs, P) => {
+    const multiOf = (P, c) => (c?.grp ? (P.groups || []).find(g => g.id === c.grp && g.multi) : null);
+    api.tlClip = (tr, c, len, pxs, P) => { const g = multiOf(P, c); return (g ? `<i class="mtp-gtag" aria-hidden="true" title="📦 ${esc(g.name)}">📦</i>` : '') + waveHtml(tr, c, len, pxs, P); };
+    const waveHtml = (tr, c, len, pxs, P) => {
         if (tr === 'texts') return ''; const so = P.sources[c.s]; if (!so || so.kind === 'image') return '';
         const ent = waves.get(so.src); if (!ent) { waveOf(so.src); return ''; } if (!ent.pk) return '';
         const w = Math.max(6, len * pxs), n = Math.max(2, Math.min(600, Math.round(w / 2))), sp = Math.max(0.01, (Number(c.to) - Number(c.from)) / Math.max(0.01, len)), pk = E().peaksSlice(ent.pk, WAVE_RATE, Number(c.from), Number(c.from) + len * sp, n);
@@ -300,10 +303,15 @@
     api.tlLanes = (P, OFF, pxs) => {
         const out = [];
         if ((P.adj || []).length) out.push(`<div class="mtp-lane" data-mtp-lane="adj"><span class="mtp-lname">🎚️ ${esc(T('Réglages'))}</span>${P.adj.map(a => `<span class="mtp-blk" role="button" tabindex="0" style="left:${OFF + a.at * pxs}px;width:${Math.max(10, a.dur * pxs)}px" data-mtp-adj="${esc(a.id)}" title="${esc(a.name || T('Calque de réglage'))} · ${fmtT(a.at)} → ${fmtT(a.at + a.dur)}">${a.off ? '🙈 ' : ''}${esc(a.name || T('Calque de réglage'))}<i class="mtp-rs" data-mtp-rs></i></span>`).join('')}</div>`);
-        if ((P.groups || []).length && C) { const L = C.layoutV1(P);
-            out.push(`<div class="mtp-lane" data-mtp-lane="grp"><span class="mtp-lname">📦 ${esc(T('Séquences'))}</span>${P.groups.map(g => { const ix = E().groupIdx(P, g.id); if (!ix.length) return ''; const a = L[ix[0]].at, b = L[ix.at(-1)].end; return `<span class="mtp-blk is-grp" role="button" tabindex="0" style="left:${OFF + a * pxs}px;width:${Math.max(10, (b - a) * pxs)}px" data-mtp-grp="${esc(g.id)}" title="📦 ${esc(g.name)} · ${ix.length}">📦 ${esc(g.name)}</span>`; }).join('')}</div>`); }
+        if ((P.groups || []).length && C) { // une ligne ; deux groupes l'un sur l'autre (pistes différentes) : une ligne de plus
+            const L = C.layoutV1(P), rows = [], all = P.groups.map(g => ({g, s: E().groupSpan(P, g.id, L), n: E().groupMembers(P, g.id).length})).filter(x => x.s).sort((x, y) => x.s.a - y.s.a);
+            all.forEach(x => { let r = rows.find(q => q.at(-1).s.b <= x.s.a + 1e-6); if (!r) rows.push(r = []); r.push(x); });
+            rows.forEach((r, k) => out.push(`<div class="mtp-lane" data-mtp-lane="grp"><span class="mtp-lname">${k ? '' : `📦 ${esc(T('Séquences'))}`}</span>${r.map(({g, s, n}) => `<span class="mtp-blk is-grp" role="button" tabindex="0" style="left:${OFF + s.a * pxs}px;width:${Math.max(10, (s.b - s.a) * pxs)}px" data-mtp-grp="${esc(g.id)}" title="📦 ${esc(g.name)} · ${n}">📦 ${esc(g.name)}</span>`).join('')}</div>`)); }
         return out.join('');
     };
+    /** à chaque dessin de la frise (heritage-studio-av.js) : les groupes de plusieurs pistes gardent leurs places entre eux */
+    api.follow = P => { if ((P.groups || []).some(g => g.multi) && ext.montageAV?.layoutV1) E().followGroups(P, ext.montageAV.layoutV1(P)); };
+    api.repane = () => { if (D?.open) C?.redraw(true); };
     api.laneBtns = tr => (['main', 'v', 'a'].includes(tr.kind) ? `<button type="button" class="mtp-sm ${tr.solo ? 'is-on' : ''}" data-mtp-solo="${esc(tr.id)}" title="${esc(T('Solo : n’écouter que cette piste'))}" aria-pressed="${!!tr.solo}">S</button><button type="button" class="mtp-sm ${tr.mute ? 'is-on' : ''}" data-mtp-mute="${esc(tr.id)}" title="${esc(T('Muet : couper le son de cette piste'))}" aria-pressed="${!!tr.mute}">M</button>` : '');
 
     /* ═════════ le panneau 🎯 Élément ═════════ */
@@ -488,48 +496,90 @@
         $('[data-mtp-adel]').addEventListener('click', async () => { if (ro()) return; P.adj = P.adj.filter(x => x.id !== id); d.close(); await C.touch(0); C.undoable(T('Calque de réglage enlevé')); });
     }
 
-    /* ── 21 📦 séquences ── */
+    /* ── 21 📦 séquences : des morceaux de n'importe quelles pistes, collés ou non ── */
+    /** tous les éléments de la frise, piste par piste, avec leur place : [{list, c, tr, at, end, title}] */
+    function elements(P) {
+        const L = C.layoutV1(P), out = []; P.tracks.forEach(tr => {
+            if (tr.kind === 'main') L.forEach(x => out.push({list: 'v1', c: x.c, tr, at: x.at, end: x.end, title: P.sources[x.c.s]?.title || ''}));
+            else { const list = {v: 'v2', t: 'texts', a: 'audio'}[tr.kind]; (P[list] || []).filter(c => E().laneOf(P, c, list) === tr.id).sort((a, b) => a.at - b.at).forEach(c => out.push({list, c, tr, at: Number(c.at), end: Number(c.at) + (list === 'texts' ? Number(c.dur) : E().lenOf(c)), title: list === 'texts' ? String(c.text || '').split('\n')[0] || T('Texte') : P.sources[c.s]?.title || ''})); }
+        }); return out;
+    }
+    /** les pistes verrouillées d'un groupe : il ne bouge pas tant qu'elles le sont */
+    function lockedIn(P, gid) { const l = [...new Set(E().groupMembers(P, gid).map(m => E().laneOf(P, m.c, m.list)))].map(id => P.tracks.find(t => t.id === id)).filter(t => t?.locked); if (l.length) toast(T('🔒 Piste verrouillée : {l}. Clique sur 🔒 à côté de son nom pour la déverrouiller.', {l: l.map(t => t.name || t.id).join(', ')}), 'error'); return l.length > 0; }
     async function groupMake() {
-        const P = C.P; if (P.v1.length < 1) return toast(T('La piste Vidéo 1 est vide.'), 'error');
-        const [tr, c] = selPair(), i0 = tr === 'v1' ? P.v1.indexOf(c) : 0, L = C.layoutV1(P);
-        const opt = sel => P.v1.map((x, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${i + 1}. ${esc(P.sources[x.s]?.title || '')} (${fmtT(L[i].at)})</option>`).join('');
-        const {d, $} = dialog(T('📦 Regrouper en séquence'), `<p class="mtp-note">${esc(T('Plusieurs morceaux qui se suivent deviennent un seul bloc : à déplacer, dupliquer, étalonner ou ouvrir d’un coup.'))}</p>
-            <div class="mtp-grid"><label class="mtp-f"><span>${esc(T('Du morceau'))}</span><select data-mtp-g0>${opt(Math.max(0, i0))}</select></label><label class="mtp-f"><span>${esc(T('Au morceau'))}</span><select data-mtp-g1>${opt(Math.min(P.v1.length - 1, Math.max(0, i0) + 1))}</select></label></div>
+        const P = C.P, els = elements(P); if (!els.length) return toast(T('Le montage est vide.'), 'error');
+        const [tr, c] = selPair(), key = o => `${o.list}:${o.c.id}`, i0 = els.findIndex(o => o.list === tr && o.c === c), first = i0 < 0 ? 0 : i0, on = new Set([key(els[first])]); if (els[first].list === 'v1' && els[first + 1]?.list === 'v1') on.add(key(els[first + 1]));
+        const gname = o => (P.groups || []).find(g => g.id === o.c.grp)?.name;
+        const rows = () => P.tracks.map(t => { const l = els.filter(o => o.tr === t); return l.length ? `<h4>${{main: '🎬', v: '🎬', t: '🔤', a: '🔊'}[t.kind]} ${esc(t.name || t.id)}</h4><ul class="mtp-list">${l.map(o => `<li><label class="ui-toggle"><input type="checkbox" data-mtp-gm="${esc(key(o))}" ${on.has(key(o)) ? 'checked' : ''}><i></i><b>${esc(o.title)}</b></label><span class="mtp-pc">${fmtT(o.at)} → ${fmtT(o.end)}${gname(o) ? ` · ${esc(T('quittera « {n} »', {n: gname(o)}))}` : ''}</span></li>`).join('')}</ul>` : ''; }).join('');
+        const {d, $} = dialog(T('📦 Regrouper en séquence'), `<p class="mtp-note">${esc(T('Coche des morceaux de n’importe quelles pistes, même éloignés : ils deviennent un bloc et gardent leurs places entre eux. On le déplace, le duplique ou l’étalonne d’un coup ; dégrouper remet tout comme avant.'))}</p>
+            <div class="mtp-row"><button type="button" class="button small secondary" data-mtp-gq="fill">↔ ${esc(T('Ajouter tout ce qui est entre'))}</button><button type="button" class="button small secondary" data-mtp-gq="all">${esc(T('Tout cocher'))}</button><button type="button" class="button small secondary" data-mtp-gq="none">${esc(T('Tout décocher'))}</button><span class="mtp-note" data-mtp-gcount role="status"></span></div>
+            <div class="mtp-gpick" data-mtp-gpick>${rows()}</div>
             <label class="mtp-f"><span>${esc(T('Nom de la séquence'))}</span><input type="text" data-mtp-gn maxlength="80" value="${esc(T('Séquence {n}', {n: (P.groups || []).length + 1}))}"></label>
             <div class="mtp-actions"><button type="button" class="button small secondary" data-mtp-x2>${esc(T('Annuler'))}</button><button type="button" class="button small" data-mtp-gok>📦 ${esc(T('Regrouper'))}</button></div>`);
+        const count = () => { $('[data-mtp-gcount]').textContent = T('{n} cochés', {n: on.size}); $('[data-mtp-gok]').disabled = !on.size; }; count();
+        d.addEventListener('change', e => { const b = e.target.closest('[data-mtp-gm]'); if (!b) return; if (b.checked) on.add(b.dataset.mtpGm); else on.delete(b.dataset.mtpGm); count(); });
+        d.addEventListener('click', e => {
+            const q = e.target.closest('[data-mtp-gq]')?.dataset.mtpGq; if (!q) return;
+            if (q === 'none') on.clear(); else if (q === 'all') els.forEach(o => on.add(key(o)));
+            else { const l = els.filter(o => on.has(key(o))); if (!l.length) return; const a = Math.min(...l.map(o => o.at)), b = Math.max(...l.map(o => o.end)); els.forEach(o => { if (o.at >= a - 1e-6 && o.end <= b + 1e-6) on.add(key(o)); }); }
+            d.querySelectorAll('[data-mtp-gm]').forEach(b => { b.checked = on.has(b.dataset.mtpGm); }); count();
+        });
         $('[data-mtp-x2]').addEventListener('click', () => d.close());
         $('[data-mtp-gok]').addEventListener('click', async () => {
-            if (ro()) return; const a = Number($('[data-mtp-g0]').value), b = Number($('[data-mtp-g1]').value);
-            [...P.v1.slice(Math.min(a, b), Math.max(a, b) + 1)].forEach(x => { if (x.grp) delete x.grp; });
-            const g = E().makeGroup(P, a, b, $('[data-mtp-gn]').value.trim() || T('Séquence'), C.nid('g')); d.close(); await C.touch(0); C.undoable(T('📦 Séquence « {n} » faite', {n: g.name}));
+            if (ro() || !on.size) return; const picks = els.filter(o => on.has(key(o))).map(o => ({list: o.list, id: o.c.id}));
+            const g = E().groupAny(P, picks, $('[data-mtp-gn]').value.trim() || T('Séquence'), C.nid('g'), C.layoutV1(P)); if (!g) return; d.close(); await C.touch(0); C.undoable(T('📦 Séquence « {n} » faite', {n: g.name}));
         });
     }
     function groupDialog(gid) {
         const P = C.P, g = (P.groups || []).find(x => x.id === gid); if (!g) return;
-        const inner = () => { const L = C.layoutV1(P); return E().groupIdx(P, gid).map((i, k, arr) => { const c = P.v1[i]; return `<li><b>${k + 1}. ${esc(P.sources[c.s]?.title || '')}</b><span>${fmtT(L[i].at)} · ${fmtT(L[i].end - L[i].at)}</span><button type="button" class="icon-button" data-mtp-gi="up:${i}" ${k ? '' : 'disabled'} aria-label="${esc(T('Monter'))}">↑</button><button type="button" class="icon-button" data-mtp-gi="down:${i}" ${k < arr.length - 1 ? '' : 'disabled'} aria-label="${esc(T('Descendre'))}">↓</button><button type="button" class="icon-button" data-mtp-gi="sel:${i}" aria-label="${esc(T('Choisir ce morceau'))}" title="${esc(T('Choisir ce morceau (ses réglages dans 🎯 Élément)'))}">🎯</button><button type="button" class="icon-button" data-mtp-gi="del:${i}" aria-label="${esc(T('Enlever'))}">🗑</button></li>`; }).join(''); };
+        const mine = () => { const M = new Set(E().groupMembers(P, gid).map(m => m.c)); return elements(P).filter(o => M.has(o.c)); }, icon = (op, o, ch, label, off = false) => `<button type="button" class="icon-button" data-mtp-gi="${op}:${o.list}:${esc(o.c.id)}" ${off ? 'disabled' : ''} aria-label="${esc(T(label))}" title="${esc(T(label))}">${ch}</button>`;
+        const inner = () => { const l = mine(), v = l.filter(o => o.list === 'v1'); return l.map((o, k) => `<li><b>${k + 1}. ${esc(o.title)}</b><span>${esc(o.tr.name || o.tr.id)} · ${fmtT(o.at)} · ${fmtT(o.end - o.at)}</span>${o.list === 'v1' ? icon('up', o, '↑', 'Monter', v[0] === o) + icon('down', o, '↓', 'Descendre', v.at(-1) === o) : ''}${icon('sel', o, '🎯', 'Choisir ce morceau (ses réglages dans 🎯 Élément)')}${icon('out', o, '📤', 'Sortir du groupe (il reste à sa place)')}${icon('del', o, '🗑', 'Enlever du film')}</li>`).join(''); };
         const {d, $} = dialog(`📦 ${g.name}`, `<label class="mtp-f"><span>${esc(T('Nom de la séquence'))}</span><input type="text" data-mtp-gname maxlength="80" value="${esc(g.name)}"></label>
             <b>${esc(T('Dedans (ouvrir la séquence)'))}</b><ol class="mtp-list" data-mtp-ginner>${inner()}</ol>
+            ${g.multi ? `<p class="mtp-note">${esc(T('Glisser un de ses morceaux, ou le bloc 📦 sous les pistes, déplace tout le groupe. Pour en déplacer un seul, sors-le d’abord du groupe.'))}</p>` : ''}
             <b>${esc(T('Étalonner toute la séquence'))}</b><div class="mtp-grid">${rangeF('gexp', 'Exposition (diaphragmes)', -3, 3, 0.05, g.pc?.exp || 0)}${rangeF('gtint', 'Teinte (vert ↔ magenta)', -1, 1, 0.02, g.pc?.tint || 0)}</div>
             <div class="mtp-row">${btn('gcurves', '〰️ Prendre les courbes du morceau choisi')}${btn('gmirror', '🪞 Miroir de toute la séquence')}</div>
             <div class="mtp-actions"><button type="button" class="button small secondary" data-mtp-gdo="left">← ${esc(T('Avancer le bloc'))}</button><button type="button" class="button small secondary" data-mtp-gdo="right">${esc(T('Reculer le bloc'))} →</button><button type="button" class="button small secondary" data-mtp-gdo="dup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary" data-mtp-gdo="ungroup">📤 ${esc(T('Dégrouper'))}</button><button type="button" class="button small" data-mtp-x2>${esc(T('Fermer'))}</button></div>`);
+        const again = () => { const box = $('[data-mtp-ginner]'); if (box) box.innerHTML = inner(); if (!(P.groups || []).some(x => x.id === gid)) d.close(); };
         $('[data-mtp-x2]').addEventListener('click', () => d.close());
         $('[data-mtp-gname]').addEventListener('change', e => { if (ro()) return; g.name = e.target.value.trim().slice(0, 80) || g.name; C.touch(0, false); });
         d.addEventListener('input', e => { const f = e.target.closest('[data-mtp-k="gexp"],[data-mtp-k="gtint"]'); if (!f || ro()) return; g.pc = E().colorClean({...(g.pc || {}), [f.dataset.mtpK === 'gexp' ? 'exp' : 'tint']: Number(f.value)}) || undefined; if (!g.pc) delete g.pc; f.nextElementSibling.textContent = fmtN(f.value); C.eng?.redraw(); });
         d.addEventListener('change', e => { if (e.target.closest('[data-mtp-k="gexp"],[data-mtp-k="gtint"]')) C.touch(0, false); });
         d.addEventListener('click', async e => {
             if (ro()) return; const gi = e.target.closest('[data-mtp-gi]'), gd = e.target.closest('[data-mtp-gdo]'), bd = e.target.closest('[data-mtp-do]');
-            if (gi) { const [op, s] = gi.dataset.mtpGi.split(':'), i = Number(s), c = P.v1[i];
-                if (op === 'sel') { C.sel = {track: 'v1', id: c.id}; C.redraw(true); return; }
-                if (op === 'del') { P.v1.splice(i, 1); }
-                else { const j = op === 'up' ? i - 1 : i + 1; if (P.v1[j]?.grp !== gid) return; [P.v1[i], P.v1[j]] = [P.v1[j], P.v1[i]]; }
-                E().groupsClean(P, P); await C.touch(1); C.undoable(op === 'del' ? T('Morceau enlevé de la séquence') : T('Morceau déplacé dans la séquence')); const box = $('[data-mtp-ginner]'); if (box) box.innerHTML = inner(); if (!P.groups.some(x => x.id === gid)) d.close(); return; }
+            if (gi) { const [op, l, ...r] = gi.dataset.mtpGi.split(':'), id = r.join(':'), c = (P[l] || []).find(x => String(x.id) === id); if (!c) return;
+                if (op === 'sel') { C.sel = {track: l, id: c.id}; C.redraw(true); return; }
+                if (op !== 'out' && P.tracks.find(t => t.id === E().laneOf(P, c, l))?.locked) return toast(T('🔒 Piste verrouillée : {l}. Clique sur 🔒 à côté de son nom pour la déverrouiller.', {l: P.tracks.find(t => t.id === E().laneOf(P, c, l)).name}), 'error');
+                if (op === 'out') delete c.grp; else if (op === 'del') P[l].splice(P[l].indexOf(c), 1);
+                else { const ix = E().groupIdx(P, gid), i = P.v1.indexOf(c), j = ix[ix.indexOf(i) + (op === 'up' ? -1 : 1)]; if (j == null) return; [P.v1[i], P.v1[j]] = [P.v1[j], P.v1[i]]; }
+                E().groupsClean(P, P); await C.touch(1); C.undoable(op === 'out' ? T('📤 Morceau sorti du groupe') : op === 'del' ? T('Morceau enlevé de la séquence') : T('Morceau déplacé dans la séquence')); again(); return; }
             if (bd?.dataset.mtpDo === 'gcurves') { const c = C.selected(); if (!c?.pc?.curves) return toast(T('Le morceau choisi n’a pas de courbes.'), 'error'); g.pc = E().colorClean({...(g.pc || {}), curves: c.pc.curves}); await C.touch(0); C.undoable(T('Courbes appliquées à la séquence')); return; }
             if (bd?.dataset.mtpDo === 'gmirror') { g.mirror = g.mirror?.h ? undefined : {h: true}; if (!g.mirror) delete g.mirror; await C.touch(0); C.undoable(T('🪞 Miroir de la séquence')); return; }
-            if (!gd) return; const op = gd.dataset.mtpGdo;
-            if (op === 'left' || op === 'right') { if (!E().moveGroup(P, gid, op === 'left' ? -1 : 1)) return toast(T('Le bloc est déjà au bout.')); await C.touch(1); C.undoable(T('📦 Bloc déplacé')); return; }
-            if (op === 'dup') { E().dupGroup(P, gid, C.nid); await C.touch(1); C.undoable(T('📦 Séquence dupliquée')); return; }
+            if (!gd) return; const op = gd.dataset.mtpGdo; if (op !== 'ungroup' && lockedIn(P, gid)) return;
+            if (op === 'left' || op === 'right') { const dir = op === 'left' ? -1 : 1, sp = E().groupSpan(P, gid, C.layoutV1(P)), ok = E().groupIdx(P, gid).length ? E().moveGroup(P, gid, dir) : E().placeGroup(P, gid, Math.max(0, sp.a + dir), C.layoutV1); if (!ok) return toast(T('Le bloc est déjà au bout.')); await C.touch(1); C.undoable(T('📦 Bloc déplacé')); again(); return; }
+            if (op === 'dup') { E().dupGroup(P, gid, C.nid, C.layoutV1); await C.touch(1); C.undoable(T('📦 Séquence dupliquée')); return; }
             if (op === 'ungroup') { E().ungroup(P, gid); d.close(); await C.touch(0); C.undoable(T('📦 Séquence dégroupée')); }
         });
+    }
+    /** glisser un morceau d'un groupe (ou son bloc 📦) : tout le groupe avance ensemble ; un simple clic : choisir et se placer, comme d'habitude */
+    let gdragAt = 0; // la fin du dernier glissement : le clic qui suit n'ouvre pas la fenêtre du groupe
+    function groupDrag(e, g, pick) {
+        const P = C.P, tl = D.querySelector('[data-mt-tl]'), inner = tl.querySelector('.h-mt-tlin'), r = inner.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, sx = tl.scrollLeft, pxs = C.pxs(); window.getSelection()?.removeAllRanges();
+        if (pick) { C.sel = pick; C.redraw(true); } let moved = false, stop = false; const sp = E().groupSpan(P, g.id, C.layoutV1(P)); if (!sp) return;
+        const els = [...E().groupMembers(P, g.id).map(m => tl.querySelector(`[data-mt-clip="${m.list}:${CSS.escape(String(m.c.id))}"]`)), tl.querySelector(`[data-mtp-grp="${CSS.escape(g.id)}"]`)].filter(Boolean), dt = ev => (ev.clientX - x0 + tl.scrollLeft - sx) / pxs;
+        const mv = ev => {
+            if (stop || (!moved && Math.abs(ev.clientX - x0) < 4 && Math.abs(ev.clientY - y0) < 6)) return; if (!moved) { moved = true; if (kiosk() || lockedIn(P, g.id)) { stop = true; return; } }
+            const b = tl.getBoundingClientRect(); if (ev.clientX > b.right - 30) tl.scrollLeft += 12; else if (ev.clientX < b.left + C.off() + 30 && tl.scrollLeft > 0) tl.scrollLeft -= 12;
+            const x = Math.max(-sp.a, dt(ev)) * pxs; els.forEach(q => { q.style.transform = `translateX(${x.toFixed(1)}px)`; q.style.zIndex = '5'; });
+        };
+        const end = async ev => {
+            root.removeEventListener('pointermove', mv); root.removeEventListener('pointerup', end); root.removeEventListener('pointercancel', end);
+            if (!moved) { if (pick && ev.type === 'pointerup') C.eng?.seek(Math.max(0, (ev.clientX - r.left - C.off()) / pxs)); return; }
+            gdragAt = Date.now(); if (stop || ev.type !== 'pointerup') return C.redraw(false);
+            const v1 = E().groupIdx(P, g.id), at0 = v1.length ? C.layoutV1(P)[v1[0]].at : sp.a, to = Math.max(0, at0 + dt(ev)); // Vidéo 1 n'a pas de trou : le groupe se range entre deux morceaux
+            if (!E().placeGroup(P, g.id, v1.length ? to : Math.round(to * 10) / 10, C.layoutV1)) return C.redraw(false); await C.touch(1); C.undoable(T('📦 Bloc déplacé'));
+        };
+        root.addEventListener('pointermove', mv); root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
     }
 
     /* ── 22 🗂️ chutier ── */
@@ -649,40 +699,107 @@
     }
     /** une forme ramenée à n points (pour les images clés : même nombre de points) */
     function resample(pts, n) { const out = []; for (let i = 0; i < n; i++) { const f = i / n * pts.length, a = Math.floor(f), b = (a + 1) % pts.length, u = f - a; out.push([pts[a][0] + (pts[b][0] - pts[a][0]) * u, pts[a][1] + (pts[b][1] - pts[a][1]) * u]); } return out; }
-    async function facesDialog(c) {
-        const P = C.P, local = localOf(c); let frame; try { frame = await grabFrame(P, c, local, 1280); } catch (e) { return toast(e.message, 'error'); }
-        let boxes = c.faces ? c.faces.boxes.map(b => ({...b})) : [], drag = null; const can = 'FaceDetector' in root;
-        const {d, $} = dialog(T('🙈 Flouter des visages'), `<p class="mtp-note">${esc(T('Tout se passe sur cet ordinateur, jamais en ligne. L’outil cherche des visages, il ne reconnaît personne et ne garde que les cases à flouter.'))}</p>
-            ${can ? `<div class="mtp-row">${btn('fdetect', '🔍 Trouver les visages sur cette image')}</div>` : `<p class="mtp-warn">${esc(T('Ce navigateur ne sait pas trouver les visages tout seul : pose les cases à la main (glisse sur l’image).'))}</p>`}
-            <div class="mtp-stage"><canvas data-mtp-fc></canvas></div><p class="mtp-note">${esc(T('Glisse sur l’image pour poser une case ; clic sur une case : l’enlever.'))}</p>
-            ${isVideo(P, c) ? tog('ftrack', 'Le flou suit chaque visage (suivi sur la vidéo)', true) : ''}
-            <p class="mtp-warn">⚠️ ${esc(T('Vérifie toujours toute la vidéo : un visage peut être oublié.'))}</p>
-            <div class="mtp-actions"><button type="button" class="button small secondary" data-mtp-x2>${esc(T('Annuler'))}</button><button type="button" class="button small" data-mtp-fok>🙈 ${esc(T('Flouter ces visages'))}</button></div>`);
-        const cv = $('[data-mtp-fc]'); cv.width = frame.width; cv.height = frame.height; const g = cv.getContext('2d');
-        const paint = () => { g.drawImage(frame, 0, 0); g.save(); g.lineWidth = Math.max(2, cv.width / 300); boxes.forEach(b => { g.strokeStyle = '#fff'; g.setLineDash([8, 6]); g.strokeRect(b.x / 100 * cv.width, b.y / 100 * cv.height, b.w / 100 * cv.width, b.h / 100 * cv.height); }); if (drag) { g.strokeStyle = '#055dff'; g.setLineDash([]); g.strokeRect(drag.x, drag.y, drag.w, drag.h); } g.restore(); };
-        const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width, (e.clientY - r.top) / r.height * cv.height]; };
-        cv.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = at(e); drag = {x0: x, y0: y, x, y, w: 0, h: 0}; cv.setPointerCapture(e.pointerId); });
-        cv.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = at(e); drag.x = Math.min(x, drag.x0); drag.y = Math.min(y, drag.y0); drag.w = Math.abs(x - drag.x0); drag.h = Math.abs(y - drag.y0); paint(); });
-        cv.addEventListener('pointerup', () => { if (!drag) return; const r = drag; drag = null;
-            if (r.w < 6 || r.h < 6) { const hit = boxes.findIndex(b => r.x0 >= b.x / 100 * cv.width && r.x0 <= (b.x + b.w) / 100 * cv.width && r.y0 >= b.y / 100 * cv.height && r.y0 <= (b.y + b.h) / 100 * cv.height); if (hit >= 0) boxes.splice(hit, 1); }
-            else boxes.push({id: `f${Date.now() % 1e6}${boxes.length}`, x: r.x / cv.width * 100, y: r.y / cv.height * 100, w: r.w / cv.width * 100, h: r.h / cv.height * 100});
-            paint(); });
-        d.addEventListener('click', async e => { const b = e.target.closest('[data-mtp-do="fdetect"]'); if (!b) return;
-            try { b.disabled = true; const fd = new root.FaceDetector({fastMode: false, maxDetectedFaces: 30}), found = await fd.detect(frame); boxes = [...boxes, ...E().boxesFromDetect(found, cv.width, cv.height)]; paint(); toast(found.length ? T('{n} visages trouvés : vérifie, et ajoute ceux qui manquent.', {n: found.length}) : T('Aucun visage trouvé : pose les cases à la main.')); }
-            catch (_) { toast(T('La recherche des visages n’a pas marché : pose les cases à la main.'), 'error'); } finally { b.disabled = false; } });
-        $('[data-mtp-x2]').addEventListener('click', () => d.close());
-        $('[data-mtp-fok]').addEventListener('click', async () => {
-            if (ro()) return; if (!boxes.length) { delete c.faces; d.close(); await C.touch(0); return; }
-            const track = $('[data-mtp-k="ftrack"]')?.checked, so = P.sources[c.s], okBtn = $('[data-mtp-fok]');
-            if (track && ext.montageTrack?.trackVideo) {
-                okBtn.disabled = true; const from = Number(c.from) || 0, to = Number(c.to) || from + 1;
-                for (const [i, b] of boxes.entries()) { try { const pts = await ext.montageTrack.trackVideo(so.src, from, to, clamp((b.x + b.w / 2) / 100, 0, 1), clamp((b.y + b.h / 2) / 100, 0, 1), {dt: 0.1 * (Number(c.speed) || 1), onStep: p => { okBtn.textContent = `🎯 ${i + 1}/${boxes.length} · ${Math.round(p * 100)} %`; }});
-                    const k0 = pts.findIndex(p => p.t >= local) >= 0 ? pts.findIndex(p => p.t >= local) : 0, dx = b.x + b.w / 2 - pts[k0].fx * 100, dy = b.y + b.h / 2 - pts[k0].fy * 100; // la case garde sa place au moment où elle a été posée
-                    b.x = pts[0].fx * 100 + dx - b.w / 2; b.y = pts[0].fy * 100 + dy - b.h / 2; b.track = pts.map(p => ({t: p.t, fx: p.fx, fy: p.fy})); } catch (_) { /* sans suivi : la case reste en place */ } }
+    /** l'image d'un morceau, ouverte une fois : grab(t) → sa toile (toujours la même), dans le sens où elle se voit (miroir compris) */
+    async function frameReader(P, c, maxSide) {
+        const so = P.sources[c.s]; if (!so) throw new Error(T('Rush introuvable.')); const cv = document.createElement('canvas'), mi = c.mirror || groupOf(P, c)?.mirror, g = cv.getContext('2d', {willReadFrequently: true});
+        const draw = (el, w, h) => { const k = Math.min(1, maxSide / Math.max(w, h)), W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } g.save(); if (mi) { g.translate(mi.h ? W : 0, mi.v ? H : 0); g.scale(mi.h ? -1 : 1, mi.v ? -1 : 1); } g.drawImage(el, 0, 0, W, H); g.restore(); return cv; };
+        if (so.kind === 'image') { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = so.src; await im.decode(); draw(im, im.naturalWidth, im.naturalHeight); return {cv, grab: async () => cv, close() {}}; }
+        const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.playsInline = true; v.crossOrigin = 'anonymous'; v.src = so.src;
+        await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error(T('Vidéo illisible.'))); setTimeout(() => rej(new Error(T('Vidéo trop longue à charger.'))), 20000); });
+        return {cv, async grab(t) {
+            const tt = clamp(t, 0, Math.max(0, v.duration - 0.05)); if (Math.abs(v.currentTime - tt) > 1e-3 || v.readyState < 2) await new Promise(res => { let to = 0; const done = () => { clearTimeout(to); v.removeEventListener('seeked', done); res(); }; v.addEventListener('seeked', done); to = setTimeout(done, 3000); v.currentTime = tt; });
+            return draw(v, v.videoWidth, v.videoHeight);
+        }, close() { v.removeAttribute('src'); try { v.load(); } catch (_) {} }};
+    }
+    const breathe = () => new Promise(r => setTimeout(r, 0)); // on rend la main au navigateur entre deux images
+    /** une case posée à la main suit son visage, en avant puis en arrière depuis l'image où elle a été posée (par paquets de 40 images : mémoire bornée) */
+    async function followBox(rd, b, from, to, {onStep, stopped}) {
+        const TP = ext.montageTrack?.trackPoints; if (!TP) return null; const dt = Math.max(0.1, (to - from) / (E().FACE_PTS - 4)), GW = 320, small = document.createElement('canvas'), sg = small.getContext('2d', {willReadFrequently: true});
+        const x0 = b.x + b.w / 2, y0 = b.y + b.h / 2, at = clamp(b.at ?? from, from, to), pts = [{t: at, fx: x0 / 100, fy: y0 / 100}], total = Math.max(1, Math.ceil((to - from) / dt)); let n = 0;
+        const gray = async t => { const cv = await rd.grab(t); small.width = GW; small.height = Math.max(16, Math.round(GW * cv.height / cv.width)); sg.drawImage(cv, 0, 0, small.width, small.height); const d = sg.getImageData(0, 0, small.width, small.height).data, a = new Float32Array(small.width * small.height); for (let i = 0; i < a.length; i++) a[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; return {d: a, W: small.width, H: small.height}; };
+        for (const dir of [1, -1]) {
+            let t = at, fx = x0 / 100, fy = y0 / 100, first = await gray(at);
+            while (dir > 0 ? t < to - 0.02 : t > from + 1e-6) {
+                const fr = [first], ts = [t]; while (fr.length < 41 && (dir > 0 ? t < to - 0.02 : t > from + 1e-6)) { if (stopped()) return null; t = dir > 0 ? Math.min(to - 0.02, t + dt) : Math.max(from, t - dt); fr.push(await gray(t)); ts.push(t); onStep?.(Math.min(1, ++n / total)); await breathe(); }
+                const {W, H} = fr[0], q = TP(fr, fx * W, fy * H); q.slice(1).forEach(([x, y], i) => pts.push({t: Math.round(ts[i + 1] * 1000) / 1000, fx: x / W, fy: y / H})); fx = q.at(-1)[0] / W; fy = q.at(-1)[1] / H; first = fr.at(-1);
             }
-            c.faces = E().facesClean({on: true, boxes, amt: c.faces?.amt ?? 18}); d.close(); await C.touch(0); C.undoable(T('🙈 {n} visages floutés — vérifie toujours toute la vidéo', {n: boxes.length})); openSec('faces');
+        }
+        pts.sort((p, q) => p.t - q.t); return {...b, x: pts[0].fx * 100 - b.w / 2, y: pts[0].fy * 100 - b.h / 2, track: pts};
+    }
+    async function facesDialog(c) {
+        const P = C.P, video = isVideo(P, c), from = Number(c.from) || 0, to = Math.max(from + 0.1, Number(c.to) || from + 1); let rd; try { rd = await frameReader(P, c, 960); } catch (e) { return toast(e.message, 'error'); }
+        let boxes = c.faces ? JSON.parse(JSON.stringify(c.faces.boxes)) : [], pick = -1, drag = null, job = null, cur = video ? clamp(localOf(c), from, to - 0.05) : 0, shot = document.createElement('canvas');
+        const can = !!ext.visages?.detect, native = 'FaceDetector' in root;
+        const {d, $} = dialog(T('🙈 Flouter des visages'), `<p class="mtp-note">${esc(T('Tout se passe sur cet ordinateur, jamais en ligne. L’outil cherche des visages, il ne reconnaît personne et ne garde que les cases à flouter.'))}</p>
+            ${can ? `<div class="mtp-row">${btn('fscan', video ? '🔍 Trouver les visages dans toute la vidéo' : '🔍 Trouver les visages')}<button type="button" class="button small secondary" data-mtp-do="fstop" hidden>✕ ${esc(T('Arrêter'))}</button><progress max="1" value="0" hidden data-mtp-fprog aria-label="${esc(T('Avancement'))}"></progress></div>
+            ${native ? '' : `<p class="mtp-note">${esc(T('Ce navigateur n’a pas de détecteur de visages : l’app les cherche elle-même, d’après la couleur de la peau. Il faut un film en couleur, et une main ou du bois clair peuvent être pris pour un visage : retire ces cases.'))}</p>`}
+            ${video ? adv(radios('fstep', [['1', 'Une image regardée par seconde', 'rapide', 'un visage qui passe vite peut être manqué'], ['0.5', 'Deux images par seconde', '', ''], ['0.25', 'Quatre images par seconde', 'le plus sûr', 'deux fois plus long']], '0.5', '')) : ''}` : ''}
+            <p class="mtp-note" data-mtp-fst role="status"></p>
+            <div class="mtp-stage"><canvas data-mtp-fc></canvas></div>
+            ${video ? `<label class="mtp-f"><span>${esc(T('Le moment montré'))}</span><input type="range" data-mtp-ft min="${from}" max="${to - 0.05}" step="0.05" value="${cur}"><output>${fmtT(cur - from)}</output></label>` : ''}
+            <p class="mtp-note">${esc(T('Glisse sur l’image pour ajouter une zone. Clique une zone pour la choisir : glisse-la pour la déplacer, tire son coin pour l’agrandir.'))}</p>
+            <ul class="mtp-list" data-mtp-flist></ul>
+            ${video ? tog('ftrack', 'Une zone ajoutée à la main suit son visage', true) : ''}
+            <p class="mtp-warn">⚠️ ${esc(T('Vérifie toujours toute la vidéo : un visage peut être oublié.'))}</p>
+            <div class="mtp-actions"><button type="button" class="button small secondary" data-mtp-x2>${esc(T('Annuler'))}</button><button type="button" class="button small" data-mtp-fok>🙈 ${esc(T('Flouter ces visages'))}</button></div>`, {onClose: () => { if (job) job.stop = true; rd.close(); }});
+        const cv = $('[data-mtp-fc]'), g = cv.getContext('2d'), st = $('[data-mtp-fst]'), prog = $('[data-mtp-fprog]'), scanB = $('[data-mtp-do="fscan"]'), stopB = $('[data-mtp-do="fstop"]'), ok = $('[data-mtp-fok]'), okText = ok.innerHTML;
+        const keep = src => { shot.width = src.width; shot.height = src.height; shot.getContext('2d').drawImage(src, 0, 0); if (cv.width !== src.width || cv.height !== src.height) { cv.width = src.width; cv.height = src.height; } };
+        const paint = (list = null) => {
+            g.drawImage(shot, 0, 0); g.save(); g.lineWidth = Math.max(2, cv.width / 300);
+            (list || boxes.map(b => E().faceAt(b, cur))).forEach((b, i) => { if (!b) return; const on = !list && i === pick, x = b.x / 100 * cv.width, y = b.y / 100 * cv.height, w = b.w / 100 * cv.width, h = b.h / 100 * cv.height; g.strokeStyle = on ? '#055dff' : '#fff'; g.setLineDash(on ? [] : [8, 6]); g.strokeRect(x, y, w, h);
+                if (!list) { const fs = Math.max(12, Math.round(cv.height / 28)); g.font = `700 ${fs}px system-ui,sans-serif`; g.setLineDash([]); g.fillStyle = on ? '#055dff' : 'rgba(0,0,0,.65)'; g.fillRect(x, y, fs * 1.3, fs * 1.2); g.fillStyle = '#fff'; g.textBaseline = 'top'; g.fillText(String(i + 1), x + fs * 0.3, y + fs * 0.12); }
+                if (on) { const s = Math.max(12, cv.width / 60); g.fillStyle = '#055dff'; g.fillRect(x + w - s / 2, y + h - s / 2, s, s); } });
+            if (drag?.mode === 'new') { g.strokeStyle = '#055dff'; g.setLineDash([]); g.strokeRect(drag.x, drag.y, drag.w, drag.h); } g.restore();
+        };
+        const list = () => { $('[data-mtp-flist]').innerHTML = boxes.map((b, i) => `<li><b>${esc(T('Zone {n}', {n: i + 1}))}</b><span class="mtp-pc">${esc(b.src === 'auto' ? T('trouvée toute seule') : T('posée à la main'))}${video ? ` · ${fmtT((b.a ?? from) - from)} → ${fmtT((b.z ?? to) - from)}` : ''}</span>
+            <button type="button" class="button small secondary" data-mtp-fz="see:${i}" aria-pressed="${i === pick}">🎯 ${esc(T('Voir'))}</button><button type="button" class="icon-button" data-mtp-fz="less:${i}" aria-label="${esc(T('Plus petite'))}" title="${esc(T('Plus petite'))}">－</button><button type="button" class="icon-button" data-mtp-fz="more:${i}" aria-label="${esc(T('Plus grande'))}" title="${esc(T('Plus grande'))}">＋</button><button type="button" class="icon-button" data-mtp-fz="del:${i}" aria-label="${esc(T('Enlever cette zone'))}" title="${esc(T('Enlever cette zone'))}">🗑</button></li>`).join('') || `<li>${esc(T('Aucune zone pour l’instant.'))}</li>`; };
+        const show = async t => { cur = clamp(t, from, Math.max(from, to - 0.05)); keep(await rd.grab(cur)); const r = $('[data-mtp-ft]'); if (r) { r.value = String(cur); r.nextElementSibling.textContent = fmtT(cur - from); } paint(); };
+        const busy = on => { [scanB, ok].forEach(b => { if (b) b.disabled = on; }); if (prog) { prog.hidden = !on; prog.value = 0; } if (stopB) stopB.hidden = !on; };
+        const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width, (e.clientY - r.top) / r.height * cv.height]; };
+        cv.addEventListener('pointerdown', e => {
+            if (job) return; e.preventDefault(); const [x, y] = at(e), px = x / cv.width * 100, py = y / cv.height * 100, F = boxes.map(b => E().faceAt(b, cur)), p = F[pick], s = Math.max(14, cv.width / 45); cv.setPointerCapture(e.pointerId);
+            if (p && Math.abs((p.x + p.w) / 100 * cv.width - x) < s && Math.abs((p.y + p.h) / 100 * cv.height - y) < s) { drag = {mode: 'size', px, py, b0: boxes[pick], f0: p}; return; }
+            let hit = -1; F.forEach((b, i) => { if (b && px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h && (hit < 0 || b.w * b.h <= F[hit].w * F[hit].h)) hit = i; });
+            if (hit >= 0) { pick = hit; drag = {mode: 'move', px, py, b0: boxes[hit], f0: F[hit]}; list(); paint(); return; }
+            pick = -1; drag = {mode: 'new', x0: x, y0: y, x, y, w: 0, h: 0};
         });
-        paint();
+        cv.addEventListener('pointermove', e => {
+            if (!drag) return; const [x, y] = at(e), px = x / cv.width * 100, py = y / cv.height * 100;
+            if (drag.mode === 'new') { drag.x = Math.min(x, drag.x0); drag.y = Math.min(y, drag.y0); drag.w = Math.abs(x - drag.x0); drag.h = Math.abs(y - drag.y0); }
+            else if (drag.mode === 'move') boxes[pick] = E().faceEdit(drag.b0, {dx: px - drag.px, dy: py - drag.py});
+            else { const f = drag.f0, w = clamp(f.w + px - drag.px, 1, 100), h = clamp(f.h + py - drag.py, 1, 100); boxes[pick] = E().faceEdit(drag.b0, {kw: w / f.w, kh: h / f.h, dx: (w - f.w) / 2, dy: (h - f.h) / 2}); }
+            paint();
+        });
+        cv.addEventListener('pointerup', () => { if (!drag) return; const r = drag; drag = null; if (r.mode === 'new' && r.w >= 6 && r.h >= 6) { boxes.push({id: `f${Date.now() % 1e6}${boxes.length}`, x: r.x / cv.width * 100, y: r.y / cv.height * 100, w: r.w / cv.width * 100, h: r.h / cv.height * 100, at: cur, fresh: true}); pick = boxes.length - 1; } list(); paint(); });
+        d.addEventListener('click', async e => {
+            const z = e.target.closest('[data-mtp-fz]'); if (z && !job) { const [op, n] = z.dataset.mtpFz.split(':'), i = Number(n), b = boxes[i]; if (!b) return;
+                if (op === 'del') { boxes.splice(i, 1); pick = -1; } else { pick = i; if (op !== 'see') boxes[i] = E().faceEdit(b, {kw: op === 'more' ? 1.15 : 1 / 1.15}); }
+                list(); if (op === 'see' && video && !E().faceAt(b, cur)) return show(b.track?.[0]?.t ?? b.at ?? from); d.querySelector(`[data-mtp-fz="${op}:${Math.min(i, boxes.length - 1)}"]`)?.focus(); return paint(); }
+            if (e.target.closest('[data-mtp-do="fstop"]')) { if (job) job.stop = true; return; }
+            if (!e.target.closest('[data-mtp-do="fscan"]') || job) return;
+            const me = job = {stop: false}, seen = {}, plan = video ? E().faceTimes(from, to, Number(d.querySelector('[name="fstep"]:checked')?.value) || 0.5) : {times: [0], step: 0}; busy(true); pick = -1; let last = 0;
+            try {
+                const res = await E().scanFaces(plan.times, t => rd.grab(t), async im => { const r = await ext.visages.detect(im); seen[r.how] = (seen[r.how] || 0) + 1; return r; }, {stopped: () => me.stop, breathe, onStep: (p, fr) => { if (prog) prog.value = p; st.textContent = T('Image {i} sur {n}…', {i: fr.length, n: plan.times.length}); if (Date.now() - last > 250) { last = Date.now(); keep(rd.cv); paint(fr.at(-1).boxes); } }});
+                if (!d.isConnected) return; const found = E().faceLink(res.frames, {gap: Math.max(2, plan.step * 3)}); boxes = [...boxes.filter(b => b.src !== 'auto'), ...found].slice(0, E().FACE_MAX);
+                const until = res.stopped && res.frames.length ? ` ${T('Arrêté : seul le début, jusqu’à {t}, a été regardé.', {t: fmtT(res.frames.at(-1).t - from)})}` : '';
+                st.textContent = (found.length ? T('{n} visages trouvés : vérifie, et ajoute ceux qui manquent.', {n: found.length}) : seen.none && !seen.skin && !seen.browser ? T('Image en noir et blanc : la recherche ne marche pas ici. Pose les zones à la main, elles suivront chaque visage.') : T('Aucun visage trouvé : pose les cases à la main.')) + until;
+                await show(found[0]?.track[0].t ?? cur);
+            } catch (err) { if (d.isConnected) st.textContent = T('La recherche des visages n’a pas marché : pose les cases à la main.'); }
+            finally { job = null; if (d.isConnected) { busy(false); list(); paint(); } }
+        });
+        let sliding = null; $('[data-mtp-ft]')?.addEventListener('input', e => { if (job) return; const t = Number(e.target.value); e.stopPropagation(); e.target.nextElementSibling.textContent = fmtT(t - from); if (sliding !== null) { sliding = t; return; } sliding = t; (async () => { while (sliding !== null) { const w = sliding; await show(w); if (sliding === w) sliding = null; } })(); });
+        $('[data-mtp-x2]').addEventListener('click', () => d.close());
+        ok.addEventListener('click', async () => {
+            if (ro() || job) return; if (!boxes.length) { const had = !!c.faces; delete c.faces; d.close(); await C.touch(0); if (had) C.undoable(T('Flou des visages enlevé')); return; }
+            const mine = $('[data-mtp-k="ftrack"]')?.checked ? boxes.map((b, i) => (b.fresh ? i : -1)).filter(i => i >= 0) : [];
+            if (mine.length && ext.montageTrack?.trackPoints) {
+                const me = job = {stop: false}; busy(true);
+                try { for (const [k, i] of mine.entries()) { const r = await followBox(rd, boxes[i], from, to, {stopped: () => me.stop, onStep: p => { if (prog) prog.value = (k + p) / mine.length; ok.textContent = `🎯 ${k + 1}/${mine.length} · ${Math.round(p * 100)} %`; }}); if (me.stop) break; if (r) boxes[i] = r; } } catch (_) { /* sans suivi : la zone reste en place */ }
+                job = null; if (!d.isConnected) return; if (me.stop) { busy(false); ok.innerHTML = okText; st.textContent = T('Suivi arrêté : rien n’a été appliqué.'); return; }
+            }
+            c.faces = E().facesClean({on: true, boxes, amt: c.faces?.amt ?? 18, pixel: c.faces?.pixel}); d.close(); await C.touch(0); C.undoable(T('🙈 {n} visages floutés — vérifie toujours toute la vidéo', {n: boxes.length})); openSec('faces');
+        });
+        list(); await show(cur);
     }
 
     /* ── 1 · 2 pipette de blanc (un clic sur l'aperçu) ── */
@@ -778,7 +895,12 @@
             const up = () => { root.removeEventListener('pointermove', mv); root.removeEventListener('pointerup', up); if (moved) { C.touch(0); C.undoable(resize ? T('Calque de réglage allongé') : T('Calque de réglage déplacé')); } else adjDialog(a.id); };
             root.addEventListener('pointermove', mv); root.addEventListener('pointerup', up);
         }, true);
-        dl.addEventListener('click', e => { const g = e.target.closest?.('[data-mtp-grp]'); if (!g || !dl.contains(g)) return; e.preventDefault(); e.stopPropagation(); groupDialog(g.dataset.mtpGrp); }, true);
+        dl.addEventListener('pointerdown', e => {
+            if (e.button) return; const bl = e.target.closest?.('[data-mtp-grp]'), cl = e.target.closest?.('[data-mt-clip]'), P = C.P; if ((!bl && !cl) || e.target.closest('[data-mt-env].is-edit')) return; // 📈 un point de volume reste au volume
+            if (bl) { const g = (P.groups || []).find(x => x.id === bl.dataset.mtpGrp); if (g?.multi) { e.preventDefault(); e.stopPropagation(); groupDrag(e, g, null); } return; }
+            const [tr, ...r] = cl.dataset.mtClip.split(':'), id = r.join(':'), c = (P[tr] || []).find(x => String(x.id) === id), g = multiOf(P, c); if (g) { e.preventDefault(); e.stopPropagation(); groupDrag(e, g, {track: tr, id: c.id}); }
+        }, true);
+        dl.addEventListener('click', e => { const g = e.target.closest?.('[data-mtp-grp]'); if (!g || !dl.contains(g)) return; e.preventDefault(); e.stopPropagation(); if (Date.now() - gdragAt > 300) groupDialog(g.dataset.mtpGrp); }, true);
         dl.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const a = e.target.closest?.('[data-mtp-adj]'), g = e.target.closest?.('[data-mtp-grp]'); if (a) { e.preventDefault(); adjDialog(a.dataset.mtpAdj); } else if (g) { e.preventDefault(); groupDialog(g.dataset.mtpGrp); } });
         // ↔️ avant / après : le trait se glisse sur l'image
         C.cv.addEventListener('pointerdown', e => {

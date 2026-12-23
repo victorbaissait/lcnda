@@ -29,6 +29,8 @@ const t = async (name, fn) => { try { await fn(); done++; console.log('✓ ' + n
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m));
 const CTRL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/, DIRTY = 'Zo\u0002é MAZAUD\u000b';
+/** un dessin de quelques lignes qui en vaut 2^n : des <use> emboîtés */
+const nest = n => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><defs><g id="a0"><rect width="1" height="1"/></g>${Array.from({length: n}, (_, i) => `<g id="a${i + 1}"><use href="#a${i}"/><use href="#a${i}"/></g>`).join('')}</defs><use href="#a${n}"/></svg>`;
 /** un morceau de fichier, du premier texte au second (compris) */
 const cut = (src, from, to) => { const i = src.indexOf(from); assert.ok(i >= 0, 'introuvable : ' + from); const j = src.indexOf(to, i + from.length); assert.ok(j >= 0, 'fin introuvable : ' + to); return src.slice(i, j + to.length); };
 /** les balises d'un dessin : un attribut écrit deux fois, une balise mal fermée ou un attribut sans valeur rendent le fichier illisible */
@@ -149,6 +151,10 @@ $try('demi', static function () use ($part) { eval(str_replace(["function reques
     foreach (['{"name":"abc\ud83d","id":4}', '{"name":"a\ud83d\ude00b\ud83d c","id":4}', '{"name":"C:\\\\ud83d \u00e9 \ude00","id":4}', '{"name":"😀 é","id":4}', '{"name":'] as $c) { $GLOBALS['corps'] = $c; $out[] = a3_request_json(); } return $out; });
 $try('extrait', static function () use ($part, $api) { if (!function_exists('transcription_excerpt')) { eval($part($api, 'transcription_excerpt')); } $t = str_repeat('né à Égletons, baptisé en l’église de Tulle, décédé à Uzerche ; ', 60) . 'témoin : Étienne MAZAUD, maréchal-ferrant. ' . str_repeat('été passé ; ', 60);
     return array_map(static fn($q) => mb_stripos(transcription_excerpt($t, $q), $q) !== false, ['mazaud', 'MAZAUD', 'étienne', 'ÉTIENNE', 'Tulle']); });
+$try('balises', static function () { foreach (['textdocs', 'plus_famille'] as $f) { require_once getcwd() . "/lib/$f.php"; }
+    $l = ['<img src="media/x.png"onerror="a()">', "<img src='media/x.png'/onerror='a()'>", '<img/onerror="a()"src="media/x.png">', '<img alt=">" src="media/x.png" onerror=a()>', '<img src=x onabort=1 onblur=1 onclick=1 onchange=1 onerror=a()>', '<img alt onx="b"error="a()">', '<img o onx="b"nerror="a()">', '<p onclick onx="b"=a()>x</p>', '<a title="x"href="&#106;avascript:a()">x</a>', '<a href="java&#13;script:a()">x</a>', '<a href="&#106avascript:a()">x</a>', '<p>x</p><script src=https://x.test/a.js ', '<base href=https://x.test/ ', '<textarea><p title="</textarea><img src="x"onerror="a()">"></textarea>',
+        '<p class="a" style="color:#111">Né à <a href="https://x.test/?a=1&amp;b=2" title="le 6 mars">Tulle</a>, 3 < 5 <img src="media/a%20b.jpg" alt="« l’acte »"><br/></p>', '<p><img src="data:image/png;base64,iVBORw0KGgo=" alt=""></p>'];
+    return array_map(static fn($f) => array_map(static fn($h) => $f($h), $l), ['website_defuse', 'textdoc_defuse', 'pfam_clean_html']); });
 echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), "\n";`;
     const out = spawnSync(php, [...phpRuntimeArgs(php), '-r', code], {cwd: root, env, encoding: 'utf8', maxBuffer: 64e6}), P = (() => { try { return JSON.parse(String(out.stdout).split('#R#')[1]); } catch (_) { console.log(String(out.stderr || out.stdout).slice(0, 600)); return {}; } })();
     await t('2f. 🌳 GEDCOM, agenda (.ics), contacts (.vcf) et instrument de recherche (EAD) : aucun caractère interdit, le texte entier', () => {
@@ -173,6 +179,11 @@ echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JS
         const md = TX.toMarkdown(d), r = TX.fromMarkdown(md), B = (r.doc || r).sections[0].blocks; assert.equal(B.length, 2, md); assert.equal(B[0].runs.find(x => x.note).note.text, note.replace('\n', ' ')); assert.equal(decodeURIComponent(B[0].runs.find(x => x.href).href), href); assert.equal(B[0].runs.at(-1).x, '.');
     });
     await t('3d. 🌐 Site : une page nommée « … $1 … » garde son nom dans le fil d’Ariane', () => assert.equal(P.crumb, 'Le domaine vendu $1 et \\1'));
+    await t('3e. 🌐 ✍ Pages de site, documents et lettres reçus : aucune balise ne garde d’action cachée, un texte ordinaire revient tel quel', () => {
+        const V = `"[^"]*"|'[^']*'|[^\\s>"'][^\\s>]*`, A = `[^\\s/>][^\\s/>=]*`, attrs = h => [...h.matchAll(new RegExp(`<[a-z][^\\s/>]*((?:[\\s/]*${A}(?:\\s*=\\s*(?:${V}))?)*)`, 'gi'))].flatMap(m => [...m[1].matchAll(new RegExp(`(${A})(?:\\s*=\\s*(${V}))?`, 'g'))].map(x => [x[1].toLowerCase(), x[2] || '']));
+        const own = '<p class="a" style="color:#111">Né à <a href="https://x.test/?a=1&amp;b=2" title="le 6 mars">Tulle</a>, 3 < 5 <img src="media/a%20b.jpg" alt="« l’acte »"><br/></p>', pic = '<p><img src="data:image/png;base64,iVBORw0KGgo=" alt=""></p>';
+        assert.ok(Array.isArray(P.balises), String(P.balises)); P.balises.forEach((l, i) => { l.slice(0, -2).forEach(h => assert.ok(!attrs(h).some(([n, v]) => n.startsWith('on') || (/^(href|src)$/.test(n) && /script|&#/i.test(v))) && !/<(script|base)\b/i.test(h), h)); if (i < 2) assert.deepEqual(l.slice(-2), [own, pic]); else assert.equal(l.at(-1), pic); });
+    });
 
     /* ═════════ 4. 🗝 des noms qui piègent ═════════ */
     const WORDS = ['constructor', '__proto__', 'toString'];
@@ -266,6 +277,7 @@ echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JS
         load('app-refaire-core.js'); const RC = globalThis.LCNDA_EXT.refaireCore, g = n => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><g data-pc="ville:tulle" data-pn="${n}"><rect x="1" y="1" width="50" height="20" fill="#cc0000"/><text x="5" y="15">Tulle</text></g></svg>`;
         const href = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg">' + '<g>'.repeat(21000) + '</g>'.repeat(21000) + '</svg>'), rd = {v: 1, m: {'ville:tulle': {c: '#112233', img: {href}}}};
         const v = RC.apply(g('Tulle'), rd); assert.match(v, /fill="#112233"/); assert.ok(!v.includes('<image')); assert.equal(RC.stats(g('Tulle'), rd).used, 1);
+        assert.ok(RC.svgHref(nest(4))); assert.equal(RC.svgHref(nest(24)), '', 'des symboles emboîtés qui figent la fenêtre');
         assert.doesNotThrow(() => encodeURIComponent(RC.named(g('x'.repeat(39) + '😀 fin')))); assert.equal(RC.clean({m: {'ville:tulle': {t: 'x'.repeat(599) + '😀'}}}).m['ville:tulle'].t, 'x'.repeat(599));
     });
     await t('5j. 🔗 Un lien coupé en plein « %3A », une image nommée « remise 50% » : la lecture continue', () => {
@@ -298,6 +310,7 @@ echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JS
                 const mine = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><script>window.__lu = 1</' + 'script><a href="javascript:void 0"><rect width="40" height="20" fill="#055dff" onclick="1"/></a><text x="5" y="40">Tulle</text></svg>';
                 const s = await pg.evaluate(svg => window.LCNDA_EXT.diagramRender.svg({kind: 'codediagram', cdg: {lang: 'mermaid', src: 'pie\n"a" : 1'}, __cdg: {svg}}, 700), mine);
                 assert.ok(s.includes('Tulle') && s.includes('#055dff'), s.slice(0, 400)); assert.ok(!/<script|onclick|javascript:/i.test(s), (/.{40}(<script|onclick|javascript:).{40}/i.exec(s) || [''])[0]);
+                assert.deepEqual(await pg.evaluate(l => l.map(x => window.LCNDA_EXT.siteKit.cleanSvg(x).split('<use').length - 1), [nest(4), nest(24)]), [9, 0], 'des symboles emboîtés qui figent la fenêtre');
             });
             await t('6c. 🖼 Un dessin copié de la page avec une espace insécable et un caractère invisible devient une image', async () => {
                 const r = await pg.evaluate(async () => { const box = document.createElement('div'); box.innerHTML = '<svg viewBox="0 0 40 20" width="40" height="20"><text x="2" y="12">Zo\u0002é&nbsp;!</text></svg>'; document.body.appendChild(box);

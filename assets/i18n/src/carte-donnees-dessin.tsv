@@ -429,3 +429,7 @@ Cette question ne marche pas : {c} ¦ This query does not work: {c} ¦ Esta cons
 obligatoire ¦ required ¦ obligatorio ¦ Pflichtfeld ¦ obbligatorio ¦ obrigatório ¦ wymagane ¦ verplicht
 jj/mm/aaaa ¦ dd/mm/yyyy ¦ dd/mm/aaaa ¦ TT/MM/JJJJ ¦ gg/mm/aaaa ¦ dd/mm/aaaa ¦ dd/mm/rrrr ¦ dd/mm/jjjj
 colonne ¦ column ¦ columna ¦ Spalte ¦ colonna ¦ coluna ¦ kolumna ¦ kolom
+lu par tous les logiciels de cartes ¦ read by all map software ¦ lo leen todos los programas de mapas ¦ von allen Kartenprogrammen lesbar ¦ letto da tutti i programmi di mappe ¦ lido por todos os programas de mapas ¦ czytany przez wszystkie programy do map ¦ leesbaar in alle kaartprogramma’s
+aux points des formes ¦ to the points of the shapes ¦ a los puntos de las formas ¦ an den Punkten der Formen ¦ ai punti delle forme ¦ aos pontos das formas ¦ do punktów kształtów ¦ aan de punten van de vormen
+Décaler en parallèle ¦ Offset in parallel ¦ Desplazar en paralelo ¦ Parallel versetzen ¦ Sposta in parallelo ¦ Deslocar em paralelo ¦ Odsuń równolegle ¦ Evenwijdig verschuiven
+Retirer ce morceau de la forme ¦ Remove this part of the shape ¦ Quitar esta parte de la forma ¦ Diesen Teil der Form entfernen ¦ Togli questa parte della forma ¦ Retirar esta parte da forma ¦ Usuń tę część kształtu ¦ Dit deel van de vorm verwijderen

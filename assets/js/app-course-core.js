@@ -20,7 +20,7 @@
     const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     const KINDS = ['barrace', 'bubblemove', 'coursecols', 'courselines', 'coursering', 'coursemap'];
     const SEP = '\u0001', EPS = 1e-6;
-    const MAX_KEYS = 400, MAX_SPLIT = 4;
+    const MAX_KEYS = 400, MAX_SPLIT = 4, MAX_SOURCES = 200; // 200 données dans une course : le nombre est écrit à l'écran
 
     /** « 1 234,5 », « 12 % » → nombre ; vide ou illisible → NaN */
     function num(v) {
@@ -35,7 +35,7 @@
     /** une date écrite comme on veut → année décimale : 1850, 1850-06-12, 12/06/1850, « 1850–59 », « années 1850 », « XIXe siècle » ; sinon null */
     function yearOf(v) {
         if (typeof v === 'number') return Number.isFinite(v) && Math.abs(v) <= 3000 ? v : null;
-        const t = str(v, 60); if (!t) return null; let m;
+        const t = str(v, 60); if (!t) return null; if (/^\d{4}$/.test(t)) return +t <= 3000 ? +t : null; let m;
         if ((m = t.match(/^(-?\d{3,4})-(\d{1,2})(?:-(\d{1,2}))?(?!\d)/)) && +m[2] <= 12) return +m[1] + (clamp(+m[2], 1, 12) - 1) / 12 + (m[3] ? (clamp(+m[3], 1, 31) - 1) / 365 : 0);
         if ((m = t.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{3,4})/))) return +m[3] + (clamp(+m[2], 1, 12) - 1) / 12 + (clamp(+m[1], 1, 31) - 1) / 365;
         if ((m = t.match(/^(\d{1,2})[/.](\d{3,4})$/))) return +m[2] + (clamp(+m[1], 1, 12) - 1) / 12;
@@ -51,7 +51,7 @@
     /** un vieux diagramme (barrace, bubblemove) sans o.course : ses propres réglages (top, cumul) valent */
     function courseOf(spec) {
         const o = obj(spec?.o), c = obj(o.course);
-        return {sources: (Array.isArray(c.sources) ? c.sources : []).filter(s => s && typeof s === 'object').slice(0, 24).map((s, i) => ({...s, id: str(s.id, 40) || 's' + (i + 1), type: ['tree', 'list', 'ask', 'table', 'diagram'].includes(s.type) ? s.type : 'table', label: str(s.label, 120), meta: obj(s.meta)})),
+        return {sources: (Array.isArray(c.sources) ? c.sources : []).filter(s => s && typeof s === 'object').slice(0, MAX_SOURCES).map((s, i) => ({...s, id: str(s.id, 40) || 's' + (i + 1), type: ['tree', 'list', 'ask', 'table', 'diagram'].includes(s.type) ? s.type : 'table', label: str(s.label, 120), meta: obj(s.meta)})),
             show: c.show === 'split' ? 'split' : 'one', dir: ['row', 'col'].includes(c.dir) ? c.dir : '', calc: CALCS.includes(c.calc) ? c.calc : (o.cumul && !o.course ? 'cumul' : 'n'),
             window: clamp(num(c.window) || 10, 1, 200), gap: GAPS.includes(c.gap) ? c.gap : 'smooth', top: clamp(Math.round(num(c.top) || num(o.top) || 10), 1, 60),
             order: c.order === 'fixed' ? 'fixed' : 'rank', merge: !!c.merge && spec?.kind !== 'bubblemove', colorBy: c.colorBy === 'src' && spec?.kind !== 'bubblemove' ? 'src' : 'key', from: yearOf(c.from), to: yearOf(c.to), hide: Array.isArray(c.hide) ? c.hide.map(x => str(x, 160)) : []};
@@ -98,13 +98,21 @@
         if (C.calc === 'per100') return p.map(([y, v]) => { const pop = ctx.pop(s, y); return pop > 0 ? [y, v / pop * 100] : null; }).filter(Boolean);
         return p;
     }
-    const mem = new Map(); // par contenu : le dessin commun recopie les lignes à chaque image
-    const hash = rows => { let h = rows.length, g = 5381; const f = v => { const t = String(v ?? ''), n = Math.min(t.length, 200); for (let i = 0; i < n; i++) { const c = t.charCodeAt(i); h = (h * 31 + c) | 0; g = (Math.imul(g, 33) ^ c) | 0; } h = (h * 31 + 7) | 0; g = (Math.imul(g, 33) ^ t.length) | 0; }; for (const r of rows) if (r) { f(r.name); f(r.year); f(r.value); f(r.color); f(r.src); f(r.img); f(r.group); f(r.lat); f(r.x); f(r.y); f(r.size); f(r.rest); } return `${rows.length}.${h}.${g}`; };
+    /* La table est gardée tant que rien ne change. Le dessin commun recopie les lignes à chaque image : on compare donc le contenu, case par case.
+     * Deux textes déjà vus se comparent presque pour rien ; relire chaque lettre coûtait l'essentiel d'une image quand il y a beaucoup de données. */
+    const mem = [], NC = 14, NO = {}, dif = (a, b) => a !== b && (a === a || b === b);
+    const flat = rows => { const a = []; for (const x of rows) { const r = x || NO; a.push(r.name ?? r.label, r.year, r.value, r.color, r.src, r.img, r.group, r.lat, r.lon, r.x, r.y, r.size, r.tint, r.rest); } return a; };
+    function same(rows, a) {
+        if (rows.length * NC !== a.length) return false;
+        for (let i = 0, k = 0; i < rows.length; i++, k += NC) { const r = rows[i] || NO; if (dif(r.value, a[k + 2]) || dif(r.name ?? r.label, a[k]) || dif(r.year, a[k + 1]) || dif(r.color, a[k + 3]) || dif(r.src, a[k + 4]) || dif(r.img, a[k + 5]) || dif(r.group, a[k + 6]) || dif(r.lat, a[k + 7]) || dif(r.lon, a[k + 8]) || dif(r.x, a[k + 9]) || dif(r.y, a[k + 10]) || dif(r.size, a[k + 11]) || dif(r.tint, a[k + 12]) || dif(r.rest, a[k + 13])) return false; }
+        return true;
+    }
     /** build(spec) → la table (gardée tant que les lignes et les réglages ne changent pas) */
     function build(spec) {
-        const rows = Array.isArray(spec?.rows) ? spec.rows : [], C = courseOf(spec), id = JSON.stringify([C, spec?.kind === 'bubblemove', obj(spec?.o).course, spec?.o?.unit, spec?.o?.palette, spec?.o?.pp?.hl ? 0 : spec?.o?.colors]) + hash(rows);
-        const hit = mem.get(id); if (hit) { mem.delete(id); mem.set(id, hit); return hit; }
-        const t = build0(spec, rows, C); mem.set(id, t); if (mem.size > 12) mem.delete(mem.keys().next().value); return t;
+        const rows = Array.isArray(spec?.rows) ? spec.rows : [], C = courseOf(spec), O = obj(spec?.o), c = obj(O.course), imgs = Object.entries(obj(c.imgs)).flat();
+        const id = JSON.stringify([{...C, sources: 0}, C.sources.map(({recipe, meta, ...s}) => [s, {...meta, dates: 0, groups: 0}]), spec?.kind === 'bubblemove', {...c, sources: 0, imgs: 0}, O.unit, O.palette, O.pp?.hl ? 0 : O.colors]);
+        const k = mem.findIndex(e => e.id === id && e.imgs.length === imgs.length && !imgs.some((v, i) => v !== e.imgs[i]) && same(rows, e.rows)); if (k >= 0) { const e = mem[k]; if (k) { mem.splice(k, 1); mem.unshift(e); } return e.t; }
+        const t = build0(spec, rows, C); mem.unshift({id, imgs, rows: flat(rows), t}); if (mem.length > 12) mem.pop(); return t;
     }
     function build0(spec, rows, C) {
         const by = new Map(), srcs = new Map(C.sources.map(s => [s.id, s])), used = new Set(), bub = spec?.kind === 'bubblemove';
@@ -167,16 +175,28 @@
     function tOf(table, year, motion) { const m = motionOf(motion); if (!(table.to > table.from) || year <= table.from) return 0; let a = 0, b = m.dur / (m.dur + m.hold); if (year >= table.to) return b; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (yearAt(table, c, m) < year) a = c; else b = c; } return (a + b) / 2; }
 
     /* ═════════ L'instant : valeurs, rangs qui glissent, premier ═════════ */
-    const order = (table, y) => (table.ranked || table.series).map(s => ({s, r: valueAt(s.pts, y, table.gap, table.step)})).filter(x => x.r && (x.r.v > 0 || x.s.fixed !== undefined)).sort((p, q) => q.r.v - p.r.v || p.s.i - q.s.i);
+    const cMem = new WeakMap();
+    /** 🏃 les noms qui peuvent être à l'écran entre les années a et b. Entre deux dates connues une courbe monte, descend ou s'arrête, sans détour :
+     *  qui reste sous les (top + 2) premiers n'y entre pas. Avec des milliers de noms, une image ne regarde qu'une poignée d'entre eux ; le résultat est le même. */
+    function near(table, a, b) {
+        const L = table.ranked || table.series; if (L.length <= 80) return L;
+        let M = cMem.get(table); if (!M) cMem.set(table, M = {ys: [...new Set([table.from, ...table.years, table.to])].sort((p, q) => p - q), parts: []});
+        const ys = M.ys, n = ys.length; if (n < 2) return L; const val = (s, y) => valueAt(s.pts, y, table.gap, table.step)?.v || 0;
+        const part = k => { if (M.parts[k]) return M.parts[k]; const p = ys[k], q = ys[k + 1], z = q - (q - p) * 1e-3, V = L.map(s => { const v = [val(s, p), val(s, q)]; if (table.gap === 'empty') v.push(val(s, z)); return {s, lo: Math.min(...v), hi: Math.max(...v)}; });
+            const min = V.map(x => x.lo).sort((x, y) => y - x)[table.top + 1] || 0; return (M.parts[k] = V.filter(x => x.hi >= min - EPS).map(x => x.s)); };
+        let i = 0; while (i < n - 2 && ys[i + 1] < a - EPS) i++; let j = i; while (j < n - 2 && ys[j + 1] < b + EPS) j++;
+        if (i === j) return part(i); const all = new Set(); for (let k = i; k <= j; k++) part(k).forEach(s => all.add(s)); return [...all];
+    }
+    const order = (table, y, list = near(table, y, y)) => list.map(s => ({s, r: valueAt(s.pts, y, table.gap, table.step)})).filter(x => x.r && (x.r.v > 0 || x.s.fixed !== undefined)).sort((p, q) => q.r.v - p.r.v || p.s.i - q.s.i);
     function atYear(table, y, motion) {
         const m = motionOf(motion), top = table.top; y = clamp(num(y), table.from, table.to);
-        const now = order(table, y); let rows;
+        const half = table.order === 'fixed' || m.overtake === 'snap' ? 0 : (table.to - table.from) / m.dur * (m.overtake === 'slow' ? .8 : .35), list = near(table, y - half, y + half), now = order(table, y, list); let rows;
         if (table.order === 'fixed') rows = table.series.filter(s => s.fixed !== undefined).map(s => { const r = valueAt(s.pts, y, table.gap, table.step); return {s, r: r || {v: 0, computed: false, missing: true, none: true}, rank: s.fixed, alpha: r ? 1 : .25}; });
         else {
             // le rang glissant : la moyenne des rangs autour de y, sur 0,7 s de film (rien n'est accumulé d'une image à l'autre)
-            const half = m.overtake === 'snap' ? 0 : (table.to - table.from) / m.dur * (m.overtake === 'slow' ? .8 : .35), S = 8, acc = new Map(), n1 = now.length;
+            const S = 8, acc = new Map(), n1 = now.length;
             now.forEach((x, k) => acc.set(x.s, {x, k, sum: 0, w: 0, d: 0}));
-            for (let j = -S; j <= S; j++) { if (!half && j) continue; const w = 1 - Math.abs(j) / (S + 1), yy = clamp(y + half * j / S, table.from, table.to), l = j ? order(table, yy) : now, pos = new Map(l.map((q, k) => [q.s, k])); acc.forEach((e, s) => { const q = Math.min(pos.has(s) ? pos.get(s) : n1, top + 1); e.sum += w * q; e.w += w; e.d += Math.sign(j) * q; }); }
+            for (let j = -S; j <= S; j++) { if (!half && j) continue; const w = 1 - Math.abs(j) / (S + 1), yy = clamp(y + half * j / S, table.from, table.to), l = j ? order(table, yy, list) : now, pos = new Map(l.map((q, k) => [q.s, k])); acc.forEach((e, s) => { const q = Math.min(pos.has(s) ? pos.get(s) : n1, top + 1); e.sum += w * q; e.w += w; e.d += Math.sign(j) * q; }); }
             rows = [...acc.values()].map(e => ({s: e.x.s, r: e.x.r, rank: e.w ? e.sum / e.w : e.k, k: e.k, going: e.d > 0 ? 'out' : 'in'})).map(e => ({...e, alpha: clamp(top - e.rank, 0, 1)})).filter(e => e.alpha > .001).sort((p, q) => p.rank - q.rank || p.k - q.k);
         }
         const out = rows.map(({s, r, rank, alpha, going}) => ({key: s.key, name: s.name, label: s.label, src: s.src, group: s.group, value: r.v, rank, alpha, ...(going ? {going} : {}), color: s.color, img: s.img, i: s.i, computed: !!r.computed, missing: !!r.missing, none: !!r.none, lat: s.lat, lon: s.lon}));
@@ -193,7 +213,7 @@
         if (oMem.has(table)) return oMem.get(table);
         if (table.split) { const l = table.split.flatMap(overtakes).sort((a, b) => a.year - b.year); oMem.set(table, l); return l; } // un dessin par donnée : les passages en tête de chacun
         const out = [], ys = table.years.length ? [...new Set([table.from, ...table.years, table.to])].sort((a, b) => a - b) : [];
-        const head = y => { let b = null; for (const s of table.ranked || table.series) { const r = valueAt(s.pts, y, table.gap, table.step); if (r && r.v > 0 && (!b || r.v > b.v)) b = {s, v: r.v}; } return b; };
+        const head = y => { let b = null; for (const s of near(table, y, y)) { const r = valueAt(s.pts, y, table.gap, table.step); if (r && r.v > 0 && (!b || r.v > b.v || (r.v === b.v && s.i < b.s.i))) b = {s, v: r.v}; } return b; };
         const push = (y, h, p) => out.push({year: r2(y), key: h.s.key, label: h.s.label, color: h.s.color, value: h.v, prev: p?.s.key || '', prevLabel: p?.s.label || ''});
         const dig = (a, ha, b, hb, d) => { // entre deux années : où le premier change (par moitiés)
             if ((ha?.s || null) === (hb?.s || null)) return; if (d <= 0 || b - a < .02) { if (hb) push(b, hb, ha); return; }
@@ -285,6 +305,6 @@
         return ext.courseDraw?.fit ? ext.courseDraw.fit(s, F, width) : R.svg({...s, o: {...s.o, width: F[0]}}, F[0]);
     }
 
-    ext.course = Object.assign(ext.course || {}, {KINDS, FORMATS, CALCS, GAPS, build, at, atYear, yearAt, tOf, total, overtakes, svgAt, courseOf, motionOf, valueAt, yearOf, num, stepOf, dateFields, aggregate, fromCells, fromSpec, looksYears, sample, fold});
+    ext.course = Object.assign(ext.course || {}, {KINDS, FORMATS, CALCS, GAPS, MAX_SOURCES, build, at, atYear, yearAt, tOf, total, overtakes, svgAt, courseOf, motionOf, valueAt, yearOf, num, stepOf, dateFields, aggregate, fromCells, fromSpec, looksYears, sample, fold});
     if (typeof module === 'object' && module.exports) module.exports = ext.course;
 })(typeof window !== 'undefined' ? window : globalThis);

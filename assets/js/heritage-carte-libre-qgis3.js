@@ -344,7 +344,7 @@
     function numericFields(fc) { const cnt = new Map(); (fc?.features || []).slice(0, 2000).forEach(f => { for (const [k, v] of Object.entries(f.properties || {})) { if (BAD.has(k) || k.startsWith('_') || v === '' || v == null || typeof v === 'boolean') continue; if (Number.isFinite(num(v, NaN))) cnt.set(k, (cnt.get(k) || 0) + 1); } }); return [...cnt.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]); }
     const pointsOf = (fc, field) => (fc?.features || []).flatMap(f => ptsOf(f.geometry).map(c => ({lon: +c[0], lat: +c[1], v: num(f.properties?.[field], NaN)}))).filter(p => Number.isFinite(p.v));
     /** les bornes des classes : rondes (breaks du moteur) si tout est positif, sinon des écarts égaux */
-    function classBreaks(vals, n) { const v = vals.filter(Number.isFinite); if (!v.length) return []; const lo = Math.min(...v), hi = Math.max(...v); if (lo > 0 && C()?.breaks) { const b = C().breaks(v, n); if (b.length >= 2) return b; } if (hi === lo) return [hi]; return Array.from({length: n}, (_, i) => r2(lo + (hi - lo) * (i + 1) / n)); }
+    function classBreaks(vals, n) { const v = vals.filter(Number.isFinite); if (!v.length) return []; const lo = v.reduce((m, x) => (x < m ? x : m)), hi = v.reduce((m, x) => (x > m ? x : m)); if (lo > 0 && C()?.breaks) { const b = C().breaks(v, n); if (b.length >= 2) return b; } if (hi === lo) return [hi]; return Array.from({length: n}, (_, i) => r2(lo + (hi - lo) * (i + 1) / n)); }
 
     /* ═════════════ ▦ Grille régulière ═════════════ */
     /** Lambert azimutale équivalente (sphère) centrée sur (lon0, lat0), en km : des cases de même surface partout */

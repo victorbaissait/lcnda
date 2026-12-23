@@ -114,8 +114,19 @@ const t = async (name, fn) => { try { if (before) await before(); await fn(); co
             assert.match(await p.evaluate(s => eval(s).textContent, top), /Vérifie toujours toute la vidéo/);
             const c = await p.locator('dialog[open] [data-mtp-fc]').boundingBox(); await p.mouse.move(c.x + c.width * 0.4, c.y + c.height * 0.3); await p.mouse.down(); await p.mouse.move(c.x + c.width * 0.6, c.y + c.height * 0.7, { steps: 5 }); await p.mouse.up();
             await p.evaluate(() => { const x = document.querySelector('dialog[open] [data-mtp-k="ftrack"]'); if (x) x.checked = false; });
+            // la zone est dans la liste : agrandie avec ＋, enlevée avec 🗑, puis reposée
+            const w0 = await p.evaluate(() => document.querySelectorAll('dialog[open] [data-mtp-flist] [data-mtp-fz^="del"]').length); assert.equal(w0, 1); await p.click('dialog[open] [data-mtp-fz="more:0"]'); await p.click('dialog[open] [data-mtp-fz="del:0"]'); assert.equal(await p.$$eval('dialog[open] [data-mtp-fz^="del"]', l => l.length), 0);
+            await p.mouse.move(c.x + c.width * 0.4, c.y + c.height * 0.3); await p.mouse.down(); await p.mouse.move(c.x + c.width * 0.6, c.y + c.height * 0.7, { steps: 5 }); await p.mouse.up();
             await p.click('dialog[open] [data-mtp-fok]'); await until(m => eval(m).P.v1[0].faces?.boxes?.length >= 1, mt);
             await set(X => { delete X.P.v1[0].faces; X.P.v1[0].s = 0; });
+        });
+        await t('8 🔍 visages cherchés dans toute la vidéo (moteur de l’app), avec avancement, ✕ Arrêter et un seul chemin par visage', async () => {
+            // le vrai moteur est essayé sans navigateur (test-montage-pro-engine.js) ; ici : l'écran, avec un visage qui avance
+            await p.evaluate(() => { const V = window.LCNDA_EXT.visages; window.__vis = V.detect; let n = 0; V.detect = async () => { await new Promise(r => setTimeout(r, 60)); n++; window.__visN = n; return { boxes: [{ x: 10 + n * 2, y: 30, w: 12, h: 20 }], how: 'skin' }; }; });
+            await cmd('pro:faces'); await p.waitForSelector('dialog[open] [data-mtp-do="fscan"]', { timeout: 20000 }); await p.click('dialog[open] [data-mtp-do="fscan"]'); await p.waitForSelector('dialog[open] [data-mtp-do="fstop"]:not([hidden])');
+            await p.click('dialog[open] [data-mtp-do="fstop"]'); await p.waitForSelector('dialog[open] [data-mtp-do="fscan"]:not([disabled])', { timeout: 20000 }); const n1 = await p.evaluate(() => window.__visN); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => window.__visN), n1, 'arrêté : plus rien n’est calculé');
+            await p.click('dialog[open] [data-mtp-do="fscan"]'); await p.waitForSelector('dialog[open] [data-mtp-do="fscan"]:not([disabled])', { timeout: 60000 }); assert.equal(await p.$$eval('dialog[open] [data-mtp-fz^="del"]', l => l.length), 1);
+            await p.click('dialog[open] [data-mtp-fok]'); await until(m => eval(m).P.v1[0].faces?.boxes?.[0]?.track?.length >= 2, mt); await p.evaluate(() => { window.LCNDA_EXT.visages.detect = window.__vis; }); await set(X => { delete X.P.v1[0].faces; });
         });
         await t('9 🖼️ mosaïque : 2 côte à côte → deux incrustations cadrées', async () => {
             await cmd('pro:mosaic'); await p.waitForSelector('dialog[open] [data-mtp-mok]'); await p.click('dialog[open] [data-mtp-mok]');
@@ -153,6 +164,15 @@ const t = async (name, fn) => { try { if (before) await before(); await fn(); co
             const len = await p.evaluate(m => eval(m).P.v1.reduce((s, c) => s + c.to - c.from, 0), mt); assert.ok(len < 3.2 && len > 1.8, `reste ${len}`);
             await p.getByRole('button', { name: '↶ Annuler' }).last().click(); await until(m => eval(m).P.v1.length === 1, mt);
         });
+        await t('15 🤫 silences d’une piste son : partout en même temps (images, son et titre raccourcis ensemble), ou un trou ; ↶ Annuler rend tout', async () => {
+            await set(X => { const a = X.P.tracks.find(t => t.kind === 'a').id, tx = X.P.tracks.find(t => t.kind === 't').id; X.P.v1 = [{ id: 'vi', s: 1, from: 0, to: 4, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }]; X.P.audio = [{ id: 'au', s: 2, track: a, at: 0, from: 0, to: 4, vol: 1 }]; X.P.texts = [{ id: 'tt', track: tx, at: 0, dur: 4, text: 'Voix', size: 6 }]; });
+            const avant = await p.evaluate(m => JSON.stringify([eval(m).P.v1, eval(m).P.audio, eval(m).P.texts]), mt);
+            await cmd('pro:silences'); await p.waitForSelector('dialog[open] [data-mtpe-on]', { timeout: 30000 }); assert.match(await p.evaluate(s => eval(s).textContent, top), /coupe aussi/); await p.click('dialog[open] [data-mtpe-ok]'); await until(m => eval(m).P.audio.length === 2, mt);
+            const r = await p.evaluate(m => { const P = eval(m).P; return [P.v1.length, P.v1[0].to, P.audio.at(-1).at + P.audio.at(-1).to - P.audio.at(-1).from, P.texts[0].dur]; }, mt); assert.equal(r[0], 1); assert.ok(r[1] < 3.2 && Math.abs(r[1] - r[2]) < 0.05 && Math.abs(r[1] - r[3]) < 0.05, `tout reste calé : ${JSON.stringify(r)}`);
+            await p.getByRole('button', { name: '↶ Annuler' }).last().click(); await until(m => eval(m).P.audio.length === 1, mt); assert.equal(await p.evaluate(m => JSON.stringify([eval(m).P.v1, eval(m).P.audio, eval(m).P.texts]), mt), avant);
+            await cmd('pro:silences'); await p.waitForSelector('dialog[open] [data-mtpe-on]', { timeout: 30000 }); await p.check('dialog[open] [name="mtpehow"][value="hole"]'); await p.click('dialog[open] [data-mtpe-ok]'); await until(m => eval(m).P.audio.length === 2, mt);
+            assert.deepEqual(await p.evaluate(m => { const P = eval(m).P; return [P.v1[0].to, P.texts[0].dur, Math.round(P.audio[1].at + P.audio[1].to - P.audio[1].from)]; }, mt), [4, 4, 4]); await set(X => { X.P.audio = []; X.P.texts = []; });
+        });
         await t('16 📝 monter par le texte (moteur d’essai) : la phrase barrée est coupée', async () => {
             await p.evaluate(() => { window.LCNDA_EXT.outilsB.whisperStub = { initWhisper: async () => ({ transcribeData: () => ({ promise: Promise.resolve({ segments: [{ text: ' Bonjour, ici Jeanne MAZAUD.', t0: 0, t1: 100 }, { text: ' Née à Tulle.', t0: 300, t1: 400 }] }) }), release: async () => {} }) }; });
             await cmd('pro:text'); await p.waitForSelector('dialog[open] [data-mtpe-tx]'); await p.click('dialog[open] [data-mtpe-tx]');
@@ -181,11 +201,17 @@ const t = async (name, fn) => { try { if (before) await before(); await fn(); co
             await p.evaluate(() => document.querySelector('[data-mtp-do="roll:10"]').click()); await until(([m, a]) => eval(m).P.v1[1].from !== a, [mt, a[1][0]]);
             const b = await p.evaluate(m => eval(m).P.v1.slice(0, 2).map(c => [c.from, c.to]), mt); assert.ok(b[0][1] > a[0][1] && b[1][0] > a[1][0], JSON.stringify([a, b]));
         });
-        await t('21 📦 séquence : regroupée, ouverte, dégroupée', async () => {
-            await cmd('pro:group'); await p.waitForSelector('dialog[open] [data-mtp-gok]'); await p.selectOption('dialog[open] [data-mtp-g0]', '0'); await p.selectOption('dialog[open] [data-mtp-g1]', '1'); await p.click('dialog[open] [data-mtp-gok]');
+        await t('21 📦 groupe de plusieurs pistes, morceaux non collés : fait, ouvert, glissé d’un bloc, dégroupé (l’état d’avant)', async () => {
+            await set(X => { const mk = (id, s) => ({ id, s, from: 0, to: 2, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }), tx = X.P.tracks.find(t => t.kind === 't').id; X.P.v1 = [mk('g1', 0), mk('g2', 1), mk('g3', 0)]; X.P.texts = [{ id: 'gt', track: tx, at: 1, dur: 1, text: 'Titre lié', size: 6 }]; X.P.groups = []; });
+            const etat = () => p.evaluate(m => { const P = eval(m).P; return JSON.stringify([P.v1, P.v2, P.texts, P.audio, P.groups]); }, mt), avant = await etat();
+            await cmd('pro:group'); await p.waitForSelector('dialog[open] [data-mtp-gok]'); await p.click('dialog[open] [data-mtp-gq="none"]'); for (const k of ['v1:g1', 'v1:g3', 'texts:gt']) await p.evaluate(k => document.querySelector(`dialog[open] [data-mtp-gm="${k}"]`).click(), k); await p.click('dialog[open] [data-mtp-gok]');
             await until(m => (eval(m).P.groups || []).length === 1, mt); await p.click('[data-mtp-grp]'); await p.waitForSelector('dialog[open] [data-mtp-ginner] li');
-            assert.equal(await p.$$eval('dialog[open] [data-mtp-ginner] li', l => l.length), 2); await p.click('dialog[open] [data-mtp-gdo="ungroup"]');
-            await until(m => (eval(m).P.groups || []).length === 0, mt);
+            assert.equal(await p.$$eval('dialog[open] [data-mtp-ginner] li', l => l.length), 3); await p.click('dialog[open] [data-mtp-gdo="ungroup"]'); await until(m => (eval(m).P.groups || []).length === 0, mt); assert.equal(await etat(), avant, 'dégroupé : l’état d’avant');
+            // un morceau ajouté avant : le titre suit son morceau ; puis glisser le titre emmène tout le groupe
+            await cmd('pro:group'); await p.waitForSelector('dialog[open] [data-mtp-gok]'); await p.click('dialog[open] [data-mtp-gq="none"]'); for (const k of ['v1:g1', 'texts:gt']) await p.evaluate(k => document.querySelector(`dialog[open] [data-mtp-gm="${k}"]`).click(), k); await p.click('dialog[open] [data-mtp-gok]'); await until(m => (eval(m).P.groups || []).length === 1, mt);
+            await set(X => { X.P.v1.unshift({ id: 'g0', s: 1, from: 0, to: 3, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }); }); await until(m => Math.abs(eval(m).P.texts[0].at - 4) < 0.01, mt);
+            const b = await p.locator('[data-mt-clip="texts:gt"]').boundingBox(), pxs = b.width; await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2 - pxs * 3, b.y + b.height / 2, { steps: 6 }); await p.mouse.up();
+            await until(m => eval(m).P.v1[0].id === 'g1' && Math.abs(eval(m).P.texts[0].at - 1) < 0.01, mt); await p.getByRole('button', { name: '↶ Annuler' }).last().click(); await until(m => eval(m).P.v1[0].id === 'g0' && Math.abs(eval(m).P.texts[0].at - 4) < 0.01, mt); await set(X => { X.P.texts = []; X.P.groups = []; X.P.v1.forEach(c => { delete c.grp; }); });
         });
         await t('22 🗂️ chutier : favori, « pas encore utilisés »', async () => {
             await cmd('pro:bin'); await p.waitForSelector('dialog[open] [data-mtp-bfav]'); await p.click('dialog[open] [data-mtp-bfav="0"]');
@@ -196,6 +222,7 @@ const t = async (name, fn) => { try { if (before) await before(); await fn(); co
             await set(X => { X.P.v1 = [{ id: 'vr', s: 0, from: 0, to: 1, tr: { type: 'none', d: 1 }, look: {}, vol: 1, restore: { on: true, dust: 0.6, stab: true, sfps: 10 } }]; X.select('v1', 'vr'); });
             await p.evaluate(() => document.querySelector('[data-mtp-do="restoreprep"]').click());
             await until(() => window.LCNDA_EXT.montageProEdit._rcache.size === 1, null, { timeout: 60000 });
+            await until(() => /Prêt/.test(document.querySelector('[data-mtp-do="restoreprep"]')?.textContent || ''), null, { timeout: 60000 }); const e = await p.evaluate(() => { const r = [...window.LCNDA_EXT.montageProEdit._rcache.values()][0]; return [r.done.size, r.imgs, r.bytes, r.bm.size]; }); assert.ok(e[0] >= 1 && e[1] >= 10 && e[2] > 0 && e[3] >= 1, `tranches gardées sur le disque, image décodée pour l’aperçu : ${e}`);
             await set(X => { X.P.v1[0].restore.film = 16; }); // la cadence (vitesse conforme) se règle dans le panneau ; ici le calcul seul
         });
         await t('25 🖼️ image en cours (PNG) et suite d’images (ZIP)', async () => {

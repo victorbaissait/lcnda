@@ -113,8 +113,8 @@
     const STUCK = '.modal-head, .ui-l6, .tool-strip'; // ce qui peut rester collé en haut, au-dessus de la case
     const solid = c => !!c && !/^rgba|\/|transparent/.test(c); // une couleur qui ne laisse rien voir derrière
     const scrollerOf = el => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (o === 'auto' || o === 'scroll') return p; } return document.scrollingElement; };
-    /** ce qui défile vraiment (sur un téléphone, une page défile en entier) */
-    const moverOf = el => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return p; return document.scrollingElement; };
+    /** ce qui défile vraiment (sur un téléphone, une page défile en entier ; derrière une fenêtre, la page ne bouge jamais) */
+    const moverOf = el => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if ((/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) || p.tagName === 'DIALOG') return p; return document.scrollingElement; };
     const edges = sc => (sc === document.scrollingElement ? {top: 0, bottom: root.innerHeight} : sc.getBoundingClientRect());
 
     let pf = 0; const placeSoon = () => { if (live.size && !pf) pf = requestAnimationFrame(() => { pf = 0; live.forEach(c => { if (!c.bar.isConnected) return; c.place(); if (c.spot && c.touched?.isConnected) c.spot.y = c.touched.getBoundingClientRect().top; }); }); };

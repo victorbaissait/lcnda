@@ -143,6 +143,11 @@ async function dessins() {
 }
 
 async function calculs() {
+    await t('carte à trous, ma commune : deux traits de rappel ne se croisent jamais, dans aucun modèle, à 390 ni à 900 px, exercice et solution', async () => {
+        const cote = (a, b, c, d, e, f) => (c - a) * (f - b) - (d - b) * (e - a), coupe = (p, q) => cote(p[0], p[1], p[2], p[3], q[0], q[1]) * cote(p[0], p[1], p[2], p[3], q[2], q[3]) < 0 && cote(q[0], q[1], q[2], q[3], p[0], p[1]) * cote(q[0], q[1], q[2], q[3], p[2], p[3]) < 0; let vus = 0;
+        for (const [n, k, p] of MODELES.filter(m => /^cm(trous|commune)\//.test(m[0]))) for (const w of [390, 900]) for (const f of k === 'cmtrous' ? ['', 'solution'] : ['']) { const S = [...(await dessin(avec(exemple(k, p), f ? { feuille: f } : {}), w)).matchAll(/<path d="M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)" fill="none" stroke="[^"]+" stroke-width="[\d.]+"\/><circle/g)].map(m => m.slice(1, 5).map(Number)); vus += S.length; S.forEach((a, i) => S.slice(0, i).forEach(b => assert.ok(!coupe(a, b), `${n} ${w} ${f} : ${a} × ${b}`))); }
+        assert.ok(vus > 60, vus + ' traits lus');
+    });
     const point = (rings, x, y) => M.dedans(rings, x, y), bord = (rings, x, y) => Math.min(...rings.flatMap(R => R.map((a, i) => { const b = R[(i + 1) % R.length], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y); }))), chiffres = d => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map(m => +m[0]);
     await t('8. cmlettres : chaque lettre étirée reste dans sa zone (point par point, à 1 pixel près), et le mot la remplit d’un bout à l’autre', () => {
         const forme = [[[0, 40], [90, 0], [220, 30], [300, 10], [330, 120], [260, 190], [150, 150], [60, 200], [10, 130]]];
@@ -232,15 +237,17 @@ async function refaire() {
     const dess = async (s, w) => { let v = R2.svg(J(s), w); for (let i = 0; i < 2000 && /data-geo-wait/.test(v); i++) { await new Promise(q => setTimeout(q, 15)); v = R2.svg(J(s), w); } return v; };
     /** ce qu'il y a dans un morceau (balises comprises) */
     const dans = (svg, cle) => { const i = svg.indexOf(`data-pc="${cle}"`); assert.ok(i > 0, cle + ' absent'); let j = svg.indexOf('>', i) + 1, n = 1; const a = svg.lastIndexOf('<', i), rx = /<(\/?)g\b[^>]*?(\/?)>/g; rx.lastIndex = j; let m; while (n && (m = rx.exec(svg))) { if (m[2]) continue; n += m[1] ? -1 : 1; j = rx.lastIndex; } return svg.slice(a, j); };
+    /** ce qui peint un morceau : ses balises (sauf la marque de couleur, qu'on ne voit pas) et les dégradés qu'il emploie */
+    const peint = (svg, cle) => { const d = dans(svg, cle).replace(/<rect width="0" height="0"[^>]*>/g, ''); return d + [...new Set([...d.matchAll(/url\(#([^)]+)\)/g)].map(m => m[1]))].map(id => { const i = svg.search(new RegExp(`<(?:linear|radial)Gradient[^>]*id="${id}"`)); return i < 0 ? '' : svg.slice(i, svg.indexOf('Gradient>', i)); }).join(''); };
     const VUES = [...PREMIERS.map(([n, , s]) => [n, s]), ['cmbonjour, le dos', avec(PREMIERS.find(p => p[0] === 'cmbonjour')[2], { face: 'verso' })], ['cmtrous, la solution', avec(PREMIERS.find(p => p[0] === 'cmtrous')[2], { feuille: 'solution' })]], vues = {};
     await t('Refaire le dessin : à 900 et 390 px, chaque morceau est reconnu, nommé, rangé avec ses pareils ; relu et récrit, le dessin est le même octet pour octet', async () => {
         for (const [n, s] of VUES) for (const w of [900, 390]) { const v = await dess(s, w), noms = R2.KINDS[s.kind].pieces, L = C.pieces(v, noms), par = new Map(L.map(p => [p.key, p])); vues[n + w] = v; assert.equal(C.write(C.parse(v)), v, `${n} ${w} : relu`);
             for (const m of v.matchAll(/data-pc="([^"]+)"/g)) { const p = par.get(m[1]); assert.ok(p, `${n} ${w} : ${m[1]} pas reconnu`); assert.ok(p.name && p.group, `${n} ${w} : ${m[1]} sans nom ou sans groupe`); } }
     });
     await t('Refaire le dessin : pour chaque sorte de morceaux, changer la couleur, déplacer, agrandir, tourner, cacher et récrire marche', () => {
-        for (const [n, s] of VUES) { const v = vues[n + 900], L = C.pieces(v, R2.KINDS[s.kind].pieces).filter(p => !p.auto), roles = new Map(); L.forEach(p => { if (!roles.has(p.role)) roles.set(p.role, p); });
+        for (const [n, s] of VUES) { const v = vues[n + 900], L = C.pieces(v, R2.KINDS[s.kind].pieces).filter(p => !p.auto && v.includes(`data-pc="${p.key}"`)), roles = new Map(); L.forEach(p => { if (!roles.has(p.role)) roles.set(p.role, p); });
             for (const [r, p] of roles) { const q = `${n} : ${p.key}`, info = C.info(v, p.key), f = ch => { const x = C.apply(v, un({ [p.key]: ch }), { W: 900 }); assert.doesNotMatch(x, BAD, q); assert.ok(C.parse(x), q); return x; };
-                const c = f({ c: VERT }); assert.ok(c !== v && dans(c, p.key).replace(/<rect width="0" height="0"[^>]*>/g, '').includes(VERT), q + ' : la couleur ne se voit pas'); assert.notEqual(f({ dx: 9, dy: -4, s: 1.3, r: 8 }), v, q + ' : ne bouge pas');
+                const c = f({ c: VERT }); assert.ok(c !== v && peint(c, p.key).includes(VERT), q + ' : la couleur ne se voit pas'); assert.notEqual(f({ dx: 9, dy: -4, s: 1.3, r: 8 }), v, q + ' : ne bouge pas');
                 if (r !== 'fond') assert.ok(!f({ h: 1 }).includes(`data-pc="${p.key}"`), q + ' : reste visible'); if (info.texts.length) assert.ok(f({ t: ['Essai récrit'] }).includes('Essai récrit'), q + ' : texte pas récrit'); }
         }
     });

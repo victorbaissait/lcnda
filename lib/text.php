@@ -206,37 +206,38 @@ function text_file_utf16_to_utf8(string $path): string
 /**
  * 🔒 Une image qui sort de l'app telle quelle (livre de famille en ePub, musée) : sans ses métadonnées (EXIF avec la position GPS,
  * l'appareil, la date ; XMP ; IPTC ; commentaires), sans la réencoder (aucune perte de qualité). JPEG : seule l'orientation
- * de l'EXIF est gardée (la photo reste dans le bon sens) ; PNG : sans les blocs de texte ni eXIf ; WebP : sans EXIF ni XMP.
- * Autre chose (ou un fichier qui ne se lit pas comme prévu) : rendu tel quel.
+ * de l'EXIF est gardée (la photo reste dans le bon sens), et rien après la fin de l'image (la vidéo d'une « photo animée » de
+ * téléphone, une deuxième image, avec leur position) ; PNG : sans les blocs de texte ni eXIf ; WebP : sans EXIF ni XMP.
+ * Un fichier coupé garde ce qui reste de son image ; autre chose (ou un fichier coupé avant l'image) : rendu tel quel.
  */
 function image_strip_metadata(string $bytes): string
 {
     $len = strlen($bytes);
     if ($len > 4 && str_starts_with($bytes, "\xFF\xD8")) { // JPEG
-        $head = ''; $out = ''; $i = 2; $orientation = 0;
+        $head = ''; $out = ''; $i = 2; $orientation = 0; $image = '';
         while ($i + 4 <= $len) {
-            if ($bytes[$i] !== "\xFF") { return $bytes; }
+            if ($bytes[$i] !== "\xFF") { $i = strpos($bytes, "\xFF", $i); if ($i === false) { break; } continue; } // des octets perdus entre deux blocs : sautés, comme dans les lecteurs d'images
             $marker = ord($bytes[$i + 1]);
             if ($marker === 0xFF) { $i++; continue; } // remplissage
-            // l'image elle-même : copiée telle quelle ; l'orientation gardée juste après le JFIF (APP0), là où les lecteurs la cherchent
-            if ($marker === 0xDA || $marker === 0xD9) { return "\xFF\xD8" . $head . ($orientation > 1 ? image_exif_orientation_segment($orientation) : '') . $out . substr($bytes, $i); }
+            if ($marker === 0xDA || $marker === 0xD9) { $image = substr($bytes, $i, image_jpeg_end($bytes, $i) - $i); break; } // l'image elle-même : copiée telle quelle
             if (($marker >= 0xD0 && $marker <= 0xD7) || $marker === 0x01) { $out .= substr($bytes, $i, 2); $i += 2; continue; }
             $size = (ord($bytes[$i + 2]) << 8) | ord($bytes[$i + 3]);
-            if ($size < 2 || $i + 2 + $size > $len) { return $bytes; }
+            if ($size < 2 || $i + 2 + $size > $len) { break; } // coupé avant l'image
             $seg = substr($bytes, $i, 2 + $size);
             if ($marker === 0xE1 && substr($seg, 4, 6) === "Exif\0\0") { $orientation = image_exif_orientation(substr($seg, 10)); }
-            // gardés : APP0 (JFIF), APP2 (profil de couleurs ICC), APP14 (Adobe : sens des couleurs) et tout ce qui n'est pas une métadonnée
-            $drop = $marker === 0xFE || ($marker >= 0xE1 && $marker <= 0xEF && $marker !== 0xE2 && $marker !== 0xEE);
+            // gardés : APP0 (JFIF), le profil de couleurs ICC (APP2), APP14 (Adobe : sens des couleurs) et tout ce qui n'est pas une métadonnée
+            $drop = $marker === 0xFE || ($marker >= 0xE1 && $marker <= 0xEF && $marker !== 0xEE && substr($seg, 4, 11) !== 'ICC_PROFILE');
             if ($marker === 0xE0 && $out === '' && $head === '') { $head = $seg; } elseif (!$drop) { $out .= $seg; }
             $i += 2 + $size;
         }
-        return $bytes;
+        if ($image === '') { return $bytes; } // coupé avant l'image : il n'y a rien à montrer
+        // l'orientation gardée juste après le JFIF (APP0), là où les lecteurs la cherchent
+        return "\xFF\xD8" . $head . ($orientation > 1 ? image_exif_orientation_segment($orientation) : '') . $out . $image;
     }
     if ($len > 8 && str_starts_with($bytes, "\x89PNG\r\n\x1a\n")) { // PNG : des blocs [taille][type][données][CRC]
         $out = substr($bytes, 0, 8); $i = 8;
         while ($i + 12 <= $len) {
             $size = unpack('N', substr($bytes, $i, 4))[1]; $type = substr($bytes, $i + 4, 4);
-            if ($size < 0 || $i + 12 + $size > $len) { return $bytes; }
             if (!in_array($type, ['tEXt', 'zTXt', 'iTXt', 'eXIf', 'tIME'], true)) { $out .= substr($bytes, $i, 12 + $size); }
             $i += 12 + $size;
             if ($type === 'IEND') { break; }
@@ -247,7 +248,6 @@ function image_strip_metadata(string $bytes): string
         $body = ''; $i = 12;
         while ($i + 8 <= $len) {
             $type = substr($bytes, $i, 4); $size = unpack('V', substr($bytes, $i + 4, 4))[1]; $full = 8 + $size + ($size & 1);
-            if ($i + 8 + $size > $len) { return $bytes; }
             $chunk = substr($bytes, $i, $full);
             if ($type === 'VP8X' && $size >= 1) { $chunk[8] = chr(ord($chunk[8]) & ~0x0C); } // plus d'EXIF (0x08) ni de XMP (0x04)
             if ($type !== 'EXIF' && $type !== 'XMP ') { $body .= $chunk; }
@@ -256,6 +256,18 @@ function image_strip_metadata(string $bytes): string
         return 'RIFF' . pack('V', 4 + strlen($body)) . 'WEBP' . $body;
     }
     return $bytes;
+}
+
+/** Où finit l'image d'un JPEG (après sa marque de fin), lue depuis le début $i de ses données ; sans marque de fin (fichier coupé) : tout le reste */
+function image_jpeg_end(string $bytes, int $i): int
+{
+    $len = strlen($bytes);
+    while ($i < $len && preg_match('/\xFF[^\x00\xD0-\xD7\xFF]/s', $bytes, $m, PREG_OFFSET_CAPTURE, $i)) {
+        $i = (int) $m[0][1];
+        if ($bytes[$i + 1] === "\xD9") { return $i + 2; }
+        $i += 2 + ($i + 4 <= $len ? (ord($bytes[$i + 2]) << 8) | ord($bytes[$i + 3]) : 2); // une image progressive : ses tables et ses balayages suivants
+    }
+    return $len;
 }
 
 /** L'orientation (1 à 8) lue dans un bloc EXIF (TIFF), 0 si absente */
