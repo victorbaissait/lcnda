@@ -1693,6 +1693,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // Après une modification, le nombre de personnes affiché est recompté (création, suppression, fusion,
         // ajout d'un parent… : il n'était calculé qu'à l'ouverture de l'application).
         if (writing) SUBMIT_GUARD.okSeq++;
+        window.LCNDA_I18N?.apprendre?.(data); // dans une autre langue : les noms des gens restent tels quels
         if (options.method && options.method !== 'GET' && action !== 'save_settings') { schedulePersonCountRefresh(); window.dispatchEvent(new CustomEvent('lcnda:data-changed', {detail: {action}})); }
         return data;
     }
@@ -3871,6 +3872,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function applyBlockWidth(html,width){return width?html.replace(/\bspan-(3|4|5|6|7|8|9|12)\b/,`span-${width}`):html;}
 
     function renderPerson(detail,{htmlOnly=false}={}) {
+        window.LCNDA_I18N?.apprendre?.(detail); // fiche gardée en mémoire avant un changement de langue
         if(!htmlOnly){
         state.currentPersonKind = detail?.person?.kind === 'animal' ? 'animal' : 'human';
         if (detail?.person?.id) { if (state.currentPersonKind === 'animal') state.lastAnimalId = Number(detail.person.id); else state.lastHumanId = Number(detail.person.id); }
@@ -4910,6 +4912,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const value=Number(row.value)||0,percent=Math.max(2,Math.round(value/max*100));
         const palette=colors||getStatsColors();
         const placeStat=['birth_places','marriage_places','death_places','birth_countries','death_countries'].includes(type),nameStat=['surnames','firstnames'].includes(type);
+        if(nameStat&&!/^(Aucun|Aucune)/.test(row.label||''))window.LCNDA_I18N?.apprendre?.({last_name:row.label});
         const missing=/^(Aucun|Aucune|Naissance sans|Décès sans|Pays non)/.test(row.label||'');
         const label=(placeStat||nameStat)&&!missing?`<button class="stats-chart-label stats-chart-link" data-stat-search="${escapeHtml(row.label)}" data-stat-category="${placeStat?'place':'name'}" title="${i18n('Voir les personnes liées à {name}',{name:escapeHtml(row.label)})}">${escapeHtml(row.label||'—')}</button>`:`<span class="stats-chart-label" title="${escapeHtml(row.label||'—')}">${escapeHtml(row.label||'—')}</span>`;
         if(who)return `<div class="stats-chart-row is-who" data-stat-who="${whoIndex}" role="button" tabindex="0" title="${i18n('Voir les personnes : {nm}',{nm:escapeHtml(row.label||'—')})}"><span class="stats-chart-label">${escapeHtml(row.label||'—')}</span><span class="stats-chart-track"><span class="stats-chart-bar" style="width:${percent}%;background:${palette[index%palette.length]}"></span></span><strong class="stats-chart-value">${value.toLocaleString('fr-FR')}</strong></div>`;

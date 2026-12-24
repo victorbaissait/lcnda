@@ -199,6 +199,7 @@
         w.innerHTML = `<section class="page collection-page lp-page" data-lp="surnames">${UI().pageHeader({title: T('🔤 Noms de famille'), help: esc(T('Chaque nom de famille : combien de personnes le portent, à quelle époque, où, ses autres orthographes. Un clic : les personnes de ce nom.')), actions: [printBtn]})}<div data-lp-bar></div><div data-lp-body>${wait()}</div></section>`;
         let d; try { d = await get('surnames'); } catch (e) { if (live(token, 'surnames_list')) w.querySelector('[data-lp-body]').innerHTML = A().emptyState({icon: '⛔', text: e.message}); return; }
         if (!live(token, 'surnames_list')) return;
+        window.LCNDA_I18N?.apprendre?.((d.rows || []).map(r => ({last_name: r.name})));
         const rows = d.rows;
         const bar = UI().listBar({key: 'listes:surnames_list', search: {placeholder: T('Chercher un nom… (ex. Mazaud, Tulle)')},
             filters: [{id: 'state', label: T('Afficher'), type: 'check', options: [['many', T('Portés par au moins 2 personnes')], ['variants', T('Avec des variantes')], ['nogroup', T('Sans groupe')]]}],
@@ -217,6 +218,7 @@
     };
     async function renderSurname(name, token) {
         const w = ws(); if (!w) return;
+        window.LCNDA_I18N?.apprendre?.({last_name: name}); // un nom de famille ne se traduit pas
         w.innerHTML = `<section class="page lp-page" data-lp="surname">${UI().pageHeader({detail: true, title: name, back: `<button type="button" class="back-link link-button" data-lp-back>← ${esc(T('Tous les noms'))}</button>`, actions: [printBtn]})}<div data-lp-body>${wait()}</div></section>`;
         let d; try { d = await get('surname', {name}); } catch (e) { toast(e.message, 'error'); return; }
         if (!live(token, 'surnames_list')) return;

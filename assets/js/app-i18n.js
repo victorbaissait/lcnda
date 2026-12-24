@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 318; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 319; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -539,6 +539,15 @@
     /** le texte est-il une clé connue (même si sa traduction est identique : « Sources », « Notes ») ? */
     function known(v) { const f = String(v).trim().replace(/\s+/g, ' '), lead = (f.match(LEAD) || [''])[0], rest = f.slice(lead.length), core = rest.replace(TRAIL, ''); return dict[f] != null || dict[rest] != null || dict[core] != null; }
     /** traduire un texte entier tel qu'il est écrit dans la page (null = rien à changer) */
+    /* 👤 les noms des gens ne se traduisent pas : « Berger », « Petit », « Noël » restent tels quels quand quelqu’un s’appelle ainsi dans la base.
+     * Les noms sont lus dans les données qui arrivent du serveur, donc avant d’être à l’écran ; on ne garde que ceux qui sont aussi des mots du dictionnaire. */
+    const NOMS = new Set(), CLE_NOM = /^(?:(?:birth_|married_|maiden_|usual_|call_|spouse_|mother_|father_|person_)?(?:last_name|first_name|surname|given_name|family_name|nickname)|middle_name)$/;
+    function garder(v) { for (const x of new Set([v, ...v.split(/[\s,/()-]+/)])) if (x.length > 1 && dict[x] != null && !NOMS.has(x) && x[0] !== x[0].toLowerCase()) { NOMS.add(x); memo.clear(); } }
+    function apprendre(o, prof = 0) {
+        if (lang === 'fr' || !o || typeof o !== 'object' || prof > 8) return;
+        if (Array.isArray(o)) { for (const x of o) if (x && typeof x === 'object') apprendre(x, prof + 1); return; }
+        for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (v && v.length < 60 && CLE_NOM.test(k)) garder(v.trim()); } else if (v && typeof v === 'object') apprendre(v, prof + 1); }
+    }
     function translateText(raw) {
         if (lang === 'fr' || !raw || isMade(raw)) return null;
         if (memo.has(raw)) return memo.get(raw);
@@ -548,6 +557,7 @@
             const flat = body.replace(/\s+/g, ' ');
             const lead = (flat.match(LEAD) || [''])[0], rest = flat.slice(lead.length);
             const trail = (rest.match(TRAIL) || [''])[0], core = rest.slice(0, rest.length - trail.length);
+            if (NOMS.size && (NOMS.has(flat) || (NOMS.has(core) && !trail.includes(':')))) { memo.set(raw, null); return null; }
             const done = isMade(flat) || (core && core !== flat && (isMade(core) || isMade(rest) || isMade(lead + core))); // « Nombre : » = T('Prénom') + « : »
             let v = done && (isMade(flat) || (dict[core] != null && pick(dict[core]) !== core)) ? null : pick(dict[flat]);
             if (v == null && !done) {
@@ -735,7 +745,7 @@
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
         t, has, enFrancais, plural, frPlural, frAgree, frElide, de, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
-        setLang, provide, load, translateText, translate: walk, revert, compose,
+        setLang, provide, load, translateText, translate: walk, revert, compose, apprendre,
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,
     };
