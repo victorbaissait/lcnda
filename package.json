@@ -101,6 +101,7 @@
           "terrain.php",
           "famille.php",
           "sauvegarde-recue.php",
+          "lien-ia.php", "electron/lien-ia.js",
           "carnet-numerique-des-ancetres.php",
           "LICENSE",
           "lib/**/*",
@@ -126,7 +127,8 @@
         "filter": [
           "*.bdic",
           "LICENCE.txt",
-          "LICENSE-hunspell.txt"
+          "LICENSE-hunspell.txt",
+          "LICENSE-en-scowl.txt"
         ]
       }
     ],
@@ -157,7 +159,8 @@
       ]
     },
     "portable": {
-      "artifactName": "LCNDA-${version}-windows-${arch}-portable.${ext}"
+      "artifactName": "LCNDA-${version}-windows-${arch}-portable.${ext}",
+      "unpackDirName": true
     },
     "nsis": {
       "oneClick": false,

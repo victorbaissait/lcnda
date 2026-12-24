@@ -81,12 +81,19 @@
      * au-dessus du haut de l'écran décale d'autant la colonne qui défile (comme l'« ancrage » du navigateur, qui ne suit pas ici) */
     const heights = new WeakMap();
     const scroller = el => { for (let e = el.parentElement; e; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) return e; } return document.scrollingElement; };
+    // un bloc qui vient de se cacher n'a plus de place (0, 0, 0, 0) : on prend le bas du bloc visible d'avant, ou le haut du suivant (sur un téléphone, la page remontait toute seule)
+    const endOf = sec => {
+        const box = e => { const b = e.getBoundingClientRect(); return b.width || b.height ? b : null; }, own = box(sec); if (own) return own.bottom;
+        for (let e = sec.previousElementSibling; e; e = e.previousElementSibling) { const b = box(e); if (b) return b.bottom; }
+        for (let e = sec.nextElementSibling; e; e = e.nextElementSibling) { const b = box(e); if (b) return b.top; }
+        return Infinity;
+    };
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { es.forEach(e => {
         const sec = e.target, h = sec.getBoundingClientRect().height, old = heights.get(sec); heights.set(sec, h);
         if (old === undefined || Math.abs(h - old) < 1 || !sec.isConnected || spot) return; // (spot : c'est lui qui tient la place, pour toute la fiche)
         const sc = scroller(sec); if (!sc) return;
         const top = sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top;
-        if (sec.getBoundingClientRect().bottom <= top + 1) sc.scrollTop += h - old;
+        if (endOf(sec) <= top + 1) sc.scrollTop += h - old;
     }); spot?.hold(); }) : null;
     const extra = new Set(); // suivis seulement pendant qu'on tient la place (📌 plus bas)
     const watch = (sec, h, forSpot) => { if (!ro || (forSpot && heights.has(sec))) return; if (forSpot) extra.add(sec); else extra.delete(sec); heights.set(sec, h ?? sec.getBoundingClientRect().height); ro.observe(sec); };

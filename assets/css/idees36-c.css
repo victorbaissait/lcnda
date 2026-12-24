@@ -2,7 +2,7 @@
 :root { --i36-ink: #111; --i36-paper: #fff; --i36-shadow: #4a7dff; --i36-add: #1a8a3a; --i36-rem: #c62828; --i36-soft: #f4f1ea; }
 :root[data-theme="dark"] { --i36-ink: #e8e8e8; --i36-paper: #1b1d22; --i36-shadow: #3b6fe0; --i36-add: #5fd17f; --i36-rem: #ff7b7b; --i36-soft: #262a31; }
 .i36-small { font-size: .82rem; }
-.i36-dlg-body { display: grid; gap: 12px; min-width: 0; }
+.i36-dlg-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 dialog.i36-tour-dlg, dialog.i36-diff-dlg, dialog.i36-sorties-dlg { width: var(--modal-xl); max-width: calc(100vw - 24px); }
 dialog.i36-pal-dlg, dialog.i36-quel-dlg { width: var(--modal-m); max-width: calc(100vw - 24px); }
 

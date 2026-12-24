@@ -108,7 +108,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         await t(`pour chaque design (${CASES.length} cas) et ${APP.length} Apparences : l’Apparence s’applique et passe devant`, async () => {
             const bad = [];
             for (const [aName, ap] of APP) {
-                await setDesigns(page, null); await setAppearance(page, ap); await page.waitForTimeout(450); // (le bouton change de couleur en 0,15 s)
+                await setDesigns(page, null); await setAppearance(page, ap); await page.waitForTimeout(450); // (le bouton change de couleur en 0,15 s…
+                await page.evaluate(() => Promise.all(document.getAnimations().filter(x => x instanceof CSSTransition).map(x => x.finished.catch(() => 0)))); // … mais plus sur une machine occupée : la référence se lit une fois les couleurs arrivées)
                 const ref = await look(page);
                 assert.match(ref.font, new RegExp(ap.fontFamily, 'i'), `${aName} : police de l’Apparence`);
                 assert.equal(ref.blue, ap.blue.toLowerCase(), `${aName} : couleur principale`);

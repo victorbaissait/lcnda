@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: eksik sayfa
 pas de page « {r} » ¦ “{r}” sayfası yok
 sans renvoi ¦ göndermesiz
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ {a} gönderme bulundu · {b} eksik sayfalara · {c} bulunamadı
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ {a} gönderme bulundu · {b} eksik sayfalara · {c} bulunamadı
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ “{p}” bir fihrist, ama tablosu boş: sayfayı aç → “📊 Sayfanın tablosu” (her girdi için bir satır, gönderme için bir sütun).
 Ouvrir la page ¦ Sayfayı aç
 Chercher dans les tables… ¦ Fihristlerde ara…

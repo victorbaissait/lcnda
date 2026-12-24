@@ -115,7 +115,7 @@
         const t = interp(D.temp, y);
         return {y, pop: un ?? hy, popSrc: un != null ? 'un' : hy != null ? 'hyde' : '', co2: mlo ?? law, co2Src: mlo != null ? 'mlo' : law != null ? 'law' : '', temp: t, est: un == null};
     }
-    const popTxt = v => (v >= 1e9 ? T('{n} milliards d’humains', {n: nf(v / 1e9, 1)}).replace(/^1,0 milliards/, '1 milliard').replace(/^1,(\d) milliards/, '1,$1 milliard') : T('{n} millions d’humains', {n: nf(Math.round(v / 1e6))}));
+    const popTxt = v => (v >= 1e9 ? T('{n} milliards d’humains', {n: nf(v / 1e9, 1)}).replace(/^1,0 milliards?/, '1 milliard').replace(/^1,(\d) milliards/, '1,$1 milliard') : T('{n} millions d’humains', {n: nf(Math.round(v / 1e6))}));
     function planetBits(p) {
         if (!p) return '';
         const bits = [];

@@ -1007,7 +1007,7 @@
     const LB_PREFIX = 'lcnda-listbar:';
     let lbFocus = null;
     const lbEmpty = v => v == null || v === '' || v === false || (Array.isArray(v) && !v.length);
-    const optList = f => (f.options || []).map(o => (Array.isArray(o) ? {value: String(o[0]), label: o[1], chip: o[2], n: o[3]} : {value: String(o.value), label: o.label, chip: o.chip, n: o.n})); // n : le nombre trouvé, écrit à droite du choix
+    const optList = f => ((typeof f.options === 'function' ? f.options() : f.options) || []).map(o => (Array.isArray(o) ? {value: String(o[0]), label: o[1], chip: o[2], n: o[3]} : {value: String(o.value), label: o.label, chip: o.chip, n: o.n})); // n : le nombre trouvé, écrit à droite du choix
     const optN = o => (o.n != null && o.n !== '' ? ` <small class="ui-listbar-on">${esc(typeof o.n === 'number' ? o.n.toLocaleString('fr-FR') : o.n)}</small>` : '');
     const LB_CHOICE_MIN = 8; // au-delà de 8 choix, « Filtrer ▾ » montre la liste de choix commune (choiceList)
     const placeTitle = v => (v && typeof v === 'object' ? (v.title || v.name || '') : String(v || '').replace(/^txt:/, ''));

@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: отсутствующая страница ¦ {r}: відсутня сторінка
 pas de page « {r} » ¦ нет страницы «{r}» ¦ немає сторінки «{r}»
 sans renvoi ¦ без ссылки ¦ без посилання
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ Найдено ссылок: {a} · на отсутствующие страницы: {b} · не найдено: {c} ¦ Знайдено посилань: {a} · на відсутні сторінки: {b} · не знайдено: {c}
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ Найдено ссылок: {a} · на отсутствующие страницы: {b} · не найдено: {c} ¦ Знайдено посилань: {a} · на відсутні сторінки: {b} · не знайдено: {c}
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ «{p}» — указатель, но его таблица пуста: открой страницу → «📊 Таблица страницы» (одна строка на запись, один столбец для ссылки). ¦ «{p}» — покажчик, але його таблиця порожня: відкрий сторінку → «📊 Таблиця сторінки» (один рядок на запис, один стовпець для посилання).
 Ouvrir la page ¦ Открыть страницу ¦ Відкрити сторінку
 Chercher dans les tables… ¦ Искать в указателях… ¦ Шукати в покажчиках…

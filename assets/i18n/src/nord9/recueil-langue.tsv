@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: feelend Säit
 pas de page « {r} » ¦ keng Säit „{r}“
 sans renvoi ¦ ouni Verweis
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ {a} Verweiser fonnt · {b} op feelend Säiten · {c} net ze fannen
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ {a} Verweiser fonnt · {b} op feelend Säiten · {c} net ze fannen
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ „{p}“ ass eng Tabell, mee hir Tabell ass eidel: maach d’Säit op → „📊 Tabell vun der Säit“ (eng Zeil pro Entrée, eng Kolonn fir de Verweis).
 Ouvrir la page ¦ D’Säit opmaachen
 Chercher dans les tables… ¦ An den Tabelle sichen…

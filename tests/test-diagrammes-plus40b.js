@@ -250,8 +250,9 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             const waitGeo = () => p.waitForFunction(() => !document.querySelector('.h-dg-dlg [data-dg-preview] [data-geo-wait]'), null, { timeout: 20000 });
             const open = async (kind, spec) => { await closeAll(p); await p.evaluate(([kind, spec]) => window.LCNDA_EXT.openDiagramEditor(null, spec ? { spec: { kind, o: {}, ...spec } } : { kind }), [kind, spec || null]); await p.waitForSelector('.h-dg-dlg [data-dg-preview] svg', { timeout: 20000 }); };
             await t(`navigateur : les 19 sortes dans le catalogue (TEMPLATES) une seule fois, et leurs tuiles (${label})`, async () => {
-                const inTpl = await p.evaluate(kinds => { const all = window.LCNDA_EXT.diagramsInternals.TEMPLATES(); return kinds.map(k => all.filter(x => x.kind === k).length); }, KINDS);
+                const [inTpl, models] = await p.evaluate(kinds => { const all = window.LCNDA_EXT.diagramsInternals.TEMPLATES(), model = x => x.preset || x.o; return [kinds.map(k => all.filter(x => x.kind === k && !model(x)).length), all.filter(x => kinds.includes(x.kind) && model(x)).map(x => [x.kind, x.preset || JSON.stringify(x.o)])]; }, KINDS);
                 assert.deepEqual(inTpl, KINDS.map(() => 1), 'une fois chacune dans le catalogue');
+                assert.deepEqual(models, [['calligram', 'portrait']], 'un seul modèle prêt en plus : 🧾 « Le portrait en noms » (heritage-diagram-etonnants-d-def.js), une seule fois');
                 await closeAll(p); p.evaluate(() => { window.LCNDA_EXT.diagramsInternals.chooseType({}); });
                 await p.waitForSelector('dialog.h-dg-gallery .h-dg-tile', { state: 'attached', timeout: 20000 });
                 await p.waitForSelector('.h-dg-gallery[data-dg-ready]', { state: 'attached', timeout: 30000 }); // ⚡ toutes les vignettes dessinées (elles arrivent après l’ouverture : heritage-diagrams.js)

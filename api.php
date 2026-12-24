@@ -73,6 +73,7 @@ function upload_failure_message(?array $file, string $label = 'Le fichier'): str
 }
 
 try {
+    if (defined('LCNDA_LIEN_IA')) { require_once __DIR__ . '/lib/trouvailles_lien.php'; trvl_main(); } // 🔗 le lien avec une app d’IA de cet ordinateur : seulement depuis lien-ia.php, demande signée, trois gestes, et rien de ce qui suit
     $justInitialized = false;
     $action = $_GET['action'] ?? 'bootstrap';
     $isWrite = $_SERVER['REQUEST_METHOD'] !== 'GET';
@@ -249,6 +250,11 @@ try {
     // (après les vues : un invité y lit aussi des notes, des lieux, des registres et des fiches)
     if (str_starts_with((string) $action, 'bpb_')) { require_once __DIR__ . '/lib/boards_plus_b.php'; bpb_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🧩 Tableaux, la suite B : fil qui calcule, points communs, modèles dans la base, notes du présentateur, verser dans l'enquête, fiche qui a changé (lib/boards_plus_b.php)
     if (str_starts_with((string) $action, 'bplus_')) { require_once __DIR__ . '/lib/battue_plus.php'; bplus_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🔦 Battue, ce qui s'ajoute : années, registres perdus, « Trouvé ! », homonymes, déjà parcouru, temps, prévision, mode archives, partage, annonce, visite (lib/battue_plus.php)
+    if (str_starts_with((string) $action, 'pfd_')) { require_once __DIR__ . '/lib/dossiers_personnes.php'; pfd_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📁 Dossiers et sous-dossiers de personnes (onglet Personnes)
+    if (str_starts_with((string) $action, 'dlu_')) { require_once __DIR__ . '/lib/document_lu.php'; dlu_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📄 Ranger ce qu’on a trouvé : un document lu, ses infos proposées et leur suivi
+    if (str_starts_with((string) $action, 'rgt_')) { require_once __DIR__ . '/lib/registre_entier.php'; rgt_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📚 Ranger ce qu’on a trouvé : tout un registre (relevé + photos → recueil)
+    if (str_starts_with((string) $action, 'trv_')) { require_once __DIR__ . '/lib/trouvailles.php'; trv_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🧩 Ranger ce qu’on a trouvé : des trouvailles (une IA, un cousin)
+    if (str_starts_with((string) $action, 'rla_')) { require_once __DIR__ . '/lib/regarde_la.php'; rla_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📚 Regarde là : les inventaires des archives, pour chaque acte qui manque
     if (str_starts_with((string) $action, 'i36b_')) { require_once __DIR__ . '/lib/idees36_b.php'; i36b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 💡 36 idées, lot b : relecture à froid, pistes qui dorment, feuille de terrain, listes comparées, rappels décalés, signatures, coût d'un ancêtre, groupes d'étiquettes, mot pour l'autre ordinateur (lib/idees36_b.php)
     if (str_starts_with((string) $action, 'dplus_')) { require_once __DIR__ . '/lib/donnees_plus.php'; donnees_plus_api($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Données, en plus : notes, lieux à placer, versions, partages (lib/donnees_plus.php)
     etq_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); // 🏷 etq_types, etq_items, etq_get, etq_set (lib/etiquettes_partout.php)
@@ -1453,6 +1459,7 @@ function site_defaults_allowed_keys(): array
 {
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
+        'genealogie-person-folders', // 📁 dossiers de personnes
         'genealogie-donnees-ouvertes-plus', // 🧭 Données ouvertes en plus : sections montrées, langues des noms régionaux, rayons (assets/js/heritage-donnees-ouvertes-plus.js ; rien de confidentiel)
         'genealogie-bloc-parcelles', 'genealogie-parcelles-couleurs', // 🗺 Bloc des parcelles d’une fiche : cartes, fond, traits, textes pour toutes les fiches ; couleurs choisies à la main (heritage-cadastre-bloc.js)
         'genealogie-reglages-presentation', // 🗂 Présentation des réglages : la nouvelle ou comme avant (assets/js/app-look-nav.js)
@@ -1669,6 +1676,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-row-colors', 'genealogie-distance-unit', // 🎨 couleurs des lignes de la liste Personnes (app-couleurs-lignes.js) ; 📏 unité des distances, km, miles ou les deux (app-distances.js)
         'genealogie-pipette', 'genealogie-mes-couleurs', // 💧 le carré Pipette : taille de l’historique des couleurs (12, 24, 48), code copié, contraste, aperçu daltonien ; ⭐ Mes couleurs gardées et nommées (app-carre-pipette.js, app-ui.js)
         'genealogie-icone-app', // 🎨 couleurs de l’icône de l’app : fond, rectangles, trait (app-icone-app.js ; l’app de bureau la redessine, electron/app-icon.js)
+        'genealogie-regarde-la', // 📚 Regarde là : où le montrer, combien de registres à la fois, distance, ordre, mots, couleur ; et les étapes faites, notes et choix du tuto (heritage-regarde-la.js)
     ];
 }
 
@@ -7431,6 +7439,7 @@ function change_entity_label(PDO $pdo,array $row,array $before=[],array $after=[
     if($type==='research_budget')return (string)($data['title']??'Budget de recherche');
     if($type==='courrier')return (string)(($data['destinataire']??'').(!empty($data['objet'])?' — '.$data['objet']:'')) ?: 'Courrier';
     if($type==='label')return (string)($data['name']??'Étiquette');
+    if($type==='person_folder')return (string)($data['folders'][0]['name']??$data['name']??'Dossier de personnes');
     if($type==='branch')return (string)($data['name']??'Branche');
     if($type==='view')return (string)($data['name']??'Vue enregistrée');
     if($type==='settings')return 'Réglages du site';

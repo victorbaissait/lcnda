@@ -108,7 +108,7 @@
         if(!window.GENEALOGY_READY||!fromBase||typeof fromBase!=='object')return;
         let store;try{store=window.localStorage;store.length;}catch(_){return;}
         const UNSENT='genealogie-settings-unsent'; // envoyé en partant (keepalive) : peut arriver après le nouveau index.php → la page suivante le renvoie au lieu de le recouvrir
-        const LOCAL_ONLY=new Set(['genealogie-auto-backup-lock','genealogie-baissait-ui-v2','genealogie-last-route','genealogie-bg-photo','genealogie-artist-keys','genealogie-lot9-cles','genealogie-jeux-palmares','genealogie-jeux-points','genealogie-jeux-plateau-records',UNSENT]); /* 🏆 le palmarès des joueurs (heritage-idees36-c2.js), le tableau des points (app-jeu-trad-points.js) et les records des jeux (app-jeu-plateau.js, ex-« lcnda-jeux-plateau-records ») : sur cet ordinateur seulement, comme avant */ // 🔑 genealogie-artist-keys : jetons personnels (Discogs, TMDb), genealogie-lot9-cles : clés Europeana et xeno-canto, jamais dans la base ni dans une sauvegarde (elles passent dans 🔑 Mes clés, chiffrées) // la photo du fond (app-fond.js) : lourde, elle reste sur cet ordinateur
+        const LOCAL_ONLY=new Set(['genealogie-person-folders-open','genealogie-ranger-trouve','genealogie-auto-backup-lock','genealogie-baissait-ui-v2','genealogie-last-route','genealogie-bg-photo','genealogie-artist-keys','genealogie-lot9-cles','genealogie-jeux-palmares','genealogie-jeux-points','genealogie-jeux-plateau-records',UNSENT]); /* 🏆 le palmarès des joueurs (heritage-idees36-c2.js), le tableau des points (app-jeu-trad-points.js) et les records des jeux (app-jeu-plateau.js, ex-« lcnda-jeux-plateau-records ») : sur cet ordinateur seulement, comme avant */ // 🔑 genealogie-artist-keys : jetons personnels (Discogs, TMDb), genealogie-lot9-cles : clés Europeana et xeno-canto, jamais dans la base ni dans une sauvegarde (elles passent dans 🔑 Mes clés, chiffrées) // la photo du fond (app-fond.js) : lourde, elle reste sur cet ordinateur
         // 🔍 les réglages de chaque liste (tri, Liste | Fiches, filtres, colonnes : « lcnda-sort|view|listbar:… », « lcnda-ld:… ») suivent aussi la base
         // (même règle dans lib/settings.php, app_setting_key_allowed) ; la recherche tapée (« q ») reste sur cet ordinateur : retirée de ce qui part,
         // gardée quand la valeur de la base est remise ici
@@ -123,6 +123,8 @@
         const originalSet=proto.setItem,originalRemove=proto.removeItem;
         const pending={set:{},remove:new Set()};let timer=null;
         let detached=false;
+        // plus de 2 Mo : la base ne le garde pas ; on le dit une fois, au lieu de le perdre sans rien dire
+        const said=new Set(),tooBig=keys=>{const l=(Array.isArray(keys)?keys:[]).filter(k=>!said.has(k));if(!l.length)return;l.forEach(k=>said.add(k));window.LCNDA_APP?.toast?.(window.LCNDA_I18N?.t?.('Un de tes réglages dépasse 2 Mo : il marche dans ce navigateur, mais il n’est pas gardé avec ta base. Allège-le (souvent, c’est une image ou un dessin).')||'','error');};
         const flush=(keepalive=false)=>{
             clearTimeout(timer);timer=null;
             const set=Object.fromEntries(Object.entries(pending.set).map(([k,v])=>[k,toBase(k,v)])),remove=[...pending.remove];
@@ -131,7 +133,7 @@
             const csrf=window.INSTALL_CSRF||'';
             if(keepalive){try{const old=JSON.parse(store.getItem(UNSENT)||'{}')||{};const os=Object.fromEntries(Object.entries(old.set||{}).filter(([k])=>!remove.includes(k)));originalSet.call(store,UNSENT,JSON.stringify({set:{...os,...set},remove:[...new Set([...(old.remove||[]).filter(k=>!(k in set)),...remove])]}));}catch(_){}}
             return fetch('api.php?action=save_settings',{method:'POST',keepalive,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({set,remove,csrf})})
-                .then(r=>{if(r&&r.ok&&!keepalive){try{originalRemove.call(store,UNSENT);}catch(_){}}})
+                .then(r=>{if(r&&r.ok&&!keepalive){try{originalRemove.call(store,UNSENT);}catch(_){}r.json().then(j=>tooBig(j?.too_big)).catch(()=>{});}})
                 .catch(()=>{Object.assign(pending.set,set);remove.forEach(k=>pending.remove.add(k));});
         };
         // Changer de généalogie : les derniers réglages partent dans la base ouverte, puis la copie locale est vidée
@@ -398,6 +400,7 @@
     const PERSON_BADGE_COLOR_PRESETS_KEY = 'genealogie-person-badge-color-presets';
     const SITE_DEFAULTS_APPLIED_KEY = 'genealogie-site-defaults-applied';
     const SITE_DEFAULT_KEYS = [
+        'genealogie-person-folders', // 📁 dossiers de personnes : où et comment les montrer (heritage-dossiers-personnes.js)
         'genealogie-design','genealogie-design-presets','genealogie-menu-order','genealogie-menu-hidden','genealogie-menu-names','genealogie-menu-icons','genealogie-menu-recueils','genealogie-menu-villages','genealogie-menu-depouillements','genealogie-menu-agenda','genealogie-menu-calendrier',/* 📚 🏘️ 📑 🗓 📜 onglets montrés (app-onglets-listes.js) */'genealogie-lightbox-sections','genealogie-calendar-choices','genealogie-diagram-kinds','genealogie-house-snap','genealogie-house-lib','genealogie-decor-tree','genealogie-decor-tree-formats','genealogie-decor-tree-styles','genealogie-edit-tools-order','genealogie-maintenance-groups','genealogie-list-groups','genealogie-mylists-order','genealogie-keynote-prefs','genealogie-vector-map-palette',
         'genealogie-donnees-ouvertes-plus', // 🧭 Données ouvertes en plus : sections montrées, langues des noms régionaux, rayons (heritage-donnees-ouvertes-plus.js)
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
@@ -560,6 +563,7 @@
         'genealogie-row-colors', 'genealogie-distance-unit', // 🎨 couleurs des lignes de la liste Personnes (app-couleurs-lignes.js) ; 📏 unité des distances, km, miles ou les deux (app-distances.js)
         'genealogie-pipette', 'genealogie-mes-couleurs', // 💧 le carré Pipette : taille de l’historique des couleurs (12, 24, 48), code copié, contraste, aperçu daltonien ; ⭐ Mes couleurs gardées et nommées (app-carre-pipette.js, app-ui.js)
         'genealogie-icone-app', // 🎨 couleurs de l’icône de l’app : fond, rectangles, trait (app-icone-app.js ; l’app de bureau la redessine, electron/app-icon.js)
+        'genealogie-regarde-la', // 📚 Regarde là : où le montrer, combien de registres à la fois, distance, ordre, mots, couleur ; et les étapes faites, notes et choix du tuto (heritage-regarde-la.js)
     ];
     const DEFAULT_PERSON_BADGE_COLORS = {
         // K8 (validé) : bleu plein pour le Sosa, vert vivant, noir décès, jaune à vérifier, gris hors généalogie
@@ -2363,6 +2367,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const initialRoute = chooseInitialRoute(urlPersonId);
             if(initialRoute.maintenanceTab)state.maintenanceTab=initialRoute.maintenanceTab;
             applyEnqRoute(initialRoute);
+            if(!urlPersonId&&initialRoute.folderId){state.personFolder=initialRoute.folderId;openPersonFolder.go=1;}
             await setModule((urlPersonId ? 'personnes' : (initialRoute.module || 'dashboard')), false);
             if(!urlPersonId)updateBrowserRoute(subHash(state.module)||moduleHash(state.module),false,state.module);
             setTimeout(()=>{const f=appPart('inseeStartup');if(f)f();else checkInseeRemote();},8000); // décès INSEE : reprendre une installation, nouveaux fichiers (une fois par jour ; app-recherche.js)
@@ -2860,10 +2865,14 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             applyEnqRoute(route);
         if(route?.module==='dashboard')state.dashboardBoard=route.board||'';
             // 🗂 « #personnes/12/famille » : la fiche n° 12, sur sa section (sans tout redessiner si c'est la fiche ouverte)
+            if(route?.module==='personnes'&&route.folderId){ // 📁 « #personnes/dossier-12 »
+                if(state.module==='personnes'&&state.peopleScope!=='animals'&&state.hasRendered){if(route.folderId!==Number(state.personFolder))openPersonFolder(route.folderId,false);return;}
+                state.personFolder=route.folderId;openPersonFolder.go=1;
+            }else if(route?.module==='personnes'&&!route.personId&&Number(state.personFolder))state.personFolder=0;
             if(route?.module==='personnes'&&route.personId){
                 state.sheetHash={id:route.personId,slug:route.section||'',pending:true};
                 if(state.module==='personnes'&&state.hasRendered){
-                    if(route.personId===Number(state.currentPersonId)&&Number(state.currentPerson?.person?.id)===route.personId&&window.LCNDA_SECTIONS?.applyRoute){window.LCNDA_SECTIONS.applyRoute();return;}
+                    if(!Number(state.personFolder)&&route.personId===Number(state.currentPersonId)&&Number(state.currentPerson?.person?.id)===route.personId&&window.LCNDA_SECTIONS?.applyRoute){window.LCNDA_SECTIONS.applyRoute();return;}
                     personRouteNav=true;
                     try{selectPerson(route.personId,true).catch(error=>toast(error.message,'error'));}finally{personRouteNav=false;}
                     return;
@@ -2928,7 +2937,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     const wsLeaving=(()=>{try{const s=new CSSStyleSheet();s.replaceSync('#workspace > * { display: none !important; }');s.disabled=true;document.adoptedStyleSheets=[...document.adoptedStyleSheets,s];return on=>{s.disabled=!on;};}catch(e){return()=>{};}})();
     function viewSnapTake(){
         if(!state.hasRendered)return null;
-        const m=state.module,key=m==='personnes'&&!(state.scopeSwitch&&animalsTabOn())?viewSnapKey(m,Number(state.currentPersonId)||0):m==='dashboard'?viewSnapKey(m,state.dashboardBoard||''):'',e=key&&VIEW_SNAP.get(key);if(!e)return null;
+        const m=state.module,key=m==='personnes'&&!Number(state.personFolder)&&!(state.scopeSwitch&&animalsTabOn())?viewSnapKey(m,Number(state.currentPersonId)||0):m==='dashboard'?viewSnapKey(m,state.dashboardBoard||''):'',e=key&&VIEW_SNAP.get(key);if(!e)return null;
         VIEW_SNAP.delete(key);
         return Date.now()-e.t>VIEW_SNAP_TTL?null:e; // remis juste après l'image de l'onglet bleu (setModuleReal) : le remettre coûte une mise en page
     }
@@ -2946,6 +2955,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if (!animalsTabOn()) state.peopleScope = '';
         if(module!=='dashboard'||(state.dashboardBoard&&!currentCustomTab()))state.dashboardBoard='';
         if(module!=='listes')listController?.abort();
+        if(!openPersonFolder.go&&(pushHash||module!=='personnes'||state.module!==module))state.personFolder=0; // 📁 la page d'un dossier reste seulement si le même onglet se redessine
+        openPersonFolder.go=0;
         state.module = module;
         document.documentElement.setAttribute('data-page-ouverte',module); // 🧩 Fond des pages : « Sur quelles pages » (app-fond.js)
         const renderToken=++state.workspaceToken;
@@ -3034,7 +3045,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // 🗂 « #personnes/12 » et « #personnes/12/famille » : la fiche et sa section (nom sans accents, ou identifiant stable)
         const sheet=module==='personnes'&&/^\d{1,10}$/.test(parts[1]||'')?{personId:Number(parts[1]),section:String(parts[2]||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,60)}:{personId:0,section:''};
         const enquetesTab=module==='enquetes'&&ENQ_HASH_PARTS.includes(parts[1]||'')?parts[1]:''; // 🕵️ « #enquetes/photo », « #enquetes/pistes »… (les six parties d'Enquêtes)
-        return {module,maintenanceTab:module==='maintenance'&&parts[1]?parts[1]:'',board:module==='dashboard'&&CUSTOM_TAB_ID.test(parts[1]||'')?parts[1]:'',enquetesTab,...sheet};
+        const pf=module==='personnes'&&/^dossier-(\d{1,10})$/.exec(parts[1]||''),folderId=pf?Number(pf[1]):module==='personnes'&&parts[1]==='dossiers'?-1:0; // 📁 « #personnes/dossier-12 », « #personnes/dossiers » (heritage-dossiers-personnes.js)
+        return {module,folderId,maintenanceTab:module==='maintenance'&&parts[1]?parts[1]:'',board:module==='dashboard'&&CUSTOM_TAB_ID.test(parts[1]||'')?parts[1]:'',enquetesTab,...sheet};
     }
 
     /** 📈 l'entrée du menu qui montre cet écran : Diagrammes caché du menu → Graphiques (son onglet « Diagrammes », app-graphiques-onglets.js) */
@@ -3058,6 +3070,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(module==='diagrammes'){const h=window.LCNDA_EXT?.diagrammesOnglet?.hash?.()||(/^#diagrammes\/[\w%-]{1,160}$/.test(location.hash)?location.hash:'');if(h)return h;} // 📈 « #diagrammes/12 » (app-diagrammes-onglet.js)
         if(['recueils','villages','depouillements','agenda','calendrier'].includes(module)){const h=window.LCNDA_EXT?.listeOnglets?.hash?.(module)||(new RegExp(`^#${module}/[^/?#]{1,300}$`).test(location.hash)?location.hash:'');if(h)return h;} // 📚 « #recueils/12 », 🏘️ « #villages/<commune> » (app-onglets-listes.js)
         if(module==='donnees'){const h=window.LCNDA_EXT?.donneesOnglet?.hash?.()||(/^#donnees\/[\w%-]{1,160}$/.test(location.hash)?location.hash:'');if(h)return h;} // 📊 « #donnees/data_theme_guerres » (app-donnees-onglet.js) // 📄 « #documents/12 », 🎨 « #catalogue/45/301 »
+        if(module==='personnes'&&Number(state.personFolder))return state.personFolder>0?`#personnes/dossier-${state.personFolder}`:'#personnes/dossiers';
         if(module==='personnes'&&Number(state.currentPersonId)){const id=Number(state.currentPersonId),sh=state.sheetHash;return `#personnes/${id}${sh&&Number(sh.id)===id&&sh.slug?`/${encodeURIComponent(sh.slug)}`:''}`;}
         return `#${module}`;
     }
@@ -3243,7 +3256,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function savePeopleColumnPrefs(p){try{localStorage.setItem(PEOPLE_COLUMN_KEY,JSON.stringify({filters:p.filters||{},sort:p.sort||'name'}));}catch(_){}}
     const kinShown=()=>{try{return localStorage.getItem(KIN_SHOW_KEY)!=='0';}catch(_){return true;}};
     let peopleChoices=null,peopleChoicesAt=0;
-    async function peopleFilterChoices(){if(peopleChoices&&Date.now()-peopleChoicesAt<60000)return peopleChoices;try{peopleChoices=await api('people_filter_choices');peopleChoicesAt=Date.now();}catch(_){peopleChoices=peopleChoices||{groups:[],labels:[]};}return peopleChoices;}
+    async function peopleFilterChoices(){if(peopleChoices&&Date.now()-peopleChoicesAt<60000)return peopleChoices;try{[peopleChoices]=await Promise.all([api('people_filter_choices'),window.LCNDA_EXT?.dossiersPersonnes?.load?.()?.catch(()=>null)]);peopleChoicesAt=Date.now();}catch(_){peopleChoices=peopleChoices||{groups:[],labels:[]};}return peopleChoices;}
     function peopleFilterDefs(choices){
         const groups=(choices?.groups||[]),labels=(choices?.labels||[]);
         const centuries=[['','Tous les siècles'],...[15,16,17,18,19,20].map(c=>[String(c+1),i18n('{a}–{b}',{a:c*100,b:c*100+99})]),['21',i18n('2000 et après')],['none',i18n('Naissance inconnue')]];
@@ -3254,6 +3267,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             {id:'branch',group:i18n('Lignée'),label:i18n('Branche'),type:'select',dflt:'',options:[['',i18n('Les deux branches')],['father',i18n('Côté du père')],['mother',i18n('Côté de la mère')]]},
             ...(groups.length?[{id:'sgroup',group:i18n('Lignée'),label:i18n('Famille / groupe'),type:'select',dflt:'',options:[['',i18n('Tous les groupes')],...groups.map(g=>[String(g.id),g.name,'',Number(g.n)||''])]}]:[]),
             ...(labels.length?[{id:'label',group:i18n('Étiquette'),label:i18n('Étiquette'),type:'select',dflt:'',options:[['',i18n('Toutes les étiquettes')],...labels.map(l=>[String(l.id),l.name,'',Number(l.n)||''])]}]:[]),
+            ...(window.LCNDA_EXT?.dossiersPersonnes?.filterDefs?.()||[]), // 📁 Dossier
             {id:'century',group:i18n('Époque'),label:i18n('Siècle de naissance'),type:'select',dflt:'',options:centuries},
             {id:'noparents',group:i18n('À compléter'),label:i18n('Sans parents'),text:i18n('Sans parents connus'),type:'check'},
             {id:'nosource',group:i18n('À compléter'),label:i18n('Sans source'),text:i18n('Sans aucune source'),type:'check'},
@@ -3269,6 +3283,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             <div class="search-box pa-people-bar" data-pa-people-bar>${UI?.listBar?'':`<label for="person-search">${escapeHtml(i18n('Prénom, nom (de naissance ou mariage) ou variante'))}</label><input id="person-search" type="search" value="${escapeHtml(state.peopleQuery)}" placeholder="Dupont, Dupond…">`}<div class="pa-people-toggles"><label class="ui-toggle" title="${escapeHtml(i18n('Montre aussi les noms qui se prononcent pareil, même quand le nom exact existe.'))}"><input type="checkbox" id="person-phonetic" ${state.peoplePhonetic?'checked':''}><i></i>${escapeHtml(i18n('Toujours phonétique'))}</label><label class="ui-toggle" title="${escapeHtml(i18n('Sous chaque nom : son lien de parenté avec la personne de départ.'))}"><input type="checkbox" id="person-kin-show" ${kinShown()?'checked':''}><i></i>${escapeHtml(i18n('🧭 Ton lien'))}</label></div></div>
             <div class="person-list" id="person-list">${waitHtml(i18n('Chargement…'))}</div>`;
         window.LCNDA_EXT?.peopleList?.sidebar?.(content); // ⚖️ « Vue actuelle | ⚖️ Par dossier » (heritage-successoral-dossiers.js)
+        window.LCNDA_EXT?.dossiersPersonnes?.sidebar?.(content); // 📁 les dossiers de personnes, au-dessus de la liste (heritage-dossiers-personnes.js)
         footer.innerHTML = `<button class="button small" id="new-person">${baseMode() === 'breeding' || state.peopleScope === 'animals' || state.personTab === 'animals' ? '＋ Nouvel animal' : animalsTabOn() ? '＋ Nouvelle personne' : '＋ Nouvelle fiche'}</button>${document.body.classList.contains('is-kiosk')?'':` <button class="button small secondary" type="button" id="pa-quick-family" title="${escapeHtml(i18n('Père, mère, mariage et enfants en une seule saisie'))}">${escapeHtml(i18n('⚡ ＋ Famille'))}</button>`}<span style="display:block;margin-top:9px" data-person-count>${i18n('{what} dans la base',{what:personCountLabel(state.bootstrap.stats.personnes)})}</span>`;
         const signal=sidebarController.signal;
         content.addEventListener('click', event => {
@@ -3277,7 +3292,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const tab = event.target.closest('[data-person-tab]');
             if (tab) { state.personTab = tab.dataset.personTab; renderSidebar(); loadPeople(); }
             const person = event.target.closest('[data-person-id]');
-            if (person) selectPerson(Number(person.dataset.personId));
+            if (person) Promise.resolve(selectPerson(Number(person.dataset.personId))).then(bringWorkspace);
         },{signal});
         // K14 : clic droit sur une ligne = le même menu que « ⋯ »
         content.addEventListener('contextmenu',event=>{const row=event.target.closest('.person-list-item[data-person-id]');if(!row||event.shiftKey)return;event.preventDefault();openPeopleRowMenu(Number(row.dataset.personId),null,event);},{signal});
@@ -3293,7 +3308,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
                 if(bar.input){bar.input.id='person-search';bar.input.setAttribute('aria-label',i18n('Prénom, nom (de naissance ou mariage) ou variante'));}
                 slot.insertBefore(bar,slot.firstChild);
             };
-            if(peopleChoices&&Date.now()-peopleChoicesAt<60000)build(peopleChoices);else{build(peopleChoices||{groups:[],labels:[]});peopleFilterChoices().then(c=>{if(signal.aborted||!c||(!c.groups?.length&&!c.labels?.length))return;const old=slot.querySelector('.pa-listbar');const had=document.activeElement===old?.input;old?.remove();build(c);if(had)$('#person-search')?.focus();});}
+            if(peopleChoices&&Date.now()-peopleChoicesAt<60000)build(peopleChoices);else{build(peopleChoices||{groups:[],labels:[]});peopleFilterChoices().then(c=>{if(signal.aborted||!c||(!c.groups?.length&&!c.labels?.length&&!window.LCNDA_EXT?.dossiersPersonnes?.filterDefs?.().length))return;const old=slot.querySelector('.pa-listbar');const had=document.activeElement===old?.input;old?.remove();build(c);if(had)$('#person-search')?.focus();});}
         }else{
             const searchInput=$('#person-search');
             const runSearch=()=>{state.peopleQuery=searchInput.value;persistUiState();loadPeople();};
@@ -3308,8 +3323,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     /** les paramètres des filtres de la colonne pour api('people') */
     function peopleFilterParams(){
         const f=state.peopleFilters||{},out={};
-        ['gender','life','sosa','branch','sgroup','label','century'].forEach(k=>{if(f[k]!=null&&f[k]!=='')out[k]=String(f[k]);});
+        ['gender','life','sosa','branch','sgroup','label','folder','century'].forEach(k=>{if(f[k]!=null&&f[k]!=='')out[k]=String(f[k]);});
         ['noparents','nosource','research'].forEach(k=>{if(f[k]===true||f[k]==='1')out[k]=1;});
+        if(out.folder&&(f.folder_only===true||f.folder_only==='1'))out.folder_only=1;
         if(state.peopleSort&&state.peopleSort!=='name')out.sort=state.peopleSort;
         if(out.sosa||out.branch)out.root=Number(state.bootstrap?.startPersonId)||0;
         return out;
@@ -3326,7 +3342,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             ...(ro?[]:[{key:'bookmark',icon:Number(p.is_bookmarked)?'★':'☆',label:Number(p.is_bookmarked)?i18n('Retirer des signets'):i18n('Ajouter aux signets'),run:async()=>{try{await api('set_person_bookmark',{},{method:'POST',body:{person_id:id,bookmarked:Number(p.is_bookmarked)?0:1}});await loadPeople();}catch(error){toast(error.message,'error');}}}]),
             {key:'kin',icon:'🧭',label:i18n('Ton lien avec cette personne'),run:()=>withDetail(d=>openKinPathDialog(d.person))},
             {key:'export',icon:'⤓',label:i18n('Exporter la fiche (JSON)'),run:()=>withDetail(d=>exportPersonJson(d))},
-            ...(window.LCNDA_EXT?.etiquettesPartout?[{key:'labels',icon:'🏷',label:i18n('Étiquettes…'),run:()=>window.LCNDA_EXT.etiquettesPartout.open({type:'person',id})}]:[]), // 🏷 comme partout (app-etiquettes-partout.js ; consultation : lecture seule)
+            ...(window.LCNDA_EXT?.etiquettesPartout?[{key:'labels',icon:'🏷',label:i18n('Étiquettes…'),run:()=>window.LCNDA_EXT.etiquettesPartout.open({type:'person',id})}]:[]),
+            ...(!ro&&window.LCNDA_EXT?.dossiersPersonnes?[{key:'folders',icon:'📁',label:i18n('Ranger dans un dossier…'),run:()=>window.LCNDA_EXT.dossiersPersonnes.file([id],personName(p)||'')}]:[]), // 🏷 comme partout (app-etiquettes-partout.js ; consultation : lecture seule)
             ...(ro?[]:['-',{key:'delete',icon:'🗑',label:i18n('Supprimer la fiche'),danger:true,run:()=>withDetail(d=>deletePerson(d))}]),
         ];
         const title=personName(p)||'';
@@ -3336,6 +3353,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     async function loadPeopleAndPerson() {
         // ⏱ la liste de gauche et la fiche en même temps (la fiche n'attend la liste que pour passer de Personnes à Animaux)
         const switched = state.scopeSwitch;
+        if (Number(state.personFolder) && window.LCNDA_EXT?.dossiersPersonnes) { state.scopeSwitch = false; state.personRouteFresh = false; state.scrollPositions.personnes = {workspace: 0, sidebar: state.scrollPositions.personnes?.sidebar || 0}; await Promise.all([loadPeople(), window.LCNDA_EXT.dossiersPersonnes.renderPage(state.personFolder)]); return; } // 📁 un dossier de personnes
         if (!(switched && animalsTabOn())) { state.scopeSwitch = false; await Promise.all([loadPeople(), selectPerson(state.currentPersonId, false)]); return; }
         await loadPeople();
         // onglets « Personnes » et « Animaux » à part : on rouvre la dernière fiche de cet onglet
@@ -3370,7 +3388,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         state.people = state.personTab === 'bookmarked' ? data.people.filter(person => Number(person.is_bookmarked)) : data.people;
         const list = $('#person-list');
         if (!list) return;
-        if (window.LCNDA_EXT?.peopleList?.active?.()) { await window.LCNDA_EXT.peopleList.render(list); return; } // ⚖️ vue par dossier
+        if (window.LCNDA_EXT?.peopleList?.active?.()) { await window.LCNDA_EXT.peopleList.render(list); window.LCNDA_EXT?.dossiersPersonnes?.decorate?.(list); return; } // ⚖️ vue par dossier
         const lcAv = !!(window.LCNDA_UI?.avatarOn?.() || window.LCNDA_DESIGNS?.listAv?.()); // K7 : le portrait commun devant chaque nom (ou Designs au choix → A8 « Portrait »)
         list.innerHTML = state.people.length ? state.people.map(person => `
             <button class="person-list-item ${lcAv?'has-lc-av':person.portrait?'has-thumb':''} ${Number(person.id) === state.currentPersonId ? 'is-active':''}" data-person-id="${person.id}">
@@ -3378,6 +3396,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             </button>`).join('') : emptyState({text: Object.keys(peopleFilterParams()).length&&!state.peopleQuery?'Aucune personne ne correspond à ces filtres.':'Aucune personne ne correspond à cette recherche.', icon: '🔎', hint: Object.keys(peopleFilterParams()).length?'Retire un filtre (Filtrer ▾) ou change le tri.':'Essaie une autre orthographe ou une partie du nom.'});
         if (state.people.length && data.fallback) list.insertAdjacentHTML('afterbegin', window.LCNDA_RFR?.fallbackHtml?.(data.fallback) || ''); // 🔎 « Aucun « Dupond » ; 3 personnes proches : … »
         window.LCNDA_EXT?.peopleList?.decorate?.(list); // ⚖️ « ⚖️ 2 » : une fiche dans plusieurs dossiers de succession
+        window.LCNDA_EXT?.dossiersPersonnes?.decorate?.(list); // 📁 une ligne se glisse sur un dossier ; marque de qui est rangé
         if(kinShown())paDecorateKin(list); // 🧭 le lien de chaque fiche avec la personne de départ
         window.LCNDA_EXT?.rowColors?.paint?.(list); // 🎨 couleurs des lignes (app-couleurs-lignes.js), comme Listes → Personnes
     }
@@ -3385,9 +3404,23 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function getDesignEventDisplayMode(){try{const d=readDesignSettings();return d.eventDisplayMode||'all_mixed';}catch(_){return 'all_mixed';}}
 
     let personSeq=0,personRouteNav=false;
+    /** 📁 la page d'un dossier de personnes (-1 : tous les dossiers), à la place de la fiche ; la fiche ouverte reste celle de la colonne */
+    /** 📱 la colonne est au-dessus de la page (écran étroit) : un choix dans la colonne descend jusqu'à la page qu'il ouvre */
+    function bringWorkspace(){
+        const box=$('#workspace')?.getBoundingClientRect();if(!box||box.left>40||box.top<innerHeight*.45)return;
+        window.scrollTo(0,Math.max(0,window.scrollY+box.top-8));
+    }
+    function openPersonFolder(id,push=true){
+        id=Number(id)||-1;state.personFolder=id;
+        if(state.module!=='personnes'||state.peopleScope==='animals'||!state.hasRendered){openPersonFolder.go=1;return setModule('personnes',push);}
+        ++personSeq;state.scrollPositions.personnes={workspace:0,sidebar:$('#sidebar-content')?.scrollTop||0};
+        const hash=moduleHash('personnes');updateBrowserRoute(hash,push,'');saveLastRoute(hash);persistUiState();
+        $$('.person-list-item.is-active').forEach(x=>x.classList.remove('is-active'));
+        return window.LCNDA_EXT?.dossiersPersonnes?.renderPage?.(id);
+    }
     /** 🗂 la section ouverte dans l'adresse (app-sections.js) : on remplace l'adresse, sans entrée en plus dans l'historique */
     function setSheetRoute(id,slug){
-        id=Number(id);if(state.module!=='personnes'||!id||id!==Number(state.currentPersonId))return;
+        id=Number(id);if(state.module!=='personnes'||!id||id!==Number(state.currentPersonId)||Number(state.personFolder))return;
         state.sheetHash={id,slug:String(slug||''),pending:false};
         const url=new URL(location.href);url.searchParams.delete('person');url.hash=moduleHash('personnes').slice(1);
         if(url.href!==location.href)history.replaceState(null,'',url);
@@ -3424,6 +3457,10 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         document.addEventListener('pointerdown',e=>{if(e.button)return;const el=e.target.closest?.(SEL);if(el&&!el.closest('[data-person-link-off]'))personPrefetch(pidOf(el));},{capture:true,passive:true});
     }
     async function selectPerson(id, refreshList = true) {
+        if(Number(state.personFolder)){ // 📁 la page d'un dossier est ouverte : un simple rafraîchissement la relit ; choisir quelqu'un ouvre sa fiche
+            if(refreshList===false&&Number(id)===Number(state.currentPersonId)&&document.querySelector('#workspace > .pfd-page'))return window.LCNDA_EXT?.dossiersPersonnes?.refresh?.();
+            state.personFolder=0;
+        }
         const changed=Number(id)!==Number(state.currentPersonId);
         const shown=Number(state.currentPerson?.person?.id)===Number(id)&&!!document.querySelector('#workspace > .person-page'); // la fiche affichée, relue (après une modification) : jamais celle gardée
         state.currentPersonId = Number(id);
@@ -3434,7 +3471,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const url=new URL(location.href),cur=routeFromHash(location.hash);
             url.searchParams.delete('person');
             url.hash=moduleHash('personnes').slice(1);
-            const push=!personRouteNav&&!state.personRouteFresh&&cur?.module==='personnes'&&cur.personId&&cur.personId!==state.currentPersonId;
+            const push=!personRouteNav&&!state.personRouteFresh&&cur?.module==='personnes'&&(cur.folderId||cur.personId&&cur.personId!==state.currentPersonId);
             state.personRouteFresh=false;
             if(url.href!==location.href)history[push?'pushState':'replaceState'](null,'',url);
             saveLastRoute(moduleHash('personnes'));
@@ -10343,7 +10380,7 @@ ${backupSectionHtml()}
     });
 
     window.LCNDA_APP={writeSeq:()=>({fail:SUBMIT_GUARD.failSeq,ok:SUBMIT_GUARD.okSeq}),once:onceAtATime,keepDashboardStart,applyMenuOrder,START_SCREEN_KEY,themePresetId:()=>themePresetId(),refreshThemeFollow:()=>refreshThemeFollow(),errorState,useStartPerson:async id=>{await saveStartPerson(id);await recalculateSosaMap(id);},runTabShortcut,privateEventBadge:paPrivateBadgeHtml,isPrivateEvent:e=>Number(e?.is_private)===1,openFamilySheetDialog,openQuickFamilyDialog,decorateKinship:paDecorateKin,openKinPathDialog,settingRenames:()=>({...SETTING_RENAMES}),designTabs:()=>DESIGN_TABS,regAReveal,askDeleteSheet,openWidgetLibraryDialog,openGraphReorderDialog,personPageHtml,setSheetRoute,ics:{build:icsBuild,download:icsDownload,dateOf:icsDateOf,eventEntry:icsEventEntry,fold:icsFold,escape:icsEscape},openEventIcsDialog,addTableSortBar,sortTableBy,addMediaDialogFiles:files=>mediaDialogAddFiles?.(files),exportSettingFile,importSettingFile,settingExportButton,settingImportButton,freeDateToIso,isoToFreeDate,openGraphExportDialog,saveExportCopy,defaultListTypes,mapTileUrl,mapTileUrlOnline,orderedTileCategories,offlineTileUrl,openPersonById,battueTargetText,bindReminderButtons,investigationFolderPath,investigationFolderOptionText,openBattueAliasDialog,openBattueDialog,openBattueLevelColorsDialog,openBattueMediaDialog,openBattueSearchDialog,openEventDialog,openSourceDialog,openInvestigationDialog,openInvestigationItemDialog,openInvestigationItemEventDialog,openInvestigationMediaDialog,openInvestigationUploadDialog,bindWebSearchPanels,bindWebSearchSitesEditors,currentCustomTab,currentDashboardPage,dabovilleNumberFor,dashboardBaseType,dashboardGroupItem,dashboardLineageCard,dashboardNormalizeWidget,dashboardPages,dashboardRecentPeople,dashboardSaintCard,defaultDashboardBlockLimits,defaultDashboardBlockSpans,defaultDashboardBlocks,familyMemoryCardHtml,familyObjectCardHtml,fillLineageWidgets,generationLabel,mediaPreviewHtml,personBlockWidthChoices,personEventMap,readWebSearchSitesEditor,saveDashboardPages,sosaNumberFor,sosaNumbersText,webSearchPanelHtml,webSearchSitesEditor,archiveDigestOptionLabel,budgetCategories,budgetCategoryLabel,censusStatusText,confidenceLabel,courrierCopyFormatLabel,courrierCopyFormats,courrierFilters,courrierOrganismeLabel,courrierOrganismes,courrierStatutLabel,courrierStatuts,externalLinks,keepSosaOutsideClick,labelTextColor,lifeText,accord,listControllerSignal,mediaChronologyKey,openListReorderDialog,openMediaDuplicatesDialog,openMediaFaceDetectionDialog,orderedListTypes,reminderCategories,reminderCategoryLabel,reminderIsPast,renderClosedBranchesList,renderFamilyMemoriesList,renderFamilyObjectsList,renderPrecisePlacesList,renewListController,renewSosaSearchController,saveExternalLinks,sosaRootId,sosaSearchSignal,syncCourrierCopyOrder,EVENT_ICON_GLYPHS,bengaliMonthDays,bengaliMonths,bengaliToJdn,bindLabelListToggles,bindReadingAids,burmeseYear,byzantineYear,calendarLabel,calendarYmdToJdn,confidenceText,copticMonths,copticToJdn,easterStyle,englishOldStyle,ethiopicMonths,ethiopicToJdn,eventIconOptionsHtml,formatCalendarDate,formatChineseLunar,formatFileSize,formatKoreanLunar,formatRepublicanDate,formatUmmAlQura,frenchMonthNames,hebrewDateFromJdn,hebrewLeap,hebrewMonthName,hebrewMonthNames,htrLanguageForModel,hypothesisStatus,indianMonthDays,indianMonths,indianToJdn,japaneseEras,jdnToBengali,jdnToCoptic,jdnToEthiopic,jdnToHebrew,jdnToIndian,jdnToIslamic,jdnToJapanese,jdnToJulian,jdnToPersian,jdnToRepublican,koreanLunarParts,labelChip,labelEntityTypesText,mayaLongCount,moduleHash,openSideReorderDialog,orderedMaintenanceTabs,reglagesA,setReglagesA,REGLAGES_A_PAGES,persianMonthDays,persianMonths,persianToJdn,readingAidsHtml,renderDesignTools,renderExportTools,renderMergeTool,renderShortcutSettings,renderUpkeep,republicanLeap,republicanMonths,republicanToJdn,restoreDoneText,romanDate,saveLastRoute,sexagenaryName,thaiMonths,thaiYear,updateBrowserRoute,importUpload,inseeAuto,inseeImportRemote,inseeSize,mediaTypeShortLabel,mediaTypeShortLabelWithIcon,onOutsideClick,researchProximityFieldsHtml,setupDragOrder,typeGlyph,webSearchAllSites,webSearchContext,webSearchGroups,webSearchLifeRange,webSearchParams,webSearchSettings,DEFAULT_GENDER_COLORS,applyGenderColorsToDocument,ascendantsTreeHtml,bindGraphExportControls,defaultGraphStatsItems,descendantsTreeHtml,getStatsColors,getTreeCardFields,graphExportToolbarHtml,loadLineage,openStatsColorsDialog,relationYears,renderGraphStats,safeUrl,saveGenderColors,sosaMap,orderedMapTypes,applyDesign,mapBackgroundSelectHtml,mapRouteColor,isUsableMapCoord,routePeopleSelection,openViewDialog,readDesignSettings,reloadBootstrap,savedView,setupMapRoutePersonControls,setupMapSurnameAutocomplete,setupSavedViewsDrag,sideButton,bindTableLinks,summaryFromState,dataRow,genderText,placeDisplay,debounce,setModule,renderSidebar,markNavActive,normalizedMediaType,mediaCompareThumb,mediaCompareLinkInfo,fetchMediaCompareInfo,persistUiState,sidebarSignal:()=>sidebarController?.signal,loadOcrEngine,refreshBaseMode,baseMode,graphExportCss,safeExportFilename,customTabs,saveCustomTabs,openCustomScreen,orderedGraphDiagramItems,orderedGraphStatsItems,dashboardWidgetLabel,defaultPersonBlocks,defaultPersonBlockSpans,personBlockSettings,savePersonBlockSettings,blockBaseKey,ANIMAL_BLOCKS,applyBlockWidth,rerenderPerson,formatCalendarByType,gregorianToJdn,jdnToGregorian,converterCalendarOptions,defaultCalendarValue,readDesignSettings,api,$,$$,escapeHtml,formObject,card,empty,toast,undoToast,statusAutoToast,undoDelete,undoLocalChange,deleteWithUndo,csvSafe,csvCell,refreshScreen,confirmBox,conflictBox,openNewPersonDialog,plural,emptyState,state,personName,personNamePlain,nameOr,displayDate,years,personChip,mediaThumbHtml,parsedGenealogyDate,collectionPersonField,bindCollectionPersonFields,
-        uploadCollectionFiles,loadPeople,loadPeopleAndPerson,bindTableLinks,actionButton,openLightbox,showFaceSuggestionsOnLightbox,selectPerson,setModule,renderList,renderSidebar,lngToX,latToY,xToLng,yToLat,mapTileUrl,mapBackgroundValue,
+        uploadCollectionFiles,loadPeople,loadPeopleAndPerson,openPersonFolder,bringWorkspace,bindTableLinks,actionButton,openLightbox,showFaceSuggestionsOnLightbox,selectPerson,setModule,renderList,renderSidebar,lngToX,latToY,xToLng,yToLat,mapTileUrl,mapBackgroundValue,
         drawMap,renderMaintenance,renderLightboxItem,lightboxGoTo,openArchiveRoom,journalierWageSols,entityLabelsField,bindEntityLabelsFields,renderFairsList,askText,appModules:modules,defaultListTypes,defaultMaintenanceTabs,syncCustomDashboardWidgets,renderDashboard,dashboardBlockSettings,saveDashboardBlockSettings,dashboardNewWidget,dashboardWidgetHeightFields,orderedDashboardWidgetTypes,dashboardWidgetInfo,dashboardSpace,dashboardSpaceDo,applyMenuOrder,menuHiddenKeys,orderedMenuKeys,menuOwnLast,/* l'ordre et les fonds cachés de Réglages → Cartes et fonds de carte, relus à chaque fois */get tileLayerCategories(){return orderedTileCategories(false);},orderedTileCategories,sortTileKeys};
 
     window.LCNDA_APP.ensurePersonName=ensurePersonName;window.LCNDA_APP.personNameSlot=personNameSlot; // 🪪 le nom d'une fiche pas encore chargée (jamais « Personne #N »)

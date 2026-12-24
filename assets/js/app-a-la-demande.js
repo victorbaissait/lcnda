@@ -13,6 +13,9 @@
  *   - cartons3 : les niveaux de la partie 3 du 📦 Pousse-cartons (≈ 2 450), demandés par app-jeu-cartons3.js au premier passage en partie 3.
  *   - enqModeles : les 362 modèles d'enquête fournis (guerres, métiers, autres), demandés par heritage-enquete-modeles.js.
  *   - carnets : 📒 Carnets de la vie (calculs, les 25 carnets, le moteur, leurs vues), demandés par app-carnets-vie.js à la première ouverture.
+ *   - documentLu, registreEntier, trouvailles : 📚 Ranger ce qu'on a trouvé, ses trois parties, demandées par app-ranger-trouve.js à leur première ouverture.
+ *   - registreEntierExemple : le petit registre inventé de « 🧪 Essayer avec un exemple », demandé par heritage-registre-entier.js.
+ *   - regardeLa : 📚 Regarde là (les inventaires des archives, la lecture d'une cote), demandé par heritage-regarde-la.js quand un écran le montre.
  *   - musique : 🎵 Ma musique (lecteur, bibliothèque, listes, radio de la famille), demandés par app-musique.js à la première ouverture.
  *   - inattendues2b : 💡 idées inattendues 2 (lot b), demandées par app-inattendues-2b.js à la première ouverture d'une de ses pages.
  *   - inattendues3 : 💡 idées inattendues 3, demandées par app-inattendues3.js à la première ouverture d'une de ses pages ou cartes.
@@ -88,6 +91,16 @@
         enqModeles: ['enquete-modeles-data-guerres.js?v=1', 'enquete-modeles-data-metiers.js?v=1', 'enquete-modeles-data-autres.js?v=1'],
         // 📒 Carnets de la vie : le moteur, les 25 carnets et leurs vues, à la première ouverture (app-carnets-vie.js : ensure())
         carnets: ['app-carnets-vie-core.js?v=1', 'heritage-carnets-vie-defs.js?v=1', 'heritage-carnets-vie.js?v=1', 'heritage-carnets-vie-b.js?v=2'],
+        // 📁 Dossiers de personnes : la page d'un dossier, le choix d'un dossier, l'ajout de gens cités (heritage-dossiers-personnes.js : page())
+        dossiersPersonnes: ['heritage-dossiers-personnes-page.js?v=1'],
+        // 📚 Ranger ce qu'on a trouvé : ses trois parties, chacune à sa première ouverture (app-ranger-trouve.js : ensure())
+        documentLu: ['app-document-lu-core.js?v=1', 'heritage-document-lu.js?v=1', 'heritage-document-lu-b.js?v=1', 'heritage-document-lu-c.js?v=1'],
+        documentLuExemple: ['app-document-lu-exemple.js?v=1'],
+        registreEntier: ['app-registre-entier-core.js?v=1', 'heritage-registre-entier.js?v=1', 'heritage-registre-entier-b.js?v=1'],
+        registreEntierExemple: ['app-registre-entier-exemple.js?v=1'],
+        trouvailles: ['app-trouvailles-core.js?v=1', 'heritage-trouvailles.js?v=1'],
+        // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
+        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=1', 'heritage-regarde-la-b.js?v=1'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
         musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=4'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())

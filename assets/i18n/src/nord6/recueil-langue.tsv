@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: trūkstamas puslapis ¦ {r}: trūkstoša lapa ¦ {r}: puuduv lehekülg
 pas de page « {r} » ¦ nėra puslapio „{r}“ ¦ nav lapas „{r}“ ¦ lehekülge „{r}“ pole
 sans renvoi ¦ be nuorodos ¦ bez norādes ¦ viiteta
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ Rastos nuorodos: {a} · į trūkstamus puslapius: {b} · nerandamos: {c} ¦ Atrastas norādes: {a} · uz trūkstošām lapām: {b} · neatrodamas: {c} ¦ Leitud viiteid: {a} · puuduvatele lehekülgedele: {b} · ei leitud: {c}
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ Rastos nuorodos: {a} · į trūkstamus puslapius: {b} · nerandamos: {c} ¦ Atrastas norādes: {a} · uz trūkstošām lapām: {b} · neatrodamas: {c} ¦ Leitud viiteid: {a} · puuduvatele lehekülgedele: {b} · ei leitud: {c}
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ „{p}“ yra rodyklė, bet jos lentelė tuščia: atidaryk puslapį → „📊 Puslapio lentelė“ (viena eilutė kiekvienam įrašui, vienas stulpelis nuorodai). ¦ „{p}“ ir rādītājs, bet tā tabula ir tukša: atver lapu → „📊 Lapas tabula“ (viena rinda katram ierakstam, viena kolonna norādei). ¦ „{p}“ on register, aga selle tabel on tühi: ava lehekülg → „📊 Lehekülje tabel“ (üks rida kirje kohta, üks veerg viite jaoks).
 Ouvrir la page ¦ Atidaryti puslapį ¦ Atvērt lapu ¦ Ava lehekülg
 Chercher dans les tables… ¦ Ieškoti rodyklėse… ¦ Meklēt rādītājos… ¦ Otsi registritest…

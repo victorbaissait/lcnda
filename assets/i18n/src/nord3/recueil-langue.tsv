@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: pagină absentă
 pas de page « {r} » ¦ nicio pagină „{r}”
 sans renvoi ¦ fără trimitere
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ Trimiteri găsite: {a} · spre pagini absente: {b} · negăsite: {c}
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ Trimiteri găsite: {a} · spre pagini absente: {b} · negăsite: {c}
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ „{p}” este un tabel, dar tabelul său e gol: deschide pagina → „📊 Tabelul paginii” (un rând pentru fiecare intrare, o coloană pentru trimitere).
 Ouvrir la page ¦ Deschide pagina
 Chercher dans les tables… ¦ Caută în tabele…

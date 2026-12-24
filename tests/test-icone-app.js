@@ -228,7 +228,7 @@ require(${JSON.stringify(path.join(root, 'electron/main.js'))});
     await t('A. FAQ : « J’ai changé les couleurs de l’icône… est-ce un bug ? » (signature, gardé, où le changer)', () => {
         const s = read('assets/js/heritage-more.js');
         const m = s.match(/\['J’ai changé les couleurs de l’icône, mais quand l’app est fermée je vois l’ancienne : est-ce un bug \?', '([^']+)'\]/);
-        assert.ok(m, 'la question'); assert.match(m[1], /^Non\./); assert.match(m[1], /signature/); assert.match(m[1], /revient à chaque ouverture/); assert.match(m[1], /Réglages → 🎨 Apparence → « Icône de l’app »/);
+        assert.ok(m, 'la question'); assert.match(m[1], /^Non\./); assert.match(m[1], /signature/); assert.match(m[1], /revient à chaque ouverture/); assert.match(m[1], /Réglages → Thème et couleurs → « Icône de l’app »/);
     });
 
     /* ═════ B. le serveur ═════ */

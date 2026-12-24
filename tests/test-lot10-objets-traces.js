@@ -221,7 +221,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('lieu (fiche d’un village) : 🔔 cloches avec les noms de la base, 🧺 objets, 🌿 herbier, 🪧 plaques, 🕯️ ; un lieu inconnu : rien', async () => {
             const [n, html, txt] = await into('placeInto', {...ALLANCHE, insee: '15001'});
-            const tail = txt.replace(/\s+/g, ' ').slice(-900); assert.ok(n >= 4, `${n} : ${tail}`); assert.match(txt, /cloche de Allanche porte un nom|cloches de Allanche portent un nom de ta base/); assert.match(txt, /objets? de Allanche dans les musées/);
+            const tail = txt.replace(/\s+/g, ' ').slice(-900); assert.ok(n >= 4, `${n} : ${tail}`); assert.match(txt, /cloche d’Allanche porte un nom de ta base|cloches d’Allanche portent un nom de ta base/); assert.match(txt, /objets? d’Allanche dans les musées/);
             assert.match(txt, /plantes? cueillies? à Allanche/); assert.match(txt, /plaques? ou stèles? à Allanche/);
             assert.match(html, /seulement la notice ici/); assert.match(html, /l10o-full/);
             const none = await into('placeInto', {id: 0, name: '', lat: null, lon: null});

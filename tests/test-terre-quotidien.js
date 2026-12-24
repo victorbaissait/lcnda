@@ -157,8 +157,10 @@ echo json_encode([
             await p.click('[data-tq-settings] [data-tq-tg="glacier"]');
             await p.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-terre-quotidien') || '{}').glacier === false, null, {timeout: 5000});
             await openPerson(ID.pierre);
-            await p.waitForFunction(() => /poche/.test(document.querySelector('[data-tq-life]')?.textContent || ''), null, {timeout: 20000});
-            assert.ok(!/glacier/.test(await p.textContent('[data-tq-life]')), 'éteint');
+            // (en attendant la fiche, l'app remet l'image de la dernière fois, inerte : [data-ws-snap] ; ici : la vraie fiche)
+            const LIFE = '[data-tq-life]:not([data-ws-snap] *)';
+            await p.waitForFunction(sel => /poche/.test(document.querySelector(sel)?.textContent || ''), LIFE, {timeout: 20000});
+            assert.ok(!/glacier/.test(await p.textContent(LIFE)), 'éteint');
             await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /glacier/.test(x.textContent))?.querySelector('button')?.click()); await sleep(500);
             assert.strictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-terre-quotidien') || '{}').glacier), true, '↶ Annuler');
         });

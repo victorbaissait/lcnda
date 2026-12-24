@@ -24,7 +24,7 @@
     // sans critère : un texte à écrire, un fichier GPS, un test ADN, un seul dossier de succession, une seule personne (affiche d'une vie),
     // les lignées tressées (chaque fil doit aller jusqu'en haut), les ajouts de chaque mois (des fiches, pas des personnes choisies)
     const CRIT_SKIP = new Set(['flowtext', 'timetable', 'annotated', 'gpxtrack', 'gpx', 'elevation', 'chromo', 'cmruler', 'n1braid', 'n2vie', 'n2adnres', 'n2cmhist', 'n2succflux', 'n2devol', 'n2progres']);
-    const CRIT_ACTIONS = new Set(['diagram_vie', 'diagram_lot_c', 'diagram_lot_a', 'diagram_famille', 'diagram_plus', 'diagram_adn_numbers', 'prenoms_transmis', 'famille_france', 'diagram_numbers', 'diagram_genea', 'diagram_more', 'diagram_geo', 'diagram_cartes2', 'diagram_lot_b', 'diagram_app_count', 'diagram_nouveaux2', 'diagram_nouveaux3', 'cartes_plus2', 'cartes_plus4', 'cartes_plus5', 'cartes_plus8']);
+    const CRIT_ACTIONS = new Set(['diagram_vie', 'diagram_lot_c', 'diagram_lot_a', 'diagram_famille', 'diagram_plus', 'diagram_adn_numbers', 'prenoms_transmis', 'famille_france', 'diagram_numbers', 'diagram_genea', 'diagram_more', 'diagram_geo', 'diagram_cartes2', 'diagram_lot_b', 'diagram_app_count', 'diagram_nouveaux2', 'diagram_nouveaux3', 'cartes_plus2', 'cartes_plus4', 'cartes_plus5', 'cartes_plus7', 'cartes_plus8']);
     let critPane = null;
     /** les critères d'un panneau en cours (pour les mémoires des données : une clé avec, une clé sans) */
     ext.criteriaMarkUsed = d => { if (d && d._crit_applied && critPane?.pane?.isConnected) critPane.pane._critUsed = true; return d; }; // une réponse gardée en mémoire compte aussi

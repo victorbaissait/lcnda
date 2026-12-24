@@ -81,7 +81,7 @@ step('B8 : les ronds d’initiales des trésors et du tableur passent par UI.ava
 });
 step('i18n : les nouveaux textes ont leur traduction', () => {
     for (const k of ['📜 Héritages des ancêtres', '⚖️ Recherche d’héritiers', '🧱 Je bloque ici (murs de brique)', '(murs de brique)', '🔬 DOSSIER DE PREUVE', '🤔 Hypothèses', '↔ Comparer plusieurs textes',
-        'Enregistrer ces réglages', 'météo et lune', 'anniversaires du jour', '📤 Partager', 'Comptes de la famille', 'Un lien à envoyer', 'Réseau de la maison', 'Envoyer un panier',
+        'Enregistrer ces réglages', 'météo et lune', 'anniversaires du jour', '📤 Partager', 'Comptes de la famille', 'Un lien à envoyer', 'Réseau de la maison', 'Envoyer un panier', 'Un colis', 'Six façons de montrer ta généalogie : choisis celle qui convient, le bouton t’y mène. Chacune garde sa place habituelle.',
         '🗑 Corbeille', '↶ Remettre', '« {x} » est remis à sa place.', 'Cet élément n’est plus dans la corbeille.']) assert.ok(en[k], k);
     const faq = JSON.parse(fs.readFileSync(path.join(appRoot, 'assets/i18n/faq/en.json'), 'utf8'));
     assert.ok(JSON.stringify(faq).includes('Search for heirs'), 'FAQ en anglais');
@@ -141,11 +141,11 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(tmp) });
             const tag = `${w}${dark ? '-sombre' : ''}`;
             const maint = tab => p.evaluate(async tab => { const A = window.LCNDA_APP; document.querySelectorAll('dialog[open]').forEach(d => d.close()); A.state.maintenanceTab = tab; await A.setModule('maintenance'); }, tab);
             const overflow = () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-            await t(`${tag} D3 : 📤 Partager explique les 5 façons et mène à chacune`, async () => {
+            await t(`${tag} D3 : 📤 Partager explique les 6 façons et mène à chacune`, async () => {
                 await maint('partager'); await p.waitForSelector('[data-pt-page] .pt-card'); 
                 const names = await p.$$eval('[data-pt-page] .pt-card h3', h => h.map(x => x.textContent.trim()));
-                assert.deepEqual(names, ['Comptes de la famille', 'Un lien à envoyer', 'Mon site web', 'Réseau de la maison', 'Envoyer un panier']);
-                assert.equal(await p.$$eval('[data-pt-go]', b => b.length), 5);
+                assert.deepEqual(names, ['Comptes de la famille', 'Un lien à envoyer', 'Mon site web', 'Réseau de la maison', 'Envoyer un panier', 'Un colis']);
+                assert.equal(await p.$$eval('[data-pt-go]', b => b.length), 6);
                 assert.ok(await overflow() <= 1, 'pas de débordement');
                 if (shots) await p.screenshot({ path: path.join(shots, `partager-${tag}.png`), fullPage: true });
                 await p.click('[data-pt-go="reseau"]'); await p.waitForTimeout(500);
@@ -153,6 +153,9 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(tmp) });
                 await maint('partager'); await p.waitForSelector('[data-pt-go="comptes"]');
                 await p.click('[data-pt-go="comptes"]'); await p.waitForTimeout(500);
                 assert.equal(await p.evaluate(() => window.LCNDA_APP.state.maintenanceTab), 'site_familial');
+                await maint('partager'); await p.waitForSelector('[data-pt-go="colis"]');
+                await p.click('[data-pt-go="colis"]'); await p.waitForTimeout(500);
+                assert.equal(await p.evaluate(() => window.LCNDA_APP.state.maintenanceTab), 'colis');
             });
             await t(`${tag} D4 : 🗑 Corbeille commune, filtre par sorte, ↶ Remettre puis ↶ Annuler`, async () => {
                 await maint('corbeille'); await p.waitForSelector('[data-corb-row]', { timeout: 15000 });

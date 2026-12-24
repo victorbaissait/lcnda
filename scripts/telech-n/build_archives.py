@@ -231,7 +231,7 @@ def build_inv(key, com):
     else:
         rows.sort(key=lambda r: (r[0], r[9], r[5] or 9999))
         fields = ['dep', 'insee', 'commune', 'titre', 'dates', 'from', 'to', 'cotes', 'theme', 'serie', 'fichier']
-        what = 'Les inventaires des Archives départementales publiés sur FranceArchives (séries B notaires et justice, L Révolution, Q biens nationaux, R conscription, X assistance…).'
+        what = 'Les inventaires des Archives départementales publiés sur FranceArchives (séries B justice d’Ancien Régime, E notaires et familles, L Révolution, Q biens nationaux, R conscription, X assistance…).'
         label = 'FranceArchives — liste des inventaires d’Archives départementales'
     return pack(key, rows, fields, [src(label, slug, LO, 'Ministère de la Culture — Service interministériel des Archives de France')], what)
 

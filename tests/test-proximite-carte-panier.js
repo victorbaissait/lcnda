@@ -165,7 +165,7 @@ const t = async (name, fn) => { if (ONLY && !ONLY.test(name)) return; try { awai
             assert.ok(await p.$('#h-search-results tr .rk-row-acts [data-rk-bk]'));
             assert.ok(await hasKit());
             const boxes = p.locator('#h-search-results [data-rp-pick]'); await boxes.nth(0).check();
-            const items = await menu(); assert.ok(items.some(x => /panier.*1 coché/.test(x)), items.join(' | ')); await clean(); await boxes.nth(0).uncheck();
+            const items = await menu(); assert.ok(items.some(x => /panier.*(le seul coché|1 coché)/.test(x)), items.join(' | ')); // (« le seul coché » : l’accord de « les {n} cochés » quand il n’y en a qu’un) await clean(); await boxes.nth(0).uncheck();
         });
         await t('Que manque-t-il ? : 🗺 Carte des communes à visiter, 🧺 📎 les recherches (un « Exporter » ajouté à l’en-tête)', async () => {
             await research('gaps', {}, '#workspace .h-gap');

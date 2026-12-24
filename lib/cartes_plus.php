@@ -435,7 +435,7 @@ function cp_hidden(PDO $pdo): array
 }
 
 /**
- * « ＋ Ajouter un critère » dans les cartes de lib/cartes_plus2/4/5/8.php : cp_crit_request($q) au début de la demande ; ensuite cp_hidden()
+ * « ＋ Ajouter un critère » dans les cartes de lib/cartes_plus2/4/5/7/8.php : cp_crit_request($q) au début de la demande ; ensuite cp_hidden()
  * écarte aussi les personnes qui ne répondent pas (comme une fiche cachée : jamais montrée, jamais comptée). Seulement pour ces demandes-là.
  */
 function cp_crit_request(array $q): void

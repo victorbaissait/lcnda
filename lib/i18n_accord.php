@@ -131,7 +131,7 @@ function fr_after(string $s, int $p, string $before): ?array
         if ($v !== null) { if ($t['v'] || $noVerb) { break; } $put($v, $t); continue; }
         if ($is('/^(tous|toutes)$/u', $t['w'])) { $n = fr_read($s, $t['end']); if ($n === null || !$is('/^(seuls|seules)$/u', $n['w'])) { break; } $put($t['w'] === 'tous' ? 'tout' : 'toute', $t); continue; }
         if (isset($l['passe'][$t['w']]) || $is('/ment$/u', $t['w'])) { if ($t['v']) { break; } $put($t['w'], $t); continue; }
-        $a = $adj($t);
+        $a = $is('/^d[’\'].+/u', $t['w']) ? null : $adj($t); // « 1 million d’habitants » : après « d’ » comme après « de », le mot reste au pluriel
         if ($a !== null) { $put($a, $t, $tail($t)); continue; }
         if ($t['v']) { break; }
         $n = fr_read($s, $t['end']); $nv = $n !== null && !$n['v'] ? fr_verb($n['w']) : null;

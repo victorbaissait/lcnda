@@ -327,7 +327,7 @@ function pn_share_build(PDO $pdo, array $d): array
             'status' => in_array($r['status'] ?? '', PN_STATUSES, true) ? $r['status'] : ''], static fn($v) => $v !== '' && $v !== null);
     }
     $file = ['format' => 'lcnda-panier', 'version' => 1, 'name' => pn_txt($b['name'], 120), 'icon' => pn_txt($b['icon'], 16), 'made' => date('Y-m-d'), 'items' => $items];
-    require_once __DIR__ . '/noms_caches.php'; // 🔒 le nom d'une personne (peut-être) vivante ou confidentielle, écrit dans un titre, une valeur
+    require_once __DIR__ . '/noms_caches.php'; require_once __DIR__ . '/visibilite.php'; // 🔒 le nom d'une personne (peut-être) vivante ou confidentielle, écrit dans un titre, une valeur
     if ($noms = noms_caches($pdo, vis_guest_hidden_ids($pdo))) { noms_retirer_partout($file, $noms); }
     return ['share' => $file, 'counts' => $n, 'fname' => (preg_replace('/[^\p{L}\p{N}]+/u', '-', $file['name']) ?: 'panier') . '.lcnda-panier'];
 }

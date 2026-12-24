@@ -338,7 +338,9 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await page.mouse.move(ba.x + ba.width / 2, ba.y + ba.height / 2); await page.mouse.down(); await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2, {steps: 5}); await page.mouse.up();
             assert.equal((await game()).s.b[0], 2, 'glisser : un pont de plus');
             await page.click('[data-jct-check]'); await page.waitForSelector('[data-jct-msg]');
-            await page.click('[data-jp-hint]'); g = await game(); assert.equal(g.hintsLeft, 2); assert.ok(g.s.b.some((v, e) => v === g.s.sol[e] && v > 0));
+            // 💡 pose OU corrige un pont (celui du haut est peut-être en trop, selon la grille) : un seul change, et il devient juste
+            const av = (await game()).s; await page.click('[data-jp-hint]'); g = await game(); assert.equal(g.hintsLeft, 2);
+            const chg = g.s.b.map((v, e) => (v !== av.b[e] ? e : -1)).filter(e => e >= 0); assert.equal(chg.length, 1, '💡 : un seul pont change'); assert.equal(g.s.b[chg[0]], g.s.sol[chg[0]], '💡 : il devient juste');
             await rules(/croise jamais/);
             // une partie neuve gagnée, île par île
             await fresh('ponts'); await page.click('[data-jf-seg="size"][data-v="7"]'); await page.click('[data-jf-seg="level"][data-v="facile"]'); const g1 = await startGame('ponts');

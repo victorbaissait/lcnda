@@ -395,7 +395,7 @@ $pdo->prepare("INSERT INTO media(title, media_type, filename, thumbnail) VALUES(
                 assert.ok(out.kScope.masked >= 1); assert.ok(!out.kTags.some(n => /LACOMBE/.test(n)));
                 assert.ok(out.kWrite.error, JSON.stringify(out.kWrite)); assert.notEqual(out.kSave, 'ok');
                 assert.deepEqual(out.kJob, { ran: false, running: false }); assert.match(out.kProgress, /en consultation, rien n’est calculé ni rangé/); assert.equal(out.kStatus.after, out.kStatus.before);
-                assert.equal(byT(out.kRows, 'La fête (retournée)'), undefined); assert.ok(byT(out.kRows, 'La fête (détail)')); assert.match(out.kMasked, /ne sont pas montrées/); assert.equal(out.kButtons, 0);
+                assert.equal(byT(out.kRows, 'La fête (retournée)'), undefined); assert.ok(byT(out.kRows, 'La fête (détail)')); assert.match(out.kMasked, /1 photo n’est pas montrée \(personnes vivantes/); assert.equal(out.kButtons, 0);
             });
         }
         if (out.errs) {

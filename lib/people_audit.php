@@ -176,7 +176,7 @@ function pa_root_sides(PDO $pdo, int $root): array
 
 const PA_BIRTH_YEAR_SQL = "(SELECT e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag='BIRT' ORDER BY e.id LIMIT 1)";
 
-/** [conditions SQL sur « p », paramètres] d'après la requête (gender, life, sosa, branch, group, label, century, noparents, nosource, research) */
+/** [conditions SQL sur « p », paramètres] d'après la requête (gender, life, sosa, branch, group, label, folder, century, noparents, nosource, research) */
 function pa_people_filters(PDO $pdo, array $q): array
 {
     $w = []; $params = [];
@@ -202,6 +202,8 @@ function pa_people_filters(PDO $pdo, array $q): array
     $c = (int) ($q['century'] ?? 0);
     if ($c >= 10 && $c <= 21) { $w[] = PA_BIRTH_YEAR_SQL . ' BETWEEN :pa_c1 AND :pa_c2'; $params[':pa_c1'] = ($c - 1) * 100; $params[':pa_c2'] = ($c - 1) * 100 + 99; }
     elseif (($q['century'] ?? '') === 'none') { $w[] = PA_BIRTH_YEAR_SQL . ' IS NULL'; }
+    $folder = (string) ($q['folder'] ?? ''); // 📁 un dossier de personnes, avec ses sous-dossiers (folder_only=1 : lui seul) ; none = dans aucun dossier (lib/dossiers_personnes.php)
+    if ($folder === 'none' || preg_match('/^\d{1,10}$/', $folder) && (int) $folder > 0) { require_once __DIR__ . '/dossiers_personnes.php'; $w[] = pfd_where($pdo, $folder, empty($q['folder_only'])); }
     if (!empty($q['noparents']) && $q['noparents'] !== '0') { $w[] = 'NOT EXISTS(SELECT 1 FROM family_children fc WHERE fc.child_id=p.id)'; }
     if (!empty($q['nosource']) && $q['nosource'] !== '0') {
         $w[] = "NOT EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='person' AND sl.entity_id=p.id)"

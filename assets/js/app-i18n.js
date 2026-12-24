@@ -376,7 +376,7 @@
             const v = frVerb(t.w); if (v) { if (t.v || noVerb) break; put(v, t); continue; }
             if (/^(tous|toutes)$/.test(t.w)) { const n = read(t.end); if (!n || !/^(seuls|seules)$/.test(n.w)) break; put(t.w === 'tous' ? 'tout' : 'toute', t); continue; }
             if (L.passe.has(t.w) || /ment$/.test(t.w)) { if (t.v) break; put(t.w, t); continue; }
-            const a = adj(t); if (a != null) { put(a, t, tail(t)); continue; }
+            const a = /^d[’'].+/.test(t.w) ? null : adj(t); if (a != null) { put(a, t, tail(t)); continue; } // « 1 million d’habitants », « 1 couple d’ancêtres » : après « d’ » comme après « de », le mot reste au pluriel
             if (t.v) break;
             const n = read(t.end), nv = n && !n.v ? frVerb(n.w) : null;
             if (/^(ne|se|qui|en|me|le|la|lui|leur|s’y|s’en|n’y|n’en)$/.test(t.w)) {

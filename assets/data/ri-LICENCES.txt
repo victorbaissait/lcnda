@@ -1,0 +1,36 @@
+Données « 📚 Regarde là » (assets/js/heritage-regarde-la.js, assets/js/heritage-regarde-la-ui.js, assets/js/app-inventaires-core.js)
+================================================================================================================================
+
+Maquette validée : docs/design/archives-qui-parlent.html. Fichiers téléchargés le 23/12/2026, réduits et rangés en colonnes.
+Rien n'est ajouté à la main : ni titre, ni cote, ni date. L'app cite sa source à côté des lignes, avec un lien ↗.
+Lues dans l'app seulement quand un écran les montre. Rien ne part sur Internet, sauf un lien ↗ que l'on ouvre.
+
+
+1. ri-inventaires.json.gz — 📚 la liste des inventaires d'archives (59 449 lignes)
+----------------------------------------------------------------------------------
+Deux listes publiées sur data.gouv.fr :
+ a) « Liste des inventaires d'archives départementales sur FranceArchives », faite par un particulier à partir des fichiers
+    ouverts de FranceArchives, version du 27/08/2025 : 55 407 inventaires.
+    https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-departementales-sur-francearchives
+ b) « Liste des inventaires d'archives communales sur FranceArchives » : 4 042 inventaires.
+    https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-communales-sur-francearchives
+Licence : Licence Ouverte / Open Licence, version 2.0 (Etalab) — https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+Gardé pour chaque ligne : le département, la commune (donnée par la liste, sinon lue dans le titre), le titre,
+les dates telles qu'écrites, l'année de début et de fin, la cote (coupée entre deux cotes si elle est très longue).
+Calculé par nous : la sorte de papier (notaires, état civil, recensements…), d'après les mots du titre et le thème.
+
+Ce que la liste ne couvre pas : 87 départements sur 101 y sont, certains très peu. Absents : Ariège, Aveyron, Loir-et-Cher,
+Lot, Manche, Oise, Orne, Pyrénées-Atlantiques, Sarthe, Tarn-et-Garonne, les deux Corse, Martinique et Guyane.
+Elle dit où chercher, pas que la personne cherchée y est.
+
+
+2. ri-communes.json.gz — 📍 les communes : position et chef-lieu de leur canton d'avant 2015
+------------------------------------------------------------------------------------------
+Fait avec trois fichiers déjà livrés avec l'app :
+ a) cc-communes.json.gz : noms et centres des communes (france-geojson, IGN / Etalab) — Licence Ouverte 2.0
+    https://github.com/gregoiredavid/france-geojson
+ b) communes-decoupage.json.gz : communes disparues et leur commune d'aujourd'hui, départements (INSEE, Code officiel
+    géographique 2025) — Licence Ouverte 2.0 — https://www.insee.fr/fr/information/8377252
+ c) geo/fr-cantons-2014.json.gz : cantons au 1er janvier 2014 (INSEE COG 2014, IGN Admin Express) — Licence Ouverte
+Calculé par nous : le canton où tombe le centre de la commune, et la commune qui porte le nom de ce canton (son chef-lieu).
+Quand ce chef-lieu n'a pas été reconnu, rien n'est dit.

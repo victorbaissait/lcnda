@@ -315,7 +315,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.deepEqual(out.inline.ford, ['Ford Model T']);
             });
             t('dans la grille : chercher et « entre … et … » trient ce pack ; agrandir ouvre la galerie sur l’image ; ＋ Indice ajoute sa date et sa source', () => {
-                assert.deepEqual(out.inline.start.length, 3); assert.deepEqual(out.inline.ford, ['Ford Model T']); assert.match(n(out.inline.fordAll), /Voirles1images/);
+                assert.deepEqual(out.inline.start.length, 3); assert.deepEqual(out.inline.ford, ['Ford Model T']); assert.match(n(out.inline.fordAll), /Voirl’image(?!s)/);
                 assert.deepEqual(out.inline.period, ['Brumecourt Cabriolet']);
                 assert.ok(out.inline.big.h && out.inline.big.guideOpen, JSON.stringify(out.inline.big));
                 const f = out.inline.clueForm; assert.match(f.text, /Ford Model T/); assert.equal(f.from, '1908'); assert.match(f.why, /Public domain/); assert.equal(f.url, 'https://www.wikidata.org/wiki/Q910103');

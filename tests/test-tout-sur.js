@@ -197,7 +197,7 @@ echo json_encode(['ok' => 1, 'even' => $t('EVEN')]);`], {cwd: root, encoding: 'u
         /* ═════════ 3. un lieu, une année ═════════ */
         await t('📍 un lieu et 📅 une année : seulement les sources qui en parlent', async () => {
             await p.evaluate(() => window.LCNDA_EXT.toutSur.openPlace({id: 2, name: 'Limoges', country: 'France', latitude: 45.83, longitude: 1.26}));
-            await p.waitForFunction(() => /ont trouvé quelque chose/.test(document.querySelector('.ts-dialog [data-ts-count]')?.textContent || ''), null, {timeout: 15000});
+            await p.waitForFunction(() => /, (1 a|(?!1 )\d+ ont) trouvé quelque chose/.test(document.querySelector('.ts-dialog [data-ts-count]')?.textContent || ''), null, {timeout: 15000});
             assert.match(await p.textContent('.ts-dialog'), /La rivière de Limoges/);
             assert.ok(!/Fausse trouvaille/.test(await p.textContent('.ts-dialog')));
             await p.evaluate(() => window.LCNDA_EXT.toutSur.openYear(1900));
@@ -252,7 +252,7 @@ echo json_encode(['ok' => 1, 'even' => $t('EVEN')]);`], {cwd: root, encoding: 'u
         await t('🔒 mode consultation : ni ✓ Garder, ni 📦 Installer', async () => {
             await p.evaluate(() => document.body.classList.add('is-kiosk'));
             await p.evaluate(() => window.LCNDA_EXT.toutSur.open({person: 1}));
-            await p.waitForFunction(() => /ont trouvé quelque chose/.test(document.querySelector('.ts-dialog [data-ts-count]')?.textContent || ''), null, {timeout: 15000});
+            await p.waitForFunction(() => /, (1 a|(?!1 )\d+ ont) trouvé quelque chose/.test(document.querySelector('.ts-dialog [data-ts-count]')?.textContent || ''), null, {timeout: 15000});
             await sleep(500);
             assert.strictEqual((await p.$$('.ts-dialog [data-ts-keep], .ts-dialog [data-ts-install], .ts-dialog [data-ts-note]')).length, 0);
             await p.evaluate(() => { document.body.classList.remove('is-kiosk'); document.querySelectorAll('dialog[open]').forEach(d => d.close()); });

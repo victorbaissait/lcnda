@@ -207,7 +207,9 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             // les fichiers livrés lus sur ce serveur (assets/data) et les tuiles de carte hors ligne de la page derrière ne sont pas des envois
             // la vignette du fond de carte de la page principale (sv-map-bgsel, une tuile, redessinée par l'app elle-même) n'a rien à voir avec les guides
             const bg = r => r.method === 'GET' && /^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/.test(r.url);
-            o.reqs = reqs.slice(k0).filter(r => !bg(r) && !(r.method === 'GET' && r.url.startsWith(base) && (/action=offline_tile/.test(r.url) || /\/assets\/data\//.test(r.url)))).map(r => r.method + ' ' + r.url);
+            // les deux lectures que l'app fait d'elle-même, une fois par minute au plus, quel que soit l'écran (le verrou d'ouverture ; les cotes connues) : elles tombent ici quand l'essai dure
+            const own = r => r.method === 'GET' && [base + 'api.php?action=open_lock_status', base + 'api.php?action=enquetes_plus&op=cotes_known'].includes(r.url);
+            o.reqs = reqs.slice(k0).filter(r => !bg(r) && !own(r) && !(r.method === 'GET' && r.url.startsWith(base) && (/action=offline_tile/.test(r.url) || /\/assets\/data\//.test(r.url)))).map(r => r.method + ' ' + r.url);
             o.ext = reqs.slice(k0).filter(r => !bg(r) && !r.url.startsWith(base)).map(r => r.url);
             o.posts = reqs.slice(k0).filter(r => r.method !== 'GET').map(r => r.method + ' ' + r.url);
             return o;

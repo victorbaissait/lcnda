@@ -321,7 +321,11 @@ function enqm_guard(PDO $pdo, int $id): void
 function enqm_get_guard(PDO $pdo, array $q, callable $fn): array
 {
     $op = (string) ($q['op'] ?? '');
-    if (in_array($op, ['detail', 'blocks'], true)) { enqm_guard($pdo, safe_int($q['id'] ?? ($q['investigation_id'] ?? 0))); }
+    if (in_array($op, ['detail', 'blocks'], true)) {
+        $id = safe_int($q['id'] ?? ($q['investigation_id'] ?? 0)); enqm_guard($pdo, $id);
+        // en consultation, l'enquête confidentielle est déjà masquée dans la base (vues vis_hid_…) : elle n'y existe pas → même refus que sa page, jamais une page vide
+        if ($id > 0 && enqm_kiosk_on()) { $s = $pdo->prepare('SELECT 1 FROM investigations WHERE id=?'); $s->execute([$id]); $there = $s->fetchColumn(); $s->closeCursor(); if (!$there) { json_response(['error' => 'Enquête introuvable'], 404); } }
+    }
     $r = $fn();
     if ($op === 'pistes' && enqm_kiosk_on() && is_array($r)) {
         $map = enqm_conf_map($pdo);

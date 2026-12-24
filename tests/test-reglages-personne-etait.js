@@ -175,7 +175,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await until(async () => { const r = await api('art', {op: 'profiles', person_id: ID.jean}); return r.flags?.show_voter_block === 1 && r.profiles.some(x => x.key === 'sport'); }, 'enregistré');
             await toPerson(ID.jean);
             await until(async () => (await blockText('voter')) !== null && /Sportif/.test((await blockText('profiles')) || ''), 'bloc et profil sur la fiche');
-            await toastUndo('Profils de');
+            await toastUndo('Profils d’essai'); // « d’essai » : l’app fait l’élision (la fiche s’appelle « essai » ici)
             await until(async () => { const r = await api('art', {op: 'profiles', person_id: ID.jean}); return r.flags?.show_voter_block === 0 && !r.profiles.some(x => x.key === 'sport'); }, '↶ tout retiré');
         });
 
@@ -270,7 +270,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
                 assert.ok(await p.evaluate(() => document.body.classList.contains('is-kiosk')));
                 const posts = []; p.on('request', q => { if (q.method() !== 'GET' && !/save_settings|kiosk/.test(q.url())) posts.push(q.url()); });
                 await toSheets();
-                const st = await p.evaluate(() => { const b = document.getElementById('pf-picker-config'); return {inputs: [...b.querySelectorAll('input, button, select')].filter(x => !x.disabled).length, reset: !!b.querySelector('[data-pfc-reset]'), add: !!b.querySelector('[data-pfc-add]'), notice: /consultation/i.test(b.textContent)}; });
+                const st = await p.evaluate(() => { const b = document.getElementById('pf-picker-config'); return {inputs: [...b.querySelectorAll('input, button, select')].filter(x => !x.disabled && !(x.closest('.lc-rs-bar') && x.matches('[data-lrs-q], .ui-search-clear, [data-lrs-st], [data-lrs-clear]'))).length /* « Chercher un élément » et Tous · Affichés · Masqués (toutes les longues listes) : on regarde, rien ne change */, reset: !!b.querySelector('[data-pfc-reset]'), add: !!b.querySelector('[data-pfc-add]'), notice: /consultation/i.test(b.textContent)}; });
                 assert.deepStrictEqual(st, {inputs: 0, reset: false, add: false, notice: true});
                 const before = await cfg();
                 await p.click('#pfc-order [data-order-key="p:farmer"] [data-pfc-pin]', {force: true}).catch(() => {});

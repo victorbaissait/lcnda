@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: puuttuva sivu ¦ {r}: hiányzó oldal
 pas de page « {r} » ¦ ei sivua ”{r}” ¦ nincs „{r}” oldal
 sans renvoi ¦ ei viittausta ¦ hivatkozás nélkül
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ Viittauksia löytyi: {a} · puuttuviin sivuihin: {b} · ei löydy: {c} ¦ {a} hivatkozás megtalálva · {b} hiányzó oldalakra · {c} nem található
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ Viittauksia löytyi: {a} · puuttuviin sivuihin: {b} · ei löydy: {c} ¦ {a} hivatkozás megtalálva · {b} hiányzó oldalakra · {c} nem található
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ ”{p}” on luettelo, mutta sen taulukko on tyhjä: avaa sivu → ”📊 Sivun taulukko” (yksi rivi merkintää kohden, yksi sarake viittaukselle). ¦ „{p}” mutató, de a táblázata üres: nyisd meg az oldalt → „📊 Az oldal táblázata” (bejegyzésenként egy sor, egy oszlop a hivatkozásnak).
 Ouvrir la page ¦ Avaa sivu ¦ Az oldal megnyitása
 Chercher dans les tables… ¦ Hae luetteloista… ¦ Keresés a mutatókban…

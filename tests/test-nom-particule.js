@@ -34,9 +34,12 @@ t('app : personName (app.js) et l’export de la fiche suivent la même règle',
     const app = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8'), exp = fs.readFileSync(path.join(root, 'assets/js/app-fiche-exports.js'), 'utf8');
     const re = app.match(/const NAME_PARTICLE = (\/\^\(\?:[^\n]+?\)\$\/i);/); assert.ok(re, 'NAME_PARTICLE dans app.js');
     assert.ok(exp.includes(re[1].slice(0, -1)), 'la même liste dans app-fiche-exports.js');
-    const body = app.slice(app.indexOf('const NAME_PARTICLE'), app.indexOf("|| 'Personne sans nom';") + 24);
-    const personName = new Function(body + '\nreturn personName;')();
-    CASES.forEach(([p, want]) => assert.equal(personName(p), want));
+    // personNamePlain (la règle) et personName (la même, sauf un autre ordre choisi dans Réglages → « Noms et dates » : window.LCNDA_NOMS_DATES)
+    const from = app.indexOf('const NAME_PARTICLE'), last = app.indexOf('const personName = person =>'); assert.ok(from > 0 && last > from, 'personName dans app.js');
+    const make = win => new Function('window', app.slice(from, app.indexOf('\n', last)) + '\nreturn {personName, personNamePlain};')(win);
+    const sans = make({}), regle = make({LCNDA_NOMS_DATES: {formatName: p => `${p.last_name}, ${p.first_name}`}});
+    CASES.forEach(([p, want]) => { assert.equal(sans.personNamePlain(p), want); assert.equal(sans.personName(p), want); assert.equal(regle.personName(p), `${p.last_name}, ${p.first_name}`, 'le réglage « Noms et dates » passe devant'); });
+    assert.equal(sans.personName(null), 'Personne sans nom');
 });
 console.log(failed ? `\n${failed} échec(s)` : '\nTout est bon.');
 process.exit(failed ? 1 : 0);

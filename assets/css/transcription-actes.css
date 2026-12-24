@@ -145,7 +145,10 @@
 .h-tx-vwork{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:2px;padding:4px 8px;background:color-mix(in srgb,#6929c4 12%,var(--paper,#fff));border-left:3px solid #6929c4;font-size:12.5px;min-width:0}
 .h-tx-vwork b{min-width:0;overflow-wrap:anywhere}
 .h-tx-vwork .link-button{font-weight:700}
-.h-tx-vprev{margin:6px 8px 0;padding:8px 10px;border:2px solid #6929c4;background:color-mix(in srgb,#6929c4 8%,var(--paper,#fff));font-size:13px}
+/* l'aperçu tient dans la colonne : son texte rétrécit, ses boutons restent visibles ; plus de place du tout → la colonne défile (avant, les boutons passaient sous la barre du bas) */
+.h-tx-right:has(>.h-tx-vprev:not([hidden])){overflow-y:auto}
+.h-tx-vprev>*{flex:0 0 auto}.h-tx-vprev>.h-tx-vro{flex:0 1 auto;min-height:64px}
+.h-tx-vprev{display:flex;flex-direction:column;flex:0 1 auto;min-height:204px;overflow:auto;margin:6px 8px 0;padding:8px 10px;border:2px solid #6929c4;background:color-mix(in srgb,#6929c4 8%,var(--paper,#fff));font-size:13px}
 .h-tx-vmeta{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
 .h-tx-vro{max-height:180px;overflow:auto;background:var(--paper,#fff);border:1.5px solid var(--line,#c9ced8);padding:6px 8px;font:13px/1.6 Georgia,serif;color:var(--muted,#3d4250);overflow-wrap:anywhere}
 .h-tx-vbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}

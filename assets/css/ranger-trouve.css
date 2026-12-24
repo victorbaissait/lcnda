@@ -1,0 +1,5 @@
+/* LCNDA — 📚 Ranger ce qu'on a trouvé : la barre des trois parties (app-ranger-trouve.js) */
+.rgx-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.rgx-tabs .button { flex: 0 1 auto; }
+.rgx-body { min-width: 0; }
+@media (max-width: 520px) { .rgx-tabs .button { flex: 1 1 100%; justify-content: flex-start; text-align: left; } }

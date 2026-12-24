@@ -193,7 +193,14 @@ $appSecret = getenv('GENEALOGY_APP_SECRET');
 $liveToken = is_string($_GET['token'] ?? null) ? $_GET['token'] : '';
 $liveOk = $path === '/api.php' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && in_array($_GET['action'] ?? '', ['website_live', 'website_live_rev'], true)
     && preg_match('/^[a-f0-9]{32}$/', $liveToken) && is_file(DATA_DIR . '/cache/site-live/' . $liveToken . '.json');
-if (is_string($appSecret) && $appSecret !== '' && !$liveOk) {
+// Seconde exception : 🔗 le lien avec une app d’IA de cet ordinateur (éteint au départ), UNE seule adresse, et seulement si la demande est
+// signée avec le jeton montré une seule fois (lib/trouvailles_porte.php) ; sans signature valable, même refus que pour tout le reste.
+$lienOk = false;
+if ($path === '/lien-ia.php' && isset($_SERVER['HTTP_X_LCNDA_LIEN'])) {
+    require_once __DIR__ . '/lib/trouvailles_porte.php';
+    $lienOk = trvl_signed() !== '';
+}
+if (is_string($appSecret) && $appSecret !== '' && !$liveOk && !$lienOk) {
     $givenSecret = (string) ($_SERVER['HTTP_X_CARNET_SECRET'] ?? '');
     if (!hash_equals($appSecret, $givenSecret)) {
         return router_deny(403);

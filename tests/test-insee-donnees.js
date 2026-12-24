@@ -82,7 +82,11 @@ echo json_encode(['h' => [$h['now'], $h['names'], array_map(fn($e) => [$e['date'
         p.on('request', q => { const u = q.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) outside.push(u); });
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.inseeDonnees && window.LCNDA_EXT?.dataListsEngine && window.LCNDA_EXT?.prenomsPays, null, {timeout: 30000});
         await p.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({...(A.readDesignSettings?.() || {}), preset: 'dark'})); A.applyDesign?.(); });
-        await sleep(1500); outside.length = 0; // ce que l'app demande en s'ouvrant (polices…) n'est pas notre affaire : seulement ce que font ces écrans
+        // ce que l'app demande en s'ouvrant (polices, la petite carte de l'accueil, qui charge ses tuiles quand elle veut) n'est pas notre affaire : on quitte
+        // l'accueil, on attend que plus rien ne parte, puis on compte seulement ce que font ces écrans
+        await p.evaluate(() => window.LCNDA_APP.setModule('listes')); await sleep(1500);
+        for (let k = 0, seen = -1; k < 60 && seen !== outside.length; k++) { seen = outside.length; await sleep(1000); }
+        outside.length = 0;
         const api = (x, q = {}) => p.evaluate(([y, z]) => window.LCNDA_APP.api(y, z).catch(e => ({error: e.message})), [x, q]);
         const ld = (src, query) => api('ld_query', {src, query: JSON.stringify(query)});
         const shot = async name => { if (SHOTS) { fs.mkdirSync(SHOTS, {recursive: true}); await p.screenshot({path: path.join(SHOTS, name)}); } };

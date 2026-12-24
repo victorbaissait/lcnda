@@ -700,7 +700,7 @@
         const PM = root.LCNDA_PHOTOMETA;
         const readFiles = async files => {
             const list = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name)).slice(0, 3000);
-            const prev = dlg.querySelector('[data-t-prev]'); prev.innerHTML = `<p class="muted" data-t-prog>${esc(i18n('Lecture des dates : {n} photos…', {n: list.length}))}</p>`;
+            const prev = dlg.querySelector('[data-t-prev]'); prev.innerHTML = `<div data-t-prog>${window.LCNDA_UI.spinner(i18n('Lecture des dates : {n} photos…', {n: list.length}))}</div>`;
             photos = [];
             for (const f of list) { const u8 = new Uint8Array(await f.slice(0, 262144).arrayBuffer()); const t = exifTime(u8, PM); photos.push({file: f, name: f.name, t: t ?? f.lastModified, fromFile: t == null}); }
             regroup();

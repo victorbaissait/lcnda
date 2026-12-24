@@ -146,8 +146,9 @@ const t = async (name, fn) => { try { await t.before?.(); await fn(); console.lo
             await tab('person', 'Zzyzzx');
             assert.match(await txt(`${D} .cx-empty`), /Rien pour « Zzyzzx »/); assert.ok(await p.locator(`${D} [data-cx-empty="clear"]`).count());
         });
-        await t('De l’extérieur : quatre cartes qui disent ce qu’on obtient', async () => {
-            await tab('outside'); assert.strictEqual(await p.locator(`${D} .cx-card`).count(), 4); assert.match(await txt(`${D} .cx-cards`), /Ça donne/);
+        await t('De l’extérieur : cinq cartes (la 5e : un lien web ou une vidéo), chacune dit ce qu’on obtient', async () => {
+            await tab('outside'); const cards = await p.$$eval(`${D} .cx-card`, a => a.map(x => x.textContent)); assert.strictEqual(cards.length, 5, cards.map(c => c.slice(0, 40)).join(' | '));
+            assert.deepStrictEqual(cards.filter(c => !/Ça donne|Seulement un fichier de données \(pas une page web\)/.test(c)), [], 'une carte qui ne dit pas ce qu’on obtient'); assert.ok(cards.filter(c => /Ça donne/.test(c)).length >= 4); assert.ok(cards.some(c => /Un lien web ou une vidéo/.test(c)), 'la carte du lien web');
         });
         await t('Données en 3 étapes ; le bouton dit ce qu’il fait (pas « Voir ») ; les adresses deviennent « ↗ OpenStreetMap »', async () => {
             await tab('data'); await pickDs(D, 'commune_plus_cemeteries');

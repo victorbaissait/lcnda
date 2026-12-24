@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: trang vắng mặt ¦ {r}: halaman tidak ada
 pas de page « {r} » ¦ không có trang “{r}” ¦ tidak ada halaman “{r}”
 sans renvoi ¦ không có chỗ dẫn ¦ tanpa rujukan
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ {a} chỗ dẫn tìm thấy · {b} tới trang vắng mặt · {c} không tìm thấy ¦ {a} rujukan ditemukan · {b} ke halaman yang tidak ada · {c} tidak ditemukan
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ {a} chỗ dẫn tìm thấy · {b} tới trang vắng mặt · {c} không tìm thấy ¦ {a} rujukan ditemukan · {b} ke halaman yang tidak ada · {c} tidak ditemukan
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ “{p}” là một bảng tra, nhưng bảng của nó còn trống: mở trang → “📊 Bảng của trang” (mỗi mục một dòng, một cột cho chỗ dẫn). ¦ “{p}” adalah daftar, tetapi tabelnya kosong: buka halamannya → “📊 Tabel halaman” (satu baris per entri, satu kolom untuk rujukan).
 Ouvrir la page ¦ Mở trang ¦ Buka halaman
 Chercher dans les tables… ¦ Tìm trong bảng tra… ¦ Cari di daftar…

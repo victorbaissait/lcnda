@@ -262,7 +262,7 @@ async function browserPart(base) {
             assert.deepEqual((await cur()).filter(x => x.sel).map(x => cr(x.lab)), before.map(([c, r]) => [c - steps, r]), 'rien n’a bougé au pas refusé');
             await p.click('[data-cq3g-shove]'); const moved = await cur();
             assert.deepEqual(moved.filter(x => x.sel).map(x => cr(x.lab)), before.map(([c, r]) => [c - steps - 1, r]), '« décaler » : la sélection est posée');
-            assert.equal(new Set(moved.map(x => cr(x.lab).join(','))).size, moved.length, 'jamais deux cases au même endroit'); assert.match(await msgTxt(), /décalées vers la droite/);
+            assert.equal(new Set(moved.map(x => cr(x.lab).join(','))).size, moved.length, 'jamais deux cases au même endroit'); assert.match(await msgTxt(), /^(1 case décalée|\d+ cases décalées) vers la droite/);
             for (let k = 0; k <= steps; k++) await p.click('[data-cq3g-undo]');
             assert.deepEqual((await cur()).filter(x => x.sel).map(x => cr(x.lab)), before, '↶ : comme avant');
             // glisser : toute la sélection suit la case glissée (trois rangées plus bas, place libre)

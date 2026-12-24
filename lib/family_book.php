@@ -261,7 +261,10 @@ function family_book_html(array $m, array $o, string $mode = 'html'): string
         .actions button{border:2px solid #111;background:#006dcc;color:#fff;font-weight:bold;padding:9px 14px;cursor:pointer}
         @media print{body{background:#fff}.actions{display:none}.sheet{padding:0}}
         </style></head><body>';
-    if ($mode === 'print') { $out .= '<div class="actions"><button onclick="window.print()">Imprimer / enregistrer en PDF</button></div>'; }
+    if ($mode === 'print') { // 🛡 pas de « onclick=… » (règle de sécurité de l'app, lib/csp.php) : le bouton marche par le script qui porte le jeton de la page
+        require_once __DIR__ . '/csp.php';
+        $out .= '<div class="actions"><button type="button" id="fb-print">Imprimer / enregistrer en PDF</button></div><script' . csp_nonce_attr() . ">document.getElementById('fb-print').addEventListener('click',function(){window.print();});</script>";
+    }
     foreach ($o['sections'] as $s) {
         switch ($s) {
             case 'cover':
@@ -501,6 +504,7 @@ function family_book_send(PDO $pdo, array $q): never
     header('Content-Type: text/html; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
     if (!$inline) { header('Content-Disposition: attachment; filename="' . $base . '.html"'); }
+    else { require_once __DIR__ . '/csp.php'; header("Content-Security-Policy: script-src 'nonce-" . csp_nonce() . "'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"); } // 🛡 la page à imprimer n'exécute que le script de son bouton
     echo family_book_html($m, $o, $inline ? 'print' : 'html');
     exit;
 }

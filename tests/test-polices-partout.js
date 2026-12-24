@@ -104,7 +104,8 @@ const finish = () => { console.log(`${failed ? '✗' : '✓'} polices partout : 
             await page.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_theme'; (A.state.regATab ||= {}).look_theme = 'Texte et liens'; A.setModule('maintenance'); });
             await page.waitForSelector('#font-family-select', { state: 'attached', timeout: 20000 });
             const m = await menu(page, '#font-family-select'); full(m, 'apparence'); assert.equal(m.value, 'palatino');
-            await page.click('#detect-local-fonts'); await page.waitForSelector('dialog.lcf-dlg[open] .lcf-row');
+            // un seul endroit pour la police : le cadre « La police et la taille » (#lnv-font) ; le menu d’avant reste rempli derrière lui
+            await page.click('#lnv-font [data-lnv-font-pick]'); await page.waitForSelector('dialog.lcf-dlg[open] .lcf-row');
             const ids = await page.$$eval('dialog.lcf-dlg .lcf-row', l => [...new Set(l.map(x => x.dataset.lcfId))]);
             assert.ok(ids.length >= N, `${ids.length} lignes`);
             assert.equal(await page.$eval('dialog.lcf-dlg .lcf-row.on', e => e.dataset.lcfId), 'palatino', 'la police en cours, marquée');
@@ -136,14 +137,25 @@ const finish = () => { console.log(`${failed ? '✗' : '✓'} polices partout : 
             assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-layout-fonts')).includes('Ma Belle Police')), 'gardée dans « mes polices »');
         });
 
-        await t('Accessibilité : « Une autre police » → la fenêtre commune → la police de toute l’app', async () => {
+        await t('Accessibilité : le raccourci « Aa Police » mène au seul choix (Texte et liens) → la fenêtre commune → la police de toute l’app', async () => {
             await page.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'accessibilite'; A.setModule('maintenance'); });
+            await page.waitForSelector('[data-a11y-go-font]', { timeout: 20000 }); assert.equal(await page.locator('.a11y-font-other').count(), 0, 'pas un deuxième choix de police ici');
+            await page.click('[data-a11y-go-font]'); await page.waitForSelector('#lnv-font [data-lnv-font-pick]', { timeout: 20000 });
+            await page.click('#lnv-font [data-lnv-font-pick]'); await page.waitForSelector('dialog.lcf-dlg[open] .lcf-row');
+            await page.click('dialog.lcf-dlg .lcf-row[data-lcf-id="optima"]'); await page.click('dialog.lcf-dlg [data-lcf-ok]');
+            await until(page, () => /Optima/.test(getComputedStyle(document.documentElement).getPropertyValue('--font-family')), null, 'appliquée à l’app');
+            await until(page, () => /Optima/.test(document.querySelector('#lnv-font [data-lnv-font-now]')?.textContent || ''), null, '« Police choisie : Optima »');
+            await page.evaluate(() => { const s = document.querySelector('#font-family-select'); s.value = 'palatino'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+        });
+        await t('Réglages « comme avant » : Accessibilité → « Une autre police » → la fenêtre commune → la police de toute l’app', async () => {
+            await page.evaluate(() => { localStorage.setItem('genealogie-reglages-presentation', 'old'); const A = window.LCNDA_APP; A.state.maintenanceTab = 'accessibilite'; A.setModule('maintenance'); });
             await page.waitForSelector('.a11y-font-other [data-a11y-font-pick]', { timeout: 20000 });
             await page.click('.a11y-font-other [data-a11y-font-pick]'); await page.waitForSelector('dialog.lcf-dlg[open] .lcf-row');
             await page.click('dialog.lcf-dlg .lcf-row[data-lcf-id="optima"]'); await page.click('dialog.lcf-dlg [data-lcf-ok]');
             await until(page, () => /Optima/.test(document.documentElement.style.getPropertyValue('--a11y-font')), null, '--a11y-font');
             await page.waitForSelector('.a11y-font-other.is-on');
             await page.click('.a11y-font-card input[value="app"]', { force: true }); await until(page, () => !document.documentElement.style.getPropertyValue('--a11y-font'), null, 'retour');
+            await page.evaluate(() => localStorage.setItem('genealogie-reglages-presentation', 'a'));
         });
 
         const openTr = async key => { await page.evaluate(k => window.LCNDA_EXT.tresors.open(k), key); await page.waitForSelector(`[data-tr-page="${key}"] [data-tr-body] > *`, { timeout: 20000 }); await page.waitForTimeout(500); };

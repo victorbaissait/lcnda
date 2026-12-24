@@ -22,12 +22,15 @@ Vérifié dans l’en-tête du fichier lui-même :
 - nl-NL-3-0.bdic (néerlandais) : OpenTaal, version 2.10G, © 2006-2011 OpenTaal (www.opentaal.org) — licences libres
   d’OpenTaal (BSD révisée ou Creative Commons BY 3.0, d’après le projet).
 
-L’en-tête n’est pas lisible dans le fichier converti ; licence d’après la note de Chromium pour cette langue, À VÉRIFIER
-avant une diffusion (les fichiers README_xx de chromium/deps/hunspell_dictionaries n’ont pas pu être lus d’ici) :
-- en-US-10-1.bdic (anglais, États-Unis) : SCOWL / Kevin Atkinson — licence permissive de type MIT/BSD.
-- es-ES-3-0.bdic (espagnol) : RLA-ES — GPL 3, LGPL 3 ou MPL 1.1 au choix.
-- de-DE-3-0.bdic (allemand) : igerman98 / frami — GPL 2 ou GPL 3 (et OASIS-Distribution).
-- pt-PT-3-0.bdic (portugais) : Natura / Projecto Natura — GPL 2, LGPL 2.1 ou MPL 1.1 au choix.
-- pl-PL-3-0.bdic (polonais) : sjp.pl — GPL, LGPL, MPL, Apache 2.0 ou CC BY-SA au choix.
+Vérifié dans la note de licence du même dictionnaire publiée par Debian et Ubuntu (paquets « hunspell-… », fichier
+« copyright », lus le 24 décembre 2026), car l’en-tête n’est pas lisible dans le fichier converti :
+- en-US-10-1.bdic (anglais, États-Unis) : SCOWL, © 2000-2011 Kevin Atkinson et les auteurs cités dans sa note — licence
+  permissive : copier, modifier, distribuer et vendre, à condition de garder la note. Elle est dans LICENSE-en-scowl.txt.
+- es-ES-3-0.bdic (espagnol) : © Santiago Bosio (projet RLA-ES) — GPL 3 ou ultérieure, LGPL 3 ou ultérieure, ou MPL 1.1 ou
+  ultérieure, au choix.
+- de-DE-3-0.bdic (allemand) : igerman98, © 1999-2016 Björn Jacke — GPL 2 ou ultérieure (prise ici en version 3).
+- pt-PT-3-0.bdic (portugais) : © 2006-2012 José João de Almeida, Rui Vilela, Alberto Simões (Projecto Natura) — GPL 2,
+  LGPL 2.1 ou MPL 1.1, au choix.
+- pl-PL-3-0.bdic (polonais) : © Marek Futrega (sjp.pl) — GPL, LGPL, MPL, Apache 2.0 ou CC SA 1.0, au choix.
 
 L’app (AGPL-3.0-or-later) se sert de ces fichiers comme de données, sans les modifier.

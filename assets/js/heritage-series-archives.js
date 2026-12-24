@@ -73,6 +73,7 @@
         const acts = [];
         if (ext.archivesDispo) acts.push(`<button type="button" class="button small secondary" data-ser-dispo>${esc(i18n('🏛 Actes en ligne aux archives'))}</button>`);
         if (A()?.setModule) acts.push(`<button type="button" class="button small secondary" data-ser-courriers>${esc(i18n('📮 Actes à demander'))}</button>`);
+        if (ext.regardeLa) acts.push(`<button type="button" class="button small" data-rla-tuto>${esc(i18n('🧭 Chercher dans les archives en ligne, pas à pas'))}</button>`); // la suite : heritage-regarde-la-b.js
         return `<div class="ser-help">
             <h3>${esc(i18n('Une série, c’est quoi ?'))}</h3>
             <p>${esc(i18n('Les Archives départementales rangent leurs documents dans un cadre de classement commun à toute la France, fixé en 1841 et complété depuis (dernier texte : circulaire de 1998). Chaque grande famille de documents a sa lettre : c’est la série. Une sous-série ajoute un chiffre devant (3 E, 4 M), puis vient le numéro de l’article : c’est la cote (3 E 12/4).'))}</p>

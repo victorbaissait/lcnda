@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: stranica nedostaje ¦ {r}: manjkajoča stran
 pas de page « {r} » ¦ nema stranice „{r}” ¦ ni strani »{r}«
 sans renvoi ¦ bez uputnice ¦ brez sklica
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ Pronađene uputnice: {a} · na stranice koje nedostaju: {b} · nepronađene: {c} ¦ Najdeni sklici: {a} · na manjkajoče strani: {b} · neizsledljivi: {c}
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ Pronađene uputnice: {a} · na stranice koje nedostaju: {b} · nepronađene: {c} ¦ Najdeni sklici: {a} · na manjkajoče strani: {b} · neizsledljivi: {c}
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ „{p}” je kazalo, ali mu je tablica prazna: otvori stranicu → „📊 Tablica stranice” (jedan redak po unosu, jedan stupac za uputnicu). ¦ »{p}« je kazalo, a njegova tabela je prazna: odpri stran → »📊 Tabela strani« (ena vrstica na vnos, en stolpec za sklic).
 Ouvrir la page ¦ Otvori stranicu ¦ Odpri stran
 Chercher dans les tables… ¦ Traži u kazalima… ¦ Išči v kazalih…

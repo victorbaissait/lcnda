@@ -34,7 +34,11 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-ar-'));
     fs.mkdirSync(path.join(tmp, 'media'));
     const phpPath = findPhp([devBundledPhp()]) || 'php';
-    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
+    // 🌊 les rivières viennent d'Internet (Sandre) : ici, une réponse écrite d'avance (Tulle et Paris), jamais le réseau
+    const eau = path.join(tmp, 'eau'); fs.mkdirSync(eau);
+    const cours = (nom, lat, lon) => ({type: 'Feature', properties: {CdOH: 'essai-' + nom, TopoOH: nom}, geometry: {type: 'LineString', coordinates: [[lon - 0.02, lat - 0.004], [lon - 0.005, lat - 0.002], [lon + 0.02, lat + 0.003]]}});
+    fs.writeFileSync(path.join(eau, 'topage.json'), JSON.stringify({type: 'FeatureCollection', features: [cours('la Corrèze', 45.2671, 1.77), cours('la Céronne', 45.2690, 1.772), cours('la Seine', 48.8566, 2.3522), cours('la Bièvre', 48.8540, 2.3560)]}));
+    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_MR_DIR: eau};
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
@@ -152,7 +156,11 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(i => { document.querySelectorAll(`[data-br-person="${i}"]`).forEach(b => { b.dataset.old = '1'; }); window.LCNDA_APP.openPersonById(i); }, ID.louis);
             await p.waitForFunction(i => document.querySelector(`[data-br-person="${i}"]:not([data-old])`), ID.louis, {timeout: 60000}); // fiche lourde (près de 70 blocs) : le temps qu'il faut
             // (la rivière, venue en partie d'Internet, n'est lue que quand son bloc arrive à l'écran : LCNDA_PERF.whenSeen) → on fait défiler jusqu'au bloc
-            const host = async (sel, re) => (await p.evaluate(s => document.querySelector(s.split(' ')[0])?.scrollIntoView({block: 'center'}), sel), p.waitForFunction(([s, r]) => new RegExp(r).test(document.querySelector(s)?.innerText || ''), [sel, re], {timeout: 30000}).then(() => true, () => false));
+            // (les blocs d'au-dessus se remplissent aussi et le poussent hors de l'écran : on y revient, comme quelqu'un qui le lit)
+            const host = async (sel, re) => { for (const end = Date.now() + 30000; ;) {
+                await p.evaluate(s => document.querySelector(s.split(' ')[0])?.scrollIntoView({block: 'center'}), sel);
+                if (await p.waitForFunction(([s, r]) => new RegExp(r).test(document.querySelector(s)?.innerText || ''), [sel, re], {timeout: 2000}).then(() => true, () => false)) return true;
+                if (Date.now() > end) return false; } };
             const text = sel => p.evaluate(s => (document.querySelector(s)?.innerText || '(absent)').replace(/\s+/g, ' ').slice(0, 300), sel);
             const want = [
                 [`[data-br-person="${ID.louis}"]`, 'En 1790 à Paris'], // 🧭 boussole

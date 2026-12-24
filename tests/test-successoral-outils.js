@@ -304,7 +304,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             const r = await w({ op: 'file_letters', case_id: A, kind: 'relance', objet: 'Relance', date_envoi: day(0), relance_jours: 30, letters: [{ person_id: 13, letter: 'Monsieur,' }, { person_id: 20, letter: 'Madame,', recipient_address: '4 av. de Paris' }, { person_id: 22, letter: 'Madame,' }] });
             assert.equal(r.ids.length, 3);
             let D = await get('get', { id: A });
-            assert.equal(D.journal.length, before + 1, 'une seule ligne pour la série'); assert.match(D.journal[0].text, new RegExp(`^Courriers en série : relance à 3 héritier\\(s\\) \\(n° ${Math.min(...r.ids)} à ${Math.max(...r.ids)}\\)$`));
+            assert.equal(D.journal.length, before + 1, 'une seule ligne pour la série'); assert.match(D.journal[0].text, new RegExp(`^Courriers en série : relance à 3 héritiers \\(n° ${Math.min(...r.ids)} à ${Math.max(...r.ids)}\\)$`));
             assert.equal(D.courriers.filter(x => r.ids.includes(x.id)).every(x => x.relance_date === day(30)), true);
             const u = await w({ op: 'unfile_letters', case_id: A, ids: r.ids }); assert.equal(u.removed, 3);
             D = await get('get', { id: A }); assert.equal(D.courriers.filter(x => r.ids.includes(x.id)).length, 0); assert.match(D.journal[0].text, /^Courriers en série annulés : 3/);
@@ -441,12 +441,11 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 assert.equal((await get('get', { id: A })).fees.filter(x => x.source === 'chrono').length, 0, '↶ Annuler');
                 // pause toute seule
                 await pg.click('[data-succ-chrono="start"]'); await pg.waitForSelector('#succ-chrono-float');
-                await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('genealogie-succ-chrono')); st.start = Date.now() - 30 * 60000; localStorage.setItem('genealogie-succ-chrono', JSON.stringify(st)); localStorage.setItem('lcnda-succ-chrono-act', String(Date.now() - 11 * 60000)); });
-                await pg.evaluate(() => { const ws = document.getElementById('workspace'); ws.dispatchEvent(new Event('noop')); });
-                await pg.waitForFunction(() => /Rien touché depuis 10 min/.test(document.getElementById('succ-chrono-float')?.textContent || ''), null, { timeout: 5000 }).catch(async () => {
-                    // un geste de la souris pendant l'essai a pu remettre l'activité : on la recule encore
-                    await pg.evaluate(() => localStorage.setItem('lcnda-succ-chrono-act', String(Date.now() - 11 * 60000)));
-                });
+                // (l'app garde aussi le dernier geste en mémoire, le clic d'à l'instant : on avance donc l'heure de la page de 11 min, sans toucher à rien)
+                await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('genealogie-succ-chrono')); st.start = Date.now() - 30 * 60000; localStorage.setItem('genealogie-succ-chrono', JSON.stringify(st)); const vraie = Date.now; window.__heure = () => { Date.now = vraie; }; Date.now = () => vraie.call(Date) + 11 * 60000; });
+                await pg.waitForFunction(() => /Rien touché depuis 10 min/.test(document.getElementById('succ-chrono-float')?.textContent || ''), null, { timeout: 15000 });
+                assert.equal(await pg.evaluate(() => JSON.parse(localStorage.getItem('genealogie-succ-chrono')).start), 0, 'en pause');
+                await pg.evaluate(() => window.__heure());
                 await pg.click('#succ-chrono-float [data-succ-chrono="stop"]').catch(() => {});
                 await pg.keyboard.press('Escape');
                 await pg.evaluate(() => localStorage.removeItem('genealogie-succ-chrono')); await pg.waitForTimeout(2000); // « genealogie-succ-chrono » suit la base : laisser partir l'effacement avant de fermer

@@ -154,7 +154,7 @@ const serve = async dir => {
             await closeTx();
             assert.equal(n(`SELECT count(*) AS n FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id
                 WHERE t.gedcom_tag='OCCU' AND e.person_id IN (${ID.jean},${ID.louis}) AND sl.source_record_id=${EV.s1} AND sl.page='vue 42'`), 2, 'les métiers, avec la même citation');
-            await undoInToast('saisis depuis l’acte');
+            await undoInToast(/(^|\D)(1 fait saisi|(?!1 )\d+ faits saisis) depuis l’acte/);
             assert.deepEqual(counts(), base0, '↶ : tout revient');
             noError();
         });
@@ -172,7 +172,7 @@ const serve = async dir => {
             const sl = query(dirA, `SELECT sl.citation_json, sl.entity_type FROM source_links sl JOIN notes nn ON sl.entity_type='note' AND sl.entity_id=nn.id WHERE nn.entity_id=${ID.marie} AND sl.source_record_id=${EV.s2}`);
             assert.equal(sl.length, 1, 'la note citée');
             assert.equal(Number(JSON.parse(sl[0].citation_json || '{}').media_id), EV.m2, 'l’image transcrite, image de l’acte de la citation');
-            await undoInToast('saisis depuis l’acte');
+            await undoInToast(/(^|\D)(1 fait saisi|(?!1 )\d+ faits saisis) depuis l’acte/);
             assert.deepEqual(counts(), base0, '↶ : tout revient');
             noError();
         });
@@ -198,7 +198,7 @@ const serve = async dir => {
             assert.equal(s.length, 1);
             assert.equal(n(`SELECT count(*) AS n FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN persons pp ON pp.id=e.person_id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id
                 WHERE pp.first_name='Pierre' AND pp.last_name='VALOMBRE' AND t.gedcom_tag='OCCU' AND sl.source_record_id=${s[0].id} AND sl.page='f° 12'`), 1);
-            await undoInToast('saisis depuis l’acte');
+            await undoInToast(/(^|\D)(1 fait saisi|(?!1 )\d+ faits saisis) depuis l’acte/);
             assert.deepEqual(counts(), base0, '↶ : la source, la fiche et le fait repartent');
             noError();
         });

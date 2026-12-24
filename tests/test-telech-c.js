@@ -169,7 +169,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const [n, , ptxt] = await into('personInto', 1);
             assert.strictEqual(n, 2, ptxt); assert.match(ptxt, /1 an : 80 sur 100/); assert.match(ptxt, /Sur 100 enfants nés en 1820 \(France\), 80 atteignaient 1 an, \d+ atteignaient 20 ans/); assert.match(ptxt, /Il a vécu 40 ans : \d+ sur 100 de sa génération/);
             const [n2, , rtxt] = await into('personInto', 2); // Rose, née en 1990 : seulement 👶 (le chiffre d'essai de 1990)
-            assert.strictEqual(n2, 1, rtxt); assert.match(rtxt, /En 1990, l’année de sa naissance, une femme avait en moyenne 1,77 enfants \(France\)/);
+            assert.strictEqual(n2, 1, rtxt); assert.match(rtxt, /En 1990, l’année de sa naissance, une femme avait en moyenne 1,77 enfant \(France\)/);
             await p.click('[data-tc-del]'); await sleep(200); assert.strictEqual(await p.evaluate(() => window.LCNDA_EXT.telechC.tables().length), 1);
             await p.locator('button:has-text("↶ Annuler")').last().click({timeout: 5000}); await sleep(300);
             assert.strictEqual(await p.evaluate(() => window.LCNDA_EXT.telechC.tables().length), 2);

@@ -12,7 +12,7 @@ declare(strict_types=1);
 // Propres à cet ordinateur : jamais rangés dans la base (verrou d'une sauvegarde en cours, état de navigation).
 // genealogie-artist-keys : jetons personnels (Discogs, TMDb) de cet ordinateur, jamais dans la base (ni dans une sauvegarde).
 // genealogie-lot9-cles : les clés Europeana et xeno-canto de « Sons et enfance », pareil (elles passent maintenant dans 🔑 Mes clés, chiffrées : lib/mes_cles.php).
-const APP_SETTINGS_LOCAL_ONLY = ['genealogie-auto-backup-lock', 'genealogie-baissait-ui-v2', 'genealogie-last-route', 'genealogie-artist-keys', 'genealogie-lot9-cles', 'genealogie-jeux-palmares', 'genealogie-jeux-points', 'genealogie-jeux-plateau-records']; // 🏆 le palmarès des joueurs (heritage-idees36-c2.js), le tableau des points (app-jeu-trad-points.js) et les records des jeux (app-jeu-plateau.js) : sur cet ordinateur seulement
+const APP_SETTINGS_LOCAL_ONLY = ['genealogie-person-folders-open', 'genealogie-ranger-trouve', 'genealogie-auto-backup-lock', 'genealogie-baissait-ui-v2', 'genealogie-last-route', 'genealogie-artist-keys', 'genealogie-lot9-cles', 'genealogie-jeux-palmares', 'genealogie-jeux-points', 'genealogie-jeux-plateau-records']; // 🏆 le palmarès des joueurs (heritage-idees36-c2.js), le tableau des points (app-jeu-trad-points.js) et les records des jeux (app-jeu-plateau.js) : sur cet ordinateur seulement
 
 /** Réglages de l'interface : des clés « genealogie-… », valeur texte (JSON) de 2 Mo au plus ; et les réglages de chaque liste
  *  (tri, Liste | Fiches, filtres, colonnes : « lcnda-sort|view|listbar:… », « lcnda-ld:… », la même règle que LIST_KEY dans app.js). */
@@ -29,10 +29,12 @@ function save_app_settings(PDO $pdo, array $data): never
     $upsert = $pdo->prepare('INSERT INTO app_settings(key,value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP');
     $delete = $pdo->prepare('DELETE FROM app_settings WHERE key=?');
     $saved = 0;
+    $big = [];
     $pdo->beginTransaction();
     foreach ($set as $key => $value) {
         $key = (string) $key;
-        if (!app_setting_key_allowed($key) || !is_string($value) || strlen($value) > 2 * 1024 * 1024) { continue; }
+        if (!app_setting_key_allowed($key) || !is_string($value)) { continue; }
+        if (strlen($value) > 2 * 1024 * 1024) { $big[] = $key; continue; } // dit à l’écran : ce réglage reste dans ce navigateur seulement
         if ($key === 'genealogie-fonds-perso' && function_exists('fonds_perso_clean_value')) { $value = fonds_perso_clean_value($value) ?? '[]'; } // 🧩 ✏️ Mes fonds : SVG assaini (lib/fonds_perso.php)
         if ($key === 'genealogie-fonds-onglets' && function_exists('fonds_onglets_clean_value')) { $value = fonds_onglets_clean_value($value) ?? '{}'; } // 📑 Fonds par onglet (lib/fonds_perso.php)
         if ($key === 'genealogie-topbar-infos') { $value = topbar_infos_clean_value($value) ?? '{}'; } // 🕘 infos de la barre du haut : seulement les clés et valeurs connues
@@ -47,7 +49,7 @@ function save_app_settings(PDO $pdo, array $data): never
     // 🔑 des clés copiées ici par une ancienne version (avant qu’elles soient « propres à cet ordinateur ») : effacées, à chaque envoi (sans effet si rien)
     $pdo->exec("DELETE FROM app_settings WHERE key IN ('genealogie-artist-keys', 'genealogie-lot9-cles')");
     $pdo->commit();
-    json_response(['ok' => true, 'saved' => $saved]);
+    json_response(['ok' => true, 'saved' => $saved] + ($big ? ['too_big' => $big] : []));
 }
 
 /**

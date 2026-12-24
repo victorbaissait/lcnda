@@ -22,7 +22,7 @@
         ['ch-cantons', ['CH013'], [[1798, 1814]], 'Genève'],
         ['ch-cantons', ['CH012'], [[1810, 1814]], 'Valais'],
         ['eu-nuts2', ['DEB1', 'DEB2', 'DEB3', 'DEC0', 'DEA2', 'DEA1'], [[1797, 1814]], 'Rive gauche du Rhin'],
-        ['eu-nuts2', ['ITC1'], [[1802, 1814]], 'Piémont'],
+        ['eu-nuts2', ['ITC1', 'ITC2'], [[1802, 1814]], 'Piémont'], // la vallée d’Aoste (ITC2) : arrondissement d’Aoste, département de la Doire
         ['eu-nuts2', ['ITC3'], [[1805, 1814]], 'Ligurie'],
         ['eu-nuts2', ['ITI1'], [[1808, 1814]], 'Toscane'],
         ['eu-nuts2', ['ITI4'], [[1809, 1814]], 'États pontificaux (Rome)'],

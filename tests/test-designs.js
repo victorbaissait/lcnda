@@ -36,8 +36,9 @@ function sandbox(store = {}) {
     const sheets = {'lc-frame-css': {media: 'not all'}, 'lc-designs-gen': {media: 'not all'}};
     const document = {documentElement: docEl, getElementById: id => sheets[id] || null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: null};
     docEl.ownerDocument = document;
-    const window = {LCNDA_APP: {sosaNumberFor: () => 0}, addEventListener() {}};
-    const ctx = {window, localStorage, console, document, requestAnimationFrame: () => 0, setTimeout, clearTimeout, setInterval: () => 0, location: {href: 'http://x/'}, getComputedStyle: () => ({getPropertyValue: () => ''})};
+    const LCNDA_I18N = require('../assets/js/app-i18n.js'); // « de » / « d’ » (LCNDA_I18N.de) : la même élision que dans l’app
+    const window = {LCNDA_APP: {sosaNumberFor: () => 0}, LCNDA_I18N, addEventListener() {}};
+    const ctx = {window, LCNDA_I18N, localStorage, console, document, requestAnimationFrame: () => 0, setTimeout, clearTimeout, setInterval: () => 0, location: {href: 'http://x/'}, getComputedStyle: () => ({getPropertyValue: () => ''})};
     vm.createContext(ctx);
     vm.runInContext(read('assets/js/app-portraits.js'), ctx);
     vm.runInContext(read('assets/js/app-designs.js'), ctx);
@@ -246,16 +247,22 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.equal(await page.locator('[data-lcd-go-designs2]').count(), 0, 'plus de lien vers une page disparue');
         });
         await t('A6 Boutons : dans « Formes et tailles » → Boutons (maquette look-navigation-bilan.html ; avant : à la fin de « Notifications et boutons ») ; choisir « Contour » est gardé', async () => {
+            const a6Seen = () => page.evaluate(() => { const b = document.getElementById('lc-a6-host'); return !!(b && b.offsetHeight); });
+            // « comme avant » (une seule page Apparence, celle de cet essai) : le cadre suit les messages
+            await page.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'design'; await A.setModule('maintenance'); }); await page.waitForSelector('.toast-prefs', {timeout: 15000});
+            await page.waitForSelector('#lc-a6-host #lcd-a6-emb [data-lcd-v="contour"]', {timeout: 15000}); assert.ok(await a6Seen(), 'comme avant : sous les messages, sur la même page');
+            // la présentation rangée en groupes et en onglets (celle du départ) : « Formes et tailles » → Boutons, plus sous les messages
+            await page.evaluate(() => localStorage.setItem('genealogie-reglages-presentation', 'a'));
             await page.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_formes'; A.state.regATab = {...(A.state.regATab || {}), look_formes: 'Boutons'}; await A.setModule('maintenance'); });
             await page.waitForSelector('#lc-a6-host #lcd-a6-emb [data-lcd-v="contour"]', {timeout: 15000});
-            assert.ok(await page.evaluate(() => { const b = document.getElementById('lc-a6-host'); return !!(b && b.offsetHeight); }), 'visible');
+            assert.ok(await a6Seen(), 'visible');
             await page.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_msgs'; await A.setModule('maintenance'); }); await page.waitForSelector('.toast-prefs', {timeout: 15000});
-            assert.ok(await page.evaluate(() => { const b = document.getElementById('lc-a6-host'); return !b || !b.offsetHeight; }), 'plus sous les messages');
+            assert.equal(await a6Seen(), false, 'plus sous les messages');
             await page.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_formes'; await A.setModule('maintenance'); });
             await page.waitForSelector('#lc-a6-host #lcd-a6-emb [data-lcd-v="contour"]', {timeout: 15000});
             await page.click('#lcd-a6-emb [data-lcd-v="contour"]');
             await page.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-designs') || '{}').a6?.v === 'contour');
-            await page.evaluate(() => { localStorage.removeItem('genealogie-designs'); window.LCNDA_DESIGNS?.apply?.(); });
+            await page.evaluate(() => { localStorage.removeItem('genealogie-designs'); window.LCNDA_DESIGNS?.apply?.(); localStorage.setItem('genealogie-reglages-presentation', 'old'); });
             await toFiches(page); await page.waitForSelector('#lcd-a1-emb [data-lcd-v="doux"]', {timeout: 15000});
         });
         await t('choisir « Doux » : gardé tout de suite, titre « — Doux », ↶ Annuler ; rien sur <html>', async () => {

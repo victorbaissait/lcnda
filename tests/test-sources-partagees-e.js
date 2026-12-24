@@ -173,7 +173,7 @@ const serve = async dir => {
             assert.match(await p.textContent('.sacte-dialog button[type=submit]'), /Enregistrer \(\d+ faits\)/);
             await p.click('.sacte-dialog button[type=submit]');
             await p.waitForFunction(() => !document.querySelector('.sacte-dialog[open]'), null, { timeout: 20000 });
-            await p.locator('.ui-toast', { hasText: 'saisis depuis l’acte' }).first().waitFor({ timeout: 8000 });
+            await p.locator('.ui-toast', { hasText: /(^|\D)(1 fait saisi|(?!1 )\d+ faits saisis) depuis l’acte/ }).first().waitFor({ timeout: 8000 });
 
             // le métier de Jean existait : cité, pas recréé
             assert.equal(n(`SELECT count(*) AS n FROM source_links WHERE entity_type='event' AND entity_id=${EV.occu} AND source_record_id=${EV.s1} AND page='vue 42'`), 1, 'le métier existant reçoit la citation');
@@ -205,7 +205,7 @@ const serve = async dir => {
             assert.ok(await rowOf(resi[0].id).count(), 'le domicile partagé sur la fiche de Marie');
 
             // ↶ un seul Annuler pour tout
-            await undoInToast('saisis depuis l’acte');
+            await undoInToast(/(^|\D)(1 fait saisi|(?!1 )\d+ faits saisis) depuis l’acte/);
             assert.deepEqual(counts(), base0, '↶ : tout revient');
             assert.equal(query(dirA, `SELECT signed1 FROM events WHERE id=${EV.marr}`)[0].signed1, null);
             assert.equal(query(dirA, `SELECT signed FROM event_witnesses WHERE event_id=${EV.marr} AND person_id=5`)[0].signed, null);
@@ -230,7 +230,7 @@ const serve = async dir => {
             const s = query(dirA, `SELECT id FROM sources WHERE title='Registre des naissances de Tulle, 1885'`);
             assert.equal(s.length, 1);
             assert.equal(n(`SELECT count(*) AS n FROM source_links WHERE source_record_id=${s[0].id} AND page='acte 12'`), 2, 'sur l’acte et sur la note');
-            await undoInToast('saisis depuis l’acte');
+            await undoInToast(/(^|\D)(1 fait saisi|(?!1 )\d+ faits saisis) depuis l’acte/);
             assert.equal(n(`SELECT count(*) AS n FROM source_links WHERE source_record_id=${s[0].id}`), 0, '↶ : les citations partent');
             noError();
         });

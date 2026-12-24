@@ -277,7 +277,8 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
     };
     const game = page => page.evaluate(() => window.LCNDA_JEUX_FAMILLE._games()[0]);
     const startGame = async (page, key) => { await page.evaluate(() => document.querySelector('#jf-setup-form [type=submit]').click()); await page.waitForSelector('[data-jf-play] .jp-bar'); const g = await game(page); assert.equal(g.kind, key); return g; };
-    const until = (page, fn, arg, timeout = 15000) => page.waitForFunction(fn, arg, {timeout});
+    // une condition écrite en texte devient une fonction : la règle de sécurité de l’app (CSP, sans « unsafe-eval ») refuse d’évaluer du texte à chaque essai
+    const until = (page, fn, arg, timeout = 15000) => page.waitForFunction(typeof fn === 'string' ? new Function(`return (${fn});`) : fn, arg, {timeout});
     const G = 'window.LCNDA_JEUX_FAMILLE._games()[0]';
     const rulesCheck = async (page, re, lang = 'fr') => {
         await page.click('[data-jp-rules]'); await page.waitForSelector('dialog[open] .jp-rules');

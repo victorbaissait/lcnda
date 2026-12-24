@@ -168,7 +168,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
     assert.match(out.moreBtn0.text, /⋯/); assert.equal(out.moreBtn0.radius, '0px', 'coins carrés');
     assert.ok(out.menu0.some(t => /⚙\s*Réorganiser les onglets…/.test(t)), 'le ⋯ propose « ⚙ Réorganiser les onglets… » ' + out.menu0);
     assert.ok(!out.menu0.some(t => /Réorganiser ce menu/.test(t)), 'pas de « Réorganiser ce menu » en plus');
-    assert.match(out.dlg.head, /Réorganiser les onglets/); assert.deepEqual(out.dlg.states, ['Affiché', 'Dans ⋯', 'Masqué']); assert.match(out.dlg.reset, /↺\s*Réinitialiser/);
+    assert.match(out.dlg.head, /Réorganiser les onglets/); assert.deepEqual(out.dlg.states, ['Affiché', 'Dans ⋯', 'Masqué']); assert.match(out.dlg.reset, /↺\s*Remettre comme au départ/);
     assert.deepEqual(out.rows0.slice(0, 4), ['questions', 'clues', 'search', 'aides']);
     assert.deepEqual(out.tabsUp.slice(0, 4).map(t => t.replace(/[*~]/g, '')), ['questions', 'clues', 'aides', 'search'], '↑ : Aides avant Recherches');
     assert.ok(out.storedUp && out.storedUp.order.indexOf('aides') < out.storedUp.order.indexOf('search'));

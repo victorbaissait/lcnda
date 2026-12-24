@@ -158,6 +158,9 @@ const RIGHT = [
         assert.equal(F.propose('le prix comptant', withBase).length, 0, 'mots connus : rien');
         assert.ok(!F.propose('une fautr', withBase).some(f => f.props.some(p => p.value === 'Faute')), 'un nom propre ne remplace pas un mot commun de loin');
         assert.ok(F.propose('Jean Faure', withBase).every(f => !f.sure), 'un nom au milieu d’une phrase : jamais « sûr »');
+        // l'Aide à la lecture apporte des listes (« mort pour la France », « sage-femme ») : leurs mots sont connus, sans devenir des corrections abusives
+        assert.ok(F.knows(lex, 'France') && F.knows(lex, 'sage-femme')); assert.equal(F.propose('la dame Francie', lex).length, 0, 'un nom qui ressemble à « France » reste tel quel');
+        assert.ok(F.propose('devant le fage de paix', lex).every(f => !f.sure), '« fage » (juge) → « sage », morceau de « sage-femme » : jamais « sûr »');
     });
     await t('le lexique personnel : un mot ajouté n’est plus souligné', () => {
         assert.ok(F.propose('le sieur Tamlert', F.buildLexicon({ lang: 'fra', names: BASE })).some(f => f.word === 'Tamlert'));

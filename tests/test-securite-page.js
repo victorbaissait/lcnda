@@ -286,8 +286,13 @@ function scanDom(rootDoc) {
 
         /* 3. pas de service worker (rien n'est mis en cache par une page d'ailleurs) */
         const sw = fs.readdirSync(path.join(appRoot, 'assets/js')).filter(f => /service-?worker|^sw\.js$/i.test(f));
-        const reg = spawnSync('grep', ['-rlE', 'serviceWorker\\.register', path.join(appRoot, 'assets/js'), path.join(appRoot, 'index.php')], {encoding: 'utf8'}).stdout.trim();
-        assert.deepEqual(sw, []); assert.equal(reg, '', 'un service worker est enregistré : ' + reg);
+        // seule exception : assets/js/site-avance-visiteur.js, le script copié dans le site web exporté (option « lire hors ligne »), que l'app ne charge jamais elle-même
+        const VISITOR = 'site-avance-visiteur.js', grep = (re, ...where) => spawnSync('grep', ['-rlE', re, ...where.map(x => path.join(appRoot, x))], {encoding: 'utf8'}).stdout.trim().split('\n').filter(Boolean).map(f => path.relative(appRoot, f)).sort();
+        const reg = grep('serviceWorker\\.register', 'assets/js', 'index.php').filter(f => f !== 'assets/js/' + VISITOR);
+        assert.deepEqual(sw, []); assert.deepEqual(reg, [], 'un service worker est enregistré');
+        assert.deepEqual(grep('site-avance-visiteur\\.js', 'assets/js', 'index.php', 'api.php', 'lib', 'electron').filter(f => f !== 'assets/js/' + VISITOR), ['lib/website_avance_b.php'], 'le script du visiteur n’est lu que pour être copié dans le site exporté');
+        assert.doesNotMatch(fs.readFileSync(path.join(appRoot, 'lib/website_avance_b.php'), 'utf8'), /<script[^>]*site-avance-visiteur/, 'jamais dans une page de l’app');
+        assert.match(fs.readFileSync(path.join(appRoot, 'assets/js', VISITOR), 'utf8'), /if \(d\.sw && 'serviceWorker' in navigator/, 'seulement si le site exporté le demande');
         ok('aucun service worker : rien de privé n\'est gardé en cache pour une autre origine');
         console.log('test-securite-page : tout est bon');
     } finally {

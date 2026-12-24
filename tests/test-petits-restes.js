@@ -62,7 +62,7 @@ step('4. 🖼 Collage : le fond du catalogue commun, rien de recréé', () => {
 });
 step('5. 🕘 Versions : les cases « comparer » ne marquent pas la fenêtre comme modifiée', () => {
     assert.match(read('assets/js/app-versions.js'), /<input type="checkbox" data-no-dirty data-vers-check=/);
-    assert.match(read('assets/js/app.js'), /addEventListener\('change',event=>\{const d=event\.target\.closest\?\.\('dialog'\);if\(d&&d\.id!=='lightbox'&&!event\.target\.matches\('\[type="file"\]'\)&&!event\.target\.closest\('\[data-no-dirty\]'\)\)/);
+    assert.match(read('assets/js/app.js'), /addEventListener\('change',event=>\{const d=event\.target\.closest\?\.\('dialog'\);if\(d&&d\.id!=='lightbox'&&d\.dataset\.dirty!=='1'&&!event\.target\.matches\('\[type="file"\]'\)&&!event\.target\.closest\('\[data-no-dirty\]'\)\)/);
 });
 step('FAQ (français et 7 langues), textes traduits, ?v= dans index.php, code valide', () => {
     const more = read('assets/js/heritage-more.js');

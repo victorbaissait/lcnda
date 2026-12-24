@@ -1,0 +1,104 @@
+/* LCNDA — 📄 « Un document » (Listes → 📚 Ranger ce qu'on a trouvé) : la liste des documents lus, les quatre étapes, la page du document
+   avec sa phrase surlignée, la carte à vérifier (heritage-document-lu.js, -b.js, -c.js). La feuille du document reste blanche en sombre :
+   c'est du papier. Traits nets, coins carrés, aucune couleur en dehors de l'app sauf l'encre du surligneur (réglage). */
+.dlu { min-width: 0; --dlu-c: #ffd400; scroll-margin-top: 14px; }
+.dlu [hidden] { display: none !important; }
+.dlu.is-busy .dlu-go { opacity: .55; pointer-events: none; }
+.dlu .button.small { min-height: 36px; padding: 5px 10px; font-size: 14px; }
+.dlu .button.small[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); }
+.dlu :is(input[type="text"], input[type="search"], select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: var(--line); border-radius: 0; background: var(--white); color: var(--ink); font: inherit; font-weight: 400; font-size: 15px; }
+.dlu textarea { min-height: 44px; resize: vertical; line-height: 1.4; }
+.dlu :is(button, input, select, textarea, summary, .dlu-vue):focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.dlu-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.dlu-h { border-bottom: var(--line); padding-bottom: 4px; margin: 20px 0 10px; font-size: 18px; }
+.dlu-ko { color: #b0152a; } :root[data-theme="dark"] .dlu-ko { color: #ff8f9b; }
+
+/* donner un document, « Mes documents lus » */
+.dlu-depot { border: 2px dashed var(--ink); background: var(--white); padding: 18px; display: grid; justify-items: center; text-align: center; font-size: 17px; margin: 0 0 16px; }
+.dlu-depot.on { border-color: var(--blue); background: var(--blue-soft); }
+.dlu-depot .dlu-row { justify-content: center; } .dlu-depot p { margin: 0; font-size: 14px; color: var(--muted); }
+.dlu-hl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; margin: 0 0 10px; } .dlu-hl .dlu-h { flex: 1 1 220px; margin: 0; } .dlu-hl > span:empty { display: none; } .dlu-hl > span { flex: 0 1 280px; }
+.dlu-attente { min-height: 90px; } .dlu-choix { min-height: 120px; margin-top: 12px; }
+.dlu-v { font-weight: 400; display: inline !important; }
+.dlu-top { display: flex; gap: 10px 14px; align-items: center; margin: 0 0 12px; } .dlu-top > .button { flex: none; } .dlu-top .t { flex: 1 1 auto; min-width: 0; display: grid; } .dlu-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dlu-top small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* les étapes */
+.dlu-et { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 12px 0 18px; border: var(--line); background: var(--white); }
+.dlu-et button { border: 0; border-inline-start: var(--line); background: none; color: var(--ink); font: inherit; font-weight: 800; line-height: 1.15; padding: 8px 6px; min-height: 52px; cursor: pointer; display: flex; gap: 8px; align-items: center; justify-content: center; }
+.dlu-et button:first-child { border-inline-start: 0; } .dlu-et button:not([aria-current]):hover { background: var(--blue-soft); }
+.dlu-et b { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 2px solid currentColor; }
+.dlu-et [aria-current] { background: var(--blue); color: var(--on-blue, #fff); }
+.dlu-t { margin: 0 0 14px; font-size: 21px; line-height: 1.25; }
+.dlu-bas { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 14px; border-top: var(--line); } .dlu-bas > :last-child { margin-inline-start: auto; }
+
+/* 1 · le document */
+.dlu-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; }
+.dlu-b { border: var(--line); padding: 12px; display: grid; gap: 3px; align-content: start; background: var(--white); min-width: 0; }
+.dlu-b h4 { margin: 0; font-size: 15px; } .dlu-b > b { font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; } .dlu-b > b.t { font-size: 17px; } .dlu-b > span { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; } .dlu-b.no { border-style: dashed; }
+.dlu-b2 { font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.dlu-f { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0; } .dlu-f .d { grid-column: span 2; } .dlu-f > .v { display: none; }
+.dlu-f label, .dlu-lien, .dlu-lb { display: grid; gap: 5px; font-weight: 800; font-size: 14px; align-content: start; min-width: 0; position: relative; margin: 0; }
+.dlu-f small, .dlu-lien small { font-weight: 400; color: var(--muted); font-size: 13px; } .dlu-lien .dlu-row { margin: 0; gap: 8px; }
+.dlu-pris { border: var(--line); padding: 5px 10px; font-weight: 700; background: var(--blue-soft); overflow-wrap: anywhere; min-width: 0; font-size: 14px; }
+.dlu-adv { border: var(--line); background: var(--white); margin: 16px 0; padding: 0 14px; } .dlu-adv > summary { padding: 12px 0; font-weight: 800; cursor: pointer; } .dlu-adv[open] { padding-bottom: 14px; } .dlu-adv .dlu-adv { margin: 12px 0 0; }
+.dlu-adv p { margin: 0 0 10px; }
+
+/* les listes */
+.dlu-l { display: grid; border: var(--line); background: var(--white); } .dlu-l:empty { display: none; }
+.dlu-l > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); align-items: center; } .dlu-l > div:last-child { border-bottom: 0; }
+.dlu-l h5 { margin: 0; font-size: 15.5px; line-height: 1.3; overflow-wrap: anywhere; } .dlu-l small { color: var(--muted); display: block; overflow-wrap: anywhere; font-size: 13.5px; } .dlu-l small b { color: var(--ink); } .dlu-l small b.dlu-ko { color: #b0152a; }
+.dlu-l .a { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .dlu-l select { min-height: 36px; padding: 3px 6px; font-size: 14px; width: auto; max-width: 100%; }
+.dlu-l > h4 { margin: 0; padding: 8px 12px; background: var(--blue-soft); border-bottom: 1px solid var(--ink); font-size: 15px; overflow-wrap: anywhere; } .dlu-l > p { margin: 0; padding: 12px; }
+.dlu-av { height: 12px; border: var(--line); background: var(--paper); margin: 0; max-width: 100%; } .dlu-av i { display: block; height: 100%; width: 0; background: var(--blue); } .dlu-av.s { height: 8px; max-width: 320px; margin: 5px 0; } .dlu-attente .dlu-av { max-width: 420px; margin: 0 auto; }
+.dlu-avt { margin: 5px 0 12px; font-size: 14px; font-weight: 700; } .dlu-avt:empty { margin: 0 0 8px; }
+
+/* 2 · vérifier : la page à gauche, la carte et la liste à droite */
+.dlu-2h { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; }
+.dlu-tr { position: absolute; inset-inline: 0; top: 100%; z-index: 30; max-height: 340px; overflow: auto; background: var(--white); border: var(--line); box-shadow: var(--shadow-small); display: block; font-weight: 400; } .dlu-tr p { margin: 0; padding: 8px 10px; font-size: 14px; }
+.dlu-tr button { display: block; width: 100%; text-align: start; border: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); background: none; color: var(--ink); font: inherit; font-size: 14px; padding: 8px 10px; cursor: pointer; overflow-wrap: anywhere; } .dlu-tr button:hover { background: var(--blue-soft); } .dlu-tr small { color: var(--muted); }
+.dlu-g { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; } .dlu-g > div { min-width: 0; }
+.dlu-nav { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 8px; } .dlu-nav label { display: flex; gap: 6px; align-items: center; font-weight: 800; font-size: 14px; margin: 0; } .dlu .dlu-nav input[type="text"] { width: 66px; min-height: 36px; padding: 4px 6px; text-align: center; } .dlu-nav .z { margin-inline-start: auto; display: flex; gap: 6px; }
+.dlu-vue { border: var(--line); background: var(--paper); height: min(76vh, 720px); overflow: auto; padding: 10px; position: relative; overscroll-behavior: contain; }
+.dlu-pap { background: #fff; color: #080808; border: 1.5px solid #080808; padding: 22px clamp(14px, 4%, 34px) 30px; line-height: 1.55; font-family: Arial, Helvetica, sans-serif; min-height: 100%; box-sizing: border-box; overflow-wrap: anywhere; } .dlu-pap > :first-child { margin-top: 0; }
+.dlu-pap h4 { font-size: 1.3em; line-height: 1.25; margin: 18px 0 8px; } .dlu-pap h5 { font-size: 1.1em; margin: 16px 0 6px; } .dlu-pap h6 { font-size: 1em; margin: 12px 0 4px; } .dlu-pap p { margin: 7px 0; } .dlu-pap .li { padding-inline-start: 18px; position: relative; } .dlu-pap .li::before { content: "•"; position: absolute; inset-inline-start: 4px; } .dlu-pap .q { border-inline-start: 4px solid #080808; padding-inline-start: 12px; } .dlu-pap .cap { font-size: .86em; color: #3d434c; }
+.dlu-pap :is(p, li, td, th, h4, h5, h6, div, b, small) { color: #080808; } .dlu-tb { overflow-x: auto; max-width: 100%; } .dlu-pap table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .9em; background: #fff; } .dlu-pap :is(td, th) { overflow-wrap: break-word; word-break: normal; hyphens: none; border: 1.5px solid #080808; padding: 5px 7px; text-align: start; vertical-align: top; background: #fff; } .dlu-pap th { background: #e8efff; }
+.dlu-pg { position: relative; background: #fff; border: 1.5px solid #080808; margin: 0 auto; box-sizing: content-box; } .dlu-pg canvas { display: block; width: 100%; height: 100%; } .dlu-cal, .dlu-tx { position: absolute; inset: 0; overflow: hidden; } .dlu-tx span { position: absolute; color: transparent; white-space: pre; transform-origin: 0 0; line-height: 1; font-family: Arial, Helvetica, sans-serif; cursor: text; } .dlu-tx ::selection { background: rgba(5, 93, 255, .35); }
+.dlu-r { position: absolute; pointer-events: none; } .dlu-r.cur { background: var(--dlu-c); mix-blend-mode: multiply; } .dlu-r.cadre { background: none !important; outline: 2.5px solid #055dff; outline-offset: 2px; mix-blend-mode: normal; }
+.dlu-r.m { border-bottom: 2px dotted #055dff; } .dlu-r.m.pris { border-bottom: 3px solid #0b6b34; } .dlu-r.m.non { border-bottom: 2px solid #a8afba; }
+.dlu-pap mark { background: none; color: inherit; } .dlu-pap mark.m { border-bottom: 2px dotted #055dff; cursor: pointer; } .dlu-pap mark.m.pris { border-bottom: 3px solid #0b6b34; } .dlu-pap mark.m.non { border-bottom: 2px solid #a8afba; } .dlu-pap mark.cur { background: var(--dlu-c); } .dlu-pap mark.cadre { background: none; outline: 2.5px solid #055dff; outline-offset: 1px; } .dlu-pap mark.val { font-weight: 800; }
+.dlu-pap.sombre > *:not(.ici) { opacity: .28; }
+.dlu-sous { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; min-height: 36px; font-size: 14px; } .dlu-sous b { overflow-wrap: anywhere; }
+.dlu-tete { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 0 0 8px; } .dlu-tete h4 { margin: 0; flex: 1 1 100%; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.dlu-tag, .dlu-deg, .dlu-st { font-size: 12.5px; font-weight: 800; border: 2px solid var(--ink); padding: 1px 8px; } .dlu-tag { background: var(--blue-soft); }
+.dlu-deg { white-space: nowrap; } .dlu-deg.etabli { background: var(--ink); color: var(--paper); } .dlu-deg.probable { background: var(--blue-soft); } .dlu-deg.hypothese { border-style: dashed; } .dlu-deg.inconnu { border-style: dotted; color: var(--muted); }
+.dlu-st.go { background: var(--blue); color: var(--on-blue, #fff); border-color: var(--blue); } .dlu-st.ask { border-style: dashed; }
+.dlu-cit { border: var(--line); background: var(--paper); padding: 10px 12px; margin: 0 0 12px; max-height: 220px; overflow: auto; overflow-wrap: anywhere; white-space: pre-line; } .dlu-cit mark { background: var(--dlu-c); color: #080808; } .dlu-cit small { display: block; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+.dlu-al { border: 2px solid var(--blue); padding: 9px 11px; margin: 0 0 10px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dlu-up { border: var(--line); border-inline-start: 6px solid var(--blue); background: var(--blue-soft); padding: 10px 12px; margin: 0 0 12px; overflow-wrap: anywhere; } .dlu-up.ko { border-inline-start-style: dashed; background: var(--white); } .dlu-up h4 { margin: 12px 0 4px; font-size: 15.5px; } .dlu-up ul { margin: 6px 0; padding-inline-start: 20px; } .dlu-up fieldset { border: 0; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; } .dlu-up fieldset label { display: flex; gap: 9px; align-items: flex-start; font-weight: 700; font-size: 14px; min-height: 32px; cursor: pointer; margin: 0; } .dlu-up input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--blue); }
+.dlu-ch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; } .dlu-ch > label { display: grid; gap: 3px; font-weight: 700; font-size: 13px; align-content: start; min-width: 0; margin: 0; } .dlu-ch .w { grid-column: 1 / -1; } .dlu-ch small { font-weight: 400; color: var(--muted); } .dlu-ch small.ch { color: var(--blue); font-weight: 700; }
+.dlu-ou { border-top: var(--line); padding-top: 10px; margin-top: 4px; } .dlu-ou > .dlu-lb { margin-bottom: 10px; } .dlu-src { font-size: 13.5px; margin: 0 0 10px; color: var(--muted); overflow-wrap: anywhere; } .dlu-src b { color: var(--ink); }
+.dlu-cible { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 0 0 12px; font-size: 14px; min-width: 0; }
+.dlu .dlu-ck, .h-dialog-body .dlu-ck { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; font-weight: 700; margin: 0 0 8px; cursor: pointer; min-height: 30px; overflow-wrap: anywhere; } .dlu-ck input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; accent-color: var(--blue); } .dlu-ck small { display: block; font-weight: 400; color: var(--muted); } .dlu-cks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 14px; }
+.dlu-go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; } .dlu-go > .button:first-child { grid-column: 1 / -1; min-height: 48px; font-size: 16px; } .dlu-hi { margin: 12px 0 0; font-size: 14px; }
+.dlu-liste { margin-top: 18px; } .dlu-liste > .dlu-h { margin-top: 0; font-size: 16px; }
+.dlu-li { max-height: 330px; overflow: auto; border: var(--line); position: relative; background: var(--white); } .dlu-li:empty { display: none; } .dlu-li > div { display: flex; gap: 8px; align-items: flex-start; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); padding: 0 10px; } .dlu-li > div > input { width: 18px; height: 18px; margin: 11px 0 0; flex: none; accent-color: var(--blue); } .dlu-li > div > button { display: flex; gap: 8px; flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: start; padding: 8px 0; min-height: 38px; cursor: pointer; line-height: 1.3; } .dlu-li i { font-style: normal; font-weight: 900; width: 18px; flex: none; text-align: center; } .dlu-li span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .dlu-li small { display: block; color: var(--muted); } .dlu-li em { font-style: normal; color: var(--muted); white-space: nowrap; } .dlu-li [data-ici] { background: var(--blue); color: var(--on-blue, #fff); } .dlu-li [data-ici] :is(small, em) { color: inherit; } .dlu-li > p { margin: 0; padding: 10px; }
+.dlu-p { border: 0; background: none; color: var(--blue); font: inherit; font-weight: 800; cursor: pointer; padding: 2px 4px; text-decoration: underline; min-height: 28px; text-align: start; }
+
+/* 3 · le suivi */
+.dlu-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; } .dlu-4 button { border: var(--line); background: var(--white); color: var(--ink); font: inherit; padding: 10px 12px; text-align: start; cursor: pointer; display: grid; gap: 2px; align-content: start; font-weight: 800; line-height: 1.25; } .dlu-4 b { font-size: 24px; line-height: 1.1; } .dlu-4 [aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); } .dlu-4 button:hover { box-shadow: var(--shadow-small); }
+.dlu-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 3px; margin: 8px 0; max-height: 330px; overflow: auto; } .dlu-map button { height: 26px; border: 1.5px solid var(--ink); background: var(--white); padding: 0; font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; color: var(--ink); min-width: 0; }
+.dlu-map .v, .dlu-leg .v { background: repeating-linear-gradient(135deg, var(--white) 0 4px, var(--blue) 4px 5px); } .dlu-map .v span { background: var(--white); padding: 0 2px; } .dlu-map .p, .dlu-leg .p { background: var(--blue); color: var(--on-blue, #fff); } .dlu-map .r { border-color: color-mix(in srgb, var(--ink) 35%, transparent); color: var(--muted); } .dlu-map .o, .dlu-leg .o { border-bottom-width: 4px; }
+.dlu-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin: 0 0 4px; } .dlu-leg span { display: flex; gap: 6px; align-items: center; } .dlu-leg i { width: 18px; height: 16px; border: 1.5px solid var(--ink); display: block; box-sizing: border-box; }
+
+/* 4 · le panier, les dossiers, l'enquête */
+.dlu-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .dlu-two > div { min-width: 0; } .dlu-two .dlu-h:first-child { margin-top: 0; }
+.dlu-enq { border: var(--line); background: var(--white); padding: 12px 14px; margin: 0 0 14px; } .dlu-enq h4 { margin: 14px 0 4px; font-size: 15.5px; } .dlu-enq h4.t { margin-top: 0; font-size: 19px; overflow-wrap: anywhere; } .dlu-enq ul { margin: 0; padding: 0; list-style: none; } .dlu-enq li { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); margin: 0; padding: 5px 0; } .dlu-enq li > span { overflow-wrap: anywhere; flex: 1 1 auto; min-width: 0; } .dlu-enq .dlu-p { flex: none; white-space: nowrap; padding-inline: 0; }
+.dlu-dos { list-style: none; margin: 0; padding: 0; } .dlu-dos .dlu-dos { margin-inline-start: 15px; border-inline-start: var(--line); padding-inline-start: 12px; } .dlu-dos > li { margin: 6px 0; } .dlu-dl { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; } .dlu-dl b { overflow-wrap: anywhere; } .dlu .dlu-dl .button.small { min-height: 32px; padding: 2px 8px; font-size: 13px; }
+.dlu-gens { display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 0; } .dlu-gens > span { border: 1.5px solid var(--ink); padding: 2px 8px; font-size: 13.5px; font-weight: 700; } .dlu-new { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } .dlu .dlu-new input { flex: 1 1 180px; width: auto; min-height: 36px; }
+.dlu-copie { margin-top: 16px; }
+
+/* « voir la page », dans la source d'une info (app-document-lu-portes.js) */
+.dlu-voir { white-space: nowrap; }
+@media (min-width: 861px) { .dlu-g1 { position: sticky; top: 8px; } }
+@media (max-width: 860px) { .dlu-g, .dlu-two { grid-template-columns: minmax(0, 1fr); } .dlu-3 { grid-template-columns: minmax(0, 1fr); } .dlu-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dlu-vue { height: min(56vh, 480px); padding: 8px; } }
+@media (max-width: 640px) { .dlu-2h { grid-template-columns: minmax(0, 1fr); } .dlu-l > div { grid-template-columns: minmax(0, 1fr); } .dlu-l .a { justify-content: flex-start; } .dlu-pap { padding: 16px 12px 22px; } .dlu-ch { grid-template-columns: minmax(0, 1fr); } .dlu-f { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dlu-f :is(.d, label:nth-child(1), label:nth-child(2)) { grid-column: span 2; } .dlu-et button { flex-direction: column; gap: 3px; font-size: 11.5px; padding: 7px 2px; } .dlu-top { flex-wrap: wrap; } .dlu-top .t { order: 3; flex-basis: 100%; } .dlu-top > :last-child { margin-inline-start: auto; } .dlu-depot { padding: 14px 10px; } }

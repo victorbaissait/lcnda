@@ -144,6 +144,11 @@ function isLiveSiteRequest(req) {
   return u.pathname === '/api.php' && ['website_live', 'website_live_rev'].includes(u.searchParams.get('action')) && /^[a-f0-9]{32}$/.test(u.searchParams.get('token') || '');
 }
 
+/** POST /lien-ia.php signé : 🔗 le lien avec une app d’IA de cet ordinateur (electron/lien-ia.js) ; router.php vérifie la signature (lib/trouvailles_porte.php). */
+function isLienIaRequest(req) {
+  return req.method === 'POST' && String(req.url || '') === '/lien-ia.php' && !req.headers.origin && /^1\.\d{10}\.[a-f0-9]{32}\.[a-f0-9]{64}$/.test(String(req.headers['x-lcnda-lien'] || ''));
+}
+
 /** Message compréhensible quand PHP ne démarre même pas (résultat de spawnSync). */
 function explainPhpFailure(r) {
   // Windows : 0xC0000135 = une DLL manque (le plus souvent vcruntime140.dll, fourni par Microsoft).
@@ -603,8 +608,8 @@ class PhpServer extends EventEmitter {
     // Même règle que router.php, appliquée dès l'entrée : sans le secret, rien ne passe.
     const given = Buffer.from(String(req.headers[SECRET_HEADER] || ''));
     const expected = Buffer.from(this.secret);
-    // seule exception, comme router.php (qui vérifie aussi que le jeton existe) : l'aperçu en direct d'un site, avec son jeton
-    if ((given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) && !isLiveSiteRequest(req)) {
+    // seules exceptions, comme router.php (qui vérifie aussi le jeton ou la signature) : l'aperçu en direct d'un site, et le lien avec une app d'IA (éteint au départ)
+    if ((given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) && !isLiveSiteRequest(req) && !isLienIaRequest(req)) {
       res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Accès refusé');
       return;

@@ -104,7 +104,7 @@ c.commit()`, db], {encoding: 'utf8'});
         await t('🧺 Au panier : une ligne de plus (↶ Annuler) ; 📎 Insérer : à l’endroit du curseur, avec sa source', async () => {
             const n = async () => ((await B.api('cx_basket', {})).items || []).length, before = await n();
             await p.click(`${card} [data-cf-act="bk"]`); if (await p.waitForSelector('.ui-actmenu-i', {timeout: 1500}).catch(() => null)) await p.click('.ui-actmenu-i >> nth=0');
-            await p.waitForFunction(() => document.querySelector('.toast')?.textContent.includes('🧺'), null, {timeout: 10000});
+            await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(x => x.textContent.includes('🧺')), null, {timeout: 10000}); // (un autre message peut être là avant : « Pense à une copie… »)
             assert.strictEqual(await n(), before + 1);
             assert.match(JSON.stringify((await B.api('cx_basket', {})).items.slice(-1)[0]), /Séisme de Nice/);
             const u = p.locator('.toast button', {hasText: '↶'}).last(); await u.click(); await sleep(700); assert.strictEqual(await n(), before);

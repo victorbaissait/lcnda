@@ -57,7 +57,7 @@ function pf_send(PDO $pdo, array $d): array
     $acc = safe_int($d['account_id'] ?? 0);
     if (!in_array($acc, array_column(pn_share_accounts($pdo)['accounts'], 'id'), true)) { throw new LcndaBadInput('Compte du site familial introuvable.'); }
     $bid = safe_int($d['basket_id'] ?? 0);
-    pn_basket($pdo, $bid);
+    $basket = pn_basket($pdo, $bid);
     $rows = pn_share_rows($pdo, $bid);
     $notes = 0;
     $inc = [];
@@ -65,22 +65,24 @@ function pf_send(PDO $pdo, array $d): array
     foreach ($rows as $r) { if ($r['kind'] === 'note' && isset($inc[$r['id']])) { unset($inc[$r['id']]); $notes++; } } // jamais les notes
     $f = pn_share_build($pdo, ['basket_id' => $bid, 'include' => array_keys($inc)]);
     // les fiches d'où vient chaque élément gardé (dans le même ordre que pn_share_build)
-    $refs = [];
+    // et leur texte d'avant : pn_share_build y a déjà remplacé un nom caché par « [nom retiré] », on ne l'y verrait plus
+    $refs = []; $before = [];
     foreach ($rows as $r) {
         if ($r['blocked'] || ($r['personal'] && !isset($inc[$r['id']]))) { continue; }
         $refs[] = $r['personal'] ? pf_item_pid($pdo, $r) : 0;
+        $before[] = pf_item_text(['title' => $r['title'], 'value' => $r['value'], 'source' => is_array($r['origin']) ? (string) ($r['origin']['label'] ?? '') : '', 'data' => $r['data']]);
     }
     $hiddenIds = fc_hidden($pdo);
     $names = dplus_hidden_names($pdo);
     $items = []; $keptRefs = []; $dropped = 0;
     foreach ($f['share']['items'] as $i => $it) {
         $pid = (int) ($refs[$i] ?? 0);
-        if (($pid && isset($hiddenIds[$pid])) || dplus_names_hit(pf_item_text($it), $names)) { $dropped++; continue; }
+        if (($pid && isset($hiddenIds[$pid])) || dplus_names_hit($before[$i] ?? '', $names) || dplus_names_hit(pf_item_text($it), $names)) { $dropped++; continue; }
         $items[] = $it; $keptRefs[] = $pid;
     }
     $f['share']['items'] = $items;
     if (!$items) { throw new LcndaBadInput('Rien à envoyer : ce panier ne contient que des éléments qui ne se partagent pas.'); }
-    if (dplus_names_hit((string) $f['share']['name'], $names)) { $f['share']['name'] = cx_t('Panier partagé'); }
+    if (dplus_names_hit((string) $basket['name'], $names) || dplus_names_hit((string) $f['share']['name'], $names)) { $f['share']['name'] = cx_t('Panier partagé'); }
     $f['counts']['blocked'] += $dropped; $f['counts']['notes'] = $notes; $f['counts']['sent'] = count($items);
     $pdo->prepare('INSERT INTO cx_shares(account_id, name, body) VALUES(?,?,?)')->execute([$acc, $f['share']['name'], (string) json_encode($f['share'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
     $id = (int) $pdo->lastInsertId();

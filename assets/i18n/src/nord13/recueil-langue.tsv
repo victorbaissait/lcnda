@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: σελίδα που λείπει ¦ {r}: липсваща страница
 pas de page « {r} » ¦ δεν υπάρχει σελίδα «{r}» ¦ няма страница „{r}“
 sans renvoi ¦ χωρίς παραπομπή ¦ без препратка
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ {a} παραπομπές βρέθηκαν · {b} προς σελίδες που λείπουν · {c} δεν βρίσκονται ¦ Намерени препратки: {a} · към липсващи страници: {b} · ненамерени: {c}
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ {a} παραπομπές βρέθηκαν · {b} προς σελίδες που λείπουν · {c} δεν βρίσκονται ¦ Намерени препратки: {a} · към липсващи страници: {b} · ненамерени: {c}
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ Η «{p}» είναι πίνακας, αλλά ο πίνακάς της είναι κενός: άνοιξε τη σελίδα → «📊 Πίνακας της σελίδας» (μία γραμμή ανά εγγραφή, μία στήλη για την παραπομπή). ¦ „{p}“ е показалец, но таблицата му е празна: отвори страницата → „📊 Таблица на страницата“ (един ред за всеки запис, една колона за препратката).
 Ouvrir la page ¦ Άνοιγμα της σελίδας ¦ Отвори страницата
 Chercher dans les tables… ¦ Αναζήτηση στους πίνακες… ¦ Търси в показалците…

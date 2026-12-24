@@ -203,7 +203,7 @@ echo 'ok';`);
             await page.click(`.bpb-common [data-bpb-no="${iM}"]`); await sleep(800);
             assert.doesNotMatch(await page.textContent('.bpb-common [data-bpb-cplist]'), /même maison/);
             assert.equal(q(`SELECT count(*) n FROM board_common_refused WHERE board_id=${bid}`)[0].n, 1);
-            assert.ok(await undoClick(/refusés/), 'ligne 203'); await sleep(500);
+            assert.ok(await undoClick(/1 point commun refusé \(il ne reviendra plus/), 'ligne 203'); await sleep(500);
             assert.equal(q(`SELECT count(*) n FROM board_common_refused WHERE board_id=${bid}`)[0].n, 0);
             assert.match(await page.textContent('.bpb-common [data-bpb-cplist]'), /même maison/);
             await page.click('.bpb-common [data-bpb-crit="metier"]'); await sleep(900);

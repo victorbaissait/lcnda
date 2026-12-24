@@ -341,7 +341,8 @@
      */
     function buildLexicon({lang = 'fra', names = {}, personal = [], place = '', dico} = {}) {
         const common = new Map(), proper = new Map(), codes = langsOf(lang);
-        const addC = (w, wt = 1, only = false) => { w = String(w || '').trim(); if (!w || /[0-9.…()[\]«»]/.test(w)) return; if (/-/.test(w)) w.split('-').forEach(x => { if (x.length >= 2) addC(x, wt, only); }); for (const f of (only ? [w] : forms(w))) { const k = norm(f); if (!k) continue; const o = common.get(k); if (!o) common.set(k, {form: f.toLowerCase(), w: wt, forms: new Set([f.toLowerCase()])}); else { o.forms.add(f.toLowerCase()); if (wt > o.w) o.w = wt; } } };
+        // part : un morceau d'un mot composé (« sage-femme » → « sage ») : connu, donc pas souligné, mais jamais une correction « sûre » (appliquée toute seule)
+        const addC = (w, wt = 1, only = false, part = false) => { w = String(w || '').trim(); if (!w || /[0-9.…()[\]«»]/.test(w)) return; if (/-/.test(w)) w.split('-').forEach(x => { if (x.length >= 2) addC(x, wt, only, true); }); for (const f of (only ? [w] : forms(w))) { const k = norm(f); if (!k) continue; const o = common.get(k); if (!o) common.set(k, {form: f.toLowerCase(), w: wt, forms: new Set([f.toLowerCase()]), part}); else { o.forms.add(f.toLowerCase()); if (wt > o.w) o.w = wt; if (!part) o.part = false; } } };
         /** un nom propre (ou plusieurs : « Saint-Félix-des-Bois » → Saint, Félix, Bois) ; generic : d'une liste générale (prénoms
          *  courants), pas de la base : il ne remplace un mot que de très près */
         const addP = (x, wt = 1, generic = false) => { const w = String(typeof x === 'string' ? x : x?.value || x?.name || '').trim(); if (!w || w.length < 2 || /[0-9]/.test(w)) return;
@@ -350,7 +351,7 @@
         codes.forEach(c => words(LANG_LEX[c] || '').forEach(w => addC(w, 3)));
         if (codes.includes('fr')) words(VERBS_ER).forEach(v => verbForms(v).forEach(f => addC(f, 2, !/é$/.test(f))));
         // 📜 l'Aide à la lecture : les mots des formules et des listes de chaque langue choisie
-        try { const A = AIDE(); (A?.allEntries?.() || []).filter(e => codes.includes(e.lang)).forEach(e => [e.t, ...(e.alt || [])].forEach(t => String(t || '').replace(/\([^)]*\)/g, '').split(/[\s,;/…]+/).forEach(x => { const y = x.replace(/^['’-]+|['’.:-]+$/g, ''); if (y.length >= 2 && !/\./.test(x)) addC(y, 2); }))); } catch (_) {}
+        try { const A = AIDE(); (A?.allEntries?.() || []).filter(e => codes.includes(e.lang)).forEach(e => [e.t, ...(e.alt || [])].forEach(t => { const T0 = String(t || '').replace(/\([^)]*\)/g, ''), low = codes.includes('fr') && e.lang === 'fr' && /^[a-zà-ÿ]/.test(T0); T0.split(/[\s,;/…]+/).forEach(x => { const y = x.replace(/^['’-]+|['’.:-]+$/g, ''); if (y.length < 2 || /\./.test(x)) return; if (low && /^[A-ZÀ-Ý]/.test(y)) addP(y, 1, true); /* « mort pour la France » : un nom propre, pas un mot courant */ else addC(y, 2); }); })); } catch (_) {}
         const L = LX();
         if (codes.includes('fr') && L) { (L.COMMON_TRADES || []).forEach(t => words(t).forEach(w => addC(w, 2))); Object.values(L.ABBREV || {}).forEach(t => words(t).forEach(w => addC(w, 2))); }
         (L?.FIRST_NAMES || []).forEach(n => addP(n, 1, true));
@@ -398,7 +399,7 @@
             // vite : même début (ou une lettre qui lui ressemble, ou une lettre en trop devant), ou même fin — sinon trop loin
             if (!only && key[0] !== k[0] && key[0] !== k[1] && !(SUB[k[0]] && SUB[k[0]][key[0]] !== undefined) && !(cap && CAP_ONLY.has(k[0] + '>' + key[0])) && key.slice(-2) !== k.slice(-2)) return;
             const c = costN(k, key, lim, cap, true);
-            if (c0 && c <= lim) out.push({value: c0.form, cost: c, w: c0.w, proper: false, key});
+            if (c0 && c <= lim) out.push({value: c0.form, cost: c, w: c0.w, proper: false, part: !!c0.part, key});
             else if (p0 && properOk && c <= Math.min(lim, properLim, p0.generic ? 0.6 : 99)) out.push({value: p0.form, cost: c, w: p0.w, proper: true, key});
         };
         if (only) only.forEach(key => { if (lex.common.has(key) || lex.proper.has(key)) consider(key); });
@@ -461,7 +462,7 @@
             const inName = cap && (/[A-ZÀ-Ý][\p{L}]*-$/u.test(text.slice(Math.max(0, tk.s - 30), tk.s)) || /^-[A-ZÀ-Ý]/u.test(text.slice(tk.e, tk.e + 2))); // « Saint-Amand-Montrond » : un nom composé
             const commonLim = inName ? -1 : midCap && level !== 'plus' ? Math.min(lim, n <= 6 ? 0.6 : 1.3) : lim;
             const near = nearest(lex, w, {lim, properOk: true, properLim: cap ? lim : (level === 'plus' ? 0.6 : 0.35)}).filter(x => x.proper || x.cost <= commonLim);
-            near.forEach(x => props.push({full: full(tk, x.value, x.proper, preFix?.value), cost: x.cost + (preFix?.c || 0), why: why(w, x.value), proper: x.proper}));
+            near.forEach(x => props.push({full: full(tk, x.value, x.proper, preFix?.value), cost: x.cost + (preFix?.c || 0), why: why(w, x.value), proper: x.proper, part: x.part}));
             // « Cacte » → « l’acte » : une lettre collée devant un mot qui commence par une voyelle
             if (lex.fr && !tk.pre && n >= 5 && /^[lcdsti]/i.test(w) && /^[aeiouyéèêh]/i.test(k.slice(1))) {
                 const into = /^[d]/i.test(w) ? 'd' : /^s/i.test(w) ? 's' : 'l', c0 = into === norm(w[0]) ? 0.2 : 0.4, rest = w.slice(1);
@@ -480,7 +481,7 @@
             props.sort((a, b) => a.cost - b.cost);
             if (!props.length) return;
             const best = props[0], second = props.find(p => norm(p.full) !== norm(best.full));
-            const sure = !best.proper && !best.split && !(midCap && !best.elision) && best.cost <= Math.max(0.35, limitOf(n, 'prudent') * 0.5) && (!second || second.cost - best.cost >= 0.3);
+            const sure = !best.proper && !best.part && !best.split && !(midCap && !best.elision) && best.cost <= Math.max(0.35, limitOf(n, 'prudent') * 0.5) && (!second || second.cost - best.cost >= 0.3);
             res[i] = mk(i, props, best.split ? 'split' : best.elision ? 'elision' : 'word', sure);
         });
         // 2. les dates en toutes lettres : « mil huit aut » → « cent » ; « cent suivante treize » → « soixante »

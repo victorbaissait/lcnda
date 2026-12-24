@@ -28,7 +28,8 @@ let ok = 0, ko = 0; const t = async (n, f) => { try { await f(); ok++; console.l
             ['{n} autres médias', {n: 1}, '1 autre média'], ['{n} nouveaux actes', {n: 1}, '1 nouvel acte'], ['{n} nouveaux métiers', {n: 1}, '1 nouveau métier'],
             ['{n} sont prêts', {n: 1}, '1 est prêt'], ['{p} fiches sur {t} regardées', {p: 1, t: 12}, '1 fiche sur 12 regardée'], ['{p} présents sur {i} invités', {p: 1, i: 12}, '1 présent sur 12 invités'],
             ['{n} mois', {n: 1}, '1 mois'], ['{n} décès', {n: 1}, '1 décès'], ['{n} dans le panier', {n: 1}, '1 dans le panier'], ['{n} fois plus', {n: 1}, '1 fois plus'],
-            ['{n} ans', {n: 1.5}, '1,5 an'], ['{list} seront changées', {list: '1 photo'}, '1 photo sera changée']
+            ['{n} ans', {n: 1.5}, '1,5 an'], ['{list} seront changées', {list: '1 photo'}, '1 photo sera changée'],
+            ['{n} milliards d’humains', {n: 1.4}, '1,4 milliard d’humains'], ['{n} millions d’habitants', {n: 1}, '1 million d’habitants'], ['{n} générations d’ancêtres', {n: 1}, '1 génération d’ancêtres'], ['{n} groupes d’amis sont prêts', {n: 1}, '1 groupe d’amis est prêt']
         ]) assert.equal(T(s, v), w);
     });
     await t('« les {n} … » : le nombre s’en va quand il vaut 1', () => {

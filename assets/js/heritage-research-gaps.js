@@ -52,7 +52,7 @@
                     ${opts.noArchive ? '' : `<div class="h-gap-arch">🏛️ ${esc(it.archive?.label || '')}</div>`}</div>
                 <div class="h-gap-act">${it.kind === 'socface' ? `<button type="button" class="button small secondary" data-gap-sf="found" title="Noté dans le Journal des recherches ; importe ensuite le CSV pour avoir le foyer">✓ Trouvé</button><button type="button" class="button small secondary" data-gap-sf="none" title="Noté dans le Journal des recherches : « Rien trouvé »">Pas trouvé</button><button type="button" class="button small secondary" data-sf-import="${Number(it.person_id)}">⤒ Importer…</button>` : '<button type="button" class="button small secondary" data-gap-add title="Ajouter une ligne « à faire » dans Recherche → Dépouillement d’archive">📌 Au suivi</button>' + (ext.openActLetter && {birth: 'naissance', marriage: 'mariage', death: 'deces'}[it.kind] ? `<button type="button" class="button small secondary" data-cl-ask="${Number(it.person_id)}" data-cl-act="${({birth: 'naissance', marriage: 'mariage', death: 'deces'})[it.kind]}" data-cl-what="${it.from != null && it.from < new Date().getFullYear() - 100 ? 'recherche' : 'integrale'}" title="Une lettre toute prête pour demander cet acte (mairie, archives…)">📮 Demander l’acte</button>` : '')}</div></div>
             ${it.decennial?.length ? `<p class="h-gap-td">📇 Tables décennales : ${it.decennial.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
-            <ul class="h-gap-where">${where}</ul>
+            <ul class="h-gap-where">${where}</ul>${ext.regardeLa?.slot?.(it) || ''}
             <div class="h-gap-foot">${done ? `<span class="muted">Déjà cherché :</span> ${done}` : ''}<span class="h-gap-links">${links}</span></div></article>`;
     }
 

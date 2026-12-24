@@ -254,7 +254,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.equal(out.detCounts.etoiles, '(2)'); assert.equal(out.detCounts.bandes, '(2)');
             });
             t('🎨 couleurs calculées sur les vignettes : jaune, rouge + blanc, doré, noir ; « il reste N images sur 6 »', () => {
-                assert.deepEqual(out.jaune.names, ['Uniforme de la garde de VALOMBRE']); assert.match(n(out.jaune.count), /Ilreste1imagessur6/); assert.match(n(out.jaune.badge), /1sur6/);
+                assert.deepEqual(out.jaune.names, ['Uniforme de la garde de VALOMBRE']); assert.match(n(out.jaune.count), /Ilreste1imagesur6/); assert.match(n(out.jaune.badge), /1sur6/);
                 assert.deepEqual(out.rougeBlanc, ['Uniform of the LACOMBE guard']); assert.deepEqual(out.dore, ['Uniforme de MAZAUD']);
                 assert.deepEqual(out.noir, ['Shako de VALOMBRE', 'Uniform der DURAND-Garde']);
                 assert.equal(out.cleared.names, 6); assert.equal(out.cleared.pressed, 0); assert.match(n(out.cleared.count), /^6images/);
@@ -268,7 +268,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             });
             t('🔍 détails multilingues (stars, estrellas, Streifen, Adler, pennacchio) ; « Combien ? » ; combinés avec une couleur ; le texte dit ses limites', () => {
                 assert.deepEqual(out.etoiles, ['Uniform of the LACOMBE guard', 'Uniforme de MAZAUD']); assert.deepEqual(out.numSel, ['etoiles']); assert.deepEqual(out.etoiles2, ['Uniform of the LACOMBE guard']);
-                assert.deepEqual(out.etoilesRouge, ['Uniform of the LACOMBE guard']); assert.match(n(out.combiCount), /Ilreste1imagessur6/);
+                assert.deepEqual(out.etoilesRouge, ['Uniform of the LACOMBE guard']); assert.match(n(out.combiCount), /Ilreste1imagesur6/);
                 assert.deepEqual(out.bandes, ['Uniform der DURAND-Garde', 'Uniforme de la garde de VALOMBRE']); assert.deepEqual(out.bandes3, ['Uniforme de la garde de VALOMBRE']);
                 assert.deepEqual(out.aigle, ['Uniform der DURAND-Garde']); assert.deepEqual(out.plumet, ['Shako de VALOMBRE']); assert.deepEqual(out.plumetBoutons, []);
                 assert.match(out.hint, /Seulement quand le nom ou la description/);
@@ -281,7 +281,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.deepEqual(out.forgot, { sims: 0, n: 5 });
             });
             t('la grille « 🖼 Mes images téléchargées » d’un guide : le même panneau (avec son rendu), le pied compte ce qui reste', () => {
-                assert.equal(out.gridPanel, true); assert.deepEqual(out.gridJaune.names, ['Uniforme de la garde de VALOMBRE']); assert.match(n(out.gridJaune.foot), /1sur1images/); assert.match(n(out.gridJaune.count), /Ilreste1imagessur6/);
+                assert.equal(out.gridPanel, true); assert.deepEqual(out.gridJaune.names, ['Uniforme de la garde de VALOMBRE']); assert.match(n(out.gridJaune.foot), /1sur1image(?!s)/); assert.match(n(out.gridJaune.count), /Ilreste1imagesur6/);
                 assert.equal(out.gridOrtho.tones, 3); assert.equal(out.gridOrtho.filter, 'url("#epg-ortho")');
             });
             t('mode consultation : les filtres marchent (lecture seule), toujours pas de ＋ Indice', () => {

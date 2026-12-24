@@ -77,7 +77,7 @@ function lan_hide_paths(string $json): string
             }
         }
         arsort($alt); // le plus long d'abord
-        $re = $alt ? '~(?:(?<![\p{L}\p{N}_./\\\\-])|(?<=file://)|(?<=file:\\\\/\\\\/))(?:' . implode('|', array_keys($alt)) . ')(?=[/\\\\"\s»),;:]|$)~iu' : ''; // « file:// » : un fichier livré avec l'app
+        $re = $alt ? '~(?:(?<![\p{L}\p{N}_./\\\\-])|(?<=\\\\[nrt])|(?<=file://)|(?<=file:\\\\/\\\\/))(?:' . implode('|', array_keys($alt)) . ')(?=[/\\\\"\s»),;:]|$)~iu' : ''; // « file:// » : un fichier livré avec l'app ; « \n », « \r », « \t » : un chemin juste après un retour à la ligne ou une tabulation
     }
     return $re === '' ? $json : (preg_replace($re, '…', $json) ?? $json);
 }

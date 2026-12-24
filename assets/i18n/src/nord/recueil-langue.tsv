@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: chybějící stránka ¦ {r}: saknad sida ¦ {r}: manglende side
 pas de page « {r} » ¦ žádná stránka „{r}“ ¦ ingen sida ”{r}” ¦ ingen side »{r}«
 sans renvoi ¦ bez odkazu ¦ utan hänvisning ¦ uden henvisning
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ Nalezené odkazy: {a} · na chybějící stránky: {b} · nenalezené: {c} ¦ {a} hänvisningar hittade · {b} till saknade sidor · {c} går inte att hitta ¦ {a} henvisninger fundet · {b} til manglende sider · {c} kan ikke findes
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ Nalezené odkazy: {a} · na chybějící stránky: {b} · nenalezené: {c} ¦ {a} hänvisningar hittade · {b} till saknade sidor · {c} går inte att hitta ¦ {a} henvisninger fundet · {b} til manglende sider · {c} kan ikke findes
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ „{p}“ je rejstřík, ale jeho tabulka je prázdná: otevři stránku → „📊 Tabulka strany“ (jeden řádek na položku, jeden sloupec pro odkaz). ¦ ”{p}” är ett register, men dess tabell är tom: öppna sidan → ”📊 Sidans tabell” (en rad per post, en kolumn för hänvisningen). ¦ »{p}« er et register, men dets tabel er tom: åbn siden → »📊 Sidens tabel« (én række pr. post, én kolonne til henvisningen).
 Ouvrir la page ¦ Otevřít stránku ¦ Öppna sidan ¦ Åbn siden
 Chercher dans les tables… ¦ Hledat v rejstřících… ¦ Sök i registren… ¦ Søg i registrene…

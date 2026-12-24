@@ -20,7 +20,7 @@ Une table décennale, un index en fin de registre ? Marque la page « 📇 Table
 {r} : page absente ¦ {r}: faqe që mungon ¦ {r}: paġna nieqsa
 pas de page « {r} » ¦ nuk ka faqe «{r}» ¦ l-ebda paġna “{r}”
 sans renvoi ¦ pa referim ¦ mingħajr referenza
-{a} renvois trouvés · {b} vers des pages absentes · {c} introuvables ¦ {a} referime të gjetura · {b} drejt faqeve që mungojnë · {c} të pagjetshme ¦ Referenzi misjuba: {a} · għal paġni nieqsa: {b} · ma jinstabux: {c}
+{a} renvois trouvés · {b} vers une page absente · {c} introuvables ¦ {a} referime të gjetura · {b} drejt faqeve që mungojnë · {c} të pagjetshme ¦ Referenzi misjuba: {a} · għal paġni nieqsa: {b} · ma jinstabux: {c}
 « {p} » est une table, mais son tableau est vide : ouvre la page → « 📊 Tableau de la page » (une ligne par entrée, une colonne pour le renvoi). ¦ «{p}» është tabelë, por tabela e saj është bosh: hap faqen → «📊 Tabela e faqes» (një rresht për çdo hyrje, një kolonë për referimin). ¦ “{p}” hija tabella, iżda t-tabella tagħha hija vojta: iftaħ il-paġna → “📊 Tabella tal-paġna” (ringiela għal kull daħla, kolonna għar-referenza).
 Ouvrir la page ¦ Hap faqen ¦ Iftaħ il-paġna
 Chercher dans les tables… ¦ Kërko në tabela… ¦ Fittex fit-tabelli…

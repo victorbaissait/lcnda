@@ -90,7 +90,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
         await t('📇 onglet Sommaire : l’index des tables — renvoi trouvé (lien), page absente, introuvable ; chercher ; un clic ouvre la page', async () => {
             await open('sommaire'); await p.waitForSelector('[data-ri-host] .ri-list li', {timeout: 20000});
             const s = await p.evaluate(() => ({sum: document.querySelector('.ri-sum').textContent, li: [...document.querySelectorAll('.ri-list li')].map(li => li.className + ' ' + li.textContent.replace(/\s+/g, ' ').trim())}));
-            assert.match(s.sum, /1 renvois trouvés · 1 vers des pages absentes · 1 introuvables/);
+            assert.match(s.sum, /^1 renvoi trouvé · 1 vers une page absente · 1 introuvable$/);
             assert.match(s.li[0], /^is-ok MAZAUD Jean · 1702\s*→ f° 1 v°/); assert.match(s.li[1], /^is-absent DURAND Anne · 1703\s*⛔ f° 2 v° : page absente/); assert.match(s.li[2], /^is-missing LACOMBE Louis · 1704\s*❔ pas de page « f° 9 »/);
             await p.fill('[data-ri-q]', 'durand'); await sleep(500); assert.equal(await p.evaluate(() => document.querySelectorAll('.ri-list li').length), 1);
             await p.fill('[data-ri-q]', ''); await sleep(500);

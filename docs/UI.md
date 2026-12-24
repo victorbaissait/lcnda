@@ -1757,3 +1757,14 @@ Toute fenêtre ou page où l’on range, montre ou masque une liste a la même r
 - **Une seule barre de défilement** : la fenêtre (`dialog.lc-rs-win`) ; pas de `max-height` + `overflow` sur la liste dedans.
 - **Noms de « Réorganiser cette barre »** : `data-bar-name="📍 Nom clair"` sur une place qui montre une valeur ou plusieurs boutons ; la clé gardée (`data-bar-item`) n’en dépend jamais.
 - **Essai** : `node tests/test-reorganiser-recherche.js`.
+
+## 📁 Dossiers de personnes (lib/dossiers_personnes.php, heritage-dossiers-personnes.js, heritage-dossiers-personnes-page.js, dossiers-personnes.css)
+Dans l’onglet Personnes, des dossiers et des sous-dossiers sans limite pour ranger qui on veut : la famille, ou des gens cités dans un document (« hors généalogie »). **Personne ne quitte la liste** ; une personne peut être dans plusieurs dossiers ; chaque geste a son « ↶ Annuler ».
+- **Colonne** : le bloc `[data-pfd-box]` au-dessus ou en dessous de `#person-list` (ou absent : réglage). Glisser une personne sur un dossier, un dossier dans un autre ou entre deux ; Alt + ↑ / ↓ ; clic droit = menu ⋯ ; `[data-dnd-off]` : le glisser commun ne s’en mêle pas.
+- **Page d’un dossier** : adresse `#personnes/dossier-12` (`#personnes/dossiers` = tous). `openPersonFolder(id, push)` dans app.js ; chargée à la demande (groupe `dossiersPersonnes`). « Pourquoi cette personne est là » (note propre au dossier) et « D’où ça vient » (origine posée par un document, un registre, une trouvaille).
+- **Gens cités** : un nom par ligne → `ext.pfdPage.parseLine` sépare prénom, nom, années et remarque sans rien deviner ; un nom déjà connu pose la question « Est-ce la même personne ? ».
+- **Serveur** : `pfd_tree`, `pfd_of`, `pfd_page`, `pfd_trash` (lecture) ; `pfd_write {op}` renvoie toujours `undo` (les étapes inverses) et le nouvel arbre. Tables `person_folders`, `person_folder_items`, créées à la première écriture. En consultation : ni dossier confidentiel, ni fiche confidentielle, ni note, ni origine.
+- **Pour les autres outils** : `LCNDA_EXT.dossiersPersonnes` = `choose({title, multiple, none, …})`, `create(name, parent)`, `add(id, ids, {note, origin, quiet})`, `remove`, `of(personId)`, `open(id | -1)`, `file(ids, name)`. Filtre de liste : `folder=<id>|none` (`folder_only=1` = sans les sous-dossiers). Ensembles de diagrammes : `pfolder:ID`.
+- Réglages : `genealogie-person-folders` (part avec la base et l’export) ; `genealogie-person-folders-open` (dossiers dépliés : propre à cet ordinateur).
+- `UI.listBar` : `options` d’un filtre peut être une fonction (relue à chaque ouverture), pour une liste qui arrive après coup.
+- Téléphone : `bringWorkspace()` (app.js) descend jusqu’à la page qu’un choix dans la colonne vient d’ouvrir.

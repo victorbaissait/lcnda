@@ -334,6 +334,8 @@ function dgn_venn_sets(PDO $pdo): array
         ['key' => 'living', 'label' => 'Vivants', 'group' => 'Arbre'], ['key' => 'photo', 'label' => 'Avec un portrait', 'group' => 'Arbre'], ['key' => 'sourced', 'label' => 'Avec une source', 'group' => 'Arbre']];
     try { foreach ($pdo->query("SELECT p.key, COALESCE(NULLIF(p.label,''), p.key) AS label FROM profiles p WHERE EXISTS (SELECT 1 FROM person_profiles pp WHERE pp.profile_key=p.key) ORDER BY label") as $r) { $sets[] = ['key' => 'profile:' . $r['key'], 'label' => mb_substr((string) $r['label'], 0, 60), 'group' => 'Profils']; } } catch (Throwable $_) {}
     try { foreach ($pdo->query("SELECT g.id, g.name FROM surname_groups g WHERE EXISTS (SELECT 1 FROM persons p WHERE p.surname_group_id=g.id) ORDER BY g.name LIMIT 200") as $r) { $sets[] = ['key' => 'sgroup:' . $r['id'], 'label' => mb_substr((string) $r['name'], 0, 60), 'group' => 'Groupes de noms']; } } catch (Throwable $_) {}
+    require_once __DIR__ . '/dossiers_personnes.php'; // 📁 les dossiers de personnes
+    $pf = pfd_folders($pdo); foreach (array_slice(array_keys($pf), 0, 300) as $id) { $sets[] = ['key' => 'pfolder:' . $id, 'label' => mb_substr(implode(' › ', pfd_path($pf, $id)), 0, 80), 'group' => 'Dossier de personnes']; }
     return ['sets' => $sets];
 }
 
@@ -347,6 +349,7 @@ function dgn_venn_ids(PDO $pdo, string $key, int $root): array
     if ($key === 'sourced') { return $col($pdo, "SELECT entity_id FROM source_links WHERE entity_type='person' UNION SELECT e.person_id FROM source_links s JOIN events e ON e.id=s.entity_id WHERE s.entity_type='event' AND e.person_id IS NOT NULL"); }
     if (preg_match('/^label:(\d+)$/', $key, $m)) { return $col($pdo, "SELECT entity_id FROM label_links WHERE label_id=? AND entity_type='person'", [(int) $m[1]]); }
     if (preg_match('/^profile:([a-z0-9_\-]{1,60})$/i', $key, $m)) { try { return $col($pdo, 'SELECT person_id FROM person_profiles WHERE profile_key=?', [$m[1]]); } catch (Throwable $_) { return []; } }
+    if (preg_match('/^pfolder:(\d+)$/', $key, $m)) { require_once __DIR__ . '/dossiers_personnes.php'; return pfd_person_ids($pdo, (int) $m[1]); }
     if (preg_match('/^sgroup:(\d+)$/', $key, $m)) { return $col($pdo, 'SELECT id FROM persons WHERE surname_group_id=?', [(int) $m[1]]); }
     throw new LcndaBadInput('Ensemble inconnu.');
 }
