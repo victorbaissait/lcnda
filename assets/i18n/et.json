@@ -41460,6 +41460,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Selle maatüki lähedalt aadressi ei leitud.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Selle ala kohta kõrgusi pole: reljeefikaart katab riike: {n} ({list}).",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Selle ala kohta kõrgusi pole: reljeefikaart katab ainult mõnda riiki.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Vanematel ei ole ühist esivanemat: sugulusaretust ei ole teada (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Ülesande jaoks pole teadaolevat esivanemat (mäng loodi ilma puuta).",
  "Pas d’ancêtre trouvé.": "Esivanemaid ei leitud.",
  "Pas d’ancêtres connus pour cette personne": "Sellel isikul pole teadaolevaid esivanemaid",

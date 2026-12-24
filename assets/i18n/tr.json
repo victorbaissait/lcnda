@@ -41461,6 +41461,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Bu parselin yakınında adres bulunamadı.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Bu bölge için yükseklik yok: kabartma haritası {n} ülkeyi kapsıyor ({list}).",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Bu bölge için yükseklik yok: kabartma haritası yalnızca birkaç ülkeyi kapsıyor.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Anne ve babanın ortak atası yok: bilinen bir akrabalık yok (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Bir görev için bilinen ata yok (oyun ağaçsız oluşturuldu).",
  "Pas d’ancêtre trouvé.": "Ata bulunamadı.",
  "Pas d’ancêtres connus pour cette personne": "Bu kişinin bilinen atası yok",

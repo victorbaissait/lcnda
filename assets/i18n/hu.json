@@ -41846,6 +41846,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Nem található cím a telek közelében.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Ehhez a területhez nincs magassági adat: a domborzati térkép {n} országot fed le ({list}).",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Ehhez a területhez nincs magassági adat: a domborzati térkép csak néhány országot fed le.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "A két szülőnek nincs közös felmenője: nincs ismert beltenyésztettség (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Nincs ismert felmenő küldetéshez (a játék családfa nélkül készült).",
  "Pas d’ancêtre trouvé.": "Nem található felmenő.",
  "Pas d’ancêtres connus pour cette personne": "Ennek a személynek nincsenek ismert ősei",

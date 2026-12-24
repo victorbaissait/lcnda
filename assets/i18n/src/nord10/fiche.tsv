@@ -358,7 +358,7 @@ Mère de {nm} ¦ Nëna e {nm} ¦ Omm {nm}
 Portée du {dt} ¦ Pjellja e {dt} ¦ Ġarr tal-{dt}
 Portée (date inconnue) ¦ Pjellja (data e panjohur) ¦ Ġarr (data mhux magħrufa)
 avec {nm} ¦ me {nm} ¦ ma’ {nm}
-Consanguinité (Wright, sur les ancêtres connus) : <strong>{x}</strong> ¦ Gjakmarrja e afërt (Wright, mbi paraardhësit e njohur): <strong>{x}</strong> ¦ Konsangwinità (Wright, mill-antenati magħrufa): <strong>{x}</strong>
+Consanguinité (Wright, sur les ancêtres connus) : <strong>{x}</strong> ¦ Bashkëgjakësia (Wright, mbi paraardhësit e njohur): <strong>{x}</strong> ¦ Konsangwinità (Wright, mill-antenati magħrufa): <strong>{x}</strong>
 ancêtres communs : ¦ paraardhës të përbashkët: ¦ antenati komuni:
 Remplacer les réglages actuels par « {name} » ? ¦ Të zëvendësohen cilësimet aktuale me «{name}»? ¦ Tissostitwixxi s-settings attwali b’“{name}”?
 Appliquer ces réglages ¦ Zbato këto cilësime ¦ Applika dawn is-settings
@@ -1141,8 +1141,8 @@ Stérilisé(e) ¦ I/E sterilizuar ¦ Sterilizzat/a
 Cause du décès ¦ Shkaku i vdekjes ¦ Kawża tal-mewt
 À compléter avec « ✎ Modifier ». ¦ Për t’u plotësuar me «✎ Ndrysho». ¦ Imla b’“✎ Editja”.
 Coefficient de Wright, d’après les ancêtres connus ¦ Koeficienti i Wright-it, sipas paraardhësve të njohur ¦ Koeffiċjent ta’ Wright, mill-antenati magħrufa
-consanguinité : ¦ gjakmarrje e afërt: ¦ konsangwinità:
-Consanguinité ¦ Gjakmarrja e afërt ¦ Konsangwinità
+consanguinité : ¦ bashkëgjakësi: ¦ konsangwinità:
+Consanguinité ¦ Bashkëgjakësia ¦ Konsangwinità
 son père ¦ babai i saj ¦ missieru
 sa mère ¦ nëna e saj ¦ ommu
 Aucun petit dans la base ¦ Asnjë i vogël në bazë ¦ L-ebda wild fid-database

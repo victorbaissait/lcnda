@@ -41460,6 +41460,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Не е намерен адрес близо до този парцел.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Няма надморска височина за тази зона: релефната карта покрива {n} държави ({list}).",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Няма надморска височина за тази зона: релефната карта покрива само няколко държави.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Двамата родители нямат общ предшественик: не е известен инбридинг (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Няма известен предшественик за мисия (играта е създадена без дърво).",
  "Pas d’ancêtre trouvé.": "Не е намерен предшественик.",
  "Pas d’ancêtres connus pour cette personne": "Няма известни предци на този човек",

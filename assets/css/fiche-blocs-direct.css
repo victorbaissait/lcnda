@@ -16,9 +16,9 @@ dialog.fbd-dlg { max-width: min(480px, calc(100vw - 32px)); }
 /* la fenêtre « ＋ Ajouter un bloc à la fiche » : l'étiquette des blocs cachés, « Ajouter : toutes les fiches | cette fiche » */
 .blk-pick-grid > .blk-pick-card > .fbd-tag { display: inline-block; margin-top: 2px; padding: 1px 6px; border: 1px solid var(--muted); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1.4; }
 .fbd-scope { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; font-weight: 700; }
-.fbd-scope .segmented { flex-wrap: wrap; max-width: 100%; }
+.fbd-scope .segmented { flex-wrap: wrap; max-width: 100%; margin: 0; }
 .fbd-scope .segmented > button { white-space: normal; }
-dialog.fbd-add-dlg .modal-actions { flex-wrap: wrap; gap: 12px; }
+dialog.fbd-add-dlg .modal-actions { flex-wrap: wrap; align-items: center; gap: 12px; }
 
 :root[data-theme="dark"] .fbd-add, :root[data-theme="dark"] .fbd-opt { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
 :root[data-theme="dark"] .fbd-opt.is-on { background: #1d2a44; border-color: var(--blue-bright); }

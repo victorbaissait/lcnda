@@ -42574,6 +42574,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Рядом с этим участком адрес не найден.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Для этой зоны нет высот: карта рельефа покрывает страны ({n}): {list}.",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Для этой зоны нет высот: карта рельефа покрывает только несколько стран.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "У родителей нет общего предка: инбридинг не выявлен (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Нет известного предка для задания (партия создана без древа).",
  "Pas d’ancêtre trouvé.": "Предки не найдены.",
  "Pas d’ancêtres connus pour cette personne": "У этого человека нет известных предков",

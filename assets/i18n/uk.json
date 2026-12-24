@@ -43064,6 +43064,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Поруч із цією ділянкою адреси не знайдено.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Для цієї зони немає висот: мапа рельєфу охоплює країни ({n}): {list}.",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Для цієї зони немає висот: мапа рельєфу охоплює лише кілька країн.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Батьки не мають спільного предка: інбридинг не виявлено (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Немає відомого предка для завдання (партію створено без дерева).",
  "Pas d’ancêtre trouvé.": "Предків не знайдено.",
  "Pas d’ancêtres connus pour cette personne": "У цієї людини немає відомих предків",

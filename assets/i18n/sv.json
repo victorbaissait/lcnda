@@ -41844,6 +41844,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Ingen adress hittades nära parcellen.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Ingen höjd för det här området: terrängkartan täcker {n} länder ({list}).",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Ingen höjd för det här området: terrängkartan täcker bara några länder.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Föräldrarna har ingen gemensam ana: ingen känd inavel (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Ingen känd anfader för ett uppdrag (spelet skapades utan träd).",
  "Pas d’ancêtre trouvé.": "Ingen anfader hittad.",
  "Pas d’ancêtres connus pour cette personne": "Inga kända anfäder för den här personen",

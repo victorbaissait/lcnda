@@ -41458,6 +41458,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Δεν βρέθηκε διεύθυνση κοντά σε αυτό το αγροτεμάχιο.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Κανένα υψόμετρο για αυτή την περιοχή: ο χάρτης ανάγλυφου καλύπτει {n} χώρες ({list}).",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Κανένα υψόμετρο για αυτή την περιοχή: ο χάρτης ανάγλυφου καλύπτει μόνο λίγες χώρες.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Οι δύο γονείς δεν έχουν κοινό πρόγονο: καμία γνωστή ενδογαμία (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Δεν υπάρχει γνωστός πρόγονος για αποστολή (η παρτίδα δημιουργήθηκε χωρίς δέντρο).",
  "Pas d’ancêtre trouvé.": "Δεν βρέθηκε πρόγονος.",
  "Pas d’ancêtres connus pour cette personne": "Κανένας γνωστός πρόγονος για αυτό το άτομο",

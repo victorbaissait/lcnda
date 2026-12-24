@@ -41847,6 +41847,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Tämän palstan läheltä ei löytynyt osoitetta.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Tälle alueelle ei ole korkeustietoja: maastokartta kattaa {n} maata ({list}).",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Tälle alueelle ei ole korkeustietoja: maastokartta kattaa vain muutaman maan.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Vanhemmilla ei ole yhteistä esivanhempaa: ei tunnettua sukusiitosta (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Ei tunnettua esivanhempaa tehtävää varten (peli luotiin ilman sukupuuta).",
  "Pas d’ancêtre trouvé.": "Esivanhempia ei löytynyt.",
  "Pas d’ancêtres connus pour cette personne": "Tälle henkilölle ei tunneta esivanhempia",

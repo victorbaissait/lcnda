@@ -43063,6 +43063,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "V bližini te parcele ni bil najden noben naslov.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Za to območje ni nadmorske višine: zemljevid reliefa pokriva države ({n}): {list}.",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Za to območje ni nadmorske višine: zemljevid reliefa pokriva le nekaj držav.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Starša nimata skupnega prednika: krvno sorodstvo ni znano (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Ni znanega prednika za nalogo (igra je bila ustvarjena brez drevesa).",
  "Pas d’ancêtre trouvé.": "Ni najdenega prednika.",
  "Pas d’ancêtres connus pour cette personne": "Ta oseba nima znanih prednikov",

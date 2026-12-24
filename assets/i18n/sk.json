@@ -42574,6 +42574,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Neďaleko tejto parcely sa nenašla žiadna adresa.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Pre túto oblasť nie je nadmorská výška: mapa reliéfu pokrýva krajiny ({n}): {list}.",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Pre túto oblasť nie je nadmorská výška: mapa reliéfu pokrýva len niekoľko krajín.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Rodičia nemajú spoločného predka: príbuzenstvo medzi nimi nie je známe (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Pre misiu nie je známy žiadny predok (hra bola vytvorená bez rodokmeňa).",
  "Pas d’ancêtre trouvé.": "Nenašiel sa žiadny predok.",
  "Pas d’ancêtres connus pour cette personne": "Táto osoba nemá známych predkov",

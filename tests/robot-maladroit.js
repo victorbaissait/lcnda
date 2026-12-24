@@ -161,7 +161,7 @@ async function start(o = {}) {
         try {
             if (cfg.menus && !localStorage.getItem('robot-pret')) { cfg.modules.forEach(k => localStorage.setItem('genealogie-menu-' + k, '1')); localStorage.setItem('robot-pret', '1'); }
             for (const [k, v] of Object.entries(cfg.settings)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-            if (cfg.lang) localStorage.setItem('genealogie-lang', cfg.lang);
+            if (cfg.lang) localStorage.setItem('lcnda-langue', cfg.lang); // (la clé de app-i18n.js : KEY)
         } catch (_) { /* rien */ }
         if (cfg.dark) {
             let v; Object.defineProperty(window, 'LCNDA_SETTINGS', {configurable: true, get: () => v, set: x => { try { if (x && typeof x === 'object') { const d = JSON.parse(x['genealogie-design'] || '{}'); d.preset = 'dark'; x['genealogie-design'] = JSON.stringify(d); } } catch (_) { /* rien */ } v = x; }});

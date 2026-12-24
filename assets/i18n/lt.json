@@ -42575,6 +42575,7 @@
  "Pas d’adresse trouvée près de cette parcelle.": "Netoli šio sklypo adreso nerasta.",
  "Pas d’altitude pour cette zone : la carte du relief couvre {n} pays ({list}).": "Šiai zonai aukščių nėra: reljefo žemėlapis apima šalių: {n} ({list}).",
  "Pas d’altitude pour cette zone : la carte du relief couvre seulement quelques pays.": "Šiai zonai aukščių nėra: reljefo žemėlapis apima tik kelias šalis.",
+ "Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0).": "Tėvai neturi bendro protėvio: giminingumas nežinomas (F = 0).",
  "Pas d’ancêtre connu pour une mission (la partie a été créée sans arbre).": "Nėra žinomo protėvio užduočiai (partija sukurta be medžio).",
  "Pas d’ancêtre trouvé.": "Protėvių nerasta.",
  "Pas d’ancêtres connus pour cette personne": "Šis asmuo neturi žinomų protėvių",
