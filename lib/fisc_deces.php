@@ -23,7 +23,7 @@ const FD_ST = ['neant', 'decl', 'abs'];
 const FD_CLOSE = ['succ', 'inv', 'test'];                          // les trois pistes que « néant » peut fermer
 const FD_SHOW = ['img', 'ref', 'txt', 'nom', 'pis', 'sauf'];
 const FD_TEXT = ['arch' => 120, 'tab' => 120, 'bureau' => 120, 'cote' => 120, 'img' => 60, 'yrs' => 40, 'lu' => 120, 'cert' => 80, 'par' => 120, 'ddecl' => 80, 'num' => 40, 'val' => 80,
-    'mot' => 80, 'acte' => 120, 'liste' => 120, 'index' => 120, 'ptitre' => 160, 'dit' => 3000, 'concl' => 3000];
+    'mot' => 80, 'veuf' => 160, 'her' => 120, 'test' => 80, 'scel' => 80, 'tut' => 160, 'age' => 20, 'acte' => 120, 'liste' => 120, 'index' => 120, 'ptitre' => 160, 'dit' => 3000, 'concl' => 3000];
 const FD_MAX_NUM = 999;
 
 function fd_need(): void
@@ -49,6 +49,11 @@ function fd_clean(array $c, array &$refs): array
     $re = []; foreach (FD_CLOSE as $k) { $v = (int) (is_array($c['re'] ?? null) && is_scalar($c['re'][$k] ?? 0) ? $c['re'][$k] ?? 0 : 0); if ($v === 1 || $v === 2) { $re[$k] = $v; } }
     $o['re'] = (object) $re;                                      // 1 : rouverte ou gardée ouverte, 2 : fermée à la main
     foreach (['vid', 'nid', 'dig'] as $k) { $o[$k] = max(0, (int) (is_scalar($c[$k] ?? 0) ? $c[$k] ?? 0 : 0)); } // la variante rangée, la recherche sans résultat, le dépouillement d'où il vient
+    $o['xv'] = [];                                                 // 🗓 après 1825 : les cases à toi (nom, piste, ce qui est écrit)
+    foreach (array_slice(is_array($c['xv'] ?? null) ? $c['xv'] : [], 0, 20) as $x) { if (is_array($x) && trim(enqp_str($x['n'] ?? '', 60)) !== '') { $o['xv'][] = ['n' => trim(enqp_str($x['n'] ?? '', 60)), 'p' => trim(enqp_str($x['p'] ?? '', 300)), 'v' => trim(enqp_str($x['v'] ?? '', 160))]; } }
+    $ind = [];                                                     // 🪙 « néant » : les indices cochés (la valeur : l'année, ou 1)
+    foreach (array_slice(is_array($c['ind'] ?? null) ? $c['ind'] : [], 0, 30, true) as $k => $v) { if (preg_match('~^[a-z][a-z0-9_]{0,23}$~', (string) $k) && trim(enqp_str($v, 20)) !== '') { $ind[$k] = trim(enqp_str($v, 20)); } }
+    $o['ind'] = (object) $ind;
     $o['bin'] = !empty($c['bin']);                                 // « 🗑 Ce que j'ai écarté » a déjà été ajouté pour lui (une seule fois)
     return $o;
 }
@@ -183,7 +188,9 @@ function fd_who(PDO $pdo, int $pid): ?array
     }
     $v = $pdo->prepare('SELECT id, type, first_name, last_name, date_text, source_note FROM name_variants WHERE person_id=? ORDER BY position, id'); $v->execute([$pid]); $kiosk = enqb_kiosk();
     if (!function_exists('enqb2_spellings')) { require_once __DIR__ . '/enquete_blocs2.php'; } if (!function_exists('rfr_phon')) { require_once __DIR__ . '/recherche_fr.php'; }
-    return ['id' => $p['id'], 'first' => fd_first($p['first']), 'given' => trim((string) $p['first']), 'last' => $p['last'], 'same' => array_slice(enqb2_spellings((string) $p['last']), 0, 3) /* au même son : la recherche les essaie déjà */, 'n' => $p['name'], 'gender' => $p['gender'], 'dt' => $dt, 'dy' => $dy, 'by' => (int) $p['birth'], 'living' => $p['living'] ? 1 : 0, 'private' => $p['private'] ? 1 : 0, 'sp' => $sp,
+    $k = $pdo->prepare('SELECT DISTINCT c.child_id FROM family_children c JOIN families f ON f.id=c.family_id WHERE f.partner1_id=? OR f.partner2_id=? LIMIT 30'); $k->execute([$pid, $pid]); $kids = [];
+    foreach (array_map('intval', $k->fetchAll(PDO::FETCH_COLUMN)) as $o) { $q = enqb_person($pdo, $o); if (!$q || (enqb_kiosk() && ($q['living'] || $q['private']))) { continue; } $kids[] = ['id' => $o, 'by' => (int) $q['birth'], 'dy' => (int) $q['death']]; }
+    return ['kids' => $kids, 'id' => $p['id'], 'first' => fd_first($p['first']), 'given' => trim((string) $p['first']), 'last' => $p['last'], 'same' => array_slice(enqb2_spellings((string) $p['last']), 0, 3) /* au même son : la recherche les essaie déjà */, 'n' => $p['name'], 'gender' => $p['gender'], 'dt' => $dt, 'dy' => $dy, 'by' => (int) $p['birth'], 'living' => $p['living'] ? 1 : 0, 'private' => $p['private'] ? 1 : 0, 'sp' => $sp,
         'vars' => array_map(static fn($r) => ['id' => (int) $r['id'], 'type' => (string) $r['type'], 'last' => trim((string) $r['last_name']), 'first' => trim((string) $r['first_name'])] + ($kiosk ? [] : ['d' => (string) $r['date_text'], 's' => (string) $r['source_note']]), $v->fetchAll(PDO::FETCH_ASSOC))];
 }
 
@@ -217,7 +224,7 @@ function fd_piece_keys(PDO $pdo, int $id, array $perso): array
 {
     $s = $pdo->prepare('SELECT media_id FROM investigation_media WHERE investigation_id=? ORDER BY id'); $s->execute([$id]);
     $keys = array_map(static fn($m) => 'm:' . (int) $m, $s->fetchAll(PDO::FETCH_COLUMN));
-    foreach (is_array($perso['custom'] ?? null) ? $perso['custom'] : [] as $c) { if (is_array($c) && ($c['kind'] ?? '') === 'fisc' && in_array($c['st'] ?? '', ['neant', 'decl'], true)) { $keys[] = 'c:' . $c['id']; } }
+    foreach (is_array($perso['custom'] ?? null) ? $perso['custom'] : [] as $c) { if (is_array($c) && (($c['kind'] ?? '') === 'fisc' && in_array($c['st'] ?? '', ['neant', 'decl'], true) || ($c['kind'] ?? '') === 'archive' && !empty($c['rid']))) { $keys[] = 'c:' . $c['id']; } } // 🗃 et ses lectures d'archives (lib/archives_parlent.php)
     return array_values(array_unique($keys));
 }
 /** {st : P|L|N (P9, Pièce 9, n° 9), fix : un numéro donné ne change plus, nums : [pièce => n°]} */
@@ -231,7 +238,7 @@ function fd_pieces_clean($p): array
 function fd_used(array $perso): bool
 {
     if (is_array($perso['pieces'] ?? null)) { return true; }
-    return (bool) array_filter(is_array($perso['custom'] ?? null) ? $perso['custom'] : [], static fn($c) => is_array($c) && ($c['kind'] ?? '') === 'fisc' && ($c['st'] ?? '') !== '');
+    return (bool) array_filter(is_array($perso['custom'] ?? null) ? $perso['custom'] : [], static fn($c) => is_array($c) && (($c['kind'] ?? '') === 'fisc' && ($c['st'] ?? '') !== '' || ($c['kind'] ?? '') === 'archive' && !empty($c['rid'])));
 }
 /** les numéros de ces pièces : ceux déjà donnés, puis la suite ; ou 1, 2, 3 sans trou */
 function fd_numbers(array $keys, array $P): array
@@ -344,7 +351,7 @@ function fd_bin_block(array &$p): void
 {
     $cu = array_values($p['custom']); $have = (bool) array_filter($cu, static fn($c) => is_array($c) && ($c['kind'] ?? '') === 'discard');
     foreach ($cu as $i => $c) {
-        if (!is_array($c) || ($c['kind'] ?? '') !== 'fisc' || !empty($c['bin']) || !fd_closed($c)) { continue; }
+        if (!is_array($c) || !empty($c['bin']) || !(($c['kind'] ?? '') === 'archive' ? !empty($c['ferme']) : ($c['kind'] ?? '') === 'fisc' && fd_closed($c))) { continue; } // 🗃 aussi une lecture d'archive (lib/archives_parlent.php)
         $cu[$i]['bin'] = true;
         if ($have || count($cu) >= 160) { continue; }
         $bid = 'c_' . bin2hex(random_bytes(6)); $have = true;
@@ -369,7 +376,7 @@ function fd_bin_drop(array $custom, string $bin): array
 /** appelé par « perso_save » (lib/enquetes_plus.php) : la recherche sans résultat, le bloc 🗑, puis les numéros des pièces */
 function fd_perso_save(PDO $pdo, int $id, array &$p, array $before): void
 {
-    if (is_array($p['custom'] ?? null) && array_filter($p['custom'], static fn($c) => is_array($c) && ($c['kind'] ?? '') === 'fisc')) { fd_sync_neg($pdo, $id, $p['custom'], $before); fd_bin_block($p); }
+    if (is_array($p['custom'] ?? null) && array_filter($p['custom'], static fn($c) => is_array($c) && in_array($c['kind'] ?? '', ['fisc', 'archive'], true))) { fd_sync_neg($pdo, $id, $p['custom'], $before); fd_bin_block($p); }
     $P = fd_pieces_sync($pdo, $id, $p, $before);
     if ($P) { $p['pieces'] = $P; } else { unset($p['pieces']); }
 }

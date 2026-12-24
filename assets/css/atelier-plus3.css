@@ -19,7 +19,7 @@
 .ap3-dict-dot{width:9px;height:9px;border-radius:50%;background:var(--ap3-del);animation:ap3-pulse 1.2s infinite}
 @keyframes ap3-pulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.ap3-dict-dot{animation:none}}
-.ap3-dict-t{min-width:0;overflow-wrap:anywhere;color:var(--soft,#666)}
+.ap3-dict-t{min-width:0;overflow-wrap:anywhere;color:var(--muted, #6d6d6d)}
 .ap3-chip{display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:1px 8px;border:1px solid var(--line2,#c9ced8);border-radius:999px;background:var(--paper,#fff);color:inherit;font:inherit;font-size:12.5px;overflow-wrap:anywhere}
 button.ap3-chip{cursor:pointer}
 .ap3-chip.is-priv{border-style:dashed}
@@ -38,7 +38,7 @@ button.ap3-chip{cursor:pointer}
 .ap3-ptab-w{overflow-x:auto;max-width:100%}
 .ap3-ptab{width:100%;border-collapse:collapse;font-size:13px}
 .ap3-ptab th,.ap3-ptab td{padding:5px 6px;border-bottom:1px solid var(--line,#eceef2);text-align:left;vertical-align:top}
-.ap3-ptab th{font-size:12px;color:var(--soft,#666);font-weight:600}
+.ap3-ptab th{font-size:12px;color:var(--muted, #6d6d6d);font-weight:600}
 .ap3-pbtns{display:flex;flex-wrap:wrap;gap:4px}
 .ap3-rtab tr.is-diff td{background:color-mix(in srgb,var(--ap3-del) 9%,transparent)}
 .ap3-rtab tr.is-same td:first-child{color:var(--ap3-add)}
@@ -49,7 +49,7 @@ button.ap3-chip{cursor:pointer}
   .ap3-ptab:not(.ap3-rtab),.ap3-ptab:not(.ap3-rtab) tbody,.ap3-ptab:not(.ap3-rtab) tr,.ap3-ptab:not(.ap3-rtab) td{display:block;width:100%}
   .ap3-ptab:not(.ap3-rtab) tr{border:var(--line);margin:0 0 8px;padding:4px}
   .ap3-ptab:not(.ap3-rtab) td{border:0;padding:2px 4px}
-  .ap3-ptab:not(.ap3-rtab) td::before{content:attr(data-label) " : ";color:var(--soft,#666);font-size:12px}
+  .ap3-ptab:not(.ap3-rtab) td::before{content:attr(data-label) " : ";color:var(--muted, #6d6d6d);font-size:12px}
 }
 
 /* ─── 🕸 le croquis ─── */
@@ -73,12 +73,12 @@ button.ap3-chip{cursor:pointer}
 .ap3-d-sum{margin:0 0 6px;font-weight:600}
 .ap3-d-list{display:grid;gap:10px;max-height:62vh;overflow:auto}
 .ap3-d-act h4{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:0 0 4px;font-size:13.5px}
-.ap3-d-act h4 small{color:var(--soft,#666);font-weight:400}
+.ap3-d-act h4 small{color:var(--muted, #6d6d6d);font-weight:400}
 .ap3-here{font-size:12px;color:var(--ap3-add)}
 .ap3-d-row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(90px,170px) auto;gap:6px;align-items:center;padding:4px;border:var(--line);margin:0 0 4px}
 .ap3-d-row.is-ok{border-color:var(--ap3-add)}
 .ap3-d-img{display:block;height:40px;max-width:200px;width:auto;border-radius:4px;background:#efe6cc}
-.ap3-d-noimg{display:inline-block;min-width:40px;text-align:center;color:var(--soft,#666)}
+.ap3-d-noimg{display:inline-block;min-width:40px;text-align:center;color:var(--muted, #6d6d6d)}
 .ap3-d-ctx{min-width:0;overflow-wrap:anywhere;font-size:13px}
 .ap3-d-ctx mark{background:#ffe27a;border-radius:2px}
 :root[data-theme="dark"] .ap3-d-ctx mark{background:#6b5400;color:#fff}
@@ -97,7 +97,7 @@ button.ap3-chip{cursor:pointer}
 .ap3-tws{display:grid;gap:8px}
 .ap3-tw{display:grid;gap:3px;padding:8px;border:var(--line);min-width:0;overflow-wrap:anywhere}
 .ap3-tw.is-linked{border-color:var(--ap3-add)}
-.ap3-tw small{color:var(--soft,#666)}
+.ap3-tw small{color:var(--muted, #6d6d6d)}
 .ap3-side{margin-top:10px}
 .ap3-side[hidden]{display:none}
 .ap3-side-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}

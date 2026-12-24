@@ -255,6 +255,13 @@ Pas livrés (lien seulement) :
   Mention (sur la carte) : « Fond : IGN ADMIN EXPRESS (Licence Ouverte 2.0) ».
 
 
+8 bis. fr-outre-mer.json — Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, en grand
+-----------------------------------------------------------------------------------------
+  Carte à pastilles : l'outre-mer dessiné sous la carte de France, avec toutes ses îles (assets/js/heritage-diagram-pastilles.js).
+  Tiré de fr-communes.json.gz (point 5 : IGN Admin Express, INSEE COG 2025, Licence Ouverte) par scripts/build-geo-outre-mer.js :
+  communes réunies par département, trait simplifié (Visvalingam). Aucun tracé nouveau. Même source, même licence, même mention.
+
+
 9. communes-monde.json et les packs tw-communes_<pays>.json.gz — « Communes (villes) » des autres pays, téléchargées à la demande
 --------------------------------------------------------------------------------------------------------------------------------
   Pas livrés avec l'app : un pack par pays, fabriqué par .github/workflows/communes-monde.yml (scripts/communes-monde/sources.sh

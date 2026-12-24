@@ -189,7 +189,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const one = async id => p.evaluate(async i => { const h = document.createElement('div'); document.body.appendChild(h); await window.LCNDA_EXT.soldatsNoms.personInto(h, i); const x = h.textContent; h.remove(); return x; }, id);
             const a = await one(3); assert.match(a, /Son nom Trouvé est un de ceux que l’on donnait aux enfants trouvés\./); assert.match(a, /une piste, pas une preuve/);
             assert.match(await one(4), /Son prénom Floréal est un nom de mois du calendrier républicain/);
-            assert.match(await one(5), /Un personnage de Honoré de Balzac s’appelle Chabert : Hyacinthe Chabert, dans « Le Colonel Chabert » \(1829\)/);
+            assert.match(await one(5), /Un personnage d’Honoré de Balzac s’appelle Chabert : Hyacinthe Chabert, dans « Le Colonel Chabert » \(1829\)/);
         });
 
         await t('🔤 « ＋ Ajouter aux variantes » écrit la variante, « ↶ Annuler » la retire', async () => {

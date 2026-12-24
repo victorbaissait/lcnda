@@ -245,7 +245,8 @@ function txp3_twin_kind(array $a): string
 function txp3_twin_pair(string $a, string $b): ?array
 {
     $p = [$a, $b]; sort($p); $k = implode('|', $p);
-    return match ($k) { 'bans|mariage' => ['bans', 150], 'contrat|mariage' => ['contrat', 400], 'bapteme|naissance' => ['bapteme', 60], 'deces|sepulture' => ['inhumation', 15], default => null };
+    return match ($k) { 'bans|mariage' => ['bans', 150], 'bans|bans' => ['bans', 60], // les bans publiés dans deux paroisses
+         'contrat|mariage' => ['contrat', 400], 'bapteme|naissance' => ['bapteme', 60], 'deces|sepulture' => ['inhumation', 15], default => null };
 }
 
 /** GET twins {act_id} → {kind, linked: [{id, rel, title…}], items: [{id, title, kind, date_text, place, filename, rel, score, days, shared: [noms], linked}]} */
@@ -282,7 +283,12 @@ function txp3_twins(PDO $pdo, int $actId): array
             'rel' => $isLinked ? ($linked[$id] ?? ($pair[0] ?? 'autre')) : $pair[0], 'score' => $score, 'days' => $days, 'shared' => array_slice($full ?: $sur, 0, 5), 'linked' => $isLinked];
     }
     usort($items, static fn($x, $y) => [$y['linked'], $y['score']] <=> [$x['linked'], $x['score']]);
-    return ['kind' => $ka, 'items' => array_slice($items, 0, 8)];
+    // 🔗 les bans dans deux lieux : deux domiciles (Code civil de 1804, article 166), et un mariage à chercher ensuite
+    $lieux = []; $quand = ''; $marie = $ka === 'mariage'; $bans = $ka === 'bans' ? [$a] : [];
+    foreach ($items as $it) { $k = txp3_twin_kind($acts[$it['id']]); if ($k === 'bans') { $bans[] = $acts[$it['id']]; } $marie = $marie || $k === 'mariage'; }
+    foreach ($bans as $x) { $n = txi_norm((string) preg_replace('/\s*\(.*$/', '', (string) $x['place'])); if ($n !== '') { $lieux[$n] = trim((string) $x['place']); $quand = (string) $x['date_text'] ?: $quand; } }
+    $deux = count($lieux) > 1 ? ['lieux' => array_slice(array_values($lieux), 0, 4), 'date' => $quand, 'mariage' => $marie, 'noms' => array_slice($na['full'], 0, 2)] : null;
+    return ['kind' => $ka, 'items' => array_slice($items, 0, 8), 'deux' => $deux];
 }
 
 /** POST twin_link {act_id, other_id, rel, on} : le lien gardé dans l'AUTRE acte (l'acte ouvert le garde lui-même, data.twins) → {other_id, on, rel} */

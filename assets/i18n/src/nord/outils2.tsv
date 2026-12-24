@@ -277,7 +277,8 @@ La trace demande une matrice carrée. ¦ Stopa vyžaduje čtvercovou matici. ¦ 
 Matrice identité n × n ¦ Jednotková matice n × n ¦ Enhetsmatris n × n ¦ Identitetsmatrix n × n
 La taille va de 1 à {mat}. ¦ Velikost je od 1 do {mat}. ¦ Storleken går från 1 till {mat}. ¦ Størrelsen går fra 1 til {mat}.
 Rang d’une matrice ¦ Hodnost matice ¦ Rang för en matris ¦ Rang af en matrix
-Rang ¦ Hodnost ¦ Rang ¦ Rang
+Rang ¦ Pořadí ¦ Plats ¦ Plads
+maths|Rang ¦ Hodnost ¦ Rang ¦ Rang
 Résout A·X = B (matrice A, liste B) ¦ Řeší A·X = B (matice A, seznam B) ¦ Löser A·X = B (matris A, lista B) ¦ Løser A·X = B (matrix A, liste B)
 La matrice a {r} lignes et la liste {n} nombres : il en faut autant. ¦ Matice má {r} řádků a seznam {n} čísel: musí jich být stejně. ¦ Matrisen har {r} rader och listan {n} tal: det måste vara lika många. ¦ Matricen har {r} rækker og listen {n} tal: der skal være lige mange.
 Le système doit avoir autant d’équations que d’inconnues. ¦ Soustava musí mít stejně rovnic jako neznámých. ¦ Systemet måste ha lika många ekvationer som obekanta. ¦ Systemet skal have lige så mange ligninger som ubekendte.

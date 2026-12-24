@@ -80,7 +80,7 @@
 [data-dg-preview] svg [data-bl-k],.h-dg-svg svg [data-bl-k],.h-bl-host svg [data-bl-k]{cursor:pointer;outline:none}
 .h-bl-host svg [data-bl-k]:focus-visible,.h-bl-host svg .is-bl-on{filter:drop-shadow(0 0 2px var(--blue,#0066cc)) drop-shadow(0 0 1px var(--blue,#0066cc))}
 .h-bl{position:fixed;z-index:2147483000;display:grid;gap:7px;width:300px;max-width:calc(100vw - 16px);max-height:min(70vh,560px);overflow:auto;padding:10px 12px 12px;
-    border:2px solid var(--ink,#080808);border-radius:0;background:var(--bl-bg,var(--white,#fff));color:var(--bl-fg,var(--text,#1d1d1f));box-shadow:var(--shadow-small,4px 4px 0 rgba(5,93,255,.28));font-size:13px;line-height:1.35;text-align:left}
+    border:2px solid var(--ink,#080808);border-radius:0;background:var(--bl-bg,var(--white,#fff));color:var(--bl-fg,var(--ink,#1d1d1f));box-shadow:var(--shadow-small,4px 4px 0 rgba(5,93,255,.28));font-size:13px;line-height:1.35;text-align:left}
 .h-bl--s{width:240px;font-size:12px}.h-bl--l{width:380px;font-size:14px}
 .h-bl.is-right{top:72px;right:12px;left:auto;max-height:calc(100vh - 96px)}
 .h-bl.is-sheet{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:62vh;border-radius:0;border-width:2px 0 0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
@@ -92,6 +92,8 @@
 .h-bl-x{flex:0 0 auto}
 .h-bl-free,.h-bl-note,.h-bl-load,.h-bl-more{margin:0;overflow-wrap:anywhere}
 .h-bl-note{color:var(--muted,#6b7280)}
+.h-bl-facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;overflow-wrap:anywhere}
+.h-bl-facts dt{color:var(--muted,#6b7280)}.h-bl-facts dt:empty{display:none}.h-bl-facts dt:empty+dd{grid-column:1/-1}.h-bl-facts dd{margin:0;font-weight:700}
 .h-bl-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .h-bl-it{display:flex;align-items:center;gap:7px;width:100%;padding:4px 6px;border:0;border-radius:7px;background:none;color:inherit;font:inherit;text-align:left;min-width:0}
 button.h-bl-it{cursor:pointer}button.h-bl-it:hover,button.h-bl-it:focus-visible{background:var(--blue-soft,rgba(0,102,204,.1))}

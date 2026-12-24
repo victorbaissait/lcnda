@@ -253,7 +253,7 @@ Visiter la maison à hauteur d’yeux ¦ Apžiūrėti namą akių aukštyje ¦ A
 📏 Mesurer ¦ 📏 Matuoti ¦ 📏 Mērīt ¦ 📏 Mõõda
 Plan 2D ¦ 2D planas ¦ 2D plāns ¦ 2D-plaan
 Toit ¦ Stogas ¦ Jumts ¦ Katus
-Cotes ¦ Matmenys ¦ Izmēri ¦ Mõõtmed
+maison|Cotes ¦ Matmenys ¦ Izmēri ¦ Mõõtmed
 Mobilier ¦ Baldai ¦ Mēbeles ¦ Mööbel
 Propriétés de l’élément choisi ¦ Pasirinkto elemento savybės ¦ Atlasītā elementa īpašības ¦ Valitud elemendi omadused
 Mobilier : meubles, portes, fenêtres à poser ¦ Baldai: baldai, durys, langai, kuriuos galima padėti ¦ Mēbeles: mēbeles, durvis, logi novietošanai ¦ Mööbel: paigutatav mööbel, uksed, aknad
@@ -1202,7 +1202,7 @@ Image tournée ¦ Vaizdas pasuktas ¦ Attēls pagriezts ¦ Pilt pööratud
 Image réglée ¦ Vaizdas sureguliuotas ¦ Attēls pielāgots ¦ Pilt kohandatud
 Image recadrée ¦ Vaizdas apkarpytas ¦ Attēls apgriezts ¦ Pilt kärbitud
 Image zoomée ¦ Vaizdas priartintas ¦ Attēls pietuvināts ¦ Pilt suurendatud
-Cote ¦ Matmuo ¦ Izmērs ¦ Mõõt
+maison|Cote ¦ Matmuo ¦ Izmērs ¦ Mõõt
 Hauteur (cm) ¦ Aukštis (cm) ¦ Augstums (cm) ¦ Kõrgus (cm)
 Contenu ¦ Turinys ¦ Saturs ¦ Sisu
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Pasuka planą šiaurės atžvilgiu: 0° = plano viršus yra šiaurėje, 90° = plano viršus žiūri į rytus. Saulė ir šešėliai seka kartu. ¦ Pagriež plānu attiecībā pret ziemeļiem: 0° = plāna augša ir ziemeļos, 90° = plāna augša vērsta uz austrumiem. Saule un ēnas seko līdzi. ¦ Pöörab plaani põhja suhtes: 0° = plaani ülaserv on põhjas, 90° = plaani ülaserv vaatab itta. Päike ja varjud järgivad.

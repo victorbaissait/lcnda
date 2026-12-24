@@ -255,6 +255,9 @@ try {
     if (str_starts_with((string) $action, 'rgt_')) { require_once __DIR__ . '/lib/registre_entier.php'; rgt_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📚 Ranger ce qu’on a trouvé : tout un registre (relevé + photos → recueil)
     if (str_starts_with((string) $action, 'trv_')) { require_once __DIR__ . '/lib/trouvailles.php'; trv_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🧩 Ranger ce qu’on a trouvé : des trouvailles (une IA, un cousin)
     if (str_starts_with((string) $action, 'rla_')) { require_once __DIR__ . '/lib/regarde_la.php'; rla_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📚 Regarde là : les inventaires des archives, pour chaque acte qui manque
+    if (str_starts_with((string) $action, 'grf_')) { require_once __DIR__ . '/lib/greffes.php'; grf_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🌿 les greffes des archives : indices, « d’où vient la faute », ranger et reprendre
+    if (str_starts_with((string) $action, 'bur_')) { require_once __DIR__ . '/lib/bureaux.php'; bur_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🏛 quel bureau pour quelle commune
+    if (str_starts_with((string) $action, 'apa_')) { require_once __DIR__ . '/lib/archives_parlent.php'; apa_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🗃 Les archives qui parlent : une ligne d'archive recopiée, ce qu'elle prouve, où aller ensuite
     if (str_starts_with((string) $action, 'i36b_')) { require_once __DIR__ . '/lib/idees36_b.php'; i36b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 💡 36 idées, lot b : relecture à froid, pistes qui dorment, feuille de terrain, listes comparées, rappels décalés, signatures, coût d'un ancêtre, groupes d'étiquettes, mot pour l'autre ordinateur (lib/idees36_b.php)
     if (str_starts_with((string) $action, 'dplus_')) { require_once __DIR__ . '/lib/donnees_plus.php'; donnees_plus_api($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Données, en plus : notes, lieux à placer, versions, partages (lib/donnees_plus.php)
     etq_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); // 🏷 etq_types, etq_items, etq_get, etq_set (lib/etiquettes_partout.php)
@@ -1036,6 +1039,7 @@ try {
         'diagram_genea' => json_response(diagram_genea_data($pdo, $_GET)), // 📊 lib/diagram_genea.php
         'diagram_people' => json_response(diagram_people($pdo, array_map('intval', explode(',', (string) ($_GET['ids'] ?? ''))), $_GET)), // 🔒 vivants et fiches confidentielles ôtés et comptés (?vivants=1 / ?for=edit : propriétaire seulement, lib/diagrams.php)
         'diagram_bulle' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_bulle.php'; json_response(diagram_bulle($pdo, $_GET)); })(), // 💬 la bulle des diagrammes : les personnes derrière un chiffre (vivants et fiches confidentielles masqués)
+        'diagram_pastilles' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_pastilles.php'; try { json_response(diagram_pastilles($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🔵 carte à pastilles : « Partir des données »
         'diagram_numbers' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_chiffres.php'; json_response(diagram_numbers($pdo, $_GET)); })(), // 📊 diagrammes « Chiffres » (lib/diagram_chiffres.php)
         'diagram_more' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_more.php'; json_response(diagram_more_data($pdo, $_GET)); })(), // 📊 arbre en frise, crises, fratrie, pyramide, accordéon, cousinages, matrice, patronymes, accord (lib/diagram_more.php)
         'diagram_branches' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_branches.php'; json_response(diagram_branches_data($pdo, $_GET)); })(), // 🧠 carte mentale « Une personne et ses branches » : ses sources et documents par sorte (lib/diagram_branches.php)
@@ -1055,6 +1059,7 @@ try {
         'diagram_lot_a' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_lot_a.php'; json_response(diagram_lot_a_data($pdo, $_GET)); })(), // 📊 lot A : quartiers, variantes d'un nom, toute la famille, implexe, recensements, croisement des sources (lib/diagram_lot_a.php)
         'diagram_adn_numbers' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_adn_chiffres.php'; json_response(diagram_adn_numbers($pdo, $_GET)); })(), // 📊 diagrammes ADN et Chiffres (mobilité, mois, âges moyens) : lib/diagram_adn_chiffres.php
         'diagram_lot17' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_lot17.php'; json_response(diagram_lot17_data($pdo, $_GET)); })(), // 📊 lot 17 : vivants et fiches confidentielles, sources (UpSet), contradictions, visages, tailles des conscrits, successions (lib/diagram_lot17.php) ; lot 17 ter : dates, maisonnées, terres, dots, carrières, familles recomposées, météo des naissances (lib/diagram_lot17ter.php)
+        'diagram_haut_c' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_haut_c.php'; json_response(dhc_data($pdo, $_GET)); })(), // 🛰 vus d'en haut, lot c : villages, terres et cadastre de la famille
         'diagram_nouveaux2' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_nouveaux2.php'; json_response(diagram_nouveaux2_data($pdo, $_GET)); })(), // 📊 impasses, types de sources par génération, progression, correspondances ADN, infographie d'une vie (lib/diagram_nouveaux2.php)
         'diagram_tableau' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_tableau.php'; json_response(diagram_tableau_data($pdo, $_GET)); })(), // 📊 cercle en alvéoles, spirale au jour/à l'heure, classement strié, forme et chute, affiche de données (lib/diagram_tableau.php) — lecture seule
         'diagram_epoques' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_anime_temps.php'; json_response(diagram_epoques($pdo, $_GET)); })(), // 📅 diagrammes animés 1 à 10 : la base année par année, jamais un vivant ni une fiche confidentielle (lib/diagram_anime_temps.php)
@@ -1460,6 +1465,7 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-person-folders', // 📁 dossiers de personnes
+        'genealogie-fisc-cases', 'genealogie-fisc-neant', 'genealogie-bureaux', // 🗓 🪙 la mort vue par le fisc ; 🏛 quel bureau
         'genealogie-trouvailles', // 🧩 Des trouvailles : où ranger, ce qui est coché, la marque, la consigne (assets/js/heritage-trouvailles.js ; aucun nom de personne)
         'genealogie-donnees-ouvertes-plus', // 🧭 Données ouvertes en plus : sections montrées, langues des noms régionaux, rayons (assets/js/heritage-donnees-ouvertes-plus.js ; rien de confidentiel)
         'genealogie-bloc-parcelles', 'genealogie-parcelles-couleurs', // 🗺 Bloc des parcelles d’une fiche : cartes, fond, traits, textes pour toutes les fiches ; couleurs choisies à la main (heritage-cadastre-bloc.js)
@@ -1679,6 +1685,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-row-colors', 'genealogie-distance-unit', // 🎨 couleurs des lignes de la liste Personnes (app-couleurs-lignes.js) ; 📏 unité des distances, km, miles ou les deux (app-distances.js)
         'genealogie-pipette', 'genealogie-mes-couleurs', // 💧 le carré Pipette : taille de l’historique des couleurs (12, 24, 48), code copié, contraste, aperçu daltonien ; ⭐ Mes couleurs gardées et nommées (app-carre-pipette.js, app-ui.js)
         'genealogie-icone-app', // 🎨 couleurs de l’icône de l’app : fond, rectangles, trait (app-icone-app.js ; l’app de bureau la redessine, electron/app-icon.js)
+        'genealogie-archives-parlent', // 🗃 Les archives qui parlent : où les montrer, ce qui s’écrit seul, archives gardées, ordre et noms, modèles de ligne, délais et règles (app-archives-parlent.js)
         'genealogie-regarde-la', // 📚 Regarde là : où le montrer, combien de registres à la fois, distance, ordre, mots, couleur ; et les étapes faites, notes et choix du tuto (heritage-regarde-la.js)
     ];
 }
@@ -3242,6 +3249,7 @@ function person_detail(PDO $pdo, int $id): never
         'children' => $completion['_children'],
         'siblings' => $siblingRows,
         'variants' => $variantRows,
+        'archives' => apa_of_person($pdo, $id), // 🗃 ses archives qui parlent (lib/archives_parlent.php)
         'fisc' => fd_of_person($pdo, $id), // 🧾 ses lignes dans la table des décès du fisc (lib/fisc_deces.php)
         'labels' => labels_for_entity($pdo,'person',$id),
         'notes' => $notesRows,
@@ -7602,6 +7610,7 @@ function restore_last_delete(PDO $pdo,array $data): array
         'photo_inquiry_image'=>['photo_inquiry_images','photo_inquiry_clues'],
         // 📒 Albums photo (lib/albums.php) : un album entier, avec ses photos (les médias, eux, ne sont jamais touchés)
         'photo_album'=>['photo_albums','photo_album_items'],
+        'archive_reading'=>['archive_readings'], // 🗃 une lecture d'archive (lib/archives_parlent.php)
     ];
     if($id&&isset($kept[$type]))return undo_keep_restore($pdo,$type,$id,$kept[$type]);
     // une simple ligne, gardée entière dans le journal au moment de la suppression (rappel, ligne de budget, courrier)
@@ -12888,7 +12897,7 @@ function merge_people(PDO $pdo,array $data): array
     $pdo->prepare("INSERT INTO name_variants(person_id,type,first_name,middle_name,last_name,source_note,position) VALUES(?,'merged',?,?,?,'Nom conservé avant la fusion des deux fiches',(SELECT COALESCE(max(position),0)+1 FROM name_variants WHERE person_id=?))")->execute([$target,$b['first_name']??'',$b['middle_name']??'',$b['last_name']??'',$target]);
     // rien ne se perd : tous les liens d'abord, doublons compris (courriers, santé, trésors, biographie…) ; les catalogues d'art et les dossiers de succession ont leur propre reprise plus bas
     require_once APP_ROOT.'/lib/fusion_fiches.php';
-    require_once APP_ROOT.'/lib/ranger_dest.php';rgd_before_merge($pdo,$target,$source); // 📄 🧩 ce qui a été rangé depuis un document ou une trouvaille : « Retirer » marche encore après
+    require_once APP_ROOT.'/lib/ranger_dest.php';rgd_before_merge($pdo,$target,$source);require_once APP_ROOT.'/lib/archives_parlent.php';apa_before_merge($pdo,$target,$source); // 📄 🧩 ce qui a été rangé depuis un document ou une trouvaille : « Retirer » marche encore après
     $texts=ff_move_refs($pdo,'person',$target,$source,['items','item_people','succ_cases','succ_case_persons'])['texts'];
     merge_person_references($pdo,$target,$source);
     if(function_exists('succ_after_merge'))succ_after_merge($pdo,$target,$source); // ⚖️ les dossiers de succession des deux fiches (rattachements, journal des deux)

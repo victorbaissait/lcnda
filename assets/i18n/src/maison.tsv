@@ -260,7 +260,7 @@ Visiter la maison à hauteur d’yeux ¦ Visit the house at eye level ¦ Visitar
 📏 Mesurer ¦ 📏 Measure ¦ 📏 Medir ¦ 📏 Messen ¦ 📏 Misura ¦ 📏 Medir ¦ 📏 Zmierz ¦ 📏 Meten
 Plan 2D ¦ 2D plan ¦ Plano 2D ¦ 2D-Plan ¦ Pianta 2D ¦ Planta 2D ¦ Plan 2D ¦ 2D-plattegrond
 Toit ¦ Roof ¦ Tejado ¦ Dach ¦ Tetto ¦ Telhado ¦ Dach ¦ Dak
-Cotes ¦ Dimensions ¦ Cotas ¦ Maße ¦ Quote ¦ Cotas ¦ Wymiary ¦ Maten
+maison|Cotes ¦ Dimensions ¦ Cotas ¦ Maße ¦ Quote ¦ Cotas ¦ Wymiary ¦ Maten
 Mobilier ¦ Furniture ¦ Mobiliario ¦ Möbel ¦ Mobili ¦ Mobiliário ¦ Meble ¦ Meubels
 Propriétés de l’élément choisi ¦ Properties of the selected item ¦ Propiedades del elemento elegido ¦ Eigenschaften des gewählten Elements ¦ Proprietà dell’elemento scelto ¦ Propriedades do elemento escolhido ¦ Właściwości wybranego elementu ¦ Eigenschappen van het gekozen element
 Mobilier : meubles, portes, fenêtres à poser ¦ Furniture: pieces, doors, windows to place ¦ Mobiliario: muebles, puertas, ventanas para colocar ¦ Möbel: Möbelstücke, Türen, Fenster zum Aufstellen ¦ Mobili: arredi, porte, finestre da posare ¦ Mobiliário: móveis, portas, janelas para colocar ¦ Meble: meble, drzwi, okna do ustawienia ¦ Meubels: meubelstukken, deuren, ramen om te plaatsen
@@ -1228,7 +1228,7 @@ Image réglée ¦ Image adjusted ¦ Imagen ajustada ¦ Bild eingestellt ¦ Immag
 Image recadrée ¦ Image reframed ¦ Imagen reencuadrada ¦ Bildausschnitt geändert ¦ Immagine reinquadrata ¦ Imagem reenquadrada ¦ Obraz przekadrowany ¦ Afbeelding bijgesneden
 Image zoomée ¦ Image zoomed ¦ Imagen ampliada ¦ Bild gezoomt ¦ Immagine ingrandita ¦ Imagem ampliada ¦ Obraz powiększony ¦ Afbeelding ingezoomd
 # ── Divers ──
-Cote ¦ Dimension ¦ Cota ¦ Maß ¦ Quota ¦ Cota ¦ Wymiar ¦ Maat
+maison|Cote ¦ Dimension ¦ Cota ¦ Maß ¦ Quota ¦ Cota ¦ Wymiar ¦ Maat
 Hauteur (cm) ¦ Height (cm) ¦ Altura (cm) ¦ Höhe (cm) ¦ Altezza (cm) ¦ Altura (cm) ¦ Wysokość (cm) ¦ Hoogte (cm)
 Contenu ¦ Contents ¦ Contenido ¦ Inhalt ¦ Contenuto ¦ Conteúdo ¦ Zawartość ¦ Inhoud
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Rotates the plan relative to north: 0° = the top of the plan is north, 90° = the top faces east. The sun and shadows follow. ¦ Gira el plano respecto al norte: 0° = arriba es el norte, 90° = arriba mira al este. El sol y las sombras siguen. ¦ Dreht den Plan zur Nordrichtung: 0° = oben ist Norden, 90° = oben zeigt nach Osten. Sonne und Schatten folgen. ¦ Ruota la pianta rispetto al nord: 0° = l’alto è a nord, 90° = l’alto guarda a est. Il sole e le ombre seguono. ¦ Roda a planta em relação ao norte: 0° = o cimo está a norte, 90° = o cimo virado a leste. O sol e as sombras acompanham. ¦ Obraca plan względem północy: 0° = góra na północy, 90° = góra na wschód. Słońce i cienie podążają. ¦ Draait de plattegrond ten opzichte van het noorden: 0° = boven is noorden, 90° = boven kijkt naar het oosten. Zon en schaduwen volgen.

@@ -2,7 +2,7 @@ fr ¦ fi ¦ hu
 Image réglée ¦ Kuva säädetty ¦ Kép beállítva
 Image recadrée ¦ Kuva rajattu ¦ Kép körbevágva
 Image zoomée ¦ Kuva zoomattu ¦ Kép nagyítva
-Cote ¦ Mitta ¦ Méret
+maison|Cote ¦ Mitta ¦ Méret
 Hauteur (cm) ¦ Korkeus (cm) ¦ Magasság (cm)
 Contenu ¦ Sisältö ¦ Tartalom
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Kääntää pohjapiirrosta pohjoisen suhteen: 0° = piirroksen yläreuna on pohjoisessa, 90° = piirroksen yläreuna osoittaa itään. Aurinko ja varjot seuraavat. ¦ Elforgatja az alaprajzot északhoz képest: 0° = az alaprajz teteje északra néz, 90° = az alaprajz teteje keletre néz. A nap és az árnyékok követik.
@@ -1173,7 +1173,7 @@ Visiter la maison à hauteur d’yeux ¦ Kierrä talossa silmien korkeudella ¦ 
 📏 Mesurer ¦ 📏 Mittaa ¦ 📏 Mérés
 Plan 2D ¦ 2D-pohjapiirros ¦ 2D alaprajz
 Toit ¦ Katto ¦ Tető
-Cotes ¦ Mitat ¦ Méretek
+maison|Cotes ¦ Mitat ¦ Méretek
 Mobilier ¦ Huonekalut ¦ Bútorok
 Propriétés de l’élément choisi ¦ Valitun kohteen ominaisuudet ¦ A kiválasztott elem tulajdonságai
 Mobilier : meubles, portes, fenêtres à poser ¦ Huonekalut: sijoitettavat kalusteet, ovet, ikkunat ¦ Bútorok: elhelyezhető berendezések, ajtók, ablakok

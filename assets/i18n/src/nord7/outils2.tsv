@@ -276,7 +276,8 @@ La trace demande une matrice carrée. ¦ Sporið krefst ferningsfylkis.
 Matrice identité n × n ¦ Einingarfylki n × n
 La taille va de 1 à {mat}. ¦ Stærðin er frá 1 til {mat}.
 Rang d’une matrice ¦ Metorð fylkis
-Rang ¦ Metorð
+Rang ¦ Sæti
+maths|Rang ¦ Stétt
 Résout A·X = B (matrice A, liste B) ¦ Leysir A·X = B (fylki A, listi B)
 La matrice a {r} lignes et la liste {n} nombres : il en faut autant. ¦ Fylkið hefur {r} línur og listinn {n} tölur: fjöldinn þarf að vera sá sami.
 Le système doit avoir autant d’équations que d’inconnues. ¦ Jöfnuhneppið þarf að hafa jafn margar jöfnur og óþekktar stærðir.

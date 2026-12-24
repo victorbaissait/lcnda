@@ -44,6 +44,25 @@ const finish = () => { console.log(`\n${count} réussis, ${failed} en échec`); 
         assert.match(read('assets/js/heritage-more.js'), /Sur ce fond, cette couleur se lit mal/, 'entrée de la FAQ');
     });
 
+    /* un écran qui écrit « var(--fond-doux, #eef0f4) » sans que ce nom existe garde son secours clair en thème sombre : texte clair sur fond clair */
+    await t('thème sombre : chaque couleur demandée par un écran existe, ou son secours se lit aussi en sombre', () => {
+        const dir = path.join(root, 'assets/css'), css = fs.readdirSync(dir).filter(f => f.endsWith('.css') && !/^(apparence-traits|designs-gen)\.css$/.test(f)).map(f => [f, read('assets/css/' + f).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))]);
+        const js = fs.readdirSync(path.join(root, 'assets/js')).filter(f => f.endsWith('.js')).map(f => read('assets/js/' + f)).join('\n'), tout = css.map(x => x[1]).join('\n') + js;
+        const noms = new Set([...tout.matchAll(/(?<!var\(\s*)(--[a-zA-Z][\w-]*)\s*['"`]?\s*[:,]/g)].map(m => m[1]));
+        const lum = h => { const c = h.length === 4 ? h.slice(1).replace(/./g, x => x + x) : h.slice(1, 7), [r, g, b] = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
+        const rates = [];
+        css.forEach(([f, src]) => { for (const m of src.matchAll(/(?<![-\w])(background|background-color|color|fill)\s*:\s*var\((--[a-zA-Z][\w-]*)\s*,\s*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})\s*\)/g)) {
+            if (noms.has(m[2]) || /^--(person-badge|lc-|battue-|mt-i-|gender-|td-|apa-|cv-)/.test(m[2])) continue; // des couleurs que l'on choisit soi-même, par paires
+            const i = src.lastIndexOf('{', m.index), regle = src.slice(i + 1, src.indexOf('}', m.index)); if (/background(-color)?\s*:\s*var\([^)]*#/.test(regle) && /(?<![-\w])color\s*:\s*var\(--(?!ink|muted|white|paper)[^)]*#/.test(regle)) continue; // le fond et le texte vont ensemble : ils se lisent dans les deux thèmes
+            const l = lum(m[3]); if (m[1].startsWith('background') ? l > .55 : l < .12) rates.push(`${f}:${src.slice(0, m.index).split('\n').length} ${m[1]}: ${m[2]} (secours ${m[3]})`);
+        } });
+        assert.deepEqual(rates, [], 'à définir dans :root[data-theme="dark"] (app.css)');
+        // une couleur de FOND (gris foncé en sombre) prise pour écrire : invisible en sombre
+        const FOND = /(?<![-\w])color\s*:\s*var\(--(soft|soft-bg|grey-bg|grey-soft|blue-bg|blue-soft|green-bg|yel-bg|yellow-soft|soft-yellow|paper-soft|accent-soft|parch)\b/g;
+        const ecrits = [...css, ['assets/js', js]].flatMap(([f, src]) => [...src.matchAll(FOND)].map(m => `${f}:${src.slice(0, m.index).split('\n').length} ${m[0]}`));
+        assert.deepEqual(ecrits, [], 'un texte écrit avec une couleur de fond : prends var(--ink) ou var(--muted)');
+    });
+
     /* ═════ 2. le navigateur ═════ */
     let chromium = null;
     try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (__) { chromium = null; } }

@@ -255,14 +255,14 @@ echo json_encode(['m' => $m, 'pierre' => $pierre, 'liv' => $liv, 'a1' => $a1, 'a
         out.thumb = im ? await p.evaluate(u => fetch(u).then(r => ({ s: r.status, t: r.headers.get('content-type') })), im) : null;
         out.thumbNat = await p.evaluate(() => { const i = [...document.querySelectorAll('dialog.ap3-ddlg .ap3-d-img')][0]; return i ? new Promise(r => { if (i.complete) r(i.naturalWidth); else i.onload = () => r(i.naturalWidth); setTimeout(() => r(i.naturalWidth), 3000); }) : 0; });
         // un mot d'un autre acte corrigé (LACOM?E → LACOMBE) : la version d'avant gardée ; ↶ Annuler
-        await p.evaluate(() => { const r = [...document.querySelectorAll('dialog.ap3-ddlg .ap3-d-row')].find(x => /LACOM\?E/.test(x.textContent)); r.querySelector('[data-ap3-din]').value = 'LACOMBE'; r.querySelector('[data-ap3-dfix]').click(); }); await sleep(900);
+        await p.evaluate(() => { const r = [...document.querySelectorAll('dialog.ap3-ddlg .ap3-d-row')].find(x => /LACOM\?E/.test(x.textContent)); r.querySelector('[data-ap3-din]').value = 'LACOMBE'; r.querySelector('[data-ap3-dfix]').click(); }); await p.waitForFunction(() => [...document.querySelectorAll('dialog.ap3-ddlg .ap3-d-row.is-ok')].some(x => /LACOMBE/.test(x.textContent)), null, { timeout: 8000 }).catch(() => {}); await sleep(300);
         out.fixed = await p.evaluate(() => [...document.querySelectorAll('dialog.ap3-ddlg .ap3-d-row.is-ok')].map(r => r.textContent.replace(/\s+/g, ' ')));
         out.a2after = await api('act_transcription', { id: seed.a2 });
         out.a2versions = (await api('act_transcription_versions', { act_id: seed.a2 })).items.map(v => v.label);
         await undoLast(); await sleep(900);
         out.a2undo = (await api('act_transcription', { id: seed.a2 })).body;
         // dans l'acte ouvert : « Ma?aud » → « Mazaud » directement dans l'Atelier
-        await p.evaluate(() => { const r = [...document.querySelectorAll('dialog.ap3-ddlg .ap3-d-row')].find(x => /Ma\?aud/.test(x.textContent)); r.querySelector('[data-ap3-din]').value = 'Mazaud'; r.querySelector('[data-ap3-dfix]').click(); }); await sleep(900);
+        await p.evaluate(() => { const r = [...document.querySelectorAll('dialog.ap3-ddlg .ap3-d-row')].find(x => /Ma\?aud/.test(x.textContent)); r.querySelector('[data-ap3-din]').value = 'Mazaud'; r.querySelector('[data-ap3-dfix]').click(); }); await p.waitForFunction(d => document.querySelector(`${d} [data-tx-body]`).value.includes('signer Mazaud'), D, { timeout: 8000 }).catch(() => {}); await sleep(300);
         out.localFix = await p.evaluate(d => document.querySelector(`${d} [data-tx-body]`).value.includes('signer Mazaud'), D);
         await shot('douteux.png');
         await closeTop(); await sleep(300); await save();
@@ -280,7 +280,7 @@ echo json_encode(['m' => $m, 'pierre' => $pierre, 'liv' => $liv, 'a1' => $a1, 'a
         out.twins = await p.evaluate(() => [...document.querySelectorAll('dialog.ap3-twdlg .ap3-tw')].map(c => c.textContent.replace(/\s+/g, ' ').trim()));
         await p.evaluate(() => document.querySelector('dialog.ap3-twdlg [data-ap3-twside="0"]').click()); await sleep(700);
         out.side = await p.evaluate(() => ({ cols: document.querySelectorAll('dialog.ap3-twdlg .ap3-side-g section').length, marks: document.querySelectorAll('dialog.ap3-twdlg .ap3-side-g mark').length, imgs: document.querySelectorAll('dialog.ap3-twdlg .ap3-side-g img').length }));
-        await p.evaluate(() => document.querySelector('dialog.ap3-twdlg [data-ap3-twon="0"]').click()); await sleep(800);
+        await p.evaluate(() => document.querySelector('dialog.ap3-twdlg [data-ap3-twon="0"]').click()); await p.waitForFunction(d => !document.querySelector(`${d} [data-ap3-twins]`).hidden, D, { timeout: 8000 }).catch(() => {}); await sleep(200);
         out.twinChip = await p.evaluate(d => ({ hidden: document.querySelector(`${d} [data-ap3-twins]`).hidden, text: document.querySelector(`${d} [data-ap3-twins]`).textContent.replace(/\s+/g, ' ') }), D);
         out.other = (await api('act_transcription', { id: seed.a2 })).data.twins;
         await closeTop(); await sleep(200); await save();

@@ -124,6 +124,17 @@ p.fisc-pc { margin: 4px 0; }
 :root[data-theme="dark"] .enq-piece:hover { background: #5599ff; color: #0b1220; }
 :root[data-theme="dark"] .fisc-dlg .fisc-radio:has(input:checked) { border-color: #5599ff; box-shadow: 3px 3px 0 #5599ff; }
 
+/* 🗓 les cases d'après 1825 et 🪙 « néant » */
+.fisc-cases ul, .fisc-poor ul { margin: 6px 0; padding-left: 1.2em; }
+.fisc-cases li, .fisc-poor li { margin: 3px 0; overflow-wrap: anywhere; }
+.fisc-poor p { margin: 4px 0; }
+.fisc-order { display: grid; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.fisc-order li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line-color, #d6d6d6); }
+.fisc-order li > span { display: flex; gap: 6px; }
+.fisc-dlg .fisc-order input[type=number] { width: 4.5em; }
+.fisc-own { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.fisc-own > span { min-width: 0; overflow-wrap: anywhere; }
+
 @media (max-width: 860px) {
     .fisc-cols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .fisc-see { position: static; }

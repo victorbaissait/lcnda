@@ -253,7 +253,7 @@ Visiter la maison à hauteur d’yeux ¦ Vizito shtëpinë në lartësinë e syv
 📏 Mesurer ¦ 📏 Mat ¦ 📏 Kejjel
 Plan 2D ¦ Plani 2D ¦ Pjanta 2D
 Toit ¦ Çatia ¦ Saqaf
-Cotes ¦ Kuotat ¦ Kejl
+maison|Cotes ¦ Kuotat ¦ Kejl
 Mobilier ¦ Mobiliet ¦ Għamara
 Propriétés de l’élément choisi ¦ Vetitë e elementit të zgjedhur ¦ Il-karatteristiċi tal-element magħżul
 Mobilier : meubles, portes, fenêtres à poser ¦ Mobiliet: orendi, dyer, dritare për t’u vendosur ¦ Għamara: għamara, bibien, twieqi biex tqiegħed
@@ -1202,7 +1202,7 @@ Image tournée ¦ Imazhi u rrotullua ¦ Stampa mdawra
 Image réglée ¦ Imazhi u rregullua ¦ Stampa aġġustata
 Image recadrée ¦ Imazhi u rikornizua ¦ Stampa rranġata mill-ġdid
 Image zoomée ¦ Imazhi u zmadhua ¦ Stampa mkabbra
-Cote ¦ Kuota ¦ Kejl
+maison|Cote ¦ Kuota ¦ Kejl
 Hauteur (cm) ¦ Lartësia (cm) ¦ Għoli (cm)
 Contenu ¦ Përmbajtja ¦ Kontenut
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Rrotullon planin në raport me veriun: 0° = pjesa e sipërme e planit është në veri, 90° = pjesa e sipërme e planit shikon nga lindja. Dielli dhe hijet ndjekin. ¦ Iddawwar il-pjanta skont it-tramuntana: 0° = in-naħa ta’ fuq tal-pjanta hija lejn it-tramuntana, 90° = in-naħa ta’ fuq tħares lejn il-lvant. Ix-xemx u d-dellijiet isegwu.

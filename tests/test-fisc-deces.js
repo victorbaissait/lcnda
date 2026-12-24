@@ -33,6 +33,27 @@ const line = o => C.norm({st: 'neant', bureau: 'Villeneuve', cote: '3 Q 145', im
 
 (async () => {
     /* ═════════ 1. le cœur ═════════ */
+    await t('cœur : après 1825, chaque case ouvre sa piste ; « mort avant » proposé ; âge → naissance approchée', () => {
+        const who = {id: 9, first: 'Marie', last: 'VALOMBRE', n: 'Marie VALOMBRE', gender: 'female', dt: '4 mars 1831', dy: 1831, by: 0, sp: [{id: 8, n: 'Antoine DURAND', gender: 'male', dy: 0}], kids: [1, 2, 3, 4, 5].map(i => ({id: 20 + i, by: 1810, dy: 0}))};
+        const c = C.norm({st: 'neant', veuf: 'veuve de Durand Antoine', her: 'ses 3 enfants', test: 'testé le 2 juin 1829', scel: '6 mars', tut: 'Lacombe Jean', age: '58 ans', xv: [{n: 'Domestique', p: 'Le rôle du village', v: 'Anne'}]});
+        const l = C.cases(c, who, C.model(c, {}));
+        assert.deepStrictEqual(l.map(x => x.k), ['veuf', 'her', 'test', 'scel', 'tut', 'age', 'x']);
+        assert.strictEqual(l[0].t, 'Son mari est mort avant elle'); assert.strictEqual(l[0].evt.date, 'avant mars 1831'); assert.strictEqual(l[0].d, 'Antoine DURAND : décès avant mars 1831.'); assert.strictEqual(l[0].evt.person_id, 8);
+        assert.match(l[1].d, /en montre 5 : 2 décès à chercher avant 1831/); assert.match(l[4].d, /après 1810/); assert.strictEqual(l[5].evt.date, 'vers 1773');
+        assert.ok(C.opened(c, who).some(x => x.t.startsWith('Des scellés')), 'les cases deviennent des pistes');
+        assert.match(C.cases(c, {...who, sp: [{...who.sp[0], dy: 1829}]}, C.model(c, {}))[0].d, /décès en 1829 dans ta fiche/); assert.match(C.cases(c, {...who, sp: [{...who.sp[0], dy: 1840}]}, C.model(c, {}))[0].d, /L’une des deux se trompe/);
+        const m = C.model(c, {b: {_: {order: ['age', 'veuf'], off: ['her']}}}); assert.deepStrictEqual(C.cases(c, who, m).map(x => x.k).slice(0, 3), ['age', 'veuf', 'test']);
+        assert.deepStrictEqual(C.cases(C.norm({st: 'abs', veuf: 'veuve de X'}), who), []);
+    });
+    await t('cœur : « néant » ne veut pas dire pauvre : les indices, leur poids, la phrase prudente', () => {
+        const who = {...HIM, n: 'Pierre MAZAUD', sp: []}, base = {st: 'neant', bureau: 'Villeneuve', cert: '1824'};
+        const no = C.poor(C.norm(base), who, C.indSettings({})); assert.strictEqual(no.t, 'Rien ne dit le contraire'); assert.match(no.phrase, /aucun autre acte ne montre un bien/);
+        const oui = C.poor(C.norm({...base, ind: {don: '1819', test: '1'}}), who, C.indSettings({})); assert.strictEqual(oui.n, 2); assert.match(oui.t, /pas forcément « pauvre »/); assert.deepStrictEqual(oui.reopen, ['test']); assert.match(oui.list[0].d, /5 ans avant le décès/);
+        assert.match(oui.phrase, /les biens avaient été donnés en 1819, il y a un testament/);
+        assert.strictEqual(C.poor(C.norm({...base, ind: {don: '1819'}}), who, C.indSettings({poids: {don: 0}})).t, 'Rien ne dit le contraire');
+        assert.match(C.poor(C.norm({...base, ind: {u_a: '1'}}), who, C.indSettings({mot: 'sans bien ici', own: [{id: 'u_a', n: 'Une rente', w: 2}]})).t, /sans bien ici/);
+        assert.strictEqual(C.poor(C.norm({st: 'decl'}), who), null);
+    });
     await t('cœur : la référence suit les cases et l’époque (table des décès avant 1825, successions et absences ensuite)', () => {
         assert.strictEqual(C.ref(line(), HIM), 'Archives départementales, 3 Q 145, bureau de Villeneuve, table des décès, image 27');
         assert.match(C.ref(line({img: 'page 12', arch: 'Archives de Tulle'}), {...HIM, dy: 1861, dt: '4 janvier 1861'}), /^Archives de Tulle, 3 Q 145, bureau de Villeneuve, table des successions et absences, page 12$/);

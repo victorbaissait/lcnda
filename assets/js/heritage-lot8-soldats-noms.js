@@ -311,7 +311,7 @@
     const UI = () => root.LCNDA_UI || {};
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const esc = v => (A().escapeHtml ? A().escapeHtml(String(v ?? '')) : String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])));
-    const DATA_V = 1;
+    const DATA_V = 2;
     const KEY = 'genealogie-lot8-soldats-noms';
     const TAB = ['lot8_soldats_noms', '25l8', '🎖️ Soldats et noms'];
     const BLOCK = ['l8b_person', '🎖️ Régiment, nom, nationalité'];

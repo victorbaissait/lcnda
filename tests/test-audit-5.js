@@ -312,7 +312,7 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
   await step('« ↶ Annuler », ⌘Z, l’historique d’une fiche et les suppressions en nombre disent à l’écran ce qui n’est pas revenu', async () => {
     const js = f => fs.readFileSync(path.join(APP, 'assets/js', f), 'utf8'), app = js('app.js'), cut = (src, head, end = '\n    }\n') => { const a = src.indexOf(head); return a < 0 ? '' : src.slice(a, src.indexOf(end, a) + end.length); };
     const said = []; let answer = {};
-    const P = new Function('toast', 'api', 'i18n', 'plural', 'setModule', 'state', ['function undoToast(', 'function undoDelete(', 'function restoreLeftText(', 'async function undoLastChangeNow('].map(h => cut(app, h)).join('') + 'return { undoDelete, undoLastChangeNow };')(
+    const P = new Function('toast', 'api', 'i18n', 'plural', 'setModule', 'state', ['async function stayOnPage(', 'function undoToast(', 'function undoDelete(', 'function restoreLeftText(', 'async function undoLastChangeNow('].map(h => cut(app, h)).join('') + 'return { undoDelete, undoLastChangeNow };')(
       (m, k, o) => { said.push(m); return o; }, async a => a === 'undo_candidate' ? { available: true, mode: 'restore', id: 1, summary: 'Suppression de la photo' } : answer[a], (t, v = {}) => t.replace(/\{(\w+)\}/g, (_, k) => v[k]), (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`, () => {}, {});
     for (const [skipped, left] of [[0, ''], [1, '. 1 élément n’a pas pu être remis (un élément lié a été supprimé depuis).'], [2, '. 2 éléments n’ont pas pu être remis (un élément lié a été supprimé depuis).']]) {
       answer = { restore_last_delete: { ok: true, result: { skipped } }, undo_change: { ok: true, result: { undone: 'Suppression de la photo', result: { skipped } } } };

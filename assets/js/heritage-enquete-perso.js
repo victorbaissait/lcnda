@@ -130,7 +130,7 @@
     const WIDTHS = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['3', '1/4'], ['8', '2/3'], ['9', '3/4']]; // comme ailleurs (fiche, sections, livrets)
     const KINDS = {text: ['📝', 'Texte'], list: ['☑️', 'Liste à cocher'], budget: ['💶', 'Budget']};
     const X3 = () => ext.blocsCommuns; // 🧱 la bibliothèque commune des blocs riches (heritage-blocs-communs.js et …2.js, chargés avant ; aussi dans les Fiches) : tableau, frise, galerie, liens, fiche à champs, compteur, questions-réponses, bloc composé, carte, recherche enregistrée, extrait d’acte…
-    Object.assign(KINDS, X3()?.KINDS || {});
+    Object.assign(KINDS, X3()?.KINDS || {}); document.addEventListener('DOMContentLoaded', () => Object.assign(KINDS, X3()?.KINDS || {}), {once: true}); // une sorte ajoutée par un fichier chargé après celui-ci (🗃 app-archives-parlent.js)
     const isX3 = c => !!(c && X3()?.KINDS?.[c.kind]);
     const PRESETS = [['Préparer une rencontre', '🤝', 'list', 'meet'] /* 🗂 enquete-modeles : avec sa liste toute prête (heritage-blocs-communs7.js) */, ['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
     const BUTTONS = [['edit', '✎', 'Modifier'], ['export', '⤓', 'Exporter'], ['print', '🖨', 'Imprimer'], ['more', '⋯', 'Plus d’actions (⋯)'], ['star', '⭐', 'Raccourci (⭐)'], ['chrono', '⏱', 'Chronomètre']];
@@ -1798,9 +1798,9 @@
         + '.enq-tree-row{display:flex;gap:6pt;margin:3pt 0}.enq-tree-c{flex:1;border:1px solid #bbb;padding:3pt;font-size:9pt;display:grid}.enq-tree-c span{display:grid}.enq-kv dt{font-weight:bold;float:left;clear:left;width:28mm}.enq-kv dd{margin:0 0 3pt 30mm}'
         + '.enq-life,.enq-xlist,.enq-dl,.enq-letters,.enq-clist,.enq-time{margin:3pt 0 3pt 14pt;padding:0}.enq-life-gap{color:#a00}.enq-dl .is-late{color:#a00}.enq-postit{border:1px solid #bbb;background:#fff7b0;padding:6pt}'
         + '.enq-pc{border:1px solid #bbb;padding:4pt 6pt;margin:4pt 0}.enq-pc-cols{display:flex;gap:10pt}.enq-pc-col{flex:1}.enq-pc-col h4{margin:2pt 0}.enq-gal{display:flex;flex-wrap:wrap;gap:6pt}.enq-gal figure{margin:0;width:40mm;font-size:8pt}.enq-gal img{width:40mm;height:30mm;object-fit:cover}.enq-time-bar{display:none}.enq-map-legend{margin:0 0 0 14pt;padding:0}'
-        + (X3()?.reportCss || '');
+        + '';
 
-    ext.enqPerso = {prepare, paint, linkHtml, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, reportFor, pieceText, pieceBadge, statusWord, MORE, BUILTIN, flatOrder,
+    ext.enqPerso = {prepare, paint, linkHtml, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, get reportCss() { return reportCss + (X3()?.reportCss || ''); }, reportFor, pieceText, pieceBadge, statusWord, MORE, BUILTIN, flatOrder,
         modelTemplates, renameModel, deleteModel, models, eff, defaults, KEY, MKEY,
         /** 🧱 ce que les Fiches empruntent pour leurs blocs riches (heritage-fiches.js, hôte « fiche » de heritage-blocs-communs.js) */
         hostKit: () => ({linkHtml, cleanUrl, rich, dialog, pinsMap, get, post, toast, fail: (el, m) => (UI().fail && el ? UI().fail(el, m) : toast(m, 'error')),

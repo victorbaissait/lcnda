@@ -265,7 +265,14 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         const p2 = await page({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', isMobile: true, hasTouch: true }, '390 sombre');
         await t('390 px en sombre : la bulle est une feuille en bas de l’écran, rien ne déborde', async () => {
             await openSpec(p2, tileSpec); await p2.waitForSelector('.h-dg-dlg [data-cq3-tile="23"]');
-            const at = await center(p2, '.h-dg-dlg [data-cq3-tile="23"] rect'); await p2.mouse.click(at.x, at.y);
+            // au téléphone, l'éditeur finit de se ranger et un message (« Pense à une copie… ») peut passer sur la case : on touche quand la case est vraiment dessous
+            const TILE = '.h-dg-dlg [data-cq3-tile="23"]'; let at = null;
+            for (let i = 0; i < 40 && !at; i++) {
+                await p2.evaluate(() => document.querySelectorAll('.ui-toast [data-toast-x]').forEach(b => b.click()));
+                const q = await center(p2, `${TILE} rect`); await p2.waitForTimeout(150);
+                if (await p2.evaluate(({q, TILE}) => !!document.elementFromPoint(q.x, q.y)?.closest(TILE), {q, TILE})) at = q;
+            }
+            assert.ok(at, 'la case de la Creuse se touche au téléphone'); await p2.mouse.click(at.x, at.y);
             await p2.waitForSelector('.h-bl.is-sheet[data-bl-pop] [data-bl-list]');
             const r = await p2.$eval('.h-bl[data-bl-pop]', e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, bottom: b.bottom, h: innerHeight, w: innerWidth, sw: document.documentElement.scrollWidth, bg: getComputedStyle(e).backgroundColor }; });
             assert.ok(r.l >= -1 && r.r <= r.w + 1, JSON.stringify(r)); assert.ok(Math.abs(r.bottom - r.h) < 2, 'collée en bas'); assert.ok(r.sw <= r.w + 1, 'pas de défilement de côté');

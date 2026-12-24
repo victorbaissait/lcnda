@@ -1,7 +1,8 @@
 """🌦️ Dictons et ✝️ saints du jour — fabrique assets/data/l10-jours.json.gz depuis les 366 pages « jour » de Wikipédia en français
 (CC BY-SA 4.0, lues le 2026-11-25 par fetch_days.py) : parties « Dictons » et « Saints des Églises catholiques (et orthodoxes) ».
-Chaque jour garde le numéro de version de la page (lien permanent possible)."""
-import gzip, json, os, re, glob
+Chaque jour garde le numéro de version de la page (lien permanent possible).
+Avec --propre : relit le fichier déjà fait et n'y refait que le nettoyage des restes de code wiki (sans réseau)."""
+import gzip, json, os, re, glob, sys
 RAW = '/tmp/claude-0/-home-user-lcnda/ad8201b5-1353-5614-bebe-2d8bd96b57cd/scratchpad/l10/raw/days'
 
 def section(wt, title_re, level):
@@ -20,6 +21,39 @@ def clean(s):
     s = re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]*)\]\]', r'\1', s); s = re.sub(r'\[https?://\S+ ([^\]]*)\]', r'\1', s)
     s = re.sub(r"'{2,}", '', s)
     return re.sub(r'\s+', ' ', s).strip()
+
+# les noms que le code wiki coupait en deux : écrits à la main d'après la phrase de la page
+NOMS = {'Fête de l’invention des reliques de [[Étienne': 'Fête de l’invention des reliques de saint Étienne'}
+def reste(s):
+    """ce qui reste du code wiki quand un modèle ou une image était écrit sur plusieurs morceaux"""
+    s = re.sub(r'\[\[[^\[\]|]*\|((?:[^\[\]]|\[[^\[\]]*\])*)\]\]', r'\1', s)
+    s = re.sub(r'(?:\[\[[^\[\]]*\|)?vignette\|.*$', '', s); s = re.sub(r'\|date=[^}]*\}\}.*$', '', s); s = re.sub(r'\{\{.*$', '', s); s = s.replace('}}', '').replace('[[', '').replace(']]', '')
+    s = re.sub(r'\s*\(\s*†?\s*\)', '', s); s = re.sub(r'\s*\[\s*\]', '', s); s = re.sub(r'\b(\d+) pape\b', r'\1e pape', s)
+    return re.sub(r'\s+', ' ', re.sub(r'\s+([,.])', r'\1', s)).strip()
+def nom(s):
+    if s in NOMS: return NOMS[s]
+    m = re.match(r'^\{\{(lien|souverain2|noble)\|(.*)$', s, re.I)
+    if not m: return re.sub(r'\s*[\[(]$', '', reste(s))
+    if m[1].lower() != 'lien': return m[2].split('|')[0].strip()
+    v = dict(x.split('=', 1) for x in m[2].split('|') if '=' in x)
+    return (v.get('fr') or v.get('trad') or '').strip()
+def propre(days):
+    for d in days.values():
+        d['d'] = [[t, n if re.search(r'\w{3}', n) else ''] for t, n in ([reste(t), reste(n).lstrip(' ,;')] for t, n in d['d']) if not re.search(r'\b(?:à|de) la,', t)]  # « S'il gèle à la, … » : le nom du saint manque dans la page
+        out = []
+        for n, desc in d['s']:
+            coupe = n.startswith('{{'); n = nom(n); desc = reste(desc)
+            if n in ('', 'et', 'ou') or any(n == x[0] for x in out): continue
+            out.append([n, f'{n} {desc}' if coupe and desc and not desc.startswith(',') else n + desc if coupe else desc])
+        d['s'] = out
+    return days
+def ecrit(data):
+    with open(dst, 'wb') as f: f.write(gzip.compress(json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf-8'), 9, mtime=0))
+    days = data['days']; print(len(days), 'jours ;', sum(len(v['d']) for v in days.values()), 'dictons ;', sum(len(v['s']) for v in days.values()), 'saints ;', os.path.getsize(dst), 'octets')
+dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/data/l10-jours.json.gz')
+if '--propre' in sys.argv:
+    with gzip.open(dst, 'rt', encoding='utf-8') as f: data = json.load(f)
+    propre(data['days']); ecrit(data); sys.exit()
 
 days, saints = {}, []
 for f in sorted(glob.glob(RAW + '/*.json')):
@@ -53,6 +87,4 @@ for f in sorted(glob.glob(RAW + '/*.json')):
             sts.append([name, desc[:160]])
     days[md] = {'t': d['title'], 'rev': d['rev'], 'd': dic[:12], 's': sts[:40]}
 data = {'v': 1, 'built': '2026-11-25', 'licence': 'CC BY-SA 4.0', 'src': 'Wikipédia en français, pages des jours (parties « Dictons » et « Saints »)', 'days': days}
-dst = os.path.join(os.path.dirname(__file__), '../../assets/data/l10-jours.json.gz')
-with gzip.open(dst, 'wt', encoding='utf-8') as f: json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
-print(len(days), 'jours ;', sum(len(v['d']) for v in days.values()), 'dictons ;', sum(len(v['s']) for v in days.values()), 'saints ;', os.path.getsize(dst), 'octets')
+propre(days); ecrit(data)

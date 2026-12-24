@@ -366,6 +366,7 @@
         hide();
         const s = settings(), t = tipEl(m.host), my = ++tipSeq;
         const lines = [`<b>${esc(head(m.d))}</b>`]; const p = s.pct ? pctLine(m.d) : ''; if (p) lines.push(`<span>${esc(p)}</span>`);
+        (m.d.facts || []).slice(0, 4).forEach(f => lines.push(`<span>${esc(f.filter(Boolean).join(' : '))}</span>`)); // un plan vu d’en haut : ce que dit le tableau
         const ids = s.people ? (m.d.ids || []) : [];
         if (ids.length) lines.push('<span class="dts-tip-p" data-dts-people>…</span>');
         t.innerHTML = lines.join('');
@@ -428,7 +429,7 @@
                 if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
                 if (!el.hasAttribute('role')) el.setAttribute('role', el.matches('[data-dfa-pids], [data-dfa-pid]') ? 'button' : 'img');
                 const p = s.pct ? pctLine(m.d) : '';
-                el.setAttribute('aria-label', head(m.d) + (p ? ` — ${p}` : ''));
+                el.setAttribute('aria-label', head(m.d) + (p ? ` — ${p}` : '') + (m.d.facts || []).slice(0, 4).map(f => ', ' + f.filter(Boolean).join(' : ')).join(''));
             });
         });
     }
@@ -492,6 +493,10 @@ svg.querySelectorAll('[data-k]').forEach(function(el){if(el.getAttribute('data-k
             marks.push({el, d, key: parts.length > 1 ? parts[parts.length - 1] : parts[0]});
             t.remove(); // le survol de la page remplace l’info-bulle du navigateur
         });
+        // un plan vu d’en haut : les morceaux qui comptent quelque chose (jamais un nom ni une date qui ne sont que dans le tableau)
+        if (svg.getAttribute('data-plat') === '1' && B()?.planOf) { const vus = new Set();
+            svg.querySelectorAll('[data-pc][data-pn]').forEach(el => { const at = {dataset: {pn: el.getAttribute('data-pn') || '', pc: el.getAttribute('data-pc') || ''}}, d = n < 3000 && !marks.some(m => m.el === el || el.contains(m.el)) ? B().planOf(at, spec, svg) : null;
+                if (!d || !Number.isFinite(d.value) || vus.has(d.row)) return; vus.add(d.row); n++; marks.push({el, d: {title: d.title, valueText: nf(d.value, 2), pct: null}, key: ''}); }); }
         // 2. rien qui renvoie vers une personne, une adresse, un programme
         [svg, ...svg.querySelectorAll('*')].forEach(el => {
             const tag = el.tagName.toLowerCase();

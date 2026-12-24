@@ -484,6 +484,7 @@
             ro?null:{icon:'＋',label:i18n('Ajouter un média'),run:click('[data-archive-digest-media]')},
             {icon:'✍️',label:i18n('Transcrire'),run:click('[data-archive-digest-transcription]')},
             ro||row.record_type!=='succession'||!window.LCNDA_EXT?.fiscDeces?null:{icon:'🧾',label:i18n('En faire une pièce'),run:()=>window.LCNDA_EXT.fiscDeces.fromDigest(row)}, // heritage-blocs-fisc.js
+            ro||!window.LCNDA_EXT?.archivesParlent?null:{icon:'🗃',label:i18n('Ce que cette ligne prouve'),run:()=>window.LCNDA_EXT.archivesParlent.fromDigest(row)}, // app-archives-parlent.js
             ro?null:{icon:'🗑',label:i18n('Supprimer'),danger:true,run:()=>deleteArchiveDigest(Number(row.id))}].filter(Boolean);
     }
     function bindArchiveDigestUi(rows){
@@ -571,6 +572,7 @@
             const row=rows.find(item=>Number(item.id)===Number(article.dataset.archiveDigestId));if(!row||!UIx?.menuAt)return;
             const actions=$('.row-actions',article);
             if(actions&&row.record_type==='succession'&&!document.body.classList.contains('is-kiosk')&&window.LCNDA_EXT?.fiscDeces&&!actions.querySelector('[data-fd-digest]')){actions.insertAdjacentHTML('afterbegin',`<button class="button small secondary" type="button" data-fd-digest>🧾 ${escapeHtml(i18n('En faire une pièce'))}</button>`);actions.querySelector('[data-fd-digest]').addEventListener('click',()=>window.LCNDA_EXT.fiscDeces.fromDigest(row));}
+            if(actions&&!document.body.classList.contains('is-kiosk')&&window.LCNDA_EXT?.archivesParlent&&!actions.querySelector('[data-apa-digest]')){actions.insertAdjacentHTML('afterbegin',`<button class="button small secondary" type="button" data-apa-digest>🗃 ${escapeHtml(i18n('Ce que cette ligne prouve'))}</button>`);actions.querySelector('[data-apa-digest]').addEventListener('click',()=>window.LCNDA_EXT.archivesParlent.fromDigest(row));}
             if(actions&&!actions.querySelector('[data-archive-digest-more]'))actions.insertAdjacentHTML('beforeend',`<button class="icon-button" type="button" data-archive-digest-more title="${escapeHtml(i18n('Plus d’actions'))}" aria-label="${escapeHtml(i18n('Plus d’actions'))}">⋯</button>`);
             actions?.querySelector('[data-archive-digest-more]')?.addEventListener('click',event=>UIx.menuAt(event.currentTarget,archiveDigestMenuItems(row)));
             article.addEventListener('contextmenu',event=>{if(event.target.closest('a,input,textarea,select,.archive-digest-people,.archive-digest-pages-summary'))return;UIx.contextMenu?.(event,archiveDigestMenuItems(row));});

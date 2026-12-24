@@ -68,7 +68,7 @@
         if (typeof DecompressionStream === 'undefined') throw new Error(T('Ce navigateur ne sait pas ouvrir ce fichier.'));
         return JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     }
-    const load = name => (files[name] ||= readGz(`assets/data/l10-${name}.json.gz?v=1`).catch(e => { delete files[name]; throw e; }));
+    const load = name => (files[name] ||= readGz(`assets/data/l10-${name}.json.gz?v=${name === 'jours' ? 2 : 1}`).catch(e => { delete files[name]; throw e; }));
     const tryLoad = name => load(name).catch(() => null);
     let arPromise = null;
     const loadAR = () => (arPromise ||= (ext.droitPouvoir?.loadAR ? ext.droitPouvoir.loadAR() : readGz('assets/data/dp-ancien-regime.json.gz')).catch(e => { arPromise = null; throw e; }));

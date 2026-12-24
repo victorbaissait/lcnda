@@ -229,13 +229,15 @@
         if (o.legend !== 'none' && items.length) { // trois tailles de référence
             const vmax = Math.max(...vals), kf = items[0].r / Math.sqrt(items[0].v), nice = v => { const m = 10 ** Math.floor(Math.log10(v || 1)); return [1, 2, 5, 10].map(q => q * m).filter(x => x <= v).pop() || v; };
             const refs = [...new Set([nice(vmax / 3), nice(vmax / 12), nice(vmax / 40)])].filter(v => v > 0).slice(0, 3), hs = v => (square ? Math.sqrt(Math.PI) / 2 : 1) * kf * Math.sqrt(v);
-            const R0 = hs(refs[0]), by = h + fs * .8 + R0 * 2, cx = R0 + 4; let x = cx + R0 + fs;
+            const R0 = hs(refs[0]), by = h + fs * .8 + R0 * 2, cx = R0 + 4; let x = cx + R0 + fs, ly = -Infinity; // ly : un chiffre descend un peu quand le précédent est trop près (petit écran)
             refs.forEach(v => { const r = hs(v), t = `${fmt(v, 1)}${unit ? ' ' + (v < 2 ? unit.replace(/(\S)s\b/g, '$1') : unit) : ''}`, top = by - r * 2; // formes emboîtées, posées en bas
                 svg += square ? `<rect x="${r1(cx - r)}" y="${r1(top)}" width="${r1(r * 2)}" height="${r1(r * 2)}" fill="none" stroke="#55606e"/>` : `<circle cx="${r1(cx)}" cy="${r1(by - r)}" r="${r1(r)}" fill="none" stroke="#55606e"/>`;
-                svg += `<line x1="${r1(cx)}" x2="${r1(cx + R0 + 8)}" y1="${r1(top)}" y2="${r1(top)}" stroke="#55606e" stroke-dasharray="2 2" stroke-width=".8"/>` + T(cx + R0 + 11, top, t, {size: fs * .78}); });
+                ly = Math.max(top, ly + fs * .98);
+                svg += `<polyline points="${r1(cx)},${r1(top)} ${r1(cx + R0 + 2)},${r1(top)} ${r1(cx + R0 + 8)},${r1(ly)}" fill="none" stroke="#55606e" stroke-dasharray="2 2" stroke-width=".8"/>` + T(cx + R0 + 11, ly, t, {size: fs * .78}); });
+            let bas = Math.max(by, ly);
             x = cx + R0 + 14 + Math.max(...refs.map(v => textW(`${fmt(v, 1)}${unit ? ' ' + unit : ''}`, fs * .78))) + fs;
-            if (sc && !sc.classes) svg += T(x, by - R0, i18n('{name} : de {lo} (clair) à {hi} (foncé)', {name: series || i18n('Couleur'), lo: fmt(sc.lo, 1), hi: fmt(sc.hi, 1)}), {size: fs * .8, fill: '#555'});
-            H = by + fs * .6;
+            if (sc && !sc.classes) { const t = i18n('{name} : de {lo} (clair) à {hi} (foncé)', {name: series || i18n('Couleur'), lo: fmt(sc.lo, 1), hi: fmt(sc.hi, 1)}), cote = x + textW(t, fs * .8) <= w; if (!cote) bas += fs * 1.5; svg += T(cote ? x : 4, cote ? by - R0 : bas, t, {size: fs * .8, fill: '#555'}); }
+            H = bas + fs * .6;
         }
         if (missing.length && o.showMissing !== false) { svg += T(0, H + fs * .7, i18n('⚠ Pas trouvé sur ce fond : {list}', {list: missing.slice(0, 10).join(', ') + (missing.length > 10 ? '…' : '')}), {size: fs * .78, fill: '#a5552a'}); H += fs * 1.6; }
         if (!items.length) svg += T(w / 2, h / 2, 'Ajoute des zones et leurs chiffres (onglet Données ou « Depuis l’app »).', {anchor: 'middle', size: fs, fill: '#555', halo: '#ffffffcc'});

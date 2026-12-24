@@ -276,7 +276,8 @@ La trace demande une matrice carrée. ¦ Pėdsakui reikia kvadratinės matricos.
 Matrice identité n × n ¦ Vienetinė matrica n × n ¦ Vienības matrica n × n ¦ Ühikmaatriks n × n
 La taille va de 1 à {mat}. ¦ Dydis – nuo 1 iki {mat}. ¦ Izmērs ir no 1 līdz {mat}. ¦ Suurus on 1 kuni {mat}.
 Rang d’une matrice ¦ Matricos rangas ¦ Matricas rangs ¦ Maatriksi astak
-Rang ¦ Rangas ¦ Rangs ¦ Astak
+Rang ¦ Vieta ¦ Vieta ¦ Koht
+maths|Rang ¦ Rangas ¦ Rangs ¦ Astak
 Résout A·X = B (matrice A, liste B) ¦ Išsprendžia A·X = B (matrica A, sąrašas B) ¦ Atrisina A·X = B (matrica A, saraksts B) ¦ Lahendab A·X = B (maatriks A, loend B)
 La matrice a {r} lignes et la liste {n} nombres : il en faut autant. ¦ Matrica turi eilučių: {r}, o sąrašas – skaičių: {n}; jų turi būti tiek pat. ¦ Matricā ir rindas: {r}, bet sarakstā skaitļi: {n}; tiem jābūt vienādā skaitā. ¦ Maatriksis on ridu {r} ja loendis arve {n}: neid peab olema sama palju.
 Le système doit avoir autant d’équations que d’inconnues. ¦ Sistemoje turi būti tiek pat lygčių, kiek nežinomųjų. ¦ Sistēmā jābūt tikpat vienādojumiem, cik nezināmo. ¦ Süsteemis peab olema sama palju võrrandeid kui tundmatuid.

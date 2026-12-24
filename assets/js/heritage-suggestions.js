@@ -5,7 +5,7 @@
  */
 (() => {
     'use strict';
-    const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
+    const T = (t, v) => (globalThis.LCNDA_I18N ? globalThis.LCNDA_I18N.t(t, v) : String(t).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.dashboard = ext.dashboard || {};
@@ -15,15 +15,13 @@
 
     /** « Ton Sosa 18, Pierre Martin, n'a pas de décès : regarde les décès et sépultures de Lille entre 1820 et 1840. » */
     function sentence(it) {
-        const f = it.gender === 'female';
-        const when = it.from && it.to ? (it.from === it.to ? `en ${it.from}` : `entre ${it.from} et ${it.to}`) : it.from ? `après ${it.from}` : it.to ? `avant ${it.to}` : '';
-        const where = it.place ? ` ${deNom(it.place)}` : '';
-        const whereIn = it.place ? ` à ${it.place}` : '';
+        const quand = it.from && it.to ? (it.from === it.to ? T('en {y}', {y: it.from}) : T('entre {a} et {b}', {a: it.from, b: it.to})) : it.from ? T('après {y}', {y: it.from}) : it.to ? T('avant {y}', {y: it.to}) : '';
+        const place = it.place || '', dire = (avec, sans) => T(place ? avec : sans, {place, quand}).trim();
         switch (it.kind) {
-            case 'birth': return `n’a pas de naissance : cherche son baptême${whereIn} ${when}`.trim();
-            case 'marriage': return `n’a pas de mariage : regarde les mariages${where} ${when}`.trim();
-            case 'death': return `n’a pas de décès : regarde les décès et sépultures${where} ${when}`.trim();
-            default: return `ses parents sont inconnus : ${it.why}${whereIn ? ` (${it.place})` : ''}`;
+            case 'birth': return dire('n’a pas de naissance : cherche son baptême à {place} {quand}', 'n’a pas de naissance : cherche son baptême {quand}');
+            case 'marriage': return dire('n’a pas de mariage : regarde les mariages de {place} {quand}', 'n’a pas de mariage : regarde les mariages {quand}');
+            case 'death': return dire('n’a pas de décès : regarde les décès et sépultures de {place} {quand}', 'n’a pas de décès : regarde les décès et sépultures {quand}');
+            default: return place ? T('ses parents sont inconnus : {why} ({place})', {why: it.why, place}) : T('ses parents sont inconnus : {why}', {why: it.why});
         }
     }
     const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -31,10 +29,10 @@
         // 🗂 un cadre léger par personne (réglage genealogie-cadres) : ses trous dedans, la personne en tête
         if (window.LCNDA_UI?.framesOn?.()) return window.LCNDA_UI.personCardsHtml(window.LCNDA_UI.groupByPerson(items, it => it.person_id).map(g => { const it0 = g.items[0];
             return window.LCNDA_UI.personCardHtml({id: it0.person_id, name: it0.name, sub: `Sosa ${fmt(it0.sosa)} · génération ${it0.generation}`, cls: 'is-light', count: g.items.length > 1 ? String(g.items.length) : '',
-                body: `<ul class="h-sugg">${g.items.map(it => `<li><span class="h-sugg-icon" aria-hidden="true">${ICON[it.kind] || '🔎'}</span><div><p>${esc(cap(sentence(it)))}.</p>${it.kind !== 'parents' && it.why ? `<small class="muted">d’après : ${esc(it.why)}</small>` : ''}</div></li>`).join('')}</ul>`}); }).join(''));
+                body: `<ul class="h-sugg">${g.items.map(it => `<li><span class="h-sugg-icon" aria-hidden="true">${ICON[it.kind] || '🔎'}</span><div><p>${esc(cap(sentence(it)))}.</p>${it.kind !== 'parents' && it.why ? `<small class="muted">${esc(T('d’après : {why}', {why: it.why}))}</small>` : ''}</div></li>`).join('')}</ul>`}); }).join(''));
         return `<ul class="h-sugg">${items.map(it => `<li><span class="h-sugg-icon" aria-hidden="true">${ICON[it.kind] || '🔎'}</span><div>
-            <p>Ton <strong>Sosa ${fmt(it.sosa)}</strong>, <button type="button" class="table-link" data-h-person="${Number(it.person_id)}">${esc(it.name)}</button>, ${esc(sentence(it))}.</p>
-            <small class="muted">Génération ${it.generation}${it.kind !== 'parents' && it.why ? ' · d’après : ' + esc(it.why) : ''}</small></div></li>`).join('')}</ul>`;
+            <p>${T('Ton <strong>Sosa {n}</strong>, {qui}, {phrase}.', {n: fmt(it.sosa), qui: `<button type="button" class="table-link" data-h-person="${Number(it.person_id)}">${esc(it.name)}</button>`, phrase: esc(sentence(it))})}</p>
+            <small class="muted">${esc(T('Génération {n}', {n: it.generation}))}${it.kind !== 'parents' && it.why ? ' · ' + esc(T('d’après : {why}', {why: it.why})) : ''}</small></div></li>`).join('')}</ul>`;
     }
     ext.dashboard.research_suggestions = {
         load: () => A().api('research_suggestions', {limit: 200}),

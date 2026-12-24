@@ -267,6 +267,14 @@ function diagram_lot17_data(PDO $pdo, array $q): array
         require_once __DIR__ . '/diagram_etonnants-e.php';
         return diagram_etonnants_e_data($pdo, $what, $q);
     }
+    if (str_starts_with($what, 'hb')) { // 🛰 vus d'en haut, lot b : lieux et dates, population des communes (lib/diagram_haut_b.php)
+        require_once __DIR__ . '/diagram_haut_b.php';
+        return diagram_haut_b_data($pdo, $what, $q);
+    }
+    if (str_starts_with($what, 'vhf')) { // 🛰 vus d'en haut, lot f : pas, place, port, partage, échangeur, fouilles (lib/diagram_haut_f.php)
+        require_once __DIR__ . '/diagram_haut_f.php';
+        return diagram_haut_f_data($pdo, $what, $q);
+    }
     if (!in_array($what, DL17_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
     $mask = ($q['share'] ?? '') === '1' || dl17_kiosk();

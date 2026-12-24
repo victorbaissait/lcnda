@@ -254,7 +254,7 @@ Visiter la maison à hauteur d’yeux ¦ Prohlédnout si dům ve výšce očí �
 📏 Mesurer ¦ 📏 Měřit ¦ 📏 Mät ¦ 📏 Mål
 Plan 2D ¦ 2D plán ¦ 2D-plan ¦ 2D-plan
 Toit ¦ Střecha ¦ Tak ¦ Tag
-Cotes ¦ Kóty ¦ Mått ¦ Mål
+maison|Cotes ¦ Kóty ¦ Mått ¦ Mål
 Mobilier ¦ Nábytek ¦ Möbler ¦ Møbler
 Propriétés de l’élément choisi ¦ Vlastnosti vybraného prvku ¦ Egenskaper för det valda objektet ¦ Egenskaber for det valgte element
 Mobilier : meubles, portes, fenêtres à poser ¦ Nábytek: kusy nábytku, dveře, okna k umístění ¦ Möbler: möbler, dörrar, fönster att placera ¦ Møbler: møbler, døre, vinduer at placere
@@ -1203,7 +1203,7 @@ Image tournée ¦ Obrázek otočen ¦ Bilden roterad ¦ Billedet roteret
 Image réglée ¦ Obrázek nastaven ¦ Bilden justerad ¦ Billedet justeret
 Image recadrée ¦ Obrázek oříznut ¦ Bilden beskuren ¦ Billedet beskåret
 Image zoomée ¦ Obrázek přiblížen ¦ Bilden zoomad ¦ Billedet zoomet
-Cote ¦ Kóta ¦ Mått ¦ Mål
+maison|Cote ¦ Kóta ¦ Mått ¦ Mål
 Hauteur (cm) ¦ Výška (cm) ¦ Höjd (cm) ¦ Højde (cm)
 Contenu ¦ Obsah ¦ Innehåll ¦ Indhold
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Otočí plán vůči severu: 0° = horní okraj plánu je na severu, 90° = horní okraj plánu míří na východ. Slunce a stíny se přizpůsobí. ¦ Vrider planen i förhållande till norr: 0° = planens överkant är mot norr, 90° = planens överkant vetter mot öster. Solen och skuggorna följer. ¦ Drejer planen i forhold til nord: 0° = planens overkant er mod nord, 90° = planens overkant vender mod øst. Solen og skyggerne følger med.

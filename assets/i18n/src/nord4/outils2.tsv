@@ -682,7 +682,8 @@ La trace demande une matrice carrée. ¦ Jälki vaatii neliömatriisin. ¦ A nyo
 Matrice identité n × n ¦ Yksikkömatriisi n × n ¦ n × n-es egységmátrix
 La taille va de 1 à {mat}. ¦ Koko on välillä 1–{mat}. ¦ A méret 1 és {mat} között lehet.
 Rang d’une matrice ¦ Matriisin aste ¦ Mátrix rangja
-Rang ¦ Aste ¦ Rang
+Rang ¦ Sija ¦ Helyezés
+maths|Rang ¦ Aste ¦ Rang
 Résout A·X = B (matrice A, liste B) ¦ Ratkaisee A·X = B (matriisi A, luettelo B) ¦ Megoldja: A·X = B (A mátrix, B lista)
 La matrice a {r} lignes et la liste {n} nombres : il en faut autant. ¦ Matriisissa on {r} riviä ja luettelossa {n} lukua: niitä tarvitaan yhtä monta. ¦ A mátrixnak {r} sora van, a listának {n} száma: ugyanannyi kell.
 Le système doit avoir autant d’équations que d’inconnues. ¦ Yhtälöryhmässä on oltava yhtä monta yhtälöä kuin tuntematonta. ¦ Az egyenletrendszerben annyi egyenlet kell, ahány ismeretlen.

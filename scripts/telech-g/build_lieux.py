@@ -80,7 +80,7 @@ def build(key):
     if not out:
         raise SystemExit(f'{key} : rien de Wikidata — rien n’est écrit')
     meta = {'source': f'Wikidata ({title})', 'licence': 'CC0 1.0', 'licence_url': 'https://creativecommons.org/publicdomain/zero/1.0/deed.fr', 'url': url,
-            'built': wm.today(), 'what': f'{title} connus de Wikidata, avec leur position et leurs dates', 'kinds': [k for k, _ in kinds],
+            'built': wm.today(), 'what': f"{title} {'connues' if title.startswith(('Poudrières', 'Fontaines')) else 'connus'} de Wikidata, avec leur position et leurs dates", 'kinds': [k for k, _ in kinds],
             'fields': FIELDS, 'rows': [[r[k] for k in FIELDS] for r in out]}
     size = wm.write_gz(OUT, name, meta)
     print(f'{name} : {len(out)} lieux ' + ', '.join(f'{k} {sum(1 for r in out if r["k"] == k)}' for k, _ in kinds) + f', {size} octets')

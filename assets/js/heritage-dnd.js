@@ -203,10 +203,14 @@
 
     /* ⠿ une poignée tenue (glisser-déposer du navigateur) : les messages en bas à gauche ne cachent plus l'endroit où l'on dépose.
      * Sans cela, une ligne sous la pile des messages (ex. renommer trois pages de suite) ne recevait pas le glisser : rien n'était rangé. */
-    let held = false, dragging = false;
-    const hold = on => { held = on; document.documentElement.classList.toggle('lc-grip-held', on); };
-    document.addEventListener('pointerdown', e => { if (e.button === 0 && e.target.closest?.(`[draggable="true"], ${GRIPS}`)) hold(true); }, true);
-    document.addEventListener('dragstart', () => { dragging = true; }, true);
-    ['pointerup', 'dragend', 'drop'].forEach(ev => document.addEventListener(ev, () => { dragging = false; if (held) hold(false); }, true));
-    document.addEventListener('pointercancel', () => setTimeout(() => { if (held && !dragging) hold(false); }, 0), true); // un glisser qui commence annule aussi le pointeur : on garde
+    let armed = false, held = false, dragging = false;
+    // (au premier mouvement seulement, et une classe sur la pile des messages : posée sur <html> dès l'appui, elle faisait recalculer les
+    // styles de toute la page deux fois à chaque clic sur une ligne qui peut se glisser — les personnes de la colonne, par exemple)
+    const hold = on => { held = on; document.getElementById('toast-region')?.classList.toggle('is-under-drag', on); };
+    const move = e => { if (armed && !held && e.buttons) hold(true); };
+    document.addEventListener('pointerdown', e => { armed = e.button === 0 && !!e.target.closest?.(`[draggable="true"], ${GRIPS}`); if (armed) document.addEventListener('pointermove', move, {capture: true, passive: true}); }, true);
+    document.addEventListener('dragstart', () => { dragging = true; if (armed && !held) hold(true); }, true);
+    const done = () => { dragging = false; armed = false; document.removeEventListener('pointermove', move, {capture: true}); if (held) hold(false); };
+    ['pointerup', 'dragend', 'drop'].forEach(ev => document.addEventListener(ev, done, true));
+    document.addEventListener('pointercancel', () => setTimeout(() => { if (!dragging) done(); }, 0), true); // un glisser qui commence annule aussi le pointeur : on garde
 })();

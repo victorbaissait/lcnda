@@ -548,7 +548,7 @@
             : `${window.LCNDA_APP.empty(T('Aucune référence n’a de dépôt (champ « Dépôt, institution ») : rien à préparer.'))}`;
         dialog({eyebrow: T('ATELIER'), title: `🏛 ${T('Préparer une visite aux archives')}`, wide: true, submitLabel: 'Fermer', onSubmit: () => true,
             body: `<p class="muted">${esc(T('Les références rangées par dépôt, avec leurs cotes et ce qu’il faut y chercher (le début des notes). Coche ce que tu as vu : c’est gardé sur cet ordinateur.'))}</p>
-                <p><button type="button" class="button small secondary" data-atp-vprint>🖨 ${esc(T('Imprimer'))}</button></p><div class="h-atp-visits">${html()}</div>`,
+                <p><button type="button" class="button small secondary" data-atp-vprint>🖨 ${esc(T('Imprimer'))}</button> <button type="button" class="button small secondary" data-bur-go="">🏛 ${esc(T('Tes ancêtres, bureau par bureau'))}</button></p><div class="h-atp-visits">${html()}</div>`,
             onOpen: dl => {
                 dl.addEventListener('change', e => { const c = e.target.closest('[data-atp-seen]'); if (!c) return; const s = cfgPart('visit'); if (c.checked) s[c.dataset.atpSeen] = 1; else delete s[c.dataset.atpSeen]; setCfgPart('visit', s); c.closest('li').classList.toggle('is-seen', c.checked); });
                 dl.querySelector('[data-atp-vprint]').addEventListener('click', () => {

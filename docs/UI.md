@@ -1823,3 +1823,27 @@ Listes › Recherche et organisation. Maquette validée : docs/design/ranger-ce-
 Toutes les feuilles de style sont chargées ensemble : deux modules qui se servent du même nom de classe s’abîment l’un l’autre (l’échiquier s’est retrouvé sur une
 seule colonne à cause d’un autre jeu). Un nouveau module prend un préfixe que personne n’a (`grep -rhoE "\.monpref-" assets/css | head`), et ne redéfinit jamais la
 classe d’un autre sans le dire dans un commentaire.
+
+## 🔵 Carte à pastilles (app-pastilles-core.js, heritage-diagram-pastilles*.js, lib/diagram_pastilles.php)
+
+- Une sorte de diagramme (`pastilles`), chargée à la demande : des ronds rangés dans chaque zone, une couleur par catégorie. Les fonds, le cadrage et les
+  projections sont ceux de la carte colorée (`ext.diagramCartes`) : un fond ajouté là existe donc aussi ici.
+- Le calcul des places est dans `LCNDA_PASTILLES` (sans navigateur) : un rond ne se pose jamais dans le trou d’une zone ni hors du cadre.
+- Les territoires d’outre-mer sont dessinés avec leurs vraies côtes (`fr-outre-mer.json`, Natural Earth, domaine public), dans leurs vignettes.
+- Les exemples d’élections n’ont que des listes inventées, et c’est écrit dessus. Les vraies viennent de l’utilisateur, ou du pack des élections de l’app.
+
+## 🗃 Les archives qui parlent (app-archives-*.js, heritage-archives-parlent*.js, lib/archives_parlent.php, archives-parlent.css)
+
+- Une ligne d’archive recopiée → ce qu’elle prouve, ce qu’elle ferme, où aller ensuite. Chaque phrase porte son degré : ✓ sûr, ≈ probable, 🔍 à chercher, ⚠ à vérifier.
+- Une lecture = une définition ajoutée au registre `LCNDA_ARCHIVES_PARLENT` ; `node tests/archives-essai.js <clé>` la contrôle et l’essaie sans navigateur.
+- Une source qui n’a pas pu être lue en entier porte `sur: false` et s’affiche « ? à vérifier ».
+- Rien n’est ajouté à une fiche sans un clic. Un invité ne voit pas les conclusions d’une lecture sur une personne masquée (`apa_resume_public`).
+- Les courriers partent dans des services français : ils restent en français (`K.courrier`), et la fenêtre le dit quand l’app est dans une autre langue.
+- Autour : « D’où vient la faute ? » et la mention en marge (heritage-greffes.js), « Quel bureau pour quelle commune ? » (heritage-bureaux.js).
+
+## 🛰 Diagrammes « vus d’en haut » : des plans à plat (app-vue-haut-plan.js, heritage-diagram-haut-*.js)
+
+- Un plan posé sur la page comme un plateau de jeu : traits noirs, une seule ombre bleue décalée, aplats. Jamais de dégradé, de reflet, de matière imitée ni de paysage peint.
+- On dessine avec `P.scene(spec, W, fs)` puis `P.rendu(…)` ; tout ce qui se voit est un morceau nommé (`pc(clé, nom, svg)`), pour que « 🎨 Refaire le dessin » marche partout.
+- Les couleurs passent par la scène (`S.ink`, `S.blue`…) ou `P.fixe(c)` : c’est ce qui permet le thème sombre et le style « plan ».
+- `tests/lib/diagrammes-haut.js` joue les règles communes (rien hors du cadre, étiquettes lisibles, 250 Ko et 150 ms au plus, morceaux nommés) sur chaque sorte.

@@ -253,7 +253,7 @@ Visiter la maison à hauteur d’yeux ¦ D’Haus an Aenhéicht besichen
 📏 Mesurer ¦ 📏 Moossen
 Plan 2D ¦ 2D-Plang
 Toit ¦ Daach
-Cotes ¦ Moossen
+maison|Cotes ¦ Moossen
 Mobilier ¦ Miwwelen
 Propriétés de l’élément choisi ¦ Eegeschafte vum gewielten Element
 Mobilier : meubles, portes, fenêtres à poser ¦ Miwwelen: Miwwelstécker, Dieren, Fënsteren fir ze setzen
@@ -1202,7 +1202,7 @@ Image tournée ¦ Bild gedréint
 Image réglée ¦ Bild ugepasst
 Image recadrée ¦ Bild nei ausgeschnidden
 Image zoomée ¦ Bild gezoomt
-Cote ¦ Mooss
+maison|Cote ¦ Mooss
 Hauteur (cm) ¦ Héicht (cm)
 Contenu ¦ Inhalt
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Dréit de Plang par rapport zum Norden: 0° = uewen um Plang ass Norden, 90° = uewen um Plang kuckt no Osten. D’Sonn an d’Schiete ginn nach.

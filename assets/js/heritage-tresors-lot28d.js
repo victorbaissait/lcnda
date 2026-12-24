@@ -321,7 +321,7 @@
         Object.entries(J.days).forEach(([k, v]) => { if (Number(k.slice(0, 2)) !== m) return; (v.d || []).forEach(([t]) => { if (!t || RELIG.test(t) || t.length > 120) return; all.push({text: t, day: v.t, url: `https://fr.wikipedia.org/wiki/${encodeURIComponent(String(v.t).replace(/ /g, '_'))}#Dictons`, score: words.filter(re => re.test(t)).length}); }); });
         if (!all.length) return null; const best = Math.max(...all.map(a => a.score)), top = all.filter(a => a.score === best); return top[(seed * 7 + m) % top.length]; };
     Z.almanac = async (T, tr, y, placeId) => {
-        const [J, FO, C] = await Promise.all([Z.data('l10-jours.json.gz?v=1'), Z.data('l8c-foires.json.gz?v=1'), ext.terreQuotidien?.load ? ext.terreQuotidien.load('climat').catch(() => null) : null]);
+        const [J, FO, C] = await Promise.all([Z.data('l10-jours.json.gz?v=2'), Z.data('l8c-foires.json.gz?v=1'), ext.terreQuotidien?.load ? ext.terreQuotidien.load('climat').catch(() => null) : null]);
         const pl = placeId ? tr.places[placeId] : null, occs = tr.people.filter(H().safe).map(p => p.occ || '').filter(Boolean);
         const clim = C && ext.terreQuotidien?.climateYear ? ext.terreQuotidien.climateYear(C, 'FR', y) : null;
         const AF = window.LCNDA_AUTREFOIS, bread = AF?.BREAD && y >= 1600 && y <= 2025 ? (() => { const B = AF.BREAD; let v = B[0][1]; for (let k = 1; k < B.length; k++) { if (y <= B[k][0]) { const [a, va] = B[k - 1], [b, vb] = B[k]; v = va + (vb - va) * (y - a) / (b - a); break; } v = B[k][1]; } return AF.worth?.({ok: true, kind: 'plain', value: v}, y); })() : null;

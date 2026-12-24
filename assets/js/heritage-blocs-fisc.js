@@ -28,12 +28,12 @@
 
     /* ═════════════════════ LE CŒUR : ce que la ligne dit, ce qu'elle ferme, ce qu'elle ouvre ═════════════════════ */
     const COLOR = '#055dff', CLOSE = ['succ', 'inv', 'test'], SHOW = ['img', 'ref', 'txt', 'nom', 'pis', 'sauf'];
-    const TEXTS = ['arch', 'tab', 'bureau', 'cote', 'img', 'yrs', 'lu', 'cert', 'par', 'ddecl', 'num', 'val', 'mot', 'acte', 'liste', 'index', 'ptitre', 'dit', 'concl'];
+    const TEXTS = ['arch', 'tab', 'bureau', 'cote', 'img', 'yrs', 'lu', 'cert', 'par', 'ddecl', 'num', 'val', 'mot', 'veuf', 'her', 'test', 'scel', 'tut', 'age', 'acte', 'liste', 'index', 'ptitre', 'dit', 'concl'];
     const all = (keys, v) => Object.fromEntries(keys.map(k => [k, v]));
     /** un bloc neuf : rien n'est dit, rien n'est fermé */
-    const blank = () => ({st: '', ...all(TEXTS, ''), p: {id: 0, n: ''}, mid: 0, f: '', iw: 0, ih: 0, crop: null, ou: 'enq', coul: '', fer: 'seul', typ: 'lecture', show: all(SHOW, true), cl: all(CLOSE, true), re: {}, vid: 0, nid: 0, dig: 0, bin: false});
+    const blank = () => ({st: '', ...all(TEXTS, ''), p: {id: 0, n: ''}, mid: 0, f: '', iw: 0, ih: 0, crop: null, ou: 'enq', coul: '', fer: 'seul', typ: 'lecture', show: all(SHOW, true), cl: all(CLOSE, true), re: {}, vid: 0, nid: 0, dig: 0, bin: false, xv: [], ind: {}});
     /** le bloc tel que l'app s'en sert (PHP rend un objet vide en []) */
-    const norm = c => { const b = blank(), x = obj(c); return {...b, ...x, show: {...b.show, ...obj(x.show)}, cl: {...b.cl, ...obj(x.cl)}, re: {...obj(x.re)}, p: {...b.p, ...obj(x.p)}}; };
+    const norm = c => { const b = blank(), x = obj(c); return {...b, ...x, show: {...b.show, ...obj(x.show)}, cl: {...b.cl, ...obj(x.cl)}, re: {...obj(x.re)}, xv: arr(x.xv), ind: {...obj(x.ind)}, p: {...b.p, ...obj(x.p)}}; };
 
     /* les noms : ce qui est écrit comparé au nom de la fiche */
     const plat = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^\p{L}\p{N}]+/gu, '');
@@ -100,6 +100,7 @@
         if (c.st === 'decl') return c.num ? T('Il y a bien une succession. Le registre des déclarations, au n° {num}, donne les héritiers et les biens.', {num: c.num}) : T('Il y a bien une succession. Le registre des déclarations donne les héritiers et les biens.');
         if (c.st === 'abs') return say(who, T('Ce n’est pas la preuve qu’il ne laissait rien : il faut chercher ailleurs.'), T('Ce n’est pas la preuve qu’elle ne laissait rien : il faut chercher ailleurs.'), T('Ce n’est pas la preuve qu’il n’y avait rien : il faut chercher ailleurs.'));
         if (c.st !== 'neant') return '';
+        const pv = poor(c, who); if (pv?.score > 0) return pv.phrase;
         return `${say(who, T('Il ne laissait rien à déclarer dans ce bureau.'), T('Elle ne laissait rien à déclarer dans ce bureau.'), T('Il n’y avait rien à déclarer dans ce bureau.'))} ${closed(c).length === CLOSE.length ? T('Succession, inventaire et testament : sans doute rien à chercher, sauf preuve d’un bien ailleurs.') : T('Un bien ailleurs, un inventaire ou un testament restent possibles.')}`;
     }
     const concl = (c, who) => c.concl || autoConcl(c, who);
@@ -126,8 +127,81 @@
     }
     // les recensements où chercher la famille après une mort (tous les cinq ans de 1836 à 1936, sauf 1916 ; 1872 au lieu de 1871)
     const CENSUS = [1836, 1841, 1846, 1851, 1856, 1861, 1866, 1872, 1876, 1881, 1886, 1891, 1896, 1901, 1906, 1911, 1921, 1926, 1931, 1936];
-    /** les quatre pistes que la ligne ouvre : [{t, d}] */
-    function opened(c, who) {
+
+    /* ═════════ 🗓 après 1825 : les autres cases de la ligne ═════════ */
+    const CASES = [['veuf', 'Le conjoint', 'Ex. veuve de Durand Antoine'], ['her', 'Les héritiers', 'Ex. ses 3 enfants'], ['test', 'Testament', 'Ex. testé le 2 juin 1829'], ['scel', 'Scellés', 'Ex. 6 mars 1831'], ['tut', 'Tuteur', 'Ex. Lacombe Jean'], ['age', 'Âge écrit', 'Ex. 58 ans']];
+    const stored = k => { try { return obj(JSON.parse(root.localStorage?.getItem(k) || '{}')); } catch (_) { return {}; } };
+    const bkey = c => plat(c?.bureau) || '_';
+    /** le modèle de page d'un bureau : {order, off, own: [{n, p}], abr, mv: 'prop'|'seul'} ; rien de gardé pour lui : le modèle « _ » */
+    function model(c, saved = stored('genealogie-fisc-cases')) {
+        const b = obj(saved.b), x = obj(b[bkey(c)] || b._), keys = CASES.map(k => k[0]), order = arr(x.order).filter(k => keys.includes(k));
+        return {order: [...new Set([...order, ...keys])], off: arr(x.off).filter(k => keys.includes(k)), own: arr(x.own).filter(o => o && String(o.n || '').trim()).slice(0, 20), abr: String(x.abr || ''), mv: x.mv === 'seul' ? 'seul' : 'prop'};
+    }
+    const after1825 = (c, who) => Math.max(lineYear(c, who), dyOf(c, who)) >= 1825 || CASES.some(([k]) => String(c[k] || '').trim()) || arr(c.xv).some(x => x.v);
+    const NUMS = ['un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze'];
+    const countIn = v => { const m = String(v ?? '').match(/\d+/); if (m) return Number(m[0]); const w = String(v ?? '').toLowerCase().split(/[^\p{L}]+/u); const i = NUMS.findIndex(n => w.includes(n)); return i >= 0 ? i + 1 : 0; };
+    /** l'époux nommé dans « veuve de Durand Antoine » parmi ceux de la fiche */
+    const spouseOf = (v, who) => { const w = String(v ?? '').split(/[^\p{L}-]+/u).map(plat).filter(Boolean), sp = arr(who?.sp); return sp.find(x => String(x.n).split(/\s+/).map(plat).filter(n => w.includes(n)).length > 1) || (sp.length === 1 ? sp[0] : null); };
+    /** ce que chaque case cochée ouvre : [{k, t, d, evt?: {person_id, tag, date, label}, lire?}] dans l'ordre du modèle */
+    function cases(c, who, m = model(c)) {
+        if (!c.st || c.st === 'abs' || !after1825(c, who)) return [];
+        const y = dyOf(c, who), dd = dateOf(who?.dt), mois = dd.kind === 'd' || dd.kind === 'm' ? dd.t.replace(/^\d{1,2}(er)?\s+/, '') : y ? String(y) : '', out = [], val = k => String(c[k] || '').trim();
+        for (const k of m.order) {
+            const v = val(k); if (!v || m.off.includes(k)) continue;
+            if (k === 'veuf') {
+                const s = spouseOf(v, who), widow = /^\s*veuve?\b|^\s*vve\b/i.test(v), male = s ? s.gender === 'male' : who?.gender === 'female', t = !widow ? T('Le conjoint : {v}', {v}) : male ? T('Son mari est mort avant elle') : T('Sa femme est morte avant lui');
+                const n = s?.n || v.replace(/^\s*(veuve?|vve)\s+(de\s+|d’|d')?/i, ''), sy = Number(s?.dy) || 0;
+                if (!widow) out.push({k, t, d: T('La case ne parle pas de veuvage : cette personne vivait sans doute encore. À vérifier.')});
+                else if (sy && y && sy > y) out.push({k, t, d: T('La case dit veuvage, mais ta fiche fait mourir {n} en {a}. L’une des deux se trompe.', {n, a: String(sy)})});
+                else out.push({k, t, d: sy ? T('{n} : décès en {a} dans ta fiche, le compte y est.', {n, a: String(sy)}) : mois ? T('{n} : décès avant {d}.', {n, d: mois}) : T('{n} : la date du décès est à chercher.', {n}), evt: s && !sy && mois ? {person_id: s.id, tag: 'DEAT', date: `avant ${mois}`, label: T('Décès avant {d} : {n}', {d: mois, n})} : null});
+            } else if (k === 'her') {
+                const n = countIn(v), kids = arr(who?.kids).filter(x => !x.by || !y || x.by <= y), alive = kids.filter(x => !(Number(x.dy) && y && x.dy < y)).length;
+                const t = n ? plural(n, 'héritier en vie ou représenté', 'héritiers en vie ou représentés') : T('Les héritiers : {v}', {v});
+                const d = !n ? T('Compare les noms avec ceux de ton arbre.') : !kids.length ? T('Ton arbre ne montre aucun enfant : ils sont à chercher.') : alive > n && !y ? T('Ton arbre en montre {a} : compare les noms.', {a: alive}) : alive > n ? T('Ton arbre en montre {a} : {m} décès à chercher avant {y}.', {a: alive, m: alive - n, y: String(y)}) : alive < n ? T('Ton arbre en montre {a} : il en manque.', {a: alive}) : T('Ton arbre en montre {a} : le compte y est.', {a: alive});
+                out.push({k, t, d});
+            } else if (k === 'test') out.push({k, t: T('Un testament : {v}', {v}), d: T('Il est chez un notaire. S’il n’est pas nommé ici, la table des testaments le nomme.')});
+            else if (k === 'scel') out.push({k, t: T('Des scellés : {v}', {v}), d: T('Justice de paix (série U). Le juge a fermé la maison : le procès-verbal dit souvent qui y vivait.')});
+            else if (k === 'tut') out.push({k, t: T('Un tuteur : {v}', {v}), d: y ? T('Un des héritiers est sans doute mineur : naissance après {a}. Le conseil de famille nomme souvent les oncles (justice de paix).', {a: String(y - 21)}) : T('Un des héritiers est sans doute mineur. Le conseil de famille nomme souvent les oncles (justice de paix).'), lire: 'conseil'});
+            else if (k === 'age') { const n = countIn(v); if (n && n < 130 && y) out.push({k, t: T('Naissance vers {a}', {a: String(y - n)}), d: T('D’après l’âge écrit sur la ligne. C’est approché : vérifie avec l’acte de naissance.'), evt: who?.id && !Number(who.by) ? {person_id: who.id, tag: 'BIRT', date: `vers ${y - n}`, label: T('Naissance vers {a}', {a: String(y - n)})} : null}); }
+        }
+        for (const x of arr(c.xv)) if (x.v) out.push({k: 'x', t: `${x.n} : ${x.v}`, d: x.p || T('Ta case : à toi de voir où la suivre.')});
+        return out;
+    }
+
+    /* ═════════ 🪙 « néant » ne veut pas dire pauvre ═════════ */
+    const IND = [['don', 'Une donation à ses enfants', ''], ['autre', 'Une terre dans un autre canton', 'succ'], ['test', 'Son nom dans la table des testaments', 'test'], ['vend', 'Une vente dans les dix dernières années', ''], ['fem', 'Sa veuve laisse une maison, plus tard', 'inv']];
+    /** les réglages : {off: [clés], poids: {}, annees: 10, mot: '', rouvre: true, own: [{id, n, w, piste}]} */
+    function indSettings(saved = stored('genealogie-fisc-neant')) {
+        const x = obj(saved);
+        return {off: arr(x.off), poids: obj(x.poids), annees: Math.max(1, Math.min(60, Number(x.annees) || 10)), mot: String(x.mot || '').slice(0, 60), rouvre: x.rouvre !== false, own: arr(x.own).filter(o => o && /^u_[a-z0-9]{1,20}$/.test(o.id) && String(o.n || '').trim()).slice(0, 20)};
+    }
+    const indLabel = (k, who, R) => k === 'vend' ? (R.annees === 10 ? T('Une vente dans les dix dernières années') : T('Une vente dans les {n} dernières années', {n: R.annees}))
+        : k === 'fem' ? say(who, T('Sa veuve laisse une maison, plus tard'), T('Son veuf laisse une maison, plus tard'), T('L’autre époux laisse une maison, plus tard')) : T(IND.find(x => x[0] === k)?.[1] || k);
+    /** null si la ligne ne dit pas « néant » ; sinon {n, score, t, d, list, reopen, phrase} */
+    function poor(c, who, R = indSettings()) {
+        if (c.st !== 'neant') return null;
+        const ind = obj(c.ind), on = k => ind[k] && ind[k] !== '0', an = yearIn(ind.don), y = lineYear(c, who), mot = R.mot || T('pauvre');
+        const list = [], reopen = new Set(); let score = 0;
+        const put = (k, t, d, w, piste) => { list.push({k, t, d}); score += w; if (piste) reopen.add(piste); };
+        for (const [k, , piste] of IND) { if (R.off.includes(k) || !on(k)) continue; const w = Number(R.poids[k] ?? 1);
+            if (k === 'don') put(k, an ? T('Tout était donné depuis {a}', {a: String(an)}) : T('Des biens donnés de son vivant'), `${an && y > an ? `${plural(y - an, 'an avant le décès.', 'ans avant le décès.')} ` : ''}${T('L’acte de donation nomme les enfants, les terres, et souvent chez qui la personne vivait.')}`, w, piste);
+            else if (k === 'autre') put(k, T('Une terre déclarée ailleurs'), T('Avant 1901, elle se déclarait souvent au bureau de l’endroit où elle se trouvait. Ouvre la table de l’autre bureau.'), w, piste);
+            else if (k === 'test') put(k, T('Il y a un testament'), T('« Néant » parle des biens, pas du testament. Il est chez le notaire nommé dans la table.'), w, piste);
+            else if (k === 'vend') put(k, T('Où est passé l’argent ?'), T('La table des vendeurs donne l’acheteur et la date. Regarde les dots et les dettes de ces années-là.'), w, piste);
+            else put(k, say(who, T('La maison venait d’elle'), T('La maison venait de lui'), T('La maison venait de l’autre époux')), T('Les biens étaient sans doute à l’autre époux, par ses parents ou sa dot. Relis leur contrat de mariage.'), w, piste);
+        }
+        for (const o of R.own) if (on(o.id)) put(o.id, o.n, T('Ton indice.'), Number(o.w ?? 1), ['succ', 'inv', 'test'].includes(o.piste) ? o.piste : '');
+        const said = {don: an ? T('les biens avaient été donnés en {a}', {a: String(an)}) : T('des biens avaient été donnés'), autre: T('il y avait une terre dans un autre canton'), test: T('il y a un testament'), vend: T('une terre avait été vendue peu avant'), fem: T('la maison était à l’autre époux')};
+        const nom = who?.n || T('cette personne'), extra = list.map(x => said[x.k] || x.t), yy = y ? String(y) : '?';
+        const phrase = extra.length ? T('Au bureau de {b}, rien n’est à déclarer pour {n} en {y} ; {x}.', {b: c.bureau || '?', n: nom, y: yy, x: extra.join(', ')}) : T('Au bureau de {b}, rien n’est à déclarer pour {n} en {y}, et aucun autre acte ne montre un bien.', {b: c.bureau || '?', n: nom, y: yy});
+        return {n: list.length, score, list, reopen: [...reopen], phrase,
+            t: score > 0 ? say(who, T('Il n’était pas forcément « {m} »', {m: mot}), T('Elle n’était pas forcément « {m} »', {m: mot}), T('Ce n’était pas forcément « {m} »', {m: mot})) : T('Rien ne dit le contraire'),
+            d: score > 0 ? plural(list.length, 'indice contre l’idée qu’il n’y avait rien.', 'indices contre l’idée qu’il n’y avait rien.') : say(who, T('Il ne laissait sans doute rien.'), T('Elle ne laissait sans doute rien.'), T('Sans doute rien à laisser.'))};
+    }
+
+    /** les quatre pistes que la ligne ouvre, puis celles des autres cases : [{t, d}] */
+    const opened = (c, who) => [...openedBase(c, who), ...cases(c, who)];
+    function openedBase(c, who) {
         const y = dyOf(c, who), sp = arr(who?.sp);
         if (c.st === 'neant') {
             const cen = y ? CENSUS.find(x => x > y) || 0 : 0, alone = sp.length > 0 && y > 0 && sp.every(s => Number(s.dy) > 0 && Number(s.dy) < y); // tous morts avant : il ne reste que les enfants
@@ -183,16 +257,18 @@
         ].map(s => { const v = s.k === 'lu' && c.st === 'abs' ? '' : c[s.k]; return {...s, v, e: etat(v, who)}; });
     }
     /** {E les étapes, f la première faute (-1 : aucune), dit la phrase} */
-    function fault(c, who) {
-        const E = steps(c, who), f = E.findIndex(s => s.e === 'ko');
+    function fault(c, who, E = steps(c, who)) { // E : d'autres étapes (naissance, mariage : heritage-greffes.js) ; faute : [avec la date, sans], pasvu : la phrase
+        const f = E.findIndex(s => s.e === 'ko');
         if (f < 0) return {E, f, dit: E.some(s => s.e === 'ok') ? T('Aucune faute : le nom est juste partout où tu l’as lu.') : T('Écris ce que tu lis à chaque étape : l’app dira où la faute commence.')};
         let j = f - 1; while (j >= 0 && E[j].e === 'nv') j--;
         const av = E.slice(j + 1, f), s = E[f], mot = famOf(s.v, who), out = [];
-        if (s.k === 'index') { out.push(T('La faute « {mot} » n’est que dans l’index en ligne.', {mot})); if (E.slice(0, 3).some(x => x.e === 'ok')) out.push(T('Les papiers d’époque que tu as lus sont justes.')); }
+        if (s.faute) out.push(s.d ? T(s.faute[0], {mot, d: s.d}) : T(s.faute[1], {mot}));
+        else if (s.k === 'index') { out.push(T('La faute « {mot} » n’est que dans l’index en ligne.', {mot})); if (E.slice(0, 3).some(x => x.e === 'ok')) out.push(T('Les papiers d’époque que tu as lus sont justes.')); }
         else if (s.k === 'acte') out.push(s.kind === 'd' ? T('La faute « {mot} » est déjà dans l’acte de décès, le {d}.', {mot, d: s.d}) : s.d ? T('La faute « {mot} » est déjà dans l’acte de décès ({d}).', {mot, d: s.d}) : T('La faute « {mot} » est déjà dans l’acte de décès.', {mot}));
         else if (s.k === 'liste') out.push(s.d ? T('La faute « {mot} » est déjà dans la liste envoyée au bureau, en {d}.', {mot, d: s.d}) : T('La faute « {mot} » est déjà dans la liste envoyée au bureau.', {mot}));
         else out.push(s.d ? T('La faute « {mot} » est déjà dans la table du bureau, en {d}.', {mot, d: s.d}) : T('La faute « {mot} » est déjà dans la table du bureau.', {mot}));
-        if (av.length === 1) out.push({acte: T('Elle a pu naître juste avant : l’acte de décès n’a pas été vu.'), liste: T('Elle a pu naître juste avant : la liste envoyée au bureau n’a pas été vue.'), lu: T('Elle a pu naître juste avant : la table du bureau n’a pas été vue.')}[av[0].k]);
+        if (av.length === 1 && av[0].pasvu) out.push(T(av[0].pasvu));
+        else if (av.length === 1) out.push({acte: T('Elle a pu naître juste avant : l’acte de décès n’a pas été vu.'), liste: T('Elle a pu naître juste avant : la liste envoyée au bureau n’a pas été vue.'), lu: T('Elle a pu naître juste avant : la table du bureau n’a pas été vue.')}[av[0].k]);
         else if (av.length) out.push(T('Elle a pu naître avant : {n} étapes n’ont pas été vues.', {n: av.length}));
         if (f < 3 && E[3].e === 'ko') out.push(E.slice(0, 3).some(x => x.e === 'ko' && plat(famOf(x.v, who)) === plat(famOf(E[3].v, who))) ? T('L’index d’aujourd’hui n’a rien inventé : il a recopié.') : T('L’index d’aujourd’hui a encore changé le nom : « {mot} ».', {mot: famOf(E[3].v, who)}));
         return {E, f, dit: out.filter(Boolean).join(' ')};
@@ -235,7 +311,7 @@
         return {...blank(), st, arch: String(r?.archive_service || '').slice(0, 120), cote: String(r?.archive_reference || '').slice(0, 120), img: String(r?.page_number || arr(r?.pages)[0]?.number || '').slice(0, 60), num: st === 'decl' ? String(r?.act_number || '').slice(0, 40) : '', yrs: String(r?.year_text || '').slice(0, 40),
             mid: Number(m?.id) || 0, f: String(m?.filename || ''), dig: Number(r?.id) || 0};
     }
-    const core = {COLOR, CLOSE, SHOW, TEXTS, blank, norm, plat, names, famOf, etat, wrong, yearIn, dateOf, dyOf, lineYear, table, ref, autoDit, dit, autoConcl, concl, isClosed, closed, stateOf, word, closable, opened, counts, steps, fault, typWord, varNote, badWords, noteOf, numLabel, numOf, nextNum, pieceRefs, mapRefs, refHtml, textHtml, mediaNum, mediaBadge, ink, color, fromRow};
+    const core = {CASES, IND, model, after1825, cases, spouseOf, countIn, indSettings, indLabel, poor, COLOR, CLOSE, SHOW, TEXTS, blank, norm, plat, names, famOf, etat, wrong, yearIn, dateOf, dyOf, lineYear, table, ref, autoDit, dit, autoConcl, concl, isClosed, closed, stateOf, word, closable, opened, counts, steps, fault, typWord, varNote, badWords, noteOf, numLabel, numOf, nextNum, pieceRefs, mapRefs, refHtml, textHtml, mediaNum, mediaBadge, ink, color, fromRow};
     if (typeof module === 'object' && module.exports) module.exports = core;
     if (!doc) return;
 
@@ -254,6 +330,15 @@
     const mediaSrc = f => `media/${String(f || '').split('/').map(encodeURIComponent).join('/')}`;
     const cap = s => { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
     const TITLE = () => T('La mort vue par le fisc');
+    const keep = (k, v) => { try { root.localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+    const grf = (action, body) => A().api(action, {}, {method: 'POST', body}).then(res);
+    /** écrire un événement proposé par une case (lib/ranger_dest.php), avec ↶ */
+    async function writeEvt(evt, source, quiet = false) {
+        const body = {items: [{dest: 'evt', person_id: evt.person_id, event: {tag: evt.tag, date: evt.date}}], source};
+        let r = await grf('grf_do', body); const back = async () => { await grf('grf_undo', {rid: r.rid}); await ext.refreshView?.(); }, again = async () => { r = await grf('grf_do', body); await ext.refreshView?.(); };
+        await ext.refreshView?.(); if (!quiet) undoToast(r.already ? T('« {t} » : déjà rangé.', {t: evt.label}) : T('« {t} » est écrit dans son arbre.', {t: evt.label}), {undo: back, redo: again});
+        return {undo: back, redo: again};
+    }
 
     /* ── la personne de la ligne : gardée d'un dessin à l'autre, relue une fois à chaque page (pas de « Chargement… » à chaque clic) ── */
     const WHO = new Map(), OLD = new Set(), busy = new Map();
@@ -296,6 +381,27 @@
         return `<div class="fisc-two"><div><h4>${esc(n ? T('Ce que ça ferme') : T('Rien ne se ferme'))}</h4>${left}</div><div><h4>${esc(T('Ce que ça ouvre'))}</h4><ul class="fisc-leads">${right}</ul></div></div>`;
     }
     const OPEN = new Set(); // « Voir les pistes » reste ouvert quand la page se redessine
+    const casesHtml = (c, who, o) => {
+        const l = cases(c, who); if (!l.length) return '';
+        const acts = o.ro || o.see ? '' : l.map((x, i) => `${x.evt ? btn(`data-fd-evt="${i}"`, `＋ ${esc(x.evt.label)}`, 'button small') : ''}${x.lire && ext.archivesParlent?.open ? btn(`data-fd-lire="${x.lire}"`, `🗃 ${esc(T('Lire le conseil de famille'))}`) : ''}`).join('');
+        return `<div class="fisc-cases"><p><b>${esc(T('Les autres cases de la ligne'))}</b></p><ul>${l.map(x => `<li><b>${esc(x.t)}</b> <span class="fisc-pc">${esc(x.d)}</span></li>`).join('')}</ul>${acts ? `<p class="fisc-acts">${acts}</p>` : ''}</div>`;
+    };
+    const poorHtml = (c, who, o) => {
+        const p = poor(c, who); if (!p) return '';
+        return `<div class="fisc-note fisc-poor"><p><b>${esc(p.t)}</b> : ${esc(p.d)}</p>${p.list.length ? `<ul>${p.list.map(x => `<li><b>${esc(x.t)}</b> ${esc(x.d)}</li>`).join('')}</ul>` : ''}<p class="fisc-pc">${esc(p.phrase)}</p>
+            ${o.see ? '' : `<p class="fisc-acts">${btn('data-fd-copy', `📋 ${esc(T('Copier la phrase'))}`)}${btn('data-fd-village', `⚖ ${esc(T('Comparer avec les autres morts de l’année'))}`)}</p><div data-fd-vill role="status"></div>`}</div>`;
+    };
+    async function village(own, host) {
+        const c = own.c, y = lineYear(c, own.who);
+        if (!c.bureau || !y) { host.textContent = T('Il faut le bureau et l’année du certificat pour comparer.'); return; }
+        host.textContent = T('Chargement…');
+        try {
+            const r = res(await A().api('grf_village', {bureau: c.bureau, annee: y, pid: own.pid || 0})), rows = arr(r.rows), n = rows.filter(x => x.st === 'neant').length;
+            host.innerHTML = nb(!rows.length ? `<p class="fisc-pc">${esc(T('Aucune autre ligne du bureau de {b} pour {y} dans ta base. Saisis-en d’autres pour comparer.', {b: c.bureau, y: String(y)}))}</p>`
+                : `<p>${esc(T('Bureau de {b}, {y} : {n} « néant » sur {t} lignes que tu as saisies, celle-ci comprise.', {b: c.bureau, y: String(y), n: n + (c.st === 'neant' ? 1 : 0), t: rows.length + 1}))}</p><ul>${rows.map(x => `<li>${esc(x.n)} : ${esc(x.st === 'neant' ? T('néant') : x.val || T('une déclaration'))}</li>`).join('')}</ul>`);
+        } catch (e) { host.textContent = e.message; }
+    }
+
     /** le bloc : l'image, ce qui est écrit, la référence, l'écriture du nom, les pistes ; o : {ro, see (aperçu), key, num, inv, items, add} */
     function blockBody(c, who, o) {
         const S = c.show, img = S.img && c.st !== 'abs' && c.f, bad = badWords(c, who), x = c.st === 'abs' ? null : bad.find(b => b.k === 'lu') || bad.find(b => b.k === 'index');
@@ -304,6 +410,7 @@
         return nb(`${img ? (o.see ? `<div class="fisc-line">${lineImg(c)}</div>` : `<button type="button" class="fisc-line" data-fd-zoom title="${esc(T('Voir l’image entière'))}" aria-label="${esc(T('Voir l’image entière'))}">${lineImg(c)}</button>`) : ''}
             ${S.txt ? `<p>${esc(cap(dit(c, who)))}</p>` : ''}${S.ref ? `<p class="fisc-pc">${esc(ref(c, who))}</p>` : ''}
             ${S.nom && x ? `<p class="fisc-nom"><span>${esc(x.k === 'lu' ? T('Écrit « {mot} » :', {mot: x.w}) : T('L’index en ligne écrit « {mot} » :', {mot: x.w}))} <b>${esc(typWord(c))}</b>.</span>${range}</p>` : ''}
+            ${casesHtml(c, who, o)}${poorHtml(c, who, o)}
             ${o.see ? (S.pis ? `<p>${sum}<u>${esc(T('Voir les pistes'))}</u></p>` : '') : `<details class="fisc-det" data-fd-det="${esc(o.key || '')}"${OPEN.has(o.key) ? ' open' : ''}><summary>${sum}<u>${esc(T('Voir les pistes'))}</u></summary>${leadsHtml(c, who, o)}</details>`}`);
     }
     const TOOLS = [['ligne', '✎', 'La ligne'], ['faute', '🔤', 'D’où vient la faute ?'], ['piece', '🧾', 'La pièce'], ['regl', '⚙️', 'Réglages']];
@@ -313,7 +420,7 @@
     function pieceHtml(c, who, {num = '', title = '', id = '', img = true} = {}) {
         const F = fault(c, who);
         return nb(`<section class="fisc-piece"${id ? ` id="${esc(id)}"` : ''}><div class="fisc-k${num.length > 5 ? ' is-long' : ''}" style="${style(c)}">${esc(num || '🧾')}</div><div class="fisc-b"><h3>${esc(c.ptitre || title || TITLE())}</h3><p class="fisc-rf">${esc(ref(c, who))}.</p>
-            ${img && c.show.img && c.f ? `<div class="fisc-line">${lineImg(c)}</div>` : ''}<p><b>${esc(T('Ce qu’elle dit.'))}</b> ${esc(cap(dit(c, who)))}</p>${F.f >= 0 ? `<p><b>${esc(T('Le nom.'))}</b> ${esc(F.dit)}</p>` : ''}<p><b>${esc(T('Ce qu’on en conclut.'))}</b> ${esc(concl(c, who))}</p></div></section>`);
+            ${img && c.show.img && c.f ? `<div class="fisc-line">${lineImg(c)}</div>` : ''}<p><b>${esc(T('Ce qu’elle dit.'))}</b> ${esc(cap(dit(c, who)))}</p>${cases(c, who).length ? `<p><b>${esc(T('Les autres cases.'))}</b> ${esc(cases(c, who).map(x => x.t).join(' ; '))}.</p>` : ''}${F.f >= 0 ? `<p><b>${esc(T('Le nom.'))}</b> ${esc(F.dit)}</p>` : ''}<p><b>${esc(T('Ce qu’on en conclut.'))}</b> ${esc(concl(c, who))}</p></div></section>`);
     }
     /** dans le rapport d'enquête : la pièce ; « pas dans la table » : ce qu'on a cherché, sans numéro */
     function reportHtml(c, who, num, title) {
@@ -407,7 +514,11 @@
     function onClick(t, own) {
         const d = t.dataset;
         if (d.fdZoom !== undefined) { if (own.c.f) A().openLightbox?.([{id: own.c.mid, filename: own.c.f, thumbnail: '', title: own.title || TITLE(), media_type: 'image'}], 0, kiosk()); return true; }
+        if (d.fdCopy !== undefined) { const p = poor(own.c, own.who); if (p) root.navigator?.clipboard?.writeText(p.phrase).then(() => toast(T('Phrase copiée.')), () => toast(p.phrase)); return true; }
+        if (d.fdVillage !== undefined) { const h = t.closest('.fisc-poor')?.querySelector('[data-fd-vill]'); if (h) village(own, h); return true; }
         if (kiosk()) return false;
+        if (d.fdEvt !== undefined) { const x = cases(own.c, own.who)[Number(d.fdEvt)]; if (x?.evt) { t.disabled = true; writeEvt(x.evt, ref(own.c, own.who)).catch(e => { t.disabled = false; toast(e.message, 'error'); }); } return true; }
+        if (d.fdLire) { ext.archivesParlent.open({cle: d.fdLire, person: own.pid || own.person}); return true; }
         if (d.fdTab) { openDialog(own, d.fdTab); return true; }
         for (const w of ['re', 'fe', 'ga']) { const k = d[`fd${cap(w)}`]; if (k) { t.disabled = true; Promise.resolve(leadAct(own, k, w)).then(ok => { if (!ok) t.disabled = false; }); return true; } }
         if (d.fdVar) { const x = badWords(own.c, own.who).find(y => plat(y.w) === d.fdVar); if (x) { t.disabled = true; store(own, {...own.c}, {rg: {[d.fdVar]: true}, msg: T('« {mot} » est rangé dans ses variantes.', {mot: x.w})}).then(ok => { if (!ok) t.disabled = false; }); } return true; }
@@ -416,7 +527,7 @@
     doc.addEventListener('toggle', ev => { const el = ev.target; if (!el?.matches?.('details[data-fd-det]')) return; if (el.open) OPEN.add(el.dataset.fdDet); else OPEN.delete(el.dataset.fdDet); }, true);
 
     /* ═════════════════════ LA FENÊTRE ✎ : quatre onglets, l'aperçu à côté, un seul « Enregistrer » ═════════════════════ */
-    const MAX = {arch: 120, tab: 120, bureau: 120, cote: 120, img: 60, yrs: 40, lu: 120, cert: 80, par: 120, ddecl: 80, num: 40, val: 80, mot: 80, acte: 120, liste: 120, index: 120, ptitre: 160, dit: 3000, concl: 3000};
+    const MAX = {arch: 120, tab: 120, bureau: 120, cote: 120, img: 60, yrs: 40, lu: 120, cert: 80, par: 120, ddecl: 80, num: 40, val: 80, mot: 80, acte: 120, liste: 120, index: 120, ptitre: 160, veuf: 160, her: 120, test: 80, scel: 80, tut: 160, age: 20, dit: 3000, concl: 3000};
     const SHOWN = [['img', 'L’image de la ligne'], ['ref', 'La référence'], ['txt', 'Ce qui est écrit'], ['nom', 'L’écriture du nom'], ['pis', 'Le compte des pistes'], ['sauf', 'Les « sauf si »']];
     const natural = f => new Promise(ok => { const im = new Image(); im.onload = () => ok([im.naturalWidth || 0, im.naturalHeight || 0]); im.onerror = () => ok([0, 0]); im.src = mediaSrc(f); });
     const radio = (name, v, cur, t, s) => `<label class="fisc-radio"><input type="radio" name="${name}" value="${v}"${cur === v ? ' checked' : ''}><span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></label>`;
@@ -442,8 +553,46 @@
             <div class="form-grid fisc-grid" data-fd-if="neant">${field('cert', T('Certificat du'), {date: 1, ph: T('Ex. 20 septembre 1824')})}${field('par', T('Donné par', {ctx: 'fisc'}), {ph: T('Ex. le maire')})}</div>
             <div class="form-grid fisc-grid" data-fd-if="decl">${field('ddecl', T('Déclaration du'), {date: 1, ph: T('Ex. 3 juin 1824')})}${field('num', T('Numéro'))}${field('val', T('Valeur écrite'), {ph: T('Ex. 640 francs')})}</div>
             <div class="form-grid fisc-grid" data-fd-if="abs">${field('yrs', T('Années lues', {ctx: 'fisc'}), {ph: T('Ex. 1824-1826')})}</div>
+            <div data-fd-ifnot="abs">${pane25()}</div><div data-fd-if="neant">${paneNeant()}</div>
             <details class="fisc-more"><summary>${esc(T('Plus de détails'))}</summary><div class="form-grid fisc-grid">${field('arch', T('Archives'), {ph: T('Archives départementales')})}${field('tab', T('Le registre'), {ph: table({...D, tab: ''}, w)})}
                 ${own.kind === 'inv' && own.page && P().pickerField ? `<div class="span-2"><span class="fisc-lab">${esc(T('La ligne parle de quelqu’un d’autre ? Choisis la personne.'))}</span>${P().pickerField({name: 'fd-p', hiddenName: false, kind: 'person', animals: false, inline: true, value: D.p.id ? {id: D.p.id, title: D.p.n, kind: 'person'} : null})}</div>` : ''}</div></details>`; };
+        /* 🗓 après 1825 : les cases, et le modèle de page du bureau */
+        const pane25 = () => { const m = model(D), lab = Object.fromEntries(CASES.map(k => [k[0], k])), shown = m.order.filter(k => !m.off.includes(k));
+            const xv = n => arr(D.xv).find(x => x.n === n)?.v || '';
+            return `<details class="fisc-more" data-fd-25${after1825(D, st.who) ? ' open' : ''}><summary>🗓 ${esc(T('Après 1825 : les autres cases'))}</summary>
+                <div class="form-grid fisc-grid">${shown.map(k => field(k, T(lab[k][1]), {ph: T(lab[k][2])})).join('')}${m.own.map(o => `<label>${esc(o.n)}<input data-fd-xv="${esc(o.n)}" maxlength="160" value="${esc(xv(o.n))}" autocomplete="off"></label>`).join('')}</div>
+                ${m.abr.trim() ? `<p class="fisc-pc">${esc(T('Abréviations de ce bureau :'))} ${esc(m.abr.split(/\n+/).filter(Boolean).join(' ; '))}</p>` : ''}
+                <details class="fisc-more" data-fd-model><summary>⚙️ ${esc(D.bureau ? T('La page du bureau de {b}', {b: D.bureau}) : T('La page de tes bureaux'))}</summary>
+                    <ol class="fisc-order">${m.order.map((k, i) => `<li><label class="checkbox-line"><input type="checkbox" data-fd-on="${k}"${m.off.includes(k) ? '' : ' checked'}> ${esc(T(lab[k][1]))}</label><span>${btn(`data-fd-up="${k}"${i ? '' : ' disabled'} aria-label="${esc(T('Monter'))}"`, '↑')}${btn(`data-fd-down="${k}"${i < m.order.length - 1 ? '' : ' disabled'} aria-label="${esc(T('Descendre'))}"`, '↓')}</span></li>`).join('')}</ol>
+                    <h4>${esc(T('Tes cases à toi'))}</h4>${m.own.map((o, i) => `<p class="fisc-own"><span><b>${esc(o.n)}</b> ${esc(o.p)}</span>${btn(`data-fd-unown="${i}"`, `✕ ${esc(T('Retirer'))}`)}</p>`).join('')}
+                    <div class="form-grid fisc-grid"><label>${esc(T('Nom de la case'))}<input data-fd-on-n maxlength="60" autocomplete="off"></label><label>${esc(T('La piste qu’elle ouvre'))}<input data-fd-on-p maxlength="300" autocomplete="off"></label></div>${btn('data-fd-addown', `＋ ${esc(T('Ajouter ma case'))}`)}
+                    <div class="form-grid fisc-grid"><label class="span-2">${esc(T('Les abréviations de ce bureau (une par ligne)'))}<textarea data-fd-abr rows="3" maxlength="1000">${esc(m.abr)}</textarea></label></div>
+                    ${group(T('« Décès avant … » pour le conjoint'), radio('fd-mv', 'prop', m.mv, T('Me le proposer'), T('✓ tu vérifies avant · ✗ un clic de plus')) + radio('fd-mv', 'seul', m.mv, T('L’écrire tout seul'), T('✓ rien à faire, ↶ pour reprendre · ✗ écrit sans que tu relises')))}
+                    <p class="fisc-pc">${esc(T('Gardé pour la prochaine fois que tu ouvres une ligne de ce bureau.'))}</p>${btn('data-fd-model0', `↺ ${esc(T('Remettre comme au départ'))}`)}
+                </details></details>`; };
+        /* 🪙 « néant » : les indices */
+        const paneNeant = () => { const R = indSettings(), w = st.who, rows = [...IND.filter(x => !R.off.includes(x[0])).map(x => [x[0], indLabel(x[0], w, R)]), ...R.own.map(o => [o.id, o.n])];
+            const found = k => arr(st.found).filter(f => f.k === k);
+            return `<details class="fisc-more" data-fd-ind open><summary>🪙 ${esc(T('« Néant » ne veut pas dire pauvre'))}</summary>
+                <p class="fisc-pc">${esc(T('Coche les indices que tu as. L’app a d’abord regardé ce que ta base sait déjà.'))}</p>
+                <div class="fisc-ck">${rows.map(([k, t]) => `<div><label class="checkbox-line"><input type="checkbox" name="fd-ind" value="${k}"${D.ind[k] && D.ind[k] !== '0' ? ' checked' : ''}> ${esc(t)}</label>${found(k).map(f => `<small class="fisc-pc">✓ ${esc(T('dans ta base : {x}', {x: [f.quoi, f.an || ''].filter(Boolean).join(', ')}))}</small>`).join('')}</div>`).join('')}</div>
+                <div class="form-grid fisc-grid"><label>${esc(T('Année de la donation'))}<input name="fd-an" inputmode="numeric" maxlength="4" value="${esc(yearIn(D.ind.don) || '')}" autocomplete="off"></label></div>
+                <details class="fisc-more" data-fd-inds><summary>⚙️ ${esc(T('Les indices surveillés'))}</summary>
+                    <ul class="fisc-order">${[...IND.map(x => [x[0], indLabel(x[0], w, R)]), ...R.own.map(o => [o.id, o.n])].map(([k, t]) => `<li><label class="checkbox-line"><input type="checkbox" data-fd-watch="${k}"${R.off.includes(k) ? '' : ' checked'}> ${esc(t)}</label><span><input type="number" min="0" max="9" data-fd-poids="${k}" value="${Number(R.own.find(o => o.id === k)?.w ?? R.poids[k] ?? 1)}" aria-label="${esc(T('Poids de « {t} »', {t}))}">${R.own.some(o => o.id === k) ? btn(`data-fd-unind="${k}"`, `✕ ${esc(T('Retirer'))}`) : ''}</span></li>`).join('')}</ul>
+                    <p class="fisc-pc">${esc(T('Poids 0 : l’indice est montré, sans rien changer à la conclusion.'))}</p>
+                    <div class="form-grid fisc-grid"><label>${esc(T('Ton indice'))}<input data-fd-indn maxlength="80" autocomplete="off"></label><label>${esc(T('Il rouvre la piste'))}<select data-fd-indp><option value="">${esc(T('aucune'))}</option>${closable(D, w).map(x => `<option value="${x.k}">${esc(x.t)}</option>`).join('')}</select></label></div>${btn('data-fd-addind', `＋ ${esc(T('Ajouter mon indice'))}`)}
+                    <div class="form-grid fisc-grid"><label>${esc(T('Une vente compte pendant (années)'))}<input type="number" min="1" max="60" data-fd-annees value="${R.annees}"></label><label>${esc(T('Le mot affiché'))}<input data-fd-mot list="fisc-mots" maxlength="60" value="${esc(R.mot)}" placeholder="${esc(T('pauvre'))}"><datalist id="fisc-mots"><option value="${esc(T('pauvre'))}"></option><option value="${esc(T('sans bien ici'))}"></option></datalist></label></div>
+                    <label class="checkbox-line"><input type="checkbox" data-fd-rouvre${R.rouvre ? ' checked' : ''}> ${esc(T('Rouvrir toute seule les pistes qui vont avec un indice'))}</label>
+                    <div class="enq-k-tools">${btn('data-fd-ind0', `↺ ${esc(T('Remettre comme au départ'))}`)}</div>
+                </details></details>`; };
+        /** les indices déjà dans la base : cochés tout seuls, sauf ceux que tu as décochés */
+        const seek = async () => {
+            const w = st.who; if (D.st !== 'neant' || !w?.id || st.sought === w.id) return; st.sought = w.id;
+            try { const R = indSettings(), r = res(await A().api('grf_indices', {pid: w.id, annee: dyOf(D, w) || 0, ans: R.annees})); st.found = arr(r.found); st.found.forEach(f => { if (D.ind[f.k] === undefined && !R.off.includes(f.k)) D.ind[f.k] = f.k === 'don' && f.an ? String(f.an) : '1'; }); if (dlg.isConnected) build(); } catch (_) {}
+        };
+        /* les réglages du bureau et des indices : gardés tout de suite */
+        const setModel = fn => { const all = stored('genealogie-fisc-cases'), b = obj(all.b), m = model(D, all); fn(m); b[bkey(D)] = m; if (!b._) b._ = m; keep('genealogie-fisc-cases', {b}); build(); };
+        const setInd = fn => { const R = indSettings(); fn(R); keep('genealogie-fisc-neant', R); build(); };
         const paneFaute = () => { const w = st.who; return `
             <p>${esc(T('Son nom a été recopié plusieurs fois. Écris ce que tu lis à chaque étape (vide = pas vu). L’app montre où la faute commence.'))}</p>
             <ol class="fisc-chain">${steps(D, w).map(s => `<li data-fd-step="${s.k}"><b>${s.i} ${esc(s.t)}</b><small>${esc([s.d, s.w].filter(Boolean).join(' · '))}</small><input ${s.k === 'lu' ? 'data-fd-lu2' : `name="${s.k}"`} maxlength="120" value="${esc(D[s.k])}" placeholder="${esc(T('pas vu'))}" aria-label="${esc(T('Le nom lu : {t}', {t: s.t}))}" autocomplete="off"><span class="fisc-r"></span><span class="fisc-flag" hidden>${esc(T('première fois'))}</span></li>`).join('')}</ol>
@@ -471,12 +620,15 @@
             </details><div class="enq-k-tools">${btn('data-fd-reset', `↺ ${esc(T('Remettre comme au départ'))}`)}</div>`;
 
         /** toute la fenêtre (au départ, après « ↺ », ou quand la personne change) */
+        let opened25 = [];
         function build() {
+            opened25 = ['data-fd-model', 'data-fd-inds'].filter(a => box.querySelector(`[${a}]`)?.open);
             const adv = !!box.querySelector('[data-fd-adv]')?.open;
             box.innerHTML = nb(`${UI().segmented ? UI().segmented({cls: 'fisc-tabs', label: T('Les parties de la ligne'), items: TOOLS.map(([k, ic, t]) => ({on: k === tab, attrs: `data-fd-go="${k}"`, html: `${ic} ${esc(T(t))}`}))}) : ''}
                 <div class="fisc-cols"><div class="fisc-form">${[['ligne', paneLigne], ['faute', paneFaute], ['piece', panePiece], ['regl', paneRegl]].map(([k, f]) => `<div data-fd-pane="${k}">${f()}</div>`).join('')}</div>
                 <aside class="fisc-see" aria-label="${esc(T('Ce que tu vois'))}"><h4>${esc(T('Ce que tu vois'))}</h4><div data-fd-see></div></aside></div>`);
             const d = box.querySelector('[data-fd-adv]'); if (d) d.open = adv;
+            opened25.forEach(a => { const el = box.querySelector(`[${a}]`); if (el) el.open = true; });
             const cw = box.querySelector('[data-fd-coul]'), cf = UI().colorField?.({name: 'coul', value: color(D), compact: false});
             if (cw && cf) { cw.append(cf); cf.input.addEventListener('input', () => { D.coul = cf.input.value === COLOR ? '' : cf.input.value; paint(); }); }
             show(tab);
@@ -510,21 +662,44 @@
             see.innerHTML = !D.st ? empty('🧾', T('Dis ce qu’il y a au bout de la ligne : le bloc se dessine ici.')) : tab === 'piece' && D.st !== 'abs' ? pieceHtml(D, w, {num, title: D.title}) : `<div class="fisc-card"><p class="fisc-card-h"><b>🧾 ${esc(D.title || TITLE())}</b>${badge(D, num)}</p>${blockBody(D, w, {ro: true, see: true})}</div>`;
             const now = see.querySelector('.fisc-line'); if (line && now && line.outerHTML === now.outerHTML) now.replaceWith(line);
         }
-        build();
+        build(); seek();
+        /* 🏛 le bureau se remplit tout seul, s'il est écrit pour la commune de son décès (« Quel bureau pour quelle commune ? ») */
+        const fillBur = async () => {
+            if (D.bureau || !st.who?.id || !ext.greffes?.ensureBur) return;
+            try {
+                const u = await ext.greffes.ensureBur(), all = await u.load(), me = all.people.find(x => x.id === Number(st.who.id)), pl = me && all.places[me.place]; if (!pl) return;
+                const r = u.find('enr', pl.name, me.y); if (r.state !== 'ok' || D.bureau || !dlg.isConnected) return;
+                D.bureau = r.list[0].office.alias || r.list[0].office.name; if (!D.cote) D.cote = r.list[0].office.cote || ''; build();
+                box.querySelector('[name="bureau"]')?.closest('label')?.insertAdjacentHTML('beforeend', `<small class="fisc-pc">${esc(T('Repris de « Quel bureau pour quelle commune ? » ({c}).', {c: pl.name}))}</small>`);
+            } catch (_) {}
+        };
+        fillBur();
 
         box.addEventListener('input', ev => {
             const t = ev.target, k = t.dataset.fdLu2 !== undefined ? 'lu' : t.name;
+            if (t.dataset.fdXv !== undefined) { const o = model(D).own.find(x => x.n === t.dataset.fdXv); D.xv = [...arr(D.xv).filter(x => x.n !== t.dataset.fdXv), ...(t.value.trim() ? [{n: t.dataset.fdXv, p: o?.p || '', v: t.value}] : [])]; return paint(); }
+            if (t.name === 'fd-an') { const y = yearIn(t.value); if (y) D.ind.don = String(y); return paint(); }
             if (k in AUTO) { const v = t.value.trim(); D[k] = v === AUTO[k]().trim() ? '' : t.value.slice(0, MAX[k]); paint(); }
             else if (k === 'title') { D.title = t.value; paint(); }
             else if (k === 'fd-n') { st.n = Math.max(0, Math.round(Number(t.value)) || 0); paint(); }
             else if (k in MAX) { D[k] = t.value; paint(); }
         });
         box.addEventListener('change', ev => {
-            const t = ev.target;
+            const t = ev.target, d = t.dataset;
+            if (d.fdOn) return setModel(m => { m.off = t.checked ? m.off.filter(k => k !== d.fdOn) : [...m.off, d.fdOn]; });
+            if (d.fdAbr !== undefined) return setModel(m => { m.abr = t.value; });
+            if (t.name === 'fd-mv') return setModel(m => { m.mv = t.value; });
+            if (t.name === 'bureau') return build();
+            if (d.fdWatch) return setInd(R => { R.off = t.checked ? R.off.filter(k => k !== d.fdWatch) : [...R.off, d.fdWatch]; });
+            if (d.fdPoids) return setInd(R => { const n = Math.max(0, Math.min(9, Number(t.value) || 0)), o = R.own.find(x => x.id === d.fdPoids); if (o) o.w = n; else R.poids[d.fdPoids] = n; });
+            if (d.fdAnnees !== undefined) return setInd(R => { R.annees = Number(t.value) || 10; });
+            if (d.fdMot !== undefined) return setInd(R => { R.mot = t.value.trim(); });
+            if (d.fdRouvre !== undefined) return setInd(R => { R.rouvre = t.checked; });
+            if (t.name === 'fd-ind') { D.ind[t.value] = t.checked ? (t.value === 'don' && yearIn(D.ind.don) ? D.ind.don : '1') : '0'; return paint(); }
             if (t.name === 'fd-st') { D.st = t.value; D.concl = ''; D.dit = ''; } else if (t.name === 'fd-ou') D.ou = t.value; else if (t.name === 'fd-fer') { D.fer = t.value; D.re = {}; } else if (t.name === 'fd-typ') D.typ = t.value;
             else if (t.name === 'fd-show') D.show[t.value] = t.checked; else if (t.name === 'fd-cl') { D.cl[t.value] = t.checked; delete D.re[t.value]; }
             else if (t.name === 'fd-nst') st.nst = t.value; else if (t.name === 'fd-fix') { st.fix = Number(t.value); if (!st.fix) { st.n = own.num || arr(own.P?.list).length + 1; box.querySelector('[name="fd-n"]').value = st.n; } }
-            else return; paint();
+            else return; paint(); if (t.name === 'fd-st') seek();
         });
         box.addEventListener('picker-change', async ev => {
             if (ev.detail?.name !== 'fd-p') return; const it = ev.detail.item, id = Number(it?.id) || 0;
@@ -533,6 +708,14 @@
         box.addEventListener('click', async ev => {
             const t = ev.target.closest('button'); if (!t) return; const d = t.dataset;
             if (d.fdGo) return show(d.fdGo);
+            const move = d.fdUp || d.fdDown;
+            if (move) return setModel(m => { const i = m.order.indexOf(move), j = i + (d.fdUp ? -1 : 1); if (j >= 0 && j < m.order.length) [m.order[i], m.order[j]] = [m.order[j], m.order[i]]; });
+            if (d.fdAddown !== undefined) { const n = box.querySelector('[data-fd-on-n]').value.trim(), p = box.querySelector('[data-fd-on-p]').value.trim(); if (!n) return UI().fail?.(box.querySelector('[data-fd-on-n]'), T('Donne un nom à ta case.')); return setModel(m => { m.own = [...m.own.filter(o => o.n !== n), {n, p}]; }); }
+            if (d.fdUnown !== undefined) return setModel(m => { m.own.splice(Number(d.fdUnown), 1); });
+            if (d.fdModel0 !== undefined) { const all = stored('genealogie-fisc-cases'), b = obj(all.b); delete b[bkey(D)]; delete b._; keep('genealogie-fisc-cases', {b}); return build(); }
+            if (d.fdAddind !== undefined) { const n = box.querySelector('[data-fd-indn]').value.trim(), piste = box.querySelector('[data-fd-indp]').value; if (!n) return UI().fail?.(box.querySelector('[data-fd-indn]'), T('Donne un nom à ton indice.')); return setInd(R => { R.own.push({id: `u_${Date.now().toString(36)}`, n, w: 1, piste}); }); }
+            if (d.fdUnind) return setInd(R => { R.own = R.own.filter(o => o.id !== d.fdUnind); });
+            if (d.fdInd0 !== undefined) { keep('genealogie-fisc-neant', {}); return build(); }
             if (d.fdAuto) { D[d.fdAuto] = ''; return paint(); }
             if (d.fdRg) { const x = badWords(D, st.who).find(y => plat(y.w) === d.fdRg); if (x) { st.rg[d.fdRg] = !(d.fdRg in st.rg ? st.rg[d.fdRg] : !!varOf(x.w, st.who)); paint(); box.querySelector(`[data-fd-rg="${CSS.escape(d.fdRg)}"]`)?.focus(); } return; }
             if (d.fdNoimg !== undefined) { Object.assign(D, {mid: 0, f: '', iw: 0, ih: 0, crop: null}); return paint(); }
@@ -558,10 +741,13 @@
                 if (piece && st.fix && (!(st.n >= 1 && st.n <= 999) || used)) { show('regl'); box.querySelector('[data-fd-adv]').open = true; return UI().fail?.(box.querySelector('[name="fd-n"]'), used ? T('Une autre pièce a déjà ce numéro.') : T('Un numéro entre 1 et 999.')); }
                 if (st.nst !== own.P.st || st.fix !== (Number(own.P.fix) ? 1 : 0) || (piece && st.fix && st.n !== (had || nextNum(own.P)))) pz = {st: st.nst, fix: st.fix, n: piece && st.fix ? st.n : 0};
             }
-            const next = {...D, title: String(D.title || '').trim() || TITLE()}; ['lu', 'bureau', 'cote', 'img', 'cert', 'par', 'ddecl', 'num', 'val', 'yrs', 'arch', 'tab', 'mot', 'acte', 'liste', 'index', 'ptitre', 'dit', 'concl'].forEach(k => { next[k] = String(next[k] || '').trim(); });
+            const pv = poor(D, st.who); if (pv?.score > 0 && indSettings().rouvre) pv.reopen.forEach(k => { if (isClosed(D, k)) D.re[k] = 1; });
+            const next = {...D, title: String(D.title || '').trim() || TITLE()}; ['veuf', 'her', 'test', 'scel', 'tut', 'age', 'lu', 'bureau', 'cote', 'img', 'cert', 'par', 'ddecl', 'num', 'val', 'yrs', 'arch', 'tab', 'mot', 'acte', 'liste', 'index', 'ptitre', 'dit', 'concl'].forEach(k => { next[k] = String(next[k] || '').trim(); });
             going = true; const ok = form.querySelector('[data-ok]'); if (ok) ok.disabled = true;
             const done = await store({...own, who: st.who, who0: own.who, pid: Number(st.who?.id) || 0}, next, {rg: st.rg, pz, msg: T('« {t} » enregistré', {t: next.title})});
             going = false; if (ok) ok.disabled = false; if (done) dlg.close();
+            const auto = done && model(next).mv === 'seul' ? cases(next, st.who).find(x => x.k === 'veuf' && x.evt) : null;
+            if (auto) writeEvt(auto.evt, ref(next, st.who)).catch(e => toast(e.message, 'error'));
         });
         return dlg;
     }
@@ -576,9 +762,9 @@
     function goPiece(page, H, n) {
         const Pz = H.pieces?.() || {}, k = String(arr(Pz.list).find(x => Number(x.n) === n)?.k || ''), key = k.slice(2);
         if (k[0] === 'm') { const m = arr(H.media?.()).find(x => Number(x.id) === Number(key)); if (m) A().openLightbox?.([m], 0, kiosk()); return; }
-        const c0 = H.getC(key); if (!kindFisc(c0) || c0.hid) return;
+        const c0 = H.getC(key), ap = c0?.kind === 'archive'; if ((!kindFisc(c0) && !ap) || c0.hid) return; // 🗃 ap : une archive qui parle, elle aussi une pièce (app-archives-parlent.js)
         const blk = page.querySelector(`[data-enq-blk="${CSS.escape(key)}"]`);
-        if (blk && !blk.closest('[hidden], .is-folded') && norm(c0).ou !== 'fiche') { blk.scrollIntoView({block: 'start', behavior: 'smooth'}); blk.classList.add('enq-flash'); setTimeout(() => blk.classList.remove('enq-flash'), 1600); return; }
+        if (blk && (ap || (!blk.closest('[hidden], .is-folded') && norm(c0).ou !== 'fiche'))) { blk.scrollIntoView({block: 'start', behavior: 'smooth'}); blk.classList.add('enq-flash'); setTimeout(() => blk.classList.remove('enq-flash'), 1600); return; } if (ap) return;
         const c = norm(c0); H.dialog('fisc-dlg', T('ENQUÊTE'), `🧾 ${T('La pièce')}`, pieceHtml(c, WHO.get(pidOf(c, H)) || null, {num: numLabel(Pz.st, n), title: c0.title}), {okLabel: ''});
     }
 
@@ -620,7 +806,7 @@
         const rows = arr(Pz?.list).map(x => {
             const id = String(x.k).slice(2), num = numLabel(Pz.st, x.n);
             if (String(x.k)[0] === 'm') { const m = arr(media).find(y => Number(y.id) === Number(id)); return m ? [x.n, num, m.title || m.filename, '', has('pieces')] : null; }
-            const c0 = arr(custom).find(y => y && y.id === id); if (!kindFisc(c0) || c0.hid) return null;
+            const c0 = arr(custom).find(y => y && y.id === id), ap = c0?.kind === 'archive' && !c0.hid ? ext.archivesParlent?.pieceOf?.(c0) : null; if (ap) return [x.n, num, ap.title, ap.ref, has(id)]; /* 🗃 une archive qui parle (app-archives-parlent.js) */ if (!kindFisc(c0) || c0.hid) return null;
             const c = norm(c0), who = WHO.get(Number(c.p.id) || Number(pid) || 0) || null; return who?.living || who?.private ? null : [x.n, num, c.ptitre || c0.title || TITLE(), ref(c, who), has(id)];
         }).filter(Boolean);
         return rows.length ? `<h2>🗂 ${esc(T('Liste des pièces'))}</h2><ul class="fisc-list">${rows.map(([n, num, t, s, on]) => `<li>${on ? `<a class="enq-piece" href="#piece-${Number(n)}">${esc(num)}</a>` : `<b>${esc(num)}</b>`} <b>${esc(t)}</b>${s ? ` <small>${esc(s)}</small>` : ''}</li>`).join('')}</ul>` : '';

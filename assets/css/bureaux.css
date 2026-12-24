@@ -1,0 +1,28 @@
+/* 🏛 « Quel bureau pour quelle commune ? » (heritage-bureaux.js) */
+.bur, .bur-pad { display: grid; gap: 12px; min-width: 0; }
+.bur-pad { padding: 10px 20px; }
+.bur-pad .bur { padding: 0; }
+.bur-box, .bur-card { min-width: 0; padding: 10px 12px; border: 2px solid var(--ink); background: var(--white); overflow-wrap: anywhere; }
+.bur-box { box-shadow: var(--shadow-small); }
+.bur h3, .bur h4 { margin: 0 0 8px; }
+.bur p { margin: 6px 0; }
+.bur label, .bur-form label { display: grid; gap: 4px; min-width: 0; font-weight: 800; font-size: 14px; }
+.bur label.checkbox-line { display: flex; font-weight: 400; }
+.bur input:not([type=checkbox]), .bur select, .bur-form input, .bur-form select, .bur-form textarea { width: 100%; min-width: 0; font-weight: 400; }
+.bur-form input[type=color] { width: 4em; padding: 2px; min-height: 40px; }
+.bur-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.bur-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin-top: 10px; }
+.bur-kinds, .bur-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bur-li { display: grid; margin: 0; padding: 0; list-style: none; }
+.bur-li li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line-color); }
+.bur-li li > div { flex: 1 1 14em; min-width: 0; }
+.bur-li small { display: block; color: var(--muted); }
+.bur-pc { color: var(--muted); font-size: 13px; }
+.bur-dot { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 2px solid var(--ink); background: var(--c); }
+.bur-map { display: block; width: 100%; height: auto; max-height: 420px; color: var(--ink); border: 1px solid var(--line-color); }
+.bur-map text { fill: var(--ink); font-size: 12px; }
+.bur-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.bur-leg i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 2px solid var(--ink); background: var(--c); }
+.bur-set summary { padding: 6px 0; font-weight: 800; cursor: pointer; }
+.bur-home { margin: 8px 0; }
+@media (max-width: 480px) { .bur-pad { padding: 8px 12px; } }

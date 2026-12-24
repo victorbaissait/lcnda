@@ -366,14 +366,21 @@
             <div class="ap3-tw-why"><small>${esc([it.shared?.length ? i18n('mêmes personnes : {names}', {names: it.shared.join(', ')}) : '', it.days != null ? i18n('{what} d’écart', {what: pl(it.days, 'jour')}) : ''].filter(Boolean).join(' · '))}</small></div>
             <div class="ap2-acts"><button type="button" class="button small secondary" data-ap3-twside="${i}">◫ ${esc(i18n('Côte à côte'))}</button>
                 ${ro() ? '' : it.linked ? `<button type="button" class="button small secondary" data-ap3-twoff="${i}">${esc(i18n('Délier'))}</button>` : `<button type="button" class="button small" data-ap3-twon="${i}">🔗 ${esc(i18n('Lier ces deux actes'))}</button>`}</div></div>`;
+        const ancien = x => { const y = Number(/\b1[4-9]\d\d\b/.exec(String(x.date || ''))?.[0]) || 0; return y > 0 && y < 1804; }; // avant le Code civil : pas d'article à citer
+        const deux = x => (x ? `<div class="ap3-deux"><p><b>${esc(i18n('Les bans dans deux paroisses : deux domiciles'))}</b></p><p>${esc(i18n('Publiés à {lieux}. Chacune des deux personnes a sans doute son domicile dans l’une de ces communes.', {lieux: x.lieux.join(', ')}))}</p>
+            <p>${esc(x.mariage ? i18n('Le mariage est parmi tes actes : compare les domiciles qu’il écrit.') : ancien(x) ? i18n('Le mariage suit souvent de près : cherche son acte dans ces deux paroisses.') : i18n('Le mariage devait avoir lieu dans l’année (article 65) : cherche son acte dans ces deux communes.'))}</p>
+            ${ancien(x) ? '' : `<p><small>${esc(i18n('Sauf si l’une des deux communes est un ancien domicile, ou celui des parents (articles 167 et 168).'))} <a href="https://archive.org/details/10548846bsb" target="_blank" rel="noopener noreferrer">${esc(i18n('Code civil de 1804, article 166'))} ↗</a></small></p>`}
+            ${ro() || x.mariage || !ext.greffes ? '' : `<div class="ap2-acts"><button type="button" class="button small secondary" data-ap3-deux>＋ ${esc(i18n('Une piste'))}</button></div>`}</div>` : '');
         const dg = ext.openDialog({eyebrow: i18n('ACTES LIÉS'), title: `🔗 ${i18n('Actes jumeaux')}`, wide: true, submitLabel: 'Fermer', onSubmit: () => true,
             body: `<p class="ui-hint">${esc(i18n('Publication des bans et mariage, naissance et baptême, décès et inhumation, contrat et mariage : parmi tes actes, ceux qui ont les mêmes personnes à des dates proches. Rien n’est lié sans ton accord.'))}</p>
+                ${deux(R.deux)}
                 <div class="ap3-tws" data-ap3-tws>${items.length ? items.map(card).join('') : emptyLine(i18n('Aucun acte jumeau trouvé parmi tes actes.'), '🔗')}</div><div class="ap3-side" data-ap3-side hidden></div>`,
             onOpen: d => d.classList.add('ap3-twdlg')});
         const box = dg.querySelector('[data-ap3-tws]'), side = dg.querySelector('[data-ap3-side]'), redraw = () => { box.innerHTML = items.map(card).join(''); };
         const highlight = (text, names) => { let h = esc(text); (names || []).forEach(n => { n.split(' ').filter(w => w.length > 2).forEach(w => { h = h.replace(new RegExp(`(^|[^\\p{L}])(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=[^\\p{L}]|$)`, 'giu'), '$1<mark>$2</mark>'); }); }); return h; };
         const folded = s => D().fold(s);
         dg.addEventListener('click', async e => {
+            if (e.target.closest('[data-ap3-deux]')) return ext.greffes.piste(i18n('Chercher le mariage après les bans'), i18n('Bans publiés à {lieux}{date}. Cherche l’acte de mariage dans ces communes, dans l’année qui suit.', {lieux: R.deux.lieux.join(', '), date: R.deux.date ? ` (${R.deux.date})` : ''}), 0, i18n('ACTES LIÉS'));
             const sb = e.target.closest('[data-ap3-twside]');
             if (sb) { const it = items[Number(sb.dataset.ap3Twside)]; let o; try { o = await A().api('act_transcription', {id: it.id}); } catch (err) { return toast(err.message, 'error'); }
                 const names = (it.shared || []).map(folded), mk = t => highlight(t, names);

@@ -66,7 +66,65 @@
     const OWN = '[data-dfa-pids],[data-dfa-pid],[data-c2-pids],[data-c2-pid],[data-c2-step],[data-cq-i],.cpr-c,[data-cpr-person],[data-cq-person],[data-cq-trade],[data-cq-crisis-open],.cq-miss,[data-geo-zoom],[data-p9-install],.dg-note,a,button,[data-dgn-h]';
     const tagOf = el => String(el?.tagName || '').toLowerCase();
     const titleOf = el => { const t = [...(el?.children || [])].find(c => tagOf(c) === 'title'); return t ? t.textContent.trim() : ''; };
-    /** l'élément visé (dans le dessin) → {el, mode: 'ex' | 'title', title} ou null */
+    /* ── un plan « vu d'en haut » (heritage-diagram-haut.js) : ses morceaux ont un nom (data-pn), pas d'info-bulle ;
+          la bulle dit ce que le tableau sait du morceau : ses colonnes remplies, chacune avec son nom ── */
+    const PLAN_SKIP = /^(color|lat|lon|x|y|geo|forme|police|taille|pid|ids|photo|img|image)$/;
+    const isPlan = svg => svg?.getAttribute?.('data-plat') === '1';
+    const PLAN_SUM = /^(n|v|value|kids|docs|evs|deeds|photos|letters|proofs|hours|hab|area)$/; // ce qui s'additionne quand plusieurs lignes parlent du même morceau
+    const planWord = s => String(s ?? '').replace(/\s*\([^()]*\)\s*$/, '').trim();
+    const planLabel = s => i18n(String(s ?? '')).replace(/\s*[(（:].*$/, '').trim();
+    const planIndex = new WeakMap(); // un dessin → ce qui se cherche par son nom (refait à chaque nouveau dessin)
+    function planRows(svg, spec) {
+        let ix = svg && planIndex.get(svg); if (ix) return ix;
+        ix = {first: new Map(), other: new Map(), pairs: new Map(), tas: new Map(), names: []};
+        const grids = ext.diagramRender?.KINDS?.[spec?.kind]?.grids, put = (m, k, x) => { if (k) { const l = m.get(k); if (l) l.push(x); else m.set(k, [x]); } };
+        (Array.isArray(grids) ? grids : []).forEach(g => {
+            const cols = (Array.isArray(g?.cols) ? g.cols : []).filter(c => c?.k), text = cols.filter(c => !c.type || c.type === 'text' || c.type === 'place' || c.type === 'person');
+            (Array.isArray(spec?.[g?.key]) ? spec[g.key] : []).slice(0, 5000).forEach((row, i) => {
+                if (!row || typeof row !== 'object') return;
+                text.forEach((c, j) => { const x = {row, i, cols, k: c.k}, brut = String(row[c.k] ?? '').trim(), deux = !j && /^(.+?)\s+:\s+(.+)$/.exec(brut);
+                    for (const w of new Set([brut, planWord(brut), ...(deux ? [`${deux[1]}, ${deux[2]}`] : [])])) put(j ? ix.other : ix.first, w, x);
+                    if (deux) put(ix.tas, deux[1], {...x, tas: deux[1]}); }); // « Ussel : Laboureurs » : la part « Ussel, Laboureurs », et tout Ussel ensemble
+                if (text.length > 1) { const [a, b] = [planWord(row[text[0].k]), planWord(row[text[1].k])]; if (a && b) { put(ix.pairs, `${a}|${b}`, {row, i, cols, k: text[0].k, k2: text[1].k}); put(ix.pairs, `${b}|${a}`, {row, i, cols, k: text[0].k, k2: text[1].k}); } }
+            });
+        });
+        ix.names = [...new Set([...ix.first.keys(), ...ix.tas.keys()])].filter(w => w.length > 1).sort((a, b) => b.length - a.length).slice(0, 1000);
+        if (svg) planIndex.set(svg, ix);
+        return ix;
+    }
+    /** un morceau d'un plan → ce que dira la bulle, ou null (un arbre, une rivière, une rue : rien à dire) */
+    function planOf(el, spec, svg = el?.closest?.('svg')) {
+        const nom = String(el?.dataset?.pn || '').trim(); if (!nom) return null;
+        const ix = planRows(svg, spec), at = nom.indexOf(' : '), words = [nom, planWord(nom)];
+        if (at > 0) words.push(nom.slice(at + 3).trim(), planWord(nom.slice(at + 3)), nom.slice(0, at).trim());
+        let hit = null, title = '', same = null, deux = false;
+        const val = (x, k) => String(x.row[k] ?? '').trim();
+        // plusieurs lignes du même nom : celle dont une autre case est écrite dans le nom du morceau (« Étienne MAZAUD (1616–1680) »), sinon toutes ensemble
+        const no = (/^[\w-]+:(\d+)(?:-|$)/.exec(el.dataset.pc || '') || [])[1] || ''; // « maison:10-etienne-lacombe » : le numéro Sosa sépare deux personnes du même nom
+        const dit = x => { const reste = nom.split(planWord(val(x, x.k))).join(' '); return x.cols.filter(c => c.k !== x.k && val(x, c.k).length > 2 && reste.includes(val(x, c.k))).length + (no && val(x, 'sosa') === no ? 9 : 0); };
+        const pick = l0 => { const l = l0.filter(x => x.cols === l0[0].cols), pts = l.length > 1 && !l[0].tas ? l.map(dit) : l.map(() => 0), top = Math.max(...pts); same = l.filter((x, i) => pts[i] === top); hit = same[0]; title = hit.tas || val(hit, hit.k); };
+        for (const w of words) { const l = ix.first.get(w) || ix.tas.get(w); if (l) { pick(l); break; } }
+        if (!hit) for (const w of words) { // « MAZAUD 1850-1900 » : la ligne MAZAUD dont une autre case dit 1850-1900
+            const x = ix.names.find(y => w.startsWith(y + ' ')); if (!x) continue; const rest = w.slice(x.length + 1).trim(), l = (ix.first.get(x) || []).filter(y => y.cols.some(c => val(y, c.k) === rest)); if (l.length) { hit = l[0]; same = l; title = w; break; } } // « LACOMBE – MAZAUD » : la ou les lignes qui relient les deux
+        if (!hit) for (const w of words) { const two = w.split(/ – | → | et | \/ /); if (two.length !== 2) continue; deux = true; const l = ix.pairs.get(`${two[0].trim()}|${two[1].trim()}`); if (l) { hit = l[0]; same = l; title = w; break; } }
+        if (!hit && !deux) { const w = ix.names.find(x => words.some(y => y.length > x.length && y.endsWith(x) && /[\s’']/.test(y[y.length - x.length - 1]))); if (w) pick(ix.first.get(w) || ix.tas.get(w)); }
+        if (!hit) for (const w of words) { const l = ix.other.get(w); if (l) { hit = l[0]; same = l.filter(x => x.cols === hit.cols); title = w; break; } }
+        if (!hit) return null;
+        const {row, cols} = hit, facts = [], all = [...new Set((same || [hit]).map(x => x.row))], many = all.length, count = cols.find(c => c.k === 'n') || cols.find(c => (c.k === 'v' || c.k === 'value') && c.type === 'number');
+        const sum = c => all.reduce((a, r) => { const x = num(r[c.k]); return a + (Number.isFinite(x) ? x : String(r[c.k] ?? '').trim() === '' && /\bvide\s*[:=]/.test(String(c.label)) ? 1 : 0); }, 0);
+        const suites = row.s0 !== undefined && Array.isArray(spec?.series) ? spec.series.map((x, i) => ({k: `s${i}`, label: x?.name || i18n('Combien')})).slice(0, 8) : []; // un tableau à séries (camembert, barres) : ses nombres sont dans s0, s1…
+        const total = suites.length ? suites.reduce((a, c) => a + sum(c), 0) : count ? (many > 1 ? sum(count) : num(row[count.k])) : NaN;
+        if (many > 1) { facts.push(['', i18n('{n} lignes', {n: nf(many)})]); [...cols.filter(c => c.type === 'number' && PLAN_SUM.test(c.k)), ...suites].forEach(c => { const s = sum(c); if (s) facts.push([planLabel(c.label), nf(s, 2)]); }); }
+        else cols.forEach(c => {
+            if (c.k === hit.k || c.k === hit.k2 || PLAN_SKIP.test(c.k) || c.type === 'color' || facts.length >= 8) return;
+            const v = String(row[c.k] ?? '').trim(); if (!v) return;
+            const t = c.type === 'select' ? i18n(String((c.choices || []).find(x => String(x?.[0]) === v)?.[1] ?? v)) : c.type === 'number' && c.k !== 'year' && c.k !== 'born' && c.k !== 'died' && Number.isFinite(num(v)) ? nf(num(v), 2) : placeName(v).slice(0, 160);
+            if (t) facts.push([planLabel(c.label), t]);
+        });
+        const ids = many > 1 ? [] : idList(row.ids); if (!ids.length && many <= 1 && Number(row.pid) > 0) ids.push(Number(row.pid));
+        return {title, valueText: '', value: (count || suites.length) && Number.isFinite(total) ? total : null, multi: many > 1, total: null, pct: null, rank: null, note: '', items: [], ids, facts, row};
+    }
+    /** l'élément visé (dans le dessin) → {el, mode: 'ex' | 'title' | 'plan', title, d} ou null */
     function targetOf(t, box) {
         const svg = box?.querySelector('svg'); if (!svg || !t || !svg.contains(t) || t === svg) return null;
         const ex = t.closest('[data-bl]'); if (ex && svg.contains(ex)) return {el: ex, mode: 'ex'};
@@ -76,8 +134,9 @@
             if (el.closest(OWN) || tagOf(el) === 'svg') return null;
             const ti = titleOf(el); if (ti) return {el, mode: 'title', title: ti};
         }
-        return null;
+        return isPlan(svg) ? planTarget(t.closest('[data-pc][data-pn]'), box?._blSpec || {}, svg) : null;
     }
+    const planTarget = (el, spec, svg) => { const d = el && svg.contains(el) ? planOf(el, spec, svg) : null; return !d ? null : !d.multi && (d.row.s0 !== undefined || (d.row.label !== undefined && d.row.value !== undefined)) ? {el, mode: 'title', title: d.title, row: d.row} : {el, mode: 'plan', title: d.title, d}; };
     const placeName = s => String(s ?? '').replace(/\s+-?\d{1,3}(?:[.,]\d+)?\s*,\s*-?\d{1,3}(?:[.,]\d+)?\s*$/, '').trim();
     const WHAT = {n: 'Naissance', d: 'Décès', m: 'Mariage', r: 'Résidence'};
     const whatOf = r => { const w = String(r?.what ?? '').trim().toLowerCase(); if (WHAT[w]) return w; const tg = String(r?.tag || '').toUpperCase();
@@ -94,6 +153,7 @@
     }
     /** ce que la bulle montre : {title, valueText, value, pct, rank, total, note, items: [{pid, name, date, place, what, year, gender}], ids} */
     function dataOf(tg, spec, box) {
+        if (tg.mode === 'plan') return tg.d;
         const svg = box.querySelector('svg'), rows = rowsOf(spec);
         if (tg.mode === 'ex') {
             const el = tg.el, v = num(el.dataset.blV), all = [...svg.querySelectorAll('[data-bl]')].map(x => num(x.dataset.blV)).filter(Number.isFinite);
@@ -104,15 +164,15 @@
             return {title: el.dataset.blT || '', valueText: el.dataset.blVt || (Number.isFinite(v) ? nf(v, 2) : ''), value: v, total, pct: total > 0 && Number.isFinite(v) ? v / total * 100 : null,
                 rank: Number.isFinite(v) ? 1 + all.filter(x => x > v).length : null, note: el.dataset.blNote || '', items, ids: ids.length ? ids : [...new Set(items.map(x => x.pid).filter(Boolean))]};
         }
-        const {label, series, value} = splitTitle(tg.title);
         const key = r => String(r.label ?? r.name ?? r.word ?? r.place ?? '').trim();
-        const row = rows.find(r => key(r) === label) || null;
+        const {label, series, value} = tg.row ? {label: key(tg.row), series: '', value: ''} : splitTitle(tg.title); // un plan vu d'en haut a déjà trouvé sa ligne : « Ussel : Laboureurs » n'est pas « Ussel » qui vaut « Laboureurs »
+        const row = tg.row || rows.find(r => key(r) === label) || null, deux = tg.row ? /^(.+?)\s+:\s+(.+)$/.exec(label) : null, lot = deux ? rows.filter(r => key(r).startsWith(`${deux[1]} : `)) : rows; // une part : comptée dans son rond, pas dans tous
         const ser = Array.isArray(spec.series) ? spec.series : [], j = Math.max(0, ser.findIndex(s => String(s?.name || '') === series));
         const v = row ? num(row['s' + j] ?? row.value ?? row.v) : num(value);
-        const col = rows.map(r => num(r['s' + j] ?? r.value ?? r.v)).filter(Number.isFinite), total = col.reduce((a, b) => a + Math.max(0, b), 0);
+        const col = lot.map(r => num(r['s' + j] ?? r.value ?? r.v)).filter(Number.isFinite), total = col.reduce((a, b) => a + Math.max(0, b), 0);
         const ids = row ? idList(row['ids' + j] ?? (j === 0 ? row.ids : '')) : [];
         if (row && !ids.length && Number(row.pid) > 0) ids.push(Number(row.pid));
-        return {title: series ? `${label} — ${series}` : label || tg.title, valueText: value || (Number.isFinite(v) ? nf(v, 2) : ''), value: v, total: row ? total : null,
+        return {title: deux ? `${deux[1]} — ${deux[2]}` : series ? `${label} — ${series}` : label || tg.title, valueText: value || (Number.isFinite(v) ? nf(v, 2) : ''), value: v, total: row ? total : null,
             pct: row && total > 0 && Number.isFinite(v) ? v / total * 100 : null, rank: row && Number.isFinite(v) ? 1 + col.filter(x => x > v).length : null,
             note: row ? String(row.note ?? row.comment ?? '').slice(0, 300) : '', items: [], ids};
     }
@@ -166,7 +226,7 @@
     }
     /** le texte à soi : {zone}, {valeur}, {pourcentage}, {rang}, {total}, {n}, {titre} */
     const fillText = (t, d, n, spec) => String(t || '').replace(/\{(zone|valeur|pourcentage|rang|total|n|titre)\}/g, (m, k) => ({
-        zone: d.title, valeur: d.valueText, pourcentage: d.pct === null || d.pct === undefined ? '—' : `${nf(d.pct, 1)} %`, rang: d.rank ?? '—', total: d.total === null || d.total === undefined ? '—' : nf(d.total, 2),
+        zone: d.title, valeur: d.valueText || (d.facts && Number.isFinite(d.value) ? nf(d.value, 2) : ''), pourcentage: d.pct === null || d.pct === undefined ? '—' : `${nf(d.pct, 1)} %`, rang: d.rank ?? '—', total: d.total === null || d.total === undefined ? '—' : nf(d.total, 2),
         n: nf(n), titre: spec?.o?.title || ''}[k] ?? m));
     /** le HTML de la bulle (aussi l'aperçu dans « Personnaliser ») ; items : null = en cours de lecture */
     function render(d, items, st, spec, {editor = false, pinned = false} = {}) {
@@ -180,7 +240,7 @@
         const pin = !editor || kiosk() ? '' : pinned ? `<button type="button" class="button small secondary is-on" data-bl-unpin aria-pressed="true" title="${esc(i18n('Ce chiffre est figé sur le dessin : un clic retire l’annotation (↶ Annuler pour la remettre)'))}">📌 ${esc(i18n('Figé · Retirer'))}</button>`
             : `<button type="button" class="button small secondary" data-bl-pin title="${esc(i18n('Garder ce chiffre sur le dessin, comme une annotation (il part à l’export)'))}">📌 ${esc(i18n('Figer'))}</button>`;
         return `<div class="h-bl-head"><div class="h-bl-hd"><b class="h-bl-t">${esc(d.title || i18n('Élément'))}</b>${d.valueText !== '' ? `<span class="h-bl-v">${esc(d.valueText)}</span>` : ''}</div><button type="button" class="icon-button small h-bl-x" data-bl-x aria-label="${esc(i18n('Fermer'))}" title="${esc(i18n('Fermer (Échap)'))}">×</button></div>
-            ${free}${d.note ? `<p class="h-bl-note">📝 ${esc(d.note)}</p>` : ''}
+            ${free}${d.facts?.length ? `<dl class="h-bl-facts">${d.facts.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}${d.note ? `<p class="h-bl-note">📝 ${esc(d.note)}</p>` : ''}
             ${list === null ? `<p class="h-bl-load muted">${esc(i18n('Lecture…'))}</p>` : list.length ? `<ul class="h-bl-list" data-bl-list>${shown.map(li).join('')}</ul>${list.length > shown.length ? `<p class="h-bl-more muted">${esc(i18n('et {n} de plus…', {n: nf(list.length - shown.length)}))}</p>` : ''}` : ''}
             ${list ? splitHtml(list, st.split) : ''}
             ${list && list.length ? `<div class="h-bl-acts">${canTake ? `<button type="button" class="button small secondary" data-bl-take>🧺 ${esc(i18n('Mettre dans un panier'))}</button>` : ''}${list.some(x => x.pid) && ext.diagramPeopleDialog ? `<button type="button" class="button small secondary" data-bl-list-open>☰ ${esc(i18n('Voir en liste'))}</button>` : ''}<button type="button" class="button small secondary" data-bl-copy>⧉ ${esc(i18n('Copier'))}</button>${pin}</div>`
@@ -226,7 +286,7 @@
     function onOutside(e) { if (!cur) return; if (cur.pop.contains(e.target) || e.target.closest?.('.ui-actmenu, .toast, .cx-bpick, dialog.dfa-people')) return; if (targetOf(e.target, cur.box)?.el === cur.el) return; close(); }
     async function open(el, box, {keyboard = false} = {}) {
         const spec = box._blSpec || {}, api = box._blApi || null, st = settings(spec);
-        const tg = el.matches?.('[data-bl]') ? {el, mode: 'ex'} : {el, mode: 'title', title: titleOf(el)};
+        const tg = el.matches?.('[data-bl]') ? {el, mode: 'ex'} : (!titleOf(el) && isPlan(el.closest?.('svg')) && planTarget(el, spec, el.closest('svg'))) || {el, mode: 'title', title: titleOf(el)};
         if (cur && cur.el === el) { close({focus: keyboard}); return null; }
         close();
         const d = dataOf(tg, spec, box), editor = !!api, key = pinKey(el, d), pinned = () => editor && pinIndex(api, key) >= 0;
@@ -248,7 +308,7 @@
         }
         return pop;
     }
-    const lines = c => [`${c.d.title}${c.d.valueText !== '' ? ' : ' + c.d.valueText : ''}`, ...(c.st.text ? [fillText(c.st.text, c.d, (c.items || []).length, c.spec)] : []), ...(c.d.note ? [c.d.note] : []),
+    const lines = c => [`${c.d.title}${c.d.valueText !== '' ? ' : ' + c.d.valueText : ''}`, ...(c.st.text ? [fillText(c.st.text, c.d, (c.items || []).length, c.spec)] : []), ...(c.d.facts || []).map(([l, v]) => (l ? `${l} : ${v}` : v)), ...(c.d.note ? [c.d.note] : []),
         ...sortItems(c.items || [], c.st.sort).map(it => '- ' + [it.name, it.hidden ? '' : lifeOf(it, c.st.dateFmt), it.hidden ? '' : [it.what && WHAT[it.what] ? i18n(WHAT[it.what]) : '', fmtDate(it.date, c.st.dateFmt)].filter(Boolean).join(' '), it.hidden ? '' : it.place].filter(Boolean).join(' · '))];
     async function copyText(t) {
         try { await navigator.clipboard.writeText(t); return true; } catch (_) {
@@ -282,7 +342,7 @@
                 return;
             }
             const l = notesNow(); if (l.length >= 60) return toast(i18n('60 annotations au plus.'), 'error');
-            const text = (c.st.text ? fillText(c.st.text, c.d, (c.items || []).length, c.spec) : `${c.d.title}${c.d.valueText !== '' ? ' : ' + c.d.valueText : ''}`).slice(0, 120);
+            const text = (c.st.text ? fillText(c.st.text, c.d, (c.items || []).length, c.spec) : `${c.d.title}${c.d.valueText !== '' ? ' : ' + c.d.valueText : c.d.facts?.length ? ' · ' + c.d.facts[0].filter(Boolean).join(' : ') : ''}`).slice(0, 120);
             const n = {t: 'text', text, color: hexOk(c.st.accent) ? c.st.accent : '#1d1d1f', anchor: 'middle', ...pinAt(c, text), pin: c.key};
             l.push(n); close(); redraw();
             undoToast(i18n('📌 Bulle figée en annotation'), () => { const l2 = notesNow(), j = find(l2, n); if (j >= 0) l2.splice(j, 1); redraw(); }, () => { const l2 = notesNow(); if (find(l2, n) < 0) l2.push(n); redraw(); });
@@ -313,10 +373,13 @@
         const svg = box.querySelector('svg'); if (!svg || settings(box._blSpec).on === false) return;
         const list = [...svg.querySelectorAll('[data-bl]')];
         if (list.length < MAX_FOCUS) svg.querySelectorAll('title').forEach(t => { const el = t.parentElement; if (!el || el === svg || el.closest(OWN) || el.closest('[data-bl]') || list.length >= MAX_FOCUS) return; if (t.textContent.trim()) list.push(el); });
+        const plan = new Map(); if (isPlan(svg) && list.length < MAX_FOCUS) { const spec = box._blSpec || {}, vus = new Set(); // un plan : un arrêt par ligne du tableau (la maison, pas son étiquette)
+            svg.querySelectorAll('[data-pc][data-pn]').forEach(el => { if (list.length >= MAX_FOCUS || el.closest(OWN) || titleOf(el)) return; const d = planOf(el, spec, svg); if (!d || vus.has(d.row)) return; vus.add(d.row); plan.set(el, d); list.push(el); }); }
         list.slice(0, MAX_FOCUS).forEach(el => {
             if (el.hasAttribute('data-bl-k')) return;
             el.setAttribute('data-bl-k', '1'); el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button'); el.setAttribute('aria-haspopup', 'dialog'); el.setAttribute('aria-expanded', 'false');
-            el.setAttribute('aria-label', el.dataset.blT ? `${el.dataset.blT} : ${el.dataset.blVt ?? ''}` : titleOf(el));
+            const d = plan.get(el);
+            el.setAttribute('aria-label', d ? [d.title, ...d.facts.slice(0, 4).map(f => f.filter(Boolean).join(' : '))].join(', ') : el.dataset.blT ? `${el.dataset.blT} : ${el.dataset.blVt ?? ''}` : titleOf(el));
         });
     }
     function attach(box, spec, api) {
@@ -445,7 +508,7 @@
     }
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({id: 'bulle', title: '💬 ' + i18n('Bulle'), hint: i18n('Ce qui s’ouvre quand on clique sur une case, une barre, une part, un point : les personnes et les événements derrière le chiffre.'), html: secHtml, bind: bindSec});
 
-    ext.diagramBulle = {attach, open: (el, box, o) => open(el, box, o), close, clean, settings, DEF, FIELDS, render, dataOf, targetOf, fillText, current: () => cur};
+    ext.diagramBulle = {attach, open: (el, box, o) => open(el, box, o), close, clean, settings, DEF, FIELDS, render, dataOf, targetOf, planOf, fillText, current: () => cur};
     // les dessins posés avant l'arrivée de ce fichier (heritage-diagram-perso.js les a retenus)
     const late = () => document.querySelectorAll('.h-bl-host').forEach(b => { try { attach(b, b._blSpec, b._blApi); } catch (e) { console.error(e); } });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', late); else late();

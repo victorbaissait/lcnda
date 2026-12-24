@@ -173,7 +173,7 @@
                 if (a.t === 'pass') { dire(st, p, i18n('« Je passe »')); if (E.attend) { E.tient = E.demande; } return this.suite(st); }
                 if (a.t === 'oui' && E.attend) { dire(st, p, i18n('« Oui »')); E.attend = false; st.turn = E.demande; return {ok: true}; }
                 if (a.t !== 'bid' || E.attend || !ANNONCES.includes(a.v) || a.v <= E.val || (E.tour === 2 && a.v !== 18)) return {ok: false, msg: E.attend ? i18n('Réponds « oui » ou passe.') : i18n('Il faut dire une valeur plus haute, ou passer.')};
-                E.val = a.v; dire(st, p, i18n('« {n} »', {n: String(a.v)})); if (E.tour === 2) { E.tour = 3; return this.suite(st); }
+                E.val = a.v; dire(st, p, i18n('« {name} »', {name: String(a.v)})); if (E.tour === 2) { E.tour = 3; return this.suite(st); }
                 E.attend = true; st.turn = E.tient; return {ok: true};
             }
             if (st.phase === 'skat') {
@@ -378,7 +378,7 @@
             if (st.phase !== 'play' || a.t !== 'play') return {ok: false};
             const c = h.find(x => x.i === a.c); if (!c) return {ok: false, msg: i18n('Cette carte n’est pas dans ta main.')};
             if (st.compte + v10(c) > 31) return {ok: false, msg: i18n('On ne dépasse pas 31 : choisis une carte plus petite.')};
-            h.splice(h.indexOf(c), 1); st.compte += v10(c); st.rangee.push({p, c}); const x = pique(st.rangee.map(y => y.c), st.compte); dire(st, p, x.v ? i18n('« {n}, pour {v} »', {n: String(st.compte), v: String(x.v)}) : i18n('« {n} »', {n: String(st.compte)})); st.dit[1 - p] = '';
+            h.splice(h.indexOf(c), 1); st.compte += v10(c); st.rangee.push({p, c}); const x = pique(st.rangee.map(y => y.c), st.compte); dire(st, p, x.v ? i18n('« {n}, pour {v} »', {n: String(st.compte), v: String(x.v)}) : i18n('« {name} »', {name: String(st.compte)})); st.dit[1 - p] = '';
             const quoi = [x.somme ? i18n('Total de {n}', {n: String(x.somme)}) : '', x.pair === 2 ? i18n('Une paire') : x.pair === 6 ? i18n('Trois cartes pareilles') : x.pair === 12 ? i18n('Quatre cartes pareilles') : '', x.suite ? i18n('Suite de {n} cartes', {n: String(x.suite)}) : ''].filter(Boolean).join(' + ');
             st.dernier = {p, v: x.v, compte: st.compte}; if (this.ajoute(st, p, x.v, quoi)) return {ok: true};
             const N = tourner(st.hands, p, st.rangee, st.compte, this.cinq(st));

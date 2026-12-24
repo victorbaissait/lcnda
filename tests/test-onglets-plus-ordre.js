@@ -141,6 +141,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             const top = dlg.locator('[data-tp-order] .order-row').first();
             await top.evaluate(e => { let p = e.parentElement; while (p && !(/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1)) p = p.parentElement; (p || document.scrollingElement).scrollTop += e.getBoundingClientRect().top - 330; });
             await page.waitForTimeout(150);
+            // (un message affiché par-dessus, « ✓ Onglet … ajouté », couvre le bas de la liste : on le ferme, comme on le ferait à la main)
+            await page.evaluate(() => document.querySelectorAll('.ui-toast [data-toast-x]').forEach(b => b.click())); await page.waitForTimeout(400);
             const from = await g.boundingBox(), to = await top.boundingBox(), x = from.x + from.width / 2, y0 = from.y + from.height / 2, y1 = to.y + 10;
             await page.mouse.move(x, y0); await page.mouse.down();
             for (let i = 1; i <= 16; i++) { await page.mouse.move(x + 4, y0 + (y1 - y0) * i / 16); await page.waitForTimeout(30); }

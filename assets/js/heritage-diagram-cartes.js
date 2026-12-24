@@ -57,6 +57,7 @@
     const FILES = {'monde-110m': 'ne', 'monde-50m': 'ne', continents: 'ne', 'fr-departements': 'ign', 'fr-regions': 'ign', 'be-provinces': 'nuts', 'be-regions': 'nuts', 'ch-cantons': 'nuts', 'ch-regions': 'nuts', 'lu-cantons': 'osm', 'eu-nuts1': 'nuts', 'eu-nuts2': 'nuts', 'eu-nuts3': 'nuts', 'us-comtes': 'usc',
         'fr-communes': 'frc', 'be-communes': 'bec', 'ch-communes': 'chc', 'lu-communes': 'luc', 'fr-circo-2012': 'circ12', 'fr-circo-1988': 'circ88', 'fr-cantons-2014': 'cog14', 'fr-arrondissements-2014': 'cog14', 'fr-regions-2015': 'cog14',
         'fr-1789-generalites': 'ar89', 'fr-1789-provinces': 'ar89', 'fr-1789-dioceses': 'ar89', 'fr-1789-bailliages': 'ar89',
+        'fr-outre-mer': 'frc', // 🏝 les cinq départements d'outre-mer, toutes leurs îles, pour les dessiner en grand (scripts/build-geo-outre-mer.js)
         'fr-arrondissements-plm': 'ign'}; // 🗺 arrondissements municipaux de Paris, Lyon, Marseille (scripts/build-geo-arr-plm.js, aussi dans la Carte libre)
     // les communes : gros fichiers livrés compressés (gzip), chargés seulement quand on choisit ce niveau
     const GZ = new Set(['fr-communes', 'be-communes', 'ch-communes', 'lu-communes', 'eu-nuts3', 'us-comtes', 'fr-circo-2012', 'fr-circo-1988', 'fr-cantons-2014', 'fr-arrondissements-2014', 'fr-regions-2015', 'fr-1789-generalites', 'fr-1789-provinces', 'fr-1789-dioceses', 'fr-1789-bailliages']);
@@ -1809,9 +1810,12 @@
             const nice = v => { const m = 10 ** Math.floor(Math.log10(v)); return [1, 2, 5, 10].map(k => k * m).filter(x => x <= v).pop() || v; };
             const vals = [...new Set([nice(max), nice(max / 4), nice(max / 16)])].filter(v => v >= 1 || max < 1).slice(0, 3), R0 = rad(vals[0]), cx = R0 + 4, by = h + fs * .8 + R0 * 2;
             let leg = '';
-            vals.forEach(v => { const r = rad(v); leg += `<circle cx="${r1(cx)}" cy="${r1(by - r)}" r="${r1(r)}" fill="none" stroke="#55606e" stroke-width="1"/><line x1="${r1(cx)}" x2="${r1(cx + R0 + 10)}" y1="${r1(by - 2 * r)}" y2="${r1(by - 2 * r)}" stroke="#55606e" stroke-dasharray="2 2" stroke-width=".8"/>` + T(cx + R0 + 14, by - 2 * r, `${fmt(v)}${unit ? ' ' + unitFor(v, unit) : ''}`, {size: fs * .82}); });
-            const title = String(spec.series?.[0]?.name || o.legendTitle || '').slice(0, 60); if (title) leg += T(cx + R0 * 2 + fs * 5, by - R0, title, {size: fs * .9, weight: 600});
-            svg += `<g data-dgm-legend="">${leg}</g>`; H = by + fs * .6;
+            // les chiffres gardent leur place, ou descendent un peu : sur un petit écran, ils se touchaient
+            const lsz = fs * .82, mots = vals.map(v => `${fmt(v)}${unit ? ' ' + unitFor(v, unit) : ''}`); let ly = -Infinity, large = 0;
+            vals.forEach((v, i) => { const r = rad(v), yv = by - 2 * r; ly = Math.max(yv, ly + lsz * 1.25); large = Math.max(large, textW(mots[i], lsz)); leg += `<circle cx="${r1(cx)}" cy="${r1(by - r)}" r="${r1(r)}" fill="none" stroke="#55606e" stroke-width="1"/><polyline points="${r1(cx)},${r1(yv)} ${r1(cx + R0 + 3)},${r1(yv)} ${r1(cx + R0 + 10)},${r1(ly)}" fill="none" stroke="#55606e" stroke-dasharray="2 2" stroke-width=".8"/>` + T(cx + R0 + 14, ly, mots[i], {size: lsz}); });
+            let bas = Math.max(by, ly);
+            const title = String(spec.series?.[0]?.name || o.legendTitle || '').slice(0, 60); if (title) { const ts = fs * .9, tx = Math.max(cx + R0 * 2 + fs * 5, cx + R0 + 14 + large + fs * 1.2), cote = tx + textW(title, ts) <= w; if (!cote) bas += ts * 1.7; leg += cote ? T(tx, by - R0, title, {size: ts, weight: 600}) : T(4, bas, title, {size: ts, weight: 600}); }
+            svg += `<g data-dgm-legend="">${leg}</g>`; H = bas + fs * .6;
         }
         if (F.unknown.length && o.showMissing !== false) { svg += T(0, H + fs * .7, i18n('⚠ Lieux sans position : {list} — tape « Nom 48.11, -1.68 » ou « Depuis l’app »', {list: F.unknown.slice(0, 10).join(', ') + (F.unknown.length > 10 ? '…' : '')}), {size: fs * .78, fill: '#a5552a'}); H += fs * 1.5; }
         if (!F.pts.length) svg += T(w / 2, h / 2, 'Ajoute des lieux (ou des zones) et leurs chiffres.', {anchor: 'middle', size: fs, fill: '#555', halo: '#ffffffcc'});
@@ -1852,7 +1856,7 @@
         C('frame', 'Partie de la carte (cadrage)', 'select', {choices: [['', 'Le pays entier'], ['custom', '✋ Mon cadrage (souris ou cadre tracé)']], when: s => mapOf(s.o || {}) === 'pays'}),
         ...Object.entries(MAPS).filter(([k, m]) => k !== 'pays' && m.levels.length > 1).map(([k, m]) => C('level', 'Niveau de détail', 'select', {choices: m.levels.filter(([l]) => parishes || l !== 'par').map(([l, , n]) => [l, n]), ...(k === 'fr' ? {groups: levelGroups} : {}), when: s => mapOf(s.o || {}) === k})),
         C('decoupageYear', 'Année (choisit le découpage ; vide = la fin de la période des chiffres)', 'number', {min: 1700, max: 2100, when: s => mapOf(s.o || {}) === 'fr' && !!AUTO_LV[s.o?.level]}),
-        ...Object.keys(MAPS).filter(k => k !== 'pays').map(k => C('frame', 'Partie de la carte (cadrage)', 'select', {choices: [['', k === 'fr' ? 'France entière' : k === 'monde' ? 'Le monde entier' : `${MAPS[k].label} entière`], ...framesOf(k).map(([f, n]) => [f, n]),
+        ...Object.keys(MAPS).filter(k => k !== 'pays').map(k => C('frame', 'Partie de la carte (cadrage)', 'select', {choices: [['', k === 'fr' ? 'France entière' : k === 'monde' ? 'Le monde entier' : k === 'lu' ? 'Luxembourg entier' : `${MAPS[k].label} entière`], ...framesOf(k).map(([f, n]) => [f, n]),
             ...(MAPS[k].zoneWord ? [['zone', `📍 Zoomer sur ${MAPS[k].zoneWord[0]}…`]] : []), ['custom', '✋ Mon cadrage (souris ou cadre tracé)']], when: s => mapOf(s.o || {}) === k})),
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('frameZone', `${m.zoneWord[1]} (nom ou numéro : ${m.zoneWord[3]})`, 'text', {when: s => mapOf(s.o || {}) === k && s.o?.frame === 'zone'})),
         C('view', 'Mon cadrage : ouest, sud, est, nord (degrés)', 'text', {when: s => s.o?.frame === 'custom'}),

@@ -253,7 +253,7 @@ Visiter la maison à hauteur d’yeux ¦ Evi göz hizasında gez
 📏 Mesurer ¦ 📏 Ölç
 Plan 2D ¦ 2B plan
 Toit ¦ Çatı
-Cotes ¦ Ölçüler
+maison|Cotes ¦ Ölçüler
 Mobilier ¦ Mobilya
 Propriétés de l’élément choisi ¦ Seçilen öğenin özellikleri
 Mobilier : meubles, portes, fenêtres à poser ¦ Mobilya: yerleştirilecek eşyalar, kapılar, pencereler
@@ -1202,7 +1202,7 @@ Image tournée ¦ Görüntü döndürüldü
 Image réglée ¦ Görsel ayarlandı
 Image recadrée ¦ Görsel kırpıldı
 Image zoomée ¦ Görsel yakınlaştırıldı
-Cote ¦ Ölçü
+maison|Cote ¦ Ölçü
 Hauteur (cm) ¦ Yükseklik (cm)
 Contenu ¦ İçerik
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Planı kuzeye göre döndürür: 0° = planın üstü kuzeyde, 90° = planın üstü doğuya bakıyor. Güneş ve gölgeler de buna uyar.

@@ -42,7 +42,7 @@
     const itemName = it => String(it?.title || it?.label || ndName(it || {}, [it?.first_name, it?.last_name].filter(Boolean).join(' ')) || '').trim();
     const num = v => { const s = String(v ?? '').replace(/[\s  ]/g, '').replace(',', '.'); const n = Number(s); return s !== '' && Number.isFinite(n) ? n : ''; };
     const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
-    const DATA_V = 1, memo = {};
+    const DATA_V = 2, memo = {};
     async function readMaybeGz(r) {
         const buf = new Uint8Array(await r.arrayBuffer());
         if (buf[0] !== 0x1f || buf[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(buf));

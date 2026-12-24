@@ -19,7 +19,7 @@
 .ais-reg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:3px 6px;cursor:pointer}
 .ais-reg:hover,.ais-reg:focus-visible{background:var(--grey-bg,#f1f2f4)}
 .ais-hand{color:var(--green,#1a7f37)}
-.ais-hand.is-empty{color:var(--soft,#777);font-style:italic}
+.ais-hand.is-empty{color:var(--muted, #6d6d6d);font-style:italic}
 .ais-src{white-space:nowrap;font-size:12px}
 .ais-sp{flex:1}
 .ais-btn{white-space:nowrap;border:var(--line);background:var(--paper,#fff);color:inherit;font:inherit;font-size:12.5px;padding:3px 9px;cursor:pointer}
@@ -66,7 +66,7 @@
 .air-txt mark{background:#ffe27a;color:inherit;border-radius:2px;padding:0 1px}
 .air-var{font-size:12px;color:var(--vio,#6929c4);border:1px dashed currentColor;border-radius:999px;padding:0 6px}
 .air-layer{font-size:12px;color:var(--muted,#555)}
-.air-soon{margin:8px 0 0;font-size:12.5px;color:var(--soft,#777)}
+.air-soon{margin:8px 0 0;font-size:12.5px;color:var(--muted, #6d6d6d)}
 .air-dlg{width:var(--modal-m)}
 .air-q{width:100%;margin:6px 0 4px;font-size:16px}
 .air-panel.is-compact{border:0;padding:0}

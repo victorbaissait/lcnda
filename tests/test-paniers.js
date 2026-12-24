@@ -26,7 +26,7 @@ const t = async (name, fn) => { try { await t.before?.(); await fn(); console.lo
     const setCur = id => p.evaluate(x => localStorage.setItem('genealogie-connexions-panier', String(x)), id);
     const view = async () => { await closeAll(); await p.evaluate(() => window.LCNDA_EXT.connexions.openBasketView()); await p.waitForSelector('dialog.cx-bview[open] .cx-put-body'); };
     const takeBasket = async () => { await closeAll(); await p.evaluate(() => window.LCNDA_EXT.connexions.openTake({tab: 'basket'})); await p.waitForSelector('.cx-take [data-cx-ttree]', {timeout: 15000}); };
-    const padOk = sel => p.evaluate(s => { const d = document.querySelector(s), r = d.getBoundingClientRect(); return [...d.querySelectorAll('button, input, select, a, textarea')].filter(e => e.getClientRects().length && !e.closest('[hidden]') && !e.matches('.cx-gut'))
+    const padOk = sel => p.evaluate(s => { const d = document.querySelector(s), r = d.getBoundingClientRect(); return [...d.querySelectorAll('button, input, select, a, textarea')].filter(e => e.getClientRects().length && !e.closest('[hidden]') && !e.closest('.toast-region') && !e.matches('.cx-gut'))
         .map(e => [e, e.getBoundingClientRect()]).filter(([, q]) => q.width && (q.left - r.left < 12 || r.right - q.right < 12)).map(([e]) => e.outerHTML.slice(0, 90)); }, sel);
     let fam, mar, tem, cad;
     try {

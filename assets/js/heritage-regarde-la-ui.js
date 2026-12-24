@@ -352,7 +352,7 @@
         let quiet = false;
         if (g.person) { const b = await book(g.person).catch(() => null); if (!b || b.quiet) { quiet = true; g.person = 0; } }
         for (const k of ['q', 'dep', 'from', 'to']) if (o[k] !== undefined) g[k] = String(o[k] || ''); if (o.k) g.k = [].concat(o.k); if (o.w !== undefined) g.w = o.w ? 1 : 0;
-        if (g.person && o.q === undefined && o.dep === undefined && !g.ins) { const s = await startOf(g.person); Object.assign(g, {q: s.q || '', dep: s.dep || '', from: '', to: '', k: []}); g.act = g.act || s.act; }
+        if (g.person && o.q === undefined && o.dep === undefined && !g.ins) { const s = await startOf(g.person); Object.assign(g, {q: s.q || '', dep: s.dep || '', from: o.from ? g.from : '', to: o.to ? g.to : '', k: o.k ? g.k : []}); g.act = g.act || s.act; }
         if (g.ins) g.dep = X.at(g.ins).dep; if (g.dep && !X.deps.includes(g.dep)) g.dep = '';
         if (!host.isConnected) return;
         const st = host._rla = {person: g.person, act: g.act || 'birth', from: 0, to: 0, open: new Map(), rows: new Map(), draw: () => draw()};

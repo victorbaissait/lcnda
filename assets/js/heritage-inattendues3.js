@@ -260,7 +260,7 @@
         [9, 10, 385, 250, 85, 'Localités successives habitées', 'Les adresses données après le service, avec la date : précieux pour suivre la famille entre deux recensements, et pour trouver le bon état civil d’un mariage ou d’une naissance.'],
         [10, 265, 385, 125, 85, 'Réserve et libération', 'Passé dans la réserve de l’armée active, puis dans l’armée territoriale et sa réserve ; « libéré du service militaire le… » (vers 45 ans). Les dates des périodes d’exercice y sont aussi.'],
     ];
-    const ABBR = [['S.A.', 'service armé'], ['S.X. / S. aux.', 'service auxiliaire (non combattant)'], ['Aj.', 'ajourné (à revoir l’année suivante)'], ['Ex.', 'exempté'], ['Disp. art. 21', 'dispensé (soutien de famille, aîné d’orphelins…)'],
+    const ABBR = [['S.A.', 'service armé'], ['S.X. / S. aux.', 'service auxiliaire (non combattant)'], ['Aj.', 'ajourné (à revoir l’année suivante)'], ['Ex.', 'exempté'], ['Disp. art. 21', 'dispensé : aîné d’orphelins, fils de veuve, frère au service…'], ['Disp. art. 22', 'dispensé comme soutien de famille'],
         ['Inc.', 'incorporé'], ['Arr. au corps', 'arrivé au corps (dans son régiment)'], ['Sold. 2e cl.', 'soldat de 2e classe'], ['Cal / Cal-chef', 'caporal / caporal-chef'], ['Sgt / Sgt-maj.', 'sergent / sergent-major'], ['Adj.', 'adjudant'],
         ['R.I.', 'régiment d’infanterie'], ['R.I.T.', 'régiment d’infanterie territoriale'], ['B.C.P.', 'bataillon de chasseurs à pied'], ['R.A.C.', 'régiment d’artillerie de campagne'], ['R.A.L.', 'régiment d’artillerie lourde'], ['R.G.', 'régiment du génie'],
         ['C.O.A.', 'commis et ouvriers d’administration'], ['S.I.M.', 'section d’infirmiers militaires'], ['G.V.C.', 'garde des voies de communication'], ['C.H.R.', 'compagnie hors rang'],

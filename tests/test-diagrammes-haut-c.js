@@ -12,7 +12,7 @@ const POUR = {
     'vhterres:rows.who': {adv: true, qui: true}, 'vhterres:rows.place': {ordre: 'commune'}, 'vhterres:rows.prix': {adv: true, prix: true}, 'vharbre:rows.job': {adv: true, eMetier: true},
 };
 const MUETS = {
-    'vhterres.vif': 'sans photo, rien à raviver : essayé plus bas, avec de fausses photos', 'vhterres:rows.area': 'l’outil écrit un mot au hasard, qui n’est pas une surface : essayé plus bas',
+    ...Object.fromEntries(['vhterres.vif', 'vharbre.vif', 'vhespace.vif', 'vhvillage.vif', 'vhvillage.clair'].map(k => [k, 'sans photo, rien à raviver : essayé plus bas, avec de fausses photos'])), 'vhterres:rows.area': 'l’outil écrit un mot au hasard, qui n’est pas une surface : essayé plus bas',
     'vhnoirblanc.dates': 'l’exemple est un village imaginé : il ne donne jamais de date ; essayé plus bas, sur un vrai plan',
     'vharbre:rows.lat': 'la position ne sert qu’à choisir la photo : essayé plus bas, avec de fausses photos', 'vharbre:rows.lon': 'la position ne sert qu’à choisir la photo : essayé plus bas, avec de fausses photos',
 };
@@ -33,7 +33,7 @@ const morceau = (svg, cle) => { const i = svg.indexOf(`<g data-pc="${cle}"`); as
 const forme = (svg, cle) => [...morceau(svg, cle).matchAll(/ d="([^"]+)"/g)].flatMap(m => traces(m[1])).sort((a, b) => aire(b) - aire(a))[0];
 /** la réglette : combien de points d'image pour un mètre */
 const metre = svg => { const s = morceau(svg, 'echelle'), P = traces(/ d="([^"]+)"/.exec(s)[1])[0], [, n, u] = /([\d ]+) (km|m)$/.exec(net(H.textes(s + '</g>')[0])); return (Math.max(...P.map(p => p[0])) - Math.min(...P.map(p => p[0]))) / (Number(n.replace(/ /g, '')) * (u === 'km' ? 1000 : 1)); };
-const dessin = (k, x = {}, W = 900) => M.corps(M.spec(k, x), W), dit = b => net(H.textes(b.svg).join(' | '));
+const dessin = (k, x = {}, W = 900) => M.corps(M.spec(k, x), W), dit = b => net([...H.textes(b.svg), ...J(b.foot || []).map(f => f.text)].join(' | ')); /* les mots du dessin, puis les notes dessous */
 /** le Grand Pré de l'exemple, en mètres ; sa surface par la formule des lacets */
 const PRE = '0,259 53,35 99,46 100,41 107,44 120,0 186,22 181,107 157,166 125,259 116,306 61,296 21,267'.split(' ').map(p => p.split(',').map(Number));
 /** une ligne d'une terre carrée, posée à un endroit, de c mètres de côté */
@@ -56,7 +56,7 @@ async function surfaces() {
 }
 async function memeEchelle() {
     /* la même échelle : points d'image au carré ÷ mètres carrés, le même nombre pour toutes, et c'est celui de la réglette */
-    for (const [W, o] of [[900, {}], [390, {}], [900, {ordre: 'date'}], [900, {format: 'a4p'}], [900, {adv: true, rang: 'pose'}]]) {
+    for (const [W, o] of [[900, {}], [390, {}], [900, {ordre: 'date'}], [900, {vh: {pf: 'debout'}}], [900, {adv: true, colonnes: 3}], [390, {adv: true, colonnes: 2}]]) {
         const s = M.spec('vhterres', {o: {remplir: 'contour', ombreP: false, ...o}}), b = await M.corps(s, W), k = metre(b.svg), {L} = X.terresDe(s, M.V.vals(s)); assert.equal(L.length, 8);
         L.forEach(e => pres(Math.sqrt(aire(forme(b.svg, `terre:${e.cle}`)) / e.m2) / k, 1, .02, `${e.nom} ${W} ${JSON.stringify(o)}`));
     }
@@ -98,16 +98,16 @@ async function plan() {
     /* mes maisons : celle qui est sous le point est montrée, à sa place et à l'échelle ; sa date est la vraie, jamais une date imaginée */
     const rows = [{num: '1', name: 'Maison MAZAUD', ...lieuDe(1, 1), hab: '6', year: '1836', color: ''}, {num: '2', name: 'Ferme VALOMBRE', ...lieuDe(63, 2), hab: '', year: '', color: ''}, {num: '3', name: 'Très loin', ...lieuDe(9000, 0), hab: '', year: '', color: ''}], o = {lieu: 'Essai', plan: {src: 'ign', nom: 'Essai', lat: 45.38, lon: 1.51, m: 200, ...p}, large: 240, adv: true, habitants: true, dates: true};
     const b = await dessin('vhnoirblanc', {rows, o}), k = metre(b.svg), A = forme(b.svg, 'montree:maison-mazaud'), F = forme(b.svg, 'montree:ferme-valombre'); pres(aire(A) / k ** 2, 100, 4, '10 m de côté'); pres(aire(F) / k ** 2, 400, 10, '20 m de côté'); pres(dist(milieu(A), milieu(F)) / k, 60, 1, 'à 60 m l’une de l’autre'); assert.match(dit(b), /6 habitants en 1836/); assert.match(dit(b), /construite en 1850/); assert.doesNotMatch(dit(b), /Très loin/);
-    assert.match(net(b.desc), /3 maisons/); assert.deepEqual(J(b.foot).map(f => [f.k, f.keep]), [['src', true]], 'le crédit de l’IGN reste'); assert.doesNotMatch(dit(await dessin('vhnoirblanc', {o: {adv: true, dates: true}})), /construite|vers 1/, 'un village imaginé ne donne aucune date');
+    assert.match(net(b.desc), /3 maisons/); assert.deepEqual(J(b.foot).filter(f => f.k === 'src').map(f => f.keep), [true], 'le crédit de l’IGN reste'); assert.doesNotMatch(dit(await dessin('vhnoirblanc', {o: {adv: true, dates: true}})), /construite|vers 1/, 'un village imaginé ne donne aucune date');
 }
 async function decoupes() {
     /* un cercle de 300 m de rayon ; une parcelle ; une forme dessinée : la réglette dit la même chose */
     const tour = b => { const P = forme(b.svg, 'contour'), k = metre(b.svg); return [aire(P) / k ** 2, k]; }; for (const W of [900, 390]) pres(tour(await dessin('vhvillage', {o: {coupe: 'cercle', rayon: 300, adv: true}}, W))[0] / (Math.PI * 300 ** 2), 1, .02, 'le cercle');
     pres(tour(await dessin('vhvillage', {o: {coupe: 'parcelle'}}))[0] / aire(PRE), 1, .02, 'le Grand Pré'); const L = carre(0, 0, 400), rows = [{name: 'Ici', sorte: 'maison', ...lieuDe(100, 50), texte: '', taille: '', geo: ''}, {name: 'Là', sorte: 'maison', ...lieuDe(-100, 50), texte: '', taille: '', geo: ''}];
-    const b = await dessin('vhvillage', {rows, forme: L.map(p => lieuDe(...p)), o: {coupe: 'dessin', adv: true, repS: 'rond'}}); pres(tour(b)[0] / 160000, 1, .02, 'un carré de 400 m'); const c = n => milieu([...morceau(b.svg, 'repere:' + n).matchAll(/cx="([\d.]+)" cy="([\d.]+)"/g)].map(m => [Number(m[1]), Number(m[2])])); pres(dist(c('ici'), c('la')) / metre(b.svg), 200, 3, 'deux maisons à 200 m');
+    const b = await dessin('vhvillage', {rows, forme: L.map(p => lieuDe(...p)), o: {coupe: 'dessin', adv: true, repS: 'rond'}}); pres(tour(b)[0] / 160000, 1, .02, 'un carré de 400 m'); const c = n => milieu(forme(b.svg, 'repere:' + n)); pres(dist(c('ici'), c('la')) / metre(b.svg), 200, 3, 'deux maisons à 200 m');
     /* le passage de 1950 à aujourd'hui : l'un, puis les deux, puis l'autre ; à la fin, il revient où on a dit */
     const quoi = async o => { const s = (await dessin('vhvillage', {o})).svg; return ['avant', 'apres', 'curseur'].filter(x => H.cles(s).includes(x)).join(' '); }; assert.equal(await quoi({avance: 0}), 'avant'); assert.equal(await quoi({avance: .4}), 'avant apres curseur'); assert.equal(await quoi({avance: .75}), 'apres'); assert.equal(await quoi({annee: '1950'}), 'avant'); assert.equal(await quoi({annee: 'auj'}), 'apres');
-    const ou = async o => milieu(traces(/ d="([^"]+)"/.exec(morceau((await dessin('vhvillage', {o})).svg, 'curseur'))[1])[0])[0]; pres(await ou({}), 450, 1, 'à la fin, au milieu'); assert.ok(await ou({adv: true, arret: .8}) !== await ou({adv: true, arret: .2}));
+    const ou = async o => milieu(traces(/ d="([^"]+)"/.exec(morceau((await dessin('vhvillage', {o})).svg, 'curseur'))[1])[0])[0]; pres(await ou({}), milieu(forme((await dessin('vhvillage')).svg, 'contour'))[0], 1, 'à la fin, au milieu de la commune'); assert.ok(await ou({adv: true, arret: .8}) !== await ou({adv: true, arret: .2}));
     /* ce qui manque est dit, avec quoi faire */
     for (const [x, r] of [[{o: {lieu: 'Zzzzz'}}, /Je ne trouve pas la commune Zzzzz/], [{o: {coupe: 'dessin'}, forme: []}, /au moins trois points/], [{o: {coupe: 'parcelle'}, rows: []}, /Aucune parcelle n’a de contour/], [{o: {lieu: ''}, rows: []}, /Écris le nom de ta commune dans « 🎛️ Réglages → La commune »/], [{o: {coupe: 'cercle', centre: 'Nulle part', adv: true}}, /Centre pas trouvé : écris le nom d’un repère/]]) assert.match(dit(await dessin('vhvillage', x)).replace(/ \| /g, ' '), r);
 }
@@ -124,7 +124,7 @@ async function arbre() {
 /* ═════════ Un clic : les photos, les maisons (de fausses réponses, jamais Internet) ═════════ */
 const MAIRIES = {19285: [45.3796, 1.5163], 19136: [45.5367, 2.1466], 19272: [45.2694, 1.768], 19275: [45.5456, 2.3119]}, NOMS = /MAZAUD|LACOMBE|DURAND|VALOMBRE|Lucie|Pierre|Grand Pr|Vigne/i;
 function enLigne() {
-    const appels = [], rue = {type: 'Feature', properties: {layer: 'street', k: 'rue'}, geometry: {type: 'LineString', coordinates: [[-90, 30], [90, 30]].map(p => G0.g(...p))}}, bord = {type: 'Feature', properties: {layer: 'boundary'}, geometry: {type: 'Polygon', coordinates: [[...carre(0, 0, 5000), carre(0, 0, 5000)[0]].map(p => X.local(1.5163, 45.3796).g(...p))]}};
+    const appels = [], rue = {type: 'Feature', properties: {layer: 'street', k: 'rue'}, geometry: {type: 'LineString', coordinates: [[-90, 30], [90, 30]].map(p => X.local(1.5163, 45.3796).g(...p))}}, bord = {type: 'Feature', properties: {layer: 'boundary'}, geometry: {type: 'Polygon', coordinates: [[...carre(0, 0, 5000), carre(0, 0, 5000)[0]].map(p => X.local(1.5163, 45.3796).g(...p))]}};
     const api = async (action, q) => { appels.push([action, J(q)]); if (action === 'diagram_haut_c' && q.what === 'village') { const m = MAIRIES[q.insee]; if (!m) throw new Error('Mairie inconnue.'); return {ok: true, lat: m[0], lon: m[1]}; } if (action === 'diagram_haut_c' && q.what === 'maisons') { const c = [Number(q.lon), Number(q.lat)], l = X.local(...c); return {ok: true, items: [[0, 0, 12], [40, 10, 9], [-30, 35, 10]].map(([x, y, d], i) => ['m', 1800 + i * 10, carre(x, y, d).flatMap(p => l.g(...p))])}; } if (action === 'cl_streets') return {ok: true, features: q.insee ? [bord] : [rue]}; throw new Error('route inconnue ' + action); };
     const P = H.monde({files: FILES, internet: true, api}); const vrai = P.V.terre.moteur.data; P.V.terre.moteur.data = (c, type) => vrai(c, type).replace(/=+$/, '') + 'A'.repeat(Math.round(c.width * c.height * .55)); /* une vraie photo pèse à peu près un demi-signe par point */ return {P, appels, A: P.ext.diagramHautC.ACTIONS};
 }
@@ -135,7 +135,7 @@ async function photos() {
         assert.ok(n1 > n0, 'des images sont demandées'); if (attendu[k][0]) assert.equal(im.length, attendu[k][0], `${k} : combien d’images`); assert.ok(ko < 1.5e6, `${k} : ${Math.round(ko / 1000)} Ko, plus que ce que le serveur garde`); assert.ok(dits.some(x => /^Photo 1 sur/.test(x)), 'l’avancement est dit'); assert.match(r.dit, /[Pp]hotos? /);
         const b = await P.corps(s, 900); assert.notEqual(H.pareil(b.svg), avant); assert.ok(b.foot.some(f => f.k === 'src' && f.keep === true && attendu[k][1].test(f.text)), `${k} : le crédit de la photo`); assert.equal(P.demandes.length, n1, 'dessiner ne demande rien'); assert.equal(H.pareil((await P.corps(s, 900)).svg), H.pareil(b.svg), 'toujours pareil');
         const encore = await A[k].photos(s, () => {}); assert.equal(P.demandes.length, n1, `${k} : un deuxième clic ne redemande pas ce qu’on a`); assert.equal(Object.keys(encore.o.vhImgs).length, im.length); const sans = await A[k]['sans-photos'](s); assert.equal(sans.o.vhImgs, null); bilan.push(`${k} ${im.length} images, ${n1 - n0} morceaux`);
-        if (k === 'vhterres') { const L = []; for (const vif of [0, .2, 1]) L.push(H.pareil((await P.corps({...s, o: {...s.o, vif}}, 900)).svg)); assert.equal(new Set(L).size, 3, 'les photos ravivées'); }
+        for (const [cle, V3] of [['vif', [0, .2, 1]], ...(k === 'vhvillage' ? [['clair', [-1, 0, .6]]] : [])]) { const L = []; for (const v of V3) L.push(H.pareil((await P.corps({...s, o: {...s.o, adv: true, [cle]: v, ...(k === 'vhespace' ? {avance: .5} : {})}}, 900)).svg)); assert.equal(new Set(L).size, 3, `${k}.${cle} : les photos ravivées`); }
         if (k === 'vharbre') { const s2 = P.spec(k); s2.rows = s2.rows.filter(x => x.sosa === 1); const cas = async (lat, lon) => { const n = P.demandes.length, x = J(s2); x.rows.forEach(l => { l.lat = lat; l.lon = lon; }); await A[k].photos(x, () => {}); return P.demandes.slice(n).join(); }; const a = await cas(47, 2), b2 = await cas(47.2, 2), c2 = await cas(47, 2.3); assert.equal(new Set([a, b2, c2]).size, 3, 'la photo suit la latitude et la longitude'); }
     }
     /* seule une place est envoyée : ni nom, ni date */
@@ -145,7 +145,7 @@ async function photos() {
 }
 async function vraiPlan() {
     const {P, A} = enLigne(), s = P.spec('vhnoirblanc'), r = await A.vhnoirblanc.maisons(s, () => {}); Object.assign(s.o, J(r.o)); assert.equal(s.o.plan.b.split(';').length, 3); assert.match(r.dit, /ne sera plus demandé/); const b = await P.corps(s, 900); assert.match(b.desc, /3 maisons/); assert.doesNotMatch(dit(b), /imaginé/i);
-    assert.deepEqual(J(b.foot).map(f => f.keep), [true, true]); assert.match(b.foot.map(f => f.text).join(' '), /IGN, BD TOPO.*OpenStreetMap/); const vide = await A.vhnoirblanc['sans-maisons'](s); assert.equal(vide.o.plan, null); assert.equal(P.demandes.length, 0, 'tout passe par l’app');
+    assert.deepEqual(J(b.foot).filter(f => f.k === 'src').map(f => f.keep), [true, true]); assert.match(b.foot.map(f => f.text).join(' '), /IGN, BD TOPO.*OpenStreetMap/); const vide = await A.vhnoirblanc['sans-maisons'](s); assert.equal(vide.o.plan, null); assert.equal(P.demandes.length, 0, 'tout passe par l’app');
 }
 
 /* ═════════ Les mots qui mènent aux diagrammes, la durée des films ═════════ */

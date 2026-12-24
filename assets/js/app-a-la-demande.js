@@ -16,6 +16,8 @@
  *   - documentLu, registreEntier, trouvailles : 📚 Ranger ce qu'on a trouvé, ses trois parties, demandées par app-ranger-trouve.js à leur première ouverture.
  *   - registreEntierExemple : le petit registre inventé de « 🧪 Essayer avec un exemple », demandé par heritage-registre-entier.js.
  *   - regardeLa : 📚 Regarde là (les inventaires des archives, la lecture d'une cote), demandé par heritage-regarde-la.js quand un écran le montre.
+ *   - archivesParlent : 🗃 Les archives qui parlent (le cœur, les lectures, l'écran), demandé par app-archives-parlent.js quand une lecture s'ouvre ou se montre.
+ *   - archivesDessin : 📊 le dessin de leurs diagrammes (« 🎨 Refaire le dessin »), demandé par heritage-diagram-tard.js.
  *   - musique : 🎵 Ma musique (lecteur, bibliothèque, listes, radio de la famille), demandés par app-musique.js à la première ouverture.
  *   - inattendues2b : 💡 idées inattendues 2 (lot b), demandées par app-inattendues-2b.js à la première ouverture d'une de ses pages.
  *   - inattendues3 : 💡 idées inattendues 3, demandées par app-inattendues3.js à la première ouverture d'une de ses pages ou cartes.
@@ -65,7 +67,7 @@
             'app-jeu-plateau5-recherche.js?v=1', 'app-jeu-plateau5.js?v=1', 'app-jeu-plateau5-renard-moteur.js?v=1', 'app-jeu-plateau5-renard.js?v=1', 'app-jeu-plateau5-alquerque-moteur.js?v=1', 'app-jeu-plateau5-alquerque.js?v=1', 'app-jeu-plateau5-shogi-moteur.js?v=1', 'app-jeu-plateau5-shogi.js?v=1',
             'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=2',
             'app-jeu-des2-moteur.js?v=1', 'app-jeu-des2.js?v=1', 'app-jeu-reflexes-moteur.js?v=1', 'app-jeu-reflexes.js?v=3', 'app-jeu-des3-moteur.js?v=1', 'app-jeu-des3.js?v=1', 'app-jeu-rebus-moteur.js?v=1', 'app-jeu-rebus.js?v=2',
-            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes-regles5.js?v=1', 'app-jeu-cartes-regles6.js?v=1', 'app-jeu-cartes-regles6b.js?v=2', 'app-jeu-cartes-regles6c.js?v=1', 'app-jeu-cartes-regles7.js?v=1', 'app-jeu-cartes-regles7b.js?v=1', 'app-jeu-cartes.js?v=9', 'app-jeu-cartes2.js?v=4', 'app-jeu-cartes3.js?v=4', 'app-jeu-cartes4.js?v=3', 'app-jeu-cartes5.js?v=3', 'app-jeu-cartes6.js?v=4', 'app-jeu-cartes7.js?v=3',
+            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes-regles5.js?v=1', 'app-jeu-cartes-regles6.js?v=1', 'app-jeu-cartes-regles6b.js?v=2', 'app-jeu-cartes-regles6c.js?v=1', 'app-jeu-cartes-regles7.js?v=1', 'app-jeu-cartes-regles7b.js?v=2', 'app-jeu-cartes.js?v=9', 'app-jeu-cartes2.js?v=4', 'app-jeu-cartes3.js?v=4', 'app-jeu-cartes4.js?v=3', 'app-jeu-cartes5.js?v=3', 'app-jeu-cartes6.js?v=4', 'app-jeu-cartes7.js?v=3',
             'app-jeu-cousinade-moteur.js?v=1', 'app-jeu-cousinade.js?v=2', 'app-jeu-cousinade-tricheur-moteur.js?v=1', 'app-jeu-cousinade-tricheur.js?v=3',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1',
             'app-jeu-mots-memoire-moteur.js?v=2', 'app-jeu-mots-memoire.js?v=2', 'app-jeu-mots-memoire2.js?v=1',
@@ -94,7 +96,7 @@
         // 📁 Dossiers de personnes : la page d'un dossier, le choix d'un dossier, l'ajout de gens cités (heritage-dossiers-personnes.js : page())
         dossiersPersonnes: ['heritage-dossiers-personnes-page.js?v=1'],
         // 📚 Ranger ce qu'on a trouvé : ses trois parties, chacune à sa première ouverture (app-ranger-trouve.js : ensure())
-        documentLu: ['app-document-lu-core.js?v=4', 'heritage-document-lu.js?v=5', 'heritage-document-lu-b.js?v=5', 'heritage-document-lu-c.js?v=6'],
+        documentLu: ['app-document-lu-core.js?v=4', 'heritage-document-lu.js?v=5', 'heritage-document-lu-b.js?v=5', 'heritage-document-lu-c.js?v=7'],
         documentLuExemple: ['app-document-lu-exemple.js?v=1'],
         registreEntier: ['app-registre-entier-core.js?v=3', 'heritage-registre-entier.js?v=6', 'heritage-registre-entier-b.js?v=6'],
         registreEntierExemple: ['app-registre-entier-exemple.js?v=1'],
@@ -102,13 +104,16 @@
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
         trouvailles: ['app-trouvailles-core.js?v=7', 'heritage-trouvailles.js?v=6', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
-        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=5', 'heritage-regarde-la-b.js?v=4'],
+        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=6', 'heritage-regarde-la-b.js?v=4'],
+        archivesParlent: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'app-archives-feu.js?v=1', 'app-archives-fisc.js?v=1', 'app-archives-famille.js?v=1', 'app-archives-terre.js?v=1', 'heritage-archives-parlent.js?v=1', 'heritage-archives-parlent-b.js?v=1'],
+        archivesDessin: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'heritage-diagram-archives.js?v=1'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
+        bureaux: ['app-bureaux-core.js?v=1', 'heritage-bureaux.js?v=1'], // 🏛 Quel bureau pour quelle commune ? (heritage-greffes.js : ensureBur())
         musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=4'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())
         inattendues2b: ['app-inattendues-2b-core.js?v=3', 'heritage-inattendues-2b-terrain.js?v=3', 'heritage-inattendues-2b-fete.js?v=2', 'heritage-inattendues-2b-plus.js?v=1'],
         // 💡 Idées inattendues 3 : urgence mémoire, ma vie, livre audio, guide matricule, mes chiffres, défi, médailles, concours, sauvegarde réseau (app-inattendues3.js : ensure())
-        inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=5'],
+        inattendues3: ['heritage-inattendues3.js?v=2', 'heritage-inattendues3-b.js?v=5'],
         // 💡 Idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets, réveil, écran de veille (app-inattendues-2a.js : ensure())
         inattendues2a: ['app-inattendues-2a-core.js?v=2', 'heritage-inattendues-2a.js?v=2', 'heritage-inattendues-2a-b.js?v=3'],
         // 🎨 « Refaire le dessin » d'un diagramme, morceau par morceau : l'onglet de l'éditeur (heritage-diagrams.js : paint) ; son moteur, app-refaire-core.js, reste dans index.php (il dessine)
@@ -123,6 +128,14 @@
         // 🗺 Cartes à mots : le moteur commun (placer, écrire sur une ligne, tasser) et les dessins de chaque lot
         'cartes-mots-a': ['app-cartes-mots-core.js?v=1', 'heritage-diagram-cartes-mots-a.js?v=1'],
         'cartes-mots-b': ['app-cartes-mots-core.js?v=1', 'heritage-diagram-cartes-mots-b.js?v=2'],
+        'pastilles': ['app-pastilles-core.js?v=1', 'heritage-diagram-pastilles.js?v=1'], // 🔵 carte à pastilles
+        // 🛰 diagrammes « vus d’en haut » : la boîte à dessin et le plan, puis un groupe par équipe ; app-vue-haut-terre.js = les images de la Terre (a, b, c)
+        'haut-a': ['app-vue-haut-dessin.js?v=1', 'app-vue-haut-plan.js?v=1', 'app-vue-haut-terre.js?v=1', 'heritage-diagram-haut-a.js?v=1'],
+        'haut-b': ['app-vue-haut-dessin.js?v=1', 'app-vue-haut-plan.js?v=1', 'app-vue-haut-terre.js?v=1', 'heritage-diagram-haut-b.js?v=1'],
+        'haut-c': ['app-vue-haut-dessin.js?v=1', 'app-vue-haut-plan.js?v=1', 'app-vue-haut-terre.js?v=1', 'heritage-diagram-haut-c.js?v=1'],
+        'haut-d': ['app-vue-haut-dessin.js?v=1', 'app-vue-haut-plan.js?v=1', 'heritage-diagram-haut-d.js?v=1'],
+        'haut-e': ['app-vue-haut-dessin.js?v=1', 'app-vue-haut-plan.js?v=1', 'heritage-diagram-haut-e.js?v=1'],
+        'haut-f': ['app-vue-haut-dessin.js?v=1', 'app-vue-haut-plan.js?v=1', 'heritage-diagram-haut-f.js?v=1'],
         // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)
         etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=1'],
         // 🧭 Données ouvertes en plus : le calcul et les écrans (app-donnees-ouvertes-plus.js : ensure())

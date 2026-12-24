@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 312; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 315; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -470,6 +470,8 @@
         const out = interpolate(v, vars);
         return made(out, out === v);
     }
+    /** ce que fn compose, en français quelle que soit la langue de l'écran : un courrier pour une mairie ou des archives de France */
+    function enFrancais(fn) { const l = lang; lang = 'fr'; try { return fn(); } finally { lang = l; } }
     /** a-t-on une traduction ? (pour les outils et les tests) */
     const has = (text, ctx) => lang === 'fr' || lookup(String(text ?? ''), ctx) != null;
     /** plural(n, 'personne', 'personnes') : le nombre écrit selon la langue + le mot accordé */
@@ -491,7 +493,7 @@
 
     /* ═════ Le filet : relire la page ═════ */
     const LEAD = /^[\s\p{Extended_Pictographic}\p{So}\p{Sm}️‍⃣·•]+/u;
-    const TRAIL = /[\s…:▾▸→↗]+$/u;
+    const TRAIL = /[\s…:▾▸→↗↑↓]+$/u;
     const FREE = /^(name|nom|q|who|file|err|n|count|nb|total|h|day|date|year|num)$/i; // variables qui restent telles quelles
     /* Une variable « libre » ou avec un nombre ne doit pas avaler une phrase française sans traduction : « Le {date} » prenait
        « Le fichier désigne plutôt… » (→ « On fichier désigne plutôt… »). Un nom, un titre court, une date, un nombre et son unité : oui. */
@@ -732,7 +734,7 @@
     return {
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
-        t, has, plural, frPlural, frAgree, frElide, de, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
+        t, has, enFrancais, plural, frPlural, frAgree, frElide, de, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
         setLang, provide, load, translateText, translate: walk, revert, compose,
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,

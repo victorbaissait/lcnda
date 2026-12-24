@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1842 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1898 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1106,6 +1106,82 @@ Non : ce sont des dessins calculés d’après ton arbre, sans analyse et sans d
 
 Dans la galerie des diagrammes, « La ligne d’horizon (une ville la nuit) » dresse une tour par métier, par village ou par nom, avec une fenêtre allumée par personne. « L’immeuble des générations » met un étage par génération et une pièce par ménage : choisis une année et tu vois qui vit où. « Le train de la fratrie » donne à chaque enfant un wagon long comme sa vie : c’est un habillage d’« Âges comparés d’une fratrie ». Avec ▶, les fenêtres s’allument et les années passent. « 📊 Partir des données » prend ton arbre, sans jamais nommer une personne vivante ; quand une date manque, la durée ou l’année supposée est écrite sous le dessin. Et « 🎨 Refaire le dessin » change la couleur, le texte, la taille ou la place de chaque morceau.
 
+### Si ma famille était un pays : comment l’app dessine-t-elle ses frontières ?
+
+L’app réunit les vrais départements, cantons ou communes où ta famille a vécu, et en fait un seul pays. Un endroit où il ne s’est rien passé n’en fait pas partie, sauf un trou au milieu, que l’app bouche (« Boucher les trous »). Une terre trop loin devient une exclave, dans un petit cadre à part. La capitale est le lieu le plus cité (tu peux en choisir une autre). La carte d’identité donne la superficie, le plus haut sommet et la population ; tu ajoutes tes lignes : une devise, un hymne, un plat national. Dans « 🎛️ Réglages », tu choisis la nuit, une couleur par branche, le relief ou la vraie photo du satellite, et le drapeau. Le contour suit les limites d’aujourd’hui, et c’est écrit sous l’image. Le bouton ▶ fait grandir le pays année après année.
+
+### Comment mettre la nuit ou le relief sous une carte que j’ai déjà faite ?
+
+Ouvre ta carte dans « 📈 Diagrammes », puis « ⚙️ Personnaliser » → « 🗺 Fond de carte ». Dans « Vus d’en haut, sans Internet », choisis la nuit et ses lumières, la vraie photo de nuit ou de jour (NASA), ou le relief étage par étage. Tes ronds, tes flèches et tes noms ne bougent pas : seul le dessous change. Au même endroit, « ✂ Découper à la forme de… » ne garde que la France, une région, un département, une commune, un pays d’autrefois ou le pays de ta famille ; le reste disparaît, ou reste en gris ou en noir. « ✨ Les traits et les flèches » leur donne un bord blanc ou noir, et des petits carrés qui avancent dans un film. Quelques cartes ont déjà leur propre fond, comme le globe : l’app te le dit. Une carte très chargée se lit moins bien sur fond noir : essaie alors le jour ou le relief.
+
+### Le pays en relief : les altitudes sont-elles vraies ?
+
+Oui. L’app connaît l’altitude du centre de chaque commune de France (IGN) et celle de plus de mille sommets. Elle en fait des étages, comme une maquette découpée dans du carton : une feuille par étage, et la légende dit à quelle altitude chaque feuille commence. Entre deux communes, la pente est estimée : les petites bosses ne se voient pas, ce n’est pas une carte de randonnée. Dans « 🎛️ Réglages », tu choisis le territoire, le nombre d’étages, les couleurs (vert et gris, une seule couleur, tout blanc, ou la vraie photo du satellite), les sommets et tes lieux. Pour un pays d’Europe, installe d’abord « 🌦 Météo d’autrefois » dans les Réglages de l’app : elle apporte son relief.
+
+### « Un pays d’autrefois, la nuit d’aujourd’hui » : qu’est-ce qui est d’époque, qu’est-ce qui est d’aujourd’hui ?
+
+Les frontières sont celles de l’année que tu choisis ; les lumières sont celles d’aujourd’hui, vues de l’espace (NASA). On voit donc quelles villes de maintenant étaient dans la France de 1811, dans un duché ou dans un royaume disparu. Avant 1816, les frontières sont approchées, et c’est écrit sous l’image. À plat, chaque lumière est un petit carré : plus il est grand, plus l’endroit est éclairé. « La vraie photo de nuit » montre l’image de la NASA. Le bouton ▶ fait défiler les années : les frontières bougent, avec une phrase à chaque changement. Tu peux aussi écrire tes lieux par-dessus, ou dessiner ta propre forme point par point.
+
+### Comment faire d’un plan vu d’en haut une affiche A4, ou à la taille de mon cadre ?
+
+Ouvre ton diagramme, puis « ⚙️ Personnaliser » → « 🛰 Le plan vu d’en haut » → « 🖼 Format ». Choisis « Affiche, A4 debout », « Affiche, A4 couché », « Écran, 16:9 », « Téléphone » ou « Mes dimensions » : dans ce dernier cas, écris la largeur et la hauteur de ton cadre en centimètres. Toute l’image prend cette forme : le titre, la légende et les notes gardent leur place, et le dessin s’étend pour remplir le reste. Les noms se replacent tout seuls. Pour revenir en arrière, choisis « Comme le dessin ».
+
+### La France de nuit : les lumières sont-elles une vraie photo ? Pourquoi « imaginée » en 1876 ?
+
+Non, c’est un dessin : en 1876, personne ne pouvait photographier la Terre depuis le ciel, la nuit. Pour « La France de nuit, à l’époque », l’app prend le vrai nombre d’habitants de chaque commune (Insee) et dessine des carrés de lumière : plus il y a de monde, plus le carré est grand. Les chiffres sont vrais, la nuit est imaginée, et c’est écrit sous l’image. Avant 1876, on ne connaît que le chiffre du département : l’app le partage entre les communes et écrit « estimé ». Dans « La famille s’allume », la lumière vient des évènements de ta famille : c’est aussi un dessin, mais « Le fond » peut montrer une vraie image de la NASA. L’année, la taille et la couleur des lumières se changent dans « 🎛️ Réglages » ; une couleur, un nom ou un texte à la fois, dans « 🎨 Refaire le dessin ».
+
+### Les plans vus d’en haut : est-ce que je peux les imprimer et les donner ?
+
+Oui, autant que tu veux. Les images de la Terre viennent de la NASA, les nombres d’habitants de l’Insee, les étoiles du catalogue HYG : tu as le droit de les donner si leur nom reste écrit. L’app l’écrit déjà sous l’image : garde cette ligne. Pour une affiche, choisis « Affiche, A4 debout » ou tes dimensions en centimètres dans « ⚙️ Personnaliser » → « 🛰 Le plan vu d’en haut » → « 🖼 Format », puis « ⤓ Exporter » (image, PDF ou impression). Les autres réglages sont dans « 🎛️ Réglages », et « 🎨 Refaire le dessin » change un morceau à la main. « 📊 Partir des données » ne prend jamais une personne vivante, mais relis ce que tu as écrit toi-même avant de donner l’image.
+
+### Comment découper une carte ou une photo aérienne à la forme de ma commune ?
+
+Dans « 📈 Diagrammes », crée « Mon village détouré ». Dans « 🎛️ Réglages », écris le nom de ta commune, avec son département si plusieurs villages portent ce nom : tu vois tout de suite un plan à plat, à la forme de la commune, avec des champs et des maisons imaginés (c’est écrit dessous). Clique sur « 📷 Demander les photos » pour avoir le vrai : l’IGN donne la photo d’aujourd’hui et celle des années 1950, et l’app les découpe à la forme de la commune. Seule la zone à photographier est envoyée, jamais un nom de ta famille. « La découpe » propose aussi un hameau, un cercle, une parcelle ou une forme que tu dessines point par point dans « 🧾 Données ». La couleur du contour, les repères et le passage de 1950 à aujourd’hui sont dans « 🎛️ Réglages » ; un seul nom ou une seule couleur se change dans « 🎨 Refaire le dessin ».
+
+### Comment faire un film qui descend de l’espace jusqu’à la maison ?
+
+Dans « 📈 Diagrammes », crée « De l’espace à la maison (un voyage en images) ». Dans « 🎛️ Réglages », écris où l’on arrive : une commune, ou la latitude et la longitude de la maison. Tu as tout de suite cinq plans à plat : la Terre, la France, le département, la commune et la maison dans son village (imaginé, et c’est écrit dessous). « 📷 Demander les images » met de vraies photos à la place : la NASA donne la Terre, l’IGN donne les photos de près, en France seulement, et tout reste gardé dans ton diagramme. Le bouton ▶ sous l’image lance la descente et « 🎬 Vidéo » en fait un film ; tu choisis la vitesse, les arrêts, un texte par arrêt et la fin. Pour imprimer, choisis « L’affiche avec cinq ronds » ; « 🎨 Refaire le dessin » change un texte ou une couleur à la main.
+
+### Des champs vus d’avion : la taille d’un champ est-elle exacte ?
+
+Oui : la surface visible de chaque champ suit son nombre, chemins et haies retirés. Quand il y a trop de petites parts, elles sont réunies dans un champ « Autres », et c’est écrit sous l’image. Dans « 🎛️ Réglages », tu choisis la saison, les cultures et leurs couleurs, les haies, les chemins, les fermes et le tracteur ; le découpage et le sens des sillons sont dans « ⚙️ Réglages avancés ». Pour changer une couleur, un nom ou un seul champ, ouvre « 🎨 Refaire le dessin ».
+
+### L’archipel des noms : pourquoi les îles ne sont-elles pas à leur vraie place ?
+
+Parce que ce n’est pas une carte de géographie : chaque île est un nom, et sa surface suit le nombre de personnes. L’app range les îles pour qu’elles ne se touchent pas, et elle le dit sous l’image. Les variantes d’un nom forment de petites îles à côté de la grande, et chaque voilier compte des mariages entre deux familles. La forme des côtes, la couleur de la mer et les bateaux se règlent dans « 🎛️ Réglages » ; les retouches une à une sont dans « 🎨 Refaire le dessin ».
+
+### La forêt vue du ciel : que disent la taille et la couleur d’un arbre ?
+
+Au départ, plus une personne a vécu, plus son arbre est large, et la couleur dit son siècle. Dans « 🎛️ Réglages », la largeur peut dire le nombre d’enfants, et la couleur la branche, le métier ou rien. Les hachures marquent des ancêtres à trouver, et la route relie une lignée, un métier ou un nom. Au-delà de 1 500 personnes, un arbre en représente plusieurs, et c’est écrit. Tu peux aussi retoucher le dessin dans « 🎨 Refaire le dessin ».
+
+### Les cercles d’irrigation : comment avoir un rond par village ?
+
+Choisis le diagramme « Camembert », habillage « 🟢 Les cercles d’irrigation ». Dans le tableau, écris le village, deux-points, puis la part : « Ussel : Laboureurs ». Tu peux aussi prendre les données de ton arbre, par village, par siècle ou par branche : les vivants et les fiches confidentielles n’y sont jamais. La surface d’un rond suit son total. Les cultures, le sol, les pistes et la légende sont dans « 🎛️ Réglages », et « 🎨 Refaire le dessin » permet de tout retoucher.
+
+### Comment coucher mon éventail d’ancêtres dans un champ de blé ?
+
+Dans « 📈 Diagrammes », choisis « Le cercle dans les blés », ou ouvre un « Éventail d’ascendance » et mets « Habillage » sur « 🌾 Le cercle dans les blés, vu d’avion ». Chaque ancêtre connu est une case couchée avec son nom ; un ancêtre inconnu reste debout, en épis. Dans « 🎛️ Réglages », tu choisis le dessin (une roue, un éventail, une spirale, un blason, la première lettre du nom), le champ (blé, maïs, neige, sable, pelouse ou ta couleur) et les noms, couchés dans les blés ou à côté. Sans assez de place, un nom devient un prénom, puis des initiales, et c’est écrit dessous. Le bouton ▶ couche les épis, du centre vers le bord.
+
+### Les ronds dans l’eau : pourquoi les pierres sont-elles à cet endroit ?
+
+Ce n’est pas une carte. Chaque famille est une pierre, jetée l’année où tu la connais pour la première fois ; elle fait un rond de plus à chaque génération. L’app place les pierres pour que les ronds de deux familles se touchent l’année de leur premier mariage : deux familles vite mariées sont donc proches. Avec beaucoup de mariages, tout ne peut pas tomber juste à la fois : l’app fait au mieux et l’écrit sous l’image. Un rond jaune est un mariage entre deux familles, un losange rose un mariage entre cousins. Dans « 🎛️ Réglages » : l’eau, le sable ratissé ou la neige, le nombre de familles, la force des ronds, leur vitesse et les noms. Le bouton ▶ fait grandir les ronds année par année, avec le bruit de l’eau si tu veux.
+
+### Le labyrinthe des recherches : comment y jouer au doigt ?
+
+Dans « 🎛️ Réglages », mets « Le chemin » sur « À trouver au doigt, dans l’aperçu ». Pars de l’entrée et glisse le doigt ou la souris dans les allées : un trait bleu te suit, il s’efface quand tu reviens sur tes pas, et il ne traverse pas une haie. Au fond d’une impasse, tu lis le nom de l’ancêtre bloqué et la raison. Il y a toujours un chemin, et un seul, jusqu’à ton ancêtre le plus ancien. Ton trait n’est ni gardé ni imprimé : pour une feuille de jeu, choisis « Caché ». Quand tu trouves un acte, écris « Oui » dans « 🧾 Données » : le mur de cet ancêtre s’ouvre. Les couloirs sont inventés, les impasses sont vraies.
+
+### Le jardin, le delta, la Lune de la famille : que disent les tailles et les couleurs ?
+
+Dans « Le jardin à la française », chaque carré est un ancêtre, une rangée par génération, et une couleur de fleurs par grand-parent ; un carré hachuré avec un point d’interrogation est un ancêtre à trouver. Dans « Le delta du fleuve », un canal est large quand la branche a beaucoup de descendants ; il devient gris et s’arrête à un barrage quand elle s’éteint. Dans « La Lune de la famille », plus la vie fut longue, plus le cratère est grand ; tu peux aussi compter les enfants ou les descendants. Les grandes taches bleues de la Lune sont à leur vraie place, mais les cratères sont inventés, et c’est écrit sous l’image. Tout se change dans « 🎛️ Réglages » ; une seule couleur ou un seul nom, dans « 🎨 Refaire le dessin ».
+
+### Comment faire marcher ma famille sur la place et lui faire écrire un mot ?
+
+Dans « 📈 Diagrammes », crée « Toute la famille sur la place », puis « 📊 Partir des données » : chaque personne décédée de ta base devient un pion vu d’en haut. Dans « 🎛️ Réglages », écris ton mot dans « Un mot, un nom, une année » : elles y vont toutes. Plus il y a de monde, plus le mot se lit ; avec peu de personnes, choisis un mot court. « Elles se rangent » les met aussi par siècle, par métier, par branche, en couloirs, en cercle, en arbre ou en forme de France. Le bouton ▶ sous l’image les fait marcher, et « 🎬 Vidéo » en fait un film. La taille, les couleurs et la vitesse sont dans « 🎛️ Réglages » ; une couleur ou un texte à la fois, dans « 🎨 Refaire le dessin ».
+
+### Comment voir ce qu’aurait donné une autre règle d’héritage ?
+
+Dans « 📈 Diagrammes », crée « Le champ que l’on partage », puis « 📊 Partir des données » : l’app prend un ancêtre de ta base et ceux qui héritent de lui, et partage son champ à chaque décès. Dans « 🎛️ Réglages », change « La règle d’héritage » : à parts égales, l’aîné garde la moitié, un seul reprend tout, ou les vrais partages lus dans les actes. Tout le champ change, et les parts sont exactes : une part de 1/9 occupe 1/9 du champ. Sans les actes de partage, c’est une estimation, et c’est écrit sur l’image. Pour comparer deux règles, duplique ton diagramme (« ⧉ Dupliquer ») et change la règle de la copie. Une couleur, un nom ou un texte se change à la main dans « 🎨 Refaire le dessin » ; pour une vraie succession, va dans « ⚖️ Droit et parts ».
+
 ### Combien de vies me séparent de 1789, et comment descendre dans le temps en dessin ?
 
 « Le pont des mémoires » cherche le moins de vies possible entre quelqu’un d’hier et l’année que tu choisis : une arche par vie, et la pile montre les années en commun. « Ils ont pu se connaître » est une supposition, pas une preuve : les dates le permettent, rien de plus. « La plongée dans le temps » descend d’un mètre par année, chaque personne est une méduse à sa profondeur. « Les dominos du hasard » met un domino par tournant de ton arbre et toi au bout ; coche « Enlevé » sur une ligne et la chute s’arrête là. ▶ fait traverser, descendre ou tomber, et 🎬 en fait une vidéo. Pour changer une arche, une méduse ou un domino, ouvre « 🎨 Refaire le dessin ».
@@ -1121,6 +1197,26 @@ Oui : dans Graphiques → Mes diagrammes → ＋ Nouveau, choisis une carte, pui
 ### Diagrammes : comment faire une carte avec des lettres (mots tassés dans une forme, lettres étirées, carte postale d’autrefois) ?
 
 Graphiques → Mes diagrammes → ＋ Nouveau. 🔠 « Les lettres qui épousent la zone » étire chaque mot jusqu’à remplir toute sa région : de loin on voit la carte, de près on lit les mots. Pour tasser beaucoup de mots dans la vraie forme d’un département, prends le Nuage de mots, habillage « 🗺 Tassés dans la vraie forme d’une zone » : les mots les plus lourds sont les plus grands. 🏞 « Un bonjour de… » écrit le nom d’un lieu en grosses lettres remplies de paysages ; avec « Ce qu’on voit », tu passes au dos et tu écris le message et l’adresse. « 📊 Partir des données » prend les noms, les prénoms ou le coin d’où vient ta famille ; une personne vivante n’est jamais nommée. « 🎨 Refaire le dessin » change ensuite la couleur, la taille ou la place de chaque mot, sans toucher à tes données.
+
+### Comment faire une carte avec des ronds à compter ?
+
+Ouvre Diagrammes → ＋ Nouveau diagramme, puis choisis Carte à pastilles. Chaque zone porte un paquet de ronds bien rangés, une couleur par catégorie. Remplis le tableau dans Données, ou colle le tien avec 📋 Coller un tableau. Dans Réglages, choisis Ce que compte un rond (personnes, voix, actes, maisons ou ton mot).
+
+### Carte à pastilles : puis-je montrer seulement un coin de la carte ?
+
+Oui. Dans Réglages, choisis le pays et le découpage, puis Quelles zones ? : toutes, autour d’un lieu (avec les kilomètres), celles que tu choisis, ou seulement celles qui ont un chiffre. Pour les choisir sur la carte, coche Choisir en touchant la carte, touche les zones, puis décoche.
+
+### Carte à pastilles : comment la remplir avec mes propres données ?
+
+Va dans Partir des données : tes ancêtres par branche, tes personnes par siècle, par nom ou par famille de métiers, ou tes actes trouvés, à vérifier et à trouver. Les personnes vivantes et les fiches confidentielles ne sont jamais comptées. Vérifie toujours le résultat : une personne dont le lieu n’est pas sur la carte n’est pas montrée.
+
+### Carte à pastilles : puis-je montrer le résultat d’une élection d’autrefois ?
+
+Oui : Partir des données → 🗳 Une élection d’autrefois. Les données se prennent une fois, dans les réglages des élections ; l’app t’y conduit. La source (Julia Cagé et Thomas Piketty) est écrite sous la carte.
+
+### Carte à pastilles : pourquoi des ronds sont-ils dans une liste sous la carte ?
+
+Quand il y a trop de zones pour la largeur, les paquets ne tiendraient pas sur la carte sans se toucher. L’app les range alors dessous. Pour les garder sur la carte : montre moins de zones, ou ouvre ⚙️ Réglages avancés → La liste sous la carte → Jamais.
 
 ### Diagrammes : comment raconter une histoire sur une carte (phrase le long d’une route, bulles, images, hameaux de ma commune) ?
 
@@ -1989,6 +2085,134 @@ Clique sur « ⓘ Lire cette cote » à côté d’une cote, ou ⌘K puis « Lir
 ### Comment régler « Regarde là », ou ne plus le voir ?
 
 Réglages → 📚 Regarde là. Tu choisis où le montrer, combien de registres d’un coup (deux, un, tous, ou seulement un bouton), jusqu’à quelle distance, la marge avant et après l’année, l’ordre des papiers, les mots, la couleur, la taille du texte ; et tout cela acte par acte si tu veux. L’aperçu change tout de suite. « ↺ Remettre comme au départ » annule tout, sans toucher à tes pistes.
+
+### Comment faire parler une ligne d’archive ?
+
+Ouvre Listes, « 🗃 Les archives qui parlent », et choisis ce que tu lis. Recopie la ligne avec sa cote : à droite, l’app dit ce qu’elle prouve, à chaque mot que tu écris. « 💡 Voir un exemple » montre une ligne déjà remplie. Tu trouves aussi cette fenêtre dans une enquête (« ＋ Ajouter un bloc », « Pour chercher »), sur la fiche d’une personne décédée et dans un dépouillement.
+
+### 🗃 Les archives qui parlent : que veulent dire ✓, ≈, 🔍 et ⚠ ?
+
+✓ sûr : la ligne le dit. ≈ probable : ça se déduit, mais une autre explication reste possible. 🔍 à chercher : l’app te dit quel papier ouvrir ensuite. ⚠ à vérifier : deux choses ne vont pas ensemble, relis la ligne.
+
+### 🗃 Les archives qui parlent : l’app écrit-elle toute seule dans mon arbre ?
+
+Non. Elle propose, tu coches, et « ↶ Annuler » défait tout. Dans les réglages, « Cocher d’avance ce qui est sûr » va plus vite : tout se range quand tu enregistres. La source est écrite avec, sa cote aussi.
+
+### Que veut dire « feu » dans un acte ?
+
+La personne est morte avant cet acte. Avec un autre acte où elle est encore en vie, l’app encadre l’année de sa mort. Attention : un curé oubliait parfois d’écrire « feu ».
+
+### Une même lecture d’archive peut-elle se voir sur les deux fiches d’un couple ?
+
+Oui. Dans les réglages, « 🗃 Les archives qui parlent », ouvre « Ses réglages » sous « “Feu”, présent, consentant » : « Sur quelle fiche » propose celles du père et de la mère. Tes prochaines lectures se verront chez les deux. La fiche d’une personne vivante n’est jamais ajoutée.
+
+### Comment trouver les décès que mes actes encadrent déjà ?
+
+Dans « 🗃 Les archives qui parlent », ouvre « Toute ma base ». L’app relit toutes tes fiches, sans rien écrire, et montre la liste de ce qui est à relire. « Ouvrir » prépare la ligne pour toi.
+
+### Comment garder la cote et les colonnes d’un bureau pour la prochaine ligne ?
+
+Dans la fenêtre, touche « 📐 Modèles », puis « Garder ma ligne comme modèle ». La cote, le registre et le bureau reviendront tout seuls. Dans les réglages, tu peux exporter tes modèles et importer ceux de quelqu’un d’autre.
+
+### 🗃 Les archives qui parlent : où retrouver la phrase pour mon rapport ?
+
+Sous les conclusions, dans « La phrase prête pour ton rapport ». Dans une enquête, la lecture a son numéro de pièce (P1, P2…) et passe dans le rapport avec sa source.
+
+### Qui peut voir mes lectures d’archives ?
+
+Toi seul, sur ton ordinateur : rien ne part sur Internet. En mode consultation, on lit sans rien changer, et les personnes vivantes et les fiches confidentielles n’y sont jamais.
+
+### Que veut dire « fils aîné de veuve » au tirage au sort ?
+
+Son père est mort et sa mère vit encore : il restait pour l’aider. Ouvre 🗃 Les archives qui parlent → 🎲 Le motif au tirage au sort, choisis le motif et écris la classe.
+
+### Qui étaient les gens du conseil de famille ?
+
+Six parents ou alliés, trois de chaque côté, avec le juge de paix. Un ami remplaçait un parent absent. Dans ⚖️ Le conseil de famille, recopie leur nom, leur côté et leur lien.
+
+### L’acte dit « dispense du quatrième degré » : que faire ?
+
+Ouvre ⛪ La dispense, à l’envers et choisis le degré écrit. L’app dessine les deux branches à remplir jusqu’au couple commun. Comparer avec mon arbre dit ce que tu as déjà.
+
+### Où est le dossier d’un mariage ?
+
+Il était gardé avec le double du registre, au greffe du tribunal, puis aux Archives départementales. Beaucoup ont disparu. 💍 Le dossier du mariage prépare la demande.
+
+### Les témoins d’un mariage sont-ils de la famille ?
+
+Depuis 1804, l’acte civil de mariage dit s’ils sont parents ou alliés, de quel côté et à quel degré. Recopie-les dans 👥 Les témoins disent leur parenté.
+
+### Que dit la somme versée à la famille d’un soldat en 1794 ?
+
+La loi fixait chaque somme : par exemple 60 livres par fils pour un parent de moins de soixante ans, 100 livres pour une veuve. 🎖 L’argent versé aux familles des soldats la lit à l’envers.
+
+### J’ai trouvé « la veuve » sur la liste d’un impôt : qu’est-ce que ça veut dire ?
+
+Son mari est mort entre la dernière année à son nom et la première au nom de sa veuve. Ouvre 🗃 Les archives qui parlent → 📜 Les listes de chaque année et recopie chaque année.
+
+### Comment suivre une terre dans la matrice du cadastre ?
+
+La terre est « portée à » une autre page quand elle change de main. Recopie la page, le nom et l’année dans 🗺 Une terre, de compte en compte, puis ouvre la page suivante.
+
+### Où chercher la vente d’une terre après 1800 ?
+
+Aux hypothèques : la table des noms, puis le répertoire, puis le registre. 🏦 Les hypothèques garde le chemin et écrit la demande.
+
+### Comment savoir où vivait mon ancêtre à chaque recensement ?
+
+Son registre matricule peut noter ses adresses. Recopie-les dans 🪖 Les adresses du registre militaire : la commune à ouvrir est donnée pour chaque recensement.
+
+### L’acte de naissance est introuvable : est-il perdu ?
+
+Pas forcément. Il reste souvent des copies. Coche ce que tu as vu dans 🔁 L’acte perdu a des copies.
+
+### Qu’est-ce que le tableau des habitants de l’an IV ?
+
+La liste des habitants de plus de douze ans d’une commune, demandée par la loi fin 1795. Il peut dire depuis quand une personne est là. Il est rarement gardé.
+
+### Où trouver une déclaration de succession ?
+
+Aux Archives départementales, dans la série 3 Q, au bureau de l’enregistrement : celui des biens avant 1901, celui du domicile ensuite. La table du bureau donne d’abord la date de la déclaration.
+
+### Pourquoi des parts inégales parlent-elles d’un enfant mort ?
+
+Quand un enfant meurt avant ses parents, ses propres enfants se partagent sa part. Deux petites parts qui en font une grande montrent souvent cette branche.
+
+### À quoi sert de noter un registre lu sans rien trouver ?
+
+Il écarte ses années, si la personne est bien morte dans ce bureau. Note-le : l’app dit alors quel volume ouvrir ensuite.
+
+### Où chercher un contrat ou un héritage avant 1791 ?
+
+Cherche en série C, aux Archives départementales : le contrôle des actes depuis 1693, puis l’insinuation et le centième denier depuis 1703. Dans 🗃 Les archives qui parlent, Avant 1791, les registres du fisc t’aide à lire la ligne.
+
+### À quoi sert la ligne « Enregistré à…, folio…, case… » écrite sur un acte ?
+
+Cette ligne renvoie au registre du bureau, qui résume l’acte. Elle sert quand l’original est perdu ou illisible.
+
+### Où noter les autres cases d’une ligne du fisc après 1825 ?
+
+Dans le bloc 🧾 La mort vue par le fisc, ouvre ✎ La ligne puis 🗓 Après 1825. Chaque case remplie ouvre sa piste. L’ordre des cases, celles que tu caches et les abréviations de ton bureau sont gardés.
+
+### La ligne dit « néant » : la personne était-elle pauvre ?
+
+Pas forcément. L’app cherche des indices (donation, testament, vente, terre ailleurs, maison de la veuve), d’abord dans ce que ta base sait déjà. Elle propose une phrase prudente. Tu règles les indices, leur poids et le mot affiché.
+
+### D’où vient une faute dans un nom ?
+
+Sur la fiche, 🔤 D’où vient la faute ? : écris ce que tu lis dans le registre, le double du greffe, la table et l’index en ligne. L’app montre la première étape fautive et range l’écriture dans ses variantes.
+
+### Une mention en marge : que faire ?
+
+Dans le champ Mention marginale, chaque mariage, divorce, décès, reconnaissance ou légitimation propose une piste avec l’acte à demander, et un courrier dans 📮 Actes à demander.
+
+### Comment savoir quel bureau couvrait une commune ?
+
+Listes → 🏛 Quel bureau pour quelle commune ? Tu écris le bureau une fois, avec ses années. La liste des inventaires peut proposer des noms : rien n’est écrit sans ton clic. Demande confirmation à la salle de lecture.
+
+### Peut-on donner sa liste de bureaux à un cousin ?
+
+Oui : ⤓ Exporter fait un fichier pour tableur, et ⤒ Importer le relit chez l’autre personne. ↶ Annuler retire un import.
 
 ### Pourquoi rien ne s’affiche pour certaines personnes ?
 

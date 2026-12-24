@@ -141,6 +141,7 @@
             .filter(([tag]) => tag !== 'MIL' || (man && (!b || (b >= 1847 && b <= 1935))))
             .map(([tag, , src, proves]) => ({tag, src: T(src), proves: T(proves)})));
     }
+    const planArch = (H, rows) => arr(ext.archivesParlent?.openList?.(H)).filter(x => !arr(rows).some(r => String(r.src || '').startsWith(x.src))).slice(0, 8);
     function rplanHtml(c, o, H, ref) {
         const rows = arr(c.rows), pid = pidOf(c, H), done = rows.filter(r => r.done).length;
         const list = rows.length ? `<ol class="enq-k7-rows enq-k7-plan">${rows.map(r => `<li class="${r.done ? 'is-done' : ''}">${o.plain ? (r.done ? '☑ ' : '☐ ') : `<input type="checkbox" data-k7-tog="${esc(r.id)}"${r.done ? ' checked' : ''}${o.ro ? ' disabled' : ''} aria-label="${esc(T('Fait'))}"> `}<b>${esc(r.src)}</b>${r.proves ? `<br><small>${esc(T('Peut prouver :'))} ${esc(r.proves)}</small>` : ''}${rowActs(o, 'rplan', r)}</li>`).join('')}</ol><p class="muted"><small>${esc(T('{d} faite(s) sur {n}', {d: done, n: rows.length}))}</small></p>` : empty('🧭', T('Aucune source dans le plan : ajoute-les dans l’ordre où tu veux les voir.'));
@@ -150,7 +151,9 @@
             if (L.wait) sugg = wait(L.wait);
             else if (L.r) { const s = planSugg(L.r, rows); sugg = s.length ? `<div class="enq-k7-sugg"><small class="muted">💡 ${esc(T('D’après ce qui manque dans la base :'))}</small><ul>${s.map(x => `<li>${btn(`data-k7-plan-add="${esc(x.tag)}"`, `＋ ${esc(x.src)}`)} <small class="muted">${esc(x.proves)}</small></li>`).join('')}</ul>${s.length > 1 ? btn('data-k7-plan-all', `＋ ${esc(T('Tout ajouter'))}`) : ''}</div>` : ''; }
         }
-        return whoBar(c, o, H) + list + sugg + tools(o, addBtn('rplan'));
+        const arch = o.plain || o.ro ? [] : planArch(H, rows); // 🗃 les pistes ouvertes par une archive qui parle (app-archives-parlent.js)
+        const parl = arch.length ? `<div class="enq-k7-sugg"><small class="muted">🗃 ${esc(T('D’après tes lectures d’archives :'))}</small><ul>${arch.map((x, i) => `<li>${btn(`data-k7-plan-arch="${i}"`, `＋ ${esc(x.src)}`)} <small class="muted">${esc(x.p)}</small></li>`).join('')}</ul></div>` : '';
+        return whoBar(c, o, H) + list + sugg + parl + tools(o, addBtn('rplan'));
     }
 
     /* ═════════ 🏠 2. Recensement à dépouiller ═════════ */
@@ -398,6 +401,7 @@
                 const L = cache.get(`k7plan:${pidOf(c, H)}`); if (!L?.ok) return; const s = planSugg(L.r, c.rows).filter(x => d.k7PlanAll !== undefined || x.tag === d.k7PlanAdd); if (!s.length) return;
                 return H.saveC(ref, x => { x.rows = [...arr(x.rows), ...s.map(y => ({id: uid('r'), src: y.src, proves: y.proves, tag: y.tag, done: false}))]; }, T('{n} source(s) ajoutée(s) au plan', {n: s.length}));
             }
+            if (d.k7PlanArch !== undefined) { const y = planArch(H, c.rows)[Number(d.k7PlanArch)]; if (!y) return; return H.saveC(ref, x => { x.rows = [...arr(x.rows), {id: uid('r'), src: [y.src, y.p].filter(Boolean).join(' · '), proves: '', tag: '', done: false}]; }, T('{n} source(s) ajoutée(s) au plan', {n: 1})); }
             if (d.k7CensusSet !== undefined) return censusSetDialog(H, ref);
             if (d.k7CensusSend !== undefined) return censusSend(H, ref);
             if (d.k7DecSet !== undefined) return decSetDialog(H, ref);

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * 🛰 Diagrammes vus d'en haut, lot B : les lumières et le ciel (heritage-diagram-haut-b-def.js, heritage-diagram-haut-b.js, lib/diagram_haut_b.php).
- *   vhlumieres · vhsiecles · vhglobe · vhmeteo : ce que chaque sorte doit tenir (tests/lib/diagrammes-haut.js), puis des calculs vérifiés à la main.
+ *   vhlumieres · vhsiecles · vhglobe · vhmeteo, à plat : ce que chaque sorte doit tenir (tests/lib/diagrammes-haut.js), puis des calculs vérifiés à la main.
  * Node seulement. Une seule sorte : HAUT_SEUL=vhglobe node tests/test-diagrammes-haut-b.js
  */
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), H = require('./lib/diagrammes-haut.js');
@@ -12,6 +12,8 @@ const POUR = {
     'vhmeteo:bulletins.year': {an: '1914'}, 'vhmeteo:bulletins.text': {an: '1914'},
 };
 const MUETS = {
+    'vhlumieres.cadre=france': 'les lieux de l’exemple vont de Paris à Marseille : la carte montre déjà toute la France ; essayé plus bas, avec trois lieux de Corrèze',
+    'vhmeteo.cadre=france': 'pareil : essayé plus bas, avec trois lieux de Corrèze',
     'vhlumieres.reste=40': 'une seule année ne montre pas trois durées : essayé plus bas, année après année',
     'vhglobe.quel=n': 'la première ligne de l’exemple est déjà sa naissance : essayé plus bas, avec une personne dont la première ligne est un mariage',
 };
@@ -24,7 +26,7 @@ const LECTURES = (what, q) => (what === 'hbphotos' ? {rows: CLICHES} : what === 
 
 /* ═════════ Des calculs vérifiés à la main ═════════ */
 const pres = (a, b, tol, quoi) => assert.ok(Math.abs(a - b) <= tol, `${quoi} : ${a} au lieu de ${b}`), lignes = R => R.map(([place, year, what, n = 1, branch = '']) => ({place, year: String(year), what, n: String(n), branch}));
-const net = s => String(s).replace(/[\u00a0\u202f]/g, ' '), dit = async spec => net(H.textes((await M.corps(spec, 900)).svg).join(' ')), option = (k, o) => ({...M.V.vals({kind: k, o: {}}), ...o});
+const net = s => String(s).replace(/[\u00a0\u202f]/g, ' '), /* ce qui est écrit : sur le plan, puis dessous (les notes et les sources) */ dit = async spec => { const b = await M.corps(spec, 900); return net([...H.textes(b.svg), ...(b.foot || []).map(f => f.text)].join(' ')); }, option = (k, o) => ({...M.V.vals({kind: k, o: {}}), ...o});
 
 function population() {
     const po = X.population(), h = (code, y) => { const r = X.habitants(code, y); return [r.n, r.comment]; }, i = c => po.codes.indexOf(c);
@@ -104,6 +106,23 @@ async function meteo() {
     const main = an => dit({...M.spec('vhmeteo'), o: {...M.spec('vhmeteo').o, an: String(an)}, bulletins: [{year: '1868', text: 'Grand beau temps sur les berceaux.'}]}); assert.ok((await main(1868)).includes('Grand beau temps sur les berceaux.')); assert.ok(!(await main(1870)).includes('Grand beau temps')); assert.ok((await main(1868)).includes('il n’a pas plu ce jour-là'));
 }
 
+/* ─── Le dessin à plat : ce qu'il montre doit être vrai ─── */
+const point = (svg, c) => { const m = svg.match(new RegExp(`data-pc="${c}"[^>]*>(?:<title>[^<]*</title>)?<path d="M(-?[\\d.]+) (-?[\\d.]+)`)); assert.ok(m, `le morceau ${c}`); return [Number(m[1]), Number(m[2])]; };
+/** trois lieux de Corrèze : la carte se rapproche toute seule ; « La France » la remontre entière */
+const cadres = (kind, role) => async () => { const rows = lignes([['Tulle', 1800, 'naissance', 3], ['Ussel (Corrèze)', 1801, 'naissance', 3], ['Brive-la-Gaillarde', 1802, 'naissance', 3]]), loin = async cadre => { const {svg} = await M.corps({kind, o: {cadre, an: '1803'}, rows}, 900), [a, b] = ['tulle', 'ussel'].map(k => point(svg, `${role}:${k}`)); return Math.hypot(a[0] - b[0], a[1] - b[1]); }, auto = await loin(''), france = await loin('france'); assert.ok(auto > 3 * france, `Tulle – Ussel : ${Math.round(auto)} px de près, ${Math.round(france)} px dans toute la France`); };
+/** chaque carré de lumière réunit de vraies communes : aucune n'est oubliée, aucune n'est comptée deux fois */
+async function carres() {
+    const po = X.population(); for (const [w, h, pas] of [[900, 811, 11.5], [390, 400, 6]]) { const G = X.cases(w, h, pas), B = new Set(G.B.map(b => b[0])); let dehors = 0, loin = 0; for (let i = 0; i < po.n; i++) if (/^97/.test(po.dep[i])) { loin++; assert.equal(G.c[i], -1, 'l’outre-mer n’est pas sur cette carte'); } else if (!B.has(G.c[i])) dehors++; assert.equal(dehors, 0, `${w} px : ${dehors} communes sans case`); assert.equal(loin, 112); assert.ok(G.B.length > 1000, `${G.B.length} cases`); }
+    const N = X.habAn(po, 1876), G = X.cases(900, 811, 11.5), S = new Float64Array(G.nx * G.ny); let tout = 0; for (let i = 0; i < po.n; i++) if (G.c[i] >= 0 && N[i] > 0) { S[G.c[i]] += N[i]; tout += N[i]; } pres(S.reduce((a, b) => a + b, 0), tout, 1, 'le total des carrés est celui de la France'); assert.match((await dit({kind: 'vhsiecles', o: {an: '1876'}, rows: []})), new RegExp(`${(tout / 1e6).toFixed(1).replace('.', ',')} millions d’habitants`));
+}
+/** la nuit dessinée sur le globe est la vraie : un point est dans le noir quand le Soleil y est sous l'horizon */
+async function ombre() {
+    const dedans = (P, x, y) => P.reduce((n, r) => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) d = !d; return n + (d ? 1 : 0); }, 0) % 2 === 1, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; let n = 0;
+    for (const [lon, lat, rot, soleil] of [[10, 45, 0, [75, 22]], [-60, 10, 0, [-60, -23]], [120, -30, 25, [-50, 5]], [2, 47, 0, [2, 12]], [40, 60, -90, [130, 23]], [0, 0, 0, [179, 0]]]) {
+        const A = X.face([lon, lat], rot), s = X.espace(...soleil); for (const k of [-.0157, -.1736]) { const P = X.ombreDe(A, s, k, 500, 400, 300); for (let i = 0; i < 400; i++) { const r = Math.sqrt((i + .5) / 400) * .985, a = i * 2.399963, x = Math.cos(a) * r, y = Math.sin(a) * r, z = Math.sqrt(1 - r * r), v = A.n.map((q, c) => q * z + A.d[c] * x + A.h[c] * y), haut = dot(v, s); if (Math.abs(haut - k) < .02) continue; n++; assert.equal(dedans(P, 500 + x * 300, 400 - y * 300), haut < k, `vue ${lon}, ${lat}, tournée de ${rot}° ; Soleil ${soleil} ; point ${x.toFixed(2)}, ${y.toFixed(2)}`); } }
+    } return `${n} points`;
+}
+
 /** le bouton « 🔊 Lire le bulletin » : dans une fausse fenêtre, avec une fausse voix */
 function voix() {
     const {sb, ext, K} = M, avant = {createElement: sb.document.createElement, MutationObserver: sb.MutationObserver, access: ext.access}, dits = []; let guette = null, bouton = null, kind = 'vhmeteo', bulletin = 'Bulletin de 1868 : grand beau temps.', arrets = 0;
@@ -126,10 +145,10 @@ function php() {
     await H.eprouve(t, M, SORTES, {pour: POUR, muets: MUETS, ordre: {vhglobe: false}}); // le globe : la première ligne du tableau est celle du dessin
     await H.donnees(t, FILES, SORTES, {quoi: LECTURES});
     await X.pret(); const veut = k => SORTES.includes(k);
-    if (veut('vhsiecles')) { await t('les habitants : Tulle, Ussel, Paris, la Corrèze, comptés, entre deux recensements, avant 1876', population); await t('la nuit d’autrefois : « imaginé », « estimé », les villages et leurs habitants, avant et après', siecles); }
-    if (veut('vhglobe')) { await t('l’heure et la date d’un acte, l’heure du soleil, l’heure de Paris, l’heure d’été, la hauteur du Soleil', heures); await t('le globe : l’évènement choisi, midi sans heure, l’heure choisie', globe); }
-    if (veut('vhlumieres')) await t('les lumières : elles durent, s’éteignent, le film s’arrête sur un texte', lumieres);
-    if (veut('vhmeteo')) { await t('la météo : pluie, soleil, vent et bulletins, comptés à la main', meteo); await t('le bouton « Lire le bulletin »', voix); }
+    if (veut('vhsiecles')) { await t('les habitants : Tulle, Ussel, Paris, la Corrèze, comptés, entre deux recensements, avant 1876', population); await t('la nuit d’autrefois : « imaginé », « estimé », les villages et leurs habitants, avant et après', siecles); await t('les carrés de lumière : aucune commune oubliée, le compte est juste', carres); }
+    if (veut('vhglobe')) { await t('l’heure et la date d’un acte, l’heure du soleil, l’heure de Paris, l’heure d’été, la hauteur du Soleil', heures); await t('le globe : l’évènement choisi, midi sans heure, l’heure choisie', globe); await t('le globe : la nuit dessinée est bien là où le Soleil est couché', ombre); }
+    if (veut('vhlumieres')) { await t('les lumières : elles durent, s’éteignent, le film s’arrête sur un texte', lumieres); await t('les lumières : le cadre suit les lieux, « La France » la montre entière', cadres('vhlumieres', 'lumiere')); }
+    if (veut('vhmeteo')) { await t('la météo : pluie, soleil, vent et bulletins, comptés à la main', meteo); await t('la météo : le cadre suit les lieux, « La France » la montre entière', cadres('vhmeteo', 'nom')); await t('le bouton « Lire le bulletin »', voix); }
     await t('le PHP du lot : lecture seule, rien en ligne, le confidentiel retiré d’abord', php);
     t.fin();
 })().catch(e => { console.error(e); process.exit(1); });

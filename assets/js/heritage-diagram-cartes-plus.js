@@ -329,7 +329,8 @@
     const afterDraw = (prev, api) => { GC.afterDraw(prev, api); prev._c2Api = api; };
     const mapOpts = (GC.mapOpts?.() || []).filter(x => !['level'].includes(x.k));
     const COMMON = [C('fit', 'Cadrer tout seul sur les points', 'check', {def: true, when: s => !s.o?.frame}), C('zoneColor', 'Couleur des terres', 'color', {def: GC.LAND}), C('borderColor', 'Couleur des limites', 'color', {def: '#cfcabe'}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})];
-    const RAMP = C('ramp', 'Couleurs', 'select', {choices: [['', 'Comme le type'], ...Object.keys(GC.RAMPS || {}).map(k => [k, k[0].toUpperCase() + k.slice(1)]), ['perso', 'Mes deux couleurs…']]});
+    const RAMP_NOMS = {jaunerouge: 'Du jaune au rouge', bleurouge: 'Du bleu au rouge (écarts)', sepia: 'Sépia (ancien)'}; // les mêmes noms que « Gamme de couleurs » (heritage-diagram-cartes.js)
+    const RAMP = C('ramp', 'Couleurs', 'select', {choices: [['', 'Comme le type'], ...Object.keys(GC.RAMPS || {}).map(k => [k, RAMP_NOMS[k] || k[0].toUpperCase() + k.slice(1)]), ['perso', 'Mes deux couleurs…']]});
     const PERSO = [C('lowColor', 'Couleur de « peu »', 'color', {def: '#fff3e6', when: s => s.o?.ramp === 'perso'}), C('highColor', 'Couleur de « beaucoup »', 'color', {def: '#7f2704', when: s => s.o?.ramp === 'perso'})];
     const NEW = {
         surnamemap: {icon: '🔤', label: 'Carte des patronymes (siècle par siècle)', group: 'Cartes', render: GC.remember(surnamemap), noLegend: true, time: timeOf(100),

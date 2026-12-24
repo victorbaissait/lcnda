@@ -93,7 +93,7 @@
 
 /* dessins */
 .cv-figchart { margin: 6px 0 12px; }
-.cv-chart, .cv-plan { width: 100%; height: auto; max-width: 760px; display: block; color: var(--text, #111); }
+.cv-chart, .cv-plan { width: 100%; height: auto; max-width: 760px; display: block; color: var(--ink, #111); }
 .cv-grid { stroke: var(--cv-line); stroke-width: 1; }
 .cv-ax { fill: var(--muted, #5b6270); font-size: 11px; font-family: inherit; }
 .cv-line { stroke-width: 2.5; }
@@ -106,7 +106,7 @@ line.cv-s1 { fill: none; }
 .cv-soil { fill: var(--cv-soil); }
 .cv-bed { stroke: var(--ink, #111); stroke-width: 2; fill-opacity: .25; }
 .cv-bed.c0 { fill: var(--cv-c0); } .cv-bed.c1 { fill: var(--cv-c1); } .cv-bed.c2 { fill: var(--cv-c2); } .cv-bed.c3 { fill: var(--cv-c3); }
-.cv-bedt { fill: var(--text, #111); font-size: 12px; font-weight: 700; font-family: inherit; }
+.cv-bedt { fill: var(--ink, #111); font-size: 12px; font-weight: 700; font-family: inherit; }
 .cv-bedt.cv-small { font-weight: 400; font-size: 11px; }
 .cv-month { margin: 0 0 10px; }
 .cv-days { display: grid; grid-template-columns: minmax(70px, 30%) 1fr; gap: 6px; align-items: center; margin: 3px 0; }

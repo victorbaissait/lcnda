@@ -118,7 +118,7 @@
 
     if (document.getElementById('h-rt-liq-css')) return;
     const st = document.createElement('style'); st.id = 'h-rt-liq-css'; st.textContent = `
-.h-rt-liq{position:absolute;inset:8px;z-index:20;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:10px 12px;border-radius:10px;background:var(--card-bg,#fff);color:var(--text,#111);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.h-rt-liq{position:absolute;inset:8px;z-index:20;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:10px 12px;border:2px solid var(--ink,#080808);border-radius:0;background:var(--card-bg,#fff);color:var(--ink,#111);box-shadow:var(--shadow,6px 6px 0 rgba(5,93,255,.34))}
 .h-rt-liq header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.h-rt-liq header small{opacity:.7}
 .h-rt-liq-tools,.h-rt-liq-opts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.h-rt-liq-tools .is-on{outline:2px solid #2a7de1;outline-offset:1px}
 .h-rt-liq-opts label{display:flex;align-items:center;gap:6px;font-size:13px}.h-rt-liq-opts output{min-width:52px;font-variant-numeric:tabular-nums}

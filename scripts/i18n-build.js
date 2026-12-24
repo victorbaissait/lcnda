@@ -58,10 +58,11 @@ function readFile(file, label) {
     lines.slice(1).forEach((l, i) => {
         if (!l.trim() || /^#(\s|$)/.test(l)) return; // « # commentaire » ; « ## La maison » ou « #nom » sont des textes
         const cells = l.includes('\t') ? l.split('\t') : l.split(' ¦ '); // tabulations, ou « ¦ » entouré d'espaces (plus facile à écrire)
-        let key = cells[0], plural = false;
+        const vrai = t => t.replace(/\\n/g, '\n'); // « \n » écrit dans le fichier = un vrai retour à la ligne (une adresse sur deux lignes…)
+        let key = vrai(cells[0]), plural = false;
         if (key.startsWith('=')) { plural = true; key = key.slice(1); }
         const vals = {};
-        head.slice(1).forEach((code, k) => { vals[code] = (cells[k + 1] ?? '').trim(); });
+        head.slice(1).forEach((code, k) => { vals[code] = vrai((cells[k + 1] ?? '').trim()); });
         out.push({key, plural, vals, file: label, line: i + 2, langs: head.slice(1)});
     });
     return out;

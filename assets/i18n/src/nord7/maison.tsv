@@ -253,7 +253,7 @@ Visiter la maison à hauteur d’yeux ¦ Skoða húsið í augnhæð
 📏 Mesurer ¦ 📏 Mæla
 Plan 2D ¦ Tvívíð teikning
 Toit ¦ Þak
-Cotes ¦ Mál
+maison|Cotes ¦ Mál
 Mobilier ¦ Húsgögn
 Propriétés de l’élément choisi ¦ Eiginleikar valins atriðis
 Mobilier : meubles, portes, fenêtres à poser ¦ Húsgögn: húsmunir, hurðir, gluggar til að setja
@@ -1202,7 +1202,7 @@ Image tournée ¦ Mynd snúið
 Image réglée ¦ Mynd stillt
 Image recadrée ¦ Mynd skorin til
 Image zoomée ¦ Mynd stækkuð
-Cote ¦ Málsetning
+maison|Cote ¦ Málsetning
 Hauteur (cm) ¦ Hæð (cm)
 Contenu ¦ Innihald
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Snýr teikningunni miðað við norður: 0° = efri brún teikningarinnar snýr í norður, 90° = efri brúnin snýr í austur. Sólin og skuggarnir fylgja.

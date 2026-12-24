@@ -1,0 +1,168 @@
+/* LCNDA — 🗃 Les archives qui parlent (préfixe apa-) : la fenêtre à deux côtés, le registre dessiné, les conclusions, la page, les réglages.
+ * Traits noirs nets, coins carrés, noir, blanc et bleu, l'ombre bleue décalée sans flou ; clair et sombre par les couleurs d'app.css.
+ * --apa-z : la taille du texte ; --apa-hl : le surligneur ; --apa-papier : le registre (réglages, app-archives-parlent.js look()). */
+.apa { font-size: var(--apa-z, 15px); line-height: 1.45; min-width: 0; }
+.apa *, .apa *::before { box-sizing: border-box; }
+.apa p { margin: 0; overflow-wrap: anywhere; }
+.apa h3, .apa h4 { margin: 0; line-height: 1.25; }
+.apa small { font-size: .87em; }
+.apa-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.apa-row.is-centre { justify-content: center; margin-top: 14px; }
+.apa .muted { color: var(--muted); }
+.apa .apa-one-h h4, .apa .apa-x h4, .apa .apa-int, .h-dialog-body .apa .apa-x h4, .h-dialog-body .apa .apa-int { margin: 0; font-size: 1.04em; font-weight: 800; text-transform: none; letter-spacing: 0; }
+.apa .table-link { font-size: inherit; line-height: 1.35; white-space: normal; }
+.apa .apa-dots { width: 34px; height: 34px; min-height: 0; box-shadow: none; }
+
+/* ── la fenêtre : à gauche ce qu'on recopie, à droite ce qu'on en déduit ── */
+dialog.modal.h-modal.h-modal-wide.apa-dlg { width: var(--modal-xl); }
+.apa-win { display: grid; gap: 14px; padding: 6px 0 14px; }
+.apa-aide-t { font-size: 1.04em; }
+.apa-pc { color: var(--muted); font-size: .93em; }
+.apa-qui { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px 14px; margin-bottom: 10px; }
+.apa-outils { margin-bottom: 2px; }
+.apa-ex { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 9px 12px; margin-bottom: 10px !important; border: 2px solid var(--blue); background: var(--blue-soft); }
+.apa-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.apa-g, .apa-d { display: grid; gap: 14px; min-width: 0; }
+.apa-g > div:empty, .apa-d > div:empty { display: none; }
+.apa-g > div, .apa-d > div { min-width: 0; }
+.apa-d { padding-left: 24px; border-left: var(--line); }
+.apa-d > [data-apa-out] { display: grid; gap: 12px; }
+.apa .apa-h { padding-bottom: 5px; border-bottom: var(--line); } .apa-h { font-size: 1.16em; }
+.apa-int { font-size: 1em; font-weight: 800; }
+.apa-bref { display: none; }
+.apa-win.is-etroit .apa-2 { grid-template-columns: minmax(0, 1fr); }
+.apa-win.is-etroit .apa-d { padding: 16px 0 0; border-left: 0; border-top: var(--line); }
+
+/* ── les cases à remplir ── */
+.apa-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 12px 14px; align-items: start; }
+.apa-champs > .is-large, .apa-f.is-large { grid-column: 1 / -1; } .apa-f.is-2 { grid-column: span 2; }
+.apa-f { display: grid; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; font-weight: 400; text-transform: none; }
+.apa .apa-f[hidden], .apa [hidden] { display: none !important; }
+.apa-f > legend { margin-bottom: 4px; padding: 0; font-weight: 700; font-size: .95em; }
+.apa-lab { font-weight: 700; font-size: .95em; }
+.apa-f input[type="text"], .apa-f input:not([type]), .apa-f select, .apa-f textarea { width: 100%; min-width: 0; font-size: 1em; }
+.apa-f textarea { resize: vertical; }
+.apa-aide, .apa-lu { color: var(--muted); font-size: .87em; line-height: 1.35; }
+.apa-lu { color: var(--ink); font-weight: 600; } .apa-lu:empty { display: none; }
+.apa-u { display: flex; gap: 6px; align-items: center; } .apa-u input { flex: 1 1 4rem; } .apa-u i { font-style: normal; color: var(--muted); }
+.apa .checkbox-line { align-items: flex-start !important; gap: 9px; margin: 0; font-weight: 400; font-size: 1em; line-height: 1.4; text-transform: none; cursor: pointer; }
+.apa .checkbox-line input { flex: none; margin: .22em 0 0; }
+.apa .checkbox-line small { display: block; color: var(--muted); line-height: 1.35; }
+.apa-ch + .apa-ch { margin-top: 5px !important; }
+.apa-lignes { gap: 8px; } .apa-li .apa-champs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); }
+.apa-lis { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.apa-li { min-width: 0; padding: 8px 12px 12px; border: var(--line); background: var(--white); }
+.apa-li-h { display: flex; gap: 5px; align-items: center; margin-bottom: 6px; } .apa-li-h .spacer { flex: 1; }
+.apa-li-h .icon-button { width: 30px; height: 30px; min-height: 0; padding: 0; font-size: 16px; box-shadow: none; } .apa-li-h .icon-button:disabled { opacity: .35; }
+.apa-pli { min-width: 0; border: var(--line); background: var(--white); }
+.apa-champs + .apa-pli { margin-top: 14px; }
+.apa-pli > summary { padding: 9px 12px; font-weight: 700; cursor: pointer; }
+.apa-pli[open] > summary { border-bottom: var(--line); } .apa-pli .apa-pli { border-width: 1px; } .apa-pli .apa-pli[open] > summary { border-bottom-width: 1px; }
+.apa-pli-b { display: grid; gap: 12px; padding: 12px; }
+.apa-g [data-apa-pr] { display: grid; gap: 10px; }
+.apa-preuve-b { display: grid; gap: 10px; padding-top: 12px; border-top: var(--line); }
+.apa-img { margin: 0; } .apa-img-b { display: block; max-width: 100%; padding: 0; border: var(--line); background: var(--white); cursor: zoom-in; } .apa-img img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; }
+
+/* ── le registre dessiné, à plat ── */
+.apa-reg { min-width: 0; margin: 0; border: var(--line); background: var(--apa-papier, var(--white)); color: var(--apa-papier-encre, var(--ink)); box-shadow: var(--shadow-small); overflow-x: auto; }
+.apa-reg + .apa-reg { margin-top: 14px; }
+.apa-reg figcaption { padding: 7px 10px; border-bottom: 2px solid currentColor; font-weight: 800; font-size: .93em; }
+.apa-reg p { padding: 10px 12px; line-height: 1.6; }
+.apa-regt { overflow-x: auto; } .apa-regt table { width: 100%; border-collapse: collapse; font-size: .9em; }
+.apa-regt .is-hl td { background: var(--apa-hl, var(--blue-soft)); color: var(--apa-hl-encre, var(--ink)); } .apa-regt .is-hl > td:first-child { padding-left: 14px; box-shadow: inset 6px 0 0 var(--blue); } .apa-regt .is-hl td { font-weight: 700; }
+.apa-reg th, .apa-reg td { padding: 6px 8px; border: 1px solid currentColor; text-align: left; vertical-align: top; overflow-wrap: break-word; word-break: normal; }
+.apa-reg th { font-size: .9em; background: var(--ink); color: var(--white); border-color: var(--ink); vertical-align: middle; } .apa-reg th + th { border-left-color: var(--white); } .apa-reg tr > :first-child { border-left: 0; } .apa-reg tr > :last-child { border-right: 0; } .apa-reg tr:last-child > td { border-bottom: 0; }
+.apa-reg mark, .apa mark { padding: 1px 3px; background: var(--apa-hl, var(--blue-soft)); color: var(--apa-hl-encre, var(--ink)); border-bottom: 2px solid var(--blue); font-weight: 700; }
+
+/* ── une conclusion : le degré se lit au signe et au mot, même sans la couleur ── */
+.apa-cs { display: grid; gap: 10px; }
+.apa-c { display: grid; gap: 7px; min-width: 0; padding: 11px 13px 12px; border: var(--line); background: var(--white); }
+.apa-c + .apa-c { margin-top: 10px; } .apa-cs > .apa-c + .apa-c { margin-top: 0; }
+.apa-c.is-non { border: 2px dashed var(--muted); color: var(--muted); }
+.apa-c > header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: flex-start; justify-content: space-between; }
+.apa-c > header b { flex: 1 1 12rem; min-width: 0; font-size: 1.04em; line-height: 1.3; }
+.apa-st { display: inline-block; flex: none; padding: 1px 7px; border: 2px solid var(--ink); font-size: .84em; font-weight: 800; line-height: 1.5; white-space: nowrap; }
+.apa-st.is-sur { border-color: var(--blue); background: var(--blue); color: var(--on-blue, #fff); } .apa-st.is-prob { border-color: var(--blue); background: var(--blue-soft); color: var(--ink); }
+.apa-st.is-voir { border-style: dashed; background: var(--white); color: var(--ink); } .apa-st.is-att { background: var(--ink); color: var(--white); }
+.apa-pr { color: var(--muted); font-size: .92em; } .apa-note { padding: 6px 9px; background: var(--blue-soft); font-size: .93em; }
+.apa-w { display: grid; gap: 4px; min-width: 0; padding: 7px 9px; border: 1px solid var(--line-color); overflow-wrap: anywhere; }
+.apa-w > .checkbox-line { font-weight: 700; }
+.apa-w.is-fait, .apa-w.is-ferme { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: space-between; background: var(--blue-soft); font-weight: 700; }
+.apa-row > .apa-w { flex: 1 1 100%; } .apa-w.is-ferme { background: transparent; border-style: dashed; font-weight: 400; } .apa-w.is-ferme small { flex: 1 1 100%; order: 3; color: var(--muted); }
+.apa-w .button.small { min-height: 0; padding-block: 3px; }
+.apa-pour { padding-left: 26px; color: var(--muted); font-size: .92em; }
+.apa-conflit { display: grid; gap: 5px; margin: 2px 0 2px 26px; padding: 8px 10px; border: 2px dashed var(--ink); background: var(--white); }
+.apa-bar { padding: 9px 12px; border: var(--line); background: var(--blue-soft); }
+.apa-n { color: var(--muted); }
+.apa-phr { display: grid; gap: 6px; margin: 0; padding: 10px 12px; border: 2px dashed var(--ink); } .apa-phr > small { font-weight: 800; } .apa-slot > .apa-phr { margin-top: 10px; }
+.apa-ref { color: var(--muted); font-size: .92em; } .apa-slot > .apa-ref { margin-top: 8px; }
+.apa-des { min-width: 0; margin: 0; } .apa-des svg { display: block; max-width: 100%; height: auto; } .apa-des .apa-row { margin-top: 8px; }
+.apa-ep { border: var(--line); background: var(--white); } .apa .apa-ep > .apa-int { padding: 6px 12px; background: var(--ink); color: var(--white); } .apa-ep > .apa-row { padding: 11px 12px 12px; }
+.apa-x { display: grid; gap: 8px; min-width: 0; padding: 10px 12px; border: var(--line); box-shadow: var(--shadow-small); background: var(--white); } .apa-x > header { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .apa-x .icon-button { flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; box-shadow: none; }
+.apa-xl, .apa-rl2, .apa-ul, .apa-as, .apa-mds, .apa-mes { margin: 0; padding: 0; list-style: none; }
+.apa-xl > li { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line-color); overflow-wrap: anywhere; } .apa-xl > li:first-child { border-top: 0; }
+.apa-xt { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; } .apa-xa { display: flex; flex-wrap: wrap; gap: 6px; } .apa-xa > .apa-w { flex: 1 1 100%; }
+.apa-ul { display: grid; gap: 6px; } .apa-ul li { overflow-wrap: anywhere; }
+
+/* ── dans une enquête, sur une fiche ── */
+.apa-l { display: grid; gap: 12px; } .apa-pied { margin-top: 12px !important; }
+.apa-one + .apa-one { margin-top: 18px; padding-top: 14px; border-top: var(--line); }
+.apa-one-h { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; margin-bottom: 9px; } .apa-one-h h4 { flex: 1 1 12rem; min-width: 0; margin: 0; font-size: 1.06em; font-weight: 800; overflow-wrap: anywhere; }
+.apa-vide { display: grid; gap: 8px; justify-items: center; }
+
+/* ── choisir une archive ── */
+.apa-choix { display: grid; gap: 14px; padding: 4px 0 14px; }
+.apa-fam { margin-top: 20px; } .apa-fam:first-child { margin-top: 4px; } .apa-fam h3 { margin-bottom: 9px; font-size: 1.08em; }
+.apa-as { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
+.apa-a { display: flex; flex-direction: column; min-width: 0; border: var(--line); background: var(--white); }
+.apa-a:hover { box-shadow: var(--shadow-small); }
+.apa-a-b { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 11px; flex: 1; align-items: start; padding: 11px 12px 6px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.apa-a-b:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.apa-a-i { font-size: 1.6em; line-height: 1.1; } .apa-a-t { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; } .apa-a-t b { font-size: 1.02em; line-height: 1.25; }
+.apa .apa-a-p { margin: 2px 12px 12px calc(2rem + 23px); }
+
+/* ── la page ── */
+.apa-page { min-width: 0; }
+.apa-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.apa-onglet { display: grid; gap: 14px; min-width: 0; }
+.apa-cherche { flex: 1 1 240px; min-width: 0; max-width: 620px; }
+.apa-outils2 { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.apa-sel { display: grid; gap: 3px; margin: 0; font-weight: 700; font-size: .92em; } .apa-sel select { max-width: 240px; font-weight: 400; }
+.apa-outils2 .checkbox-line { align-self: flex-end; padding-bottom: 9px; } .apa-revue-t .apa-row { gap: 8px 14px; }
+.apa-lecs { display: grid; gap: 12px; }
+.apa-lec { display: grid; gap: 7px; min-width: 0; padding: 11px 14px 13px; border: var(--line); background: var(--white); overflow-wrap: anywhere; } .apa-lec .apa-one-h { margin: 0; }
+.apa-lec-s { display: flex; flex-wrap: wrap; gap: 3px 16px; color: var(--muted); font-size: .94em; }
+.apa-revue-t { display: grid; gap: 10px; max-width: 760px; }
+.apa-tot { margin-bottom: 8px !important; }
+.apa-rv { background: var(--white); border: var(--line); } .apa-rv + .apa-rv { margin-top: 10px; } .apa-rv + p { margin-top: 12px !important; }
+.apa-rl2 > li { display: grid; grid-template-columns: 7.4rem minmax(0, 13rem) minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line-color); overflow-wrap: anywhere; } .apa-rl2 > li:first-child { border-top: 0; }
+.apa-rl2 > li > .apa-st { justify-self: start; } .apa-rl-h { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; } .apa-rl-h time { color: var(--muted); }
+
+/* ── les réglages ── */
+.apa-reglages .maintenance-panel { max-width: none; margin-top: 18px; display: grid; gap: 14px; }
+.apa-reglages .maintenance-panel h3 { font-size: 1.16em; }
+.apa-tail { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line-color); } .apa-coul { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.apa-mes { display: grid; gap: 9px; } .apa-mes > li { min-width: 0; padding: 9px 11px; border: var(--line); background: var(--white); } .apa-mes .apa-pli { border-width: 1px; } .apa-mes .apa-pli[open] > summary { border-bottom-width: 1px; }
+@media (pointer: fine) { .apa-mes .dnd-grip ~ .icon-button[data-apa-haut] { display: none; } } /* la poignée ⠿ suffit à la souris (comme partout, heritage-dnd.js) ; au clavier : Alt + ↑ ↓ */
+.apa-me { display: flex; gap: 6px; align-items: center; } .apa-me .checkbox-line { align-items: center !important; font-size: 1.15em; } .apa-me .checkbox-line input { margin: 0; }
+.apa-me-n { flex: 1 1 auto; min-width: 0; margin: 0; } .apa-me-n input { width: 100%; font-weight: 700; } .apa-me .icon-button { flex: none; width: 34px; height: 34px; min-height: 0; padding: 0; box-shadow: none; } .apa-me .icon-button:disabled { opacity: .35; }
+.apa-mes .apa-pli { margin-top: 8px; }
+.apa-mds { display: grid; gap: 8px; } .apa-mds li { display: grid; grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; } .apa-mds label { margin: 0; } .apa-mds input { width: 100%; } .apa-mds .icon-button { width: 34px; height: 34px; min-height: 0; padding: 0; box-shadow: none; }
+
+/* ── une ligne d'un dépouillement : 🗃 et 🗑 côte à côte ── */
+.apa-dp { white-space: nowrap; } .apa-dp .h-dp-mini + .h-dp-mini { margin-left: 5px; }
+
+/* ── un petit écran : l'un sous l'autre ── */
+@media (max-width: 900px) {
+    .apa-2 { grid-template-columns: minmax(0, 1fr); }
+    .apa-d { padding: 16px 0 0; border-left: 0; border-top: var(--line); }
+    .apa-bref { position: sticky; top: -4px; z-index: 3; display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; justify-content: space-between; width: 100%; padding: 7px 10px; border: var(--line); background: var(--white); color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+}
+@media (max-width: 640px) {
+    .apa-rl2 > li { grid-template-columns: auto minmax(0, 1fr); } .apa-rl2 > li > .apa-rl-p { grid-column: 1 / -1; } .apa-rl2 > li > .button { grid-column: 1 / -1; justify-self: start; }
+    .apa-mds li { grid-template-columns: auto minmax(0, 1fr) auto; } .apa-mds small { grid-column: 2 / -1; grid-row: 2; }
+    .apa-pour, .apa-conflit { margin-left: 0; padding-left: 9px; }
+    .apa-f.is-2 { grid-column: 1 / -1; }
+    .apa-me { flex-wrap: wrap; } .apa-me-n { flex: 1 0 100%; order: 9; }
+    .apa-reg th, .apa-reg td { padding: 6px; }
+}

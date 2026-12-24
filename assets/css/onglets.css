@@ -233,7 +233,7 @@ button.ong-uname:hover, button.ong-uname:focus-visible { border-style: solid; bo
 .ong-piece-main { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--panel, #fff); border: var(--line); box-shadow: var(--shadow-small); padding: 6px 10px; cursor: pointer; color: inherit; }
 .ong-piece-main .ong-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ong-piece-main small { color: var(--muted, #667); }
-.ong-reply { color: var(--accent, #2a5fa8) !important; }
+.ong-reply { color: var(--blue, #2a5fa8) !important; }
 .ong-modebar .segmented.ong-mode.is-grid.is-3 button { font-size: .8rem; padding-left: 2px; padding-right: 2px; letter-spacing: -.02em; }
 .ong-modebar .segmented.ong-mode.is-grid.is-3 button { white-space: normal; line-height: 1.15; overflow: visible; text-overflow: clip; }
 /* 🏞 la collection de cartes postales : recto, le verso au survol */

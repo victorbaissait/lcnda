@@ -131,6 +131,9 @@
         if (!row) throw new Error('Dépouillement introuvable.');
         D = {row, types: d.types || {}, statuses: d.statuses || {}, lines: t.lines || []};
     }
+    /** 🗃 « Ce que cette ligne prouve » (app-archives-parlent.js) : la cote, la photo de la page et la personne de la ligne sont reprises */
+    const parler = () => !!ext.archivesParlent && !document.body.classList.contains('is-kiosk');
+    const faireParler = (r, x = null, page = '') => ext.archivesParlent.fromDigest({...r, register_title: r.register_title || titleOf(r, D.types), ...(page ? {apa_page: page, media: pageMedia(r, page)} : {}), ...(x ? {people: [x], sought: []} : {})});
     async function renderDigest(token) {
         const s = st();
         try { await load(s.id); } catch (e) { toast(e.message, 'error'); s.id = 0; return ext.lists.depouillements(token); }
@@ -149,7 +152,7 @@
         ws.innerHTML = `<section class="page collection-page h-rc h-rc-one h-dp">
             <header class="page-header"><div><button type="button" class="back-link" data-dp-back>← Tous les dépouillements</button><span class="eyebrow">DÉPOUILLEMENT D’ARCHIVE</span><h2>📜 ${esc(titleOf(r, D.types))}${r.year_text ? ` <small>${esc(r.year_text)}</small>` : ''}</h2>
                 <p class="muted">${esc([r.archive_service, r.archive_reference, D.statuses[r.status]].filter(Boolean).join(' · ')) || '&nbsp;'}${/^https?:\/\//i.test(String(r.archive_url || '').trim()) ? ` · <a href="${esc(String(r.archive_url).trim())}" target="_blank" rel="noopener">ouvrir l’archive en ligne ↗</a>` : ''}</p></div>
-                <div class="page-actions"><button type="button" class="button secondary" data-dp-inresearch title="La même fiche, dans Recherche › Dépouillement d’archive">🔎 Dans Recherche</button><button type="button" class="button secondary" data-dp-edit>Modifier la fiche</button><button type="button" class="button" data-dp-addphotos>＋ Ajouter des photos</button></div></header>
+                <div class="page-actions"><button type="button" class="button secondary" data-dp-inresearch title="La même fiche, dans Recherche › Dépouillement d’archive">🔎 Dans Recherche</button><button type="button" class="button secondary" data-dp-edit>Modifier la fiche</button>${parler() ? `<button type="button" class="button secondary" data-dp-apa>🗃 ${esc(i18n('Ce que cette ligne prouve'))}</button>` : ''}<button type="button" class="button" data-dp-addphotos>＋ Ajouter des photos</button></div></header>
             <div class="h-dp-counts"><label title="Le nombre de vues (images) du registre sur le site des archives">📷 Le scan en ligne fait <input type="number" min="0" data-dp-count="page_total" value="${esc(r.page_total ?? '')}" placeholder="?"> vues</label>
                 <label title="Le nombre de pages du document lui-même (un scan peut avoir des vues de couverture, de mire, ou deux pages par vue)">📄 Le document fait <input type="number" min="0" data-dp-count="doc_pages" value="${esc(r.doc_pages ?? '')}" placeholder="?"> pages</label>
                 <span class="muted">${(() => { const done = pages.filter(p => ['checked', 'empty'].includes(p.status)).length; return `${plural(done, 'page dépouillée', 'pages dépouillées')}${r.page_total ? ` sur ${r.page_total} vues (${Math.min(100, Math.round(done / r.page_total * 100))} %)` : ''}`; })()}</span><span class="muted" data-dp-countsaved></span></div>
@@ -166,6 +169,7 @@
         sec.querySelector('[data-dp-back]').addEventListener('click', () => { Object.assign(s, {id: 0, page: ''}); ext.lists.depouillements(++S().workspaceToken); });
         sec.querySelector('[data-dp-inresearch]').addEventListener('click', () => openInResearch(r.id));
         sec.querySelector('[data-dp-edit]').addEventListener('click', () => openInResearch(r.id, true));
+        sec.querySelector('[data-dp-apa]')?.addEventListener('click', () => faireParler(r));
         sec.querySelector('[data-dp-addphotos]').addEventListener('click', () => addPhotos(s.tab === 'pages' ? s.page : ''));
         sec.querySelectorAll('[data-dp-tab]').forEach(b => b.addEventListener('click', () => { s.tab = b.dataset.dpTab; s.page = ''; paint(); }));
         sec.querySelector('[data-dp-goloose]')?.addEventListener('click', () => { s.tab = 'pages'; s.page = ''; paint(); sec.querySelector('.h-rc-loose')?.scrollIntoView({block: 'center'}); });
@@ -382,12 +386,13 @@
                 }
                 const fiche = `<td class="h-dp-fiche">${x.person_id ? `<button type="button" class="link-button h-dp-plink" data-open-person="${x.person_id}" title="Ouvrir la fiche ${deNom(esc(x.person_name || ''))}">👤 ${esc(x.person_name || 'la fiche')}</button>${locked ? '' : '<button type="button" class="h-dp-mini" data-dp-unp title="Ne plus rattacher à la fiche">✕</button>'}` : locked ? '' : `<button type="button" class="h-dp-mini is-faint" data-dp-p title="Relier à une fiche existante, ou créer la fiche">＋ ${i18n('fiche')}</button>`}</td>`;
                 return `${bands}<tr data-dp-i="${i}" data-dp-pid="${x.id || 0}" class="${x.id ? '' : 'is-draft'}">${COLS2.map(([c], j) => `${j === FICHE_AT ? fiche : ''}<td><input data-dp-k="${c}" value="${esc(x[c] || '')}" ${x._ditto?.has(c) && !x.id ? `class="is-ditto" title="${esc(i18n('Repris de la ligne d’avant'))}"` : ''} ${locked ? 'readonly tabindex="-1"' : ''}></td>`).join('')}
-                    <td>${locked ? '' : '<button type="button" class="h-dp-mini is-danger is-faint" data-dp-del title="Supprimer cette personne relevée">🗑</button>'}</td></tr>`; }).join('') || `<tr><td colspan="${span}" class="muted">Personne relevée sur cette page : « ＋ Foyer », puis les noms ; ou colle des lignes depuis un tableur.</td></tr>`}</tbody></table>`;
+                    <td class="apa-dp">${x.id && parler() ? `<button type="button" class="h-dp-mini is-faint" data-dp-apa1 title="${esc(i18n('Ce que cette ligne prouve'))}" aria-label="${esc(i18n('Ce que cette ligne prouve'))}">🗃</button>` : ''}${locked ? '' : '<button type="button" class="h-dp-mini is-danger is-faint" data-dp-del title="Supprimer cette personne relevée">🗑</button>'}</td></tr>`; }).join('') || `<tr><td colspan="${span}" class="muted">Personne relevée sur cette page : « ＋ Foyer », puis les noms ; ou colle des lignes depuis un tableur.</td></tr>`}</tbody></table>`;
             bind();
             ext.recueilDepouillement2?.tableTools(box, {r, pageNumber, locked, members, reload}); // 👪 fiches d'un foyer, valeurs déjà relevées
             if (focus) box.querySelector(focus)?.focus();
             else if (keep) { const inp = box.querySelector(keep.sel); if (inp) { inp.focus(); try { inp.setSelectionRange(keep.a, keep.b); } catch (_) {} } }
         };
+        box.addEventListener('click', ev => { const b = ev.target.closest('[data-dp-apa1]'), x = b && all()[Number(b.closest('tr').dataset.dpI)]; if (x) faireParler(r, x, pageNumber); }); // 🗃 aussi quand le tableau est verrouillé : rien n'y change
         const payload = (x, extra = {}) => ({id: x.id || 0, archive_digest_id: r.id, page_number: pageNumber, person_mode: x.person_id ? 'existing' : 'manual', person_id: x.person_id || '', household_uid: uidOf(x),
             ...Object.fromEntries(COLS.map(([k]) => [k, x[k] || ''])), employer: x.employer || '', personal_status: x.personal_status || '', extra_info: x.extra_info || '', ...extra});
         const save = (x, extra = {}) => {

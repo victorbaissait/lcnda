@@ -2,7 +2,7 @@ fr ¦ sk ¦ nb
 Image réglée ¦ Obrázok upravený ¦ Bildet er justert
 Image recadrée ¦ Obrázok orezaný ¦ Bildet er beskåret
 Image zoomée ¦ Obrázok priblížený ¦ Bildet er zoomet
-Cote ¦ Kóta ¦ Mål
+maison|Cote ¦ Kóta ¦ Mål
 Hauteur (cm) ¦ Výška (cm) ¦ Høyde (cm)
 Contenu ¦ Obsah ¦ Innhold
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Otočí plán voči severu: 0° = horný okraj plánu je na severe, 90° = horný okraj plánu smeruje na východ. Slnko a tiene sa prispôsobia. ¦ Dreier planen i forhold til nord: 0° = planens øverste kant peker mot nord, 90° = planens øverste kant vender mot øst. Solen og skyggene følger med.
@@ -1173,7 +1173,7 @@ Visiter la maison à hauteur d’yeux ¦ Prezrieť si dom vo výške očí ¦ Be
 📏 Mesurer ¦ 📏 Merať ¦ 📏 Mål
 Plan 2D ¦ 2D plán ¦ 2D-plan
 Toit ¦ Strecha ¦ Tak
-Cotes ¦ Kóty ¦ Mål
+maison|Cotes ¦ Kóty ¦ Mål
 Mobilier ¦ Nábytok ¦ Møbler
 Propriétés de l’élément choisi ¦ Vlastnosti vybraného prvku ¦ Egenskaper for valgt element
 Mobilier : meubles, portes, fenêtres à poser ¦ Nábytok: kusy nábytku, dvere, okná na umiestnenie ¦ Møbler: møbler, dører, vinduer å plassere

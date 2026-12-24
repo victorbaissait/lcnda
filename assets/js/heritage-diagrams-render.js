@@ -100,8 +100,8 @@
     /** le style d'un texte : {fill, font (pile CSS), weight, italic} → attributs SVG */
     const txStyle = (o, k, fill) => { const c = txc(o, k); return {fill: /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : fill, font: window.LCNDA_FONTS?.stack?.(c.font) || '', weight: TX_W.includes(Number(c.weight)) ? Number(c.weight) : 0}; };
     const txtAttrs = st => `${st.weight ? ` font-weight="${st.weight}"` : ''} fill="${esc(st.fill || 'currentColor')}"${st.font ? ` font-family="${esc(st.font)}"` : ''}${st.italic ? ' font-style="italic"' : ''}`;
-    /** couper un texte en lignes de largeur w */
-    const wrapW = (s, w, fs) => { const out = []; let cur = ''; String(s ?? '').split(/\s+/).filter(Boolean).forEach(word => { const t = cur ? cur + ' ' + word : word; if (cur && textW(t, fs) > w) { out.push(cur); cur = word; } else cur = t; }); if (cur) out.push(cur); return out.slice(0, 8); };
+    /** couper un texte en lignes de largeur w ; une espace insécable tient (« 12 km », « la suite : »), sauf si le morceau est plus large que w */
+    const wrapW = (s, w, fs) => { const out = []; let cur = ''; String(s ?? '').split(/[^\S\u00a0\u202f]+/).filter(Boolean).flatMap(m => (textW(m, fs) > w ? m.split(/\s+/).filter(Boolean) : [m])).forEach(word => { const t = cur ? cur + ' ' + word : word; if (cur && textW(t, fs) > w) { out.push(cur); cur = word; } else cur = t; }); if (cur) out.push(cur); return out.slice(0, 8); };
     /** les petits textes d'une sorte, avec la source et la note à moi */
     function footOf(o, body) {
         let f = (Array.isArray(body?.foot) ? body.foot : []).filter(x => x && typeof x === 'object' && ['grp', 'note', 'warn', 'src'].includes(x.k) && !(x.k === 'warn' && o.tx?.nowarn)); // nowarn : le Studio d'animation (les avertissements de l'éditeur, qui vont et viennent d'une année à l'autre, feraient sauter le dessin)

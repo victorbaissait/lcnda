@@ -11,7 +11,7 @@
 .dash-pin-more { margin-left: auto; }
 .dashboard-widget .dashboard-widget-tools [data-dash-more] { font-weight: 700; }
 /* 📈 croissance */
-.dg-chart { width: 100%; height: auto; max-height: 240px; display: block; color: var(--muted-color, #555); }
+.dg-chart { width: 100%; height: auto; max-height: 240px; display: block; color: var(--muted, #555); }
 .dg-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; list-style: none; padding: 0; margin: .5rem 0 .2rem; }
 .dg-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 /* 🎯 objectifs */
@@ -52,7 +52,7 @@
 .h-tr-cell { position: relative; display: grid; }
 .h-tr-cell[hidden], .h-tr-sec[hidden] { display: none; }
 .h-tr-cell > .h-tr-card { padding-right: 76px; height: 100%; }
-.h-tr-fav, .h-tr-more { position: absolute; top: 8px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--muted-color, #777); font-size: 18px; line-height: 1; cursor: pointer; }
+.h-tr-fav, .h-tr-more { position: absolute; top: 8px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--muted, #777); font-size: 18px; line-height: 1; cursor: pointer; }
 .h-tr-fav { right: 8px; }
 .h-tr-more { right: 42px; opacity: 0; }
 .h-tr-cell:hover .h-tr-more, .h-tr-more:focus-visible { opacity: 1; }

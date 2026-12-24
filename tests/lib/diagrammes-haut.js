@@ -11,6 +11,8 @@
  *   await H.donnees(t, files, ['vhpays'])            « Partir des données » sur une petite base : ni vivant, ni fiche confidentielle, ni erreur obscure
  *   const svg = await M.dessine(spec, 900)           l'image finie (attend les images, les frontières) ; M.corps(spec, 900) → {h, svg, legend, desc, foot} du dessin seul
  *   M.spec('vhpays', {o: {…}, rows: […]}) · H.cles(svg) · H.textes(svg) · H.nu(svg) (sans identifiants ni images) · M.demandes : ce qui a été demandé à Internet
+ *   H.touche(M, svg)   les textes qui se touchent (vide : tout est lisible)
+ *   Un plan à plat (haut.plat: true) : pas de bleed ; ses réglages à lui (allure, motifs, cadrage) sont essayés à 900 et à 390 ; aucun texte n'en touche un autre, aucun dégradé.
  *   t.fin()
  * Un seul lot de réglages : HAUT_SEUL=vhpays node tests/test-diagrammes-haut-a.js
  */
@@ -20,7 +22,7 @@ const J = x => JSON.parse(JSON.stringify(x)), dors = ms => new Promise(r => setT
 /** les moteurs, dans l'ordre d'index.php */
 const MOTEURS = ['app-tableur-engine.js', 'heritage-calendar-more.js', 'app-autrefois-engine.js', 'app-montants-core.js', 'app-diagram-plus-core.js', 'heritage-frontieres.js', 'heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-genea.js', 'heritage-diagram-vie.js',
     'heritage-diagram-manquants.js', 'heritage-diagram-assistant.js', 'heritage-diagram-logigramme.js', 'heritage-diagram-lot17.js', 'heritage-diagram-lot17b.js', 'heritage-diagram-lot17c.js', 'heritage-diagram-lot17d.js', 'heritage-diagram-lot18b.js', 'heritage-diagram-plus40b.js', 'heritage-diagram-nouveaux.js',
-    'heritage-diagram-tard.js', 'heritage-diagram-haut.js'], COMMUNS = ['app-vue-haut-dessin.js', 'app-vue-haut-terre.js'], REFAIRE = 'app-refaire-core.js';
+    'heritage-diagram-tard.js', 'heritage-diagram-haut.js'], COMMUNS = ['app-vue-haut-dessin.js', 'app-vue-haut-terre.js', 'app-vue-haut-plan.js'], REFAIRE = 'app-refaire-core.js';
 
 /* ═════════ Une fausse toile : des points inventés, toujours les mêmes ═════════ */
 const md5 = s => crypto.createHash('md5').update(s).digest();
@@ -30,7 +32,8 @@ class Toile {
     at(x, y) { const n = (y * this.width + x) * 4, p = this.px; return [p[n], p[n + 1], p[n + 2]]; }
     getContext() {
         const c = this; return {
-            fillRect() {}, clearRect() {}, save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, arc() {}, clip() {}, fill() {}, stroke() {}, setTransform() {}, translate() {}, scale() {}, rotate() {},
+            /* peindre toute la toile d'une couleur : seul cas où fillRect compte ici */
+            fillRect(x, y, w, h) { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(this.fillStyle || ''); if (!m || x > 0 || y > 0 || x + w < c.width || y + h < c.height) return; const P = c.px, q = m.slice(1).map(v => parseInt(v, 16)); for (let n = 0; n < P.length; n += 4) { P[n] = q[0]; P[n + 1] = q[1]; P[n + 2] = q[2]; P[n + 3] = 255; } }, clearRect() {}, save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, arc() {}, clip() {}, fill() {}, stroke() {}, setTransform() {}, translate() {}, scale() {}, rotate() {},
             drawImage(im, ...a) {
                 const [sx, sy, sw, sh, dx, dy, dw, dh] = a.length === 8 ? a : [0, 0, im.width, im.height, a[0], a[1], a[2] ?? im.width, a[3] ?? im.height], P = c.px;
                 for (let y = Math.max(0, Math.floor(dy)); y < Math.min(c.height, Math.ceil(dy + dh)); y++) for (let x = Math.max(0, Math.floor(dx)); x < Math.min(c.width, Math.ceil(dx + dw)); x++) {
@@ -95,13 +98,13 @@ const echelle = t => { let k = 1; for (const [, f, a] of String(t || '').matchAl
 function parcours(svg, vu) {
     const pile = [{k: 1, pc: ''}]; for (const m of svg.matchAll(/<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g)) {
         const [, fin, tag, at, seul] = m; if (fin) { if (pile.length > 1) pile.pop(); continue; }
-        const A = Object.fromEntries([...at.matchAll(/([\w:-]+)="([^"]*)"/g)].map(x => [x[1], x[2]])), H = pile[pile.length - 1], E = {k: H.k * echelle(A.transform), pc: A['data-pc'] || H.pc}; vu(tag, A, E, m.index); if (!seul) pile.push(E);
+        const A = Object.fromEntries([...at.matchAll(/([\w:-]+)="([^"]*)"/g)].map(x => [x[1], x[2]])), H = pile[pile.length - 1], E = {k: H.k * echelle(A.transform), pc: A['data-pc'] || H.pc, coupe: H.coupe || tag === 'clipPath'}; vu(tag, A, E, m.index); if (!seul) pile.push(E);
     }
 }
 const textes = svg => [...svg.matchAll(/<text\b[^>]*>((?:[^<]|<\/?tspan[^>]*>|<\/?textPath[^>]*>)*)<\/text>/g)].map(m => m[1].replace(/<[^>]*>/g, ''));
 /** les règles d'un dessin fait de morceaux */
 function regles(M, spec, b, W, quoi) {
-    const s = b.svg, K = M.K[spec.kind], lk = M.ext.diagramTard.lookDef(spec), N = nu(s); assert.doesNotMatch(N + b.desc + JSON.stringify(b.foot || []) + JSON.stringify(b.legend || []), FAUX, quoi);
+    const s = b.svg, K = M.K[spec.kind], lk = M.ext.diagramTard.lookDef(spec), N = nu(s), plat = !!(lk || K)?.haut?.plat; assert.doesNotMatch(N + b.desc + JSON.stringify(b.foot || []) + JSON.stringify(b.legend || []), FAUX, quoi);
     assert.ok(typeof b.desc === 'string' && b.desc.length > 15, `${quoi} : une phrase décrit le dessin (desc)`);
     if (M.R.isBleed(spec)) assert.equal(b.h, M.V.size(spec, W).H, `${quoi} : hauteur rendue ≠ V.size(spec, W).H`); else assert.ok(b.h > 30 && b.h < 9000, `${quoi} : hauteur ${b.h}`);
     const C = cles(s), dbl = C.filter((x, i) => C.indexOf(x) !== i); assert.deepEqual([...new Set(dbl)].slice(0, 6), [], `${quoi} : clés de morceaux en double`); assert.ok(C.every(x => x && !/(^|:)(x|undefined|null)$/.test(x)), `${quoi} : une clé vide`);
@@ -111,8 +114,9 @@ function regles(M, spec, b, W, quoi) {
     parcours(s, (tag, A, E) => {
         if (/^(filter|mask|foreignObject|use|symbol|style|pattern|script|img|iframe|a|animate|animateTransform|set)$/.test(tag)) ko(`balise <${tag}> interdite`);
         for (const [k, v] of Object.entries(A)) { if (/^(style|class|on\w+)$/i.test(k)) ko(`attribut ${k}= interdit`); if (/^(fill|stroke|stop-color)$/.test(k) && !/^(#[0-9a-f]{3}|#[0-9a-f]{6}|none|url\(#[^)]+\))$/i.test(v)) ko(`couleur ${k}="${v.slice(0, 40)}"`); if (/href$/.test(k) && !(tag === 'image' ? /^data:image\/(jpeg|png|webp|svg\+xml);base64,/.test(v) : tag === 'textPath' && /^#/.test(v))) ko(`lien ${v.slice(0, 40)}`); }
-        if (FORMES.test(tag) && !E.pc) ko(`<${tag}> hors d'un morceau`);
+        if (FORMES.test(tag) && !E.pc && !E.coupe) ko(`<${tag}> hors d'un morceau`);
         if (tag === 'text' || (tag === 'tspan' && A['font-size'])) { const px = Number(A['font-size']) * E.k; if (!(px >= 8.95)) ko(`texte de ${px.toFixed(1)} px dans « ${E.pc} »`); }
+        if (plat && (/Gradient$/.test(tag) || (/^(fill-opacity|opacity|stroke-opacity)$/.test(A.o = Object.keys(A).find(k => /^(fill-|stroke-)?opacity$/.test(k) && Number(A[k]) < 1) || '')))) ko(`à plat : <${tag}${A.o ? ' ' + A.o : ''}> dans « ${E.pc} » (ni dégradé, ni transparence)`);
     }); assert.deepEqual(fautes, [], quoi);
     for (const f of b.foot || []) assert.ok(['src', 'note', 'warn', 'grp'].includes(f.k) && f.text, `${quoi} : pied ${JSON.stringify(f)}`);
     return b;
@@ -122,6 +126,22 @@ function dehors(M, spec, b, W) {
     const out = [], P = M.RC.pieces(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${b.h}">${b.svg}</svg>`, {}, {tout: true});
     for (const p of P) { const q = p.box; if (!q || !p.texts?.length || p.texts.every(x => !String(x || '').trim())) continue; if (P.some(z => z !== p && z.key.startsWith(p.key + ':'))) continue; if (q.x < -3 || q.y < -3 || q.x + q.w > W + 3 || q.y + q.h > b.h + 3) out.push(`${p.key} (${[q.x, q.y, q.x + q.w - W, q.y + q.h - b.h].map(v => Math.round(v)).join(', ')})`); }
     return out;
+}
+
+/** les textes qui se touchent, d'après leur place, leur taille et leur sens : ['MAZAUD × DURAND', …] (un nom écrit en rond n'est pas compté) */
+function touche(M, svg, serre = .9) {
+    const I = [1, 0, 0, 1, 0, 0], par = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+    const lire = t => { let m = I; for (const [, f, a] of String(t || '').matchAll(/(\w+)\(([^)]*)\)/g)) { const n = a.split(/[\s,]+/).filter(Boolean).map(Number), k = n[0] * Math.PI / 180; m = par(m, f === 'translate' ? [1, 0, 0, 1, n[0], n[1] || 0] : f === 'scale' ? [n[0], 0, 0, n[1] ?? n[0], 0, 0] : f === 'matrix' ? n : f === 'rotate' ? par(par([1, 0, 0, 1, n[1] || 0, n[2] || 0], [Math.cos(k), Math.sin(k), -Math.sin(k), Math.cos(k), 0, 0]), [1, 0, 0, 1, -(n[1] || 0), -(n[2] || 0)]) : I); } return m; };
+    const pile = [{m: I, a: {}}], B = [], larg = M.ext.diagramRender.textW; let cache = 0;
+    for (const x of svg.matchAll(/<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>([^<]*)/g)) {
+        const [, fin, tag, at, seul, apres] = x; if (fin) { if (tag === 'defs') cache--; if (pile.length > 1) pile.pop(); continue; } if (tag === 'defs' && !seul) cache++;
+        const A = Object.fromEntries([...at.matchAll(/([\w:-]+)="([^"]*)"/g)].map(y => [y[1], y[2]])), H = pile[pile.length - 1], E = {m: par(H.m, lire(A.transform)), a: {...H.a, ...Object.fromEntries(['text-anchor', 'font-size', 'font-weight', 'dominant-baseline'].filter(k => A[k]).map(k => [k, A[k]]))}}; if (!seul) pile.push(E);
+        const s = apres.replace(/&[a-z#0-9]+;/g, 'x').trim(); if (tag !== 'text' || cache || !s) continue; const z = Number(E.a['font-size']) || 12, w = larg(s, z) * (Number(E.a['font-weight']) >= 700 ? 1.08 : 1) * serre, h = z * .74 * serre, X = Number(A.x) || 0, Y = (Number(A.y) || 0) - (E.a['dominant-baseline'] === 'middle' ? 0 : z * .36), a = E.a['text-anchor'], x0 = a === 'middle' ? X - w / 2 : a === 'end' ? X - w : X;
+        B.push({s: apres.trim(), P: [[x0, Y - h / 2], [x0 + w, Y - h / 2], [x0 + w, Y + h / 2], [x0, Y + h / 2]].map(([u, v]) => [E.m[0] * u + E.m[2] * v + E.m[4], E.m[1] * u + E.m[3] * v + E.m[5]])});
+    }
+    /** deux rectangles tournés se touchent-ils ? (aucun de leurs côtés ne les sépare) */
+    const croise = (P, Q) => { for (const R of [P, Q]) for (let i = 0; i < 2; i++) { const nx = R[i + 1][1] - R[i][1], ny = R[i][0] - R[i + 1][0], f = L => { const v = L.map(p => p[0] * nx + p[1] * ny); return [Math.min(...v), Math.max(...v)]; }, [a, b] = f(P), [c, d] = f(Q); if (b <= c || d <= a) return false; } return true; };
+    const out = []; B.forEach((p, i) => B.slice(i + 1).forEach(q => { if (croise(p.P, q.P) && !(p.s === q.s && Math.hypot(p.P[0][0] - q.P[0][0], p.P[0][1] - q.P[0][1]) < 1)) out.push(`${p.s} × ${q.s}`); })); return out;
 }
 
 /* ═════════ Le compteur ═════════ */
@@ -134,14 +154,17 @@ function compteur() {
 const FICTIFS = new Set(['MAZAUD', 'LACOMBE', 'DURAND', 'VALOMBRE']);
 const COMMUNS_VH = {h: [{h: 7}, {h: 12}, {h: 18.5}, {h: 23}], az: [{h: 10, az: 40}, {h: 10, az: 220}], al: [{h: 10, al: 0}, {h: 10, al: 3}], af: [{h: 10, af: 0}, {h: 10, af: 1}], n: [{n: 0}, {n: .8}], m: [{m: .8}], g: [{g: 0}, {g: 1}], s: ['printemps', 'automne', 'hiver', 'ete'].map(s => ({s})), eau: [{eau: 'lagon'}, {eau: 'etang'}], ec: [{ec: '#aa3355'}], d: [{d: .25}, {d: 2}],
     z: [{z: 2.2}], i: [{i: 40}], r: [{r: 30}], cx: [{z: 2, cx: .5}], cy: [{z: 2, cy: .5}], v: [{v: 0}, {v: 1}], seed: [{seed: 7}, {seed: 1234}]};
-const PARTIES = {lumiere: ['h', 'az', 'al', 'af', 'n', 'm'], matiere: ['g', 's', 'sol', 'wc', 'eau', 'ec', 'd'], cam: ['z', 'i', 'r', 'cx', 'cy'], format: ['format', 'v'], hasard: ['seed']};
+/** les réglages communs d'un plan à plat */
+const VH_PLAT = {pa: [{pa: 'pale'}, {pa: 'plan'}, {pa: 'noir'}, {pa: 'mien', pac: '#ffd0d0'}], bo: [{bo: 'double'}, {bo: 'aucun'}], pf: ['carre', 'large', 'tres', 'debout'].map(pf => ({pf})), om: [{om: 0}, {om: 2}], os: ['bg', 'hd', 'hg'].map(os => ({os})), oc: [{oc: '#aa3355'}], lt: [{lt: .5}, {lt: 2}], lc: [{lc: '#aa3355'}],
+    ms: ['hachures', 'croise', 'points', 'lignes', 'quadrille', 'damier', 'ondes'].map(ms => ({ms})), me: [{me: 'lignes'}, {me: 'uni'}], vv: [{vv: 'bleu'}, {vv: 'blanc'}], z: [{z: 1.6}, {z: 3}], r: [{r: 30}, {r: -90}], cx: [{z: 2, cx: .4}, {z: 2, cx: -.4}], cy: [{z: 2, cy: .4}, {z: 2, cy: -.4}], seed: [{seed: 2}, {seed: 3}]};
+const PARTIES = {allure: ['pa', 'bo', 'pf', 'lt', 'lc', 'om', 'os', 'oc'], motifs: ['ms', 'me', 'vv'], lumiere: ['h', 'az', 'al', 'af', 'n', 'm'], matiere: ['g', 's', 'sol', 'wc', 'eau', 'ec', 'd'], cam: ['z', 'i', 'r', 'cx', 'cy'], format: ['format', 'v'], hasard: ['seed']};
 
 async function eprouve(t, M, sortes, {pour = {}, muets = {}, ordre = {}, mots = []} = {}) {
     if (process.env.HAUT_SEUL) sortes = sortes.filter(k => process.env.HAUT_SEUL.split(',').includes(k)); const permis = new Set([...FICTIFS, ...mots]), {V, K} = M;
     for (const id of sortes) {
         const [k, look] = M.coupe(id), kind = K[k], S0 = () => M.spec(id), D = look ? M.ext.diagramTard.lookDef(S0()) : kind, haut = D?.haut || {}, opts = look ? (D?.options || kind.options) : kind?.options || [], grids = kind?.grids || [];
         await t(`${id} : la déclaration est complète`, () => {
-            assert.ok(kind && D, 'déclarée'); assert.ok(D.label?.length > 3); assert.ok(typeof kind.render === 'function'); assert.equal(D.bleed, true, 'bleed: true (le dessin va jusqu’au bord)'); assert.ok(Object.keys(haut).length, 'haut: {…}'); assert.ok(Object.keys(D.pieces || {}).length >= 5, 'pieces : au moins cinq rôles nommés'); assert.ok('fond' in D.pieces, 'pieces.fond');
+            assert.ok(kind && D, 'déclarée'); assert.ok(D.label?.length > 3); assert.ok(typeof kind.render === 'function'); assert.equal(!!D.bleed, !haut.plat, 'bleed: true (le dessin va jusqu’au bord), sauf à plat'); assert.ok(Object.keys(haut).length, 'haut: {…}'); assert.ok(Object.keys(D.pieces || {}).length >= 5, 'pieces : au moins cinq rôles nommés'); assert.ok('fond' in D.pieces, 'pieces.fond');
             if (!look) { assert.ok(kind.icon && kind.group && kind.help?.length > 80, 'icône, groupe, aide'); assert.ok(kind.multi === false && kind.multiWhy, 'multi: false, multiWhy'); assert.ok(kind.time || kind.animParams?.length, 'un mouvement (time ou animParams)'); assert.ok(kind.app?.sources?.length >= 2 && kind.app.sources.at(-1)[0] === 'ex' && typeof kind.from === 'function', '« Partir des données » (apps, from)'); }
             assert.ok(opts.filter(o => !['adv', 'look'].includes(o.k) && o.type !== 'html').length >= 8, `${opts.length} réglages`); assert.ok(opts.some(o => o.k === 'adv'), '« ⚙️ Réglages avancés ▸ »'); const at = opts.findIndex(o => o.k === 'adv'); for (const o of opts.slice(at + 1)) if (o.type !== 'html') assert.ok(typeof o.when === 'function' && !o.when({kind: k, o: {}}), `${o.k} : un réglage avancé reste caché tant que la case n’est pas cochée`);
             const noms = opts.map(o => o.k); assert.equal(new Set(noms).size, noms.length, 'deux réglages avec la même clé'); for (const r of ['scale', 'title', 'subtitle', 'source', 'legend', 'format', 'vh', 'vhImgs', 'rd', 'pp', 'p2', 'p3', 'tx', 'font', 'fontScale', 'bg', 'mapBg', 'colors', 'palette']) assert.ok(!noms.includes(r), `« ${r} » est déjà pris par les réglages de tous les diagrammes`);
@@ -151,7 +174,7 @@ async function eprouve(t, M, sortes, {pour = {}, muets = {}, ordre = {}, mots = 
         });
         if (!kind || !D) continue; let poids = 0;
         await t(`${id} : l'exemple à 900 et 390 px, en entier, dans des morceaux nommés, toujours pareil`, async () => {
-            for (const W of [900, 390]) for (const f of [12, ...(W === 900 ? [16] : [])]) { const s = S0(), b = regles(M, s, await M.corps(s, W, f), W, `${id} ${W}`), out = dehors(M, s, b, W); assert.deepEqual(out.slice(0, 6), [], `${id} ${W} : textes hors de l’image`); if (W === 900 && f === 12) poids = nu(b.svg).length; assert.equal((await M.corps(S0(), W, f)).svg, b.svg, `${id} ${W} : deux dessins différents pour les mêmes réglages`); }
+            for (const W of [900, 390]) for (const f of [12, ...(W === 900 ? [16] : [])]) { const s = S0(), b = regles(M, s, await M.corps(s, W, f), W, `${id} ${W}`), out = dehors(M, s, b, W); assert.deepEqual(out.slice(0, 6), [], `${id} ${W} : textes hors de l’image`); if (haut.plat) assert.deepEqual(touche(M, b.svg).slice(0, 6), [], `${id} ${W} : des textes se touchent`); if (W === 900 && f === 12) poids = nu(b.svg).length; assert.equal((await M.corps(S0(), W, f)).svg, b.svg, `${id} ${W} : deux dessins différents pour les mêmes réglages`); }
             const T = []; for (let i = 0; i < 4; i++) { const t0 = process.hrtime.bigint(); await M.corps(S0(), 900); T.push(Number(process.hrtime.bigint() - t0) / 1e6); } T.sort((a, b) => a - b); assert.ok(poids < 270000, `${id} : ${Math.round(poids / 1024)} Ko de dessin (270 au plus)`); assert.ok(T[0] < 400, `${id} : ${Math.round(T[0])} ms`);
             const svg = await M.dessine(S0(), 900); assert.doesNotMatch(nu(svg), FAUX); assert.ok(svg.length < 1400000, `${Math.round(svg.length / 1024)} Ko avec les images`); return `${Math.round(poids / 1024)} Ko, ${Math.round(T[0])} ms`;
         });
@@ -172,15 +195,18 @@ async function eprouve(t, M, sortes, {pour = {}, muets = {}, ordre = {}, mots = 
             assert.deepEqual(mort, [], `${id} : des réglages sans effet`); return `${n} essais`;
         });
         await t(`${id} : chaque réglage tient aussi à 390 px, sans rien d'interdit ni de texte hors de l'image`, async () => {
-            const mal = []; let n = 0; for (const f of opts) { if (!['select', 'check', 'range'].includes(f.type) || ['adv', 'look'].includes(f.k)) continue; for (const v of f.type === 'select' ? f.choices.map(c => c[0]) : f.type === 'check' ? [true, false] : [f.min, f.max]) { const s = M.spec(id, {o: {adv: true, ...(pour[`${id}.${f.k}`] || {}), [f.k]: v}}); n++; try { const b = regles(M, s, await M.corps(s, 390), 390, `${id}.${f.k} = ${v}`), o = dehors(M, s, b, 390); if (o.length) mal.push(`${f.k} = ${v} : hors de l’image ${o.slice(0, 3).join(' ')}`); } catch (e) { mal.push(String(e.message).split('\n').slice(0, 14).join(' ').slice(0, 400)); } } }
+            const mal = []; let n = 0; for (const f of opts) { if (!['select', 'check', 'range'].includes(f.type) || ['adv', 'look'].includes(f.k)) continue; for (const v of f.type === 'select' ? f.choices.map(c => c[0]) : f.type === 'check' ? [true, false] : [f.min, f.max]) { const s = M.spec(id, {o: {adv: true, ...(pour[`${id}.${f.k}`] || {}), [f.k]: v}}); n++; try { const b = regles(M, s, await M.corps(s, 390), 390, `${id}.${f.k} = ${v}`), o = dehors(M, s, b, 390); if (o.length) mal.push(`${f.k} = ${v} : hors de l’image ${o.slice(0, 3).join(' ')}`); const g = haut.plat ? touche(M, b.svg) : []; if (g.length) mal.push(`${f.k} = ${v} : des textes se touchent (${g.slice(0, 3).join(', ')})`); } catch (e) { mal.push(String(e.message).split('\n').slice(0, 14).join(' ').slice(0, 400)); } } }
             assert.deepEqual(mal.slice(0, 8), [], `${mal.length} défauts`); return `${n} dessins`;
         });
         /* « 🛰 Vue d'en haut » : ce qui est proposé fait quelque chose */
         await t(`${id} : « 🛰 Vue d'en haut » : lumière, matière, prise de vue, format, hasard font tous quelque chose`, async () => {
             const sans = new Set((haut.sans || []).flatMap(x => PARTIES[x] || [x])), mort = [], im = async (vh, o = {}) => pareil(await M.dessine(M.spec(id, {o: {...o, ...(pour[`${id}.vh`] || {}), vh}}), 900)), ref = await im({}); let n = 0;
-            const list = {...COMMUNS_VH, ...((haut.sols || []).length ? {wc: [{wc: '#aa3355'}]} : {}), ...((haut.sols || []).length > 1 ? {sol: haut.sols.map(sol => ({sol}))} : {})};
+            const list = haut.plat ? VH_PLAT : {...COMMUNS_VH, ...((haut.sols || []).length ? {wc: [{wc: '#aa3355'}]} : {}), ...((haut.sols || []).length > 1 ? {sol: haut.sols.map(sol => ({sol}))} : {})};
             for (const [c, essais] of Object.entries(list)) { if (sans.has(c) || muets[`${id}.vh.${c}`]) continue; const vus = new Set([/^(az|al|af)$/.test(c) ? await im({h: 10}) : /^c[xy]$/.test(c) ? await im({z: 2}) : ref]); let d = 0; for (const x of essais) { n++; const s = await im(x); assert.doesNotMatch(nu(s), FAUX, `${c} ${JSON.stringify(x)}`); if (!vus.has(s)) d++; vus.add(s); } if (d < essais.length - (/^(h|s|sol|n|eau)$/.test(c) ? 1 : 0)) mort.push(`${c} : ${d} dessins différents sur ${essais.length}`); }
-            if (!sans.has('format')) for (const f of ['169', 'a4p', 'carre', '916', 'banner', 'cm']) { n++; const s = M.spec(id, {o: {format: f, vh: {w: 30, H: 45}}}), svg = await M.dessine(s, 900), [, a, b] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), r = f === 'cm' ? 30 / 45 : V.RATIOS[f]; assert.ok(Math.abs(a / b / r - 1) < .01, `${f} : ${a} × ${b}`); const c = regles(M, s, await M.corps(s, 900), 900, `${id} ${f}`); const o = dehors(M, s, c, 900); if (o.length) mort.push(`format ${f} : textes hors de l’image ${o.slice(0, 3).join(' ')}`); }
+            if (haut.plat) for (const L of Object.values(VH_PLAT)) for (const x of L) for (const W of [900, 390]) { n++; const s = M.spec(id, {o: {vh: x}}), b = regles(M, s, await M.corps(s, W), W, `${id} ${JSON.stringify(x)} ${W}`), o = dehors(M, s, b, W); if (o.length) mort.push(`${JSON.stringify(x)} ${W} : textes hors de l’image ${o.slice(0, 3).join(' ')}`); }
+            if (!haut.plat && !sans.has('format')) for (const f of ['169', 'a4p', 'carre', '916', 'banner', 'cm']) { n++; const s = M.spec(id, {o: {format: f, vh: {w: 30, H: 45}}}), svg = await M.dessine(s, 900), [, a, b] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), r = f === 'cm' ? 30 / 45 : V.RATIOS[f]; assert.ok(Math.abs(a / b / r - 1) < .01, `${f} : ${a} × ${b}`); const c = regles(M, s, await M.corps(s, 900), 900, `${id} ${f}`); const o = dehors(M, s, c, 900); if (o.length) mort.push(`format ${f} : textes hors de l’image ${o.slice(0, 3).join(' ')}`); }
+            // un plan à plat : l'image entière (titre, légende et notes comprises) prend la forme choisie, à quelques pixels près (le cadre commun complète d'une marge)
+            if (haut.plat && !sans.has('format')) for (const f of ['a4p', 'a4', 'cm', '916']) for (const W of f === 'a4' ? [900] : [900, 390]) { n++; const s = M.spec(id, {o: {format: f, vh: {w: 40, H: 50}}}), svg = await M.dessine(s, W), [, a, b] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), r = f === 'cm' ? .8 : V.RATIOS[f], c = regles(M, s, await M.corps(s, W), W, `${id} ${f} ${W}`), o = dehors(M, s, c, W), z = touche(M, c.svg); assert.ok(Math.abs(a / b / r - 1) < .04, `${f} ${W} : ${a} × ${b}`); if (o.length) mort.push(`format ${f} ${W} : textes hors de l’image ${o.slice(0, 3).join(' ')}`); if (z.length) mort.push(`format ${f} ${W} : textes qui se touchent ${z.slice(0, 3).join(' ; ')}`); }
             assert.deepEqual(mort, [], `${id} : proposé, mais sans effet (sinon, à mettre dans haut.sans)`); return `${n} essais`;
         });
         /* les tableaux */
@@ -244,4 +270,15 @@ function manquants(M, sortes) {
     for (const id of sortes) { const [k, look] = M.coupe(id), K = M.K[k], L = look ? M.ext.diagramTard.lookDef(M.spec(id)) : K; [K.label, K.help, K.group, K.multiWhy, L.label, ...Object.values(L.pieces || {}), ...(K.animParams || []).map(a => a.label)].forEach(dit); for (const o of L.options || K.options || []) { dit(o.label); (Array.isArray(o.choices) ? o.choices : []).forEach(c => dit(c[1])); } for (const g of K.grids || []) { dit(g.label); g.cols.forEach(c => { dit(c.label); (c.choices || []).forEach(x => dit(x[1])); }); } }
     return [...dits].filter(s => /\p{L}{2}/u.test(s) && !su.has(s));
 }
-module.exports = {monde, eprouve, donnees, manquants, compteur, regles, dehors, cles, textes, nu, pareil, parcours, apiDe, BASE, SECRETS, P0, J, dors, FAUX, PIEGE, RACINE, fausseImage, Toile};
+/** le plus petit écart entre une étiquette (un petit rectangle bordé) et le tour noir du plateau, en pixels ; null sans plateau ou sans étiquette */
+function ecartCadre(svg) {
+    const n = (t, k) => Number((t.match(new RegExp(` ${k}="([-\\d.]+)"`)) || [])[1]), pile = [[0, 0]], L = [];
+    for (const m of svg.matchAll(/<(\/?)(g|path)\b([^>]*?)(\/?)>/g)) {
+        const [a, b] = pile[pile.length - 1]; if (m[2] === 'g') { if (m[1]) pile.pop(); else if (!m[4]) { const t = m[3].match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/); pile.push(t ? [a + Number(t[1]), b + Number(t[2])] : [a, b]); } continue; }
+        const R = m[3].match(/ d="M([-\d.]+) ([-\d.]+)h([\d.]+)v([\d.]+)h-[\d.]+[zZ]"/); if (R && / stroke="(?!none)/.test(m[3])) L.push({x: a + Number(R[1]), y: b + Number(R[2]), l: Number(R[3]), h: Number(R[4]), e: (n(m[3], 'stroke-width') || 0) / 2});
+    }
+    const C = L.filter(r => r.l > 250 && r.h > 150).sort((a, b) => b.l * b.h - a.l * a.h)[0], E = C ? L.filter(r => r !== C && r.l > 16 && r.l < C.l * .75 && r.h > 9 && r.h < 90) : []; if (!E.length) return null;
+    return Math.min(...E.map(r => Math.min(r.x - C.x, r.y - C.y, C.x + C.l - r.x - r.l, C.y + C.h - r.y - r.h) - r.e - C.e));
+}
+
+module.exports = {ecartCadre, monde, eprouve, donnees, manquants, compteur, regles, dehors, touche, cles, textes, nu, pareil, parcours, apiDe, BASE, SECRETS, P0, J, dors, FAUX, PIEGE, RACINE, fausseImage, Toile, moteur};

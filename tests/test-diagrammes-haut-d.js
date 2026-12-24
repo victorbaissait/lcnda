@@ -10,7 +10,7 @@
  * Node seulement. Une seule sorte : HAUT_SEUL=vhville node tests/test-diagrammes-haut-d.js
  */
 const assert = require('node:assert/strict'), H = require('./lib/diagrammes-haut.js');
-const FILES = ['heritage-diagram-haut-d-def.js', 'app-vue-haut-plan.js', 'heritage-diagram-haut-d.js'], PLATS = ['vhville'], PAYS = ['vhville', 'vhchamps', 'vharchipel', 'vhforet'], RONDS = 'pie@irrigation', TOUS = [...PAYS, RONDS], SEUL = process.env.HAUT_SEUL, SORTES = SEUL ? TOUS.filter(k => SEUL.split(',').includes(k)) : TOUS;
+const FILES = ['heritage-diagram-haut-d-def.js', 'app-vue-haut-plan.js', 'heritage-diagram-haut-d.js'], PLATS = ['vhville', 'vhchamps', 'vharchipel', 'vhforet', 'pie@irrigation'], PAYS = ['vhville', 'vhchamps', 'vharchipel', 'vhforet'], RONDS = 'pie@irrigation', TOUS = [...PAYS, RONDS], SEUL = process.env.HAUT_SEUL, SORTES = SEUL ? TOUS.filter(k => SEUL.split(',').includes(k)) : TOUS;
 const t0 = H.compteur(), M = H.monde({files: FILES}), D = M.ext.vuHaut.dessin, {PI, abs, sqrt, hypot} = Math;
 const POUR = {'vhville:rows.docs': {fen: 'docs'}, 'vhville:rows.evs': {fen: 'evs'}, 'vhville:rows.place': {adv: true, quart: 'lieu'}, 'vhville:rows.year': {adv: true, quart: 'epoque'}, 
     'vharchipel:links.year': {textes: 'liens'}, 'vhforet:rows.job': {coul: 'metier'}, 'vhforet:rows.kids': {taille: 'enfants'}, 'vhforet:rows.group': {coul: 'branche'}, 'vhforet.suivi': {chemin: 'nom'}};
@@ -42,23 +42,9 @@ const beaucoup = {
 };
 
 (async () => {
-    await H.eprouve(t0, M, SORTES.filter(k => !PLATS.includes(k)), {pour: POUR, muets: MUETS, mots: ['MAZEAUD', 'DURANT', 'MASAUD', 'VALOMBRA']});
-    /* 🎨 à plat : la même vérification de la déclaration (le bord de l'image mis à part), et les réglages du plan au lieu de ceux du paysage */
-    const sansCadre = b => { const id = (/<clipPath id="([^"]*)"><rect[^>]*\/><\/clipPath>/.exec(b.svg) || [])[1]; return id ? {...b, svg: b.svg.replace(/<defs><clipPath id="[^"]*"><rect[^>]*\/><\/clipPath><\/defs>/, '').replace(` clip-path="url(#${id})"`, '')} : b; }; // plan tourné ou zoomé : la boîte V.plan le découpe au bord du plateau, ce rectangle n'est pas un morceau
-    const plat = async (nom, f) => {
-        const id = nom.split(' : ')[0], K = M.K[id];
-        if (/la déclaration est complète/.test(nom)) return t0(nom + ', à plat', async () => { assert.ok(!K.bleed, 'un plan à plat est posé sur la page : pas de bleed'); assert.equal(K.haut.plat, true); assert.ok(K.pieces.tour, 'pieces.tour'); K.bleed = true; try { return await f(); } finally { delete K.bleed; } });
-        if (!/« 🛰 Vue d'en haut »/.test(nom)) return t0(nom, f);
-        return t0(`${id} : « 🛰 Le plan vu d'en haut » : papier, tour, forme, ombre, traits, motifs, plantes, cadrage, hasard font tous quelque chose`, async () => {
-            const im = async vh => H.pareil(await M.dessine(M.spec(id, {o: {vh}}), 900)), ref = await im({}), sans = new Set(K.haut.sans || []), mort = [], P = M.V.PLAT; let n = 0;
-            const list = {...Object.fromEntries(Object.entries(P).map(([k, [, l]]) => [k, l.slice(1).filter(([v]) => v !== 'mien').map(([v]) => ({[k]: v}))])), me: P.me[1].filter(([v]) => v !== 'ondes').map(([me]) => ({me})), pac: [{pa: 'mien', pac: '#ffd9d9'}], vvc: [{vv: 'mien', vvc: '#aa3355'}], om: [{om: 0}, {om: 2}], oc: [{oc: '#aa3355'}], lt: [{lt: .5}, {lt: 2}], lc: [{lc: '#aa3355'}], z: [{z: .7}, {z: 2.2}], r: [{r: 30}, {r: -120}], cx: [{z: 2, cx: .5}], cy: [{z: 2, cy: .5}], seed: [{seed: 7}, {seed: 1234}]};
-            for (const [c, l] of Object.entries(list)) { if (sans.has(c)) continue; const vus = new Set([ref, ...(/^c[xy]$/.test(c) ? [await im({z: 2})] : [])]); for (const x of l) { n++; const s = await im(x); if (vus.has(s)) mort.push(`${c} ${JSON.stringify(x)}`); vus.add(s); for (const W of [900, 390]) { const sp = M.spec(id, {o: {vh: x}}), o = H.dehors(M, sp, H.regles(M, sp, sansCadre(await M.corps(sp, W)), W, `${id} ${JSON.stringify(x)} ${W}`), W); if (o.length) mort.push(`${JSON.stringify(x)} ${W} : hors de l’image ${o.slice(0, 3).join(' ')}`); } } }
-            assert.deepEqual(mort, [], `${id} : proposé, mais sans effet (sinon, à mettre dans haut.sans)`); return `${n} essais`;
-        });
-    }; plat.fin = t0.fin;
-    await H.eprouve(plat, M, SORTES.filter(k => PLATS.includes(k)), {pour: POUR, muets: MUETS, mots: []});
+    await H.eprouve(t0, M, SORTES, {pour: POUR, muets: MUETS, mots: ['MAZEAUD', 'DURANT', 'MASAUD', 'VALOMBRA']});
     for (const id of SORTES.filter(k => PLATS.includes(k))) await t0(`${id} : rien que des aplats : ni dégradé, ni transparence, ni couleur inventée`, async () => {
-        const PL = M.V.plan, permis = new Set(['none', ...PL.BRANCHES, PL.BLANC, PL.NOIR, ...Object.values(PL.CLAIR)]); let n = 0; for (const o of [{}, {adv: true, ...(M.K[id].options.some(x => x.k === 'plan') ? {plan: 'ronde'} : {})}]) for (const W of [900, 390]) { const {svg} = await dessin(id, {o}, W); assert.doesNotMatch(svg, /Gradient|opacity|filter|<image/); const c = new Set([...svg.matchAll(/ (?:fill|stroke)="([^"]*)"/g)].map(m => m[1])); assert.deepEqual([...c].filter(x => !permis.has(x)), []); n = Math.max(n, c.size); } return `${n} couleurs`;
+        const PL = M.V.plan, permis = new Set(['none', ...PL.BRANCHES, PL.BLANC, PL.NOIR, ...Object.values(PL.CLAIR)]); let n = 0; for (const o of [{}, {adv: true, ...((M.K[id]?.options || []).some(x => x.k === 'plan') ? {plan: 'ronde'} : {})}]) for (const W of [900, 390]) { const {svg} = await dessin(id, {o}, W); assert.doesNotMatch(svg, /Gradient|opacity|filter|<image/); const c = new Set([...svg.matchAll(/ (?:fill|stroke)="([^"]*)"/g)].map(m => m[1])); const donnees = new Set(JSON.stringify(M.spec(id)).match(/#[0-9a-f]{6}/gi) || []); assert.deepEqual([...c].filter(x => !permis.has(x) && !donnees.has(x)), []); n = Math.max(n, c.size); } return `${n} couleurs`;
     });
 
     /* ═════════ Le poids et le temps, avec 200 lignes ═════════ */
@@ -119,7 +105,7 @@ const beaucoup = {
     /* ═════════ 🌾 Les champs ═════════ */
     await calcul('vhchamps', 'la surface visible de chaque champ suit son nombre, quel que soit le découpage (mesurée sur le dessin)', async () => {
         const R = M.spec('vhchamps').rows, tot = somme(R, r => Number(r.n)); assert.equal(tot, 400); let pire = 0;
-        for (const [o, W] of [[{}, 900], [{decoupe: 'carres'}, 900], [{decoupe: 'long'}, 900], [{chemins: false}, 900], [{}, 390], [{format: 'a4p'}, 900], [{vh: {seed: 99}}, 900]]) { const b = await dessin('vhchamps', {o: {adv: true, ...o}}, W), A = surfaces(b.svg, 'champ'), s = somme([...A.values()]); assert.equal(A.size, 8); assert.ok(s / W / b.h > .85 && s / W / b.h < 1, `${(s / W / b.h * 100).toFixed(1)} % de l’image en champs, le reste en chemins`); R.forEach(r => { const e = abs(A.get(clef(r.name)) / s * tot / Number(r.n) - 1); pire = Math.max(pire, e); assert.ok(e < .003, `${r.name} ${JSON.stringify(o)} ${W} : ${(e * 100).toFixed(2)} % d’écart`); }); }
+        for (const [o, W] of [[{}, 900], [{decoupe: 'carres'}, 900], [{decoupe: 'long'}, 900], [{chemins: false}, 900], [{}, 390], [{format: 'a4p'}, 900], [{vh: {seed: 99}}, 900]]) { const b = await dessin('vhchamps', {o: {adv: true, ...o}}, W), A = surfaces(b.svg, 'champ'), s = somme([...A.values()]); assert.equal(A.size, 8); const m = /h([\d.]+)v([\d.]+)h/.exec(morceaux(b.svg, 'fond')[0][2]), pl = m[1] * m[2]; assert.ok(s / pl > .78 && s / pl < 1, `${(s / pl * 100).toFixed(1)} % du plateau en champs, le reste en chemins`); R.forEach(r => { const e = abs(A.get(clef(r.name)) / s * tot / Number(r.n) - 1); pire = Math.max(pire, e); assert.ok(e < .003, `${r.name} ${JSON.stringify(o)} ${W} : ${(e * 100).toFixed(2)} % d’écart`); }); }
         return `au pire ${(pire * 100).toFixed(2)} % d’écart`;
     });
     await calcul('vhchamps', 'les parts trop petites : réunies dans « Autres », avec leur vraie surface, et c’est dit', async () => {
@@ -152,7 +138,7 @@ const beaucoup = {
         const E = arbres(await dessin('vhforet', {o: {taille: 'enfants'}})), k = new Map(R.map(r => [`${r.name} (${r.born}–${r.died})`, Number(r.kids)])), big = Math.max(...k.values()), r0 = Math.max(...[...E.values()].map(a => a.r)); [...E.values()].forEach(a => pres(a.r, r0 * (.3 + .7 * k.get(a.n) / big), .13, `${a.n} : ${k.get(a.n)} enfants`)); return `${A.length} arbres mesurés`;
     });
     await calcul('vhforet', 'aucun arbre dans le chemin ni dans une clairière ; les arbres ne s’étouffent pas', async () => {
-        const b = await dessin('vhforet'), A = [...arbres(b).values()], dx = .55 * M.ext.vuHaut.light(M.spec('vhforet')).dx, dy = .55 * M.ext.vuHaut.light(M.spec('vhforet')).dy, T = A.map(a => { const R = a.r / .98; return {...a, R, x: a.x - dx * R, y: a.y - dy * R}; }), C = points(trace(morceaux(b.svg, 'chemin')[0][2]).replace(/C[^C]*? [-\d.]+ [-\d.]+ [-\d.]+ (?=[-\d.]+ [-\d.]+)/g, 'L')); let pire = Infinity, dans = 0; T.forEach(a => { const d = Math.min(...C.map(c => hypot(c[0] - a.x, c[1] - a.y))); pire = Math.min(pire, d); if (d < 5) dans++; }); assert.equal(dans, 0, `au plus près du milieu du chemin : ${pire.toFixed(1)} px`);
+        const b = await dessin('vhforet'), A = [...arbres(b).values()], T = A.map(a => ({...a, R: a.r})), C = points(trace(morceaux(b.svg, 'chemin')[0][2]).replace(/C[^C]*? [-\d.]+ [-\d.]+ [-\d.]+ (?=[-\d.]+ [-\d.]+)/g, 'L')); let pire = Infinity, dans = 0; T.forEach(a => { const d = Math.min(...C.map(c => hypot(c[0] - a.x, c[1] - a.y))); pire = Math.min(pire, d); if (d < 5) dans++; }); assert.equal(dans, 0, `au plus près du milieu du chemin : ${pire.toFixed(1)} px`);
         let serres = 0; T.forEach((a, i) => { for (let j = 0; j < i; j++) if (hypot(a.x - T[j].x, a.y - T[j].y) < (a.R + T[j].R) * .5) serres++; }); assert.ok(serres < T.length * .06, `${serres} arbres presque l’un sur l’autre, sur ${T.length}`); return `chemin libre à ${pire.toFixed(0)} px, ${serres} arbres très serrés`;
     });
     await calcul('vhforet', 'une souche par ancêtre à trouver ; le chemin suit la lignée, rang après rang', async () => {

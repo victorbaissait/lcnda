@@ -573,7 +573,7 @@ Visiter la maison à hauteur d’yeux ¦ Vizitează casa la înălțimea ochilor
 📏 Mesurer ¦ 📏 Măsoară
 Plan 2D ¦ Plan 2D
 Toit ¦ Acoperiș
-Cotes ¦ Cote
+maison|Cotes ¦ Cote
 Mobilier ¦ Mobilier
 Propriétés de l’élément choisi ¦ Proprietățile elementului ales
 Mobilier : meubles, portes, fenêtres à poser ¦ Mobilier: mobile, uși, ferestre de așezat
@@ -1522,7 +1522,7 @@ Image tournée ¦ Imagine rotită
 Image réglée ¦ Imagine reglată
 Image recadrée ¦ Imagine reîncadrată
 Image zoomée ¦ Imagine mărită
-Cote ¦ Cotă
+maison|Cote ¦ Cotă
 Hauteur (cm) ¦ Înălțime (cm)
 Contenu ¦ Conținut
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Rotește planul față de nord: 0° = partea de sus a planului e la nord, 90° = partea de sus a planului privește spre est. Soarele și umbrele urmează.

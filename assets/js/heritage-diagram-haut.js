@@ -20,7 +20,8 @@
  * 🎨 À PLAT (haut.plat: true) : un plan posé sur la page, dans l'allure de l'app (app-vue-haut-plan.js : V.plan) ; pas de bleed. Il a ses réglages à lui, dans le même spec.o.vh :
  *   pa papier (blanc, pale, plan, noir, mien + pac) · bo tour (simple, double, aucun) · pf forme du plateau · om force, os sens, oc couleur de l'ombre décalée · lt épaisseur, lc couleur des traits
  *   ms motif du sol, me motif de l'eau (les huit motifs) · vv plantes (vert, bleu, blanc, mien + vvc) · et z, r, cx, cy, seed, pins comme les autres
- * ext.vuHaut = {read(spec), light(spec), ratio(spec), size(spec, W), ink(spec), veil(spec, W, H, zone), seed(spec), has(spec), SAISONS, SOLS, EAUX}
+ *   🖼 Format (spec.o.format : A4 debout, A4 couché, écran, téléphone, mes centimètres w × H…) : l'image entière prend cette forme, le plateau remplit ce que le titre et la légende laissent
+ * ext.vuHaut = {read(spec), light(spec), ratio(spec), forme(spec), size(spec, W), ink(spec), veil(spec, W, H, zone), seed(spec), has(spec), SAISONS, SOLS, EAUX}
  * Essai : tests/test-diagrammes-haut.js
  */
 (() => {
@@ -95,11 +96,9 @@
     }
 
     /** largeur / hauteur de l'image : le format choisi, mes dimensions, sinon la forme de la sorte */
-    function ratio(spec) {
-        const f = String(spec?.o?.format || ''), v = read(spec), D = def(spec);
-        if (f === 'cm') return clamp(v.w / v.H, .2, 5);
-        return RATIOS[f] || (typeof D.ratio === 'function' ? clamp(Number(D.ratio(spec)) || 1.5, .2, 5) : D.ratio || 1.5);
-    }
+    function ratio(spec) { const D = def(spec); return forme(spec) || (typeof D.ratio === 'function' ? clamp(Number(D.ratio(spec)) || 1.5, .2, 5) : D.ratio || 1.5); }
+    /** la forme choisie dans « 🖼 Format » (A4, écran, mes centimètres…), 0 si on n'a rien choisi */
+    function forme(spec) { const f = String(spec?.o?.format || ''); if (f !== 'cm') return Object.hasOwn(RATIOS, f) ? RATIOS[f] : 0; const v = read(spec); return clamp(v.w / v.H, .2, 5); }
     /** la place du dessin : {W, H, t, b} ; t et b : ce que prennent le titre (en haut), la légende et la source (en bas) */
     function size(spec, W) { const z = obj(spec?.o?.__zone), H = Math.round(W / ratio(spec)); return {W, H, t: clamp(Number(z.t) || 0, 0, H * .4), b: clamp(Number(z.b) || 0, 0, H * .4)}; }
     /** la couleur des textes posés sur le dessin : claire la nuit et sur un sol sombre, foncée sur la neige ou le papier */
@@ -132,7 +131,7 @@
     };
     const PARTS_PLAT = [
         ['allure', '🎨 Allure', ['pa', 'bo', 'pf', 'lt', 'lc', 'om', 'os', 'oc']], ['motifs', '🌾 Motifs et plantes', ['ms', 'me', 'vv']],
-        ['cam', '📷 Cadrage', ['z', 'r', 'cx', 'cy']], ['hasard', '🎲 Hasard', ['seed']],
+        ['cam', '📷 Cadrage', ['z', 'r', 'cx', 'cy']], ['format', '🖼 Format', ['format']], ['hasard', '🎲 Hasard', ['seed']],
     ];
     const PARTS = [
         ['lumiere', '☀️ Lumière', ['h', 'az', 'al', 'af', 'n', 'm']], ['matiere', '🌾 Matière', ['g', 's', 'sol', 'eau', 'd']],
@@ -150,11 +149,12 @@
             if (sans.has(k)) return '';
             if (R[k]) return range(k);
             if (k === 'os' && !v.om) return '';
+            if (k === 'pf' && forme(s)) return ''; // 🖼 Format décide : le plateau remplit l'image choisie
             if (PLAT[k]) return select(k, PLAT[k][0], PLAT[k][1], v[k]) + (v[k] === 'mien' ? (k === 'pa' ? color('pac', 'La couleur du papier', v.pac || '#dce8ff', v.pac) : color('vvc', 'La couleur des plantes', v.vvc || '#198754', v.vvc)) : '');
             if (k === 'lc') return color('lc', 'Couleur des traits', v.lc || '#080808', v.lc);
             if (k === 'oc') return v.om ? color('oc', 'Couleur de l’ombre', v.oc || '#1d4ed8', v.oc) : '';
             if (k === 's') return select('s', 'Saison', Object.entries(SAISONS), v.s);
-            if (k === 'sol') { const list = (D.sols || []).filter(x => SOLS[x]); return list.length ? `${list.length > 1 ? select('sol', 'Sol', list.map(x => [x, SOLS[x][0]]), v.sol) : ''}${color('wc', 'Couleur du sol', v.wc || SOLS[v.sol][1], v.wc)}` : ''; }
+            if (k === 'sol') { const list = (D.sols || []).filter(x => SOLS[x]); return list.length ? `${list.length > 1 ? select('sol', 'Le sol', list.map(x => [x, SOLS[x][0]]), v.sol) : ''}${color('wc', 'Couleur du sol', v.wc || SOLS[v.sol][1], v.wc)}` : ''; }
             if (k === 'eau') return `${select('eau', 'Eau', Object.entries(EAUX).map(([x, e]) => [x, e[0]]), v.eau)}${color('ec', 'Couleur de l’eau', v.ec || EAUX[v.eau][1], v.ec)}`;
             if (k === 'format') return `${select('format', 'Forme de l’image', FORMATS, String(s.o?.format || ''))}${s.o?.format === 'cm' ? `<span class="h-dgp-row"><span>${esc(T('Largeur × hauteur, en centimètres'))}</span><span class="h-vh-cm"><input type="number" min="5" max="200" step=".5" value="${v.w}" data-vh-n="w" aria-label="${esc(T('Largeur en centimètres'))}"${ro}> × <input type="number" min="5" max="200" step=".5" value="${v.H}" data-vh-n="H" aria-label="${esc(T('Hauteur en centimètres'))}"${ro}></span></span>` : ''}<p class="ui-hint">${esc(T('Pour un imprimeur : le fond en plus tout autour et les traits de coupe sont dans « 🖨 Prêt pour l’imprimeur ».'))}</p>`;
             if (k === 'seed') { const pins = pinsOf(s), kept = pins.some(p => p.s === v.seed);
@@ -231,5 +231,5 @@
         }
         return out;
     }
-    ext.vuHaut = {plat, SENS, PLAT, champs, vals, read, light, ratio, size, ink, veil, seed, has, lum, SAISONS, SOLS, EAUX, FORMATS, RATIOS, BASE, pinsOf, _html: html};
+    ext.vuHaut = {plat, SENS, PLAT, champs, vals, read, light, ratio, forme, size, ink, veil, seed, has, lum, SAISONS, SOLS, EAUX, FORMATS, RATIOS, BASE, pinsOf, _html: html};
 })();

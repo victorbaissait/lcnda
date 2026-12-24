@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1842 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1898 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1106,6 +1106,82 @@ No: they are drawings worked out from your tree, with no test and no finger. �
 
 In the diagram gallery, “The skyline (a city at night)” raises one tower per occupation, village or surname, with one lit window per person. “The building of generations” has one floor per generation and one room per household: choose a year and you see who lives where. “The train of siblings” gives each child a carriage as long as their life: it is a look of “Compared ages of siblings”. With ▶, the windows light up and the years go by. “📊 Start from data” takes your tree, without ever naming a living person; when a date is missing, the assumed length or year is written under the drawing. And “🎨 Redo the drawing” changes the colour, text, size or place of each piece.
 
+### If my family were a country: how does the app draw its borders?
+
+The app puts together the real departments, cantons or communes where your family lived, and turns them into a single country. A place where nothing happened is not part of it, except a hole in the middle, which the app fills (“Fill the holes”). Land that is too far away becomes an exclave, in a small separate frame. The capital is the most often mentioned place (you can choose another one). The identity card gives the area, the highest peak and the population; you add your own lines: a motto, an anthem, a national dish. In “🎛️ Settings” you choose night, one colour per branch, the relief or the real satellite photo, and the flag. The outline follows today’s boundaries, and this is written under the picture. The ▶ button makes the country grow year after year.
+
+### How do I put night or relief under a map I have already made?
+
+Open your map in “📈 Diagrams”, then “⚙️ Customise” → “🗺 Base map”. Under “Seen from above, without the Internet”, choose night and its lights, the real night or day photo (NASA), or the relief level by level. Your dots, arrows and names do not move: only what is underneath changes. In the same place, “✂ Cut to the shape of…” keeps only France, a region, a department, a commune, a country of the past or your family’s country; the rest disappears, or stays in grey or black. “✨ Lines and arrows” gives them a white or black edge, and little squares that move along in a film. A few maps already have their own background, like the globe: the app tells you. A very busy map is harder to read on a black background: in that case try day or relief.
+
+### The country in relief: are the altitudes real?
+
+Yes. The app knows the altitude of the centre of every commune in France (IGN) and of more than a thousand peaks. It turns them into levels, like a model cut out of cardboard: one sheet per level, and the legend says at what altitude each sheet starts. Between two communes, the slope is estimated: small bumps do not show, this is not a hiking map. In “🎛️ Settings” you choose the territory, the number of levels, the colours (green and grey, a single colour, all white, or the real satellite photo), the peaks and your places. For a European country, first install “🌦 Weather of the past” in the app’s Settings: it brings its relief.
+
+### “A country of the past, tonight’s night”: what is from the period, and what is from today?
+
+The borders are those of the year you choose; the lights are today’s, seen from space (NASA). So you can see which present-day towns were in the France of 1811, in a duchy or in a vanished kingdom. Before 1816 the borders are approximate, and this is written under the picture. In the flat view, each light is a small square: the bigger it is, the brighter the place. “The real night photo” shows NASA’s image. The ▶ button runs through the years: the borders move, with a sentence at each change. You can also write your places on top, or draw your own shape point by point.
+
+### How do I turn a plan seen from above into an A4 poster, or fit it to the size of my frame?
+
+Open your diagram, then “⚙️ Customise” → “🛰 The plan seen from above” → “🖼 Format”. Choose “Poster, A4 portrait”, “Poster, A4 landscape”, “Screen, 16:9”, “Phone” or “My dimensions”: in that last case, enter the width and height of your frame in centimetres. The whole picture takes that shape: the title, the legend and the notes keep their place, and the drawing stretches to fill the rest. The names rearrange themselves. To go back, choose “As drawn”.
+
+### France at night: are the lights a real photo? Why “imagined” in 1876?
+
+No, it is a drawing: in 1876 nobody could photograph the Earth from the sky at night. For “France at night, back then”, the app takes the real number of inhabitants of each commune (Insee) and draws squares of light: the more people, the bigger the square. The figures are real, the night is imagined, and this is written under the picture. Before 1876, only the figure for the department is known: the app shares it among the communes and writes “estimated”. In “The family lights up”, the light comes from your family’s events: that is also a drawing, but “The background” can show a real NASA image. The year and the size and colour of the lights are changed in “🎛️ Settings”; one colour, name or text at a time, in “🎨 Redo the drawing”.
+
+### The plans seen from above: can I print them and give them away?
+
+Yes, as often as you like. The images of the Earth come from NASA, the numbers of inhabitants from Insee, the stars from the HYG catalogue: you are allowed to give them away as long as their name stays written. The app already writes it under the picture: keep that line. For a poster, choose “Poster, A4 portrait” or your own dimensions in centimetres in “⚙️ Customise” → “🛰 The plan seen from above” → “🖼 Format”, then “⤓ Export” (image, PDF or printing). The other settings are in “🎛️ Settings”, and “🎨 Redo the drawing” changes one piece by hand. “📊 Start from data” never takes a living person, but reread what you wrote yourself before giving the picture away.
+
+### How do I cut a map or an aerial photo to the shape of my commune?
+
+In “📈 Diagrams”, create “My village cut out”. In “🎛️ Settings”, enter the name of your commune, with its department if several villages have that name: you immediately see a flat plan, in the shape of the commune, with imagined fields and houses (this is written below). Click “📷 Request the photos” to get the real thing: IGN provides today’s photo and the one from the 1950s, and the app cuts them to the shape of the commune. Only the area to be photographed is sent, never a name from your family. “The cut-out” also offers a hamlet, a circle, a plot or a shape you draw point by point in “🧾 Data”. The outline colour, the landmarks and the switch from 1950 to today are in “🎛️ Settings”; a single name or colour is changed in “🎨 Redo the drawing”.
+
+### How do I make a film that comes down from space to the house?
+
+In “📈 Diagrams”, create “From space to the house (a journey in pictures)”. In “🎛️ Settings”, enter where you arrive: a commune, or the latitude and longitude of the house. You immediately get five flat plans: the Earth, France, the department, the commune and the house in its village (imagined, and this is written below). “📷 Request the images” puts real photos in their place: NASA provides the Earth, IGN provides the close-up photos, in France only, and everything stays saved in your diagram. The ▶ button under the picture starts the descent and “🎬 Video” turns it into a film; you choose the speed, the stops, a text for each stop and the ending. To print, choose “The poster with five circles”; “🎨 Redo the drawing” changes a text or a colour by hand.
+
+### Fields seen from a plane: is the size of a field exact?
+
+Yes: the visible area of each field follows its number, with paths and hedges taken off. When there are too many small shares, they are grouped into an “Other” field, and this is written under the picture. In “🎛️ Settings” you choose the season, the crops and their colours, the hedges, the paths, the farms and the tractor; the layout and the direction of the furrows are in “⚙️ Advanced settings”. To change a colour, a name or a single field, open “🎨 Redo the drawing”.
+
+### The archipelago of names: why are the islands not in their real place?
+
+Because this is not a geographical map: each island is a name, and its area follows the number of people. The app arranges the islands so that they do not touch, and says so under the picture. The variants of a name form small islands next to the big one, and each sailing boat counts marriages between two families. The shape of the coasts, the colour of the sea and the boats are set in “🎛️ Settings”; one-by-one touch-ups are in “🎨 Redo the drawing”.
+
+### The forest seen from the sky: what do the size and colour of a tree tell you?
+
+To begin with, the longer a person lived, the wider their tree, and the colour gives their century. In “🎛️ Settings”, the width can show the number of children, and the colour the branch, the occupation or nothing. The hatching marks ancestors still to be found, and the road links a line of descent, an occupation or a name. Beyond 1,500 people, one tree stands for several, and this is written. You can also touch up the drawing in “🎨 Redo the drawing”.
+
+### Irrigation circles: how do I get one circle per village?
+
+Choose the “Pie chart” diagram with the decoration “🟢 The irrigation circles”. In the table, write the village, a colon, then the share: “Ussel: Farmers”. You can also take the data from your tree, by village, by century or by branch: living people and confidential records are never in it. The area of a circle follows its total. The crops, the soil, the tracks and the legend are in “🎛️ Settings”, and “🎨 Redo the drawing” lets you touch up everything.
+
+### How do I lay my ancestor fan down in a wheat field?
+
+In “📈 Diagrams”, choose “The crop circle”, or open an “Ancestry fan” and set “Decoration” to “🌾 The crop circle, seen from the air”. Each known ancestor is a flattened patch with their name; an unknown ancestor stays standing, as ears of wheat. In “🎛️ Settings” you choose the design (a wheel, a fan, a spiral, a coat of arms, the first letter of the name), the field (wheat, maize, snow, sand, lawn or your own colour) and the names, laid in the wheat or beside it. Without enough room, a name becomes a first name, then initials, and this is written below. The ▶ button flattens the ears, from the centre to the edge.
+
+### Ripples on the water: why are the stones in those places?
+
+This is not a map. Each family is a stone, thrown in the year you first know of it; it makes one more ripple with each generation. The app places the stones so that the ripples of two families touch in the year of their first marriage: two families that married early are therefore close. With many marriages, not everything can fit exactly at once: the app does its best and says so under the picture. A yellow circle is a marriage between two families, a pink diamond a marriage between cousins. In “🎛️ Settings”: water, raked sand or snow, the number of families, the strength of the ripples, their speed and the names. The ▶ button makes the ripples grow year by year, with the sound of water if you like.
+
+### The research maze: how do I play it with a finger?
+
+In “🎛️ Settings”, set “The path” to “To find with your finger, in the preview”. Start at the entrance and slide your finger or the mouse along the alleys: a blue line follows you, it is erased when you retrace your steps, and it does not cross a hedge. At the end of a dead end, you read the name of the blocked ancestor and the reason. There is always a path, and only one, to your oldest ancestor. Your line is neither saved nor printed: for a puzzle sheet, choose “Hidden”. When you find a record, write “Yes” in “🧾 Data”: that ancestor’s wall opens. The corridors are invented, the dead ends are real.
+
+### The garden, the delta, the family Moon: what do the sizes and colours tell you?
+
+In “The French formal garden”, each square is an ancestor, one row per generation, and one flower colour per grandparent; a hatched square with a question mark is an ancestor still to be found. In “The river delta”, a channel is wide when the branch has many descendants; it turns grey and stops at a dam when the branch dies out. In “The family Moon”, the longer the life, the bigger the crater; you can also count children or descendants. The large blue patches on the Moon are in their real place, but the craters are invented, and this is written under the picture. Everything is changed in “🎛️ Settings”; a single colour or name, in “🎨 Redo the drawing”.
+
+### How do I make my family walk on the square and have them write a word?
+
+In “📈 Diagrams”, create “The whole family on the square”, then “📊 Start from data”: each deceased person in your database becomes a figure seen from above. In “🎛️ Settings”, write your word in “A word, a name, a year”: they all go there. The more people there are, the easier the word is to read; with few people, choose a short word. “They line up” also arranges them by century, by occupation, by branch, in lanes, in a circle, as a tree or in the shape of France. The ▶ button under the picture makes them walk, and “🎬 Video” turns it into a film. The size, colours and speed are in “🎛️ Settings”; one colour or text at a time, in “🎨 Redo the drawing”.
+
+### How do I see what a different inheritance rule would have produced?
+
+In “📈 Diagrams”, create “The field that gets divided”, then “📊 Start from data”: the app takes an ancestor from your database and those who inherit from them, and divides their field at each death. In “🎛️ Settings”, change “The inheritance rule”: equal shares, the eldest keeps half, one takes it all, or the real divisions read in the records. The whole field changes, and the shares are exact: a share of 1/9 takes up 1/9 of the field. Without the records of the divisions, it is an estimate, and this is written on the picture. To compare two rules, duplicate your diagram (“⧉ Duplicate”) and change the rule in the copy. A colour, name or text is changed by hand in “🎨 Redo the drawing”; for a real succession, go to “⚖️ Law and shares”.
+
 ### How many lives separate me from 1789, and how can a drawing take me down into time?
 
 “The bridge of memories” looks for the fewest lives between someone from yesterday and the year you choose: one arch per life, and the pier shows the shared years. “They may have known each other” is an assumption, not proof: the dates allow it, nothing more. “The dive into time” goes down one metre per year, and each person is a jellyfish at their own depth. “The dominoes of chance” puts one domino per turning point of your tree and you at the end; tick “Removed” on a row and the fall stops there. ▶ makes you cross, go down or watch them fall, and 🎬 turns it into a video. To change an arch, a jellyfish or a domino, open “🎨 Redo the drawing”.
@@ -1121,6 +1197,26 @@ Yes: in Charts → My diagrams → ＋ New, choose a map, then “Start from dat
 ### Diagrams: how do I make a map out of letters (words packed into a shape, stretched letters, old-style postcard)?
 
 Charts → My diagrams → ＋ New. 🔠 “Letters that fill the zone” stretches each word until it fills its whole region: from afar you see the map, up close you read the words. To pack many words into the real shape of a département, take the Word cloud with the decoration “🗺 Packed into the real shape of a zone”: the heaviest words are the largest. 🏞 “Greetings from…” writes the name of a place in big letters filled with landscapes; with “What you see” you turn to the back and write the message and the address. “📊 Start from data” takes the surnames, the first names or the corner your family comes from; a living person is never named. “🎨 Redo the drawing” then changes the colour, size or place of each word, without touching your data.
+
+### How do I make a map with dots to count?
+
+Open Diagrams → ＋ New diagram, then choose Dot map. Each area carries a neatly arranged bunch of dots, one colour per category. Fill in the table in Data, or paste your own with 📋 Paste a table. In Settings, choose What a dot counts (people, votes, records, houses or your own word).
+
+### Dot map: can I show only one corner of the map?
+
+Yes. In Settings, choose the country and the way it is divided up, then Which areas?: all of them, around a place (with the kilometres), the ones you choose, or only those that have a figure. To choose them on the map, tick Choose by tapping the map, tap the areas, then untick it.
+
+### Dot map: how do I fill it with my own data?
+
+Go to Start from data: your ancestors by branch, your people by century, by name or by family of occupations, or your records found, to be checked and to be found. Living people and confidential records are never counted. Always check the result: a person whose place is not on the map is not shown.
+
+### Dot map: can I show the result of an election of the past?
+
+Yes: Start from data → 🗳 An election of the past. The data is fetched once, in the election settings; the app takes you there. The source (Julia Cagé and Thomas Piketty) is written under the map.
+
+### Dot map: why are some dots in a list under the map?
+
+When there are too many areas for the width, the bunches would not fit on the map without touching. The app then puts them underneath. To keep them on the map: show fewer areas, or open ⚙️ Advanced settings → The list under the map → Never.
 
 ### Diagrams: how do I tell a story on a map (a sentence along a road, speech bubbles, pictures, the hamlets of my commune)?
 
@@ -1989,6 +2085,134 @@ Click “ⓘ Read this shelfmark” next to a shelfmark, or ⌘K then “ⓘ Rea
 ### How do I adjust “Look here”, or stop seeing it?
 
 Settings → 📚 Look here. You choose where to show it, how many registers at once (two, one, all, or only a button), up to what distance, the margin before and after the year, the order of the papers, the words, the colour, the text size; and all of that record by record if you like. The preview changes at once. “↺ Reset to default” undoes everything, without touching your leads.
+
+### How do you make a line in an archive speak?
+
+Open Lists, “🗃 The archives that speak”, and choose what you are reading. Copy the line with its archive reference: on the right, the app says what it proves, with every word you type. “💡 See an example” shows a line already filled in. You also find this window in an investigation (“＋ Add a block”, “To search”), on the record of a deceased person and in a record index.
+
+### 🗃 The archives that speak: what do ✓, ≈, 🔍 and ⚠ mean?
+
+✓ sure: the line says so. ≈ probable: it can be deduced, but another explanation is still possible. 🔍 to look for: the app tells you which paper to open next. ⚠ to check: two things don’t fit together, read the line again.
+
+### 🗃 The archives that speak: does the app write into my tree on its own?
+
+No. It suggests, you tick, and “↶ Undo” reverses everything. In the settings, “Tick in advance what is certain” is faster: everything is filed when you save. The source is written with it, and so is its archive reference.
+
+### What does “feu” mean in a record?
+
+The person died before this record. With another record where they are still alive, the app narrows down the year of their death. Beware: a parish priest sometimes forgot to write “feu” (deceased).
+
+### Can one archive reading appear on both records of a couple?
+
+Yes. In the settings, “🗃 The archives that speak”, open “Its settings” under “‘Feu’ (deceased), present, consenting”: “On which record” offers the father’s and the mother’s. Your next readings will show on both. The record of a living person is never added.
+
+### How do I find the deaths that my records already narrow down?
+
+In “🗃 The archives that speak”, open “My whole database”. The app rereads all your records, writing nothing, and shows the list of what is worth reading again. “Open” prepares the line for you.
+
+### How do I keep the archive reference and columns of an office for the next line?
+
+In the window, tap “📐 Templates”, then “Save my line as a template”. The archive reference, the register and the office will come back by themselves. In the settings, you can export your templates and import someone else’s.
+
+### 🗃 The archives that speak: where do I find the sentence for my report?
+
+Below the conclusions, in “The sentence ready for your report”. In an investigation, the reading has its document number (P1, P2…) and goes into the report with its source.
+
+### Who can see my archive readings?
+
+Only you, on your computer: nothing is sent over the Internet. In view-only mode, you read without changing anything, and living people and confidential records are never there.
+
+### What does “eldest son of a widow” mean at the military draw?
+
+His father was dead and his mother still alive: he stayed to help her. Open 🗃 The archives that speak → 🎲 The reason at the military draw, choose the reason and write the class (year of call-up).
+
+### Who were the people on the family council?
+
+Six relatives by blood or marriage, three from each side, with the justice of the peace. A friend replaced an absent relative. In ⚖️ The family council, copy their names, their side and their relationship.
+
+### The record says “dispensation in the fourth degree”: what should I do?
+
+Open ⛪ The dispensation, in reverse and choose the degree written. The app draws the two branches to fill in up to the common couple. Compare with my tree tells you what you already have.
+
+### Where is the file of a marriage?
+
+It was kept with the duplicate register, at the court registry, then in the Departmental Archives. Many have disappeared. 💍 The marriage file prepares the request.
+
+### Are the witnesses at a marriage family members?
+
+Since 1804, the civil marriage record says whether they are relatives by blood or marriage, on which side and in what degree. Copy them into 👥 The witnesses state their relationship.
+
+### What does the sum paid to a soldier’s family in 1794 tell you?
+
+The law fixed each sum: for example 60 livres per son for a parent under sixty, 100 livres for a widow. 🎖 The money paid to soldiers’ families reads it in reverse.
+
+### I found “the widow” on a tax list: what does it mean?
+
+Her husband died between the last year under his name and the first under his widow’s name. Open 🗃 The archives that speak → 📜 The lists of each year and copy each year.
+
+### How do I follow a piece of land in the cadastral register (matrice)?
+
+The land is “carried to” another page when it changes hands. Copy the page, the name and the year into 🗺 A piece of land, from account to account, then open the next page.
+
+### Where do I look for the sale of land after 1800?
+
+At the mortgage registry (hypothèques): the name index, then the repertory, then the register. 🏦 The mortgage registry keeps the path and writes the request.
+
+### How do I know where my ancestor lived at each census?
+
+His military service register may note his addresses. Copy them into 🪖 The addresses in the military register: the town to open is given for each census.
+
+### The birth record can’t be found: is it lost?
+
+Not necessarily. Copies often remain. Tick what you have seen in 🔁 The lost record has copies.
+
+### What is the table of inhabitants of Year IV?
+
+The list of a town’s inhabitants over twelve years old, required by law at the end of 1795. It can tell since when a person has been there. It has rarely been preserved.
+
+### Where do I find an estate declaration?
+
+In the Departmental Archives, in série 3 Q, at the registration office: the one where the property was before 1901, the one of the home after that. The office’s index first gives the date of the declaration.
+
+### Why do unequal shares point to a child who died?
+
+When a child dies before their parents, their own children divide their share. Two small shares that make up a large one often show this branch.
+
+### What is the point of noting a register read without finding anything?
+
+It rules out its years, if the person really did die in the area of this office. Note it: the app then says which volume to open next.
+
+### Where do I look for a contract or an inheritance before 1791?
+
+Look in série C, in the Departmental Archives: the contrôle des actes (registration of deeds) from 1693, then the insinuation and the centième denier (a tax on property changing hands) from 1703. In 🗃 The archives that speak, Before 1791, the tax office’s registers helps you read the line.
+
+### What is the line “Registered at…, folio…, box…” written on a record for?
+
+This line refers to the office’s register, which summarises the deed. It is useful when the original is lost or unreadable.
+
+### Where do I note the other boxes of a tax office line after 1825?
+
+In the block 🧾 Death as the taxman saw it, open ✎ The line then 🗓 After 1825. Each box filled in opens its own lead. The order of the boxes, the ones you hide and your office’s abbreviations are kept.
+
+### The line says “néant” (nothing): was the person poor?
+
+Not necessarily. The app looks for clues (gift, will, sale, land elsewhere, the widow’s house), first in what your database already knows. It suggests a cautious sentence. You set the clues, their weight and the word displayed.
+
+### Where does a mistake in a name come from?
+
+On the record, 🔤 Where does the mistake come from?: write what you read in the register, the court registry duplicate, the index table and the online index. The app shows the first step that went wrong and files the spelling among the name’s variants.
+
+### A marginal note: what should I do?
+
+In the Marginal note field, each marriage, divorce, death, acknowledgement or legitimation offers a lead with the record to request, and a letter in 📮 Records to request.
+
+### How do I know which office covered a town?
+
+Lists → 🏛 Which office for which town? You write the office once, with its years. The list of inventories can suggest names: nothing is written without your click. Ask the reading room to confirm.
+
+### Can I give my list of offices to a cousin?
+
+Yes: ⤓ Export makes a file for a spreadsheet, and ⤒ Import reads it back on the other person’s side. ↶ Undo removes an import.
 
 ### Why does nothing show for some people?
 

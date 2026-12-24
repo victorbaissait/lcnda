@@ -21,7 +21,6 @@ const POUR = {
 };
 /* ce qui ne peut pas se voir dans l'exemple : chacun est essayé plus bas */
 const MUETS = {
-    'vhplace.vh.eau': 'l’eau ne se voit que sous des bateaux', 'vhplace.vh.ec': 'l’eau ne se voit que sous des bateaux',
     'vhplace:rows.name': 'le nom ne sert que si aucune branche n’est écrite : il en tient lieu',
     'vhport.dest=groupe': 'l’exemple n’a jamais deux départs vers la même destination', 'vhport.couleur=branche': 'un quai par branche : la couleur du quai est déjà celle de la branche',
     'sankey@echangeur.ecVoie=2': 'dans l’exemple, l’app choisit déjà deux personnes par voie', 'sankey@echangeur.ecOrdre=taille': 'dans l’exemple, le rangement qui croise le moins est aussi celui du plus grand au plus petit', 'sankey@echangeur.ecOrdre=tableau': 'et celui du tableau', 'sankey@echangeur.ecMax=14': 'l’exemple n’a que trois noms de chaque côté',
@@ -29,7 +28,7 @@ const MUETS = {
 };
 
 /* ═════════ Des chiffres vérifiés à la main ═════════ */
-const pres = (a, b, tol, quoi) => assert.ok(Math.abs(a - b) <= tol, `${quoi} : ${a} au lieu de ${b}`), somme = (l, f = x => x) => l.reduce((n, x) => n + f(x), 0), net = s => String(s).replace(/[\u00a0\u202f]/g, ' '), dit = b => net(H.textes(b.svg).join(' ')), corps = (id, x, W = 900) => M.corps(M.spec(id, x), W);
+const pres = (a, b, tol, quoi) => assert.ok(Math.abs(a - b) <= tol, `${quoi} : ${a} au lieu de ${b}`), somme = (l, f = x => x) => l.reduce((n, x) => n + f(x), 0), net = s => String(s).replace(/[\u00a0\u202f]/g, ' '), dit = b => net([...H.textes(b.svg), ...(b.foot || []).map(x => x.text)].join(' ')), corps = (id, x, W = 900) => M.corps(M.spec(id, x), W);
 const refuse = async (f, quoi) => { let ok = false; try { await f(); } catch (_) { ok = true; } assert.ok(ok, quoi); };
 
 /** 👣 une année, un pas */
@@ -62,11 +61,11 @@ async function place() {
     assert.deepEqual(H.J(X.enTraits('Élie MAZAUD 1789', 2).nus), []); assert.deepEqual(H.J(X.enTraits('A你', 2).nus), ['你']); assert.match(dit(await M.corps(S({o: {mot: 'A你'}}), 900)), /Ces signes ne savent pas s’écrire avec des gens/); const peu = [{name: '', n: '20', branch: 'MAZAUD'}];
     assert.equal(H.pareil((await M.corps(S({o: {mot: ''}}), 900)).svg), H.pareil((await M.corps(S(), 900)).svg), 'vide : MAZAUD, le nom le plus fréquent'); assert.equal((await M.corps(S({o: {mot: ''}, rows: peu}), 900)).places.length, 20); assert.match(dit(await M.corps(S({o: {ordre: 'forme', forme: 'custom', path: 'pas un tracé'}}), 900)), /Ton tracé est illisible/);
     /* au-delà de 3 000, une silhouette en représente plusieurs, et c'est écrit */
-    const foule = n => X.lireFoule({kind: 'vhplace', o: {}, rows: [{n: String(n), branch: 'MAZAUD'}]}); assert.deepEqual([foule(3000).par, foule(3000).U.length], [1, 3000]); assert.deepEqual([foule(3001).par, foule(3001).U.length], [2, 1501]); assert.deepEqual([foule(10500).par, foule(10500).U.length], [4, 2625]); assert.match(dit(await corps('vhplace', {rows: [{n: '3200', branch: 'MAZAUD', year: '1800'}]})), /(1|une) silhouette = 2 personnes/i);
+    const foule = n => X.lireFoule({kind: 'vhplace', o: {}, rows: [{n: String(n), branch: 'MAZAUD'}]}); assert.deepEqual([foule(3000).par, foule(3000).U.length], [1, 3000]); assert.deepEqual([foule(3001).par, foule(3001).U.length], [2, 1501]); assert.deepEqual([foule(10500).par, foule(10500).U.length], [4, 2625]); assert.match(dit(await corps('vhplace', {rows: [{n: '3200', branch: 'MAZAUD', year: '1800'}]})), /(1|un) pion = 2 personnes/i);
     /* sans aucune branche, le nom de famille en tient lieu ; une seule branche écrite, et c'est elle qui compte */
     const noms = (l, q) => { const G = X.lireFoule({kind: 'vhplace', o: {}, rows: l}); return H.J(X.groupes(G.U, q).noms); }; assert.deepEqual(noms([{name: 'Jean MAZAUD'}, {name: 'Anne MAZAUD'}, {name: 'Paul DURAND'}], 'branche'), ['MAZAUD', 'DURAND']); assert.deepEqual(noms([{name: 'Jean MAZAUD', branch: 'LACOMBE'}, {name: 'Paul DURAND'}], 'branche'), ['LACOMBE', 'Autres ou inconnu']);
-    /* sous des bateaux, l'eau change de couleur */
-    const eau = async vh => H.pareil((await M.corps(S({o: {adv: true, gens: 'bateaux', vh}}), 900)).svg), e0 = await eau({}); assert.notEqual(await eau({eau: 'lagon'}), e0); assert.notEqual(await eau({ec: '#aa3355'}), e0);
+    /* des bateaux à la place des pions : le dessin change */
+    assert.notEqual(H.pareil((await M.corps(S({o: {adv: true, gens: 'bateaux'}}), 900)).svg), H.pareil((await M.corps(S(), 900)).svg));
     return `412 personnes, ${K.length} rangements`;
 }
 /** ⛵ un quai par branche, un bateau par personne */

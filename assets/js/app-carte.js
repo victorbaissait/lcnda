@@ -343,7 +343,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         return choicesCache.v;
     }
     const MODE_LABELS={overlay:'Superposition',timeline:'Animation',life:'Itinéraire',cemetery:'Cimetières',photos:'Cartes de photos',mine:'Mes cartes'};
-    function mapModeLabel(){if(state.mapMode==='standard'||!MODE_LABELS[state.mapMode]){const t=orderedMapTypes().find(([v])=>v===state.mapTag);return t?t[2]:i18n('Tous les événements');}return i18n(MODE_LABELS[state.mapMode]);}
+    function mapModeLabel(){if(state.mapMode==='standard'||!MODE_LABELS[state.mapMode]){const t=orderedMapTypes().find(([v])=>v===state.mapTag);return t?i18n(t[2]):i18n('Tous les événements');}return i18n(MODE_LABELS[state.mapMode]);}
     function mapTitle(){return `${i18n('Carte')} · ${mapModeLabel()}`;}
     /** la colonne → Options : ce que l'on allume ou éteint, à cumuler (les réglages d'une option allumée juste dessous) ; « bientôt » : grisée, avec la raison */
     function mapOptButtonsHtml(){return orderedOptEntries().map(optEntryHtml).join('');}

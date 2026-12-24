@@ -269,7 +269,7 @@
     const saveSettings = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} };
 
     /* les données : chargées une fois, au besoin */
-    const DATA_V = 1, once = {};
+    const DATA_V = 2, once = {};
     async function readMaybeGz(r) {
         const buf = new Uint8Array(await r.arrayBuffer());
         if (buf[0] !== 0x1f || buf[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(buf));

@@ -3,7 +3,7 @@
  * et l'essai ne vérifierait rien d'eux.
  *   const {tardFiles} = require('./lib/diagrammes-tard'); files.push(...tardFiles(appRoot)); */
 const fs = require('fs'), path = require('path');
-const GROUPE = /^\s*'((?:etonnants|cartes-mots|haut)-[a-z])': \[([^\]]*)\]/gm;
+const GROUPE = /^\s*'((?:etonnants|cartes-mots|haut)-[a-z]|pastilles)': \[([^\]]*)\]/gm;
 function tardFiles(appRoot) {
     const src = fs.readFileSync(path.join(appRoot, 'assets/js/app-a-la-demande.js'), 'utf8'), out = [];
     for (const [, , list] of src.matchAll(GROUPE)) for (const [, f] of list.matchAll(/'([^'?]+\.js)(?:\?v=\d+)?'/g)) if (!out.includes(f)) out.push(f);

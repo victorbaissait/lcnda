@@ -253,7 +253,7 @@ Visiter la maison à hauteur d’yeux ¦ Tham quan ngôi nhà ở tầm mắt ¦
 📏 Mesurer ¦ 📏 Đo ¦ 📏 Ukur
 Plan 2D ¦ Bản vẽ 2D ¦ Denah 2D
 Toit ¦ Mái ¦ Atap
-Cotes ¦ Kích thước ¦ Ukuran
+maison|Cotes ¦ Kích thước ¦ Ukuran
 Mobilier ¦ Đồ đạc ¦ Perabot
 Propriétés de l’élément choisi ¦ Thuộc tính của phần tử đã chọn ¦ Properti elemen yang dipilih
 Mobilier : meubles, portes, fenêtres à poser ¦ Đồ đạc: bàn ghế, cửa ra vào, cửa sổ để đặt ¦ Perabot: mebel, pintu, jendela untuk dipasang
@@ -1202,7 +1202,7 @@ Image tournée ¦ Hình ảnh được xoay ¦ Gambar diputar
 Image réglée ¦ Đã chỉnh hình ¦ Gambar disesuaikan
 Image recadrée ¦ Đã cắt khung lại hình ¦ Gambar dibingkai ulang
 Image zoomée ¦ Đã phóng to hình ¦ Gambar diperbesar
-Cote ¦ Kích thước ¦ Ukuran
+maison|Cote ¦ Kích thước ¦ Ukuran
 Hauteur (cm) ¦ Chiều cao (cm) ¦ Tinggi (cm)
 Contenu ¦ Nội dung ¦ Isi
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Xoay bản vẽ so với hướng bắc: 0° = phía trên bản vẽ là hướng bắc, 90° = phía trên bản vẽ nhìn về hướng đông. Mặt trời và bóng đổ đi theo. ¦ Memutar denah terhadap utara: 0° = bagian atas denah di utara, 90° = bagian atas denah menghadap timur. Matahari dan bayangan mengikuti.

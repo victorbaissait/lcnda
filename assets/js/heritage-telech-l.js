@@ -31,6 +31,11 @@
     function km(a, b, c, d) { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(x))); }
     const okLL = p => num(p?.lat) !== null && num(p?.lon) !== null && !(Number(p.lat) === 0 && Number(p.lon) === 0);
     const NOW = new Date().getFullYear();
+    // la base HANZE est en anglais : le genre et la cause d'une crue, dits en français (une cause inconnue reste comme la source l'écrit)
+    const CRUE = {'Fluvial (Riverine) Flooding': 'débordement de rivière', 'Flash Flooding': 'crue subite', 'Estuarine (Coastal) Flooding': 'crue d’estuaire', 'Snowmelt Flooding': 'crue de fonte des neiges', 'Coastal Flooding': 'inondation par la mer', 'Ice-Jam Flooding Including Debris': 'embâcle (glaces et débris)',
+        'Extreme rainfall': 'pluies extrêmes', 'Heavy rainfall': 'fortes pluies', 'Heavy rainfall and snowmelt': 'fortes pluies et fonte des neiges', 'Extreme rainfall and snowmelt': 'pluies extrêmes et fonte des neiges', 'Snowmelt': 'fonte des neiges', 'Storm surge': 'mer poussée par la tempête', 'Snowmelt and ice jam': 'fonte des neiges et embâcle',
+        'Heavy rainfall and storm surge': 'fortes pluies et mer poussée par la tempête', 'Extreme rainfall and storm surge': 'pluies extrêmes et mer poussée par la tempête', 'Ice jam': 'embâcle (barrage de glace)', 'Storm surge (acqua alta)': 'mer poussée par la tempête (acqua alta)', 'Heavy rainfall and storm surge (acqua alta)': 'fortes pluies et mer poussée par la tempête (acqua alta)'};
+    const crue = t => (CRUE[t] ? T(CRUE[t]) : String(t || ''));
     const DEATH = ['DEAT', 'BURI', 'CREM'];
     const isDead = life => num(life?.person?.death) !== null || (life?.events || []).some(e => DEATH.includes(String(e.tag || '').toUpperCase()));
     /** une vie du passé : décédée ou née il y a plus de 110 ans */
@@ -175,7 +180,7 @@
     const lifeOf = id => { const H = ext.histoireAutour; if (H?.lifeOf) return H.lifeOf(id); if (!lifeMemo.has(id)) lifeMemo.set(id, A().api('ha_life', {id}).catch(e => { lifeMemo.delete(id); throw e; })); return lifeMemo.get(id); };
 
     /* ─────────── 👤 la fiche d'une personne ─────────── */
-    const floodLi = x => `<li>🌊 <b>${esc(x.r.date)}</b> — ${esc([x.r.region, x.r.country].filter(Boolean).join(', '))}${x.r.river ? ` (${esc(x.r.river)})` : ''} <small class="muted">(${esc([x.r.dead ? T('{n} morts', {n: nf(x.r.dead)}) : '', x.r.cause, kmTxt(x.km)].filter(Boolean).join(' · '))})</small></li>`;
+    const floodLi = x => `<li>🌊 <b>${esc(x.r.date)}</b> — ${esc([x.r.region, x.r.country].filter(Boolean).join(', '))}${x.r.river ? ` (${esc(x.r.river)})` : ''} <small class="muted">(${esc([x.r.dead ? T('{n} morts', {n: nf(x.r.dead)}) : '', crue(x.r.cause), kmTxt(x.km)].filter(Boolean).join(' · '))})</small></li>`;
     const placeLi = x => { const r = x.r || x; return `<li>${r.kind === 'memoriaux' ? '🎖' : r.kind === 'cimetieres' ? '✝️' : '🏚'} <b>${link(r.nhle ? nhleUrl(r.nhle) : wd(r.q), r.n)}</b> <small class="muted">(${esc([r.war, r.pl, r.cy, r.y ? String(r.y) : '', r.end ? T('déserté vers {y}', {y: String(r.end)}) : '', x.km !== undefined ? kmTxt(x.km) : ''].filter(Boolean).join(' · '))})</small> ${srcLink(wd(r.q))}</li>`; };
     const nearOf = (rows, life, rad, onlyAbroad) => { const out = new Map(); for (const e of placedEvents(life)) { if (onlyAbroad && isFrance(e)) continue; for (const x of near(rows, e.lat, e.lon, rad, 100)) { const cur = out.get(x.r.q); if (!cur || x.km < cur.km) out.set(x.r.q, {...x, place: e.name}); } } return [...out.values()].sort((a, b) => a.km - b.km); };
     const deathPlace = life => { const ev = placedEvents(life); return ev.find(e => DEATH.includes(e.tag)) || null; };
@@ -299,7 +304,7 @@
     const wdRows = kind => async () => (await rowsOf(kind)).rows.map(r => ({name: r.n, war: r.war, place: r.pl, country: r.cy, year: r.y, end: r.end, official: nhleUrl(r.nhle), lat: r.lat, lon: r.lon, q: r.q, src: wd(r.q)}));
     (ext.dataLists = ext.dataLists || []).push(
         L('tl_crues', 'tl-crues', '🌊', 'Grandes crues d’Europe depuis 1870 (HANZE)', 'eaux', 'HANZE, Paprotny (Zenodo, CC BY 4.0)', ZENODO, 'crues',
-            async () => (await rowsOf('crues')).rows.map(r => ({date: r.date, year: r.year, region: r.region, country: r.country, river: r.river, kind: T(r.kind), dead: r.dead, people: r.people, cause: r.cause, refs: r.refs, lat: r.lat, lon: r.lon, src: ZENODO, id: r.id})),
+            async () => (await rowsOf('crues')).rows.map(r => ({date: r.date, year: r.year, region: r.region, country: r.country, river: r.river, kind: crue(r.kind), dead: r.dead, people: r.people, cause: crue(r.cause), refs: r.refs, lat: r.lat, lon: r.lon, src: ZENODO, id: r.id})),
             [F('date', 'Date', 'date'), F('region', 'Régions touchées', 'place'), F('country', 'Pays', 'enum'), F('river', 'Rivières'), F('kind', 'Sorte', 'enum'), F('dead', 'Morts', 'number'), F('people', 'Personnes touchées', 'number'), F('cause', 'Cause'), F('refs', 'Sources citées par HANZE'), F('src', 'Source', 'url')],
             {period: r => [r.year, r.year], geo: r => [r.lat, r.lon], familyColumn: true, defaultSort: ['date', 'desc'],
                 merge: {into: 'crues', rank: 5, short: 'HANZE', row: r => ({key: `hanze${r.id}`, date: r.date, year: r.year, lat: r.lat, lon: r.lon, place: r.region, river: r.river, what: [r.kind, r.dead ? T('{n} morts', {n: String(r.dead)}) : '', r.cause].filter(Boolean).join(' · '), url: r.src})}}),

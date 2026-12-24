@@ -1,0 +1,13 @@
+/* les greffes des archives (heritage-greffes.js) : « D’où vient la faute ? » d’un acte et la piste d’une mention marginale */
+.grf-faute { display: grid; gap: 10px; min-width: 0; padding: 8px 20px; }
+.grf-faute [data-grf-chain] { display: grid; gap: 10px; min-width: 0; }
+.grf-faute p { margin: 0; overflow-wrap: anywhere; }
+.grf-faute label { display: grid; gap: 4px; font-weight: 800; font-size: 14px; }
+.grf-faute select, .grf-faute input { min-width: 0; width: 100%; font-weight: 400; }
+.grf-faute .fisc-chain { margin: 6px 0; }
+.grf-faute-b { margin: 8px 0 0; }
+.grf-mention { margin: 8px 0; padding: 8px 12px; border: 2px solid var(--ink); background: var(--white); overflow-wrap: anywhere; }
+.grf-mention p { margin: 4px 0; }
+.ap3-deux { margin: 8px 20px; padding: 8px 12px; border: 2px solid var(--ink); background: var(--blue-soft); overflow-wrap: anywhere; }
+.ap3-deux p { margin: 4px 0; }
+.grf-ranger, [data-grf-ranger] { margin-top: 10px; }

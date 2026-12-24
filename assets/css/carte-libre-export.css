@@ -28,7 +28,7 @@ dialog.clx-dlg::backdrop { background: rgba(0, 0, 0, .35); }
 .clx-opts legend { font-weight: 800; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 0 4px; }
 .clx-opts label { display: flex; gap: 7px; align-items: flex-start; font-size: 13px; }
 .clx-opts label input { margin-top: 3px; flex: 0 0 auto; }
-.clx-heavy { display: inline-block; font: 700 11px system-ui, sans-serif; background: var(--yellow-soft, #fff4c2); color: #6b4e00; padding: 1px 6px; border: 1px solid #c9a227; }
+.clx-heavy { display: inline-block; font: 700 11px system-ui, sans-serif; background: var(--yellow-soft, #fff4c2); color: var(--yel-ink, #6b4e00); padding: 1px 6px; border: 1px solid #c9a227; }
 .clx-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: var(--line, 2px solid #080808); background: var(--paper, #fbfbfb); flex-wrap: wrap; }
 
 /* la planche */

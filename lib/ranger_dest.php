@@ -875,7 +875,7 @@ function rgd_before_merge(PDO $pdo, int $to, int $from): void
         }
         return $a;
     };
-    foreach (['document_lu_items' => 'it_json', 'trouvailles_items' => 'data_json'] as $t => $c) {
+    foreach (['document_lu_items' => 'it_json', 'trouvailles_items' => 'data_json', 'archive_readings' => 'data_json'] as $t => $c) {
         if (!db_table_exists($pdo, $t)) { continue; }
         $q = $pdo->prepare("SELECT id, receipt_json AS a, {$c} AS b FROM {$t} WHERE receipt_json LIKE ? OR {$c} LIKE ?"); $q->execute(['%' . $from . '%', '%' . $from . '%']); $rows = $q->fetchAll(PDO::FETCH_ASSOC);
         $up = $pdo->prepare("UPDATE {$t} SET receipt_json=?, {$c}=? WHERE id=?");

@@ -15,7 +15,12 @@
  * DANS le SVG (data:) — l'image exportée a le même fond que l'aperçu, même sans Internet (fond hors ligne à la place).
  * Branché dans drawBase (heritage-diagram-cartes.js) : ext.diagramFondCarte.under(o, ctxPaths, pr, w, h, uid) — la grande carte ET chacune de
  * ses vignettes (🔍 zooms, îles), qui ont donc le même fond ; chrome(o) : les couleurs de leur cadre et de leur titre.
- * Mode consultation : le panneau se lit, rien ne se change. Test : tests/test-diagramme-fond-carte.js.
+ * 🌙 Quatre fonds vus d'en haut, sans Internet : la nuit à plat (noir et carrés de lumière), la nuit et le jour en photo (NASA), le relief en feuilles ;
+ *    ✂ la carte découpée à la forme d'un pays, d'une région, d'une commune ou du pays de ma famille (o.mapCut, mapCutNom, mapCutAn, mapCutS, mapCutO,
+ *    mapCutZ, mapCutOmbre) ; ✨ ses traits bordés, plus épais, avec des petits carrés qui avancent (o.mapTr, mapTrW, mapTrPas, mapTrT).
+ *    Le calcul est dans heritage-diagram-haut-a.js (ext.diagramHautA.cartes, groupe « haut-a »), demandé la première fois qu'on s'en sert.
+ *    Il entoure le dessin de la carte (R.prepare) : sans ces réglages, la carte est la même, au caractère près.
+ * Mode consultation : le panneau se lit, rien ne se change. Tests : tests/test-diagramme-fond-carte.js, tests/test-cartes-nuit.js.
  */
 (() => {
     'use strict';
@@ -52,7 +57,10 @@
     const hasUrl = k => { try { const fn = A()?.mapTileUrlOnline; return fn ? !!fn(k, 3, 4, 2) : false; } catch (_) { return false; } };
     const tileAvailable = k => BUILTIN.has(k) || !!(ext.mapBackgrounds && Object.prototype.hasOwnProperty.call(ext.mapBackgrounds, k)) || (!NOT_TILES.has(k) && hasUrl(k));
     const SIMPLE = [['', 'Mer et terres (comme avant)'], ['none', 'Aucun fond (transparent)'], ['color', 'Une couleur unie'], ['gradient', 'Dégradé de deux couleurs'], ['paper', 'Vieux papier (parchemin)'], ['night', 'Nuit (fond sombre)'], ['borders', 'Frontières seules (pays et régions)'], ['graticule', 'Méridiens et parallèles seuls']];
-    const SIMPLE_KEYS = SIMPLE.map(([k]) => k).filter(Boolean);
+    /** vus d'en haut : dessinés ou lus dans l'app, jamais sur Internet */
+    const HAUT = [['lumieres', 'La nuit d’aujourd’hui : noire, avec ses lumières en petits carrés'], ['photonuit', 'La nuit, la vraie photo (NASA)'], ['photojour', 'Le jour, la vraie photo (NASA)'], ['etages', 'Le relief de la France, étage par étage']];
+    const HAUT_KEYS = HAUT.map(([k]) => k);
+    const SIMPLE_KEYS = [...SIMPLE.map(([k]) => k).filter(Boolean), ...HAUT_KEYS];
     const FILTERS = [['', 'Couleurs'], ['bw', 'Noir et blanc'], ['sepia', 'Sépia'], ['faded', 'Pâli'], ['contrast', 'Contrasté'], ['dark', 'Assombri'], ['blue', 'Bleuté'], ['invert', 'Inversé']];
     const GRIDS = [['', 'Sans'], ['30', 'Tous les 30°'], ['10', 'Tous les 10°'], ['5', 'Tous les 5°'], ['1', 'Tous les 1°']];
     const DEF_COLOR = '#f4f1ea', DEF_COLOR2 = '#cfe3f2';
@@ -165,6 +173,7 @@
      * old() : le fond d'avant (mer et terres), pour l'opacité et le filtre seuls.
      */
     function under(o, ctxPaths, pr, w, h, uid, old) {
+        if (cours) cours.vus.set(String(uid), {pr, w, h});
         if (!active(o)) return null;
         const b = read(o), id = String(uid || 'm') + 'bg';
         let inner = '', plainFill, line = l => l;
@@ -189,7 +198,8 @@
         } else if (b.tile) {
             inner = tileAvailable(b.tile) ? tileLayer(b.tile, pr, w, h, id) : '';
             plainFill = 'none'; line = l => (/^#f{3,6}$/i.test(l) ? '#6b7280' : l);
-        } else inner = old ? old() : '';
+        } else if (HAUT_KEYS.includes(b.mode)) { const f = fondHaut(b.mode, o, pr, w, h, uid); if (f) { inner = f.svg; plainFill = f.plainFill; line = f.line; } else inner = old ? old() : ''; }
+        else inner = old ? old() : '';
         if (b.grid && b.mode !== 'graticule') inner += graticule(pr, w, h, b.grid, b.mode === 'night' ? '#6f7f99' : '#7d8796');
         const filt = b.filter && inner ? `<filter id="${id}f" color-interpolation-filters="sRGB">${FILTER_M[b.filter]}</filter>` : '';
         const svg = inner ? `${filt ? `<defs>${filt}</defs>` : ''}<g data-map-bg="${esc(b.mode || 'sealand')}"${b.opacity < 1 ? ` opacity="${b.opacity}"` : ''}${filt ? ` filter="url(#${id}f)"` : ''}>${inner}</g>` : `<g data-map-bg="${esc(b.mode)}"></g>`;
@@ -203,12 +213,62 @@
     const DARK = {panel: '#1b2232', text: '#e6ebf3', stroke: '#8796ae', soft: '#56647c', link: '#e3e9f2', halo: '#0d121b', muted: '#b4bdcc', dark: true};
     function chrome(o) {
         const b = read(o || {});
-        if (b.mode === 'night') return DARK;
+        if (b.mode === 'night' || b.mode === 'lumieres' || b.mode === 'photonuit') return DARK;
         if (b.mode === 'paper') return {panel: '#efe2c4', text: '#4a3410', stroke: '#8b6a3e', soft: '#a88b5e', link: '#5a3d12', halo: '#f6ecd4', muted: '#6b5431'};
         if (b.mode === 'color' || b.mode === 'gradient') return lum(b.color) < 110 ? {...DARK, panel: b.color} : {...LIGHT, panel: b.color};
         if (b.filter === 'invert' || b.filter === 'dark') return DARK;
         return LIGHT;
     }
+
+    /* ── 🌙 ✂ ✨ la nuit, la découpe, les traits : ce qui entoure le dessin d'une carte ── */
+    const num = v => (v === '' || v == null || typeof v === 'boolean' || !Number.isFinite(Number(v)) ? null : Number(v)), owns = (L, k) => L.some(x => x[0] === k);
+    const DECOUPES = [['', 'La carte entière'], ['auj', 'La France d’aujourd’hui'], ['france', 'La France d’une année'], ['famille', 'Le pays de ma famille : les départements où cette carte montre quelque chose'], ['region', 'Une région'], ['dep', 'Un département'], ['com', 'Une commune'], ['prov', 'Une province de 1789'], ['monde', 'Un pays d’aujourd’hui'], ['europe', 'Un pays d’Europe d’autrefois']];
+    const AVEC_NOM = ['region', 'dep', 'com', 'prov', 'monde', 'europe'], AVEC_AN = {france: [1766, 2026, 1811], europe: [1, 2019, 1600]};
+    const RESTE = [['', 'Coupée net : la forme seule'], ['double', 'Avec un double trait autour'], ['gris', 'Le reste de la carte en gris'], ['noir', 'Le reste de la carte en noir']];
+    const DEPASSE = [['', 'Coupé au bord ; les noms restent entiers'], ['garde', 'Gardé entier : les flèches sortent de la forme']];
+    const LISERES = [['', 'Comme avant'], ['blanc', 'Bordés de blanc : ils se voient, même sur la nuit'], ['noir', 'Bordés de noir : comme sur un plan']];
+    /** les réglages de la découpe et des traits, vérifiés */
+    function habit(o = {}) { return {coupe: DECOUPES.some(([k]) => k && k === o.mapCut) ? o.mapCut : '', reste: owns(RESTE, o.mapCutS) ? o.mapCutS : '', depasse: o.mapCutO === 'garde' ? 'garde' : '', traits: ['blanc', 'noir'].includes(o.mapTr) || (num(o.mapTrW) ?? 1) !== 1 || o.mapTrPas === true}; }
+    const habille = o => { const h = habit(o || {}); return !!(h.coupe || h.traits || HAUT_KEYS.includes(read(o || {}).mode)); };
+    let cours = null; // la carte en train de se dessiner : {spec, forme, vus: uid → {pr, w, h}, attend}
+    const moteur = () => ext.diagramHautA?.cartes, SANS = new Set(); // SANS : les sortes qui ont leur propre fond (globe, tuiles…)
+    function fondHaut(mode, o, pr, w, h, uid) { if (!cours || !moteur()) return null; try { const f = moteur().fond(mode, {o, spec: cours.spec, pr, w, h, uid: String(uid), forme: cours.forme}); if (f?.note) cours.notes.add(f.note); return f; } catch (e) { if (e?.attend) cours.attend = cours.attend || e; else console.error(e); return null; } }
+    /** le dessin d'une carte habillée : ce qui manque est attendu, puis la carte se dessine, puis elle est découpée */
+    function dessine(avant, soi, spec, W, fs, plus = 0) {
+        const T0 = ext.diagramTard, o = spec.o || {}, h0 = habit(o), attend = (p, dit) => T0.attendre(spec, W, Math.round(W * .62), p, dit), une = (s, forme) => { const pere = cours, c = cours = {spec: s, forme, vus: new Map(), notes: new Set(), attend: null}; try { return {res: avant.call(soi, s, W, fs), c}; } finally { cours = pere; } };
+        if (cours || !T0?.attendre) return avant.call(soi, spec, W, fs); // un dessin dans un dessin : habillé une seule fois, dehors
+        if (!moteur()) { if (!root.LCNDA_LAZY?.load) return avant.call(soi, spec, W, fs); return attend(Promise.resolve(root.LCNDA_LAZY.load('haut-a')).then(ok => { if (ok === false) throw new Error('haut-a'); }), i18n('Chargement du dessin…')); }
+        const notes = []; let forme = null;
+        try {
+            if (h0.coupe) { let lieux = null; if (h0.coupe === 'famille') { const {res, c} = une({...spec, o: {...o, mapBg: ''}}, null); if (/data-geo-wait=/.test(res?.svg || '')) return res; lieux = moteur().lieux(res?.svg || '', c.vus); if (!lieux.length) notes.push(i18n('Cette carte ne montre encore aucun lieu : elle n’est pas découpée.')); }
+                if (!lieux || lieux.length) { try { forme = moteur().forme(o, lieux); } catch (e) { if (e?.attend || !e?.dit) throw e; notes.push(e.dit); } } }
+            const cadre = forme && o.mapCutZ !== false && !o.frame ? {frame: 'custom', view: moteur().vue(forme.R)} : {}, sansZoom = forme && !['auj', 'france'].includes(h0.coupe) && !Array.isArray(o.zooms) ? {zooms: []} : {}; // « Paris et petite couronne » n'a rien à faire dans la forme d'un département
+            const {res, c} = une({...spec, o: {...o, ...cadre, ...(plus && {view: moteur().vue(forme.R, plus)}), ...sansZoom}}, forme);
+            if (c.attend) return attend(c.attend.attend, c.attend.dit); if (!res?.svg || /data-geo-wait=/.test(res.svg)) return res;
+            if (!c.vus.size) { SANS.add(spec.kind); return res; }
+            const mode = read(o).mode, f = moteur().finir(res.svg, c.vus, o, forme, mode); if (f.plus && !plus && cadre.view) return dessine(avant, soi, spec, W, fs, f.plus); // la forme touchait le crédit : la même carte, avec un peu plus de place au sud
+            const credit = HAUT_KEYS.includes(mode) ? moteur().credit(mode) : '', src = [credit, forme?.attr].filter(Boolean).join(' · ');
+            [forme?.note, f.note, ...c.notes].forEach(x => { if (x) notes.push(x); });
+            return {...res, svg: f.svg, foot: [...(Array.isArray(res.foot) ? res.foot : []), ...notes.map(text => ({k: 'note', keep: true, text: moteur().insec(text)})), ...(src ? [{k: 'src', keep: true, text: moteur().insec(src)}] : [])]};
+        } catch (e) { cours = null; if (e?.attend) return attend(e.attend, e.dit || i18n('Chargement des frontières…')); throw e; }
+    }
+    /** avant d'assembler un diagramme (R.prepare) : une carte qui a un de ces réglages est entourée ; une autre passe telle quelle */
+    /** deux tuiles de plus dans la galerie : la nuit sous une carte, une carte découpée (les mêmes diagrammes, déjà habillés) ; posées en dernier,
+     *  quand tous les fichiers sont là : heritage-diagram-lot17b.js ne pose sa « Carte en étoile » que si personne n'a encore de tuile ici */
+    function tuiles(K) {
+        const pose = (k, id, icon, label, o) => { const d = K[k]; if (typeof d?.sample !== 'function') return; if (!Array.isArray(d.presets)) d.presets = [{id: 'base', icon: d.icon, label: d.label, sample: d.sample}]; if (d.presets.some(p => p?.id === id)) return; d.presets.push({id, icon, label, sample: () => { const s = d.sample(); return {...s, o: {...s.o, ...o}}; }}); };
+        pose('flowmap', 'nuit', '🌃', 'La nuit sous ta carte (les lumières vues d’en haut, tes trajets dessus)', {mapBg: 'lumieres', mapCut: 'auj', mapTr: 'blanc'});
+        pose('bubblemap', 'decoupe', '✂️', 'Une carte découpée à la forme d’une région, d’une commune, d’un pays…', {mapBg: 'etages', mapCut: 'region', mapCutNom: 'Bretagne', subtitle: '', legend: 'none'});
+    }
+    function accroche(fin = true) {
+        const DR = R(); if (!DR) return; if (fin) tuiles(DR.KINDS || {});
+        // 🎬 les petits carrés avancent dans un film
+        Object.values(DR.KINDS || {}).forEach(k => { if (k.group === 'Cartes' && !k.animParams?.some?.(x => x.key === 'mapTrT')) k.animParams = [...(Array.isArray(k.animParams) ? k.animParams : []), {key: 'mapTrT', label: 'Les petits carrés avancent', min: 0, max: 1, step: .01, default: 1, when: s => s?.o?.mapTrPas === true}]; });
+        if (DR.prepare?.__fdc) return; const avant = typeof DR.prepare === 'function' ? DR.prepare : null;
+        DR.prepare = (s, kind, W) => { const p = avant ? avant(s, kind, W) : null, k = p?.kind || kind, s2 = p?.spec || s; if (kind?.group !== 'Cartes' || !habille(s2.o)) return p; return {spec: s2, kind: {...k, render(spec, w, fs) { return dessine(k.render, k, spec, w, fs); }}}; };
+        DR.prepare.__fdc = true;
+    }
+    accroche(false); const tout = () => accroche(true); if (typeof document !== 'undefined' && document.readyState !== 'complete') { document.addEventListener?.('DOMContentLoaded', tout); root.addEventListener?.('load', tout); } else if (typeof setTimeout === 'function') setTimeout(tout, 0);
 
     /** une tuile lue en data: (repli : la tuile hors ligne de l'app ; rien = elle reste une adresse) */
     async function toData(url) {
@@ -252,7 +312,7 @@
     /** 🧭 le même choix en menu groupé (Carte de voyage : « Fond de carte » dans les réglages simples) : [[groupe, [[valeur, nom]]]] ; label(o) : le nom du fond choisi */
     function menu(o = {}) {
         try { osmState(); } catch (_) {}
-        const b = read(o), cats = appTileCats(), out = [[i18n('Simple'), SIMPLE.map(([v, l]) => [v, i18n(l)])], [i18n('Fonds de carte de l’app'), tileChoices()], ...cats.map(c => [i18n(c.label), c.items.map(([k, l]) => [`tile:${k}`, i18n(l)])])];
+        const b = read(o), cats = appTileCats(), out = [[i18n('Simple'), SIMPLE.map(([v, l]) => [v, i18n(l)])], [i18n('Vus d’en haut, sans Internet'), HAUT.map(([v, l]) => [v, i18n(l)])], [i18n('Fonds de carte de l’app'), tileChoices()], ...cats.map(c => [i18n(c.label), c.items.map(([k, l]) => [`tile:${k}`, i18n(l)])])];
         if (b.tile && !out.some(g => g[1].some(([v]) => v === b.mode))) out.push([i18n('Choisi avant'), [[b.mode, b.tile]]]);
         return out.filter(g => g[1].length);
     }
@@ -265,17 +325,34 @@
         const seg = `<span class="h-fdc-chips" role="group" aria-label="${esc(i18n('Filtre du fond'))}">${FILTERS.map(([k, l]) => `<button type="button" class="button small${b.filter === k ? '' : ' secondary'}" data-fdc-filter="${k}" aria-pressed="${b.filter === k}"${ro}>${esc(i18n(l))}</button>`).join('')}</span>`;
         const two = b.mode === 'gradient';
         return `<div class="h-fdc" data-fdc>
-            <label class="h-dgp-row"><span>${esc(i18n('Fond'))}</span><select data-fdc-mode${ro}><optgroup label="${esc(i18n('Simple'))}">${SIMPLE.map(([v, l]) => opt([v, i18n(l)])).join('')}</optgroup><optgroup label="${esc(i18n('Fonds de carte de l’app'))}">${tileChoices().map(opt).join('')}</optgroup>${moreGroups(b)}</select></label>
+            <label class="h-dgp-row"><span>${esc(i18n('Fond'))}</span><select data-fdc-mode${ro}><optgroup label="${esc(i18n('Simple'))}">${SIMPLE.map(([v, l]) => opt([v, i18n(l)])).join('')}</optgroup><optgroup label="${esc(i18n('Vus d’en haut, sans Internet'))}">${HAUT.map(([v, l]) => opt([v, i18n(l)])).join('')}</optgroup><optgroup label="${esc(i18n('Fonds de carte de l’app'))}">${tileChoices().map(opt).join('')}</optgroup>${moreGroups(b)}</select></label>
             ${b.mode === 'color' || two ? `<label class="h-dgp-row"><span>${esc(i18n(two ? 'Couleur du haut' : 'Couleur du fond'))}</span><input type="color" data-fdc-color value="${esc(b.color)}"${ro}></label>` : ''}
             ${two ? `<label class="h-dgp-row"><span>${esc(i18n('Couleur du bas'))}</span><input type="color" data-fdc-color2 value="${esc(b.color2)}"${ro}></label>` : ''}
             <label class="h-dgp-row"><span>${esc(i18n(b.mode === 'graticule' ? 'Méridiens et parallèles' : 'Quadrillage par-dessus'))}</span><select data-fdc-grid${ro}>${GRIDS.filter(([k]) => b.mode !== 'graticule' || k).map(([k, l]) => `<option value="${k}"${String(b.grid || (b.mode === 'graticule' ? 10 : '')) === k ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
             <label class="h-dgp-row"><span>${esc(i18n('Opacité du fond'))}</span><span class="h-fdc-op"><input type="range" min="5" max="100" step="5" data-fdc-opacity value="${Math.round(b.opacity * 100)}"${ro}><output>${Math.round(b.opacity * 100)} %</output></span></label>
             <span class="h-dgp-row"><span>${esc(i18n('Filtre du fond'))}</span>${seg}</span>
             ${b.tile ? `<p class="ui-hint">${esc(i18n('Les tuiles sont celles de l’onglet Carte ; sans Internet, le fond hors ligne de l’app les remplace. À l’export (PNG, SVG, PDF), elles sont mises dans l’image.'))}</p>` : ''}
-            ${active(s.o || {}) && !ro ? `<p><button type="button" class="link-button" data-fdc-reset>${esc(i18n('↺ Fond comme au départ'))}</button></p>` : ''}
+            ${htmlHabit(s, b, ro)}
+            ${(active(s.o || {}) || habille(s.o || {})) && !ro ? `<p><button type="button" class="link-button" data-fdc-reset>${esc(i18n('↺ Fond comme au départ'))}</button></p>` : ''}
         </div>`;
     }
-    const KEYS = ['mapBg', 'mapBgColor', 'mapBgColor2', 'mapBgOpacity', 'mapBgFilter', 'mapBgGrid'];
+    const ouverts = new Set();
+    /** 🌙 les lumières · ✂ la découpe · ✨ les traits */
+    function htmlHabit(s, b, ro) {
+        const o = s.o || {}, h = habit(o), sel = (k, l, L, now) => `<label class="h-dgp-row"><span>${esc(i18n(l))}</span><select data-fdc-hab="${k}"${ro}>${L.map(([v, t]) => `<option value="${esc(v)}"${String(now ?? '') === v ? ' selected' : ''}>${esc(i18n(t))}</option>`).join('')}</select></label>`;
+        const plage = (k, l, a, z, st, now, dit) => `<label class="h-dgp-row"><span>${esc(i18n(l))}</span><span class="h-fdc-op"><input type="range" min="${a}" max="${z}" step="${st}" value="${now}" data-fdc-hab="${k}"${ro}><output>${esc(dit(now))}</output></span></label>`, oui = (k, l, now) => `<label class="h-dgp-row"><span>${esc(i18n(l))}</span><input type="checkbox" data-fdc-hab="${k}"${now ? ' checked' : ''}${ro}></label>`;
+        const fois = v => `× ${String(v).replace('.', ',')}`, part = (k, t, corps, on) => `<details class="h-vh-part" data-fdc-part="${k}"${ouverts.has(k) || on ? ' open' : ''}><summary>${esc(i18n(t))}</summary>${corps}</details>`; let noms = []; try { noms = AVEC_NOM.includes(h.coupe) ? ext.diagramHautA?.noms?.({t: h.coupe, an: num(o.mapCutAn) ?? 1600}) || [] : []; } catch (_) { noms = []; }
+        const an = AVEC_AN[h.coupe], id = 'fdc-noms-' + h.coupe;
+        return (b.mode === 'lumieres' || b.mode === 'photonuit' ? (b.mode === 'lumieres' ? sel('mapBgLum', 'Ses lumières', [['', 'Jaunes, comme des lampes'], ['glace', 'Blanches : très net imprimé'], ['braise', 'Orange, comme des braises']], o.mapBgLum) + plage('mapBgTrame', 'Taille des carrés', .6, 2.4, .1, clamp(num(o.mapBgTrame) ?? 1, .6, 2.4), fois) : '') + plage('mapBgForce', 'Force des lumières', .3, 3, .1, clamp(num(o.mapBgForce) ?? 1, .3, 3), fois) : '')
+            + (SANS.has(s.kind) ? `<p class="ui-hint">${esc(i18n('Cette carte a son propre fond : la nuit et la découpe ne changent rien ici.'))}</p>` : '')
+            + part('coupe', '✂ Découper à la forme de…', sel('mapCut', 'La forme', DECOUPES, h.coupe)
+                + (AVEC_NOM.includes(h.coupe) ? `<label class="h-dgp-row"><span>${esc(i18n('Son nom'))}</span><input type="text" maxlength="80" data-fdc-hab="mapCutNom" value="${esc(o.mapCutNom || '')}"${noms.length ? ` list="${id}"` : ''}${ro}></label>${noms.length ? `<datalist id="${id}">${noms.slice(0, 700).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>` : ''}` : '')
+                + (an ? `<label class="h-dgp-row"><span>${esc(i18n('Année'))}</span><input type="number" inputmode="numeric" min="${an[0]}" max="${an[1]}" data-fdc-hab="mapCutAn" value="${esc(num(o.mapCutAn) ?? an[2])}"${ro}></label>` : '')
+                + (h.coupe ? sel('mapCutS', 'La découpe', RESTE, h.reste) + sel('mapCutO', 'Ce qui dépasse', DEPASSE, h.depasse) + oui('mapCutOmbre', 'L’ombre bleue', o.mapCutOmbre !== false) + (o.frame ? `<p class="ui-hint">${esc(i18n('La carte garde le cadrage que tu as choisi.'))}</p>` : oui('mapCutZ', 'La carte se cadre sur la forme', o.mapCutZ !== false)) : `<p class="ui-hint">${esc(i18n('✓ une carte qui a la forme de ton pays, de ta commune ou de ta famille · ✗ ce qui est dehors n’est plus montré'))}</p>`), !!h.coupe)
+            + part('traits', '✨ Les traits et les flèches', sel('mapTr', 'Leur bord', LISERES, o.mapTr) + plage('mapTrW', 'Leur épaisseur', .4, 4, .1, clamp(num(o.mapTrW) ?? 1, .4, 4), fois) + oui('mapTrPas', 'Des petits carrés qui avancent dessus', o.mapTrPas === true) + (o.mapTrPas === true ? plage('mapTrT', 'Où ils en sont', 0, 1, .02, clamp(num(o.mapTrT) ?? 0, 0, 1), v => `${Math.round(v * 100)} %`) + `<p class="ui-hint">${esc(i18n('Dans un film, ils avancent tout seuls : ajoute ce diagramme au Studio d’animation, puis choisis « Les petits carrés avancent ».'))}</p>` : ''), h.traits);
+    }
+    const HAB = {mapBgLum: '', mapBgTrame: 1, mapBgForce: 1, mapCut: '', mapCutNom: '', mapCutAn: null, mapCutS: '', mapCutO: '', mapCutOmbre: true, mapCutZ: true, mapTr: '', mapTrW: 1, mapTrPas: false, mapTrT: 0}; // leur valeur de départ : elle n'est pas gardée
+    const KEYS = ['mapBg', 'mapBgColor', 'mapBgColor2', 'mapBgOpacity', 'mapBgFilter', 'mapBgGrid', ...Object.keys(HAB)];
     function bind(el, api, sig) {
         const edit = (fn, msg) => {
             if (kiosk()) return;
@@ -286,13 +363,15 @@
         };
         el.addEventListener('change', e => {
             const t = e.target; if (!t.closest?.('[data-fdc]')) return;
+            const kh = t.dataset?.fdcHab; if (kh && kh in HAB) return edit(o => { const v = t.type === 'checkbox' ? t.checked : t.type === 'range' || t.type === 'number' ? num(t.value) : String(t.value).slice(0, 80); if (v === HAB[kh]) delete o[kh]; else o[kh] = v; if (kh === 'mapCut') { delete o.mapCutNom; delete o.mapCutAn; } }, kh === 'mapCut' ? i18n(t.value ? 'Carte découpée' : 'Carte entière') : '');
             if (t.matches('[data-fdc-mode]')) return edit(o => { o.mapBg = t.value; }, i18n('Fond de carte changé'));
             if (t.matches('[data-fdc-color]')) return edit(o => { if (hexOk(t.value)) o.mapBgColor = t.value; });
             if (t.matches('[data-fdc-color2]')) return edit(o => { if (hexOk(t.value)) o.mapBgColor2 = t.value; });
             if (t.matches('[data-fdc-grid]')) return edit(o => { o.mapBgGrid = t.value; });
             if (t.matches('[data-fdc-opacity]')) return edit(o => { o.mapBgOpacity = Number(t.value) >= 100 ? '' : Number(t.value); });
         }, sig);
-        el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-fdc-opacity]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} %`; } }, sig);
+        el.addEventListener('toggle', e => { const d = e.target.closest?.('[data-fdc-part]'); if (d) ouverts[d.open ? 'add' : 'delete'](d.dataset.fdcPart); }, {...sig, capture: true});
+        el.addEventListener('input', e => { const t = e.target; if (t.matches?.('input[type="range"][data-fdc-hab]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = t.dataset.fdcHab === 'mapTrT' ? `${Math.round(Number(t.value) * 100)} %` : `× ${String(t.value).replace('.', ',')}`; } if (t.matches?.('[data-fdc-opacity]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} %`; } }, sig);
         el.addEventListener('click', e => {
             const f = e.target.closest?.('[data-fdc-filter]'); if (f && el.contains(f)) return edit(o => { o.mapBgFilter = f.dataset.fdcFilter; });
             if (e.target.closest?.('[data-fdc-reset]')) return edit(o => { KEYS.forEach(k => delete o[k]); }, i18n('Fond de carte remis comme au départ'));
@@ -300,8 +379,8 @@
     }
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({
         id: 'fond-carte', title: `🗺 ${i18n('Fond de carte')}`, when: isMap,
-        hint: i18n('Le fond sous la carte : aucun, une couleur, un dégradé, vieux papier, nuit, mer et terres, frontières ou méridiens seuls, ou n’importe quel fond de carte de l’onglet Carte (relief, satellite, cartes anciennes, OpenStreetMap…) ; un effet (noir et blanc, sépia, pâli…) et un quadrillage. Gardé avec ce diagramme, et dans ses exports.'),
+        hint: i18n('Le fond sous la carte : aucun, une couleur, un dégradé, vieux papier, nuit, mer et terres, frontières ou méridiens seuls, ou n’importe quel fond de carte de l’onglet Carte (relief, satellite, cartes anciennes, OpenStreetMap…) ; un effet (noir et blanc, sépia, pâli…) et un quadrillage. La nuit d’aujourd’hui, le satellite et le relief se lisent sans Internet. ✂ la carte peut prendre la forme d’un pays, d’une région, d’une commune ou du pays de ta famille. Gardé avec ce diagramme, et dans ses exports.'),
         html, bind,
     });
-    ext.diagramFondCarte = {read, active, under, chrome, prefetch, tilesFor, isMap, TILE_KEYS, cache, menu, label, _boundsOf: boundsOf};
+    ext.diagramFondCarte = {read, active, under, chrome, prefetch, tilesFor, isMap, TILE_KEYS, cache, menu, label, habit, habille, accroche, DECOUPES, HAUT, _boundsOf: boundsOf};
 })();

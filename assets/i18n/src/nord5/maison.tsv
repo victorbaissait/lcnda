@@ -2,7 +2,7 @@ fr ¦ hr ¦ sl
 Image réglée ¦ Slika podešena ¦ Slika nastavljena
 Image recadrée ¦ Slika ponovno izrezana ¦ Slika znova obrezana
 Image zoomée ¦ Slika uvećana ¦ Slika povečana
-Cote ¦ Kota ¦ Kota
+maison|Cote ¦ Kota ¦ Kota
 Hauteur (cm) ¦ Visina (cm) ¦ Višina (cm)
 Contenu ¦ Sadržaj ¦ Vsebina
 Tourne le plan par rapport au nord : 0° = le haut du plan est au nord, 90° = le haut du plan regarde l’est. Le soleil et les ombres suivent. ¦ Okreće plan u odnosu na sjever: 0° = vrh plana je na sjeveru, 90° = vrh plana gleda na istok. Sunce i sjene se prilagođavaju. ¦ Zasuče načrt glede na sever: 0° = vrh načrta je na severu, 90° = vrh načrta gleda proti vzhodu. Sonce in sence sledijo.
@@ -1173,7 +1173,7 @@ Visiter la maison à hauteur d’yeux ¦ Obiđi kuću u visini očiju ¦ Oglej s
 📏 Mesurer ¦ 📏 Izmjeri ¦ 📏 Izmeri
 Plan 2D ¦ 2D nacrt ¦ 2D načrt
 Toit ¦ Krov ¦ Streha
-Cotes ¦ Kote ¦ Kote
+maison|Cotes ¦ Kote ¦ Kote
 Mobilier ¦ Namještaj ¦ Pohištvo
 Propriétés de l’élément choisi ¦ Svojstva odabranog elementa ¦ Lastnosti izbranega elementa
 Mobilier : meubles, portes, fenêtres à poser ¦ Namještaj: komadi, vrata, prozori za postavljanje ¦ Pohištvo: kosi, vrata, okna za postavitev
