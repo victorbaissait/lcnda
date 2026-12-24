@@ -144,7 +144,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'bat' => $bat, 'media' 
             await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(300);
         });
         await t('« ⋯ » et clic droit : les mêmes entrées, dans le même ordre ; supprimer tout de suite + ↶ Annuler', async () => {
-            const want = ['↗ Ouvrir', '✎ Modifier', '⧉ Dupliquer', '⤓ Exporter le rapport…', '🖨 Imprimer le rapport', '📦 Mettre dans un colis' + 'avec les vrais fichiers, pour quelqu’un qui a l’app', '🗑 Supprimer']; // 📦 ajouté par app-colis.js (son explication suit le libellé)
+            const want = ['↗ Ouvrir', '✎ Modifier', '⧉ Dupliquer', '📄 Lire un document pour cette enquête', '🧩 Ranger des trouvailles…', '⤓ Exporter le rapport…', '🖨 Imprimer le rapport', '📦 Mettre dans un colis' + 'avec les vrais fichiers, pour quelqu’un qui a l’app', '🗑 Supprimer']; // 📦 ajouté par app-colis.js (son explication suit le libellé)
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = 0; A.setModule('enquetes'); });
             await p.waitForSelector('#sidebar-content .ui-viewtoggle'); await p.click('#sidebar-content .ui-viewtoggle [data-view="list"]');
             await p.waitForSelector(`#workspace tr[data-enq-row="inv:${ID.inv2}"]`, {timeout: 20000});

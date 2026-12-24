@@ -896,7 +896,7 @@ The same library (“＋ Add a block” in an investigation, “＋ Block” in 
 
 ### What is a tax-office index of deaths, and where can I find it?
 
-A register kept by the registration office (Enregistrement), now in the departmental archives (series Q). Every three months, the town halls sent it the list of the dead. From 1825 on, it is called the “index of estates and absences” (table des successions et absences). Next to the name, the office writes “néant” (nothing), or an estate declaration with its date and number. To use it: in an investigation, “✏️ Organise” → “＋ Add a block” → “🧾 Death as the taxman saw it”, then copy the line. On a person’s record: “＋ Block”. From an “Estate” record index: “🧾 Turn it into a document”.
+A register kept by the registration office (Enregistrement), now in the departmental archives (series Q). Every three months, the town halls sent it the list of the dead. From 1825 on, it is called the “index of estates and absences” (table des successions et absences). Next to the name, the office writes “néant” (nothing), or an estate declaration with its date and number. To use it: in an investigation, “✏️ Organise” → “＋ Add a block” → “🧾 Death as the taxman saw it”, then copy the line. On a person’s record: “＋ Add a block”. From an “Estate” record index: “🧾 Turn it into a document”.
 
 ### What do “certificat d’indigence” and “néant” mean?
 

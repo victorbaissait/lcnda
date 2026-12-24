@@ -896,7 +896,7 @@ La même bibliothèque (« ＋ Ajouter un bloc » d’une enquête, « ＋ Bloc 
 
 ### Une table des décès du fisc, c’est quoi ? Où la trouver ?
 
-Un registre du bureau de l’enregistrement, aux Archives départementales (série Q). Tous les trois mois, les mairies y envoyaient la liste des morts. À partir de 1825, il s’appelle « table des successions et absences ». En face du nom, le bureau écrit « néant », ou une déclaration de succession avec sa date et son numéro. Pour t’en servir : dans une enquête, « ✏️ Organiser » → « ＋ Ajouter un bloc » → « 🧾 La mort vue par le fisc », puis recopie la ligne. Sur la fiche d’une personne : « ＋ Bloc ». Depuis un dépouillement « Succession » : « 🧾 En faire une pièce ».
+Un registre du bureau de l’enregistrement, aux Archives départementales (série Q). Tous les trois mois, les mairies y envoyaient la liste des morts. À partir de 1825, il s’appelle « table des successions et absences ». En face du nom, le bureau écrit « néant », ou une déclaration de succession avec sa date et son numéro. Pour t’en servir : dans une enquête, « ✏️ Organiser » → « ＋ Ajouter un bloc » → « 🧾 La mort vue par le fisc », puis recopie la ligne. Sur la fiche d’une personne : « ＋ Ajouter un bloc ». Depuis un dépouillement « Succession » : « 🧾 En faire une pièce ».
 
 ### Que veulent dire « certificat d’indigence » et « néant » ?
 

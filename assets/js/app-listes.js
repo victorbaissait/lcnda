@@ -201,6 +201,7 @@
     }
 
     async function renderList(token=++state.workspaceToken){
+        if(!arguments.length){const shown='l'+(state.listType||'');if(state.scrollShown!==shown){if(String(state.scrollShown||'').startsWith('l'))$('#workspace').scrollTop=0;state.scrollShown=shown;}} // une autre liste s'ouvre en haut (app.js scrollPage)
         if(token!==state.workspaceToken||state.module!=='listes')return;
         const extListHandler=window.LCNDA_EXT?.listHandler?.(state.listType);
         if(extListHandler){renewListController();return extListHandler(token);}

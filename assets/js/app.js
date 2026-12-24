@@ -2947,9 +2947,17 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     window.addEventListener('lcnda:data-changed',()=>VIEW_SNAP.clear()); // une modification (pas un simple réglage enregistré) : plus d'écran de la dernière fois
     /** ⏱ laisse le navigateur peindre ce qui vient de changer (une image), puis reprend : jamais plus de 60 ms (fenêtre cachée : pas d'image) */
     function paintNow(){return new Promise(ok=>{let done=false;const go=()=>{if(!done){done=true;ok();}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,60);});}
+    /** 📍 pendant qu'un onglet se dessine, sa place retenue n'est pas encore remise : l'horloge de 0,5 s (saveScrollPosition) ne l'écrase pas,
+     *  sauf si on défile déjà soi-même */
     async function setModuleReal(module, pushHash = true) {
+        if(state.hasRendered)saveScrollPosition(true);
+        const hold=state.scrollHold={},own=e=>{if(e.type!=='keydown'||/^(Page|Arrow|Home|End| $)/.test(e.key))hold.own=true;},gestures=['wheel','touchmove','keydown'];
+        gestures.forEach(x=>window.addEventListener(x,own,{passive:true,capture:true}));
+        try{return await setModuleDraw(module,pushHash);}
+        finally{gestures.forEach(x=>window.removeEventListener(x,own,{capture:true}));if(state.scrollHold===hold)state.scrollHold=null;}
+    }
+    async function setModuleDraw(module, pushHash) {
         if(state.module==='carte'&&module!=='carte'){hideMapTooltip();const surnameBox=document.getElementById('map-surname-suggestions');if(surnameBox)surnameBox.hidden=true;}
-        if(state.hasRendered)saveScrollPosition();
         const keepSnap=viewSnapKeep();
         if (module==='graphiques'&&state.graphTab==='diagrams') state.graphTab = 'types'; // 📊 une entrée dans Graphiques par un lien (graphique, statistique, diagramme posé) : l'onglet « Graphiques »
         if (!Object.prototype.hasOwnProperty.call(modules, module)) module = 'personnes'; // jamais « constructor », « __proto__ »… (raccourci ou adresse forgés)
@@ -3155,16 +3163,33 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         try { localStorage.setItem(PERSIST_KEY,json); } catch (_) {}
     }
 
-    function saveScrollPosition() {
+    /** 📍 la page affichée dans l'onglet (une fiche, une liste, une page de Réglages, une enquête…) : la place retenue est la sienne ; une autre
+     *  page du même onglet s'ouvre en haut */
+    function scrollPage(){
+        const s=state,m=s.module,n=v=>Number(v)||0;
+        if(m==='personnes')return 'p'+(n(s.personFolder)?'d'+n(s.personFolder):(s.peopleScope||'')+n(s.currentPersonId));
+        if(m==='listes')return 'l'+(s.listType||'');
+        if(m==='maintenance')return 'm'+(s.maintenanceTab||'');
+        if(m==='enquetes')return ['e'+(s.enquetesTab||''),n(s.currentInvestigationId),n(s.currentBattueId),n(s.currentBoardId),n(s.investigationFolderId)].join('/');
+        if(m==='recherche')return 'r'+(s.researchKind||'');
+        if(m==='graphiques')return 'g'+(s.graphTab||'')+'/'+(s.graphMode||'');
+        return moduleHash(m);
+    }
+    /** appelée toutes les 0,5 s, au défilement, et (`leaving`) juste avant de changer d'onglet : l'état dit alors déjà la page suivante, on garde la dernière vue */
+    function saveScrollPosition(leaving) {
         if (!state.module||!state.hasRendered) return;
+        if (state.scrollHold&&!state.scrollHold.own) return; // l'onglet se dessine : sa place n'est pas encore remise
         if (scrollRestoring&&scrollRestoring.mod===state.module&&Date.now()<scrollRestoring.until) return; // la page se redessine pendant qu'on la remet en place : on garde la place voulue
-        state.scrollPositions[state.module] = {workspace:$('#workspace')?.scrollTop || 0,sidebar:$('#sidebar-content')?.scrollTop || 0};
+        if (leaving!==true||!state.scrollShown) state.scrollShown=scrollPage();
+        state.scrollPositions[state.module] = {workspace:$('#workspace')?.scrollTop || 0,sidebar:$('#sidebar-content')?.scrollTop || 0,page:state.scrollShown};
         persistUiState();
     }
 
     let scrollRestoring=null;
     function restoreScrollPosition() {
-        const position=state.scrollPositions[state.module];if(!position)return;
+        state.scrollShown=scrollPage();
+        let position=state.scrollPositions[state.module];if(!position)return;
+        if(position.page!==undefined&&position.page!==state.scrollShown)position={...position,workspace:0};
         // l'adresse demande une section de la fiche (#personnes/1/documents) : c'est elle qu'on montre (app-sections.js), pas l'ancienne place
         if(state.module==='personnes'&&state.sheetHash?.slug&&Number(state.sheetHash.id)===Number(state.currentPersonId))return;
         // une page qui se dessine en plusieurs fois (Réglages, aperçus) : on réessaie jusqu'à 6 s, tant qu'on n'a pas fait défiler soi-même

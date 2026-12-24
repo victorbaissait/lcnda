@@ -143,6 +143,7 @@
         if(kind==='inv')return [{icon:'↗',label:i18n('Ouvrir'),run:()=>{state.currentInvestigationId=id;state.investigationFolderId=0;persistUiState();renderInvestigations();}},
             ro?null:{icon:'✎',label:i18n('Modifier'),run:()=>editInvestigation(id).catch(e=>toast(e.message,'error'))},
             ro?null:{icon:'⧉',label:i18n('Dupliquer'),run:()=>duplicateInvestigation(id)},
+            ro||!window.LCNDA_EXT?.rangerTrouve?null:{icon:'📄',label:i18n('Lire un document pour cette enquête'),run:()=>window.LCNDA_EXT.rangerTrouve.open('document',{investigation:id,title})}, // comme dans le « ⋯ » de l’enquête ouverte (app-document-lu-portes.js)
             ro||!window.LCNDA_EXT?.rangerTrouve?null:{icon:'🧩',label:i18n('Ranger des trouvailles…'),run:()=>window.LCNDA_EXT.rangerTrouve.open('trouvailles',{inv:id})},
             {icon:'⤓',label:i18n('Exporter le rapport…'),run:()=>exportReport(id)},
             {icon:'🖨',label:i18n('Imprimer le rapport'),run:()=>printReport(id)},

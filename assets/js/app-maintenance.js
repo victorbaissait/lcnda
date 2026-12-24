@@ -186,6 +186,7 @@
         </div></section>`;
     }
     async function renderMaintenance(token=++state.workspaceToken){
+        if(!arguments.length){const shown='m'+(state.maintenanceTab||'');if(state.scrollShown!==shown){if(String(state.scrollShown||'').startsWith('m'))$('#workspace').scrollTop=0;state.scrollShown=shown;}} // une autre page (colonne, « Aller à… ») s'ouvre en haut (app.js scrollPage)
         {const em=window.LCNDA_EXT?.maintenance,tab=state.maintenanceTab; // « #maintenance/__proto__ », « constructor »… ne sont pas des pages
             if(em&&typeof tab==='string'&&Object.hasOwn(em,tab)&&typeof em[tab]==='function')return em[tab](token);}
         if(state.maintenanceTab==='mes_changements')return renderMyChanges(token);

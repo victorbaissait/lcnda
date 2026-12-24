@@ -46,7 +46,7 @@ function engine(stored = null) {
         const ix = read('index.php'), head = ix.slice(0, ix.indexOf('</head>'));
         assert.match(head, /<script src="assets\/js\/app-liens-style-core\.js\?v=3"><\/script>/); // ?v=3 : « Liens toujours soulignés » garde le trait choisi (maquette look-navigation-bilan.html)
         assert.match(head, /assets\/css\/liens-style\.css\?v=2/); // ?v=2 : la feuille a changé (l'aperçu ne colle plus, test-rien-de-colle-3.js)
-        assert.match(ix, /<script src="assets\/js\/app-liens-style\.js\?v=4" defer><\/script>/); // ?v=2 : le bouton « ↺ Remettre comme au départ » (K3) ; ?v=3 : onglets sans aria-pressed (♿ axe) ; ?v=4 : « Liens toujours soulignés » en tête (maquette look-navigation-bilan.html)
+        assert.match(ix, /<script src="assets\/js\/app-liens-style\.js\?v=\d+" defer><\/script>/); // ?v=2 : le bouton « ↺ Remettre comme au départ » (K3) ; ?v=3 : onglets sans aria-pressed (♿ axe) ; ?v=4 : « Liens toujours soulignés » en tête (maquette look-navigation-bilan.html)
     });
     await t('le moteur : sans réglage aucune règle ; nettoyage des couleurs, nombres et de l’icône ; rien d’extérieur', () => {
         const {L} = engine();

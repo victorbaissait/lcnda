@@ -13,6 +13,11 @@
 .rla-lieu { display: grid; gap: 7px; margin: 0; padding: 12px 13px; border-top: var(--line); font-size: var(--rla-size, 15px); min-width: 0; }
 .rla-li > .rla-lieu:first-child { border-top: 0; }
 .rla-lieu > * { min-width: 0; margin: 0; }
+/* rien dans la liste : une ligne discrète, sans grand cadre (souvent sept recensements de suite pour la même personne) */
+.rla:has(> .rla-li > .is-empty:only-child) { border: 0; background: none; }
+.rla-lieu.is-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 2px 0; font-size: calc(var(--rla-size, 15px) - 1.5px); color: var(--muted); }
+.rla-lieu.is-empty > b { font-weight: 700; color: var(--ink); }
+.rla-gap .rla-lieu.is-empty { padding: 10px 12px; }
 .rla-lieu.is-first { background: var(--blue-soft); }
 .rla-lieu.is-none, .rla-lieu.is-found { box-shadow: inset 6px 0 0 var(--muted); }
 .rla-lieu.is-found { box-shadow: inset 6px 0 0 var(--rla-ok); }

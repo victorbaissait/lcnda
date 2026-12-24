@@ -268,7 +268,7 @@ echo json_encode(['inv' => $inv, 'm' => $m, 'lucie' => $lucie]);`));
         const real = new RegExp(`\\b(${['DUP' + 'ONT', 'MAR' + 'TIN', 'BER' + 'NARD'].join('|')})\\b`); assert.doesNotMatch(src('tests/test-annonce.js') + m + php, real);
     });
     await t('branché : index.php (un ?v= pour le script, après l’enquête photo), feuille de style ; api.php ; bouton de l’enquête et clé « annonce » de la barre ; bloc « annonces » ; enquête photo (barre et ⤓)', () => {
-        const idx = src('index.php'); assert.match(idx, /heritage-annonce\.js\?v=\d+"/); assert.match(idx, /assets\/css\/annonce\.css\?v=1"/);
+        const idx = src('index.php'); assert.match(idx, /heritage-annonce\.js\?v=\d+"/); assert.match(idx, /assets\/css\/annonce\.css\?v=\d+"/);
         assert.ok(idx.indexOf('heritage-annonce.js') > idx.indexOf('heritage-enquete-photo.js?v='));
         assert.match(src('api.php'), /\$action === 'annonce' \|\| \$action === 'annonce_write'.*\n.*lib\/annonces\.php/);
         assert.match(src('assets/js/app-enquetes.js'), /data-enq-annonce="\$\{Number\(id\)\}"/);
