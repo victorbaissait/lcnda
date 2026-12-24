@@ -216,6 +216,14 @@ function rgt_photo_key(string $n): string
     $b = (string) preg_replace('/^(photo|image|vue|img|dsc[nf]?|p)[ _-]*(?=\d)/', '', rgt_fold(mb_strtolower((string) preg_replace('/[,;|!]+/', ' ', $b))));
     return rgt_key(preg_match('/^\d{1,15}$/', $b) ? (string) (int) $b : trim(mb_substr($b, -150)));
 }
+/** « Registre 1793 — IMG_3196 » : l'app donne ce titre quand plusieurs photos arrivent avec un seul titre ; le tableau, lui, cite « 3196 » */
+function rgt_photo_fin(string $titre): string { $p = mb_strrpos($titre, ' — '); return $p === false ? '' : rgt_photo_key(mb_substr($titre, $p + 3)); }
+/** tout ce que les noms du registre citent : k => vrai */
+function rgt_cites(PDO $pdo, int $id): array
+{
+    $s = $pdo->prepare("SELECT DISTINCT ks FROM rgt_lignes WHERE registre_id=? AND ks<>''"); $s->execute([$id]); $o = [];
+    foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $ks) { foreach (explode(',', trim((string) $ks, ',')) as $k) { $o[$k] = true; } } return $o;
+}
 /** ce qui est une photo : l'image, et aussi le « document » ou la « carte postale » dont le fichier est une image (une page de registre est souvent classée « document ») */
 const RGT_PHOTO = "(m.media_type='image' OR lower(m.filename) GLOB '*.jpg' OR lower(m.filename) GLOB '*.jpeg' OR lower(m.filename) GLOB '*.png' OR lower(m.filename) GLOB '*.webp' OR lower(m.filename) GLOB '*.gif' OR lower(m.filename) GLOB '*.avif' OR lower(m.filename) GLOB '*.bmp' OR lower(m.filename) GLOB '*.tif' OR lower(m.filename) GLOB '*.tiff' OR lower(m.filename) GLOB '*.hei[cf]')";
 /** les photos ajoutées au recueil depuis (Recueils › ajouter des photos) : elles rejoignent le registre sous leur numéro → k => photo */
@@ -224,9 +232,11 @@ function rgt_photos_en_plus(PDO $pdo, array $r): array
     if (empty($r['recueil_id'])) { return []; } $out = [];
     $s = $pdo->prepare("SELECT i.media_id, m.title, m.filename, m.thumbnail FROM recueil_images i JOIN media m ON m.id=i.media_id WHERE i.recueil_id=? AND i.page_id IS NOT NULL AND i.role<>'detail' AND " . RGT_PHOTO . " AND NOT EXISTS(SELECT 1 FROM rgt_photos p WHERE p.registre_id=? AND p.media_id=i.media_id) ORDER BY i.id LIMIT 4000");
     $s->execute([(int) $r['recueil_id'], (int) $r['id']]);
-    $l = $s->fetchAll(PDO::FETCH_ASSOC); if (!$l) { return []; } $s = $pdo->prepare('SELECT k FROM rgt_photos WHERE registre_id=? AND media_id IS NOT NULL'); $s->execute([(int) $r['id']]); $pris = array_flip(array_map('strval', $s->fetchAll(PDO::FETCH_COLUMN))); $num = [];
+    $l = $s->fetchAll(PDO::FETCH_ASSOC); if (!$l) { return []; } $s = $pdo->prepare('SELECT k FROM rgt_photos WHERE registre_id=? AND media_id IS NOT NULL'); $s->execute([(int) $r['id']]); $pris = array_flip(array_map('strval', $s->fetchAll(PDO::FETCH_COLUMN))); $num = []; $cites = null;
     foreach ($l as $p) { // au même titre qu'une autre : « titre (2) », comme distinctes() du moteur ; aucune ne se perd
-        $b = rgt_photo_key((string) $p['title']) ?: (rgt_photo_key((string) $p['filename']) ?: 'photo'); for ($k = $b, $j = $num[$b] ?? 1; isset($out[$k]) || isset($pris[$k]);) { $k = $b . ' (' . ++$j . ')'; } $num[$b] = $j; $out[$k] = $p;
+        $b = rgt_photo_key((string) $p['title']) ?: (rgt_photo_key((string) $p['filename']) ?: 'photo'); $f = rgt_photo_fin((string) $p['title']);
+        if ($f !== '') { $cites ??= rgt_cites($pdo, (int) $r['id']); if (!isset($cites[$b]) && isset($cites[$f]) && !isset($out[$f]) && !isset($pris[$f])) { $b = $f; } }
+        for ($k = $b, $j = $num[$b] ?? 1; isset($out[$k]) || isset($pris[$k]);) { $k = $b . ' (' . ++$j . ')'; } $num[$b] = $j; $out[$k] = $p;
     }
     return $out;
 }
@@ -362,7 +372,7 @@ function rgt_app(PDO $pdo, array $d): array
     if (db_table_exists($pdo, 'recueil_images')) { foreach ($pdo->query('SELECT DISTINCT media_id, recueil_id FROM recueil_images WHERE page_id IS NOT NULL')->fetchAll(PDO::FETCH_NUM) as $x) { $in[(int) $x[0]][] = 'r' . (int) $x[1]; } }
     $s = $pdo->query('SELECT m.id, m.title, m.filename, m.thumbnail, m.created_at FROM media m WHERE ' . RGT_PHOTO . ' ORDER BY m.id');
     while ($m = $s->fetch(PDO::FETCH_ASSOC)) {
-        $k = rgt_photo_key(str_replace(['/', '\\'], ' ', (string) $m['title'])); if ($k === '' || !isset($want[$k])) { $k = rgt_photo_key((string) $m['filename']); if ($k === '' || !isset($want[$k])) { continue; } }
+        $k = ''; foreach ([rgt_photo_key(str_replace(['/', '\\'], ' ', (string) $m['title'])), rgt_photo_fin((string) $m['title']), rgt_photo_key((string) $m['filename'])] as $c1) { if ($c1 !== '' && isset($want[$c1])) { $k = $c1; break; } } if ($k === '') { continue; }
         $jour = 'j' . substr((string) $m['created_at'], 0, 10); $quand[$jour] ??= (string) $m['created_at']; $c[$k][] = $m + ['g' => [...($in[(int) $m['id']] ?? []), $jour]];
     }
     $s->closeCursor();

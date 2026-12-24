@@ -228,7 +228,7 @@
     /* ═════════ 3. ce qu'une phrase raconte ═════════ */
     const W = s => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'iu');
     const TYPES = [
-        ['mort', '⚰️', 'Décès', W('mort|morte|décès|deces|décédée?s?|décède(?:nt)?|décéda|meurt|meurent|mourut|moururent|inhum\\p{L}+|sépulture|enterrée?'), 'DEAT'],
+        ['mort', '⚰️', 'Décès', W('(?<!(?:puni\\p{L}*|peine|danger|menac\\p{L}*|condamn\\p{L}*|risque|lit)\\s(?:de|à)\\s)mort|morte|décès|deces|décédée?s?|décède(?:nt)?|décéda|meurt|meurent|mourut|moururent|inhum\\p{L}+|sépulture|enterrée?'), 'DEAT'],
         ['mariage', '💍', 'Mariage', W('mariages?|mariée?s?|épouse(?:nt)?|épousa|épousèrent|se mari(?:e|ent|a|èrent)|noces|remari\\p{L}*'), 'MARR'],
         ['naissance', '👶', 'Naissance', W('naissances?|naît|nait|naissent|naquit|naquirent|née?s?|baptêmes?|baptisée?s?|bapteme'), 'BIRT'],
         ['recensement', '🏠', 'Recensement', W('recensements?|dénombrement|liste nominative'), 'CENS'],
@@ -276,19 +276,32 @@
     function parente(t) {
         t = String(t || ''); const a = PAR1.exec(t), b = a ? null : PAR2.exec(t); if (!a && !b) return null; const j = a ? a.index + a[0].length : b.index + b[1].length, n = names(t).find(n => n.i >= j && /^[\s,]{1,2}$/.test(t.slice(j, n.i))); return {nom: n ? n.raw : ''};
     }
+    const NOMLIEU = "\\p{Lu}[\\p{L}’'-]*(?:[ -](?:(?:sur|sous|en|lès|les|le|la|de|du|des)[ -]|d[’']|l[’'])*\\p{Lu}[\\p{L}’'-]*)*", NOMDIT = /\p{Lu}[\p{L}’'-]+(?:\s+(?:(?:de|du|des|la|le)\s+|d[’'])?\p{Lu}[\p{L}’'-]+)*/u;
+    const DEQUI = new RegExp(`(?<!\\p{L})([Mm]orts?|[Dd]écès|[Nn]aissances?|[Bb]aptêmes?|[Mm]ariages?|[Nn]oces|[Ii]nhumations?|[Ss]épultures?|[Ee]nterrements?|[Oo]bsèques)(\\s*,?\\s+à\\s+${NOMLIEU}\\s*,?)?(?:\\s*,?\\s+(?:le|en|vers)\\s+\\d[^.;:()]{0,22}?\\d{4}\\s*,?)?\\s+(?:de\\s+(?:la\\s+|l[’']\\s*)?|du\\s+|des\\s+|d[’']\\s*)(?!\\d|an\\s|année)([^.;:,()«»]+)`, 'u');
+    const PARENT = new RegExp(`^(?:\\p{Ll}[\\p{L}’'-]*\\s+){0,3}?${LIEN}(?!\\p{L})`, 'u'), PARDE = new RegExp(`(?<!\\p{L})(?:(?:la|le|une?|sa|son)\\s+|l[’'])?(?:${LIEN}|veuve|veuf|fiancée?)\\s+(?:de\\s+|d[’'])(?:(?:feue?|défunte?|M\\.|Monsieur)\\s+)?$`, 'iu');
+    /** l'événement dit de qui il est : « Mariage de Jean Durand à Tulle », « Naissance à Tulle d'un fils, Michel », « Rose, fille d'Étienne Mazaud, est née » → {nom} (ou {nom: ''} : un parent, sans son nom) ; null : il ne le dit pas, ou c'est bien lui */
+    function pourQui(t, qui) {
+        t = String(t || ''); const p = parente(t); if (p) return p; const moi = fold(qui || '').split(' ').filter(Boolean), lui = z => memeNom(z, qui) || fold(z).split(' ').every(w => moi.includes(w)), apres = j => { const n = names(t).find(n => n.i >= j && /^[\s,]{1,2}$/.test(t.slice(j, n.i))), m = n ? null : new RegExp('^[\\s,]{1,2}(' + NOMDIT.source + ')', 'u').exec(t.slice(j)); return n ? n.raw : m ? m[1] : ''; };
+        const m = DEQUI.exec(t); if (m) {
+            const c = m[3], k = PARENT.exec(c); if (k) return {nom: apres(m.index + m[0].length - c.length + k[0].length)}; const N = names(c), dit = m[2] ? null : NOMDIT.exec(c.replace(/\s+(?:à|en|le|vers|avant|après|avec|par|dans|chez|aux?)\s.*$/u, '')), nom = N[0]?.raw || dit?.[0] || '';
+            if (nom) return lui(nom) || /^(?:mariage|noces)/i.test(m[1]) && N[1] && lui(N[1].raw) && !PARDE.test(c.slice(0, N[1].i)) ? null : {nom}; if (/^[nbm]a/i.test(m[1]) && !m[2]) return {nom: ''}; // « Mariage de l’aînée » (« mort de la fièvre » : c'est bien lui)
+        }
+        if (!moi.length) return null; const A = [...t.matchAll(new RegExp(`(?<!\\p{L})${String(qui).trim().split(/\s+/).map(z => z.replace(/[^\p{L}\p{N}]/gu, '\\$&')).join('\\s+')}(?!\\p{L})`, 'giu'))]; if (!A.length || !A.every(a => PARDE.test(t.slice(0, a.index)))) return null;
+        const i = PARDE.exec(t.slice(0, A[0].index)).index, av = names(t).find(n => n.j <= i && /^[\s,]*$/.test(t.slice(n.j, i))); return {nom: av ? av.raw : apres(A[0].index + A[0][0].length)}; // il n'est là que comme père, mari, fils…
+    }
     /** « jean Durand », dans un document sur Étienne Mazaud : un prénom est écrit, et ce n'est pas le sien */
     const autrePrenom = (n, qui) => { const w = fold(n).split(' ').filter(Boolean), moi = fold(qui).split(' '), p = w.filter(z => PRENOMS.has(z)); return w.length > 1 && p.length > 0 && !p.some(z => moi.includes(z)); };
     /** de qui parle une info : {lead: true} la personne du document · {nom} quelqu'un d'autre · {nom: ''} la phrase ne le dit pas, c'est à toi de choisir */
     function quiDe(x, qui) {
         const Q = x.F.filter(F => F.k === 'qui').map(F => F.v), vie = VIE.test(x.ty || '') || !!x.flou, il = /^(ils?|elles?|on)(?!\p{L})/iu.test(x.titre || '');
-        if (x.s === 'nom') return qui && autrePrenom(x.titre, qui) ? {nom: x.titre} : {lead: true}; if (/^(date|fait|acte|libre)$/.test(x.s)) { const p = parente(x.titre); if (p) return p; }
+        if (x.s === 'nom') return qui && autrePrenom(x.titre, qui) ? {nom: x.titre} : {lead: true}; if (/^(date|fait|acte|libre)$/.test(x.s)) { const p = vie || x.s === 'libre' && VIE.test(typeOf(x.titre || '')?.[0] || '') ? pourQui(x.titre, qui) : parente(x.titre); if (p) return p; }
         if (/^(fait|corr)$/.test(x.s)) return {lead: true}; if (x.s === 'fam') return {nom: Q[0] || ''}; if (qui && (Q.some(q => memeNom(q, qui)) || fold(x.titre).includes(fold(qui)))) return {lead: true};
         if (x.phrase && vie && (x.flou || il || !Q.length)) return {nom: ''}; // « Il serait né entre 1785 et 1788. » : peut-être un autre
         if (!Q.length) return qui ? {lead: true} : {nom: ''}; return !qui || vie && !il ? {nom: Q[0]} : {lead: true};
     }
     const RIEN = /^(?:[\s?—–\-./…*]*|(?:date\s+|lieu\s+)?(?:inconnue?s?|incertaine?s?|non\s+(?:trouvé|connu|renseigné|indiqué|précisé|retrouvé|su|donné|dit)e?s?|pas\s+(?:trouvé|connu|retrouvé|su|dit)e?s?|(?:on|je)\s+ne\s+sai[ts]\s+pas|n\.?\s?c\.?|néant|aucune?|sans\s+date|à\s+(?:chercher|trouver|vérifier))[\s.?!]*)$/iu;
     const REPUB = /(?:(?<!\d)\d{1,2}(?:er)?\s+)?(?:vendémiaire|brumaire|frimaire|niv[ôo]se|pluvi[ôo]se|vent[ôo]se|germinal|floréal|prairial|messidor|thermidor|fructidor)\s+an\s+(?:[IVX]+|\d{1,2})(?!\p{L})/iu, CHIFFRES = /(?<!\d)\d{1,2}[/.-]\d{1,2}[/.-]\d{4}(?!\d)/;
-    const NOMLIEU = "\\p{Lu}[\\p{L}’'-]*(?:[ -](?:(?:sur|sous|en|lès|les|le|la|de|du|des)[ -]|d[’']|l[’'])*\\p{Lu}[\\p{L}’'-]*)*", ESTLIEU = new RegExp(`^${NOMLIEU}(?:\\s*\\(\\s*${NOMLIEU}\\s*\\)|\\s*,\\s*${NOMLIEU})?$`, 'u');
+    const ESTLIEU = new RegExp(`^${NOMLIEU}(?:\\s*\\(\\s*${NOMLIEU}\\s*\\)|\\s*,\\s*${NOMLIEU})?$`, 'u');
     /** « Né », « Mort » d'une personne citée : « Valombre, 8 décembre 1843 » → {date, place} ; ce qu'on ne sait pas découper reste entier dans text ; « Inconnu », « ? », « vivant en 1840 » → {} */
     function vie(t) {
         t = String(t || '').trim(); if (RIEN.test(t) || /(?<!\p{L})(?:vivante?|en vie|vit encore)(?!\p{L})/iu.test(t)) return {}; const net = s => s.replace(/^[\s,;:.(–—-]+|[\s,;:(–—-]+$/g, '').trim();
@@ -438,5 +451,5 @@
         for (const b of B) { const a = m.get(id(b)); if (!a) { out.neuves.push(b); continue; } seen.add(a); out.paires.push([a, b]); if (val(a) === val(b)) out.pareilles++; else { const d = b.F.map(F => [F, a.F.find(G => G.k === F.k && G.nom === F.nom)]).filter(([F, G]) => fold(F.v) !== fold(G?.v)); out.changees.push({a, b, d, deg: a.deg !== b.deg}); } }
         out.retirees = A.filter(x => !seen.has(x)); return out;
     }
-    return {LAB, TYPES, fold, fromPdf, fromNodes, nodesOfText, nodesOfDoc, search, keys, phrase, cleNom, dates, couple, memeNom, parente, autrePrenom, quiDe, vie, names, refs, cote, typeOf, degre, extract, find, verify, mot, rects, about, compare};
+    return {LAB, TYPES, fold, fromPdf, fromNodes, nodesOfText, nodesOfDoc, search, keys, phrase, cleNom, dates, couple, memeNom, parente, pourQui, autrePrenom, quiDe, vie, names, refs, cote, typeOf, degre, extract, find, verify, mot, rects, about, compare};
 });

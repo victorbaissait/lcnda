@@ -219,7 +219,7 @@ $pdo->prepare('UPDATE custom_block_entries SET data_json=? WHERE id=?')->execute
             await openFiche();
             await p.waitForFunction(s => { const e = document.querySelector(s); return e && /F = 1\/16/.test(e.textContent) && /Sosa 8, 14/.test(e.textContent) && /grand-père/.test(e.textContent) && /Les autres délais/.test(e.textContent); }, card(), {timeout: 20000}).catch(() => {});
             const txt = await p.textContent(card());
-            for (const re of [/🌍 Publication en ligne possible/, /Les autres délais/, /Dossiers médicaux : 120 ans après la naissance \(en 1995\)/, /Implexe : /, /Jean MAZAUD/, /Sosa 8, 14/,
+            for (const re of [/🌍 Publication en ligne possible/, /Les autres délais/, /Dossier médical : 25 ans après le décès \(120 ans après la naissance si on ne connaît pas le décès\) · en 1965/, /Implexe : /, /Jean MAZAUD/, /Sosa 8, 14/,
                 /Coefficient de consanguinité F = 1\/16/, /Marie DURAND/, /Son prénom \(Pierre\) vient probablement de/, /grand-père/, /Codes phonétiques/, /MAZEAUD/, /M830/, /❝/]) assert.ok(re.test(txt), re + ' :: ' + txt.slice(-2500));
             assert.ok(await p.$(`${card()} a[href*="legifrance"]`), 'le texte de loi ↗');
             const ages = await p.$$eval(`${card()} [data-bpp-calc="photoages"] .h-fxh-photos li strong`, l => l.map(x => x.textContent));

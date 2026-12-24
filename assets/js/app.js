@@ -7515,7 +7515,13 @@ ${backupSectionHtml()}
             const same=(a,b)=>{const ka=Object.keys(a),kb=Object.keys(b);return ka.length===kb.length&&ka.every(k=>Object.hasOwn(b,k)&&String(a[k])===String(b[k]));};
             if(v===localStorage.getItem('genealogie-design')||same(values,readDesignSettings()))return;localStorage.setItem('genealogie-design',v);saveIdentityNameVariantsDisplay(values.identity_name_variants_display||'if_filled');applyDesign();if(values.eventDisplayMode){state.eventDisplayMode=values.eventDisplayMode;persistUiState();}if(values.defaultMapLocationMode){state.mapLocationMode=values.defaultMapLocationMode;persistUiState();}},redraw:()=>{const f=$('#design-form');if(f)f.dataset.k2Stale='1';applyDesign();return renderDesignTools();}}); // ↶ Annuler : l'écran d'avant (pas encore redessiné) ne doit pas réécrire ce qu'on vient de remettre
         // ↺ un message qui dit ce qui est remis, avec « ↶ Annuler » (comme les autres « Remettre comme au départ »)
-        $('#reset-design').addEventListener('click',()=>{staleDesignForm();undoLocalChange(i18n('Réglages de l’apparence remis comme au départ'),['genealogie-design'],()=>{localStorage.removeItem('genealogie-design');applyDesign();},()=>{staleDesignForm();applyDesign();if(state.module==='maintenance'&&DESIGN_TABS.includes(state.maintenanceTab))renderDesignTools();});renderDesignTools();});
+        // (la page redessinée garde aussitôt les valeurs de départ, écrites en toutes lettres : c'est à elles que « ↶ Annuler » compare ; comparé au vide, il croyait que tu les avais choisies et ne remettait rien)
+        $('#reset-design').addEventListener('click',()=>{const K='genealogie-design',get=()=>{try{return localStorage.getItem(K);}catch(_){return null;}},before=get();let later=null;
+            const put=(to,from)=>{staleDesignForm();const only=window.LCNDA_UI?.undoOnlyRaw,v=only?only(get(),from,to):to;try{if(v==null)localStorage.removeItem(K);else localStorage.setItem(K,v);}catch(_){}applyDesign();
+                return state.module==='maintenance'&&DESIGN_TABS.includes(state.maintenanceTab)?renderDesignTools():undefined;};
+            staleDesignForm();try{localStorage.removeItem(K);}catch(_){}applyDesign();
+            undoToast(i18n('Réglages de l’apparence remis comme au départ'),{undo:()=>put(before,later),redo:()=>put(later,before)});
+            renderDesignTools().then(()=>{const f=$('#design-form');later=f&&!f.dataset.k2Stale?JSON.stringify(formObject(f)):get();}).catch(e=>toast(e.message,'error'));});
         $('#save-site-defaults')?.addEventListener('click',async()=>{
             const designForm=$('#design-form');
             const extra=designForm?{'genealogie-design':JSON.stringify(formObject(designForm))}:{};

@@ -1,7 +1,7 @@
 /* 🧩 Des trouvailles (app-trouvailles-core.js, heritage-trouvailles.js, heritage-trouvailles-b.js ; maquette
    docs/design/ranger-ce-que-l-ia-a-trouve.html#trouvailles) et la marque « à vérifier » sur la fiche. Traits noirs nets, coins carrés,
    ombre bleue décalée ; couleurs de l'app, donc le thème sombre suit tout seul. Rien ne déborde à 390 px. */
-.trv, .trv-dlg { --trv-ok: #0b6b34; --trv-ko: #b42318; --trv-att: #a24600; --trv-bl: var(--blue-bright, #055dff); --trv-bg: var(--card-bg, var(--white)); --trv-dim: var(--paper); --trv-fine: color-mix(in srgb, var(--ink) 25%, transparent); }
+.trv, .trv-dlg { --trv-ok: #0b6b34; --trv-ko: #b42318; --trv-att: #a24600; --trv-bl: var(--blue); --trv-bg: var(--card-bg, var(--white)); --trv-dim: var(--paper); --trv-fine: color-mix(in srgb, var(--ink) 25%, transparent); }
 html[data-theme="dark"] :is(.trv, .trv-dlg) { --trv-ok: #5fd68c; --trv-ko: #ff9585; --trv-att: #fbab5c; }
 .trv { min-width: 0; max-width: 100%; font-size: 15px; line-height: 1.5; }
 :is(.trv, .trv-dlg) :is(*, *::before, *::after) { box-sizing: border-box; }
@@ -13,7 +13,7 @@ html[data-theme="dark"] :is(.trv, .trv-dlg) { --trv-ok: #5fd68c; --trv-ko: #ff95
 .trv-n { display: inline-block; min-width: 20px; padding: 0 5px; margin-left: 3px; background: var(--ink); color: var(--trv-bg); text-align: center; font-size: 12.5px; }
 .trv-tab[aria-pressed="true"] .trv-n { background: #fff; color: #111; }
 :is(.trv, .trv-dlg) :is(button, a, select, input, textarea, summary, label):focus-visible { outline: 3px solid var(--trv-bl); outline-offset: 2px; }
-.trv-card { background: var(--trv-bg); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--trv-bl); padding: 16px 18px; margin: 0 0 24px; min-width: 0; scroll-margin-top: 12px; }
+.trv-card { background: var(--trv-bg); border: 2px solid var(--ink); box-shadow: var(--shadow); padding: 16px 18px; margin: 0 0 24px; min-width: 0; scroll-margin-top: 12px; }
 .trv-card > h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.2; }
 .trv-card h3 { margin: 14px 0 6px; font-size: 16px; }
 .trv-card > p { max-width: 78ch; margin: 0 0 10px; }
@@ -140,7 +140,7 @@ button.trv-mk:focus-visible { outline: 3px solid var(--blue-bright, #055dff); ou
 .trv-radios { display: grid; gap: 8px; margin: 8px 0 14px; border: 0; padding: 0; min-width: 0; }
 .trv-radios legend { font-weight: 800; padding: 0; margin-bottom: 6px; font-size: 16px; }
 .trv-radios label { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--ink); padding: 9px 11px; cursor: pointer; background: var(--trv-bg); min-width: 0; }
-.trv-radios label:has(input:checked) { border-color: var(--trv-bl); box-shadow: 3px 3px 0 var(--trv-bl); }
+.trv-radios label:has(input:checked) { border-color: var(--trv-bl); box-shadow: var(--shadow-small); }
 .trv-radios input { margin: 3px 0 0; flex: none; width: 18px; height: 18px; }
 .trv-radios label > span { min-width: 0; }
 .trv-cks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 2px 12px; }
@@ -152,7 +152,7 @@ pre.trv-pre { margin: 6px 0; border: 2px solid var(--ink); background: var(--trv
 .trv-on.is-on { color: var(--trv-ok); }
 .trv-dlg p { max-width: 74ch; }
 @media (max-width: 520px) {
-    .trv-card { padding: 12px 12px; box-shadow: 4px 4px 0 var(--trv-bl); }
+    .trv-card { padding: 12px 12px; box-shadow: var(--shadow-small); }
     .trv-row { grid-template-columns: 40px minmax(0, 1fr); }
     .trv-b { padding: 9px 9px; }
     .trv-ev { grid-template-columns: 80px minmax(0, 1fr); }

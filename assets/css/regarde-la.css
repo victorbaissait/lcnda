@@ -66,7 +66,7 @@
 .rla-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── sur la fiche, dans « Où chercher ? » : un acte qui manque ── */
-.rla-gap { border: var(--line); background: var(--white); margin: 0 0 18px; box-shadow: 5px 5px 0 var(--blue-bright); }
+.rla-gap { border: var(--line); background: var(--white); margin: 0 0 18px; box-shadow: var(--shadow); }
 .rla-gap > header { display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: center; justify-content: space-between; background: var(--ink); color: var(--white); padding: 7px 12px; }
 .rla-gap > header h4 { margin: 0; font-size: 17px; line-height: 1.25; color: inherit; }
 .rla-gap > header span { font-size: 13.5px; font-weight: 700; }
@@ -104,7 +104,7 @@
 .rla-adv[open] { padding-bottom: 12px; }
 .rla-puces { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
 .rla-puces label { display: inline-flex; gap: 6px; align-items: center; border: var(--line); padding: 3px 9px; min-height: 38px; font-size: 13.5px; font-weight: 700; cursor: pointer; background: var(--white); }
-.rla-puces label:has(:checked) { background: var(--blue-soft); box-shadow: 3px 3px 0 var(--blue-bright); }
+.rla-puces label:has(:checked) { background: var(--blue-soft); box-shadow: var(--shadow-small); }
 .rla-tot { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 12px 0 6px; }
 .rla-tot b { color: var(--ink); }
 .rla-res, .rla-group > .rla-li, .rla-place .rla-li { border: var(--line); background: var(--white); }
@@ -133,7 +133,7 @@
 .rla-sub { display: grid; gap: 2px; margin: 4px 0 0 16px; }
 .rla-settings .ui-toggle { display: flex; margin: 7px 0; }
 .rla-ra { display: flex; gap: 10px; align-items: flex-start; border: var(--line); padding: 9px 12px; margin: 0 0 7px; cursor: pointer; font-weight: 700; }
-.rla-ra:has(:checked) { background: var(--blue-soft); box-shadow: 3px 3px 0 var(--blue-bright); }
+.rla-ra:has(:checked) { background: var(--blue-soft); box-shadow: var(--shadow-small); }
 .rla-ra input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--blue-bright); }
 .rla-ra small { display: block; font-weight: 400; color: var(--muted); }
 .rla-ranges { display: grid; gap: 10px; margin: 12px 0; }
@@ -152,7 +152,7 @@
 .rla-know { border: var(--line); background: var(--blue-soft); padding: 9px 12px; }
 .rla-som { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 18px; }
 .rla-som .button { margin: 0; }
-.rla-sec { border: var(--line); background: var(--white); box-shadow: 5px 5px 0 var(--blue-bright); padding: 14px 16px; margin: 0 5px 22px 0; scroll-margin-top: 8px; outline: 0; }
+.rla-sec { border: var(--line); background: var(--white); box-shadow: var(--shadow); padding: 14px 16px; margin: 0 5px 22px 0; scroll-margin-top: 8px; outline: 0; }
 .rla-sec:focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 3px; }
 .rla-sec > h3 { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 8px; line-height: 1.25; }
 .rla-sec > h3 small { font-size: 14px; color: var(--muted); }
@@ -189,7 +189,7 @@
 .rla-lett kbd { max-width: 100%; align-self: start; }
 .rla-bigr > div { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); gap: 4px 12px; padding: 7px 0; border-top: var(--line); border-top-width: 1.5px; }
 .rla-bigr > div:first-child { border-top: 0; }
-.rla-vue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; row-gap: 12px; min-height: 170px; border: var(--line); box-shadow: 5px 5px 0 var(--blue-bright); background: var(--white); margin: 0 5px 14px 0; }
+.rla-vue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; row-gap: 12px; min-height: 170px; border: var(--line); box-shadow: var(--shadow); background: var(--white); margin: 0 5px 14px 0; }
 .rla-vue > div { display: grid; grid-row: 1 / 5; grid-template-rows: auto auto auto 1fr; grid-template-rows: subgrid; gap: 12px; padding: 10px 12px; font-size: 14px; } /* les deux pages gardent leurs lignes à la même hauteur */
 .rla-vt { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-height: 28px; }
 .rla-vue > div + div { border-left: var(--line); }

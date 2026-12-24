@@ -33,7 +33,7 @@
     let X = null, ready = null, compte = null, counting = null;
     const mine = m => Object.assign(new Error(m), {clear: 1}); // une phrase à montrer telle quelle
     async function gz(name) {
-        const r = await fetch(`assets/data/${name}.json.gz?v=1`); if (!r.ok) throw mine(T('La liste des inventaires n’est pas là : elle est dans assets/data.'));
+        const r = await fetch(`assets/data/${name}.json.gz?v=1`); if (!r.ok) throw mine(T('La liste des inventaires n’est pas là. Mets l’app à jour, elle reviendra.'));
         const buf = new Uint8Array(await r.arrayBuffer());
         if (buf[0] !== 0x1f || buf[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(buf));
         if (typeof DecompressionStream === 'undefined') throw mine(T('Ce navigateur ne sait pas ouvrir ces fichiers.'));
@@ -116,7 +116,7 @@
     const USUAL = {birth: ['E', 'les registres de l’état civil et des paroisses', 'naissance'], parents: ['E', 'les registres, les notaires et la justice de paix', 'parents'], marriage: ['E', 'les registres de l’état civil et des paroisses', 'mariage'], contract: ['E', 'les notaires', 'notaire'],
         military: ['1 R', 'le recrutement', 'recrutement'], census: ['6 M', 'les listes de recensement', 'recensement'], death: ['E', 'les registres de l’état civil et des paroisses', 'décès'], succession: ['3 Q', 'l’enregistrement', 'succession']};
     const btn = (k, label, o = {}) => `<button type="button" class="button small${o.main ? '' : ' secondary'}" data-rla-b="${k}"${o.v !== undefined ? ` data-rla-v="${esc(o.v)}"` : ''}${o.title ? ` title="${esc(o.title)}"` : ''}${o.label ? ` aria-label="${esc(o.label)}"` : ''}${o.open !== undefined ? ` aria-expanded="${!!o.open}"` : ''}>${label}</button>`;
-    const day = d => { const x = new Date(`${d}T12:00:00`); return Number.isNaN(x.getTime()) ? '' : x.toLocaleDateString(LANG() === 'fr' ? 'fr-FR' : LANG(), {day: 'numeric', month: 'long', year: 'numeric'}); };
+    const day = d => { const x = new Date(`${d}T12:00:00`); return Number.isNaN(x.getTime()) ? '' : window.LCNDA_I18N.fmtDate(x, {day: 'numeric', month: 'long', year: 'numeric'}); };
     const yearsOf = r => (r.want_from && r.want_to && r.want_from !== r.want_to ? T('de {a} à {b}', {a: r.want_from, b: r.want_to}) : r.want_from ? T('vers {y}', {y: r.want_from}) : '');
     const actName = a => T(RL.LABEL[a]?.[1] || '');
     const segState = (lead, st) => `<span class="segmented rla-st" role="group" aria-label="${esc(T('Où en es-tu ?'))}">${STATES.map(([k, i, l]) => `<button type="button" class="${st === k ? 'is-active' : ''}" aria-pressed="${st === k}" data-rla-b="state" data-rla-v="${k}">${i} ${esc(T(l))}</button>`).join('')}</span>`;

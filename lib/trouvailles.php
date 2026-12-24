@@ -94,7 +94,8 @@ function trv_row(mixed $t): array
         'vu' => in_array($t['vu'] ?? '', ['image', 'site', 'livre', 'cite', 'deduit'], true) ? (string) $t['vu'] : '', 'citation' => rgd_long($t['citation'] ?? '', 2000),
         'source' => ['titre' => rgd_str($s['titre'] ?? '', 400), 'auteur' => rgd_str($s['auteur'] ?? '', 300), 'depot' => rgd_str($s['depot'] ?? '', 300), 'cote' => rgd_str($s['cote'] ?? '', 200), 'page' => rgd_str($s['page'] ?? '', 120), 'adresse' => preg_match('#^https?://#i', $url) ? $url : ''],
         'image' => rgd_str($t['image'] ?? '', 200), 'vivant' => !empty($t['vivant']), 'mort' => !empty($t['mort']), 'reste' => rgd_str($t['reste'] ?? '', 1200), 'quoi' => rgd_str($t['quoi'] ?? '', 60)];
-    foreach (['avis', 'par', 'autre', 'sujet'] as $k) { $v = rgd_str($t[$k] ?? '', 400); if ($v !== '') { $out[$k] = $v; } } // ⚖️ comparer deux réponses ; sujet : la personne dont parle la phrase
+    foreach (['avis', 'par', 'autre', 'sujet', 'flou'] as $k) { $v = rgd_str($t[$k] ?? '', 400); if ($v !== '') { $out[$k] = $v; } } // ⚖️ comparer deux réponses ; sujet : la personne dont parle la phrase ; flou : l’autre personne possible
+    foreach (['acte', 'bas'] as $k) { if (!empty($t[$k])) { $out[$k] = true; } } // à redire quand on rouvre l’arrivage : la date de l’acte, la source écrite plus bas
     return $out;
 }
 

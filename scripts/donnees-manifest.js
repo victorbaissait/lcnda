@@ -90,6 +90,7 @@ function rowsOf(j) {
     if (Array.isArray(j)) return j.length;
     if (!j || typeof j !== 'object') return 0;
     if (Array.isArray(j.rows)) return j.rows.length;
+    if (Number.isInteger(j.meta?.n) && j.cols && typeof j.cols === 'object') return j.meta.n; // rangé en colonnes : le fichier dit combien il a de lignes
     let best = 0;
     for (const v of Object.values(j)) { const n = Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0; if (n > best) best = n; }
     return best;

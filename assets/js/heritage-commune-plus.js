@@ -319,7 +319,7 @@
             <div class="maintenance-panel"><h3>${esc(T('Gardé sur l’ordinateur'))}</h3><p>${esc(T('{n} réponses gardées ({k} Ko). Sans Internet, ce sont elles qui s’affichent.', {n: about.cache?.count || 0, k: kb}))}</p>
                 <div class="page-actions"><button type="button" class="button secondary" data-cplus-clear ${about.cache?.count && !kiosk() ? '' : 'disabled'}>${esc(T('🗑 Effacer les réponses gardées'))}</button></div></div>
             <div class="maintenance-panel"><h3>${esc(T('À propos des données'))}</h3><div class="cplus-scroll"><table class="data-table"><thead><tr><th>${esc(T('Source'))}</th><th>${esc(T('Ce qu’elle donne'))}</th><th>${esc(T('Licence'))}</th><th>${esc(T('Mention'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
-                <p class="muted">${esc(T('Ce qui part sur Internet : le nom et la position du lieu ; pour les journaux, le nom de famille et les années (jamais pour une fiche confidentielle). Rien n’est envoyé tant que tu n’ouvres pas le bloc.'))}</p></div></section>`;
+                <p class="muted">${esc(T('Ce qui part sur Internet : le nom et la position du lieu ; pour les journaux, le nom de famille et les années (jamais pour une personne vivante ou une fiche confidentielle). Rien n’est envoyé tant que tu n’ouvres pas la fiche.'))}</p></div></section>`;
     }
     ext.maintenance[TAB[0]] = token => drawSettings(token);
 

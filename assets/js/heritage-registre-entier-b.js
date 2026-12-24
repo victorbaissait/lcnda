@@ -290,7 +290,7 @@
             ${d.retirees.length && !seul ? `<div class="rgt-up"><h4>－ ${esc(pl(d.retirees.length, 'ligne absente du nouveau tableau', 'lignes absentes du nouveau tableau'))}</h4><ul>${L('r', d.retirees, (x, i) => ck('r', i, H('Retirer {nom}', {nom: nomDe({nom: val(x, 'nom'), prenom: val(x, 'prenom'), rang: val(x, 'rang')})}) + (R.fix.has(x.i) || R.fiche.has(x.i) ? `<small class="rgt-vu">${esc(R.fiche.has(x.i) ? T('Reliée à une fiche : elle reste, sauf si tu la coches.') : T('Tu l’avais corrigée : elle reste, sauf si tu la coches.'))}</small>` : '')))}</ul></div>` : ''}
             <div class="rgt-row">${bt('data-rgt="applique"', esc(T('Mettre à jour le recueil')), '')}${bt('data-rgt="laisse"', esc(T('Ne rien changer')), 'secondary')}</div><p class="rgt-avt" id="rgt-maj-t" role="status"></p>`;
     }
-    const jourDe = s => { const d = new Date(String(s).replace(' ', 'T') + 'Z'); return isNaN(d) ? String(s) : d.toLocaleDateString(document.documentElement.lang || 'fr-FR', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}); };
+    const jourDe = s => { const d = new Date(String(s).replace(' ', 'T') + 'Z'); return isNaN(d) ? String(s) : window.LCNDA_I18N.fmtDate(d, {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}); };
     /** comparer : les lignes d'abord, puis celles que j'ai retirées (elles le restent) ; celles que j'ai ajoutées ne sont jamais proposées au retrait */
     function nouveau(list, name, pos, blob) {
         const R = X.R, old = R.sh[R.main], sh = M.sheets(list, R.files), a = sh.find(s => s.main && s.kind === 'lignes'); if (!a) return A().toast(T('Je ne trouve pas de liste de noms dans ce fichier.'), 'error');

@@ -331,7 +331,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         const J = (fn, arg) => page.evaluate(fn, arg);
         const game = () => J(() => window.LCNDA_JEUX_FAMILLE._games()[0]);
         const setup = async key => {
-            await J(() => localStorage.removeItem('lcnda-jeux-famille-v1')); // pas plus de 10 parties gardées : on repart de zéro
+            await J(() => localStorage.removeItem('lcnda-jeux-famille-v1')); // pas plus de 30 parties gardées : on repart de zéro
             if (!await page.$('select[name="variant"]')) { await page.click('[data-jf-new]'); await page.waitForSelector('select[name="variant"]'); }
             await page.selectOption('select[name="variant"]', key); await page.waitForSelector(`.jf-${key} #jf-setup-form`);
         };

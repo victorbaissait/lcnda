@@ -101,7 +101,7 @@
                 return `<button type="button" class="${cls}" data-i="${i}" data-r="${r}" data-c="${cc}" tabindex="${(focus < 0 ? i === 0 : i === focus) ? 0 : -1}" aria-label="${esc(`${lab} (${r + 1}, ${cc + 1})`)}">${txt}</button>`;
             }
             function draw() {
-                const st = s(), avail = Math.max(240, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(24, Math.min(36, Math.floor((avail - 6) / st.c)));
+                const st = s(), avail = Math.max(240, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(24, Math.min(36, Math.floor((avail - 5 - st.c) / st.c))); // 6 px de cadre et 1 px entre les boîtes
                 api.sub([i18n('{r} × {c} boîtes, {m} taches d’humidité', {r: st.r, c: st.c, m: st.m}), i18n((LV.find(x => x[0] === c.level) || LV[0])[1])].join(' · '));
                 const status = st.state === 'won' ? `🏆 ${esc(i18n('Toutes les boîtes sèches sont ouvertes, en {t} !', {t: Pl.fmt(sh.elapsed())}))}` : st.state === 'lost' ? `💧 ${esc(i18n('Une tache d’humidité ! Les archives sont mouillées.'))}` : sh.paused ? `⏸ ${esc(i18n('En pause'))}` : st.state === 'ready' ? esc(i18n('Ouvre une boîte pour commencer : la première est toujours sèche.')) : esc(i18n('{n} étiquettes à poser', {n: D().flagsLeft(st)}));
                 let cells = ''; for (let i = 0; i < st.r * st.c; i++) cells += cellHtml(i, st);

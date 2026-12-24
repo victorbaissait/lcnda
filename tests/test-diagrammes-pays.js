@@ -91,6 +91,14 @@ step('les comtés des États-Unis : 3 231, placés par coordonnées ou par « co
     assert.ok(['Texas : 3', 'Californie : 2', 'New York : 1'].every(x => titles(st.svg).some(t => t.includes(x.split(' : ')[0]) && t.includes(': ' + x.split(' : ')[1]))), titles(st.svg).filter(t => /:\s\d/.test(t)).join(' | '));
     const v = DC.viewOf({ map: 'pays', country: 'US' }); assert.ok(v[0] > -130 && v[2] < -60 && v[3] < 52, 'cadrage : les 48 États contigus');
 });
+step('les comtés : les limites des États par-dessus (à enlever si on veut), l’Alaska et Hawaï chacun dans son cadre, avec leur nom', async () => {
+    const o = { map: 'pays', country: 'US', level: 'cty' }, rows = [{ label: 'Cook, Illinois', s0: 6 }, { label: 'Honolulu, Hawaii', s0: 2 }, { label: 'Anchorage, Alaska', s0: 3 }], c = DC.loaded('us-comtes');
+    const G = DC.islandGroups(o, c), noms = J(G.map(g => g.name)); assert.ok(noms.includes('Alaska') && noms.includes('Hawaï'), noms.join(' | '));
+    const de = n => G.find(g => g.name === n); assert.ok(de('Alaska').zs.length > 20 && J(de('Alaska').zs.map(z => z.parent)).every(x => x === 'US-AK'), 'tous les morceaux de l’Alaska ensemble'); assert.ok(J(de('Hawaï').zs.map(z => z.parent)).every(x => x === 'US-HI'));
+    const avec = await draw('choropleth', o, { rows }), sans = await draw('choropleth', { ...o, parentLines: false }, { rows }), W = 'stroke="#123456"', teinte = await draw('choropleth', { ...o, parentC: '#123456', parentW: 3 }, { rows });
+    assert.ok(avec.svg.length > sans.svg.length, 'une ligne de moins sans les limites'); assert.ok(!avec.svg.includes(W) && teinte.svg.includes(W), 'leur couleur se choisit');
+    assert.ok(titles(avec.svg).some(t => /^Honolulu \(15003\) : 2/.test(t)) && titles(avec.svg).some(t => /^Anchorage[^(]*\(02020\) : 3/.test(t)), titles(avec.svg).filter(t => /:\s\d/.test(t)).join(' | '));
+});
 step('NUTS 3 : l’Europe entière, un pays (Allemagne, Italie), les arrondissements belges', async () => {
     const { svg } = await draw('choropleth', { map: 'eu', level: 'nuts3' }, { rows: [{ label: 'Oberbayern', s0: 4 }, { label: 'DE212', s0: 2 }] }, 600);
     const eu = DC.loaded('eu-nuts3'); assert.ok(eu.zones.length > 1300, `${eu.zones.length} zones`); assert.match(svg, /© EuroGeographics/);

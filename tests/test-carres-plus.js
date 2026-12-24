@@ -160,7 +160,11 @@ echo json_encode(['ok' => 1, 'saint' => $sn]);`], {cwd: root, encoding: 'utf8', 
         await t('🙈 floute les vivants, montre le bandeau, retenu sur cet ordinateur (pas dans les réglages partagés) ; « Montrer »', async () => {
             await closePops();
             await p.evaluate(() => { const b = document.createElement('button'); b.id = 'essai-vivant'; b.dataset.personId = '5'; b.textContent = 'VALOMBRE'; document.body.appendChild(b); const c = document.createElement('button'); c.id = 'essai-mort'; c.dataset.personId = '2'; c.textContent = 'DURAND'; document.body.appendChild(c); });
-            await p.evaluate(() => { const C = window.LCNDA_EXT.carres; C.byId('vivants').go(C.elOf('vivants'), C.elOf('vivants')); }); await p.waitForSelector('#lc-cs-hide-banner', {timeout: 5000}); await sleep(400);
+            // la liste des vivants met 1,5 s à arriver (serveur lent) : dès que le bandeau dit « cachés », le vivant est déjà flou (tous les noms le sont tant qu'on ne sait pas) ; puis les décédés redeviennent nets
+            const lent = async r => { await sleep(1500); await r.continue().catch(() => {}); }; await p.route(/w=vivants/, lent);
+            await p.evaluate(() => { const C = window.LCNDA_EXT.carres; C.byId('vivants').go(C.elOf('vivants'), C.elOf('vivants')); }); await p.waitForSelector('#lc-cs-hide-banner', {timeout: 5000});
+            assert.ok(/blur/.test(await p.$eval('#essai-vivant', e => getComputedStyle(e).filter)), 'le vivant est flou tout de suite, avant la réponse du serveur');
+            await p.waitForFunction(() => !/blur/.test(getComputedStyle(document.querySelector('#essai-mort')).filter), null, {timeout: 12000}); await p.unroute(/w=vivants/, lent); await sleep(400);
             assert.ok(await p.evaluate(() => document.documentElement.classList.contains('lc-cs-hide-living')));
             assert.ok(/blur/.test(await p.$eval('#essai-vivant', e => getComputedStyle(e).filter)), 'le vivant est flou');
             assert.ok(!/blur/.test(await p.$eval('#essai-mort', e => getComputedStyle(e).filter)), 'pas le décédé');

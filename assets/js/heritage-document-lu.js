@@ -12,7 +12,8 @@
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const RO = () => !!ext.rangerTrouve?.RO?.() || document.body.classList.contains('is-kiosk');
-    const api = (a, p = {}) => A().api(a, p), post = body => A().api('dlu_write', {}, {method: 'POST', body});
+    const api = (a, p = {}) => A().api(a, p);
+    const post = body => A().api('dlu_write', {}, {method: 'POST', body});
     const lang = () => document.documentElement.lang || 'fr', nb = n => (Number(n) || 0).toLocaleString(lang()), pl = (n, a, b) => A().plural(n, a, b || a + 's');
     const de = n => (window.LCNDA_I18N?.de ? window.LCNDA_I18N.de(n) : 'de ' + n);
     const court = (s, n = 90) => (s = String(s || '').replace(/\s+/g, ' ').trim()).length > n ? s.slice(0, n - 1).replace(/\s\S*$/, '') + '…' : s;

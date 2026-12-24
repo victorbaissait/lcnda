@@ -86,7 +86,7 @@
 
 /* ── 📰 Mots fléchés ── */
 .jfl-scroll { overflow-x: auto; max-width: 100%; padding: 2px 6px 8px 2px; }
-.jfl-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(30px, 44px)); gap: 0; width: max-content; border: 2px solid #000; background: #000; }
+.jfl-grid { display: grid; box-sizing: border-box; grid-template-columns: repeat(var(--cols), minmax(24px, 1fr)); gap: 0; width: min(100%, calc(var(--cols) * 44px + 4px)); border: 2px solid #000; background: #000; }
 .jfl-c, .jfl-x, .jfl-clue { aspect-ratio: 1; min-width: 0; border: 1px solid #000; }
 .jfl-c { display: grid; place-items: center; background: #fff; color: #111; font: 800 18px/1 system-ui, sans-serif; border-radius: 0; padding: 0; cursor: pointer; }
 .jfl-c.is-word { background: #dbe9fb; }
@@ -102,6 +102,8 @@
 .jfl-clue button i { position: absolute; right: 1px; bottom: 0; font-style: normal; font-size: 8px; color: #2a7de1; }
 .jfl-clue button.is-on { background: #ffe08a; }
 .jfl-extra ol { padding-left: 20px; }
+/* au téléphone, la grille tient dans l'écran : la définition choisie se lit en entier au-dessus */
+@media (max-width: 600px) { .jfl .goose-board-wrap { padding: 8px; border-width: 3px; } .jfl-scroll { padding: 2px 0 6px; } .jfl-c { font-size: 15px; } .jfl-clue button { font-size: 7px; } }
 
 /* ── 🔮 Pense à un ancêtre ── */
 .jdv-think, .jdv-q { display: grid; justify-items: center; gap: 12px; text-align: center; min-width: 0; }
@@ -110,7 +112,7 @@
 .jdv-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .jdv-btns .button { min-width: 110px; }
 .jdv-list { width: min(100%, 520px); text-align: left; }
-.jdv-list ul { max-height: 240px; overflow: auto; columns: 2 180px; overflow-wrap: anywhere; }
+.jdv-list ul { max-height: 240px; overflow: hidden auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 2px 26px; overflow-wrap: anywhere; }
 .jdv-asked { padding-left: 20px; font-size: 13px; overflow-wrap: anywhere; }
 
 /* ── 🎵 La mélodie à répéter ── */

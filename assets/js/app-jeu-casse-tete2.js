@@ -67,7 +67,7 @@
             }
             function draw() {
                 const st = s(), status = E.status(st), done = over(), targets = sel >= 0 ? E.moves(st, sel).map(m => m[2]) : [];
-                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(38, Math.min(62, Math.floor((avail - 10) / 7)));
+                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(38, Math.min(62, Math.floor((avail - 16) / 7)));
                 api.sub(i18n((SB_BOARDS.find(x => x[0] === st.board) || SB_BOARDS[0])[1]));
                 let cells = '';
                 for (let i = 0; i < 49; i++) {
@@ -237,7 +237,7 @@
             function giveHint() { if (over() || !(g.hintsLeft > 0)) return; const sol = E.solve(s()); if (!sol?.length) return; hint = sol[0]; focus = hint; g.hintsLeft--; api.save(); draw(); }
             function draw() {
                 const st = s(), done = over(), lit = st.on.filter(Boolean).length;
-                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(40, Math.min(72, Math.floor((avail - 10) / n)));
+                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(34, Math.min(72, Math.floor((avail - 16 - 6 * n) / n))); // 6 px entre les lampes, 8 de marge et 3 de cadre
                 api.sub([i18n('Grille {n} × {n}', {n}), i18n((LEVELS.find(x => x[0] === c.level) || LEVELS[1])[1]), i18n('minimum : {n} appuis', {n: st.min})].join(' · '));
                 let cells = '';
                 for (let i = 0; i < n * n; i++) { const r = Math.floor(i / n), k = i % n; cells += `<button type="button" class="jin-c ${st.on[i] ? 'is-on' : ''} ${hint === i ? 'is-hint' : ''}" data-i="${i}" data-r="${r}" data-c="${k}" tabindex="${(focus < 0 ? i === 0 : i === focus) ? 0 : -1}" aria-pressed="${!!st.on[i]}" aria-label="${esc(`${st.on[i] ? i18n('Lampe allumée') : i18n('Lampe éteinte')} (${r + 1}, ${k + 1})`)}" ${done ? 'disabled' : ''}><i></i></button>`; }

@@ -192,7 +192,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
 
         /* mode consultation, puis invité du réseau : on lit ; ni ＋ Indice ni lien Panoramax ; aucune requête */
         const roRun = async () => {
-            const k0 = reqs.length, o = { opened: 0, add: 0, tools: [], panoramax: 0, badd: 0, padd: 0 };
+            const k0 = reqs.length, t0 = Date.now(), o = { opened: 0, add: 0, tools: [], panoramax: 0, badd: 0, padd: 0 };
             for (const k of KEYS19) {
                 await p.evaluate(key => window.LCNDA_EXT.enquetePhotoAides.open('g2:' + key, window.LCNDA_EXT.enquetePhoto.current.api()), k);
                 await p.waitForSelector(`${Q} [data-g2="${k}"] .g2-it`, { timeout: 8000 }); o.opened++;
@@ -207,8 +207,10 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             // les fichiers livrés lus sur ce serveur (assets/data) et les tuiles de carte hors ligne de la page derrière ne sont pas des envois
             // la vignette du fond de carte de la page principale (sv-map-bgsel, une tuile, redessinée par l'app elle-même) n'a rien à voir avec les guides
             const bg = r => r.method === 'GET' && /^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/.test(r.url);
-            // les deux lectures que l'app fait d'elle-même, une fois par minute au plus, quel que soit l'écran (le verrou d'ouverture ; les cotes connues) : elles tombent ici quand l'essai dure
-            const own = r => r.method === 'GET' && [base + 'api.php?action=open_lock_status', base + 'api.php?action=enquetes_plus&op=cotes_known'].includes(r.url);
+            // les quatre lectures que l'app fait d'elle-même, une fois par minute au plus, quel que soit l'écran (le verrou d'ouverture ; les cotes connues ; les pastilles 📥 et 🔔 de la barre du haut) :
+            // elles tombent ici quand l'essai dure ; mais pas plus d'une fois par minute (o.trop), sinon c'est qu'un guide les demande
+            const OWN = ['open_lock_status', 'enquetes_plus&op=cotes_known', 'inbox_count', 'fc_count'].map(x => base + 'api.php?action=' + x), own = r => r.method === 'GET' && OWN.includes(r.url);
+            o.trop = OWN.filter(u => reqs.slice(k0).filter(r => own(r) && r.url === u).length > 1 + Math.ceil((Date.now() - t0) / 60000));
             o.reqs = reqs.slice(k0).filter(r => !bg(r) && !own(r) && !(r.method === 'GET' && r.url.startsWith(base) && (/action=offline_tile/.test(r.url) || /\/assets\/data\//.test(r.url)))).map(r => r.method + ' ' + r.url);
             o.ext = reqs.slice(k0).filter(r => !bg(r) && !r.url.startsWith(base)).map(r => r.url);
             o.posts = reqs.slice(k0).filter(r => r.method !== 'GET').map(r => r.method + ' ' + r.url);
@@ -399,7 +401,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 for (const o of [out.kiosk, out.guest]) {
                     assert.equal(o.opened, 19); assert.equal(o.add, 0); assert.equal(o.badd, 0); assert.equal(o.padd, 0); assert.equal(o.panoramax, 0);
                     assert.deepEqual(o.tools.filter(x => ['classe', 'horizon', 'affiches'].includes(x)), []);
-                    assert.deepEqual(o.reqs, []); assert.deepEqual(o.ext, []); assert.deepEqual(o.posts, []);
+                    assert.deepEqual(o.reqs, []); assert.deepEqual(o.trop, []); assert.deepEqual(o.ext, []); assert.deepEqual(o.posts, []);
                 }
             });
             await t('aucune erreur JS', () => assert.deepEqual(out.errs, []));

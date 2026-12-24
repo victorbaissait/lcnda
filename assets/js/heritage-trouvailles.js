@@ -15,10 +15,11 @@
     /** une phrase avec des morceaux en HTML : H('Il y a {n} ici', {n: '<b>3</b>'}) — la phrase est protégée, les morceaux non */
     const H = (s, v = {}) => esc(T(s, Object.fromEntries(Object.keys(v).map(k => [k, `\u0001${k}\u0002`])))).replace(/\u0001(\w+)\u0002/g, (_, k) => v[k]);
     const bold = s => `<b>${esc(T(s))}</b>`, pl = (n, un, des) => A().plural(n, un, des), RO = () => document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST || document.documentElement.classList.contains('base-readonly');
-    const get = (a, q = {}) => A().api(a, q), post = (a, body = {}) => A().api(a, {}, {method: 'POST', body});
+    const get = (a, q = {}) => A().api(a, q);
+    const post = (a, body = {}) => A().api(a, {}, {method: 'POST', body});
     const say = (m, kind = '', o) => A().toast?.(m, kind, o), oops = e => say(e?.message || String(e), 'error');
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-    const day = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); if (!m) return ''; try { return new Date(+m[1], +m[2] - 1, +m[3], 12).toLocaleDateString(document.documentElement.lang || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return iso; } };
+    const day = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); if (!m) return ''; try { return window.LCNDA_I18N.fmtDate(new Date(+m[1], +m[2] - 1, +m[3], 12), {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return iso; } };
     const pc = (a, b) => `<small class="trv-pc">✓ ${esc(T(a))} · ✗ ${esc(T(b))}</small>`;
 
     /* ═════════ les réglages ═════════ */
@@ -389,14 +390,14 @@
             if (d.trvFile !== undefined) { const f = [...t.files]; t.value = ''; if (f.length) files(f); return; }
             if (d.ron !== undefined) { const r = V.L[+d.ron]; r.on = t.checked; t.closest('.trv-row').classList.toggle('is-off', !t.checked); if (need(r, +d.ron)) paintList(); paintSheet(); draft(); return; }
             if (d.rc !== undefined) { const r = V.L[+d.rc]; r.choix = t.value; r.on = true; paintList(); paintSheet(); draft(); return; } if (d.rg !== undefined) { const r = V.L[+d.rg], v = t.value; r.gens = v[0] === 'f' ? {how: 'fiche', id: Number(v.slice(1)), name: r.gens?.name} : {how: v}; r.on = !X.locked(r) && !X.maybeAlive(r); if (sideOf(r)?.role === 'autre') setRow(); else { paintList(); paintSheet(); draft(); } return; }
-            if (d.rx) { const r = V.L[+d.rxi], k = d.rx; delete r.avant; if (k === 'vivant') { r.vivant = t.checked; r.mort = !t.checked; } else if (k === 'dest') { r.dest = t.value; } else if (k === 'type') { r.type = t.value; } else if (k === 'vu') r.vu = t.value; else return; V.pics.length && paintPics(); await compareAll().catch(() => {}); paintFilters(); paintList(); paintSheet(); draft(); return; }
+            if (d.rx) { const r = V.L[+d.rxi], k = d.rx; delete r.avant; delete r.face; if (k === 'vivant') { r.vivant = t.checked; r.mort = !t.checked; } else if (k === 'dest') { r.dest = t.value; } else if (k === 'type') { r.type = t.value; } else if (k === 'vu') r.vu = t.value; else return; V.pics.length && paintPics(); await compareAll().catch(() => {}); paintFilters(); paintList(); paintSheet(); draft(); return; }
             if (d.pw !== undefined) { const p = V.pics[+d.pw]; if (t.value === 'new') { V.L.push({...X.parse('{"trouvailles":[{"type":"image","texte":"x"}]}').rows[0], texte: p.legend || p.name.replace(/\.[^.]+$/, ''), vu: 'image', image: p.name, dest: 'fiche', on: true}); p.rows = [V.L.length - 1]; await compareAll().catch(() => {}); } else if (t.value !== '') p.rows = [Number(t.value)]; paintNew(); draft(); return; }
             if ('trvInv' in d) { V.inv = Number(t.value) || 0; paintCtx(); if (V.inv === -1) $('[data-trv-newinv]')?.focus(); paintSheet(); draft(); }
         });
         root.addEventListener('input', e => {
             const t = e.target, d = t.dataset; if ('trvText' in d) { V.text = t.value; draft(); return; } if ('trvName' in d) { V.name = t.value.trim(); draft(); return; } if ('trvDate' in d) { V.date = t.value || today(); draft(); return; } if ('trvNewinv' in d) { V.newInv = t.value; return; }
             if (d.pl !== undefined) { V.pics[+d.pl].legend = t.value; return; } if (d.pc !== undefined) { V.pics[+d.pc].credit = t.value; return; }
-            if (d.rx && !['type', 'vu', 'dest', 'vivant'].includes(d.rx)) { const r = V.L[+d.rxi], k = d.rx; delete r.avant; if (k.startsWith('source.')) { const f = k.slice(7); r.source[f] = f === 'adresse' ? X.cleanUrl(t.value) || '' : t.value.trim(); } else r[k] = t.value.trim(); if (!r.on && t.value.trim() && r.vu === '' && !r.citation && !r.brut && V.who === 'moi' && !r.dest) r.dest = S.ou; paintSheet(); draft(); }
+            if (d.rx && !['type', 'vu', 'dest', 'vivant'].includes(d.rx)) { const r = V.L[+d.rxi], k = d.rx; delete r.avant; delete r.face; if (k.startsWith('source.')) { const f = k.slice(7); r.source[f] = f === 'adresse' ? X.cleanUrl(t.value) || '' : t.value.trim(); } else r[k] = t.value.trim(); if (!r.on && t.value.trim() && r.vu === '' && !r.citation && !r.brut && V.who === 'moi' && !r.dest) r.dest = S.ou; paintSheet(); draft(); }
         });
     }
     function openPerson(id) { A().state && (A().state.currentPersonId = id); if (A().state?.module === 'personnes') A().selectPerson?.(id); else A().setModule?.('personnes'); }

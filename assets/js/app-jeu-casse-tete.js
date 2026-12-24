@@ -77,7 +77,7 @@
             function draw() {
                 const st = s(), wrong = showWrong ? new Set(E.wrong(st)) : new Set(), done = over();
                 const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), clueW = n >= 15 ? 4 : n >= 10 ? 3.4 : 2.4;
-                const cell = Math.max(18, Math.min(40, Math.floor((avail - 8) / (n + clueW))));
+                const cell = Math.max(18, Math.min(40, Math.floor((avail - 12 - n) / (n + clueW))));
                 api.sub([i18n('Grille {n} × {n}', {n}), i18n(c.kind === 'motif' ? 'Un motif au hasard' : 'Un dessin')].join(' · '));
                 let html = `<div class="jlg-corner"></div>`;
                 for (let k = 0; k < n; k++) html += clueHtml(st.cols[k], E.lineOk(st, 'c', k), 'c', k);

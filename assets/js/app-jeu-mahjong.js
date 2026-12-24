@@ -113,7 +113,7 @@
             function draw() {
                 const st = s(), tiles = st.tiles, maxX = Math.max(...tiles.map(t => t.x)) + 2, maxY = Math.max(...tiles.map(t => t.y)) + 2, zMax = Math.max(...tiles.map(t => t.z));
                 const avail = Math.max(260, Math.min(900, (host.clientWidth || 800) - (window.innerWidth < 900 ? 40 : 360)));
-                const W = Math.max(26, Math.min(60, Math.floor((avail - 8 - zMax * 4) / (maxX / 2)))), H = Math.round(W * 1.3), dz = Math.max(3, Math.round(W / 10));
+                const W = Math.max(window.innerWidth < 900 ? 20 : 26, Math.min(60, Math.floor((avail - 8 - zMax * 4) / (maxX / 2)))), H = Math.round(W * 1.3), dz = Math.max(3, Math.round(W / 10));
                 const free = new Set(M().freeList(tiles, st.alive)), moves = over() ? [] : M().moves(st), fam = tiles.filter(t => g.faces[t.f]?.k !== 'g').length;
                 api.sub([i18n((LAYOUTS.find(x => x[0] === c.layout) || LAYOUTS[0])[1]), kindTitle(c.kind), i18n('{a} tuiles de la famille, {b} dessins', {a: fam, b: tiles.length - fam})].join(' · '));
                 const order = tiles.map((t, i) => i).filter(i => st.alive[i]).sort((a, b) => tiles[a].z - tiles[b].z || tiles[a].y - tiles[b].y || tiles[a].x - tiles[b].x);

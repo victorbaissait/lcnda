@@ -51,6 +51,9 @@
 .jt-pt.is-rect { border-radius: 0; }
 .jt-pt:hover { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1d4ed8; }
 .jt-pt:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+/* une zone aussi grande que le plateau : le trait passe dedans, sinon le cadre le coupe */
+.jt-pt.is-all:hover { box-shadow: inset 0 0 0 4px #1d4ed8; }
+.jt-pt.is-all:focus-visible { outline-offset: -4px; box-shadow: none; }
 .is-dragging .jt-pt { cursor: grabbing; }
 .jt-btns, .jt-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .jt-btns:empty { display: none; }

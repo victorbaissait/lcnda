@@ -90,7 +90,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             let writes = 0; const onReq = r => { if (/action=cx_write/.test(r.url()) && /basket_add/.test(r.postData() || '')) writes++; }; p.on('request', onReq);
             await p.click(ck(10)); await p.click(ck(11)); await p.click(ck(12));
             await p.click('[data-ldc-bk]'); if (await p.$('.ui-actmenu-i')) await p.click('.ui-actmenu-i >> nth=0');
-            await p.waitForFunction(() => document.querySelector('.toast')?.textContent.includes('🧺'), null, {timeout: 10000});
+            await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(x => x.textContent.includes('🧺')), null, {timeout: 10000});
             assert.strictEqual(await basketN(), before + 3); assert.strictEqual(writes, 1, 'une seule écriture');
             const items = (await B.api('cx_basket', {})).items.slice(-3); assert.ok(items.every(it => /Essai choix/.test(JSON.stringify(it))), 'chaque ligne garde sa liste comme source : ' + JSON.stringify(items[0]).slice(0, 300));
             await clickUndo(); assert.strictEqual(await basketN(), before, 'un seul ↶ Annuler pour les 3');

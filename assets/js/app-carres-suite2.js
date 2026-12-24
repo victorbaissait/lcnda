@@ -139,15 +139,17 @@
     // le flou (conseillé) ; l'interrupteur reste sur CET ordinateur (jamais dans la base ni sur le serveur, pas une clé genealogie-*)
     const HIDE_KEY = 'lcnda-carres-vivants-caches';
     const PSEL = '[data-person-id],[data-open-person],[data-h-person],[data-open-p],[data-pid],[data-cs-p],[data-df-person],[data-open-dashboard-person],[data-tc-person]';
-    let living = new Set(), hideOn = !!lsGet(HIDE_KEY, false), mo = null, livingAt = 0;
+    let living = new Set(), hideOn = !!lsGet(HIDE_KEY, false), mo = null, livingAt = 0, livingTry = 0;
     const pidOf = el => Number(el.dataset.personId || el.dataset.openPerson || el.dataset.hPerson || el.dataset.openP || el.dataset.pid || el.dataset.csP || el.dataset.dfPerson || el.dataset.openDashboardPerson || el.dataset.tcPerson) || 0;
+    // tant que la liste des vivants n'est pas arrivée (serveur lent, demande refusée), on ne sait pas qui est vivant : TOUS les noms sont flous, le bandeau « cachés » dit donc vrai tout de suite
     function mark(root = document) {
         if (!hideOn) return;
-        root.querySelectorAll?.(PSEL).forEach(el => { const on = living.has(pidOf(el)); if (el.classList.contains('lc-cs-vivant') !== on) el.classList.toggle('lc-cs-vivant', on); });
+        const all = !livingAt;
+        root.querySelectorAll?.(PSEL).forEach(el => { const on = all || living.has(pidOf(el)); if (el.classList.contains('lc-cs-vivant') !== on) el.classList.toggle('lc-cs-vivant', on); });
         const cp = S().module === 'personnes' ? Number(S().currentPerson?.person?.id) : 0, head = document.querySelector('#workspace .page-header, #workspace .person-header');
-        if (head) head.classList.toggle('lc-cs-vivant', !!cp && living.has(cp));
+        if (head) head.classList.toggle('lc-cs-vivant', !!cp && (all || living.has(cp)));
     }
-    async function loadLiving() { if (Date.now() - livingAt < 300000 && living.size) return; try { const r = await api('carres_suite', {w: 'vivants'}); living = new Set((r.ids || []).map(Number)); livingAt = Date.now(); } catch (_) {} }
+    async function loadLiving() { if (Date.now() - livingAt < 300000 && living.size) return; try { const r = await api('carres_suite', {w: 'vivants'}); living = new Set((r.ids || []).map(Number)); livingAt = Date.now(); livingTry = 0; } catch (_) { if (hideOn && livingTry++ < 5) setTimeout(applyHide, 3000 * livingTry); } }
     function banner() {
         let b = document.getElementById('lc-cs-hide-banner');
         if (!hideOn) { b?.remove(); return; }
@@ -159,8 +161,9 @@
         const el = elOf('vivants'); if (el) { el.classList.toggle('is-on', hideOn); el.setAttribute('aria-pressed', String(hideOn)); }
         banner();
         if (!hideOn) { mo?.disconnect(); mo = null; document.querySelectorAll('.lc-cs-vivant').forEach(x => x.classList.remove('lc-cs-vivant')); return; }
-        await loadLiving(); mark();
+        mark();
         if (!mo) { let t = 0; mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => mark(), 60); }); mo.observe(document.body, {childList: true, subtree: true}); }
+        await loadLiving(); mark();
     }
     function setHide(on, undo = true) {
         hideOn = !!on; lsSet(HIDE_KEY, hideOn); applyHide();

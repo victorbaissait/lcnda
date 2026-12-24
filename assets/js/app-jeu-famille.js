@@ -23,12 +23,14 @@
     const plural = (n, w, p) => (A()?.plural ? A().plural(n, w, p) : `${n} ${n > 1 ? (p || w + 's') : w}`);
     // les parties et les derniers réglages restent dans ce navigateur (« lcnda-… » : pas recopiés dans la base, comme le labyrinthe) ;
     // les 💾 réglages enregistrés suivent la base (« genealogie-… » : sauvegarde complète, autre ordinateur)
-    const GAMES_KEY = 'lcnda-jeux-famille-v1', PREFS_KEY = 'lcnda-jeux-famille-prefs-v1', PRESETS_KEY = 'genealogie-jeux-famille-presets', MAX_GAMES = 10;
+    const GAMES_KEY = 'lcnda-jeux-famille-v1', PREFS_KEY = 'lcnda-jeux-famille-prefs-v1', PRESETS_KEY = 'genealogie-jeux-famille-presets', MAX_GAMES = 30;
     const COLORS = ['#d93636', '#2878c8', '#198754', '#f2c230', '#7c3aed', '#e87818'];
     const ls = {get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { toast(i18n('Plus de place dans ce navigateur pour garder la partie.'), 'error'); return false; } }};
     const DEFS = new Map();
     const games = () => { const v = ls.get(GAMES_KEY, []); return Array.isArray(v) ? v.filter(g => g && typeof g.id === 'string' && DEFS.has(g.kind)).slice(0, MAX_GAMES) : []; };
-    const saveGames = list => ls.set(GAMES_KEY, list.slice(0, MAX_GAMES));
+    // une partie d'un jeu qui n'a pas pu se charger cette fois (fichier absent) reste gardée : elle n'est ni montrée ni effacée
+    const inconnues = () => { const v = ls.get(GAMES_KEY, []); return Array.isArray(v) ? v.filter(g => g && typeof g.id === 'string' && !DEFS.has(g.kind)).slice(0, MAX_GAMES) : []; };
+    const saveGames = list => ls.set(GAMES_KEY, [...list.slice(0, MAX_GAMES), ...inconnues()]);
     const gameById = id => games().find(g => g.id === id) || null;
     // 🗑 une partie supprimée ne revient pas : la partie encore ouverte (patience, échecs…) s'enregistre parfois une dernière fois
     // en se fermant (minuteur, fin d'animation, nettoyage) ; sans cette liste, cet enregistrement la remettait dans la liste

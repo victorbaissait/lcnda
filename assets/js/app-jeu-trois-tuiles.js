@@ -225,8 +225,8 @@
             function draw() {
                 const st = s(), tiles = st.tiles, focusIn = host.contains(document.activeElement) && document.activeElement?.matches('.ttu-t');
                 const maxX = Math.max(...tiles.map(t => t.x)) + 2, maxY = Math.max(...tiles.map(t => t.y)) + 2, zMax = Math.max(...tiles.map(t => t.z));
-                const avail = Math.max(250, Math.min(900, (host.clientWidth || 800) - (window.innerWidth < 900 ? 16 : 340)));
-                const minW = c.big ? 34 : 24, W = Math.max(minW, Math.min(c.big ? 80 : 64, Math.floor((avail - 8 - zMax * 3) / (maxX / 2)))), H = Math.round(W * 1.15), dz = Math.max(2, Math.round(W / 12));
+                const avail = Math.max(250, Math.min(900, (host.clientWidth || 800) - (window.innerWidth < 900 ? 54 : 374))); // le cadre, puis la table et son bord
+                const minW = c.big ? 34 : window.innerWidth < 900 ? 20 : 24, W = Math.max(minW, Math.min(c.big ? 80 : 64, Math.floor((avail - 8 - zMax * 3) / (maxX / 2)))), H = Math.round(W * 1.15), dz = Math.max(2, Math.round(W / 12));
                 const free = new Set(M.freeList(st));
                 if (!free.has(cur)) cur = free.size ? [...free][0] : -1;
                 const o = g.opts || {}, place = o.level ? i18n('Niveau {n}', {n: o.level}) : c.daily ? i18n('Partie du jour') : i18n((DIFFS.find(x => x[0] === c.diff) || DIFFS[1])[1]);

@@ -81,14 +81,14 @@
         return {ok: true, why: 'Personne décédée : sa fiche peut être publiée (arbre en ligne, site, export pour partager). Ses actes de naissance et de mariage de moins de 75 ans restent réservés.'};
     }
     async function communicBody(me) {
-        const AD = ext().archivesDispo, pub = publishRule(me), y = by(me);
+        const AD = ext().archivesDispo, pub = publishRule(me), y = by(me), dy = num(me?.death_year) || num(parseDate(me?.death_date)?.y);
         let items = [];
         if (!ro() && AD?.badgeHtml) { try { items = arr((await A().api('ad_person', {id: num(me.id)})).items).filter(st => ACT[st.tag]); } catch (_) { items = []; } }
         const acts = items.length ? `<ul>${items.map(st => { const yy = num(String(st.date || '').match(/\d{4}/)?.[0]), d = st.tag === 'BIRT' || st.tag === 'MARR' ? 75 : 0;
             const rule = d ? (yy ? T('75 ans : communicable à tous en {y}', {y: String(yy + 75)}) : T('75 ans après l’acte')) : T('communicable à tous tout de suite');
             return `<li><b>${esc(T(ACT[st.tag]))}</b>${st.date ? ` ${esc(st.date)}` : ''}${st.place ? ` — ${esc(st.place)}` : ''} ${AD.badgeHtml(st)} <small class="muted">${esc(rule)}</small></li>`; }).join('')}</ul>`
             : `<p class="muted">${esc(T(ro() ? 'Les pastilles des actes ne sont pas montrées en consultation.' : 'Aucun acte de naissance, baptême, mariage, décès ou sépulture dans la fiche.'))}</p>`;
-        const other = [T('Dossiers médicaux : 120 ans après la naissance') + (y ? ` (${T('en {y}', {y: String(y + 120)})})` : ''), T('Documents de justice qui concernent un mineur : 100 ans après leur date'),
+        const other = [T('Dossier médical : 25 ans après le décès (120 ans après la naissance si on ne connaît pas le décès)') + (dy || y ? ` · ${T('en {y}', {y: String(dy ? dy + 25 : y + 120)})}` : ''), T('Documents de justice qui concernent un mineur : 100 ans après leur date'),
             T('Actes notariés, recensements : 75 ans'), T('Documents militaires, vie privée : 50 ans'), T('Actes de décès : tout de suite')];
         return `<div class="h-fxh"><p><span class="h-fxh-pill${pub.ok ? ' is-ok' : ''}">${esc(pub.ok ? T('🌍 Publication en ligne possible') : T('🔒 Pas de publication en ligne'))}</span> <small>${esc(T(pub.why))}</small></p>
             <p><strong>${esc(T('Ses actes aux archives'))}</strong></p>${acts}

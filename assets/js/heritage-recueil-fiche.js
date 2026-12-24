@@ -50,7 +50,7 @@
         if (c.state === 'authorization') return `<p class="rf-comm is-lock">🔐 <b>${esc(T('Sur autorisation'))}</b></p>`;
         return `<p class="rf-comm">❔ <b>${esc(T('À vérifier'))}</b> — ${esc(T('écris les années du recueil (ou fais son sommaire) pour que l’app calcule'))}</p>`;
     }
-    const LAW = 'Règle (Code du patrimoine, L213-2) : tout de suite dans le cas général et pour les actes de décès ; 50 ans (vie privée, documents militaires) ; 75 ans (naissances, mariages, notaires, recensements) ; 100 ans si des mineurs sont concernés ; 120 ans après la naissance pour les dossiers médicaux. L’app propose, tu corriges : le service d’archives a le dernier mot.';
+    const LAW = 'Règle (Code du patrimoine, L213-2) : tout de suite dans le cas général et pour les actes de décès ; 50 ans (vie privée, documents militaires) ; 75 ans (naissances, mariages, notaires, recensements) ; 100 ans si des mineurs sont concernés ; 25 ans après le décès pour les dossiers médicaux (120 ans après la naissance si le décès n’est pas connu). L’app propose, tu corriges : le service d’archives a le dernier mot.';
 
     /* ─── la fenêtre du recueil ─── */
     function fields(r) {
