@@ -9076,6 +9076,7 @@ html[data-theme="dark"].lc-frame .avb-tablewrap, html[data-theme="dark"] .avb-ta
 :root.lc-frame .rla, :root .rla:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .rla-lieu, :root .rla-lieu:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
 :root.lc-frame .rla-li > .rla-lieu:first-child, :root .rla-li > .rla-lieu:first-child:is([data-lc-lines], [data-lc-lines] *) {border-top:0}
+:root.lc-frame .rla:has(> .rla-li > .is-empty:only-child), :root .rla:has(> .rla-li > .is-empty:only-child):is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .rla-mot, :root .rla-mot:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .rla-lieu.is-first .rla-mot, :root .rla-lieu.is-first .rla-mot:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--rla-tag, #055dff)}
 :root.lc-frame .rla-cote, :root .rla-cote:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}

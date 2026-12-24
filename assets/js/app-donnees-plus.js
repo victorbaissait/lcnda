@@ -675,7 +675,9 @@
         const go = () => { stop(); if (host.isConnected) idle(fn); };
         evs.forEach(e => window.addEventListener(e, again, {capture: true, passive: true})); again();
     }
-    function pastilleHtml(v) { return `<button type="button" class="dp-pastille" data-dp-pastille>📊 ${esc(v.n > 1 ? T('{n} données la concernent', {n: nf(v.n)}) : T('1 donnée la concerne'))}</button>`; }
+    /** au téléphone, à côté de « Fiche familiale », seul le nombre reste écrit (donnees-plus.css) : la pastille tient sur la ligne, la fiche ne se décale pas */
+    function pastilleHtml(v, txt = v.n > 1 ? T('{n} données la concernent', {n: nf(v.n)}) : T('1 donnée la concerne')) { return `<button type="button" class="dp-pastille" data-dp-pastille aria-label="${esc(txt)}">📊 <span class="dp-p1">${esc(txt)}</span><span class="dp-p2" aria-hidden="true">${esc(nf(v.n))}</span></button>`; }
+    const PILL = new Map(); // personne → sa dernière pastille : une fiche redessinée (après un enregistrement) la montre tout de suite
     function afterPerson(detail) {
         if (!on(5) || !opt('pPerson')) return;
         const P = detail?.person; if (!P || Number(P.is_private) === 1 || (P.living_status === 'living' && kiosk())) return;
@@ -683,13 +685,14 @@
         // à côté de « Fiche familiale » et « ＋ Famille » quand la barre existe (une seule ligne de boutons), sinon sous le haut de la fiche
         const bar = document.querySelector('#workspace .person-page .pa-family-bar');
         const host = document.createElement(bar ? 'span' : 'p'); host.className = 'dp-past-wrap'; host.hidden = true; if (bar) bar.append(host); else hero.after(host);
+        const id = Number(P.id), min = Number(opt('pMin')) || 5, show = () => { const v = PILL.get(id)?.v, ok = !!v && v.n >= min; host.innerHTML = ok ? pastilleHtml(v) : ''; host.hidden = !ok; };
+        host.addEventListener('click', e => { const x = PILL.get(id); if (x && e.target.closest('[data-dp-pastille]')) focus({kind: 'person', id: x.p.id, name: x.p.name, b: x.p.b, d: x.p.d, end: x.p.end, places: x.p.places, by: x.v.by, n: x.v.n}); });
+        show();
         calm(host, async () => {
             let p; try { p = await personInfo(P.id); } catch (_) { return; }
-            if (!p.places.length || !p.b) return;
-            const v = await countFor(`p${p.id}`, {places: p.places, from: p.b, to: p.end});
-            if (!host.isConnected || v.n < (Number(opt('pMin')) || 5)) return;
-            host.innerHTML = pastilleHtml(v); host.hidden = false;
-            host.querySelector('[data-dp-pastille]').addEventListener('click', () => focus({kind: 'person', id: p.id, name: p.name, b: p.b, d: p.d, end: p.end, places: p.places, by: v.by, n: v.n}));
+            const v = p.places.length && p.b ? await countFor(`p${p.id}`, {places: p.places, from: p.b, to: p.end}) : null, old = PILL.get(id)?.v;
+            if (v) PILL.set(id, {p, v}); else PILL.delete(id);
+            if (host.isConnected && (host.hidden || !v || v.n !== old?.n)) show();
         });
     }
     (ext.afterPerson = ext.afterPerson || []).push(d => { try { afterPerson(d); } catch (e) { console.error(e); } });
@@ -706,7 +709,7 @@
             if (lat == null) return;
             const v = await countFor(`l${lat.toFixed(3)},${lon.toFixed(3)}`, {places: [{lat, lon}]});
             if (!host.isConnected || v.n < (Number(opt('pMin')) || 5)) return;
-            host.innerHTML = pastilleHtml(v).replace(T('{n} données la concernent', {n: nf(v.n)}), T('{n} données autour', {n: nf(v.n)})); host.hidden = false;
+            host.innerHTML = pastilleHtml(v, T('{n} données autour', {n: nf(v.n)})); host.hidden = false;
             host.querySelector('[data-dp-pastille]').addEventListener('click', () => focus({kind: 'place', name, places: [{lat, lon, name}], by: v.by, n: v.n}));
         });
     }

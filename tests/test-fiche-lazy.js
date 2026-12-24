@@ -18,13 +18,14 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
     const B = await start();
     const p = B.page;
     const openCounting = async (off) => {
-        let n = 0; const on = r => { if (/api\.php/.test(r.url()) && !/save_settings/.test(r.url())) n++; };
+        let n = 0, last = Date.now(); const on = r => { if (/api\.php/.test(r.url()) && !/save_settings/.test(r.url())) { n++; last = Date.now(); } };
         await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 0; A.setModule('dashboard'); }); await sleep(500);
         await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_SHEET_LAZY); await sleep(2500); // une page neuve : rien de gardé en mémoire d'une ouverture à l'autre
         await p.evaluate(o => { window.LCNDA_SHEET_LAZY_OFF = o; }, off);
         p.on('request', on);
         await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
         await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(6000);
+        for (let i = 0; i < 100 && Date.now() - last < 3000; i++) await sleep(300); // (ordinateur chargé : on compte jusqu'à ce que plus rien ne parte)
         p.off('request', on); return n;
     };
     try {

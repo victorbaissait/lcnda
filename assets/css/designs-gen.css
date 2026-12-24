@@ -17644,6 +17644,9 @@
 :root .rla:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .rla-lieu{gap:calc(7px * var(--lc-sp))}
 :root[data-lc-density] .rla-lieu{padding:calc(12px * var(--lc-sp)) calc(13px * var(--lc-sp))}
+:root[data-lc-density] .rla-lieu.is-empty{gap:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .rla-lieu.is-empty{padding:calc(2px * var(--lc-sp)) 0}
+:root[data-lc-density] .rla-gap .rla-lieu.is-empty{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root .rla-mot:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .rla-mot{padding:0 calc(8px * var(--lc-sp))}
 :root[data-lc-density] .rla-cd{gap:calc(5px * var(--lc-sp)) calc(12px * var(--lc-sp))}
