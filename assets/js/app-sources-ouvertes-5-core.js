@@ -406,7 +406,7 @@
                 if (f.job) add('OCCU', '', '', clean(f.job));
                 out.voyage = {departure_port: '', destination: clean(f.marriage_place) || 'Québec (Nouvelle-France)', arrival_date: clean(f.arrival), departure_date: '',
                     reason: 'Établissement en Nouvelle-France', passenger_list_ref: f.numero ? i18n('Fichier Origine, fiche n° {nm}', {nm: clean(f.numero)}) : 'Fichier Origine',
-                    notes: [f.marriage_date && `Mariage au Canada : ${clean(f.marriage_date)}${f.marriage_place ? ' à ' + clean(f.marriage_place) : ''}${f.spouse ? ' avec ' + clean(f.spouse) : ''}`, f.ref && i18n('Références : {nm}', {nm: clean(f.ref)})].filter(Boolean).join('\n'), checked: true};
+                    notes: [f.marriage_date && i18n(f.marriage_place ? (f.spouse ? 'Mariage au Canada : {date} à {lieu} avec {nom}' : 'Mariage au Canada : {date} à {lieu}') : f.spouse ? 'Mariage au Canada : {date} avec {nom}' : 'Mariage au Canada : {date}', {date: clean(f.marriage_date), lieu: clean(f.marriage_place), nom: clean(f.spouse)}), f.ref && i18n('Références : {nm}', {nm: clean(f.ref)})].filter(Boolean).join('\n'), checked: true};
                 if (f.death_date || f.death_place) add('DEAT', f.death_date, f.death_place, '');
                 break;
             case 'passager': {
@@ -441,7 +441,7 @@
             }
             case 'biographie':
                 add('BIRT', f.birth_date, f.birth_place, ''); add('DEAT', f.death_date, f.death_place, '');
-                if (f.text) out.note = {title: `Notice du Maitron${f.name ? ' — ' + clean(f.name) : ''}`, text: String(f.text).slice(0, 20000) + (f.author ? `\n\nNotice ${deNom(clean(f.author))}.` : ''), checked: true};
+                if (f.text) out.note = {title: `Notice du Maitron${f.name ? ' — ' + clean(f.name) : ''}`, text: String(f.text).slice(0, 20000) + (f.author ? `\n\n${i18n('Notice de {auteur}.', {auteur: clean(f.author)})}` : ''), checked: true};
                 break;
             case 'fonds':
                 if (f.description || f.title) out.note = {title: `Fonds d’archives : ${clean(f.title) || 'sans titre'}`, text: [f.title && i18n('Titre : {nm}', {nm: clean(f.title)}), f.repository && i18n('Conservé à : {nm}', {nm: clean(f.repository)}), f.cote && i18n('Cote : {nm}', {nm: clean(f.cote)}), f.dates && i18n('Dates : {nm}', {nm: clean(f.dates)}), f.description && String(f.description).slice(0, 4000)].filter(Boolean).join('\n'), checked: false};

@@ -30,6 +30,9 @@ function pfd_ensure(PDO $pdo): void
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS person_folder_items (folder_id INTEGER NOT NULL REFERENCES person_folders(id) ON DELETE CASCADE, person_id INTEGER NOT NULL REFERENCES persons(id) ON DELETE CASCADE,
         note TEXT NOT NULL DEFAULT '', origin_json TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0, added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(folder_id, person_id))");
+    // 🧺 le panier créé avec le dossier, et s'il reçoit aussi les personnes rangées plus tard (colonnes ajoutées après coup)
+    $has = array_column($pdo->query('PRAGMA table_info(person_folders)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    foreach (['basket_id' => 'INTEGER NOT NULL DEFAULT 0', 'basket_follow' => 'INTEGER NOT NULL DEFAULT 0'] as $c => $def) { if (!in_array($c, $has, true)) { $pdo->exec("ALTER TABLE person_folders ADD COLUMN {$c} {$def}"); } }
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_person_folder_items_person ON person_folder_items(person_id)');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_person_folders_parent ON person_folders(parent_id)');
 }
@@ -61,13 +64,14 @@ function pfd_folders(PDO $pdo): array
 {
     if (!pfd_ready($pdo)) { return []; }
     $out = [];
-    foreach ($pdo->query('SELECT id, parent_id, name, color, note, is_private, position FROM person_folders ORDER BY position, name COLLATE NOCASE, id')->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        $out[(int) $r['id']] = ['id' => (int) $r['id'], 'parent' => (int) ($r['parent_id'] ?? 0), 'name' => (string) $r['name'], 'color' => (string) $r['color'], 'note' => (string) $r['note'], 'private' => (int) $r['is_private'], 'position' => (int) $r['position']];
+    foreach ($pdo->query('SELECT * FROM person_folders ORDER BY position, name COLLATE NOCASE, id')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $out[(int) $r['id']] = ['id' => (int) $r['id'], 'parent' => (int) ($r['parent_id'] ?? 0), 'name' => (string) $r['name'], 'color' => (string) $r['color'], 'note' => (string) $r['note'], 'private' => (int) $r['is_private'], 'position' => (int) $r['position'],
+            'basket' => (int) ($r['basket_id'] ?? 0), 'follow' => (int) ($r['basket_follow'] ?? 0)];
     }
     foreach ($out as $id => $f) { if ($f['parent'] && !isset($out[$f['parent']])) { $out[$id]['parent'] = 0; } }
     if (pfd_guest()) {
         do { $n = count($out); foreach ($out as $id => $f) { if ($f['private'] || ($f['parent'] && !isset($out[$f['parent']]))) { unset($out[$id]); } } } while (count($out) !== $n);
-        foreach ($out as &$f) { $f['note'] = ''; } unset($f);
+        foreach ($out as &$f) { $f['note'] = ''; $f['basket'] = $f['follow'] = 0; } unset($f);
     }
     return $out;
 }
@@ -130,7 +134,9 @@ function pfd_tree(PDO $pdo, bool $members = false): array
         $deep[$id] = count($s); return $s;
     };
     $all = []; foreach ($kids[0] ?? [] as $id) { $all += $sum($id, 1); }
-    return ['folders' => array_values(array_map(static fn(array $f) => $f + ['n' => count($in[$f['id']] ?? []), 'total' => $deep[$f['id']] ?? 0], $folders)), 'people' => count($all)]
+    $tags = pfd_guest() || !function_exists('labels_for_entities') || !db_table_exists($pdo, 'label_links') ? [] : labels_for_entities($pdo, 'person_folder', array_keys($folders)); // 🏷️ (pas pour un invité)
+    foreach (pfd_baskets_gone($pdo, $folders) as $id) { $folders[$id]['basket'] = $folders[$id]['follow'] = 0; }
+    return ['folders' => array_values(array_map(static fn(array $f) => $f + ['n' => count($in[$f['id']] ?? []), 'total' => $deep[$f['id']] ?? 0, 'labels' => array_map(static fn($l) => ['id' => (int) $l['id'], 'name' => (string) $l['name'], 'color' => (string) $l['color']], $tags[$f['id']] ?? [])], $folders)), 'people' => count($all)]
         + ($members ? ['members' => (object) pfd_members($in)] : []);
 }
 /** [personne => [ses dossiers]] (la petite marque 📁 à côté des noms rangés) */
@@ -237,6 +243,10 @@ function pfd_add(PDO $pdo, int $folder, array $personIds, string $note = '', arr
     $ins = $pdo->prepare('INSERT OR IGNORE INTO person_folder_items(folder_id, person_id, note, origin_json, position) VALUES(?,?,?,?,?)');
     $added = []; $already = []; $note = pfd_clean($note, 2000); $json = $o ? (string) json_encode($o, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : '';
     foreach ($ids as $id) { $ins->execute([$folder, $id, $note, $json, ++$pos]); if ($ins->rowCount()) { $added[] = $id; } else { $already[] = $id; } }
+    if ($added) { // 🧺 le panier de ce dossier, et celui d'un dossier au-dessus, les reçoivent aussi (si on l'a demandé)
+        $all = pfd_folders($pdo); $gone = pfd_baskets_gone($pdo, $all); $seen = [];
+        for ($f = $folder; $f && isset($all[$f]) && !isset($seen[$f]); $f = $all[$f]['parent']) { $seen[$f] = 1; if ($all[$f]['follow'] && $all[$f]['basket'] && !in_array($f, $gone, true)) { $x = pfd_basket_put($pdo, $all[$f]['basket'], $f, $added); if ($x) { pfd_basket_steps(['op' => 'basket_out', 'items' => $x]); } } }
+    }
     return ['added' => $added, 'already' => $already];
 }
 
@@ -292,6 +302,62 @@ function pfd_row(PDO $pdo, int $id): array
     return $r;
 }
 
+/* ═════════ 🏷️ Les étiquettes d'un dossier, 🧺 son panier ═════════ */
+
+/** les étiquettes d'un dossier, exactement celles-là ; rend celles d'avant (« ↶ Annuler ») */
+function pfd_labels_set(PDO $pdo, int $folder, mixed $ids): array
+{
+    $old = db_table_exists($pdo, 'label_links') ? array_map('intval', $pdo->query("SELECT label_id FROM label_links WHERE entity_type='person_folder' AND entity_id={$folder} ORDER BY label_id")->fetchAll(PDO::FETCH_COLUMN)) : [];
+    $want = array_values(array_unique(array_filter(array_map('intval', array_slice(is_array($ids) ? $ids : [], 0, 50))))); sort($want); if ($want === $old) { return $old; }
+    $pdo->exec("DELETE FROM label_links WHERE entity_type='person_folder' AND entity_id={$folder}");
+    $ins = $pdo->prepare("INSERT OR IGNORE INTO label_links(label_id, entity_type, entity_id) SELECT id, 'person_folder', CAST(? AS INTEGER) FROM labels WHERE id=CAST(? AS INTEGER)");
+    foreach ($want as $l) { $ins->execute([$folder, $l]); }
+    return $old;
+}
+
+/** les dossiers dont le panier a été supprimé depuis */
+function pfd_baskets_gone(PDO $pdo, array $folders): array
+{
+    $b = array_filter(array_map(static fn($f) => (int) ($f['basket'] ?? 0), $folders)); if (!$b) { return []; }
+    $live = db_table_exists($pdo, 'cx_baskets') ? array_flip(array_map('intval', $pdo->query('SELECT id FROM cx_baskets WHERE id IN (' . implode(',', $b) . ')')->fetchAll(PDO::FETCH_COLUMN))) : [];
+    return array_keys(array_filter($b, static fn($x) => !isset($live[$x])));
+}
+
+/** ce que les paniers ont reçu pendant ce geste : à ressortir avec « ↶ Annuler » */
+function pfd_basket_steps(array $add = [], bool $take = false): array
+{
+    static $steps = [];
+    if ($add) { $steps[] = $add; }
+    if (!$take) { return []; }
+    $r = $steps; $steps = []; return $r;
+}
+
+/** des personnes dans le panier d'un dossier (jamais deux fois la même) ; rend les numéros des éléments ajoutés */
+function pfd_basket_put(PDO $pdo, int $basket, int $folder, array $personIds): array
+{
+    require_once __DIR__ . '/connexions.php'; if (!$personIds || !$basket) { return []; }
+    $in = array_flip(array_map('intval', $pdo->query("SELECT ref_id FROM cx_basket_items WHERE basket_id={$basket} AND kind='person'")->fetchAll(PDO::FETCH_COLUMN)));
+    $ids = array_values(array_filter(array_map('intval', $personIds), static fn($p) => $p > 0 && !isset($in[$p]))); $made = [];
+    $label = '📁 ' . implode(' › ', pfd_path(pfd_folders($pdo), $folder));
+    foreach (array_chunk($ids, 400) as $part) {
+        $name = []; foreach ($pdo->query("SELECT id, TRIM(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')) AS n FROM persons WHERE id IN (" . implode(',', $part) . ')')->fetchAll(PDO::FETCH_ASSOC) as $r) { $name[(int) $r['id']] = (string) $r['n']; }
+        $items = []; foreach ($part as $p) { if (isset($name[$p])) { $items[] = ['kind' => 'person', 'ref_id' => $p, 'title' => $name[$p] !== '' ? $name[$p] : i18n_t('Sans nom'), 'origin' => ['kind' => 'person_folder', 'id' => $folder, 'label' => $label]]; } }
+        if ($items) { $made = [...$made, ...cx_basket_add($pdo, ['basket_id' => $basket, 'items' => $items])['ids']]; }
+    }
+    return $made;
+}
+
+/** créer le panier d'un dossier, avec toutes ses personnes (sous-dossiers compris) */
+function pfd_basket_make(PDO $pdo, int $id, bool $follow): int
+{
+    require_once __DIR__ . '/connexions.php'; cx_schema($pdo); cx_default_basket($pdo); $r = pfd_row($pdo, $id); // (« Mon panier » d'abord : il en reste toujours un)
+    $pdo->prepare('INSERT INTO cx_baskets(name, icon, color, note) VALUES(?,?,?,?)')->execute([(string) $r['name'], '📁', (string) $r['color'], i18n_t('Le panier du dossier de personnes « {n} »', ['n' => (string) $r['name']])]);
+    $basket = (int) $pdo->lastInsertId();
+    $pdo->prepare('UPDATE person_folders SET basket_id=CAST(? AS INTEGER), basket_follow=CAST(? AS INTEGER) WHERE id=CAST(? AS INTEGER)')->execute([$basket, $follow ? 1 : 0, $id]);
+    pfd_basket_put($pdo, $basket, $id, array_keys(pfd_person_ids($pdo, $id)));
+    return $basket;
+}
+
 /** supprimer un dossier. $deep : avec tous ses sous-dossiers ; sinon ce qu'il contient remonte d'un niveau. Les personnes, elles, restent dans la base. */
 function pfd_delete(PDO $pdo, int $id, bool $deep): array
 {
@@ -300,6 +366,8 @@ function pfd_delete(PDO $pdo, int $id, bool $deep): array
     $rows = $pdo->query("SELECT * FROM person_folders WHERE id IN ({$in})")->fetchAll(PDO::FETCH_ASSOC);
     usort($rows, static fn($a, $b) => array_search((int) $a['id'], $ids, true) <=> array_search((int) $b['id'], $ids, true)); // le dossier d'abord, puis ses sous-dossiers
     $items = $pdo->query("SELECT * FROM person_folder_items WHERE folder_id IN ({$in})")->fetchAll(PDO::FETCH_ASSOC);
+    $tags = db_table_exists($pdo, 'label_links') ? $pdo->query("SELECT entity_id, label_id FROM label_links WHERE entity_type='person_folder' AND entity_id IN ({$in})")->fetchAll(PDO::FETCH_ASSOC) : [];
+    if ($tags) { $pdo->exec("DELETE FROM label_links WHERE entity_type='person_folder' AND entity_id IN ({$in})"); }
     $kids = []; $up = [];
     if (!$deep) {
         $kids = array_map('intval', $pdo->query("SELECT id FROM person_folders WHERE parent_id={$id} ORDER BY position, id")->fetchAll(PDO::FETCH_COLUMN));
@@ -310,7 +378,7 @@ function pfd_delete(PDO $pdo, int $id, bool $deep): array
             pfd_put($pdo, array_map(static fn($r) => ['folder_id' => $parent] + $r, $new)); $up = array_map(static fn($r) => (int) $r['person_id'], $new);
         }
     }
-    log_change($pdo, 'person_folder', $id, 'delete', i18n_t('Dossier de personnes supprimé : {n}', ['n' => $row['name']]), ['_pfd' => 1, 'folders' => $rows, 'items' => $items, 'kids' => $kids, 'parent' => $parent, 'up' => $up, 'deep' => $deep ? 1 : 0], null);
+    log_change($pdo, 'person_folder', $id, 'delete', i18n_t('Dossier de personnes supprimé : {n}', ['n' => $row['name']]), ['_pfd' => 1, 'folders' => $rows, 'items' => $items, 'kids' => $kids, 'parent' => $parent, 'up' => $up, 'deep' => $deep ? 1 : 0, 'tags' => $tags], null);
     $log = (int) $pdo->lastInsertId();
     $pdo->exec("DELETE FROM person_folder_items WHERE folder_id IN ({$in})");
     foreach (array_reverse($ids) as $x) { $pdo->exec('DELETE FROM person_folders WHERE id=' . (int) $x); }
@@ -327,6 +395,8 @@ function pfd_restore(PDO $pdo, int $log): array
     $has = $pdo->prepare('SELECT 1 FROM person_folders WHERE id=?');
     $ins = $pdo->prepare('INSERT OR IGNORE INTO person_folders(id, parent_id, name, color, note, is_private, position, created_at) VALUES(?,?,?,?,?,?,?,?)');
     foreach ($b['folders'] as $f) { $p = (int) ($f['parent_id'] ?? 0); if ($p) { $has->execute([$p]); if (!$has->fetchColumn()) { $p = 0; } $has->closeCursor(); } $ins->execute([(int) $f['id'], $p ?: null, (string) $f['name'], (string) $f['color'], (string) $f['note'], (int) $f['is_private'], (int) $f['position'], (string) $f['created_at']]); }
+    $bk = $pdo->prepare('UPDATE person_folders SET basket_id=CAST(? AS INTEGER), basket_follow=CAST(? AS INTEGER) WHERE id=CAST(? AS INTEGER)'); foreach ($b['folders'] as $f) { if (!empty($f['basket_id'])) { $bk->execute([(int) $f['basket_id'], (int) ($f['basket_follow'] ?? 0), (int) $f['id']]); } }
+    $tags = []; foreach ($b['tags'] ?? [] as $t) { $tags[(int) $t['entity_id']][] = (int) $t['label_id']; } foreach ($tags as $f => $l) { pfd_labels_set($pdo, $f, $l); }
     $n = pfd_put($pdo, $b['items'] ?? []);
     foreach ($b['kids'] ?? [] as $k) { $pdo->exec("UPDATE person_folders SET parent_id={$id} WHERE id=" . (int) $k . ' AND COALESCE(parent_id,0)=' . (int) $b['parent']); }
     if (!empty($b['up']) && !empty($b['parent'])) { pfd_take($pdo, (int) $b['parent'], $b['up']); }
@@ -346,7 +416,9 @@ function pfd_write(PDO $pdo, array $d): array
             $pdo->prepare('INSERT INTO person_folders(parent_id, name, color, note, is_private, position) VALUES(?,?,?,?,?,?)')->execute([$parent ?: null, $name, pfd_color($d['color'] ?? ''), pfd_clean($d['note'] ?? '', 4000), empty($d['private']) ? 0 : 1, $pos]);
             $id = (int) $pdo->lastInsertId(); log_change($pdo, 'person_folder', $id, 'create', i18n_t('Dossier de personnes créé : {n}', ['n' => $name]), null, ['name' => $name]);
             if (!empty($d['persons'])) { $out += pfd_add($pdo, $id, (array) $d['persons'], pfd_clean($d['item_note'] ?? '', 2000), is_array($d['origin'] ?? null) ? $d['origin'] : []); }
-            $undo[] = ['op' => 'delete', 'id' => $id, 'deep' => 1];
+            if (!empty($d['labels'])) { pfd_labels_set($pdo, $id, $d['labels']); }
+            if (!empty($d['basket'])) { $out['basket'] = pfd_basket_make($pdo, $id, !empty($d['basket_follow'])); $undo[] = ['op' => 'basket_drop', 'basket' => $out['basket']]; }
+            array_unshift($undo, ['op' => 'delete', 'id' => $id, 'deep' => 1]);
             break;
         case 'edit':
             $r = pfd_row($pdo, $id); $set = []; $old = ['op' => 'edit', 'id' => $id];
@@ -354,8 +426,22 @@ function pfd_write(PDO $pdo, array $d): array
             if (array_key_exists('color', $d)) { $set['color'] = pfd_color($d['color']); $old['color'] = $r['color']; }
             if (array_key_exists('note', $d)) { $set['note'] = pfd_clean($d['note'], 4000); $old['note'] = $r['note']; }
             if (array_key_exists('private', $d)) { $set['is_private'] = empty($d['private']) ? 0 : 1; $old['private'] = (int) $r['is_private']; }
+            if (array_key_exists('basket_id', $d)) { $set['basket_id'] = safe_int($d['basket_id']); $old['basket_id'] = (int) $r['basket_id']; } // (« ↶ Annuler »)
+            if (array_key_exists('basket_follow', $d)) { $set['basket_follow'] = empty($d['basket_follow']) ? 0 : 1; $old['basket_follow'] = (int) $r['basket_follow']; }
+            if (array_key_exists('labels', $d)) { $old['labels'] = pfd_labels_set($pdo, $id, $d['labels']); }
             if ($set) { $pdo->prepare('UPDATE person_folders SET ' . implode(',', array_map(static fn($k) => $k . '=?', array_keys($set))) . ', updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...array_values($set), $id]); }
             $undo[] = $old;
+            if (!empty($d['basket'])) { // 🧺 lui créer un panier (ou un nouveau, si le sien a été supprimé)
+                $f = pfd_folders($pdo); $has = $f[$id]['basket'] ?? 0;
+                if (!$has || in_array($id, pfd_baskets_gone($pdo, $f), true)) { $undo[0] += ['basket_id' => 0, 'basket_follow' => 0]; $out['basket'] = pfd_basket_make($pdo, $id, !empty($d['basket_follow'])); $undo[] = ['op' => 'basket_drop', 'basket' => $out['basket']]; }
+            }
+            break;
+        case 'basket_drop': case 'basket_back': case 'basket_out': // ↶ et ↷ : le panier créé avec le dossier, ou les personnes qu'il a reçues
+            require_once __DIR__ . '/connexions.php'; cx_schema($pdo);
+            if ($op === 'basket_out') { $rows = cx_basket_remove($pdo, ['ids' => (array) ($d['items'] ?? [])])['removed']; if ($rows) { $undo[] = ['op' => 'basket_back', 'rows' => $rows]; } }
+            elseif ($op === 'basket_drop') { $b = safe_int($d['basket'] ?? 0); if ($b && $pdo->query('SELECT 1 FROM cx_baskets WHERE id=' . $b)->fetchColumn()) { $r = cx_api_post_op($pdo, 'basket_delete', ['basket_id' => $b]); $undo[] = ['op' => 'basket_back', 'gone' => ['basket' => $r['basket'], 'rows' => $r['rows']]]; } }
+            elseif (!empty($d['rows'])) { cx_basket_restore($pdo, ['rows' => $d['rows']]); $undo[] = ['op' => 'basket_out', 'items' => array_map(static fn($r) => (int) ($r['id'] ?? 0), (array) $d['rows'])]; }
+            elseif (is_array($d['gone'] ?? null)) { cx_api_post_op($pdo, 'basket_undelete', $d['gone']); $undo[] = ['op' => 'basket_drop', 'basket' => (int) ($d['gone']['basket']['id'] ?? 0)]; }
             break;
         case 'move': // {id, parent, before: id d'un frère | 0 = à la fin}
             $all = pfd_folders($pdo); $r = pfd_row($pdo, $id); $parent = safe_int($d['parent'] ?? 0); pfd_can_move($all, $id, $parent);
@@ -431,12 +517,12 @@ function pfd_write(PDO $pdo, array $d): array
             break;
         case 'undo':
             $n = 0;
-            foreach (array_slice(is_array($d['steps'] ?? null) ? $d['steps'] : [], 0, 500) as $st) { if (is_array($st) && in_array($st['op'] ?? '', ['delete', 'edit', 'move', 'restore', 'take', 'put', 'note', 'order', 'unpeople'], true)) { $r = pfd_write($pdo, $st); $undo = [...($r['undo'] ?? []), ...$undo]; $n++; } }
+            foreach (array_slice(is_array($d['steps'] ?? null) ? $d['steps'] : [], 0, 500) as $st) { if (is_array($st) && in_array($st['op'] ?? '', ['delete', 'edit', 'move', 'restore', 'take', 'put', 'note', 'order', 'unpeople', 'basket_drop', 'basket_back', 'basket_out'], true)) { $r = pfd_write($pdo, $st); $undo = [...($r['undo'] ?? []), ...$undo]; $n++; } }
             $out['steps'] = $n;
             break;
         default: throw new LcndaBadInput(i18n_t('Demande inconnue.'));
     }
-    return ['id' => $id, 'undo' => $undo] + $out;
+    return ['id' => $id, 'undo' => [...$undo, ...pfd_basket_steps([], true)]] + $out;
 }
 
 function pfd_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never

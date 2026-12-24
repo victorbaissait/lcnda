@@ -656,7 +656,7 @@
             const r = await getF({what: 'implexe', root: rootOf(pane), gens: val(pane, 'gens')});
             if (!r.rows?.length) throw new Error('Aucun ancêtre trouvé pour cette personne.');
             const s = io.spec(); s.rows = r.rows.map(x => ({gen: String(x.gen), theo: x.theo, found: String(x.found), distinct: String(x.distinct), ids: x.ids}));
-            titleIf(s, K.faimplexe.sample(), `Implexe ${deNom(r.root_name)}`); io.apply(s);
+            titleIf(s, K.faimplexe.sample(), i18n('Implexe de {name}', {name: r.root_name})); io.apply(s);
             return r.truncated ? i18n('{n} générations prises dans ta base (arrêt à 250 000 places).', {n: r.rows.length}) : i18n('{n} générations prises dans ta base.', {n: r.rows.length});
         }),
     };

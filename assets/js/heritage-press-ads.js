@@ -209,7 +209,7 @@
                 const calc = () => {
                     const f = dl.querySelector('form'), r = D.rules.find(x => x.id === Number(f.elements.rules_id.value))?.rules || {}, o = OPTIONS.map(([k]) => k).filter(k => f.elements['opt_' + k]?.checked);
                     const pr = price(f.elements.body.value, r, o, Number(f.elements.insertions.value) || 1);
-                    dl.querySelector('[data-pa-calc]').innerHTML = `<div class="h-pa-counts"><span><b>${pr.c.words}</b> mots</span><span><b>${pr.c.chars}</b> caractères${r.count_spaces === '0' ? ' (sans espaces)' : ''}</span><span><b>${pr.c.lines}</b> lignes de ${pr.c.cpl}</span></div>
+                    dl.querySelector('[data-pa-calc]').innerHTML = `<div class="h-pa-counts"><span>${i18n('<b>{n}</b> mots', {n: String(pr.c.words)})}</span><span>${i18n(r.count_spaces === '0' ? '<b>{n}</b> caractères (sans espaces)' : '<b>{n}</b> caractères', {n: String(pr.c.chars)})}</span><span>${i18n('<b>{n}</b> lignes de {max}', {n: String(pr.c.lines), max: String(pr.c.cpl)})}</span></div>
                         ${pr.lines.length ? `<table class="h-pa-bill">${pr.lines.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${v === null ? '' : esc(euro(v))}</td></tr>`).join('')}<tr class="is-total"><td>Total</td><td>${pr.total === null ? '—' : esc(euro(pr.total))}</td></tr></table>` : ''}
                         ${pr.warn.map(w => `<p class="h-offsite-sentence is-warn">⚠️ ${esc(w)}</p>`).join('')}${r.deadline ? `<p class="muted">${i18n('📅 À envoyer avant : {dt}', {dt: esc(r.deadline)})}${r.send_to ? ` · ✉️ ${esc(r.send_to)}` : ''}</p>` : ''}${r.other ? `<details><summary>Autres règles du journal</summary><p>${esc(r.other)}</p></details>` : ''}`;
                     dl._estimate = pr.total;

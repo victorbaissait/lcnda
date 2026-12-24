@@ -51,33 +51,40 @@
         const p = PG, w = document.getElementById('workspace'), sec = w?.querySelector('.pfd-page'); if (!sec || !p) return;
         try {
             if (p.id > 0) p.d = await api('pfd_page', {id: p.id, deep: opt().deep ? 1 : 0, q: p.q, sort: p.sort, limit: p.limit}); else p.trash = RO() ? [] : (await api('pfd_trash')).items || [];
-        } catch (e) { if (my === seq && sec.isConnected) sec.innerHTML = `${crumbs(-1)}${UI().notice ? UI().notice('error', e.message) : esc(e.message)}<p><button type="button" class="button secondary" data-pfd-go="-1">📁 ${esc(T('Tous les dossiers'))}</button></p>`; return; }
+        } catch (e) { if (my === seq && sec.isConnected) sec.innerHTML = `${crumbs(-1)}${UI().notice ? UI().notice('error', e.message) : esc(e.message)}<p><button type="button" class="button secondary" data-pfd-go="-1">📁 ${esc(T('Tous les dossiers', {ctx: 'personnes'}))}</button></p>`; return; }
         if (my !== seq || !here(p.id) || !sec.isConnected) return;
         const had = document.activeElement?.closest?.('[data-pfd-q]') ? document.activeElement : null, caret = had?.selectionStart, top = w.scrollTop;
         sec.innerHTML = p.id > 0 ? folderHtml(p) : allHtml(p); w.scrollTop = top; bar();
         if (had) { const i = sec.querySelector('[data-pfd-q]'); i?.focus({preventScroll: true}); try { i.setSelectionRange(caret, caret); } catch (_) {} }
     }
     const crumbs = id => { const out = []; let f = get(id); const seen = new Set(); while (f && !seen.has(f.id)) { seen.add(f.id); out.unshift(f); f = get(f.parent); }
-        return `<nav class="pfd-crumbs" aria-label="${esc(T('Où est ce dossier'))}"><button type="button" class="link-button" data-pfd-go="-1"${id === -1 ? ' aria-current="page"' : ''}>📁 ${esc(T('Tous les dossiers'))}</button>${out.map((x, i) => ` <span aria-hidden="true">›</span> ${i === out.length - 1 ? `<b aria-current="page">${esc(x.name)}</b>` : `<button type="button" class="link-button" data-pfd-go="${x.id}">${esc(x.name)}</button>`}`).join('')}</nav>`; };
-    const tile = f => { const k = kids(f.id).length; return `<div class="pfd-tile" data-pfd-id="${f.id}"${f.color ? ` style="--pfd-c:${esc(f.color)}"` : ''}><button type="button" class="pfd-tn" data-pfd-go="${f.id}"><span class="pfd-ico" aria-hidden="true">${f.private ? '🔐' : '📁'}</span><span class="pfd-t">${esc(f.name)}</span><small>${esc(nPeople(f.total))}${k ? ` · ${esc(A().plural ? A().plural(k, 'sous-dossier', 'sous-dossiers') : k)}` : ''}</small></button><button type="button" class="pfd-m" data-pfd-tmore="${f.id}" title="${esc(T('Actions du dossier « {n} »', {n: f.name}))}" aria-label="${esc(T('Actions du dossier « {n} »', {n: f.name}))}">⋯</button></div>`; };
+        return `<nav class="pfd-crumbs" aria-label="${esc(T('Où est ce dossier'))}"><button type="button" class="link-button" data-pfd-go="-1"${id === -1 ? ' aria-current="page"' : ''}>📁 ${esc(T('Tous les dossiers', {ctx: 'personnes'}))}</button>${out.map((x, i) => ` <span aria-hidden="true">›</span> ${i === out.length - 1 ? `<b aria-current="page">${esc(x.name)}</b>` : `<button type="button" class="link-button" data-pfd-go="${x.id}">${esc(x.name)}</button>`}`).join('')}</nav>`; };
+    const chips = f => (f.labels?.length && ext.labelChips ? `<span class="pfd-tags">${ext.labelChips(f.labels)}</span>` : '');
+    /** les étiquettes posées sur des dossiers : un clic ne montre que les dossiers qui la portent */
+    const allTags = () => { const m = new Map(); C.all().forEach(f => (f.labels || []).forEach(l => { const x = m.get(l.id) || {...l, n: 0}; x.n++; m.set(l.id, x); })); return [...m.values()].sort((a, b) => cmp(a.name, b.name)); };
+    const tagBar = p => { const l = allTags(); return l.length ? `<div class="pfd-tagbar" role="group" aria-label="${esc(T('Montrer les dossiers qui ont cette étiquette'))}"><span>🏷️ ${esc(T('Étiquettes'))}</span>${[{id: 0, name: T('Tous les dossiers', {ctx: 'personnes'}), n: C.all().length}, ...l].map(x => `<button type="button" class="button small secondary${(p.tag || 0) === x.id ? ' is-active' : ''}" data-pfd-tag="${x.id}" aria-pressed="${(p.tag || 0) === x.id}">${x.color ? `<i aria-hidden="true" style="background:${esc(/^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#0066cc')}"></i> ` : ''}${esc(x.name)} <small>${nf(x.n)}</small></button>`).join('')}</div>` : ''; };
+    const tile = (f, far = false) => { const k = kids(f.id).length; return `<div class="pfd-tile" data-pfd-id="${f.id}"${f.color ? ` style="--pfd-c:${esc(f.color)}"` : ''}><button type="button" class="pfd-tn" data-pfd-go="${f.id}"><span class="pfd-ico" aria-hidden="true">${f.private ? '🔐' : '📁'}</span><span class="pfd-t">${esc(f.name)}</span>${far && f.path.length > 1 ? `<small>📁 ${esc(f.path.slice(0, -1).join(' › '))}</small>` : ''}${chips(f)}<small>${esc(nPeople(f.total))}${k ? ` · ${esc(A().plural ? A().plural(k, 'sous-dossier', 'sous-dossiers') : k)}` : ''}</small></button><button type="button" class="pfd-m" data-pfd-tmore="${f.id}" title="${esc(T('Actions du dossier « {n} »', {n: f.name}))}" aria-label="${esc(T('Actions du dossier « {n} »', {n: f.name}))}">⋯</button></div>`; };
     const head = o => (UI().pageHeader ? UI().pageHeader(o) : `<h1>${esc(o.title)}</h1><p>${o.help || ''}</p>${o.primary || ''}${(o.actions || []).join('')}`);
     const b = (attr, label, cls = 'button secondary') => `<button type="button" class="${cls}" ${attr}>${esc(label)}</button>`;
 
     function allHtml(p) {
-        const l = kids(0), ro = RO(), n = C.all().length;
+        if (p.tag && !allTags().some(t => t.id === p.tag)) p.tag = 0;
+        const l = p.tag ? C.flat().map(x => x.f).filter(f => (f.labels || []).some(t => t.id === p.tag)) : kids(0), ro = RO(), n = C.all().length;
         return `${head({title: '📁 ' + T('Dossiers de personnes'), help: esc(T('Des dossiers et des sous-dossiers, autant de niveaux que tu veux, pour ranger qui tu veux : la famille, ou des gens cités dans un document. Une personne peut être dans plusieurs dossiers. Personne ne quitte la liste.')),
             primary: ro ? '' : b('data-pfd-sub="0"', '＋ ' + T('Nouveau dossier'), 'button'), actions: [b('data-pfd-set', '⚙️ ' + T('Réglages'))]})}
-            ${l.length ? `<div class="pfd-tiles">${l.map(tile).join('')}</div>${n > l.length ? `<p class="muted">${esc(T('En tout : {n}, sous-dossiers compris.', {n: nFolders(n)}))}</p>` : ''}` : (A().emptyState ? A().emptyState({icon: '📁', text: T('Aucun dossier pour l’instant'), hint: ro ? '' : T('« ＋ Nouveau dossier », puis glisse des personnes dessus, ou « 📁 Ranger dans un dossier… » dans le menu ⋯ d’une fiche.')}) : '')}
+            ${tagBar(p)}
+            ${l.length ? `<div class="pfd-tiles">${l.map(f => tile(f, !!p.tag)).join('')}</div>${n > l.length && !p.tag ? `<p class="muted">${esc(T('En tout : {n}, sous-dossiers compris.', {n: nFolders(n)}))}</p>` : ''}` : (A().emptyState ? A().emptyState({icon: '📁', text: T('Aucun dossier pour l’instant'), hint: ro ? '' : T('« ＋ Nouveau dossier », puis glisse des personnes dessus, ou « 📁 Ranger dans un dossier… » dans le menu ⋯ d’une fiche.')}) : '')}
             ${p.trash?.length ? `<section class="pfd-trash"><h3>🗑 ${esc(T('Supprimés depuis moins de 30 jours'))}</h3>${p.trash.map(x => `<div class="pfd-tr"><span>📁 ${esc(x.name)} <small>${esc([nPeople(x.people), x.folders > 1 ? nFolders(x.folders) : ''].filter(Boolean).join(' · '))}</small></span>${b(`data-pfd-back="${x.log}"`, '↶ ' + T('Remettre'), 'button small secondary')}</div>`).join('')}</section>` : ''}`;
     }
     const SORTS = () => [['name', T('Nom')], ['birth', T('Naissance')], ['added', T('Derniers rangés d’abord')], ['folder', T('Par sous-dossier')], ['hand', T('Dans mon ordre')]];
     function folderHtml(p) {
         const d = p.d, f = get(p.id) || d.folder, k = kids(p.id), ro = RO(), o = opt(), out = Math.max(0, d.total - (f.n || 0));
-        const more = [...(ro ? [] : [b('data-pfd-act="edit"', '✎ ' + T('Nom, couleur, note…')), b('data-pfd-act="move"', '⇄ ' + T('Déplacer dans un autre dossier…'))]), b('data-pfd-act="only"', '🔎 ' + T('Montrer seulement ces personnes dans la liste')), ...(ro ? [] : [b('data-pfd-act="basket"', '🧺 ' + T('Mettre ces personnes dans le panier'))]),
+        const more = [...(ro ? [] : [b('data-pfd-act="edit"', '✎ ' + T('Nom, couleur, étiquettes, note…')), b('data-pfd-act="ownbasket"', '🧺 ' + (f.basket ? T('Ouvrir son panier') : T('Créer un panier avec ce dossier…'))), b('data-pfd-act="move"', '⇄ ' + T('Déplacer dans un autre dossier…'))]), b('data-pfd-act="only"', '🔎 ' + T('Montrer seulement ces personnes dans la liste')), ...(ro ? [] : [b('data-pfd-act="basket"', '🧺 ' + T('Mettre ces personnes dans le panier'))]),
             b('data-pfd-act="print"', '🖨 ' + T('Imprimer la liste')), b('data-pfd-act="csv"', '⤓ ' + T('Exporter en tableau (CSV)')), b('data-pfd-set', '⚙️ ' + T('Réglages des dossiers…')), ...(ro ? [] : [b('data-pfd-act="delete"', '🗑 ' + T('Supprimer le dossier'))])];
         return `${crumbs(p.id)}${head({title: `${f.private ? '🔐' : '📁'} ${f.name}`, help: esc([nPeople(d.total), k.length ? (A().plural ? A().plural(k.length, 'sous-dossier', 'sous-dossiers') : '') : '', f.private ? T('confidentiel : caché en consultation') : ''].filter(Boolean).join(' · ')), primary: ro ? '' : b('data-pfd-act="people"', '＋ ' + T('Ajouter des personnes'), 'button'), actions: ro ? [] : [b(`data-pfd-sub="${p.id}"`, '📁 ' + T('Nouveau sous-dossier'))], more})}
+            ${(f.labels?.length && ext.labelChips) || !ro ? `<div class="pfd-line">${f.labels?.length && ext.labelChips ? `<span class="pfd-tags">🏷️ ${ext.labelChips(f.labels)}</span>` : ''}${f.basket && !ro ? `<button type="button" class="button small secondary" data-pfd-act="ownbasket">🧺 ${esc(T('Ouvrir son panier'))}</button>` : ''}${ext.rangerTrouve?.porte?.('button small secondary') || ''}</div>` : ''}
             ${d.folder.note ? `<p class="pfd-note"${f.color ? ` style="--pfd-c:${esc(f.color)}"` : ''}>${esc(d.folder.note).replace(/\n/g, '<br>')}</p>` : ''}
-            ${k.length ? `<div class="pfd-tiles">${k.map(tile).join('')}</div>` : ''}
+            ${k.length ? `<div class="pfd-tiles">${k.map(f => tile(f)).join('')}</div>` : ''}
             ${d.total || p.q || k.length ? `<div class="pfd-tools"><input type="search" data-pfd-q value="${esc(p.q)}" placeholder="${esc(T('Chercher dans ce dossier'))}" aria-label="${esc(T('Chercher dans ce dossier'))}"><label class="pfd-sort"><span>${esc(T('Trier'))}</span><select data-pfd-sort>${SORTS().filter(x => x[0] !== 'folder' || k.length).map(([v, l]) => `<option value="${v}"${v === p.sort ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${k.length ? `<label class="pfd-deep"><input type="checkbox" data-pfd-deep${o.deep ? ' checked' : ''}> ${esc(T('Avec les sous-dossiers'))}</label>` : ''}</div>` : ''}
             <div class="pfd-selbar" data-pfd-selbar hidden></div>
             <div class="pfd-list${p.sort === 'hand' ? ' is-hand' : ''}">${d.people.map(x => personHtml(x, p)).join('') || (A().emptyState ? A().emptyState(p.q ? {icon: '🔎', text: T('Personne ne correspond dans ce dossier'), hint: T('Essaie une partie du nom, ou un mot de la note.')} : {icon: '👤', text: out || (f.total && !o.deep) ? T('Personne directement dans ce dossier') : T('Personne dans ce dossier pour l’instant'), hint: ro ? '' : T('« ＋ Ajouter des personnes », ou glisse des noms de la liste sur ce dossier.')}) : '')}</div>
@@ -144,6 +151,7 @@
         if ((x = q('[data-pfd-tmore]'))) return C.folderMenu(Number(x.dataset.pfdTmore), x);
         if ((x = q('[data-pfd-sub]'))) return edit({parent: Number(x.dataset.pfdSub)});
         if (q('[data-pfd-set]')) return settings();
+        if ((x = q('[data-pfd-tag]'))) { PG.tag = Number(x.dataset.pfdTag); await refresh(); return document.querySelector(`.pfd-page [data-pfd-tag="${PG?.tag || 0}"]`)?.focus(); }
         if ((x = q('[data-pfd-back]'))) { await act({op: 'restore', log: Number(x.dataset.pfdBack)}, T('Dossier remis à sa place')); return; }
         if ((x = q('[data-pfd-sheet]'))) return A().selectPerson(Number(x.dataset.pfdSheet));
         if ((x = q('[data-pfd-why]'))) return editWhy(x.dataset.pfdWhy);
@@ -155,6 +163,7 @@
         if ((x = q('[data-pfd-s]'))) { const k = x.dataset.pfdS; if (k === 'none') { PG.sel.clear(); return redraw(); } if (k === 'all') { PG.d.people.forEach(p => PG.sel.add(p.id)); return redraw(); } return doSel(k, [...PG.sel], x); }
         if ((x = q('[data-pfd-act]'))) {
             const id = PG.id; switch (x.dataset.pfdAct) {
+                case 'ownbasket': { const f = get(id); return f?.basket ? C.openBasket(f.basket) : C.makeBasket(id); }
                 case 'people': return addPeople(id); case 'edit': return edit({id}); case 'move': return moveFolder(id); case 'only': C.onlyList(id); return toast(T('La liste montre seulement ce dossier. « Filtrer » pour revoir tout le monde.')); case 'print': return print(id); case 'csv': return csv(id); case 'delete': return C.remove(id, false);
                 case 'basket': { const d = await whole(id); return ext.connexions?.take?.(d.people.map(p => ({kind: 'person', ref_id: p.id, title: nameOf(p), origin: {kind: 'person_folder', id, label: `📁 ${pathOf(id).join(' › ')}`}})), {anchor: x}); }
             }
@@ -187,17 +196,29 @@
     async function edit({id = 0, parent = 0, persons = null} = {}) {
         if (RO()) return toast(T('Mode consultation : rien ne peut être modifié.')); await C.load(true).catch(() => {});
         const f = id ? get(id) : null; if (id && !f) return null; const up = f ? f.parent : Number(parent) || 0;
+        const ck = (label, name, on, sub = '') => (UI().checkHtml ? UI().checkHtml(label, {checked: on, attrs: `name="${name}"`, sub}) : `<label class="checkbox-line"><input type="checkbox" name="${name}"${on ? ' checked' : ''}> ${esc(label)}</label>`);
         return new Promise(resolve => {
             let made = null, color = null;
             const dlg = ext.openDialog({eyebrow: T('DOSSIERS DE PERSONNES'), title: f ? T('Le dossier « {n} »', {n: f.name}) : up ? T('Nouveau sous-dossier dans « {n} »', {n: get(up)?.name || ''}) : T('Nouveau dossier'), submitLabel: f ? T('Enregistrer') : T('Créer le dossier'),
-                body: `<label>${esc(T('Nom'))}<input name="name" type="text" maxlength="120" required value="${esc(f?.name || '')}" placeholder="${esc(T('Ex. : Soldats du régiment, voisins, gens cités'))}"></label>
+                body: `<div class="pfd-edit"><label>${esc(T('Nom'))}<input name="name" type="text" maxlength="120" required value="${esc(f?.name || '')}" placeholder="${esc(T('Ex. : Soldats du régiment, voisins, gens cités'))}"></label>
                     <div class="pfd-col"><span>${esc(T('Couleur (facultatif)'))}</span><span data-pfd-color></span></div>
                     <label>${esc(T('Note (facultatif)'))}<textarea name="note" rows="3" maxlength="4000" placeholder="${esc(T('À quoi sert ce dossier, d’où viennent ces gens…'))}">${esc(f?.note || '')}</textarea></label>
-                    ${UI().checkHtml ? UI().checkHtml(T('🔐 Confidentiel : caché en consultation et aux invités'), {checked: !!f?.private, attrs: 'name="private"'}) : `<label><input type="checkbox" name="private"${f?.private ? ' checked' : ''}> ${esc(T('🔐 Confidentiel : caché en consultation et aux invités'))}</label>`}`,
-                onOpen: d => { color = UI().colorField?.({name: 'color', value: f?.color || '', allowNone: true}); if (color) d.querySelector('[data-pfd-color]').append(color); else d.querySelector('.pfd-col').hidden = true; setTimeout(() => d.querySelector('[name=name]')?.focus(), 0); },
+                    ${ext.labelsPicker ? `<div class="pfd-lab">${ext.labelsPicker('person_folder', f?.labels || [])}<small class="form-help">${esc(T('Autant que tu veux, comme des tags. Elles se retrouvent aussi dans Listes › Étiquettes.'))}</small></div>` : ''}
+                    ${ck(T('🔐 Confidentiel : caché en consultation et aux invités'), 'private', !!f?.private)}
+                    ${f?.basket ? `<div class="pfd-bk"><p>🧺 ${esc(T('Ce dossier a son panier.'))} <button type="button" class="button small secondary" data-pfd-bko>${esc(T('Ouvrir son panier'))}</button></p>${ck(T('Y mettre aussi les personnes que je rangerai plus tard dans ce dossier'), 'basket_follow', !!f.follow)}</div>`
+                        : `<div class="pfd-bk">${ck(T('🧺 Créer un panier avec ce dossier'), 'basket', false, T('Un panier du même nom, avec les personnes du dossier : pour garder de côté ce qu’il te reste à chercher.'))}<div data-pfd-bkf hidden>${ck(T('Y mettre aussi les personnes que je rangerai plus tard dans ce dossier'), 'basket_follow', true)}</div></div>`}
+                    <fieldset class="pfd-fs"><legend>${esc(T('Où montrer tous tes dossiers'))}</legend><div class="pfd-radios">${[['top', T('Au-dessus de la liste des personnes')], ['bottom', T('En dessous de la liste des personnes')], ...(opt().where === 'off' ? [['off', T('Pas dans la colonne')]] : [])].map(([v, l]) => `<label><input type="radio" name="where" value="${v}"${opt().where === v ? ' checked' : ''}> <span>${esc(l)}</span></label>`).join('')}</div></fieldset></div>`,
+                onOpen: d => { color = UI().colorField?.({name: 'color', value: f?.color || '', allowNone: true}); if (color) d.querySelector('[data-pfd-color]').append(color); else d.querySelector('.pfd-col').hidden = true;
+                    d.addEventListener('change', e => { if (e.target.name === 'basket') d.querySelector('[data-pfd-bkf]').hidden = !e.target.checked; });
+                    d.querySelector('[data-pfd-bko]')?.addEventListener('click', () => { d.close(); C.openBasket(f.basket); });
+                    setTimeout(() => d.querySelector('[name=name]')?.focus(), 0); },
                 onSubmit: async form => {
                     const v = {name: form.elements.name.value.trim(), color: color?.value || '', note: form.elements.note.value, private: form.querySelector('[name=private]')?.checked ? 1 : 0}; if (!v.name) return false;
-                    const r = f ? await act({op: 'edit', id, ...v}, T('Dossier « {n} » modifié', {n: v.name})) : await act({op: 'create', parent: up, ...v, ...(persons?.length ? {persons} : {})}, T('Dossier « {n} » créé', {n: v.name})); if (!r) return false;
+                    const tb = form.querySelector('[data-pending-labels]'), on = n => form.querySelector(`[name=${n}]`)?.checked; if (tb) v.labels = (tb.dataset.ids || '').split(',').map(Number).filter(Boolean);
+                    if (on('basket')) { v.basket = 1; v.basket_follow = on('basket_follow') ? 1 : 0; } else if (f?.basket) v.basket_follow = on('basket_follow') ? 1 : 0;
+                    const where = form.querySelector('[name=where]:checked')?.value;
+                    const r = f ? await act({op: 'edit', id, ...v}, T('Dossier « {n} » modifié', {n: v.name})) : await act({op: 'create', parent: up, ...v, ...(persons?.length ? {persons} : {})}, v.basket ? T('Dossier « {n} » créé, avec son panier 🧺', {n: v.name}) : T('Dossier « {n} » créé', {n: v.name})); if (!r) return false;
+                    if (r.basket) window.dispatchEvent(new CustomEvent('lcnda:data-changed')); if (where && where !== opt().where) C.place(where, {quiet: true});
                     made = Number(r.id); if (!f) { if (up) C.setExp(up, true); setOpt({open: true}); C.paint(); } return true;
                 }});
             dlg.addEventListener('close', () => { resolve(made); if (made && !f && here(up || -1)) refresh(); });

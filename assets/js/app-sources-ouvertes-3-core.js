@@ -282,7 +282,7 @@
             const extra = c.length >= 6 ? c[2] : '';
             rows.push({kind, tag: kind === 'births' ? 'BIRT' : kind === 'marriages' ? 'MARR' : 'DEAT', last: c[0].charAt(0) + c[0].slice(1).toLowerCase(), first: c[1],
                 extra, district, vol, page, year, quarter: q, quarterText: q ? `${QUARTER_FR[q]} ${year}` : String(year),
-                date: String(year), note: `Déclaré au ${q ? QUARTER_FR[q] : ''} ${year}, district ${deNom(district)} (vol. ${vol}, page ${page})${extra ? ` · ${kind === 'deaths' ? 'âge ou naissance' : kind === 'marriages' ? 'conjoint' : 'nom de la mère'} : ${extra}` : ''}`.replace(/\s+/g, ' ')});
+                date: String(year), note: `${q ? i18n('Déclaré au {trimestre} {year}, district de {district} (vol. {vol}, page {page})', {trimestre: i18n(QUARTER_FR[q]), year: String(year), district, vol, page}) : i18n('Déclaré au {year}, district de {district} (vol. {vol}, page {page})', {year: String(year), district, vol, page})}${extra ? ` · ${i18n(kind === 'deaths' ? 'âge ou naissance : {valeur}' : kind === 'marriages' ? 'conjoint : {valeur}' : 'nom de la mère : {valeur}', {valeur: extra})}` : ''}`.replace(/\s+/g, ' ')});
         }
         return {ok: rows.length > 0, rows, error: rows.length ? '' : 'Je ne reconnais pas une page de résultats FreeBMD (titres « Births Mar 1872 », puis les lignes).'};
     }

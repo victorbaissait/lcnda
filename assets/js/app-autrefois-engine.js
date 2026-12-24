@@ -21,6 +21,7 @@
     if (root) root.LCNDA_AUTREFOIS = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null), function (root) {
     'use strict';
+    const T = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 app-i18n.js (dans Node : le français)
     const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
     const nf = (n, d = 2) => Number(n).toLocaleString('fr-FR', {maximumFractionDigits: d, minimumFractionDigits: 0});
     const plural = (n, one, many) => `${nf(n, 2)} ${Math.abs(n) >= 2 ? (many || one + 's') : one}`;
@@ -139,8 +140,8 @@
         } else return null;
         // 2. en euros d'aujourd'hui
         const per = euroPerUnit(y), euros = native * per.k;
-        if (per.source === 'insee') steps.push(`1 ${eraName(e, 1)} de ${y} ≈ ${nf(per.k, per.k < 1 ? 4 : 2)} € d’aujourd’hui (indice INSEE ${nf(INSEE[Math.min(y, INSEE_LAST)])} en ${Math.min(y, INSEE_LAST)}, 100 en ${INSEE_LAST})`);
-        else steps.push(`1 ${eraName(e, 1)} de ${y} ≈ ${nf(per.k, 2)} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901)`);
+        if (per.source === 'insee') steps.push(T('1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (indice INSEE {indice} en {annee}, 100 en {base})', {monnaie: T(eraName(e, 1)), year: String(y), euros: nf(per.k, per.k < 1 ? 4 : 2), indice: nf(INSEE[Math.min(y, INSEE_LAST)]), annee: String(Math.min(y, INSEE_LAST)), base: String(INSEE_LAST)}));
+        else steps.push(T('1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901)', {monnaie: T(eraName(e, 1)), year: String(y), euros: nf(per.k, 2)}));
         if (y >= 1790 && y <= 1797) warn.push('entre 1790 et 1797, les assignats (billets) perdent presque toute leur valeur : une somme en assignats valait bien moins qu’en pièces');
         if (y >= 1901 && y < 1920) warn.push('avant 1920, l’indice de l’INSEE est arrondi (0,03, 0,04…) : le résultat peut varier de ± 15 %');
         if (y < 1901) warn.push('avant 1901, il n’y a pas d’indice des prix officiel : c’est un ordre de grandeur, à ± 50 % près');

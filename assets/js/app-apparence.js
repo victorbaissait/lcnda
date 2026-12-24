@@ -439,6 +439,7 @@
         ['more', '⋯', 'Plus d’actions (menu ⋯)', '[data-fsec-hero-more]'],
         // déjà dans l'en-tête, rangés à la fin jusque-là : maintenant dans la liste (montrés au départ, comme avant)
         ['search', '🔎', 'Tout ce qui le concerne (avec le nombre de pistes)', '[data-ts-hero]'], // heritage-tout-sur.js
+        ['ranger', '📚', 'Ranger ce qu’on a trouvé (photos, PDF, page web)', '[data-rgx-open]'], // app-ranger-trouve.js : tout va sur cette fiche
         ['print', '🖨', 'Imprimer la fiche', '[data-print-person]'],
         ['export', '⤓', 'Exporter la fiche (télécharger)', '[data-pa-export-menu]'],
     ];
@@ -825,7 +826,7 @@
         atelier: ['＋ Nouveau projet', () => ext.atelierNewProject?.()], tableaux: ['＋ Nouveau tableau', () => ext.newBoard?.()],
         photo: ['＋ Nouvelle enquête photo', () => ext.enqSix?.newPhoto?.()], pistes: null}; // 📌 Pistes : rien à créer d'ici (une piste est dans une enquête)
     // les actions rapides (cachées au départ, comme les outils) : [clé, icône, nom, ce que fait le clic]
-    const TB_ACTS = [['newperson', '👤', 'Nouvelle personne', () => A().openNewPersonDialog?.({kind: 'human'})]];
+    const TB_ACTS = [['newperson', '👤', 'Nouvelle personne', () => A().openNewPersonDialog?.({kind: 'human'})], ['ranger', '📚', 'Ranger ce qu’on a trouvé', () => ext.rangerTrouve?.open?.('ensemble', {porte: 1})]];
     const tbTools = () => [
         ...TB_ACTS.map(([k, icon, label, run]) => ({key: 'act_' + k, icon, label, group: 'Action', go: run})),
         ...(ext.editToolsList?.() || []).map(t => ({key: 'et_' + t.key, icon: t.icon || '🛠️', label: t.label, group: 'Outil de modification', newLabel: String(t.createLabel || '＋ Nouveau projet'),

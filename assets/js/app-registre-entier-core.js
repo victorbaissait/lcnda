@@ -334,5 +334,15 @@
         return out;
     }
 
-    return {FIELDS, PHOTO_FIELDS, IMG, unzip, fold, photoKey, splitPhotos, parNom, distinctes, headerRow, columns, sheets, lines, photosOf, link, leaves, data, positions, fit, groups, chapters, zonesTable, imageSize, near, checks, sample, justes, compare};
+    /** un dossier déposé : on le parcourt (les fichiers cachés sont laissés) */
+    async function depose(dt) {
+        const roots = [...(dt.items || [])].map(i => i.webkitGetAsEntry?.()).filter(Boolean); if (!roots.some(e => e.isDirectory)) return [...dt.files];
+        const out = [], walk = async e => {
+            if (e.name.startsWith('.') || out.length > 20000) return;
+            if (e.isFile) { const f = await new Promise((ok, ko) => e.file(ok, ko)); f.chemin = e.fullPath.replace(/^\//, ''); out.push(f); return; }
+            const r = e.createReader(); for (;;) { const l = await new Promise((ok, ko) => r.readEntries(ok, ko)); if (!l.length) break; for (const x of l) await walk(x); }
+        };
+        for (const e of roots) await walk(e); return out;
+    }
+    return {FIELDS, PHOTO_FIELDS, IMG, unzip, depose, fold, photoKey, splitPhotos, parNom, distinctes, headerRow, columns, sheets, lines, photosOf, link, leaves, data, positions, fit, groups, chapters, zonesTable, imageSize, near, checks, sample, justes, compare};
 });

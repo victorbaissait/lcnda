@@ -293,7 +293,7 @@
         let go = null; try { go = JSON.parse(sessionStorage.getItem(GO_KEY) || 'null'); sessionStorage.removeItem(GO_KEY); } catch (_) {}
         if (go) {
             goTo(go);
-            if (!go.example) toast(go.animal ? `✓ Fiche « ${go.animal} » créée.` : `✓ Base créée${byKey(go.usage) && go.usage !== 'genealogie' ? ` pour « ${byKey(go.usage).short} »` : ''} : tu peux commencer.`);
+            if (!go.example) toast(go.animal ? i18n('✓ Fiche « {nom} » créée.', {nom: go.animal}) : byKey(go.usage) && go.usage !== 'genealogie' ? i18n('✓ Base créée pour « {usage} » : tu peux commencer.', {usage: i18n(byKey(go.usage).short)}) : i18n('✓ Base créée : tu peux commencer.'));
             // fin du premier lancement (seulement là) : « Une petite visite ? » (assets/js/app-visite.js ; rien si déjà vue)
             setTimeout(() => { try { A().offerTour?.(); } catch (_) {} }, 700);
             return;

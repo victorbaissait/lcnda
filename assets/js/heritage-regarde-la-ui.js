@@ -114,14 +114,19 @@
         undated: ['no', 'sans dates dans la liste'], recent: ['no', 'papiers récents (W)'], nocote: ['no', 'cote absente de la liste'], name: ['no', 'même nom, pas forcément ta famille'], foundling: ['', 'si c’est un enfant trouvé'], patient: ['', 'en cas de mort à l’hôpital']};
     /** d'habitude : la série, ce qu'elle garde, le mot à chercher sur FranceArchives */
     const USUAL = {birth: ['E', 'les registres de l’état civil et des paroisses', 'naissance'], parents: ['E', 'les registres, les notaires et la justice de paix', 'parents'], marriage: ['E', 'les registres de l’état civil et des paroisses', 'mariage'], contract: ['E', 'les notaires', 'notaire'],
-        military: ['1 R', 'le recrutement', 'recrutement'], census: ['6 M', 'les listes de recensement', 'recensement'], death: ['E', 'les registres de l’état civil et des paroisses', 'décès'], succession: ['3 Q', 'l’enregistrement', 'succession']};
+        military: ['1 R', 'le recrutement', 'recrutement'], census: ['6 M', 'les listes de recensement', 'recensement'], death: ['E', 'les registres de l’état civil et des paroisses', 'décès'], succession: ['3 Q', 'l’enregistrement', 'succession'],
+        /* les autres sujets : le sens des séries vient du règlement (assets/js/app-cotes-core.js), le mot est celui à taper */
+        children: ['E', 'les registres de l’état civil et des paroisses', 'naissance'], divorce: ['3 U', 'les tribunaux de première instance', 'divorce'], guardian: ['4 U', 'les justices de paix', 'tutelle'], foundling: ['3 X', 'l’assistance', 'enfants assistés'], family: ['E', 'les familles et les seigneuries d’avant 1790', 'seigneurie'],
+        land: ['3 P', 'le cadastre', 'cadastre'], sales: ['4 Q', 'les hypothèques', 'hypothèques'], will: ['E', 'les notaires', 'testament'], national: ['1 Q', 'les biens nationaux', 'biens nationaux'],
+        job: ['10 M', 'le travail', 'métier'], school: ['1 T', 'l’enseignement', 'école'], vote: ['3 M', 'les élections', 'électeurs'], passport: ['4 M', 'la police et les passeports', 'passeport'], church: ['V', 'les cultes', 'clergé'], hospital: ['X', 'l’assistance et les hôpitaux', 'hospice'],
+        war: ['R', 'l’armée et les guerres', 'guerre'], trial: ['U', 'la justice', 'tribunal'], town: ['E dépôt', 'les papiers des communes', 'délibérations']};
     const btn = (k, label, o = {}) => `<button type="button" class="button small${o.main ? '' : ' secondary'}" data-rla-b="${k}"${o.v !== undefined ? ` data-rla-v="${esc(o.v)}"` : ''}${o.title ? ` title="${esc(o.title)}"` : ''}${o.label ? ` aria-label="${esc(o.label)}"` : ''}${o.open !== undefined ? ` aria-expanded="${!!o.open}"` : ''}>${label}</button>`;
     const day = d => { const x = new Date(`${d}T12:00:00`); return Number.isNaN(x.getTime()) ? '' : window.LCNDA_I18N.fmtDate(x, {day: 'numeric', month: 'long', year: 'numeric'}); };
     const yearsOf = r => (r.want_from && r.want_to && r.want_from !== r.want_to ? T('de {a} à {b}', {a: r.want_from, b: r.want_to}) : r.want_from ? T('vers {y}', {y: r.want_from}) : '');
-    const actName = a => T(RL.LABEL[a]?.[1] || '');
+    const actName = a => RL.sujet(a).name, actIcon = a => RL.sujet(a).icon;
     const segState = (lead, st) => `<span class="segmented rla-st" role="group" aria-label="${esc(T('Où en es-tu ?'))}">${STATES.map(([k, i, l]) => `<button type="button" class="${st === k ? 'is-active' : ''}" aria-pressed="${st === k}" data-rla-b="state" data-rla-v="${k}">${i} ${esc(T(l))}</button>`).join('')}</span>`;
     function lineHtml(x, o = {}) {
-        const s = S(), l = x.lead, ico = M.KINDS[x.k]?.[0] || RL.LABEL[l?.act]?.[0] || '📁', full = x.title.length > 150, many = parts(x.cote).length > 1, svc = serviceOf(x);
+        const s = S(), l = x.lead, ico = M.KINDS[x.k]?.[0] || (l ? actIcon(l.act) : '📁'), full = x.title.length > 150, many = parts(x.cote).length > 1, svc = serviceOf(x);
         const link = x.url || (x.src === 'M' ? '' : FA + encodeURIComponent(x.title.slice(0, 120)));
         const note = l ? [l.state !== 'todo' && l.seen_at ? T(l.state === 'found' ? 'Trouvé le {d}' : 'Vu le {d}, rien', {d: day(l.seen_at)}) : '', l.neg_id ? T('noté dans « Recherches sans résultat »') : ''].filter(Boolean).join(' · ') : '';
         return `<li class="rla-lieu${o.first ? ' is-first' : ''}${l ? ' is-' + l.state : ''}" data-rla-ref="${esc(x.ref)}">${o.word ? `<span class="rla-mot" data-i18n-off>${esc(o.word)}</span>` : ''}${o.head || ''}
@@ -131,7 +136,7 @@
             ${l?.note ? `<p class="rla-note" data-i18n-off>✎ ${esc(l.note)}</p>` : ''}${note ? `<p class="rla-seen">${esc(note)}</p>` : ''}
             <div class="rla-bt">${RO() ? (l ? `<span class="rla-ro">${STATES.find(z => z[0] === l.state)?.[1]} ${esc(T(STATES.find(z => z[0] === l.state)?.[2]))}</span>` : '') : l ? segState(l, l.state) : btn('add', o.anyone ? `＋ ${esc(T('Pour un ancêtre…'))}` : `＋ ${esc(T('À ses pistes'))}`, {main: true, title: T('Le garder pour ne pas l’oublier : à voir, vu, trouvé')})}
                 ${x.cote && s.read ? btn('read', `ⓘ ${esc(T('Lire cette cote'))}`, {open: !!o.open}) : ''}${x.cote && s.copy ? btn('copy', `⧉ ${esc(T('Copier la cote'))}`) : ''}${link && (s.fa || x.url) ? UI().extLink(link, x.url ? T('Ouvrir') : 'FranceArchives', {cls: 'button small secondary', title: x.url ? '' : T('Chercher ce titre sur FranceArchives (Internet)')}) : ''}${RO() ? '' : btn('more', '⋯', {label: T('Plus d’actions')})}</div>
-            ${l?.state === 'found' && !RO() ? `<p class="rla-hint">${esc(T('Ajoute maintenant l’acte sur sa fiche : il ne manquera plus.'))}${o.go ? ` <button type="button" class="table-link" data-h-person="${Number(l.person_id)}">${esc(T('Ouvrir sa fiche'))}</button>` : ''}</p>` : ''}
+            ${l?.state === 'found' && !RO() ? `<p class="rla-hint">${esc(T('Ajoute maintenant l’acte sur sa fiche : il ne manquera plus.'))}${o.go ? ` <button type="button" class="table-link" data-h-person="${Number(l.person_id)}">${esc(T('Ouvrir sa fiche'))}</button>` : ''} ${ext.rangerTrouve?.porte?.('button small secondary', {person: l.person_id}) || ''}</p>` : ''}
             ${l?.state === 'none' && !l.neg_id && !RO() && s.neg !== 'no' && canAsk() ? `<p class="rla-hint">${btn('neg', `🚫 ${esc(T('Le noter dans une enquête'))}`, {title: T('Dans « Recherches sans résultat » : pour ne pas refaire la même recherche')})}</p>` : ''}
             <div class="rla-here" data-rla-here>${o.here || ''}</div></li>`;
     }
@@ -147,7 +152,7 @@
     }
     const skin = (el, s = S()) => { el.style.setProperty('--rla-size', s.size + 'px'); if (s.color) el.style.setProperty('--rla-tag', s.color); else el.style.removeProperty('--rla-tag'); };
     const emptyLine = (it, r) => {
-        const [ser, what, word] = USUAL[it.act], c = compte?.[ser], P = X.at(resolve(it)?.ins), town = P?.name || String(it.place || '').split(/[,(]/)[0].trim();
+        const [ser, what, word] = USUAL[it.act] || USUAL.birth, c = compte?.[ser], P = X.at(resolve(it)?.ins), town = P?.name || String(it.place || '').split(/[,(]/)[0].trim();
         if (!compte) counts().then(() => redraw(it.person)).catch(() => {});
         return `<li class="rla-lieu is-empty"><b>${esc(r.known ? T('Rien dans la liste pour cette commune et ces années') : T('Pas dans la liste : {d}', {d: X.depName(r.dep)}))}</b>
             <p>${esc(T('D’habitude, c’est en série {s} : {quoi}.', {s: '\u0001', quoi: T(what)})).replace('\u0001', `<span class="rla-cote">${ser}</span>`)}${c ? ' ' + esc(T('C’est le cas dans {a} départements sur {b}.', {a: c[0], b: c[1]})) : ''}</p>
@@ -194,13 +199,13 @@
         const rows = (BOOK.get(pid)?.rows || []), st = el._rla; skin(el); el.hidden = !rows.length; if (!rows.length) { el.innerHTML = ''; return; }
         st.rows = new Map(rows.map(r => { const x = ofLead(r); return [x.ref + '@' + r.act, {...x, ref: x.ref + '@' + r.act}]; }));
         el.innerHTML = `<section class="rla-pis"><header><h4>🧭 ${esc(T('Ses pistes'))} <small>${rows.length}</small></h4><div class="rla-bt">${btn('copyall', `⧉ ${esc(T('Copier'))}`)}${RO() || !ext.visitPrepare || !rows.some(r => r.state === 'todo') ? '' : btn('visit', `🗄 ${esc(T('Préparer une visite'))}`)}</div></header>
-            <ul class="rla-short">${[...st.rows.values()].map(x => { const l = x.lead, z = STATES.find(q => q[0] === l.state); return `<li class="rla-lieu is-${l.state}" data-rla-ref="${esc(x.ref)}"><span><b>${RL.LABEL[l.act]?.[0]} ${esc(actName(l.act))}</b> <span data-i18n-off>${esc(cut(x.title, 90))}</span>${x.cote ? ` <span class="rla-cote" data-i18n-off>${esc(cote1(x.cote))}</span>` : ''}</span><span class="rla-bt">${RO() ? `<span class="rla-ro">${z[1]} ${esc(T(z[2]))}</span>` : btn('cycle', `${z[1]} ${esc(T(z[2]))}`, {title: T('Changer : à voir, vu rien, trouvé')}) + btn('remove', `✕ ${esc(T('Retirer'))}`)}</span></li>`; }).join('')}</ul></section>`;
+            <ul class="rla-short">${[...st.rows.values()].map(x => { const l = x.lead, z = STATES.find(q => q[0] === l.state); return `<li class="rla-lieu is-${l.state}" data-rla-ref="${esc(x.ref)}"><span><b>${actIcon(l.act)} ${esc(actName(l.act))}</b> <span data-i18n-off>${esc(cut(x.title, 90))}</span>${x.cote ? ` <span class="rla-cote" data-i18n-off>${esc(cote1(x.cote))}</span>` : ''}</span><span class="rla-bt">${RO() ? `<span class="rla-ro">${z[1]} ${esc(T(z[2]))}</span>` : btn('cycle', `${z[1]} ${esc(T(z[2]))}`, {title: T('Changer : à voir, vu rien, trouvé')}) + btn('remove', `✕ ${esc(T('Retirer'))}`)}</span></li>`; }).join('')}</ul></section>`;
     }
     const textOf = (rows, names = false) => rows.map(r => [names ? nameOf(r.person_id) : '', actName(r.act), r.title, cote1(r.cote), r.dates, serviceOf(ofLead(r)), T(STATES.find(z => z[0] === r.state)?.[2] || '')].filter(Boolean).join(' · ')).join('\n');
     /** 🗄 la visite : un service à la fois, les registres encore à voir */
     function visit(rows, anchor) {
         const by = [...services(rows.filter(r => r.state === 'todo'))]; if (!by.length) return A().toast?.(T('Tout est déjà vu.'));
-        const go = ([label, l]) => ext.visitPrepare({rla: 1, archive: {label, department: X?.depName(l[0].dep) || '', key: l[0].dep, code: l[0].dep}, kinds: Object.fromEntries(RL.ACTS.map(a => [a, [RL.LABEL[a][0], actName(a)]])), years: yearsY, items: l.map(r => ({kind: r.act, name: nameOf(r.person_id), place: '', person_id: r.person_id, from: r.want_from, to: r.want_to, what: actName(r.act), where: [{series: r.cote || r.title, detail: r.title}]}))});
+        const go = ([label, l]) => ext.visitPrepare({rla: 1, archive: {label, department: X?.depName(l[0].dep) || '', key: l[0].dep, code: l[0].dep}, kinds: Object.fromEntries([...new Set([...RL.ACTS, ...l.map(r => r.act)])].map(a => [a, [actIcon(a), actName(a)]])), years: yearsY, items: l.map(r => ({kind: r.act, name: nameOf(r.person_id), place: '', person_id: r.person_id, from: r.want_from, to: r.want_to, what: actName(r.act), where: [{series: r.cote || r.title, detail: r.title}]}))});
         if (by.length === 1 || !anchor || !UI().menuAt) return go(by[0]);
         UI().menuAt(anchor, by.map(g => ({icon: '🗄', label: g[0], help: plural(g[1].length, 'registre', 'registres'), run: () => go(g)})), {title: T('Quel service visites-tu ?'), id: 'rla-visite'});
     }
@@ -212,11 +217,34 @@
         const P = window.LCNDA_PICKER || A().picker; if (!P?.pickerField || !ext.openDialog) return res(null); let ok = null;
         const d = ext.openDialog({eyebrow: caps('📚 Regarde là'), title: T('Pour quel ancêtre ?'), submitLabel: T('＋ L’ajouter'), closeLabel: T('Annuler'),
             body: `<div class="form-grid"><div class="span-2"><span class="pk-lab">${esc(T('Ancêtre'))}</span>${P.pickerField({name: 'person_id', kind: 'person', allowCreate: false, animals: false, value: ctx.person || null})}</div>
-                <label class="span-2">${esc(T('Ce registre peut donner'))}<select name="act">${actOptions(ctx.act || 'birth')}</select></label></div><p class="ui-hint">${esc(T('Une personne encore en vie ne peut pas être choisie : rien n’est gardé pour elle.'))}</p>`,
+                <label class="span-2">${esc(T('Ce registre peut donner'))}${actSelect('name="act"', ctx.act || 'birth')}</label></div><p class="ui-hint">${esc(T('Une personne encore en vie ne peut pas être choisie : rien n’est gardé pour elle.'))}</p>`,
             onSubmit: async f => { const person = Number(f.querySelector('[name=person_id]')?.value) || 0; if (!person) { A().toast?.(T('Choisis d’abord une personne.'), 'error'); return false; } const b = await book(person).catch(() => null); if (!b || b.quiet) { A().toast?.(T('Cette personne est peut-être encore en vie : rien n’est gardé pour elle.'), 'error'); return false; } ok = {person, act: f.querySelector('[name=act]').value}; return true; }});
         d.addEventListener('close', () => res(ok), {once: true});
     });
-    const actOptions = v => RL.ACTS.map(a => `<option value="${a}"${a === v ? ' selected' : ''}>${RL.LABEL[a][0]} ${esc(actName(a))}</option>`).join('');
+    /* la liste des sujets : les huit actes, puis sa famille, ses biens, sa vie, et les siens (« ＋ Un sujet à toi… ») */
+    const actOption = (a, v) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}${RL.own(a) ? ' data-i18n-off' : ''}>${actIcon(a)} ${esc(actName(a))}</option>`;
+    const actOptions = v => { const mine = S().mine.concat(RL.own(v) && !S().mine.includes(v) ? [v] : []);
+        return `<optgroup label="${esc(T('Les actes'))}">${RL.ACTS.map(a => actOption(a, v)).join('')}</optgroup>${RL.MORE.map(([g, l]) => `<optgroup label="${esc(T(g))}">${Object.keys(l).map(a => actOption(a, v)).join('')}</optgroup>`).join('')}<optgroup label="${esc(T('Autre chose'))}">${mine.map(a => actOption(a, v)).join('')}${actOption('other', v)}<option value="+">＋ ${esc(T('Un sujet à toi…'))}</option></optgroup>`; };
+    const actSelect = (attrs, v) => `<select ${attrs} data-rla-sujets data-prev="${esc(v)}">${actOptions(v)}</select>`;
+    /** « ＋ Un sujet à toi… » : un nom écrit à la main, gardé dans la liste (réglages) */
+    function ownSubject(sel) {
+        sel.value = sel.dataset.prev || 'birth'; if (!ext.openDialog) return;
+        ext.openDialog({eyebrow: caps('📚 Regarde là'), title: T('Un sujet à toi'), submitLabel: T('Ajouter'), body: `<label>${esc(T('Ce que tu cherches'))}<input name="sujet" maxlength="60" autocomplete="off" required placeholder="${esc(T('Une médaille, un moulin, un naufrage…'))}"></label><p class="form-help">${esc(T('Il s’ajoute à la liste, sous « Autre chose ». Tu peux le retirer dans les réglages.'))}</p>`,
+            onSubmit: f => { const a = RL.own('~' + f.querySelector('[name=sujet]').value); if (!a) { f.querySelector('[name=sujet]').focus(); return false; }
+                if (!S().mine.includes(a)) RL.save({mine: [...S().mine, a]}); if (!sel.isConnected) return true;
+                sel.innerHTML = actOptions(a); sel.value = a; sel.dispatchEvent(new Event('input', {bubbles: true})); sel.dispatchEvent(new Event('change', {bubbles: true})); return true; }});
+    }
+    document.addEventListener('change', e => { const t = e.target; if (!t.matches?.('select[data-rla-sujets]')) return; if (t.value === '+') { e.stopPropagation(); ownSubject(t); } else t.dataset.prev = t.value; }, true);
+    /** où et quand chercher ce sujet pour un ancêtre : ce qui lui manque, sinon les lieux et les années de sa fiche (les lieux les plus cités d'abord) */
+    async function lifeOf(pid, act) {
+        const m = (await RL.missing(pid).catch(() => [])).filter(x => RL.actOf(x.kind) === act && x.archive?.france !== false && (x.place || x.lat != null));
+        if (m.length) return m.map(x => ({place: String(x.place || ''), dep: x.archive?.code || '', lat: x.lat == null ? null : Number(x.lat), lon: x.lon == null ? null : Number(x.lon), from: Number(x.from) || 0, to: Number(x.to) || 0}));
+        const d = await A().api('person', {id: pid}), p = d.person || {}, by = new Map(), y = k => Number(p[k]) || 0, b = y('birth_year') || y('bapt_year'), z = y('death_year') || y('buri_year');
+        let from = b || (z ? z - 90 : 0), to = z || (b ? b + 90 : 0);
+        if (b && act === 'children') { from = b + 15; to = Math.min(to, b + 65); } else if (b && act === 'foundling') to = Math.min(to, b + 21); else if (b && act === 'school') { from = b + 4; to = Math.min(to, b + 25); }
+        for (const e of d.events || []) { if (!e.place_name || (e.country && !/^(france|fr)$/.test(M.fold(e.country)))) continue; const k = M.fold(e.place_name + ' ' + (e.county || '')), o = by.get(k) || by.set(k, {n: 0, place: e.place_name, dep: depByName(e.county), lat: e.latitude == null ? null : Number(e.latitude), lon: e.longitude == null ? null : Number(e.longitude), from, to}).get(k); o.n++; }
+        return [...by.values()].filter(x => resolve(x)).sort((a, b) => b.n - a.n).slice(0, 12);
+    }
     async function add(ctx, x, state = 'todo') {
         let person = ctx.person, act = ctx.act; if (!person || !act) { const w = await askWho(ctx); if (!w) return null; ({person, act} = w); }
         const r = await post({op: 'add', person_id: person, act, ref: x.src === 'M' ? '' : x.ref, title: x.title, cote: x.cote, dates: x.dates, service: serviceOf(x), dep: x.dep, ins: x.ins, url: x.url || '', note: x.note || '', want_from: ctx.from || 0, want_to: ctx.to || 0, state});
@@ -348,7 +376,7 @@
     async function renderSearch(host, o = {}) {
         host.classList.add('rla-host', 'rla-search'); host.innerHTML = UI().spinner ? UI().spinner(T('Lecture de la liste…')) : '';
         try { await load(); } catch (e) { host.innerHTML = listFails(e); return; }
-        const g = {...last, person: Number(o.person) || 0, act: RL.ACTS.includes(o.act) ? o.act : '', ins: X.at(o.ins)?.ins || '', page: 1};
+        const g = {...last, person: Number(o.person) || 0, act: RL.known(o.act) ? o.act : '', ins: X.at(o.ins)?.ins || '', page: 1};
         let quiet = false;
         if (g.person) { const b = await book(g.person).catch(() => null); if (!b || b.quiet) { quiet = true; g.person = 0; } }
         for (const k of ['q', 'dep', 'from', 'to']) if (o[k] !== undefined) g[k] = String(o[k] || ''); if (o.k) g.k = [].concat(o.k); if (o.w !== undefined) g.w = o.w ? 1 : 0;
@@ -357,7 +385,7 @@
         if (!host.isConnected) return;
         const st = host._rla = {person: g.person, act: g.act || 'birth', from: 0, to: 0, open: new Map(), rows: new Map(), draw: () => draw()};
         host.innerHTML = `${quiet ? UI().notice('info', esc(T('Peut-être encore en vie : l’app ne montre rien pour cette personne, et ne garde aucune piste.'))) : ''}
-            ${RO() ? '' : `<div class="rla-for" data-rla-for></div>`}
+            ${RO() ? '' : `<div class="rla-for" data-rla-for></div><details class="rla-adv rla-there" data-rla-there hidden><summary>📚 <span></span></summary><div></div></details>`}
             <div class="rla-f rla-crit"><label class="rla-w">${esc(T('Un mot, une commune, une cote'))}<input type="search" data-rla-g="q" maxlength="200" autocomplete="off" placeholder="${esc(T('notaire Langres, 3 Q, hospice…'))}"></label><label>${esc(T('Département'))}<select data-rla-g="dep">${depOptions(g.dep, 'Tous les départements')}</select></label>
                 <label>${esc(T('Années, de'))}<input type="number" min="0" max="2100" inputmode="numeric" data-rla-g="from"></label><label>${esc(T('à'))}<input type="number" min="0" max="2100" inputmode="numeric" data-rla-g="to"></label></div>
             <p class="rla-chip" data-rla-ins hidden></p>
@@ -370,34 +398,51 @@
         const q = s => host.querySelector(s), G = k => q(`[data-rla-g="${k}"]`);
         ['q', 'from', 'to'].forEach(k => { G(k).value = g[k] || ''; });
         const whoBar = () => { const h = q('[data-rla-for]'); if (!h) return; st.person = g.person;
-            h.innerHTML = `<span class="rla-lab">${esc(T('L’ajouter pour'))}</span><button type="button" class="button small secondary" data-rla-who>👤 <span data-i18n-off>${esc(g.person ? nameOf(g.person) : T('Choisir un ancêtre…'))}</span></button>${g.person ? `<button type="button" class="icon-button small" data-rla-who0 aria-label="${esc(T('Ne plus choisir d’ancêtre'))}">✕</button>` : ''}<select data-rla-act aria-label="${esc(T('Pour quel acte ?'))}">${actOptions(st.act)}</select>`; };
+            h.innerHTML = `<span class="rla-lab">${esc(T('L’ajouter pour'))}</span><button type="button" class="button small secondary" data-rla-who>👤 <span data-i18n-off>${esc(g.person ? nameOf(g.person) : T('Choisir un ancêtre…'))}</span></button>${g.person ? `<button type="button" class="icon-button small" data-rla-who0 aria-label="${esc(T('Ne plus choisir d’ancêtre'))}">✕</button>` : ''}${actSelect(`data-rla-act aria-label="${esc(T('Pour quel acte ?'))}"`, st.act)}${kindsOf(st.act).length ? `<button type="button" class="button small secondary" data-rla-only aria-pressed="false" title="${esc(kindsOf(st.act).map(k => T(M.KINDS[k][1])).join(' · '))}">🔍 ${esc(T('Ces papiers seulement'))}</button>` : ''}`; there(); };
+        /* les papiers qui parlent de ce sujet, et 📚 où regarder pour lui, d'après la fiche de cet ancêtre */
+        const kindsOf = a => (M.NEEDS[a] || []).filter(x => !x[2]).map(x => x[0]), sameKinds = () => { const k = kindsOf(st.act); return k.length > 0 && k.length === g.k.length && k.every(x => g.k.includes(x)); };
+        async function there(show) {
+            const box = q('[data-rla-there]'); if (!box) return; box.hidden = !(g.person && USUAL[st.act]); if (box.hidden) return; if (show) box.open = true;
+            box.querySelector('summary span').textContent = T('Regarde là pour : {acte}', {acte: actName(st.act).toLowerCase()}); if (!box.open) return;
+            const el = box.lastElementChild, key = g.person + '|' + st.act; if (el.dataset.for === key) return; el.dataset.for = key; el.innerHTML = UI().spinner ? UI().spinner(T('Lecture de la fiche…'), {inline: true}) : '';
+            const L = await lifeOf(g.person, st.act).catch(() => []), it = i => ({...L[i], person: g.person, act: st.act}); if (el.dataset.for !== key || !el.isConnected) return;
+            if (!L.length) { el.innerHTML = `<p class="muted">${esc(T('Sa fiche n’a pas encore de commune française : ajoute un lieu de naissance, de mariage ou de décès.'))}</p>`; return; }
+            const say = x => [x.place, x.from && x.to && x.from !== x.to ? `${x.from}-${x.to}` : x.from || x.to || ''].filter(Boolean).join(' · ');
+            el.innerHTML = `<p class="rla-ou"><span>${esc(T('D’après sa fiche :'))}</span> ${L.length > 1 ? `<select data-rla-ou aria-label="${esc(T('Lieu'))}" data-i18n-off>${L.map((x, i) => `<option value="${i}">${esc(say(x))}</option>`).join('')}</select>` : `<b data-i18n-off>${esc(say(L[0]))}</b>`}</p><div></div>`;
+            const put = i => { const h = document.createElement('div'); el.lastElementChild.replaceWith(h); return fill(h, it(i)); };
+            el.querySelector('select')?.addEventListener('change', e => { e.stopPropagation(); put(Number(e.target.value)); }); await put(0);
+        }
         const params = () => ({q: g.q, dep: g.dep, ins: g.ins, k: g.k, from: Number(g.from) || 0, to: Number(g.to) || 0, w: g.w ? undefined : false});
         function draw() {
             skin(host); Object.assign(last, {q: g.q, dep: g.dep, from: g.from, to: g.to, k: g.k, w: g.w}); st.from = Number(g.from) || 0; st.to = Number(g.to) || 0; // les années tapées sont celles qu'il cherche : gardées avec la piste
             const r = X.search({...params(), limit: g.page * 10}), of = new Map((BOOK.get(g.person)?.rows || []).filter(x => x.act === st.act && x.ref).map(x => [x.ref, x]));
             const L = r.rows.map(norm).map(x => (of.has(x.ref) ? {...x, lead: of.get(x.ref)} : x)); st.rows = new Map(L.map(x => [x.ref, x]));
+            const only = q('[data-rla-only]'); if (only) { only.setAttribute('aria-pressed', String(sameKinds())); only.classList.toggle('is-active', sameKinds()); }
             const any = !!(g.q || g.dep || g.ins || g.from || g.to || g.k.length); q('[data-rla-tot]').textContent = plural(r.total, 'inventaire', 'inventaires') + (any || g.w ? '' : ' ' + T('(sans les papiers d’après 1940)')); q('[data-rla-clear]').hidden = !(any || g.w);
             q('[data-rla-res]').innerHTML = L.map(x => lineHtml(x, {anyone: !g.person, open: st.open.has(x.ref), here: st.open.get(x.ref) || ''})).join('') || `<li class="rla-lieu is-empty"><b>${esc(T('Rien avec ces mots'))}</b><p>${esc(T('Essaie un seul mot : « notaire », « hospice », une commune, ou une cote comme « 3 Q ».'))}</p></li>`;
             q('[data-rla-suite]').innerHTML = r.total > L.length ? `<button type="button" class="button secondary" data-rla-next>＋ ${esc(T('Voir la suite'))}</button>` : '';
             q('[data-rla-kinds] summary small').textContent = g.k.length ? `(${g.k.length})` : '';
             const c = q('[data-rla-ins]'), t = g.ins && X.at(g.ins); c.hidden = !t; c.innerHTML = t ? `<span>📍 <span data-i18n-off>${esc(t.name)}</span></span><button type="button" class="link-button" data-rla-ins0>${esc(T('Chercher partout'))}</button>` : '';
         }
+        const tick = () => host.querySelectorAll('[data-rla-k]').forEach(c => { c.checked = g.k.includes(c.dataset.rlaK); });
         let tm = 0; const later = ms => { clearTimeout(tm); tm = setTimeout(() => { if (host.isConnected) draw(); }, ms); };
         host.oninput = e => {
             const t = e.target, k = t.dataset.rlaG;
             if (t.dataset.rlaK) { g.k = t.checked ? [...g.k, t.dataset.rlaK] : g.k.filter(x => x !== t.dataset.rlaK); g.page = 1; return later(0); }
-            if (t.matches('[data-rla-act]')) { st.act = t.value; return draw(); }
+            if (t.matches('[data-rla-act]')) { if (t.value === '+') return; const only = sameKinds(); st.act = t.value; if (only) { g.k = kindsOf(st.act); g.page = 1; tick(); } whoBar(); there(true); draw(); return q('[data-rla-act]')?.focus({preventScroll: true}); }
             if (!k) return; g[k] = k === 'w' ? (t.checked ? 1 : 0) : t.value.slice(0, 200); if (k === 'dep') g.ins = ''; g.page = 1; later(k === 'q' ? 170 : k === 'dep' || k === 'w' ? 0 : 250);
         };
         const choose = guard(async () => { const P = window.LCNDA_PICKER || A().picker; if (!P?.openPicker) return; const it = await P.openPicker({kind: 'person', title: T('Pour quel ancêtre ?'), allowCreate: false}); if (!it || !(Number(it.id) > 0)) return;
             const b = await book(Number(it.id)); if (!b || b.quiet) { A().toast?.(T('Cette personne est peut-être encore en vie : rien n’est gardé pour elle.'), 'error'); return; } g.person = Number(it.id); whoBar(); draw(); });
         host.onclick = e => {
             const b = e.target.closest('button'); if (!b) return;
-            if (b.matches('[data-rla-next]')) { const n = st.rows.size; g.page++; draw(); host.querySelectorAll('[data-rla-res] > .rla-lieu')[n]?.querySelector('button')?.focus({preventScroll: true}); }
+            if (b.matches('[data-rla-only]')) { g.k = sameKinds() ? [] : kindsOf(st.act); g.page = 1; tick(); draw(); }
+            else if (b.matches('[data-rla-next]')) { const n = st.rows.size; g.page++; draw(); host.querySelectorAll('[data-rla-res] > .rla-lieu')[n]?.querySelector('button')?.focus({preventScroll: true}); }
             else if (b.matches('[data-rla-who]')) choose(); else if (b.matches('[data-rla-who0]')) { g.person = 0; whoBar(); draw(); q('[data-rla-who]')?.focus(); }
             else if (b.matches('[data-rla-ins0]')) { g.ins = ''; draw(); G('q').focus(); }
             else if (b.matches('[data-rla-clear]')) { Object.assign(g, {q: '', dep: '', ins: '', from: '', to: '', k: [], w: 0, page: 1}); ['q', 'dep', 'from', 'to'].forEach(k => { G(k).value = ''; }); G('w').checked = false; host.querySelectorAll('[data-rla-k]').forEach(c => { c.checked = false; }); draw(); G('q').focus(); }
         };
+        q('[data-rla-there]')?.addEventListener('toggle', () => there());
         q('[data-rla-cover]').addEventListener('toggle', e => { const z = e.currentTarget.querySelector('div'); if (e.currentTarget.open && !z.firstChild) z.innerHTML = coverHtml(); });
         const mine = q('[data-rla-mine]'), field = n => mine.querySelector(`[name="${n}"]`), FIELDS = ['title', 'cote', 'dates', 'service', 'url'];
         const addMine = guard(async () => {
@@ -495,6 +540,7 @@
             <div class="rla-two"><div>
             <section class="maintenance-panel"><h3>${esc(T('Où le montrer'))}</h3>${tog('on', 'Montrer « Regarde là »')}<div class="rla-sub">${tog('gaps', '🔍 Que manque-t-il ?')}${tog('fiche', 'La fiche d’une personne décédée')}${tog('lieu', 'La fiche d’un lieu')}${tog('ouc', '🌍 Où chercher ?')}${tog('visite', '🗄 Préparer une visite', 'ajoute les cotes gardées dans ses pistes')}</div></section>
             <section class="maintenance-panel"><h3>${esc(T('Sous chaque acte'))}</h3>${radio('2', 'Les deux premiers, le reste plié', '« Regarde là », puis « ou là » : clair, et la page reste courte')}${radio('1', 'Le meilleur, le reste plié', 'plus court ; les autres en un clic')}${radio('all', 'Tout montrer', 'rien à ouvrir ; la page est plus longue')}${radio('0', 'Seulement un bouton', 'rien ne s’affiche avant ton clic')}<div class="rla-ranges" data-rla-r1></div><p class="muted">${esc(T('Pour les hypothèques et l’armée, l’app va toujours jusqu’à 90 km.'))}</p></section>
+            <section class="maintenance-panel"><h3>${esc(T('Tes sujets'))}</h3><p class="muted">${esc(T('Ils s’ajoutent à la liste « L’ajouter pour ».'))}</p><div class="rla-mine" data-rla-mes></div></section>
             <details class="maintenance-panel"><summary><b>⚙️ ${esc(T('Réglages avancés'))}</b></summary>
                 <label>${esc(T('Dans quel ordre'))}<select data-rla-s="tri"${ro ? ' disabled' : ''}><option value="auto"${s.tri === 'auto' ? ' selected' : ''}>${esc(T('Le plus utile d’abord, selon l’acte'))}</option><option value="moi"${s.tri === 'moi' ? ' selected' : ''}>${esc(T('Mon ordre à moi'))}</option></select></label><ul class="rla-sortes" data-rla-sortes></ul>
                 <div class="rla-ranges" data-rla-r2></div>
@@ -513,7 +559,10 @@
         const col = UI().colorField({value: s.color || '#055dff', compact: true}); if (!ro) { q('[data-rla-col]').appendChild(col); col.input.addEventListener('change', () => set({color: col.value === '#055dff' ? '' : col.value})); }
         const sortes = () => { const z = S(), o = [...z.order.filter(k => M.KINDS[k]), ...Object.keys(M.KINDS).filter(k => !z.order.includes(k))], mine = z.tri === 'moi'; q('[data-rla-sortes]').innerHTML = o.map((k, i) => `<li><label><input type="checkbox" data-rla-off="${k}"${z.off.includes(k) ? '' : ' checked'}${ro ? ' disabled' : ''}> ${M.KINDS[k][0]} ${esc(T(M.KINDS[k][1]))}</label>${mine && !ro ? `<button type="button" class="icon-button small" data-rla-up="${k}"${i ? '' : ' disabled'} aria-label="${esc(T('Monter : {x}', {x: T(M.KINDS[k][1])}))}">↑</button><button type="button" class="icon-button small" data-rla-down="${k}"${i < o.length - 1 ? '' : ' disabled'} aria-label="${esc(T('Descendre : {x}', {x: T(M.KINDS[k][1])}))}">↓</button>` : ''}</li>`).join(''); return o; };
         const acts = () => { const z = S().acts, num = (a, k, l, mx) => `<td><input type="number" min="0" max="${mx}" inputmode="numeric" data-rla-a="${a}" data-rla-ak="${k}" value="${esc(z[a]?.[k] ?? '')}" aria-label="${esc(`${actName(a)} : ${T(l)}`)}"${ro ? ' disabled' : ''}></td>`; q('[data-rla-acts]').innerHTML = RL.ACTS.map(a => `<tr><td>${RL.LABEL[a][0]} ${esc(actName(a))}</td><td><input type="checkbox" data-rla-a="${a}" data-rla-ak="on"${z[a]?.on === 0 ? '' : ' checked'} aria-label="${esc(actName(a))}"${ro ? ' disabled' : ''}></td>${num(a, 'show', 'D’emblée', 12)}${num(a, 'max', 'Au plus', 12)}${num(a, 'km', 'Distance (km)', 80)}${/^(birth|marriage|death)$/.test(a) ? num(a, 'margin', 'Marge (ans)', 10) : '<td>—</td>'}</tr>`).join(''); };
-        sortes(); acts();
+        const mes = () => { const l = S().mine; q('[data-rla-mes]').innerHTML = l.map(a => `<span class="rla-moi"><span data-i18n-off>${esc(a.slice(1))}</span>${ro ? '' : `<button type="button" class="icon-button small" data-rla-moins="${esc(a)}" aria-label="${esc(T('Retirer « {name} »', {name: a.slice(1)}))}">✕</button>`}</span>`).join('') + (ro ? (l.length ? '' : `<p class="muted">${esc(T('Aucun pour l’instant.'))}</p>`) : `<span class="rla-moi-new"><input data-rla-moi maxlength="60" placeholder="${esc(T('Une médaille, un moulin, un naufrage…'))}" aria-label="${esc(T('Un sujet à toi'))}"><button type="button" class="button small secondary" data-rla-plus>＋ ${esc(T('Ajouter'))}</button></span>`); };
+        const plus = () => { const f = q('[data-rla-moi]'), a = RL.own('~' + f.value); if (!a) return f.focus(); if (!S().mine.includes(a)) set({mine: [...S().mine, a]}); mes(); q('[data-rla-moi]').focus(); };
+        root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-rla-moi]')) { e.preventDefault(); plus(); } });
+        sortes(); acts(); mes();
         root.addEventListener('change', e => {
             const t = e.target, k = t.dataset.rlaS;
             if (t.name === 'rla-show') { const v = t.value === 'all' ? 12 : Number(t.value); return set({show: v}); }
@@ -523,6 +572,8 @@
         });
         root.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b) return;
+            if (b.matches('[data-rla-plus]')) return plus();
+            if (b.dataset.rlaMoins) { const a = b.dataset.rlaMoins, was = S().mine; set({mine: was.filter(x => x !== a)}); mes(); A().undoToast?.(T('Sujet retiré de la liste.'), {undo: () => { set({mine: was}); if (root.isConnected) mes(); }}); return; }
             if (b.dataset.rlaUp || b.dataset.rlaDown) { if (moveLi(b, !!b.dataset.rlaUp)) set({order: [...q('[data-rla-sortes]').querySelectorAll('[data-rla-off]')].map(x => x.dataset.rlaOff)}); return; }
             if (b.dataset.rlaRaz !== undefined) { const before = JSON.stringify(S()), tuto = S().tuto; RL.save(null); if (Object.keys(tuto).length) RL.save({tuto}); again(); A().undoToast?.(T('Les réglages sont comme au départ.'), {undo: () => { RL.save(JSON.parse(before)); if (document.querySelector('.rla-settings')) settings(); }}); }
         });

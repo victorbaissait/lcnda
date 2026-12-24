@@ -18,6 +18,7 @@
     ext.personBlocks = ext.personBlocks || {};
     const esc = v => A().escapeHtml(v ?? '');
     const S = () => A().state;
+    const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 app-i18n.js
     const post = (action, body) => A().api(action, {}, {method: 'POST', body});
     const TYPES = {identity: 'Identité / doublon', relationship: 'Relation familiale', date: 'Date', place: 'Lieu', other: 'Autre'};
     const STATUS = {open: ['Ouverte', 'blue'], confirmed: ['Confirmée', 'green'], rejected: ['Rejetée', 'grey']};
@@ -81,7 +82,7 @@
             <header><h3>${esc(o.label)}</h3>${ro ? '' : `<button type="button" class="icon-button small" data-hc-rename title="✎ Renommer" aria-label="Renommer cette réponse">✎</button><button type="button" class="icon-button small" data-hc-opt-del title="Retirer cette réponse" aria-label="Retirer cette réponse">×</button>`}</header>
             <p class="h-hc-score"><b>${esc(signed(o.score))}</b> ${Number(d.leader) === o.id ? UI().badge('En tête', 'green') : ''}${o.chosen ? UI().badge('Retenue', 'blue') : ''}${val ? `<span class="h-hc-val">${val}</span>` : ''}</p>
             ${sideHtml(o, 'for', ro)}${sideHtml(o, 'against', ro)}
-            <footer>${o.chosen && concluded ? `<span class="muted">★ Retenue ${UI().when ? UI().when(d.hypothesis.concluded_at) : esc(d.hypothesis.concluded_at)}</span>` : ro ? '' : `<button type="button" class="button" data-hc-conclude ${concluded ? 'disabled' : ''}>✓ Retenir « ${esc(o.label)} »</button>`}</footer></section>`;
+            <footer>${o.chosen && concluded ? `<span class="muted">★ Retenue ${UI().when ? UI().when(d.hypothesis.concluded_at) : esc(d.hypothesis.concluded_at)}</span>` : ro ? '' : `<button type="button" class="button" data-hc-conclude ${concluded ? 'disabled' : ''}>${i18n('✓ Retenir « {nom} »', {nom: esc(o.label)})}</button>`}</footer></section>`;
     }
     function newColHtml(d) {
         const f = d.field;

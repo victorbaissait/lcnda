@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1898 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1902 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -660,6 +660,10 @@ Onglet Personnes : le bloc 📁 Dossiers est au-dessus de la liste. « ＋ » cr
 
 Un clic sur un dossier ouvre sa page : ses sous-dossiers, puis ses personnes (celles des sous-dossiers aussi, ou non). Pour chacune, tu peux écrire pourquoi elle est là ; si elle vient d’un document, « D’où ça vient » le dit. Tu peux chercher, trier (nom, naissance, derniers rangés, ton ordre), cocher plusieurs personnes pour les mettre aussi ailleurs, les déplacer, les sortir, ou les envoyer dans un panier ou une enquête, imprimer la liste ou l’exporter en tableau.
 
+### Peut-on mettre des étiquettes à un dossier de personnes, lui faire un panier, ou le mettre sous la liste ?
+
+Oui, avec le menu ⋯ du dossier. Étiquettes : clique sur Nom, couleur, étiquettes, note… et mets-en autant que tu veux, comme des tags. Sur la page de tous les dossiers, un clic sur une étiquette ne montre que les dossiers qui l’ont. Panier : Créer un panier avec ce dossier… fait un panier 🧺 du même nom, avec les personnes du dossier. Celles que tu rangeras plus tard dans le dossier iront aussi dans le panier ; la fenêtre du dossier a une case pour l’arrêter. Supprimer le dossier ne supprime pas le panier. Place : le ⋯ du bloc 📁 Dossiers met tous les dossiers au-dessus ou en dessous de la liste des personnes.
+
 ### Comment garder des gens cités qui ne sont pas de ma famille ?
 
 Ouvre un dossier → « ＋ Ajouter des personnes » → « des gens cités » : écris un nom par ligne, par exemple « Jean MAZAUD 1790-1850, voisin », puis « Préparer les fiches ». L’app sépare le prénom, le nom, les années et la remarque, sans rien deviner, et te demande si la personne est déjà dans ta base quand le nom existe. Tu corriges, puis « Mettre dans le dossier ». La case « pas de ma famille » est cochée : ces fiches sont marquées hors généalogie.
@@ -718,7 +722,7 @@ Dans le ⋯ de la barre d’une liste, « 🔗 Aller vers… » ouvre tes raccou
 
 ### Comment ajouter un onglet au menu ?
 
-Le petit « ＋ » gris au bout du menu (ou Réglages → Menus et colonne → onglet « Menu » → « ＋ Ajouter un onglet… ») : coche une carte, l’onglet arrive à la fin du menu, avant Réglages (« ↶ Annuler » dans le message). Les cartes « conseillé pour toi » suivent ton usage de l’app. Décocher cache l’onglet ; un raccourci se « Retire » dans « Ordre et noms du menu principal ». Un onglet ajouté à la main n’est jamais caché par un changement d’usage. La case « Montrer le ＋ au bout du menu » l’enlève ; pas de ＋ en mode consultation ni en mode simple. Il y a 68 onglets possibles : Battues, Tableaux, Cousinades, Sources, Lieux, Doutes et preuves… La fenêtre peut aussi se ranger par thèmes (« Essayer la nouvelle » en bas de la fenêtre, ou Réglages → Menus → ⚙️ Réglages avancés) : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, et 👁 « Ne plus me le proposer » (« ↶ Annuler » ; « Montrer aussi ceux que j’ai masqués » les fait revenir).
+Le petit « ＋ » gris au bout du menu (ou Réglages → Menus et colonne → onglet « Menu » → « ＋ Ajouter un onglet… ») : coche une carte, l’onglet arrive à la fin du menu, avant Réglages (« ↶ Annuler » dans le message). Les cartes « conseillé pour toi » suivent ton usage de l’app. Décocher cache l’onglet ; un raccourci se « Retire » dans « Ordre et noms du menu principal ». Un onglet ajouté à la main n’est jamais caché par un changement d’usage. La case « Montrer le ＋ au bout du menu » l’enlève ; pas de ＋ en mode consultation ni en mode simple. Il y a 71 onglets possibles : Battues, Tableaux, Cousinades, Sources, Lieux, Doutes et preuves… La fenêtre peut aussi se ranger par thèmes (« ⇄ Passer à la nouvelle fenêtre » en haut de la fenêtre, « ⇄ Revenir à l’ancienne fenêtre » pour revenir, ou Réglages → Menus → ⚙️ Réglages avancés) : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, et 👁 « Ne plus me le proposer » (« ↶ Annuler » ; « Montrer aussi ceux que j’ai masqués » les fait revenir).
 
 ### Peut-on avoir les recueils ou la fiche d’un village dans le menu du haut ?
 
@@ -2061,6 +2065,10 @@ Recherche → Type de recherche → « 🔍 Que manque-t-il ? ». Pour chaque an
 ### Comment savoir quel registre d’archives ouvrir pour un acte qui manque ?
 
 Onglet Recherche → « 🔍 Que manque-t-il ? ». Sous chaque acte, l’app écrit « Regarde là : … », puis « ou là : … » : le nom du registre, sa cote, ses années, le service qui le garde, et pourquoi elle te le propose (« ✓ sa commune », « ✓ couvre ces années »…). Le reste est plié : un clic montre les autres endroits. Tu retrouves la même chose sur la fiche d’une personne décédée (bloc 📚 Regarde là), dans « 🌍 Où chercher ? » et sur la fiche d’un lieu. La liste dit où chercher ; elle ne dit jamais que l’acte y est.
+
+### Dans « Regarde là », peut-on chercher autre chose qu’une naissance, un mariage ou un décès ?
+
+Oui. En haut de la page, la liste L’ajouter pour propose aussi : les enfants, un divorce, une tutelle, un enfant trouvé, les papiers d’une famille, les terres, les achats et les ventes, un testament, les biens nationaux, un métier, une école, les élections, un passeport, un prêtre, l’hôpital, la guerre, un procès, la vie de la commune. Choisis un sujet : 🔍 Ces papiers seulement ne montre que les inventaires qui en parlent. Si une personne est choisie, l’app part des lieux et des années de sa fiche. ＋ Un sujet à toi… ajoute le tien, par exemple « Un moulin ». Il reste dans la liste ; pour l’enlever : réglages de « Regarde là », Tes sujets.
 
 ### À quoi servent « ○ À voir », « 🚫 Vu, rien » et « ✓ Trouvé » ?
 
@@ -4659,6 +4667,14 @@ Recueil → onglet 🗂 État → « 🔍 Pages blanches et doublons » : l’ap
 ### Comment voir mes documents sur une carte ou sur une frise ?
 
 Documents, à droite : « 🗺 Carte » (un rond par lieu, un clic montre ses documents) ou « 📅 Frise » (les documents rangés par décennie), à côté de « ▦ Vignettes ». Le choix est gardé ; il suit les filtres de la colonne de gauche.
+
+### J’ai des photos, un PDF et une page web qui parlent de la même chose : comment tout combiner ?
+
+Où cliquer : Listes › 📚 Ranger ce qu’on a trouvé › 🗂 Tout d’un coup. Donne tout ensemble, même mélangé : les photos (ou un dossier, un .zip), le PDF, la page web (.html), le tableau. L’app trie sur ton ordinateur et te dit dans quel ordre faire. 1. Les photos et le tableau font un recueil : chaque nom retrouve sa photo. 2. Le PDF et la page web se lisent à côté des photos dont ils parlent. « photo 3213 », « IMG_3213 » ou une image de la page suffisent pour que l’app fasse le lien ; un numéro tout seul est marqué à vérifier, sauf dans un index de noms où tous les numéros sont des photos (« 3245-46 » veut dire 3245 et 3246). 3. Pour chaque info, tu vois la page, la phrase et la photo. Rien n’entre dans l’app sans ton clic. Tes photos sont déjà dans un recueil ? Ouvre-le et clique sur 📚 Ranger ce qu’on a trouvé : il suffit de donner le PDF et la page web.
+
+### Où trouver le bouton « 📚 Ranger ce qu’on a trouvé » ?
+
+Il est là où tu reviens avec une trouvaille : Documents, Sources, Recueils, Dépouillements, Enquêtes, Journal des recherches, Visites d’archives, Courriers, Médias, « Que manque-t-il ? », la page d’un lieu, un panier, un dossier de personnes, et la fiche d’une personne (📚 en haut de la fiche, et dans le bloc Médias). Clique dessus dans une enquête, une fiche ou un recueil déjà créés : l’app sait où ranger, dans cette enquête, sur cette fiche, ou avec les photos de ce recueil. ✕ Retirer annule ce choix. Tu peux aussi en faire un onglet du menu (le ＋ au bout du menu) ou un bouton en haut de l’app (Réglages › Apparence › Boutons en haut à droite). Et si tu importes des fichiers de plusieurs sortes, la fenêtre propose 🗂 Les ranger ensemble.
 
 ### Un livre, une revue, le travail d’un cousin, un rapport : comment en tirer ce qu’il dit ?
 

@@ -110,8 +110,8 @@
             if (!all.length) { body.innerHTML = head + emptyLine(st.q ? `${i18n('Rien pour « {q} »{x}. Vérifie l’orthographe, cherche un morceau du mot (« vv », « legit »…), ou choisis « Toutes les langues ».', {q: st.q, x: st.lang ? ` ${i18n('en {lang}', {lang: L().nomLangue(st.lang)})}` : ''})}` : i18n('Rien dans cette rubrique.')); bindNum(); return; }
             const langName = code => (st.lang ? '' : S(L().langOf?.(code)?.name || ''));
             body.innerHTML = `${head}<p class="la-count">${nf(all.length, 0)} ${all.length > 1 ? i18n('mots et formules') : 'mot'}</p><dl class="la-dict" data-i18n-off>${rows.map(({item: e}) => `<div class="la-row">
-                <dt${langAttrs(e.lang)}>${mark(e.t, st.q)}${e.tr?.length ? `<small class="la-tr" lang="fr">${esc(e.tr[0])}</small>` : ''}</dt><dd>${mark(S(e.d), st.q)}${e.ex ? `<small class="la-ex"${langAttrs(e.lang)}>${esc(e.ex)}</small>` : ''}</dd>
-                <span class="la-row-tags">${badge(L().KINDS[e.k]?.replace(/^\S+\s/, '') || e.k, KIND_BADGE[e.k] || 'grey')}${langName(e.lang) && e.lang !== 'fr' ? ` <small class="la-acte la-lang">${esc(langName(e.lang))}</small>` : ''}${e.a && e.a !== 'general' ? ` <small class="la-acte">${esc(L().ACTES[e.a] || '')}</small>` : ''}${e.src ? ` <small class="la-acte" title="${esc(i18n('Repris de {src}', {src: esc(e.src)}))}">${esc(e.src)}</small>` : ''}</span>
+                <dt${langAttrs(e.lang)}>${mark(e.t, st.q)}${e.tr?.length ? `<small class="la-tr" lang="fr">${esc(e.tr[0])}</small>` : ''}</dt><dd>${mark(S(e.d), st.q)}${e.ex ? `<small class="la-ex"${langAttrs(e.lang)}>${esc(S(e.ex))}</small>` : ''}</dd>
+                <span class="la-row-tags">${badge(L().KINDS[e.k]?.replace(/^\S+\s/, '') || e.k, KIND_BADGE[e.k] || 'grey')}${langName(e.lang) && e.lang !== 'fr' ? ` <small class="la-acte la-lang">${esc(langName(e.lang))}</small>` : ''}${e.a && e.a !== 'general' ? ` <small class="la-acte">${esc(L().ACTES[e.a] || '')}</small>` : ''}${e.src ? ` <small class="la-acte" title="${esc(i18n('Repris de {src}', {src: esc(e.src)}))}">${esc(S(e.src))}</small>` : ''}</span>
                 <button type="button" class="icon-button small la-copy" data-la-copy="${esc(`${e.t} : ${S(e.d)}`)}" title="${esc(i18n('Copier'))}" aria-label="${esc(i18n('Copier « {t} »', {t: esc(e.t)}))}">📋</button></div>`).join('')}</dl>`;
             if (all.length > st.shown && UI().moreButton) body.appendChild(UI().moreButton({remaining: all.length - st.shown, step: 60, onClick: () => { st.shown += 60; drawDict(); }}));
             if (langFoot()) body.insertAdjacentHTML('beforeend', langFoot());
@@ -129,13 +129,13 @@
             if (!list.length) { body.innerHTML = head + emptyLine(st.q ? i18n('Aucune lettre pour « {q} ». Essaie « s long », « r rond », « u n », « ligature », « kurrent ».', {q: st.q}) : i18n('Pas encore de lettres dessinées pour cette langue : elle s’écrit comme le français. Regarde ses mots dans 🔍 Dictionnaire.'), '✍️'); bindNum(); return; }
             body.innerHTML = `${head}<p class="la-count">${i18n(list.length > 1 ? '{n} formes de lettres · trait dessiné à la main, comme dans les registres' : '{n} forme de lettres · trait dessiné à la main, comme dans les registres', {n: nf(list.length, 0)})}</p><div class="la-letters">${list.map(l => `<article class="la-letter" data-la-letter="${esc(l.id)}">
                 <div class="la-letter-draw"><figure>${L().glyphSvg(l.seen, {title: i18n('{lettre} : se lit {son}', {lettre: S(l.name), son: S(l.read)})})}<figcaption>${i18n('on voit')}</figcaption></figure>${l.cmp.length ? `<figure class="is-cmp">${L().glyphSvg(l.cmp, {title: i18n('à ne pas confondre')})}<figcaption>${i18n('à ne pas confondre')}</figcaption></figure>` : ''}</div>
-                <h4>${mark(S(l.name), st.q)}${!st.lang && l.lang !== 'fr' ? ` <small class="la-acte la-lang">${esc(S(L().langOf?.(l.lang)?.name || ''))}</small>` : ''}</h4><p class="la-read">se lit <b${S(l.read) === l.read ? langAttrs(l.lang) : ''}>${esc(S(l.read))}</b></p><p class="la-note">${mark(S(l.note), st.q)}</p></article>`).join('')}</div>${langFoot()}`;
+                <h4>${mark(S(l.name), st.q)}${!st.lang && l.lang !== 'fr' ? ` <small class="la-acte la-lang">${esc(S(L().langOf?.(l.lang)?.name || ''))}</small>` : ''}</h4><p class="la-read">${i18n('se lit {son}', {son: `<b${S(l.read) === l.read ? langAttrs(l.lang) : ''}>${esc(S(l.read))}</b>`})}</p><p class="la-note">${mark(S(l.note), st.q)}</p></article>`).join('')}</div>${langFoot()}`;
             bindNum();
         }
         function exoCard(x) {
             const best = store.get(LA_BEST, {})[x.id], ln = L().langOf?.(x.lang);
             return `<button type="button" class="la-exo-card" data-la-exo="${esc(x.id)}"><span class="la-exo-ico" aria-hidden="true">${esc(x.icon || '📜')}</span><span class="la-exo-txt"><b>${mark(S(x.title), st.q)}</b><small>${esc(S(x.tip))}</small></span>
-                <span class="la-exo-tags">${ln && !ln.builtin ? `<small class="la-acte la-lang">${esc(S(ln.name))}</small>` : ''}${badge(x.level, LEVEL_BADGE[x.level] || 'grey')}${best != null ? badge(`Meilleur : ${best} %`, best >= 90 ? 'green' : 'blue') : ''}</span></button>`;
+                <span class="la-exo-tags">${ln && !ln.builtin ? `<small class="la-acte la-lang">${esc(S(ln.name))}</small>` : ''}${badge(S(x.level), LEVEL_BADGE[x.level] || 'grey')}${best != null ? badge(i18n('Meilleur : {n} %', {n: best}), best >= 90 ? 'green' : 'blue') : ''}</span></button>`;
         }
         function drawExos() {
             if (st.exo) return drawExo(L().EXERCISES.find(x => x.id === st.exo));
@@ -147,7 +147,7 @@
             if (!x) { st.exo = ''; return drawExos(); }
             const P = L().parseExercise(x);
             body.innerHTML = `<div class="la-exo">
-                <div class="la-exo-head"><button type="button" class="button small secondary" data-la-back>← ${i18n('Tous les exercices')}</button><h4>${x.icon} ${esc(S(x.title))}</h4>${badge(x.level, LEVEL_BADGE[x.level] || 'grey')}</div>
+                <div class="la-exo-head"><button type="button" class="button small secondary" data-la-back>← ${i18n('Tous les exercices')}</button><h4>${x.icon} ${esc(S(x.title))}</h4>${badge(S(x.level), LEVEL_BADGE[x.level] || 'grey')}</div>
                 <div class="la-old"${langAttrs(x.lang || 'fr')} aria-label="${esc(i18n('Le texte comme sur le registre'))}">${esc(P.shown)}</div>
                 <label class="la-answer"><span>${i18n('Ta lecture')} <small class="muted">${i18n('(développe les abréviations : « par. » → paroisse)')}</small></span><textarea data-la-answer dir="auto" rows="5" spellcheck="false" placeholder="${esc(i18n('Écris ici ce que tu lis, mot après mot…'))}"></textarea></label>
                 <div class="la-exo-actions"><button type="button" class="button" data-la-correct>✓ Corriger</button><button type="button" class="button secondary" data-la-hint>💡 ${i18n('Un indice', {ctx: 'exercice'})}</button><button type="button" class="button secondary" data-la-solution>👁 ${i18n('Voir la solution')}</button><button type="button" class="button secondary" data-la-reset>↻ Recommencer</button></div>

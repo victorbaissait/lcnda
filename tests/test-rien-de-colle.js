@@ -344,6 +344,19 @@ if (require.main === module) (async () => {
             assert.ok(found.some(f => f.kind === 'champ' && f.bad.some(b => b.kind === 'deborde')), JSON.stringify(found));
             await p.context().close();
         });
+        await t('les fenêtres simples : de l’air entre deux champs, à 1440 et à 390 px ; une fenêtre qui a déjà sa mise en page n’en prend pas plus', async () => {
+            for (const width of [1440, 390]) {
+                const p = await newPage(browser, base, {width});
+                const r = await p.evaluate(() => {
+                    const mesure = (body, cls) => { const d = window.LCNDA_EXT.openDialog({eyebrow: 'ESSAI', title: 'Essai', submitLabel: 'Fermer', onSubmit: () => true, body}), dlg = d?.nodeType ? d : document.querySelector('dialog[open]:last-of-type'), b = dlg.querySelector('.h-dialog-body'); if (cls) b.classList.add(cls);
+                        const k = [...b.children].map(e => e.getBoundingClientRect()), o = k.slice(1).map((x, i) => Math.round(x.top - k[i].bottom)); dlg.close(); return o; };
+                    const champs = '<label>Nom<input name="a"></label><label>Lieu<input name="b"></label><label>Note<textarea name="c"></textarea></label>';
+                    return {simple: mesure(champs), grille: mesure(champs, 'form-grid')};
+                });
+                assert.ok(r.simple.length === 2 && r.simple.every(x => x >= 8), `${width} px : ${JSON.stringify(r)}`); assert.ok(r.grille.every(x => x <= Math.max(...r.simple) + 12), `${width} px : ${JSON.stringify(r)}`);
+                await p.context().close();
+            }
+        });
         await t('le détecteur de la colonne voit une carte collée à la barre, une phrase collée sous les boutons et des textes décalés (témoin)', async () => {
             const p = await newPage(browser, base);
             await go.module('recherche')(p);

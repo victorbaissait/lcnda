@@ -173,8 +173,9 @@
         // 🔎 recherches : « 🗺 Carte » et « ⤓ Exporter » d'abord (réglage genealogie-recherche-boutons : 'outils' par défaut, 'ecran' = les boutons de l'écran d'abord)
         const toolsFirst = (() => { try { return localStorage.getItem('genealogie-recherche-boutons') !== 'ecran'; } catch (_) { return true; } })();
         const rankOf = x => (toolsFirst && x.matches?.('[data-rk-map-btn], [data-rp-export]') ? 0 : 1);
-        const others = vis.filter(x => x !== primary && x !== reset && !x.hasAttribute('data-ph-more')).map((x, i) => [x, i]).sort((a, b) => rankOf(a[0]) - rankOf(b[0]) || a[1] - b[1]).map(a => a[0]);
-        const front = [reset, ...others].filter(Boolean).slice(0, 2); // (data-ph-more : toujours dans ⋯, ex. « 🖼 Cadres… », heritage-cadres-pages.js)
+        const porte = vis.find(x => x.matches('[data-rgx-open]')) || null; // 📚 Ranger ce qu'on a trouvé : toujours sous la main, en plus des deux autres (app-ranger-trouve.js)
+        const others = vis.filter(x => x !== primary && x !== reset && x !== porte && !x.hasAttribute('data-ph-more')).map((x, i) => [x, i]).sort((a, b) => rankOf(a[0]) - rankOf(b[0]) || a[1] - b[1]).map(a => a[0]);
+        const front = [...[reset, ...others].filter(Boolean).slice(0, 2), porte].filter(Boolean); // (data-ph-more : toujours dans ⋯, ex. « 🖼 Cadres… », heritage-cadres-pages.js)
         const over = items.filter(x => x !== primary && !front.includes(x));
         if (reset && !reset.children.length && !same(reset.textContent.trim(), '↺ Remettre comme au départ')) reset.textContent = '↺ Remettre comme au départ';
         // ⚙ la barre à la carte (app-barres.js) : la règle ci-dessus donne la place de départ de chaque bouton, les choix gardés
@@ -185,9 +186,9 @@
             if (acts.getAttribute('data-bar-key') !== key) { acts.setAttribute('data-bar-key', key); acts._barSig = ''; acts._barFit = Infinity; }
             const first = !acts.dataset.barInit; acts.dataset.barInit = '1';
             if (first) [primary, ...front, ...over].filter(Boolean).forEach((el, i) => { if (!el.dataset.barN) el.dataset.barN = String(i); }); // l'ordre K5 : bouton bleu, ↺, 2 boutons, le reste
-            const shownDefs = () => items.filter(x => x.dataset.barDef === 'button' && x !== primary).length;
+            const shownDefs = () => items.filter(x => x.dataset.barDef === 'button' && x !== primary && x !== porte).length;
             B.prepare(acts, el => (first ? ((el === primary || front.includes(el)) && !el.hasAttribute('data-ph-more') ? 'button' : 'menu')
-                : el === primary || (el.parentElement === acts && !el.hasAttribute('data-ph-more') && shownDefs() < 2) ? 'button' : 'menu'));
+                : el === primary || el === porte || (el.parentElement === acts && !el.hasAttribute('data-ph-more') && shownDefs() < 2) ? 'button' : 'menu'));
             B.arrange(acts);
             if (saved && acts.firstElementChild !== saved) acts.prepend(saved);
         } else {

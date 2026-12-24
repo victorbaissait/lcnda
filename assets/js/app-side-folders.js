@@ -22,6 +22,7 @@
     const depthMsg = n => (n === 3 ? 'Trois niveaux de dossiers au plus : choisis un dossier moins profond.' : `${n} niveaux de dossiers au plus : choisis un dossier moins profond.`);
     const COLOR = /^#[0-9a-f]{6}$/i;
     const ITEM_ID = {diagram: /^\d{1,12}$/, graph: /^[A-Za-z0-9_-]{1,64}$/, document: /^\d{1,12}$/};
+    const tr = (t, v) => (window.LCNDA_I18N?.t ? window.LCNDA_I18N.t(t, v) : String(t).replace(/\{(\w+)\}/g, (_, k) => v?.[k] ?? ''));
     const WORD = {diagram: ['diagramme', 'diagrammes'], graph: ['graphique', 'graphiques'], document: ['document', 'documents']};
     const DRAG = new Set(['diagram', 'document']); // on range en glissant (Mes graphiques : par « 📁 Ranger » seulement)
     const A = () => window.LCNDA_APP;
@@ -231,7 +232,7 @@
         const draw = () => {
             dialog.querySelector('[data-sf-opts]').innerHTML = opt('', 'Sans dossier', 0) + tree().map(([f, depth]) => opt(f.id, `📁 ${esc(f.name)}`, depth)).join('');
         };
-        dialog.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">MES ${esc(WORD[kind][1].toUpperCase())}</span><h2>📁 Ranger « ${esc(name || '')} »</h2></div><button class="icon-button" type="button" data-sf-cancel aria-label="Fermer">×</button></div>
+        dialog.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">${esc(tr(`Mes ${WORD[kind][1]}`).toUpperCase())}</span><h2>📁 ${esc(tr('Ranger « {name} » dans…', {name: name || ''}))}</h2></div><button class="icon-button" type="button" data-sf-cancel aria-label="Fermer">×</button></div>
             <div class="sf-range-body"><div class="sf-opts" data-sf-opts role="radiogroup" aria-label="Dossier"></div><button type="button" class="button small secondary sf-newbtn" data-sf-new>＋ Nouveau dossier…</button></div>
             <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-sf-cancel>Annuler</button><button type="submit" class="button" data-sf-ok>Ranger</button></div></form>`;
         document.body.appendChild(dialog);

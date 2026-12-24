@@ -1514,6 +1514,9 @@ img[src$="#lcnda-bw"], image[href$="#lcnda-bw"] { filter: grayscale(1) contrast(
    un libellé « à côté » (Style [choix]) : 6 px entre les deux */
 :where(.h-dialog-body > label:not([class]), .h-sc-newname, .sc-good label, .h-cmp-right label, .ct-ac > label, .cx-body > label, .h-block-label):where(:not(:has(> input[type=checkbox], > input[type=radio]))) { display: grid; gap: 4px; }
 :where(.h-dialog-body > label:not([class]), .h-sc-newname, .ct-ac > label, .cx-body > label, .h-block-label) > :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea) { width: 100%; }
+/* une fenêtre simple (des champs l'un sous l'autre) : 12 px d'air sous l'en-tête, entre deux champs et au-dessus de la barre du bas.
+   Ne pèse rien : la marge propre d'une fenêtre l'emporte ; pas dans une grille ou une rangée, qui ont déjà leur écart. */
+:where(.h-dialog-body:not(.form-grid, .sacte-dialog *, .ep8-dlg *, .vl-dialog *) > label:not([class])) { margin-block: 12px; }
 :where(.h-cite-bar, .cl-out, .bk-team-tools) > label > :is(input, select) { margin-left: 6px; }
 /* des fenêtres dont le contenu touchait le bord (trouvées par test-rien-de-colle-3.js) */
 .sd-wiz .sd-wroot > form > :not(.modal-head, .modal-actions) { padding-left: 20px; padding-right: 20px; }

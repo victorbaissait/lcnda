@@ -105,7 +105,7 @@
         const counts = d.counts || {};
         ws.innerHTML = `<section class="page h-gaps"><header class="page-header"><div><span class="eyebrow">RECHERCHE · QUE MANQUE-T-IL ?</span><h2>${d.root_name ? i18n('Les actes à chercher pour la lignée de {name}', {name: esc(d.root_name)}) : i18n('Les actes à chercher')}</h2>
                 <p class="muted">${i18n('{searches} pour {ancestors} ancêtres sur {gens} générations, chez {services}.', {searches: plural(d.total, 'recherche', 'recherches'), ancestors: Number(d.ancestors || 0), gens: Number(d.generations || 0), services: plural((d.archives || []).length, 'service d’archives', 'services d’archives')})} ${i18n('Les plus proches générations d’abord : leurs actes sont les plus faciles à trouver, et chacun ouvre la porte du suivant.')}</p></div>
-                <div class="page-actions"><button type="button" class="button secondary" data-gaps-print>🖨 Imprimer pour aller aux archives</button></div></header>
+                <div class="page-actions"><button type="button" class="button secondary" data-gaps-print>🖨 Imprimer pour aller aux archives</button>${ext.rangerTrouve?.porte?.() || ''}</div></header>
             <div class="h-gaps-bar"><div class="h-gaps-who"><span class="h-gaps-lab" id="h-gaps-who-lab">${esc(i18n('Pour qui ?'))}</span><span class="h-gaps-who-row"><button type="button" class="button secondary h-gaps-pick" data-gaps-pick aria-labelledby="h-gaps-who-lab h-gaps-who-name" title="${esc(i18n('Chercher ce qui manque à la lignée d’une autre personne'))}">👤 <span id="h-gaps-who-name" data-i18n-off>${esc(d.root_name || '…')}</span> ▾</button>
                 ${chosen ? `<button type="button" class="link-button" data-gaps-reset>${esc(i18n('↺ Revenir à {name}', {name: d.default_root_name || ''}))}</button>` : ''}</span></div>
                 <label>Générations<select data-gaps-gen>${GENS.map(n => `<option value="${n}" ${n === v.gen ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -178,7 +178,7 @@
             b.disabled = true;
             try {
                 await api('save_archive_digest', {}, {method: 'POST', body: {id: 0, place_id: it.place_id || 0, city_name: it.place || '', department: it.archive?.department || '', archive_service: it.archive?.label || '', year_text: years(it), record_type: it.record_type || 'autre', status: 'todo',
-                    searched: `${KINDS[it.kind]?.[1] || it.what} ${deNom(it.name)} (Sosa ${it.sosa}) — ${it.why}`, notes}});
+                    searched: `${i18n('{what} de {name}', {what: i18n(KINDS[it.kind]?.[1] || it.what), name: it.name})} (Sosa ${it.sosa}) — ${i18n(it.why)}`, notes}});
                 it.digested = [...(it.digested || []), {year_text: years(it), status: 'todo'}]; b.textContent = '✓ Ajouté'; toast('Ajouté au suivi : Recherche → Dépouillement d’archive.');
                 const art = b.closest('[data-gap-i]'); art.outerHTML = row(it, {noPerson: cadres.on() || v.group === 'person', noArchive: v.group === 'archives'});
             } catch (err) { b.disabled = false; toast(err.message, 'error'); }

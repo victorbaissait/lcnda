@@ -74,6 +74,7 @@
         dit(T('Je lis le document…')); await pause(20);
         const u8 = new Uint8Array(await file.arrayBuffer()); if (!u8.length) throw new Error(T('Ce fichier est vide.'));
         const finger = `${u8.length}-${crc(u8)}`, same = await api('dlu_same', {size: u8.length, crc: finger.split('-')[1]}).catch(() => ({}));
+        if (/\.html?$/i.test(file.name)) X.photos?.lirePage(finger, u8); // 🖼 ses images, avant qu’elles soient enlevées
         if (isPdf(u8)) return {pdf: true, finger, same, file, lire: () => readPdf(u8, alive)};
         if (/\.pdf$/i.test(file.name)) throw new Error(T('Ce fichier porte le nom d’un PDF, mais ce n’en est pas un.'));
         if (!ext.textDocTools?.readAny) throw new Error(T('Cet écran n’a pas pu se charger. Recharge la page.'));
@@ -200,7 +201,7 @@
         const a = M().about(R.model); if (a.vide) return sansTexte(R, ids);
         dit(T('Je garde le document…')); const r = await post(depart(R, ids, o, name)); let row = r.doc;
         if (garder) { try { row = (await post({op: 'save', id: r.id, ...(await garder(r.source_id))})).doc; } catch (e) { toast(T('Le document est lu, mais son fichier n’a pas pu être gardé : {e}', {e: e.message}), 'error'); } }
-        const g = r.new ? {doc: row, items: []} : await api('dlu_get', {id: r.id}); installer(R, g.doc, g.items); placer(r.new ? {step: 1} : o); X.save({total: D.all.length}); X.draw(); X.accueilFiche?.();
+        const g = r.new ? {doc: row, items: []} : await api('dlu_get', {id: r.id}); installer(R, g.doc, g.items); placer(r.new ? {step: 1} : o); X.save({total: D.all.length}); X.draw(); X.accueilFiche?.(); ext.rangerEnsemble?.fait?.('document', r.id); // 🗂 Tout d'un coup : cette étape est faite
         if (r.new && garder) A().undoToast?.(T('« {n} » est gardé dans l’app.', {n: court(row.title, 60)}), {undo: async () => { await X.flush(); await post({op: 'delete', id: r.id}); const m = ids.media_id ? 0 : row.media_id || row.media?.id, t = row.textdoc?.id; if (m) await A().api('delete_media', {}, {method: 'POST', body: {media_id: m}}); if (t) await A().api('delete_textdoc', {}, {method: 'POST', body: {id: t}}); D.model = null; home(); }});
     }
     function sansTexte(R, ids) {
@@ -216,7 +217,7 @@
                 if (redo.doc.finger && redo.doc.finger !== f.finger && !(await memeQuandMeme())) { X.redonner = redo; return demander({doc: redo.doc}, redo.o); }
                 const R = await f.lire(); if (!alive()) return; const ids = f.pdf ? {media_id: f.same.media_id || await upload(file, redo.doc.source_id)} : {textdoc_id: await garderTexte(f)}; await post({op: 'save', id: redo.doc.id, ...ids, finger: f.finger}); return openDoc(redo.doc.id, redo.o || {});
             }
-            if (f.same.doc_id) { toast(T('Tu as déjà lu ce document : tu retrouves ce que tu avais fait.')); return openDoc(f.same.doc_id, o); }
+            if (f.same.doc_id) { toast(T('Tu as déjà lu ce document : tu retrouves ce que tu avais fait.')); ext.rangerEnsemble?.fait?.('document', f.same.doc_id); return openDoc(f.same.doc_id, o); }
             if (f.same.media_id) toast(T('Ce fichier était déjà dans l’app : pas de deuxième copie.')); const nom = file.name.replace(/\.[^.]+$/, ''), ids = {finger: f.finger, file_name: file.name, ...(f.same.media_id ? {media_id: f.same.media_id} : {})};
             if (!f.pdf) return await donnerTexte(f, ids, o, nom, alive);
             const R = await f.lire(); if (!alive()) return;
@@ -311,7 +312,7 @@
 <div class="d dlu-lien"><b>${esc(T('Tout va dans l’enquête'))}</b><div class="dlu-row">${d.investigation || D.demo ? `<span class="dlu-pris">🕵️ ${esc(d.investigation?.title || D.enq)}</span>` : `<span class="muted">${esc(T('Aucune pour l’instant'))}</span>`}${ro || D.demo ? '' : `<button type="button" class="button secondary small" data-f="enq">${esc(d.investigation ? T('Changer') : T('Choisir une enquête'))}</button>${d.investigation ? `<button type="button" class="button secondary small" data-f="enqsans">✕ ${esc(T('Retirer'))}</button>` : ''}`}</div></div>
 <div class="d dlu-lien"><b>${esc(T('Dossier pour les gens cités'))}</b><div class="dlu-row"><span class="dlu-pris">📁 ${esc(X.dosNom())}</span>${ro ? '' : `<button type="button" class="button secondary small" data-f="dosdoc">${esc(T('Changer'))}</button>`}</div></div></div>
 ${ro ? '' : `<details class="dlu-adv"${X.iaOpen ? ' open' : ''} data-z="iad"><summary>${esc(T('Tu veux aussi faire lire le document par une IA ?'))}</summary><p>${esc(T('Colle sa réponse : l’app cherche chaque phrase citée dans le document.'))} <b>${esc(T('Une phrase qui n’y est pas est refusée.'))}</b></p><textarea data-z="ia" rows="5" aria-label="${esc(T('La réponse de l’IA'))}">${esc(D.iaTxt || '')}</textarea><div class="dlu-row"><button type="button" class="button secondary" data-f="cons">📋 ${esc(T('Copier la consigne'))}</button>${D.demo ? `<button type="button" class="button secondary" data-f="iaex">${esc(T('Essayer avec une réponse d’exemple'))}</button>` : ''}<button type="button" class="button" data-f="iago">${esc(T('Vérifier sa réponse'))}</button></div><div data-z="iar">${D.iaHtml || ''}</div></details>`}`;
-        X.safiche(); mesNoms();
+        X.safiche(); mesNoms(); X.photos?.cadre($('d1')); // 🖼 les photos dont il parle
     };
     /** « Tes noms de famille à y chercher » : ceux de ta base qui sont écrits dans ce document (rien n'est rempli sans ton clic quand il parle de quelqu'un) */
     async function mesNoms() {
@@ -330,7 +331,7 @@ ${ro ? '' : `<details class="dlu-adv"${X.iaOpen ? ' open' : ''} data-z="iad"><su
     /* ═════════ la page « 📚 Ranger ce qu'on a trouvé » → 📄 Un document ═════════ */
     async function render(box, opts = {}, env = {}) {
         O = X.O = readO(); X.stop(); X.root = document.createElement('div'); X.root.className = 'dlu'; box.replaceChildren(X.root); X.env = env; X.bind?.(X.root);
-        const o = opts || {}; X.ctx = o.person ? {person: Number(o.person), name: o.name || ''} : o.investigation ? {investigation: Number(o.investigation), enq: o.title || ''} : null; X.redonner = null;
+        const o = opts || {}; X.photosOpt = o.photos || null; X.ctx = o.person ? {person: Number(o.person), name: o.name || ''} : o.investigation ? {investigation: Number(o.investigation), enq: o.title || ''} : null; X.redonner = null;
         const at = {page: o.page, phrase: o.phrase, step: o.step};
         if (o.doc) return openDoc(Number(o.doc), at); if (o.media) return openMedia(Number(o.media), {...at, ...(X.ctx || {})}); if (o.textdoc) return openText(Number(o.textdoc), {...at, ...(X.ctx || {})});
         if (o.file) return recevoir(o.file, X.ctx || {});

@@ -40,6 +40,15 @@ const data = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'as
         const near = km => at('52220', 'contract', 1862, 1863, {km, max: 12, each: 6}).items.filter(x => why(x).includes('near')); assert.ok(near(20).length && near(20).every(x => x.km <= 20)); assert.equal(near(0).length, 0);
     });
     await t('un département absent de la liste : dit, sans rien inventer', () => { const r = X.look({kind: 'birth', ins: '09122', dep: '09', from: 1800, to: 1801, name: ''}, {km: 20, max: 6, each: 2}); assert.equal(r.known, 0); assert.equal(r.items.length, 0); });
+    await t('« L’ajouter pour » : chaque sorte de papier a au moins un sujet ; les mêmes sujets à l’écran, dans le calcul et sur le serveur', () => {
+        const js = fs.readFileSync(path.join(root, 'assets/js/heritage-regarde-la.js'), 'utf8'), ui = fs.readFileSync(path.join(root, 'assets/js/heritage-regarde-la-ui.js'), 'utf8'), php = fs.readFileSync(path.join(root, 'lib/regarde_la.php'), 'utf8');
+        const more = [...js.slice(js.indexOf('const MORE = ['), js.indexOf('MORE.forEach')).matchAll(/\b([a-z]+): \['/g)].map(m => m[1]), acts = [...php.match(/const RLA_ACTS = \[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]), srv = [...php.match(/const RLA_MORE = \[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
+        assert.ok(more.length >= 18); assert.deepEqual([...srv].sort(), [...more, 'other'].sort(), 'le serveur accepte les mêmes');
+        const usual = ui.slice(ui.indexOf('const USUAL = {'), ui.indexOf('const btn = (k')); for (const a of [...acts, ...more]) { assert.ok(M.NEEDS[a]?.length, a + ' : des papiers à regarder'); assert.match(usual, new RegExp('\\b' + a + ': \\['), a + ' : sa série habituelle'); }
+        const said = new Set([...acts, ...more].flatMap(a => M.NEEDS[a].map(x => x[0]))); assert.deepEqual(Object.keys(M.KINDS).filter(k => k !== 'aut' && !said.has(k)), [], 'une sorte de papier sans sujet');
+        const land = X.look({kind: 'land', ins: '52017', from: 1825, to: 1899, name: ''}, {}); assert.ok(land.items.length > 0); assert.ok(land.items.every(x => ['cad', 'hyp', 'not', 'enr', 'com'].includes(x.k)));
+        const town = X.look({kind: 'town', ins: '52017', from: 0, to: 0, name: ''}, {max: 12, each: 12}); assert.ok(town.items.every(x => x.k === 'com'));
+    });
     await t('chercher : un mot et une commune, une cote, un département, des années', () => {
         assert.equal(X.search({q: 'notaire Langres', limit: 20, w: false}).total, 4);
         assert.ok(X.search({q: '4 E 4', dep: '52', limit: 20}).rows.some(x => x.cote === '4 E 4 1-91'));
@@ -94,6 +103,12 @@ const data = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'as
                 $o['undo'] = $W(['op' => 'negative_undo', 'id' => $id]); $o['left'] = count($q()); $W(['op' => 'negative', 'id' => $id, 'investigation_id' => 1]); $pdo->exec("UPDATE investigation_negatives SET why='x'"); $o['undo2'] = $W(['op' => 'negative_undo', 'id' => $id]); $o['left2'] = count($q()); return $o;`);
             assert.equal(r.s.state, 'none'); assert.match(r.s.seen_at, /^\d{4}-\d{2}-\d{2}$/); assert.deepEqual(r.n[0].slice(0, 5), [1, 'Archives départementales, Corrèze', '2 E 146', 1794, 1796]); assert.equal(r.twice, true); assert.equal(r.note, 'Registres paroissiaux de Tulle\npage 12');
             assert.equal(r.undo.kept, false); assert.equal(r.undo.investigation_id, 1); assert.equal(r.left, 0); assert.equal(r.undo2.kept, true); assert.equal(r.left2, 1);
+        });
+        await t('un autre sujet, ou un sujet écrit à la main : gardé ; un invité ne lit pas ce qui est écrit à la main', () => {
+            const r = run(`$add = fn($act) => $W(['op' => 'add', 'person_id' => ${I.marguerite}, 'act' => $act, 'title' => 'Papier ' . $act]); $o = ['land' => $add('land'), 'own' => $add("~ Un   moulin\n"), 'long' => $add('~' . str_repeat('é', 90)), 'vide' => $add('~  '), 'faux' => $add('terre')];
+                $r = $pdo->query("SELECT * FROM regarde_la WHERE act LIKE '~Un%'")->fetch(PDO::FETCH_ASSOC); $o['moi'] = rla_row($r)['act']; $o['invite'] = rla_row($r, true)['act']; $e = $W(['op' => 'edit', 'id' => $r['id'], 'act' => 'trial']); $o['edit'] = $e['row']['act'] ?? $e;
+                $ids = array_column($pdo->query("SELECT id FROM regarde_la WHERE title LIKE 'Papier %'")->fetchAll(PDO::FETCH_ASSOC), 'id'); $gone = $W(['op' => 'remove', 'ids' => $ids]); $o['back'] = $W(['op' => 'restore', 'rows' => $gone['rows']])['restored']; $W(['op' => 'remove', 'ids' => $ids]); return $o;`);
+            assert.equal(r.land.row.act, 'land'); assert.equal(r.own.row.act, '~Un moulin'); assert.equal([...r.long.row.act].length, 61); assert.ok(r.vide.refus); assert.ok(r.faux.refus); assert.equal(r.moi, '~Un moulin'); assert.equal(r.invite, 'other'); assert.equal(r.edit, 'trial'); assert.equal(r.back, 3);
         });
         await t('retirer puis remettre : la même ligne revient ; une fiche supprimée emporte ses pistes', () => {
             const r = run(`$a = $pdo->query('SELECT * FROM regarde_la')->fetchAll(PDO::FETCH_ASSOC); $x = $W(['op' => 'remove', 'ids' => [$a[0]['id']]]); $n = (int) $pdo->query('SELECT count(*) FROM regarde_la')->fetchColumn(); $e = $W(['op' => 'remove', 'ids' => [$a[0]['id']]]); $W(['op' => 'restore', 'rows' => $x['rows']]); $b = $pdo->query('SELECT * FROM regarde_la')->fetchAll(PDO::FETCH_ASSOC); unset($a[0]['updated_at'], $b[0]['updated_at'], $a[0]['neg_id'], $b[0]['neg_id']); return ['n' => $n, 'e' => $e, 'same' => $a == $b];`);
@@ -154,6 +169,14 @@ async function screen(w, dark) {
             await p.evaluate(id => { window.LCNDA_EXT.regardeLa.open({person: id}); }, N); await p.waitForSelector('dialog[open] [data-rla-res] .rla-lieu', long);
             await p.fill('[data-rla-g="q"]', 'notaire Langres'); await p.waitForFunction(() => /^4 /.test(document.querySelector('[data-rla-tot]').textContent), null, long); await p.press('[data-rla-g="q"]', 'Enter'); assert.equal(await p.locator('dialog[open]').count(), 1);
             await p.locator('[data-rla-mine] summary').click(); await p.fill('[data-rla-mine] [name="title"]', 'Registre des baptêmes, exemplaire de la paroisse'); await p.press('[data-rla-mine] [name="title"]', 'Enter'); await until(() => rows().length === 2, 'pas ajouté'); await fit('fenêtre'); await B.closeAll();
+        });
+        await t(tag + '« L’ajouter pour » : ses terres → où regarder et ces papiers seulement ; « ＋ Un sujet à toi… » reste dans la liste', async () => {
+            await p.evaluate(id => { window.LCNDA_EXT.regardeLa.open({person: id}); }, N); await p.waitForSelector('dialog[open] [data-rla-act]', long); assert.equal(await p.locator('[data-rla-act] optgroup').count(), 5);
+            await p.selectOption('[data-rla-act]', 'land'); await p.waitForSelector('.rla-there[open] .rla-lieu', long); assert.equal(await p.locator('[data-rla-there] [data-rla-b="add"]').count() > 0, true); await fit('sujet');
+            await p.click('[data-rla-only]'); assert.equal(await p.locator('[data-rla-only]').getAttribute('aria-pressed'), 'true'); assert.equal(await p.locator('[data-rla-k="cad"]').isChecked(), true); await p.click('[data-rla-only]'); assert.equal(await p.locator('[data-rla-k]:checked').count(), 0);
+            await p.selectOption('[data-rla-act]', '+'); await p.waitForSelector('dialog[open] [name="sujet"]', long); await p.fill('dialog[open] [name="sujet"]', 'Un  moulin'); await p.press('dialog[open] [name="sujet"]', 'Enter');
+            await p.waitForFunction(() => document.querySelector('[data-rla-act]').value === '~Un moulin', null, long); assert.equal(await p.locator('[data-rla-there]').isVisible(), false); await B.closeAll();
+            await p.evaluate(() => window.LCNDA_EXT.regardeLa.openSettings()); await p.waitForSelector('[data-rla-moins="~Un moulin"]', long); await p.click('[data-rla-moins="~Un moulin"]'); assert.equal(await p.locator('[data-rla-moins]').count(), 0);
         });
         await t(tag + '📋 Listes → 📚 Registres à consulter : les pistes par service, le filtre', async () => {
             await p.evaluate(() => { window.LCNDA_EXT.regardeLa.openList('pistes'); }); await p.waitForSelector('.rla-group .rla-lieu', long); assert.equal(await p.locator('.rla-group .rla-lieu').count(), 2); await p.fill('[data-rla-lq]', 'baptemes'); await p.waitForFunction(() => document.querySelectorAll('.rla-group .rla-lieu').length === 1, null, long); await fit('listes');

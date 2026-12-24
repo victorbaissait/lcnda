@@ -130,7 +130,7 @@
             }
             function draw() {
                 const p = g.turn, me = !over() && human(p) && !busy && !sh.paused, done = over();
-                api.sub(`Partie ${g.round} · feuille ${V === 'us' ? 'américaine (Yahtzee)' : 'française'} · ${api.plural(N, 'joueur')}`);
+                api.sub(i18n(V === 'us' ? 'Partie {n} · feuille américaine (Yahtzee) · {joueurs}' : 'Partie {n} · feuille française · {joueurs}', {n: g.round, joueurs: api.plural(N, 'joueur')}));
                 const tot = g.sheets.map(s => Y().totals(s).total);
                 const dice = g.dice ? g.dice.map((v, i) => `<button type="button" class="jpy-die ${g.keep[i] ? 'is-keep' : ''} ${rolling && !g.keep[i] ? 'is-rolling' : ''} ${hint?.keep?.[i] ? 'is-hint' : ''}" data-jpy-die="${i}" aria-pressed="${g.keep[i]}" aria-label="${esc(i18n(g.keep[i] ? 'Dé {i} : {v}, gardé' : 'Dé {i} : {v}', {i: i + 1, v}))}" ${me && g.rolls < 3 ? '' : 'disabled'}>${dieSvg(v)}<small>${g.keep[i] ? esc(i18n('gardé')) : ''}</small></button>`).join('') : Array.from({length: 5}, () => '<span class="jpy-die is-empty" aria-hidden="true"></span>').join('');
                 const msg = esc(done ? `🏆 ${g.winners?.length === 1 ? i18n('{name} gagne avec {pts} !', {name: nameOf(g.winners[0]), pts: api.plural(tot[g.winners[0]], 'point')}) : i18n('Égalité à {pts} !', {pts: api.plural(Math.max(...tot), 'point')})}`

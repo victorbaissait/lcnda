@@ -96,7 +96,7 @@
         const jp=jdnToJapanese(jdn),g=jdnToGregorian(jdn);
         return card('Éthiopien',`${et.day} ${ethiopicMonths[et.month-1]} ${et.year}`,`${ethiopicMonths[et.month-1]} ${et.year} : ${rangeText(etStart,etLen)}`)
             +card('Indien (Saka)',`${ind.day} ${indianMonths[ind.month-1]} ${ind.year}`,`${indianMonths[ind.month-1]} ${ind.year} : ${rangeText(indStart,indianMonthDays(ind.year,ind.month))}`)
-            +card('Japonais',jp?`${jp.day}${jp.day===1?'er':''} ${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][jp.month-1]} de l’an ${jp.year===1?'1 (gannen)':jp.year} de l’ère ${jp.era[1]}`:'Avant 1873 : calendrier luni-solaire japonais (non calculé)',jp?`Même jour et même mois que le grégorien ; seule l’année change`:'')
+            +card('Japonais',jp?i18n('{jour} {mois} de l’an {annee} de l’ère {ere}',{jour:`${jp.day}${jp.day===1?'er':''}`,mois:i18n(['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][jp.month-1]),annee:jp.year===1?'1 (gannen)':String(jp.year),ere:jp.era[1]}):'Avant 1873 : calendrier luni-solaire japonais (non calculé)',jp?`Même jour et même mois que le grégorien ; seule l’année change`:'')
             +card('Coréen',i18n('Dangi {y} (année)',{y:g.year+2333}),formatKoreanLunar(jdn))
             +card('Chinois',formatChineseLunar(jdn))
             +(()=>{const b=jdnToBengali(jdn);return card('Bengali',`${b.day} ${bengaliMonths[b.month-1]} ${b.year}`,`${bengaliMonths[b.month-1]} ${b.year} : ${rangeText(bengaliToJdn(b.year,b.month,1),bengaliMonthDays(b.year,b.month))} (calendrier du Bangladesh)`);})()
@@ -327,7 +327,7 @@
                         logLine.textContent=i18n('— {name} : aucun texte détecté.',{name:itemLabel(item)});
                     }else{
                         const current=item.transcription||'';
-                        const separator=current.trim()?`\n\n— Texte détecté par ${engine==='htr'?`HTR (${modelLabel}, à relire)`:'OCR (à relire)'} —\n`:'';
+                        const separator=current.trim()?`\n\n${engine==='htr'?i18n('— Texte détecté par HTR ({modele}, à relire) —',{modele:modelLabel}):i18n('— Texte détecté par OCR (à relire) —')}\n`:'';
                         const transcription=current+separator+recognized;
                         await api('save_media_transcription',{}, {method:'POST',body:{media_id:item.id,transcription}});
                         item.transcription=transcription;
@@ -670,7 +670,7 @@
     }
     window.LCNDA_APP=window.LCNDA_APP||{};window.LCNDA_APP.importTree=openTreeImport;window.LCNDA_APP.startPersonNotice=startPersonNotice;
     async function renderImportTools(token=++state.workspaceToken){const [data,dbProfiles]=await Promise.all([api('deed_preview'),api('database_profiles')]);if(token!==state.workspaceToken||state.module!=='maintenance'||state.maintenanceTab!=='import')return;$('#workspace').innerHTML=`<section class="page">${window.LCNDA_UI.pageHeader({title:i18n(`Importer des données`),help:`Analyse et import depuis GEDCOM, JSON, CSV, SQLite. Chaque format est analysé avant toute modification de la base.`})}
-
+${window.LCNDA_EXT?.rangerTrouve?.porte?`<section class="maintenance-panel" id="import-ranger"><h3>${i18n('📚 Des photos, un PDF, une page web, un tableau')}</h3><p>${i18n('Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre.')}</p>${window.LCNDA_EXT.rangerTrouve.porte('button')}</section>`:''}
 <section class="maintenance-panel" id="import-tree-panel">
   <h3 data-help="Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche." data-help-faq="importer un arbre Gramps">⤒ Importer un arbre</h3>
   <p>GEDCOM (.ged, aussi ceux d’Ancestry, MyHeritage, Geneanet, FamilySearch, Legacy, Family Historian, Ancestris, webtrees…), Gramps (.gramps, ou paquet .gpkg avec ses photos), GedZip (.zip, .gdz), Hérédis, MacFamilyTree, RootsMagic, GeneWeb (.gw), GEDCOM-X (.json, .xml). Les photos en ligne d’Ancestry ou de MyHeritage restent des liens : rien n’est téléchargé.</p>

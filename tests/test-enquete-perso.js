@@ -173,7 +173,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             assert.strictEqual(await p.$$eval('.enq-blk.enq-custom', x => x.length), 2);
             assert.deepStrictEqual(await perso(ID.inv3), {}, 'rien d’enregistré dans la nouvelle : elle suit le défaut');
             // la barre du haut d'une fiche : ✏️ Organiser · ＋ Bloc · ⤓ Exporter ▾ · 🖨 Imprimer · ⋯ (· ⭐), aucun bouton bleu ; ✎ et ⏱ dans ⋯
-            assert.deepStrictEqual(await barNow(), ['✏️ Organiser', '＋ Bloc', '⤓ Exporter ▾', '🖨 Imprimer', '⋯']);
+            assert.deepStrictEqual(await barNow(), ['✏️ Organiser', '＋ Bloc', '⤓ Exporter ▾', '🖨 Imprimer', '📚 Ranger ce qu’on a trouvé', '⋯']);
             assert.strictEqual(await p.$$eval('.investigation-detail > .page-header > .ui-ph-actions > .button:not(.secondary)', l => l.length), 0, 'pas de bouton bleu');
             assert.ok(await p.$('.investigation-detail > .page-header .ui-ph-menu > #edit-investigation') && await p.$('.investigation-detail > .page-header .ui-ph-menu > [data-enq-chrono]'), '✎ et ⏱ dans ⋯');
             // ＋ Bloc : la bibliothèque des blocs, tout de suite
@@ -218,7 +218,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             await act(() => p.click('dialog.enq-btn-dlg [data-enq-head-reset]'));
             assert.ok(!(await perso(ID.inv)).head);
             // au départ : « ✎ Modifier » et « ⏱ » en tête du ⋯ (la barre d'une fiche ; voir aussi « une nouvelle enquête »)
-            assert.deepStrictEqual(await barNow(), ['✓ Terminé', '＋ Bloc', '⤓ Exporter ▾', '🖨 Imprimer', '⋯'], 'en organisation');
+            assert.deepStrictEqual(await barNow(), ['✓ Terminé', '＋ Bloc', '⤓ Exporter ▾', '🖨 Imprimer', '📚 Ranger ce qu’on a trouvé', '⋯'], 'en organisation');
             assert.ok(!(await p.isVisible('#edit-investigation')) && !(await p.isVisible('[data-enq-chrono]')));
             assert.deepStrictEqual((await menuOrder()).slice(0, 2), ['edit', 'chrono'], '✎ et ⏱ en tête du ⋯');
             await closeDialogs();
@@ -237,7 +237,9 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             try {
                 await openInv(ID.inv2);
                 const row = await p.$$eval('.investigation-detail > .page-header > .ui-ph-actions > :not([hidden])', l => l.filter(x => getComputedStyle(x).display !== 'none' && !x.matches('.h-sc-star, [data-sc-star]')).map(x => (x.matches('details') ? '⋯' : x.matches('[data-enq-chrono]') ? '⏱' : x.textContent.replace(/\s+/g, ' ').trim())));
-                assert.deepStrictEqual(row, ['✎ Modifier', '⤓ Exporter ▾', '✏️ Organiser', '⏱', '⋯'], 'comme avant (🖨 dans ⋯, gardé)');
+                const PORTE = '📚 Ranger ce qu’on a trouvé'; // nouveau venu demandé « sous la main » : un vrai bouton, même dans une barre déjà rangée
+                assert.ok(row.includes(PORTE), row.join(' | '));
+                assert.deepStrictEqual(row.filter(x => x !== PORTE), ['✎ Modifier', '⤓ Exporter ▾', '✏️ Organiser', '⏱', '⋯'], 'comme avant (🖨 dans ⋯, gardé)');
                 assert.ok(await p.$('.investigation-detail > .page-header .ui-ph-menu > .enq-add-btn'), '« ＋ Bloc », nouveau venu : dans ⋯');
             } finally { await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv2, perso: p0}); }
         });

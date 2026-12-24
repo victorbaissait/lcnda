@@ -432,7 +432,7 @@
             else { html += e.num ? rowHtml(e.d, e.letter).replace('<strong>', `<strong><span class="ong-pnum">${esc(mode === 'albums' ? T('n° {n}', {n: String(e.num)}) : T('p. {n}', {n: String(e.num)}))}</span> `) : rowHtml(e.d, e.letter); rows++; }
         }
         queueMicrotask(() => pick.on && paintPick());
-        box.innerHTML = `<div class="side-menu ong-menu${selOn() ? ' is-selecting' : ''}">${html}</div>${total > shown ? `<button type="button" class="ui-more" data-ong-more>Voir les ${Math.min(STEP, total - shown)} suivants ↓</button>` : ''}`;
+        box.innerHTML = `<div class="side-menu ong-menu${selOn() ? ' is-selecting' : ''}">${html}</div>${total > shown ? `<button type="button" class="ui-more" data-ong-more>${esc(T('Voir la suite'))} (${Math.min(STEP, total - shown)}) ↓</button>` : ''}`;
         mountSel(box);
     }
 
@@ -853,7 +853,7 @@
         ws.innerHTML = `<section class="page ong-page" data-ong-page="documents">${UI().pageHeader ? UI().pageHeader({title: 'Documents', icon: '📄', barKey: 'documents',
             help: 'Les médias et pièces d’archives de ta base, comme les personnes : la liste à gauche (A → Z, 👤 par personne, 📚 par recueil ou en 📁 dossiers), la fiche à droite.',
             primary: ro ? '' : '<button type="button" class="button" data-ong-import>⤒ Importer des documents</button>',
-            actions: [ro || !window.LCNDA_IMPORT_DOSSIER ? '' : `<button type="button" class="button secondary" data-ong-importdir title="${esc(T('Toutes les images et tous les PDF d’un dossier et de ses sous-dossiers'))}">${esc(T('📁 Importer un dossier'))}</button>`, ro ? '' : `<button type="button" class="button secondary" data-ong-pick aria-pressed="${pick.on}">${esc(T('☑ Choisir plusieurs'))}</button>`, '<button type="button" class="button secondary" data-ong-medias>↗ Listes → Médias</button>'].filter(Boolean)}) : '<h1>Documents</h1>'}
+            actions: [ro || !window.LCNDA_IMPORT_DOSSIER ? '' : `<button type="button" class="button secondary" data-ong-importdir title="${esc(T('Toutes les images et tous les PDF d’un dossier et de ses sous-dossiers'))}">${esc(T('📁 Importer un dossier'))}</button>`, ro ? '' : `<button type="button" class="button secondary" data-ong-pick aria-pressed="${pick.on}">${esc(T('☑ Choisir plusieurs'))}</button>`, ext.rangerTrouve?.porte?.() || '', '<button type="button" class="button secondary" data-ong-medias>↗ Listes → Médias</button>'].filter(Boolean)}) : '<h1>Documents</h1>'}
             ${failed ? `<div class="ui-msg is-error">⛔ ${esc(failed)}</div>` : ''}${lost ? `<div class="ong-lost" data-ong-lost>${A().empty(`Document introuvable (n° ${lost}) : il n’existe pas, ou plus (supprimé ?). Choisis-en un ci-dessous.`, {icon: '🔍'})}</div>` : ''}<div class="ong-pickbar" data-ong-pickbar hidden></div><div class="ong-cards" data-ong-cards></div></section>`;
         paintWorkspaceList();
     }

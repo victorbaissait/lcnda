@@ -10,6 +10,7 @@
  */
 (function (root) {
     'use strict';
+    const T = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 app-i18n.js (dans Node : le français)
     const keysOf = jobs => new Set((Array.isArray(jobs) ? jobs : []).map(j => j && j.key).filter(Boolean));
     function link(parentJobs, childJobs) {
         const a = keysOf(parentJobs), b = keysOf(childJobs);
@@ -36,7 +37,7 @@
         return {nodes, links};
     }
     const centuryOf = y => (Number.isFinite(Number(y)) && y ? Math.floor(Number(y) / 100) + 1 : 0);
-    const centuryLabel = c => (c ? `${c}${c === 1 ? 'er' : 'e'} siècle` : 'Sans date');
+    const centuryLabel = c => (c ? T(c === 1 ? '{c}er siècle' : '{c}e siècle', {c: String(c)}) : T('Sans date'));
     const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
     /** père → fils et mère → fille : combien reprennent le métier, par siècle de naissance de l'enfant */
     function stats(links, jobs = {}) {

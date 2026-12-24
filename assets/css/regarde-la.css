@@ -98,6 +98,13 @@
 .rla-lab { font-weight: 700; }
 .rla-for { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: var(--line); background: var(--blue-soft); padding: 9px 12px; }
 .rla-for select { width: auto; max-width: 100%; }
+.rla-there > summary span { min-width: 0; }
+.rla-ou { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 0 0 8px; }
+.rla-ou select { width: auto; max-width: 100%; }
+.rla-mine { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.rla-moi { display: inline-flex; align-items: center; gap: 6px; border: var(--line); background: var(--white); padding: 4px 6px 4px 10px; max-width: 100%; overflow-wrap: anywhere; }
+.rla-moi-new { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 260px; min-width: 0; }
+.rla-moi-new input { flex: 1 1 180px; min-width: 0; width: auto; }
 .rla-chip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .rla-chip > span { border: var(--line); padding: 2px 9px; font-weight: 800; background: var(--white); }
 .rla-chip[hidden] { display: none; }

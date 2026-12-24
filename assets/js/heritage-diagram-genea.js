@@ -151,7 +151,7 @@
             const value = p => by === 'score' ? String(p.score) : by === 'century' ? (p.birth_year ? i18n('{n}e siècle', {n: roman(Math.ceil(p.birth_year / 100))}) : '') : by === 'gender' ? ({male: i18n('Homme'), female: i18n('Femme')}[p.gender] || i18n('Inconnu')) : str(p[by], 80);
             const s = io.spec(), detail = p => [p.birth ? `° ${String(p.birth).replace(/-00/g, '').slice(0, 10)}${p.birth_place ? ' ' + p.birth_place : ''}` : '', p.death ? `† ${String(p.death).replace(/-00/g, '').slice(0, 10)}` : ''].filter(Boolean).join(' · ');
             s.rows = r.rows.map(p => ({sosa: p.sosa, name: p.name, value: value(p), detail: detail(p)}));
-            s.cats = by === 'gender' ? ['Homme', 'Femme', 'Inconnu'].map(v => ({value: v, color: KNOWN[fold(v)]})) : []; s.o = {...s.o, gens: r.gens, scale: by === 'score' ? 'num' : 'cat', ...(by === 'score' ? {min: 0, max: 100, unit: '%', lowColor: '#f6d5d0', highColor: '#2e7d32'} : {min: '', max: '', unit: ''}), title: `Ascendance ${deNom(r.root_name)} — ${pane.querySelector('[data-gn="by"]').selectedOptions[0].textContent.replace(/\s*\(.*$/, '').toLowerCase()}`};
+            s.cats = by === 'gender' ? ['Homme', 'Femme', 'Inconnu'].map(v => ({value: v, color: KNOWN[fold(v)]})) : []; s.o = {...s.o, gens: r.gens, scale: by === 'score' ? 'num' : 'cat', ...(by === 'score' ? {min: 0, max: 100, unit: '%', lowColor: '#f6d5d0', highColor: '#2e7d32'} : {min: '', max: '', unit: ''}), title: i18n('Ascendance de {nom} — {critere}', {nom: r.root_name, critere: pane.querySelector('[data-gn="by"]').selectedOptions[0].textContent.replace(/\s*\(.*$/, '').toLowerCase()})};
             io.apply(s); return i18n('{n} ancêtres pris dans l’app.', {n: r.rows.length});
         }),
     };

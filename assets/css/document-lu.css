@@ -104,3 +104,23 @@
 @media (min-width: 861px) and (min-height: 640px) { .dlu-go { position: sticky; bottom: 0; z-index: 2; background: var(--paper); border-top: var(--line); padding: 10px 0 12px; } .dlu-ou { border-bottom: 0; } }
 @media (max-width: 860px) { .dlu-g, .dlu-two { grid-template-columns: minmax(0, 1fr); } .dlu-3 { grid-template-columns: minmax(0, 1fr); } .dlu-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dlu-vue { height: min(56vh, 480px); padding: 8px; } }
 @media (max-width: 640px) { .dlu-2h { grid-template-columns: minmax(0, 1fr); } .dlu-l > div { grid-template-columns: minmax(0, 1fr); } .dlu-l .a { justify-content: flex-start; } .dlu-pap { padding: 16px 12px 22px; } .dlu-ch { grid-template-columns: minmax(0, 1fr); } .dlu-f { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dlu-f :is(.d, label:nth-child(1), label:nth-child(2)) { grid-column: span 2; } .dlu-et button { flex-direction: column; gap: 3px; font-size: 11.5px; padding: 7px 2px; } .dlu-top { flex-wrap: wrap; } .dlu-top .t { order: 3; flex-basis: 100%; } .dlu-top > :last-child { margin-inline-start: auto; } .dlu-depot { padding: 14px 10px; } }
+
+/* 🖼 « Les photos dont il parle » (heritage-document-lu-photos.js) et « Ce qu'en disent tes documents » (app-document-lu-portes.js) */
+.pct-cadre { border: var(--line); background: var(--white); color: var(--ink); box-shadow: var(--shadow-small); padding: 12px 14px; margin: 0 0 16px; min-width: 0; }
+.pct-cadre h4 { margin: 0 0 8px; font-size: 17px; } .pct-bilan { margin: 0 0 8px; overflow-wrap: anywhere; }
+.pct-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.pct-src { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; max-width: 100%; font-weight: 700; } .dlu .pct-src select { width: auto; max-width: 100%; }
+.pct-barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; } .pct-barre .dlu-av { flex: 1 1 100%; }
+.pct-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; margin: 8px 0; }
+.pct-t { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line-color); padding: 8px 12px; min-width: 0; overflow-wrap: anywhere; }
+.pct-t small { color: var(--muted); font-size: 13px; } .pct-t em, .pct-un b { font-style: normal; font-weight: 800; } .pct-t .button { white-space: normal; }
+.pct-img { display: block; border: var(--line); border-radius: 0; background: var(--paper); color: var(--ink); padding: 0; cursor: pointer; min-width: 0; }
+.pct-img img { display: block; width: 100%; height: 108px; object-fit: contain; }
+.pct-vide { display: grid; place-items: center; height: 108px; border: 1px dashed var(--line-color); font-size: 30px; color: var(--muted); }
+.pct-c { margin: 0 0 12px; } .pct-mini { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.pct-mini .pct-img { width: 96px; } .pct-mini .pct-img img { height: 72px; } .pct-mini small { display: block; padding: 2px 4px; font-size: 12px; overflow-wrap: anywhere; }
+.dlu-pap mark.ph { text-decoration: underline; text-decoration-color: var(--blue); cursor: zoom-in; }
+.pct-zone { position: absolute; z-index: 3; border: 0; border-bottom: 2px solid #055dff; border-radius: 0; background: none; padding: 0; margin: 0; cursor: zoom-in; }
+.pct-dit { border: var(--line); background: var(--white); color: var(--ink); padding: 8px 12px; margin: 10px 0; min-width: 0; }
+.pct-dit h4 { margin: 0 0 8px; font-size: 15px; } .pct-un { display: grid; gap: 6px; justify-items: start; padding: 8px 0; border-top: 1px solid var(--line-color); overflow-wrap: anywhere; }
+.pct-un blockquote { margin: 0; white-space: pre-line; max-height: 130px; overflow: auto; } .pct-un small { color: var(--muted); }

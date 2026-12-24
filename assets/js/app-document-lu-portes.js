@@ -26,7 +26,28 @@
             A().openLightbox?.([{id: m.id, filename: m.file, title: m.title, media_type: m.pdf ? 'pdf' : 'document', thumbnail: m.thumb || ''}], 0, RO()); if (page && m.pdf) A().toast?.(T('C’est à la page {n} du fichier.', {n: page}));
         } catch (e) { A().toast?.(e.message, 'error'); }
     }
-    ext.documentPortes = {lire, voir, lisible};
+    /* 🖼 sur une photo : « Ce qu'en disent tes documents » (lib/photos_citees.php). Une seule demande par photo, gardée. */
+    const dits = new Map(), esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    /** dans « box », sous la photo « media » ; rien si aucun document n'en parle */
+    function dit(box, media) {
+        if (!box) return; let el = box.querySelector(':scope > .pct-dit');
+        if (!el) { if (!media) return; el = document.createElement('div'); el.className = 'pct-dit'; const apres = box.querySelector(':scope > .lightbox-attachment-block'); if (apres) apres.after(el); else box.append(el); }
+        const id = String(Number(media) || 0); if (el.dataset.media === id) return; el.dataset.media = id; el.hidden = true; el.innerHTML = ''; if (id === '0') return;
+        if (!dits.has(id)) dits.set(id, A().api('pct_photo', {media: id}).then(r => r.dits || []).catch(() => { dits.delete(id); return []; }));
+        dits.get(id).then(l => {
+            if (el.dataset.media !== id || !l.length) return; el.hidden = false;
+            el.innerHTML = `<h4>📄 ${esc(T('Ce qu’en disent tes documents'))}</h4>` + l.map(d => {
+                const p = /^\d+$/.test(d.page_text) ? T('p. {n}', {n: d.page_text}) : d.page_text, titre = [`« ${d.title} »`, d.author, d.year].filter(Boolean).join(', ');
+                return `<div class="pct-un"><blockquote>${esc(d.phrase)}</blockquote><small>${esc(p ? T('{p} de {t}', {p, t: titre}) : titre)}${d.sure ? '' : ` · <b>${esc(T('à vérifier'))}</b>`}</small><button type="button" class="button secondary small" data-pct-page="${d.doc_id}:${d.page}" data-pct-phrase="${esc(d.phrase)}">${esc(T('Voir la page'))}</button></div>`;
+            }).join('');
+        });
+    }
+    const oublie = () => { dits.clear(); document.querySelectorAll('.pct-dit').forEach(e => { delete e.dataset.media; }); };
+    ext.documentPortes = {lire, voir, lisible, dit, oublie};
+    document.addEventListener('click', e => {
+        const b = e.target.closest?.('[data-pct-page]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+        const [doc, page] = b.dataset.pctPage.split(':').map(Number); lire({doc, page, phrase: b.dataset.pctPhrase || ''});
+    }, true);
     document.addEventListener('click', e => {
         const b = e.target.closest?.('[data-doc-page],[data-doc-lu],[data-enq-document],#lire-document'); if (!b) return; e.preventDefault(); e.stopPropagation();
         if (b.dataset.docLu) { const [doc, page] = b.dataset.docLu.split(':').map(Number); return lire({doc, page, phrase: b.dataset.docPhrase || ''}); }
@@ -37,6 +58,8 @@
 
     /* la visionneuse : à côté des autres actions, seulement pour un document qu'on sait lire */
     const bouton = () => {
+        const lb = document.getElementById('lightbox'), L = A().state, vue = lb?.open ? L?.lightboxMedia?.[L.lightboxIndex] : null;
+        dit(lb?.querySelector('.lightbox-details'), vue && (A().normalizedMediaType?.(vue) || vue.media_type) === 'image' ? vue.id : 0);
         const bar = document.querySelector('#lightbox .lightbox-actions'); if (!bar) return; let b = bar.querySelector('#lire-document');
         if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'button secondary'; b.id = 'lire-document'; b.textContent = `📄 ${T('Lire ce document')}`; b.title = T('L’app lit ce document, propose ce qui y est écrit, et tu vérifies une info après l’autre'); bar.prepend(b); }
         const S = A().state, it = S?.lightboxMedia?.[S?.lightboxIndex], cache = !it?.id || RO() || !(lisible(it.filename) || (A().normalizedMediaType?.(it) || it.media_type) === 'pdf'); if (b.hidden !== cache) b.hidden = cache;

@@ -15,6 +15,7 @@
     'use strict';
     const UI = window.LCNDA_UI = window.LCNDA_UI || {};
     const A = () => window.LCNDA_APP || {};
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 app-i18n.js
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const foldCh = c => (c.normalize('NFD')[0] || c).toLowerCase();
     const fold = t => [...String(t || '')].map(foldCh).join('');
@@ -154,7 +155,7 @@
         } else {
             info.innerHTML = '';
             const p = document.createElement('p'); p.className = 'empty-line ui-l6-none';
-            p.innerHTML = `<span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">Rien pour « ${esc(qq)} » dans cette page.</span><button type="button" class="button small secondary" data-l6-global>🔍 Chercher dans tous les Réglages</button>`;
+            p.innerHTML = `<span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${T('Rien pour « {q} » dans cette page.', {q: esc(qq)})}</span><button type="button" class="button small secondary" data-l6-global>🔍 Chercher dans tous les Réglages</button>`;
             bar.after(p);
         }
         done();

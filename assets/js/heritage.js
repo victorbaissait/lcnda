@@ -369,7 +369,7 @@
     });
 
     /** Crayon + poubelle, comme dans le bloc Événements. */
-    const tools = (editAttr, deleteAttr, what) => `<span class="inline-actions h-tools">${A().actionButton('edit', 'Modifier ' + what, editAttr)}${A().actionButton('delete', 'Supprimer ' + what, deleteAttr)}</span>`;
+    const tools = (editAttr, deleteAttr, what) => `<span class="inline-actions h-tools">${A().actionButton('edit', i18n('Modifier {element}', {element: i18n(what)}), editAttr)}${A().actionButton('delete', i18n('Supprimer {element}', {element: i18n(what)}), deleteAttr)}</span>`;
     /** 🖼️ Choisir une image de l'app (le même choix partout : retouche, transcription d'actes, signatures…) : les images tout de suite,
      *  en vignettes ; recherche par titre, cote, date, nom du fichier ou personne rattachée ; filtres ; ou une image de l'ordinateur.
      *  Renvoie {id, filename, title, transcription…} ou null. */
@@ -784,7 +784,7 @@
     function probateSummaryHtml(inv) {
         const days = workDays(inv.net, inv.currency, inv.year), eur = euroToday(inv.net, inv.currency, inv.year);
         const cats = Object.entries(inv.by_category || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
-        return `<article class="h-record"><header><div><strong>📜 Inventaire ${inv.date_text ? 'du ' + esc(inv.date_text) : ''}</strong>${LC(inv.labels)}${inv.notary ? ` <small>— ${esc(inv.notary)}</small>` : ''}${inv.person_name ? `<div>${personLink(inv.person_id, inv.person_name)}</div>` : ''}</div>${tools(`data-h-open-list="probate" data-h-edit="${inv.id}"`, `data-h-probate-delete="${inv.id}"`, 'cet inventaire')}</header>
+        return `<article class="h-record"><header><div><strong>${inv.date_text ? i18n('📜 Inventaire du {date}', {date: esc(inv.date_text)}) : `${i18n('📜 Inventaire')} `}</strong>${LC(inv.labels)}${inv.notary ? ` <small>— ${esc(inv.notary)}</small>` : ''}${inv.person_name ? `<div>${personLink(inv.person_id, inv.person_name)}</div>` : ''}</div>${tools(`data-h-open-list="probate" data-h-edit="${inv.id}"`, `data-h-probate-delete="${inv.id}"`, 'cet inventaire')}</header>
             <p class="h-probate-total">${i18n('Total : <strong>{x}</strong>', {x: esc(moneyText(inv.total, inv.currency))})}${inv.debts ? ` · ${i18n('dettes {x}', {x: esc(moneyText(inv.debts, inv.currency))})} · ${i18n('net <strong>{x}</strong>', {x: esc(moneyText(inv.net, inv.currency))})}` : ''}${days ? ` · ${i18n('≈ <strong>{n} journées de travail</strong> d’un journalier ({y} années)', {n: fmt(days), y: fmt(days / 250, 1)})}` : ''}${eur != null ? ` · ${i18n('<strong>{x}</strong> d’aujourd’hui', {x: esc(window.LCNDA_AUTREFOIS.euroText(eur))})}` : ''}</p>
             ${cats.length ? `<p class="muted">${cats.map(([k, v]) => `${esc(probateCategories[k] || k)} : ${esc(moneyText(v, inv.currency))}`).join(' · ')}</p>` : ''}${thumbs('probate-' + inv.id, inv.media)}</article>`;
     }

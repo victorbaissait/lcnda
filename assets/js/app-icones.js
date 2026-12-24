@@ -304,9 +304,9 @@
     /* ═════ La pastille (même dessin que le menu de choix) ═════ */
     function chipHtml(it, {kind, allowNone, what, label}) {
         const fem = (what || 'icône') === 'icône';
-        if (!it) return `<button type="button" class="button small secondary ui-icf-empty" data-icf="change">${kind === 'bg' ? '🗺 ' + i18n('Choisir un fond…') : fem ? '🔣 ' + i18n('Choisir une icône…') : `🔣 Choisir un ${esc(what)}…`}</button>`;
+        if (!it) return `<button type="button" class="button small secondary ui-icf-empty" data-icf="change">${kind === 'bg' ? '🗺 ' + i18n('Choisir un fond…') : fem ? '🔣 ' + i18n('Choisir une icône…') : '🔣 ' + i18n('Choisir un {what}…', {what: esc(i18n(what))})}</button>`;
         const pic = kind === 'bg' ? `<span class="pk-ic ui-icf-img">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-lc-imgfail="remove">` : ''}</span>` : `<span class="pk-ic ui-icf-ic" aria-hidden="true">${esc(it.g || it.v)}</span>`;
-        return `<span class="pk-chip ui-icf-chip">${pic}<span><b>${esc(it.l || nameOf(it.g || it.v) || label || it.v)}</b>${it.sub || it.grpLabel ? ` <small>${esc(it.sub || it.grpLabel)}</small>` : ''}</span><button type="button" class="go" data-icf="change" data-ia-done="1">✎ ${i18n('Changer')}</button>${allowNone ? `<button type="button" class="x" data-icf="clear" data-ia-done="1" title="${esc(i18n('Retirer'))}" aria-label="${esc(fem ? i18n('Retirer l’icône') : what === 'fond' ? i18n('Retirer le fond') : 'Retirer le ' + what)}">×</button>` : ''}</span>`;
+        return `<span class="pk-chip ui-icf-chip">${pic}<span><b>${esc(it.l || nameOf(it.g || it.v) || label || it.v)}</b>${it.sub || it.grpLabel ? ` <small>${esc(it.sub || it.grpLabel)}</small>` : ''}</span><button type="button" class="go" data-icf="change" data-ia-done="1">✎ ${i18n('Changer')}</button>${allowNone ? `<button type="button" class="x" data-icf="clear" data-ia-done="1" title="${esc(i18n('Retirer'))}" aria-label="${esc(fem ? i18n('Retirer l’icône') : what === 'fond' ? i18n('Retirer le fond') : i18n('Retirer le {what}', {what: i18n(what)}))}">×</button>` : ''}</span>`;
     }
     /** m : {get(), set(v), list() → {items, groups, none}, kind, what, emoji, set, allowNone, title} */
     function mountField(w, m) {

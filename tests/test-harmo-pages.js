@@ -141,7 +141,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
     const headOf = page => page.evaluate(() => { const h = document.querySelector('#workspace .page-header'); if (!h) return null; const t = h.querySelector('h2'), acts = h.querySelector(':scope > .page-actions');
         const kids = acts ? [...acts.children].filter(x => x.getClientRects().length) : [];
         return {ui: h.classList.contains('ui-ph'), eyebrow: h.querySelector('.eyebrow')?.textContent.trim() || '', title: (t?.textContent || '').replace(/^\P{L}+/u, '').trim(), fs: t ? getComputedStyle(t).fontSize : '',
-            kinds: kids.map(x => x.matches('.ui-ph-saved') ? 'saved' : x.matches('details.ui-ph-more') ? 'more' : x.matches('[data-sc-star]') ? 'star' : x.matches('.button:not(.secondary):not(label)') ? 'primary' : 'other')}; });
+            kinds: kids.map(x => x.matches('.ui-ph-saved') ? 'saved' : x.matches('details.ui-ph-more') ? 'more' : x.matches('[data-sc-star]') ? 'star' : x.matches('[data-rgx-open]') ? 'porte' : x.matches('.button:not(.secondary):not(label)') ? 'primary' : 'other')}; });
     try {
         const page = await open(1440);
         const lists = await page.evaluate(() => window.LCNDA_APP.orderedListTypes(true).map(x => x[0]));
@@ -159,6 +159,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
                 const k = h.kinds.filter(x => x !== 'saved'), more = k.indexOf('more'), star = k.indexOf('star');
                 if (k.filter(x => x === 'primary').length > 1) bad.push(`${w} ${k.filter(x => x === 'primary').length} boutons bleus`);
                 if (k.filter(x => x === 'other').length > 2) bad.push(`${w} ${k.filter(x => x === 'other').length} boutons hors ⋯`);
+                if (k.filter(x => x === 'porte').length > 1) bad.push(`${w} « 📚 Ranger ce qu’on a trouvé » deux fois`); // un seul, en plus des deux autres
                 if (star >= 0 && star !== k.length - 1) bad.push(`${w} ⭐ pas en dernier`);
                 if (more >= 0 && k.slice(0, more).some(x => x === 'more' || x === 'star')) bad.push(`${w} ⋯ mal placé`);
                 if (k.includes('primary') && k.indexOf('primary') !== 0) bad.push(`${w} bouton bleu pas en premier`);

@@ -146,6 +146,7 @@
         ['m:report', '⤓', 'Exporter le rapport…', '[data-enq-report-export]', 'menu'], ['m:dup', '⧉', 'Dupliquer l’enquête', '[data-enq-dup]', 'menu'],
         ['m:models', '🗂', 'Modèles d’enquête…', '.ui-ph-menu > [data-enqm-manager]', 'menu'], // 🗂 heritage-enquete-modeles.js : rangé comme les autres (sinon il restait en tête du ⋯, devant ✎ et ⏱)
         ['m:chronoreset', '⏱', 'Remettre le temps à zéro', '[data-enq-chrono-reset]', 'menu'], ['m:delete', '🗑', 'Supprimer l’enquête', '#delete-investigation', 'menu'],
+        ['ranger', '📚', 'Ranger ce qu’on a trouvé', '.page-header [data-rgx-open]', 'button'], // 📚 app-ranger-trouve.js : tout va dans cette enquête
         ['annonce', '📣', 'Préparer une annonce', '[data-enq-annonce]', 'menu'], // 📣 heritage-annonce.js
         ['document', '📄', 'Lire un document pour cette enquête', '[data-enq-document]', 'menu']]; // 📄 app-document-lu-portes.js
     const HEAD_STATES = [['button', 'Bouton'], ['menu', 'Dans ⋯'], ['hidden', 'Caché']];

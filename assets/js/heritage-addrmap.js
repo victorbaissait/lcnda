@@ -15,6 +15,7 @@
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const esc = value => A().escapeHtml(value ?? '');
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 app-i18n.js
     const toast = (...a) => A().toast(...a);
     const get = (action, params = {}) => A().api(action, params);
     const post = (action, body) => A().api(action, {}, {method: 'POST', body});
@@ -75,8 +76,8 @@
 
         function shell() {
             const b = D.ban;
-            const banLine = b.count ? `🏛️ BAN : ${plural(b.count, 'adresse', 'adresses')} d’aujourd’hui pour ${esc(D.commune.name || D.insee)}${b.import?.imported_at ? ` <small class="muted">(${window.LCNDA_UI?.when?.(b.import.imported_at, {label: 'lues'}) || 'lues le ' + esc(new Date(b.import.imported_at.replace(' ', 'T')).toLocaleDateString('fr-FR'))})</small>` : ''} <button type="button" class="link-button" data-am-ban="reload" title="Retélécharger le fichier du département (adresses récentes)">↻ mettre à jour</button>`
-                : b.file ? `🏛️ Le fichier des adresses du département ${esc(b.dept)} est là : <button type="button" class="button small" data-am-ban="import">Lire les adresses ${deNom(esc(D.commune.name || D.insee))}</button>`
+            const banLine = b.count ? `${T('🏛️ BAN : {adresses} d’aujourd’hui pour {nom}', {adresses: plural(b.count, 'adresse', 'adresses'), nom: esc(D.commune.name || D.insee)})}${b.import?.imported_at ? ` <small class="muted">(${window.LCNDA_UI?.when?.(b.import.imported_at, {label: 'lues'}) || 'lues le ' + esc(new Date(b.import.imported_at.replace(' ', 'T')).toLocaleDateString('fr-FR'))})</small>` : ''} <button type="button" class="link-button" data-am-ban="reload" title="Retélécharger le fichier du département (adresses récentes)">↻ mettre à jour</button>`
+                : b.file ? `${T('🏛️ Le fichier des adresses du département {dept} est là :', {dept: esc(b.dept)})} <button type="button" class="button small" data-am-ban="import">${T('Lire les adresses de {commune}', {commune: esc(D.commune.name || D.insee)})}</button>`
                 : `🏛️ Pour placer les adresses automatiquement, sans Internet ensuite : <button type="button" class="button small" data-am-ban="download">⤓ Télécharger les adresses du département ${esc(b.dept)} (BAN, une fois)</button>`;
             box.innerHTML = `<div class="h-am">
                 <div class="h-am-bar">
@@ -260,7 +261,7 @@
         function streetDialog(name) {
             const cur = D.streets.find(s => s.old_name.toLowerCase() === (name || '').toLowerCase());
             const oldNames = [...new Set(D.addresses.map(a => a.street).filter(Boolean))];
-            ext.openDialog({eyebrow: 'ANCIENS NOMS DE RUES', title: name ? `« ${name} »` : `Rues ${deNom(D.commune.name || D.insee)}`, wide: true, submitLabel: 'Enregistrer',
+            ext.openDialog({eyebrow: 'ANCIENS NOMS DE RUES', title: name ? `« ${name} »` : T('Rues de {commune}', {commune: D.commune.name || D.insee}), wide: true, submitLabel: 'Enregistrer',
                 body: `${D.streets.length ? `<table class="data-table h-am-ststable"><thead><tr><th>Nom dans le document</th><th>Aujourd’hui</th><th></th></tr></thead><tbody>${D.streets.map(s => `<tr><td>${esc(s.old_name)}${s.year_from || s.year_to ? ` <small class="muted">${esc([s.year_from, s.year_to].filter(Boolean).join('–'))}</small>` : ''}</td><td>${s.status === 'gone' ? `<span class="h-rc-chip is-gone">disparue</span>${(s.path || []).length > 1 ? ' tracée' : ''}` : s.status === 'same' ? 'même nom' : esc(s.current_name || '—')}</td><td><button type="button" class="link-button" data-am-sedit="${esc(s.old_name)}">modifier</button></td></tr>`).join('')}</tbody></table><hr>` : ''}
                     <div class="form-grid"><label>Nom dans le document<input name="old_name" list="h-am-oldnames" value="${esc(cur?.old_name || name || '')}" required placeholder="rue Haute"></label>
                         <label>Ce qu’elle est devenue<select name="status"><option value="renamed" ${cur?.status !== 'gone' && cur?.status !== 'same' ? 'selected' : ''}>Renommée</option><option value="gone" ${cur?.status === 'gone' ? 'selected' : ''}>Disparue (détruite, devenue champ…)</option><option value="same" ${cur?.status === 'same' ? 'selected' : ''}>Même nom aujourd’hui</option></select></label>
@@ -270,7 +271,7 @@
                     <datalist id="h-am-oldnames">${oldNames.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
                     <datalist id="h-am-curnames">${D.current_streets.map(s => `<option value="${esc(s.name)}">`).join('')}</datalist>
                     <p class="muted">${D.current_streets.length ? `${D.current_streets.length} rues d’aujourd’hui connues (BAN).` : 'Télécharge la BAN pour avoir la liste des rues d’aujourd’hui.'} Une rue disparue se trace sur la carte après l’enregistrement.</p>
-                    ${cur?.status === 'gone' ? `<p><button type="button" class="button small secondary" data-am-trace>✏️ ${(cur.path || []).length > 1 ? 'Retracer' : 'Tracer'} la rue sur la carte</button></p>` : ''}`,
+                    ${cur?.status === 'gone' ? `<p><button type="button" class="button small secondary" data-am-trace>${T((cur.path || []).length > 1 ? '✏️ Retracer la rue sur la carte' : '✏️ Tracer la rue sur la carte')}</button></p>` : ''}`,
                 onOpen: d => {
                     const sync = () => { d.querySelector('[data-am-cur]').hidden = d.querySelector('[name=status]').value !== 'renamed'; };
                     d.querySelector('[name=status]').addEventListener('change', sync); sync();

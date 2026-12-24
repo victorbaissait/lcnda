@@ -263,7 +263,8 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             const EB = '#workspace .investigation-detail > .page-header > .ui-ph-actions';
             const en = await seen(p, EB);
             assert.deepStrictEqual(fi.row, ['✏️ Organiser', '＋ Bloc', '⤓ Exporter ▾', '🖨 Imprimer', '⋯', '⭐'], 'la fiche : ' + JSON.stringify(fi));
-            assert.deepStrictEqual(en.row, fi.row, 'l’enquête : le même ordre que la fiche');
+            const PORTE = '📚 Ranger ce qu’on a trouvé'; // l'enquête a ce bouton en plus, juste avant ⋯ (demandé le 24 décembre 2026)
+            assert.deepStrictEqual(en.row, [...fi.row.slice(0, 4), PORTE, ...fi.row.slice(4)], 'l’enquête : le même ordre que la fiche, avec 📚 avant ⋯');
             assert.deepStrictEqual([en.blue, fi.blue], [0, 0], 'aucun bouton bleu');
             assert.deepStrictEqual(en.h, fi.h, 'la même hauteur de boutons');
             const m = await p.evaluate(s => { const r = document.querySelector(s), menu = r.querySelector(':scope > details.ui-ph-more > .ui-ph-menu');
@@ -316,7 +317,9 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
                 await q.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, ID.inv);
                 await q.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000}); await sleep(800);
                 const el = await lines('#workspace .investigation-detail > .page-header > .ui-ph-actions');
-                assert.deepStrictEqual(el, fl, `${theme} : l’enquête à 390 px comme la fiche ${JSON.stringify([el, fl])}`);
+                const noms = r => r.row.map(x => x[0]), PORTE = '📚 Ranger ce qu’on a trouvé'; // le même ordre que la fiche, avec 📚 avant ⋯ : une ligne de plus au téléphone, pas davantage
+                assert.deepStrictEqual([noms(el), el.row.slice(0, 4), el.out, el.doc], [[...noms(fl).slice(0, 4), PORTE, ...noms(fl).slice(4)], fl.row.slice(0, 4), fl.out, fl.doc], `${theme} : l’enquête à 390 px comme la fiche ${JSON.stringify([el, fl])}`);
+                assert.ok(Math.max(...el.row.map(x => x[1])) <= Math.max(...fl.row.map(x => x[1])) + 1, `${theme} : une ligne de plus au téléphone, pas davantage`);
                 assert.ok(!el.out && el.doc <= 0, `${theme} : rien ne déborde`);
                 await openFiche(q);
                 await openCfg(q);

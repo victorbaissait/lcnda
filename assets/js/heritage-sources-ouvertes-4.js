@@ -320,7 +320,7 @@
         try {
             const d = await api('so4_place', {place_id: Number(host.dataset.so4PlacePop)});
             const rows = d.rows || [];
-            host.innerHTML = rows.length ? `<p class="so4-place-sum">👥 <b>${esc(fmtN(rows[rows.length - 1].pop))}</b> habitants en ${esc(rows[rows.length - 1].year)} · ${esc(fmtN(rows[0].pop))} en ${esc(rows[0].year)} ${UI().badge('À vérifier', 'yellow', {title: S4().MENTION})}</p>${popChart(rows)}` : '';
+            host.innerHTML = rows.length ? `<p class="so4-place-sum">${i18n('👥 <b>{pop}</b> habitants en {annee} · {avant} en {debut}', {pop: esc(fmtN(rows[rows.length - 1].pop)), annee: esc(rows[rows.length - 1].year), avant: esc(fmtN(rows[0].pop)), debut: esc(rows[0].year)})} ${UI().badge('À vérifier', 'yellow', {title: S4().MENTION})}</p>${popChart(rows)}` : '';
         } catch (_) { host.innerHTML = ''; }
     }
     /** un lien Géopatronyme pour un nom (carte des patronymes, fiche) */

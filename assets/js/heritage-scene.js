@@ -121,7 +121,7 @@
         edit: (f, v, ctx) => { const gk = ctx?.draft?.skind || 'concert', fx = slField(f, gk), l = (Array.isArray(v) ? v : []).map(cleanRow);
             return `<div class="sc-sl-edit" data-sl-field><div class="ar-rows" data-ar-rows="rows">${l.map((r, i) => ART.rowHtml(fx, {t: 'item', ...r}, i)).join('')}</div>
                 <div class="ar-row"><button type="button" class="button small secondary" data-sl-add>＋ <span data-sl-addlab>${esc(SC.genre(gk).add)}</span></button><button type="button" class="button small secondary" data-sl-add="encore">＋ Un rappel</button><button type="button" class="button small secondary" data-sl-paste title="Une liste de titres, un par ligne (copiée d’un site, d’un carnet…)">📋 Coller une liste</button><button type="button" class="button small secondary" data-sl-copy>📋 Copier la setlist d’un autre soir</button></div>
-                <p class="ar-note">Chaque ligne pointe vers la fiche du ${esc(SC.genre(gk).item)} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger.</p></div>`; },
+                <p class="ar-note">${i18n('Chaque ligne pointe vers la fiche du {element} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger.', {element: esc(i18n(SC.genre(gk).item))})}</p></div>`; },
         get: (el, f) => T.rows.get(el, slField(f, genreInForm(el))).map(cleanRow).filter(r => U.ref(r.work) || r.note || (r.t && r.t !== 'item' && r.t !== 'encore' && r.t !== 'medley')),
         text: (f, v) => (Array.isArray(v) ? v : []).map(r => U.refTitle(r.work) || r.note || '').filter(Boolean).join(' · '),
         empty: () => false};
@@ -164,7 +164,7 @@
             if (r.dedic) notes.push(i18n('dédié à {who}', {who: U.personChip(r.dedic, '', ctx)}));
             if (r.unfinished) notes.push('<span class="ar-badge w">inachevé</span>');
             if (r.dur) notes.push(`<small class="ar-g">${esc(r.dur)}</small>`);
-            if (r.at) notes.push(`<small class="ar-g">à ${esc(r.at)} de la captation</small>`);
+            if (r.at) notes.push(`<small class="ar-g">${i18n('à {heure} de la captation', {heure: esc(r.at)})}</small>`);
             if (r.note) notes.push(esc(r.note));
             const guests = ART.normPeople(r.guests).map(p => U.personChip(p, p.role, ctx)).join(' ');
             const st = stats?.get(SC.rowKey(r, idx)), tip = st && st.n > 1 ? ` title="${esc(tipOf(st))}"` : '';

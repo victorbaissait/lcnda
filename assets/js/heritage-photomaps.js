@@ -562,7 +562,7 @@
         }
         if (editable) {
             const z = UI().dropZone ? UI().dropZone({accept: 'image/*,video/*,.heic,.heif,.mov', text: '', hint: 'Plusieurs à la fois. Ils entrent dans les médias de l’app ; ceux qui ont des coordonnées GPS se placent tout seuls. Tu peux aussi les glisser directement à leur place sur la carte.', onFiles: f => upload(f)}) : null;
-            if (z) { z.querySelector('.ui-drop-txt').innerHTML = '📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur'; $('[data-pm=drop]').appendChild(z); }
+            if (z) { z.querySelector('.ui-drop-txt').innerHTML = i18n('📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur'); $('[data-pm=drop]').appendChild(z); }
             UI().bindFileDrop?.(map.stage, files => { /* posés là où on les lâche s'ils n'ont pas de GPS */ upload(files, map.lastDrop || null); }, {accept: 'image/*,video/*,.heic,.heif,.mov', paste: false});
             map.stage.addEventListener('drop', e => { const r = map.stage.getBoundingClientRect(); map.lastDrop = map.toLatLon(e.clientX - r.left, e.clientY - r.top); }, true);
         }

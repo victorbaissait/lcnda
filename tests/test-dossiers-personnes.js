@@ -122,6 +122,40 @@ echo json_encode($id);`], {cwd: root, encoding: 'utf8', env});
         await w({op: 'edit', id: F.voi, private: 0}); await w({op: 'take', id: F.sol, persons: [P.secret]});
     });
 
+    /* 🏷️ des étiquettes (comme des tags) et 🧺 un panier créé avec le dossier */
+    const labelIds = () => JSON.parse(php(`$pdo->exec("INSERT OR IGNORE INTO labels(name,color) VALUES('À chercher','#cc0000'),('Marine','#0a7d55'),('Voisinage','#7c3aed')"); echo json_encode($pdo->query("SELECT id FROM labels WHERE name IN ('À chercher','Marine','Voisinage') ORDER BY name")->fetchAll(PDO::FETCH_COLUMN));`)).map(Number);
+    const tagsOf = async id => ((await tree()).folders.find(f => f.id === id)?.labels || []).map(l => l.id).sort((a, b) => a - b);
+    const baskets = () => JSON.parse(php(`echo db_table_exists($pdo,'cx_baskets') ? json_encode($pdo->query("SELECT id, name, icon, color FROM cx_baskets ORDER BY id")->fetchAll(PDO::FETCH_ASSOC)) : '[]';`));
+    const inBasket = id => JSON.parse(php(`echo json_encode($pdo->query("SELECT ref_id FROM cx_basket_items WHERE basket_id=${Number(id)} AND kind='person' ORDER BY ref_id")->fetchAll(PDO::FETCH_COLUMN));`)).map(Number);
+    const sorted = l => l.map(Number).sort((a, b) => a - b);
+    await t('serveur : une ou plusieurs étiquettes sur un dossier ; dans Listes → Étiquettes ; ↶ et ↷ ; elles reviennent avec le dossier supprimé', async () => {
+        const L = labelIds(); assert.strictEqual(L.length, 3);
+        const a = await w({op: 'create', name: 'Marins', labels: [L[0], L[1], L[1], 999999]}); F.mar = a.id; assert.deepStrictEqual(await tagsOf(F.mar), sorted([L[0], L[1]]), 'deux étiquettes, jamais deux fois la même, jamais une étiquette qui n’existe pas');
+        const e = await w({op: 'edit', id: F.mar, labels: [L[2]]}); assert.deepStrictEqual(await tagsOf(F.mar), [L[2]]);
+        const u = await w({op: 'undo', steps: e.undo}); assert.deepStrictEqual(await tagsOf(F.mar), sorted([L[0], L[1]]), '↶'); await w({op: 'undo', steps: u.undo}); assert.deepStrictEqual(await tagsOf(F.mar), [L[2]], '↷');
+        await w({op: 'edit', id: F.mar, note: 'Une note'}); assert.deepStrictEqual(await tagsOf(F.mar), [L[2]], 'changer la note ne touche pas aux étiquettes');
+        const g = await call('etq_get', {type: 'person_folder', id: F.mar}); assert.deepStrictEqual([g.status, (g.labels || []).map(l => Number(l.id)), g.title], [200, [L[2]], 'Marins']);
+        const linked = await call('etq_linked', {id: L[2], label_id: L[2]}); if (linked.status === 200) assert.ok(JSON.stringify(linked).includes('Marins'), 'le dossier est dans la liste de son étiquette');
+        const d = await w({op: 'delete', id: F.mar, deep: 1}); assert.strictEqual(php(`echo $pdo->query("SELECT COUNT(*) FROM label_links WHERE entity_type='person_folder' AND entity_id=${F.mar}")->fetchColumn();`), '0', 'rien ne traîne');
+        await w({op: 'undo', steps: d.undo}); assert.deepStrictEqual(await tagsOf(F.mar), [L[2]], 'le dossier remis retrouve ses étiquettes');
+        kiosk(true); try { assert.ok(!JSON.stringify(await tree()).includes('Voisinage'), 'un invité ne voit pas les étiquettes'); } finally { kiosk(false); }
+    });
+    await t('serveur : un panier créé avec le dossier, avec ses personnes ; il reçoit celles qu’on range plus tard ; ↶ et ↷ ; panier supprimé : on peut en refaire un', async () => {
+        const n0 = baskets().length, r = await w({op: 'create', name: 'À retrouver', color: '#cc0000', persons: [P.pierre, P.marie], basket: 1, basket_follow: 1}); F.ret = r.id;
+        const b = baskets().find(x => Number(x.id) === Number(r.basket)); assert.ok(b, 'le panier existe'); assert.deepStrictEqual([b.name, b.icon, b.color], ['À retrouver', '📁', '#cc0000']); assert.deepStrictEqual(inBasket(b.id), sorted([P.pierre, P.marie])); assert.ok(baskets().length >= 2, '« Mon panier » est toujours là');
+        const f = async () => (await tree()).folders.find(x => x.id === F.ret); assert.deepStrictEqual([(await f()).basket, (await f()).follow], [Number(b.id), 1]);
+        const add = await w({op: 'add', id: F.ret, persons: [P.jean, P.marie]}); assert.deepStrictEqual(inBasket(b.id), sorted([P.pierre, P.marie, P.jean]), 'la personne rangée plus tard, une seule fois');
+        const u = await w({op: 'undo', steps: add.undo}); assert.deepStrictEqual(inBasket(b.id), sorted([P.pierre, P.marie]), '↶ la ressort du panier'); await w({op: 'undo', steps: u.undo}); assert.deepStrictEqual(inBasket(b.id), sorted([P.pierre, P.marie, P.jean]), '↷ l’y remet');
+        const sub = await w({op: 'create', name: 'Dedans', parent: F.ret}); await w({op: 'add', id: sub.id, persons: [P.louise]}); assert.ok(inBasket(b.id).includes(Number(P.louise)), 'rangée dans un sous-dossier : aussi dans le panier du dossier au-dessus');
+        await w({op: 'edit', id: F.ret, basket_follow: 0}); await w({op: 'add', id: F.ret, persons: [P.jean2]}); assert.ok(!inBasket(b.id).includes(Number(P.jean2)), 'case décochée : le panier ne bouge plus');
+        const undoAll = await w({op: 'create', name: 'Essai', persons: [P.pierre], basket: 1}); const nb = baskets().length; const back = await w({op: 'undo', steps: undoAll.undo}); assert.strictEqual(baskets().length, nb - 1, '↶ : le dossier et son panier s’en vont'); assert.ok(!(await tree()).folders.some(x => x.name === 'Essai'));
+        await w({op: 'undo', steps: back.undo}); assert.strictEqual(baskets().length, nb, '↷ : tous les deux reviennent'); const es = (await tree()).folders.find(x => x.name === 'Essai'); assert.ok(es.basket, 'et le dossier retrouve son panier'); assert.deepStrictEqual(inBasket(es.basket), [Number(P.pierre)]);
+        php(`$pdo->exec("DELETE FROM cx_basket_items WHERE basket_id=${es.basket}"); $pdo->exec("DELETE FROM cx_baskets WHERE id=${es.basket}");`); assert.strictEqual((await tree()).folders.find(x => x.id === es.id).basket, 0, 'panier supprimé depuis : le dossier n’en a plus');
+        const again = await w({op: 'edit', id: es.id, basket: 1, basket_follow: 1}); assert.ok(again.basket && inBasket(again.basket).includes(Number(P.pierre)), 'un nouveau panier'); const u3 = await w({op: 'undo', steps: again.undo}); assert.strictEqual((await tree()).folders.find(x => x.id === es.id).basket, 0); await w({op: 'undo', steps: u3.undo});
+        for (const id of [es.id, F.ret, F.mar]) await w({op: 'delete', id, deep: 1}); assert.ok(baskets().length > n0, 'supprimer un dossier ne supprime pas son panier');
+        kiosk(true); try { const g = await call('pfd_write', {}, {op: 'create', name: 'Intrus', basket: 1}); assert.ok(g.status >= 400); } finally { kiosk(false); }
+    });
+
     if (process.env.SANS_NAVIGATEUR === '1') { stop(); console.log(fails ? `\n${fails} échec(s)` : '\nTout passe (sans navigateur).'); process.exit(fails ? 1 : 0); }
 
     /* ═════════ 3. navigateur ═════════ */
@@ -169,6 +203,21 @@ echo json_encode($id);`], {cwd: root, encoding: 'utf8', env});
         await calm(p); await row(p, 'À relire').dragTo(row(p, 'Gens cités')); await p.waitForFunction(() => { const r = [...document.querySelectorAll('[data-pfd-box] .pfd-row')].find(x => /À relire/.test(x.textContent)); return r && r.style.getPropertyValue('--d') === '1'; });
         const order = () => p.evaluate(() => [...document.querySelectorAll('[data-pfd-box] .pfd-row')].filter(r => r.style.getPropertyValue('--d') === '0').map(r => r.querySelector('.pfd-t').textContent)); const o1 = await order(); await row(p, o1[0]).locator('[data-pfd-open]').focus(); await p.keyboard.press('Alt+ArrowDown'); await p.waitForFunction(n => [...document.querySelectorAll('[data-pfd-box] .pfd-row')].filter(r => r.style.getPropertyValue('--d') === '0')[1]?.querySelector('.pfd-t').textContent === n, o1[0]);
         const n = await p.locator('#person-list .person-list-item').count(); await calm(p); await row(p, 'Gens cités').locator('[data-pfd-more]').click(); await menu(p, 'Supprimer aussi ses sous-dossiers'); await row(p, 'Gens cités').waitFor({state: 'detached'}); assert.strictEqual(await p.locator('#person-list .person-list-item').count(), n); await p.locator('.ui-toast .ui-toast-btn', {hasText: 'Annuler'}).last().click(); await row(p, 'À relire').waitFor(); assert.deepStrictEqual(p.errors, []);
+    });
+    await t('écran : « Nouveau dossier » : rien de collé ; deux étiquettes, un panier créé avec, les dossiers sous la liste ; puis le ⋯ les remet au-dessus', async () => {
+        await calm(p); await p.locator('[data-pfd-box] [data-pfd-new]').first().click(); await p.waitForSelector('dialog[open] .pfd-edit'); await p.waitForTimeout(300);
+        const gaps = await p.evaluate(() => { const d = document.querySelector('dialog[open]'), b = d.querySelector('.h-dialog-body').getBoundingClientRect(), k = [...d.querySelectorAll('.pfd-edit > *')].filter(e => e.getBoundingClientRect().height).map(e => e.getBoundingClientRect()); return {top: k[0].top - b.top, left: k[0].left - b.left, between: k.slice(1).map((r, i) => r.top - k[i].bottom)}; });
+        assert.ok(gaps.top >= 12 && gaps.left >= 12 && gaps.between.every(g => g >= 12), 'de l’air partout : ' + JSON.stringify(gaps)); await shot(p, 'nouveau-dossier');
+        await p.fill('dialog[open] [name=name]', 'Marins de Montval');
+        for (const name of ['Marine', 'À chercher']) { if (!(await p.locator('dialog[open] .h-lp-box:not([hidden])').count())) await p.click('dialog[open] [data-lp-add]'); await p.click('dialog[open] .h-lp-box .pk-input'); await p.locator('.pk-item:visible', {hasText: name}).first().click(); await p.waitForTimeout(250); }
+        await p.click('dialog[open] [name=name]'); assert.strictEqual(await p.locator('dialog[open] [data-pfd-bkf]').isVisible(), false); await p.check('dialog[open] [name=basket]'); assert.ok(await p.locator('dialog[open] [name=basket_follow]').isChecked(), 'proposé avec la case'); await p.check('dialog[open] [name=where][value=bottom]'); await p.click('dialog[open] [type=submit]');
+        await row(p, 'Marins de Montval').waitFor(); const below = () => p.evaluate(() => !!(document.querySelector('#person-list').compareDocumentPosition(document.querySelector('[data-pfd-box]')) & Node.DOCUMENT_POSITION_FOLLOWING)); await p.waitForFunction(() => document.querySelector('#person-list').compareDocumentPosition(document.querySelector('[data-pfd-box]')) & Node.DOCUMENT_POSITION_FOLLOWING); assert.ok(await below(), 'sous la liste');
+        assert.strictEqual(await row(p, 'Marins de Montval').locator('.pfd-dots i').count(), 2, 'deux carrés de couleur'); const f = (await tree()).folders.find(x => x.name === 'Marins de Montval'); assert.deepStrictEqual([f.labels.map(l => l.name).sort(), f.follow, f.basket > 0], [['Marine', 'À chercher'], 1, true]);
+        await calm(p); await p.locator('[data-pfd-box] [data-pfd-menu]').click(); await menu(p, 'Mettre les dossiers au-dessus de la liste'); await p.waitForFunction(() => document.querySelector('#person-list').compareDocumentPosition(document.querySelector('[data-pfd-box]')) & Node.DOCUMENT_POSITION_PRECEDING);
+        await w({op: 'add', id: f.id, persons: [P.pierre, P.louise]}); await p.evaluate(() => window.LCNDA_EXT.dossiersPersonnes.open(0)); await p.waitForSelector('.pfd-page [data-pfd-tag]'); await p.locator('.pfd-page [data-pfd-tag]', {hasText: 'Marine'}).click(); await p.waitForFunction(() => document.querySelectorAll('.pfd-page .pfd-tn').length === 1); await shot(p, 'dossiers-par-etiquette');
+        await p.evaluate(id => window.LCNDA_EXT.dossiersPersonnes.open(id), f.id); await p.waitForSelector('.pfd-page .pfd-line'); assert.strictEqual(await p.locator('.pfd-page .pfd-line .label-chip').count(), 2); await shot(p, 'dossier-etiquettes-panier');
+        await calm(p); await p.locator('.pfd-page .pfd-line [data-pfd-act=ownbasket]').click(); await p.waitForFunction(() => /Marins de Montval/.test((document.querySelector('dialog.cx-bview') || document.querySelector('#workspace')).textContent) && /MAZAUD/.test((document.querySelector('dialog.cx-bview') || document.querySelector('#workspace')).textContent), null, {timeout: 15000}); await shot(p, 'panier-du-dossier');
+        await p.evaluate(() => { document.querySelector('dialog.cx-bview')?.close(); location.hash = '#personnes'; }); await p.waitForSelector('[data-pfd-box] .pfd-h'); assert.deepStrictEqual(p.errors, []);
     });
     await p.context().close();
     const m = await openPage(390, 844, true);

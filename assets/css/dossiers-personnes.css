@@ -30,6 +30,7 @@ span.pfd-x { cursor: default; }
 .pfd-wait { display: block; color: var(--muted); font-size: 12px; padding: 4px; }
 .pfd-empty { margin: 8px 10px; font-size: 13px; color: var(--ink); } .pfd-tree > .button { margin: 0 10px 6px; }
 .pfd-mark { font-size: 11px; white-space: nowrap; }
+.pfd-dots { flex: none; display: inline-flex; gap: 3px; margin-right: 4px; } .pfd-dots i { width: 9px; height: 9px; border: 1px solid var(--ink); }
 .pfd-badge { cursor: pointer; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* la page d'un dossier */
@@ -43,6 +44,9 @@ span.pfd-x { cursor: default; }
 .pfd-tn:hover { background: var(--blue-soft); }
 .pfd-tn .pfd-ico { border: 0; } .pfd-tn .pfd-t { white-space: normal; overflow-wrap: anywhere; } .pfd-tn small { grid-column: 2; font-weight: 400; color: var(--muted); }
 .pfd-tile .pfd-m { align-self: center; margin-right: 6px; }
+.pfd-tags { margin: 0 0 14px; } .pfd-tn .pfd-tags { grid-column: 2; margin: 2px 0; font-weight: 400; } .pfd-tags .h-label-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0; vertical-align: middle; }
+.pfd-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; } .pfd-line > .pfd-tags { margin: 0; }
+.pfd-tagbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; } .pfd-tagbar > span { font-weight: 700; } .pfd-tagbar i { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--ink); vertical-align: baseline; } .pfd-tagbar .button.is-active { background: var(--blue); color: var(--on-blue, #fff); } .pfd-tagbar .button.is-active small { color: inherit; }
 .pfd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 14px; }
 .pfd-tools input[type=search] { flex: 1 1 220px; min-width: 0; max-width: 420px; }
 .pfd-sort, .pfd-deep { display: inline-flex; align-items: center; gap: 8px; margin: 0; min-width: 0; } .pfd-sort select { width: auto; min-width: 0; max-width: 100%; }
@@ -59,7 +63,10 @@ span.pfd-x { cursor: default; }
 .pfd-trash { margin: 28px 0 0; } .pfd-tr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line-color); } .pfd-tr small { color: var(--muted); }
 
 /* les fenêtres */
-.h-dialog-body:has(> .pfd-choose, > .pfd-fs) { padding-block: 16px; }
+.h-dialog-body:has(> .pfd-choose, > .pfd-fs, > .pfd-edit) { padding-block: 16px; }
+.pfd-edit { display: grid; gap: 18px; min-width: 0; } .pfd-edit > * { margin: 0; min-width: 0; } .pfd-edit > label:not(.checkbox-line, .ui-toggle) { display: grid; gap: 6px; } .pfd-edit > label > :is(input[type=text], textarea) { width: 100%; min-width: 0; margin: 0; }
+.pfd-edit > .pfd-col { flex-wrap: wrap; margin: 0; } .pfd-lab { display: grid; gap: 6px; } .pfd-lab > .h-labels-picker { margin: 0; padding: 10px 12px; gap: 8px 10px; } .pfd-lab .h-labels-picker > .section-label { margin: 0; line-height: 1.4; } .pfd-lab [data-lp-none] { display: inline-flex; align-items: center; margin: 0; padding: 0; } .pfd-lab [data-lp-none] .empty-line-ico { display: none; }
+.pfd-edit .checkbox-line:has(> small) { flex-wrap: wrap; } .pfd-edit .checkbox-line > small { flex: 1 0 calc(100% - 28px); margin-left: 28px; } .pfd-bk { display: grid; gap: 10px; } .pfd-bk p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .pfd-bk [data-pfd-bkf] { padding-left: 28px; } .pfd-edit :is(.checkbox-line, .ui-toggle) { margin: 0; }
 .pfd-choose { display: grid; gap: 12px; } .pfd-choose > .button { justify-self: start; }
 .pfd-clist { border: var(--line); max-height: min(48vh, 440px); overflow: auto; } .pfd-clist:empty { display: none; }
 .pfd-clist > p { margin: 12px; }

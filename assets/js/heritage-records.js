@@ -15,6 +15,8 @@
     const toast = (...args) => A().toast(...args);
     const empty = (text, o) => A().empty(text, o);
     const S = () => A().state;
+    /** « Remettre à faire », « Remettre en cours »… : une phrase entière par état connu */
+    const againLabel = todo => { const I = window.LCNDA_I18N, tr = (s, v) => (I ? I.t(s, v) : String(s).replace('{etat}', () => v?.etat ?? '')); return todo === 'À faire' ? tr('Remettre à faire') : todo === 'En cours' ? tr('Remettre en cours') : todo === 'À venir' ? tr('Remettre à venir') : tr('Remettre {etat}', {etat: String(todo).toLowerCase()}); };
     const fmt = (n, d = 0) => Number(n || 0).toLocaleString('fr-FR', {maximumFractionDigits: d});
     const plural = (n, one, many = one + 's') => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? window.LCNDA_I18N.plural(n, one, many) : `${fmt(n)} ${n > 1 ? many : one}`);
     // K5 : l’en-tête unique (app-pages.js) ; le sur-titre est l’endroit où l’on est, calculé d’après le menu
@@ -269,7 +271,7 @@
                     ${metaTxt.length ? `<div class="muted">${esc(metaTxt.join(' · '))}</div>` : ''}
                     ${rec.steps ? `<div>${plural(rec.steps, stepWord, stepWord.replace(/(?<![sx])$/, 's'))} · ${plural(rec.steps_done, 'faite')}${done && rec.done_at ? ` · fait le ${esc(dateFr(String(rec.done_at).slice(0, 10)))}` : ''}</div><div class="h-progress"><span style="width:${Math.round(100 * rec.steps_done / rec.steps)}%"></span></div>` : (done && rec.done_at && r.status ? `<div class="muted">fait le ${esc(dateFr(String(rec.done_at).slice(0, 10)))}</div>` : '')}
                     ${rec.media?.length && ext.thumbs ? ext.thumbs('rec-' + rec.id, rec.media.slice(0, 6)) : ''}</div>
-                    <div class="page-actions compact">${r.sort === 'manual' ? `<button type="button" class="icon-button" data-rv-move="-1" title="Monter">↑</button><button type="button" class="icon-button" data-rv-move="1" title="Descendre">↓</button>` : ''}<button type="button" class="button small" data-rv-open>Ouvrir</button>${r.status ? `<button type="button" class="button small secondary" data-rv-status="${done ? 'todo' : 'done'}">${done ? 'Remettre ' + esc(r.todo.toLowerCase()) : esc(r.mark)}</button>` : ''}</div></header></article>`; }).join('')
+                    <div class="page-actions compact">${r.sort === 'manual' ? `<button type="button" class="icon-button" data-rv-move="-1" title="Monter">↑</button><button type="button" class="icon-button" data-rv-move="1" title="Descendre">↓</button>` : ''}<button type="button" class="button small" data-rv-open>Ouvrir</button>${r.status ? `<button type="button" class="button small secondary" data-rv-status="${done ? 'todo' : 'done'}">${done ? esc(againLabel(r.todo)) : esc(r.mark)}</button>` : ''}</div></header></article>`; }).join('')
                 || empty(data.rows.length ? (v.q ? 'Aucune fiche ne contient ce texte.' : `Aucune fiche dans « ${esc(v.filter === 'done' ? r.done : r.todo)} ».`) : `Aucune fiche pour l’instant. Crée la première avec « ${esc(r.new)} ».`)}</div></section>`;
         A().bindTableLinks?.();
         const go = () => reload();
@@ -354,7 +356,7 @@
         flush();
         const ws = A().$('#workspace');
         ws.innerHTML = `<section class="page collection-page h-recs">${header((done && r.status ? r.done : L.name).toUpperCase(), title, (rec.labels?.length ? ext.labelChips(rec.labels) : '') + (done && rec.done_at && r.status ? ` <span class="muted">fait le ${esc(dateFr(String(rec.done_at).slice(0, 10)))}</span>` : ''),
-                `<button type="button" class="button secondary" data-rd-back>← ${esc(L.name)}</button><button type="button" class="button secondary" data-rd-edit>Modifier</button>${r.status ? `<button type="button" class="button secondary" data-rd-status="${done ? 'todo' : 'done'}">${done ? 'Remettre ' + esc(r.todo.toLowerCase()) : esc(r.mark)}</button>` : ''}<button type="button" class="button secondary" data-rd-print>Imprimer</button><button type="button" class="button secondary danger" data-rd-del>Supprimer</button>`)}
+                `<button type="button" class="button secondary" data-rd-back>← ${esc(L.name)}</button><button type="button" class="button secondary" data-rd-edit>Modifier</button>${r.status ? `<button type="button" class="button secondary" data-rd-status="${done ? 'todo' : 'done'}">${done ? esc(againLabel(r.todo)) : esc(r.mark)}</button>` : ''}<button type="button" class="button secondary" data-rd-print>Imprimer</button><button type="button" class="button secondary danger" data-rd-del>Supprimer</button>`)}
             ${r.map && pts.length && ext.miniMap ? `<section class="maintenance-panel">${ext.miniMap(pts, paths, {height: 340})}</section>` : ''}
             <article class="maintenance-panel h-rec-detail">${body || '<p class="muted">Rien d’autre de rempli.</p>'}</article></section>`;
         A().bindTableLinks?.();

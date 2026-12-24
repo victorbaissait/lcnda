@@ -161,16 +161,7 @@
     X.take = take;
     const propre = n => String(n).replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
     const vide = () => { make('mine', [], [], null, ''); return X.R; };
-    /** un dossier déposé : on le parcourt (les fichiers cachés sont laissés) */
-    async function depose(dt) {
-        const roots = [...(dt.items || [])].map(i => i.webkitGetAsEntry?.()).filter(Boolean); if (!roots.some(e => e.isDirectory)) return [...dt.files];
-        const out = [], walk = async e => {
-            if (e.name.startsWith('.') || out.length > 20000) return;
-            if (e.isFile) { const f = await new Promise((ok, ko) => e.file(ok, ko)); f.chemin = e.fullPath.replace(/^\//, ''); out.push(f); return; }
-            const r = e.createReader(); for (;;) { const l = await new Promise((ok, ko) => r.readEntries(ok, ko)); if (!l.length) break; for (const x of l) await walk(x); }
-        };
-        for (const e of roots) await walk(e); return out;
-    }
+    const depose = M.depose;
     /** 📷 celles déjà dans l'app : la photo garde son nom de fichier d'origine (son titre) ou celui que le tableau cite */
     /** ce que le tableau cite et que je n'ai pas ; la case entière aussi : « Tulle, vue 14 » est peut-être un seul nom */
     function citees() {
@@ -388,7 +379,7 @@
         await finEnvoi(id);
     }
     async function finEnvoi(id, sans, fait) { // fait : il l'était déjà
-        barre(1, 1, T('J’écris le recueil…')); boutons(); const titre = X.attente?.R?.titre || X.R?.titre || '', r = fait || await post('rgt_build', {id, sans: sans ? 1 : 0}); X.occupe = false; X.attente = null; dues.delete(id); ext.rangerTrouve?.neuf?.(); // ⌘K cherche dans ses noms tout de suite
+        barre(1, 1, T('J’écris le recueil…')); boutons(); const titre = X.attente?.R?.titre || X.R?.titre || '', r = fait || await post('rgt_build', {id, sans: sans ? 1 : 0}); X.occupe = false; X.attente = null; dues.delete(id); ext.rangerEnsemble?.fait?.('registre', r.id); ext.rangerTrouve?.neuf?.(); // ⌘K cherche dans ses noms tout de suite
         const mot = T('Le recueil « {t} » est fait : {n}.', {t: titre, n: pl(r.noms, 'nom', 'noms')}); sansBarre(); accueil();
         if (X.R?.src === 'base') { draw(); return void X.dit(mot, [T('Ouvrir'), () => ouvre({id: r.id}, 3)]); } // un autre registre est ouvert pendant l'envoi : on ne change pas sa page sous ses yeux
         await ouvre({id: r.id}, 3); X.dit(mot, () => defaire(true)); $('fait')?.scrollIntoView({block: 'nearest'}); accueil();
@@ -532,10 +523,15 @@
     }
     const montreReglages = () => qa('[data-o]').forEach(i => { const v = O[i.dataset.o]; if (i.type === 'checkbox') i.checked = !!v; else if (i.value !== String(v)) i.value = String(v); });
 
-    /** la partie, appelée par app-ranger-trouve.js ; opts : {recueil} {registre} {ligne} {digest} {maj: 1} {exemple: 1} {fichiers: [File], qui: {q, nom, titre, an}} */
+    /** la partie, appelée par app-ranger-trouve.js ; opts : {recueil} {registre} {ligne} {digest} {maj: 1} {exemple: 1} {fichiers: [File], qui: {q, nom, titre, an}} {recueil, fichiers} */
     async function render(box, opts = {}, ctx = {}) {
         lisReglages(); X.box = box; X.ctx = ctx; box.classList.add('rgt'); box.innerHTML = squelette(); attente(); montreReglages(); brancher(box); X.ecran?.();
         const q = opts.registre ? {id: opts.registre} : opts.ligne ? {ligne: opts.ligne} : opts.digest ? {digest: opts.digest} : opts.recueil ? {recueil: opts.recueil} : null;
+        if (opts.recueil && opts.fichiers?.length && !RO()) { // un tableau donné pour un recueil déjà là (🗂 Tout d'un coup) : il a ses noms → la mise à jour, ligne par ligne ; sinon ses photos et ce tableau
+            vide(); X.step = 1; draw(); await take(opts.fichiers); const R = X.R;
+            try { if (await ouvre({recueil: opts.recueil}, 5)) { X.brouillon = null; $('outil').hidden = false; if (R.list.length) X.nouveau(R.list, R.name, R.recu, R.table?.blob); } else await avecRecueil(opts.recueil, R.list.length ? R : null); } catch (e) { A().toast(e.message || String(e), 'error'); }
+            return void accueil();
+        }
         if (q) {
             try { if (await ouvre(q, opts.maj ? 5 : opts.etape || 4)) { $('outil').hidden = false; if (opts.ligne) { const x = X.R.L.find(x => x.id === Number(opts.ligne)); if (x) { X.R.mode2 = true; X.montre(x.i); } } accueil(); return; } } catch (e) { A().toast(e.message || String(e), 'error'); }
             if (opts.recueil && !RO()) { try { await avecRecueil(opts.recueil); return void accueil(); } catch (e) { A().toast(e.message || String(e), 'error'); } }

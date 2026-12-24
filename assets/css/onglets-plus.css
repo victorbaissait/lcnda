@@ -8,6 +8,7 @@
 .nav-add-tab .nav-add-txt { display: none; font-weight: 400; font-size: .85rem; white-space: nowrap; }
 body.is-kiosk .nav-add-tab, html.ms-open .nav-add-tab { display: none !important; }
 /* la fenêtre */
+.h-dialog-body:has(> .tp-cat) { padding-block: 14px; }
 .tp-q { font-weight: 600; margin: 0 0 4px; }
 .tp-usage { margin: 0 0 10px; color: var(--tp-text2); }
 .tp-search input { width: 100%; }
@@ -77,6 +78,6 @@ body.is-kiosk .nav-add-tab, html.ms-open .nav-add-tab { display: none !important
 .tp-new.is-compact .tp-cards { grid-template-columns: 1fr; gap: 0; }
 .tp-new.is-compact .tp-card { box-shadow: none; border-width: 0 0 1px; padding: 6px 4px; align-items: center; }
 .tp-new.is-compact .tp-txt small, .tp-new.is-compact .tp-tags { display: none; }
-.tp-winswitch { margin: 6px 0 0; text-align: right; }
+.tp-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; margin: 0 0 12px; } .tp-top > div { min-width: 0; } .tp-top .tp-usage { margin: 0; } .tp-winswitch { flex: none; max-width: 100%; }
 .tp-adv { flex-basis: 100%; }
 .tp-adv > summary { cursor: pointer; font-weight: 600; }

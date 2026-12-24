@@ -911,13 +911,13 @@
         const fr = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : ''; };
         const one = r => {
             const label = (rules[r.field]?.[d.src?.source === 'events' ? 'ev' : 'pe'] || r.field).replace(/\s*\(lieu contient\)/, '').replace(' … km de', '').replace(' entre … ans', '');
-            const not = r.not ? 'pas : ' : '';
+            const not = r.not ? i18n('pas : ') : '';
             switch (r.field) {
                 case 'event_type': return `${not}${d.src?.source === 'events' ? 'événements' : 'a eu'} : ${types(r.values) || '?'}${r.from || r.to ? ' (' + range(r.from, r.to) + ')' : ''}`;
                 case 'gender': return not + ({female: 'femmes', male: 'hommes', unknown: 'sexe inconnu'}[r.value] || '');
                 case 'sosa': return not + 'mes ancêtres';
                 case 'no_parents': case 'no_source': return not + label.toLowerCase();
-                case 'near_place': return `${not}à moins de ${r.km || '?'} km ${deNom(r.value || '?')}`;
+                case 'near_place': return not + i18n('à moins de {km} km de {lieu}', {km: String(r.km || '?'), lieu: r.value || '?'});
                 case 'date_range': return `${not}${label.toLowerCase()} ${[fr(r.date_from) && 'le ' + fr(r.date_from), fr(r.date_to) && 'le ' + fr(r.date_to)].filter(Boolean).join(' et ')}`;
                 case 'age_at': return `${not}âge ${range(r.from, r.to, ' ans')}${r.values?.length ? ' à : ' + types(r.values) : ''}`;
                 case 'lifespan': return `${not}a vécu ${range(r.from, r.to, ' ans')}`;
@@ -935,17 +935,21 @@
                 default: return r.value ? `${not}${label.toLowerCase()} « ${r.value} »` : '';
             }
         };
-        if (d.kind === 'appstat') return `${appStatLabel(d.statType)}${d.statGender ? ', ' + ({female: 'femmes', male: 'hommes', unknown: 'sexe inconnu'}[d.statGender]) : ''}${d.statFrom || d.statTo ? `, nés ${d.statFrom ? 'à partir du ' + d.statFrom : ''}${d.statFrom && d.statTo ? ' ' : ''}${d.statTo ? 'jusqu’au ' + d.statTo : ''}` : ''}${d.statLineage ? ', mes ancêtres' : ''}.`;
+        if (d.kind === 'appstat') {
+            const born = d.statFrom && d.statTo ? i18n('nés à partir du {debut} jusqu’au {fin}', {debut: d.statFrom, fin: d.statTo}) : d.statFrom ? i18n('nés à partir du {debut}', {debut: d.statFrom}) : d.statTo ? i18n('nés jusqu’au {fin}', {fin: d.statTo}) : '';
+            return `${i18n(appStatLabel(d.statType))}${d.statGender ? ', ' + i18n({female: 'femmes', male: 'hommes', unknown: 'sexe inconnu'}[d.statGender]) : ''}${born ? ', ' + born : ''}${d.statLineage ? ', ' + i18n('mes ancêtres') : ''}.`;
+        }
         const src = d.kind === 'numbers' ? null : d.src || {};
         if (src?.source === 'manual') { const f = cleanFree(d.free); return f.series.length > 1 ? `Mes chiffres : ${f.series.map(x => x.name).filter(Boolean).join(', ')}.` : ''; }
         if (d.kind === 'numbers') return (d.counters || []).map(c => c.label).filter(Boolean).join(' · ');
-        if (src.list_id) { const l = (meta?.lists || []).find(x => Number(x.id) === Number(src.list_id)); return `D’après ma liste « ${l?.name || '?'} »${d.kind === 'chart' && d.group ? ', comptée par ' + (columnsOf(src).find(c => c[0] === d.group)?.[1] || d.group).toLowerCase() : ''}.`; }
-        const what = {persons: 'Personnes', events: 'Événements'}[src.source || 'persons'] || (meta?.sources?.[src.source] || 'Lignes');
+        if (src.list_id) { const l = (meta?.lists || []).find(x => Number(x.id) === Number(src.list_id)); return d.kind === 'chart' && d.group ? i18n('D’après ma liste « {nom} », comptée par {colonne}.', {nom: l?.name || '?', colonne: i18n(columnsOf(src).find(c => c[0] === d.group)?.[1] || d.group).toLowerCase()}) : i18n('D’après ma liste « {nom} ».', {nom: l?.name || '?'}); }
+        const what = i18n({persons: 'Personnes', events: 'Événements'}[src.source || 'persons'] || (meta?.sources?.[src.source] || 'Lignes'));
         const crit = (src.definition?.rules || []).map(one).filter(Boolean);
-        const join = src.definition?.match === 'any' ? ' ou ' : ', ';
-        const by = d.kind === 'chart' && d.group ? ` ; comptées par ${(columnsOf(src).find(c => c[0] === d.group)?.[1] || d.group).toLowerCase()}${d.groupBy === 'decade' ? ' (par décennie)' : d.groupBy === 'century' ? ' (par siècle)' : d.groupBy === 'year' ? ' (par année)' : d.groupBy === 'month' ? ' (par mois)' : d.groupBy === 'step' ? ` (par tranche de ${d.groupStep || 25})` : ''}` : '';
-        const period = d.kind === 'chart' && (d.rangeFrom || d.rangeTo) ? `, du ${d.rangeFrom || '…'} au ${d.rangeTo || '…'}` : '';
-        return `${what}${crit.length ? ' — ' + crit.join(join) : ' — toute la base'}${period}${by}.`;
+        const join = src.definition?.match === 'any' ? ` ${i18n('ou')} ` : ', ';
+        const step = {decade: 'par décennie', century: 'par siècle', year: 'par année', month: 'par mois'}[d.groupBy];
+        const by = d.kind === 'chart' && d.group ? ` ; ${i18n('comptées par {colonne}', {colonne: i18n(columnsOf(src).find(c => c[0] === d.group)?.[1] || d.group).toLowerCase()})}${step ? ` (${i18n(step)})` : d.groupBy === 'step' ? ` (${i18n('par tranche de {n}', {n: String(d.groupStep || 25)})})` : ''}` : '';
+        const period = d.kind === 'chart' && (d.rangeFrom || d.rangeTo) ? `, ${i18n('du {debut} au {fin}', {debut: d.rangeFrom || '…', fin: d.rangeTo || '…'})}` : '';
+        return `${what}${crit.length ? ' — ' + crit.join(join) : ` — ${i18n('toute la base')}`}${period}${by}.`;
     }
     /* ── ✍️ Mes propres chiffres : le tableau à remplir (lignes, séries), coller depuis un tableur, importer un CSV ── */
     function freeGridHtml(d) {

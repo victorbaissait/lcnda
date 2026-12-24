@@ -21,7 +21,9 @@
 
     /* ═════════ les réglages (une clé, page Réglages → 📚 Regarde là) ═════════ */
     const DEF = {on: 1, gaps: 1, fiche: 1, lieu: 1, ouc: 1, visite: 1, show: 2, max: 6, each: 2, km: 20, margin: 2, tri: 'auto', order: [], off: [], acts: {},
-        why: 1, communes: 1, name: 1, strict: 0, w: 0, read: 1, copy: 1, fa: 1, inquiry: 1, neg: 'auto', first: '', next: '', color: '', size: 15, group: 'service', tuto: {}};
+        why: 1, communes: 1, name: 1, strict: 0, w: 0, read: 1, copy: 1, fa: 1, inquiry: 1, neg: 'auto', first: '', next: '', color: '', size: 15, group: 'service', mine: [], tuto: {}};
+    /** « ~ mon  sujet » → « ~mon sujet » ; '' si ce n'en est pas un */
+    const own = v => { const t = String(v ?? ''); if (t[0] !== '~') return ''; const x = [...t.slice(1).replace(/\s+/g, ' ').trim()].slice(0, 60).join('').trim(); return x ? '~' + x : ''; };
     const RANGE = {show: [0, 12], max: [1, 12], each: [1, 6], km: [0, 80], margin: [0, 10], size: [13, 20]};
     let memo = null, raw = null;
     function settings() {
@@ -30,7 +32,8 @@
         let o = {}; try { o = JSON.parse(r || '{}') || {}; } catch (_) {}
         const s = {...DEF, ...(typeof o === 'object' && !Array.isArray(o) ? o : {})};
         for (const [k, [a, b]] of Object.entries(RANGE)) { const n = Math.round(Number(s[k])); s[k] = Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : DEF[k]; }
-        for (const k of ['order', 'off']) if (!Array.isArray(s[k])) s[k] = [];
+        for (const k of ['order', 'off', 'mine']) if (!Array.isArray(s[k])) s[k] = [];
+        s.mine = s.mine.map(own).filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 40);
         for (const k of ['acts', 'tuto']) if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {};
         if (!/^#[0-9a-f]{6}$/i.test(s.color)) s.color = '';
         raw = r; return (memo = s);
@@ -87,6 +90,15 @@
 
     /* ═════════ la fiche d'une personne décédée et 🌍 Où chercher ? : ce qui lui manque ═════════ */
     const LABEL = {birth: ['👶', 'Sa naissance'], parents: ['👪', 'Ses parents'], marriage: ['💍', 'Son mariage'], contract: ['✒️', 'Son contrat de mariage'], military: ['🎖️', 'Son service militaire'], census: ['🏠', 'Les recensements'], death: ['⚰️', 'Son décès'], succession: ['🧾', 'Sa succession']};
+    /** les autres sujets de « L'ajouter pour » : ils ne manquent jamais tout seuls, on les choisit (une piste sur une terre, un procès, un hôpital…) */
+    const MORE = [['Sa famille', {children: ['🧒', 'Ses enfants'], divorce: ['💔', 'Son divorce'], guardian: ['⚖️', 'Une tutelle, un conseil de famille'], foundling: ['🍼', 'Un enfant trouvé, un enfant assisté'], family: ['🏰', 'Les papiers d’une famille, d’une seigneurie']}],
+        ['Ses biens', {land: ['🗺', 'Ses terres, sa maison'], sales: ['🏦', 'Ses achats, ses ventes, ses dettes'], will: ['🖋', 'Son testament'], national: ['📜', 'Les biens nationaux, un émigré']}],
+        ['Sa vie', {job: ['🏭', 'Son métier, son entreprise'], school: ['🎒', 'Son école'], vote: ['🗳', 'Les listes d’électeurs'], passport: ['🛂', 'Un passeport, une naturalisation'], church: ['⛪', 'Un prêtre, une religieuse, une confrérie'], hospital: ['🏥', 'L’hôpital, l’hospice'],
+            war: ['🕊', 'La guerre : victime, prisonnier, dommages'], trial: ['🏛', 'Un procès, une condamnation, la prison'], town: ['🏘', 'La vie de sa commune']}]];
+    MORE.forEach(([, l]) => Object.assign(LABEL, l)); LABEL.other = ['📁', 'Un autre papier'];
+    /** un sujet : son pictogramme et son nom ; « ~texte » est un sujet écrit à la main (gardé tel quel, jamais traduit) */
+    const sujet = a => { const m = own(a); return m ? {icon: '🏷️', name: m.slice(1), own: true} : LABEL[a] ? {icon: LABEL[a][0], name: T(LABEL[a][1])} : {icon: '📁', name: ''}; };
+    const known = a => !!(LABEL[a] || own(a));
     const years = it => (it.from && it.to && it.from !== it.to ? T('de {a} à {b}', {a: it.from, b: it.to}) : it.from || it.to ? T('vers {y}', {y: it.from || it.to}) : T('année pas connue'));
     const gapsOf = new Map(); // gardé une minute : la fiche et « Où chercher ? » demandent la même chose
     async function missing(pid) {
@@ -145,7 +157,7 @@
             const r = await A().api('rla_list', {ids: ids.join(',')}), rows = ((r?.result || r)?.rows || []).filter(x => x.state === 'todo' && x.dep === code);
             if (!rows.length) return o;
             const by = new Map(o.items.map(x => [Number(x.person_id), x]));
-            return {...o, items: [...rows.map(x => { const p = by.get(x.person_id) || {}; return {kind: x.act, name: p.name || '', place: p.place || '', person_id: x.person_id, from: x.want_from || p.from, to: x.want_to || p.to, what: T(LABEL[x.act]?.[1] || ''), where: [{series: x.cote || x.title, detail: x.title}]}; }), ...o.items]};
+            return {...o, items: [...rows.map(x => { const p = by.get(x.person_id) || {}; return {kind: x.act, name: p.name || '', place: p.place || '', person_id: x.person_id, from: x.want_from || p.from, to: x.want_to || p.to, what: sujet(x.act).name, where: [{series: x.cote || x.title, detail: x.title}]}; }), ...o.items]};
         } catch (_) { return o; }
     }
     function hookVisit(n = 0) {
@@ -223,5 +235,5 @@
         H('rla_open', 'chercher', '📚', 'Savoir quel registre consulter', 'La liste officielle des inventaires d’archives, avec les cotes : par mot, par commune, par années. Un clic met le registre dans les pistes d’un ancêtre.', ['Listes', '📚 Registres à consulter'], {act: ['trouver'], obj: ['archive', 'acte'], words: WAYS[0][2], phrases: ['quel registre consulter', 'chercher dans les inventaires', 'trouver une cote'], go: () => open(), target: 'list:' + LIST, module: 'listes'}),
         H('rla_tuto', 'chercher', '🧭', 'Apprendre à chercher dans les archives en ligne', 'Huit étapes, de « je ne sais pas où aller » à « ma source est notée », les lettres des cotes et un petit exercice.', ['Listes', '📚 Registres à consulter', '🧭 Pas à pas'], {act: ['trouver', 'voir'], obj: ['archive', 'acte'], words: WAYS[2][2], phrases: ['comment chercher dans les archives', 'que veut dire cette cote', 'les lettres des archives', 'lire une cote'], go: () => tuto(), target: 'list:' + LIST, module: 'listes'})]);
 
-    ext.regardeLa = {open, slot, leads, tuto, lire, personInto, openList, openSettings, settings, save, ensure, render, missing, near, soon, actOf, DEF, ACTS, LABEL, LIST, KEY, TAB, REG, RO};
+    ext.regardeLa = {open, slot, leads, tuto, lire, personInto, openList, openSettings, settings, save, ensure, render, missing, near, soon, actOf, DEF, ACTS, LABEL, MORE, sujet, own, known, LIST, KEY, TAB, REG, RO};
 })();

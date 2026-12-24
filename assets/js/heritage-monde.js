@@ -20,6 +20,7 @@
     const post = async (action, body) => { const r = await A().api(action, {}, {method: 'POST', body}); return r?.result ?? r ?? {}; };
     const toast = (...a) => A().toast(...a);
     const S = () => A().state;
+    const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 app-i18n.js
     const REACH = [['commune', '📍 La commune seulement'], ['departement', '🗺 Tout son département'], ['france', '🇫🇷 Toute la France'], ['monde', '🌍 Le monde']];
     const ls = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -41,7 +42,7 @@
         const ticks = []; for (let y = Math.ceil(a / 10) * 10; y <= b; y += (b - a > 120 ? 20 : 10)) ticks.push(`<text x="${x(y)}" y="${H - 2}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${y}</text>`);
         const bars = list.map(e => { const c = catOf(e.cat).color, x1 = x(Math.max(a, e.from)), x2 = x(Math.min(b, e.to)); return `<rect x="${x1}" y="${e.hit === 'local' ? 6 : 14}" width="${Math.max(3, x2 - x1)}" height="10" rx="2" fill="${esc(c)}" opacity=".75"><title>${esc(yrs(e) + ' · ' + e.title)}</title></rect>`; }).join('');
         const life = `<line x1="${x(a)}" y1="34" x2="${x(b)}" y2="34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>${d.person.birth ? `<circle cx="${x(d.person.birth)}" cy="34" r="5" fill="currentColor"><title>Naissance ${d.person.birth}</title></circle>` : ''}${d.person.death ? `<circle cx="${x(d.person.death)}" cy="34" r="5" fill="#111" stroke="currentColor"><title>Décès ${d.person.death}</title></circle>` : ''}`;
-        return `<svg class="h-world-frise" viewBox="0 0 ${W} ${H}" role="img" aria-label="Frise de la vie ${deNom(esc(d.person.first))} (${a}–${b}) et des événements">${bars}${life}${ticks.join('')}</svg>`;
+        return `<svg class="h-world-frise" viewBox="0 0 ${W} ${H}" role="img" aria-label="${i18n('Frise de la vie de {nom} ({debut}–{fin}) et des événements', {nom: esc(d.person.first), debut: String(a), fin: String(b)})}">${bars}${life}${ticks.join('')}</svg>`;
     }
 
     function rowHtml(e, withAge = true) {
@@ -64,7 +65,7 @@
         const cur = st.cat;
         const list = cur === 'local' ? local : cur ? d.events.filter(e => e.cat === cur) : d.events;
         const btn = (k, l, n) => `<button type="button" class="${cur === k ? 'is-active' : ''}" data-world-cat="${k}">${l} (${n})</button>`;
-        host.innerHTML = `<p class="h-world-lead">De ${d.span[0]} à ${d.span[1]} : ${A().plural(d.events.length, 'événement')} pendant la vie ${deNom(esc(d.person.first))}${local.length ? `, dont ${A().plural(local.length, 'événement')} de l’histoire locale` : ''}.</p>
+        host.innerHTML = `<p class="h-world-lead">${i18n(local.length ? 'De {debut} à {fin} : {evenements} pendant la vie de {nom}, dont {locaux} de l’histoire locale.' : 'De {debut} à {fin} : {evenements} pendant la vie de {nom}.', {debut: String(d.span[0]), fin: String(d.span[1]), evenements: A().plural(d.events.length, 'événement'), nom: esc(d.person.first), locaux: A().plural(local.length, 'événement')})}</p>
             <div data-mv-person="${pid}" data-mv-first="${esc(d.person.first)}"></div>
             ${frise(d, list)}
             <div class="h-world-bar"><div class="ui-filters" role="toolbar" aria-label="Sortes d’événements">${btn('', 'Tout', d.events.length)}${local.length ? btn('local', '📍 Histoire locale', local.length) : ''}${Object.entries(counts).map(([k, n]) => btn(k, `${catOf(k).icon} ${catOf(k).label}`, n)).join('')}</div>

@@ -77,7 +77,7 @@
         const previewHtml = () => state.households.map((h, hi) => {
             const pv = state.preview.households[hi] || {};
             return `<section class="sf-hh${pv.existing ? ' is-existing' : ''}" data-sf-hh="${hi}">
-                <h4>📋 Recensement de ${h.year}${h.commune ? ` · ${esc(h.commune)}` : ''}${h.department ? ` <small class="muted">(${esc(h.department)})</small>` : ''} ${UI().badge('À vérifier', 'yellow', {title: mention()})}</h4>
+                <h4>${i18n('📋 Recensement de {year}', {year: String(h.year)})}${h.commune ? ` · ${esc(h.commune)}` : ''}${h.department ? ` <small class="muted">(${esc(h.department)})</small>` : ''} ${UI().badge('À vérifier', 'yellow', {title: mention()})}</h4>
                 <p class="muted sf-hh-meta">${esc([h.cote ? 'Cote ' + h.cote : '', h.page ? 'page ' + h.page : '', h.service].filter(Boolean).join(' · '))} ${btnLink(h.url, '↗ Notice', 'link-button')} ${btnLink(h.image_url, imgLabel(h.image_url), 'link-button')}</p>
                 ${pv.existing ? UI().notice('warn', 'Ce ménage est déjà importé : il sera laissé de côté (pas de doublon).') : ''}
                 <div class="data-table-wrap"><table class="data-table sf-table"><thead><tr><th></th><th>Personne lue</th><th>Âge, naissance</th><th>Profession</th><th>C’est la même personne ?</th><th>Doutes</th></tr></thead><tbody>${h.members.map((m, mi) => memberRow(h, hi, m, mi, pv)).join('')}</tbody></table></div></section>`;
@@ -245,7 +245,7 @@
             <ul class="sf-ecarts" data-sf-ecarts="${Number(record.id)}"></ul></div>`;
     }
     /** détails des recensements repliés : les foyers SocFace restent visibles (pastille, liens, « Vérifié sur l'image ») */
-    const summaryHtml = (records = [], expanded = false, locked = false) => expanded ? '' : records.filter(r => r?.origin === 'socface').map(r => `<div class="sf-rec-sum"><b>🧾 Recensement de ${Number(r.year)}${r.place_name ? ' · ' + esc(r.place_name) : ''}</b>${censusExtraHtml(r, locked)}</div>`).join('');
+    const summaryHtml = (records = [], expanded = false, locked = false) => expanded ? '' : records.filter(r => r?.origin === 'socface').map(r => `<div class="sf-rec-sum"><b>${i18n('🧾 Recensement de {year}', {year: String(Number(r.year))})}${r.place_name ? ' · ' + esc(r.place_name) : ''}</b>${censusExtraHtml(r, locked)}</div>`).join('');
     /** les écarts SocFace ↔ fiche, remplis après l'affichage de la fiche */
     let fillT = 0;
     function fillEcarts() {

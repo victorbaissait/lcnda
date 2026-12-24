@@ -1779,15 +1779,29 @@ Dans l’onglet Personnes, des dossiers et des sous-dossiers sans limite pour ra
 - Réglages : `genealogie-person-folders` (part avec la base et l’export) ; `genealogie-person-folders-open` (dossiers dépliés : propre à cet ordinateur).
 - `UI.listBar` : `options` d’un filtre peut être une fonction (relue à chaque ouverture), pour une liste qui arrive après coup.
 - Téléphone : `bringWorkspace()` (app.js) descend jusqu’à la page qu’un choix dans la colonne vient d’ouvrir.
+- Étiquettes (`person_folder` dans lib/etiquettes_partout.php), panier (`basket_id`, `basket_follow` : les personnes rangées plus tard y vont aussi ; supprimer le dossier ne
+  supprime jamais le panier) et place du bloc (au-dessus ou en dessous de la liste) : menu ⋯ du dossier et du bloc, et fenêtre du dossier (`.pfd-edit`).
+- Traduction : « Dossiers », « Dossier », « Tous les dossiers » se demandent avec `{ctx: 'personnes'}` (sans contexte, ce sont les dossiers de succession).
 
-## 📚 Ranger ce qu’on a trouvé (app-ranger-trouve.js, ranger-trouve.css) : 📄 Un document, 📚 Tout un registre, 🧩 Des trouvailles
+## 📚 Ranger ce qu’on a trouvé (app-ranger-trouve.js, ranger-trouve.css) : 🗂 Tout d’un coup, 📄 Un document, 📚 Tout un registre, 🧩 Des trouvailles
 
-Listes › Recherche et organisation. Maquette validée : docs/design/ranger-ce-que-l-ia-a-trouve.html. Trois règles pour les trois parties : **rien n’est inventé**
+Listes › Recherche et organisation. Maquette validée : docs/design/ranger-ce-que-l-ia-a-trouve.html. Trois règles pour toutes les parties : **rien n’est inventé**
 (chaque valeur proposée est un morceau de ce qui a été donné, avec sa page et sa phrase), **rien n’est écrit sans un clic**, **tout se reprend** (↶).
 
-- `LCNDA_EXT.rangerTrouve.open(partie, opts)` ouvre `'document' | 'registre' | 'trouvailles'` ; la page porte `[data-rgx-part]`, les onglets `[data-rgx-go]`.
+- `LCNDA_EXT.rangerTrouve.open(partie, opts)` ouvre `'ensemble' | 'document' | 'registre' | 'trouvailles'` ; la page porte `[data-rgx-part]`, les onglets `[data-rgx-go]`.
   Une partie se présente par `LCNDA_EXT.rangerParts.<partie> = {render(box, opts, {token, stale})}` et n’est chargée qu’à sa première ouverture
-  (`LCNDA_LAZY`, groupes `documentLu`, `registreEntier`, `trouvailles`).
+  (`LCNDA_LAZY`, groupes `rangerEnsemble`, `documentLu`, `registreEntier`, `trouvailles`).
+- **Le bouton** : `LCNDA_EXT.rangerTrouve.porte(classes, ctx)` rend le HTML du bouton « 📚 Ranger ce qu’on a trouvé » (rien en consultation). `ctx` dit d’où l’on vient :
+  `{person, name}`, `{inv, title}` ou `{recueil, title}`. À poser sur tout écran où l’on revient avec une trouvaille ; dans l’en-tête d’une page il reste toujours
+  visible, en plus des deux autres boutons (app-pages.js, `porte`). Aussi : onglet du menu (app-onglets-plus.js), bouton en haut à droite (app-apparence.js).
+  Troisième argument de `porte` : l’icône seule, avec son nom pour les lecteurs d’écran (en-tête de la fiche d’une personne, clé `ranger` de `HEAD_BUTTONS`).
+- 🗂 Tout d’un coup : heritage-ranger-ensemble.js. On donne tout, même mélangé ; `trier()` sépare photos, tableaux, textes, données ; `etapes()` dit l’ordre (le recueil
+  d’abord, puis chaque texte à côté des photos qu’il cite). Chaque étape ouvre la partie qui sait faire ; une barre `[data-rgx-plan]` rappelle les autres. Un nombre
+  tout seul dans un texte (une année) n’est jamais pris pour une photo si la photo n’a pas été donnée. Rien n’est écrit ici.
+- 🖼 Les photos citées : app-photos-citees-core.js (moteur, sans écran), heritage-document-lu-photos.js (écran), lib/photos_citees.php (`pct_*`, table `photo_cites`).
+  Est sûr : « photo 3213 », une colonne « Photo », un index de noms où au moins 20 numéros de même longueur sont presque tous des photos (« 3245-46 » = 3245 et 3246) ;
+  le reste est « à vérifier ».
+  Un document garde les photos qu’il cite, avec la page et la phrase ; la photo ouverte en grand montre « Ce qu’en disent tes documents ».
 - **Ranger une info vérifiée** (lib/ranger_dest.php, partagé par 📄 et 🧩) : `rgd_apply($pdo, $it, $src)` rend un **reçu** ; `rgd_undo($pdo, $reçu)` retire
   exactement ce que dit ce reçu, rien d’autre. À appeler dans une transaction d’écriture. Une info déjà là, de la même source, rend `already` et n’écrit rien.
 - 📄 Un document : heritage-document-lu*.js (écran), app-document-lu-core.js (moteur, sans écran), app-document-lu-portes.js (entrées depuis la visionneuse, une
@@ -1817,6 +1831,8 @@ Listes › Recherche et organisation. Maquette validée : docs/design/ranger-ce-
 - `LCNDA_EXT.regardeLa.lire(cote, {dep})` explique une cote morceau par morceau ; `.tuto()` ouvre le guide. Chaque sens vient d’une source lue (`SOURCES`,
   app-cotes-core.js) : pas de phrase ajoutée sans source.
 - Ce que l’on garde (à voir, vu et rien, trouvé) est dans la table `regarde_la` ; « 🚫 Vu, rien » peut aussi s’écrire dans une enquête.
+- « L’ajouter pour » : `NEEDS` (app-inventaires-core.js) dit pour chaque sujet quelles sortes de papiers servent, `USUAL` (heritage-regarde-la-ui.js) la série habituelle ;
+  les sujets écrits à la main (`DEF.mine`) ont une clé `~nom`. Le serveur connaît les mêmes sujets (`RLA_MORE`, lib/regarde_la.php) : un essai compare les trois listes.
 
 ## 🏷 Un préfixe de style par module
 

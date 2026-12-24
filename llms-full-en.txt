@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1898 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1902 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -660,6 +660,10 @@ People tab: the 📁 Folders block is above the list. “＋” creates a folder
 
 A click on a folder opens its page: its subfolders, then its people (those of the subfolders too, or not). For each one, you can write why they are here; if they come from a document, “Where it comes from” says so. You can search, sort (name, birth, last sorted, my order), tick several people to also put them elsewhere, move them, remove them, or send them to a basket or an investigation, print the list or export it as a table.
 
+### Can I put labels on a people folder, make a basket from it, or move it below the list?
+
+Yes, with the folder’s ⋯ menu. Labels: click Name, colour, labels, note… and add as many as you like, like tags. On the page with all the folders, a click on a label shows only the folders that have it. Basket: Make a basket from this folder… makes a basket 🧺 with the same name and the people in the folder. The people you add to the folder later go into the basket too; the folder’s window has a box to stop this. Deleting the folder does not delete the basket. Position: the ⋯ of the 📁 Folders block puts all the folders above or below the list of people.
+
 ### How do I keep people named in documents who are not from my family?
 
 Open a folder → “＋ Add people” → “people named”: write one name per line, for example “Jean MAZAUD 1790-1850, neighbour”, then “Prepare the records”. The app separates the first name, surname, years and remark, without guessing anything, and asks you whether the person is already in your database when the name exists. You correct, then “Put in the folder”. The “not from my family” box is ticked: these records are marked outside the family tree.
@@ -718,7 +722,7 @@ In the ⋯ of a list’s toolbar, “🔗 Go to…” opens your shortcuts: at f
 
 ### How do I add a tab to the menu?
 
-The small grey “＋” at the end of the menu (or Settings → Menus and column → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or simple mode. There are 68 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“Try the new one” at the bottom of the window, or Settings → Menus → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
+Le petit « ＋ » gris au bout du menu (ou Réglages → Menus et colonne → onglet « Menu » → « ＋ Ajouter un onglet… ») : coche une carte, l’onglet arrive à la fin du menu, avant Réglages (« ↶ Annuler » dans le message). Les cartes « conseillé pour toi » suivent ton usage de l’app. Décocher cache l’onglet ; un raccourci se « Retire » dans « Ordre et noms du menu principal ». Un onglet ajouté à la main n’est jamais caché par un changement d’usage. La case « Montrer le ＋ au bout du menu » l’enlève ; pas de ＋ en mode consultation ni en mode simple. Il y a 71 onglets possibles : Battues, Tableaux, Cousinades, Sources, Lieux, Doutes et preuves… La fenêtre peut aussi se ranger par thèmes (« ⇄ Passer à la nouvelle fenêtre » en haut de la fenêtre, « ⇄ Revenir à l’ancienne fenêtre » pour revenir, ou Réglages → Menus → ⚙️ Réglages avancés) : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, et 👁 « Ne plus me le proposer » (« ↶ Annuler » ; « Montrer aussi ceux que j’ai masqués » les fait revenir).
 
 ### Can I have the collections or a village record in the top menu?
 
@@ -2061,6 +2065,10 @@ Research → Type of research → “🔍 What’s missing?”. For each ancesto
 ### How do I know which archive register to open for a missing record?
 
 Research tab → “🔍 What’s missing?”. Under each record, the app writes “Look here: …”, then “or here: …”: the register’s name, its shelfmark, its years, the service that keeps it, and why it suggests it (“✓ their town”, “✓ covers these years”…). The rest is folded: one click shows the other places. You get the same on the record of a deceased person (block 📚 Look here), in “🌍 Where to look?” and on a place’s record. The list says where to look; it never says that the record is there.
+
+### In “Look here”, can I look for something other than a birth, a marriage or a death?
+
+Yes. At the top of the page, the Add it for list also offers: children, a divorce, a guardianship, a foundling, the papers of a family, land, purchases and sales, a will, national property, an occupation, a school, elections, a passport, a priest, the hospital, war, a trial, life in the municipality. Choose a subject: 🔍 These papers only shows only the finding aids about it. If a person is chosen, the app starts from the places and years in their record. ＋ A subject of your own… adds yours, for example “A mill”. It stays in the list; to remove it: settings of “Look here”, Your subjects.
 
 ### What are “○ To see”, “🚫 Seen, nothing” and “✓ Found” for?
 
@@ -4659,6 +4667,14 @@ Collection → 🗂 Status tab → “🔍 Blank pages and duplicates”: the ap
 ### How do I see my documents on a map or on a timeline?
 
 Documents, on the right: “🗺 Map” (one circle per place, a click shows its documents) or “📅 Timeline” (documents sorted by decade), next to “▦ Thumbnails”. The choice is remembered; it follows the filters in the left column.
+
+### I have photos, a PDF and a web page about the same thing: how do I combine them?
+
+Where to click: Lists › 📚 File what we found › 🗂 All at once. Give everything together, even mixed up: the photos (or a folder, a .zip), the PDF, the web page (.html), the table. The app sorts them on your computer and tells you in which order to go. 1. The photos and the table make a collection: each name finds its photo. 2. The PDF and the web page are read next to the photos they talk about. “photo 3213”, “IMG_3213” or an image in the page is enough for the app to make the link; a number on its own is marked to check, except in a name index where every number is a photo (“3245-46” means 3245 and 3246). 3. For each piece of information you see the page, the sentence and the photo. Nothing goes into the app without your click. Are your photos already in a collection? Open it and click 📚 File what we found: just give the PDF and the web page.
+
+### Where is the “📚 File what we found” button?
+
+It is wherever you come back with a find: Documents, Sources, Collections, Record indexes, Investigations, Research log, Archive visits, Letters, Media, “What is missing?”, the page of a place, a basket, a people folder, and a person’s record (📚 at the top of the record, and in the Media block). Click it inside an investigation, a record or a collection you already have: the app knows where to file things, in that investigation, on that record, or with the photos of that collection. ✕ Remove cancels this choice. You can also make it a menu tab (the ＋ at the end of the menu) or a button at the top of the app (Settings › Appearance › Top-right buttons). And if you import files of several kinds, the window offers 🗂 File them together.
 
 ### A book, a journal, a cousin’s work, a report: how do I get out of it what it says?
 

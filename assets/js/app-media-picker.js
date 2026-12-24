@@ -196,7 +196,10 @@
                 const top = scroller.scrollTop;
                 if (!st.items.length) {
                     const what = st.q ? i18n(`Aucun${fem ? 'e' : ''} ${one} pour « {q} ».`, {q: st.q}) : (st.personOn || st.sort !== 'all' || st.recent || st.portraits || st.flag) ? i18n(`Aucun${fem ? 'e' : ''} ${one} avec ces filtres.`) : i18n(`Aucun${fem ? 'e' : ''} ${one} dans tes médias pour l’instant.`);
-                    const hint = i18n((st.q ? 'Vérifie l’orthographe, enlève un filtre' : st.personOn ? 'Retire le filtre de la personne' : '') + (allowImport ? `${st.q || st.personOn ? ', ou importe' : 'Importe'}-${fem ? 'la' : 'le'} depuis l’ordinateur.` : '.'));
+                    const hint = i18n(!allowImport ? (st.q ? 'Vérifie l’orthographe, enlève un filtre.' : st.personOn ? 'Retire le filtre de la personne.' : '.')
+                        : st.q ? (fem ? 'Vérifie l’orthographe, enlève un filtre, ou importe-la depuis l’ordinateur.' : 'Vérifie l’orthographe, enlève un filtre, ou importe-le depuis l’ordinateur.')
+                            : st.personOn ? (fem ? 'Retire le filtre de la personne, ou importe-la depuis l’ordinateur.' : 'Retire le filtre de la personne, ou importe-le depuis l’ordinateur.')
+                                : fem ? 'Importe-la depuis l’ordinateur.' : 'Importe-le depuis l’ordinateur.');
                     grid.innerHTML = A().emptyState ? A().emptyState({icon: types.length === 1 && types[0] === 'audio' ? '🎧' : types.length === 1 && types[0] === 'video' ? '🎬' : '🖼', text: what, hint: hint.replace(/^\./, ''), action: allowImport ? {label: '📁 Importer…', attrs: 'data-mp="import" data-ia-done="1"'} : null}) : `<p class="pk-empty">${esc(what)}</p>`;
                 } else grid.innerHTML = st.items.map(tileHtml).join('') + (st.more ? `<div class="mpk-more"><span class="pk-spin"></span> ${i18n('La suite arrive en descendant…')}</div>` : '');
                 if (more) scroller.scrollTop = top;
@@ -206,7 +209,7 @@
             function counter() {
                 const n = st.chosen.size;
                 $('[data-mpk-count]').textContent = `${plural(st.total, one, many)}${multiple ? ` · ${chosenWord(n, fem)}` : ''}`;
-                if (multiple) { okBtn.disabled = !n; okBtn.textContent = o.okLabel ? o.okLabel : n === 1 ? `Utiliser ${fem ? 'cette' : 'ce'} ${one}` : n ? `Utiliser ces ${num(n)} ${many}` : `Utiliser ces ${many}`; }
+                if (multiple) { okBtn.disabled = !n; okBtn.textContent = o.okLabel ? o.okLabel : n === 1 ? i18n(`Utiliser ${fem ? 'cette' : 'ce'} ${one}`) : n ? i18n(`Utiliser ces {n} ${many}`, {n: num(n)}) : i18n(`Utiliser ces ${many}`); }
                 else okBtn.disabled = !(st.chosen.size || st.items[st.active]);
             }
             function refreshTiles() {
@@ -410,7 +413,7 @@
     }
     function mfInner(c) {
         const o = c.opts, [one, , fem] = nouns(o.types);
-        const add = o.placeholder || (o.multiple ? `＋ Ajouter ${fem ? 'une' : 'un'} ${one}…` : `Choisir ${fem ? 'une' : 'un'} ${one}…`);
+        const add = o.placeholder || i18n(o.multiple ? `＋ Ajouter ${fem ? 'une' : 'un'} ${one}…` : `Choisir ${fem ? 'une' : 'un'} ${one}…`);
         const box = `<button type="button" class="pk-box mf-add" data-mf="pick" data-ia-done="1"${!o.multiple && c.items.length ? ' hidden' : ''}><span class="pk-ico" aria-hidden="true">🖼</span><span class="mf-ph">${esc(add)}</span></button>`;
         return `<input type="hidden"${o.name ? ` name="${esc(o.name)}"` : ''} value="${esc(mfHidden(c))}"><div class="${o.multiple ? 'pk-chips' : 'pk-chosen'}">${c.items.map((it, i) => mfChip(it, i, o.multiple)).join('')}</div>${box}`;
     }

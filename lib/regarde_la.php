@@ -18,6 +18,8 @@ declare(strict_types=1);
  */
 
 const RLA_ACTS = ['birth', 'parents', 'marriage', 'contract', 'military', 'census', 'death', 'succession'];
+/** les autres sujets de « L’ajouter pour » (assets/js/heritage-regarde-la.js : MORE) ; en plus, « ~texte » : un sujet écrit à la main */
+const RLA_MORE = ['children', 'divorce', 'guardian', 'foundling', 'family', 'land', 'sales', 'will', 'national', 'job', 'school', 'vote', 'passport', 'church', 'hospital', 'war', 'trial', 'town', 'other'];
 const RLA_STATES = ['todo', 'none', 'found'];
 const RLA_MAX_PERSON = 400;  // garde-fous (pas une limite de l'écran)
 const RLA_MAX_IDS = 500;
@@ -97,7 +99,7 @@ function rla_quiet(PDO $pdo, array $ids): array
 /** une ligne pour l'écran */
 function rla_row(array $r, bool $guest = false): array
 {
-    return ['id' => (int) $r['id'], 'person_id' => (int) $r['person_id'], 'act' => (string) $r['act'], 'ref' => (string) $r['ref'], 'title' => (string) $r['title'], 'cote' => (string) $r['cote'], 'dates' => (string) $r['dates'],
+    return ['id' => (int) $r['id'], 'person_id' => (int) $r['person_id'], 'act' => $guest && str_starts_with((string) $r['act'], '~') ? 'other' : (string) $r['act'], 'ref' => (string) $r['ref'], 'title' => (string) $r['title'], 'cote' => (string) $r['cote'], 'dates' => (string) $r['dates'],
         'service' => (string) $r['service'], 'dep' => (string) $r['dep'], 'ins' => (string) $r['ins'], 'url' => (string) $r['url'], 'want_from' => (int) $r['want_from'], 'want_to' => (int) $r['want_to'], 'state' => (string) $r['state'], 'note' => $guest ? '' : (string) $r['note'],
         'seen_at' => (string) $r['seen_at'], 'neg_id' => $guest ? 0 : (int) $r['neg_id'], 'created_at' => (string) $r['created_at']];
 }
@@ -157,7 +159,9 @@ function rla_want(array $d): array
 }
 function rla_act(mixed $v): string
 {
-    $a = scalar_text($v); if (!in_array($a, RLA_ACTS, true)) { throw new LcndaBadInput('Choisis l’acte que tu cherches.'); }
+    $a = scalar_text($v);
+    if (str_starts_with($a, '~') && ($own = rla_str(substr($a, 1), 60)) !== '') { return '~' . $own; }
+    if (!in_array($a, RLA_ACTS, true) && !in_array($a, RLA_MORE, true)) { throw new LcndaBadInput('Choisis l’acte que tu cherches.'); }
     return $a;
 }
 

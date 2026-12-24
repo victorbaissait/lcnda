@@ -803,6 +803,7 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
     if ($inv && in_array($dest, ['piste', 'question', 'document', 'hypothese', 'rien'], true) || ($inv && !$pid && in_array($dest, ['note', 'image', 'acte'], true))) {
         $q = $pdo->prepare('SELECT title FROM investigations WHERE id=?'); $q->execute([$inv]); $where = (string) $q->fetchColumn(); $q->closeCursor(); $R['open'] = ['kind' => 'investigation', 'id' => $inv];
     }
+    if ($pid && !empty($it['photos']) && is_array($it['photos'])) { rgd_photos($pdo, $it['photos'], $pid, $sid, $R); } // 🖼 les photos dont parle la phrase
     if (!empty($R['already'])) { // rien de neuf : pas de trace (la source, la fiche déjà là restent comme elles sont)
         $extra = array_filter(array_slice($R['done'], $made0), static fn($d) => empty($d['use']) && (!in_array($d['table'], ['sources', 'persons', 'places', 'event_types', 'atelier_projects'], true) || isset($d['was'])));
         if ($extra) { unset($R['already']); }
@@ -810,6 +811,15 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
     if (!empty($R['already'])) { rgd_free_made($pdo, $R); $R['done'] = []; } else { rgd_sign_all($pdo, $R); }
     $what = rgd_short($what, 120); $R['label'] = $where !== '' && $where !== $what ? $what . ' → ' . $where : $what; unset($R['created'], $R['mine']);
     return $R;
+}
+
+/** les photos citées, reliées à la fiche et à la source ; notées « photo » dans le reçu : ↶ les délie aussi de la source */
+function rgd_photos(PDO $pdo, array $ids, int $pid, int $sid, array &$R): void
+{
+    foreach (array_slice(array_values(array_unique(array_filter(array_map(static fn($i) => safe_int($i), $ids)))), 0, 60) as $mid) {
+        if (!record_exists($pdo, 'media', $mid)) { continue; }
+        foreach (['person' => $pid, 'source' => $sid] as $type => $id) { if ($id && rgd_media_link($pdo, $mid, $type, $id, $R) && $type === 'source') { $R['done'][count($R['done']) - 1]['photo'] = 1; } }
+    }
 }
 
 function rgd_folder_name(PDO $pdo, int $id): string
@@ -953,7 +963,7 @@ function rgd_undo_in(PDO $pdo, array $receipt): void
     }
     foreach ($of('media_links') as $d) { // l’image reliée à la fiche ; le document reste relié à sa source tant que la source est là
         $id = safe_int($d['id'] ?? 0); $q = $pdo->prepare('SELECT entity_type FROM media_links WHERE id=?'); $q->execute([$id]); $t = (string) $q->fetchColumn(); $q->closeCursor();
-        if ($t !== '' && $t !== 'source') { $pdo->prepare('DELETE FROM media_links WHERE id=?')->execute([$id]); }
+        if ($t !== '' && ($t !== 'source' || !empty($d['photo']))) { $pdo->prepare('DELETE FROM media_links WHERE id=?')->execute([$id]); }
     }
     foreach ($mine as [$t, $id]) { rgd_sign($pdo, $t, $id); } rgd_forget($pdo, $list);
 }

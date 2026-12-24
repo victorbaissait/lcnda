@@ -1,12 +1,13 @@
 /* LCNDA — 📚 « Ranger ce qu'on a trouvé » : ce qui reste chargé au démarrage (petit) — l'entrée de Listes (Recherche et organisation),
- * la barre des trois parties, ⌘K, 🧭 Je veux…, et l'ouverture depuis les autres écrans : LCNDA_EXT.rangerTrouve.open(partie, opts).
+ * la barre des quatre parties, ⌘K, 🧭 Je veux…, et l'ouverture depuis les autres écrans : LCNDA_EXT.rangerTrouve.open(partie, opts).
+ *   🗂 ensemble    : tout donné d'un coup, même mélangé ; l'app trie et mène d'une étape à l'autre (heritage-ranger-ensemble.js) ;
  *   📄 document    : un livre, un rapport, un article (PDF, Word…) lu sur place, ses infos proposées avec la page et la phrase
  *                    (app-document-lu-core.js, heritage-document-lu.js, lib/document_lu.php) ;
  *   📚 registre    : les noms d'un registre relevés par quelqu'un + les photos → un recueil vérifié pas à pas
  *                    (app-registre-entier-core.js, heritage-registre-entier.js, lib/registre_entier.php) ;
  *   🧩 trouvailles : ce qu'une conversation (une IA, un cousin) a trouvé, vérifié ligne par ligne
  *                    (app-trouvailles-core.js, heritage-trouvailles.js, lib/trouvailles.php).
- * Chaque partie est chargée à sa première ouverture : LCNDA_LAZY.load('documentLu' | 'registreEntier' | 'trouvailles') ; elle se
+ * Chaque partie est chargée à sa première ouverture : LCNDA_LAZY.load('rangerEnsemble' | 'documentLu' | 'registreEntier' | 'trouvailles') ; elle se
  * présente par LCNDA_EXT.rangerParts.<partie> = {render(box, opts)}. Rien ne part sur Internet ; rien n'est ajouté sans vérification.
  * Maquette validée : docs/design/ranger-ce-que-l-ia-a-trouve.html. Essai : tests/test-ranger-trouve.js. */
 (function () {
@@ -19,13 +20,14 @@
     const LIST = 'ranger_trouve';
     /** [partie, icône, titre, groupe chargé à la demande, ce qu'on y fait] */
     const PARTS = [
+        ['ensemble', '🗂', 'Tout d’un coup', 'rangerEnsemble', 'Donne tout ce que tu as, même mélangé : l’app trie, et te dit quoi faire avec quoi.'],
         ['document', '📄', 'Un document', 'documentLu', 'L’app lit le document et propose seulement ce qui y est écrit, page et phrase à l’appui.'],
         ['registre', '📚', 'Tout un registre', 'registreEntier', 'Un relevé de noms et les photos des pages font un recueil, que tu vérifies pas à pas.'],
         ['trouvailles', '🧩', 'Des trouvailles', 'trouvailles', 'Ce qu’une IA ou un cousin a trouvé arrive ligne par ligne : tu vérifies, c’est rangé.']];
     const partOf = k => PARTS.find(p => p[0] === k) || PARTS[0];
     ext.rangerParts = ext.rangerParts || {};
     const KEY = 'genealogie-ranger-trouve'; // la dernière partie ouverte (sur cet ordinateur)
-    const last = () => { try { return partOf(localStorage.getItem(KEY) || '')[0]; } catch (_) { return 'document'; } };
+    const last = () => { try { return partOf(localStorage.getItem(KEY) || '')[0]; } catch (_) { return PARTS[0][0]; } };
     let go = null;
 
     async function ensure(part) {
@@ -45,7 +47,8 @@
         const w = document.getElementById('workspace'); if (!w) return;
         const want = go || {part: last(), opts: {}}; go = null; const p = partOf(want.part);
         const head = UI().pageHeader ? UI().pageHeader({title: '📚 ' + T('Ranger ce qu’on a trouvé'), help: esc(T(p[4]))}) : `<h1>📚 ${esc(T('Ranger ce qu’on a trouvé'))}</h1><p>${esc(T(p[4]))}</p>`;
-        w.innerHTML = `<section class="page rgx-page" data-rgx-part="${p[0]}">${head}<div class="rgx-tabs" role="tablist" aria-label="${esc(T('Ce que tu as'))}">${PARTS.map(x => `<button type="button" role="tab" class="button${x[0] === p[0] ? '' : ' secondary'}" data-rgx-go="${x[0]}" aria-selected="${x[0] === p[0]}">${x[1]} ${esc(T(x[2]))}</button>`).join('')}</div><div class="rgx-body" data-rgx-body>${UI().spinner ? UI().spinner(T('Ouverture…')) : ''}</div></section>`;
+        w.innerHTML = `<section class="page rgx-page" data-rgx-part="${p[0]}">${head}<div class="rgx-tabs" role="tablist" aria-label="${esc(T('Ce que tu as'))}">${PARTS.map(x => `<button type="button" role="tab" class="button${x[0] === p[0] ? '' : ' secondary'}" data-rgx-go="${x[0]}" aria-selected="${x[0] === p[0]}">${x[1]} ${esc(T(x[2]))}</button>`).join('')}</div><div class="rgx-plan" data-rgx-plan role="group" aria-label="${esc(T('Les étapes'))}" hidden></div><div class="rgx-body" data-rgx-body>${UI().spinner ? UI().spinner(T('Ouverture…')) : ''}</div></section>`;
+        ext.rangerEnsemble?.barre?.(w.querySelector('[data-rgx-plan]'), p[0]);
         const stale = () => token !== undefined && token !== A().state?.workspaceToken;
         const ok = await ensure(p[0]); if (stale()) return;
         const box = w.querySelector('[data-rgx-body]'); if (!box) return;
@@ -54,7 +57,14 @@
         return ext.rangerParts[p[0]].render(box, want.opts || {}, {token, stale});
     }
     document.addEventListener('click', e => { const b = e.target.closest?.('[data-rgx-go]'); if (b && b.getAttribute('aria-selected') !== 'true') open(b.dataset.rgxGo); });
-    ext.rangerTrouve = {open, ensure, render, PARTS, LIST, RO};
+    /* les autres écrans ouvrent la page par un simple bouton : data-rgx-open="ensemble" (Documents, Sources, Journal, Visites d'archives, Courriers, une enquête, un recueil, une fiche, un dépouillement, un dossier de personnes, un panier…) */
+    document.addEventListener('click', e => { const b = e.target.closest?.('[data-rgx-open]'); if (!b || RO()) return; e.preventDefault(); const d = b.closest('dialog[open]'), z = b.dataset; if (d) d.close(); open(z.rgxOpen, {porte: 1, person: Number(z.rgxPerson) || 0, name: z.rgxName || '', inv: Number(z.rgxInv) || 0, recueil: Number(z.rgxRecueil) || 0, title: z.rgxTitle || ''}); });
+    /** ctx : d'où l'on vient, pour ranger au bon endroit : {person, name} une fiche · {inv, title} une enquête · {recueil, title} un recueil (ses photos sont déjà là) */
+    const porte = (cls = 'button secondary', ctx = {}, ico = false) => (RO() ? '' : `<button type="button" class="${cls}" data-rgx-open="ensemble"${Object.entries(ctx).map(([k, v]) => (v ? ` data-rgx-${k}="${esc(v)}"` : '')).join('')} title="${esc(T('Photos, PDF, page web, tableau : l’app trie, et relie chaque photo à ce qu’on en dit.'))}"${ico ? ` aria-label="${esc(T('Ranger ce qu’on a trouvé'))}"` : ''}>📚${ico ? '' : ` ${esc(T('Ranger ce qu’on a trouvé'))}`}</button>`);
+    /** des fichiers de plusieurs sortes, donnés ensemble : des photos et ce qui en parle (la fenêtre d'import le propose alors) */
+    const SORTES = [/\.(jpe?g|png|webp|tiff?|heic|heif|bmp|avif)$/i, /\.(pdf|docx|odt|rtf|html?)$/i, /\.(xlsx|xlsm|ods|csv|tsv)$/i];
+    const meles = files => !RO() && SORTES.filter(re => [...(files || [])].some(f => re.test(f.name))).length > 1;
+    ext.rangerTrouve = {open, ensure, render, PARTS, LIST, RO, porte, meles};
 
     /* ═════════ Listes ═════════ */
     function register() {
@@ -70,7 +80,7 @@
 
     /* ═════════ ⌘K, 🧭 Je veux… ═════════ */
     const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ');
-    const WORDS = {document: 'document pdf word livre rapport article lire extraire infos phrase page verifier', registre: 'registre recueil releve tableau excel photos noms prisonniers matricule association livre transcription', trouvailles: 'trouvailles ia claude chatgpt cousin conversation coller importer verifier'};
+    const WORDS = {ensemble: 'tout ensemble melange combiner photos pdf html page web zip dossier excel plusieurs fichiers trier relier', document: 'document pdf word livre rapport article lire extraire infos phrase page verifier', registre: 'registre recueil releve tableau excel photos noms prisonniers matricule association livre transcription', trouvailles: 'trouvailles ia claude chatgpt cousin conversation coller importer verifier'};
     function provider(q) {
         const w = fold(q).split(/[^a-z0-9]+/).filter(x => x.length >= 3); if (!w.length || RO()) return [];
         return PARTS.filter(p => w.every(x => fold(`${T(p[2])} ${p[2]} ${WORDS[p[0]]} ${T('Ranger ce qu’on a trouvé')} ranger trouve`).includes(x))).map(p => ({label: `${p[1]} ${T(p[2])}`, hint: T('Listes · Ranger ce qu’on a trouvé'), go: () => open(p[0])}));
@@ -81,6 +91,7 @@
     ext.rangerTrouve.neuf = () => { sansNoms = 0; };
     ext.quickSearchProviders = ext.quickSearchProviders || []; [provider, noms].forEach(f => { if (!ext.quickSearchProviders.includes(f)) ext.quickSearchProviders.push(f); });
     (ext.intentsHand = ext.intentsHand || []).push(H => [
+        H('rgx_ensemble', 'saisir', '🗂', 'Combiner des photos, un PDF, une page web et un tableau', 'Donne tout d’un coup, même mélangé : l’app dit ce qui va avec quoi, puis relie chaque photo à ce qu’on en dit.', ['Listes', '📚 Ranger ce qu’on a trouvé', '🗂 Tout d’un coup'], {act: ['ajouter', 'importer'], obj: ['document'], ro: false, words: WORDS.ensemble, phrases: ['combiner des photos et un pdf', 'ranger un dossier de fichiers', 'relier un pdf à des photos'], go: () => open('ensemble')}),
         H('rgx_document', 'saisir', '📄', 'Lire un document et ranger ce qui y est écrit', 'Un livre, un rapport, un article (PDF, Word…) : l’app propose chaque info avec sa page et sa phrase, tu vérifies, tu ranges.', ['Listes', '📚 Ranger ce qu’on a trouvé', '📄 Un document'], {act: ['ajouter', 'importer'], obj: ['document'], ro: false, words: WORDS.document, phrases: ['lire un livre', 'extraire les infos d’un document', 'ranger un rapport'], go: () => open('document'), target: 'list:ranger_trouve', module: 'listes'}),
         H('rgx_registre', 'saisir', '📚', 'Faire un recueil avec des photos et un tableau de noms', 'Le relevé d’un registre ou d’un livre, fait par quelqu’un, une association, une IA ou toi : le recueil se fait tout seul, tu vérifies pas à pas.', ['Listes', '📚 Ranger ce qu’on a trouvé', '📚 Tout un registre'], {act: ['ajouter', 'importer'], obj: ['document'], ro: false, words: WORDS.registre, phrases: ['tout un registre', 'photos et tableau', 'recueil tout seul'], go: () => open('registre'), target: 'list:ranger_trouve', module: 'listes'}),
         H('rgx_trouvailles', 'saisir', '🧩', 'Ranger ce qu’une IA ou un cousin a trouvé', 'Colle la réponse : chaque info est vérifiée ligne par ligne avant d’entrer dans l’app.', ['Listes', '📚 Ranger ce qu’on a trouvé', '🧩 Des trouvailles'], {act: ['ajouter', 'importer'], obj: ['personne'], ro: false, words: WORDS.trouvailles, phrases: ['ce que l’ia a trouvé', 'coller une réponse', 'ranger les trouvailles'], go: () => open('trouvailles'), target: 'list:ranger_trouve', module: 'listes'}),

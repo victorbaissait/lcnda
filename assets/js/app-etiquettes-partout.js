@@ -78,6 +78,7 @@
         tresor_mes: ['✨', 'Trésors à moi', it => ext.tresors?.open?.(`atelier-${it.id}`)],
         inquiry: ['🔍', 'Enquêtes photo', it => ext.enquetePhoto?.open?.(it.id)],
         layout: ['📐', 'Mises en page', it => ext.openLayoutDoc?.(it.id)],
+        person_folder: ['📁', 'Dossiers de personnes', it => ext.dossiersPersonnes?.open?.(it.id)],
     };
     const typeName = type => (TYPES[type] ? T(TYPES[type][1]) : '');
     function openItem(type, it) {

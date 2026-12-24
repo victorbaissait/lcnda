@@ -64,7 +64,16 @@
     const wind = kmh => (kmh == null ? '' : kmh < 15 ? 'vent faible' : kmh < 40 ? `vent ${kmh} km/h` : `vent fort (rafales à ${kmh} km/h)`);
     const EV_NOUN = {BIRT: 'Naissance', BAPM: 'Baptême', MARR: 'Mariage', DEAT: 'Décès', BURI: 'Inhumation', CENS: 'Recensement', TRAVEL: 'Départ'};
     const EV_OF = {BIRT: 'la naissance', BAPM: 'le baptême', MARR: 'le mariage', DEAT: 'le décès', BURI: 'l’inhumation', CENS: 'le recensement', TRAVEL: 'le départ', OTHER: 'l’événement'};
-    const EV_DU = {BIRT: 'de la naissance', BAPM: 'du baptême', MARR: 'du mariage', DEAT: 'du décès', BURI: 'de l’inhumation', CENS: 'du recensement', TRAVEL: 'du départ', OTHER: 'de l’événement'};
+    const EV_PHRASE = {
+        BIRT: 'Il y a <b>{ans}</b>, le jour de la naissance de {nom}, {temps} à <b>{lieu}</b>{mesures}.',
+        BAPM: 'Il y a <b>{ans}</b>, le jour du baptême de {nom}, {temps} à <b>{lieu}</b>{mesures}.',
+        MARR: 'Il y a <b>{ans}</b>, le jour du mariage de {nom}, {temps} à <b>{lieu}</b>{mesures}.',
+        DEAT: 'Il y a <b>{ans}</b>, le jour du décès de {nom}, {temps} à <b>{lieu}</b>{mesures}.',
+        BURI: 'Il y a <b>{ans}</b>, le jour de l’inhumation de {nom}, {temps} à <b>{lieu}</b>{mesures}.',
+        CENS: 'Il y a <b>{ans}</b>, le jour du recensement de {nom}, {temps} à <b>{lieu}</b>{mesures}.',
+        TRAVEL: 'Il y a <b>{ans}</b>, le jour du départ de {nom}, {temps} à <b>{lieu}</b>{mesures}.',
+        OTHER: 'Il y a <b>{ans}</b>, le jour de l’événement de {nom}, {temps} à <b>{lieu}</b>{mesures}.',
+    };
 
     /** l'allure d'une journée : icône, titre (« Matin de brouillard glacé »), phrase (« −2 °C au lever, 7 °C l'après-midi, pas de pluie ») */
     function look(r, s = settings()) {
@@ -86,7 +95,7 @@
         if (r?.reliability === 'coarse') {
             const mean = tn != null && tx != null ? (tn + tx) / 2 : tx;
             const adj = mean == null ? 'variable' : mean < 0 ? 'très froid' : mean < 5 ? 'froid' : mean < 11 ? 'frais' : mean < 19 ? 'doux' : mean < 25 ? 'chaud' : 'très chaud';
-            return {icon, title: `Sans doute ${adj}`, desc: tn != null && tx != null ? `Entre ${T(tn, s, false).replace('°', '')} et ${T(tx, s)}${rr >= 2 ? ', peut-être de la pluie' : ''}.` : '', verb: `il faisait sans doute ${adj}`};
+            return {icon, adj, title: i18n('Sans doute {temps}', {temps: i18n(adj)}), desc: tn != null && tx != null ? i18n(rr >= 2 ? 'Entre {a} et {b}, peut-être de la pluie.' : 'Entre {a} et {b}.', {a: T(tn, s, false).replace('°', ''), b: T(tx, s)}) : '', verb: `il faisait sans doute ${adj}`};
         }
         const parts = [];
         if (tn != null) parts.push(`${T(tn, s)} au ${ww & 1 ? 'lever' : 'matin'}`);
@@ -488,7 +497,7 @@
             const counted = ok.filter(r => ['measured', 'station'].includes(r.reliability));
             if (counted.length >= 3) {
                 const grey = counted.filter(r => ['☁️', '🌧️', '🌦️', '🌫️', '🌨️', '⛈️'].includes(look(r, s).icon)).length, sun = counted.filter(r => look(r, s).icon === '☀️').length;
-                lines.push(`📊 Sur ses ${counted.length} grands jours : ${grey} gris ou pluvieux, ${sun ? (sun === 1 ? 'un de soleil' : `${sun} de soleil`) : 'aucun de soleil'}.`);
+                lines.push(i18n(!sun ? '📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, aucun de soleil.' : sun === 1 ? '📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, un de soleil.' : '📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, {soleil} de soleil.', {total: String(counted.length), gris: String(grey), soleil: String(sun)}));
             }
             if (lines.length) cur = `<div class="wx-cur">${lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
         }
@@ -733,7 +742,7 @@
                 const what = `<div class="wx-what"><div><b>${nf(h.stations)}</b><small>stations</small></div>${h.cells ? `<div><b>${nf(h.cells)}</b><small>carreaux</small></div>` : ''}<div><b>${h.from || '?'}–${h.to || '?'}</b><small>chaque jour</small></div>${h.hours_from ? `<div><b>${h.hours_from} →</b><small>heure par heure</small></div>` : ''}<div><b>${fmtSize(h.size)}</b><small>sur le disque</small></div></div>`;
                 const notes = [{kind: 'ok', text: h.kind === 'socle' ? 'Le socle sert de base : les packs s’ajoutent par-dessus.' : 'Le socle reste : le pack s’ajoute par-dessus.'}];
                 if (kindWanted && kindWanted !== h.kind) notes.push({kind: 'warn', text: `Ce fichier est « ${name} » (pas celui de la ligne choisie) : il sera rangé comme « ${name} ».`});
-                return {count: Number(h.stations) || 1, summaryHtml: `📦 <b>${esc(f.name)}</b> ${UI().badge('Vérifié', 'green')} — ${esc(name)}`, extra: what, notices: notes, goLabel: `⤒ Importer le ${h.kind === 'socle' ? 'socle' : 'pack'}`, data: h};
+                return {count: Number(h.stations) || 1, summaryHtml: `📦 <b>${esc(f.name)}</b> ${UI().badge('Vérifié', 'green')} — ${esc(name)}`, extra: what, notices: notes, goLabel: h.kind === 'socle' ? i18n('⤒ Importer le socle') : i18n('⤒ Importer le pack'), data: h};
             },
             run: async (an, files, body) => {
                 const f = files[0], h = an.data, st = A().state;
@@ -760,7 +769,7 @@
     const app0 = window.LCNDA_APP;
     try { if (app0?.defaultDashboardBlocks && !app0.defaultDashboardBlocks.some(x => x[0] === 'meteo_widget')) { app0.defaultDashboardBlocks.push(['meteo_widget', '🌦 Météo d’autrefois']); if (app0.defaultDashboardBlockSpans) app0.defaultDashboardBlockSpans.meteo_widget = '6'; } } catch (_) {}
     ext.dashboard = ext.dashboard || {};
-    const whoText = ps => { const n = (ps || []).map(p => `<b>${esc(p.first || p.last || '?')}</b>`); return n.length > 1 ? `${n.slice(0, -1).join(', ')} et ${n[n.length - 1]}` : n[0] || 'quelqu’un'; };
+    const whoText = ps => { const n = (ps || []).map(p => `<b>${esc(p.first || p.last || '?')}</b>`); return n.length > 1 ? i18n('{a} et {b}', {a: n.slice(0, -1).join(', '), b: n[n.length - 1]}) : n[0] || i18n('quelqu’un'); };
     ext.dashboard.meteo_widget = {load: () => (settings().today ? api('meteo_today').catch(() => null) : Promise.resolve({off: true})), render: (index, widget, span, d) => {
         const today = new Date(), md = `${today.getDate() === 1 ? '1er' : today.getDate()} ${MONTHS[today.getMonth()]}`;
         let body;
@@ -769,10 +778,10 @@
         else if (!d.pick) body = A().empty('Aucun anniversaire rond avec une météo connue aujourd’hui.', {icon: '🌦', hint: 'Il en faut un de 10, 25, 50, 100 ans… d’une naissance, d’un mariage ou d’un décès.'});
         else {
             const r = d.pick, s = settings(), lk = look(r, s), k = kindOf(r.tag);
-            const town = r.station?.short || r.place || 'ici';
-            const amount = [r.day?.rr >= 0.3 && !r.regional_rain ? R(r.day.rr, s) : '', r.day?.tx != null ? T(r.day.tx, s) : ''].filter(Boolean).join(' et ');
+            const town = r.station?.short || r.place || i18n('ici');
+            const amount = [r.day?.rr >= 0.3 && !r.regional_rain ? R(r.day.rr, s) : '', r.day?.tx != null ? T(r.day.tx, s) : ''].filter(Boolean).reduce((a, b) => (a ? i18n('{a} et {b}', {a, b}) : b), '');
             cache.set(Number(r.event_id), r);
-            body = `<div class="wx-wid"><span class="wx-big" aria-hidden="true">${lk.icon}</span><p>Il y a <b>${A().plural(r.ago, 'an')}</b>, le jour ${esc(EV_DU[k] || 'de l’événement')} ${deNom(whoText(r.people))}, ${esc(lk.verb)} à <b>${esc(town)}</b>${amount ? ` : ${esc(amount)}` : ''}.</p></div>
+            body = `<div class="wx-wid"><span class="wx-big" aria-hidden="true">${lk.icon}</span><p>${i18n(EV_PHRASE[k] || EV_PHRASE.OTHER, {ans: A().plural(r.ago, 'an'), nom: whoText(r.people), temps: esc(lk.adj ? i18n('il faisait sans doute {temps}', {temps: i18n(lk.adj)}) : i18n(lk.verb)), lieu: esc(town), mesures: amount ? ` : ${esc(amount)}` : ''})}</p></div>
                 <div class="wx-wid-ft">${badge(r)}<button type="button" class="link-button" data-wx-open-person="${Number(r.people?.[0]?.id) || 0}">↗ Voir ${esc(EV_OF[k] || 'l’événement')}</button><button type="button" class="link-button" data-wx-day="${Number(r.event_id)}">Le détail du jour</button></div>`;
         }
         return A().card(index, '🌦 Météo d’autrefois', '', `<div class="wx-wid-host"><span class="wx-wid-date muted">${esc(md)}</span>${body}</div>`, span);

@@ -226,7 +226,7 @@
             per = S5().photographerPeriod(v.said || '');
             const hint = dlg.querySelector('[data-so5-ph-read]');
             hint.className = 'ui-hint' + (per.from ? ' is-ok' : v.said?.trim() ? ' is-error' : '');
-            hint.textContent = per.from ? `✓ Compris : actif ${per.to ? `de ${per.from} à ${per.to}` : i18n('à partir de {nm}', {nm: String(per.from)})}` : v.said?.trim() ? '⚠️ Je ne trouve pas d’années (ex. « actif de 1862 à 1895 »).' : 'Colle ici la ligne qui donne ses années d’activité.';
+            hint.textContent = per.from ? (per.to ? i18n('✓ Compris : actif de {debut} à {fin}', {debut: String(per.from), fin: String(per.to)}) : i18n('✓ Compris : actif à partir de {debut}', {debut: String(per.from)})) : v.said?.trim() ? '⚠️ Je ne trouve pas d’années (ex. « actif de 1862 à 1895 »).' : 'Colle ici la ligne qui donne ses années d’activité.';
             dlg.querySelector('[data-so5-ph-use]').disabled = !per.from;
         };
         dlg.addEventListener('input', upd);

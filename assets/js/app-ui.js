@@ -677,7 +677,7 @@
             if (a?.error) return bad(a.error); if (b?.error) return bad(b.error);
             if (a && b) return a.k > b.k ? bad(`la première date est après la seconde (${a.label} / ${b.label})`) : good(`entre ${a.label} et ${b.label}`, '', a);
         }
-        if ((m = s.match(/^(vers|environ|env\.?|circa|ca\.?|c\.|~)\s*(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`vers ${d.label}`, ` (environ, ± ${/^(\d{1,2}|1er)\s/.test(d.label) ? 'quelques jours' : /^[a-zéû]+\s\d/.test(d.label) ? 'quelques semaines' : '1 an'})`, d); }
+        if ((m = s.match(/^(vers|environ|env\.?|circa|ca\.?|c\.|~)\s*(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`vers ${d.label}`, ` ${i18n(/^(\d{1,2}|1er)\s/.test(d.label) ? '(environ, ± quelques jours)' : /^[a-zéû]+\s\d/.test(d.label) ? '(environ, ± quelques semaines)' : '(environ, ± 1 an)')}`, d); }
         if ((m = s.match(/^(avant|av\.?)\s+(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`avant ${d.label}`, '', d); }
         if ((m = s.match(/^(apres|ap\.?|depuis)\s+(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`après ${d.label}`, '', d); }
         const d = check(oneDate(s)); if (d?.error) return bad(d.error); if (d) return good(d.label, d.extra || '', d);
@@ -1516,7 +1516,7 @@
     /** E4 — dropZone({accept, multiple, text, hint, onFiles}) → la zone « 📁 Glisse ici… » (clic = choisir sur l'ordinateur) */
     UI.dropZone = ({accept = '', multiple = true, text = '', hint = 'Il entre dans les médias de l’app et se place dans l’outil.', onFiles = () => {}} = {}) => {
         const z = h('label', 'ui-drop');
-        z.innerHTML = `<input type="file" hidden${accept ? ` accept="${esc(accept)}"` : ''}${multiple ? ' multiple' : ''}><span class="ui-drop-txt">${text ? esc(text) : '📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur'}</span>${hint ? `<small>${esc(hint)}</small>` : ''}`;
+        z.innerHTML = `<input type="file" hidden${accept ? ` accept="${esc(accept)}"` : ''}${multiple ? ' multiple' : ''}><span class="ui-drop-txt">${text ? esc(text) : i18n('📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur')}</span>${hint ? `<small>${esc(hint)}</small>` : ''}`;
         z.tabIndex = 0;
         const inp = z.querySelector('input');
         inp.addEventListener('change', () => { const f = [...inp.files]; if (f.length) onFiles(f); inp.value = ''; });

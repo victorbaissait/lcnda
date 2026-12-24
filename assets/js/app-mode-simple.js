@@ -825,9 +825,9 @@
         }
         function rBdays() {
             const l = bdayList().slice(0, 40), when = d => (d === 0 ? i18n('Aujourd’hui !') : d === 1 ? i18n('Demain') : i18n('Dans {n} jours', {n: d}));
-            const row = e => { const r = rel(e.p.id), me = r === 'toi', fm = e.p.g === 'f'; return `<button type="button" class="ms-prow${e.days === 0 ? ' is-today' : ''}" data-act="person" data-id="${e.p.id}">${ph(e.p.id, 76)}<span class="ms-tx"><span class="ms-nm">${e.days === 0 ? '🎂 ' : ''}${me ? 'Ton anniversaire' : nameH(e.p)}</span><span class="ms-yr">${esc(e.days < 60 ? when(e.days) : `Le ${day1(e.b.d)} ${MOIS[e.b.m - 1]}`)}${e.age ? ` · ${me ? 'tu auras' : fm ? 'elle aura' : 'il aura'} ${e.age} ans` : ''}${r && !me ? ' · ' + esc(r) : ''}</span></span><span class="ms-go" aria-hidden="true">›</span></button>`; };
-            const say = l.slice(0, 5).map(e => `${e.days === 0 ? 'aujourd’hui' : e.days === 1 ? 'demain' : 'dans ' + e.days + ' jours'}, ${nameT(e.p)}${e.age ? ', ' + e.age + ' ans' : ''}`).join('. ');
-            MAIN.innerHTML = `<div><h1 class="ms-h2" tabindex="-1">Les anniversaires qui arrivent</h1>${l.length ? `<div class="ms-row">${speakBtn('Les prochains anniversaires : ' + say + '.', 'Écouter')}</div><div class="ms-soon">${l.map(row).join('')}</div>` : '<p class="ms-lead">Pas de date de naissance connue pour l’instant.</p>'}</div>`;
+            const row = e => { const r = rel(e.p.id), me = r === 'toi', fm = e.p.g === 'f'; return `<button type="button" class="ms-prow${e.days === 0 ? ' is-today' : ''}" data-act="person" data-id="${e.p.id}">${ph(e.p.id, 76)}<span class="ms-tx"><span class="ms-nm">${e.days === 0 ? '🎂 ' : ''}${me ? 'Ton anniversaire' : nameH(e.p)}</span><span class="ms-yr">${esc(e.days < 60 ? when(e.days) : `Le ${day1(e.b.d)} ${MOIS[e.b.m - 1]}`)}${e.age ? ` · ${esc(i18n(me ? 'tu auras {n} ans' : fm ? 'elle aura {n} ans' : 'il aura {n} ans', {n: e.age}))}` : ''}${r && !me ? ' · ' + esc(r) : ''}</span></span><span class="ms-go" aria-hidden="true">›</span></button>`; };
+            const say = l.slice(0, 5).map(e => `${e.days === 0 ? i18n('aujourd’hui') : e.days === 1 ? i18n('demain') : i18n('dans {n} jours', {n: e.days})}, ${nameT(e.p)}${e.age ? ', ' + i18n('{n} ans', {n: e.age}) : ''}`).join('. ');
+            MAIN.innerHTML = `<div><h1 class="ms-h2" tabindex="-1">Les anniversaires qui arrivent</h1>${l.length ? `<div class="ms-row">${speakBtn(i18n('Les prochains anniversaires : {liste}.', {liste: say}), 'Écouter')}</div><div class="ms-soon">${l.map(row).join('')}</div>` : '<p class="ms-lead">Pas de date de naissance connue pour l’instant.</p>'}</div>`;
         }
         /* ── 📍 Un lieu de famille : ses photos, ceux qui y sont nés, s'y sont mariés, y sont morts ── */
         function placeData(pl) {
@@ -1146,7 +1146,7 @@
         const nCustom = s.tiles.filter(t => isCustom(t[0])).length;
         const rows = s.tiles.map(([k, on], i) => {
             const x = s.tx[k] || {}, cu = isCustom(k), K = cu ? CUSTOM_KINDS[x.kind] : null, icon = x.icon || (cu ? K[0] : TILE[k][0]), name = tileName(s, k), open = openTile === k;
-            const pickLbl = x.kind === 'album' ? 'Les photos de' : x.kind === 'house' ? 'La maison' : 'La personne';
+            const pickLbl = i18n(x.kind === 'album' ? 'Les photos de' : x.kind === 'house' ? 'La maison' : 'La personne');
             const noPh = cu && x.kind === 'album' && x.pid && D && !D.media.some(m => !m.doc && m.people.includes(Number(x.pid)));
             const need = cu ? tileNeed(x) : '', warn = need ? `<small class="ms-tr-warn">${i18n('⚠️ {what} pour qu’il apparaisse', {what: esc(i18n(need))})}</small>` : noPh ? '<small class="ms-tr-warn">⚠️ Pas encore de photo de cette personne : le cadre est caché</small>' : '';
             const edit = open ? `<div class="ms-tile-edit">

@@ -116,7 +116,7 @@
                 <label data-choices hidden>Choix (un par ligne)<textarea name="choices" rows="4" placeholder="Tourne-disque\nRadio\nJuke-box"></textarea></label>
                 <label data-unit hidden>Unité<input name="unit" placeholder="m, kg, km, heures…"></label>
                 <label>Dans le groupe<select name="group">${groups.map(g => `<option value="${esc(g.key)}" ${g.key === '_mine' ? 'selected' : ''}>${esc(g.label)}</option>`).join('')}</select></label>
-                <label class="checkbox-line"><input type="checkbox" name="all" checked> Pour toutes les fiches « ${esc(def.label)} » de tous les artistes</label></div>`,
+                <label class="checkbox-line"><input type="checkbox" name="all" checked> ${i18n('Pour toutes les fiches « {type} » de tous les artistes', {type: esc(i18n(String(def.label)))})}</label></div>`,
             onOpen: dg => dg.addEventListener('click', e => { const b = e.target.closest('[data-ty]'); if (!b) return; type = b.dataset.ty; dg.querySelectorAll('[data-ty]').forEach(x => x.classList.toggle('on', x === b)); dg.querySelector('[data-choices]').hidden = type !== 'list'; dg.querySelector('[data-unit]').hidden = !['measure', 'number'].includes(type); }),
             onSubmit: async f => {
                 const label = f.elements.label.value.trim(); if (!label) return window.LCNDA_UI.fail(f.elements.label, 'Donne un nom au champ.');

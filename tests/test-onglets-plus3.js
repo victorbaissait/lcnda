@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ＋ Ajouter un onglet : les 24 propositions de plus (docs/design/onglets-proposer.html) et « Ranger la fenêtre ».
- *  1. sans navigateur : 70 entrées, identifiants uniques, chaque liste visée existe (app-listes.js), chaque thème est valide,
+ *  1. sans navigateur : 71 entrées, identifiants uniques, chaque liste visée existe (app-listes.js), chaque thème est valide,
  *     le champ « rec » a 11 lettres Y/R/P/N, les préférences de rangement sont nettoyées ;
  *  2. le navigateur (Playwright) : sans clé et avec une base déjà utilisée → l'ancienne fenêtre et la question ; le choix est gardé ;
  *     un onglet masqué disparaît puis revient ; pendant une recherche tous les groupes s'ouvrent ; cocher 🗂 Sources l'ajoute au menu ;
@@ -21,17 +21,17 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
 
 (async () => {
     const C = TP.CATALOG;
-    await t('70 entrées, identifiants et clés uniques', () => {
-        assert.equal(C.length, 70);
-        assert.equal(new Set(C.map(c => c.k)).size, 70, 'clés uniques');
-        assert.equal(new Set(C.map(TP.idOf)).size, 70, 'identifiants fixes uniques (deux clics ne font jamais deux onglets)');
+    await t('71 entrées, identifiants et clés uniques', () => {
+        assert.equal(C.length, 71);
+        assert.equal(new Set(C.map(c => c.k)).size, 71, 'clés uniques');
+        assert.equal(new Set(C.map(TP.idOf)).size, 71, 'identifiants fixes uniques (deux clics ne font jamais deux onglets)');
         assert.equal(new Set(C.filter(c => c.target).map(c => c.target)).size, C.filter(c => c.target).length, 'une cible = une entrée');
     });
-    await t('chaque liste visée existe (app-listes.js ; 🎧 Mes podcasts : app-podcasts.js ; 📒 Carnets de la vie : app-carnets-vie.js)', () => {
-        const listes = fs.readFileSync(path.join(root, 'assets/js/app-listes.js'), 'utf8'), pods = fs.readFileSync(path.join(root, 'assets/js/app-podcasts.js'), 'utf8'), carnets = fs.readFileSync(path.join(root, 'assets/js/app-carnets-vie.js'), 'utf8');
+    await t('chaque liste visée existe (app-listes.js ; 🎧 Mes podcasts : app-podcasts.js ; 📒 Carnets de la vie : app-carnets-vie.js ; 📚 Ranger ce qu’on a trouvé : app-ranger-trouve.js)', () => {
+        const listes = fs.readFileSync(path.join(root, 'assets/js/app-listes.js'), 'utf8'), pods = fs.readFileSync(path.join(root, 'assets/js/app-podcasts.js'), 'utf8'), carnets = fs.readFileSync(path.join(root, 'assets/js/app-carnets-vie.js'), 'utf8'), ranger = fs.readFileSync(path.join(root, 'assets/js/app-ranger-trouve.js'), 'utf8');
         C.filter(c => /^list:/.test(c.target || '')).forEach(c => {
             const k = c.target.slice(5);
-            if (k === 'podcasts') assert.match(pods, /const LIST = \['podcasts'/); else if (k === 'carnets_vie') assert.match(carnets, /const LIST = 'carnets_vie'/); else assert.ok(listes.includes(`'${k}'`), `${c.k} → ${k} absent de app-listes.js`);
+            if (k === 'podcasts') assert.match(pods, /const LIST = \['podcasts'/); else if (k === 'carnets_vie') assert.match(carnets, /const LIST = 'carnets_vie'/); else if (k === 'ranger_trouve') assert.match(ranger, /const LIST = 'ranger_trouve'/); else assert.ok(listes.includes(`'${k}'`), `${c.k} → ${k} absent de app-listes.js`);
         });
         const outils = fs.readFileSync(path.join(root, 'assets/js/heritage-shortcuts.js'), 'utf8');
         C.filter(c => /^tool:/.test(c.target || '')).forEach(c => assert.ok(outils.includes(`['${c.target.slice(5)}', `), `${c.k} : outil ${c.target} inconnu`));
@@ -165,7 +165,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.equal(await dlg.locator('[data-tp-card="vols_trains"]').count(), st.has ? 1 : 0);
             await dlg.locator('[data-tp-q]').fill('');
         });
-        await t('liste serrée, puis retour à l’ancienne fenêtre par le lien du bas', async () => {
+        await t('liste serrée, puis « Revenir à l’ancienne fenêtre » tout en haut, et « Passer à la nouvelle fenêtre » au même endroit', async () => {
             await dlg.locator('[data-tp-arrange] > summary').click().catch(() => {});
             if (!(await dlg.locator('input[name="tp-view"][value="compact"]').isVisible())) await dlg.locator('[data-tp-arrange] > summary').click();
             await dlg.locator('input[name="tp-view"][value="compact"]').check(); await page.waitForTimeout(200);
@@ -173,7 +173,10 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await dlg.locator('button[data-tp-win="old"]').click(); await page.waitForTimeout(200);
             assert.equal(await dlg.locator('.tp-themes').count(), 0);
             assert.equal(await page.evaluate(() => localStorage.getItem('genealogie-onglets-fenetre')), 'old');
+            const seen = () => page.evaluate(() => { const b = document.querySelector('dialog[open] button[data-tp-win]'), r = b.getBoundingClientRect(), q = document.querySelector('dialog[open] [data-tp-q]').getBoundingClientRect(); return {text: b.textContent.trim(), left: Math.round(r.right), top: Math.round(r.top), above: r.bottom < q.top, focus: document.activeElement === b}; });
+            const old = await seen(); assert.ok(/Passer à la nouvelle fenêtre/.test(old.text) && old.above && old.focus, 'visible sans descendre, le clavier y reste : ' + JSON.stringify(old));
             await dlg.locator('button[data-tp-win="new"]').click(); await page.waitForTimeout(200);
+            const now = await seen(); assert.ok(/Revenir à l’ancienne fenêtre/.test(now.text) && now.above); assert.ok(Math.abs(now.left - old.left) <= 2 && Math.abs(now.top - old.top) <= 2, 'au même endroit : ' + JSON.stringify([old, now]));
         });
         await t('390 px, sombre : rien ne déborde', async () => {
             await closeAll();

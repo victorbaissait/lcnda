@@ -627,7 +627,7 @@
                       : A().empty('Rien de noté pour l’instant.', {icon: '🔍'})}
                     ${det.hypotheses?.length ? `<p class="muted">🤔 ${plural(det.hypotheses.length, 'hypothèse')} : ${det.hypotheses.slice(0, 3).map(x => esc(x.title)).join(' · ')}</p>` : ''}</section>
                   <section><h4>🌍 À essayer <small>${res.list.length}</small></h4>${todo.length ? listHtml(todo, {compact: true}) : A().empty('Tous les sites proposés ont été cherchés.', {icon: '✓'})}
-                    ${res.list.length > todo.length ? `<button type="button" class="link-button" data-ouc-page="${pid}">Voir les ${res.list.length - todo.length} autres ↗</button>` : ''}</section>
+                    ${res.list.length > todo.length ? `<button type="button" class="link-button" data-ouc-page="${pid}">${i18n('Voir les {n} autres ↗', {n: res.list.length - todo.length})}</button>` : ''}</section>
                   <section><h4>💡 Indices dans ta base <small>${hints.length}</small></h4>${hints.length ? `<ul class="ouc-mini">${hints.slice(0, 12).map(hint).join('')}</ul>` : A().empty('Pas d’homonyme, de témoin ni de voisin repéré.', {icon: '💡'})}</section>
                   <section><h4>✎ ${i18n('Note')}</h4><textarea class="ouc-note" data-ouc-note rows="4" maxlength="4000" placeholder="Ce que tu sais, ce que tu soupçonnes, où tu as déjà regardé…">${esc(wall.note || '')}</textarea><p class="ui-hint" data-ouc-note-hint>Gardée toute seule.</p>
                     <label class="ui-toggle"><input type="checkbox" data-ouc-manual ${wall.manual ? 'checked' : ''}><i></i>🧱 Je bloque ici (marqué à la main)</label></section>

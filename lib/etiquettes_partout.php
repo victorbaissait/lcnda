@@ -78,9 +78,10 @@ const ETQ_TYPES = [
     'tresor_mes' => ['tresor_mes', 'x.name', "''", '✨', 'Trésors à moi', '', '', ''],
     'inquiry' => ['photo_inquiries', 'x.title', "COALESCE(x.status,'')", '🔍', 'Enquêtes photo', '', '', 'inquiry'],
     'layout' => ['layout_documents', 'x.name', "''", '📐', 'Mises en page', '', '', ''],
+    'person_folder' => ['person_folders', 'x.name', "''", '📁', 'Dossiers de personnes', '', '', ''],
 ];
 /** Les sortes ajoutées par ce fichier (le reste était déjà dans allowed_label_entity_types) */
-const ETQ_NEW_TYPES = ['family', 'act', 'courrier', 'reminder', 'atelier', 'atelier_project', 'digest', 'album', 'recueil', 'textdoc', 'board', 'workbook', 'custom_map', 'museum', 'tresor_mes', 'inquiry', 'layout'];
+const ETQ_NEW_TYPES = ['family', 'act', 'courrier', 'reminder', 'atelier', 'atelier_project', 'digest', 'album', 'recueil', 'textdoc', 'board', 'workbook', 'custom_map', 'museum', 'tresor_mes', 'inquiry', 'layout', 'person_folder'];
 
 function etq_extra_types(): array { return ETQ_NEW_TYPES; }
 
@@ -112,7 +113,7 @@ function etq_select(PDO $pdo, string $type): ?array
 function etq_visible(PDO $pdo, string $type, array $r, bool $kiosk): bool
 {
     if (!$kiosk) { return true; }
-    if (!empty($r['hidden_person'])) { return false; }
+    if (!empty($r['hidden_person']) || $type === 'person_folder') { return false; } // les étiquettes d'un dossier de personnes : pas pour un invité (comme dans la colonne)
     $vk = ETQ_TYPES[$type][7] ?? '';
     if ($vk !== '' && function_exists('vis_item_blocked') && vis_item_blocked($pdo, $vk, (int) $r['id'])) { return false; }
     if ($type === 'media') { // un média qui montre une personne vivante ou confidentielle (comme pour le panier, lib/paniers.php)

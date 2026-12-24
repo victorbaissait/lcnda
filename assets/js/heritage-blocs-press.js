@@ -8,6 +8,7 @@
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ART = window.LCNDA_ART, ext = window.LCNDA_EXT || {}, BL = ext.blocs; if (!ART?.define || !BL?.open) return;
     const A = () => window.LCNDA_APP, U = ART.util, esc = U.esc;
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 app-i18n.js
 
     const MEDIA = [['presse', '📰 Presse'], ['radio', '📻 Radio'], ['tv', '📺 TV'], ['podcast', '🎧 Podcast'], ['web', '🌐 Web'], ['film', '🎞 Actualités filmées'], ['livre', '📚 Livre'], ['affiche', '📢 Affiche'], ['autre', '✦ Autre']];
     const PTYPES = [['article', 'Article'], ['interview', 'Interview'], ['portrait', 'Portrait'], ['reportage', 'Reportage'], ['citation', 'Citation'], ['photo', 'Photo publiée'], ['debat', 'Débat'], ['invite', 'Invité'],
@@ -87,7 +88,7 @@
         const small = m ? (BL.isAudio(m.f, m.type) || BL.isVideo(m.f, m.type) ? (m.dur || (BL.isAudio(m.f, m.type) ? 'SON' : 'VIDÉO')) : BL.isImg(m.f) ? '' : 'SCAN') : (d.pages && /\d:\d\d/.test(d.pages) ? d.pages.match(/\d+:\d\d(?::\d\d)?/)[0] : '');
         const cast = BL.castOf(d.people).filter(r => Number(r.pid) !== Number(pid));
         const meta = [BL.perTitle(d.outlet), d.date, d.pages, name(d.author) && `par ${name(d.author)}`, cast.length && `avec ${cast.slice(0, 3).map(r => r.title || r.pname).join(', ')}${cast.length > 3 ? '…' : ''}`].filter(Boolean).join(' · ');
-        const owner = Number(it.person_id) !== Number(pid) ? `<small class="bl-cited">dans la fiche ${deNom(esc(it.owner || ''))}${it.my_roles?.length ? ` (${esc(it.my_roles.join(', '))})` : ''}</small>` : '';
+        const owner = Number(it.person_id) !== Number(pid) ? `<small class="bl-cited">${T('dans la fiche de {nom}', {nom: esc(it.owner || '')})}${it.my_roles?.length ? ` (${esc(it.my_roles.join(', '))})` : ''}</small>` : '';
         const player = m && BL.isAudio(m.f, m.type) ? ART.player(src, m.dur, m.title) : '';
         return `<div class="bl-mcard" role="button" tabindex="0" data-bl-item="${it.id}" data-bl-kind="press_item" data-pid="${Number(pid)}" data-bl-medium="${esc(med)}" title="Ouvrir le passage">
             <span class="bl-mt bl-m-${esc(med)}">${thumb}${small ? `<small>${esc(small)}</small>` : ''}</span>
@@ -104,7 +105,7 @@
         const range = ys.length ? (Math.min(...ys) === Math.max(...ys) ? ` · ${Math.min(...ys)}` : ` · ${Math.min(...ys)} – ${Math.max(...ys)}`) : '';
         const filt = counts.size > 1 ? `<div class="ui-filters bl-mfilt"><button type="button" class="is-active" data-bl-mf="">Tout ${all.length}</button>${MEDIA.filter(([k]) => counts.has(k)).map(([k, l]) => `<button type="button" data-bl-mf="${esc(k)}">${esc(l)} ${counts.get(k)}</button>`).join('')}</div>` : '';
         return `<div class="bl-bh"><small class="ar-g">${esc(U.plural(all.length, 'passage'))}${esc(range)}</small><span class="spacer"></span>${filt}</div>${strip(all)}
-            <div class="bl-mcards">${all.slice(0, MAX).map(it => card(it, pid)).join('')}</div>${all.length > MAX ? `<p class="ar-g">… et ${esc(U.plural(all.length - MAX, 'autre passage', 'autres passages'))} : « Tout voir ».</p>` : ''}`;
+            <div class="bl-mcards">${all.slice(0, MAX).map(it => card(it, pid)).join('')}</div>${all.length > MAX ? `<p class="ar-g">${T('… et {passages} : « Tout voir ».', {passages: esc(U.plural(all.length - MAX, 'autre passage', 'autres passages'))})}</p>` : ''}`;
     }
     BL.renderers.in_media = render;
     ext.personBlocks.in_media = BL.block({key: 'in_media', title: '📰 Dans les médias', render,

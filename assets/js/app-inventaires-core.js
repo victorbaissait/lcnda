@@ -33,7 +33,16 @@
         succession: [['enr', 'ckn'], ['not', 'ckn'], ['jp', 'ckn'], ['hyp', 'N']],
         census: [['rec', 'cd'], ['com', 'c']],
         military: [['mil', 'Nd'], ['com', 'c']],
+        /* les autres sujets de « L'ajouter pour » (heritage-regarde-la.js : MORE) : chaque sorte de papier de la liste en a au moins un */
+        children: [['ec', 'cd'], ['td', 'cd'], ['rec', 'cd'], ['com', 'c']], divorce: [['jus', 'Nd'], ['ec', 'cd']], guardian: [['jp', 'ckn'], ['not', 'ckn']], foundling: [['hop', 'cknd'], ['ec', 'cd'], ['com', 'c']], family: [['fam', 'cnd']],
+        land: [['cad', 'cd'], ['hyp', 'Nd'], ['not', 'ckn'], ['enr', 'ckn'], ['com', 'c']], sales: [['hyp', 'Nd'], ['not', 'ckn'], ['enr', 'ckn']], will: [['not', 'ckn'], ['enr', 'ckn']], national: [['bn', 'cd'], ['com', 'c']],
+        job: [['ent', 'cnd'], ['com', 'c']], school: [['eco', 'cnd'], ['com', 'c']], vote: [['ele', 'cd'], ['com', 'c']], passport: [['etr', 'cd'], ['com', 'c']], church: [['rel', 'cnd'], ['com', 'c']], hospital: [['hop', 'cknd'], ['com', 'c']],
+        war: [['gue', 'cd'], ['mil', 'Nd'], ['com', 'c']], trial: [['jus', 'Nd'], ['pri', 'Nd'], ['jp', 'ckn'], ['com', 'c']], town: [['com', 'c']],
     };
+    /** pour un sujet, les mots du titre qui le font monter */
+    const WISH = {divorce: /divorce|premiere instance|tribunal civil/, guardian: /tutelle|conseils? de famille|emancipation/, foundling: /enfants? (trouve|assiste|abandonne|naturel)|assistance/, land: /cadastr|matrice|compoix|terrier/, sales: /hypotheque|transcription|vente/, will: /testament/,
+        national: /biens nationaux|emigre/, job: /metier|corporation|ouvrier|apprenti|usine|manufacture|entreprise/, school: /ecole|college|lycee|instituteur|enseignement|universite/, vote: /elect/, passport: /passeport|etranger|naturalis|emigra|immigr/, church: /pretre|cure|clerge|religieu|confrerie|couvent|abbaye|prieure/,
+        hospital: /hopita|hospice|hotel dieu|malad/, war: /victime|dommage|prisonnier|pension|combattant|pupille/, trial: /assises|criminel|correctionnel|jugement|ecrou|prison/};
     /** des mots du titre qui font monter ou descendre une ligne, selon ce qu'on cherche */
     const WORDS = [
         [/microfilm|complement|supplement|reproduction|fonds iconograph|plans? et dessins/, -7, null], [/table|repertoire/, 2, ['ec', 'not', 'enr']], [/collection departementale|greffe/, 1.5, ['ec', 'td']],
@@ -41,7 +50,8 @@
         [/controle des actes|insinuation|centieme denier|succession|mutation|deces|bureau/, 4, ['enr']], [/timbre|contributions|cadastre/, -9, ['enr']], [/tutelle|conseil de famille|minute|acte/, 2, ['jp']], [/listes? nominative|denombrement|recensement/, 5, ['rec']], [/agricole|industriel|chevaux|voitures|logement/, -16, ['rec']],
     ];
     /** l'inventaire d'une seule série d'une commune (« 3 N - Eaux ») : gardé seulement si cette série peut contenir l'acte */
-    const SERIE_COM = {birth: ['E', 'GG'], marriage: ['E', 'GG'], death: ['E', 'GG'], parents: ['E', 'GG', 'F', 'CC'], census: ['F', 'CC'], socface: ['F', 'CC'], military: ['H', 'EE']};
+    const SERIE_COM = {birth: ['E', 'GG'], marriage: ['E', 'GG'], death: ['E', 'GG'], parents: ['E', 'GG', 'F', 'CC'], census: ['F', 'CC'], socface: ['F', 'CC'], military: ['H', 'EE'],
+        children: ['E', 'GG', 'F'], foundling: ['Q', 'GG'], land: ['G', 'CC'], national: ['N'], job: ['F', 'HH'], school: ['R', 'GG'], vote: ['K'], passport: ['I', 'FF'], church: ['P', 'GG'], hospital: ['Q', 'GG'], war: ['H', 'EE'], trial: ['I', 'FF'], town: 0};
     NEEDS.socface = NEEDS.census;
     const OPTS = {km: 20, max: 6, each: 2, order: null, off: [], w: false, strict: false, name: true, communes: true};
     const LIG = {'œ': 'oe', 'æ': 'ae', 'ß': 'ss'};
@@ -159,10 +169,11 @@
                 if (!c.c[i]) { score -= 2; why.push(['nocote', {}]); }
                 if (k === 'com' || k === 'not') {
                     const L = [...new Set(ranges(c.c[i]).map(r => subKey(r.p).replace(/^\d+ /, '')))].filter(Boolean);
-                    if (k === 'com' && L.length && L.every(x => /^([A-Z]|([A-J])\2)$/.test(x) && !SERIE_COM[need.kind]?.includes(x))) continue;
+                    if (k === 'com' && SERIE_COM[need.kind] !== 0 && L.length && L.every(x => /^([A-Z]|([A-J])\2)$/.test(x) && !SERIE_COM[need.kind]?.includes(x))) continue;
                     if (k === 'not' && L.length && L.every(x => x === 'J')) score -= 24; // des papiers privés, pas des minutes
                 }
                 const ft = fold(c.t[i]); let non = false; for (const [re, n, ks] of WORDS) if ((!ks || ks.includes(k)) && re.test(ft)) { score += n; non ||= n < -20; } if (non) continue;
+                if (WISH[need.kind]?.test(ft)) score += 6;
                 if (plan[rank.get(k)][2]) { why.push([plan[rank.get(k)][2], {}]); score -= 60; } // « si c'est un enfant trouvé », « s'il est mort à l'hôpital » : en dernier
                 per.get(k).push({...row(i), level, km, place: ins ? com.nom[ix.get(ins)] : '', why, score: score - rank.get(k) * 9});
             }

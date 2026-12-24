@@ -1,5 +1,38 @@
-/* LCNDA — 📚 Ranger ce qu'on a trouvé : la barre des trois parties (app-ranger-trouve.js) */
+/* LCNDA — 📚 Ranger ce qu'on a trouvé : la barre des quatre parties (app-ranger-trouve.js) */
 .rgx-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
 .rgx-tabs .button { flex: 0 1 auto; }
 .rgx-body { min-width: 0; }
 @media (max-width: 520px) { .rgx-tabs .button { flex: 1 1 100%; justify-content: flex-start; text-align: left; } }
+
+/* 🗂 Tout d'un coup (heritage-ranger-ensemble.js) */
+.rgx-plan { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -6px 0 18px; padding: 10px 12px; border: var(--line); background: var(--blue-soft); }
+.rgx-plan[hidden] { display: none; }
+.rgx-plan b { margin-right: 4px; }
+.rgx-plan .button { max-width: 100%; overflow-wrap: anywhere; }
+.rgx-ens { display: grid; gap: 20px; min-width: 0; }
+.rgx-depot { border: 2px dashed var(--ink); background: var(--white); padding: 20px; display: grid; gap: 12px; justify-items: start; }
+.rgx-depot.is-over { background: var(--blue-soft); border-style: solid; }
+.rgx-depot b { font-size: 17px; }
+.rgx-depot p { margin: 0; max-width: 72ch; }
+.rgx-lu:empty { display: none; }
+.rgx-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rgx-tri { display: grid; gap: 14px; min-width: 0; }
+.rgx-tri h2 { margin: 0; font-size: 20px; }
+.rgx-etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rgx-etape { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; border: var(--line); background: var(--white); padding: 14px 16px; }
+.rgx-etape.is-now { box-shadow: var(--shadow-small); background: var(--blue-soft); }
+.rgx-etape h3 { margin: 0 0 4px; font-size: 17px; overflow-wrap: anywhere; }
+.rgx-etape p { margin: 0; }
+.rgx-det { color: var(--muted); margin-bottom: 4px !important; overflow-wrap: anywhere; }
+.rgx-no { width: 44px; height: 44px; display: grid; place-items: center; border: var(--line); background: var(--white); font-weight: 800; font-size: 18px; }
+.rgx-etape.is-now .rgx-no { background: var(--blue); color: var(--on-blue, #fff); }
+.rgx-comment { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 76ch; }
+@media (max-width: 620px) { .rgx-etape { grid-template-columns: 44px minmax(0, 1fr); } .rgx-etape > .rgx-row { grid-column: 1 / -1; } .rgx-etape > .rgx-row .button { flex: 1 1 auto; } }
+
+.rgx-pour { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 0; padding: 10px 14px; border: var(--line); background: var(--white); font-weight: 700; }
+.rgx-pour > span { min-width: 0; overflow-wrap: anywhere; }
+.rgx-pour small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+
+/* la même chose, proposée dans la fenêtre d'import */
+.k-import-ens { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 14px 0 4px; padding: 10px 12px; border: 1px solid var(--line-color); background: var(--blue-soft); }
+.k-import-ens > span { flex: 1 1 240px; }

@@ -216,7 +216,7 @@
                 <ul class="idos-rules"><li>${esc(T('Les autres fichiers (Word, TIFF, fichiers cachés…) sont laissés de côté : tu verras lesquels et pourquoi avant d’importer.'))}</li>
                 <li>${esc(T('Un fichier en double (identique, même sous un autre nom) n’entre qu’une fois, et pas du tout s’il est déjà dans les médias.'))}</li>
                 <li>${esc(T('Les raccourcis (liens) vers d’autres dossiers ne sont pas suivis.'))}</li></ul>
-                <p><button type="button" class="button" data-idos-pick>${esc(T('📁 Choisir le dossier…'))}</button></p>`;
+                <p><button type="button" class="button" data-idos-pick>${esc(T('📁 Choisir le dossier…'))}</button></p>${G.LCNDA_EXT?.rangerTrouve?.porte ? `<p class="k-import-ens"><span>${esc(T('Un PDF, une page web ou un tableau parle de ces photos ? L’app peut tout relier.'))}</span>${G.LCNDA_EXT.rangerTrouve.porte('button small secondary')}</p>` : ''}`;
             $('[data-idos-pick]').addEventListener('click', async () => {
                 try { pick = await chooseFolder(); } catch (e) { body.insertAdjacentHTML('beforeend', UI.notice ? UI.notice('error', e.message) : `<p class="error-text">${esc(e.message)}</p>`); return; }
                 if (pick) analyze();

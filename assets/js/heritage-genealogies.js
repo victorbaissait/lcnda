@@ -89,7 +89,7 @@
         if (data.genealogies.length < 2) return;
         const cur = data.genealogies.find(g => g.active);
         const box = document.createElement('div'); box.className = 'install-card h-gen-install';
-        box.innerHTML = `<h3>🌳 Mes généalogies</h3><p class="muted">Tu es dans « ${esc(cur?.name || '')} », encore vide. Pour revenir à une autre :</p>
+        box.innerHTML = `<h3>🌳 Mes généalogies</h3><p class="muted">${i18n('Tu es dans « {nom} », encore vide. Pour revenir à une autre :', {nom: esc(cur?.name || '')})}</p>
             <div class="h-gen-install-list">${data.genealogies.filter(g => !g.active).map(g => `<button type="button" class="button secondary small" data-id="${esc(g.id)}">${esc(g.name)}</button>`).join('')}</div>`;
         box.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id); });
         screen.appendChild(box);

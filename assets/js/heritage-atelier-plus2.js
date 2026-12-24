@@ -69,7 +69,7 @@
     /** 🌐 le sens dans la langue de l'app (📜 Aide à la lecture) ; pas encore traduit : en français, et dit comme tel au navigateur */
     const sensDe = t => AL()?.sens?.(t) ?? t, sensHtml = t => { const s = sensDe(t); return `<span data-i18n-off${s === t ? ' lang="fr"' : ''}>${esc(s)}</span>`; };
     function tipMot(word, m) { return `<b><span aria-hidden="true">📖</span> <span data-i18n-off>${esc(word)}</span></b> : ${sensHtml(m.d)}<small>${esc(i18n('Source'))} : ${link(m.url, m.src)}</small>`; }
-    function tipLat(word, item) { const s = latinSource(); return `<b><span aria-hidden="true">🏛</span> <span data-i18n-off>${esc(word)}</span></b> = ${sensHtml(item.d)}${item.ex ? `<small data-i18n-off>${esc(item.ex)}</small>` : ''}${s ? `<small>${esc(i18n('Source'))} : ${link(s.url, s.label)}</small>` : ''}<button type="button" class="link-button" data-tx-abopen>${esc(i18n('Ouvrir dans 📖 Aide à la lecture'))}</button>`; }
+    function tipLat(word, item) { const s = latinSource(); return `<b><span aria-hidden="true">🏛</span> <span data-i18n-off>${esc(word)}</span></b> = ${sensHtml(item.d)}${item.ex ? `<small data-i18n-off>${esc(sensDe(item.ex))}</small>` : ''}${s ? `<small>${esc(i18n('Source'))} : ${link(s.url, s.label)}</small>` : ''}<button type="button" class="link-button" data-tx-abopen>${esc(i18n('Ouvrir dans 📖 Aide à la lecture'))}</button>`; }
     function hover(text, o = {}) {
         const X = D(); if (!X) return [];
         const glo = gloList(), out = [];

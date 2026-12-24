@@ -395,12 +395,13 @@
             d.head.appendChild(css);
             return '<!doctype html>' + d.documentElement.outerHTML;
         }
+        const missingPages = (n, over) => (over.length > 1 ? i18n('Le document n’a que {pages} : les pages {liste} n’existent pas.', {pages: plural(n, 'page'), liste: over.join(', ')}) : i18n('Le document n’a que {pages} : la page {page} n’existe pas.', {pages: plural(n, 'page'), page: String(over[0])}));
         /** « 1-3, 7 » sur 2 pages : la phrase qui dit ce qui ne va pas (ou '') */
         const pickProblem = () => {
             const n = nPages(); if (pg.mode !== 'pick' || n < 2) return '';
             const nums = String(pg.pick || '').match(/\d+/g)?.map(Number) || [], over = [...new Set(nums.filter(v => v > n))];
-            if (!UI.parsePages(pg.pick, n)) return over.length && UI.parsePages(pg.pick) ? `Le document n’a que ${plural(n, 'page')} : ${over.length > 1 ? `les pages ${over.join(', ')} n’existent pas` : `la page ${over[0]} n’existe pas`}.` : `Écris les pages à imprimer, par exemple « 1-3, 7 » (de 1 à ${n}).`;
-            return over.length ? `Le document n’a que ${plural(n, 'page')} : ${over.length > 1 ? `les pages ${over.join(', ')} n’existent pas` : `la page ${over[0]} n’existe pas`}.` : '';
+            if (!UI.parsePages(pg.pick, n)) return over.length && UI.parsePages(pg.pick) ? missingPages(n, over) : `Écris les pages à imprimer, par exemple « 1-3, 7 » (de 1 à ${n}).`;
+            return over.length ? missingPages(n, over) : '';
         };
         const checkPick = () => { const inp = $('[data-k-pick]'), m = pickProblem(); if (m && pg.pick.trim()) UI.fieldError?.(inp, m); else UI.clearFieldError?.(inp); return m; };
         const copiesProblem = v => (v > MAXCOPIES ? `${MAXCOPIES} exemplaires au plus.` : v < 1 ? 'Un exemplaire au moins.' : '');
@@ -618,7 +619,9 @@
     async function quickLook(files) {
         const f = files[0], ext = (f.name.split('.').pop() || '').toLowerCase(), size = files.reduce((a, x) => a + x.size, 0);
         const many = files.length > 1, base = {notices: [], extra: `<p class="k-import-meta">${esc(plural(files.length, 'fichier'))} · ${esc(human(size))}</p>`};
-        if (many) { const kinds = new Set(files.map(x => (x.type || '').split('/')[0])); const noun = kinds.size === 1 && kinds.has('image') ? 'image' : kinds.size === 1 && kinds.has('audio') ? 'son' : kinds.size === 1 && kinds.has('video') ? 'vidéo' : 'fichier'; return {...base, count: files.length, noun, feminine: ['image', 'vidéo'].includes(noun)}; }
+        if (many) { const kinds = new Set(files.map(x => (x.type || '').split('/')[0])); const noun = kinds.size === 1 && kinds.has('image') ? 'image' : kinds.size === 1 && kinds.has('audio') ? 'son' : kinds.size === 1 && kinds.has('video') ? 'vidéo' : 'fichier'; const R = window.LCNDA_EXT?.rangerTrouve;
+            if (R?.meles?.(files)) { base.extra += `<p class="k-import-ens"><span>${esc(i18n('Ils parlent de la même chose ? L’app peut les relier : chaque photo avec ce qu’on en dit.'))}</span><button type="button" class="button small secondary" data-k-ens>🗂 ${esc(i18n('Les ranger ensemble'))}</button></p>`; base.onShow = b => b.querySelector('[data-k-ens]')?.addEventListener('click', () => { b.closest('dialog')?.close(); R.open('ensemble', {files}); }); }
+            return {...base, count: files.length, noun, feminine: ['image', 'vidéo'].includes(noun)}; }
         if (/^(image|audio|video)\//.test(f.type)) { const noun = f.type.startsWith('image') ? 'image' : f.type.startsWith('audio') ? 'son' : 'vidéo'; return {...base, count: 1, noun, feminine: noun !== 'son'}; }
         if (f.size < 40e6 && /^(ged|gedcom|csv|tsv|txt|json|ris|bib|md|svg)$/.test(ext)) {
             let t = ''; try { t = await f.text(); } catch (_) {}
