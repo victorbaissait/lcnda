@@ -91,5 +91,5 @@
     const keyOn = () => { try { return JSON.parse(localStorage.getItem('genealogie-trouvailles') || '{}')?.cle === true; } catch (_) { return false; } };
     const more = f => (ext.personMoreItems = ext.personMoreItems || []).push(d => (Number(d?.person?.id) && d.person.kind !== 'animal' && !RO() ? f(Number(d.person.id)) : null));
     more(id => ({key: 'trouvailles', icon: '🧩', label: T('Ranger des trouvailles…'), run: () => open('trouvailles', {person: id})}));
-    more(id => (keyOn() ? {key: 'trouvailles-cle', icon: '🔎', label: T('Chercher avec l’IA…'), run: async () => { if (await ensure('trouvailles')) ext.trouvailles?.search?.(id); }} : null));
+    more(id => (keyOn() ? {key: 'trouvailles-cle', icon: '🔍', label: T('Chercher avec l’IA…'), run: async () => { if (await ensure('trouvailles')) ext.trouvailles?.search?.(id); }} : null));
 })();

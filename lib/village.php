@@ -256,7 +256,7 @@ function wiki_get_json(string $url, string $site = 'Wikipédia'): array
     if (!function_exists('curl_init')) { throw new RuntimeException('Téléchargement impossible : PHP n’a pas l’extension curl.'); }
     $ch = curl_init($url);
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 4, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 25,
-        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'LCNDA/0.4 (logiciel de genealogie ; https://github.com/victorbaissait/lcnda)', CURLOPT_HTTPHEADER => ['Accept: application/json']] + lcnda_curl_tls());
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'LCNDA-genealogie/1.0 (logiciel de genealogie installe chez soi)', CURLOPT_HTTPHEADER => ['Accept: application/json']] + lcnda_curl_tls());
     $body = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $err = curl_error($ch);

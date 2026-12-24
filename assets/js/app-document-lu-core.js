@@ -52,19 +52,21 @@
         return out;
     }
     const HEAD = /^(question|date|dates|annee|année|quand|evenement|événement|evenements|événements|source|sources|preuve|preuves|degre|degré|certitude|cote|cotes|intitule|intitulé|nom|noms|prenom|prénom|acte|document|graphie|forme|qui|lieu|action|demarche|démarche|priorite|priorité|age|âge|ce qu|ce que|affirmation|la version|c.est|resultat|résultat|temps|cout|coût|fait|reponse|réponse|photo|image|page|conclusion|nature|objet|type|metier|métier|domicile|personne|role|rôle|champ|valeur|info|information)/i;
+    /** une case d'en-tête ne dit pas ça : un numéro, « P12 », une date avec son jour, un texte entre guillemets */
+    const LIGNE = /^\s*(?:\d{1,3}[.)]?|\p{Lu}{1,3}\d{1,3}[a-z]?|[?—–-])\s*$|^\s*[«“"]|(?:^|\D)\d{1,2}(?:er)?\s+\p{L}{3,}\.?\s+1[4-9]\d\d(?!\d)|^\s*(?:vers\s+|avant\s+|après\s+)?1[4-9]\d\d\s*$/iu;
     function tableAt(L, i, p, B, prev) {
         const l = L[i]; let cols = null, head = null, start = i, by = null;
         if (l.segs.length >= 2 && !/^[•–-]$/.test(l.segs[0].text.trim())) { cols = l.segs.map(s => s.x0); head = l; }
         else if (prev && l.h < B * 1.16 && Math.abs(l.h - prev.h) < 1.4 && L[i + 1] && [l, L[i + 1], L[i + 2]].some(x => x && x.segs.length >= 2)) { cols = prev.cols; by = prev; }
         if (!cols) return null;
         // des points de conduite (table des matières) : ce n'est pas un tableau
-        if (/(\. ?){6,}|…{3,}/.test(l.text)) return null;
+        if (POINTS.test(l.text)) return null;
         if (!by && prev && prev.cols.length === cols.length && !l.segs.every(s => HEAD.test(s.text.trim())) && cols.every((c, k) => Math.abs(c - prev.cols[k]) < 14)) by = prev;
         const nx = c => { const k = cols.findIndex(z => z > c + 1); return k < 0 ? p.w : cols[k]; }, colOf = s => { let k = 0; for (let j = 0; j < cols.length; j++) if (cols[j] <= s.x0 + 7) k = j; return k; };
         const rows = []; let j = i, last = null, pitch = [];
         const lines = [];
         for (; j < L.length; j++) {
-            const x = L[j]; if (/(\. ?){6,}/.test(x.text)) break;
+            let x = L[j]; if (POINTS.test(x.text)) break; if (j > start || by) x = serrees(x, cols, colOf);
             // une colonne de plus, qui commence plus loin que l'en-tête ne le disait (en-tête vide au début) : à gauche seulement
             if (x.segs.some(s => s.x0 < cols[0] - 7)) { if (lines.length <= 1 && x.segs.length >= 2 && x.segs[0].x1 < cols[0]) { cols = [x.segs[0].x0, ...cols]; } else break; }
             const ok = x.segs.every(s => s.x1 <= nx(cols[colOf(s)]) + 5); if (!ok) break;
@@ -79,12 +81,23 @@
         let row = null; const put = (r, x) => x.segs.forEach(s => (r[colOf(s)] ??= []).push(s));
         lines.forEach((x, k) => { const g = k ? x.y - lines[k - 1].y : 99, first = x.segs.some(s => colOf(s) === 0); if (!row || (rowGap ? g > small * 1.24 : first || x.segs.length === cols.length)) rows.push(row = []); put(row, x); });
         // les en-têtes : la première ligne du tableau (sauf suite de la page d'avant)
-        let headTxt = by ? by.head : null; if (!by) { const h = rows.shift(); headTxt = cols.map((_, k) => (h[k] || []).map(s => s.text).join(' ').trim()); }
+        let headTxt = by ? by.head : null, tete = null; if (!by) { tete = rows.shift(); headTxt = cols.map((_, k) => (tete[k] || []).map(s => s.text).join(' ').trim()); }
         else if (rows.length && by.head.length === cols.length) { let acc = cols.map(() => []); for (let n = 0; n < Math.min(4, rows.length); n++) { rows[n].forEach((c, k) => c && acc[k].push(...c)); if (cols.every((_, k) => fold(acc[k].map(s => s.text).join(' ')) === fold(by.head[k]))) { rows.splice(0, n + 1); break; } } }
         if (!by && rows.length < 1) return null;
         if (!by && !headTxt.some(h => HEAD.test(h)) && rows.length < 2) return null;
+        if (tete && !headTxt.some(h => HEAD.test(h)) && headTxt.some(h => LIGNE.test(h))) { rows.unshift(tete); headTxt = cols.map(() => ''); } // pas d'en-tête : la première ligne est une ligne comme les autres
         const out = rows.map(r => { const cells = cols.map((_, k) => join((r[k] || []), p.n)); return {t: 'tr', page: p.n, head: headTxt, cells, text: cells.map(c => c.text).join(' · ')}; }).filter(r => r.text.replace(/[ ·]/g, ''));
         return {rows: out, next: j, cols, head: headTxt, h: lines[0].h};
+    }
+    /** deux cases serrées, lues d'un seul tenant (« Pierre Durand » remplit sa colonne) : on recoupe là où une colonne commence, si le blanc y est plus large qu'entre deux mots */
+    function serrees(l, cols, colOf) {
+        const nx = s => cols[colOf(s) + 1] ?? Infinity; if (l.segs.every(s => s.x1 <= nx(s) + 5)) return l; const out = [];
+        for (const s of l.segs) {
+            const P = s.parts, vide = i => P[i].x - P[i - 1].x - P[i - 1].w, coupe = P.map((q, i) => i > 0 && vide(i) > s.h * .38 && cols.some(c => Math.abs(c - q.x) < 2)), mots = P.map((_, i) => (i && !coupe[i] ? vide(i) : 0)), large = Math.max(0, ...mots);
+            if (s.x1 <= nx(s) + 5 || !coupe.some((c, i) => c && vide(i) > large * 1.3)) { out.push(s); continue; }
+            let a = 0; for (let i = 1; i <= P.length; i++) if (i === P.length || coupe[i]) { const p = P.slice(a, i), o = p[0].o, f = p[p.length - 1]; out.push({...s, text: s.text.slice(o, i < P.length ? P[i].o : undefined).trimEnd(), parts: p.map(q => ({...q, o: q.o - o})), x0: p[0].x, x1: f.x + f.w}); a = i; }
+        }
+        return out.length > l.segs.length && out.every(s => s.x1 <= nx(s) + 5) && new Set(out.map(colOf)).size === out.length ? {...l, segs: out, text: out.map(s => s.text).join('   ')} : l;
     }
     /** des morceaux de ligne → un texte, et la place de chaque caractère */
     function join(segs, page) {
@@ -98,7 +111,7 @@
     function textAt(L, i, p, B, left, blocks) {
         const l = L[i], txt = l.text.trim();
         const push = (t, segs, x = {}) => { const j = join(segs, p.n); if (j.text.trim()) blocks.push({t, page: p.n, ...j, x0: segs[0].x0, h: segs[0].h, f: segs[0].f, y: segs[0].y, y1: segs[segs.length - 1].y, ...x}); };
-        if (/(\. ?){6,}/.test(txt)) { push('som', l.segs); return i + 1; }
+        if (POINTS.test(txt)) { push('som', l.segs); return i + 1; }
         const big = l.h > B * 1.16;
         if (big) { const segs = [...l.segs]; let j = i + 1; while (j < L.length && Math.abs(L[j].h - l.h) < .6 && L[j].y - L[j - 1].y < l.h * 1.6) segs.push(...L[j++].segs); push('h', segs); return j; }
         const bullet = /^([•◦▪■☐☑✓–—-]|\d{1,2}[.)])\s+/.exec(txt) || (/^[•◦▪■☐☑–-]$/.test(l.segs[0].text.trim()) ? ['•'] : null);
@@ -108,7 +121,7 @@
             if (/^([•◦▪■☐☑✓–—]|\d{1,2}[.)])\s+/.test(t) && (bullet || n.x0 > x0 + 3 || /[.:;!?»…]$/.test(L[j - 1].text.trim()))) break;
             if (n.segs.length > 1 && !bullet) break;
             if (bullet ? n.x0 < x0 + 2 : Math.abs(n.x0 - x0) > 5) break;
-            if (/(\. ?){6,}/.test(t)) break;
+            if (POINTS.test(t)) break;
             // la ligne d'avant finit loin du bord droit et finit une phrase : un nouveau paragraphe
             if (!bullet && n.f !== L[j - 1].f && L[j - 1].x1 < p.w * .62 && /[.:!?»]$/.test(L[j - 1].text.trim())) break;
             segs.push(...n.segs); j++;
@@ -174,8 +187,22 @@
             const M = mo ? MOIS[fold(mo).replace(/ /g, '')] || MOIS[fold(mo).slice(0, 4)] || MOIS[fold(mo).slice(0, 3)] : 0; if (d && +d > 31) d = undefined;
             const lead = raw.length - raw.trimStart().length; out.push({i: i + lead, j: i + raw.trimEnd().length, raw: raw.trim(), y: +y, m: M || 0, d: d && M ? +d : 0, d2: d2 && M ? +d2 : 0, pre: pre ? fold(pre) : '', iso: `${y}${M ? '-' + pad(M) : ''}${d && M ? '-' + pad(d) : ''}`});
         }
-        return out;
+        return plages(String(t), out);
     }
+    /** « entre 1809 et 1811 », « de la fin de 1805 au printemps de 1806 », « 1805-1806 » : une seule date, gardée entière comme elle est écrite */
+    function plages(t, L) {
+        for (let k = 0; k + 1 < L.length; k++) {
+            const a = L[k], b = L[k + 1], mid = t.slice(a.j, b.i), av = t.slice(Math.max(0, a.i - 24), a.i); if (b.y < a.y) continue; let from = -1;
+            if (/^\s?[-–]\s?$/.test(mid) && b.y - a.y < 60) from = a.i;
+            else { const E = /^\s+et\s+(?:le |la |l[’'])?$/i.test(mid) && /(?<!\p{L})entre\s+(?:le |la |l[’']|les années )?$/iu.exec(av), R = !E && /^\s+(?:à|au|aux|jusqu[’'](?:en|à|au))\s+(?:la |l[’'])?$/i.test(mid) && /(?<!\p{L})(?:depuis|des années|dès|du|de)\s+(?:la |le |l[’'])?$/iu.exec(av), z = E || R; if (z) from = a.i - av.length + z.index; }
+            if (from < 0) continue; L.splice(k, 2, {i: from, j: b.j, raw: t.slice(from, b.j), y: a.y, m: a.m && b.m ? a.m : 0, d: 0, d2: 0, pre: a.pre, y2: b.y, iso: a.iso + '/' + b.iso});
+        }
+        // « entre le 30 janvier et le 11 août 1779 » : l'année n'est écrite qu'une fois
+        for (const b of L) { if (!b.d || b.y2) continue; const z = new RegExp(`(?<!\\p{L})(?:entre|du)\\s+(?:le\\s+)?\\d{1,2}(?:er|ᵉʳ)?\\s+(?:${M_RE})\\s+(?:et|au)\\s+(?:le\\s+)?$`, 'iu').exec(t.slice(0, b.i)); if (z) Object.assign(b, {i: z.index, raw: t.slice(z.index, b.j), d: 0, d2: 0, y2: b.y, iso: b.iso + '/1'}); }
+        return L;
+    }
+    /** points de conduite d'un sommaire (« Le dépôt . .. .. .. 72 ») : ni un tableau, ni une phrase */
+    const POINTS = /(?:\.\s{0,4}){6,}|(?:…\s?){3,}/;
     const PRENOMS = new Set('abel achille adam adele adelaide adolphe adrien agathe agnes albert alexandre alexis alfred alice alphonse amelie ambroise anastasie andre angele angelique anne annette antoine antoinette apolline armand arthur auguste augustin augustine aurelie barbe barthelemy baptiste basile bastien baptistine benoit bernard berthe bertrand blaise brigitte camille caroline casimir catherine cecile celestin celestine cesar charles charlotte christian christine christophe claire claude claudine clement clementine constance constant cyprien damien daniel david denis denise desire didier dominique edmond edouard eleonore elie elisabeth elise eloi emile emilie emma emmanuel ernest etienne eugene eugenie eulalie euphrasie eustache felicite felix ferdinand fernand firmin flavie florent florentin florentine francois francoise frederic gabriel gabrielle genevieve georges gerard germain germaine gertrude gervais gilbert gilles guillaume gustave guy helene henri henriette hilaire hippolyte honore honorine hubert hugues ignace irene isaac isabelle isidore jacob jacqueline jacques jan jean jeanne jerome joachim johann joseph josephe josephine jozef jules julie julien julienne juliette justin justine laurent laure lazare leon leonard leonie leopold louis louise luc lucie lucien madeleine magdeleine marc marcel marcelin margot marguerite marianne marie marthe martin martine mathieu mathilde mathurin mathurine maurice maximilien medard melanie michel mireille modeste nathalie nicolas nicole noel octave odile olivier pascal paul paule pauline perrine philibert philippe philomene pierre pierrette prosper raymond regine rene renee robert roch rodolphe romain rosalie rose sabine sebastien silvain simon simone sophie stanislas suzanne sylvain sylvie theodore therese thomas toussaint urbain ursule valentin valentine valerie veronique victoire victor vincent vital vivien xavier yves zoe franz friedrich georg heinrich josef karl wenzel adalbert albertine alix alphonsine anselme archange aristide arsene athanase athenais aubin aurore balthazar benjamin benigne bonaventure bruno calixte catin colette corentin crepin delphine denyse edme edmee emerence ernestine esther fabien faustine fiacre fidele flore fortune gaston gregoire hortense jacob jacquette jeannette joanny josse jude juste landry leger leocadie leontine liboire lievin lise loup lubin madelon magloire marcelle marin marion martial matthieu melchior nazaire nestor octavie onesime oscar pantaleon parfait perpetue petronille placide quentin radegonde raphael remi remy reine sidonie sixte solange stephane suzon symphorien tiburce ulysse valery venant vivant wilhelm'.split(' '));
     /** les noms de personnes : [{i, j, raw, prenom, nom}] ; un prénom connu suivi d'un nom à majuscule (ou un nom seul au même prénom) */
     function names(t) {
@@ -201,9 +228,9 @@
     /* ═════════ 3. ce qu'une phrase raconte ═════════ */
     const W = s => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'iu');
     const TYPES = [
-        ['mort', '⚰️', 'Décès', W('mort|morte|décès|deces|décédée?s?|meurt|mourut|inhum\\p{L}+|sépulture|enterrée?'), 'DEAT'],
-        ['mariage', '💍', 'Mariage', W('mariages?|mariée?s?|épouse|épousa|se marient?|noces|remari\\p{L}*'), 'MARR'],
-        ['naissance', '👶', 'Naissance', W('naissances?|naît|naissent|née?s?|baptêmes?|baptisée?s?|bapteme'), 'BIRT'],
+        ['mort', '⚰️', 'Décès', W('mort|morte|décès|deces|décédée?s?|décède(?:nt)?|décéda|meurt|meurent|mourut|moururent|inhum\\p{L}+|sépulture|enterrée?'), 'DEAT'],
+        ['mariage', '💍', 'Mariage', W('mariages?|mariée?s?|épouse(?:nt)?|épousa|épousèrent|se mari(?:e|ent|a|èrent)|noces|remari\\p{L}*'), 'MARR'],
+        ['naissance', '👶', 'Naissance', W('naissances?|naît|nait|naissent|naquit|naquirent|née?s?|baptêmes?|baptisée?s?|bapteme'), 'BIRT'],
         ['recensement', '🏠', 'Recensement', W('recensements?|dénombrement|liste nominative'), 'CENS'],
         ['notoriete', '📜', 'Acte de notoriété', /\bnotoriété\b/i, 'EVEN'],
         ['succession', '⚖️', 'Succession', W('succession|testament|indigence|inventaire après|mutation|néant'), 'PROB'],
@@ -213,10 +240,63 @@
         ['temoin', '✍️', 'Témoin', W('témoins?|témoigne\\p{L}*|parrain|marraine|déclarant|déclare'), 'EVEN'],
     ];
     const typeOf = t => { let best = null, at = 1e9; for (const T of TYPES) { const m = T[3].exec(t); if (m && (m.index < at - (T[0] === 'mort' || T[0] === 'mariage' || T[0] === 'naissance' ? 14 : 0))) { best = T; at = m.index; } } return best; };
+    const VERBE = /(?<!\p{L})(?:déclar\p{L}+|dit|disent|donn\p{L}+|écri\p{L}+|signe\p{L}*|a|ont|est|sont|était|étaient|avait|avaient|montre\p{L}*|trouve\p{L}*|lit|permet\p{L}*|cite\p{L}*)(?!\p{L})/iu;
+    const VIE = /^(mort|mariage|naissance)$/, PLUSIEURS = /^(mariages|noces|naissances|baptêmes|sépultures)$/i;
+    /**
+     * l'événement d'une phrase et SA date : la plus proche, dans le même morceau de phrase, sans rien d'autre entre les deux. « ne s'est pas marié », « les baptêmes de
+     * 1783 à 1840 », « la mort de l'un, les mariages des autres » : rien de sûr → {T: null, flou: true}, c'est à la personne qui lit de choisir
+     */
+    function couple(s, D) {
+        const T0 = typeOf(s); if (!T0) return null; const vie = VIE.test(T0[0]), H = [];
+        for (const T of vie ? TYPES.filter(z => VIE.test(z[0])) : [T0]) for (const m of s.matchAll(new RegExp(T[3].source, T[3].flags.includes('u') ? 'giu' : 'gi'))) H.push({T, i: m.index, j: m.index + m[0].length, w: m[0]});
+        const coupe = z => /[;:.!?•]/.test(z.replace(/\(P?\d+\)/g, '')) || /«/.test(z) && /(?<!\p{L})et(?!\p{L})/iu.test(z) || (z.match(/«/g) || []).length !== (z.match(/»/g) || []).length || /[()]/.test(z.replace(/\([^()]*\)/g, '').replace(/\(\s*$/, ''));
+        let best = null;
+        for (const h of H) {
+            const av = s.slice(0, h.i); if (vie && (PLUSIEURS.test(h.w) || /(?<!\p{L})(?:les|des|aux|ces|leurs|ses|\d+)\s+$/iu.test(av) && /^(décès|deces|mariages?|morts?|née?s)$/i.test(h.w) || /(?<!\p{L})(?:ne |n[’'])[^,;:.]{0,40}$/iu.test(av) || /(?<!\p{L})(?:lieux?|tables?|registres?|index|recherche|preuve)\s+(?:de |d[’']|des |du )$/iu.test(av))) continue;
+            for (const d of D) {
+                const ap = d.i >= h.j, mid = ap ? s.slice(h.j, d.i) : s.slice(d.j, h.i); if (d.i < h.j && d.j > h.i || coupe(mid) || VERBE.test(mid) || H.some(z => z !== h && z.T !== h.T && z.i >= Math.min(h.j, d.j) && z.j <= Math.max(h.i, d.i))) continue;
+                if (ap ? mid.length > 75 : mid.length > (/^\W*(?:(?:le|la|en|vers|au|à|dès|dans|depuis)\s+)*$/i.test(s.slice(0, d.i)) ? 34 : 14) || /,/.test(mid) && !/^\W*(?:(?:le|la|en|vers|au|à|dès|dans|depuis)\s+)*$/i.test(s.slice(0, d.i))) continue;
+                const n = mid.length + (ap ? 0 : 8) - (h.i < 4 ? 60 : 0); if (!best || n < best.n) best = {T: h.T, d, n, h};
+            }
+        }
+        if (best) return {T: best.T, d: best.d, h: best.h, flou: false}; return vie ? {T: null, d: D[0], flou: true} : {T: T0, d: D[0], flou: false};
+    }
     const DEGRES = [['etabli', /^(établi|etabli|prouvé|prouve|certain|sûr|sur|attesté|confirmé)\b/i], ['probable', /^(probable|très probable|vraisemblable)\b/i], ['hypothese', /^(hypothèse|hypothese|possible|supposé|à confirmer|incertain)\b/i], ['inconnu', /^(inconnu|inconnue|non trouvé|pas trouvé|absent|\?)/i]];
     const degre = t => DEGRES.find(d => d[1].test(String(t || '').trim()))?.[0] || '';
     /** les mots de prudence du document : ils restent collés à l'info */
     const PRUDENCE = /\b(vers|environ|peut-être|sans doute|probablement|semble|il se peut|je crois|à confirmer|à vérifier|autant qu.on sache|d.après|selon|supposé\w*|si l.hypothèse|\[\?\])/i;
+
+    /* ═════════ de qui parle une info ; « né », « mort » d'une personne citée ═════════ */
+    /** le même nom, dans un ordre ou dans l'autre, en entier ou en partie (deux mots au moins) */
+    const memeNom = (a, b) => { a = fold(a); b = fold(b); return !!a && !!b && (a === b || a.split(' ').every(z => b.split(' ').includes(z)) && a.split(' ').length > 1 || b.split(' ').every(z => a.split(' ').includes(z)) && b.split(' ').length > 1); };
+    const LIEN = '(?:(?:beaux?|belles?|demi|petite?s?|arrière|grande?s?)[- ])*(?:mère|père|fils|filles?|frères?|s(?:œ|oe)urs?|enfants?|femme|épouse|mari|époux|oncle|tante|neveux?|nièces?|cousine?s?|parents|parrain|marraine|gendre|bru|jumeaux|jumelles?)', DELUI = `(?:sa|son|ses|leurs?)\\s+(?:\\p{L}+\\s+){0,2}?${LIEN}(?!\\p{L})`;
+    const PAR1 = new RegExp(`(?<!\\p{L})(?:morts?|décès|naissances?|baptêmes?|mariages?|noces|inhumations?|sépultures?|enterrements?|obsèques)\\s+(?:de\\s+|d[’'])(?:[\\p{L}’']+\\s+(?:de\\s+|d[’']))?${DELUI}`, 'iu');
+    const PAR2 = new RegExp(`(?<!\\p{L})(${DELUI})(?:\\s*,?\\s*[\\p{L}’'-]+){0,3}?\\s*,?\\s+(?:naît|nait|naissent|naquit|naquirent|(?:est|sont|serait|était)\\s+(?:née?s?|morte?s?|décédée?s?|mariée?s?|baptisée?s?|inhumée?s?)|meurt|meurent|mourut|moururent|décède(?:nt)?|décéda|épouse(?:nt)?|épousa|se\\s+mari(?:e|ent|a|èrent)|s[’']est\\s+mariée?|se\\s+sont\\s+mariée?s)(?!\\p{L})`, 'iu');
+    /** « la mort de sa belle-mère », « sa fille Rose épouse… » : l'événement est celui d'un parent → {nom : écrit juste après, ou ''} ; sinon null */
+    function parente(t) {
+        t = String(t || ''); const a = PAR1.exec(t), b = a ? null : PAR2.exec(t); if (!a && !b) return null; const j = a ? a.index + a[0].length : b.index + b[1].length, n = names(t).find(n => n.i >= j && /^[\s,]{1,2}$/.test(t.slice(j, n.i))); return {nom: n ? n.raw : ''};
+    }
+    /** « jean Durand », dans un document sur Étienne Mazaud : un prénom est écrit, et ce n'est pas le sien */
+    const autrePrenom = (n, qui) => { const w = fold(n).split(' ').filter(Boolean), moi = fold(qui).split(' '), p = w.filter(z => PRENOMS.has(z)); return w.length > 1 && p.length > 0 && !p.some(z => moi.includes(z)); };
+    /** de qui parle une info : {lead: true} la personne du document · {nom} quelqu'un d'autre · {nom: ''} la phrase ne le dit pas, c'est à toi de choisir */
+    function quiDe(x, qui) {
+        const Q = x.F.filter(F => F.k === 'qui').map(F => F.v), vie = VIE.test(x.ty || '') || !!x.flou, il = /^(ils?|elles?|on)(?!\p{L})/iu.test(x.titre || '');
+        if (x.s === 'nom') return qui && autrePrenom(x.titre, qui) ? {nom: x.titre} : {lead: true}; if (/^(date|fait|acte|libre)$/.test(x.s)) { const p = parente(x.titre); if (p) return p; }
+        if (/^(fait|corr)$/.test(x.s)) return {lead: true}; if (x.s === 'fam') return {nom: Q[0] || ''}; if (qui && (Q.some(q => memeNom(q, qui)) || fold(x.titre).includes(fold(qui)))) return {lead: true};
+        if (x.phrase && vie && (x.flou || il || !Q.length)) return {nom: ''}; // « Il serait né entre 1785 et 1788. » : peut-être un autre
+        if (!Q.length) return qui ? {lead: true} : {nom: ''}; return !qui || vie && !il ? {nom: Q[0]} : {lead: true};
+    }
+    const RIEN = /^(?:[\s?—–\-./…*]*|(?:date\s+|lieu\s+)?(?:inconnue?s?|incertaine?s?|non\s+(?:trouvé|connu|renseigné|indiqué|précisé|retrouvé|su|donné|dit)e?s?|pas\s+(?:trouvé|connu|retrouvé|su|dit)e?s?|(?:on|je)\s+ne\s+sai[ts]\s+pas|n\.?\s?c\.?|néant|aucune?|sans\s+date|à\s+(?:chercher|trouver|vérifier))[\s.?!]*)$/iu;
+    const REPUB = /(?:(?<!\d)\d{1,2}(?:er)?\s+)?(?:vendémiaire|brumaire|frimaire|niv[ôo]se|pluvi[ôo]se|vent[ôo]se|germinal|floréal|prairial|messidor|thermidor|fructidor)\s+an\s+(?:[IVX]+|\d{1,2})(?!\p{L})/iu, CHIFFRES = /(?<!\d)\d{1,2}[/.-]\d{1,2}[/.-]\d{4}(?!\d)/;
+    const NOMLIEU = "\\p{Lu}[\\p{L}’'-]*(?:[ -](?:(?:sur|sous|en|lès|les|le|la|de|du|des)[ -]|d[’']|l[’'])*\\p{Lu}[\\p{L}’'-]*)*", ESTLIEU = new RegExp(`^${NOMLIEU}(?:\\s*\\(\\s*${NOMLIEU}\\s*\\)|\\s*,\\s*${NOMLIEU})?$`, 'u');
+    /** « Né », « Mort » d'une personne citée : « Valombre, 8 décembre 1843 » → {date, place} ; ce qu'on ne sait pas découper reste entier dans text ; « Inconnu », « ? », « vivant en 1840 » → {} */
+    function vie(t) {
+        t = String(t || '').trim(); if (RIEN.test(t) || /(?<!\p{L})(?:vivante?|en vie|vit encore)(?!\p{L})/iu.test(t)) return {}; const net = s => s.replace(/^[\s,;:.(–—-]+|[\s,;:(–—-]+$/g, '').trim();
+        const D = dates(t), z = CHIFFRES.exec(t) || REPUB.exec(t); let i = -1, j = -1;
+        if (z) { i = z.index; j = i + z[0].length; } else if (D.length) { i = D[0].i; j = D[0].j; if (D.length > 1) { if (/^\s*(?:ou|\/)\s*(?:en\s+|le\s+|vers\s+)?$/i.test(t.slice(j, D[1].i)) && D.length === 2) j = D[1].j; else return {date: D[0].raw, text: t}; } }
+        const av = net((i < 0 ? t : t.slice(0, i)).replace(/(?:^|[\s,(])(?:le|en|l[’']an)\s*$/iu, '')), ap = i < 0 ? '' : net(t.slice(j)), R = [av, ap].map(s => net(s.replace(/^(?:née?|naît|morte?|décédée?|meurt)(?!\p{L})/iu, '')).replace(/^(?:à|au|aux|en)\s+(?=\p{Lu})/iu, '').replace(/\)$/, z => (s.includes('(') && !/^\(/.test(s) ? z : ''))).filter(Boolean);
+        const o = i < 0 ? {} : {date: t.slice(i, j).trim()}; if (!R.length) return i < 0 ? {} : o; if (R.length === 1 && R[0].length <= 60 && ESTLIEU.test(R[0])) return {...o, place: R[0]}; return {...o, text: t};
+    }
 
     /* ═════════ 4. le tri : ce que le document propose ═════════ */
     const LAB = {fait: ['👤', 'Ce qu’il dit de la personne'], gens: ['👥', 'Les gens cités'], fam: ['👪', 'Tes noms de famille'], date: ['📅', 'Dates et événements'], acte: ['📜', 'Actes cités, avec leur cote'], nom: ['✍️', 'Façons d’écrire le nom'], piste: ['🧭', 'À faire, à chercher'], question: ['❓', 'Ce qu’il ne sait pas'], vide: ['🚫', 'Cherché, pas trouvé'], corr: ['🩹', 'Erreurs corrigées'], lettre: ['✉️', 'Lettres prêtes'], livre: ['📚', 'Livres et sites cités'], releve: ['🗂', 'Grandes listes']};
@@ -281,9 +361,9 @@
             const re = /[^.!?…]+(?:[.!?…]+(?=\s|$|[»”])|$)(?:\s?[»”])?/g; let m; const S = []; let from = 0; const txt = b.text;
             for (const cut of [...txt.matchAll(/[.!?…](?:\s?»)?\s+(?=[A-ZÀ-ÖØ-Þ«•])/g)].map(z => z.index + z[0].length)) { if (/\b(M|Mme|St|Ste|janv|févr|avr|juil|sept|oct|nov|déc|im|p|vol|t|n°|env|dr|g|cf|art)\.\s+$/i.test(txt.slice(from, cut))) continue; S.push([from, cut]); from = cut; } S.push([from, txt.length]);
             for (const [i, j] of S) {
-                const s = txt.slice(i, j).trimEnd(), D = dates(s); if (!D.length || s.length < 14) continue; const lieu = o.lieu && b.t !== 'q' && D.find(d => d.m), ty = typeOf(s) || (lieu && ['lieu', '🏘']); if (!ty) continue; const d = ty[0] === 'lieu' ? lieu : D[0], old = d.d ? byKey.get(key(ty[0], d)) : null, place = at(b, i, i + s.length);
+                const s = txt.slice(i, j).trimEnd(), D = dates(s); if (!D.length || s.length < 14) continue; const lieu = o.lieu && b.t !== 'q' && D.find(d => d.m), cp = couple(s, D), ty = cp ? cp.T || ['', '📅'] : lieu && ['lieu', '🏘']; if (!ty) continue; const d = ty[0] === 'lieu' ? lieu : cp.d, old = d.d && ty[0] ? byKey.get(key(ty[0], d)) : null, place = at(b, i, i + s.length);
                 if (old) { if (old.ou.length < 12) old.ou.push(place); continue; } if (b.t === 'q' || b.t === 'cap' || o.phrases === false) continue; if (b.act !== undefined && !o.tout) continue;
-                const N = names(s), F = [f('phrase', 'La phrase', b, i, i + s.length, -1), f('date', 'Date', b, i + d.i, i + d.j, -1), ...N.slice(0, 2).map(n => f('qui', 'Qui', b, i + n.i, i + n.j, -1))], x = add({s: 'date', ico: ty[1], ty: ty[0], titre: s, F, ou: [place], refs: ref(s), phrase: 1, doute: PRUDENCE.exec(s)?.[0] || ''}); if (d.d) byKey.set(key(ty[0], d), x);
+                const pr = n => cp?.h ? Math.min(Math.abs(n.j - cp.h.i), Math.abs(n.i - cp.h.j)) : 0, N = names(s).map((n, k) => [n, pr(n), k]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(z => z[0]), F = [f('phrase', 'La phrase', b, i, i + s.length, -1), f('date', 'Date', b, i + d.i, i + d.j, -1), ...N.slice(0, 2).map(n => f('qui', 'Qui', b, i + n.i, i + n.j, -1))], x = add({s: 'date', ico: ty[1], ty: ty[0], titre: s, F, ou: [place], refs: ref(s), phrase: 1, flou: cp?.flou ? 1 : 0, doute: PRUDENCE.exec(s)?.[0] || ''}); if (d.d && ty[0]) byKey.set(key(ty[0], d), x);
             }
         }
         /* ── les gens que le document nomme (prénom et nom), sauf la personne du document et les auteurs des livres ── */
@@ -358,5 +438,5 @@
         for (const b of B) { const a = m.get(id(b)); if (!a) { out.neuves.push(b); continue; } seen.add(a); out.paires.push([a, b]); if (val(a) === val(b)) out.pareilles++; else { const d = b.F.map(F => [F, a.F.find(G => G.k === F.k && G.nom === F.nom)]).filter(([F, G]) => fold(F.v) !== fold(G?.v)); out.changees.push({a, b, d, deg: a.deg !== b.deg}); } }
         out.retirees = A.filter(x => !seen.has(x)); return out;
     }
-    return {LAB, TYPES, fold, fromPdf, fromNodes, nodesOfText, nodesOfDoc, search, keys, phrase, cleNom, dates, names, refs, cote, typeOf, degre, extract, find, verify, mot, rects, about, compare};
+    return {LAB, TYPES, fold, fromPdf, fromNodes, nodesOfText, nodesOfDoc, search, keys, phrase, cleNom, dates, couple, memeNom, parente, autrePrenom, quiDe, vie, names, refs, cote, typeOf, degre, extract, find, verify, mot, rects, about, compare};
 });

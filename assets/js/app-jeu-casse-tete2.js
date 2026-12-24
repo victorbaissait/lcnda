@@ -67,7 +67,7 @@
             }
             function draw() {
                 const st = s(), status = E.status(st), done = over(), targets = sel >= 0 ? E.moves(st, sel).map(m => m[2]) : [];
-                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)), cell = Math.max(38, Math.min(62, Math.floor((avail - 10) / 7)));
+                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(38, Math.min(62, Math.floor((avail - 10) / 7)));
                 api.sub(i18n((SB_BOARDS.find(x => x[0] === st.board) || SB_BOARDS[0])[1]));
                 let cells = '';
                 for (let i = 0; i < 49; i++) {
@@ -167,7 +167,7 @@
             const COLORS = ['#d93636', '#e87818', '#f2c230', '#198754', '#0f766e', '#2878c8', '#7c3aed', '#db2777'];
             function draw() {
                 const st = s(), done = over(), mv = st.moves.length;
-                const avail = Math.max(280, Math.min(720, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360))), pw = Math.floor((avail - 16) / 3), dh = Math.max(22, Math.min(34, Math.floor(260 / n)));
+                const avail = Math.max(280, Math.min(720, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360))), pw = Math.floor((avail - 16) / 3), dh = Math.max(22, Math.min(34, Math.floor(260 / n)));
                 api.sub([i18n('{n} disques', {n}), i18n('minimum : {n} coups', {n: min}), c.line === 'aucune' ? '' : i18n(c.line === 'mere' ? 'Lignée maternelle' : 'Lignée paternelle')].filter(Boolean).join(' · '));
                 const pegs = st.pegs.map((p, k) => `<button type="button" class="jhn-peg ${sel === k ? 'is-sel' : ''} ${hint && hint[0] === k ? 'is-from' : ''} ${hint && hint[1] === k ? 'is-to' : ''} ${k === st.target ? 'is-goal' : ''}" data-peg="${k}" aria-label="${esc(i18n('Piquet {n}', {n: k + 1}))} : ${esc(i18n('{n} disques', {n: p.length}))}" ${done ? 'disabled' : ''}>
                     <span class="jhn-stack">${p.map((d, h) => { const nm = g.names?.[d]; return `<span class="jhn-d ${sel === k && h === p.length - 1 ? 'is-up' : ''}" style="--w:${Math.round(28 + 72 * d / n)}%;--dc:${COLORS[(d - 1) % COLORS.length]};--dh:${dh}px" title="${esc(nm ? nm.name : '')}">${esc(nm ? nm.first : String(d))}</span>`; }).join('')}</span>
@@ -237,7 +237,7 @@
             function giveHint() { if (over() || !(g.hintsLeft > 0)) return; const sol = E.solve(s()); if (!sol?.length) return; hint = sol[0]; focus = hint; g.hintsLeft--; api.save(); draw(); }
             function draw() {
                 const st = s(), done = over(), lit = st.on.filter(Boolean).length;
-                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)), cell = Math.max(40, Math.min(72, Math.floor((avail - 10) / n)));
+                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(40, Math.min(72, Math.floor((avail - 10) / n)));
                 api.sub([i18n('Grille {n} × {n}', {n}), i18n((LEVELS.find(x => x[0] === c.level) || LEVELS[1])[1]), i18n('minimum : {n} appuis', {n: st.min})].join(' · '));
                 let cells = '';
                 for (let i = 0; i < n * n; i++) { const r = Math.floor(i / n), k = i % n; cells += `<button type="button" class="jin-c ${st.on[i] ? 'is-on' : ''} ${hint === i ? 'is-hint' : ''}" data-i="${i}" data-r="${r}" data-c="${k}" tabindex="${(focus < 0 ? i === 0 : i === focus) ? 0 : -1}" aria-pressed="${!!st.on[i]}" aria-label="${esc(`${st.on[i] ? i18n('Lampe allumée') : i18n('Lampe éteinte')} (${r + 1}, ${k + 1})`)}" ${done ? 'disabled' : ''}><i></i></button>`; }

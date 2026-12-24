@@ -1792,6 +1792,8 @@ Listes › Recherche et organisation. Maquette validée : docs/design/ranger-ce-
   exactement ce que dit ce reçu, rien d’autre. À appeler dans une transaction d’écriture. Une info déjà là, de la même source, rend `already` et n’écrit rien.
 - 📄 Un document : heritage-document-lu*.js (écran), app-document-lu-core.js (moteur, sans écran), app-document-lu-portes.js (entrées depuis la visionneuse, une
   fiche, une enquête, la source d’un fait), lib/document_lu.php (`dlu_*`). La lecture se fait dans la page, sans Internet et sans IA.
+  Lecture prudente : une plage de dates reste entière (`dates()`), et une naissance, un mariage ou une mort n’est proposé que si sa date est juste à côté
+  (`couple()`) ; sinon la proposition est marquée `flou` et c’est la personne qui lit qui choisit. Essai sans navigateur : tests/test-document-lu-lecture.js.
 - 📚 Tout un registre : heritage-registre-entier*.js, app-registre-entier-core.js, lib/registre_entier.php (`rgt_*`). Le recueil et son dépouillement sont ceux
   de l’app ; `rgt_lignes` garde ce que dit le tableau (jamais retouché) à côté de ce que tu as corrigé ; `rgt_avant` permet d’annuler une mise à jour.
 - 🧩 Des trouvailles : heritage-trouvailles*.js, app-trouvailles-core.js, lib/trouvailles.php (`trv_*`). « 🔗 Sans rien copier » : electron/lien-ia.js (norme

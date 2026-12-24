@@ -100,20 +100,22 @@ require 'lib/bootstrap.php'; db()->exec("INSERT INTO persons(id,first_name,last_
         out.options = await p.evaluate(g => [...document.querySelectorAll(`${g} [data-epg-where] option`)].map(o => [o.value, o.textContent]), G);
         /* 🌍 filtrer */
         const shown = () => p.evaluate(g => { const d = document.querySelector(g); const t = d.querySelector('[data-epg-more]').textContent; const m = t.match(/\(([\d\s  ]+)\)/); const cards = d.querySelectorAll('[data-epg-it]').length; return { cards, total: m ? cards + Number(m[1].replace(/\D/g, '')) : Number((t.match(/[\d\s  ]+/) || ['0'])[0].replace(/\D/g, '')), names: [...d.querySelectorAll('.epg-name')].slice(0, 400).map(b => b.textContent) }; }, G);
-        const pick = async v => { try { await p.selectOption(`${G} [data-epg-where]`, v, { timeout: 3000 }); } catch (e) { if (!BENCH_ONLY) throw e; return { total: null, names: [] }; } await sleep(350); return shown(); };
+        // (machine chargée : les cartes arrivent un peu après le clic ; on attend le nombre attendu, 10 s au plus, puis on lit ce qui est vraiment à l'écran)
+        const shownFor = async keep => { const n = pk.rows.filter(keep).length; for (let i = 0; i < 100 && (await shown()).total !== n; i++) await sleep(100); return shown(); };
+        const pick = async v => { try { await p.selectOption(`${G} [data-epg-where]`, v, { timeout: 3000 }); } catch (e) { if (!BENCH_ONLY) throw e; return { total: null, names: [] }; } await sleep(350); return shownFor(x => (v === 'cc:?' ? !x[6] : x[6] === v.slice(3))); };
         out.de = await pick('cc:de');
         out.dd = await pick('cc:dd');
         out.unknown = await pick('cc:?');
         await pick('cc:fr');
         await p.fill(`${G} [data-epg-q]`, 'mazaud'); await sleep(500);
-        out.frMazaud = await shown();
+        out.frMazaud = await shownFor(x => x[6] === 'fr' && /MAZAUD/.test(x[1]));
         await p.fill(`${G} [data-epg-q]`, ''); await sleep(500);
         await p.click(`${G} [data-epg-cat="auto"]`); await sleep(300);
-        out.frAuto = await shown();
+        out.frAuto = await shownFor(x => x[6] === 'fr' && x[2] === 'auto');
         // 👁 Ce que je vois → 🔍 Détails : « Capote » (le texte de l'image en parle)
         await p.evaluate(g => { const d = document.querySelector(`${g} [data-epv]`); if (d) d.open = true; }, G); await sleep(300);
         const det = await p.$(`${G} [data-epv-detail="capote"]`);
-        if (det) { await det.click(); await sleep(400); out.frAutoCapote = await shown(); }
+        if (det) { await det.click(); await sleep(400); out.frAutoCapote = await shownFor(x => x[6] === 'fr' && x[2] === 'auto' && /capote/.test(x[8])); }
         out.selKept = await p.$eval(`${G} [data-epg-where]`, s => s.value);
         await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close())); await sleep(300);
 

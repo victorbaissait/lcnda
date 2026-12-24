@@ -170,6 +170,10 @@ async function screen(w, dark) {
             for (const [k, v] of Object.entries({sq: 'Haute-Marne', sc: '1 E 12', sn: 'registre des naissances', sl: 'Arc-en-Barrois', sa: '1806', sx: '84', so: 'acte n° 17'})) await p.fill(`[data-tu="${k}"]`, v);
             assert.equal(await text('[data-tu-out="sept"]'), 'Archives départementales, Haute-Marne, 1 E 12, registre des naissances, Arc-en-Barrois, 1806, vue 84, acte n° 17.'); await p.press('[data-tu="so"]', 'Enter');
             await p.check('[data-tu-fait="quoi"]'); assert.match(await text('[data-tu-out="faits"]'), /1 étape faite sur 8/); await p.locator('.rla-sup button').first().click(); assert.equal(await p.locator('dialog[open]').count(), 1); assert.equal(await p.locator('[data-tu-sec="sources"] li').count(), U_SOURCES); await fit('tuto, plus bas');
+            // ranger ses étapes : la ligne bouge sur place (le même bouton sert deux fois, et la poignée ⠿ de l'app va aussi loin qu'on la tire) ; une partie s'ouvre juste sous l'en-tête
+            assert.equal(await p.evaluate(() => { document.querySelector('[data-tu-gout]').open = true; const b = document.querySelector('[data-tu-down="quoi"]'); b.click(); b.click(); return [...document.querySelectorAll('[data-tu-show]')].slice(0, 3).map(x => x.dataset.tuShow).join(); }), 'ou,site,quoi'); assert.equal(await p.locator('[data-tu-to]').first().innerText(), '1. Où'); await B.closeAll();
+            await p.evaluate(() => { window.LCNDA_EXT.regardeLa.tuto({at: 'lettres'}); }); await p.waitForSelector('.rla-tuto [data-tu-out="numero"] .rla-bigr', long); await B.quiet(300);
+            assert.ok(Math.abs(await p.evaluate(() => document.querySelector('[data-tu-sec="lettres"]').getBoundingClientRect().top - document.querySelector('dialog[open] .modal-head').getBoundingClientRect().bottom) - 12) <= 2, 'le titre de la partie, sous l’en-tête');
         });
     } finally { await B.stop(); }
 }

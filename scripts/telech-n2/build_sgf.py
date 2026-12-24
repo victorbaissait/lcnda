@@ -112,6 +112,25 @@ def num(v):
     return s[:80] if s else None
 
 
+# Chiffres mal recopiés dans le tableau « Population légale par département aux divers recensements » (REC_T234) : tous les autres tableaux de la
+# même source (REC_T214, REC_T24, REC_T39, REC_T68, REC_T01, REC_T08…) donnent ceux-ci. (département, année) : (chiffre lu, chiffre juste)
+CORRIGE = {('Aube', 1881): (555326, 255326), ('Eure-et-Loir', 1801): (557793, 257793), ('Meuse', 1861): (365540, 305540)}
+
+
+def corrige(tables, data, units):
+    """remplace ces chiffres (seulement s'ils y sont encore) et rend la phrase qui le dit"""
+    t = next((x for x in tables if x['id'] == 'REC_T234'), None)
+    faits = []
+    for r in data.get('REC_T234', []) if t else []:
+        for j, c in enumerate(t['cols']):
+            m = re.match(r'Population légale par département aux divers recensements, (\d{4})', c)
+            faux, juste = CORRIGE.get((units[r[0]][0], int(m.group(1))), (None, None)) if m and units[r[0]][1] == 'D' else (None, None)
+            if faux is not None and r[j + 1] == faux:
+                r[j + 1] = juste
+                faits.append(f'{units[r[0]][0]} {m.group(1)}')
+    return f' Chiffres mal recopiés du tableau REC_T234, remplacés par ceux des autres tableaux de la même source : {", ".join(sorted(faits))}.' if faits else ''
+
+
 def build(theme, out_dir):
     sid, name, title, what, keep_towns = THEMES[theme]
     page = f'https://www.insee.fr/fr/statistiques/{sid}'
@@ -167,6 +186,7 @@ def build(theme, out_dir):
         if rows:
             tables.append({'id': tid, 'title': ttitle, 'src': srcs, 'cols': cols, 'file': f'https://www.insee.fr/fr/statistiques/fichier/{sid}/{f}'})
             data[tid] = rows
+    note = corrige(tables, data, units)
     # les villes et arrondissements : rattachés au département par le code SGF du département
     sgf2dep = {u[3]: u[2] for u in units if u[1] == 'D'}
     for u in units:
@@ -175,7 +195,7 @@ def build(theme, out_dir):
     meta = {'title': title, 'what': what, 'source': 'Insee, Données historiques de la Statistique générale de France (SGF) — ' + title.split(' (')[0],
             'url': page, 'licence': 'Licence Ouverte / Open Licence 2.0 (Etalab) — « Source : Insee »', 'licence_url': LICENCE_PAGE,
             'licence_quote': LICENCE_QUOTE, 'mention': 'Source : Insee', 'built': wm.today(),
-            'note': 'Tableaux recopiés tels quels, sans calcul. Les départements d’alors sont rattachés aux codes d’aujourd’hui qui couvrent leur territoire (Seine → 75, 92, 93, 94…). Les codes SGF des départements suivent l’ordre alphabétique de l’époque.',
+            'note': 'Tableaux recopiés tels quels, sans calcul. Les départements d’alors sont rattachés aux codes d’aujourd’hui qui couvrent leur territoire (Seine → 75, 92, 93, 94…). Les codes SGF des départements suivent l’ordre alphabétique de l’époque.' + note,
             'units_fields': ['n', 'lvl', 'deps', 'sgf'], 'units': units, 'tables': tables, 'data': data}
     n = wm.write_gz(out_dir, f'{name}.json.gz', meta)
     print(f'{name} : {len(tables)} tableaux, {len(units)} unités, {n} octets')

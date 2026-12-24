@@ -51,7 +51,7 @@
             if ((e.key === 'Enter' || e.key === ' ') && onEnter) { e.preventDefault(); onEnter(b); }
         }, {signal});
     }
-    const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360));
+    const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360));
 
     /* ═════════ ∑ Kakuro (sommes croisées) ═════════ */
     const KK_RULES = () => `<p>${i18n('Remplis les cases blanches avec des chiffres de 1 à 9. Chaque case noire donne une <b>somme</b> : le nombre en haut à droite est la somme des cases blanches à sa droite, celui en bas à gauche la somme des cases en dessous.')}</p>
@@ -116,7 +116,7 @@
             function draw() {
                 const hadFocus = !!host.querySelector('.jkk-board')?.contains(document.activeElement);
                 const st = s(), done = over(), bad = new Set(E.conflicts(st)), wrong = check ? new Set(E.wrong(st)) : new Set();
-                const cell = Math.max(30, Math.min(54, Math.floor((avail(host) - 10) / N)));
+                const cell = Math.max(30, Math.min(54, Math.floor((avail(host) - 6 - N) / N)));
                 api.sub([i18n('Grille {n} × {n}', {n}), levelTxt(c.level)].join(' · '));
                 let cells = '';
                 for (let i = 0; i < N * N; i++) {
@@ -214,7 +214,7 @@
             function draw() {
                 const hadFocus = !!host.querySelector('.jpn-board')?.contains(document.activeElement);
                 const st = s(), done = over(), count = E.count(st), wrong = check ? new Set(E.wrong(st)) : new Set();
-                const cell = Math.max(28, Math.min(52, Math.floor((avail(host) - 10) / W)));
+                const cell = Math.max(28, Math.min(52, Math.floor((avail(host) - 19) / W)));
                 api.sub([i18n('Grille {n} × {n}', {n: W}), levelTxt(c.level), i18n('{n} îles', {n: st.isl.length})].join(' · '));
                 const cx = p => p.c + 0.5, cy = p => p.r + 0.5;
                 const lines = st.edges.map(([a, b], e) => {
@@ -322,7 +322,7 @@
             function draw() {
                 const hadFocus = !!host.querySelector('.jbn-board')?.contains(document.activeElement);
                 const st = s(), done = over(), bad = new Set(E.conflicts(st)), wrong = check ? new Set(E.wrong(st)) : new Set();
-                const cell = Math.max(26, Math.min(52, Math.floor((avail(host) - 10) / n)));
+                const cell = Math.max(26, Math.min(52, Math.floor((avail(host) - 6 - n) / n)));
                 api.sub([i18n('Grille {n} × {n}', {n}), levelTxt(c.level)].join(' · '));
                 let cells = '';
                 for (let i = 0; i < n * n; i++) {

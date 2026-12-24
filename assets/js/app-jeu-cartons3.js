@@ -186,7 +186,7 @@
         }
         return `<div class="c2-board c3-board ${opts.bump ? 'is-bump' : ''}" style="--w:${w};--cell:${cell}px" role="grid" aria-label="${esc(opts.label || i18n('Les réserves'))}" tabindex="0">${html}</div>`;
     }
-    const cellFor = (host, S) => { const wrapW = Math.min(560, ((host && host.clientWidth) || 600) - (typeof window !== 'undefined' && window.innerWidth < 900 ? 24 : 360)); return Math.max(22, Math.min(52, Math.floor(Math.max(220, wrapW) / S.w))); };
+    const cellFor = (host, S) => { const wrapW = Math.min(560, ((host && host.clientWidth) || 600) - (typeof window !== 'undefined' && window.innerWidth < 900 ? 40 : 360)); return Math.max(22, Math.min(52, Math.floor(Math.max(220, wrapW) / S.w))); };
     const pill = (txt, cls = '') => `<span class="c2-count ${cls}">${txt}</span>`;
     /** les compteurs propres à chaque mécanisme, puis les pas et les poussées */
     function hudHtml(p) {

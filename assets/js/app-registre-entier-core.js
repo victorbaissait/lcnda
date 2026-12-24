@@ -39,18 +39,43 @@
 
     /* ═════════ les photos ═════════ */
     const base = n => String(n ?? '').split(/[\\/]/).pop().replace(IMG, '');
-    /** « IMG_3196.JPG » et « 3196 » → la même clé */
-    const photoKey = n => { const b = fold(base(n)).replace(/^(photo|image|vue|img|dsc[nf]?|p)[ _-]*(?=\d)/, ''); return /^\d+$/.test(b) ? String(Number(b)) : b; };
-    /** « 3196, 3197 et 3202 », « 3230 à 3232 », « IMG_12-IMG_14 » → la liste des clés */
-    function splitPhotos(v) {
-        const out = [];
-        for (const seg of txt(v).split(/\s*[,;/|\n]\s*|\s+et\s+|\s+&\s+/i)) {
-            const s = seg.trim(); if (!s) continue;
+    const RARE = {œ: 'oe', æ: 'ae', ß: 'ss', ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th'}; // comme ascii_fold() du serveur
+    /** « IMG_3196.JPG » et « 3196 » → la même clé ; ce qui sépare une liste (, ; |) n'est jamais dans une clé : « Registre de Tulle, vue 14.jpg » → « registre de tulle vue 14 » */
+    const photoKey = n => { const b = fold(base(n).replace(/[,;|!]+/g, ' ')).replace(/[œæßøłđðþ]/g, c => RARE[c]).replace(/^(photo|image|vue|img|dsc[nf]?|p)[ _-]*(?=\d)/, ''); return /^\d{1,15}$/.test(b) ? String(Number(b)) : b.slice(-150).trim(); };
+    /** « 3196, 3197 et 3202 », « 3230 à 3232 », « IMG_12-IMG_14 » → la liste des clés. have : les photos qu'on a ; elles disent si « Tulle, vue 14 » ou « 1851-1856 » est le nom d'une seule photo, et si « Cahier/IMG_12.jpg » commence par un dossier */
+    function splitPhotos(v, have) {
+        const out = [], P = txt(v).split(/(\s*[,;/|\n]\s*|\s+et\s+|\s+&\s+)/i), nb = (P.length + 1) / 2;
+        for (let i = 0; i < nb; i++) {
+            const s = P[i * 2].trim(); if (!s) continue;
+            if (have?.size) {
+                const seule = photoKey(s); let k = have.has(seule) ? seule : '', fin = i, e = i;
+                if (!k) for (let mot = P[i * 2]; ++e < Math.min(nb, i + 9);) { mot += P[e * 2 - 1].replace('/', ' ') + P[e * 2]; const c = photoKey(mot); if (have.has(c)) { k = c; fin = e; } }
+                if (k) { out.push(k); i = fin; continue; }
+                for (e = i; e < nb - 1 && P[e * 2 + 1].trim() === '/';) e++; // un dossier devant le nom du fichier : « Cahier/IMG_12.jpg »
+                if (e > i && !/^\d+$/.test(seule) && (IMG.test(P[e * 2].trim()) || have.has(photoKey(P[e * 2])))) continue;
+            }
             const m = /^(.*?\d+)\s*(?:à|a|-|–|—|→|\.\.)\s*(\D*\d+)$/i.exec(s.replace(IMG, ''));
             if (m) { const a = Number(photoKey(m[1])), b = Number(photoKey(m[2])); if (b > a && b - a <= 80) { for (let i = a; i <= b; i++) out.push(String(i)); continue; } }
             const k = photoKey(s); if (k) out.push(k);
         }
         return [...new Set(out)];
+    }
+
+    const parNom = (a, b) => a.replace(IMG, '').localeCompare(b.replace(IMG, ''), 'fr', {numeric: true, sensitivity: 'base'}); // « Vue 14 » avant « Vue 14 (2) »
+    /** aucune photo perdue quand deux noms donnent la même clé : « Cahier 2/IMG_1.jpg », à côté de « Cahier 1/IMG_1.jpg », devient « Cahier 2, IMG_1 » ; deux photos de l'app au même titre :
+     *  « titre » et « titre (2) ». La même photo en deux formats (IMG_1.HEIC et IMG_1.JPG) compte une fois. Des grandes et des petites (photos/ et vignettes/) : les grandes gardent leur numéro.
+     *  l : [{name, size, media}] → Map(nom → la photo) ; .chemin garde le nom reçu */
+    function distinctes(l) {
+        const dir = n => n.includes('/') ? n.slice(0, n.lastIndexOf('/')) : '', D = new Map(), out = new Map(), pris = new Set(), vus = new Set(), num = new Map(), voir = n => !/\.(tiff?|heic|heif|bmp)$/i.test(n);
+        for (const f of l) { const chemin = f.chemin || f.name, d = dir(chemin), e = D.get(d) || {n: 0, s: 0, l: []}; e.n++; e.s += f.size || 0; e.l.push({...f, chemin}); D.set(d, e); }
+        const taille = e => Math.round(Math.log(Math.max(1, e.s / e.n)) / Math.log(4)), L = [...D].sort((a, b) => taille(b[1]) - taille(a[1]) || parNom(a[0], b[0]));
+        for (const [d, e] of L) for (const f of e.l.sort((a, b) => parNom(a.chemin, b.chemin) || voir(b.chemin) - voir(a.chemin))) {
+            const b = base(f.chemin), o = pris.has(photoKey(f.chemin)), pareil = d + '/' + fold(b); let name = f.chemin;
+            if (!f.media) { if (vus.has(pareil)) continue; vus.add(pareil); }
+            if (o || !photoKey(name)) { const nom = [d.split('/').pop(), b].filter(x => photoKey(x)).join(', ') || 'photo'; let j = num.get(nom) || (o && !d ? 1 : 0); do name = nom + (++j > 1 ? ` (${j})` : ''); while (pris.has(photoKey(name))); num.set(nom, j); name = (d ? d + '/' : '') + name + '.jpg'; }
+            pris.add(photoKey(name)); out.set(name, {...f, name});
+        }
+        return out;
     }
 
     /* ═════════ les feuilles du tableau ═════════ */
@@ -67,8 +92,8 @@
             let k = Object.keys(table).find(k => !used.has(k) && table[k][1].test(f)) || '';
             if (/\(lcnda\)$/.test(f)) k = '-'; // une colonne ajoutée par notre propre « tableau corrigé » : elle ne revient pas
             if (!k && table === FIELDS && !used.has('lecture') && vals.length > 5 && vals.every(v => SURE[fold(v)])) k = 'lecture';
-            if (!k && table === FIELDS && keys && !used.has('photos') && vals.length > 5 && vals.filter(v => splitPhotos(v).every(x => keys.has(x))).length > vals.length * .7) k = 'photos';
-            if (k === 'photos' && keys && keys.size && vals.length > 5 && vals.filter(v => splitPhotos(v).some(x => keys.has(x))).length < vals.length * .2) k = '';
+            if (!k && table === FIELDS && keys && !used.has('photos') && vals.length > 5 && vals.filter(v => splitPhotos(v, keys).every(x => keys.has(x))).length > vals.length * .7) k = 'photos';
+            if (k === 'photos' && keys && keys.size && vals.length > 5 && vals.filter(v => splitPhotos(v, keys).some(x => keys.has(x))).length < vals.length * .2) k = '';
             if (k && k !== '-') used.add(k);
             if (name || vals.length) out.push({c, name: name || 'Colonne ' + (c + 1), field: k, ex: [...new Set(vals)].slice(0, 3), n: vals.length});
         });
@@ -90,8 +115,8 @@
         const P = out.filter(s => s.kind === 'photos').sort((a, b) => b.n - a.n);
         if (L[0]) {
             L[0].main = true;
-            const seen = new Set(lines(list[L[0].i], L[0]).lines.map(x => fold(x.nom) + '|' + (x.photos[0] || '')));
-            for (const s of L.slice(1)) { const l = lines(list[s.i], s).lines.slice(0, 600), d = l.filter(x => seen.has(fold(x.nom) + '|' + (x.photos[0] || ''))).length; s.kind = l.length && d / l.length > .6 ? 'extrait' : 'autre'; s.dans = l.length ? d / l.length : 0; }
+            const seen = new Set(lines(list[L[0].i], L[0], keys).lines.map(x => fold(x.nom) + '|' + (x.photos[0] || '')));
+            for (const s of L.slice(1)) { const l = lines(list[s.i], s, keys).lines.slice(0, 600), d = l.filter(x => seen.has(fold(x.nom) + '|' + (x.photos[0] || ''))).length; s.kind = l.length && d / l.length > .6 ? 'extrait' : 'autre'; s.dans = l.length ? d / l.length : 0; }
         }
         if (P[0]) P[0].main = true;
         return out;
@@ -100,7 +125,7 @@
     /* ═════════ les lignes ═════════ */
     const sureOf = (v, name) => { const s = SURE[fold(v)]; return s || (/\?/.test(name) ? 'doute' : v ? 'doute' : 'sure'); };
     /** → {lines: [{i, nom, prenom, photos, coupe, rang, sure, plus: {colonne libre: valeur}, …}], free: [colonnes gardées telles quelles]} */
-    function lines(sheet, info) {
+    function lines(sheet, info, have) {
         const cols = info.cols.filter(c => c.field !== '-'), free = cols.filter(c => !c.field).map(c => c.name), out = [];
         const L = info.cols.some(c => c.field === 'lecture');
         (sheet.rows || []).slice(info.h + 1).forEach((r, k) => {
@@ -108,19 +133,19 @@
             const x = {i: out.length + 1, src: info.h + 2 + k, nom: '', prenom: '', photos: [], coupe: [], rang: '', sure: 'sure', plus: {}};
             for (const c of cols) {
                 const v = txt(r[c.c]);
-                if (c.field === 'photos' || c.field === 'coupe') x[c.field] = splitPhotos(v); else if (c.field) x[c.field] = v; else if (v) x.plus[c.name] = v;
+                if (c.field === 'photos' || c.field === 'coupe') x[c.field] = splitPhotos(v, have); else if (c.field) x[c.field] = v; else if (v) x.plus[c.name] = v;
             }
             x.sure = L ? sureOf(x.lecture, x.nom + x.prenom) : /\?/.test(x.nom + x.prenom) ? 'doute' : 'sure';
             out.push(x);
         });
         return {lines: out, free};
     }
-    function photosOf(sheet, info) {
+    function photosOf(sheet, info, have) {
         const cols = info.cols, m = new Map();
         for (const r of (sheet.rows || []).slice(info.h + 1)) {
             if (!r || !filled(r)) continue;
             const x = {fichier: '', dossier: '', nature: '', texte: '', meme: [], nettete: '', plus: {}};
-            for (const c of cols) { const v = txt(r[c.c]); if (c.field === 'meme') x.meme = splitPhotos(v); else if (c.field) x[c.field] = v; else if (v) x.plus[c.name] = v; }
+            for (const c of cols) { const v = txt(r[c.c]); if (c.field === 'meme') x.meme = splitPhotos(v, have); else if (c.field) x[c.field] = v; else if (v) x.plus[c.name] = v; }
             const k = photoKey(x.fichier); if (k) m.set(k, x);
         }
         return m;
@@ -309,5 +334,5 @@
         return out;
     }
 
-    return {FIELDS, PHOTO_FIELDS, IMG, unzip, fold, photoKey, splitPhotos, headerRow, columns, sheets, lines, photosOf, link, leaves, data, positions, fit, groups, chapters, zonesTable, imageSize, near, checks, sample, justes, compare};
+    return {FIELDS, PHOTO_FIELDS, IMG, unzip, fold, photoKey, splitPhotos, parNom, distinctes, headerRow, columns, sheets, lines, photosOf, link, leaves, data, positions, fit, groups, chapters, zonesTable, imageSize, near, checks, sample, justes, compare};
 });

@@ -94,7 +94,7 @@
             function endGesture() { if (!gesture) return; gesture = false; if (M.won(st())) win(); api.save(); draw(); }
 
             /* ═════ Le dessin ═════ */
-            const cellPx = () => { const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)); return Math.max(28, Math.min(64, Math.floor((avail - 8) / n))); };
+            const cellPx = () => { const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)); return Math.max(28, Math.min(64, Math.floor((avail - 6 - n) / n))); };
             function endHtml(k, which, px) {
                 const w = g.who[k], p = w?.a ? w[which] : null;
                 if (p && c.faces && px >= 34 && api.UI?.avatar) return `<span class="jcp-end has-face">${api.avatar(p, Math.round(px * 0.74))}</span>`;

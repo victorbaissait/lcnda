@@ -19,7 +19,7 @@
     /** laisser la page afficher « Préparation… » avant une grande génération */
     const breathe = () => new Promise(res => setTimeout(res, 20));
     const rng = (c, k) => window.LCNDA_JEUX_LOGIQUE.rng(`${c.seed}:${k}`);
-    const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360));
+    const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360));
 
     /** ce qui est commun : historique (↶), fin de partie avec record de temps */
     function common(g, api, sh, game, recKey, recLabel) {
@@ -110,7 +110,7 @@
             function draw() {
                 const hadFocus = !!host.querySelector('.jtt-board')?.contains(document.activeElement);
                 const st = s(), done = over(), bad = new Set(E.conflicts(st)), wrong = check ? new Set(E.wrong(st)) : new Set(), cnt = E.counts(st);
-                const cell = Math.max(26, Math.min(50, Math.floor((avail(host) - 10) / (n + 1))));
+                const cell = Math.max(26, Math.min(50, Math.floor((avail(host) - 7 - n) / (n + 1))));
                 api.sub([i18n('Grille {n} × {n}', {n}), levelTxt(c.level)].join(' · '));
                 const clue = (have, want, lab) => `<span class="jtt-k ${have === want ? 'is-done' : have > want ? 'is-over' : ''}" aria-label="${esc(lab)}">${want}</span>`;
                 let cells = '<span class="jtt-k jtt-corner" aria-hidden="true"></span>';

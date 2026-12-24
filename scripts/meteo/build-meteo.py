@@ -130,7 +130,7 @@ BOX_4 = (51.6, -5.5, 41.2, 10.6)          # France, Belgique, Suisse, Luxembourg
 BOX_EUROPE = (71.5, -25.0, 34.0, 45.0)
 COUNTRY_BOXES = {'FR': (51.1, -5.2, 41.3, 9.6), 'BE': (51.55, 2.5, 49.45, 6.45), 'CH': (47.85, 5.9, 45.8, 10.5), 'LU': (50.2, 5.7, 49.4, 6.55)}
 DEPARTEMENTS = [f'{i:02d}' for i in range(1, 96) if i != 20] + ['2A', '2B'] + ['971', '972', '973', '974', '975', '976', '984', '985', '986', '987', '988']
-UA = 'LCNDA-meteo/1.0 (+https://github.com/victorbaissait/lcnda ; meteo data builder for a genealogy app)'  # en ASCII seulement : un en-tête HTTP n'accepte pas les accents ni ’
+UA = 'LCNDA-meteo/1.0 (open-source genealogy app; meteo data builder)'  # en ASCII seulement : un en-tête HTTP n'accepte pas les accents ni ’
 
 
 class Stop(Exception):
@@ -1923,12 +1923,27 @@ def era5_label(y, ms):
     return f'{y}-{ms[0]:02d}-{ms[-1]:02d}'
 
 
+def era5_shrink(got, ms, hours_step, out):
+    """toutes les heures des 5 variables (heures × carreaux) → les 6 valeurs de chaque jour et les 4 valeurs toutes les hours_step
+    heures, dans <out> (.npz, quelques Mo)"""
+    import numpy as np
+    import warnings
+    nh, npts = got['t2m'].shape
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', RuntimeWarning)  # un jour sans aucune valeur → NaN (écrit « pas de valeur »)
+        f = {'min': np.nanmin, 'max': np.nanmax, 'mean': np.nanmean}
+        daily = np.stack([f[op](got[k].reshape(nh // 24, 24, npts), axis=1) for _, k, op in ERA5_DAILY]).astype('f4')
+    hourly = np.stack([got[k][::hours_step] for _, k in ERA5_HOURLY]).astype('f4')
+    with open(out + '.part', 'wb') as fh:
+        np.savez_compressed(fh, daily=daily, hourly=hourly, months=np.array(ms))
+    os.replace(out + '.part', out)
+
+
 def era5_reduce(nc, raws, y, ms, pts, nlat, nlon, hours_step, out):
     """le ou les fichiers reçus (des mois d'une année, toutes les heures ; un par groupe de variables si elles ont été demandées
     à part) → pour les carreaux gardés : les 6 valeurs de chaque jour et les 4 valeurs toutes les hours_step heures, dans <out>
     (.npz, quelques Mo) ; les gros fichiers sont ensuite effacés"""
     import numpy as np
-    import warnings
     import meteo_plus as P
     t0 = datetime.datetime(y, ms[0], 1)
     t1 = datetime.datetime(y + 1, 1, 1) if ms[-1] == 12 else datetime.datetime(y, ms[-1] + 1, 1)
@@ -1967,15 +1982,7 @@ def era5_reduce(nc, raws, y, ms, pts, nlat, nlon, hours_step, out):
     miss = [ERA5_VARS[k][0] for k in ERA5_VARS if k not in seen]
     if miss:
         raise Stop('ERA5 : variable introuvable dans le fichier reçu (' + ', '.join(miss) + ') — le format de Copernicus a peut-être changé.')
-    nd = nh // 24
-    with warnings.catch_warnings():
-        warnings.simplefilter('ignore', RuntimeWarning)  # un jour sans aucune valeur → NaN (écrit « pas de valeur »)
-        f = {'min': np.nanmin, 'max': np.nanmax, 'mean': np.nanmean}
-        daily = np.stack([f[op](got[k].reshape(nd, 24, len(pts)), axis=1) for _, k, op in ERA5_DAILY]).astype('f4')
-    hourly = np.stack([got[k][::hours_step] for _, k in ERA5_HOURLY]).astype('f4')
-    with open(out + '.part', 'wb') as fh:
-        np.savez_compressed(fh, daily=daily, hourly=hourly, months=np.array(ms))
-    os.replace(out + '.part', out)
+    era5_shrink(got, ms, hours_step, out)
     for raw in raws:
         shutil.rmtree(raw + '.d', ignore_errors=True)
         os.remove(raw)
@@ -2006,27 +2013,41 @@ def era5_write_year(db, y, ids, parts, hours_step, test):
     db.commit()
 
 
-def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None, queue_opts=None):
+def era5_copy(a):
+    """l'adresse de la copie du NCAR quand --era5-miroir est demandé, sinon None (Copernicus)"""
+    if not a.miroir:
+        return None
+    import era5_miroir as M
+    return M.BASE if a.miroir == 'ncar' else a.miroir
+
+
+def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None, queue_opts=None, miroir=None):
     """ERA5 : chaque jour (min, max, pluie, rafales, nuages, neige) et des heures (toutes les hours_step heures), carreaux sur terre
     seulement. Les heures de plusieurs mois et des 5 variables viennent d'une seule demande ; plusieurs demandes attendent en même
-    temps chez Copernicus ; chaque année finie est rangée tout de suite et ses fichiers effacés (rien n'est redemandé)."""
+    temps chez Copernicus ; chaque année finie est rangée tout de suite et ses fichiers effacés (rien n'est redemandé).
+    <miroir> (--era5-miroir) : les mêmes heures lues dans la copie libre du NCAR (era5_miroir.py), sans compte ni file d'attente."""
     import glob as _glob
     import numpy as np
     import meteo_plus as P
     nc = need_netcdf('ERA5')
     os.makedirs(cache, exist_ok=True)
     big = (box[0] - box[2]) * (box[3] - box[1]) > 400 or hours_step == 1  # le pack Europe : un mois par demande
-    q = Era5Queue(client or cds_client(), cache, **dict({'months_per': 1 if big else 3}, **(queue_opts or {})))
+    q = None if miroir else Era5Queue(client or cds_client(), cache, **dict({'months_per': 1 if big else 3}, **(queue_opts or {})))
     area = [box[0], box[1], box[2], box[3]]
     for old in _glob.glob(os.path.join(cache, 'era5-*-daily_*.nc')) + _glob.glob(os.path.join(cache, 'era5-*-heures*.nc')):
         os.remove(old)  # les fichiers de l'ancienne façon (une demande par statistique du jour) : plus lus
     lsm_p = os.path.join(cache, 'era5-lsm.nc')
     all_names = {v for v, _ in ERA5_VARS.values()}
-    # 1er ménage (avant la carte terre/mer, que la file pleine bloquerait) : les demandes de notre forme sont gardées pour le 2e
-    q.sweep((ERA5_HOURLY_DATASET,) + ERA5_OLD_DATASETS, area, lambda ds, req: 'garder' if ds == ERA5_HOURLY_DATASET and
-            len(req.get('time') or []) == 24 and set(req.get('variable') or []) <= all_names else None)
-    q.wait_one('terre-mer', ERA5_HOURLY_DATASET, {'product_type': ['reanalysis'], 'variable': ['land_sea_mask', 'geopotential'], 'year': ['2000'], 'month': ['01'],
-                                                        'day': ['01'], 'time': ['00:00'], 'area': area, 'data_format': 'netcdf', 'download_format': 'unarchived'}, lsm_p)
+    if miroir:
+        import era5_miroir as M
+        if not os.path.exists(lsm_p):
+            M.terre_mer(nc, miroir, area, lsm_p)
+    else:
+        # 1er ménage (avant la carte terre/mer, que la file pleine bloquerait) : les demandes de notre forme sont gardées pour le 2e
+        q.sweep((ERA5_HOURLY_DATASET,) + ERA5_OLD_DATASETS, area, lambda ds, req: 'garder' if ds == ERA5_HOURLY_DATASET and
+                len(req.get('time') or []) == 24 and set(req.get('variable') or []) <= all_names else None)
+        q.wait_one('terre-mer', ERA5_HOURLY_DATASET, {'product_type': ['reanalysis'], 'variable': ['land_sea_mask', 'geopotential'], 'year': ['2000'], 'month': ['01'],
+                                                            'day': ['01'], 'time': ['00:00'], 'area': area, 'data_format': 'netcdf', 'download_format': 'unarchived'}, lsm_p)
     ds = nc.Dataset(lsm_p)
     lats = [float(x) for x in nc_var(ds, 'latitude', 'lat')[:]]
     lons = [float(x) for x in nc_var(ds, 'longitude', 'lon')[:]]
@@ -2041,7 +2062,7 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
     todo = [y for y in range(first, last + 1) if not db.execute('SELECT 1 FROM meta WHERE key=?', (f'era5-{y}',)).fetchone()]
     if test:
         todo = todo[:1]
-    say(f'   ERA5 : {plural(len(todo), "année")} à faire ({first}–{last}), {q.months_per} mois par demande, {q.in_flight} demandes à la fois')
+    say(f'   ERA5 : {plural(len(todo), "année")} à faire ({first}–{last}), ' + ('copie du NCAR, sans file' if miroir else f'{q.months_per} mois par demande, {q.in_flight} demandes à la fois'))
     all_months = [1] if test else list(range(1, 13))
     part_re = re.compile(r'^era5-(\d{4})-(\d\d)-(\d\d)-(' + '|'.join(ERA5_GROUPS) + r')\.nc$')
 
@@ -2097,6 +2118,24 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
                 os.remove(p)
             todo.remove(y)
             say(f'   • ERA5 {y} ({plural(len(todo), "année")} encore)')
+
+    if miroir:
+        voulus = [(y, m) for y in todo for m in all_months if m not in {x for ms, _ in reduced(y).values() for x in ms}]
+        trous = {}
+        for y, m, got, raison in M.mois_par_mois(miroir, voulus, [lats[a] for a, _ in keep], [lons[b] for _, b in keep]):
+            if raison:
+                trous.setdefault(y, []).append(f'{m:02d} : {raison}')
+                continue
+            era5_shrink(got, [m], hours_step, os.path.join(cache, f'era5-{era5_label(y, [m])}.npz'))
+            finish_years()
+        finish_years()
+        for y, L in sorted(trous.items()):
+            say(f'     ERA5 {y} : pas complète dans la copie du NCAR ({" · ".join(L[:3])}{" …" if len(L) > 3 else ""}) — à refaire')
+        F.set_meta(db, **{'era5-copie': M.MENTION})
+        db.commit()
+        if todo:
+            raise Stop(f'ERA5 : {plural(len(todo), "année")} à refaire (la copie du NCAR n’a pas répondu ou n’a pas encore ces mois) : relance, ce qui est fait est gardé.')
+        return
 
     def reduce_groups():
         """un morceau dont les 3 groupes sont arrivés → réduit comme un fichier des 5 variables"""
@@ -2524,6 +2563,7 @@ def main(argv=None):
     ap.add_argument('--hors-ligne', dest='offline')
     ap.add_argument('--sans-era5', action='store_true')
     ap.add_argument('--sans-20cr', action='store_true')
+    ap.add_argument('--era5-miroir', dest='miroir', nargs='?', const='ncar', default='', help='ERA5 lu dans la copie libre du NCAR (sans compte ni file d’attente) ; il faut h5py')
     ap.add_argument('--sans-altitudes', action='store_true', help='sans la grille des altitudes (Copernicus DEM)')
     ap.add_argument('--altitudes-europe', action='store_true', help='aussi la grille des altitudes de toute l’Europe dans le pack Europe (long : ≈ 2 600 carrés à lire)')
     ap.add_argument('--stations', type=int, default=300)
@@ -2606,7 +2646,8 @@ def main(argv=None):
                 F.add_sources(db, ['era5'], a.until)
                 rdb = sqlite3.connect(os.path.join(out, 'travail', 'reanalyses.sqlite'))
                 rdb.executescript(F.SCHEMA)
-                do_era5(rdb, years, BOX_4, boxes, os.path.join(out, 'telechargements', 'era5'), 6, a.test)
+                do_era5(rdb, years, BOX_4, boxes, os.path.join(out, 'telechargements', 'era5'), 6, a.test, miroir=era5_copy(a))
+                F.add_sources(db, ['era5'], a.until, rdb)  # avec la mention de la copie, si des années en viennent
                 merge_grid(rdb, db, 'era5')
             write_normals(db, 'grid', 'grid_daily', 'grid_id')
             if not a.sans_altitudes:
@@ -2668,7 +2709,8 @@ def main(argv=None):
                 F.add_sources(db, ['era5'], a.until)
                 rdb = sqlite3.connect(os.path.join(out, 'travail', 'reanalyses-europe.sqlite'))
                 rdb.executescript(F.SCHEMA)
-                do_era5(rdb, years, BOX_EUROPE, [BOX_EUROPE], os.path.join(out, 'telechargements', 'era5-europe'), 1, a.test)
+                do_era5(rdb, years, BOX_EUROPE, [BOX_EUROPE], os.path.join(out, 'telechargements', 'era5-europe'), 1, a.test, miroir=era5_copy(a))
+                F.add_sources(db, ['era5'], a.until, rdb)  # avec la mention de la copie, si des années en viennent
                 merge_grid(rdb, db, 'era5')
                 write_normals(db, 'grid', 'grid_daily', 'grid_id')
             if a.altitudes_europe and not a.sans_altitudes:

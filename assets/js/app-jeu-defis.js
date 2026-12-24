@@ -250,7 +250,7 @@
             }
             function draw() {
                 const s = g.s, done = s.boxes.filter(b => s.map[b] === '.').length, total = s.boxes.length;
-                const wrapW = Math.min(560, (host.clientWidth || 600) - (window.innerWidth < 900 ? 24 : 360)), cell = Math.max(22, Math.min(52, Math.floor(Math.max(220, wrapW) / s.w)));
+                const wrapW = Math.min(560, (host.clientWidth || 600) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(22, Math.min(52, Math.floor(Math.max(220, wrapW) / s.w)));
                 api.sub(cu ? cu.sub : [i18n('Niveau {n} sur {total}', {n: pos() + 1, total: S().count}), i18n('{n} cartons à ranger', {n: total})].join(' · '));
                 const best = Pl.records.get('cartons', rk())?.best?.v || 0;
                 const status = over() ? `🎉 ${esc(i18n('Tous les cartons sont rangés !'))}` : sh.paused ? `⏸ ${esc(i18n('En pause'))}` : esc(i18n('{done} sur {total} cartons rangés', {done, total}));

@@ -382,9 +382,9 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/dossiers-personnes.css?v=1"><!-- 📁 Dossiers de personnes (onglet Personnes) -->
     <link rel="stylesheet" href="assets/css/ranger-trouve.css?v=1"><!-- 📚 Ranger ce qu’on a trouvé : la barre des trois parties -->
     <link rel="stylesheet" href="assets/css/document-lu.css?v=2"><!-- 📄 Un document -->
-    <link rel="stylesheet" href="assets/css/registre-entier.css?v=3"><!-- 📚 Tout un registre -->
+    <link rel="stylesheet" href="assets/css/registre-entier.css?v=4"><!-- 📚 Tout un registre -->
     <link rel="stylesheet" href="assets/css/trouvailles.css?v=2"><!-- 🧩 Des trouvailles -->
-    <link rel="stylesheet" href="assets/css/regarde-la.css?v=4"><!-- 📚 Regarde là, lire une cote -->
+    <link rel="stylesheet" href="assets/css/regarde-la.css?v=5"><!-- 📚 Regarde là, lire une cote -->
     <link rel="stylesheet" href="assets/css/carnets-vie.css?v=1"><!-- 📒 Carnets de la vie (les 25 carnets du quotidien : maison, véhicules, cave… mon journal) -->
     <link rel="stylesheet" href="assets/css/inattendues-2a.css?v=1"><!-- 💡 idées inattendues 2, lot a (vidéothèque, liseuse, wiki, roman, messages, mbox, signets, réveil, écran de veille) -->
     <link rel="stylesheet" href="assets/css/ma-musique.css?v=2"><!-- 🎵 Ma musique (lecteur, habillages Vinyle, Cassette, Poste TSF ; mini-lecteur) -->
@@ -1432,7 +1432,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=18" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=840" defer></script>
+<script src="assets/js/app.js?v=841" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=18" defer></script>
 <script src="assets/js/app-visibilite.js?v=4" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1448,7 +1448,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=3" defer></script>
 <script src="assets/js/app-media-picker.js?v=7" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=68" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-a-la-demande.js?v=69" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=53" defer></script>
 <script src="assets/js/app-chronologie.js?v=24" defer></script>
 <script src="assets/js/app-comparaison.js?v=17" defer></script>
@@ -2233,7 +2233,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-manques-livres.js?v=3" defer></script>
 <script src="assets/js/app-lot-o-vie.js?v=2" defer></script>
 <script src="assets/js/app-lot-o-poste.js?v=3" defer></script>
-<script src="assets/js/app-lot-o-packs.js?v=4" defer></script>
+<script src="assets/js/app-lot-o-packs.js?v=5" defer></script>
 <script src="assets/js/heritage-lot10-terre-gens.js?v=6" defer></script>
 <script src="assets/js/heritage-lot8-soldats-noms.js?v=3" defer></script>
 <script src="assets/js/heritage-lot9-sons-enfance.js?v=7" defer></script>
@@ -2318,7 +2318,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-apparence.js?v=47" defer></script>
 <script src="assets/js/app-barre-infos.js?v=1" defer></script><!-- 🕘 les infos de la barre du haut : heure, date, nombres, plein écran (maquette barre-infos-heure) -->
 <script src="assets/js/app-carres.js?v=5" defer></script><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut (maquette topbar-heures-monde) -->
-<script src="assets/js/app-carres-plus.js?v=8" defer></script><!-- 🌓 🔖 💾 … ☕ ◎ ⏰ 🎙 les autres carrés, cachés au départ -->
+<script src="assets/js/app-carres-plus.js?v=9" defer></script><!-- 🌓 🔖 💾 … ☕ ◎ ⏰ 🎙 les autres carrés, cachés au départ -->
 <script src="assets/js/app-carres-perso.js?v=2" defer></script><!-- ＋ Créer un carré · Mes carrés (partage fichier, code, QR) -->
 <script src="assets/js/app-carres-suite.js?v=1" defer></script><!-- 💾 🔎 👶 🔤 ◔ 📎 📊 ⌨ ▤ 🎂 la suite des carrés (maquette carres-plus, lib/carres_suite.php) -->
 <script src="assets/js/app-carres-suite2.js?v=4" defer></script><!-- ⏮ 📌 🙈 🌙 💬 № 🗑 📛 -->
@@ -2337,7 +2337,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-ranger-mail-lire.js?v=1" defer></script><!-- 📧 lire un mail reçu (.eml, .msg avec assets/vendor/msgreader, texte collé) : aucune boîte mail -->
 <script src="assets/js/app-ranger-mail.js?v=4" defer></script><!-- 📧 Ranger un mail reçu : glisser, coller, fichier ; le courrier suivi qui l'attendait ; tuto par messagerie -->
 <script src="assets/js/app-outils-b-transcrire.js?v=4" defer></script><!-- 🎙 Transcrire un enregistrement (whisper.cpp WebAssembly à la demande : assets/vendor/whisper ; modèle téléchargé avec accord) -->
-<script src="assets/js/app-look-nav.js?v=2" defer></script><!-- ✨ Réglages › Look et Navigation : les morceaux ajoutés, ✓ Les 25 changements, 🧾 Où est passé… (maquette docs/design/look-navigation-bilan.html) -->
+<script src="assets/js/app-look-nav.js?v=3" defer></script><!-- ✨ Réglages › Look et Navigation : les morceaux ajoutés, ✓ Les 25 changements, 🧾 Où est passé… (maquette docs/design/look-navigation-bilan.html) -->
 <script src="assets/js/app-liens-style.js?v=5" defer></script><!-- 🔗 Style des liens (Réglages → Apparence) -->
 <script src="assets/js/app-designs.js?v=36" defer></script>
 <script src="assets/js/app-sections.js?v=31" defer></script>
@@ -2417,7 +2417,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-vie-famille-b.js?v=2" defer></script><!-- 🏡 🏫 Mode classe (mode élève sans réseau), 📊 La famille en chiffres par génération, 🎧 Audio-guide de l’arbre -->
 <script src="assets/js/heritage-dossiers-personnes.js?v=1" defer></script><!-- 📁 Dossiers et sous-dossiers de personnes : colonne Personnes, « 📁 Ranger… », page d’un dossier -->
 <script src="assets/js/app-document-lu-portes.js?v=1" defer></script><!-- 📄 Un document : « Lire ce document » (visionneuse, clic droit), la fiche, l’enquête, « Voir la page » d’une source -->
-<script src="assets/js/app-ranger-trouve.js?v=2" defer></script><!-- 📚 Ranger ce qu’on a trouvé : l’entrée de Listes, ⌘K, 🧭 ; les trois parties sont chargées à la demande -->
+<script src="assets/js/app-ranger-trouve.js?v=3" defer></script><!-- 📚 Ranger ce qu’on a trouvé : l’entrée de Listes, ⌘K, 🧭 ; les trois parties sont chargées à la demande -->
 <script src="assets/js/heritage-regarde-la.js?v=2" defer></script><!-- 📚 Regarde là : dans « Que manque-t-il ? », la fiche, le lieu ; la liste des inventaires est chargée à la demande -->
 <script src="assets/js/app-carnets-vie.js?v=1" defer></script><!-- 📒 Carnets de la vie : l’entrée de Listes, ⌘K, 🧭, le widget ; le moteur et les 25 carnets sont chargés à la demande (app-a-la-demande.js, groupe « carnets » ; lib/carnets_vie.php) -->
 <script src="assets/js/app-musique.js?v=3" defer></script><!-- 🎵 Ma musique : l’onglet, ⌘K, Je veux…, widgets, « 🎵 Sa musique » ; le lecteur et ses écrans à la demande (LCNDA_LAZY « musique ») -->

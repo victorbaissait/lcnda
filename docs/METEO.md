@@ -48,6 +48,12 @@ ERA5 est la « réanalyse » européenne : une estimation du temps partout, heur
    (Le programme demande les heures d'ERA5 et calcule lui-même le min., le max. et la moyenne de chaque jour : plusieurs mois
    par demande, plusieurs demandes à la fois, leur numéro gardé dans `telechargements/era5/era5-demandes.json` — une
    fabrication coupée les retrouve à la suivante au lieu de refaire la queue.)
+
+   Quand la file de Copernicus dure des jours : `--era5-miroir` lit les mêmes heures dans la copie libre du NCAR (centre
+   américain de recherche atmosphérique, dossier public « nsf-ncar-era5 »), sans compte et sans file, seulement les morceaux
+   qui couvrent la zone (`scripts/meteo/era5_miroir.py`, il faut `pip3 install h5py netCDF4`). Éteint au départ ; sur GitHub,
+   la case « copie_ncar » du menu. Relis les conditions de la copie avant de t'en servir :
+   <https://registry.opendata.aws/nsf-ncar-era5>. Elle est citée avec Copernicus. Essai : `python3 tests/test_meteo_miroir.py`.
 4. Dans le Terminal, crée le fichier de la clé (remplace `TA-CLE` par ta clé) :
 
 ```

@@ -28,6 +28,10 @@ on:
         type: choice
         options: [socle, europe, complet, monde-amerique-nord, monde-amerique-sud, monde-afrique, monde-asie, monde-oceanie, monde-europe, plus-neige, plus-ressenti, plus-rivieres, plus-cerra, plus-anciennes]
         default: socle
+      copie_ncar:
+        description: 'ERA5 lu dans la copie libre du NCAR (sans la file de Copernicus)'
+        type: boolean
+        default: false
   push:
     tags: ['meteo-*']
 
@@ -70,7 +74,9 @@ jobs:
         env:
           CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
         run: |
-          if [ -n "$CDSAPI_KEY" ] && case "${{ steps.q.outputs.quoi }}" in monde-*) false;; *) true;; esac; then
+          if [ "${{ inputs.copie_ncar }}" = "true" ] && case "${{ steps.q.outputs.quoi }}" in socle|europe|complet) true;; *) false;; esac; then
+            pip install -q h5py; echo "opt=--era5-miroir" >> "$GITHUB_OUTPUT"; echo "ERA5 : copie libre du NCAR (scripts/meteo/era5_miroir.py)"
+          elif [ -n "$CDSAPI_KEY" ] && case "${{ steps.q.outputs.quoi }}" in monde-*) false;; *) true;; esac; then
             umask 077
             printf 'url: https://cds.climate.copernicus.eu/api\nkey: %s\n' "$CDSAPI_KEY" > "$HOME/.cdsapirc"
             echo "opt=" >> "$GITHUB_OUTPUT"; echo "ERA5 : clé trouvée"

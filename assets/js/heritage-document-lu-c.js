@@ -20,18 +20,15 @@
         const caps = w.map(z => /^\p{Lu}[\p{Lu}’'-]+$/u.test(z)); if (caps.some(Boolean) && !caps.every(Boolean)) return [w.filter((_, i) => !caps[i]).join(' '), w.filter((_, i) => caps[i]).join(' ')];
         if (w.length === 1) return caps[0] ? ['', w[0]] : [w[0], '']; const p = w.findIndex((z, i) => i > 0 && PART.test(z)); return p > 0 ? [w.slice(0, p).join(' '), w.slice(p).join(' ')] : [w.slice(0, -1).join(' '), w.at(-1)];
     }
-    const memeNom = (a, b) => { a = fold(a); b = fold(b); return !!a && !!b && (a === b || a.split(' ').every(z => b.split(' ').includes(z)) && a.split(' ').length > 1 || b.split(' ').every(z => a.split(' ').includes(z)) && b.split(' ').length > 1); };
+    const memeNom = (a, b) => M().memeNom(a, b);
     const prenomNom = (x, s) => (x.F[0]?.k === 'prenom' ? [V(x, s, 'prenom'), V(x, s, 'nom')] : (([f, l]) => [s.first ?? f, s.last ?? l])(couper(titre(x, s))));
     const annees = t => (String(t || '').match(/\b1[0-9]{3}\b|\b20[0-9]{2}\b/g) || []).map(Number);
     /** peut-être vivante : une date de moins de 100 ans dans la phrase, et rien qui dise qu'elle est morte */
-    const vivant = x => { const y = annees(X.phraseDe(x)); return y.length && Math.max(...y) > new Date().getFullYear() - 100 && !x.F.some(F => /^(mort|deces)/.test(fold(F.nom || '')) && F.v); };
+    const vivant = x => { const y = annees(X.phraseDe(x)); return y.length && Math.max(...y) > new Date().getFullYear() - 100 && !x.F.some(F => { const m = /^(mort|deces)/.test(fold(F.nom || '')) ? M().vie(F.v) : {}; return m.date || m.place || m.text; }); };
 
     /* ═════════ de qui parle une info, et sur quelle fiche elle va ═════════ */
-    const sujet = x => {
-        if (/^(fait|nom|corr)$/.test(x.s)) return {lead: true}; const Q = x.F.filter(F => F.k === 'qui').map(F => F.v), L = lead();
-        if (x.s === 'fam') return {nom: Q[0] || ''}; if (!Q.length) return lead() ? {lead: true} : {nom: ''}; if (L && (Q.some(q => memeNom(q, L)) || fold(x.titre).includes(fold(L)))) return {lead: true};
-        if (!L || /^(naissance|mort|mariage)$/.test(x.ty) && !/^(il|elle)\b/i.test(x.titre)) return {nom: Q[0]}; return {lead: true};
-    };
+    /** la règle est dans app-document-lu-core.js (quiDe) ; « C’est Étienne Mazaud » (s.lead) : c'est toi qui l'as dit, et le même « Étienne » plus loin est lui aussi (D.moi) */
+    const sujet = x => { if (sx(x).lead) return {lead: true}; const q = M().quiDe(x, lead()); return q.nom && D.moi?.has(fold(q.nom)) ? {lead: true} : q; };
     function cible(x, s = sx(x)) {
         if (s.person?.id || s.person?.neuf) return s.person; const q = sujet(x);
         if (q.lead) return Number(D.doc.person_id) ? {id: Number(D.doc.person_id), name: D.doc.person?.name || lead()} : D.leadNeuf || (D.demo ? {id: -1, name: lead() || T('Étienne Mazaud')} : null);
@@ -95,7 +92,7 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
             if (c) h = `<b>${esc(T('Sur la fiche de'))}</b> <span class="dlu-pris">👤 ${esc(nomCible(c))}${c.neuf ? ` <small>${esc(T('nouvelle fiche'))}</small>` : ''}</span>${D.demo ? '' : `<button type="button" class="button secondary small" data-f="fiche">${esc(T('Changer'))}</button>`}`;
             else {
                 const kids = nom && Number(D.doc.person_id) ? (ficheDe(Number(D.doc.person_id))?.kids || []).filter(z => fold(z.first) === fold(couper(nom)[0])) : [], L = [...kids, ...(candidats(nom || (q.lead ? lead() : '')) || []).filter(z => !kids.some(y => y.id === z.id))];
-                h = `<b>${esc(nom ? T('Cette info parle de « {n} ». Sur quelle fiche ?', {n: nom}) : T('Sur quelle fiche ?'))}</b> ${L.slice(0, 6).map(z => `<button type="button" class="button secondary small" data-cand="${z.id}">${esc(lien(z))}</button>`).join(' ')}<button type="button" class="button secondary small" data-f="fiche">${esc(T('Choisir une fiche…'))}</button><button type="button" class="button secondary small" data-f="neuve">＋ ${esc(T('Nouvelle fiche'))}</button>`;
+                h = `<b>${esc(nom ? T('Cette info parle de « {n} ». Sur quelle fiche ?', {n: nom}) : T('Sur quelle fiche ?'))}</b> ${!q.lead && lead() ? `<button type="button" class="button secondary small" data-f="moi">👤 ${esc(T('C’est {n}', {n: lead()}))}</button> ` : ''}${L.filter(z => q.lead || Number(z.id) !== Number(D.doc.person_id)).slice(0, 6).map(z => `<button type="button" class="button secondary small" data-cand="${z.id}">${esc(lien(z))}</button>`).join(' ')}<button type="button" class="button secondary small" data-f="fiche">${esc(T('Choisir une fiche…'))}</button><button type="button" class="button secondary small" data-f="neuve">＋ ${esc(T('Nouvelle fiche'))}</button>`;
             }
             let plus = ''; if (AVEC_LIEU.includes(k)) {
                 const opt = `<option value="">${esc(type && !s.type ? T(type.label) : k === 'info' ? T('Une info') : k === 'acte' ? T('Un acte') : T('Autre événement'))}</option>${types().map(t => `<option value="${t.id}"${Number(s.type) === Number(t.id) ? ' selected' : ''}>${esc(T(t.label))}</option>`).join('')}`;
@@ -176,7 +173,7 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
     async function itDe(x, s) {
         const k = dest(x, s), g = X.grp(k), it = {dest: k, degree: x.deg || '', quote: X.phraseDe(x), page: X.pageTxt(x.u), file_page: x.u}; if (s.acte) it.seen = 1; if (s.choix) it.conflict = s.choix; const date = V(x, s, 'date');
         if (g === 'Sa fiche') {
-            let c = cible(x, s); if (!c && !D.demo) { const q = sujet(x); c = await choisirFiche(q.lead ? lead() : q.nom, {outside: !q.lead}); if (!c) return null; s.person = c; if (q.lead) { if (c.id) lierLead(c); else D.leadNeuf = c; } }
+            let c = cible(x, s); const q = sujet(x); if (!c && (!D.demo || !q.lead)) { c = await choisirFiche(q.lead ? lead() : q.nom, {outside: !q.lead}); if (!c) return null; s.person = c; if (q.lead) { if (c.id) lierLead(c); else D.leadNeuf = c; } }
             if (c?.id > 0) it.person_id = c.id; else if (c?.neuf) it.person = {first: c.first, last: c.last, outside: c.outside ? 1 : 0};
             if (k === 'nom') { const n = V(x, s, 'nom') || titre(x, s), [f, l] = /\s/.test(n) ? couper(n) : ['', n]; it.variant = {first: f, last: l}; it.event = {date}; return it; }
             const type = typeChoisi(x, s, k), ev = it.event = {date, place: String(s.lieu ?? lieuDe(x)).trim(), ...(Number(s.type) ? {type_id: Number(s.type)} : type ? {type_id: Number(type.id)} : {})}, sure = type && !/^(EVEN|FACT)?$/.test(type.gedcom_tag || '');
@@ -197,7 +194,7 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
         if (k === 'dossier') {
             const f = s.fiche || 'neuve', [a, b] = prenomNom(x, s), info = autres(x, s, ['qui', 'prenom', 'nom']); if (f === 'nom') return {...it, dest: 'cite', person: {first: '', last: titre(x, s)}, text: info};
             if (f === 'lien') { let c = s.person?.id ? s.person : null; if (!c && !D.demo) { c = await choisirFiche(titre(x, s), {neuf: false}); if (!c?.id) return null; s.person = c; } if (c) it.person_id = c.id; }
-            else { const col = re => { const i = x.F.findIndex(F => re.test(fold(F.nom || ''))); return i < 0 ? '' : String(val(x, x.F[i], i, s) || ''); }; if (!a && !b) throw new Error(T('Écris au moins un nom ou un prénom.')); it.dest = 'personne'; it.person = {first: a, last: b, birth: col(/^(ne|nee|naissance|ne le|nee le)$/), death: col(/^(mort|morte|deces|decede|decedee)( le)?$/), outside: s.fam === 'oui' ? 0 : 1, ...(vivant(x) && s.viv !== 'non' ? {living: 1} : {})}; }
+            else { const col = re => { const i = x.F.findIndex(F => re.test(fold(F.nom || ''))); return i < 0 ? '' : String(val(x, x.F[i], i, s) || ''); }; if (!a && !b) throw new Error(T('Écris au moins un nom ou un prénom.')); it.dest = 'personne'; it.person = {first: a, last: b, ...(b => ({birth: b.date || '', birth_place: b.place || '', birth_text: b.text || ''}))(M().vie(col(/^(ne|nee|naissance|ne le|nee le)$/))), ...(d => ({death: d.date || '', death_place: d.place || '', death_text: d.text || ''}))(M().vie(col(/^(mort|morte|deces|decede|decedee)( le)?$/))), outside: s.fam === 'oui' ? 0 : 1, ...(vivant(x) && s.viv !== 'non' ? {living: 1} : {})}; }
             it.folder_note = info; it.folders = X.dosDe(x, s); if (!D.demo && it.folders.includes(0)) { const [id, made] = await dosPret(); it.folders = [...new Set(it.folders.map(z => z || id))]; it._made = made; } return it;
         }
         if (k === 'lieu') { const c = String(s.com ?? D.com ?? '').trim(); if (!c) { $('carte')?.querySelector('[data-k="com"]')?.focus(); throw new Error(T('Dis de quelle commune il s’agit.')); } D.com = c; const t = V(x, s, 'phrase') || titre(x, s); it.event = {date, place: c, ...(D.comId && D.comNom === c ? {place_id: D.comId} : {})}; it.title = court(t, 175); if (t.length > 175) it.text = t; return it; }
@@ -211,12 +208,16 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
         if (s.person?.id && q.nom && f) D.quis.set(fold(q.nom), s.person); if (x.s === 'gens' && s.person?.id) D.quis.set(fold(titre(x, s)), s.person);
     }
     /** des fiches créées avec ce qui vient d'être repris sont parties avec : on ne les propose plus */
-    X.partis = ids => {
+    X.partis = (ids, also) => {
+        if (D.st) for (const k of also || []) if (D.st[k]?.s === 'pris') D.st[k] = {...D.st[k], s: '', label: '', open: null, it: null, quand: undefined}; // la même chose prise deux fois : l’autre proposition redevient à voir
         if (!ids?.length || !D.st) return; const G = new Set(ids.map(Number)), d = D.doc; for (const [k, v] of D.quis || []) if (G.has(Number(v.id))) D.quis.delete(k);
         for (const [k, s] of Object.entries(D.st)) for (const c of ['person', 'avecP']) if (s[c]?.id && G.has(Number(s[c].id))) { D.st[k] = {...D.st[k]}; delete D.st[k][c]; }
         if (d && G.has(Number(d.person_id))) { const [first, last] = couper(d.person?.name || ''); D.leadNeuf = first || last ? {neuf: true, first, last, outside: false} : null; d.person_id = 0; d.person = null; if (D.step === 1) X.safiche(); }
         ids.forEach(oublierFiche); D.gens.clear();
     };
+    /** « Ce que tu as changé toi-même depuis reste » : ces infos n’ont pas bougé (le serveur les rend), elles restent dans l’app */
+    const gardeDit = L => (L.length > 1 ? T('{n} : tu les as changées toi-même depuis.', {n: pl(L.length, 'info gardée', 'infos gardées')}) : Number(L[0]?.person_id) ? T('Gardé : tu l’as changé toi-même sur la fiche.') : T('Gardé : tu l’as changé toi-même depuis.'));
+    X.garder = L => { if (!L?.length || !D.st) return; L.forEach(r => { D.st[r.key] = X.ofRow(r); }); toast(gardeDit(L)); if (!D.home) { X.relier(); X.liste(D.q); X.draw(); } };
     /** envoyer au serveur ; rend ce qui a été pris. Tout échec laisse la carte comme elle était. */
     async function envoyer(list) {
         const id = D.doc.id, doc = D.doc, prev = list.map(({x}) => [x.key, D.st[x.key] ? {...D.st[x.key]} : null]), made = list.find(z => z.it._made)?.it._made || 0; list.forEach(z => { delete z.it._made; });
@@ -234,15 +235,15 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
     const defaire = (prev, made = 0) => {
         const doc = D.doc, demo = D.demo, Z = prev.map(([k, old]) => { const x = D.by.get(k); if (!x) return null; const now = D.st[k]; if (old) D.st[k] = old; else delete D.st[k]; const l = X.ligne(x); if (now) D.st[k] = now; else delete D.st[k]; return {k, old, l}; }).filter(Boolean);
         return async () => {
-            const ici = D.doc === doc || !demo && !D.demo && D.doc?.id === doc.id, remis = new Map(); let gone = [];
+            const ici = D.doc === doc || !demo && !D.demo && D.doc?.id === doc.id, remis = new Map(), K = new Map(), T1 = new Set(); let gone = [], also = [];
             if (!demo) {
                 await X.flush(); const un = Z.filter(z => z.old?.s !== 'pris'), re = Z.filter(z => z.old?.s === 'pris' && z.old.it);
-                if (un.length) { gone = (await post({op: 'untake', id: doc.id, keys: un.map(z => z.k)})).gone || []; await post({op: 'mark', id: doc.id, items: un.map(z => ({...z.l, state: z.old?.s || '', dest: z.old?.dest || '', follow: z.old?.et || ''}))}); }
-                if (re.length) { const r = await post({op: 'take', id: doc.id, items: re.map(z => ({...z.l, it: {...z.old.it}}))}); gone.push(...(r.gone || [])); r.taken.forEach(t => remis.set(t.key, {label: t.label, open: t.open, pid: t.person_id})); (r.refused || []).forEach(t => remis.set(t.key, {s: '', label: '', open: null, it: null})); if (r.refused?.length) toast(r.refused[0].error, 'error'); }
-                if (made) { await post({op: 'save', id: doc.id, folder_id: 0}); if (ici) D.doc.folder_id = 0; await jeterDos(made).catch(() => {}); }
+                if (un.length) { const r = await post({op: 'untake', id: doc.id, keys: un.map(z => z.k)}); gone = r.gone || []; also = (r.also || []).filter(k => !Z.some(z => z.k === k)); (r.kept || []).forEach(z => K.set(z.key, z)); if (K.size && K.size === Z.length) throw new Error(T('tu l’as changé toi-même depuis, c’est gardé')); const m = un.filter(z => !K.has(z.k)); if (m.length) await post({op: 'mark', id: doc.id, items: m.map(z => ({...z.l, state: z.old?.s || '', dest: z.old?.dest || '', follow: z.old?.et || ''}))}); }
+                if (re.length) { const r = await post({op: 'take', id: doc.id, items: re.map(z => ({...z.l, it: {...z.old.it}}))}); gone.push(...(r.gone || [])); r.taken.forEach(t => remis.set(t.key, {label: t.label, open: t.open, pid: t.person_id})); (r.refused || []).forEach(t => (t.still ? T1.add(t.key) : remis.set(t.key, {s: '', label: '', open: null, it: null}))); if (r.refused?.length) toast(r.refused[0].error, 'error'); }
+                if (made && !K.size) { await post({op: 'save', id: doc.id, folder_id: 0}); if (ici) D.doc.folder_id = 0; await jeterDos(made).catch(() => {}); }
             }
-            if (!ici) return; for (const {k, old} of Z) { if (!old) { delete D.st[k]; continue; } const m = remis.get(k), s = D.st[k] = {...old, ...(m || {})}, x = D.by.get(k); if (m?.pid && x) adopter(x, s, s.it, m.pid); }
-            X.partis(gone); D.fiches.clear(); D.checks.clear(); D.gens.clear(); if (!D.home) { X.relier(); X.liste(D.q); } return redess();
+            if (K.size) toast(gardeDit([...K.values()])); if (!ici) return; for (const {k, old} of Z) { if (K.has(k)) { D.st[k] = X.ofRow(K.get(k)); continue; } if (T1.has(k)) continue; if (!old) { delete D.st[k]; continue; } const m = remis.get(k), s = D.st[k] = {...old, ...(m || {})}, x = D.by.get(k); if (m?.pid && x) adopter(x, s, s.it, m.pid); }
+            X.partis(gone, also); D.fiches.clear(); D.checks.clear(); D.gens.clear(); if (!D.home) { X.relier(); X.liste(D.q); } return redess();
         };
     };
     const photo = xs => xs.map(x => [x.key, D.st[x.key] ? {...D.st[x.key]} : null]);
@@ -277,6 +278,7 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
         passage() { const p = D.pass, b = B(p.b), t = p.c >= 0 ? b.cells[p.c].text : b.text, ph = M().phrase(D.model, p), i = Math.max(0, t.indexOf(ph)); D.pass = null; const a = {b: p.b, c: p.c, i, j: i + ph.length}, x = libre([a], [{k: 'texte', nom: 'Le passage', raw: ph, v: ph, a, long: 1}], ph); X.mark(x); X.allerA(x); },
         prendre() { prendrePassage(D.pris); },
         async fiche() { const x = cur(); if (!x) return; const s = lireCarte(x); D.st[x.key] = s; const gens = x.s === 'gens', q = sujet(x), c = await choisirFiche(gens ? titre(x, s) : q.lead ? lead() : q.nom, {neuf: !gens, outside: !q.lead}); if (!c) return; if (!gens && q.lead && c.id && !Number(D.doc.person_id)) lierLead(c); else s.person = c; if (gens) s.fiche = 'lien'; poser(x, s, {}); X.carte(); },
+        moi() { const x = cur(); if (!x) return; const s = lireCarte(x), n = sujet(x).nom; if (n) (D.moi ||= new Set()).add(fold(n)); s.lead = 1; s.person = undefined; poser(x, s, {}); X.carte(); },
         async neuve() { const x = cur(); if (!x) return; const s = lireCarte(x), q = sujet(x), [f, l] = couper(q.lead ? lead() : q.nom); D.st[x.key] = s; if (!f && !l || !l) { const c = await choisirFiche(q.lead ? lead() : q.nom, {outside: !q.lead}); if (!c) return; s.person = c; } else s.person = {neuf: 1, first: f, last: l, outside: q.lead ? 0 : 1}; if (q.lead && s.person.neuf) { D.leadNeuf = s.person; s.person = undefined; } poser(x, s, {}); X.carte(); },
         enq: seul(async () => { const x = D.step === 2 && cur(); if (x) D.st[x.key] = lireCarte(x); await choisirEnquete(); X.draw(); }),
         enqsans() { D.doc.investigation_id = 0; D.doc.investigation = null; X.save({investigation_id: 0}); X.d1(); }, enqouvre() { X.flush(); ext.openInvestigation?.(D.doc.investigation.id); },
@@ -314,9 +316,9 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
         const L = n ? candidats(n) || [] : []; el.innerHTML = `${L.slice(0, 4).map(c => `<button type="button" class="button secondary small" data-lead="${c.id}">${esc(T('C’est {n}', {n: lien(c)}))}</button>`).join('')}<button type="button" class="button secondary small" data-f="lead">${esc(T('Choisir une fiche…'))}</button>${n || L.length ? '' : `<small class="muted">${esc(T('Aucune : l’app te demandera la fiche à chaque info.'))}</small>`}`;
     };
     /** après l'ouverture : les dossiers, les fiches déjà choisies pour les mêmes noms */
-    X.accueilFiche = async () => { D.quis = new Map(); D.all.forEach(x => { const s = sx(x), q = sujet(x); if (s.s === 'pris' && s.person?.id) { if (q.nom) D.quis.set(fold(q.nom), s.person); if (x.s === 'gens') D.quis.set(fold(titre(x, s)), s.person); } }); const doc = D.doc; D.leadNeuf = null; await X.chargerDos(true); if (D.doc === doc && Number(doc.folder_id)) X.apres(() => { if (D.doc !== doc || D.home) return; if (D.step === 1) X.d1(); else if (D.step === 2) rafraichir(); }); };
+    X.accueilFiche = async () => { D.quis = new Map(); D.moi = new Set(D.all.filter(x => sx(x).lead).map(x => fold(M().quiDe(x, lead()).nom || '')).filter(Boolean)); D.all.forEach(x => { const s = sx(x), q = sujet(x); if (s.s === 'pris' && s.person?.id) { if (q.nom) D.quis.set(fold(q.nom), s.person); if (x.s === 'gens') D.quis.set(fold(titre(x, s)), s.person); } }); const doc = D.doc; D.leadNeuf = null; await X.chargerDos(true); if (D.doc === doc && Number(doc.folder_id)) X.apres(() => { if (D.doc !== doc || D.home) return; if (D.step === 1) X.d1(); else if (D.step === 2) rafraichir(); }); };
 
-    const retirer = seul(async x => { if (!x) return; const av = photo([x]), s = sx(x); let parti = null; if (!D.demo) { await X.flush(); parti = (await post({op: 'untake', id: D.doc.id, keys: [x.key]})).gone; if (s.pid) oublierFiche(s.pid); D.gens.clear(); } D.st[x.key] = {...s, s: '', quand: undefined, label: '', open: null, it: null, maj: undefined}; X.partis(parti); const msg = x.fant ? T('Retiré de l’app.') : T('Retiré de l’app. La proposition reste dans ta liste.'); if (x.fant) { X.relier(); if (D.sel === x.key) D.sel = null; X.liste(D.q); } X.draw(); if (!x.fant) return dire(msg, av); undoToast(msg, async () => { D.st[x.key] = av[0][1]; if (!D.demo) await post({op: 'take', id: D.doc.id, items: [{key: x.key, kind: x.s, title: x.titre, phrase: X.phraseDe(x), page: av[0][1].it?.page || '', file_page: x.fp || 0, degree: x.deg || '', it: av[0][1].it}]}); X.relier(); X.liste(D.q); await redess(); }); });
+    const retirer = seul(async x => { if (!x) return; const av = photo([x]), s = sx(x); let r = {}; if (!D.demo) { await X.flush(); r = await post({op: 'untake', id: D.doc.id, keys: [x.key]}); if (r.kept?.length) return X.garder(r.kept); if (s.pid) oublierFiche(s.pid); D.gens.clear(); } D.st[x.key] = {...s, s: '', quand: undefined, label: '', open: null, it: null, maj: undefined}; X.partis(r.gone, r.also); const msg = r.left?.length ? T('Retiré de l’app. Sa fiche reste : il y a autre chose dessus.') : x.fant ? T('Retiré de l’app.') : T('Retiré de l’app. La proposition reste dans ta liste.'); if (x.fant) { X.relier(); if (D.sel === x.key) D.sel = null; X.liste(D.q); } X.draw(); if (!x.fant) return dire(msg, av); undoToast(msg, async () => { D.st[x.key] = av[0][1]; if (!D.demo) await post({op: 'take', id: D.doc.id, items: [{key: x.key, kind: x.s, title: x.titre, phrase: X.phraseDe(x), page: av[0][1].it?.page || '', file_page: x.fp || 0, degree: x.deg || '', it: av[0][1].it}]}); X.relier(); X.liste(D.q); await redess(); }); });
 
     /** ranger plusieurs personnes d'un coup dans un dossier ; un nom déjà porté par une fiche : on te demande laquelle */
     async function rangerLot() {
@@ -397,7 +399,8 @@ ${C.retirees.length ? `<h4>${esc(T('Ce qui n’y est plus'))}</h4>` + li(C.retir
     const enCours = () => new Promise(res => { let oui = false; const d = ext.openDialog({eyebrow: '📚 ' + T('Tout un registre'), title: T('Remplacer le registre en cours ?'), body: `<p>${esc(T('Dans « Tout un registre », tu as donné des fichiers qui ne sont pas encore gardés. Cette liste prendrait leur place.'))}</p>`, submitLabel: T('Remplacer'), onSubmit: () => { oui = true; return true; }}); d.addEventListener('close', () => res(oui), {once: true}); });
     /** une longue liste de noms : elle se vérifie dans « Tout un registre », avec sa page */
     async function registre(x) {
-        const r = x.ou.map(a => B(a.b)).filter(b => b?.t === 'tr'), all = r.length ? D.model.blocks.filter(b => b.t === 'tr' && b.head.join('|') === r[0].head.join('|')) : [], head = r[0]?.head || []; if (!all.length) return toast(T('Je ne retrouve pas cette liste.'), 'error'); if (D.demo) return toast(T('Dans l’app, cette liste s’ouvre dans « Tout un registre ».'));
+        const r = x.ou.map(a => B(a.b)).filter(b => b?.t === 'tr'), Bk = D.model.blocks, k0 = r[0]?.head.join('|'), nu = r.length > 0 && !r[0].head.some(Boolean), all = []; if (nu) for (let i = r[0].i; i < Bk.length && (Bk[i].t === 'cap' || Bk[i].t === 'tr' && Bk[i].head.join('|') === k0); i++) { if (Bk[i].t === 'tr') all.push(Bk[i]); } else if (r.length) all.push(...Bk.filter(b => b.t === 'tr' && b.head.join('|') === k0)); const head = (r[0]?.head || []).map((h, i) => h || (nu ? T('Colonne {n}', {n: i + 1}) : h)); // (un tableau sans en-tête : ses lignes à lui, pas celles des autres)
+        if (!all.length) return toast(T('Je ne retrouve pas cette liste.'), 'error'); if (D.demo) return toast(T('Dans l’app, cette liste s’ouvre dans « Tout un registre ».'));
         await X.flush(); const R = ext.registreEntier?.R; if (R?.src === 'mine' && (R.L.length || R.files.length) && !await enCours()) return;
         const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, page = T('Page du document'), csv = [[...head, page], ...all.map(b => [...head.map((_, i) => b.cells[i]?.text), wh(b.u)])].map(l => l.map(q).join(';')).join('\r\n'), nom = court(x.titre || D.doc.title, 80).replace(/[\\/:*?"<>|]+/g, ' ').trim() || T('liste'), d = D.doc;
         ext.rangerTrouve.open('registre', {fichiers: [new File(['\ufeff' + csv], nom + '.csv', {type: 'text/csv'})], qui: {q: {livre: 'livre', gens: 'gens', asso: 'asso', ia: 'ia', moi: 'moi'}[d.kind] || 'livre', nom: d.author || '', titre: d.title || '', an: d.year || ''}});

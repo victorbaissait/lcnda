@@ -89,7 +89,7 @@
             }
             const live = t => { const el = host.querySelector('[data-jal-live]'); if (el) el.textContent = t; };
 
-            const cellPx = () => { const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)); return Math.max(32, Math.min(62, Math.floor((avail - 8) / n))); };
+            const cellPx = () => { const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)); return Math.max(32, Math.min(62, Math.floor((avail - 6 - 2 * n) / n))); };
             function cellsHtml() {
                 const s = st(), b = shown || s.b; let out = '';
                 for (let i = 0; i < s.w * s.h; i++) {

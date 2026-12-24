@@ -150,7 +150,8 @@
         if (ro()) return;
         const acc = ext.access; if (!acc) return;
         const ff = document.querySelector('#design-form [name="fontFamily"]');
-        const setFF = val => { if (!ff) return; if (![...ff.options].some(o => o.value === val)) { const o = document.createElement('option'); o.value = val; o.textContent = window.LCNDA_FONTS?.nameOf?.(val) || val; ff.appendChild(o); } ff.value = val; ff.dispatchEvent(new Event('change', {bubbles: true})); };
+        const setFF = val => { if (!ff) return; if (![...ff.options].some(o => o.value === val)) { const o = document.createElement('option'); o.value = val; o.textContent = window.LCNDA_FONTS?.nameOf?.(val) || val; ff.appendChild(o); } ff.value = val; ff.dispatchEvent(new Event('change', {bubbles: true}));
+            try { window.LCNDA_UI?.autoSavePage?.()?.save?.(); } catch (_) {} }; // gardé tout de suite (pas 0,25 s après) : le cadre, redessiné juste après, dit la police qu’on vient de choisir, pas celle d’avant
         const a11y = (font, msg) => { const ch = () => acc.set('font', font); if (A().undoLocalChange) A().undoLocalChange(msg, [acc.KEY || 'genealogie-accessibilite'], ch, () => { acc.reload?.(); redrawPanels(); }); else ch(); };
         if (k === 'legible' || k === 'dys') { a11y(k, T('Police : {name}.', {name: k === 'dys' ? 'OpenDyslexic' : 'Atkinson Hyperlegible'})); redrawPanels(); return; }
         if (k === 'app') { if ((acc.get().font || 'app') !== 'app') a11y('app', T('Police : celle de l’app.')); if (ff && ff.value !== 'system') setFF('system'); redrawPanels(); return; }
@@ -213,6 +214,7 @@
         return data;
     }
     function navApplyNow() {
+        try { A().syncDesignForm?.(NAV_DESIGN); } catch (_) {} // les champs de l'apparence encore à l'écran suivent : sinon la page, gardée toute seule 0,35 s après le clic, remettait l'ancienne place du menu
         try { A().applyDesign?.(); } catch (_) {}
         try { A().applyMenuOrder?.(); } catch (_) {}
         try { window.LCNDA_COLUMN?.apply?.(); } catch (_) {}

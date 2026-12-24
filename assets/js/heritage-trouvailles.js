@@ -66,8 +66,8 @@
         const v = V, g = v.guess, k = v.known = v.demo ? X.EXAMPLE_KNOWN : v.person ? await load(v.person.id) : g?.last ? {name: `${g.first} ${g.last}`, events: [], links: []} : null; if (v !== V) return; // sans fiche choisie : la personne dont parle le texte
         const ask = new Map();
         for (const t of v.L) {
-            if (t.fait) continue; X.facing(t, k); const s = X.sideOf(t, k), base = t.pid ? await load(t.pid) : k; t.tiers = !t.pid && (!!X.otherThan(t, k) || (t.k === 'fait' && !!t.qui && !!t.brut && !X.splitName(t.qui).last && !X.sideOf(t, k)?.lien)); // la phrase parle de quelqu'un d'autre, ou le nom de famille manque : jamais cochée toute seule
-            if (s?.role === 'autre') { const id = t.gens?.how === 'fiche' ? t.gens.id : t.gens ? 0 : s.lien?.id || 0, o = id ? await load(id) : null; t.cmp = o ? X.compare({...t, qui: ''}, o) : {s: 'nouveau', ev: null}; t.doute = X.doubts(t, o); }
+            if (t.fait) continue; X.facing(t, k); const s = X.sideOf(t, k), base = t.pid ? await load(t.pid) : k; t.tiers = !t.pid && (!!X.otherThan(t, k) || !!t.flou || (t.k === 'fait' && !!t.qui && !!t.brut && !X.splitName(t.qui).last && !X.sideOf(t, k)?.lien)); // la phrase parle de quelqu'un d'autre, ou le nom de famille manque : jamais cochée toute seule
+            if (s?.role === 'autre') { const id = t.gens?.how === 'fiche' ? t.gens.id : t.gens ? 0 : s.lien?.id || 0, o = id ? await load(id) : null; t.cmp = o ? X.compare({...t, qui: ''}, o) : {s: 'nouveau', ev: null}; t.doute = X.doubts(t, o, undefined, k); }
             else { t.cmp = base ? X.compare(t, base) : {s: 'nouveau', ev: null}; t.doute = X.doubts(t, base); }
             const u = t.fait ? null : s && !s.lien && !(s.role === 'personne' && t.cmp.s === 'pareil') ? X.splitName(s.name) : null; if (u?.last) { const key = X.flat(`${u.first} ${u.last}`); if (!ask.has(key)) ask.set(key, {...u, L: []}); ask.get(key).L.push(t); } else t.ress = [];
         }

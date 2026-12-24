@@ -20,7 +20,7 @@
     /** laisser la page afficher « Préparation… » avant une grande génération */
     const breathe = () => new Promise(res => setTimeout(res, 20));
     const rng = (c, k) => window.LCNDA_JEUX_LOGIQUE.rng(`${c.seed}:${k}`);
-    const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360));
+    const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360));
     const onSeg = (k, v, c) => { if (k === 'size') c.size = Number(v); if (k === 'level') c.level = v; if (k === 'hints') c.hints = Number(v); };
     const fresh = s => ({s, hist: [], undos: 0, hintsLeft: 0, ms: 0, finished: false, status: i18n('Partie en cours')});
 

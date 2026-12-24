@@ -147,7 +147,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.match(note, /La forme des éléments est rangée là où on s’en sert : .*le style des fiches.* La police, la taille et les couleurs se règlent ici\./s);
             assert.match(note, /Style des fiches : Papier ancien/); assert.doesNotMatch(note, /police, mouvements, listes, tableau de bord|A9|A10/);
             assert.equal(await p.locator('#design-form .lcd-hint').count(), 0, 'plus de « Designs au choix → A7 choisit la police »');
-            const set = async (name, value) => { await p.evaluate(([n, v]) => { const f = document.querySelector(`#design-form [name="${n}"]`); f.value = v; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); }, [name, value]); await p.waitForTimeout(700); };
+            const set = async (name, value) => { await p.evaluate(([n, v]) => { const f = document.querySelector(`#design-form [name="${n}"]`); f.value = v; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); }, [name, value]);
+                await p.waitForFunction(([n, v]) => String(JSON.parse(localStorage.getItem('genealogie-design') || '{}')[n] ?? '') === String(v), [name, value], {timeout: 8000}).catch(() => {}); /* (gardé un instant après : plus tard sur une machine chargée) */ await p.waitForTimeout(700); };
             const before = await look(p);
             await set('fontFamily', 'verdana');
             let l = await look(p);

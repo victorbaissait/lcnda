@@ -218,7 +218,7 @@
         return `<div class="c2-board ${opts.bump ? 'is-bump' : ''} ${dark ? 'is-night' : ''}" style="--w:${s.w};--cell:${cell}px" role="grid" aria-label="${esc(opts.label || i18n('Les archives'))}" tabindex="0">${Array.from({length: s.w * s.h}, (_, i) => cellHtml(s, i, view)).join('')}</div>`;
     }
     /** la taille d'une case selon la place (comme la partie 1) */
-    const cellFor = (host, s) => { const wrapW = Math.min(560, ((host && host.clientWidth) || 600) - (typeof window !== 'undefined' && window.innerWidth < 900 ? 24 : 360)); return Math.max(22, Math.min(52, Math.floor(Math.max(220, wrapW) / s.w))); };
+    const cellFor = (host, s) => { const wrapW = Math.min(560, ((host && host.clientWidth) || 600) - (typeof window !== 'undefined' && window.innerWidth < 900 ? 40 : 360)); return Math.max(22, Math.min(52, Math.floor(Math.max(220, wrapW) / s.w))); };
     function renderBoard(host, p, opts = {}) {
         if (!host) return null;
         host.innerHTML = `<div class="c2-scroll">${boardHtml(p, {cell: cellFor(host, p.s), ...opts})}</div>`;

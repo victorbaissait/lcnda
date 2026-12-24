@@ -184,10 +184,13 @@ def set_meta(db, **kv):
         db.execute('INSERT OR REPLACE INTO meta(key, value) VALUES(?, ?)', (k, str(v)))
 
 
-def add_sources(db, ids, year=None):
+def add_sources(db, ids, year=None, travail=None):
     for sid in ids:
         s = dict(SOURCES[sid])
         s['mention'] = s['mention'].replace('{year}', str(year or ''))
+        copie = travail.execute("SELECT value FROM meta WHERE key='era5-copie'").fetchone() if sid == 'era5' and travail else None
+        if copie:  # des années lues dans la copie du NCAR : elle est citée aussi
+            s['mention'] += ' — ' + copie[0]
         db.execute('INSERT OR REPLACE INTO sources(id, nom, licence, mention, url, mise_a_jour, sorte, annees, contenu) VALUES(?,?,?,?,?,?,?,?,?)',
                    (sid, s['nom'], s['licence'], s['mention'], s['url'], str(year or ''), s['sorte'], s['annees'], s['contenu']))
 

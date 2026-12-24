@@ -22,6 +22,7 @@
     const post = async body => { const r = await A().api('rla_write', {}, {method: 'POST', body}); return r?.result || r; };
     const oops = e => A().toast?.(e?.message || T('Ça n’a pas marché. Essaie encore.'), 'error');
     const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { oops(e); return null; } };
+    const caps = t => T(t).toLocaleUpperCase(LANG()); // le petit titre au-dessus du titre d'une fenêtre : traduit, puis en capitales
     const cut = (t, n = 150) => (t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t);
     const parts = c => String(c || '').split(/\s*;\s*/).filter(Boolean);
     const cote0 = c => (parts(c)[0] || '').trim(), cote1 = c => { const l = parts(c); return l.length > 1 ? l[0] + ' …' : l[0] || ''; };
@@ -30,11 +31,12 @@
 
     /* ═════════ la liste (lue une fois) ═════════ */
     let X = null, ready = null, compte = null, counting = null;
+    const mine = m => Object.assign(new Error(m), {clear: 1}); // une phrase à montrer telle quelle
     async function gz(name) {
-        const r = await fetch(`assets/data/${name}.json.gz?v=1`); if (!r.ok) throw new Error(T('La liste des inventaires n’est pas là : elle est dans assets/data.'));
+        const r = await fetch(`assets/data/${name}.json.gz?v=1`); if (!r.ok) throw mine(T('La liste des inventaires n’est pas là : elle est dans assets/data.'));
         const buf = new Uint8Array(await r.arrayBuffer());
         if (buf[0] !== 0x1f || buf[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(buf));
-        if (typeof DecompressionStream === 'undefined') throw new Error(T('Ce navigateur ne sait pas ouvrir ces fichiers.'));
+        if (typeof DecompressionStream === 'undefined') throw mine(T('Ce navigateur ne sait pas ouvrir ces fichiers.'));
         return JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     }
     const pause = () => new Promise(r => setTimeout(r, 0));
@@ -161,20 +163,20 @@
         const w1 = s.first || T('Regarde là'), w2 = s.next || T('ou là'), opt = (x, o) => ({...o, open: st.open.has(x.ref), here: st.open.get(x.ref) || ''});
         st.rows = new Map([...kept, ...shown].map(x => [x.ref, x]));
         const more = [];
-        if (hidden > 0) more.push(btn('step', first || shown.length ? `＋ ${esc(hidden > 1 ? T('Voir {n} autres endroits', {n: hidden}) : T('Voir un autre endroit'))}` : `📚 ${esc(w1)} (${esc(plural(L.length, T('endroit'), T('endroits')))})`, {v: 1, open: false}));
+        if (hidden > 0) more.push(btn('step', first || shown.length ? `＋ ${esc(hidden > 1 ? T('Voir {n} autres endroits', {n: hidden}) : T('Voir un autre endroit'))}` : `📚 ${esc(w1)} (${esc(plural(L.length, 'endroit', 'endroits'))})`, {v: 1, open: false}));
         else if (rest > 0 && st.step < 2 && L.length) more.push(btn('step', `＋ ${esc(T('Voir d’autres inventaires du même genre'))}`, {v: 2, open: false}));
         if (st.step && (L.length > first || st.step > 1)) more.push(btn('step', `▴ ${esc(T('Montrer moins'))}`, {v: 0, open: true}));
         const lines = kept.map(x => lineHtml(x, opt(x, {word: x.src === 'M' ? T('ajouté par toi') : T('dans ses pistes')}))).join('') + shown.map((x, i) => lineHtml(x, opt(x, {word: i ? w2 : w1, first: !i}))).join('') + (!L.length && !kept.length ? emptyLine(it, r) : '');
         el.innerHTML = `<div class="rla">${lines ? `<ul class="rla-li">${lines}</ul>` : ''}${more.length ? `<div class="rla-more">${more.join('')}</div>` : ''}</div>`;
     }
-    const listFails = e => { console.warn('[regarde-la]', e); return UI().notice ? UI().notice('warn', esc(T('La liste ne s’ouvre pas dans ce navigateur. Essaie avec un navigateur récent.'))) : ''; };
+    const listFails = e => { console.warn('[regarde-la]', e); return UI().notice ? UI().notice('warn', esc(e?.clear ? e.message : T('La liste ne s’ouvre pas dans ce navigateur. Essaie avec un navigateur récent.'))) : ''; };
     /** remplit une place (heritage-regarde-la.js : slot, leads) */
     async function fill(el, it) {
         el.classList.add('rla-host');
         let b = null; try { b = await book(it.person); } catch (e) { console.warn('[regarde-la]', e); }
         if (!b || b.quiet) { el.innerHTML = ''; el.hidden = true; return; }
         if (it.type === 'leads') { el._rla = {person: it.person, act: '', open: new Map(), rows: new Map(), draw: () => drawLeads(el, it.person)}; return el._rla.draw(); }
-        if (!X) { el.innerHTML = UI().spinner ? UI().spinner(T('Lecture de la liste…'), {inline: true}) : ''; try { await load(); } catch (e) { el.innerHTML = listFails(e); return; } }
+        if (!X) { el.innerHTML = UI().spinner ? UI().spinner(T('Lecture de la liste…'), {inline: true}) : ''; try { await load(); } catch (e) { const said = document.querySelector('.rla-host.is-fail'); el.innerHTML = said ? '' : listFails(e); el.hidden = !!said; el.classList.add('is-fail'); return; } } // (dit une fois, pas sous chaque acte)
         el._rla = {person: it.person, act: it.act, from: it.from, to: it.to, step: 0, open: new Map(), rows: new Map(), draw: () => drawAct(el, it)};
         el._rla.draw();
     }
@@ -200,7 +202,7 @@
         const by = [...services(rows.filter(r => r.state === 'todo'))]; if (!by.length) return A().toast?.(T('Tout est déjà vu.'));
         const go = ([label, l]) => ext.visitPrepare({rla: 1, archive: {label, department: X?.depName(l[0].dep) || '', key: l[0].dep, code: l[0].dep}, kinds: Object.fromEntries(RL.ACTS.map(a => [a, [RL.LABEL[a][0], actName(a)]])), years: yearsY, items: l.map(r => ({kind: r.act, name: nameOf(r.person_id), place: '', person_id: r.person_id, from: r.want_from, to: r.want_to, what: actName(r.act), where: [{series: r.cote || r.title, detail: r.title}]}))});
         if (by.length === 1 || !anchor || !UI().menuAt) return go(by[0]);
-        UI().menuAt(anchor, by.map(g => ({icon: '🗄', label: g[0], help: plural(g[1].length, T('registre'), T('registres')), run: () => go(g)})), {title: T('Quel service visites-tu ?'), id: 'rla-visite'});
+        UI().menuAt(anchor, by.map(g => ({icon: '🗄', label: g[0], help: plural(g[1].length, 'registre', 'registres'), run: () => go(g)})), {title: T('Quel service visites-tu ?'), id: 'rla-visite'});
     }
     const yearsY = it => (it.from && it.to && it.from !== it.to ? `${it.from}-${it.to}` : it.from || it.to ? String(it.from || it.to) : '');
 
@@ -208,7 +210,7 @@
     /** pour qui, et pour quel acte ? (quand on part de la liste ou d'un lieu) */
     const askWho = (ctx = {}) => new Promise(res => {
         const P = window.LCNDA_PICKER || A().picker; if (!P?.pickerField || !ext.openDialog) return res(null); let ok = null;
-        const d = ext.openDialog({eyebrow: T('📚 REGARDE LÀ'), title: T('Pour quel ancêtre ?'), submitLabel: T('＋ L’ajouter'), closeLabel: T('Annuler'),
+        const d = ext.openDialog({eyebrow: caps('📚 Regarde là'), title: T('Pour quel ancêtre ?'), submitLabel: T('＋ L’ajouter'), closeLabel: T('Annuler'),
             body: `<div class="form-grid"><div class="span-2"><span class="pk-lab">${esc(T('Ancêtre'))}</span>${P.pickerField({name: 'person_id', kind: 'person', allowCreate: false, animals: false, value: ctx.person || null})}</div>
                 <label class="span-2">${esc(T('Ce registre peut donner'))}<select name="act">${actOptions(ctx.act || 'birth')}</select></label></div><p class="ui-hint">${esc(T('Une personne encore en vie ne peut pas être choisie : rien n’est gardé pour elle.'))}</p>`,
             onSubmit: async f => { const person = Number(f.querySelector('[name=person_id]')?.value) || 0; if (!person) { A().toast?.(T('Choisis d’abord une personne.'), 'error'); return false; } const b = await book(person).catch(() => null); if (!b || b.quiet) { A().toast?.(T('Cette personne est peut-être encore en vie : rien n’est gardé pour elle.'), 'error'); return false; } ok = {person, act: f.querySelector('[name=act]').value}; return true; }});
@@ -318,7 +320,7 @@
     const depOptions = (v, any) => `<option value="">${esc(T(any))}</option>${Object.keys(DEPS()).sort((a, b) => a.localeCompare(b, 'fr', {numeric: true})).filter(d => any !== 'Tous les départements' || !GONE.includes(d)).map(d => `<option value="${d}"${d === v ? ' selected' : ''} data-i18n-off>${d} ${esc(X.depName(d))}</option>`).join('')}`;
     async function lire(cote = '', o = {}) {
         if (!ext.openDialog) return null; const st = {q: cote, ou: o.ou || (o.src === 'C' ? 'com' : o.src === 'D' ? 'dep' : ''), dep: o.dep || ''};
-        const d = ext.openDialog({eyebrow: T('🏛 ARCHIVES'), title: T('ⓘ Lire une cote'), submitLabel: T('Fermer'), onSubmit: () => true, body: `<div class="rla-lire">${UI().spinner ? UI().spinner(T('Lecture de la liste…')) : ''}</div>`}), box = d.querySelector('.rla-lire');
+        const d = ext.openDialog({eyebrow: caps('🏛 Archives'), title: T('ⓘ Lire une cote'), submitLabel: T('Fermer'), onSubmit: () => true, body: `<div class="rla-lire">${UI().spinner ? UI().spinner(T('Lecture de la liste…')) : ''}</div>`}), box = d.querySelector('.rla-lire');
         try { await counts(); } catch (e) { box.innerHTML = listFails(e); return d; }
         box.innerHTML = `<div class="form-grid"><label class="span-2">${esc(T('La cote'))}<input type="text" name="q" maxlength="200" autocomplete="off" placeholder="3 E 12, 4 Q 2/114, GG 5…" value="${esc(st.q)}" data-i18n-off></label>
             <label>${esc(T('Elle vient de'))}<select name="ou">${OU.map(([k, l]) => `<option value="${k}"${k === st.ou ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label><label>${esc(T('Département'))}<select name="dep">${depOptions(st.dep, 'Je ne sais pas')}</select></label></div><div data-rla-out aria-live="polite"></div>`;
@@ -374,7 +376,7 @@
             skin(host); Object.assign(last, {q: g.q, dep: g.dep, from: g.from, to: g.to, k: g.k, w: g.w}); st.from = Number(g.from) || 0; st.to = Number(g.to) || 0; // les années tapées sont celles qu'il cherche : gardées avec la piste
             const r = X.search({...params(), limit: g.page * 10}), of = new Map((BOOK.get(g.person)?.rows || []).filter(x => x.act === st.act && x.ref).map(x => [x.ref, x]));
             const L = r.rows.map(norm).map(x => (of.has(x.ref) ? {...x, lead: of.get(x.ref)} : x)); st.rows = new Map(L.map(x => [x.ref, x]));
-            const any = !!(g.q || g.dep || g.ins || g.from || g.to || g.k.length); q('[data-rla-tot]').textContent = plural(r.total, T('inventaire'), T('inventaires')) + (any || g.w ? '' : ' ' + T('(sans les papiers d’après 1940)')); q('[data-rla-clear]').hidden = !(any || g.w);
+            const any = !!(g.q || g.dep || g.ins || g.from || g.to || g.k.length); q('[data-rla-tot]').textContent = plural(r.total, 'inventaire', 'inventaires') + (any || g.w ? '' : ' ' + T('(sans les papiers d’après 1940)')); q('[data-rla-clear]').hidden = !(any || g.w);
             q('[data-rla-res]').innerHTML = L.map(x => lineHtml(x, {anyone: !g.person, open: st.open.has(x.ref), here: st.open.get(x.ref) || ''})).join('') || `<li class="rla-lieu is-empty"><b>${esc(T('Rien avec ces mots'))}</b><p>${esc(T('Essaie un seul mot : « notaire », « hospice », une commune, ou une cote comme « 3 Q ».'))}</p></li>`;
             q('[data-rla-suite]').innerHTML = r.total > L.length ? `<button type="button" class="button secondary" data-rla-next>＋ ${esc(T('Voir la suite'))}</button>` : '';
             q('[data-rla-kinds] summary small').textContent = g.k.length ? `(${g.k.length})` : '';
@@ -410,7 +412,7 @@
     }
     function open(o = {}) {
         if (!ext.openDialog) return null;
-        const d = ext.openDialog({eyebrow: T('🏛 ARCHIVES'), title: T('📚 Chercher dans les inventaires'), wide: true, submitLabel: T('Fermer'), onSubmit: () => true, body: `<p class="muted">${esc(T('59 449 inventaires de départements et de communes, avec leur cote. Ce que tu trouves s’ajoute à ce qui manque à un ancêtre.'))}</p><div data-rla-win></div>`});
+        const d = ext.openDialog({eyebrow: caps('🏛 Archives'), title: T('📚 Chercher dans les inventaires'), wide: true, submitLabel: T('Fermer'), onSubmit: () => true, body: `<p class="muted">${esc(T('59 449 inventaires de départements et de communes, avec leur cote. Ce que tu trouves s’ajoute à ce qui manque à un ancêtre.'))}</p><div data-rla-win></div>`});
         d.classList.add('rla-dialog'); renderSearch(d.querySelector('[data-rla-win]'), o).then(() => { if (matchMedia('(min-width: 700px)').matches) d.querySelector('[data-rla-g="q"]')?.focus(); }); return d;
     }
 
@@ -442,12 +444,12 @@
             const had = document.activeElement?.matches?.('[data-rla-lq]') ? document.activeElement.selectionStart : null;
             host.innerHTML = `<section class="maintenance-panel full-width"><div class="rla-bar">${UI().segmented({label: T('Montrer'), cls: 'rla-fs', items: [['', T('Toutes'), rows.length], ...STATES.map(z => [z[0], `${z[1]} ${T(z[2])}`, n[z[0]]])].map(([k, l, c]) => ({on: g.state === k, attrs: `data-rla-fst="${k}"`, html: `${esc(l)} <small>${c}</small>`}))})}
                 <label>${esc(T('Ranger par'))}<select data-rla-by>${[['service', 'Service d’archives'], ['person', 'Ancêtre'], ['act', 'Acte cherché']].map(([k, l]) => `<option value="${k}"${k === by ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label><label>${esc(T('Filtrer'))}<input type="search" data-rla-lq value="${esc(g.q)}" placeholder="${esc(T('Un nom, un titre, une cote'))}"></label></div>
-                ${[...G].sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([k, l], i) => `<section class="rla-group" data-rla-id="${i}"><header><h3 data-i18n-off>${by === 'service' ? '🏛 ' : ''}${esc(k)} <small>${esc(plural(l.length, T('registre'), T('registres')))}</small></h3><div class="rla-bt"><button type="button" class="button small secondary" data-rla-gc="${i}">⧉ ${esc(T('Copier'))}</button>${!RO() && ext.visitPrepare && l.some(r => r.state === 'todo') ? `<button type="button" class="button small secondary" data-rla-gv="${i}">🗄 ${esc(T('Préparer une visite'))}</button>` : ''}</div></header>
+                ${[...G].sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([k, l], i) => `<section class="rla-group" data-rla-id="${i}"><header><h3 data-i18n-off>${by === 'service' ? '🏛 ' : ''}${esc(k)} <small>${esc(plural(l.length, 'registre', 'registres'))}</small></h3><div class="rla-bt"><button type="button" class="button small secondary" data-rla-gc="${i}">⧉ ${esc(T('Copier'))}</button>${!RO() && ext.visitPrepare && l.some(r => r.state === 'todo') ? `<button type="button" class="button small secondary" data-rla-gv="${i}">🗄 ${esc(T('Préparer une visite'))}</button>` : ''}</div></header>
                     <ul class="rla-li">${l.sort((a, b) => a.cote.localeCompare(b.cote, 'fr', {numeric: true})).map(r => { const x = {...ofLead(r), ref: String(r.id)}; st.rows.set(x.ref, x); return lineHtml(x, {go: true, open: st.open.has(x.ref), here: st.open.get(x.ref) || '', head: `<span class="rla-who"><button type="button" class="table-link" data-h-person="${Number(r.person_id)}" data-i18n-off>${esc(nameOf(r.person_id))}</button> <span>${RL.LABEL[r.act]?.[0]} ${esc(actName(r.act))}${yearsOf(r) ? ` · ${esc(yearsOf(r))}` : ''}</span></span>`}); }).join('')}</ul></section>`).join('') || (A().empty ? A().empty(T('Aucune piste avec ces filtres')) : '')}</section>`;
             const lists = [...G].sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(x => x[1]); host._lists = lists;
             if (had != null) { const i = host.querySelector('[data-rla-lq]'); i.focus(); i.setSelectionRange(had, had); }
         }
-        host.oninput = e => { if (e.target.matches('[data-rla-lq]')) { g.q = e.target.value; clearTimeout(host._tm); host._tm = setTimeout(draw, 160); } if (e.target.matches('[data-rla-by]')) { RL.save({group: e.target.value}); } };
+        host.oninput = e => { if (e.target.matches('[data-rla-lq]')) { g.q = e.target.value; clearTimeout(host._tm); host._tm = setTimeout(draw, 160); } if (e.target.matches('[data-rla-by]')) { RL.save({group: e.target.value}); host.querySelector('[data-rla-by]')?.focus(); } };
         host.onclick = e => { const b = e.target.closest('button'); if (!b) return;
             if (b.dataset.rlaFst !== undefined) { g.state = b.dataset.rlaFst; draw(); host.querySelector(`[data-rla-fst="${g.state}"]`)?.focus(); }
             else if (b.dataset.rlaGc !== undefined) copy(textOf(host._lists[Number(b.dataset.rlaGc)], true), T('Les pistes sont copiées.'));
@@ -466,7 +468,7 @@
         const st = box._rla = {person: 0, act: '', open: new Map(), rows: new Map(), draw: () => draw()};
         function draw() {
             skin(box); const l = rows.filter(x => !g.k || x.k === g.k), v = l.slice(0, g.n); st.rows = new Map(v.map(x => [x.ref, x]));
-            box.innerHTML = `<p>${esc(r.total ? T('{n} dans la liste officielle pour {lieu}.', {n: plural(r.total, T('inventaire'), T('inventaires')), lieu: t.name}) : T('Aucun inventaire dans la liste officielle pour {lieu}.', {lieu: t.name}))}${seat ? ' ' + esc(T('Son canton d’avant 2015 : {c}, où l’on trouve souvent ses notaires et l’enregistrement.', {c: t.seatName})) : ''}</p>
+            box.innerHTML = `<p>${esc(r.total ? T('{n} dans la liste officielle pour {lieu}.', {n: plural(r.total, 'inventaire', 'inventaires'), lieu: t.name}) : T('Aucun inventaire dans la liste officielle pour {lieu}.', {lieu: t.name}))}${seat ? ' ' + esc(T('Son canton d’avant 2015 : {c}, où l’on trouve souvent ses notaires et l’enregistrement.', {c: t.seatName})) : ''}</p>
                 ${kinds.length > 1 ? `<div class="rla-puces">${[['', '📚', T('Tout'), rows.length], ...kinds.map(k => [k, M.KINDS[k][0], T(M.KINDS[k][2]), rows.filter(x => x.k === k).length])].map(([k, i, n, c]) => `<button type="button" class="button small${g.k === k ? '' : ' secondary'}" aria-pressed="${g.k === k}" data-rla-pk="${k}">${i} ${esc(n)} <small>${c}</small></button>`).join('')}</div>` : ''}
                 ${v.length ? `<ul class="rla-li">${v.map(x => lineHtml(x, {anyone: true, open: st.open.has(x.ref), here: st.open.get(x.ref) || ''})).join('')}</ul>` : ''}
                 <div class="rla-bt rla-foot">${l.length > v.length ? `<button type="button" class="button small secondary" data-rla-pn>＋ ${esc(T('Voir la suite'))} (${l.length - v.length})</button>` : ''}<button type="button" class="button small secondary" data-rla-po="${t.ins}">🔍 ${esc(T('Chercher dans toute la liste'))}</button>${seat ? `<button type="button" class="button small secondary" data-rla-po="${t.seat}">📍 ${esc(T('Voir son canton : {c}', {c: t.seatName}))} <small>${seat}</small></button>` : ''}</div>`;
@@ -532,5 +534,5 @@
         root.querySelectorAll('[data-rla-d]').forEach(el => { const [a, x, y] = el.dataset.rlaD.split('|'), it = {act: a, person: -1, last: 'MAZAUD', from: Number(x), to: Number(y), place: 'Arc-en-Barrois', dep: '52', lat: null, lon: null}; el._rla = {demo: 1, person: -1, act: a, step: 0, open: new Map(), rows: new Map(), draw: () => { drawAct(el, it); el.querySelectorAll('[data-rla-b="add"], [data-rla-b="more"]').forEach(b => { b.disabled = true; }); const z = S().acts[a]?.on === 0; if (z || !S().on) { el.hidden = false; el.innerHTML = `<p class="muted">${esc(T('Pas montré.'))}</p>`; } }}; el._rla.draw(); });
     }
 
-    ext.regardeUi = {fill, fillAll, open, page, place, settings, lire, tuto: o => ext.regardeTuto?.open(o), deco, marks, srcLine, say, counts, load, resolve, lookFor, depOptions, copy, lineHtml, norm, refOf, book, moveLi, SURE, GONE, FA, LIMITS, sourceLine, get X() { return X; }, get compte() { return compte; }}; // (pas d'Object.assign ici : il copierait la valeur d'un « get », donc rien)
+    ext.regardeUi = {fill, fillAll, open, page, place, settings, lire, tuto: o => ext.regardeTuto?.open(o), deco, marks, srcLine, say, counts, load, resolve, lookFor, depOptions, copy, lineHtml, norm, refOf, book, moveLi, caps, SURE, GONE, FA, LIMITS, sourceLine, get X() { return X; }, get compte() { return compte; }}; // (pas d'Object.assign ici : il copierait la valeur d'un « get », donc rien)
 })();

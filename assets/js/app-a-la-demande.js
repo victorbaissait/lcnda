@@ -47,14 +47,14 @@
             'app-jeu-plateau2.js?v=1', 'app-jeu-backgammon-moteur.js?v=1', 'app-jeu-backgammon.js?v=2', 'app-jeu-jacquet-moteur.js?v=1', 'app-jeu-awale-moteur.js?v=1', 'app-jeu-awale.js?v=1',
             'app-jeu-moulin-moteur.js?v=1', 'app-jeu-moulin.js?v=1', 'app-jeu-halma-moteur.js?v=1', 'app-jeu-halma.js?v=1', 'app-jeu-421-moteur.js?v=1', 'app-jeu-421.js?v=1', 'app-jeu-dixmille-moteur.js?v=1', 'app-jeu-dixmille.js?v=1',
             'app-jeu-2048-moteur.js?v=1', 'app-jeu-2048.js?v=1', 'app-jeu-demineur-moteur.js?v=1', 'app-jeu-demineur.js?v=1', 'app-jeu-mahjong-moteur.js?v=1', 'app-jeu-mahjong.js?v=1', 'app-jeu-trois-tuiles-moteur.js?v=1', 'app-jeu-trois-tuiles.js?v=3',
-            'app-jeu-reversi-moteur.js?v=1', 'app-jeu-reversi.js?v=1', 'app-jeu-go-moteur.js?v=3', 'app-jeu-go.js?v=3',
+            'app-jeu-reversi-moteur.js?v=1', 'app-jeu-reversi.js?v=1', 'app-jeu-go-moteur.js?v=3', 'app-jeu-go.js?v=4',
             'app-jeu-mots-moteur.js?v=1', 'app-jeu-mots.js?v=2', 'app-jeu-mots2.js?v=1',
-            'app-jeu-casse-tete-moteur.js?v=2', 'app-jeu-sudoku-variantes-moteur.js?v=2', 'app-jeu-casse-tete.js?v=2', 'app-jeu-casse-tete2.js?v=1',
-            'app-jeu-casse-tete3-moteur.js?v=2', 'app-jeu-casse-tete3.js?v=2', 'app-jeu-casse-tete3b.js?v=2',
-            'app-jeu-casse-tete4a-moteur.js?v=1', 'app-jeu-casse-tete4a.js?v=1',
-            'app-jeu-casse-tete4b-moteur.js?v=1', 'app-jeu-casse-tete4b.js?v=1',
-            'app-jeu-couples-moteur.js?v=1', 'app-jeu-couples.js?v=1', 'app-jeu-alignes-moteur.js?v=1', 'app-jeu-alignes.js?v=1', 'app-jeu-petits-moteur.js?v=1', 'app-jeu-petits.js?v=1',
-            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=6', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=4', 'app-jeu-atelier-niveaux-moteur.js?v=2', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=3', 'app-jeu-defis.js?v=10', 'app-jeu-defis2.js?v=1',
+            'app-jeu-casse-tete-moteur.js?v=2', 'app-jeu-sudoku-variantes-moteur.js?v=2', 'app-jeu-casse-tete.js?v=3', 'app-jeu-casse-tete2.js?v=2',
+            'app-jeu-casse-tete3-moteur.js?v=2', 'app-jeu-casse-tete3.js?v=3', 'app-jeu-casse-tete3b.js?v=3',
+            'app-jeu-casse-tete4a-moteur.js?v=1', 'app-jeu-casse-tete4a.js?v=2',
+            'app-jeu-casse-tete4b-moteur.js?v=1', 'app-jeu-casse-tete4b.js?v=2',
+            'app-jeu-couples-moteur.js?v=1', 'app-jeu-couples.js?v=2', 'app-jeu-alignes-moteur.js?v=1', 'app-jeu-alignes.js?v=2', 'app-jeu-petits-moteur.js?v=1', 'app-jeu-petits.js?v=1',
+            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=7', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=5', 'app-jeu-atelier-niveaux-moteur.js?v=2', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=3', 'app-jeu-defis.js?v=11', 'app-jeu-defis2.js?v=1',
             'app-jeu-famille2-moteur.js?v=2', 'app-jeu-famille2.js?v=1', 'app-jeu-famille2b.js?v=1',
             'app-jeu-famille3-moteur.js?v=2', 'app-jeu-famille3.js?v=1', 'app-jeu-famille3b.js?v=1', 'app-jeu-quiz-oeuvres.js?v=1',
             'app-jeu-plateau3-hex-moteur.js?v=1', 'app-jeu-plateau3-hex.js?v=1', 'app-jeu-plateau3-fanorona-moteur.js?v=1', 'app-jeu-plateau3-fanorona.js?v=1',
@@ -94,15 +94,15 @@
         // 📁 Dossiers de personnes : la page d'un dossier, le choix d'un dossier, l'ajout de gens cités (heritage-dossiers-personnes.js : page())
         dossiersPersonnes: ['heritage-dossiers-personnes-page.js?v=1'],
         // 📚 Ranger ce qu'on a trouvé : ses trois parties, chacune à sa première ouverture (app-ranger-trouve.js : ensure())
-        documentLu: ['app-document-lu-core.js?v=1', 'heritage-document-lu.js?v=3', 'heritage-document-lu-b.js?v=3', 'heritage-document-lu-c.js?v=3'],
+        documentLu: ['app-document-lu-core.js?v=2', 'heritage-document-lu.js?v=4', 'heritage-document-lu-b.js?v=4', 'heritage-document-lu-c.js?v=4'],
         documentLuExemple: ['app-document-lu-exemple.js?v=1'],
-        registreEntier: ['app-registre-entier-core.js?v=2', 'heritage-registre-entier.js?v=4', 'heritage-registre-entier-b.js?v=4'],
+        registreEntier: ['app-registre-entier-core.js?v=3', 'heritage-registre-entier.js?v=5', 'heritage-registre-entier-b.js?v=5'],
         registreEntierExemple: ['app-registre-entier-exemple.js?v=1'],
         // 📚 les noms d'un registre dans la page d'un recueil et d'un dépouillement (heritage-recueils.js, heritage-depouillements.js)
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
-        trouvailles: ['app-trouvailles-core.js?v=4', 'heritage-trouvailles.js?v=4', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
+        trouvailles: ['app-trouvailles-core.js?v=5', 'heritage-trouvailles.js?v=5', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
-        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=3', 'heritage-regarde-la-b.js?v=3'],
+        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=4', 'heritage-regarde-la-b.js?v=4'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
         musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=4'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())

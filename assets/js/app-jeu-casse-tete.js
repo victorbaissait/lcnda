@@ -76,7 +76,7 @@
             const clueHtml = (list, done, kind, k) => `<div class="jlg-clue jlg-k${kind} ${done ? 'is-done' : ''}" aria-label="${esc(i18n(kind === 'r' ? 'Ligne {n}' : 'Colonne {n}', {n: k + 1}))} : ${esc(list.join(' ') || '0')}">${(list.length ? list : [0]).map(v => `<b>${v}</b>`).join('')}</div>`;
             function draw() {
                 const st = s(), wrong = showWrong ? new Set(E.wrong(st)) : new Set(), done = over();
-                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)), clueW = n >= 15 ? 4 : n >= 10 ? 3.4 : 2.4;
+                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), clueW = n >= 15 ? 4 : n >= 10 ? 3.4 : 2.4;
                 const cell = Math.max(18, Math.min(40, Math.floor((avail - 8) / (n + clueW))));
                 api.sub([i18n('Grille {n} × {n}', {n}), i18n(c.kind === 'motif' ? 'Un motif au hasard' : 'Un dessin')].join(' · '));
                 let html = `<div class="jlg-corner"></div>`;
@@ -197,7 +197,7 @@
             function draw() {
                 const hadFocus = !!host.querySelector('.jsd-board')?.contains(document.activeElement);
                 const st = s(), bad = c.errors ? new Set([...E.conflicts(st), ...E.wrong(st)]) : new Set(), done = over();
-                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)), cell = Math.max(32, Math.min(56, Math.floor((avail - 10) / n)));
+                const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), cell = Math.max(32, Math.min(56, Math.floor((avail - 10) / n)));
                 const selV = sel >= 0 ? st.v[sel] : -1, peers = sel >= 0 ? new Set(E.peers(st, sel)) : new Set();
                 api.sub([...(vr !== 'classique' ? [variantTxt(vr)] : []), i18n('Grille {n} × {n}', {n}), i18n((LEVELS.find(x => x[0] === c.level) || LEVELS[1])[1])].join(' · '));
                 let cells = '';

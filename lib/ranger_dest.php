@@ -20,7 +20,7 @@ declare(strict_types=1);
  *
  * $it : dest = info | evt | acte | nom | personne | lien | note | piste | question | hypothese | document | livre | lieu | courrier |
  *       image | dossier | cite (juste son nom, dans « Noms cités ») | rien
- *       person_id, ou person {first, last, gender (m|f), birth, death, birth_place, death_place, occupation, living, outside}
+ *       person_id, ou person {first, last, gender (m|f), birth, death, birth_place, death_place, birth_text, death_text (ce que le document écrit, quand on ne sait pas le découper : la description), occupation, living, outside}
  *       event {tag|type_id|slug, date, place|place_id, text} · title · text · quote (la phrase exacte) · page (imprimée) · file_page (dans le fichier)
  *       seen (« j’ai vu l’acte moi-même ») · degree etabli|probable|hypothese|inconnu · investigation_id · folders [ids] · ref {archive, commune, register, years, cote, view, act}
  *       conflict fiche|doc|deux (sa fiche a déjà une naissance, un décès… qui dit autre chose) · related_id ou related {…} et relation
@@ -349,13 +349,20 @@ function rgd_person_fields(array $p): array
         'living_status' => !empty($p['living']) ? 'living' : 'unknown', 'occupation' => rgd_str($p['occupation'] ?? '', 200), 'outside_genealogy' => !empty($p['outside']) ? 1 : 0];
 }
 
+/** « ? », « — », « Inconnu », « non trouvé » : ce n’est pas une date ni un lieu, rien à écrire */
+function rgd_nothing(string $t): bool
+{
+    return (bool) preg_match('/^(?:[\s?—–\-.…*]*|(?:date\s+|lieu\s+)?inconnue?s?|(?:non|pas)\s+(?:trouvé|retrouvé|connu|renseigné|su|dit)e?s?|néant)[\s.?!]*$/iu', $t);
+}
+
 /** ce que le document dit d’une fiche qu’il a fait créer : sa naissance et son décès (seulement ce qu’elle n’a pas encore), et d’où elle vient */
 function rgd_person_dates(PDO $pdo, int $pid, array $p, array $s, int $sid, array $it, array &$R): void
 {
-    foreach ([['BIRT', 'birth', 'birth_place'], ['DEAT', 'death', 'death_place']] as [$tag, $k, $kp]) {
-        $d = rgd_str($p[$k] ?? '', 120); $l = rgd_str($p[$kp] ?? '', 200); if ($d === '' && $l === '') { continue; }
+    foreach ([['BIRT', 'birth'], ['DEAT', 'death']] as [$tag, $k]) {
+        $d = rgd_str($p[$k] ?? '', 120); $l = rgd_str($p[$k . '_place'] ?? '', 200); $x = rgd_long($p[$k . '_text'] ?? '', 2000);
+        [$d, $l, $x] = array_map(static fn(string $z): string => rgd_nothing($z) ? '' : $z, [$d, $l, $x]); if ($d === '' && $l === '' && $x === '') { continue; }
         [$type] = rgd_type($pdo, ['tag' => $tag], $tag, $R); $q = $pdo->prepare('SELECT 1 FROM events WHERE person_id=? AND event_type_id=? LIMIT 1'); $q->execute([$pid, $type]); $has = (bool) $q->fetchColumn(); $q->closeCursor();
-        if (!$has) { rgd_event_new($pdo, ['event_scope' => 'person', 'person_id' => $pid, 'event_type_id' => $type], $d, ['place' => $l], '', '', $s, $sid, $it, $R); }
+        if (!$has) { rgd_event_new($pdo, ['event_scope' => 'person', 'person_id' => $pid, 'event_type_id' => $type], $d, ['place' => $l], '', $x, $s, $sid, $it, $R); }
     }
     $q = $pdo->prepare("SELECT 1 FROM source_links WHERE entity_type='person' AND entity_id=? AND source_record_id=? LIMIT 1"); $q->execute([$pid, $sid]); $has = (bool) $q->fetchColumn(); $q->closeCursor();
     if (!$has) { rgd_cite($pdo, 'person', $pid, $sid, $s, $it, $R); }
@@ -790,7 +797,8 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
         require_once __DIR__ . '/dossiers_personnes.php'; if (!function_exists('pfd_add')) { throw new LcndaBadInput(rgd_t('Les dossiers de personnes ne sont pas encore là.')); }
         $n = 0; foreach ($folders as $f) { $a = pfd_add($pdo, $f, [$pid], rgd_long($it['folder_note'] ?? ($dest === 'dossier' || $dest === 'personne' ? $text : ''), 2000), ['kind' => 'document', 'label' => rgd_short($from, 280), 'ref' => $s['media_id'] ? 'media:' . $s['media_id'] : '']); if ($a['added']) { $R['done'][] = ['table' => 'person_folder_items', 'id' => $f, 'person' => $pid]; $n++; } }
         if (!$n && ($dest === 'dossier' || $dest === 'personne') && empty($R['created'])) { $R['already'] = true; }
-        if ($dest === 'dossier') { $where = $n > 1 ? rgd_t('{n} dossiers', ['n' => $n]) : rgd_folder_name($pdo, $folders[0]); $R['open'] = ['kind' => 'folder', 'id' => $folders[0]]; }
+        if ($dest === 'dossier' || $dest === 'personne') { $where = $n > 1 ? rgd_t('{n} dossiers', ['n' => $n]) : rgd_folder_name($pdo, $folders[0]); }
+        if ($dest === 'dossier') { $R['open'] = ['kind' => 'folder', 'id' => $folders[0]]; }
     }
     if ($inv && in_array($dest, ['piste', 'question', 'document', 'hypothese', 'rien'], true) || ($inv && !$pid && in_array($dest, ['note', 'image', 'acte'], true))) {
         $q = $pdo->prepare('SELECT title FROM investigations WHERE id=?'); $q->execute([$inv]); $where = (string) $q->fetchColumn(); $q->closeCursor(); $R['open'] = ['kind' => 'investigation', 'id' => $inv];

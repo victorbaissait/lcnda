@@ -212,9 +212,9 @@ function rgt_places(PDO $pdo, array $r): array
 /** « IMG_3196.JPG » → « 3196 » (comme photoKey() du moteur) */
 function rgt_photo_key(string $n): string
 {
-    $b = basename(str_replace('\\', '/', $n)); $b = rgt_fold((string) preg_replace('/\.(jpe?g|png|webp|tiff?|heic|heif|gif|bmp|avif)$/i', '', $b));
-    $b = (string) preg_replace('/^(photo|image|vue|img|dsc[nf]?|p)[ _-]*(?=\d)/', '', $b);
-    return rgt_key(preg_match('/^\d{1,15}$/', $b) ? (string) (int) $b : $b);
+    $n = str_replace('\\', '/', $n); $p = strrpos($n, '/'); $b = (string) preg_replace('/\.(jpe?g|png|webp|tiff?|heic|heif|gif|bmp|avif)$/i', '', $p === false ? $n : substr($n, $p + 1));
+    $b = (string) preg_replace('/^(photo|image|vue|img|dsc[nf]?|p)[ _-]*(?=\d)/', '', rgt_fold(mb_strtolower((string) preg_replace('/[,;|!]+/', ' ', $b))));
+    return rgt_key(preg_match('/^\d{1,15}$/', $b) ? (string) (int) $b : trim(mb_substr($b, -150)));
 }
 /** ce qui est une photo : l'image, et aussi le « document » ou la « carte postale » dont le fichier est une image (une page de registre est souvent classée « document ») */
 const RGT_PHOTO = "(m.media_type='image' OR lower(m.filename) GLOB '*.jpg' OR lower(m.filename) GLOB '*.jpeg' OR lower(m.filename) GLOB '*.png' OR lower(m.filename) GLOB '*.webp' OR lower(m.filename) GLOB '*.gif' OR lower(m.filename) GLOB '*.avif' OR lower(m.filename) GLOB '*.bmp' OR lower(m.filename) GLOB '*.tif' OR lower(m.filename) GLOB '*.tiff' OR lower(m.filename) GLOB '*.hei[cf]')";
@@ -224,7 +224,10 @@ function rgt_photos_en_plus(PDO $pdo, array $r): array
     if (empty($r['recueil_id'])) { return []; } $out = [];
     $s = $pdo->prepare("SELECT i.media_id, m.title, m.filename, m.thumbnail FROM recueil_images i JOIN media m ON m.id=i.media_id WHERE i.recueil_id=? AND i.page_id IS NOT NULL AND i.role<>'detail' AND " . RGT_PHOTO . " AND NOT EXISTS(SELECT 1 FROM rgt_photos p WHERE p.registre_id=? AND p.media_id=i.media_id) ORDER BY i.id LIMIT 4000");
     $s->execute([(int) $r['recueil_id'], (int) $r['id']]);
-    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) { $k = rgt_photo_key((string) $p['title']) ?: rgt_photo_key((string) $p['filename']); if ($k !== '' && !isset($out[$k])) { $out[$k] = $p; } }
+    $l = $s->fetchAll(PDO::FETCH_ASSOC); if (!$l) { return []; } $s = $pdo->prepare('SELECT k FROM rgt_photos WHERE registre_id=? AND media_id IS NOT NULL'); $s->execute([(int) $r['id']]); $pris = array_flip(array_map('strval', $s->fetchAll(PDO::FETCH_COLUMN))); $num = [];
+    foreach ($l as $p) { // au même titre qu'une autre : « titre (2) », comme distinctes() du moteur ; aucune ne se perd
+        $b = rgt_photo_key((string) $p['title']) ?: (rgt_photo_key((string) $p['filename']) ?: 'photo'); for ($k = $b, $j = $num[$b] ?? 1; isset($out[$k]) || isset($pris[$k]);) { $k = $b . ' (' . ++$j . ')'; } $num[$b] = $j; $out[$k] = $p;
+    }
     return $out;
 }
 /** … et elles y sont écrites à la première écriture ; les noms qui attendaient leur photo vont à sa page */
@@ -351,6 +354,27 @@ function rgt_params(int $rid, float $n, array $x, int $annee, float $zmax = 130.
         rgt_json($lu ?: (object) []), $moi ? rgt_json($moi) : '', $suivi ? rgt_json($suivi) : '', $z ? rgt_json($z) : '', $zm ? rgt_json($zm) : '', $non ? rgt_json($non) : ''];
 }
 
+/** des photos que le tableau cite, lesquelles sont déjà dans l'app (le même nom de fichier, gardé dans le titre) ? Rien n'est écrit : l'écran les montre, l'utilisateur les prend.
+ *  Un numéro porté par plusieurs photos : celle qui va avec les autres (le même recueil, sinon ajoutée le même jour) */
+function rgt_app(PDO $pdo, array $d): array
+{
+    $want = array_flip(rgt_keys($d['keys'] ?? [], 12000)); $c = $in = $poids = $out = $ou = $quand = []; $doubles = 0; if (!$want) { return ['photos' => [], 'ou' => [], 'doubles' => 0]; }
+    if (db_table_exists($pdo, 'recueil_images')) { foreach ($pdo->query('SELECT DISTINCT media_id, recueil_id FROM recueil_images WHERE page_id IS NOT NULL')->fetchAll(PDO::FETCH_NUM) as $x) { $in[(int) $x[0]][] = 'r' . (int) $x[1]; } }
+    $s = $pdo->query('SELECT m.id, m.title, m.filename, m.thumbnail, m.created_at FROM media m WHERE ' . RGT_PHOTO . ' ORDER BY m.id');
+    while ($m = $s->fetch(PDO::FETCH_ASSOC)) {
+        $k = rgt_photo_key(str_replace(['/', '\\'], ' ', (string) $m['title'])); if ($k === '' || !isset($want[$k])) { $k = rgt_photo_key((string) $m['filename']); if ($k === '' || !isset($want[$k])) { continue; } }
+        $jour = 'j' . substr((string) $m['created_at'], 0, 10); $quand[$jour] ??= (string) $m['created_at']; $c[$k][] = $m + ['g' => [...($in[(int) $m['id']] ?? []), $jour]];
+    }
+    $s->closeCursor();
+    foreach ($c as $l) { $vu = []; foreach ($l as $m) { foreach ($m['g'] as $g) { $vu[$g] = true; } } foreach ($vu as $g => $_) { $poids[$g] = ($poids[$g] ?? 0) + 1; } }
+    foreach ($c as $k => $l) {
+        $best = null; $top = -1.0; $par = ''; foreach ($l as $m) { foreach ($m['g'] as $g) { $p = $poids[$g] + ($g[0] === 'r' ? .5 : 0); if ($p > $top) { $top = $p; $best = $m; $par = $g; } } }
+        if (count($l) > 1) { $doubles++; } $ou[$par] = ($ou[$par] ?? 0) + 1;
+        $out[] = ['k' => (string) $k, 'id' => (int) $best['id'], 'title' => (string) $best['title'], 'filename' => (string) $best['filename'], 'thumbnail' => (string) ($best['thumbnail'] ?: $best['filename'])];
+    }
+    arsort($ou); $la = []; foreach (array_slice($ou, 0, 6, true) as $g => $n) { if ($g[0] === 'r') { $rec = rcdp_recueil_row($pdo, (int) substr($g, 1)); $la[] = ['recueil' => (int) substr($g, 1), 'titre' => (string) ($rec['title'] ?? ''), 'n' => $n, 'registre' => rgt_de($pdo, (int) substr($g, 1))]; } else { $la[] = ['jour' => $quand[$g] ?? '', 'n' => $n]; } }
+    return ['photos' => $out, 'ou' => $la, 'doubles' => $doubles];
+}
 /** une photo est arrivée (envoyée par lib/lots.php, ou déjà dans l'app : la même empreinte) */
 function rgt_set_photos(PDO $pdo, array $d): array
 {
@@ -1009,6 +1033,7 @@ function rgt_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): 
                 default => throw new LcndaBadInput('Demande inconnue.'),
             });
         }
+        if ($action === 'rgt_app') { json_response(['result' => rgt_app($pdo, $payload)]); } // rien n'est écrit : seulement une longue liste à demander
         $pdo->beginTransaction();
         $out = match ($action) {
             'rgt_start' => rgt_start($pdo, $payload),

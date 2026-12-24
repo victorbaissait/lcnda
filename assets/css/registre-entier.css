@@ -60,6 +60,9 @@
 /* 2. les colonnes */
 .rgt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px;align-items:start}.rgt-two h4.rgt-h{margin-top:0}
 .rgt-fs{display:grid;gap:8px}
+.rgt-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:0 0 12px}
+.rgt-mini figure{margin:0;border:var(--line);background:var(--white);min-width:0}.rgt-mini img{display:block;width:100%;height:84px;object-fit:cover;background:var(--blue-soft)}
+.rgt-mini figcaption{padding:4px 6px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-top:var(--line)}
 .rgt-f{display:flex;gap:10px;align-items:flex-start;border:var(--line);padding:9px 11px;cursor:pointer;background:var(--white)}
 .rgt-f:has(:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}.rgt-f:has(:disabled){cursor:default}.rgt-f input{margin-top:3px}
 .rgt-f small,.rgt-c small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.rgt-f b,.rgt-c b{overflow-wrap:anywhere}

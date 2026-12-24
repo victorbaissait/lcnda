@@ -119,7 +119,7 @@
                 const play = g.phase === 'play', mine = play && human(st.turn) && !busy && !sh.paused, s = sc(), dead = new Set(g.dead || []), lastI = [...g.moves].reverse().find(m => m >= 0);
                 // le goban tient dans l'écran ; sur un petit écran, un grand goban a de petites cases : « 🔍 Agrandir » (on le fait glisser)
                 // ou « toucher deux fois » (le premier toucher montre la pierre, le second la pose)
-                const room = Math.min(n >= 19 ? 760 : 600, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)), fit = Math.floor(room / (n + 0.3));
+                const room = Math.min(n >= 19 ? 760 : 600, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)), fit = Math.floor(room / (n + 0.3));
                 const small = fit < 26, cell = small && zoom ? 34 : Math.max(small ? 14 : 24, Math.min(54, fit)), twoTap = small && !zoom;
                 api.sub([i18n('Partie {n}', {n: g.round}), `${n} × ${n}`, i18n('komi {k}', {k: fmtK(c.komi)}), i18n('{a} ({ca}) contre {b} ({cb})', {a: nameOf(1), ca: colName(1), b: nameOf(2), cb: colName(2)})].join(' · '));
                 let cells = '';

@@ -68,14 +68,19 @@
     const select = (k, label, opts, cls = '') => `<label${cls}>${esc(T(label))}<select data-tu="${k}">${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(T(l))}</option>`).join('')}</select></label>`;
     function open(o = {}) {
         if (!ext.openDialog) return null;
-        const d = ext.openDialog({eyebrow: T('🏛 ARCHIVES'), title: T('🧭 Chercher dans les archives en ligne, pas à pas'), wide: true, submitLabel: T('Fermer'), onSubmit: () => true, body: '<div class="rla-tuto rla-host"></div>'});
+        const d = ext.openDialog({eyebrow: RU.caps('🏛 Archives'), title: T('🧭 Chercher dans les archives en ligne, pas à pas'), wide: true, submitLabel: T('Fermer'), onSubmit: () => true, body: '<div class="rla-tuto rla-host"></div>'});
         d.classList.add('rla-dialog'); const host = d.querySelector('.rla-tuto'); draw(host, {act: 'naissance', an: 1831, dec: o.cote || '4 E 3 12', ou: '', let: 'dep', num: '3 E', dep: o.dep || mem().dep || '', sv: 'dep', sq: '', sc: '', sn: '', sl: '', sa: '', sx: '', so: '', da: 'naissance', dy: 1950});
         RU.load().then(async () => { if (!host.isConnected) return; fillDeps(host); await RU.counts(); if (host.isConnected) refresh(host); }).catch(e => { if (host.isConnected) { host._tu.no = e?.message || T('Ça n’a pas marché. Essaie encore.'); numero(host); } });
         mineCotes(host); if (o.at) setTimeout(() => goTo(host, o.at, false), 60); return d;
     }
-    const goTo = (host, k, smooth = true) => { const el = host.querySelector(`[data-tu-sec="${k}"]`); if (!el) return; const head = host.closest('dialog')?.querySelector('.modal-head'); let box = host; while (box && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement;
-        if (head && box) el.style.scrollMarginTop = Math.max(8, Math.round(head.getBoundingClientRect().bottom - box.getBoundingClientRect().top) + 12) + 'px'; // le titre de la partie passe sous l'en-tête de la fenêtre, qui reste en haut
-        el.scrollIntoView({block: 'start', behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'}); el.focus({preventScroll: true}); };
+    /** fait défiler l'intérieur de la fenêtre, jamais la fenêtre elle-même (scrollIntoView ferait glisser les deux, et l'en-tête cacherait le titre) : `el` juste sous l'en-tête, ou au milieu */
+    function reach(host, el, smooth = true, mid = false) {
+        const head = host.closest('dialog')?.querySelector('.modal-head'), calm = !smooth || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let box = host; while (box && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement; if (!box) return;
+        const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(), top = Math.max(head?.getBoundingClientRect().bottom || 0, b.top);
+        box.scrollTo({top: box.scrollTop + r.top - top - (mid ? Math.max(12, (b.bottom - top - r.height) / 2) : 12), behavior: calm ? 'auto' : 'smooth'});
+    }
+    const goTo = (host, k, smooth = true) => { const el = host.querySelector(`[data-tu-sec="${k}"]`); if (el) { reach(host, el, smooth); el.focus({preventScroll: true}); } };
 
     const BODY = {
         quoi: () => `<div class="rla-duo"><div class="rla-f">${select('act', 'Je cherche', Object.entries(FIND).map(([k, v]) => [k, v[0]]), ' class="rla-w"')}<label class="rla-w"><span>${esc(T('Vers'))} <b data-tu-out="an"></b></span><input type="range" min="1600" max="2000" data-tu="an"></label></div><div data-tu-out="un" aria-live="polite"></div></div>`,
@@ -137,8 +142,8 @@
     }
     function six(host) {
         const h = out(host, 'six'), F = host._tu.F; if (!h) return; const d = dateOf(F.v), e = dateOf(Math.min(VIEWS, F.v + 1)), ok = F.v === GOALV, f = F.v - 1, goal = say(new Date(GOAL));
-        h.innerHTML = `<div class="rla-vue" role="img" aria-label="${esc(T('Vue {n} : deux pages, actes du {d}', {n: F.v, d: say(d)}))}"><div><span class="rla-vt muted">${esc(f ? T('folio {n}, dos (verso)', {n: f}) : T('couverture'))}</span><b>${esc(say(d))}</b><i></i><i></i></div><div><span class="rla-vt"><span class="muted">${esc(T('folio {n}, face (recto)', {n: f + 1}))}</span><span class="rla-fol">${f + 1}</span></span><b>${esc(say(new Date((+d + +e) / 2)))}</b><i></i><i></i></div></div>
-            <p role="status"><b>${esc(T('Vue {n} sur {m}.', {n: F.v, m: VIEWS}))}</b> ${esc(ok ? T('Trouvé en {n} : l’acte du {d} est là.', {n: plural(F.n, T('saut'), T('sauts')), d: goal}) : T('Tu cherches le {d}. Il est avant, ou après ?', {d: goal}))}</p>
+        h.innerHTML = `<div class="rla-vue" role="img" aria-label="${esc(T('Vue {n} : deux pages, actes du {d}', {n: F.v, d: say(d)}))}"><div><span class="rla-vt muted">${esc(f ? T('folio {n}, dos (verso)', {n: f}) : T('couverture du registre'))}</span><b>${esc(say(d))}</b><i></i><i></i></div><div><span class="rla-vt"><span class="muted">${esc(T('folio {n}, face (recto)', {n: f + 1}))}</span><span class="rla-fol">${f + 1}</span></span><b>${esc(say(new Date((+d + +e) / 2)))}</b><i></i><i></i></div></div>
+            <p role="status"><b>${esc(T('Vue {n} sur {m}.', {n: F.v, m: VIEWS}))}</b> ${esc(ok ? T('Trouvé en {n} : l’acte du {d} est là.', {n: plural(F.n, 'saut', 'sauts'), d: goal}) : T('Tu cherches le {d}. Il est avant, ou après ?', {d: goal}))}</p>
             <div class="rla-bt">${ok ? `<button type="button" class="button small" data-tu-saut="0">↺ ${esc(T('Recommencer'))}</button>` : `<button type="button" class="button small secondary" data-tu-saut="-1">← ${esc(T('Avant'))}</button><button type="button" class="button small" data-tu-saut="1">${esc(T('Après'))} →</button>`}</div>
             ${F.wrong ? `<p class="rla-know">${esc(T(F.wrong > 0 ? 'Le {a} est avant le {b} : va plus loin.' : 'Le {a} est après le {b} : va plus tôt.', {a: say(d), b: goal}))}</p>` : ''}`;
     }
@@ -152,7 +157,7 @@
     function huit(host) {
         const h = out(host, 'huit'), g = host._tu.g; if (!h) return; const y = Number(g.dy); if (!(y >= 1000 && y <= CE + 1)) { h.innerHTML = `<p class="rla-hint">${esc(T('Écris une année.'))}</p>`; return; }
         const [n, t] = OPEN_AT[g.da], o = y + n + (n ? 1 : 0), wait = n && o > CE;
-        h.innerHTML = lead(esc(wait ? T('Ouvert en {y}', {y: o}) : T('Tu peux le demander')), `${esc(T(t))}.${ref(10)}`, wait ? esc(T('encore {n}', {n: plural(o - CE, T('an'), T('ans'))})) : `✓ ${esc(T('ouvert'))}`, wait ? 'no' : 'ok');
+        h.innerHTML = lead(esc(wait ? T('Ouvert en {y}', {y: o}) : T('Tu peux le demander')), `${esc(T(t))}.${ref(10)}`, wait ? esc(T('encore {n}', {n: plural(o - CE, 'an', 'ans')})) : `✓ ${esc(T('ouvert'))}`, wait ? 'no' : 'ok');
     }
     /* ── les lettres : la règle commune, et ce que la liste montre dans ce département ── */
     const plain = k => k.normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').toUpperCase();
@@ -167,19 +172,19 @@
         const h = out(host, 'numero'), g = host._tu.g, X = RU.X; if (!h) return; if (!X) { h.innerHTML = host._tu.no ? UI().notice('warn', esc(host._tu.no)) : UI().spinner(T('Lecture de la liste…'), {inline: true}); return; }
         const o = {}; let n = 0;
         for (const d of X.deps) { const s = X.series(d).find(z => z.key === g.num); if (!s) continue; n++; const k = s.kinds[0][0], [ico, name] = M.KINDS[k] || ['📁', 'Autre'], id = k === 'aut' ? 'zz' : k; (o[id] = o[id] || [`${ico} ${T(k === 'aut' ? 'Autre chose, ou titre trop court pour le dire' : name)}`, []])[1].push([X.depName(d), s.rows[0] ? X.row(s.rows[0]).title : '']); }
-        h.innerHTML = `<p>${esc(T('« {k} » existe dans {n} de la liste.', {k: g.num, n: plural(n, T('département'), T('départements'))}))}${ref(6)}</p><div class="rla-bigr">${Object.entries(o).sort((a, b) => (a[0] === 'zz') - (b[0] === 'zz') || b[1][1].length - a[1][1].length).map(([, [t, l]]) => `<div><b>${esc(t)}</b><span data-i18n-off>${l.map(([nm, ti]) => `<span title="${esc(ti)}">${esc(nm)}</span>`).join(', ')}</span></div>`).join('')}</div>`;
+        h.innerHTML = `<p>${esc(T('« {k} » existe dans {n} de la liste.', {k: g.num, n: plural(n, 'département', 'départements')}))}${ref(6)}</p><div class="rla-bigr">${Object.entries(o).sort((a, b) => (a[0] === 'zz') - (b[0] === 'zz') || b[1][1].length - a[1][1].length).map(([, [t, l]]) => `<div><b>${esc(t)}</b><span data-i18n-off>${l.map(([nm, ti]) => `<span title="${esc(ti)}">${esc(nm)}</span>`).join(', ')}</span></div>`).join('')}</div>`;
     }
     function quiz(host) {
         const Z = host._tu.Z, h = out(host, 'quiz'); if (!h) return;
         h.innerHTML = QUIZ.map(([q, r, b, p, s], i) => `<div class="rla-quiz"><h4>${i + 1}. ${esc(T(q))}</h4>${r.map((x, j) => `<button type="button" data-tu-qz="${i}.${j}" class="${Z[i] < 0 ? '' : j === b ? 'is-good' : j === Z[i] ? 'is-bad' : ''}"${Z[i] === j ? ' aria-pressed="true"' : ''}>${Z[i] >= 0 && j === b ? '✓ ' : ''}${esc(T(x))}</button>`).join('')}${Z[i] >= 0 ? `<p class="rla-know" role="status"><b>${esc(T(Z[i] === b ? 'Oui.' : 'Pas tout à fait.'))}</b> ${esc(T(p))}${RU.marks(s, true)}</p>` : ''}</div>`).join('');
-        const ok = Z.filter((z, i) => z === QUIZ[i][2]).length, n = Z.filter(z => z >= 0).length; out(host, 'quizn').textContent = n ? T('{a} sur {b}', {a: plural(ok, T('juste'), T('justes')), b: n}) : '';
+        const ok = Z.filter((z, i) => z === QUIZ[i][2]).length, n = Z.filter(z => z >= 0).length; out(host, 'quizn').textContent = n ? T('{a} sur {b}', {a: plural(ok, 'juste', 'justes'), b: n}) : '';
     }
-    function faits(host) { const t = mem(), l = allSteps().filter(s => !t.hide.includes(s[0])), n = l.filter(s => t.faits.includes(s[0])).length; out(host, 'faits').textContent = T('{a} sur {b}', {a: plural(n, T('étape faite'), T('étapes faites')), b: l.length}); }
+    function faits(host) { const t = mem(), l = allSteps().filter(s => !t.hide.includes(s[0])), n = l.filter(s => t.faits.includes(s[0])).length; out(host, 'faits').textContent = T('{a} sur {b}', {a: plural(n, 'étape faite', 'étapes faites'), b: l.length}); }
 
     /* ═════════ à ton goût, copier, imprimer ═════════ */
     function gout(host) {
         const t = mem(), l = allSteps(), ro = RL.RO();
-        out(host, 'gout').innerHTML = `<p class="muted">${esc(T('Décoche une étape pour la cacher. Pour changer l’ordre, glisse ⠿ ou touche ↑ ↓.'))}</p><ul class="rla-sortes">${l.map((s, i) => `<li><label><input type="checkbox" data-tu-show="${esc(s[0])}"${t.hide.includes(s[0]) ? '' : ' checked'}> ${s[1]} ${esc(s[5] !== undefined ? s[3] : T(s[3]))}</label>${s[5] !== undefined ? `<button type="button" class="icon-button small" data-tu-del="${esc(s[0])}" aria-label="${esc(T('Supprimer cette étape'))}">🗑</button>` : ''}<button type="button" class="icon-button small" data-tu-up="${esc(s[0])}"${i ? '' : ' disabled'} aria-label="${esc(T('Monter : {x}', {x: s[3]}))}">↑</button><button type="button" class="icon-button small" data-tu-down="${esc(s[0])}"${i < l.length - 1 ? '' : ' disabled'} aria-label="${esc(T('Descendre : {x}', {x: s[3]}))}">↓</button></li>`).join('')}</ul>
+        out(host, 'gout').innerHTML = `<p class="muted">${esc(T('Décoche une étape pour la cacher. Pour changer l’ordre, glisse ⠿ ou touche ↑ ↓.'))}</p><ul class="rla-sortes">${l.map((s, i) => `<li><label><input type="checkbox" data-tu-show="${esc(s[0])}"${t.hide.includes(s[0]) ? '' : ' checked'}> ${s[1]} ${esc(s[5] !== undefined ? s[3] : T(s[3]))}</label>${s[5] !== undefined ? `<button type="button" class="icon-button small" data-tu-del="${esc(s[0])}" aria-label="${esc(T('Supprimer cette étape'))}">🗑</button>` : ''}<button type="button" class="icon-button small" data-tu-up="${esc(s[0])}"${i ? '' : ' disabled'} aria-label="${esc(T('Monter : {x}', {x: s[5] !== undefined ? s[3] : T(s[3])}))}">↑</button><button type="button" class="icon-button small" data-tu-down="${esc(s[0])}"${i < l.length - 1 ? '' : ' disabled'} aria-label="${esc(T('Descendre : {x}', {x: s[5] !== undefined ? s[3] : T(s[3])}))}">↓</button></li>`).join('')}</ul>
             ${ro ? '' : `<div class="rla-f" data-tu-mine><label class="rla-w">${esc(T('Une étape à toi : son titre'))}<input name="t" maxlength="80" autocomplete="off"></label><label class="rla-w">${esc(T('Ce qu’il faut faire'))}<textarea name="x" rows="2" maxlength="1000"></textarea></label><p class="rla-w"><button type="button" class="button small" data-tu-b="mienne">＋ ${esc(T('Ajouter cette étape'))}</button></p></div>`}
             <div class="rla-ranges" data-tu-size></div><p><button type="button" class="button small secondary" data-tu-b="raz">↺ ${esc(T('Remettre comme au départ'))}</button></p>`;
         const f = UI().rangeField({label: T('Taille du texte'), min: 13, max: 20, value: t.size, unit: 'px', default: 15}); f.input.addEventListener('input', () => { keep({size: Number(f.input.value)}); host.style.setProperty('--rla-size', f.input.value + 'px'); }); out(host, 'gout').querySelector('[data-tu-size]').appendChild(f);
@@ -225,7 +230,7 @@
         host.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b) return; const d = b.dataset, g = host._tu.g;
             if (d.tuTo) return goTo(host, d.tuTo);
-            if (d.rlaSrc) { const li = host.querySelector(`[data-tu-sec="sources"] [data-rla-num="${d.rlaSrc}"]`); if (li) { li.scrollIntoView({block: 'center'}); li.classList.add('is-hit'); setTimeout(() => li.classList.remove('is-hit'), 1600); li.querySelector('a')?.focus({preventScroll: true}); } return; }
+            if (d.rlaSrc) { const li = host.querySelector(`[data-tu-sec="sources"] [data-rla-num="${d.rlaSrc}"]`); if (li) { reach(host, li, false, true); li.classList.add('is-hit'); setTimeout(() => li.classList.remove('is-hit'), 1600); li.querySelector('a')?.focus({preventScroll: true}); } return; }
             if (d.tuEx !== undefined) { g.dec = d.tuEx; g.ou = ''; values(host); return cote(host); }
             if (d.tuSaut !== undefined) { const w = Number(d.tuSaut); host._tu.F = w ? jump(host._tu.F, w) : {a: 1, b: VIEWS, v: 1, n: 0, wrong: 0}; six(host); (host.querySelector(`[data-tu-saut="${w || 1}"]`) || host.querySelector('[data-tu-saut]'))?.focus({preventScroll: true}); return; }
             if (d.tuQz) { const [i, j] = d.tuQz.split('.').map(Number); host._tu.Z[i] = j; quiz(host); host.querySelector(`[data-tu-qz="${d.tuQz}"]`)?.focus({preventScroll: true}); return; }

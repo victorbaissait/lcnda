@@ -52,7 +52,8 @@
     /* ═══════════════════ Affichage ═══════════════════ */
     const isDark = () => document.documentElement.dataset.theme === 'dark';
     const design = () => A().readDesignSettings?.() || {};
-    const setDesign = d => { try { localStorage.setItem('genealogie-design', JSON.stringify(d)); } catch (_) {} A().applyDesign?.(); };
+    // (Réglages → Thème et couleurs ouvert : ses champs suivent, sinon ils remettaient l'ancien thème au clic suivant)
+    const setDesign = d => { try { localStorage.setItem('genealogie-design', JSON.stringify(d)); } catch (_) {} A().syncDesignForm?.(['preset', 'themeMode', 'fontScale']); A().applyDesign?.(); };
     const paintTheme = () => { const el = elOf('theme'); if (!el) return; el.innerHTML = `<span aria-hidden="true">${isDark() ? '🌙' : '☀️'}</span>`; setTip(el, isDark() ? T('Thème : 🌙 Sombre (clic : ☀️ Clair)') : T('Thème : ☀️ Clair (clic : 🌙 Sombre)')); };
     reg({id: 'theme', icon: '🌓', label: 'Clair / sombre', tip: 'Thème clair ou sombre (le même réglage que Réglages → Thème et couleurs ; existait déjà)', group: 'Affichage', mobile: true,
         mount: () => setTimeout(paintTheme, 0),

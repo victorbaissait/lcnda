@@ -15,7 +15,7 @@
     const hintRow = (c, h) => `<div class="jf-row"><span class="jf-lab">💡 ${h.esc(i18n('Conseils'))}</span>${h.seg('hints', HINTS(h), c.hints)}</div>`;
     const player = (c, on, score, extra) => ({name: c.players[0]?.name || i18n('Joueur {n}', {n: 1}), color: c.players[0]?.color, on, score, extra});
     const undone = (g, esc) => (g.undos ? `<p class="muted jf-small">${esc(i18n('↶ utilisé : cette partie ne compte pas pour le record.'))}</p>` : '');
-    const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360));
+    const avail = host => Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360));
 
     /* ═════════ ≶ Plus grand, plus petit ═════════ */
     const SG_RULES = () => `<p>${i18n('Remplis la grille : chaque chiffre (de 1 à la taille de la grille) apparaît <b>une seule fois</b> dans chaque ligne et chaque colonne.')}</p>
@@ -80,7 +80,7 @@
             function draw() {
                 const hadFocus = !!host.querySelector('.jsigne-board')?.contains(document.activeElement);
                 const st = s(), done = over(), bad = new Set(E.conflicts(st)), wrong = check ? new Set(E.wrong(st)) : new Set();
-                const cell = Math.max(34, Math.min(58, Math.floor((avail(host) - 10) / (n + (n - 1) * 0.42))));
+                const cell = Math.max(34, Math.min(58, Math.floor((avail(host) - 20) / (n + (n - 1) * 0.42))));
                 api.sub([i18n('Grille {n} × {n}', {n}), levelTxt(c.level)].join(' · '));
                 let html = '';
                 for (let R = 0; R < 2 * n - 1; R++) for (let K = 0; K < 2 * n - 1; K++) {

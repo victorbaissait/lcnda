@@ -44,7 +44,7 @@
     X.rowsOf = rowsOf;
     const neuf = () => ({fix: new Map(), st: new Map(), zfix: new Map(), hist: new Map(), off: new Set(), non: new Map(), prop: new Map(), dim: new Map(), memo: new Map(), mini: new Map(), fiche: new Map(), ids: new Map(), saved: new Map(), q: 'doute', at: 0, sel: 0, up: null, freq: null, vu4: false, mode2: false});
     function make(src, list, files, pos, name, more = {}) {
-        files = [...files].sort((a, b) => a.localeCompare(b, 'fr', {numeric: true, sensitivity: 'base'}));
+        files = [...files].sort(M.parNom);
         const sh = M.sheets(list, files);
         X.R = {...neuf(), src, list, files, img: new Map(), pos: zones2(pos), posn: pos?.n || 0, name, sh, main: sh.find(s => s.main && s.kind === 'lignes')?.i ?? -1, titre: '', cote: '', chap: null, nomme: 'ordre', fait: false, reg: null, rec: null, table: null, qui: {q: 'gens', nom: '', titre: '', an: ''}, ...more};
         analyse(); X.undo = [];
@@ -54,9 +54,11 @@
     /** les zones reçues : une copie à nous, marquées « en % » quand le fichier les donne en pourcentages */
     const zones2 = p => { const o = {}; for (const [k, l] of Object.entries(p?.pos || {})) o[k] = l.map(z => ({l: z.l, h: z.h, q: z.q.slice(), ...(p.pct ? {p: 1} : {})})); return o; };
     X.zones2 = zones2;
+    /** les photos connues : celles qu'on a, et celles que le registre cite déjà */
+    const cles = R => new Set([...R.files.map(M.photoKey), ...(R.src === 'base' ? R.L.flatMap(x => [...x.photos, ...x.coupe]) : [])]); X.cles = cles;
     function analyse() {
-        const R = X.R, a = R.sh[R.main], p = R.sh.find(s => s.main && s.kind === 'photos'); R.P = p ? M.photosOf(R.list[p.i], p) : null;
-        const r = a ? M.lines(R.list[a.i], a) : {lines: [], free: []}; R.L = r.lines; R.free = r.free; derive();
+        const R = X.R, a = R.sh[R.main], p = R.sh.find(s => s.main && s.kind === 'photos'), la = cles(R); R.P = p ? M.photosOf(R.list[p.i], p, la) : null;
+        const r = a ? M.lines(R.list[a.i], a, la) : {lines: [], free: []}; R.L = r.lines; R.free = r.free; derive();
     }
     /** ce qui se déduit des lignes : les liens avec les photos, les pages, les chapitres, ce qui paraît faux. Des pages corrigées à la main sont gardées. */
     function derive(garde) {
@@ -78,7 +80,7 @@
     X.zonesOk = zonesOk;
     const fileOf = k => X.R.use[X.R.lk.have.get(k)], connu = k => k in M.FIELDS;
     const val = (x, k) => X.R.fix.get(x.i)?.[k] ?? (k === 'photos' ? x.photos.join(', ') : connu(k) ? x[k] : x.plus[k]) ?? '', live = () => X.R.L.filter(x => !X.R.off.has(x.i));
-    const photosDe = x => { const R = X.R; return (R.fix.get(x.i)?.photos != null ? M.splitPhotos(R.fix.get(x.i).photos) : [...x.photos, ...x.coupe]).filter(k => R.lk.have.has(k)); };
+    const photosDe = x => { const R = X.R; return (R.fix.get(x.i)?.photos != null ? M.splitPhotos(R.fix.get(x.i).photos, R.lk.have) : [...x.photos, ...x.coupe]).filter(k => R.lk.have.has(k)); };
     const relie = () => { const R = X.R, m = new Map(); for (const x of live()) for (const k of photosDe(x)) { const l = m.get(k); if (l) l.push(x.i); else m.set(k, [x.i]); } R.lk.by = m; };
     const rate = k => /flou|boug|rat/i.test((X.R.P?.get(k)?.nettete || '') + (X.R.P?.get(k)?.nature || '')), combien = k => (X.R.lk.by.get(k) || []).length;
     const best = f => O.prise === 'une' ? f[0] : [...f].sort((a, b) => rate(a) - rate(b) || (O.prise === 'nette' ? 0 : combien(b) - combien(a)))[0];
@@ -122,6 +124,8 @@
     const TAB = /\.(xlsx|xlsm|ods|csv|tsv|txt)$/i;
     const lisTableau = async (name, buf) => rowsOf((await SH().readFile(name, buf)).wb);
     X.lisTableau = lisTableau;
+    /** le même tableau, relu avec d'autres photos : la feuille et les colonnes choisies restent */
+    const memes = old => { if (!old?.sh.length) return; const R = X.R; R.main = old.main; R.sh.forEach((s, i) => s.cols.forEach((c, j) => { if (old.sh[i]?.cols[j]) c.field = old.sh[i].cols[j].field; })); analyse(); };
     /** les photos données s'ajoutent à celles d'avant ; le tableau qui a le plus de noms est gardé ; les zones, celles qui en ont le plus */
     async function take(files, {photos = null} = {}) {
         if (X.occupe) return;
@@ -129,7 +133,8 @@
         if (R.src !== 'mine') { X.R = R = vide(); }
         try {
             for (const f of files) { if (/\.zip$/i.test(f.name)) all.push(...await zip(f)); else if (/\.pdf$/i.test(f.name)) all.push(...await pages(f)); else all.push({name: f.chemin || f.webkitRelativePath || f.name, size: f.size, blob: async () => f}); }
-            const img = new Map(R.img); for (const f of all) if (M.IMG.test(f.name)) img.set(f.name, f); for (const f of photos || []) img.set(f.name, f);
+            // redonnée, une photo remplace celle d'avant ; deux photos aux noms pareils gardent chacune le leur
+            const L = new Map([...R.img.values(), ...all.filter(f => M.IMG.test(f.name)), ...(photos || [])].map(f => [f.media ? '#' + f.media : f.chemin || f.name, f])), img = M.distinctes([...L.values()]);
             let bon = null, pos = null; const taken = new Set();
             for (const f of all.filter(f => TAB.test(f.name) && f.size < 60e6)) {
                 const court = f.name.split('/').pop(); say(T('Je lis le tableau « {nom} »…', {nom: court})); await attends(0); let list; try { list = await lisTableau(court, await (await f.blob()).arrayBuffer()); } catch (e) { refus.push(court); continue; }
@@ -140,7 +145,7 @@
             if (!bon && R.list.length) bon = {list: R.list, name: R.name, blob: R.table?.blob, garde: true}; if (!pos && R.posn) pos = {pos: R.recu.pos, n: R.recu.n, pct: R.recu.pct};
             const old = R, more = {img, rec: old.rec, qui: old.qui, recu: pos, table: bon ? {name: bon.name, blob: bon.blob} : null};
             R = make('mine', bon?.list || [], [...img.keys()], pos, bon?.name || '', more); if (bon?.garde) { R.titre = old.titre; R.cote = old.cote; } else if (bon) R.titre = old.rec?.titre || propre(bon.name); if (old.rec) { R.titre = old.rec.titre; R.cote = old.rec.cote; } if (X.attente?.R === old) X.attente.R = R; // un envoi arrêté : ce qu'on ajoute le complète, il n'en commence pas un second
-            if (bon?.garde && old.sh.length) { R.main = old.main; R.sh.forEach((s, i) => s.cols.forEach((c, j) => { if (old.sh[i]?.cols[j]) c.field = old.sh[i].cols[j].field; })); analyse(); }
+            if (bon?.garde) memes(old);
             const rate = refus.length ? ' ' + T('Je n’arrive pas à lire : {liste}.', {liste: refus.join(', ')}) : '';
             draw(); say((bon ? T('C’est lu. Rien n’est parti sur Internet, et rien n’est encore écrit dans l’app.') : img.size ? T('{photos}. Il me manque le tableau : ajoute le fichier Excel, LibreOffice ou CSV.', {photos: pl(img.size, 'photo trouvée', 'photos trouvées')}) : T('Je n’ai trouvé ni tableau ni photo dans ce que tu as donné.')) + rate);
         } catch (e) { say(T('Je n’arrive pas à lire : {err}', {err: e?.message || e})); }
@@ -159,14 +164,42 @@
         for (const e of roots) await walk(e); return out;
     }
     /** 📷 celles déjà dans l'app : la photo garde son nom de fichier d'origine (son titre) ou celui que le tableau cite */
-    async function deApp() {
+    /** ce que le tableau cite et que je n'ai pas ; la case entière aussi : « Tulle, vue 14 » est peut-être un seul nom */
+    function citees() {
+        const R = X.R, a = R.sh[R.main], C = a.cols.filter(c => c.field === 'photos' || c.field === 'coupe'), s = new Set(R.lk.missing.keys());
+        for (const r of R.list[a.i].rows.slice(a.h + 1)) for (const c of C) { const v = String(r?.[c.c] ?? ''); if (/[,;/\\|&]|\bet\b|\d\s*[-–—à]\s*\d/i.test(v)) { const k = M.photoKey(v.replace(/[\\/]+/g, ' ')); if (k && !R.lk.have.has(k)) s.add(k); } }
+        return [...s].slice(0, 12000);
+    }
+    /** les photos du tableau qui sont déjà dans l'app (même nom) : montrées, jamais prises sans le dire. Une seule demande par tableau. */
+    async function dansApp() {
+        const R = X.R; if (R.src !== 'mine' || R.rec || !R.L.length || !R.lk.missing.size || RO()) return null; if (R.app !== undefined) return R.app; R.app = null;
+        try {
+            const r = await post('rgt_app', {keys: citees()}), a = R.sh[R.main], la = new Set([...R.lk.have.keys(), ...r.photos.map(p => p.k)]), cite = new Set(M.lines(R.list[a.i], a, la).lines.flatMap(x => [...x.photos, ...x.coupe]));
+            r.photos = r.photos.filter(p => cite.has(p.k)); r.reste = [...cite].filter(k => !la.has(k)).length; if (r.photos.length) R.app = r;
+        } catch (_) { R.app = undefined; return null; }
+        return R.app;
+    }
+    async function deApp() { const p = await dansApp(); return p ? proposeApp(p) : choisirApp(); }
+    function proposeApp(p) {
+        const R = X.R, n = p.photos.length, rec = p.ou.find(o => o.recueil && o.n >= n * .6), jour = s => { const d = new Date(String(s).replace(' ', 'T') + 'Z'); return isNaN(d) ? String(s) : d.toLocaleDateString(document.documentElement.lang || 'fr', {day: 'numeric', month: 'long', year: 'numeric'}); };
+        const choix = (v, t, s, on) => `<label class="rgt-f"><input type="radio" name="ou" value="${v}"${on ? ' checked' : ''}><span><b>${esc(t)}</b><small>${esc(s)}</small></span></label>`;
+        ext.openDialog({eyebrow: '📚 ' + T('Tout un registre'), title: T('Les photos du tableau, déjà dans l’app'), wide: true, submitLabel: T('Prendre ces photos'),
+            body: `<div class="rgt-dlg"><p>${H('{n}, sous le même nom que dans le tableau. Regarde avant de prendre.', {n: `<b>${esc(pl(n, 'photo est déjà dans l’app', 'photos sont déjà dans l’app'))}</b>`})}</p><ul>${p.ou.map(o => `<li>${esc(o.recueil ? T('Dans le recueil « {t} » : {n}', {t: o.titre, n: nb(o.n)}) : T('Ajoutées le {jour} : {n}', {jour: jour(o.jour), n: nb(o.n)}))}</li>`).join('')}</ul>
+                <div class="rgt-mini">${p.photos.slice(0, 12).map(m => `<figure><img loading="lazy" alt="" src="${esc(media(m.thumbnail))}"><figcaption>${esc(m.k)}</figcaption></figure>`).join('')}</div>${n > 12 ? `<p class="muted">${esc(T('Et {n} de plus.', {n: nb(n - 12)}))}</p>` : ''}
+                ${p.doubles ? `<p>${esc(T('Des numéros existent plusieurs fois dans l’app ({n}) : j’ai pris les photos qui vont ensemble.', {n: nb(p.doubles)}))}</p>` : ''}${p.reste ? `<p>${esc(T('Photos qui manqueront encore : {n}. Tu pourras les ajouter ensuite.', {n: nb(p.reste)}))}</p>` : ''}
+                ${rec ? `<div class="rgt-fs">${rec.registre ? choix('rec', T('Mettre à jour les noms du recueil « {t} »', {t: rec.titre}), T('Il a déjà son relevé des noms : tu vois ce qui change, puis tu décides.'), true) : choix('rec', T('Ajouter les noms au recueil « {t} »', {t: rec.titre}), T('Ses pages et ses photos restent comme elles sont.'), true)}${choix('neuf', T('Faire un nouveau recueil avec ces photos'), T('Les photos seront dans les deux recueils ; rien n’est copié.'))}</div>` : ''}
+                <div class="rgt-row"><button type="button" class="button small secondary" data-app-main>${esc(T('Choisir moi-même…'))}</button></div></div>`,
+            onOpen: d => d.querySelector('[data-app-main]').addEventListener('click', () => { (d.closest('dialog') || d).close(); choisirApp(); }),
+            onSubmit: async form => { if (X.R !== R) return true; if (form.elements.ou?.value === 'rec' && rec.registre) { if (await ouvre({id: rec.registre}, 5)) { X.brouillon = null; X.nouveau(R.list, R.name, R.recu, R.table?.blob); } } else if (form.elements.ou?.value === 'rec') await avecRecueil(rec.recueil, R); else await take([], {photos: p.photos.map(m => ficheMedia(m, new Set([m.k])))}); accueil(); return true; }});
+    }
+    async function choisirApp() {
         const l = await (window.LCNDA_PICKER || A().picker)?.openMediaPicker?.({multiple: true, types: ['image'], title: T('Les photos du registre'), okLabel: T('Prendre ces photos')}); if (!l?.length) return;
         const cited = new Set((X.R.L || []).flatMap(x => [...x.photos, ...x.coupe]));
         await take([], {photos: l.map(m => ficheMedia(m, cited))});
     }
     function ficheMedia(m, cited, k) {
         const cand = [m.title, m.filename, m.document_title].filter(Boolean).map(String), nom = k || cand.find(c => cited?.has(M.photoKey(c))) || cand[0] || String(m.id);
-        return {name: M.IMG.test(nom) ? nom : nom + '.jpg', size: 0, media: Number(m.id), blob: () => chercheBlob(m.filename), mini: m.thumbnail && m.thumbnail !== m.filename ? () => chercheBlob(m.thumbnail) : null};
+        return {name: (M.IMG.test(nom) ? nom : nom + '.jpg').replace(/[\\/]+/g, ' '), size: 0, media: Number(m.id), blob: () => chercheBlob(m.filename), mini: m.thumbnail && m.thumbnail !== m.filename ? () => chercheBlob(m.thumbnail) : null};
     }
     /** 📋 un tableau copié depuis un tableur (ou un message) */
     function colle() {
@@ -196,7 +229,7 @@
     function draw() {
         const R = X.R; if (!X.box?.isConnected || !R) return; const s = X.step, E = ETAPES(), base = R.src === 'base';
         const et = $('et'); if (et) et.innerHTML = E.map((e, i) => `<button type="button" data-et="${i + 1}"${s === i + 1 ? ' aria-current="step"' : ''}><b>${i + 1}</b><span>${esc(e[0])}</span></button>`).join('');
-        $('titre').textContent = E[s - 1][1]; $('sorte').hidden = R.src === 'mine' && !R.rec; $('sorte').innerHTML = R.src === 'demo' ? H('{ex} : un registre inventé, pour essayer. Rien n’est rangé dans l’app.', {ex: `<b>🧪 ${esc(T('L’exemple'))}</b>`}) : base ? H('{titre} est dans l’app. Tout ce que tu fais ici est gardé tout de suite.', {titre: `<b>« ${esc(R.titre)} »</b>`}) : R.rec ? H('Tu ajoutes un relevé des noms au recueil {titre}.', {titre: `<b>« ${esc(R.rec.titre)} »</b>`}) : '';
+        $('titre').textContent = RO() ? R.titre : E[s - 1][1]; $('sorte').hidden = RO() || (R.src === 'mine' && !R.rec); $('sorte').innerHTML = R.src === 'demo' ? H('{ex} : un registre inventé, pour essayer. Rien n’est rangé dans l’app.', {ex: `<b>🧪 ${esc(T('L’exemple'))}</b>`}) : base ? H('{titre} est dans l’app. Tout ce que tu fais ici est gardé tout de suite.', {titre: `<b>« ${esc(R.titre)} »</b>`}) : R.rec ? H('Tu ajoutes un relevé des noms au recueil {titre}.', {titre: `<b>« ${esc(R.rec.titre)} »</b>`}) : '';
         const p = $('prec'), n = $('suiv'); if (p) { p.hidden = s === 1; n.hidden = s === 5; n.textContent = s === 3 && !R.fait ? '📚 ' + T('Fabriquer le recueil') : T('Suite') + ' →'; n.disabled = !R.L.length || X.occupe; p.disabled = X.occupe; }
         qa('[data-pan]').forEach(e => { e.hidden = Number(e.dataset.pan) !== s; });
         [donner, colonnes, recueil, () => X.verifier(), () => X.jour()][s - 1](); $('regl').hidden = X.occupe || RO();
@@ -206,7 +239,8 @@
     const PQ = () => ({livre: T('Auteur'), gens: T('Son nom'), asso: T('Laquelle'), ia: T('Laquelle')});
     function qui() { const q = X.R.qui; $('par').value = q.q; $('parn').value = q.nom; $('parti').value = q.titre; $('para').value = q.an; $('part').textContent = PQ()[q.q] || T('Son nom'); $('parn').closest('label').hidden = !PQ()[q.q]; }
     function donner() {
-        const R = X.R, n = R.L.length, f = R.src === 'base' ? R.lk.have.size : R.use.length, base = R.src === 'base'; qui();
+        const R = X.R, la = $('la'); if (la) { la.hidden = !R.app || !R.lk.missing.size; if (!la.hidden) la.innerHTML = `<span>📷 ${esc(R.app.photos.length > 1 ? T('Le tableau cite {n} photos qui sont déjà dans l’app.', {n: nb(R.app.photos.length)}) : T('Le tableau cite une photo qui est déjà dans l’app.'))}</span> <button type="button" class="button small" data-rgt="app">${esc(T('Les voir et les prendre'))}</button>`; else if (R.app === undefined) dansApp().then(p => { if (p && X.R === R && X.step === 1) donner(); }); }
+        const n = R.L.length, f = R.src === 'base' ? R.lk.have.size : R.use.length, base = R.src === 'base'; qui();
         $('mine').hidden = base; $('dans').hidden = !base; X.box.querySelector('[data-rgt="demo"]').hidden = R.src === 'demo'; $('raz').hidden = R.src === 'mine' && !R.files.length && !n && !R.rec; $('raz').textContent = R.src === 'mine' ? '✕ ' + T('Tout enlever et recommencer') : '＋ ' + T('Un autre registre');
         $('boites').innerHTML = boite('📷', T('Les photos'), f ? pl(f, 'photo', 'photos') : T('Pas encore'), f ? (R.autres ? pl(R.autres, 'autre image, que le tableau ne cite pas', 'autres images, que le tableau ne cite pas') : R.rec ? T('Celles du recueil : rien n’est copié') : T('Celles de l’app, un dossier, un .zip ou un PDF')) : T('Un dossier, un .zip, un PDF, ou celles déjà dans l’app'), f)
             + boite('📊', T('Le tableau'), n ? pl(n, 'nom', 'noms') : T('Pas encore'), n ? [R.name, base ? '' : pl(R.list.length, 'feuille', 'feuilles')].filter(Boolean).join(' · ') : T('Excel, LibreOffice ou CSV'), n)
@@ -395,7 +429,7 @@
     /* ═════════ chaque geste est gardé tout de suite ═════════ */
     /** l'état d'une ligne : ce que l'utilisateur a fait (jamais ce que dit le tableau) */
     function etatDe(i, court) {
-        const R = X.R, x = R.orig.get(i), o = {}; if (!x) return o; const f = R.fix.get(i); if (f && Object.keys(f).length) { o.moi = f; if (f.photos != null) o.mk = M.splitPhotos(f.photos); } if (R.hist.get(i)?.length) o.suivi = R.hist.get(i); if (R.st.has(i)) o.etat = R.st.get(i); if (R.off.has(i)) o.hors = 1; if (R.non.get(i)?.length) o.non = R.non.get(i);
+        const R = X.R, x = R.orig.get(i), o = {}; if (!x) return o; const f = R.fix.get(i); if (f && Object.keys(f).length) { o.moi = f; if (f.photos != null) o.mk = M.splitPhotos(f.photos, R.lk.have); } if (R.hist.get(i)?.length) o.suivi = R.hist.get(i); if (R.st.has(i)) o.etat = R.st.get(i); if (R.off.has(i)) o.hors = 1; if (R.non.get(i)?.length) o.non = R.non.get(i);
         const zm = {}; for (const k of new Set([...x.photos, ...x.coupe, ...photosDe(x), ...(R.zl2?.get(i) || [])])) { const z = R.zfix.get(k + '|' + i); if (z !== undefined) { const p = z === null ? null : enPct(k, z); if (z === null || p) zm[k] = p; } } if (Object.keys(zm).length) o.zm = zm;
         if (x.ajout) o.ajout = 1; return court ? {...o} : o;
     }
@@ -460,7 +494,7 @@
         <section class="rgt-card" id="rgt-outil"><div class="rgt-et" id="rgt-et" role="group" aria-label="${esc(T('Les étapes'))}"></div><h3 class="rgt-t" id="rgt-titre"></h3><p class="rgt-note" id="rgt-sorte" hidden></p>
         <div data-pan="1"><div id="rgt-mine"><div class="rgt-depot" id="rgt-depot"><b>${esc(T('Dépose ici le tableau, et les photos ou le PDF'))}</b><div class="rgt-row"><button type="button" class="button" data-rgt="fic">${esc(T('Choisir des fichiers'))}</button><button type="button" class="button secondary" data-rgt="dos">${esc(T('Choisir un dossier'))}</button><button type="button" class="button secondary" data-rgt="app">📷 ${esc(T('Photos déjà dans l’app'))}</button><button type="button" class="button secondary" data-rgt="colle">📋 ${esc(T('Coller un tableau'))}</button></div><p>${esc(T('Tout est lu sur ton ordinateur : rien ne part sur Internet, et rien n’est écrit dans l’app avant « Fabriquer le recueil ».'))}</p></div>
             <input type="file" id="rgt-in" multiple hidden accept=".zip,.pdf,.xlsx,.xlsm,.ods,.csv,.tsv,.txt,.json,.js,.jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.tif,.tiff,.bmp"><input type="file" id="rgt-ind" webkitdirectory multiple hidden></div>
-            <p id="rgt-dans" class="rgt-note" hidden>${esc(T('Ses photos et son tableau sont dans l’app. Un tableau corrigé ou complété se donne à l’étape 5.'))}</p><p id="rgt-lu" role="status"></p><div class="rgt-3" id="rgt-boites"></div>
+            <p id="rgt-dans" class="rgt-note" hidden>${esc(T('Ses photos et son tableau sont dans l’app. Un tableau corrigé ou complété se donne à l’étape 5.'))}</p><p id="rgt-lu" role="status"></p><p class="rgt-note rgt-la" id="rgt-la" hidden></p><div class="rgt-3" id="rgt-boites"></div>
             <div class="rgt-row"><button type="button" class="button small secondary" data-rgt="demo">🧪 ${esc(T('Essayer avec un exemple'))}</button><button type="button" class="button small secondary" data-rgt="raz" id="rgt-raz" hidden></button></div>
             <div class="rgt-form" id="rgt-qui"><label>${esc(T('Qui l’a fait ?'))}<select id="rgt-par" data-par="q">${op('livre', T('Un livre ou une revue'))}${op('gens', T('Quelqu’un'))}${op('asso', T('Une association'))}${op('ia', T('Une IA'))}${op('moi', T('Moi'))}${op('', T('Je ne sais pas'))}</select></label><label><span id="rgt-part"></span><input type="text" data-par="nom" id="rgt-parn" maxlength="200" autocomplete="off"></label><label>${esc(T('Année'))}<input type="text" data-par="an" id="rgt-para" maxlength="40" autocomplete="off"></label><label>${esc(T('Titre'))}<input type="text" data-par="titre" id="rgt-parti" maxlength="300" autocomplete="off"></label></div>
             <details class="rgt-adv"><summary>${esc(T('Personne n’a encore relevé les noms ?'))}</summary><ul><li>${H('{qui}, dans l’app : la photo à gauche, les noms à droite (« ⇆ Côte à côte », dans un recueil).', {qui: `<b>${esc(T('Toi'))}</b>`})}</li><li>${H('{qui} : envoie-lui les titres du tableau, il remplit une ligne par nom.', {qui: `<b>${esc(T('Quelqu’un'))}</b>`})}</li><li>${H('{qui} : la consigne lui demande le même tableau, et la zone de chaque nom.', {qui: `<b>${esc(T('Une IA'))}</b>`})}</li></ul><div class="rgt-row"><button type="button" class="button small secondary" data-rgt="titres">📋 ${esc(T('Copier les titres du tableau'))}</button><button type="button" class="button small secondary" data-rgt="consigne">📋 ${esc(T('Copier la consigne pour une IA'))}</button></div></details></div>
@@ -503,11 +537,12 @@
     }
     X.render = render;
     /** « ⤒ Ajouter un relevé des noms » à un recueil qui existe déjà : ses photos, ses pages */
-    async function avecRecueil(id) {
-        const D = await api('recueil', {id}), imgs = D.images.filter(i => i.media_type === 'image' || M.IMG.test(i.filename)), by = new Map(), img = new Map(), k2 = new Map();
-        for (const i of imgs) { const cand = [i.title, i.filename].filter(Boolean); let n = ficheMedia({id: i.media_id, title: i.title, filename: i.filename, thumbnail: i.thumbnail}, null, cand[0]); if (img.has(n.name) || [...img.keys()].some(x => M.photoKey(x) === M.photoKey(n.name))) n = {...n, name: String(i.media_id) + '.jpg'}; img.set(n.name, n); k2.set(i.id, M.photoKey(n.name)); if (i.page_id) by.set(i.page_id, [...(by.get(i.page_id) || []), i]); }
+    async function avecRecueil(id, T0 = null) { // T0 : le tableau déjà lu
+        const D = await api('recueil', {id}), imgs = D.images.filter(i => i.media_type === 'image' || M.IMG.test(i.filename)), by = new Map(), img = new Map(), k2 = new Map(), pris = new Set(), num = new Map();
+        // deux photos au même titre : la seconde s'appelle « titre (2) »
+        for (const i of imgs) { const cand = [i.title, i.filename].filter(Boolean); let n = ficheMedia({id: i.media_id, title: i.title, filename: i.filename, thumbnail: i.thumbnail}, null, cand[0]); const nom = M.photoKey(n.name) ? n.name.replace(M.IMG, '') : 'photo'; for (let j = num.get(nom) || 0; !j || !M.photoKey(n.name) || pris.has(M.photoKey(n.name)); num.set(nom, j)) n = {...n, name: ++j > 1 ? `${nom} (${j}).jpg` : nom + '.jpg'}; const k = M.photoKey(n.name); pris.add(k); img.set(n.name, n); k2.set(i.id, k); if (i.page_id) by.set(i.page_id, [...(by.get(i.page_id) || []), i]); }
         const rec = {id, titre: D.recueil.title, cote: D.recueil.reference || '', pages: D.pages.map(p => ({id: p.id, nom: p.label || '', k: (by.get(p.id) || []).sort((a, b) => (b.id === p.shown_image_id) - (a.id === p.shown_image_id)).map(i => k2.get(i.id))})).filter(p => p.k.length)};
-        make('mine', [], [...img.keys()], null, '', {img, rec, titre: rec.titre, cote: rec.cote}); X.step = 1; draw(); const e = $('lu'); if (e) e.textContent = T('Les photos du recueil sont là. Donne maintenant le tableau des noms.');
+        make('mine', T0?.list || [], [...img.keys()], T0?.posn ? T0.recu : null, T0?.name || '', {img, rec, titre: rec.titre, cote: rec.cote, ...(T0 ? {table: T0.table, qui: T0.qui, recu: T0.recu} : {})}); memes(T0); X.step = 1; draw(); const e = $('lu'); if (e) e.textContent = T0 ? T('Les photos du recueil sont là, et le tableau est lu.') : T('Les photos du recueil sont là. Donne maintenant le tableau des noms.');
     }
 
     /* ═════════ les gestes ═════════ */
