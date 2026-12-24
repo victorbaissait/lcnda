@@ -6,8 +6,9 @@ dialog.enqm-picker, dialog.enqm-manager, dialog.enqm-editor, dialog.enqm-create 
 dialog.enqm-picker > form, dialog.enqm-editor > form { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .enqm-search { display: block; margin: 0 0 8px; }
 .enqm-search input { width: 100%; box-sizing: border-box; border: 2px solid var(--ink, #111); border-radius: 0; padding: 8px 10px; font: inherit; background: var(--card-bg, #fff); color: var(--ink, #111); }
+.enqm-search .ui-search-kbd { margin-right: 4px; }
 .enqm-search input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
-.enqm-list, .enqm-mbody { max-height: min(52vh, 560px); overflow: auto; overscroll-behavior: contain; padding: 2px 6px 6px 2px; min-width: 0; }
+.enqm-list, .enqm-mbody { max-height: min(52vh, 560px); overflow: auto; overscroll-behavior: contain; padding: 2px 20px 10px; min-width: 0; }
 .enqm-grp { margin: 0 0 12px; min-width: 0; }
 .enqm-grp > h3 { margin: 10px 0 6px; font-size: 1rem; border-bottom: 2px solid var(--ink, #111); padding-bottom: 3px; }
 .enqm-grp > h3 small { font-weight: 400; opacity: .75; }
@@ -41,10 +42,13 @@ dialog.enqm-picker > form, dialog.enqm-editor > form { display: flex; flex-direc
 .enqm-row-ico { font-size: 1.2em; flex: none; }
 .enqm-row-t { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
 .enqm-row-t small { display: block; }
-.enqm-row-a { display: flex; flex-wrap: wrap; gap: 2px; }
+.enqm-row-a { display: flex; flex-wrap: wrap; gap: 6px; }
 .enqm-from .enqm-pick { width: 100%; text-align: left; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); padding: 6px 8px; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .enqm-from .enqm-pick:hover, .enqm-from .enqm-pick:focus-visible { box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
 .enqm-from { max-height: 46vh; overflow: auto; }
+.enqm-create > .enqm-cards { margin: 0 0 12px; padding: 0 20px; }
+.enqm-create > .enqm-search { margin: 0 20px 12px; }
+.enqm-create > .enqm-from { margin: 0; padding: 2px 20px 18px; }
 .enqm-banner { margin: 0; padding: 6px 10px; border: 2px solid var(--ink, #111); background: #fff3c4; color: #111; font-weight: 700; box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
 .enqm-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid var(--ink, #111); }
 .enqm-tabs > button { border: 2px solid var(--ink, #111); border-bottom: 0; border-radius: 0; margin: 0 -2px 0 0; padding: 6px 10px; background: var(--card-bg, #fff); color: var(--ink, #111); font: inherit; cursor: pointer; }
@@ -110,7 +114,7 @@ details.enq-k7-lim[open] > summary { border-bottom: 2px solid var(--ink, #111); 
 :root[data-theme="dark"] .enqm-blocks > li, :root[data-theme="dark"] .enqm-items > li, :root[data-theme="dark"] .enqm-from .enqm-pick, :root[data-theme="dark"] .enqm-search input { background: var(--card-bg, #1d1d1d); color: var(--ink, #eee); border-color: var(--ink, #eee); }
 
 @media (max-width: 520px) {
-    dialog.enqm-picker, dialog.enqm-manager, dialog.enqm-editor, dialog.enqm-create { width: calc(100vw - 12px); max-width: calc(100vw - 12px); padding: 10px; }
+    dialog.enqm-picker, dialog.enqm-manager, dialog.enqm-editor, dialog.enqm-create { width: calc(100vw - 12px); max-width: calc(100vw - 12px); }
     .enqm-list, .enqm-mbody { max-height: 46vh; }
     .enqm-row-a .button { white-space: normal; }
     .enq-k7-tbl { font-size: .8rem; }

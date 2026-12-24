@@ -796,7 +796,7 @@
     }
 
     /* ───────── 🏠 Un musée sur plusieurs étages, bâti dans une maison (maquette docs/design/musee-maison.html ; serveur : museum_from_house…) ───────── */
-    const MH_CSS = `.h-mh-dialog{width:min(780px,calc(100vw - 16px));max-width:calc(100vw - 16px)}.h-mh-dialog *{min-width:0}.h-mh-body{display:grid;gap:12px;padding:2px 0 6px;overflow-wrap:anywhere}
+    const MH_CSS = `.h-mh-dialog{width:min(780px,calc(100vw - 16px));max-width:calc(100vw - 16px)}.h-mh-dialog *{min-width:0}.h-mh-body{display:grid;gap:12px;padding:2px 0 6px;overflow-wrap:anywhere}div.h-mh-body{padding:14px}
 .h-mh-f{display:grid;gap:4px;font-weight:700}.h-mh-f select{min-height:44px;width:100%;border-radius:0;font-size:16px}.h-mh-lab{font-weight:700;margin:2px 0 -4px}
 .h-mh-tabs{display:flex;flex-wrap:wrap;gap:6px}.h-mh-tab{border:var(--line);background:var(--card-bg);color:var(--ink);padding:6px 10px;font-weight:700;min-height:40px;border-radius:0;cursor:pointer;font:inherit;font-weight:700}
 .h-mh-tab.is-on{background:var(--ink);color:var(--paper)}.h-mh-tab small{font-weight:400;opacity:.8}

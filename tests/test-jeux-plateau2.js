@@ -353,7 +353,8 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             const id = (await game(page)).id; await page.click(`[data-jf-open="${id}"]`); await page.waitForSelector('.jpo-board');
             await page.click('.jpo-board [data-pt="2"]'); await page.waitForSelector('.jpo-board .is-cap');
             await page.click('.jpo-board [data-pt="12"]');
-            await until(page, () => window.LCNDA_JEUX_FAMILLE._games()[0].s.b[12] === 0);
+            // l’ordinateur répond en une demi-seconde et peut reprendre cette case : on regarde aussi la position d’avant sa réponse
+            await until(page, () => { const g = window.LCNDA_JEUX_FAMILLE._games()[0], last = g.hist.length ? JSON.parse(g.hist[g.hist.length - 1]) : null; return g.s.b[12] === 0 || (g.s.turn === 0 && last?.turn === 1 && last.b[12] === 0); });
             if (shots) await page.screenshot({path: path.join(shots, 'moulin.png'), fullPage: true});
             watch = false;
         });

@@ -76,7 +76,7 @@ dialog.i36-pal-dlg, dialog.i36-quel-dlg { width: var(--modal-m); max-width: calc
 .i36-pal-who { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .i36-pal td:first-child { font-size: 1.3rem; text-align: center; }
 .i36-quel-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.i36-quel-form label { display: grid; gap: 2px; min-width: 0; }
+.i36-quel-form label { display: grid; gap: 5px; align-content: start; min-width: 0; }
 .i36-quel-form input, .i36-quel-form select { width: 100%; box-sizing: border-box; }
 .i36-quel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
 .i36-quel-card { border: 2px solid var(--i36-ink); box-shadow: 4px 4px 0 var(--i36-shadow); padding: 10px; background: var(--i36-paper); display: grid; gap: 6px; align-content: start; }

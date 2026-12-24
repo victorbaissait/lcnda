@@ -62,7 +62,7 @@
 .sn-bignum { font-size: 24px !important; min-height: 52px; }
 .sn-form .form-grid { min-width: 0; }
 @media (max-width: 480px) {
-    .sn-dialog .h-dialog-body { padding-left: 10px; padding-right: 10px; }
+    .sn-dialog .h-dialog-body { padding-left: 14px; padding-right: 14px; }
     .sn-card { box-shadow: 3px 3px 0 var(--sn-accent); }
     .sn-counter { grid-template-columns: minmax(0, 1fr) 44px 36px 44px; }
     .sn-hour .button { width: 100%; }

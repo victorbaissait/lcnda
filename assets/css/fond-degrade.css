@@ -59,7 +59,7 @@
 .lgd-scope { margin: 10px 0 12px; }
 .lgd-scope[hidden] { display: none; }
 .lcf-mk-scope { padding: 0 20px; margin-top: 12px; }
-.lgd-scoperow { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; border: 2px solid var(--ink); box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); padding: 6px 10px; background: var(--card-bg, #fff); }
+.lgd-scoperow { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; border: 2px solid var(--ink); box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); padding: 8px 14px; background: var(--card-bg, #fff); }
 .lgd-radio { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; cursor: pointer; }
 .lgd-radio input { width: 20px; height: 20px; accent-color: var(--blue); margin: 0; }
 .lgd-scoperow select { min-height: 44px; border: 2px solid var(--ink); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink); font: inherit; max-width: 100%; min-width: 0; flex: 1 1 140px; }

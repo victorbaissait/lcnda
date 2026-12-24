@@ -55,6 +55,7 @@
 .sa3-resting > summary { cursor: pointer; font-weight: 800; }
 .sa3-story { width: 100%; min-height: 220px; font: inherit; }
 .sa3-form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.sa3-form > label:not(:has(> input[type=checkbox], > input[type=radio])) { display: grid; gap: 5px; align-content: start; min-width: 0; }
 .sa3-wide { grid-column: 1 / -1; }
 .sa3-radios { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; min-width: 0; }
 .sa3-radios legend { font-weight: 700; margin-bottom: 4px; }

@@ -346,7 +346,7 @@
 .tna-box{border:2px solid var(--ink,#000);box-shadow:5px 5px 0 var(--blue,${BLUE});background:var(--white,#fff);padding:10px;min-width:0;border-radius:0}
 .tna-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.tna-tag{display:inline-block;border:2px solid var(--ink,#000);padding:1px 6px;font-size:12px}
 .tna-host{min-width:0}.tna-host svg{display:block;width:100%;height:auto;max-width:100%}
-.tna-side{display:grid;gap:10px;min-width:0}.tna-side h3{font-size:16px;margin:0}.tna-opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:start;cursor:pointer;padding:6px;border:2px solid transparent}
+.tna-side{display:grid;gap:10px;min-width:0}.tna-side h3{font-size:16px;margin:0}.tna-opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;cursor:pointer;padding:6px;border:2px solid transparent}
 .tna-opt:has(input:checked){border-color:var(--ink,#000)}.tna-opt input{margin-top:4px}.tna-side details{border-top:2px solid var(--ink,#000);padding-top:8px}.tna-side summary{cursor:pointer;font-weight:600;min-height:32px}
 .tna-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,130px);gap:8px;align-items:center;margin:6px 0;font-size:14px}.tna-f input,.tna-f select{width:100%;min-width:0}
 .tna-fo,.tna-fo canvas{pointer-events:none}.tna-fo canvas{display:block;width:100%;height:100%}.tna-bar{position:static;width:auto}`;

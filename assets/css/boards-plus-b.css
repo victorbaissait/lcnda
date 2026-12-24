@@ -78,7 +78,7 @@
 .bpb-mrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:2px solid var(--ui-ink,#111);padding:6px 8px;min-width:0}
 .bpb-mrow.is-hidden{opacity:.6;border-style:dashed}
 .bpb-mico{font-size:20px}.bpb-mname{min-width:0;overflow-wrap:anywhere;display:grid}
-.bpb-macts{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end}
+.bpb-macts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .bpb-tplbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 12px;background:#fff8d6;color:#5c4600;border-bottom:2px solid #111}
 .bpb-tplbar span{flex:1 1 220px;min-width:0;font-weight:600}
 .bpb-setmgr{margin:0 0 10px}

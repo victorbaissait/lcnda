@@ -15,8 +15,8 @@
 .lc-tf-pm .is-n { color: var(--lc-ko); }
 .lc-tf-adv { margin-top: 10px; border-top: 1px solid var(--ink); padding-top: 8px; }
 .lc-tf-adv > summary { cursor: pointer; font-weight: 700; min-height: 32px; }
-.lc-tf-adv label { display: grid; gap: 4px; margin: 8px 0; }
-.lc-tf-adv select { max-width: 100%; }
+.lc-tf-adv label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 8px 0; }
+.lc-tf-adv select { max-width: 100%; box-sizing: border-box; min-width: 0; }
 .lc-tf-sun { display: flex; gap: 10px; }
 .lc-tf-sun > div { flex: 1 1 0; min-width: 0; min-height: 54px; border: 2px solid var(--ink); display: grid; place-items: center; padding: 6px; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
 .lc-tf-note { font-size: 13px; margin: 8px 0 0; }

@@ -31,7 +31,7 @@
 .gia-check { display: flex; gap: 8px; align-items: flex-start; }
 .gia-check input { flex: none; width: 18px; height: 18px; margin-top: 2px; }
 .gia-hint { color: var(--muted, #5b6270); font-size: 13px; font-weight: 400; }
-.gia-warn { border: 2px solid var(--ink, #111); background: var(--gia-warnbg); color: var(--gia-warnink); padding: 6px 10px; margin: 0 0 10px; }
+.gia-warn { border: 2px solid var(--ink, #111); background: var(--gia-warnbg); color: var(--gia-warnink); padding: 10px 14px; margin: 0 0 12px; }
 .gia-warn.is-alert { border-color: var(--gia-late); }
 .gia-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .gia-acts .button { white-space: normal; }

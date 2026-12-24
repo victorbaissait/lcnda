@@ -11,6 +11,7 @@ dialog.vc-dialog { width: var(--modal-l, min(1040px, calc(100vw - 32px))); }
 .vc-pc { display: block; font-size: 12.5px; color: var(--muted); }
 .vc-ok { color: #1a7f37; } .vc-ko { color: #b42318; }
 .vc-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.vc-saved > label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 .vc-row input[type=search], .vc-row input[type=text] { flex: 1 1 180px; min-width: 0; }
 .vc-res { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; max-height: 180px; overflow: auto; }
 .vc-hit { border: var(--line); background: var(--card-bg, #fff); padding: 4px 8px; cursor: pointer; text-align: left; max-width: 100%; }

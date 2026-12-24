@@ -30,7 +30,7 @@
 .po-side{display:flex;flex-direction:column;gap:8px;min-width:0}
 .po-box{border:2px solid currentColor;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:3px 3px 0 var(--blue,#2f6fde)}
 .po-box h3,.po-h3{margin:0;font-size:14px}
-.po-box label{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.po-box label{display:flex;flex-direction:column;gap:5px;font-size:13px}
 .po-box input[type=text]{width:100%;min-width:0}
 .po-adv{border:2px solid currentColor;padding:6px 10px}
 .po-adv>summary{cursor:pointer;font-weight:700}
@@ -45,6 +45,7 @@
 .po-gif-prev{display:flex;flex-direction:column;gap:6px;min-width:0}
 .po-prev{display:flex;align-items:center;justify-content:center;min-height:180px;border:2px solid currentColor;padding:8px;background:repeating-conic-gradient(rgba(127,127,127,.15) 0 25%,transparent 0 50%) 0 0/16px 16px}
 .po-prev img,.po-prev video{max-width:100%;max-height:420px;height:auto;border:1px solid #000;box-shadow:4px 4px 0 var(--blue,#2f6fde)}
+.po-src:not([hidden]):has(> .button + .button){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .po-src video{max-width:100%;max-height:260px;border:2px solid currentColor;display:block;margin:6px 0}
 /* 😂 mèmes */
 .po-meme-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}

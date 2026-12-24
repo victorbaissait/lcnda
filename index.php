@@ -33,7 +33,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/app.css?v=326">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=3">
-    <link rel="stylesheet" href="assets/css/heritage.css?v=306">
+    <link rel="stylesheet" href="assets/css/heritage.css?v=307">
     <link rel="stylesheet" href="assets/css/atelier-suite.css?v=2"><!-- 📚 Atelier de recherche, la suite (heritage-research-plus.js) -->
     <link rel="stylesheet" href="assets/css/champs-plus.css?v=2"><!-- 🧩 champs des blocs : palette en catégories, ⚙ Ranger, nouvelles sortes (heritage-champs-*.js) -->
     <link rel="stylesheet" href="assets/css/champs-plus-3.css?v=2"><!-- 🧩 champs 📝 textes et 🖼️ médias (heritage-champs-textes.js, heritage-champs-medias.js) -->
@@ -71,11 +71,11 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/ui.css?v=52">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
-    <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=2">
+    <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=3">
     <link rel="stylesheet" href="assets/css/boards-plus-a.css?v=1">
     <link rel="stylesheet" href="assets/css/boards-fonds.css?v=2">
     <link rel="stylesheet" href="assets/css/fonds-partout.css?v=3">
-    <link rel="stylesheet" href="assets/css/fond-degrade.css?v=1"><!-- 🌈 dégradé derrière le motif, 📑 fonds par onglet, la Carte autour de la carte (app-fond-degrade.js, app-fond.js) --><!-- 🧩 la grille commune des fonds dans les autres outils (app-fond-partout.js) -->
+    <link rel="stylesheet" href="assets/css/fond-degrade.css?v=2"><!-- 🌈 dégradé derrière le motif, 📑 fonds par onglet, la Carte autour de la carte (app-fond-degrade.js, app-fond.js) --><!-- 🧩 la grille commune des fonds dans les autres outils (app-fond-partout.js) -->
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
     <link rel="stylesheet" href="assets/css/ui-objets.css?v=2"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
     <link rel="stylesheet" href="assets/css/artist.css?v=5">
@@ -92,7 +92,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-blocs2.css?v=1"><!-- 🧱 15 blocs de plus pour une enquête (frères et oncles, entourage, mur d’enquête…) -->
     <link rel="stylesheet" href="assets/css/blocs-communs34.css?v=2"><!-- 🧱 blocs riches, lots 3 et 4 (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/blocs-communs56.css?v=2"><!-- 🧱 blocs riches, lots 5 et 6 (enquête et fiches) -->
-    <link rel="stylesheet" href="assets/css/enquete-modeles.css?v=2"><!-- 🗂 modèles d’enquête et blocs du lot 7 -->
+    <link rel="stylesheet" href="assets/css/enquete-modeles.css?v=3"><!-- 🗂 modèles d’enquête et blocs du lot 7 -->
     <link rel="stylesheet" href="assets/css/blocs-enquetes-2.css?v=2"><!-- 🧱 blocs d’enquête, 2e série (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/blocs-fisc.css?v=1"><!-- 🧾 La mort vue par le fisc (enquête, fiche, pièces numérotées) -->
     <link rel="stylesheet" href="assets/css/blocs-modeles-3.css?v=1"><!-- 🧩 pièces des modèles de blocs, 3e série : photo numérotée, âges et durées calculés -->
@@ -175,13 +175,13 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/carres.css?v=2"><!-- 🕰 ⌚ ⋯ les carrés de la barre du haut -->
     <link rel="stylesheet" href="assets/css/ecouter-podcasts.css?v=1"><!-- 🎧 le carré Écouter et Mes podcasts -->
     <link rel="stylesheet" href="assets/css/services-cle.css?v=1"><!-- 🔌 Services avec ma clé -->
-    <link rel="stylesheet" href="assets/css/carre-pipette.css?v=1"><!-- 💧 le carré Pipette, ⭐ Mes couleurs dans la fenêtre des couleurs -->
+    <link rel="stylesheet" href="assets/css/carre-pipette.css?v=2"><!-- 💧 le carré Pipette, ⭐ Mes couleurs dans la fenêtre des couleurs -->
     <link rel="stylesheet" href="assets/css/barre-infos.css?v=1"><!-- 🕘 les infos de la barre du haut : heure, date, nombres -->
     <link rel="stylesheet" href="assets/css/glyphes.css?v=1"><!-- Ω Caractères spéciaux, le panneau commun (app-glyphes.js) -->
     <link rel="stylesheet" href="assets/css/carres-suite.css?v=1"><!-- 💾 🔎 👶 … 🙈 🌙 💬 № 🗑 📛 les carrés de la suite (maquette carres-plus) -->
     <link rel="stylesheet" href="assets/css/archives.css?v=2"><!-- 🗜 Compresser / 📂 Ouvrir une archive -->
-    <link rel="stylesheet" href="assets/css/colis.css?v=2"><!-- 📦 Colis (app-colis.js) -->
-    <link rel="stylesheet" href="assets/css/petits-outils.css?v=2"><!-- 🧰 Petits outils, 🎞 Faiseur de GIF, 😂 Mèmes, 🔤 Outils texte -->
+    <link rel="stylesheet" href="assets/css/colis.css?v=3"><!-- 📦 Colis (app-colis.js) -->
+    <link rel="stylesheet" href="assets/css/petits-outils.css?v=3"><!-- 🧰 Petits outils, 🎞 Faiseur de GIF, 😂 Mèmes, 🔤 Outils texte -->
     <link rel="stylesheet" href="assets/css/outils-b.css?v=1"><link rel="stylesheet" href="assets/css/ranger-mail.css?v=2"><!-- 📧 Ranger un mail reçu --><link rel="stylesheet" href="assets/css/infos-fichier.css?v=1"><!-- ℹ️ Infos du fichier --><!-- 🧰 Petits outils, lot B : 👁 Regarder, ▦ QR, 📷 Lire, 🔢 Numéros, 🎨 Palette, ⏳ Compte à rebours, 🎙 Transcrire -->
     <link rel="stylesheet" href="assets/css/notes-rapides.css?v=1"><!-- 📝 Notes rapides (panneau flottant) -->
     <link rel="stylesheet" href="assets/css/liens-outils2.css?v=3"><!-- 🔗 Liens entre outils, 2e lot -->
@@ -217,7 +217,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/veille-synchro.css?v=4">
     <link rel="stylesheet" href="assets/css/pistes-branches-celebres.css?v=2">
     <link rel="stylesheet" href="assets/css/connexions.css?v=15">
-    <link rel="stylesheet" href="assets/css/paniers.css?v=6"><!-- 🧺 l’onglet Paniers -->
+    <link rel="stylesheet" href="assets/css/paniers.css?v=7"><!-- 🧺 l’onglet Paniers -->
     <link rel="stylesheet" href="assets/css/assistant-ia.css?v=5">
     <link rel="stylesheet" href="assets/css/ia-en-ligne.css?v=2"><!-- 🤖 IA en ligne avec ta propre clé -->
     <link rel="stylesheet" href="assets/css/comptes-famille.css?v=2">
@@ -284,11 +284,11 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/insee-donnees.css?v=2">
     <link rel="stylesheet" href="assets/css/place-photos.css?v=1">
     <link rel="stylesheet" href="assets/css/journee.css?v=1">
-    <link rel="stylesheet" href="assets/css/suivi.css?v=7">
-    <link rel="stylesheet" href="assets/css/suivi-plus2.css?v=2">
+    <link rel="stylesheet" href="assets/css/suivi.css?v=8">
+    <link rel="stylesheet" href="assets/css/suivi-plus2.css?v=3">
     <link rel="stylesheet" href="assets/css/suivi-soins.css?v=2">
-    <link rel="stylesheet" href="assets/css/suivi-nature.css?v=1">
-    <link rel="stylesheet" href="assets/css/suivi-plus3.css?v=2">
+    <link rel="stylesheet" href="assets/css/suivi-nature.css?v=2">
+    <link rel="stylesheet" href="assets/css/suivi-plus3.css?v=3">
     <link rel="stylesheet" href="assets/css/photo-courriers.css?v=3">
     <link rel="stylesheet" href="assets/css/sante.css?v=1">
     <link rel="stylesheet" href="assets/css/cousinade.css?v=2">
@@ -355,36 +355,36 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=86" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=136" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=87" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=137" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=16">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
     <link rel="stylesheet" href="assets/css/fiche-village-organiser.css?v=3">
     <link rel="stylesheet" href="assets/css/village-blocs-menu.css?v=1"><!-- 🖌 ⋯ de chaque bloc de la fiche d’un village -->
-    <link rel="stylesheet" href="assets/css/idees36-c.css?v=3"><!-- 💡 idées par onglet, lot c (heritage-idees36-c*.js) -->
+    <link rel="stylesheet" href="assets/css/idees36-c.css?v=4"><!-- 💡 idées par onglet, lot c (heritage-idees36-c*.js) -->
     <link rel="stylesheet" href="assets/css/idees36-b.css?v=2"><!-- 💡 36 idées, lot b (heritage-idees36-b*.js) -->
     <link rel="stylesheet" href="assets/css/idees36-a.css?v=1"><!-- 💡 36 idées, lot a (heritage-idees36-a*.js) -->
     <link rel="stylesheet" href="assets/css/widgets-nouveaux.css?v=1"><!-- 🧩 dix nouveaux widgets du tableau de bord (heritage-widgets-nouveaux.js) -->
     <link rel="stylesheet" href="assets/css/widgets-nouveaux2.css?v=1"><!-- 🧩 douze widgets de plus (heritage-widgets-nouveaux2.js) -->
-    <link rel="stylesheet" href="assets/css/villes-carte.css?v=2"><!-- 🏙 la fenêtre « Villes affichées » (heritage-villes-carte.js) -->
+    <link rel="stylesheet" href="assets/css/villes-carte.css?v=3"><!-- 🏙 la fenêtre « Villes affichées » (heritage-villes-carte.js) -->
     <link rel="stylesheet" href="assets/css/zone-carte.css?v=3"><!-- 🌍 la fenêtre « Choisir la zone » (heritage-zone-carte.js) -->
-    <link rel="stylesheet" href="assets/css/cartes-comparer.css?v=2"><!-- ⊞ Comparer : la planche de cartes (heritage-cartes-comparer.js) -->
+    <link rel="stylesheet" href="assets/css/cartes-comparer.css?v=3"><!-- ⊞ Comparer : la planche de cartes (heritage-cartes-comparer.js) -->
     <link rel="stylesheet" href="assets/css/battue-carte.css?v=1"><!-- 🗺 Battue « Sur la carte » (heritage-battue-carte.js) -->
-    <link rel="stylesheet" href="assets/css/reglages-ouverture.css?v=1"><!-- 🌗 thème qui suit l’ordinateur, 🚪 écran d’ouverture -->
+    <link rel="stylesheet" href="assets/css/reglages-ouverture.css?v=2"><!-- 🌗 thème qui suit l’ordinateur, 🚪 écran d’ouverture -->
     <link rel="stylesheet" href="assets/css/look-nav.css?v=3"><!-- ✨ Réglages › Look et Navigation : pastilles, texte sélectionné, barres de défilement, interrupteurs, icônes par endroit (app-look-nav.js) -->
     <link rel="stylesheet" href="assets/css/widgets-choisir.css?v=2"><!-- ＋ Choisir un widget, 📏 hauteur d’un widget (heritage-widget-picker.js) -->
     <link rel="stylesheet" href="assets/css/manques-garder.css?v=2"><!-- 🕊 Transmettre, 💾 clé USB, 🗓 entre deux dates, 🧠 par le sens -->
     <link rel="stylesheet" href="assets/css/fiche-widgets.css?v=1"><!-- 🧩 le bloc « Widgets » des fiches et des enquêtes (heritage-fiche-widgets.js) -->
     <link rel="stylesheet" href="assets/css/lecteurs-ecran.css?v=4"><!-- ♿ lecteurs d’écran et clavier : « Aller au contenu », texte caché, contrastes -->
-    <link rel="stylesheet" href="assets/css/grandes-idees-a.css?v=1"><!-- 💡 Grandes idées 1-7 : Préparer l’après, plan 3-2-1, objets de valeur -->
+    <link rel="stylesheet" href="assets/css/grandes-idees-a.css?v=2"><!-- 💡 Grandes idées 1-7 : Préparer l’après, plan 3-2-1, objets de valeur -->
     <link rel="stylesheet" href="assets/css/vie-famille.css?v=1"><!-- 🏡 Vie de famille (grandes idées 8-15) : fêtes, deuil, grossesse, toise, semences, classe, chiffres, audio-guide -->
     <link rel="stylesheet" href="assets/css/dossiers-personnes.css?v=1"><!-- 📁 Dossiers de personnes (onglet Personnes) -->
     <link rel="stylesheet" href="assets/css/ranger-trouve.css?v=1"><!-- 📚 Ranger ce qu’on a trouvé : la barre des trois parties -->
     <link rel="stylesheet" href="assets/css/document-lu.css?v=2"><!-- 📄 Un document -->
     <link rel="stylesheet" href="assets/css/registre-entier.css?v=5"><!-- 📚 Tout un registre -->
     <link rel="stylesheet" href="assets/css/trouvailles.css?v=3"><!-- 🧩 Des trouvailles -->
-    <link rel="stylesheet" href="assets/css/regarde-la.css?v=7"><!-- 📚 Regarde là, lire une cote -->
+    <link rel="stylesheet" href="assets/css/regarde-la.css?v=8"><!-- 📚 Regarde là, lire une cote -->
     <link rel="stylesheet" href="assets/css/carnets-vie.css?v=1"><!-- 📒 Carnets de la vie (les 25 carnets du quotidien : maison, véhicules, cave… mon journal) -->
     <link rel="stylesheet" href="assets/css/inattendues-2a.css?v=1"><!-- 💡 idées inattendues 2, lot a (vidéothèque, liseuse, wiki, roman, messages, mbox, signets, réveil, écran de veille) -->
     <link rel="stylesheet" href="assets/css/ma-musique.css?v=2"><!-- 🎵 Ma musique (lecteur, habillages Vinyle, Cassette, Poste TSF ; mini-lecteur) -->
@@ -1713,7 +1713,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-boards.js?v=79" defer></script>
 <script src="assets/js/heritage-boards-v4a.js?v=6" defer></script>
 <script src="assets/js/heritage-boards-plus-a.js?v=2" defer></script><!-- ➕ tableaux, la suite A : gestes au doigt, stylet, barre de téléphone, PDF en pages, affiche, SVG, vivants masqués, recherche, filtres, séance, rejeu, focus, mise en page -->
-<script src="assets/js/heritage-boards-plus-b.js?v=5" defer></script><!-- 🧵 tableaux, la suite B : fil qui calcule, points communs, modèles, vue présentateur, verser dans l’enquête, fiche qui a changé -->
+<script src="assets/js/heritage-boards-plus-b.js?v=6" defer></script><!-- 🧵 tableaux, la suite B : fil qui calcule, points communs, modèles, vue présentateur, verser dans l’enquête, fiche qui a changé -->
 <script src="assets/js/heritage-boards-fonds.js?v=1" defer></script><!-- 🧩 le fond d’un tableau : la grille commune des fonds (app-fond.js), Mes fonds, une image à moi, l’export avec ou sans le fond -->
 <script src="assets/js/app-fond-partout.js?v=2" defer></script><!-- 🧩 les fonds partout : la grille commune (app-fond.js) dans la liseuse, la présentation, le design des arbres, la mise en page, Mon site web, le design des trésors -->
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
@@ -1853,7 +1853,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-sources-ouvertes-7.js?v=5" defer></script>
 <script src="assets/js/app-sources-ouvertes-8-core.js?v=2" defer></script>
 <script src="assets/js/app-archives-en-ligne-core.js?v=3" defer></script>
-<script src="assets/js/heritage-archives-en-ligne.js?v=5" defer></script>
+<script src="assets/js/heritage-archives-en-ligne.js?v=6" defer></script>
 <script src="assets/js/heritage-journal.js?v=12" defer></script>
 <script src="assets/js/heritage-semaine.js?v=11" defer></script>
 <script src="assets/js/app-ou-chercher-core.js?v=7" defer></script>
@@ -1949,7 +1949,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-lot17b.js?v=4" defer></script><!-- 📊 lot 17 bis : Pareto, Lorenz, UpSet, cube espace-temps, rose des départs, code-barres, conscrits, lignée directe, contradictions, mur des visages, matrice de nuages, pouvoir d’achat ; éventail par métier, carte en étoile, nuage en forme, berceau en cercles -->
 <script src="assets/js/heritage-diagram-lot17c.js?v=2" defer></script><!-- 📊 lot 17 ter (1) : le nom va-t-il s’éteindre, jour de la semaine × mois, durée d’une génération, strates, tournée de visites, « à ton âge », part d’ADN théorique, famille recomposée -->
 <script src="assets/js/heritage-diagram-lot17d.js?v=3" defer></script><!-- 📊 lot 17 ter (2) : carrière en escalier, maisonnée au recensement, terres de la famille, dots comparées, constellation des ancêtres, météo des naissances, cernes d’une vie, vies alignées par âge -->
-<script src="assets/js/heritage-tournee-animee.js?v=2" defer></script><!-- 🚗 « ▶ Rejouer la tournée » : diagramme « Tournée animée » et Carte → 🧭 Outils (docs/design/tournee-animee.html) -->
+<script src="assets/js/heritage-tournee-animee.js?v=3" defer></script><!-- 🚗 « ▶ Rejouer la tournée » : diagramme « Tournée animée » et Carte → 🧭 Outils (docs/design/tournee-animee.html) -->
 <script src="assets/js/heritage-diagram-nouveaux5.js?v=4" defer></script><!-- 📊 douze de plus : arbre papillon, arbre en H, ancêtres face aux guerres, face à la moyenne, âges arrondis, filiations particulières, histoire d’une maison, voisins, parcours militaire, écoles et diplômes, départs à l’étranger, tableau périodique -->
 <script src="assets/js/heritage-diagram-inattendues3.js?v=1" defer></script><!-- 🏘️ Toute une rue, maison par maison (recensements ; idées inattendues 3) -->
 <script src="assets/js/heritage-diagram-pousses.js?v=4" defer></script><!-- 🌱 dix-huit de plus : rose des vents, climatogramme, bandes du climat, spirale des températures, soleil sur l’année, calendrier des lunes, carte façon Minard, fils de vies, courbe annotée, réseau en ruche, liens en faisceaux, Euler à la bonne taille, carte de chaleur triée, courbes de densité, incertitude en dégradé, tableau à mini-courbes, mosaïque de Voronoï, étoiles de comparaison -->
@@ -2158,7 +2158,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-dna.js?v=32" defer></script>
 <script src="assets/js/heritage-press-ads.js?v=13" defer></script>
 <script src="assets/js/museum-viewer.js?v=14" defer></script>
-<script src="assets/js/heritage-museum.js?v=25" defer></script>
+<script src="assets/js/heritage-museum.js?v=26" defer></script>
 <script src="assets/js/heritage-questions.js?v=8" defer></script>
 <script src="assets/js/heritage-photo-ask.js?v=4" defer></script>
 <script src="assets/js/heritage-courriers-actes.js?v=6" defer></script>

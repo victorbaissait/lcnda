@@ -350,6 +350,7 @@
 .sp-rline { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--sv-line); font-size: 13.5px; align-items: center; }
 .sp-rrow, .sp-rhead { grid-template-columns: minmax(0, 2fr) minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.2fr) auto; }
 .sp-rhead { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.sp-rrow > input, .sp-rrow > select { width: 100%; min-width: 0; box-sizing: border-box; }
 .sp-rrow input.is-ask { border-color: #e8590c; background: #fff4ea; }
 .sp-rhist { margin: 4px 0; padding-left: 18px; font-size: 13px; }
 .sp-rhist .is-on { font-weight: 800; }
@@ -361,6 +362,7 @@
 .sp-settings > h3:not(:first-child) { margin-top: 24px; }
 .sp-settings > label { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin: 12px 0; }
 .sp-settings > label > input { width: 100%; }
+.sp-settings p > label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sp-settings .h-pp-add { flex-wrap: wrap; }
 .sp-settings .h-pp-add input { flex: 1 1 170px; min-width: 0; }
 .sp-gtable td { white-space: nowrap; }

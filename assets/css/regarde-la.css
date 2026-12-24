@@ -127,6 +127,8 @@
 .rla-cou { max-height: 420px; overflow: auto; border: var(--line); }
 .rla-cou table, .rla-tb table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .rla-cou th, .rla-cou td { text-align: left; padding: 6px 10px; border-bottom: var(--line); border-bottom-width: 1.5px; }
+.rla-cou :is(th, td):first-child { padding-left: 14px; }
+.rla-cou :is(th, td):last-child { padding-right: 14px; }
 .rla-cou thead th { position: sticky; top: 0; background: var(--ink); color: var(--white); }
 .rla-cou td:last-child { width: 45%; }
 .rla-cou td:nth-child(2), .rla-cou th:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }

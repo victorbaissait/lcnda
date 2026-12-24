@@ -155,6 +155,7 @@
             return `<p class="so-help" data-ael-help>${esc(h)}</p>`;
         };
         const update = () => {
+            if (!body.querySelector('[data-ael-links]')) return; // la fiche se charge encore (réglages ouverts tout de suite) : draw() dessinera la liste
             const p = val(); all = entries();
             const fx = st.focus = focusOf(o, all, p);
             const f = {q: st.q, free: freeOnly(), focus: fx && st.useFocus ? fx.ids : null, p, showOld: st.showOld};

@@ -5686,8 +5686,7 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 /* carre-pipette.css */
 :root.lc-frame .lc-pp-sw, :root .lc-pp-sw:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .lc-pp-code, :root .lc-pp-code:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
-:root.lc-frame .lc-pp-shades, :root .lc-pp-shades:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
-:root.lc-frame .lc-pp-shades button, :root .lc-pp-shades button:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .lc-pp-shades button, :root .lc-pp-shades button:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .lc-pp-hist button, :root .lc-pp-hist button:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .lc-pp-dalto span, :root .lc-pp-dalto span:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .lc-pp-adv fieldset, :root .lc-pp-adv fieldset:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
@@ -5781,14 +5780,10 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 :root.lc-frame .cl-type, :root .cl-type:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
 :root.lc-frame .cl-cell, :root .cl-cell:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
 :root.lc-frame .cl-veil, :root .cl-veil:is([data-lc-lines], [data-lc-lines] *) {border:3px dashed var(--blue,#2f6fde)}
-:root.lc-frame .cl-stats, :root .cl-stats:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
-:root.lc-frame .cl-stats>div, :root .cl-stats>div:is([data-lc-lines], [data-lc-lines] *) {border-right:2px solid currentColor}
-:root.lc-frame .cl-stats>div:last-child, :root .cl-stats>div:last-child:is([data-lc-lines], [data-lc-lines] *) {border-right:0}
+:root.lc-frame .cl-stats>div, :root .cl-stats>div:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
 :root.lc-frame .cl-box, :root .cl-box:is([data-lc-lines], [data-lc-lines] *) {border:2px solid currentColor}
 :root.lc-frame .cl-list li, :root .cl-list li:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid currentColor}
 :root.lc-frame .cl-list li:last-child, :root .cl-list li:last-child:is([data-lc-lines], [data-lc-lines] *) {border-bottom:0}
-:root.lc-frame .cl-stats>div:nth-child(2), :root .cl-stats>div:nth-child(2):is([data-lc-lines], [data-lc-lines] *) {border-right:0}
-:root.lc-frame .cl-stats>div:nth-child(-n+2), :root .cl-stats>div:nth-child(-n+2):is([data-lc-lines], [data-lc-lines] *) {border-bottom:2px solid currentColor}
 :root[data-theme="dark"].lc-frame .cl-modal, :root[data-theme="dark"] .cl-modal:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .theme-dark .cl-modal, :root .theme-dark .cl-modal:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 /* petits-outils.css */
 :root.lc-frame .po-dlg, :root .po-dlg:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink,#111)}

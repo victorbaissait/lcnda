@@ -95,7 +95,8 @@
 /* 🎙 ✏️ dans la fenêtre d'une observation */
 .sp2-obsx label { display: grid; gap: 2px; }
 .sp2-spec { width: 100%; max-height: 200px; display: block; border: 2px solid var(--ink); image-rendering: pixelated; margin-top: 6px; }
-.sp2-sketch .sp2-row { gap: 4px; }
+.sp2-sketch .sp2-row { gap: 6px; }
+.sp2-sketch .sp2-row label { display: inline-flex; align-items: center; gap: 6px; }
 .sp2-sw { width: 26px; height: 26px; border: 2px solid var(--ink); padding: 0; cursor: pointer; }
 .sp2-sw.is-on { outline: 3px solid var(--blue-bright); outline-offset: 1px; }
 .sp2-canvas { width: 100%; height: auto; border: 2px solid var(--ink); background: #fff; touch-action: none; cursor: crosshair; display: block; }

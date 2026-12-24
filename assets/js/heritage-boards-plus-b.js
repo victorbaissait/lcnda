@@ -794,7 +794,7 @@
     }
     function ensureCss() {
         if (document.querySelector('link[href*="boards-plus-b.css"]')) return;
-        const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/boards-plus-b.css?v=2'; document.head.appendChild(l);
+        const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/boards-plus-b.css?v=3'; document.head.appendChild(l);
     }
     /** Réglages → Tableaux : « ⚙️ Gérer les modèles… » en haut */
     function hookSettings() {

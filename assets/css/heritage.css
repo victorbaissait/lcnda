@@ -2556,7 +2556,9 @@ html.is-screen-embed [data-h-village-back],html.is-screen-embed [data-h-village-
 .h-cmp-pshape{color:#2a7de1}
 .h-cmp-add summary{list-style:none;display:inline-block;cursor:pointer}
 .h-cmp-add[open] summary{margin-bottom:6px}
-.h-cmp-right{position:sticky;top:0;display:grid;gap:8px;justify-items:center}
+.h-cmp-right{position:sticky;top:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:center}
+.h-cmp-right label{width:100%;min-width:0}
+.h-cmp-right label>input:not([type=checkbox],[type=radio],[type=range]){width:100%;box-sizing:border-box}
 .h-cmp-prev{border:1px solid #e1e4e8;background:repeating-conic-gradient(#f3f5f8 0 25%,#fff 0 50%) 0/20px 20px;padding:10px}
 .h-bp-qmv{display:flex;gap:2px}
 .h-bp-qmv button{border:0;background:transparent;cursor:pointer;padding:0 4px;color:#666}
