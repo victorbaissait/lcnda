@@ -13,14 +13,14 @@
 .jf3-opt { display: grid; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
 .jf3-opt.is-ok { background: #198754 !important; color: #fff !important; }
 .jf3-opt.is-ko { background: #d93636 !important; color: #fff !important; }
-.jf3-why { border: 2px solid #000; background: #fffaf0; color: #111; padding: 12px; width: min(100%, 560px); overflow-wrap: anywhere; }
+.jf3-why { border: 2px solid #000; background: #fff; color: #111; padding: 12px; width: min(100%, 560px); overflow-wrap: anywhere; }
 .jf3-why p { margin: 0 0 6px; }
 .jf3-path { color: #444; }
 .jf3-hint { margin: 0; font-weight: 700; }
 
 /* ── 👶 Le prénom de quelle époque ? ── */
 .jep-name { display: flex; align-items: center; gap: 10px; border: 3px solid #000; background: #fff; color: #111; box-shadow: 6px 6px 0 #2a7de1; padding: 12px 18px; max-width: 100%; }
-.jep-name strong { font: 700 clamp(28px, 8vw, 46px)/1.1 Georgia, serif; overflow-wrap: anywhere; min-width: 0; }
+.jep-name strong { font: 700 clamp(28px, 8vw, 46px)/1.1 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; min-width: 0; }
 .jep-name span { font-size: 30px; }
 .jep-pick { display: grid; justify-items: center; gap: 8px; width: min(100%, 520px); }
 .jep-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; }
@@ -30,7 +30,7 @@
 /* ── ✍️ Memory des signatures ── */
 .jsg-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 8px; }
 .jsg-card { min-height: 96px; min-width: 0; padding: 6px; border: 3px solid #000; border-radius: 0; background: #2a7de1; color: #111; font: inherit; display: grid; place-items: center; text-align: center; cursor: pointer; box-shadow: 3px 3px 0 #000; }
-.jsg-card.is-up { background: #fbf6ea; }
+.jsg-card.is-up { background: #fff; }
 .jsg-card.is-found { border-color: var(--pc, #198754); box-shadow: 3px 3px 0 var(--pc, #198754); }
 .jsg-card:disabled { cursor: default; }
 .jsg-back { font-size: 30px; }
@@ -49,4 +49,4 @@ canvas.jsg-sig { object-fit: contain; height: auto; }
 :root[data-theme="dark"] .jf3-why { background: #2a2a2a; color: #f2f2f2; border-color: #ddd; }
 :root[data-theme="dark"] .jf3-path { color: #bbb; }
 :root[data-theme="dark"] .jsg-card { border-color: #ddd; }
-:root[data-theme="dark"] .jsg-card.is-up { background: #f4efe2; color: #111; }
+:root[data-theme="dark"] .jsg-card.is-up { background: #efefef; color: #111; }

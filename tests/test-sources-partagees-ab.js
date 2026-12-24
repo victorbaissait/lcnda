@@ -247,7 +247,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
             const body = await p.textContent('dialog[open] .h-dialog-body');
             assert.match(body, /Après la fusion : 1 source, 3 citations\./); assert.match(body, /la plus complète/);
             await p.click('dialog[open] [type=submit]');
-            await sleep(900);
+            await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(x => /fusionnées en une/.test(x.textContent))); // (le message dit que c'est fait)
             assert.equal(one('SELECT count(*) n FROM sources WHERE id IN (1,2)').n, 1, 'fusionnées');
             assert.match(await p.evaluate(() => [...document.querySelectorAll('.toast')].map(x => x.textContent).join('|')), /2 sources fusionnées en une/);
             await undoLast(/fusionnées en une/);

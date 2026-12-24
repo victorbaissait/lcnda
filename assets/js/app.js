@@ -1836,11 +1836,13 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(toastRegion.parentNode!==host){
             host.appendChild(toastRegion);
             // une fenêtre qui se ferme (et souvent disparaît) rend les messages à la page
-            if(host.tagName==='DIALOG'&&!host._toastBack){host._toastBack=true;host.addEventListener('close',()=>{host._toastBack=false;setTimeout(()=>{if(toastRegion&&toastRegion.parentNode===host||!toastRegion.isConnected){document.body.appendChild(toastRegion);showToastLayer();}});});}
+            if(host.tagName==='DIALOG'&&!host._toastBack){host._toastBack=true;host.addEventListener('close',()=>{host._toastBack=false;setTimeout(()=>{if(toastRegion&&toastRegion.parentNode===host||!toastRegion.isConnected)placeToastRegion(); /* à la page, ou à la fenêtre restée ouverte dessous */});},{once:true});}
         }
         showToastLayer();
         return toastRegion;
     }
+    // une fenêtre qui s’ouvre juste après un message (« Fiche créée · ↶ Annuler ») : le message passe dedans, sinon il reste derrière elle, impossible à toucher
+    {const show=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(...a){const r=show.apply(this,a);if(toastRegion?.children.length)try{placeToastRegion();}catch(_){}return r;};}
     function showToastLayer(){
         // au-dessus de tout (même d'une fenêtre ouverte) : popover quand le navigateur le permet
         if(!('popover' in HTMLElement.prototype)||!toastRegion)return;
@@ -1926,7 +1928,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(!sticky)item.dataset.lcTotal=String(total); // 🎨 Designs au choix → A8 : le temps qui reste, écrit en secondes (app-designs.js)
         let left=total,last=performance.now(),paused=false,raf=0,closed=false;
         const bar=item.querySelector('.ui-toast-bar');
-        const tick=now=>{if(closed)return;if(!paused){left-=Math.min(100,Math.max(0,now-last));}last=now; /* une page figée (redessin lourd, onglet caché) ne mange pas le temps de lecture du message */ bar.style.width=sticky?'100%':`${Math.max(0,left/total*100)}%`;if(left<=0)return close();raf=requestAnimationFrame(tick);};
+        const tick=now=>{if(closed)return;if(!region.isConnected&&region.contains(item))placeToastRegion(); /* la fenêtre qui le portait a été redessinée ou retirée : le message reste */if(!paused){left-=Math.min(100,Math.max(0,now-last));}last=now; /* une page figée (redessin lourd, onglet caché) ne mange pas le temps de lecture du message */ bar.style.width=sticky?'100%':`${Math.max(0,left/total*100)}%`;if(left<=0)return close();raf=requestAnimationFrame(tick);};
         const pause=()=>{paused=true;item.classList.add('is-paused');};
         const resume=()=>{if(item.matches(':hover')||item.contains(document.activeElement))return;paused=false;last=performance.now();item.classList.remove('is-paused');};
         item.addEventListener('mouseenter',pause);item.addEventListener('mouseleave',resume);

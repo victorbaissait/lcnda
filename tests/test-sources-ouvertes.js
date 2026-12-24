@@ -311,11 +311,10 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
                 await t(`${name} : ⚙️ Adresses des sites (un seul écran) — gardé tout de suite (K2) dans la clé du lot, ↺`, async () => {
                     await p.$eval('[data-so-search="leonore"]', b => b.click()); await p.waitForSelector('dialog.ael-search [data-ael-go="so_leonore"]');
                     await p.click('dialog.ael-search [data-ael-settings]'); await p.waitForSelector('dialog.ael-settings[open]');
-                    await p.fill('dialog.ael-settings [name=so_leonore]', 'https://exemple.org/l?nom={nom}'); await p.waitForTimeout(800);
-                    assert.match(await p.evaluate(() => localStorage.getItem('genealogie-sources-ouvertes-sites')), /exemple[.]org/);
+                    await p.fill('dialog.ael-settings [name=so_leonore]', 'https://exemple.org/l?nom={nom}');
+                    await p.waitForFunction(() => /exemple[.]org/.test(localStorage.getItem('genealogie-sources-ouvertes-sites') || '')); // (gardé tout seul)
                     await shot(p, `so-adresses-${name}.png`);
-                    await p.click('dialog.ael-settings [data-ui-reset]'); await p.waitForTimeout(200);
-                    assert.equal(await p.evaluate(() => localStorage.getItem('genealogie-sources-ouvertes-sites')), null);
+                    await p.click('dialog.ael-settings [data-ui-reset]'); await p.waitForFunction(() => localStorage.getItem('genealogie-sources-ouvertes-sites') === null);
                     await p.click('dialog.ael-settings .modal-actions [data-ui-x]');
                     await p.click('dialog.ael-search .modal-head [data-x]');
                 });

@@ -17,16 +17,21 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         p.on('pageerror', e => errors.push(String(e)));
         p.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); });
         try {
+            // au départ, l'app peut rappeler « 🛟 Pense à une copie hors de cet ordinateur » : son message est fermé (par son ✕) avant l'essai
+            await p.waitForFunction(() => window.LCNDA_APP?.toast);
+            await p.evaluate(() => [...document.querySelectorAll('.toast-region .toast [data-toast-x]')].forEach(x => x.click()));
+            await p.waitForFunction(() => !document.querySelector('.toast-region .toast'));
             const live = () => p.evaluate(() => [...document.querySelectorAll('.toast-region .toast:not(.is-leaving)')].map(x => x.querySelector('.ui-toast-text')?.textContent));
             await t(`${tag} : un message a un bouton ✕ qui le ferme`, async () => {
                 await p.evaluate(() => window.LCNDA_APP.toast('Message d’essai VALOMBRE', '', {duration: 60000}));
-                await p.waitForSelector('.toast-region .toast [data-toast-x]');
-                const lbl = await p.getAttribute('.toast-region .toast [data-toast-x]', 'aria-label');
+                const mine = '.toast-region .toast:has-text("VALOMBRE") [data-toast-x]';
+                await p.waitForSelector(mine);
+                const lbl = await p.getAttribute(mine, 'aria-label');
                 assert.ok(lbl && lbl.length > 3, 'le ✕ a un nom lisible');
-                const box = await p.evaluate(() => { const x = document.querySelector('.toast-region .toast [data-toast-x]').getBoundingClientRect(), tt = document.querySelector('.toast-region .toast').getBoundingClientRect(); return {x: {l: x.left, r: x.right, w: x.width}, t: {l: tt.left, r: tt.right}}; });
+                const box = await p.evaluate(() => { const it = [...document.querySelectorAll('.toast-region .toast')].find(x => /VALOMBRE/.test(x.textContent)), x = it.querySelector('[data-toast-x]').getBoundingClientRect(), tt = it.getBoundingClientRect(); return {x: {l: x.left, r: x.right, w: x.width}, t: {l: tt.left, r: tt.right}}; });
                 assert.ok(box.x.w >= 20 && box.x.l >= box.t.l && box.x.r <= box.t.r + 0.5, 'le ✕ est visible, dans le message : ' + JSON.stringify(box));
-                await p.click('.toast-region .toast [data-toast-x]');
-                await p.waitForFunction(() => !document.querySelector('.toast-region .toast:not(.is-leaving)'), null, {timeout: 3000});
+                await p.click(mine);
+                await p.waitForFunction(() => ![...document.querySelectorAll('.toast-region .toast:not(.is-leaving)')].some(x => /VALOMBRE/.test(x.textContent)), null, {timeout: 3000});
             });
             await t(`${tag} : un message avec « ↶ Annuler » a aussi son ✕, et le fermer n'annule rien`, async () => {
                 await p.evaluate(() => { window.__undone = 0; window.LCNDA_APP.undoToast('Réglage changé', {undo: () => { window.__undone++; }}); });

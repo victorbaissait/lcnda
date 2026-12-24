@@ -16,7 +16,7 @@
 .jmm-adv { margin: 8px 0; border: 2px solid #000; padding: 6px 10px; background: #fff; color: #111; }
 .jmm-adv summary { cursor: pointer; font-weight: 700; }
 .jmm-adv-in { display: grid; gap: 8px; margin-top: 8px; min-width: 0; }
-.jmm-pass { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 30px 10px; border: 3px solid #000; background: #fbf6ea; color: #111; box-shadow: 6px 6px 0 #2a7de1; }
+.jmm-pass { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 30px 10px; border: 3px solid #000; background: #eaf2ff; color: #111; box-shadow: 6px 6px 0 #2a7de1; }
 .jms-msg { margin: 8px 0; font-weight: 700; color: #b42318; }
 
 /* ── 🟩 Le mot en six essais ── */
@@ -41,8 +41,8 @@
 .jms-kb button.is-mal { background: #f2c230; }
 .jms-kb button.is-non { background: #8a8a8a; color: #fff; }
 .jms-kb button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; }
-.jms-ans { border: 3px solid #000; background: #fbf6ea; color: #111; padding: 10px; box-shadow: 4px 4px 0 #2a7de1; overflow-wrap: anywhere; margin-bottom: 10px; }
-.jms-ans b { font: 700 24px/1.2 Georgia, serif; }
+.jms-ans { border: 3px solid #000; background: #eaf2ff; color: #111; padding: 10px; box-shadow: 4px 4px 0 #2a7de1; overflow-wrap: anywhere; margin-bottom: 10px; }
+.jms-ans b { font: 700 24px/1.2 Arial, Helvetica, sans-serif; }
 
 /* ── 🔠 Les lettres voisines ── */
 .jvo-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -51,7 +51,7 @@
 .jvo-word { font: 800 22px/1.2 system-ui, sans-serif; letter-spacing: .06em; overflow-wrap: anywhere; min-width: 0; }
 .jvo-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; width: min(100%, 380px); margin: 0 auto 10px; touch-action: none; }
 .jvo-grid.is-small { width: min(100%, 200px); gap: 3px; margin-top: 12px; }
-.jvo-c { aspect-ratio: 1; min-width: 0; display: grid; place-items: center; border: 3px solid #000; border-radius: 0; background: #fbf6ea; color: #111; font: 800 clamp(20px, 6vw, 32px)/1 Georgia, serif; cursor: pointer; box-shadow: 3px 3px 0 #000; user-select: none; }
+.jvo-c { aspect-ratio: 1; min-width: 0; display: grid; place-items: center; border: 3px solid #000; border-radius: 0; background: #fff; color: #111; font: 800 clamp(20px, 6vw, 32px)/1 Arial, Helvetica, sans-serif; cursor: pointer; box-shadow: 3px 3px 0 #000; user-select: none; }
 .jvo-grid.is-small .jvo-c { font-size: 14px; border-width: 2px; box-shadow: none; cursor: default; }
 .jvo-c.is-on { background: #2a7de1; color: #fff; }
 .jvo-c.is-last { outline: 3px solid #f2c230; outline-offset: -6px; }
@@ -95,7 +95,7 @@
 .jfl-c.is-rev b { color: #7c3aed; }
 .jfl-c:focus-visible { outline: 3px solid #f2c230; outline-offset: -3px; }
 .jfl-x { background: #3a3a3a; }
-.jfl-clue { display: grid; background: #e6e1d3; overflow: hidden; }
+.jfl-clue { display: grid; background: #e2e2e2; overflow: hidden; }
 .jfl-clue button { position: relative; display: block; min-width: 0; min-height: 0; padding: 1px 2px 1px 1px; border: 0; border-bottom: 1px solid #000; border-radius: 0; background: transparent; color: #111; font: 600 8px/1.05 system-ui, sans-serif; text-align: left; cursor: pointer; overflow: hidden; }
 .jfl-clue button:last-child { border-bottom: 0; }
 .jfl-clue button span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
@@ -108,7 +108,7 @@
 /* ── 🔮 Pense à un ancêtre ── */
 .jdv-think, .jdv-q { display: grid; justify-items: center; gap: 12px; text-align: center; min-width: 0; }
 .jdv-n { margin: 0; color: #555; }
-.jdv-text { margin: 0; font: 700 clamp(20px, 5vw, 28px)/1.25 Georgia, serif; overflow-wrap: anywhere; max-width: 620px; }
+.jdv-text { margin: 0; font: 700 clamp(20px, 5vw, 28px)/1.25 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; max-width: 620px; }
 .jdv-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .jdv-btns .button { min-width: 110px; }
 .jdv-list { width: min(100%, 520px); text-align: left; }
@@ -136,7 +136,7 @@
 button.jkm-cell { cursor: pointer; box-shadow: 3px 3px 0 #000; }
 .jkm-cell.is-sel { background: #ffe08a; box-shadow: 3px 3px 0 #2a7de1; }
 .jkm-cell.is-ok { border-color: #198754; box-shadow: 0 0 0 3px #198754; }
-.jkm-cell.is-empty { border-style: dashed; background: #f3f0e6; font-size: 30px; }
+.jkm-cell.is-empty { border-style: dashed; background: #f2f2f2; font-size: 30px; }
 .jkm-cell.is-back { background: #2a7de1; font-size: 28px; }
 .jkm-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 560px); margin: 10px auto; }
 .jkm-ch { display: flex !important; align-items: center; gap: 8px; min-width: 0; white-space: normal; text-align: left; overflow-wrap: anywhere; }
@@ -167,11 +167,11 @@ button.jkm-cell { cursor: pointer; box-shadow: 3px 3px 0 #000; }
 :root[data-theme="dark"] .jms-c.is-non, :root[data-theme="dark"] .jms-kb button.is-non { background: #555; color: #fff; }
 :root[data-theme="dark"] .jms.is-cb .jms-c.is-ok, :root[data-theme="dark"] .jms.is-cb .jms-kb .is-ok { background: #e87818; color: #111; }
 :root[data-theme="dark"] .jms.is-cb .jms-c.is-mal, :root[data-theme="dark"] .jms.is-cb .jms-kb .is-mal { background: #56b4e9; color: #111; }
-:root[data-theme="dark"] .jvo-c { background: #f4efe2; color: #111; border-color: #ddd; }
+:root[data-theme="dark"] .jvo-c { background: #efefef; color: #111; border-color: #ddd; }
 :root[data-theme="dark"] .jvo-c.is-on { background: #2a7de1; color: #fff; }
-:root[data-theme="dark"] .jva-img { background: #f4efe2; border-color: #ddd; }
+:root[data-theme="dark"] .jva-img { background: #efefef; border-color: #ddd; }
 :root[data-theme="dark"] .jfl-grid { border-color: #ddd; }
-:root[data-theme="dark"] .jfl-c { background: #f4efe2; color: #111; }
+:root[data-theme="dark"] .jfl-c { background: #efefef; color: #111; }
 :root[data-theme="dark"] .jfl-c.is-word { background: #c9daf2; }
 :root[data-theme="dark"] .jfl-c.is-sel { background: #2a7de1; color: #fff; }
 :root[data-theme="dark"] .jml-pad.is-lit { background: var(--mc); color: #fff; }

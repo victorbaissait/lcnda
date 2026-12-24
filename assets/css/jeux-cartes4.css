@@ -30,7 +30,7 @@
 /* ⚅ Dix mille */
 .jdm-table .jpy-dice { gap: 8px; }
 .jdm-table .jpy-die.is-hint svg rect { stroke: #f2c230; stroke-width: 6; }
-.jdm-entry { margin: 0; text-align: center; color: #f2c230; font-weight: 700; }
+.jdm-entry { margin: 0; text-align: center; color: #33415c; font-weight: 700; }
 .jdm-who li.is-on { outline: 2px solid var(--blue, #2563eb); outline-offset: 2px; }
 .jdm-who small { color: #b42318; }
 .jdm-bar { flex-basis: 100%; height: 6px; border: 1px solid #000; background: #fff; display: block; }

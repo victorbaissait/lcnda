@@ -7,7 +7,7 @@
 /* ── ▦ Logimages ── */
 .jlg-board { display: grid; grid-template-columns: var(--clue) repeat(var(--n), var(--cell)); grid-template-rows: var(--clue) repeat(var(--n), var(--cell)); width: max-content; margin: 0 auto; border: 3px solid #000; background: #000; gap: 1px; user-select: none; -webkit-user-select: none; touch-action: none; }
 .jlg-corner { background: #fff; }
-.jlg-clue { background: #f4f1e8; color: #111; display: flex; gap: 4px; font-weight: 800; font-size: clamp(10px, calc(var(--cell) * .5), 15px); line-height: 1; padding: 3px; overflow: hidden; }
+.jlg-clue { background: #f2f2f2; color: #111; display: flex; gap: 4px; font-weight: 800; font-size: clamp(10px, calc(var(--cell) * .5), 15px); line-height: 1; padding: 3px; overflow: hidden; }
 .jlg-clue.jlg-kr { justify-content: flex-end; align-items: center; }
 .jlg-clue.jlg-kc { flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
 .jlg-clue.is-done { color: #9a9a9a; }
@@ -42,12 +42,12 @@
 .jsd-board.is-won { box-shadow: 0 0 0 3px #198754; }
 
 /* ── ⚪ Solitaire à billes ── */
-.jsb-board { display: grid; grid-template-columns: repeat(7, var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; padding: 8px; background: #c8a46e; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jsb-board { display: grid; grid-template-columns: repeat(7, var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; padding: 8px; background: var(--plat); border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
 .jsb-off { width: var(--cell); height: var(--cell); }
 .jsb-h { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; position: relative; }
-.jsb-h::before { content: ""; position: absolute; width: 34%; height: 34%; border-radius: 50%; background: #6e5230; box-shadow: inset 0 2px 2px rgba(0, 0, 0, .5); }
-.jsb-h.is-mid::before { box-shadow: inset 0 2px 2px rgba(0, 0, 0, .5), 0 0 0 2px #000; }
-.jsb-h i { width: 74%; height: 74%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 12%, #9fc0f0 30%, #1d4ed8 80%); box-shadow: 0 2px 0 rgba(0, 0, 0, .5); position: relative; z-index: 1; pointer-events: none; }
+.jsb-h::before { content: ""; position: absolute; width: 34%; height: 34%; border-radius: 50%; background: #080808; box-shadow: none; }
+.jsb-h.is-mid::before { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px #080808; }
+.jsb-h i { width: 74%; height: 74%; border-radius: 50%; background: #1d4ed8; box-shadow: 2px 2px 0 #9dbcf2, inset 0 0 0 3px #1d4ed8, inset 0 0 0 4.5px #fff; position: relative; z-index: 1; pointer-events: none; border: 2px solid #080808; box-sizing: border-box; }
 .jsb-h.is-sel i { outline: 3px solid #000; outline-offset: 2px; transform: translateY(-2px); }
 .jsb-h.is-to::after { content: ""; position: absolute; width: 56%; height: 56%; border-radius: 50%; border: 3px dashed #000; }
 .jsb-h.is-hint { box-shadow: inset 0 0 0 3px #198754; }
@@ -56,8 +56,8 @@
 /* ── 🗼 Tours de Hanoï ── */
 .jhn-board { display: grid; grid-template-columns: repeat(3, var(--pw)); gap: 8px; width: max-content; max-width: 100%; margin: 0 auto; }
 .jhn-peg { width: var(--pw); min-height: calc(var(--dh) * (var(--n) + 1) + 40px); padding: 6px 4px 4px; margin: 0; border: 3px solid #000; background: #fff; box-shadow: 4px 4px 0 #1d4ed8; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 4px; cursor: pointer; font: inherit; color: #111; position: relative;
-    background-image: linear-gradient(#7c4a24, #7c4a24); background-size: 8px calc(100% - 34px); background-position: 50% 6px; background-repeat: no-repeat; }
-.jhn-peg small { font-weight: 800; border-top: 6px solid #7c4a24; padding-top: 2px; }
+    background-image: linear-gradient(var(--jhn, #080808), var(--jhn, #080808)); background-size: 8px calc(100% - 34px); background-position: 50% 6px; background-repeat: no-repeat; }
+.jhn-peg small { font-weight: 800; border-top: 6px solid var(--jhn, #080808); padding-top: 2px; }
 .jhn-stack { display: flex; flex-direction: column-reverse; align-items: center; }
 .jhn-d { width: var(--w); height: var(--dh); margin-top: 2px; background: var(--dc); border: 2px solid #000; color: #fff; font-weight: 800; font-size: 11px; line-height: calc(var(--dh) - 4px); text-shadow: 0 0 2px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; position: relative; z-index: 1; }
 .jhn-d.is-up { transform: translateY(-10px); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
@@ -71,11 +71,11 @@
 .jhn-names i { width: 14px; height: 10px; background: var(--dc); border: 1px solid #000; flex: none; }
 
 /* ── 💡 Interrupteurs ── */
-.jin-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); gap: 6px; padding: 8px; width: max-content; max-width: 100%; margin: 0 auto; background: #222; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
-.jin-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 2px solid #000; background: #3a3a3a; display: grid; place-items: center; cursor: pointer; }
-.jin-c i { width: 54%; height: 54%; border-radius: 50%; background: #555; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .4); pointer-events: none; }
-.jin-c.is-on { background: #fff3c4; }
-.jin-c.is-on i { background: radial-gradient(circle at 40% 35%, #fff 0 18%, #ffd84a 45%, #e8a400 90%); box-shadow: 0 0 12px 3px rgba(255, 216, 74, .8); }
+.jin-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); gap: 6px; padding: 8px; width: max-content; max-width: 100%; margin: 0 auto; background: #080808; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jin-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 2px solid #080808; background: #fff; display: grid; place-items: center; cursor: pointer; }
+.jin-c i { width: 54%; height: 54%; border-radius: 50%; background: #d6d6d6; box-shadow: 0 0 0 2px #080808; pointer-events: none; }
+.jin-c.is-on { background: #eaf2ff; }
+.jin-c.is-on i { background: #f2c230; box-shadow: 0 0 0 2px #080808, 2px 2px 0 2px #1d4ed8; }
 .jin-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
 .jin-board.is-won { box-shadow: 4px 4px 0 #198754; }
 
@@ -84,6 +84,6 @@
 }
 /* ── mode sombre : les plateaux gardent leurs couleurs ; le cadre et le texte suivent ── */
 :root[data-theme="dark"] .jlg-board, :root[data-theme="dark"] .jsd-board, :root[data-theme="dark"] .jsb-board, :root[data-theme="dark"] .jin-board { border-color: #8a8a8a; }
-:root[data-theme="dark"] .jhn-peg { background-color: #1e1e1e; color: #eee; border-color: #8a8a8a; }
+:root[data-theme="dark"] .jhn-peg { --jhn: #e8e8e8; background-color: #1e1e1e; color: #eee; border-color: #8a8a8a; }
 :root[data-theme="dark"] .jhn-peg.is-sel { background-color: #24324d; }
 :root[data-theme="dark"] .jhn-names i { border-color: #ddd; }

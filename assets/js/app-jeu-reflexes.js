@@ -80,7 +80,9 @@
         <ul><li>${i18n('1, 2, 3 ou 4 lignes d’un coup : 100, 300, 500 ou 800 points, fois le niveau. Le niveau monte toutes les 10 lignes, et les cartons tombent plus vite.')}</li>
         <li>${i18n('Le carton suivant est montré à côté.')}${c.hold ? ' ' + i18n('La réserve garde un carton de côté pour plus tard (une fois par carton).') : ''}</li></ul>
         <p>${i18n('<b>Clavier</b> : ← → déplacer, ↑ ou X tourner, Z tourner dans l’autre sens, ↓ descendre, Espace tout en bas, C mettre en réserve, Échap pause. <b>Au doigt</b> : les gros boutons sous la réserve.')}</p>`;
-    const TINTS = [null, ['#c99a5b', '#8a6233'], ['#d9b47e', '#9b7542'], ['#b7854c', '#7a5428'], ['#a9773f', '#6e4a22'], ['#cfa36b', '#8f6a38'], ['#be9461', '#835e33'], ['#deba88', '#a07a46']];
+    // à plat, dans l’allure de l’app : une couleur par forme, cernée de noir (fond : --plat, le même que les autres plateaux)
+    const TINTS = [null, '#1d4ed8', '#f2c230', '#198754', '#d93636', '#8fb4ff', '#d6d6d6', '#e87818'].map(c => c && [c, '#080808']);
+    const plat = () => getComputedStyle(document.documentElement).getPropertyValue('--plat').trim() || '#fff';
     J().register({
         key: 'tombent', short: 'Les cartons qui tombent', icon: '📦', label: '📦 Les cartons qui tombent', title: 'Les cartons qui tombent', eyebrow: 'LES CARTONS QUI TOMBENT',
         desc: 'Des cartons d’archives de sept formes tombent : tourne-les et range-les en lignes complètes, qui disparaissent. Les étiquettes portent les noms de tes ancêtres.',
@@ -146,10 +148,10 @@
                 // la poignée du carton d'archives
                 x.fillStyle = edge; x.fillRect(X + size * 0.3, Y + size * 0.14, size * 0.4, Math.max(1.5, size * 0.08));
                 if (lab != null && size >= 16) {
-                    x.fillStyle = '#fbf6ea'; x.fillRect(X + size * 0.14, Y + size * 0.38, size * 0.72, size * 0.4);
+                    x.fillStyle = '#fff'; x.fillRect(X + size * 0.14, Y + size * 0.38, size * 0.72, size * 0.4);
                     const nm = g.names[lab % g.names.length] || '';
                     const ini = nm.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2);
-                    x.fillStyle = '#3a2a16'; x.font = `700 ${Math.round(size * 0.3)}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+                    x.fillStyle = '#080808'; x.font = `700 ${Math.round(size * 0.3)}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
                     x.fillText(ini, X + size / 2, Y + size * 0.59);
                 }
             }
@@ -162,19 +164,19 @@
             function paint() {
                 if (!cx || !cv?.isConnected) return;
                 const s = g.s, W = s.w * cell, H = s.h * cell, x = cx;
-                x.fillStyle = '#2b2118'; x.fillRect(0, 0, W, H);
-                x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 1;
+                x.fillStyle = plat(); x.fillRect(0, 0, W, H);
+                x.strokeStyle = 'rgba(0,0,0,.1)'; x.lineWidth = 1;
                 for (let i = 1; i < s.w; i++) { x.beginPath(); x.moveTo(i * cell + 0.5, 0); x.lineTo(i * cell + 0.5, H); x.stroke(); }
                 for (let i = 0; i < s.g.length; i++) if (s.g[i]) piece(x, (i % s.w) * cell, Math.floor(i / s.w) * cell, s.g[i], cell, c.labels && g.names.length ? s.lab[i] : null);
                 const cu = s.cur;
                 if (cu && !s.over) {
                     const gy = C.ghostY(s);
-                    x.strokeStyle = 'rgba(255,240,210,.55)'; x.setLineDash([4, 3]); x.lineWidth = 1.5;
+                    x.strokeStyle = 'rgba(8,8,8,.6)'; x.setLineDash([4, 3]); x.lineWidth = 1.5;
                     C.cells(cu.t, cu.r).forEach(([dy, dx]) => { if (gy + dy >= 0) x.strokeRect((cu.x + dx) * cell + 2, (gy + dy) * cell + 2, cell - 4, cell - 4); });
                     x.setLineDash([]);
                     C.cells(cu.t, cu.r).forEach(([dy, dx]) => { if (cu.y + dy >= 0) piece(x, (cu.x + dx) * cell, (cu.y + dy) * cell, cu.t, cell, c.labels && g.names.length ? cu.lab : null); });
                 }
-                if (flash > 0) { x.fillStyle = `rgba(255,236,180,${(flash * 0.35).toFixed(3)})`; x.fillRect(0, 0, W, H); }
+                if (flash > 0) { x.fillStyle = `rgba(29,78,216,${(flash * 0.35).toFixed(3)})`; x.fillRect(0, 0, W, H); }
                 const st = host.querySelector('[data-jrx-score]'); if (st) st.textContent = String(s.score);
                 const ln = host.querySelector('[data-jrx-lines]'); if (ln) ln.textContent = String(s.lines);
                 const lv = host.querySelector('[data-jrx-level]'); if (lv) lv.textContent = String(s.level);
@@ -306,12 +308,12 @@
             function paint() {
                 if (!cx || !cv?.isConnected) return;
                 const s = g.s, W = s.w * cell, H = s.h * cell, x = cx;
-                x.fillStyle = '#e9e2cf'; x.fillRect(0, 0, W, H);
+                x.fillStyle = plat(); x.fillRect(0, 0, W, H);
                 x.fillStyle = 'rgba(0,0,0,.05)'; for (let yy = 0; yy < s.h; yy++) for (let xx = (yy % 2); xx < s.w; xx += 2) x.fillRect(xx * cell, yy * cell, cell, cell);
                 if (s.walls) { x.strokeStyle = '#111'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, W - 3, H - 3); }
                 for (const it of s.items) {
                     const X = it.x * cell, Y = it.y * cell;
-                    x.fillStyle = it.ok ? '#fffdf5' : '#f4f1ea'; x.fillRect(X + 1, Y + 3, cell - 2, cell - 6);
+                    x.fillStyle = it.ok ? '#fff' : '#ececec'; x.fillRect(X + 1, Y + 3, cell - 2, cell - 6);
                     x.strokeStyle = it.ok ? '#b42318' : '#555'; x.lineWidth = it.ok ? 2 : 1; x.strokeRect(X + 1.5, Y + 3.5, cell - 3, cell - 7);
                     x.fillStyle = '#111'; x.font = `800 ${Math.round(cell * 0.55)}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(it.l, X + cell / 2, Y + cell / 2 + 1);
                 }
@@ -320,7 +322,7 @@
                     sn.body.forEach(([bx, by], i) => {
                         const X = bx * cell, Y = by * cell;
                         x.globalAlpha = sn.alive ? 1 : 0.4;
-                        x.fillStyle = i === 0 ? col : (i % 2 ? '#7a5428' : '#9b7542'); x.fillRect(X + 2, Y + 2, cell - 4, cell - 4);
+                        x.fillStyle = i === 0 ? col : (i % 2 ? '#8fb4ff' : '#1d4ed8'); x.fillRect(X + 2, Y + 2, cell - 4, cell - 4); x.strokeStyle = '#080808'; x.lineWidth = 1.5; x.strokeRect(X + 2, Y + 2, cell - 4, cell - 4);
                         if (i === 0) { x.fillStyle = '#fff'; x.beginPath(); x.arc(X + cell * 0.35, Y + cell * 0.4, cell * 0.11, 0, 7); x.arc(X + cell * 0.65, Y + cell * 0.4, cell * 0.11, 0, 7); x.fill(); x.fillStyle = '#111'; x.fillRect(X + cell * 0.2, Y + cell * 0.12, cell * 0.6, cell * 0.12); }
                         x.globalAlpha = 1;
                     });
@@ -467,7 +469,7 @@
                 if (!cx || !cv?.isConnected) return;
                 const s = g.s, x = cx;
                 x.save(); x.scale(k, k);
-                x.fillStyle = '#1e2a38'; x.fillRect(0, 0, s.W, s.H);
+                x.fillStyle = plat(); x.fillRect(0, 0, s.W, s.H);
                 // la photo, derrière le mur
                 const top = s.bricks[0]?.y || 70, bot = Math.max(...s.bricks.map(b => b.y + b.h)), zone = {x: 10, y: top, w: s.W - 20, h: bot - top};
                 if (img && img.complete && img.naturalWidth) {
@@ -475,19 +477,18 @@
                     x.save(); x.beginPath(); x.rect(zone.x, zone.y, zone.w, zone.h); x.clip(); x.drawImage(img, zone.x + (zone.w - w) / 2, zone.y + (zone.h - h) / 2, w, h); x.restore();
                 } else {
                     // pas de photo : un arbre dessiné
-                    x.fillStyle = '#f4ead2'; x.fillRect(zone.x, zone.y, zone.w, zone.h);
-                    x.fillStyle = '#6b4a2a'; x.fillRect(s.W / 2 - 8, zone.y + zone.h * 0.55, 16, zone.h * 0.45);
-                    x.fillStyle = '#4f7a3a'; x.beginPath(); x.arc(s.W / 2, zone.y + zone.h * 0.4, zone.h * 0.35, 0, 7); x.fill();
+                    x.fillStyle = '#eaf2ff'; x.fillRect(zone.x, zone.y, zone.w, zone.h);
+                    x.fillStyle = '#080808'; x.fillRect(s.W / 2 - 8, zone.y + zone.h * 0.55, 16, zone.h * 0.45);
+                    x.fillStyle = '#198754'; x.beginPath(); x.arc(s.W / 2, zone.y + zone.h * 0.4, zone.h * 0.35, 0, 7); x.fill(); x.strokeStyle = '#080808'; x.lineWidth = 3; x.stroke();
                 }
                 for (const b of s.bricks) {
                     if (b.hp <= 0) continue;
-                    x.fillStyle = b.hp > 1 ? '#7a2e1c' : ['#b5523a', '#c0613f', '#a94b35', '#bd5a3c'][(b.r + b.c) % 4]; x.fillRect(b.x, b.y, b.w, b.h);
-                    x.strokeStyle = '#3b1a10'; x.lineWidth = 1.5; x.strokeRect(b.x + 0.75, b.y + 0.75, b.w - 1.5, b.h - 1.5);
-                    x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(b.x + 2, b.y + 2, b.w - 4, 3);
+                    x.fillStyle = b.hp > 1 ? '#080808' : ['#1d4ed8', '#8fb4ff', '#bcd3ff'][(b.r + b.c) % 3]; x.fillRect(b.x, b.y, b.w, b.h);
+                    x.strokeStyle = b.hp > 1 ? '#fff' : '#080808'; x.lineWidth = 2; x.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
                 }
-                const p = s.paddle; x.fillStyle = '#f4f1ea'; x.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h); x.strokeStyle = '#000'; x.lineWidth = 2; x.strokeRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
-                const b = s.ball; x.fillStyle = '#ffd54a'; x.beginPath(); x.arc(b.x, b.y, b.r, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1.5; x.stroke();
-                x.fillStyle = '#f4f1ea'; x.font = '700 18px system-ui, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'top';
+                const p = s.paddle; x.fillStyle = '#080808'; x.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h); x.strokeStyle = '#000'; x.lineWidth = 2; x.strokeRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
+                const b = s.ball; x.fillStyle = '#f2c230'; x.beginPath(); x.arc(b.x, b.y, b.r, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1.5; x.stroke();
+                x.fillStyle = '#080808'; x.font = '700 18px system-ui, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'top';
                 x.fillText(`${'●'.repeat(Math.max(0, s.lives))}`, 10, 16); x.textAlign = 'right'; x.fillText(String(s.score), s.W - 10, 16);
                 if (b.stuck && !s.over) { x.textAlign = 'center'; x.font = '600 16px system-ui, sans-serif'; x.fillText(i18n('Espace ou toucher : lancer la balle'), s.W / 2, s.H - 90); }
                 x.restore();

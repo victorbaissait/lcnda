@@ -3,7 +3,7 @@
  * Même allure que les autres jeux : noir et blanc, bordures noires nettes, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
 
 .jf2 .goose-board-wrap, .jlo .goose-board-wrap { min-width: 0; }
-.jf2-demo { border: 2px dashed #000; background: #fff7d6; color: #111; padding: 8px 12px; margin: 0 0 10px; }
+.jf2-demo { border: 2px dashed #000; background: #eaf2ff; color: #111; padding: 8px 12px; margin: 0 0 10px; }
 .jf2-p { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .jf2-p-t { display: grid; min-width: 0; }
 .jf2-p-t b, .jf2-p-t small { overflow-wrap: anywhere; }
@@ -55,7 +55,7 @@
 .jpo { display: grid; justify-items: center; gap: 8px; }
 .jpo-pic { width: min(100%, 240px); aspect-ratio: 1; border: 3px solid #000; box-shadow: 6px 6px 0 #2a7de1; background: #eee; overflow: hidden; display: grid; place-items: center; }
 .jpo-pic canvas, .jpo-pic img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
-.jpo-pic.is-text { aspect-ratio: auto; min-height: 160px; width: min(100%, 420px); background: #fffaf0; color: #111; align-items: start; justify-items: stretch; }
+.jpo-pic.is-text { aspect-ratio: auto; min-height: 160px; width: min(100%, 420px); background: #fff; color: #111; align-items: start; justify-items: stretch; }
 .jpo-clues { margin: 0; padding: 12px 12px 12px 32px; display: grid; gap: 6px; font-size: 15px; font-weight: 700; }
 .jpo-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 520px); }
 .jpo-opt { display: grid; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
@@ -78,7 +78,7 @@
 .jrb-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
 .jrb-slot { border: 2px dashed #000; background: #fff; color: #111; padding: 4px; min-width: 0; display: grid; gap: 3px; align-content: start; }
 .jrb-slot > small { font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
-.jrb-slot.is-root { border-style: solid; background: #f4f1ea; }
+.jrb-slot.is-root { border-style: solid; background: #f2f2f2; }
 .jrb-slot.is-lock, .jrb-slot.is-none { background: #eee; }
 .jrb-slot.is-ok { border: 2px solid #198754; background: #dff0e3; }
 .jrb-slot.is-ko { border: 2px solid #b42318; background: #f3d0cc; }
@@ -89,7 +89,7 @@
 .jrb-p small { font-size: 11px; overflow-wrap: anywhere; }
 .jrb-p.is-sel { outline: 3px solid #1d4ed8; box-shadow: 3px 3px 0 #2a7de1; }
 .jrb-p.is-fixed { cursor: default; }
-.jrb-tray { margin-top: 12px; border: 3px solid #000; padding: 8px; background: #f4f1ea; color: #111; }
+.jrb-tray { margin-top: 12px; border: 3px solid #000; padding: 8px; background: #f2f2f2; color: #111; }
 .jrb-tray.is-target { outline: 3px dashed #1d4ed8; cursor: pointer; }
 .jrb-tray-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 6px; }
 
@@ -101,7 +101,7 @@
     .jpv-or { display: none; }
 }
 
-:root[data-theme="dark"] .jf2-demo { background: #3a3220; color: #fff; border-color: #ddd; }
+:root[data-theme="dark"] .jf2-demo { background: #1f2d45; color: #fff; border-color: #ddd; }
 :root[data-theme="dark"] .jf2-veil, :root[data-theme="dark"] .jlo-ball, :root[data-theme="dark"] .jpv-card, :root[data-theme="dark"] .jrb-slot, :root[data-theme="dark"] .jrb-p, :root[data-theme="dark"] .jlo-card, :root[data-theme="dark"] .jlo-c { background: #1f1f1f; color: #f2f2f2; border-color: #ddd; }
 :root[data-theme="dark"] .jlo-grid, :root[data-theme="dark"] .jlo-c { border-color: #ddd; }
 :root[data-theme="dark"] .jlo-c.is-on { background: #2a7de1; color: #fff; }

@@ -71,7 +71,7 @@
 .ppap-chrono { font: 900 34px system-ui, sans-serif; font-variant-numeric: tabular-nums; border: 3px solid #000; padding: 2px 12px; }
 .ppap-chrono.is-low { color: #fff; background: #b42318; border-color: #b42318; }
 .ppap-paper { display: grid; justify-items: center; gap: 6px; padding: 26px 12px; border: 3px dashed #000; text-align: center; min-width: 0; }
-.ppap-paper b { font: 900 clamp(24px, 6vw, 44px) Georgia, serif; overflow-wrap: anywhere; line-height: 1.15; }
+.ppap-paper b { font: 900 clamp(24px, 6vw, 44px) Arial, Helvetica, sans-serif; overflow-wrap: anywhere; line-height: 1.15; }
 .ppap-paper small { font-size: 20px; } .ppap-paper .ppap-hint { font-size: 14px; opacity: .75; }
 .ppap-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .ppap-found { font-size: 18px; padding: 14px 24px; flex: 1 1 180px; }

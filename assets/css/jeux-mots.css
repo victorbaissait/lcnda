@@ -12,7 +12,7 @@
 .jmo-keys button.is-ok { background: #cfe9d4; opacity: 1; }
 .jmo-keys button.is-ko { background: #f3d0cc; opacity: .75; text-decoration: line-through; }
 .jmo-keys button:focus-visible, .jmo-tile:focus-visible, .jcd-pad button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; }
-.jmo-word { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; font: 800 clamp(20px, 6vw, 30px)/1.2 Georgia, serif; }
+.jmo-word { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; font: 800 clamp(20px, 6vw, 30px)/1.2 Arial, Helvetica, sans-serif; }
 .jmo-word span { display: inline-block; min-width: .95em; border-bottom: 3px solid #000; text-align: center; }
 .jmo-word span.is-sp { border: 0; min-width: .4em; }
 .jmo-res { font-weight: 700; overflow-wrap: anywhere; }
@@ -77,7 +77,7 @@
 
 /* ── 🧩 taquin ── */
 .jtq-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; width: min(100%, 440px); margin: 0 auto; border: 3px solid #000; background: #000; }
-.jtq-tile { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background-color: #f1ece0; color: #111; cursor: pointer; display: grid; place-items: center; font: 800 clamp(14px, 4vw, 24px)/1 system-ui, sans-serif; background-repeat: no-repeat; }
+.jtq-tile { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background-color: #ececec; color: #111; cursor: pointer; display: grid; place-items: center; font: 800 clamp(14px, 4vw, 24px)/1 system-ui, sans-serif; background-repeat: no-repeat; }
 .jtq-grid.is-num .jtq-tile { background: #fff; }
 .jtq-tile.is-empty { background: #2b2b2b; cursor: default; }
 .jtq-tile.is-hint { box-shadow: inset 0 0 0 4px #198754; }

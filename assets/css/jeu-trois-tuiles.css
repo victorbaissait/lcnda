@@ -40,11 +40,11 @@
 .goose-setup .ttu-checks label { font-weight: 700; }
 
 /* ── la partie ── */
-.ttu-game { display: grid; gap: 12px; justify-items: center; padding: 10px; border: 2px solid #111; background: linear-gradient(180deg, #ece6d4, #dbd0b4); box-shadow: 5px 5px 0 #1d4ed8; }
+.ttu-game { display: grid; gap: 12px; justify-items: center; padding: 10px; border: 2px solid #111; background: #fff; box-shadow: 5px 5px 0 #1d4ed8; }
 .ttu-scroll { overflow: auto; max-width: 100%; padding: 4px 0; }
 .ttu-pile { position: relative; margin: 0 auto; }
 .ttu-t { position: absolute; width: var(--w); height: var(--h); padding: 2px; margin: 0; display: grid; place-content: center; justify-items: center; gap: 1px; overflow: hidden; font: inherit; line-height: 1.05; text-align: center; cursor: pointer;
-    background: #fffaf0; color: #111; border: 2px solid #111; border-radius: 0; box-shadow: 2px 3px 0 #8a7b55, 3px 4px 0 #111; touch-action: manipulation; transition: transform .12s; }
+    background: #fff; color: #111; border: 2px solid #111; border-radius: 0; box-shadow: 3px 3px 0 #1d4ed8; touch-action: manipulation; transition: transform .12s; }
 .ttu-t::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--ttu-c, #888); }
 .ttu-t small, .ttu-slot small { font-size: clamp(8px, calc(var(--w) * .19), 12px); font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ttu-e { font-size: calc(var(--w) * .52); line-height: 1; }
@@ -60,7 +60,7 @@
 .ttu-bar { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; width: min(100%, calc(var(--n) * 54px)); padding: 5px; border: 2px solid #111; background: #fff; box-shadow: 3px 3px 0 #111; --w: 40px; }
 .ttu-bar.is-full { border-color: #b42318; box-shadow: 3px 3px 0 #b42318; }
 .ttu-slot { position: relative; aspect-ratio: 1 / 1.12; min-width: 0; border: 2px dashed #6b7280; display: grid; place-content: center; justify-items: center; overflow: hidden; font-size: clamp(14px, 4.4vw, 22px); }
-.ttu-slot.is-f { border-style: solid; border-color: #111; background: #fffaf0; color: #111; }
+.ttu-slot.is-f { border-style: solid; border-color: #111; background: #fff; color: #111; }
 .ttu-slot.is-f::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--ttu-c, #888); }
 .ttu-slot .ttu-e { font-size: clamp(14px, 4.4vw, 24px); }
 .ttu-slot .ttu-shield { width: 80%; height: 86%; font-size: clamp(9px, 2.6vw, 13px); }
@@ -96,7 +96,7 @@ html.a11y-calm .ttu-t { transition: none; } html.a11y-calm .ttu-t.is-shake { ani
 :root[data-theme="dark"] .ttu-note { background: #1d2840; color: #eef1f6; }
 :root[data-theme="dark"] .ttu-adv, :root[data-theme="dark"] .ttu-other input[type="number"] { border-color: #d8dde6; background: #171b22; color: #eef1f6; }
 :root[data-theme="dark"] .ttu-lv.is-on { background: #5b93ff; color: #0e1116; }
-:root[data-theme="dark"] .ttu-game { background: linear-gradient(180deg, #2b2618, #1d1a10); border-color: #d8dde6; box-shadow: 5px 5px 0 #5b93ff; }
+:root[data-theme="dark"] .ttu-game { background: #1b1f27; border-color: #d8dde6; box-shadow: 5px 5px 0 #5b93ff; }
 :root[data-theme="dark"] .ttu-bar { background: #171b22; border-color: #d8dde6; box-shadow: 3px 3px 0 #5b93ff; }
 :root[data-theme="dark"] .ttu-slot { border-color: #8a93a3; }
-:root[data-theme="dark"] .ttu-slot.is-f, :root[data-theme="dark"] .ttu-t { background: #fffaf0; color: #111; border-color: #111; }
+:root[data-theme="dark"] .ttu-slot.is-f, :root[data-theme="dark"] .ttu-t { background: #fff; color: #111; border-color: #111; }

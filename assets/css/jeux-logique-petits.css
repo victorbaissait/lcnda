@@ -70,7 +70,7 @@
 .jpt-go { font-size: 1.2rem; padding: 14px 22px; justify-self: start; }
 .jpt-faces { display: flex; flex-wrap: wrap; gap: 6px; }
 html.jpt-locked, html.jpt-locked body { overflow: hidden; }
-.jpt-stage { position: fixed; inset: 0; z-index: 99990; background: #fdf8ee; color: #111; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.jpt-stage { position: fixed; inset: 0; z-index: 99990; background: #fff; color: #111; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 .jpt-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
 .jpt-round { width: 72px; height: 72px; border: 3px solid #000; background: #fff; box-shadow: 4px 4px 0 #1d4ed8; font-size: 36px; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .jpt-lock { position: relative; width: 56px; height: 56px; border: 2px solid #000; background: #fff; font-size: 24px; display: grid; place-items: center; cursor: pointer; padding: 0; opacity: .75; }
@@ -87,8 +87,8 @@ html.jpt-locked, html.jpt-locked body { overflow: hidden; }
 .jpt-card.is-found { background: #d7f0e0; box-shadow: 4px 4px 0 #198754; }
 .jpt-back { font-size: calc(var(--sz) * .45); }
 .jpt-emoji { line-height: 1; }
-.jpt-peek { position: relative; width: var(--sz); height: var(--sz); max-width: 90vw; max-height: 70vh; border: 5px solid #7c4a24; background: #fff; overflow: hidden; cursor: pointer; padding: 0; display: grid; place-items: center; }
-.jpt-curtain { position: absolute; top: 0; bottom: 0; width: 51%; background: repeating-linear-gradient(90deg, #b42318 0 14px, #d93636 14px 28px); transition: transform .6s; }
+.jpt-peek { position: relative; width: var(--sz); height: var(--sz); max-width: 90vw; max-height: 70vh; border: 5px solid #080808; background: #fff; overflow: hidden; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.jpt-curtain { position: absolute; top: 0; bottom: 0; width: 51%; background: repeating-linear-gradient(90deg, #1d4ed8 0 14px, #fff 14px 18px); transition: transform .6s; }
 .jpt-curtain.l { left: 0; } .jpt-curtain.r { right: 0; }
 .jpt-peek.is-open .jpt-curtain.l { transform: translateX(-92%); } .jpt-peek.is-open .jpt-curtain.r { transform: translateX(92%); }
 .jpt-shadow { font-size: calc(var(--sz) * .9); line-height: 1; }
@@ -100,7 +100,7 @@ html.jpt-locked, html.jpt-locked body { overflow: hidden; }
 .jpt-obj.is-wiggle { animation: jal-no .3s 2; }
 .jpt-cheer { font-size: 72px; animation: jpt-pop .6s; }
 .jpt-bubbles { position: relative; width: 100%; min-height: 60vh; overflow: hidden; }
-.jpt-bubble { position: absolute; left: var(--x); bottom: -20%; width: var(--sz); height: var(--sz); border-radius: 50%; border: 3px solid #2878c8; background: radial-gradient(circle at 30% 30%, #fff, #dbe7ff 70%); display: grid; place-items: center; cursor: pointer; padding: 0; overflow: hidden; animation: jpt-rise 7s linear infinite; animation-delay: calc(var(--d) * -1); }
+.jpt-bubble { position: absolute; left: var(--x); bottom: -20%; width: var(--sz); height: var(--sz); border-radius: 50%; border: 3px solid #2878c8; background: #eaf2ff; display: grid; place-items: center; cursor: pointer; padding: 0; overflow: hidden; animation: jpt-rise 7s linear infinite; animation-delay: calc(var(--d) * -1); }
 .jpt-bubble.is-pop { animation: none; transform: scale(1.25); opacity: 0; transition: transform .3s, opacity .4s; }
 .jpt-bubbles.is-calm { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: center; }
 .jpt-bubbles.is-calm .jpt-bubble { position: static; animation: none; }

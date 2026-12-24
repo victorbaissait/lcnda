@@ -46,6 +46,21 @@ async function scenario(viewport, tag) {
             await p.waitForFunction(() => !document.querySelector('dialog[open]') && document.querySelector('.toast-region')?.parentNode === document.body);
             assert.equal(await p.evaluate(() => document.querySelector('.toast-region').classList.contains('is-lifted')), false);
         });
+        // le message est là AVANT la fenêtre (« Fiche créée · ↶ Annuler », puis la fiche s'ouvre) : il doit rester devant et cliquable
+        const say = () => p.evaluate(() => { document.querySelectorAll('.toast-region .toast').forEach(x => x.remove()); window.__undone = 0; window.LCNDA_APP.undoToast('Fiche créée', {undo: () => { window.__undone++; }}); });
+        const button = () => p.evaluate(() => { const b = [...document.querySelectorAll('.toast-region .ui-toast-btn')].find(x => /Annuler/.test(x.textContent)); if (!b) return null; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return {hit: e === b || b.contains(e), host: document.querySelector('.toast-region').parentNode.id || document.querySelector('.toast-region').parentNode.tagName, x: r.left + r.width / 2, y: r.top + r.height / 2}; });
+        const win = id => p.evaluate(id => { const d = document.createElement('dialog'); d.id = id; d.className = 'modal'; d.innerHTML = '<p>Une fenêtre</p>'; d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); }, id);
+        await t(`${tag} : une fenêtre s’ouvre après le message : « ↶ Annuler » reste devant elle et marche`, async () => {
+            await say(); await win('w1'); await p.waitForFunction(() => document.querySelector('.toast-region')?.parentNode.id === 'w1');
+            const b = await button(); assert.ok(b?.hit, JSON.stringify(b)); await p.mouse.click(b.x, b.y); await p.waitForFunction(() => window.__undone === 1);
+        });
+        await t(`${tag} : deux fenêtres l’une sur l’autre, une fenêtre redessinée : le message suit, et revient à la page`, async () => {
+            await say(); await win('w2'); assert.equal((await button())?.host, 'w2');
+            await p.evaluate(() => { document.getElementById('w2').innerHTML = '<p>Tout est redessiné</p>'; }); await p.waitForFunction(() => document.querySelector('.toast-region .ui-toast-btn')?.closest('dialog')?.id === 'w2');
+            await p.evaluate(() => document.getElementById('w2').close()); await p.waitForFunction(() => document.querySelector('.toast-region')?.parentNode.id === 'w1');
+            assert.ok((await button())?.hit); await p.evaluate(() => document.getElementById('w1').close()); await p.waitForFunction(() => document.querySelector('.toast-region')?.parentNode === document.body);
+        });
         await t(`${tag} : aucune erreur dans la page`, async () => assert.deepStrictEqual(B.errs, []));
     } finally { await B.stop(); }
 }

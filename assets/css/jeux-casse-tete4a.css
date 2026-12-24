@@ -33,7 +33,7 @@
 /* îles : la mer en bleu nuit, les points gris, les chiffres sur fond crème */
 .jil-c.is-black { background: #1f2f46; }
 .jil-c.is-dot { color: #6b6b6b; font-size: calc(var(--cell) * .6); }
-.jil-c.is-given { background: #f6f1e1; cursor: default; }
+.jil-c.is-given { background: #f2f2f2; cursor: default; }
 .jil-c.is-bad { background: #fde2df; color: #b42318; }
 .jil-c.is-black.is-bad { background: #7a1d16; }
 .jil-board.is-won { box-shadow: 4px 4px 0 #198754; }

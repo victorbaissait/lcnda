@@ -1457,7 +1457,7 @@
 :root[data-lc-density] .horse-home{padding:calc(5px * var(--lc-sp))}
 :root .horse-home:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .horse-home:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
-:root .horse-center:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .horse-center:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
 :root .horse-center:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .horse-finish-lane{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .goose-color-choice{gap:calc(6px * var(--lc-sp))}
@@ -1465,7 +1465,7 @@
 :root[data-lc-density] .goose-color-choice input[type="color"]{padding:calc(2px * var(--lc-sp)) !important}
 :root[data-lc-density] .goose-dice b{gap:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .goose-dice b{padding:calc(9px * var(--lc-sp))}
-@media(max-width:900px){
+@media(max-width:1340px){
   :root[data-lc-density] .goose-fit{padding:calc(8px * var(--lc-sp))}
   :root .goose-board.is-horses:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
   :root .goose-pawn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -8694,6 +8694,8 @@
 :root[data-lc-density] .jpe-promo{gap:calc(6px * var(--lc-sp))}
 :root .jpe-promo:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .jpe-promo{padding:calc(10px * var(--lc-sp))}
+:root .jpd-pc.is-w:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jpd-pc.is-b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .jpm-table{gap:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .jpm-others{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .jpm-other{gap:calc(4px * var(--lc-sp))}
@@ -8739,13 +8741,18 @@
 :root[data-lc-density] .jpa-rows{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .jpa-row{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .jpa-pit > b{padding:0 calc(3px * var(--lc-sp))}
+:root .jpa-pit > b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .jpa-store{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .jpa-store{padding:calc(8px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 :root[data-lc-density] .jpa-store small{gap:calc(2px * var(--lc-sp))}
+:root .jpa-store.is-on:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .jpa-store.is-on:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .jpo-wrap{gap:calc(8px * var(--lc-sp))}
 :root .jpo-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jpo-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
 :root .jpo-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root .jpo-pc.is-w:is([data-lc-r], [data-lc-r] *), :root .jpo-hand > i.is-w:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jpo-pc.is-b:is([data-lc-r], [data-lc-r] *), :root .jpo-hand > i.is-b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .jpo-hand{gap:calc(3px * var(--lc-sp))}
 :root .jph-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jph-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
@@ -8758,6 +8765,8 @@
 :root .jpb-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jpb-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
 :root .jpb-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root .jpb-ck.is-w:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jpb-ck.is-b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .jpb-bar{padding:calc(4px * var(--lc-sp)) 0}
 :root[data-lc-density] .jpb-off{padding:calc(6px * var(--lc-sp)) 0}
 :root[data-lc-density] .jpb-mid{gap:calc(6px * var(--lc-sp))}
@@ -8800,6 +8809,8 @@
 :root .jfa-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jfa-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
 :root .jfa-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root .jfa-pc.is-w:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jfa-pc.is-b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .jfa-choice{gap:calc(6px * var(--lc-sp))}
 :root .jbr-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jbr-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
@@ -8845,6 +8856,9 @@
 :root .jtb-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jtb-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
 :root .jtb-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root .jtb-pc.is-a:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jtb-pc.is-d:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jtb-pc.is-k:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jxq-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jxq-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
 :root .jxq-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
@@ -9032,6 +9046,9 @@
 :root .jp5-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jp5-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
 :root .jp5-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root .jrn-pc:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jaq-pc.is-w:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jaq-pc.is-b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .jsg-box{gap:calc(6px * var(--lc-sp))}
 :root .jsg-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jsg-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
@@ -9073,7 +9090,11 @@
 :root .jmj-t:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .jmj-act{gap:calc(8px * var(--lc-sp))}
 :root .jrv-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jrv-d:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-s)}
+:root .jrv-d:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root .jgo-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jgo-s.is-b:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .jgo-s.is-w:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jgo-ter:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .jgo-act{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .jgo-act{margin-top:calc(10px * var(--lc-sp))}
@@ -9769,8 +9790,6 @@
 :root .jsb-board:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .jsb-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .jsb-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
-:root .jsb-h i:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-s)}
-:root .jsb-h i:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root .jsb-board.is-won:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .jsb-board.is-won:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .jhn-peg{padding:calc(6px * var(--lc-sp)) calc(4px * var(--lc-sp)) calc(4px * var(--lc-sp))}
@@ -13004,6 +13023,7 @@
 /* fiche-edifice.css */
 :root[data-lc-density] .fe-hero{gap:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .fe-hero{padding:calc(14px * var(--lc-sp))}
+:root .fe-ph:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .fe-chips{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .fe-chip{padding:calc(3px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 :root[data-lc-density] .fe-tools{gap:calc(6px * var(--lc-sp))}
@@ -13014,6 +13034,7 @@
 :root[data-lc-density] .fe-acts{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .fe-prop{margin-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .fe-prop{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .fe-prop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .fe-dec li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .fe-form{margin-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .fe-form{padding:calc(10px * var(--lc-sp))}

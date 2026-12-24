@@ -4,7 +4,7 @@
 
 /* ── ⛺ Tentes et arbres ── */
 .jtt-board { display: grid; grid-template-columns: repeat(calc(var(--n) + 1), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; border: 3px solid #000; background: #9a9a9a; gap: 1px; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
-.jtt-k { display: grid; place-items: center; background: #f4f1e8; color: #111; font-weight: 900; font-size: clamp(11px, calc(var(--cell) * .45), 18px); line-height: 1; }
+.jtt-k { display: grid; place-items: center; background: #f2f2f2; color: #111; font-weight: 900; font-size: clamp(11px, calc(var(--cell) * .45), 18px); line-height: 1; }
 .jtt-k.is-done { color: #9a9a9a; }
 .jtt-k.is-over { color: #b42318; background: #fde2df; }
 .jtt-corner { background: #fff; }

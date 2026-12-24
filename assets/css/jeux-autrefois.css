@@ -4,11 +4,11 @@
  * L'histoire dans les règles (.jp4-hist) vient de jeux-plateau4.css ; la table des cartes de jeux-cartes*.css. */
 
 /* ── plateaux de points (renard, alquerque) ── */
-.jp5-board { position: relative; width: min(100%, 500px); aspect-ratio: 1; margin: 0 auto; background: #e8d2a6; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.jp5-board { position: relative; width: min(100%, 500px); aspect-ratio: 1; margin: 0 auto; background: var(--plat); border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 .jp5-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.jp5-lines line { stroke: #4a2f17; stroke-width: .045; stroke-linecap: round; }
+.jp5-lines line { stroke: #080808; stroke-width: .045; stroke-linecap: round; }
 .jp5-board > button { position: absolute; left: calc((var(--x) + .5) / var(--w) * 100%); top: calc((var(--y) + .5) / var(--w) * 100%); width: calc(100% / var(--w) * .78); aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; padding: 0; margin: 0; background: none; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font: inherit; }
-.jp5-board > button::before { content: ""; position: absolute; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #4a2f17; }
+.jp5-board > button::before { content: ""; position: absolute; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #080808; }
 .jp5-board > button.is-coop::before { width: 34%; background: #b3261e; opacity: .55; }
 .jp5-board > button.is-last { background: rgba(242, 194, 48, .55); }
 .jp5-board > button.is-hint { background: rgba(25, 135, 84, .45); }
@@ -18,23 +18,23 @@
 .jp5-board .jfa-dot { position: relative; width: 36%; aspect-ratio: 1; border-radius: 50%; background: rgba(29, 78, 216, .8); pointer-events: none; }
 .jp5-board > button.is-to { box-shadow: 0 0 0 3px #1d4ed8; }
 .jrn-pc, .jaq-pc { position: relative; z-index: 1; width: 92%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; pointer-events: none; line-height: 1; }
-.jrn-pc { background: #fffaf0; box-shadow: 0 2px 0 #8b6d3a, 0 0 0 2px #000; font-size: clamp(15px, 5vw, 32px); }
-.jrn-pc.is-fox { background: #f3c08a; }
-.jaq-pc.is-w { background: radial-gradient(circle at 40% 35%, #fff, #e6dfd0 60%, #c9bfa9); box-shadow: 0 2px 0 #8b7d62, 0 0 0 2px #111; }
-.jaq-pc.is-b { background: radial-gradient(circle at 40% 35%, #555, #222 60%, #000); box-shadow: 0 2px 0 #000, 0 0 0 2px #000; }
-.jp5-board > button.is-mov .jrn-pc, .jp5-board > button.is-mov .jaq-pc { box-shadow: 0 0 0 3px #198754, 0 2px 0 #000; }
-.jp5-board > button.is-sel .jrn-pc, .jp5-board > button.is-sel .jaq-pc { box-shadow: 0 0 0 4px #1d4ed8, 0 2px 0 #000; }
+.jrn-pc { background: #fff; box-shadow: var(--pe, 2px 2px 0 #1d4ed8); font-size: clamp(15px, 5vw, 32px); border: 2px solid #080808; box-sizing: border-box; }
+.jrn-pc.is-fox { background: #8fb4ff; }
+.jaq-pc.is-w { background: #fff; box-shadow: var(--pe, 2px 2px 0 #1d4ed8), inset 0 0 0 3px #fff, inset 0 0 0 4.5px #080808; border: 2px solid #080808; box-sizing: border-box; color: #080808; }
+.jaq-pc.is-b { background: #080808; box-shadow: var(--pe, 2px 2px 0 #1d4ed8), inset 0 0 0 3px #080808, inset 0 0 0 4.5px #fff; border: 2px solid #080808; box-sizing: border-box; color: #fff; }
+.jp5-board > button.is-mov .jrn-pc, .jp5-board > button.is-mov .jaq-pc { --pe: 0 0 0 3px #198754; }
+.jp5-board > button.is-sel .jrn-pc, .jp5-board > button.is-sel .jaq-pc { --pe: 0 0 0 4px #1d4ed8; }
 .jaq-board { width: min(100%, 440px); }
 
 /* ── ☗ Échecs japonais ── */
 .jsg-box { display: grid; gap: 6px; justify-items: center; width: min(100%, 540px); margin: 0 auto; }
-.jsg-board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1px; width: 100%; padding: 1px; background: #5a3d1a; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
-.jsg-c { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; background: #edcf8f; display: grid; place-items: center; cursor: pointer; font: inherit; }
-.jsg-c.is-zone { background: #e6c47f; }
+.jsg-board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1px; width: 100%; padding: 1px; background: #080808; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jsg-c { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; background: var(--plat); display: grid; place-items: center; cursor: pointer; font: inherit; }
+.jsg-c.is-zone { background: var(--plat-pale); }
 .jsg-pc { position: relative; isolation: isolate; width: 82%; height: 90%; display: grid; place-items: center; padding-top: 10%; box-sizing: border-box; font-size: clamp(12px, 3.8vw, 25px); font-weight: 800; line-height: 1; color: #111; pointer-events: none; font-family: "Noto Serif CJK JP", "Noto Sans CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif; }
 .jsg-pc::before, .jsg-pc::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(50% 0, 86% 16%, 100% 100%, 0 100%, 14% 16%); }
 .jsg-pc::before { inset: 0; background: #000; }
-.jsg-pc::after { inset: 2px; background: linear-gradient(#fbecc6, #f0d79f); }
+.jsg-pc::after { inset: 2px; background: #fff; }
 .jsg-pc.is-top { transform: rotate(180deg); }
 .jsg-pc.is-pro { color: #c62828; }
 .jsg-pc.is-letter { font-family: inherit; font-size: clamp(11px, 3.2vw, 19px); }
@@ -48,7 +48,7 @@
 .jsg-c .jfa-dot { width: 30%; aspect-ratio: 1; border-radius: 50%; background: rgba(29, 78, 216, .75); pointer-events: none; }
 .jsg-hand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; min-height: 46px; padding: 4px 6px; box-sizing: border-box; background: #fff; border: 2px solid #000; box-shadow: 3px 3px 0 #1d4ed8; }
 .jsg-hand small { font-size: 12px; }
-.jsg-inhand { position: relative; width: 40px; height: 42px; padding: 2px; border: 1px solid #000; background: #f6ecd4; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.jsg-inhand { position: relative; width: 40px; height: 42px; padding: 2px; border: 1px solid #000; background: #fff; display: grid; place-items: center; cursor: pointer; font: inherit; }
 .jsg-inhand[aria-disabled="true"] { cursor: default; }
 .jsg-inhand .jsg-pc { width: 30px; height: 34px; font-size: 17px; }
 .jsg-inhand .jsg-pc.is-letter { font-size: 14px; }
