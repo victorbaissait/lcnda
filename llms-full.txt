@@ -4446,7 +4446,7 @@ Chaque info rangée garde sa source : le titre, l’auteur, l’année, la page 
 
 ### Que devient un document que j’ai commencé à lire ?
 
-Il reste dans Mes documents lus, avec tout ce que tu as fait : ferme l’app, reviens dans un mois, clique sur Reprendre. À l’étape 3. Le suivi, tu vois ce qui est dans l’app, ce qui peut encore être mis, ce qu’il faut chercher (à faire, demandé, trouvé, rien trouvé) et ce que tu as laissé de côté. Une carte montre les pages où il reste quelque chose, et une case cherche un mot dans tout le document. ✕ Retirer enlève une info de l’app comme si tu ne l’avais jamais mise. Elle retourne dans la liste à vérifier.
+Il reste dans Mes documents lus, avec tout ce que tu as fait : ferme l’app, reviens dans un mois, clique sur Reprendre. À l’étape 3. Le suivi, tu vois ce qui est dans l’app, ce qui peut encore être mis, ce qu’il faut chercher (à faire, demandé, trouvé, rien trouvé) et ce que tu as laissé de côté. Une carte montre les pages où il reste quelque chose, et une case cherche un mot dans tout le document. ✕ Retirer enlève une info de l’app comme si tu ne l’avais jamais mise. Elle retourne dans la liste à vérifier. Si tu l’as changée toi-même depuis (un texte, une date, une photo ajoutée), elle reste, et l’app te le dit.
 
 ### Le document parle de gens qui ne sont pas de ma famille : où vont-ils ?
 
@@ -4454,7 +4454,7 @@ Un témoin, un voisin, un compagnon de régiment devient une fiche hors généal
 
 ### Ma fiche dit autre chose que le document : que se passe-t-il ?
 
-Rien n’est remplacé sans toi. L’app écrit Sa fiche dit autre chose, montre les deux, et tu choisis : garder ta fiche (ce que dit le document est noté à côté), prendre le document, ou garder les deux versions. Si la fiche dit déjà la même chose, seule la source est ajoutée.
+Rien n’est remplacé sans toi. L’app écrit Sa fiche dit autre chose, montre les deux, et tu choisis : garder ta fiche (ce que dit le document est noté à côté), prendre le document, ou garder les deux versions. Si la fiche dit déjà la même chose, seule la source est ajoutée. Quand la phrase ne dit pas de qui elle parle (« Il serait né vers 1785 », « la mort de sa belle-mère »), l’app te demande sur quelle fiche mettre l’info, au lieu de choisir à ta place.
 
 ### C’est un livre de 400 pages, ou un PDF d’images : est-ce que ça marche ?
 

@@ -175,19 +175,35 @@
     }
 
     /* ═════════ 2. les dates, les noms, les renvois ═════════ */
-    const MOIS = {janv: 1, janvier: 1, fevr: 2, fevrier: 2, mars: 3, avr: 4, avril: 4, mai: 5, juin: 6, juil: 7, juillet: 7, aout: 8, sept: 9, septembre: 9, oct: 10, octobre: 10, nov: 11, novembre: 11, dec: 12, decembre: 12};
-    const M_RE = 'janv(?:ier|\\.)?|f[ée]vr(?:ier|\\.)?|mars|avr(?:il|\\.)?|mai|juin|juil(?:let|\\.)?|ao[ûu]t|sept(?:embre|\\.)?|oct(?:obre|\\.)?|nov(?:embre|\\.)?|d[ée]c(?:embre|\\.)?';
+    const MOIS = {jan: 1, janv: 1, janvier: 1, fev: 2, fevr: 2, fevrier: 2, mars: 3, avr: 4, avril: 4, mai: 5, juin: 6, juil: 7, juillet: 7, aout: 8, sept: 9, septembre: 9, oct: 10, octobre: 10, nov: 11, novembre: 11, dec: 12, decembre: 12};
+    const M_RE = 'janv(?:ier|\\.)?|jan\\.|f[ée]v(?:rier|r\\.?|\\.)|mars|avr(?:il|\\.)?|mai|juin|juil(?:let|l\\.?|\\.)?|ao[ûu]t|sept(?:embre|\\.)?|oct(?:obre|\\.)?|nov(?:embre|\\.)?|d[ée]c(?:embre|\\.)?';
     const D_RE = new RegExp(`(?:(vers|environ|env\\.|avant|après|apres|depuis|jusqu[’']en|fin|début|debut|été|printemps|automne|hiver)\\s+(?:l[’'](?:automne|été|hiver)\\s+|le printemps\\s+|le\\s+|l[’']an\\s+|de\\s+)?)?(?:\\b(\\d{1,2})\\s?(?:er|ᵉʳ|e)?\\s*(?:(?:-|–|et|au)\\s*(\\d{1,2})\\s+)?)?(?:\\b(${M_RE})\\s+)?\\b(1[4-9]\\d\\d|20[0-4]\\d)\\b(?!\\s*(?:hommes|noms|soldats|lignes|photos|pages|francs|habitants))`, 'gi');
     const pad = n => String(n).padStart(2, '0');
+    /** « 08/02/1919 », « 8.2.1919 », « 1919-02-08 » (jour et mois possibles, sinon seule l'année est lue), et « 12 frimaire an XII » : gardées comme elles sont écrites */
+    const AVANT = "(?:(vers|environ|avant|après|apres|depuis)\\s+(?:le\\s+)?)?", RMOIS = ['vend', 'brum', 'frim', 'niv', 'pluv', 'vent', 'germ', 'flor', 'prai', 'mess', 'ther', 'fruc'];
+    const N_RE = new RegExp(`${AVANT}(?<![\\d/.,-])(?:(\\d{1,2})([/.-])(\\d{1,2})\\3(1[4-9]\\d\\d|20[0-4]\\d)|(1[4-9]\\d\\d|20[0-4]\\d)-(\\d\\d)-(\\d\\d))(?![\\d/-])`, 'gi');
+    const R_RE = new RegExp(`${AVANT}(?<![\\d\\p{L}])(\\d{1,2})\\s?(?:er|ᵉʳ|e)?\\s+(vend[ée]miaire|brumaire|frimaire|niv[ôo]se|pluvi[ôo]se|vent[ôo]se|germinal|flor[ée]al|prairial|messidor|thermidor|fructidor)\\s*,?\\s*(?:de\\s+l[’'])?an\\s+(X?(?:IX|IV|V?I{1,3}|V)|X|\\d{1,2})(?![\\p{L}\\d])`, 'giu');
+    const ROM = {I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12, XIII: 13, XIV: 14}, AN1 = [22, 22, 22, 23, 22, 22, 22, 23, 23, 23, 23, 24, 23, 23]; // le 1er vendémiaire des ans I à XIV : 22, 23 ou 24 septembre
+    function autres(t) {
+        const out = [], jours = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(), put = (m, y, mo, d) => out.push({i: m.index, j: m.index + m[0].length, raw: m[0], y, m: mo, d, d2: 0, pre: m[1] ? fold(m[1]) : '', iso: `${y}-${pad(mo)}-${pad(d)}`}); let m;
+        N_RE.lastIndex = R_RE.lastIndex = 0;
+        while ((m = N_RE.exec(t))) { const [y, mo, d] = m[5] ? [+m[5], +m[4], +m[2]] : [+m[6], +m[7], +m[8]]; if (mo >= 1 && mo <= 12 && d >= 1 && d <= jours(y, mo)) put(m, y, mo, d); }
+        while ((m = R_RE.exec(t))) { const an = ROM[m[4].toUpperCase()] || +m[4], mo = RMOIS.findIndex(z => fold(m[3]).startsWith(z)), d = +m[2]; if (!(an >= 1 && an <= 14) || d < 1 || d > 30 || mo < 0) continue; const g = new Date(Date.UTC(1791 + an, 8, AN1[an - 1] + mo * 30 + d - 1)); put(m, g.getUTCFullYear(), g.getUTCMonth() + 1, g.getUTCDate()); }
+        return out;
+    }
     /** les dates écrites en toutes lettres : [{i, j, raw, y, m, d, d2, pre, txt}] ; txt = la forme de l'app */
     function dates(t) {
-        const out = []; let m; D_RE.lastIndex = 0;
+        t = String(t); const out = autres(t), pris = (i, j) => out.some(o => i < o.j && j > o.i); let m; D_RE.lastIndex = 0;
         while ((m = D_RE.exec(t))) {
+            if (out.length && pris(m.index + m[0].length - 4, m.index + m[0].length)) continue; // l'année d'une date déjà lue
             let [raw, pre, d, d2, mo, y] = m; let i = m.index; if (d && !mo) { const k = raw.search(/\b(1[4-9]\d\d|20[0-4]\d)\b/); if (/^\d/.test(raw)) { i += k; raw = raw.slice(k); } d = d2 = undefined; }
             const M = mo ? MOIS[fold(mo).replace(/ /g, '')] || MOIS[fold(mo).slice(0, 4)] || MOIS[fold(mo).slice(0, 3)] : 0; if (d && +d > 31) d = undefined;
             const lead = raw.length - raw.trimStart().length; out.push({i: i + lead, j: i + raw.trimEnd().length, raw: raw.trim(), y: +y, m: M || 0, d: d && M ? +d : 0, d2: d2 && M ? +d2 : 0, pre: pre ? fold(pre) : '', iso: `${y}${M ? '-' + pad(M) : ''}${d && M ? '-' + pad(d) : ''}`});
         }
-        return plages(String(t), out);
+        out.sort((a, b) => a.i - b.i);
+        // « 12 frimaire an XII (4 décembre 1803) » : une seule date, écrite deux fois
+        for (let k = out.length - 1; k > 0; k--) if (out[k].iso === out[k - 1].iso && /^[\s,]*(?:\(|=|soit|ou|c[’']est[- ]à[- ]dire)\s*(?:le\s+|soit\s+(?:le\s+)?)?$/i.test(t.slice(out[k - 1].j, out[k].i))) out.splice(k, 1);
+        return plages(t, out);
     }
     /** « entre 1809 et 1811 », « de la fin de 1805 au printemps de 1806 », « 1805-1806 » : une seule date, gardée entière comme elle est écrite */
     function plages(t, L) {
@@ -240,7 +256,7 @@
         ['temoin', '✍️', 'Témoin', W('témoins?|témoigne\\p{L}*|parrain|marraine|déclarant|déclare'), 'EVEN'],
     ];
     const typeOf = t => { let best = null, at = 1e9; for (const T of TYPES) { const m = T[3].exec(t); if (m && (m.index < at - (T[0] === 'mort' || T[0] === 'mariage' || T[0] === 'naissance' ? 14 : 0))) { best = T; at = m.index; } } return best; };
-    const VERBE = /(?<!\p{L})(?:déclar\p{L}+|dit|disent|donn\p{L}+|écri\p{L}+|signe\p{L}*|a|ont|est|sont|était|étaient|avait|avaient|montre\p{L}*|trouve\p{L}*|lit|permet\p{L}*|cite\p{L}*)(?!\p{L})/iu;
+    const VERBE = /(?<!\p{L})(?:déclar\p{L}+|dit|disent|donn\p{L}+|écri\p{L}+|signe\p{L}*|a|ont|est|sont|était|étaient|avait|avaient|montre\p{L}*|trouve\p{L}*|lit|permet\p{L}*|cite\p{L}*)(?!\p{L})/u; // en minuscules : « Montredon » n'est pas « montre »
     const VIE = /^(mort|mariage|naissance)$/, PLUSIEURS = /^(mariages|noces|naissances|baptêmes|sépultures)$/i;
     /**
      * l'événement d'une phrase et SA date : la plus proche, dans le même morceau de phrase, sans rien d'autre entre les deux. « ne s'est pas marié », « les baptêmes de
@@ -252,7 +268,7 @@
         const coupe = z => /[;:.!?•]/.test(z.replace(/\(P?\d+\)/g, '')) || /«/.test(z) && /(?<!\p{L})et(?!\p{L})/iu.test(z) || (z.match(/«/g) || []).length !== (z.match(/»/g) || []).length || /[()]/.test(z.replace(/\([^()]*\)/g, '').replace(/\(\s*$/, ''));
         let best = null;
         for (const h of H) {
-            const av = s.slice(0, h.i); if (vie && (PLUSIEURS.test(h.w) || /(?<!\p{L})(?:les|des|aux|ces|leurs|ses|\d+)\s+$/iu.test(av) && /^(décès|deces|mariages?|morts?|née?s)$/i.test(h.w) || /(?<!\p{L})(?:ne |n[’'])[^,;:.]{0,40}$/iu.test(av) || /(?<!\p{L})(?:lieux?|tables?|registres?|index|recherche|preuve)\s+(?:de |d[’']|des |du )$/iu.test(av))) continue;
+            const av = s.slice(0, h.i); if (vie && (PLUSIEURS.test(h.w) || /(?<!\p{L})(?:les|des|aux|ces|leurs|ses|(?<![\d\/.-])\d{1,3})\s+$/iu.test(av) && /^(décès|deces|mariages?|morts?|née?s)$/i.test(h.w) || /(?<!\p{L})(?:ne |n[’'])[^,;:.]{0,40}$/iu.test(av) || /(?<!\p{L})(?:lieux?|tables?|registres?|index|recherche|preuve)\s+(?:de |d[’']|des |du )$/iu.test(av))) continue;
             for (const d of D) {
                 const ap = d.i >= h.j, mid = ap ? s.slice(h.j, d.i) : s.slice(d.j, h.i); if (d.i < h.j && d.j > h.i || coupe(mid) || VERBE.test(mid) || H.some(z => z !== h && z.T !== h.T && z.i >= Math.min(h.j, d.j) && z.j <= Math.max(h.i, d.i))) continue;
                 if (ap ? mid.length > 75 : mid.length > (/^\W*(?:(?:le|la|en|vers|au|à|dès|dans|depuis)\s+)*$/i.test(s.slice(0, d.i)) ? 34 : 14) || /,/.test(mid) && !/^\W*(?:(?:le|la|en|vers|au|à|dès|dans|depuis)\s+)*$/i.test(s.slice(0, d.i))) continue;

@@ -311,7 +311,7 @@ const serve = async dir => {
             assert.ok(await marie.locator('input').isChecked());
             for (const c of await p.locator('.sacte-share-dialog .rcf-check').all()) { if (!/Marie/.test(await c.textContent())) await c.locator('input').uncheck(); }
             await p.click('.sacte-share-dialog button[type=submit]');
-            await p.locator('.ui-toast', { hasText: 'Domicile partagé avec 1 personnes' }).first().waitFor({ timeout: 10000 });
+            await p.locator('.ui-toast', { hasText: 'Domicile partagé avec 1 personne' }).first().waitFor({ timeout: 10000 });
             assert.equal(n(`SELECT count(*) AS n FROM events WHERE id=${EV.resiM}`), 0, 'le doublon de Marie réuni');
             assert.deepEqual(query(dirA, `SELECT person_id FROM event_participants WHERE event_id=${EV.resiJ}`).map(x => Number(x.person_id)), [ID.marie]);
             const sl = query(dirA, `SELECT page FROM source_links WHERE entity_type='event' AND entity_id=${EV.resiJ} ORDER BY page`).map(x => x.page);

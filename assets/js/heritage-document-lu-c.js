@@ -128,7 +128,7 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
     }
 
     /* ═════════ les dossiers de personnes de l'app ═════════ */
-    X.dosNom = () => { const id = Number(D.doc?.folder_id) || 0, f = id && (D.arbre || []).find(z => z.id === id); if (f) return (f.path || [f.name]).join(' › '); const n = lead(); return n ? T('Autour {n}', {n: de(n)}) : D.demo ? T('Les gens de ce document') : T('Les gens de « {t} »', {t: court(D.doc?.title, 40)}); };
+    X.dosNom = () => { const id = Number(D.doc?.folder_id) || 0, f = id && (D.arbre || []).find(z => z.id === id); if (f) return (f.path || [f.name]).join(' › '); const n = lead(); return n ? T('Autour de {p}', {p: n}) : D.demo ? T('Les gens de ce document') : T('Les gens de « {t} »', {t: court(D.doc?.title, 40)}); };
     X.chargerDos = async (force = false) => {
         if (D.demo) { if (!D.arbre) { D.arbre = [{id: 1, parent: 0, name: X.dosNom()}]; D.doc.folder_id = 1; } D.arbre.forEach(f => { const p = []; let z = f, g = 0; while (z && g++ < 30) { p.unshift(z.name); z = D.arbre.find(y => y.id === z.parent); } f.path = p; }); return; }
         const doc = D.doc; if (D.arbre && !force && D.step !== 4) return; let L = []; try { L = DP() ? await DP().tree() : []; } catch (_) { L = []; } if (D.doc !== doc) return; D.arbre = L.map(f => ({...f, id: Number(f.id), parent: Number(f.parent) || 0})); if (doc.folder_id && !D.arbre.some(f => f.id === Number(doc.folder_id))) doc.folder_id = 0;

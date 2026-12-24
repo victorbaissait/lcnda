@@ -4446,7 +4446,7 @@ Each filed item keeps its source: the title, the author, the year, the page and 
 
 ### What happens to a document I started reading?
 
-It stays in Documents I’ve read, with everything you did: close the app, come back in a month, click Resume. At step 3. Overview, you see what is in the app, what can still be filed, what needs looking for (to do, requested, found, nothing found) and what you set aside. A map shows the pages where something remains, and a box searches for a word in the whole document. ✕ Remove removes an item from the app as if you had never added it. It goes back to the list to check.
+It stays in Documents I’ve read, with everything you did: close the app, come back in a month, click Resume. At step 3. Overview, you see what is in the app, what can still be filed, what needs looking for (to do, requested, found, nothing found) and what you set aside. A map shows the pages where something remains, and a box searches for a word in the whole document. ✕ Remove removes an item from the app as if you had never added it. It goes back to the list to check. If you have changed it yourself since then (a text, a date, a photo added), it stays, and the app tells you.
 
 ### The document talks about people who are not from my family: where do they go?
 
@@ -4454,7 +4454,7 @@ A witness, a neighbour or a fellow soldier becomes a record outside the family t
 
 ### My record says something other than the document: what happens?
 
-Nothing is replaced without you. The app writes Their record says something else, shows both, and you choose: keep your record (what the document says is noted beside it), take the document, or keep both versions. If the record already says the same thing, only the source is added.
+Nothing is replaced without you. The app writes Their record says something else, shows both, and you choose: keep your record (what the document says is noted beside it), take the document, or keep both versions. If the record already says the same thing, only the source is added. When the sentence does not say who it is about (“He is said to have been born around 1785”, “the death of his mother-in-law”), the app asks you which record to put it on, instead of choosing for you.
 
 ### It’s a 400-page book, or a PDF of images: does it work?
 

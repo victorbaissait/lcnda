@@ -1955,7 +1955,7 @@ function nd_fold(string $t): string
 function nd_month_of(string $w): int
 {
     static $m = ['janvier' => 1, 'janv' => 1, 'jan' => 1, 'january' => 1, 'januar' => 1, 'fevrier' => 2, 'fevr' => 2, 'fev' => 2, 'february' => 2, 'feb' => 2, 'februar' => 2, 'mars' => 3, 'mar' => 3, 'march' => 3, 'marz' => 3, 'maerz' => 3,
-        'avril' => 4, 'avr' => 4, 'april' => 4, 'apr' => 4, 'mai' => 5, 'may' => 5, 'juin' => 6, 'june' => 6, 'jun' => 6, 'juni' => 6, 'juillet' => 7, 'juil' => 7, 'july' => 7, 'jul' => 7, 'juli' => 7, 'aout' => 8, 'august' => 8, 'aug' => 8,
+        'avril' => 4, 'avr' => 4, 'april' => 4, 'apr' => 4, 'mai' => 5, 'may' => 5, 'juin' => 6, 'june' => 6, 'jun' => 6, 'juni' => 6, 'juillet' => 7, 'juil' => 7, 'juill' => 7, 'july' => 7, 'jul' => 7, 'juli' => 7, 'aout' => 8, 'august' => 8, 'aug' => 8,
         'septembre' => 9, 'sept' => 9, 'september' => 9, 'sep' => 9, '7bre' => 9, 'octobre' => 10, 'oct' => 10, 'october' => 10, 'oktober' => 10, 'okt' => 10, '8bre' => 10, 'novembre' => 11, 'nov' => 11, 'november' => 11, '9bre' => 11,
         'decembre' => 12, 'dec' => 12, 'december' => 12, 'dezember' => 12, 'dez' => 12, 'xbre' => 12, '10bre' => 12];
     return $m[(string) preg_replace('/\.$/', '', nd_fold($w))] ?? 0;

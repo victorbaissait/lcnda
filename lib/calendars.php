@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 const CAL_MONTHS = ['janvier' => 1, 'janv' => 1, 'fevrier' => 2, 'février' => 2, 'fevr' => 2, 'févr' => 2, 'mars' => 3, 'avril' => 4, 'avr' => 4, 'mai' => 5, 'juin' => 6,
-    'juillet' => 7, 'juil' => 7, 'aout' => 8, 'août' => 8, 'septembre' => 9, 'sept' => 9, 'octobre' => 10, 'oct' => 10, 'novembre' => 11, 'nov' => 11, 'decembre' => 12, 'décembre' => 12, 'dec' => 12, 'déc' => 12,
+    'juillet' => 7, 'juil' => 7, 'juill' => 7, 'aout' => 8, 'août' => 8, 'septembre' => 9, 'sept' => 9, 'octobre' => 10, 'oct' => 10, 'novembre' => 11, 'nov' => 11, 'decembre' => 12, 'décembre' => 12, 'dec' => 12, 'déc' => 12,
     'jan' => 1, 'feb' => 2, 'mar' => 3, 'apr' => 4, 'may' => 5, 'jun' => 6, 'jul' => 7, 'aug' => 8, 'sep' => 9];
 
 /**
@@ -230,7 +230,7 @@ function my_agenda(PDO $pdo): array
  * escapes GEDCOM (@#DJULIAN@, @#DFRENCH R@, @#DHEBREW@) ; ABT, EST, CAL, BEF, AFT, BET … AND …, FROM … TO … ; vers, env., ca, ~, ?.
  */
 const EDP_MONTHS = ['janvier' => 1, 'janv' => 1, 'jan' => 1, 'fevrier' => 2, 'fevr' => 2, 'fev' => 2, 'feb' => 2, 'mars' => 3, 'mar' => 3, 'avril' => 4, 'avr' => 4, 'apr' => 4,
-    'mai' => 5, 'may' => 5, 'juin' => 6, 'jun' => 6, 'juillet' => 7, 'juil' => 7, 'jul' => 7, 'aout' => 8, 'aou' => 8, 'aug' => 8, 'septembre' => 9, 'sept' => 9, 'sep' => 9,
+    'mai' => 5, 'may' => 5, 'juin' => 6, 'jun' => 6, 'juillet' => 7, 'juil' => 7, 'juill' => 7, 'jul' => 7, 'aout' => 8, 'aou' => 8, 'aug' => 8, 'septembre' => 9, 'sept' => 9, 'sep' => 9,
     'octobre' => 10, 'oct' => 10, 'novembre' => 11, 'nov' => 11, 'decembre' => 12, 'dec' => 12,
     'january' => 1, 'february' => 2, 'march' => 3, 'april' => 4, 'june' => 6, 'july' => 7, 'august' => 8, 'september' => 9, 'october' => 10, 'november' => 11, 'december' => 12];
 const EDP_REP_MONTHS = ['vendemiaire' => 1, 'brumaire' => 2, 'frimaire' => 3, 'nivose' => 4, 'pluviose' => 5, 'ventose' => 6, 'germinal' => 7, 'floreal' => 8, 'prairial' => 9, 'messidor' => 10, 'thermidor' => 11, 'fructidor' => 12];
