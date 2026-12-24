@@ -1465,11 +1465,11 @@
 :root[data-lc-density] .goose-color-choice input[type="color"]{padding:calc(2px * var(--lc-sp)) !important}
 :root[data-lc-density] .goose-dice b{gap:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .goose-dice b{padding:calc(9px * var(--lc-sp))}
+:root .goose-pawn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .goose-start{padding:calc(2px * var(--lc-sp)) calc(3px * var(--lc-sp))}
 @media(max-width:1340px){
   :root[data-lc-density] .goose-fit{padding:calc(8px * var(--lc-sp))}
   :root .goose-board.is-horses:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
-  :root .goose-pawn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
-  :root[data-lc-density] .goose-start{padding:calc(2px * var(--lc-sp)) calc(3px * var(--lc-sp))}
   :root .goose-board.is-horses .goose-pawn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
   :root .horse-home:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
   :root[data-lc-density] .horse-home{padding:calc(2px * var(--lc-sp))}
@@ -8794,7 +8794,7 @@
   :root .jpa-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
   :root[data-lc-density] .jpa-row{gap:calc(4px * var(--lc-sp))}
   :root[data-lc-density] .jpa-rows{gap:calc(6px * var(--lc-sp))}
-  :root[data-lc-density] .jpa-store{padding:calc(8px * var(--lc-sp)) 1px}
+  :root[data-lc-density] .jpa-store{padding:calc(8px * var(--lc-sp)) calc(4px * var(--lc-sp))}
   :root .jpo-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *), :root .jph-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *), :root .jpb-board:is([data-lc-sh="douces"], [data-lc-sh="douces"] *), :root .jpq-table:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
   :root .jpo-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *), :root .jph-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *), :root .jpb-board:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *), :root .jpq-table:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
   :root[data-lc-density] .jpq-table{padding:calc(8px * var(--lc-sp))}

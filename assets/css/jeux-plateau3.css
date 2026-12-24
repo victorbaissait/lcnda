@@ -87,7 +87,7 @@
 .jmg-c { position: relative; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; background: #fff; color: #111; display: grid; place-items: center; font: inherit; font-size: clamp(7px, 1.9vw, 11px); font-weight: 800; cursor: pointer; overflow: hidden; }
 .jmg-c small { font-size: inherit; }
 .jmg-c.b-ld { background: #b9dcf2; }
-.jmg-c.b-lt { background: #3f8ccb; color: #fff; }
+.jmg-c.b-lt { background: #1f6fb0; color: #fff; }
 .jmg-c.b-wd { background: #f3b9b0; }
 .jmg-c.b-wt { background: #c8403a; color: #fff; }
 .jmg-c.b-s { background: #f3b9b0; font-size: clamp(10px, 2.6vw, 16px); }
@@ -121,7 +121,7 @@
 .jmg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .jmg-key { display: inline-grid; place-items: center; min-width: 26px; height: 20px; font-size: 11px; font-weight: 800; border: 1px solid #000; color: #111; }
 .jmg-key.b-ld { background: #b9dcf2; }
-.jmg-key.b-lt { background: #3f8ccb; color: #fff; }
+.jmg-key.b-lt { background: #1f6fb0; color: #fff; }
 .jmg-key.b-wd { background: #f3b9b0; }
 .jmg-key.b-wt { background: #c8403a; color: #fff; }
 

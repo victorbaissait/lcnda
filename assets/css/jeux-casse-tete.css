@@ -59,7 +59,7 @@
     background-image: linear-gradient(var(--jhn, #080808), var(--jhn, #080808)); background-size: 8px calc(100% - 34px); background-position: 50% 6px; background-repeat: no-repeat; }
 .jhn-peg small { font-weight: 800; border-top: 6px solid var(--jhn, #080808); padding-top: 2px; }
 .jhn-stack { display: flex; flex-direction: column-reverse; align-items: center; }
-.jhn-d { width: var(--w); height: var(--dh); margin-top: 2px; background: var(--dc); border: 2px solid #000; color: #fff; font-weight: 800; font-size: 11px; line-height: calc(var(--dh) - 4px); text-shadow: 0 0 2px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; position: relative; z-index: 1; }
+.jhn-d { width: var(--w); height: var(--dh); margin-top: 2px; background: var(--dc); border: 2px solid #000; color: var(--di, #fff); font-weight: 800; font-size: 11px; line-height: calc(var(--dh) - 4px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; position: relative; z-index: 1; }
 .jhn-d.is-up { transform: translateY(-10px); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
 .jhn-peg.is-sel { background-color: #eef3ff; }
 .jhn-peg.is-from { box-shadow: 4px 4px 0 #198754; }

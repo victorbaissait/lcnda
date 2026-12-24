@@ -64,9 +64,9 @@
         };
         const cname = card => { const p = g.faces && card.r >= 11 ? g.faces[`${card.r}-${card.s}`] : null; return CC.cardName(card) + (p ? ` (${p.name})` : ''); };
         const red = card => card.s < 2;
-        const cardBtn = (card, extra = '') => `<button type="button" class="pc-card cx-card${red(card) ? ' is-red' : ''}${extra}" data-c="${card.i}" aria-label="${esc(cname(card))}">${face(card)}</button>`;
-        const cardView = (card, extra = '') => `<span class="pc-card cx-card${red(card) ? ' is-red' : ''}${extra}" role="img" aria-label="${esc(cname(card))}">${face(card)}</span>`;
-        const back = (extra = '', lbl = i18n('Carte retournée')) => `<span class="pc-card cx-card is-back${extra}" role="img" aria-label="${esc(lbl)}"></span>`;
+        const cardBtn = (card, extra = '') => `<button type="button" class="pc-card cxj-card${red(card) ? ' is-red' : ''}${extra}" data-c="${card.i}" aria-label="${esc(cname(card))}">${face(card)}</button>`;
+        const cardView = (card, extra = '') => `<span class="pc-card cxj-card${red(card) ? ' is-red' : ''}${extra}" role="img" aria-label="${esc(cname(card))}">${face(card)}</span>`;
+        const back = (extra = '', lbl = i18n('Carte retournée')) => `<span class="pc-card cxj-card is-back${extra}" role="img" aria-label="${esc(lbl)}"></span>`;
 
         /* ── ce que la personne qui regarde peut faire ── */
         const myTurn = () => !over() && st().phase !== 'end' && isHuman(st().turn) && st().turn === viewer() && !covered() && !pause && !paused();

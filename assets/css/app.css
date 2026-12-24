@@ -3643,22 +3643,24 @@ tr.row-sosa-impossible,.list-card.row-sosa-impossible{opacity:.45}
 .goose-dice b{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;padding:9px;box-sizing:border-box;place-items:stretch}
 .goose-dice b i{display:block;width:100%;height:100%;min-width:0;min-height:0;border-radius:50%;background:transparent}.goose-dice b i.is-on{background:#000;box-shadow:inset 0 0 0 1px #000}
 
-/* 📱 Au téléphone, sur une petite fenêtre et sur un petit ordinateur portable : le plateau entier tient dans la largeur (chiffres, flèches et pions à la taille de la case).
-   Seul un très grand plateau (plus de 100 cases) défile encore, pour rester lisible. */
-@media(max-width:1340px){
-.goose-fit{container-type:inline-size;padding:8px}
+/* Tout le plateau de l'oie et des serpents se mesure à la case : il tient dans la largeur, du téléphone au grand écran, et ni la flèche, ni le numéro, ni le dessin ne se couvrent.
+   Seul un très grand plateau (plus de 100 cases) défile encore sur un petit écran, pour rester lisible. */
+.goose-fit{container-type:inline-size}
 .goose-board,.goose-board.is-horses{--case:calc(100cqw / var(--goose-grid));min-width:calc(var(--goose-grid) * 32px)}
-.goose-board.is-horses{min-width:0;border-width:4px;padding:3px}
 .goose-board{gap:clamp(1px,.6cqw,4px)}
 .goose-cell{padding:calc(var(--case) * .08)}
 .goose-cell b{font-size:clamp(11px,calc(var(--case) * .33),25px)}
 .goose-direction{right:calc(var(--case) * .08);top:calc(var(--case) * .06);font-size:clamp(11px,calc(var(--case) * .36),33px)}
-.goose-special-mark{right:calc(var(--case) * .08);top:auto;bottom:calc(var(--case) * .06);transform:none;font-size:clamp(15px,calc(var(--case) * .46),46px)!important}
-.goose-cell.is-goose .goose-special-mark{font-size:clamp(16px,calc(var(--case) * .52),54px)!important}
+.goose-special-mark{right:calc(var(--case) * .08);top:auto;bottom:calc(var(--case) * .06);transform:none;font-size:clamp(15px,calc(var(--case) * .41),44px)!important}
+.goose-cell.is-goose .goose-special-mark{font-size:clamp(16px,calc(var(--case) * .43),46px)!important}
 .goose-board.is-snakes .goose-special-mark{inset:0;gap:0;padding-top:calc(var(--case) * .3);font-size:clamp(14px,calc(var(--case) * .36),62px)!important;line-height:1!important}
 .goose-destination{font-size:clamp(10px,calc(var(--case) * .27),21px);line-height:1}
 .goose-pawn{width:clamp(16px,calc(var(--case) * .5),36px);height:clamp(16px,calc(var(--case) * .5),36px);border-width:2px;font-size:clamp(9px,calc(var(--case) * .24),17px)}
 .goose-start{left:3px;bottom:3px;padding:2px 3px}
+/* 📱 Petits chevaux : le plateau entier tient dans la largeur au téléphone, sur une petite fenêtre et sur un petit ordinateur portable. */
+@media(max-width:1340px){
+.goose-fit{padding:8px}
+.goose-board.is-horses{min-width:0;border-width:4px;padding:3px}
 .goose-board.is-horses .goose-cell b{font-size:clamp(9px,calc(var(--case) * .46),23px)}
 .goose-board.is-horses .goose-pawn{width:clamp(18px,calc(var(--case) * .92),54px);height:clamp(18px,calc(var(--case) * .92),54px);border-width:2px;outline-width:1px;font-size:clamp(12px,calc(var(--case) * .62),38px)}
 .goose-board.is-horses .goose-cell em{inset:auto 0 0;gap:1px}
@@ -5321,21 +5323,13 @@ html:not([lang="fr"]) .dashboard-widget-catalog-item strong,html:not([lang="fr"]
 :root[data-theme="dark"] .goose-special-editor{background:#252525}
 :root[data-theme="dark"] .goose-special-list span{background:#212121}
 :root[data-theme="dark"] .goose-board-wrap{background:#212121}
-:root[data-theme="dark"] .goose-board{background:#212121}
-:root[data-theme="dark"] .goose-cell{background:#212121}
-:root[data-theme="dark"] .goose-pawn{border:1px solid #4c4c4c}
-:root[data-theme="dark"] .goose-cell.is-goose{background:repeating-linear-gradient(135deg,#212121 0 4px,#292929 4px 7px)}
-:root[data-theme="dark"] .goose-cell.is-skip{background:#282828}
 :root[data-theme="dark"] .goose-board-title{background:#212121}
 :root[data-theme="dark"] .goose-panel{background:#212121}
 :root[data-theme="dark"] .goose-question button{background:#212121}
 :root[data-theme="dark"] .goose-result{background:#292929}
-:root[data-theme="dark"] .goose-cell{background:#212121}
-:root[data-theme="dark"] .goose-cell.is-goose{background:repeating-linear-gradient(135deg,#212121 0 5px,#2c2c2c 5px 9px)}
-:root[data-theme="dark"] .goose-cell.is-skip,:root[data-theme="dark"] .goose-cell.is-back,:root[data-theme="dark"] .goose-cell.is-bridge{background:#292929}
-:root[data-theme="dark"] .goose-pawn{border:3px solid #4c4c4c}
-:root[data-theme="dark"] .goose-start{background:#212121}
-:root[data-theme="dark"] .goose-board.is-snakes .goose-cell.is-ladder{background:repeating-linear-gradient(45deg,#212121 0 5px,#2c2c2c 5px 9px)}
+/* Les plateaux gardent leurs couleurs claires en thème sombre : noir sur blanc, toujours lisible. */
+:root[data-theme="dark"] .goose-board:not(.is-horses) .goose-cell:not(.is-start,.is-snake){color:#080808}
+:root[data-theme="dark"] .goose-start{color:#080808}
 :root[data-theme="dark"] .goose-board.is-horses{background:var(--plat,#efefef)}
 :root[data-theme="dark"] .goose-board.is-horses .goose-cell:not(.is-horse-gate){background:#fff;color:#080808}
 :root[data-theme="dark"] .upkeep-summary .is-ok{color:#aae4c4}

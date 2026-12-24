@@ -223,9 +223,9 @@
             nomDe,
             carte(st, c, {bouton = false, cls = '', p = -1} = {}) {
                 const o = carteDe(st, c, L, faces());
-                return `<${bouton ? `button type="button" data-c="${c.i}"` : 'span role="img"'} class="pc-card cx-card cx7-card ${o.teinte}${cls}" data-k="${c.i}"${p < 0 ? '' : ` data-p="${p}"`} aria-label="${escH(nomDe(st, c))}">${face(o, portrait)}</${bouton ? 'button' : 'span'}>`;
+                return `<${bouton ? `button type="button" data-c="${c.i}"` : 'span role="img"'} class="pc-card cxj-card cx7-card ${o.teinte}${cls}" data-k="${c.i}"${p < 0 ? '' : ` data-p="${p}"`} aria-label="${escH(nomDe(st, c))}">${face(o, portrait)}</${bouton ? 'button' : 'span'}>`;
             },
-            dos: (nom, cls = '') => `<span class="pc-card cx-card is-back${cls}" role="img" aria-label="${escH(nom)}"></span>`,
+            dos: (nom, cls = '') => `<span class="pc-card cxj-card is-back${cls}" role="img" aria-label="${escH(nom)}"></span>`,
             enseigne: (st, s) => { const e = S7.enseigne(st, s); return `<i class="cx7-ico ${teinte(e, L)}" aria-hidden="true">${signe(e)}</i>`; },
         };
     }

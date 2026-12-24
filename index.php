@@ -30,7 +30,7 @@ header('X-Content-Type-Options: nosniff');
     <script src="assets/js/app-csp.js?v=1"<?= csp_nonce_attr() ?>></script><!-- 🛡 le jeton de la page pour ce que l’app dessine dans un cadre, et les petits gestes sans « onclick=… » (lib/csp.php) -->
     <script src="assets/js/app-observateurs.js?v=5"></script>
     <script src="assets/js/heritage-desk-view.js?v=1"></script><!-- 🪟 la vue « un seul widget, lecture seule » d’un widget posé sur le bureau (avant app.js ; sans ?view={…"desk"…} elle ne fait rien) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=327">
+    <link rel="stylesheet" href="assets/css/app.css?v=328">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=3">
     <link rel="stylesheet" href="assets/css/heritage.css?v=307">
@@ -124,13 +124,13 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
     <link rel="stylesheet" href="assets/css/puzzle.css?v=3">
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">
-    <link rel="stylesheet" href="assets/css/jeux-famille.css?v=8">
+    <link rel="stylesheet" href="assets/css/jeux-famille.css?v=9">
     <link rel="stylesheet" href="assets/css/jeux-patience.css?v=3">
-    <link rel="stylesheet" href="assets/css/jeux-plateau.css?v=3">
-    <link rel="stylesheet" href="assets/css/jeux-plateau2.css?v=3"><!-- 🟤 Backgammon, 🌰 Awalé, 🔳 Moulin, ✡ Dames chinoises, ⚂ 421 -->
-    <link rel="stylesheet" href="assets/css/jeux-plateau3.css?v=2"><!-- ⬡ Hex, ⬢ Fanorona, 🚧 Course à barricades, 🔥 Nim et Marienbad, 🔠 Mots sur la grille -->
+    <link rel="stylesheet" href="assets/css/jeux-plateau.css?v=4">
+    <link rel="stylesheet" href="assets/css/jeux-plateau2.css?v=4"><!-- 🟤 Backgammon, 🌰 Awalé, 🔳 Moulin, ✡ Dames chinoises, ⚂ 421 -->
+    <link rel="stylesheet" href="assets/css/jeux-plateau3.css?v=3"><!-- ⬡ Hex, ⬢ Fanorona, 🚧 Course à barricades, 🔥 Nim et Marienbad, 🔠 Mots sur la grille -->
     <link rel="stylesheet" href="assets/css/jeux-plateau4.css?v=3"><!-- ☥ Senet, 🏺 Jeu royal d’Ur, 👑 Tablut, 🐘 Échecs chinois -->
-    <link rel="stylesheet" href="assets/css/jeux-cartes.css?v=3">
+    <link rel="stylesheet" href="assets/css/jeux-cartes.css?v=4">
     <link rel="stylesheet" href="assets/css/jeux-cartes2.css?v=2"><!-- 🂡 Nain jaune, Bataille corse, Pouilleux ; 📝 Petits papiers -->
     <link rel="stylesheet" href="assets/css/jeux-cartes3.css?v=1"><!-- 🂡 Whist, Manille, Rami à poser -->
     <link rel="stylesheet" href="assets/css/jeux-cartes4.css?v=3"><!-- 🂡 Piquet, Écarté, Barbu ; ⚅ Dix mille -->
@@ -148,10 +148,10 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/jeux-mots2.css?v=2"><!-- 🔤 Le mot le plus long, 🅰️ Petit bac, 🧩 Charades -->
     <link rel="stylesheet" href="assets/css/jeux-mots-memoire.css?v=3"><!-- 🟩 Mot en six essais, 🔠 Lettres voisines, ✍️ Vrai mot de l’acte, 📰 Mots fléchés, 🔮 L’app devine, 🎵 Mélodie, 👀 Kim des visages -->
     <link rel="stylesheet" href="assets/css/jeux-des-rebus.css?v=1"><!-- ♦️ Poker d’as, 🐷 Le cochon, ⚀ Zanzibar, 🔣 Rébus -->
-    <link rel="stylesheet" href="assets/css/jeux-reflexes-des.css?v=2"><!-- 📦 Cartons qui tombent, ✉️ Serpent du facteur, 🧱 Mur de briques, 🎲 Dés menteurs, 📦 Ferme la boîte, ⚪ Jacquet, go 19 × 19 -->
+    <link rel="stylesheet" href="assets/css/jeux-reflexes-des.css?v=3"><!-- 📦 Cartons qui tombent, ✉️ Serpent du facteur, 🧱 Mur de briques, 🎲 Dés menteurs, 📦 Ferme la boîte, ⚪ Jacquet, go 19 × 19 -->
     <link rel="stylesheet" href="assets/css/jeux-famille2.css?v=2"><!-- 🃏 7 familles, 🎱 Loto, 📍 Où est-il né ?, 🖼 Portrait qui se dévoile, ⚖️ Plus vieux ?, 🌳 Rebâtir l’arbre -->
     <link rel="stylesheet" href="assets/css/jeux-famille3.css?v=2"><!-- 🧬 Quel lien de parenté ?, ✍️ Memory des signatures, 👶 Le prénom de quelle époque ?, 🛠 Le bon métier -->
-    <link rel="stylesheet" href="assets/css/jeux-casse-tete.css?v=2"><!-- ▦ Logimages, 🧮 Sudoku, ⚪ Solitaire à billes, 🗼 Tours de Hanoï, 💡 Interrupteurs -->
+    <link rel="stylesheet" href="assets/css/jeux-casse-tete.css?v=3"><!-- ▦ Logimages, 🧮 Sudoku, ⚪ Solitaire à billes, 🗼 Tours de Hanoï, 💡 Interrupteurs -->
     <link rel="stylesheet" href="assets/css/jeux-casse-tete2.css?v=2"><!-- ➕ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire, ≶ Plus grand, plus petit, 🚗 Embouteillage -->
     <link rel="stylesheet" href="assets/css/jeux-casse-tete4a.css?v=2"><!-- ➰ La boucle, 🏝 Îles et mer, 🌑 Ombres -->
     <link rel="stylesheet" href="assets/css/jeux-casse-tete4b.css?v=2"><!-- ⛺ Tentes et arbres, ➗ Calcul en cages, ⭐ Étoiles cachées -->
@@ -355,8 +355,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=88" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=138" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=89" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=139" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=16">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1448,8 +1448,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=3" defer></script>
 <script src="assets/js/app-media-picker.js?v=7" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=72" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
-<script src="assets/js/app-jeu.js?v=54" defer></script>
+<script src="assets/js/app-a-la-demande.js?v=73" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-jeu.js?v=55" defer></script>
 <script src="assets/js/app-chronologie.js?v=24" defer></script>
 <script src="assets/js/app-comparaison.js?v=17" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->

@@ -159,7 +159,7 @@ html.a11y-calm .jpo-pt.is-cap .jpo-pc { animation: none; }
     .jpa-board { gap: 4px; padding: 6px; box-shadow: 4px 4px 0 #1d4ed8; --store: 52px; }
     .jpa-row { gap: 4px; }
     .jpa-rows { gap: 6px; }
-    .jpa-store { padding: 8px 1px; }
+    .jpa-store { padding: 8px 4px; }
     .jpa-store small { font-size: 10px; }
     .jpa-store b { font-size: 20px; }
     .jpa-pit > b { font-size: 11px; min-width: 16px; line-height: 15px; }
@@ -177,6 +177,7 @@ html.a11y-calm .jpo-pt.is-cap .jpo-pc { animation: none; }
 :root[data-theme="dark"] .jph-left li span { color: #c7c7c7; }
 :root[data-theme="dark"] .jpq-who small { color: #7ee2a1; }
 :root[data-theme="dark"] .jp2-badge.is-name { border-color: #ddd; background: #1f2d45; color: #fff; }
+:root[data-theme="dark"] .jpq-table .jpy-left { color: #33415c; }
 :root[data-theme="dark"] .jpq-round { background: #1b1b1b; color: #eee; }
 :root[data-theme="dark"] .jpq-round th, :root[data-theme="dark"] .jpq-round td { border-color: #444; }
 :root[data-theme="dark"] .jpq-round tr.is-on { background: #1f2d45; }

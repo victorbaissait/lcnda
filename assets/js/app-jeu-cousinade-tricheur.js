@@ -95,9 +95,9 @@
         };
         const cname = card => CC.cardName(card);
         const red = card => card.s < 2;
-        const cardBtn = (card, extra = '') => `<button type="button" class="pc-card cx-card${red(card) ? ' is-red' : ''}${extra}" data-c="${card.i}" aria-pressed="${sel.has(card.i)}" aria-label="${esc(cname(card))}">${face(card)}</button>`;
-        const cardView = card => `<span class="pc-card cx-card${red(card) ? ' is-red' : ''}" role="img" aria-label="${esc(cname(card))}">${face(card)}</span>`;
-        const back = (lbl = i18n('Carte retournée')) => `<span class="pc-card cx-card is-back" role="img" aria-label="${esc(lbl)}"></span>`;
+        const cardBtn = (card, extra = '') => `<button type="button" class="pc-card cxj-card${red(card) ? ' is-red' : ''}${extra}" data-c="${card.i}" aria-pressed="${sel.has(card.i)}" aria-label="${esc(cname(card))}">${face(card)}</button>`;
+        const cardView = card => `<span class="pc-card cxj-card${red(card) ? ' is-red' : ''}" role="img" aria-label="${esc(cname(card))}">${face(card)}</span>`;
+        const back = (lbl = i18n('Carte retournée')) => `<span class="pc-card cxj-card is-back" role="img" aria-label="${esc(lbl)}"></span>`;
 
         const myTurn = () => !over() && st().phase === 'play' && isHuman(st().turn) && st().turn === viewer() && !pause && !paused();
         const want = () => E.want(st());

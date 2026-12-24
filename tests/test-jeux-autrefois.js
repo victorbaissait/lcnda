@@ -444,7 +444,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             const R = require('../scripts/i18n-remaining.js'), isFr = R.make('en'), en = await openPage({lang: 'en'}), bad = {};
             const texts = () => en.evaluate(() => {
                 const el = document.querySelector('.goose-page')?.parentElement || document.querySelector('main'), out = new Set();
-                const skip = '[data-i18n-off], script, style, textarea, svg, .jf-player input, .side-button strong, .ui-avatar, .jp-pl-n, .jp2-badge, .jxq-log, .jsg-pc, .cx-log, .cx-card, .cx-score th, .cx-seat';
+                const skip = '[data-i18n-off], script, style, textarea, svg, .jf-player input, .side-button strong, .ui-avatar, .jp-pl-n, .jp2-badge, .jxq-log, .jsg-pc, .cx-log, .cxj-card, .cx-score th, .cx-seat';
                 const tw = document.createTreeWalker(el, 5); let n = el;
                 do { if (n.nodeType === 1) { if (n.closest(skip) || n.closest('[hidden]')) continue; ['title', 'placeholder', 'aria-label'].forEach(a => n.getAttribute(a) && out.add(n.getAttribute(a))); } else if (n.nodeType === 3 && !n.parentElement.closest(skip) && !n.parentElement.closest('[hidden]')) { const s = n.nodeValue.replace(/\s+/g, ' ').trim(); if (s) out.add(s); } } while ((n = tw.nextNode()));
                 el.querySelectorAll('select option').forEach(o => out.add(o.textContent.trim()));

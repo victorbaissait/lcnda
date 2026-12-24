@@ -144,7 +144,7 @@ html.a11y-calm .jfm-card.is-up .jfm-in { animation: none; }
     .jfx-wrap { place-items: start; }
 }
 :root[data-theme="dark"] .jf-page { color: #f2f2f2; } /* le texte des jeux reste lisible en sombre (le jeu de l'oie écrit en noir) */
-:root[data-theme="dark"] .jf-page .muted, :root[data-theme="dark"] .jf-turn small, :root[data-theme="dark"] .jfq-cat small { color: #c7c7c7; }
+:root[data-theme="dark"] .jf-fs legend small, :root[data-theme="dark"] .jf-page .muted, :root[data-theme="dark"] .jf-turn small, :root[data-theme="dark"] .jfq-cat small { color: #c7c7c7; }
 :root[data-theme="dark"] .jfq-answer.is-oui { background: #16351f; }
 :root[data-theme="dark"] .jfq-answer.is-non { background: #3d1714; }
 :root[data-theme="dark"] .jfq-answer.is-inconnu { background: #3a3111; }

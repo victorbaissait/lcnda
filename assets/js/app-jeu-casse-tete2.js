@@ -165,12 +165,13 @@
             function undo() { if (!E.undo(s())) return; g.undos = (g.undos || 0) + 1; sel = -1; hint = null; msg = ''; after(); api.sidebar(); }
             function giveHint() { if (over() || !(g.hintsLeft > 0)) return; hint = E.next(s()); if (!hint) return; g.hintsLeft--; sel = -1; api.save(); draw(); }
             const COLORS = ['#d93636', '#e87818', '#f2c230', '#198754', '#0f766e', '#2878c8', '#7c3aed', '#db2777'];
+            const discInk = c => { const n = parseInt(c.slice(1), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255) > 135 ? '#111' : '#fff'; }; // un disque clair porte un nom noir
             function draw() {
                 const st = s(), done = over(), mv = st.moves.length;
                 const avail = Math.max(280, Math.min(720, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360))), pw = Math.floor((avail - 16) / 3), dh = Math.max(22, Math.min(34, Math.floor(260 / n)));
                 api.sub([i18n('{n} disques', {n}), i18n('minimum : {n} coups', {n: min}), c.line === 'aucune' ? '' : i18n(c.line === 'mere' ? 'Lignée maternelle' : 'Lignée paternelle')].filter(Boolean).join(' · '));
                 const pegs = st.pegs.map((p, k) => `<button type="button" class="jhn-peg ${sel === k ? 'is-sel' : ''} ${hint && hint[0] === k ? 'is-from' : ''} ${hint && hint[1] === k ? 'is-to' : ''} ${k === st.target ? 'is-goal' : ''}" data-peg="${k}" aria-label="${esc(i18n('Piquet {n}', {n: k + 1}))} : ${esc(i18n('{n} disques', {n: p.length}))}" ${done ? 'disabled' : ''}>
-                    <span class="jhn-stack">${p.map((d, h) => { const nm = g.names?.[d]; return `<span class="jhn-d ${sel === k && h === p.length - 1 ? 'is-up' : ''}" style="--w:${Math.round(28 + 72 * d / n)}%;--dc:${COLORS[(d - 1) % COLORS.length]};--dh:${dh}px" title="${esc(nm ? nm.name : '')}">${esc(nm ? nm.first : String(d))}</span>`; }).join('')}</span>
+                    <span class="jhn-stack">${p.map((d, h) => { const nm = g.names?.[d]; return `<span class="jhn-d ${sel === k && h === p.length - 1 ? 'is-up' : ''}" style="--w:${Math.round(28 + 72 * d / n)}%;--dc:${COLORS[(d - 1) % COLORS.length]};--di:${discInk(COLORS[(d - 1) % COLORS.length])};--dh:${dh}px" title="${esc(nm ? nm.name : '')}">${esc(nm ? nm.first : String(d))}</span>`; }).join('')}</span>
                     <small>${k + 1}${k === st.target ? ' 🏁' : ''}</small></button>`).join('');
                 const txt = done ? `🏆 ${esc(mv === min ? i18n('Toute la tour est déplacée, en {n} coups : le minimum !', {n: mv}) : i18n('Toute la tour est déplacée, en {n} coups (minimum {m}).', {n: mv, m: min}))}`
                     : sh.paused ? `⏸ ${esc(i18n('En pause'))}` : esc(sel >= 0 ? i18n('Touche le piquet d’arrivée.') : i18n('Touche un piquet pour prendre son disque du dessus.'));

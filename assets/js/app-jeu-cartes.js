@@ -168,9 +168,9 @@
                 return `<span class="pc-c">${rk}<i>${SUIT[card.s]}</i></span><span class="pc-mid">${mid}</span><span class="pc-c pc-c2">${rk}<i>${SUIT[card.s]}</i></span>`;
             };
             const cname = card => { const p = g.faces && card.s < 4 && card.r >= 11 ? g.faces[`${card.r}-${card.s}`] : null; return CC.cardName(card, K) + (p ? ` (${p.name})` : ''); };
-            const cardBtn = (card, extra = '') => `<button type="button" class="pc-card cx-card${card.s < 2 ? ' is-red' : ''}${extra}" data-c="${card.i}" aria-label="${esc(cname(card))}">${face(card)}</button>`;
-            const cardView = (card, extra = '') => `<span class="pc-card cx-card${card.s < 2 ? ' is-red' : ''}${extra}" role="img" aria-label="${esc(cname(card))}">${face(card)}</span>`;
-            const back = (extra = '', lbl = i18n('Carte retournée')) => `<span class="pc-card cx-card is-back${extra}" role="img" aria-label="${esc(lbl)}"></span>`;
+            const cardBtn = (card, extra = '') => `<button type="button" class="pc-card cxj-card${card.s < 2 ? ' is-red' : ''}${extra}" data-c="${card.i}" aria-label="${esc(cname(card))}">${face(card)}</button>`;
+            const cardView = (card, extra = '') => `<span class="pc-card cxj-card${card.s < 2 ? ' is-red' : ''}${extra}" role="img" aria-label="${esc(cname(card))}">${face(card)}</span>`;
+            const back = (extra = '', lbl = i18n('Carte retournée')) => `<span class="pc-card cxj-card is-back${extra}" role="img" aria-label="${esc(lbl)}"></span>`;
 
             /* ── ce que la personne peut faire ── */
             const myTurn = () => !over() && st().phase !== 'end' && st().turn === me && !pause && !paused();
