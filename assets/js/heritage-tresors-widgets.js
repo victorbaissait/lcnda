@@ -159,7 +159,7 @@
     W('tr_word', '📜 Le vieux mot du jour', (index, w, span) => {
         const WD = ext.tresorWords?.WORDS || []; if (!WD.length) return card(index, w, '📜 Le vieux mot du jour', off('Le dictionnaire n’est pas là.'), span);
         const [mot, sens] = WD[dayN() % WD.length];
-        return card(index, w, '📜 Le vieux mot du jour', `<div data-i18n-off lang="fr"${LNG() !== 'fr' ? ` title="${esc(i18n('Ces mots et leurs explications sont ceux des actes français : ils restent en français.'))}"` : ''}><p class="h-trw-big h-trw-serif">${esc(mot)}</p><p>${esc(sens)}</p></div>`, span, open('vieux-mots', 'Tous les mots'));
+        return card(index, w, '📜 Le vieux mot du jour', `<div data-i18n-off${LNG() !== 'fr' ? ` title="${esc(i18n('Ces mots sont ceux des actes français : eux restent en français, leur sens est dans ta langue.'))}"` : ''}><p class="h-trw-big h-trw-serif" lang="fr">${esc(mot)}</p><p>${esc(window.LCNDA_AIDE_LECTURE?.sens?.(sens) ?? sens)}</p></div>`, span, open('vieux-mots', 'Tous les mots'));
     }, {load: async () => true});
 
     /* 💰 Le prix d'autrefois */

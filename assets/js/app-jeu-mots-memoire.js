@@ -66,7 +66,7 @@
             const {list, fallback} = E().six.pool(c.src, pp, c.kind === 'jour' ? 0 : c.len);
             const ans = E().six.pick(list, c.kind === 'jour' ? `${day}:${c.src}` : c.seed);
             if (!ans) return {error: i18n('Pas de mot de cette longueur : choisis une autre longueur.')};
-            const AL = window.LCNDA_AIDE_LECTURE, def = (AL?.tresorWords?.() || []).find(x => E().key(x[0]) === ans.l)?.[1] || '';
+            const AL = window.LCNDA_AIDE_LECTURE, def = ((d => AL?.sens?.(d) ?? d)((AL?.tresorWords?.() || []).find(x => E().key(x[0]) === ans.l)?.[1])) || '';
             return {ans: {w: ans.w, l: ans.l, def}, day: c.kind === 'jour' ? day : '', fallback, rows: [], typed: '', won: false, ms: 0, finished: false, status: i18n('{a} / {b} essais', {a: 0, b: 6})};
         },
         mount(host, g, api) {

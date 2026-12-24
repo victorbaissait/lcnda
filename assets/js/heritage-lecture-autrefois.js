@@ -42,8 +42,9 @@
     const tabsHtml = (tabs, cur, attr) => `<div class="ui-tabs la-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" ${attr}="${k}" class="${k === cur ? 'is-active' : ''}" aria-selected="${k === cur}">${esc(l)}</button>`).join('')}</div>`;
 
     /* ═════════════════════════ 📜 Aide à la lecture ═════════════════════════ */
+    const S = t => (L().sens ? L().sens(t) : String(t ?? '')); // 🌐 le sens d'un mot, le nom d'une lettre… dans la langue de l'app
     const LA_TAB = 'lcnda-aide-lecture-tab', LA_BEST = 'lcnda-aide-lecture-scores', LA_LANG = 'lcnda-aide-lecture-lang';
-    const LA_TABS = [['dict', '🔍 Dictionnaire'], ['lettres', `✍️ ${i18n('Les lettres')}`], ['exos', '🎓 Exercices']];
+    const LA_TABS = [['dict', '🔍 Dictionnaire'], ['lettres', `✍️ ${i18n('Les lettres', {ctx: 'alphabet'})}`], ['exos', '🎓 Exercices']];
     /* onglets en plus, posés par d'autres fichiers : ext.readingAidTabs.push({id, label, enabled?(), render(pane, {q, lang, year})}) (ex. ✂️ Cappelli, heritage-lot10-regles-actes.js) */
     const laExtra = () => (Array.isArray(ext.readingAidTabs) ? ext.readingAidTabs.filter(x => x && x.id && typeof x.render === 'function' && (!x.enabled || x.enabled())) : []);
     const KIND_BADGE = {mot: 'blue', formule: 'green', abrev: 'yellow', vieux: 'grey', mois: 'blue', nombre: 'blue', parente: 'blue', metier: 'blue'};
@@ -52,7 +53,7 @@
     /** 🔢 un convertisseur de nombres écrits en lettres (grec : α΄ = 1 … ͵α = 1000), quand la langue en a un */
     function numeralsHtml(l) {
         const N = l?.numerals; if (!N || typeof N.to !== 'function') return '';
-        return `<section class="la-num" data-la-num><h4>🔢 ${esc(N.label || 'Nombres')}</h4>
+        return `<section class="la-num" data-la-num><h4>🔢 ${esc(S(N.label || 'Nombres'))}</h4>
             <label class="la-num-field"><span>${i18n('Un nombre en lettres ou en chiffres')}</span><input type="text" data-la-num-in autocomplete="off" spellcheck="false" placeholder="${esc((N.examples || []).join(', '))}"${langAttrs(l.code)}><span data-la-num-out><span class="ui-hint">${i18n('Écris « {x} » ou « 1852 ».', {x: esc((N.examples || ['1852'])[0])})}</span></span></label>
             ${(N.examples || []).length ? `<p class="af-examples">Exemples : ${N.examples.map(x => `<button type="button" class="link-button" data-la-num-ex="${esc(x)}"${langAttrs(l.code)}>${esc(x)}</button>`).join(' · ')}</p>` : ''}</section>`;
     }
@@ -63,7 +64,7 @@
         return n != null ? `<span class="ui-hint is-ok">✓ Compris : <b>${esc(t)}</b> = <b>${nf(n, 0)}</b></span>` : `<span class="ui-hint is-warn">⚠️ ${i18n('Ce ne sont pas des lettres-nombres connues (exemples : {x}).', {x: esc((N.examples || []).join(', '))})}</span>`;
     }
     /** l'alphabet d'une langue (grec…) : majuscule, minuscules, nom, lettres latines, valeur de nombre */
-    const alphabetHtml = l => (!Array.isArray(l?.alphabet) || !l.alphabet.length ? '' : `<details class="la-alpha" open><summary>🔤 ${i18n('L’alphabet ({n} lettres)', {n: l.alphabet.length})}</summary><table class="af-table la-alpha-table"><thead><tr><th>Lettre</th><th>Nom</th><th>Se lit</th><th>${i18n('Nombre')}</th></tr></thead><tbody>${l.alphabet.map(a => `<tr><td${langAttrs(l.code)}><b>${esc(a.big)}</b> ${esc(a.small)}</td><td>${esc(a.name)}</td><td>${esc(a.latin)}</td><td>${a.value != null ? nf(a.value, 0) : ''}</td></tr>`).join('')}</tbody></table></details>`);
+    const alphabetHtml = l => (!Array.isArray(l?.alphabet) || !l.alphabet.length ? '' : `<details class="la-alpha" open><summary>🔤 ${i18n('L’alphabet ({n} lettres)', {n: l.alphabet.length})}</summary><table class="af-table la-alpha-table"><thead><tr><th>${i18n('Lettre', {ctx: 'alphabet'})}</th><th>Nom</th><th>Se lit</th><th>${i18n('Nombre')}</th></tr></thead><tbody>${l.alphabet.map(a => `<tr><td${langAttrs(l.code)}><b>${esc(a.big)}</b> ${esc(a.small)}</td><td>${esc(S(a.name))}</td><td>${esc(a.latin)}</td><td>${a.value != null ? nf(a.value, 0) : ''}</td></tr>`).join('')}</tbody></table></details>`);
     /** sous la liste : d'où viennent les mots de cette langue */
     const sourcesHtml = l => (!l || l.builtin || !(l.sources || []).length ? '' : `<p class="ui-hint la-sources">${i18n('Sources : {x}.', {x: l.sources.map(x => /^https:\/\//.test(String(x.url || '')) ? `${window.LCNDA_UI.extLink(x.url, x.label)}` : esc(x.label)).join(' · ')})}</p>`);
     const LEVEL_BADGE = {facile: 'green', moyen: 'yellow', difficile: 'red'};
@@ -89,7 +90,7 @@
             // beaucoup de langues : les plus courantes d'abord, les autres derrière « ＋ N autres langues » (dépliées si l'une est choisie)
             const MAIN = ['fr', 'la', 'grc', 'de', 'it', 'es', 'nl', 'pl', 'pt', 'en'];
             const main = ls.length > 12 && !st.allLangs ? ls.filter(l => MAIN.includes(l.code) || l.code === st.lang) : ls, rest = ls.length - main.length;
-            return `<div class="ui-filters la-langs" role="group" aria-label="Langue">${pill('data-la-lang', '', i18n('Toutes les langues'), c.all, st.lang)}${main.map(l => pill('data-la-lang', l.code, l.name, c[l.code], st.lang, ` title="${esc(l.native || l.name)}"`)).join('')}${rest > 0 ? `<button type="button" class="la-langs-more" data-la-langs-more aria-expanded="false">＋ ${plural(rest, 'autre langue', 'autres langues')}</button>` : ls.length > 12 ? `<button type="button" class="la-langs-more" data-la-langs-more aria-expanded="true">− ${i18n('Moins de langues')}</button>` : ''}</div>`;
+            return `<div class="ui-filters la-langs" role="group" aria-label="Langue">${pill('data-la-lang', '', i18n('Toutes les langues'), c.all, st.lang)}${main.map(l => pill('data-la-lang', l.code, S(l.name), c[l.code], st.lang, ` title="${esc(l.native || l.name)}"`)).join('')}${rest > 0 ? `<button type="button" class="la-langs-more" data-la-langs-more aria-expanded="false">＋ ${plural(rest, 'autre langue', 'autres langues')}</button>` : ls.length > 12 ? `<button type="button" class="la-langs-more" data-la-langs-more aria-expanded="true">− ${i18n('Moins de langues')}</button>` : ''}</div>`;
         }
         function filters() {
             if (laExtra().some(x => x.id === st.tab)) { $('[data-la-filters]').innerHTML = ''; return; }
@@ -101,17 +102,17 @@
                 <div class="ui-filters la-actes" role="group" aria-label="${esc(i18n('Sorte d’acte'))}">${pill('data-la-acte', '', i18n('Tous les actes'), null, st.acte)}${['bapteme', 'mariage', 'sepulture', 'recensement'].map(k => pill('data-la-acte', k, AC[k], null, st.acte)).join('')}</div>`;
         }
         /** en tête de la liste d'une langue : une phrase, et son convertisseur de nombres s'il y en a un */
-        const langHead = (withNum = true) => { const l = st.lang ? L().langOf?.(st.lang) : null; return !l || l.builtin ? '' : `${l.intro ? `<p class="la-intro">${l.icon ? `<span aria-hidden="true">${esc(l.icon)}</span> ` : ''}${esc(l.intro)}</p>` : ''}${withNum ? numeralsHtml(l) : ''}`; };
+        const langHead = (withNum = true) => { const l = st.lang ? L().langOf?.(st.lang) : null; return !l || l.builtin ? '' : `${l.intro ? `<p class="la-intro">${l.icon ? `<span aria-hidden="true">${esc(l.icon)}</span> ` : ''}${esc(S(l.intro))}</p>` : ''}${withNum ? numeralsHtml(l) : ''}`; };
         const langFoot = () => sourcesHtml(st.lang ? L().langOf?.(st.lang) : null);
         function drawDict() {
             const all = L().search(st.q, {kind: st.kind, acte: st.acte, lang: st.lang}).filter(r => r.type === 'entry'), rows = all.slice(0, st.shown);
             const head = langHead();
-            if (!all.length) { body.innerHTML = head + emptyLine(st.q ? `${i18n('Rien pour « {q} »{x}. Vérifie l’orthographe, cherche un morceau du mot (« vv », « legit »…), ou choisis « Toutes les langues ».', {q: st.q, x: st.lang ? ` ${i18n('en {lang}', {lang: (L().langOf?.(st.lang)?.name || '').toLowerCase()})}` : ''})}` : i18n('Rien dans cette rubrique.')); bindNum(); return; }
-            const langName = code => (st.lang ? '' : L().langOf?.(code)?.name || '');
+            if (!all.length) { body.innerHTML = head + emptyLine(st.q ? `${i18n('Rien pour « {q} »{x}. Vérifie l’orthographe, cherche un morceau du mot (« vv », « legit »…), ou choisis « Toutes les langues ».', {q: st.q, x: st.lang ? ` ${i18n('en {lang}', {lang: L().nomLangue(st.lang)})}` : ''})}` : i18n('Rien dans cette rubrique.')); bindNum(); return; }
+            const langName = code => (st.lang ? '' : S(L().langOf?.(code)?.name || ''));
             body.innerHTML = `${head}<p class="la-count">${nf(all.length, 0)} ${all.length > 1 ? i18n('mots et formules') : 'mot'}</p><dl class="la-dict" data-i18n-off>${rows.map(({item: e}) => `<div class="la-row">
-                <dt${langAttrs(e.lang)}>${mark(e.t, st.q)}${e.tr?.length ? `<small class="la-tr" lang="fr">${esc(e.tr[0])}</small>` : ''}</dt><dd>${mark(e.d, st.q)}${e.ex ? `<small class="la-ex"${langAttrs(e.lang)}>${esc(e.ex)}</small>` : ''}</dd>
+                <dt${langAttrs(e.lang)}>${mark(e.t, st.q)}${e.tr?.length ? `<small class="la-tr" lang="fr">${esc(e.tr[0])}</small>` : ''}</dt><dd>${mark(S(e.d), st.q)}${e.ex ? `<small class="la-ex"${langAttrs(e.lang)}>${esc(e.ex)}</small>` : ''}</dd>
                 <span class="la-row-tags">${badge(L().KINDS[e.k]?.replace(/^\S+\s/, '') || e.k, KIND_BADGE[e.k] || 'grey')}${langName(e.lang) && e.lang !== 'fr' ? ` <small class="la-acte la-lang">${esc(langName(e.lang))}</small>` : ''}${e.a && e.a !== 'general' ? ` <small class="la-acte">${esc(L().ACTES[e.a] || '')}</small>` : ''}${e.src ? ` <small class="la-acte" title="${esc(i18n('Repris de {src}', {src: esc(e.src)}))}">${esc(e.src)}</small>` : ''}</span>
-                <button type="button" class="icon-button small la-copy" data-la-copy="${esc(`${e.t} : ${e.d}`)}" title="${esc(i18n('Copier'))}" aria-label="${esc(i18n('Copier « {t} »', {t: esc(e.t)}))}">📋</button></div>`).join('')}</dl>`;
+                <button type="button" class="icon-button small la-copy" data-la-copy="${esc(`${e.t} : ${S(e.d)}`)}" title="${esc(i18n('Copier'))}" aria-label="${esc(i18n('Copier « {t} »', {t: esc(e.t)}))}">📋</button></div>`).join('')}</dl>`;
             if (all.length > st.shown && UI().moreButton) body.appendChild(UI().moreButton({remaining: all.length - st.shown, step: 60, onClick: () => { st.shown += 60; drawDict(); }}));
             if (langFoot()) body.insertAdjacentHTML('beforeend', langFoot());
             bindNum();
@@ -127,14 +128,14 @@
             const head = langHead() + (cur && !st.q ? alphabetHtml(cur) : '');
             if (!list.length) { body.innerHTML = head + emptyLine(st.q ? i18n('Aucune lettre pour « {q} ». Essaie « s long », « r rond », « u n », « ligature », « kurrent ».', {q: st.q}) : i18n('Pas encore de lettres dessinées pour cette langue : elle s’écrit comme le français. Regarde ses mots dans 🔍 Dictionnaire.'), '✍️'); bindNum(); return; }
             body.innerHTML = `${head}<p class="la-count">${i18n(list.length > 1 ? '{n} formes de lettres · trait dessiné à la main, comme dans les registres' : '{n} forme de lettres · trait dessiné à la main, comme dans les registres', {n: nf(list.length, 0)})}</p><div class="la-letters">${list.map(l => `<article class="la-letter" data-la-letter="${esc(l.id)}">
-                <div class="la-letter-draw"><figure>${L().glyphSvg(l.seen, {title: `${l.name} : se lit ${l.read}`})}<figcaption>${i18n('on voit')}</figcaption></figure>${l.cmp.length ? `<figure class="is-cmp">${L().glyphSvg(l.cmp, {title: i18n('à ne pas confondre')})}<figcaption>${i18n('à ne pas confondre')}</figcaption></figure>` : ''}</div>
-                <h4>${mark(l.name, st.q)}${!st.lang && l.lang !== 'fr' ? ` <small class="la-acte la-lang">${esc(L().langOf?.(l.lang)?.name || '')}</small>` : ''}</h4><p class="la-read">se lit <b${langAttrs(l.lang)}>${esc(l.read)}</b></p><p class="la-note">${mark(l.note, st.q)}</p></article>`).join('')}</div>${langFoot()}`;
+                <div class="la-letter-draw"><figure>${L().glyphSvg(l.seen, {title: i18n('{lettre} : se lit {son}', {lettre: S(l.name), son: S(l.read)})})}<figcaption>${i18n('on voit')}</figcaption></figure>${l.cmp.length ? `<figure class="is-cmp">${L().glyphSvg(l.cmp, {title: i18n('à ne pas confondre')})}<figcaption>${i18n('à ne pas confondre')}</figcaption></figure>` : ''}</div>
+                <h4>${mark(S(l.name), st.q)}${!st.lang && l.lang !== 'fr' ? ` <small class="la-acte la-lang">${esc(S(L().langOf?.(l.lang)?.name || ''))}</small>` : ''}</h4><p class="la-read">se lit <b${S(l.read) === l.read ? langAttrs(l.lang) : ''}>${esc(S(l.read))}</b></p><p class="la-note">${mark(S(l.note), st.q)}</p></article>`).join('')}</div>${langFoot()}`;
             bindNum();
         }
         function exoCard(x) {
             const best = store.get(LA_BEST, {})[x.id], ln = L().langOf?.(x.lang);
-            return `<button type="button" class="la-exo-card" data-la-exo="${esc(x.id)}"><span class="la-exo-ico" aria-hidden="true">${esc(x.icon || '📜')}</span><span class="la-exo-txt"><b>${mark(x.title, st.q)}</b><small>${esc(x.tip)}</small></span>
-                <span class="la-exo-tags">${ln && !ln.builtin ? `<small class="la-acte la-lang">${esc(ln.name)}</small>` : ''}${badge(x.level, LEVEL_BADGE[x.level] || 'grey')}${best != null ? badge(`Meilleur : ${best} %`, best >= 90 ? 'green' : 'blue') : ''}</span></button>`;
+            return `<button type="button" class="la-exo-card" data-la-exo="${esc(x.id)}"><span class="la-exo-ico" aria-hidden="true">${esc(x.icon || '📜')}</span><span class="la-exo-txt"><b>${mark(S(x.title), st.q)}</b><small>${esc(S(x.tip))}</small></span>
+                <span class="la-exo-tags">${ln && !ln.builtin ? `<small class="la-acte la-lang">${esc(S(ln.name))}</small>` : ''}${badge(x.level, LEVEL_BADGE[x.level] || 'grey')}${best != null ? badge(`Meilleur : ${best} %`, best >= 90 ? 'green' : 'blue') : ''}</span></button>`;
         }
         function drawExos() {
             if (st.exo) return drawExo(L().EXERCISES.find(x => x.id === st.exo));
@@ -146,11 +147,11 @@
             if (!x) { st.exo = ''; return drawExos(); }
             const P = L().parseExercise(x);
             body.innerHTML = `<div class="la-exo">
-                <div class="la-exo-head"><button type="button" class="button small secondary" data-la-back>← ${i18n('Tous les exercices')}</button><h4>${x.icon} ${esc(x.title)}</h4>${badge(x.level, LEVEL_BADGE[x.level] || 'grey')}</div>
+                <div class="la-exo-head"><button type="button" class="button small secondary" data-la-back>← ${i18n('Tous les exercices')}</button><h4>${x.icon} ${esc(S(x.title))}</h4>${badge(x.level, LEVEL_BADGE[x.level] || 'grey')}</div>
                 <div class="la-old"${langAttrs(x.lang || 'fr')} aria-label="${esc(i18n('Le texte comme sur le registre'))}">${esc(P.shown)}</div>
                 <label class="la-answer"><span>${i18n('Ta lecture')} <small class="muted">${i18n('(développe les abréviations : « par. » → paroisse)')}</small></span><textarea data-la-answer dir="auto" rows="5" spellcheck="false" placeholder="${esc(i18n('Écris ici ce que tu lis, mot après mot…'))}"></textarea></label>
                 <div class="la-exo-actions"><button type="button" class="button" data-la-correct>✓ Corriger</button><button type="button" class="button secondary" data-la-hint>💡 ${i18n('Un indice', {ctx: 'exercice'})}</button><button type="button" class="button secondary" data-la-solution>👁 ${i18n('Voir la solution')}</button><button type="button" class="button secondary" data-la-reset>↻ Recommencer</button></div>
-                <div data-la-tip hidden class="ui-hint">💡 ${esc(x.tip)}</div>
+                <div data-la-tip hidden class="ui-hint">💡 ${esc(S(x.tip))}</div>
                 <div class="la-result" data-la-result aria-live="polite"></div></div>`;
             body.querySelector('[data-la-answer]').focus();
         }
@@ -161,7 +162,7 @@
             out.innerHTML = `${UI().notice ? UI().notice(r.score >= 90 ? 'ok' : r.score >= 60 ? 'info' : 'warn', `${i18n(r.ok > 1 ? '{ok} mots justes sur {total} ({score} %)' : '{ok} mot juste sur {total} ({score} %)', {ok: r.ok, n: r.ok, total: r.total, score: r.score})}${miss ? ` · ${i18n('{miss} à revoir', {miss})}` : ` · ${i18n('bravo !')}`}${r.extra ? ` · ${i18n('{extra} en trop', {extra: r.extra})}` : ''}`) : ''}
                 <p class="la-legend"><span class="la-w is-ok">juste</span> <span class="la-w is-faux">${i18n('à revoir')}</span> <span class="la-w is-manque">${i18n('oublié')}</span> <span class="la-w is-trop">${i18n('en trop')}</span> ${i18n('— passe la souris sur un mot à revoir pour l’explication.')}</p>
                 <div class="la-words">${r.words.map(w => w.st === 'ok' ? `<span class="la-w is-ok">${esc(w.got)}</span>` : w.st === 'trop' ? `<span class="la-w is-trop" title="${esc(i18n('Ce mot n’est pas dans le texte'))}">${esc(w.got)}</span>`
-                    : `<span class="la-w is-${w.st}" title="${esc([i18n('On lit « {exp} »', {exp: w.exp}), w.hint].filter(Boolean).join(' — '))}">${w.st === 'faux' ? `<s>${esc(w.got)}</s> ` : ''}<b>${esc(w.exp)}</b>${w.hint ? `<small>${esc(w.hint)}</small>` : ''}</span>`).join(' ')}</div>`;
+                    : `<span class="la-w is-${w.st}" title="${esc([i18n('On lit « {exp} »', {exp: w.exp}), S(w.hint)].filter(Boolean).join(' — '))}">${w.st === 'faux' ? `<s>${esc(w.got)}</s> ` : ''}<b>${esc(w.exp)}</b>${w.hint ? `<small>${esc(S(w.hint))}</small>` : ''}</span>`).join(' ')}</div>`;
             out.scrollIntoView?.({block: 'nearest', behavior: 'smooth'});
         }
         function draw() {

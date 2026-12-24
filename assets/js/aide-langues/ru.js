@@ -135,7 +135,7 @@
         },
         widths: {},
         letters: [
-            {id: 'ru_t', name: 'т manuscrit (comme un m)', seen: ['ru_t'], read: 'т (t)', cmp: ['m'], note: 'À la main, le т minuscule s’écrit comme un m latin (parfois avec un trait au-dessus) : « mnm » peut se lire « тит ».', keys: 'cyrillique manuscrit t te m'},
+            {id: 'ru_t', name: 'т manuscrit (comme un m)', seen: ['ru_t'], read: 'т (t)', cmp: ['m'], note: 'À la main, le т minuscule s’écrit comme un m latin (parfois avec un trait au-dessus) : « mum » peut se lire « тит ».', keys: 'cyrillique manuscrit t te m'},
             {id: 'ru_i', name: 'и manuscrit (comme un u)', seen: ['ru_i'], read: 'и (i)', cmp: ['u'], note: 'Le и s’écrit comme un u latin ; le й porte un petit arc au-dessus.', keys: 'cyrillique manuscrit i u й'},
             {id: 'ru_p', name: 'п manuscrit (comme un n)', seen: ['ru_p'], read: 'п (p)', cmp: ['n'], note: 'Le п s’écrit comme un n latin : « nana » = « папа ».', keys: 'cyrillique manuscrit p n'},
             {id: 'ru_d', name: 'д manuscrit (comme un g)', seen: ['ru_d'], read: 'д (d)', cmp: ['g'], note: 'Le д descend sous la ligne avec une boucle, comme un g (ou monte comme un ∂).', keys: 'cyrillique manuscrit d g'},

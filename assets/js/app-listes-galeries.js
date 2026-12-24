@@ -182,10 +182,10 @@
     const LAT_K = {mot: 'Mot', formule: 'Formule', metier: 'Métier', mois: 'Mois', nombre: 'Nombre', parente: 'Parenté'};
     const LAT_A = {bapteme: 'Baptême', mariage: 'Mariage', sepulture: 'Sépulture', general: 'Tous les actes'};
     const motsRows = () => {
-        const out = [];
-        (ext.txPlus2Data?.MOTS || []).forEach((m, i) => out.push({key: `fr${i}`, word: m.forms[0], forms: m.forms.join(', '), lang: T('Français d’autrefois'), kind: T('Mot d’autrefois'), act: '', meaning: m.d, example: '', srcName: m.src, src: http(m.url)}));
+        const out = [], sensDe = t => window.LCNDA_AIDE_LECTURE?.sens?.(t) ?? t; // 🌐 le sens dans la langue de l'app
+        (ext.txPlus2Data?.MOTS || []).forEach((m, i) => out.push({key: `fr${i}`, word: m.forms[0], forms: m.forms.join(', '), lang: T('Français d’autrefois'), kind: T('Mot d’autrefois'), act: '', meaning: sensDe(m.d), example: '', srcName: m.src, src: http(m.url)}));
         const la = (window.LCNDA_AIDE_LANGS || []).find(l => l && l.code === 'la'), lsrc = la?.sources?.[0];
-        (la?.entries || []).forEach((e, i) => out.push({key: `la${i}`, word: e.t, forms: [e.t, ...(e.alt || [])].join(', '), lang: T('Latin'), kind: T(LAT_K[e.k] || e.k), act: T(LAT_A[e.a] || e.a || ''), meaning: e.d, example: e.ex || '',
+        (la?.entries || []).forEach((e, i) => out.push({key: `la${i}`, word: e.t, forms: [e.t, ...(e.alt || [])].join(', '), lang: T('Latin'), kind: T(LAT_K[e.k] || e.k), act: T(LAT_A[e.a] || e.a || ''), meaning: sensDe(e.d), example: e.ex || '',
             srcName: (la.sources || []).map(s => s.label.split(' — ')[0]).filter((x, j, a) => a.indexOf(x) === j).join(', '), src: http(lsrc?.url)}));
         return out;
     };

@@ -78,6 +78,11 @@ const line = o => C.norm({st: 'neant', bureau: 'Villeneuve', cote: '3 Q 145', im
         assert.match(C.concl(c, HIM), /au n° 127, donne les héritiers et les biens/);
         const o = C.opened(c, HIM); assert.deepStrictEqual(o.map(x => x.t), ['Le registre des déclarations', 'Inventaire après décès', 'Testament', 'Ses biens']);
         assert.match(o[0].d, /^Au n° 127, le 3 juin 1825 : les héritiers/); assert.deepStrictEqual(C.counts(c, HIM), {off: 0, ask: 0, todo: 4});
+        // la ligne nomme le testament : la piste « s’il y en a un » s’efface devant lui ; une déclaration d’avant la mort se signale, sauf si la date de la mort est approchée
+        const names = (x, who) => C.opened(line({...c, ...x}), who).map(l => l.t), late = {...HIM, dy: 1861, dt: '4 mars 1861'};
+        assert.deepStrictEqual(names({test: 'testé le 2 juin 1849'}, HIM), ['Le registre des déclarations', 'Inventaire après décès', 'Ses biens', 'Un testament : testé le 2 juin 1849']);
+        assert.strictEqual(names({ddecl: '3 juin 1851'}, late)[0], 'Déclarée avant la mort ?'); assert.strictEqual(names({ddecl: '3 février 1861'}, late)[0], 'Déclarée avant la mort ?');
+        for (const [d, w] of [['3 juin 1861', late], ['1861', late], ['3 juin 1851', {...late, dt: 'vers 1861'}], ['3 juin 1851', {...late, dt: 'avant 1861'}], ['3 juin 1851', {...late, dt: ''}], ['', late]]) assert.strictEqual(names({ddecl: d}, w)[0], 'Le registre des déclarations', `${d} / ${w.dt}`);
     });
     await t('cœur : pas dans la table : ce n’est pas une preuve ; quatre endroits où chercher ensuite', () => {
         const c = line({st: 'abs', yrs: '1824-1826'});

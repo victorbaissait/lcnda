@@ -56,6 +56,25 @@ for (const c of MINE) {
 }
 ok(L.EXERCISES.filter(x => x.lang === 'la').length >= 3, 'latin : trois exercices');
 ok(L.EXERCISES.filter(x => x.lang === 'grc').length >= 2 && L.EXERCISES.filter(x => x.lang === 'de').length >= 2, 'grec et allemand : deux exercices');
+// — 🌐 aide dans la langue de l'app : le sens traduit (contexte « lecture »), et trouvé en le cherchant dans cette langue —
+{
+    const LG = ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl'], net = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(), avant = globalThis.LCNDA_I18N;
+    const entry = t => L.allEntries().find(e => e.lang === 'fr' && e.t.split(/\s*,\s*/).includes(t));
+    eq(L.sens(entry('Vve').d), entry('Vve').d, 'en français : le sens tel quel'); ok(!L.search('widow').some(r => r.item === entry('Vve')), 'en français : « widow » ne mène pas à « Vve » (il ne trouve que les mots des actes anglais)'); eq(L.nomLangue('de'), 'allemand', 'en français : « en allemand »');
+    for (const lg of LG) {
+        const D = JSON.parse(fs.readFileSync(path.join(appRoot, 'assets/i18n', `${lg}.json`), 'utf8')), get = (s, c) => D[`${c}|${s}`] ?? D[s]; // comme l'app : le texte exact
+        globalThis.LCNDA_I18N = {lang: lg, t: (s, v) => String(get(s, v?.ctx) ?? s).replace(/\{(\w+)\}/g, (m, k) => v?.[k] ?? m)};
+        const textes = [...L.allEntries().map(e => e.d), ...L.LETTERS.flatMap(l => [l.name, l.note]), ...L.EXERCISES.flatMap(x => [x.title, x.tip, ...Object.values(x.notes || {})]), ...L.langs().flatMap(l => [l.name, l.intro])].filter(t => t && /\p{L}{2}/u.test(t));
+        const manque = [...new Set(textes.filter(t => get(net(t), 'lecture') === undefined || L.sens(t) !== (get(net(t), 'lecture') === net(t) ? t : get(net(t), 'lecture'))))];
+        eq(manque.slice(0, 5), [], `${lg} : chaque sens, lettre, exercice et langue est traduit (${manque.length} manquent sur ${textes.length})`);
+    }
+    globalThis.LCNDA_I18N.lang = 'xx'; // relu à chaque changement de langue
+    const D = JSON.parse(fs.readFileSync(path.join(appRoot, 'assets/i18n/en.json'), 'utf8'));
+    globalThis.LCNDA_I18N = {lang: 'en', t: (s, v) => String(D[`${v?.ctx}|${s}`] ?? D[s] ?? s)};
+    ok(/widow/.test(L.sens(entry('Vve').d)), 'anglais : Vve = widow'); ok(L.search('widow').some(r => r.item === entry('Vve')), 'anglais : « widow » trouve Vve'); ok(L.search('veuve').some(r => r.item === entry('Vve')), 'anglais : le français reste cherchable');
+    eq(L.nomLangue('de'), 'German', 'anglais : la majuscule reste (« in German »)');
+    if (avant === undefined) delete globalThis.LCNDA_I18N; else globalThis.LCNDA_I18N = avant;
+}
 // — recherche : sans accents, lettres spéciales, grec —
 const top = (q, o) => (L.search(q, o).find(r => r.type === 'entry') || {}).item || {};
 eq(top('malzonkowie').t, 'małżonkowie', '« malzonkowie » trouve « małżonkowie »');

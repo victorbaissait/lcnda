@@ -174,7 +174,7 @@
             controls: `<div><span class="pk-lab">${esc(i18n('Le motif'))}</span>${H().seg('design', [['plaque', i18n('La plaque au nom')], ['arbre', i18n('L’arbre et les noms')], ['initiales', i18n('Les initiales')]], 'plaque')}</div>
                 ${surnameSelect(list)}${X.personSelect(T, tr, 'who', tr.people.filter(H().safe), st.id, i18n('L’arbre de'))}
                 <label>${esc(i18n('Largeur de la planche (cm)'))}<input type="number" name="w" min="10" max="80" value="25" style="width:5em"></label>
-                <div><span class="pk-lab">${esc(i18n('Les lettres'))}</span>${H().seg('fill', [['trait', i18n('Au trait (contour)')], ['plein', i18n('Pleines')]], 'trait')}</div>
+                <div><span class="pk-lab">${esc(i18n('Les lettres', {ctx: 'alphabet'}))}</span>${H().seg('fill', [['trait', i18n('Au trait (contour)')], ['plein', i18n('Pleines')]], 'trait')}</div>
                 <label class="checkbox-line"><input type="checkbox" name="mirror"> ${esc(i18n('En miroir (transfert à chaud)'))}</label>`,
             draw: form => { const design = H().segVal(form, 'design') || 'plaque', nom = form.elements.nom.value, o = list.find(z => z[0] === nom)?.[1] || {}, W = Math.max(100, Math.min(800, (Number(form.elements.w.value) || 25) * 10)), x = H().x, r = H().r;
                 const Hh = Math.round(W * (design === 'plaque' ? 0.5 : design === 'initiales' ? 1 : 0.85)), outline = (H().segVal(form, 'fill') || 'trait') === 'trait', txt = sz => (outline ? `fill="none" stroke="#111" stroke-width="${r(sz * 0.025)}"` : 'fill="#111"'); let s = `<rect width="${W}" height="${Hh}" rx="${r(W * 0.03)}" fill="#fff" stroke="#111" stroke-width="0.6" stroke-dasharray="4 2"/>`;

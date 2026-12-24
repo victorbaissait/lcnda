@@ -238,7 +238,7 @@
                 <section data-sl-pane="seal" hidden><div data-sl-presets></div>
                     <div class="h-sl-work"><div class="h-sl-sealprev" data-sl-sprev></div>
                         <div class="h-sl-side"><div><span class="pk-lab">D’après une personne</span>${pickPersonHtml('sl2')}</div>
-                            <div class="form-grid"><label>Initiales<input name="initials" value="JM" maxlength="6"></label><label>Lettres<select name="letters">${Object.entries(LETTERS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label>
+                            <div class="form-grid"><label>Initiales<input name="initials" value="JM" maxlength="6"></label><label>${i18n('Lettres', {ctx: 'alphabet'})}<select name="letters">${Object.entries(LETTERS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label>
                                 <label>${i18n('Forme')}<select name="shape">${Object.entries(SHAPES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label><label>Couleur<select name="color">${Object.entries(COLORS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label>
                                 <label class="span-2">Légende du haut<input name="top" placeholder="ex. FAMILLE MARTIN"></label><label class="span-2">Légende du bas<input name="bottom" placeholder="ex. TULLE · 1832"></label></div>
                             <label class="checkbox-line"><input type="checkbox" name="bigMiddle" checked> La lettre du nom au milieu, plus grande (3 initiales)</label>

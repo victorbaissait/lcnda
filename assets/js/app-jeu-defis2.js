@@ -424,7 +424,7 @@
                       ${g.note ? `<p class="muted jf-small">${esc(g.note)}</p>` : ''}
                       ${cw && !over() ? `<p class="jgr-now"><b>${cw.n} ${cw.dir === 'h' ? '→' : '↓'}</b> ${esc(clueTxt(cw))} <small>(${cw.w.length})</small></p>` : ''}
                       <div class="jgr-scroll"><div class="jgr-grid" style="--cols:${gr.cols}" role="grid" aria-label="${esc(i18n('La grille'))}">${cells.join('')}</div></div>
-                      ${over() ? '' : `<div class="jmo-keys jgr-keys" role="group" aria-label="${esc(i18n('Les lettres'))}">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button type="button" data-jgr-k="${l}">${l}</button>`).join('')}<button type="button" data-jgr-k="" aria-label="${esc(i18n('Effacer'))}">⌫</button></div>`}
+                      ${over() ? '' : `<div class="jmo-keys jgr-keys" role="group" aria-label="${esc(i18n('Les lettres', {ctx: 'alphabet'}))}">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button type="button" data-jgr-k="${l}">${l}</button>`).join('')}<button type="button" data-jgr-k="" aria-label="${esc(i18n('Effacer'))}">⌫</button></div>`}
                       <div class="jgr-clues"><div><b>${esc(i18n('Horizontalement'))}</b><ol>${clues('h')}</ol></div><div><b>${esc(i18n('Verticalement'))}</b><ol>${clues('v')}</ol></div></div></div></div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${status}</p>
                       ${msg ? `<p class="jp-newrec">${esc(msg)}</p>` : ''}

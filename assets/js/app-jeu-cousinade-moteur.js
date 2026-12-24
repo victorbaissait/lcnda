@@ -125,15 +125,15 @@
      * définition) et les définitions trop courtes sont écartés.
      */
     function words(aide, metiers, which = 'vieux') {
-        const out = [], seen = new Set();
+        const out = [], seen = new Set(), allemand = /^(de|lb)$/.test((typeof window !== 'undefined' ? window : globalThis).LCNDA_I18N?.lang || ''); // un nom allemand garde sa majuscule
         const add = (w, d, k) => {
             w = String(w || '').trim(); d = String(d || '').trim().replace(/\s*\.$/, '');
             if (w.length < 3 || d.length < 12 || d.length > 160) return;
             const fw = fold(w); if (!fw || seen.has(fw)) return;
             if (fold(d).split(' ').some(x => x.length > 3 && fw.split(' ').some(y => y.length > 3 && x.slice(0, 5) === y.slice(0, 5)))) return; // le mot se lit dans la définition
-            seen.add(fw); out.push({w, d: d.charAt(0).toLocaleLowerCase('fr-FR') + d.slice(1), k});
+            seen.add(fw); out.push({w, d: allemand ? d : d.charAt(0).toLocaleLowerCase('fr-FR') + d.slice(1), k});
         };
-        if (which !== 'metiers') (aide?.ENTRIES || []).filter(e => e.k === 'vieux' && (e.lang || 'fr') === 'fr').forEach(e => String(e.t).split(/\s*,\s*/).slice(0, 1).forEach(t => add(t, e.d, 'vieux')));
+        if (which !== 'metiers') (aide?.ENTRIES || []).filter(e => e.k === 'vieux' && (e.lang || 'fr') === 'fr').forEach(e => String(e.t).split(/\s*,\s*/).slice(0, 1).forEach(t => add(t, aide.sens ? aide.sens(e.d) : e.d, 'vieux')));
         if (which !== 'vieux') (Array.isArray(metiers) ? metiers : []).forEach(m => add(m.name, m.desc, 'metier'));
         return out;
     }

@@ -43,7 +43,7 @@
         jeux: [
             'app-puzzle.js?v=12', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=7',
             'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=10', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
-            'app-jeu-quatre-moteur.js?v=1', 'app-jeu-morpion.js?v=4', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=8', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=10',
+            'app-jeu-quatre-moteur.js?v=1', 'app-jeu-morpion.js?v=5', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=8', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=10',
             'app-jeu-plateau.js?v=8', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=5', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=4',
             'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=4', 'app-jeu-yams-moteur.js?v=1', 'app-jeu-yams.js?v=4',
             'app-jeu-plateau2.js?v=1', 'app-jeu-backgammon-moteur.js?v=1', 'app-jeu-backgammon.js?v=2', 'app-jeu-jacquet-moteur.js?v=1', 'app-jeu-awale-moteur.js?v=1', 'app-jeu-awale.js?v=1',
@@ -56,7 +56,7 @@
             'app-jeu-casse-tete4a-moteur.js?v=1', 'app-jeu-casse-tete4a.js?v=2',
             'app-jeu-casse-tete4b-moteur.js?v=1', 'app-jeu-casse-tete4b.js?v=2',
             'app-jeu-couples-moteur.js?v=1', 'app-jeu-couples.js?v=2', 'app-jeu-alignes-moteur.js?v=1', 'app-jeu-alignes.js?v=2', 'app-jeu-petits-moteur.js?v=1', 'app-jeu-petits.js?v=1',
-            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=7', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=5', 'app-jeu-atelier-niveaux-moteur.js?v=2', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=3', 'app-jeu-defis.js?v=11', 'app-jeu-defis2.js?v=1',
+            'app-jeu-defis-moteur.js?v=3', 'app-jeu-defis-niveaux.js?v=2', 'app-jeu-cartons2-moteur.js?v=1', 'app-jeu-cartons2.js?v=7', 'app-jeu-cartons3-moteur.js?v=1', 'app-jeu-cartons3.js?v=5', 'app-jeu-atelier-niveaux-moteur.js?v=2', 'app-jeu-atelier-niveaux-calcul.js?v=1', 'app-jeu-atelier-niveaux.js?v=3', 'app-jeu-defis.js?v=11', 'app-jeu-defis2.js?v=2',
             'app-jeu-famille2-moteur.js?v=2', 'app-jeu-famille2.js?v=1', 'app-jeu-famille2b.js?v=1',
             'app-jeu-famille3-moteur.js?v=2', 'app-jeu-famille3.js?v=1', 'app-jeu-famille3b.js?v=1', 'app-jeu-quiz-oeuvres.js?v=1',
             'app-jeu-plateau3-hex-moteur.js?v=1', 'app-jeu-plateau3-hex.js?v=1', 'app-jeu-plateau3-fanorona-moteur.js?v=1', 'app-jeu-plateau3-fanorona.js?v=1',
@@ -65,12 +65,12 @@
             'app-jeu-plateau4.js?v=1', 'app-jeu-plateau4-senet-moteur.js?v=1', 'app-jeu-plateau4-senet.js?v=1', 'app-jeu-plateau4-ur-moteur.js?v=1', 'app-jeu-plateau4-ur.js?v=1',
             'app-jeu-plateau4-tablut-moteur.js?v=1', 'app-jeu-plateau4-tablut.js?v=1', 'app-jeu-plateau4-xiangqi-moteur.js?v=1', 'app-jeu-plateau4-xiangqi.js?v=1',
             'app-jeu-plateau5-recherche.js?v=1', 'app-jeu-plateau5.js?v=1', 'app-jeu-plateau5-renard-moteur.js?v=1', 'app-jeu-plateau5-renard.js?v=1', 'app-jeu-plateau5-alquerque-moteur.js?v=1', 'app-jeu-plateau5-alquerque.js?v=1', 'app-jeu-plateau5-shogi-moteur.js?v=1', 'app-jeu-plateau5-shogi.js?v=1',
-            'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=2',
+            'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=3',
             'app-jeu-des2-moteur.js?v=1', 'app-jeu-des2.js?v=1', 'app-jeu-reflexes-moteur.js?v=1', 'app-jeu-reflexes.js?v=3', 'app-jeu-des3-moteur.js?v=1', 'app-jeu-des3.js?v=1', 'app-jeu-rebus-moteur.js?v=1', 'app-jeu-rebus.js?v=2',
             'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes-regles5.js?v=1', 'app-jeu-cartes-regles6.js?v=1', 'app-jeu-cartes-regles6b.js?v=2', 'app-jeu-cartes-regles6c.js?v=1', 'app-jeu-cartes-regles7.js?v=1', 'app-jeu-cartes-regles7b.js?v=2', 'app-jeu-cartes.js?v=9', 'app-jeu-cartes2.js?v=4', 'app-jeu-cartes3.js?v=4', 'app-jeu-cartes4.js?v=3', 'app-jeu-cartes5.js?v=3', 'app-jeu-cartes6.js?v=4', 'app-jeu-cartes7.js?v=3',
-            'app-jeu-cousinade-moteur.js?v=1', 'app-jeu-cousinade.js?v=2', 'app-jeu-cousinade-tricheur-moteur.js?v=1', 'app-jeu-cousinade-tricheur.js?v=3',
+            'app-jeu-cousinade-moteur.js?v=2', 'app-jeu-cousinade.js?v=2', 'app-jeu-cousinade-tricheur-moteur.js?v=1', 'app-jeu-cousinade-tricheur.js?v=3',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1',
-            'app-jeu-mots-memoire-moteur.js?v=2', 'app-jeu-mots-memoire.js?v=2', 'app-jeu-mots-memoire2.js?v=1',
+            'app-jeu-mots-memoire-moteur.js?v=2', 'app-jeu-mots-memoire.js?v=3', 'app-jeu-mots-memoire2.js?v=1',
             // 🎲 jeux traditionnels : le cadre et les fiches ; chaque moteur, avec ses dessins, à la première partie (jeux-trad1, …)
             'app-jeu-trad-dessin.js?v=2', 'app-jeu-trad-points.js?v=1', 'app-jeu-trad.js?v=3', 'app-jeu-trad-telephones.js?v=2', 'app-jeu-trad1.js?v=2', 'app-jeu-trad2.js?v=1', 'app-jeu-trad3.js?v=1', 'app-jeu-trad4.js?v=1', 'app-jeu-trad5.js?v=1', 'app-jeu-trad6.js?v=1', 'app-jeu-trad7.js?v=1', 'app-jeu-trad8.js?v=1', 'app-jeu-trad9.js?v=1', 'app-jeu-trad10.js?v=1'
         ],
@@ -104,7 +104,7 @@
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
         trouvailles: ['app-trouvailles-core.js?v=7', 'heritage-trouvailles.js?v=6', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
-        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=6', 'heritage-regarde-la-b.js?v=4'],
+        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=6', 'heritage-regarde-la-b.js?v=5'],
         archivesParlent: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'app-archives-feu.js?v=1', 'app-archives-fisc.js?v=1', 'app-archives-famille.js?v=1', 'app-archives-terre.js?v=1', 'heritage-archives-parlent.js?v=1', 'heritage-archives-parlent-b.js?v=1'],
         archivesDessin: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'heritage-diagram-archives.js?v=1'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())

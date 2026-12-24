@@ -472,6 +472,19 @@
         return 0;
     }
     const entryParts = e => parts(e.t).concat(...(e.alt || []).map(parts), e.tr || []);
+    /** 🌐 le sens d'un mot, le nom d'une lettre, le conseil d'un exercice… dans la langue de l'app (pas encore traduit : en français).
+     *  Contexte « lecture » : « feu » veut dire ici « mort », pas les flammes. */
+    const sens = t => { if (!t || langueApp() === 'fr') return String(t ?? ''); const k = String(t).replace(/\s+/g, ' ').trim(), v = i18n(k, {ctx: 'lecture'}); return v === k ? String(t) : v; };
+    /** le nom d'une langue au milieu d'une phrase : « en allemand », « in German », « auf Deutsch » (majuscule gardée là où la langue l'écrit) */
+    const nomLangue = code => { const n = sens(langOf(code)?.name || ''); return /^(en|de|nl|lb|id|vi|tr|mt)/.test(langueApp()) ? n : n.toLowerCase(); };
+    const langueApp = () => (typeof window !== 'undefined' ? window : globalThis).LCNDA_I18N?.lang || 'fr';
+    /** les mêmes textes dans la langue de l'app, pour les trouver en les cherchant : « widow » → « Vve » (rien de plus en français) */
+    let traduits = {lang: '', mem: new Map()};
+    function aussi(...textes) {
+        const l = langueApp(); if (l === 'fr') return '';
+        if (traduits.lang !== l) traduits = {lang: l, mem: new Map()};
+        return textes.map(t => { if (!t) return ''; let v = traduits.mem.get(t); if (v === undefined) { const s = sens(t); v = s === t ? '' : fold(s); traduits.mem.set(t, v); } return v; }).filter(Boolean).join(' ');
+    }
     /** les lettres anciennes communes (s long, abréviations…) valent pour toutes les langues en lettres latines */
     const letterFor = (l, lang) => l.lang === lang || l.lang === 'fr' && (langOf(lang)?.script || 'latine') === 'latine';
     /** « latin » (ancienne sorte) = la langue latine */
@@ -486,11 +499,11 @@
         const f = fold(q).replace(/\s+/g, ' ').trim(), out = [];
         if (!kind || !['lettre', 'exercice'].includes(kind)) allEntries().forEach(e => {
             if (kind && e.k !== kind) return; if (acte && e.a !== acte) return; if (lang && e.lang !== lang) return;
-            const s = scoreOf(f, fold(`${e.t} ${(e.alt || []).join(' ')} ${(e.tr || []).join(' ')} ${e.d} ${e.ex}`), entryParts(e)); if (s) out.push({type: 'entry', score: s + (e.src ? -1 : 0), item: e});
+            const s = scoreOf(f, `${fold(`${e.t} ${(e.alt || []).join(' ')} ${(e.tr || []).join(' ')} ${e.d} ${e.ex}`)} ${aussi(e.d)}`, entryParts(e)); if (s) out.push({type: 'entry', score: s + (e.src ? -1 : 0), item: e});
         });
         const LETTERS = allLetters(), EXERCISES = allExercises();
-        if ((!kind || kind === 'lettre') && !acte) LETTERS.forEach(l => { if (lang && !letterFor(l, lang)) return; const s = scoreOf(f, fold(`${l.name} ${l.read} ${l.note} ${l.keys}`), parts(`${l.name}, ${l.keys}`).concat(fold(l.keys).split(' '))); if (s) out.push({type: 'letter', score: s - 2, item: l}); });
-        if ((!kind || kind === 'exercice')) EXERCISES.forEach(x => { if (acte && x.acte !== acte) return; if (lang && x.lang !== lang) return; const s = scoreOf(f, fold(`${x.title} ${x.tip} ${x.level}`), parts(x.title)); if (s) out.push({type: 'exercise', score: s - 3, item: x}); });
+        if ((!kind || kind === 'lettre') && !acte) LETTERS.forEach(l => { if (lang && !letterFor(l, lang)) return; const s = scoreOf(f, `${fold(`${l.name} ${l.read} ${l.note} ${l.keys}`)} ${aussi(l.name, l.read, l.note)}`, parts(`${l.name}, ${l.keys}`).concat(fold(l.keys).split(' '), aussi(l.name) || [])); if (s) out.push({type: 'letter', score: s - 2, item: l}); });
+        if ((!kind || kind === 'exercice')) EXERCISES.forEach(x => { if (acte && x.acte !== acte) return; if (lang && x.lang !== lang) return; const s = scoreOf(f, `${fold(`${x.title} ${x.tip} ${x.level}`)} ${aussi(x.title, x.tip, x.level)}`, parts(x.title)); if (s) out.push({type: 'exercise', score: s - 3, item: x}); });
         // sans recherche : le dictionnaire de A à Z, les lettres et les exercices dans leur ordre (du plus courant au plus rare, du plus facile au plus difficile)
         const order = x => (x.type === 'entry' ? 0 : x.type === 'letter' ? 1 + LETTERS.indexOf(x.item) / 1000 : 2 + EXERCISES.indexOf(x.item) / 1000);
         out.sort((a, b) => b.score - a.score || (a.type !== 'entry' || b.type !== 'entry' ? order(a) - order(b) : fold(a.item.t).localeCompare(fold(b.item.t), 'fr')));
@@ -575,7 +588,7 @@
         return (tresorCache = out);
     }
     const api = {fold, ENTRIES, KINDS, tresorWords, ACTES, G, glyphSvg, glyphs, parseExercise, correct, tokens, search, counts, langCounts, known, abbrevs, allEntries, allLetters, allExercises,
-        langs, langOf, langForOcr, translitOf, _reset: () => { mergedCache = null; langCache = null; glyphCache = null; nodeLangs = null; }};
+        langs, langOf, langForOcr, translitOf, sens, nomLangue, _reset: () => { mergedCache = null; langCache = null; glyphCache = null; nodeLangs = null; }};
     // LETTERS et EXERCISES : relus à chaque fois (les langues s'ajoutent en chargeant leur fichier)
     Object.defineProperty(api, 'LETTERS', {get: allLetters, enumerable: true});
     Object.defineProperty(api, 'EXERCISES', {get: allExercises, enumerable: true});

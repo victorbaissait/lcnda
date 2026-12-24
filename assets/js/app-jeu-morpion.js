@@ -52,7 +52,7 @@
         playerFields(p, i, h) {
             const PK = window.LCNDA_PICKER || window.LCNDA_APP;
             return `<label>${h.esc(i18n('Symbole'))}<select name="psym">${SYMS.map(s => `<option value="${s}" ${p.sym === s ? 'selected' : ''}>${s}</option>`).join('')}<option value="lettre" ${p.sym === 'lettre' ? 'selected' : ''}>${h.esc(i18n('Une lettre…'))}</option><option value="portrait" ${p.sym === 'portrait' ? 'selected' : ''}>${h.esc(i18n('Le portrait d’un ancêtre…'))}</option></select></label>
-                ${p.sym === 'lettre' ? `<label>${h.esc(i18n('Lettre'))}<input name="pletter" maxlength="2" value="${h.esc(p.letter)}" size="3" placeholder="A"></label>` : ''}
+                ${p.sym === 'lettre' ? `<label>${h.esc(i18n('Lettre', {ctx: 'alphabet'}))}<input name="pletter" maxlength="2" value="${h.esc(p.letter)}" size="3" placeholder="A"></label>` : ''}
                 ${p.sym === 'portrait' && PK?.pickerField ? `<div class="jfx-pk"><span class="pk-lab">${h.esc(i18n('Ancêtre'))}</span>${PK.pickerField({name: `ppid${i}`, kind: 'person', value: p.pid ? {id: p.pid, title: p.ptitle} : null})}</div>` : ''}
                 <label>${h.esc(i18n('Qui joue'))}<select name="pai">${AIS.map(([v, t]) => `<option value="${v}" ${p.ai === v ? 'selected' : ''}>${h.esc(i18n(t))}</option>`).join('')}</select></label>`;
         },

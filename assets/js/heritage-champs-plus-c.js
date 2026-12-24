@@ -186,7 +186,7 @@ abbr.h-fx-txabbr { text-decoration: underline dotted var(--blue); cursor: help; 
     function glossary(q) {
         const k = fold(q); if (k.length < 2) return [];
         const mine = gloMine().filter(x => fold(x.w).startsWith(k)).slice(0, 3).map(x => ({t: String(x.w), d: String(x.m), from: 'mine', ic: '📖'}));
-        let app = []; try { app = arr(window.LCNDA_AIDE_LECTURE?.search(q, {limit: 12})).filter(x => x.type === 'entry').slice(0, 6).map(x => ({t: String(x.item.t), d: String(x.item.d), from: 'app', ic: KIND_ICON[x.item.k] || '📖', lang: x.item.lang})); } catch (_) {}
+        let app = []; try { app = arr(window.LCNDA_AIDE_LECTURE?.search(q, {limit: 12})).filter(x => x.type === 'entry').slice(0, 6).map(x => ({t: String(x.item.t), d: String(window.LCNDA_AIDE_LECTURE.sens?.(x.item.d) ?? x.item.d), from: 'app', ic: KIND_ICON[x.item.k] || '📖', lang: x.item.lang})); } catch (_) {}
         return [...mine, ...app];
     }
     const FROM = {app: 'Aide à la lecture de l’app', mine: 'Mon glossaire'};

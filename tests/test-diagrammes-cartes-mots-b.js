@@ -30,11 +30,17 @@ const AVANT = ['app-tableur-engine.js', 'heritage-calendar-more.js', 'app-autref
     'heritage-diagram-manquants.js', 'heritage-diagram-assistant.js', 'heritage-diagram-logigramme.js', 'heritage-diagram-lot17.js', 'heritage-diagram-lot17b.js', 'heritage-diagram-lot17c.js', 'heritage-diagram-lot17d.js',
     'heritage-diagram-cartes2.js', 'heritage-diagram-cartes-plus.js', 'heritage-diagram-cartes-plus2.js', 'heritage-diagram-cartes-plus3.js', 'heritage-diagram-cartes-plus4.js', 'heritage-diagram-cartes-plus5.js', 'heritage-diagram-cartes-plus6.js',
     'heritage-diagram-cartes-plus7.js', 'heritage-diagram-cartes-plus8.js', 'heritage-diagram-cartes-plus9.js', 'heritage-diagram-tard.js'];
+const D3 = ['internmap', 'd3-array', 'd3-geo', 'd3-geo-projection', 'd3-geo-polygon'];
 const CMB = ['heritage-diagram-cartes-mots-b-def.js', 'app-cartes-mots-core.js', 'heritage-diagram-cartes-mots-b.js'];
 function bac(fichiers) {
     const sb = { window: {}, console, setTimeout, clearTimeout, Intl, TextEncoder, TextDecoder, URL, Response, DecompressionStream, Blob, atob, btoa, fetch: fetchLocal, MutationObserver: class { observe() {} },
         document: { addEventListener() {}, querySelectorAll: () => [], querySelector: () => null, getElementById: () => ({}), createElement: () => ({}), head: { appendChild() {} }, documentElement: {} } };
-    sb.window.document = sb.document; sb.window.fetch = sb.fetch; vm.createContext(sb); for (const f of fichiers) vm.runInContext(src('assets/js/' + f), sb, { filename: f }); return sb;
+    sb.window.document = sb.document; sb.window.fetch = sb.fetch; vm.createContext(sb);
+    // la carte des États-Unis (Alaska et Hawaï dans leurs cadres) se dessine avec d3-geo : chargé ici comme l'app le charge à la demande
+    for (const f of D3) vm.runInContext(src(`assets/vendor/d3-geo/${f}.min.js`), sb, { filename: f });
+    sb.window.d3 = sb.d3;
+    for (const f of [...fichiers, 'heritage-projections-surprenantes.js', 'heritage-projections-reserve.js']) vm.runInContext(src('assets/js/' + f), sb, { filename: f });
+    return sb;
 }
 const sb = bac([...AVANT, ...CMB]);
 

@@ -200,7 +200,16 @@
     }
 
     /** les quatre pistes que la ligne ouvre, puis celles des autres cases : [{t, d}] */
-    const opened = (c, who) => [...openedBase(c, who), ...cases(c, who)];
+    function opened(c, who) {
+        const more = cases(c, who), said = more.some(x => x.k === 'test'); // la ligne nomme déjà le testament : « s'il y en a un » n'a plus de sens
+        return [...(tooSoon(c, who) ? [{t: T('Déclarée avant la mort ?'), d: T('Une des deux dates est mal lue.')}] : []), ...openedBase(c, who).filter(x => !(said && x.k === 'test')), ...more];
+    }
+    /** une déclaration datée d'avant la mort écrite sur la fiche (une date sûre, pas « vers » ni « avant ») */
+    function tooSoon(c, who) {
+        if (c.st !== 'decl') return false;
+        const a = dateOf(c.ddecl), b = dateOf(who?.dt); if (!a.kind || !b.kind) return false;
+        return a.y !== b.y ? a.y < b.y : a.m > 0 && b.m > 0 && a.m < b.m;
+    }
     function openedBase(c, who) {
         const y = dyOf(c, who), sp = arr(who?.sp);
         if (c.st === 'neant') {
@@ -222,7 +231,7 @@
             return [
                 {t: T('Le registre des déclarations'), d: n && d.kind === 'd' ? T('Au n° {num}, le {d} : les héritiers, leur métier, leur adresse et les biens un par un. À lire en premier.', {num: n, d: d.t}) : n ? `${T('Cherche le n° {num}.', {num: n})} ${rest}` : d.t ? `${T('Cherche la date : {d}.', {d: d.t})} ${rest}` : rest},
                 {t: T('Inventaire après décès'), d: T('S’il existe, la déclaration le cite souvent, avec le notaire et la date.')},
-                {t: T('Testament'), d: T('S’il y en a un, la déclaration le dit.')},
+                {k: 'test', t: T('Testament'), d: T('S’il y en a un, la déclaration le dit.')},
                 {t: T('Ses biens'), d: say(who, T('Une maison ou une terre : le cadastre dit où, et qui l’a eue après lui.'), T('Une maison ou une terre : le cadastre dit où, et qui l’a eue après elle.'), T('Une maison ou une terre : le cadastre dit où, et qui l’a eue ensuite.'))},
             ];
         }

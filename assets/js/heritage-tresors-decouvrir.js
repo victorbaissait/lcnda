@@ -165,6 +165,8 @@
     ext.tresorMoney = {worth};
 
     /* ── 📜 Les vieux mots des actes ── */
+    /** 🌐 le sens d'un vieux mot dans la langue de l'app (📜 Aide à la lecture) ; pas encore traduit : en français */
+    const sensDe = t => window.LCNDA_AIDE_LECTURE?.sens?.(t) ?? t;
     // [mot, définition] — un seul dictionnaire : celui de 📜 l'Aide à la lecture (LCNDA_AIDE_LECTURE.tresorWords : vieux mots, formules)
     let wordsMemo = null, reMemo = null;
     /** les mots, lus dans le dictionnaire de l'Aide à la lecture (app-aide-lecture.js) ; [] s'il n'est pas chargé */
@@ -174,18 +176,18 @@
     function highlight(T, text) {
         const hits = new Map(), marks = []; let html = T.esc(text);
         // les mots trouvés sont mis de côté (\u0001n\u0002) pour qu'un mot plus court ne soit pas cherché dans une définition déjà posée
-        wordRe().forEach(([w, i, re]) => { html = html.replace(re, (m, pre, word) => { hits.set(w, (hits.get(w) || 0) + 1); marks.push(`<mark class="h-tr-word" title="${T.esc(words()[i][1])}" data-w="${i}">${word}</mark>`); return `${pre}\u0001${marks.length - 1}\u0002`; }); });
+        wordRe().forEach(([w, i, re]) => { html = html.replace(re, (m, pre, word) => { hits.set(w, (hits.get(w) || 0) + 1); marks.push(`<mark class="h-tr-word" title="${T.esc(sensDe(words()[i][1]))}" data-w="${i}">${word}</mark>`); return `${pre}\u0001${marks.length - 1}\u0002`; }); });
         return {html: html.replace(/\u0001(\d+)\u0002/g, (m, n) => marks[Number(n)]), hits};
     }
     async function renderWords(host, T) {
         const tr = await T.tree(), occs = [...new Set(tr.people.map(p => fold(p.occ)).filter(Boolean))], mine = words().filter(([w]) => occs.some(o => o.includes(fold(w))));
         host.innerHTML = `<div class="h-tr-panel"><label style="display:grid;gap:4px"><b>${i18n('Colle ici le texte d’un acte')}</b><textarea data-w-in rows="6" placeholder="L’an mil sept cent quatre-vingt, le douze mars, a été baptisé Jean, fils légitime de feu Antoine Martin, laboureur, et de Marie Durand…" data-i18n-off></textarea></label><div data-w-out></div></div>
-            ${mine.length ? `<div class="h-tr-panel"><b>${i18n('Dans ton arbre')}</b> : <span data-i18n-off lang="fr">${mine.map(([w, d]) => `<span class="h-tr-pill" title="${T.esc(d)}">${T.esc(w)}</span>`).join(' ')}</span></div>` : ''}
-            <div class="h-tr-row"><label>${i18n('Chercher un mot')}<input type="search" data-w-q placeholder="laboureur, brumaire, dot…"></label><span class="h-tr-muted">${i18n('{n} mots', {n: String(words().length)})}</span><button type="button" class="link-button" data-la-open="">${i18n('📜 Le latin, les abréviations et les anciennes lettres ↗')}</button></div>${LNG() !== 'fr' ? `<p class="h-tr-muted">${i18n('Ces mots et leurs explications sont ceux des actes français : ils restent en français.')}</p>` : ''}<dl class="h-tr-dict" data-w-list data-i18n-off lang="fr"></dl>`;
+            ${mine.length ? `<div class="h-tr-panel"><b>${i18n('Dans ton arbre')}</b> : <span data-i18n-off lang="fr">${mine.map(([w, d]) => `<span class="h-tr-pill" title="${T.esc(sensDe(d))}">${T.esc(w)}</span>`).join(' ')}</span></div>` : ''}
+            <div class="h-tr-row"><label>${i18n('Chercher un mot')}<input type="search" data-w-q placeholder="laboureur, brumaire, dot…"></label><span class="h-tr-muted">${i18n('{n} mots', {n: String(words().length)})}</span><button type="button" class="link-button" data-la-open="">${i18n('📜 Le latin, les abréviations et les anciennes lettres ↗')}</button></div>${LNG() !== 'fr' ? `<p class="h-tr-muted">${i18n('Ces mots sont ceux des actes français : eux restent en français, leur sens est dans ta langue.')}</p>` : ''}<dl class="h-tr-dict" data-w-list data-i18n-off></dl>`;
         const q = host.querySelector('[data-w-q]'), dl = host.querySelector('[data-w-list]'), inp = host.querySelector('[data-w-in]'), out = host.querySelector('[data-w-out]');
-        const list = () => { const s = fold(q.value.trim()); dl.innerHTML = words().filter(([w, d]) => !s || fold(w + ' ' + d).includes(s)).sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([w, d]) => `<div><dt>${T.esc(w)}</dt><dd>${T.esc(d)}</dd></div>`).join(''); };
+        const list = () => { const s = fold(q.value.trim()); dl.innerHTML = words().filter(([w, d]) => !s || fold(`${w} ${d} ${sensDe(d)}`).includes(s)).sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([w, d]) => `<div><dt lang="fr">${T.esc(w)}</dt><dd>${T.esc(sensDe(d))}</dd></div>`).join(''); };
         const scan = () => { const t = inp.value.trim(); if (!t) { out.innerHTML = ''; return; } const {html, hits} = highlight(T, t);
-            out.innerHTML = `<div class="h-tr-letter" style="margin-top:10px" data-i18n-off>${html}</div><p>${hits.size ? `<b>${hits.size > 1 ? i18n('{n} mots expliqués', {n: String(hits.size)}) : i18n('{n} mot expliqué', {n: String(hits.size)})}</b> ${i18n('(passe la souris dessus) :')} <span data-i18n-off lang="fr">${[...hits.keys()].map(w => `<span class="h-tr-pill">${T.esc(w)} — ${T.esc(words().find(x => x[0] === w)?.[1] || '')}</span>`).join(' ')}</span>` : `<span class="h-tr-muted">${i18n('Aucun vieux mot reconnu.')}</span>`}</p>`; };
+            out.innerHTML = `<div class="h-tr-letter" style="margin-top:10px" data-i18n-off>${html}</div><p>${hits.size ? `<b>${hits.size > 1 ? i18n('{n} mots expliqués', {n: String(hits.size)}) : i18n('{n} mot expliqué', {n: String(hits.size)})}</b> ${i18n('(passe la souris dessus) :')} <span data-i18n-off>${[...hits.keys()].map(w => `<span class="h-tr-pill">${T.esc(w)} — ${T.esc(sensDe(words().find(x => x[0] === w)?.[1] || ''))}</span>`).join(' ')}</span>` : `<span class="h-tr-muted">${i18n('Aucun vieux mot reconnu.')}</span>`}</p>`; };
         q.addEventListener('input', list); inp.addEventListener('input', scan); list();
     }
     F.push({key: 'vieux-mots', group: 'decouvrir', icon: '📜', title: 'Les vieux mots des actes', desc: 'Laboureur, ondoyé, brumaire, douaire… Colle un acte : les mots anciens sont surlignés et expliqués.', render: renderWords});

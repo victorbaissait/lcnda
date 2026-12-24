@@ -256,9 +256,9 @@
                 <p class="muted small">${esc(T('Tape une lettre à droite, puis encadre-la sur l’image (cliquer-glisser). Encadre-la plusieurs fois, ailleurs, pour en garder des variantes.'))}</p>
                 <div class="h-ecr-view" data-ecr-view></div></div>
             <div class="h-ecr-side">
-                <div class="h-ecr-boxp"><h4>${esc(T('Lettre à découper'))}</h4><div class="h-ecr-row"><label>${esc(T('Lettre'))}<input type="text" class="h-ecr-char" data-ecr-char maxlength="2" autocomplete="off" spellcheck="false"></label>
+                <div class="h-ecr-boxp"><h4>${esc(T('Lettre à découper'))}</h4><div class="h-ecr-row"><label>${esc(T('Lettre', {ctx: 'alphabet'}))}<input type="text" class="h-ecr-char" data-ecr-char maxlength="2" autocomplete="off" spellcheck="false"></label>
                     <label>${esc(T('Seuil de l’encre (0 : tout seul)'))}<input type="range" data-ecr-thr min="0" max="230" step="1" value="0"></label></div></div>
-                <div class="h-ecr-boxp"><h4>${esc(T('Les lettres'))} <span class="muted" data-ecr-count></span></h4><div class="h-ecr-letters" data-ecr-letters></div><p class="muted small" data-ecr-missing></p>
+                <div class="h-ecr-boxp"><h4>${esc(T('Les lettres', {ctx: 'alphabet'}))} <span class="muted" data-ecr-count></span></h4><div class="h-ecr-letters" data-ecr-letters></div><p class="muted small" data-ecr-missing></p>
                     <div data-ecr-varbox hidden><div class="h-ecr-vars" data-ecr-vars></div>
                     <div class="h-ecr-row"><label>${esc(T('Taille'))}<input type="range" data-ecr-size min="50" max="160" step="1"></label><label>${esc(T('Monter / descendre'))}<input type="range" data-ecr-dy min="-300" max="300" step="5"></label></div>
                     <div class="h-ecr-row"><button type="button" class="button small secondary" data-ecr-cmd="first" title="${esc(T('Cette variante va dans la police'))}">★ ${esc(T('Variante principale'))}</button><button type="button" class="button small secondary danger" data-ecr-cmd="delvar">🗑 ${esc(T('Supprimer la variante'))}</button></div></div></div>

@@ -53,7 +53,7 @@
         key: 'motlong', short: 'Le mot le plus long', icon: '🔤', label: '🔤 Le mot le plus long', title: 'Le mot le plus long', eyebrow: 'LE MOT LE PLUS LONG',
         desc: 'Tire des voyelles et des consonnes, puis trouve le mot le plus long avant la fin du sablier ; l’ordinateur montre ensuite les meilleurs mots. Seul, à plusieurs ou contre l’ordinateur.',
         rulesHint: 'Voyelle ou consonne, puis le sablier : le plus long mot gagne. Les règles complètes sont dans le « ? » de la partie.',
-        namePh: 'Ex : Les lettres du dimanche', fieldsTitle: 'Les lettres',
+        namePh: 'Ex : Les lettres du dimanche', get fieldsTitle() { return i18n('Les lettres', {ctx: 'alphabet'}); },
         scope: false, players: {min: 1, max: 4, def: 2},
         playerExtra: i => ({ai: i === 1 ? 'moyen' : ''}),
         defaults: () => ({n: 9, secs: 45, rounds: 5, famNames: true, hints: 3}),

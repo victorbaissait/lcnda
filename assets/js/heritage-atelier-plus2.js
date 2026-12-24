@@ -66,8 +66,10 @@
     const latinIndex = () => { const L = AL(); const list = L?.allEntries ? L.allEntries() : null; if (!list) return null; if (latFor !== list) { latFor = list; latIdx = D().latinIndex(list.filter(e => e.lang === 'la')); } return latIdx; };
     const latinSource = () => (window.LCNDA_AIDE_LANGS || []).find(l => l.code === 'la')?.sources?.[0] || null;
     const isLatinText = lang => /\blat\b/.test(String(lang || ''));
-    function tipMot(word, m) { return `<b><span aria-hidden="true">📖</span> <span data-i18n-off>${esc(word)}</span></b> : <span data-i18n-off lang="fr">${esc(m.d)}</span><small>${esc(i18n('Source'))} : ${link(m.url, m.src)}</small>`; }
-    function tipLat(word, item) { const s = latinSource(); return `<b><span aria-hidden="true">🏛</span> <span data-i18n-off>${esc(word)}</span></b> = <span data-i18n-off lang="fr">${esc(item.d)}</span>${item.ex ? `<small data-i18n-off>${esc(item.ex)}</small>` : ''}${s ? `<small>${esc(i18n('Source'))} : ${link(s.url, s.label)}</small>` : ''}<button type="button" class="link-button" data-tx-abopen>${esc(i18n('Ouvrir dans 📖 Aide à la lecture'))}</button>`; }
+    /** 🌐 le sens dans la langue de l'app (📜 Aide à la lecture) ; pas encore traduit : en français, et dit comme tel au navigateur */
+    const sensDe = t => AL()?.sens?.(t) ?? t, sensHtml = t => { const s = sensDe(t); return `<span data-i18n-off${s === t ? ' lang="fr"' : ''}>${esc(s)}</span>`; };
+    function tipMot(word, m) { return `<b><span aria-hidden="true">📖</span> <span data-i18n-off>${esc(word)}</span></b> : ${sensHtml(m.d)}<small>${esc(i18n('Source'))} : ${link(m.url, m.src)}</small>`; }
+    function tipLat(word, item) { const s = latinSource(); return `<b><span aria-hidden="true">🏛</span> <span data-i18n-off>${esc(word)}</span></b> = ${sensHtml(item.d)}${item.ex ? `<small data-i18n-off>${esc(item.ex)}</small>` : ''}${s ? `<small>${esc(i18n('Source'))} : ${link(s.url, s.label)}</small>` : ''}<button type="button" class="link-button" data-tx-abopen>${esc(i18n('Ouvrir dans 📖 Aide à la lecture'))}</button>`; }
     function hover(text, o = {}) {
         const X = D(); if (!X) return [];
         const glo = gloList(), out = [];
@@ -83,8 +85,8 @@
     const searchBox = (ph, attr) => `<input type="search" class="ap2-q" ${attr} placeholder="${esc(ph)}" aria-label="${esc(ph)}" spellcheck="false">`;
     function paintMots(box, plug) {
         const X = D(), here = new Set(X.scanMots(plug.area.value, gloList()).map(h => h.mot));
-        const draw = q => { const f = X.fold(q.trim()); const list = X.MOTS.filter(m => !f || X.fold(m.forms.join(' ') + ' ' + m.d).includes(f)).sort((a, b) => (here.has(b) - here.has(a)) || a.forms[0].localeCompare(b.forms[0], 'fr'));
-            box.querySelector('[data-ap2-motslist]').innerHTML = list.length ? list.map(m => `<li class="${here.has(m) ? 'is-here' : ''}"><b data-i18n-off>${esc(m.forms.slice(0, 2).join(', '))}</b> : <span data-i18n-off lang="fr">${esc(m.d)}</span> <small>${link(m.url, m.src)}</small></li>`).join('') : `<li>${emptyLine(i18n('Aucun mot pour « {q} ».', {q}), '📖')}</li>`; };
+        const draw = q => { const f = X.fold(q.trim()); const list = X.MOTS.filter(m => !f || X.fold(`${m.forms.join(' ')} ${m.d} ${sensDe(m.d)}`).includes(f)).sort((a, b) => (here.has(b) - here.has(a)) || a.forms[0].localeCompare(b.forms[0], 'fr'));
+            box.querySelector('[data-ap2-motslist]').innerHTML = list.length ? list.map(m => `<li class="${here.has(m) ? 'is-here' : ''}"><b data-i18n-off>${esc(m.forms.slice(0, 2).join(', '))}</b> : ${sensHtml(m.d)} <small>${link(m.url, m.src)}</small></li>`).join('') : `<li>${emptyLine(i18n('Aucun mot pour « {q} ».', {q}), '📖')}</li>`; };
         box.innerHTML = `${searchBox(i18n('Chercher un mot (laboureur, feue…)'), 'data-ap2-motsq')}<ul class="ap2-list" data-ap2-motslist></ul>
             <p class="ui-hint">${esc(i18n('Seulement des sens sûrs, chacun avec sa source. Tes mots de « Mon glossaire » passent avant.'))}</p>`;
         box.querySelector('[data-ap2-motsq]').addEventListener('input', e => draw(e.target.value)); draw('');
@@ -93,9 +95,9 @@
         const X = D(), all = latinEntries(), src = latinSource();
         if (!all.length) { box.innerHTML = emptyLine(i18n('Le latin de l’Aide à la lecture n’est pas chargé.'), '🏛'); return; }
         const forms = X.latinFormulas(plug.area.value, all), idx = latinIndex(), here = new Set(X.scanLatin(plug.area.value, idx, {force: true}).map(h => h.item));
-        const draw = q => { const f = X.fold(q.trim()); const list = all.filter(e => !f || X.fold(`${e.t} ${(e.alt || []).join(' ')} ${e.d}`).includes(f)).sort((a, b) => (here.has(b) - here.has(a))).slice(0, f ? 80 : 40);
-            box.querySelector('[data-ap2-latlist]').innerHTML = list.length ? list.map(e => `<li class="${here.has(e) ? 'is-here' : ''}"><b data-i18n-off>${esc(e.t)}</b> = <span data-i18n-off lang="fr">${esc(e.d)}</span></li>`).join('') : `<li>${emptyLine(i18n('Aucun mot pour « {q} ».', {q}), '🏛')}</li>`; };
-        box.innerHTML = `${forms.length ? `<p class="ap2-sub">${esc(i18n('Formules repérées dans cet acte'))}</p><ul class="ap2-list is-formulas">${forms.map(e => `<li class="is-here"><b data-i18n-off>${esc(e.t)}</b><br><span data-i18n-off lang="fr">${esc(e.d)}</span></li>`).join('')}</ul>` : ''}
+        const draw = q => { const f = X.fold(q.trim()); const list = all.filter(e => !f || X.fold(`${e.t} ${(e.alt || []).join(' ')} ${e.d} ${sensDe(e.d)}`).includes(f)).sort((a, b) => (here.has(b) - here.has(a))).slice(0, f ? 80 : 40);
+            box.querySelector('[data-ap2-latlist]').innerHTML = list.length ? list.map(e => `<li class="${here.has(e) ? 'is-here' : ''}"><b data-i18n-off>${esc(e.t)}</b> = ${sensHtml(e.d)}</li>`).join('') : `<li>${emptyLine(i18n('Aucun mot pour « {q} ».', {q}), '🏛')}</li>`; };
+        box.innerHTML = `${forms.length ? `<p class="ap2-sub">${esc(i18n('Formules repérées dans cet acte'))}</p><ul class="ap2-list is-formulas">${forms.map(e => `<li class="is-here"><b data-i18n-off>${esc(e.t)}</b><br>${sensHtml(e.d)}</li>`).join('')}</ul>` : ''}
             ${searchBox(i18n('Chercher (baptizavi, obiit, patrinus…)'), 'data-ap2-latq')}<ul class="ap2-list" data-ap2-latlist></ul>
             <p class="ui-hint">${esc(i18n('{n} mots et formules des registres en latin, avec leur traduction.', {n: all.length}))}${src ? ` ${esc(i18n('Source'))} : ${link(src.url, src.label)}` : ''}</p>`;
         box.querySelector('[data-ap2-latq]').addEventListener('input', e => draw(e.target.value)); draw('');
@@ -150,7 +152,7 @@
                 ${plug.suivant ? `<button type="button" class="link-button" data-ap2-hand>📚 ${esc(i18n('Registre et main…'))}</button>` : ''}</p>
             <button type="button" class="button small secondary" data-ap2-crop>✂️ ${esc(i18n('Découper une lettre sur l’image'))}</button>
             ${lettersHtml(plug, S) || `<p class="ui-hint">${esc(i18n('Découpe une lettre bien lisible de ce scribe (son s, son d, une ligature) et nomme-la : quand tu hésites sur un mot, ses lettres sont montrées à côté du texte.'))}</p>`}
-            ${habits.length ? `<p class="ap2-sub">${esc(i18n('Ses abréviations les plus fréquentes'))}</p><ul class="ap2-habits">${habits.map(h => `<li><b data-i18n-off>${esc(h.word)}</b> <small>× ${esc(String(h.n))}</small> <span data-i18n-off lang="fr">${esc(h.d)}</span></li>`).join('')}</ul>` : ''}`;
+            ${habits.length ? `<p class="ap2-sub">${esc(i18n('Ses abréviations les plus fréquentes'))}</p><ul class="ap2-habits">${habits.map(h => `<li><b data-i18n-off>${esc(h.word)}</b> <small>× ${esc(String(h.n))}</small> ${sensHtml(h.d)}</li>`).join('')}</ul>` : ''}`;
         drawLocal(plug, box);
         box.onclick = e => {
             if (e.target.closest('[data-ap2-crop]')) return startCrop(plug);

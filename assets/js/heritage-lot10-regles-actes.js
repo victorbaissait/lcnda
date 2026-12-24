@@ -465,7 +465,7 @@
         const L = W.LCNDA_AIDE_LECTURE; if (!L?.search) return '';
         const hits = L.search(word, {limit: 8}).filter(x => x.type === 'entry' && x.score >= 70 && ['vieux', 'mot', 'metier', 'formule', 'parente'].includes(x.item.k));
         if (!hits.length) return '';
-        return `<p>${esc(T('Déjà dans le dictionnaire de l’app :'))}</p><ul class="l10r-facts">${hits.map(h => `<li><b>${esc(h.item.t)}</b> : ${esc(h.item.d)}${h.item.k === 'metier' ? ` <small class="muted">${esc(T('(métier : voir aussi 🔨 Métiers)'))}</small>` : ''}</li>`).join('')}</ul>`;
+        return `<p>${esc(T('Déjà dans le dictionnaire de l’app :'))}</p><ul class="l10r-facts">${hits.map(h => `<li><b data-i18n-off>${esc(h.item.t)}</b> : <span data-i18n-off>${esc(L.sens?.(h.item.d) ?? h.item.d)}</span>${h.item.k === 'metier' ? ` <small class="muted">${esc(T('(métier : voir aussi 🔨 Métiers)'))}</small>` : ''}</li>`).join('')}</ul>`;
     }
     function motsHtml(r, year) {
         if (!r) return '';
