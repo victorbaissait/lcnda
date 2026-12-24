@@ -228,8 +228,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         });
         ok(ui.has && /Compresser/.test(ui.label) && ui.kiosk === 0 && /album/.test(ui.album), 'menu de l’app : « 🗜 Compresser… » (fiche, album) ; rien en consultation');
         await page.evaluate(() => window.LCNDA_EXT.archiver.compress({ kind: 'media', ids: [1, 2, 3, 4], title: 'Essai' }));
-        const dlg = page.locator('dialog.ar-modal[open]'); await dlg.waitFor();
-        const d0 = await dlg.evaluate(d => ({ fmts: [...d.querySelectorAll('[data-ar-fmts] [data-ar-fmt]')].map(b => b.dataset.arFmt), adv: d.querySelector('details.ar-adv').open, line: d.querySelector('[data-ar-fmt-line]').textContent, left: d.querySelector('[data-ar-left]').textContent, ba: d.querySelector('[data-ar-ba]').textContent, lines: [...d.querySelectorAll('.ar-line, .ar-cb small')].filter(x => x.textContent.trim()).every(x => !/✓/.test(x.textContent) || / · ✗ |✗ .* · ✓/.test(x.textContent)) }));
+        const dlg = page.locator('dialog.arv-modal[open]'); await dlg.waitFor();
+        const d0 = await dlg.evaluate(d => ({ fmts: [...d.querySelectorAll('[data-ar-fmts] [data-ar-fmt]')].map(b => b.dataset.arFmt), adv: d.querySelector('details.arv-adv').open, line: d.querySelector('[data-ar-fmt-line]').textContent, left: d.querySelector('[data-ar-left]').textContent, ba: d.querySelector('[data-ar-ba]').textContent, lines: [...d.querySelectorAll('.arv-line, .arv-cb small')].filter(x => x.textContent.trim()).every(x => !/✓/.test(x.textContent) || / · ✗ |✗ .* · ✓/.test(x.textContent)) }));
         eq(d0.fmts, ['zip', '7z', 'tar.gz', 'tar.xz', 'tar.zst', 'iso'], 'mode simple : six formats');
         ok(!d0.adv && /✓ .* · ✗ /.test(d0.line) && d0.lines, 'réglages avancés fermés ; une ligne ✓ · ✗ par choix');
         ok(/2 /.test(d0.left) && /Voir lesquels/.test(d0.left), `📤 Partager : « 2 éléments restent de côté » (${d0.left.trim().slice(0, 80)})`);
@@ -242,7 +242,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.waitForTimeout(100);
         const dark = await dlg.evaluate(d => getComputedStyle(d).backgroundColor); ok(!/255, 255, 255/.test(dark), `sombre (${dark})`);
         await page.evaluate(() => document.documentElement.removeAttribute('data-theme')); await page.setViewportSize({ width: 1440, height: 900 });
-        await dlg.locator('details.ar-adv summary').click(); await dlg.locator('[data-ar-opt="test"]').check();
+        await dlg.locator('details.arv-adv summary').click(); await dlg.locator('[data-ar-opt="test"]').check();
         await dlg.locator('button[type=submit]').click();
         await dlg.locator('[data-ar-done]:not([hidden])').waitFor({ timeout: 30000 });
         ok(/vérifiée : 3/.test(await dlg.locator('[data-ar-done]').textContent()), 'archive faite et vérifiée (2 documents + sommaire)');
@@ -263,7 +263,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
 
         /* — Moi : tout garder — */
         await page.evaluate(() => window.LCNDA_EXT.archiver.compress({ kind: 'media', ids: [1, 2, 3, 4], title: 'Tout' }));
-        const dlg2 = page.locator('dialog.ar-modal[open]'); await dlg2.waitFor();
+        const dlg2 = page.locator('dialog.arv-modal[open]'); await dlg2.waitFor();
         await dlg2.locator('[data-ar-purpose="me"]').click();
         ok(!(await dlg2.locator('[data-ar-left]').textContent()).trim() && (await dlg2.locator('[data-ar-ba] b').first().textContent()).trim() === '5', '👤 Moi : tout garder (4 + sommaire)');
         await dlg2.locator('[data-ar-purpose="share"]').click(); // remis comme avant pour les essais suivants
@@ -271,7 +271,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
 
         /* ═════ 5. 📂 Ouvrir une archive ═════ */
         await page.evaluate(async () => { const R = window.LCNDA_ARCHIVER; const m = await R.create({ format: '7z', files: [{ name: 'Lettres/Lettre VALOMBRE.txt', data: 'Bonjour' }, { name: 'photo.png', data: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]) }], baseName: 'reçue' }); window.LCNDA_EXT.archiver.open([new File([m.blob], m.name)]); });
-        const od = page.locator('dialog.ar-modal[open]'); await od.waitFor();
+        const od = page.locator('dialog.arv-modal[open]'); await od.waitFor();
         ok((await od.locator('[data-ar-list] li').count()) === 2 && /Lettre VALOMBRE/.test(await od.textContent()), '📂 la liste des fichiers de l’archive');
         await od.locator('[data-ar-prev="0"]').click(); await page.waitForTimeout(300);
         ok(/Bonjour/.test(await od.locator('[data-ar-preview]').textContent()), 'aperçu d’un texte');
@@ -283,8 +283,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await page.evaluate(async () => { const R = window.LCNDA_ARCHIVER; const m = await R.create({ format: 'zip', files: [{ name: 'a.txt', data: 'secret' }], password: 'abc' }); window.LCNDA_EXT.archiver.open([new File([m.blob], 'secret.zip')]); });
         const pd = page.locator('dialog[open] [data-ar-askpw]'); await pd.waitFor({ timeout: 15000 });
         await pd.fill('abc'); await page.locator('dialog[open] button[type=submit]').click();
-        await page.locator('dialog.ar-modal[open] [data-ar-list]').waitFor({ timeout: 15000 }); ok(true, '🔑 mot de passe demandé, puis l’archive s’ouvre');
-        await page.locator('dialog.ar-modal[open]').evaluate(d => d.close());
+        await page.locator('dialog.arv-modal[open] [data-ar-list]').waitFor({ timeout: 15000 }); ok(true, '🔑 mot de passe demandé, puis l’archive s’ouvre');
+        await page.locator('dialog.arv-modal[open]').evaluate(d => d.close());
 
         ok(!/genealogie-archives/.test('') && await page.evaluate(() => !/abc|Valombre-1890/.test(localStorage.getItem('genealogie-archives') || '')), 'le mot de passe n’est jamais enregistré');
         eq(outside, [], 'aucune requête vers l’extérieur');

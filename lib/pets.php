@@ -20,7 +20,7 @@ const PET_TEXT_FIELDS = ['name' => 120, 'registered_name' => 200, 'call_name' =>
     'color' => 120, 'markings' => 300, 'coat' => 120, 'eyes' => 80, 'height' => 40, 'weight' => 40, 'birth_date' => 40, 'birth_place' => 200, 'death_date' => 40, 'death_place' => 200,
     'death_cause' => 300, 'burial' => 300, 'microchip' => 40, 'tattoo' => 40, 'passport' => 60, 'registry' => 120, 'registration' => 80, 'pedigree_number' => 80, 'ueln' => 40,
     'dna' => 200, 'breeder' => 200, 'affix' => 120, 'breeder_address' => 300, 'litter' => 80, 'sire_name' => 200, 'dam_name' => 200, 'sire_registration' => 80, 'dam_registration' => 80,
-    'vet' => 200, 'insurance' => 200, 'food' => 600, 'character' => 2000, 'habits' => 2000, 'allergies' => 600, 'medical' => 4000, 'story' => 20000, 'memories' => 20000, 'notes' => 8000, 'sources' => 4000,
+    'vet' => 200, 'insurance' => 200, 'food' => 20000, 'character' => 20000, 'habits' => 20000, 'allergies' => 20000, 'medical' => 100000, 'story' => 500000, 'memories' => 500000, 'notes' => 200000, 'sources' => 50000, // un long texte n’est jamais coupé en silence
     'taxon_qid' => 20, 'taxon_label' => 200]; // 🐾 l'espèce sur Wikidata (« 🐾 L'espèce », lib/especes_animales.php)
 const PET_LIST_FIELDS = [
     'owners' => ['person_id' => 'int', 'name' => 200, 'role' => 40, 'from' => 40, 'to' => 40, 'note' => 300],
@@ -28,7 +28,7 @@ const PET_LIST_FIELDS = [
     'vaccines' => ['date' => 40, 'vaccine' => 200, 'vet' => 200, 'next' => 40],
     'tests' => ['date' => 40, 'test' => 200, 'result' => 200, 'lab' => 200],
     'measures' => ['date' => 40, 'weight' => 40, 'height' => 40, 'note' => 200],
-    'events' => ['date' => 40, 'kind' => 60, 'text' => 600, 'place' => 200,
+    'events' => ['date' => 40, 'kind' => 60, 'text' => 20000, 'place' => 200,
         'ref' => 20, 'mate_id' => 'int', 'mate' => 200, 'gest' => 40, 'outcome' => 20, 'litter_n' => 8, 'remind' => 8, 'birth_ref' => 20], // 🐣 saillie : le mâle, l'espèce de gestation, la suite (pas de petits / mise bas), le rappel (lib/suivi_plus.php)
 ];
 
@@ -58,7 +58,7 @@ function pet_clean(array $d): array
     $custom = [];
     foreach (is_array($d['custom'] ?? null) ? $d['custom'] : [] as $k => $v) {
         if (count($custom) >= 200) { break; }
-        if (preg_match('/^cf_[a-z0-9_-]{1,30}$/', (string) $k) && is_scalar($v) && trim((string) $v) !== '') { $custom[(string) $k] = mb_substr(trim((string) $v), 0, 4000); }
+        if (preg_match('/^cf_[a-z0-9_-]{1,30}$/', (string) $k) && is_scalar($v) && trim((string) $v) !== '') { $custom[(string) $k] = mb_substr(trim((string) $v), 0, 100000); }
     }
     $out['custom'] = $custom;
     return $out;

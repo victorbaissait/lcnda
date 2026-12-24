@@ -118,23 +118,23 @@ function topic_clean_block($b): ?array
     if ($cadre) { $out['cadre'] = $cadre; }
     if ($b['type'] === 'divider' && !empty($b['frame'])) { $out['frame'] = true; }
     switch ($b['type']) {
-        case 'text': $out['text'] = topic_text($b['text'] ?? '', 60000); break;
-        case 'quote': $out['text'] = topic_text($b['text'] ?? '', 8000); $out['source'] = topic_text($b['source'] ?? '', 400); break;
+        case 'text': $out['text'] = topic_text($b['text'] ?? '', 500000); break;
+        case 'quote': $out['text'] = topic_text($b['text'] ?? '', 60000); $out['source'] = topic_text($b['source'] ?? '', 1000); break;
         case 'images': $out['layout'] = in_array($b['layout'] ?? '', ['grid', 'large', 'strip'], true) ? $b['layout'] : 'grid'; $out['caption'] = topic_text($b['caption'] ?? '', 1000); break;
         case 'people':
-            $out['ids'] = array_values(array_unique(array_filter(array_map('intval', array_slice(is_array($b['ids'] ?? null) ? $b['ids'] : [], 0, 300)))));
+            $out['ids'] = array_values(array_unique(array_filter(array_map('intval', array_slice(is_array($b['ids'] ?? null) ? $b['ids'] : [], 0, 5000)))));
             $out['note'] = topic_text($b['note'] ?? '', 2000); break;
         case 'dates':
             $rows = [];
-            foreach (array_slice(is_array($b['rows'] ?? null) ? $b['rows'] : [], 0, 400) as $r) {
+            foreach (array_slice(is_array($b['rows'] ?? null) ? $b['rows'] : [], 0, 5000) as $r) {
                 if (!is_array($r)) { continue; }
-                $d = topic_text($r['date'] ?? '', 60); $t = topic_text($r['text'] ?? '', 1000);
+                $d = topic_text($r['date'] ?? '', 60); $t = topic_text($r['text'] ?? '', 20000);
                 if ($d !== '' || $t !== '') { $rows[] = ['date' => $d, 'text' => $t]; }
             }
             $out['rows'] = $rows; break;
         case 'links':
             $rows = [];
-            foreach (array_slice(is_array($b['rows'] ?? null) ? $b['rows'] : [], 0, 200) as $r) {
+            foreach (array_slice(is_array($b['rows'] ?? null) ? $b['rows'] : [], 0, 2000) as $r) {
                 if (!is_array($r)) { continue; }
                 $u = topic_text($r['url'] ?? '', 1500);
                 if ($u !== '' && !preg_match('#^https?://#i', $u)) { continue; } // seulement des adresses web

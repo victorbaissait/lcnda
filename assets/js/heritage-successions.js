@@ -138,7 +138,7 @@
     function chainHtml(chain, {compact = false} = {}) {
         const steps = chain?.steps || [];
         if (!steps.length) return '';
-        return `<ol class="sc-frise${compact ? ' is-compact' : ''}" aria-label="Chaîne des propriétaires">${steps.map(s => `<li class="sc-step">
+        return `<ol class="scs-frise${compact ? ' is-compact' : ''}" aria-label="Chaîne des propriétaires">${steps.map(s => `<li class="sc-step">
             <span class="sc-step-year">${esc(s.year || '?')}</span>
             <div class="sc-step-card">
                 <div class="sc-step-head">${s.source === 'act' ? `<button type="button" class="link-button" data-sc-open="${Number(s.act_id)}">${esc(kindOf(s.act_kind)[0])} ${esc(s.act_title || kindOf(s.act_kind)[1])}</button>` : `<span>🏺 ${esc(s.act_title || 'Transmission')}</span>`}${s.date_text ? ` <small class="muted">${esc(s.date_text)}</small>` : ''}</div>
@@ -374,7 +374,7 @@
         const media = a.media || [];
         return `<div class="sc-sheet${dialog ? ' is-dialog' : ''}">
             <div class="sc-grid">
-                ${cardSec(`${esc(k[0])} L’acte`, `<dl class="sc-dl">${row('Sorte', esc(k[1]))}${row('Date', esc(a.date_text))}${row('Notaire', esc(a.notary))}${row('Étude', esc(a.office_text))}${row('Lieu', esc(a.place))}${row('Cote', esc(a.cote))}
+                ${cardSec(`${esc(k[0])} L’acte`, `<dl class="scs-dl">${row('Sorte', esc(k[1]))}${row('Date', esc(a.date_text))}${row('Notaire', esc(a.notary))}${row('Étude', esc(a.office_text))}${row('Lieu', esc(a.place))}${row('Cote', esc(a.cote))}
                     ${row('Source', esc(a.source_title))}${a.probate_id ? row('Inventaire après décès', `<button type="button" class="link-button" data-sc-probate="${Number(a.probate_id)}">${esc(a.probate_title || 'Ouvrir l’inventaire')} ↗</button>`) : ''}</dl>
                     ${!a.date_text && !a.notary && !a.place ? A().empty('Ni date, ni notaire, ni lieu notés', {icon: '📜'}) : ''}`)}
                 ${cardSec(`👥 Les personnes <small>(${(a.people || []).length})</small>`, (a.people || []).length ? view : A().empty('Aucune personne reliée', {icon: '👥', action: ro() ? null : {label: '✎ Modifier', attrs: 'data-empty-click="[data-sc-editme]"'}}))}
@@ -468,7 +468,7 @@
     // un clic sur un acte ou une personne de la frise, d'un bloc, d'une fiche
     document.addEventListener('click', e => {
         const o = e.target.closest?.('[data-sc-open]');
-        if (o && o.closest('.sc-frise, .sc-pblock, .sc-host')) { e.preventDefault(); open(Number(o.dataset.scOpen), {dialog: true}); return; }
+        if (o && o.closest('.scs-frise, .sc-pblock, .sc-host')) { e.preventDefault(); open(Number(o.dataset.scOpen), {dialog: true}); return; }
         const p = e.target.closest?.('[data-sc-person]');
         if (p) { e.preventDefault(); document.querySelectorAll('dialog[open]').forEach(x => { try { x.close(); } catch (_) {} }); A().openPersonById(Number(p.dataset.scPerson)); }
     });

@@ -984,6 +984,17 @@ Quatre jeux de plus dans la page **Jeu**, choisis dans « Jeu ▾ » comme le je
 - **Patiences** : 23 de plus dans `app-jeu-patience-regles.js` (131 en tout), dont 4 mécaniques à part (`MODES.montana`, `MODES.nestor`, `MODES.allinarow`, `sum` avec `same`) ; `nostock` cache le bouton de pioche, `stockLabel` le renomme.
 - Test : `tests/test-jeux-cartes.js` (parties entières à tous les niveaux, règles une par une, une donne gagnante connue rejouée pour chaque nouvelle patience — `tests/fixtures/patiences-gagnees.json` —, navigateur à 1440 et 390 px, sombre, aucun POST).
 
+### 🎲 Jeux traditionnels (app-jeu-trad*.js, jeux-trad.css) : 57 jeux sur un seul cadre
+
+- **Le cadre commun** : `assets/js/app-jeu-trad.js` → `window.LCNDA_JEUX_TRAD`. Un jeu = un **moteur sans écran** (`app-jeu-trad<lot>-moteur.js`, essayé dans Node) + une **fiche** `register({key, icon, label, …, fields, engine, lot})` (`app-jeu-trad<lot>.js`). Le contrat complet (fiche, champs, moteur, ce que `draw` reçoit) est en tête du fichier : le lire avant d'ajouter un jeu.
+- **Le dessin** : `app-jeu-trad-dessin.js` → `window.LCNDA_JEUX_DESSIN` (D), la feuille de style des plateaux. À plat, trait noir net, angles droits, **une** ombre décalée bleue sans flou, couleurs des joueurs en aplat ; jamais de dégradé, reflet, matière imitée ni doré. Les couleurs se lisent dans `D.C` au moment de dessiner (clair ou sombre).
+- **Règles** : l'état d'une partie est du JSON ; tout hasard passe par `X.rand` (même graine = même partie), jamais `Math.random` ; `points()` décrit ce qu'on peut toucher, et le cadre pose dessus de vrais boutons (clavier, lecteur d'écran).
+- **📱 Chacun sur son téléphone** : `app-jeu-trad-telephones.js` + la salle `electron/jeu-cousinade-salle.js` (étape « plateau ») : le téléphone reçoit une image et ne renvoie qu'un point permis ; à main cachée, chacun a sa propre image. Rien de la généalogie ne sort.
+- **Allure** : couleurs, motif, pions, traits, ombre (sens et force), fond, textes : réglables avant et pendant la partie (`look: true` sur un champ).
+- `app-jeu-trad4.js` et `-moteur.js` : le tonneau et les autres jeux d'adresse du lot 4.
+- **Plateau de l'oie, serpents, petits chevaux** (app-jeu.js, app.css) : au téléphone, le plateau tient dans la largeur (`--case` = `100cqw / --goose-grid`) ; seul un plateau de plus de 100 cases défile encore.
+- Tests : `tests/test-jeux-trad.js` (le cadre) et `tests/test-jeux-trad1.js` à `-trad10.js` (un par lot, sans navigateur ; `JT_NAV=1` pour l'écran).
+
 ## 🎬 Montage : réglages en plus (heritage-studio-av.js, heritage-montage-plus.js, heritage-audio-engine.js)
 
 - **Boutons des pistes** : `tbtn` des réglages du montage (`genealogie-montage-prefs`) ; 0 = comme avant (22 px, « moyens »), `TBTN_S` = 18 (petits), `TBTN_L` = 30 (grands). Menu Affichage `tbtn:s`, `tbtn:l`, `tbtn:0`, `tbtn:up|down` ; Réglages → Montage… : curseur + « Petits / Moyens (départ) / Grands » (K2). Toute nouvelle commande du montage s'ajoute aussi à `DEFAULT_CMDS` d'`heritage-editorkeys.js` (page Raccourcis, bulles K12).

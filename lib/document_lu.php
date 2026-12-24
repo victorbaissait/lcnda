@@ -23,6 +23,8 @@ const DLU_STATES = ['', 'pris', 'doute', 'non', 'passe'];
 const DLU_FOLLOW = ['', 'dem', 'oui', 'non'];
 const DLU_MAX_ITEMS = 30000;
 const DLU_MAX_BATCH = 600;
+/** les fichiers de « Documents » que l’écran sait lire : un PDF, ou un texte rangé comme document (Word, LibreOffice, page web…) */
+const DLU_READABLE = "(media_type='pdf' OR lower(filename) LIKE '%.docx' OR lower(filename) LIKE '%.odt' OR lower(filename) LIKE '%.rtf' OR lower(filename) LIKE '%.md' OR lower(filename) LIKE '%.txt' OR lower(filename) LIKE '%.html' OR lower(filename) LIKE '%.htm')";
 
 function dlu_ready(PDO $pdo): bool { return db_table_exists($pdo, 'document_lu') && db_table_exists($pdo, 'document_lu_items'); }
 
@@ -129,14 +131,15 @@ function dlu_doc_out(PDO $pdo, array $d): array
 /** ce fichier est-il déjà dans l'app (même taille, même contenu), ou déjà lu ? */
 function dlu_same(PDO $pdo, array $q): array
 {
-    $mid = safe_int($q['media_id'] ?? 0); $tid = safe_int($q['textdoc_id'] ?? 0); $size = max(0, safe_int($q['size'] ?? 0)); $crc = strtolower((string) (is_scalar($q['crc'] ?? '') ? $q['crc'] : '')); $crc = preg_match('/^[0-9a-f]{8}$/', $crc) ? $crc : '';
+    $mid = safe_int($q['media_id'] ?? 0); $tid = safe_int($q['textdoc_id'] ?? 0); $sid = safe_int($q['source_id'] ?? 0); $size = max(0, safe_int($q['size'] ?? 0)); $crc = strtolower(rgd_str($q['crc'] ?? '', 8)); $crc = preg_match('/^[0-9a-f]{8}$/', $crc) ? $crc : '';
     $ready = dlu_ready($pdo); $guest = dlu_guest(); $out = ['doc_id' => 0, 'media_id' => 0, 'media_title' => ''];
     $doc = static function (string $where, array $args) use ($pdo, $ready): int { if (!$ready) { return 0; } $s = $pdo->prepare("SELECT id FROM document_lu WHERE deleted_at='' AND {$where} ORDER BY updated_at DESC LIMIT 1"); $s->execute($args); $id = (int) $s->fetchColumn(); $s->closeCursor(); return $id; };
-    if ($mid) { $out['doc_id'] = $doc('media_id=?', [$mid]); }
+    if ($sid) { $out['doc_id'] = $doc('source_id=?', [$sid]); } // « Voir la page » d’une source : le document d’où elle vient
+    if ($mid && !$out['doc_id']) { $out['doc_id'] = $doc('media_id=?', [$mid]); }
     if ($tid) { $out['doc_id'] = $doc('textdoc_id=?', [$tid]); }
     if ($size && $crc !== '' && !$guest) {
         if (!$out['doc_id']) { $out['doc_id'] = $doc('finger=?', [$size . '-' . $crc]); }
-        foreach ($pdo->query("SELECT id, title, filename FROM media WHERE media_type='pdf' AND COALESCE(filename,'')<>''")->fetchAll(PDO::FETCH_ASSOC) as $m) {
+        foreach ($pdo->query('SELECT id, title, filename FROM media WHERE ' . DLU_READABLE . " AND COALESCE(filename,'')<>''")->fetchAll(PDO::FETCH_ASSOC) as $m) {
             $f = MEDIA_DIR . '/' . basename((string) $m['filename']); if (!is_file($f) || (int) @filesize($f) !== $size) { continue; }
             if (@hash_file('crc32b', $f) === $crc) { $out['media_id'] = (int) $m['id']; $out['media_title'] = (string) $m['title']; if (!$out['doc_id']) { $out['doc_id'] = $doc('media_id=?', [(int) $m['id']]); } break; }
         }
@@ -182,11 +185,11 @@ function dlu_choices(PDO $pdo, array $q): array
     $ready = dlu_ready($pdo); $guest = dlu_guest(); $mid = safe_int($q['media_id'] ?? 0); $w = rgd_fold(rgd_str($q['q'] ?? '', 120)); $out = ['media' => [], 'texts' => [], 'more' => false]; $readM = []; $readT = [];
     if ($ready) { foreach ($pdo->query("SELECT media_id, textdoc_id FROM document_lu WHERE deleted_at=''")->fetchAll(PDO::FETCH_ASSOC) as $r) { if ($r['media_id']) { $readM[(int) $r['media_id']] = 1; } if ($r['textdoc_id']) { $readT[(int) $r['textdoc_id']] = 1; } } }
     if ($guest) { $seen = array_column(dlu_list($pdo, [])['docs'], 'media_id'); if (!$mid || !in_array($mid, $seen, true)) { return $out; } } // un invité : seulement le fichier d'un document qu'il voit
-    $s = $pdo->prepare("SELECT id, title, filename, thumbnail, COALESCE(document_title,'') AS dt FROM media WHERE media_type='pdf' AND COALESCE(filename,'')<>''" . ($mid ? ' AND id=?' : '') . ' ORDER BY id DESC LIMIT 20000'); $s->execute($mid ? [$mid] : []); $L = [];
+    $s = $pdo->prepare("SELECT id, title, filename, thumbnail, media_type, COALESCE(document_title,'') AS dt FROM media WHERE " . DLU_READABLE . " AND COALESCE(filename,'')<>''" . ($mid ? ' AND id=?' : '') . ' ORDER BY id DESC LIMIT 20000'); $s->execute($mid ? [$mid] : []); $L = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $m) { if ($w === '' || str_contains(rgd_fold($m['title'] . ' ' . $m['dt'] . ' ' . $m['filename']), $w)) { $L[] = $m; } if (count($L) > 60) { $out['more'] = true; break; } }
     $L = array_slice($L, 0, 60); $who = [];
     if ($L && !$guest) { $ids = array_map(static fn($m) => (int) $m['id'], $L); $p = $pdo->prepare("SELECT l.media_id, p.first_name, p.last_name FROM media_links l JOIN persons p ON p.id=l.entity_id WHERE l.entity_type='person' AND l.media_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY l.position, l.id'); $p->execute($ids); foreach ($p->fetchAll(PDO::FETCH_ASSOC) as $r) { $who[(int) $r['media_id']][] = dlu_name($r); } }
-    foreach ($L as $m) { $id = (int) $m['id']; $out['media'][] = ['id' => $id, 'title' => trim((string) $m['title']) !== '' ? (string) $m['title'] : ((string) $m['dt'] !== '' ? (string) $m['dt'] : (string) $m['filename']), 'file' => (string) $m['filename'], 'thumb' => (string) $m['thumbnail'], 'people' => implode(', ', array_slice($who[$id] ?? [], 0, 3)), 'read' => isset($readM[$id])]; }
+    foreach ($L as $m) { $id = (int) $m['id']; $out['media'][] = ['id' => $id, 'title' => trim((string) $m['title']) !== '' ? (string) $m['title'] : ((string) $m['dt'] !== '' ? (string) $m['dt'] : (string) $m['filename']), 'file' => (string) $m['filename'], 'pdf' => $m['media_type'] === 'pdf' || preg_match('/\.pdf$/i', (string) $m['filename']) === 1, 'thumb' => (string) $m['thumbnail'], 'people' => implode(', ', array_slice($who[$id] ?? [], 0, 3)), 'read' => isset($readM[$id])]; }
     if (!$mid && !$guest && db_table_exists($pdo, 'text_documents')) {
         foreach ($pdo->query("SELECT id, name FROM text_documents WHERE kind='doc' ORDER BY updated_at DESC, id DESC LIMIT 5000")->fetchAll(PDO::FETCH_ASSOC) as $t) { if ($w !== '' && !str_contains(rgd_fold((string) $t['name']), $w)) { continue; } if (count($out['texts']) >= 60) { $out['more'] = true; break; } $out['texts'][] = ['id' => (int) $t['id'], 'name' => (string) $t['name'], 'read' => isset($readT[(int) $t['id']])]; }
     }
@@ -310,7 +313,7 @@ function dlu_take(PDO $pdo, array $doc, array $items): array
         try {
             $row = dlu_item_row($pdo, $id, $key); $was = $row && $row['state'] === 'pris' ? dlu_item_out($row) : null;
             if ($was) { dlu_unfile($pdo, $row); }
-            unset($it['receipt']); $it += ['page' => $f['page'] ?? '', 'file_page' => $f['file_page'] ?? 0, 'quote' => $f['phrase'] ?? '', 'degree' => $f['degree'] ?? ''];
+            unset($it['receipt']); $it['doc'] = $id; $it += ['page' => $f['page'] ?? '', 'file_page' => $f['file_page'] ?? 0, 'quote' => $f['phrase'] ?? '', 'degree' => $f['degree'] ?? ''];
             $itJson = dlu_json($it, 100000);
             $R = rgd_apply($pdo, $it, dlu_src($doc));
             if (!empty($R['source_id']) && (int) $R['source_id'] !== (int) $doc['source_id']) { $doc['source_id'] = (int) $R['source_id']; $pdo->prepare('UPDATE document_lu SET source_id=? WHERE id=?')->execute([$doc['source_id'], $id]); }

@@ -433,8 +433,15 @@
        d'une consonne (Yves), un « h » muet connu (Hélène, Henri) ; jamais devant « onze », « oui », un nombre ou un guillemet. Jumeau : i18n_fr_elide, lib/i18n.php */
     const FR_H = /^h(?:é(?:l[èéo]|ctor|rault)|e(?:nri|rv[ée]|rmi|rman|ctor)|i(?:laire|ppoly)|o(?:nor|rten|race)|u(?:bert|gu)|y(?:a|è))/i;
     const frVowel = w => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(w) && !/^(?:onze(?![a-zà-ÿ])|onzi[èe]me|oui(?![a-zà-ÿ])|ouistiti|uhlan)/i.test(w)) || /^y[^aeiouyàâéèêëîïôöùûü\s\d]/i.test(w) || FR_H.test(w);
+    /* « à Le Mans » → « au Mans », « de Les Andelys » → « des Andelys » : seulement les variables qui portent toujours un nom de lieu */
+    const FR_LIEU = /(^|[^\p{L}\d’'-])(de|à)[ \u00a0]((?:<[a-z][^<>]*>)*)\{(commune|place|lieu|ville|village|town|city)\}/giu;
     function frElide(s, vars) {
-        if (!vars || typeof s !== 'string' || !/e[ \u00a0](?:\{|<[a-z][^<>]*>\{)/i.test(s)) return s;
+        if (!vars || typeof s !== 'string' || !/[eà][ \u00a0](?:\{|<[a-z][^<>]*>\{)/i.test(s)) return s;
+        s = s.replace(FR_LIEU, (m, a, w, tags, k) => {
+            const v = own(vars, k) ? /^((?:\s*<[^>]*>)*)Le(s?)[ \u00a0](?=\p{Lu})/u.exec(String(vars[k] ?? '')) : null; if (!v) return m;
+            const low = w.toLowerCase(), c = low === 'de' ? (v[2] ? 'des' : 'du') : v[2] ? 'aux' : 'au';
+            return `${a}${w === low ? c : c[0].toUpperCase() + c.slice(1)} ${tags}${v[1]}${String(vars[k]).slice(v[0].length)}`;
+        });
         return s.replace(/(^|[^\p{L}\d’'-])(d|qu|lorsqu|puisqu)e[ \u00a0]((?:<[a-z][^<>]*>)*)\{([a-z_][a-z0-9_]*)\}/giu, (m, a, d, tags, k) =>
             (own(vars, k) && frVowel(String(vars[k] ?? '').replace(/^(?:\s*<[^>]*>)+/, '')) ? `${a}${d}’${tags}{${k}}` : m));
     }

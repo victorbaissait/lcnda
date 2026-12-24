@@ -255,11 +255,11 @@
                 <div class="goose-board-wrap jp-wrap">${sh ? sh.pauseHtml() : ''}<div class="cx-board cx2-board${hide}" role="application" aria-label="${esc(i18n('La table : {name}', {name: def.name}))}">
                   <div class="cx2-opps">${opps.map(seatHtml).join('')}</div>
                   <div class="cx2-center cx6-center" aria-live="polite">${centerHtml()}</div>
-                  <div class="cx-me">${seatHtml(me)}<div class="cx-hand cx6-hand" role="group" aria-label="${esc(i18n('Ta main'))}">${handHtml()}</div>${wide ? '' : `<div class="jfp-tools cx-acts">${actionsHtml()}</div>`}</div>
+                  <div class="cx-me">${seatHtml(me)}<div class="cx-hand cx6-hand" role="group" aria-label="${esc(i18n('Ta main'))}">${handHtml()}</div>${wide ? '' : `<div class="jfp-tools cxj-acts">${actionsHtml()}</div>`}</div>
                 </div></div>
                 <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${statusText()}</p>
                   ${lastMsg && S.over ? `<p class="jp-newrec">${esc(lastMsg)}</p>` : ''}
-                  ${wide ? `<div class="jfp-tools cx-acts">${actionsHtml()}</div>` : ''}
+                  ${wide ? `<div class="jfp-tools cxj-acts">${actionsHtml()}</div>` : ''}
                   ${coachHtml()}
                   ${S.phase === 'end' || S.over ? endHtml() : ''}
                   <div class="cx-scorebox">${scoreHtml()}</div>
@@ -362,7 +362,7 @@
             if (e.key === 'Enter' && st().phase === 'end' && !e.target.closest?.('button, a, select')) { e.preventDefault(); act('next'); return true; }
             return false;
         }
-        const focusHand = () => { const f = document.activeElement; if (f && f !== document.body && !host.contains(f)) return; if (f && host.contains(f) && f.matches('[data-c], [data-cx6-meld], [data-cx-act], [data-cx6-bids], select, [data-jp-undo], [data-jp-hint], [data-jp-pause], [data-jp-rules], [data-jp-more]')) return; (host.querySelector('.cx-hand button[data-c]:not(.is-off)') || host.querySelector('.cx-acts button:not([disabled])'))?.focus({preventScroll: true}); };
+        const focusHand = () => { const f = document.activeElement; if (f && f !== document.body && !host.contains(f)) return; if (f && host.contains(f) && f.matches('[data-c], [data-cx6-meld], [data-cx-act], [data-cx6-bids], select, [data-jp-undo], [data-jp-hint], [data-jp-pause], [data-jp-rules], [data-jp-more]')) return; (host.querySelector('.cx-hand button[data-c]:not(.is-off)') || host.querySelector('.cxj-acts button:not([disabled])'))?.focus({preventScroll: true}); };
 
         let ctl = null;
         function bind() {

@@ -965,6 +965,7 @@ function store_citation(PDO $pdo, int $linkId, array $data): void
     // 🖼 l'image de l'acte (lib/saisie_acte.php) : choisie dans la fenêtre (citation_media_id), sinon gardée telle quelle
     $media = array_key_exists('citation_media_id', $data) ? safe_int($data['citation_media_id']) : (is_array($old) ? (int) ($old['media_id'] ?? 0) : 0);
     if ($media > 0 && record_exists($pdo, 'media', $media)) { $c['media_id'] = $media; }
+    if (is_array($old) && !empty($old['doc_page'])) { $c['doc_page'] = (int) $old['doc_page']; } // 📄 « Voir la page » d’un document lu (lib/ranger_dest.php) : gardé quand on corrige la source
     if (!$c) { $pdo->prepare("UPDATE source_links SET citation_json='' WHERE id=?")->execute([$linkId]); return; }
     $ref = citation_reference($c);
     $page = safe_text($data['page'] ?? '');

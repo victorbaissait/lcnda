@@ -165,11 +165,11 @@
             host.innerHTML = `${sh ? sh.bar(barPlayers()) : ''}<div class="goose-game-layout jfp cx ctr${wide ? '' : ' is-stacked'}" data-back="${esc(J().cardBack.key(c))}" style="--cw:${cw}px;--ch:${Math.round(cw * 1.4)}px;--ov:${ov}px">
                 <div class="goose-board-wrap jp-wrap">${sh ? sh.pauseHtml() : ''}<div class="cx-board ctr-board${paused() ? ' jp-hide' : ''}" role="application" aria-label="${esc(i18n('La table : {name}', {name: def.name}))}">
                   ${seatsHtml()}${centerHtml()}
-                  <div class="cx-me ctr-me">${v >= 0 ? `<p class="cx-name">${label(v)}</p>` : ''}<div class="cx-hand${covered() ? ' cx5-covered' : ''}" role="group" aria-label="${esc(i18n('Ta main'))}">${handHtml()}</div>${wide ? '' : `<div class="jfp-tools cx-acts">${actionsHtml()}</div>`}</div>
+                  <div class="cx-me ctr-me">${v >= 0 ? `<p class="cx-name">${label(v)}</p>` : ''}<div class="cx-hand${covered() ? ' cx5-covered' : ''}" role="group" aria-label="${esc(i18n('Ta main'))}">${handHtml()}</div>${wide ? '' : `<div class="jfp-tools cxj-acts">${actionsHtml()}</div>`}</div>
                 </div></div>
                 <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${statusText()}</p>
                   ${lastMsg && S.over ? `<p class="jp-newrec">${esc(lastMsg)}</p>` : ''}
-                  ${wide ? `<div class="jfp-tools cx-acts">${actionsHtml()}</div>` : ''}
+                  ${wide ? `<div class="jfp-tools cxj-acts">${actionsHtml()}</div>` : ''}
                   <table class="cx-score">${Array.from({length: S.n}, (_, p) => `<tr><th>${label(p)}</th><td>${esc(api.plural(S.hands[p].length, 'carte'))}</td><td class="muted">${S.total[p] ? '🏆 ' + S.total[p] : ''}</td></tr>`).join('')}</table>
                   <p class="muted jf-small">${esc(i18n('Manche {n}.', {n: String(S.manche)}))} ${esc(E.goal(S) > 1 ? i18n('Deux manches gagnées pour gagner la partie.') : i18n('Partie en une manche.'))}</p>
                   ${S.over ? `<p class="muted jf-small">${esc(i18n('« ↻ Rejouer » en haut : une revanche avec les mêmes réglages.'))}</p>` : ''}
@@ -262,7 +262,7 @@
             if (e.key === 'Enter' && !e.target.closest?.('button, a, select')) { if (st().phase === 'end') { e.preventDefault(); act('next'); return true; } if (myTurn() && sel.size) { e.preventDefault(); act('play'); return true; } }
             return false;
         }
-        const focusHand = () => { const f = document.activeElement; if (f && f !== document.body && !host.contains(f)) return; if (f && host.contains(f) && f.matches('button, select')) return; (host.querySelector('.cx-hand button[data-c]') || host.querySelector('.cx-acts button:not([disabled])'))?.focus({preventScroll: true}); };
+        const focusHand = () => { const f = document.activeElement; if (f && f !== document.body && !host.contains(f)) return; if (f && host.contains(f) && f.matches('button, select')) return; (host.querySelector('.cx-hand button[data-c]') || host.querySelector('.cxj-acts button:not([disabled])'))?.focus({preventScroll: true}); };
         let ctl = null;
         function bind() {
             ctl?.abort(); ctl = new AbortController();

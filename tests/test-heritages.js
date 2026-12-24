@@ -197,7 +197,7 @@ console.log(`  ✓ serveur : ${n} vérifications`);
         await page.evaluate(id => window.LCNDA_EXT.openHouse({ id }), houseId); await page.waitForTimeout(2500);
         if (await page.locator('[data-hs-tab="house"]').count()) { await page.locator('[data-hs-tab="house"]').first().click(); await page.waitForTimeout(600); }
         const sum = page.locator('summary:has-text("Chaîne des propriétaires")'); if (await sum.count() && !(await sum.first().evaluate(s => s.parentElement.open))) { await sum.first().click(); await page.waitForTimeout(400); }
-        await page.waitForSelector('[data-succ-host="house"] .sc-frise', { timeout: 20000 }).catch(() => {});
+        await page.waitForSelector('[data-succ-host="house"] .scs-frise', { timeout: 20000 }).catch(() => {});
         const steps = await page.$$eval('[data-succ-host="house"] .sc-step-year', els => els.map(e => e.textContent.trim()));
         eq(steps, ['1850', '1890', '1925'], 'outil Maison : frise des propriétaires sur 3 générations');
         await page.locator('[data-succ-host="house"]').scrollIntoViewIfNeeded().catch(() => {});

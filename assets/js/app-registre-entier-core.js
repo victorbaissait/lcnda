@@ -85,7 +85,9 @@
             if (imgs > .6) kind = 'photos'; else if ((has('nom') || has('prenom')) && has('photos') && n >= 3) kind = 'lignes'; else if (cols.length <= 2) kind = 'notes'; else if ((has('nom') || has('prenom')) && n >= 3) kind = 'lignes';
             return {i, name: s.name, n, h, kind, cols: kind === 'photos' ? columns(rows, h, PHOTO_FIELDS, null) : cols};
         });
-        const L = out.filter(s => s.kind === 'lignes').sort((a, b) => (b.cols.some(c => c.field === 'photos') - a.cols.some(c => c.field === 'photos')) || b.n - a.n), P = out.filter(s => s.kind === 'photos').sort((a, b) => b.n - a.n);
+        const tri = l => l.sort((a, b) => (b.cols.some(c => c.field === 'photos') - a.cols.some(c => c.field === 'photos')) || b.n - a.n); let L = tri(out.filter(s => s.kind === 'lignes'));
+        if (!L[0]) { L = tri(out.filter(s => s.kind !== 'photos' && s.n && s.cols.some(c => c.field === 'nom' || c.field === 'prenom'))).slice(0, 1); if (L[0]) L[0].kind = 'lignes'; } // un ou deux noms seulement : c'est quand même la liste
+        const P = out.filter(s => s.kind === 'photos').sort((a, b) => b.n - a.n);
         if (L[0]) {
             L[0].main = true;
             const seen = new Set(lines(list[L[0].i], L[0]).lines.map(x => fold(x.nom) + '|' + (x.photos[0] || '')));
@@ -287,5 +289,25 @@
         }
         return out;
     }
-    return {FIELDS, PHOTO_FIELDS, IMG, fold, photoKey, splitPhotos, headerRow, columns, sheets, lines, photosOf, link, leaves, data, positions, fit, groups, chapters, zonesTable, imageSize, near, checks, sample, justes, compare};
+    /* ═════════ un .zip, même énorme ═════════ */
+    /** la table est à la fin du fichier : on la lit, puis chaque fichier seulement quand il le faut (un dossier de 8 Go ne remplit pas la mémoire).
+     *  Au-delà de 4 Go, les vraies tailles sont dans un second en-tête (zip64). → [{name, size, blob()}] ; null : abîmé ou coupé */
+    async function unzip(f) {
+        const u64 = (d, p) => d.getUint32(p, true) + d.getUint32(p + 4, true) * 4294967296, view = async (a, b) => new DataView(await f.slice(a, b).arrayBuffer()), MAX = 0xffffffff;
+        const from = Math.max(0, f.size - 66000), end = await view(from, f.size); let e = end.byteLength - 22; while (e >= 0 && end.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) return null;
+        let n = end.getUint16(e + 10, true), size = end.getUint32(e + 12, true), off = end.getUint32(e + 16, true);
+        if ((n === 0xffff || size === MAX || off === MAX) && e >= 20 && end.getUint32(e - 20, true) === 0x07064b50) { const at = u64(end, e - 12), z = await view(at, at + 56); if (z.byteLength < 56 || z.getUint32(0, true) !== 0x06064b50) return null; n = u64(z, 32); size = u64(z, 40); off = u64(z, 48); }
+        if (size > 64e6 || off + size > f.size) return null;
+        const d = await view(off, off + size), out = []; let p = 0;
+        for (let i = 0; i < n && i < 20000 && p + 46 <= d.byteLength && d.getUint32(p, true) === 0x02014b50; i++) {
+            const flags = d.getUint16(p + 8, true), how = d.getUint16(p + 10, true), nl = d.getUint16(p + 28, true), xl = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), fin = Math.min(d.byteLength, p + 46 + nl + xl), name = new TextDecoder().decode(new Uint8Array(d.buffer, d.byteOffset + p + 46, Math.min(nl, d.byteLength - p - 46)));
+            let cs = d.getUint32(p + 20, true), us = d.getUint32(p + 24, true), at = d.getUint32(p + 42, true);
+            if (cs === MAX || us === MAX || at === MAX) for (let x = p + 46 + nl; x + 4 <= fin; x += 4 + d.getUint16(x + 2, true)) { if (d.getUint16(x, true) !== 1) continue; let y = x + 4; const lis = v => { if (v !== MAX || y + 8 > fin) return v; y += 8; return u64(d, y - 8); }; us = lis(us); cs = lis(cs); at = lis(at); break; }
+            p += 46 + nl + xl + cl; if (name.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(name) || us > 150e6 || us > cs * 400 + 1e6 || flags & 1) continue; // un dossier, un fichier caché, trop gros, gonflé, ou sous mot de passe
+            out.push({name, size: us, blob: async () => { const h = await view(at, at + 30), a = at + 30 + h.getUint16(26, true) + h.getUint16(28, true), b = f.slice(a, a + cs); if (how === 0) return b; if (how !== 8) throw new Error('compression'); return new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); }});
+        }
+        return out;
+    }
+
+    return {FIELDS, PHOTO_FIELDS, IMG, unzip, fold, photoKey, splitPhotos, headerRow, columns, sheets, lines, photosOf, link, leaves, data, positions, fit, groups, chapters, zonesTable, imageSize, near, checks, sample, justes, compare};
 });

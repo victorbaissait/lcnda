@@ -401,6 +401,7 @@
     const SITE_DEFAULTS_APPLIED_KEY = 'genealogie-site-defaults-applied';
     const SITE_DEFAULT_KEYS = [
         'genealogie-person-folders', // 📁 dossiers de personnes : où et comment les montrer (heritage-dossiers-personnes.js)
+        'genealogie-trouvailles', // 🧩 Des trouvailles : où ranger, ce qui est coché, la marque, la consigne (heritage-trouvailles.js ; aucun nom de personne)
         'genealogie-design','genealogie-design-presets','genealogie-menu-order','genealogie-menu-hidden','genealogie-menu-names','genealogie-menu-icons','genealogie-menu-recueils','genealogie-menu-villages','genealogie-menu-depouillements','genealogie-menu-agenda','genealogie-menu-calendrier',/* 📚 🏘️ 📑 🗓 📜 onglets montrés (app-onglets-listes.js) */'genealogie-lightbox-sections','genealogie-calendar-choices','genealogie-diagram-kinds','genealogie-house-snap','genealogie-house-lib','genealogie-decor-tree','genealogie-decor-tree-formats','genealogie-decor-tree-styles','genealogie-edit-tools-order','genealogie-maintenance-groups','genealogie-list-groups','genealogie-mylists-order','genealogie-keynote-prefs','genealogie-vector-map-palette',
         'genealogie-donnees-ouvertes-plus', // 🧭 Données ouvertes en plus : sections montrées, langues des noms régionaux, rayons (heritage-donnees-ouvertes-plus.js)
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
@@ -550,6 +551,8 @@
         'genealogie-suivi-plus', // 🐾 suivi des animaux : durées de gestation, seuils de consanguinité, rappel d’une naissance, catégories de dépenses, choix des visites de ruche
         'genealogie-suivi-plus2', // 🐾 suivi des animaux, encore 20 idées : outils allumés, rythmes des sabots et du toilettage, écart des passages, seuils chaleur et gel
         'genealogie-suivi-plus3', // 🐾 Animaux, la suite : parties allumées, seuil de la litière, jours des symptômes, marge du poids visé, rappel de la pharmacie
+        'genealogie-registre-entier', // 📚 Tout un registre : zone surlignée, encadrée ou agrandie, sa couleur, noms sur la photo, combien au hasard, mise à jour (heritage-registre-entier.js ; aucun nom de personne)
+        'genealogie-document-lu', // 📄 Un document : phrase surlignée, encadrée ou le reste pâli, sa couleur, ce que l’app cherche, où vont le probable et l’hypothèse (heritage-document-lu.js)
         'genealogie-carnets-vie', // 📒 Carnets de la vie : carnets montrés sur l’accueil, carnet et onglet ouverts, part des comptes, mode simple ou réglages avancés
         'genealogie-vie-famille', // 🏡 Vie de famille : fêtes, deuil (dates montrées ou non), grossesse, toise, semences, classe (le niveau choisi), chiffres par génération, vitesse de l’audio-guide
         'genealogie-suivi-soins', // 🩺 🐣 🏡 suivi des animaux : parties montrées (soins, reproduction, tous les jours), rythme des vermifuges, alerte de nourriture, objectif de promenade, âge humain
@@ -4196,7 +4199,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function sourceAttachmentText(source,events=[]){if(source.entity_type==='event'){const event=events.find(item=>Number(item.id)===Number(source.entity_id));return event?`${event.type_label} — ${displayDate(event.date_text)||event.year||'date inconnue'}`:'Événement lié';}return 'Toute la fiche';}
     /** le lien précis de la citation (citation_json.view_url : la vue de l'acte, la fiche INSEE de la veille des décès…), http(s) seulement */
     function sourceViewUrl(source){let u='';try{u=String(JSON.parse(source?.citation_json||'{}')?.view_url||'');}catch(_){u='';}return /^https?:\/\/\S+$/i.test(u)?u:'';}
-    function sourceViewLink(source){const u=sourceViewUrl(source);return u?`<small class="source-view"><a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(i18n('↗ Voir l’acte en ligne'))}</a></small>`:'';}
+    function sourceViewLink(source){const u=sourceViewUrl(source);return (u?`<small class="source-view"><a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(i18n('↗ Voir l’acte en ligne'))}</a></small>`:'')+docPageLink(source);}
+    /** 📄 une info prise dans un document lu (lib/ranger_dest.php : doc_page = la page du fichier) : « Voir la page », la phrase surlignée (app-document-lu-portes.js) */
+    function docPageLink(source){let c={};try{c=JSON.parse(source?.citation_json||'{}')||{};}catch(_){c={};}const p=Number(c.doc_page)||0;if(!p||!window.LCNDA_EXT?.documentPortes)return '';const q=/«\s*([\s\S]+?)\s*»[^»]*$/.exec(String(source.note||'').replace(/^[^«]*(?=«)/,''));return `<small class="source-view"><button type="button" class="table-link" data-doc-page="${Number(source.id)||0}:${Number(c.media_id)||0}:${p}" data-doc-phrase="${escapeHtml(String(q?.[1]||'').slice(0,600))}">${escapeHtml(i18n('📄 Voir la page'))}</button></small>`;}
     /* 📚 Les cadres des sources (sous un événement, dans « Sources & citations ») se replient : chacun garde son état (genealogie-sources-ouvertes,
      * clé l<lien> ou s<source>, 400 au plus), sinon le réglage Réglages → Apparence → Fiches → Ce qu'on y voit (genealogie-sources-defaut :
      * open · closed · single = ouvert seulement s'il est seul dans son cadre). L'impression et le PDF les montrent toujours ouverts (app.css). */

@@ -7,6 +7,7 @@
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {}, X = ext.registreEntier; if (!X) return;
     const {M, O, T, H, esc, nb, pl, RO, api, post, val, live, photosDe, relie, prise, source, $, qa, tour} = X;
     const A = () => window.LCNDA_APP || {}, SH = () => window.LCNDA_SHEET, NOMS = X.NOMS, MAIN = X.MAIN;
+    const deNom = x => window.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const bt = (a, t, cls = 'small secondary', more = '') => `<button type="button" class="button ${cls}" ${a}${more}>${t}</button>`;
 
     /* ═════════ les zones ═════════ */
@@ -130,13 +131,13 @@
     const QS = () => { const R = X.R, L = live(); return [['doute', T('Les lignes marquées douteuses'), L.filter(x => x.sure !== 'sure').length], ['faux', T('Ce qui paraît faux'), R.checks.filter(c => ['saut', 'memerang', 'prenom', 'pagevide'].includes(c.key)).reduce((s, c) => s + c.n, 0)], ['hasard', T('Quelques lignes au hasard'), M.sample(L, O.n).length], ['tout', T('Toutes les lignes, dans l’ordre'), L.length], ['reste', T('Celles que je n’ai pas encore vérifiées'), L.filter(x => !R.st.has(x.i)).length], ['cote', T('Celles que j’ai mises de côté'), [...R.st].filter(([i, v]) => v === 'doute' && !R.off.has(i)).length]]; };
     const choix = () => { const e = $('q'); if (e) e.innerHTML = QS().map(q => `<option value="${q[0]}"${X.R.q === q[0] ? ' selected' : ''}>${esc(q[1])} (${nb(q[2])})</option>`).join(''); };
     X.verifier = verifier;
-    function verifier() {
+    function verifier(garde) { // garde : la ligne à montrer (retour en arrière), même si elle n'est pas dans la liste choisie
         const R = X.R; if (RO()) { R.file = []; if (!R.pg) R.pg = 0; bilanRO(); if (R.sel && R.orig.has(R.sel)) return void montre(R.sel, true); return void feuille(R.pg); }
         if (!R.vu4) { // au premier passage : là où l'on s'était arrêté, sinon la première liste qui a quelque chose à montrer
             R.vu4 = true; const l = QS(); if (!l.find(q => q[0] === R.q)?.[2]) R.q = l.find(q => q[2])?.[0] || R.q;
             if (R.depart) { const i = file().findIndex(f => f.i === R.depart); if (i >= 0) R.at = i; }
         }
-        choix(); R.file = file(); R.at = Math.min(R.at, Math.max(0, R.file.length - 1)); bilan();
+        choix(); R.file = file(); R.at = Math.min(R.at, Math.max(0, R.file.length - 1)); bilan(); if (garde && R.orig.has(garde)) { R.mode2 = true; return void montre(garde, true); }
         if (R.file.length) pas(0); else { R.sel = 0; V.z = null; V.mode = ''; $('carte').innerHTML = `<p class="rgt-note">${esc(T('Rien à voir ici.'))} ${esc(R.q === 'cote' ? T('Quand tu doutes d’une ligne, elle vient se ranger là.') : T('Choisis une autre liste au-dessus.'))}${X.undo.length ? ' ' + bt('data-a="undo"', '↶ ' + esc(T('Annuler ma dernière action'))) : ''}</p>`; photo(V.k && R.lk.have.has(V.k) && V.R === R ? V.k : R.F[0]?.[0]).then(() => { barrePhoto(); loupe(); outils(); liste(); }); }
     }
     function pas(d) {
@@ -209,7 +210,7 @@
     let tf = 0;
     function fiche(x) {
         const e = $('fiche'), R = X.R; if (!e) return; const f = R.fiche.get(x.i), id = R.ids.get(x.i); clearTimeout(tf);
-        if (f) { e.innerHTML = `<p class="rgt-fi">🔗 ${H('Relié à la fiche de {nom}', {nom: `<button type="button" class="rgt-lien" data-a="fiche" data-v="${f.id}">${esc(f.nom)}</button>`})} ${RO() ? '' : bt('data-a="delie"', '✕ ' + esc(T('Délier')))}</p>`; return; }
+        if (f) { e.innerHTML = `<p class="rgt-fi">🔗 ${H('Relié à la fiche {de_nom}', {de_nom: `<button type="button" class="rgt-lien" data-a="fiche" data-v="${f.id}">${esc(deNom(f.nom))}</button>`})} ${RO() ? '' : bt('data-a="delie"', '✕ ' + esc(T('Délier')))}</p>`; return; }
         if (R.src !== 'base' || RO() || R.off.has(x.i)) { e.innerHTML = ''; return; }
         const autre = `<p class="rgt-fi">${bt('data-a="relier"', '🔗 ' + esc(T('Relier à une fiche…')))}</p>`; e.innerHTML = autre; if (!id) return;
         tf = setTimeout(async () => {
@@ -226,7 +227,8 @@
     const ouvreFiche = id => { const s = A().state; if (!s || !id) return; s.currentPersonId = Number(id); A().setModule?.('personnes'); };
 
     /* ═════════ les gestes de la vérification : tout s'annule ═════════ */
-    const snap = () => { const R = X.R; X.mot?.close?.(); X.mot = null; X.undo.push({R, fix: new Map([...R.fix].map(([k, v]) => [k, {...v}])), by: new Map(R.lk.by), st: new Map(R.st), zfix: new Map(R.zfix), hist: new Map([...R.hist].map(([k, v]) => [k, v.slice()])), off: new Set(R.off), non: new Map(R.non), L: R.L.slice(), orig: new Map(R.orig), checks: R.checks, at: R.at, q: R.q}); if (X.undo.length > 40) X.undo.shift(); };
+    /** (L et orig ne sont jamais changés sur place : ajoute() en fait de nouveaux ; inutile de recopier 17 000 lignes à chaque geste) */
+    const snap = () => { const R = X.R; X.mot?.close?.(); X.mot = null; X.undo.push({R, fix: new Map([...R.fix].map(([k, v]) => [k, {...v}])), by: new Map(R.lk.by), st: new Map(R.st), zfix: new Map(R.zfix), hist: new Map([...R.hist].map(([k, v]) => [k, v.slice()])), off: new Set(R.off), non: new Map(R.non), L: R.L, orig: R.orig, checks: R.checks, at: R.at, q: R.q, vue: R.mode2 ? R.sel : 0}); if (X.undo.length > 40) X.undo.shift(); };
     /** v : {champ: valeur} ; la valeur du tableau n'est jamais touchée : ce qui est corrigé est à part, avec sa trace */
     function keep(x, v, quiet) {
         const R = X.R; if (!quiet) snap(); const f = {...R.fix.get(x.i)}, h = (R.hist.get(x.i) || []).slice(), lu = k => String((k === 'photos' ? x.photos.join(', ') : X.connu(k) ? x[k] : x.plus[k]) ?? '');
@@ -249,7 +251,7 @@
         const R = X.R, x = R.orig.get(R.sel);
         if (a === 'av' || a === 'ap') return pas(a === 'av' ? -1 : 1); if (a === 'pp' || a === 'ps') return feuille(R.pg + (a === 'pp' ? -1 : 1)); if (a === 'suite') return suite(); if (a === 'retour') return pas(0);
         if (a === 'relire') return X.copie(consigne(R.file[R.at].k), T('La demande est copiée : envoie-la, avec la photo, à qui a fait le relevé.')); if (a === 'fiche') return ouvreFiche(b.dataset.v);
-        if (a === 'undo') { X.mot?.close?.(); X.mot = null; const u = X.undo.pop(); if (!u || u.R !== R) return; Object.assign(R, {fix: u.fix, st: u.st, zfix: u.zfix, hist: u.hist, off: u.off, non: u.non, L: u.L, orig: u.orig, checks: u.checks, at: u.at, q: u.q, freq: null}); R.lk.by = u.by; X.garde(); V.mode = ''; V.z = null; return X.step === 4 ? verifier() : X.draw(); }
+        if (a === 'undo') { X.mot?.close?.(); X.mot = null; const u = X.undo.pop(); if (!u || u.R !== R) return; Object.assign(R, {fix: u.fix, st: u.st, zfix: u.zfix, hist: u.hist, off: u.off, non: u.non, L: u.L, orig: u.orig, checks: u.checks, at: u.at, q: u.q, freq: null}); R.lk.by = u.by; X.garde(); V.mode = ''; V.z = null; return X.step === 4 ? verifier(u.vue) : X.draw(); }
         if (a === 'neuf') { snap(); const sur = V.k ? nomsDe(V.k) : [], y = R.orig.get(sur[sur.length - 1]), n = y ? ajoute(y, R.L[R.L.indexOf(y) + 1] || null, V.k, '') : ajoute(R.L[R.L.length - 1] || null, null, V.k, ''); return neuve(n); }
         if (!x) return;
         if (a === 'ligne') { snap(); const j = R.L.indexOf(x), p = R.L[j - 1] || null, n = ajoute(p, x, p ? null : photosDe(x)[0], String(R.file[R.at].a[1])); return neuve(n); }
@@ -262,7 +264,7 @@
         if (a === 'doute') { snap(); const v = saisie(); if (Object.keys(v).length) keep(x, v, true); R.st.set(x.i, 'doute'); return suite(); }
         if (a === 'prend') { const i = qa('#rgt-carte [data-c]').find(i => i.dataset.c === b.dataset.k); if (!i) return; i.value = b.dataset.v; i.focus(); return bouton(); }
         if (a === 'oter') { snap(); R.off.add(x.i); R.mode2 = false; X.garde(); X.dit(T('Ligne retirée.'), () => act('undo')); R.file = file(); R.at = Math.min(R.at, R.file.length - 1); bilan(); return R.file.length ? pas(0) : verifier(); }
-        if (a === 'relier') { const p = await (window.LCNDA_PICKER || A().picker)?.openPicker({kind: 'person', title: T('La fiche de {nom}', {nom: [val(x, 'prenom'), val(x, 'nom')].filter(Boolean).join(' ')})}); return p?.id ? relier(x, Number(p.id)) : null; }
+        if (a === 'relier') { const p = await (window.LCNDA_PICKER || A().picker)?.openPicker({kind: 'person', title: T('La fiche {de_nom}', {de_nom: deNom([val(x, 'prenom'), val(x, 'nom')].filter(Boolean).join(' ') || '?')})}); return p?.id ? relier(x, Number(p.id)) : null; }
         if (a === 'cest') return relier(x, Number(b.dataset.v)); if (a === 'delie') return delier(x);
         if (a === 'non') { snap(); R.non.set(x.i, [...(R.non.get(x.i) || []), Number(b.dataset.v)]); X.garde(); fiche(x); X.dit(T('C’est noté : je ne te le redemanderai plus.'), () => act('undo')); }
     }
@@ -300,9 +302,10 @@
     /** ce que devient le registre : l'ordre du nouveau tableau, les lignes gardées à leur place, et mes corrections, zones, vérifications qui suivent */
     function futur() {
         const R = X.R, u = R.up, d = u.d, rien = O.maj === 'neuves', to = new Map(d.paires.map(([x, y]) => [x.i, y])), refus = new Set([...u.non.n].map(i => d.neuves[i])), part = new Set(rien ? [] : d.retirees.filter((_, i) => !u.non.r.has(i)).map(x => x.i));
-        const parY = new Map(); for (const [i, y] of to) parY.set(y, i); const F = [], z0 = X.parLigne(R.pos, R.fit > .5), zN = u.pos ? X.parLigne(u.pos, true) : null, chg = new Map(d.changees.map((c, i) => [c.x.i, {c, i}])), cf = new Map(d.conflits.map((c, i) => [c.x.i, {c, i}]));
+        const parY = new Map(); for (const [i, y] of to) parY.set(y, i); const F = [], z0 = X.parLigne(R.pos, R.fit > .5), zN = u.pos ? X.parLigne(u.pos, true) : null, zf = new Map(), chg = new Map(d.changees.map((c, i) => [c.x.i, {c, i}])), cf = new Map(d.conflits.map((c, i) => [c.x.i, {c, i}]));
+        for (const [id, z] of R.zfix) { const p = id.lastIndexOf('|'), i = Number(id.slice(p + 1)); if (!zf.has(i)) zf.set(i, []); zf.get(i).push([id.slice(0, p), z]); }
         const de = (x, y) => { // x : la ligne d'avant (ou null), y : celle du nouveau tableau (ou null : elle reste telle quelle)
-            const i = x?.i || 0, f = {x: y && !(rien && x) ? y : x, de: i, fix: {...R.fix.get(i)}, st: R.st.get(i), hist: R.hist.get(i), off: R.off.has(i), non: R.non.get(i), z: new Map([...(z0.get(i) || []), ...(y && zN?.get(y.i) || [])]), zm: new Map([...R.zfix].filter(([k]) => i && k.endsWith('|' + i)).map(([k, v]) => [k.slice(0, k.lastIndexOf('|')), v]))};
+            const i = x?.i || 0, f = {x: y && !(rien && x) ? y : x, de: i, fix: {...R.fix.get(i)}, st: R.st.get(i), hist: R.hist.get(i), off: R.off.has(i), non: R.non.get(i), z: new Map([...(z0.get(i) || []), ...(y && zN?.get(y.i) || [])]), zm: new Map(i ? zf.get(i) : [])};
             if (x && y && !rien) {
                 const c = cf.get(i), g = chg.get(i); if (c && u.choix.get(c.i) === 'neuf') { for (const [k] of c.c.c) delete f.fix[k]; if (!Object.keys(f.fix).length) f.st = 'ok'; }
                 if (g && u.non.c.has(g.i)) for (const [k, a] of g.c.d) if (f.fix[k] == null) f.fix[k] = a; // refusé : ta version reste, comme une correction
@@ -400,7 +403,8 @@
     document.addEventListener('keydown', e => {
         if (X.step !== 4 || !X.box?.isConnected || !X.R || document.querySelector('dialog[open]')) return; const c = e.target.closest?.('#rgt-carte'), champ = e.target.matches?.('input,select,textarea');
         if (e.key === 'Enter' && c && champ && !RO()) { e.preventDefault(); act('ok'); } if (e.key === 'Escape' && V.mode) { V.mode = ''; V.z = null; outils(); paint(); loupe(); } if (e.key === 'Escape' && e.target.id === 'rgt-cher') { $('tr').hidden = true; }
-        if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (X.box.contains(e.target) || e.target === document.body)) { e.preventDefault(); if (RO()) feuille((X.R.pg || 0) + (e.key === 'ArrowRight' ? 1 : -1)); else if (!X.R.mode2) pas(e.key === 'ArrowRight' ? 1 : -1); }
-    });
+        if (e.altKey && !e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (X.box.contains(e.target) || e.target === document.body) && !(champ && /Mac/.test(navigator.platform))) { // avant « Écran précédent » de l'app (Alt + ←) ; sur Mac, ⌥ ← dans une case va au mot d'avant
+            e.preventDefault(); e.stopPropagation(); if (RO()) feuille((X.R.pg || 0) + (e.key === 'ArrowRight' ? 1 : -1)); else if (!X.R.mode2) pas(e.key === 'ArrowRight' ? 1 : -1); }
+    }, true);
     ext.rangerParts = ext.rangerParts || {}; ext.rangerParts.registre = {render: X.render};
 })();

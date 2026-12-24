@@ -48,20 +48,20 @@
 .jbn-c.is-1.is-bad { color: #ffb4ab; }
 .jbn-c.is-wrong { outline: 3px dashed #d93636; outline-offset: -5px; }
 .jbn-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
-.jkk-c:focus-visible, .jbn-c:focus-visible, .jsg-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; position: relative; z-index: 2; }
+.jkk-c:focus-visible, .jbn-c:focus-visible, .jsigne-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; position: relative; z-index: 2; }
 .jbn-board.is-won { box-shadow: 4px 4px 0 #198754; }
 
 /* ── ≶ Plus grand, plus petit ── */
-.jsg-board { display: grid; width: max-content; margin: 0 auto; padding: 6px; background: #fff; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
-.jsg-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 2px solid #000; background: #fff; color: #1d4ed8; font: inherit; font-weight: 700; font-size: calc(var(--cell) * .55); line-height: 1; display: grid; place-items: center; cursor: pointer; }
-.jsg-c.is-given { color: #111; font-weight: 900; background: #ecebe6; }
-.jsg-c.is-sel { background: #bcd2ff; }
-.jsg-c.is-bad { color: #b42318; background: #fde2df; }
-.jsg-c.is-wrong { box-shadow: inset 0 0 0 3px #d93636; }
-.jsg-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
-.jsg-s { display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: calc(var(--sg) * .85); color: #111; line-height: 1; }
-.jsg-x { display: block; }
-.jsg-board.is-won { box-shadow: 4px 4px 0 #198754; }
+.jsigne-board { display: grid; width: max-content; margin: 0 auto; padding: 6px; background: #fff; border: 3px solid #000; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; }
+.jsigne-c { width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 2px solid #000; background: #fff; color: #1d4ed8; font: inherit; font-weight: 700; font-size: calc(var(--cell) * .55); line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.jsigne-c.is-given { color: #111; font-weight: 900; background: #ecebe6; }
+.jsigne-c.is-sel { background: #bcd2ff; }
+.jsigne-c.is-bad { color: #b42318; background: #fde2df; }
+.jsigne-c.is-wrong { box-shadow: inset 0 0 0 3px #d93636; }
+.jsigne-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
+.jsigne-s { display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: calc(var(--sg) * .85); color: #111; line-height: 1; }
+.jsigne-x { display: block; }
+.jsigne-board.is-won { box-shadow: 4px 4px 0 #198754; }
 
 /* ── 🚗 Embouteillage ── */
 .jbc-wrap { display: flex; justify-content: center; max-width: 100%; overflow: hidden; padding: 4px 0 8px; }
@@ -93,7 +93,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .jbc-car, .jbc-board.is-won .jbc-car.is-red { transition: none; } }
 /* ── mode sombre : les grilles gardent leurs couleurs ; le cadre et le texte suivent ── */
-:root[data-theme="dark"] .jkk-board, :root[data-theme="dark"] .jpn-board, :root[data-theme="dark"] .jbn-board, :root[data-theme="dark"] .jsg-board, :root[data-theme="dark"] .jbc-board { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jkk-board, :root[data-theme="dark"] .jpn-board, :root[data-theme="dark"] .jbn-board, :root[data-theme="dark"] .jsigne-board, :root[data-theme="dark"] .jbc-board { border-color: #8a8a8a; }
 :root[data-theme="dark"] .jkk-combos { border-color: #8a8a8a; }
 :root[data-theme="dark"] .jbc-lvls > button { background: #1e1e1e; color: #eee; border-color: #8a8a8a; }
 :root[data-theme="dark"] .jbc-lvls > button.is-done { background: #183d2a; }

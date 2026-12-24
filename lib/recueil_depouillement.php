@@ -306,10 +306,12 @@ function rcdp_digest(PDO $pdo, int $id): array
     // 👤 peut-être une fiche : les personnes relevées sans fiche sur les pages reliées (jamais en consultation)
     $maybe = [];
     if ($pages && !rcdp_kiosk()) {
-        $q = $pdo->prepare("SELECT id, first_name, last_name, person_id FROM archive_digest_people WHERE archive_digest_id=? AND person_id IS NULL AND trim(COALESCE(page_number,''))=? ORDER BY id LIMIT 200");
+        // une seule lecture, et seulement les noms de famille de l'arbre : un registre entier (500 pages, 17 000 noms) répond tout de suite
+        $q = $pdo->prepare("SELECT id, first_name, last_name, person_id, trim(COALESCE(page_number,'')) AS dp FROM archive_digest_people WHERE archive_digest_id=? AND person_id IS NULL ORDER BY id"); $q->execute([$id]);
+        $byPage = []; foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $x) { if (count($byPage[$x['dp']] ?? []) < 200) { $byPage[$x['dp']][] = $x; } }
+        $known = []; if ($byPage) { foreach ($pdo->query('SELECT DISTINCT last_name FROM persons')->fetchAll(PDO::FETCH_COLUMN) as $n) { $known[strtolower((string) $n)] = true; } }
         foreach (array_keys($pages) as $dp) {
-            $q->execute([$id, (string) $dp]);
-            foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $x) { if (count($maybe) >= 300) { break 2; } if ($m = rcdp_maybe($pdo, $x)) { $maybe[(string) $x['id']] = $m; } }
+            foreach ($byPage[$dp] ?? [] as $x) { if (count($maybe) >= 300) { break 2; } if (isset($known[strtolower(trim((string) $x['last_name']))]) && ($m = rcdp_maybe($pdo, $x))) { $maybe[(string) $x['id']] = $m; } }
         }
     }
     return ['recueils' => $recs, 'pages' => $pages ?: (object) [], 'media' => $mediaOut ?: (object) [], 'hidden_people' => $hidden, 'maybe' => $maybe ?: (object) []];

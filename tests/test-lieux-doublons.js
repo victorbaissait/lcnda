@@ -310,7 +310,7 @@ echo readable_error_message(new PDOException('SQLSTATE[23000]: Integrity constra
                 });
                 await t(`${name} : Réglages → Modifications groupées : la liste et « Tout fusionner (sûrs seulement) »`, async () => {
                     await p.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'bulk'; A.setModule('maintenance'); });
-                    await p.waitForSelector('[data-ld-panel] .ld-group', { timeout: 15000 });
+                    await p.waitForSelector('[data-ld-panel] .ldb-group', { timeout: 15000 });
                     const txt = await p.$eval('[data-ld-panel]', s => s.textContent);
                     assert.match(txt, /Lieux en double probables/); assert.match(txt, /Pernay, Indre-et-Loire, Centre-Val de Loire, France/); assert.match(txt, /à vérifier/);
                     assert.match(await p.$eval('[data-ld-all]', b => b.textContent), /Tout fusionner \(sûrs seulement\) : 4/);

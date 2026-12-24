@@ -82,7 +82,8 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             const gc = async p => { const c = await p.context().newCDPSession(p); await c.send('HeapProfiler.collectGarbage'); await c.detach(); return (await C(p)).heap; };
             const heap0 = []; for (const p of all) heap0.push(await gc(p));
             for (const p of all) await p.evaluate(() => { window.__2f.long = 0; window.__2f.longs = []; window.__2f.t0 = performance.now(); }); // le démarrage ne compte pas
-            const click = i => reg.evaluate(i => document.querySelectorAll('#fsec-blocks [data-fsed-bshow]')[i].click(), i);
+            // (la page des Réglages peut être en train de se redessiner, à cause d'une autre fenêtre : on clique dès que la case est là)
+            const click = i => reg.waitForFunction(i => { const b = document.querySelectorAll('#fsec-blocks [data-fsed-bshow]')[i]; if (!b) return false; b.click(); return true; }, i, { timeout: 30000 });
             const repris = async (s0, ms = 15000) => { for (let i = 1; i < all.length; i++) await all[i].waitForFunction(n => window.__2f.ws > n, s0[i].ws, { timeout: ms }); };
 
             await t(`${tag} : un réglage changé dans Réglages est repris par toutes les autres, puis tout se calme (défilement de « Ordre et visibilité des blocs »)`, async () => {

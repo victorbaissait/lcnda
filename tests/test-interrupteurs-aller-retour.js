@@ -38,7 +38,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     const eau = path.join(tmp, 'eau'); fs.mkdirSync(eau);
     const cours = (nom, lat, lon) => ({type: 'Feature', properties: {CdOH: 'essai-' + nom, TopoOH: nom}, geometry: {type: 'LineString', coordinates: [[lon - 0.02, lat - 0.004], [lon - 0.005, lat - 0.002], [lon + 0.02, lat + 0.003]]}});
     fs.writeFileSync(path.join(eau, 'topage.json'), JSON.stringify({type: 'FeatureCollection', features: [cours('la Corrèze', 45.2671, 1.77), cours('la Céronne', 45.2690, 1.772), cours('la Seine', 48.8566, 2.3522), cours('la Bièvre', 48.8540, 2.3560)]}));
-    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_MR_DIR: eau};
+    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_MR_DIR: eau, LCNDA_TEST_CPLUS_DIR: eau}; // (🪦 cimetières d'une fiche : « hors ligne », jamais le réseau)
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;

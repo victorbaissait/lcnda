@@ -143,9 +143,9 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
             ${r.due ? notice('warn', T('Ton dernier paquet date de plus d’un an : c’est le moment de le refaire.')) : ''}
             <p class="tm-saved-line"><span class="muted" data-tm-saved aria-live="polite">${p.updated_at ? esc(T('✓ Enregistré')) : ''}</span>${p.last_made ? ` · ${esc(T('Dernier paquet rangé le {d}', {d: new Date(p.last_made.replace(' ', 'T')).toLocaleDateString(document.documentElement.lang || 'fr-FR')}))}` : ''}</p>
             <section class="maintenance-panel tm-step"><h3>1. ${esc(T('Qui reprendra mes recherches ?'))}</h3>
-                <div class="tm-grid"><label class="tm-f"><span>${esc(T('Son nom'))}</span><input data-tm="successor" value="${esc(p.successor)}" maxlength="160" placeholder="Claire VALOMBRE"></label>
-                <label class="tm-f"><span>${esc(T('Son lien avec moi'))}</span><input data-tm="link" value="${esc(p.link)}" maxlength="120" placeholder="${esc(T('ma nièce'))}"></label></div>
-                <label class="tm-f"><span>${esc(T('Comment la joindre'))}</span><textarea data-tm="contact" rows="2" maxlength="600" placeholder="${esc(T('adresse, téléphone, courriel…'))}">${esc(p.contact)}</textarea></label>
+                <div class="tm-grid"><label class="trm-f"><span>${esc(T('Son nom'))}</span><input data-tm="successor" value="${esc(p.successor)}" maxlength="160" placeholder="Claire VALOMBRE"></label>
+                <label class="trm-f"><span>${esc(T('Son lien avec moi'))}</span><input data-tm="link" value="${esc(p.link)}" maxlength="120" placeholder="${esc(T('ma nièce'))}"></label></div>
+                <label class="trm-f"><span>${esc(T('Comment la joindre'))}</span><textarea data-tm="contact" rows="2" maxlength="600" placeholder="${esc(T('adresse, téléphone, courriel…'))}">${esc(p.contact)}</textarea></label>
                 <p class="ui-hint">🔒 ${esc(T('Reste dans ta généalogie, sur cet ordinateur : jamais envoyé, jamais dans un export.'))}</p></section>
             <section class="maintenance-panel tm-step"><h3>2. ${esc(T('Ce que contient le paquet'))}</h3>
                 <label class="ui-toggle"><input type="checkbox" data-tm="no_living"${p.no_living ? ' checked' : ''}><i></i>🔒 ${esc(T('Sans les vivants (conseillé)'))}</label>
@@ -154,13 +154,13 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
                 <ul class="tm-parts">${PARTS().map(partRow).join('')}</ul></section>
             <section class="maintenance-panel tm-step"><h3>3. ${esc(T('Où le déposer ?'))} <small class="muted">${esc(T('(conseils seulement : rien n’est envoyé)'))}</small></h3>
                 <div class="tm-depots">${DEPOTS().map(([k, ico, t, adv]) => `<label class="tm-depot"><input type="radio" name="tm-depot" value="${k}" data-tm-depot${p.depot === k ? ' checked' : ''}> <span><b>${ico} ${esc(t)}</b><small>${esc(adv)}</small></span></label>`).join('')}</div>
-                <label class="tm-f"><span>${esc(T('Où est rangé le paquet (et ses copies)'))}</span><input data-tm="where" value="${esc(p.where)}" maxlength="300" placeholder="${esc(T('une clé dans le secrétaire, une copie chez Paul'))}"></label></section>
+                <label class="trm-f"><span>${esc(T('Où est rangé le paquet (et ses copies)'))}</span><input data-tm="where" value="${esc(p.where)}" maxlength="300" placeholder="${esc(T('une clé dans le secrétaire, une copie chez Paul'))}"></label></section>
             <section class="maintenance-panel tm-step"><h3>4. ${esc(T('Ranger, et se le rappeler'))}</h3>
                 <div class="page-actions"><button type="button" class="button" data-tm-do="done">✓ ${esc(T('J’ai rangé le paquet'))}</button></div>
                 <label class="ui-toggle"><input type="checkbox" data-tm="reminder"${p.reminder ? ' checked' : ''}><i></i>🗓 ${esc(T('Me rappeler de refaire le paquet dans un an'))}</label>
                 <p class="ui-hint">${esc(T('Un rappel ordinaire dans tes Rappels, ajouté quand tu cliques « J’ai rangé le paquet ».'))}</p></section>
             <details class="maintenance-panel tm-adv"><summary>⚙️ ${esc(T('Réglages avancés ▸'))}</summary>
-                <label class="tm-f"><span>${esc(T('Un mot personnel pour la lettre'))}</span><textarea data-tm="note" rows="4" maxlength="4000">${esc(p.note)}</textarea></label>
+                <label class="trm-f"><span>${esc(T('Un mot personnel pour la lettre'))}</span><textarea data-tm="note" rows="4" maxlength="4000">${esc(p.note)}</textarea></label>
                 <label class="ui-toggle"><input type="checkbox" data-tm="name_in_readme"${p.name_in_readme ? ' checked' : ''}><i></i>${esc(T('Écrire son nom dans le LISEZ-MOI'))}</label>
                 <p class="ui-hint">${pc(T('on sait tout de suite à qui est le paquet'), T('le LISEZ-MOI peut circuler : son nom aussi'))}</p></details>
             <section class="maintenance-panel tm-step"><h3>💾 ${esc(T('Sur une clé USB, sans installer'))}</h3>

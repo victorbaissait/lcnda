@@ -120,6 +120,7 @@ function recueil_detail(PDO $pdo, int $id): array
     }
     unset($p);
     $out = ['recueil' => $r, 'versions' => $versions, 'pages' => $pages, 'images' => $images, 'links' => recueil_links_resolved($pdo, $id, $pages)];
+    if (db_table_exists($pdo, 'rgt_registres')) { $s = $pdo->prepare("SELECT id FROM rgt_registres WHERE recueil_id=? AND etat='pret' ORDER BY id DESC LIMIT 1"); $s->execute([$id]); $out['registre'] = (int) $s->fetchColumn(); $s->closeCursor(); } // 📚 tous ses noms relevés (lib/registre_entier.php)
     if (function_exists('recueil_etat_decorate')) { $out = recueil_etat_decorate($pdo, $out); } // 🗂 l'état de chaque page (lib/recueil_etat.php)
     if (function_exists('recueil_fiche_decorate')) { $out = recueil_fiche_decorate($pdo, $out); } // 🏛 la fiche d'identité (lib/recueil_fiche.php)
     return $out;

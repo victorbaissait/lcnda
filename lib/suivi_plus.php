@@ -218,7 +218,7 @@ function sp_expense_save(PDO $pdo, array $d): array
     $cat = suivi_txt($d['category'] ?? 'other', 60); if (!preg_match('/^(veto|food|gear|insurance|other|c_[a-z0-9_-]{1,30})$/', $cat)) { $cat = 'other'; }
     $health = safe_int($d['health_id'] ?? 0);
     if ($health) { $h = $pdo->prepare('SELECT 1 FROM animal_health WHERE id=?'); $h->execute([$health]); if (!$h->fetchColumn()) { $health = 0; } }
-    $note = suivi_txt($d['note'] ?? '', 600);
+    $note = suivi_txt($d['note'] ?? '', 100000);
     if ($id) {
         $before = sp_row($pdo, 'animal_expenses', $id); if (!$before) { throw new RuntimeException('Dépense introuvable.'); }
         $pdo->prepare('UPDATE animal_expenses SET ex_date=?, ex_iso=?, category=?, amount_cents=?, note=?, health_id=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$date, sp_iso($date), $cat, $total, $note, $health ?: null, $id]);
@@ -274,7 +274,7 @@ function sp_hive_visit_save(PDO $pdo, array $d): array
     $id = safe_int($d['id'] ?? 0); $pet = safe_int($d['pet_id'] ?? 0); suivi_need_pet($pdo, $pet);
     $date = sp_need_date($d['date'] ?? '', 'Donne la date de la visite.');
     $frames = $d['brood_frames'] ?? null; $frames = $frames === null || $frames === '' ? null : max(0, min(60, (int) $frames));
-    $vals = [$pet, $date, sp_iso($date), suivi_txt($d['brood'] ?? '', 60), $frames, suivi_txt($d['reserves'] ?? '', 60), suivi_float($d['reserves_kg'] ?? null, 0, 500), suivi_txt($d['mood'] ?? '', 60), !empty($d['queen_seen']) ? 1 : 0, suivi_txt($d['note'] ?? '', 2000)];
+    $vals = [$pet, $date, sp_iso($date), suivi_txt($d['brood'] ?? '', 60), $frames, suivi_txt($d['reserves'] ?? '', 60), suivi_float($d['reserves_kg'] ?? null, 0, 500), suivi_txt($d['mood'] ?? '', 60), !empty($d['queen_seen']) ? 1 : 0, suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = sp_row($pdo, 'hive_visits', $id); if (!$before) { throw new RuntimeException('Visite introuvable.'); }
         $pdo->prepare('UPDATE hive_visits SET pet_id=?, v_date=?, v_iso=?, brood=?, brood_frames=?, reserves=?, reserves_kg=?, mood=?, queen_seen=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -291,7 +291,7 @@ function sp_hive_queen_save(PDO $pdo, array $d): array
 {
     $id = safe_int($d['id'] ?? 0); $pet = safe_int($d['pet_id'] ?? 0); suivi_need_pet($pdo, $pet);
     $year = safe_int($d['year'] ?? 0); $year = $year >= 1900 && $year <= 2200 ? $year : null;
-    $vals = [$pet, $year, empty($d['unmarked']) ? 1 : 0, suivi_txt($d['origin'] ?? '', 300), suivi_txt($d['introduced'] ?? '', 60), suivi_txt($d['ended'] ?? '', 60), suivi_txt($d['end_reason'] ?? '', 120), suivi_txt($d['note'] ?? '', 2000)];
+    $vals = [$pet, $year, empty($d['unmarked']) ? 1 : 0, suivi_txt($d['origin'] ?? '', 300), suivi_txt($d['introduced'] ?? '', 60), suivi_txt($d['ended'] ?? '', 60), suivi_txt($d['end_reason'] ?? '', 120), suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = sp_row($pdo, 'hive_queens', $id); if (!$before) { throw new RuntimeException('Reine introuvable.'); }
         $pdo->prepare('UPDATE hive_queens SET pet_id=?, year=?, marked=?, origin=?, introduced=?, ended=?, end_reason=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -310,7 +310,7 @@ function sp_hive_harvest_save(PDO $pdo, array $d): array
     $date = sp_need_date($d['date'] ?? '', 'Donne la date de la récolte.');
     $kg = suivi_float(is_scalar($d['kg'] ?? null) ? str_replace(',', '.', (string) $d['kg']) : null, 0, 1000);
     if ($kg === null) { throw new RuntimeException('Donne le poids récolté (kg).'); }
-    $vals = [$pet, $date, sp_iso($date), $kg, suivi_txt($d['season'] ?? '', 60), suivi_txt($d['note'] ?? '', 2000)];
+    $vals = [$pet, $date, sp_iso($date), $kg, suivi_txt($d['season'] ?? '', 60), suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = sp_row($pdo, 'hive_harvests', $id); if (!$before) { throw new RuntimeException('Récolte introuvable.'); }
         $pdo->prepare('UPDATE hive_harvests SET pet_id=?, h_date=?, h_iso=?, kg=?, season=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -330,7 +330,7 @@ function sp_hive_swarm_save(PDO $pdo, array $d): array
     $child = safe_int($d['child_id'] ?? 0); $name = suivi_txt($d['child_name'] ?? '', 120);
     if ($child && !suivi_pet_exists($pdo, $child)) { $child = 0; }
     if (!$child && $name !== '' && !empty($d['create_child'])) { $child = (int) suivi_create_animal($pdo, ['name' => $name, 'species' => 'abeilles'])['id']; }
-    $vals = [$pet, $date, sp_iso($date), $child ?: null, $name, suivi_txt($d['note'] ?? '', 2000)];
+    $vals = [$pet, $date, sp_iso($date), $child ?: null, $name, suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = sp_row($pdo, 'hive_swarms', $id); if (!$before) { throw new RuntimeException('Essaim introuvable.'); }
         $pdo->prepare('UPDATE hive_swarms SET pet_id=?, s_date=?, s_iso=?, child_id=?, child_name=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -367,7 +367,7 @@ function sp_move_save(PDO $pdo, array $d): array
     $s = $pdo->prepare($group ? "SELECT * FROM pasture_moves WHERE group_id=? AND end_iso='' AND end_date=''" : "SELECT * FROM pasture_moves WHERE pet_id=? AND end_iso='' AND end_date=''"); $s->execute([$group ?: $pet]);
     $closed = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $m) { $pdo->prepare('UPDATE pasture_moves SET end_date=?, end_iso=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$date, $iso, (int) $m['id']]); $closed[] = (int) $m['id']; }
-    $pdo->prepare('INSERT INTO pasture_moves(site_id, group_id, pet_id, start_date, start_iso, note) VALUES(?,?,?,?,?,?)')->execute([$site, $group, $pet ?: null, $date, $iso, suivi_txt($d['note'] ?? '', 600)]);
+    $pdo->prepare('INSERT INTO pasture_moves(site_id, group_id, pet_id, start_date, start_iso, note) VALUES(?,?,?,?,?,?)')->execute([$site, $group, $pet ?: null, $date, $iso, suivi_txt($d['note'] ?? '', 100000)]);
     $id = (int) $pdo->lastInsertId();
     log_change($pdo, 'pasture_move', $id, 'create', 'Changement de parcelle (' . $date . ')');
     return ['id' => $id, 'closed' => $closed];
@@ -393,7 +393,7 @@ function sp_trans_save(PDO $pdo, array $d): array
         $steps[] = ['name' => $n, 'time' => suivi_time($st['time'] ?? ''), 'place_id' => suivi_place_ok($pdo, $st['place_id'] ?? 0)];
     }
     $heads = $d['heads'] ?? null; $heads = $heads === null || $heads === '' ? null : max(0, min(1000000, (int) $heads));
-    $vals = [suivi_txt($d['name'] ?? '', 160), sp_group_ok($pdo, safe_int($d['group_id'] ?? 0)), sp_site_ok($pdo, safe_int($d['site_id'] ?? 0)), $up, sp_iso($up), $down, $down !== '' ? sp_iso($down) : '', $heads, json_encode($steps, JSON_UNESCAPED_UNICODE), !empty($d['same_back']) ? 1 : 0, suivi_txt($d['note'] ?? '', 2000)];
+    $vals = [suivi_txt($d['name'] ?? '', 160), sp_group_ok($pdo, safe_int($d['group_id'] ?? 0)), sp_site_ok($pdo, safe_int($d['site_id'] ?? 0)), $up, sp_iso($up), $down, $down !== '' ? sp_iso($down) : '', $heads, json_encode($steps, JSON_UNESCAPED_UNICODE), !empty($d['same_back']) ? 1 : 0, suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = sp_row($pdo, 'transhumances', $id); if (!$before) { throw new RuntimeException('Estive introuvable.'); }
         $pdo->prepare('UPDATE transhumances SET name=?, group_id=?, site_id=?, up_date=?, up_iso=?, down_date=?, down_iso=?, heads=?, steps_json=?, same_back=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -410,7 +410,7 @@ function sp_remind_set(PDO $pdo, array $d): array
 {
     $key = suivi_txt($d['key'] ?? '', 80); if (!preg_match('/^[a-z]+:[0-9a-z:_-]{1,70}$/', $key)) { throw new RuntimeException('Rappel inconnu.'); }
     $due = suivi_txt($d['due'] ?? '', 10); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $due)) { throw new RuntimeException('Donne la date du rappel.'); }
-    $title = suivi_txt($d['title'] ?? '', 300) ?: 'Rappel'; $notes = suivi_txt($d['notes'] ?? '', 2000);
+    $title = suivi_txt($d['title'] ?? '', 300) ?: 'Rappel'; $notes = suivi_txt($d['notes'] ?? '', 100000);
     $s = $pdo->prepare('SELECT reminder_id FROM suivi_plus_reminders WHERE rkey=?'); $s->execute([$key]); $rid = (int) $s->fetchColumn();
     $exists = $rid ? (int) $pdo->query('SELECT count(*) FROM standalone_reminders WHERE id=' . $rid)->fetchColumn() : 0;
     if ($exists) { $pdo->prepare("UPDATE standalone_reminders SET title=?, notes=?, reminder_due_at=?, reminder_done=0, reminder_done_at='', updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$title, $notes, $due, $rid]); }

@@ -185,8 +185,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TM
         /* ═════════ 2. l'écran ═════════ */
         await t('fiche d’un village : la ligne sous le titre (« 🗣️ … · 🏷️ les … · 🪨 … ») et la partie « 🪨 Le sol et le relief » sourcée', async () => {
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.listType = 'villages'; A.state.hVillage = i; A.setModule('listes'); }, withNoms);
-            await p.waitForSelector('.h-village .tm-head', {timeout: 20000});
-            const head = await p.textContent('.h-village .tm-head');
+            await p.waitForSelector('.h-village .tmo-head', {timeout: 20000});
+            const head = await p.textContent('.h-village .tmo-head');
             assert.ok(head.includes(Object.values(NOMS.c[withNoms].n)[0]), head); assert.match(head, /🏷️ les /); assert.match(head, /⛰️ \d+ m/);
             await p.waitForSelector('[data-tm-host] [data-tm-part="sol"]', {timeout: 20000});
             const sol = await p.textContent('[data-tm-part="sol"]');
@@ -251,7 +251,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TM
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.listType = 'villages'; A.state.hVillage = i; A.setModule('listes'); }, withNoms);
             await p.waitForSelector('.h-village [data-tm-host]', {timeout: 20000}); await sleep(800);
             assert.strictEqual(await p.$('[data-tm-part="sol"]'), null);
-            assert.ok(!/⛰️/.test(await p.textContent('.h-village .tm-head').catch(() => '')));
+            assert.ok(!/⛰️/.test(await p.textContent('.h-village .tmo-head').catch(() => '')));
             await p.evaluate(() => localStorage.removeItem('genealogie-terre-mots'));
         });
         await t('pas d’erreur JavaScript', async () => { assert.deepStrictEqual(errs, []); });

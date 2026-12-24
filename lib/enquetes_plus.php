@@ -199,8 +199,8 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
     $out['title'] = enqp_str($c['title'] ?? '', 80);
     $out['icon'] = enqp_str($c['icon'] ?? '', 8);
     if (isset($c['color']) && preg_match('~^#[0-9a-fA-F]{6}$~', (string) $c['color'])) { $out['color'] = (string) $c['color']; } else { unset($out['color']); }
-    if (isset($c['text'])) { $out['text'] = enqp_str($c['text'], 60000); }
-    if (isset($c['items'])) { $out['items'] = array_values(array_filter(array_slice(is_array($c['items']) ? $c['items'] : [], 0, 500), 'is_array')); }
+    if (isset($c['text'])) { $out['text'] = enqp_str($c['text'], 500000); }
+    if (isset($c['items'])) { $out['items'] = array_values(array_filter(array_slice(is_array($c['items']) ? $c['items'] : [], 0, 5000), 'is_array')); }
     if (array_key_exists('fold', $c)) { $out['fold'] = !empty($c['fold']); } // ⇄ dans l'enquête : le bloc d'avant montré dedans (heritage-enquete-perso.js, FOLD)
     if ($kind === 'ba') { $out['mode'] = in_array($c['mode'] ?? '', ['side', 'curtain'], true) ? $c['mode'] : 'curtain'; } // ↔ avant / après : rideau, ou côte à côte (l'ancien « Comparer deux images »)
     switch ($kind) {
@@ -208,7 +208,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
             $cols = array_values(array_filter(array_map('enqp_col_clean', array_slice(is_array($c['cols'] ?? null) ? $c['cols'] : [], 0, 30))));
             $by = []; foreach ($cols as $col) { $by[$col['id']] = $col; }
             $rows = [];
-            foreach (array_slice(is_array($c['rows'] ?? null) ? $c['rows'] : [], 0, 500) as $r) {
+            foreach (array_slice(is_array($c['rows'] ?? null) ? $c['rows'] : [], 0, 5000) as $r) { // un long tableau n’est jamais coupé en silence
                 if (!is_array($r)) { continue; }
                 $v = []; foreach ($by as $cid => $col) { if (array_key_exists($cid, is_array($r['v'] ?? null) ? $r['v'] : [])) { $v[$cid] = enqp_cell_clean($col, $r['v'][$cid]); } }
                 $rows[] = ['id' => enqp_sid($r['id'] ?? '', 'r'), 'v' => (object) $v];
@@ -225,7 +225,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
         }
         case 'timeline': {
             $out['events'] = [];
-            foreach (array_slice(is_array($c['events'] ?? null) ? $c['events'] : [], 0, 500) as $e) {
+            foreach (array_slice(is_array($c['events'] ?? null) ? $c['events'] : [], 0, 5000) as $e) {
                 if (!is_array($e)) { continue; }
                 $out['events'][] = ['id' => enqp_sid($e['id'] ?? '', 'e'), 'd' => trim(enqp_str($e['d'] ?? '', 80)), 'k' => is_numeric($e['k'] ?? null) ? (int) $e['k'] : null, 't' => enqp_str($e['t'] ?? '', 1000)];
             }
@@ -330,7 +330,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
         case 'chrono': {
             $run = trim(enqp_str($c['run'] ?? '', 40)); $out['run'] = $run !== '' && strtotime($run) ? $run : '';
             $out['ents'] = [];
-            foreach (array_slice(is_array($c['ents'] ?? null) ? $c['ents'] : [], 0, 500) as $x) { if (is_array($x) && (int) ($x['min'] ?? 0) > 0) { $out['ents'][] = ['id' => enqp_sid($x['id'] ?? '', 't'), 'd' => enqp_ymd($x['d'] ?? ''), 'min' => min(1440, (int) $x['min']), 'note' => enqp_str($x['note'] ?? '', 200)]; } }
+            foreach (array_slice(is_array($c['ents'] ?? null) ? $c['ents'] : [], 0, 5000) as $x) { if (is_array($x) && (int) ($x['min'] ?? 0) > 0) { $out['ents'][] = ['id' => enqp_sid($x['id'] ?? '', 't'), 'd' => enqp_ymd($x['d'] ?? ''), 'min' => min(1440, (int) $x['min']), 'note' => enqp_str($x['note'] ?? '', 200)]; } }
             break;
         }
         case 'ptree': {

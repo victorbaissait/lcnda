@@ -93,7 +93,8 @@ const MORTAGNE = [48.5206, 0.5469], CHAMONIX = [45.9237, 6.8694];
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-tq-'));
     fs.mkdirSync(path.join(tmp, 'media'));
     const phpPath = findPhp([devBundledPhp()]) || 'php';
-    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
+    const rien = path.join(tmp, 'hors-ligne'); fs.mkdirSync(rien); // 🪦 les cimetières autour des lieux d'une fiche viennent d'Internet : ici « hors ligne », jamais le réseau
+    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_CPLUS_DIR: rien};
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;

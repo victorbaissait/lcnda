@@ -387,8 +387,9 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
                     await p.waitForFunction(() => /Notice de déportation/.test(document.body.textContent));
                     assert.equal(count(`SELECT count(*) n FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=3 AND t.label='Déportation'`), 1);
                     await shot(p, `so2-import-fait-${name}.png`);
-                    await p.locator('button', {hasText: '↶ Annuler'}).last().click();
-                    for (let i = 0; i < 40 && count(`SELECT count(*) n FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=3 AND t.label='Déportation'`); i++) await p.waitForTimeout(150);
+                    // (le « ↶ Annuler » de cet import, pas celui d'un autre message arrivé après)
+                    await p.locator('.toast', {hasText: 'à vérifier sur le document'}).last().locator('button', {hasText: '↶ Annuler'}).click();
+                    for (let i = 0; i < 130 && count(`SELECT count(*) n FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=3 AND t.label='Déportation'`); i++) await p.waitForTimeout(150);
                     assert.equal(count(`SELECT count(*) n FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=3 AND t.label='Déportation'`), 0, '↶ Annuler a tout retiré');
                 });
                 await t(`${name} : monographie du lieu (📜 notices, 🏰 Mérimée) et fiche d’objet (🏺 Palissy)`, async () => {

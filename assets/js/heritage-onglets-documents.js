@@ -246,6 +246,7 @@
         // R11 : Ouvrir · Modifier · 📁 Ranger · 🏷 Étiquette · ⤓ Exporter · — · 🗑 Supprimer (le même ordre que le « ⋯ » de la fiche)
         const items = [{icon: '↗', label: 'Ouvrir', run: () => select(id)}];
         if (!kiosk()) items.push({icon: '✎', label: 'Modifier', run: async () => { await select(id); document.querySelector('#workspace [data-ong-edit]')?.click(); }});
+        if (!kiosk() && ext.documentPortes?.lisible(d.filename)) items.push({icon: '📄', label: T('Lire ce document'), run: () => ext.documentPortes.lire({media: Number(id)})}); // app-document-lu-portes.js
         if (!kiosk() && SF()?.openRange) items.push({icon: '📁', label: T('Ranger'), run: () => SF().openRange('document', String(id), d.title)});
         if (ext.enquetePhoto && (!kiosk() || ext.enquetePhoto.loadCounts)) items.push({icon: '🔎', label: T('Enquêter sur cette photo…'), run: () => ext.enquetePhoto.forMedia([id], {title: d.title})});
         const la = !kiosk() && ext.selectionBar?.labelAction ? ext.selectionBar.labelAction('media', {after: reloadAll}) : null;

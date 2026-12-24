@@ -122,7 +122,8 @@ const finish = () => { console.log(`\n${count} réussi(s), ${failed} échec(s)`)
             const toasts = () => page.evaluate(() => [...document.querySelectorAll('.toast, .h7-toast, [class*="toast"]')].map(x => x.textContent).join(' | '));
 
             await t('1. une seule fenêtre : une image media/ absente ne montre aucun message de généalogie', async () => {
-                const n = await page.evaluate(async () => { let calls = 0; const of = window.fetch; window.fetch = function (u, i) { if (String(u?.url || u).includes('kiosk_state')) calls++; return of.call(this, u, i); }; const img = new Image(); img.src = 'media/nexiste-pas.jpg'; document.body.appendChild(img); await new Promise(r => setTimeout(r, 900)); window.fetch = of; img.remove(); return calls; });
+                // (une vérification au plus toutes les 30 s : l'accueil a pu en faire une à l'instant pour une image à lui ; on avance l'heure de 31 s)
+                const n = await page.evaluate(async () => { let calls = 0; const heure = Date.now; Date.now = () => heure.call(Date) + 31000; const of = window.fetch; window.fetch = function (u, i) { if (String(u?.url || u).includes('kiosk_state')) calls++; return of.call(this, u, i); }; const img = new Image(); img.src = 'media/nexiste-pas.jpg'; document.body.appendChild(img); await new Promise(r => setTimeout(r, 900)); window.fetch = of; Date.now = heure; img.remove(); return calls; });
                 assert.equal(n, 1, 'un petit appel de vérification'); assert.doesNotMatch(await toasts(), /autre généalogie/);
             });
             await t('1. fenêtre restée sur une autre généalogie : image media/ en 404 → « recharge la page » avec « ↻ Recharger »', async () => {

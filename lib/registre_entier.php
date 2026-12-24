@@ -344,13 +344,14 @@ function rgt_params(int $rid, float $n, array $x, int $annee, float $zmax = 130.
 function rgt_set_photos(PDO $pdo, array $d): array
 {
     $r = rgt_row($pdo, safe_int($d['id'] ?? 0)); if ($r['etat'] !== 'envoi') { throw new LcndaBadInput('Ce registre est déjà fabriqué.'); }
-    $m = $pdo->prepare("SELECT 1 FROM media WHERE id=? AND media_type='image'"); $n = 0;
+    $m = $pdo->prepare("SELECT created_at FROM media WHERE id=? AND media_type='image'"); $n = 0;
     $u = $pdo->prepare('UPDATE rgt_photos SET media_id=?, nouveau=?, w=CASE WHEN ?>0 THEN ? ELSE w END, h=CASE WHEN ?>0 THEN ? ELSE h END WHERE registre_id=? AND k=?');
     foreach (array_slice(is_array($d['items'] ?? null) ? $d['items'] : [], 0, 500) as $x) {
         if (!is_array($x)) { continue; }
-        $mid = safe_int($x['media_id'] ?? 0); $m->execute([$mid]); $ok = $m->fetchColumn(); $m->closeCursor(); if (!$ok) { continue; }
+        $mid = safe_int($x['media_id'] ?? 0); $m->execute([$mid]); $le = $m->fetchColumn(); $m->closeCursor(); if ($le === false) { continue; }
+        $neuf = !empty($x['nouveau']) && (string) $le >= (string) $r['created_at']; // une photo d'avant ce registre n'est jamais « ajoutée par l'envoi » : « Tout défaire » n'y touche pas
         $w = max(0, min(100000, safe_int($x['w'] ?? 0))); $h = max(0, min(100000, safe_int($x['h'] ?? 0)));
-        $u->execute([$mid, empty($x['nouveau']) ? 0 : 1, $w, $w, $h, $h, (int) $r['id'], rgt_key($x['k'] ?? '')]); $n += $u->rowCount();
+        $u->execute([$mid, $neuf ? 1 : 0, $w, $w, $h, $h, (int) $r['id'], rgt_key($x['k'] ?? '')]); $n += $u->rowCount();
     }
     return ['set' => $n] + rgt_etat_envoi($pdo, (int) $r['id']);
 }
@@ -364,8 +365,8 @@ function rgt_etat_envoi(PDO $pdo, int $id): array
 function rgt_set_table(PDO $pdo, array $d): array
 {
     $r = rgt_row($pdo, safe_int($d['id'] ?? 0)); $mid = safe_int($d['media_id'] ?? 0);
-    $s = $pdo->prepare('SELECT 1 FROM media WHERE id=?'); $s->execute([$mid]); $ok = $s->fetchColumn(); $s->closeCursor(); if (!$ok) { throw new LcndaBadInput('Le tableau n’a pas été gardé : recommence.'); }
-    $pdo->prepare('UPDATE rgt_registres SET table_media_id=?, table_nouveau=? WHERE id=?')->execute([$mid, empty($d['nouveau']) ? 0 : 1, (int) $r['id']]);
+    $s = $pdo->prepare('SELECT created_at FROM media WHERE id=?'); $s->execute([$mid]); $le = $s->fetchColumn(); $s->closeCursor(); if ($le === false) { throw new LcndaBadInput('Le tableau n’a pas été gardé : recommence.'); }
+    $pdo->prepare('UPDATE rgt_registres SET table_media_id=?, table_nouveau=? WHERE id=?')->execute([$mid, !empty($d['nouveau']) && (string) $le >= (string) $r['created_at'] ? 1 : 0, (int) $r['id']]);
     return ['ok' => true];
 }
 /** ce qu'il reste à envoyer (reprendre après une coupure) */
@@ -419,7 +420,7 @@ function rgt_build(PDO $pdo, array $d): array
     $r = rgt_row($pdo, safe_int($d['id'] ?? 0)); $id = (int) $r['id'];
     if ($r['etat'] !== 'envoi') { throw new LcndaBadInput('Ce registre est déjà fabriqué.'); }
     $plan = rgt_arr($r['plan_json']); $e = rgt_etat_envoi($pdo, $id);
-    if ($e['envoyees'] < $e['photos'] && empty($d['sans'])) { throw new LcndaBadInput(i18n_t('Il manque encore {n} photos : reprends l’envoi.', ['n' => (string) ($e['photos'] - $e['envoyees'])])); }
+    if ($e['envoyees'] < $e['photos'] && empty($d['sans'])) { throw new LcndaBadInput(i18n_t('Des photos manquent encore ({n}) : reprends l’envoi.', ['n' => (string) ($e['photos'] - $e['envoyees'])])); }
     if ($e['lignes'] < (int) ($plan['n'] ?? 0)) { throw new LcndaBadInput('Le tableau n’est pas arrivé en entier : reprends l’envoi.'); }
     if (!$e['envoyees']) { throw new LcndaBadInput('Il me faut au moins une photo.'); }
     $s = $pdo->prepare('SELECT k, media_id, w, h, nom FROM rgt_photos WHERE registre_id=? AND media_id IS NOT NULL ORDER BY ordre, k'); $s->execute([$id]);
@@ -474,12 +475,12 @@ function rgt_insert_person(PDO $pdo): PDOStatement
 {
     return $pdo->prepare('INSERT INTO archive_digest_people(archive_digest_id, id, first_name, last_name, age_text, birth_place, occupation, extra_info, notes, page_number, household_key, address) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)');
 }
-/** « Relevé de X, « titre », 1987 » : qui a fait le relevé */
+/** « Source des noms : « titre », relevé fait par X, 1987 » (dans la langue de l'app) */
 function rgt_source_text(array $q): string
 {
-    $who = (string) ($q['nom'] ?? ''); $by = match ($q['q'] ?? '') { 'ia' => 'relevé fait par une IA' . ($who !== '' ? ' (' . $who . ')' : ''), 'moi' => 'relevé fait par moi', '' => $who, default => $who !== '' ? 'relevé de ' . $who : '' };
+    $who = (string) ($q['nom'] ?? ''); $by = match ($q['q'] ?? '') { 'ia' => $who !== '' ? i18n_t('relevé fait par une IA ({nom})', ['nom' => $who]) : i18n_t('relevé fait par une IA'), 'moi' => i18n_t('relevé fait par moi'), '' => $who, default => $who !== '' ? i18n_t('relevé fait par {nom}', ['nom' => $who]) : '' };
     $l = array_values(array_filter([(string) ($q['titre'] ?? '') !== '' ? '« ' . $q['titre'] . ' »' : '', $by, (string) ($q['an'] ?? '')], static fn($x) => $x !== ''));
-    return $l ? 'Source des noms : ' . implode(', ', $l) : '';
+    return $l ? i18n_t('Source des noms : {x}', ['x' => implode(', ', $l)]) : '';
 }
 /** 📑 un chapitre du sommaire par chapitre du relevé ; $num : rang de la page → son numéro en base */
 function rgt_faire_chapitres(PDO $pdo, int $rid, array $list, array $num): array
@@ -884,18 +885,21 @@ function rgt_page(PDO $pdo, int $page): array
     $ks = []; foreach (rgt_places($pdo, $r) as $k => $p) { if ($p[2] === $page) { $ks[(string) $k] = $p[0]; } }
     if (!$ks) { return ['registre' => $id, 'noms' => []]; }
     $w = implode(' OR ', array_fill(0, count($ks), "l.ks LIKE ? ESCAPE '\\'"));
-    $s = $pdo->prepare('SELECT l.*, a.person_id, p.first_name AS pf, p.last_name AS pl FROM rgt_lignes l LEFT JOIN archive_digest_people a ON a.id=l.digest_person_id LEFT JOIN persons p ON p.id=a.person_id WHERE l.registre_id=? AND ' . rgt_visible() . " AND ($w) ORDER BY l.n, l.id LIMIT 1000");
-    $s->execute([$id, ...array_map(static fn($k) => '%,' . addcslashes((string) $k, '%_\\') . ',%', array_keys($ks))]); $out = [];
-    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $x) { $z = []; foreach (rgt_zones_de($x) as $k => $q) { if (isset($ks[$k])) { $z[$ks[$k]] = $q; } } $out[] = rgt_ligne_out($x) + ['zones' => (object) $z, 'person_id' => (int) $x['person_id'], 'fiche' => $x['person_id'] ? trim($x['pf'] . ' ' . $x['pl']) : '']; }
-    return ['registre' => $id, 'noms' => $out, 'source' => rgt_source_text(rgt_arr($r['qui_json']))];
+    return ['registre' => $id, 'noms' => rgt_noms($pdo, $id, $w, array_map(static fn($k) => '%,' . addcslashes((string) $k, '%_\\') . ',%', array_keys($ks)), $ks), 'source' => rgt_source_text(rgt_arr($r['qui_json']))];
 }
-/** pour la table d'un dépouillement : personne relevée → [ligne, sûreté, état] */
-function rgt_digest(PDO $pdo, int $did): array
+/** des noms prêts à montrer, avec leur zone sur chaque photo demandée ($ks : photo → media) */
+function rgt_noms(PDO $pdo, int $id, string $where, array $params, array $ks): array
 {
-    $id = $did > 0 ? rgt_de($pdo, 0, $did) : 0; if (!$id) { return ['registre' => 0]; } $r = rgt_row($pdo, $id); if (rgt_cache($pdo, $r)) { return ['registre' => 0]; }
-    $s = $pdo->prepare('SELECT l.digest_person_id, l.id, l.sure, l.etat FROM rgt_lignes l WHERE l.registre_id=? AND l.digest_person_id IS NOT NULL AND ' . rgt_visible()); $s->execute([$id]); $out = [];
-    foreach ($s->fetchAll(PDO::FETCH_NUM) as $x) { $out[(int) $x[0]] = [(int) $x[1], (string) $x[2], (string) $x[3]]; }
-    return ['registre' => $id, 'recueil_id' => (int) $r['recueil_id'], 'titre' => (string) $r['titre'], 'noms' => (object) $out];
+    $s = $pdo->prepare('SELECT l.*, a.person_id, p.first_name AS pf, p.last_name AS pl FROM rgt_lignes l LEFT JOIN archive_digest_people a ON a.id=l.digest_person_id LEFT JOIN persons p ON p.id=a.person_id WHERE l.registre_id=? AND ' . rgt_visible() . " AND ($where) ORDER BY l.n, l.id LIMIT 1000"); $s->execute([$id, ...$params]); $out = [];
+    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $x) { $z = []; foreach (rgt_zones_de($x) as $k => $q) { if (isset($ks[$k])) { $z[$ks[$k]] = $q; } } $out[] = rgt_ligne_out($x) + ['pid' => (int) $x['digest_person_id'], 'zones' => (object) $z, 'person_id' => (int) $x['person_id'], 'fiche' => $x['person_id'] ? trim($x['pf'] . ' ' . $x['pl']) : '']; }
+    return $out;
+}
+/** les noms d'une page d'un dépouillement (les mêmes, et la personne relevée de chacun) */
+function rgt_digest(PDO $pdo, int $did, string $page): array
+{
+    $id = $did > 0 ? rgt_de($pdo, 0, $did) : 0; if (!$id) { return ['registre' => 0, 'noms' => []]; } $r = rgt_row($pdo, $id); if (rgt_cache($pdo, $r)) { return ['registre' => 0, 'noms' => []]; }
+    $ks = array_map(static fn($p) => $p[0], rgt_places($pdo, $r));
+    return ['registre' => $id, 'recueil_id' => (int) $r['recueil_id'], 'noms' => $page === '' ? [] : rgt_noms($pdo, $id, "a.archive_digest_id=? AND trim(COALESCE(a.page_number,''))=?", [$did, mb_substr($page, 0, 40)], $ks), 'source' => rgt_source_text(rgt_arr($r['qui_json']))];
 }
 /** où ouvrir un nom : son recueil, sa page, sa photo, sa zone */
 function rgt_ou(PDO $pdo, int $line): array
@@ -913,14 +917,38 @@ function rgt_search(PDO $pdo, string $q, int $max = 12): array
     $w = array_slice(array_values(array_filter(explode(' ', rgt_fold(mb_substr($q, 0, 120))), static fn($x) => $x !== '')), 0, 6); if (mb_strlen(implode('', $w)) < 2) { return ['noms' => []]; }
     $one = (int) $pdo->query("SELECT COUNT(*) FROM rgt_registres WHERE etat='pret'")->fetchColumn(); if (!$one) { return ['aucun' => true, 'noms' => []]; }
     $s = $pdo->prepare("SELECT l.*, r.titre, c.title FROM rgt_lignes l JOIN rgt_registres r ON r.id=l.registre_id AND r.etat='pret' LEFT JOIN recueils c ON c.id=r.recueil_id WHERE " . rgt_visible() . str_repeat(" AND l.cherche LIKE ? ESCAPE '\\'", count($w)) . ' ORDER BY (l.cherche LIKE ? ESCAPE \'\\\') DESC, l.registre_id, l.n LIMIT ' . max(1, min(60, $max)));
-    $s->execute([...array_map(static fn($x) => '%' . addcslashes($x, '%_\\') . '%', $w), addcslashes($w[0], '%_\\') . '%']); $out = []; $regs = []; $pl = []; $lab = [];
-    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $x) {
-        $g = (int) $x['registre_id']; if (!isset($regs[$g])) { $regs[$g] = rgt_row($pdo, $g); $pl[$g] = rgt_cache($pdo, $regs[$g]) ? null : rgt_places($pdo, $regs[$g]); $lab[$g] = array_column(rcdp_recueil_pages($pdo, (int) $regs[$g]['recueil_id']), null, 'id'); }
-        if ($pl[$g] === null) { continue; }
-        $p = 0; foreach (explode(',', trim((string) $x['ks'], ',')) as $k) { $p = $pl[$g][$k][2] ?? 0; if ($p) { break; } } $pg = $lab[$g][$p] ?? null;
-        $out[] = rgt_ligne_out($x) + ['registre' => $g, 'titre' => (string) ($x['title'] ?: $x['titre']), 'recueil_id' => (int) $regs[$g]['recueil_id'], 'page_id' => $p, 'page' => $pg ? (string) $pg['label'] : '', 'num' => $pg ? (int) $pg['num'] : 0];
-    }
+    $s->execute([...array_map(static fn($x) => '%' . addcslashes($x, '%_\\') . '%', $w), addcslashes($w[0], '%_\\') . '%']); $out = []; $memo = [];
+    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $x) { $l = rgt_lieu($pdo, $x, $memo); if ($l) { $out[] = rgt_ligne_out($x) + ['registre' => (int) $x['registre_id'], 'titre' => (string) ($x['title'] ?: $x['titre'])] + $l; } }
     return ['noms' => $out];
+}
+/** la page du recueil où est une ligne ($memo : chaque registre n'est lu qu'une fois) ; null : pas communicable en consultation */
+function rgt_lieu(PDO $pdo, array $x, array &$memo): ?array
+{
+    $g = (int) $x['registre_id'];
+    if (!array_key_exists($g, $memo)) { $r = rgt_row($pdo, $g); $memo[$g] = rgt_cache($pdo, $r) ? null : [rgt_places($pdo, $r), array_column(rcdp_recueil_pages($pdo, (int) $r['recueil_id']), null, 'id'), (int) $r['recueil_id']]; }
+    if ($memo[$g] === null) { return null; } [$places, $pages, $rid] = $memo[$g];
+    $p = 0; foreach (explode(',', trim((string) $x['ks'], ',')) as $k) { $p = $places[$k][2] ?? 0; if ($p) { break; } } $pg = $pages[$p] ?? null;
+    return ['recueil_id' => $rid, 'page_id' => $p, 'page' => $pg ? (string) $pg['label'] : '', 'num' => $pg ? (int) $pg['num'] : 0];
+}
+/** 🔎 « Tout chercher » : la sorte « Registres » (lib/tout_chercher.php : tc_kinds, tc_items) */
+function rgt_tc_kind(PDO $pdo): array
+{
+    $c = static fn(string $x) => "COALESCE(a.$x,'')"; $non = [];
+    if (rcdp_kiosk()) { foreach ($pdo->query('SELECT * FROM rgt_registres')->fetchAll(PDO::FETCH_ASSOC) as $r) { if (rgt_cache($pdo, $r)) { $non[] = (int) $r['id']; } } }
+    return ['part' => 'sources', 'label' => 'Registres', 'from' => "rgt_lignes l JOIN rgt_registres r ON r.id=l.registre_id AND r.etat='pret' JOIN archive_digest_people a ON a.id=l.digest_person_id", 'id' => 'l.id',
+        'self' => [$c('first_name') . "||' '||" . $c('last_name'), $c('occupation') . "||' '||" . $c('birth_place') . "||' '||" . $c('extra_info') . "||' '||" . $c('notes')], 'via' => [], 'base' => 'l.hors=0',
+        'select' => 'l.id, l.registre_id, l.ks, l.sure, l.etat, a.first_name, a.last_name, a.occupation, a.birth_place, a.extra_info, a.notes, r.titre, r.annee, (SELECT c.title FROM recueils c WHERE c.id=r.recueil_id) AS title', 'order' => 'a.last_name COLLATE NOCASE, a.first_name COLLATE NOCASE, l.id',
+        'f' => ['who' => 'a.person_id IN (SELECT id FROM temp.tc_who)', 'when_event' => 'r.annee BETWEEN :y1 AND :y2', 'when_added' => 'r.created_at', 'when_modified' => 'l.updated_at', 'kiosk' => rgt_visible() . ($non ? ' AND l.registre_id NOT IN (' . implode(',', $non) . ')' : '')]];
+}
+function rgt_tc_items(PDO $pdo, array $rows, array $rx): array
+{
+    $out = []; $memo = [];
+    foreach ($rows as $x) {
+        $l = rgt_lieu($pdo, $x, $memo); if (!$l) { continue; } $name = trim(trim((string) $x['first_name']) . ' ' . mb_strtoupper(trim((string) $x['last_name']))); $sub = trim((string) $x['occupation']); $text = trim(implode(' · ', array_filter(array_map(static fn($k) => trim((string) $x[$k]), ['occupation', 'birth_place', 'extra_info', 'notes']))));
+        $pg = $l['page'] !== '' ? $l['page'] : ($l['num'] ? tc_t('Page {n}', ['n' => $l['num']]) : '');
+        $out[] = ['k' => 'regline', 'id' => (int) $x['id'], 't' => $name !== '' ? $name : tc_t('Nom non lu'), 's' => implode(' · ', array_filter([trim((string) ($x['title'] ?: $x['titre'])), $pg])), 'x' => tc_excerpt($text, $rx), 'l' => tc_t('registre') . ($x['etat'] === 'doute' || ($x['etat'] === '' && $x['sure'] !== 'sure') ? ' · ' . tc_t('lecture douteuse') : ''), 'y' => (int) $x['annee'] ?: null, 'm' => $sub, 'r' => tc_hits($name, $rx) * 3 + tc_hits($text, $rx)];
+    }
+    return $out;
 }
 
 /* ═════════ les demandes de l'écran ═════════ */
@@ -936,7 +964,7 @@ function rgt_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): 
                 'rgt_tailles' => rgt_tailles($pdo, (string) ($_GET['ids'] ?? '')),
                 'rgt_maybe' => rgt_maybe($pdo, safe_int($_GET['ligne'] ?? 0)),
                 'rgt_page' => rgt_page($pdo, safe_int($_GET['page'] ?? 0)),
-                'rgt_digest' => rgt_digest($pdo, safe_int($_GET['id'] ?? 0)),
+                'rgt_digest' => rgt_digest($pdo, safe_int($_GET['id'] ?? 0), trim((string) ($_GET['page'] ?? ''))),
                 'rgt_ou' => rgt_ou($pdo, safe_int($_GET['ligne'] ?? 0)),
                 'rgt_search' => rgt_search($pdo, (string) ($_GET['q'] ?? ''), safe_int($_GET['max'] ?? 12)),
                 default => throw new LcndaBadInput('Demande inconnue.'),
@@ -960,6 +988,7 @@ function rgt_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): 
             'rgt_maj_undo' => rgt_maj_undo($pdo, $payload),
             default => throw new LcndaBadInput('Demande inconnue.'),
         };
+        if (db_table_exists($pdo, 'tc_stamp')) { $pdo->exec('UPDATE tc_stamp SET n=n+1 WHERE k=1'); } // « Tout chercher » garde ses résultats tant que ce tampon ne bouge pas (lib/tout_chercher_index.php)
         $pdo->commit();
         json_response(['result' => $out]);
     } catch (Throwable $e) {

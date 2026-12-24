@@ -429,7 +429,7 @@ function sp3_pharma_save(PDO $pdo, array $d): array
     $name = sp3_txt($d['name'] ?? '', 200); if ($name === '') { throw new RuntimeException('Donne le nom du médicament.'); }
     $exp = sp3_iso($d['expiry'] ?? '');
     $pets = array_values(array_filter(sp3_ids($d['pet_ids'] ?? []), static fn($p) => suivi_pet_exists($pdo, $p)));
-    $vals = [$name, sp3_txt($d['qty'] ?? '', 80), $exp, json_encode($pets), sp3_txt($d['note'] ?? '', 2000)];
+    $vals = [$name, sp3_txt($d['qty'] ?? '', 80), $exp, json_encode($pets), sp3_txt($d['note'] ?? '', 100000)];
     $id = safe_int($d['id'] ?? 0);
     if ($id) { $s = $pdo->prepare('UPDATE sp3_pharmacy SET name=?, qty=?, expiry_iso=?, pet_ids=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted=0'); $s->execute([...$vals, $id]); if (!$s->rowCount()) { throw new RuntimeException('Médicament introuvable.'); } }
     else { $pdo->prepare('INSERT INTO sp3_pharmacy(name, qty, expiry_iso, pet_ids, note) VALUES(?,?,?,?,?)')->execute($vals); $id = (int) $pdo->lastInsertId(); }
@@ -444,7 +444,7 @@ function sp3_pro_save(PDO $pdo, array $d): array
 {
     $name = sp3_txt($d['name'] ?? '', 200); if ($name === '') { throw new RuntimeException('Donne le nom (ou celui du cabinet).'); }
     $role = in_array((string) ($d['role'] ?? ''), SP3_PRO_ROLES, true) ? (string) $d['role'] : 'other';
-    $vals = [$role, $name, sp3_txt($d['phone'] ?? '', 60), sp3_txt($d['email'] ?? '', 200), sp3_txt($d['address'] ?? '', 400), sp3_txt($d['note'] ?? '', 2000)];
+    $vals = [$role, $name, sp3_txt($d['phone'] ?? '', 60), sp3_txt($d['email'] ?? '', 200), sp3_txt($d['address'] ?? '', 400), sp3_txt($d['note'] ?? '', 100000)];
     $id = safe_int($d['id'] ?? 0);
     if ($id) { $s = $pdo->prepare('UPDATE sp3_pros SET role=?, name=?, phone=?, email=?, address=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted=0'); $s->execute([...$vals, $id]); if (!$s->rowCount()) { throw new RuntimeException('Professionnel introuvable.'); } }
     else { $pdo->prepare('INSERT INTO sp3_pros(role, name, phone, email, address, note) VALUES(?,?,?,?,?,?)')->execute($vals); $id = (int) $pdo->lastInsertId(); }
@@ -501,7 +501,7 @@ function sp3_chore_save(PDO $pdo, array $d): array
     $people = array_values(array_filter(array_map(static fn($p) => sp3_txt($p, 60), is_array($d['people'] ?? null) ? array_slice($d['people'], 0, 7) : [])));
     if (!$people) { throw new RuntimeException('Donne au moins un prénom.'); }
     $pets = array_values(array_filter(sp3_ids($d['pet_ids'] ?? []), static fn($p) => suivi_pet_exists($pdo, $p)));
-    $vals = [$task, json_encode($pets), $mode, json_encode($people, JSON_UNESCAPED_UNICODE), sp3_txt($d['note'] ?? '', 1000)];
+    $vals = [$task, json_encode($pets), $mode, json_encode($people, JSON_UNESCAPED_UNICODE), sp3_txt($d['note'] ?? '', 100000)];
     $id = safe_int($d['id'] ?? 0);
     if ($id) { $s = $pdo->prepare('UPDATE sp3_chores SET task=?, pet_ids=?, mode=?, people=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted=0'); $s->execute([...$vals, $id]); if (!$s->rowCount()) { throw new RuntimeException('Tâche introuvable.'); } }
     else { $pdo->prepare('INSERT INTO sp3_chores(task, pet_ids, mode, people, note) VALUES(?,?,?,?,?)')->execute($vals); $id = (int) $pdo->lastInsertId(); }

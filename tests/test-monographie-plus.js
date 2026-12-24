@@ -31,7 +31,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     fs.mkdirSync(path.join(tmp, 'elections')); fs.copyFileSync(path.join(tmp, 'fx', 'elections.sqlite'), path.join(tmp, 'elections', 'elections.sqlite'));
     const HIST = process.env.LCNDA_HIST_SQLITE || '/tmp/histoire-pack/histoire-locale.sqlite', hist = fs.existsSync(HIST);
     const phpPath = findPhp([devBundledPhp()]) || 'php';
-    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1'};
+    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_CPLUS_DIR: path.join(tmp, 'elections')}; // (🪦 cimetières : « hors ligne », jamais le réseau)
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;

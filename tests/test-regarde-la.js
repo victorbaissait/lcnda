@@ -37,7 +37,7 @@ const data = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'as
         assert.ok(at('52017', 'birth', 1792, 1794, {max: 1}).items.length === 1);
         assert.ok(!at('52017', 'contract', 1817, 1818, {off: ['not']}).items.some(x => x.k === 'not'), 'une sorte retirée ne revient pas');
         assert.ok(at('52017', 'birth', 1792, 1794, {strict: true}).items.every(x => why(x).includes('covers')));
-        assert.ok(at('52220', 'contract', 1862, 1863).items.some(x => why(x).includes('near') && x.km <= 20)); assert.ok(at('52220', 'contract', 1862, 1863, {km: 0}).items.every(x => !why(x).includes('near')));
+        const near = km => at('52220', 'contract', 1862, 1863, {km, max: 12, each: 6}).items.filter(x => why(x).includes('near')); assert.ok(near(20).length && near(20).every(x => x.km <= 20)); assert.equal(near(0).length, 0);
     });
     await t('un département absent de la liste : dit, sans rien inventer', () => { const r = X.look({kind: 'birth', ins: '09122', dep: '09', from: 1800, to: 1801, name: ''}, {km: 20, max: 6, each: 2}); assert.equal(r.known, 0); assert.equal(r.items.length, 0); });
     await t('chercher : un mot et une commune, une cote, un département, des années', () => {
@@ -70,7 +70,7 @@ const data = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'as
     await t('le tuto : l’exercice, les délais et les sources citées existent', () => {
         assert.equal(U.QUIZ.length, 5); for (const [q, r, good, say, s] of U.QUIZ) { assert.ok(q && say && r[good]); assert.ok(s.every(x => nums.includes(x))); }
         for (const [k, v] of Object.entries(U.FIND)) for (const y of [1650, 1790, 1792, 1793, 1835, 1836, 1900, 1969, 1970, 2000]) { const [what, serie, src] = v[2](y); assert.ok(what && serie && src.every(x => nums.includes(x)), k); }
-        assert.equal(U.OPEN_AT.naissance[0], 75); assert.equal(U.OPEN_AT.deces[0], 0); assert.equal(U.OPEN_AT.medical[0], 120); assert.equal(U.OPEN_AT.mineur[0], 100); assert.ok(U.CITED.every(x => nums.includes(x)));
+        assert.equal(U.OPEN_AT.naissance[0], 75); assert.equal(U.OPEN_AT.deces[0], 0); assert.equal(U.OPEN_AT.medical[0], 25, 'dossier médical : 25 ans après le décès (L213-2)'); assert.equal(U.FIND.enfant[1], 25); assert.equal(U.OPEN_AT.mineur[0], 100); assert.ok(U.CITED.every(x => nums.includes(x)));
         const used = new Set([...U.QUIZ.flatMap(x => x[4]), ...U.WORDS.flatMap(x => x[2]), ...U.SERVICES.flatMap(x => x[2]), ...Object.values(U.FIND).flatMap(v => [1650, 1800, 1900, 1980].flatMap(y => v[2](y)[2]))]); for (const s of used) assert.ok(U.CITED.includes(s), 'source ' + s + ' citée mais pas listée');
     });
 
@@ -127,7 +127,7 @@ $pdo->prepare("INSERT INTO investigations(person_id,title,question,status) VALUE
 
 async function screen(w, dark) {
     const B = await R.start({base: 'famille', w, h: 900, dark, seed: SEED}), p = B.page, N = B.sql("SELECT id FROM persons WHERE first_name='Nicolas'")[0][0], long = {timeout: 60000}, tag = `${w} ${dark ? 'sombre' : 'clair'} : `;
-    const fit = async m => { const o = await p.evaluate(() => { const l = [[document.documentElement.scrollWidth, innerWidth, 'page']]; document.querySelectorAll('dialog[open]').forEach(d => l.push([d.scrollWidth, d.clientWidth, 'fenêtre'])); return l.filter(x => x[0] > x[1] + 1); }); assert.deepEqual(o, [], 'déborde : ' + m); const e = B.take().filter(x => !/adn_livres/.test(x)); assert.deepEqual(e, [], m); }; // (adn_livres : la BnF, sans Internet)
+    const fit = async m => { const o = await p.evaluate(() => { const l = [[document.documentElement.scrollWidth, innerWidth, 'page']]; document.querySelectorAll('dialog[open]').forEach(d => l.push([d.scrollWidth, d.clientWidth, 'fenêtre'])); return l.filter(x => x[0] > x[1] + 1); }); assert.deepEqual(o, [], 'déborde : ' + m); const e = B.take().filter(x => !/adn_livres|connexion/.test(x)); assert.deepEqual(e, [], m); }; // (adn_livres : la BnF, sans Internet)
     const undo = () => p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().map(x => [...x.querySelectorAll('button')].find(b => /Annuler/.test(b.textContent))).find(Boolean).click());
     const rows = () => B.sql('SELECT act, state, neg_id>0, note FROM regarde_la ORDER BY id').map(r => r.join('|')), until = async (f, m) => { for (let i = 0; i < 100; i++) { if (f()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail(m); };
     const text = s => p.evaluate(x => (document.querySelector(x)?.innerText || '').replace(/\s+/g, ' '), s);

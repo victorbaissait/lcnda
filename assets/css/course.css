@@ -2,33 +2,33 @@
 
 /* ═════════ Équipe B : l'onglet 🎢 Mouvement (heritage-diagram-course-mouvement.js), préfixe cm- ═════════ */
 .cm { display: grid; gap: 14px; min-width: 0; }
-.cm-sec { min-width: 0; padding: 0 0 14px; border-bottom: 1px solid var(--line, #c8cdd3); display: grid; gap: 8px; }
-.cm-sec h4, .cm-advbody h5 { margin: 0; }
-.cm-sec .ui-hint { margin: 0; }
-.cm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; }
-.cm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
-.cm-row > span { flex: 1 1 130px; min-width: 0; }
-.cm-row input[type="number"] { width: 90px; }
-.cm-row input[type="range"], .cm-row select { flex: 1 1 130px; min-width: 0; max-width: 100%; }
-.cm-radios { display: grid; gap: 6px; }
-.cm-radio { display: flex; gap: 8px; align-items: flex-start; padding: 8px; min-height: 44px; border: 1px solid var(--line, #c8cdd3); cursor: pointer; }
-.cm-radio:has(input:checked) { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
-.cm-radio span { display: grid; gap: 2px; min-width: 0; }
-.cm-radio small { opacity: .8; overflow-wrap: anywhere; }
-.cm-pc { margin: 0; font-size: .92em; opacity: .85; }
-.cm-acts, .cm-formats { display: flex; flex-wrap: wrap; gap: 6px; }
-.cm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.cm-list:empty { display: none; }
-.cm-bub { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto; gap: 4px; align-items: center; }
-.cm-bub input { min-width: 0; width: 100%; }
-.cm-slow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.cm-slow input { width: 84px; }
-.cm-sug { border: 1px solid currentColor; padding: 8px; margin: 0; min-width: 0; display: grid; gap: 6px; }
-.cm-sug label { display: flex; gap: 6px; align-items: baseline; overflow-wrap: anywhere; }
-.cm-adv > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
-.cm-advbody { display: grid; gap: 10px; }
-.cm-placing [data-course-place] { cursor: move; touch-action: none; }
-.cm-placing [data-course-place]:hover, .cm-placing [data-course-place]:focus-visible { outline: 2px dashed currentColor; outline-offset: 3px; }
+.crm-sec { min-width: 0; padding: 0 0 14px; border-bottom: 1px solid var(--line, #c8cdd3); display: grid; gap: 8px; }
+.crm-sec h4, .crm-advbody h5 { margin: 0; }
+.crm-sec .ui-hint { margin: 0; }
+.crm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; }
+.crm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.crm-row > span { flex: 1 1 130px; min-width: 0; }
+.crm-row input[type="number"] { width: 90px; }
+.crm-row input[type="range"], .crm-row select { flex: 1 1 130px; min-width: 0; max-width: 100%; }
+.crm-radios { display: grid; gap: 6px; }
+.crm-radio { display: flex; gap: 8px; align-items: flex-start; padding: 8px; min-height: 44px; border: 1px solid var(--line, #c8cdd3); cursor: pointer; }
+.crm-radio:has(input:checked) { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.crm-radio span { display: grid; gap: 2px; min-width: 0; }
+.crm-radio small { opacity: .8; overflow-wrap: anywhere; }
+.crm-pc { margin: 0; font-size: .92em; opacity: .85; }
+.crm-acts, .crm-formats { display: flex; flex-wrap: wrap; gap: 6px; }
+.crm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.crm-list:empty { display: none; }
+.crm-bub { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto auto; gap: 4px; align-items: center; }
+.crm-bub input { min-width: 0; width: 100%; }
+.crm-slow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crm-slow input { width: 84px; }
+.crm-sug { border: 1px solid currentColor; padding: 8px; margin: 0; min-width: 0; display: grid; gap: 6px; }
+.crm-sug label { display: flex; gap: 6px; align-items: baseline; overflow-wrap: anywhere; }
+.crm-adv > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.crm-advbody { display: grid; gap: 10px; }
+.crm-placing [data-course-place] { cursor: move; touch-action: none; }
+.crm-placing [data-course-place]:hover, .crm-placing [data-course-place]:focus-visible { outline: 2px dashed currentColor; outline-offset: 3px; }
 
 .h-crs{display:grid;gap:10px;min-width:0}
 .h-crs>h4{margin:8px 0 0}

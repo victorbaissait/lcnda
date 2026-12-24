@@ -158,3 +158,8 @@ pre.trv-pre { margin: 6px 0; border: 2px solid var(--ink); background: var(--trv
     .trv-ev { grid-template-columns: 80px minmax(0, 1fr); }
     .trv-bar .trv-tab { flex: 1 1 auto; }
 }
+/* la petite conversation montrée en exemple */
+.trv-talk { display: grid; gap: 8px; margin: 4px 0 14px; font-size: 14px; }
+.trv-talk p { margin: 0; border: 2px solid var(--ink); padding: 7px 10px; max-width: 92%; justify-self: start; background: var(--trv-dim); overflow-wrap: anywhere; }
+.trv-talk p.is-me { justify-self: end; background: var(--blue-soft); }
+.trv-how { margin: 8px 0; }

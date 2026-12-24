@@ -210,7 +210,7 @@
     /** l'année d'un texte : « 1780 », « vers 1780 », « 12 mars 1780 », « an X » (an X = 1801-1802 : on garde 1802, comme les champs de date) */
     function yearOf(text) {
         const s = String(text || '').toLowerCase(); let m;
-        if ((m = s.match(/\ban\s+([ivx]+|\d{1,2})\b/))) { const an = F()?.fromRoman(m[1]) || 0; return an ? 1792 + an : 0; }
+        if ((m = s.match(/\ban\s+([ivx]+|\d{1,2})\b/))) { const an = F()?.fromRoman(m[1]) || 0; return an ? (an === 14 ? 1805 : 1792 + an) : 0; } // l’an XIV s’arrête le 31 décembre 1805
         const all = s.match(/\b\d{3,4}\b/g); return all ? Number(all.at(-1)) : 0;
     }
     const hintLine = (r, okText) => !r ? '' : r.ok ? `<span class="ui-hint is-ok">✓ Compris : <b>${esc(okText ?? r.label)}</b></span>` : `<span class="ui-hint is-warn">⚠️ ${esc(String(r.text || '').charAt(0).toUpperCase() + String(r.text || '').slice(1))}</span>`;

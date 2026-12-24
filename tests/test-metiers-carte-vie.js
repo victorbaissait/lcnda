@@ -201,7 +201,7 @@ echo "ok mc $p2\n";`;
                 await p.locator('.lv-step').nth(2).click(); await p.waitForTimeout(300);
                 assert.equal(await p.getAttribute('dialog.lv-dlg [data-c2-story]', 'data-c2-cur'), '2', 'étape cliquée');
                 await shot(p, 'carte-vie-1440', 'dialog.lv-dlg');
-                await p.locator('[data-lv-family]').check({ force: true }); await p.waitForFunction(n => document.querySelectorAll('.lv-step').length > n, n, { timeout: 20000 });
+                await p.locator('label:has([data-lv-family]) > i').click(); /* l’interrupteur qu’on voit : la case, dessous, ne fait qu’1 px */ assert.equal(await p.isChecked('[data-lv-family]'), true, 'l’interrupteur est allumé'); await p.waitForFunction(n => document.querySelectorAll('.lv-step').length > n, n, { timeout: 20000 });
                 assert.match(await p.locator('.lv-side').innerText(), /son fils|sa fille/);
             });
             await t('🎬 vidéo exportée (moteur des diagrammes) et rangée dans les médias', async () => {

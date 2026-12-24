@@ -40,7 +40,7 @@ const IAEL_MAX_TEXT = 30000;              // caractères envoyés au plus
 const IAEL_MAX_IMAGE_B64 = 10 * 1024 * 1024; // 10 Mo en base64 (limite d'Anthropic, la plus basse des trois)
 const IAEL_MAX_RESPONSE = 2 * 1024 * 1024;
 const IAEL_TIMEOUT = 180;
-const IAEL_OUT_MAX = ['lire' => 10000, 'traduire' => 4000, 'resumer' => 1200, 'traduire_page' => 12000]; // traduire_page : 🌍 une page de 🌐 Mon site web (lib/website_avance_b.php) // jetons écrits au plus (bornent aussi le prix)
+const IAEL_OUT_MAX = ['lire' => 10000, 'traduire' => 4000, 'resumer' => 1200, 'traduire_page' => 12000, 'chercher' => 16000]; // traduire_page : 🌍 une page de 🌐 Mon site web (lib/website_avance_b.php) // jetons écrits au plus (bornent aussi le prix)
 const IAEL_IMG_TOKENS_DEFAULT = 3000;     // jetons d'une image quand le tableau n'en dit rien (estimation prudente)
 
 /** les fournisseurs : hôte officiel, adresses de l'API, et les pages officielles (montrées avec ↗ dans l'app) */
@@ -459,6 +459,7 @@ function iael_prompt(string $task, array $d, string $text): string
         if (!function_exists('pfam_translate_prompt')) { require_once __DIR__ . '/plus_famille.php'; }
         return pfam_translate_prompt($text);
     }
+    if ($task === 'chercher') { return $text; } // 🔎 Des trouvailles (assets/js/heritage-trouvailles-c.js) : la question, ce que tu as gardé du résumé, et la consigne, montrés mot pour mot avant l’envoi
     if ($task === 'traduire_page') { // 🌍 une page écrite à la main de 🌐 Mon site web → une autre langue (heritage-site-web-avb.js)
         $l = I18N_FR_NAMES[(string) ($d['lang'] ?? '')] ?? 'anglais';
         return "Traduis en {$l} le contenu de cette page web HTML d'un site de famille.\n"

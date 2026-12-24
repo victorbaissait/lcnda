@@ -45,7 +45,7 @@
         ['prisonnier-de-guerre', 'Prisonnier de guerre', /\bprisonnier/], ['FCOM', 'Première communion', /\bcommunion/], ['CONF', 'Confirmation', /\bconfirmation\b/], ['ORDN', 'Ordination', /\bordination|\bordonne (?:pretre|diacre)/], ['LATR', 'Transaction foncière', /\bvente\b|\bachat\b|\bachete|\bvendu/]];
 
     /* ═════ Les réglages ═════ */
-    const DEF = Object.freeze({ou: 'fiche', co: 'src', cv: 'ext', mk: '🤖 à vérifier', mkc: '#ffe08a', mkv: true, mkw: true, df: 'ask', lg: 'français', pl: '',
+    const DEF = Object.freeze({ou: 'fiche', co: 'src', cv: 'ext', mk: '🤖 à vérifier', mkc: '#ffe08a', mkv: true, mkw: true, df: 'ask', lg: 'français', pl: '', cle: false,
         ty: Object.freeze({faits: 1, gens: 1, image: 1, rien: 1, piste: 1, doute: 1}), id: Object.freeze({sait: 1, deux: 1, liens: 1, journal: 1, apporte: 1})});
     const LANGS = ['français', 'anglais', 'espagnol', 'allemand', 'italien'];
     function cleanSettings(o) {
@@ -53,7 +53,7 @@
         const one = (k, list) => { if (list.includes(o[k])) S[k] = o[k]; };
         one('ou', ['fiche', 'enq', 'deux']); one('co', ['src', 'rien', 'tout']); one('cv', ['ext', 'tout', 'non']); one('df', ['ask', 'mine', 'both']); one('lg', LANGS);
         if (typeof o.mk === 'string') S.mk = o.mk.replace(/\s+/g, ' ').slice(0, 40); if (typeof o.mkc === 'string' && /^#[0-9a-f]{6}$/i.test(o.mkc)) S.mkc = o.mkc.toLowerCase();
-        ['mkv', 'mkw'].forEach(k => { if (typeof o[k] === 'boolean') S[k] = o[k]; }); if (typeof o.pl === 'string') S.pl = o.pl.replace(/\s+/g, ' ').slice(0, 300);
+        ['mkv', 'mkw', 'cle'].forEach(k => { if (typeof o[k] === 'boolean') S[k] = o[k]; }); if (typeof o.pl === 'string') S.pl = o.pl.replace(/\s+/g, ' ').slice(0, 300);
         ['ty', 'id'].forEach(g => { if (isObj(o[g])) Object.keys(S[g]).forEach(k => { if (k in o[g]) S[g][k] = o[g][k] ? 1 : 0; }); });
         return S;
     }
@@ -182,7 +182,7 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
         ['autre', '', 'témoin', /^(?:son |un |le )?(temoin|witness|zeuge|testigo|testimone)$/], ['autre', 'male', 'parrain', /^(?:son |le )?(parrain|godfather|pate|padrino)$/], ['autre', 'female', 'marraine', /^(?:sa |la )?(marraine|godmother|patin|madrina)$/]];
     function relOf(w) { const s = fold(w).replace(/œ/g, 'oe').replace(/[.,;:]+$/, '').trim(); if (!s) return null; const r = REL.find(x => x[3].test(s)); return r ? {role: r[0], gender: r[1], label: r[2]} : {role: 'autre', gender: '', label: str(w, 60)}; }
     /* « son » (anglais) n'y est pas : en français, c'est « son frère » */
-    const RELW = 'grand-père|grand-mère|beau-père|belle-mère|beau-frère|belle-sœur|père|mère|frère|sœur|soeur|époux|épouse|mari|femme|fils|fille|témoin|parrain|marraine|oncle|tante|cousine|cousin|neveu|nièce|father|mother|brother|sister|husband|wife|daughter'.split('|').map(w => `[${w[0]}${w[0].toLocaleUpperCase('fr')}]${w.slice(1)}`).join('|');
+    const RELW = 'grand-père|grand-mère|petit-fils|petite-fille|beau-père|belle-mère|beau-frère|belle-sœur|beau-fils|belle-fille|demi-frère|demi-sœur|père|mère|frère|sœur|soeur|époux|épouse|mari|femme|fils|fille|témoin|parrain|marraine|filleul|filleule|oncle|tante|cousine|cousin|neveu|nièce|gendre|father|mother|brother|sister|husband|wife|daughter'.split('|').map(w => `${/^(grand|petit)/.test(w) ? '(?:[aA]rrière-)*' : ''}[${w[0]}${w[0].toLocaleUpperCase('fr')}]${w.slice(1)}`).join('|');
     const NAME = "(\\p{Lu}[\\p{L}'’-]*\\.?(?:[ \\u00a0]+(?:(?:de|du|des|d'|d’|la|le|von|van)[ \\u00a0]+)?\\p{Lu}[\\p{L}'’-]*){1,5})";
 
     /* ═════ Lire du JSON, même abîmé ═════ */
@@ -284,7 +284,7 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
         const out = []; const cells = l => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(x => x.replace(/\\\|/g, '|').trim());
         for (let i = 0; i < lines.length; i++) {
             if (lines[i].includes('|') && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1] || '')) { let j = i + 2; const rows = []; while (j < lines.length && lines[j].includes('|')) rows.push(cells(lines[j++])); out.push({head: cells(lines[i]), rows, from: i, to: j}); i = j - 1; continue; }
-            const sep = ['\t', ';', ','].find(s => { const c = csvLine(lines[i], s); return c.length >= 2 && c.length <= 40 && c.every(x => x.length < 60) && new Set(c.map(headOf).filter(Boolean)).size >= 2 && lines[i + 1] && csvLine(lines[i + 1], s).length >= 2; });
+            const sep = ['\t', ';', ','].find(s => { const c = csvLine(lines[i], s); return c.length >= 2 && c.length <= 40 && c.every(x => x.length < 60 && (s !== ',' || (x.length < 32 && x.split(' ').length < 5 && !/https?:|[.!?]$/.test(x)))) && new Set(c.map(headOf).filter(Boolean)).size >= 2 && lines[i + 1] && csvLine(lines[i + 1], s).length >= 2; });
             if (sep) { const head = csvLine(lines[i], sep); let j = i + 1; const rows = []; while (j < lines.length && lines[j].trim()) { let l = lines[j++]; while ((l.match(/"/g) || []).length % 2 && j < lines.length) l += '\n' + lines[j++]; const c = csvLine(l, sep); if (c.length < 2) { j--; break; } rows.push(c); } if (rows.length) { out.push({head, rows, from: i, to: j}); i = j - 1; } }
         }
         return out;
@@ -322,18 +322,20 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
     }
     const JOBS = 'cultivat(?:eur|rice)|laboureur|journali(?:er|ere)|forgeron|menuisier|macon|meunier|tisserand|domestique|charpentier|boulanger|boucher|institut(?:eur|rice)|couturiere|menagere|marchand(?:e)?|aubergiste|sabotier|tailleur|cordonnier|charron|vigneron|berger|bergere|notaire|medecin|sage-femme|gendarme|facteur|mineur|ouvri(?:er|ere)|employee?|fermi(?:er|ere)|metayer|scieur de long|carrier|tonnelier|marechal-ferrant|perruquier|cocher|cheminot|servante|lingere|blanchisseuse|rouli?er|marin|pecheur';
     /** les mots qui disent de quoi parle un morceau de phrase, sur le texte sans accents ; « né » se vérifie sur l'original (« il ne sait pas ») */
-    const KW = [['naissance', /\b(?:naissance|naquit|nait|birth|was born|born|nacio|nacido|nacida|nacimiento|geboren|geburt|nato|nata|nascita)\b|\bnee?s?\b(?=\s+(?:le|la|les|en|a|au|aux|vers|avant|apres|entre|dans|l'|\d|\())/], ['bapteme', /\b(?:baptisee?|bapteme|baptized|baptised|christened|bautizado|bautizada|getauft|battezzato)\b/], ['mariage', /\b(?:marie(?:e|s)?|se marie(?:nt)?|epous(?:e|a|ee?|ent|er|ait)|mariage|noces|married|marriage|wedding|caso con|casado|casada|heiratete|verheiratet|sposo|sposato|sposata)\b/],
+    const KW = [['naissance', /\b(?:naissance|naquit|nait|birth|was born|born|nacio|nacido|nacida|nacimiento|geboren|geburt|nato|nata|nascita)\b|\bnee?s?\b(?=\s+(?:le|la|les|en|a|au|aux|vers|avant|apres|entre|dans|l'|\d|\())/], ['bapteme', /\b(?:baptisee?|bapteme|baptized|baptised|christened|bautizado|bautizada|getauft|battezzato)\b/], ['mariage', /\b(?:(?:re)?marie(?:e|s)?|se (?:re)?marie(?:nt)?|epous(?:e|a|ee?|ent|er|ait)|mariage|noces|married|marriage|wedding|caso con|casado|casada|heiratete|verheiratet|sposo|sposato|sposata)\b/],
         ['sepulture', /\b(?:inhumee?|enterree?|sepulture|inhumation|buried|burial|enterrado|enterrada|begraben|beerdigt|sepolto|sepolta)\b/], ['deces', /\b(?:decedee?|decede|deces|meurt|mourut|morte?s?|tue a l'ennemi|tue au combat|tue|died|death|killed|murio|fallecio|gestorben|starb|mori)\b/], ['blessure', /\b(?:blessee?|blessure|wounded|herido|verwundet|ferito)\b/], ['decoration', /\b(?:croix de guerre|medaille|legion d'honneur|decore|decoration|citation a l'ordre|medal|chevalier de l)\b/],
-        ['militaire', /\b(?:incorporee?|regiment|bataillon|soldat|caporal|sergent|mobilisee?|appele sous|service militaire|classe 1[89]\d\d|conscrit|infanterie|artillerie|cavalerie|enlisted|drafted|captivite|stalag)\b/], ['signalement', /\b(?:signalement|yeux (?:bleus|marron|gris|verts|chatains|noirs|roux)|cheveux|taille (?:de )?\d|mesurait|1 ?m ?\d\d)\b/], ['residence', /\b(?:habit(?:e|ait|ent|aient)|demeur(?:e|ait|ant|ent)|domicilie(?:e|s)?|reside(?:nt|nce)?|residait|s'installe|vit a|vivait a|lived (?:in|at)|living in|recensee? a|vivia en|wohnte|abitava)\b/],
-        ['metier', new RegExp(`\\b(?:profession|metier|travaill\\w+ (?:comme|chez|a la|au)|exerc\\w+|(?:est|etait|dit|devient|comme) (?:${JOBS})|(?:${JOBS}) (?:a|au|en|de profession)|worked as|occupation)\\b`)]];
+        ['militaire', /\b(?:incorporee?|regiment|bataillon|soldat|caporal|sergent|mobilisee?|appele sous|service militaire|classe 1[89]\d\d|conscrit|infanterie|artillerie|cavalerie|\d{1,3}e? ?(?:ri|rit|rac|rag|bcp|bca|rap|rgt)|enlisted|drafted|captivite|stalag)\b/], ['signalement', /\b(?:signalement|yeux (?:bleus|marron|gris|verts|chatains|noirs|roux)|cheveux|taille (?:de )?\d|mesurait|1 ?m ?\d\d)\b/], ['residence', /\b(?:habit(?:e|ait|ent|aient)|demeur(?:e|ait|ant|ent)|domicilie(?:e|s)?|reside(?:nt|nce)?|residait|s'installe|vit a|vivait a|lived (?:in|at)|living in|recensee? a|vivia en|wohnte|abitava)\b/],
+        ['metier', new RegExp(`\\b(?:profession|metier|travaill\\w+ (?:comme|chez|a la|au)|exerc\\w+|(?:est|etait|dit|devient|comme) (?:${JOBS})|(?:${JOBS}) (?:a|au|en|de profession)|worked as|occupation)\\b|^(?:${JOBS})\\b`)]];
     const DOUBT = /\b(?:suppose|supposons|peut-etre|peut etre|sans doute|probable(?:ment)?|je pense|je crois|il semble|semblerait|vraisemblable(?:ment)?|aurait|pourrait|serait|hypothese|possible(?:ment)?|j'imagine|likely|probably|maybe|perhaps|might|may have|vermutlich|quizas|forse|pas de preuve|sans preuve|incertain|a confirmer)\b/;
     const NONE = /\b(?:rien trouve|n'ai rien|aucun(?:e)? (?:resultat|trace|mention|acte|fiche|reponse)|sans resultat|n'a rien donne|introuvable|pas trouve|n'apparait pas|absent(?:e)? d|n'y est pas|nothing found|no results?|not found|keine ergebnisse|sin resultado|nessun risultato)\b/;
-    const LEAD = /\b(?:il faudrait|il faut|il reste a|reste a (?:chercher|verifier|voir|lire|demander)|a verifier|a chercher|a demander|a consulter|on pourrait|tu pourrais|vous pourriez|je te conseille|je vous conseille|je suggere|piste|prochaine etape|il serait (?:utile|bon|interessant)|consulte[rz]?\b|demande[rz]? (?:a|au|aux|sa|son|la|le|une?)\b|regarde[rz]? (?:dans|si|aussi)|cherche[rz]? (?:dans|aux?|sa|son|le|la|les)\b|next step|you could|you should|you might)\b/;
-    const guess = t => { const f = fold(t); return nePos(t) >= 0 ? 'naissance' : KW.find(x => x[1].test(f))?.[0] || ''; };
+    const LEAD = /\b(?:il faudrait|il faut|il reste a|reste a (?:chercher|verifier|voir|lire|demander)|a verifier|a chercher|a demander|a consulter|on pourrait|tu pourrais|vous pourriez|je te conseille|je vous conseille|je suggere|piste|prochaine etape|il serait (?:utile|bon|interessant)|consulte[rz]?\b|demande[rz]? (?:a|au|aux|sa|son|la|le|une?)\b|regarde[rz]? (?:dans|si|aussi|https?)|cherche[rz]? (?:dans|aux?|sa|son|le|la|les)\b|next step|you could|you should|you might)\b/;
+    const guess = t => { const f = fold(t); return nePos(t) >= 0 ? 'naissance' : KW.find(x => { const m = x[1].exec(f); return m && !isNameWord(t, m.index, x[0]); })?.[0] || ''; };
+    /** « Marie », ou un métier écrit comme un nom (« Jean BERGER à Tulle ») : un nom de personne, pas un fait (les textes sans accents gardent leurs places) */
+    const isNameWord = (t, i, k) => { const w = /^[\p{L}]+/u.exec(String(t).slice(i))?.[0] || ''; if (/^(Marie|MARIE)$/.test(w)) return true; return !!w && !['decoration', 'militaire', 'signalement'].includes(k) && isCap(w) && /[\p{Ll}\d][^.!?:;\n]*$/u.test(String(t).slice(0, i)) && /[\p{L}\d,)’'-]\s*$/u.test(String(t).slice(0, i)); };
     const nePos = t => { const m = /(?<![\p{L}])[Nn]ée?s?(?![\p{L}])/u.exec(t); return m ? m.index : -1; };
     const NOTPLACE = /^(Il|Elle|Ils|Elles|Le|La|Les|Un|Une|Son|Sa|Ses|Ce|Cette|Je|Tu|Nous|Vous|On|En|Mais|Et|Puis|Sur|Dans|Voici|Monsieur|Madame|Lundi|Mardi|Source|Sources|Internet|France Travail)$/u;
     const PLACE1 = "\\p{Lu}[\\p{L}’'-]*(?:(?:[ -](?:sur|sous|en|de|du|des|la|le|les|lès|l’|l'|d’|d'|et|aux?))*[ -]\\p{Lu}[\\p{L}’'-]*)*";
-    const PLACE = [new RegExp(`(?:^|[\\s,(])(?:à|À|au|Au|aux|en|sur la commune de|commune de|paroisse de|village de|hameau de|près de|chez|in|at)\\s+((?:la |le |les |l’|l')?${PLACE1}(?:\\s*\\([^()\\d]{2,40}\\))?)`, 'gu'), new RegExp(`\\(\\s*(${PLACE1})\\s*,\\s*(?:en\\s+)?1[5-9]\\d\\d`, 'gu'), new RegExp(`^\\s*,\\s*(?:à\\s+)?(${PLACE1}(?:\\s*\\([^()\\d]{2,40}\\))?)`, 'gu')];
+    const PLACE = [new RegExp(`(?:^|[\\s,(])(?:à|À|au|Au|aux|en|sur la commune de|commune de|paroisse de|village de|hameau de|près de|chez|in|at|habit(?:e|ait|ent|aient))\\s+((?:la |le |les |l’|l')?${PLACE1}(?:\\s*\\([^()\\d]{2,40}\\))?)`, 'gu'), new RegExp(`\\(\\s*(${PLACE1})\\s*,\\s*(?:en\\s+)?1[5-9]\\d\\d`, 'gu'), new RegExp(`^\\s*,\\s*(?:à\\s+)?(${PLACE1}(?:\\s*\\([^()\\d]{2,40}\\))?)`, 'gu')];
     /** un lieu écrit après « à », « au », « en »… (jamais deviné : seulement un mot de la phrase) */
     function placeOf(seg, after = '') {
         const ok = p => p && !NOTPLACE.test(p) && !(fold(p) in MONTH) && !isUp(p.split(/\s+/).pop()) && !/^(?:AD|AM|SHD|Archives|Gallica|Geneanet|Filae|Base|Mémoire|Registre|Vue|Page|Acte)\b/u.test(p);
@@ -341,6 +343,7 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
         PLACE[1].lastIndex = 0; { const m = PLACE[1].exec(seg); if (m && ok(m[1])) return m[1]; }
         if (after) { PLACE[2].lastIndex = 0; const m = PLACE[2].exec(after); const p = m && m[1].replace(/[\s,'’-]+$/, ''); if (ok(p)) return p; } return '';
     }
+    const KIDS = /(?:^|[\s(])(enfants?|fils|filles?|frères et sœurs|frères|sœurs)\s*(?::|,|\()\s*(\p{Lu}.+)$/u, KID = /^(\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]*){0,3})(?:\s*[(,]?\s*(?:née?\s+)?(?:en\s+|le\s+)?((?:vers\s+)?(?:\d{1,2}(?:er)?\s+\p{L}+\s+)?1[5-9]\d\d|20[0-2]\d)\s*(?:[-–]\s*(?:\d{4})?)?\s*\)?)?$/u;
     /** les faits d'une phrase : un par verbe daté ; ctx = {k:'rien'|'piste'} quand un titre l'a dit (« Pistes », « Sans résultat ») */
     function factsOf(raw, ctx = {}) {
         const full = str(plainMd(raw), 4000), s = full.replace(/^\s*(?:[-*•–—▪◦]|\d{1,2}[.)])\s+/, ''); if (!s) return []; const f = fold(s), url = cleanUrl(s), doubt = DOUBT.test(f);
@@ -352,55 +355,137 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
         if (ctx.k === 'rien' || (NONE.test(f) && !ctx.k)) { const m = /(?:dans|sur|aux?|à|in|on)\s+(?:la |le |les |l’|l')?(.{3,120}?)(?:[.:;,]|$)/iu.exec(body); const d = findDates(body); return [{...base(), k: 'rien', vu: '', ou: (src.depot || (m ? m[1] : '') || '').slice(0, 200), texte: body.replace(/[.\s]+$/, '').slice(0, 400), date: d.length ? dateText(d[0].raw) : ''}]; }
         if (ctx.k === 'piste' || LEAD.test(f)) return [{...base(), k: 'piste', vu: '', texte: body.replace(/\s+$/, '').slice(0, 600), ou: src.depot || ''}];
         const dates = findDates(body), bf = fold(body), marks = [];
-        KW.forEach(([t, re]) => { const g = new RegExp(re.source, 'g'); for (let m; (m = g.exec(bf));) { marks.push({t, i: m.index}); if (!m[0]) g.lastIndex++; } }); { const g = /(?<![\p{L}])[Nn]ée?s?(?![\p{L}])/gu; for (let m; (m = g.exec(body));) if (!marks.some(x => Math.abs(x.i - m.index) < 2)) marks.push({t: 'naissance', i: m.index}); }
+        KW.forEach(([t, re]) => { const g = new RegExp(re.source, 'g'); for (let m; (m = g.exec(bf));) { if (!isNameWord(body, m.index, t)) marks.push({t, i: m.index}); if (!m[0]) g.lastIndex++; } }); { const g = /(?<![\p{L}])[Nn]ée?s?(?![\p{L}])/gu; for (let m; (m = g.exec(body));) if (!marks.some(x => Math.abs(x.i - m.index) < 2)) marks.push({t: 'naissance', i: m.index}); }
         marks.sort((a, b) => a.i - b.i);
         // une personne de la famille nommée : « son frère Marcel MAZAUD, né en 1896 »
-        const all = peopleOf(body), wed = all.find(p => p.wed), people = all.filter(p => !p.wed), P = people.length === 1 && !lab ? people[0] : null;
-        const out = [], add = o => { const r = {...base(), ...o}; r.date = dateText(r.date); if (r.type === 'mariage' && wed && !r.qui) { r.qui = wed.name; r.lien = 'conjoint'; } if (r.type !== 'personne' || r.qui) out.push(r); return r; };
-        if (people.length) { people.forEach(p => { const near = people.length > 1 ? body.slice(p.i, (people.find(x => x.i > p.i) || {i: body.length}).i) : body.slice(p.i); const d = findDates(near)[0]; add({type: 'personne', qui: p.name, lien: p.rel, date: d && nePos(near) >= 0 ? d.raw : d && !dates.some(x => x.i < p.i) ? d.raw : '', lieu: people.length === 1 ? placeOf(near) : '', texte: people.length === 1 ? cap(body) : `${p.name}, ${p.rel}`}); }); if (P && (nePos(body.slice(P.i)) >= 0 || !dates.length)) return out; if (!P && !dates.length) return out; if (P && dates.every(d => d.i > P.i) && !marks.some(m => m.i < P.i)) return out; }
+        const all = peopleOf(body), wed = all.find(p => p.wed), subj = wed?.de ? {i: 0, end: 0, name: wed.de, acte: 1} : subjectOf(body, Math.min(marks[0] && !ACTE.test(body) ? marks[0].i : 1e9, wed?.i ?? 1e9), all), anon = lab ? [] : unnamed(body, all), pro = {il: 'il', he: 'il', elle: 'elle', she: 'elle'}[/(?<![\p{L}])(il|elle|he|she)(?![\p{L}])/iu.exec(body)?.[1]?.toLowerCase()] || '';
+        const carry = pro && ctx.pro && pro !== ctx.pro && ctx.wed ? ctx.wed : pro ? ctx.sujet || null : null, aside = p => /(?<![\p{L}])(?:avec|chez|pour|par|contre|à|aux?)\s+(?:(?:son|sa|ses|leurs?|mon|ma|mes|notre|nos|votre|vos|ton|ta|tes)\s+)?(?:\p{Ll}[\p{L}-]*\s+)?$/u.test(body.slice(0, p.i)), subs = [...all.filter(p => !p.wed && !p.par && !aside(p)), ...(subj ? [subj] : []), ...anon.filter(p => !aside(p))].sort((a, b) => a.i - b.i), chief = subs[0]?.name && !(subs[0].rel && !subs[0].mine) ? subs[0] : subj || (subs[0]?.mine && !subs[0].name ? {name: subs[0].texte} : carry);
+        // « fils de X » dit les parents de la personne dont parle la phrase, jamais ceux du conjoint ou du frère cité juste avant
+        const sexe = pro ? (pro === 'elle' ? 'f' : 'm') : (wed && marks.map(m => (m.i < wed.i ? sexAt(body, m.i) : '')).find(Boolean)) || '', people = all.filter(p => !p.wed && !p.mine && !(p.par && (all.some(q => q.i < p.i && !q.par && !q.mine) || anon.some(q => q.i < p.i && !q.mine)))), P = people.length === 1 && !lab && !people[0].par ? people[0] : null, by = i => { const k = beside(body, i, all, sexe); if (k && !k.wed && !k.rel && !subj) { if (!last1) ctx.sujet = {name: k.name}; last1 = {name: k.name, s: sexAt(body, i)}; } return k; }, about = i => ofWhom(body, i, all) || by(i) || (subj?.acte && !subs.some(x => x !== subj && x.i < i) ? subj : whoAt(subs, i, body, carry)) || (last1 && (!sexAt(body, i) || !last1.s || sexAt(body, i) === last1.s) ? {name: last1.name} : null); let last1 = null; // « … de Marcel MAZAUD, né en 1896 et décédé en 1971 » : les deux sont de lui
+        if (subj || all.some(p => !p.par) || pro) { const next = subj || all.find(p => !p.wed && !p.par && !aside(p)) || carry; if (next) ctx.sujet = {name: next.name, court: next.court}; if (wed) ctx.wed = {name: wed.name}; if (pro) ctx.pro = pro; else if (subj) ctx.pro = ''; }
+        const vital = x => nePos(x) >= 0 || BORN.test(fold(x)) || DIED.test(fold(x)), out = [], add = o => { const r = {...base(), ...o}; r.date = dateText(r.date); if (r.type === 'mariage' && wed && !r.qui) { r.qui = wed.name; r.lien = 'conjoint'; } if (r.type !== 'personne' || r.qui) out.push(r); return r; };
+        /** un fait à cet endroit de la phrase : celui de la personne citée (.qui), de « mon grand-père » (.sujet : à vérifier) ; « son père était maçon », sans nom : une note */
+        const fact = (i, o) => { const x = about(i); if (!x || o.type === 'personne') return add(o); if (!x.name) return x.mine ? add({...o, sujet: x.texte}) : add({type: 'note', texte: o.texte}); return add(['mariage', 'note'].includes(o.type) || x.court ? {...o, sujet: x.name} : {...o, qui: x.name, lien: x.rel && !x.mine ? x.rel : ''}); };
+        // « Ses enfants : Paul (1920), Lise (1923) » : une ligne par enfant, la date telle qu'elle est écrite
+        const kids = KIDS.exec(body); if (kids && !people.length) { const rel = {enfant: 'enfant', fils: 'fils', fille: 'fille', frere: 'frère', soeur: 'sœur'}[fold(kids[1]).replace(/œ/g, 'oe').replace(/s$/, '')] || 'frère ou sœur', L = kids[2].replace(/[.\s]+$/, '').split(/\s*;\s*(?:et\s+)?|\s*,(?!\s*(?:née?|vers|en|le)\s)\s*(?:et\s+)?|\s+et\s+/).map(x => KID.exec(x)); if (L.length && L.every(Boolean)) { L.forEach(m => add({type: 'personne', qui: m[1], lien: rel, date: (m[2] || '').trim(), texte: `${m[0].trim()}, ${rel}`, ...(chief ? {sujet: chief.name} : {})})); return out; } }
+        const told = P && marks.length && marks.every(m => ofWhom(body, m.i, all) === P); if (told) { const d = dates.find(x => x.i > marks[0].i) || dates[0]; add({type: 'personne', qui: P.name, lien: P.rel, date: d ? d.raw : '', lieu: placeOf(body) || (d ? placeOf('', body.slice(d.end)) : ''), texte: cap(body), ...(chief && chief.name !== P.name ? {sujet: chief.name} : {})}); return out; }
+        if (people.length) { people.forEach(p => { const near = people.length > 1 ? body.slice(p.i, (people.find(x => x.i > p.i) || {i: body.length}).i) : body.slice(p.i); const d = findDates(near)[0]; add({type: 'personne', qui: p.name, lien: p.rel, date: !p.par && d && vital(near) ? d.raw : '', lieu: people.length === 1 && !p.par && vital(near) ? placeOf(near) : '', texte: people.length === 1 && !p.par ? cap(body) : `${p.name}, ${p.rel}`, ...(chief ? {sujet: chief.name} : {})}); }); const own = marks.filter(m => P && m.i > P.i && !['naissance', 'deces'].includes(m.t)); if (P && !own.length && (nePos(body.slice(P.i)) >= 0 || !dates.length)) return out; if (!P && !dates.length) return out; if (P && !own.length && dates.every(d => d.i > P.i) && !marks.some(m => m.i < P.i)) return out; }
         if (lab && !(lab === 'autre')) { const d = findDates(label[2])[0]; add({type: lab, date: d ? d.raw : '', lieu: placeOf(label[2]) || placeOf('', d ? label[2].slice(d.end) : ''), texte: cap(label[2]), quoi: ''}); return out; }
-        const uniq = []; marks.forEach(m => { const l = uniq[uniq.length - 1]; if (!l || l.t !== m.t) uniq.push(m); });
-        if (dates.length > 1 && uniq.length > 1) { // « né le … à …, marié le … à … » : un fait par verbe
-            const segs = uniq.map((m, i) => ({t: m.t, a: i ? m.i : 0, b: uniq[i + 1] ? uniq[i + 1].i : body.length})), many = segs.map(g => ({...g, d: dates.filter(d => d.i >= g.a && d.i < g.b)}));
-            if (many.filter(g => g.d.length).length > 1) { many.forEach(g => { const seg = body.slice(g.a, g.b), last = g.d[g.d.length - 1]; if (!last && !placeOf(seg)) return; add({type: g.t, date: last ? last.raw : '', lieu: placeOf(seg) || (last ? placeOf('', body.slice(last.end, g.b)) : ''), texte: cap(seg.replace(/(?:[\s,;]+(?:et|puis|and|il|elle|est|a|été|fut|se|s’est|s'est|he|she|was|on|dit|que))*[\s,;]*$/iu, ''))}); }); if (out.length) return out; }
+        const uniq = []; marks.forEach(m => { const l = uniq[uniq.length - 1]; if (!l || l.t !== m.t || (['decoration', 'metier', 'residence'].includes(m.t) && dates.some(d => d.i > l.i && d.i < m.i))) uniq.push(m); });
+        const mate = g => g.t === 'mariage' && wed && wed.end > g.a && wed.i < g.b;
+        if (uniq.length > 1) { // « né le … à …, marié le … à … » : un fait par verbe
+            const segs = uniq.map((m, i) => ({t: m.t, a: i ? m.i : 0, b: uniq[i + 1] ? uniq[i + 1].i : body.length})), many = segs.map(g => ({...g, d: dates.filter(d => d.i >= g.a && d.i < g.b)})), full1 = g => g.d.length || placeOf(body.slice(g.a, g.b)) || mate(g); for (let i = many.length - 1; i > 0; i--) if (!full1(many[i])) { many[i - 1].b = many[i].b; many.splice(i, 1); uniq.splice(i, 1); }
+            many.forEach((g, n) => { const x = many[n + 1]; if (mate(g) && !g.d.length && x?.t === 'naissance' && x.d.length > 1) { g.d = [x.d[x.d.length - 1]]; x.d = x.d.slice(0, -1); x.cut = g.d[0].i; } }); // « il a épousé Jeanne DURAND, née en 1895 à Tulle, le 8 février 1919 »
+            if (many.filter(g => g.d.length).length > 1 || (many.filter(g => ['naissance', 'bapteme', 'mariage', 'deces', 'sepulture', 'blessure', 'residence'].includes(g.t) && full1(g)).length > 1)) { many.forEach((g, n) => { const seg = body.slice(g.a, g.cut || g.b), last = g.d.find(d => d.i > uniq[n].i) || g.d[g.d.length - 1]; if ((!last && !placeOf(seg) && !mate(g)) || (P && uniq[n].i > P.i && ['naissance', 'deces'].includes(g.t))) return; fact(uniq[n].i, {type: g.t, date: last ? last.raw : '', lieu: placeOf(seg) || (last ? placeOf('', body.slice(last.end, g.b)) : ''), texte: cap(seg.replace(/(?:[\s,;]+(?:et|puis|and|il|elle|est|a|été|fut|se|s’est|s'est|he|she|was|on|dit|que|la|le|les|une?|son|sa|l[’']))*[\s,;]*$/iu, ''))}); }); if (out.length) return out; }
         }
         if (!dates.length && !url && !src.cote && !uniq.length) return out;
-        if (!dates.length && !url && !src.cote && !src.depot && !(uniq.length && placeOf(body)) && !['signalement', 'decoration', 'metier'].includes(uniq[0]?.t)) return out;
-        const last = dates[dates.length - 1], t = uniq[0]?.t || (url && !dates.length ? 'note' : 'autre'), d = uniq[0] ? dates.find(x => x.i > uniq[0].i) || last : last;
-        add({type: t, date: t === 'note' ? '' : d ? d.raw : '', lieu: t === 'note' ? '' : placeOf(body) || (d ? placeOf('', body.slice(d.end)) : ''), texte: cap(body)}); return out;
+        if (!dates.length && !url && !src.cote && !src.depot && !(uniq.length && placeOf(body)) && !['signalement', 'decoration', 'metier', 'residence', 'militaire', 'blessure'].includes(uniq[0]?.t) && !(uniq[0]?.t === 'mariage' && wed)) return out;
+        if (!uniq.length && (subs[0]?.mine || (subs[0] && !subs[0].name))) return [...out, add({type: 'note', texte: cap(body)})].filter((x, i, L) => L.indexOf(x) === i); // « notre cousin Louis a les photos de 1912 » : une note, pas un fait
+        const last = dates[dates.length - 1], main = uniq.length > 1 && last ? [...uniq].reverse().find(m => dates.some(x => x.i > m.i)) || uniq[0] : uniq[0], t = main?.t || (url && !dates.length ? 'note' : 'autre'), d = main ? dates.find(x => x.i > main.i) || last : last, seg = uniq.length > 1 && main !== uniq[0] ? body.slice(main.i) : body;
+        fact(main ? main.i : body.length, {type: t, date: t === 'note' ? '' : d ? d.raw : '', lieu: t === 'note' ? '' : placeOf(seg) || (d ? placeOf('', body.slice(d.end)) : ''), texte: cap(body) || src.titre || src.depot || src.adresse}); return out;
     }
     const cap = s => { s = String(s || '').trim().replace(/^[\s,;:–—-]+/, '').replace(/\s+/g, ' '); return (s[0] || '').toLocaleUpperCase('fr') + s.slice(1, 600); };
     /** la cote, la page, le dépôt et l'adresse écrits dans une phrase ; un titre seulement si on peut le dire honnêtement */
     function readBits(s) { const o = emptySrc(); o.adresse = cleanUrl(s); const t = s.replace(URLRE, ' '), d = DEPOTS.exec(t), c = COTE.exec(t), p = t.match(PAGE); if (d) o.depot = d[0].replace(/[\s,;.]+$/, '').trim(); if (c) o.cote = (c[1] || c[2]).replace(/[\s.]+$/, '').trim(); if (p && (c || d || o.adresse || /\b(?:vue|folio|page|image)\b/i.test(p[0]))) o.page = p[0].trim(); if (o.adresse && !d) { try { o.depot = new URL(o.adresse).hostname.replace(/^www\./, ''); } catch (_) {} } if (!o.titre && (o.cote || o.adresse || o.page)) o.titre = o.adresse ? 'Page citée dans la conversation' : 'Document cité dans la conversation'; return o; }
-    /** les personnes de la famille nommées dans une phrase : [{i, name, rel}] */
+    /* « mon grand-père », « notre cousin » : un lien avec la personne qui écrit, pas avec celle de la fiche */
+    const MINE = /(?:^|[^\p{L}])(?:mon|ma|mes|notre|nos|ton|ta|tes|votre|vos|my|our|your|mein|meine|unser|unsere|nuestr[oa]|nostr[oa])\s+(?:\p{Ll}[\p{L}’'-]*\s+)?$/iu;
+    /** les personnes de la famille nommées dans une phrase : [{i, end, name, rel, wed (épousée), mine (« mon », « notre »), par (« fils de X »)}] */
     function peopleOf(s) {
-        const out = [], push = (i, name, rel, wed = false) => { name = name.replace(/[\s.,;'’-]+$/, ''); if (name.split(/\s+/).length < 2 || out.some(o => o.name === name) || name.split(/\s+/).some(w => fold(w).replace(/\.$/, '') in MONTH && w.length > 3)) return; out.push({i, name, rel, wed}); };
-        for (const m of s.matchAll(new RegExp(`(?<![\\p{L}])(${RELW})(?:\\s*(?::|,|est|nommée?|s’appelle|s'appelle|de))?\\s+${NAME}`, 'gu'))) { const nm = m[2], r = fold(m[1]); if (/\bde\s+\p{Lu}/u.test(m[0].slice(m[1].length, m[1].length + 5)) && /^(fils|fille|frere|soeur|sœur|epoux|epouse|pere|mere|mari|femme)/.test(r)) { if (/^(fils|fille)/.test(r)) { push(m.index, nm, 'père'); const rest = s.slice(m.index + m[0].length), e = new RegExp(`^[^.;]{0,40}?\\bet\\s+(?:de\\s+)?${NAME}`, 'u').exec(rest); if (e) push(m.index + m[0].length, e[1], 'mère'); } continue; } push(m.index, nm, m[1].toLowerCase().replace('soeur', 'sœur')); }
-        for (const m of s.matchAll(new RegExp(`(?<![\\p{L}])(?:[ÉéEe]pous(?:e|a|é)|(?:[Mm]ariée?|[Ss]e marie|[Ss]’est mariée?|[Ss]'est mariée?)(?:[^.;]{0,60}?)\\s(?:avec|à)|[Mm]arried(?:\\s+to)?)\\s+${NAME}`, 'gu'))) push(m.index, m[1], 'conjoint', true);
+        const out = [], push = (i, end, name, rel, o = {}) => { name = name.replace(/[\s.,;'’-]+$/, ''); const w = name.split(/\s+/); if ((w.length < 2 && !o.seul) || out.some(x => x.name === name) || w.some(x => fold(x).replace(/\.$/, '') in MONTH && x.length > 3)) return; out.push({i, end, name, rel, ...o}); }, mine = i => MINE.test(s.slice(Math.max(0, i - 40), i)), lab = w => w.toLowerCase().replace('soeur', 'sœur');
+        for (const m of s.matchAll(new RegExp(`(?<![\\p{L}-])(${RELW})(?:\\s*(?::|,|est|nommée?|s’appelle|s'appelle|de))?\\s+${NAME}`, 'gu'))) { const nm = m[2], r = fold(m[1]), end = m.index + m[0].length; if (/\bde\s+\p{Lu}/u.test(m[0].slice(m[1].length, m[1].length + 5)) && !/^(temoin|parrain|marraine)/.test(r)) { if (/^(fils|fille)/.test(r)) { push(m.index, end, nm, 'père', {par: 1}); const rest = s.slice(end), e = new RegExp(`^[^.;]{0,40}?\\bet\\s+(?:de\\s+)?${NAME}`, 'u').exec(rest); if (e) push(end, end + e[0].length, e[1], 'mère', {par: 1}); } continue; } push(m.index, end, nm, lab(m[1]), {mine: mine(m.index)}); }
+        // « son fils Paul est né en 1920 » : le prénom seul est écrit
+        for (const m of s.matchAll(new RegExp(`(?<![\\p{L}])(?:[Ss]on|[Ss]a|[Ll]eur|[Mm]on|[Mm]a|[Nn]otre|[Vv]otre|[Tt]on|[Tt]a)\\s+(?:\\p{Ll}[\\p{L}-]*\\s+)?(${RELW}),?\\s+(\\p{Lu}[\\p{Ll}’'-]+(?:-\\p{Lu}\\p{Ll}+)?)(?![\\p{L}’'-])(?!\\s+(?:(?:de|du|des|d’|d'|la|le)\\s+)?\\p{Lu})`, 'gu'))) { const i = m.index + m[0].indexOf(m[1]); if (!NOTPLACE.test(m[2]) && !out.some(x => x.i === i)) push(i, m.index + m[0].length, m[2], lab(m[1]), {mine: mine(i), seul: 1}); }
+        // « Marcel MAZAUD, son frère, né en 1896 » : le nom d'abord (un prénom seul : seulement en tête de phrase)
+        for (const m of s.matchAll(new RegExp(`(?:${NAME}|^[\\s«"(–—-]*(\\p{Lu}[\\p{Ll}-]+))\\s*[,(]\\s*(?:est\\s+)?(?:son|sa|leur|mon|ma|notre|votre|ton|ta)\\s+(?:\\p{Ll}[\\p{L}-]*\\s+)?(${RELW})(?![\\p{L}-])(?!\\s+\\p{Lu})`, 'gu'))) { const nm = m[1] || m[2], j = m.index + m[0].lastIndexOf(m[3]); if (NOTPLACE.test(nm) || NOTNAME.has(flat(nm).split(' ')[0]) || out.some(x => x.name === nm || (x.i >= m.index && x.i < m.index + m[0].length))) continue; push(m.index + m[0].indexOf(nm), m.index + m[0].length, nm, lab(m[3]), {mine: mine(j), seul: m[1] ? 0 : 1}); }
+        // « né le 4 avril 1871 à Tulle, de Pierre MAZAUD, maçon, et de Marie VALOMBRE » ; « Témoins : Antoine LACOMBE, 45 ans, et Louis DURAND »
+        { const caps = n => { const w = n.replace(/[\s.,;'’-]+$/, '').split(/\s+/).pop(); return isUp(w) && w.length > 2; }, a = Math.max(nePos(s), 0), m = nePos(s) >= 0 && !out.some(x => x.par) ? new RegExp(`[\\s,](?:de|d’|d')\\s*${NAME}(\\s*,[^.;]{0,60}?)?\\s*,?\\s+et\\s+(?:de\\s+|d’|d')${NAME}`, 'u').exec(s.slice(a)) : null; if (m && caps(m[1]) && caps(m[3])) { const i = a + m.index + 1, j = a + m.index + m[0].length; push(i, i + m[1].length + 3, m[1], 'père', {par: 1}); push(j - m[3].length, j, m[3], 'mère', {par: 1}); }
+            const w = /^[\s«"(–—-]*(?:[Ll]es\s+)?(?:deux\s+)?[Tt]émoins\s*(?::|,|sont|étaient)\s*/u.exec(s); if (w) for (const x of s.slice(w[0].length).matchAll(new RegExp(NAME, 'gu'))) if (caps(x[1])) push(w[0].length + x.index, w[0].length + x.index + x[0].length, x[1], 'témoin'); }
+        const WHEN = "(?:\\s+(?:en\\s+\\d{4}|vers\\s+\\d{4}|le\\s+\\d{1,2}(?:er)?\\s+\\p{L}+\\s+\\d{4}|à\\s+\\p{Lu}[\\p{L}’'-]+)\\s*,?){0,2}";
+        for (const m of s.matchAll(new RegExp(`(?<![\\p{L}])(?:[ÉéEe]pous(?:e|a|é)${WHEN}|(?:(?:[Rr]e)?[Mm]ariée?|[Ss]e (?:re)?marie|[Ss]’est (?:re)?mariée?|[Ss]'est (?:re)?mariée?)(?:[^.;]{0,60}?)\\s(?:avec|à)|[Mm]arried(?:\\s+to)?|[Mm]ariage(?:[^.;]{0,60}?)\\savec)\\s+${NAME}`, 'gu'))) if (!NOTNAME.has(flat(m[1]).split(' ')[0])) push(m.index, m.index + m[0].length, m[1], 'conjoint', {wed: true});
+        if (!out.some(x => x.wed)) { const m = new RegExp(`(?<![\\p{L}])(?:[Mm]ariage|MARIAGE|[Nn]oces)\\s+(?:de|d’|d'|entre)\\s*${NAME}\\s*(?:,[^.;]{0,60}?)?\\s(?:et|avec)\\s+(?:de\\s+|d’|d')?${NAME}`, 'u').exec(s); if (m) push(m.index + m[0].lastIndexOf(m[2]), m.index + m[0].length, m[2], 'conjoint', {wed: true, de: m[1].replace(/[\s.,;'’-]+$/, '')}); }
         return out.sort((a, b) => a.i - b.i);
     }
+    const ACTE = /(?<![\p{L}])(?:acte|naissance|baptême|décès|inhumation|sépulture|mariage)\s+(?:de\s|d’|d')/iu;
+    const NOTNAME = new Set('archives archive registre registres base mairie eglise notre saint sainte acte actes etat fonds serie ad am shd anom bnf insee le la les l il elle ils elles on en au aux a dans sur pour par avec selon source sources cote vue page recensement mariage naissance deces bapteme bonjour bonsoir merci cher chere chers monsieur madame mademoiselle famille gallica geneanet filae memoire livre fiche vers apres avant depuis son sa ses leur leurs mon ma mes nos votre ce cette ces un une des du de et puis ensuite voici voila departement commune ville rue place avenue paris france guerre grande croix legion medaille regiment classe annuaire bulletin journal carte photo image musee bibliotheque service tribunal ecole hopital cimetiere caserne gare'.split(' '));
+    /** la personne nommée dont parle la phrase : « Jean MAZAUD, fils de…, est né » → {i, end, name} ; jamais un nom après « de », « à », « avec » */
+    function subjectOf(s, stop, kin = []) {
+        for (const m of s.matchAll(new RegExp(NAME, 'gu'))) {
+            if (m.index >= stop) break; let w = m[1].replace(/[\s.,;'’-]+$/, '').split(/\s+/), i = m.index; while (w.length > 2 && (typeOf(w[0]) || NOTPLACE.test(w[0]) || PART.test(w[0]))) { i += w[0].length + 1; w.shift(); }
+            if (w.length < 2 || w.length > 5 || NOTNAME.has(flat(w[0])) || typeOf(w[0]) || w.some(x => fold(x).replace(/\.$/, '') in MONTH && x.length > 3)) continue; const name = w.join(' '), end = i + name.length, before = s.slice(0, i), up = x => isUp(x) && x.replace(/[^\p{L}]/gu, '').length > 2; if (kin.some(k => i >= k.i && i < k.end)) continue;
+            if (/(?<![\p{L}])(?:acte|naissance|baptême|décès|inhumation|sépulture|fiche|matricule|dossier|mariage|noces)\s+(?:de|d’|d')\s*$/iu.test(before) && up(w[w.length - 1])) return {i, end, name, acte: 1};
+            if (/(?<![\p{L}])(?:de|du|des|d’|d'|à|au|aux|avec|et|par|chez|pour|contre|vers|dans|sur|en|entre)\s*$/iu.test(before)) continue; const first = !/[\p{L}\d]/u.test(before);
+            if ((up(w[w.length - 1]) && !isUp(w[0])) || (first && up(w[0]) && !isUp(w[w.length - 1])) || (first && /^\s*(?:\(|,|(?:est|était|fut|sera|a|avait|naît|né|née|se|s’|s'|épouse|épousa|décède|décéda|meurt|mourut|habite|habitait|travaille|travaillait|exerce|exerçait|devient|devint)(?![\p{L}]))/u.test(s.slice(end)))) return {i, end, name};
+        }
+        const m = /^[\s«"(–—-]*(?:(?:L’|L'|l’|l')?(?:[Oo]ncle|[Tt]ante|[Cc]ousine?|[Pp]etite?|[Vv]ieux|[Vv]ieille)\s+)?(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)(?=\s*(?:,|\()?\s*(?:est|était|fut|sera|a|avait|naît|né|née|se|s’|s'|épouse|épousa|décède|décéda|décédée?|meurt|mourut|morte?|habite|habitait|travaille|travaillait|exerce|exerçait|devient|devint|part|partit)(?![\p{L}]))/u.exec(s), v = m ? null : /(?<![\p{L}])s[’']appel(?:ait|le|a)\s+(\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?)(?!\s+\p{Lu})/u.exec(s), x = m || v;
+        return x && !NOTNAME.has(flat(x[1]).split(' ')[0]) && !NOTPLACE.test(x[1]) && !typeOf(x[1]) && !(fold(x[1]) in MONTH) && !JOB1.test(fold(x[1])) && (v || x[0].length <= stop + 30) && !kin.some(k => k.i < x.index + x[0].length) ? {i: x.index, end: x.index + x[0].length, name: x[1], court: 1} : null;
+    }
+    const JOB1 = new RegExp(`^(?:${JOBS})$`);
+    /** « son père », « mon grand-père » sans nom : [{i, end, texte, rel, mine}] */
+    const unnamed = (s, kin) => [...s.matchAll(new RegExp(`(?<![\\p{L}])((?:son|sa|ses|leurs?|mon|ma|mes|notre|nos|votre|vos|ton|ta|tes|Son|Sa|Ses|Leurs?|Mon|Ma|Mes|Notre|Nos|Votre|Vos)\\s+(?:\\p{Ll}[\\p{L}-]*\\s+)?(${RELW}|(?:grands-)?parents|enfants|frères|sœurs|filles|cousins|oncles))(?![\\p{L}-])`, 'gu'))].map(m => ({i: m.index, end: m.index + m[0].length, texte: m[1].toLowerCase(), rel: m[2].toLowerCase(), mine: /^(?:mon|ma|mes|notre|nos|votre|vos|ton|ta|tes)\s/i.test(m[1])})).filter(u => !kin.some(k => k.i < u.end && k.end > u.i));
+    /** qui fait l'action à cet endroit de la phrase : la dernière personne citée avant, sauf si « il » ou « elle » reprend quelqu'un d'autre (« ma tante dit qu'il était maçon ») */
+    function whoAt(subs, i, s, carry) {
+        const L = subs.filter(x => x.i < i); for (let j = L.length - 1; j >= 0; j--) { const x = L[j], g = relOf(x.rel || '')?.gender, m = /(qu[’']\s*|que\s+)?(?<![\p{L}])(il|elle|he|she)(?![\p{L}])/iu.exec(s.slice(x.end, i)), p = m && /^(il|he)$/i.test(m[2]) ? 'male' : 'female'; if (m && x.rel && (m[1] || (g && g !== p))) continue; return x; }
+        return carry;
+    }
+    /** « la mort de Marie en 1910 », « le décès de son frère Marcel » : le fait est celui de la personne nommée */
+    function ofWhom(s, i, all) { const m = /^(?:[Nn]aissance|[Bb]aptême|[Mm]ort|[Dd]écès|[Dd]isparition|[Ee]nterrement|[Oo]bsèques|[Ii]nhumation|[Ss]épulture)\s+(?:de\s+|d’|d')((?:son|sa|leur|mon|ma|notre|votre|ton|ta)\s+(?:\p{Ll}[\p{L}-]*\s+){1,3})?(\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*){0,4})/u.exec(s.slice(i, i + 200)); if (!m) return null; const name = m[2].replace(/['’-]+$/, ''), k = all.find(p => p.name === name); return k || (NOTPLACE.test(name) || NOTNAME.has(flat(name).split(' ')[0]) ? null : {i, end: i + m[0].length, name, court: 0}); }
+    /** « né », « marié », « mort » → m ; « née », « mariée », « morte » → f ; sinon rien */
+    const sexAt = (s, i) => { const m = /^(?:né|(?:re)?marié|mort|décédé|enterré|inhumé|baptisé|blessé|décoré)(e?)s?(?![\p{L}])/iu.exec(s.slice(i, i + 14)); return m ? (m[1] ? 'f' : 'm') : ''; };
+    /** « Pierre VALOMBRE né vers 1790 », « Jeanne DURAND, née à Tulle » : le nom écrit juste avant le verbe ; pour un conjoint, seulement si le verbe s'accorde avec lui (« marié avec Jeanne DURAND, mort en 1958 » : c'est lui qui est mort) */
+    function beside(s, i, all, sexe = '') { const m = new RegExp(`${NAME}\\s*[,(]?\\s*$`, 'u').exec(s.slice(Math.max(0, i - 120), i)); if (!m) return null; const name = m[1].replace(/[\s.,;'’-]+$/, ''), w = name.split(/\s+/), k = all.find(p => p.name === name || name.endsWith(` ${p.name}`)); if (k) { const x = k.wed ? sexAt(s, i) : ''; return k.par || (k.wed && (!x || x === sexe)) ? null : k; } return NOTNAME.has(flat(w[0])) || NOTPLACE.test(w[0]) || typeOf(w[0]) || !(isUp(w[w.length - 1]) && w[w.length - 1].length > 2) ? null : {i, end: i, name}; }
     const H_RIEN = /sans resultat|rien trouve|negatif|infructueu|pas trouve|introuvable|no results|nothing found|not found/, H_PISTE = /piste|prochain|a faire|suggestion|reste a|a verifier|a chercher|pour aller plus loin|next|recommand|conseil/;
     function fromText(text) {
-        const rows = [], left = [], lines = String(text).split('\n'); let who = 'autre', ia = '', ctx = {}, nMe = 0;
-        const tables = findTables(lines), inT = i => tables.find(t => i >= t.from && i < t.to);
+        const rows = [], left = [], lines = String(text).split('\n'); let who = 'autre', ia = '', ctx = {}, nMe = 0, from0 = 0, named = '';
+        const mail = mailHead(lines), skip = mail.skip, tables = findTables(lines.map((l, i) => (skip.has(i) ? '' : l))), inT = i => tables.find(t => i >= t.from && i < t.to);
         for (let i = 0; i < lines.length; i++) {
-            const tb = inT(i); if (tb) { if (i === tb.from && who !== 'moi') rows.push(...fromTable(tb)); continue; }
+            if (skip.has(i)) continue; const tb = inT(i); if (tb) { if (i === tb.from && who !== 'moi') rows.push(...fromTable(tb)); continue; }
             let l = lines[i].trim(); if (!l || /^(```|---+|===+|\*\*\*+)/.test(l)) continue;
             const sp = speaker(l); if (sp) { who = sp.who; if (sp.name && !ia) ia = sp.name; ctx = {}; l = sp.rest.trim(); if (!l) continue; }
             if (who === 'moi') { nMe++; left.push({text: str(l, 400), why: 'moi'}); continue; }
             const p = plainMd(l).trim(), f = fold(p), head = /^#{1,6}\s/.test(l) || /^\*\*[^*]+\*\*\s*:?$/.test(l) || (/:\s*$/.test(p) && p.length < 90);
-            if (head && !findDates(p).length) { ctx = H_RIEN.test(f) ? {k: 'rien'} : H_PISTE.test(f) ? {k: 'piste'} : {}; continue; } if (head) ctx = {};
+            if (head) from0 = rows.length; if (head && !findDates(p).length) { ctx = H_RIEN.test(f) ? {k: 'rien'} : H_PISTE.test(f) ? {k: 'piste'} : {}; continue; } if (head) ctx = {};
+            const card = cardAt(lines, i, skip); if (card) { rows.push(...card.rows); if (card.name) { ctx.sujet = {name: card.name}; named ||= card.name; } left.push(...card.left.map(x => ({text: x, why: 'date'}))); i = card.to - 1; continue; }
             if (/^\s*(?:[-*•–]\s*)?(?:sources?|références?|liens?|webographie)\s*:/iu.test(p)) ctx = {};
+            if (!ia && who !== 'ia') { const only = lineSource(p); if (only) { const up = rows.slice(from0).filter(r => r.k === 'fait' && !r.vu && !r.source.titre && !r.source.cote && !r.source.adresse); if (up.length) { up.forEach(r => { r.source = {...only}; r.vu = only.adresse ? 'site' : only.cote || only.page || only.depot ? 'image' : 'livre'; r.bas = true; }); from0 = rows.length; continue; } } }
             for (const s of /^\s*(?:[-*•–▪◦]|\d{1,2}[.)])\s/.test(l) ? [p] : sentences(p)) { const L = s.length < 6 ? [] : factsOf(s, ctx); if (L.length) rows.push(...L); else if (s.length > 5) left.push({text: s.slice(0, 400), why: 'date'}); }
         }
-        return {rows, left, ia, who: ia || nMe ? 'ia' : '', tables: tables.length};
+        return {rows, left, ia, who: ia || nMe ? 'ia' : '', tables: tables.length, named, from: mail.from, date: mail.date, body: skip.size ? lines.filter((l, i) => !skip.has(i)).join('\n') : text};
+    }
+    const CARD = /^\s*>?\s*(?:[-*•–]\s*)?(?:\*\*)?([\p{L}][\p{L} ’'().\/-]{1,42}?)(?:\*\*)?\s*:\s*(?:\*\*)?\s*(\S.*)$/u, EVT = '(naissance|bapteme|mariage|deces|mort|inhumation|sepulture)';
+    /** une fiche copiée d'une base (« Nom : », « Prénoms : », « Date de naissance : », « Lieu de décès : ») : les lignes qui se suivent font un fait par événement ; null si ce n'en est pas une */
+    function cardAt(lines, i, skip) {
+        const L = []; let j = i; for (; j < lines.length && !skip.has(j) && L.length < 60; j++) { const m = CARD.exec(lines[j]); if (!m || /https?$/i.test(m[1])) break; L.push([m[1].trim(), plainMd(m[2]).trim(), lines[j].trim()]); } if (L.length < 2) return null;
+        const ev = new Map(), by = (t, k, v, raw) => { t = t === 'mort' ? 'deces' : t === 'inhumation' ? 'sepulture' : t; const o = ev.get(t) || {date: '', lieu: [], raw: []}; if (k === 'date') o.date ||= v; else o.lieu.push(v); o.raw.push(raw); ev.set(t, o); }, rest = []; let nom = '', pre = '', pair = 0;
+        for (const [a, v, raw] of L) { const k = fold(a).replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim(), m = new RegExp(`^(date|annee|lieu|commune|ville|departement|pays|paroisse)(?: et lieu)? (?:de |du |d'|d’)?(?:la )?${EVT}$`).exec(k); if (/^(nom|nom de famille|nom de naissance|patronyme)$/.test(k)) nom ||= v; else if (/^(prenoms?|prenom usuel)$/.test(k)) pre ||= v; else if (m) { by(m[2], /^(date|annee)$/.test(m[1]) ? 'date' : 'lieu', v, raw); pair++; } else rest.push([a, v, raw]); }
+        if (!((nom && (pre || pair)) || pair > 1)) return null; const name = nom && pre ? `${pre.replace(/,\s*/g, ' ')} ${nom.toLocaleUpperCase('fr')}` : '', rows = [], left = [], mk = (o, raw) => ({...blank('fait'), source: emptySrc(), brut: raw.slice(0, 1200), ...(name && o.type !== 'mariage' ? {qui: name} : name ? {sujet: name} : {}), ...o});
+        ev.forEach((o, t) => { const d = findDates(o.date)[0]; rows.push(mk({type: t, date: d ? dateText(d.raw) : str(o.date, 120), lieu: o.lieu.join(', ').slice(0, 200), texte: o.raw.map(x => plainMd(x).trim()).join(', ')}, o.raw.join('\n'))); });
+        const MIL = /^(grade|unite|regiment|corps|classe|matricule|bureau de recrutement|campagnes?|conflit|mention)/, mil = rest.filter(x => MIL.test(fold(x[0]))); if (mil.length) rows.push(mk({type: 'militaire', texte: mil.map(([a, v]) => `${a} : ${v}`).join(', ').slice(0, 1200)}, mil.map(x => x[2]).join('\n')));
+        for (const [a, v, raw] of rest.filter(x => !mil.includes(x))) { const t = typeOf(a), d = findDates(v)[0]; if (t && t !== 'autre' && t !== 'personne') rows.push(mk({type: t, date: d ? dateText(d.raw) : '', lieu: placeOf(v), texte: ['metier', 'residence', 'lieu'].includes(t) ? cap(v) : cap(`${a} : ${v}`)}, raw)); else if (d) rows.push(mk({type: 'autre', date: dateText(d.raw), texte: cap(`${a} : ${v}`)}, raw)); else { const x = factsOf(raw, {sujet: name ? {name} : null}); if (x.length) rows.push(...x); else left.push(raw); } }
+        if (nom && !pre && !rows.length) return null; return {rows, left, name, to: j};
+    }
+    /** une ligne qui ne dit qu'une source (« Source : livret de famille, page 3 », « AD 19, 2 E 272/45, vue 118 ») → ses morceaux ; sinon null */
+    function lineSource(p) {
+        const said = /^(?:source|réf(?:érence)?\.?|d[’']après)\s*:?\s+/iu.test(p), o = said || (DEPOTS.test(p.slice(0, 80)) && (COTE.test(p) || /registre|recensement|matricule|tables? décennales?|état civil|\b(?:vue|acte|page|folio)s?\s+(?:n°\s*)?\d/iu.test(p))) ? readSource(p) : null; if (!o || findDates(p).length > 1 || p.length > 400) return null;
+        return said ? (o.titre || o.cote || o.adresse || o.depot ? o : null) : (o.titre.split(/\s+/).length < 9 ? o : null);
+    }
+    /** l'en-tête d'un mail collé avec le message (« De : », « Objet : », « … a écrit : ») : qui l'a écrit et quand ; jamais une adresse */
+    function mailHead(lines) {
+        const skip = new Set(), H = /^\s*>?\s*(De|From|À|A|To|Pour|Cc|Cci|Objet|Subject|Sujet|Envoyé(?: le)?|Sent|Date|Répondre à|Reply-To)\s*:\s*(.*)$/u, clean = v => str(v, 160).replace(/<[^>]*>|\([^)]*@[^)]*\)|\S+@\S+/g, ' ').replace(/["«»]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:]+|[\s,;:]+$/g, ''); let from = '', date = '';
+        const when = v => { const d = findDates(v)[0], o = d && dateOf(d.raw); return o && o.d && o.m && o.y > 1990 ? `${o.y}-${String(o.m).padStart(2, '0')}-${String(o.d).padStart(2, '0')}` : ''; };
+        for (let i = 0; i < lines.length; i++) {
+            const q = /^\s*>?\s*(?:Le|On)\s(.{5,120}?)(?:,|\sà\s\d[^,]*,)\s*([^,]{2,80}?)\s(?:a écrit|wrote)\s*:?\s*$/u.exec(lines[i]); if (q) { skip.add(i); from ||= clean(q[2]); date ||= when(q[1]); continue; }
+            if (/^\s*[-_]{3,}\s*(?:Message d.origine|Message transféré|Original Message|Forwarded message)|^\s*Envoyé (?:de mon|depuis|à partir)/iu.test(lines[i])) { skip.add(i); continue; }
+            let j = i; const L = []; while (j < lines.length && H.test(lines[j])) L.push(H.exec(lines[j++])); if (L.length > 1 && L.some(m => /^(De|From|Objet|Subject|Sujet|Envoyé|Sent)/.test(m[1]))) { L.forEach((m, k) => { skip.add(i + k); if (/^(De|From)$/.test(m[1])) from ||= clean(m[2]); if (/^(Date|Envoyé|Sent)/.test(m[1])) date ||= when(m[2]); }); i = j - 1; }
+        }
+        return {skip, from, date};
     }
 
     /** la personne dont parle un texte libre : le nom (NOM en capitales) le plus cité, hors « son frère X » ; seulement proposé */
-    function guessPerson(text) {
-        const s = plainMd(String(text || '').slice(0, 200000)), n = new Map(), kin = new Set(peopleOf(s).map(p => flat(p.name)));
+    function guessPerson(text, from = '') {
+        const s = plainMd(String(text || '').slice(0, 200000)), n = new Map(), kin = new Set(peopleOf(s).filter(p => !p.mine).map(p => flat(p.name)));
         for (const m of s.matchAll(new RegExp(NAME, 'gu'))) { const w = m[1].replace(/[\s.,;'’-]+$/, '').split(/\s+/); while (w.length > 2 && (typeOf(w[0]) || NOTPLACE.test(w[0]))) w.shift(); let a = w.findIndex(isUp); if (a < 1 || w[a].length < 3) continue; let b = a; while (b + 1 < w.length && isUp(w[b + 1])) b++; let c = a; while (c > 1 && PART.test(w[c - 1])) c--; const name = w.slice(0, b + 1).join(' '), k = flat(name); if (kin.has(k) || /^(archives|registre|base|acte|fonds|serie|ad|am)\b/.test(k)) continue; const o = n.get(k) || {name, n: 0, i: m.index}; o.n++; n.set(k, o); }
-        const best = [...n.values()].sort((x, y) => y.n - x.n || x.i - y.i)[0]; return best ? {...splitName(best.name), birth: '', death: ''} : null;
+        const life = new Map(); for (const m of s.matchAll(new RegExp(`${NAME}\\s*\\(\\s*(1[5-9]\\d\\d|20[0-2]\\d)\\s*[-–—]\\s*(1[5-9]\\d\\d|20[0-2]\\d)?\\s*\\)`, 'gu'))) { const name = m[1].trim(), k = flat(name); if (kin.has(k) || NOTNAME.has(k.split(' ')[0])) continue; life.set(k, [m[2], m[3] || '']); const o = n.get(k) || {name, n: 0, i: m.index}; o.n += 2; n.set(k, o); } // « Jean Mazaud (1871-1935) »
+        n.delete(flat(from)); const best = [...n.values()].sort((x, y) => y.n - x.n || x.i - y.i)[0], y = best && life.get(flat(best.name)); return best ? {...splitName(best.name), birth: y?.[0] || '', death: y?.[1] || ''} : null;
     }
     /** la description à écrire avec un fait : vide quand le texte ne dit que la date, le lieu et le type (« Né le 14 mars 1893 ») */
     function extraText(t) {
@@ -435,18 +520,20 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
     /** le fait parle de quelqu'un d'autre que la personne de l'arrivage : son nom, sinon '' */
     function aboutOther(t, k) {
         if (t.k !== 'fait' || ['personne', 'mariage'].includes(t.type) || !t.qui) return ''; const q = flat(t.qui); if (!q || /^(il|elle|lui|l ancetre|la personne|le meme|la meme|idem)$/.test(q)) return '';
-        if (!k?.name) return t.qui; const w = new Set(flat(k.name).split(' ')); return q.split(' ').every(x => w.has(x)) || sameName(t.qui, k.name) ? '' : t.qui;
+        return k?.name && himself(t.qui, k.name) ? '' : t.qui;
     }
+    /** « Paul MAZAUD a épousé Jeanne DURAND », lu pour la fiche de Jeanne : le conjoint, c'est Paul */
+    function facing(t, k) { if (t.type === 'mariage' && t.sujet && t.qui && k?.name && otherThan(t, k) && !otherThan({sujet: t.qui}, k) && !/^(?:mon|ma|notre|votre|ton|ta)\s/i.test(t.sujet)) [t.qui, t.sujet] = [t.sujet, t.qui]; return t; }
     /** le conjoint dit par une ligne « mariage » */
     const spouseOf = t => (t.type !== 'mariage' ? '' : t.qui || peopleOf(`${t.texte}. ${t.citation}`).find(p => p.rel === 'conjoint' || p.wed)?.name || '');
 
     /* ═════ L'entrée : tout lire ═════ */
     /** → {how: 'json'|'tableau'|'texte'|'', ia, who, date, personne, rows, left, cut} */
     function parse(text) {
-        const s = String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/[\u200b\u200c\u200d\u2060]/g, '').normalize('NFC').slice(0, MAX.text), none = {how: '', ia: '', who: '', date: '', personne: null, rows: [], left: [], cut: false}; if (!s.trim()) return none;
+        const s = String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/[\u200b\u200c\u200d\u2060]/g, '').normalize('NFC').slice(0, MAX.text), none = {how: '', ia: '', who: '', date: '', from: '', personne: null, rows: [], left: [], cut: false}; if (!s.trim()) return none;
         const j = findJson(s);
         if (j.blocks.length) { const parts = j.blocks.map(b => fromObject(Array.isArray(b) ? {trouvailles: b} : b)), rows = [], seen = new Set(); parts.forEach(p => p.rows.forEach(r => { const k = JSON.stringify([r.k, r.type, r.qui, r.date, r.lieu, r.texte, r.ou, r.citation]); if (!seen.has(k)) { seen.add(k); rows.push(r); } })); if (rows.length || parts.some(p => p.personne)) return {...none, how: 'json', ia: parts.map(p => p.ia).find(Boolean) || '', who: 'ia', date: parts.map(p => p.date).find(Boolean) || '', personne: parts.map(p => p.personne).find(Boolean) || null, rows: rows.slice(0, MAX.rows), cut: j.cut}; }
-        const t = fromText(s); return {...none, personne: t.rows.length ? guessPerson(s) : null, how: t.rows.length ? (t.tables && t.rows.every(r => r.brut && / : /.test(r.brut)) ? 'tableau' : 'texte') : '', ia: t.ia, who: t.who, rows: t.rows.slice(0, MAX.rows), left: t.left};
+        const t = fromText(s); return {...none, personne: !t.rows.length ? null : t.named ? {...splitName(t.named), birth: '', death: ''} : guessPerson(t.body, t.from), from: t.from, date: t.date, how: t.rows.length ? (t.tables && t.rows.every(r => r.brut && / : /.test(r.brut)) ? 'tableau' : 'texte') : '', ia: t.ia, who: t.who, rows: t.rows.slice(0, MAX.rows), left: t.left};
     }
 
     /* ═════ Comparer à la fiche ═════ */
@@ -460,7 +547,7 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
     function compare(t, k) {
         const no = {s: 'nouveau', ev: null}; if (!k || t.k !== 'fait') return no;
         if (t.type === 'personne') {
-            const l = (k.links || []).find(x => sameName(t.qui, x.name) && dateLoose(t.date, x.years)); if (l) return {s: 'pareil', ev: null, lien: l};
+            const l0 = linkOf(t.qui, t.lien, k.links), l = l0 && dateLoose(t.date, l0.years) ? l0 : (k.links || []).find(x => sameName(t.qui, x.name) && dateLoose(t.date, x.years)); if (l) return {s: 'pareil', ev: null, lien: l};
             const r = relOf(t.lien), p = r && ['pere', 'mere'].includes(r.role) ? (k.links || []).find(x => x.role === 'parent' && x.gender === r.gender) : null; return p ? {s: 'ecart', ev: null, champ: 'parent', lien: p, dit: p.name} : no; // un seul père, une seule mère
         }
         if (aboutOther(t, k)) return no; // le fait d'un autre : comparé à sa fiche à lui, une fois choisie
@@ -476,10 +563,20 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
         return {s: 'pareil', ev: best.e, dit};
     }
     function sameName(a, b) { const x = splitName(a), y = splitName(b); if (!x.last || !y.last || flat(x.last) !== flat(y.last)) return false; const f = flat(x.first).split(' ').filter(Boolean), g = flat(y.first).split(' ').filter(Boolean); return !f.length || !g.length ? false : f[0] === g[0] || f.includes(g[0]) || g.includes(f[0]); }
+    /** ce nom est-il celui de la fiche, premier prénom compris ? « Léon MAZAUD » est « Léon Pierre MAZAUD » ; « Pierre MAZAUD » peut être son père : on demande */
+    const himself = (n, full) => { const a = splitName(n), b = splitName(full), one = v => flat(v).split(' ')[0], x = one(a.first), y = one(b.first), w = new Set(flat(full).split(' ')); if (x && y && x !== y && !(x.length === 1 && y.startsWith(x)) && !(y.length === 1 && x.startsWith(y))) return false; return flat(n).split(' ').every(z => w.has(z)) || sameName(n, full); };
+    const ROLES = {pere: 'parent', mere: 'parent', conjoint: 'conjoint', enfant: 'enfant', fratrie: 'fratrie'};
+    /** la fiche de sa famille qui porte ce nom ; un prénom seul (« son fils Paul ») : s'il n'y en a qu'un avec ce lien */
+    function linkOf(name, lien, links) { const L = links || [], a = L.find(x => sameName(name, x.name)); if (a) return a; const n = splitName(name), role = ROLES[relOf(lien)?.role], one = v => flat(v).split(' ')[0]; if (n.last || !n.first || !role) return null; const same = L.filter(x => x.role === role && one(splitName(x.name).first) === one(n.first)); return same.length === 1 ? same[0] : null; }
+    /** la phrase d'où vient la ligne parle de quelqu'un d'autre que cette fiche, ou de « mon grand-père » : son nom, sinon '' */
+    function otherThan(t, k) { const s = str(t.sujet, 120); if (!s) return ''; if (/^(?:mon|ma|mes|notre|nos|votre|vos|ton|ta|tes)\s/iu.test(s)) return s; return !k?.name || himself(s, k.name) ? '' : s; }
     const dateLoose = (d, years) => { const y = yearOf(d), z = String(years || '').match(/\d{4}/g); return !y || !z || z.some(x => Math.abs(+x - y) <= 1); };
     /** ce qui cloche, dit en clair : à relire avant de cocher */
     function doubts(t, k, now = new Date().getFullYear()) {
-        const out = []; if (t.k !== 'fait') return out; const d = dateOf(t.date);
+        const out = []; if (t.k !== 'fait') return out; const d = dateOf(t.date), o = otherThan(t, k);
+        if (o) out.push(/^(?:mon|ma|mes|notre|nos|votre|vos|ton|ta|tes)\s/iu.test(o) ? T('Cette phrase parle de « {nom} » : vérifie que c’est bien la même personne.', {nom: o}) : T('Cette phrase parle de {nom} : vérifie à qui va cette ligne.', {nom: o}));
+        if (t.bas) out.push(T('Cette source est écrite plus bas dans le message : vérifie qu’elle va bien avec cette ligne.'));
+        if (t.qui && t.brut && !splitName(t.qui).last) out.push(T('Son nom de famille n’est pas écrit : ajoute-le avec « ✎ Corriger », ou choisis sa fiche.'));
         if (d?.bad) out.push(T('Cette date n’existe pas dans le calendrier.')); if (d && d.y > now) out.push(T('Cette date est dans le futur.'));
         if (d && t.citation) { const c = String(t.citation), y = String(d.y); if (/\d/.test(c) && !c.includes(y) && !new RegExp(`(?:^|\\D)${y.slice(2)}(?:\\D|$)`).test(c) && !d.cal && !d.y2 && !/\ban\s+[ivx\d]/i.test(c)) out.push(T('La phrase recopiée ne contient pas l’année {y}.', {y})); }
         if (t.vu === 'site' && !t.source.adresse) out.push(T('Lu sur un site, mais l’adresse manque : impossible de relire.')); if (t.vu === 'image' && !t.source.cote && !t.source.titre && !t.image) out.push(T('Lu sur une image, mais on ne sait pas laquelle.'));
@@ -487,7 +584,7 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
         return out;
     }
     /** une personne peut-être vivante : dit par la réponse, ou née il y a moins de 110 ans sans décès connu */
-    function maybeAlive(t, now = new Date().getFullYear()) { if (t.vivant) return true; if (t.type !== 'personne') return false; const y = yearOf(t.date); return !!(y && now - y < 110 && !/\b(mort|morte|deced|deces|died|tue|\+|†)/.test(fold(`${t.texte} ${t.citation}`))); }
+    function maybeAlive(t, now = new Date().getFullYear()) { if (t.vivant) return true; if (t.mort) return false; if (t.type !== 'personne' && !(['naissance', 'bapteme'].includes(t.type) && t.lien)) return false; const y = yearOf(t.date); return !!(y && now - y < 110 && !/\b(mort|morte|deced|deces|died|tue|\+|†)/.test(fold(`${t.texte} ${t.citation}`))); }
 
     /* ═════ L'état d'une ligne, et où elle ira ═════ */
     const hasSource = t => !!(t.vu && t.vu !== 'deduit' && t.source && (t.source.titre || t.source.cote || t.source.adresse));
@@ -501,7 +598,7 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
     }
     const locked = t => !!t.fait || t.cmp?.s === 'pareil';
     /** cochée au départ ? jamais une ligne déjà là, une personne peut-être vivante, une ligne sans preuve, ni ce qui changerait un fait de la fiche */
-    function checked(t, S = DEF) { if (locked(t) || maybeAlive(t) || !S.ty[kindOf(t)] || S.co === 'rien') return false; if (t.k !== 'fait') return true; if (t.cmp?.s === 'plus') return false; if (S.co === 'tout') return true; return hasSource(t); }
+    function checked(t, S = DEF) { if (locked(t) || t.tiers || maybeAlive(t) || !S.ty[kindOf(t)] || S.co === 'rien') return false; if (t.k !== 'fait') return true; if (t.cmp?.s === 'plus') return false; if (S.co === 'tout') return true; return hasSource(t); }
     /** la réponse proposée quand la fiche dit autre chose, ou qu'une fiche ressemble */
     function choice(t, S = DEF) { if (t.cmp?.champ === 'parent') return 'mine'; if (t.cmp?.s === 'ecart') return S.df === 'mine' ? 'mine' : 'both'; if (t.cmp?.s === 'plus') return S.df === 'mine' ? 'mine' : 'new'; if (t.type === 'personne' && t.k === 'fait') return t.ress?.length ? '' : 'creer'; return ''; }
     /** où ira la ligne : 'rien' · 'piste' · 'fiche' · 'enq' · 'deux' · 'note' · 'panier' (t.dest : choisi à la main ; une ligne sans preuve n'entre sur la fiche que si on le dit) */
@@ -511,7 +608,7 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
     function sideOf(t, k) {
         if (t.k !== 'fait') return null; if (t.type === 'personne') return t.qui ? {role: 'personne', name: t.qui, lien: null} : null;
         if (t.type === 'mariage') { const n = spouseOf(t); if (!n) return null; const sp = (k?.links || []).filter(x => x.role === 'conjoint' || /^(époux|épouse|conjoint)/.test(x.rel || '')); return {role: 'conjoint', name: n, lien: sp.find(x => sameName(n, x.name)) || null}; }
-        const o = aboutOther(t, k); return o ? {role: 'autre', name: o, lien: (k?.links || []).find(x => sameName(o, x.name)) || null} : null;
+        const o = aboutOther(t, k); return o ? {role: 'autre', name: o, lien: linkOf(o, t.lien, k?.links)} : null;
     }
     /** ce qu'on demande au serveur pour une ligne cochée (lib/trouvailles.php, trv_file). Choix de l'écran : t.dest, t.choix, t.gens {how: 'fiche'|'creer'|'sans'|'main', id}, t.pid, t.medias */
     function askOf(t, S = DEF, k = null) {
@@ -528,12 +625,12 @@ Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.
     const bare = n => flat(String(n || '').replace(/^.*[\\/]/, '').replace(/\.[a-z0-9]{2,5}$/i, '')).replace(/ /g, '');
     /** [{name, rows: [indices], why: 'nom'|'page'|'cote'|''}] */
     function matchImages(names, rows) {
-        return names.map(name => {
+        const given = new Set(names.map(bare)); return names.map(name => {
             const b = bare(name), nums = (String(name).replace(/\.[a-z0-9]{2,5}$/i, '').match(/\d+/g) || []).map(Number), usable = rows.map((t, i) => [t, i]).filter(([t]) => t.k === 'fait' && !t.fait);
             let L = usable.filter(([t]) => t.image && bare(t.image) === b); if (L.length) return {name, rows: L.map(x => x[1]), why: 'nom'};
             if (b.length >= 6) { L = usable.filter(([t]) => t.image && bare(t.image).length >= 6 && (bare(t.image).includes(b) || b.includes(bare(t.image)))); if (L.length) return {name, rows: L.map(x => x[1]), why: 'nom'}; }
             L = usable.filter(([t]) => t.source.cote && flat(t.source.cote).replace(/ /g, '').length >= 4 && b.includes(flat(t.source.cote).replace(/ /g, ''))); const cote = L.length ? L : null;
-            const pages = t => (String(t.source.page || '').match(/\d+/g) || []).slice(0, 1).map(Number); const P = (cote || usable).filter(([t]) => !t.image && pages(t).some(n => nums.includes(n) && (n > 9 || nums.length === 1))); if (P.length) return {name, rows: P.map(x => x[1]), why: 'page'};
+            const pages = t => (String(t.source.page || '').match(/\d+/g) || []).slice(0, 1).map(Number); const P = (cote || usable).filter(([t]) => (!t.image || !given.has(bare(t.image))) && pages(t).some(n => nums.includes(n) && (n > 9 || nums.length === 1))); if (P.length) return {name, rows: P.map(x => x[1]), why: 'page'};
             return cote ? {name, rows: cote.map(x => x[1]), why: 'cote'} : {name, rows: [], why: ''};
         });
     }
@@ -575,6 +672,6 @@ Voici un recensement utile : https://archives.example.org/recensement/14 (Valomb
     /** la fiche inventée de l'exemple, pour montrer la comparaison */
     const EXAMPLE_KNOWN = {id: 0, name: 'Léon MAZAUD', years: '1893–1958', events: [{id: 1, tag: 'BIRT', slug: 'birth', label: 'Naissance', date: '4 mars 1893', place: 'Valombre-le-Haut', text: ''}, {id: 2, tag: 'MARR', slug: 'marriage', label: 'Mariage', date: '8 février 1919', place: 'Valombre-le-Haut', text: '', with: 'Jeanne DURAND'}, {id: 3, tag: 'DEAT', slug: 'death', label: 'Décès', date: '2 octobre 1958', place: 'Limoges', text: ''}], links: [{rel: 'épouse', name: 'Jeanne DURAND', years: ''}], people: {'marcel mazaud': [{id: 0, name: 'Marcel MAZAUD', years: '1896–1971'}]}};
 
-    return {TYPES, VU, WHO, KINDS, DEF, LANGS, TAGS, ONCE, MORE, MAX, cleanSettings, consigne, resume, parse, findJson, loose, findTables, fromText, factsOf, readSource, sentences, peopleOf, placeOf, findDates, dateOf, dateText, dateCmp, yearOf, splitName, relOf, typeOf, vuOf, cleanUrl, fold, flat, near, sameName, placeSame, moreOf,
+    return {TYPES, VU, WHO, KINDS, DEF, LANGS, TAGS, ONCE, MORE, MAX, cleanSettings, consigne, resume, parse, findJson, loose, findTables, fromText, factsOf, readSource, sentences, peopleOf, placeOf, findDates, dateOf, dateText, dateCmp, yearOf, splitName, relOf, typeOf, vuOf, cleanUrl, fold, flat, near, sameName, linkOf, otherThan, facing, placeSame, moreOf,
         compare, doubts, maybeAlive, hasSource, weak, kindOf, state, locked, checked, choice, destOf, matchImages, cross, srcText, links, markText, guessPerson, extraText, spouseOf, jobText, eventOf, personOf, relationOf, aboutOther, sideOf, askOf, EXAMPLE, EXAMPLE_TEXT, EXAMPLE_KNOWN, str, long};
 });

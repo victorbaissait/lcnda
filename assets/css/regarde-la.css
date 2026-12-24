@@ -118,7 +118,7 @@
 .rla-group h3 small { color: var(--muted); font-weight: 700; }
 .rla-cou { max-height: 420px; overflow: auto; border: var(--line); }
 .rla-cou table, .rla-tb table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.rla-cou th, .rla-cou td { text-align: left; padding: 6px 10px; border-bottom: 1.5px solid var(--ink); }
+.rla-cou th, .rla-cou td { text-align: left; padding: 6px 10px; border-bottom: var(--line); border-bottom-width: 1.5px; }
 .rla-cou thead th { position: sticky; top: 0; background: var(--ink); color: var(--white); }
 .rla-cou td:last-child { width: 45%; }
 .rla-cou td:nth-child(2), .rla-cou th:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
@@ -135,7 +135,7 @@
 .rla-ra small { display: block; font-weight: 400; color: var(--muted); }
 .rla-ranges { display: grid; gap: 10px; margin: 12px 0; }
 .rla-sortes { list-style: none; margin: 8px 0; padding: 0; border: var(--line); }
-.rla-sortes li { display: flex; gap: 6px; align-items: center; margin: 0; padding: 3px 8px; border-top: 1.5px solid var(--ink); font-size: 14px; }
+.rla-sortes li { display: flex; gap: 6px; align-items: center; margin: 0; padding: 3px 8px; border-top: var(--line); border-top-width: 1.5px; font-size: 14px; }
 .rla-sortes li:first-child { border-top: 0; }
 .rla-sortes label { flex: 1; display: flex; gap: 9px; align-items: center; min-height: 38px; min-width: 0; font-weight: 600; }
 .rla-acts input[type="number"] { width: 72px; }
@@ -166,7 +166,7 @@
 .rla-lead.is-no > div span { color: var(--rla-no); }
 .rla-lead.is-no { background: var(--blue-soft); }
 .rla-tb { overflow-x: auto; border: var(--line); margin: 8px 0; }
-.rla-tb th, .rla-tb td { text-align: left; vertical-align: top; padding: 8px 11px; border-bottom: 1.5px solid var(--ink); font-size: 14.5px; }
+.rla-tb th, .rla-tb td { text-align: left; vertical-align: top; padding: 8px 11px; border-bottom: var(--line); border-bottom-width: 1.5px; font-size: 14.5px; }
 .rla-tb tr:last-child td { border-bottom: 0; }
 .rla-tb thead th { background: var(--ink); color: var(--white); }
 .rla-ex { margin: 4px 0 12px; }
@@ -177,26 +177,29 @@
 .rla-phr { border: var(--line); background: var(--blue-soft); padding: 9px 12px; }
 .rla-phr p { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }
 .rla-lett { border: var(--line); margin: 10px 0; }
-.rla-lett > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 12px; padding: 8px 11px; border-top: 1.5px solid var(--ink); }
+.rla-lett > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 12px; padding: 8px 11px; border-top: var(--line); border-top-width: 1.5px; }
 .rla-lett > div:first-child { border-top: 0; }
 .rla-lett small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 .rla-lett .rla-in { display: inline; }
-.rla-lett kbd { max-width: 100%; }
-.rla-bigr > div { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); gap: 4px 12px; padding: 7px 0; border-top: 1.5px solid var(--ink); }
+.rla-lett kbd { max-width: 100%; align-self: start; }
+.rla-bigr > div { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); gap: 4px 12px; padding: 7px 0; border-top: var(--line); border-top-width: 1.5px; }
 .rla-bigr > div:first-child { border-top: 0; }
-.rla-vue { display: grid; grid-template-columns: 1fr 1fr; min-height: 170px; border: var(--line); box-shadow: 5px 5px 0 var(--blue-bright); background: var(--white); margin: 0 5px 14px 0; }
-.rla-vue > div { display: grid; align-content: space-between; gap: 8px; padding: 10px 12px; font-size: 14px; }
+.rla-vue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; row-gap: 12px; min-height: 170px; border: var(--line); box-shadow: 5px 5px 0 var(--blue-bright); background: var(--white); margin: 0 5px 14px 0; }
+.rla-vue > div { display: grid; grid-row: 1 / 5; grid-template-rows: auto auto auto 1fr; grid-template-rows: subgrid; gap: 12px; padding: 10px 12px; font-size: 14px; } /* les deux pages gardent leurs lignes à la même hauteur */
+.rla-vt { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-height: 28px; }
 .rla-vue > div + div { border-left: var(--line); }
 .rla-vue i { height: 7px; background: repeating-linear-gradient(90deg, var(--muted) 0 14px, transparent 14px 18px); opacity: .55; }
 .rla-vue i + i { width: 75%; }
-.rla-fol { justify-self: end; font-weight: 900; border: var(--line); padding: 0 7px; }
-.rla-quiz button { display: block; width: 100%; text-align: left; border: var(--line); border-radius: 0; background: var(--white); color: var(--ink); padding: 9px 12px; margin: 0 0 7px; font: inherit; font-weight: 700; min-height: 44px; cursor: pointer; }
-.rla-quiz button:hover { background: var(--blue-soft); }
-.rla-quiz button.is-good { background: var(--rla-ok); border-color: var(--rla-ok); color: #fff; }
-:root[data-theme="dark"] .rla-quiz button.is-good { color: #06130a; }
-.rla-quiz button.is-bad { border-style: dashed; color: var(--muted); }
+.rla-fol { font-weight: 900; border: var(--line); padding: 0 7px; }
+.rla-quiz > button { display: block; width: 100%; text-align: left; border: var(--line); border-radius: 0; background: var(--white); color: var(--ink); padding: 9px 12px; margin: 0 0 7px; font: inherit; font-weight: 700; min-height: 44px; cursor: pointer; }
+.rla-quiz > button:hover { background: var(--blue-soft); }
+.rla-quiz > button.is-good { background: var(--rla-ok); border-color: var(--rla-ok); color: #fff; }
+:root[data-theme="dark"] .rla-quiz > button.is-good { color: #06130a; }
+.rla-quiz > button.is-bad { border-style: dashed; color: var(--muted); }
+.rla-quiz h4 { text-transform: none; letter-spacing: 0; font-size: 1em; margin: 14px 0 8px; }
+.rla-f .ui-num-input { width: 62px; min-width: 62px; padding-left: 6px; padding-right: 6px; }
 .rla-gloss { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
-.rla-gloss p { margin: 0; padding: 8px 0; border-top: 1.5px solid var(--ink); }
+.rla-gloss p { margin: 0; padding: 8px 0; border-top: var(--line); border-top-width: 1.5px; }
 
 @media (max-width: 900px) {
     .rla-two, .rla-duo { grid-template-columns: minmax(0, 1fr); }

@@ -26,7 +26,7 @@
     const snapshot = () => JSON.stringify(S());
 
     /* ═════ Le cadre (dessiné une fois ; refresh() ne change que ce qui bouge, les créateurs gardent leurs valeurs) ═════ */
-    const sample = (cls = '') => `<span>${esc(t('Né à'))} <button type="button" tabindex="-1" class="link-button fl-place-link lks-demo-int">Saint-Amand-Montrond, Cher, Centre-Val de Loire, France</button>, ${esc(t('fils de'))} <button type="button" tabindex="-1" class="table-link lks-demo-int">Jean MAZAUD</button>.</span><br>
+    const sample = (cls = '') => `<span>${esc(t('Né à'))} <button type="button" tabindex="-1" class="link-button fl-place-link lks-demo-int">Valombre-les-Bois, Eure-et-Loir, Centre-Val de Loire, France</button>, ${esc(t('fils de'))} <button type="button" tabindex="-1" class="table-link lks-demo-int">Jean MAZAUD</button>.</span><br>
         <span>${esc(t('En ligne :'))} <a class="ui-ext-link lks-demo-ext" href="https://archives.example/cher" tabindex="-1" data-lks-demo>↗ ${esc(t('Archives du Cher'))}</a> · <a class="ui-ext-link lks-demo-ext lks-vis" href="https://archives.example/1782" tabindex="-1" data-lks-demo>↗ ${esc(t('Registre 1782 (déjà vu)'))}</a></span>${cls}`;
     const rs = (k, what) => `<button type="button" class="icon-button small lks-rs" data-lks-reset="${k}" title="${esc(t('↺ Remettre comme l’app : {what}', {what: t(what)}))}" aria-label="${esc(t('↺ Remettre comme l’app : {what}', {what: t(what)}))}">↺</button>`;
     const color = (k, label) => `<div class="lks-field" data-lks-field="${k}"><span class="lks-lab">${esc(t(label))} ${rs(k, label)}</span><span data-lks-color="${k}"></span><small class="lks-app" data-lks-app="${k}">${esc(t('comme l’app'))}</small></div>`;
@@ -62,7 +62,7 @@
                     ${range('u_dash', 'Longueur d’un tiret', 2, 20, 6)}${range('u_gap', 'Espace entre tirets', 1, 16, 4)}
                     ${sel('u_when', 'Quand', [['always', 'Toujours'], ['hover', 'Seulement au survol'], ['nohover', 'Disparaît au survol']])}
                     ${sel('u_anim', 'Animation', [['none', 'Aucune'], ['draw', 'Se dessine au survol'], ['grow', 'Grossit au survol']])}
-                </div><div class="lks-bp">${esc(t('Exemple :'))} <a class="lks-bprev" id="lks-ulprev" tabindex="0">Saint-Amand-Montrond</a></div>
+                </div><div class="lks-bp">${esc(t('Exemple :'))} <a class="lks-bprev" id="lks-ulprev" tabindex="0">Valombre-les-Bois</a></div>
                 <div class="lks-row lks-keep"><label class="lks-lab-col">${esc(t('Nom de mon trait'))}<input type="text" maxlength="40" data-lks-name="ul"></label><button type="button" class="button small" data-lks-keep="ul">💾 ${esc(t('Enregistrer ce trait'))}</button></div></div></div>
             <div class="lks-card"><h4>🔲 ${esc(t('Cadre'))} ${rs('bx', 'Cadre')}<span class="lks-sp"></span><button type="button" class="button small secondary" data-lks-open="bx">✏️ ${esc(t('Créer le mien'))}</button></h4>
                 <div class="lks-choices" data-lks-choices="bx"></div><div class="lks-mine" data-lks-mine="bx"></div>
@@ -119,7 +119,7 @@
         const b = box(); if (!b) return;
         const E = L(), s = S(), cur = side();
         b.querySelectorAll('[data-lks-tab]').forEach(x => { const on = x.dataset.lksTab === T; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); x.removeAttribute('aria-pressed'); });
-        q('[data-lks-tabnote]').textContent = T === 'int' ? t('Les liens qui restent dans l’app : un lieu (« Saint-Amand-Montrond… » sur une fiche), le nom d’une personne, une fiche, une source.') : t('Les liens qui ouvrent un site internet (↗), dans un nouvel onglet.');
+        q('[data-lks-tabnote]').textContent = T === 'int' ? t('Les liens qui restent dans l’app : un lieu (« Valombre-les-Bois… » sur une fiche), le nom d’une personne, une fiche, une source.') : t('Les liens qui ouvrent un site internet (↗), dans un nouvel onglet.');
         b.querySelectorAll('[data-lks-only]').forEach(x => { x.hidden = x.dataset.lksOnly !== T; });
         // tout prêts
         const preOn = k => { const p = E.base(k); return ['c', 'h', 'ul', 'bx', 'ico', 'ip'].every(f => (p[f] ?? null) === (cur[f] ?? null)); };

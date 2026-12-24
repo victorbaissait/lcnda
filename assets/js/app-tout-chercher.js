@@ -511,6 +511,7 @@
             case 'basket': if (ext.connexions?.openBasketView) return ext.connexions.openBasketView(); return go('paniers');
             case 'succ_act': return ext.successions?.open?.(id);
             case 'succ_case': return ext.successoral?.openCase?.(id);
+            case 'regline': return ext.rangerTrouve?.open('registre', {ligne: id}); // 📚 un nom d'un registre : sa photo, sa zone allumée (heritage-registre-entier.js)
             case 'data': return openData(it);
             // 🔎 « pers » : Cartes et diagrammes, Trésors, Corbeille
             case 'diagram': return ext.openDiagram?.(id);

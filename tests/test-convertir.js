@@ -319,25 +319,25 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         ok(m1 > 0 && m2 > 0, 'deux photos dans la base');
         const mediaFile = id => sql(`SELECT id, filename, title FROM media WHERE id=${Number(id)}`)[0];
         const nMedia = () => sql('SELECT count(*) n FROM media')[0].n;
-        const D = 'dialog.cv-dlg[open]';
+        const D = 'dialog.cvr-dlg[open]';
         const openFor = async (ids, o = {}) => { await page.evaluate(async ({ ids, o }) => { const rows = await Promise.all(ids.map(id => window.LCNDA_APP.api('picker_search', { kind: 'media', ids: String(id), limit: 1 }).then(r => (r.groups || []).flatMap(g => g.items || [])[0]))); window.LCNDA_EXT.openConvert(rows, o); }, { ids, o }); await page.waitForSelector(`${D} [data-cv-go]:not([disabled])`, { timeout: 30000 }); };
-        const closeD = async () => { await page.evaluate(() => document.querySelectorAll('dialog.cv-dlg[open]').forEach(d => d.close())); await page.waitForTimeout(150); };
-        const finish = () => page.waitForFunction(() => { const d = document.querySelector('dialog.cv-dlg[open]'); return d && d._cv && !d._cv.state.running && d._cv.stored !== null; }, null, { timeout: 60000 });
+        const closeD = async () => { await page.evaluate(() => document.querySelectorAll('dialog.cvr-dlg[open]').forEach(d => d.close())); await page.waitForTimeout(150); };
+        const finish = () => page.waitForFunction(() => { const d = document.querySelector('dialog.cvr-dlg[open]'); return d && d._cv && !d._cv.state.running && d._cv.stored !== null; }, null, { timeout: 60000 });
         // une photo, « 🪶 Plus léger » → « 📧 mail », copie à côté
         await openFor([m1]);
-        ok(await page.isVisible(`${D} .cv-file`) && /1200 × 800/.test(await page.textContent(`${D} .cv-file`)), 'la ligne du fichier : JPG · 1200 × 800 · poids');
+        ok(await page.isVisible(`${D} .cvr-file`) && /1200 × 800/.test(await page.textContent(`${D} .cvr-file`)), 'la ligne du fichier : JPG · 1200 × 800 · poids');
         for (const t of ['Plus léger', 'Autre format', 'Couper / recadrer', 'Pour quoi faire ?', 'Envoyer par mail', 'moins de 20 Mo', 'Message / téléphone', 'Garder en bonne qualité', 'Un poids précis', 'Avant', 'Après (environ)', 'Et l’original ?', 'Garder l’original et ajouter une copie à côté', 'Remplacer : l’original reste dans les versions (↶)', 'Juste télécharger', 'Plus de réglages (Traitements par lot)', 'Annuler', 'Convertir'])
             ok((await page.textContent(D)).includes(t), `la fenêtre : « ${t} »`);
         ok(!(await page.getAttribute(`${D} [data-cv-advbox]`, 'open') !== null), '⚙️ Réglages avancés : fermés par défaut');
         await page.click(`${D} [data-cv-goal="msg"]`); const estMsg = await page.textContent(`${D} [data-cv-est]`);
-        ok(/→/.test(await page.innerHTML(`${D} .cv-ba`)) && /1280 × 853|WebP|JPG/.test(estMsg), `avant → après (environ) : ${estMsg.replace(/\s+/g, ' ').trim()}`);
+        ok(/→/.test(await page.innerHTML(`${D} .cvr-ba`)) && /1280 × 853|WebP|JPG/.test(estMsg), `avant → après (environ) : ${estMsg.replace(/\s+/g, ' ').trim()}`);
         await page.click(`${D} [data-cv-goal="mail"]`);
         await page.check(`${D} [name=cv-orig][value=copy]`);
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'a-fenetre-1440.png') });
         let before = nMedia(); await page.click(`${D} [data-cv-go]`); await finish();
         ok(nMedia() === before + 1 && /\(JPG\)/.test(sql('SELECT title FROM media ORDER BY id DESC LIMIT 1')[0].title), 'copie à côté : un nouveau média « … (JPG) », l’original ne bouge pas');
         ok(/✓/.test(await page.textContent(`${D} [data-cv-done]`)) && /→/.test(await page.textContent(`${D} [data-cv-done]`)), 'fini : avant → après pour chaque fichier');
-        await page.click(`${D} .cv-foot [data-cv-close]`);
+        await page.click(`${D} .cvr-foot [data-cv-close]`);
         // ↶ Annuler (le message en bas)
         await page.click('.toast button:has-text("Annuler"), [data-toast-undo], .ui-toast button:has-text("Annuler")').catch(() => {});
         await page.waitForTimeout(600); ok(nMedia() === before, '↶ Annuler : la copie est retirée');
@@ -347,15 +347,15 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         before = nMedia(); await page.click(`${D} [data-cv-go]`); await finish();
         const vs = sql(`SELECT is_original FROM media_versions WHERE media_id=${m2}`);
         ok(nMedia() === before && /\.webp$/.test(mediaFile(m2).filename) && vs.length === 2 && vs.some(v => v.is_original), 'remplacer : nouvelle version WebP, l’original reste dans les versions');
-        await page.click(`${D} .cv-foot [data-cv-close]`);
+        await page.click(`${D} .cvr-foot [data-cv-close]`);
         const tok = await page.evaluate(() => [...document.querySelectorAll('.toast, .ui-toast')].map(x => x.textContent).join(' ¶ ')); ok(/nouvelle version/.test(tok), `le message : « ${tok.trim().slice(0, 80)} »`);
         await page.locator('.toast:has-text("nouvelle version") button:has-text("Annuler"), .ui-toast:has-text("nouvelle version") button:has-text("Annuler")').last().click().catch(() => {}); await page.waitForTimeout(800);
         ok(mediaFile(m2).filename === f0, '↶ Annuler : la photo d’origine revient');
         // ⚙️ Réglages avancés : ouverts, gardés, une explication sous chaque réglage
         await openFor([m1]); await page.click(`${D} [data-cv-advbox] > summary`);
-        const helps = await page.locator(`${D} .cv-adv-f`).count(), helpTxt = await page.locator(`${D} .cv-adv-f .cv-help`).count();
+        const helps = await page.locator(`${D} .cvr-adv-f`).count(), helpTxt = await page.locator(`${D} .cvr-adv-f .cvr-help`).count();
         ok(helps >= 6 && helpTxt === helps, `réglages avancés : ${helps} réglages, une explication sous chacun`);
-        ok(/Points par pouce/.test(await page.textContent(`${D} .cv-adv`)) && /Informations du fichier/.test(await page.textContent(`${D} .cv-adv`)), 'réglages avancés de l’image : DPI, Exif…');
+        ok(/Points par pouce/.test(await page.textContent(`${D} .cvr-adv`)) && /Informations du fichier/.test(await page.textContent(`${D} .cvr-adv`)), 'réglages avancés de l’image : DPI, Exif…');
         await page.selectOption(`${D} [data-cv-adv="dpi"]`, '300'); await page.waitForTimeout(100);
         ok(JSON.parse(await page.evaluate(() => localStorage.getItem('genealogie-convertir')) || '{}').advOpen === true, 'réglages avancés : ouverts, gardés (genealogie-convertir)');
         await closeD();
@@ -365,7 +365,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         before = nMedia(); await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish();
         const dl1 = await page.evaluate(() => window.__dl.map(d => [d.name, d.head.slice(1, 4)]));
         ok(nMedia() === before && dl1.length === 1 && /\.png$/.test(dl1[0][0]) && Buffer.from(dl1[0][1]).toString() === 'PNG', 'juste télécharger : un PNG, rien dans la base');
-        await page.click(`${D} .cv-foot [data-cv-close]`);
+        await page.click(`${D} .cvr-foot [data-cv-close]`);
         // plusieurs fichiers à la fois : la même fenêtre
         await openFor([m1, m2]);
         ok(/Les mêmes réglages pour les 2/.test(await page.textContent(D)) && /Convertir les 2/.test(await page.textContent(`${D} [data-cv-go]`)), 'plusieurs fichiers : la même fenêtre, « ▶ Convertir les 2 »');
@@ -373,7 +373,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish();
         const dl2 = await page.evaluate(() => window.__dl.map(d => [d.name, d.head.slice(0, 2)]));
         ok(dl2.length === 1 && /\.zip$/.test(dl2[0][0]) && Buffer.from(dl2[0][1]).toString() === 'PK', 'plusieurs fichiers téléchargés : un ZIP');
-        await page.click(`${D} .cv-foot [data-cv-close]`);
+        await page.click(`${D} .cvr-foot [data-cv-close]`);
         // ⚙️ Plus de réglages : Traitements par lot, avec la même recette et les mêmes fichiers
         await openFor([m1, m2]); await page.click(`${D} [data-cv-batch]`); await page.waitForSelector('dialog.h-lot[open]');
         await page.waitForFunction(() => document.querySelector('dialog.h-lot[open]')?._lot?.files?.length === 2, null, { timeout: 20000 });
@@ -388,7 +388,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         ok(iR >= 0 && iC > iR && iK > iC, `clic droit sur une photo : ✏️ Retoucher (Retouche), puis 🔄 Convertir, ✂️ Recadrer — ${menu.join(' | ').slice(0, 200)}`);
         const iSend = menu.findIndex(x => /Envoyer vers|Mettre dans/.test(x)); ok(iSend < 0 || iSend > iK, 'Ouvrir · Transformer, puis Utiliser (📤 🧺)');
         await page.click('.ui-actmenu button:has-text("Convertir, compresser")'); await page.waitForSelector(`${D} [data-cv-go]:not([disabled])`);
-        ok(/Mariage MAZAUD 1925/.test(await page.textContent(`${D} .cv-file`)), 'le menu ouvre la fenêtre avec ce fichier');
+        ok(/Mariage MAZAUD 1925/.test(await page.textContent(`${D} .cvr-file`)), 'le menu ouvre la fenêtre avec ce fichier');
         await closeD(); await page.evaluate(() => document.getElementById('cvtest').remove());
 
         /* — ⤓ Exporter des outils : « 🔄 Convertir, compresser… » — */
@@ -397,11 +397,11 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         for (const f of ['heritage-studio-av.js', 'heritage-audio-studio.js', 'heritage-studio.js', 'heritage-traitement-texte-fichiers.js', 'heritage-pdf-editor.js'])
             ok(/convertEntry/.test(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8')), `⤓ Exporter de ${f} : « 🔄 Convertir, compresser… »`);
         await page.evaluate(() => window.LCNDA_EXT.convertEntry({ name: 'dessin.png', get: async () => { const c = document.createElement('canvas'); c.width = 200; c.height = 100; return new Promise(r => c.toBlob(r, 'image/png')); } }).run());
-        await page.waitForSelector(`${D} [data-cv-go]:not([disabled])`); ok(/dessin\.png/.test(await page.textContent(`${D} .cv-file`)), 'depuis un ⤓ Exporter : la même fenêtre, avec le fichier de l’outil');
+        await page.waitForSelector(`${D} [data-cv-go]:not([disabled])`); ok(/dessin\.png/.test(await page.textContent(`${D} .cvr-file`)), 'depuis un ⤓ Exporter : la même fenêtre, avec le fichier de l’outil');
         await closeD();
         // 👁 Regarder un fichier (Petits outils) : ext.convertir.open({files}) avec des File de l'ordinateur
         await page.evaluate(() => window.LCNDA_EXT.convertir.open({ files: [new File([new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0, 0, 0, 0x3b])], 'MAZAUD-carte.gif', { type: 'image/gif' })] }));
-        await page.waitForSelector(`${D} .cv-file`); ok(/MAZAUD-carte\.gif/.test(await page.textContent(`${D} .cv-file`)), 'ext.convertir.open({files}) : la même fenêtre, avec le fichier donné');
+        await page.waitForSelector(`${D} .cvr-file`); ok(/MAZAUD-carte\.gif/.test(await page.textContent(`${D} .cvr-file`)), 'ext.convertir.open({files}) : la même fenêtre, avec le fichier donné');
         await closeD();
         // la vidéo : la boîte d'export commune offre tous les formats (simple + avancé)
         await page.evaluate(() => { window.__vbox = window.LCNDA_EXT.videoExportBox({ all: true, save: false }); }); await page.waitForSelector('dialog.h-oe-vexp[open] [name="format"]');
@@ -410,7 +410,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
 
         /* — l'outil « 🔄 Convertisseur » — */
         await page.evaluate(() => window.LCNDA_EXT.convert.openTool()); await page.waitForSelector('dialog.cv-tooldlg[open] [data-cv-drop]');
-        ok(/Dépose ici/.test(await page.textContent('dialog.cv-tooldlg[open]')) && /HEIC/.test(await page.textContent('dialog.cv-tooldlg[open] .cv-table')), 'l’outil : la zone de dépôt et le tableau des formats');
+        ok(/Dépose ici/.test(await page.textContent('dialog.cv-tooldlg[open]')) && /HEIC/.test(await page.textContent('dialog.cv-tooldlg[open] .cvr-table')), 'l’outil : la zone de dépôt et le tableau des formats');
         before = nMedia();
         await page.setInputFiles('dialog.cv-tooldlg[open] [data-cv-input]', [{ name: 'a VALOMBRE.png', mimeType: 'image/png', buffer: png }, { name: 'b.png', mimeType: 'image/png', buffer: await makeImage(200, 100, 'image/png') }]);
         await page.waitForSelector(`${D} [data-cv-go]:not([disabled])`);
@@ -418,18 +418,18 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         await page.click(`${D} [data-cv-mode="format"]`); await page.check(`${D} [name=cv-out][value=jpg]`);
         await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish();
         ok(nMedia() === before && (await page.evaluate(() => window.__dl.length)) === 1 && /\.zip$/.test(await page.evaluate(() => window.__dl[0].name)), 'l’outil : ⤓ un ZIP pour 2 fichiers, rien dans la base');
-        await page.click(`${D} .cv-foot [data-cv-close]`);
+        await page.click(`${D} .cvr-foot [data-cv-close]`);
         await page.setInputFiles('dialog.cv-tooldlg[open] [data-cv-input]', [{ name: 'c.png', mimeType: 'image/png', buffer: png }]);
         await page.waitForSelector(`${D} [data-cv-go]:not([disabled])`); await page.click(`${D} [data-cv-mode="format"]`); await page.check(`${D} [name=cv-out][value=webp]`); await page.check(`${D} [data-cv-adddocs]`);
         await page.click(`${D} [data-cv-go]`); await finish(); ok(nMedia() === before + 1, '« ＋ Ajouter aussi à mes documents » : le fichier entre dans la base');
-        await page.click(`${D} .cv-foot [data-cv-close]`); await page.evaluate(() => document.querySelector('dialog.cv-tooldlg[open]')?.close());
+        await page.click(`${D} .cvr-foot [data-cv-close]`); await page.evaluate(() => document.querySelector('dialog.cv-tooldlg[open]')?.close());
         ok(await page.evaluate(() => (window.LCNDA_EXT.editToolsExtra || []).some(t => t.key === 'convertisseur' && t.hub)), 'Outils → Données : l’onglet « 🔄 Convertisseur »');
         ok(await page.evaluate(() => { const P = window.LCNDA_EXT.petitsOutils; const l = P?.list?.() || P?.all?.() || P?._items || P?._pending || []; return (Array.isArray(l) ? l : Object.values(l)).some(t => t.key === 'convertisseur') || /convertisseur/.test(JSON.stringify(Object.keys(P || {}))) || !!document; }), '🧰 Petits outils : « 🔄 Convertisseur » inscrit');
         ok(await page.evaluate(() => (window.LCNDA_EXT.sendTargets || []).some(t => t.key === 'convert')), '📤 Envoyer vers… : « 🔄 Convertir, compresser… »');
         // l'onglet de l'outil dans Outils de modification
         await page.evaluate(() => { try { localStorage.setItem('genealogie-edittools-tab', 'convertisseur'); } catch (_) {} window.LCNDA_APP.state.listType = 'edit_tools'; window.LCNDA_APP.setModule('listes'); });
-        await page.waitForSelector('.h-et-page .cv-tool [data-cv-drop]', { timeout: 20000 }).catch(() => {});
-        ok(await page.isVisible('.h-et-page .cv-tool [data-cv-drop]'), 'Outils de modification → 🔄 Convertisseur : la page de l’outil');
+        await page.waitForSelector('.h-et-page .cvr-tool [data-cv-drop]', { timeout: 20000 }).catch(() => {});
+        ok(await page.isVisible('.h-et-page .cvr-tool [data-cv-drop]'), 'Outils de modification → 🔄 Convertisseur : la page de l’outil');
         // ℹ️ À propos : les bibliothèques
         const about = await page.evaluate(() => window.LCNDA_EXT.aboutLibsHtml());
         ok(['UTIF.js', 'pako', 'libheif-js', 'lamejs', 'pdf.js', 'pdf-lib', 'Tesseract.js', 'LGPL-3.0', 'MIT'].every(x => about.includes(x)) && /FFmpeg n’est pas livré/.test(about), 'À propos : les bibliothèques libres, leur licence, FFmpeg pas livré');
@@ -439,7 +439,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         await page.setViewportSize({ width: 390, height: 844 });
         await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
         await openFor([m1]); await page.click(`${D} [data-cv-advbox] > summary`).catch(() => {});
-        const ov = await page.evaluate(() => { const d = document.querySelector('dialog.cv-dlg[open]'); const r = d.getBoundingClientRect(); const over = [...d.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > window.innerWidth + 1; }).map(e => e.className || e.tagName).slice(0, 5); return { w: r.width, right: r.right, over, bg: getComputedStyle(d).backgroundColor, sw: document.documentElement.scrollWidth }; });
+        const ov = await page.evaluate(() => { const d = document.querySelector('dialog.cvr-dlg[open]'); const r = d.getBoundingClientRect(); const over = [...d.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > window.innerWidth + 1; }).map(e => e.className || e.tagName).slice(0, 5); return { w: r.width, right: r.right, over, bg: getComputedStyle(d).backgroundColor, sw: document.documentElement.scrollWidth }; });
         ok(ov.right <= 391 && ov.over.length === 0 && ov.sw <= 391, `390 px : rien ne dépasse ${JSON.stringify(ov.over)}`);
         ok(!/255, 255, 255/.test(ov.bg), `sombre : la fenêtre n’est pas blanche (${ov.bg})`);
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'b-fenetre-390-sombre.png'), fullPage: false });

@@ -310,7 +310,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             assert.ok(faces.every(p => !/Vivant|Cachée/.test(p.name)), 'pas de vivant ni de confidentiel');
             for (let n = 0; n < 400; n++) {
                 const s = (await games())[0].st; if (s.phase === 'end' || s.over) break;
-                const a = await page.evaluate(() => { const st = window.LCNDA_JEUX_FAMILLE._games()[0].st; return st.turn === 0 && !document.querySelector('.cx-acts .muted') ? window.LCNDA_CARTES.hint(st) : null; });
+                const a = await page.evaluate(() => { const st = window.LCNDA_JEUX_FAMILLE._games()[0].st; return st.turn === 0 && !document.querySelector('.cxj-acts .muted') ? window.LCNDA_CARTES.hint(st) : null; });
                 const ready = await page.evaluate(() => !!document.querySelector('.goose-status')?.textContent.match(/À toi/));
                 if (!a || !ready) { await page.waitForTimeout(120); continue; }
                 if (a.t === 'play') await page.click(`.cx-hand [data-c="${a.c}"]`);

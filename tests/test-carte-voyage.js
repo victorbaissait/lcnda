@@ -269,7 +269,8 @@ const live = async () => {
                     assert.doesNotMatch(await preview(), SECRET, 'la personne vivante ne vient pas');
                     await openApp(); await p.check('[data-cv-src][value="two"]');
                     await put('cvp2a', 1); await put('cvp2b', 2); await p.click('.cv-app [data-cq-go]'); await waitPreview(/data-cv-routes="2"/);
-                    h = await preview(); has(h, /Les voyages de Jean MAZAUD et de Marie LACOMBE/); has(h, /class="cv-dates"[^>]*>1830 – 1856/, 'les années calculées'); assert.doesNotMatch(h, SECRET); assert.doesNotMatch(h, /Personne #/);
+                    await waitPreview(/class="cv-dates"[^>]*>1830 – 1856/).catch(() => {}); // (le dessin définitif : un premier peut venir avant tous les lieux)
+                    h = await preview(); has(h, /Les voyages de Jean MAZAUD et de Marie LACOMBE/); has(h, /class="cv-dates"[^>]*>1830 – 1856/, 'les années calculées, lu : « ' + (h.match(/class="cv-dates"[^>]*>([^<]*)/)?.[1] ?? 'aucune') + ' »'); assert.doesNotMatch(h, SECRET); assert.doesNotMatch(h, /Personne #/);
                     await noSide(); await shot(p, `voyage-deux-${tag}`);
                 });
                 await t(`export : SVG valide qui s’ouvre comme une image (${label})`, async () => {

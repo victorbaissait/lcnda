@@ -96,7 +96,7 @@
             <div class="rl-sum" role="img" aria-label="${esc(T('{a} prouvés, {b} supposés, {c} manques', {a: r.proven.length, b: r.supposed.length, c: r.missing.length}))}">
                 <span class="rl-count is-proven"><b>${r.proven.length}</b> ${esc(T('prouvés'))}</span><span class="rl-count is-supposed"><b>${r.supposed.length}</b> ${esc(T('supposés'))}</span><span class="rl-count is-missing"><b>${r.missing.length}</b> ${esc(T('manques'))}</span>
                 <span class="rl-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></div>
-            <div class="rl-grid">
+            <div class="rll-grid">
                 ${sec('proven', '✅', 'Prouvé', 'Un fait avec au moins une source, à la date précise.', r.proven, 'Aucun fait n’a encore de source.')}
                 ${sec('supposed', '🤔', 'Supposé', 'Sans source, ou à la date approximative, estimée ou douteuse.', r.supposed, 'Rien de supposé : chaque fait a sa source.')}
                 ${sec('missing', '🕳', 'Manque', 'Ce qu’il faudrait encore trouver.', r.missing, 'Rien ne manque d’important.')}

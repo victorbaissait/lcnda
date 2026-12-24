@@ -377,7 +377,7 @@ function sp2_care_save(PDO $pdo, array $d): array
         $data = ['scale' => $scale, 'score' => round($score * 2) / 2];
     }
     if ($kind === 'shear') { $data['wool_kg'] = sp2_num($data['wool_kg'] ?? null, 0, 1000); }
-    $id = safe_int($d['id'] ?? 0); $note = sp2_txt($d['note'] ?? '', 2000);
+    $id = safe_int($d['id'] ?? 0); $note = sp2_txt($d['note'] ?? '', 100000);
     if ($id) {
         $s = $pdo->prepare('UPDATE sp2_care SET d_iso=?, data_json=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND pet_id=? AND deleted=0'); $s->execute([$iso, sp2_json($data), $note, $id, $pet]);
         if (!$s->rowCount()) { throw new RuntimeException('Visite introuvable.'); }
@@ -408,7 +408,7 @@ function sp2_remind_op(PDO $pdo, array $d): array
 {
     $key = sp2_txt($d['key'] ?? '', 80);
     if (!preg_match('/^(travel|ident|hoof|groom|shear):[0-9]{1,10}(:[a-z0-9_-]{1,30})?$/', $key)) { throw new RuntimeException('Rappel inconnu.'); }
-    return ['key' => $key, 'reminder' => sp2_remind($pdo, $key, sp2_iso($d['due'] ?? ''), sp2_txt($d['title'] ?? 'Rappel', 300), sp2_txt($d['notes'] ?? '', 1000))];
+    return ['key' => $key, 'reminder' => sp2_remind($pdo, $key, sp2_iso($d['due'] ?? ''), sp2_txt($d['title'] ?? 'Rappel', 300), sp2_txt($d['notes'] ?? '', 100000))];
 }
 
 /** 🥚 une mise en couveuse : la date, l'espèce (durée indicative), les œufs, le mirage, les éclos ; rappels mirage et éclosion */
@@ -417,7 +417,7 @@ function sp2_hatch_save(PDO $pdo, array $d): array
     $sp = array_key_exists((string) ($d['species'] ?? ''), SP2_HATCH_SPECIES) ? (string) $d['species'] : 'autre';
     $start = sp2_iso($d['start'] ?? '', true, 'Donne le jour de la mise en couveuse.');
     $days = sp2_int($d['days'] ?? null, 10, 60) ?? SP2_HATCH_SPECIES[$sp];
-    $vals = [$sp, $start, $days, sp2_int($d['eggs'] ?? null, 0, 10000), sp2_int($d['hatched'] ?? null, 0, 10000), sp2_pet_ok($pdo, $d['mother_id'] ?? 0, false), sp2_json($d['data'] ?? []), sp2_txt($d['note'] ?? '', 2000)];
+    $vals = [$sp, $start, $days, sp2_int($d['eggs'] ?? null, 0, 10000), sp2_int($d['hatched'] ?? null, 0, 10000), sp2_pet_ok($pdo, $d['mother_id'] ?? 0, false), sp2_json($d['data'] ?? []), sp2_txt($d['note'] ?? '', 100000)];
     $id = safe_int($d['id'] ?? 0);
     if ($id) {
         $s = $pdo->prepare('UPDATE sp2_hatch SET species=?, start_iso=?, days=?, eggs=?, hatched=?, mother_id=?, data_json=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted=0'); $s->execute([...$vals, $id]);
@@ -436,11 +436,11 @@ function sp2_task_save(PDO $pdo, array $d): array
 {
     $title = sp2_txt($d['title'] ?? '', 200); if ($title === '') { throw new RuntimeException('Dis ce qu’il faut faire.'); }
     $m = sp2_int($d['month'] ?? null, 1, 12) ?? 1; $day = sp2_int($d['day'] ?? null, 1, 31) ?? 1;
-    $vals = [$title, $m, $day, sp2_txt($d['species'] ?? '', 40), sp2_txt($d['note'] ?? '', 2000)];
+    $vals = [$title, $m, $day, sp2_txt($d['species'] ?? '', 40), sp2_txt($d['note'] ?? '', 100000)];
     $id = safe_int($d['id'] ?? 0);
     if ($id) { $s = $pdo->prepare('UPDATE sp2_tasks SET title=?, month=?, day=?, species=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted=0'); $s->execute([...$vals, $id]); if (!$s->rowCount()) { throw new RuntimeException('Tâche introuvable.'); } }
     else { $pdo->prepare('INSERT INTO sp2_tasks(title, month, day, species, note) VALUES(?,?,?,?,?)')->execute($vals); $id = (int) $pdo->lastInsertId(); }
-    $rem = !empty($d['remind']) ? sp2_remind($pdo, 'task:' . $id, sp2_next_occurrence($m, $day, date('Y-m-d')), '🗓 ' . $title, sp2_txt($d['note'] ?? '', 1000)) : null;
+    $rem = !empty($d['remind']) ? sp2_remind($pdo, 'task:' . $id, sp2_next_occurrence($m, $day, date('Y-m-d')), '🗓 ' . $title, sp2_txt($d['note'] ?? '', 100000)) : null;
     if (empty($d['remind']) && function_exists('sp_remind_clear')) { suivi_plus_schema($pdo); sp_remind_clear($pdo, ['key' => 'task:' . $id]); }
     return ['id' => $id, 'reminder' => $rem];
 }
@@ -528,9 +528,9 @@ function sp2_lot_save(PDO $pdo, array $d): array
     $today = date('Y-m-d'); $todayFr = date('d/m/Y');
     if ($id) {
         $s = $pdo->prepare("SELECT 1 FROM animal_groups WHERE id=? AND kind='lot'"); $s->execute([$id]); if (!$s->fetchColumn()) { throw new RuntimeException('Lot introuvable.'); } $s->closeCursor();
-        $pdo->prepare('UPDATE animal_groups SET name=?, species=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name, sp2_txt($d['species'] ?? '', 120), sp2_txt($d['note'] ?? '', 2000), $id]);
+        $pdo->prepare('UPDATE animal_groups SET name=?, species=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name, sp2_txt($d['species'] ?? '', 120), sp2_txt($d['note'] ?? '', 100000), $id]);
     } else {
-        $pdo->prepare("INSERT INTO animal_groups(name, kind, species, note) VALUES(?, 'lot', ?, ?)")->execute([$name, sp2_txt($d['species'] ?? '', 120), sp2_txt($d['note'] ?? '', 2000)]);
+        $pdo->prepare("INSERT INTO animal_groups(name, kind, species, note) VALUES(?, 'lot', ?, ?)")->execute([$name, sp2_txt($d['species'] ?? '', 120), sp2_txt($d['note'] ?? '', 100000)]);
         $id = (int) $pdo->lastInsertId();
     }
     $s = $pdo->prepare("SELECT id, pet_id FROM animal_memberships WHERE group_id=? AND end_date='' AND end_iso=''"); $s->execute([$id]); $cur = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
@@ -589,7 +589,7 @@ function sp2_trap_import(PDO $pdo, array $d): array
         if (!is_array($it)) { continue; }
         $sea = ['camera' => sp2_txt($it['camera'] ?? '', 120)];
         $r = suivi_save_obs($pdo, ['pet_id' => safe_int($it['pet_id'] ?? 0), 'date' => sp2_txt($it['date'] ?? '', 60), 'time' => sp2_txt($it['time'] ?? '', 10), 'place_id' => safe_int($it['place_id'] ?? 0), 'site_id' => safe_int($it['site_id'] ?? 0),
-            'lat' => $it['lat'] ?? null, 'lon' => $it['lon'] ?? null, 'count' => $it['count'] ?? null, 'media_ids' => $it['media_ids'] ?? [], 'note' => sp2_txt($it['note'] ?? '', 4000), 'source' => 'piege', 'sea' => $sea,
+            'lat' => $it['lat'] ?? null, 'lon' => $it['lon'] ?? null, 'count' => $it['count'] ?? null, 'media_ids' => $it['media_ids'] ?? [], 'note' => sp2_txt($it['note'] ?? '', 100000), 'source' => 'piege', 'sea' => $sea,
             'behaviors' => is_array($it['behaviors'] ?? null) ? $it['behaviors'] : [], 'place_text' => sp2_txt($it['place_text'] ?? '', 200)]);
         $undo['obs'][] = (int) $r['id'];
     }
@@ -631,7 +631,7 @@ function sp2_beast_save(PDO $pdo, array $d): array
     $year = sp2_int($d['year'] ?? null, 1000, 2100) ?? (preg_match('/(1[0-9]{3}|20[0-9]{2})/', $text, $m) ? (int) $m[1] : null);
     $act = safe_int($d['act_id'] ?? 0) ?: null;
     if ($act && sp2_has($pdo, 'act_transcriptions')) { $s = $pdo->prepare('SELECT 1 FROM act_transcriptions WHERE id=?'); $s->execute([$act]); if (!$s->fetchColumn()) { $act = null; } $s->closeCursor(); }
-    $vals = [$person, $act, $year, $text, $species, sp2_int($d['count'] ?? null, 0, 1000000), sp2_txt($d['value'] ?? '', 120), sp2_txt($d['note'] ?? '', 2000)];
+    $vals = [$person, $act, $year, $text, $species, sp2_int($d['count'] ?? null, 0, 1000000), sp2_txt($d['value'] ?? '', 120), sp2_txt($d['note'] ?? '', 100000)];
     $id = safe_int($d['id'] ?? 0);
     if ($id) { $s = $pdo->prepare('UPDATE sp2_beasts SET person_id=?, act_id=?, year=?, d_text=?, species=?, count=?, value=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND deleted=0'); $s->execute([...$vals, $id]); if (!$s->rowCount()) { throw new RuntimeException('Relevé introuvable.'); } }
     else { $pdo->prepare('INSERT INTO sp2_beasts(person_id, act_id, year, d_text, species, count, value, note) VALUES(?,?,?,?,?,?,?,?)')->execute($vals); $id = (int) $pdo->lastInsertId(); }

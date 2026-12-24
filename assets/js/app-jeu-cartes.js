@@ -38,7 +38,7 @@
     }
     const rulesHtml = (esc, k) => { const g = gameOf(k); return `<ol class="cx-rules-list">${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`; };
     const descHtml = (esc, k) => { const g = gameOf(k); return `<b>${g.icon} ${esc(g.name)}</b> · ${esc(g.players.length > 1 ? i18n('{a} à {b} joueurs', {a: g.players[0], b: g.players[g.players.length - 1]}) : i18n('{n} joueurs', {n: g.players[0]}))}<br>${esc(g.desc)}
-        <details class="cx-rules"><summary><span class="cx-q" aria-hidden="true">?</span> ${esc(i18n('Les règles du jeu'))}</summary>${rulesHtml(esc, k)}</details>`; };
+        <details class="cx-rules"><summary><span class="cxj-q" aria-hidden="true">?</span> ${esc(i18n('Les règles du jeu'))}</summary>${rulesHtml(esc, k)}</details>`; };
     /** les réglages propres à un jeu (Nain jaune : jetons ; Bataille corse : temps de réaction ; Pouilleux : variante) — app-jeu-cartes2.js */
     let H0 = null;
     const optsHtml = (c, h) => { H0 = h || H0; const u = gameOf(c.game).ui; return u?.optsHtml && H0 ? u.optsHtml(c, H0) : ''; };
@@ -288,11 +288,11 @@
                 host.innerHTML = `${sh ? sh.bar(barPlayers()) : ''}<div class="goose-game-layout jfp cx cx-${esc(K)}${wide ? '' : ' is-stacked'}" data-back="${esc(CB().key(c))}" style="--cw:${cw}px;--ch:${Math.round(cw * 1.4)}px;--ov:${ov}px">
                     <div class="goose-board-wrap jp-wrap">${sh ? sh.pauseHtml() : ''}<div class="cx-board${hide}" role="application" aria-label="${esc(i18n('La table : {name}', {name: def.name}))}">
                       ${crap ? crapetteHtml() : `<div class="cx-table cx-n${S.n}">${Array.from({length: S.n}, (_, p) => p).filter(p => p !== me).map(seatHtml).join('')}<div class="cx-center" aria-live="polite">${centerHtml()}</div></div>
-                      <div class="cx-me">${seatHtml(me)}<div class="cx-hand" role="group" aria-label="${esc(i18n(K === 'bataille' ? 'Ton tas' : 'Ta main'))}">${handHtml()}</div>${K === 'rami' ? ramiInfo() : ''}${wide ? '' : `<div class="jfp-tools cx-acts">${actionsHtml()}</div>`}</div>`}${crap && !wide ? `<div class="jfp-tools cx-acts">${actionsHtml()}</div>` : ''}
+                      <div class="cx-me">${seatHtml(me)}<div class="cx-hand" role="group" aria-label="${esc(i18n(K === 'bataille' ? 'Ton tas' : 'Ta main'))}">${handHtml()}</div>${K === 'rami' ? ramiInfo() : ''}${wide ? '' : `<div class="jfp-tools cxj-acts">${actionsHtml()}</div>`}</div>`}${crap && !wide ? `<div class="jfp-tools cxj-acts">${actionsHtml()}</div>` : ''}
                     </div></div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${statusText()}</p>
                       ${lastMsg && S.over ? `<p class="jp-newrec">${esc(lastMsg)}</p>` : ''}
-                      ${wide ? `<div class="jfp-tools cx-acts">${actionsHtml()}</div>` : ''}
+                      ${wide ? `<div class="jfp-tools cxj-acts">${actionsHtml()}</div>` : ''}
                       ${S.phase === 'end' || S.over ? endHtml() : ''}
                       <div class="cx-scorebox">${scoreHtml()}</div>
                       ${S.over ? `<p class="muted jf-small">${esc(i18n('« ↻ Rejouer » en haut : une revanche avec les mêmes réglages.'))}</p>` : ''}
@@ -330,7 +330,7 @@
                 const col = k => { const l = S.cols[k], id = 'c' + k;
                     return `<button type="button" class="cx-col${pick === id ? ' is-sel' : ''}${isTgt(id) ? ' is-target' : ''}${isHint(id) ? ' is-hint' : ''}" data-pile="${id}" aria-label="${esc(l.length ? i18n('Colonne {n} : {card}', {n: String(k + 1), card: CC.cardName(top(l))}) : i18n('Colonne {n} (vide)', {n: String(k + 1)}))}">${l.length ? l.map(x => `<span class="cx-colc">${cardView(x, x.o ? ' is-o1f' : '')}</span>`).join('') : '<span class="pc-slot cx-slot"></span>'}</button>`; };
                 const cap = (html, t) => `<span class="cx-pw">${html}<small aria-hidden="true">${t}</small></span>`;
-                const side = p => `<div class="cx-crow">${cap(pileBtn('cr' + p, S.crap[p], i18n('Crapette de {name}', {name: name(p)}), {count: true, empty: ''}), esc(i18n('Crapette')))}${cap(pileBtn('tl' + p, S.talon[p], i18n('Talon de {name}', {name: name(p)}), {count: true, down: true, empty: ''}), esc(i18n('Talon')))}${cap(pileBtn('h' + p, S.hand[p] ? [S.hand[p]] : [], p === me ? i18n('Ta carte retournée') : i18n('Carte retournée de {name}', {name: name(p)})), esc(i18n('Retournée')))}${cap(pileBtn('df' + p, S.disc[p], i18n('Défausse de {name}', {name: name(p)}), {count: true, empty: ''}), esc(i18n('Défausse')))}<span class="cx-who">${label(p)}${S.turn === p && !S.over ? ` · ${esc(i18n('à son tour'))}` : ''}<small>${esc(i18n('{cards} à poser', {cards: api.plural(E.left(S, p), 'carte')}))}</small></span></div>`;
+                const side = p => `<div class="cx-crow">${cap(pileBtn('cr' + p, S.crap[p], i18n('Crapette de {name}', {name: name(p)}), {count: true, empty: ''}), esc(i18n('Crapette')))}${cap(pileBtn('tl' + p, S.talon[p], i18n('Talon de {name}', {name: name(p)}), {count: true, down: true, empty: ''}), esc(i18n('Talon')))}${cap(pileBtn('h' + p, S.hand[p] ? [S.hand[p]] : [], p === me ? i18n('Ta carte retournée') : i18n('Carte retournée de {name}', {name: name(p)})), esc(i18n('Retournée')))}${cap(pileBtn('df' + p, S.disc[p], i18n('Défausse de {name}', {name: name(p)}), {count: true, empty: ''}), esc(i18n('Défausse')))}<span class="cxj-who">${label(p)}${S.turn === p && !S.over ? ` · ${esc(i18n('à son tour'))}` : ''}<small>${esc(i18n('{cards} à poser', {cards: api.plural(E.left(S, p), 'carte')}))}</small></span></div>`;
                 return `<div class="cx-crap">${side(1)}<div class="cx-cols">${[4, 5, 6, 7].map(col).join('')}</div>
                     <div class="cx-found" role="group" aria-label="${esc(i18n('Les fondations'))}">${S.found.map((f, k) => pileBtn('f' + k, f, i18n('Fondation {n}', {n: String(k + 1)}), {empty: 'A'})).join('')}</div>
                     <div class="cx-cols">${[0, 1, 2, 3].map(col).join('')}</div>${side(me)}</div>`;
@@ -434,7 +434,7 @@
             }
             function toFoundation(id) { const a = CC.legal(st()).find(x => x.t === 'move' && x.from === id && /^f\d$/.test(x.to)); if (a && myTurn()) { pick = null; human(a); } }
             /** au tour de la personne : le clavier va dans sa main (s'il n'était pas ailleurs dans la page) */
-            const focusHand = () => { const f = document.activeElement; if (f && f !== document.body && !host.contains(f)) return; if (f && host.contains(f) && f.matches('[data-c], [data-pile], [data-cx-act], [data-jp-undo], [data-jp-hint], [data-jp-pause], [data-jp-rules], [data-jp-more]')) return; (host.querySelector('.cx-hand [data-c]:not(.is-off)') || host.querySelector('.cx-acts button:not([disabled])'))?.focus({preventScroll: true}); };
+            const focusHand = () => { const f = document.activeElement; if (f && f !== document.body && !host.contains(f)) return; if (f && host.contains(f) && f.matches('[data-c], [data-pile], [data-cx-act], [data-jp-undo], [data-jp-hint], [data-jp-pause], [data-jp-rules], [data-jp-more]')) return; (host.querySelector('.cx-hand [data-c]:not(.is-off)') || host.querySelector('.cxj-acts button:not([disabled])'))?.focus({preventScroll: true}); };
 
             let ctl = null;
             function bind() {

@@ -577,6 +577,7 @@
         const go = (mod, set) => { const st = S(); Object.assign(st, set || {}); A().persistUiState?.(); A().setModule?.(mod); };
         if (open.module === 'enquetes' && open.investigation_id) return go('enquetes', {enquetesTab: 'enquetes', currentInvestigationId: Number(open.investigation_id), investigationFolderId: 0});
         if (open.module === 'atelier') return go('enquetes', {enquetesTab: 'atelier'});
+        if (open.doc_lu) return ext.rangerTrouve?.open('document', {doc: Number(open.doc_lu), page: Number(open.page) || 0, phrase: String(open.phrase || '')}); // 📄 un document lu : sa page, la phrase surlignée
         if (open.list) return ext.dataListsEngine?.open?.(open.list, open.preset || null);
         if (it.kind === 'person' && it.ref_id) return A().openPersonById?.(Number(it.ref_id));
         if (o.person_id || o.kind === 'person') return A().openPersonById?.(Number(o.person_id || o.id));
@@ -756,15 +757,16 @@
     const invTitle = () => document.querySelector('.investigation-detail .page-header h1, .investigation-detail .page-header h2, .investigation-detail h1, .investigation-detail h2')?.textContent?.trim() || T('cette enquête');
     const reloadInv = id => { const st = S(); if (st.module === 'enquetes' && Number(st.currentInvestigationId) === Number(id)) A().refreshScreen?.(); };
     /** 🕵️ choisir une enquête (toutes celles où la personne est principale ou secondaire, ou les dernières), et une piste */
-    async function chooseInvestigation({personId = 0, title = T('Dans quelle enquête ?'), items = [], allowNew = true, pickItem = true, multiple = false, newTitle = ''} = {}) {
+    async function chooseInvestigation({personId = 0, title = T('Dans quelle enquête ?'), items = [], allowNew = true, pickItem = true, multiple = false, newTitle = '', all = false} = {}) {
         let list = []; try { list = (await api('cx_person_investigations', {person_id: personId || 0})).investigations || []; } catch (_) {}
+        let more = []; if (all && personId) { try { more = ((await api('cx_person_investigations', {person_id: 0})).investigations || []).filter(i => !list.some(x => Number(x.id) === Number(i.id))); } catch (_) {} } // all : celles des autres personnes aussi, à part
         return new Promise(res => {
             const dlg = document.createElement('dialog'); dlg.className = 'modal cx-modal cx-inv';
             const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
             const role = r => (r === 'main' ? '' : r === 'primary' ? ` ${T('(principale)')}` : ` ${T('(secondaire)')}`);
             dlg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">🕵️ ${esc(T('ENQUÊTE'))}</span><h2>${esc(title)}</h2></div><button type="button" class="icon-button" data-cx-x aria-label="${esc(T('Fermer'))}">×</button></div>
                 <div class="cx-body">${multiple ? `<div class="cx-invs">${list.map((i, k) => `<label class="checkbox-line"><input type="checkbox" name="inv" value="${i.id}" ${k === 0 ? 'checked' : ''}> ${esc(i.title)}<small class="muted">${esc(role(i.role))}${i.status !== 'open' ? ` · ${esc(T('fermée'))}` : ''}</small></label>`).join('') || `${window.LCNDA_APP.empty(T('Aucune enquête pour cette personne.'))}`}</div>`
-                    : `<label>${esc(T('Enquête'))}<select name="inv">${list.map((i, k) => opt(i.id, `${i.title}${role(i.role)}${i.status !== 'open' ? ` · ${T('fermée')}` : ''}`, k === 0)).join('')}${allowNew && personId ? opt('new', T('＋ Une nouvelle enquête…'), !list.length) : ''}</select></label>
+                    : `<label>${esc(T('Enquête'))}<select name="inv">${list.map((i, k) => opt(i.id, `${i.title}${role(i.role)}${i.status !== 'open' ? ` · ${T('fermée')}` : ''}`, k === 0)).join('')}${allowNew && personId ? opt('new', T('＋ Une nouvelle enquête…'), !list.length) : ''}${more.length ? `<optgroup label="${esc(T('Tes autres enquêtes'))}">${more.map(i => opt(i.id, `${i.title}${i.status !== 'open' ? ` · ${T('fermée')}` : ''}`)).join('')}</optgroup>` : ''}</select></label>
                     <label data-cx-newl ${list.length ? 'hidden' : ''}>${esc(T('Titre de la nouvelle enquête'))}<input name="newtitle" value="${esc(newTitle)}" maxlength="200"></label>
                     ${pickItem ? `<label data-cx-iteml>${esc(T('Piste'))}<select name="item"></select></label>` : ''}`}</div>
                 <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-cx-cancel>${esc(T('Annuler'))}</button><button type="submit" class="button">${esc(T('Ranger ici'))}</button></div></form>`;
@@ -781,7 +783,7 @@
                 if (multiple) return answer({ids: [...f.querySelectorAll('[name="inv"]:checked')].map(x => Number(x.value)), list});
                 const sel = f.elements.inv.value, it = f.querySelector('select[name="item"]')?.value || '0';
                 if (!sel) return;
-                answer(sel === 'new' ? {create: true, title: f.elements.newtitle.value.trim() || newTitle, person_id: personId} : {investigation_id: Number(sel), title: list.find(i => String(i.id) === sel)?.title || '', item_id: it === 'each' ? 0 : Number(it) || 0, mode: it === 'each' ? 'each' : 'one'});
+                answer(sel === 'new' ? {create: true, title: f.elements.newtitle.value.trim() || newTitle, person_id: personId} : {investigation_id: Number(sel), title: [...list, ...more].find(i => String(i.id) === sel)?.title || '', item_id: it === 'each' ? 0 : Number(it) || 0, mode: it === 'each' ? 'each' : 'one'});
             });
             dlg.showModal();
         });
@@ -2079,7 +2081,7 @@
     function linksHtml(item) {
         const links = item?.links || []; if (!links.length) return '';
         return `<div class="cx-links" data-cx-links="${Number(item.id)}">${links.map(l => { const it = {kind: l.entity_type, title: l.label, value: l.value, data: l.data};
-            return `<span class="investigation-item-meta-pill cx-link" title="${esc([l.label, l.value, l.origin?.label].filter(Boolean).join(' — '))}"><span aria-hidden="true">${icon(it)}</span>${esc(String(l.label || l.value).slice(0, 80))}${l.entity_type === 'set' ? ` <small>(${esc(plural((l.data?.rows || []).length, T('ligne')))})</small>` : l.value && l.value !== l.label ? ` <small>${esc(String(l.value).slice(0, 60))}</small>` : ''}${l.origin?.url ? ` <a href="${esc(l.origin.url)}" target="_blank" rel="noopener" title="${esc(T('↗ source'))}">↗</a>` : ''}${kiosk() ? '' : `<button type="button" class="investigation-item-meta-pill-remove" data-cx-link-x="${Number(l.id)}" aria-label="${esc(T('Retirer de la piste'))}" title="${esc(T('Retirer de la piste'))}">×</button>`}</span>`; }).join('')}</div>`;
+            return `<span class="investigation-item-meta-pill cx-link" title="${esc([l.label, l.value, l.origin?.label].filter(Boolean).join(' — '))}"><span aria-hidden="true">${icon(it)}</span>${esc(String(l.label || l.value).slice(0, 80))}${l.entity_type === 'set' ? ` <small>(${esc(plural((l.data?.rows || []).length, T('ligne')))})</small>` : l.value && l.value !== l.label ? ` <small>${esc(String(l.value).slice(0, 60))}</small>` : ''}${l.origin?.url ? ` <a href="${esc(l.origin.url)}" target="_blank" rel="noopener" title="${esc(T('↗ source'))}">↗</a>` : ''}${l.origin?.open?.doc_lu ? ` <button type="button" class="table-link" data-doc-lu="${Number(l.origin.open.doc_lu)}:${Number(l.origin.open.page) || 0}" data-doc-phrase="${esc(String(l.origin.open.phrase || ''))}">📄 ${esc(T('Voir la page'))}</button>` : ''}${kiosk() ? '' : `<button type="button" class="investigation-item-meta-pill-remove" data-cx-link-x="${Number(l.id)}" aria-label="${esc(T('Retirer de la piste'))}" title="${esc(T('Retirer de la piste'))}">×</button>`}</span>`; }).join('')}</div>`;
     }
     document.addEventListener('click', async e => {
         const x = e.target.closest?.('[data-cx-link-x]'); if (!x) return;

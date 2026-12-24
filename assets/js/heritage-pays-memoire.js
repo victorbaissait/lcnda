@@ -394,7 +394,7 @@
         host.querySelector('[data-pm-hist]')?.remove();
         // une fiche « rien à dire » : on enlève la petite boîte vide d'avant
         if (host.children.length === 1 && host.firstElementChild?.matches?.('.empty-state, .ui-empty')) host.innerHTML = '';
-        host.insertAdjacentHTML('beforeend', `<div class="pm-hist" data-pm-hist>${html}</div>`);
+        host.insertAdjacentHTML('beforeend', `<div class="pym-hist" data-pm-hist>${html}</div>`);
     }
     (ext.histoireAfter = ext.histoireAfter || []).push(histoireAfter);
 
@@ -441,7 +441,7 @@
     {id: 'pm_personne', icon: '🏡', label: T('Son pays : danse, parler, loups, monument, écoles, 1789'), group: 'La personne', needs: ['person'], installed: () => true,
         run: async (ctx, host) => { const id = Number(ctx.person?.id || ctx.person?.person?.id || ctx.person) || 0; if (!id) { host.innerHTML = emptyLine(T('Choisis une personne.')); return null; }
             const detail = details.get(id) || await api('person', {id}); const {html} = await personLines(detail);
-            host.innerHTML = html ? `<div class="hist-life pm-hist">${html}</div>` : emptyLine(T('Rien à dire : il faut un lieu de naissance en France et des dates.'), '🏡'); return !!html; }});
+            host.innerHTML = html ? `<div class="hist-life pym-hist">${html}</div>` : emptyLine(T('Rien à dire : il faut un lieu de naissance en France et des dates.'), '🏡'); return !!html; }});
 
     /* ═════════════ 📋 Listes (moteur commun, LCNDA_EXT.dataLists) ═════════════ */
     const openUrl = r => { if (r.url) window.open(r.url, '_blank', 'noopener'); };

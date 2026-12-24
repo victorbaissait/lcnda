@@ -11,10 +11,10 @@
 .jp2-ini { font-size: calc(var(--fs, 14px)); font-weight: 900; line-height: 1; pointer-events: none; }
 
 /* ── 🌰 Awalé ── */
-.jpa-board { display: flex; align-items: stretch; gap: 8px; width: max-content; max-width: 100%; margin: 0 auto; padding: 10px; background: #9a6b3f; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; }
-.jpa-rows { display: grid; gap: 8px; min-width: 0; }
-.jpa-row { display: grid; grid-template-columns: repeat(6, var(--pit, 64px)); gap: 6px; }
-.jpa-pit { position: relative; width: var(--pit, 64px); height: var(--pit, 64px); border-radius: 50%; border: 3px solid #4a2f17; background: radial-gradient(circle at 50% 40%, #6b4423, #4a2f17); color: #fff; padding: 0; cursor: pointer; font: inherit; display: grid; place-items: center; }
+.jpa-board { display: flex; align-items: stretch; gap: 8px; width: min(100%, 860px); box-sizing: border-box; margin: 0 auto; padding: 10px; background: #9a6b3f; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; }
+.jpa-rows { display: grid; gap: 8px; min-width: 0; flex: 1 1 0; }
+.jpa-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.jpa-pit { position: relative; box-sizing: border-box; width: 100%; aspect-ratio: 1; min-width: 0; border-radius: 50%; border: 3px solid #4a2f17; background: radial-gradient(circle at 50% 40%, #6b4423, #4a2f17); color: #fff; padding: 0; cursor: pointer; font: inherit; display: grid; place-items: center; }
 .jpa-pit > b { position: absolute; right: 2px; bottom: 0; font-size: 13px; font-weight: 900; background: #000; color: #fff; min-width: 20px; padding: 0 3px; line-height: 18px; }
 .jpa-seeds { position: absolute; inset: 14% 14% 24%; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1px; pointer-events: none; }
 .jpa-seeds > i { width: 20%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6d8, #d9b26b 70%, #8a6a30); }
@@ -25,14 +25,15 @@
 .jpa-pit.is-hint { box-shadow: 0 0 0 4px #198754; }
 .jpa-pit[aria-disabled="true"] { cursor: default; }
 .jpa-pit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.jpa-store { width: var(--store, 74px); display: grid; align-content: center; justify-items: center; gap: 6px; border-radius: 40px; background: #4a2f17; color: #fff; border: 3px solid #4a2f17; padding: 8px 4px; text-align: center; }
+.jpa-store { flex: 0 0 var(--store, 86px); box-sizing: border-box; min-width: 0; display: grid; align-content: center; justify-items: center; gap: 6px; border-radius: 40px; background: #4a2f17; color: #fff; border: 3px solid #4a2f17; padding: 8px 4px; text-align: center; }
 .jpa-store small { font-size: 11px; font-weight: 800; overflow-wrap: anywhere; display: grid; justify-items: center; gap: 2px; }
 .jpa-store b { font-size: 26px; font-variant-numeric: tabular-nums; }
 .jpa-store.is-on { border-color: #f2c230; }
 
 /* ── ⚪ Jeu du moulin ── */
-.jpo-wrap { display: grid; gap: 8px; justify-items: center; }
-.jpo-board { position: relative; width: min(100%, 460px); aspect-ratio: 1; background: #efe2c4; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.goose-game-layout.jpo > .goose-board-wrap { justify-self: stretch; }
+.jpo-wrap { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; gap: 8px; justify-items: center; }
+.jpo-board { position: relative; box-sizing: border-box; width: min(100%, 560px); aspect-ratio: 1; background: #efe2c4; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
 .jpo-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .jpo-lines rect, .jpo-lines line { fill: none; stroke: #2a1b0e; stroke-width: .07; }
 .jpo-pt { position: absolute; left: calc((var(--x) + .5) / 7 * 100%); top: calc((var(--y) + .5) / 7 * 100%); width: 12.5%; height: 12.5%; transform: translate(-50%, -50%); border: 0; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; border-radius: 50%; font: inherit; --fs: 15px; }
@@ -153,9 +154,11 @@
 @media (prefers-reduced-motion: reduce) { .jpo-pt.is-cap .jpo-pc { animation: none; } }
 html.a11y-calm .jpo-pt.is-cap .jpo-pc { animation: none; }
 @media (max-width: 640px) {
-    .jpa-board { gap: 4px; padding: 6px; box-shadow: 4px 4px 0 #1d4ed8; --pit: calc((100vw - 32px - 2 * 46px - 5 * 4px - 30px) / 6); --store: 46px; }
+    .jpa-board { gap: 4px; padding: 6px; box-shadow: 4px 4px 0 #1d4ed8; --store: 52px; }
     .jpa-row { gap: 4px; }
     .jpa-rows { gap: 6px; }
+    .jpa-store { padding: 8px 1px; }
+    .jpa-store small { font-size: 10px; }
     .jpa-store b { font-size: 20px; }
     .jpa-pit > b { font-size: 11px; min-width: 16px; line-height: 15px; }
     .jpo-board, .jph-board, .jpb-board, .jpq-table { box-shadow: 4px 4px 0 #1d4ed8; }

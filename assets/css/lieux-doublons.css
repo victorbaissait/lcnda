@@ -28,9 +28,9 @@
 /* ── Réglages → Modifications groupées ── */
 .ld-panel { margin-top: 1.5rem; }
 .ld-groups { display: grid; gap: 10px; }
-.ld-group { border: 2px solid #111; padding: 10px 12px; background: #fff; }
-.ld-group h4 { margin: 0 0 6px; font-size: 15px; overflow-wrap: anywhere; }
-.ld-group h4 small { font-weight: 400; color: #666; }
+.ldb-group { border: 2px solid #111; padding: 10px 12px; background: #fff; }
+.ldb-group h4 { margin: 0 0 6px; font-size: 15px; overflow-wrap: anywhere; }
+.ldb-group h4 small { font-weight: 400; color: #666; }
 .ld-dups { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ld-dup { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border-top: 1px solid #e3e5ea; padding-top: 6px; }
 .ld-dup-name { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
@@ -50,10 +50,10 @@
 :root[data-theme="dark"] .pk-dup { color: #e6cf7a; }
 :root[data-theme="dark"] .pk-dup-btn { background: #3a3215; border-color: #a58c3a; color: #f3e4a8; }
 :root[data-theme="dark"] .pk-dup-btn:hover, :root[data-theme="dark"] .pk-dup-btn:focus-visible { background: #4a4019; }
-:root[data-theme="dark"] .ld-side, :root[data-theme="dark"] .ld-group { background: var(--panel, #242424); border-color: #6a6a6a; color: var(--ink, #e8e8e8); }
+:root[data-theme="dark"] .ld-side, :root[data-theme="dark"] .ldb-group { background: var(--panel, #242424); border-color: #6a6a6a; color: var(--ink, #e8e8e8); }
 :root[data-theme="dark"] .ld-side.is-keep { border-color: #42be65; box-shadow: inset 4px 0 0 #42be65; }
 :root[data-theme="dark"] .ld-side .ld-tag, :root[data-theme="dark"] .ld-side dt, :root[data-theme="dark"] .ld-why,
-:root[data-theme="dark"] .ld-group h4 small, :root[data-theme="dark"] .ld-dup-name small { color: #b0b0b0; }
+:root[data-theme="dark"] .ldb-group h4 small, :root[data-theme="dark"] .ld-dup-name small { color: #b0b0b0; }
 :root[data-theme="dark"] .ld-warn { background: #3a3215; border-color: #a58c3a; color: #f3e4a8; }
 :root[data-theme="dark"] .ld-dup { border-top-color: #444; }
 :root[data-theme="dark"] .ld-conf.is-sure { color: #6fdc8c; }

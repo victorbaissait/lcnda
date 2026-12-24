@@ -315,7 +315,7 @@
         ext.openDialog({eyebrow: 'MON AGENDA', title: 'Nouveau', wide: true, submitLabel: 'Créer',
             body: `<label>C’est…<select name="kind">${KINDS.map(([k, l, list]) => `<option value="${k}">${i18n('{l} — rangé dans « {nm} »', {l: i18n(l), nm: esc(i18n(list))})}</option>`).join('')}</select></label>
                 <div class="form-grid"><label class="span-2" data-k="all">Titre<input name="title" placeholder="Salon de généalogie de Bourges"></label>
-                <label data-k="courrier">Destinataire<input name="destinataire" placeholder="Mairie de Saint-Amand-Montrond"></label>
+                <label data-k="courrier">Destinataire<input name="destinataire" placeholder="Mairie de Saint-Flour"></label>
                 <label data-k="archive_visit">Centre d’archives<input name="archive_center" placeholder="Archives départementales du Cher"></label>
                 <label data-k="all">${i18n('Date')}<input type="date" name="start" value="${esc(date || '')}"></label>
                 <label data-k="fair field_trip">Jusqu’au <small class="muted">(facultatif)</small><input type="date" name="end"></label>

@@ -12,9 +12,9 @@ html[data-theme="dark"] .tm-minus { color: #f0a0a0; }
 .tm-page .tm-step { min-width: 0; }
 .tm-saved-line { margin: 0 0 8px; font-size: 13px; }
 .tm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
-.tm-f { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 2px; min-width: 0; }
-.tm-f > span { font-weight: 700; font-size: 13px; }
-.tm-f input, .tm-f textarea { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; }
+.trm-f { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 2px; min-width: 0; }
+.trm-f > span { font-weight: 700; font-size: 13px; }
+.trm-f input, .trm-f textarea { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; }
 .tm-parts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .tm-part { border: 2px solid var(--ink); background: var(--card-bg, #fff); box-shadow: 3px 3px 0 var(--blue); padding: 8px 10px; display: grid; gap: 6px; min-width: 0; }
 .tm-part .checkbox-line { align-items: flex-start; }

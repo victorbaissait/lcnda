@@ -371,7 +371,7 @@
             h.innerHTML = `<span class="rla-lab">${esc(T('L’ajouter pour'))}</span><button type="button" class="button small secondary" data-rla-who>👤 <span data-i18n-off>${esc(g.person ? nameOf(g.person) : T('Choisir un ancêtre…'))}</span></button>${g.person ? `<button type="button" class="icon-button small" data-rla-who0 aria-label="${esc(T('Ne plus choisir d’ancêtre'))}">✕</button>` : ''}<select data-rla-act aria-label="${esc(T('Pour quel acte ?'))}">${actOptions(st.act)}</select>`; };
         const params = () => ({q: g.q, dep: g.dep, ins: g.ins, k: g.k, from: Number(g.from) || 0, to: Number(g.to) || 0, w: g.w ? undefined : false});
         function draw() {
-            skin(host); Object.assign(last, {q: g.q, dep: g.dep, from: g.from, to: g.to, k: g.k, w: g.w});
+            skin(host); Object.assign(last, {q: g.q, dep: g.dep, from: g.from, to: g.to, k: g.k, w: g.w}); st.from = Number(g.from) || 0; st.to = Number(g.to) || 0; // les années tapées sont celles qu'il cherche : gardées avec la piste
             const r = X.search({...params(), limit: g.page * 10}), of = new Map((BOOK.get(g.person)?.rows || []).filter(x => x.act === st.act && x.ref).map(x => [x.ref, x]));
             const L = r.rows.map(norm).map(x => (of.has(x.ref) ? {...x, lead: of.get(x.ref)} : x)); st.rows = new Map(L.map(x => [x.ref, x]));
             q('[data-rla-tot]').textContent = plural(r.total, T('inventaire'), T('inventaires')); q('[data-rla-clear]').hidden = !(g.q || g.dep || g.ins || g.from || g.to || g.k.length || g.w);
@@ -461,7 +461,7 @@
         try { await load(); } catch (e) { return false; }
         const ins = String(pl.insee || pl.admin4_code || '').trim(), dep = (/^(\d{2,3}|2[AB])$/i.test(pl.admin2_code || '') ? String(pl.admin2_code).toUpperCase() : '') || depByName(pl.county) || depByName(String(pl.name || '').split(',').slice(1).map(s => s.trim()).find(s => depByName(s)) || '') || (/\((\d{2,3}|2[ABab])\)/.exec(pl.name || '')?.[1] || '').toUpperCase();
         const P = resolve({place: pl.name, dep, lat: pl.latitude ?? pl.lat ?? null, lon: pl.longitude ?? pl.lon ?? null, insee: /^\d[\dAB]\d{3}$/.test(ins) ? ins : ''}), t = P?.ins && X.at(P.ins); if (!t) return false;
-        const s = S(), W = s.w ? undefined : false, rank = Object.keys(M.KINDS), of = i => X.search({ins: i, dep: X.at(i).dep, w: W, limit: 400}), r = of(t.ins), seat = t.seat && t.seat !== t.ins ? of(t.seat).total : 0; if (!r.total && !seat) return false;
+        const s = S(), W = s.w ? undefined : false, rank = Object.keys(M.KINDS), of = i => X.search({ins: i, dep: X.at(i).dep, w: W, limit: 3000}), r = of(t.ins), seat = t.seat && t.seat !== t.ins ? of(t.seat).total : 0; if (!r.total && !seat) return false;
         const g = {k: '', n: 4}, rows = r.rows.map(norm).sort((a, b) => rank.indexOf(a.k) - rank.indexOf(b.k) || (a.from || 9999) - (b.from || 9999)), kinds = [...new Set(rows.map(x => x.k))], box = document.createElement('div'); host.innerHTML = ''; host.appendChild(box); box.className = 'rla-host rla-place'; ctx.count?.(r.total || '');
         const st = box._rla = {person: 0, act: '', open: new Map(), rows: new Map(), draw: () => draw()};
         function draw() {
@@ -474,6 +474,13 @@
         box.onclick = e => { const b = e.target.closest('button'); if (!b) return;
             if (b.dataset.rlaPk !== undefined) { g.k = b.dataset.rlaPk; g.n = 4; draw(); box.querySelector(`[data-rla-pk="${g.k}"]`)?.focus(); } else if (b.dataset.rlaPn !== undefined) { const n = st.rows.size; g.n += 10; draw(); box.querySelectorAll('.rla-lieu')[n]?.querySelector('button')?.focus({preventScroll: true}); } else if (b.dataset.rlaPo) open({ins: b.dataset.rlaPo, q: ''}); };
         draw(); return true;
+    }
+
+    /** ranger une liste (↑ ↓, ou la poignée ⠿ de l'app qui les presse) : la ligne bouge sur place, sans rien redessiner ; sinon la poignée s'arrête à la première marche */
+    function moveLi(b, up) {
+        const li = b.closest('li'), o = up ? li?.previousElementSibling : li?.nextElementSibling; if (!o) return false; if (up) o.before(li); else o.after(li);
+        const A1 = '[data-rla-up], [data-tu-up]', A2 = '[data-rla-down], [data-tu-down]', l = [...li.parentElement.children]; l.forEach((x, i) => { const u = x.querySelector(A1), d = x.querySelector(A2); if (u) u.disabled = !i; if (d) d.disabled = i === l.length - 1; });
+        (b.disabled ? li.querySelector(up ? A2 : A1) : b)?.focus({preventScroll: true}); return true;
     }
 
     /* ═════════ ⚙️ Réglages → 📚 Regarde là ═════════ */
@@ -514,7 +521,7 @@
         });
         root.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b) return;
-            if (b.dataset.rlaUp || b.dataset.rlaDown) { const k = b.dataset.rlaUp || b.dataset.rlaDown, up = !!b.dataset.rlaUp, o = sortes(), i = o.indexOf(k), j = i + (up ? -1 : 1); if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; set({order: o}); sortes(); (q(`[data-rla-${up ? 'up' : 'down'}="${k}"]:not(:disabled)`) || q(`[data-rla-${up ? 'down' : 'up'}="${k}"]`))?.focus(); }
+            if (b.dataset.rlaUp || b.dataset.rlaDown) { if (moveLi(b, !!b.dataset.rlaUp)) set({order: [...q('[data-rla-sortes]').querySelectorAll('[data-rla-off]')].map(x => x.dataset.rlaOff)}); return; }
             if (b.dataset.rlaRaz !== undefined) { const before = JSON.stringify(S()), tuto = S().tuto; RL.save(null); if (Object.keys(tuto).length) RL.save({tuto}); settings(); A().undoToast?.(T('Les réglages sont comme au départ.'), {undo: () => { RL.save(JSON.parse(before)); settings(); }}); }
         });
         try { await load(); } catch (e) { q('[data-rla-cov]').innerHTML = listFails(e); return; }
@@ -525,5 +532,5 @@
         root.querySelectorAll('[data-rla-d]').forEach(el => { const [a, x, y] = el.dataset.rlaD.split('|'), it = {act: a, person: -1, last: 'MAZAUD', from: Number(x), to: Number(y), place: 'Arc-en-Barrois', dep: '52', lat: null, lon: null}; el._rla = {demo: 1, person: -1, act: a, step: 0, open: new Map(), rows: new Map(), draw: () => { drawAct(el, it); el.querySelectorAll('[data-rla-b="add"], [data-rla-b="more"]').forEach(b => { b.disabled = true; }); const z = S().acts[a]?.on === 0; if (z || !S().on) { el.hidden = false; el.innerHTML = `<p class="muted">${esc(T('Pas montré.'))}</p>`; } }}; el._rla.draw(); });
     }
 
-    ext.regardeUi = Object.assign(ext.regardeUi || {}, {fill, fillAll, open, page, place, settings, lire, tuto: o => ext.regardeTuto?.open(o), deco, marks, srcLine, say, counts, load, resolve, lookFor, depOptions, copy, lineHtml, norm, refOf, book, SURE, GONE, FA, LIMITS, sourceLine, get X() { return X; }, get compte() { return compte; }});
+    ext.regardeUi = {fill, fillAll, open, page, place, settings, lire, tuto: o => ext.regardeTuto?.open(o), deco, marks, srcLine, say, counts, load, resolve, lookFor, depOptions, copy, lineHtml, norm, refOf, book, moveLi, SURE, GONE, FA, LIMITS, sourceLine, get X() { return X; }, get compte() { return compte; }}; // (pas d'Object.assign ici : il copierait la valeur d'un « get », donc rien)
 })();

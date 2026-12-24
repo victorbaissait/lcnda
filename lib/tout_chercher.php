@@ -738,6 +738,7 @@ function tc_kinds(PDO $pdo, array $o): array
             'base' => 'sc.deleted_at IS NULL', 'select' => 'sc.id, sc.title, sc.number, sc.situation, sc.death_date_text, sc.created_at, sc.updated_at, tc_year(sc.death_iso) AS y', 'order' => 'sc.updated_at DESC',
             'f' => ['who' => 'sc.deceased_id IN (SELECT id FROM temp.tc_who)', 'when_event' => 'tc_year(sc.death_iso) BETWEEN :y1 AND :y2', 'when_added' => 'sc.created_at', 'when_modified' => 'sc.updated_at']];
     }
+    if (tc_has_table($pdo, 'rgt_lignes')) { require_once __DIR__ . '/registre_entier.php'; $K['regline'] = rgt_tc_kind($pdo); } // 📚 les noms d'un registre relevé (« Tout un registre »)
     foreach ($K as $kk => &$kind) { $kind['f'] += tc_x_filters($pdo, $o, $kk); }
     if (function_exists('tc_fam_filters')) { foreach ($K as $kk => &$kind) { $kind['f'] += tc_fam_filters($pdo, $o, $kk); } } // 🔎 « fam »
     unset($kind);
@@ -1323,6 +1324,7 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
                 $items[] = $mk(['k' => 'succ_case', 'id' => (int) $r['id'], 't' => $title, 's' => trim(display_date(trim((string) $r['death_date_text']))), 'x' => tc_excerpt((string) $r['situation'], $rx), 'l' => tc_t('dossier de succession'), 'y' => $r['y'] ? (int) $r['y'] : null], $title, (string) $r['situation']);
             }
             break;
+        case 'regline': return rgt_tc_items($pdo, $rows, $rx); // 📚 lib/registre_entier.php
         default:
             if (function_exists('tcp_items')) { $items = tcp_items($pdo, $kk, $rows, $rx, $kiosk); } // 🔎 « pers » : Cartes, Trésors, Corbeille
     }

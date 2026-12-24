@@ -75,7 +75,13 @@ function i18n_fr_vowel(string $w): bool
 }
 function i18n_fr_elide(string $s, array $vars): string
 {
-    if (!str_contains($s, '{') || !preg_match('/e[ \x{a0}](?:\{|<[a-z][^<>]*>\{)/iu', $s)) { return $s; }
+    if (!str_contains($s, '{') || !preg_match('/[eà][ \x{a0}](?:\{|<[a-z][^<>]*>\{)/iu', $s)) { return $s; }
+    // « à Le Mans » → « au Mans », « de Les Andelys » → « des Andelys » : seulement les variables qui portent toujours un nom de lieu
+    $s = preg_replace_callback('/(^|[^\p{L}\d’\'-])(de|à)[ \x{a0}]((?:<[a-z][^<>]*>)*)\{(commune|place|lieu|ville|village|town|city)\}/iu', static function ($m) use ($vars) {
+        $x = $vars[$m[4]] ?? null; if (!is_string($x) || !preg_match('/^((?:\s*<[^>]*>)*)Le(s?)[ \x{a0}](?=\p{Lu})/u', $x, $v)) { return $m[0]; }
+        $low = mb_strtolower($m[2]); $c = $low === 'de' ? ($v[2] !== '' ? 'des' : 'du') : ($v[2] !== '' ? 'aux' : 'au');
+        return $m[1] . ($m[2] === $low ? $c : ucfirst($c)) . ' ' . $m[3] . $v[1] . substr($x, strlen($v[0]));
+    }, $s) ?? $s;
     return preg_replace_callback('/(^|[^\p{L}\d’\'-])(d|qu|lorsqu|puisqu)e[ \x{a0}]((?:<[a-z][^<>]*>)*)\{([a-z_][a-z0-9_]*)\}/iu', static function ($m) use ($vars) {
         if (!array_key_exists($m[4], $vars) || !is_scalar($vars[$m[4]]) || !i18n_fr_vowel((string) preg_replace('/^(?:\s*<[^>]*>)+/u', '', (string) $vars[$m[4]]))) { return $m[0]; }
         return $m[1] . $m[2] . '’' . $m[3] . '{' . $m[4] . '}';

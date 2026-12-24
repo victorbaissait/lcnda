@@ -372,10 +372,10 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         });
         await t('🟫 pentominos : 💡 pose une pièce, ↶, poser par la souris avec ⟳ et ⇋, refus, reprise d’une pièce, rectangle rempli', async () => {
             await setup('pentos'); await startGame('pentos'); watch = true;
-            assert.equal(await page.$$eval('.jpe-board .jpe-c', l => l.length), 60); assert.equal(await page.$$eval('.jpe-tray .jpe-p', l => l.length), 12);
+            assert.equal(await page.$$eval('.jpento-board .jpento-c', l => l.length), 60); assert.equal(await page.$$eval('.jpento-tray .jpento-p', l => l.length), 12);
             await page.click('[data-jp-hint]'); let g = await game(); assert.equal(g.b.placed.length, 1); assert.equal(g.hintsLeft, 2);
             await page.click('[data-jp-undo]'); assert.equal((await game()).b.placed.length, 0);
-            await page.click('.jpe-board [data-r="0"][data-c="0"]'); assert.match(await page.textContent('.jp-panel'), /Choisis d’abord une pièce/);
+            await page.click('.jpento-board [data-r="0"][data-c="0"]'); assert.match(await page.textContent('.jp-panel'), /Choisis d’abord une pièce/);
             await rules(/12 pièces/);
             const sol = await J(() => window.LCNDA_DEFIS.pento.solve(window.LCNDA_DEFIS.pento.create('6x10')));
             const place = async p => {
@@ -385,12 +385,12 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
                 for (let k = 0; k < 4 && o !== p.o; k++) { await page.keyboard.press('r'); o = (await game()).o[p.k]; }
                 assert.equal(o, p.o, `${p.k} orienté`);
                 const cells = await J(a => window.LCNDA_DEFIS.pento.orient(a.k, a.o), p), h = Math.max(...cells.map(x => x[0])) + 1, w = Math.max(...cells.map(x => x[1])) + 1;
-                await page.click(`.jpe-board [data-r="${p.r + Math.floor((h - 1) / 2)}"][data-c="${p.c + Math.floor((w - 1) / 2)}"]`);
+                await page.click(`.jpento-board [data-r="${p.r + Math.floor((h - 1) / 2)}"][data-c="${p.c + Math.floor((w - 1) / 2)}"]`);
             };
             await place(sol[0]); assert.equal((await game()).b.placed.length, 1);
             // une pièce qui ne rentre pas : refusée
             await page.click(`[data-jpe-p="${sol[1].k}"]`); const cov = await J(p => window.LCNDA_DEFIS.pento.covered(p), sol[0]);
-            await page.click(`.jpe-board [data-r="${cov[0][0]}"][data-c="${cov[0][1]}"]`); g = await game();
+            await page.click(`.jpento-board [data-r="${cov[0][0]}"][data-c="${cov[0][1]}"]`); g = await game();
             assert.equal(g.b.placed.length, 0, 'un clic sur une pièce posée la reprend'); assert.equal(g.sel, sol[0].k);
             await place(sol[0]);
             for (const p of sol.slice(1)) await place(p);

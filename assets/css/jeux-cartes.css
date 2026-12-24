@@ -51,14 +51,14 @@
 .cx-por small { font: 700 max(7px, calc(var(--cw) * .13)) system-ui, sans-serif; max-width: calc(var(--cw) * .8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #111; }
 .cx-atout b { font: 900 calc(var(--cw) * .44) Georgia, serif; color: #6b3fa0; }
 .cx-excuse { display: grid; place-items: center; gap: 0; } .cx-excuse b { font-size: calc(var(--cw) * .5); color: #6b3fa0; } .cx-excuse small { font: 700 max(7px, calc(var(--cw) * .14)) system-ui, sans-serif; }
-.cx-acts { min-height: 34px; }
+.cxj-acts { min-height: 34px; }
 .cx-score { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .cx-score th { text-align: left; font-weight: 700; padding: 3px 0; }
 .cx-score td { text-align: right; font-variant-numeric: tabular-nums; padding: 3px 0 3px 8px; }
 .cx-log summary, .cx-rules summary { cursor: pointer; font-weight: 700; }
 .cx-log ol { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; display: grid; gap: 2px; }
 .cx-rules-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.45; display: grid; gap: 4px; }
-.cx-q { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 11px; font-weight: 900; margin-right: 4px; }
+.cxj-q { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 11px; font-weight: 900; margin-right: 4px; }
 .cx-end { border-top: 2px solid; padding-top: 8px; display: grid; gap: 8px; }
 .cx-melds { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; --cw: 30px; --ch: 42px; }
 .cx-melds small { width: 100%; font-weight: 800; }
@@ -73,7 +73,7 @@
 .cx-chien { gap: 0; flex-wrap: nowrap; }
 .cx-crap { display: grid; gap: 10px; }
 .cx-crow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.cx-who { display: grid; font-weight: 800; font-size: 13.5px; } .cx-who small { font-weight: 600; opacity: .8; }
+.cxj-who { display: grid; font-weight: 800; font-size: 13.5px; } .cxj-who small { font-weight: 600; opacity: .8; }
 .cx-pile, .cx-col { position: relative; border: 0; background: none; padding: 0; cursor: pointer; border-radius: calc(var(--cw) * .09); }
 .cx-pile:focus-visible, .cx-col:focus-visible { outline: 3px solid var(--blue, #2563eb); outline-offset: 2px; }
 .cx-pile.is-sel > .pc-card, .cx-col.is-sel .cx-colc:last-child .pc-card { outline: 3px solid var(--blue, #2563eb); outline-offset: 1px; transform: translateY(-3px); }

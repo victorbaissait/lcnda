@@ -130,7 +130,7 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,is_start,living_s
                 await openArchive(b, n);
                 const s = await waitToast(page, /ne s’ouvre pas|n’est pas|abîm|inconnu|Aucun|zip valide|refusé|trop|vide|Format|RAR/i);
                 assert.ok(!/undefined|\[object|TypeError|null/.test(s), `${n} : ${s}`);
-                assert.equal(await page.$('.ar-modal[open]'), null, `${n} : pas de fenêtre d’archive`);
+                assert.equal(await page.$('.arv-modal[open]'), null, `${n} : pas de fenêtre d’archive`);
                 await closeAll(page);
             }
             assert.equal(await pwned(page), undefined);
@@ -139,17 +139,17 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,is_start,living_s
             await clearToasts(page);
             await page.evaluate(async x => { const blob = window.LCNDA_SHEET.zipStore([{ name: '../../evil.txt', data: 'non' }, { name: '/etc/abs.txt', data: 'non' }, { name: 'C:/Windows/win.txt', data: 'non' }, { name: 'a/../../b.txt', data: 'non' },
                 { name: `dossier/${x}.txt`, data: 'acte de Jean MAZAUD' }, { name: 'normal été 🌳.txt', data: 'ok' }]); window.LCNDA_EXT.archiver.open([new File([blob], 'piege.zip')]); }, XSS);
-            await page.waitForSelector('.ar-modal[open] [data-ar-list]');
-            const s = await page.evaluate(() => { const d = document.querySelector('.ar-modal[open]'); return { note: d.querySelector('.ar-note')?.textContent || '', items: [...d.querySelectorAll('.ar-p')].map(x => x.textContent), imgs: d.querySelectorAll('.ar-list img').length }; });
+            await page.waitForSelector('.arv-modal[open] [data-ar-list]');
+            const s = await page.evaluate(() => { const d = document.querySelector('.arv-modal[open]'); return { note: d.querySelector('.arv-note')?.textContent || '', items: [...d.querySelectorAll('.arv-p')].map(x => x.textContent), imgs: d.querySelectorAll('.arv-list img').length }; });
             assert.match(s.note, /4 refusé/); assert.deepEqual(s.items.sort(), [`dossier/${XSS}.txt`, 'normal été 🌳.txt'].sort()); assert.equal(s.imgs, 0);
-            await page.click('.ar-modal[open] [data-ar-prev="0"]'); await sleep(300);
+            await page.click('.arv-modal[open] [data-ar-prev="0"]'); await sleep(300);
             assert.equal(await pwned(page), undefined);
             await closeAll(page);
         });
         await t('🗜 TAR avec « ../ » et chemin absolu : refusés', async () => {
             const tar = tarOf([['../hors.txt', 'non'], ['/root/abs.txt', 'non'], ['bon/acte DURAND.txt', 'oui']]);
-            await openArchive(tar.toString('base64'), 'piege.tar'); await page.waitForSelector('.ar-modal[open] [data-ar-list]');
-            const s = await page.evaluate(() => ({ note: document.querySelector('.ar-modal[open] .ar-note')?.textContent || '', items: [...document.querySelectorAll('.ar-modal[open] .ar-p')].map(x => x.textContent) }));
+            await openArchive(tar.toString('base64'), 'piege.tar'); await page.waitForSelector('.arv-modal[open] [data-ar-list]');
+            const s = await page.evaluate(() => ({ note: document.querySelector('.arv-modal[open] .arv-note')?.textContent || '', items: [...document.querySelectorAll('.arv-modal[open] .arv-p')].map(x => x.textContent) }));
             assert.match(s.note, /2 refusé/); assert.deepEqual(s.items, ['bon/acte DURAND.txt']);
             await closeAll(page);
         });
@@ -161,14 +161,14 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,is_start,living_s
                     window.LCNDA_EXT.archiver.open([new File([blob], k === 'zip' ? 'bombe.zip' : 'bombe.bin.gz')]); }, kind);
                 const s = await waitToast(page, /bombe|trop gros/i, 30000);
                 assert.ok(!/TypeError|undefined/.test(s), s);
-                assert.equal(await page.$('.ar-modal[open]'), null, kind);
+                assert.equal(await page.$('.arv-modal[open]'), null, kind);
             }
         });
         await t('🗜 ouvrir deux fois de suite très vite, fermer au milieu : rien ne casse', async () => {
             await page.evaluate(() => { const b = window.LCNDA_SHEET.zipStore([{ name: 'a.txt', data: 'MAZAUD' }]); const f = new File([b], 'double.zip'); window.LCNDA_EXT.archiver.open([f]); window.LCNDA_EXT.archiver.open([f]); });
             await sleep(50); await closeAll(page); await sleep(800); await closeAll(page);
             await page.evaluate(() => { const b = window.LCNDA_SHEET.zipStore([{ name: 'a.txt', data: 'MAZAUD' }]); window.LCNDA_EXT.archiver.open([new File([b], 'encore.zip')]); });
-            await page.waitForSelector('.ar-modal[open] [data-ar-list]'); await closeAll(page);
+            await page.waitForSelector('.arv-modal[open] [data-ar-list]'); await closeAll(page);
         });
         await t('🗜 un réglage piégé (__proto__, constructor, <img>) dans localStorage : pas de pollution, rien d’exécuté', async () => {
             await page.evaluate(() => { window.LCNDA_EXT.archiver.compressFiles([new File(['acte de Louise DURAND'], 'acte DURAND.txt')]); });
@@ -348,10 +348,10 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,is_start,living_s
         /* ═════ 390 px, sombre ═════ */
         await t('390 px, thème sombre : archive, mail, regarder, hub — rien ne déborde de l’écran', async () => {
             const p = await newPage({ width: 390, height: 844, dark: true }); await p.evaluate(fileJs);
-            const check = async what => { await sleep(500); const m = await p.evaluate(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); const b = d?.getBoundingClientRect(); return { page: document.documentElement.scrollWidth, right: b ? b.right : 0, over: d ? [...d.querySelectorAll('button, input, select, p, li, label')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && !e.closest('[class*="scroll"], .ar-list, .rm-tw, .ob-seg, .po-strip'); }).map(e => e.outerHTML.slice(0, 80)) : [] }; });
+            const check = async what => { await sleep(500); const m = await p.evaluate(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); const b = d?.getBoundingClientRect(); return { page: document.documentElement.scrollWidth, right: b ? b.right : 0, over: d ? [...d.querySelectorAll('button, input, select, p, li, label')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && !e.closest('[class*="scroll"], .arv-list, .rm-tw, .ob-seg, .po-strip'); }).map(e => e.outerHTML.slice(0, 80)) : [] }; });
                 assert.ok(m.page <= 391, `${what} : page ${m.page}`); assert.ok(m.right <= 391, `${what} : fenêtre ${m.right}`); assert.deepEqual(m.over, [], what); await closeAll(p); };
             await p.evaluate(() => { const b = window.LCNDA_SHEET.zipStore([{ name: 'un nom de fichier vraiment très très long pour voir si la ligne déborde de l’écran du téléphone de Louise DURAND.txt', data: 'x' }]); window.LCNDA_EXT.archiver.open([new File([b], 'long.zip')]); });
-            await p.waitForSelector('.ar-modal[open]'); await check('archive');
+            await p.waitForSelector('.arv-modal[open]'); await check('archive');
             await p.evaluate(b => { window.LCNDA_EXT.rangerMail.openFile(window.__mk(b, 'piege.eml')); }, Buffer.from(EML_EVIL, 'utf8').toString('base64')); await p.waitForSelector('.rm-dlg[open] [name=rm_subject]'); await check('mail');
             await p.evaluate(() => { window.LCNDA_EXT.outilsB.openRegarder({ file: new File(['Jean MAZAUD '.repeat(2000)], 'long.txt', { type: 'text/plain' }) }); }); await p.waitForSelector('dialog[open] pre'); await check('regarder');
             await p.evaluate(() => { window.LCNDA_EXT.petitsOutils.open({}); }); await p.waitForSelector('dialog[open] [data-po-list]'); await check('hub');
@@ -368,7 +368,7 @@ $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,is_start,living_s
             const c = await p.evaluate(async () => { const fd = new FormData(); fd.append('file', new File(['0 HEAD\n0 TRLR\n'], 'a.ged')); fd.append('target', 'csv'); fd.append('csrf', window.LCNDA_APP.state.csrf); return (await fetch('api.php?action=conv_gedcom', { method: 'POST', body: fd, headers: { 'X-CSRF-Token': window.LCNDA_APP.state.csrf } })).status; });
             assert.equal(c, 423);
             await p.evaluate(() => { window.LCNDA_EXT.rangerMail.openText('De : MAZAUD\nObjet : essai\n\ntexte'); }); await sleep(400); assert.equal(await p.$('.rm-dlg[open]'), null);
-            await p.evaluate(() => { window.LCNDA_EXT.archiver.open([new File(['x'], 'a.zip')]); }); await sleep(400); assert.equal(await p.$('.ar-modal[open]'), null);
+            await p.evaluate(() => { window.LCNDA_EXT.archiver.open([new File(['x'], 'a.zip')]); }); await sleep(400); assert.equal(await p.$('.arv-modal[open]'), null);
             await p.evaluate(async () => { await fetch('api.php?action=kiosk_exit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.LCNDA_APP.state.csrf }, body: JSON.stringify({ password: '1234', csrf: window.LCNDA_APP.state.csrf }) }); });
             await p.context().close();
         });

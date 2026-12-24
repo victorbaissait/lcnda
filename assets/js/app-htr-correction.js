@@ -459,7 +459,7 @@
             if ((known[i] || dict[i]) && preFix) { props.push({full: preFix.value + (tk.ap || "'") + w, cost: preFix.c, why: i18n('« {x} » lu au lieu de « {y} »', {x: pre, y: preFix.value})}); res[i] = mk(i, props, 'elision', false); return; }
             // une majuscule au milieu d'une phrase : plutôt un nom propre ; un mot commun court ne la remplace que de près (« Faure » ≠ « faute »)
             const midCap = cap && !sentenceStart(tk);
-            const inName = cap && (/[A-ZÀ-Ý][\p{L}]*-$/u.test(text.slice(Math.max(0, tk.s - 30), tk.s)) || /^-[A-ZÀ-Ý]/u.test(text.slice(tk.e, tk.e + 2))); // « Saint-Amand-Montrond » : un nom composé
+            const inName = cap && (/[A-ZÀ-Ý][\p{L}]*-$/u.test(text.slice(Math.max(0, tk.s - 30), tk.s)) || /^-[A-ZÀ-Ý]/u.test(text.slice(tk.e, tk.e + 2))); // « Saint-Martin-des-Champs » : un nom composé
             const commonLim = inName ? -1 : midCap && level !== 'plus' ? Math.min(lim, n <= 6 ? 0.6 : 1.3) : lim;
             const near = nearest(lex, w, {lim, properOk: true, properLim: cap ? lim : (level === 'plus' ? 0.6 : 0.35)}).filter(x => x.proper || x.cost <= commonLim);
             near.forEach(x => props.push({full: full(tk, x.value, x.proper, preFix?.value), cost: x.cost + (preFix?.c || 0), why: why(w, x.value), proper: x.proper, part: x.part}));

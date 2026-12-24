@@ -1460,6 +1460,7 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-person-folders', // 📁 dossiers de personnes
+        'genealogie-trouvailles', // 🧩 Des trouvailles : où ranger, ce qui est coché, la marque, la consigne (assets/js/heritage-trouvailles.js ; aucun nom de personne)
         'genealogie-donnees-ouvertes-plus', // 🧭 Données ouvertes en plus : sections montrées, langues des noms régionaux, rayons (assets/js/heritage-donnees-ouvertes-plus.js ; rien de confidentiel)
         'genealogie-bloc-parcelles', 'genealogie-parcelles-couleurs', // 🗺 Bloc des parcelles d’une fiche : cartes, fond, traits, textes pour toutes les fiches ; couleurs choisies à la main (heritage-cadastre-bloc.js)
         'genealogie-reglages-presentation', // 🗂 Présentation des réglages : la nouvelle ou comme avant (assets/js/app-look-nav.js)
@@ -1663,6 +1664,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-suivi-plus', // 🐾 suivi des animaux : gestation, seuils de consanguinité, rappels, catégories de dépenses, visites de ruche
         'genealogie-suivi-plus2', // 🐾 suivi des animaux, encore 20 idées : outils allumés, rythmes des sabots et du toilettage, écart des passages, seuils chaleur et gel
         'genealogie-suivi-plus3', // 🐾 Animaux, la suite : parties allumées, seuil de la litière, jours des symptômes, marge du poids visé, rappel de la pharmacie
+        'genealogie-registre-entier', // 📚 Tout un registre : zone surlignée, encadrée ou agrandie, sa couleur, noms sur la photo, combien au hasard, mise à jour (assets/js/heritage-registre-entier.js ; aucun nom de personne)
+        'genealogie-document-lu', // 📄 Un document : phrase surlignée, encadrée ou le reste pâli, sa couleur, ce que l’app cherche, où vont le probable et l’hypothèse (assets/js/heritage-document-lu.js)
         'genealogie-carnets-vie', // 📒 Carnets de la vie : carnets montrés sur l’accueil, carnet et onglet ouverts, part des comptes, mode simple ou réglages avancés
         'genealogie-vie-famille', // 🏡 Vie de famille : fêtes, deuil (dates montrées ou non), grossesse, toise, semences, classe (le niveau choisi), chiffres par génération, vitesse de l’audio-guide
         'genealogie-suivi-soins', // 🩺 🐣 🏡 suivi des animaux : parties montrées (soins, reproduction, tous les jours), rythme des vermifuges, alerte de nourriture, objectif de promenade, âge humain
@@ -3229,6 +3232,7 @@ function person_detail(PDO $pdo, int $id): never
         'family_objects' => family_objects_data($pdo, $id),
         'family_memories' => family_memories_data($pdo, $id),
         'heritage' => heritage_person_data($pdo, $id),
+        'trouvailles' => empty($_GET['share']) && db_table_exists($pdo, 'trouvailles_items') && (require_once __DIR__ . '/lib/trouvailles.php') ? trv_marks($pdo, $id) : [], // 🧩 Des trouvailles : la marque « 🤖 à vérifier » (jamais partagée, rien en consultation)
         'onlineSheets' => $onlineSheetRows,
         'events' => kiosk_state()['on'] ? array_values(array_filter($completion['_events'], static fn($e) => empty($e['is_private']))) : $completion['_events'], // 🔒 événement confidentiel : caché en consultation
         'witnessEvents' => $witnessEventRows,
@@ -8144,6 +8148,13 @@ function export_research_report(PDO $pdo): never
     header('Content-Type: text/html; charset=utf-8');
     header('Content-Disposition: attachment; filename="'.$filename.'"');
     $esc = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    // les mots de l'écran (index.php : enquêtes, pistes, preuves), jamais les codes de la base
+    $words = ['investigation' => ['open' => 'En cours', 'paused' => 'En pause', 'closed' => 'Terminée'],
+        'kind' => ['lead' => 'Piste', 'link' => 'Lien', 'source' => 'Source', 'document' => 'Document', 'note' => 'Note', 'event' => 'Événement'],
+        'item' => ['explored' => 'Explorée', 'promising' => 'Prometteuse', 'to_explore_priority' => 'À explorer (prioritaire)', 'to_explore' => 'À explorer (pas prioritaire)', 'closed' => 'Fermée / écartée'],
+        'quality' => ['unsourced' => 'Non sourcé', 'indirect' => 'Source indirecte', 'original' => 'Acte original', 'concordant' => 'Sources concordantes', 'contradiction' => 'Contradiction']];
+    $word = static fn(string $list, $code): string => $words[$list][(string) $code] ?? (string) $code;
+    $day = static fn($utc): string => ($t = strtotime(trim((string) $utc) . ' UTC')) ? date('d/m/Y', $t) : (string) $utc;
     $journal = $pdo->query("SELECT rj.*,trim(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,'')) AS person_name FROM research_journal rj LEFT JOIN persons p ON p.id=rj.person_id ORDER BY rj.updated_at DESC,rj.id DESC")->fetchAll();
     $investigations = $pdo->query("SELECT i.*,trim(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,'')) AS person_name FROM investigations i LEFT JOIN persons p ON p.id=i.person_id ORDER BY i.updated_at DESC,i.id DESC")->fetchAll();
     $items = $pdo->query("SELECT ii.*,i.title AS investigation_title FROM investigation_items ii JOIN investigations i ON i.id=ii.investigation_id ORDER BY i.updated_at DESC,ii.id DESC")->fetchAll();
@@ -8155,7 +8166,7 @@ function export_research_report(PDO $pdo): never
     echo '<h2>Journal de recherche</h2>';
     if (!$journal) echo '<p class="muted">Aucune entrée de journal.</p>';
     foreach ($journal as $row) {
-        echo '<article class="card"><span class="tag">Journal</span><h3>'.$esc($row['title'] ?: 'Entrée sans titre').'</h3><p class="muted">'.$esc($row['person_name'] ?: 'Personne non liée').' · '.$esc($row['updated_at']).'</p>';
+        echo '<article class="card"><span class="tag">Journal</span><h3>'.$esc($row['title'] ?: 'Entrée sans titre').'</h3><p class="muted">'.$esc($row['person_name'] ?: 'Personne non liée').' · '.$esc($day($row['updated_at'])).'</p>';
         if (($row['body'] ?? '') !== '') echo '<pre>'.$esc($row['body']).'</pre>';
         if (($row['result'] ?? '') !== '') echo '<p><strong>Résultat :</strong> '.$esc($row['result']).'</p>';
         if (($row['next_step'] ?? '') !== '') echo '<p><strong>Prochaine étape :</strong> '.$esc($row['next_step']).'</p>';
@@ -8164,12 +8175,12 @@ function export_research_report(PDO $pdo): never
     echo '<h2>Enquêtes et pistes</h2>';
     if (!$investigations) echo '<p class="muted">Aucune enquête.</p>';
     foreach ($investigations as $investigation) {
-        echo '<article class="card"><span class="tag">Enquête</span><h3>'.$esc($investigation['title'] ?: 'Enquête sans titre').'</h3><p class="muted">'.$esc($investigation['person_name'] ?: 'Personne non liée').' · '.$esc($investigation['status']).'</p>';
+        echo '<article class="card"><span class="tag">Enquête</span><h3>'.$esc($investigation['title'] ?: 'Enquête sans titre').'</h3><p class="muted">'.$esc($investigation['person_name'] ?: 'Personne non liée').' · '.$esc($word('investigation', $investigation['status'])).'</p>';
         if (($investigation['question'] ?? '') !== '') echo '<p><strong>Question :</strong> '.$esc($investigation['question']).'</p>';
         $children = array_values(array_filter($items, static fn($item) => (int)$item['investigation_id'] === (int)$investigation['id']));
         if ($children) {
             echo '<ul>';
-            foreach ($children as $item) echo '<li><strong>'.$esc($item['title']).'</strong> <span class="muted">'.$esc($item['kind']).' · '.$esc($item['status']).'</span>'.(($item['url'] ?? '') !== '' ? ' · '.$esc($item['url']) : '').'</li>';
+            foreach ($children as $item) echo '<li><strong>'.$esc($item['title']).'</strong> <span class="muted">'.$esc($word('kind', $item['kind'])).' · '.$esc($word('item', $item['status'])).'</span>'.(($item['url'] ?? '') !== '' ? ' · '.$esc($item['url']) : '').'</li>';
             echo '</ul>';
         }
         echo '</article>';
@@ -8177,7 +8188,7 @@ function export_research_report(PDO $pdo): never
     echo '<h2>Éléments de preuve</h2>';
     if (!$evidence) echo '<p class="muted">Aucun élément de preuve.</p>';
     foreach ($evidence as $row) {
-        echo '<article class="card"><span class="tag">'.$esc($row['quality'] ?: 'preuve').'</span><h3>'.$esc($row['title'] ?: 'Élément sans titre').'</h3><p class="muted">'.$esc($row['person_name'] ?: 'Personne non liée').(($row['event_label'] ?? '') ? ' · '.$esc($row['event_label'].' '.$row['event_date']) : '').(($row['source_title'] ?? '') ? ' · Source : '.$esc($row['source_title']) : '').'</p>';
+        echo '<article class="card"><span class="tag">'.$esc($row['quality'] ? $word('quality', $row['quality']) : 'Preuve').'</span><h3>'.$esc($row['title'] ?: 'Élément sans titre').'</h3><p class="muted">'.$esc($row['person_name'] ?: 'Personne non liée').(($row['event_label'] ?? '') ? ' · '.$esc($row['event_label'].' '.$row['event_date']) : '').(($row['source_title'] ?? '') ? ' · Source : '.$esc($row['source_title']) : '').'</p>';
         if (($row['subject'] ?? '') !== '') echo '<p><strong>Sujet :</strong> '.$esc($row['subject']).'</p>';
         if (($row['note'] ?? '') !== '') echo '<pre>'.$esc($row['note']).'</pre>';
         echo '</article>';
@@ -10568,6 +10579,7 @@ function archive_digest_search_data(PDO $pdo): never
         LIMIT 300");
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
+    if ($id > 0 && $rows && db_table_exists($pdo, 'rgt_registres')) { $rg = $pdo->prepare("SELECT id FROM rgt_registres WHERE archive_digest_id=? AND etat='pret' ORDER BY id DESC LIMIT 1"); $rg->execute([$id]); $rows[0]['registre'] = (int) $rg->fetchColumn(); $rg->closeCursor(); } // 📚 « Tout un registre » (lib/registre_entier.php)
     $media = $pdo->prepare("SELECT m.id,m.title,m.media_type,m.filename,m.thumbnail,adm.page_number AS archive_page_number FROM archive_digest_media adm JOIN media m ON m.id=adm.media_id WHERE adm.archive_digest_id=? ORDER BY adm.id");
     $people = $pdo->prepare("SELECT adp.*, COALESCE(NULLIF(trim(COALESCE(p.first_name,'') || ' ' || COALESCE(p.last_name,'')),''), NULLIF(trim(COALESCE(adp.first_name,'') || ' ' || COALESCE(adp.last_name,'')),''), 'Personne non nommée') AS person_name FROM archive_digest_people adp LEFT JOIN persons p ON p.id=adp.person_id WHERE adp.archive_digest_id=? ORDER BY adp.id");
     $sought = null;

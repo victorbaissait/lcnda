@@ -373,7 +373,7 @@
                 api.save(); draw();
             }
             const mini = (k, o) => { const cells = T().orient(k, o), h = Math.max(...cells.map(x => x[0])) + 1, w = Math.max(...cells.map(x => x[1])) + 1, set = new Set(cells.map(([r, cc]) => `${r},${cc}`));
-                return `<span class="jpe-mini" style="--h:${h};--w:${w};--pc:${COLORS[k]}">${Array.from({length: h * w}, (_, i) => `<i class="${set.has(`${Math.floor(i / w)},${i % w}`) ? 'is-on' : ''}"></i>`).join('')}</span>`; };
+                return `<span class="jpento-mini" style="--h:${h};--w:${w};--pc:${COLORS[k]}">${Array.from({length: h * w}, (_, i) => `<i class="${set.has(`${Math.floor(i / w)},${i % w}`) ? 'is-on' : ''}"></i>`).join('')}</span>`; };
             function draw() {
                 const b = g.b, m = grid(), left = free(), gh = ghost && g.sel ? at(g.sel, ghost.r, ghost.c) : null, ghOk = gh && T().fits(b, gh), ghSet = new Set(gh ? T().covered(gh).map(([r, cc]) => `${r},${cc}`) : []);
                 api.sub([i18n('Rectangle {size}', {size: SIZE_LAB[c.size]}), i18n('{n} pièces sur 12', {n: b.placed.length})].join(' · '));
@@ -381,19 +381,19 @@
                 const cells = [];
                 for (let r = 0; r < b.h; r++) for (let cc = 0; cc < b.w; cc++) {
                     const k = m.get(`${r},${cc}`), key = `${r},${cc}`, isG = ghSet.has(key);
-                    cells.push(`<button type="button" class="jpe-c ${k ? 'is-on' : ''} ${k && k === hintP ? 'is-hint' : ''} ${isG ? (ghOk ? 'is-ghost' : 'is-bad') : ''}" data-r="${r}" data-c="${cc}" style="${k ? `--pc:${COLORS[k]}` : ''}" aria-label="${esc(k ? i18n('Pièce {k}', {k}) : i18n('Case libre'))}" tabindex="-1">${k ? `<b>${k}</b>` : ''}</button>`);
+                    cells.push(`<button type="button" class="jpento-c ${k ? 'is-on' : ''} ${k && k === hintP ? 'is-hint' : ''} ${isG ? (ghOk ? 'is-ghost' : 'is-bad') : ''}" data-r="${r}" data-c="${cc}" style="${k ? `--pc:${COLORS[k]}` : ''}" aria-label="${esc(k ? i18n('Pièce {k}', {k}) : i18n('Case libre'))}" tabindex="-1">${k ? `<b>${k}</b>` : ''}</button>`);
                 }
                 host.innerHTML = `${sh.bar([{name: c.players[0]?.name || i18n('Joueur {n}', {n: 1}), color: c.players[0]?.color, on: !over(), score: `${b.placed.length}/12`}])}
                   <div class="goose-game-layout jdf"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
-                    <div class="jpe-board ${sh.paused ? 'jp-hide' : ''}" style="--w:${b.w};--h:${b.h}" role="grid" aria-label="${esc(i18n('Le rectangle'))}">${cells.join('')}</div>
-                    <div class="jpe-tools ${sh.paused ? 'jp-hide' : ''}"><button type="button" class="button small secondary" data-jpe-rot ${g.sel && !over() ? '' : 'disabled'} title="${esc(i18n('Tourner (touche R)'))}">⟳ ${esc(i18n('Tourner'))}</button><button type="button" class="button small secondary" data-jpe-flip ${g.sel && !over() ? '' : 'disabled'} title="${esc(i18n('Retourner (touche F)'))}">⇋ ${esc(i18n('Retourner'))}</button></div>
-                    <div class="jpe-tray ${sh.paused ? 'jp-hide' : ''}" role="group" aria-label="${esc(i18n('Les pièces à poser'))}">${left.map(k => `<button type="button" class="jpe-p ${g.sel === k ? 'is-sel' : ''}" data-jpe-p="${k}" aria-pressed="${g.sel === k}" aria-label="${esc(i18n('Pièce {k}', {k}))}">${mini(k, oOf(k))}<b>${k}</b></button>`).join('') || `<p class="muted jf-small">${esc(i18n('Toutes les pièces sont posées.'))}</p>`}</div></div>
+                    <div class="jpento-board ${sh.paused ? 'jp-hide' : ''}" style="--w:${b.w};--h:${b.h}" role="grid" aria-label="${esc(i18n('Le rectangle'))}">${cells.join('')}</div>
+                    <div class="jpento-tools ${sh.paused ? 'jp-hide' : ''}"><button type="button" class="button small secondary" data-jpe-rot ${g.sel && !over() ? '' : 'disabled'} title="${esc(i18n('Tourner (touche R)'))}">⟳ ${esc(i18n('Tourner'))}</button><button type="button" class="button small secondary" data-jpe-flip ${g.sel && !over() ? '' : 'disabled'} title="${esc(i18n('Retourner (touche F)'))}">⇋ ${esc(i18n('Retourner'))}</button></div>
+                    <div class="jpento-tray ${sh.paused ? 'jp-hide' : ''}" role="group" aria-label="${esc(i18n('Les pièces à poser'))}">${left.map(k => `<button type="button" class="jpento-p ${g.sel === k ? 'is-sel' : ''}" data-jpe-p="${k}" aria-pressed="${g.sel === k}" aria-label="${esc(i18n('Pièce {k}', {k}))}">${mini(k, oOf(k))}<b>${k}</b></button>`).join('') || `<p class="muted jf-small">${esc(i18n('Toutes les pièces sont posées.'))}</p>`}</div></div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${status}</p>
                       ${msg ? `<p class="jp-newrec">${esc(msg)}</p>` : ''}
                       ${Pl.records.html('pentos', c.size, i18n('Rectangle {size}', {size: SIZE_LAB[c.size]}))}
                       <p class="muted jf-small">${esc(i18n('R tourne, F retourne la pièce choisie. ⌘Z annule, H un conseil, Échap pause.'))}</p></aside></div>`;
                 sh.bind();
-                const sig = {signal: api.signal}, board = host.querySelector('.jpe-board');
+                const sig = {signal: api.signal}, board = host.querySelector('.jpento-board');
                 host.querySelectorAll('[data-jpe-p]').forEach(x => x.addEventListener('click', () => { g.sel = g.sel === x.dataset.jpeP ? '' : x.dataset.jpeP; msg = ''; api.save(); draw(); }, sig));
                 host.querySelector('[data-jpe-rot]')?.addEventListener('click', () => turn('rot'), sig);
                 host.querySelector('[data-jpe-flip]')?.addEventListener('click', () => turn('flip'), sig);
@@ -406,7 +406,7 @@
                 Pl.gridNav(board, api.signal);
             }
             function paintGhost() {
-                const board = host.querySelector('.jpe-board'); if (!board) return;
+                const board = host.querySelector('.jpento-board'); if (!board) return;
                 const gh = ghost && g.sel ? at(g.sel, ghost.r, ghost.c) : null, ok = gh && T().fits(g.b, gh), set = new Set(gh ? T().covered(gh).map(([r, cc]) => `${r},${cc}`) : []);
                 board.querySelectorAll('[data-r]').forEach(x => { const on = set.has(`${x.dataset.r},${x.dataset.c}`); x.classList.toggle('is-ghost', on && !!ok); x.classList.toggle('is-bad', on && !ok); });
             }

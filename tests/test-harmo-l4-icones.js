@@ -76,7 +76,10 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
     try {
         const page = await open(1440);
         await t('L4 types d’événements : pastille, grille (« Tout (n) », rubriques), recherche « eglise », Entrée → enregistré en base', async () => {
-            await go(page, 'event_types'); await page.waitForTimeout(1500);
+            await go(page, 'event_types');
+            // (les pastilles remplacent les menus juste après le dessin : on attend la dernière, puis on compte)
+            await page.waitForFunction(() => { const b = document.querySelector('#event-types-body'), n = b?.querySelectorAll('tr').length || 0; return n > 10 && b.querySelectorAll('.ui-icf-host').length === n; }, null, {timeout: 20000}).catch(() => {});
+            await page.waitForTimeout(300);
             const st = await page.evaluate(() => ({hosts: document.querySelectorAll('#event-types-body .ui-icf-host').length, rows: document.querySelectorAll('#event-types-body tr').length, sel: getComputedStyle(document.querySelector('#event-types-body select')).display}));
             assert.ok(st.rows > 10); assert.equal(st.hosts, st.rows); assert.equal(st.sel, 'none', 'le menu reste dessous, caché');
             await page.click('#event-types-body tr:first-child [data-icf=change]'); await page.waitForTimeout(400);

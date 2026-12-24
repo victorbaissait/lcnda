@@ -207,7 +207,7 @@
     const REG_LETTERS = {n: 'naissances', m: 'mariages', d: 'décès', b: 'baptêmes', s: 'sépultures', p: 'publications de mariage', t: 'tables décennales'};
     /**
      * {source, filename, title, frameText, place, kind, date, names} → {archive, commune, register, years, cote, view, view_total, act, title}
-     * frameText : le texte lu sur la capture autour de l'acte (« Saint-Amand-Montrond, 1807-1809, N, M, D », « 139 / 268 »).
+     * frameText : le texte lu sur la capture autour de l'acte (« Valombre-les-Bois, 1807-1809, N, M, D », « 139 / 268 »).
      */
     function sourceGuess(o = {}) {
         const all = [o.source, o.title, o.frameText].filter(Boolean).join('\n'), fn = String(o.filename || ''), out = {archive: '', commune: '', register: '', years: '', cote: '', view: '', view_total: '', act: '', title: ''};
@@ -217,7 +217,7 @@
         if (mAd) { const v = mAd[1].trim(); dep = /^\d+$|^2[AB]$/.test(v) ? String(Number(v) || v).padStart(v.length > 2 ? 3 : 2, '0') : (DEPT_BY_NAME[norm(v)] || ''); if (!dep && !/^\d/.test(v)) out.archive = `Archives départementales ${/^[aeiouyéè]/i.test(v) ? 'de l’' : 'de '}${v}`; }
         const mFr = fn.match(/FRAD0?(\d{2,3}|2[AB])/i); if (!dep && mFr) dep = mFr[1].length === 3 && mFr[1].startsWith('0') ? mFr[1].slice(1) : mFr[1];
         if (dep) { const k = /^0\d$/.test(dep) ? dep : String(Number(dep) || dep); out.archive = DEPTS[k] || DEPTS[dep] ? `Archives départementales ${DEPTS[k] || DEPTS[dep]}` : `Archives départementales (${dep})`; }
-        // le registre : « Saint-Amand-Montrond, 1807-1809, N, M, D »
+        // le registre : « Valombre-les-Bois, 1807-1809, N, M, D »
         const reg = (o.frameText || all).match(/([A-ZÀ-Ý][\wÀ-ÿ'’-]+(?:[- ][\wÀ-ÿ'’-]+){0,4})\s*[,–-]\s*((?:1[5-9]|20)\d\d)\s*[-–]\s*((?:1[5-9]|20)\d\d)\s*[,–-]?\s*((?:[NMDBSPT]\s*[,.]?\s*){1,4})/);
         if (reg) { out.commune = reg[1].trim(); out.years = `${reg[2]}-${reg[3]}`; const ls = reg[4].toLowerCase().match(/[nmdbspt]/g) || []; const w = ls.map(l => REG_LETTERS[l]).filter(Boolean); if (w.length) out.register = (w.join(', ')).replace(/^./, c => c.toUpperCase()); }
         if (!out.years) { const y = all.match(/\b((?:1[5-9]|20)\d\d)\s*[-–]\s*((?:1[5-9]|20)\d\d)\b/); if (y) out.years = `${y[1]}-${y[2]}`; }

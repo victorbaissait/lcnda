@@ -64,8 +64,8 @@
     function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} }
     const on = k => settings()[k] !== false;
     const link = (url, label) => (url ? `${window.LCNDA_UI.extLink(url, label)}` : esc(label));
-    const src = (label, licence, url, extra = '') => `<p class="cplus-src tm-src">${esc(T('Source :'))} ${link(url, label)}${licence ? ` — ${esc(licence)}` : ''}${url ? ` · ${link(url, T('↗ source'))}` : ''}${extra}</p>`;
-    const more = (inner, n) => `<details class="cplus-more tm-more"><summary>${esc(n ? T('▸ plus ({n})', {n}) : T('▸ plus'))}</summary>${inner}</details>`;
+    const src = (label, licence, url, extra = '') => `<p class="cplus-src tmo-src">${esc(T('Source :'))} ${link(url, label)}${licence ? ` — ${esc(licence)}` : ''}${url ? ` · ${link(url, T('↗ source'))}` : ''}${extra}</p>`;
+    const more = (inner, n) => `<details class="cplus-more tmo-more"><summary>${esc(n ? T('▸ plus ({n})', {n}) : T('▸ plus'))}</summary>${inner}</details>`;
     const emptyLine = (text, icon = 'ℹ️') => (A().emptyState ? A().emptyState({text, icon, size: 'small'}) : `<p class="muted">${esc(text)}</p>`);
     const memo = new Map();
     window.addEventListener('lcnda:data-changed', () => memo.clear()); // une fiche modifiée (date, lieu, lien…) : ses blocs sont redemandés, pas repris de la mémoire
@@ -74,9 +74,9 @@
     const placeQuery = p => qs({place_id: Number(p?.id || p?.place_id) || '', name: p?.name || p?.place_name || '', lat: p?.lat ?? p?.latitude, lon: p?.lon ?? p?.longitude, insee: p?.insee || p?.admin4_code || '', country: p?.country || '', county: p?.county || ''});
     const WD = ['Wikidata', 'CC0 1.0', 'https://www.wikidata.org/'];
     const wdLinks = r => [r.wp_url ? link(r.wp_url, T('Wikipédia ↗')) : '', link(r.url, T('Wikidata ↗'))].filter(Boolean).join(' · ');
-    const thumb = r => (r.thumb ? `<a class="tm-thumb" href="${esc(r.image_page || r.url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(r.thumb)}" data-lc-imgfail="parent-remove"></a>` : '');
-    const row = (r, main, sub) => `<li class="tm-row">${thumb(r)}<div><span>${main}</span>${sub ? `<small>${sub}</small>` : ''}<small>${wdLinks(r)}</small></div></li>`;
-    const list = (items, fn, N = 3) => (items.length ? `<ul class="tm-rows">${items.slice(0, N).map(fn).join('')}</ul>${items.length > N ? more(`<ul class="tm-rows">${items.slice(N).map(fn).join('')}</ul>`, items.length - N) : ''}` : '');
+    const thumb = r => (r.thumb ? `<a class="tmo-thumb" href="${esc(r.image_page || r.url)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="" src="${esc(r.thumb)}" data-lc-imgfail="parent-remove"></a>` : '');
+    const row = (r, main, sub) => `<li class="tmo-row">${thumb(r)}<div><span>${main}</span>${sub ? `<small>${sub}</small>` : ''}<small>${wdLinks(r)}</small></div></li>`;
+    const list = (items, fn, N = 3) => (items.length ? `<ul class="tmo-rows">${items.slice(0, N).map(fn).join('')}</ul>${items.length > N ? more(`<ul class="tmo-rows">${items.slice(N).map(fn).join('')}</ul>`, items.length - N) : ''}` : '');
     const kmTxt = k => (k < 1 ? T('dans la commune') : T('à {n} km', {n: String(Math.round(k))}));
 
     /* ═════════ 🪨 le sol et le relief ═════════ */
@@ -87,7 +87,7 @@
         const lead = rock && s.alt != null ? T('Sous {c} : {r}, à {a} m d’altitude.', {c: where, r: rock, a: String(s.alt)}) : rock ? T('Sous {c} : {r}.', {c: where, r: rock}) : T('{c} est à {a} m d’altitude.', {c: where, a: String(s.alt)});
         const t = s.text;
         const S = s.source || {};
-        return `<p class="cplus-lead">🪨 ${esc(lead)}</p>${t ? `<blockquote class="tm-quote">« ${esc(t.sentence)} » <small>— ${link(t.url, T('Wikipédia, « {t} »', {t: t.title}))} (CC BY-SA 4.0) · ${link(t.url, T('↗ source'))}</small></blockquote>` : ''}
+        return `<p class="cplus-lead">🪨 ${esc(lead)}</p>${t ? `<blockquote class="tmo-quote">« ${esc(t.sentence)} » <small>— ${link(t.url, T('Wikipédia, « {t} »', {t: t.title}))} (CC BY-SA 4.0) · ${link(t.url, T('↗ source'))}</small></blockquote>` : ''}
             ${more(`<p class="muted"><small>${esc(T('La roche la plus fréquente autour du centre de la commune, d’après une carte à grande échelle (1/1 000 000) : sur place, il peut y avoir d’autres roches. L’altitude est celle du centre de la commune.'))}</small></p>
             <p class="h-links">${S.map ? link(S.map, T('🗺️ Carte géologique détaillée (BRGM, InfoTerre) ↗')) : ''}${S.geoportail ? ` · ${link(S.geoportail, T('Géoportail ↗'))}` : ''}</p>`)}
             ${src(T('Roche : carte géologique du BRGM à 1/1 000 000 (EGDI / OneGeology, GEOZS)'), S.rock_licence || 'CC BY 4.0', S.rock_url, ` · ${esc(T('Altitude :'))} ${link(S.alt_url, 'IGN')} — ${esc(S.alt_licence || 'Licence Ouverte 2.0')}`)}`;
@@ -131,7 +131,7 @@
         if (!items?.length) return '';
         const f = items.find(r => r.motto) || items[0];
         const lead = items.length === 1 ? T('Un cadran solaire à {c} : {n}.', {c: commune || f.commune, n: f.n}) : T('{k} cadrans solaires à {c}.', {k: items.length, c: commune || f.commune});
-        const motto = f.motto ? `<p class="tm-motto">☀️ ${esc(T('Sa devise :'))} <i>« ${esc(f.motto)} »</i></p>` : '';
+        const motto = f.motto ? `<p class="tmo-motto">☀️ ${esc(T('Sa devise :'))} <i>« ${esc(f.motto)} »</i></p>` : '';
         const noon = sundialNoon(lon ?? f.lon);
         const hour = noon ? `<p class="muted"><small>🕰️ ${esc(T('Un cadran donne l’heure du soleil : à {c}, quand il marque midi, il était en moyenne {p} à l’heure de Paris (avant 1891) ; à nos montres d’aujourd’hui, vers {w} l’hiver et {s} l’été (± 16 min selon la saison).', {c: commune || f.commune, p: noon.paris, w: noon.winter, s: noon.summer}))}${ext.cielHeure ? ` ${esc(T('La « 🕰️ vraie heure » de chaque acte est sous l’heure de l’événement.'))}` : ''}</small></p>` : '';
         return `<p class="cplus-lead">☀️ ${esc(lead)}</p>${motto}${list(items, r => row(r, `<b>${esc(r.n)}</b>${r.s ? ` (${esc(r.s)})` : ''}`, [r.motto ? `« ${esc(r.motto)} »` : '', r.ins ? esc(T('inscription : {i}', {i: r.ins})) : '', r.mh ? esc(T('Monument historique ({m})', {m: r.mh})) : ''].filter(Boolean).join(' · ')), 2)}${hour}
@@ -163,17 +163,17 @@
     }
 
     /* ═════════ 🌟 dans le ciel et les jardins ═════════ */
-    const astLine = a => `<li class="tm-row"><div><span>🌟 <b>(${esc(a.num)}) ${esc(a.name)}</b></span>${a.cit ? `<small><i>${esc(a.cit)}</i> ${esc(T('(citation du Minor Planet Center, en anglais)'))}</small>` : `<small data-tm-ast="${esc(a.num)}"></small>`}<small>${link(a.url, T('NASA/JPL ↗'))}</small></div></li>`;
-    const cvLine = r => `<li class="tm-row"><div><span>🌹 <b>${esc(r.n)}</b>${r.k ? ` <small class="muted">(${esc(T(r.k))})</small>` : ''}</span><small>${esc(T('nommé d’après : {a}', {a: r.after}))}${r.s ? ` · ${esc(r.s)}` : ''}</small><small>${wdLinks(r)}</small></div></li>`;
+    const astLine = a => `<li class="tmo-row"><div><span>🌟 <b>(${esc(a.num)}) ${esc(a.name)}</b></span>${a.cit ? `<small><i>${esc(a.cit)}</i> ${esc(T('(citation du Minor Planet Center, en anglais)'))}</small>` : `<small data-tm-ast="${esc(a.num)}"></small>`}<small>${link(a.url, T('NASA/JPL ↗'))}</small></div></li>`;
+    const cvLine = r => `<li class="tmo-row"><div><span>🌹 <b>${esc(r.n)}</b>${r.k ? ` <small class="muted">(${esc(T(r.k))})</small>` : ''}</span><small>${esc(T('nommé d’après : {a}', {a: r.after}))}${r.s ? ` · ${esc(r.s)}` : ''}</small><small>${wdLinks(r)}</small></div></li>`;
     function cielHtml(c, {person = null} = {}) {
         if (!c) return '';
         const out = [];
         const ast = c.village || c.asteroids || [];
-        if (ast.length) out.push(`<p class="cplus-lead">🌟 ${esc(T('L’astéroïde ({n}) {a} porte le nom {w}.', {n: ast[0].num, a: ast[0].name, w: person ? T('de son village') : T('de la commune')}))}</p><ul class="tm-rows">${ast.map(astLine).join('')}</ul>`);
-        if (c.surname?.length) out.push(`<p class="cplus-lead">🌟 ${esc(T('Un astéroïde s’appelle {n} : ({k}) {a} — même nom ne veut pas dire même famille.', {n: String(person?.last || c.surname[0].name).toUpperCase(), k: c.surname[0].num, a: c.surname[0].name}))}</p>${more(`<ul class="tm-rows">${c.surname.map(astLine).join('')}</ul>`)}`);
+        if (ast.length) out.push(`<p class="cplus-lead">🌟 ${esc(T('L’astéroïde ({n}) {a} porte le nom {w}.', {n: ast[0].num, a: ast[0].name, w: person ? T('de son village') : T('de la commune')}))}</p><ul class="tmo-rows">${ast.map(astLine).join('')}</ul>`);
+        if (c.surname?.length) out.push(`<p class="cplus-lead">🌟 ${esc(T('Un astéroïde s’appelle {n} : ({k}) {a} — même nom ne veut pas dire même famille.', {n: String(person?.last || c.surname[0].name).toUpperCase(), k: c.surname[0].num, a: c.surname[0].name}))}</p>${more(`<ul class="tmo-rows">${c.surname.map(astLine).join('')}</ul>`)}`);
         const cv = [...(c.village_cv || c.cultivars || [])];
-        if (cv.length) out.push(`<p class="cplus-lead">🌹 ${esc(T('« {n} » ({k}) porte le nom {w}.', {n: cv[0].n, k: T(cv[0].k || 'cultivar'), w: person ? T('de son village') : T('de la commune')}))}</p>${cv.length > 1 ? more(`<ul class="tm-rows">${cv.map(cvLine).join('')}</ul>`, cv.length) : `<ul class="tm-rows">${cvLine(cv[0])}</ul>`}`);
-        if (c.namesake_cv?.length) out.push(`<p class="cplus-lead">🌹 ${esc(T('« {n} » ({k}) porte le nom d’un homonyme : {a} — pas forcément ton ancêtre.', {n: c.namesake_cv[0].n, k: T(c.namesake_cv[0].k || 'cultivar'), a: c.namesake_cv[0].after}))}</p><ul class="tm-rows">${c.namesake_cv.map(cvLine).join('')}</ul>`);
+        if (cv.length) out.push(`<p class="cplus-lead">🌹 ${esc(T('« {n} » ({k}) porte le nom {w}.', {n: cv[0].n, k: T(cv[0].k || 'cultivar'), w: person ? T('de son village') : T('de la commune')}))}</p>${cv.length > 1 ? more(`<ul class="tmo-rows">${cv.map(cvLine).join('')}</ul>`, cv.length) : `<ul class="tmo-rows">${cvLine(cv[0])}</ul>`}`);
+        if (c.namesake_cv?.length) out.push(`<p class="cplus-lead">🌹 ${esc(T('« {n} » ({k}) porte le nom d’un homonyme : {a} — pas forcément ton ancêtre.', {n: c.namesake_cv[0].n, k: T(c.namesake_cv[0].k || 'cultivar'), a: c.namesake_cv[0].after}))}</p><ul class="tmo-rows">${c.namesake_cv.map(cvLine).join('')}</ul>`);
         if (!out.length) return '';
         return out.join('') + src('NASA/JPL Small-Body Database', T('données publiques de la NASA'), 'https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html', ` · ${link('https://www.wikidata.org/', 'Wikidata')} — CC0 1.0`);
     }
@@ -193,7 +193,7 @@
         const ex = m.words.slice(0, 3).map(w => `« ${w.word} »`).join(', ');
         const lead = person ? T('Les mots de son coin ({r}) : {w}…', {r: m.region, w: ex}) : T('Les mots du coin ({r}) : {w}…', {r: m.region, w: ex});
         const all = m.all || m.words;
-        return `<p class="cplus-lead">💬 ${esc(lead)}</p><ul class="tm-words">${all.slice(0, 3).map(wordLi).join('')}</ul>${all.length > 3 ? more(`<ul class="tm-words">${all.slice(3).map(wordLi).join('')}</ul><p>${link(m.cat_url, T('Tous les mots « {c} » sur le Wiktionnaire ↗', {c: m.cat}))}</p>`, all.length - 3) : ''}
+        return `<p class="cplus-lead">💬 ${esc(lead)}</p><ul class="tmo-words">${all.slice(0, 3).map(wordLi).join('')}</ul>${all.length > 3 ? more(`<ul class="tmo-words">${all.slice(3).map(wordLi).join('')}</ul><p>${link(m.cat_url, T('Tous les mots « {c} » sur le Wiktionnaire ↗', {c: m.cat}))}</p>`, all.length - 3) : ''}
             ${src(T('Wiktionnaire, catégorie « {c} »', {c: m.cat}), 'CC BY-SA 4.0', m.cat_url, ` · <small>${esc(T('définitions des contributeurs du Wiktionnaire'))}</small>`)}`;
     }
 
@@ -203,15 +203,15 @@
     const valTxt = r => (r.max ? T('de {a} à {b} {u}', {a: nf(r.value), b: nf(r.max), u: T(UNIT[r.metric])}) : `${nf(r.value)} ${T(UNIT[r.metric])}`);
     function mesuresHtml(rows, {conv = false} = {}) {
         if (!rows?.length) return '';
-        const tr = r => `<tr><td><b>${esc(r.unit)}</b></td><td>${esc(r.place)}</td><td>${esc(valTxt(r))}</td><td><small>« ${esc(r.sentence)} »</small> ${link(r.url, T('↗ source'))}</td>${conv ? `<td><input type="number" min="0" step="any" class="tm-conv-in" data-tm-conv="${esc(r.value)}" data-tm-max="${esc(r.max || '')}" data-tm-u="${esc(r.metric)}" aria-label="${esc(T('Combien de {u} ?', {u: r.unit}))}" placeholder="1"> <output class="tm-conv-out"></output></td>` : ''}</tr>`;
+        const tr = r => `<tr><td><b>${esc(r.unit)}</b></td><td>${esc(r.place)}</td><td>${esc(valTxt(r))}</td><td><small>« ${esc(r.sentence)} »</small> ${link(r.url, T('↗ source'))}</td>${conv ? `<td><input type="number" min="0" step="any" class="tmo-conv-in" data-tm-conv="${esc(r.value)}" data-tm-max="${esc(r.max || '')}" data-tm-u="${esc(r.metric)}" aria-label="${esc(T('Combien de {u} ?', {u: r.unit}))}" placeholder="1"> <output class="tmo-conv-out"></output></td>` : ''}</tr>`;
         return `<p class="cplus-lead">📏 ${esc(rows.length === 1 ? T('Une mesure de pays : {u} ({p}) = {v}.', {u: rows[0].unit, p: rows[0].place, v: valTxt(rows[0])}) : T('{n} mesures de pays, par exemple {u} ({p}) = {v}.', {n: rows.length, u: rows[0].unit, p: rows[0].place, v: valTxt(rows[0])}))}</p>
-            <div class="cplus-scroll"><table class="data-table tm-mes"><thead><tr><th>${esc(T('Mesure'))}</th><th>${esc(T('Où'))}</th><th>${esc(T('Valeur'))}</th><th>${esc(T('Ce que dit la source'))}</th>${conv ? `<th>${esc(T('Convertir'))}</th>` : ''}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>
+            <div class="cplus-scroll"><table class="data-table tmo-mes"><thead><tr><th>${esc(T('Mesure'))}</th><th>${esc(T('Où'))}</th><th>${esc(T('Valeur'))}</th><th>${esc(T('Ce que dit la source'))}</th>${conv ? `<th>${esc(T('Convertir'))}</th>` : ''}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>
             <p class="muted"><small>${esc(T('Les sources libres donnent peu de valeurs régionales : seules celles avec un lieu et une valeur en mesures d’aujourd’hui sont ici. Pour ton village, cherche la « table de comparaison des mesures » de ton département (an X) aux archives.'))}</small></p>
             ${src(T('Wikipédia (articles des mesures)'), 'CC BY-SA 4.0', 'https://fr.wikipedia.org/wiki/Arpent')}`;
     }
     document.addEventListener('input', e => {
         const i = e.target.closest?.('[data-tm-conv]'); if (!i) return;
-        const v = Number(String(i.value).replace(',', '.')), out = i.parentNode.querySelector('.tm-conv-out');
+        const v = Number(String(i.value).replace(',', '.')), out = i.parentNode.querySelector('.tmo-conv-out');
         if (!out) return;
         if (!Number.isFinite(v) || i.value === '') { out.textContent = ''; return; }
         const a = v * Number(i.dataset.tmConv), b = i.dataset.tmMax ? v * Number(i.dataset.tmMax) : null, u = i.dataset.tmU;
@@ -225,7 +225,7 @@
         const f = r.items[0];
         const who = it => `${esc(it.label)}${yearsTxt(it.birth, it.death) ? ` (${esc(yearsTxt(it.birth, it.death))})` : ''}${it.desc ? ` — ${esc(it.desc)}` : ''}`;
         return `<p class="cplus-lead">👥 ${esc(r.items.length === 1 ? T('Ne pas confondre avec… une personne connue s’appelait aussi {n} :', {n: r.name}) : T('Ne pas confondre avec… {k} personnes connues s’appelaient aussi {n}, dont :', {k: r.items.length, n: r.name}))} ${who(f)} · ${link(f.url, T('Wikidata ↗'))}</p>
-            ${more(`<ul class="tm-rows">${r.items.map(it => `<li class="tm-row"><div><span>${who(it)}</span><small>${link(it.url, T('Wikidata ↗'))} · <button type="button" class="link-button" data-tm-copy="${esc(it.url)}">${esc(T('📋 Copier le lien (un lien ?)'))}</button></small></div></li>`).join('')}</ul>
+            ${more(`<ul class="tmo-rows">${r.items.map(it => `<li class="tmo-row"><div><span>${who(it)}</span><small>${link(it.url, T('Wikidata ↗'))} · <button type="button" class="link-button" data-tm-copy="${esc(it.url)}">${esc(T('📋 Copier le lien (un lien ?)'))}</button></small></div></li>`).join('')}</ul>
                 <p class="muted"><small>${esc(T('Même prénom et même nom ne veut pas dire même personne : rien n’est fusionné ni ajouté. Si c’est bien lui ou elle, colle le lien dans une source de sa fiche.'))}</small></p>`, r.items.length)}
             ${src('Wikidata', 'CC0 1.0', `https://www.wikidata.org/w/index.php?search=${encodeURIComponent(r.name)}`, r.fetched_at ? ` · <small>${esc(r.cached ? T('réponse gardée') : T('lu en ligne'))}</small>` : '')}`;
     }
@@ -294,7 +294,7 @@
             default: return '';
         }
     }
-    const panel = (k, title, body) => `<section class="maintenance-panel cplus-panel tm-panel" data-tm-part="${k}"><h3>${esc(T(title))}</h3>${body}</section>`;
+    const panel = (k, title, body) => `<section class="maintenance-panel cplus-panel tmo-panel" data-tm-part="${k}"><h3>${esc(T(title))}</h3>${body}</section>`;
     async function placeInto(host, place, {parts = null, head = null} = {}) {
         const want = k => (parts ? parts.includes(k) : on(k));
         const r = await ask('tm_place', placeQuery(place));
@@ -303,7 +303,7 @@
         host.innerHTML = PLACE_PARTS.filter(([k]) => want(k) && k !== 'noms').map(([k, t]) => { const b = partHtml(k, r); return b ? panel(k, t, b) : ''; }).join('');
         if (head && (on('noms') || on('sol'))) {
             const hl = headLine({noms: on('noms') ? r.noms : null, sol: on('sol') ? r.sol : null});
-            if (hl && !head.querySelector('.tm-head')) head.insertAdjacentHTML('beforeend', `<p class="tm-head">${hl} <small>${link(r.noms?.url || 'https://www.wikidata.org/', T('↗ source'))}</small></p>`);
+            if (hl && !head.querySelector('.tmo-head')) head.insertAdjacentHTML('beforeend', `<p class="tmo-head">${hl} <small>${link(r.noms?.url || 'https://www.wikidata.org/', T('↗ source'))}</small></p>`);
         }
         fillAsteroids(host);
         return r;
@@ -323,7 +323,7 @@
         if (!PLACE_PARTS.some(([k]) => on(k))) return;
         const place = villagePlace(village); if (!place.id && !place.insee && !place.name) return;
         const anchor = village.querySelector('[data-cc-host]') || village.querySelector('[data-mr-host]') || village.querySelector('[data-lp-host]') || village.querySelector('.cplus-place') || village.querySelector('.h-village-grid');
-        const box = '<div class="tm-place cc-place" data-tm-host data-mp-id="terre_mots"></div>';
+        const box = '<div class="tmo-place cc-place" data-tm-host data-mp-id="terre_mots"></div>';
         if (anchor) anchor.insertAdjacentHTML('afterend', box); else village.insertAdjacentHTML('beforeend', box);
         placeInto(village.querySelector('[data-tm-host]'), place, {head: village.querySelector('.ui-ph-text, .page-header')});
     }

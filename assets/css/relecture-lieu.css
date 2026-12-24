@@ -9,7 +9,7 @@
 .rl-count.is-missing { border-color: #c4122a; }
 .rl-bar { flex: 1 1 140px; min-width: 120px; height: 10px; border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); position: relative; }
 .rl-bar i { position: absolute; inset: 0 auto 0 0; background: #1f7a3a; }
-.rl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.rll-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .rl-sec { border: 2px solid var(--ink, #080808); padding: 12px; min-width: 0; background: var(--card-bg, #fff); }
 .rl-sec.is-proven { border-top: 6px solid #1f7a3a; }
 .rl-sec.is-supposed { border-top: 6px solid #b88600; }

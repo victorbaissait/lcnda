@@ -486,7 +486,7 @@ function suivi_save_profile(PDO $pdo, array $d): array
     [$ringer, $ringerTxt] = suivi_who($d['ringer'] ?? ($d['ringer_id'] ?? ''), $d['ringer_txt'] ?? '');
     $vals = [suivi_txt($d['taxon'] ?? '', 120), suivi_txt($d['sci_name'] ?? '', 120), $profile, in_array($d['status'] ?? 'suivi', ['suivi', 'pause', 'fini', 'perdu'], true) ? ($d['status'] ?? 'suivi') : 'suivi',
         suivi_txt($d['ringed_date'] ?? '', 60), suivi_iso(suivi_txt($d['ringed_date'] ?? '', 60)), suivi_place_ok($pdo, $d['ringed_place_id'] ?? 0), $ringer, $ringerTxt,
-        suivi_txt($d['program'] ?? '', 200), in_array($d['age_class'] ?? '', ['', 'poussin', 'jeune', 'adulte', 'inconnu'], true) ? ($d['age_class'] ?? '') : '', suivi_place_ok($pdo, $d['home_place_id'] ?? 0), suivi_txt($d['note'] ?? '', 4000)];
+        suivi_txt($d['program'] ?? '', 200), in_array($d['age_class'] ?? '', ['', 'poussin', 'jeune', 'adulte', 'inconnu'], true) ? ($d['age_class'] ?? '') : '', suivi_place_ok($pdo, $d['home_place_id'] ?? 0), suivi_txt($d['note'] ?? '', 100000)];
     $pdo->prepare('INSERT INTO animal_profiles(pet_id, taxon, sci_name, profile, status, ringed_date, ringed_iso, ringed_place_id, ringer_id, ringer_txt, program, age_class, home_place_id, note) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(pet_id) DO UPDATE SET taxon=excluded.taxon, sci_name=excluded.sci_name, profile=excluded.profile, status=excluded.status, ringed_date=excluded.ringed_date, ringed_iso=excluded.ringed_iso,
         ringed_place_id=excluded.ringed_place_id, ringer_id=excluded.ringer_id, ringer_txt=excluded.ringer_txt, program=excluded.program, age_class=excluded.age_class, home_place_id=excluded.home_place_id, note=excluded.note, updated_at=CURRENT_TIMESTAMP')
@@ -531,7 +531,7 @@ function suivi_save_mark(PDO $pdo, array $d): array
     $start = suivi_txt($d['start_date'] ?? '', 60); $end = suivi_txt($d['end_date'] ?? '', 60);
     $interval = $d['interval_min'] ?? null; $interval = $interval === null || $interval === '' ? null : max(0, min(100000, (int) $interval));
     $vals = [$pet, $kind, $code, suivi_norm($code), suivi_clean_colors($d['colors'] ?? null), suivi_txt($d['position'] ?? '', 120), suivi_txt($d['scheme'] ?? '', 120), suivi_txt($d['model'] ?? '', 120), $interval,
-        $start, suivi_iso($start), $end, suivi_iso($end), suivi_txt($d['end_reason'] ?? '', 200), suivi_txt($d['note'] ?? '', 2000), safe_int($d['media_id'] ?? 0) ?: null];
+        $start, suivi_iso($start), $end, suivi_iso($end), suivi_txt($d['end_reason'] ?? '', 200), suivi_txt($d['note'] ?? '', 100000), safe_int($d['media_id'] ?? 0) ?: null];
     if ($id) {
         $before = suivi_row($pdo, 'animal_marks', $id); if (!$before) { throw new RuntimeException('Marque introuvable.'); }
         $pdo->prepare('UPDATE animal_marks SET pet_id=?, kind=?, code=?, code_norm=?, colors_json=?, position=?, scheme=?, model=?, interval_min=?, start_date=?, start_iso=?, end_date=?, end_iso=?, end_reason=?, note=?, media_id=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -582,7 +582,7 @@ function suivi_save_obs(PDO $pdo, array $d): array
     $mids = array_key_exists('media_ids', $d) ? suivi_media_list($d['media_ids']) : suivi_media_list($d['media_id'] ?? '');
     $vals = [$pet ?: null, $date, suivi_iso($date), suivi_time($d['time'] ?? ''), suivi_float($d['lat'] ?? null, -90, 90), suivi_float($d['lon'] ?? null, -180, 180), suivi_place_ok($pdo, $d['place_id'] ?? 0),
         suivi_txt($d['place_text'] ?? '', 200), $site ?: null, $beh, $count, $with ? json_encode($with) : '', suivi_txt($d['reading'] ?? '', 80), suivi_clean_reading($d['reading_detail'] ?? null),
-        in_array($d['reliability'] ?? '', SUIVI_RELIABILITY, true) ? (string) ($d['reliability'] ?? '') : '', $obsId, $obsTxt, suivi_txt($d['note'] ?? '', 4000),
+        in_array($d['reliability'] ?? '', SUIVI_RELIABILITY, true) ? (string) ($d['reliability'] ?? '') : '', $obsId, $obsTxt, suivi_txt($d['note'] ?? '', 100000),
         in_array($d['source'] ?? 'manuel', SUIVI_SOURCES, true) ? ($d['source'] ?? 'manuel') : 'manuel', $mids[0] ?? null, implode(',', $mids), $sea ? json_encode($sea, JSON_UNESCAPED_UNICODE) : ''];
     if ($id) {
         $before = suivi_row($pdo, 'animal_observations', $id); if (!$before) { throw new RuntimeException('Observation introuvable.'); }
@@ -608,7 +608,7 @@ function suivi_save_health(PDO $pdo, array $d): array
     $outcome = in_array($d['outcome'] ?? '', ['', 'relache', 'mort'], true) ? ($d['outcome'] ?? '') : '';
     $vals = [$pet, $date, suivi_iso($date), $state, suivi_txt($d['what_kind'] ?? '', 40), suivi_txt($d['what_text'] ?? '', 600), suivi_txt($d['cause'] ?? '', 40), suivi_txt($d['cause_text'] ?? '', 600),
         suivi_place_ok($pdo, $d['place_id'] ?? 0), suivi_txt($d['place_text'] ?? '', 200), $carer, $carerTxt, suivi_txt($d['care'] ?? '', 2000), suivi_txt($d['meds'] ?? '', 2000),
-        suivi_float($d['weight_g'] ?? null, 0, 20000000), $media, $outcome, suivi_txt($d['outcome_date'] ?? '', 60), suivi_txt($d['note'] ?? '', 4000)];
+        suivi_float($d['weight_g'] ?? null, 0, 20000000), $media, $outcome, suivi_txt($d['outcome_date'] ?? '', 60), suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = suivi_row($pdo, 'animal_health', $id); if (!$before) { throw new RuntimeException('Événement introuvable.'); }
         $pdo->prepare('UPDATE animal_health SET pet_id=?, ev_date=?, ev_iso=?, state=?, what_kind=?, what_text=?, cause=?, cause_text=?, place_id=?, place_text=?, carer_id=?, carer_txt=?, care=?, meds=?, weight_g=?, media_ids=?, outcome=?, outcome_date=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -651,7 +651,7 @@ function suivi_save_site(PDO $pdo, array $d): array
     if ($name === '') { throw new RuntimeException('Donne un nom au site.'); }
     $outline = suivi_clean_outline($d['outline'] ?? null);
     $vals = [$name, suivi_txt($d['kind'] ?? '', 60), suivi_place_ok($pdo, $d['place_id'] ?? 0), suivi_float($d['lat'] ?? null, -90, 90), suivi_float($d['lon'] ?? null, -180, 180),
-        suivi_float($d['area_ha'] ?? null, 0, 1e9), suivi_txt($d['since'] ?? '', 60), $outline ? json_encode($outline) : '', suivi_txt($d['note'] ?? '', 4000)];
+        suivi_float($d['area_ha'] ?? null, 0, 1e9), suivi_txt($d['since'] ?? '', 60), $outline ? json_encode($outline) : '', suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = suivi_row($pdo, 'track_sites', $id); if (!$before) { throw new RuntimeException('Site introuvable.'); }
         $pdo->prepare('UPDATE track_sites SET name=?, kind=?, place_id=?, lat=?, lon=?, area_ha=?, since=?, outline_json=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -671,7 +671,7 @@ function suivi_save_count(PDO $pdo, array $d): array
     $date = suivi_txt($d['date'] ?? '', 60); if ($date === '') { throw new RuntimeException('Donne la date du comptage.'); }
     [$obs, $obsTxt] = suivi_who($d['observer'] ?? ($d['observer_id'] ?? ''), $d['observer_txt'] ?? '');
     $n = $d['number'] ?? null; $n = $n === null || $n === '' ? null : max(0, min(100000000, (int) $n));
-    $vals = [$site, $date, suivi_iso($date), suivi_time($d['time'] ?? ''), suivi_txt($d['what'] ?? '', 40), suivi_txt($d['what_text'] ?? '', 200), $n, suivi_txt($d['unit'] ?? '', 40), $obs, $obsTxt, suivi_txt($d['note'] ?? '', 2000)];
+    $vals = [$site, $date, suivi_iso($date), suivi_time($d['time'] ?? ''), suivi_txt($d['what'] ?? '', 40), suivi_txt($d['what_text'] ?? '', 200), $n, suivi_txt($d['unit'] ?? '', 40), $obs, $obsTxt, suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = suivi_row($pdo, 'track_counts', $id); if (!$before) { throw new RuntimeException('Comptage introuvable.'); }
         $pdo->prepare('UPDATE track_counts SET site_id=?, c_date=?, c_iso=?, c_time=?, what=?, what_text=?, number=?, unit=?, observer_id=?, observer_txt=?, note=? WHERE id=?')->execute([...$vals, $id]);
@@ -689,7 +689,7 @@ function suivi_save_group(PDO $pdo, array $d): array
     $id = safe_int($d['id'] ?? 0); $name = suivi_txt($d['name'] ?? '', 160);
     if ($name === '') { throw new RuntimeException('Donne un nom au groupe.'); }
     $site = safe_int($d['site_id'] ?? 0); if ($site) { $s = $pdo->prepare('SELECT 1 FROM track_sites WHERE id=?'); $s->execute([$site]); if (!$s->fetchColumn()) { $site = 0; } }
-    $vals = [$name, suivi_txt($d['kind'] ?? 'groupe', 40) ?: 'groupe', suivi_txt($d['species'] ?? '', 120), suivi_txt($d['territory'] ?? '', 300), $site ?: null, suivi_place_ok($pdo, $d['place_id'] ?? 0), suivi_txt($d['note'] ?? '', 4000)];
+    $vals = [$name, suivi_txt($d['kind'] ?? 'groupe', 40) ?: 'groupe', suivi_txt($d['species'] ?? '', 120), suivi_txt($d['territory'] ?? '', 300), $site ?: null, suivi_place_ok($pdo, $d['place_id'] ?? 0), suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = suivi_row($pdo, 'animal_groups', $id); if (!$before) { throw new RuntimeException('Groupe introuvable.'); }
         $pdo->prepare('UPDATE animal_groups SET name=?, kind=?, species=?, territory=?, site_id=?, place_id=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]);
@@ -716,7 +716,7 @@ function suivi_save_member(PDO $pdo, array $d): array
     $endReason = in_array($d['end_reason'] ?? '', SUIVI_END_REASONS, true) ? ($d['end_reason'] ?? '') : '';
     if ($endReason !== '' && $end === '') { $end = '?'; }
     $vals = [$pet, $group, suivi_txt($d['role'] ?? '', 60), $start, suivi_iso($start), in_array($d['start_reason'] ?? 'entree', SUIVI_START_REASONS, true) ? ($d['start_reason'] ?? 'entree') : 'entree',
-        $end, suivi_iso($end), $endReason, suivi_txt($d['note'] ?? '', 2000)];
+        $end, suivi_iso($end), $endReason, suivi_txt($d['note'] ?? '', 100000)];
     if ($id) {
         $before = suivi_row($pdo, 'animal_memberships', $id); if (!$before) { throw new RuntimeException('Appartenance introuvable.'); }
         $pdo->prepare('UPDATE animal_memberships SET pet_id=?, group_id=?, role=?, start_date=?, start_iso=?, start_reason=?, end_date=?, end_iso=?, end_reason=?, note=? WHERE id=?')->execute([...$vals, $id]);

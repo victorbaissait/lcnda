@@ -25,7 +25,7 @@
     }
     const gardeReglages = () => { try { localStorage.setItem(KEY, JSON.stringify(O)); } catch (_) { /* plein : les réglages de la séance */ } };
     const NOMS = () => Object.fromEntries(Object.entries(M.FIELDS).map(([k, v]) => [k, T(v[0])])), MAIN = ['nom', 'prenom', 'rang', 'grade', 'metier', 'age', 'naissance', 'lieu', 'date', 'role', 'note'];
-    const api = (a, p = {}, o) => A().api(a, p, o), post = async (a, body) => { const r = await api(a, {}, {method: 'POST', body}); return r?.result ?? r; };
+    const api = (a, p = {}, o) => A().api(a, p, o), post = async (a, body, ferme) => { const r = await api(a, {}, {method: 'POST', body, ...(ferme ? {keepalive: true} : {})}); return r?.result ?? r; };
     const attends = ms => new Promise(r => setTimeout(r, ms));
 
     const X = ext.registreEntier = {M, O, DEF, T, H, esc, nb, pl, NOMS, MAIN, RO, api, post, R: null, DEMO: null, box: null, step: 1, undo: [], occupe: false};
@@ -106,17 +106,10 @@
     X.vignettes = async root => { const me = ++thumbs; for (const c of root ? root.querySelectorAll('canvas[data-th]') : qa('#rgt-pages canvas')) { if (me !== thumbs || !c.isConnected) return; try { const i = await small(c.dataset.th), x = c.getContext('2d'), k = Math.max(150 / i.width, 200 / i.height); x.drawImage(i, (150 - i.width * k) / 2, 0, i.width * k, i.height * k); } catch (_) { /* image illisible : la case reste vide */ } } };
 
     /* ═════════ 1. lire ce qu'on donne ═════════ */
-    /* un dossier zippé, même très gros : on lit la table à la fin du fichier, puis chaque image seulement quand il la faut */
+    /** un dossier zippé, même très gros : chaque image n'est ouverte que quand il la faut */
     async function zip(f) {
-        const bad = () => new Error(T('ce fichier .zip est abîmé ou coupé')), end = new DataView(await f.slice(Math.max(0, f.size - 66000)).arrayBuffer()); let e = end.byteLength - 22; while (e >= 0 && end.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw bad();
-        const n = end.getUint16(e + 10, true), size = end.getUint32(e + 12, true), off = end.getUint32(e + 16, true); if (off === 0xffffffff || size > 64e6 || off + size > f.size) throw bad();
-        const d = new DataView(await f.slice(off, off + size).arrayBuffer()), out = []; let p = 0;
-        for (let i = 0; i < n && i < 20000 && p + 46 <= d.byteLength && d.getUint32(p, true) === 0x02014b50; i++) {
-            const how = d.getUint16(p + 10, true), cs = d.getUint32(p + 20, true), us = d.getUint32(p + 24, true), nl = d.getUint16(p + 28, true), xl = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), at = d.getUint32(p + 42, true), name = new TextDecoder().decode(new Uint8Array(d.buffer, d.byteOffset + p + 46, Math.min(nl, d.byteLength - p - 46)));
-            p += 46 + nl + xl + cl; if (name.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(name) || us > 150e6 || us > cs * 400 + 1e6 || d.getUint16(p - 46 - nl - xl - cl + 8, true) & 1) continue;
-            out.push({name, size: us, blob: async () => { const h = new DataView(await f.slice(at, at + 30).arrayBuffer()), a = at + 30 + h.getUint16(26, true) + h.getUint16(28, true), b = f.slice(a, a + cs); if (how === 0) return b; if (how !== 8) throw new Error(T('compression inconnue')); return new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); }});
-        }
-        return out;
+        const l = await M.unzip(f); if (!l) throw new Error(T('ce fichier .zip est abîmé ou coupé'));
+        return l.map(x => ({...x, blob: () => x.blob().catch(e => { throw new Error(e?.message === 'compression' ? T('compression inconnue') : e?.message || String(e)); })}));
     }
     /* un livre numérisé : chaque page du PDF devient une photo, dessinée seulement quand on la regarde */
     async function pages(f) {
@@ -336,12 +329,12 @@
         if (!e.table && R.table?.blob && !arret.on) { try { const {u, sha} = await hexa(await R.table.blob()), vu = sha ? Number((await post('lot_dup_check', {items: [{size: u.length, sha256: sha}]}))?.dups?.[sha]) || 0 : 0, tk = vu ? '' : (await post('lot_begin', {count: 1, name: R.table.name.slice(0, 80)})).token; await post('rgt_table', {id, media_id: vu || await envoieFichier(tk, new Blob([u]), R.table.name, T('Tableau d’origine : {t}', {t: R.titre})), nouveau: vu ? 0 : 1}); } catch (_) { A().toast(T('Le tableau d’origine n’a pas pu être gardé (format refusé) : ses lignes, elles, sont bien prises.'), 'error'); } }
         const manque = new Set(e.manque.map(m => m.k)), l = keys.filter(k => manque.has(k)); let r = {rates: []};
         if (l.length && !arret.on) r = await envoiePhotos(id, l, k => R.img.get(fileOf(k)), keys.length);
-        if (arret.on) { X.occupe = false; draw(); barre(keys.length - manque.size, keys.length, arret.pourquoi ? T('Arrêté : {err}. Ce qui est envoyé est gardé.', {err: arret.pourquoi}) : T('Arrêté. Ce qui est envoyé est gardé.')); $('envoi-r').hidden = false; $('envoi-x').hidden = true; X.attente = {id, keys}; return accueil(); }
+        if (arret.on) { X.occupe = false; draw(); barre(keys.length - manque.size + (r.pris || 0), keys.length, arret.pourquoi ? T('Arrêté : {err}. Ce qui est envoyé est gardé.', {err: arret.pourquoi}) : T('Arrêté. Ce qui est envoyé est gardé.')); $('envoi-r').hidden = false; $('envoi-x').hidden = true; X.attente = {id, keys}; return accueil(); }
         if (r.rates.length) { X.occupe = false; X.attente = {id, keys, sans: true}; draw(); barre(keys.length - r.rates.length, keys.length, T('{n} ne passent pas : {liste}.', {n: pl(r.rates.length, 'photo', 'photos'), liste: r.rates.slice(0, 8).join(', ')})); $('envoi-r').hidden = $('envoi-s').hidden = false; $('envoi-x').hidden = true; return accueil(); }
         await finEnvoi(id);
     }
     async function finEnvoi(id, sans) {
-        barre(1, 1, T('J’écris le recueil…')); $('envoi-x').hidden = true; const r = await post('rgt_build', {id, sans: sans ? 1 : 0}); X.occupe = false; X.attente = null;
+        barre(1, 1, T('J’écris le recueil…')); $('envoi-x').hidden = true; const r = await post('rgt_build', {id, sans: sans ? 1 : 0}); X.occupe = false; X.attente = null; ext.rangerTrouve?.neuf?.(); // ⌘K cherche dans ses noms tout de suite
         await ouvre({id: r.id}, 3); X.dit(T('Le recueil « {t} » est fait : {n}.', {t: X.R.titre, n: pl(r.noms, 'nom', 'noms')}), () => defaire(true)); $('fait')?.scrollIntoView({block: 'nearest'}); accueil();
     }
     function echec(e) { X.occupe = false; draw(); const b = $('envoi'); if (b) { barre(0, 1, T('Ça s’est arrêté : {err}', {err: e?.message || e})); $('envoi-x').hidden = true; } A().toast(T('Le recueil n’est pas fait : {err}', {err: e?.message || e}), 'error'); accueil(); }
@@ -395,18 +388,18 @@
         for (const i of ks) { if (!R.orig.has(i)) { if (R.ids.get(i)) del.push(i); continue; } const s = JSON.stringify(etatDe(i, true)); if ((R.saved.get(i) ?? '{}') !== s || (R.orig.get(i).ajout && !R.ids.get(i))) rows.push([i, s]); }
         return {rows, del};
     }
-    X.flush = async () => {
+    X.flush = async ferme => { // ferme : la page se ferme, l'envoi doit lui survivre
         clearTimeout(minuteur); if (encours) { await encours; } const R = X.R; if (!R || R.src !== 'base' || RO()) return true;
         const {rows, del} = aGarder(), set = Object.keys(reglage).length ? {...reglage} : null, pos = R.sel && R.sel !== R.posDit ? R.sel : 0, q = R.q !== R.reg.q ? R.q : ''; if (!rows.length && !del.length && !set && !pos && !q) return true; for (const k of Object.keys(reglage)) delete reglage[k];
         const envoie = (async () => {
             try {
-                let r = null; for (let a = 0; a === 0 || a < rows.length; a += 1500) { const l = rows.slice(a, a + 1500); r = await post('rgt_save', {id: R.reg.id, lignes: l.map(([i, s]) => { const x = R.orig.get(i), id = R.ids.get(i) || 0; return {i, id, ...JSON.parse(s), ...(id ? {} : {n: x.n ?? x.i, sure: x.sure, lu: ligneLue(x)})}; }), del: a ? [] : del.map(i => R.ids.get(i)), ...(a || !set ? {} : {set}), ...(a || !pos ? {} : {pos: R.ids.get(pos) || 0, posi: pos}), ...(a || !q ? {} : {q})}); for (const [i, id] of Object.entries(r.ids || {})) { R.ids.set(Number(i), id); const x = R.orig.get(Number(i)); if (x) x.id = id; } l.forEach(([i, s]) => R.saved.set(i, s)); }
+                let r = null; for (let a = 0; a === 0 || a < rows.length; a += 1500) { const l = rows.slice(a, a + 1500); r = await post('rgt_save', {id: R.reg.id, lignes: l.map(([i, s]) => { const x = R.orig.get(i), id = R.ids.get(i) || 0; return {i, id, ...JSON.parse(s), ...(id ? {} : {n: x.n ?? x.i, sure: x.sure, lu: ligneLue(x)})}; }), del: a ? [] : del.map(i => R.ids.get(i)), ...(a || !set ? {} : {set}), ...(a || !pos ? {} : {pos: R.ids.get(pos) || 0, posi: pos}), ...(a || !q ? {} : {q})}, ferme === true && l.length < 60); for (const [i, id] of Object.entries(r.ids || {})) { R.ids.set(Number(i), id); const x = R.orig.get(Number(i)); if (x) x.id = id; } l.forEach(([i, s]) => R.saved.set(i, s)); }
                 del.forEach(i => { R.ids.delete(i); R.saved.delete(i); }); if (pos) R.posDit = pos; if (q) R.reg.q = q; pause = 0; return true;
             } catch (e) { if (set) for (const [k, v] of Object.entries(set)) if (!(k in reglage)) reglage[k] = v; if (!pause) A().toast(T('Ton dernier geste n’est pas encore gardé : {err}. Je réessaie.', {err: e.message || e}), 'error'); pause = Math.min(30000, (pause || 1500) * 2); minuteur = setTimeout(() => X.flush(), pause); return false; }
         })(); encours = envoie; const ok = await envoie; if (encours === envoie) encours = null; return ok;
     };
-    window.addEventListener('beforeunload', e => { if (X.occupe) { e.preventDefault(); e.returnValue = ''; return; } if (X.R?.src === 'base') X.flush(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && X.R?.src === 'base') X.flush(); });
+    window.addEventListener('beforeunload', e => { if (X.occupe) { e.preventDefault(); e.returnValue = ''; return; } if (X.R?.src === 'base') X.flush(true); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && X.R?.src === 'base') X.flush(true); });
 
     /* ═════════ l'accueil : les registres déjà commencés ═════════ */
     async function accueil() {
@@ -475,7 +468,7 @@
     }
     const montreReglages = () => qa('[data-o]').forEach(i => { const v = O[i.dataset.o]; if (i.type === 'checkbox') i.checked = !!v; else if (i.value !== String(v)) i.value = String(v); });
 
-    /** la partie, appelée par app-ranger-trouve.js ; opts : {recueil} {registre} {ligne} {digest} {maj: 1} {exemple: 1} */
+    /** la partie, appelée par app-ranger-trouve.js ; opts : {recueil} {registre} {ligne} {digest} {maj: 1} {exemple: 1} {fichiers: [File], qui: {q, nom, titre, an}} */
     async function render(box, opts = {}, ctx = {}) {
         lisReglages(); X.box = box; X.ctx = ctx; box.classList.add('rgt'); box.innerHTML = squelette(); montreReglages(); brancher(box); X.ecran?.();
         const q = opts.registre ? {id: opts.registre} : opts.ligne ? {ligne: opts.ligne} : opts.digest ? {digest: opts.digest} : opts.recueil ? {recueil: opts.recueil} : null;
@@ -484,6 +477,7 @@
             if (opts.recueil && !RO()) { try { await avecRecueil(opts.recueil); return void accueil(); } catch (e) { A().toast(e.message || String(e), 'error'); } }
         }
         if (RO()) { X.R = null; return void accueil(); }
+        if (opts.fichiers?.length) { vide(); Object.assign(X.R.qui, opts.qui || {}); X.step = 1; draw(); accueil(); return void await take(opts.fichiers); } // une longue liste de noms, venue de « Un document »
         if (opts.exemple) { await exemple(); return void accueil(); }
         if (!X.R || (X.R.src === 'base' && !X.R.L.length)) vide(); else if (X.R.src === 'base') { const id = X.R.reg.id; X.R = null; try { if (!await ouvre({id}, X.step)) vide(); } catch (_) { vide(); X.step = 1; } }
         draw(); accueil();
@@ -505,7 +499,11 @@
         consigne: () => X.copie(X.consigne(), T('La consigne est copiée : colle-la dans ta conversation avec l’IA, avec tes photos.')),
         'ouvre-recueil': () => ext.openRecueil?.(X.R.reg.recueil_id), 'ouvre-digest': () => ext.openDepouillement?.(X.R.reg.archive_digest_id),
         continue: async b => { await ouvre({id: b.dataset.id}, 4); $('outil').hidden = false; $('outil').scrollIntoView({block: 'start'}); accueil(); }, maj: async b => { await ouvre({id: b.dataset.id}, 5); $('outil').scrollIntoView({block: 'start'}); accueil(); },
-        reprend: b => reprendVieux(Number(b.dataset.id)), jette: async b => { await post('rgt_undo', {id: Number(b.dataset.id)}); if (X.attente?.id === Number(b.dataset.id)) { X.attente = null; const e = $('envoi'); if (e) e.hidden = true; } A().toast(T('L’envoi est annulé : ses photos sont retirées, rien n’a été rangé.')); accueil(); },
+        reprend: b => reprendVieux(Number(b.dataset.id)), jette: b => { // un envoi arrêté : ce qui est déjà parti s'en va, donc on demande
+            const id = Number(b.dataset.id), fais = async () => { await post('rgt_undo', {id}); if (X.attente?.id === id) { X.attente = null; const e = $('envoi'); if (e) e.hidden = true; } A().toast(T('L’envoi est annulé : ses photos sont retirées, rien n’a été rangé.')); accueil(); return true; };
+            if (!X.liste?.find(r => r.id === id)?.envoi?.envoyees) return fais();
+            ext.openDialog({eyebrow: '📚 ' + T('Tout un registre'), title: T('Annuler cet envoi ?'), submitLabel: '🗑 ' + T('Tout annuler'), onSubmit: fais, body: `<p>${esc(T('L’envoi sera effacé, avec les photos qu’il avait ajoutées. Pour recommencer, il faudra tout redonner.'))}</p>`});
+        },
         depart: () => { const was = {...O}; Object.assign(O, DEF); gardeReglages(); montreReglages(); if (X.R.src === 'mine') analyse(); draw(); X.dit(T('Les réglages sont comme au départ.'), () => { Object.assign(O, was); gardeReglages(); montreReglages(); if (X.R.src === 'mine') analyse(); draw(); }); },
     };
     X.GESTES = GESTES;

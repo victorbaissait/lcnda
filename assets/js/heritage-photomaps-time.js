@@ -43,7 +43,7 @@
         if ((m = s.match(/^(?:de\s+l'?)?an\s+([ivx]+|\d{1,2})$/))) { // calendrier républicain : de septembre à septembre
             const r = m[1].toUpperCase(), V = {I: 1, V: 5, X: 10}; let n = /^\d+$/.test(r) ? +r : 0;
             if (!n) for (let i = 0; i < r.length; i++) n += V[r[i]] < (V[r[i + 1]] || 0) ? -V[r[i]] : V[r[i]];
-            return n >= 1 && n <= 14 ? {from: utc(1791 + n, 9, 22), to: utc(1792 + n, 9, 22) - 1, prec: 'year'} : null;
+            return n >= 1 && n <= 14 ? {from: utc(1791 + n, 9, 22), to: (n === 14 ? utc(1806, 1, 1) : utc(1792 + n, 9, 22)) - 1, prec: 'year'} : null;
         }
         if ((m = s.match(/^(\d{3,4})$/))) { const y = +m[1]; return okY(y) ? {from: utc(y, 1, 1), to: utc(y + 1, 1, 1) - 1, prec: 'year'} : null; }
         return null;

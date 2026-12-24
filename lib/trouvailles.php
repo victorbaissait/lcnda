@@ -28,6 +28,8 @@ const TRV_RAW = 3000000;
 
 /* ═════════════ la base ═════════════ */
 
+/** ce qui compte encore « à vérifier » : rangé sur une fiche, par quelqu’un d’autre que toi, et le fait existe toujours */
+const TRV_ALIVE = "i.state='range' AND l.who<>'moi' AND i.dest IN ('fiche','deux') AND l.removed_at='' AND (COALESCE(i.event_id,0)=0 OR EXISTS(SELECT 1 FROM events ev WHERE ev.id=i.event_id))";
 function trv_ready(PDO $pdo): bool { return db_table_exists($pdo, 'trouvailles') && db_table_exists($pdo, 'trouvailles_items'); }
 
 function trv_schema(PDO $pdo): void
@@ -91,8 +93,8 @@ function trv_row(mixed $t): array
         'qui' => rgd_str($t['qui'] ?? '', 200), 'lien' => rgd_str($t['lien'] ?? '', 80), 'date' => rgd_str($t['date'] ?? '', 120), 'lieu' => rgd_str($t['lieu'] ?? '', 200), 'texte' => rgd_long($t['texte'] ?? '', 8000), 'ou' => rgd_str($t['ou'] ?? '', 400),
         'vu' => in_array($t['vu'] ?? '', ['image', 'site', 'livre', 'deduit'], true) ? (string) $t['vu'] : '', 'citation' => rgd_long($t['citation'] ?? '', 2000),
         'source' => ['titre' => rgd_str($s['titre'] ?? '', 400), 'auteur' => rgd_str($s['auteur'] ?? '', 300), 'depot' => rgd_str($s['depot'] ?? '', 300), 'cote' => rgd_str($s['cote'] ?? '', 200), 'page' => rgd_str($s['page'] ?? '', 120), 'adresse' => preg_match('#^https?://#i', $url) ? $url : ''],
-        'image' => rgd_str($t['image'] ?? '', 200), 'vivant' => !empty($t['vivant']), 'reste' => rgd_str($t['reste'] ?? '', 1200), 'quoi' => rgd_str($t['quoi'] ?? '', 60)];
-    foreach (['avis', 'par', 'autre'] as $k) { $v = rgd_str($t[$k] ?? '', 400); if ($v !== '') { $out[$k] = $v; } } // ⚖️ comparer deux réponses
+        'image' => rgd_str($t['image'] ?? '', 200), 'vivant' => !empty($t['vivant']), 'mort' => !empty($t['mort']), 'reste' => rgd_str($t['reste'] ?? '', 1200), 'quoi' => rgd_str($t['quoi'] ?? '', 60)];
+    foreach (['avis', 'par', 'autre', 'sujet'] as $k) { $v = rgd_str($t[$k] ?? '', 400); if ($v !== '') { $out[$k] = $v; } } // ⚖️ comparer deux réponses ; sujet : la personne dont parle la phrase
     return $out;
 }
 
@@ -490,7 +492,7 @@ function trv_state(PDO $pdo): array
     $out = ['closed' => trv_closed(), 'lots' => [], 'pending' => 0, 'todo' => 0];
     if ($out['closed'] || !trv_ready($pdo)) { return $out; }
     $out['pending'] = (int) trv_one($pdo, "SELECT count(*) FROM trouvailles_items i JOIN trouvailles l ON l.id=i.lot_id WHERE i.state='a_verifier' AND l.removed_at=''");
-    $out['todo'] = (int) trv_one($pdo, "SELECT count(*) FROM trouvailles_items i JOIN trouvailles l ON l.id=i.lot_id WHERE i.state='range' AND i.seen=0 AND l.who<>'moi' AND i.dest IN ('fiche','deux') AND l.removed_at=''");
+    $out['todo'] = (int) trv_one($pdo, "SELECT count(*) FROM trouvailles_items i JOIN trouvailles l ON l.id=i.lot_id WHERE i.seen=0 AND " . TRV_ALIVE);
     foreach (trv_all($pdo, "SELECT * FROM trouvailles WHERE removed_at='' ORDER BY id DESC LIMIT 300") as $l) { $out['lots'][] = trv_lot_out($pdo, $l); }
     return $out;
 }
@@ -508,7 +510,7 @@ function trv_todo(PDO $pdo): array
 {
     if (!trv_ready($pdo)) { return ['people' => []]; }
     $by = [];
-    foreach (trv_all($pdo, "SELECT i.*, l.who, l.who_name, l.found_on FROM trouvailles_items i JOIN trouvailles l ON l.id=i.lot_id WHERE i.state='range' AND i.seen=0 AND l.who<>'moi' AND i.dest IN ('fiche','deux') AND l.removed_at='' ORDER BY i.filed_at DESC, i.id LIMIT 600") as $r) {
+    foreach (trv_all($pdo, "SELECT i.*, l.who, l.who_name, l.found_on FROM trouvailles_items i JOIN trouvailles l ON l.id=i.lot_id WHERE i.seen=0 AND " . TRV_ALIVE . " ORDER BY i.filed_at DESC, i.id LIMIT 600") as $r) {
         $pid = (int) $r['person_id']; $by[$pid] ??= ['person' => trv_who($pdo, $pid) ?: null, 'items' => []];
         $by[$pid]['items'][] = trv_item_out($pdo, $r) + ['who' => (string) $r['who'], 'who_name' => (string) $r['who_name'], 'date' => (string) $r['found_on']];
     }
@@ -519,7 +521,7 @@ function trv_todo(PDO $pdo): array
 function trv_marks(PDO $pdo, int $pid): array
 {
     if (trv_closed() || !trv_ready($pdo)) { return []; }
-    $L = trv_all($pdo, "SELECT i.*, l.who, l.who_name, l.found_on FROM trouvailles_items i JOIN trouvailles l ON l.id=i.lot_id WHERE i.state='range' AND i.seen=0 AND l.who<>'moi' AND i.dest IN ('fiche','deux') AND l.removed_at=''
+    $L = trv_all($pdo, "SELECT i.*, l.who, l.who_name, l.found_on FROM trouvailles_items i JOIN trouvailles l ON l.id=i.lot_id WHERE " . TRV_ALIVE . "
         AND (i.person_id=? OR (l.person_id=? AND i.data_json LIKE ?) OR i.event_id IN (SELECT e.id FROM events e JOIN families f ON f.id=e.family_id WHERE f.partner1_id=? OR f.partner2_id=?)) ORDER BY i.id LIMIT 200", [$pid, $pid, '%"type":"personne"%', $pid, $pid]);
     return array_map(static fn($r) => trv_item_out($pdo, $r) + ['who' => (string) $r['who'], 'who_name' => (string) $r['who_name'], 'date' => (string) $r['found_on']], $L);
 }
@@ -607,7 +609,7 @@ function trv_place(PDO $pdo, array $d): array
     if (!empty($d['journal']) && (int) $lot['person_id'] && $n) { // 📓 une ligne dans le journal des recherches
         $day = trv_day((string) $lot['found_on']); $cnt = static fn(string $k): int => count(array_filter($done, static fn($x) => !$x['already'] && ($rows[$x['i']]['ask']['dest'] ?? '') === $k)); $facts = $n - $cnt('piste') - $cnt('rien'); $say = [];
         if ($facts) { $say[] = $facts > 1 ? i18n_t('{n} infos rangées', ['n' => $facts]) : i18n_t('1 info rangée'); } if ($cnt('piste')) { $say[] = $cnt('piste') > 1 ? i18n_t('{n} pistes', ['n' => $cnt('piste')]) : i18n_t('1 piste'); } if ($cnt('rien')) { $say[] = $cnt('rien') > 1 ? i18n_t('{n} recherches sans résultat', ['n' => $cnt('rien')]) : i18n_t('1 recherche sans résultat'); }
-        $j = save_research_note($pdo, ['person_id' => (int) $lot['person_id'], 'title' => i18n_t('Trouvailles : {nom}, {date}', ['nom' => trv_who_text($lot), 'date' => $day]), 'body' => implode("\n", array_slice(array_map(static fn($x) => '- ' . $x['label'], array_filter($done, static fn($x) => !$x['already'])), 0, 60)), 'result' => implode(', ', $say), 'next_step' => '']);
+        $j = save_research_note($pdo, ['person_id' => (int) $lot['person_id'], 'title' => i18n_t('Trouvailles : {nom}, {date}', ['nom' => trv_who_text($lot), 'date' => $day]), 'body' => ($lot['via'] === 'cle' && $lot['title'] !== '' ? i18n_t('Question : {q}', ['q' => $lot['title']]) . "\n" : '') . implode("\n", array_slice(array_map(static fn($x) => '- ' . $x['label'], array_filter($done, static fn($x) => !$x['already'])), 0, 60)), 'result' => implode(', ', $say), 'next_step' => '']);
         $own[] = ['op' => 'journal', 'id' => (int) $j['id']];
     }
     $pdo->prepare('UPDATE trouvailles SET media_json=?, own_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([trv_json($media), trv_json($own), $lid]);
@@ -619,7 +621,7 @@ function trv_place(PDO $pdo, array $d): array
 function trv_back(PDO $pdo, array $d): array
 {
     $lot = trv_lot_row($pdo, safe_int($d['lot_id'] ?? 0)); $only = trv_ids($d['ids'] ?? [], TRV_ROWS); $n = 0;
-    foreach (trv_all($pdo, "SELECT * FROM trouvailles_items WHERE lot_id=? AND state IN ('range','deja') AND receipt_json<>'' ORDER BY seq DESC, id DESC", [(int) $lot['id']]) as $r) { if ($only && !in_array((int) $r['id'], $only, true)) { continue; } trv_undo_item($pdo, $r); $n++; }
+    foreach (trv_all($pdo, "SELECT * FROM trouvailles_items WHERE lot_id=? AND state IN ('range','deja') AND receipt_json<>'' ORDER BY seq DESC, id DESC", [(int) $lot['id']]) as $r) { if ($only && !in_array((int) $r['id'], $only, true)) { continue; } trv_undo_item($pdo, $r); $n += $r['state'] === 'range' ? 1 : 0; } // « déjà là » : rien à enlever, la ligne redevient seulement à vérifier
     if (!trv_one($pdo, "SELECT 1 FROM trouvailles_items WHERE lot_id=? AND state='range' LIMIT 1", [(int) $lot['id']])) { trv_undo_own($pdo, trv_arr($lot['own_json'])); $pdo->prepare("UPDATE trouvailles SET own_json='[]' WHERE id=?")->execute([(int) $lot['id']]); }
     trv_drop_media($pdo, $lot);
     return ['lot_id' => (int) $lot['id'], 'undone' => $n];
@@ -672,6 +674,61 @@ function trv_write(PDO $pdo, array $d): array
 
 /* ═════════════ les demandes ═════════════ */
 
+/* ═════════════ « ⤓ Prendre l’image sur le site » (POST trv_image {url}) ═════════════
+ * Seulement Gallica et Wikimedia / Wikipédia : une image, sur ton clic ; https, une adresse publique revérifiée à chaque redirection
+ * (link_safe_resolve), 25 Mo au plus. L’image est rendue à l’écran : rien n’est rangé ici.
+ * Essai sans réseau : GENEALOGY_TEST=1 + LCNDA_TEST_TRV_IMG (un fichier image de cet ordinateur). */
+const TRV_IMG_MAX = 25 * 1024 * 1024;
+
+/** ce site est-il permis ? (l’adresse donnée, et chaque redirection) */
+function trv_image_host(string $url): bool
+{
+    $p = parse_url($url); $h = strtolower((string) ($p['host'] ?? ''));
+    return strtolower((string) ($p['scheme'] ?? '')) === 'https' && !isset($p['user']) && !isset($p['pass']) && !isset($p['port']) && ($h === 'gallica.bnf.fr' || preg_match('/^(?:[a-z0-9-]+\.)*(?:wikimedia|wikipedia)\.org$/', $h) === 1);
+}
+
+/** la page montrée → l’adresse de son image : [adresse, nom du fichier, de qui elle vient] ; null : ce n’est pas une page d’image */
+function trv_image_address(string $url): ?array
+{
+    $url = (string) preg_replace('#^http://#i', 'https://', trim($url)); if (!trv_image_host($url)) { return null; }
+    $path = rawurldecode((string) parse_url($url, PHP_URL_PATH));
+    if (preg_match('#/ark:/12148/([a-z0-9]{4,40})#i', $path, $m) && str_contains(strtolower($url), 'gallica.')) { // une vue de Gallica (f1 si la vue n’est pas dite)
+        $n = preg_match('#/f(\d{1,5})(?:[./]|$)#', $path, $v) ? (int) $v[1] : 1;
+        return ['https://gallica.bnf.fr/iiif/ark:/12148/' . $m[1] . '/f' . $n . '/full/full/0/native.jpg', 'gallica-' . $m[1] . '-f' . $n . '.jpg', 'Source gallica.bnf.fr / BnF'];
+    }
+    $img = '/\.(?:jpe?g|png|gif|tiff?|webp)$/i';
+    if (preg_match('#^/wiki/[^/:]{2,30}:(.+)$#u', $path, $m) && preg_match($img, $m[1])) { return ['https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode(str_replace(' ', '_', $m[1])) . '?width=2400', $m[1], i18n_t('Wikimedia Commons, auteur et licence à lire sur sa page')]; }
+    if (preg_match($img, $path) && str_starts_with($url, 'https://upload.wikimedia.org/')) { return [$url, basename($path), i18n_t('Wikimedia Commons, auteur et licence à lire sur sa page')]; }
+    return null;
+}
+
+function trv_image(array $d): array
+{
+    $to = trv_image_address(rgd_str($d['url'] ?? '', 2000)); if (!$to) { throw new LcndaBadInput(i18n_t('L’app ne prend une image que sur Gallica ou Wikimedia. Ailleurs, enregistre-la puis dépose-la ici.')); }
+    [$url, $name, $credit] = $to; $test = (string) getenv('LCNDA_TEST_TRV_IMG');
+    if (getenv('GENEALOGY_TEST') === '1' && $test !== '') { $body = (string) @file_get_contents($test); }
+    else {
+        if (!function_exists('link_safe_resolve')) { require_once __DIR__ . '/collections.php'; } if (!function_exists('curl_init')) { throw new RuntimeException(i18n_t('Téléchargement impossible : PHP n’a pas l’extension curl.')); }
+        for ($hop = 0; ; $hop++) {
+            if ($hop > 5) { throw new RuntimeException(i18n_t('Trop de redirections.')); } if (!trv_image_host($url)) { throw new LcndaBadInput(i18n_t('Cette adresse mène à un autre site : l’image n’a pas été prise.')); }
+            $ok = link_safe_resolve($url); if ($ok === null) { throw new LcndaBadInput(link_refused_text()); }
+            $body = ''; $too = false; $ch = curl_init($url);
+            curl_setopt_array($ch, ($ok !== '' ? [CURLOPT_RESOLVE => [$ok]] : []) + [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 60, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'Mozilla/5.0 (LCNDA, image choisie par la personne)', CURLOPT_HTTPHEADER => ['Accept: image/*'],
+                CURLOPT_PROXY => '', CURLOPT_NOPROXY => '*', CURLOPT_MAXFILESIZE => TRV_IMG_MAX, // jamais par un proxy : l’adresse vérifiée est bien celle qu’on joint
+                CURLOPT_WRITEFUNCTION => static function ($c, string $part) use (&$body, &$too): int { $body .= $part; if (strlen($body) > TRV_IMG_MAX) { $too = true; return 0; } return strlen($part); }] + (function_exists('lcnda_curl_tls') ? lcnda_curl_tls() : []));
+            curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $loc = (string) (curl_getinfo($ch, CURLINFO_REDIRECT_URL) ?: ''); $err = curl_errno($ch); unset($ch);
+            if ($too || $err === CURLE_FILESIZE_EXCEEDED) { throw new LcndaBadInput(i18n_t('Image trop lourde (25 Mo au plus).')); }
+            if (in_array($code, [301, 302, 303, 307, 308], true) && $loc !== '') { $url = link_absolute_url($url, $loc); continue; }
+            if ($err || $code < 200 || $code >= 300) { throw new RuntimeException($code >= 400 ? i18n_t('Le site n’a pas donné l’image (réponse {n}). Ouvre la page et enregistre-la.', ['n' => $code]) : i18n_t('Le site ne répond pas : vérifie la connexion à Internet.')); }
+            break;
+        }
+    }
+    $i = @getimagesizefromstring($body); $types = [IMAGETYPE_JPEG => ['image/jpeg', 'jpg'], IMAGETYPE_PNG => ['image/png', 'png'], IMAGETYPE_GIF => ['image/gif', 'gif'], IMAGETYPE_WEBP => ['image/webp', 'webp']];
+    if (!$i || !isset($types[$i[2] ?? 0])) { throw new LcndaBadInput(i18n_t('Cette adresse n’a pas donné une image. Ouvre la page, enregistre l’image, puis dépose-la ici.')); }
+    [$mime, $ext] = $types[$i[2]]; $name = trim((string) preg_replace('/[^\p{L}\p{N}._ -]+/u', '_', (string) preg_replace('/\.[a-z0-9]{2,5}$/i', '', $name)), '._ ') ?: 'image';
+    return ['base64' => base64_encode($body), 'name' => mb_substr($name, 0, 120) . '.' . $ext, 'type' => $mime, 'credit' => $credit];
+}
+
 function trv_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never
 {
     try {
@@ -686,6 +743,7 @@ function trv_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): 
             !$isWrite && $action === 'trv_marks' => ['marks' => trv_marks($pdo, safe_int($_GET['id'] ?? 0))],
             $isWrite && $action === 'trv_match' => trv_match($pdo, $payload),
             $isWrite && $action === 'trv_write' => trv_write($pdo, $payload),
+            $isWrite && $action === 'trv_image' => trv_image($payload),
             default => throw new LcndaBadInput('Demande inconnue.'),
         };
         json_response($r);

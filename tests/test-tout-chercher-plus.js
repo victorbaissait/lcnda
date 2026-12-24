@@ -188,9 +188,10 @@ async function run(viewport) {
         out.dataLieu = await ev(() => window.LCNDA_APP.api('tout_chercher', {q: 'lieu:Limoges moulin', o: JSON.stringify({parts: ['data']}), part: 'data'}));
         out.dataYear = await ev(() => window.LCNDA_APP.api('tout_chercher', {q: 'année:1690..1710 moulin', o: JSON.stringify({parts: ['data']}), part: 'data'}));
         // ouvrir : la liste du jeu
-        await p.click('.tc-page [data-tc-res] [data-tc-group="data"] .tc-open').catch(() => {});
+        let clickErr = ''; await p.click('.tc-page [data-tc-res] [data-tc-group="data"] .tc-open').catch(e => { clickErr = String(e.message).slice(0, 600); });
         await p.waitForFunction(() => document.querySelector('dialog[open], .ld-page, [data-ld-key], .ld-dlg') && /Moulin/.test(document.body.textContent), null, {timeout: 20000}).catch(() => {});
         out.opened = await ev(() => !!document.querySelector('dialog[open], .ld-page, [data-ld-key], .ld-dlg') && /Moulin/.test(document.body.textContent));
+        if (!out.opened) out.openedWhy = {clickErr, ...await ev(() => ({groupes: [...document.querySelectorAll('.tc-page [data-tc-res] [data-tc-group]')].map(g => g.dataset.tcGroup), fenetres: [...document.querySelectorAll('dialog[open]')].map(d => d.className + ' ' + d.textContent.slice(0, 120)), messages: [...document.querySelectorAll('.toast')].map(x => x.textContent.slice(0, 160)), adresse: location.hash}))};
         await ev(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
         await openTout();
 
@@ -233,7 +234,7 @@ async function run(viewport) {
         const it = r => (r.groups || []).filter(g => g.key === 'data').flatMap(g => g.items.map(i => i.t));
         assert.ok(it(out.dataLieu).includes('Moulin LACOMBE') && !it(out.dataLieu).includes('Moulin VALOMBRE'), it(out.dataLieu).join()); assert.ok(['Moulin LACOMBE', 'Moulin VALOMBRE'].every(x => it(out.dataYear).includes(x)), it(out.dataYear).join());
     });
-    t(`[${tag}] 🧰 Données : un clic ouvre le jeu`, () => assert.ok(out.opened));
+    t(`[${tag}] 🧰 Données : un clic ouvre le jeu`, () => assert.ok(out.opened, JSON.stringify(out.openedWhy)));
     t(`[${tag}] pas de défilement de côté (volet, clair, sombre)`, () => { assert.ok(out.critOverflow <= 1, `${out.critOverflow}`); assert.ok(out.overflow <= 1, `${out.overflow}`); assert.ok(out.overflowDark <= 1); });
     if (!narrow) t('🔒 consultation : la recherche répond', () => assert.ok(out.kiosk.ok, JSON.stringify(out.kiosk)));
     t(`[${tag}] aucune erreur JS`, () => assert.deepEqual(out.jsErrs, []));

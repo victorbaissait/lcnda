@@ -221,7 +221,7 @@ function pm_one_date(string $s): ?array
         $r = strtoupper($m[1]); $map = ['I' => 1, 'V' => 5, 'X' => 10]; $n = 0;
         if (ctype_digit($r)) { $n = (int) $r; } else { for ($i = 0, $l = strlen($r); $i < $l; $i++) { $v = $map[$r[$i]]; $next = $i + 1 < $l ? $map[$r[$i + 1]] : 0; $n += $v < $next ? -$v : $v; } }
         if ($n < 1 || $n > 14) { return null; }
-        return [pm_ymd(1791 + $n, 9, 22), pm_ymd(1792 + $n, 9, 21), 'year'];
+        return [pm_ymd(1791 + $n, 9, 22), $n === 14 ? pm_ymd(1805, 12, 31) : pm_ymd(1792 + $n, 9, 21), 'year'];
     }
     return null;
 }

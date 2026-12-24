@@ -627,6 +627,7 @@
         // calendrier républicain : « 12 thermidor an II », « an II »
         if ((m = s.match(/^(?:(\d{1,2}|1er)\s+([a-z]+)\s+)?(?:de\s+l')?an\s+([ivx]+|\d{1,2})$/))) {
             const y = roman(m[3]); if (!y || y > 14) return {error: `an ${m[3].toUpperCase()} : le calendrier républicain va de l’an I à l’an XIV`};
+            if (!m[2] && y === 14) return {label: 'an XIV', extra: ' (calendrier républicain : de sept. à déc. 1805)', y: 1805, k: 18050000}; // le dernier : il s’arrête le 31 décembre 1805
             if (!m[2]) return {label: `an ${toRoman(y)}`, extra: ` (calendrier républicain : de sept. ${1791 + y} à sept. ${1792 + y})`, y: 1792 + y, k: (1792 + y) * 10000};
             const mi = REP.findIndex(x => x.startsWith(fold(m[2]).slice(0, 4))), d = m[1] === '1er' ? 1 : Number(m[1]);
             if (mi < 0) return null;

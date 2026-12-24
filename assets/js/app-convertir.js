@@ -431,7 +431,7 @@
         if (i.dur) parts.push(fmtDur(i.dur));
         if (i.pages) parts.push(plural(i.pages, T('page')));
         if (it.bytes) parts.push(sizeText(it.bytes));
-        return `<li class="cv-file"><span class="cv-ico" aria-hidden="true">${C().KIND[it.kind]?.[0] || '📁'}</span><span class="cv-fname"><b>${esc(it.name)}</b><small>${esc(parts.join(' · '))}</small>${it.note ? `<small class="cv-warn">${esc(it.note)}</small>` : ''}${it.bad ? `<small class="cv-bad">⛔ ${esc(it.bad)}</small>` : ''}</span></li>`;
+        return `<li class="cvr-file"><span class="cvr-ico" aria-hidden="true">${C().KIND[it.kind]?.[0] || '📁'}</span><span class="cvr-fname"><b>${esc(it.name)}</b><small>${esc(parts.join(' · '))}</small>${it.note ? `<small class="cvr-warn">${esc(it.note)}</small>` : ''}${it.bad ? `<small class="cvr-bad">⛔ ${esc(it.bad)}</small>` : ''}</span></li>`;
     }
     /**
      * openConvert(list, o) — list : fichiers (File, Blob avec name, média {id, filename…}, ou éléments déjà faits) ;
@@ -443,10 +443,10 @@
         if (!items.length) return toast(T('Rien à convertir.'), 'error');
         const pf = prefs(), standalone = !!o.standalone || items.every(it => it.src !== 'base');
         const st = {mode: o.mode || '', goal: o.goal || '', out: o.out || '', sizeKb: pf.sizeKb, advOpen: pf.advOpen, adv: {}, crop: {ratio: '', rotate: 0, flipH: false}, start: 0, end: 0, original: standalone ? 'download' : (readOnly() ? 'download' : pf.original), addToDocs: false, running: false};
-        const dlg = document.createElement('dialog'); dlg.className = 'modal cv-dlg'; dlg.setAttribute('aria-labelledby', 'cv-title');
-        dlg.innerHTML = `<form method="dialog" class="cv-form"><div class="modal-head"><div><span class="eyebrow">${esc(o.eyebrow || T('FICHIER'))}</span><h2 id="cv-title">🔄 ${esc(T('Convertir, compresser'))}</h2></div><button class="icon-button" type="button" data-cv-close aria-label="${esc(T('Fermer'))}">×</button></div>
-            <div class="cv-body" data-cv-body>${UI()?.spinner ? UI().spinner(T('On regarde le fichier…')) : esc(T('On regarde le fichier…'))}</div>
-            <div class="modal-actions cv-foot"><button type="button" class="link-button" data-cv-batch hidden>⚙️ ${esc(T('Plus de réglages (Traitements par lot)'))}</button><span class="spacer"></span><button type="button" class="button secondary" data-cv-close>${esc(T('Annuler'))}</button><button type="submit" class="button" data-cv-go disabled>▶ ${esc(T('Convertir'))}</button></div></form>`;
+        const dlg = document.createElement('dialog'); dlg.className = 'modal cvr-dlg'; dlg.setAttribute('aria-labelledby', 'cv-title');
+        dlg.innerHTML = `<form method="dialog" class="cvr-form"><div class="modal-head"><div><span class="eyebrow">${esc(o.eyebrow || T('FICHIER'))}</span><h2 id="cv-title">🔄 ${esc(T('Convertir, compresser'))}</h2></div><button class="icon-button" type="button" data-cv-close aria-label="${esc(T('Fermer'))}">×</button></div>
+            <div class="cvr-body" data-cv-body>${UI()?.spinner ? UI().spinner(T('On regarde le fichier…')) : esc(T('On regarde le fichier…'))}</div>
+            <div class="modal-actions cvr-foot"><button type="button" class="link-button" data-cv-batch hidden>⚙️ ${esc(T('Plus de réglages (Traitements par lot)'))}</button><span class="spacer"></span><button type="button" class="button secondary" data-cv-close>${esc(T('Annuler'))}</button><button type="submit" class="button" data-cv-go disabled>▶ ${esc(T('Convertir'))}</button></div></form>`;
         document.body.appendChild(dlg);
         const $ = q => dlg.querySelector(q), body = $('[data-cv-body]'), go = $('[data-cv-go]');
         const ctl = {stop: false, progress: null};
@@ -467,38 +467,38 @@
         st.adv = {...(pf.adv[kind] || {})};
         const settingsOf = it => C().settings(it.kind, {mode: it.kind === kind ? st.mode : 'light', goal: st.goal, sizeKb: st.sizeKb, out: it.kind === kind ? st.out : '', adv: it.kind === kind ? st.adv : {}, advOpen: it.kind === kind && st.advOpen, info: infoOf(it), caps: cp, crop: st.mode === 'cut' && it.kind === 'image' ? st.crop : null, start: st.start, end: st.end});
 
-        const segHtml = () => { const ms = C().MODES_FOR[kind] || []; return ms.length > 1 ? `<div class="cv-q"><span class="cv-ql">${esc(T('Que veux-tu ?'))}</span><div class="cv-seg" role="radiogroup">${C().MODES.filter(m => ms.includes(m[0])).map(([k, ic, l]) => `<button type="button" role="radio" aria-checked="${st.mode === k}" class="${st.mode === k ? 'is-on' : ''}" data-cv-mode="${k}">${ic} ${esc(T(l))}</button>`).join('')}</div></div>` : ''; };
-        const goalHtml = () => (st.mode !== 'light' ? '' : `<div class="cv-q"><span class="cv-ql">${esc(T('Pour quoi faire ?'))}</span><div class="cv-chips">${C().GOALS.map(([k, ic, l, sub]) => `<button type="button" aria-pressed="${st.goal === k}" class="cv-chip ${st.goal === k ? 'is-on' : ''}" data-cv-goal="${k}">${ic} ${esc(T(l))}${sub ? ` <small>${esc(T(sub))}</small>` : ''}</button>`).join('')}</div>${st.goal === 'size' ? `<label class="cv-size">${esc(T('Au plus'))} <input type="number" min="10" max="4000000" step="10" value="${st.sizeKb}" data-cv-sizekb> Ko</label>` : ''}</div>`);
+        const segHtml = () => { const ms = C().MODES_FOR[kind] || []; return ms.length > 1 ? `<div class="cvr-q"><span class="cvr-ql">${esc(T('Que veux-tu ?'))}</span><div class="cvr-seg" role="radiogroup">${C().MODES.filter(m => ms.includes(m[0])).map(([k, ic, l]) => `<button type="button" role="radio" aria-checked="${st.mode === k}" class="${st.mode === k ? 'is-on' : ''}" data-cv-mode="${k}">${ic} ${esc(T(l))}</button>`).join('')}</div></div>` : ''; };
+        const goalHtml = () => (st.mode !== 'light' ? '' : `<div class="cvr-q"><span class="cvr-ql">${esc(T('Pour quoi faire ?'))}</span><div class="cvr-chips">${C().GOALS.map(([k, ic, l, sub]) => `<button type="button" aria-pressed="${st.goal === k}" class="cvr-chip ${st.goal === k ? 'is-on' : ''}" data-cv-goal="${k}">${ic} ${esc(T(l))}${sub ? ` <small>${esc(T(sub))}</small>` : ''}</button>`).join('')}</div>${st.goal === 'size' ? `<label class="cvr-size">${esc(T('Au plus'))} <input type="number" min="10" max="4000000" step="10" value="${st.sizeKb}" data-cv-sizekb> Ko</label>` : ''}</div>`);
         const fmtHtml = () => {
             if (st.mode !== 'format') return '';
             const s = settingsOf(first), list = C().formatsFor(kind, cp);
-            return `<div class="cv-q"><span class="cv-ql">${esc(T('Vers quel format ?'))}</span><div class="cv-fmts" role="radiogroup">${list.map(f => `<label class="cv-fmt ${f.off ? 'is-off' : ''}"><input type="radio" name="cv-out" value="${f.id}" ${s.out === f.id ? 'checked' : ''} ${f.off ? 'disabled' : ''}><span><b>${esc(T(f.label))}</b><small class="cv-pc">${esc(C().proCon(f))}</small>${f.off ? `<small class="cv-off">${esc(f.off)}${f.needs === 'h264' && cp.electron && !cp.ffmpeg ? ` <button type="button" class="link-button" data-cv-ffhelp>${esc(T('Comment l’installer'))}</button>` : ''}</small>` : ''}</span></label>`).join('')}</div>
-                ${kind === 'audio' ? `<p class="cv-note">ⓘ ${esc(T(C().NOT_WRITABLE.m4a.why))}</p>` : ''}${kind === 'image' ? `<p class="cv-note">ⓘ ${esc(T(C().NOT_WRITABLE.heic.why))}</p>` : ''}</div>`;
+            return `<div class="cvr-q"><span class="cvr-ql">${esc(T('Vers quel format ?'))}</span><div class="cvr-fmts" role="radiogroup">${list.map(f => `<label class="cvr-fmt ${f.off ? 'is-off' : ''}"><input type="radio" name="cv-out" value="${f.id}" ${s.out === f.id ? 'checked' : ''} ${f.off ? 'disabled' : ''}><span><b>${esc(T(f.label))}</b><small class="cvr-pc">${esc(C().proCon(f))}</small>${f.off ? `<small class="cvr-off">${esc(f.off)}${f.needs === 'h264' && cp.electron && !cp.ffmpeg ? ` <button type="button" class="link-button" data-cv-ffhelp>${esc(T('Comment l’installer'))}</button>` : ''}</small>` : ''}</span></label>`).join('')}</div>
+                ${kind === 'audio' ? `<p class="cvr-note">ⓘ ${esc(T(C().NOT_WRITABLE.m4a.why))}</p>` : ''}${kind === 'image' ? `<p class="cvr-note">ⓘ ${esc(T(C().NOT_WRITABLE.heic.why))}</p>` : ''}</div>`;
         };
         const cutHtml = () => {
             if (st.mode !== 'cut') return '';
-            if (kind === 'image') return `<div class="cv-q"><span class="cv-ql">${esc(T('Recadrer, pivoter'))}</span><div class="cv-grid">
+            if (kind === 'image') return `<div class="cvr-q"><span class="cvr-ql">${esc(T('Recadrer, pivoter'))}</span><div class="cvr-grid">
                 <label>${esc(T('Format'))}<select data-cv-crop="ratio">${[['', T('Comme avant')], ['1:1', T('Carré')], ['4:3', '4:3'], ['3:2', '3:2'], ['16:9', '16:9'], ['3:4', '3:4'], ['2:3', '2:3'], ['9:16', '9:16']].map(([v, l]) => `<option value="${v}" ${st.crop.ratio === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                 <label>${esc(T('Tourner'))}<select data-cv-crop="rotate">${[[0, T('Ne pas tourner')], [90, T('¼ de tour à droite')], [180, T('Demi-tour')], [270, T('¼ de tour à gauche')]].map(([v, l]) => `<option value="${v}" ${Number(st.crop.rotate) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                 <label class="checkbox-line"><input type="checkbox" data-cv-crop="flipH" ${st.crop.flipH ? 'checked' : ''}> ${esc(T('Miroir'))}</label></div>
                 ${first.media && ext.retouchMedia && items.length === 1 ? `<button type="button" class="link-button" data-cv-retouch>✂️ ${esc(T('Recadrer à la main dans la Retouche…'))}</button>` : ''}</div>`;
-            return `<div class="cv-q"><span class="cv-ql">${esc(T('Garder un passage'))}</span><div class="cv-grid"><label>${esc(T('Début (s)'))}<input type="number" min="0" step="0.1" value="${st.start}" data-cv-cut="start"></label><label>${esc(T('Fin (s)'))}<input type="number" min="0" step="0.1" value="${st.end || ''}" placeholder="${esc(fmtDur(first.info.dur || 0))}" data-cv-cut="end"></label>${kind === 'video' ? `<label>${esc(T('Recadrer'))}<select data-cv-adv="crop">${[['', T('Ne pas recadrer')], ['16:9', '16:9'], ['4:3', '4:3'], ['1:1', T('Carré')], ['9:16', T('Vertical 9:16')]].map(([v, l]) => `<option value="${v}" ${(st.adv.crop || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}</div></div>`;
+            return `<div class="cvr-q"><span class="cvr-ql">${esc(T('Garder un passage'))}</span><div class="cvr-grid"><label>${esc(T('Début (s)'))}<input type="number" min="0" step="0.1" value="${st.start}" data-cv-cut="start"></label><label>${esc(T('Fin (s)'))}<input type="number" min="0" step="0.1" value="${st.end || ''}" placeholder="${esc(fmtDur(first.info.dur || 0))}" data-cv-cut="end"></label>${kind === 'video' ? `<label>${esc(T('Recadrer'))}<select data-cv-adv="crop">${[['', T('Ne pas recadrer')], ['16:9', '16:9'], ['4:3', '4:3'], ['1:1', T('Carré')], ['9:16', T('Vertical 9:16')]].map(([v, l]) => `<option value="${v}" ${(st.adv.crop || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}</div></div>`;
         };
         const advField = sd => {
-            const v = st.adv[sd.k] ?? (sd.type === 'format' ? '' : sd.def), help = `<small class="cv-help">${esc(T(sd.help))}</small>`;
-            if (sd.type === 'info') return `<div class="cv-adv-f cv-adv-info"><b>${esc(T(sd.label))}</b>${help}</div>`;
-            if (sd.type === 'format') return `<label class="cv-adv-f"><span>${esc(T(sd.label))}</span><select data-cv-adv="codec"><option value="">${esc(T('Selon le choix au-dessus'))}</option>${C().formatsFor(kind, cp).map(f => `<option value="${f.id}" ${v === f.id ? 'selected' : ''} ${f.off ? 'disabled' : ''}>${esc(T(f.label))} — ${esc(C().proCon(f))}</option>`).join('')}</select>${help}</label>`;
-            if (sd.type === 'check') return `<label class="cv-adv-f checkbox-line"><input type="checkbox" data-cv-adv="${sd.k}" ${v ? 'checked' : ''}> <span>${esc(T(sd.label))}</span>${help}</label>`;
-            if (sd.type === 'select') return `<label class="cv-adv-f"><span>${esc(T(sd.label))}</span><select data-cv-adv="${sd.k}">${sd.choices.map(([cv, cl, pc]) => `<option value="${esc(cv)}" ${String(v) === String(cv) ? 'selected' : ''}>${esc(T(cl))}${pc ? ` — ${esc(T(pc))}` : ''}</option>`).join('')}</select>${help}</label>`;
-            if (sd.type === 'text') return `<label class="cv-adv-f"><span>${esc(T(sd.label))}</span><input type="text" maxlength="120" value="${esc(v)}" data-cv-adv="${sd.k}">${help}</label>`;
-            return `<label class="cv-adv-f"><span>${esc(T(sd.label))}${sd.type === 'range' ? ` <output>${esc(v)}${sd.unit ? ' ' + esc(sd.unit) : ''}</output>` : ''}</span><input type="${sd.type === 'range' ? 'range' : 'number'}" min="${sd.min}" max="${sd.max}" step="${sd.step}" value="${esc(v)}" data-cv-adv="${sd.k}"${sd.unit ? ` data-unit="${esc(sd.unit)}"` : ''}>${help}</label>`;
+            const v = st.adv[sd.k] ?? (sd.type === 'format' ? '' : sd.def), help = `<small class="cvr-help">${esc(T(sd.help))}</small>`;
+            if (sd.type === 'info') return `<div class="cvr-adv-f cvr-adv-info"><b>${esc(T(sd.label))}</b>${help}</div>`;
+            if (sd.type === 'format') return `<label class="cvr-adv-f"><span>${esc(T(sd.label))}</span><select data-cv-adv="codec"><option value="">${esc(T('Selon le choix au-dessus'))}</option>${C().formatsFor(kind, cp).map(f => `<option value="${f.id}" ${v === f.id ? 'selected' : ''} ${f.off ? 'disabled' : ''}>${esc(T(f.label))} — ${esc(C().proCon(f))}</option>`).join('')}</select>${help}</label>`;
+            if (sd.type === 'check') return `<label class="cvr-adv-f checkbox-line"><input type="checkbox" data-cv-adv="${sd.k}" ${v ? 'checked' : ''}> <span>${esc(T(sd.label))}</span>${help}</label>`;
+            if (sd.type === 'select') return `<label class="cvr-adv-f"><span>${esc(T(sd.label))}</span><select data-cv-adv="${sd.k}">${sd.choices.map(([cv, cl, pc]) => `<option value="${esc(cv)}" ${String(v) === String(cv) ? 'selected' : ''}>${esc(T(cl))}${pc ? ` — ${esc(T(pc))}` : ''}</option>`).join('')}</select>${help}</label>`;
+            if (sd.type === 'text') return `<label class="cvr-adv-f"><span>${esc(T(sd.label))}</span><input type="text" maxlength="120" value="${esc(v)}" data-cv-adv="${sd.k}">${help}</label>`;
+            return `<label class="cvr-adv-f"><span>${esc(T(sd.label))}${sd.type === 'range' ? ` <output>${esc(v)}${sd.unit ? ' ' + esc(sd.unit) : ''}</output>` : ''}</span><input type="${sd.type === 'range' ? 'range' : 'number'}" min="${sd.min}" max="${sd.max}" step="${sd.step}" value="${esc(v)}" data-cv-adv="${sd.k}"${sd.unit ? ` data-unit="${esc(sd.unit)}"` : ''}>${help}</label>`;
         };
-        const advHtml = () => { const list = C().advFor(kind); return list.length ? `<details class="cv-adv" ${st.advOpen ? 'open' : ''} data-cv-advbox><summary>⚙️ ${esc(T('Réglages avancés'))}</summary><p class="cv-note">${esc(T('Chaque réglage changé ici passe avant les choix du dessus.'))}</p><div class="cv-adv-grid">${list.filter(sd => !(sd.k === 'crop' && st.mode === 'cut')).map(advField).join('')}</div><button type="button" class="link-button" data-cv-advreset>↺ ${esc(T('Revenir aux réglages conseillés'))}</button></details>` : ''; };
+        const advHtml = () => { const list = C().advFor(kind); return list.length ? `<details class="cvr-adv" ${st.advOpen ? 'open' : ''} data-cv-advbox><summary>⚙️ ${esc(T('Réglages avancés'))}</summary><p class="cvr-note">${esc(T('Chaque réglage changé ici passe avant les choix du dessus.'))}</p><div class="cvr-adv-grid">${list.filter(sd => !(sd.k === 'crop' && st.mode === 'cut')).map(advField).join('')}</div><button type="button" class="link-button" data-cv-advreset>↺ ${esc(T('Revenir aux réglages conseillés'))}</button></details>` : ''; };
         const origHtml = () => {
-            if (kind === 'gedcom') return `<div class="cv-q cv-ged"><p class="cv-note">🔒 ${esc(T('Rien n’est changé dans ta base : le fichier est relu à part, puis téléchargé.'))}</p>${readOnly() ? '' : `<button type="button" class="button small secondary" data-cv-gedimport>⤒ ${esc(T('Importer dans ma base…'))}</button>`}</div>`;
-            if (readOnly()) return `<div class="cv-q"><p class="cv-note">⤓ ${esc(T('Mode consultation : le résultat est seulement téléchargé.'))}</p></div>`;
-            if (standalone) return `<div class="cv-q"><span class="cv-ql">${esc(T('Et après ?'))}</span><p class="cv-note">⤓ ${esc(T('Le résultat est téléchargé ; rien n’entre dans ta base.'))}</p><label class="checkbox-line"><input type="checkbox" data-cv-adddocs ${st.addToDocs ? 'checked' : ''}> ＋ ${esc(T('Ajouter aussi à mes documents'))}</label></div>`;
-            return `<div class="cv-q"><span class="cv-ql">${esc(T('Et l’original ?'))}</span><div class="cv-radios" role="radiogroup">${[['copy', T('Garder l’original et ajouter une copie à côté')], ['version', T('Remplacer : l’original reste dans les versions (↶)')], ['download', T('Juste télécharger')]].map(([v, l]) => `<label class="checkbox-line"><input type="radio" name="cv-orig" value="${v}" ${st.original === v ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div></div>`;
+            if (kind === 'gedcom') return `<div class="cvr-q cvr-ged"><p class="cvr-note">🔒 ${esc(T('Rien n’est changé dans ta base : le fichier est relu à part, puis téléchargé.'))}</p>${readOnly() ? '' : `<button type="button" class="button small secondary" data-cv-gedimport>⤒ ${esc(T('Importer dans ma base…'))}</button>`}</div>`;
+            if (readOnly()) return `<div class="cvr-q"><p class="cvr-note">⤓ ${esc(T('Mode consultation : le résultat est seulement téléchargé.'))}</p></div>`;
+            if (standalone) return `<div class="cvr-q"><span class="cvr-ql">${esc(T('Et après ?'))}</span><p class="cvr-note">⤓ ${esc(T('Le résultat est téléchargé ; rien n’entre dans ta base.'))}</p><label class="checkbox-line"><input type="checkbox" data-cv-adddocs ${st.addToDocs ? 'checked' : ''}> ＋ ${esc(T('Ajouter aussi à mes documents'))}</label></div>`;
+            return `<div class="cvr-q"><span class="cvr-ql">${esc(T('Et l’original ?'))}</span><div class="cvr-radios" role="radiogroup">${[['copy', T('Garder l’original et ajouter une copie à côté')], ['version', T('Remplacer : l’original reste dans les versions (↶)')], ['download', T('Juste télécharger')]].map(([v, l]) => `<label class="checkbox-line"><input type="radio" name="cv-orig" value="${v}" ${st.original === v ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div></div>`;
         };
         const estHtml = () => {
             const rows = good.map(it => { const s = settingsOf(it); return {it, s, e: C().estimate(it.kind, s, infoOf(it))}; });
@@ -507,14 +507,14 @@
             const b0 = rows.length === 1 ? [(r0.it.ext || '').toUpperCase(), r0.it.info.w ? `${r0.it.info.w} × ${r0.it.info.h} px` : r0.it.info.dur ? fmtDur(r0.it.info.dur) : '', sizeText(before)].filter(Boolean).join(' · ') : `${plural(rows.length, T('fichier'))} · ${sizeText(before)}`;
             const a0 = rows.length === 1 ? [r0.e.fmt, r0.e.detail, after ? `~ ${sizeText(after)}` : ''].filter(Boolean).join(' · ') : `~ ${sizeText(after)}`;
             const pct = before && after ? Math.round((1 - after / before) * 100) : 0, h = C().hint(r0.it.kind, r0.s);
-            const mail = st.mode === 'light' && st.goal === 'mail' && after > C().MAIL_MB * 1048576 ? `<p class="cv-warn">⚠️ ${esc(T('Plus de {n} Mo : trop lourd pour la plupart des messageries.', {n: C().MAIL_MB}))}</p>` : '';
-            return `<div class="cv-ba" aria-live="polite"><div><span class="cv-bal">${esc(T('Avant'))}</span><b>${esc(b0)}</b></div><span class="cv-arrow" aria-hidden="true">→</span><div><span class="cv-bal">${esc(T('Après (environ)'))}</span><b>${esc(a0)}</b>${pct > 3 ? `<small class="cv-gain">−${pct} %</small>` : pct < -3 ? `<small class="cv-loss">+${-pct} %</small>` : ''}</div></div>${h ? `<p class="cv-hint">💡 ${esc(h)}</p>` : ''}${mail}`;
+            const mail = st.mode === 'light' && st.goal === 'mail' && after > C().MAIL_MB * 1048576 ? `<p class="cvr-warn">⚠️ ${esc(T('Plus de {n} Mo : trop lourd pour la plupart des messageries.', {n: C().MAIL_MB}))}</p>` : '';
+            return `<div class="cvr-ba" aria-live="polite"><div><span class="cvr-bal">${esc(T('Avant'))}</span><b>${esc(b0)}</b></div><span class="cvr-arrow" aria-hidden="true">→</span><div><span class="cvr-bal">${esc(T('Après (environ)'))}</span><b>${esc(a0)}</b>${pct > 3 ? `<small class="cvr-gain">−${pct} %</small>` : pct < -3 ? `<small class="cvr-loss">+${-pct} %</small>` : ''}</div></div>${h ? `<p class="cvr-hint">💡 ${esc(h)}</p>` : ''}${mail}`;
         };
-        const unknownHtml = () => { const bad = items.filter(it => it.bad || it.kind === 'other'); return bad.length ? `<div class="cv-unknown">${bad.map(it => `<p>⛔ <b>${esc(it.name)}</b> : ${esc(it.bad || T('Format inconnu ici (.{e}). L’appli lit : {list}.', {e: it.ext || '?', list: Object.values(C().READS).flat().filter((x, i, a) => a.indexOf(x) === i).join(', ')}))}</p>`).join('')}</div>` : ''; };
+        const unknownHtml = () => { const bad = items.filter(it => it.bad || it.kind === 'other'); return bad.length ? `<div class="cvr-unknown">${bad.map(it => `<p>⛔ <b>${esc(it.name)}</b> : ${esc(it.bad || T('Format inconnu ici (.{e}). L’appli lit : {list}.', {e: it.ext || '?', list: Object.values(C().READS).flat().filter((x, i, a) => a.indexOf(x) === i).join(', ')}))}</p>`).join('')}</div>` : ''; };
         const draw = () => {
             const multi = items.length > 1, mixed = kinds.length > 1;
-            body.innerHTML = `<ul class="cv-files">${items.slice(0, 6).map(fileLine).join('')}${items.length > 6 ? `<li class="cv-more">${esc(T('… et {n}', {n: plural(items.length - 6, T('autre fichier'), T('autres fichiers'))}))}</li>` : ''}</ul>${unknownHtml()}
-                ${good.length ? `${mixed ? `<p class="cv-note">ⓘ ${esc(T('Plusieurs sortes de fichiers : les réglages ci-dessous sont pour les {k} ; les autres prennent les réglages conseillés.', {k: KIND_LABEL(kind).toLowerCase()}))}</p>` : multi ? `<p class="cv-note">ⓘ ${esc(T('Les mêmes réglages pour les {n}.', {n: plural(good.length, T('fichier'))}))}</p>` : ''}
+            body.innerHTML = `<ul class="cvr-files">${items.slice(0, 6).map(fileLine).join('')}${items.length > 6 ? `<li class="cvr-more">${esc(T('… et {n}', {n: plural(items.length - 6, T('autre fichier'), T('autres fichiers'))}))}</li>` : ''}</ul>${unknownHtml()}
+                ${good.length ? `${mixed ? `<p class="cvr-note">ⓘ ${esc(T('Plusieurs sortes de fichiers : les réglages ci-dessous sont pour les {k} ; les autres prennent les réglages conseillés.', {k: KIND_LABEL(kind).toLowerCase()}))}</p>` : multi ? `<p class="cvr-note">ⓘ ${esc(T('Les mêmes réglages pour les {n}.', {n: plural(good.length, T('fichier'))}))}</p>` : ''}
                 ${segHtml()}${goalHtml()}${fmtHtml()}${cutHtml()}<div data-cv-est>${estHtml()}</div>${advHtml()}${origHtml()}` : ''}`;
             go.disabled = !good.length; go.hidden = false;
             const bt = $('[data-cv-batch]'); bt.hidden = !good.length || readOnly() || !C().recipeFor(kind, settingsOf(first)) || !ext.openBatch;
@@ -563,9 +563,9 @@
             e.preventDefault(); if (st.running) return;
             remember(); st.running = true; go.disabled = true; dlg.classList.add('is-running');
             const done = [], printed = []; let failed = 0;
-            const prog = document.createElement('div'); prog.className = 'cv-prog'; prog.innerHTML = `<progress max="1" value="0" data-cv-bar></progress><p data-cv-now></p><ol class="cv-done" data-cv-done></ol>`;
+            const prog = document.createElement('div'); prog.className = 'cvr-prog'; prog.innerHTML = `<progress max="1" value="0" data-cv-bar></progress><p data-cv-now></p><ol class="cvr-done" data-cv-done></ol>`;
             body.innerHTML = ''; body.appendChild(prog);
-            $('[data-cv-batch]').hidden = true; dlg.querySelector('.cv-foot [data-cv-close]').textContent = `■ ${T('Arrêter')}`;
+            $('[data-cv-batch]').hidden = true; dlg.querySelector('.cvr-foot [data-cv-close]').textContent = `■ ${T('Arrêter')}`;
             const bar = prog.querySelector('[data-cv-bar]'), now = prog.querySelector('[data-cv-now]'), list = prog.querySelector('[data-cv-done]');
             for (const [k, it] of good.entries()) {
                 if (ctl.stop) break;
@@ -579,7 +579,7 @@
                     r.forEach(x => { x.src = it; x.notes = notes; x.before = it.bytes; done.push(x); });
                 } catch (err) {
                     if (err instanceof Stop) break;
-                    failed++; list.insertAdjacentHTML('beforeend', `<li class="cv-bad">⛔ ${esc(it.name)} : ${esc(err.message)}${err.ffmpeg ? ` <button type="button" class="link-button" data-cv-ffhelp2>${esc(T('Comment installer FFmpeg'))}</button>` : ''}</li>`);
+                    failed++; list.insertAdjacentHTML('beforeend', `<li class="cvr-bad">⛔ ${esc(it.name)} : ${esc(err.message)}${err.ffmpeg ? ` <button type="button" class="link-button" data-cv-ffhelp2>${esc(T('Comment installer FFmpeg'))}</button>` : ''}</li>`);
                     list.querySelector('[data-cv-ffhelp2]:last-of-type')?.addEventListener('click', () => ffmpegHelp());
                 }
                 bar.value = (k + 1) / good.length; await tick();
@@ -588,12 +588,12 @@
             if (done.length && !ctl.stop) {
                 now.textContent = T('On range…');
                 try { res = await store(done, kind === 'gedcom' || readOnly() ? 'download' : st.original === 'download' && !(standalone && st.addToDocs) ? 'download' : st.original === 'download' ? 'copy' : st.original, {addToDocs: standalone && st.addToDocs}); }
-                catch (err) { failed++; list.insertAdjacentHTML('beforeend', `<li class="cv-bad">⛔ ${esc(err.message)}</li>`); }
+                catch (err) { failed++; list.insertAdjacentHTML('beforeend', `<li class="cvr-bad">⛔ ${esc(err.message)}</li>`); }
             }
-            done.forEach(r => list.insertAdjacentHTML('beforeend', `<li>✓ <b>${esc(r.name)}</b> <small>${esc(sizeText(r.before))} → ${esc(sizeText(r.blob.size))}</small>${r.notes.length ? `<small class="cv-note">${esc([...new Set(r.notes)].join(' · '))}</small>` : ''}</li>`));
+            done.forEach(r => list.insertAdjacentHTML('beforeend', `<li>✓ <b>${esc(r.name)}</b> <small>${esc(sizeText(r.before))} → ${esc(sizeText(r.blob.size))}</small>${r.notes.length ? `<small class="cvr-note">${esc([...new Set(r.notes)].join(' · '))}</small>` : ''}</li>`));
             bar.value = 1; st.running = false; dlg.classList.remove('is-running');
             now.textContent = ctl.stop ? T('Arrêté.') : failed ? T('Fini, avec {n}.', {n: plural(failed, T('erreur'))}) : res.stored ? T('Fini : rangé dans les médias.') : T('Fini.');
-            const cb = dlg.querySelector('.cv-foot [data-cv-close]'); cb.textContent = T('Fermer'); go.hidden = true;
+            const cb = dlg.querySelector('.cvr-foot [data-cv-close]'); cb.textContent = T('Fermer'); go.hidden = true;
             dlg._cv.results = done; dlg._cv.stored = res;
             o.onDone?.(done, res);
         });
@@ -606,15 +606,15 @@
      *  fait par le serveur de l'appli : on garde alors les étapes, sans le « ↻ Chercher » de l'application de bureau) */
     function ffmpegHelp(o = {}) {
         const os = /Mac/i.test(navigator.platform) ? 'mac' : /Win/i.test(navigator.platform) ? 'windows' : 'linux', S = C().FFMPEG_STEPS;
-        const tab = k => `<section class="cv-ff ${k === os ? 'is-mine' : ''}"><h4>${{mac: 'Mac', windows: 'Windows', linux: 'Linux'}[k]}${k === os ? ` <small>(${esc(T('cet ordinateur'))})</small>` : ''}</h4><ol>${S[k].filter(x => !o.why || !/Chercher FFmpeg/.test(x)).map(x => `<li>${esc(T(x))}</li>`).join('')}</ol></section>`;
+        const tab = k => `<section class="cvr-ff ${k === os ? 'is-mine' : ''}"><h4>${{mac: 'Mac', windows: 'Windows', linux: 'Linux'}[k]}${k === os ? ` <small>(${esc(T('cet ordinateur'))})</small>` : ''}</h4><ol>${S[k].filter(x => !o.why || !/Chercher FFmpeg/.test(x)).map(x => `<li>${esc(T(x))}</li>`).join('')}</ol></section>`;
         if (o.why) {
             return ext.openDialog({eyebrow: 'FFmpeg', title: `🎬 ${T('Installer FFmpeg')}`, submitLabel: T('Fermer'),
-                body: `<p>${esc(o.why)}</p><p class="cv-note">${esc(T('FFmpeg est un logiciel libre et gratuit. L’appli ne le livre pas, mais une fois installé, elle le trouve toute seule.'))}</p>${['mac', 'windows', 'linux'].sort((a, b) => (b === os) - (a === os)).map(tab).join('')}`,
+                body: `<p>${esc(o.why)}</p><p class="cvr-note">${esc(T('FFmpeg est un logiciel libre et gratuit. L’appli ne le livre pas, mais une fois installé, elle le trouve toute seule.'))}</p>${['mac', 'windows', 'linux'].sort((a, b) => (b === os) - (a === os)).map(tab).join('')}`,
                 onSubmit: () => true, onOpen: dg => dg.classList.add('cv-ffdlg')});
         }
         const d = ext.openDialog({eyebrow: T('MP4 (H.264)'), title: `🎬 ${T('Fabriquer des MP4 : installer FFmpeg')}`, submitLabel: T('Fermer'),
-            body: `<p>${esc(T('Le MP4 (H.264) est lu partout, mais il est protégé par des brevets : l’appli ne peut pas le livrer. FFmpeg est un logiciel libre et gratuit qui sait le faire ; une fois installé, l’appli le trouve toute seule.'))}</p><p class="cv-note">${esc(T('En attendant : le WebM (VP9) est libre, plus léger, et se lit dans les navigateurs et VLC.'))}</p>${['mac', 'windows', 'linux'].sort((a, b) => (b === os) - (a === os)).map(tab).join('')}
-                ${window.lcnda?.ffmpeg ? `<button type="button" class="button small secondary" data-cv-ffagain>↻ ${esc(T('Chercher FFmpeg'))}</button> <span data-cv-ffstate class="muted small"></span>` : `<p class="cv-note">${esc(T('Ici, dans le navigateur, FFmpeg ne peut pas servir : c’est l’application de bureau qui s’en sert.'))}</p>`}`,
+            body: `<p>${esc(T('Le MP4 (H.264) est lu partout, mais il est protégé par des brevets : l’appli ne peut pas le livrer. FFmpeg est un logiciel libre et gratuit qui sait le faire ; une fois installé, l’appli le trouve toute seule.'))}</p><p class="cvr-note">${esc(T('En attendant : le WebM (VP9) est libre, plus léger, et se lit dans les navigateurs et VLC.'))}</p>${['mac', 'windows', 'linux'].sort((a, b) => (b === os) - (a === os)).map(tab).join('')}
+                ${window.lcnda?.ffmpeg ? `<button type="button" class="button small secondary" data-cv-ffagain>↻ ${esc(T('Chercher FFmpeg'))}</button> <span data-cv-ffstate class="muted small"></span>` : `<p class="cvr-note">${esc(T('Ici, dans le navigateur, FFmpeg ne peut pas servir : c’est l’application de bureau qui s’en sert.'))}</p>`}`,
             onSubmit: () => true,
             onOpen: dg => { dg.classList.add('cv-ffdlg'); dg.querySelector('[data-cv-ffagain]')?.addEventListener('click', async () => { const c = await caps(true), s = dg.querySelector('[data-cv-ffstate]'); s.textContent = c.ffmpeg ? T('✓ FFmpeg {v} trouvé : le MP4 est possible.', {v: c.ffmpeg.version}) : T('Pas encore trouvé.'); }); }});
         return d;
@@ -660,7 +660,7 @@
     }
     function ctxConvert(e) {
         if (readOnly()) return [];
-        const t = e.target; if (!(t instanceof Element) || t.closest('.cv-dlg, .ui-actmenu, [data-ctx-off]')) return [];
+        const t = e.target; if (!(t instanceof Element) || t.closest('.cvr-dlg, .ui-actmenu, [data-ctx-off]')) return [];
         let ref = mediaAt(t);
         if (!ref) { const img = t.closest('img'); const m = img && /(?:^|\/)media\/(?!thumbs\/)([^?#"/]+\.[a-z0-9]{2,5})(?:[?#]|$)/i.exec(img.getAttribute('src') || ''); if (m) return [{icon: '🔄', label: T('Convertir, compresser…'), run: async () => { try { const r = await fetch(img.src); const b = await r.blob(); openConvert([fromBlob(b, decodeURIComponent(m[1]))]); } catch (err) { toast(err.message, 'error'); } }}]; return []; }
         return fileItems(ref);
@@ -675,7 +675,7 @@
             U.menuAt = function (anchor, items, opts) {
                 try {
                     const viaCtx = U._menuPoint && Date.now() - (U._menuPoint.t || 0) < 1500;
-                    if (anchor instanceof Element && Array.isArray(items) && !viaCtx && !readOnly() && opts?.reorder !== false && !anchor.closest('.page-header, .ui-ph, [data-bar-key], .ui-actmenu, .cv-dlg') && !items.some(it => it && it.group === 'transform')) {
+                    if (anchor instanceof Element && Array.isArray(items) && !viaCtx && !readOnly() && opts?.reorder !== false && !anchor.closest('.page-header, .ui-ph, [data-bar-key], .ui-actmenu, .cvr-dlg') && !items.some(it => it && it.group === 'transform')) {
                         const ref = mediaAt(anchor); if (ref) items = [...fileItems(ref), '-', ...items];
                     }
                     if (Array.isArray(items) && items.some(it => it && it.group === 'transform')) items = groupItems(items); // aussi le clic droit (app-actions.js)
@@ -708,10 +708,10 @@
     function toolHtml() {
         const rows = [['🖼', 'Images', 'JPG, PNG, WebP, GIF, BMP, AVIF, TIFF, HEIC', 'JPG, PNG, WebP, AVIF, TIFF, GIF, PDF'], ['📄', 'PDF', 'PDF', T('plus léger, PDF/A, images (une par page), texte (OCR)')], ['📝', 'Documents', 'DOCX, ODT, RTF, MD, TXT, HTML', 'DOCX, ODT, RTF, MD, TXT, HTML, PDF'],
             ['🧾', 'Classeurs', 'XLSX, ODS, CSV, TSV', 'XLSX, ODS, CSV, TSV, PDF'], ['🎧', 'Sons', 'MP3, WAV, OGG, Opus, FLAC, M4A, AIFF', 'MP3, Opus, FLAC, WAV (16/24/32), AIFF'], ['🎬', 'Vidéos', 'MP4, MOV, WebM', T('WebM (VP9, AV1), MP4*, GIF, WebP animé, APNG, images, son seul')], ['🌳', 'Généalogie', 'GEDCOM 5.5.1, 7, ANSEL', T('GEDCOM 7 ⇄ 5.5.1, UTF-8, CSV, Excel')]];
-        return `<div class="cv-tool"><div class="cv-drop" data-cv-drop tabindex="0" role="button" aria-label="${esc(T('Déposer des fichiers à convertir'))}"><span class="cv-drop-ico" aria-hidden="true">🔄</span><b>${esc(T('Dépose ici les fichiers à convertir'))}</b><small>${esc(T('Ils ne vont pas dans ta base, sauf si tu le demandes (« ＋ Ajouter à mes documents »). Rien n’est envoyé en ligne.'))}</small>
-            <span class="cv-drop-btns"><button type="button" class="button small" data-cv-pick>📂 ${esc(T('Choisir des fichiers…'))}</button>${window.LCNDA_EXT?.archiver && !readOnly() ? `<button type="button" class="button small secondary" data-cv-archive>🗜 ${esc(T('En faire une archive…'))}</button>` : '' /* 🗜 app-archives.js */}${readOnly() ? '' : `<button type="button" class="button small secondary" data-cv-media>🖼 ${esc(T('Dans mes documents…'))}</button>`}</span><input type="file" multiple hidden data-cv-input></div>
-            <details class="cv-table"><summary>${esc(T('Ce qu’on peut convertir'))}</summary><table><thead><tr><th></th><th>${esc(T('Lit'))}</th><th>${esc(T('Écrit'))}</th></tr></thead><tbody>${rows.map(([i, k, r, w]) => `<tr><th>${i} ${esc(T(k))}</th><td>${esc(r)}</td><td>${esc(w)}</td></tr>`).join('')}</tbody></table>
-            <p class="cv-note">* ${esc(T('MP4 : si l’ordinateur sait le faire, ou avec FFmpeg installé (jamais livré avec l’appli). M4A / AAC : pas d’encodeur libre, Opus ou MP3 à la place.'))}</p><p class="cv-note" data-cv-ffline></p></details></div>`;
+        return `<div class="cvr-tool"><div class="cvr-drop" data-cv-drop tabindex="0" role="button" aria-label="${esc(T('Déposer des fichiers à convertir'))}"><span class="cvr-drop-ico" aria-hidden="true">🔄</span><b>${esc(T('Dépose ici les fichiers à convertir'))}</b><small>${esc(T('Ils ne vont pas dans ta base, sauf si tu le demandes (« ＋ Ajouter à mes documents »). Rien n’est envoyé en ligne.'))}</small>
+            <span class="cvr-drop-btns"><button type="button" class="button small" data-cv-pick>📂 ${esc(T('Choisir des fichiers…'))}</button>${window.LCNDA_EXT?.archiver && !readOnly() ? `<button type="button" class="button small secondary" data-cv-archive>🗜 ${esc(T('En faire une archive…'))}</button>` : '' /* 🗜 app-archives.js */}${readOnly() ? '' : `<button type="button" class="button small secondary" data-cv-media>🖼 ${esc(T('Dans mes documents…'))}</button>`}</span><input type="file" multiple hidden data-cv-input></div>
+            <details class="cvr-table"><summary>${esc(T('Ce qu’on peut convertir'))}</summary><table><thead><tr><th></th><th>${esc(T('Lit'))}</th><th>${esc(T('Écrit'))}</th></tr></thead><tbody>${rows.map(([i, k, r, w]) => `<tr><th>${i} ${esc(T(k))}</th><td>${esc(r)}</td><td>${esc(w)}</td></tr>`).join('')}</tbody></table>
+            <p class="cvr-note">* ${esc(T('MP4 : si l’ordinateur sait le faire, ou avec FFmpeg installé (jamais livré avec l’appli). M4A / AAC : pas d’encodeur libre, Opus ou MP3 à la place.'))}</p><p class="cvr-note" data-cv-ffline></p></details></div>`;
     }
     function bindTool(root) {
         const input = root.querySelector('[data-cv-input]'), drop = root.querySelector('[data-cv-drop]');
@@ -746,7 +746,7 @@
     // assets/vendor/* : une ligne par dossier (sa licence est dans le dossier)
     const LIBS = [['lamejs', 'LGPL-3.0', 'MP3'], ['pdf.js', 'Apache-2.0', 'PDF'], ['pdf-lib', 'MIT', 'PDF'], ['Tesseract.js', 'Apache-2.0', 'OCR'], ['UTIF.js', 'MIT', 'TIFF'], ['pako', 'MIT', 'TIFF (Deflate)'], ['libheif-js (libheif, libde265)', 'LGPL-3.0', 'HEIC'],
         ['zip.js', 'BSD-3-Clause', 'ZIP'], ['7z-wasm (7-Zip)', 'LGPL-2.1 + unRAR', '7z'], ['libarchive.js (libarchive)', 'MIT, BSD-2-Clause', 'TAR, ISO…'], ['lz4js', 'ISC', 'LZ4'], ['zstd-wasm, fzstd', 'MIT', 'Zstandard'], ['jsQR', 'Apache-2.0', 'QR'], ['whisper.cpp (node-whisper-wasm)', 'MIT', ''], ['flag-icons', 'MIT', ''], ['Material Design Icons', 'Apache-2.0', ''], ['mp4-muxer', 'MIT', 'MP4 (⚡ export rapide du montage)'], ['webm-muxer', 'MIT', 'WebM (⚡ export rapide du montage)'], ['Three.js', 'MIT', '3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives)']];
-    ext.aboutLibsHtml = () => `<article class="maintenance-panel cv-libs"><h3>📚 ${esc(T('Bibliothèques libres livrées avec l’appli'))}</h3><p class="muted">${esc(T('Chacune garde sa licence, dans son dossier (assets/vendor/…/LICENSE). Les plus lourdes ne se chargent qu’au moment où elles servent.'))}</p><ul>${LIBS.map(([n, l, w]) => `<li><b>${esc(n)}</b> — ${esc(l)}${w ? ` · ${esc(w)}` : ''}</li>`).join('')}</ul><p class="muted small">${esc(T('FFmpeg n’est pas livré : s’il est installé sur l’ordinateur, l’appli s’en sert pour le MP4.'))}</p></article>`;
+    ext.aboutLibsHtml = () => `<article class="maintenance-panel cvr-libs"><h3>📚 ${esc(T('Bibliothèques libres livrées avec l’appli'))}</h3><p class="muted">${esc(T('Chacune garde sa licence, dans son dossier (assets/vendor/…/LICENSE). Les plus lourdes ne se chargent qu’au moment où elles servent.'))}</p><ul>${LIBS.map(([n, l, w]) => `<li><b>${esc(n)}</b> — ${esc(l)}${w ? ` · ${esc(w)}` : ''}</li>`).join('')}</ul><p class="muted small">${esc(T('FFmpeg n’est pas livré : s’il est installé sur l’ordinateur, l’appli s’en sert pour le MP4.'))}</p></article>`;
 
     // les branchements : le menu commun et 📤 (chargés avant ou après ce fichier)
     let tries = 0; const wire = () => { const a = wireMenus(), b = addSendTarget(); if ((!a || !b) && ++tries < 100) setTimeout(wire, 100); };

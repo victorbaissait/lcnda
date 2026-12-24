@@ -192,6 +192,7 @@ async function inBrowser() {
         await t('le rapport de recherche écrit le titre et la note de chaque preuve (avant : « Élément sans titre »)', async () => {
             const e = await post('save_evidence', {person_id: I.pierre, title: 'L’acte de mariage de Naves', subject: 'naissance', quality: 'original', confidence: 'high', note: 'Vu en salle de lecture.'}); assert.equal(e.status, 200, e.error);
             const html = (await get({action: 'export_research_report'})).text; assert.match(html, /<h3>L’acte de mariage de Naves<\/h3>/); assert.match(html, /Vu en salle de lecture\./); assert.doesNotMatch(html, /Élément sans titre/);
+            assert.match(html, /<span class="tag">Acte original<\/span>/, 'les mots de l’écran, pas les codes'); assert.doesNotMatch(html, />(original|unsourced|indirect)</); assert.doesNotMatch(html, /\b(to_explore|promising|paused)\b/);
         });
 
         await t('site familial : le baptême d’une fiche se lit, se corrige et s’ajoute (étiquette CHR dans l’app, BAPM dans certains fichiers)', async () => {

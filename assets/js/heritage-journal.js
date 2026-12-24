@@ -160,6 +160,7 @@
                 && (!f.commune || String(r.commune || '').trim() === f.commune));
             filtered = UI().sortItems(filtered, st.sort || 'recent', {name: r => r.title, date: r => r.date});
             bar.setCount(filtered.length === all.length ? A().plural(all.length, 'recherche') : `${A().plural(filtered.length, 'recherche')} sur ${all.length.toLocaleString('fr-FR')}`);
+            if (data.locked) { box.innerHTML = A().emptyState({icon: '🔒', text: 'Mode consultation : le journal des recherches n’est pas montré.'}); return; } // (le serveur ne l'envoie pas : ne pas dire « rien de cherché »)
             if (!all.length) { box.innerHTML = A().emptyState({icon: '🗓', text: 'Rien de cherché pour l’instant', hint: 'Note tes dépouillements, tes visites d’archives (« ✓ Fait le … »), tes pistes d’enquête et tes battues : tout s’affichera ici, du plus récent au plus ancien.', action: {label: '＋ Nouveau dépouillement', attrs: 'data-rj-new-digest'}}); return; }
             if (!filtered.length) { box.innerHTML = A().emptyState({icon: '🔍', text: 'Rien ne correspond', hint: 'Enlève un filtre, ou cherche autrement (une cote, une commune, un nom).'}); return; }
             const view = st.view === 'cards' ? 'cards' : 'list';
@@ -196,6 +197,7 @@
         const rows = d.rows || [];
         const h3 = el.closest('.card')?.querySelector('.card-head h3');
         if (h3 && rows.length && !h3.querySelector('small')) h3.insertAdjacentHTML('beforeend', ` <small>(${rows.length})</small>`);
+        if (d.locked) { el.innerHTML = A().empty('Mode consultation : le journal des recherches n’est pas montré.', {icon: '🔒'}); return; }
         if (!rows.length) { el.innerHTML = A().empty('Rien de cherché pour cette personne pour l’instant.', {icon: '🔍', action: {label: '＋ Nouveau dépouillement', attrs: `data-rj-new-digest data-rj-person-id="${pid}"`}}); return; }
         const me = p => (p.people || []).find(x => Number(x.id) === pid);
         el.innerHTML = UI().rowsHtml(rows.slice(0, 12).map(r => ({thumb: `<span class="ui-card-ico" aria-hidden="true">${KINDS[r.kind]?.[0] || '•'}</span>`, name: r.title, open: openAttr(r.open),

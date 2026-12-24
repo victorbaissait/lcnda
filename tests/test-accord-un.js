@@ -86,7 +86,10 @@ let ok = 0, ko = 0; const t = async (n, f) => { try { await f(); ok++; console.l
             ['Mari de <b>{nm}</b>', {nm: 'Élise'}, 'Mari d’<b>Élise</b>'], ['avant que {nm} arrive', {nm: 'Émile'}, 'avant qu’Émile arrive'], ['enfant de {nm}', {nm: 'Yves'}, 'enfant d’Yves'], ['enfant de {nm}', {nm: 'Yann'}, 'enfant de Yann'],
             ['enfant de {nm}', {nm: 'Hélène'}, 'enfant d’Hélène'], ['près de {p}', {p: 'Honfleur'}, 'près de Honfleur'], ['habitants de {p}', {p: 'Hyères'}, 'habitants d’Hyères'], ['Rue de {p}', {p: 'Le Havre'}, 'Rue de Le Havre'],
             ['de {n} ans', {n: 11}, 'de 11 ans'], ['de {x} enfants', {x: 'onze'}, 'de onze enfants'], ['l’histoire de {t}', {t: '« Anne »'}, 'l’histoire de « Anne »'], ['Copie de {nm}', {}, 'Copie de {nm}'],
-            ['fiches de {nm} et de {b}', {nm: 'Paul', b: 'Andrée'}, 'fiches de Paul et d’Andrée'], ['{n} photos de {nm}', {n: 1, nm: 'Ève'}, '1 photo d’Ève']];
+            ['fiches de {nm} et de {b}', {nm: 'Paul', b: 'Andrée'}, 'fiches de Paul et d’Andrée'], ['{n} photos de {nm}', {n: 1, nm: 'Ève'}, '1 photo d’Ève'],
+            // un nom de lieu : « au Mans », « des Andelys » ; jamais un nom de famille (« Le Goff »)
+            ['né à {place}', {place: 'Le Mans, Sarthe'}, 'né au Mans, Sarthe'], ['Mairie de {commune}', {commune: 'Les Andelys'}, 'Mairie des Andelys'], ['À {place}, en 1850', {place: '<b>Le Havre</b>'}, 'Au <b>Havre</b>, en 1850'], ['archives de {place}', {place: 'La Rochelle'}, 'archives de La Rochelle'],
+            ['né à {place}', {place: 'Lempdes'}, 'né à Lempdes'], ['né à {ville}', {ville: 'Les Sables-d’Olonne'}, 'né aux Sables-d’Olonne'], ['à {place}', {place: 'le même endroit'}, 'à le même endroit'], ['Fiche de {nm}', {nm: 'Le Goff'}, 'Fiche de Le Goff'], ['de {place}', {place: 'Uzerche'}, 'd’Uzerche']];
         for (const [s, v, w] of L) assert.equal(T(s, v), w);
         const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `define('APP_ROOT', getcwd()); require 'lib/i18n.php'; echo json_encode(array_map(fn($x) => i18n_t($x[0], (array)$x[1]), json_decode(getenv('CAS'), true)), JSON_UNESCAPED_UNICODE);`], {cwd: appRoot, env: {...process.env, CAS: JSON.stringify(L.map(x => [x[0], x[1]]))}, encoding: 'utf8'});
         assert.equal(r.status, 0, String(r.error || r.stderr || r.stdout).slice(0, 400)); assert.deepEqual(JSON.parse(r.stdout), L.map(x => x[2]));

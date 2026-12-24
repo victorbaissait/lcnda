@@ -78,18 +78,18 @@
                 after();
             }
             function draw() {
-                const hadFocus = !!host.querySelector('.jsg-board')?.contains(document.activeElement);
+                const hadFocus = !!host.querySelector('.jsigne-board')?.contains(document.activeElement);
                 const st = s(), done = over(), bad = new Set(E.conflicts(st)), wrong = check ? new Set(E.wrong(st)) : new Set();
                 const cell = Math.max(34, Math.min(58, Math.floor((avail(host) - 10) / (n + (n - 1) * 0.42))));
                 api.sub([i18n('Grille {n} × {n}', {n}), levelTxt(c.level)].join(' · '));
                 let html = '';
                 for (let R = 0; R < 2 * n - 1; R++) for (let K = 0; K < 2 * n - 1; K++) {
-                    if (R % 2 && K % 2) { html += '<i class="jsg-x" aria-hidden="true"></i>'; continue; }
-                    if (R % 2) { const k = st.vt[((R - 1) / 2) * n + K / 2]; html += `<i class="jsg-s jsg-sv" aria-hidden="true">${k === 1 ? '∧' : k === 2 ? '∨' : ''}</i>`; continue; }
-                    if (K % 2) { const k = st.h[(R / 2) * (n - 1) + (K - 1) / 2]; html += `<i class="jsg-s" aria-hidden="true">${k === 1 ? '&lt;' : k === 2 ? '&gt;' : ''}</i>`; continue; }
+                    if (R % 2 && K % 2) { html += '<i class="jsigne-x" aria-hidden="true"></i>'; continue; }
+                    if (R % 2) { const k = st.vt[((R - 1) / 2) * n + K / 2]; html += `<i class="jsigne-s jsigne-sv" aria-hidden="true">${k === 1 ? '∧' : k === 2 ? '∨' : ''}</i>`; continue; }
+                    if (K % 2) { const k = st.h[(R / 2) * (n - 1) + (K - 1) / 2]; html += `<i class="jsigne-s" aria-hidden="true">${k === 1 ? '&lt;' : k === 2 ? '&gt;' : ''}</i>`; continue; }
                     const r = R / 2, k = K / 2, i = r * n + k, v = st.v[i];
-                    const cls = ['jsg-c', st.given[i] ? 'is-given' : '', i === sel ? 'is-sel' : '', bad.has(i) && !st.given[i] ? 'is-bad' : '', wrong.has(i) ? 'is-wrong' : '', hint === i ? 'is-hint' : ''].filter(Boolean).join(' ');
-                    const inner = v ? String(v) : st.notes[i] ? `<span class="jkk-notes jsg-notes" style="--nc:${n <= 4 ? 2 : 3}">${Array.from({length: n}, (_, d) => `<i>${st.notes[i] & (1 << (d + 1)) ? d + 1 : ''}</i>`).join('')}</span>` : '';
+                    const cls = ['jsigne-c', st.given[i] ? 'is-given' : '', i === sel ? 'is-sel' : '', bad.has(i) && !st.given[i] ? 'is-bad' : '', wrong.has(i) ? 'is-wrong' : '', hint === i ? 'is-hint' : ''].filter(Boolean).join(' ');
+                    const inner = v ? String(v) : st.notes[i] ? `<span class="jkk-notes jsigne-notes" style="--nc:${n <= 4 ? 2 : 3}">${Array.from({length: n}, (_, d) => `<i>${st.notes[i] & (1 << (d + 1)) ? d + 1 : ''}</i>`).join('')}</span>` : '';
                     // les signes autour de la case, lus à voix haute
                     const around = [];
                     if (k < n - 1 && st.h[r * (n - 1) + k]) around.push(i18n(st.h[r * (n - 1) + k] === 1 ? 'plus petite que sa voisine de droite' : 'plus grande que sa voisine de droite'));
@@ -102,7 +102,7 @@
                 host.innerHTML = `${sh.bar([player(c, !done)])}
                   <div class="goose-game-layout jct jsg"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
                     <div class="jct-tools ${sh.paused ? 'jp-hide' : ''}"><button type="button" class="button small secondary" data-jct-check ${done ? 'disabled' : ''}>✓ ${esc(i18n('Vérifier'))}</button></div>
-                    <div class="jct-scroll ${sh.paused ? 'jp-hide' : ''}"><div class="jsg-board ${done ? 'is-won' : ''}" style="--n:${n};--cell:${cell}px;--sg:${Math.round(cell * 0.42)}px;grid-template-columns:${cols};grid-template-rows:${cols}" role="grid" aria-label="${esc(i18n('La grille'))}">${html}</div></div>
+                    <div class="jct-scroll ${sh.paused ? 'jp-hide' : ''}"><div class="jsigne-board ${done ? 'is-won' : ''}" style="--n:${n};--cell:${cell}px;--sg:${Math.round(cell * 0.42)}px;grid-template-columns:${cols};grid-template-rows:${cols}" role="grid" aria-label="${esc(i18n('La grille'))}">${html}</div></div>
                     <div class="jsd-pad ${sh.paused ? 'jp-hide' : ''}" role="group" aria-label="${esc(i18n('Les chiffres'))}">${Array.from({length: n}, (_, d) => `<button type="button" class="button small secondary" data-jsg-d="${d + 1}" ${done ? 'disabled' : ''}>${d + 1}</button>`).join('')}
                       <button type="button" class="button small secondary" data-jsg-d="0" aria-label="${esc(i18n('Effacer'))}" ${done ? 'disabled' : ''}>⌫</button>
                       <button type="button" class="button small ${g.notesMode ? '' : 'secondary'}" data-jsg-notes aria-pressed="${!!g.notesMode}" ${done ? 'disabled' : ''}>✏️ ${esc(i18n('Notes'))}</button></div></div>
@@ -113,9 +113,9 @@
                       ${undone(g, esc)}${Pl.records.html('signes', recKey, `${n} × ${n}`)}
                       <p class="muted jf-small">${esc(i18n('Clavier : flèches, chiffres, ⌫ pour effacer, N pour les notes. ⌘Z annule, H un conseil, Échap pause.'))}</p></aside></div>`;
                 sh.bind();
-                const sig = {signal: api.signal}, board = host.querySelector('.jsg-board');
+                const sig = {signal: api.signal}, board = host.querySelector('.jsigne-board');
                 Pl.gridNav(board, api.signal, {onEnter: b => { sel = Number(b.dataset.i); draw(); }});
-                board.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || sh.paused) return; sel = Number(b.dataset.i); hint = -1; draw(); board.ownerDocument.querySelector(`.jsg-board [data-i="${sel}"]`)?.focus({preventScroll: true}); }, sig);
+                board.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || sh.paused) return; sel = Number(b.dataset.i); hint = -1; draw(); board.ownerDocument.querySelector(`.jsigne-board [data-i="${sel}"]`)?.focus({preventScroll: true}); }, sig);
                 board.addEventListener('focusin', e => { const b = e.target.closest('[data-i]'); if (!b || Number(b.dataset.i) === sel) return; sel = Number(b.dataset.i); board.querySelectorAll('.is-sel').forEach(x => x.classList.remove('is-sel')); b.classList.add('is-sel'); }, sig);
                 host.querySelectorAll('[data-jsg-d]').forEach(b => b.addEventListener('click', () => put(Number(b.dataset.jsgD)), sig));
                 host.querySelector('[data-jsg-notes]')?.addEventListener('click', () => { g.notesMode = !g.notesMode; api.save(); draw(); }, sig);

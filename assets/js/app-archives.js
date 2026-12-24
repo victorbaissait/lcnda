@@ -98,41 +98,41 @@
             layout: P.layout || 'kind', naming: P.naming || 'title', dates: P.dates !== false, gps: P.gps !== false, test: !!P.test, lighten: !!P.lighten, encNames: !!P.encNames,
             on: Object.fromEntries(KINDS.map(([k]) => [k, counts[k] > 0])), fiche: sc.kind === 'person' && P.fiche !== false, gedcom: sc.kind === 'person' && !!P.gedcom, summary: P.summary !== false};
         const title = data.title || sc.title || T('Archive');
-        const chip = (attr, val, on, label, line, extra = '') => `<button type="button" class="ar-chip${on ? ' is-on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}" title="${esc(T(line || ''))}"${extra}>${label}</button>`;
+        const chip = (attr, val, on, label, line, extra = '') => `<button type="button" class="arv-chip${on ? ' is-on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}" title="${esc(T(line || ''))}"${extra}>${label}</button>`;
         const fmtChip = f => chip('data-ar-fmt', f.id, st.format === f.id, `<b>${esc(f.label)}</b>`, f.line);
-        const body = `<div class="ar-dlg">
-            <section class="ar-sec"><h3>${esc(T('Ce qu’on met dedans'))}</h3><div class="ar-chips" data-ar-kinds>${KINDS.filter(([k]) => counts[k]).map(([k, ic, lab]) => `<label class="ar-chip ar-chk${st.on[k] ? ' is-on' : ''}"><input type="checkbox" data-ar-kind="${k}"${st.on[k] ? ' checked' : ''}> ${ic} ${esc(T(lab))} (${nf(counts[k])})</label>`).join('')}
-                ${sc.kind === 'person' ? `<label class="ar-chip ar-chk${st.fiche ? ' is-on' : ''}" title="${esc(T(OPT_LINES.fiche))}"><input type="checkbox" data-ar-opt="fiche"${st.fiche ? ' checked' : ''}> 📝 ${esc(T('La fiche (page web, s’imprime en PDF)'))}</label><label class="ar-chip ar-chk${st.gedcom ? ' is-on' : ''}" title="${esc(T(OPT_LINES.gedcom))}"><input type="checkbox" data-ar-opt="gedcom"${st.gedcom ? ' checked' : ''}> 🌳 ${esc(T('Un GEDCOM de la personne'))}</label>` : ''}
-                <label class="ar-chip ar-chk${st.summary ? ' is-on' : ''}" title="${esc(T(OPT_LINES.summary))}"><input type="checkbox" data-ar-opt="summary"${st.summary ? ' checked' : ''}> 📋 ${esc(T('Un sommaire (qui, quoi, quand)'))}</label></div>
-                ${!items.length && !texts.length ? `<p class="ar-note">${esc(T('Rien à mettre dans l’archive ici (aucun fichier).'))}</p>` : ''}</section>
-            ${local ? '' : `<section class="ar-sec"><h3>${esc(T('C’est pour'))}</h3><div class="segmented ar-seg" role="group">${['share', 'me'].map(p => `<button type="button" data-ar-purpose="${p}"${st.purpose === p ? ' class="is-active"' : ''} aria-pressed="${st.purpose === p}">${p === 'share' ? '📤 ' + esc(T('Partager')) : '👤 ' + esc(T('Moi (tout garder)'))}</button>`).join('')}</div><p class="ar-line" data-ar-purpose-line></p><div data-ar-left></div></section>`}
-            <section class="ar-sec"><h3>${esc(T('Format'))}</h3><div class="ar-chips" data-ar-fmts>${R.FORMATS.filter(f => f.simple).map(fmtChip).join('')}</div><p class="ar-line" data-ar-fmt-line></p></section>
-            <section class="ar-sec ar-grid">
-                <label class="ar-f"><span>🔑 ${esc(T('Mot de passe'))}</span><span class="ar-pw"><input type="password" data-ar-pw autocomplete="new-password" spellcheck="false" aria-describedby="ar-pw-line"><button type="button" class="icon-button" data-ar-pwshow aria-label="${esc(T('Montrer le mot de passe'))}" title="${esc(T('Montrer le mot de passe'))}">👁</button></span></label>
-                <p class="ar-line" id="ar-pw-line" data-ar-pw-line></p>
-                <label class="ar-f"><span>✂️ ${esc(T('Découper en parties'))}</span><select data-ar-split>${R.SPLITS.map(s => `<option value="${s.id}"${st.split === s.id ? ' selected' : ''}>${esc(T(s.label))}</option>`).join('')}</select></label>
-                <label class="ar-f" data-ar-custom-wrap hidden><span>${esc(T('Taille d’une partie (Mo)'))}</span><input type="number" min="1" max="100000" step="1" data-ar-custom value="${esc(st.custom)}"></label>
-                <p class="ar-line" data-ar-split-line></p>
+        const body = `<div class="arv-dlg">
+            <section class="arv-sec"><h3>${esc(T('Ce qu’on met dedans'))}</h3><div class="arv-chips" data-ar-kinds>${KINDS.filter(([k]) => counts[k]).map(([k, ic, lab]) => `<label class="arv-chip arv-chk${st.on[k] ? ' is-on' : ''}"><input type="checkbox" data-ar-kind="${k}"${st.on[k] ? ' checked' : ''}> ${ic} ${esc(T(lab))} (${nf(counts[k])})</label>`).join('')}
+                ${sc.kind === 'person' ? `<label class="arv-chip arv-chk${st.fiche ? ' is-on' : ''}" title="${esc(T(OPT_LINES.fiche))}"><input type="checkbox" data-ar-opt="fiche"${st.fiche ? ' checked' : ''}> 📝 ${esc(T('La fiche (page web, s’imprime en PDF)'))}</label><label class="arv-chip arv-chk${st.gedcom ? ' is-on' : ''}" title="${esc(T(OPT_LINES.gedcom))}"><input type="checkbox" data-ar-opt="gedcom"${st.gedcom ? ' checked' : ''}> 🌳 ${esc(T('Un GEDCOM de la personne'))}</label>` : ''}
+                <label class="arv-chip arv-chk${st.summary ? ' is-on' : ''}" title="${esc(T(OPT_LINES.summary))}"><input type="checkbox" data-ar-opt="summary"${st.summary ? ' checked' : ''}> 📋 ${esc(T('Un sommaire (qui, quoi, quand)'))}</label></div>
+                ${!items.length && !texts.length ? `<p class="arv-note">${esc(T('Rien à mettre dans l’archive ici (aucun fichier).'))}</p>` : ''}</section>
+            ${local ? '' : `<section class="arv-sec"><h3>${esc(T('C’est pour'))}</h3><div class="segmented arv-seg" role="group">${['share', 'me'].map(p => `<button type="button" data-ar-purpose="${p}"${st.purpose === p ? ' class="is-active"' : ''} aria-pressed="${st.purpose === p}">${p === 'share' ? '📤 ' + esc(T('Partager')) : '👤 ' + esc(T('Moi (tout garder)'))}</button>`).join('')}</div><p class="arv-line" data-ar-purpose-line></p><div data-ar-left></div></section>`}
+            <section class="arv-sec"><h3>${esc(T('Format'))}</h3><div class="arv-chips" data-ar-fmts>${R.FORMATS.filter(f => f.simple).map(fmtChip).join('')}</div><p class="arv-line" data-ar-fmt-line></p></section>
+            <section class="arv-sec arv-grid">
+                <label class="arv-f"><span>🔑 ${esc(T('Mot de passe'))}</span><span class="arv-pw"><input type="password" data-ar-pw autocomplete="new-password" spellcheck="false" aria-describedby="ar-pw-line"><button type="button" class="icon-button" data-ar-pwshow aria-label="${esc(T('Montrer le mot de passe'))}" title="${esc(T('Montrer le mot de passe'))}">👁</button></span></label>
+                <p class="arv-line" id="ar-pw-line" data-ar-pw-line></p>
+                <label class="arv-f"><span>✂️ ${esc(T('Découper en parties'))}</span><select data-ar-split>${R.SPLITS.map(s => `<option value="${s.id}"${st.split === s.id ? ' selected' : ''}>${esc(T(s.label))}</option>`).join('')}</select></label>
+                <label class="arv-f" data-ar-custom-wrap hidden><span>${esc(T('Taille d’une partie (Mo)'))}</span><input type="number" min="1" max="100000" step="1" data-ar-custom value="${esc(st.custom)}"></label>
+                <p class="arv-line" data-ar-split-line></p>
             </section>
-            <div class="ar-ba" data-ar-ba aria-live="polite"></div>
-            <p class="ar-note" data-ar-packed hidden>${esc(T('Les photos et vidéos sont déjà compressées : l’archive les réunit surtout en un seul fichier. Pour gagner vraiment de la place, coche « Alléger les photos » dans les réglages avancés.'))}</p>
-            <details class="ar-adv"><summary>⚙️ ${esc(T('Réglages avancés'))}</summary><div class="ar-adv-body">
-                <div class="ar-f2"><span>${esc(T('Niveau'))}</span><div class="ar-chips" data-ar-levels>${R.LEVELS.map(l => chip('data-ar-level', l.id, st.level === l.id, esc(T(l.label)), l.line)).join('')}</div></div><p class="ar-line" data-ar-level-line></p>
-                <div class="ar-f2"><span>${esc(T('Tous les formats'))}</span><div class="ar-chips ar-allfmts" data-ar-fmts2>${R.FORMATS.filter(f => f.create && !f.simple).map(fmtChip).join('')}</div></div>
-                <div class="ar-f2"><span>${esc(T('Alléger avant'))}</span><label class="ar-cb"><input type="checkbox" data-ar-opt="lighten"${st.lighten ? ' checked' : ''}> ${esc(T('Alléger les photos'))}<small>${esc(T(OPT_LINES.lighten))}</small></label></div>
-                <div class="ar-f2"><span>${esc(T('Rangement'))}</span><div class="ar-chips">${[['kind', 'Un dossier par sorte (Photos, Vidéos…)'], ['person', 'Un dossier par personne'], ['year', 'Par année'], ['flat', 'Tout à plat']].map(([k, l]) => chip('data-ar-layout', k, st.layout === k, esc(T(l)), OPT_LINES.layout[k])).join('')}</div></div><p class="ar-line" data-ar-layout-line></p>
-                <div class="ar-f2"><span>${esc(T('Noms des fichiers'))}</span><div class="ar-chips">${[['title', 'Titre dans l’appli'], ['orig', 'Nom du fichier'], ['date', 'Année + titre']].map(([k, l]) => chip('data-ar-naming', k, st.naming === k, esc(T(l)), OPT_LINES.naming[k])).join('')}</div></div><p class="ar-line" data-ar-naming-line></p>
-                <div class="ar-f2"><span>${esc(T('Chiffrer aussi les noms'))}</span><label class="ar-cb"><input type="checkbox" data-ar-opt="encNames"${st.encNames ? ' checked' : ''}> ${esc(T('On ne voit pas la liste des fichiers sans le mot de passe (7z)'))}<small>${esc(T(OPT_LINES.encNames))}</small></label></div>
-                <div class="ar-f2"><span>${esc(T('Dates'))}</span><label class="ar-cb"><input type="checkbox" data-ar-opt="dates"${st.dates ? ' checked' : ''}> ${esc(T('Garder les dates des fichiers'))}<small>${esc(T(OPT_LINES.dates))}</small></label></div>
-                <div class="ar-f2"><span>${esc(T('Infos cachées'))}</span><label class="ar-cb"><input type="checkbox" data-ar-opt="gps"${st.gps ? ' checked' : ''}> ${esc(T('Retirer le GPS et l’auteur des photos'))}<small>${esc(T(OPT_LINES.gps))}</small></label></div>
-                <div class="ar-f2"><span>${esc(T('Vérifier'))}</span><label class="ar-cb"><input type="checkbox" data-ar-opt="test"${st.test ? ' checked' : ''}> ${esc(T('Tester l’archive après l’avoir faite'))}<small>${esc(T(OPT_LINES.test))}</small></label></div>
+            <div class="arv-ba" data-ar-ba aria-live="polite"></div>
+            <p class="arv-note" data-ar-packed hidden>${esc(T('Les photos et vidéos sont déjà compressées : l’archive les réunit surtout en un seul fichier. Pour gagner vraiment de la place, coche « Alléger les photos » dans les réglages avancés.'))}</p>
+            <details class="arv-adv"><summary>⚙️ ${esc(T('Réglages avancés'))}</summary><div class="arv-adv-body">
+                <div class="arv-f2"><span>${esc(T('Niveau'))}</span><div class="arv-chips" data-ar-levels>${R.LEVELS.map(l => chip('data-ar-level', l.id, st.level === l.id, esc(T(l.label)), l.line)).join('')}</div></div><p class="arv-line" data-ar-level-line></p>
+                <div class="arv-f2"><span>${esc(T('Tous les formats'))}</span><div class="arv-chips arv-allfmts" data-ar-fmts2>${R.FORMATS.filter(f => f.create && !f.simple).map(fmtChip).join('')}</div></div>
+                <div class="arv-f2"><span>${esc(T('Alléger avant'))}</span><label class="arv-cb"><input type="checkbox" data-ar-opt="lighten"${st.lighten ? ' checked' : ''}> ${esc(T('Alléger les photos'))}<small>${esc(T(OPT_LINES.lighten))}</small></label></div>
+                <div class="arv-f2"><span>${esc(T('Rangement'))}</span><div class="arv-chips">${[['kind', 'Un dossier par sorte (Photos, Vidéos…)'], ['person', 'Un dossier par personne'], ['year', 'Par année'], ['flat', 'Tout à plat']].map(([k, l]) => chip('data-ar-layout', k, st.layout === k, esc(T(l)), OPT_LINES.layout[k])).join('')}</div></div><p class="arv-line" data-ar-layout-line></p>
+                <div class="arv-f2"><span>${esc(T('Noms des fichiers'))}</span><div class="arv-chips">${[['title', 'Titre dans l’appli'], ['orig', 'Nom du fichier'], ['date', 'Année + titre']].map(([k, l]) => chip('data-ar-naming', k, st.naming === k, esc(T(l)), OPT_LINES.naming[k])).join('')}</div></div><p class="arv-line" data-ar-naming-line></p>
+                <div class="arv-f2"><span>${esc(T('Chiffrer aussi les noms'))}</span><label class="arv-cb"><input type="checkbox" data-ar-opt="encNames"${st.encNames ? ' checked' : ''}> ${esc(T('On ne voit pas la liste des fichiers sans le mot de passe (7z)'))}<small>${esc(T(OPT_LINES.encNames))}</small></label></div>
+                <div class="arv-f2"><span>${esc(T('Dates'))}</span><label class="arv-cb"><input type="checkbox" data-ar-opt="dates"${st.dates ? ' checked' : ''}> ${esc(T('Garder les dates des fichiers'))}<small>${esc(T(OPT_LINES.dates))}</small></label></div>
+                <div class="arv-f2"><span>${esc(T('Infos cachées'))}</span><label class="arv-cb"><input type="checkbox" data-ar-opt="gps"${st.gps ? ' checked' : ''}> ${esc(T('Retirer le GPS et l’auteur des photos'))}<small>${esc(T(OPT_LINES.gps))}</small></label></div>
+                <div class="arv-f2"><span>${esc(T('Vérifier'))}</span><label class="arv-cb"><input type="checkbox" data-ar-opt="test"${st.test ? ' checked' : ''}> ${esc(T('Tester l’archive après l’avoir faite'))}<small>${esc(T(OPT_LINES.test))}</small></label></div>
             </div></details>
-            <div class="ar-run" data-ar-run hidden><progress max="1" value="0" data-ar-bar></progress><div class="ar-run-row"><span data-ar-now aria-live="polite"></span><span class="spacer"></span><button type="button" class="button small secondary" data-ar-pause>⏸ ${esc(T('Pause'))}</button><button type="button" class="button small secondary danger" data-ar-stop>■ ${esc(T('Arrêter'))}</button></div></div>
-            <div class="ar-done" data-ar-done hidden></div>
+            <div class="arv-run" data-ar-run hidden><progress max="1" value="0" data-ar-bar></progress><div class="arv-run-row"><span data-ar-now aria-live="polite"></span><span class="spacer"></span><button type="button" class="button small secondary" data-ar-pause>⏸ ${esc(T('Pause'))}</button><button type="button" class="button small secondary danger" data-ar-stop>■ ${esc(T('Arrêter'))}</button></div></div>
+            <div class="arv-done" data-ar-done hidden></div>
         </div>`;
         const dlg = ext.openDialog({eyebrow: T('ARCHIVE'), title: `🗜 ${T('Compresser « {t} »', {t: title})}`, wide: true, submitLabel: `🗜 ${T('Compresser')}`, body, onSubmit: async form => { await run(form.closest('dialog')); return false; }});
         if (!dlg) return;
-        dlg.classList.add('ar-modal');
+        dlg.classList.add('arv-modal');
         const $ = s => dlg.querySelector(s), $$ = s => [...dlg.querySelectorAll(s)];
         const fmt = () => R.FMT[st.format];
         const picked = () => items.filter(it => st.on[it.kind] && !it.masked);
@@ -150,7 +150,7 @@
             $$('[data-ar-layout]').forEach(b => { const on = b.dataset.arLayout === st.layout; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
             $$('[data-ar-naming]').forEach(b => { const on = b.dataset.arNaming === st.naming; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
             $$('[data-ar-purpose]').forEach(b => window.LCNDA_UI?.segMark?.(b, b.dataset.arPurpose === st.purpose));
-            $$('label.ar-chk input').forEach(i => i.closest('label').classList.toggle('is-on', i.checked));
+            $$('label.arv-chk input').forEach(i => i.closest('label').classList.toggle('is-on', i.checked));
             const f = fmt();
             $('[data-ar-fmt-line]').textContent = `${f.label} — ${T(f.line)}${f.single ? ' · ' + T('un seul fichier') : ''}`;
             $('[data-ar-level-line]').textContent = (f.level || f.id === 'zip' ? '' : T('Ce format n’a pas de niveau : il compresse toujours de la même façon.') + ' ') + T(R.LEVELS.find(l => l.id === st.level)?.line || '');
@@ -163,7 +163,7 @@
             if (!local) {
                 $('[data-ar-purpose-line]').textContent = T(st.purpose === 'share' ? OPT_LINES.purposeShare : OPT_LINES.purposeMe);
                 const l = left(), box = $('[data-ar-left]');
-                box.innerHTML = l.length ? `<p class="ar-note">${esc(share() ? T('📤 Partager : {n} restent de côté (🔒 confidentiels, ou qui touchent une personne vivante).', {n: plural(l.length, T('élément'), T('éléments'))}) : T('{n} : image masquée, son fichier ne sort pas.', {n: plural(l.length, T('élément'), T('éléments'))}))} <button type="button" class="link-button" data-ar-showleft aria-expanded="false">${esc(T('Voir lesquels'))}</button></p><ul class="ar-leftlist" data-ar-leftlist hidden>${l.map(x => `<li>${esc(x.title)} <small>— ${esc(T(x.why || 'image masquée'))}</small></li>`).join('')}</ul>` : '';
+                box.innerHTML = l.length ? `<p class="arv-note">${esc(share() ? T('📤 Partager : {n} restent de côté (🔒 confidentiels, ou qui touchent une personne vivante).', {n: plural(l.length, T('élément'), T('éléments'))}) : T('{n} : image masquée, son fichier ne sort pas.', {n: plural(l.length, T('élément'), T('éléments'))}))} <button type="button" class="link-button" data-ar-showleft aria-expanded="false">${esc(T('Voir lesquels'))}</button></p><ul class="arv-leftlist" data-ar-leftlist hidden>${l.map(x => `<li>${esc(x.title)} <small>— ${esc(T(x.why || 'image masquée'))}</small></li>`).join('')}</ul>` : '';
                 box.querySelector('[data-ar-showleft]')?.addEventListener('click', e => { const ul = box.querySelector('[data-ar-leftlist]'); ul.hidden = !ul.hidden; e.currentTarget.setAttribute('aria-expanded', String(!ul.hidden)); });
             }
             const k = kept(), est = R.estimate(k, st.format, st.level), extraN = keptTexts().length + (st.fiche ? 1 : 0) + (st.gedcom ? 1 : 0) + (st.summary ? 1 : 0);
@@ -248,11 +248,11 @@
             const box = $('[data-ar-done]'); box.hidden = false;
             const parts = made.parts;
             box.innerHTML = `<p><b>✓ ${esc(T('Archive prête : {n} ({s})', {n: made.name, s: R.sizeText(made.size)}))}</b>${check ? ` · ${check.ok ? esc(T('✓ vérifiée : {n} fichiers identiques', {n: nf(check.checked)})) : esc(T('⚠️ {n} fichier(s) différent(s) à la vérification', {n: nf(check.bad.length)}))}` : ''}</p>
-                <div class="ar-row">${parts.length > 1 ? `<button type="button" class="button" data-ar-dlall>⤓ ${esc(T('Télécharger les {n} parties', {n: nf(parts.length)}))}</button>` : `<button type="button" class="button" data-ar-dl="0">⤓ ${esc(T('Télécharger'))}</button>`}
+                <div class="arv-row">${parts.length > 1 ? `<button type="button" class="button" data-ar-dlall>⤓ ${esc(T('Télécharger les {n} parties', {n: nf(parts.length)}))}</button>` : `<button type="button" class="button" data-ar-dl="0">⤓ ${esc(T('Télécharger'))}</button>`}
                 ${local ? '' : `<button type="button" class="button secondary" data-ar-keep title="${esc(T('L’archive entière rangée dans Documents (↶ Annuler)'))}">📂 ${esc(T('Garder dans mes documents'))}</button>`}
                 ${pw ? `<button type="button" class="button secondary" data-ar-card>🖨 ${esc(T('Petite carte « mot de passe »'))}</button>` : ''}</div>
-                ${parts.length > 1 ? `<ul class="ar-parts">${parts.map((p, i) => `<li><button type="button" class="link-button" data-ar-dl="${i}">⤓ ${esc(p.name)}</button> <small>${esc(R.sizeText(p.blob.size))}</small></li>`).join('')}</ul>` : ''}
-                ${pw ? `<p class="ar-note">${esc(T('Le mot de passe n’est enregistré nulle part : note-le (ou imprime la petite carte). Sans lui, l’archive ne s’ouvre plus.'))}</p>` : ''}`;
+                ${parts.length > 1 ? `<ul class="arv-parts">${parts.map((p, i) => `<li><button type="button" class="link-button" data-ar-dl="${i}">⤓ ${esc(p.name)}</button> <small>${esc(R.sizeText(p.blob.size))}</small></li>`).join('')}</ul>` : ''}
+                ${pw ? `<p class="arv-note">${esc(T('Le mot de passe n’est enregistré nulle part : note-le (ou imprime la petite carte). Sans lui, l’archive ne s’ouvre plus.'))}</p>` : ''}`;
             box.querySelectorAll('[data-ar-dl]').forEach(b => b.addEventListener('click', () => { const p = parts[Number(b.dataset.arDl)]; download(p.blob, p.name); }));
             box.querySelector('[data-ar-dlall]')?.addEventListener('click', async () => { for (const p of parts) { download(p.blob, p.name); await new Promise(r => setTimeout(r, 400)); } });
             box.querySelector('[data-ar-card]')?.addEventListener('click', () => UI().printDocument?.(R.passwordCardHtml({name: made.name, password: pw})));
@@ -322,22 +322,22 @@
     }
     function askPassword(files, name, wrong) {
         ext.openDialog({eyebrow: T('ARCHIVE'), title: `🔑 ${T('Mot de passe de « {n} »', {n: name})}`, submitLabel: T('Ouvrir'),
-            body: `<div class="ar-dlg">${wrong ? `<p class="ar-note">${esc(T('Mot de passe incorrect.'))}</p>` : ''}<label class="ar-f"><span>🔑 ${esc(T('Mot de passe'))}</span><input type="password" name="pw" autocomplete="off" required data-ar-askpw></label><p class="ar-line">${esc(T('Il n’est pas enregistré : il sert seulement à ouvrir cette archive.'))}</p></div>`,
+            body: `<div class="arv-dlg">${wrong ? `<p class="arv-note">${esc(T('Mot de passe incorrect.'))}</p>` : ''}<label class="arv-f"><span>🔑 ${esc(T('Mot de passe'))}</span><input type="password" name="pw" autocomplete="off" required data-ar-askpw></label><p class="arv-line">${esc(T('Il n’est pas enregistré : il sert seulement à ouvrir cette archive.'))}</p></div>`,
             onOpen: d => setTimeout(() => d.querySelector('[data-ar-askpw]')?.focus(), 30),
             onSubmit: form => { const pw = form.querySelector('[data-ar-askpw]').value; setTimeout(() => open(files, {password: pw}), 0); }});
     }
     function showArchive(r, name, password) {
         const icon = p => (/\.(jpe?g|png|gif|webp|avif)$/i.test(p) ? '🖼' : /\.(mp4|mov|webm)$/i.test(p) ? '🎬' : /\.(mp3|wav|ogg|flac|m4a)$/i.test(p) ? '🎧' : /\.pdf$/i.test(p) ? '📄' : '📎');
         const R = AR(), total = r.entries.reduce((a, e) => a + (e.size || 0), 0);
-        const body = `<div class="ar-dlg"><p class="ar-line">${esc(T('{f} · {n} · {s} une fois ouverte', {f: (R.FMT[r.format]?.label || r.format || '').toUpperCase(), n: plural(r.entries.length, T('fichier'), T('fichiers')), s: R.sizeText(total)}))}${r.encrypted ? ' · 🔑' : ''}</p>
-            ${r.refused?.length ? `<p class="ar-note">${esc(T('{n} refusé(s) : chemin piégé (« ../ » ou chemin absolu), jamais ouvert.', {n: nf(r.refused.length)}))}</p>` : ''}
-            <div class="ar-row"><label class="ar-cb"><input type="checkbox" data-ar-all checked> ${esc(T('Tout cocher'))}</label></div>
-            <ul class="ar-list" data-ar-list>${r.entries.map((e, i) => `<li><label><input type="checkbox" data-ar-e="${i}" checked> <span aria-hidden="true">${icon(e.path)}</span> <span class="ar-p">${esc(e.path)}</span> <small>${esc(R.sizeText(e.size))}</small></label><button type="button" class="icon-button small" data-ar-prev="${i}" aria-label="${esc(T('Aperçu'))}" title="${esc(T('Aperçu'))}">👁</button></li>`).join('')}</ul>
-            <div class="ar-prev" data-ar-preview hidden></div>
-            <div class="ar-row"><button type="button" class="button" data-ar-import>⤒ ${esc(T('Importer les fichiers cochés'))}</button><button type="button" class="button secondary" data-ar-extract>⤓ ${esc(T('Extraire sur l’ordinateur'))}</button></div>
-            <p class="ar-line">${esc(T('⤒ Importer : photos, documents, sons et vidéos vont dans Documents (↶ Annuler) ; les autres fichiers restent de côté. ⤓ Extraire : un fichier tel quel, ou un ZIP des fichiers cochés.'))}</p></div>`;
+        const body = `<div class="arv-dlg"><p class="arv-line">${esc(T('{f} · {n} · {s} une fois ouverte', {f: (R.FMT[r.format]?.label || r.format || '').toUpperCase(), n: plural(r.entries.length, T('fichier'), T('fichiers')), s: R.sizeText(total)}))}${r.encrypted ? ' · 🔑' : ''}</p>
+            ${r.refused?.length ? `<p class="arv-note">${esc(T('{n} refusé(s) : chemin piégé (« ../ » ou chemin absolu), jamais ouvert.', {n: nf(r.refused.length)}))}</p>` : ''}
+            <div class="arv-row"><label class="arv-cb"><input type="checkbox" data-ar-all checked> ${esc(T('Tout cocher'))}</label></div>
+            <ul class="arv-list" data-ar-list>${r.entries.map((e, i) => `<li><label><input type="checkbox" data-ar-e="${i}" checked> <span aria-hidden="true">${icon(e.path)}</span> <span class="arv-p">${esc(e.path)}</span> <small>${esc(R.sizeText(e.size))}</small></label><button type="button" class="icon-button small" data-ar-prev="${i}" aria-label="${esc(T('Aperçu'))}" title="${esc(T('Aperçu'))}">👁</button></li>`).join('')}</ul>
+            <div class="arv-prev" data-ar-preview hidden></div>
+            <div class="arv-row"><button type="button" class="button" data-ar-import>⤒ ${esc(T('Importer les fichiers cochés'))}</button><button type="button" class="button secondary" data-ar-extract>⤓ ${esc(T('Extraire sur l’ordinateur'))}</button></div>
+            <p class="arv-line">${esc(T('⤒ Importer : photos, documents, sons et vidéos vont dans Documents (↶ Annuler) ; les autres fichiers restent de côté. ⤓ Extraire : un fichier tel quel, ou un ZIP des fichiers cochés.'))}</p></div>`;
         const dlg = ext.openDialog({eyebrow: T('ARCHIVE'), title: `📂 ${name}`, wide: true, submitLabel: T('Fermer'), body, onSubmit: () => true});
-        if (!dlg) return; dlg.classList.add('ar-modal');
+        if (!dlg) return; dlg.classList.add('arv-modal');
         const $ = s => dlg.querySelector(s), $$ = s => [...dlg.querySelectorAll(s)];
         const chosen = () => $$('[data-ar-e]').filter(c => c.checked).map(c => r.entries[Number(c.dataset.arE)]);
         $('[data-ar-all]').addEventListener('change', e => $$('[data-ar-e]').forEach(c => { c.checked = e.target.checked; }));
@@ -352,7 +352,7 @@
                 if (/^image\//.test(type)) { const u = URL.createObjectURL(new Blob([data], {type})); urls.push(u); box.innerHTML = `<img alt="${esc(e.path)}" src="${u}">`; }
                 else if (type === 'text/plain') box.innerHTML = `<pre>${esc(new TextDecoder().decode(data.subarray(0, 20000)))}</pre>`;
                 else if (/^(audio|video)\//.test(type)) { const u = URL.createObjectURL(new Blob([data], {type})); urls.push(u); box.innerHTML = `<${type.split('/')[0]} controls src="${u}"></${type.split('/')[0]}>`; }
-                else box.innerHTML = `<p class="ar-line">${esc(T('Pas d’aperçu pour ce fichier ({s}).', {s: R.sizeText(data.length)}))}</p>`;
+                else box.innerHTML = `<p class="arv-line">${esc(T('Pas d’aperçu pour ce fichier ({s}).', {s: R.sizeText(data.length)}))}</p>`;
             } catch (err) { toast(err.message, 'error'); }
         }));
         $('[data-ar-extract]').addEventListener('click', async e => {

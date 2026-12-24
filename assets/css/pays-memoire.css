@@ -30,7 +30,7 @@
 .pm-bars i{display:block;height:.6rem;border-radius:3px;background:currentColor;opacity:.45}
 .pm-bars small{text-align:right;opacity:.75}
 .pm-thumb{display:block;max-width:180px;max-height:130px;margin:.3rem 0;border-radius:6px;object-fit:cover}
-.pm-hist{display:contents}
+.pym-hist{display:contents}
 .pm-mpf{margin:.4rem 0 0}
 .pm-part .cplus-img.is-noimg > a:first-child{display:none}
 @media (max-width:640px){.pm-place{grid-template-columns:1fr}.pm-film{flex-basis:200px}.pm-audio{max-width:100%}}

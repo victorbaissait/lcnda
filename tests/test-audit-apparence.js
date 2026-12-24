@@ -108,9 +108,9 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await p.waitForTimeout(2000); await p.reload({waitUntil: 'load'}); await p.waitForTimeout(2500);
             assert.deepEqual(await look(p), l, 'gardé après rechargement');
             await go(p, '#maintenance/look_theme', 2500); // « ↺ Remettre comme au départ » : en bas de Thème et couleurs
-            await p.click('#reset-design'); await p.waitForTimeout(1500);
+            await p.click('#reset-design');
+            await p.waitForSelector('.toast:has-text("remis comme au départ")', {timeout: 5000}); await p.waitForTimeout(1500); // (le message d'abord : il dit que c'est fait)
             l = await look(p); assert.equal(l.blue, start.blue); assert.equal(l.size, '100%'); assert.equal(l.first, 'MA'); assert.equal(l.title, start.title);
-            await p.waitForSelector('.toast:has-text("remis comme au départ")', {timeout: 5000});
             await p.waitForTimeout(1300); await p.ctx.close();
         });
         await t('« ↶ Annuler » tient même quand l’écran met du temps à se redessiner', async () => {

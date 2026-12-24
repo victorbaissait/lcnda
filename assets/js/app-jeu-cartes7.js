@@ -332,9 +332,9 @@
                   <div class="cx2-opps">${Array.from({length: S.n - 1}, (_, p) => seatHtml(p + 1)).join('')}</div>
                   <div class="cx2-center cx6-center cx7-center${cw < 48 ? ' is-mini' : ''}" aria-live="polite">${milieu()}</div>
                   <div class="cx-me">${seatHtml(moi)}<div class="cx-hand cx6-hand${m.cls}" role="group" aria-label="${esc(i18n('Ta main'))}" style="--cw:${m.w}px;--ch:${haut(m.w)}px;--ov:${m.ov}px">${handHtml()}</div></div>
-                </div>${wide || paused() ? '' : `<div class="cx7-bas">${help ? `<p class="cx6-note">${esc(help)}</p>` : ''}<div class="jfp-tools cx-acts cx7-acts">${actionsHtml()}</div></div>`}</div>
+                </div>${wide || paused() ? '' : `<div class="cx7-bas">${help ? `<p class="cx6-note">${esc(help)}</p>` : ''}<div class="jfp-tools cxj-acts cx7-acts">${actionsHtml()}</div></div>`}</div>
                 <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${esc(statusText())}</p>${lastMsg && S.over ? `<p class="jp-newrec">${esc(lastMsg)}</p>` : ''}
-                  ${wide ? `${help ? `<p class="cx6-note">${esc(help)}</p>` : ''}<div class="jfp-tools cx-acts cx7-acts">${actionsHtml()}</div>` : ''}
+                  ${wide ? `${help ? `<p class="cx6-note">${esc(help)}</p>` : ''}<div class="jfp-tools cxj-acts cx7-acts">${actionsHtml()}</div>` : ''}
                   ${fini(S) ? `<div class="cx-end">${E.endLines(S).map(l => `<p class="jf-small">${esc(l)}</p>`).join('')}</div>` : ''}<div class="cx-scorebox">${scoreHtml()}</div>
                   ${S.over ? `<p class="muted jf-small">${esc(i18n('« ↻ Rejouer » en haut : une revanche avec les mêmes réglages.'))}</p>` : ''}${PL?.records ? PL.records.html('cartes', K, def.name) : ''}
                   <details class="cx-log"><summary>${esc(i18n('📜 Ce qui s’est passé'))}</summary><ol>${S.log.slice(-8).map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>
@@ -394,7 +394,7 @@
             if (e.key === 'Enter' && st().phase === 'end' && !e.target.closest?.('button, a, select, summary')) { e.preventDefault(); act('next'); return true; } return false;
         }
         const GARDE = '[data-c], [data-cx7-b], [data-cx7-haut], [data-cx7-dire], [data-cx-act], [data-jp-undo], [data-jp-hint], [data-jp-pause], [data-jp-rules], [data-jp-more], summary';
-        const focusHand = () => { const f = document.activeElement; if (f && f !== document.body && (!host.contains(f) || f.matches(GARDE))) return; (host.querySelector('.cx-hand button[data-c]:not(.is-off)') || host.querySelector('.cx-acts button:not([disabled])'))?.focus({preventScroll: true}); };
+        const focusHand = () => { const f = document.activeElement; if (f && f !== document.body && (!host.contains(f) || f.matches(GARDE))) return; (host.querySelector('.cx-hand button[data-c]:not(.is-off)') || host.querySelector('.cxj-acts button:not([disabled])'))?.focus({preventScroll: true}); };
         let ctl = null;
         function bind() {
             ctl?.abort(); ctl = new AbortController(); const sig = {signal: api.signal && AbortSignal.any ? AbortSignal.any([api.signal, ctl.signal]) : (api.signal || ctl.signal)}, board = host.querySelector('.cx7'); if (!board) return;

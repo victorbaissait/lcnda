@@ -75,10 +75,21 @@
         const w = fold(q).split(/[^a-z0-9]+/).filter(x => x.length >= 3); if (!w.length || RO()) return [];
         return PARTS.filter(p => w.every(x => fold(`${T(p[2])} ${p[2]} ${WORDS[p[0]]} ${T('Ranger ce qu’on a trouvé')} ranger trouve`).includes(x))).map(p => ({label: `${p[1]} ${T(p[2])}`, hint: T('Listes · Ranger ce qu’on a trouvé'), go: () => open(p[0])}));
     }
-    ext.quickSearchProviders = ext.quickSearchProviders || []; if (!ext.quickSearchProviders.includes(provider)) ext.quickSearchProviders.push(provider);
+    /* 📚 les noms d'un registre relevé : la bonne photo, la zone allumée (lib/registre_entier.php : rgt_search) */
+    let sansNoms = 0; // aucun registre dans la base : on ne redemande pas pendant cinq minutes (remis à zéro quand un registre est fabriqué)
+    const noms = async q => { if (fold(q).trim().length < 3 || Date.now() < sansNoms) return []; const d = await A().api('rgt_search', {q, max: 6}); if (d.aucun) sansNoms = Date.now() + 3e5; return (d.noms || []).map(n => ({label: '📚 ' + [n.nom, n.prenom].filter(Boolean).join(' '), hint: [n.titre, n.page || (n.num ? T('Page {n}', {n: n.num}) : '')].filter(Boolean).join(' · '), go: () => open('registre', {ligne: n.id})})); };
+    ext.rangerTrouve.neuf = () => { sansNoms = 0; };
+    ext.quickSearchProviders = ext.quickSearchProviders || []; [provider, noms].forEach(f => { if (!ext.quickSearchProviders.includes(f)) ext.quickSearchProviders.push(f); });
     (ext.intentsHand = ext.intentsHand || []).push(H => [
         H('rgx_document', 'saisir', '📄', 'Lire un document et ranger ce qui y est écrit', 'Un livre, un rapport, un article (PDF, Word…) : l’app propose chaque info avec sa page et sa phrase, tu vérifies, tu ranges.', ['Listes', '📚 Ranger ce qu’on a trouvé', '📄 Un document'], {act: ['ajouter', 'importer'], obj: ['document'], ro: false, words: WORDS.document, phrases: ['lire un livre', 'extraire les infos d’un document', 'ranger un rapport'], go: () => open('document'), target: 'list:ranger_trouve', module: 'listes'}),
         H('rgx_registre', 'saisir', '📚', 'Faire un recueil avec des photos et un tableau de noms', 'Le relevé d’un registre ou d’un livre, fait par quelqu’un, une association, une IA ou toi : le recueil se fait tout seul, tu vérifies pas à pas.', ['Listes', '📚 Ranger ce qu’on a trouvé', '📚 Tout un registre'], {act: ['ajouter', 'importer'], obj: ['document'], ro: false, words: WORDS.registre, phrases: ['tout un registre', 'photos et tableau', 'recueil tout seul'], go: () => open('registre'), target: 'list:ranger_trouve', module: 'listes'}),
         H('rgx_trouvailles', 'saisir', '🧩', 'Ranger ce qu’une IA ou un cousin a trouvé', 'Colle la réponse : chaque info est vérifiée ligne par ligne avant d’entrer dans l’app.', ['Listes', '📚 Ranger ce qu’on a trouvé', '🧩 Des trouvailles'], {act: ['ajouter', 'importer'], obj: ['personne'], ro: false, words: WORDS.trouvailles, phrases: ['ce que l’ia a trouvé', 'coller une réponse', 'ranger les trouvailles'], go: () => open('trouvailles'), target: 'list:ranger_trouve', module: 'listes'}),
     ]);
+
+    /* ═════════ 🧩 sur la fiche : la marque « 🤖 à vérifier » (api.php : detail.trouvailles) et le menu ⋯ ═════════ */
+    (ext.afterPerson = ext.afterPerson || []).push(d => { if (d?.trouvailles?.length && !RO()) ensure('trouvailles').then(ok => { if (ok) ext.trouvailles?.mark?.(d); }); });
+    const keyOn = () => { try { return JSON.parse(localStorage.getItem('genealogie-trouvailles') || '{}')?.cle === true; } catch (_) { return false; } };
+    const more = f => (ext.personMoreItems = ext.personMoreItems || []).push(d => (Number(d?.person?.id) && d.person.kind !== 'animal' && !RO() ? f(Number(d.person.id)) : null));
+    more(id => ({key: 'trouvailles', icon: '🧩', label: T('Ranger des trouvailles…'), run: () => open('trouvailles', {person: id})}));
+    more(id => (keyOn() ? {key: 'trouvailles-cle', icon: '🔎', label: T('Chercher avec l’IA…'), run: async () => { if (await ensure('trouvailles')) ext.trouvailles?.search?.(id); }} : null));
 })();

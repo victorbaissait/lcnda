@@ -378,19 +378,19 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         });
         await t('≶ plus grand, plus petit : signes affichés, chiffre, notes, signe pas respecté en rouge, ✓, 💡, ↶, grille finie', async () => {
             await fresh('signes'); await page.click('[data-jf-seg="size"][data-v="4"]'); await page.click('[data-jf-seg="level"][data-v="facile"]'); const g0 = await startGame('signes'); watch = true;
-            assert.equal(await page.$$eval('.jsg-board .jsg-c', l => l.length), 16);
-            const signs = await page.$$eval('.jsg-board .jsg-s', l => l.map(x => x.textContent).join('')); assert.match(signs, /[<>∧∨]/);
+            assert.equal(await page.$$eval('.jsigne-board .jsigne-c', l => l.length), 16);
+            const signs = await page.$$eval('.jsigne-board .jsigne-s', l => l.map(x => x.textContent).join('')); assert.match(signs, /[<>∧∨]/);
             const [a] = await J(s => window.LCNDA_CASSE_TETE2.signes.pairs(s).find(([x, y]) => !s.given[x] && !s.given[y]) || [s.given.indexOf(0)], g0.s);
             const bad = g0.s.sol[a] === 4 ? 3 : 4;
-            await page.click(`.jsg-board [data-i="${a}"]`); await page.click(`[data-jsg-d="${bad}"]`); assert.equal((await game()).s.v[a], bad);
+            await page.click(`.jsigne-board [data-i="${a}"]`); await page.click(`[data-jsg-d="${bad}"]`); assert.equal((await game()).s.v[a], bad);
             await page.click('[data-jct-check]'); assert.match(await page.textContent('[data-jct-msg]'), /Chiffres faux : 1/);
-            await page.click('[data-jsg-notes]'); const b2 = g0.s.given.findIndex((v, i) => !v && i !== a); await page.click(`.jsg-board [data-i="${b2}"]`); await page.keyboard.press('1'); await page.keyboard.press('3');
+            await page.click('[data-jsg-notes]'); const b2 = g0.s.given.findIndex((v, i) => !v && i !== a); await page.click(`.jsigne-board [data-i="${b2}"]`); await page.keyboard.press('1'); await page.keyboard.press('3');
             assert.equal((await game()).s.notes[b2], 10, 'deux notes'); await page.keyboard.press('n');
             await page.click('[data-jp-hint]'); let g = await game(); assert.equal(g.s.v[a], g0.s.sol[a], 'le conseil corrige');
             await page.click('[data-jp-undo]'); g = await game(); assert.equal(g.s.v[a], bad);
             await rules(/une seule fois/);
             await fresh('signes'); await page.click('[data-jf-seg="size"][data-v="4"]'); await page.click('[data-jf-seg="level"][data-v="facile"]'); const g1 = await startGame('signes');
-            for (let i = 0; i < 16; i++) if (!g1.s.given[i]) { await page.click(`.jsg-board [data-i="${i}"]`); await page.keyboard.press(String(g1.s.sol[i])); }
+            for (let i = 0; i < 16; i++) if (!g1.s.given[i]) { await page.click(`.jsigne-board [data-i="${i}"]`); await page.keyboard.press(String(g1.s.sol[i])); }
             g = await game(); assert.equal(g.finished, true); assert.equal((await rec('signes', '4-facile')).w, 1);
             if (shots) await page.screenshot({path: path.join(shots, 'signes.png'), fullPage: true});
             watch = false;

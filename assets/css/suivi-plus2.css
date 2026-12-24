@@ -57,8 +57,8 @@
 .sp2-weigh tr.is-gap td { background: color-mix(in srgb, var(--sp2-low) 18%, transparent); font-weight: 700; }
 
 /* 🥚 couveuse */
-.sp2-bar { height: 12px; border: 1.5px solid var(--ink); background: var(--sp2-soft); margin: 6px 0; }
-.sp2-bar i { display: block; height: 100%; background: var(--blue-bright); }
+.spl2-bar { height: 12px; border: 1.5px solid var(--ink); background: var(--sp2-soft); margin: 6px 0; }
+.spl2-bar i { display: block; height: 100%; background: var(--blue-bright); }
 .sp2-steps { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 2px; font-size: 13px; }
 .sp2-steps li.is-past { color: var(--muted); text-decoration: line-through; }
 

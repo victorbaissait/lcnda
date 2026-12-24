@@ -220,7 +220,7 @@ function sn_save_nest(PDO $pdo, array $d): array
     $occupied = $occ === null || $occ === '' ? null : (in_array($occ, [true, 1, '1', 'oui', 'yes', 'true'], true) ? 1 : 0);
     $row = ['site_id' => $site, 'year' => $year, 'occupied' => $occupied, 'species' => sn_txt($d['species'] ?? '', 160), 'species_la' => sn_txt($d['species_la'] ?? '', 160),
         'eggs' => sn_int($d['eggs'] ?? null, 0, 99), 'hatched' => sn_int($d['hatched'] ?? null, 0, 99), 'fledged' => sn_int($d['fledged'] ?? null, 0, 99),
-        'first_egg' => sn_iso($d['first_egg'] ?? '', false), 'hatch_date' => sn_iso($d['hatch_date'] ?? '', false), 'fledge_date' => sn_iso($d['fledge_date'] ?? '', false), 'note' => sn_txt($d['note'] ?? '', 2000)];
+        'first_egg' => sn_iso($d['first_egg'] ?? '', false), 'hatch_date' => sn_iso($d['hatch_date'] ?? '', false), 'fledge_date' => sn_iso($d['fledge_date'] ?? '', false), 'note' => sn_txt($d['note'] ?? '', 100000)];
     if ($row['hatched'] !== null && $row['eggs'] !== null && $row['hatched'] > $row['eggs']) { throw new RuntimeException('Plus d’éclosions que d’œufs : vérifie les nombres.'); }
     if ($row['fledged'] !== null && $row['hatched'] !== null && $row['fledged'] > $row['hatched']) { throw new RuntimeException('Plus d’envols que d’éclosions : vérifie les nombres.'); }
     $id = safe_int($d['id'] ?? 0);
@@ -247,7 +247,7 @@ function sn_save_pheno_date(PDO $pdo, array $d): array
     $iso = sn_iso($d['date'] ?? ($d['iso'] ?? ''));
     $year = (int) substr($iso, 0, 4);
     $s = $pdo->prepare('SELECT id FROM sn_pheno_dates WHERE event_id=? AND year=?'); $s->execute([$ev, $year]); $id = (int) $s->fetchColumn(); $s->closeCursor();
-    return sn_put($pdo, 'sn_pheno_dates', $id ?: safe_int($d['id'] ?? 0), ['event_id' => $ev, 'year' => $year, 'iso' => $iso, 'note' => sn_txt($d['note'] ?? '', 600)]);
+    return sn_put($pdo, 'sn_pheno_dates', $id ?: safe_int($d['id'] ?? 0), ['event_id' => $ev, 'year' => $year, 'iso' => $iso, 'note' => sn_txt($d['note'] ?? '', 100000)]);
 }
 
 function sn_save_measure(PDO $pdo, array $d): array
@@ -264,13 +264,13 @@ function sn_save_change(PDO $pdo, array $d): array
     $site = sn_site_ok($pdo, safe_int($d['site_id'] ?? 0));
     $kind = in_array($d['kind'] ?? '', SN_CHANGE_KINDS, true) ? (string) $d['kind'] : 'eau';
     $p = sn_num($d['percent'] ?? null); if ($p !== null) { $p = max(0, min(100, $p)); }
-    return sn_put($pdo, 'sn_tank_changes', safe_int($d['id'] ?? 0), ['site_id' => $site, 'iso' => sn_iso($d['date'] ?? ($d['iso'] ?? '')), 'kind' => $kind, 'percent' => $p, 'note' => sn_txt($d['note'] ?? '', 600)]);
+    return sn_put($pdo, 'sn_tank_changes', safe_int($d['id'] ?? 0), ['site_id' => $site, 'iso' => sn_iso($d['date'] ?? ($d['iso'] ?? '')), 'kind' => $kind, 'percent' => $p, 'note' => sn_txt($d['note'] ?? '', 100000)]);
 }
 
 function sn_save_molt(PDO $pdo, array $d): array
 {
     $pet = sn_pet_ok($pdo, safe_int($d['pet_id'] ?? 0));
-    return sn_put($pdo, 'sn_molts', safe_int($d['id'] ?? 0), ['pet_id' => $pet, 'iso' => sn_iso($d['date'] ?? ($d['iso'] ?? '')), 'complete' => empty($d['partial']) ? 1 : 0, 'note' => sn_txt($d['note'] ?? '', 600)]);
+    return sn_put($pdo, 'sn_molts', safe_int($d['id'] ?? 0), ['pet_id' => $pet, 'iso' => sn_iso($d['date'] ?? ($d['iso'] ?? '')), 'complete' => empty($d['partial']) ? 1 : 0, 'note' => sn_txt($d['note'] ?? '', 100000)]);
 }
 
 function sn_save_register(PDO $pdo, array $d): array
@@ -281,7 +281,7 @@ function sn_save_register(PDO $pdo, array $d): array
     if (!$pet && $species === '') { throw new RuntimeException('Choisis l’animal, ou écris l’espèce.'); }
     return sn_put($pdo, 'sn_register', safe_int($d['id'] ?? 0), ['pet_id' => $pet, 'kind' => $kind, 'iso' => sn_iso($d['date'] ?? ($d['iso'] ?? '')), 'species' => $species,
         'ident' => sn_txt($d['ident'] ?? '', 80), 'count' => sn_int($d['count'] ?? 1, 1, 100000) ?? 1, 'party' => sn_txt($d['party'] ?? '', 200),
-        'party_private' => array_key_exists('party_private', $d) && empty($d['party_private']) ? 0 : 1, 'note' => sn_txt($d['note'] ?? '', 1000)]);
+        'party_private' => array_key_exists('party_private', $d) && empty($d['party_private']) ? 0 : 1, 'note' => sn_txt($d['note'] ?? '', 100000)]);
 }
 
 /** Supprimer : la ligne entière revient à la page, qui la renvoie pour « ↶ Annuler » (op restore). Un événement emporte ses dates. */

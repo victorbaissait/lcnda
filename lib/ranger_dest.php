@@ -330,7 +330,7 @@ function rgd_event_fix(PDO $pdo, array $cur, array $set, array &$R): void
     $was = []; $now = []; foreach ($set as $k => $v) { $old = $cur[$k] ?? null; if ((string) $old === (string) $v) { continue; } $was[$k] = $old; $now[$k] = $v; }
     if (!$now) { return; }
     save_event($pdo, array_merge($cur, $now, ['id' => (int) $cur['id'], 'date_converted' => array_key_exists('date_text', $now) ? '' : (string) ($cur['date_converted'] ?? '')]));
-    $was += ['date_converted' => $cur['date_converted'] ?? '', 'date_calendar' => $cur['date_calendar'] ?? 'gregorian'];
+    $was += ['date_converted' => $cur['date_converted'] ?? '', 'date_calendar' => $cur['date_calendar'] ?? 'gregorian', 'sort_date' => $cur['sort_date'] ?? null];
     $R['done'][] = ['table' => 'events', 'id' => (int) $cur['id'], 'was' => $was, 'now' => $now];
 }
 
@@ -370,7 +370,7 @@ function rgd_event(PDO $pdo, string $dest, int $pid, array $it, array $s, int $s
             }
             $says = trim(implode(', ', array_filter([(string) $cur['date_text'], $curPlace]))); $doc = trim(implode(', ', array_filter([$date, rgd_str($ev['place'] ?? '', 200) ?: $docPlace])));
             if ($choice === '') { throw new LcndaBadInput(rgd_t('Sa fiche dit déjà autre chose ({quoi} : {fiche}). Choisis ce que tu gardes.', ['quoi' => $label, 'fiche' => $says])); }
-            if ($choice === 'fiche') { rgd_cite($pdo, 'event', (int) $cur['id'], $sid, $s, $it, $R, rgd_t('Ce document dit autre chose : {doc}.', ['doc' => $doc])); return $label; }
+            if ($choice === 'fiche') { if (!rgd_cite($pdo, 'event', (int) $cur['id'], $sid, $s, $it, $R, rgd_t('Ce document dit autre chose : {doc}.', ['doc' => $doc]))) { $R['already'] = true; } return $label; }
             $set = []; if ($date !== '') { $set['date_text'] = $date; } if ($docPlace !== '') { $set['place_id'] = rgd_place($pdo, $ev, $R); } if (trim((string) $cur['description']) === '' && $text !== '') { $set['description'] = $text; }
             rgd_event_fix($pdo, $cur, $set, $R);
             rgd_cite($pdo, 'event', (int) $cur['id'], $sid, $s, $it, $R, rgd_t('Sa fiche disait : {fiche}.', ['fiche' => $says]));
@@ -420,6 +420,10 @@ function rgd_inv_item(PDO $pdo, int $inv, string $kind, string $title, string $n
     if ($same) { $R['already'] = true; return; }
     $row = add_investigation_item($pdo, ['investigation_id' => $inv, 'kind' => $kind, 'title' => $title, 'notes' => $notes, 'status' => $status, 'url' => filter_var($s['url'], FILTER_VALIDATE_URL) ? $s['url'] : ''] + ($pid ? ['linked_person_ids' => [$pid]] : []));
     $R['done'][] = ['table' => 'investigation_items', 'id' => (int) $row['id']];
+    if (!empty($s['doc'])) { // une pièce sur cette ligne : « 📄 Voir la page » rouvre le document lu, à la phrase
+        require_once __DIR__ . '/connexions.php'; $ref = rgd_ref(['title' => $s['title'], 'author' => '', 'year' => ''], (string) $s['doc_page_txt']);
+        cx_add_item_link($pdo, (int) $row['id'], cx_clean_item(['kind' => 'datum', 'title' => $ref !== '' ? $ref : rgd_t('Le document'), 'origin' => ['kind' => 'document', 'id' => $s['doc'], 'label' => rgd_ref($s, (string) $s['doc_page_txt']), 'open' => ['doc_lu' => $s['doc'], 'page' => $s['doc_page'], 'phrase' => mb_substr((string) $s['doc_quote'], 0, 300)]]]));
+    }
 }
 
 /** le journal de recherche de la fiche : pour une piste quand aucune enquête n’est choisie */
@@ -498,6 +502,7 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
     $inv = rgd_inv($pdo, $it); $folders = array_slice(array_values(array_unique(array_filter(array_map('intval', is_array($it['folders'] ?? null) ? $it['folders'] : [])))), 0, 30);
     $sid = 0; $from = rgd_ref($s, $page);
     $body = static fn(string $t): string => trim($t . ($quote !== '' && rgd_fold($quote) !== rgd_fold($t) ? "\n\n" . rgd_quote($quote) : '') . ($from !== '' ? "\n— " . $from : ''));
+    $s['doc'] = safe_int($it['doc'] ?? 0); $s['doc_page'] = safe_int($it['file_page'] ?? 0); $s['doc_page_txt'] = $page; $s['doc_quote'] = $quote; // le document lu dans l’app d’où ça vient (lib/document_lu.php)
     $needSrc = in_array($dest, ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'dossier', 'image'], true) || ($dest !== 'cite' && is_array($it['person'] ?? null));
     if ($needSrc) { $sid = rgd_source($pdo, $s, $R); $from = rgd_ref($s, $page); }
     $R['source_id'] = $sid;
@@ -702,6 +707,7 @@ function rgd_undo_in(PDO $pdo, array $receipt): void
         if (!$set) { continue; }
         if (array_key_exists('date_text', $set)) { $set['date_converted'] = (string) ($d['was']['date_converted'] ?? ''); $set['date_calendar'] = (string) ($d['was']['date_calendar'] ?? 'gregorian'); }
         save_event($pdo, array_merge($cur, $set, ['id' => (int) $cur['id']]));
+        if (array_key_exists('date_text', $set) && array_key_exists('sort_date', (array) $d['was'])) { $pdo->prepare('UPDATE events SET sort_date=? WHERE id=?')->execute([$d['was']['sort_date'], (int) $cur['id']]); } // sa place dans la vie, telle qu’elle était
     }
     foreach ($of('persons', true) as $d) { $id = safe_int($d['id'] ?? 0); if (!person_exists($pdo, $id)) { continue; } assert_person_unlocked($pdo, $id); $pdo->prepare('UPDATE persons SET occupation=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND occupation=?')->execute([(string) ($d['was']['occupation'] ?? ''), $id, (string) ($d['now']['occupation'] ?? '')]); }
     foreach ($of('living') as $d) { // « Décédée » mise toute seule par ce décès : retirée avec lui, s’il n’en reste pas d’autre

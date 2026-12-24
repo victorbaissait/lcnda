@@ -136,7 +136,7 @@
         };
         if ((m = s.match(/^(?:(\d{1,2}|1er)\s+([a-z]+)\s+)?(?:de\s+l')?an\s+([ivx]+|\d{1,2})$/))) {
             const an = roman(m[3]); if (!an || an > 14) return {error: `an ${m[3].toUpperCase()} : le calendrier républicain va de l’an I à l’an XIV`};
-            if (!m[2]) return {y: 1792 + an, prec: 'année', approx: true, label: `an ${toRoman(an)}`};
+            if (!m[2]) return {y: an === 14 ? 1805 : 1792 + an, prec: 'année', approx: true, label: `an ${toRoman(an)}`};
             const mi = REP.findIndex(x => x.startsWith(fold(m[2]).slice(0, 4))), d = m[1] === '1er' ? 1 : Number(m[1]);
             if (mi < 0) return null;
             if (d < 1 || d > (mi === 12 ? ([3, 7, 11].includes(an) ? 6 : 5) : 30)) return {error: `« ${d} ${REP_FR[mi]} an ${toRoman(an)} » : date impossible`};

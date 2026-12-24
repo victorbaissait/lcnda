@@ -243,8 +243,10 @@ echo json_encode($o);`], {cwd: root, encoding: 'utf8', env});
                     assert.match(w, /consultation/i, a + ' refusé');
                 }
                 await page.evaluate(() => { const s = window.LCNDA_APP.state; s.listType = 'research_journal'; window.LCNDA_APP.setModule('listes'); });
-                await page.waitForSelector(`#workspace [data-rj-key="digest:${ids.digest}"] [data-lio2-open^="reminder:"]`, {timeout: 30000});
-                assert.equal(await page.$$eval('#workspace [data-rj-redo]', x => x.length), 0, 'pas de « Refaire »');
+                // le journal des recherches (organisation personnelle, noms) ne sort pas en consultation : l'écran le dit, sans ligne ni « Refaire »
+                await page.waitForFunction(() => /journal des recherches n’est pas montré/.test(document.querySelector('#workspace [data-rj-list]:not([data-ws-snap] *)')?.textContent || ''), null, {timeout: 30000});
+                assert.equal(await page.$$eval('#workspace [data-rj-list] :is([data-rj-key], [data-rj-redo], [data-rj-new-digest])', x => x.length), 0, 'ni ligne, ni « Refaire », ni « ＋ »');
+                const rj = await api('research_journal', {limit: 50}); assert.equal(rj.locked, true); assert.deepStrictEqual(rj.rows, [], 'le serveur n’envoie aucune ligne');
                 await page.evaluate(() => window.LCNDA_APP.openPersonById(1));
                 await page.waitForSelector('#workspace [data-lio2-host="person:1"] .lio2-chip', {timeout: 30000});
                 assert.equal(await page.$$eval('#workspace [data-lio2-host="person:1"] :is([data-lio2-menu], [data-lio2-act], [data-lio2-unlink])', x => x.length), 0, 'pas de bouton qui écrit');

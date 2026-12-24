@@ -3643,6 +3643,29 @@ tr.row-sosa-impossible,.list-card.row-sosa-impossible{opacity:.45}
 .goose-dice b{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;padding:9px;box-sizing:border-box;place-items:stretch}
 .goose-dice b i{display:block;width:100%;height:100%;min-width:0;min-height:0;border-radius:50%;background:transparent}.goose-dice b i.is-on{background:#000;box-shadow:inset 0 0 0 1px #000}
 
+/* 📱 Au téléphone et sur une petite fenêtre : le plateau entier tient dans la largeur (chiffres, flèches et pions à la taille de la case).
+   Seul un très grand plateau (plus de 100 cases) défile encore, pour rester lisible. */
+@media(max-width:900px){
+.goose-fit{container-type:inline-size;padding:8px}
+.goose-board,.goose-board.is-horses{--case:calc(100cqw / var(--goose-grid));min-width:calc(var(--goose-grid) * 32px)}
+.goose-board.is-horses{min-width:0;border-width:4px;padding:3px}
+.goose-board{gap:clamp(1px,.6cqw,4px)}
+.goose-cell{padding:calc(var(--case) * .08)}
+.goose-cell b{font-size:clamp(11px,calc(var(--case) * .33),25px)}
+.goose-direction{right:calc(var(--case) * .08);top:calc(var(--case) * .06);font-size:clamp(11px,calc(var(--case) * .36),33px)}
+.goose-special-mark{right:calc(var(--case) * .08);top:auto;bottom:calc(var(--case) * .06);transform:none;font-size:clamp(15px,calc(var(--case) * .46),46px)!important}
+.goose-cell.is-goose .goose-special-mark{font-size:clamp(16px,calc(var(--case) * .52),54px)!important}
+.goose-board.is-snakes .goose-special-mark{inset:0;gap:0;padding-top:calc(var(--case) * .3);font-size:clamp(14px,calc(var(--case) * .36),62px)!important;line-height:1!important}
+.goose-destination{font-size:clamp(10px,calc(var(--case) * .27),21px);line-height:1}
+.goose-pawn{width:clamp(16px,calc(var(--case) * .5),36px);height:clamp(16px,calc(var(--case) * .5),36px);border-width:2px;font-size:clamp(9px,calc(var(--case) * .24),17px)}
+.goose-start{left:3px;bottom:3px;padding:2px 3px}
+.goose-board.is-horses .goose-cell b{font-size:clamp(9px,calc(var(--case) * .46),23px)}
+.goose-board.is-horses .goose-pawn{width:clamp(18px,calc(var(--case) * .92),54px);height:clamp(18px,calc(var(--case) * .92),54px);border-width:2px;outline-width:1px;font-size:clamp(12px,calc(var(--case) * .62),38px)}
+.goose-board.is-horses .goose-cell em{inset:auto 0 0;gap:1px}
+.horse-home{border-width:3px;padding:2px;box-shadow:3px 3px 0 rgba(0,0,0,.25)}.horse-home span{width:22px;height:22px;font-size:13px}.horse-center{border-width:3px}
+}
+@media(max-width:560px){.goose-cell b small{display:none}.goose-start{padding:0 2px;font-size:0}.goose-start b{font-size:12px}}
+
 /* Pays des battues (communes des pays voisins) */
 .battue-countries { margin-bottom: 18px; }
 .check-row-list { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 4px; }
