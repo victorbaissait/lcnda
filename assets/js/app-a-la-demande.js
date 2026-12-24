@@ -105,7 +105,7 @@
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
         trouvailles: ['app-trouvailles-core.js?v=7', 'heritage-trouvailles.js?v=6', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
-        regardeLa: ['app-inventaires-core.js?v=2', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=7', 'heritage-regarde-la-b.js?v=6'],
+        regardeLa: ['app-inventaires-core.js?v=2', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=8', 'heritage-regarde-la-b.js?v=6'],
         archivesParlent: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'app-archives-feu.js?v=1', 'app-archives-fisc.js?v=1', 'app-archives-famille.js?v=1', 'app-archives-terre.js?v=1', 'heritage-archives-parlent.js?v=1', 'heritage-archives-parlent-b.js?v=1'],
         archivesDessin: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'heritage-diagram-archives.js?v=1'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
