@@ -118,7 +118,8 @@
     (ext.afterPerson = ext.afterPerson || []).push(() => {
         document.querySelectorAll('#workspace [data-rla-person]:not([data-rla-on])').forEach(h => {
             h.dataset.rlaOn = '1';
-            idle(async () => { if (!h.isConnected) return; let n = 0; try { n = await personInto(h, Number(h.dataset.rlaPerson)); } catch (_) {} const c = h.closest('section.card'); if (c) c.hidden = !n; });
+            idle(async () => { if (!h.isConnected) { delete h.dataset.rlaOn; return; } let n = 0; // (sorti de la page avec son bloc, app-fiche-lazy.js : on le reprend à son retour)
+                try { n = await personInto(h, Number(h.dataset.rlaPerson)); } catch (_) {} const c = h.closest('section.card'); if (c) c.hidden = !n; });
         });
     });
     const oucHook = async (view, body) => {

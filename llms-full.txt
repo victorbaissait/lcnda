@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1805 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1842 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -651,6 +651,26 @@ Dans presque tous les formulaires, la ligne « 🏷️ Étiquettes » : clique s
 ### Sur quoi peut-on mettre une étiquette ?
 
 Sur presque tout, comme pour le 🧺 panier : une fiche, une famille, un événement, un lieu, une photo ou un document, une source, une note, une enquête, une transcription d’acte, un courrier, un rappel, un album, un recueil, un texte, un tableau, un classeur, une mise en page, un diagramme, une de tes cartes, un musée, un trésor à toi, une enquête photo, une liste, un élément ou un projet de l’Atelier… Clic droit (ou ⋯) sur l’élément → « 🏷 Étiquettes… » : choisis une étiquette ou tape un nom nouveau ; retirer, c’est × (avec « ↶ Annuler »). Si un écran ne propose pas encore l’entrée : Listes → 👥 Étiquettes → « 🏷 Étiqueter un élément… » (choisis la sorte, cherche, choisis). Listes → 👥 Étiquettes range ce qui porte chaque étiquette par sorte ; un clic sur une carte l’ouvre. En mode consultation et pour les invités du réseau, on voit les étiquettes sans pouvoir les changer, et ni les personnes vivantes ni ce qui est confidentiel n’apparaissent. La recherche « Tout chercher » ne filtre encore par étiquette que les personnes.
+
+### Comment ranger des personnes dans des dossiers et des sous-dossiers ?
+
+Onglet Personnes : le bloc 📁 Dossiers est au-dessus de la liste. « ＋ » crée un dossier ; dans son menu ⋯, « Nouveau sous-dossier… » en met un dedans, et ainsi de suite, autant de niveaux que tu veux. Pour y ranger quelqu’un : glisse son nom sur le dossier, ou menu ⋯ de sa fiche → « Ranger dans un dossier… ». Une personne peut être dans plusieurs dossiers. Personne ne quitte la liste : ranger n’enlève et ne supprime jamais une fiche, et chaque geste a son « ↶ Annuler ».
+
+### Que voit-on sur la page d’un dossier de personnes ?
+
+Un clic sur un dossier ouvre sa page : ses sous-dossiers, puis ses personnes (celles des sous-dossiers aussi, ou non). Pour chacune, tu peux écrire pourquoi elle est là ; si elle vient d’un document, « D’où ça vient » le dit. Tu peux chercher, trier (nom, naissance, derniers rangés, ton ordre), cocher plusieurs personnes pour les mettre aussi ailleurs, les déplacer, les sortir, ou les envoyer dans un panier ou une enquête, imprimer la liste ou l’exporter en tableau.
+
+### Comment garder des gens cités qui ne sont pas de ma famille ?
+
+Ouvre un dossier → « ＋ Ajouter des personnes » → « des gens cités » : écris un nom par ligne, par exemple « Jean MAZAUD 1790-1850, voisin », puis « Préparer les fiches ». L’app sépare le prénom, le nom, les années et la remarque, sans rien deviner, et te demande si la personne est déjà dans ta base quand le nom existe. Tu corriges, puis « Mettre dans le dossier ». La case « pas de ma famille » est cochée : ces fiches sont marquées hors généalogie.
+
+### J’ai supprimé un dossier de personnes : ai-je perdu les fiches ?
+
+Non. Supprimer un dossier ne supprime aucune fiche : toutes les personnes restent dans la liste. Ce qu’il contenait remonte d’un niveau, sauf si tu choisis « Supprimer aussi ses sous-dossiers ». « ↶ Annuler » le remet tout de suite ; plus tard, bloc 📁 Dossiers → ⋯ → « Voir tous les dossiers » : les dossiers supprimés depuis moins de 30 jours y ont un bouton « ↶ Remettre ».
+
+### Peut-on montrer dans la liste seulement les personnes d’un dossier ?
+
+Oui : menu ⋯ du dossier → « Montrer seulement ces personnes dans la liste », ou « Filtrer ▾ » → « Dossier » au-dessus de la liste (tu y trouves aussi « Dans aucun dossier »). Pour revoir tout le monde, retire ce filtre. Dans 📁 Dossiers → ⋯ → « Réglages des dossiers… », tu choisis aussi où les montrer, ce que fait un clic, leur ordre, et si une marque 📁 apparaît à côté des personnes rangées.
 
 ### Comment repérer une erreur de génération (père confondu avec son fils homonyme) ?
 
@@ -1941,6 +1961,38 @@ Le bloc « 🔍 Déjà cherché » : les dépouillements où elle est cherchée 
 ### Que me manque-t-il dans ma généalogie, et où le chercher ?
 
 Recherche → Type de recherche → « 🔍 Que manque-t-il ? ». Pour chaque ancêtre de la lignée (jusqu’à 12 générations) : la naissance, le mariage, le décès ou les parents qui manquent, mais aussi les recensements (1836-1936), le registre matricule (hommes nés de 1847 à 1921), la succession et le contrat de mariage ; avec la commune, la fenêtre d’années, le service d’archives (Archives départementales de tel département, d’après le lieu) et les séries à consulter selon l’époque : registres paroissiaux avant 1792, état civil et tables décennales ensuite, notaires (3 E), enregistrement (3 Q), recrutement (1 R), recensements (6 M). Range par service d’archives, commune, ancêtre ou sorte d’acte ; « 📌 Au suivi » ajoute la recherche « à faire » dans le Dépouillement d’archive, et ce qui y est déjà s’affiche. « 🖨 Imprimer » fait la liste pour une visite aux archives.
+
+### Comment savoir quel registre d’archives ouvrir pour un acte qui manque ?
+
+Onglet Recherche → « 🔍 Que manque-t-il ? ». Sous chaque acte, l’app écrit « Regarde là : … », puis « ou là : … » : le nom du registre, sa cote, ses années, le service qui le garde, et pourquoi elle te le propose (« ✓ sa commune », « ✓ couvre ces années »…). Le reste est plié : un clic montre les autres endroits. Tu retrouves la même chose sur la fiche d’une personne décédée (bloc 📚 Regarde là), dans « 🌍 Où chercher ? » et sur la fiche d’un lieu. La liste dit où chercher ; elle ne dit jamais que l’acte y est.
+
+### À quoi servent « ○ À voir », « 🚫 Vu, rien » et « ✓ Trouvé » ?
+
+Sous un registre, « ＋ À ses pistes » le garde pour cet ancêtre. Ensuite, dis où tu en es : ○ À voir, 🚫 Vu, rien (tu ne le reliras pas pour rien) ou ✓ Trouvé. S’il a une enquête ouverte, « Vu, rien » s’y note aussi, dans « Recherches sans résultat ». Toutes tes pistes sont dans Listes → 📚 Registres à consulter → 🧭 Les pistes, rangées par service d’archives : « ⧉ Copier » pour les emporter, « 🗄 Préparer une visite » pour la feuille du jour. Chaque geste a son « ↶ Annuler ».
+
+### Comment chercher moi-même dans la liste des inventaires d’archives ?
+
+Listes → 📚 Registres à consulter → 🔍 Chercher, ou ⌘K puis « inventaires ». Écris un mot, une commune ou une cote (« notaire Langres », « 3 Q », « hospice »), choisis le département, les années, les sortes de papiers. Chaque ligne s’ajoute à un ancêtre, pour l’acte que tu choisis. Un registre que la liste n’a pas ? En bas, « ＋ Ajouter le mien » : titre, cote, années, lieu, lien. Tout est lu sur ton ordinateur : rien ne part sur Internet, sauf un lien ↗ que tu ouvres.
+
+### D’où vient la liste des inventaires, et couvre-t-elle toute la France ?
+
+Ce sont deux listes officielles et libres de data.gouv.fr, d’après FranceArchives (Licence Ouverte 2.0) : 55 407 inventaires de départements et 4 042 de communes. Elles couvrent 87 départements sur 101, certains très peu. Absents : Ariège, Aveyron, Loir-et-Cher, Lot, Manche, Oise, Orne, Pyrénées-Atlantiques, Sarthe, Tarn-et-Garonne, les deux Corse, Martinique et Guyane. L’app donne alors la série habituelle et un lien vers FranceArchives. Le tableau département par département est dans Listes → 📚 Registres à consulter → 🗺 Ce que la liste couvre.
+
+### Que veut dire une cote comme « 3 E 12 », « 6 M 214 » ou « GG 5 » ?
+
+Clique sur « ⓘ Lire cette cote » à côté d’une cote, ou ⌘K puis « Lire une cote ». L’app l’explique morceau par morceau et dit si c’est « ✓ règle commune », « ≈ le plus souvent » ou « ↔ change selon l’endroit » : la lettre a le même sens dans tous les départements, mais pas le numéro. « GG » (deux lettres pareilles) vient des archives d’une commune, avant 1790. Chaque explication porte le numéro de sa source, avec son lien.
+
+### Où est le tuto pour chercher dans les archives en ligne ?
+
+⌘K puis « archives en ligne », « 🧭 Je veux… » → « Apprendre à chercher dans les archives en ligne », ou le bouton « 🧭 Pas à pas » de Listes → 📚 Registres à consulter. Huit étapes : quoi chercher, quel service, le site, la cote, le registre, feuilleter, noter la source, et quoi faire quand ce n’est pas en ligne. Puis toutes les lettres, les deux pièges, un petit exercice, les mots et les sources. Tu coches ce qui est fait, tu caches ou déplaces une étape, tu en ajoutes, tu écris ta note sur un numéro, et tu imprimes l’aide-mémoire de ton département.
+
+### Comment régler « Regarde là », ou ne plus le voir ?
+
+Réglages → 📚 Regarde là. Tu choisis où le montrer, combien de registres d’un coup (deux, un, tous, ou seulement un bouton), jusqu’à quelle distance, la marge avant et après l’année, l’ordre des papiers, les mots, la couleur, la taille du texte ; et tout cela acte par acte si tu veux. L’aperçu change tout de suite. « ↺ Remettre comme au départ » annule tout, sans toucher à tes pistes.
+
+### Pourquoi rien ne s’affiche pour certaines personnes ?
+
+Trois raisons. La personne est vivante, ou peut-être : sans décès connu et née il y a moins de 120 ans, l’app ne montre rien et ne garde aucune piste. L’acte n’a pas de lieu : écris au moins la commune. Ou le lieu est à l’étranger : la liste ne parle que de la France. En mode consultation, on lit les pistes sans pouvoir les changer.
 
 ### Comment récupérer la signature d’un ancêtre ou créer un monogramme, un cachet de cire ?
 
@@ -4383,6 +4435,102 @@ Recueil → onglet 🗂 État → « 🔍 Pages blanches et doublons » : l’ap
 ### Comment voir mes documents sur une carte ou sur une frise ?
 
 Documents, à droite : « 🗺 Carte » (un rond par lieu, un clic montre ses documents) ou « 📅 Frise » (les documents rangés par décennie), à côté de « ▦ Vignettes ». Le choix est gardé ; il suit les filtres de la colonne de gauche.
+
+### Un livre, une revue, le travail d’un cousin, un rapport : comment en tirer ce qu’il dit ?
+
+Où cliquer : Listes › 📚 Ranger ce qu’on a trouvé › 📄 Un document. Dépose le fichier (PDF, Word, LibreOffice, page web ou texte), ou prends Un document déjà dans l’app. Tu y arrives aussi depuis un document ouvert (📄 Lire ce document), le menu ⋯ d’une fiche et le menu ⋯ d’une enquête. L’app lit le document sur ton ordinateur, sans Internet et sans IA. Elle propose seulement ce qui y est écrit : dates, actes cités, gens cités, pistes, lettres… Pour chaque info, la page s’ouvre et la phrase est surlignée. Tu cliques sur ✓ C’est juste, je l’ajoute, ? Je doute ou Ce n’est pas ça. Rien n’entre dans l’app sans ton clic.
+
+### Comment retrouver la page du document d’où vient une info ?
+
+Chaque info rangée garde sa source : le titre, l’auteur, l’année, la page et la phrase exacte. Sur la fiche, sous la source, clique sur 📄 Voir la page : le document s’ouvre à cette page, la phrase surlignée. Dans une enquête, le même bouton est sur la piste ou la note.
+
+### Que devient un document que j’ai commencé à lire ?
+
+Il reste dans Mes documents lus, avec tout ce que tu as fait : ferme l’app, reviens dans un mois, clique sur Reprendre. À l’étape 3. Le suivi, tu vois ce qui est dans l’app, ce qui peut encore être mis, ce qu’il faut chercher (à faire, demandé, trouvé, rien trouvé) et ce que tu as laissé de côté. Une carte montre les pages où il reste quelque chose, et une case cherche un mot dans tout le document. ✕ Retirer enlève une info de l’app comme si tu ne l’avais jamais mise. Elle retourne dans la liste à vérifier.
+
+### Le document parle de gens qui ne sont pas de ma famille : où vont-ils ?
+
+Un témoin, un voisin, un compagnon de régiment devient une fiche hors généalogie, rangée dans un 📁 dossier de personnes : il n’entre pas dans l’arbre. À l’étape 2. Vérifier, choisis la liste Les gens cités : tu peux en cocher plusieurs et les ranger d’un coup. Si un nom a déjà une fiche, l’app te la montre et te demande si c’est la même personne. Tu peux aussi garder juste son nom, sans fiche.
+
+### Ma fiche dit autre chose que le document : que se passe-t-il ?
+
+Rien n’est remplacé sans toi. L’app écrit Sa fiche dit autre chose, montre les deux, et tu choisis : garder ta fiche (ce que dit le document est noté à côté), prendre le document, ou garder les deux versions. Si la fiche dit déjà la même chose, seule la source est ajoutée.
+
+### C’est un livre de 400 pages, ou un PDF d’images : est-ce que ça marche ?
+
+Un livre de plusieurs centaines de pages s’ouvre en quelques secondes. À l’étape 1. Le document, écris les noms de famille à chercher (l’app peut mettre ceux de ta base) : chaque passage où ils sont écrits sort avec sa page. Dis aussi quelle page du fichier est la page 1 du livre : la source aura le bon numéro. Un PDF fait seulement d’images n’a pas de texte à lire : passe d’abord par l’Atelier de transcription. Et si le document contient une longue liste de noms, elle s’ouvre dans 📚 Tout un registre, une ligne par nom.
+
+### Il manque une info que je vois dans le document.
+
+Sélectionne le passage avec la souris ou le doigt, puis clique sur ＋ Prendre ce passage : il entre dans ta liste avec sa page, et tu dis où il va. Tu peux aussi chercher un mot dans le document (Ou je fouille dans le document), puis ＋ En faire une info.
+
+### J’ai reçu une version plus récente du même document.
+
+À l’étape 3. Le suivi, sous Une version plus récente du document, clique sur ⤒ Donner la nouvelle version. L’app montre seulement ce qui change : les infos nouvelles, celles qui n’y sont plus, celles qui ont bougé. Ce que tu as déjà pris n’est jamais modifié sans ton accord, et tu peux revenir à la version d’avant.
+
+### Quelqu’un a relevé tous les noms d’un registre dans un tableau : comment en faire un recueil ?
+
+Ouvre Listes › 📚 Ranger ce qu’on a trouvé › 📚 Tout un registre. Dépose le tableau (Excel, LibreOffice, CSV, ou collé) et les photos : un dossier, un .zip, un PDF, ou des photos déjà dans l’app. Dis qui a fait le relevé (un livre, un cousin, une association, une IA, toi) : ce nom reste avec chaque ligne. L’app reconnaît les colonnes, réunit les photos de la même page et te montre le recueil avant de l’écrire. Clique alors sur 📚 Fabriquer le recueil : le recueil, ses pages, ses chapitres et le dépouillement sont faits en une fois. Tu changes d’avis ? ↶ Annuler, à l’étape 3, retire tout, sans toucher aux photos que tu avais déjà.
+
+### Comment vérifier les noms d’un registre avec la photo ?
+
+À l’étape 4. Vérifier, l’app montre la photo avec le nom allumé, et le même nom redressé et agrandi juste au-dessus du texte. Clique sur ✓ C’est juste, corrige directement dans la case, ou ? Je doute. Au clavier : Entrée garde et passe au suivant, Alt + ← et → avancent et reculent. Tu choisis ce que tu vérifies : les lignes marquées douteuses, ce qui paraît faux (un numéro qui saute, une ligne écrite deux fois, un prénom rare), quelques lignes au hasard, ou tout. Tu t’arrêtes quand tu veux : l’app se souvient où tu en étais.
+
+### La zone n’est pas sur le bon nom, ou il n’y en a pas : que faire ?
+
+Sous la photo, Déplacer la zone : tire le cadre ou ses quatre poignées, à la souris ou au doigt. La redessiner : trace un cadre autour du nom. Si le relevé n’avait pas de zones, l’app cherche les lignes d’écriture et en propose une par nom : elles ne sont gardées que si tu cliques sur 💾 Oui, garder les zones. Tu peux aussi toucher un nom sur la photo pour ouvrir sa ligne.
+
+### J’ai photographié deux fois la même page : que fait l’app ?
+
+Les photos de la même page prises le même jour deviennent la prise 1, la prise 2… de cette page, et la meilleure est montrée d’abord. À l’étape 3. Recueil, touche une page pour choisir la prise montrée, en séparer une (Ce n’est pas la même page) ou réunir deux pages. Si tu rephotographies le registre des années plus tard, c’est autre chose : ajoute une campagne de photos dans le recueil, et l’app compare les deux.
+
+### Le tableau a été corrigé ou complété depuis : est-ce que je perds mes corrections ?
+
+Non. Ouvre le recueil, menu ⋯ › ⤒ Mettre à jour ses noms… (ou l’étape 5. Mettre à jour) et donne le nouveau tableau. L’app montre les lignes nouvelles, changées ou absentes. Quand le nouveau tableau dit autre chose que toi, elle garde ta correction tant que tu ne choisis pas l’autre. Les liens avec tes fiches et les zones restent. ↶ Annuler la mise à jour remet le registre comme il était juste avant.
+
+### Où retrouver un nom d’un registre dans l’app ?
+
+Partout où tu cherches : ⌘K (Ctrl + K sous Windows) et 🔎 Tout chercher ouvrent la bonne photo, le nom allumé. Dans Listes › Recueils, chaque page montre 📚 les noms relevés sur cette page : touche un nom, sa zone s’allume. Dans Listes › Dépouillements, chaque personne porte son état : ✓ juste, ✎ corrigée, ? à revoir.
+
+### Comment relier un nom du registre à une fiche de mon arbre ?
+
+À l’étape 4. Vérifier, l’app demande Peut-être ta fiche ? quand le nom et le prénom ressemblent à ceux d’une fiche. Si tu dis oui, le nom est relié et la zone devient l’identification de la personne sur la photo. Si tu dis non, elle ne le redemande plus. Sinon, 🔗 Relier à une fiche… te laisse choisir la fiche. L’app ne crée jamais de fiche toute seule.
+
+### Comment rendre mes corrections à la personne qui a fait le relevé ?
+
+À l’étape 5. Mettre à jour, partie Rendre tes corrections : Copier mes corrections prépare un message prêt à envoyer ; Le tableau corrigé (Excel) ou (CSV) contient tous les noms avec tes corrections. Dans l’Excel, une feuille « Zones » donne aussi la place de chaque nom sur sa photo.
+
+### Une IA, un cousin ou une association a trouvé des choses : comment les faire entrer dans l’app ?
+
+Où cliquer : Listes › 📚 Ranger ce qu’on a trouvé › 🧩 Des trouvailles (ou le menu ⋯ d’une fiche, Ranger des trouvailles…). Dis de qui ça parle et qui l’a trouvé, colle le texte, puis clique sur Lire. Avec une IA (Claude, ChatGPT, Mistral…) : clique d’abord sur 📋 Copier la consigne, colle-la à la fin de ta conversation, puis colle sa réponse dans l’app. Avec un message d’un cousin, d’une association ou d’un forum : colle-le tel quel. L’app repère les phrases qui ont une date, un nom ou un lien. Chaque chose trouvée devient une ligne à vérifier. Rien n’est écrit tant que tu n’as pas cliqué sur ＋ Ajouter. Un fichier marche aussi : texte, Word, tableau, JSON, ou un dossier zippé avec les images.
+
+### Faut-il payer, ou avoir une clé d’IA ?
+
+Non. Coller marche avec ton abonnement actuel, même gratuit, et avec toutes les IA. Tout se lit sur ton ordinateur, sans Internet. Deux façons plus automatiques existent dans 🔗 Sans rien copier, éteintes au départ : le lien avec l’application Claude de ton ordinateur (sans clé), et 🔍 Chercher avec l’IA avec ta propre clé, qui se paie à l’usage. Le prix le plus haut est montré avant chaque envoi.
+
+### Comment savoir si l’IA a inventé quelque chose ?
+
+Chaque ligne dit d’où elle vient : lu sur une image, lu sur un site, ou déduit. Clique sur Relire pour voir la phrase recopiée, la cote et la page, et sur 🔗 Vérifier les liens pour savoir quelles adresses s’ouvrent vraiment. Une ligne sans preuve n’est jamais cochée d’avance : elle va dans les pistes, pas sur la fiche. Quand ta fiche dit autre chose, l’app montre les deux et te demande. Une fois rangé, le fait garde la marque 🤖 à vérifier tant que tu n’as pas cliqué sur Je l’ai vu sur l’acte. ⚖️ Comparer avec une autre IA montre ce que deux réponses disent toutes les deux, et ce qu’une seule affirme.
+
+### Mes images entrent-elles aussi ?
+
+Oui. Sous les lignes, dépose toutes les images d’un coup, ou un dossier zippé. L’app met chacune avec le bon fait grâce à son nom, ou au numéro de page écrit dans la source ; sinon tu choisis le fait dans la liste. Tu peux écrire une légende et les droits. Une image déjà dans tes documents n’est pas mise deux fois. Pour une image vue sur Gallica ou Wikimedia Commons, ⤓ Prendre l’image sur le site la télécharge, seulement quand tu cliques. Ailleurs, enregistre-la puis dépose-la.
+
+### Je me suis trompé : comment tout enlever ?
+
+Juste après, clique sur ↶ Annuler en bas de l’écran, ou sur ↶ Tout reprendre. Plus tard : 🧩 Des trouvailles › 🗂 Ce qui est arrivé, puis ↶ Tout reprendre sur l’arrivage. Les faits, les personnes, les sources et les images ajoutés par lui s’en vont d’un coup. Ce que tu as changé toi-même depuis reste. Pour une seule ligne : sur la fiche, clique sur la marque 🤖 à vérifier, puis L’enlever de la fiche. La ligne retourne dans 📬 À vérifier.
+
+### Claude peut-il ranger tout seul dans l’app ? Peut-il lire toute ma base ?
+
+Il peut déposer, pas ranger. Dans 🧩 Des trouvailles › 🔗 Sans rien copier, clique sur 🔗 Allumer le lien… et suis les cinq étapes (il faut l’application Claude sur ton ordinateur). Ensuite, à la fin d’une conversation, écris-lui « Range tout ça dans LCNDA » : les lignes t’attendent dans 📬 À vérifier. Il ne lit rien dans ta base au départ. Si tu veux, tu lui ouvres la fiche d’un ancêtre, une à la fois, pour 24 heures au plus. Jamais une personne vivante, jamais une fiche confidentielle. Ce qu’il lit part chez son fabricant, comme ce que tu lui écris. Éteindre le lien arrête tout de suite.
+
+### Le message de mon cousin parle de plusieurs personnes : tout va-t-il sur la même fiche ?
+
+Non. L’app lit de qui parle chaque phrase. « Son frère Marcel est mort en 1918 » devient une ligne sur Marcel, pas sur la personne de la fiche. S’il y a déjà une fiche à ce nom, l’app te demande si c’est la même personne : deux personnes peuvent porter le même nom, elle ne choisit jamais à ta place. Quand la phrase dit « mon grand-père » ou nomme quelqu’un d’autre, la ligne arrive décochée avec un avertissement. Tu peux la mettre sur une autre fiche avec ✎ Corriger, puis 👤 Sur la fiche de quelqu’un d’autre…
+
+### Comment donner à l’IA ce que je sais déjà, sans tout lui raconter ?
+
+Dans 🧩 Des trouvailles, choisis la personne, puis clique sur 🔁 Préparer le résumé… L’app écrit un petit texte avec les faits connus, ce qui manque et où tu as déjà cherché. Relis-le, enlève ce que tu veux, puis copie-le au début de ta conversation. Rien ne part tout seul. Les personnes vivantes, les fiches et les faits confidentiels, et tes notes n’y sont pas.
 
 ### Comment faire un labyrinthe, et y chercher des ancêtres ?
 

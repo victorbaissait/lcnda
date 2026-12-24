@@ -313,7 +313,7 @@ function trv_file(PDO $pdo, array $row, array $ask, array &$ctx): array
         require_once __DIR__ . '/connexions.php';
         $a = cx_basket_add($pdo, ['basket_id' => 0, 'items' => [['kind' => 'datum', 'title' => rgd_short(trim($title . ' : ' . $text), 300), 'value' => trim(($row['date'] !== '' ? $row['date'] . ' · ' : '') . $body . ($quote !== '' ? "\n" . rgd_quote($quote) : '')),
             'origin' => ['kind' => 'trouvaille', 'label' => trv_source_title($row, $lot)[0], 'url' => $row['source']['adresse']]]]]);
-        $O['already'] = !$a['ids']; if ($a['ids']) { $O['own'][] = ['op' => 'panier', 'ids' => $a['ids']]; }
+        $O['already'] = !$a['ids']; if ($a['ids']) { $O['own'][] = ['op' => 'panier', 'ids' => $a['ids'], 'sum' => array_map(static fn($i) => trv_print($pdo, 'cx_basket_items', (int) $i), $a['ids'])]; }
         $O['label'] = rgd_short($text, 90) . ' → ' . i18n_t('Panier'); $O['open'] = ['kind' => 'basket', 'id' => (int) ($a['basket_id'] ?? 0)];
         return $O;
     }
@@ -384,10 +384,12 @@ function trv_relative(PDO $pdo, array $row, array $ask, array &$ctx, array &$O, 
     if (!$rel && !empty($ctx['made'][$k]) && person_exists($pdo, $ctx['made'][$k])) { $rel = $ctx['made'][$k]; }
     if (!$rel && $P['first'] === '' && $P['last'] === '') { $do(['dest' => 'note', 'person_id' => $pid, 'title' => $x['title'], 'text' => $x['body']]); return; }
     if ($rel && !person_exists($pdo, $rel)) { throw new LcndaBadInput(i18n_t('Cette fiche n’existe plus : choisis-en une autre.')); }
+    if ($rel === $pid) { throw new LcndaBadInput(i18n_t('C’est la même personne : choisis une autre fiche.')); }
     $id = $rel;
     if (in_array($how, ['parent', 'child', 'spouse'], true)) {
         $R = $do(['dest' => 'lien', 'person_id' => $pid, 'relation' => $how] + ($rel ? ['related_id' => $rel] : ['related' => $P])); $id = $rel ?: trv_new_person($R, $pid);
     } elseif ($how === 'fratrie' && ($par = array_values(array_unique(array_map('intval', child_parent_ids($pdo, $pid)))))) { // un frère, une sœur : enfant des mêmes parents (dit à l’écran avant de cocher)
+        if ($id && in_array($id, $par, true)) { throw new LcndaBadInput(i18n_t('{nom} est déjà son père ou sa mère : choisis une autre fiche.', ['nom' => person_label_by_id($pdo, $id)])); }
         foreach (array_slice($par, 0, 2) as $i => $a) { $R = $do(['dest' => 'lien', 'person_id' => $a, 'relation' => 'child'] + ($id ? ['related_id' => $id] : ['related' => $P])); $id = $id ?: trv_new_person($R, $a); }
         $O['label'] = rgd_short(person_label_by_id($pdo, $id), 90) . ' (' . ($role !== '' ? $role : i18n_t('frère ou sœur')) . ') → ' . person_label_by_id($pdo, $pid);
     } else {
@@ -395,7 +397,7 @@ function trv_relative(PDO $pdo, array $row, array $ask, array &$ctx, array &$O, 
         if ($id && $id !== $pid) {
             require_once __DIR__ . '/relations_reseau.php'; [$t, $free] = rs_type_from_role($role); $free = $t === 'autre' ? ($free !== '' ? $free : $role) : '';
             $has = db_table_exists($pdo, 'person_relations') ? (int) trv_one($pdo, 'SELECT id FROM person_relations WHERE ((person_id=? AND other_id=?) OR (person_id=? AND other_id=?)) LIMIT 1', [$pid, $id, $id, $pid]) : 0;
-            if (!$has) { $s = rs_save($pdo, ['person_id' => $pid, 'other_id' => $id, 'rel_type' => $t, 'rel_label' => $free, 'date_from' => $row['date'], 'note' => $x['quote'] !== '' ? rgd_quote($x['quote']) : '', 'source_id' => $source()['source_id'], 'source_page' => $row['source']['page']]); $O['own'][] = ['op' => 'relation', 'id' => (int) $s['id']]; $O['already'] = false; }
+            if (!$has) { $s = rs_save($pdo, ['person_id' => $pid, 'other_id' => $id, 'rel_type' => $t, 'rel_label' => $free, 'date_from' => $row['date'], 'note' => $x['quote'] !== '' ? rgd_quote($x['quote']) : '', 'source_id' => $source()['source_id'], 'source_page' => $row['source']['page']]); $O['own'][] = ['op' => 'relation', 'id' => (int) $s['id'], 'sum' => trv_print($pdo, 'person_relations', (int) $s['id']), 'source' => (int) $source()['source_id']]; $O['already'] = false; }
         }
         $O['label'] = rgd_short(person_label_by_id($pdo, $id), 90) . ($role !== '' ? ' (' . $role . ')' : '') . ' → ' . person_label_by_id($pdo, $pid);
     }
@@ -422,32 +424,66 @@ function trv_look(PDO $pdo, int $pid, string $text, array &$O): bool
 
 /* ═════════════ reprendre ═════════════ */
 
-function trv_undo_own(PDO $pdo, array $own): void
+/** ce que tu peux changer toi-même dans ce qu’une trouvaille a créé : son empreinte change avec, et « ↶ » garde alors la tienne */
+const TRV_PRINT = ['cx_basket_items' => ['basket_id', 'title', 'value', 'note', 'used'], 'person_relations' => ['person_id', 'other_id', 'other_name', 'rel_type', 'rel_label', 'date_from', 'date_to', 'place_id', 'note'],
+    'research_journal' => ['title', 'body', 'result', 'next_step'], 'investigations' => ['title', 'question', 'known_facts', 'documents', 'status']];
+function trv_print(PDO $pdo, string $t, int $id): string
 {
+    if (!isset(TRV_PRINT[$t]) || !db_table_exists($pdo, $t)) { return ''; } $r = trv_all($pdo, "SELECT * FROM {$t} WHERE id=?", [$id])[0] ?? null;
+    return $r ? substr(hash('sha256', trv_json(array_map(static fn($c) => (string) ($r[$c] ?? ''), TRV_PRINT[$t]))), 0, 16) : '';
+}
+
+/** @return array[] ce qui reste, parce que tu l’as changé toi-même depuis : [{label, person_id, on: 'fiche'|'ailleurs', hold: les fiches dont ça a besoin}] */
+function trv_undo_own(PDO $pdo, array $own): array
+{
+    $kept = []; $mine = static fn(string $t, int $id, mixed $sum): bool => is_string($sum) && $sum !== '' && ($p = trv_print($pdo, $t, $id)) !== '' && $p !== $sum;
     foreach (array_reverse($own) as $o) {
         if (!is_array($o)) { continue; } $id = safe_int($o['id'] ?? 0);
         switch ($o['op'] ?? '') {
-            case 'panier': require_once __DIR__ . '/connexions.php'; $ids = trv_ids($o['ids'] ?? []); if ($ids && db_table_exists($pdo, 'cx_basket_items')) { $pdo->exec('DELETE FROM cx_basket_items WHERE id IN (' . implode(',', $ids) . ')'); } break;
-            case 'relation': require_once __DIR__ . '/relations_reseau.php'; if (db_table_exists($pdo, 'person_relations') && trv_one($pdo, 'SELECT 1 FROM person_relations WHERE id=?', [$id])) { rs_delete($pdo, ['id' => $id]); } break;
+            case 'panier': require_once __DIR__ . '/connexions.php'; if (!db_table_exists($pdo, 'cx_basket_items')) { break; }
+                foreach (trv_ids($o['ids'] ?? []) as $k => $i) { if ($mine('cx_basket_items', $i, $o['sum'][$k] ?? '')) { $kept[] = ['label' => i18n_t('Panier') . ' : ' . (string) trv_one($pdo, 'SELECT title FROM cx_basket_items WHERE id=?', [$i]), 'person_id' => 0, 'on' => 'ailleurs']; continue; } $pdo->prepare('DELETE FROM cx_basket_items WHERE id=?')->execute([$i]); } break;
+            case 'relation': require_once __DIR__ . '/relations_reseau.php'; $r = db_table_exists($pdo, 'person_relations') ? (trv_all($pdo, 'SELECT person_id, other_id FROM person_relations WHERE id=?', [$id])[0] ?? null) : null; if (!$r) { break; }
+                if ($mine('person_relations', $id, $o['sum'] ?? '')) { $kept[] = ['label' => person_label_by_id($pdo, (int) $r['person_id']) . ((int) $r['other_id'] ? ' ↔ ' . person_label_by_id($pdo, (int) $r['other_id']) : ''), 'person_id' => (int) $r['person_id'], 'on' => 'fiche', 'hold' => [(int) $r['person_id'], (int) $r['other_id']]]; break; } rs_delete($pdo, ['id' => $id]); if (!empty($o['source'])) { rgd_free_made($pdo, ['done' => [['table' => 'sources', 'id' => safe_int($o['source'])]]]); } break; // sa source, si plus rien ne s’en sert
             case 'cases': // la valeur d’avant, case par case, si personne n’y a retouché depuis
-                if (!person_exists($pdo, $id)) { break; } assert_person_unlocked($pdo, $id);
-                foreach (['physical_description', 'height_text', 'eye_color'] as $c) { if (isset($o['now'][$c])) { $pdo->prepare("UPDATE persons SET {$c}=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND {$c}=?")->execute([(string) ($o['was'][$c] ?? ''), $id, (string) $o['now'][$c]]); } }
-                break;
-            case 'journal': if (trv_one($pdo, 'SELECT 1 FROM research_journal WHERE id=?', [$id])) { delete_research_note($pdo, ['id' => $id]); } break;
-            case 'enquete': // créée pour cet arrivage : elle s’en va si rien d’autre n’y a été mis
-                if (!record_exists($pdo, 'investigations', $id)) { break; } $busy = false;
+                if (!person_exists($pdo, $id)) { break; } assert_person_unlocked($pdo, $id); $cur = trv_all($pdo, 'SELECT * FROM persons WHERE id=?', [$id])[0] ?? []; $left = [];
+                foreach (['physical_description' => 'Signalement', 'height_text' => 'Taille', 'eye_color' => 'Yeux'] as $c => $w) { if (!isset($o['now'][$c])) { continue; } $v = (string) ($cur[$c] ?? '');
+                    if ($v === (string) $o['now'][$c]) { $pdo->prepare("UPDATE persons SET {$c}=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([(string) ($o['was'][$c] ?? ''), $id]); } elseif ($v !== '' && $v !== (string) ($o['was'][$c] ?? '')) { $left[] = i18n_t($w); } }
+                if ($left) { $kept[] = ['label' => implode(', ', $left) . ' → ' . person_label_by_id($pdo, $id), 'person_id' => $id, 'on' => 'fiche', 'hold' => [0]]; } break;
+            case 'journal': if (!trv_one($pdo, 'SELECT 1 FROM research_journal WHERE id=?', [$id])) { break; }
+                if ($mine('research_journal', $id, $o['sum'] ?? '')) { $kept[] = ['label' => (string) trv_one($pdo, 'SELECT title FROM research_journal WHERE id=?', [$id]), 'person_id' => 0, 'on' => 'ailleurs']; break; } delete_research_note($pdo, ['id' => $id]); break;
+            case 'enquete': // créée pour cet arrivage : elle s’en va si rien d’autre n’y a été mis, et si tu ne l’as pas changée
+                if (!record_exists($pdo, 'investigations', $id)) { break; } $busy = $mine('investigations', $id, $o['sum'] ?? '');
                 foreach (rgd_tables_with($pdo, 'investigation_id') as $t) { if (in_array($t, ['trouvailles', 'investigation_persons'], true)) { continue; } if (trv_one($pdo, 'SELECT 1 FROM "' . str_replace('"', '', $t) . '" WHERE investigation_id=? LIMIT 1', [$id])) { $busy = true; } }
-                if (!$busy) { delete_investigation($pdo, ['id' => $id]); } break;
+                if ($busy) { $kept[] = ['label' => i18n_t('Enquête') . ' : ' . (string) trv_one($pdo, 'SELECT title FROM investigations WHERE id=?', [$id]), 'person_id' => 0, 'on' => 'ailleurs']; } else { delete_investigation($pdo, ['id' => $id]); } break;
         }
     }
+    return $kept;
 }
 
-/** une ligne rangée redevient « à vérifier », et tout ce qu’elle avait écrit s’en va */
-function trv_undo_item(PDO $pdo, array $r): void
+/** ce que lib/ranger_dest.php dit avoir gardé : [{label, person_id, table, id}] */
+function trv_kept(array $L, string $label, int $pid): array
 {
-    $c = trv_arr($r['receipt_json']); trv_undo_own($pdo, is_array($c['own'] ?? null) ? $c['own'] : []);
-    foreach (array_reverse(is_array($c['r'] ?? null) ? $c['r'] : []) as $R) { if (is_array($R)) { rgd_undo($pdo, $R); } }
+    $out = []; foreach ($L as $k) { if (is_array($k)) { $l = rgd_str($k['label'] ?? '', 300); $out[] = ['label' => $l !== '' ? $l : rgd_str($label, 300), 'person_id' => safe_int($k['person_id'] ?? 0) ?: $pid, 'on' => in_array($k['table'] ?? '', ['investigation_items', 'investigation_negatives', 'investigation_media', 'research_journal', 'atelier_items', 'history_events', 'village_memo', 'cited_names', 'courriers', 'person_folder_items'], true) ? 'ailleurs' : 'fiche']; } }
+    return $out;
+}
+
+/** une ligne rangée redevient « à vérifier », et tout ce qu’elle avait écrit s’en va ; ce que tu as changé toi-même reste, et la ligne avec : [ce qui est gardé, la ligne est encore rangée] */
+function trv_undo_item(PDO $pdo, array $r): array
+{
+    foreach (trv_arr($r['seen_json']) as $w) { if (is_array($w)) { $pdo->prepare("UPDATE source_links SET quality=? WHERE id=? AND quality='3'")->execute([rgd_str($w[1] ?? '', 20), safe_int($w[0] ?? 0)]); } } // « vu sur l’acte » n’est pas une correction
+    $c = trv_arr($r['receipt_json']); $kept = trv_undo_own($pdo, is_array($c['own'] ?? null) ? $c['own'] : []);
+    $hold = array_merge([], ...array_column($kept, 'hold')); $tie = db_table_exists($pdo, 'person_relations'); $kept = array_map(static fn($k) => array_diff_key($k, ['hold' => 1]), $kept);
+    foreach (in_array(0, $hold, true) ? [] : array_reverse(is_array($c['r'] ?? null) ? $c['r'] : []) as $R) { // (0 : le signalement est gardé, sa source aussi)
+        if (!is_array($R)) { continue; } $L = array_filter(is_array($R['done'] ?? null) ? $R['done'] : [], 'is_array'); $new = array_map(static fn($d) => safe_int($d['id'] ?? 0), array_filter($L, static fn($d) => ($d['table'] ?? '') === 'persons' && !isset($d['was'])));
+        if (array_intersect($new, $hold)) { continue; } // la fiche créée pour un lien que tu as changé : elle reste avec lui
+        $tied = $tie ? array_values(array_filter($new, static fn($i) => (bool) trv_one($pdo, 'SELECT 1 FROM person_relations WHERE other_id=? LIMIT 1', [$i]))) : []; // tu l’as reliée toi-même à quelqu’un (parrain, voisin…) : elle reste
+        array_push($kept, ...trv_kept(rgd_undo($pdo, $R, !$tied), (string) $r['label'], (int) $r['person_id'])); if (!$tied) { continue; }
+        rgd_free_made($pdo, ['done' => array_values(array_filter($L, static fn($d) => ($d['table'] ?? '') !== 'persons' || !in_array(safe_int($d['id'] ?? 0), $tied, true)))] + $R);
+        foreach ($tied as $i) { if (person_exists($pdo, $i)) { $kept[] = ['label' => person_label_by_id($pdo, $i), 'person_id' => $i, 'on' => 'fiche']; } }
+    }
+    if ($kept && (!(int) $r['event_id'] || trv_one($pdo, 'SELECT 1 FROM events WHERE id=?', [(int) $r['event_id']]))) { foreach (trv_arr($r['seen_json']) as $w) { if (is_array($w)) { $pdo->prepare("UPDATE source_links SET quality='3' WHERE id=?")->execute([safe_int($w[0] ?? 0)]); } } return [$kept, true]; }
     $pdo->prepare("UPDATE trouvailles_items SET state='a_verifier', receipt_json='', event_id=NULL, seq=0, seen=0, seen_json='', filed_at='', label='' WHERE id=?")->execute([(int) $r['id']]);
+    return [$kept, false];
 }
 
 /** les images entrées avec l’arrivage, quand plus rien ne s’en sert */
@@ -582,7 +618,7 @@ function trv_place(PDO $pdo, array $d): array
     $title = rgd_str($d['enquete'] ?? '', 200);
     if (!(int) $lot['investigation_id'] && $title !== '') { // 🕵️ une enquête neuve, pour ces trouvailles
         if (!(int) $lot['person_id']) { throw new LcndaBadInput(i18n_t('Choisis d’abord la personne.')); }
-        $inv = (int) save_investigation($pdo, ['person_id' => (int) $lot['person_id'], 'title' => $title, 'status' => 'open'])['id']; $own[] = ['op' => 'enquete', 'id' => $inv]; $lot['investigation_id'] = $inv;
+        $inv = (int) save_investigation($pdo, ['person_id' => (int) $lot['person_id'], 'title' => $title, 'status' => 'open'])['id']; $own[] = ['op' => 'enquete', 'id' => $inv, 'sum' => trv_print($pdo, 'investigations', $inv)]; $lot['investigation_id'] = $inv;
         $pdo->prepare('UPDATE trouvailles SET investigation_id=? WHERE id=?')->execute([$inv, $lid]);
     }
     $ids = $kept['ids']; $made = []; // les fiches déjà créées par cet arrivage : jamais deux fois la même
@@ -610,21 +646,24 @@ function trv_place(PDO $pdo, array $d): array
         $day = trv_day((string) $lot['found_on']); $cnt = static fn(string $k): int => count(array_filter($done, static fn($x) => !$x['already'] && ($rows[$x['i']]['ask']['dest'] ?? '') === $k)); $facts = $n - $cnt('piste') - $cnt('rien'); $say = [];
         if ($facts) { $say[] = $facts > 1 ? i18n_t('{n} infos rangées', ['n' => $facts]) : i18n_t('1 info rangée'); } if ($cnt('piste')) { $say[] = $cnt('piste') > 1 ? i18n_t('{n} pistes', ['n' => $cnt('piste')]) : i18n_t('1 piste'); } if ($cnt('rien')) { $say[] = $cnt('rien') > 1 ? i18n_t('{n} recherches sans résultat', ['n' => $cnt('rien')]) : i18n_t('1 recherche sans résultat'); }
         $j = save_research_note($pdo, ['person_id' => (int) $lot['person_id'], 'title' => i18n_t('Trouvailles : {nom}, {date}', ['nom' => trv_who_text($lot), 'date' => $day]), 'body' => ($lot['via'] === 'cle' && $lot['title'] !== '' ? i18n_t('Question : {q}', ['q' => $lot['title']]) . "\n" : '') . implode("\n", array_slice(array_map(static fn($x) => '- ' . $x['label'], array_filter($done, static fn($x) => !$x['already'])), 0, 60)), 'result' => implode(', ', $say), 'next_step' => '']);
-        $own[] = ['op' => 'journal', 'id' => (int) $j['id']];
+        $own[] = ['op' => 'journal', 'id' => (int) $j['id'], 'sum' => trv_print($pdo, 'research_journal', (int) $j['id'])];
     }
     $pdo->prepare('UPDATE trouvailles SET media_json=?, own_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([trv_json($media), trv_json($own), $lid]);
     if (function_exists('log_change')) { log_change($pdo, (int) $lot['person_id'] ? 'person' : 'trouvailles', (int) $lot['person_id'] ?: $lid, 'update', 'Trouvailles rangées : ' . $n . ($n > 1 ? ' lignes' : ' ligne')); }
     return ['lot_id' => $lid, 'filed' => $n, 'already' => $already, 'problems' => $bad, 'done' => $done, 'new_lot' => $new];
 }
 
-/** ↶ tout reprendre (l’arrivage entier, ou quelques lignes) : images comprises */
+/** ↶ tout reprendre (l’arrivage entier, ou quelques lignes) : images comprises ; ce que tu as changé toi-même reste, et c’est dit (kept ; still = les lignes encore rangées) */
 function trv_back(PDO $pdo, array $d): array
 {
-    $lot = trv_lot_row($pdo, safe_int($d['lot_id'] ?? 0)); $only = trv_ids($d['ids'] ?? [], TRV_ROWS); $n = 0;
-    foreach (trv_all($pdo, "SELECT * FROM trouvailles_items WHERE lot_id=? AND state IN ('range','deja') AND receipt_json<>'' ORDER BY seq DESC, id DESC", [(int) $lot['id']]) as $r) { if ($only && !in_array((int) $r['id'], $only, true)) { continue; } trv_undo_item($pdo, $r); $n += $r['state'] === 'range' ? 1 : 0; } // « déjà là » : rien à enlever, la ligne redevient seulement à vérifier
-    if (!trv_one($pdo, "SELECT 1 FROM trouvailles_items WHERE lot_id=? AND state='range' LIMIT 1", [(int) $lot['id']])) { trv_undo_own($pdo, trv_arr($lot['own_json'])); $pdo->prepare("UPDATE trouvailles SET own_json='[]' WHERE id=?")->execute([(int) $lot['id']]); }
+    $lot = trv_lot_row($pdo, safe_int($d['lot_id'] ?? 0)); $only = trv_ids($d['ids'] ?? [], TRV_ROWS); $n = 0; $kept = []; $still = [];
+    foreach (trv_all($pdo, "SELECT * FROM trouvailles_items WHERE lot_id=? AND state IN ('range','deja') AND receipt_json<>'' ORDER BY seq DESC, id DESC", [(int) $lot['id']]) as $r) {
+        if ($only && !in_array((int) $r['id'], $only, true)) { continue; }
+        [$k, $in] = trv_undo_item($pdo, $r); array_push($kept, ...$k); if ($in) { $still[] = (int) $r['id']; } elseif ($r['state'] === 'range') { $n++; } // « déjà là » : rien à enlever, la ligne redevient seulement à vérifier
+    }
+    if (!trv_one($pdo, "SELECT 1 FROM trouvailles_items WHERE lot_id=? AND state='range' LIMIT 1", [(int) $lot['id']])) { array_push($kept, ...trv_undo_own($pdo, trv_arr($lot['own_json']))); $pdo->prepare("UPDATE trouvailles SET own_json='[]' WHERE id=?")->execute([(int) $lot['id']]); }
     trv_drop_media($pdo, $lot);
-    return ['lot_id' => (int) $lot['id'], 'undone' => $n];
+    return ['lot_id' => (int) $lot['id'], 'undone' => $n, 'kept' => array_values(array_unique($kept, SORT_REGULAR)), 'still' => $still];
 }
 
 /** ✓ Vu sur l’acte : la marque s’en va, et la citation devient une preuve directe (reprenable) */

@@ -73,8 +73,8 @@
         RU.load().then(async () => { if (!host.isConnected) return; fillDeps(host); await RU.counts(); if (host.isConnected) refresh(host); }).catch(e => { if (host.isConnected) { host._tu.no = e?.message || T('Ça n’a pas marché. Essaie encore.'); numero(host); } });
         mineCotes(host); if (o.at) setTimeout(() => goTo(host, o.at, false), 60); return d;
     }
-    const goTo = (host, k, smooth = true) => { const el = host.querySelector(`[data-tu-sec="${k}"]`); if (!el) return; const box = host.closest('dialog'), head = box?.querySelector('.modal-head');
-        if (head) el.style.scrollMarginTop = Math.max(8, head.offsetHeight + 12 - (parseFloat(getComputedStyle(box).scrollPaddingTop) || 0)) + 'px'; // le titre de la partie passe sous l'en-tête de la fenêtre, qui reste en haut
+    const goTo = (host, k, smooth = true) => { const el = host.querySelector(`[data-tu-sec="${k}"]`); if (!el) return; const head = host.closest('dialog')?.querySelector('.modal-head'); let box = host; while (box && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement;
+        if (head && box) el.style.scrollMarginTop = Math.max(8, Math.round(head.getBoundingClientRect().bottom - box.getBoundingClientRect().top) + 12) + 'px'; // le titre de la partie passe sous l'en-tête de la fenêtre, qui reste en haut
         el.scrollIntoView({block: 'start', behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'}); el.focus({preventScroll: true}); };
 
     const BODY = {

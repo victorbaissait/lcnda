@@ -1798,6 +1798,15 @@ Listes › Recherche et organisation. Maquette validée : docs/design/ranger-ce-
   ouverte MCP) dépose des lignes à vérifier, et ne lit qu’une fiche ouverte exprès ; éteint au départ (lib/trouvailles_lien.php, lib/trouvailles_porte.php).
 - Consultation et invités : aucune écriture ; les trouvailles ne sont pas rendues du tout. Une fiche confidentielle ou peut-être vivante ne part jamais vers une IA.
 
+## 🗺 Comtés des États-Unis (heritage-diagram-cartes.js, assets/data/geo/us-comtes.json.gz)
+
+- Le niveau « Comtés » d’une carte des États-Unis montre tous les comtés et équivalents (U.S. Census Bureau, limites de 2017, domaine public). Chaque zone garde l’État où elle est (`z.parent` = « US-TX »…).
+- Deux comtés de même nom ne se mélangent pas : une donnée peut dire l’État à côté du comté, et la légende écrit alors les deux.
+- `parentLines` (« Limites des États par-dessus les comtés ») ne se montre que pour une carte dont les zones ont un parent.
+- L’Alaska, Hawaï et les territoires vont dans leurs vignettes, réunis par État (`islandGroups`, noms dans `PARENT_NAMES`), jamais comté par comté.
+- « ＋ Toutes les zones de la carte » remplit le tableau avec tous les comtés du cadrage : une couleur par classe, pas une par comté.
+- Avec des milliers de petites zones, les contours s’affinent (`heritage-diagram-cartes-mots-*.js`) : sinon ils mangent les couleurs.
+
 ## 📚 Regarde là, et le guide des archives (heritage-regarde-la*.js, app-inventaires-core.js, app-cotes-core.js, lib/regarde_la.php, regarde-la.css)
 
 - Pour chaque acte qui manque : `LCNDA_EXT.regardeLa.slot(manque)` pose une place, remplie seulement quand elle devient visible. L’app dit **où chercher**, jamais que

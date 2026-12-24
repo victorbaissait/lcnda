@@ -206,7 +206,7 @@ function rgt_places(PDO $pdo, array $r): array
     if (!empty($r['recueil_id'])) { $s = $pdo->prepare('SELECT id, media_id, page_id FROM recueil_images WHERE recueil_id=? ORDER BY page_id IS NULL, id DESC'); $s->execute([(int) $r['recueil_id']]); foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $i) { if ($i['page_id'] !== null || !isset($img[(int) $i['media_id']])) { $img[(int) $i['media_id']] = [(int) $i['id'], (int) $i['page_id']]; } } }
     $s = $pdo->prepare('SELECT k, media_id FROM rgt_photos WHERE registre_id=? ORDER BY ordre, k'); $s->execute([(int) $r['id']]);
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) { $mid = (int) $p['media_id']; $out[(string) $p['k']] = [$mid, $img[$mid][0] ?? 0, $img[$mid][1] ?? 0]; }
-    foreach (rgt_photos_en_plus($pdo, $r) as $k => $p) { $out[(string) $k] ??= [(int) $p['media_id'], $img[(int) $p['media_id']][0] ?? 0, $img[(int) $p['media_id']][1] ?? 0]; }
+    foreach (rgt_photos_en_plus($pdo, $r) as $k => $p) { if (empty($out[(string) $k][0])) { $out[(string) $k] = [(int) $p['media_id'], $img[(int) $p['media_id']][0] ?? 0, $img[(int) $p['media_id']][1] ?? 0]; } } // celle qui manquait aussi
     return $out;
 }
 /** « IMG_3196.JPG » → « 3196 » (comme photoKey() du moteur) */
@@ -216,20 +216,24 @@ function rgt_photo_key(string $n): string
     $b = (string) preg_replace('/^(photo|image|vue|img|dsc[nf]?|p)[ _-]*(?=\d)/', '', $b);
     return rgt_key(preg_match('/^\d{1,15}$/', $b) ? (string) (int) $b : $b);
 }
+/** ce qui est une photo : l'image, et aussi le « document » ou la « carte postale » dont le fichier est une image (une page de registre est souvent classée « document ») */
+const RGT_PHOTO = "(m.media_type='image' OR lower(m.filename) GLOB '*.jpg' OR lower(m.filename) GLOB '*.jpeg' OR lower(m.filename) GLOB '*.png' OR lower(m.filename) GLOB '*.webp' OR lower(m.filename) GLOB '*.gif' OR lower(m.filename) GLOB '*.avif' OR lower(m.filename) GLOB '*.bmp' OR lower(m.filename) GLOB '*.tif' OR lower(m.filename) GLOB '*.tiff' OR lower(m.filename) GLOB '*.hei[cf]')";
 /** les photos ajoutées au recueil depuis (Recueils › ajouter des photos) : elles rejoignent le registre sous leur numéro → k => photo */
 function rgt_photos_en_plus(PDO $pdo, array $r): array
 {
     if (empty($r['recueil_id'])) { return []; } $out = [];
-    $s = $pdo->prepare("SELECT i.media_id, m.title, m.filename, m.thumbnail FROM recueil_images i JOIN media m ON m.id=i.media_id WHERE i.recueil_id=? AND i.page_id IS NOT NULL AND i.role<>'detail' AND m.media_type='image' AND NOT EXISTS(SELECT 1 FROM rgt_photos p WHERE p.registre_id=? AND p.media_id=i.media_id) ORDER BY i.id LIMIT 4000");
+    $s = $pdo->prepare("SELECT i.media_id, m.title, m.filename, m.thumbnail FROM recueil_images i JOIN media m ON m.id=i.media_id WHERE i.recueil_id=? AND i.page_id IS NOT NULL AND i.role<>'detail' AND " . RGT_PHOTO . " AND NOT EXISTS(SELECT 1 FROM rgt_photos p WHERE p.registre_id=? AND p.media_id=i.media_id) ORDER BY i.id LIMIT 4000");
     $s->execute([(int) $r['recueil_id'], (int) $r['id']]);
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) { $k = rgt_photo_key((string) $p['title']) ?: rgt_photo_key((string) $p['filename']); if ($k !== '' && !isset($out[$k])) { $out[$k] = $p; } }
     return $out;
 }
-/** … et elles y sont écrites à la première écriture */
+/** … et elles y sont écrites à la première écriture ; les noms qui attendaient leur photo vont à sa page */
 function rgt_photos_rejoindre(PDO $pdo, array $r): void
 {
     $l = rgt_photos_en_plus($pdo, $r); if (!$l) { return; } $s = $pdo->prepare('SELECT COALESCE(MAX(ordre),0) FROM rgt_photos WHERE registre_id=?'); $s->execute([(int) $r['id']]); $o = (int) $s->fetchColumn(); $s->closeCursor();
-    $ins = $pdo->prepare('INSERT OR IGNORE INTO rgt_photos(registre_id, k, ordre, nom, media_id) VALUES(?,?,?,?,?)'); foreach ($l as $k => $p) { $ins->execute([(int) $r['id'], (string) $k, ++$o, rgt_txt($p['title'] ?: $p['filename'], 300), (int) $p['media_id']]); }
+    $ins = $pdo->prepare('INSERT INTO rgt_photos(registre_id, k, ordre, nom, media_id) VALUES(?,?,?,?,?) ON CONFLICT(registre_id, k) DO UPDATE SET media_id=excluded.media_id, w=0, h=0 WHERE rgt_photos.media_id IS NULL'); $n = 0;
+    foreach ($l as $k => $p) { $ins->execute([(int) $r['id'], (string) $k, ++$o, rgt_txt($p['title'] ?: $p['filename'], 300), (int) $p['media_id']]); $n += $ins->rowCount(); }
+    if ($n && $r['etat'] === 'pret') { rgt_pages_citees($pdo, $r, true); }
 }
 /** page du recueil → numéro de page du dépouillement */
 function rgt_dpages(PDO $pdo, array $r): array
@@ -351,7 +355,7 @@ function rgt_params(int $rid, float $n, array $x, int $annee, float $zmax = 130.
 function rgt_set_photos(PDO $pdo, array $d): array
 {
     $r = rgt_row($pdo, safe_int($d['id'] ?? 0)); if ($r['etat'] !== 'envoi') { throw new LcndaBadInput('Ce registre est déjà fabriqué.'); }
-    $m = $pdo->prepare("SELECT created_at FROM media WHERE id=? AND media_type='image'"); $n = 0;
+    $m = $pdo->prepare('SELECT m.created_at FROM media m WHERE m.id=? AND ' . RGT_PHOTO); $n = 0;
     $u = $pdo->prepare('UPDATE rgt_photos SET media_id=?, nouveau=?, w=CASE WHEN ?>0 THEN ? ELSE w END, h=CASE WHEN ?>0 THEN ? ELSE h END WHERE registre_id=? AND k=?');
     foreach (array_slice(is_array($d['items'] ?? null) ? $d['items'] : [], 0, 500) as $x) {
         if (!is_array($x)) { continue; }
@@ -558,8 +562,8 @@ function rgt_get(PDO $pdo, array $q): array
     $k = rcdp_kiosk(); $plan = rgt_arr($r['plan_json']);
     $rec = rcdp_recueil_row($pdo, (int) $r['recueil_id']) ?: []; $dp = rgt_dpages($pdo, $r); $places = rgt_places($pdo, $r);
     $s = $pdo->prepare('SELECT p.k, p.nom, p.media_id, p.w, p.h, p.info_json, m.filename, m.thumbnail, m.title FROM rgt_photos p LEFT JOIN media m ON m.id=p.media_id WHERE p.registre_id=? ORDER BY p.ordre, p.k'); $s->execute([$id]);
-    $photos = []; foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) { $photos[] = ['k' => (string) $p['k'], 'nom' => $p['nom'], 'media_id' => (int) $p['media_id'], 'filename' => (string) $p['filename'], 'thumbnail' => (string) ($p['thumbnail'] ?: $p['filename']), 'w' => (int) $p['w'], 'h' => (int) $p['h'], 'info' => rgt_arr($p['info_json']) ?: null, 'page' => $places[(string) $p['k']][2] ?? 0]; }
-    $vus = array_flip(array_map('strval', array_column($photos, 'k'))); foreach (rgt_photos_en_plus($pdo, $r) as $kk => $p) { if (!isset($vus[(string) $kk])) { $photos[] = ['k' => (string) $kk, 'nom' => (string) ($p['title'] ?: $p['filename']), 'media_id' => (int) $p['media_id'], 'filename' => (string) $p['filename'], 'thumbnail' => (string) ($p['thumbnail'] ?: $p['filename']), 'w' => 0, 'h' => 0, 'info' => null, 'page' => $places[(string) $kk][2] ?? 0]; } }
+    $plus = rgt_photos_en_plus($pdo, $r); $photos = []; foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) { if (!(int) $p['media_id'] && isset($plus[(string) $p['k']])) { $p = $plus[(string) $p['k']] + ['w' => 0, 'h' => 0] + $p; } $photos[] = ['k' => (string) $p['k'], 'nom' => $p['nom'], 'media_id' => (int) $p['media_id'], 'filename' => (string) $p['filename'], 'thumbnail' => (string) ($p['thumbnail'] ?: $p['filename']), 'w' => (int) $p['w'], 'h' => (int) $p['h'], 'info' => rgt_arr($p['info_json']) ?: null, 'page' => $places[(string) $p['k']][2] ?? 0]; }
+    $vus = array_flip(array_map('strval', array_column($photos, 'k'))); foreach ($plus as $kk => $p) { if (!isset($vus[(string) $kk])) { $photos[] = ['k' => (string) $kk, 'nom' => (string) ($p['title'] ?: $p['filename']), 'media_id' => (int) $p['media_id'], 'filename' => (string) $p['filename'], 'thumbnail' => (string) ($p['thumbnail'] ?: $p['filename']), 'w' => 0, 'h' => 0, 'info' => null, 'page' => $places[(string) $kk][2] ?? 0]; } }
     $s = $pdo->prepare('SELECT p.id, p.label, i.media_id AS best FROM recueil_pages p LEFT JOIN recueil_images i ON i.id=p.best_image_id WHERE p.recueil_id=? ORDER BY p.position, p.id'); $s->execute([(int) $r['recueil_id']]);
     $pages = []; foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $n => $p) { $pages[] = ['id' => (int) $p['id'], 'num' => $n + 1, 'nom' => (string) $p['label'], 'best' => (int) $p['best'], 'dp' => $dp[(int) $p['id']] ?? '']; }
     // les lignes : du JSON déjà écrit, assemblé tel quel (17 000 lignes ne remplissent pas la mémoire)
@@ -686,11 +690,8 @@ function rgt_pages_set(PDO $pdo, array $d): array
         $was = []; foreach ($places as $p) { $was[$p[2]] = true; }
         $vides = []; $did = (int) $r['archive_digest_id'];
         foreach (array_map('intval', $left->fetchAll(PDO::FETCH_COLUMN)) as $pid) { if (isset($was[$pid]) && !isset($taken[$pid])) { delete_recueil_page($pdo, ['id' => $pid]); $pdo->prepare('DELETE FROM recueil_digest_pages WHERE page_id=?')->execute([$pid]); if (isset($dp[$pid])) { $vides[] = $dp[$pid]; } } }
-        // les nouvelles pages dans le dépouillement : « 12 bis », juste après la page 12
         if ((int) $r['archive_digest_id'] && rcdp_digest_row($pdo, (int) $r['archive_digest_id'])) {
-            $used = array_flip(array_map('strval', array_values($dp))); foreach ($vides as $n) { unset($used[$n]); } $prev = '0';
-            foreach ($order as $pid) { if (isset($dp[$pid])) { $prev = $dp[$pid]; continue; } $avant = $vu[$pid] ?? ''; $base = preg_replace('/ (bis|ter|\(\d+\))$/', '', $prev); foreach ([' bis', ' ter', ...array_map(static fn($n) => " ($n)", range(4, 60))] as $x) { if (!isset($used[$base . $x])) { break; } } $name = $avant !== '' && !isset($used[$avant]) ? $avant : $base . $x; $used[$name] = true; // la page d'avant, si elle revient
-                rgt_digest_pages($pdo, $did, [$name]); rcdp_do_link($pdo, $rid, [['id' => $pid, 'num' => 1, 'label' => '']], $did, $name, true); $dp[$pid] = $name; $prev = $name; }
+            rgt_pages_neuves($pdo, $r, $order, $dp, $vu, $vides);
         }
         rgt_repage($pdo, $r); if ($vides) { rgt_digest_pages($pdo, $did, [], $vides); }
     }
@@ -704,6 +705,37 @@ function rgt_pages_set(PDO $pdo, array $d): array
     unset($plan['pages'], $plan['chapitres']);
     $pdo->prepare('UPDATE rgt_registres SET plan_json=?, recu_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([rgt_json($plan), rgt_json($recu), $id]); recueil_touch($pdo, $rid);
     return ['pages' => count($order)];
+}
+/** des pages du recueil entrent dans le dépouillement, à leur place : « 12 bis » juste après la page 12 ; après la dernière, le numéro suivant.
+ *  $order : les pages, dans l'ordre ; $dp : page → numéro (complété ici) ; $vu : le numéro qu'une page avait, si elle revient ; $vides : numéros rendus */
+function rgt_pages_neuves(PDO $pdo, array $r, array $order, array &$dp, array $vu = [], array $vides = []): void
+{
+    $did = (int) $r['archive_digest_id']; $used = array_flip(array_map('strval', array_values($dp))); foreach ($vides as $n) { unset($used[$n]); }
+    $la = array_flip(array_map('strval', rcdp_digest_pages($pdo, $did))); $der = -1; foreach ($order as $i => $pid) { if (isset($dp[$pid])) { $der = $i; } } $prev = '0'; $neuves = [];
+    foreach ($order as $i => $pid) {
+        if (isset($dp[$pid])) { $prev = (string) $dp[$pid]; continue; }
+        $avant = $vu[$pid] ?? ''; $base = (string) preg_replace('/ (bis|ter|\(\d+\))$/', '', $prev); $suite = ctype_digit($base) ? (string) ((int) $base + 1) : '';
+        if ($avant !== '' && !isset($used[$avant])) { $name = $avant; } // la page d'avant, si elle revient
+        elseif ($i > $der && $suite !== '' && !isset($used[$suite]) && !isset($la[$suite])) { $name = $suite; }
+        else { foreach ([' bis', ' ter', ...array_map(static fn($n) => " ($n)", range(4, 60))] as $x) { if (!isset($used[$base . $x])) { break; } } $name = $base . $x; }
+        $used[$name] = true; $dp[$pid] = $name; $prev = $name; $neuves[$pid] = $name;
+    }
+    if (!$neuves) { return; } rgt_digest_pages($pdo, $did, array_values($neuves));
+    // les pages qui se suivent sont reliées ensemble : une ligne dans l'historique, pas cinq cents
+    $rang = array_flip(array_map('strval', rcdp_digest_pages($pdo, $did))); $num = []; foreach (rcdp_recueil_pages($pdo, (int) $r['recueil_id']) as $p) { $num[$p['id']] = $p['num']; } $lots = []; $n = -1; $der = -9;
+    foreach ($neuves as $pid => $name) { $ici = $rang[$name] ?? -9; if ($ici < 0 || $ici !== $der + 1 || count($lots[$n]['pages']) >= 1000) { $lots[++$n] = ['de' => (string) $name, 'pages' => []]; } $lots[$n]['pages'][] = ['id' => $pid, 'num' => $num[$pid] ?? 1, 'label' => '']; $der = $ici; }
+    foreach ($lots as $l) { rcdp_do_link($pdo, (int) $r['recueil_id'], $l['pages'], $did, $l['de'], true); }
+}
+/** des photos arrivées après coup (ajoutées au recueil, ou citées par un nouveau tableau) : leur page entre dans le dépouillement, et leurs noms y vont */
+function rgt_pages_citees(PDO $pdo, array $r, bool $toujours = false): void
+{
+    $did = (int) $r['archive_digest_id']; $rid = (int) $r['recueil_id']; if (!$did || !$rid || rcdp_digest_row($pdo, $did) === null) { return; }
+    $places = rgt_places($pdo, $r); $dp = rgt_dpages($pdo, $r); $neuves = [];
+    $s = $pdo->prepare('SELECT DISTINCT ks FROM rgt_lignes WHERE registre_id=? AND hors=0'); $s->execute([(int) $r['id']]);
+    foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $ks) { foreach (explode(',', trim((string) $ks, ',')) as $k) { $p = $places[$k][2] ?? 0; if ($p && !isset($dp[$p])) { $neuves[$p] = true; } } }
+    if (!$neuves && !$toujours) { return; }
+    if ($neuves) { rgt_pages_neuves($pdo, $r, array_values(array_filter(array_column(rcdp_recueil_pages($pdo, $rid), 'id'), static fn($p) => isset($dp[$p]) || isset($neuves[$p]))), $dp); }
+    rgt_repage($pdo, $r);
 }
 /** les pages d'un dépouillement : ajouter celles qui manquent, retirer celles qui n'ont plus rien (ni nom, ni photo, ni texte, ni note) */
 function rgt_digest_pages(PDO $pdo, int $did, array $plus, array $moins = []): void
@@ -846,7 +878,7 @@ function rgt_maj(PDO $pdo, array $d): array
         } else { $x['digest_person_id'] = 0; $pid = rgt_suit($pdo, $r, $x, $places, $dp); $mv->execute([$id, $pid ?: null, $x['zones_json'], (int) $x['id']]); $n['neuves']++; }
     }
     foreach ($old as $lid => $x) { if (isset($keep[$lid])) { continue; } rgt_defaire_lien($pdo, rgt_arr($x['lien_json'])); $pdo->prepare('DELETE FROM archive_digest_people WHERE id=? AND archive_digest_id=?')->execute([(int) $x['digest_person_id'], (int) $r['archive_digest_id']]); $pdo->prepare('DELETE FROM rgt_lignes WHERE id=?')->execute([$lid]); $n['retirees']++; }
-    $pdo->prepare('DELETE FROM rgt_registres WHERE id=?')->execute([$mid]);
+    rgt_pages_citees($pdo, $r); $pdo->prepare('DELETE FROM rgt_registres WHERE id=?')->execute([$mid]);
     log_change($pdo, 'recueil', (int) $r['recueil_id'], 'registre', 'Registre « ' . $r['titre'] . ' » mis à jour : ' . $n['neuves'] . ' noms nouveaux, ' . $n['retirees'] . ' retirés');
     return ['id' => $id] + $n;
 }

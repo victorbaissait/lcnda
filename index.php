@@ -384,7 +384,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/document-lu.css?v=2"><!-- 📄 Un document -->
     <link rel="stylesheet" href="assets/css/registre-entier.css?v=3"><!-- 📚 Tout un registre -->
     <link rel="stylesheet" href="assets/css/trouvailles.css?v=2"><!-- 🧩 Des trouvailles -->
-    <link rel="stylesheet" href="assets/css/regarde-la.css?v=3"><!-- 📚 Regarde là, lire une cote -->
+    <link rel="stylesheet" href="assets/css/regarde-la.css?v=4"><!-- 📚 Regarde là, lire une cote -->
     <link rel="stylesheet" href="assets/css/carnets-vie.css?v=1"><!-- 📒 Carnets de la vie (les 25 carnets du quotidien : maison, véhicules, cave… mon journal) -->
     <link rel="stylesheet" href="assets/css/inattendues-2a.css?v=1"><!-- 💡 idées inattendues 2, lot a (vidéothèque, liseuse, wiki, roman, messages, mbox, signets, réveil, écran de veille) -->
     <link rel="stylesheet" href="assets/css/ma-musique.css?v=2"><!-- 🎵 Ma musique (lecteur, habillages Vinyle, Cassette, Poste TSF ; mini-lecteur) -->
@@ -1421,7 +1421,7 @@ header('X-Content-Type-Options: nosniff');
 <script<?= csp_nonce_attr() ?>>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=3"></script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=310"></script>
+<script src="assets/js/app-i18n.js?v=311"></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond-degrade.js?v=1" defer></script><!-- 🌈 le moteur commun des dégradés (fond des pages, design des arbres) et l’éditeur « Dégradé derrière le motif » -->
 <script src="assets/js/app-fond.js?v=18" defer></script>
@@ -1448,7 +1448,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=3" defer></script>
 <script src="assets/js/app-media-picker.js?v=7" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=67" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-a-la-demande.js?v=68" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=53" defer></script>
 <script src="assets/js/app-chronologie.js?v=24" defer></script>
 <script src="assets/js/app-comparaison.js?v=17" defer></script>
@@ -1612,7 +1612,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=13" defer></script>
 <script src="assets/js/heritage-links.js?v=35" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=602" defer></script>
+<script src="assets/js/heritage-more.js?v=603" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -2418,7 +2418,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-dossiers-personnes.js?v=1" defer></script><!-- 📁 Dossiers et sous-dossiers de personnes : colonne Personnes, « 📁 Ranger… », page d’un dossier -->
 <script src="assets/js/app-document-lu-portes.js?v=1" defer></script><!-- 📄 Un document : « Lire ce document » (visionneuse, clic droit), la fiche, l’enquête, « Voir la page » d’une source -->
 <script src="assets/js/app-ranger-trouve.js?v=2" defer></script><!-- 📚 Ranger ce qu’on a trouvé : l’entrée de Listes, ⌘K, 🧭 ; les trois parties sont chargées à la demande -->
-<script src="assets/js/heritage-regarde-la.js?v=1" defer></script><!-- 📚 Regarde là : dans « Que manque-t-il ? », la fiche, le lieu ; la liste des inventaires est chargée à la demande -->
+<script src="assets/js/heritage-regarde-la.js?v=2" defer></script><!-- 📚 Regarde là : dans « Que manque-t-il ? », la fiche, le lieu ; la liste des inventaires est chargée à la demande -->
 <script src="assets/js/app-carnets-vie.js?v=1" defer></script><!-- 📒 Carnets de la vie : l’entrée de Listes, ⌘K, 🧭, le widget ; le moteur et les 25 carnets sont chargés à la demande (app-a-la-demande.js, groupe « carnets » ; lib/carnets_vie.php) -->
 <script src="assets/js/app-musique.js?v=3" defer></script><!-- 🎵 Ma musique : l’onglet, ⌘K, Je veux…, widgets, « 🎵 Sa musique » ; le lecteur et ses écrans à la demande (LCNDA_LAZY « musique ») -->
 <script src="assets/js/app-inattendues-2a.js?v=3" defer></script><!-- 💡 idées inattendues 2 (lot a) : les entrées de Listes, ⌘K, Je veux…, 🔗 Signets de la fiche, thèmes du mur des voix, écran de veille et réveil ; les écrans à la demande (LCNDA_LAZY « inattendues2a ») -->

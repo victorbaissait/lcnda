@@ -21,6 +21,8 @@ require_once __DIR__ . '/ranger_dest.php';
 
 const DLU_STATES = ['', 'pris', 'doute', 'non', 'passe'];
 const DLU_FOLLOW = ['', 'dem', 'oui', 'non'];
+/** rangé sur une fiche (le reste va dans une enquête, un courrier, l’histoire d’une commune…) */
+const DLU_ON_FICHE = ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'image', 'dossier'];
 const DLU_MAX_ITEMS = 30000;
 const DLU_MAX_BATCH = 600;
 /** les fichiers de « Documents » que l’écran sait lire : un PDF, ou un texte rangé comme document (Word, LibreOffice, page web…) */
@@ -60,6 +62,38 @@ function dlu_hidden(PDO $pdo): array
     return array_map(static fn() => 1, dgn_hidden($pdo));
 }
 
+/** pour un invité : la chose est dans la base, mais il ne la voit pas (confidentielle, masquée, dans un dossier protégé : lib/visibilite.php et private_events_shadow posent des vues du même nom) */
+function dlu_unseen(PDO $pdo, string $t, int $id): bool
+{
+    if (!$id) { return false; }
+    $has = static function (string $from) use ($pdo, $id): bool { $q = $pdo->prepare("SELECT 1 FROM {$from} WHERE id=?"); $q->execute([$id]); $ok = (bool) $q->fetchColumn(); $q->closeCursor(); return $ok; };
+    return !$has($t) && $has('main.' . $t);
+}
+
+/** un invité ne voit pas ce document : la fiche dont il parle, son fichier ou sa source lui sont cachés, ou le fichier n’est plus là */
+function dlu_doc_hidden(PDO $pdo, array $d, array $hid): bool
+{
+    $pid = (int) $d['person_id']; $mid = (int) $d['media_id']; $tid = (int) $d['textdoc_id'];
+    if (($pid && isset($hid[$pid])) || dlu_unseen($pdo, 'media', $mid) || dlu_unseen($pdo, 'sources', (int) $d['source_id'])) { return true; }
+    $t = false; if ($tid) { $q = $pdo->prepare('SELECT 1 FROM text_documents WHERE id=?'); $q->execute([$tid]); $t = (bool) $q->fetchColumn(); $q->closeCursor(); }
+    return !$t && !($mid && record_exists($pdo, 'media', $mid));
+}
+
+/** une info rangée ne sort chez un invité que si l’endroit où elle est se voit : une fiche visible, ou une enquête visible ; et rien de ce qu’elle touche n’est caché (l’autre personne d’un lien, un événement confidentiel…) */
+function dlu_guest_sees(PDO $pdo, array $row, array $hid): bool
+{
+    $rc = json_decode((string) $row['receipt_json'], true); $it = json_decode((string) $row['it_json'], true); if ((string) $row['state'] !== 'pris' || !is_array($rc)) { return false; }
+    $who = static fn(mixed $i): bool => !safe_int($i) || (!isset($hid[safe_int($i)]) && person_exists($pdo, safe_int($i)));
+    $open = is_array($rc['open'] ?? null) ? $rc['open'] : []; $pid = (int) $row['person_id'];
+    if (!$pid && (($open['kind'] ?? '') !== 'investigation' || !record_exists($pdo, 'investigations', safe_int($open['id'] ?? 0)))) { return false; }
+    if (!$who($pid) || !$who($rc['person_id'] ?? 0) || !$who($it['person_id'] ?? 0) || !$who($it['related_id'] ?? 0) || dlu_unseen($pdo, 'events', safe_int($rc['event_id'] ?? 0))) { return false; }
+    foreach (rgd_done($rc) as $d) {
+        $t = (string) ($d['table'] ?? ''); $id = safe_int($d['id'] ?? 0);
+        if (in_array($t, ['persons', 'relation', 'living'], true) ? !$who($id) || !$who($d['related'] ?? 0) : in_array($t, ['events', 'notes', 'media_links', 'source_links', 'sources', 'places', 'investigation_items'], true) && dlu_unseen($pdo, $t, $id)) { return false; }
+    }
+    return true;
+}
+
 function dlu_name(array $r): string { return trim(trim((string) ($r['first_name'] ?? '')) . ' ' . trim((string) ($r['last_name'] ?? ''))); }
 
 /* ═════════════ lire ═════════════ */
@@ -69,19 +103,20 @@ function dlu_list(PDO $pdo, array $q): array
 {
     if (!dlu_ready($pdo)) { return ['docs' => []]; }
     $hid = dlu_hidden($pdo); $guest = dlu_guest();
-    $rows = $pdo->query("SELECT d.*, m.filename AS m_file, m.id AS m_ok, t.id AS t_ok, p.first_name, p.last_name, i.title AS inv_title FROM document_lu d LEFT JOIN media m ON m.id=d.media_id LEFT JOIN text_documents t ON t.id=d.textdoc_id
+    $rows = $pdo->query("SELECT d.*, m.filename AS m_file, m.id AS m_ok, t.id AS t_ok, p.first_name, p.last_name, i.id AS i_ok, i.title AS inv_title FROM document_lu d LEFT JOIN media m ON m.id=d.media_id LEFT JOIN text_documents t ON t.id=d.textdoc_id
         LEFT JOIN persons p ON p.id=d.person_id LEFT JOIN investigations i ON i.id=d.investigation_id WHERE d.deleted_at='' ORDER BY d.updated_at DESC, d.id DESC LIMIT 2000")->fetchAll(PDO::FETCH_ASSOC);
     $n = [];
     foreach ($pdo->query("SELECT doc_id, state, count(*) AS n FROM document_lu_items GROUP BY doc_id, state")->fetchAll(PDO::FETCH_ASSOC) as $r) { $n[(int) $r['doc_id']][(string) $r['state']] = (int) $r['n']; }
+    if ($guest) { $n = []; foreach ($pdo->query("SELECT * FROM document_lu_items WHERE state='pris'") as $r) { if (dlu_guest_sees($pdo, $r, $hid)) { $n[(int) $r['doc_id']]['pris'] = ($n[(int) $r['doc_id']]['pris'] ?? 0) + 1; } } }
     $f = []; foreach ($pdo->query("SELECT doc_id, follow, count(*) AS n FROM document_lu_items WHERE follow<>'' GROUP BY doc_id, follow")->fetchAll(PDO::FETCH_ASSOC) as $r) { $f[(int) $r['doc_id']][(string) $r['follow']] = (int) $r['n']; }
     $out = [];
     foreach ($rows as $r) {
         $id = (int) $r['id']; $pid = (int) $r['person_id'];
-        if ($guest && (($pid && isset($hid[$pid])) || (!$r['m_ok'] && !$r['t_ok']))) { continue; }
+        if ($guest && dlu_doc_hidden($pdo, $r, $hid)) { continue; }
         $c = $n[$id] ?? [];
         $out[] = ['id' => $id, 'title' => (string) $r['title'], 'version' => (string) $r['version'], 'kind' => (string) $r['kind'], 'author' => (string) $r['author'], 'year' => (string) $r['year'], 'media_id' => (int) $r['media_id'], 'textdoc_id' => (int) $r['textdoc_id'], 'file_name' => (string) $r['file_name'],
             'missing' => !$r['m_ok'] && !$r['t_ok'], 'unit' => (string) $r['unit'], 'pages' => (int) $r['pages'], 'total' => (int) $r['total'], 'counts' => ['pris' => $c['pris'] ?? 0] + ($guest ? [] : ['doute' => $c['doute'] ?? 0, 'non' => $c['non'] ?? 0]), 'follow' => $guest ? [] : ($f[$id] ?? []),
-            'person' => $pid ? ['id' => $pid, 'name' => dlu_name($r)] : null, 'investigation' => $r['investigation_id'] ? ['id' => (int) $r['investigation_id'], 'title' => (string) $r['inv_title']] : null, 'updated_at' => (string) $r['updated_at']];
+            'person' => $pid ? ['id' => $pid, 'name' => dlu_name($r)] : null, 'investigation' => $r['i_ok'] ? ['id' => (int) $r['investigation_id'], 'title' => (string) $r['inv_title']] : null, 'updated_at' => (string) $r['updated_at']];
     }
     return ['docs' => $out];
 }
@@ -103,11 +138,11 @@ function dlu_item_out(array $r): array
 /** un document et tout ce que tu y as fait */
 function dlu_get(PDO $pdo, array $q): array
 {
-    $d = dlu_row($pdo, safe_int($q['id'] ?? 0)); $id = (int) $d['id']; $hid = dlu_hidden($pdo); $guest = dlu_guest(); $pid = (int) $d['person_id'];
-    if ($guest && $pid && isset($hid[$pid])) { throw new LcndaBadInput(rgd_t('Ce document n’est plus dans « Mes documents lus ».')); }
+    $d = dlu_row($pdo, safe_int($q['id'] ?? 0)); $id = (int) $d['id']; $hid = dlu_hidden($pdo); $guest = dlu_guest();
+    if ($guest && dlu_doc_hidden($pdo, $d, $hid)) { throw new LcndaBadInput(rgd_t('Ce document n’est plus dans « Mes documents lus ».')); }
     $s = $pdo->prepare('SELECT * FROM document_lu_items WHERE doc_id=? ORDER BY id'); $s->execute([$id]); $items = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        if ($guest && ((string) $r['state'] !== 'pris' || ($r['person_id'] && isset($hid[(int) $r['person_id']])))) { continue; }
+        if ($guest && !dlu_guest_sees($pdo, $r, $hid)) { continue; }
         $o = dlu_item_out($r); if ($guest) { $o['data'] = null; $o['it'] = null; $o['follow'] = ''; if (($o['open']['kind'] ?? '') !== 'person') { $o['open'] = null; } }
         $items[] = $o;
     }
@@ -126,6 +161,7 @@ function dlu_doc_out(PDO $pdo, array $d): array
     $p = $one('SELECT id, first_name, last_name FROM persons WHERE id=?', (int) $d['person_id']); $i = $one('SELECT id, title FROM investigations WHERE id=?', (int) $d['investigation_id']);
     $v = $pdo->prepare('SELECT id, doc_json, created_at FROM document_lu_versions WHERE doc_id=? ORDER BY id DESC LIMIT 20'); $v->execute([(int) $d['id']]);
     $old = array_map(static function (array $r): array { $j = json_decode((string) $r['doc_json'], true) ?: []; return ['id' => (int) $r['id'], 'version' => (string) ($j['version'] ?? ''), 'title' => (string) ($j['title'] ?? ''), 'media_id' => (int) ($j['media_id'] ?? 0), 'at' => (string) $r['created_at']]; }, $v->fetchAll(PDO::FETCH_ASSOC));
+    $guest = dlu_guest(); if ($guest) { $old = []; if (!$p) { $d['person_id'] = 0; } if (!$i) { $d['investigation_id'] = 0; } $d['folder_id'] = 0; }
     return ['id' => (int) $d['id'], 'title' => (string) $d['title'], 'version' => (string) $d['version'], 'doc_date' => (string) $d['doc_date'], 'kind' => (string) $d['kind'], 'author' => (string) $d['author'], 'year' => (string) $d['year'], 'page_one' => (int) $d['page_one'], 'names' => (string) $d['names'],
         'lead_name' => $d['lead_name'], 'person_id' => (int) $d['person_id'], 'person' => $p ? ['id' => (int) $p['id'], 'name' => dlu_name($p)] : null, 'investigation_id' => (int) $d['investigation_id'], 'investigation' => $i ? ['id' => (int) $i['id'], 'title' => (string) $i['title']] : null,
         'folder_id' => (int) $d['folder_id'], 'source_id' => (int) $d['source_id'], 'finger' => (string) $d['finger'], 'file_name' => (string) $d['file_name'], 'unit' => (string) $d['unit'], 'pages' => (int) $d['pages'], 'words' => (int) $d['words'], 'total' => (int) $d['total'],
@@ -149,6 +185,7 @@ function dlu_same(PDO $pdo, array $q): array
             if (@hash_file('crc32b', $f) === $crc) { $out['media_id'] = (int) $m['id']; $out['media_title'] = (string) $m['title']; if (!$out['doc_id']) { $out['doc_id'] = $doc('media_id=?', [(int) $m['id']]); } break; }
         }
     }
+    if ($guest && $out['doc_id'] && dlu_doc_hidden($pdo, dlu_row($pdo, $out['doc_id']), dlu_hidden($pdo))) { $out['doc_id'] = 0; }
     return $out;
 }
 
@@ -302,11 +339,20 @@ function dlu_item_fields(array $x): array
 
 function dlu_key(mixed $v): string { $k = rgd_str($v, 600); if ($k === '') { throw new LcndaBadInput(rgd_t('Demande incomplète.')); } return $k; }
 
-/** reprendre une info rangée ; $gone : les fiches qu'elle avait créées et qui partent avec elle (la page les oublie aussi) */
-function dlu_unfile(PDO $pdo, array $row, array &$gone): void
+/** reprendre une info rangée. $out : gone (les fiches qu'elle avait créées et qui partent avec elle : la page les oublie aussi), left (la fiche qu'elle avait créée reste : d'autres infos y sont),
+ *  kept (tu l'as changée toi-même depuis : elle reste rangée, entière). Rend false quand elle reste. */
+function dlu_unfile(PDO $pdo, array $row, array &$out): bool
 {
-    $rc = json_decode((string) ($row['receipt_json'] ?? ''), true);
-    if (is_array($rc)) { rgd_undo($pdo, $rc); dlu_gone($pdo, $rc, $gone); }
+    $rc = json_decode((string) ($row['receipt_json'] ?? ''), true); if (!is_array($rc)) { return true; }
+    if (rgd_undo($pdo, $rc)) { $out['kept'][] = dlu_item_out($row); return false; }
+    dlu_gone($pdo, $rc, $out['gone']); foreach (rgd_done($rc) as $d) { if (($d['table'] ?? '') === 'persons' && !empty($d['new']) && person_exists($pdo, safe_int($d['id'] ?? 0))) { $out['left'][] = safe_int($d['id']); } }
+    return true;
+}
+
+/** la phrase dite quand on ne touche pas à une info que tu as changée : là-bas, sur la fiche, ou ailleurs */
+function dlu_changed(array $receipt): string
+{
+    return in_array($receipt['dest'] ?? '', DLU_ON_FICHE, true) ? rgd_t('Tu as changé cette info sur la fiche depuis : corrige-la là-bas.') : rgd_t('Tu as changé cette info toi-même depuis : corrige-la là où elle est rangée.');
 }
 
 function dlu_gone(PDO $pdo, array $rc, array &$gone): void
@@ -325,11 +371,12 @@ function dlu_take(PDO $pdo, array $doc, array $items): array
             $row = dlu_item_row($pdo, $id, $key); $was = $row && $row['state'] === 'pris' ? dlu_item_out($row) : null; $old = $was ? json_decode((string) $row['receipt_json'], true) : null; $old = is_array($old) ? $old : null;
             unset($it['receipt'], $it['again']); $it['doc'] = $id; $it += ['page' => $f['page'] ?? '', 'file_page' => $f['file_page'] ?? 0, 'quote' => $f['phrase'] ?? '', 'degree' => $f['degree'] ?? ''];
             $itJson = dlu_json($it, 100000);
-            if ($old) { rgd_undo($pdo, $old, false); $it = rgd_again($pdo, $old, (array) ($was['it'] ?? []), $it); } // 💾 corrigée : l’ancienne est retirée, la fiche qu’elle avait créée reste la même
+            if ($old && rgd_undo($pdo, $old, false)) { throw new LcndaBadInput(dlu_changed($old)); } // tu l’as changée toi-même depuis : jamais une deuxième à côté
+            if ($old) { $it = rgd_again($pdo, $old, (array) ($was['it'] ?? []), $it); } // 💾 corrigée : l’ancienne est retirée, la fiche qu’elle avait créée reste la même
             $R = rgd_apply($pdo, $it, dlu_src($doc));
             if ($old) { rgd_free_made($pdo, $old); dlu_gone($pdo, $old, $gone); } // ce que l’ancienne avait créé et qui ne sert plus
             if (!empty($R['source_id']) && (int) $R['source_id'] !== (int) $doc['source_id']) { $doc['source_id'] = (int) $R['source_id']; $pdo->prepare('UPDATE document_lu SET source_id=? WHERE id=?')->execute([$doc['source_id'], $id]); }
-            $onFiche = in_array($R['dest'], ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'image', 'dossier'], true);
+            $onFiche = in_array($R['dest'], DLU_ON_FICHE, true);
             dlu_item_set($pdo, $id, $key, $f + ['state' => 'pris', 'dest' => $R['dest'], 'person_id' => $onFiche && $R['person_id'] ? $R['person_id'] : null, 'receipt_json' => dlu_json($R, 400000), 'it_json' => $itJson, 'taken_at' => $was['taken_at'] ?? date('Y-m-d H:i:s'), 'orphan' => 0]);
             $pdo->exec("RELEASE {$sp}");
             $ok[] = ['key' => $key, 'label' => $R['label'], 'open' => $R['open'], 'person_id' => $R['person_id'], 'dest' => $R['dest'], 'already' => !empty($R['already']), 'was' => $was];
@@ -374,26 +421,26 @@ function dlu_write(PDO $pdo, array $d): array
             return ['id' => $id, 'doc' => dlu_doc_out($pdo, dlu_row($pdo, $id))];
         }
         case 'mark': { // doute, laissé de côté, passé, tes corrections, le panier, la suite d'une recherche : rien n'est rangé
-            dlu_row($pdo, $id); $n = 0; $gone = [];
+            dlu_row($pdo, $id); $n = 0; $u = ['gone' => [], 'kept' => [], 'left' => []];
             foreach (array_slice(is_array($d['items'] ?? null) ? $d['items'] : [], 0, 5000) as $x) {
                 if (!is_array($x)) { continue; } $key = dlu_key($x['key'] ?? ''); $row = dlu_item_row($pdo, $id, $key); $f = dlu_item_fields($x);
-                if (array_key_exists('state', $x)) { $st = in_array($x['state'], DLU_STATES, true) ? (string) $x['state'] : ''; if ($st === 'pris') { throw new LcndaBadInput(rgd_t('Demande incomplète.')); } if ($row && $row['state'] === 'pris') { dlu_unfile($pdo, $row, $gone); $f += ['receipt_json' => '', 'person_id' => null, 'taken_at' => '']; } $f['state'] = $st; }
+                if (array_key_exists('state', $x)) { $st = in_array($x['state'], DLU_STATES, true) ? (string) $x['state'] : ''; if ($st === 'pris') { throw new LcndaBadInput(rgd_t('Demande incomplète.')); } if ($row && $row['state'] === 'pris') { if (!dlu_unfile($pdo, $row, $u)) { continue; } $f += ['receipt_json' => '', 'person_id' => null, 'taken_at' => '']; } $f['state'] = $st; }
                 if (array_key_exists('dest', $x)) { $f['dest'] = rgd_str($x['dest'], 20); }
                 if (array_key_exists('follow', $x)) { $f['follow'] = in_array($x['follow'], DLU_FOLLOW, true) ? (string) $x['follow'] : ''; $f['follow_at'] = $f['follow'] === '' ? '' : date('Y-m-d H:i:s'); }
                 dlu_item_set($pdo, $id, $key, $f); $n++;
             }
             $pdo->prepare('UPDATE document_lu SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
-            return ['id' => $id, 'marked' => $n, 'gone' => $gone];
+            return ['id' => $id, 'marked' => $n, 'gone' => $u['gone'], 'kept' => $u['kept']];
         }
         case 'take': { $doc = dlu_row($pdo, $id); $r = dlu_take($pdo, $doc, is_array($d['items'] ?? null) ? $d['items'] : []); $pdo->prepare('UPDATE document_lu SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]); return ['id' => $id] + $r; }
         case 'untake': { // ✕ Reprendre : ce que ces infos avaient écrit est retiré, exactement ; les propositions restent dans la liste
-            dlu_row($pdo, $id); $out = []; $gone = [];
+            dlu_row($pdo, $id); $out = []; $u = ['gone' => [], 'kept' => [], 'left' => []];
             foreach (array_slice(is_array($d['keys'] ?? null) ? $d['keys'] : [], 0, DLU_MAX_BATCH) as $k) {
                 $key = dlu_key($k); $row = dlu_item_row($pdo, $id, $key); if (!$row || $row['state'] !== 'pris') { continue; }
-                dlu_unfile($pdo, $row, $gone); $out[] = dlu_item_out($row); dlu_item_set($pdo, $id, $key, ['state' => '', 'receipt_json' => '', 'person_id' => null, 'taken_at' => '']);
+                if (!dlu_unfile($pdo, $row, $u)) { continue; } $out[] = dlu_item_out($row); dlu_item_set($pdo, $id, $key, ['state' => '', 'receipt_json' => '', 'person_id' => null, 'taken_at' => '']);
             }
             $pdo->prepare('UPDATE document_lu SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
-            return ['id' => $id, 'items' => $out, 'gone' => $gone];
+            return ['id' => $id, 'items' => $out, 'gone' => $u['gone'], 'kept' => $u['kept'], 'left' => array_values(array_filter(array_unique($u['left']), static fn($i) => person_exists($pdo, $i)))];
         }
         case 'delete': // oublier un document : ce qui a été rangé reste dans l'app, le fichier reste dans Documents
             dlu_row($pdo, $id); $pdo->prepare('UPDATE document_lu SET deleted_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);

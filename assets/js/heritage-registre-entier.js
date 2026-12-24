@@ -277,6 +277,7 @@
     const boutons = (l = '') => { for (const k of 'xrs') { const e = $('envoi-' + k); if (e) e.hidden = !l.includes(k); } };
     const arret = {on: false}, coupee = e => !!e?.network || [401, 403, 409, 423].includes(e?.status), stoppe = e => { arret.on = true; arret.pourquoi = arret.pourquoi || String(e?.message || e).replace(/\s*\.$/, ''); };
     function barre(fait, tout, texte) { const e = $('envoi'); if (!e) return; e.hidden = false; $('envoi-b').style.width = (tout ? Math.min(100, fait / tout * 100) : 0) + '%'; $('envoi-b').parentNode.setAttribute('aria-valuenow', String(Math.round(tout ? fait / tout * 100 : 0))); $('envoi-t').textContent = texte; }
+    const sansBarre = () => { const e = $('envoi'); if (e) e.hidden = true; };
     const hexa = async b => { const u = new Uint8Array(await b.arrayBuffer()); return {u, sha: window.LCNDA_IMPORT_DOSSIER?.sha256Hex ? await window.LCNDA_IMPORT_DOSSIER.sha256Hex(u) : crypto?.subtle ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', u))].map(x => x.toString(16).padStart(2, '0')).join('') : ''}; };
     async function envoieFichier(token, blob, name, title) {
         const f = new FormData(); f.append('csrf', A().state?.csrf || ''); f.append('token', token); f.append('mode', 'new'); f.append('name', name); f.append('title', title); f.append('file', blob, name);
@@ -336,13 +337,14 @@
         if (!e.table && R.table?.blob && !arret.on) { try { const {u, sha} = await hexa(await R.table.blob()), vu = sha ? Number((await post('lot_dup_check', {items: [{size: u.length, sha256: sha}]}))?.dups?.[sha]) || 0 : 0, tk = vu ? '' : (await post('lot_begin', {count: 1, name: R.table.name.slice(0, 80)})).token; await post('rgt_table', {id, media_id: vu || await envoieFichier(tk, new Blob([u]), R.table.name, T('Tableau d’origine : {t}', {t: R.titre})), nouveau: vu ? 0 : 1}); } catch (x) { if (coupee(x)) throw x; A().toast(T('Le tableau d’origine n’a pas pu être gardé (format refusé) : ses lignes, elles, sont bien prises.'), 'error'); } }
         const manque = new Set(e.manque.map(m => m.k)), l = keys.filter(k => manque.has(k)); let r = {rates: []};
         if (l.length && !arret.on) r = await envoiePhotos(id, l, k => R.img.get(nomDe.get(k)), keys.length);
+        if (l.length && !arret.on && !r.rates.length) r.rates = (await api('rgt_reste', {id})).manque.map(m => m.k); // une photo choisie dans l'app, puis supprimée ailleurs pendant l'envoi : on peut continuer sans elle
         if (arret.on) { X.occupe = false; draw(); barre(keys.length - manque.size + (r.pris || 0), keys.length, arret.pourquoi ? T('Arrêté : {err}. Ce qui est envoyé est gardé.', {err: arret.pourquoi}) : T('Arrêté. Ce qui est envoyé est gardé.')); boutons('r'); return accueil(); }
         if (r.rates.length) { X.occupe = false; draw(); barre(keys.length - r.rates.length, keys.length, T(r.rates.length > 1 ? '{n} photos ne passent pas : {liste}.' : 'Une photo ne passe pas : {liste}.', {n: nb(r.rates.length), liste: r.rates.slice(0, 8).join(', ') + (r.rates.length > 8 ? '…' : '')})); boutons('rs'); return accueil(); }
         await finEnvoi(id);
     }
     async function finEnvoi(id, sans, fait) { // fait : il l'était déjà
         barre(1, 1, T('J’écris le recueil…')); boutons(); const titre = X.attente?.R?.titre || X.R?.titre || '', r = fait || await post('rgt_build', {id, sans: sans ? 1 : 0}); X.occupe = false; X.attente = null; dues.delete(id); ext.rangerTrouve?.neuf?.(); // ⌘K cherche dans ses noms tout de suite
-        const mot = T('Le recueil « {t} » est fait : {n}.', {t: titre, n: pl(r.noms, 'nom', 'noms')}); accueil();
+        const mot = T('Le recueil « {t} » est fait : {n}.', {t: titre, n: pl(r.noms, 'nom', 'noms')}); sansBarre(); accueil();
         if (X.R?.src === 'base') { draw(); return void X.dit(mot, [T('Ouvrir'), () => ouvre({id: r.id}, 3)]); } // un autre registre est ouvert pendant l'envoi : on ne change pas sa page sous ses yeux
         await ouvre({id: r.id}, 3); X.dit(mot, () => defaire(true)); $('fait')?.scrollIntoView({block: 'nearest'}); accueil();
     }
@@ -373,11 +375,12 @@
             L.push(x); S.ids.set(i, id); let touche = false; if (Object.keys(fix).length) { S.fix.set(i, {...fix}); touche = true; } if (suivi.length) { S.hist.set(i, suivi); touche = true; } if (etat) { S.st.set(i, etat); touche = true; } if (hors) { S.off.add(i); touche = true; } if (non.length) { S.non.set(i, non); touche = true; } if (pid) S.fiche.set(i, {id: pid, nom: pname});
             for (const [k, q] of Object.entries(z)) (pos[k] = pos[k] || []).push({l: i, h: q[0], q: q.slice(1), p: 1}); for (const [k, q] of Object.entries(zm)) { S.zfix.set(k + '|' + i, q ? {l: i, h: q[0], q: q.slice(1), p: 1} : null); touche = true; } if (touche || ajout) moi.push(i);
         });
-        const files = d.photos.map(p => p.k), by = new Map(); for (const p of d.photos) if (p.page) by.set(p.page, [...(by.get(p.page) || []), p]);
+        // une photo jamais envoyée, ou effacée depuis, n'est pas là : ses noms la disent manquante
+        const la = d.photos.filter(p => p.media_id), files = la.map(p => p.k), by = new Map(); for (const p of la) if (p.page) by.set(p.page, [...(by.get(p.page) || []), p]);
         const F = [], pn = new Map(), pid = new Map(), pdp = new Map(); for (const p of d.pages) { const l = by.get(p.id); if (!l) continue; l.sort((a, b) => (b.media_id === p.best) - (a.media_id === p.best)); const f = l.map(x => x.k); F.push(f); if (p.nom) pn.set(f[0], p.nom); f.forEach(k => { pid.set(k, p.id); pdp.set(k, p.dp || ''); }); }
         const main = {i: 0, name: g.cols?.feuille || '', kind: 'lignes', main: true, n: L.length, cols: cols.map(c => ({...c, ex: []}))}, free = [...new Set([...cols.filter(c => !c.field).map(c => c.name), ...L.flatMap(x => Object.keys(x.plus))])];
         const P = new Map(d.photos.filter(p => p.info).map(p => [p.k, {fichier: p.nom, dossier: '', nature: '', texte: '', nettete: '', meme: [], plus: {}, ...p.info}]));
-        const R = X.R = {...S, src: 'base', list: [], files, use: files, autres: 0, img: new Map(d.photos.map(p => [p.k, {name: p.nom, media: p.media_id, filename: p.filename, blob: () => chercheBlob(p.filename), mini: p.thumbnail && p.thumbnail !== p.filename ? () => chercheBlob(p.thumbnail) : null}])), pos, posn: L.length, name: g.fichier, sh: [main], main: 0, L, orig: new Map(L.map(x => [x.i, x])), free, P: P.size ? P : null,
+        const R = X.R = {...S, src: 'base', list: [], files, use: files, autres: 0, img: new Map(la.map(p => [p.k, {name: p.nom, media: p.media_id, filename: p.filename, blob: () => chercheBlob(p.filename), mini: p.thumbnail && p.thumbnail !== p.filename ? () => chercheBlob(p.thumbnail) : null}])), pos, posn: L.length, name: g.fichier, sh: [main], main: 0, L, orig: new Map(L.map(x => [x.i, x])), free, P: P.size ? P : null,
             titre: g.titre, cote: g.cote, chap: g.chap, nomme: g.nomme, qui: {q: '', nom: '', titre: '', an: '', ...g.qui}, fait: true, reg: g, rec: null, F, pn, pid, pdp, q: g.q || 'doute'};
         for (const p of d.photos) if (p.w && p.h) R.dim.set(p.k, [p.w, p.h]);
         R.lk = M.link(L, files); relie(); R.groups = M.groups(L, F, R.lk); zonesOk(); R.checks = M.checks(live(), R.lk, R.P); for (const i of moi) R.saved.set(i, JSON.stringify(etatDe(i, true)));
@@ -385,7 +388,7 @@
     }
     async function ouvre(q, step = 4) {
         await X.flush(); if (X.R?.src === 'mine' && X.R.L.length && !X.R.fait) X.brouillon = X.R;
-        const d = await api('rgt_get', q); if (!d.registre) return false; deBase(d); X.step = RO() ? 4 : step; draw(); return true;
+        const d = await api('rgt_get', q); if (!d.registre) return false; deBase(d); X.step = RO() ? 4 : step; if (!X.occupe) sansBarre(); draw(); return true;
     }
     X.ouvre = ouvre;
 
@@ -510,13 +513,13 @@
     /* ═════════ les gestes ═════════ */
     const GESTES = {
         prec: () => go(X.step - 1), suiv: () => (X.step === 3 && !X.R.fait ? fabrique() : go(X.step + 1)), fic: () => $('in').click(), dos: () => $('ind').click(), app: deApp, colle, demo: exemple,
-        raz: () => { X.brouillon = X.attente = null; vide(); X.step = 1; draw(); $('lu').textContent = ''; $('envoi').hidden = true; accueil(); }, toutes: () => { X.toutes = true; recueil(); }, defaire: () => defaire(false), arret: () => { arret.on = true; $('envoi-t').textContent = T('Je finis la photo en cours…'); }, relance: () => reprend(), sans: () => reprend(true),
+        raz: () => { X.brouillon = X.attente = null; vide(); X.step = 1; draw(); $('lu').textContent = ''; sansBarre(); accueil(); }, toutes: () => { X.toutes = true; recueil(); }, defaire: () => defaire(false), arret: () => { arret.on = true; $('envoi-t').textContent = T('Je finis la photo en cours…'); }, relance: () => reprend(), sans: () => reprend(true),
         titres: () => X.copie([T('Photo'), T('N° de page'), T('Rang sur la photo'), T('Nom'), T('Prénom'), T('Âge'), T('Lieu'), T('Métier'), T('Lecture (sûre ou douteuse)'), T('Note')].join('\t'), T('Les titres sont copiés : colle-les dans un tableur, une ligne par nom.')),
         consigne: () => X.copie(X.consigne(), T('La consigne est copiée : colle-la dans ta conversation avec l’IA, avec tes photos.')),
         'ouvre-recueil': () => ext.openRecueil?.(X.R.reg.recueil_id), 'ouvre-digest': () => ext.openDepouillement?.(X.R.reg.archive_digest_id),
         continue: async b => { await ouvre({id: b.dataset.id}, 4); $('outil').hidden = false; $('outil').scrollIntoView({block: 'start'}); accueil(); }, maj: async b => { await ouvre({id: b.dataset.id}, 5); $('outil').scrollIntoView({block: 'start'}); accueil(); },
         reprend: b => reprendVieux(Number(b.dataset.id)), jette: b => { // un envoi arrêté : ce qui est déjà parti s'en va, donc on demande
-            const id = Number(b.dataset.id), fais = async () => { await post('rgt_undo', {id}); if (X.attente?.id === id) { X.attente = null; const e = $('envoi'); if (e) e.hidden = true; } A().toast(T('L’envoi est annulé : ses photos sont retirées, rien n’a été rangé.')); accueil(); return true; };
+            const id = Number(b.dataset.id), fais = async () => { await post('rgt_undo', {id}); if (X.attente?.id === id) { X.attente = null; sansBarre(); } A().toast(T('L’envoi est annulé : ses photos sont retirées, rien n’a été rangé.')); accueil(); return true; };
             if (!X.liste?.find(r => r.id === id)?.envoi?.envoyees) return fais();
             ext.openDialog({eyebrow: '📚 ' + T('Tout un registre'), title: T('Annuler cet envoi ?'), submitLabel: '🗑 ' + T('Tout annuler'), onSubmit: fais, body: `<p>${esc(T('L’envoi sera effacé, avec les photos qu’il avait ajoutées. Pour recommencer, il faudra tout redonner.'))}</p>`});
         },

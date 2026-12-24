@@ -147,7 +147,7 @@
     }
     const tete = () => { const R = X.R; if (RO()) return ''; return R.mode2 ? `<p class="rgt-ou">${esc(T('Choisi sur la photo ou dans la liste'))} ${R.file?.length ? bt('data-a="retour"', '↩ ' + esc(T('Revenir où j’en étais'))) : ''}</p>` : `<p class="rgt-ou">${bt(`data-a="av" aria-label="${esc(T('Ligne précédente'))}"${R.at ? '' : ' disabled'}`, '←')} <span>${H('{a} sur {b}', {a: `<b>${nb(R.at + 1)}</b>`, b: nb(R.file.length)})}</span> ${bt(`data-a="ap" aria-label="${esc(T('Ligne suivante'))}"${R.at < R.file.length - 1 ? '' : ' disabled'}`, '→')}</p>`; };
     async function montre(i, garde) {
-        const R = X.R, x = R.orig.get(i); if (!x) return; R.sel = i; V.z = null; V.mode = ''; const P = photosDe(x), k = garde && P.includes(V.k) ? V.k : P.find(k => zoneSure(k, i)) || P[0]; carte(); if (!RO()) X.garde(); if (!k) { V.k = null; V.im = null; paint(); $('ph').textContent = T('Cette ligne n’a pas de photo.'); $('bande').hidden = true; outils(); return void liste(); }
+        const R = X.R, x = R.orig.get(i); if (!x) return; R.sel = i; V.z = null; V.mode = ''; const P = photosDe(x), k = garde && P.includes(V.k) ? V.k : P.find(k => zoneSure(k, i)) || P[0]; carte(); if (!RO()) X.garde(); if (!k) { V.k = null; V.im = null; paint(); const la = citee(x); $('ph').textContent = la ? T('Je n’ai pas la photo {k}.', {k: la}) : T('Cette ligne n’a pas de photo.'); $('bande').hidden = true; outils(); return void liste(); }
         const m = V.k === k && V.R === R; await photo(k); if (R.sel !== i || X.R !== R) return; const z = zoneOf(V.k, i); if (z && O.zoom && !garde) vers(z); else if (!m) entier(); else paint(); barrePhoto(); loupe(); outils(); liste();
     }
     X.montre = montre;
@@ -171,16 +171,18 @@
         const R = X.R, n = M.fold(val(x, 'nom').replace(/\?/g, '')); if (n.length < 4 || (x.sure === 'sure' && !R.fix.has(x.i) && R.src !== 'demo')) return []; if (!R.freq) { R.freq = new Map(); for (const y of R.L) { const k = val(y, 'nom'); if (!/\?/.test(k)) R.freq.set(k, (R.freq.get(k) || 0) + 1); } }
         const me = R.freq.get(val(x, 'nom')) || 0; return [...R.freq].filter(([k, c]) => c > Math.max(1, me) && Math.abs(k.length - n.length) < 4 && M.fold(k) !== n && M.near(n, M.fold(k)) === 1).sort((a, b) => b[1] - a[1]).slice(0, 3);
     }
+    const citee = x => [...(x?.photos || []), ...(x?.coupe || [])][0] || ''; // la photo dont parle le tableau, même si on ne l'a pas
     function outils() {
         const R = X.R, e = $('zt'); if (!e) return; if (RO()) { e.innerHTML = ''; return; } const z = V.z || zoneOf(V.k, R.sel), E = V.mode, p = R.prop.get(V.k), reste = p?.zones.filter(q => !R.zfix.has(V.k + '|' + q.l)).length || 0, b = (a, t, on) => bt(`data-z="${a}"`, t, on ? 'small' : 'small secondary');
-        e.innerHTML = !R.sel || !V.im ? '' : E === 'neuve' ? `<span>${esc(T('Trace un cadre autour du nom, sur la photo.'))}</span>${b('non', esc(T('Annuler')))}` : E ? `<span>${esc(T('Tire le cadre ou ses quatre poignées.'))}</span>${b('oui', '💾 ' + esc(T('Garder la zone')), 1)}${b('non', esc(T('Annuler')))}`
+        e.innerHTML = R.sel && !V.k && R.src === 'base' && citee(R.orig.get(R.sel)) ? `<span>${esc(T('Ajoute-la au recueil en gardant son nom de fichier : ses noms la retrouveront tout seuls.'))}</span><button type="button" class="button small secondary" data-rgt="ouvre-recueil">📚 ${esc(T('Ouvrir le recueil'))}</button>`
+            : !R.sel || !V.im ? '' : E === 'neuve' ? `<span>${esc(T('Trace un cadre autour du nom, sur la photo.'))}</span>${b('non', esc(T('Annuler')))}` : E ? `<span>${esc(T('Tire le cadre ou ses quatre poignées.'))}</span>${b('oui', '💾 ' + esc(T('Garder la zone')), 1)}${b('non', esc(T('Annuler')))}`
             : z?.prop ? `<span>${esc(T('L’app a repéré les lignes : est-ce le bon nom qui est allumé ?'))}</span>${b('prop', '💾 ' + esc(reste > 1 ? T('Oui, garder les {n} zones', {n: nb(reste)}) : T('Garder la zone')), 1)}${b('haut', '↑ ' + esc(T('Une ligne plus haut')))}${b('bas', '↓ ' + esc(T('Une ligne plus bas')))}${b('bouge', '✥ ' + esc(T('Déplacer la zone')))}${b('neuve', '▭ ' + esc(T('La redessiner')))}`
             : z ? `${b('bouge', '✥ ' + esc(T('Déplacer la zone')))}${b('neuve', '▭ ' + esc(T('La redessiner')))}` : `<span>${esc(T('Ce nom n’a pas encore de zone sur cette photo.'))}</span>${b('neuve', '▭ ' + esc(T('La dessiner')), 1)}`;
         if (V.im) clamp();
     }
     function liste() { // les noms de la photo montrée
         const R = X.R, li = $('li'); if (!li) return; const ids = V.k ? nomsDe(V.k) : [];
-        $('li-t').textContent = ids.length ? (ids.length > 1 ? T('Les {n} noms de cette photo', {n: String(ids.length)}) : T('Le nom de cette photo')) : T('Aucun nom relevé sur cette photo');
+        $('li-t').textContent = !V.k ? '' : ids.length ? (ids.length > 1 ? T('Les {n} noms de cette photo', {n: String(ids.length)}) : T('Le nom de cette photo')) : T('Aucun nom relevé sur cette photo');
         li.innerHTML = ids.map(i => { const x = R.orig.get(i), s = R.st.get(i), g = val(x, 'rang'); return `<button type="button" data-l="${i}"${i === R.sel ? ' aria-current="true"' : ''}><i${s ? ` title="${esc(T(ETAT[s][1]))}"` : x.sure !== 'sure' ? ` title="${esc(T('lecture douteuse'))}"` : ''}>${s ? ETAT[s][0] : x.sure !== 'sure' ? '·' : ''}</i><span>${esc(g ? g + ' · ' : '')}<b>${esc(val(x, 'nom'))}</b> ${esc(val(x, 'prenom'))}</span></button>`; }).join('');
         if (!RO()) { $('page-ok').hidden = !ids.length || ids.every(i => R.st.has(i)); $('neuf').hidden = !V.k; }
         const c = li.querySelector('[aria-current]'); if (c) li.scrollTop = c.offsetTop - li.clientHeight / 2;
@@ -198,7 +200,7 @@
     };
 
     /* ── lecture seule (un invité, la borne, une base prêtée) : chercher, regarder, rien d'autre ── */
-    function bilanRO() { const R = X.R; $('av-t').textContent = [pl(R.L.length, 'nom', 'noms'), pl(R.F.length, 'page', 'pages'), R.reg?.caches ? T('{n} cachés : des personnes peut-être vivantes', {n: nb(R.reg.caches)}) : ''].filter(Boolean).join(' · '); }
+    function bilanRO() { const R = X.R; $('av-t').textContent = [pl(R.L.length, 'nom', 'noms'), pl(R.F.length, 'page', 'pages'), R.reg?.caches ? pl(R.reg.caches, 'nom caché : peut-être vivant', 'noms cachés : peut-être vivants') : ''].filter(Boolean).join(' · '); }
     function feuille(n) { const R = X.R; R.pg = Math.max(0, Math.min(R.F.length - 1, n)); R.sel = 0; const f = R.F[R.pg]; $('carte').innerHTML = pageRO(); if (f) photo(f[0]).then(() => { barrePhoto(); loupe(); outils(); liste(); }); }
     const pageRO = () => { const R = X.R; return `<p class="rgt-ou">${bt(`data-a="pp" aria-label="${esc(T('Page précédente'))}"${R.pg ? '' : ' disabled'}`, '←')} <span>${H('Page {a} sur {b}', {a: `<b>${nb(R.pg + 1)}</b>`, b: nb(R.F.length)})}</span> ${bt(`data-a="ps" aria-label="${esc(T('Page suivante'))}"${R.pg < R.F.length - 1 ? '' : ' disabled'}`, '→')}</p>`; };
     function carteRO(x) {

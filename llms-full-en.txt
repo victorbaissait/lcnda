@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1805 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1842 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -651,6 +651,26 @@ In almost every form, the “🏷️ Labels” line: click “＋”, type the b
 ### What can I put a label on?
 
 On almost anything, just like the 🧺 basket: a person, a family, an event, a place, a photo or document, a source, a note, an investigation, a record transcription, a letter, a reminder, an album, a register, a text, a board, a workbook, a page layout, a diagram, one of your maps, a museum, a treasure of your own, a photo investigation, a list, a Workshop item or project… Right-click (or ⋯) on the item → “🏷 Labels…”: pick a label or type a new name; to remove one, click × (with “↶ Undo”). If a screen does not offer the entry yet: Lists → 👥 Labels → “🏷 Label an item…” (choose the kind, search, pick). Lists → 👥 Labels sorts what carries each label by kind; clicking a card opens it. In view-only mode and for network guests, labels are visible but cannot be changed, and neither living people nor confidential items appear. “Search everything” still filters by label for people only.
+
+### How do I sort people into folders and subfolders?
+
+People tab: the 📁 Folders block is above the list. “＋” creates a folder; in its ⋯ menu, “New subfolder…” puts one inside it, and so on, as many levels as you like. To put someone in one: drag their name onto the folder, or use the ⋯ menu of their record → “Put in a folder…”. A person can be in several folders. Nobody leaves the list: sorting never removes or deletes a record, and every action has its “↶ Undo”.
+
+### What do you see on a people folder’s page?
+
+A click on a folder opens its page: its subfolders, then its people (those of the subfolders too, or not). For each one, you can write why they are here; if they come from a document, “Where it comes from” says so. You can search, sort (name, birth, last sorted, my order), tick several people to also put them elsewhere, move them, remove them, or send them to a basket or an investigation, print the list or export it as a table.
+
+### How do I keep people named in documents who are not from my family?
+
+Open a folder → “＋ Add people” → “people named”: write one name per line, for example “Jean MAZAUD 1790-1850, neighbour”, then “Prepare the records”. The app separates the first name, surname, years and remark, without guessing anything, and asks you whether the person is already in your database when the name exists. You correct, then “Put in the folder”. The “not from my family” box is ticked: these records are marked outside the family tree.
+
+### I deleted a people folder: have I lost the records?
+
+No. Deleting a folder deletes no record: all the people stay in the list. What it contained moves up one level, unless you choose “Also delete its subfolders”. “↶ Undo” puts everything back at once; later, in the 📁 Folders block → ⋯ → “See all folders”: folders deleted less than 30 days ago have a “↶ Put back” button.
+
+### Can the list show only the people in one folder?
+
+Yes: the folder’s ⋯ menu → “Show only these people in the list”, or “Filter ▾” → “Folder” above the list (you will also find “In no folder” there). To see everyone again, remove this filter. In 📁 Folders → ⋯ → “Folder settings…”, you also choose where they are shown, what a click does, their order, and whether a 📁 mark appears next to people who are sorted.
 
 ### How do I spot a generation mistake (a father confused with his son of the same name)?
 
@@ -1941,6 +1961,38 @@ The “🔍 Already searched” block: the record indexes in which they are sear
 ### What is missing from my genealogy, and where should I look for it?
 
 Research → Type of research → “🔍 What’s missing?”. For each ancestor in the line (up to 12 generations): the missing birth, marriage, death or parents, but also censuses (1836-1936), the military register (men born from 1847 to 1921), the estate and the marriage contract; with the commune, the window of years, the archive service (Departmental Archives of such-and-such department, according to the place) and the series to consult according to the period: parish registers before 1792, civil registration and ten-year indexes afterwards, notaries (3 E), registration (3 Q), recruitment (1 R), censuses (6 M). Sort by archive service, commune, ancestor or kind of record; “📌 To tracking” adds the search “to do” in the Archive record index, and what is already there is shown. “🖨 Print” makes the list for a visit to the archives.
+
+### How do I know which archive register to open for a missing record?
+
+Research tab → “🔍 What’s missing?”. Under each record, the app writes “Look here: …”, then “or here: …”: the register’s name, its shelfmark, its years, the service that keeps it, and why it suggests it (“✓ their town”, “✓ covers these years”…). The rest is folded: one click shows the other places. You get the same on the record of a deceased person (block 📚 Look here), in “🌍 Where to look?” and on a place’s record. The list says where to look; it never says that the record is there.
+
+### What are “○ To see”, “🚫 Seen, nothing” and “✓ Found” for?
+
+Under a register, “＋ To their leads” keeps it for this ancestor. Then say where you are: ○ To see, 🚫 Seen, nothing (you won’t go back for nothing) or ✓ Found. If they have an open investigation, “Seen, nothing” is also noted there, in “Searches with no result”. All your leads are in Lists → 📚 Registers to consult → 🧭 The leads, sorted by archive service: “⧉ Copy” to take them with you, “🗄 Prepare a visit” for the day’s sheet. Every action has its “↶ Undo”.
+
+### How do I search the finding-aid list myself?
+
+Lists → 📚 Registers to consult → 🔍 Search, or ⌘K then “finding aids”. Type a word, a town or a shelfmark (“notary Langres”, “3 Q”, “hospice”), choose the department, the years, the kinds of papers. Each line is added to an ancestor, for the record you choose. A register the list doesn’t have? At the bottom, “＋ Add mine”: title, shelfmark, years, place, link. Everything is read on your computer: nothing goes out to the Internet, except a ↗ link you open yourself.
+
+### Where does the list of finding aids come from, and does it cover all of France?
+
+They are two official, free lists from data.gouv.fr, based on FranceArchives (Open Licence 2.0): 55,407 department finding aids and 4,042 town ones. They cover 87 departments out of 101, some very few. Missing: Ariège, Aveyron, Loir-et-Cher, Lot, Manche, Oise, Orne, Pyrénées-Atlantiques, Sarthe, Tarn-et-Garonne, both Corsica departments, Martinique and Guiana. The app then gives the usual series and a link to FranceArchives. The department-by-department table is under Lists → 📚 Registers to consult → 🗺 What the list covers.
+
+### What does a shelfmark such as “3 E 12”, “6 M 214” or “GG 5” mean?
+
+Click “ⓘ Read this shelfmark” next to a shelfmark, or ⌘K then “ⓘ Read a shelfmark”. The app explains it piece by piece and says whether it is “✓ common rule”, “≈ most often” or “↔ varies by place”: the letter means the same in every department, but the number does not. “GG” (two identical letters) comes from town archives, before 1790. Each explanation carries the number of its source, with its link.
+
+### Where is the tutorial on searching online archives?
+
+⌘K then “Online archives”, or “🧭 I want to…” → “Learn to search the online archives”, or the 🧭 Step by step button in Lists → 📚 Registers to consult. Eight steps: what to search for, which service, the website, the shelfmark, the register, browsing, noting the source, and what to do when it is not online. Then all the letters, the two traps, a short exercise, the words and the sources. You tick off what is done, hide or move a step, add some, write your note on a number, and print the cheat sheet of your department.
+
+### How do I adjust “Look here”, or stop seeing it?
+
+Settings → 📚 Look here. You choose where to show it, how many registers at once (two, one, all, or only a button), up to what distance, the margin before and after the year, the order of the papers, the words, the colour, the text size; and all of that record by record if you like. The preview changes at once. “↺ Reset to default” undoes everything, without touching your leads.
+
+### Why does nothing show for some people?
+
+Three reasons. The person is alive, or may be: without a known death and born less than 120 years ago, the app shows nothing and keeps no lead. The record has no place: write at least the town. Or the place is abroad: the list only covers France. In view-only mode, you can read the leads without changing them.
 
 ### How do I extract an ancestor’s signature or create a monogram, a wax seal?
 
@@ -4383,6 +4435,102 @@ Collection → 🗂 Status tab → “🔍 Blank pages and duplicates”: the ap
 ### How do I see my documents on a map or on a timeline?
 
 Documents, on the right: “🗺 Map” (one circle per place, a click shows its documents) or “📅 Timeline” (documents sorted by decade), next to “▦ Thumbnails”. The choice is remembered; it follows the filters in the left column.
+
+### A book, a journal, a cousin’s work, a report: how do I get out of it what it says?
+
+Where to click: Lists › 📚 File what we found › 📄 A document. Drop the file (PDF, Word, LibreOffice, web page or text), or take A document already in the app. You also get there from an open document (📄 Read this document), the ⋯ menu of a record and the ⋯ menu of an investigation. The app reads the document on your computer, without Internet and without AI. It only suggests what is written there: dates, records cited, people cited, leads, letters… For each item, the page opens and the sentence is highlighted. You click on ✓ That’s right, I add it, ? I doubt it or That’s not it. Nothing enters the app without your click.
+
+### How do I find the page of the document an item comes from?
+
+Each filed item keeps its source: the title, the author, the year, the page and the exact sentence. On the record, under the source, click 📄 See the page: the document opens at that page, with the sentence highlighted. In an investigation, the same button is on the lead or the note.
+
+### What happens to a document I started reading?
+
+It stays in Documents I’ve read, with everything you did: close the app, come back in a month, click Resume. At step 3. Overview, you see what is in the app, what can still be filed, what needs looking for (to do, requested, found, nothing found) and what you set aside. A map shows the pages where something remains, and a box searches for a word in the whole document. ✕ Remove removes an item from the app as if you had never added it. It goes back to the list to check.
+
+### The document talks about people who are not from my family: where do they go?
+
+A witness, a neighbour or a fellow soldier becomes a record outside the family tree, filed in a 📁 people folder: it does not go into the tree. At step 2. Check, choose the list People mentioned: you can tick several and file them all at once. If a name already has a record, the app shows it to you and asks whether it is the same person. You can also keep just their name, without a record.
+
+### My record says something other than the document: what happens?
+
+Nothing is replaced without you. The app writes Their record says something else, shows both, and you choose: keep your record (what the document says is noted beside it), take the document, or keep both versions. If the record already says the same thing, only the source is added.
+
+### It’s a 400-page book, or a PDF of images: does it work?
+
+A book of several hundred pages opens in a few seconds. At step 1. The document, write the family names to look for (the app can use those in your database): each passage where they are written comes out with its page. Also say which page of the file is page 1 of the book: the source will have the right number. A PDF made only of images has no text to read: go through the Transcription workshop first. And if the document contains a long list of names, it opens in 📚 A whole register, one line per name.
+
+### Something I can see in the document is missing.
+
+Select the passage with the mouse or your finger, then click ＋ Take this passage: it goes into your list with its page, and you say where it goes. You can also search a word in the document (Or I dig through the document), then ＋ Make it an item.
+
+### I received a more recent version of the same document.
+
+At step 3. Overview, under A more recent version of the document, click ⤒ Give the new version. The app only shows what changes: new items, those that are no longer there, those that have moved. What you have already taken is never changed without your agreement, and you can go back to the previous version.
+
+### Someone has transcribed all the names of a register in a table: how do I make it into a collection?
+
+Open Lists › 📚 File what we found › 📚 A whole register. Drop the table (Excel, LibreOffice, CSV, or pasted) and the photos: a folder, a .zip, a PDF, or photos already in the app. Say who made the list (a book, a cousin, an association, an AI, you): that name stays with each row. The app recognises the columns, joins the photos of the same page and shows you the collection before writing it. Then click 📚 Make the collection: the collection, its pages, its chapters and the record index are all made at once. Changed your mind? ↶ Undo, at step 3, removes everything, without touching the photos you already had.
+
+### How do I check a register’s names against the photo?
+
+At step 4. Check, the app shows the photo with the name lit up, and the same name straightened and enlarged just above the text. Click ✓ Correct, fix it directly in the box, or ? I doubt it. On the keyboard: Enter keeps it and goes to the next, Alt + ← and → go back and forward. You choose what you check: the rows marked doubtful, what looks wrong (a number that skips, a row written twice, a rare first name), a few rows at random, or everything. You can stop whenever you like: the app remembers where you were.
+
+### The box isn’t on the right name, or there isn’t one: what do I do?
+
+Under the photo, Move the box: drag the frame or its four handles, with the mouse or your finger. Redraw it: draw a frame around the name. If the list had no boxes, the app looks for the lines of writing and suggests one per name: they are only kept if you click 💾 Yes, keep the boxes. You can also tap a name on the photo to open its row.
+
+### I photographed the same page twice on the same day: what does the app do?
+
+Photos of the same page taken on the same day become shot 1, shot 2… of that page, and the best one is shown first. At step 3. Collection, tap a page to choose the shot shown, split one off (It’s not the same page) or join two pages. If you photograph the register again years later, that is something else: add a photo session to the collection, and the app compares the two.
+
+### The table has been corrected or completed since: do I lose my corrections?
+
+No. Open the collection, menu ⋯ › ⤒ Update its names… (or step 5. Update) and give the new table. The app shows the new, changed or missing rows. When the new table says something other than you, it keeps your correction until you choose the other. Links to your records and the boxes stay. ↶ Undo the update puts the register back as it was just before.
+
+### Where can I find a name from a register in the app?
+
+Wherever you search: ⌘K (Ctrl + K on Windows) and 🔎 Search everything open the right photo, with the name lit up. In Lists › Collections, each page shows 📚 the names transcribed on this page: tap a name, and its box lights up. In Lists › Record indexes, each person carries their status: ✓ correct, ✎ corrected, ? to review.
+
+### How do I link a register name to a record in my tree?
+
+At step 4. Check, the app asks Maybe your record? when the name and first name look like those of a record. If you say yes, the name is linked and the box becomes the person’s identification on the photo. If you say no, it won’t ask again. Otherwise, 🔗 Link to a record… lets you choose the record. The app never creates a record on its own.
+
+### How do I give my corrections back to whoever made the list?
+
+At step 5. Update, in the part Hand over your corrections: Copy my corrections prepares a message ready to send; The corrected table (Excel) or (CSV) contains all the names with your corrections. In the Excel file, a “Zones” sheet also gives each name’s place on its photo.
+
+### An AI, a cousin or an association has found things: how do I get them into the app?
+
+Where to click: Lists › 📚 File what we found › 🧩 Finds (or the ⋯ menu of a record, File finds…). Say who it is about and who found it, paste the text, then click Read. With an AI (Claude, ChatGPT, Mistral…): first click 📋 Copy the instructions, paste them at the end of your conversation, then paste its answer into the app. With a message from a cousin, an association or a forum: paste it as it is. The app finds the sentences with a date, a name or a link. Each thing found becomes a line to check. Nothing is written until you click ＋ Add. A file works too: text, Word, table, JSON, or a zipped folder with the images.
+
+### Do I have to pay, or have an AI key?
+
+No. Pasting works with your current subscription, even a free one, and with every AI. Everything is read on your computer, without the Internet. Two more automatic ways exist in 🔗 Without copying anything, switched off at the start: the link with the Claude app on your computer (no key), and 🔍 Search with AI with your own key, which is paid per use. The highest price is shown before each sending.
+
+### How do I know whether the AI made something up?
+
+Each line says where it comes from: read on an image, read on a site, or inferred. Click Reread to see the copied sentence, the shelfmark and the page, and 🔗 Check the links to see which addresses really open. A line without proof is never ticked in advance: it goes to the leads, not on the record. When your record says something else, the app shows both and asks you. Once filed, the fact keeps the 🤖 to check mark until you click I’ve checked it on the record. ⚖️ Compare with another AI shows what two answers both say, and what only one claims.
+
+### Do my images go in too?
+
+Yes. Under the lines, drop all the images at once, or a zipped folder. The app matches each one with the right fact thanks to its name, or to the page number written in the source; otherwise you choose the fact from the list. You can write a caption and the rights. An image already in your documents is not added twice. For an image seen on Gallica or Wikimedia Commons, ⤓ Take the image from the site downloads it, only when you click. Elsewhere, save it and then drop it here.
+
+### I made a mistake: how do I remove everything?
+
+Right after, click ↶ Undo at the bottom of the screen, or ↶ Take everything back. Later: 🧩 Finds › 🗂 What has arrived, then ↶ Take everything back on the batch. The facts, people, sources and images it added leave all at once. What you have changed yourself since then stays. For a single line: on the record, click the 🤖 to check mark, then Remove it from the record. The line goes back to 📬 To check.
+
+### Can Claude file things into the app by itself? Can it read my whole database?
+
+It can drop things in, not file them. In 🧩 Finds › 🔗 Without copying anything, click 🔗 Turn the link on… and follow the five steps (you need the Claude app on your computer). Then, at the end of a conversation, write to it “File all that in LCNDA”: the lines wait for you in 📬 To check. It reads nothing from your database at the start. If you want, you open an ancestor’s record for it, one at a time, for 24 hours at most. Never a living person, never a confidential record. What it reads goes to its maker, just like what you write to it. Turn the link off stops everything at once.
+
+### My cousin’s message talks about several people: does everything go on the same record?
+
+No. The app reads who each sentence is about. “His brother Marcel died in 1918” becomes a line about Marcel, not about the person on the record. If a record with that name already exists, the app asks you whether it is the same person: two people can share a name, it never chooses for you. When the sentence says “my grandfather” or names someone else, the line arrives unticked with a warning. You can put it on another record with ✎ Correct, then 👤 On someone else’s record…
+
+### How do I give the AI what I already know, without telling it everything?
+
+In 🧩 Finds, choose the person, then click 🔁 Prepare the summary… The app writes a short text with the known facts, what is missing and where you have already searched. Reread it, remove what you like, then copy it at the start of your conversation. Nothing leaves on its own. Living people, records and confidential facts, and your notes, are not in it.
 
 ### How do I make a maze, and look for ancestors in it?
 

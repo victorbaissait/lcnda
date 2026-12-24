@@ -374,7 +374,7 @@
             skin(host); Object.assign(last, {q: g.q, dep: g.dep, from: g.from, to: g.to, k: g.k, w: g.w}); st.from = Number(g.from) || 0; st.to = Number(g.to) || 0; // les années tapées sont celles qu'il cherche : gardées avec la piste
             const r = X.search({...params(), limit: g.page * 10}), of = new Map((BOOK.get(g.person)?.rows || []).filter(x => x.act === st.act && x.ref).map(x => [x.ref, x]));
             const L = r.rows.map(norm).map(x => (of.has(x.ref) ? {...x, lead: of.get(x.ref)} : x)); st.rows = new Map(L.map(x => [x.ref, x]));
-            q('[data-rla-tot]').textContent = plural(r.total, T('inventaire'), T('inventaires')); q('[data-rla-clear]').hidden = !(g.q || g.dep || g.ins || g.from || g.to || g.k.length || g.w);
+            const any = !!(g.q || g.dep || g.ins || g.from || g.to || g.k.length); q('[data-rla-tot]').textContent = plural(r.total, T('inventaire'), T('inventaires')) + (any || g.w ? '' : ' ' + T('(sans les papiers d’après 1940)')); q('[data-rla-clear]').hidden = !(any || g.w);
             q('[data-rla-res]').innerHTML = L.map(x => lineHtml(x, {anyone: !g.person, open: st.open.has(x.ref), here: st.open.get(x.ref) || ''})).join('') || `<li class="rla-lieu is-empty"><b>${esc(T('Rien avec ces mots'))}</b><p>${esc(T('Essaie un seul mot : « notaire », « hospice », une commune, ou une cote comme « 3 Q ».'))}</p></li>`;
             q('[data-rla-suite]').innerHTML = r.total > L.length ? `<button type="button" class="button secondary" data-rla-next>＋ ${esc(T('Voir la suite'))}</button>` : '';
             q('[data-rla-kinds] summary small').textContent = g.k.length ? `(${g.k.length})` : '';

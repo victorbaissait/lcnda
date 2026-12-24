@@ -143,8 +143,9 @@ async function screen(w, dark) {
             await first.locator('[data-rla-b="step"]').first().click(); assert.ok(await first.locator('.rla-lieu').count() > 2, 'le reste se déplie'); await fit('manques');
         });
         await t(tag + 'la fiche d’une personne décédée montre ses registres ; une personne vivante, rien', async () => {
-            await p.evaluate(id => window.LCNDA_APP.openPersonById(id), N); await B.quiet(700); await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); await p.waitForSelector('[data-rla-person] .rla-gap', {...long, state: 'attached'});
-            await p.evaluate(() => document.querySelector('[data-rla-person]')?.closest('.fsec.is-folded')?.querySelector('[data-fsec-fold]').click()); // (au téléphone, les sections sont repliées)
+            await p.evaluate(id => window.LCNDA_APP.openPersonById(id), N);
+            for (let i = 0; i < 40 && !await p.locator('[data-rla-person]').count(); i++) { await B.quiet(500); await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); } // (la fiche peut se redessiner une fois : ses blocs attendent de nouveau)
+            await p.evaluate(() => document.querySelector('[data-rla-person]')?.closest('.fsec.is-folded')?.querySelector('[data-fsec-fold]').click()); // (au téléphone, les sections sont repliées : le bloc se remplit une fois la sienne ouverte)
             await p.waitForSelector('[data-rla-person] .rla-gap', long); await p.locator('[data-rla-person]').scrollIntoViewIfNeeded(); await p.waitForSelector('[data-rla-person] .rla-lieu', long);
             assert.match(await text('[data-rla-person]'), /Ses parents.*Regarde là/); await fit('fiche');
             await p.evaluate(id => window.LCNDA_APP.openPersonById(id), B.ids.marc); await B.quiet(700); await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); assert.equal(await p.locator('[data-rla-person]').count(), 0); B.take();

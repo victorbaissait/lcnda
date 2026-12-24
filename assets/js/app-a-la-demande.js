@@ -96,13 +96,13 @@
         // 📚 Ranger ce qu'on a trouvé : ses trois parties, chacune à sa première ouverture (app-ranger-trouve.js : ensure())
         documentLu: ['app-document-lu-core.js?v=1', 'heritage-document-lu.js?v=3', 'heritage-document-lu-b.js?v=3', 'heritage-document-lu-c.js?v=3'],
         documentLuExemple: ['app-document-lu-exemple.js?v=1'],
-        registreEntier: ['app-registre-entier-core.js?v=2', 'heritage-registre-entier.js?v=3', 'heritage-registre-entier-b.js?v=3'],
+        registreEntier: ['app-registre-entier-core.js?v=2', 'heritage-registre-entier.js?v=4', 'heritage-registre-entier-b.js?v=4'],
         registreEntierExemple: ['app-registre-entier-exemple.js?v=1'],
         // 📚 les noms d'un registre dans la page d'un recueil et d'un dépouillement (heritage-recueils.js, heritage-depouillements.js)
         registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
-        trouvailles: ['app-trouvailles-core.js?v=3', 'heritage-trouvailles.js?v=3', 'heritage-trouvailles-b.js?v=2', 'heritage-trouvailles-c.js?v=2'],
+        trouvailles: ['app-trouvailles-core.js?v=4', 'heritage-trouvailles.js?v=4', 'heritage-trouvailles-b.js?v=3', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
-        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=3', 'heritage-regarde-la-b.js?v=2'],
+        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=3', 'heritage-regarde-la-b.js?v=3'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
         musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=4'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())

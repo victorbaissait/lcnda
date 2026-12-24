@@ -160,13 +160,18 @@
             V.lot = r.lot_id; (r.done || []).forEach(d => { const t = rows[d.i].t; Object.assign(t, {fait: true, on: false, id: d.id, dit: d.label, ouvre: d.open, deja: d.already}); }); (r.problems || []).forEach(p => { const t = rows[p.i].t; t.id = p.id; t.refus = p.error; });
             rows.forEach(({t}, k) => { if (!t.id) t.id = r.ids?.[k] || 0; }); V.done = {n: r.filed, already: r.already, bad: (r.problems || []).length, left: V.L.filter(t => !t.fait && t.cmp?.s !== 'pareil').length}; V.knowns.clear(); A().state && (A().state.peopleDirty = true);
             const fresh = r.new_lot, lot = r.lot_id; await compareAll().catch(() => {}); paintNew(); draft(); state(); marks();
-            A().undoToast?.(r.filed ? T('✓ {n} dans l’app.', {n: pl(r.filed, 'ligne rangée', 'lignes rangées')}) : T('Tout était déjà dans l’app.'), {undo: () => back(lot, fresh)});
+            A().undoToast?.(r.filed ? T('✓ {n} dans l’app.', {n: pl(r.filed, 'ligne rangée', 'lignes rangées')}) : T('Tout était déjà dans l’app.'), {undo: async () => { const x = await back(lot, fresh); kept(x); return x; }});
         } catch (e) { if (pics) await pics.back(); if (v === V) { b.disabled = false; b.textContent = old; paintSheet(); } oops(e); }
     }
+    /** ce que « ↶ » a laissé, parce que tu l'as changé toi-même depuis : toujours dit, avec ce qui reste */
+    function kept(r) {
+        const K = r?.kept || []; if (!K.length) return false;
+        M.show({eyebrow: T('↶ Tout reprendre'), title: T(K.every(k => k.on === 'fiche') ? 'Gardé : tu l’as changé toi-même sur la fiche.' : 'Gardé : tu l’as changé toi-même.'), wide: false, body: `${r.undone ? `<p>${esc(pl(r.undone, 'ligne reprise', 'lignes reprises'))}.</p>` : ''}<ul>${K.map(k => `<li>${esc(k.label)}</li>`).join('')}</ul><p class="trv-hint">${esc(T('Pour l’enlever aussi, supprime-le toi-même.'))}</p>`}); return true;
+    }
     /** ↶ tout reprendre ; un arrivage qui n'existait pas avant s'en va aussi de la liste, les lignes restent à l'écran */
-    async function back(lot, fresh = false) {
-        const r = await post('trv_write', {op: 'annuler', lot_id: lot}); if (fresh) await post('trv_write', {op: 'retirer', lot_id: lot});
-        if (V.lot === lot) { V.L.forEach(t => { if (t.fait) { t.fait = false; t.on = !t.deja; } delete t.refus; if (fresh) t.id = 0; }); if (fresh) V.lot = 0; V.pics.forEach(p => { p.id = 0; }); V.done = null; V.knowns.clear(); await compareAll().catch(() => {}); }
+    async function back(lot, was = false) {
+        const r = await post('trv_write', {op: 'annuler', lot_id: lot}), still = new Set(r.still || []), fresh = was && !still.size && !r.kept?.length; if (fresh) await post('trv_write', {op: 'retirer', lot_id: lot});
+        if (V.lot === lot) { V.L.forEach(t => { if (t.fait && !still.has(t.id)) { t.fait = false; t.on = !t.deja; } delete t.refus; if (fresh) t.id = 0; }); if (fresh) V.lot = 0; V.pics.forEach(p => { p.id = 0; }); V.done = null; V.knowns.clear(); await compareAll().catch(() => {}); }
         if (box?.isConnected) { if (view === 'new') paintNew(); else go(view); } draft(); state(); marks(); return r;
     }
     async function park(b) {
@@ -370,7 +375,7 @@
             if ('trvFold' in d) { V.open = new Set(V.open.size ? [] : V.L.keys()); b.textContent = V.open.size ? T('Tout replier') : T('Tout déplier'); return paintList(); } if ('trvLinks' in d) return links(b); if ('trvMore' in d) { V.more += 300; return paintList(); }
             if ('trvRow' in d) { V.L.push({...X.parse('{"trouvailles":[{"type":"autre","texte":"x"}]}').rows[0], texte: '', on: false}); V.edit = V.L.length - 1; V.f = 'tout'; V.more = Math.max(V.more, V.L.length); await refresh(); $(`[data-row="${V.edit}"] textarea`)?.focus(); return; }
             if ('trvTrust' in d) { V.L.forEach((t, i) => { if (!t.fait && t.k === 'fait' && !t.vu && !t.dest && t.cmp?.s !== 'pareil') { t.dest = S.ou; t.on = !t.tiers && !X.maybeAlive(t) && t.cmp?.s !== 'plus' && !need(t, i); } }); paintCheck(); draft(); return; }
-            if ('trvAdd' in d) return add(b); if ('trvPark' in d) return park(b); if ('trvBack' in d) { b.disabled = true; try { await back(V.lot); say(T('Tout est repris : rien n’est resté dans l’app.')); } catch (x) { oops(x); b.disabled = false; } return; } if ('trvOpen' in d) return openPerson(V.person.id);
+            if ('trvAdd' in d) return add(b); if ('trvPark' in d) return park(b); if ('trvBack' in d) { b.disabled = true; try { const r = await back(V.lot); if (!kept(r)) say(T('Tout est repris : rien n’est resté dans l’app.')); } catch (x) { oops(x); b.disabled = false; } return; } if ('trvOpen' in d) return openPerson(V.person.id);
             if ('trvDos' in d) { const D = ext.dossiersPersonnes; const r = await D.choose({title: T('Dans quel dossier de personnes ?'), value: V.folders.map(f => f.id), multiple: true}); if (r) { let tree = []; try { tree = (await D.tree()) || []; } catch (_) { /* noms absents */ } const name = (L, id) => { for (const f of L || []) { if (Number(f.id) === id) return f.name; const n = name(f.children, id); if (n) return n; } return ''; }; V.folders = r.map(id => ({id: Number(id), name: name(Array.isArray(tree) ? tree : tree.folders, Number(id)) || T('un dossier')})); paintSheet(); } return; }
             if (d.rv !== undefined) { const i = +d.rv; if (V.open.has(i)) V.open.delete(i); else V.open.add(i); return paintList(); } if (d.re !== undefined) { const i = +d.re; V.edit = V.edit === i ? -1 : i; paintList(); $(`[data-row="${i}"] .trv-ed textarea`)?.focus(); if (V.edit < 0) setRow(); return; }
             if (d.rf !== undefined) { const t = V.L[+d.rf]; t.dest = S.ou; t.on = !need(t, +d.rf); paintList(); paintSheet(); draft(); return; } if (d.rt !== undefined) return takeImage(+d.rt, b); if (d.rop !== undefined) return openThing(V.L[+d.rop].ouvre);
@@ -397,6 +402,6 @@
     function openPerson(id) { A().state && (A().state.currentPersonId = id); if (A().state?.module === 'personnes') A().selectPerson?.(id); else A().setModule?.('personnes'); }
     function openThing(o) { if (!o) return; if (o.kind === 'person') return openPerson(o.id); if (o.kind === 'investigation' && A().state) { A().state.currentInvestigationId = o.id; A().state.investigationFolderId = 0; A().setModule?.('enquetes'); } }
 
-    const M = ext.trouvailles = {X, T, H, esc, pl, pc, get, post, say, oops, day, S: () => S, saveS, readS, KEY, DEST, VIEWS, views: {}, view: () => (box?.isConnected ? view : ''), state, go, render, reopen, back, markEl, openPerson, openThing, pick, srcLine, named, icon, copy, RO, count: () => count, box: () => box, cur: () => V, clear: () => { V = blank(); draft(); }, read, repaint: () => { S = readS(); if (view === 'new') paintNew(); }, recheck: () => { V.L.forEach((t, i) => { if (!t.fait) t.on = X.checked(t, S) && !need(t, i); }); }};
+    const M = ext.trouvailles = {X, T, H, esc, pl, pc, get, post, say, oops, day, S: () => S, saveS, readS, KEY, DEST, VIEWS, views: {}, view: () => (box?.isConnected ? view : ''), state, go, render, reopen, back, kept, markEl, openPerson, openThing, pick, srcLine, named, icon, copy, RO, count: () => count, box: () => box, cur: () => V, clear: () => { V = blank(); draft(); }, read, repaint: () => { S = readS(); if (view === 'new') paintNew(); }, recheck: () => { V.L.forEach((t, i) => { if (!t.fait) t.on = X.checked(t, S) && !need(t, i); }); }};
     ext.rangerParts = ext.rangerParts || {}; ext.rangerParts.trouvailles = {render};
 })();
