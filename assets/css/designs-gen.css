@@ -11354,8 +11354,9 @@
 :root .ap3-d-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-r-cell{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ap3-tws{gap:calc(8px * var(--lc-sp))}
-:root[data-lc-density] .ap3-tw{gap:calc(3px * var(--lc-sp))}
-:root[data-lc-density] .ap3-tw{padding:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .ap3-tws{margin-bottom:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .ap3-tw{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .ap3-tw{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root .ap3-tw:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-side{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ap3-side-g{gap:calc(10px * var(--lc-sp))}

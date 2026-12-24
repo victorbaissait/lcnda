@@ -94,8 +94,8 @@ button.ap3-chip{cursor:pointer}
 .ap3-r-sum{margin:6px 0 4px;font-weight:600}
 
 /* ─── 🔗 les actes jumeaux ─── */
-.ap3-tws{display:grid;gap:8px}
-.ap3-tw{display:grid;gap:3px;padding:8px;border:var(--line);min-width:0;overflow-wrap:anywhere}
+.ap3-tws{display:grid;gap:8px;margin-bottom:12px}
+.ap3-tw{display:grid;gap:4px;padding:10px 12px;border:var(--line);min-width:0;overflow-wrap:anywhere}
 .ap3-tw.is-linked{border-color:var(--ap3-add)}
 .ap3-tw small{color:var(--muted, #6d6d6d)}
 .ap3-side{margin-top:10px}

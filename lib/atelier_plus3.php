@@ -225,10 +225,11 @@ function txp3_names(array $a): array
     $full = []; $sur = [];
     foreach ($raw as $n) {
         $w = preg_split('/\s+/', txi_norm($n)) ?: []; $w = array_values(array_filter($w, static fn($x) => $x !== '' && !in_array($x, ['feu', 'feue', 'de', 'du', 'd', 'la', 'le'], true)));
-        if (count($w) >= 2) { $full[implode(' ', $w)] = true; }
-        if ($w && mb_strlen(end($w)) >= 3) { $sur[end($w)] = true; }
+        $ecrit = trim((string) preg_replace('/\s+/u', ' ', $n)); // (montré tel qu'il est écrit dans l'acte, avec ses majuscules et ses accents)
+        if (count($w) >= 2) { $full[implode(' ', $w)] ??= $ecrit; }
+        if ($w && mb_strlen(end($w)) >= 3) { $sur[end($w)] ??= (string) preg_replace('/^.*\s/u', '', $ecrit); }
     }
-    return ['full' => array_keys($full), 'sur' => array_keys($sur)];
+    return ['full' => array_map('strval', array_keys($full)), 'sur' => array_map('strval', array_keys($sur)), 'ecrit' => $full + $sur];
 }
 
 /** la sorte d'un acte pour les jumeaux : mariage, bans, contrat, naissance, bapteme, deces, sepulture, '' */
@@ -280,7 +281,7 @@ function txp3_twins(PDO $pdo, int $actId): array
         $place = txi_norm((string) $a['place']) !== '' && txi_norm((string) preg_replace('/\s*\(.*$/', '', (string) $a['place'])) === txi_norm((string) preg_replace('/\s*\(.*$/', '', (string) $b['place'])) ? 1 : 0;
         $score = round(count($full) * 3 + count($sur) + $dpts + $place, 2);
         $items[] = ['id' => $id, 'title' => (string) $b['title'], 'kind' => (string) $b['kind'], 'date_text' => (string) $b['date_text'], 'place' => (string) $b['place'], 'filename' => (string) ($b['filename'] ?? ''),
-            'rel' => $isLinked ? ($linked[$id] ?? ($pair[0] ?? 'autre')) : $pair[0], 'score' => $score, 'days' => $days, 'shared' => array_slice($full ?: $sur, 0, 5), 'linked' => $isLinked];
+            'rel' => $isLinked ? ($linked[$id] ?? ($pair[0] ?? 'autre')) : $pair[0], 'score' => $score, 'days' => $days, 'shared' => array_map(static fn($x) => (string) ($na['ecrit'][$x] ?? $x), array_slice($full ?: $sur, 0, 5)), 'linked' => $isLinked];
     }
     usort($items, static fn($x, $y) => [$y['linked'], $y['score']] <=> [$x['linked'], $x['score']]);
     // 🔗 les bans dans deux lieux : deux domiciles (Code civil de 1804, article 166), et un mariage à chercher ensuite

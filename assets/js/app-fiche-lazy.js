@@ -103,7 +103,8 @@
      * l'écran se retrouvait deux à quatre écrans plus loin. Chaque bloc garde donc un moment sa hauteur d'avant, et le bloc touché en
      * dernier (sinon le premier à l'écran) reste au même endroit pendant 9 s, ou jusqu'à ce qu'on défile, clique ou tape. */
     let spot = null, lastKey = '';
-    const soft = new Map(); // bloc → {h : sa hauteur d'avant, until}
+    const soft = new Map(); // bloc → {h : sa hauteur d'avant, until, seen et calm : sa vraie hauteur et depuis quand elle ne bouge plus}
+    const WAITS = '.ui-spin, [aria-busy="true"]'; // (le rond qui tourne : ce bloc attend encore quelque chose)
     let softT = 0;
     ['pointerdown', 'keydown', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const sec = e.target?.closest?.('#workspace [data-pblock]'); if (sec) lastKey = sec.dataset.pblock; }, {capture: true, passive: true}));
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => leave(), {capture: true, passive: true}));
@@ -152,12 +153,21 @@
         [60, 250, 700, 1500, 3000, 4500, 6000, 7500, 9100].forEach(t => setTimeout(() => me.hold(), t));
     }
     function keepTall(sec, h) {
-        sec.style.minHeight = `${Math.min(h, 8000)}px`; soft.set(sec, {h, until: performance.now() + 4000});
+        sec.style.minHeight = `${Math.min(h, 8000)}px`; soft.set(sec, {h, until: performance.now() + 4000, seen: -1, calm: 0});
         if (!softT) softT = setTimeout(function go() {
             softT = 0; const list = [...soft].filter(([x]) => { if (x.isConnected && !held.has(x)) return true; soft.delete(x); return false; });
+            // (la mesure raccourcit la page un instant : sans ces deux lignes, l'ancrage du navigateur prenait ce raccourci pour un vrai
+            // changement et emmenait l'écran plusieurs écrans plus loin)
+            const sc = list.length ? scroller(list[0][0]) : null, y = sc?.scrollTop; if (sc) sc.style.overflowAnchor = 'none';
             list.forEach(([x]) => x.style.removeProperty('min-height'));
             const now = list.map(([x]) => x.getBoundingClientRect().height);
-            list.forEach(([x, o], i) => { if (now[i] >= o.h - 2 || performance.now() > o.until) soft.delete(x); else x.style.minHeight = `${Math.min(o.h, 8000)}px`; });
+            // rendue dès qu'il ne bouge plus et n'attend plus rien : un bloc vraiment raccourci (des lignes supprimées) laissait 4 s de vide
+            const t = performance.now(), wait = list.map(([x]) => !!x.querySelector(WAITS));
+            list.forEach(([x, o], i) => {
+                if (wait[i] || Math.abs(now[i] - o.seen) > 1) { o.seen = now[i]; o.calm = t; }
+                if (now[i] >= o.h - 2 || t > o.until || t - o.calm > 1000) soft.delete(x); else x.style.minHeight = `${Math.min(o.h, 8000)}px`;
+            });
+            if (sc) { if (Math.abs(sc.scrollTop - y) > 1) sc.scrollTop = y; requestAnimationFrame(() => { if (!spot) sc.style.overflowAnchor = ''; }); }
             if (soft.size) softT = setTimeout(go, 400);
         }, 400);
     }

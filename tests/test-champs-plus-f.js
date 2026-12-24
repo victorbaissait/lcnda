@@ -265,7 +265,7 @@ echo json_encode(['a' => $a, 'b' => $b, 'r' => $r, 'errs' => $errs], JSON_UNESCA
             php(String.raw`$pdo->exec('DELETE FROM custom_block_entries');`);
             await p.evaluate(() => { const A = window.LCNDA_APP; A.__ocr = A.loadOcrEngine; A.loadOcrEngine = async () => ({recognize: async () => ({data: {text: 'Laboureur  à\nValombre'}})}); });
             await openFiche();
-            await p.$eval(`${card()} [data-h-cb-edit="0"]`, b => b.click()); await p.waitForSelector(`${fx('dec')} [data-fxf-dans]`, {timeout: 10000});
+            await p.click(`${card()} [data-h-cb-edit="0"]`); await p.waitForSelector(`${fx('dec')} [data-fxf-dans]`, {timeout: 10000});
             // 72 : non → oui, puis ↶ revenir à la 1re question, puis non → non
             await p.click(`${fx('dec')} [data-fxf-dans="1"]`); await p.click(`${fx('dec')} [data-fxf-dans="0"]`);
             assert.match(await p.textContent(`${fx('dec')} .h-fxf-end`), /Il ne savait pas écrire/);
@@ -305,6 +305,7 @@ echo json_encode(['a' => $a, 'b' => $b, 'r' => $r, 'errs' => $errs], JSON_UNESCA
             await p.waitForFunction(() => !document.querySelector('dialog[open] form [data-fx]'), null, {timeout: 20000});
             await p.waitForFunction(s => /R-M269/.test(document.querySelector(s)?.textContent || ''), card(), {timeout: 15000})
                 .catch(async e => { console.log('  [card2] ' + (await p.$eval(card(), x => x.innerText)).slice(0, 2000)); throw e; });
+            assert.ok(await p.$eval(card(), e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }), 'après l’enregistrement, le bloc touché est toujours à l’écran');
             const s = JSON.parse(php(String.raw`echo $pdo->query('SELECT data_json FROM custom_block_entries ORDER BY id DESC LIMIT 1')->fetchColumn();`));
             EID = Number(php(String.raw`echo $pdo->query('SELECT max(id) FROM custom_block_entries')->fetchColumn();`));
             assert.deepStrictEqual(s.dec.path, [1, 1]); assert.deepStrictEqual(s.fill, {fill: {parrain: 'Jean LACOMBE'}});
@@ -317,7 +318,7 @@ echo json_encode(['a' => $a, 'b' => $b, 'r' => $r, 'errs' => $errs], JSON_UNESCA
         });
 
         await t('🕓 historique : nouvelle valeur, 🕓 sur la fiche, « ↶ Remettre », puis ↶ Annuler', async () => {
-            await p.$eval(`${card()} [data-h-cb-edit="${EID}"]`, b => b.click()); await p.waitForSelector(`${fx('note')} [name="f_note"]`, {timeout: 10000});
+            await p.click(`${card()} [data-h-cb-edit="${EID}"]`); await p.waitForSelector(`${fx('note')} [name="f_note"]`, {timeout: 10000});
             await p.fill(`${fx('note')} [name="f_note"]`, 'meunier');
             await p.click(`${fx('note')} [data-fxf-ok]`); // ✔ Vérifié : le 📷 s'en va
             await p.click('dialog[open] .modal-actions button[type=submit]');

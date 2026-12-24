@@ -195,7 +195,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-idees.css?v=6">
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=4">
     <link rel="stylesheet" href="assets/css/atelier-registre.css?v=1"><!-- 📚 un registre entier : statistiques, carte des lieux, répertoire des notaires -->
-    <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=3">
+    <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=4">
     <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=2">
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=13">
     <link rel="stylesheet" href="assets/css/annonce.css?v=2"><!-- 📣 Préparer une annonce -->
@@ -358,7 +358,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
     <link rel="stylesheet" href="assets/css/apparence-traits.css?v=90" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=141" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=142" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=16">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1434,7 +1434,7 @@ header('X-Content-Type-Options: nosniff');
 <script<?= csp_nonce_attr() ?>>window.LCNDA_RFR_DATA = <?= json_encode(json_decode((string) @file_get_contents(__DIR__ . '/assets/data/recherche-fr.json'), true) ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
-<script src="assets/js/app-fiche-lazy.js?v=18" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
+<script src="assets/js/app-fiche-lazy.js?v=19" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
 <script src="assets/js/app.js?v=846" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=18" defer></script>
@@ -2285,7 +2285,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-telech-e.js?v=8" defer></script>
 <script src="assets/js/heritage-telech-f.js?v=6" defer></script>
 <script src="assets/js/heritage-telech-h.js?v=3" defer></script>
-<script src="assets/js/heritage-telech-g.js?v=4" defer></script>
+<script src="assets/js/heritage-telech-g.js?v=5" defer></script>
 <script src="assets/js/heritage-telech-i.js?v=4" defer></script>
 <script src="assets/js/heritage-telech-m.js?v=6" defer></script>
 <script src="assets/js/app-lot-n-archives.js?v=3" defer></script>
