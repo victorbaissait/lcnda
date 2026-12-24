@@ -161,7 +161,9 @@
     const loose = () => D.images.filter(i => !i.page_id);
 
     async function load(id) { const d = await get('recueil', {id}); D = d; return d; }
-    const reload = async () => { await load(st().id); paint(); };
+    const here = () => S().module === 'listes' && S().listType === 'recueils';
+    /** après un changement, ou un « ↶ Annuler » cliqué plus tard : le recueil se redessine si on y est encore ; revenu à la liste, la liste ; parti ailleurs, rien */
+    const reload = async () => { const id = st().id; if (id) await load(id); if (!here() || st().id !== id) return; if (id) paint(); else await A().renderList(); };
     /** 🗂 l'état des pages (heritage-recueil-etat.js) : ce qu'il lui faut de ce recueil */
     const etatCtx = () => ({D: () => D, reload, post, openPage: id => { Object.assign(st(), {tab: 'pages', page: Number(id), image: 0, compare: 0}); paint(); }, addPhotos: pid => addPhotosDialog({pageId: pid}),
         openTab: tab => { Object.assign(st(), {tab, page: 0, image: 0, compare: 0}); paint(); }});

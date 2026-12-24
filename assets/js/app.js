@@ -1941,21 +1941,28 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         raf=requestAnimationFrame(tick);
         return item;
     }
+    /** « ↶ Annuler » cliqué une fois parti sur une autre page : son geste redessine la page d'où il vient. Si c'est arrivé par-dessus
+     *  la page où l'on est (son contenu a été remplacé, sans qu'on ait changé de page), celle-ci est remise. */
+    async function stayOnPage(from, run){
+        const at=state.hasRendered?scrollPage():'',mark=at&&at!==from?$('#workspace')?.firstElementChild:null,r=await run?.();
+        if(mark&&!mark.isConnected&&scrollPage()===at)setModule(state.module,false);
+        return r;
+    }
     /** ↶ Défaire au lieu de demander avant : undoToast('Note supprimée', {undo, redo, what}) — noir, « ↶ Annuler ».
      *  Après Annuler : « ↶ Annulé : … » avec « ↷ Rétablir » (si redo) ; une erreur → rouge avec « Réessayer ».
      *  undo / redo peuvent être async (attendus). Renvoie l'élément du message. */
     function undoToast(message, {undo=null, redo=null, icon=null, undoneText=''}={}){
-        const msg=String(message??'');
+        const msg=String(message??''),from=state.hasRendered?scrollPage():'';
         const ic=icon??(/supprim|retir|effac|vid|détach/i.test(msg)&&!/^\s*[^\p{L}\p{N}\s«"'(]/u.test(msg)?'🗑':'');
         const doUndo=async()=>{
-            let r;try{r=await undo?.();}
+            let r;try{r=await stayOnPage(from,undo);}
             catch(error){toast(i18n('Impossible d’annuler : {err}',{err:error.message||error}),'error',{retry:doUndo});return;}
             if(r&&r.already){toast(i18n('Déjà remis : rien à annuler de plus.'),'',redo?{action:{label:i18n('↷ Rétablir'),run:doRedo}}:{});return;} // deuxième « ↶ Annuler » de la même chose
             const what=undoneText||msg.replace(/[.!]+$/,''),left=r?.left?restoreLeftText({skipped:r.left}):''; // { left: n } : n liens dont l'autre bout n'existe plus
             toast((/«/.test(what)?i18n('↶ Annulé : {what}',{what}):i18n('↶ Annulé : « {what} »',{what}))+(left?`. ${left}`:''),'',redo?{action:{label:i18n('↷ Rétablir'),run:doRedo}}:{});
         };
         const doRedo=async()=>{
-            try{await redo?.();}
+            try{await stayOnPage(from,redo);}
             catch(error){toast(i18n('Impossible de rétablir : {err}',{err:error.message||error}),'error',{retry:doRedo});return;}
             undoToast(message,{undo,redo,icon,undoneText});
         };

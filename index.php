@@ -1432,7 +1432,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=18" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=843" defer></script>
+<script src="assets/js/app.js?v=844" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=18" defer></script>
 <script src="assets/js/app-visibilite.js?v=4" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1652,9 +1652,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-recueil-dossiers.js?v=2" defer></script><!-- 📁 ranger les recueils : dossiers, service et série -->
 <script src="assets/js/heritage-recueil-depouillement.js?v=4" defer></script><!-- 📚↔📑 un recueil relié à ses dépouillements, page par page -->
 <script src="assets/js/heritage-recueil-depouillement2.js?v=4" defer></script><!-- 📚↔📑 la suite : colis, loupe, ⌨, vérifications, fiches d'un foyer, citations, rues, CSV -->
-<script src="assets/js/heritage-recueils.js?v=51" defer></script>
+<script src="assets/js/heritage-recueils.js?v=52" defer></script>
 <script src="assets/js/heritage-recueil-onglets.js?v=2" defer></script><!-- 🗂 un recueil : Organiser les onglets, onglets à moi -->
-<script src="assets/js/heritage-depouillements.js?v=40" defer></script>
+<script src="assets/js/heritage-depouillements.js?v=41" defer></script>
 <script src="assets/js/heritage-decennales.js?v=9" defer></script>
 <script src="assets/js/heritage-addrmap.js?v=17" defer></script>
 <script src="assets/js/heritage-audio-engine.js?v=6" defer></script>

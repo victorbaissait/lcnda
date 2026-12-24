@@ -137,7 +137,9 @@
         if (!isCurrent(token)) return;
         paint();
     }
-    const reload = async () => { const y = scrollY; await load(st().id); paint(); scrollTo(0, y); };
+    const here = () => S().module === 'listes' && S().listType === 'depouillements';
+    /** après un changement, ou un « ↶ Annuler » cliqué plus tard : le dépouillement se redessine si on y est encore ; revenu à la liste, la liste ; parti ailleurs, rien */
+    const reload = async () => { const id = st().id, y = scrollY; if (id) await load(id); if (!here() || st().id !== id) return; if (id) { paint(); scrollTo(0, y); } else await A().renderList(); };
 
     function paint() {
         const s = st(), r = D.row, pages = pagesOf(r, D.lines), ws = A().$('#workspace');
