@@ -35,7 +35,7 @@ dialog.enqm-picker > form, dialog.enqm-editor > form { display: flex; flex-direc
 .enqm-orig { border: 2px solid var(--ink, #111); padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--card-bg, #fff); }
 .enqm-orig select { max-width: 100%; }
 .enqm-mtools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.enqm-mtools .enqm-search { flex: 1 1 220px; margin: 0; }
+.enqm-mtools .enqm-search { flex: 1 1 220px; min-width: 0; max-width: 100%; margin: 0; }
 .enqm-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .enqm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); min-width: 0; }
 .enqm-row.is-hidden { opacity: .65; }
@@ -49,7 +49,7 @@ dialog.enqm-picker > form, dialog.enqm-editor > form { display: flex; flex-direc
 .enqm-create > .enqm-cards { margin: 0 0 12px; padding: 0 20px; }
 .enqm-create > .enqm-search { margin: 0 20px 12px; }
 .enqm-create > .enqm-from { margin: 0; padding: 2px 20px 18px; }
-.enqm-banner { margin: 0; padding: 6px 10px; border: 2px solid var(--ink, #111); background: #fff3c4; color: #111; font-weight: 700; box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
+.enqm-banner { margin: 0 20px; padding: 6px 10px; border: 2px solid var(--ink, #111); background: #fff3c4; color: #111; font-weight: 700; box-shadow: 4px 4px 0 var(--blue-bright, #2a6df4); }
 .enqm-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid var(--ink, #111); }
 .enqm-tabs > button { border: 2px solid var(--ink, #111); border-bottom: 0; border-radius: 0; margin: 0 -2px 0 0; padding: 6px 10px; background: var(--card-bg, #fff); color: var(--ink, #111); font: inherit; cursor: pointer; }
 .enqm-tabs > button[aria-selected="true"] { background: var(--ink, #111); color: var(--card-bg, #fff); }
@@ -57,7 +57,7 @@ dialog.enqm-picker > form, dialog.enqm-editor > form { display: flex; flex-direc
 .enqm-blocks, .enqm-items { margin: 6px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .enqm-blocks > li, .enqm-items > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 6px; border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); min-width: 0; }
 .enqm-b-t { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
-.enqm-b-a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.enqm-b-a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .enqm-items input[data-enqm-it] { flex: 1 1 180px; min-width: 0; }
 .enqm-items select { max-width: 100%; }
 .enqm-iconbtn { font-size: 1.2em; }

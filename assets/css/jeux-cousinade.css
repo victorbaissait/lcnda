@@ -46,7 +46,7 @@ form:has([data-jcz-kind]) .jf-fs:has([data-jf-players]) { display: none; }
 .jcz-left { font: 800 34px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 2.2em; text-align: center; border: 2px solid #111; padding: 4px 6px; }
 .jcz-left.is-low { background: #b91c1c; color: #fff; }
 .jcz-q { margin: 0; font-size: clamp(20px, 3.4vw, 36px); line-height: 1.2; overflow-wrap: anywhere; }
-.jcz-word { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: clamp(30px, 6vw, 60px); text-align: center; }
+.jcz-word { font-weight: 800; font-size: clamp(30px, 6vw, 60px); text-align: center; }
 .jcz-lead { text-align: center; font-size: 18px; margin: 0; }
 .jcz-opts, .jcz-defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .jcz-opt, .jcz-def { position: relative; display: flex; gap: 10px; align-items: center; border: 2px solid #111; padding: 12px; font-size: clamp(16px, 2.2vw, 24px); font-weight: 700; color: #fff; overflow: hidden; min-width: 0; text-align: left; }
@@ -78,7 +78,7 @@ button.jcz-def:focus-visible { outline: 3px solid #111; outline-offset: 3px; }
 .jcz-write textarea { width: 100%; box-sizing: border-box; border: 2px solid #111; padding: 8px; font: 17px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; resize: vertical; }
 .jcz-veil { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 40px 12px; border: 2px solid #111; background: #1f2937; color: #fff; }
 .jcz-words { margin: 0; display: grid; gap: 4px; }
-.jcz-words dt { font-weight: 800; font-family: Georgia, 'Times New Roman', serif; }
+.jcz-words dt { font-weight: 800; }
 .jcz-words dd { margin: 0 0 6px 12px; }
 .jcz-nobridge { max-width: 640px; display: grid; gap: 8px; }
 @media (max-width: 640px) {

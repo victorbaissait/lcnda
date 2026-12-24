@@ -5,7 +5,7 @@
 .cx3-trump.is-red b { color: #b42318; }
 .cx3-turned { --cw: 26px; --ch: 36px; display: inline-flex; }
 .cx3-turned .pc-card { font-size: 9px; }
-.cx-hand .pc-card.cx3-atout { box-shadow: inset 0 -4px 0 var(--blue, #2563eb), 0 1px 2px rgba(0,0,0,.25); }
+.cx-hand .pc-card.cx3-atout { box-shadow: inset 0 -4px 0 var(--blue, #2563eb), 1px 1px 0 rgba(8,8,8,.45); }
 .cx-hand .pc-card.is-hint, .cx3-meld.is-hint { outline: 3px solid #f2c230; outline-offset: 2px; }
 .cx3-center { min-height: calc(var(--ch) * 2); }
 .cx3-table { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 100%; }

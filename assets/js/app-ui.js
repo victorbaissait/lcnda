@@ -592,6 +592,10 @@
         else if (r.parentElement && !r.parentElement.matches('.ui-range') && /grid/.test(getComputedStyle(r.parentElement).display)) { const pair = h('span', 'ui-range-pair'); r.before(pair); pair.append(r, box); }
         else r.after(box);
         box.classList.add('is-auto');
+        // la case s'élargit quand le nombre le plus long a plus de trois signes (une année, un pas de 0,05) : sinon « 1850 » est coupé
+        const short = x => String(Math.round(Number(x) * factor * 1000) / 1000), st = Number(r.step) > 0 ? short(r.step) : '1';
+        const len = Math.max(short(r.min || 0).length, short(r.max || 100).length) + (st.includes('.') ? st.length - st.indexOf('.') : 0);
+        if (len > 3) { box.classList.add('is-long'); box.style.setProperty('--n', String(Math.min(len, 9))); }
         bindRange(r, box, {factor, unit});
         return true;
     }

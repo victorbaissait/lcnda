@@ -1,6 +1,6 @@
 /* 📜 Aide à la lecture des actes anciens (.la) et 🪙 Convertisseur d'autrefois (.af) — heritage-lecture-autrefois.js.
    Couleurs : celles de l'app (variables), avec leur version sombre écrite à la main en bas. */
-.la, .af { display: grid; gap: 12px; min-width: 0; }
+.la, .af { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .la-tabs, .af .la-tabs { justify-self: start; }
 .la-search .ui-search, .la-search input { width: 100%; max-width: 560px; }
 .la-filters { display: grid; gap: 6px; }
@@ -10,10 +10,10 @@
 .la-body mark, .la-letter mark { background: #fff1a8; color: inherit; padding: 0 1px; }
 
 /* Dictionnaire */
-.la-dict { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--line-color, #d6d6d6); }
-.la-row { display: grid; grid-template-columns: minmax(150px, 30%) 1fr auto 32px; gap: 4px 12px; align-items: start; padding: 8px 2px; border-bottom: 1px solid var(--line-color, #d6d6d6); }
+.la-dict { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line-color, #d6d6d6); }
+.la-row { display: grid; grid-template-columns: minmax(150px, 30%) minmax(0, 1fr) auto 32px; gap: 4px 12px; align-items: start; padding: 8px 2px; border-bottom: 1px solid var(--line-color, #d6d6d6); }
 .la-row dt { font-weight: 700; font-family: Georgia, "Times New Roman", serif; font-size: 15px; overflow-wrap: anywhere; }
-.la-row dd { margin: 0; line-height: 1.4; }
+.la-row dd { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
 .la-ex { display: block; color: var(--muted, #6d6d6d); font-style: italic; margin-top: 2px; }
 .la-row-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; }
 .la-acte { color: var(--muted, #6d6d6d); font-size: 11.5px; white-space: nowrap; }
@@ -113,12 +113,12 @@
 [dir="rtl"].la-old, .la-row dt[dir="rtl"] { text-align: right; }
 
 @media (max-width: 640px) {
-    .la-row { grid-template-columns: 1fr 32px; }
+    .la-row { grid-template-columns: minmax(0, 1fr) 32px; }
     .la-row dd, .la-row-tags { grid-column: 1 / -1; }
     .la-row-tags { justify-content: flex-start; }
     .la-row dt { grid-column: 1; grid-row: 1; }
     .la-copy { grid-column: 2; grid-row: 1; }
-    .la-exo-card { grid-template-columns: 32px 1fr; }
+    .la-exo-card { grid-template-columns: 32px minmax(0, 1fr); }
     .la-exo-tags { grid-column: 1 / -1; justify-content: flex-start; }
     .af-fields { grid-template-columns: 1fr; }
     .af-big strong { font-size: 23px; }

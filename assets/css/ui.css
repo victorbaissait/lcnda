@@ -80,6 +80,7 @@
 .ui-num:has(.ui-num-unit:empty) > input.ui-num-input.ui-num-input { padding-right: 6px !important; }
 .ui-num.is-auto { margin-left: 8px; height: 26px; }
 .ui-num.is-auto > input.ui-num-input.ui-num-input { width: 40px; font-size: 12.5px; }
+.ui-num.is-auto.is-long > input.ui-num-input.ui-num-input { width: calc(var(--n, 4) * 8px + 16px); }
 .ui-num input:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ═════ C4 Dates ═════ */

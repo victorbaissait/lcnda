@@ -30,7 +30,7 @@ header('X-Content-Type-Options: nosniff');
     <script src="assets/js/app-csp.js?v=1"<?= csp_nonce_attr() ?>></script><!-- 🛡 le jeton de la page pour ce que l’app dessine dans un cadre, et les petits gestes sans « onclick=… » (lib/csp.php) -->
     <script src="assets/js/app-observateurs.js?v=5"></script>
     <script src="assets/js/heritage-desk-view.js?v=1"></script><!-- 🪟 la vue « un seul widget, lecture seule » d’un widget posé sur le bureau (avant app.js ; sans ?view={…"desk"…} elle ne fait rien) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=329">
+    <link rel="stylesheet" href="assets/css/app.css?v=330">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=3">
     <link rel="stylesheet" href="assets/css/heritage.css?v=307">
@@ -68,7 +68,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors-t2.css?v=4"><!-- 🖼 portraits, 🎨 styles tout prêts, l’accueil des trésors (📌 🎁 tri, affichage, 🏷 étiquettes), 📚 livret -->
     <link rel="stylesheet" href="assets/css/tresors-mes.css?v=4"><!-- 🪄 Créer son trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
-    <link rel="stylesheet" href="assets/css/ui.css?v=52">
+    <link rel="stylesheet" href="assets/css/ui.css?v=53">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=3">
@@ -92,7 +92,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-blocs2.css?v=1"><!-- 🧱 15 blocs de plus pour une enquête (frères et oncles, entourage, mur d’enquête…) -->
     <link rel="stylesheet" href="assets/css/blocs-communs34.css?v=2"><!-- 🧱 blocs riches, lots 3 et 4 (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/blocs-communs56.css?v=2"><!-- 🧱 blocs riches, lots 5 et 6 (enquête et fiches) -->
-    <link rel="stylesheet" href="assets/css/enquete-modeles.css?v=3"><!-- 🗂 modèles d’enquête et blocs du lot 7 -->
+    <link rel="stylesheet" href="assets/css/enquete-modeles.css?v=4"><!-- 🗂 modèles d’enquête et blocs du lot 7 -->
     <link rel="stylesheet" href="assets/css/blocs-enquetes-2.css?v=2"><!-- 🧱 blocs d’enquête, 2e série (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/blocs-fisc.css?v=1"><!-- 🧾 La mort vue par le fisc (enquête, fiche, pièces numérotées) -->
     <link rel="stylesheet" href="assets/css/blocs-modeles-3.css?v=1"><!-- 🧩 pièces des modèles de blocs, 3e série : photo numérotée, âges et durées calculés -->
@@ -122,41 +122,41 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/blocs-fenetres.css?v=2"><!-- 🧩 les fenêtres « ajouter / créer un bloc » : une seule mise en page (Nouveau bloc, Fiche, Enquête, bloc composé) -->
     <link rel="stylesheet" href="assets/css/cadres.css?v=21"><!-- 🖌 cadres des blocs, widgets et sections -->
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
-    <link rel="stylesheet" href="assets/css/puzzle.css?v=3">
+    <link rel="stylesheet" href="assets/css/puzzle.css?v=4">
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">
-    <link rel="stylesheet" href="assets/css/jeux-famille.css?v=9">
-    <link rel="stylesheet" href="assets/css/jeux-patience.css?v=3">
+    <link rel="stylesheet" href="assets/css/jeux-famille.css?v=10">
+    <link rel="stylesheet" href="assets/css/jeux-patience.css?v=4">
     <link rel="stylesheet" href="assets/css/jeux-plateau.css?v=4">
     <link rel="stylesheet" href="assets/css/jeux-plateau2.css?v=4"><!-- 🟤 Backgammon, 🌰 Awalé, 🔳 Moulin, ✡ Dames chinoises, ⚂ 421 -->
     <link rel="stylesheet" href="assets/css/jeux-plateau3.css?v=3"><!-- ⬡ Hex, ⬢ Fanorona, 🚧 Course à barricades, 🔥 Nim et Marienbad, 🔠 Mots sur la grille -->
     <link rel="stylesheet" href="assets/css/jeux-plateau4.css?v=3"><!-- ☥ Senet, 🏺 Jeu royal d’Ur, 👑 Tablut, 🐘 Échecs chinois -->
-    <link rel="stylesheet" href="assets/css/jeux-cartes.css?v=4">
-    <link rel="stylesheet" href="assets/css/jeux-cartes2.css?v=2"><!-- 🂡 Nain jaune, Bataille corse, Pouilleux ; 📝 Petits papiers -->
-    <link rel="stylesheet" href="assets/css/jeux-cartes3.css?v=1"><!-- 🂡 Whist, Manille, Rami à poser -->
+    <link rel="stylesheet" href="assets/css/jeux-cartes.css?v=5">
+    <link rel="stylesheet" href="assets/css/jeux-cartes2.css?v=3"><!-- 🂡 Nain jaune, Bataille corse, Pouilleux ; 📝 Petits papiers -->
+    <link rel="stylesheet" href="assets/css/jeux-cartes3.css?v=2"><!-- 🂡 Whist, Manille, Rami à poser -->
     <link rel="stylesheet" href="assets/css/jeux-cartes4.css?v=3"><!-- 🂡 Piquet, Écarté, Barbu ; ⚅ Dix mille -->
     <link rel="stylesheet" href="assets/css/jeux-cartes6.css?v=2"><!-- 🂡 Belote coinchée, Tarot à 3 et à 5, Canasta ; 🗺 Aluette, Truc, Bourre, Jass, Scopa -->
     <link rel="stylesheet" href="assets/css/jeux-cartes7.css?v=1"><!-- 🗺 Mus, Briscola, Skat, Cribbage, Tute ; 🐦 Le coucou -->
     <link rel="stylesheet" href="assets/css/jeux-autrefois.css?v=2"><!-- 🦊 Renard et poules, ⛁ Alquerque, ☗ Échecs japonais, 💍 Bésigue -->
     <link rel="stylesheet" href="assets/css/jeux-reflexion.css?v=2"><!-- 🔢 2048, 💧 Démineur, 🀄 Mahjong, ⚫ Reversi, ⚪ Go -->
-    <link rel="stylesheet" href="assets/css/jeu-trois-tuiles.css?v=2"><!-- 🀄 Jeu des trois tuiles -->
-    <link rel="stylesheet" href="assets/css/jeux-cousinade.css?v=1"><!-- 📱 Quiz de la cousinade, 📖 Dictionnaire des vieux mots, 🤥 Le tricheur -->
+    <link rel="stylesheet" href="assets/css/jeu-trois-tuiles.css?v=3"><!-- 🀄 Jeu des trois tuiles -->
+    <link rel="stylesheet" href="assets/css/jeux-cousinade.css?v=2"><!-- 📱 Quiz de la cousinade, 📖 Dictionnaire des vieux mots, 🤥 Le tricheur -->
     <link rel="stylesheet" href="assets/css/jeux-defis.css?v=5"><!-- 📦 Pousse-cartons, 🟫 Pentominos, 🔵 Symboles, 🔢 Le compte est bon, ✏️ Mots en grille -->
     <link rel="stylesheet" href="assets/css/jeux-cartons2.css?v=3"><!-- 📦 Pousse-cartons, partie 2 : salles spéciales -->
     <link rel="stylesheet" href="assets/css/jeux-cartons3.css?v=2"><!-- 📦 Pousse-cartons, partie 3 : les réserves en mouvement -->
     <link rel="stylesheet" href="assets/css/jeux-atelier-niveaux.css?v=2"><!-- 🛠 Pousse-cartons : l'atelier de niveaux (app-jeu-atelier-niveaux.js) -->
     <link rel="stylesheet" href="assets/css/jeux-mots.css?v=2"><!-- 🔎 Mot mystère, 🪢 Pendu, 🔀 Anagrammes, 🔢 Code secret, 🧩 Taquin, 📐 Tangram -->
     <link rel="stylesheet" href="assets/css/jeux-mots2.css?v=2"><!-- 🔤 Le mot le plus long, 🅰️ Petit bac, 🧩 Charades -->
-    <link rel="stylesheet" href="assets/css/jeux-mots-memoire.css?v=3"><!-- 🟩 Mot en six essais, 🔠 Lettres voisines, ✍️ Vrai mot de l’acte, 📰 Mots fléchés, 🔮 L’app devine, 🎵 Mélodie, 👀 Kim des visages -->
+    <link rel="stylesheet" href="assets/css/jeux-mots-memoire.css?v=4"><!-- 🟩 Mot en six essais, 🔠 Lettres voisines, ✍️ Vrai mot de l’acte, 📰 Mots fléchés, 🔮 L’app devine, 🎵 Mélodie, 👀 Kim des visages -->
     <link rel="stylesheet" href="assets/css/jeux-des-rebus.css?v=1"><!-- ♦️ Poker d’as, 🐷 Le cochon, ⚀ Zanzibar, 🔣 Rébus -->
     <link rel="stylesheet" href="assets/css/jeux-reflexes-des.css?v=3"><!-- 📦 Cartons qui tombent, ✉️ Serpent du facteur, 🧱 Mur de briques, 🎲 Dés menteurs, 📦 Ferme la boîte, ⚪ Jacquet, go 19 × 19 -->
     <link rel="stylesheet" href="assets/css/jeux-famille2.css?v=2"><!-- 🃏 7 familles, 🎱 Loto, 📍 Où est-il né ?, 🖼 Portrait qui se dévoile, ⚖️ Plus vieux ?, 🌳 Rebâtir l’arbre -->
-    <link rel="stylesheet" href="assets/css/jeux-famille3.css?v=2"><!-- 🧬 Quel lien de parenté ?, ✍️ Memory des signatures, 👶 Le prénom de quelle époque ?, 🛠 Le bon métier -->
+    <link rel="stylesheet" href="assets/css/jeux-famille3.css?v=3"><!-- 🧬 Quel lien de parenté ?, ✍️ Memory des signatures, 👶 Le prénom de quelle époque ?, 🛠 Le bon métier -->
     <link rel="stylesheet" href="assets/css/jeux-casse-tete.css?v=3"><!-- ▦ Logimages, 🧮 Sudoku, ⚪ Solitaire à billes, 🗼 Tours de Hanoï, 💡 Interrupteurs -->
     <link rel="stylesheet" href="assets/css/jeux-casse-tete2.css?v=2"><!-- ➕ Kakuro, 🌉 Les ponts entre les îles, 🔲 Grille binaire, ≶ Plus grand, plus petit, 🚗 Embouteillage -->
     <link rel="stylesheet" href="assets/css/jeux-casse-tete4a.css?v=2"><!-- ➰ La boucle, 🏝 Îles et mer, 🌑 Ombres -->
     <link rel="stylesheet" href="assets/css/jeux-casse-tete4b.css?v=2"><!-- ⛺ Tentes et arbres, ➗ Calcul en cages, ⭐ Étoiles cachées -->
     <link rel="stylesheet" href="assets/css/jeux-trad.css?v=3"><!-- 🎲 jeux traditionnels : le cadre commun, les téléphones, le tableau des points -->
-    <link rel="stylesheet" href="assets/css/jeux-logique-petits.css?v=2"><!-- 💞 Relie les couples, 💎 Trois pareils en ligne, 🧮 sudoku tueur et irrégulier, 🧸 Pour les petits -->
+    <link rel="stylesheet" href="assets/css/jeux-logique-petits.css?v=3"><!-- 💞 Relie les couples, 💎 Trois pareils en ligne, 🧮 sudoku tueur et irrégulier, 🧸 Pour les petits -->
     <link rel="stylesheet" href="assets/css/bunker.css?v=19">
     <link rel="stylesheet" href="assets/css/bunker-plusA.css?v=1">
     <link rel="stylesheet" href="assets/css/bunker-plusB.css?v=1">
@@ -321,7 +321,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/recherche-fr.css?v=3">
     <link rel="stylesheet" href="assets/css/preuve.css?v=4">
     <link rel="stylesheet" href="assets/css/calculette.css?v=2">
-    <link rel="stylesheet" href="assets/css/lecture-autrefois.css?v=2">
+    <link rel="stylesheet" href="assets/css/lecture-autrefois.css?v=3">
     <link rel="stylesheet" href="assets/css/prenoms-france.css?v=4">
     <link rel="stylesheet" href="assets/css/visite.css?v=1">
     <link rel="stylesheet" href="assets/css/je-veux.css?v=1"><!-- 🧭 Je veux… -->
@@ -356,7 +356,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
     <link rel="stylesheet" href="assets/css/apparence-traits.css?v=89" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=139" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=140" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=16">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1488,7 +1488,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-pomodoro.js?v=1" defer></script><!-- 🍅 UN seul Pomodoro : le carré ⏱ Minuteur et le widget ⏳ de l’Atelier montrent le même (genealogie-pomodoro) -->
 <script src="assets/js/app-harmony.js?v=12" defer></script>
 <script src="assets/js/app-fonts.js?v=9" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
-<script src="assets/js/app-ui.js?v=75" defer></script>
+<script src="assets/js/app-ui.js?v=76" defer></script>
 <script src="assets/js/app-menus.js?v=4" defer></script><!-- ⚙ menus d’actions à la carte : « ⚙ Réorganiser ce menu… » au bout de tout ⋯ et clic droit -->
 <script src="assets/js/heritage-cadres.js?v=17" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=5" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->

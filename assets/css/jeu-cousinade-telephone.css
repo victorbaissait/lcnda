@@ -1,8 +1,8 @@
 /* LCNDA — 📱 la page du téléphone des jeux de la cousinade (assets/js/app-jeu-cousinade-telephone.js, servie par electron/jeu-cousinade-salle.js).
  * Le style de l'app : bords noirs nets, coins carrés, ombre bleue décalée ; gros boutons, une colonne ; sombre si le téléphone l'est. */
-:root { --jcs-bg: #f4f1ea; --jcs-card: #fff; --jcs-ink: #111; --jcs-muted: #555; --jcs-line: #111; --jcs-blue: #2f5d8a; --jcs-ok: #e3f3e6; --jcs-okb: #1d6b2c; --jcs-ko: #fbe3e3; --jcs-kob: #9b1c1c;
+:root { --jcs-bg: #fbfbfb; --jcs-card: #fff; --jcs-ink: #111; --jcs-muted: #555; --jcs-line: #111; --jcs-blue: #0066cc; --jcs-ombre: #b9d0ff; --jcs-ok: #e3f3e6; --jcs-okb: #1d6b2c; --jcs-ko: #fbe3e3; --jcs-kob: #9b1c1c;
     --jcs-l0: #d93636; --jcs-l1: #2878c8; --jcs-l2: #d49b00; --jcs-l3: #198754; }
-@media (prefers-color-scheme: dark) { :root { --jcs-bg: #15181b; --jcs-card: #1e2227; --jcs-ink: #eef1f4; --jcs-muted: #b4bcc4; --jcs-line: #e8ecef; --jcs-blue: #7fb0e0; --jcs-ok: #17331e; --jcs-okb: #8fd19e; --jcs-ko: #3a1a1a; --jcs-kob: #f0a0a0;
+@media (prefers-color-scheme: dark) { :root { --jcs-bg: #15181b; --jcs-card: #1e2227; --jcs-ink: #eef1f4; --jcs-muted: #b4bcc4; --jcs-line: #e8ecef; --jcs-blue: #4d9fff; --jcs-ombre: #27466b; --jcs-ok: #17331e; --jcs-okb: #8fd19e; --jcs-ko: #3a1a1a; --jcs-kob: #f0a0a0;
     --jcs-l0: #ff7b7b; --jcs-l1: #79b4f2; --jcs-l2: #f5c542; --jcs-l3: #6fd39a; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -11,7 +11,7 @@ html, body { margin: 0; }
 .jcs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 0 10px; }
 .jcs-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jcs-me { font-size: 15px; padding: 2px 10px; border: 2px solid var(--jcs-line); background: var(--jcs-card); white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
-.jcs-card { background: var(--jcs-card); border: 2px solid var(--jcs-line); box-shadow: 5px 5px 0 var(--jcs-blue); padding: 16px; margin: 0 0 16px; display: grid; gap: 12px; }
+.jcs-card { background: var(--jcs-card); border: 2px solid var(--jcs-line); box-shadow: 6px 6px 0 var(--jcs-ombre); padding: 16px; margin: 0 0 16px; display: grid; gap: 12px; }
 .jcs-card h1 { font-size: 22px; line-height: 1.25; margin: 0; }
 .jcs-q.jcs-word { font-size: 30px; text-align: center; }
 .jcs-lead { margin: 0; }
@@ -24,7 +24,7 @@ html, body { margin: 0; }
 .jcs-form input, .jcs-form textarea { font: inherit; padding: 12px; border: 2px solid var(--jcs-line); border-radius: 0; background: var(--jcs-card); color: var(--jcs-ink); width: 100%; min-height: 52px; }
 .jcs-form input[name=code] { font-size: 30px; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
 .jcs-form textarea { resize: vertical; min-height: 110px; }
-.jcs-big { display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 12px 16px; border: 2px solid var(--jcs-line); border-radius: 0; background: var(--jcs-blue); color: #fff; font: 700 19px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 4px 4px 0 var(--jcs-line); cursor: pointer; }
+.jcs-big { display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 12px 16px; border: 2px solid var(--jcs-line); border-radius: 0; background: var(--jcs-blue); color: #fff; font: 700 19px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow: 4px 4px 0 var(--jcs-ombre); cursor: pointer; }
 @media (prefers-color-scheme: dark) { .jcs-big { color: #10161c; } }
 .jcs-big[disabled] { opacity: .5; cursor: default; }
 .jcs-choices { display: grid; gap: 10px; }

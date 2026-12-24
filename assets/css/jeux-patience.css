@@ -10,8 +10,8 @@
 .pc-slot.pc-found { border-style: solid; border-color: color-mix(in srgb, var(--blue) 35%, transparent); color: color-mix(in srgb, var(--blue) 45%, transparent); }
 .pc-slot.is-hint-to, .pc-card.is-hint { outline: 3px solid #f2c230; outline-offset: 2px; }
 .pc-count { position: absolute; right: -6px; bottom: -8px; z-index: 950; font: 700 11px system-ui, sans-serif; font-style: normal; background: var(--ink); color: var(--paper, #fff); padding: 1px 5px; border-radius: 8px; }
-.pc-card { position: absolute; width: var(--cw); height: var(--ch); background: #fff; color: #111; border: 1.5px solid #222; border-radius: calc(var(--cw) * .09); box-shadow: 0 1px 2px rgba(0,0,0,.25); cursor: pointer; overflow: hidden; transition: left .12s ease, top .12s ease; }
-.pc-card.is-drag { transition: none; box-shadow: 0 10px 22px rgba(0,0,0,.35); cursor: grabbing; }
+.pc-card { position: absolute; width: var(--cw); height: var(--ch); background: #fff; color: #111; border: 1.5px solid #222; border-radius: calc(var(--cw) * .09); box-shadow: 1px 1px 0 rgba(8,8,8,.45); cursor: pointer; overflow: hidden; transition: left .12s ease, top .12s ease; }
+.pc-card.is-drag { transition: none; box-shadow: var(--shadow, 6px 6px 0 rgba(5,93,255,.34)); cursor: grabbing; }
 .pc-card.is-red { color: #c8102e; }
 .pc-card.is-sel { outline: 3px solid var(--blue); outline-offset: 1px; transform: translateY(-3px); }
 .pc-card.is-no, .pc-slot.is-no { animation: pc-no .3s ease; }
@@ -22,7 +22,7 @@
 .pc-c2 { left: auto; top: auto; right: 4%; bottom: 2%; transform: rotate(180deg); }
 .pc-mid { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--cw) * .5); line-height: 1; }
 .pc-mid b { font: 900 calc(var(--cw) * .42) Georgia, serif; }
-.pc-card.is-back { cursor: default; background-color: #1f4fa0; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.18) 0 3px, transparent 3px 7px), repeating-linear-gradient(-45deg, rgba(255,255,255,.18) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 3px #fff, 0 1px 2px rgba(0,0,0,.25); }
+.pc-card.is-back { cursor: default; background-color: #1f4fa0; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.18) 0 3px, transparent 3px 7px), repeating-linear-gradient(-45deg, rgba(255,255,255,.18) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 3px #fff, 1px 1px 0 rgba(8,8,8,.45); }
 .jfp[data-back="rouge"] .pc-card.is-back { background-color: #a3192b; }
 .jfp[data-back="vert"] .pc-card.is-back { background-color: #1d6b43; }
 .jfp[data-back="sepia"] .pc-card.is-back { background-color: #7a5230; }
@@ -43,7 +43,7 @@
 /* 🂠 le dos des cartes au choix (app-jeu-famille.js, cardBack) : une couleur (motif clair ou foncé selon la couleur), une photo de l'app ou une
    image de l'ordinateur, recadrée (cover) avec une bordure blanche comme une vraie carte */
 .jfp[data-back="couleur"] .pc-card.is-back { background-color: var(--jb-c, #1f4fa0); background-image: repeating-linear-gradient(45deg, var(--jb-line, rgba(255,255,255,.18)) 0 3px, transparent 3px 7px), repeating-linear-gradient(-45deg, var(--jb-line, rgba(255,255,255,.18)) 0 3px, transparent 3px 7px); }
-.jfp[data-back="image"] .pc-card.is-back { background: var(--jb-img) center / cover no-repeat, #6b6b6b; box-shadow: inset 0 0 0 max(3px, calc(var(--cw, 60px) * .07)) #fff, 0 1px 2px rgba(0,0,0,.25); }
+.jfp[data-back="image"] .pc-card.is-back { background: var(--jb-img) center / cover no-repeat, #6b6b6b; box-shadow: inset 0 0 0 max(3px, calc(var(--cw, 60px) * .07)) #fff, 1px 1px 0 rgba(8,8,8,.45); }
 .jfb { position: relative; border-radius: 10px; padding: 4px; margin-left: -4px; }
 .jfb.is-drop { outline: 3px dashed var(--blue, #2563eb); outline-offset: 2px; background: color-mix(in srgb, var(--blue, #2563eb) 8%, transparent); }
 .jfp-backs .jf-seg.jfb-seg { flex-wrap: wrap; }

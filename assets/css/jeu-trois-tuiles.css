@@ -52,7 +52,7 @@
 .ttu-pt img, .ttu-pt .avatar { display: block; }
 .ttu-shield { display: grid; place-items: center; width: calc(var(--w) * .72); height: calc(var(--w) * .8); background: var(--ttu-c, #1d4ed8); color: #fff; font-weight: 900; font-size: calc(var(--w) * .3); clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); }
 .ttu-mk { position: absolute; right: 1px; bottom: 0; font-style: normal; font-weight: 900; font-size: 10px; line-height: 1; color: #111; background: #fff; border: 1px solid #111; padding: 0 2px; }
-.ttu-t.is-blocked { filter: brightness(.66) saturate(.5); cursor: default; box-shadow: 1px 2px 0 #8a7b55, 2px 3px 0 #111; }
+.ttu-t.is-blocked { filter: brightness(.66) saturate(.5); cursor: default; box-shadow: 1px 2px 0 #9db7e8, 2px 3px 0 #111; }
 .ttu-t.is-free:hover { transform: translateY(-2px); }
 .ttu-t:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; }
 .ttu-t.is-hint { border-color: #198754; box-shadow: 0 0 0 3px #198754, 3px 4px 0 #111; }
@@ -84,7 +84,7 @@
 @media (max-width: 520px) {
     .ttu-game { padding: 6px; box-shadow: 3px 3px 0 #1d4ed8; }
     .ttu-bar.is-long { grid-template-columns: repeat(var(--half), minmax(0, 1fr)); width: 100%; }
-    .ttu-t { box-shadow: 1px 2px 0 #8a7b55, 2px 3px 0 #111; }
+    .ttu-t { box-shadow: 1px 2px 0 #9db7e8, 2px 3px 0 #111; }
 }
 @media (prefers-reduced-motion: reduce) { .ttu-t { transition: none; } .ttu-t.is-shake { animation: none; } .ttu-t.is-free:hover { transform: none; } }
 html.a11y-calm .ttu-t { transition: none; } html.a11y-calm .ttu-t.is-shake { animation: none; } html.a11y-calm .ttu-t.is-free:hover { transform: none; }

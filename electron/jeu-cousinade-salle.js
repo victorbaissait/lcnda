@@ -414,7 +414,7 @@ class JeuSalle extends EventEmitter {
     _page(req, res) {
         const lang = langOf(req.headers['accept-language']);
         const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2f5d8a"><title>🎲 LCNDA</title>
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0066cc"><title>🎲 LCNDA</title>
 <link rel="stylesheet" href="/f/telephone.css"><script src="/f/langue.js"></script><script src="/f/i18n.js"></script></head>
 <body class="jcs-body"><main id="jcs" class="jcs" aria-live="polite"></main><script src="/f/telephone.js"></script></body></html>`;
         this._send(res, 200, html, 'text/html; charset=utf-8', { 'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" });

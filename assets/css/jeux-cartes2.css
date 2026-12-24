@@ -16,8 +16,8 @@
 .cx2-case b { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cx2-case.is-empty b { opacity: .5; }
 .cx2-case.is-hot { background: #fff3c4; animation: cx2-hot .6s ease 2; }
-.cx2 .pc-card.cx2-nain { box-shadow: inset 0 0 0 3px #f2c230, 0 1px 2px rgba(0,0,0,.25); }
-.cx2-hand .pc-card.cx2-hon, .cx-hand .pc-card.cx2-hon { box-shadow: inset 0 -4px 0 #f2c230, 0 1px 2px rgba(0,0,0,.25); }
+.cx2 .pc-card.cx2-nain { box-shadow: inset 0 0 0 3px #f2c230, 1px 1px 0 rgba(8,8,8,.45); }
+.cx2-hand .pc-card.cx2-hon, .cx-hand .pc-card.cx2-hon { box-shadow: inset 0 -4px 0 #f2c230, 1px 1px 0 rgba(8,8,8,.45); }
 .cx2-seq { display: flex; justify-content: center; min-height: var(--ch); max-width: 100%; }
 .cx2-sq + .cx2-sq { margin-left: calc(var(--cw) * -.45); }
 .cx2-sq:last-child .pc-card { outline: 3px solid var(--blue, #2563eb); outline-offset: 1px; }
@@ -33,7 +33,7 @@
 .cx2-last small { font-size: 13px; font-weight: 600; }
 .cx2-pair { display: flex; gap: 4px; --cw: 40px; --ch: 56px; }
 .cx2-hand-view .pc-card { cursor: default; }
-.cx2-ispou { box-shadow: inset 0 0 0 3px #b42318, 0 1px 2px rgba(0,0,0,.25); }
+.cx2-ispou { box-shadow: inset 0 0 0 3px #b42318, 1px 1px 0 rgba(8,8,8,.45); }
 .cx2-por .cx-por small, .cx2-pou small { font: 700 max(7px, calc(var(--cw) * .13)) system-ui, sans-serif; color: #111; max-width: calc(var(--cw) * .86); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cx2-pou { display: grid; place-items: center; gap: 2px; } .cx2-pou b { font-size: calc(var(--cw) * .5); }
 /* ✋ la Bataille corse : le tas, les deux personnes et leurs touches */

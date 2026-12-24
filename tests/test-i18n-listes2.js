@@ -117,7 +117,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             await go(page, 'list', 'recueils'); await page.waitForTimeout(1500);
             assert.ok(/Recueils/.test(await page.locator('#workspace').innerText()));
             await go(page, 'list', 'successions'); await page.waitForTimeout(1500);
-            await page.waitForFunction(() => /Successions|succession/i.test(document.querySelector('#workspace')?.innerText || ''), null, {timeout: 20000}); // (ordinateur chargé : la liste arrive plus tard)
+            await page.waitForFunction(() => /Héritages des ancêtres/.test(document.querySelector('#workspace')?.innerText || ''), null, {timeout: 20000}); // (le titre de la page depuis qu'elle ne s'appelle plus « Successions » ; ordinateur chargé : la liste arrive plus tard)
             await page.context().close();
         });
         for (const l of ['de', 'pl', 'en']) await t(`${l} : les autres listes de l’onglet Listes sont traduites (au plus ${ALLOWED} textes français par écran)`, async () => {
