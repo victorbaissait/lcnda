@@ -100,6 +100,7 @@
         const hereId = hereRead().r[String(D.recueil.id)], herePage = all.find(p => p.id === Number(hereId));
         const segName = s => rangeName({from_num: s.from.num, to_num: s.to.num, from_label: s.from.label, to_label: s.to.label});
         const selRuns = runs(all, sel);
+        const wasFound = host.querySelector('[data-rcdp-found]'), findText = body.querySelector('[data-rc-q2]')?.value || '';
         host.innerHTML = `<div class="rcdp-head"><b>📑 ${esc(T('Dépouillements de ce recueil'))}</b> <small class="muted">${esc(T('{a} sur {b} dans un dépouillement', {a: plural(all.filter(p => cov.has(p.id)).length, 'page', 'pages'), b: String(all.length)}))}</small></div>
             <div class="rcdp-strip" role="group" aria-label="${esc(T('Les pages dépouillées'))}">${segs.map((s, i) => `<button type="button" class="rcdp-seg ${s.c ? 'rcdp-c' + (s.c.k % NCOL) : s.abs ? 'rcdp-abs' : 'rcdp-none'}" style="flex:${s.list.length} 1 0" data-rcdp-seg="${i}" title="${esc(s.c ? T('Ouvrir {d}, {r} ↗', {d: s.c.d.title, r: segName(s)}) : s.abs ? T('{r} : pages absentes (voir l’onglet État)', {r: segName(s)}) : T('{r} : pas encore dépouillées. Un clic les sélectionne.', {r: segName(s)}))}">${esc(segName(s))}</button>`).join('')}</div>
             <div class="rcdp-legend">${digests.map((d, k) => `<span class="rcdp-leg"><i class="rcdp-sw rcdp-c${k % NCOL}"></i><button type="button" class="link-button" data-open-depouillement="${d.id}" data-depouillement-page="${esc(d.parts?.[0]?.digest_from ?? '')}">${esc(d.title)} ↗</button> <small class="muted">${esc((d.parts || []).map(rangeName).join(', '))} · ${esc(T('{n} % dépouillé', {n: String(d.pct)}))}</small>${ro() ? '' : `<button type="button" class="rcdp-x" data-rcdp-unlink="${d.id}" title="${esc(T('Délier ce dépouillement du recueil (ses photos y restent)'))}" aria-label="${esc(T('Délier'))}">✕</button>`}</span>`).join('')}
@@ -119,7 +120,8 @@
         host.querySelectorAll('[data-rcdp-unlink]').forEach(b => b.addEventListener('click', () => unlink(ctx, Number(b.dataset.rcdpUnlink))));
         host.querySelector('[data-rcdp-make]')?.addEventListener('click', () => makeDialog(ctx, data));
         host.querySelector('[data-rcdp-here]')?.addEventListener('click', e => ctx.openPage?.(Number(e.currentTarget.dataset.rcdpHere)));
-        searchHits(host.querySelector('[data-rcdp-found]'), D.recueil.id, body.querySelector('[data-rc-q2]')?.value || '');
+        const found = host.querySelector('[data-rcdp-found]'); if (wasFound && !wasFound.hidden && wasFound.dataset.q === findText.trim()) { found.innerHTML = wasFound.innerHTML; found.dataset.q = wasFound.dataset.q; found.hidden = false; } // redessinée : la liste trouvée ne clignote pas
+        searchHits(found, D.recueil.id, findText);
         moreBox(host.querySelector('[data-rcdp-more]'), ctx, data, cov);
         host.querySelector('[data-rcdp-linkdlg]')?.addEventListener('click', () => linkDialog({D: ctx.D(), rdata: data, after: () => ctx.reload()}));
         host.querySelector('[data-rcdp-selclear]')?.addEventListener('click', () => { sel.clear(); paintBar(host, body, ctx, data); });
@@ -146,11 +148,11 @@
     async function searchHits(box, rid, q) {
         if (!box) return;
         q = String(q || '').trim();
-        if (q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+        box.dataset.ask = q; if (q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
         let res = {hits: []};
         try { res = await get('rcdp_search', {recueil_id: rid, q}); } catch (_) { return; }
-        if (!box.isConnected) return;
-        const hits = res.hits || [];
+        if (!box.isConnected || box.dataset.ask !== q) return; // une réponse en retard n'efface pas la bonne
+        const hits = res.hits || []; box.dataset.q = q;
         box.hidden = !hits.length;
         box.innerHTML = hits.length ? `<b>🔎 ${esc(T('« {q} » dans les dépouillements de ce recueil :', {q}))}</b><ul class="rcdp-ul">${hits.map(h => `<li>👤 ${esc([h.name, h.age && T('{n} ans', {n: h.age})].filter(Boolean).join(', '))} · <button type="button" class="link-button" data-open-depouillement="${h.digest_id}" data-depouillement-page="${esc(h.digest_page)}">${esc(T('{d} · page {p}', {d: h.title, p: String(h.digest_page)}))} ↗</button> · <button type="button" class="link-button" data-open-recueil="${rid}" data-recueil-page="${h.page_id}">📚 ${esc(vueName(h.num, h.label))} ↗</button>${h.person_id ? ` · <button type="button" class="link-button" data-rcdp-person="${Number(h.person_id)}">${esc(T('sa fiche ↗'))}</button>` : ''}</li>`).join('')}</ul>` : '';
     }

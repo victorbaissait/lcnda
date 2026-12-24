@@ -232,3 +232,6 @@ Vérifie le groupe de personnes et la période. ¦ Provjeri skupinu osoba i razd
 {n} pris dans ta base. ¦ {n} uzeto iz tvoje baze. ¦ {n} iz tvoje baze.
 {n} prises dans ta base. ¦ {n} uzeto iz tvoje baze. ¦ {n} iz tvoje baze.
 Pourquoi (naissance, recensement…) ¦ Zašto (rođenje, popis stanovništva…) ¦ Zakaj (rojstvo, popis prebivalstva…)
+{a} sur {n} correspondances de {c} à {d} cM ¦ Podudaranja od {c} do {d} cM: {a} od {n} ¦ Ujemanja od {c} do {d} cM: {a} od {n}
+{n} sans groupe ¦ Bez grupe: {n} ¦ Brez skupine: {n}
+DIAGRAMME ¦ DIJAGRAM ¦ DIAGRAM

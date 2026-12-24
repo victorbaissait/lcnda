@@ -121,7 +121,7 @@ function php(B, code) {
             const a = await p.$eval(`[data-pn-i="${yt.id}"] .pl-t a`, x => ({href: x.getAttribute('href'), target: x.target, rel: x.rel}));
             assert.deepStrictEqual(a, {href: 'https://www.youtube.com/watch?v=VALOMBRE62', target: '_blank', rel: 'noopener noreferrer'});
             const m = await p.$eval(`[data-pn-i="${yt.id}"] .pl-mom a`, x => ({href: x.getAttribute('href'), rel: x.rel, txt: x.textContent}));
-            assert.deepStrictEqual(m, {href: 'https://www.youtube.com/watch?v=VALOMBRE62&t=192s', rel: 'noopener noreferrer', txt: '03:12'}, 'le moment ouvre la vidéo à 03:12');
+            assert.deepStrictEqual(m, {href: 'https://www.youtube.com/watch?v=VALOMBRE62&t=192s', rel: 'noopener noreferrer', txt: '03:12 ↗'}, 'le moment ouvre la vidéo à 03:12');
             assert.match(await p.textContent(`[data-pn-i="${yt.id}"]`), /YouTube.*on voit la place.*👤.*LACOMBE.*À voir/s);
             await clickUndo();
             assert.strictEqual((await itemsOf(vallee)).filter(x => x.kind === 'web').length, 0, '↶ : le lien est retiré');

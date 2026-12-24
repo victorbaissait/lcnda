@@ -224,7 +224,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('la page du document : « 📚 Dans le recueil … page 2 sur 4 », la page d’avant et la suivante ; ⋯ « Ajouter à un recueil… »', async () => {
             await p.evaluate(() => window.LCNDA_EXT.onglets.documents.select(1));
             await p.waitForSelector('#workspace [data-ong-recueil]:not([hidden]) .rd-place', {timeout: 15000});
-            const s = await p.evaluate(() => document.querySelector('#workspace [data-ong-recueil]').textContent.replace(/\s+/g, ' '));
+            // (la page peut se dessiner deux fois de suite : on lit la ligne quand elle est écrite)
+            const s = await (await p.waitForFunction(() => { const x = (document.querySelector('#workspace [data-ong-page="document"][data-ong-id="1"] [data-ong-recueil]')?.textContent || '').replace(/\s+/g, ' '); return /page \d+ sur/.test(x) ? x : null; }, null, {timeout: 15000})).jsonValue();
             assert.match(s, /Dans le recueil/); assert.match(s, /Registre de Sancoins/); assert.match(s, /page 2 sur 4/); assert.match(s, /‹ page 1/); assert.match(s, /page 3 ›/);
             await p.click('#workspace [data-ong-recueil] [data-rd-go="7"]');
             await p.waitForFunction(() => /page 3 sur 4/.test(document.querySelector('#workspace [data-ong-page="document"][data-ong-id="7"] [data-ong-recueil]')?.textContent || ''), null, {timeout: 15000});

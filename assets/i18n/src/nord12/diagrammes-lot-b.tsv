@@ -232,3 +232,6 @@ Vérifie le groupe de personnes et la période. ¦ Проверь группу �
 {n} pris dans ta base. ¦ {n} взято из твоей базы. ¦ {n} взято з твоєї бази.
 {n} prises dans ta base. ¦ {n} взято из твоей базы. ¦ {n} взято з твоєї бази.
 Pourquoi (naissance, recensement…) ¦ Почему (рождение, перепись…) ¦ Чому (народження, перепис…)
+{a} sur {n} correspondances de {c} à {d} cM ¦ Совпадения от {c} до {d} сМ: {a} из {n} ¦ Збіги від {c} до {d} сМ: {a} з {n}
+{n} sans groupe ¦ Без группы: {n} ¦ Без групи: {n}
+DIAGRAMME ¦ ДИАГРАММА ¦ ДІАГРАМА

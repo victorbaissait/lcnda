@@ -232,3 +232,6 @@ Vérifie le groupe de personnes et la période. ¦ Έλεγξε την ομάδ�
 {n} pris dans ta base. ¦ {n} από τη βάση σου. ¦ {n} взети от твоята база.
 {n} prises dans ta base. ¦ {n} από τη βάση σου. ¦ {n} взети от твоята база.
 Pourquoi (naissance, recensement…) ¦ Γιατί (γέννηση, απογραφή…) ¦ Защо (раждане, преброяване…)
+{a} sur {n} correspondances de {c} à {d} cM ¦ Αντιστοιχίες από {c} έως {d} cM: {a} από {n} ¦ Съвпадения от {c} до {d} cM: {a} от {n}
+{n} sans groupe ¦ Χωρίς ομάδα: {n} ¦ Без група: {n}
+DIAGRAMME ¦ ΔΙΑΓΡΑΜΜΑ ¦ ДИАГРАМА

@@ -12888,6 +12888,7 @@ function merge_people(PDO $pdo,array $data): array
     $pdo->prepare("INSERT INTO name_variants(person_id,type,first_name,middle_name,last_name,source_note,position) VALUES(?,'merged',?,?,?,'Nom conservé avant la fusion des deux fiches',(SELECT COALESCE(max(position),0)+1 FROM name_variants WHERE person_id=?))")->execute([$target,$b['first_name']??'',$b['middle_name']??'',$b['last_name']??'',$target]);
     // rien ne se perd : tous les liens d'abord, doublons compris (courriers, santé, trésors, biographie…) ; les catalogues d'art et les dossiers de succession ont leur propre reprise plus bas
     require_once APP_ROOT.'/lib/fusion_fiches.php';
+    require_once APP_ROOT.'/lib/ranger_dest.php';rgd_before_merge($pdo,$target,$source); // 📄 🧩 ce qui a été rangé depuis un document ou une trouvaille : « Retirer » marche encore après
     $texts=ff_move_refs($pdo,'person',$target,$source,['items','item_people','succ_cases','succ_case_persons'])['texts'];
     merge_person_references($pdo,$target,$source);
     if(function_exists('succ_after_merge'))succ_after_merge($pdo,$target,$source); // ⚖️ les dossiers de succession des deux fiches (rattachements, journal des deux)

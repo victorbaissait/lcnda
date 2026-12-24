@@ -232,3 +232,6 @@ Vérifie le groupe de personnes et la période. ¦ Kişi grubunu ve dönemi kont
 {n} pris dans ta base. ¦ Veritabanından {n} alındı.
 {n} prises dans ta base. ¦ Veritabanından {n} alındı.
 Pourquoi (naissance, recensement…) ¦ Neden (doğum, nüfus sayımı…)
+{a} sur {n} correspondances de {c} à {d} cM ¦ {c} ile {d} cM arası eşleşmeler: {a} / {n}
+{n} sans groupe ¦ Grupsuz: {n}
+DIAGRAMME ¦ DİYAGRAM

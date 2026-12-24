@@ -232,3 +232,6 @@ Vérifie le groupe de personnes et la période. ¦ Tarkista henkilöryhmä ja ja
 {n} pris dans ta base. ¦ {n} otettu tietokannastasi. ¦ {n} az adatbázisodból.
 {n} prises dans ta base. ¦ {n} otettu tietokannastasi. ¦ {n} az adatbázisodból.
 Pourquoi (naissance, recensement…) ¦ Miksi (syntymä, väestönlaskenta…) ¦ Miért (születés, népszámlálás…)
+{a} sur {n} correspondances de {c} à {d} cM ¦ Osumat {c}–{d} cM: {a}/{n} ¦ Egyezések {c} és {d} cM között: {a} / {n}
+{n} sans groupe ¦ Ilman ryhmää: {n} ¦ Csoport nélkül: {n}
+DIAGRAMME ¦ KAAVIO ¦ DIAGRAM

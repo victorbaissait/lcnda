@@ -232,3 +232,6 @@ Vérifie le groupe de personnes et la période. ¦ Skontroluj skupinu osôb a ob
 {n} pris dans ta base. ¦ {n} z tvojej databázy. ¦ {n} hentet fra databasen din.
 {n} prises dans ta base. ¦ {n} z tvojej databázy. ¦ {n} hentet fra databasen din.
 Pourquoi (naissance, recensement…) ¦ Prečo (narodenie, sčítanie ľudu…) ¦ Hvorfor (fødsel, folketelling…)
+{a} sur {n} correspondances de {c} à {d} cM ¦ Zhody od {c} do {d} cM: {a} z {n} ¦ {a} av {n} treff fra {c} til {d} cM
+{n} sans groupe ¦ Bez skupiny: {n} ¦ {n} uten gruppe
+DIAGRAMME ¦ DIAGRAM ¦ DIAGRAM

@@ -854,6 +854,39 @@ function rgd_alive(PDO $pdo, array $receipt): bool
     return false;
 }
 
+/**
+ * Deux fiches vont n’en faire plus qu’une (merge_people, avant que tout passe d’une fiche à l’autre) : les reçus et les propositions qui désignaient
+ * celle qui s’en va désignent celle qui reste. « Retirer » et « Corriger » marchent donc encore après. Jamais la fiche gardée n’est à effacer pour
+ * autant, ni un dossier où tu l’avais mise toi-même.
+ */
+function rgd_before_merge(PDO $pdo, int $to, int $from): void
+{
+    $is = static fn(mixed $v): bool => (is_int($v) || is_string($v)) && (string) $v === (string) $from;
+    $walk = static function (array $a) use (&$walk, $is, $pdo, $to): array {
+        $t = is_string($a['table'] ?? null) ? $a['table'] : '';
+        if ($t === 'person_folder_items' && $is($a['person'] ?? null)) { if (rgd_folder_row($pdo, safe_int($a['id'] ?? 0), $to)) { return []; } $a['person'] = $to; }
+        foreach (['person_id', 'related_id', 'partner1_id', 'partner2_id', 'child_id'] as $k) { if ($is($a[$k] ?? null)) { $a[$k] = $to; } }
+        if ($t === 'relation' && $is($a['related'] ?? null)) { $a['related'] = $to; }
+        if ($is($a['id'] ?? null) && (in_array($t, ['persons', 'living', 'relation'], true) || ($a['kind'] ?? '') === 'person' || ($a['op'] ?? '') === 'cases')) { $a['id'] = $to; if ($t === 'persons') { unset($a['new']); } }
+        foreach ($a as $k => $v) {
+            if (!is_array($v)) { continue; }
+            if ($k === 'persons' && (isset($a['families']) || isset($a['family_children']))) { $o = []; foreach ($v as $i => $r) { $o[$is($i) ? $to : $i] = is_array($r) && $is($r['id'] ?? null) ? ['id' => $to] + $r : $r; } $a[$k] = $o; continue; } // les familles d’avant et d’après
+            $a[$k] = $walk($v);
+        }
+        return $a;
+    };
+    foreach (['document_lu_items' => 'it_json', 'trouvailles_items' => 'data_json'] as $t => $c) {
+        if (!db_table_exists($pdo, $t)) { continue; }
+        $q = $pdo->prepare("SELECT id, receipt_json AS a, {$c} AS b FROM {$t} WHERE receipt_json LIKE ? OR {$c} LIKE ?"); $q->execute(['%' . $from . '%', '%' . $from . '%']); $rows = $q->fetchAll(PDO::FETCH_ASSOC);
+        $up = $pdo->prepare("UPDATE {$t} SET receipt_json=?, {$c}=? WHERE id=?");
+        foreach ($rows as $r) {
+            $new = []; foreach (['a', 'b'] as $k) { $j = json_decode((string) $r[$k], true); $w = is_array($j) ? $walk($j) : null; $new[$k] = $w !== null && $w !== $j ? (string) json_encode($w, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) : (string) $r[$k]; }
+            if ($new['a'] !== (string) $r['a'] || $new['b'] !== (string) $r['b']) { $up->execute([$new['a'], $new['b'], (int) $r['id']]); }
+        }
+    }
+    if (db_table_exists($pdo, 'rgd_made')) { $pdo->prepare("DELETE FROM rgd_made WHERE kind='person' AND id=?")->execute([$from]); }
+}
+
 /** retirer exactement ce que dit le reçu ; ce qui a déjà été enlevé à la main est passé, ce qui sert encore ailleurs reste.
  *  $free = false : pour ranger la même info de nouveau (une correction) ; la fiche, la source, le lieu créés restent, puis rgd_free_made enlève ce qui ne sert plus.
  *  Rend ce qui est gardé parce que tu l’as changé toi-même depuis ([] : tout est parti) ; alors rien de ce reçu n’a été retiré. */

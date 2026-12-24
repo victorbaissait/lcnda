@@ -232,3 +232,6 @@ Vérifie le groupe de personnes et la période. ¦ Kontrollo grupin e personave 
 {n} pris dans ta base. ¦ {n} marrë nga baza jote. ¦ {n} meħuda mid-database tiegħek.
 {n} prises dans ta base. ¦ {n} marrë nga baza jote. ¦ {n} meħuda mid-database tiegħek.
 Pourquoi (naissance, recensement…) ¦ Pse (lindje, regjistrim i popullsisë…) ¦ Għaliex (twelid, ċensiment…)
+{a} sur {n} correspondances de {c} à {d} cM ¦ Përputhje nga {c} deri në {d} cM: {a} nga {n} ¦ Match minn {c} sa {d} cM: {a} minn {n}
+{n} sans groupe ¦ Pa grup: {n} ¦ Mingħajr grupp: {n}
+DIAGRAMME ¦ DIAGRAM ¦ DIJAGRAMMA
