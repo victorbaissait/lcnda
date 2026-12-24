@@ -242,7 +242,7 @@
     const posNow = () => ({step: D.step, page: D.page, list: D.q, key: D.sel || ''});
     function flush() {
         clearTimeout(qt); if (!Q.size && !docQ) return qp; const id = D.doc?.id, items = [...Q.values()], f = docQ; Q.clear(); docQ = null; if (!id) return qp;
-        qp = qp.then(async () => { try { if (items.length) for (let i = 0; i < items.length; i += 400) await post({op: 'mark', id, items: items.slice(i, i + 400)}); if (f) await post({op: 'save', id, ...f}); } catch (e) { toast(e.message, 'error'); } }); return qp;
+        qp = qp.then(async () => { try { if (items.length) for (let i = 0; i < items.length; i += 400) { const r = await post({op: 'mark', id, items: items.slice(i, i + 400)}); if (r.gone?.length && D.doc?.id === id) X.partis(r.gone); } if (f) await post({op: 'save', id, ...f}); } catch (e) { toast(e.message, 'error'); } }); return qp;
     }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
     Object.assign(X, {mark, save, flush, posNow, ligne: fiche});

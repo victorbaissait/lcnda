@@ -126,7 +126,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">
     <link rel="stylesheet" href="assets/css/jeux-famille.css?v=7">
     <link rel="stylesheet" href="assets/css/jeux-patience.css?v=3">
-    <link rel="stylesheet" href="assets/css/jeux-plateau.css?v=1">
+    <link rel="stylesheet" href="assets/css/jeux-plateau.css?v=2">
     <link rel="stylesheet" href="assets/css/jeux-plateau2.css?v=2"><!-- 🟤 Backgammon, 🌰 Awalé, 🔳 Moulin, ✡ Dames chinoises, ⚂ 421 -->
     <link rel="stylesheet" href="assets/css/jeux-plateau3.css?v=1"><!-- ⬡ Hex, ⬢ Fanorona, 🚧 Course à barricades, 🔥 Nim et Marienbad, 🔠 Mots sur la grille -->
     <link rel="stylesheet" href="assets/css/jeux-plateau4.css?v=2"><!-- ☥ Senet, 🏺 Jeu royal d’Ur, 👑 Tablut, 🐘 Échecs chinois -->
@@ -216,7 +216,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/terre-mots.css?v=4">
     <link rel="stylesheet" href="assets/css/veille-synchro.css?v=4">
     <link rel="stylesheet" href="assets/css/pistes-branches-celebres.css?v=2">
-    <link rel="stylesheet" href="assets/css/connexions.css?v=14">
+    <link rel="stylesheet" href="assets/css/connexions.css?v=15">
     <link rel="stylesheet" href="assets/css/paniers.css?v=6"><!-- 🧺 l’onglet Paniers -->
     <link rel="stylesheet" href="assets/css/assistant-ia.css?v=5">
     <link rel="stylesheet" href="assets/css/ia-en-ligne.css?v=2"><!-- 🤖 IA en ligne avec ta propre clé -->
@@ -381,10 +381,10 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/vie-famille.css?v=1"><!-- 🏡 Vie de famille (grandes idées 8-15) : fêtes, deuil, grossesse, toise, semences, classe, chiffres, audio-guide -->
     <link rel="stylesheet" href="assets/css/dossiers-personnes.css?v=1"><!-- 📁 Dossiers de personnes (onglet Personnes) -->
     <link rel="stylesheet" href="assets/css/ranger-trouve.css?v=1"><!-- 📚 Ranger ce qu’on a trouvé : la barre des trois parties -->
-    <link rel="stylesheet" href="assets/css/document-lu.css?v=1"><!-- 📄 Un document -->
-    <link rel="stylesheet" href="assets/css/registre-entier.css?v=2"><!-- 📚 Tout un registre -->
+    <link rel="stylesheet" href="assets/css/document-lu.css?v=2"><!-- 📄 Un document -->
+    <link rel="stylesheet" href="assets/css/registre-entier.css?v=3"><!-- 📚 Tout un registre -->
     <link rel="stylesheet" href="assets/css/trouvailles.css?v=2"><!-- 🧩 Des trouvailles -->
-    <link rel="stylesheet" href="assets/css/regarde-la.css?v=2"><!-- 📚 Regarde là, lire une cote -->
+    <link rel="stylesheet" href="assets/css/regarde-la.css?v=3"><!-- 📚 Regarde là, lire une cote -->
     <link rel="stylesheet" href="assets/css/carnets-vie.css?v=1"><!-- 📒 Carnets de la vie (les 25 carnets du quotidien : maison, véhicules, cave… mon journal) -->
     <link rel="stylesheet" href="assets/css/inattendues-2a.css?v=1"><!-- 💡 idées inattendues 2, lot a (vidéothèque, liseuse, wiki, roman, messages, mbox, signets, réveil, écran de veille) -->
     <link rel="stylesheet" href="assets/css/ma-musique.css?v=2"><!-- 🎵 Ma musique (lecteur, habillages Vinyle, Cassette, Poste TSF ; mini-lecteur) -->
@@ -1432,7 +1432,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=2" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=18" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=839" defer></script>
+<script src="assets/js/app.js?v=840" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=18" defer></script>
 <script src="assets/js/app-visibilite.js?v=4" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1448,7 +1448,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=3" defer></script>
 <script src="assets/js/app-media-picker.js?v=7" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=66" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-a-la-demande.js?v=67" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=53" defer></script>
 <script src="assets/js/app-chronologie.js?v=24" defer></script>
 <script src="assets/js/app-comparaison.js?v=17" defer></script>
@@ -1612,7 +1612,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=13" defer></script>
 <script src="assets/js/heritage-links.js?v=35" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=601" defer></script>
+<script src="assets/js/heritage-more.js?v=602" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -2253,7 +2253,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-connexions-besoins.js?v=8" defer></script>
 <script src="assets/js/heritage-connexions-outils.js?v=7" defer></script><!-- 🧺 📎 dans les outils : « Ici : l’outil ouvert » (Mettre dans…, Prendre depuis…), 📎 · 📥 dans leur barre, la source à leur façon --><!-- 🧩 les besoins : pistes qui disent ce qui leur manque, « Cet acte répond à… », Ma semaine → Ce qui manque, carte (lib/connexions_besoins.php) -->
 <script src="assets/js/ia-serveur.js?v=2" defer></script><!-- 🖥 serveur d’IA : Ollama, Unsloth ou compatible OpenAI (lib/ia_serveur.php) -->
-<script src="assets/js/heritage-ia-en-ligne.js?v=4" defer></script><!-- 🤖 IA en ligne avec ta propre clé : éteinte au départ, un choix de plus là où l’IA de l’ordinateur sert (lib/ia_en_ligne.php) -->
+<script src="assets/js/heritage-ia-en-ligne.js?v=5" defer></script><!-- 🤖 IA en ligne avec ta propre clé : éteinte au départ, un choix de plus là où l’IA de l’ordinateur sert (lib/ia_en_ligne.php) -->
 <script src="assets/js/heritage-assistant-ia.js?v=9" defer></script>
 <script src="assets/js/heritage-reseau.js?v=1" defer></script>
 <script src="assets/js/heritage-tout-sur.js?v=38" defer></script>
@@ -2321,7 +2321,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-carres-plus.js?v=8" defer></script><!-- 🌓 🔖 💾 … ☕ ◎ ⏰ 🎙 les autres carrés, cachés au départ -->
 <script src="assets/js/app-carres-perso.js?v=2" defer></script><!-- ＋ Créer un carré · Mes carrés (partage fichier, code, QR) -->
 <script src="assets/js/app-carres-suite.js?v=1" defer></script><!-- 💾 🔎 👶 🔤 ◔ 📎 📊 ⌨ ▤ 🎂 la suite des carrés (maquette carres-plus, lib/carres_suite.php) -->
-<script src="assets/js/app-carres-suite2.js?v=3" defer></script><!-- ⏮ 📌 🙈 🌙 💬 № 🗑 📛 -->
+<script src="assets/js/app-carres-suite2.js?v=4" defer></script><!-- ⏮ 📌 🙈 🌙 💬 № 🗑 📛 -->
 <script src="assets/js/heritage-mes-cles.js?v=6" defer></script><!-- 🔑 Mes clés : le seul endroit des clés personnelles (chiffrées côté serveur, lib/mes_cles.php) -->
 <script src="assets/js/heritage-vols-trains.js?v=5" defer></script><!-- ✈️ 🚆 Qui arrive quand ? : Cousinade, carré ✈️, widget, écran principal ext.volsTrains.open() (lib/vols_trains.php ; son CSS est dans le fichier) -->
 <script src="assets/js/app-ecouter.js?v=2" defer></script><!-- 🎧 Écouter : un seul lecteur pour toute l’app (file, vitesse, arrêt, reprise) -->

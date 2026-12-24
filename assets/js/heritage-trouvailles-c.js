@@ -2,7 +2,7 @@
  * (« 📬 À vérifier », puis chaque ligne est relue) :
  *   🔗 le lien avec une app d'IA de cet ordinateur (norme MCP) : electron/lien-ia.js, lien-ia.php, lib/trouvailles_lien.php. Elle ne peut
  *      que déposer ; elle lit une fiche seulement si on l'ouvre pour elle, une à la fois, jamais une personne vivante ni confidentielle ;
- *   🔑 « 🔎 Chercher avec l'IA » avec sa propre clé : l'envoi, le prix, les refus et la limite sont ceux de l'IA en ligne
+ *   🔑 « 🔍 Chercher avec l'IA » avec sa propre clé : l'envoi, le prix, les refus et la limite sont ceux de l'IA en ligne
  *      (heritage-ia-en-ligne.js, lib/ia_en_ligne.php, tâche « chercher ») ; la réponse arrive en lignes à vérifier.
  * Chargé avec heritage-trouvailles.js (groupe « trouvailles »). Essai : tests/test-trouvailles.js. */
 (function () {
@@ -26,10 +26,10 @@
     const VISIT = {allume: () => T('🔗 Lien allumé'), eteint: () => T('Lien éteint'), depose: v => T('📬 {n}', {n: pl(v.n, 'ligne déposée', 'lignes déposées')}), lit: v => T('👁 Fiche lue : {nom}', {nom: v.nom})};
 
     function lienHtml(s) {
-        if (s.motdepasse) return UI().notice('info', esc(T('Cette généalogie a un mot de passe : le lien reste éteint avec elle.')));
+        if (s.motdepasse) return UI().notice('info', T('Cette généalogie a un mot de passe : le lien reste éteint avec elle.'));
         if (!s.on) return `<p>${pc('plus rien à copier, tu parles à Claude comme d’habitude', 'pas depuis un navigateur ni un téléphone, et les images se déposent à part')}</p><div class="trv-line"><button type="button" class="button" data-tb="allumer">${esc(T('🔗 Allumer le lien…'))}</button></div>`;
         const f = s.fiche;
-        return `${s.autre ? UI().notice('warn', esc(T('Le lien est allumé pour une autre généalogie. Ouvre une fiche ici pour qu’il serve à celle-ci.'))) : ''}
+        return `${s.autre ? UI().notice('warn', T('Le lien est allumé pour une autre généalogie. Ouvre une fiche ici pour qu’il serve à celle-ci.')) : ''}
             <h3>${esc(T('Installer dans Claude'))}</h3>${token ? steps(true) : `<details class="trv-how"><summary>${esc(T('Revoir les étapes'))}</summary>${steps(false)}</details>`}
             <h3>${esc(T('La fiche ouverte pour l’IA'))}</h3>
             ${f ? `<div class="trv-line"><span class="trv-chip">👤 <b>${esc(f.name)}</b>${f.years ? ` <small>${esc(f.years)}</small>` : ''}</span><button type="button" class="button secondary small" data-tb="ouvrir">${esc(T('Changer'))}</button><button type="button" class="button secondary small" data-tb="fermer">${esc(T('✕ Refermer'))}</button></div>
@@ -49,11 +49,11 @@
     const block = p => JSON.stringify({mcpServers: {lcnda: p.commande}}, null, 2);
 
     /* ═════════ 🔑 avec sa clé ═════════ */
-    const LIMITS = 'L’IA répond avec ce qu’elle a appris : depuis l’app, elle n’ouvre aucun site. Elle est utile pour savoir où chercher et quoi lire. Pour une vraie recherche sur Internet, sers-toi de Claude avec le lien ci-dessus, ou colle sa réponse.';
+    const LIMITS = 'L’IA répond avec ce qu’elle a appris : depuis l’app, elle n’ouvre aucun site. Elle est utile pour savoir où chercher et quoi lire. Pour une vraie recherche sur Internet, sers-toi de Claude avec « 🔗 Sans rien copier », ou colle sa réponse.';
     async function keyHtml() {
         const s = ext.iaEnLigne ? await ext.iaEnLigne.state(true).catch(() => null) : null, on = !!s?.enabled && !s.guest, p = s?.providers?.[s.provider];
-        return `<p>${esc(T('Dans le menu ⋯ d’une fiche : « 🔎 Chercher avec l’IA ». Tu écris ta question, tu vois ce qui part et le prix le plus haut, puis tu envoies. Les réponses arrivent déjà en lignes à vérifier.'))}</p><p>${pc('tout se passe dans l’app', 'une clé se paie à l’usage, en plus d’un abonnement ; mêmes avertissements que l’IA en ligne')}</p>${UI().notice('info', esc(T(LIMITS)))}
-            ${on ? `<p>${H('L’IA en ligne est allumée : {qui}.', {qui: `<b>${esc([p?.label ? T(p.label) : '', s.model].filter(Boolean).join(' · '))}</b>`})}</p>${M.check('data-cle-voir', M.S().cle, esc(T('Montrer « 🔎 Chercher avec l’IA » dans le menu ⋯ des fiches')))}<div class="trv-line"><button type="button" class="button secondary" data-tb="chercher">${esc(T('🔎 Poser une question…'))}</button><button type="button" class="trv-lk" data-tb="regler">${esc(T('⚙️ Ses réglages'))}</button></div>`
+        return `<p>${esc(T('Dans le menu ⋯ d’une fiche : « 🔍 Chercher avec l’IA ». Tu écris ta question, tu vois ce qui part et le prix le plus haut, puis tu envoies. Les réponses arrivent déjà en lignes à vérifier.'))}</p><p>${pc('tout se passe dans l’app', 'une clé se paie à l’usage, en plus d’un abonnement ; mêmes avertissements que l’IA en ligne')}</p>${UI().notice('info', T(LIMITS))}
+            ${on ? `<p>${H('L’IA en ligne est allumée : {qui}.', {qui: `<b>${esc([p?.label ? T(p.label) : '', s.model].filter(Boolean).join(' · '))}</b>`})}</p>${M.check('data-cle-voir', M.S().cle, esc(T('Montrer « 🔍 Chercher avec l’IA » dans le menu ⋯ des fiches')))}<div class="trv-line"><button type="button" class="button secondary" data-tb="chercher">${esc(T('🔎 Poser une question…'))}</button><button type="button" class="trv-lk" data-tb="regler">${esc(T('⚙️ Ses réglages'))}</button></div>`
             : `<p>${esc(T('L’IA en ligne est éteinte : c’est le réglage de départ. Il faut une clé, un modèle et une limite de dépense par mois.'))}</p><div class="trv-line"><button type="button" class="button secondary" data-tb="regler">${esc(T('⚙️ Réglages de l’IA en ligne'))}</button></div>`}`;
     }
     /** ce qui ressemble à une adresse, un courriel ou un téléphone ne part jamais : on l'enlève avant (le serveur le refuserait) */
@@ -63,13 +63,13 @@
 Tu n’as pas accès à Internet ici : tu réponds avec ce que tu as appris. N’affirme rien sur cette personne que tu ne saches vraiment ; ne donne jamais une cote, une adresse de page ou une date au hasard. Ce que tu peux surtout faire : dire où chercher (quelles archives, quelles séries, quelles bases), quoi lire, et ce que l’époque ou le lieu permettent de supposer. Mets tout cela dans « pistes ».
 
 ${X.consigne(M.S()).replace('Fais la liste de tout ce que nous avons trouvé dans cette conversation, pour que je la range dans mon logiciel de généalogie.', 'Donne ta réponse sous la forme d’une liste, pour que je la range dans mon logiciel de généalogie.').replace(/\nSi tu peux créer un fichier.*$/, '')}`;
-    /** 🔎 Chercher avec l'IA : la question, ce qu'on joint, puis l'envoi de l'IA en ligne (aperçu exact, prix, refus) */
+    /** 🔍 Chercher avec l'IA : la question, ce qu'on joint, puis l'envoi de l'IA en ligne (aperçu exact, prix, refus) */
     M.search = async (id = 0) => {
-        const s = ext.iaEnLigne ? await ext.iaEnLigne.state(true).catch(() => null) : null; if (!s?.enabled || s.guest) { ext.openDialog({eyebrow: T('🔎 Chercher avec l’IA'), title: T('L’IA en ligne est éteinte'), body: `<div class="trv-dlg"><p>${esc(T('Pour chercher depuis l’app, il faut ta propre clé, un modèle et une limite de dépense par mois. Sans clé, tu peux coller la réponse de n’importe quelle IA : c’est gratuit.'))}</p></div>`, submitLabel: T('⚙️ Réglages de l’IA en ligne'), onSubmit: async () => { ext.assistantIA?.openSettings?.(); return true; }}); return; }
+        const s = ext.iaEnLigne ? await ext.iaEnLigne.state(true).catch(() => null) : null; if (!s?.enabled || s.guest) { ext.openDialog({eyebrow: T('🔍 Chercher avec l’IA'), title: T('L’IA en ligne est éteinte'), body: `<div class="trv-dlg"><p>${esc(T('Pour chercher depuis l’app, il faut ta propre clé, un modèle et une limite de dépense par mois. Sans clé, tu peux coller la réponse de n’importe quelle IA : c’est gratuit.'))}</p></div>`, submitLabel: T('⚙️ Réglages de l’IA en ligne'), onSubmit: async () => { ext.assistantIA?.openSettings?.(); return true; }}); return; }
         let p = null; if (id) { try { p = (await get('trv_person', {id})).person; } catch (e) { oops(e); return; } } else { p = await M.pick(T('Sur qui veux-tu chercher ?')); if (!p) return; }
-        let r; try { r = await get('trv_share', {id: p.id}); } catch (e) { oops(e); return; } if (!r.ok) { ext.openDialog({eyebrow: T('🔎 Chercher avec l’IA'), title: p.name, body: `<div class="trv-dlg">${UI().notice('warn', esc(r.why === 'private' ? T('Cette fiche est confidentielle : rien n’en sort.') : T('Cette personne est peut-être vivante : rien n’en sort. Si elle est morte, écris son décès sur sa fiche.')))}</div>`, submitLabel: T('Fermer'), onSubmit: async () => true}); return; }
+        let r; try { r = await get('trv_share', {id: p.id}); } catch (e) { oops(e); return; } if (!r.ok) { ext.openDialog({eyebrow: T('🔍 Chercher avec l’IA'), title: p.name, body: `<div class="trv-dlg">${UI().notice('warn', r.why === 'private' ? T('Cette fiche est confidentielle : rien n’en sort.') : T('Cette personne est peut-être vivante : rien n’en sort. Si elle est morte, écris son décès sur sa fiche.'))}</div>`, submitLabel: T('Fermer'), onSubmit: async () => true}); return; }
         const known = strip(X.resume(r.known));
-        ext.openDialog({eyebrow: T('🔎 Chercher avec l’IA'), title: p.name, wide: true, submitLabel: T('Voir ce qui part et le prix ▸'), body: `<div class="trv-dlg"><label class="trv-in1">${esc(T('Ta question'))}<textarea name="q" rows="3" maxlength="2000" required placeholder="${esc(T('Ex. : où chercher son dossier militaire ? Que faisait un maréchal-ferrant dans ce village en 1850 ?'))}"></textarea></label>${UI().notice('info', esc(T(LIMITS)))}
+        ext.openDialog({eyebrow: T('🔍 Chercher avec l’IA'), title: p.name, wide: true, submitLabel: T('Voir ce qui part et le prix ▸'), body: `<div class="trv-dlg"><label class="trv-in1">${esc(T('Ta question'))}<textarea name="q" rows="3" maxlength="2000" required placeholder="${esc(T('Ex. : où chercher son dossier militaire ? Que faisait un maréchal-ferrant dans ce village en 1850 ?'))}"></textarea></label>${UI().notice('info', T(LIMITS))}
             <details class="trv-see" open><summary>${esc(T('Ce que tu sais déjà de cette personne'))}</summary>${M.check('name="k"', true, esc(T('Le joindre à la question')), pc('l’IA ne refait pas ce qui est fait', 'relis-le : c’est ce qui part'))}<textarea class="trv-code" name="r" rows="10">${esc(known)}</textarea><p class="trv-hint">${esc(T('Sans personne vivante, sans fiche ni fait confidentiel, sans tes notes, sans adresse.'))}</p></details></div>`,
             onSubmit: async f => {
                 const q = f.elements.q.value.trim(); if (q.length < 5) { say(T('Écris d’abord ta question.'), 'error'); f.elements.q.focus(); return false; }
@@ -78,13 +78,13 @@ ${X.consigne(M.S()).replace('Fais la liste de tout ce que nous avons trouvé dan
     };
     async function go(p, text, q) {
         const r = await ext.iaEnLigne.run({task: 'chercher', text, person_ids: [p.id]}); if (!r) return;
-        const n = X.parse(r.text).rows.length; if (!n) { M.show({eyebrow: T('🔎 Chercher avec l’IA'), title: T('La réponse n’a pas la forme attendue'), body: `<p>${esc(T('La voici telle quelle : tu peux la copier, ou la poser dans « ＋ Nouveau » pour que l’app y cherche des dates et des noms.'))}</p><textarea class="trv-code" rows="16" readonly>${esc(r.text)}</textarea>`}); return; }
+        const n = X.parse(r.text).rows.length; if (!n) { M.show({eyebrow: T('🔍 Chercher avec l’IA'), title: T('La réponse n’a pas la forme attendue'), body: `<p>${esc(T('La voici telle quelle : tu peux la copier, ou la poser dans « ＋ Nouveau » pour que l’app y cherche des dates et des noms.'))}</p><textarea class="trv-code" rows="16" readonly>${esc(r.text)}</textarea>`}); return; }
         M.answer = {text: r.text, person: p.id, name: [r.provider_label, r.model].filter(Boolean).join(', '), q}; ext.rangerTrouve.open('trouvailles', {person: p.id, answer: 1}); if (r.truncated) say(T('La réponse a été coupée : il manque peut-être la fin.'), 'error');
     }
 
     /* ═════════ la vue ═════════ */
     M.views.auto = async b => {
-        clearInterval(timer); const {w, ok, wait} = M.frame(b); wait(); let s; try { s = await get('trv_lien_etat'); } catch (e) { if (ok()) w.innerHTML = UI().notice('error', esc(e.message)); return; } if (!ok()) return; if (!s.on) token = '';
+        clearInterval(timer); const {w, ok, wait} = M.frame(b); wait(); let s; try { s = await get('trv_lien_etat'); } catch (e) { if (ok()) w.innerHTML = UI().notice('error', e.message); return; } if (!ok()) return; if (!s.on) token = '';
         w.innerHTML = `<section class="trv-card"><h2>${esc(T('🔗 Claude range tout seul'))} <span class="trv-on ${s.on ? 'is-on' : ''}">${esc(s.on ? T('allumé') : T('éteint'))}</span></h2><div class="trv-two"><div data-lien>${lienHtml(s)}</div><div>${talk()}<h3>${esc(T('Ce qu’il faut savoir'))}</h3><ul>${KNOW.map(k => `<li>${esc(T(k))}</li>`).join('')}</ul></div></div></section><section class="trv-card"><h2>${esc(T('🔑 Depuis l’app, avec ta clé'))}</h2><div data-cle>${UI().spinner(T('Ouverture…'))}</div></section>`;
         keyHtml().then(h => { const o = w.querySelector('[data-cle]'); if (o) o.innerHTML = h; });
         const draw = async () => { const n = await get('trv_lien_etat'); if (!ok()) return; const o = w.querySelector('[data-lien]'); if (o) { o.innerHTML = lienHtml(n); fill(); } s = n; };

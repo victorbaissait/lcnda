@@ -504,7 +504,7 @@
             <section class="maintenance-panel"><h3>${esc(T('Ce que la liste couvre'))}</h3><div data-rla-cov>${UI().spinner ? UI().spinner(T('Lecture de la liste…'), {inline: true}) : ''}</div></section></div>
             <aside class="maintenance-panel rla-apercu"><h3>${esc(T('Aperçu'))}</h3><p class="muted">${esc(T('L’ancêtre est inventé. Les inventaires et les cotes sont vrais.'))}</p><div data-rla-demo></div></aside></div></section>`;
         const root = ws.querySelector('.rla-settings'), q = z => root.querySelector(z);
-        const set = (patch, why) => { const before = JSON.stringify(S()); RL.save(patch); if (why) A().undoToast?.(why, {undo: () => { RL.save(JSON.parse(before)); settings(); }}); };
+        const set = patch => RL.save(patch), again = () => { if (root.isConnected) settings(); }; // « Annuler » après avoir changé d'écran : les réglages reviennent, l'écran reste
         const range = (at, k, label, min, max, unit, step = 1) => { const f = UI().rangeField({label: T(label), min, max, step, value: S()[k], unit, default: RL.DEF[k]}); if (ro) f.input.disabled = true; f.input.dataset.rlaRange = k; f.input.addEventListener('input', () => { set({[k]: Number(f.input.value)}); }); q(at).appendChild(f); };
         range('[data-rla-r1]', 'max', 'Combien d’endroits au plus', 1, 12, ''); range('[data-rla-r1]', 'km', 'Jusqu’à quelle distance', 0, 80, 'km', 5); range('[data-rla-r1]', 'margin', 'Marge avant et après l’année', 0, 10, T('ans'));
         range('[data-rla-r2]', 'each', 'Par sorte de papier', 1, 6, ''); range('[data-rla-r3]', 'size', 'Taille du texte', 13, 20, 'px');
@@ -522,7 +522,7 @@
         root.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.dataset.rlaUp || b.dataset.rlaDown) { if (moveLi(b, !!b.dataset.rlaUp)) set({order: [...q('[data-rla-sortes]').querySelectorAll('[data-rla-off]')].map(x => x.dataset.rlaOff)}); return; }
-            if (b.dataset.rlaRaz !== undefined) { const before = JSON.stringify(S()), tuto = S().tuto; RL.save(null); if (Object.keys(tuto).length) RL.save({tuto}); settings(); A().undoToast?.(T('Les réglages sont comme au départ.'), {undo: () => { RL.save(JSON.parse(before)); settings(); }}); }
+            if (b.dataset.rlaRaz !== undefined) { const before = JSON.stringify(S()), tuto = S().tuto; RL.save(null); if (Object.keys(tuto).length) RL.save({tuto}); again(); A().undoToast?.(T('Les réglages sont comme au départ.'), {undo: () => { RL.save(JSON.parse(before)); if (document.querySelector('.rla-settings')) settings(); }}); }
         });
         try { await load(); } catch (e) { q('[data-rla-cov]').innerHTML = listFails(e); return; }
         if (stale() || !root.isConnected) return;

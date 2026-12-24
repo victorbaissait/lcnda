@@ -137,7 +137,8 @@
 @media(max-width:640px){.rgt-card{padding:14px}.rgt-et button{flex-direction:column;gap:3px;font-size:11.5px;padding:7px 2px}.rgt-haut{grid-template-columns:minmax(0,1fr)}.rgt-c{grid-template-columns:minmax(0,1fr) minmax(0,150px)}.rgt-c select{font-size:14px;padding:5px 4px}.rgt-chp{flex:1 1 100%}.rgt-pg{grid-template-columns:repeat(2,minmax(0,1fr))}.rgt-form .w{grid-column:auto}}
 
 /* les noms d'une page, dans un recueil ou un dépouillement (heritage-registre-ailleurs.js) */
+.rgt-detail>summary{cursor:pointer;padding:6px 0;font-weight:600;color:var(--ink)}
 .rgt-ici{margin:0 0 14px}.rgt-ici .rgt-card{padding:12px}.rgt-ici h4.rgt-h{margin:0 0 10px}.rgt-ici .rgt-li{max-height:230px}
 .rgt-ici-bande{display:block;width:100%;height:72px;border:var(--line);background:var(--paper);margin:0 0 8px}.rgt-ici-n{margin:0;font-size:17px}.rgt-ici .rgt-row{margin:8px 0}.rgt-ici .rgt-row:empty{display:none}
 .rgt-fig{position:relative}.rgt-calque{position:absolute;pointer-events:none;overflow:visible;z-index:1}.rgt-calque polygon{fill:rgba(255,212,0,.32);stroke:#080808}
-.rgt-ds{min-width:26px;min-height:26px;border:2px solid var(--ink);background:var(--white);color:var(--ink);font-weight:900;padding:0 4px;margin-right:4px;cursor:pointer;border-radius:0}.rgt-ds:hover{background:var(--blue-soft)}
+.rgt-ds{min-width:26px;min-height:26px;border:2px solid var(--ink);background:var(--white);color:var(--ink);font-weight:900;padding:0 4px;margin-right:4px;cursor:pointer;border-radius:0}.rgt-ds:hover{background:var(--blue-soft)}.rgt-ds i{font-style:normal}

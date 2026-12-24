@@ -48,8 +48,16 @@
         if (f && (f.priv || f.living)) { const loc = lsGet(OU_PRIV_KEY, null); all.fiche = loc && Number(loc.id) === Number(f.id) && loc.title ? {...f, title: String(loc.title)} : (f.priv ? null : f); }
         return all;
     };
+    // ce que CETTE fenêtre a déjà noté : deux fenêtres ouvertes sur deux fiches différentes se réécrivaient l'une l'autre toutes les 5 s, sans fin
+    // (et chaque écriture redessinait les autres fenêtres). On n'écrit que si l'écran d'ici a changé, ou, toutes les 5 min, là où l'on travaille
+    const ouMine = {};
+    function ouSame(kind, v) {
+        const k = `${v.id}|${v.title}|${v.living ? 1 : 0}`, m = ouMine[kind], now = Date.now(); // (une fiche qui devient « vivante » : son nom part tout de suite du réglage partagé)
+        if (m && m.k === k && (now - m.at < 300000 || !document.hasFocus())) return true;
+        ouMine[kind] = {k, at: now}; return false;
+    }
     function ouNote(kind, v) {
-        if (!v || !v.title) return;
+        if (!v || !v.title || ouSame(kind, v)) return;
         if (readOnly()) { if (kind === 'fiche' && !v.living) lsSet(OU_RO_KEY, {...v, at: Date.now()}); return; }
         if (kind === 'fiche' && v.living) { const loc = lsGet(OU_PRIV_KEY, null); if (!loc || Number(loc.id) !== Number(v.id) || loc.title !== v.title) lsSet(OU_PRIV_KEY, {id: v.id, title: v.title}); v = {id: v.id, title: '', priv: 1}; }
         const cur = data().ou || {}, old = cur[kind];

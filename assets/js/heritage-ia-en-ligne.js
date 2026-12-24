@@ -22,7 +22,7 @@
     const notice = (k, html) => `<div class="ui-notice ui-notice-${k}" role="${k === 'error' ? 'alert' : 'status'}"><span class="ui-notice-ico" aria-hidden="true">${{info: 'ℹ️', warn: '⚠️', error: '⛔', ok: '✅'}[k] || 'ℹ️'}</span><span>${html}</span></div>`;
     const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : '';
     const money = (v, cur) => `${Number(v || 0).toLocaleString(document.documentElement.lang || 'fr', {minimumFractionDigits: 2, maximumFractionDigits: 4})} ${cur || 'USD'}`;
-    const TASK = {lire: '🔬 Lecture approfondie', traduire: '🌐 Traduction complète', resumer: '🧾 Résumé', modeles: '↻ Liste des modèles', traduire_page: '🌍 Traduction d’une page du site', chercher: '🔎 Chercher avec l’IA'};
+    const TASK = {lire: '🔬 Lecture approfondie', traduire: '🌐 Traduction complète', resumer: '🧾 Résumé', modeles: '↻ Liste des modèles', traduire_page: '🌍 Traduction d’une page du site', chercher: '🔍 Chercher avec l’IA'};
     const PC = { // ✓ avantage · ✗ inconvénient, pour chaque fournisseur
         claude: ['très bon pour lire les écritures anciennes et les images', 'entreprise américaine, service propriétaire'],
         chatgpt: ['très répandu, beaucoup de modèles', 'entreprise américaine, service propriétaire'],

@@ -364,7 +364,12 @@ const GED = ['0 HEAD', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '0 @I1@ INDI', 
                 const usb = path.join(tmp, 'CLE-USB'); fs.mkdirSync(usb);
                 let x = await R.post('inat3_write', {op: 'lan_rx_export', start: true, device: dev.id, name: copyName, dir: usb}); let n = 0;
                 while (x.status === 200 && !x.result.done && n++ < 100) x = await R.post('inat3_write', {op: 'lan_rx_export'});
-                assert.equal(x.status, 200, JSON.stringify(x)); assert.equal(x.result.done, true);
+                assert.equal(x.status, 200, JSON.stringify(x)); assert.equal(x.result.done, true); assert.equal(x.result.missing, 0, 'rien ne manque');
+                { // un morceau perdu sur l’ordinateur qui a reçu : la copie sur clé le dit
+                    const lost = path.join(rxRoot(), 'blobs', blobId(keyOf(), big).slice(0, 2), blobId(keyOf(), big)), usb2 = path.join(tmp, 'CLE-USB-2'); fs.mkdirSync(usb2); fs.renameSync(lost, lost + '.cache');
+                    try { let y = await R.post('inat3_write', {op: 'lan_rx_export', start: true, device: dev.id, name: copyName, dir: usb2}); let k = 0; while (y.status === 200 && !y.result.done && k++ < 100) y = await R.post('inat3_write', {op: 'lan_rx_export'}); assert.equal(y.result.missing, 1, JSON.stringify(y.result)); }
+                    finally { fs.renameSync(lost + '.cache', lost); }
+                }
                 const bad = await R.post('inat3_write', {op: 'lan_rx_export', start: true, device: dev.id, name: copyName, dir: path.join(rxDir, 'sauvegardes-recues')}); assert.equal(bad.status, 422, 'jamais dans le dossier des copies reçues');
                 const l = await S.post('inat3_write', {op: 'lan_restore_list', source: 'folder', dir: usb}); assert.equal(l.status, 200, JSON.stringify(l)); assert.deepEqual(l.result.copies.map(c => c.name), [copyName]);
                 const u = await restoreAll(S, {source: 'folder', dir: usb}, copyName, keyOf()); assert.equal(u.restored, 5); sameFiles(path.join(txDir, 'genealogies', u.gid));

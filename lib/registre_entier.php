@@ -283,6 +283,7 @@ function rgt_chapitres(mixed $l): array
 function rgt_start(PDO $pdo, array $d): array
 {
     rgt_ensure($pdo);
+    $id = safe_int($d['id'] ?? 0); if ($id) { $was = rgt_row($pdo, $id); if ($was['etat'] !== 'envoi') { throw new LcndaBadInput('Ce registre est déjà fabriqué.'); } } // un envoi arrêté, repris au même endroit
     $rid = safe_int($d['recueil_id'] ?? 0);
     if ($rid) {
         if (!rcdp_recueil_row($pdo, $rid)) { throw new LcndaBadInput('Ce recueil n’existe plus.'); }
@@ -294,13 +295,19 @@ function rgt_start(PDO $pdo, array $d): array
     $cote = rgt_txt($d['cote'] ?? '', 300);
     $plan = ['pages' => $pages, 'chapitres' => rgt_chapitres($d['chapitres'] ?? []), 'chap' => rgt_txt($d['chap'] ?? '', 160), 'nomme' => in_array($d['nomme'] ?? '', ['ordre', 'photo', 'texte'], true) ? $d['nomme'] : 'ordre',
         'lieu' => rgt_txt($d['lieu'] ?? '', 300), 'date' => rgt_txt($d['date'] ?? '', 100), 'type' => rgt_txt($d['type'] ?? '', 40), 'n' => min(RGT_LIGNES, max(0, safe_int($d['n'] ?? 0)))];
-    $pdo->prepare('INSERT INTO rgt_registres(etat, recueil_id, deja, titre, cote, qui_json, fichier, cols_json, plan_json, annee) VALUES(?,?,?,?,?,?,?,?,?,?)')
-        ->execute(['envoi', null, $rid, $titre, $cote, rgt_json(rgt_qui($d['qui'] ?? [])), rgt_txt($d['fichier'] ?? '', 200), rgt_json(rgt_cols($d['cols'] ?? [])), rgt_json($plan), rgt_an($plan['date']) ?: rgt_an($titre)]);
-    $id = (int) $pdo->lastInsertId();
+    $v = [$rid, $titre, $cote, rgt_json(rgt_qui($d['qui'] ?? [])), rgt_txt($d['fichier'] ?? '', 200), rgt_json(rgt_cols($d['cols'] ?? [])), rgt_json($plan), rgt_an($plan['date']) ?: rgt_an($titre)];
+    if ($id) {
+        $pdo->prepare('UPDATE rgt_registres SET deja=?, titre=?, cote=?, qui_json=?, fichier=?, cols_json=?, plan_json=?, annee=?, table_media_id=NULL, table_nouveau=0, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$v, $id]);
+        $pdo->prepare('DELETE FROM rgt_lignes WHERE registre_id=?')->execute([$id]); // le tableau repart en entier (moins d'une seconde), son fichier aussi : ce n'est peut-être plus le même ; les photos arrivées, elles, restent
+        $want = []; foreach ($pages as $p) { foreach ($p['k'] as $k) { $want[$k] = true; } } $gone = (int) $was['table_nouveau'] ? [(int) $was['table_media_id']] : []; $s = $pdo->prepare('SELECT k, media_id, nouveau FROM rgt_photos WHERE registre_id=?'); $s->execute([$id]);
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) { if (isset($want[(string) $p['k']])) { continue; } $pdo->prepare('DELETE FROM rgt_photos WHERE registre_id=? AND k=?')->execute([$id, (string) $p['k']]); if ((int) $p['nouveau'] && (int) $p['media_id']) { $gone[] = (int) $p['media_id']; } } if ($gone) { rgt_medias_retirer($pdo, $gone); }
+    } else {
+        $pdo->prepare("INSERT INTO rgt_registres(etat, deja, titre, cote, qui_json, fichier, cols_json, plan_json, annee) VALUES('envoi',?,?,?,?,?,?,?,?)")->execute($v); $id = (int) $pdo->lastInsertId();
+    }
     $info = []; foreach (array_slice(is_array($d['photos'] ?? null) ? $d['photos'] : [], 0, RGT_PHOTOS) as $p) { if (is_array($p) && ($k = rgt_key($p['k'] ?? '')) !== '') { $info[$k] = $p; } }
-    $ins = $pdo->prepare('INSERT OR IGNORE INTO rgt_photos(registre_id, k, ordre, nom, info_json, w, h) VALUES(?,?,?,?,?,?,?)'); $o = 0;
+    $ins = $pdo->prepare('INSERT INTO rgt_photos(registre_id, k, ordre, nom, info_json, w, h) VALUES(?,?,?,?,?,?,?) ON CONFLICT(registre_id, k) DO UPDATE SET ordre=excluded.ordre, nom=excluded.nom, info_json=excluded.info_json'); $o = 0;
     foreach ($pages as $p) { foreach ($p['k'] as $k) {
-        $x = $info[$k] ?? []; $i = []; foreach (['nature', 'texte', 'nettete', 'dossier'] as $f) { $t = rgt_txt($x[$f] ?? '', 600); if ($t !== '') { $i[$f] = $t; } }
+        $x = $info[$k] ?? []; $i = []; foreach (['nature', 'texte', 'nettete', 'dossier'] as $f) { $y = rgt_txt($x[$f] ?? '', 600); if ($y !== '') { $i[$f] = $y; } }
         $ins->execute([$id, $k, ++$o, rgt_txt($x['nom'] ?? $k, 300), $i ? rgt_json($i) : '', max(0, min(100000, safe_int($x['w'] ?? 0))), max(0, min(100000, safe_int($x['h'] ?? 0)))]);
     } }
     return ['id' => $id];
@@ -885,7 +892,7 @@ function rgt_page(PDO $pdo, int $page): array
     $ks = []; foreach (rgt_places($pdo, $r) as $k => $p) { if ($p[2] === $page) { $ks[(string) $k] = $p[0]; } }
     if (!$ks) { return ['registre' => $id, 'noms' => []]; }
     $w = implode(' OR ', array_fill(0, count($ks), "l.ks LIKE ? ESCAPE '\\'"));
-    return ['registre' => $id, 'noms' => rgt_noms($pdo, $id, $w, array_map(static fn($k) => '%,' . addcslashes((string) $k, '%_\\') . ',%', array_keys($ks)), $ks), 'source' => rgt_source_text(rgt_arr($r['qui_json']))];
+    return ['registre' => $id, 'noms' => rgt_noms($pdo, $id, $w, array_map(static fn($k) => '%,' . addcslashes((string) $k, '%_\\') . ',%', array_keys($ks)), $ks), 'digest' => (int) $r['archive_digest_id'], 'source' => rgt_source_text(rgt_arr($r['qui_json']))];
 }
 /** des noms prêts à montrer, avec leur zone sur chaque photo demandée ($ks : photo → media) */
 function rgt_noms(PDO $pdo, int $id, string $where, array $params, array $ks): array

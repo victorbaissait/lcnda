@@ -59,14 +59,20 @@
     /* ═════════ le lieu, écrit dans le document ═════════ */
     const MOT = '\\p{Lu}[\\p{L}’\'-]*(?:(?:[ -](?:sur|sous|en|lès|les|le|la|de|du|des|d’|l’))*[ -]\\p{Lu}[\\p{L}’\'-]*)*', L1 = new RegExp(`(?:commune|paroisse|ville|mairie|bourg|village) (?:de |du |des |d’|d')(${MOT})`, 'gu'), L2 = new RegExp(`(?:^|[\\s,(])(?:à|au|aux)\\s+(${MOT})`, 'gu');
     const PASLIEU = /^(monsieur|madame|mademoiselle|messieurs|ma[iî]tre|me|mme|mlle|veuve|sieur|dame|dieu|no[eë]l|p[aâ]ques|pentec[oô]te|toussaint|archives?|[eé]tat|roi|reine|empereur|maire|conseil|pr[eé]fet|tribunal|[eé]glise|registres?|actes?|nord|sud|est|ouest|bureau|notaire)(?![\p{L}-])/iu;
-    /** « 14 mars 1831, à Valombre » → Valombre. Un « peut-être à … » n'est pas pris : le document ne l'affirme pas. */
-    const lieuDe = x => {
+    /** les lieux de la phrase, dans l'ordre (un « peut-être à … » n'est pas pris : le document ne l'affirme pas) ; .sur : celui de l'info, quand il n'y a pas de doute */
+    const lieuxDe = x => {
+        // « aux Lacombe » : une famille ; le nom que la carte a trouvé n'est jamais pris aussi pour un lieu
+        const lui = new Set((x.s === 'fam' ? [...(x.noms || []), ...x.F.filter(F => F.k === 'qui').map(F => F.v)] : []).map(fold)), fams = new Set(X.noms().map(fold)), gens = m => lui.has(fold(m[1])) || /^\W*aux?\s/iu.test(m[0]) && fams.has(fold(m[1]));
         for (const F of x.F) {
             if (!/^(source|valeur|ev|phrase|qui)$/.test(F.k)) continue; const t = String(F.v || ''); if (/peut-être|sans doute|probablement|semble|si la|si le/i.test(t)) continue; const P = M().names(t);
-            for (const R of [L1, L2]) for (const m of t.matchAll(R)) { const i = m.index + m[0].length - m[1].length; if (m[1].length > 2 && !PASLIEU.test(m[1]) && !P.some(n => i < n.j && i + m[1].length > n.i)) return m[1].trim(); } // « à Pierre Durand » est quelqu'un, pas un lieu
+            const L = []; for (const R of [L1, L2]) for (const m of t.matchAll(R)) { const i = m.index + m[0].length - m[1].length; if (m[1].length > 2 && !PASLIEU.test(m[1]) && !gens(m) && !P.some(n => i < n.j && i + m[1].length > n.i)) L.push({n: m[1].trim(), i, d: m.index}); } // « à Pierre Durand » est quelqu'un, pas un lieu
+            if (!L.length) continue; const vus = new Set(), U = L.sort((a, b) => a.i - b.i).filter(z => !vus.has(fold(z.n)) && vus.add(fold(z.n))), J = U.length > 1 ? M().dates(t).map(d => d.j) : [];
+            return Object.assign(U.map(z => z.n), {sur: (U.length > 1 ? U.find(z => J.some(j => j <= z.d && /^[\s,]*$/.test(t.slice(j, z.d))))?.n : U[0].n) || ''});
         }
-        return '';
+        return Object.assign([], {sur: ''});
     };
+    /** « 14 mars 1831, à Valombre » → Valombre. Deux lieux dans la phrase : celui écrit juste après la date, sinon c'est à toi de choisir. */
+    const lieuDe = x => lieuxDe(x).sur;
     const typeOf = x => M().TYPES.find(z => z[0] === x.ty) || null, AVEC_LIEU = ['info', 'evt', 'acte'];
     /** le type d'événement proposé : celui du mot écrit (décès, mariage…) ; « métier » et « domicile » seulement quand c'est un fait de sa fiche */
     const tagDe = (x, s) => { if (s.type) return ''; const t = typeOf(x)?.[4] || ''; return x.s === 'date' && t === 'OCCU' ? '' : t === 'EVEN' ? '' : t; };
@@ -93,8 +99,8 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
             }
             let plus = ''; if (AVEC_LIEU.includes(k)) {
                 const opt = `<option value="">${esc(type && !s.type ? T(type.label) : k === 'info' ? T('Une info') : k === 'acte' ? T('Un acte') : T('Autre événement'))}</option>${types().map(t => `<option value="${t.id}"${Number(s.type) === Number(t.id) ? ' selected' : ''}>${esc(T(t.label))}</option>`).join('')}`;
-                const sp = fam && c?.id > 0 ? ficheDe(c.id)?.spouses || [] : [], autre = fam ? conjoint(x, c) : '';
-                plus = `<div class="dlu-ch"><label>${esc(T('Quel événement'))}<select data-k="type">${opt}</select></label><label>${esc(T('Lieu'))}<input type="text" data-k="lieu" value="${esc(s.lieu ?? lieuDe(x))}" placeholder="${esc(T('Pas écrit'))}" autocomplete="off"></label>${fam && !D.demo ? `<label class="w">${esc(T('Avec'))}<select data-k="avec">${sp.map(z => `<option value="${z.id}"${(s.avec ? String(s.avec) === String(z.id) : sp.length === 1 || memeNom(z.name, autre)) ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}${autre && !sp.some(z => memeNom(z.name, autre)) ? `<option value="neuf"${s.avec === 'neuf' ? ' selected' : ''}>＋ ${esc(T('Nouvelle fiche : {n}', {n: autre}))}</option>` : ''}<option value="autre"${s.avec === 'autre' || s.avecP ? ' selected' : ''}>${esc(s.avecP ? s.avecP.name : T('Choisir une fiche…'))}</option><option value="non"${s.avec === 'non' || !s.avec && !sp.length ? ' selected' : ''}>${esc(T('Je ne sais pas'))}</option></select></label>` : ''}</div>`;
+                const sp = fam && c?.id > 0 ? ficheDe(c.id)?.spouses || [] : [], autre = fam ? conjoint(x, c) : '', ld = lieuxDe(x);
+                plus = `<div class="dlu-ch"><label>${esc(T('Quel événement'))}<select data-k="type">${opt}</select></label><label>${esc(T('Lieu'))}<input type="text" data-k="lieu" value="${esc(s.lieu ?? lieuDe(x))}" placeholder="${esc(ld.length > 1 ? T('Lequel ?') : T('Pas écrit'))}" autocomplete="off"></label>${ld.length > 1 ? `<div class="w dlu-row dlu-lx"><span>${esc(T('Lieux écrits dans la phrase :'))}</span>${ld.slice(0, 5).map(n => `<button type="button" class="button secondary small" data-f="celieu" data-lieu="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}${fam && !D.demo ? `<label class="w">${esc(T('Avec'))}<select data-k="avec">${sp.map(z => `<option value="${z.id}"${(s.avec ? String(s.avec) === String(z.id) : sp.length === 1 || memeNom(z.name, autre)) ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}${autre && !sp.some(z => memeNom(z.name, autre)) ? `<option value="neuf"${s.avec === 'neuf' ? ' selected' : ''}>＋ ${esc(T('Nouvelle fiche : {n}', {n: autre}))}</option>` : ''}<option value="autre"${s.avec === 'autre' || s.avecP ? ' selected' : ''}>${esc(s.avecP ? s.avecP.name : T('Choisir une fiche…'))}</option><option value="non"${s.avec === 'non' || !s.avec && !sp.length ? ' selected' : ''}>${esc(T('Je ne sais pas'))}</option></select></label>` : ''}</div>`;
             }
             return `<div class="dlu-cible">${h}</div>${plus}`;
         }
@@ -102,6 +108,11 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
         if (k === 'dossier') { if (!D.arbre) { X.chargerDos().then(() => X.apres(() => { if (cur() === x) rafraichir(); })); return ''; } if ((s.fiche || 'neuve') === 'nom') return `<p class="muted">${esc(T('Son nom ira dans « Noms cités », sans fiche.'))}</p>`; const ids = X.dosDe(x, s); return `<div>${X.dosVus(ids).map(([f, n]) => `<label class="dlu-ck" style="margin-inline-start:${Math.min(n, 6) * 16}px"><input type="checkbox" data-dd="${f.id}"${ids.includes(f.id) ? ' checked' : ''}> 📁 ${esc(f.name)}${f.id ? '' : ` <small class="muted">${esc(T('nouveau'))}</small>`}</label>`).join('')}${D.newd === 'carte' ? X.neufHtml('carte') : `<div class="dlu-row"><button type="button" class="button secondary small" data-f="sousdos">＋ ${esc(T('Sous-dossier'))}</button>${D.demo ? '' : `<button type="button" class="button secondary small" data-f="dosautre">📁 ${esc(T('Un autre dossier…'))}</button>`}</div>`}</div>`; }
         if (k === 'lieu') return `<div class="dlu-ch"><label class="w">${esc(T('Commune'))}<input type="text" data-k="com" value="${esc(s.com ?? D.com ?? '')}" placeholder="${esc(T('Le nom de la commune'))}" autocomplete="off"></label></div>${D.demo ? '' : `<div class="dlu-row"><button type="button" class="button secondary small" data-f="commune">${esc(T('Choisir dans mes lieux…'))}</button></div>`}`;
         return '';
+    };
+    /** où ira l'info, en deux mots, sous le bouton : ce qu'on valide reste écrit à l'écran même quand la carte est haute */
+    X.vers = (x, s, k) => {
+        const g = X.grp(k); if (x.s === 'releve') return ''; if (g === 'Sa fiche') { const c = cible(x, s); return c ? '→ ' + nomCible(c) : ''; }
+        if (g === 'L’enquête') return D.doc.investigation || D.demo ? '→ 🕵️ ' + (D.doc.investigation?.title || D.enq) : ''; if (k !== 'dossier') return ''; return (s.fiche || 'neuve') === 'nom' ? '→ ' + T('Noms cités') : D.arbre ? '→ 📁 ' + X.dosDe(x, s).map(X.chemin).join(', ') : '';
     };
     /** l'autre nom d'un mariage, tel qu'il est écrit */
     const conjoint = (x, c) => { const moi = nomCible(c) || lead(), Q = x.F.filter(F => F.k === 'qui').map(F => F.v).filter(q => !memeNom(q, moi)); if (Q[0]) return Q[0]; const m = /\bavec\s+(\p{Lu}[\p{L}’'-]+(?:\s+(?:de|du|des|la|le|d’)?\s*\p{Lu}[\p{L}’'-]+)*)/u.exec(x.F.map(F => F.v).join(' ')); return m && !memeNom(m[1], moi) ? m[1] : ''; };
@@ -194,6 +205,18 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
         if (k === 'livre') { it.title = court(titre(x, s), 280); return it; }
         return it;
     }
+    /** la fiche où l'info vient d'aller (créée avec elle, ou choisie) : les suivantes sur la même personne iront dessus */
+    function adopter(x, s, it, id) {
+        const p = it?.person, f = X.grp(dest(x, s)) === 'Sa fiche', q = sujet(x); if (id && p && it.dest !== 'cite') { s.person = {id, name: [p.first, p.last].filter(Boolean).join(' ')}; if (q.lead && f) lierLead(s.person); }
+        if (s.person?.id && q.nom && f) D.quis.set(fold(q.nom), s.person); if (x.s === 'gens' && s.person?.id) D.quis.set(fold(titre(x, s)), s.person);
+    }
+    /** des fiches créées avec ce qui vient d'être repris sont parties avec : on ne les propose plus */
+    X.partis = ids => {
+        if (!ids?.length || !D.st) return; const G = new Set(ids.map(Number)), d = D.doc; for (const [k, v] of D.quis || []) if (G.has(Number(v.id))) D.quis.delete(k);
+        for (const [k, s] of Object.entries(D.st)) for (const c of ['person', 'avecP']) if (s[c]?.id && G.has(Number(s[c].id))) { D.st[k] = {...D.st[k]}; delete D.st[k][c]; }
+        if (d && G.has(Number(d.person_id))) { const [first, last] = couper(d.person?.name || ''); D.leadNeuf = first || last ? {neuf: true, first, last, outside: false} : null; d.person_id = 0; d.person = null; if (D.step === 1) X.safiche(); }
+        ids.forEach(oublierFiche); D.gens.clear();
+    };
     /** envoyer au serveur ; rend ce qui a été pris. Tout échec laisse la carte comme elle était. */
     async function envoyer(list) {
         const id = D.doc.id, doc = D.doc, prev = list.map(({x}) => [x.key, D.st[x.key] ? {...D.st[x.key]} : null]), made = list.find(z => z.it._made)?.it._made || 0; list.forEach(z => { delete z.it._made; });
@@ -202,25 +225,24 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
         try { r = await post({op: 'take', id, items: list.map(({x, it}) => ({...X.ligne(x), it}))}); } catch (e) { back(); if (made) { doc.folder_id = 0; X.save({folder_id: 0}); await jeterDos(made).catch(() => {}); } throw e; }
         const by = new Map(list.map(z => [z.x.key, z])); if (r.source_id) doc.source_id = r.source_id; if (D.doc !== doc) return {prev, made, taken: r.taken, refused: r.refused || []}; // tu as ouvert autre chose entre-temps : tout est gardé dans son suivi
         for (const t of r.taken) {
-            const {x, s, it} = by.get(t.key), p = it.person, nom = p ? [p.first, p.last].filter(Boolean).join(' ') : ''; if (t.person_id && p && it.dest !== 'cite') { s.person = {id: t.person_id, name: nom}; if (sujet(x).lead && X.grp(dest(x, s)) === 'Sa fiche') lierLead(s.person); }
-            if (s.person?.id && sujet(x).nom && X.grp(dest(x, s)) === 'Sa fiche') D.quis.set(fold(sujet(x).nom), s.person); if (x.s === 'gens' && s.person?.id) D.quis.set(fold(titre(x, s)), s.person); if (t.person_id) oublierFiche(t.person_id); if (p) D.gens.clear();
+            const {x, s, it} = by.get(t.key); adopter(x, s, it, t.person_id); if (t.person_id) oublierFiche(t.person_id); if (it.person) D.gens.clear();
             D.st[t.key] = {...s, s: 'pris', maj: undefined, label: t.label, open: t.open, pid: t.person_id, it, quand: t.was?.taken_at ? Date.parse(t.was.taken_at.replace(' ', 'T')) : Date.now(), deja: t.already};
         }
-        back(new Set((r.refused || []).map(z => z.key))); if (list.some(z => z.s.person)) X.save({pos: X.posNow()}); return {prev, made, taken: r.taken, refused: r.refused || []};
+        back(new Set((r.refused || []).map(z => z.key))); X.partis(r.gone); if (list.some(z => z.s.person)) X.save({pos: X.posNow()}); return {prev, made, taken: r.taken, refused: r.refused || []};
     }
     /** revenir à l'état d'avant, exactement (ce qui était rangé est repris, ou rangé de nouveau) ; vaut aussi quand tu as ouvert un autre écran entre-temps */
     const defaire = (prev, made = 0) => {
         const doc = D.doc, demo = D.demo, Z = prev.map(([k, old]) => { const x = D.by.get(k); if (!x) return null; const now = D.st[k]; if (old) D.st[k] = old; else delete D.st[k]; const l = X.ligne(x); if (now) D.st[k] = now; else delete D.st[k]; return {k, old, l}; }).filter(Boolean);
         return async () => {
-            const ici = D.doc === doc || !demo && !D.demo && D.doc?.id === doc.id, remis = new Map();
+            const ici = D.doc === doc || !demo && !D.demo && D.doc?.id === doc.id, remis = new Map(); let gone = [];
             if (!demo) {
                 await X.flush(); const un = Z.filter(z => z.old?.s !== 'pris'), re = Z.filter(z => z.old?.s === 'pris' && z.old.it);
-                if (un.length) { await post({op: 'untake', id: doc.id, keys: un.map(z => z.k)}); await post({op: 'mark', id: doc.id, items: un.map(z => ({...z.l, state: z.old?.s || '', dest: z.old?.dest || '', follow: z.old?.et || ''}))}); }
-                if (re.length) { const r = await post({op: 'take', id: doc.id, items: re.map(z => ({...z.l, it: {...z.old.it}}))}); r.taken.forEach(t => remis.set(t.key, {label: t.label, open: t.open, pid: t.person_id})); (r.refused || []).forEach(t => remis.set(t.key, {s: '', label: '', open: null, it: null})); if (r.refused?.length) toast(r.refused[0].error, 'error'); }
+                if (un.length) { gone = (await post({op: 'untake', id: doc.id, keys: un.map(z => z.k)})).gone || []; await post({op: 'mark', id: doc.id, items: un.map(z => ({...z.l, state: z.old?.s || '', dest: z.old?.dest || '', follow: z.old?.et || ''}))}); }
+                if (re.length) { const r = await post({op: 'take', id: doc.id, items: re.map(z => ({...z.l, it: {...z.old.it}}))}); gone.push(...(r.gone || [])); r.taken.forEach(t => remis.set(t.key, {label: t.label, open: t.open, pid: t.person_id})); (r.refused || []).forEach(t => remis.set(t.key, {s: '', label: '', open: null, it: null})); if (r.refused?.length) toast(r.refused[0].error, 'error'); }
                 if (made) { await post({op: 'save', id: doc.id, folder_id: 0}); if (ici) D.doc.folder_id = 0; await jeterDos(made).catch(() => {}); }
             }
-            if (!ici) return; for (const {k, old} of Z) { if (old) D.st[k] = {...old, ...(remis.get(k) || {})}; else delete D.st[k]; }
-            D.fiches.clear(); D.checks.clear(); D.gens.clear(); if (!D.home) { X.relier(); X.liste(D.q); } return redess();
+            if (!ici) return; for (const {k, old} of Z) { if (!old) { delete D.st[k]; continue; } const m = remis.get(k), s = D.st[k] = {...old, ...(m || {})}, x = D.by.get(k); if (m?.pid && x) adopter(x, s, s.it, m.pid); }
+            X.partis(gone); D.fiches.clear(); D.checks.clear(); D.gens.clear(); if (!D.home) { X.relier(); X.liste(D.q); } return redess();
         };
     };
     const photo = xs => xs.map(x => [x.key, D.st[x.key] ? {...D.st[x.key]} : null]);
@@ -268,6 +290,7 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
         dosdoc: seul(async () => { if (D.demo) return toast(T('Dans l’exemple, le dossier reste celui-ci.')); const r = await DP()?.choose({title: T('Dossier pour les gens cités'), value: Number(D.doc.folder_id) ? [Number(D.doc.folder_id)] : [], multiple: false}); if (!r) return; await X.chargerDos(true); D.doc.folder_id = Number(r[0]) || 0; X.save({folder_id: D.doc.folder_id}); X.d1(); }),
         lotdos: seul(async b => { if (D.demo) { await X.chargerDos(); return UI().menuAt(b, D.arbre.map(f => ({icon: '📁', label: X.chemin(f.id), run: () => { D.lot = f.id; X.lignes(); }}))); } const r = await DP()?.choose({title: T('Dans quel dossier ?'), value: D.lot ? [D.lot] : Number(D.doc.folder_id) ? [Number(D.doc.folder_id)] : [], multiple: false}); if (!r) return; await X.chargerDos(true); D.lot = Number(r[0]) || undefined; X.lignes(); }),
         touscoches() { if (D.coches.size) D.coches.clear(); else D.list.slice(0, 500).forEach(x => D.coches.add(x.key)); X.lignes(); }, ranger: seul(() => rangerLot()),
+        celieu(b) { const x = cur(), i = $('carte').querySelector('[data-k="lieu"]'); if (!x || !i) return; i.value = b.dataset.lieu; poser(x, lireCarte(x), {}); rafraichir(); $('carte').querySelector('[data-k="lieu"]')?.focus({preventScroll: true}); },
         commune: seul(async () => { const x = cur(), s = lireCarte(x); D.st[x.key] = s; const p = await (window.LCNDA_PICKER || A().picker || A()).openPicker?.({kind: 'place', title: T('Quelle commune ?')}); if (!p?.id) return; D.comId = Number(p.id); D.comNom = D.com = s.com = String(p.title || p.name || p.label || ''); X.carte(); }),
         panenq: seul(() => panierEnquete()), panvide: seul(() => panierVide()), panouv() { ext.connexions?.openBasketView ? ext.connexions.openBasketView() : ext.connexions?.openBasket?.(); },
         vprend: seul(() => prendreVersion()), vnon() { D.nv = null; $('vr').innerHTML = ''; }, vf() { choisirVersion(); }, v3() { comparer({model: M().fromNodes(window.LCNDA_DOC_DEMO(3))}, {}); }, vback: seul(() => versionAvant()),
@@ -293,7 +316,7 @@ ${f === 'neuve' && viv ? `<label class="w dlu-ck"><input type="checkbox" data-k=
     /** après l'ouverture : les dossiers, les fiches déjà choisies pour les mêmes noms */
     X.accueilFiche = async () => { D.quis = new Map(); D.all.forEach(x => { const s = sx(x), q = sujet(x); if (s.s === 'pris' && s.person?.id) { if (q.nom) D.quis.set(fold(q.nom), s.person); if (x.s === 'gens') D.quis.set(fold(titre(x, s)), s.person); } }); const doc = D.doc; D.leadNeuf = null; await X.chargerDos(true); if (D.doc === doc && Number(doc.folder_id)) X.apres(() => { if (D.doc !== doc || D.home) return; if (D.step === 1) X.d1(); else if (D.step === 2) rafraichir(); }); };
 
-    const retirer = seul(async x => { if (!x) return; const av = photo([x]), s = sx(x); if (!D.demo) { await X.flush(); await post({op: 'untake', id: D.doc.id, keys: [x.key]}); if (s.pid) oublierFiche(s.pid); D.gens.clear(); } D.st[x.key] = {...s, s: '', quand: undefined, label: '', open: null, it: null, maj: undefined}; const msg = x.fant ? T('Retiré de l’app.') : T('Retiré de l’app. La proposition reste dans ta liste.'); if (x.fant) { X.relier(); if (D.sel === x.key) D.sel = null; X.liste(D.q); } X.draw(); if (!x.fant) return dire(msg, av); undoToast(msg, async () => { D.st[x.key] = av[0][1]; if (!D.demo) await post({op: 'take', id: D.doc.id, items: [{key: x.key, kind: x.s, title: x.titre, phrase: X.phraseDe(x), page: av[0][1].it?.page || '', file_page: x.fp || 0, degree: x.deg || '', it: av[0][1].it}]}); X.relier(); X.liste(D.q); await redess(); }); });
+    const retirer = seul(async x => { if (!x) return; const av = photo([x]), s = sx(x); let parti = null; if (!D.demo) { await X.flush(); parti = (await post({op: 'untake', id: D.doc.id, keys: [x.key]})).gone; if (s.pid) oublierFiche(s.pid); D.gens.clear(); } D.st[x.key] = {...s, s: '', quand: undefined, label: '', open: null, it: null, maj: undefined}; X.partis(parti); const msg = x.fant ? T('Retiré de l’app.') : T('Retiré de l’app. La proposition reste dans ta liste.'); if (x.fant) { X.relier(); if (D.sel === x.key) D.sel = null; X.liste(D.q); } X.draw(); if (!x.fant) return dire(msg, av); undoToast(msg, async () => { D.st[x.key] = av[0][1]; if (!D.demo) await post({op: 'take', id: D.doc.id, items: [{key: x.key, kind: x.s, title: x.titre, phrase: X.phraseDe(x), page: av[0][1].it?.page || '', file_page: x.fp || 0, degree: x.deg || '', it: av[0][1].it}]}); X.relier(); X.liste(D.q); await redess(); }); });
 
     /** ranger plusieurs personnes d'un coup dans un dossier ; un nom déjà porté par une fiche : on te demande laquelle */
     async function rangerLot() {
@@ -401,10 +424,10 @@ ${C.retirees.length ? `<h4>${esc(T('Ce qui n’y est plus'))}</h4>` + li(C.retir
             const t = e.target, d = t.dataset, x = cur();
             if (d.z === 'in') { const f = t.files[0]; t.value = ''; return X.recevoir(f, X.ctx || {}); } if (d.z === 'in2') { const f = t.files[0]; t.value = ''; return versionFichier(f); }
             if (d.z === 'q') { X.liste(t.value); D.sel = D.list[0]?.key || null; D.pass = null; D.place = 0; D.page = cur()?.u || D.page; return X.d2(); }
-            if (d.z === 'pg') { const v = parseInt(t.value.replace(/\D+/g, ''), 10); if (v) D.page = /garde/i.test(t.value) ? v : v + X.p1() - 1; X.page(); t.value = X.num(D.page); return; }
+            if (d.z === 'pg') { const v = parseInt(t.value.replace(/\D+/g, ''), 10); if (v) D.page = /garde/i.test(t.value) ? v : v + X.p1() - 1; X.page(); t.value = t.dataset.mis = X.num(D.page); return; }
             if (d.k && x && !RO()) { const s = lireCarte(x); if (d.k === 'avec' && t.value === 'autre') { picker({title: T('Avec qui ?')}).then(p => { if (p?.id) { s.avecP = {id: Number(p.id), name: p.title || p.name || p.label || ''}; s.avec = 'autre'; } else { s.avec = undefined; s.avecP = undefined; } poser(x, s, {}); if (cur() === x) X.carte(); }); return; } if (d.k === 'avec') s.avecP = undefined; if (d.k === 'com') { D.com = s.com; if (D.comNom !== s.com) D.comId = 0; } poser(x, s, {dest: s.dest || ''}); if (/^(dest|fiche|type|lieu|avec|acte)$/.test(d.k)) X.apres(() => { if (cur() === x) rafraichir(); }); return; }
             if (d.v !== undefined && x && !RO()) { const s = lireCarte(x); poser(x, s, {}); if (x.s === 'gens' && x.F[+d.v]?.k === 'qui') { const [f, l] = couper(titre(x, {...s, first: undefined, last: undefined})), a = $('carte').querySelector('[data-k="first"]'), b = $('carte').querySelector('[data-k="last"]'); if (a) a.value = f; if (b) b.value = l; } if (x.F[+d.v]?.k === 'date') X.deja2(x); return; }
-            if (d.dd !== undefined || t.name === 'dlu-ch') { if (x) poser(x, lireCarte(x), {}); return; }
+            if (d.dd !== undefined || t.name === 'dlu-ch') { if (!x) return; poser(x, lireCarte(x), {}); const m = $('carte').querySelector('.dlu-go small'); if (m) m.textContent = X.vers(x, sx(x), dest(x)); return; }
             if (d.rech !== undefined) { const y = D.all[+d.rech], av = photo([y]); poser(y, {...sx(y), et: t.value || undefined}, {follow: t.value}); return dire(T('« {a} » : {b}', {a: court(titre(y), 40), b: T(ETAT[t.value]).toLowerCase()}), av); }
             if (d.c !== undefined) { const k = D.all[+d.c].key; if (t.checked) D.coches.add(k); else D.coches.delete(k); return X.lignes(); }
             if (d.docF) return champDoc(d.docF, t); if (d.o) return reglage(d.o, t.type === 'checkbox' ? t.checked : t.value); if (d.sorte) { const s = new Set(X.O.sans); if (t.checked) s.delete(d.sorte); else s.add(d.sorte); return reglage('sans', [...s]); } if (t.name === 'dlu-couleur' || t.closest?.('.dlu-regl') && t.type === 'color') return reglage('couleur', t.value.slice(0, 7));
@@ -424,5 +447,5 @@ ${C.retirees.length ? `<h4>${esc(T('Ce qui n’y est plus'))}</h4>` + li(C.retir
     document.addEventListener('click', e => { const tr = X.root?.isConnected && $('tr'); if (tr && !tr.hidden && !e.target.closest?.('[data-z="tr"],[data-z="cher"]')) tr.hidden = true; });
     // ce que tu changes ailleurs dans l'app (une fiche, un dossier) : la prochaine carte relit
     window.addEventListener('lcnda:data-changed', e => { if (e.detail?.action === 'dlu_write' || !D.model) return; D.fiches?.clear?.(); D.checks?.clear?.(); });
-    Object.assign(X, {couper, sujet, cible, lieuDe, itDe, envoyer, defaire, choisirFiche, comparer, versionFichier, prendrePassage, lireIA, libre, vivant, conjoint});
+    Object.assign(X, {couper, sujet, cible, lieuDe, lieuxDe, itDe, envoyer, defaire, choisirFiche, comparer, versionFichier, prendrePassage, lireIA, libre, vivant, conjoint});
 })();

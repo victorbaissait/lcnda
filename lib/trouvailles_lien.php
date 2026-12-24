@@ -138,7 +138,7 @@ function trvl_sheet(PDO $pdo, array $c): array
 function trvl_deposit(PDO $pdo, array $c, array $in): array
 {
     $L = []; $list = static fn($k) => array_values(array_filter(is_array($in[$k] ?? null) ? $in[$k] : [], 'is_array')); $s = static fn($v): string => is_scalar($v) ? (string) $v : '';
-    foreach ($list('trouvailles') as $t) { if ($s($t['texte'] ?? '') . $s($t['citation'] ?? '') . $s($t['qui'] ?? '') === '') { continue; } $t['k'] = 'fait'; $t['type'] = strtolower($s($t['type'] ?? '')); if ($s($t['texte'] ?? '') === '') { $t['texte'] = $s($t['citation'] ?? '') ?: $s($t['qui'] ?? ''); } $L[] = ['row' => $t]; }
+    foreach ($list('trouvailles') as $t) { if ($s($t['texte'] ?? '') . $s($t['citation'] ?? '') . $s($t['qui'] ?? '') === '') { continue; } unset($t['mort'], $t['avis'], $t['par'], $t['autre'], $t['sujet']); /* ces marques-là se posent à l’écran, jamais par le lien */ $t['k'] = 'fait'; $t['type'] = strtolower($s($t['type'] ?? '')); if ($s($t['texte'] ?? '') === '') { $t['texte'] = $s($t['citation'] ?? '') ?: $s($t['qui'] ?? ''); } $L[] = ['row' => $t]; }
     foreach ($list('sans_resultat') as $t) { $L[] = ['row' => ['k' => 'rien', 'ou' => $s($t['ou'] ?? ''), 'texte' => $s($t['cherche'] ?? ''), 'date' => $s($t['periode'] ?? '')]]; }
     foreach ($list('pistes') as $t) { if ($s($t['texte'] ?? '') === '') { continue; } $L[] = ['row' => ['k' => 'piste', 'texte' => $s($t['texte']), 'ou' => $s($t['ou'] ?? '')]]; }
     if (!$L) { return ['ok' => false, 'texte' => 'Rien à déposer : la liste « trouvailles » est vide.']; }

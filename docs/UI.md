@@ -1779,3 +1779,36 @@ Dans l’onglet Personnes, des dossiers et des sous-dossiers sans limite pour ra
 - Réglages : `genealogie-person-folders` (part avec la base et l’export) ; `genealogie-person-folders-open` (dossiers dépliés : propre à cet ordinateur).
 - `UI.listBar` : `options` d’un filtre peut être une fonction (relue à chaque ouverture), pour une liste qui arrive après coup.
 - Téléphone : `bringWorkspace()` (app.js) descend jusqu’à la page qu’un choix dans la colonne vient d’ouvrir.
+
+## 📚 Ranger ce qu’on a trouvé (app-ranger-trouve.js, ranger-trouve.css) : 📄 Un document, 📚 Tout un registre, 🧩 Des trouvailles
+
+Listes › Recherche et organisation. Maquette validée : docs/design/ranger-ce-que-l-ia-a-trouve.html. Trois règles pour les trois parties : **rien n’est inventé**
+(chaque valeur proposée est un morceau de ce qui a été donné, avec sa page et sa phrase), **rien n’est écrit sans un clic**, **tout se reprend** (↶).
+
+- `LCNDA_EXT.rangerTrouve.open(partie, opts)` ouvre `'document' | 'registre' | 'trouvailles'` ; la page porte `[data-rgx-part]`, les onglets `[data-rgx-go]`.
+  Une partie se présente par `LCNDA_EXT.rangerParts.<partie> = {render(box, opts, {token, stale})}` et n’est chargée qu’à sa première ouverture
+  (`LCNDA_LAZY`, groupes `documentLu`, `registreEntier`, `trouvailles`).
+- **Ranger une info vérifiée** (lib/ranger_dest.php, partagé par 📄 et 🧩) : `rgd_apply($pdo, $it, $src)` rend un **reçu** ; `rgd_undo($pdo, $reçu)` retire
+  exactement ce que dit ce reçu, rien d’autre. À appeler dans une transaction d’écriture. Une info déjà là, de la même source, rend `already` et n’écrit rien.
+- 📄 Un document : heritage-document-lu*.js (écran), app-document-lu-core.js (moteur, sans écran), app-document-lu-portes.js (entrées depuis la visionneuse, une
+  fiche, une enquête, la source d’un fait), lib/document_lu.php (`dlu_*`). La lecture se fait dans la page, sans Internet et sans IA.
+- 📚 Tout un registre : heritage-registre-entier*.js, app-registre-entier-core.js, lib/registre_entier.php (`rgt_*`). Le recueil et son dépouillement sont ceux
+  de l’app ; `rgt_lignes` garde ce que dit le tableau (jamais retouché) à côté de ce que tu as corrigé ; `rgt_avant` permet d’annuler une mise à jour.
+- 🧩 Des trouvailles : heritage-trouvailles*.js, app-trouvailles-core.js, lib/trouvailles.php (`trv_*`). « 🔗 Sans rien copier » : electron/lien-ia.js (norme
+  ouverte MCP) dépose des lignes à vérifier, et ne lit qu’une fiche ouverte exprès ; éteint au départ (lib/trouvailles_lien.php, lib/trouvailles_porte.php).
+- Consultation et invités : aucune écriture ; les trouvailles ne sont pas rendues du tout. Une fiche confidentielle ou peut-être vivante ne part jamais vers une IA.
+
+## 📚 Regarde là, et le guide des archives (heritage-regarde-la*.js, app-inventaires-core.js, app-cotes-core.js, lib/regarde_la.php, regarde-la.css)
+
+- Pour chaque acte qui manque : `LCNDA_EXT.regardeLa.slot(manque)` pose une place, remplie seulement quand elle devient visible. L’app dit **où chercher**, jamais que
+  l’acte y est, et pourquoi elle propose cet endroit (sa commune, le chef-lieu du canton, les années couvertes…).
+- La liste officielle des inventaires (départements et communes, Licence Ouverte 2.0) est dans l’app : assets/data/ri-*.json.gz, licences dans ri-LICENCES.txt.
+- `LCNDA_EXT.regardeLa.lire(cote, {dep})` explique une cote morceau par morceau ; `.tuto()` ouvre le guide. Chaque sens vient d’une source lue (`SOURCES`,
+  app-cotes-core.js) : pas de phrase ajoutée sans source.
+- Ce que l’on garde (à voir, vu et rien, trouvé) est dans la table `regarde_la` ; « 🚫 Vu, rien » peut aussi s’écrire dans une enquête.
+
+## 🏷 Un préfixe de style par module
+
+Toutes les feuilles de style sont chargées ensemble : deux modules qui se servent du même nom de classe s’abîment l’un l’autre (l’échiquier s’est retrouvé sur une
+seule colonne à cause d’un autre jeu). Un nouveau module prend un préfixe que personne n’a (`grep -rhoE "\.monpref-" assets/css | head`), et ne redéfinit jamais la
+classe d’un autre sans le dire dans un commentaire.

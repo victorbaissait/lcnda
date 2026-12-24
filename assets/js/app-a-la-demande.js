@@ -42,7 +42,7 @@
             'app-puzzle.js?v=12', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=7',
             'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=9', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
             'app-jeu-quatre-moteur.js?v=1', 'app-jeu-morpion.js?v=4', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=7', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=10',
-            'app-jeu-plateau.js?v=8', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=4', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
+            'app-jeu-plateau.js?v=8', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=5', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=4',
             'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=4', 'app-jeu-yams-moteur.js?v=1', 'app-jeu-yams.js?v=4',
             'app-jeu-plateau2.js?v=1', 'app-jeu-backgammon-moteur.js?v=1', 'app-jeu-backgammon.js?v=2', 'app-jeu-jacquet-moteur.js?v=1', 'app-jeu-awale-moteur.js?v=1', 'app-jeu-awale.js?v=1',
             'app-jeu-moulin-moteur.js?v=1', 'app-jeu-moulin.js?v=1', 'app-jeu-halma-moteur.js?v=1', 'app-jeu-halma.js?v=1', 'app-jeu-421-moteur.js?v=1', 'app-jeu-421.js?v=1', 'app-jeu-dixmille-moteur.js?v=1', 'app-jeu-dixmille.js?v=1',
@@ -94,21 +94,21 @@
         // 📁 Dossiers de personnes : la page d'un dossier, le choix d'un dossier, l'ajout de gens cités (heritage-dossiers-personnes.js : page())
         dossiersPersonnes: ['heritage-dossiers-personnes-page.js?v=1'],
         // 📚 Ranger ce qu'on a trouvé : ses trois parties, chacune à sa première ouverture (app-ranger-trouve.js : ensure())
-        documentLu: ['app-document-lu-core.js?v=1', 'heritage-document-lu.js?v=2', 'heritage-document-lu-b.js?v=2', 'heritage-document-lu-c.js?v=2'],
+        documentLu: ['app-document-lu-core.js?v=1', 'heritage-document-lu.js?v=3', 'heritage-document-lu-b.js?v=3', 'heritage-document-lu-c.js?v=3'],
         documentLuExemple: ['app-document-lu-exemple.js?v=1'],
-        registreEntier: ['app-registre-entier-core.js?v=2', 'heritage-registre-entier.js?v=2', 'heritage-registre-entier-b.js?v=2'],
+        registreEntier: ['app-registre-entier-core.js?v=2', 'heritage-registre-entier.js?v=3', 'heritage-registre-entier-b.js?v=3'],
         registreEntierExemple: ['app-registre-entier-exemple.js?v=1'],
         // 📚 les noms d'un registre dans la page d'un recueil et d'un dépouillement (heritage-recueils.js, heritage-depouillements.js)
-        registreAilleurs: ['heritage-registre-ailleurs.js?v=1'],
-        trouvailles: ['app-trouvailles-core.js?v=2', 'heritage-trouvailles.js?v=2', 'heritage-trouvailles-b.js?v=1', 'heritage-trouvailles-c.js?v=1'],
+        registreAilleurs: ['heritage-registre-ailleurs.js?v=2'],
+        trouvailles: ['app-trouvailles-core.js?v=3', 'heritage-trouvailles.js?v=3', 'heritage-trouvailles-b.js?v=2', 'heritage-trouvailles-c.js?v=2'],
         // 📚 Regarde là : les calculs sur les inventaires, la lecture d'une cote et la fenêtre de recherche (heritage-regarde-la.js : ensure())
-        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=2', 'heritage-regarde-la-b.js?v=2'],
+        regardeLa: ['app-inventaires-core.js?v=1', 'app-cotes-core.js?v=1', 'heritage-regarde-la-ui.js?v=3', 'heritage-regarde-la-b.js?v=2'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
         musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=4'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())
         inattendues2b: ['app-inattendues-2b-core.js?v=3', 'heritage-inattendues-2b-terrain.js?v=3', 'heritage-inattendues-2b-fete.js?v=2', 'heritage-inattendues-2b-plus.js?v=1'],
         // 💡 Idées inattendues 3 : urgence mémoire, ma vie, livre audio, guide matricule, mes chiffres, défi, médailles, concours, sauvegarde réseau (app-inattendues3.js : ensure())
-        inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=4'],
+        inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=5'],
         // 💡 Idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets, réveil, écran de veille (app-inattendues-2a.js : ensure())
         inattendues2a: ['app-inattendues-2a-core.js?v=2', 'heritage-inattendues-2a.js?v=2', 'heritage-inattendues-2a-b.js?v=3'],
         // 🎨 « Refaire le dessin » d'un diagramme, morceau par morceau : l'onglet de l'éditeur (heritage-diagrams.js : paint) ; son moteur, app-refaire-core.js, reste dans index.php (il dessine)

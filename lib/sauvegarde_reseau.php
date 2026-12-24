@@ -628,7 +628,7 @@ function sr_restore_step(array $d): array
 /** 💾 l'ordinateur qui a reçu : une copie (ses blocs, toujours chiffrés) vers un dossier, par exemple une clé USB */
 function sr_export_step(array $d): array
 {
-    @set_time_limit(180);
+    @set_time_limit(180); require_once __DIR__ . '/sauvegarde_auto.php';
     $job = i3_json_read(sr_export_path());
     if (!empty($d['start'])) {
         $src = sr_src(['source' => 'local', 'device' => (string) ($d['device'] ?? '')]); $name = (string) ($d['name'] ?? '');
@@ -646,12 +646,13 @@ function sr_export_step(array $d): array
     $ids = array_values(array_unique(sr_ids_read($job['root'] . '/copies/' . $job['name'] . '.ids'))); $t0 = microtime(true);
     for (; $job['i'] < count($ids) && microtime(true) - $t0 < SR_STEP; $job['i']++) {
         $a = sr_blob_path($job['root'], $ids[$job['i']]); $b = sr_blob_path($job['dest'], $ids[$job['i']]);
-        if (!is_file($a)) { continue; }
+        if (!is_file($a)) { $job['missing'] = (int) ($job['missing'] ?? 0) + 1; continue; } // la copie reçue n'est pas entière : dit à la fin, jamais en silence
         if (is_file($b) && filesize($b) === filesize($a)) { continue; }
         if (!is_dir(dirname($b))) { @mkdir(dirname($b), 0775, true); }
-        if (!@copy($a, $b . '.tmp') || !@rename($b . '.tmp', $b)) { @unlink($b . '.tmp'); throw new LcndaBadInput(i18n_t('Plus de place dans ce dossier, ou il a été retiré.')); }
+        $wrote = @copy($a, $b . '.tmp'); if ($wrote) { sa_sync($b . '.tmp'); } // vraiment sur la clé avant d'avancer
+        if (!$wrote || !@rename($b . '.tmp', $b)) { @unlink($b . '.tmp'); throw new LcndaBadInput(i18n_t('Plus de place dans ce dossier, ou il a été retiré.')); }
     }
     $done = $job['i'] >= count($ids);
     if ($done) { @unlink(sr_export_path()); } else { i3_json_write(sr_export_path(), $job); }
-    return ['done' => $done, 'i' => $job['i'], 'n' => count($ids), 'dest' => $job['dest']];
+    return ['done' => $done, 'i' => $job['i'], 'n' => count($ids), 'dest' => $job['dest'], 'missing' => (int) ($job['missing'] ?? 0)];
 }

@@ -28,7 +28,7 @@
 .jpe-news { border-left: 4px solid #000; padding-left: 8px; }
 
 /* ── ♟ échiquier ── */
-.jpe-board, .jpd-board { display: grid; width: max-content; margin: 0 auto; border: 3px solid #000; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jpe-board, .jpd-board { display: grid; width: max-content; margin: 0 auto; border: 3px solid #000; box-shadow: 6px 6px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
 .jpe-board { grid-template-columns: repeat(8, var(--cell)); grid-template-rows: repeat(8, var(--cell)); }
 .jpe-sq, .jpd-sq { position: relative; width: var(--cell); height: var(--cell); padding: 0; border: 0; margin: 0; display: grid; place-items: center; font: inherit; cursor: pointer; }
 .jpe-sq.is-light { background: #efe6d2; }
@@ -181,6 +181,7 @@ html.a11y-calm .jpm-h.is-sel { transform: none; }
     .jpy-sheet tbody th { white-space: normal; }
     .jpm-h svg { width: 32px; height: 64px; }
     .jpe-moves { columns: 1; }
+    .jpe-board, .jpd-board { box-shadow: 4px 4px 0 #1d4ed8; }
 }
 
 /* ── mode sombre (écrit à la main) : le plateau et les dominos gardent leurs couleurs de bois et d'ivoire ── */

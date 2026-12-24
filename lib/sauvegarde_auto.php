@@ -172,6 +172,9 @@ function sa_verify(string $file): array
     }
 }
 
+/** Un fichier écrit pour de vrai sur le disque (ou la clé), pas seulement gardé en mémoire par l'ordinateur ; faux si ce disque ne sait pas le dire (réseau). */
+function sa_sync(string $file): bool { $h = @fopen($file, 'r+b'); if (!$h) { return false; } $ok = @fsync($h); fclose($h); return $ok; }
+
 /** Médias recopiés à côté des copies (une fois : seulement les nouveaux ou les changés). Rend [combien, ceux qui n'ont pas pu l'être (disque plein, nom refusé par la clé…)]. */
 function sa_mirror_media(string $from, string $to): array
 {
@@ -218,7 +221,7 @@ function sa_register_copy(string $folder, int $keep): bool
     $part = $folder . '/.factures-cabinet-' . bin2hex(random_bytes(4)) . '.part';
     sa_vacuum_into($src, $part); $src = null;
     if ($mine && @hash_file('sha256', $folder . '/' . $mine[0]) === hash_file('sha256', $part)) { @unlink($part); return false; } // rien n'a changé
-    $name = 'factures-cabinet-' . $me . '-' . date('Ymd-His') . '.db';
+    sa_sync($part); $name = 'factures-cabinet-' . $me . '-' . date('Ymd-His') . '.db';
     if (!@rename($part, $folder . '/' . $name)) { @unlink($part); throw new RuntimeException('impossible de nommer la copie'); }
     foreach (array_slice($mine, max(1, $keep - 1)) as $old) { if ($old !== $name) { @unlink($folder . '/' . $old); } }
     return true;
@@ -284,6 +287,7 @@ function sa_copy_one(array $t, string $folder, string $kind, int $keep, bool $me
     $src = null;
     $check = sa_verify($part);
     if (!$check['ok']) { @unlink($part); throw new RuntimeException('la copie n’a pas passé le contrôle d’intégrité (' . $check['integrity'] . ')'); }
+    sa_sync($part); // sur le disque avant de retirer les plus vieilles : une coupure de courant ne laisse jamais « ni l'ancienne ni la nouvelle »
     if (!@rename($part, $folder . '/' . $name)) { @unlink($part); throw new RuntimeException('impossible de nommer la copie'); }
     $idx = sa_index_read($folder);
     $me = function_exists('sd_machine') ? sd_machine()['key'] : '';

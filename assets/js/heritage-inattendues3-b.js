@@ -342,7 +342,7 @@
             try {
                 let r = await post('lan_rx_export', start || {});
                 while (!r.done && alive()) { progress(box, r.i, r.n, i18n('{a} sur {b}', {a: nf(r.i), b: nf(r.n)})); r = await post('lan_rx_export', {}); }
-                if (r.done) { toast(i18n('✓ Copie écrite dans « {d} ». Sur le nouvel ordinateur : « Revenir à une copie » → « Depuis un dossier (clé USB) ».', {d: r.dest}), 'success'); draw(); }
+                if (r.done) { toast(i18n('✓ Copie écrite dans « {d} ». Sur le nouvel ordinateur : « Revenir à une copie » → « Depuis un dossier (clé USB) ».', {d: r.dest}), 'success'); await draw(); const b2 = rbox(); if (r.missing && b2) b2.innerHTML = notice('warn', i18n('Cette copie n’est pas entière. Morceaux absents de cet ordinateur : {n} sur {t}. Refais une copie depuis l’autre ordinateur, puis recommence ici.', {n: nf(r.missing), t: nf(r.n)})); }
             } catch (e) { toast(e.message, 'error'); }
         }
         body.addEventListener('submit', async e => {

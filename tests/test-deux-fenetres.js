@@ -89,7 +89,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             await t(`${tag} : un réglage changé dans Réglages est repris par toutes les autres, puis tout se calme (défilement de « Ordre et visibilité des blocs »)`, async () => {
                 const s0 = await Cs();
                 for (const i of [3, 5]) { await click(i); await reg.waitForTimeout(600); }
-                await reg.evaluate(() => document.getElementById('fsec-blocks').scrollIntoView());
+                await reg.waitForFunction(() => { const b = document.getElementById('fsec-blocks'); b?.scrollIntoView(); return !!b; }, null, { timeout: 30000 }); // (redessinée par une autre fenêtre : dès qu'elle est revenue)
                 for (let i = 0; i < 30; i++) { await reg.evaluate(() => { document.getElementById('workspace').scrollTop += 300; }); await reg.waitForTimeout(100); }
                 await repris(s0);
                 await reg.waitForTimeout(6000); // ce qui suit le dessin (aperçus, blocs) a fini

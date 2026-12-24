@@ -43,7 +43,8 @@
 .cx-out details { width: 100%; }
 .cx-out textarea, .cx-out input[type="url"] { width: 100%; }
 .cx-imp { width: 100%; }
-.cx-links { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.cx-links { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.cx-link.investigation-item-meta-pill { max-width: 100%; white-space: normal; } /* un long titre passe à la ligne : le × et « 📄 Voir la page » restent visibles */
 .cx-link a { margin-left: 3px; text-decoration: none; }
 .cx-drop { position: fixed; z-index: 900; pointer-events: none; border: 3px solid var(--blue); background: rgba(0, 102, 204, .08); display: flex; align-items: center; justify-content: center; }
 .cx-drop > div { background: var(--card-bg, #fff); border: 2px solid var(--blue); padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; max-width: 80%; }

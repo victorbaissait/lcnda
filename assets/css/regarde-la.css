@@ -44,7 +44,7 @@
 /* ── la cote, morceau par morceau ── */
 .rla-here:empty { display: none; }
 .rla-deco { border: var(--line); background: var(--white); }
-.rla-deco > div { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 11px; border-top: var(--line); font-size: .95em; }
+.rla-deco > div { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 12px; border-top: var(--line); font-size: .95em; }
 .rla-deco > div:first-child { border-top: 0; }
 .rla-deco > .is-alone { grid-template-columns: minmax(0, 1fr); background: var(--blue-soft); font-weight: 700; overflow-wrap: anywhere; }
 .rla-deco kbd, .rla-lett kbd { font: 800 15px/1.4 Inter, Arial, sans-serif; border: var(--line); border-radius: 0; box-shadow: none; background: var(--blue-soft); color: var(--ink); padding: 1px 7px; justify-self: start; overflow-wrap: anywhere; max-width: 150px; }
@@ -52,7 +52,7 @@
 .rla-deco .is-ok { color: var(--rla-ok); }
 .rla-deco .is-often { color: var(--rla-often); }
 .rla-deco .is-no { color: var(--rla-no); }
-.rla-mine { border: var(--line); background: var(--blue-soft); padding: 7px 11px; margin: 0 0 8px; }
+.rla-mine { border: var(--line); background: var(--blue-soft); padding: 7px 12px; margin: 0 0 8px; }
 .rla-sup { font-size: 11px; font-weight: 800; color: var(--rla-often); margin-left: 2px; }
 .rla-sup button { all: unset; cursor: pointer; padding: 2px 3px; color: var(--rla-often); font-weight: 800; text-decoration: underline; }
 .rla-sup button:focus-visible { outline: 2px solid var(--blue-bright); }
@@ -129,7 +129,7 @@
 .rla-apercu { position: sticky; top: 12px; }
 .rla-sub { display: grid; gap: 2px; margin: 4px 0 0 16px; }
 .rla-settings .ui-toggle { display: flex; margin: 7px 0; }
-.rla-ra { display: flex; gap: 10px; align-items: flex-start; border: var(--line); padding: 9px 11px; margin: 0 0 7px; cursor: pointer; font-weight: 700; }
+.rla-ra { display: flex; gap: 10px; align-items: flex-start; border: var(--line); padding: 9px 12px; margin: 0 0 7px; cursor: pointer; font-weight: 700; }
 .rla-ra:has(:checked) { background: var(--blue-soft); box-shadow: 3px 3px 0 var(--blue-bright); }
 .rla-ra input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--blue-bright); }
 .rla-ra small { display: block; font-weight: 400; color: var(--muted); }
@@ -158,15 +158,15 @@
 .rla-duo > .rla-f { margin: 0; }
 .rla-big li { margin: 0 0 8px; }
 .rla-lead { border: var(--line); background: var(--white); margin: 0 0 9px; }
-.rla-lead > div { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: space-between; align-items: center; padding: 7px 11px; border-bottom: var(--line); }
+.rla-lead > div { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: space-between; align-items: center; padding: 7px 12px; border-bottom: var(--line); }
 .rla-lead > div span { font-size: 13px; font-weight: 800; }
-.rla-lead > p { margin: 0; padding: 8px 11px; }
+.rla-lead > p { margin: 0; padding: 8px 12px; }
 .rla-lead.is-ok > div span { color: var(--rla-ok); }
 .rla-lead.is-often > div span { color: var(--rla-often); }
 .rla-lead.is-no > div span { color: var(--rla-no); }
 .rla-lead.is-no { background: var(--blue-soft); }
 .rla-tb { overflow-x: auto; border: var(--line); margin: 8px 0; }
-.rla-tb th, .rla-tb td { text-align: left; vertical-align: top; padding: 8px 11px; border-bottom: var(--line); border-bottom-width: 1.5px; font-size: 14.5px; }
+.rla-tb th, .rla-tb td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: var(--line); border-bottom-width: 1.5px; font-size: 14.5px; }
 .rla-tb tr:last-child td { border-bottom: 0; }
 .rla-tb thead th { background: var(--ink); color: var(--white); }
 .rla-ex { margin: 4px 0 12px; }
@@ -177,7 +177,7 @@
 .rla-phr { border: var(--line); background: var(--blue-soft); padding: 9px 12px; }
 .rla-phr p { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }
 .rla-lett { border: var(--line); margin: 10px 0; }
-.rla-lett > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 12px; padding: 8px 11px; border-top: var(--line); border-top-width: 1.5px; }
+.rla-lett > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 12px; padding: 8px 12px; border-top: var(--line); border-top-width: 1.5px; }
 .rla-lett > div:first-child { border-top: 0; }
 .rla-lett small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 .rla-lett .rla-in { display: inline; }
@@ -210,7 +210,7 @@
     .rla-crit .rla-w, .rla-crit label:nth-child(2) { grid-column: 1 / -1; }
     .rla-gloss, .rla-bigr > div { grid-template-columns: minmax(0, 1fr); }
     .rla-sec { padding: 12px; }
-    .rla-lieu { padding: 11px; }
+    .rla-lieu { padding: 12px; }
     .rla-bar label { flex: 1 1 100%; }
     .rla-lett > div { grid-template-columns: 62px minmax(0, 1fr); }
 }

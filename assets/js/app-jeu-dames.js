@@ -135,7 +135,7 @@
                 path = []; draw(); focusSq(i);
             }
             const focusSq = i => { const b = host.querySelector(`.jpd-board [data-i="${i}"]`); if (b) { host.querySelectorAll('.jpd-board [data-i]').forEach(x => { x.tabIndex = -1; }); b.tabIndex = 0; b.focus(); } };
-            const cellSize = N => Math.max(28, Math.min(64, Math.floor(Math.min(620, (host.clientWidth || 700) - (window.innerWidth < 900 ? 8 : 360)) / (N + 0.4))));
+            const cellSize = N => { const w = host.clientWidth || 700, small = window.innerWidth < 900; return Math.max(small ? 22 : 28, Math.min(64, Math.floor(Math.min(620, w - (small ? 48 : 360)) / (small ? N : N + 0.4)))); }; // au téléphone : le cadre blanc, le trait et l’ombre comptent (48 px), rien ne déborde
             function draw() {
                 const s = st(), N = s.N, stt = over() ? {moves: []} : D().status(s), legal = over() ? [] : stt.moves, fl = flipped(), turnHuman = !over() && human(s.turn) && !busy && !sh.paused;
                 const cand = path.length ? candidates(legal) : [], next = new Set(cand.map(m => m.path[path.length]).filter(x => x != null)), finals = new Set(cand.map(m => m.to)), pending = new Set(cand.length === 1 || path.length > 1 ? cand.flatMap(m => m.caps.slice(0, path.length - 1)) : []);

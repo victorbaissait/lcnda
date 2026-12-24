@@ -167,7 +167,7 @@
                     setTimeout(() => { if (my !== token || !host.isConnected) return; busy = false; if (sh.paused) { draw(); return; } const m = E().findMove(st(), u); if (m) doMove(m); else draw(); }, wait);
                 }, Pl.calm() ? 0 : 120);
             }
-            const cellSize = () => Math.max(34, Math.min(70, Math.floor(Math.min(600, (host.clientWidth || 700) - (window.innerWidth < 900 ? 8 : 360)) / 8.4)));
+            const cellSize = () => { const w = host.clientWidth || 700, small = window.innerWidth < 900; return Math.max(small ? 28 : 34, Math.min(70, Math.floor(Math.min(600, w - (small ? 48 : 360)) / (small ? 8 : 8.4)))); }; // au téléphone : le cadre blanc, le trait et l’ombre comptent (48 px), rien ne déborde
             function draw() {
                 const s = st(), status = E().status(s), legal = over() ? [] : status.moves || [], turnHuman = !over() && human(s.turn) && !busy && !sh.paused;
                 const targets = new Set(sel >= 0 ? legal.filter(m => m.from === sel).map(m => m.to) : []), fl = flipped(), last = g.moves.length ? E().findMove(E().replay(g.moves.slice(0, -1)).s, g.moves.at(-1)) : null;

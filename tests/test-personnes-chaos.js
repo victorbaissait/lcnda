@@ -358,7 +358,7 @@ echo json_encode($I);`);
                 await p.evaluate(() => document.getElementById('new-person').scrollIntoView({block: 'end'})); await sleep(200);
                 await p.evaluate(() => { for (let i = 0; i < 4; i++) window.LCNDA_APP.toast('⛔ Erreur ' + i + ' : un message assez long pour tenir sur deux lignes à l’écran', 'error'); }); await sleep(400);
                 let hit = ''; for (let k = 0; k < 20 && hit !== 'ok'; k++) { if (k) await sleep(250); // les messages se rangent au-dessus du bouton (un peu plus tard sur un ordinateur chargé)
-                    hit = await p.evaluate(() => { const r = document.getElementById('new-person').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#new-person') ? 'ok' : document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className; }); }
+                    hit = await p.evaluate(() => { const r = document.getElementById('new-person').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e?.closest('#new-person') ? 'ok' : `${e ? e.tagName + '.' + e.className : 'hors de l’écran'} (bouton ${r.top | 0}–${r.bottom | 0}, écran ${innerHeight}, messages ${[...document.querySelectorAll('.ui-toast')].map(x => { const b = x.getBoundingClientRect(); return (b.top | 0) + '–' + (b.bottom | 0); }).join(' ')})`; }); }
                 assert.equal(hit, 'ok', `${w} px ${theme} : le bouton est couvert`);
                 assert.equal(await p.evaluate(() => document.querySelectorAll('.ui-toast').length), 4, 'les messages restent visibles');
             }

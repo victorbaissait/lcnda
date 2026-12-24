@@ -126,14 +126,15 @@ $pdo->prepare('INSERT INTO family_children(family_id,child_id,position) VALUES(?
 $pdo->prepare("INSERT INTO investigations(person_id,title,question,status) VALUES(?,'La naissance de Nicolas','','open')")->execute([$n]);`;
 
 async function screen(w, dark) {
-    const B = await R.start({base: 'famille', w, h: 900, dark, seed: SEED}), p = B.page, N = B.sql("SELECT id FROM persons WHERE first_name='Nicolas'")[0][0], long = {timeout: 60000}, tag = `${w} ${dark ? 'sombre' : 'clair'} : `;
+    const B = await R.start({base: 'famille', w, h: 900, dark, seed: SEED}), p = B.page, N = B.sql("SELECT id FROM persons WHERE first_name='Nicolas'")[0][0], long = {timeout: 30000}, tag = `${w} ${dark ? 'sombre' : 'clair'} : `;
     const fit = async m => { const o = await p.evaluate(() => { const l = [[document.documentElement.scrollWidth, innerWidth, 'page']]; document.querySelectorAll('dialog[open]').forEach(d => l.push([d.scrollWidth, d.clientWidth, 'fenêtre'])); return l.filter(x => x[0] > x[1] + 1); }); assert.deepEqual(o, [], 'déborde : ' + m); const e = B.take().filter(x => !/adn_livres|connexion/.test(x)); assert.deepEqual(e, [], m); }; // (adn_livres : la BnF, sans Internet)
     const undo = () => p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().map(x => [...x.querySelectorAll('button')].find(b => /Annuler/.test(b.textContent))).find(Boolean).click());
     const rows = () => B.sql('SELECT act, state, neg_id>0, note FROM regarde_la ORDER BY id').map(r => r.join('|')), until = async (f, m) => { for (let i = 0; i < 100; i++) { if (f()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail(m); };
     const text = s => p.evaluate(x => (document.querySelector(x)?.innerText || '').replace(/\s+/g, ' '), s);
     try {
         await t(tag + 'Que manque-t-il ? — « Regarde là », puis « ou là » ; ajouter, vu rien (noté dans son enquête), ↶ Annuler', async () => {
-            await p.evaluate(id => window.LCNDA_EXT.researchGapsFor(id, 'Nicolas DURAND'), N); await p.waitForSelector('.rla-slot .rla-lieu [data-rla-b="add"]', long);
+            await p.evaluate(id => window.LCNDA_EXT.researchGapsFor(id, 'Nicolas DURAND'), N); await p.waitForSelector('.rla-slot', {...long, state: 'attached'}); await B.quiet(400);
+            await p.evaluate(() => document.querySelector('.rla-slot').scrollIntoView({block: 'center'})); await p.waitForSelector('.rla-slot .rla-lieu [data-rla-b="add"]', long); // (une place ne se remplit que quand on la voit)
             const first = p.locator('.rla-slot').first(); assert.deepEqual(await first.locator('.rla-mot').allInnerTexts(), ['Regarde là', 'ou là']); assert.match(await first.innerText(), /1 E 1\/1-9/);
             await first.locator('[data-rla-b="add"]').first().click(); await until(() => rows().length === 1, 'pas ajouté'); await first.locator('.rla-st').first().waitFor(long);
             await first.locator('.rla-st [data-rla-v="none"]').click(); await until(() => /\|none\|1\|/.test(rows()[0]), 'pas noté dans l’enquête ouverte : ' + rows());
@@ -142,7 +143,9 @@ async function screen(w, dark) {
             await first.locator('[data-rla-b="step"]').first().click(); assert.ok(await first.locator('.rla-lieu').count() > 2, 'le reste se déplie'); await fit('manques');
         });
         await t(tag + 'la fiche d’une personne décédée montre ses registres ; une personne vivante, rien', async () => {
-            await p.evaluate(id => window.LCNDA_APP.openPersonById(id), N); await B.quiet(700); await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); await p.waitForSelector('[data-rla-person] .rla-gap', long); await p.locator('[data-rla-person]').scrollIntoViewIfNeeded(); await p.waitForSelector('[data-rla-person] .rla-lieu', long);
+            await p.evaluate(id => window.LCNDA_APP.openPersonById(id), N); await B.quiet(700); await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); await p.waitForSelector('[data-rla-person] .rla-gap', {...long, state: 'attached'});
+            await p.evaluate(() => document.querySelector('[data-rla-person]')?.closest('.fsec.is-folded')?.querySelector('[data-fsec-fold]').click()); // (au téléphone, les sections sont repliées)
+            await p.waitForSelector('[data-rla-person] .rla-gap', long); await p.locator('[data-rla-person]').scrollIntoViewIfNeeded(); await p.waitForSelector('[data-rla-person] .rla-lieu', long);
             assert.match(await text('[data-rla-person]'), /Ses parents.*Regarde là/); await fit('fiche');
             await p.evaluate(id => window.LCNDA_APP.openPersonById(id), B.ids.marc); await B.quiet(700); await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); assert.equal(await p.locator('[data-rla-person]').count(), 0); B.take();
         });

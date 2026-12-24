@@ -7,6 +7,7 @@ declare(strict_types=1);
  *
  *   rgd_apply(PDO $pdo, array $it, array $src): array  → le reçu {done:[{table, id, …}], label, person_id, open, dest, source_id, already?}
  *   rgd_undo(PDO $pdo, array $receipt): void           → retire exactement ce que dit ce reçu
+ *   (corriger une info déjà rangée : rgd_undo(…, false), rgd_again, rgd_apply, puis rgd_free_made sur l’ancien reçu — voir dlu_take)
  *
  * On appelle les deux DANS une transaction d’écriture (rgd_begin l’ouvre si l’appelant ne l’a pas fait). Rien n’est inventé :
  * chaque info porte sa source (« titre, auteur, année, page ») et la phrase exacte en citation. Rien n’est écrit deux fois : la même
@@ -104,6 +105,14 @@ function rgd_is_made(PDO $pdo, string $kind, int $id): bool
     return $ok;
 }
 
+/** cette info se sert d’une chose créée par le rangement : c’est noté dans son reçu (le dernier reçu repris l’enlève) */
+function rgd_uses(PDO $pdo, string $kind, string $table, int $id, array &$R): void
+{
+    if (!rgd_is_made($pdo, $kind, $id)) { return; }
+    foreach ($R['done'] as $d) { if ($d['table'] === $table && $d['id'] === $id && !isset($d['was'])) { return; } }
+    $R['done'][] = ['table' => $table, 'id' => $id];
+}
+
 /* ─────────── la source ─────────── */
 
 function rgd_src(array $src): array
@@ -185,7 +194,7 @@ function rgd_person(PDO $pdo, mixed $id, mixed $p, array $s, int $sid, array $it
     if ($pid) {
         if (!person_exists($pdo, $pid)) { throw new LcndaBadInput(rgd_t('Cette fiche n’existe plus : choisis-en une autre.')); }
         assert_person_unlocked($pdo, $pid);
-        if (rgd_is_made($pdo, 'person', $pid)) { $R['done'][] = ['table' => 'persons', 'id' => $pid]; }
+        if (rgd_is_made($pdo, 'person', $pid)) { $R['done'][] = ['table' => 'persons', 'id' => $pid]; if (is_array($p) && !empty($it['again'])) { rgd_person_dates($pdo, $pid, $p, $s, $sid, $it, $R); } }
         return $pid;
     }
     if (!is_array($p)) { return 0; }
@@ -193,46 +202,90 @@ function rgd_person(PDO $pdo, mixed $id, mixed $p, array $s, int $sid, array $it
     if ($first === '' && $last === '') { return 0; }
     if ($sid && db_table_exists($pdo, 'rgd_made')) { // déjà créée depuis ce document : la même fiche, jamais deux
         $q = $pdo->prepare("SELECT p.id, p.first_name, p.last_name FROM persons p JOIN rgd_made m ON m.kind='person' AND m.id=p.id AND m.source=? ORDER BY p.id"); $q->execute([$sid]);
-        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) { if (rgd_fold((string) $r['first_name']) === rgd_fold($first) && rgd_fold((string) $r['last_name']) === rgd_fold($last)) { $R['done'][] = ['table' => 'persons', 'id' => (int) $r['id']]; return (int) $r['id']; } }
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) { if (rgd_fold((string) $r['first_name']) === rgd_fold($first) && rgd_fold((string) $r['last_name']) === rgd_fold($last)) { $R['done'][] = ['table' => 'persons', 'id' => (int) $r['id']]; rgd_person_dates($pdo, (int) $r['id'], $p, $s, $sid, $it, $R); return (int) $r['id']; } }
     }
-    $g = mb_strtolower(rgd_str($p['gender'] ?? '', 20)); $g = ['m' => 'male', 'h' => 'male', 'male' => 'male', 'f' => 'female', 'female' => 'female'][$g] ?? 'unknown';
-    $row = save_person($pdo, ['first_name' => $first, 'last_name' => $last, 'gender' => $g, 'living_status' => !empty($p['living']) ? 'living' : 'unknown', 'occupation' => rgd_str($p['occupation'] ?? '', 200), 'outside_genealogy' => !empty($p['outside']) ? 1 : 0]);
+    $row = save_person($pdo, rgd_person_fields($p));
     $pid = (int) $row['id']; rgd_made($pdo, 'person', $pid, $sid); $R['done'][] = ['table' => 'persons', 'id' => $pid]; $R['created'] = true;
+    rgd_person_dates($pdo, $pid, $p, $s, $sid, $it, $R);
+    return $pid;
+}
+
+/** {first, last, gender, living, occupation, outside} → les cases de la fiche */
+function rgd_person_fields(array $p): array
+{
+    $g = mb_strtolower(rgd_str($p['gender'] ?? '', 20));
+    return ['first_name' => rgd_str($p['first'] ?? '', 120), 'last_name' => rgd_str($p['last'] ?? '', 120), 'gender' => ['m' => 'male', 'h' => 'male', 'male' => 'male', 'f' => 'female', 'female' => 'female'][$g] ?? 'unknown',
+        'living_status' => !empty($p['living']) ? 'living' : 'unknown', 'occupation' => rgd_str($p['occupation'] ?? '', 200), 'outside_genealogy' => !empty($p['outside']) ? 1 : 0];
+}
+
+/** ce que le document dit d’une fiche qu’il a fait créer : sa naissance et son décès (seulement ce qu’elle n’a pas encore), et d’où elle vient */
+function rgd_person_dates(PDO $pdo, int $pid, array $p, array $s, int $sid, array $it, array &$R): void
+{
     foreach ([['BIRT', 'birth', 'birth_place'], ['DEAT', 'death', 'death_place']] as [$tag, $k, $kp]) {
         $d = rgd_str($p[$k] ?? '', 120); $l = rgd_str($p[$kp] ?? '', 200); if ($d === '' && $l === '') { continue; }
-        [$type] = rgd_type($pdo, ['tag' => $tag], $tag, $R);
-        rgd_event_new($pdo, ['event_scope' => 'person', 'person_id' => $pid, 'event_type_id' => $type], $d, ['place' => $l], '', '', $s, $sid, $it, $R);
+        [$type] = rgd_type($pdo, ['tag' => $tag], $tag, $R); $q = $pdo->prepare('SELECT 1 FROM events WHERE person_id=? AND event_type_id=? LIMIT 1'); $q->execute([$pid, $type]); $has = (bool) $q->fetchColumn(); $q->closeCursor();
+        if (!$has) { rgd_event_new($pdo, ['event_scope' => 'person', 'person_id' => $pid, 'event_type_id' => $type], $d, ['place' => $l], '', '', $s, $sid, $it, $R); }
     }
-    rgd_cite($pdo, 'person', $pid, $sid, $s, $it, $R);
-    return $pid;
+    $q = $pdo->prepare("SELECT 1 FROM source_links WHERE entity_type='person' AND entity_id=? AND source_record_id=? LIMIT 1"); $q->execute([$pid, $sid]); $has = (bool) $q->fetchColumn(); $q->closeCursor();
+    if (!$has) { rgd_cite($pdo, 'person', $pid, $sid, $s, $it, $R); }
+}
+
+/** 💾 une fiche créée depuis un document, rangée de nouveau après une correction : c’est la même fiche qu’on corrige, jamais une deuxième.
+ *  À appeler entre rgd_undo($pdo, $receipt, false) et rgd_apply ; ce que tu as changé toi-même sur la fiche n’est pas touché. */
+function rgd_again(PDO $pdo, array $receipt, array $was, array $it): array
+{
+    $pid = safe_int($receipt['person_id'] ?? 0); $a = $was['person'] ?? null; $b = $it['person'] ?? null;
+    if (!$pid || !is_array($a) || !is_array($b) || ($was['dest'] ?? '') !== 'personne' || ($it['dest'] ?? '') !== 'personne' || !rgd_is_made($pdo, 'person', $pid) || !person_exists($pdo, $pid)) { return $it; }
+    $q = $pdo->prepare('SELECT * FROM persons WHERE id=?'); $q->execute([$pid]); $cur = $q->fetch(PDO::FETCH_ASSOC); $q->closeCursor(); $new = rgd_person_fields($b); $set = [];
+    if ($new['first_name'] === '' && $new['last_name'] === '') { return $it; }
+    foreach (rgd_person_fields($a) as $k => $v) { if ((string) $v !== (string) $new[$k] && (string) $cur[$k] === (string) $v) { $set[$k] = $new[$k]; } }
+    if ($set) { save_person($pdo, ['id' => $pid] + $set); }
+    return ['person_id' => $pid, 'again' => 1] + $it;
 }
 
 /** « Montval (Jura) », « Montval, Jura » : le lieu déjà dans l’app s’il y est (même nom, même département), sinon un nouveau */
 function rgd_place(PDO $pdo, array $ev, array &$R): ?int
 {
+    $id = rgd_place_id($pdo, $ev); if ($id) { rgd_uses($pdo, 'place', 'places', $id, $R); }
+    return $id;
+}
+
+function rgd_place_id(PDO $pdo, array $ev): ?int
+{
     $id = safe_int($ev['place_id'] ?? 0);
     if ($id && record_exists($pdo, 'places', $id)) { return $id; }
     $txt = trim(rgd_str($ev['place'] ?? '', 200), " ,;.");
     if ($txt === '') { return null; }
-    $name = $txt; $dep = '';
+    $name = $txt; $dep = ''; $land = 'France';
     if (preg_match('/^(.+?)\s*\(([^()]{2,60})\)$/u', $txt, $m) || preg_match('/^([^,]+?)\s*,\s*([^,]{2,60})$/u', $txt, $m)) { $name = trim($m[1]); $dep = trim($m[2]); }
-    $q = $pdo->prepare('SELECT id, name, subdivision, county, state FROM places WHERE name=? COLLATE NOCASE OR subdivision=? COLLATE NOCASE ORDER BY (latitude IS NOT NULL) DESC, population DESC, id LIMIT 200');
+    $abroad = static fn(string $x): bool => $x !== '' && (preg_match(AD_FOREIGN, $x) === 1 || preg_match(AD_COLONIES, $x) === 1);
+    if (preg_match('/^(\d{2,3}|2[AB])$/i', $dep)) { $dep = (string) (gaps_departments()[strtoupper($dep)]['name'] ?? $dep); } // « Montval (39) »
+    elseif ($abroad($dep)) { $land = $dep; $dep = ''; } // « Liège (Belgique) » : un pays, pas un département
+    elseif ($dep === '' && $abroad($name)) { $land = $name; }
+    $q = $pdo->prepare('SELECT id, name, subdivision, county, state, country FROM places WHERE name=? COLLATE NOCASE OR subdivision=? COLLATE NOCASE ORDER BY (latitude IS NOT NULL) DESC, population DESC, id LIMIT 200');
     foreach (array_unique([$txt, $name]) as $n) {
         $q->execute([$n, $n]); $rows = $q->fetchAll(PDO::FETCH_ASSOC); if (!$rows) { continue; }
         if ($n === $txt && $dep === '') { return (int) $rows[0]['id']; }
         if ($n === $txt) { return (int) $rows[0]['id']; } // écrit tout pareil dans l’app
+        if ($land !== 'France') { foreach ($rows as $r) { if (rgd_fold((string) $r['country']) === rgd_fold($land)) { return (int) $r['id']; } } continue; }
         foreach ($rows as $r) { foreach (['county', 'state', 'subdivision'] as $k) { if ($dep !== '' && rgd_fold((string) $r[$k]) === rgd_fold($dep)) { return (int) $r['id']; } } }
         $bare = array_values(array_filter($rows, static fn($r) => trim($r['county'] . $r['state']) === '')); if (count($rows) === 1 && $bare) { return (int) $bare[0]['id']; }
     }
     $before = (int) $pdo->query('SELECT COALESCE(MAX(id),0) FROM places')->fetchColumn();
-    $pdo->prepare('INSERT INTO places(name, county, country) VALUES(?,?,?)')->execute([$name, $dep, 'France']);
+    $pdo->prepare('INSERT INTO places(name, county, country) VALUES(?,?,?)')->execute([$name, $dep, $land]);
     $id = (int) $pdo->lastInsertId();
-    if ($id > $before) { rgd_made($pdo, 'place', $id); $R['done'][] = ['table' => 'places', 'id' => $id]; }
+    if ($id > $before) { rgd_made($pdo, 'place', $id); }
     return $id;
 }
 
 /** la sorte d’événement : [n°, portée, étiquette GEDCOM, nom] */
 function rgd_type(PDO $pdo, array $ev, string $fallback, array &$R): array
+{
+    $t = rgd_type_of($pdo, $ev, $fallback); rgd_uses($pdo, 'type', 'event_types', $t[0], $R);
+    return $t;
+}
+
+function rgd_type_of(PDO $pdo, array $ev, string $fallback): array
 {
     $out = static fn(array $r): array => [(int) $r['id'], (string) $r['scope'], strtoupper((string) $r['gedcom_tag']), (string) $r['label']];
     $id = safe_int($ev['type_id'] ?? 0);
@@ -248,7 +301,7 @@ function rgd_type(PDO $pdo, array $ev, string $fallback, array &$R): array
     $q = $pdo->prepare("SELECT id, scope, gedcom_tag, label FROM event_types WHERE scope='person' AND gedcom_tag=? AND (label=? OR slug=?) ORDER BY is_custom, id LIMIT 1"); $q->execute([$tag, $label, strtolower($tag) . '-acte']); $r = $q->fetch(PDO::FETCH_ASSOC); $q->closeCursor();
     if ($r) { return $out($r); }
     $pdo->prepare("INSERT INTO event_types(scope,slug,label,gedcom_tag,icon,color,is_custom,is_active) VALUES('person',?,?,?,'diamond','#0066cc',1,1)")->execute([strtolower($tag) . '-acte', $label, $tag]);
-    $id = (int) $pdo->lastInsertId(); rgd_made($pdo, 'type', $id); $R['done'][] = ['table' => 'event_types', 'id' => $id];
+    $id = (int) $pdo->lastInsertId(); rgd_made($pdo, 'type', $id);
     return [$id, 'person', $tag, $label];
 }
 
@@ -612,7 +665,7 @@ function rgd_apply_in(PDO $pdo, array $it, array $src): array
         $q = $pdo->prepare('SELECT title FROM investigations WHERE id=?'); $q->execute([$inv]); $where = (string) $q->fetchColumn(); $q->closeCursor(); $R['open'] = ['kind' => 'investigation', 'id' => $inv];
     }
     if (!empty($R['already'])) { // rien de neuf : pas de trace (la source, la fiche déjà là restent comme elles sont)
-        $extra = array_filter(array_slice($R['done'], $made0), static fn($d) => !in_array($d['table'], ['sources', 'persons', 'atelier_projects'], true) || isset($d['was']));
+        $extra = array_filter(array_slice($R['done'], $made0), static fn($d) => !in_array($d['table'], ['sources', 'persons', 'places', 'event_types', 'atelier_projects'], true) || isset($d['was']));
         if ($extra) { unset($R['already']); }
     }
     if (!empty($R['already'])) { rgd_free_made($pdo, $R); $R['done'] = []; }
@@ -661,11 +714,12 @@ function rgd_alive(PDO $pdo, array $receipt): bool
     return false;
 }
 
-/** retirer exactement ce que dit le reçu ; ce qui a déjà été enlevé à la main est passé, ce qui sert encore ailleurs reste */
-function rgd_undo(PDO $pdo, array $receipt): void
+/** retirer exactement ce que dit le reçu ; ce qui a déjà été enlevé à la main est passé, ce qui sert encore ailleurs reste.
+ *  $free = false : pour ranger la même info de nouveau (une correction) ; la fiche, la source, le lieu créés restent, puis rgd_free_made enlève ce qui ne sert plus. */
+function rgd_undo(PDO $pdo, array $receipt, bool $free = true): void
 {
     $own = rgd_begin($pdo);
-    try { rgd_undo_in($pdo, $receipt); if ($own) { $pdo->commit(); } }
+    try { rgd_undo_in($pdo, $receipt); if ($free) { rgd_free_made($pdo, $receipt); } if ($own) { $pdo->commit(); } }
     catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
 }
 
@@ -714,11 +768,14 @@ function rgd_undo_in(PDO $pdo, array $receipt): void
         $id = safe_int($d['id'] ?? 0); $q = $pdo->prepare("SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag IN ('DEAT','BURI','CREM') LIMIT 1"); $q->execute([$id]); $dead = (bool) $q->fetchColumn(); $q->closeCursor();
         if (!$dead && person_exists($pdo, $id)) { undo_auto_deceased($pdo, ['person_id' => $id]); }
     }
-    rgd_free_made($pdo, $receipt, $of('media_links'));
+    foreach ($of('media_links') as $d) { // l’image reliée à la fiche ; le document reste relié à sa source tant que la source est là
+        $id = safe_int($d['id'] ?? 0); $q = $pdo->prepare('SELECT entity_type FROM media_links WHERE id=?'); $q->execute([$id]); $t = (string) $q->fetchColumn(); $q->closeCursor();
+        if ($t !== '' && $t !== 'source') { $pdo->prepare('DELETE FROM media_links WHERE id=?')->execute([$id]); }
+    }
 }
 
 /** les choses créées par le rangement, quand plus rien ne s’en sert : la fiche, la source, le lieu, la sorte d’événement, le projet */
-function rgd_free_made(PDO $pdo, array $receipt, array $links = []): void
+function rgd_free_made(PDO $pdo, array $receipt): void
 {
     $done = array_values(array_filter(is_array($receipt['done'] ?? null) ? $receipt['done'] : [], 'is_array')); $ids = static fn(string $t): array => array_values(array_unique(array_map(static fn($d) => safe_int($d['id'] ?? 0), array_filter($done, static fn($d) => ($d['table'] ?? '') === $t && !isset($d['was'])))));
     $drop = static function (string $kind, int $id) use ($pdo): void { $pdo->prepare('DELETE FROM rgd_made WHERE kind=? AND id=?')->execute([$kind, $id]); };
@@ -727,10 +784,6 @@ function rgd_free_made(PDO $pdo, array $receipt, array $links = []): void
         $q = $pdo->prepare('SELECT 1 FROM source_links WHERE source_record_id=? LIMIT 1'); $q->execute([$id]); $used = (bool) $q->fetchColumn(); $q->closeCursor();
         if ($used || !rgd_is_made($pdo, 'source', $id) || !record_exists($pdo, 'sources', $id) || (function_exists('dlu_source_used') && dlu_source_used($pdo, $id))) { continue; } // (📄 un document lu garde la sienne)
         $pdo->prepare("DELETE FROM media_links WHERE entity_type='source' AND entity_id=?")->execute([$id]); delete_source($pdo, ['id' => $id]); $drop('source', $id);
-    }
-    foreach ($links as $d) { // l’image reliée à la fiche ; le document reste relié à sa source tant que la source est là
-        $id = safe_int($d['id'] ?? 0); $q = $pdo->prepare('SELECT entity_type FROM media_links WHERE id=?'); $q->execute([$id]); $t = (string) $q->fetchColumn(); $q->closeCursor();
-        if ($t !== '' && $t !== 'source') { $pdo->prepare('DELETE FROM media_links WHERE id=?')->execute([$id]); }
     }
     foreach ($ids('places') as $id) { if (rgd_is_made($pdo, 'place', $id) && rgd_place_free($pdo, $id)) { $pdo->prepare('DELETE FROM places WHERE id=?')->execute([$id]); $drop('place', $id); } }
     foreach ($ids('event_types') as $id) { if (!rgd_is_made($pdo, 'type', $id)) { continue; } $q = $pdo->prepare('SELECT 1 FROM events WHERE event_type_id=? LIMIT 1'); $q->execute([$id]); $used = (bool) $q->fetchColumn(); $q->closeCursor(); if (!$used) { $pdo->prepare('DELETE FROM event_types WHERE id=? AND is_custom=1')->execute([$id]); $drop('type', $id); } }

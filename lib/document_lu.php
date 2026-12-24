@@ -111,6 +111,11 @@ function dlu_get(PDO $pdo, array $q): array
         $o = dlu_item_out($r); if ($guest) { $o['data'] = null; $o['it'] = null; $o['follow'] = ''; if (($o['open']['kind'] ?? '') !== 'person') { $o['open'] = null; } }
         $items[] = $o;
     }
+    $who = []; foreach ($items as $o) { foreach (['person', 'avecP'] as $k) { $i = safe_int($o['data'][$k]['id'] ?? 0); if ($i) { $who[$i] = 1; } } }
+    if ($who) { // une fiche choisie, puis supprimée ou fusionnée depuis : elle n'est plus proposée
+        $here = []; foreach (array_chunk(array_keys($who), 500) as $c) { $q2 = $pdo->prepare('SELECT id FROM persons WHERE id IN (' . implode(',', array_fill(0, count($c), '?')) . ')'); $q2->execute($c); foreach ($q2->fetchAll(PDO::FETCH_COLUMN) as $i) { $here[(int) $i] = 1; } }
+        foreach ($items as &$o) { foreach (['person', 'avecP'] as $k) { $i = safe_int($o['data'][$k]['id'] ?? 0); if ($i && !isset($here[$i])) { unset($o['data'][$k]); } } } unset($o);
+    }
     return ['doc' => dlu_doc_out($pdo, $d), 'items' => $items, 'ro' => $guest];
 }
 
@@ -297,25 +302,32 @@ function dlu_item_fields(array $x): array
 
 function dlu_key(mixed $v): string { $k = rgd_str($v, 600); if ($k === '') { throw new LcndaBadInput(rgd_t('Demande incomplète.')); } return $k; }
 
-function dlu_unfile(PDO $pdo, array $row): void
+/** reprendre une info rangée ; $gone : les fiches qu'elle avait créées et qui partent avec elle (la page les oublie aussi) */
+function dlu_unfile(PDO $pdo, array $row, array &$gone): void
 {
     $rc = json_decode((string) ($row['receipt_json'] ?? ''), true);
-    if (is_array($rc)) { rgd_undo($pdo, $rc); }
+    if (is_array($rc)) { rgd_undo($pdo, $rc); dlu_gone($pdo, $rc, $gone); }
+}
+
+function dlu_gone(PDO $pdo, array $rc, array &$gone): void
+{
+    foreach (is_array($rc['done'] ?? null) ? $rc['done'] : [] as $d) { $i = safe_int($d['id'] ?? 0); if (($d['table'] ?? '') === 'persons' && !isset($d['was']) && $i && !in_array($i, $gone, true) && !person_exists($pdo, $i)) { $gone[] = $i; } }
 }
 
 /** ranger une ou plusieurs infos ; déjà rangée : l'ancienne est d'abord reprise (💾 Enregistrer). Une seule : le refus est dit ; plusieurs : ce qui passe est rangé, le reste est expliqué. */
 function dlu_take(PDO $pdo, array $doc, array $items): array
 {
-    $id = (int) $doc['id']; $ok = []; $bad = []; $one = count($items) === 1; $n = 0;
+    $id = (int) $doc['id']; $ok = []; $bad = []; $gone = []; $one = count($items) === 1; $n = 0;
     foreach (array_slice($items, 0, DLU_MAX_BATCH) as $x) {
         if (!is_array($x)) { continue; } $key = dlu_key($x['key'] ?? ''); $it = is_array($x['it'] ?? null) ? $x['it'] : []; $f = dlu_item_fields($x); $sp = 'dlu' . (++$n);
         $pdo->exec("SAVEPOINT {$sp}");
         try {
-            $row = dlu_item_row($pdo, $id, $key); $was = $row && $row['state'] === 'pris' ? dlu_item_out($row) : null;
-            if ($was) { dlu_unfile($pdo, $row); }
-            unset($it['receipt']); $it['doc'] = $id; $it += ['page' => $f['page'] ?? '', 'file_page' => $f['file_page'] ?? 0, 'quote' => $f['phrase'] ?? '', 'degree' => $f['degree'] ?? ''];
+            $row = dlu_item_row($pdo, $id, $key); $was = $row && $row['state'] === 'pris' ? dlu_item_out($row) : null; $old = $was ? json_decode((string) $row['receipt_json'], true) : null; $old = is_array($old) ? $old : null;
+            unset($it['receipt'], $it['again']); $it['doc'] = $id; $it += ['page' => $f['page'] ?? '', 'file_page' => $f['file_page'] ?? 0, 'quote' => $f['phrase'] ?? '', 'degree' => $f['degree'] ?? ''];
             $itJson = dlu_json($it, 100000);
+            if ($old) { rgd_undo($pdo, $old, false); $it = rgd_again($pdo, $old, (array) ($was['it'] ?? []), $it); } // 💾 corrigée : l’ancienne est retirée, la fiche qu’elle avait créée reste la même
             $R = rgd_apply($pdo, $it, dlu_src($doc));
+            if ($old) { rgd_free_made($pdo, $old); dlu_gone($pdo, $old, $gone); } // ce que l’ancienne avait créé et qui ne sert plus
             if (!empty($R['source_id']) && (int) $R['source_id'] !== (int) $doc['source_id']) { $doc['source_id'] = (int) $R['source_id']; $pdo->prepare('UPDATE document_lu SET source_id=? WHERE id=?')->execute([$doc['source_id'], $id]); }
             $onFiche = in_array($R['dest'], ['info', 'evt', 'acte', 'nom', 'personne', 'lien', 'note', 'image', 'dossier'], true);
             dlu_item_set($pdo, $id, $key, $f + ['state' => 'pris', 'dest' => $R['dest'], 'person_id' => $onFiche && $R['person_id'] ? $R['person_id'] : null, 'receipt_json' => dlu_json($R, 400000), 'it_json' => $itJson, 'taken_at' => $was['taken_at'] ?? date('Y-m-d H:i:s'), 'orphan' => 0]);
@@ -328,7 +340,7 @@ function dlu_take(PDO $pdo, array $doc, array $items): array
             $bad[] = ['key' => $key, 'title' => rgd_short($f['title'] ?? $key, 80), 'error' => $e->getMessage()];
         }
     }
-    return ['taken' => $ok, 'refused' => $bad, 'source_id' => (int) $doc['source_id']];
+    return ['taken' => $ok, 'refused' => $bad, 'gone' => $gone, 'source_id' => (int) $doc['source_id']];
 }
 
 function dlu_write(PDO $pdo, array $d): array
@@ -362,26 +374,26 @@ function dlu_write(PDO $pdo, array $d): array
             return ['id' => $id, 'doc' => dlu_doc_out($pdo, dlu_row($pdo, $id))];
         }
         case 'mark': { // doute, laissé de côté, passé, tes corrections, le panier, la suite d'une recherche : rien n'est rangé
-            dlu_row($pdo, $id); $n = 0;
+            dlu_row($pdo, $id); $n = 0; $gone = [];
             foreach (array_slice(is_array($d['items'] ?? null) ? $d['items'] : [], 0, 5000) as $x) {
                 if (!is_array($x)) { continue; } $key = dlu_key($x['key'] ?? ''); $row = dlu_item_row($pdo, $id, $key); $f = dlu_item_fields($x);
-                if (array_key_exists('state', $x)) { $st = in_array($x['state'], DLU_STATES, true) ? (string) $x['state'] : ''; if ($st === 'pris') { throw new LcndaBadInput(rgd_t('Demande incomplète.')); } if ($row && $row['state'] === 'pris') { dlu_unfile($pdo, $row); $f += ['receipt_json' => '', 'person_id' => null, 'taken_at' => '']; } $f['state'] = $st; }
+                if (array_key_exists('state', $x)) { $st = in_array($x['state'], DLU_STATES, true) ? (string) $x['state'] : ''; if ($st === 'pris') { throw new LcndaBadInput(rgd_t('Demande incomplète.')); } if ($row && $row['state'] === 'pris') { dlu_unfile($pdo, $row, $gone); $f += ['receipt_json' => '', 'person_id' => null, 'taken_at' => '']; } $f['state'] = $st; }
                 if (array_key_exists('dest', $x)) { $f['dest'] = rgd_str($x['dest'], 20); }
                 if (array_key_exists('follow', $x)) { $f['follow'] = in_array($x['follow'], DLU_FOLLOW, true) ? (string) $x['follow'] : ''; $f['follow_at'] = $f['follow'] === '' ? '' : date('Y-m-d H:i:s'); }
                 dlu_item_set($pdo, $id, $key, $f); $n++;
             }
             $pdo->prepare('UPDATE document_lu SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
-            return ['id' => $id, 'marked' => $n];
+            return ['id' => $id, 'marked' => $n, 'gone' => $gone];
         }
         case 'take': { $doc = dlu_row($pdo, $id); $r = dlu_take($pdo, $doc, is_array($d['items'] ?? null) ? $d['items'] : []); $pdo->prepare('UPDATE document_lu SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]); return ['id' => $id] + $r; }
         case 'untake': { // ✕ Reprendre : ce que ces infos avaient écrit est retiré, exactement ; les propositions restent dans la liste
-            dlu_row($pdo, $id); $out = [];
+            dlu_row($pdo, $id); $out = []; $gone = [];
             foreach (array_slice(is_array($d['keys'] ?? null) ? $d['keys'] : [], 0, DLU_MAX_BATCH) as $k) {
                 $key = dlu_key($k); $row = dlu_item_row($pdo, $id, $key); if (!$row || $row['state'] !== 'pris') { continue; }
-                dlu_unfile($pdo, $row); $out[] = dlu_item_out($row); dlu_item_set($pdo, $id, $key, ['state' => '', 'receipt_json' => '', 'person_id' => null, 'taken_at' => '']);
+                dlu_unfile($pdo, $row, $gone); $out[] = dlu_item_out($row); dlu_item_set($pdo, $id, $key, ['state' => '', 'receipt_json' => '', 'person_id' => null, 'taken_at' => '']);
             }
             $pdo->prepare('UPDATE document_lu SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
-            return ['id' => $id, 'items' => $out];
+            return ['id' => $id, 'items' => $out, 'gone' => $gone];
         }
         case 'delete': // oublier un document : ce qui a été rangé reste dans l'app, le fichier reste dans Documents
             dlu_row($pdo, $id); $pdo->prepare('UPDATE document_lu SET deleted_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);

@@ -29,7 +29,7 @@ async function start({big = false, empty = false, viewport = {width: 1440, heigh
     let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
     const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
     const phpPath = findPhp([devBundledPhp()]) || 'php';
-    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1',
+    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', https_proxy: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', /* le serveur ne va jamais sur Internet (une fiche demande les cimetières, les images…) */
         LCNDA_METEO_DIR: fx, LCNDA_TEST_CX_DIR: netdir, PD_BIG: big ? '1' : '0', PD_EMPTY: empty ? '1' : '0'};
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';

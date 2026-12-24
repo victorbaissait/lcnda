@@ -226,6 +226,10 @@ const live = async () => {
                 const openApp = async () => { await p.evaluate(() => document.querySelectorAll('#toast-region > *').forEach(x => x.remove()));
                     await p.waitForFunction(() => !document.querySelector('[data-dg-preview] [data-geo-wait]'), null, {timeout: 30000}).catch(() => {});
                     await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cv-src]', {timeout: 30000}); };
+                // « Prendre ces trajets » : l'app lit la base, revient toute seule à l'onglet « Données », puis refait le dessin (on attend le NOUVEAU dessin, pas celui d'avant)
+                const take = async () => { await p.evaluate(() => { const s = document.querySelector('[data-dg-preview] svg'); if (s) s.dataset.avant = '1'; }); await p.click('.cv-app [data-cq-go]');
+                    await p.waitForSelector('[data-dg-tab="data"].is-active', {timeout: 30000}).catch(async () => { throw new Error('« Prendre ces trajets » : ' + await p.evaluate(() => document.querySelector('[data-cq-msg]')?.textContent)); });
+                    await p.waitForFunction(() => document.querySelector('[data-dg-preview] svg') && !document.querySelector('[data-dg-preview] svg[data-avant]'), null, {timeout: 30000}); };
                 const waitPreview = re => p.waitForFunction(src => new RegExp(src).test(document.querySelector('[data-dg-preview]')?.innerHTML || ''), re.source, {timeout: 30000});
                 await t(`la vignette « 🧭 Carte de voyage » dans Cartes (${label})`, async () => {
                     await p.evaluate(() => { window.LCNDA_EXT.diagramsInternals.chooseType(); });
@@ -259,16 +263,16 @@ const live = async () => {
                 await t(`« Depuis l’app » : une personne, puis deux personnes ; jamais une personne vivante (${label})`, async () => {
                     await openApp();
                     assert.deepEqual(await p.$$eval('[data-cv-src]', x => x.map(e => e.value)), ['one', 'two', 'tour', 'gps', 'hand']);
-                    await p.click('.cv-app [data-cq-go]'); // la personne de départ : Jean MAZAUD
+                    await take(); // la personne de départ : Jean MAZAUD
                     await waitPreview(/data-cv-routes="1"/).catch(async () => { throw new Error('une personne : ' + await p.evaluate(() => document.querySelector('[data-cq-msg]')?.textContent)); });
                     let h = await preview(); has(h, /Les voyages de Jean MAZAUD/); has(h, /Bordeaux/); has(h, /data-cv-type="deces"/); assert.doesNotMatch(h, SECRET);
                     await openApp(); await p.check('[data-cv-src][value="two"]');
                     const put = (name, id) => p.evaluate(([name, id]) => { const pk = document.querySelector(`[data-cq-pk="${name}"] .pk`); window.LCNDA_PICKER.pickerSet(pk, id); }, [name, id]);
-                    await put('cvp2a', 1); await put('cvp2b', 20); await p.click('.cv-app [data-cq-go]');
+                    await put('cvp2a', 1); await put('cvp2b', 20); await take();
                     await waitPreview(/data-cv-routes="1"/); // la personne vivante ne vient pas : un seul trajet, celui de Jean
                     assert.doesNotMatch(await preview(), SECRET, 'la personne vivante ne vient pas');
                     await openApp(); await p.check('[data-cv-src][value="two"]');
-                    await put('cvp2a', 1); await put('cvp2b', 2); await p.click('.cv-app [data-cq-go]'); await waitPreview(/data-cv-routes="2"/);
+                    await put('cvp2a', 1); await put('cvp2b', 2); await take(); await waitPreview(/data-cv-routes="2"/);
                     await waitPreview(/class="cv-dates"[^>]*>1830 – 1856/).catch(() => {}); // (le dessin définitif : un premier peut venir avant tous les lieux)
                     h = await preview(); has(h, /Les voyages de Jean MAZAUD et de Marie LACOMBE/); has(h, /class="cv-dates"[^>]*>1830 – 1856/, 'les années calculées, lu : « ' + (h.match(/class="cv-dates"[^>]*>([^<]*)/)?.[1] ?? 'aucune') + ' »'); assert.doesNotMatch(h, SECRET); assert.doesNotMatch(h, /Personne #/);
                     await noSide(); await shot(p, `voyage-deux-${tag}`);

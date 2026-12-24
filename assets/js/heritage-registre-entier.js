@@ -13,7 +13,8 @@
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     /** une phrase avec des morceaux en HTML : H('Il y a {n} ici', {n: '<b>3</b>'}) — la phrase est protégée, les morceaux non */
-    const H = (s, v = {}) => esc(T(s, Object.fromEntries(Object.keys(v).map(k => [k, `\u0001${k}\u0002`])))).replace(/\u0001(\w+)\u0002/g, (_, k) => v[k]);
+    /** une phrase avec un morceau de page dedans : le moteur traduit et élide d'après le texte du morceau (« la fiche d’<b>Anne</b> »), puis le morceau prend sa place */
+    const H = (s, v = {}) => esc(T(s, Object.fromEntries(Object.entries(v).map(([k, h]) => [k, `<${k}>${String(h).replace(/<[^>]*>/g, '').trim().slice(0, 40)}\u0002`])))).replace(/&lt;(\w+)&gt;[^\u0002]*\u0002/g, (_, k) => v[k]);
     const nb = n => Number(n || 0).toLocaleString(document.documentElement.lang || 'fr-FR'), pl = (n, un, des) => A().plural(n, un, des);
     const RO = () => document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST || document.documentElement.classList.contains('base-readonly');
     const KEY = 'genealogie-registre-entier', DEF = {montre: 'surligne', couleur: '#ffd400', zoom: true, noms: false, n: 10, marge: 0, auto: true, maj: 'moi', reunir: 'oui', prise: 'page'};
@@ -138,7 +139,7 @@
             for (const f of all.filter(f => /\.(json|js)$/i.test(f.name) && f.size < 40e6)) for (const [, v] of M.data(await (await f.blob()).text())) { const q = M.positions(v); if (q && (!pos || q.n > pos.n)) pos = q; }
             if (!bon && R.list.length) bon = {list: R.list, name: R.name, blob: R.table?.blob, garde: true}; if (!pos && R.posn) pos = {pos: R.recu.pos, n: R.recu.n, pct: R.recu.pct};
             const old = R, more = {img, rec: old.rec, qui: old.qui, recu: pos, table: bon ? {name: bon.name, blob: bon.blob} : null};
-            R = make('mine', bon?.list || [], [...img.keys()], pos, bon?.name || '', more); if (bon?.garde) { R.titre = old.titre; R.cote = old.cote; } else if (bon) R.titre = old.rec?.titre || propre(bon.name); if (old.rec) { R.titre = old.rec.titre; R.cote = old.rec.cote; }
+            R = make('mine', bon?.list || [], [...img.keys()], pos, bon?.name || '', more); if (bon?.garde) { R.titre = old.titre; R.cote = old.cote; } else if (bon) R.titre = old.rec?.titre || propre(bon.name); if (old.rec) { R.titre = old.rec.titre; R.cote = old.rec.cote; } if (X.attente?.R === old) X.attente.R = R; // un envoi arrêté : ce qu'on ajoute le complète, il n'en commence pas un second
             if (bon?.garde && old.sh.length) { R.main = old.main; R.sh.forEach((s, i) => s.cols.forEach((c, j) => { if (old.sh[i]?.cols[j]) c.field = old.sh[i].cols[j].field; })); analyse(); }
             const rate = refus.length ? ' ' + T('Je n’arrive pas à lire : {liste}.', {liste: refus.join(', ')}) : '';
             draw(); say((bon ? T('C’est lu. Rien n’est parti sur Internet, et rien n’est encore écrit dans l’app.') : img.size ? T('{photos}. Il me manque le tableau : ajoute le fichier Excel, LibreOffice ou CSV.', {photos: pl(img.size, 'photo trouvée', 'photos trouvées')}) : T('Je n’ai trouvé ni tableau ni photo dans ce que tu as donné.')) + rate);
@@ -272,23 +273,28 @@
     const planPages = () => X.R.F.map(f => ({k: f, nom: pageNom(f), ...(X.R.pdp?.get(f[0]) ? {dp: X.R.pdp.get(f[0])} : {})})), planChapitres = () => X.R.chap ? X.chapitres().map(c => ({titre: c.name || T('Avant le premier chapitre'), de: c.pages[0] + 1, a: c.pages[c.pages.length - 1] + 1})) : [];
 
     /* ═════════ 3. fabriquer : envoyer (avec une vraie barre), puis tout écrire d'un coup ═════════ */
-    const arret = {on: false};
+    /** les boutons sous la barre : arrêter (x), reprendre (r), continuer sans elles (s) ; rien ne casse si l'on regarde une autre page pendant l'envoi */
+    const boutons = (l = '') => { for (const k of 'xrs') { const e = $('envoi-' + k); if (e) e.hidden = !l.includes(k); } };
+    const arret = {on: false}, coupee = e => !!e?.network || [401, 403, 409, 423].includes(e?.status), stoppe = e => { arret.on = true; arret.pourquoi = arret.pourquoi || String(e?.message || e).replace(/\s*\.$/, ''); };
     function barre(fait, tout, texte) { const e = $('envoi'); if (!e) return; e.hidden = false; $('envoi-b').style.width = (tout ? Math.min(100, fait / tout * 100) : 0) + '%'; $('envoi-b').parentNode.setAttribute('aria-valuenow', String(Math.round(tout ? fait / tout * 100 : 0))); $('envoi-t').textContent = texte; }
     const hexa = async b => { const u = new Uint8Array(await b.arrayBuffer()); return {u, sha: window.LCNDA_IMPORT_DOSSIER?.sha256Hex ? await window.LCNDA_IMPORT_DOSSIER.sha256Hex(u) : crypto?.subtle ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', u))].map(x => x.toString(16).padStart(2, '0')).join('') : ''}; };
     async function envoieFichier(token, blob, name, title) {
         const f = new FormData(); f.append('csrf', A().state?.csrf || ''); f.append('token', token); f.append('mode', 'new'); f.append('name', name); f.append('title', title); f.append('file', blob, name);
         for (let essai = 0; ; essai++) {
-            let r, j = null; try { r = await fetch('api.php?action=lot_item', {method: 'POST', body: f, headers: {'X-CSRF-Token': A().state?.csrf || '', ...(typeof window.LCNDA_GENEALOGY === 'string' ? {'X-Genealogy': window.LCNDA_GENEALOGY} : {})}}); j = await r.json(); } catch (e) { if (essai < 3 && !arret.on) { await attends(800 * (essai + 1)); continue; } throw new Error(T('la connexion avec l’app est coupée')); }
-            if (r.ok && j?.result?.media_id) return j.result.media_id; if (r.status >= 500 && essai < 2) { await attends(800); continue; } throw new Error(j?.error || T('l’envoi a été refusé'));
+            let r, j = null; try { r = await fetch('api.php?action=lot_item', {method: 'POST', body: f, headers: {'X-CSRF-Token': A().state?.csrf || '', ...(typeof window.LCNDA_GENEALOGY === 'string' ? {'X-Genealogy': window.LCNDA_GENEALOGY} : {})}}); j = await r.json(); } catch (e) { if (essai < 3 && !arret.on) { await attends(800 * (essai + 1)); continue; } throw Object.assign(new Error(T('la connexion avec l’app est coupée')), {network: true}); }
+            if (r.ok && j?.result?.media_id) return j.result.media_id; if (r.status >= 500 && essai < 2) { await attends(800); continue; } throw Object.assign(new Error(j?.error || T('l’envoi a été refusé')), {status: r.status});
         }
     }
+    /** dire au registre quelles photos sont arrivées, dix par dix ; si la connexion coupe là, elles sont redites à la reprise */
+    const dues = new Map(); let fileDues = Promise.resolve();
+    const dire = (id, tout) => fileDues = fileDues.catch(() => {}).then(async () => { const l = dues.get(id) || []; while (l.length && (tout || l.length >= 10)) { const lot = l.slice(0, 200); await post('rgt_photos', {id, items: lot}); l.splice(0, lot.length); } });
     /** les photos d'un registre commencé : celles qui manquent seulement, trois à la fois ; déjà dans l'app (même empreinte) : reprise, jamais recopiée */
     async function envoiePhotos(id, manque, cle, total) {
-        const {token} = await post('lot_begin', {count: manque.length, name: T('Photos du registre « {t} »', {t: X.R.titre}).slice(0, 80)}); let fait = total - manque.length, pris = 0; const t0 = Date.now(), debut = fait, rates = [], fini = [];
+        const {token} = await post('lot_begin', {count: manque.length, name: T('Photos du registre « {t} »', {t: X.R.titre}).slice(0, 80)}); let fait = total - manque.length, pris = 0; const t0 = Date.now(), debut = fait, rates = [], fini = dues.get(id) || dues.set(id, []).get(id);
         const dis = () => { const d = fait - debut, s = d >= 8 ? (Date.now() - t0) / d * (total - fait) / 1000 : 0; barre(fait, total, s > 20 ? T('{a} photos sur {b} · encore {temps}', {a: nb(fait), b: nb(total), temps: s > 90 ? pl(Math.round(s / 60), 'minute environ', 'minutes environ') : T('une minute environ')}) : T('{a} photos sur {b}', {a: nb(fait), b: nb(total)})); };
-        const pousse = async tout => { if (fini.length && (tout || fini.length >= 10)) await post('rgt_photos', {id, items: fini.splice(0)}); }; dis();
+        dis();
         const un = async k => {
-            const e = cle(k); if (!e) { rates.push(k); return; }
+            const e = cle(k); if (!e) throw new Error('absente');
             if (e.media) { fini.push({k, media_id: e.media}); return; }
             let b = await e.blob(), name = e.name.split('/').pop(), u = null, sha = '';
             if (/\.(heic|heif|tiff?|bmp)$/i.test(name)) { const i = await bitmap(b), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); b = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); name = name.replace(/\.[^.]+$/, '.jpg'); } // les navigateurs ne montrent pas ces formats
@@ -297,8 +303,8 @@
             const vu = mid > 0; if (!mid) mid = await envoieFichier(token, new Blob([u], {type: b.type || 'image/jpeg'}), name, e.name.includes('/') && /^p \d+\.jpg$/.test(name) ? e.name.replace(/\//g, ', ').replace(/\.jpg$/, '') : name.replace(/\.[^.]+$/, ''));
             fini.push({k, media_id: mid, nouveau: vu ? 0 : 1, w, h});
         };
-        const lot = manque.slice(), bras = async () => { while (lot.length && !arret.on) { const k = lot.shift(); try { await un(k); fait++; pris++; dis(); await pousse(); } catch (e) { rates.push(k); if (/coup/.test(e.message)) { arret.on = true; arret.pourquoi = e.message; } } } };
-        await Promise.all([bras(), bras(), bras()]); await pousse(true); return {rates, pris};
+        const lot = manque.slice(), bras = async () => { while (lot.length && !arret.on) { const k = lot.shift(); try { await un(k); } catch (e) { if (coupee(e)) stoppe(e); else rates.push(k); continue; } fait++; pris++; dis(); await dire(id).catch(stoppe); } };
+        await Promise.all([bras(), bras(), bras()]); await dire(id, true).catch(stoppe); return {rates, pris};
     }
     /** une ligne telle qu'elle part au serveur ; la zone en % quand on connaît la photo, sinon en points (« !photo » : le serveur la convertit) */
     const LU = ['nom', 'prenom', 'rang', 'lecture', 'grade', 'metier', 'age', 'naissance', 'lieu', 'date', 'role', 'note'];
@@ -314,31 +320,42 @@
     async function fabrique() {
         const R = X.R; if (X.occupe || !R.L.length) return; if (R.src === 'demo') { R.fait = true; draw(); $('fait').scrollIntoView({block: 'nearest'}); return; }
         if (!R.F.length) return A().toast(T('Il me faut au moins une photo : reviens à l’étape 1.'), 'error'); if (!R.titre.trim()) { $('nom').focus(); return A().toast(T('Donne un titre au recueil.'), 'error'); }
-        X.occupe = true; arret.on = false; arret.pourquoi = ''; draw(); barre(0, 1, T('Je prépare le recueil…'));
+        X.occupe = true; arret.on = false; arret.pourquoi = ''; draw(); boutons('x'); barre(0, 1, T('Je prépare le recueil…'));
         try {
             const keys = R.F.flat(), type = X.box.querySelector('#rgt-type')?.value || 'autre';
-            const {id} = await post('rgt_start', {titre: R.titre, cote: R.cote, recueil_id: R.rec?.id || 0, qui: R.qui, fichier: R.table?.name || R.name, cols: colsPlan(), pages: planPages(), chapitres: R.rec ? [] : planChapitres(), nomme: R.nomme, chap: R.chap, type, date: anneeDe(R.titre), n: R.L.length,
-                photos: keys.map(k => { const p = R.P?.get(k); return {k, nom: fileOf(k)?.split('/').pop() || k, ...(p ? {nature: p.nature, texte: p.texte, nettete: p.nettete, dossier: p.dossier} : {})}; })});
-            await suiteEnvoi(id, keys);
+            let id = X.attente?.R === R ? X.attente.id : 0; if (id) { const la = (await api('rgt_list')).registres.find(r => r.id === id); if (la?.etat === 'pret') return await finEnvoi(id, false, la); if (!la) id = 0; } // repris au même endroit ; déjà fait si seule la réponse s'était perdue ; de zéro s'il a été effacé ailleurs
+            id = (await post('rgt_start', {id, titre: R.titre, cote: R.cote, recueil_id: R.rec?.id || 0, qui: R.qui, fichier: R.table?.name || R.name, cols: colsPlan(), pages: planPages(), chapitres: R.rec ? [] : planChapitres(), nomme: R.nomme, chap: R.chap, type, date: anneeDe(R.titre), n: R.L.length,
+                photos: keys.map(k => { const p = R.P?.get(k); return {k, nom: fileOf(k)?.split('/').pop() || k, ...(p ? {nature: p.nature, texte: p.texte, nettete: p.nettete, dossier: p.dossier} : {})}; })})).id;
+            X.attente = {id, keys, R}; await suiteEnvoi(id, keys);
         } catch (e) { echec(e); }
     }
     const anneeDe = t => /(?<!\d)(1\d{3}|20[0-2]\d)(?!\d)/.exec(t || '')?.[1] || '';
-    async function suiteEnvoi(id, keys) { // aussi la reprise : seulement ce qui manque
-        const R = X.R, Z = zonesParLigne(), lot = 1000; let e = await api('rgt_reste', {id});
-        for (let a = 0; a < R.L.length && e.lignes < R.L.length; a += lot) { barre(a, R.L.length, T('{a} noms sur {b}', {a: nb(a), b: nb(R.L.length)})); await post('rgt_lignes', {id, lignes: R.L.slice(a, a + lot).map(x => ({n: x.n ?? x.i, sure: x.sure, lu: ligneLue(x), z: Z.get(x.i) || {}, ...etatDe(x.i)}))}); if (arret.on) break; }
-        if (!e.table && R.table?.blob && !arret.on) { try { const {u, sha} = await hexa(await R.table.blob()), vu = sha ? Number((await post('lot_dup_check', {items: [{size: u.length, sha256: sha}]}))?.dups?.[sha]) || 0 : 0, tk = vu ? '' : (await post('lot_begin', {count: 1, name: R.table.name.slice(0, 80)})).token; await post('rgt_table', {id, media_id: vu || await envoieFichier(tk, new Blob([u]), R.table.name, T('Tableau d’origine : {t}', {t: R.titre})), nouveau: vu ? 0 : 1}); } catch (_) { A().toast(T('Le tableau d’origine n’a pas pu être gardé (format refusé) : ses lignes, elles, sont bien prises.'), 'error'); } }
+    async function suiteEnvoi(id, keys) { // aussi la reprise : seulement ce qui manque (X.attente dit où l'on en est jusqu'à la fin)
+        const R = X.R, Z = zonesParLigne(), lot = 1000, nomDe = new Map(keys.map(k => [k, fileOf(k)])); await dire(id, true); const e = await api('rgt_reste', {id});
+        for (let a = 0; a < R.L.length && e.lignes < e.attendues; a += lot) { barre(a, R.L.length, T('{a} noms sur {b}', {a: nb(a), b: nb(R.L.length)})); await post('rgt_lignes', {id, lignes: R.L.slice(a, a + lot).map(x => ({n: x.n ?? x.i, sure: x.sure, lu: ligneLue(x), z: Z.get(x.i) || {}, ...etatDe(x.i)}))}); if (arret.on) break; }
+        if (!e.table && R.table?.blob && !arret.on) { try { const {u, sha} = await hexa(await R.table.blob()), vu = sha ? Number((await post('lot_dup_check', {items: [{size: u.length, sha256: sha}]}))?.dups?.[sha]) || 0 : 0, tk = vu ? '' : (await post('lot_begin', {count: 1, name: R.table.name.slice(0, 80)})).token; await post('rgt_table', {id, media_id: vu || await envoieFichier(tk, new Blob([u]), R.table.name, T('Tableau d’origine : {t}', {t: R.titre})), nouveau: vu ? 0 : 1}); } catch (x) { if (coupee(x)) throw x; A().toast(T('Le tableau d’origine n’a pas pu être gardé (format refusé) : ses lignes, elles, sont bien prises.'), 'error'); } }
         const manque = new Set(e.manque.map(m => m.k)), l = keys.filter(k => manque.has(k)); let r = {rates: []};
-        if (l.length && !arret.on) r = await envoiePhotos(id, l, k => R.img.get(fileOf(k)), keys.length);
-        if (arret.on) { X.occupe = false; draw(); barre(keys.length - manque.size + (r.pris || 0), keys.length, arret.pourquoi ? T('Arrêté : {err}. Ce qui est envoyé est gardé.', {err: arret.pourquoi}) : T('Arrêté. Ce qui est envoyé est gardé.')); $('envoi-r').hidden = false; $('envoi-x').hidden = true; X.attente = {id, keys}; return accueil(); }
-        if (r.rates.length) { X.occupe = false; X.attente = {id, keys, sans: true}; draw(); barre(keys.length - r.rates.length, keys.length, T('{n} ne passent pas : {liste}.', {n: pl(r.rates.length, 'photo', 'photos'), liste: r.rates.slice(0, 8).join(', ')})); $('envoi-r').hidden = $('envoi-s').hidden = false; $('envoi-x').hidden = true; return accueil(); }
+        if (l.length && !arret.on) r = await envoiePhotos(id, l, k => R.img.get(nomDe.get(k)), keys.length);
+        if (arret.on) { X.occupe = false; draw(); barre(keys.length - manque.size + (r.pris || 0), keys.length, arret.pourquoi ? T('Arrêté : {err}. Ce qui est envoyé est gardé.', {err: arret.pourquoi}) : T('Arrêté. Ce qui est envoyé est gardé.')); boutons('r'); return accueil(); }
+        if (r.rates.length) { X.occupe = false; draw(); barre(keys.length - r.rates.length, keys.length, T(r.rates.length > 1 ? '{n} photos ne passent pas : {liste}.' : 'Une photo ne passe pas : {liste}.', {n: nb(r.rates.length), liste: r.rates.slice(0, 8).join(', ') + (r.rates.length > 8 ? '…' : '')})); boutons('rs'); return accueil(); }
         await finEnvoi(id);
     }
-    async function finEnvoi(id, sans) {
-        barre(1, 1, T('J’écris le recueil…')); $('envoi-x').hidden = true; const r = await post('rgt_build', {id, sans: sans ? 1 : 0}); X.occupe = false; X.attente = null; ext.rangerTrouve?.neuf?.(); // ⌘K cherche dans ses noms tout de suite
-        await ouvre({id: r.id}, 3); X.dit(T('Le recueil « {t} » est fait : {n}.', {t: X.R.titre, n: pl(r.noms, 'nom', 'noms')}), () => defaire(true)); $('fait')?.scrollIntoView({block: 'nearest'}); accueil();
+    async function finEnvoi(id, sans, fait) { // fait : il l'était déjà
+        barre(1, 1, T('J’écris le recueil…')); boutons(); const titre = X.attente?.R?.titre || X.R?.titre || '', r = fait || await post('rgt_build', {id, sans: sans ? 1 : 0}); X.occupe = false; X.attente = null; dues.delete(id); ext.rangerTrouve?.neuf?.(); // ⌘K cherche dans ses noms tout de suite
+        const mot = T('Le recueil « {t} » est fait : {n}.', {t: titre, n: pl(r.noms, 'nom', 'noms')}); accueil();
+        if (X.R?.src === 'base') { draw(); return void X.dit(mot, [T('Ouvrir'), () => ouvre({id: r.id}, 3)]); } // un autre registre est ouvert pendant l'envoi : on ne change pas sa page sous ses yeux
+        await ouvre({id: r.id}, 3); X.dit(mot, () => defaire(true)); $('fait')?.scrollIntoView({block: 'nearest'}); accueil();
     }
-    function echec(e) { X.occupe = false; draw(); const b = $('envoi'); if (b) { barre(0, 1, T('Ça s’est arrêté : {err}', {err: e?.message || e})); $('envoi-x').hidden = true; } A().toast(T('Le recueil n’est pas fait : {err}', {err: e?.message || e}), 'error'); accueil(); }
-    async function reprend(sans) { const w = X.attente; if (!w || X.occupe) return; X.occupe = true; arret.on = false; arret.pourquoi = ''; draw(); $('envoi-r').hidden = $('envoi-s').hidden = true; $('envoi-x').hidden = false; try { if (sans) await finEnvoi(w.id, true); else await suiteEnvoi(w.id, w.keys); } catch (e) { echec(e); } }
+    function echec(e) {
+        const w = X.attente, err = String(e?.message || e).replace(/\s*\.$/, ''); X.occupe = false; draw();
+        if ($('envoi')) { barre(0, 1, w ? T('Arrêté : {err}. Ce qui est envoyé est gardé.', {err}) : T('Ça s’est arrêté : {err}', {err})); boutons(w ? 'r' : ''); }
+        A().toast(T('Le recueil n’est pas fait : {err}', {err}), 'error'); accueil();
+    }
+    async function reprend(sans) {
+        const w = X.attente; if (!w || X.occupe) return; if (!sans && w.R === X.R) return fabrique();
+        X.occupe = true; arret.on = false; arret.pourquoi = ''; draw(); boutons('x');
+        try { if (sans) await finEnvoi(w.id, true); else await suiteEnvoi(w.id, w.keys); } catch (e) { echec(e); }
+    }
     /** ↶ tout défaire : le recueil, son dépouillement, les noms et les photos ajoutées par cet envoi */
     async function defaire(vite) {
         const R = X.R; if (R.src === 'demo') { R.fait = false; draw(); return void X.dit(T('Le recueil de l’exemple est retiré.')); } if (R.src !== 'base') return; const id = R.reg.id, n = [...R.st.values()].length;
@@ -402,27 +419,26 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden && X.R?.src === 'base') X.flush(true); });
 
     /* ═════════ l'accueil : les registres déjà commencés ═════════ */
+    /** « 12 noms vérifiés sur 300, dont 2 corrigés · 3 à revoir » : la liste des registres et la barre de l'étape 4 disent pareil */
+    X.compte = (n, f, d, N) => [T('{a} sur {b}', {a: pl(n, 'nom vérifié', 'noms vérifiés'), b: nb(N)}) + (f ? ', ' + T('dont {n}', {n: pl(f, 'corrigé', 'corrigés')}) : ''), d ? T('{n} à revoir', {n: nb(d)}) : ''].filter(Boolean).join(' · ');
     async function accueil() {
         const e = $('accueil'); if (!e) return; let l = []; try { l = (await api('rgt_list')).registres || []; } catch (_) { return; } if (!e.isConnected) return; X.liste = l;
         e.hidden = !l.length && !RO(); if (!l.length) { if (RO()) e.innerHTML = A().empty?.(T('Aucun registre pour l’instant')) || ''; return; }
         const ici = X.R?.src === 'base' ? X.R.reg.id : 0;
-        e.innerHTML = `<h2>${esc(T('Tes registres'))}</h2><ul class="rgt-regs">${l.map(r => r.etat === 'envoi' ? `<li class="attend"><div><b>${esc(r.titre)}</b><small>${esc(T('L’envoi s’est arrêté : {a} photos sur {b}. Redonne le même dossier : seules celles qui manquent partiront.', {a: nb(r.envoi.envoyees), b: nb(r.envoi.photos)}))}</small></div><div class="rgt-row"><button type="button" class="button small" data-rgt="reprend" data-id="${r.id}">${esc(T('Reprendre'))}</button><button type="button" class="button small secondary" data-rgt="jette" data-id="${r.id}">🗑 ${esc(T('Tout annuler'))}</button></div></li>` : r.etat !== 'pret' ? '' : `<li${r.id === ici ? ' class="ici"' : ''}><div><b>${esc(r.titre)}</b><small>${esc([T('{a} noms vérifiés sur {b}', {a: nb(r.verifies), b: nb(r.noms)}), r.revoir ? T('{n} à revoir', {n: nb(r.revoir)}) : '', r.cote].filter(Boolean).join(' · '))}</small><span class="rgt-av"><i data-large="${Math.round(r.verifies / Math.max(1, r.noms) * 100)}"></i></span></div><div class="rgt-row">${r.id === ici ? '' : `<button type="button" class="button small" data-rgt="continue" data-id="${r.id}">${esc(RO() ? T('Regarder') : r.verifies ? T('Continuer') : T('Vérifier'))}</button>`}${RO() ? '' : `<button type="button" class="button small secondary" data-rgt="maj" data-id="${r.id}">${esc(T('Mettre à jour'))}</button>`}<button type="button" class="button small secondary" data-open-recueil="${r.recueil_id}">📚 ${esc(T('Le recueil'))}</button></div></li>`).join('')}</ul>`;
+        e.innerHTML = `<h2>${esc(T('Tes registres'))}</h2><ul class="rgt-regs">${l.map(r => r.etat === 'envoi' && X.occupe && X.attente?.id === r.id ? `<li class="attend"><div><b>${esc(r.titre)}</b><small>${esc(T('L’envoi est en cours.'))}</small></div></li>` : r.etat === 'envoi' ? `<li class="attend"><div><b>${esc(r.titre)}</b><small>${esc(T('L’envoi s’est arrêté : {a} photos sur {b}. Redonne le même dossier : seules celles qui manquent partiront.', {a: nb(r.envoi.envoyees), b: nb(r.envoi.photos)}))}</small></div><div class="rgt-row"><button type="button" class="button small" data-rgt="reprend" data-id="${r.id}">${esc(T('Reprendre'))}</button><button type="button" class="button small secondary" data-rgt="jette" data-id="${r.id}">🗑 ${esc(T('Tout annuler'))}</button></div></li>` : r.etat !== 'pret' ? '' : `<li${r.id === ici ? ' class="ici"' : ''}><div><b>${esc(r.titre)}</b><small>${esc([X.compte(r.verifies, r.corriges, r.revoir, r.noms), r.cote].filter(Boolean).join(' · '))}</small><span class="rgt-av"><i data-large="${Math.round(r.verifies / Math.max(1, r.noms) * 100)}"></i></span></div><div class="rgt-row">${r.id === ici ? '' : `<button type="button" class="button small" data-rgt="continue" data-id="${r.id}">${esc(RO() ? T('Regarder') : r.verifies ? T('Continuer') : T('Vérifier'))}</button>`}${RO() ? '' : `<button type="button" class="button small secondary" data-rgt="maj" data-id="${r.id}">${esc(T('Mettre à jour'))}</button>`}<button type="button" class="button small secondary" data-open-recueil="${r.recueil_id}">📚 ${esc(T('Le recueil'))}</button></div></li>`).join('')}</ul>`;
         qa('.rgt-regs [data-large]').forEach(i => { i.style.width = i.dataset.large + '%'; });
     }
     X.accueil = accueil;
     /** reprendre un envoi coupé la veille : il faut redonner le dossier (le navigateur ne le garde pas) */
     async function reprendVieux(id) {
-        const e = await api('rgt_reste', {id}); if (X.R.src === 'mine' && X.attente?.id === id) return reprend();
+        const e = await api('rgt_reste', {id}); if (X.occupe) return; const w = X.attente; if (w?.id === id && (w.R || X.R.src === 'mine')) { if (w.R && w.R !== X.R) { await X.flush(); X.R = w.R; } X.step = 3; draw(); return reprend(); } // ses fichiers sont encore là
+        const suite = () => { X.R.titre = e.titre; X.step = 3; X.attente = {id, keys: e.manque.map(m => m.k)}; draw(); reprend(); }, finir = !e.manque.length && e.lignes >= e.attendues; if (finir) { vide(); return suite(); } // tout était arrivé : il ne restait qu'à l'écrire
         ext.openDialog({eyebrow: '📚 ' + T('Tout un registre'), title: T('Reprendre « {t} »', {t: e.titre}), submitLabel: T('Reprendre l’envoi'),
             body: `<p>${esc(T('Il manque {n}. Redonne le même dossier (ou le même .zip) : seules celles qui manquent partiront.', {n: pl(e.manque.length, 'photo', 'photos')}))}</p>${e.lignes < e.attendues ? `<p><b>${esc(T('Le tableau n’était pas arrivé en entier : redonne-le aussi.'))}</b></p>` : ''}<div class="rgt-row"><label class="rgt-l">${esc(T('Un dossier'))}<input type="file" name="d" webkitdirectory multiple></label><label class="rgt-l">${esc(T('Ou des fichiers'))}<input type="file" name="f" multiple accept=".zip,.pdf,image/*,.xlsx,.ods,.csv,.tsv,.json,.js"></label></div>`,
             onSubmit: async form => {
-                const files = [...form.elements.d.files, ...form.elements.f.files]; if (!files.length && e.manque.length) { A().toast(T('Choisis le dossier des photos.'), 'error'); return false; }
-                const q = vide(); q.titre = e.titre; await take(files); const R = X.R, have = new Map(R.files.map(f => [M.photoKey(f), f])); if (e.lignes < e.attendues && !R.L.length) { A().toast(T('Il me faut aussi le tableau.'), 'error'); return false; }
-                R.titre = e.titre; X.step = 3; X.occupe = true; arret.on = false; draw(); (async () => { try {
-                    const Z = zonesParLigne(); for (let a = 0; a < R.L.length && e.lignes < e.attendues; a += 1000) await post('rgt_lignes', {id, lignes: R.L.slice(a, a + 1000).map(x => ({n: x.i, sure: x.sure, lu: ligneLue(x), z: Z.get(x.i) || {}}))});
-                    const l = e.manque.map(m => m.k), r = l.length ? await envoiePhotos(id, l, k => R.img.get(have.get(k)), e.photos) : {rates: []}; if (arret.on || r.rates.length) { X.occupe = false; X.attente = {id, keys: l, sans: r.rates.length > 0}; draw(); barre(e.photos - r.rates.length, e.photos, T('Il manque encore {n}.', {n: pl(r.rates.length || l.length, 'photo', 'photos')})); $('envoi-s').hidden = !r.rates.length; $('envoi-x').hidden = true; return accueil(); }
-                    await finEnvoi(id);
-                } catch (x) { echec(x); } })(); return true;
+                const files = [...form.elements.d.files, ...form.elements.f.files]; if (!files.length) { A().toast(e.manque.length ? T('Choisis le dossier des photos.') : T('Il me faut aussi le tableau.'), 'error'); return false; }
+                vide(); X.R.titre = e.titre; await take(files); if (e.lignes < e.attendues && !X.R.L.length) { A().toast(T('Il me faut aussi le tableau.'), 'error'); return false; }
+                suite(); return true;
             }});
     }
 
@@ -494,7 +510,7 @@
     /* ═════════ les gestes ═════════ */
     const GESTES = {
         prec: () => go(X.step - 1), suiv: () => (X.step === 3 && !X.R.fait ? fabrique() : go(X.step + 1)), fic: () => $('in').click(), dos: () => $('ind').click(), app: deApp, colle, demo: exemple,
-        raz: () => { X.brouillon = null; vide(); X.step = 1; draw(); $('lu').textContent = ''; accueil(); }, toutes: () => { X.toutes = true; recueil(); }, defaire: () => defaire(false), arret: () => { arret.on = true; $('envoi-t').textContent = T('Je finis la photo en cours…'); }, relance: () => reprend(), sans: () => reprend(true),
+        raz: () => { X.brouillon = X.attente = null; vide(); X.step = 1; draw(); $('lu').textContent = ''; $('envoi').hidden = true; accueil(); }, toutes: () => { X.toutes = true; recueil(); }, defaire: () => defaire(false), arret: () => { arret.on = true; $('envoi-t').textContent = T('Je finis la photo en cours…'); }, relance: () => reprend(), sans: () => reprend(true),
         titres: () => X.copie([T('Photo'), T('N° de page'), T('Rang sur la photo'), T('Nom'), T('Prénom'), T('Âge'), T('Lieu'), T('Métier'), T('Lecture (sûre ou douteuse)'), T('Note')].join('\t'), T('Les titres sont copiés : colle-les dans un tableur, une ligne par nom.')),
         consigne: () => X.copie(X.consigne(), T('La consigne est copiée : colle-la dans ta conversation avec l’IA, avec tes photos.')),
         'ouvre-recueil': () => ext.openRecueil?.(X.R.reg.recueil_id), 'ouvre-digest': () => ext.openDepouillement?.(X.R.reg.archive_digest_id),

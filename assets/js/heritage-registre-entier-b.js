@@ -7,7 +7,6 @@
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {}, X = ext.registreEntier; if (!X) return;
     const {M, O, T, H, esc, nb, pl, RO, api, post, val, live, photosDe, relie, prise, source, $, qa, tour} = X;
     const A = () => window.LCNDA_APP || {}, SH = () => window.LCNDA_SHEET, NOMS = X.NOMS, MAIN = X.MAIN;
-    const deNom = x => window.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const bt = (a, t, cls = 'small secondary', more = '') => `<button type="button" class="button ${cls}" ${a}${more}>${t}</button>`;
 
     /* ═════════ les zones ═════════ */
@@ -93,14 +92,15 @@
             if (!V.pts.has(e.pointerId) || !V.hold) return; const old = V.pts.get(e.pointerId); V.pts.set(e.pointerId, [e.clientX, e.clientY]);
             if (V.pts.size === 2) { const o = [...V.pts].find(x => x[0] !== e.pointerId)[1], r = cv.getBoundingClientRect(), a = Math.hypot(old[0] - o[0], old[1] - o[1]), b = Math.hypot(e.clientX - o[0], e.clientY - o[1]); if (a > 8) zoom(b / a, (o[0] + e.clientX) / 2 - r.left, (o[1] + e.clientY) / 2 - r.top); V.hold.moved = true; V.hold.b = null; return; }
             const p = at(e), h = V.hold, dx = p[0] - h.a[0], dy = p[1] - h.a[1]; if (Math.hypot(e.clientX - h.x, e.clientY - h.y) > 5) h.moved = true; if (!h.moved) return;
-            if (V.mode === 'neuve') h.b = p; else if (V.mode === 'bouge' && h.g >= 0) {
+            if (V.mode === 'neuve' && !h.pince) h.b = p; else if (V.mode === 'bouge' && h.g >= 0) {
                 const z = h.z, q = z.q.slice(); let hh = z.h; if (h.g === 9) for (let i = 0; i < 8; i++) q[i] += i % 2 ? dy : dx; else if (h.g > 1) hh = Math.max(6, z.h + (h.g === 2 ? -dy : dy)); else { const s = h.g ? 6 : 0; q[s] += dx; q[s + 1] += dy; for (const [i, t] of [[2, 1 / 3], [4, 2 / 3]]) { q[i] = q[0] + (q[6] - q[0]) * t; q[i + 1] = q[1] + (q[7] - q[1]) * t; } }
                 V.z = {l: z.l, h: hh, q}; loupe();
             } else { V.x = h.vx + e.clientX - h.x; V.y = h.vy + e.clientY - h.y; clamp(); }
             paint();
         });
         const fin = e => {
-            if (!V.pts.delete(e.pointerId)) return; const h = V.hold; if (V.pts.size) return; V.hold = null; if (!h || e.type === 'pointercancel') return void paint();
+            if (!V.pts.delete(e.pointerId)) return; const h = V.hold; if (V.pts.size) { const [x, y] = [...V.pts.values()][0]; V.hold = {a: at({clientX: x, clientY: y}), x, y, vx: V.x, vy: V.y, moved: true, g: -1, pince: true}; return; } V.hold = null; // un doigt levé après un pincement : l'autre reprend d'où il est, sans saut ni zone tracée par erreur
+            if (!h || e.type === 'pointercancel') return void paint();
             if (V.mode === 'neuve' && h.b) { const x = [h.a[0], h.b[0]].sort((a, b) => a - b), y = [h.a[1], h.b[1]].sort((a, b) => a - b); if (x[1] - x[0] > 12 && y[1] - y[0] > 6) { const m = (y[0] + y[1]) / 2, w = x[1] - x[0]; V.z = {l: X.R.sel, h: (y[1] - y[0]) / 2, q: [x[0], m, x[0] + w / 3, m, x[0] + w * 2 / 3, m, x[1], m]}; V.mode = 'bouge'; outils(); loupe(); } paint(); return; }
             if (!h.moved && !V.mode) { const z = zones(V.k).filter(z => dedans(z, h.a))[0] || (X.R.prop.get(V.k)?.zones || []).filter(z => !X.R.zfix.has(V.k + '|' + z.l) && dedans(z, h.a))[0]; if (z) { X.R.mode2 = true; montre(z.l, true); } }
         };
@@ -174,7 +174,7 @@
     function outils() {
         const R = X.R, e = $('zt'); if (!e) return; if (RO()) { e.innerHTML = ''; return; } const z = V.z || zoneOf(V.k, R.sel), E = V.mode, p = R.prop.get(V.k), reste = p?.zones.filter(q => !R.zfix.has(V.k + '|' + q.l)).length || 0, b = (a, t, on) => bt(`data-z="${a}"`, t, on ? 'small' : 'small secondary');
         e.innerHTML = !R.sel || !V.im ? '' : E === 'neuve' ? `<span>${esc(T('Trace un cadre autour du nom, sur la photo.'))}</span>${b('non', esc(T('Annuler')))}` : E ? `<span>${esc(T('Tire le cadre ou ses quatre poignées.'))}</span>${b('oui', '💾 ' + esc(T('Garder la zone')), 1)}${b('non', esc(T('Annuler')))}`
-            : z?.prop ? `<span>${esc(T('L’app a repéré les lignes : est-ce le bon nom qui est allumé ?'))}</span>${b('prop', '💾 ' + esc(T('Oui, garder les {n} zones', {n: nb(reste)})), 1)}${b('haut', '↑ ' + esc(T('Une ligne plus haut')))}${b('bas', '↓ ' + esc(T('Une ligne plus bas')))}${b('bouge', '✥ ' + esc(T('Déplacer la zone')))}${b('neuve', '▭ ' + esc(T('La redessiner')))}`
+            : z?.prop ? `<span>${esc(T('L’app a repéré les lignes : est-ce le bon nom qui est allumé ?'))}</span>${b('prop', '💾 ' + esc(reste > 1 ? T('Oui, garder les {n} zones', {n: nb(reste)}) : T('Garder la zone')), 1)}${b('haut', '↑ ' + esc(T('Une ligne plus haut')))}${b('bas', '↓ ' + esc(T('Une ligne plus bas')))}${b('bouge', '✥ ' + esc(T('Déplacer la zone')))}${b('neuve', '▭ ' + esc(T('La redessiner')))}`
             : z ? `${b('bouge', '✥ ' + esc(T('Déplacer la zone')))}${b('neuve', '▭ ' + esc(T('La redessiner')))}` : `<span>${esc(T('Ce nom n’a pas encore de zone sur cette photo.'))}</span>${b('neuve', '▭ ' + esc(T('La dessiner')), 1)}`;
         if (V.im) clamp();
     }
@@ -187,7 +187,7 @@
     }
     function bilan() {
         const R = X.R, L = live(), v = L.map(x => R.st.get(x.i)).filter(Boolean), d = v.filter(s => s === 'doute').length, n = v.length - d, f = v.filter(s => s === 'fix').length, N = L.length; $('av').style.width = Math.min(100, n / Math.max(1, N) * 100) + '%';
-        $('av-t').textContent = [T('{a} sur {b}', {a: pl(n, 'nom vérifié', 'noms vérifiés'), b: nb(N)}) + (f ? ', ' + T('dont {n}', {n: pl(f, 'corrigé', 'corrigés')}) : ''), d ? T('{n} à revoir', {n: nb(d)}) : ''].filter(Boolean).join(' · ');
+        $('av-t').textContent = X.compte(n, f, d, N); const ici = R.src === 'base' && X.box.querySelector('.rgt-regs .ici'); if (ici) { ici.querySelector('small').textContent = [X.compte(n, f, d, N), R.cote].filter(Boolean).join(' · '); ici.querySelector('.rgt-av i').style.width = $('av').style.width; } // la liste du haut suit
         const S = R.q === 'hasard' ? M.sample(L, O.n).filter(i => ['ok', 'fix'].includes(R.st.get(i))) : [], ok = S.filter(i => R.st.get(i) === 'ok').length, j = S.length >= 5 ? M.justes(ok, S.length) : null; $('est').hidden = R.q !== 'hasard';
         $('est').textContent = j ? T('Sur {n} lignes tirées au hasard, {ok} étaient justes. Dans tout le registre, il y en a donc sans doute entre {a} et {b} sur 100. Plus tu en vérifies, plus c’est précis.', {n: String(S.length), ok: String(ok), a: String(Math.floor(j.a)), b: String(Math.ceil(j.b))}) : T('Vérifie au moins 5 de ces lignes : je te dirai combien sont sans doute justes dans tout le registre ({n} pour l’instant).', {n: String(S.length)});
     }
@@ -210,7 +210,7 @@
     let tf = 0;
     function fiche(x) {
         const e = $('fiche'), R = X.R; if (!e) return; const f = R.fiche.get(x.i), id = R.ids.get(x.i); clearTimeout(tf);
-        if (f) { e.innerHTML = `<p class="rgt-fi">🔗 ${H('Relié à la fiche {de_nom}', {de_nom: `<button type="button" class="rgt-lien" data-a="fiche" data-v="${f.id}">${esc(deNom(f.nom))}</button>`})} ${RO() ? '' : bt('data-a="delie"', '✕ ' + esc(T('Délier')))}</p>`; return; }
+        if (f) { e.innerHTML = `<p class="rgt-fi">🔗 ${H('Relié à la fiche de {nom}', {nom: `<button type="button" class="rgt-lien" data-a="fiche" data-v="${f.id}">${esc(f.nom)}</button>`})} ${RO() ? '' : bt('data-a="delie"', '✕ ' + esc(T('Délier')))}</p>`; return; }
         if (R.src !== 'base' || RO() || R.off.has(x.i)) { e.innerHTML = ''; return; }
         const autre = `<p class="rgt-fi">${bt('data-a="relier"', '🔗 ' + esc(T('Relier à une fiche…')))}</p>`; e.innerHTML = autre; if (!id) return;
         tf = setTimeout(async () => {
@@ -264,7 +264,7 @@
         if (a === 'doute') { snap(); const v = saisie(); if (Object.keys(v).length) keep(x, v, true); R.st.set(x.i, 'doute'); return suite(); }
         if (a === 'prend') { const i = qa('#rgt-carte [data-c]').find(i => i.dataset.c === b.dataset.k); if (!i) return; i.value = b.dataset.v; i.focus(); return bouton(); }
         if (a === 'oter') { snap(); R.off.add(x.i); R.mode2 = false; X.garde(); X.dit(T('Ligne retirée.'), () => act('undo')); R.file = file(); R.at = Math.min(R.at, R.file.length - 1); bilan(); return R.file.length ? pas(0) : verifier(); }
-        if (a === 'relier') { const p = await (window.LCNDA_PICKER || A().picker)?.openPicker({kind: 'person', title: T('La fiche {de_nom}', {de_nom: deNom([val(x, 'prenom'), val(x, 'nom')].filter(Boolean).join(' ') || '?')})}); return p?.id ? relier(x, Number(p.id)) : null; }
+        if (a === 'relier') { const p = await (window.LCNDA_PICKER || A().picker)?.openPicker({kind: 'person', title: T('La fiche de {nom}', {nom: [val(x, 'prenom'), val(x, 'nom')].filter(Boolean).join(' ') || '?'})}); return p?.id ? relier(x, Number(p.id)) : null; }
         if (a === 'cest') return relier(x, Number(b.dataset.v)); if (a === 'delie') return delier(x);
         if (a === 'non') { snap(); R.non.set(x.i, [...(R.non.get(x.i) || []), Number(b.dataset.v)]); X.garde(); fiche(x); X.dit(T('C’est noté : je ne te le redemanderai plus.'), () => act('undo')); }
     }

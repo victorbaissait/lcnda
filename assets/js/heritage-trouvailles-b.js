@@ -36,7 +36,7 @@
     const titleOf = (i, name = '') => { const t = i.label || i.row.texte || M.named(i.row), end = ` → ${name}`; return name && t.endsWith(end) ? t.slice(0, -end.length) : t; };
     async function seen(ids, on) { await post('trv_write', {op: 'vu', ids, on}); M.state(); }
     M.views.log = async b => {
-        const {w, ok, wait} = frame(b); wait(); let t, c; try { [t, c] = await Promise.all([get('trv_todo'), M.state()]); } catch (e) { if (ok()) w.innerHTML = UI().notice('error', esc(e.message)); return; } if (!ok()) return;
+        const {w, ok, wait} = frame(b); wait(); let t, c; try { [t, c] = await Promise.all([get('trv_todo'), M.state()]); } catch (e) { if (ok()) w.innerHTML = UI().notice('error', e.message); return; } if (!ok()) return;
         const people = M.S().id.apporte ? t.people.filter(p => p.items.length) : [], lots = c.list || [], n = people.reduce((s, p) => s + p.items.length, 0);
         const card = p => `<article class="trv-lot"><div class="trv-line"><b>${p.person ? `<button type="button" class="trv-lk" data-tb="fiche" data-id="${p.person.id}">👤 ${esc(p.person.name)}</button>` : esc(T('Sans fiche'))}</b>${p.person?.years ? `<small>${esc(p.person.years)}</small>` : ''}${p.items.length > 1 ? `<button type="button" class="button secondary small" data-tb="tous" data-id="${p.person?.id || 0}">${esc(T('✓ Tout vu pour cette fiche'))}</button>` : ''}</div><ul class="trv-list">${p.items.map(i => `<li><span>${M.icon(i.row)} <b>${esc(titleOf(i, p.person?.name))}</b><br><small class="trv-d">${esc(fromLine(i))}</small></span><button type="button" class="button secondary small" data-tb="vu" data-id="${i.id}">${esc(T('✓ Vu sur l’acte'))}</button></li>`).join('')}</ul></article>`;
         const NAMES = [['range', 'rangée', 'rangées'], ['a_verifier', 'à vérifier', 'à vérifier'], ['deja', 'déjà connue', 'déjà connues'], ['ecarte', 'écartée', 'écartées']];
@@ -96,7 +96,7 @@
     function menu(el, d, m) {
         UI().menuAt(el, [
             m.seen ? {icon: '↺', label: T('Remettre « à vérifier »'), run: () => setSeen(d, [m], false).catch(oops)} : {icon: '✓', label: T('Je l’ai vu sur l’acte'), help: T('La marque s’en va.'), run: () => setSeen(d, [m], true).then(() => undo(T('Vu sur l’acte : la marque est enlevée.'), () => setSeen(d, [m], false))).catch(oops)},
-            {icon: '🔎', label: T('D’où ça vient'), run: () => show({eyebrow: T('🧩 D’où ça vient'), title: M.named(m.row), wide: false, body: srcHtml(m)})},
+            {icon: '📚', label: T('D’où ça vient'), run: () => show({eyebrow: T('🧩 D’où ça vient'), title: M.named(m.row), wide: false, body: srcHtml(m)})},
             {icon: '📬', label: T('Voir tout l’arrivage'), run: () => ext.rangerTrouve.open('trouvailles', {lot: m.lot})},
             {icon: '↶', label: T('L’enlever de la fiche'), help: T('La ligne retourne dans « 📬 À vérifier ».'), danger: true, run: async () => { try { await post('trv_write', {op: 'annuler', lot_id: m.lot, ids: [m.id]}); m.gone = 1; say(T('Enlevé de la fiche. La ligne est dans « 📬 À vérifier ».')); A().state && (A().state.peopleDirty = true); A().selectPerson?.(Number(d.person.id)); } catch (e) { oops(e); } }}], {title: titleOf(m, nameOf(d))});
     }
