@@ -384,8 +384,11 @@
     .sp-exp-table td:last-child, .sp-exp-table th:last-child { margin-left: auto; }
     .sp-visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
     .sp-visit > b { grid-column: 1 / -1; }
-    .sp-steprow, .sp-rrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
-    .sp-steprow > [data-picker], .sp-steprow > .pk, .sp-rrow > select { grid-column: 1 / 3; }
+    .sp-steprow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+    .sp-steprow > [data-picker], .sp-steprow > .pk { grid-column: 1 / 3; }
+    /* l'aliment sur toute la largeur ; dessous : la quantité, l'unité, le moment, × */
+    .sp-rrow { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.2fr) auto; margin-bottom: 14px; }
+    .sp-rrow > [data-k="food"] { grid-column: 1 / -1; }
     .sp-rhead { display: none; }
     .sp-frise-mk.is-mid small { display: none; }
 }

@@ -56,7 +56,7 @@ module.exports = async ({pw, base, shots = '', prefix = '', from = 0, bye = () =
     /** rien ne sort de la zone, ni de l'écran, ni un champ de son étiquette */
     const fits = async (sel, what) => { const r = await page.evaluate(sel => {
         const e = document.querySelector(sel), b = e.getBoundingClientRect(), id = x => x.tagName.toLowerCase() + (typeof x.className === 'string' && x.className ? '.' + x.className.trim().split(/\s+/).slice(0, 2).join('.') : ''), box = x => { const q = x.getBoundingClientRect(); return q.width && q.height ? q : null; };
-        const out = [...e.querySelectorAll('*')].filter(x => { if (x.closest('svg')) return false; const q = box(x); return q && (q.right > b.right + 1 || q.left < b.left - 1); }).slice(0, 3).map(id);
+        const out = [...e.querySelectorAll('*')].filter(x => { if (x.closest('svg, .toast-region')) return false; /* un message de l'app est posé au bas de l'écran, pas dans la fenêtre */ const q = box(x); return q && (q.right > b.right + 1 || q.left < b.left - 1); }).slice(0, 3).map(id);
         const over = [...e.querySelectorAll('label')].filter(l => box(l) && [...l.querySelectorAll('input, select, .ui-date, .ui-icf-host')].some(c => { const q = box(c); return q && q.right > l.getBoundingClientRect().right + 1; })).slice(0, 3).map(l => l.textContent.trim().slice(0, 30));
         return {large: e.scrollWidth - e.clientWidth, gauche: Math.round(b.left), droite: Math.round(b.right), ecran: innerWidth, out, over}; }, sel);
         ok(r.large <= 1 && r.gauche >= 0 && r.droite <= r.ecran + 1 && !r.out.length && !r.over.length, `${what} : tient en largeur ${show(r)}`); };

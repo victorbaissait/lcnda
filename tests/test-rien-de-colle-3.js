@@ -17,7 +17,8 @@
  *    - l'en-tête, la barre du bas et les fonds pleine largeur voulus (bandeaux, séparateurs, onglets d'un bord à l'autre) :
  *      ils touchent les bords, c'est voulu ; c'est le TEXTE (et les boutons) dedans qui doit être à 12 px ;
  *    - deux boutons ou deux blocs voisins à moins de 4 px, un champ à moins de 4 px de son libellé ;
- *    - un double padding : plus de 44 px de vide des deux côtés (et rien de centré exprès).
+ *    - un double padding : plus de 44 px de vide des deux côtés (et rien de centré exprès) ;
+ *    - un champ de moins de 40 px de large, où l'on ne peut pas écrire.
  * 4. Les panneaux de Réglages (toutes les sections) et les menus ⋯ : même mesure, le panneau tenant lieu de fenêtre.
  *
  *   node tests/test-rien-de-colle-3.js
@@ -157,9 +158,10 @@ function detect3(opts) {
     // ce qu'il y a dedans est mesuré
     const isColumn = el => { const pe = el.parentElement; if (!pe || pe === W) return false; const r = el.getBoundingClientRect(), q = pe.getBoundingClientRect(); return oneSide(r) && fullW(q) && Math.abs(r.height - q.height) < 3 && [...pe.children].filter(x => x !== el && x.getBoundingClientRect().width > 0 && Math.min(r.bottom, x.getBoundingClientRect().bottom) - Math.max(r.top, x.getBoundingClientRect().top) > 4).length > 0; };
     const measured = [];
+    const cases = [];
     for (const it of items) {
         if (!visible(it.el) || it.el.closest(SKIP) || posOut(it.el) || it.el.tagName === 'LEGEND' || it.el.closest('.modal-head + .h-sticky, [data-glue-ok]')) continue;
-        if (it.kind === 'case' && it.el.closest('label')) continue; // la case et son texte : mesurés par le texte
+        if (it.kind === 'case' && it.el.closest('label')) { cases.push(it.r.left - inner.left); continue; } // la case et son texte : mesurés par le texte
         const {r, vClip, hClip, scrollL, scrollR} = clipRect(it.el, it.r);
         if (r.right - r.left < 1 || r.bottom - r.top < 1) continue;
         if (it.kind !== 'texte' && isBand(it.el)) continue; // le bandeau lui-même
@@ -191,10 +193,18 @@ function detect3(opts) {
         add('bord|' + pathOf(it.el.parentElement) + '|' + describe(it.el) + '|' + sides, {type: 'bord', kind: it.kind, label: it.label, item: describe(it.el), box: pathOf(it.el.parentElement), bad: bad.join(', '), where: hb ? 'en-tête/barre' : band ? 'bandeau ' + describe(band) : 'corps'});
     }
     if (opts.pass === 'bottom') return out;
+    // un champ où l'on ne peut pas écrire : moins de 40 px de large (sur téléphone, une autre colonne de la ligne a pris la place)
+    for (const el of W.querySelectorAll('input:not([type=checkbox], [type=radio], [type=color], [type=range], [type=hidden], [type=file], [type=button], [type=submit], [type=image]), select, textarea')) {
+        if (!visible(el) || el.closest(SKIP) || cs(el).opacity === '0') continue;
+        const large = el.getBoundingClientRect().width;
+        if (large > 0 && large < 40) add('etroit|' + pathOf(el.parentElement) + '|' + describe(el), {type: 'étroit', kind: 'champ', label: (el.getAttribute('aria-label') || el.placeholder || el.name || '').slice(0, 40), item: describe(el), box: pathOf(el.parentElement), bad: `${Math.round(large)} px de large`});
+    }
     // le double padding : plus de 44 px des deux côtés, partout, sans que ce soit centré exprès
     const body = measured.filter(m => !m.hb && m.g.l >= 0 && m.g.r >= 0);
     if (body.length && iw > 320) {
-        const minL = Math.min(...body.map(m => m.g.l)), minR = Math.min(...body.map(m => m.g.r));
+        // ce qui se voit à gauche du texte compte aussi : la case à cocher de son libellé, l'icône d'une ligne « Rien ici »
+        const icones = [...W.querySelectorAll('.empty-line-ico, .empty-state-ico')].filter(visible).map(e => e.getBoundingClientRect().left - inner.left);
+        const minL = Math.min(...body.map(m => m.g.l), ...[...cases, ...icones].filter(x => x >= 0)), minR = Math.min(...body.map(m => m.g.r));
         const narrow = body.filter(m => m.it.r.right - m.it.r.left < iw * 0.7);
         const centred = narrow.length > 0 && narrow.every(m => Math.abs(m.g.l - m.g.r) < 8 || /center/.test(cs(m.it.el.parentElement || m.it.el).textAlign) || /center/.test(cs(m.it.el.parentElement || m.it.el).justifyContent) || /center/.test(cs(m.it.el.parentElement || m.it.el).alignItems));
         if (minL > DOUBLE && minR > DOUBLE && !centred) add('double', {type: 'double', kind: 'marges', label: `${Math.round(minL)} px à gauche, ${Math.round(minR)} px à droite`, item: '', box: '', bad: 'double padding'});
@@ -331,7 +341,7 @@ if (require.main === module) (async () => {
         await top(sel);
         return [...a, ...(Array.isArray(b) ? b : [])];
     };
-    const fmt = f => `${f.type === 'bord' ? 'collé au bord' : f.type === 'voisins' ? `${f.kind} collés` : f.type === 'libellé' ? 'champ collé à son libellé' : 'double padding'} ${f.bad} — ${f.kind} « ${f.label} » (${f.item})${f.box ? ' dans ' + f.box : ''}${f.where && f.where !== 'corps' ? ' [' + f.where + ']' : ''}`;
+    const fmt = f => `${f.type === 'bord' ? 'collé au bord' : f.type === 'voisins' ? `${f.kind} collés` : f.type === 'libellé' ? 'champ collé à son libellé' : f.type === 'étroit' ? 'champ trop étroit pour écrire' : 'double padding'} ${f.bad} — ${f.kind} « ${f.label} » (${f.item})${f.box ? ' dans ' + f.box : ''}${f.where && f.where !== 'corps' ? ' [' + f.where + ']' : ''}`;
     const slug = s => s.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'fenetre';
 
     /* ── les fenêtres trouvées : signature → {recette, fautes par largeur} ; rattachées à leur création recensée ── */

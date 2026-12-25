@@ -13863,6 +13863,7 @@
 @media (max-width: 640px){
   :root[data-lc-density] .sp-exp-table tr{padding:calc(4px * var(--lc-sp)) 0}
   :root[data-lc-density] .sp-exp-table tr{gap:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+  :root[data-lc-density] .sp-rrow{margin-bottom:calc(14px * var(--lc-sp))}
 }
 :root[data-theme="dark"] .sp-mcard.is-on:is([data-lc-sh="douces"], [data-lc-sh="douces"] *), :root[data-theme="dark"] .sp-rot:is([data-lc-sh="douces"], [data-lc-sh="douces"] *), :root[data-theme="dark"] .sp-mdetail:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root[data-theme="dark"] .sp-mcard.is-on:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *), :root[data-theme="dark"] .sp-rot:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *), :root[data-theme="dark"] .sp-mdetail:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}

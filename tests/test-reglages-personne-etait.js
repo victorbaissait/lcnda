@@ -20,6 +20,7 @@ const {spawn, spawnSync} = require('child_process');
 let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+const glisser = require('./lib/glisser.js');
 let fails = 0;
 const t = async (name, fn) => { if (process.env.PFC_ONLY && !new RegExp(process.env.PFC_ONLY).test(name)) return; try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -122,10 +123,9 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await until(async () => (await rows()).indexOf('p:sport') === i - 1, 'Alt + ↑ deux fois');
             await toastUndo('déplacé');
             await until(async () => (await rows()).indexOf('p:sport') === i, '↶ Annuler : une ligne plus bas');
-            // glisser ⠿ : « Médecin » tout en haut
             // glisser ⠿ : « Médecin » deux lignes plus haut
             const r1 = await rows(), d = r1.indexOf('p:doctor'), target = r1[d - 2];
-            await p.locator('#pfc-order [data-order-key="p:doctor"] .order-grip').dragTo(p.locator(`#pfc-order [data-order-key="${target}"]`), {targetPosition: {x: 40, y: 3}});
+            await glisser(p, '#pfc-order [data-order-key="p:doctor"] .order-grip', `#pfc-order [data-order-key="${target}"]`, {x: 40, y: 3});
             await until(async () => (await rows()).indexOf('p:doctor') === d - 2, 'glissé deux lignes plus haut');
             await until(async () => (await cfg())?.order?.indexOf('p:doctor') === d - 2, 'gardé');
         });

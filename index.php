@@ -286,7 +286,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/insee-donnees.css?v=2">
     <link rel="stylesheet" href="assets/css/place-photos.css?v=1">
     <link rel="stylesheet" href="assets/css/journee.css?v=1">
-    <link rel="stylesheet" href="assets/css/suivi.css?v=8">
+    <link rel="stylesheet" href="assets/css/suivi.css?v=9">
     <link rel="stylesheet" href="assets/css/suivi-plus2.css?v=4">
     <link rel="stylesheet" href="assets/css/suivi-soins.css?v=3">
     <link rel="stylesheet" href="assets/css/suivi-nature.css?v=2">
@@ -358,7 +358,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
     <link rel="stylesheet" href="assets/css/apparence-traits.css?v=93" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=145" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=146" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=16">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -2309,7 +2309,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-suivi-audit.js?v=1" defer></script>
 <script src="assets/js/heritage-suivi-fiche.js?v=13" defer></script>
 <script src="assets/js/heritage-suivi-partage.js?v=3" defer></script>
-<script src="assets/js/heritage-suivi-plus.js?v=3" defer></script>
+<script src="assets/js/heritage-suivi-plus.js?v=4" defer></script>
 <script src="assets/js/heritage-suivi-plus2.js?v=7" defer></script>
 <script src="assets/js/heritage-suivi-soins.js?v=5" defer></script><!-- 🩺 🐣 🏡 📢 soins, reproduction, tous les jours, affiche « Animal perdu » (lib/suivi_soins.php) -->
 <script src="assets/js/heritage-suivi-nature.js?v=7" defer></script><!-- 🌿 nichoirs, oiseaux du jardin, dates d’arrivée, Darwin Core, aquarium, registre, page souvenir, saisie rapide, widgets (lib/suivi_nature.php) -->

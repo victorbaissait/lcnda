@@ -320,6 +320,11 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) });
                         await p.click('[data-pblock="animal_health"] [data-spl-convert]'); await p.waitForSelector('dialog[open] [data-spl-rrow]');
                         assert.equal(await p.$$eval('dialog[open] [data-spl-rrow]', x => x.length), 4);
                         assert.equal(await p.$$eval('dialog[open] input.is-ask', x => x.length), 3, 'les « ? » à compléter');
+                        // la même fenêtre sur un écran de téléphone : l'aliment sur toute la largeur, chaque case assez large pour y écrire
+                        const avant = p.viewportSize(); await p.setViewportSize({ width: 390, height: 844 });
+                        const cases = await p.$eval('dialog[open] [data-spl-rrow]', r => Object.fromEntries([...r.children].map(c => [c.dataset.k || 'x', Math.round(c.getBoundingClientRect().width)])));
+                        await p.setViewportSize(avant);
+                        assert.ok(cases.food >= 220 && cases.qty >= 60 && cases.unit >= 45 && cases.moment >= 60, 'ration à 390 px : ' + JSON.stringify(cases));
                         await p.fill('dialog[open] [data-spl-rrow]:nth-child(1) [data-k=qty]', '4'); await p.fill('dialog[open] [data-spl-rrow]:nth-child(2) [data-k=qty]', '4');
                         await submit(p);
                         await reveal(p, 'animal_health', '.sp-rline');
