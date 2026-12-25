@@ -19,7 +19,7 @@ Labyrinthe ¦ Λαβύρινθος ¦ Лабиринт
 ⛀ Dames ¦ ⛀ Ντάμα ¦ ⛀ Дама
 🁫 Dominos ¦ 🁫 Ντόμινο ¦ 🁫 Домино
 🎲 Yams ¦ 🎲 Γιάτζι ¦ 🎲 Ямб
-Dames ¦ Ντάμα ¦ Дама
+Dames ¦ Ντάμα ¦ Шашки
 Dominos ¦ Ντόμινο ¦ Домино
 Yams ¦ Γιάτζι ¦ Ямб
 jeu|Nouvelle partie ¦ Νέα παρτίδα ¦ Нова игра
@@ -78,7 +78,7 @@ Tour de {name} ¦ Σειρά του/της {name} ¦ Ред на {name}
 Partie terminée ¦ Η παρτίδα τελείωσε ¦ Играта свърши
 Cases choisies ¦ Επιλεγμένα τετράγωνα ¦ Избрани полета
 Avancer, reculer ou retour au départ. ¦ Μπροστά, πίσω ή επιστροφή στην αφετηρία. ¦ Напред, назад или връщане в началото.
-Case ¦ Τετράγωνο ¦ Поле
+Case ¦ Κουτί ¦ Квадратче
 Effet ¦ Αποτέλεσμα ¦ Ефект
 Avancer vers… ¦ Προχώρησε προς… ¦ Напред към…
 Revenir à… ¦ Γύρνα πίσω στο… ¦ Назад към…
@@ -619,7 +619,7 @@ Le temps qui reste ¦ Ο χρόνος που απομένει ¦ Оставащ�
 Échec ! ¦ Σαχ! ¦ Шах!
 Pièces prises ¦ Κομμάτια που φαγώθηκαν ¦ Взети фигури
 L’échiquier ¦ Η σκακιέρα ¦ Шахматната дъска
-Promotion ¦ Προαγωγή ¦ Произвеждане
+Promotion ¦ Προαγωγή ¦ Превръщане
 <b>Ton pion arrive au bout :</b> choisis ce qu’il devient. ¦ <b>Το πιόνι σου φτάνει στην άκρη:</b> διάλεξε τι θα γίνει. ¦ <b>Пешката ти стигна до края:</b> избери в какво да се превърне.
 {a} prend {b}. ¦ Ο/Η {a} τρώει τον/την {b}. ¦ {a} взема {b}.
 Les coups joués ¦ Οι κινήσεις που παίχτηκαν ¦ Изиграните ходове
@@ -872,7 +872,7 @@ gardé ¦ κρατημένο ¦ задържан
 À {name} : lance les dés. ¦ Σειρά του/της {name}: ρίξε τα ζάρια. ¦ Ред е на {name}: хвърли заровете.
 {name} joue… ¦ Ο/Η {name} παίζει… ¦ {name} играе…
 Les dés ¦ Τα ζάρια ¦ Заровете
-Relancer ¦ Ξαναρίξε ¦ Хвърли отново
+Relancer ¦ Υπενθύμισε ¦ Напомни отново
 Lancer ¦ Ρίξε ¦ Хвърли
 =lancer ¦ ρίψη|ρίψεις ¦ хвърляне|хвърляния
 =lancer restant ¦ ρίψη που απομένει|ρίψεις που απομένουν ¦ оставащо хвърляне|оставащи хвърляния
@@ -1199,9 +1199,9 @@ Gros·se dormeur·se ¦ Υπναράς/ού ¦ Поспалив/а
 a besoin de plus de sommeil ¦ χρειάζεται περισσότερο ύπνο ¦ има нужда от повече сън
 Sociable ¦ Κοινωνικός/ή ¦ Общителен/на
 se fait vite des amis ¦ κάνει γρήγορα φίλους ¦ бързо си намира приятели
-Solitaire ¦ Μοναχικός ¦ Самотник
+Solitaire ¦ Σόλιταιρ ¦ Пасианс
 la foule lui pèse ; dehors, se débrouille mieux ¦ το πλήθος τον βαραίνει· έξω τα καταφέρνει καλύτερα ¦ тълпата му тежи; навън се справя по-добре
-Maniaque ¦ Τελειομανής ¦ Чистник
+Maniaque ¦ Τελειομανής ¦ Педантичен
 être sale lui mine le moral ¦ η βρομιά του ρίχνει το ηθικό ¦ мръсотията му разваля настроението
 🙂 Facile ¦ 🙂 Εύκολο ¦ 🙂 Лесно
 😐 Normal ¦ 😐 Κανονικό ¦ 😐 Нормално
@@ -1415,7 +1415,7 @@ Village ¦ Χωριό ¦ Село
 Grande ferme ¦ Μεγάλο αγρόκτημα ¦ Голяма ферма
 Dépôt abandonné ¦ Εγκαταλειμμένη αποθήκη ¦ Изоставено депо
 Abbaye ¦ Αβαείο ¦ Абатство
-Mine ¦ Ορυχείο ¦ Мина
+Mine ¦ Ορυχείο ¦ Шахта
 Forêt ¦ Δάσος ¦ Гора
 Port fluvial ¦ Ποτάμιο λιμάνι ¦ Речно пристанище
 Château en ruine ¦ Ερειπωμένο κάστρο ¦ Разрушен замък
@@ -1976,7 +1976,7 @@ carte|Roi ¦ Ρήγας ¦ Поп
 carte|cœur ¦ κούπα ¦ купа
 carte|carreau ¦ καρό ¦ каро
 carte|pique ¦ μπαστούνι ¦ пика
-carte|trèfle ¦ σπαθί ¦ спатия
+carte|trèfle ¦ μπαστούνι ¦ спатия
 {rank} de {suit} ¦ {rank} {suit} ¦ {rank} {suit}
 Patience ¦ Πασιέντζα ¦ Пасианс
 Patiences ¦ Πασιέντζες ¦ Пасианси
@@ -2084,7 +2084,7 @@ Garde sans le chien ¦ Garde χωρίς τον σκύλο ¦ Garde без куч
 Garde contre le chien ¦ Garde εναντίον του σκύλου ¦ Garde срещу кучето
 Vice-président ¦ Αντιπρόεδρος ¦ Вицепрезидент
 Vice-clochard ¦ Υπο-αλήτης ¦ Вице-скитник
-Clochard ¦ Αλήτης ¦ Скитник
+Clochard ¦ Τελευταίος ¦ Последен
 Neutre ¦ Ουδέτερο ¦ Неутрален
 Carré de Valets ¦ Τέσσερις Βαλέδες ¦ Каре валета
 Carré de 9 ¦ Τέσσερα 9 ¦ Каре деветки
@@ -2106,7 +2106,7 @@ Une seule personne à la table, les autres joueurs sont l’ordinateur. Clique u
 Ex : La belote du dimanche ¦ Π.χ.: Η μπελότ της Κυριακής ¦ Напр.: Неделният белот
 Belote ¦ Μπελότ ¦ Белот
 Tarot à 4 ¦ Ταρό για 4 ¦ Таро за 4
-Dame de pique ¦ Ντάμα μπαστούνι ¦ Дама пика
+Dame de pique ¦ Ντάμα σπαθί ¦ Дама пика
 Huit américain ¦ Αμερικάνικο οχτώ ¦ Американска осмица
 Rami (gin) ¦ Ραμί (gin) ¦ Джин руми
 Crapette ¦ Crapette ¦ Крапет
@@ -2158,7 +2158,7 @@ sens inverse ↺ ¦ αντίθετη φορά ↺ ¦ обратна посока
 {names} passe ¦ {names} πάει πάσο ¦ {names} пасува
 Qui prend à {sym} {suit} ? ¦ Ποιος παίρνει {sym} {suit}; ¦ Кой взема {sym} {suit}?
 Second tour : on peut choisir une autre couleur. ¦ Δεύτερος γύρος: μπορείς να διαλέξεις άλλο σύμβολο. ¦ Втори кръг: можеш да избереш друга боя.
-Le chien ¦ Ο σκύλος ¦ Кучето
+Le chien ¦ Το κίτι ¦ Талон
 Le chien (6 cartes). ¦ Ο σκύλος (6 φύλλα). ¦ Кучето (6 карти).
 Contrat demandé : {contract} ({name}). ¦ Συμβόλαιο που ζητήθηκε: {contract} ({name}). ¦ Обявен договор: {contract} ({name}).
 Personne n’a encore pris. ¦ Κανείς δεν έχει πάρει ακόμη. ¦ Още никой не е взел.
@@ -3526,7 +3526,7 @@ Des 🪤 pièges, 🐈 le chat chasse. 🫙 réserves fermées. ¦ 🪤 Παγί
 Des 🪤 pièges, 🐈 le chat chasse. des 🫙 bocaux hermétiques les arrêtent. ¦ 🪤 Παγίδες, 🐈 η γάτα κυνηγά. 🫙 αεροστεγή βάζα τους σταματούν. ¦ 🪤 Капани, 🐈 котката лови. 🫙 херметични буркани ги спират.
 Des 🪤 pièges, un 🐈 chat, 🫙 réserves fermées. ¦ 🪤 Παγίδες, μια 🐈 γάτα, 🫙 κλειστά αποθέματα. ¦ 🪤 Капани, 🐈 котка, 🫙 затворени запаси.
 Des 🪤 pièges, un 🐈 chat, des 🫙 bocaux hermétiques les arrêtent. ¦ 🪤 Παγίδες, μια 🐈 γάτα, 🫙 αεροστεγή βάζα τους σταματούν. ¦ 🪤 Капани, 🐈 котка, 🫙 херметични буркани ги спират.
-bunker|Pièces ¦ Δωμάτια ¦ Стаи
+bunker|Pièces ¦ Ανταλλακτικά ¦ Части
 bunker|Bibliothèque ¦ Βιβλιοθήκη ¦ Библиотека
 bunker|Écurie ¦ Στάβλος ¦ Конюшня
 bunker|Tableau ¦ Πίνακας ¦ Картина

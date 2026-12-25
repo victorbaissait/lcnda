@@ -41,10 +41,10 @@ Places théoriques ¦ Θεωρητικές θέσεις ¦ Теоретични 
 Places connues ¦ Γνωστές θέσεις ¦ Известни места
 places connues ¦ γνωστές θέσεις ¦ известни места
 Personnes différentes ¦ Διαφορετικά άτομα ¦ Различни хора
-Implexe ¦ Implexe ¦ Имплекс
-IMPLEXE ¦ IMPLEXE ¦ ИМПЛЕКС
-Implexe cumulé ¦ Σωρευτικό implexe ¦ Натрупан имплекс
-implexe global ¦ συνολικό implexe ¦ общ имплекс
+Implexe ¦ Επανάληψη προγόνων ¦ Имплекс
+IMPLEXE ¦ Επανάληψη προγόνων ¦ Имплекс
+Implexe cumulé ¦ Σωρευτική επανάληψη προγόνων ¦ Натрупан имплекс
+implexe global ¦ συνολική επανάληψη προγόνων ¦ общ имплекс
 ancêtres différents ¦ διαφορετικοί πρόγονοι ¦ различни предци
 ancêtres répétés ¦ επαναλαμβανόμενοι πρόγονοι ¦ повтарящи се предци
 Calcul arrêté : arbre trop grand. ¦ Ο υπολογισμός σταμάτησε: το δέντρο είναι πολύ μεγάλο. ¦ Изчислението е спряно: дървото е твърде голямо.
@@ -104,7 +104,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Αναζήτ�
 Seulement ceux posés quelque part ¦ Μόνο όσα έχουν τοποθετηθεί κάπου ¦ Само поставените някъде
 Posés quelque part ¦ Τοποθετημένα κάπου ¦ Поставени някъде
 Posé nulle part pour l’instant ¦ Δεν έχει τοποθετηθεί πουθενά προς το παρόν ¦ Все още не е поставена никъде
-Courbe ¦ Καμπύλη ¦ Крива
+Courbe ¦ Γραμμή ¦ Линия
 Aire ¦ Εμβαδόν ¦ Площ
 Anneau ¦ Δακτύλιος ¦ Пръстен
 Camembert ¦ Πίτα ¦ Кръгова
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ να μη μετρώνται τα κενά κ�
 Les étapes viennent ¦ Οι σταθμοί προέρχονται ¦ Етапите идват
 écrites à la main ¦ γραμμένοι με το χέρι ¦ написани на ръка
 des événements d’une personne ¦ από τα γεγονότα ενός ατόμου ¦ от събитията на човек
-Présentation ¦ Παρουσίαση ¦ Представяне
+Présentation ¦ Διάταξη ¦ Оформление
 par date ¦ κατά ημερομηνία ¦ по дата
 dans l’ordre écrit ¦ με τη σειρά που γράφτηκαν ¦ в написания ред
 Hauteur de la carte ¦ Ύψος του χάρτη ¦ Височина на картата
@@ -853,7 +853,7 @@ Aucune observation. ¦ Καμία παρατήρηση. ¦ Няма наблюд
 Zone fréquentée ¦ Περιοχή που συχνάζει ¦ Посещавана зона
 enveloppe des points vus ¦ περίγραμμα των σημείων που εθεάθησαν ¦ обвивка на видените точки
 Il faut au moins 3 points pour une zone. ¦ Χρειάζονται τουλάχιστον 3 σημεία για μια περιοχή. ¦ За зона са нужни поне 3 точки.
-Délai ¦ Προθεσμία ¦ Срок
+Délai ¦ Χρονικό διάστημα ¦ Интервал от време
 Ce qu’il faisait ¦ Τι καιρό έκανε ¦ Какво е било времето
 Vu par ¦ Εθεάθη από ¦ Видяно от
 Avec qui ¦ Με ποιον ¦ С кого
@@ -1101,7 +1101,7 @@ Demi-frère ou demi-sœur ¦ Ετεροθαλής αδελφός ή αδελφή
 Grand-parent / petit-enfant ¦ Παππούς/γιαγιά / εγγόνι ¦ Дядо/баба / внук
 Oncle, tante / neveu, nièce ¦ Θείος, θεία / ανιψιός, ανιψιά ¦ Чичо, леля / племенник, племенница
 Arrière-grand-parent ¦ Προπάππος/προγιαγιά ¦ Прадядо/прабаба
-Grand-oncle, grand-tante ¦ Θείος ή θεία του γονέα ¦ Прачичо, пралеля
+Grand-oncle, grand-tante ¦ Μεγάλος θείος, μεγάλη θεία ¦ Прачичо, пралеля
 Cousin germain (1C) ¦ Πρώτος ξάδερφος (1C) ¦ Първи братовчед (1C)
 Cousin germain, une génération d’écart (1C1R) ¦ Πρώτος ξάδερφος, μία γενιά διαφορά (1C1R) ¦ Първи братовчед, едно поколение разлика (1C1R)
 Cousin germain, deux générations d’écart (1C2R) ¦ Πρώτος ξάδερφος, δύο γενιές διαφορά (1C2R) ¦ Първи братовчед, две поколения разлика (1C2R)
@@ -1151,7 +1151,7 @@ Colonnes reconnues (à vérifier) ¦ Στήλες που αναγνωρίστη�
 =cochée ¦ επιλεγμένη|επιλεγμένες ¦ отметнато|отметнати
 =ancêtre possible ¦ πιθανός πρόγονος|πιθανοί πρόγονοι ¦ възможен предшественик|възможни предшественика
 Un groupe range ensemble les correspondances d’une même branche. ¦ Μια ομάδα συγκεντρώνει τις αντιστοιχίες του ίδιου κλάδου. ¦ Групата събира съвпаденията от един и същ клон.
-arrière-grands-parents ¦ προπαππούδες ¦ прадеди
+arrière-grands-parents ¦ προπαππούδες ¦ прадядовци и прабаби
 🎯 Ancêtres communs ¦ 🎯 Κοινοί πρόγονοι ¦ 🎯 Общи предци
 🤔 Ancêtres probables ¦ 🤔 Πιθανοί πρόγονοι ¦ 🤔 Вероятни предци
 Ancêtre commun encore inconnu ¦ Κοινός πρόγονος ακόμη άγνωστος ¦ Общият предшественик още е неизвестен
@@ -1170,7 +1170,7 @@ Ancêtre supposé ¦ Υποτιθέμενος πρόγονος ¦ Предпол
 ♂ ADN-Y — lignée paternelle directe ¦ ♂ DNA-Y — άμεση πατρική γραμμή ¦ ♂ Y-ДНК — пряка бащина линия
 ♀ ADN mitochondrial — lignée maternelle directe ¦ ♀ Μιτοχονδριακό DNA — άμεση μητρική γραμμή ¦ ♀ Митохондриална ДНК — пряка майчина линия
 ✕ ADN-X — ancêtres possibles ¦ ✕ DNA-X — πιθανοί πρόγονοι ¦ ✕ X-ДНК — възможни предци
-Endogamie et implexe ¦ Ενδογαμία και implexe ¦ Ендогамия и имплекс
+Endogamie et implexe ¦ Ενδογαμία και επανάληψη προγόνων ¦ Ендогамия и имплекс
 Placer une correspondance ¦ Τοποθέτηση μιας αντιστοιχίας ¦ Постави съвпадение
 Confidentialité et éthique ¦ Απόρρητο και ηθική ¦ Поверителност и етика
 Colonnes du tableau des correspondances ¦ Στήλες του πίνακα αντιστοιχιών ¦ Колони на таблицата със съвпадения
@@ -1264,7 +1264,7 @@ Métiers de père en fils (flux sur plusieurs générations) ¦ Επαγγέλμ
 Chaque couple est un point : sa distance au centre est celle qui séparait les lieux de naissance des deux époux. ¦ Κάθε ζευγάρι είναι ένα σημείο: η απόστασή του από το κέντρο είναι αυτή που χώριζε τους τόπους γέννησης των δύο συζύγων. ¦ Всяка двойка е точка: разстоянието ѝ до центъра е това, което е делило местата на раждане на двамата съпрузи.
 Rayon des mariages (distance entre les villages des époux) ¦ Ακτίνα των γάμων (απόσταση μεταξύ των χωριών των συζύγων) ¦ Радиус на браковете (разстояние между селата на съпрузите)
 Par génération : les ancêtres qu’on devrait avoir (2, 4, 8…), les places trouvées et les personnes différentes. ¦ Ανά γενιά: οι πρόγονοι που θα έπρεπε να έχουμε (2, 4, 8…), οι θέσεις που βρέθηκαν και τα διαφορετικά άτομα. ¦ По поколения: предците, които би трябвало да имаме (2, 4, 8…), намерените места и различните хора.
-Implexe (ancêtres théoriques et réels) ¦ Implexe (θεωρητικοί και πραγματικοί πρόγονοι) ¦ Имплекс (теоретични и реални предци)
+Implexe (ancêtres théoriques et réels) ¦ Επανάληψη προγόνων (θεωρητικοί και πραγματικοί πρόγονοι) ¦ Имплекс (теоретични и реални предци)
 Descendance en rectangles (icicle) ¦ Απόγονοι σε ορθογώνια (icicle) ¦ Потомство в правоъгълници (icicle)
 Prénoms transmis (parrain, marraine → filleul) ¦ Ονόματα που μεταδόθηκαν (νονός, νονά → βαφτιστήρι) ¦ Предадени имена (кръстник, кръстница → кръщелник)
 Causes de décès en anneaux (familles puis détail) ¦ Αιτίες θανάτου σε δακτυλίους (κατηγορίες και μετά λεπτομέρειες) ¦ Причини за смърт в пръстени (групи, после подробности)
@@ -1521,7 +1521,7 @@ Les jauges ¦ Οι δείκτες ¦ Индикаторите
 Les lignes ¦ Οι γραμμές ¦ Редовете
 Un symbole vaut ¦ Ένα σύμβολο αξίζει ¦ Един символ се равнява на
 Taille des symboles ¦ Μέγεθος των συμβόλων ¦ Размер на символите
-Légende ¦ Υπόμνημα ¦ Легенда
+Légende ¦ Λεζάντα ¦ Надпис
 En bas ¦ Κάτω ¦ Долу
 Couleurs par défaut ¦ Προεπιλεγμένα χρώματα ¦ Цветове по подразбиране
 Sépia (ancien) ¦ Σέπια (παλιό) ¦ Сепия (старинно)
@@ -1551,7 +1551,7 @@ Je ne sais pas (barres ou colonnes) ¦ Δεν ξέρω (ράβδοι ή στήλ
 Hémicycle (sièges) ¦ Ημικύκλιο (έδρες) ¦ Полукръг (места)
 Valeur du haut (la plus grande barre, ou 100 %) ¦ Τιμή της κορυφής (η μεγαλύτερη ράβδος ή 100 %) ¦ Горна стойност (най-големият стълб или 100 %)
 D’après une image ¦ Από μια εικόνα ¦ По изображение
-Président ¦ Πρόεδρος ¦ Председател
+Président ¦ Πρόεδρος ¦ Президент
 Majorité ¦ Πλειοψηφία ¦ Мнозинство
 Indépendants ¦ Ανεξάρτητοι ¦ Независими
 Liste du maire ¦ Συνδυασμός του δημάρχου ¦ Листата на кмета
@@ -1669,8 +1669,8 @@ Chargement des sortes d’événements… ¦ Φόρτωση των ειδών γ
 Quelle sorte d’événement ¦ Ποιο είδος γεγονότος ¦ Кой вид събитие
 Seulement mes ancêtres (lignée Sosa) ¦ Μόνο οι πρόγονοί μου (γραμμή Sosa) ¦ Само моите предци (линия Sosa)
 Jusqu’à l’année ¦ Έως το έτος ¦ До година
-Départ ¦ Αφετηρία ¦ Тръгване
-Arrivée ¦ Προορισμός ¦ Пристигане
+Départ ¦ Αναχώρηση ¦ Тръгване
+Arrivée ¦ Άφιξη ¦ Пристигане
 📍 Les lieux du tableau ¦ 📍 Οι τόποι του πίνακα ¦ 📍 Местата от таблицата
 🔍 Retrouver les lieux sans position ¦ 🔍 Εύρεση των τόπων χωρίς θέση ¦ 🔍 Намери местата без позиция
 Choisis d’abord une sorte d’événement. ¦ Διάλεξε πρώτα ένα είδος γεγονότος. ¦ Първо избери вид събитие.
@@ -1789,7 +1789,7 @@ Par siècle du mariage ¦ Ανά αιώνα του γάμου ¦ По век н�
 Selon la distance ¦ Ανάλογα με την απόσταση ¦ Според разстоянието
 Où allait-on chercher son conjoint ? ¦ Πού πήγαιναν να βρουν σύζυγο; ¦ Къде са търсили съпруг или съпруга?
 Montrer les ancêtres possibles ¦ Εμφάνιση των πιθανών προγόνων ¦ Покажи възможните предци
-Mon implexe, génération par génération ¦ Το implexe μου, γενιά προς γενιά ¦ Моят имплекс, поколение по поколение
+Mon implexe, génération par génération ¦ Η επανάληψη προγόνων μου, γενιά προς γενιά ¦ Моят имплекс, поколение по поколение
 En % du total ¦ Σε % του συνόλου ¦ В % от общото
 Les années ¦ Τα έτη ¦ Годините
 Ordre des mères ¦ Σειρά των μητέρων ¦ Ред на майките

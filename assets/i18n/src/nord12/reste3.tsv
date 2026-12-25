@@ -677,7 +677,7 @@ Date de départ ¦ Дата отъезда ¦ Дата від’їзду
 Qui part ? Nom, prénom ¦ Кто уезжает? Фамилия, имя ¦ Хто їде? Прізвище, ім’я
 Nom du navire ¦ Название судна ¦ Назва судна
 (une par ligne) ¦ (по одному в строке) ¦ (по одному в рядку)
-Deux cousins du village ¦ Два двоюродных брата из деревни ¦ Двоє двоюрідних братів із села
+Deux cousins du village ¦ Два кузена из деревни ¦ Двоє двоюрідних братів із села
 Partis avec (texte libre, si pas de fiche) ¦ Уехали вместе с (свободный текст, если нет карточки) ¦ Поїхали разом із (вільний текст, якщо немає картки)
 (si elle est ailleurs que le port) ¦ (если оно не в порту) ¦ (якщо воно не в порту)
 Référence (archive, registre, page) ¦ Ссылка (архив, книга записей, страница) ¦ Посилання (архів, книга записів, сторінка)
@@ -874,7 +874,7 @@ Circuit remis à faire. ¦ Маршрут снова к выполнению. ¦
 cette personne seulement ¦ только этот человек ¦ лише ця людина
 et ses ascendants ¦ и его предки ¦ і її предки
 et ses descendants ¦ и его потомки ¦ і її нащадки
-sur ¦ на ¦ на
+sur ¦ из ¦ з
 Modifier le circuit ¦ Изменить маршрут ¦ Змінити маршрут
 Nouveau circuit ¦ Новый маршрут ¦ Новий маршрут
 Brive-la-Gaillarde (hôtel, gîte…) ¦ Брив-ла-Гайард (гостиница, гостевой дом…) ¦ Брив-ла-Ґаяр (готель, гостьовий будинок…)
@@ -1053,7 +1053,7 @@ générations ¦ поколений ¦ поколінь
 Les journaux des marches et opérations (JMO) sont les carnets où chaque unité notait jour après jour où elle était et ce qu’elle faisait. Ils sont numérisés sur Mémoire des hommes (rubrique « Journaux des unités, 1914-1918 »). Colle l’adresse exacte du journal dans la fiche pour l’ouvrir en un clic. ¦ Журналы боевых действий (JMO) — тетради, в которых каждая часть день за днём записывала, где она была и что делала. Они оцифрованы на Mémoire des hommes (раздел «Journaux des unités, 1914-1918»). Вставь точный адрес журнала в карточку, чтобы открывать его одним кликом. ¦ Журнали бойових дій (JMO) — зошити, у яких кожна частина день за днем записувала, де вона була й що робила. Їх оцифровано на Mémoire des hommes (розділ «Journaux des unités, 1914-1918»). Встав точну адресу журналу в картку, щоб відкривати його одним кліком.
 Retirer l’étiquette ¦ Убрать метку ¦ Прибрати мітку
 Tape pour chercher ou créer une étiquette ¦ Начни вводить, чтобы найти или создать метку ¦ Почни вводити, щоб знайти або створити мітку
-Autre (cousin, collatéral…) ¦ Другой (двоюродный брат, боковой родственник…) ¦ Інший (двоюрідний брат, бічний родич…)
+Autre (cousin, collatéral…) ¦ Другой (кузен, боковой родственник…) ¦ Інший (двоюрідний брат, бічний родич…)
 Communicable à tous ¦ Доступно всем ¦ Доступно всім
 Ouvert à tous depuis {date} ¦ Открыто для всех с {date} ¦ Відкрито для всіх з {date}
 Réservé à la famille directe jusqu’au {date} ¦ Только для прямых родственников до {date} ¦ Лише для прямих родичів до {date}
@@ -1147,7 +1147,7 @@ Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Искать… (имя,
 Déporté ¦ Депортирован ¦ Депортований
 Date d’entrée en résistance ¦ Дата вступления в Сопротивление ¦ Дата вступу до Руху Опору
 =résistant ¦ участник Сопротивления|участника Сопротивления|участников Сопротивления ¦ учасник Руху Опору|учасники Руху Опору|учасників Руху Опору
-arrêté ¦ арестован ¦ заарештований
+arrêté ¦ остановлено ¦ зупинено
 Aucun résistant ne correspond ¦ Ни один участник Сопротивления не подходит ¦ Жоден учасник Руху Опору не підходить
 Un nom, une cote, un titre ¦ Имя, шифр, название ¦ Ім’я, шифр, назва
 Un récit, une transcription, des souvenirs ¦ Рассказ, транскрипция, воспоминания ¦ Розповідь, транскрипція, спогади
@@ -1227,7 +1227,7 @@ résolue ¦ решена ¦ розв’язана
 Les signatures relevées. ¦ Найденные подписи. ¦ Знайдені підписи.
 Ce que la personne a créé. ¦ Что создал этот человек. ¦ Що створила ця людина.
 Où elle se trouve ¦ Где находится ¦ Де знаходиться
-écrit ¦ письменный ¦ письмовий
+écrit ¦ литература ¦ письменство
 Les biens inventoriés. ¦ Имущество из описи. ¦ Майно з опису.
 Le garde ¦ Хранит ¦ Зберігає
 Les originaux gardés dans la famille. ¦ Оригиналы, хранящиеся в семье. ¦ Оригінали, що зберігаються в родині.

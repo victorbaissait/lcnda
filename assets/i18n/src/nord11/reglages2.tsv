@@ -186,10 +186,10 @@ lien|père ¦ cha ¦ ayah
 lien|parent ¦ cha mẹ ¦ orang tua
 lien|grand-mère ¦ bà ¦ nenek
 lien|grand-père ¦ ông ¦ kakek
-lien|arrière-grand-mère ¦ bà cố ¦ nenek buyut
-lien|arrière-grand-père ¦ ông cố ¦ kakek buyut
-lien|arrière-arrière-grand-mère ¦ bà sơ ¦ nenek canggah
-lien|arrière-arrière-grand-père ¦ ông sơ ¦ kakek canggah
+lien|arrière-grand-mère ¦ cụ bà ¦ nenek buyut
+lien|arrière-grand-père ¦ cụ ông ¦ kakek buyut
+lien|arrière-arrière-grand-mère ¦ kỵ bà ¦ nenek canggah
+lien|arrière-arrière-grand-père ¦ kỵ ông ¦ kakek canggah
 lien|fille ¦ con gái ¦ anak perempuan
 lien|fils ¦ con trai ¦ anak laki-laki
 lien|enfant ¦ con ¦ anak
@@ -203,24 +203,24 @@ lien|sœur ¦ chị em gái ¦ saudara perempuan
 lien|frère ¦ anh em trai ¦ saudara laki-laki
 lien|tante ¦ cô/dì ¦ bibi
 lien|oncle ¦ chú/bác/cậu ¦ paman
-lien|grand-tante ¦ bà cô/bà dì ¦ bibi kakek-nenek
-lien|grand-oncle ¦ ông chú/ông bác ¦ paman kakek-nenek
-lien|arrière-grand-tante ¦ cụ cô/cụ dì ¦ bibi buyut
-lien|arrière-grand-oncle ¦ cụ chú/cụ bác ¦ paman buyut
-lien|arrière-arrière-grand-tante ¦ kỵ cô/kỵ dì ¦ bibi canggah
-lien|arrière-arrière-grand-oncle ¦ kỵ chú/kỵ bác ¦ paman canggah
+lien|grand-tante ¦ bà cô/bà dì ¦ saudara perempuan kakek/nenek
+lien|grand-oncle ¦ ông chú/ông bác ¦ saudara laki-laki kakek/nenek
+lien|arrière-grand-tante ¦ cụ cô/cụ dì ¦ saudara perempuan buyut
+lien|arrière-grand-oncle ¦ cụ chú/cụ bác ¦ saudara laki-laki buyut
+lien|arrière-arrière-grand-tante ¦ kỵ cô/kỵ dì ¦ saudara perempuan canggah
+lien|arrière-arrière-grand-oncle ¦ kỵ chú/kỵ bác ¦ saudara laki-laki canggah
 lien|nièce ¦ cháu gái (con anh chị em) ¦ keponakan perempuan
 lien|neveu ¦ cháu trai (con anh chị em) ¦ keponakan laki-laki
-lien|petite-nièce ¦ cháu gái họ (đời thứ hai) ¦ cucu keponakan perempuan
-lien|petit-neveu ¦ cháu trai họ (đời thứ hai) ¦ cucu keponakan laki-laki
-lien|arrière-petite-nièce ¦ chắt gái họ ¦ cicit keponakan perempuan
-lien|arrière-petit-neveu ¦ chắt trai họ ¦ cicit keponakan laki-laki
-lien|arrière-arrière-petite-nièce ¦ chút gái họ ¦ canggah keponakan perempuan
-lien|arrière-arrière-petit-neveu ¦ chút trai họ ¦ canggah keponakan laki-laki
-lien|cousin germain ¦ anh em họ (bậc một) ¦ sepupu laki-laki (sekali)
-lien|cousine germaine ¦ chị em họ (bậc một) ¦ sepupu perempuan (sekali)
-lien|cousin issu de germains ¦ anh em họ bậc hai ¦ sepupu dua kali laki-laki
-lien|cousine issue de germains ¦ chị em họ bậc hai ¦ sepupu dua kali perempuan
+lien|petite-nièce ¦ cháu gái (cháu của anh chị em) ¦ cucu keponakan perempuan
+lien|petit-neveu ¦ cháu trai (cháu của anh chị em) ¦ cucu keponakan laki-laki
+lien|arrière-petite-nièce ¦ chắt gái của anh chị em ¦ cicit keponakan perempuan
+lien|arrière-petit-neveu ¦ chắt trai của anh chị em ¦ cicit keponakan laki-laki
+lien|arrière-arrière-petite-nièce ¦ chút gái của anh chị em ¦ canggah keponakan perempuan
+lien|arrière-arrière-petit-neveu ¦ chút trai của anh chị em ¦ canggah keponakan laki-laki
+lien|cousin germain ¦ anh em họ (đời thứ nhất) ¦ sepupu laki-laki (sekali)
+lien|cousine germaine ¦ chị em họ (đời thứ nhất) ¦ sepupu perempuan (sekali)
+lien|cousin issu de germains ¦ anh em họ đời thứ hai ¦ sepupu dua kali laki-laki
+lien|cousine issue de germains ¦ chị em họ đời thứ hai ¦ sepupu dua kali perempuan
 lien|cousin éloigné ¦ anh em họ xa ¦ sepupu jauh laki-laki
 lien|cousine éloignée ¦ chị em họ xa ¦ sepupu jauh perempuan
 lien|cousin ¦ anh em họ ¦ sepupu laki-laki
@@ -712,7 +712,7 @@ Qui se suivent ¦ Liên tiếp ¦ Berurutan
 Quitter le mode simple ¦ Thoát chế độ đơn giản ¦ Keluar dari mode sederhana
 Rattaché à ¦ Liên kết với ¦ Terhubung ke
 Recherche et enquêtes ¦ Nghiên cứu và tìm hiểu ¦ Riset dan penelusuran
-Reculer le morceau → ¦ Lùi đoạn nhạc → ¦ Mundurkan potongan →
+Reculer le morceau → ¦ Lùi đoạn → ¦ Mundurkan potongan →
 Remettre un réglage exporté (fichier .json) ¦ Khôi phục một thiết lập đã xuất (tệp .json) ¦ Pulihkan pengaturan yang diekspor (berkas .json)
 Ressemblance des doublons ¦ Độ giống của bản trùng ¦ Kemiripan duplikat
 Rien ne bouge ¦ Không có gì chuyển động ¦ Tidak ada yang bergerak
@@ -1530,7 +1530,7 @@ La personne qui regarde, sa famille proche et ses descendants restent toujours v
 Montrer aussi les actes et documents ¦ Hiện cả giấy tờ và tài liệu ¦ Tampilkan juga akta dan dokumen
 Souvent difficiles à lire. ¦ Thường khó đọc. ¦ Sering sulit dibaca.
 Une écriture ancienne ou une page dense découragent ; les photos parlent à tout le monde. ¦ Chữ viết tay cổ hoặc một trang dày chữ làm người ta nản; ảnh thì ai cũng hiểu. ¦ Tulisan tangan lama atau halaman yang padat membuat orang enggan; foto bisa dipahami semua orang.
-Le temps de regarder, et de dire « Oh, c’est ta tante ! ». ¦ Đủ thời gian để xem, và để nói “Ồ, đó là dì của con!”. ¦ Waktu untuk melihat, dan berkata “Oh, itu bibimu!”.
+Le temps de regarder, et de dire « Oh, c’est ta tante ! ». ¦ Đủ thời gian để xem, và để nói “Ồ, đó là cô/dì của con!”. ¦ Waktu untuk melihat, dan berkata “Oh, itu bibimu!”.
 Faire défiler tout seul en ouvrant le diaporama ¦ Tự chạy khi mở trình chiếu ¦ Putar otomatis saat membuka tayangan slide
 La tablette posée sur le buffet devient un cadre photo de famille. ¦ Chiếc máy tính bảng đặt trên tủ trở thành khung ảnh gia đình. ¦ Tablet di atas bufet menjadi bingkai foto keluarga.
 Garder le doigt sur « 🔒 Quitter le mode simple » (sur l’accueil seulement). ¦ Giữ ngón tay trên “🔒 Thoát chế độ đơn giản” (chỉ ở màn hình chính). ¦ Tahan jarimu di “🔒 Keluar dari mode sederhana” (hanya di beranda).

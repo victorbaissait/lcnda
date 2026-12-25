@@ -151,7 +151,7 @@ Chapitres copiés. ¦ Đã sao chép các chương. ¦ Bab disalin.
 Clique sur la frise pour te placer, sur un élément pour le choisir ; glisse un élément pour le déplacer dans le temps, ou sur une autre piste du même genre (vidéos et photos vont sur toutes les pistes vidéo, texte ↔ texte, son ↔ son). Espace = lire / pause · ⌫ ou Suppr = enlever · B = couper ici · ◇ = image clé · 🧲 un élément glissé se colle aux autres (Alt / Option : sans aimant) · 🔒 une piste verrouillée ne bouge plus. ¦ Nhấp vào dòng thời gian để đặt vị trí, vào một mục để chọn nó; kéo một mục để di chuyển theo thời gian, hoặc sang một rãnh khác cùng loại (video và ảnh đi được mọi rãnh video, chữ ↔ chữ, âm thanh ↔ âm thanh). Phím cách = phát / tạm dừng · ⌫ hoặc Delete = bỏ đi · B = cắt tại đây · ◇ = khung hình chính · 🧲 mục được kéo sẽ dính vào các mục khác (Alt / Option: không bắt dính) · 🔒 rãnh đã khoá không di chuyển nữa. ¦ Klik lini masa untuk berpindah, klik item untuk memilihnya; seret item untuk menggesernya dalam waktu, atau ke trek lain yang sejenis (video dan foto ke semua trek video, teks ↔ teks, suara ↔ suara). Spasi = putar / jeda · ⌫ atau Delete = buang · B = potong di sini · ◇ = keyframe · 🧲 item yang diseret menempel ke item lain (Alt / Option: tanpa menempel) · 🔒 trek yang dikunci tidak bergerak lagi.
 Comme la 1re vidéo ¦ Như video đầu tiên ¦ Seperti video pertama
 Comme la vidéo ¦ Như video ¦ Seperti videonya
-Composition ¦ Bố cục ¦ Komposisi
+Composition ¦ Thành phần ¦ Komposisi
 Copie ce texte : ¦ Hãy sao chép đoạn chữ này: ¦ Salin teks ini:
 Couleur du fondu ¦ Màu chuyển cảnh mờ ¦ Warna fade
 Couleurs vives ¦ Màu rực rỡ ¦ Warna cerah
@@ -582,7 +582,7 @@ Exporter un fichier (MP3, WAV, FLAC…), et si tu veux une copie dans les média
 Fichiers ¦ Tệp ¦ Berkas
 Fort ¦ Mạnh ¦ Kuat
 Moyen ¦ Vừa ¦ Sedang
-Garde ¦ Giữ ¦ Tahan
+Garde ¦ Trông trẻ ¦ Penitipan anak
 Garder seulement la sélection ¦ Chỉ giữ phần đã chọn ¦ Simpan pilihan saja
 Gardée dans les versions, le son affiché ne change pas ¦ Được giữ trong các phiên bản, âm thanh đang hiển thị không đổi ¦ Disimpan di versi, suara yang ditampilkan tidak berubah
 Insérer un son… ¦ Chèn một âm thanh… ¦ Sisipkan suara…
@@ -614,7 +614,7 @@ Nouvelle piste ¦ Rãnh mới ¦ Trek baru
 Nouvelle version affichée partout. L’original est gardé. ¦ Phiên bản mới hiển thị ở mọi nơi. Bản gốc được giữ. ¦ Versi baru ditampilkan di mana-mana. Yang asli disimpan.
 Version enregistrée (l’ancienne reste affichée). ¦ Đã lưu phiên bản (bản cũ vẫn được hiển thị). ¦ Versi disimpan (yang lama tetap ditampilkan).
 Nouvelle zone ¦ Vùng mới ¦ Zona baru
-Ouverture ¦ Mở ra ¦ Pembukaan
+Ouverture ¦ Khai mạc ¦ Pembukaan
 Ouvrir un autre projet sans enregistrer ? ¦ Mở dự án khác mà không lưu? ¦ Buka proyek lain tanpa menyimpan?
 Pause quand j’écris ¦ Tạm dừng khi tôi gõ ¦ Jeda saat saya mengetik
 Peins sur une tache (toux, sonnerie, porte), puis « 🩹 Réparer ». ¦ Tô lên một vết (tiếng ho, tiếng chuông, tiếng cửa), rồi bấm “🩹 Sửa”. ¦ Kuas sebuah noda (batuk, dering, pintu), lalu “🩹 Perbaiki”.
@@ -688,7 +688,7 @@ Passe-haut ¦ Thông cao ¦ High-pass
 Passe-bas ¦ Thông thấp ¦ Low-pass
 Compresseur ¦ Bộ nén ¦ Kompresor
 Dynamique ¦ Động lực ¦ Dinamika
-Rapport ¦ Tỉ số ¦ Rasio
+Rapport ¦ Báo cáo ¦ Laporan
 Attaque ¦ Thời gian bắt ¦ Attack
 Relâche ¦ Thời gian nhả ¦ Release
 Gain de sortie ¦ Độ lợi đầu ra ¦ Gain keluaran
@@ -790,8 +790,8 @@ Clic sur une diapositive : la régler à droite · glisse-les pour les ranger ·
 Album ancien ¦ Album xưa ¦ Album lama
 Clair ¦ Sáng ¦ Terang
 Lire / pause ¦ Phát / tạm dừng ¦ Putar / jeda
-Lire ¦ Phát ¦ Putar
-Regarder ¦ Xem ¦ Tonton
+Lire ¦ Đọc ¦ Baca
+Regarder ¦ Xem ¦ Lihat
 📺 Regarder ¦ 📺 Xem ¦ 📺 Tonton
 Musique de fond ¦ Nhạc nền ¦ Musik latar
 🎵 Musique ¦ 🎵 Nhạc ¦ 🎵 Musik
@@ -872,7 +872,7 @@ Début d’une partie ¦ Bắt đầu một phần ¦ Awal sebuah bagian
 Bande, intro enregistrée ¦ Băng, đoạn mở đầu thu sẵn ¦ Rekaman, intro yang direkam
 Dernière fois ¦ Lần cuối ¦ Terakhir kali
 Reprise, invités, dédicace, 1re fois, durée… ¦ Bài cover, khách mời, lời đề tặng, lần đầu, thời lượng… ¦ Cover, bintang tamu, persembahan, pertama kali, durasi…
-＋ Un rappel ¦ ＋ Một phần biểu diễn lại ¦ ＋ Encore
+＋ Un rappel ¦ ＋ Một phần biểu diễn lại ¦ ＋ Bis
 📋 Coller une liste ¦ 📋 Dán một danh sách ¦ 📋 Tempel daftar
 📋 Copier la setlist d’un autre soir ¦ 📋 Sao chép setlist của một tối khác ¦ 📋 Salin setlist malam lain
 Copier la setlist d’un autre soir ¦ Sao chép setlist của một tối khác ¦ Salin setlist malam lain

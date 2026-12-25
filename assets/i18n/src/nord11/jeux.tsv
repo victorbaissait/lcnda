@@ -57,7 +57,7 @@ Case {n} ¦ Ô {n} ¦ Petak {n}
 SERPENTS &<br>ÉCHELLES ¦ RẮN &<br>THANG ¦ ULAR &<br>TANGGA
 JEU<br>DE L’OIE ¦ CỜ<br>NGỖNG ¦ PERMAINAN<br>ANGSA
 Suivez les flèches ¦ Đi theo mũi tên ¦ Ikuti panah
-DÉPART ¦ XUẤT PHÁT ¦ START
+DÉPART ¦ XUẤT PHÁT ¦ MULAI
 {what} vers la case {n} ¦ {what} đến ô {n} ¦ {what} ke petak {n}
 CASE ¦ Ô ¦ PETAK
 =arrivée ¦ về đích ¦ sampai finis
@@ -78,7 +78,7 @@ Tour de {name} ¦ Lượt của {name} ¦ Giliran {name}
 Partie terminée ¦ Ván đã kết thúc ¦ Permainan selesai
 Cases choisies ¦ Các ô đã chọn ¦ Petak yang dipilih
 Avancer, reculer ou retour au départ. ¦ Tiến, lùi hoặc quay về xuất phát. ¦ Maju, mundur, atau kembali ke start.
-Case ¦ Ô ¦ Petak
+Case ¦ Ô ¦ Kotak
 Effet ¦ Hiệu ứng ¦ Efek
 Avancer vers… ¦ Tiến đến… ¦ Maju ke…
 Revenir à… ¦ Lùi về… ¦ Mundur ke…
@@ -236,7 +236,7 @@ jeu|Qui ¦ Ai ¦ Siapa
 jeu|Quand ¦ Khi nào ¦ Kapan
 jeu|Où ¦ Ở đâu ¦ Di mana
 jeu|Métier ¦ Nghề nghiệp ¦ Pekerjaan
-jeu|Famille ¦ Gia đình ¦ Keluarga
+jeu|Famille ¦ Họ ¦ Keluarga
 jeu|Nom ¦ Tên ¦ Nama
 L’ancêtre caché pour {name} ¦ Tổ tiên bị giấu cho {name} ¦ Leluhur tersembunyi untuk {name}
 L’ancêtre caché ¦ Tổ tiên bị giấu ¦ Leluhur tersembunyi
@@ -872,8 +872,8 @@ gardé ¦ đã giữ ¦ disimpan
 À {name} : lance les dés. ¦ Đến lượt {name}: hãy tung xúc xắc. ¦ Giliran {name}: lempar dadunya.
 {name} joue… ¦ {name} đang chơi… ¦ {name} sedang bermain…
 Les dés ¦ Xúc xắc ¦ Dadu
-Relancer ¦ Tung lại ¦ Lempar ulang
-Lancer ¦ Tung ¦ Lempar
+Relancer ¦ Nhắc lại ¦ Tindak lanjuti
+Lancer ¦ Ném ¦ Lempar
 =lancer ¦ lượt tung ¦ lemparan
 =lancer restant ¦ lượt tung còn lại ¦ lemparan tersisa
 =partie gagnée ¦ ván thắng ¦ permainan dimenangkan
@@ -1199,7 +1199,7 @@ Gros·se dormeur·se ¦ Ngủ say ¦ Tukang tidur
 a besoin de plus de sommeil ¦ cần ngủ nhiều hơn ¦ butuh tidur lebih banyak
 Sociable ¦ Hoà đồng ¦ Ramah
 se fait vite des amis ¦ nhanh kết bạn ¦ cepat berteman
-Solitaire ¦ Thích một mình ¦ Penyendiri
+Solitaire ¦ Solitaire ¦ Solitaire
 la foule lui pèse ; dehors, se débrouille mieux ¦ đám đông làm họ mệt mỏi; ở bên ngoài thì xoay xở tốt hơn ¦ keramaian membebaninya; di luar, ia lebih bisa bertahan
 Maniaque ¦ Khó tính ¦ Rewel
 être sale lui mine le moral ¦ bị bẩn làm họ chán nản ¦ kotor membuatnya murung
@@ -2084,7 +2084,7 @@ Garde sans le chien ¦ Garde sans le chien ¦ Garde sans le chien
 Garde contre le chien ¦ Garde contre le chien ¦ Garde contre le chien
 Vice-président ¦ Phó tổng thống ¦ Wakil presiden
 Vice-clochard ¦ Phó ăn mày ¦ Wakil gelandangan
-Clochard ¦ Kẻ ăn mày ¦ Gelandangan
+Clochard ¦ Hạng bét ¦ Gelandangan
 Neutre ¦ Trung lập ¦ Netral
 Carré de Valets ¦ Tứ quý Bồi ¦ Empat Jack
 Carré de 9 ¦ Tứ quý 9 ¦ Empat 9
@@ -2158,7 +2158,7 @@ sens inverse ↺ ¦ đổi chiều ↺ ¦ arah terbalik ↺
 {names} passe ¦ {names} bỏ lượt ¦ {names} lewat
 Qui prend à {sym} {suit} ? ¦ Ai nhận {sym} {suit}? ¦ Siapa mengambil {sym} {suit}?
 Second tour : on peut choisir une autre couleur. ¦ Vòng hai: có thể chọn chất khác. ¦ Putaran kedua: boleh memilih jenis lain.
-Le chien ¦ Chien ¦ Chien
+Le chien ¦ Bài để riêng ¦ Kartu cadangan
 Le chien (6 cartes). ¦ Chien (6 lá). ¦ Chien (6 kartu).
 Contrat demandé : {contract} ({name}). ¦ Hợp đồng được yêu cầu: {contract} ({name}). ¦ Kontrak yang diminta: {contract} ({name}).
 Personne n’a encore pris. ¦ Chưa ai nhận. ¦ Belum ada yang mengambil.
@@ -3405,7 +3405,7 @@ Un chantier (des matériaux, puis des heures de travail sur place), et ils produ
 💞 Ses liens ¦ 💞 Các mối quan hệ ¦ 💞 Hubungannya
 L’entente monte en travaillant ensemble, en partant en convoi, entre maître et apprenti ; deux adultes qui s’entendent très bien peuvent former un couple (jamais deux proches parents). Les amis au même travail vont plus vite. ¦ Tình cảm tăng lên khi làm việc cùng nhau, đi chung đoàn xe, giữa thầy và người học việc; hai người lớn rất hợp nhau có thể thành một đôi (không bao giờ là họ hàng gần). Bạn bè làm cùng một việc sẽ làm nhanh hơn. ¦ Hubungan makin akrab saat bekerja bersama, pergi dalam konvoi, atau antara guru dan murid; dua orang dewasa yang sangat akur bisa menjadi pasangan (tidak pernah kerabat dekat). Teman yang bekerja bersama lebih cepat.
 Les habitants ¦ Cư dân ¦ Penghuni
-À la trappe ¦ Ở cửa hầm ¦ Di pintu tingkap
+À la trappe ¦ Ở cửa hầm ¦ Di pintu jebakan
 Les veillées ¦ Những buổi tối kể chuyện ¦ Malam bercerita
 {n} racontées le soir. ¦ {n} được kể vào buổi tối. ¦ {n} diceritakan di malam hari.
 {n} racontée le soir. ¦ {n} được kể vào buổi tối. ¦ {n} diceritakan di malam hari.

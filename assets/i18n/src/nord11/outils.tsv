@@ -2,7 +2,7 @@ fr ¦ vi ¦ id
 Génération {g} ¦ Thế hệ {g} ¦ Generasi {g}
 ★ ancêtre commun ¦ ★ tổ tiên chung ¦ ★ leluhur bersama
 Comment sont-ils parents ? ¦ Họ có quan hệ họ hàng thế nào? ¦ Bagaimana mereka bersaudara?
-cousins issus de germains aussi par {name} (implexe) ¦ anh chị em họ bậc hai cũng qua {name} (trùng lặp tổ tiên) ¦ sepupu dua kali juga melalui {name} (implex)
+cousins issus de germains aussi par {name} (implexe) ¦ anh chị em họ đời thứ hai cũng qua {name} (trùng lặp tổ tiên) ¦ sepupu dua kali juga melalui {name} (implex)
 ⚠ Lieux sans position : {list} — écris « Nom 48.11, -1.68 » ¦ ⚠ Địa điểm chưa có vị trí: {list} — hãy viết “Tên 48.11, -1.68” ¦ ⚠ Tempat tanpa posisi: {list} — tulis “Nama 48.11, -1.68”
 De la génération {a} à la génération {b}, le centre de la famille s’est déplacé de {km} km. ¦ Từ thế hệ {a} đến thế hệ {b}, trung tâm của gia đình đã dịch chuyển {km} km. ¦ Dari generasi {a} ke generasi {b}, pusat keluarga bergeser {km} km.
 Centre de gravité de {n} générations, {km} km parcourus. ¦ Trọng tâm của {n} thế hệ, đã đi {km} km. ¦ Titik pusat {n} generasi, {km} km ditempuh.
@@ -41,8 +41,8 @@ Filles ¦ Con gái ¦ Anak perempuan
 Garçons ¦ Con trai ¦ Anak laki-laki
 {n} noms sur {p} périodes. ¦ {n} tên trên {p} giai đoạn. ¦ {n} nama dalam {p} periode.
 {n} personnes comptées, {y} années. ¦ Đã đếm {n} người, {y} năm. ¦ {n} orang dihitung, {y} tahun.
-Arrière-arrière-grands-parents ¦ Ông bà sơ ¦ Canggah
-Arrière-arrière-arrière-grands-parents ¦ Ông bà kị ¦ Wareng
+Arrière-arrière-grands-parents ¦ Kỵ ông, kỵ bà ¦ Canggah
+Arrière-arrière-arrière-grands-parents ¦ Ông bà tổ đời thứ năm ¦ Wareng
 Les cartes ne sont pas chargées. ¦ Bản đồ chưa được tải. ¦ Peta belum dimuat.
 Ancêtres connus ¦ Tổ tiên đã biết ¦ Leluhur yang diketahui
 Grand-père paternel ¦ Ông nội ¦ Kakek dari ayah
@@ -319,11 +319,11 @@ Plus de décès que de naissances ¦ Số mất nhiều hơn số sinh ¦ Lebih 
 {b} naissances et {d} décès de {from} à {to}, {c} crise marquée. ¦ {b} lần sinh và {d} lần mất từ {from} đến {to}, {c} khủng hoảng được đánh dấu. ¦ {b} kelahiran dan {d} kematian dari {from} sampai {to}, {c} krisis ditandai.
 Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs enfants). ¦ Hãy thêm các con: một tên, ngày sinh, ngày mất (và hôn nhân, con cái của họ). ¦ Tambahkan anak-anak: nama, kelahiran, kematian (serta pernikahan dan anak mereka).
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Hãy thêm người (sinh, mất, giới tính) hoặc lấy những người trong dữ liệu của bạn (“Từ ứng dụng”). ¦ Tambahkan orang (kelahiran, kematian, jenis kelamin) atau ambil dari basis datamu (“Dari aplikasi”).
-Issus d’issus de germains ¦ Anh chị em họ bậc ba ¦ Sepupu tiga kali
+Issus d’issus de germains ¦ Anh chị em họ đời thứ ba ¦ Sepupu tiga kali
 Ligne directe ¦ Dòng trực hệ ¦ Garis langsung
 Oncles, tantes, neveux ¦ Chú bác, cô dì, cháu ¦ Paman, bibi, keponakan
-Cousins germains ¦ Anh chị em họ ¦ Sepupu
-Cousins issus de germains ¦ Anh chị em họ bậc hai ¦ Sepupu dua kali
+Cousins germains ¦ Anh em họ đời thứ nhất ¦ Sepupu sekali
+Cousins issus de germains ¦ Anh chị em họ đời thứ hai ¦ Sepupu dua kali
 Sans lien de sang ¦ Không cùng huyết thống ¦ Tanpa hubungan darah
 Ajoute des personnes : un nom, la personne au-dessus (vide pour le haut), les années, le lien. ¦ Hãy thêm người: một tên, người ở trên (để trống nếu là đỉnh), các năm, quan hệ. ¦ Tambahkan orang: nama, orang di atasnya (kosong untuk puncak), tahun, hubungan.
 Arbre en accordéon : {n} personnes, {r} sommets. ¦ Cây dạng đàn xếp: {n} người, {r} đỉnh. ¦ Pohon akordeon: {n} orang, {r} puncak.
@@ -335,25 +335,25 @@ parente|moi ¦ tôi ¦ aku
 parente|sœur ¦ chị/em gái ¦ saudara perempuan
 parente|frère ¦ anh/em trai ¦ saudara laki-laki
 parente|tante ¦ cô/dì ¦ bibi
-parente|oncle ¦ chú/bác ¦ paman
+parente|oncle ¦ chú/bác/cậu ¦ paman
 parente|cousin germain ¦ anh/em họ ¦ sepupu
 parente|cousine germaine ¦ chị/em họ ¦ sepupu
-parente|grand-oncle ¦ ông chú/ông bác ¦ kakek paman
+parente|grand-oncle ¦ ông chú/ông bác ¦ saudara laki-laki kakek/nenek
 parente|cousin germain de mon père ¦ anh/em họ của cha tôi ¦ sepupu ayahku
-parente|cousin issu de germains ¦ anh/em họ bậc hai ¦ sepupu dua kali
-parente|cousine issue de germains ¦ chị/em họ bậc hai ¦ sepupu dua kali
+parente|cousin issu de germains ¦ anh/em họ đời thứ hai ¦ sepupu dua kali
+parente|cousine issue de germains ¦ chị/em họ đời thứ hai ¦ sepupu dua kali
 parente|fils ¦ con trai ¦ anak laki-laki
 parente|fille ¦ con gái ¦ anak perempuan
 parente|petit-fils ¦ cháu trai ¦ cucu laki-laki
 parente|petite-fille ¦ cháu gái ¦ cucu perempuan
 parente|arrière-petit-fils ¦ chắt trai ¦ cicit laki-laki
 parente|neveu ¦ cháu trai (con anh chị em) ¦ keponakan laki-laki
-parente|petit-neveu ¦ cháu họ ¦ cucu keponakan
+parente|petit-neveu ¦ cháu trai (cháu của anh chị em) ¦ cucu keponakan
 parente|parent ¦ họ hàng ¦ kerabat
 parente|frères et sœurs ¦ anh chị em ruột ¦ saudara kandung
 parente|cousins germains ¦ anh chị em họ ¦ sepupu
-parente|cousins issus de germains ¦ anh chị em họ bậc hai ¦ sepupu dua kali
-parente|cousins issus d’issus de germains ¦ anh chị em họ bậc ba ¦ sepupu tiga kali
+parente|cousins issus de germains ¦ anh chị em họ đời thứ hai ¦ sepupu dua kali
+parente|cousins issus d’issus de germains ¦ anh chị em họ đời thứ ba ¦ sepupu tiga kali
 parente|parent et enfant ¦ cha mẹ và con ¦ orang tua dan anak
 parente|oncle ou tante et neveu ou nièce ¦ chú bác hoặc cô dì và cháu ¦ paman atau bibi dan keponakan
 parente|à la mode de Bretagne ¦ “kiểu Bretagne” (quan hệ kép) ¦ “gaya Bretagne” (hubungan ganda)
@@ -476,7 +476,7 @@ Si pas trop nombreux (60) ¦ Nếu không quá nhiều (60) ¦ Jika tidak terlal
 Les cousinages de la famille ¦ Quan hệ họ hàng trong gia đình ¦ Hubungan sepupu dalam keluarga
 Les personnes (lignes et colonnes, 40 au plus) ¦ Những người (dòng và cột, tối đa 40) ¦ Orang-orang (baris dan kolom, paling banyak 40)
 Les cases : ce que B est pour A ¦ Các ô: B là gì đối với A ¦ Sel: apa B bagi A
-Lien (père, cousin germain…) ¦ Quan hệ (cha, anh họ…) ¦ Hubungan (ayah, sepupu…)
+Lien (père, cousin germain…) ¦ Quan hệ (cha, anh em họ…) ¦ Hubungan (ayah, sepupu…)
 Le lien ¦ Quan hệ ¦ Hubungannya
 Le degré ¦ Bậc ¦ Derajatnya
 Rien (couleurs seules) ¦ Không gì (chỉ màu) ¦ Tidak ada (hanya warna)
@@ -754,7 +754,7 @@ Arrière-arrière-petits-enfants ¦ Chút ¦ Canggah (keturunan)
 Arrière-arrière-arrière-petits-enfants ¦ Chít ¦ Wareng (keturunan)
 parente|mère ¦ mẹ ¦ ibu
 parente|grand-mère ¦ bà ¦ nenek
-parente|grand-parent ¦ ông bà ¦ kakek-nenek
+parente|grand-parent ¦ ông bà ¦ kakek/nenek
 parente|enfant ¦ con ¦ anak
 parente|petit-enfant ¦ cháu ¦ cucu
 parente|arrière-grand-mère ¦ cụ bà ¦ nenek buyut

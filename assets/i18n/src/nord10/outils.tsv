@@ -321,7 +321,7 @@ Ajoute les enfants : un nom, une naissance, un décès (et leurs mariages, leurs
 Ajoute des personnes (naissance, décès, sexe) ou prends celles de ta base (« Depuis l’app »). ¦ Shto persona (lindje, vdekje, gjini) ose merr ata nga baza jote («Nga aplikacioni»). ¦ Żid persuni (twelid, mewt, sess) jew ħu dawk mid-database tiegħek (“Mill-app”).
 Issus d’issus de germains ¦ Kushërinj të tretë ¦ Kuġini tat-tielet grad
 Ligne directe ¦ Vija e drejtpërdrejtë ¦ Linja diretta
-Oncles, tantes, neveux ¦ Xhaxhallarë, teze, nipër ¦ Zijiet, zijiet nisa, neputijiet
+Oncles, tantes, neveux ¦ Xhaxhallarë, teze, nipër ¦ Zijiet, neputijiet
 Cousins germains ¦ Kushërinj të parë ¦ Kuġini ġermani
 Cousins issus de germains ¦ Kushërinj të dytë ¦ Kuġini tat-tieni grad
 Sans lien de sang ¦ Pa lidhje gjaku ¦ Mingħajr rabta tad-demm
@@ -338,7 +338,7 @@ parente|tante ¦ teze ¦ zija
 parente|oncle ¦ xhaxha ¦ ziju
 parente|cousin germain ¦ kushëri i parë ¦ kuġin ġermanu
 parente|cousine germaine ¦ kushërirë e parë ¦ kuġina ġermana
-parente|grand-oncle ¦ vëlla i gjyshit ¦ ħu n-nannu
+parente|grand-oncle ¦ vëlla i gjyshit ose i gjyshes ¦ ħu n-nannu
 parente|cousin germain de mon père ¦ kushëri i parë i babait tim ¦ kuġin ġermanu ta’ missieri
 parente|cousin issu de germains ¦ kushëri i dytë ¦ kuġin tat-tieni grad
 parente|cousine issue de germains ¦ kushërirë e dytë ¦ kuġina tat-tieni grad
@@ -348,7 +348,7 @@ parente|petit-fils ¦ nip ¦ neputi
 parente|petite-fille ¦ mbesë ¦ neputija
 parente|arrière-petit-fils ¦ stërnip ¦ bużneputi
 parente|neveu ¦ nip ¦ neputi
-parente|petit-neveu ¦ nip i nipit ¦ iben in-neputi
+parente|petit-neveu ¦ nip i vëllait ose i motrës ¦ iben in-neputi
 parente|parent ¦ i afërm ¦ qarib
 parente|frères et sœurs ¦ vëllezër e motra ¦ aħwa
 parente|cousins germains ¦ kushërinj të parë ¦ kuġini ġermani

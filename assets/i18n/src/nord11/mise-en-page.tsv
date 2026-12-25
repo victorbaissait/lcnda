@@ -20,7 +20,7 @@ Lumière crue ¦ Ánh sáng gắt ¦ Cahaya keras
 Densité couleur − ¦ Đậm màu − ¦ Bakar warna
 Densité couleur + ¦ Đậm màu + ¦ Hindari warna
 Différence ¦ Khác biệt ¦ Perbedaan
-Luminosité ¦ Độ sáng ¦ Luminositas
+Luminosité ¦ Độ sáng ¦ Kecerahan
 Pointillés ¦ Chấm chấm ¦ Titik-titik
 Aucun habillage ¦ Không bao quanh chữ ¦ Tanpa pembungkus teks
 Autour du cadre ¦ Quanh khung ¦ Di sekeliling bingkai
@@ -313,7 +313,7 @@ QR code modifié ¦ Đã sửa mã QR ¦ Kode QR diubah
 QR code inséré ¦ Đã chèn mã QR ¦ Kode QR disisipkan
 ▦ QR code : tire un coin pour la taille (il reste carré) ; double-clic pour le modifier. ¦ ▦ Mã QR: kéo một góc để đổi cỡ (vẫn vuông); nhấp đúp để sửa. ¦ ▦ Kode QR: tarik sudutnya untuk ukuran (tetap persegi); klik ganda untuk mengubahnya.
 🪪 Son identité en texte : « {x} » ¦ 🪪 Thông tin nhận dạng dạng văn bản: “{x}” ¦ 🪪 Identitasnya sebagai teks: “{x}”
-Repères ¦ Các mốc ¦ Tonggak
+Repères ¦ Cột mốc ¦ Tonggak
 Page modèle de publipostage ¦ Trang mẫu trộn thư ¦ Halaman templat gabung surat
 📨 Page modèle posée : change la mise en forme à ton goût, puis Page → « Publipostage ». ¦ 📨 Đã đặt trang mẫu: đổi định dạng theo ý bạn, rồi Trang → “Trộn thư”. ¦ 📨 Halaman templat ditaruh: ubah formatnya sesukamu, lalu Halaman → “Gabung surat”.
 Gabarit « {name} » ¦ Trang mẫu “{name}” ¦ Halaman master “{name}”
@@ -866,7 +866,7 @@ Zoom — Alt pour reculer ¦ Thu phóng — Alt để thu nhỏ ¦ Zoom — Alt 
 Rectangle ¦ Hình chữ nhật ¦ Persegi panjang
 Ellipse ¦ Hình elip ¦ Elips
 Polygone ¦ Đa giác ¦ Poligon
-Main ¦ Bàn tay ¦ Tangan
+Main ¦ Nét chữ ¦ Tangan
 bloc de texte ¦ khung văn bản ¦ bingkai teks
 rectangle ¦ hình chữ nhật ¦ persegi panjang
 ellipse ¦ hình elip ¦ elips
@@ -910,7 +910,7 @@ Objet ¦ Đối tượng ¦ Objek
 Liens ¦ Liên kết ¦ Tautan
 Historique ¦ Lịch sử ¦ Riwayat
 Premier plan ¦ Lên trên cùng ¦ Bawa ke paling depan
-Avancer ¦ Đưa lên ¦ Majukan
+Avancer ¦ Tiến lên ¦ Maju
 Reculer ¦ Đưa xuống ¦ Mundurkan
 🙈 Masquer ¦ 🙈 Ẩn ¦ 🙈 Sembunyikan
 Masquer ¦ Ẩn ¦ Sembunyikan
@@ -954,7 +954,7 @@ Pages simples ¦ Trang đơn ¦ Halaman tunggal
 Traits de coupe ¦ Dấu xén ¦ Tanda potong
 Gabarits ¦ Trang mẫu ¦ Halaman master
 Page sans gabarit ¦ Trang không có trang mẫu ¦ Halaman tanpa halaman master
-↑ Avancer ¦ ↑ Đưa lên ¦ ↑ Majukan
+↑ Avancer ¦ ↑ Sớm hơn ¦ ↑ Lebih awal
 ↓ Reculer ¦ ↓ Đưa xuống ¦ ↓ Mundurkan
 Cacher ¦ Ẩn ¦ Sembunyikan
 Montrer ¦ Hiện ¦ Tampilkan
@@ -962,7 +962,7 @@ Angle ¦ Góc ¦ Sudut
 ⇋ Miroir H ¦ ⇋ Lật ngang ¦ ⇋ Balik H
 ⇵ Miroir V ¦ ⇵ Lật dọc ¦ ⇵ Balik V
 Bouts ¦ Đầu nét ¦ Ujung
-Droits ¦ Vuông ¦ Persegi
+Droits ¦ Quyền ¦ Hak
 Arrondis ¦ Tròn ¦ Membulat
 Angles ¦ Góc nối ¦ Sudut
 Pointus ¦ Nhọn ¦ Runcing
@@ -975,7 +975,7 @@ Courbe douce ¦ Đường cong mềm ¦ Kurva lembut
 Distance ¦ Khoảng cách ¦ Jarak
 🌳 Arbre (objet dynamique) ¦ 🌳 Cây (đối tượng động) ¦ 🌳 Pohon (objek dinamis)
 🔗 Objet dynamique ¦ 🔗 Đối tượng động ¦ 🔗 Objek dinamis
-Vider ¦ Làm trống ¦ Kosongkan
+Vider ¦ Xóa ¦ Kosongkan
 Ajustement ¦ Căn vừa ¦ Penyesuaian
 Bloc de texte ¦ Khung văn bản ¦ Bingkai teks
 Vertical ¦ Dọc ¦ Vertikal
@@ -998,7 +998,7 @@ Nuancier ¦ Bảng màu ¦ Palet warna
 Cadre vide ¦ Khung trống ¦ Bingkai kosong
 Petit fond ¦ Lề trong ¦ Margin dalam
 Grand fond ¦ Lề ngoài ¦ Margin luar
-Ligne-bloc ¦ Vùng ghi chú ¦ Slug
+Ligne-bloc ¦ Dòng khối in ¦ Slug
 Notes de bas de page ¦ Chú thích cuối trang ¦ Catatan kaki
 Commentaire rouvert ¦ Đã mở lại bình luận ¦ Komentar dibuka kembali
 Ascendance ¦ Tổ tiên ¦ Leluhur

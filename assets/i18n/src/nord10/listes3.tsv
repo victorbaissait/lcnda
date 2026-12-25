@@ -2050,7 +2050,7 @@ Date et lieu du mariage à recopier. ¦ Data dhe vendi i martesës për t’u ri
 👶 Les enfants ¦ 👶 Fëmijët ¦ 👶 It-tfal
 Enfant n°{nm} ¦ Fëmija nr. {nm} ¦ Tifel nru {nm}
 garçon ¦ djalë ¦ tifel
-fille ¦ vajzë ¦ tifla
+fille ¦ vajzë ¦ bint
 Aucun enfant recopié. ¦ Asnjë fëmijë i rikopjuar. ¦ L-ebda tifel ikkupjat.
 👥 Autres personnes citées ¦ 👥 Persona të tjerë të përmendur ¦ 👥 Persuni oħra msemmija
 Témoin / autre ¦ Dëshmitar / tjetër ¦ Xhud / ieħor
@@ -2240,7 +2240,7 @@ Chaînes : Gravure → états → tirages · Sculpture → modèle → fontes ·
 Chaîne : Œuvre → mouvements → interprétations → enregistrements → parutions ¦ Zinxhir: Vepër → lëvizje → interpretime → regjistrime → botime ¦ Katina: Xogħol → movimenti → interpretazzjonijiet → reġistrazzjonijiet → ħarġiet
 Scène ¦ Skenë ¦ Palk
 Chaîne : Œuvre → mise en scène / production → représentations (setlist, distribution du soir) → tournée ¦ Zinxhir: Vepër → vënie në skenë / prodhim → shfaqje (setlist, kasti i mbrëmjes) → turne ¦ Katina: Xogħol → tqegħid fuq il-palk / produzzjoni → wirjiet (setlist, il-kast tal-lejla) → tour
-Écrit ¦ Shkrim ¦ Kitba
+Écrit ¦ Shkruar ¦ Miktub
 Chaînes : Texte → éditions → exemplaires · BD : série → albums → planches originales ¦ Zinxhirë: Tekst → edicione → kopje · Komik: seri → albume → faqe origjinale ¦ Ktajjen: Test → edizzjonijiet → kopji · Komiks: serje → albums → paġni oriġinali
 Image animée et son ¦ Imazh në lëvizje dhe zë ¦ Stampa li tiċċaqlaq u ħoss
 Chaîne : Série → saisons → épisodes → diffusions ¦ Zinxhir: Seri → sezone → episode → transmetime ¦ Katina: Serje → staġuni → episodji → xandiriet
@@ -2317,7 +2317,7 @@ Commande · mécène ¦ Porosi · mecenat ¦ Kummissjoni · meċenati
 Calculé (ligne) ¦ Llogaritur (rresht) ¦ Ikkalkulat (linja)
 calculé tout seul ¦ llogaritur vetë ¦ ikkalkulat waħdu
 Personnes et rôles (en ligne) ¦ Persona dhe role (në rresht) ¦ Persuni u rwoli (f’linja)
-nommé ¦ nominuar ¦ nominat
+nommé ¦ i emëruar ¦ maħtur
 médaille d’or ¦ medalje ari ¦ midalja tad-deheb
 médaille d’argent ¦ medalje argjendi ¦ midalja tal-fidda
 médaille de bronze ¦ medalje bronzi ¦ midalja tal-bronż
@@ -2449,7 +2449,7 @@ Rôle (personnage) ¦ Roli (personazhi) ¦ Rwol (karattru)
 réalisation ¦ regjia ¦ direzzjoni
 Un acteur, une actrice ¦ Një aktor, një aktore ¦ Attur, attriċi
 personnage, métier ¦ personazh, profesion ¦ karattru, xogħol
-Une sortie ¦ Një shfaqje publike ¦ Ħarġa
+Une sortie ¦ Një botim ¦ Ħarġa
 Festivals et prix ¦ Festivale dhe çmime ¦ Festivals u premjijiet
 Un festival, un prix ¦ Një festival, një çmim ¦ Festival, premju
 Lauréat ou nommé ¦ Fitues ose i nominuar ¦ Rebbieħ jew nominat
@@ -2516,7 +2516,7 @@ Une critique ¦ Një kritikë ¦ Reċensjoni
 Œuvres citées ¦ Vepra të përmendura ¦ Xogħlijiet imsemmija
 Une œuvre citée ¦ Një vepër e përmendur ¦ Xogħol imsemmi
 Œuvre, disque, film ¦ Vepër, disk, film ¦ Xogħol, diska, film
-Rangé ¦ Vendosur ¦ Imqiegħed
+Rangé ¦ Arkivuar ¦ Iffajljat
 Dédicacé à ¦ Kushtuar ¦ Iddedikat lil
 Un exemplaire de plus ¦ Edhe një kopje ¦ Kopja oħra
 Résumé, notes ¦ Përmbledhje, shënime ¦ Sommarju, noti
@@ -2548,7 +2548,7 @@ En public ¦ Live ¦ Live
 Réédition ¦ Ribotim ¦ Ħarġa mill-ġdid
 réédition ¦ ribotim ¦ ħarġa mill-ġdid
 Très bon (VG+) ¦ Shumë i mirë (VG+) ¦ Tajjeb ħafna (VG+)
-Intérieur ¦ Brendësia ¦ Ġewwa
+Intérieur ¦ Brenda ¦ Ġewwa
 (toutes éditions) ¦ (të gjitha botimet) ¦ (l-edizzjonijiet kollha)
 Artiste crédité ¦ Artisti i kredituar ¦ Artist ikkreditat
 Format et détails ¦ Formati dhe detajet ¦ Format u dettalji

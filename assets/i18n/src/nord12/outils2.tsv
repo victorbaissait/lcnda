@@ -399,7 +399,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Ищет в тексте имена (с их ролью: крёстный, свидетель…), даты (даже прописью или по республиканскому календарю), места и профессии, чтобы связать их с карточками. ¦ Шукає в тексті імена (з їхньою роллю: хрещений батько, свідок…), дати (навіть словами чи за республіканським календарем), місця та професії, щоб пов’язати їх із картками.
 Mots des actes ¦ Слова из актов ¦ Слова з актів
 Abréviations ¦ Сокращения ¦ Скорочення
-Mois ¦ Месяцы ¦ Місяці
+Mois ¦ Месяц ¦ Місяць
 Nombres et âges ¦ Числа и возраст ¦ Числа та вік
 Parenté ¦ Родство ¦ Спорідненість
 Vieux mots ¦ Старые слова ¦ Старі слова
@@ -670,7 +670,7 @@ calc|Étendue ¦ Размах ¦ Розмах
 Quartile ¦ Квартиль ¦ Квартиль
 3e quartile ¦ 3-й квартиль ¦ 3-й квартиль
 Combien de nombres dans la liste ¦ Сколько чисел в списке ¦ Скільки чисел у списку
-Effectif ¦ Количество ¦ Кількість
+Effectif ¦ Численность ¦ Чисельність
 Range la liste du plus petit au plus grand ¦ Упорядочивает список от меньшего к большему ¦ Упорядковує список від меншого до більшого
 Tri ¦ Сортировка ¦ Сортування
 Déterminant d’une matrice carrée ¦ Определитель квадратной матрицы ¦ Визначник квадратної матриці
@@ -730,7 +730,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Нельзя переве
 Je ne connais pas l’unité de « {left} ». ¦ Я не знаю единицу в «{left}». ¦ Я не знаю одиниці в «{left}».
 angle en {x} : passe en RAD pour calculer avec π ¦ угол в единицах «{x}»: переключись на RAD, чтобы считать с π ¦ кут в одиницях «{x}»: перемкнися на RAD, щоб рахувати з π
 degrés ¦ градусы ¦ градуси
-grades ¦ грады ¦ гради
+grades ¦ пояса ¦ ступені
 Ce calcul est trop gros pour être fait. ¦ Этот расчёт слишком велик, его не выполнить. ¦ Це обчислення завелике, його не виконати.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ У буквы «{x}» нет значения: график пишется только с x, например sin(x). ¦ Літера «{x}» не має значення: графік пишеться лише з x, наприклад sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Пиши только формулу y, например x^2 − 1 (без «=»). ¦ Пиши лише формулу y, наприклад x^2 − 1 (без «=»).
@@ -1473,12 +1473,12 @@ en vigueur ¦ действует ¦ чинний
 tombé (domaine public) ¦ перешёл в общественное достояние ¦ став суспільним надбанням
 expiré ¦ истёк ¦ закінчився
 abandonné ¦ заброшен ¦ покинутий
-annulé ¦ аннулирован ¦ анульований
+annulé ¦ отменён ¦ скасовано
 idée, croquis ¦ идея, набросок ¦ ідея, ескіз
 breveté ¦ запатентовано ¦ запатентовано
 fabriqué, vendu ¦ изготовлено, продано ¦ виготовлено, продано
 on ne sait pas ¦ неизвестно ¦ невідомо
-donné ¦ подарено ¦ подаровано
+donné ¦ дано ¦ дано
 cassé ¦ сломано ¦ зламано
 détruit ¦ уничтожено ¦ знищено
 antériorité opposée ¦ противопоставленный приоритет ¦ протиставлений пріоритет

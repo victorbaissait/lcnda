@@ -415,7 +415,7 @@ Nouvel événement de santé ¦ Sự kiện sức khoẻ mới ¦ Peristiwa kese
 quitte ¦ rời ¦ keluar
 quitte « {nm} » ¦ rời “{nm}” ¦ keluar dari “{nm}”
 👥 Groupe de {nm} ¦ 👥 Nhóm của {nm} ¦ 👥 Kelompok {nm}
-Sortie ¦ Ra ngoài ¦ Keluar
+Sortie ¦ Lối ra ¦ Keluar
 Sortie (facultatif) ¦ Ra ngoài (không bắt buộc) ¦ Keluar (opsional)
 {what} (une sortie = un trajet) ¦ {what} (một lần ra ngoài = một hành trình) ¦ {what} (satu kali keluar = satu jejak)
 plus loin {x} ¦ xa nhất {x} ¦ terjauh {x}
@@ -664,13 +664,13 @@ Citer cette source ¦ Trích dẫn nguồn này ¦ Kutip sumber ini
 Aucune variante enregistrée. ¦ Chưa có biến thể nào được ghi lại. ¦ Belum ada varian yang dicatat.
 Confirmée ¦ Đã xác nhận ¦ Dikonfirmasi
 Rejetée ¦ Đã bác bỏ ¦ Ditolak
-Ouverte ¦ Đang mở ¦ Terbuka
+Ouverte ¦ Mở ¦ Terbuka
 Non sourcé ¦ Không có nguồn ¦ Tanpa sumber
 Source indirecte ¦ Nguồn gián tiếp ¦ Sumber tidak langsung
 Source directe ¦ Nguồn trực tiếp ¦ Sumber langsung
 Sources concordantes ¦ Các nguồn khớp nhau ¦ Sumber yang cocok
 Faible ¦ Thấp ¦ Rendah
-Moyenne ¦ Trung bình ¦ Sedang
+Moyenne ¦ Trung bình ¦ Rata-rata
 Forte ¦ Cao ¦ Tinggi
 Ce qui est complet ¦ Những gì đã đầy đủ ¦ Yang sudah lengkap
 Ce qui est incomplet ¦ Những gì chưa đầy đủ ¦ Yang belum lengkap
@@ -803,8 +803,8 @@ Modifier l’entrée ¦ Sửa mục ¦ Ubah entri
 Nouvelle entrée ¦ Mục mới ¦ Entri baru
 Modifier la commune liée ¦ Sửa xã liên kết ¦ Ubah kota tertaut
 Suivi sans intitulé ¦ Bảng theo dõi không tên ¦ Indeks catatan tanpa judul
-Aucun suivi trouvé. ¦ Không tìm thấy bảng theo dõi nào. ¦ Tidak ada indeks catatan ditemukan.
-Retirer ce suivi ¦ Gỡ bảng theo dõi này ¦ Lepas indeks catatan ini
+Aucun suivi trouvé. ¦ Không tìm thấy bảng trích lục nào. ¦ Tidak ada indeks catatan ditemukan.
+Retirer ce suivi ¦ Gỡ bảng trích lục này ¦ Lepas indeks catatan ini
 Modifier l’annotation ¦ Sửa chú thích ¦ Ubah anotasi
 Modifier une piste ou une source ¦ Sửa một hướng tìm hoặc một nguồn ¦ Ubah petunjuk atau sumber
 PISTE EXPLORÉE ¦ HƯỚNG TÌM ĐÃ KHÁM PHÁ ¦ PETUNJUK YANG DITELUSURI
@@ -969,7 +969,7 @@ Fiche ¦ Hồ sơ ¦ Profil
 Famille ¦ Gia đình ¦ Keluarga
 Vie ¦ Cuộc đời ¦ Kehidupan
 Bagues et marques ¦ Vòng và dấu hiệu ¦ Cincin dan tanda
-Observations ¦ Quan sát ¦ Pengamatan
+Observations ¦ Nhận xét ¦ Catatan
 Santé ¦ Sức khoẻ ¦ Kesehatan
 Sans section ¦ Không có mục ¦ Tanpa bagian
 Sections de la fiche ¦ Các mục của hồ sơ ¦ Bagian profil
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Bác sĩ thú y ¦ Dokter hewan
 Santé (texte) ¦ Sức khoẻ (văn bản) ¦ Kesehatan (teks)
 Vaccins et traitements ¦ Vắc-xin và điều trị ¦ Vaksin dan pengobatan
 Les moments de sa vie ¦ Những khoảnh khắc trong đời nó ¦ Momen-momen hidupnya
-Caractère ¦ Tính cách ¦ Watak
+Caractère ¦ Kiểu chữ ¦ Karakter
 Son histoire ¦ Câu chuyện của nó ¦ Kisahnya
 Photos et documents ¦ Ảnh và tài liệu ¦ Foto dan dokumen
 Case oui / non ¦ Ô có / không ¦ Kotak ya / tidak
@@ -1141,15 +1141,15 @@ Stérilisé(e) ¦ Đã triệt sản ¦ Disterilkan
 Cause du décès ¦ Nguyên nhân chết ¦ Sebab kematian
 À compléter avec « ✎ Modifier ». ¦ Cần bổ sung bằng “✎ Sửa”. ¦ Lengkapi dengan “✎ Ubah”.
 Coefficient de Wright, d’après les ancêtres connus ¦ Hệ số Wright, theo các tổ tiên đã biết ¦ Koefisien Wright, dari leluhur yang diketahui
-consanguinité : ¦ cận huyết: ¦ inbreeding:
-Consanguinité ¦ Cận huyết ¦ Inbreeding
+consanguinité : ¦ cận huyết: ¦ konsanguinitas:
+Consanguinité ¦ Cận huyết ¦ Konsanguinitas
 son père ¦ cha của nó ¦ ayahnya
 sa mère ¦ mẹ của nó ¦ ibunya
 Aucun petit dans la base ¦ Không có con non nào trong cơ sở dữ liệu ¦ Tidak ada anak di basis data
 Sa fiche se crée avec ce parent déjà rempli. ¦ Hồ sơ của nó được tạo với cha/mẹ này đã điền sẵn. ¦ Profilnya dibuat dengan induk ini sudah terisi.
 ＋ Un petit ¦ ＋ Một con non ¦ ＋ Seekor anak
 Mêmes parents ¦ Cùng cha mẹ ¦ Induk sama
-Demi-frères et demi-sœurs ¦ Anh chị em cùng cha khác mẹ hoặc cùng mẹ khác cha ¦ Saudara tiri
+Demi-frères et demi-sœurs ¦ Anh chị em cùng cha khác mẹ hoặc cùng mẹ khác cha ¦ Saudara seayah atau seibu
 même père ¦ cùng cha ¦ ayah sama
 même mère ¦ cùng mẹ ¦ ibu sama
 🏠 Ses maîtres ¦ 🏠 Các chủ của nó ¦ 🏠 Pemiliknya
@@ -1161,7 +1161,7 @@ Générations ¦ Các thế hệ ¦ Generasi
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Phần trên mỗi khối: bên cha; phần dưới: bên mẹ. Một màu = một tổ tiên xuất hiện nhiều lần. Bấm vào một tên để mở hồ sơ. ¦ Bagian atas tiap blok: pihak ayah; bawah: pihak ibu. Satu warna = satu leluhur yang muncul beberapa kali. Klik nama untuk membuka profilnya.
 Génération ¦ Thế hệ ¦ Generasi
 Position (P = père, M = mère) ¦ Vị trí (C = cha, M = mẹ) ¦ Posisi (A = ayah, I = ibu)
-maître ¦ chủ ¦ pemilik
+maître ¦ bậc thầy ¦ master
 Fiche (ou nom) ¦ Hồ sơ (hoặc tên) ¦ Profil (atau nama)
 Jusqu’à ¦ Cho đến ¦ Sampai
 vaccin ou traitement ¦ vắc-xin hoặc điều trị ¦ vaksin atau pengobatan
@@ -1400,7 +1400,7 @@ Nez ¦ Mũi ¦ Hidung
 Bouche ¦ Miệng ¦ Mulut
 Menton ¦ Cằm ¦ Dagu
 Visage ¦ Khuôn mặt ¦ Wajah
-Taille ¦ Chiều cao ¦ Tinggi badan
+Taille ¦ Kích thước ¦ Ukuran
 châtain, brun… ¦ nâu hạt dẻ, nâu… ¦ cokelat kastanye, cokelat…
 châtain clair… ¦ nâu hạt dẻ nhạt… ¦ cokelat kastanye muda…
 rond, carré… ¦ tròn, vuông… ¦ bulat, persegi…
@@ -2535,9 +2535,9 @@ Marque d’aile ¦ Thẻ cánh ¦ Penanda sayap
 Balise GPS ¦ Thiết bị định vị GPS ¦ Pelacak GPS
 Tatouage ¦ Hình xăm ¦ Tato
 Collier ¦ Vòng cổ ¦ Kalung
-Médaille ¦ Thẻ tên ¦ Medali
+Médaille ¦ Huy chương ¦ Medali
 Collier GPS ¦ Vòng cổ GPS ¦ Kalung GPS
-Boucle d’oreille ¦ Thẻ tai ¦ Anting telinga
+Boucle d’oreille ¦ Thẻ tai ¦ Label telinga
 Transpondeur PIT ¦ Bộ phát PIT ¦ Transponder PIT
 Marque d’écaille ¦ Dấu trên vảy mai ¦ Penanda sisik
 Bague d’avant-bras ¦ Vòng cẳng tay ¦ Cincin lengan bawah
@@ -2571,7 +2571,7 @@ Décédé texte ¦ Chữ người đã mất ¦ Teks orang yang sudah meninggal
 À vérifier texte ¦ Chữ cần kiểm tra ¦ Teks perlu diperiksa
 Hors gén. fond ¦ Nền ngoài gia phả ¦ Latar di luar silsilah
 Hors gén. texte ¦ Chữ ngoài gia phả ¦ Teks di luar silsilah
-Ton ¦ Tông màu ¦ Nada warna
+Ton ¦ Giọng điệu ¦ Nada warna
 Position sur la carte (défaut) ¦ Vị trí trên bản đồ (mặc định) ¦ Posisi di peta (bawaan)
 Réorganisez les catégories et les fonds. Décochez pour masquer. ¦ Sắp xếp lại các danh mục và nền. Bỏ chọn để ẩn. ¦ Atur ulang kategori dan latar. Hapus centang untuk menyembunyikan.
 Supprimer ce module ¦ Xoá mô-đun này ¦ Hapus modul ini

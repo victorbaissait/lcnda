@@ -1,0 +1,688 @@
+fr ¦ ru ¦ uk
+# vector
+Carte pliée en 3 volets ¦ Карта, сложенная в 3 створки ¦ Картка, складена на 3 частини
+Carte pliée en 4 volets (accordéon) ¦ Карта, сложенная в 4 створки (гармошка) ¦ Картка, складена на 4 частини (гармошка)
+Émaux en couleur ¦ Эмали в цвете ¦ Геральдичні кольорові емалі
+Texte sur la courbe ¦ Текст по кривой ¦ Текст на кривій
+Arc (en haut) ¦ Дуга (вверху) ¦ Дуга (угорі)
+Arc (en bas) ¦ Дуга (внизу) ¦ Дуга (унизу)
+Modèle : devise autour d’un sceau ¦ Шаблон: девиз вокруг печати ¦ Шаблон: девіз навколо печатки
+Modèle : nom sur un ruban ¦ Шаблон: имя на ленте ¦ Шаблон: ім'я на стрічці
+Texte sur une courbe ¦ Текст по кривой ¦ Текст на кривій
+Sorte de remplissage ¦ Тип заливки ¦ Тип заливки
+Dégradé linéaire ¦ Линейный градиент ¦ Лінійний градієнт
+Motif (hachures, points…) ¦ Узор (штриховка, точки…) ¦ Візерунок (штрихування, крапки…)
+Sur la courbe ¦ По кривой ¦ На кривій
+Calque renommé ¦ Слой переименован ¦ Шар перейменовано
+Forme du masque ¦ Форма маски ¦ Форма маски
+Calque monté ¦ Слой поднят выше ¦ Шар піднято вгору
+Blasonnement copié. ¦ Блазон скопирован. ¦ Опис герба скопійовано.
+Couleur libre (hors des émaux du blason) ¦ Свободный цвет (вне эмалей герба) ¦ Вільний колір (поза емалями герба)
+Forme introuvable. ¦ Фигура не найдена. ¦ Форму не знайдено.
+Meuble ajouté ¦ Геральдическая фигура добавлена ¦ Фігуру додано
+Point supprimé ¦ Точка удалена ¦ Точку видалено
+Ancien masque ¦ Прежняя маска ¦ Стара маска
+Contour → forme ¦ Контур → фигура ¦ Контур → форма
+Tourner chaque copie ¦ Повернуть каждую копию ¦ Повернути кожну копію
+Mélange de formes ¦ Смешивание фигур ¦ Змішування форм
+Taille de travail ¦ Рабочий размер ¦ Робочий розмір
+Rapide (600 px) ¦ Быстрый (600 px) ¦ Швидко (600 px)
+Normale (1000 px) ¦ Обычный (1000 px) ¦ Звичайний (1000 px)
+À la taille exacte de la feuille ¦ Точно по размеру листа ¦ Точно за розміром аркуша
+Ajuster à la feuille choisie ¦ Подогнать под выбранный лист ¦ Пристосувати до вибраного аркуша
+Dessin importé ¦ Импортированный рисунок ¦ Імпортований малюнок
+Dessin ouvert ¦ Открытый рисунок ¦ Відкритий малюнок
+Nouvelles armoiries ¦ Новый герб ¦ Новий герб
+Nom (si nouvelles) ¦ Название (если новый) ¦ Назва (якщо нова)
+Blasonnement (si nouvelles) ¦ Блазон (если новый) ¦ Опис герба (якщо новий)
+Objet remplacé ¦ Объект заменён ¦ Об'єкт замінено
+Le tracé choisi ({nom}) ¦ Выбранный путь «{nom}» ¦ Вибрана лінія ({nom})
+{x} pages · ¦ {x} стр. · ¦ Сторінок: {x} ·
+# vie famille b
+Espérance de vie à la naissance, France ¦ Ожидаемая продолжительность жизни при рождении, Франция ¦ Очікувана тривалість життя при народженні, Франція
+# vie famille
+Le journal de grossesse ¦ Дневник беременности ¦ Щоденник вагітності
+# voters
+Remarques ¦ Замечания ¦ Зауваження
+Tampon, case ¦ Штамп, клетка ¦ Печатка, поле
+3 mars 1919 ¦ 3 марта 1919 ¦ 3 березня 1919
+1er tour ¦ 1-й тур ¦ 1-й тур
+2e tour ¦ 2-й тур ¦ 2-й тур
+11 mai 1924 ¦ 11 мая 1924 ¦ 11 травня 1924
+Tampon, case n° ¦ Штамп, клетка № ¦ Печатка, поле №
+Commune(s) ¦ Коммуна(ы) ¦ Комуна(и)
+# widgets
+Graphique pas encore enregistré dans la base ¦ График ещё не сохранён в базе ¦ Графік ще не збережено в базі
+Barres (horizontales) ¦ Столбцы (горизонтальные) ¦ Стовпчики (горизонтальні)
+Morts avant 1900 ¦ Умершие до 1900 ¦ Померли до 1900
+dans Graphiques ¦ в «Графиках» ¦ у Графіках
+Copie modifiable ¦ Редактируемая копия ¦ Копія для редагування
+Couleur de chaque valeur ¦ Цвет каждого значения ¦ Колір кожного значення
+croissant (A → Z, 1 → 9) ¦ по возрастанию (A → Z, 1 → 9) ¦ за зростанням (A → Z, 1 → 9)
+Partie principale ¦ Основная часть ¦ Основна частина
+Monographie — ¦ Монография — ¦ Монографія —
+Valeur;Nombre;Part (%) ¦ Значение;Количество;Доля (%) ¦ Значення;Кількість;Частка (%)
+(par tranche de {x}) ¦ (по интервалам {x}) ¦ (за інтервалами по {x})
+{nom}, ligne {x} ¦ {nom}, строка {x} ¦ {nom}, рядок {x}
+Série {x}{y} ¦ Серия {x}{y} ¦ Серія {x}{y}
+{x} Partie principale ¦ {x} Основная часть ¦ {x} Основна частина
+# wikidata
+déjà sur ta fiche ({x}) : rien n’est changé ¦ уже есть в твоей карточке ({x}): ничего не меняется ¦ вже є у твоїй картці ({x}): нічого не змінено
+déjà sur ta fiche ({x}) ¦ уже есть в твоей карточке ({x}) ¦ вже є у твоїй картці ({x})
+# heritage
+Partis ensemble ¦ Уехали вместе ¦ Поїхали разом
+24 mai 1885 ¦ 24 мая 1885 ¦ 24 травня 1885
+Orphelinat ¦ Сиротский приют ¦ Сиротинець
+Mois de nourrice / pension ¦ Месяцы кормилицы / пансиона ¦ Місяці у годувальниці / пансіоні
+Nourrice / famille ¦ Кормилица / семья ¦ Годувальниця / родина
+N° matricule / registre ¦ № службы / книги ¦ № у реєстрі / реєстр
+Registre, collier, carnet, lettres, photos ¦ Книга, ожерелье, блокнот, письма, фото ¦ Реєстр, кулон, блокнот, листи, фото
+Chef de nom, branche cadette ¦ Глава рода, младшая ветвь ¦ Глава роду, молодша гілка
+Journal de marche ¦ Журнал боевых действий ¦ Військовий журнал
+Linge ¦ Бельё ¦ Білизна
+Vaisselle, cuisine ¦ Посуда, кухня ¦ Посуд, кухня
+Maisons, terres ¦ Дома, земли ¦ Будинки, землі
+Livres, papiers ¦ Книги, бумаги ¦ Книжки, папери
+Porteur ¦ Владелец ¦ Пред'явник
+Prisonnier ¦ Пленный ¦ Полонений
+Francs ¦ Франки ¦ Франки
+Livres tournois ¦ Турские ливры ¦ Турські ліври
+Nouveaux francs ¦ Новые франки ¦ Нові франки
+Livres tournois (l, s, d) ¦ Турские ливры (l, s, d) ¦ Турські ліври (l, s, d)
+Nouveaux francs (1960-2001) ¦ Новые франки (1960–2001) ¦ Нові франки (1960-2001)
+5 lignes ¦ 5 строк ¦ 5 рядків
+12 mars 1782 ¦ 12 марта 1782 ¦ 12 березня 1782
+Livret militaire ¦ Военная книжка ¦ Військова книжка
+Livre de comptes ¦ Книга счетов ¦ Книга обліку
+Sans sorte ¦ Без типа ¦ Без типу
+N° de classement ¦ № дела ¦ Номер класифікації
+Chez moi, chez tante Monique ¦ Дома у меня, у тёти Monique ¦ У мене вдома, у тітки Монік
+Horaires de passage ¦ Часы приёма ¦ Години відвідувань
+Archives : horaires ¦ Архив: часы работы ¦ Архіви: години роботи
+Carnet de route — ¦ Маршрутный журнал — ¦ Журнал подорожі —
+Sans maison ¦ Без дома ¦ Без будинку
+Caler / placer ¦ Привязать / разместить ¦ Прив'язати / розмістити
+Chaque inventaire ¦ Каждая опись ¦ Кожен опис
+Placé à{x} ¦ Размещено в{x} ¦ Розташовано в{x}
+Jour {x}{y} ¦ День {x}{y} ¦ День {x}{y}
+Carnet de route — {nom} ¦ Маршрутный журнал — {nom} ¦ Журнал подорожі — {nom}
+# plus famille latin
+le {x}ᵉ jour ¦ {x}-й день ¦ {x}-й день
+# app-actions.js
+Le document n’a que {pages} : les pages {liste} n’existent pas. ¦ В документе только {pages}: страницы {liste} не существуют. ¦ Документ має лише {pages}: сторінок {liste} немає.
+Le document n’a que {pages} : la page {page} n’existe pas. ¦ В документе только {pages}: страница {page} не существует. ¦ Документ має лише {pages}: сторінки {page} немає.
+# app-autrefois-engine.js
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (indice INSEE {indice} en {annee}, 100 en {base}) ¦ 1 {monnaie} {year} года ≈ {euros} € сегодня (индекс INSEE {indice} в {annee} году, 100 в {base} году) ¦ 1 {monnaie} з {year} ≈ {euros} € сьогодні (індекс INSEE {indice} у {annee}, 100 у {base})
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901) ¦ 1 {monnaie} {year} года ≈ {euros} € сегодня (примерная оценка: индекса INSEE до 1901 года нет) ¦ 1 {monnaie} з {year} ≈ {euros} € сьогодні (орієнтовно: індексу INSEE до 1901 року немає)
+nouveau franc ¦ новый франк ¦ новий франк
+# app-designs.js
+Extrait de la fiche de {nom} ¦ Выписка из карточки {nom} ¦ Витяг із картки: {nom}
+Extrait de la fiche ¦ Выписка из карточки ¦ Витяг із картки
+Groupe {groupe} ¦ Группа {groupe} ¦ Група {groupe}
+＋ Ajouter un enfant ¦ ＋ Добавить ребёнка ¦ ＋ Додати дитину
+# app-icones.js
+Choisir un {what}… ¦ Выбрать {what}… ¦ Вибрати {what}…
+Retirer le {what} ¦ Убрать {what} ¦ Прибрати {what}
+# app-jeu-yams.js
+Partie {n} · feuille américaine (Yahtzee) · {joueurs} ¦ Партия {n} · американский лист (Yahtzee) · {joueurs} ¦ Гра {n} · американський бланк (Yahtzee) · {joueurs}
+Partie {n} · feuille française · {joueurs} ¦ Партия {n} · французский лист · {joueurs} ¦ Гра {n} · французький бланк · {joueurs}
+# app-maintenance.js
+{jour} {mois} de l’an {annee} de l’ère {ere} ¦ {jour} {mois}, {annee} год эры {ere} ¦ {jour} {mois}, {annee} рік ери {ere}
+— Texte détecté par HTR ({modele}, à relire) — ¦ — Текст распознан HTR ({modele}, требует проверки) — ¦ — Текст розпізнано HTR ({modele}, перевірити) —
+— Texte détecté par OCR (à relire) — ¦ — Текст распознан OCR (требует проверки) — ¦ — Текст розпізнано OCR (перевірити) —
+# app-media-picker.js
+Utiliser ces {n} images ¦ Использовать выбранные изображения: {n} ¦ Використати зображення: {n}
+＋ Ajouter une image… ¦ ＋ Добавить изображение… ¦ ＋ Додати зображення…
+Utiliser ces {n} sons ¦ Использовать выбранные звуки: {n} ¦ Використати звуки: {n}
+Utiliser ces {n} vidéos ¦ Использовать выбранные видео: {n} ¦ Використати відео: {n}
+Choisir une vidéo… ¦ Выбрать видео… ¦ Вибрати відео…
+＋ Ajouter une vidéo… ¦ ＋ Добавить видео… ¦ ＋ Додати відео…
+Utiliser ces {n} documents ¦ Использовать выбранные документы: {n} ¦ Використати документи: {n}
+Utiliser ces {n} médias ¦ Использовать выбранные медиафайлы: {n} ¦ Використати медіа: {n}
+Choisir un média… ¦ Выбрать медиафайл… ¦ Вибрати медіафайл…
+# app-metiers-carte-core.js
+{c}er siècle ¦ {c} век ¦ {c}-е століття
+# app-mode-simple.js
+tu auras {n} ans ¦ тебе будет {n} лет ¦ тобі буде {n}
+elle aura {n} ans ¦ ей будет {n} лет ¦ їй буде {n}
+il aura {n} ans ¦ ему будет {n} лет ¦ йому буде {n}
+Les prochains anniversaires : {liste}. ¦ Ближайшие дни рождения: {liste}. ¦ Найближчі дні народження: {liste}.
+Les photos de ¦ Фотографии ¦ Фото з
+cousin éloigné ¦ дальний родственник ¦ далекий родич
+cousine éloignée ¦ дальняя родственница ¦ далека родичка
+# app-premier.js
+✓ Fiche « {nom} » créée. ¦ ✓ Карточка «{nom}» создана. ¦ ✓ Картку «{nom}» створено.
+✓ Base créée pour « {usage} » : tu peux commencer. ¦ ✓ База для «{usage}» создана: можно начинать. ¦ ✓ Базу створено для «{usage}»: можна починати.
+✓ Base créée : tu peux commencer. ¦ ✓ База создана: можно начинать. ¦ ✓ Базу створено: можна починати.
+# app-recherche.js
+acte n°{a} à {b} ¦ запись №{a} — {b} ¦ акт №{a} — {b}
+acte n°{a} ¦ запись №{a} ¦ акт №{a}
+à {b} ¦ — {b} ¦ до {b}
+# app-reglages-recherche.js
+Rien pour « {q} » dans cette page. ¦ На этой странице ничего по запросу «{q}». ¦ За «{q}» на цій сторінці нічого немає.
+# app-sections.js
+Ouvre un animal pour créer une exception propre à sa fiche. ¦ Открой животное, чтобы создать для его карточки отдельное исключение. ¦ Відкрий тварину, щоб створити виняток для її картки.
+# app-sources-ouvertes-3-core.js
+Déclaré au {trimestre} {year}, district de {district} (vol. {vol}, page {page}) ¦ Заявлено в {trimestre} {year} г., округ {district} (том {vol}, стр. {page}) ¦ Записано в {trimestre} {year}, округ {district} (т. {vol}, с. {page})
+Déclaré au {year}, district de {district} (vol. {vol}, page {page}) ¦ Заявлено в {year} г., округ {district} (том {vol}, стр. {page}) ¦ Записано {year}, округ {district} (т. {vol}, с. {page})
+1er trimestre (janvier-mars) ¦ 1-й квартал (январь–март) ¦ 1-й квартал (січень–березень)
+2e trimestre (avril-juin) ¦ 2-й квартал (апрель–июнь) ¦ 2-й квартал (квітень–червень)
+3e trimestre (juillet-septembre) ¦ 3-й квартал (июль–сентябрь) ¦ 3-й квартал (липень–вересень)
+âge ou naissance : {valeur} ¦ возраст или рождение: {valeur} ¦ вік або народження: {valeur}
+conjoint : {valeur} ¦ супруг(а): {valeur} ¦ подружжя: {valeur}
+nom de la mère : {valeur} ¦ имя матери: {valeur} ¦ ім’я матері: {valeur}
+# app-sources-ouvertes-5-core.js
+Mariage au Canada : {date} ¦ Брак в Канаде: {date} ¦ Шлюб у Канаді: {date}
+Mariage au Canada : {date} à {lieu} ¦ Брак в Канаде: {date}, {lieu} ¦ Шлюб у Канаді: {date}, {lieu}
+Mariage au Canada : {date} avec {nom} ¦ Брак в Канаде: {date}, с {nom} ¦ Шлюб у Канаді: {date} з {nom}
+Mariage au Canada : {date} à {lieu} avec {nom} ¦ Брак в Канаде: {date}, {lieu}, с {nom} ¦ Шлюб у Канаді: {date}, {lieu}, з {nom}
+Notice de {auteur}. ¦ Примечание: {auteur}. ¦ Запис від {auteur}.
+# app-ui.js
+(environ, ± quelques jours) ¦ (примерно, ± несколько дней) ¦ (приблизно, ± кілька днів)
+(environ, ± quelques semaines) ¦ (примерно, ± несколько недель) ¦ (приблизно, ± кілька тижнів)
+(environ, ± 1 an) ¦ (примерно, ± 1 год) ¦ (приблизно, ± 1 рік)
+📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur ¦ 📁 <b>Перетащи сюда</b> фото, звук или документ, <b>вставь его</b> (⌘V) или <b>выбери</b> на компьютере ¦ 📁 <b>Перетягни сюди</b> фото, звук або документ, <b>встав його</b> (⌘V) або <b>вибери</b> на комп’ютері
+# app.js
+Historique de {name} ¦ История: {name} ¦ Історія: {name}
+# heritage-addrmap.js
+🏛️ BAN : {adresses} d’aujourd’hui pour {nom} ¦ 🏛️ BAN: {adresses} адресов сегодня для {nom} ¦ 🏛️ BAN: {adresses} сьогодні для {nom}
+🏛️ Le fichier des adresses du département {dept} est là : ¦ 🏛️ Файл адресов департамента {dept} здесь: ¦ 🏛️ Файл адрес департаменту {dept} розміщено тут:
+Lire les adresses de {commune} ¦ Читать адреса {commune} ¦ Читати адреси комуни {commune}
+Rues de {commune} ¦ Улицы {commune} ¦ Вулиці: {commune}
+✏️ Retracer la rue sur la carte ¦ ✏️ Перерисовать улицу на карте ¦ ✏️ Перемалювати вулицю на мапі
+✏️ Tracer la rue sur la carte ¦ ✏️ Нарисовать улицу на карте ¦ ✏️ Намалювати вулицю на мапі
+# heritage-artist-catalogue.js
+Comme « 👪 Livre d’après la famille » : le livre est fait page par page dans la mise en page (textes chaînés, sommaire, index automatiques) ; chaque notice est un <b>objet dynamique</b> lié à la fiche de l’œuvre : « ↻ Mettre à jour les objets dynamiques » reprend une provenance corrigée. ¦ Как «👪 Книга по семье»: книга собирается страница за страницей в вёрстке (связанные текстовые блоки, оглавление, автоматические указатели); каждая запись — <b>динамический объект</b>, связанный с карточкой произведения: «↻ Обновить динамические объекты» подхватывает исправленное происхождение. ¦ Як у «👪 Книга за родиною»: книга складається сторінка за сторінкою у макеті (зв’язані текстові блоки, зміст, автоматичні покажчики); кожен запис — <b>динамічний об’єкт</b>, пов’язаний із карткою твору: «↻ Оновити динамічні об’єкти» підхоплює виправлене походження.
+# heritage-artist-page.js
+élève de {name} ¦ ученик {name} ¦ учень {name}
+# heritage-artist-panel.js
+Pour toutes les fiches « {type} » de tous les artistes ¦ Для всех карточек «{type}» всех художников ¦ Для всіх карток «{type}» усіх художників
+# heritage-atelier-widgets.js
+tâches avant le {date} ¦ задач до {date} ¦ завдання до {date}
+tâche avant le {date} ¦ задача до {date} ¦ завдання до {date}
+Rien à te rappeler d’ici {n} jours. ¦ Нечего напомнить в ближайшие {n} дней. ¦ Немає нічого, що нагадати, на найближчі {n} днів.
+Rien de prévu pour ce projet d’ici {n} jours. ¦ Ничего не запланировано по этому проекту на ближайшие {n} дней. ¦ Для цього проєкту на найближчі {n} днів нічого не заплановано.
+# heritage-audio-multi.js
+Volume de {nom} ¦ Громкость: {nom} ¦ Гучність: {nom}
+Panoramique de {nom} ¦ Панорама: {nom} ¦ Панорама: {nom}
+# heritage-biographie.js
+Biographie de {nom} ¦ Биография: {nom} ¦ Біографія: {nom}
+# heritage-blocs-press.js
+dans la fiche de {nom} ¦ в карточке {nom} ¦ у картці {nom}
+… et {passages} : « Tout voir ». ¦ … и {passages}: «Смотреть всё». ¦ … і {passages}: «Переглянути все».
+# heritage-calendars.js
+il y a {n} ans ({annee}) ¦ {n} лет назад ({annee}) ¦ {n} р. тому ({annee})
+# heritage-dates-feter.js
+💍 Anniversaire de mariage de {nom} ¦ 💍 Годовщина свадьбы: {nom} ¦ 💍 Річниця шлюбу: {nom}
+🎂 Anniversaire de {nom} ¦ 🎂 День рождения: {nom} ¦ 🎂 День народження: {nom}
+🎂 {nom} a <b>{n} ans</b> aujourd’hui ¦ 🎂 Сегодня {nom} исполняется <b>{n}</b> ¦ 🎂 Сьогодні {nom} виповнюється <b>{n}</b>
+🎂 {nom} aura <b>{n} ans</b> ¦ 🎂 {nom} исполнится <b>{n}</b> ¦ 🎂 {nom} буде <b>{n}</b>
+👶 Naissance de {nom} ¦ 👶 Рождение: {nom} ¦ 👶 Народження: {nom}
+💍 {noms} : <b>{n} ans de mariage</b> ¦ 💍 {noms}: <b>{n} лет в браке</b> ¦ 💍 {noms}: <b>{n} р. у шлюбі</b>
+💍 Mariage de {nom} ¦ 💍 Свадьба: {nom} ¦ 💍 Шлюб: {nom}
+🕯 Décès de {nom} ¦ 🕯 Смерть: {nom} ¦ 🕯 Смерть: {nom}
+Anniversaire de {noms} ({n} ans) ¦ День рождения: {noms} ({n}) ¦ День народження: {noms} ({n})
+Anniversaire de {noms} ¦ День рождения: {noms} ¦ День народження: {noms}
+{n} ans de la naissance de {noms} ¦ {n} лет со дня рождения: {noms} ¦ {n} р. від народження: {noms}
+{n} ans de mariage de {noms} ¦ {n} лет в браке: {noms} ¦ {n} р. шлюбу: {noms}
+Anniversaire de mariage de {noms} ¦ Годовщина свадьбы: {noms} ¦ Річниця шлюбу: {noms}
+{n} ans du mariage de {noms} ¦ {n} лет со дня свадьбы: {noms} ¦ {n} р. від шлюбу: {noms}
+{n} ans du décès de {noms} ¦ {n} лет со дня смерти: {noms} ¦ {n} р. від смерті: {noms}
+# heritage-depouillements.js
+📷 Le scan en ligne fait {champ} vues ¦ 📷 Онлайн-скан содержит {champ} кадров ¦ 📷 В онлайн-скані {champ} зображень
+📄 Le document fait {champ} pages ¦ 📄 В документе {champ} страниц ¦ 📄 У документі {champ} сторінок
+{pages} sur {total} vues ({pct} %) ¦ {pages} из {total} кадров ({pct} %) ¦ {pages} з {total} зображень ({pct} %)
+Ouvrir la fiche de {nom} ¦ Открыть карточку: {nom} ¦ Відкрити картку {nom}
+# heritage-diagram-cartes2.js
+Descendance de {nom} ¦ Потомки: {nom} ¦ Нащадки: {nom}
+# heritage-diagram-famille.js
+Implexe de {name} ¦ Имплекс: {name} ¦ Імплекс: {name}
+# heritage-diagram-genea.js
+Ascendance de {nom} — {critere} ¦ Предки: {nom} — {critere} ¦ Предки: {nom} — {critere}
+# heritage-genealogies.js
+Tu es dans « {nom} », encore vide. Pour revenir à une autre : ¦ Ты в «{nom}», пока пусто. Чтобы вернуться к другой: ¦ Ти в «{nom}», поки порожньо. Щоб повернутися до іншої:
+# heritage-hypotheses.js
+✓ Retenir « {nom} » ¦ ✓ Оставить «{nom}» ¦ ✓ Залишити «{nom}»
+# heritage-imports-plus.js
+Fichier <b>Nimègue</b> sans ligne de titres ({type}, plusieurs sortes d’actes) ¦ Файл <b>Nimègue</b> без строки заголовков ({type}, несколько видов записей) ¦ Файл <b>Nimègue</b> без рядка заголовків ({type}, кілька видів актів)
+Fichier <b>Nimègue</b> sans ligne de titres ({type}) ¦ Файл <b>Nimègue</b> без строки заголовков ({type}) ¦ Файл <b>Nimègue</b> без рядка заголовків ({type})
+Colonnes reconnues ({n}) — à corriger si besoin ¦ Распознанные столбцы ({n}) — при необходимости исправь ¦ Розпізнано стовпці ({n}) — виправ за потреби
+{n} ont peut-être déjà une fiche : « c’est la même personne ? » ¦ У {n} может уже быть карточка: «это тот же человек?» ¦ {n} можливо вже має картку: «це та сама людина?»
+{n} a peut-être déjà une fiche : « c’est la même personne ? » ¦ У {n} может уже быть карточка: «это тот же человек?» ¦ {n} можливо вже має картку: «це та сама людина?»
+⚠️ {remarques} sur les liens ¦ ⚠️ {remarques} по ссылкам ¦ ⚠️ {remarques} щодо посилань
+aujourd’hui à {km} km de là ¦ сейчас в {km} км отсюда ¦ зараз за {km} км звідси
+{n} à créer ¦ {n} к созданию ¦ {n} для створення
+{n} avec d’autres coordonnées ¦ {n} с другими координатами ¦ {n} з іншими координатами
+{n} à choisir ¦ {n} к выбору ¦ {n} для вибору
+{n} déjà justes ¦ {n} уже верны ¦ {n} вже правильні
+{n} déjà juste ¦ {n} уже верен ¦ {n} вже правильний
+({lieux} dans le fichier {format}) ¦ ({lieux} в файле {format}) ¦ ({lieux} у файлі {format})
+# heritage-keynote.js
+Envoi de {nom}… ¦ Отправка {nom}… ¦ Надсилання {nom}…
+# heritage-lecture-autrefois.js
+se lit {son} ¦ читается как {son} ¦ читається як {son}
+# heritage-meteo.js
+variable ¦ переменно ¦ змінна
+très froid ¦ очень холодно ¦ дуже холодно
+froid ¦ холодно ¦ холодно
+frais ¦ расходы ¦ витрати
+doux ¦ мягкий ¦ м’який
+chaud ¦ тепло ¦ тепло
+très chaud ¦ очень жарко ¦ дуже спекотно
+Sans doute {temps} ¦ Скорее всего {temps} ¦ Імовірно {temps}
+Entre {a} et {b}, peut-être de la pluie. ¦ Между {a} и {b}, возможно, немного дождя. ¦ Між {a} і {b}, можливо, дощ.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, aucun de soleil. ¦ 📊 Из {total} важных дней: {gris} пасмурных или дождливых, ни одного солнечного. ¦ 📊 З {total} великих днів: {gris} сірих або дощових, жодного сонячного.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, un de soleil. ¦ 📊 Из {total} важных дней: {gris} пасмурных или дождливых, один солнечный. ¦ 📊 З {total} великих днів: {gris} сірих або дощових, один сонячний.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, {soleil} de soleil. ¦ 📊 Из {total} важных дней: {gris} пасмурных или дождливых, {soleil} солнечных. ¦ 📊 З {total} великих днів: {gris} сірих або дощових, {soleil} сонячних.
+⤒ Importer le socle ¦ ⤒ Импорт основы ¦ ⤒ Імпортувати основу
+⤒ Importer le pack ¦ ⤒ Импорт пакета ¦ ⤒ Імпортувати пакет
+il faisait sans doute {temps} ¦ скорее всего было {temps} ¦ імовірно було {temps}
+Il y a <b>{ans}</b>, le jour de la naissance de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> назад, в день рождения {nom}, {temps} в <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> тому, у день народження {nom}, {temps} у <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du baptême de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> назад, в день крещения {nom}, {temps} в <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> тому, у день хрещення {nom}, {temps} у <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du mariage de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> назад, в день свадьбы {nom}, {temps} в <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> тому, у день шлюбу {nom}, {temps} у <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du décès de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> назад, в день смерти {nom}, {temps} в <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> тому, у день смерті {nom}, {temps} у <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’inhumation de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> назад, в день погребения {nom}, {temps} в <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> тому, у день поховання {nom}, {temps} у <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du recensement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> назад, в день переписи {nom}, {temps} в <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> тому, у день перепису {nom}, {temps} у <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du départ de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> назад, в день отъезда {nom}, {temps} в <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> тому, у день від’їзду {nom}, {temps} у <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’événement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> назад, в день события {nom}, {temps} в <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> тому, у день події {nom}, {temps} у <b>{lieu}</b>{mesures}.
+# heritage-metiers-anciens.js
+↗ Fiche « {nom} » ¦ ↗ Карточка «{nom}» ¦ ↗ Картка «{nom}»
+# heritage-monde.js
+Frise de la vie de {nom} ({debut}–{fin}) et des événements ¦ Лента жизни {nom} ({debut}–{fin}) и событий ¦ Стрічка життя {nom} ({debut}–{fin}) і подій
+De {debut} à {fin} : {evenements} pendant la vie de {nom}, dont {locaux} de l’histoire locale. ¦ С {debut} по {fin}: {evenements} за время жизни {nom}, в том числе {locaux} местной истории. ¦ Від {debut} до {fin}: {evenements} протягом життя {nom}, зокрема {locaux} з місцевої історії.
+De {debut} à {fin} : {evenements} pendant la vie de {nom}. ¦ С {debut} по {fin}: {evenements} за время жизни {nom}. ¦ Від {debut} до {fin}: {evenements} протягом життя {nom}.
+# heritage-more.js
+✉️ courrier {statut} ¦ ✉️ письмо {statut} ¦ ✉️ лист {statut}
+Copie de {nom} ¦ Копия: {nom} ¦ Копія: {nom}
+La personne du champ « {champ} » ¦ Человек из поля «{champ}» ¦ Людина в полі «{champ}»
+Modifier « {nom} » ¦ Изменить «{nom}» ¦ Змінити «{nom}»
+# heritage-oeuvres-wizard.js
+(une {partie}) ¦ (одна {partie}) ¦ (одна {partie})
+# heritage-ou-chercher.js
+Voir les {n} autres ↗ ¦ Показать ещё {n} ↗ ¦ Переглянути інші ({n}) ↗
+# heritage-photomaps.js
+📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur ¦ 📁 <b>Перетащи сюда</b> фото и видео, <b>вставь их</b> (⌘V) или <b>выбери</b> на компьютере ¦ 📁 <b>Перетягни сюди</b> фото й відео, <b>встав їх</b> (⌘V) або <b>вибери</b> на комп’ютері
+# heritage-press-ads.js
+<b>{n}</b> mots ¦ <b>{n}</b> слов ¦ <b>{n}</b> слів
+<b>{n}</b> caractères (sans espaces) ¦ <b>{n}</b> знаков (без пробелов) ¦ <b>{n}</b> знаків (без пробілів)
+<b>{n}</b> caractères ¦ <b>{n}</b> знаков ¦ <b>{n}</b> знаків
+<b>{n}</b> lignes de {max} ¦ <b>{n}</b> строк из {max} ¦ <b>{n}</b> рядків із {max}
+# heritage-profils.js
+🧩 Profils de {nom} ¦ 🧩 Профили: {nom} ¦ 🧩 Профілі: {nom}
+# heritage-records.js
+Remettre à venir ¦ Вернуть в предстоящие ¦ Повернути до майбутніх
+Remettre {etat} ¦ Вернуть: {etat} ¦ Повернути: {etat}
+# heritage-recueils.js
+📷 Choisis la photo ¦ 📷 Выбери фото ¦ 📷 Вибери фото
+📷 Choisis les photos (dans l’ordre des pages : le nom du fichier compte) ¦ 📷 Выбери фото (по порядку страниц: важно имя файла) ¦ 📷 Вибери фото (у порядку сторінок: важлива назва файлу)
+# heritage-sante.js
+<b>{personnes}</b> avec « {label} » : ¦ <b>{personnes}</b> с «{label}»: ¦ <b>{personnes}</b> з «{label}»:
+# heritage-scene-actor.js
+↗ Ouvrir « {titre} » ¦ ↗ Открыть «{titre}» ¦ ↗ Відкрити «{titre}»
+Le profil « {profil} » n’est pas coché sur la fiche de {nom} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page. ¦ Профиль «{profil}» не отмечен в карточке {nom}: разделы (фильмография, театральные роли, статистика…) не появятся на странице. ¦ Профіль «{profil}» не позначено на картці {nom}: його розділи (фільмографія, театральні ролі, статистика…) не показуються на сторінці.
+🎬 Cocher le profil « {profil} » ¦ 🎬 Отметить профиль «{profil}» ¦ 🎬 Позначити профіль «{profil}»
+Actrice ¦ Актриса ¦ Акторка
+Acteur, actrice ¦ Актёр/актриса ¦ Актор, акторка
+# heritage-scene-series.js
+Ouvrir la fiche de la {periode} ¦ Открыть карточку: {periode} ¦ Відкрити картку: {periode}
+{nom} dans l’{element} {numero} ¦ {nom} в {element} {numero} ¦ {nom} у {element} {numero}
+{nom} dans cet {element} (Maj+clic : toute une plage) ¦ {nom} в этом {element} (Shift+клик: весь диапазон) ¦ {nom} у цьому {element} (Shift+клік: увесь діапазон)
+👤 {nom} dans cette œuvre ¦ 👤 {nom} в этом произведении ¦ 👤 {nom} у цьому творі
+👤 {nom} dans cette série ¦ 👤 {nom} в этом сериале ¦ 👤 {nom} у цьому серіалі
+toute la {periode} ¦ весь {periode} ¦ увесь {periode}
+Cachet par {element} ¦ Гонорар за {element} ¦ Гонорар за {element}
+Sur la fiche de {nom} : « {texte} ». ¦ В карточке {nom}: «{texte}». ¦ На картці {nom}: «{texte}».
+＋ Ajouter une {periode} ¦ ＋ Добавить {periode} ¦ ＋ Додати {periode}
+Pas encore de {periode} ¦ Пока нет: {periode} ¦ Поки немає: {periode}
+Ajoute une {periode}, puis ses {elements}. ¦ Добавь {periode}, затем её {elements}. ¦ Додай {periode}, потім {elements}.
+{periode} {numero} ajoutée ¦ {periode} {numero} добавлен(а) ¦ Додано {periode} {numero}
+＋ Plusieurs {elements} ¦ ＋ Несколько: {elements} ¦ ＋ Кілька: {elements}
+Combien d’{elements} ajouter ? Ils sont numérotés à la suite ; tu écris ensuite leur titre, leur date… ¦ Сколько {elements} добавить? Они нумеруются подряд; затем ты введёшь название, дату… ¦ Скільки {elements} додати? Вони нумеруються поспіль; далі вписуєш назву, дату…
+saison ¦ сезон ¦ сезон
+cycle ¦ цикл ¦ цикл
+tome ¦ том ¦ том
+émission ¦ выпуск ¦ випуск
+saisons ¦ сезоны ¦ сезони
+séries ¦ сериалы ¦ серіали
+cycles ¦ циклы ¦ цикли
+épisodes ¦ эпизоды ¦ епізоди
+volumes ¦ тома ¦ томи
+tomes ¦ тома ¦ томи
+émissions ¦ выпуски ¦ випуски
+Cycle ¦ Цикл ¦ Цикл
+# heritage-scene.js
+Chaque ligne pointe vers la fiche du {element} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger. ¦ Каждая строка ведёт на карточку: {element}: неизвестное название создаёт карточку в один клик («＋ Создать»), или остаётся текстом. 📝 у строки: повтор, гости, посвящение, первый показ, длительность… · ⠿ или ↑ ↓ для сортировки. ¦ Кожен рядок веде на картку: {element}. Невідома назва отримує картку одним клацанням («＋ Створити»), або лишається текстом. 📝 біля рядка: обкладинка, гості, присвята, вперше, тривалість… · ⠿ або ↑ ↓ щоб впорядкувати.
+à {heure} de la captation ¦ в {heure} записи ¦ о {heure} запису
+conte ¦ сказка ¦ казка
+# heritage-shortcuts.js
+Rien pour « {q} ». Vérifie l’orthographe, ou cherche dans ta base (premier onglet). ¦ Ничего по «{q}». Проверь написание или поищи в своей базе (первая вкладка). ¦ За «{q}» нічого немає. Перевір правопис або шукай у своїй базі (перша вкладка).
+# heritage-socface.js
+📋 Recensement de {year} ¦ 📋 Перепись {year} ¦ 📋 Перепис {year}
+🧾 Recensement de {year} ¦ 🧾 Перепись {year} ¦ 🧾 Перепис {year}
+# heritage-sources-ouvertes-4.js
+👥 <b>{pop}</b> habitants en {annee} · {avant} en {debut} ¦ 👥 <b>{pop}</b> жителей в {annee} · {avant} в {debut} ¦ 👥 <b>{pop}</b> мешканців у {annee} · {avant} у {debut}
+# heritage-sources-ouvertes-5.js
+✓ Compris : actif de {debut} à {fin} ¦ ✓ Понятно: активен с {debut} по {fin} ¦ ✓ Зрозуміло: активний від {debut} до {fin}
+✓ Compris : actif à partir de {debut} ¦ ✓ Понятно: активен с {debut} ¦ ✓ Зрозуміло: активний від {debut}
+# heritage-studio-av.js
+Son « {nom} » enlevé de la frise ¦ Звук «{nom}» убран с ленты ¦ Звук «{nom}» прибрано зі стрічки
+« {nom} » enlevé de la frise ¦ «{nom}» убран с ленты ¦ «{nom}» прибрано зі стрічки
+⌨️ Raccourcis de « {nom} » ¦ ⌨️ Горячие клавиши «{nom}» ¦ ⌨️ Клавіші для «{nom}»
+# heritage-widgets.js
+pas :  ¦ не: ¦ ні:
+à moins de {km} km de {lieu} ¦ в пределах {km} км от {lieu} ¦ у радіусі {km} км від {lieu}
+nés à partir du {debut} jusqu’au {fin} ¦ родившиеся с {debut} по {fin} ¦ народжені від {debut} до {fin}
+nés à partir du {debut} ¦ родившиеся с {debut} ¦ народжені від {debut}
+nés jusqu’au {fin} ¦ родившиеся до {fin} ¦ народжені до {fin}
+D’après ma liste « {nom} », comptée par {colonne}. ¦ По моему списку «{nom}», подсчёт по: {colonne}. ¦ Зі мого списку «{nom}», підраховано за {colonne}.
+D’après ma liste « {nom} ». ¦ По моему списку «{nom}». ¦ Зі мого списку «{nom}».
+comptées par {colonne} ¦ подсчитано по: {colonne} ¦ підраховано за {colonne}
+par tranche de {n} ¦ с шагом {n} ¦ з кроком {n}
+du {debut} au {fin} ¦ с {debut} по {fin} ¦ з {debut} до {fin}
+# heritage.js
+Modifier {element} ¦ Изменить {element} ¦ Змінити {element}
+Supprimer {element} ¦ Удалить {element} ¦ Видалити {element}
+cet inventaire ¦ эту опись ¦ цей опис
+📜 Inventaire du {date} ¦ 📜 Опись от {date} ¦ 📜 Опис від {date}
+📜 Inventaire ¦ 📜 Опись ¦ 📜 Опис
+# heritage-meteo.js
+il neigeait ¦ шёл снег ¦ йшов сніг
+il y avait de l’orage ¦ была гроза ¦ була гроза
+il pleuvait ¦ шёл дождь ¦ йшов дощ
+il pleuvait un peu ¦ шёл небольшой дождь ¦ трохи дощило
+il y a eu quelques gouttes ¦ прошло несколько капель ¦ було кілька крапель
+il y avait du brouillard ¦ был туман ¦ був туман
+il faisait très froid ¦ было очень холодно ¦ було дуже холодно
+il faisait très chaud ¦ было очень жарко ¦ було дуже спекотно
+le ciel était gris ¦ небо было серым ¦ небо було сіре
+le temps était mitigé ¦ погода была переменчивой ¦ погода була мінлива
+il faisait beau ¦ погода была хорошая ¦ було гарно
+il a plu dans la région ¦ в регионе шёл дождь ¦ у регіоні йшов дощ
+# heritage-scene-series.js
+récurrent ¦ повторяющийся ¦ повторюваний
+figuration ¦ статист ¦ масовка
+caméo ¦ камео ¦ епізодична роль
+cascade ¦ трюкач ¦ трюк
+présentation ¦ ведущий ¦ ведучий
+# ranger
+{k}, à vérifier ¦ {k}, нужно проверить ¦ {k}, перевірити
+{n} est dans l’app ¦ {n} есть в приложении ¦ {n} є у додатку
+{n} est dans l’app ({s}) ¦ {n} есть в приложении ({s}) ¦ {n} є у додатку ({s})
+{n} étaient déjà dans l’app. ¦ {n} уже были в приложении. ¦ {n} вже були у додатку.
+{n} était déjà dans l’app. ¦ {n} уже был в приложении. ¦ {n} вже є у додатку.
+{n} manque : {l} ¦ {n} не хватает: {l} ¦ Не вистачає {n}: {l}
+{n} manquent : {l} ¦ {n} не хватает: {l} ¦ Не вистачає {n}: {l}
+{n} photo n’a pas pu être envoyée : {e} ¦ {n} фото не удалось отправить: {e} ¦ {n} фото не вдалося надіслати: {e}
+{n} photo rangée dans Documents. ¦ {n} фото сохранено в Документах. ¦ {n} фото збережено в Документах.
+{n} photos n’ont pas pu être envoyées : {e} ¦ {n} фото не удалось отправить: {e} ¦ Не вдалося надіслати {n} фото: {e}
+{n} photos rangées dans Documents. ¦ {n} фото сохранено в Документах. ¦ {n} фото збережено в Документах.
+{n} sont dans l’app ¦ {n} есть в приложении ¦ {n} є у додатку
+{n} sont dans l’app ({s}) ¦ {n} есть в приложении ({s}) ¦ {n} є у додатку ({s})
+{p} de {t} ¦ {p} из {t} ¦ {p} з {t}
+{r}, et le reste de l’app ¦ {r} и остальное в приложении ¦ {r}, і решта додатку
+📚 Des photos, un PDF, une page web, un tableau ¦ 📚 Фото, PDF, веб-страница, таблица ¦ 📚 Фото, PDF, веб-сторінка, таблиця
+🧺 Créer un panier avec ce dossier ¦ 🧺 Создать корзину с этой папкой ¦ 🧺 Створити кошик із цією текою
+🧺 Panier « {n} » créé. Les personnes que tu rangeras dans ce dossier iront aussi dedans. ¦ 🧺 Корзина «{n}» создана. Люди, которых ты положишь в эту папку, тоже попадут в неё. ¦ 🧺 Кошик «{n}» створено. Люди, яких ти покладеш до цієї теки, теж потраплять туди.
+Ajouter autre chose, ou recommencer ¦ Добавить что-то ещё или начать заново ¦ Додати щось інше або почати знову
+alphabet|Les lettres ¦ Буквы ¦ Літери
+alphabet|Lettre ¦ Буква ¦ Літера
+alphabet|Lettres ¦ Буквы ¦ Літери
+Aucune photo dans ce que tu as donné. ¦ В том, что ты дал, нет ни одного фото. ¦ У тому, що ти дав, немає жодного фото.
+Autant que tu veux, comme des tags. Elles se retrouvent aussi dans Listes › Étiquettes. ¦ Сколько угодно, как метки. Их также можно найти в Списки › Метки. ¦ Скільки завгодно, як мітки. Їх також можна знайти у Списки › Мітки.
+Avec les photos du recueil « {title} » ¦ С фото из сборника «{title}» ¦ З фото зі збірки «{title}»
+C’est bien elle ¦ Да, это она ¦ Так, це саме те.
+Ce document cite {n}. ¦ Этот документ упоминает: {n}. ¦ Цей документ згадує {n}.
+Ce document cite trop de photos ({n} au plus). ¦ Этот документ упоминает слишком много фото (не более {n}). ¦ Цей документ згадує забагато фото (не більше {n}).
+Ce document ne cite aucune photo. ¦ Этот документ не упоминает ни одного фото. ¦ Цей документ не згадує жодного фото.
+Ce dossier a son panier. ¦ У этой папки уже есть своя корзина. ¦ Ця тека має свій кошик.
+Ce fichier .zip est abîmé ou coupé. ¦ Этот файл .zip повреждён или обрезан. ¦ Цей .zip-файл пошкоджено або обрізано.
+Ce qu’en disent tes documents ¦ Что об этом говорят твои документы ¦ Що про це кажуть твої документи
+Ces papiers seulement ¦ Только эти бумаги ¦ Лише ці папери
+Chaque nom du tableau retrouve sa photo. Tu vérifies pas à pas, puis le recueil est fait. ¦ Каждое имя из таблицы находит своё фото. Проверяешь шаг за шагом, и сборник готов. ¦ Кожне ім’я з таблиці знаходить своє фото. Перевіряєш крок за кроком, і збірка готова.
+citée {n} fois, {l} ¦ упомянута {n} раз, {l} ¦ згадується {n} разів, {l}
+Combiner des photos, un PDF, une page web et un tableau ¦ Объединить фото, PDF, веб-страницу и таблицу ¦ Об’єднати фото, PDF, веб-сторінку й таблицю
+Créer un panier avec ce dossier… ¦ Создать корзину с этой папкой… ¦ Створити кошик із цією текою…
+D’après sa fiche : ¦ Согласно карточке: ¦ За карткою:
+Dépose ici ce qui parle de ces photos : le PDF, la page web, le tableau ¦ Положи сюда то, что говорит об этих фото: PDF, веб-страницу, таблицу ¦ Клади сюди те, що говорить про ці фото: PDF, веб-сторінку, таблицю
+Dépose ici tout ce que tu as, même mélangé ¦ Положи сюда всё, что есть, даже вперемешку ¦ Клади сюди все, що маєш, навіть змішане
+Donne tout ce que tu as, même mélangé : l’app trie, et te dit quoi faire avec quoi. ¦ Давай всё, что есть, даже вперемешку: приложение рассортирует и подскажет, что с чем делать. ¦ Дай усе, що маєш, навіть змішане: застосунок розсортує й підкаже, що з чим робити.
+Donne tout d’un coup, même mélangé : l’app dit ce qui va avec quoi, puis relie chaque photo à ce qu’on en dit. ¦ Давай всё сразу, даже вперемешку: приложение скажет, что к чему относится, и свяжет каждое фото с тем, что о нём говорится. ¦ Дай усе одразу, навіть змішане: застосунок визначить, що до чого, а потім пов’яже кожне фото з тим, що про нього сказано.
+Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre. ¦ Давай всё вместе, даже вперемешку: приложение свяжет каждое фото с тем, что о нём говорится, а ты проверишь, прежде чем что-либо будет добавлено. ¦ Дай усе разом, навіть змішане: застосунок пов’яже кожне фото з тим, що про нього сказано, а ти перевіриш, перш ніж щось буде додано.
+Donner les photos ¦ Передать фото ¦ Дати фото
+Donner un dossier ¦ Передать папку ¦ Дати теку
+Dossier « {n} » créé, avec son panier 🧺 ¦ Папка «{n}» создана вместе с корзиной 🧺 ¦ Теку «{n}» створено, з її кошиком 🧺
+Étiquettes : {l} ¦ Метки: {l} ¦ Мітки: {l}
+Faire le recueil ¦ Создать сборник ¦ Створити збірку
+=fichier de données ¦ файл данных|файла данных|файлов данных ¦ файл даних|файли даних|файлів даних
+Il ne parle d’aucune de ces photos. ¦ Он не говорит ни об одном из этих фото. ¦ Він не згадує жодного з цих фото.
+Il s’ajoute à la liste, sous « Autre chose ». Tu peux le retirer dans les réglages. ¦ Он добавляется в список под «Другое». Его можно убрать в настройках. ¦ Його додано до списку, під «Щось інше». Ти можеш прибрати його в налаштуваннях.
+Ils parlent de la même chose ? L’app peut les relier : chaque photo avec ce qu’on en dit. ¦ Они о том же? Приложение может их связать: каждое фото с тем, что о нём говорится. ¦ Вони про одне й те саме? Застосунок може їх пов’язати: кожне фото з тим, що про нього сказано.
+Ils s’ajoutent à la liste « L’ajouter pour ». ¦ Они добавляются в список «Добавить её для». ¦ Їх додано до списку «Додати його для».
+Je cherche les photos dont il parle… ¦ Ищу фото, о которых он говорит… ¦ Шукаю фото, які він згадує…
+Je n’ai rien trouvé à lire ¦ Я не нашёл, что читать ¦ Нічого не знайдено для читання
+je n’arrive pas à le lire : {err} ¦ не могу его прочитать: {err} ¦ Не можу його прочитати: {err}
+Je n’arrive pas à ouvrir : {l}. ¦ Не могу открыть: {l}. ¦ Не можу відкрити: {l}.
+Je ne m’en sers pas : {l}. ¦ Не использую: {l}. ¦ Не користуюся: {l}.
+Je regarde « {nom} »… ¦ Смотрю «{nom}»… ¦ Дивлюся «{nom}»…
+Je regarde les fichiers… ¦ Смотрю файлы… ¦ Дивлюся файли…
+Joindre ces photos à la fiche ¦ Прикрепить эти фото к карточке ¦ Долучити ці фото до картки
+Joindre cette photo à la fiche ¦ Прикрепить это фото к карточке ¦ Долучити це фото до картки
+L’app dit ce qui va avec quoi : les photos et le tableau font un recueil, le PDF et la page web se lisent à côté des photos dont ils parlent. ¦ Приложение говорит, что к чему относится: фото и таблица образуют сборник, PDF и веб-страница читаются рядом с фото, о которых они говорят. ¦ Застосунок показує, що до чого: фото й таблиця складають збірку, а PDF і веб-сторінка читаються поруч із фото, про які вони говорять.
+L’app propose ce qui y est écrit, avec la page et la phrase. ¦ Приложение предложит то, что там написано, с указанием страницы и предложения. ¦ Застосунок пропонує те, що там написано, зі сторінкою і реченням.
+L’app propose ce qui y est écrit, avec la page, la phrase, et la photo dont elle parle. ¦ Приложение предложит то, что там написано, с указанием страницы, предложения и фото, о котором идёт речь. ¦ Застосунок пропонує те, що там написано, зі сторінкою, реченням і фото, про яке йдеться.
+l’armée et les guerres ¦ армия и войны ¦ армія і війни
+l’assistance ¦ социальная помощь ¦ соціальна допомога
+l’assistance et les hôpitaux ¦ социальная помощь и больницы ¦ соціальна допомога і лікарні
+l’enregistrement ¦ регистрация ¦ реєстрація актів
+l’enseignement ¦ образование ¦ освіта
+L’hôpital, l’hospice ¦ Больница, богадельня ¦ Лікарня, богадільня
+La guerre : victime, prisonnier, dommages ¦ Война: жертва, пленный, ущерб ¦ Війна: жертва, полонений, збитки
+la justice ¦ правосудие ¦ судочинство
+La liste est vide. Ce qui est déjà rangé dans l’app y reste. ¦ Список пуст. То, что уже сохранено в приложении, там и останется. ¦ Список порожній. Те, що вже збережено в застосунку, там і залишиться.
+la page web « {nom} » et ses données ¦ веб-страница «{nom}» и её данные ¦ веб-сторінка «{nom}» та її дані
+la police et les passeports ¦ полиция и паспорта ¦ поліція і паспорти
+La réponse d’une IA ou d’un cousin : vérifiée ligne par ligne ¦ Ответ от ИИ или родственника: проверен строка за строкой ¦ Відповідь ШІ або родича: перевірена рядок за рядком
+La vie de sa commune ¦ Жизнь коммуны ¦ Життя громади
+le cadastre ¦ кадастр ¦ кадастр
+Le panier du dossier de personnes « {n} » ¦ Корзина папки людей «{n}» ¦ Кошик теки людей «{n}»
+le tableau {l} ¦ таблица {l} ¦ таблиця {l}
+le travail ¦ труд и ремёсла ¦ праця
+les biens nationaux ¦ национальная собственность ¦ національне майно
+Les biens nationaux, un émigré ¦ Национальная собственность, эмигрант ¦ Національне майно, емігрант
+les cultes ¦ богослужение ¦ конфесії
+Les dossiers sont au-dessus de la liste ¦ Папки над списком ¦ Теки над списком
+Les dossiers sont en dessous de la liste ¦ Папки под списком ¦ Теки під списком
+les élections ¦ выборы ¦ вибори
+les familles et les seigneuries d’avant 1790 ¦ семьи и сеньории до 1790 года ¦ родини і маєтки до 1790 року
+les hypothèques ¦ ипотеки ¦ іпотеки
+les justices de paix ¦ мировые суды ¦ мирові суди
+Les listes d’électeurs ¦ Списки избирателей ¦ Списки виборців
+Les noms du tableau, sur les photos du recueil ¦ Имена из таблицы, на фото из сборника ¦ Імена з таблиці, на фото зі збірки
+Les papiers d’une famille, d’une seigneurie ¦ Бумаги семьи, сеньории ¦ Документи родини, маєтку
+les papiers des communes ¦ документы коммун ¦ документи громад
+Les photos dont il parle ¦ Фото, о которых он говорит ¦ Фото, про які йдеться
+les photos du recueil « {title} » ¦ фото из сборника «{title}» ¦ фото зі збірки «{title}»
+Les photos et le tableau : un recueil ¦ Фото и таблица: сборник ¦ Фото і таблиця: збірка
+Les ranger ensemble ¦ Сохранить их вместе ¦ Розмістити їх разом
+les tableaux {l} ¦ таблицы {l} ¦ таблиці {l}
+les tribunaux de première instance ¦ суды первой инстанции ¦ суди першої інстанції
+Lire « {nom} » ¦ Читать «{nom}» ¦ Читати «{nom}»
+Lire avec les photos ¦ Читать вместе с фото ¦ Читати з фото
+Manquantes ¦ Отсутствующие ¦ Відсутні
+Mes documents ¦ Мои документы ¦ Мої документи
+Mettre les dossiers au-dessus de la liste ¦ Поставить папки над списком ¦ Поставити теки над списком
+Mettre les dossiers en dessous de la liste ¦ Поставить папки под список ¦ Поставити теки під списком
+Mettre les noms ¦ Указать имена ¦ Додати імена
+Montrer les dossiers qui ont cette étiquette ¦ Показать папки с этой меткой ¦ Показати теки з цією міткою
+ne cite aucune de tes photos ¦ не упоминает ни одного из твоих фото ¦ не згадує жодного з твоїх фото
+Nom, couleur, étiquettes, note… ¦ Название, цвет, метки, заметка… ¦ Назва, колір, мітки, примітка…
+Où montrer tous tes dossiers ¦ Где показывать все твои папки ¦ Де показувати всі твої теки
+Ouvrir Documents ¦ Открыть Документы ¦ Відкрити Документи
+Ouvrir la photo {k} ¦ Открыть фото {k} ¦ Відкрити фото {k}
+Ouvrir son panier ¦ Открыть корзину ¦ Відкрити його кошик
+parle de tes photos ({l}…) ¦ говорит о твоих фото ({l}…) ¦ говорить про твої фото ({l}…)
+Passer à la nouvelle fenêtre ¦ Перейти в новое окно ¦ Перейти до нового вікна
+personnes|Dossier ¦ Папка ¦ Тека
+personnes|Dossiers ¦ Папки ¦ Теки
+personnes|Tous les dossiers ¦ Все папки ¦ Усі теки
+Photo {k} : c’est bien elle. ¦ Фото {k}: да, это она. ¦ Фото {k}: це саме те.
+Photo {k} : ce n’est pas elle. ¦ Фото {k}: это не она. ¦ Фото {k}: це не те.
+=photo déjà là ¦ фото уже есть|фото уже есть|фото уже есть ¦ фото вже тут|фото вже тут|фото вже тут
+Photos d’un document ¦ Фото документа ¦ Фото документа
+Photos, PDF, page web (.html), Word, tableau Excel ou LibreOffice, ou un .zip avec tout dedans. L’app les trie ici, sur ton ordinateur : rien ne part, et rien n’est ajouté sans toi. ¦ Фото, PDF, веб-страница (.html), Word, таблица Excel или LibreOffice, или .zip со всем внутри. Приложение сортирует их здесь, на твоём компьютере: ничего никуда не уходит, и ничего не добавляется без тебя. ¦ Фото, PDF, веб-сторінка (.html), Word, таблиця Excel або LibreOffice, або .zip з усім усередині. Застосунок розсортовує їх тут, на твоєму комп’ютері: нічого не надсилається, і нічого не додається без тебе.
+Photos, PDF, page web, tableau : l’app trie, et relie chaque photo à ce qu’on en dit. ¦ Фото, PDF, веб-страница, таблица: приложение сортирует и связывает каждое фото с тем, что о нём говорится. ¦ Фото, PDF, веб-сторінка, таблиця: застосунок розсортовує й пов’язує кожне фото з тим, що про нього сказано.
+Photos, PDF, page web, tableau : tout est trié et relié. ¦ Фото, PDF, веб-страница, таблица: всё рассортировано и связано. ¦ Фото, PDF, веб-сторінка, таблиця: усе розсортовано і пов’язано.
+Pour la fiche de {name} ¦ Для карточки {name} ¦ Для картки {name}
+Pourquoi absents ? La liste officielle ne contient que les inventaires que les services d’archives départementales ont fournis à FranceArchives (version du 27 août 2025), et elle n’en a aucun pour eux. Leurs archives ont quand même leur propre site. ¦ Почему их нет? Официальный список содержит только описи, которые департаментские архивы передали FranceArchives (версия от 27 августа 2025 г.), и для них там ничего нет. Тем не менее, у их архивов есть собственный сайт. ¦ Чому їх немає? Офіційний список містить лише описи, які архіви департаментів надали FranceArchives (версія від 27 серпня 2025), і для них там немає жодного. Їхні архіви все ж мають власний сайт.
+Prendre aussi celles dont il ne parle pas ¦ Взять и те, о которых он не говорит ¦ Узяти й ті, про які він не говорить
+Ranger ce qu’on a trouvé (photos, PDF, page web) ¦ Сохранить найденное (фото, PDF, веб-страница) ¦ Зберегти знайдене (фото, PDF, веб-сторінка)
+Ranger sans partir de là ¦ Сохранить, не отталкиваясь от этого ¦ Зберегти, не починаючи звідси
+Regarde là pour : {acte} ¦ Посмотри там: {acte} ¦ Шукай тут: {acte}
+Sa fiche n’a pas encore de commune française : ajoute un lieu de naissance, de mariage ou de décès. ¦ В карточке пока нет французской коммуны: добавь место рождения, брака или смерти. ¦ У картки ще немає французької комуни: додай місце народження, шлюбу або смерті.
+Ses achats, ses ventes, ses dettes ¦ Покупки, продажи, долги ¦ Покупки, продажі, борги
+Ses terres, sa maison ¦ Земли, дом ¦ Земля, дім
+Son divorce ¦ Развод ¦ Розлучення
+Son école ¦ Школа ¦ Школа
+Son métier, son entreprise ¦ Профессия, предприятие ¦ Професія, підприємство
+Son testament ¦ Завещание ¦ Заповіт
+Sujet retiré de la liste. ¦ Тема удалена из списка. ¦ Тему прибрано зі списку.
+Tes {n} n’ont ni tableau ni texte avec elles. Range-les dans Documents, ou ajoute ici ce qui en parle. ¦ У твоих {n} нет ни таблицы, ни текста. Сохрани их в Документах или добавь сюда то, что о них говорится. ¦ Твої {n} не мають ні таблиці, ні тексту. Збережи їх у Документах або додай тут те, що про них говориться.
+Tes {n} partent avec le document : l’app garde celles dont il parle, et te demande pour les autres. ¦ Твои {n} пойдут с документом: приложение оставит те, о которых он говорит, и спросит тебя про остальные. ¦ Твої {n} йдуть разом із документом: застосунок залишає ті, про які він говорить, і питає про інші.
+Tes sujets ¦ Твои темы ¦ Твої теми
+Tout d’un coup ¦ Всё сразу ¦ Усе одразу
+Tout enlever d’ici ¦ Убрать всё отсюда ¦ Прибрати все звідси
+Tout ira dans l’enquête « {title} » ¦ Всё пойдёт в расследование «{title}» ¦ Усе піде до розслідування «{title}»
+toutes mes photos ¦ все мои фото ¦ усі мої фото
+Tu donnes tout : tes photos, le PDF, la page web, le tableau. ¦ Ты даёшь всё: твои фото, PDF, веб-страницу, таблицу. ¦ Ти даєш усе: свої фото, PDF, веб-сторінку, таблицю.
+Tu vérifies une info après l’autre. Elle va sur la bonne fiche, avec sa photo, sa page et sa phrase. ¦ Проверяешь сведения одно за другим. Они попадают на нужную карточку вместе с фото, страницей и предложением. ¦ Перевіряєш одну інформацію за іншою. Вона потрапляє на правильну картку, зі своїм фото, сторінкою і реченням.
+Un autre papier ¦ Другой документ ¦ Інший папір
+Un enfant trouvé, un enfant assisté ¦ Найдёныш, ребёнок на попечении ¦ Знайдена дитина, дитина на опіці
+un livre en images : « {nom} » ¦ книга в картинках: «{nom}» ¦ книга в картинках: «{nom}»
+Un panier du même nom, avec les personnes du dossier : pour garder de côté ce qu’il te reste à chercher. ¦ Корзина с таким же названием, с людьми из папки: чтобы отложить то, что тебе ещё осталось найти. ¦ Кошик з такою самою назвою, з людьми з теки: щоб відкласти те, що ще треба шукати.
+Un passeport, une naturalisation ¦ Паспорт, натурализация ¦ Паспорт, натуралізація
+Un PDF, une page web ou un tableau parle de ces photos ? L’app peut tout relier. ¦ PDF, веб-страница или таблица говорят об этих фото? Приложение может всё связать. ¦ Про ці фото говорить PDF, веб-сторінка чи таблиця? Застосунок може пов’язати все.
+Un prêtre, une religieuse, une confrérie ¦ Священник, монахиня, братство ¦ Священик, монахиня, братство
+Un procès, une condamnation, la prison ¦ Суд, приговор, тюрьма ¦ Суд, вирок, в’язниця
+Un sujet à toi ¦ Своя тема ¦ Твоя власна тема
+Un sujet à toi… ¦ Своя тема… ¦ Твоя власна тема…
+Une médaille, un moulin, un naufrage… ¦ Медаль, мельница, кораблекрушение… ¦ Медаль, млин, корабельна аварія…
+Une tutelle, un conseil de famille ¦ Опека, семейный совет ¦ Опіка, сімейна рада
+Voici l’ordre à suivre ¦ Вот порядок действий ¦ Ось порядок дій
+Voici quoi faire ¦ Вот что делать ¦ Ось що робити
+Y mettre aussi les personnes que je rangerai plus tard dans ce dossier ¦ Добавить сюда и тех людей, которых я позже положу в эту папку ¦ Додати сюди також людей, яких я пізніше покладу до цієї теки
+# serveur
+Impossible de supprimer {file} ¦ Не удалось удалить {file} ¦ Не вдалося видалити {file}
+Suppression globale INSEE interrompue : {err} ¦ Глобальное удаление данных INSEE прервано: {err} ¦ Глобальне видалення даних INSEE перервано: {err}
+Snapshot incomplet pour {nom}. ¦ Неполный снимок для {nom}. ¦ Неповний знімок для {nom}.
+Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« {nom} ») : elle n’est pas ouverte. ¦ Этот архив содержит повреждённый файл или файл больше заявленного («{nom}»): он не открыт. ¦ Цей архів містить пошкоджений файл або файл більший, ніж заявлено («{nom}»): його не відкрито.
+Cette archive contient un chemin interdit (« {nom} ») : elle n’est pas ouverte. ¦ Этот архив содержит запрещённый путь («{nom}»): он не открыт. ¦ Цей архів містить заборонений шлях («{nom}»): його не відкрито.
+Cette archive contient un fichier anormal (« {nom} ») : elle n’est pas ouverte. ¦ Этот архив содержит ненормальный файл («{nom}»): он не открыт. ¦ Цей архів містить ненормальний файл («{nom}»): його не відкрито.
+Impossible d’annuler : cette fiche a été reliée à des personnes entre-temps (parents, enfants ou conjoint). ¦ Нельзя отменить: эта карточка тем временем связана с людьми (родителями, детьми или супругом/супругой). ¦ Не вдалося скасувати: цю картку тим часом пов’язано з людьми (батьками, дітьми або подружжям).
+Téléchargement interrompu. Vérifie la connexion à Internet. ¦ Загрузка прервана. Проверь подключение к интернету. ¦ Завантаження перервано. Перевір підключення до інтернету.
+Téléchargement interrompu ({err}). Vérifie la connexion à Internet. ¦ Загрузка прервана ({err}). Проверь подключение к интернету. ¦ Завантаження перервано ({err}). Перевір підключення до інтернету.
+Ce fichier n’est pas un fichier d’adresses de la BAN (colonne « {nom} » absente). ¦ Этот файл не является файлом адресов BAN (отсутствует столбец «{nom}»). ¦ Цей файл не є файлом адрес BAN (відсутня колонка «{nom}»).
+Le site ne répond pas : vérifie la connexion à internet. ¦ Сайт не отвечает: проверь подключение к интернету. ¦ Сайт не відповідає: перевір підключення до інтернету.
+Le site ne répond pas ({err}) : vérifie la connexion à internet. ¦ Сайт не отвечает ({err}): проверь подключение к интернету. ¦ Сайт не відповідає ({err}): перевір підключення до інтернету.
+Chiffrement impossible : {file} ¦ Не удалось зашифровать: {file} ¦ Не вдалося зашифрувати: {file}
+Ce fichier n’est pas une base du Carnet numérique des ancêtres (tables absentes : {nom}). ¦ Этот файл не является базой «Цифрового блокнота предков» (отсутствуют таблицы: {nom}). ¦ Цей файл не є базою Carnet numérique des ancêtres (відсутні таблиці: {nom}).
+La base est abîmée (contrôle d’intégrité : {err}). ¦ База повреждена (проверка целостности: {err}). ¦ База пошкоджена (перевірка цілісності: {err}).
+Copie impossible : {file} ¦ Не удалось скопировать: {file} ¦ Не вдалося скопіювати: {file}
+Tableau trop lourd. ¦ Таблица слишком большая. ¦ Таблиця завелика.
+Trop de liens sur une seule parcelle ({n} au plus). ¦ Слишком много связей на одном участке (не более {n}). ¦ Забагато посилань на одну ділянку (не більше {n}).
+Carnet introuvable. ¦ Блокнот не найден. ¦ Блокнот не знайдено.
+Sorte de ligne impossible. ¦ Такой тип строки невозможен. ¦ Такий тип рядка неможливий.
+Fichier trop gros (4 Mo au plus). ¦ Файл слишком большой (не более 4 МБ). ¦ Файл завеликий (не більше 4 МБ).
+Partie inconnue. ¦ Неизвестный раздел. ¦ Невідомий розділ.
+Trop de formes dans une couche ({n} au plus). ¦ Слишком много фигур в одном слое (не более {n}). ¦ Забагато фігур в одному шарі (не більше {n}).
+Trop de couches sur une carte ({n} au plus). ¦ Слишком много слоёв на одной карте (не более {n}). ¦ Забагато шарів на одній мапі (не більше {n}).
+Ce fichier n’a pas les colonnes attendues ({nom} manque) : rien n’a été installé. ¦ В файле нет ожидаемых столбцов (отсутствует {nom}): ничего не установлено. ¦ У цього файлу немає очікуваних колонок (бракує {nom}): нічого не встановлено.
+La base est trop grande pour cet export (plus de {n} fiches). ¦ База слишком большая для этого экспорта (более {n} карточек). ¦ База завелика для цього експорту (понад {n} карток).
+Annuaire des entreprises injoignable. ¦ Каталог компаний недоступен. ¦ Довідник компаній недоступний.
+Annuaire des entreprises injoignable : {err}. ¦ Каталог компаний недоступен: {err}. ¦ Довідник компаній недоступний: {err}.
+Copie illisible. ¦ Нечитаемая копия. ¦ Нечитабельна копія.
+Fichier Hérédis non reconnu (table « {nom} » absente). Les fichiers Hérédis antérieurs à 2019 doivent être exportés en GEDCOM. ¦ Файл Hérédis не распознан (отсутствует таблица «{nom}»). Файлы Hérédis старше 2019 года нужно экспортировать в GEDCOM. ¦ Файл Hérédis не розпізнано (відсутня таблиця «{nom}»). Файли Hérédis старші за 2019 рік слід експортувати у GEDCOM.
+copie illisible ({err}) : disque ou clé à vérifier ¦ нечитаемая копия ({err}): проверь диск или флешку ¦ нечитабельна копія ({err}): перевір диск або флешку
+Fichier manquant dans le modèle : {file} ¦ В шаблоне отсутствует файл: {file} ¦ У шаблоні бракує файлу: {file}
+Ce modèle utilise une compression ({nom}) que le plan ne sait pas encore lire. ¦ Этот шаблон использует сжатие ({nom}), которое план пока не умеет читать. ¦ Цей шаблон використовує стиснення ({nom}), яке план поки що не вміє читати.
+Fichier manquant dans le pack : {file} ¦ В пакете отсутствует файл: {file} ¦ У пакеті бракує файлу: {file}
+Fichier trop gros dans le pack : {file} ¦ Слишком большой файл в пакете: {file} ¦ Файл у пакеті завеликий: {file}
+Lecture impossible : {file} ¦ Не удаётся прочитать: {file} ¦ Не вдалося прочитати: {file}
+Pas de réponse de {nom} : vérifie la connexion à Internet. ¦ Нет ответа от {nom}: проверь подключение к интернету. ¦ Немає відповіді від {nom}: перевір підключення до інтернету.
+La source a répondu « {err} » pour {nom}. ¦ Источник ответил «{err}» для {nom}. ¦ Джерело відповіло «{err}» для {nom}.
+Ce fichier n’est pas une base RootsMagic : la table {nom} manque. ¦ Этот файл не является базой RootsMagic: отсутствует таблица {nom}. ¦ Це не база RootsMagic: таблиця {nom} відсутня.
+Ce fichier n’est pas une base RootsMagic lisible : la table {nom} n’a pas ses colonnes habituelles. ¦ Этот файл не является читаемой базой RootsMagic: в таблице {nom} нет обычных столбцов. ¦ Це не читабельна база RootsMagic: у таблиці {nom} немає звичних колонок.
+Ce fichier Gramps est anormalement gros une fois ouvert (plus de {n} Mo) : il n’est pas ouvert. ¦ Этот файл Gramps после распаковки аномально большой (более {n} МБ): он не открыт. ¦ Цей файл Gramps після розпакування ненормально великий (понад {n} МБ): його не відкрито.
+Ce fichier Gramps est trop gros (plus de {n} Mo). ¦ Этот файл Gramps слишком большой (более {n} МБ). ¦ Цей файл Gramps завеликий (понад {n} МБ).
+Ce paquet Gramps contient un chemin interdit (« {nom} ») : il n’est pas ouvert. ¦ Этот пакет Gramps содержит запрещённый путь («{nom}»): он не открыт. ¦ Цей пакет Gramps містить заборонений шлях («{nom}»): його не відкрито.
+Impossible d’annuler : le lieu n° {n} existe de nouveau. ¦ Нельзя отменить: место № {n} снова существует. ¦ Не вдалося скасувати: місце № {n} знову існує.
+Pas assez de place sur le disque pour ce pack (il faut environ {n} Go de libres). ¦ Недостаточно места на диске для этого пакета (нужно около {n} ГБ свободного места). ¦ Недостатньо місця на диску для цього пакета (потрібно близько {n} ГБ вільного).
+Impossible d’écrire la copie de sécurité « {file} ». ¦ Не удалось записать резервную копию «{file}». ¦ Не вдалося записати резервну копію «{file}».
+Projet vide. ¦ Пустой проект. ¦ Порожній проєкт.
+L’aperçu léger n’a pas pu être fait. ¦ Не удалось создать облегчённый предпросмотр. ¦ Не вдалося створити легкий попередній перегляд.
+L’aperçu léger n’a pas pu être fait ({err}). ¦ Не удалось создать облегчённый предпросмотр ({err}). ¦ Не вдалося створити легкий попередній перегляд ({err}).
+Fichier de réponses refusé : il contient du HTML (« {nom} »). ¦ Файл ответов отклонён: он содержит HTML («{nom}»). ¦ Файл відповідей відхилено: він містить HTML («{nom}»).
+Ce fichier est trop gros pour un fichier de réponses ({n} Ko au plus). ¦ Файл слишком большой для файла ответов (не более {n} КБ). ¦ Цей файл завеликий для файлу відповідей (не більше {n} КБ).
+Fichier de réponses refusé : il contient des données inattendues (« {nom} »). ¦ Файл ответов отклонён: он содержит неожиданные данные («{nom}»). ¦ Файл відповідей відхилено: він містить неочікувані дані («{nom}»).
+Fichier de réponses incomplet : « {nom} » manque. ¦ Неполный файл ответов: отсутствует «{nom}». ¦ Неповний файл відповідей: бракує «{nom}».
+Une carte garde {n} photos et vidéos au plus. ¦ На одной карте хранится не более {n} фото и видео. ¦ Мапа зберігає не більше {n} фото та відео.
+Relation introuvable. ¦ Связь не найдена. ¦ Зв’язок не знайдено.
+la copie n’a pas passé le contrôle d’intégrité ({err}) ¦ копия не прошла проверку целостности ({err}) ¦ копія не пройшла перевірку цілісності ({err})
+Cette copie est abîmée (contrôle d’intégrité : {err}) : choisis-en une autre. ¦ Эта копия повреждена (проверка целостности: {err}): выбери другую. ¦ Ця копія пошкоджена (перевірка цілісності: {err}): вибери іншу.
+Trop de personnes sur un seul acte ({n} au plus). ¦ Слишком много людей в одном акте (не более {n}). ¦ Забагато людей в одному акті (не більше {n}).
+Trop de biens sur un seul acte ({n} au plus). ¦ Слишком много имущества в одном акте (не более {n}). ¦ Забагато майна в одному акті (не більше {n}).
+Table inconnue. ¦ Неизвестная таблица. ¦ Невідома таблиця.
+Sorte de soin inconnue. ¦ Неизвестный вид ухода. ¦ Невідомий вид догляду.
+Donne une note entre 1 et {n}. ¦ Укажи оценку от 1 до {n}. ¦ Постав оцінку від 1 до {n}.
+Page inconnue. ¦ Неизвестная страница. ¦ Невідома сторінка.
+Plan introuvable. ¦ План не найден. ¦ План не знайдено.
+Case inconnue. ¦ Неизвестное поле. ¦ Невідома клітинка.
+Accueil introuvable. ¦ Приёмная семья не найдена. ¦ Прийомну родину не знайдено.
+Dis quel soin. ¦ Укажи, какой уход был оказан. ¦ Вкажи, який догляд було надано.
+Petit introuvable. ¦ Молодое животное не найдено. ¦ Дитинча не знайдено.
+Sorte de ligne inconnue. ¦ Неизвестный вид строки. ¦ Невідомий вид рядка.
+Professionnel introuvable. ¦ Специалист не найден. ¦ Фахівця не знайдено.
+Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Экспорт невозможен: конфиденциальные элементы не удалось убрать. Попробуй ещё раз немного позже. ¦ Експорт неможливий: конфіденційні елементи не вдалося вилучити. Спробуй ще раз трохи згодом.
+Ce dossier ne peut pas être modifié : {file} ¦ Эту папку нельзя изменить: {file} ¦ Цю теку не можна змінити: {file}
+Rien n’a été fusionné : {err} ¦ Ничего не объединено: {err} ¦ Нічого не об’єднано: {err}
+Annulation impossible : {err} ¦ Отмена невозможна: {err} ¦ Не вдалося скасувати: {err}
+Mesure introuvable. ¦ Измерение не найдено. ¦ Вимірювання не знайдено.
+Impossible de créer le dossier {file}. ¦ Не удалось создать папку {file}. ¦ Не вдалося створити теку {file}.
+Le service a répondu par une erreur ({n}). ¦ Служба ответила ошибкой ({n}). ¦ Служба відповіла помилкою ({n}).
+Le service a répondu par une erreur ({n}) : {err}. ¦ Служба ответила ошибкой ({n}): {err}. ¦ Служба відповіла помилкою ({n}): {err}.
+Un classeur a de 1 à {n} feuilles. ¦ Книга содержит от 1 до {n} листов. ¦ Робоча книга має від 1 до {n} аркушів.
+lecture automatique ¦ автоматическое чтение ¦ автоматичне читання
+lecture|facile ¦ лёгкое ¦ легко
+lecture|moyen ¦ среднее ¦ середньо
+lecture|difficile ¦ сложное ¦ важко
+Meilleur : {n} % ¦ Лучший: {n} % ¦ Найкраще: {n} %
+lecture|« le 3e 7bre » = le 3 septembre ¦ «le 3e 7bre» = 3 сентября ¦ «le 3e 7bre» = 3 вересня
+lecture|« Martin Pierre id. » = même métier, même lieu… ¦ «Martin Pierre id.» = та же профессия, то же место… ¦ «Martin Pierre id.» = те саме ремесло, те саме місце…
+lecture|« d° » dans la colonne du lieu = même lieu ¦ «d°» в столбце места = то же место ¦ «d°» у колонці місця = те саме місце
+lecture|« baptizatus est » = a été baptisé ¦ «baptizatus est» = был крещён ¦ «baptizatus est» = був охрещений
+lecture|« natus heri » = né hier ¦ «natus heri» = родился вчера ¦ «natus heri» = народився вчора
+lecture|« filius defuncti Joannis » = fils de feu Jean ¦ «filius defuncti Joannis» = сын покойного Иоанна ¦ «filius defuncti Joannis» = син покійного Івана
+lecture|« filius Petri » = fils de Pierre ¦ «filius Petri» = сын Петра ¦ «filius Petri» = син Петра
+lecture|« die prima », « die decima » : le jour peut aussi être au féminin ¦ «die prima», «die decima»: день может быть также женского рода. ¦ «die prima», «die decima»: день може стояти і в жіночому роді
+lecture|« ἀναδόχου ὄντος τοῦ … » = le parrain étant … ¦ «ἀναδόχου ὄντος τοῦ …» = восприемник, являвшийся … ¦ «ἀναδόχου ὄντος τοῦ …» = хресний батько, який був …
+lecture|« ist getauft worden » = a été baptisé ¦ «ist getauft worden» = был крещён ¦ «ist getauft worden» = був охрещений
+lecture|« alt 72 Jahre » = âgé de 72 ans ¦ «alt 72 Jahre» = в возрасте 72 года ¦ «alt 72 Jahre» = 72 роки
+lecture|« den 3ten » = le 3 ¦ «den 3ten» = 3-го ¦ «den 3ten» = 3-го
+lecture|« en oad a 70 bloaz » = à l’âge de 70 ans ¦ «en oad a 70 bloaz» = в возрасте 70 лет ¦ «en oad a 70 bloaz» = у віці 70 років
+lecture|« dia vint de maig de l’any mil set-cents » = le 20 mai 1700 ¦ «dia vint de maig de l’any mil set-cents» = 20 мая 1700 ¦ «dia vint de maig de l’any mil set-cents» = 20 травня 1700
+lecture|« 70 godina » = 70 ans ¦ «70 godina» = 70 лет ¦ «70 godina» = 70 років
+lecture|« 72 Aar gammel » = âgé de 72 ans ¦ «72 Aar gammel» = в возрасте 72 года ¦ «72 Aar gammel» = 72 роки
+lecture|« 64 éves » = âgé de 64 ans ¦ «64 éves» = в возрасте 64 года ¦ «64 éves» = 64 роки
+lecture|« nato ieri » = né hier ¦ «nato ieri» = родился вчера ¦ «nato ieri» = народився вчора
+lecture|« 70 metų » = 70 ans ¦ «70 metų» = 70 лет ¦ «70 metų» = 70 років
+lecture|« is gedoopt » = a été baptisé ¦ «is gedoopt» = был крещён ¦ «is gedoopt» = був охрещений
+lecture|« oud zestig jaren » = âgé de soixante ans ¦ «oud zestig jaren» = в возрасте шестидесяти лет ¦ «oud zestig jaren» = шістдесят років
+lecture|« 26 Aar » = 26 ans ¦ «26 Aar» = 26 лет ¦ «26 Aar» = 26 років
+lecture|« na chrzcie świętym » = au saint baptême ¦ «na chrzcie świętym» = при святом крещении ¦ «na chrzcie świętym» = під час святого хрещення
+lecture|« z jego małżonki » = de son épouse ¦ «z jego małżonki» = от его супруги ¦ «z jego małżonki» = від його дружини
+lecture|« aos vinte dias do mês de maio » = le 20 mai ¦ «aos vinte dias do mês de maio» = 20 мая ¦ «aos vinte dias do mês de maio» = 20 травня
+lecture|« mil oitocentos e vinte » = 1820 ¦ «mil oitocentos e vinte» = 1820 ¦ «mil oitocentos e vinte» = 1820
+lecture|« de 70 ani » = âgé de 70 ans ¦ «de 70 ani» = в возрасте 70 лет ¦ «de 70 ani» = 70 років
+lecture|« 60 rokov » = 60 ans ¦ «60 rokov» = 60 лет ¦ «60 rokov» = 60 років
+lecture|« 68 let » = 68 ans ¦ «68 let» = 68 лет ¦ «68 let» = 68 років
+lecture|« 74 år gammal » = âgé de 74 ans ¦ «74 år gammal» = в возрасте 74 года ¦ «74 år gammal» = 74 роки
+lecture|« 64 let » = 64 ans ¦ «64 let» = 64 года ¦ «64 let» = 64 роки

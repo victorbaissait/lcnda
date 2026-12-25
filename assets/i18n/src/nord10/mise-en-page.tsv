@@ -313,7 +313,7 @@ QR code modifié ¦ Kodi QR u ndryshua ¦ Il-kodiċi QR inbidel
 QR code inséré ¦ Kodi QR u fut ¦ Il-kodiċi QR iddaħħal
 ▦ QR code : tire un coin pour la taille (il reste carré) ; double-clic pour le modifier. ¦ ▦ Kod QR: tërhiq një cep për madhësinë (mbetet katror); klik i dyfishtë për ta ndryshuar. ¦ ▦ Kodiċi QR: iġbed rokna għad-daqs (jibqa’ kwadru); klikk doppju biex teditjah.
 🪪 Son identité en texte : « {x} » ¦ 🪪 Identiteti i tij si tekst: «{x}» ¦ 🪪 L-identità tagħha bħala test: “{x}”
-Repères ¦ Udhëzuesit ¦ Gwidi
+Repères ¦ Pikat kyçe ¦ Tragwardi
 Page modèle de publipostage ¦ Faqe model për postim masiv ¦ Paġna mudell tal-mail merge
 📨 Page modèle posée : change la mise en forme à ton goût, puis Page → « Publipostage ». ¦ 📨 Faqja model u vendos: ndrysho formatimin sipas dëshirës, pastaj Faqja → «Postim masiv». ¦ 📨 Il-paġna mudell tqiegħdet: ibdel il-format kif tixtieq, imbagħad Paġna → “Mail merge”.
 Gabarit « {name} » ¦ Shablloni «{name}» ¦ Mudell “{name}”
@@ -893,7 +893,7 @@ un baptême ¦ një pagëzim ¦ magħmudija
 un décès ¦ një vdekje ¦ mewt
 une inhumation ¦ një varrim ¦ difna
 un mariage ¦ një martesë ¦ żwieġ
-Produit ¦ Shumëzim ¦ Multiplika
+Produit ¦ Shumëzo ¦ Immultiplika
 Incrustation ¦ Inkrustim ¦ Inkrustazzjoni
 Obscurcir ¦ Errëso ¦ Dallam
 Exclusion ¦ Përjashtim ¦ Esklużjoni
@@ -954,7 +954,7 @@ Pages simples ¦ Faqe të thjeshta ¦ Paġni sempliċi
 Traits de coupe ¦ Shenjat e prerjes ¦ Marki tal-qtugħ
 Gabarits ¦ Shabllonet ¦ Mudelli
 Page sans gabarit ¦ Faqe pa shabllon ¦ Paġna mingħajr mudell
-↑ Avancer ¦ ↑ Çoje përpara ¦ ↑ Ressaq ’il quddiem
+↑ Avancer ¦ ↑ Më herët ¦ ↑ Aktar kmieni
 ↓ Reculer ¦ ↓ Çoje prapa ¦ ↓ Ressaq lura
 Cacher ¦ Fshih ¦ Aħbi
 Montrer ¦ Shfaq ¦ Uri

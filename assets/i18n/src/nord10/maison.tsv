@@ -178,7 +178,7 @@ Métal, acier ¦ Metal, çelik ¦ Metall, azzar
 Fonte, fer forgé ¦ Gizë, hekur i farkëtuar ¦ Ħadid fondut, ħadid maħdum
 Laiton, bronze, doré ¦ Tunxh, bronz, i praruar ¦ Ram isfar, bronż, indurat
 Zinc, fer-blanc ¦ Zink, teneqe ¦ Żingu, landa
-Pierre ¦ Gur ¦ Ġebel
+Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Mermer ¦ Irħam
 Grès, terre cuite ¦ Gres, terrakotë ¦ Gres, terrakotta
 Faïence, porcelaine, émail ¦ Fajancë, porcelan, smalt ¦ Majolika, porċellana, enamel
@@ -337,7 +337,7 @@ Dans la largeur ¦ Për së gjeri ¦ Fil-wisa’
 Est – ouest ¦ Lindje – perëndim ¦ Lvant – punent
 Nord – sud ¦ Veri – jug ¦ Tramuntana – nofsinhar
 Débord ¦ Zgjatja e strehës ¦ Ħarġa
-Couverture ¦ Mbulesa ¦ Kisja tas-saqaf
+Couverture ¦ Kopertina ¦ Qoxra
 Tuiles canal ¦ Tjegulla kanal ¦ Madum tal-kanal
 Tuiles plates ¦ Tjegulla të sheshta ¦ Madum ċatt
 Tuiles vernissées ¦ Tjegulla të smaltuara ¦ Madum ilellex
@@ -870,7 +870,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Shfaq, fshih, rendit ka
 Ne montrer que le mobilier et les objets d’autrefois ¦ Shfaq vetëm mobiliet dhe objektet e dikurshme ¦ Uri biss l-għamara u l-oġġetti ta’ żmien ilu
 ＋ Créer un objet ¦ ＋ Krijo një objekt ¦ ＋ Oħloq oġġett
 📦 Bibliothèque en ligne ¦ 📦 Biblioteka në internet ¦ 📦 Librerija online
-⚙️ Ranger ¦ ⚙️ Rendit ¦ ⚙️ Irranġa
+⚙️ Ranger ¦ ⚙️ Sistemo ¦ ⚙️ Irranġa
 🕰 Ancien seulement ¦ 🕰 Vetëm të vjetrat ¦ 🕰 Antiki biss
 Ovale ¦ Ovale ¦ Ovali
 Triangle ¦ Trekëndësh ¦ Trijangolu
@@ -1154,7 +1154,7 @@ Z Q S D, W A S D ou flèches : marcher · Maj : courir · la souris regarde · �
 Le rond en bas à gauche : marcher · glisser sur la vue : regarder · ✦ : toucher pour voir le souvenir ¦ Rrethi poshtë majtas: ec · tërhiq mbi pamjen: shiko · ✦: prek për të parë kujtimin ¦ Iċ-ċirku isfel fuq ix-xellug: imxi · kaxkar fuq il-veduta: ħares · ✦: mess biex tara t-tifkira
 Z Q S D, W A S D ou flèches : marcher · clic sur la vue : regarder avec la souris · ✦ : clic pour voir le souvenir · Échap : sortir ¦ W A S D ose shigjetat: ec · kliko mbi pamjen: shiko me miun · ✦: kliko për të parë kujtimin · Esc: dil ¦ W A S D jew vleġeġ: imxi · ikklikkja fuq il-veduta: ħares bil-maws · ✦: ikklikkja biex tara t-tifkira · Esc: oħroġ
 ✋ Arrêter la visite ¦ ✋ Ndalo vizitën ¦ ✋ Waqqaf iż-żjara
-Autrefois ¦ Dikur ¦ Qabel
+Autrefois ¦ Dikur ¦ Fil-passat
 Autrefois ou aujourd’hui ¦ Dikur apo sot ¦ Qabel jew illum
 Arrêt suivant ¦ Ndalesa tjetër ¦ Il-waqfa li jmiss
 Arrêter la visite guidée ¦ Ndalo vizitën me guidë ¦ Waqqaf iż-żjara gwidata
@@ -1303,7 +1303,7 @@ Guéridon ¦ Tryezë e vogël e rrumbullakët ¦ Gueridon
 Bergère ¦ Kolltuk bergère ¦ Pultruna bergère
 Fauteuil à bascule ¦ Kolltuk lëkundës ¦ Siġġu tat-tbandil
 Canapé trois places ¦ Divan treshe ¦ Sufan ta’ tliet postijiet
-Méridienne ¦ Divan pushimi ¦ Meridjana
+Méridienne ¦ Divan pushimi ¦ Sufa
 Pouf ¦ Puf ¦ Pouf
 Pendule de cheminée ¦ Sahat oxhaku ¦ Arloġġ tal-ċumnija
 Grande cheminée à manteau ¦ Oxhak i madh me mantel ¦ Ċumnija kbira b’mantell
@@ -1312,14 +1312,14 @@ Meuble TV ¦ Mobilje televizori ¦ Għamara tat-TV
 Gramophone ¦ Gramafon ¦ Gramofonu
 Harmonium ¦ Harmonium ¦ Armonju
 Piano à queue ¦ Piano me bisht ¦ Pjanu grand
-Lustre ¦ Llambadar ¦ Lampier
+Lustre ¦ Llambadar ¦ Ċanċillier
 Tapis rond ¦ Qilim i rrumbullakët ¦ Tapit tond
 Bibliothèque vitrée ¦ Bibliotekë me xhama ¦ Librerija bil-ħġieġ
 Chaise cannée ¦ Karrige me thurje kallami ¦ Siġġu tal-qasab
 Jardinière ¦ Vazo lulesh e gjatë ¦ Ġardinjiera
 Cage à oiseaux ¦ Kafaz zogjsh ¦ Gaġġa tal-għasafar
 Aquarium ¦ Akuarium ¦ Akkwarju
-Console ¦ Konsol ¦ Konsola
+Console ¦ Tavolinë konsol ¦ Mejda konsola
 Bonheur-du-jour ¦ Tryezë shkrimi bonheur-du-jour ¦ Skrivanija bonheur-du-jour
 Canapé-lit, clic-clac ¦ Divan-shtrat ¦ Sufan-sodda
 Potager (fourneau maçonné) ¦ Furrë e muruar (potager) ¦ Kuċina tal-ġebel (potager)

@@ -56,10 +56,10 @@ Un autre cousin a donné la même réponse ¦ Другой родственни�
 Désaccord ¦ Несогласие ¦ Незгода
 Un autre cousin a répondu autre chose ¦ Другой родственник ответил иначе ¦ Інший родич відповів інакше
 selon {who} ¦ по словам {who} ¦ за словами {who}
-ton cousin ¦ твой родственник ¦ твій родич
+ton cousin ¦ твой кузен ¦ твій родич
 ✓ Pareil pour {list} ¦ ✓ То же для {list} ¦ ✓ Те саме для {list}
-un cousin ¦ родственник ¦ родич
-Un cousin ¦ Родственник ¦ Родич
+un cousin ¦ кузен ¦ родич
+Un cousin ¦ Кузен ¦ Родич
 Aujourd’hui sur la photo : <b>{name}</b> ¦ Сейчас на фото: <b>{name}</b> ¦ Зараз на фото: <b>{name}</b>
 Peut-être : ¦ Возможно: ¦ Можливо:
 Que faire de cette réponse ? ¦ Что делать с этим ответом? ¦ Що робити з цією відповіддю?
@@ -149,7 +149,7 @@ Corbeille : les autres photos sont retirées de la liste des médias (le fichier
 Plus haut : l’app propose aussi des photos plus retouchées ou plus recadrées (plus de fausses alertes). Plus bas : seulement les doublons évidents. ¦ Выше: приложение предлагает и более отретушированные или обрезанные фото (больше ложных срабатываний). Ниже: только очевидные дубликаты. ¦ Вище: застосунок пропонує й більш відретушовані чи обрізані фото (більше хибних спрацювань). Нижче: лише очевидні дублікати.
 Pas des doublons ¦ Не дубликаты ¦ Не дублікати
 Corbeille des doublons ¦ Корзина дубликатов ¦ Кошик дублікатів
-＝ Parfaits ¦ ＝ Полные ¦ ＝ Повні
+＝ Parfaits ¦ ＝ Точные ¦ ＝ Точні
 🎨 Retouchés ¦ 🎨 Отретушированные ¦ 🎨 Відретушовані
 ⬚ Recadrés / zoomés ¦ ⬚ Обрезанные / увеличенные ¦ ⬚ Обрізані / збільшені
 ↔ Redimensionnés ¦ ↔ С изменённым размером ¦ ↔ Зі зміненим розміром

@@ -3,10 +3,10 @@ fr ¦ sq ¦ mt
 (deviné) ¦ (e hamendësuar) ¦ (maħsub)
 1 (enfants) ¦ 1 (fëmijët) ¦ 1 (tfal)
 1 (parents) ¦ 1 (prindërit) ¦ 1 (ġenituri)
-16 quartiers ¦ 16 stema stërgjyshore ¦ 16-il kwart
+16 quartiers ¦ 16 kuartale ¦ 16-il kwart
 20 ans ¦ 20 vjet ¦ 20 sena
-32 quartiers ¦ 32 stema stërgjyshore ¦ 32 kwart
-8 quartiers (arrière-grands-parents) ¦ 8 stema (stërgjyshërit) ¦ 8 kwart (bużnanniet)
+32 quartiers ¦ 32 kuartale ¦ 32 kwart
+8 quartiers (arrière-grands-parents) ¦ 8 kuadrantë (stërgjyshërit) ¦ 8 kwarti (bużnanniet)
 Actes comptés ¦ Aktet e numëruara ¦ Atti magħduda
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Shto paraardhësit (nr. Sosa, emri) dhe stemat e tyre. ¦ Żid l-antenati (nru Sosa, isem) u l-armi tagħhom.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Shto format e emrit: forma, vitet, numri i akteve. ¦ Żid il-forom tal-isem: il-forma, is-snin, in-numru ta’ atti.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Shtylla të kryqëzuara (UpSet) ¦ Vireg imsallba (U
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Shtylla të kryqëzuara (bashkësi: {n}, kombinime të shfaqura: {k}). ¦ Vireg imsallba (settijiet: {n}, kombinazzjonijiet murija: {k}).
 Blason absent ¦ Stema mungon ¦ Arma nieqsa
 Blasonnement en note (en bas) ¦ Përshkrimi i stemës në shënim (poshtë) ¦ Deskrizzjoni tal-arma f’nota (isfel)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Laqet e implekseve (shtigje: {n}), F = {f}. ¦ Ċrieki tal-implex (mogħdijiet: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Laqet e implekseve (shtigje: {n}), F = {f}. ¦ Ċrieki tal-impless (mogħdijiet: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Laqe më të largëta të pavizatuara: {n} (të llogaritura në F). ¦ Ċrieki aktar ’il bogħod mhux imfassla: {n} (magħduda f’F).
 Branche (paternelle, maternelle) ¦ Dega (atërore, amtare) ¦ Fergħa (missier, omm)
 Branche maternelle ¦ Dega amtare ¦ Il-fergħa tal-omm
@@ -47,12 +47,12 @@ Choisis un groupe de noms ou écris un nom. ¦ Zgjidh një grup emrash ose shkru
 Choisis un recensement (commune et année). ¦ Zgjidh një regjistrim (komuna dhe viti). ¦ Agħżel ċensiment (lokalità u sena).
 Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Zgjidh një person («Nga aplikacioni») ose shkruaj laqet me dorë. ¦ Agħżel persuna (“Mill-app”) jew ikteb iċ-ċrieki bl-idejn.
 Coefficient aussi en fraction ¦ Koeficienti edhe si thyesë ¦ Koeffiċjent anke bħala frazzjoni
-Coefficient de consanguinité de {name} : F = {f} ¦ Koeficienti i gjakësisë së {name}: F = {f} ¦ Koeffiċjent ta’ konsangwinità ta’ {name}: F = {f}
+Coefficient de consanguinité de {name} : F = {f} ¦ Koeficienti i konsanguinitetit të {name}: F = {f} ¦ Koeffiċjent ta’ konsangwinità ta’ {name}: F = {f}
 Combinaisons montrées (les plus grandes) ¦ Kombinimet e shfaqura (më të mëdhatë) ¦ Kombinazzjonijiet murija (l-akbar)
 Combinaisons pas montrées : {n} ¦ Kombinime të pashfaqura: {n} ¦ Kombinazzjonijiet mhux murija: {n}
 Commune (titre) ¦ Komuna (titull) ¦ Lokalità (titlu)
 Comparer avec le recensement de ¦ Krahaso me regjistrimin e ¦ Qabbel maċ-ċensiment tas-sena
-Consanguinité de l’ancêtre ¦ Gjakësia e paraardhësit ¦ Konsangwinità tal-antenat
+Consanguinité de l’ancêtre ¦ Konsanguiniteti i paraardhësit ¦ Konsangwinità tal-antenat
 Couleur de l’écu (sans image) ¦ Ngjyra e mburojës (pa figurë) ¦ Kulur tat-tarka (mingħajr stampa)
 Couleur des parts ¦ Ngjyra e pjesëve ¦ Kulur tal-partijiet
 Couleur du côté maternel ¦ Ngjyra e anës amtare ¦ Kulur tan-naħa tal-omm
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Vetëm më i afërti ¦ L-eqreb biss
 Le prénom (2 lettres) ¦ Emri (2 shkronja) ¦ L-isem (2 ittri)
 Le recensement de {place} ¦ Regjistrimi i {place} ¦ Iċ-ċensiment ta’ {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ 8, 16 ose 32 paraardhësit e një brezi, secili me stemën e tij; mburojë bosh: stemë për t’u gjetur. ¦ It-8, 16 jew 32 antenat ta’ ġenerazzjoni, kull wieħed bl-arma tiegħu; tarka vojta: arma li għad trid tinstab.
-Les boucles d’implexe (entre les deux parents) ¦ Laqet e implekseve (midis prindërve) ¦ Ċrieki tal-implex (bejn il-ġenituri)
-Les boucles d’implexe de {name} ¦ Laqet e implekseve të {name} ¦ Iċ-ċrieki tal-implex ta’ {name}
+Les boucles d’implexe (entre les deux parents) ¦ Laqet e implekseve (midis prindërve) ¦ Ċrieki tal-impless (bejn il-ġenituri)
+Les boucles d’implexe de {name} ¦ Laqet e implekseve të {name} ¦ Iċ-ċrieki tal-impless ta’ {name}
 Les deux parents de cette personne ne sont pas connus. ¦ Të dy prindërit e këtij personi nuk njihen. ¦ Iż-żewġ ġenituri ta’ din il-persuna mhumiex magħrufa.
 Les ensembles (2 à 8) : A, B, C… H ¦ Bashkësitë (2 deri 8): A, B, C… H ¦ Is-settijiet (2 sa 8): A, B, C… H
 Les formes du nom ¦ Format e emrit ¦ Il-forom tal-isem
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Sipas shekullit (të martesës) ¦ Skont is-seklu (t
 Un point par couple ¦ Një pikë për çift ¦ Tikka għal kull koppja
 Un point par personne ¦ Një pikë për person ¦ Tikka għal kull persuna
 🕸 Les liens de ma base ¦ 🕸 Lidhjet e bazës sime ¦ 🕸 Ir-rabtiet fid-database tiegħi
-Quartiers ¦ Stema stërgjyshore ¦ Kwarti
+Quartiers ¦ Lagjet ¦ Kwartieri
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Dy prindërit nuk kanë paraardhës të përbashkët: nuk njihet bashkëgjakësi (F = 0). ¦ Iż-żewġ ġenituri m’għandhomx antenat komuni: l-ebda konsangwinità magħrufa (F = 0).

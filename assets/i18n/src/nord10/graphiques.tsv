@@ -42,7 +42,7 @@ Places connues ¦ Vende të njohura ¦ Postijiet magħrufa
 places connues ¦ vende të njohura ¦ postijiet magħrufa
 Personnes différentes ¦ Persona të ndryshëm ¦ Persuni differenti
 Implexe ¦ Implekse ¦ Impless
-IMPLEXE ¦ IMPLEKSE ¦ IMPLESS
+IMPLEXE ¦ IMPLEKSE ¦ Impless
 Implexe cumulé ¦ Implekse e grumbulluar ¦ Impless kumulattiv
 implexe global ¦ implekse e përgjithshme ¦ impless globali
 ancêtres différents ¦ paraardhës të ndryshëm ¦ antenati differenti
@@ -104,7 +104,7 @@ Chercher un graphique, un diagramme… (ex. naissances, Rennes) ¦ Kërko një g
 Seulement ceux posés quelque part ¦ Vetëm ata të vendosur diku ¦ Dawk imqiegħda x’imkien biss
 Posés quelque part ¦ Të vendosur diku ¦ Imqiegħda x’imkien
 Posé nulle part pour l’instant ¦ Ende i pavendosur askund ¦ Għadu mhux imqiegħed imkien
-Courbe ¦ Kurbë ¦ Kurva
+Courbe ¦ Vijë ¦ Linja
 Aire ¦ Sipërfaqe ¦ Erja
 Anneau ¦ Unazë ¦ Ċirku
 Camembert ¦ Byrek ¦ Torta
@@ -486,7 +486,7 @@ ne pas compter les cases vides ¦ mos numëro qelizat bosh ¦ tgħoddx iċ-ċell
 Les étapes viennent ¦ Etapat vijnë ¦ Il-passi jiġu
 écrites à la main ¦ të shkruara me dorë ¦ miktuba bl-idejn
 des événements d’une personne ¦ nga ngjarjet e një personi ¦ mill-avvenimenti ta’ persuna
-Présentation ¦ Paraqitja ¦ Preżentazzjoni
+Présentation ¦ Faqosja ¦ Tqassim
 par date ¦ sipas datës ¦ skont id-data
 dans l’ordre écrit ¦ në rendin e shkruar ¦ fl-ordni miktub
 Hauteur de la carte ¦ Lartësia e hartës ¦ Għoli tal-mappa
@@ -853,7 +853,7 @@ Aucune observation. ¦ Asnjë vëzhgim. ¦ L-ebda osservazzjoni.
 Zone fréquentée ¦ Zona e frekuentuar ¦ Żona użata
 enveloppe des points vus ¦ kontura e pikave të para ¦ kontorn tal-punti li dehru
 Il faut au moins 3 points pour une zone. ¦ Duhen të paktën 3 pika për një zonë. ¦ Żona teħtieġ mill-inqas 3 punti.
-Délai ¦ Afati ¦ Limitu ta’ żmien
+Délai ¦ Intervali kohor ¦ Intervall ta’ żmien
 Ce qu’il faisait ¦ Çfarë po bënte ¦ X’kien qed jagħmel
 Vu par ¦ Parë nga ¦ Rah
 Avec qui ¦ Me kë ¦ Ma’ min
@@ -1055,7 +1055,7 @@ Loi et mises en garde ¦ Ligji dhe paralajmërimet ¦ Liġi u twissijiet
 ⚖️ Loi et mises en garde ¦ ⚖️ Ligji dhe paralajmërimet ¦ ⚖️ Liġi u twissijiet
 À lire avant d’utiliser cet onglet. ¦ Për t’u lexuar para se të përdorësh këtë skedë. ¦ Aqra qabel ma tuża dan it-tab.
 Mes tests ¦ Testet e mia ¦ It-testijiet tiegħi
-Correspondances ¦ Përputhjet ¦ Match
+Correspondances ¦ Përputhjet ¦ Tqabbiliet
 Groupes (méthode de Leeds) ¦ Grupet (metoda Leeds) ¦ Gruppi (metodu Leeds)
 🗂️ Groupes (méthode de Leeds) ¦ 🗂️ Grupet (metoda Leeds) ¦ 🗂️ Gruppi (metodu Leeds)
 Groupes automatiques ¦ Grupe automatike ¦ Gruppi awtomatiċi
@@ -1100,8 +1100,8 @@ Frère ou sœur ¦ Vëlla ose motër ¦ Ħu jew oħt
 Demi-frère ou demi-sœur ¦ Gjysmëvëlla ose gjysmëmotër ¦ Nofs ħu jew nofs oħt
 Grand-parent / petit-enfant ¦ Gjysh / nip ¦ Nannu / neputi
 Oncle, tante / neveu, nièce ¦ Xhaxha, teze / nip, mbesë ¦ Ziju, zija / neputi, neputija
-Arrière-grand-parent ¦ Stërgjysh ¦ Bużnannu
-Grand-oncle, grand-tante ¦ Xhaxha i madh, teze e madhe ¦ Ziju l-kbir, zija l-kbira
+Arrière-grand-parent ¦ Stërgjysh ¦ Bużnannu jew bużnanna
+Grand-oncle, grand-tante ¦ Vëllai, motra e gjyshit ose e gjyshes ¦ Ziju tal-ġenitur, zija tal-ġenitur
 Cousin germain (1C) ¦ Kushëri i parë (1C) ¦ Kuġin ġermanu (1C)
 Cousin germain, une génération d’écart (1C1R) ¦ Kushëri i parë, një brez diferencë (1C1R) ¦ Kuġin ġermanu, ġenerazzjoni waħda differenza (1C1R)
 Cousin germain, deux générations d’écart (1C2R) ¦ Kushëri i parë, dy breza diferencë (1C2R) ¦ Kuġin ġermanu, żewġ ġenerazzjonijiet differenza (1C2R)
@@ -1266,7 +1266,7 @@ Rayon des mariages (distance entre les villages des époux) ¦ Rrezja e martesav
 Par génération : les ancêtres qu’on devrait avoir (2, 4, 8…), les places trouvées et les personnes différentes. ¦ Sipas brezit: paraardhësit që duhet të kishe (2, 4, 8…), vendet e gjetura dhe personat e ndryshëm. ¦ Skont il-ġenerazzjoni: l-antenati li suppost għandek (2, 4, 8…), il-postijiet misjuba u l-persuni differenti.
 Implexe (ancêtres théoriques et réels) ¦ Implekse (paraardhës teorikë dhe realë) ¦ Impless (antenati teoretiċi u reali)
 Descendance en rectangles (icicle) ¦ Pasardhësit në drejtkëndësha (akull) ¦ Dixxendenti f’rettangoli (icicle)
-Prénoms transmis (parrain, marraine → filleul) ¦ Emra të trashëguar (kumbar, kumbarë → famullor) ¦ Ismijiet mgħoddija (parrinu, parrina → filjoz)
+Prénoms transmis (parrain, marraine → filleul) ¦ Emra të trashëguar (kumbar, kumbarë → fëmijë i pagëzuar) ¦ Ismijiet mgħoddija (parrinu, parrina → filjozz)
 Causes de décès en anneaux (familles puis détail) ¦ Shkaqet e vdekjes në unaza (familje pastaj hollësi) ¦ Kawżi tal-mewt f’ċrieki (gruppi u mbagħad dettall)
 Une personne au milieu ; ses parents, grands-parents… au-dessus ; ses enfants, petits-enfants… au-dessous. ¦ Një person në mes; prindërit, gjyshërit e tij… sipër; fëmijët, nipërit e tij… poshtë. ¦ Persuna fin-nofs; il-ġenituri, in-nanniet tagħha… ’il fuq; uliedha, in-neputijiet… ’l isfel.
 Sablier (ascendants et descendants d’une personne) ¦ Orë rëre (paraardhësit dhe pasardhësit e një personi) ¦ Arloġġ tar-ramel (antenati u dixxendenti ta’ persuna)
@@ -1521,7 +1521,7 @@ Les jauges ¦ Matësit ¦ Il-gejġis
 Les lignes ¦ Rreshtat ¦ Il-linji
 Un symbole vaut ¦ Një simbol vlen ¦ Simbolu wieħed jiswa
 Taille des symboles ¦ Madhësia e simboleve ¦ Daqs tas-simboli
-Légende ¦ Legjenda ¦ Leġġenda
+Légende ¦ Diçitura ¦ Deskrizzjoni
 En bas ¦ Poshtë ¦ Isfel
 Couleurs par défaut ¦ Ngjyrat e paracaktuara ¦ Kuluri awtomatiċi
 Sépia (ancien) ¦ Sepia (e vjetër) ¦ Sepja (antik)
@@ -1745,7 +1745,7 @@ Les plus grandes familles d’abord ¦ Familjet më të mëdha së pari ¦ L-akb
 Traits blancs entre les cases ¦ Vija të bardha mes kutive ¦ Linji bojod bejn il-kaxxi
 Traits blancs entre les parts ¦ Vija të bardha mes pjesëve ¦ Linji bojod bejn il-biċċiet
 Seulement les prénoms transmis ¦ Vetëm emrat e trashëguar ¦ Biss l-ismijiet mgħoddija
-Aussi les filleuls au prénom différent ¦ Edhe famullorët me emër të ndryshëm ¦ Anke l-filjozzi b’isem differenti
+Aussi les filleuls au prénom différent ¦ Edhe fëmijët e pagëzuar me emër të ndryshëm ¦ Anke l-filjozzi b’isem differenti
 Hauteur d’une ligne ¦ Lartësia e një rreshti ¦ Għoli ta’ linja
 Noms sous les ronds ¦ Emrat nën rrathë ¦ Ismijiet taħt iċ-ċrieki
 Quand il y a la place ¦ Kur ka vend ¦ Meta jkun hemm spazju

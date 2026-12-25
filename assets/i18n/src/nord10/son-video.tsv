@@ -137,7 +137,7 @@ Aucun sous-titre reconnu (fichier .srt ou .vtt). ¦ Nuk u njoh asnjë titër (sk
 Aucune (taille d’origine) ¦ Asnjë (madhësia origjinale) ¦ Xejn (daqs oriġinali)
 Aussi ⌘ + et ⌘ −, ⌘ 0 pour revenir ¦ Edhe ⌘ + dhe ⌘ −, ⌘ 0 për t’u kthyer ¦ Ukoll ⌘ + u ⌘ −, ⌘ 0 biex terġa’ lura
 Avancer le morceau dans la piste 1 ¦ Çoje pjesën përpara në pistën 1 ¦ Ressaq il-biċċa ’l quddiem fit-traċċa 1
-← Avancer ¦ ← Përpara ¦ ← ’Il quddiem
+← Avancer ¦ ← Më herët ¦ ← ’Il quddiem
 Reculer → ¦ Prapa → ¦ Lura →
 Bord adouci ¦ Buzë e zbutur ¦ Tarf imrattab
 Boutons remis comme au départ. ¦ Butonat u kthyen si në fillim. ¦ Il-buttuni reġgħu tqiegħdu kif kienu.
@@ -268,7 +268,7 @@ Nouveau ⚡ Son rapide ¦ I ri: ⚡ Tingull i shpejtë ¦ Ġdid: ⚡ Ħoss malaj
 Nouvelle version montrée partout. L’original est gardé. ¦ Version i ri i shfaqur kudo. Origjinali ruhet. ¦ Verżjoni ġdida murija kullimkien. L-oriġinal jinżamm.
 Nouvelle vidéo enregistrée, rattachée aux mêmes fiches. ¦ Video e re u ruajt, e lidhur me të njëjtat kartela. ¦ Vidjo ġdida ssejvjata, marbuta mal-istess skedi.
 Version enregistrée (l’ancienne reste montrée). ¦ Versioni u ruajt (i vjetri mbetet i shfaqur). ¦ Verżjoni ssejvjata (il-qadima tibqa’ murija).
-Ordre d’arrivée ¦ Rendi i ardhjes ¦ Ordni tal-wasla
+Ordre d’arrivée ¦ Rendi i shtimit ¦ Ordni tal-wasla
 Trier les rushes ¦ Rendit klipet ¦ Issortja l-klippijiet
 Outils du montage ¦ Mjetet e montazhit ¦ Għodod tal-muntaġġ
 Outils du son ¦ Mjetet e tingullit ¦ Għodod tal-ħoss
@@ -582,7 +582,7 @@ Exporter un fichier (MP3, WAV, FLAC…), et si tu veux une copie dans les média
 Fichiers ¦ Skedarët ¦ Fajls
 Fort ¦ I fortë ¦ Qawwi
 Moyen ¦ Mesatar ¦ Medju
-Garde ¦ Mbajtja ¦ Żamma
+Garde ¦ Kujdesi për fëmijë ¦ Kura tat-tfal
 Garder seulement la sélection ¦ Mbaj vetëm përzgjedhjen ¦ Żomm l-għażla biss
 Gardée dans les versions, le son affiché ne change pas ¦ Ruhet te versionet, tingulli i shfaqur nuk ndryshon ¦ Miżmuma fil-verżjonijiet, il-ħoss muri ma jinbidilx
 Insérer un son… ¦ Fut një tingull… ¦ Daħħal ħoss…
@@ -688,7 +688,7 @@ Passe-haut ¦ Filtër i lartë ¦ High-pass
 Passe-bas ¦ Filtër i ulët ¦ Low-pass
 Compresseur ¦ Kompresor ¦ Kompressur
 Dynamique ¦ Dinamika ¦ Dinamika
-Rapport ¦ Raporti ¦ Proporzjon
+Rapport ¦ Raporti ¦ Rapport
 Attaque ¦ Sulmi ¦ Attakk
 Relâche ¦ Lëshimi ¦ Rilaxx
 Gain de sortie ¦ Përforcimi i daljes ¦ Gain tal-ħruġ
@@ -790,7 +790,7 @@ Clic sur une diapositive : la régler à droite · glisse-les pour les ranger ·
 Album ancien ¦ Album i vjetër ¦ Album antik
 Clair ¦ I çelur ¦ Ċar
 Lire / pause ¦ Luaj / pauzë ¦ Ħaddem / pawża
-Lire ¦ Luaj ¦ Ħaddem
+Lire ¦ Lexo ¦ Aqra
 Regarder ¦ Shiko ¦ Ara
 📺 Regarder ¦ 📺 Shiko ¦ 📺 Ara
 Musique de fond ¦ Muzikë sfondi ¦ Mużika fl-isfond

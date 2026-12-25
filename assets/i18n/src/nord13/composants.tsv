@@ -61,7 +61,7 @@ Rien ¦ Τίποτα ¦ Нищо
 Sans titre ¦ Χωρίς τίτλο ¦ Без заглавие
 Échap ¦ Esc ¦ Esc
 Entrée ¦ Enter ¦ Enter
-Début ¦ Home ¦ Home
+Début ¦ Αρχή ¦ Начало
 retour arrière ¦ backspace ¦ backspace
 ⚠️ ATTENTION ¦ ⚠️ ΠΡΟΣΟΧΗ ¦ ⚠️ ВНИМАНИЕ
 CONFIRMER ¦ ΕΠΙΒΕΒΑΙΩΣΗ ¦ ПОТВЪРЖДЕНИЕ
@@ -326,7 +326,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ Αυτό το αρχ�
 Ajuster à la fenêtre ¦ Προσαρμογή στο παράθυρο ¦ Побери в прозореца
 Zoom arrière ¦ Σμίκρυνση ¦ Намали
 Zoom avant ¦ Μεγέθυνση ¦ Увеличи
-Règles ¦ Χάρακες ¦ Линийки
+Règles ¦ Κανόνες ¦ Правила
 Règles : montrer ou cacher ¦ Χάρακες: εμφάνιση ή απόκρυψη ¦ Линийки: покажи или скрий
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Μαγνήτισμα: τα αντικείμενα κολλάνε στα άλλα και στο πλέγμα (Alt για να το παρακάμψεις όταν σέρνεις) ¦ Прилепване: обектите се прилепват към другите и към мрежата (Alt, за да го избегнеш при плъзгане)
 Les autres façons d’enregistrer ¦ Οι άλλοι τρόποι αποθήκευσης ¦ Другите начини за запазване

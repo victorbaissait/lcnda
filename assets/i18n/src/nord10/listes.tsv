@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Ndryshimet zëvendësojnë këtë lidhje.
 Pays lié, si utile ¦ Vend i lidhur, nëse duhet ¦ Pajjiż marbut, jekk ikun utli
 France, Belgique… ¦ Franca, Belgjika… ¦ Franza, il-Belġju…
 Accès ¦ Qasja ¦ Aċċess
-Public ¦ Publik ¦ Pubbliku
+Public ¦ Publiku ¦ Udjenza
 privé ¦ privat ¦ privat
 Privé ¦ Privat ¦ Privat
 Coût ¦ Kostoja ¦ Spiża
@@ -265,7 +265,7 @@ Piste, lien ou source ¦ Gjurmë, lidhje ose burim ¦ Ħjiel, link jew sors
 Envoyé le ¦ Dërguar më ¦ Mibgħut fl-
 Envoyé le {date} ¦ Dërguar më {date} ¦ Mibgħut fl-{date}
 Coordonnées ¦ Të dhënat e kontaktit ¦ Dettalji ta’ kuntatt
-Réunion ¦ Takim ¦ Laqgħa
+Réunion ¦ Ribashkim familjar ¦ Laqgħa
 N° d’Aboville ¦ Nr. d’Aboville ¦ Nru d’Aboville
 Résumé ¦ Përmbledhje ¦ Sommarju
 Personne non rattachée ¦ Person i palidhur ¦ Persuna mhux marbuta
@@ -664,7 +664,7 @@ rayon {km} km (commune non géolocalisée, résultat limité à la commune exact
 {what} dans cette commune sur cette période ¦ {what} në këtë komunë në këtë periudhë ¦ {what} f’dan il-komun f’dan il-perjodu
 Un clic ouvre le média et sa transcription. ¦ Një klikim hap median dhe transkriptimin e saj. ¦ Klikk jiftaħ il-midja u t-traskrizzjoni tagħha.
 Une idée, une réflexion, un résumé ¦ Një ide, një mendim, një përmbledhje ¦ Idea, riflessjoni, sommarju
-Citation ¦ Citim ¦ Kwotazzjoni
+Citation ¦ Thënie ¦ Kwotazzjoni
 Un extrait, avec sa source et sa page ¦ Një fragment, me burimin dhe faqen e tij ¦ Silta, bis-sors u l-paġna tagħha
 Image ou document ¦ Imazh ose dokument ¦ Stampa jew dokument
 De ta base, ou quelqu’un d’autre ¦ Nga baza jote, ose dikush tjetër ¦ Mid-database tiegħek, jew xi ħadd ieħor
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Cilësimet → Punishtja e kërkimeve ¦ I
 ENQUÊTES ¦ HETIMET ¦ INVESTIGAZZJONIJIET
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Për të shkruar një tezë, një libër, një artikull ose për të përgatitur një ekspozitë: një projekt, dosjet dhe nëndosjet e tij pa kufi (pjesë, kapituj, burime…), dhe gjithçka që vendos në to — referenca, arkiva, gravura, citime, shënime, persona të bazës sate, vende, data, detyra, drafte. Bibliografi e gatshme, kronologji, hartë. ¦ Biex tikteb teżi, ktieb, artiklu jew tipprepara wirja: proġett, il-folders u s-sub-folders tiegħu mingħajr limitu (partijiet, kapitli, sorsi…), u kull ma tpoġġi fihom — referenzi, arkivji, inċiżjonijiet, kwotazzjonijiet, noti, persuni mid-database tiegħek, postijiet, dati, kompiti, abbozzi. Bibljografija lesta, kronoloġija, mappa.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Për shembull «Shfaqësit e pamjeve optike, shekujt XVIII-XIX». ¦ Pereżempju “Il-wirrejja tal-vedut ottiċi, sekli XVIII-XIX”.
-Mémoire ¦ Punim diplome ¦ Dissertazzjoni
+Mémoire ¦ Kujtesa ¦ Memorja
 Exposition ¦ Ekspozitë ¦ Wirja
 Nouveau projet ¦ Projekt i ri ¦ Proġett ġdid
 Modifier le projet ¦ Ndrysho projektin ¦ Editja l-proġett
@@ -835,7 +835,7 @@ Sorte de lieu ¦ Lloji i vendit ¦ Tip ta’ post
 ↗ Ouvrir dans le logiciel ¦ ↗ Hape në aplikacion ¦ ↗ Iftaħ fl-app
 Chargement de l’aperçu… ¦ Po ngarkohet parashikimi… ¦ Qed jitgħabba l-preview…
 Aperçu impossible : {err} ¦ Parashikimi i pamundur: {err} ¦ Preview mhux possibbli: {err}
-Pour le ¦ Për më ¦ Sal-
+Pour le ¦ Deri më ¦ Sal-
 ✍️ Écrire ¦ ✍️ Shkruaj ¦ ✍️ Ikteb
 ✅ oui ¦ ✅ po ¦ ✅ iva
 Cette sorte d’élément n’existe plus dans les réglages : ses valeurs sont gardées. ¦ Ky lloj elementi nuk ekziston më në cilësime: vlerat e tij ruhen. ¦ Dan it-tip ta’ element m’għadux jeżisti fl-issettjar: il-valuri tiegħu jinżammu.
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ një fjalë, një emër… ¦ kelma, isem…
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ emri i dosjes (me nëndosjet e saj) ¦ isem il-folder (bis-sub-folders tiegħu)
 Inverser : tout sauf ça ¦ Përmbys: gjithçka përveç kësaj ¦ Aqleb: kollox ħlief dan
-pas ¦ jo ¦ mhux
+pas ¦ hapa ¦ passi
 Nouvelle vue ¦ Pamje e re ¦ Veduta ġdida
 Une vue est un filtre ¦ Një pamje është një filtër ¦ Veduta hija filtru
 Tu veux plutôt ¦ Do më mirë ¦ Tippreferi

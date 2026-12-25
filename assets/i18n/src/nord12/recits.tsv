@@ -752,7 +752,7 @@ Le style ¦ Стиль ¦ Стиль
 🎩 Années folles ¦ 🎩 Ревущие двадцатые ¦ 🎩 Ревучі двадцяті
 🪵 Bois gravé ¦ 🪵 Гравюра на дереве ¦ 🪵 Гравюра на дереві
 Couleurs d’origine ¦ Исходные цвета ¦ Початкові кольори
-Le dos ¦ Рубашка ¦ Сорочка
+Le dos ¦ Оборот ¦ Зворотний бік
 Un dos à motif (à imprimer au verso) ¦ Рубашка с узором (печатать на обороте) ¦ Сорочка з візерунком (друкувати на звороті)
 Sans dos ¦ Без рубашки ¦ Без сорочки
 Le lieu de naissance ¦ Место рождения ¦ Місце народження
@@ -826,7 +826,7 @@ Marque-page ¦ Закладка ¦ Закладка
 Celle du style ¦ Как в стиле ¦ Як у стилі
 Écriture à la plume ¦ Письмо пером ¦ Письмо пером
 Élégante (Didot) ¦ Элегантный (Didot) ¦ Елегантний (Didot)
-Bâton ¦ Печатные буквы ¦ Друковані літери
+Bâton ¦ Без засечек ¦ Без засічок
 Les ornements ¦ Украшения ¦ Прикраси
 Ceux du style ¦ Как в стиле ¦ Як у стилі
 Mes couleurs ¦ Мои цвета ¦ Мої кольори
@@ -969,7 +969,7 @@ Noir et or ¦ Чёрный с золотом ¦ Чорний із золотом
 Encre sur papier (à imprimer) ¦ Тушь на бумаге (для печати) ¦ Туш на папері (для друку)
 Aube (rose et bleu) ¦ Рассвет (розовый и синий) ¦ Світанок (рожевий і синій)
 Vert forêt ¦ Лесной зелёный ¦ Лісовий зелений
-Ronde ¦ Круглая ¦ Кругла
+Ronde ¦ Круг ¦ Коло
 Carrée ¦ Квадратная ¦ Квадратна
 Fenêtre en arc ¦ Арочное окно ¦ Аркове вікно
 Affiche ¦ Плакат ¦ Плакат
@@ -997,9 +997,9 @@ Gémeaux ¦ Близнецы ¦ Близнята
 Bouvier ¦ Волопас ¦ Волопас
 Taureau ¦ Телец ¦ Телець
 Petite Ourse ¦ Малая Медведица ¦ Мала Ведмедиця
-Cocher ¦ Возничий ¦ Візничий
+Cocher ¦ Отметить ¦ Позначити
 Grand Chien ¦ Большой Пёс ¦ Великий Пес
-Vierge ¦ Дева ¦ Діва
+Vierge ¦ Пустой ¦ Порожній
 boussole|N ¦ С ¦ Пн
 boussole|E ¦ В ¦ Сх
 boussole|S ¦ Ю ¦ Пд
@@ -1144,7 +1144,7 @@ tout l’arbre ¦ всё древо ¦ усе дерево
 Tempo ¦ Темп ¦ Темп
 lent ¦ медленный ¦ повільний
 normal ¦ обычный ¦ звичайний
-vif ¦ живой ¦ жвавий
+vif ¦ живой ¦ яскравий
 Chaque naissance est une note : plus aiguë pour les générations proches, plus longue pour une longue vie, au timbre plus doux pour les femmes ; chaque mariage, un accord ; chaque décès, une note grave. ¦ Каждое рождение — нота: выше для близких поколений, длиннее для долгой жизни, мягче по тембру для женщин; каждый брак — аккорд; каждая смерть — низкая нота. ¦ Кожне народження — нота: вища для близьких поколінь, довша для довгого життя, м’якша за тембром для жінок; кожен шлюб — акорд; кожна смерть — низька нота.
 Fichier son (WAV) ¦ Звуковой файл (WAV) ¦ Звуковий файл (WAV)
 {b} naissances, {m} mariages, {d} décès — {s} secondes ¦ Рождений: {b}, браков: {m}, смертей: {d} — секунд: {s} ¦ Народжень: {b}, шлюбів: {m}, смертей: {d} — секунд: {s}
@@ -1164,7 +1164,7 @@ Chaque énigme porte sur un ancêtre ; chaque réponse renvoie à une cachette :
 L’ancêtre mystère ¦ Таинственный предок ¦ Таємничий предок
 Un ancêtre caché, des indices un par un : le même pour toute la famille chaque jour. Qui le trouve le plus vite ? ¦ Спрятанный предок и подсказки одна за другой: каждый день один и тот же для всей семьи. Кто найдёт быстрее? ¦ Схований предок і підказки одна за одною: щодня той самий для всієї родини. Хто знайде швидше?
 🕵️ L’ancêtre mystère du {date} ¦ 🕵️ Таинственный предок {date} ¦ 🕵️ Таємничий предок {date}
-Proposer ¦ Предложить ¦ Запропонувати
+Proposer ¦ Угадать ¦ Запропонувати
 Un indice de plus ({n}) ¦ Ещё одна подсказка ({n}) ¦ Ще одна підказка ({n})
 Je donne ma langue au chat ¦ Сдаюсь ¦ Здаюся
 Trouvé maintenant : {n} points. ¦ Угадаешь сейчас — очков: {n}. ¦ Вгадаєш зараз — очок: {n}.
@@ -1280,7 +1280,7 @@ Prix : {price} ¦ Цена: {price} ¦ Ціна: {price}
 {n} membres de la famille en vie ¦ Живых членов семьи: {n} ¦ Живих членів родини: {n}
 Carnet ¦ Хроника ¦ Хроніка
 Nouvelles des nôtres ¦ Новости наших ¦ Новини наших
-Anniversaires ¦ Дни рождения ¦ Дні народження
+Anniversaires ¦ Годовщины ¦ Річниці
 {n} centimes ¦ {n} сант. ¦ {n} сант.
 Le kilo de pain : environ {price}. ¦ Килограмм хлеба: около {price}. ¦ Кілограм хліба: близько {price}.
 Qui fait quoi ¦ Кто чем занят ¦ Хто чим займається

@@ -49,7 +49,7 @@ A des descendants ¦ Có con cháu ¦ Memiliki keturunan
 Sans descendant dans la base ¦ Không có con cháu trong cơ sở dữ liệu ¦ Tidak ada keturunan di basis data
 Le défunt ¦ Người đã mất ¦ Pewaris
 fiche n° {n} ¦ hồ sơ số {n} ¦ catatan no. {n}
-Le mandat ¦ Ủy thác ¦ Penugasan
+Le mandat ¦ Ủy thác ¦ Surat kuasa
 Droit actuel (décès après le 1er janvier 2007) ¦ Luật hiện hành (mất sau ngày 1/1/2007) ¦ Hukum saat ini (meninggal setelah 1 Januari 2007)
 Échéances ¦ Hạn chót ¦ Tenggat
 ＋ Échéance ¦ ＋ Hạn chót ¦ ＋ Tenggat
@@ -67,7 +67,7 @@ pas encore conçu ¦ chưa thụ thai ¦ belum dikandung
 écarté ¦ bị loại ¦ dikecualikan
 par représentation ¦ theo đại diện ¦ melalui penggantian tempat
 de son chef, s’il vit ¦ tự mình, nếu còn sống ¦ atas haknya sendiri, jika masih hidup
-Retenu ¦ Được hưởng ¦ Berhak
+Retenu ¦ Được chọn ¦ Dipilih
 Écarté par le conjoint ¦ Bị loại bởi người phối ngẫu ¦ Dikecualikan oleh pasangan
 Écarté ¦ Bị loại ¦ Dikecualikan
 {name} : {share} (art. {art}). ¦ {name}: {share} (điều {art}). ¦ {name}: {share} (pasal {art}).
@@ -99,7 +99,7 @@ Les ordres d’héritiers (art. 734) : le premier qui a quelqu’un prend tout �
 Les héritiers trouvés ¦ Những người thừa kế đã tìm thấy ¦ Ahli waris yang ditemukan
 🗂 Tables des successions (AD)… ¦ 🗂 Sổ đăng ký thừa kế (lưu trữ)… ¦ 🗂 Register warisan (arsip)…
 Lien avec le défunt ¦ Quan hệ với người đã mất ¦ Hubungan dengan pewaris
-Vient ¦ Hưởng ¦ Mewaris
+Vient ¦ Được hưởng ¦ Mewaris
 Part ¦ Phần ¦ Bagian
 Statut retenu ¦ Tình trạng được giữ ¦ Status yang dipilih
 ↔ Faire glisser le tableau pour voir les parts. ¦ ↔ Cuộn bảng để xem phần. ¦ ↔ Geser tabel untuk melihat bagian.
@@ -179,7 +179,7 @@ N. ¦ S. ¦ L.
 D. ¦ M. ¦ W.
 M. ¦ KH. ¦ N.
 Div. ¦ LH. ¦ Cer.
-Ren. ¦ TC. ¦ Tol.
+Ren. ¦ TC. ¦ Menolak.
 (à fournir) ¦ (cần điền) ¦ (harus diisi)
 repr. {who} ¦ đại diện {who} ¦ wakil {who}
 existence à ce jour non établie ¦ chưa xác lập sự tồn tại ¦ keberadaan belum dipastikan
@@ -391,8 +391,8 @@ fils de cousin germain ¦ con trai của anh chị em họ ¦ anak laki-laki sep
 fille de cousin germain ¦ con gái của anh chị em họ ¦ anak perempuan sepupu
 petit-fils de cousin germain ¦ cháu trai của anh chị em họ ¦ cucu laki-laki sepupu
 petite-fille de cousin germain ¦ cháu gái của anh chị em họ ¦ cucu perempuan sepupu
-grand-oncle ¦ ông chú/bác (anh em của ông bà) ¦ kakek paman (saudara kakek/nenek)
-grand-tante ¦ bà cô/dì (chị em của ông bà) ¦ nenek bibi (saudari kakek/nenek)
+grand-oncle ¦ ông chú/bác (anh em của ông bà) ¦ saudara laki-laki kakek/nenek
+grand-tante ¦ bà cô/dì (chị em của ông bà) ¦ saudara perempuan kakek/nenek
 cousin germain d’un parent ¦ anh em họ của cha mẹ (nam) ¦ sepupu laki-laki orang tua
 cousine germaine d’un parent ¦ chị em họ của cha mẹ (nữ) ¦ sepupu perempuan orang tua
 cousin issu de germains ¦ anh em họ đời thứ hai (nam) ¦ sepupu dua kali laki-laki
@@ -412,7 +412,7 @@ demi-sœur (même mère) ¦ chị/em gái cùng mẹ khác cha ¦ saudara peremp
 Père, mère, enfant ¦ Cha, mẹ, con ¦ Ayah, ibu, anak
 Frère, sœur, grand-parent, petit-enfant ¦ Anh chị em, ông bà, cháu ¦ Saudara, kakek-nenek, cucu
 Neveu, nièce, oncle, tante ¦ Cháu (con anh chị em), chú bác, cô dì ¦ Keponakan, paman, bibi
-Cousin germain, petit-neveu, grand-oncle ¦ Anh chị em họ, cháu của anh chị em, ông chú bà cô ¦ Sepupu, cucu saudara, kakek paman
+Cousin germain, petit-neveu, grand-oncle ¦ Anh chị em họ đời thứ nhất, cháu của anh chị em, ông chú/ông bác ¦ Sepupu sekali, cucu saudara, saudara kakek/nenek
 Enfant de cousin germain ¦ Con của anh chị em họ ¦ Anak sepupu
 Cousin issu de germains (limite) ¦ Anh chị em họ đời thứ hai (giới hạn) ¦ Sepupu dua kali (batas)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Suy đoán vắng mặt: tòa án xác nhận khi một người không còn xuất hiện mà không có tin tức. Người đó được coi là còn sống; phần của họ được giữ lại và quản lý. ¦ Dugaan ketidakhadiran: hakim menetapkannya ketika seseorang tidak lagi muncul tanpa kabar. Ia dianggap masih hidup; bagiannya disisihkan dan dikelola.
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Chỉ có thể lưu trữ hồ sơ
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Chế độ trình chiếu: hồ sơ thừa kế bị ẩn. ¦ Mode presentasi: berkas warisan disembunyikan.
 Rien à noter. ¦ Không có gì để ghi. ¦ Tidak ada yang dicatat.
 Calcul manquant. ¦ Thiếu phép tính. ¦ Perhitungan tidak ada.
-Dossiers ¦ Hồ sơ ¦ Berkas
+Dossiers ¦ Thư mục ¦ Folder
 Héritiers à contacter ¦ Người thừa kế cần liên hệ ¦ Ahli waris yang perlu dihubungi
 Que montrer ¦ Hiển thị gì ¦ Yang ditampilkan
 Lecture des héritiers… ¦ Đang đọc người thừa kế… ¦ Membaca ahli waris…
@@ -708,7 +708,7 @@ Dossiers de succession (usage successoral seulement) ¦ Hồ sơ thừa kế (ch
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
 Introuvable ¦ Không tìm thấy ¦ Tidak ditemukan
 Ne répond pas ¦ Không trả lời ¦ Tidak menjawab
-introuvable ¦ không tìm thấy ¦ tidak ditemukan
+introuvable ¦ bặt vô âm tín ¦ tak terlacak
 ne répond pas ¦ không trả lời ¦ tidak menjawab
 rien de noté ¦ chưa ghi gì ¦ belum ada catatan
 depuis le {d} ¦ từ {d} ¦ sejak {d}

@@ -178,7 +178,7 @@ Métal, acier ¦ Kim loại, thép ¦ Logam, baja
 Fonte, fer forgé ¦ Gang, sắt rèn ¦ Besi cor, besi tempa
 Laiton, bronze, doré ¦ Đồng thau, đồng, mạ vàng ¦ Kuningan, perunggu, berlapis emas
 Zinc, fer-blanc ¦ Kẽm, sắt tây ¦ Seng, kaleng
-Pierre ¦ Đá ¦ Batu
+Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Cẩm thạch ¦ Marmer
 Grès, terre cuite ¦ Sành, đất nung ¦ Gerabah, terakota
 Faïence, porcelaine, émail ¦ Sành sứ, sứ, men ¦ Keramik, porselen, email
@@ -198,7 +198,7 @@ Barreaux de bois ¦ Song gỗ ¦ Jeruji kayu
 Métal (barreaux fins) ¦ Kim loại (song mảnh) ¦ Logam (jeruji tipis)
 Muret plein ¦ Tường thấp đặc ¦ Tembok rendah padat
 Métiers, ferme ¦ Nghề nghiệp, nông trại ¦ Pekerjaan, pertanian
-Extérieur ¦ Bên ngoài ¦ Luar
+Extérieur ¦ Ngoài trời ¦ Luar ruangan
 sa chambre ¦ phòng của người ấy ¦ kamarnya
 né ici ¦ sinh ra ở đây ¦ lahir di sini
 née ici ¦ sinh ra ở đây ¦ lahir di sini
@@ -211,7 +211,7 @@ locataire ¦ người thuê nhà ¦ penyewa
 fermier ¦ tá điền ¦ penggarap
 domestique ¦ người giúp việc ¦ pembantu rumah tangga
 servante ¦ người hầu gái ¦ pelayan perempuan
-valet ¦ người hầu ¦ pelayan laki-laki
+valet ¦ tá điền ¦ buruh tani
 nourrice ¦ vú nuôi ¦ inang pengasuh
 pensionnaire ¦ người ở trọ ¦ penghuni kos
 atelier ¦ xưởng ¦ bengkel
@@ -337,7 +337,7 @@ Dans la largeur ¦ Theo chiều rộng ¦ Melebar
 Est – ouest ¦ Đông – tây ¦ Timur – barat
 Nord – sud ¦ Bắc – nam ¦ Utara – selatan
 Débord ¦ Phần chìa ra ¦ Tritisan
-Couverture ¦ Vật liệu lợp ¦ Penutup atap
+Couverture ¦ Bìa ¦ Sampul
 Tuiles canal ¦ Ngói ống ¦ Genteng kanal
 Tuiles plates ¦ Ngói phẳng ¦ Genteng datar
 Tuiles vernissées ¦ Ngói tráng men ¦ Genteng berglasir
@@ -1228,7 +1228,7 @@ Buffet ¦ Tủ búp-phê ¦ Bufet
 Vaisselier ¦ Tủ chén bát ¦ Lemari pajang piring
 Horloge comtoise ¦ Đồng hồ Comtoise ¦ Jam Comtoise
 Piano droit ¦ Đàn piano đứng ¦ Piano tegak
-Bibliothèque ¦ Tủ sách ¦ Rak buku
+Bibliothèque ¦ Thư viện ¦ Perpustakaan
 Cheminée ¦ Lò sưởi ¦ Perapian
 Poêle à bois ¦ Lò đốt củi ¦ Tungku kayu
 Tapis ¦ Thảm ¦ Karpet
@@ -1316,7 +1316,7 @@ Lustre ¦ Đèn chùm ¦ Lampu gantung kristal
 Tapis rond ¦ Thảm tròn ¦ Karpet bundar
 Bibliothèque vitrée ¦ Tủ sách có kính ¦ Rak buku berkaca
 Chaise cannée ¦ Ghế mây ¦ Kursi rotan
-Jardinière ¦ Kệ cây cảnh ¦ Rak tanaman
+Jardinière ¦ Chậu trồng cây ¦ Pot tanaman
 Cage à oiseaux ¦ Lồng chim ¦ Sangkar burung
 Aquarium ¦ Bể cá ¦ Akuarium
 Console ¦ Bàn console ¦ Meja konsol
@@ -1674,7 +1674,7 @@ Cheminée moderne à insert ¦ Lò sưởi hiện đại có buồng đốt ¦ P
 Poêle à granulés ¦ Lò đốt viên nén ¦ Tungku pelet
 Porte-revues ¦ Giá để báo ¦ Rak majalah
 Table d’échecs ¦ Bàn cờ vua ¦ Meja catur
-Billard ¦ Bàn bi-a ¦ Meja biliar
+Billard ¦ Bi-a ¦ Biliar
 Pare-feu de cheminée ¦ Tấm chắn lửa lò sưởi ¦ Tabir perapian
 Panier à bûches ¦ Giỏ đựng củi ¦ Keranjang kayu bakar
 Table de salle à manger (8 couverts) ¦ Bàn ăn (8 chỗ) ¦ Meja makan (8 orang)

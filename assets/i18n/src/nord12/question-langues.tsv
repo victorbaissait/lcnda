@@ -19,8 +19,8 @@ même mère : {name} ¦ та сама мати: {name}
 même père : {name} ¦ той самий батько: {name}
 parent en commun : {name} ¦ спільний батько чи мати: {name}
 Mêmes parents : {list}. ¦ Ті самі батьки: {list}.
-{n} demi-frère(s) ou demi-sœur(s) ¦ Зведені брати й сестри ({n})
-Un seul parent connu, frère ou demi-frère ? {list}. ¦ Відомий лише один із батьків: рідні чи зведені? {list}.
+{n} demi-frère(s) ou demi-sœur(s) ¦ Неповнорідні брати й сестри ({n})
+Un seul parent connu, frère ou demi-frère ? {list}. ¦ Відомий лише один із батьків: рідні чи неповнорідні? {list}.
 Non : ¦ Ні:
 {name} a {what} dans l’arbre, mais aucun ne répond aux autres critères de la question. ¦ {name}: у дереві є {what}, але ніхто з них не відповідає іншим умовам питання.
 Oui, {what}. ¦ Так, {what}.

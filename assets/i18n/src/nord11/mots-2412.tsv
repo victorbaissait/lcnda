@@ -1,0 +1,418 @@
+fr ¦ vi ¦ id
+Postes occupés ¦ Các chức vụ đã giữ ¦ Jabatan yang pernah dipegang
+=génération d’écart ¦ thế hệ chênh lệch ¦ generasi selisihnya
+parente|un seul ancêtre commun ¦ chỉ một tổ tiên chung ¦ hanya satu leluhur bersama
+belle-famille ¦ gia đình bên vợ/chồng ¦ keluarga pasangan
+conjoint(e) de ¦ vợ/chồng của ¦ pasangan dari
+photo|Place ¦ Quảng trường ¦ Alun-alun
+date|avant {d} ¦ trước {d} ¦ sebelum {d}
+date|après {d} ¦ sau {d} ¦ setelah {d}
+date|vers {d} ¦ khoảng {d} ¦ sekitar {d}
+date|entre {d} et {f} ¦ giữa {d} và {f} ¦ antara {d} dan {f}
+=artiste ¦ nghệ sĩ ¦ artis
+=cachée ¦ ẩn ¦ tersembunyi
+=carré ¦ ô vuông ¦ petak
+=coéquipier ¦ đồng đội ¦ rekan setim
+=coéquipière ¦ đồng đội ¦ rekan setim
+=couleur ¦ màu ¦ warna
+=départ ¦ lượt rời đi ¦ keberangkatan
+=déplacé ¦ đã chuyển ¦ dipindahkan
+=déverrouillée ¦ đã mở khóa ¦ terbuka
+=étoile ¦ sao ¦ bintang
+=manquant ¦ còn thiếu ¦ hilang
+=mise à jour ¦ bản cập nhật ¦ diperbarui
+=PDF ¦ tệp PDF ¦ PDF
+=personnalisé ¦ tùy chỉnh ¦ disesuaikan
+=portrait ¦ chân dung ¦ potret
+=première ¦ buổi công diễn đầu tiên ¦ pertunjukan perdana
+=prénom ¦ tên ¦ nama depan
+=refusée ¦ bị từ chối ¦ ditolak
+=renseigné ¦ đã điền ¦ terisi
+=rôle ¦ vai diễn ¦ peran
+=scène ¦ cảnh ¦ panggung
+=soldat ¦ người lính ¦ prajurit
+=trésor ¦ báu vật ¦ harta
+=verrouillée ¦ đã khóa ¦ terkunci
+date|avant {a} ¦ trước năm {a} ¦ sebelum {a}
+date|après {a} ¦ sau năm {a} ¦ setelah {a}
+date|vers {a} ¦ khoảng năm {a} ¦ sekitar {a}
+date|entre {a} et {b} ¦ giữa năm {a} và {b} ¦ antara {a} dan {b}
+posted|Affichée ¦ Đã niêm yết ¦ Ditempel
+food-trades|Alimentation ¦ Nghề thực phẩm ¦ Usaha makanan
+light-up|Allumer ¦ Thắp sáng ¦ Terangi
+former|Ancien ¦ Cũ ¦ Bekas
+advertised|Annonce ¦ Được báo trước ¦ Diumumkan
+camera|Appareil ¦ Máy ảnh ¦ Kamera
+finish|Arrivée ¦ Đích ¦ Finis
+rounded|Arrondi ¦ Bo tròn ¦ Membulat
+saves|Arrêts ¦ Cứu thua ¦ Penyelamatan
+order|Arrêté ¦ Nghị định ¦ Ketetapan
+arrested|Arrêté ¦ Bị bắt ¦ Ditangkap
+bring-forward|Avancer ¦ Đưa lên trước ¦ Bawa ke depan
+push-in|Avancée ¦ Đẩy máy vào ¦ Dorong masuk
+balloon|Ballon ¦ Khinh khí cầu ¦ Balon
+bend|Bande ¦ Dải chéo phải ¦ Pita miring
+bend-sinister|Barre ¦ Dải chéo trái ¦ Pita miring ke kiri
+bookcase|Bibliothèque ¦ Tủ sách ¦ Lemari buku
+billiard-table|Billard ¦ Bàn bi-a ¦ Meja biliar
+white|Blanche ¦ Trắng ¦ Putih
+woods|Bois ¦ Rừng ¦ Hutan
+bordeaux|Bordeaux ¦ Bordeaux ¦ Bordeaux
+baton|Bâton ¦ Gậy tiếp sức ¦ Tongkat estafet
+fee|Cachet ¦ Thù lao ¦ Honorarium
+countryside|Campagne ¦ Đồng quê ¦ Pedesaan
+canal|Canal ¦ Kênh đào ¦ Kanal
+capitalised|Capitale ¦ Viết hoa chữ đầu ¦ Huruf kapital
+temperament|Caractère ¦ Tính cách ¦ Watak
+four-of-a-kind|Carré ¦ Tứ quý ¦ Empat sama
+square|Case ¦ Ô ¦ Petak
+warmth|Chaleur ¦ Độ ấm ¦ Kehangatan
+chamber|Chambre ¦ Viện ¦ Dewan
+circuit|Circuit ¦ Đường đua ¦ Sirkuit
+citation|Citation ¦ Trích nguồn ¦ Sitasi
+commendation|Citation ¦ Tuyên dương ¦ Penghargaan
+quotes|Citations ¦ Trích dẫn ¦ Kutipan
+commendations|Citations ¦ Tuyên dương ¦ Penghargaan
+auriga|Cocher ¦ Ngự Phu ¦ Auriga
+spot|Coin ¦ Chốn riêng ¦ Tempat favorit
+command|Commande ¦ Lệnh ¦ Perintah
+control|Commande ¦ Điều khiển ¦ Kendali
+committee|Commission ¦ Ủy ban ¦ Komisi
+sold-out|Complet ¦ Hết vé ¦ Tiket habis
+counter|Compteur ¦ Bộ đếm ¦ Penghitung
+console|Console ¦ Bảng điều khiển ¦ Konsol
+match|Correspondance ¦ Trùng khớp ¦ Kecocokan
+correspondence|Correspondances ¦ Thư từ ¦ Korespondensi
+corsican|Corse ¦ Tiếng Corse ¦ Bahasa Korsika
+lane|Couloir ¦ Làn ¦ Lajur
+curve|Courbe ¦ Đường cong ¦ Kurva
+lines|Courbes ¦ Biểu đồ đường ¦ Grafik garis
+contours|Courbes ¦ Đường đồng mức ¦ Garis kontur
+coverage|Couverture ¦ Độ phủ ¦ Cakupan
+roofing|Couverture ¦ Vật liệu lợp ¦ Atap
+premiere|Création ¦ Công diễn lần đầu ¦ Pertunjukan perdana
+founded|Création ¦ Thành lập ¦ Didirikan
+cuisine|Cuisine ¦ Ẩm thực ¦ Masakan
+strength|Degré ¦ Độ cồn ¦ Kadar alkohol
+before|Devant ¦ Trước ¦ Sebelum
+audience|Devant ¦ Khán giả ¦ Audiens
+diffuse|Diffusion ¦ Khuếch tán ¦ Difusi
+distribution|Distribution ¦ Phát hành ¦ Distribusi
+files|Dossiers ¦ Hồ sơ ¦ Berkas
+duty|Droit ¦ Thuế ¦ Bea
+straight|Droite ¦ Thẳng ¦ Lurus
+upright|Droite ¦ Đứng ¦ Tegak
+straight|Droits ¦ Thẳng ¦ Lurus
+departure|DÉPART ¦ KHỞI HÀNH ¦ KEBERANGKATAN
+home|Début ¦ Home ¦ Home
+start|Départ ¦ Xuất phát ¦ Mulai
+movement|Déplacement ¦ Di chuyển ¦ Pergerakan
+count|Effectif ¦ Số lượng ¦ Jumlah
+plot|Emplacement ¦ Lô mộ ¦ Petak makam
+registration|Enregistrement ¦ Đăng ký ¦ Pendaftaran
+in|Entre ¦ Vào ¦ Masuk
+try-it|Essai ¦ Dùng thử ¦ Coba
+test|Essai ¦ Thử nghiệm ¦ Uji coba
+use|Exploitation ¦ Khai thác ¦ Pemanfaatan
+outside|Extérieur ¦ Mặt ngoài ¦ Sisi luar
+record|FICHE ¦ HỒ SƠ ¦ PROFIL
+fact|Fait ¦ Sự kiện ¦ Fakta
+status-light|Feu ¦ Đèn báo ¦ Lampu status
+sheet|Feuille ¦ Tờ ¦ Lembar
+sheets|Feuilles ¦ Trang tính ¦ Lembar
+records|Fiches ¦ Hồ sơ ¦ Profil
+girl|Fille ¦ Gái ¦ Perempuan
+function|Fonction ¦ Hàm ¦ Fungsi
+backgrounds|Fonds ¦ Hình nền ¦ Latar belakang
+forms|Formes ¦ Dạng từ ¦ Bentuk kata
+frieze|Frise ¦ Diềm trang trí ¦ Friz
+merge|Fusion ¦ Gộp ¦ Gabung
+festival|Fête ¦ Lễ hội ¦ Pesta
+grand|Grand ¦ Grand ¦ Grand
+quantity|Grandeur ¦ Đại lượng ¦ Besaran
+standardise|Harmoniser ¦ Chuẩn hóa ¦ Seragamkan
+identifier|Identifiant ¦ Mã định danh ¦ Pengenal
+subscript|Indice ¦ Chỉ số dưới ¦ Subskrip
+registration|Inscription ¦ Đăng ký ¦ Pendaftaran
+settlement|Installation ¦ Định cư ¦ Menetap
+untraceable|Introuvable ¦ Bặt vô âm tín ¦ Tak terlacak
+domestic|Intérieur ¦ Trong nước ¦ Dalam negeri
+finding-aid|Inventaire ¦ Công cụ tra cứu ¦ Sarana temu balik
+finding-aids|Inventaires ¦ Công cụ tra cứu ¦ Sarana temu balik
+invited|Invité ¦ Đã mời ¦ Diundang
+newspaper|Journal ¦ Báo ¦ Surat kabar
+logs|Journaux ¦ Nhật ký ¦ Log
+a|La ¦ La ¦ La
+roll|Lancer ¦ Gieo ¦ Lempar
+start|Lancer ¦ Chạy ¦ Jalankan
+reading|Lecture ¦ Đọc ¦ Bacaan
+fours|Les 4 ¦ Các mặt 4 ¦ Angka empat
+row|Ligne ¦ Hàng ¦ Baris
+lines|Lignes ¦ Dòng ¦ Garis
+play|Lire ¦ Phát ¦ Putar
+reads|Lit ¦ Đọc ¦ Membaca
+libretto|Livret ¦ Lời nhạc kịch ¦ Libreto
+luminosity|Luminosité ¦ Độ sáng ¦ Luminositas
+legend|Légende ¦ Chú giải ¦ Legenda
+english-channel|Manche ¦ Eo biển Manche ¦ Selat Inggris
+manila|Manille ¦ Manille ¦ Manille
+mock-up|Maquette ¦ Bản phác thử ¦ Mock-up
+dealer|Marchand ¦ Nhà buôn tranh ¦ Penjual karya seni
+married|Marié ¦ Đã kết hôn ¦ Menikah
+teacher|Maître ¦ Thầy cô ¦ Guru
+honours|Mention ¦ Hạng danh dự ¦ Predikat kehormatan
+mention|Mention ¦ Ghi chú ¦ Catatan
+charges|Meubles ¦ Hình huy hiệu ¦ Muatan lambang
+e|Mi ¦ Mi ¦ Mi
+habitat|Milieu ¦ Sinh cảnh ¦ Habitat
+minor|Mineur ¦ Vị thành niên ¦ Anak di bawah umur
+model|Modèle ¦ Mẫu ¦ Model
+models|Modèles ¦ Mẫu ¦ Model
+minus|Moins ¦ Dấu trừ ¦ Minus
+months|Mois ¦ Tháng ¦ Bulan
+coin|Monnaie ¦ Đồng xu ¦ Koin
+monsieur|Monsieur ¦ Monsieur ¦ Monsieur
+pieces|Morceaux ¦ Mảnh ¦ Potongan
+reason|Motif ¦ Lý do ¦ Alasan
+morris|Moulin ¦ Cờ cối xay ¦ Morris
+movement|Mouvement ¦ Thay đổi ¦ Mutasi
+medium|Moyenne ¦ Vừa ¦ Sedang
+tag|Médaille ¦ Thẻ tên ¦ Kalung nama
+blend|Mélanger ¦ Hòa trộn ¦ Baurkan
+dissertation|Mémoire ¦ Luận văn ¦ Skripsi
+nature|Nature ¦ Thiên nhiên ¦ Alam
+surname|Nom ¦ Họ ¦ Nama keluarga
+surname|Nom : ¦ Họ: ¦ Nama keluarga:
+normals|Normales ¦ Trung bình khí hậu ¦ Normal iklim
+short-story|Nouvelle ¦ Truyện ngắn ¦ Cerita pendek
+lens|Objectif ¦ Ống kính ¦ Lensa
+subject|Objet ¦ Về việc ¦ Perihal
+sightings|Observations ¦ Lần nhìn thấy ¦ Penampakan
+registrar|Officier ¦ Viên chức hộ tịch ¦ Petugas catatan sipil
+opened|Ouverte ¦ Đã mở ¦ Dibuka
+aperture|Ouverture ¦ Khẩu độ ¦ Bukaan
+loan|PRÊT ¦ CHO MƯỢN ¦ PINJAMAN
+career|Parcours ¦ Sự nghiệp ¦ Karier
+journey|Parcours ¦ Hành trình ¦ Perjalanan
+sharing|Partage ¦ Chia sẻ ¦ Berbagi
+moved-away|Parti ¦ Đã chuyển đi ¦ Sudah pindah
+per-pale|Parti ¦ Chia dọc ¦ Terbagi tegak
+appearance|Participation ¦ Tham gia biểu diễn ¦ Penampilan
+game|Partie ¦ Ván ¦ Permainan
+left|Partie ¦ Đã rời đi ¦ Sudah keluar
+games|Parties ¦ Ván chơi ¦ Permainan
+parts|Parties ¦ Các phần ¦ Bagian
+pass|Passer ¦ Bỏ lượt ¦ Pas
+assists|Passes ¦ Kiến tạo ¦ Assist
+paint|Peinture ¦ Sơn ¦ Cat
+chess-clock|Pendule ¦ Đồng hồ cờ vua ¦ Jam catur
+licences|Permis ¦ Bằng lái ¦ SIM
+pers-e|Persée ¦ Persée ¦ Persée
+young-one|Petit ¦ Con non ¦ Anakan
+offspring|Petits ¦ Đàn con ¦ Keturunan
+track|Piste ¦ Rãnh ¦ Trek
+tracks|Pistes ¦ Rãnh ¦ Trek
+rooms|Pièces ¦ Phòng ¦ Ruangan
+pieces|Pièces ¦ Mảnh ¦ Keping
+ordinaries|Pièces ¦ Hình cơ bản ¦ Ordinari
+number-plate|Plaque ¦ Biển số xe ¦ Pelat nomor
+disc|Plateau ¦ Đĩa ¦ Cakram
+plus|Plus ¦ Dấu cộng ¦ Plus
+points|Points ¦ Điểm ¦ Poin
+police|Police ¦ Cảnh sát ¦ Polisi
+range|Portée ¦ Tầm hoạt động ¦ Jangkauan
+litter|Portée ¦ Lứa con ¦ Sekelahiran
+span|Portée ¦ Nhịp cầu ¦ Bentang
+premiere|Première ¦ Công diễn lần đầu ¦ Perdana
+prime|Prime ¦ Giờ Prima ¦ Prima
+product|Produit ¦ Tích ¦ Hasil kali
+precision|Précision ¦ Độ chính xác ¦ Presisi
+preprint|Prépublication ¦ Bản tiền ấn phẩm ¦ Pracetak
+presentation|Présentation ¦ Bài trình chiếu ¦ Presentasi
+presenter|Présentation ¦ Người dẫn chương trình ¦ Pembawa acara
+ready|Prêt ¦ Sẵn sàng ¦ Siap
+public|Public ¦ Công khai ¦ Publik
+banns|Publications ¦ Rao hôn phối ¦ Pengumuman nikah
+posted|Publiée ¦ Đã đăng ¦ Diposting
+peach|Pêche ¦ Màu đào ¦ Warna persik
+quarters|Quartiers ¦ Huy hiệu tổ tiên ¦ Lambang leluhur
+quebec-city|Québec ¦ Thành phố Québec ¦ Kota Quebec
+sort|Ranger ¦ Sắp xếp ¦ Urutkan
+tidy-up|Ranger ¦ Dọn gọn ¦ Rapikan
+stored-at|Rangé ¦ Cất tại ¦ Disimpan di
+ratio|Rapport ¦ Tỷ lệ ¦ Rasio
+zoom-in|Rapprocher ¦ Phóng to ¦ Perbesar
+jurisdiction|Rattachement ¦ Đơn vị trực thuộc ¦ Yurisdiksi
+takings|Recette ¦ Doanh thu ¦ Pendapatan tiket
+income|Recette ¦ Khoản thu ¦ Pemasukan
+income|Recettes ¦ Khoản thu ¦ Pemasukan
+recognition|Reconnaissance ¦ Vinh danh ¦ Penghargaan
+watch|Regarder ¦ Xem ¦ Tonton
+run-again|Relancer ¦ Chạy lại ¦ Jalankan lagi
+reroll|Relancer ¦ Tung lại ¦ Lempar ulang
+reading|Relevé ¦ Chỉ số đo ¦ Pembacaan
+cover-versions|Reprises ¦ Bản cover ¦ Cover
+representation|Représentation ¦ Cách biểu diễn ¦ Representasi
+markers|Repères ¦ Điểm đánh dấu ¦ Penanda
+landmarks|Repères ¦ Điểm mốc ¦ Titik acuan
+return|Retour ¦ Trở về ¦ Kepulangan
+pension|Retraite ¦ Lương hưu ¦ Uang pensiun
+dress|Robe ¦ Váy ¦ Gaun
+rock-n-roll|Rock ¦ Rock ’n’ roll ¦ Rock ’n’ roll
+rounded|Ronde ¦ Chữ tròn ¦ Ronde
+rose|Rose ¦ Hoa hồng ¦ Mawar
+tape|Ruban ¦ Băng giấy ¦ Pita kertas
+rulers|Règles ¦ Thước ¦ Penggaris
+diet|Régime ¦ Chế độ ăn ¦ Pola makan
+hold|Réserve ¦ Quân dự trữ ¦ Cadangan
+union|Réunion ¦ Hợp ¦ Gabungan
+sable|Sable ¦ Màu đen ¦ Sable
+room|Salle ¦ Phòng ¦ Ruang
+scorpius|Scorpion ¦ Bọ Cạp ¦ Scorpius
+meaning|Sens ¦ Nghĩa ¦ Arti
+pedestal|Socle ¦ Bệ ¦ Alas pajang
+loner|Solitaire ¦ Thích một mình ¦ Penyendiri
+output|Sortie ¦ Đầu ra ¦ Keluaran
+release|Sortie ¦ Phát hành ¦ Rilis
+outing|Sortie ¦ Chuyến đi chơi ¦ Jalan-jalan
+releases|Sorties ¦ Các bản phát hành ¦ Rilis
+outings|Sorties ¦ Các buổi đi chơi ¦ Jalan-jalan
+run|Suite ¦ Sảnh ¦ Seri
+next|Suite ¦ Tiếp theo ¦ Berikutnya
+national-team|Sélection ¦ Đội tuyển quốc gia ¦ Tim nasional
+table|TABLEAU ¦ BẢNG ¦ TABEL
+board|Tableau ¦ Bảng ¦ Papan
+painting|Tableau ¦ Bức tranh ¦ Lukisan
+scene|Tableau ¦ Cảnh ¦ Adegan
+height|Taille ¦ Chiều cao ¦ Tinggi badan
+fieldwork|Terrain ¦ Thực địa ¦ Kerja lapangan
+ground|Terrain ¦ Mặt đất ¦ Medan
+random-seed|Tirage ¦ Hạt giống ngẫu nhiên ¦ Benih acak
+print|Tirage ¦ Ảnh in ¦ Cetakan foto
+rook|Tour ¦ Quân xe ¦ Benteng
+tower|Tour ¦ Tháp ¦ Menara
+filmed|Tourné ¦ Đã quay ¦ Difilmkan
+trace|Trace ¦ Vết của ma trận ¦ Jejak matriks
+processing-activity|Traitement ¦ Hoạt động xử lý ¦ Kegiatan pemrosesan
+alterations|Transformations ¦ Thay đổi ¦ Perubahan
+around|Vers ¦ Khoảng ¦ Sekitar
+virgo|Vierge ¦ Xử Nữ ¦ Virgo
+view|Vue ¦ Chế độ xem ¦ Tampilan
+seen|Vue ¦ Đã xem ¦ Dilihat
+views|Vues ¦ Lượt xem ¦ Tayangan
+bass|basse ¦ giọng trầm ¦ bas
+half-note|blanche ¦ nốt trắng ¦ not setengah
+woods|bois ¦ rừng ¦ hutan
+tile|carreau ¦ gạch lát ¦ ubin
+cent|cent ¦ xu ¦ sen
+close|clôture ¦ kết thúc ¦ penutupan
+correspondence|correspondance ¦ thư từ ¦ korespondensi
+original|création ¦ sáng tác ¦ karya asli
+king|dame ¦ vua ¦ raja
+coins|deniers ¦ quân tiền ¦ koin
+mild|doux ¦ ôn hòa ¦ sejuk
+entrance|entrée ¦ lối vào ¦ pintu masuk
+starter|entrée ¦ món khai vị ¦ hidangan pembuka
+fact|fait ¦ sự kiện ¦ fakta
+girl|fille ¦ gái ¦ perempuan
+girls|filles ¦ gái ¦ perempuan
+casting|fonte ¦ bản đúc ¦ cetakan
+fort|fort ¦ pháo đài ¦ benteng
+weak|fragile ¦ yếu ¦ lemah
+cool|frais ¦ mát ¦ sejuk
+grads|grades ¦ grad ¦ grad
+gate|grille ¦ cổng song sắt ¦ gerbang jeruji
+grille|grille ¦ song sắt ¦ teralis
+not-found|introuvable ¦ không tìm thấy ¦ tidak ditemukan
+start|lancer ¦ chạy ¦ mulai
+relationship|lien ¦ quan hệ họ hàng ¦ hubungan keluarga
+marr|mar. ¦ kh. ¦ nik.
+owner|maître ¦ chủ ¦ pemilik
+dissertation|mémoire ¦ luận văn ¦ skripsi
+crotchet|noire ¦ nốt đen ¦ not seperempat
+nominated|nommé ¦ được đề cử ¦ dinominasikan
+pawn|pion ¦ tốt ¦ bidak
+dots|points ¦ chấm ¦ titik-titik
+lead-role|principal ¦ vai chính ¦ pemeran utama
+ready|prêt ¦ sẵn sàng ¦ siap
+bullet|puce ¦ dấu đầu dòng ¦ butir (bullet)
+encore|rappel ¦ diễn thêm ¦ encore
+callback|rappel ¦ gọi thử vai lại ¦ panggilan audisi ulang
+living-room|salon ¦ phòng khách ¦ ruang tamu
+stage|scène ¦ sân khấu ¦ panggung
+scenario|scénario ¦ kịch bản ¦ skenario
+sous|sous ¦ đồng xu sou ¦ sou
+abolition|suppression ¦ bãi bỏ ¦ penghapusan
+cancelled|supprimé ¦ đã hủy ¦ dibatalkan
+abolished|supprimée ¦ bị bãi bỏ ¦ dihapus
+over|sur ¦ qua ¦ selama
+table|tableau ¦ bảng ¦ tabel
+rotated|tournée ¦ đã xoay ¦ diputar
+votes|voix ¦ phiếu bầu ¦ suara
+cart|Écarté ¦ Écarté ¦ Écarté
+ladder|Échelle ¦ Thang ¦ Tangga
+burst|Éclat ¦ Hình nổ tia ¦ Ledakan
+writes|Écrit ¦ Viết ¦ Menulis
+written-to|Écrit ¦ Người nhận thư ¦ Dikirimi surat
+writing|Écrit ¦ Sáng tác ¦ Penulisan
+team|Écurie ¦ Đội đua ¦ Tim
+proofs|Épreuves ¦ Bản in thử ¦ Cetak coba
+equator|Équateur ¦ Xích đạo ¦ Khatulistiwa
+established|Établi ¦ Đã xác lập ¦ Terbukti
+stop|étape ¦ điểm dừng ¦ perhentian
+offices|études ¦ văn phòng công chứng ¦ kantor notaris
+instrumentation|Effectif ¦ Biên chế nhạc cụ ¦ Instrumentasi
+burgundy|Bordeaux ¦ Đỏ rượu ¦ Merah marun
+desk|Bureau ¦ Bàn làm việc ¦ Meja
+stone|Pierre ¦ Đá ¦ Batu
+fence|Clôture ¦ Hàng rào ¦ Pagar
+notebook|Carnet ¦ Sổ tay ¦ Buku catatan
+necklace|Collier ¦ Vòng cổ ¦ Kalung
+echo-delay|Délai ¦ Delay ¦ Delay
+chips|Jetons ¦ Thẻ ¦ Chip
+acte ¦ hồ sơ ¦ akta
+arrivée ¦ đến nơi ¦ kedatangan
+association ¦ hội ¦ perkumpulan
+bien ¦ tài sản ¦ harta
+blanche ¦ trắng ¦ kosong
+bout ¦ bout ¦ bout
+circuit ¦ chuyến tham quan ¦ tur
+citation ¦ trích dẫn ¦ kutipan
+commande ¦ lệnh ¦ perintah
+correspondance ¦ kết quả trùng khớp ¦ kecocokan
+dame ¦ hậu ¦ ratu
+disque ¦ đĩa ¦ piringan
+ensemble ¦ cả hai giới ¦ kedua jenis kelamin
+entrée ¦ mục ¦ entri
+fait ¦ đã làm ¦ selesai
+feuille ¦ tờ giấy ¦ lembar
+fonction ¦ chức vụ ¦ jabatan
+fonte ¦ gang ¦ besi cor
+heure ¦ giờ ¦ jam
+lancer ¦ lượt tung ¦ lemparan
+lien ¦ liên kết ¦ tautan
+lignée ¦ dòng dõi ¦ garis keturunan
+livre ¦ cuốn sách ¦ buku
+mesure prise ¦ phép đo ¦ pengukuran
+métier ¦ nghề ¦ pekerjaan
+nouvelle ¦ mới ¦ baru
+papier ¦ giấy ¦ kertas
+passage ajouté ¦ đoạn đã thêm ¦ penampilan ditambahkan
+petit ¦ con non ¦ anak
+pion ¦ quân ¦ bidak
+pièce ¦ món ¦ dokumen
+planche ¦ trang ¦ halaman
+police ¦ phông chữ ¦ font
+rappel ¦ lời nhắc ¦ pengingat
+rush ¦ đoạn quay ¦ klip
+salon ¦ hội chợ ¦ pameran
+sortie ¦ chuyến đi ¦ kunjungan lapangan
+sélection ¦ lần khoác áo đội tuyển ¦ caps
+tableau ¦ bảng ¦ papan
+tirage ¦ bản in ¦ cetakan
+tournée ¦ chuyến lưu diễn ¦ tur
+étape ¦ bước ¦ tahap
+étude ¦ văn phòng ¦ kantor
+top-view|Dessus ¦ Trên ¦ Atas
+street-map|Plan ¦ Sơ đồ ¦ Denah
+startup|Ouverture ¦ Khởi động ¦ Mulai

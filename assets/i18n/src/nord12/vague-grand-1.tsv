@@ -237,7 +237,7 @@ Cacher ce trésor ¦ Скрыть это сокровище ¦ Сховати ц
 Ce jour-là, le {day} ¦ В тот день, {day} ¦ Того дня, {day}
 Ce qui est arrivé à la famille ce jour du calendrier : naissances, mariages, décès… en une carte à partager. ¦ Что случилось с семьёй в этот день календаря: рождения, браки, смерти… в одной открытке, чтобы поделиться. ¦ Що сталося з родиною цього дня календаря: народження, шлюби, смерті… в одній листівці, щоб поділитися.
 Cette page montre seulement : <b>{what}</b> ¦ Эта страница показывает только: <b>{what}</b> ¦ Ця сторінка показує лише: <b>{what}</b>
-Chasse supprimée. ¦ Охота удалена. ¦ Полювання видалено.
+Chasse supprimée. ¦ Охота удалена. ¦ Пошук видалено.
 Chercher un trésor ¦ Искать сокровище ¦ Шукати скарб
 Chercher un trésor… ¦ Искать сокровище… ¦ Шукати скарб…
 Choisis au moins une question. ¦ Выбери хотя бы один вопрос. ¦ Вибери хоча б одне питання.
@@ -401,7 +401,7 @@ Ce que l’enquête a établi ¦ Что установило расследов�
 Ce qui est reconstitué ¦ Что восстановлено ¦ Що відновлено
 Chargement de la battue… ¦ Загрузка облавы… ¦ Завантаження облави…
 Chargement de l’enquête… ¦ Загрузка расследования… ¦ Завантаження розслідування…
-Chargement des battues… ¦ Загрузка облав… ¦ Завантаження облав…
+Chargement des battues… ¦ Загрузка поисков… ¦ Завантаження пошуків…
 Chargement des enquêtes… ¦ Загрузка расследований… ¦ Завантаження розслідувань…
 Chercher dans cette page… ¦ Искать на этой странице… ¦ Шукати на цій сторінці…
 Chercher une rubrique… ¦ Искать раздел… ¦ Шукати розділ…
@@ -686,7 +686,7 @@ Les moins citées ¦ Наименее цитируемые ¦ Найменш ц�
 {n} sur {t} ¦ {n} из {t} ¦ {n} із {t}
 Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Источники добавляются из карточки (блок Источники) или здесь через «＋ Новый источник». ¦ Джерела додаються з картки (блок Джерела) або тут через «＋ Нове джерело».
 Aucune source ne correspond ¦ Ни один источник не подходит ¦ Жодне джерело не підходить
-Citations ¦ Цитирования ¦ Цитування
+Citations ¦ Цитирования ¦ Посилання
 Même titre ou même lien qu’une autre source ¦ То же название или та же ссылка, что у другого источника ¦ Та сама назва або те саме посилання, що в іншого джерела
 doublon ? ¦ дубликат? ¦ дублікат?
 source cochée ¦ отмеченный источник ¦ позначене джерело

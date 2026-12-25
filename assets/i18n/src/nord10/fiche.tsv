@@ -759,7 +759,7 @@ Aucun parrain ou marraine ajouté. ¦ Asnjë kumbar ose kumbarë i shtuar. ¦ L-
 Retirer ce parrain ou cette marraine ¦ Hiq këtë kumbar ose këtë kumbarë ¦ Neħħi dan il-parrinu jew din il-parrina
 Parrain ¦ Kumbar ¦ Parrinu
 Marraine ¦ Kumbarë ¦ Parrina
-Précision ¦ Saktësim ¦ Dettall
+Précision ¦ Detaj ¦ Dettall
 Précision éventuelle ¦ Saktësim i mundshëm ¦ Dettall mhux obbligatorju
 Cette personne est déjà témoin. ¦ Ky person është tashmë dëshmitar. ¦ Din il-persuna diġà xhud.
 Rôle ¦ Roli ¦ Rwol
@@ -969,7 +969,7 @@ Fiche ¦ Kartela ¦ Skeda
 Famille ¦ Familja ¦ Familja
 Vie ¦ Jeta ¦ Ħajja
 Bagues et marques ¦ Unaza dhe shenja ¦ Ċrieki u marki
-Observations ¦ Vëzhgime ¦ Osservazzjonijiet
+Observations ¦ Vërejtje ¦ Osservazzjonijiet
 Santé ¦ Shëndeti ¦ Saħħa
 Sans section ¦ Pa seksion ¦ Bla sezzjoni
 Sections de la fiche ¦ Seksionet e kartelës ¦ Sezzjonijiet tal-iskeda
@@ -1106,7 +1106,7 @@ Vétérinaire ¦ Veteriner ¦ Veterinarju
 Santé (texte) ¦ Shëndeti (tekst) ¦ Saħħa (test)
 Vaccins et traitements ¦ Vaksina dhe trajtime ¦ Vaċċini u trattamenti
 Les moments de sa vie ¦ Çastet e jetës së saj ¦ Il-mumenti ta’ ħajtu
-Caractère ¦ Karakteri ¦ Temperament
+Caractère ¦ Stili i shkronjës ¦ Karattru
 Son histoire ¦ Historia e saj ¦ L-istorja tiegħu
 Photos et documents ¦ Foto dhe dokumente ¦ Ritratti u dokumenti
 Case oui / non ¦ Kuti po / jo ¦ Kaxxa iva / le
@@ -1120,7 +1120,7 @@ co-propriétaire ¦ bashkëpronar ¦ ko-sid
 éleveur ¦ rritës ¦ min irabbi
 famille d’accueil ¦ familje pritëse ¦ familja ta’ akkoljenza
 déménagement ¦ shpërngulje ¦ ġarr ta’ dar
-mise bas / portée ¦ pjellje / pjellë ¦ ħlas / ġarr
+mise bas / portée ¦ pjellje / pjellë ¦ twelid / ġarr
 stérilisation ¦ sterilizim ¦ sterilizzazzjoni
 opération ¦ operacion ¦ operazzjoni
 retrouvé ¦ u gjet përsëri ¦ instab mill-ġdid
@@ -1141,13 +1141,13 @@ Stérilisé(e) ¦ I/E sterilizuar ¦ Sterilizzat/a
 Cause du décès ¦ Shkaku i vdekjes ¦ Kawża tal-mewt
 À compléter avec « ✎ Modifier ». ¦ Për t’u plotësuar me «✎ Ndrysho». ¦ Imla b’“✎ Editja”.
 Coefficient de Wright, d’après les ancêtres connus ¦ Koeficienti i Wright-it, sipas paraardhësve të njohur ¦ Koeffiċjent ta’ Wright, mill-antenati magħrufa
-consanguinité : ¦ bashkëgjakësi: ¦ konsangwinità:
-Consanguinité ¦ Bashkëgjakësia ¦ Konsangwinità
+consanguinité : ¦ konsanguiniteti: ¦ konsangwinità:
+Consanguinité ¦ Konsanguiniteti ¦ Konsangwinità
 son père ¦ babai i saj ¦ missieru
 sa mère ¦ nëna e saj ¦ ommu
 Aucun petit dans la base ¦ Asnjë i vogël në bazë ¦ L-ebda wild fid-database
 Sa fiche se crée avec ce parent déjà rempli. ¦ Kartela e tij krijohet me këtë prind tashmë të plotësuar. ¦ L-iskeda tiegħu tinħoloq b’dan il-ġenitur diġà mimli.
-＋ Un petit ¦ ＋ Një i vogël ¦ ＋ Wild
+＋ Un petit ¦ ＋ Një i vogël ¦ ＋ Iċ-ċkejken
 Mêmes parents ¦ Të njëjtët prindër ¦ L-istess ġenituri
 Demi-frères et demi-sœurs ¦ Gjysmëvëllezër dhe gjysmëmotra ¦ Nofs aħwa
 même père ¦ i njëjti baba ¦ l-istess missier
@@ -1161,7 +1161,7 @@ Générations ¦ Brezat ¦ Ġenerazzjonijiet
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Pjesa e sipërme e çdo blloku: ana e babait; poshtë: ana e nënës. Një ngjyrë = një paraardhës që shfaqet disa herë. Kliko një emër për të hapur kartelën e tij. ¦ In-naħa ta’ fuq ta’ kull blokk: naħa tal-missier; isfel: naħa tal-omm. Kulur wieħed = antenat li jidher diversi drabi. Ikklikkja isem biex tiftaħ l-iskeda tiegħu.
 Génération ¦ Brezi ¦ Ġenerazzjoni
 Position (P = père, M = mère) ¦ Pozicioni (B = babai, N = nëna) ¦ Pożizzjoni (M = missier, O = omm)
-maître ¦ pronar ¦ sid
+maître ¦ mjeshtër ¦ mastru
 Fiche (ou nom) ¦ Kartela (ose emri) ¦ Skeda (jew isem)
 Jusqu’à ¦ Deri më ¦ Sa
 vaccin ou traitement ¦ vaksinë ose trajtim ¦ vaċċin jew trattament
@@ -1400,7 +1400,7 @@ Nez ¦ Hunda ¦ Imnieħer
 Bouche ¦ Goja ¦ Ħalq
 Menton ¦ Mjekra ¦ Geddum
 Visage ¦ Fytyra ¦ Wiċċ
-Taille ¦ Gjatësia ¦ Għoli
+Taille ¦ Madhësia ¦ Daqs
 châtain, brun… ¦ gështenjë, kafe… ¦ qastni, kannella…
 châtain clair… ¦ gështenjë e çelët… ¦ qastni ċar…
 rond, carré… ¦ i rrumbullakët, katror… ¦ tond, kwadru…
@@ -1620,8 +1620,8 @@ D’autres descendants existent au-delà ¦ Ka pasardhës të tjerë përtej ¦ 
 Parent ¦ Prind ¦ Ġenitur
 Grands-parents ¦ Gjyshërit ¦ Nanniet
 Arrière-grands-parents ¦ Stërgjyshërit ¦ Bużnanniet
-Petits-enfants ¦ Nipërit e mbesat ¦ Neputijiet
-Arrière-petits-enfants ¦ Stërnipërit e stërmbesat ¦ Proneputijiet
+Petits-enfants ¦ Nipër e mbesa ¦ Neputijiet
+Arrière-petits-enfants ¦ Stërnipër e stërmbesa ¦ Bużneputijiet
 Aucun parent connu. ¦ Asnjë prind i njohur. ¦ L-ebda ġenitur magħruf.
 Aucun descendant connu. ¦ Asnjë pasardhës i njohur. ¦ L-ebda dixxendent magħruf.
 Naissance (étoile) ¦ Lindje (yll) ¦ Twelid (stilla)
@@ -2277,7 +2277,7 @@ Cercle généalogique de la Corrèze (stand 12), Archives départementales… ¦
 Liens (un par ligne, avec un nom si tu veux : « Programme https://… ») ¦ Lidhje (një për rresht, me një emër nëse do: «Programi https://…») ¦ Links (wieħed f’kull linja, b’isem jekk trid: “Programm https://…”)
 Me le rappeler ¦ Ma kujto ¦ Fakkarni
 Lignée éteinte (aucun descendant) ¦ Linjë e shuar (asnjë pasardhës) ¦ Nisel estint (l-ebda dixxendent)
-Enfant naturel, père inconnu ¦ Fëmijë natyral, baba i panjohur ¦ Tifel naturali, missier mhux magħruf
+Enfant naturel, père inconnu ¦ Fëmijë jashtëmartesor, baba i panjohur ¦ Tifel naturali, missier mhux magħruf
 Enfant trouvé, parents inconnus ¦ Fëmijë i gjetur, prindër të panjohur ¦ Tifel misjub, ġenituri mhux magħrufa
 Registres détruits ou perdus ¦ Regjistra të shkatërruar ose të humbur ¦ Reġistri meqruda jew mitlufa
 Plus d’actes plus anciens ¦ Nuk ka më akte më të vjetra ¦ M’hemmx aktar atti eqdem
@@ -2534,10 +2534,10 @@ Bagues de couleur ¦ Unaza me ngjyrë ¦ Ċrieket ikkuluriti
 Marque d’aile ¦ Shenjë krahu ¦ Marka tal-ġewnaħ
 Balise GPS ¦ Sinjalizues GPS ¦ Tracker GPS
 Tatouage ¦ Tatuazh ¦ Tatwaġġ
-Collier ¦ Qafore ¦ Kullar
-Médaille ¦ Medaljon ¦ Midalja
+Collier ¦ Gjerdan ¦ Kullar
+Médaille ¦ Medalje ¦ Midalja
 Collier GPS ¦ Qafore GPS ¦ Kullar GPS
-Boucle d’oreille ¦ Vath veshi ¦ Tikketta tal-widna
+Boucle d’oreille ¦ Etiketë veshi ¦ Tikketta tal-widna
 Transpondeur PIT ¦ Transponder PIT ¦ Transponder PIT
 Marque d’écaille ¦ Shenjë në luspë ¦ Marka fuq il-qoxra
 Bague d’avant-bras ¦ Unazë parakrahu ¦ Ċurkett tad-driegħ

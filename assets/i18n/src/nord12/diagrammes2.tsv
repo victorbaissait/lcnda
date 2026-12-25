@@ -258,7 +258,7 @@ Notaires (contrats de mariage) ¦ Нотариусы (брачные догов�
 Recensements 1836-1936 ¦ Переписи 1836-1936 ¦ Переписи 1836-1936
 Registres matricules ¦ Призывные списки ¦ Призовні списки
 Visite à Arnac-la-Poste ¦ Поездка в Arnac-la-Poste ¦ Поїздка до Arnac-la-Poste
-Terrain ¦ На месте ¦ На місці
+Terrain ¦ Земля ¦ Земля
 Mon idée ¦ Моя идея ¦ Моя ідея
 Ajoute des branches (et, à côté, leurs idées). ¦ Добавь ветви (а рядом — их идеи). ¦ Додай гілки (а поруч — їхні ідеї).
 Carte mentale « {name} » : {n} branches. ¦ Ментальная карта «{name}», ветвей: {n}. ¦ Ментальна карта «{name}», гілок: {n}.
@@ -292,7 +292,7 @@ Anneaux d’avancement : {n} objectifs, de {a} à {b} %. ¦ Кольца про�
 Grands-parents trouvés ¦ Найденные бабушки и дедушки ¦ Знайдені бабусі й дідусі
 Actes de naissance sourcés ¦ Записи о рождении с источником ¦ Записи про народження з джерелом
 Photos identifiées ¦ Опознанные фото ¦ Упізнані фото
-Quadrisaïeuls ¦ Прапрапрапрародители ¦ Прапрапрапрабатьки
+Quadrisaïeuls ¦ Прапрапрадеды и прапрапрабабушки ¦ Прапрапрадіди
 Génération 6 ¦ Поколение 6 ¦ Покоління 6
 Génération 7 ¦ Поколение 7 ¦ Покоління 7
 Génération +4 ¦ Поколение +4 ¦ Покоління +4
@@ -520,7 +520,7 @@ Toute la descendance connue (10 générations) ¦ Всё известное по
 Ses liens directs (témoins, parrains, marraines) ¦ Его прямые связи (свидетели, крёстные) ¦ Її прямі зв’язки (свідки, хрещені)
 Ses liens et les liens de ses liens ¦ Его связи и связи его связей ¦ Її зв’язки та зв’язки її зв’язків
 Tous les liens de ma base ¦ Все связи моей базы ¦ Усі зв’язки моєї бази
-Implexe : un même ancêtre par plusieurs chemins ¦ Импликс: один и тот же предок по нескольким путям ¦ Імплекс: той самий предок кількома шляхами
+Implexe : un même ancêtre par plusieurs chemins ¦ Имплекс: один и тот же предок по нескольким путям ¦ Імплекс: той самий предок кількома шляхами
 Témoins, parrains et marraines ¦ Свидетели, крёстные и крёстные матери ¦ Свідки, хрещені батьки й хрещені матері
 Mes ancêtres et les fiches avec une source ¦ Мои предки и карточки с источником ¦ Мої предки й картки з джерелом
 Avec un portrait, avec une source ¦ С портретом, с источником ¦ З портретом, із джерелом
@@ -926,7 +926,7 @@ Distance au {ref}. ¦ Расстояние до {ref}. ¦ Відстань до 
 Loin du berceau ¦ Далеко от колыбели ¦ Далеко від колиски
 Note qui a signé : dans « Modifier un événement », « ✍️ A signé » pour les époux et chaque témoin. ¦ Отметь, кто подписал: в «Изменить событие» — «✍️ Подписал(а)» для супругов и каждого свидетеля. ¦ Познач, хто підписав: у «Змінити подію» — «✍️ Підписав(ла)» для подружжя й кожного свідка.
 Hommes (époux…) ¦ Мужчины (женихи…) ¦ Чоловіки (наречені…)
-Femmes (épouses…) ¦ Женщины (невесты…) ¦ Жінки (наречені…)
+Femmes (épouses…) ¦ Женщины (жёны…) ¦ Жінки (наречені…)
 {a} ont signé sur {b} ¦ Подписали: {a} из {b} ¦ Підписали: {a} із {b}
 Part de ceux qui savaient signer ¦ Доля умевших подписаться ¦ Частка тих, хто вмів підписатися
 Ajoute des générations : pour chaque acte, combien sont sourcés, sans source, manquants. ¦ Добавь поколения: для каждого акта — сколько с источником, без источника, отсутствует. ¦ Додай покоління: для кожного акта — скільки з джерелом, без джерела, бракує.
@@ -1092,9 +1092,9 @@ Ajoute des liens : une personne, une autre, et la sorte de lien (témoin, parrai
 Réseau de {n} personnes et {k} liens. ¦ Сеть: людей — {n}, связей — {k}. ¦ Мережа: людей — {n}, зв’язків — {k}.
 Arcs : {n} personnes et {k} liens. ¦ Дуги: людей — {n}, связей — {k}. ¦ Дуги: людей — {n}, зв’язків — {k}.
 Aucun témoin, parrain ou marraine noté dans les actes de ces personnes. ¦ В актах этих людей не отмечено ни свидетелей, ни крёстных. ¦ В актах цих людей не позначено ні свідків, ні хрещених.
-Pas d’implexe : aucun ancêtre n’apparaît deux fois. ¦ Импликса нет: ни один предок не встречается дважды. ¦ Імплексу немає: жоден предок не трапляється двічі.
+Pas d’implexe : aucun ancêtre n’apparaît deux fois. ¦ Имплекса нет: ни один предок не встречается дважды. ¦ Імплексу немає: жоден предок не трапляється двічі.
 Aucun mariage entre deux familles. ¦ Нет браков между двумя семьями. ¦ Немає шлюбів між двома родинами.
-Implexe : {n} à plusieurs places ¦ Импликс: {n} на нескольких местах ¦ Імплекс: {n} на кількох місцях
+Implexe : {n} à plusieurs places ¦ Имплекс: {n} на нескольких местах ¦ Імплекс: {n} на кількох місцях
 Mariages entre familles ¦ Браки между семьями ¦ Шлюби між родинами
 {n} liens pris dans l’app. ¦ Связей взято из приложения: {n}. ¦ Зв’язків узято із застосунку: {n}.
 {n} lien pris dans l’app. ¦ Взята {n} связь из приложения. ¦ Узято {n} зв’язок із застосунку.
@@ -1107,9 +1107,9 @@ Toute ma base (les 2 500 premiers liens) ¦ Вся моя база (первые
 Prendre ces liens ¦ Взять эти связи ¦ Взяти ці зв’язки
 Ajoute des liens : une personne, une autre, et la sorte de lien (mariage, implexe…). ¦ Добавь связи: один человек, другой и вид связи (брак, импликс…). ¦ Додай зв’язки: одна людина, інша й вид зв’язку (шлюб, імплекс…).
 🌈 Des liens de l’app ¦ 🌈 Связи из приложения ¦ 🌈 Зв’язки із застосунку
-Implexe : un même ancêtre à plusieurs numéros Sosa ¦ Импликс: один и тот же предок под несколькими номерами Sosa ¦ Імплекс: той самий предок під кількома номерами Sosa
+Implexe : un même ancêtre à plusieurs numéros Sosa ¦ Имплекс: один и тот же предок под несколькими номерами Sosa ¦ Імплекс: той самий предок під кількома номерами Sosa
 Témoins, parrains, marraines ¦ Свидетели, крёстные ¦ Свідки, хрещені
-Personne de départ (implexe, témoins) ¦ Исходный человек (импликс, свидетели) ¦ Вихідна людина (імплекс, свідки)
+Personne de départ (implexe, témoins) ¦ Исходный человек (имплекс, свидетели) ¦ Вихідна людина (імплекс, свідки)
 Il faut 2, 3 ou 4 ensembles. ¦ Нужно 2, 3 или 4 множества. ¦ Потрібно 2, 3 або 4 множини.
 ⭕ Des ensembles de l’app ¦ ⭕ Множества из приложения ¦ ⭕ Множини із застосунку
 Choisis 2 à 4 ensembles : chaque zone reçoit le nombre de personnes qui sont dans ces ensembles-là, et pas dans les autres. ¦ Выбери от 2 до 4 множеств: каждая зона получает число людей, которые входят именно в эти множества и не входят в другие. ¦ Вибери від 2 до 4 множин: кожна зона отримує кількість людей, які входять саме в ці множини й не входять в інші.

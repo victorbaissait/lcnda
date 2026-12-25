@@ -245,10 +245,10 @@ Dans l’Atelier ¦ Στο Εργαστήριο ¦ В Работилницата
 ＋ Nouveau tableau ici ¦ ＋ Νέος πίνακας εδώ ¦ ＋ Нова дъска тук
 Un tableau libre pour cette recherche : notes, flèches, photos, fiches… Tu peux en faire plusieurs (une « partie » chacun). ¦ Ένας ελεύθερος πίνακας για αυτή την έρευνα: σημειώσεις, βέλη, φωτογραφίες, καρτέλες… Μπορείς να φτιάξεις πολλούς (από ένα «μέρος» ο καθένας). ¦ Свободна дъска за това проучване: бележки, стрелки, снимки, картони… Можеш да направиш няколко (всяка със своя „част“).
 enquêtes ¦ έρευνες ¦ разследвания
-TABLEAU ¦ ΠΙΝΑΚΑΣ ¦ ДЪСКА
+TABLEAU ¦ ΤΑΜΠΛΟ ¦ ДЪСКА
 TABLEAUX ¦ ΠΙΝΑΚΕΣ ¦ ДЪСКИ
 Ranger le tableau ¦ Τακτοποίηση του πίνακα ¦ Подреди дъската
-Ranger ¦ Τακτοποίηση ¦ Подреди
+Ranger ¦ Αρχειοθέτησε ¦ Подреди
 Laquelle ¦ Ποια ¦ Кое
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (προαιρετικό: για να έχεις πολλούς πίνακες, «Ίχνος 1», «Οι μάρτυρες»…) ¦ (по избор: за да имаш няколко дъски, „Следа 1“, „Свидетелите“…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (προαιρετικό: ίχνος 1, οι μάρτυρες, ο πατρικός κλάδος…) ¦ (по избор: следа 1, свидетелите, бащиният клон…)
@@ -437,7 +437,7 @@ Répartir ¦ Κατανομή ¦ Разпредели
 Dégrouper ¦ Κατάργηση ομάδας ¦ Разгрупирай
 Faire de ce dessin une forme à toi (réutilisable) ¦ Κάνε αυτό το σχέδιο δικό σου σχήμα (για ξαναχρήση) ¦ Направи тази рисунка своя фигура (за повторна употреба)
 ✏️ En faire une forme ¦ ✏️ Κάν’ το σχήμα ¦ ✏️ Направи го фигура
-Devant ¦ Μπροστά ¦ Напред
+Devant ¦ Μπροστά ¦ Отпред
 Derrière ¦ Πίσω ¦ Назад
 Image du web ¦ Εικόνα από το web ¦ Изображение от мрежата
 Lien web ¦ Σύνδεσμος web ¦ Уеб връзка
@@ -631,7 +631,7 @@ Maison et objets ¦ Σπίτι και αντικείμενα ¦ Дом и пре
 Vêtements et parures ¦ Ρούχα και στολίδια ¦ Облекло и накити
 Métiers et outils ¦ Επαγγέλματα και εργαλεία ¦ Занаяти и инструменти
 Transports et voyages ¦ Μεταφορές και ταξίδια ¦ Транспорт и пътувания
-Nature ¦ Φύση ¦ Природа
+Nature ¦ Είδος ¦ Вид
 Météo et ciel ¦ Καιρός και ουρανός ¦ Време и небе
 Cuisine et repas ¦ Κουζίνα και γεύματα ¦ Кухня и хранене
 Musique, jeux et sport ¦ Μουσική, παιχνίδια και αθλητισμός ¦ Музика, игри и спорт
@@ -703,7 +703,7 @@ pointe|□ carré vide ¦ □ κενό τετράγωνο ¦ □ празен к
 pointe|◆ losange ¦ ◆ ρόμβος ¦ ◆ ромб
 pointe|◇ losange vide ¦ ◇ κενός ρόμβος ¦ ◇ празен ромб
 pointe|| barre ¦ | μπάρα ¦ | черта
-pointe|⋔ patte d’oie ¦ ⋔ πόδι χήνας ¦ ⋔ гъша лапа
+pointe|⋔ patte d’oie ¦ ⋔ πόδι κόρακα ¦ ⋔ вран крак
 pointe|» plumes ¦ » φτερά ¦ » пера
 pointe|▷ triangle vide ¦ ▷ κενό τρίγωνο ¦ ▷ празен триъгълник
 pointe|⟶ flèche longue ¦ ⟶ μακρύ βέλος ¦ ⟶ дълга стрелка
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Αναζήτηση σχήμα
 ⬠ À partir d’une forme ¦ ⬠ Από ένα σχήμα ¦ ⬠ От фигура
 ✒️ Tracée à la plume ¦ ✒️ Σχεδιασμένη με την πένα ¦ ✒️ Начертан с перото
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Σχεδίασε την αιχμή στραμμένη προς τα δεξιά (→): κλικ για γωνία, κλικ και σύρσιμο για καμπύλη, κλικ στο πρώτο σημείο για κλείσιμο. ¦ Начертай върха, обърнат надясно (→): щракване за ъгъл, щракване и плъзгане за заобляне, щракване върху първата точка за затваряне.
-Accrochée ¦ Στερέωση ¦ Закачен
+Accrochée ¦ Κρεμασμένη ¦ Окачена
 par la pointe (au bout du trait) ¦ από την αιχμή (στην άκρη της γραμμής) ¦ за острието (в края на линията)
 presque au bout ¦ σχεδόν στην άκρη ¦ почти в края
 par le milieu ¦ από τη μέση ¦ за средата
@@ -790,7 +790,7 @@ Imposer une couleur ¦ Επιβολή χρώματος ¦ Наложи цвят
 plein ¦ συμπαγής ¦ плътна
 tirets ¦ παύλες ¦ тирета
 longs tirets ¦ μακριές παύλες ¦ дълги тирета
-points ¦ κουκκίδες ¦ точки
+points ¦ πόντοι ¦ точки
 tiret-point ¦ παύλα-τελεία ¦ тире-точка
 ＋ Nouveau pinceau ¦ ＋ Νέο πινέλο ¦ ＋ Нова четка
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Η θέση κάθε μέρους, και μετά η σειρά όλων όσων βλέπεις σε έναν πίνακα· ξετσέκαρε για απόκρυψη. Σύρε τις γραμμές, ή ↑ ↓. ¦ Мястото на всяка част, после редът на всичко, което се вижда в дъската; махни отметката, за да скриеш. Плъзгай редовете или ↑ ↓.
@@ -1774,7 +1774,7 @@ forme|Forêt ¦ Δάσος ¦ Гора
 forme|Bosquet ¦ Άλσος ¦ Горичка
 forme|Ruche ¦ Κυψέλη ¦ Кошер
 forme|Incendie de forêt ¦ Δασική πυρκαγιά ¦ Горски пожар
-forme|Semis ¦ Σπορά ¦ Сеитба
+forme|Semis ¦ Φυτάριο ¦ Фиданче
 forme|Feuille ronde ¦ Στρογγυλό φύλλο ¦ Кръгъл лист
 forme|Ananas ¦ Ανανάς ¦ Ананас
 forme|Houblon ¦ Λυκίσκος ¦ Хмел
@@ -2481,7 +2481,7 @@ forme|Demi-soupir ¦ Παύση ογδόου ¦ Осминка пауза
 forme|Recueil de chansons ¦ Τραγουδολόγιο ¦ Песнопойка
 forme|Écouteurs ¦ Ακουστικά ψείρες ¦ Слушалки тапи
 forme|Danse de salon ¦ Χορός σάλας ¦ Бален танц
-forme|Billet ¦ Χαρτονόμισμα ¦ Банкнота
+forme|Billet ¦ Εισιτήριο ¦ Билет
 forme|Jeu de cartes ¦ Τράπουλα ¦ Тесте карти
 forme|Carte de cœur ¦ Φύλλο κούπα ¦ Карта купа
 forme|Carte de pique ¦ Φύλλο μπαστούνι ¦ Карта пика
@@ -2585,7 +2585,7 @@ forme|Documents ¦ Έγγραφα ¦ Документи
 forme|Note écrite ¦ Γραπτή σημείωση ¦ Написана бележка
 forme|Livres ¦ Βιβλία ¦ Книги
 forme|Carnet ¦ Σημειωματάριο ¦ Тефтер
-forme|Journal ¦ Ημερολόγιο (γραπτό) ¦ Дневник
+forme|Journal ¦ Εφημερίδα ¦ Вестник
 forme|Gazette ¦ Εφημερίδα ¦ Вестник
 forme|Lettre {x} ¦ Γράμμα {x} ¦ Буква {x}
 forme|Timbre ¦ Γραμματόσημο ¦ Пощенска марка
@@ -2777,7 +2777,7 @@ forme|Fantôme ¦ Φάντασμα ¦ Призрак
 forme|Robot ¦ Ρομπότ ¦ Робот
 forme|Hexagones ¦ Εξάγωνα ¦ Шестоъгълници
 forme|Cible ¦ Στόχος ¦ Мишена
-forme|Mille ¦ Χίλια ¦ Хиляда
+forme|Mille ¦ Κέντρο στόχου ¦ Център на мишената
 forme|Engrenage ¦ Γρανάζι ¦ Зъбно колело
 forme|Aimant ¦ Μαγνήτης ¦ Магнит
 forme|Ondes ¦ Κύματα ¦ Вълни

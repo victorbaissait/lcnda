@@ -1,0 +1,688 @@
+fr ¦ vi ¦ id
+# vector
+Carte pliée en 3 volets ¦ Thiệp gấp 3 phần ¦ Kartu dilipat menjadi 3 bagian
+Carte pliée en 4 volets (accordéon) ¦ Thiệp gấp 4 phần (xếp kiểu accordion) ¦ Kartu dilipat menjadi 4 bagian (akordeon)
+Émaux en couleur ¦ Màu huy hiệu ¦ Warna heraldik
+Texte sur la courbe ¦ Chữ trên đường cong ¦ Teks pada kurva
+Arc (en haut) ¦ Cung (phía trên) ¦ Busur (di atas)
+Arc (en bas) ¦ Cung (phía dưới) ¦ Busur (di bawah)
+Modèle : devise autour d’un sceau ¦ Mẫu: khẩu hiệu quanh con dấu ¦ Templat: semboyan mengelilingi segel
+Modèle : nom sur un ruban ¦ Mẫu: tên trên dải băng ¦ Templat: nama pada pita
+Texte sur une courbe ¦ Chữ trên một đường cong ¦ Teks pada kurva
+Sorte de remplissage ¦ Kiểu tô ¦ Jenis isian
+Dégradé linéaire ¦ Chuyển màu tuyến tính ¦ Gradien linear
+Motif (hachures, points…) ¦ Hoa văn (gạch chéo, chấm…) ¦ Pola (arsiran, titik…)
+Sur la courbe ¦ Trên đường cong ¦ Pada kurva
+Calque renommé ¦ Đã đổi tên lớp ¦ Lapisan diganti nama
+Forme du masque ¦ Hình dạng mặt nạ ¦ Bentuk masker
+Calque monté ¦ Đã đưa lớp lên trên ¦ Lapisan dinaikkan
+Blasonnement copié. ¦ Đã sao chép mô tả huy hiệu. ¦ Blason disalin.
+Couleur libre (hors des émaux du blason) ¦ Màu tự do (ngoài màu của huy hiệu) ¦ Warna bebas (di luar enamel blason)
+Forme introuvable. ¦ Không tìm thấy hình. ¦ Bentuk tidak ditemukan.
+Meuble ajouté ¦ Đã thêm hình ¦ Lambang ditambahkan
+Point supprimé ¦ Đã xóa điểm ¦ Titik dihapus
+Ancien masque ¦ Mặt nạ cũ ¦ Masker lama
+Contour → forme ¦ Đường viền → hình ¦ Kontur → bentuk
+Tourner chaque copie ¦ Xoay mỗi bản sao ¦ Putar setiap salinan
+Mélange de formes ¦ Trộn hình ¦ Campuran bentuk
+Taille de travail ¦ Kích thước làm việc ¦ Ukuran kerja
+Rapide (600 px) ¦ Nhanh (600 px) ¦ Cepat (600 px)
+Normale (1000 px) ¦ Bình thường (1000 px) ¦ Normal (1000 px)
+À la taille exacte de la feuille ¦ Đúng kích thước tờ giấy ¦ Sesuai ukuran pas lembar
+Ajuster à la feuille choisie ¦ Vừa với tờ đã chọn ¦ Sesuaikan dengan lembar yang dipilih
+Dessin importé ¦ Bản vẽ đã nhập ¦ Gambar diimpor
+Dessin ouvert ¦ Bản vẽ đã mở ¦ Gambar dibuka
+Nouvelles armoiries ¦ Huy hiệu mới ¦ Lambang baru
+Nom (si nouvelles) ¦ Tên (nếu mới) ¦ Nama (jika baru)
+Blasonnement (si nouvelles) ¦ Mô tả huy hiệu (nếu mới) ¦ Blason (jika baru)
+Objet remplacé ¦ Đã thay thế đối tượng ¦ Objek diganti
+Le tracé choisi ({nom}) ¦ Đường đã chọn ({nom}) ¦ Jalur yang dipilih ({nom})
+{x} pages · ¦ {x} trang · ¦ {x} halaman ·
+# vie famille b
+Espérance de vie à la naissance, France ¦ Tuổi thọ trung bình khi sinh, Pháp ¦ Harapan hidup saat lahir, Prancis
+# vie famille
+Le journal de grossesse ¦ Nhật ký thai kỳ ¦ Jurnal kehamilan
+# voters
+Remarques ¦ Ghi chú ¦ Catatan
+Tampon, case ¦ Con dấu, ô ¦ Cap, kotak
+3 mars 1919 ¦ 3 tháng 3 năm 1919 ¦ 3 Maret 1919
+1er tour ¦ Vòng 1 ¦ Putaran 1
+2e tour ¦ Vòng 2 ¦ Putaran 2
+11 mai 1924 ¦ 11 tháng 5 năm 1924 ¦ 11 Mei 1924
+Tampon, case n° ¦ Con dấu, ô số ¦ Cap, kotak nomor
+Commune(s) ¦ Xã ¦ Kota
+# widgets
+Graphique pas encore enregistré dans la base ¦ Biểu đồ chưa được lưu vào cơ sở dữ liệu ¦ Grafik belum disimpan di basis data
+Barres (horizontales) ¦ Cột (ngang) ¦ Batang (horizontal)
+Morts avant 1900 ¦ Đã mất trước 1900 ¦ Meninggal sebelum 1900
+dans Graphiques ¦ trong Biểu đồ ¦ di Grafik
+Copie modifiable ¦ Bản sao có thể sửa ¦ Salinan yang bisa diedit
+Couleur de chaque valeur ¦ Màu của mỗi giá trị ¦ Warna setiap nilai
+croissant (A → Z, 1 → 9) ¦ tăng dần (A → Z, 1 → 9) ¦ naik (A → Z, 1 → 9)
+Partie principale ¦ Phần chính ¦ Bagian utama
+Monographie — ¦ Chuyên khảo — ¦ Monografi —
+Valeur;Nombre;Part (%) ¦ Giá trị;Số lượng;Tỉ lệ (%) ¦ Nilai;Jumlah;Bagian (%)
+(par tranche de {x}) ¦ (theo khoảng {x}) ¦ (per rentang {x})
+{nom}, ligne {x} ¦ {nom}, dòng {x} ¦ {nom}, baris {x}
+Série {x}{y} ¦ Chuỗi {x}{y} ¦ Seri {x}{y}
+{x} Partie principale ¦ {x} Phần chính ¦ {x} Bagian utama
+# wikidata
+déjà sur ta fiche ({x}) : rien n’est changé ¦ đã có trong hồ sơ của bạn ({x}): không thay đổi gì cả ¦ sudah ada di profilmu ({x}): tidak ada yang diubah
+déjà sur ta fiche ({x}) ¦ đã có trong hồ sơ của bạn ({x}) ¦ sudah ada di profilmu ({x})
+# heritage
+Partis ensemble ¦ Cùng ra đi ¦ Pergi bersama
+24 mai 1885 ¦ 24 tháng 5 năm 1885 ¦ 24 Mei 1885
+Orphelinat ¦ Trại mồ côi ¦ Panti asuhan
+Mois de nourrice / pension ¦ Số tháng vú nuôi / ăn ở ¦ Bulan dengan ibu susu / biaya penitipan
+Nourrice / famille ¦ Vú nuôi / gia đình ¦ Ibu susu / keluarga
+N° matricule / registre ¦ Số hiệu quân bạ / sổ ¦ No. registrasi / register
+Registre, collier, carnet, lettres, photos ¦ Sổ, vòng cổ, sổ tay, thư, ảnh ¦ Register, kalung, buku catatan, surat, foto
+Chef de nom, branche cadette ¦ Người đứng đầu dòng họ, chi thứ ¦ Kepala nama, cabang muda
+Journal de marche ¦ Nhật ký hành quân ¦ Jurnal perang
+Linge ¦ Đồ vải ¦ Linen
+Vaisselle, cuisine ¦ Chén đĩa, nhà bếp ¦ Peralatan makan, dapur
+Maisons, terres ¦ Nhà cửa, đất đai ¦ Rumah, tanah
+Livres, papiers ¦ Sách, giấy tờ ¦ Buku, kertas
+Porteur ¦ Người mang ¦ Pemegang
+Prisonnier ¦ Tù binh ¦ Tawanan
+Francs ¦ Franc ¦ Franc
+Livres tournois ¦ Livres tournois ¦ Livres tournois
+Nouveaux francs ¦ Franc mới ¦ Franc baru
+Livres tournois (l, s, d) ¦ Livres tournois (l, s, d) ¦ Livres tournois (l, s, d)
+Nouveaux francs (1960-2001) ¦ Franc mới (1960-2001) ¦ Franc baru (1960-2001)
+5 lignes ¦ 5 dòng ¦ 5 baris
+12 mars 1782 ¦ 12 tháng 3 năm 1782 ¦ 12 Maret 1782
+Livret militaire ¦ Sổ quân ngũ ¦ Buku wajib militer
+Livre de comptes ¦ Sổ kế toán ¦ Buku catatan keuangan
+Sans sorte ¦ Không loại ¦ Tanpa jenis
+N° de classement ¦ Số phân loại ¦ No. klasifikasi
+Chez moi, chez tante Monique ¦ Ở nhà tôi, ở nhà dì Monique ¦ Di rumah, di rumah Bibi Monique
+Horaires de passage ¦ Giờ ghé thăm ¦ Jam kunjungan
+Archives : horaires ¦ Lưu trữ: giờ mở cửa ¦ Arsip: jam buka
+Carnet de route — ¦ Sổ hành trình — ¦ Buku perjalanan —
+Sans maison ¦ Không nhà ¦ Tanpa rumah
+Caler / placer ¦ Căn chỉnh / đặt vị trí ¦ Tetapkan / tempatkan
+Chaque inventaire ¦ Mỗi bản kiểm kê ¦ Setiap inventaris
+Placé à{x} ¦ Đặt tại {x} ¦ Ditempatkan di{x}
+Jour {x}{y} ¦ Ngày {x}{y} ¦ Hari {x}{y}
+Carnet de route — {nom} ¦ Sổ hành trình — {nom} ¦ Buku perjalanan — {nom}
+# plus famille latin
+le {x}ᵉ jour ¦ ngày {x} ¦ hari ke-{x}
+# app-actions.js
+Le document n’a que {pages} : les pages {liste} n’existent pas. ¦ Tài liệu chỉ có {pages}: các trang {liste} không tồn tại. ¦ Dokumen hanya punya {pages}: halaman {liste} tidak ada.
+Le document n’a que {pages} : la page {page} n’existe pas. ¦ Tài liệu chỉ có {pages}: trang {page} không tồn tại. ¦ Dokumen hanya punya {pages}: halaman {page} tidak ada.
+# app-autrefois-engine.js
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (indice INSEE {indice} en {annee}, 100 en {base}) ¦ 1 {monnaie} năm {year} ≈ {euros} € hôm nay (chỉ số INSEE {indice} năm {annee}, 100 năm {base}) ¦ 1 {monnaie} tahun {year} ≈ {euros} € hari ini (indeks INSEE {indice} pada {annee}, 100 pada {base})
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901) ¦ 1 {monnaie} năm {year} ≈ {euros} € hôm nay (ước chừng: không có chỉ số INSEE trước năm 1901) ¦ 1 {monnaie} tahun {year} ≈ {euros} € hari ini (perkiraan kasar: tidak ada indeks INSEE sebelum 1901)
+nouveau franc ¦ franc mới ¦ franc baru
+# app-designs.js
+Extrait de la fiche de {nom} ¦ Trích từ hồ sơ của {nom} ¦ Kutipan dari profil {nom}
+Extrait de la fiche ¦ Trích từ hồ sơ ¦ Kutipan dari profil
+Groupe {groupe} ¦ Nhóm {groupe} ¦ Grup {groupe}
+＋ Ajouter un enfant ¦ ＋ Thêm con ¦ ＋ Tambah anak
+# app-icones.js
+Choisir un {what}… ¦ Chọn {what}… ¦ Pilih {what}…
+Retirer le {what} ¦ Gỡ {what} ¦ Lepas {what}
+# app-jeu-yams.js
+Partie {n} · feuille américaine (Yahtzee) · {joueurs} ¦ Ván {n} · bảng kiểu Mỹ (Yahtzee) · {joueurs} ¦ Permainan {n} · lembar Amerika (Yahtzee) · {joueurs}
+Partie {n} · feuille française · {joueurs} ¦ Ván {n} · bảng kiểu Pháp · {joueurs} ¦ Permainan {n} · lembar Prancis · {joueurs}
+# app-maintenance.js
+{jour} {mois} de l’an {annee} de l’ère {ere} ¦ {jour} {mois}, năm {annee} của kỷ nguyên {ere} ¦ {jour} {mois} tahun {annee} era {ere}
+— Texte détecté par HTR ({modele}, à relire) — ¦ — Văn bản nhận dạng bằng HTR ({modele}, cần đọc lại) — ¦ — Teks terdeteksi oleh HTR ({modele}, perlu diperiksa) —
+— Texte détecté par OCR (à relire) — ¦ — Văn bản nhận dạng bằng OCR (cần đọc lại) — ¦ — Teks terdeteksi oleh OCR (perlu diperiksa) —
+# app-media-picker.js
+Utiliser ces {n} images ¦ Dùng {n} ảnh này ¦ Gunakan {n} gambar ini
+＋ Ajouter une image… ¦ ＋ Thêm hình ảnh… ¦ ＋ Tambah gambar…
+Utiliser ces {n} sons ¦ Dùng {n} âm thanh này ¦ Gunakan {n} suara ini
+Utiliser ces {n} vidéos ¦ Dùng {n} video này ¦ Gunakan {n} video ini
+Choisir une vidéo… ¦ Chọn video… ¦ Pilih video…
+＋ Ajouter une vidéo… ¦ ＋ Thêm video… ¦ ＋ Tambah video…
+Utiliser ces {n} documents ¦ Dùng {n} tài liệu này ¦ Gunakan {n} dokumen ini
+Utiliser ces {n} médias ¦ Dùng {n} tệp tư liệu này ¦ Gunakan {n} media ini
+Choisir un média… ¦ Chọn tệp tư liệu… ¦ Pilih media…
+# app-metiers-carte-core.js
+{c}er siècle ¦ Thế kỷ {c} ¦ Abad ke-{c}
+# app-mode-simple.js
+tu auras {n} ans ¦ bạn sẽ {n} tuổi ¦ kamu akan berusia {n} tahun
+elle aura {n} ans ¦ cô ấy sẽ {n} tuổi ¦ dia akan berusia {n} tahun
+il aura {n} ans ¦ anh ấy sẽ {n} tuổi ¦ dia akan berusia {n} tahun
+Les prochains anniversaires : {liste}. ¦ Các sinh nhật sắp tới: {liste}. ¦ Ulang tahun mendatang: {liste}.
+Les photos de ¦ Ảnh của ¦ Foto-foto dari
+cousin éloigné ¦ họ hàng xa ¦ sepupu jauh
+cousine éloignée ¦ họ hàng xa ¦ sepupu jauh perempuan
+# app-premier.js
+✓ Fiche « {nom} » créée. ¦ ✓ Đã tạo hồ sơ “{nom}”. ¦ ✓ Profil “{nom}” dibuat.
+✓ Base créée pour « {usage} » : tu peux commencer. ¦ ✓ Đã tạo cơ sở dữ liệu cho “{usage}”: bạn có thể bắt đầu. ¦ ✓ Basis data dibuat untuk “{usage}”: kamu bisa mulai.
+✓ Base créée : tu peux commencer. ¦ ✓ Đã tạo cơ sở dữ liệu: bạn có thể bắt đầu. ¦ ✓ Basis data dibuat: kamu bisa mulai.
+# app-recherche.js
+acte n°{a} à {b} ¦ giấy tờ số {a} đến {b} ¦ akta no. {a} sampai {b}
+acte n°{a} ¦ giấy tờ số {a} ¦ akta no. {a}
+à {b} ¦ đến {b} ¦ sampai {b}
+# app-reglages-recherche.js
+Rien pour « {q} » dans cette page. ¦ Không có gì cho “{q}” trên trang này. ¦ Tidak ada hasil untuk “{q}” di halaman ini.
+# app-sections.js
+Ouvre un animal pour créer une exception propre à sa fiche. ¦ Mở một con vật để tạo ngoại lệ riêng cho hồ sơ của nó. ¦ Buka hewan untuk membuat pengecualian khusus untuk profilnya.
+# app-sources-ouvertes-3-core.js
+Déclaré au {trimestre} {year}, district de {district} (vol. {vol}, page {page}) ¦ Khai báo vào {trimestre} năm {year}, quận {district} (tập {vol}, trang {page}) ¦ Didaftarkan pada {trimestre} {year}, distrik {district} (jil. {vol}, hlm. {page})
+Déclaré au {year}, district de {district} (vol. {vol}, page {page}) ¦ Khai báo năm {year}, quận {district} (tập {vol}, trang {page}) ¦ Didaftarkan pada {year}, distrik {district} (jil. {vol}, hlm. {page})
+1er trimestre (janvier-mars) ¦ Quý 1 (tháng 1–3) ¦ Kuartal 1 (Januari–Maret)
+2e trimestre (avril-juin) ¦ Quý 2 (tháng 4–6) ¦ Kuartal 2 (April–Juni)
+3e trimestre (juillet-septembre) ¦ Quý 3 (tháng 7–9) ¦ Kuartal 3 (Juli–September)
+âge ou naissance : {valeur} ¦ tuổi hoặc sinh: {valeur} ¦ usia atau kelahiran: {valeur}
+conjoint : {valeur} ¦ vợ/chồng: {valeur} ¦ pasangan: {valeur}
+nom de la mère : {valeur} ¦ tên mẹ: {valeur} ¦ nama ibu: {valeur}
+# app-sources-ouvertes-5-core.js
+Mariage au Canada : {date} ¦ Kết hôn ở Canada: {date} ¦ Pernikahan di Kanada: {date}
+Mariage au Canada : {date} à {lieu} ¦ Kết hôn ở Canada: {date} tại {lieu} ¦ Pernikahan di Kanada: {date} di {lieu}
+Mariage au Canada : {date} avec {nom} ¦ Kết hôn ở Canada: {date} với {nom} ¦ Pernikahan di Kanada: {date} dengan {nom}
+Mariage au Canada : {date} à {lieu} avec {nom} ¦ Kết hôn ở Canada: {date} tại {lieu} với {nom} ¦ Pernikahan di Kanada: {date} di {lieu} dengan {nom}
+Notice de {auteur}. ¦ Mô tả của {auteur}. ¦ Catatan oleh {auteur}.
+# app-ui.js
+(environ, ± quelques jours) ¦ (khoảng, ± vài ngày) ¦ (perkiraan, ± beberapa hari)
+(environ, ± quelques semaines) ¦ (khoảng, ± vài tuần) ¦ (perkiraan, ± beberapa minggu)
+(environ, ± 1 an) ¦ (khoảng, ± 1 năm) ¦ (perkiraan, ± 1 tahun)
+📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur ¦ 📁 <b>Kéo thả vào đây</b> một ảnh, âm thanh hay tài liệu, <b>dán vào</b> (⌘V) hoặc <b>chọn</b> trên máy tính ¦ 📁 <b>Seret ke sini</b> foto, suara, atau dokumen, <b>tempel</b> (⌘V) atau <b>pilih</b> di komputer
+# app.js
+Historique de {name} ¦ Lịch sử của {name} ¦ Riwayat {name}
+# heritage-addrmap.js
+🏛️ BAN : {adresses} d’aujourd’hui pour {nom} ¦ 🏛️ BAN: {adresses} hiện nay của {nom} ¦ 🏛️ BAN: {adresses} hari ini untuk {nom}
+🏛️ Le fichier des adresses du département {dept} est là : ¦ 🏛️ Tệp địa chỉ của tỉnh {dept} ở đây: ¦ 🏛️ Berkas alamat departemen {dept} ada di sini:
+Lire les adresses de {commune} ¦ Đọc địa chỉ của {commune} ¦ Baca alamat {commune}
+Rues de {commune} ¦ Các đường phố ở {commune} ¦ Jalan-jalan di {commune}
+✏️ Retracer la rue sur la carte ¦ ✏️ Vẽ lại đường phố trên bản đồ ¦ ✏️ Gambar ulang jalan di peta
+✏️ Tracer la rue sur la carte ¦ ✏️ Vẽ đường phố trên bản đồ ¦ ✏️ Gambar jalan di peta
+# heritage-artist-catalogue.js
+Comme « 👪 Livre d’après la famille » : le livre est fait page par page dans la mise en page (textes chaînés, sommaire, index automatiques) ; chaque notice est un <b>objet dynamique</b> lié à la fiche de l’œuvre : « ↻ Mettre à jour les objets dynamiques » reprend une provenance corrigée. ¦ Giống như “👪 Sách theo gia đình”: cuốn sách được dàn trang từng trang (khung văn bản liên kết, mục lục, chỉ mục tự động); mỗi mục là một <b>đối tượng động</b> gắn với hồ sơ tác phẩm: “↻ Cập nhật các đối tượng động” lấy lại nguồn gốc đã sửa. ¦ Seperti “👪 Buku menurut keluarga”: buku dibuat halaman demi halaman dalam tata letak (bingkai teks berantai, daftar isi, indeks otomatis); setiap catatan adalah <b>objek dinamis</b> yang terkait dengan profil karya: “↻ Perbarui objek dinamis” mengambil provenans yang sudah dikoreksi.
+# heritage-artist-page.js
+élève de {name} ¦ Học trò của {name} ¦ murid dari {name}
+# heritage-artist-panel.js
+Pour toutes les fiches « {type} » de tous les artistes ¦ Cho mọi hồ sơ “{type}” của tất cả nghệ sĩ ¦ Untuk semua profil “{type}” dari semua seniman
+# heritage-atelier-widgets.js
+tâches avant le {date} ¦ việc cần làm trước {date} ¦ tugas sebelum {date}
+tâche avant le {date} ¦ việc cần làm trước {date} ¦ tugas sebelum {date}
+Rien à te rappeler d’ici {n} jours. ¦ Không có gì cần nhắc trong {n} ngày tới. ¦ Tidak ada yang perlu diingatkan dalam {n} hari ke depan.
+Rien de prévu pour ce projet d’ici {n} jours. ¦ Không có gì dự kiến cho dự án này trong {n} ngày tới. ¦ Tidak ada yang direncanakan untuk proyek ini dalam {n} hari ke depan.
+# heritage-audio-multi.js
+Volume de {nom} ¦ Âm lượng của {nom} ¦ Volume {nom}
+Panoramique de {nom} ¦ Cân bằng trái/phải của {nom} ¦ Panorama {nom}
+# heritage-biographie.js
+Biographie de {nom} ¦ Tiểu sử của {nom} ¦ Biografi {nom}
+# heritage-blocs-press.js
+dans la fiche de {nom} ¦ trong hồ sơ của {nom} ¦ di profil {nom}
+… et {passages} : « Tout voir ». ¦ … và {passages}: “Xem tất cả”. ¦ … dan {passages}: “Lihat semua”.
+# heritage-calendars.js
+il y a {n} ans ({annee}) ¦ cách đây {n} năm ({annee}) ¦ {n} tahun lalu ({annee})
+# heritage-dates-feter.js
+💍 Anniversaire de mariage de {nom} ¦ 💍 Kỷ niệm ngày cưới của {nom} ¦ 💍 Ulang tahun pernikahan {nom}
+🎂 Anniversaire de {nom} ¦ 🎂 Sinh nhật của {nom} ¦ 🎂 Ulang tahun {nom}
+🎂 {nom} a <b>{n} ans</b> aujourd’hui ¦ 🎂 {nom} hôm nay tròn <b>{n}</b> tuổi ¦ 🎂 {nom} berusia <b>{n} tahun</b> hari ini
+🎂 {nom} aura <b>{n} ans</b> ¦ 🎂 {nom} sẽ tròn <b>{n}</b> tuổi ¦ 🎂 {nom} akan berusia <b>{n} tahun</b>
+👶 Naissance de {nom} ¦ 👶 Ngày sinh của {nom} ¦ 👶 Kelahiran {nom}
+💍 {noms} : <b>{n} ans de mariage</b> ¦ 💍 {noms}: <b>{n} năm</b> hôn nhân ¦ 💍 {noms}: <b>{n} tahun menikah</b>
+💍 Mariage de {nom} ¦ 💍 Hôn nhân của {nom} ¦ 💍 Pernikahan {nom}
+🕯 Décès de {nom} ¦ 🕯 Ngày mất của {nom} ¦ 🕯 Kematian {nom}
+Anniversaire de {noms} ({n} ans) ¦ Sinh nhật của {noms} ({n} tuổi) ¦ Ulang tahun {noms} ({n} tahun)
+Anniversaire de {noms} ¦ Sinh nhật của {noms} ¦ Ulang tahun {noms}
+{n} ans de la naissance de {noms} ¦ {n} năm kể từ khi {noms} chào đời ¦ {n} tahun sejak kelahiran {noms}
+{n} ans de mariage de {noms} ¦ {n} năm hôn nhân của {noms} ¦ {n} tahun pernikahan {noms}
+Anniversaire de mariage de {noms} ¦ Kỷ niệm ngày cưới của {noms} ¦ Ulang tahun pernikahan {noms}
+{n} ans du mariage de {noms} ¦ {n} năm kể từ đám cưới của {noms} ¦ {n} tahun sejak pernikahan {noms}
+{n} ans du décès de {noms} ¦ {n} năm kể từ ngày mất của {noms} ¦ {n} tahun sejak kematian {noms}
+# heritage-depouillements.js
+📷 Le scan en ligne fait {champ} vues ¦ 📷 Bản quét trực tuyến có {champ} ảnh ¦ 📷 Pemindaian daring memiliki {champ} gambar
+📄 Le document fait {champ} pages ¦ 📄 Tài liệu có {champ} trang ¦ 📄 Dokumen memiliki {champ} halaman
+{pages} sur {total} vues ({pct} %) ¦ {pages} trên {total} ảnh ({pct} %) ¦ {pages} dari {total} gambar ({pct} %)
+Ouvrir la fiche de {nom} ¦ Mở hồ sơ của {nom} ¦ Buka profil {nom}
+# heritage-diagram-cartes2.js
+Descendance de {nom} ¦ Con cháu của {nom} ¦ Keturunan {nom}
+# heritage-diagram-famille.js
+Implexe de {name} ¦ Trùng lặp tổ tiên của {name} ¦ Implex {name}
+# heritage-diagram-genea.js
+Ascendance de {nom} — {critere} ¦ Tổ tiên của {nom} — {critere} ¦ Leluhur {nom} — {critere}
+# heritage-genealogies.js
+Tu es dans « {nom} », encore vide. Pour revenir à une autre : ¦ Bạn đang ở “{nom}”, vẫn còn trống. Để quay về một cái khác: ¦ Kamu berada di “{nom}”, masih kosong. Untuk kembali ke yang lain:
+# heritage-hypotheses.js
+✓ Retenir « {nom} » ¦ ✓ Giữ “{nom}” ¦ ✓ Simpan “{nom}”
+# heritage-imports-plus.js
+Fichier <b>Nimègue</b> sans ligne de titres ({type}, plusieurs sortes d’actes) ¦ Tệp <b>Nimègue</b> không có dòng tiêu đề ({type}, nhiều loại giấy tờ) ¦ Berkas <b>Nijmegen</b> tanpa baris judul ({type}, beberapa jenis akta)
+Fichier <b>Nimègue</b> sans ligne de titres ({type}) ¦ Tệp <b>Nimègue</b> không có dòng tiêu đề ({type}) ¦ Berkas <b>Nijmegen</b> tanpa baris judul ({type})
+Colonnes reconnues ({n}) — à corriger si besoin ¦ Các cột đã nhận ({n}) — sửa nếu cần ¦ Kolom yang dikenali ({n}) — perbaiki jika perlu
+{n} ont peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} người có thể đã có hồ sơ: “cùng một người?” ¦ {n} mungkin sudah punya profil: “apakah orang yang sama?”
+{n} a peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} người có thể đã có hồ sơ: “cùng một người?” ¦ {n} mungkin sudah punya profil: “apakah orang yang sama?”
+⚠️ {remarques} sur les liens ¦ ⚠️ {remarques} về liên kết ¦ ⚠️ {remarques} tentang tautan
+aujourd’hui à {km} km de là ¦ hiện nay cách đó {km} km ¦ saat ini {km} km dari sana
+{n} à créer ¦ {n} cần tạo ¦ {n} akan dibuat
+{n} avec d’autres coordonnées ¦ {n} với tọa độ khác ¦ {n} dengan koordinat lain
+{n} à choisir ¦ {n} cần chọn ¦ {n} untuk dipilih
+{n} déjà justes ¦ {n} đã đúng ¦ {n} sudah benar
+{n} déjà juste ¦ {n} đã đúng ¦ {n} sudah benar
+({lieux} dans le fichier {format}) ¦ ({lieux} trong tệp {format}) ¦ ({lieux} dalam berkas {format})
+# heritage-keynote.js
+Envoi de {nom}… ¦ Đang gửi {nom}… ¦ Mengunggah {nom}…
+# heritage-lecture-autrefois.js
+se lit {son} ¦ đọc là {son} ¦ dibaca {son}
+# heritage-meteo.js
+variable ¦ thay đổi ¦ berubah-ubah
+très froid ¦ rất lạnh ¦ sangat dingin
+froid ¦ lạnh ¦ dingin
+frais ¦ chi phí ¦ biaya
+doux ¦ dịu ¦ lembut
+chaud ¦ ấm ¦ hangat
+très chaud ¦ rất nóng ¦ sangat panas
+Sans doute {temps} ¦ Chắc là {temps} ¦ Kemungkinan {temps}
+Entre {a} et {b}, peut-être de la pluie. ¦ Từ {a} đến {b}, có thể có mưa. ¦ Antara {a} dan {b}, mungkin ada sedikit hujan.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, aucun de soleil. ¦ 📊 Trong {total} ngày lớn: {gris} ngày u ám hoặc mưa, không ngày nào nắng. ¦ 📊 Dari {total} hari besarnya: {gris} mendung atau hujan, tidak ada yang cerah.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, un de soleil. ¦ 📊 Trong {total} ngày lớn: {gris} ngày u ám hoặc mưa, một ngày nắng. ¦ 📊 Dari {total} hari besarnya: {gris} mendung atau hujan, satu cerah.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, {soleil} de soleil. ¦ 📊 Trong {total} ngày lớn: {gris} ngày u ám hoặc mưa, {soleil} ngày nắng. ¦ 📊 Dari {total} hari besarnya: {gris} mendung atau hujan, {soleil} cerah.
+⤒ Importer le socle ¦ ⤒ Nhập gói nền ¦ ⤒ Impor paket dasar
+⤒ Importer le pack ¦ ⤒ Nhập gói ¦ ⤒ Impor paket
+il faisait sans doute {temps} ¦ chắc là trời {temps} ¦ cuaca kemungkinan {temps}
+Il y a <b>{ans}</b>, le jour de la naissance de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> trước, ngày {nom} chào đời, trời {temps} tại <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> lalu, pada hari kelahiran {nom}, {temps} di <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du baptême de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> trước, ngày {nom} được rửa tội, trời {temps} tại <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> lalu, pada hari baptis {nom}, {temps} di <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du mariage de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> trước, ngày cưới của {nom}, trời {temps} tại <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> lalu, pada hari pernikahan {nom}, {temps} di <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du décès de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> trước, ngày mất của {nom}, trời {temps} tại <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> lalu, pada hari kematian {nom}, {temps} di <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’inhumation de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> trước, ngày chôn cất của {nom}, trời {temps} tại <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> lalu, pada hari pemakaman {nom}, {temps} di <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du recensement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> trước, ngày điều tra dân số của {nom}, trời {temps} tại <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> lalu, pada hari sensus {nom}, {temps} di <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du départ de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> trước, ngày {nom} ra đi, trời {temps} tại <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> lalu, pada hari keberangkatan {nom}, {temps} di <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’événement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> trước, ngày diễn ra sự kiện của {nom}, trời {temps} tại <b>{lieu}</b>{mesures}. ¦ <b>{ans}</b> lalu, pada hari peristiwa {nom}, {temps} di <b>{lieu}</b>{mesures}.
+# heritage-metiers-anciens.js
+↗ Fiche « {nom} » ¦ ↗ Hồ sơ “{nom}” ¦ ↗ Profil “{nom}”
+# heritage-monde.js
+Frise de la vie de {nom} ({debut}–{fin}) et des événements ¦ Dòng thời gian đời {nom} ({debut}–{fin}) và các sự kiện ¦ Garis waktu hidup {nom} ({debut}–{fin}) dan peristiwa
+De {debut} à {fin} : {evenements} pendant la vie de {nom}, dont {locaux} de l’histoire locale. ¦ Từ {debut} đến {fin}: {evenements} trong đời {nom}, trong đó có {locaux} của lịch sử địa phương. ¦ Dari {debut} sampai {fin}: {evenements} selama hidup {nom}, termasuk {locaux} dari sejarah lokal.
+De {debut} à {fin} : {evenements} pendant la vie de {nom}. ¦ Từ {debut} đến {fin}: {evenements} trong đời {nom}. ¦ Dari {debut} sampai {fin}: {evenements} selama hidup {nom}.
+# heritage-more.js
+✉️ courrier {statut} ¦ ✉️ thư {statut} ¦ ✉️ surat {statut}
+Copie de {nom} ¦ Bản sao của {nom} ¦ Salinan {nom}
+La personne du champ « {champ} » ¦ Người trong trường “{champ}” ¦ Orang di kolom “{champ}”
+Modifier « {nom} » ¦ Sửa “{nom}” ¦ Ubah “{nom}”
+# heritage-oeuvres-wizard.js
+(une {partie}) ¦ (một {partie}) ¦ (satu {partie})
+# heritage-ou-chercher.js
+Voir les {n} autres ↗ ¦ Xem {n} cái khác ↗ ¦ Lihat {n} lainnya ↗
+# heritage-photomaps.js
+📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur ¦ 📁 <b>Kéo thả vào đây</b> ảnh và video, <b>dán</b> (⌘V) hoặc <b>chọn</b> trên máy tính ¦ 📁 <b>Seret ke sini</b> foto dan video, <b>tempel</b> (⌘V) atau <b>pilih</b> di komputer
+# heritage-press-ads.js
+<b>{n}</b> mots ¦ <b>{n}</b> từ ¦ <b>{n}</b> kata
+<b>{n}</b> caractères (sans espaces) ¦ <b>{n}</b> ký tự (không tính khoảng trắng) ¦ <b>{n}</b> karakter (tanpa spasi)
+<b>{n}</b> caractères ¦ <b>{n}</b> ký tự ¦ <b>{n}</b> karakter
+<b>{n}</b> lignes de {max} ¦ <b>{n}</b> dòng trên {max} ¦ <b>{n}</b> baris dari {max}
+# heritage-profils.js
+🧩 Profils de {nom} ¦ 🧩 Profile của {nom} ¦ 🧩 Profil {nom}
+# heritage-records.js
+Remettre à venir ¦ Chuyển lại thành sắp tới ¦ Kembalikan ke mendatang
+Remettre {etat} ¦ Chuyển lại thành {etat} ¦ Kembalikan ke {etat}
+# heritage-recueils.js
+📷 Choisis la photo ¦ 📷 Chọn ảnh ¦ 📷 Pilih foto
+📷 Choisis les photos (dans l’ordre des pages : le nom du fichier compte) ¦ 📷 Chọn các ảnh (theo thứ tự trang: tên tệp có ý nghĩa) ¦ 📷 Pilih foto-foto (sesuai urutan halaman: nama berkas berpengaruh)
+# heritage-sante.js
+<b>{personnes}</b> avec « {label} » : ¦ <b>{personnes}</b> có “{label}”: ¦ <b>{personnes}</b> dengan “{label}”:
+# heritage-scene-actor.js
+↗ Ouvrir « {titre} » ¦ ↗ Mở “{titre}” ¦ ↗ Buka “{titre}”
+Le profil « {profil} » n’est pas coché sur la fiche de {nom} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page. ¦ Hồ sơ “{profil}” chưa được đánh dấu trên hồ sơ của {nom}: các mục của nó (phim, vở kịch, thống kê…) không hiện trên trang. ¦ Profil “{profil}” tidak dicentang di profil {nom}: bagiannya (filmografi, peran panggung, statistik…) tidak muncul di halamannya.
+🎬 Cocher le profil « {profil} » ¦ 🎬 Đánh dấu profile “{profil}” ¦ 🎬 Centang profil “{profil}”
+Actrice ¦ Nữ diễn viên ¦ Aktris
+Acteur, actrice ¦ Diễn viên ¦ Aktor, aktris
+# heritage-scene-series.js
+Ouvrir la fiche de la {periode} ¦ Mở hồ sơ {periode} ¦ Buka profil {periode}
+{nom} dans l’{element} {numero} ¦ {nom} trong {element} {numero} ¦ {nom} dalam {element} {numero}
+{nom} dans cet {element} (Maj+clic : toute une plage) ¦ {nom} trong {element} này (Shift+nhấp: cả một đoạn) ¦ {nom} dalam {element} ini (Shift+klik: seluruh rentang)
+👤 {nom} dans cette œuvre ¦ 👤 {nom} trong tác phẩm này ¦ 👤 {nom} dalam karya ini
+👤 {nom} dans cette série ¦ 👤 {nom} trong loạt này ¦ 👤 {nom} dalam seri ini
+toute la {periode} ¦ cả {periode} ¦ seluruh {periode}
+Cachet par {element} ¦ Cát-xê mỗi {element} ¦ Honor per {element}
+Sur la fiche de {nom} : « {texte} ». ¦ Trên hồ sơ của {nom}: “{texte}”. ¦ Di profil {nom}: “{texte}”.
+＋ Ajouter une {periode} ¦ ＋ Thêm {periode} ¦ ＋ Tambah {periode}
+Pas encore de {periode} ¦ Chưa có {periode} nào ¦ Belum ada {periode}
+Ajoute une {periode}, puis ses {elements}. ¦ Thêm một {periode}, rồi các {elements} của nó. ¦ Tambah {periode}, lalu {elements}-nya.
+{periode} {numero} ajoutée ¦ Đã thêm {periode} {numero} ¦ {periode} {numero} ditambahkan
+＋ Plusieurs {elements} ¦ ＋ Nhiều {elements} ¦ ＋ Beberapa {elements}
+Combien d’{elements} ajouter ? Ils sont numérotés à la suite ; tu écris ensuite leur titre, leur date… ¦ Thêm bao nhiêu {elements}? Chúng được đánh số liên tiếp; sau đó bạn nhập tên, ngày… ¦ Berapa {elements} yang mau ditambahkan? Nomornya berurutan; lalu kamu isi judul, tanggal…
+saison ¦ mùa ¦ musim
+cycle ¦ chu kỳ ¦ siklus
+tome ¦ tập ¦ jilid
+émission ¦ chương trình ¦ acara
+saisons ¦ các mùa ¦ musim-musim
+séries ¦ loạt phim ¦ seri
+cycles ¦ các chu kỳ ¦ siklus-siklus
+épisodes ¦ tập phim ¦ episode
+volumes ¦ các tập ¦ jilid-jilid
+tomes ¦ các tập ¦ jilid-jilid
+émissions ¦ chương trình ¦ acara-acara
+Cycle ¦ Chu kỳ ¦ Siklus
+# heritage-scene.js
+Chaque ligne pointe vers la fiche du {element} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger. ¦ Mỗi dòng trỏ đến hồ sơ của {element}: một tiêu đề chưa biết tạo hồ sơ chỉ bằng một cú nhấp (“＋ Tạo”), hoặc giữ nguyên là chữ. 📝 trên một dòng: bản phát lại, khách mời, lời đề tặng, lần đầu, thời lượng… · ⠿ hoặc ↑ ↓ để sắp xếp. ¦ Setiap baris menunjuk ke profil {element}: judul yang belum dikenal membuat profilnya dengan satu klik (“＋ Buat”), atau tetap sebagai teks. 📝 pada baris: sampul, tamu, dedikasi, kali pertama, durasi… · ⠿ atau ↑ ↓ untuk mengurutkan.
+à {heure} de la captation ¦ lúc {heure} trong bản ghi ¦ pada {heure} rekaman
+conte ¦ truyện cổ tích ¦ dongeng
+# heritage-shortcuts.js
+Rien pour « {q} ». Vérifie l’orthographe, ou cherche dans ta base (premier onglet). ¦ Không có gì cho “{q}”. Hãy kiểm tra chính tả, hoặc tìm trong cơ sở dữ liệu của bạn (thẻ đầu tiên). ¦ Tidak ada hasil untuk “{q}”. Periksa ejaannya, atau cari di basis datamu (tab pertama).
+# heritage-socface.js
+📋 Recensement de {year} ¦ 📋 Điều tra dân số {year} ¦ 📋 Sensus {year}
+🧾 Recensement de {year} ¦ 🧾 Điều tra dân số {year} ¦ 🧾 Sensus {year}
+# heritage-sources-ouvertes-4.js
+👥 <b>{pop}</b> habitants en {annee} · {avant} en {debut} ¦ 👥 <b>{pop}</b> dân năm {annee} · {avant} năm {debut} ¦ 👥 <b>{pop}</b> penduduk pada {annee} · {avant} pada {debut}
+# heritage-sources-ouvertes-5.js
+✓ Compris : actif de {debut} à {fin} ¦ ✓ Đã hiểu: hoạt động từ {debut} đến {fin} ¦ ✓ Dipahami: aktif dari {debut} sampai {fin}
+✓ Compris : actif à partir de {debut} ¦ ✓ Đã hiểu: hoạt động từ {debut} ¦ ✓ Dipahami: aktif sejak {debut}
+# heritage-studio-av.js
+Son « {nom} » enlevé de la frise ¦ Âm thanh “{nom}” đã được gỡ khỏi dòng thời gian ¦ “{nom}” dihapus dari garis waktu
+« {nom} » enlevé de la frise ¦ “{nom}” đã được gỡ khỏi dòng thời gian ¦ “{nom}” dihapus dari garis waktu
+⌨️ Raccourcis de « {nom} » ¦ ⌨️ Phím tắt của “{nom}” ¦ ⌨️ Pintasan “{nom}”
+# heritage-widgets.js
+pas :  ¦ không: ¦ bukan:
+à moins de {km} km de {lieu} ¦ cách {lieu} dưới {km} km ¦ dalam {km} km dari {lieu}
+nés à partir du {debut} jusqu’au {fin} ¦ sinh từ {debut} đến {fin} ¦ lahir dari {debut} sampai {fin}
+nés à partir du {debut} ¦ sinh từ {debut} ¦ lahir sejak {debut}
+nés jusqu’au {fin} ¦ sinh đến {fin} ¦ lahir sampai {fin}
+D’après ma liste « {nom} », comptée par {colonne}. ¦ Theo danh sách “{nom}” của tôi, đếm theo {colonne}. ¦ Dari daftar saya “{nom}”, dihitung per {colonne}.
+D’après ma liste « {nom} ». ¦ Theo danh sách “{nom}” của tôi. ¦ Dari daftar saya “{nom}”.
+comptées par {colonne} ¦ đếm theo {colonne} ¦ dihitung per {colonne}
+par tranche de {n} ¦ theo khoảng {n} ¦ per {n}
+du {debut} au {fin} ¦ từ {debut} đến {fin} ¦ dari {debut} sampai {fin}
+# heritage.js
+Modifier {element} ¦ Sửa {element} ¦ Ubah {element}
+Supprimer {element} ¦ Xóa {element} ¦ Hapus {element}
+cet inventaire ¦ bản kiểm kê này ¦ inventaris ini
+📜 Inventaire du {date} ¦ 📜 Kiểm kê ngày {date} ¦ 📜 Inventaris {date}
+📜 Inventaire ¦ 📜 Kiểm kê ¦ 📜 Inventaris
+# heritage-meteo.js
+il neigeait ¦ tuyết rơi ¦ sedang turun salju
+il y avait de l’orage ¦ có giông bão ¦ ada badai
+il pleuvait ¦ trời mưa ¦ sedang hujan
+il pleuvait un peu ¦ trời mưa nhẹ ¦ hujan sedikit
+il y a eu quelques gouttes ¦ có vài giọt mưa ¦ hanya gerimis
+il y avait du brouillard ¦ có sương mù ¦ ada kabut
+il faisait très froid ¦ trời rất lạnh ¦ sangat dingin
+il faisait très chaud ¦ trời rất nóng ¦ sangat panas
+le ciel était gris ¦ bầu trời xám xịt ¦ langit mendung
+le temps était mitigé ¦ thời tiết thất thường ¦ cuaca tidak menentu
+il faisait beau ¦ trời đẹp ¦ cuacanya cerah
+il a plu dans la région ¦ trong vùng có mưa ¦ hujan turun di daerah itu
+# heritage-scene-series.js
+récurrent ¦ vai thường xuyên ¦ berulang
+figuration ¦ vai quần chúng ¦ figuran
+caméo ¦ vai khách mời ¦ cameo
+cascade ¦ đóng thế ¦ aksi laga
+présentation ¦ dẫn chương trình ¦ pembawa acara
+# ranger
+{k}, à vérifier ¦ {k}, cần kiểm tra ¦ {k}, perlu diperiksa
+{n} est dans l’app ¦ {n} có trong ứng dụng ¦ {n} sudah ada di aplikasi
+{n} est dans l’app ({s}) ¦ {n} có trong ứng dụng ({s}) ¦ {n} sudah ada di aplikasi ({s})
+{n} étaient déjà dans l’app. ¦ {n} đã có trong ứng dụng. ¦ {n} sudah ada di aplikasi.
+{n} était déjà dans l’app. ¦ {n} đã có trong ứng dụng. ¦ {n} sudah ada di aplikasi.
+{n} manque : {l} ¦ Thiếu {n}: {l} ¦ {n} hilang: {l}
+{n} manquent : {l} ¦ Thiếu {n}: {l} ¦ {n} hilang: {l}
+{n} photo n’a pas pu être envoyée : {e} ¦ Không gửi được {n} ảnh: {e} ¦ {n} foto tidak dapat dikirim: {e}
+{n} photo rangée dans Documents. ¦ Đã lưu {n} ảnh vào Tài liệu. ¦ {n} foto disimpan di Documents.
+{n} photos n’ont pas pu être envoyées : {e} ¦ Không gửi được {n} ảnh: {e} ¦ {n} foto tidak dapat dikirim: {e}
+{n} photos rangées dans Documents. ¦ Đã lưu {n} ảnh vào Tài liệu. ¦ {n} foto disimpan di Documents.
+{n} sont dans l’app ¦ {n} có trong ứng dụng ¦ {n} sudah ada di aplikasi
+{n} sont dans l’app ({s}) ¦ {n} có trong ứng dụng ({s}) ¦ {n} sudah ada di aplikasi ({s})
+{p} de {t} ¦ {p} trên {t} ¦ {p} dari {t}
+{r}, et le reste de l’app ¦ {r} và phần còn lại của ứng dụng ¦ {r}, dan sisa aplikasi
+📚 Des photos, un PDF, une page web, un tableau ¦ 📚 Ảnh, một PDF, một trang web, một bảng ¦ 📚 Foto, PDF, halaman web, tabel
+🧺 Créer un panier avec ce dossier ¦ 🧺 Tạo giỏ từ thư mục này ¦ 🧺 Buat keranjang dari folder ini
+🧺 Panier « {n} » créé. Les personnes que tu rangeras dans ce dossier iront aussi dedans. ¦ 🧺 Đã tạo giỏ “{n}”. Những người bạn xếp vào thư mục này cũng sẽ được thêm vào giỏ. ¦ 🧺 Keranjang “{n}” dibuat. Orang yang kamu simpan di folder ini juga akan masuk ke dalamnya.
+Ajouter autre chose, ou recommencer ¦ Thêm thứ khác, hoặc làm lại từ đầu ¦ Tambahkan hal lain, atau mulai lagi
+alphabet|Les lettres ¦ Các chữ cái ¦ Huruf
+alphabet|Lettre ¦ Chữ cái ¦ Huruf
+alphabet|Lettres ¦ Chữ cái ¦ Huruf
+Aucune photo dans ce que tu as donné. ¦ Thứ bạn đưa vào không có ảnh nào. ¦ Tidak ada foto dalam yang kamu berikan.
+Autant que tu veux, comme des tags. Elles se retrouvent aussi dans Listes › Étiquettes. ¦ Bao nhiêu tùy bạn, như nhãn. Chúng cũng nằm trong Danh sách › Nhãn. ¦ Sebanyak yang kamu mau, seperti tag. Mereka juga muncul di Daftar › Label.
+Avec les photos du recueil « {title} » ¦ Với các ảnh trong tuyển tập “{title}” ¦ Dengan foto dari kumpulan “{title}”
+C’est bien elle ¦ Đúng là người này. ¦ Ya, itu dia
+Ce document cite {n}. ¦ Tài liệu này đề cập {n}. ¦ Dokumen ini menyebut {n}.
+Ce document cite trop de photos ({n} au plus). ¦ Tài liệu này đề cập quá nhiều ảnh (tối đa {n}). ¦ Dokumen ini menyebut terlalu banyak foto (paling banyak {n}).
+Ce document ne cite aucune photo. ¦ Tài liệu này không đề cập ảnh nào. ¦ Dokumen ini tidak menyebut foto apa pun.
+Ce dossier a son panier. ¦ Thư mục này có giỏ riêng. ¦ Folder ini punya keranjangnya sendiri.
+Ce fichier .zip est abîmé ou coupé. ¦ Tệp .zip này bị hỏng hoặc bị cắt. ¦ File .zip ini rusak atau terpotong.
+Ce qu’en disent tes documents ¦ Tài liệu của bạn nói gì về điều này ¦ Apa yang dikatakan dokumenmu tentangnya
+Ces papiers seulement ¦ Chỉ những giấy tờ này ¦ Hanya dokumen ini
+Chaque nom du tableau retrouve sa photo. Tu vérifies pas à pas, puis le recueil est fait. ¦ Mỗi tên trong bảng tìm được ảnh của mình. Bạn kiểm tra từng bước, rồi tuyển tập được hoàn tất. ¦ Setiap nama di tabel menemukan fotonya. Kamu memeriksa selangkah demi selangkah, lalu kumpulan siap.
+citée {n} fois, {l} ¦ được nhắc {n} lần, {l} ¦ disebut {n} kali, {l}
+Combiner des photos, un PDF, une page web et un tableau ¦ Kết hợp ảnh, một PDF, một trang web và một bảng ¦ Gabungkan foto, PDF, halaman web, dan tabel
+Créer un panier avec ce dossier… ¦ Tạo giỏ từ thư mục này… ¦ Buat keranjang dari folder ini…
+D’après sa fiche : ¦ Theo hồ sơ của người này: ¦ Menurut profilnya:
+Dépose ici ce qui parle de ces photos : le PDF, la page web, le tableau ¦ Đặt vào đây những gì nói về các ảnh này: PDF, trang web, bảng ¦ Taruh di sini yang membahas foto-foto ini: PDF, halaman web, tabel
+Dépose ici tout ce que tu as, même mélangé ¦ Đặt vào đây mọi thứ bạn có, dù lẫn lộn ¦ Taruh di sini semua yang kamu punya, meski bercampur
+Donne tout ce que tu as, même mélangé : l’app trie, et te dit quoi faire avec quoi. ¦ Đưa mọi thứ bạn có, dù lẫn lộn: ứng dụng sẽ phân loại và cho bạn biết nên làm gì với từng thứ. ¦ Berikan semua yang kamu punya, meski bercampur: aplikasi memilah dan memberitahumu apa yang harus dilakukan dengan apa.
+Donne tout d’un coup, même mélangé : l’app dit ce qui va avec quoi, puis relie chaque photo à ce qu’on en dit. ¦ Đưa tất cả một lần, dù lẫn lộn: ứng dụng cho biết cái gì đi với cái gì, rồi liên kết từng ảnh với những gì được nói về nó. ¦ Berikan semuanya sekaligus, meski bercampur: aplikasi menentukan apa yang cocok dengan apa, lalu menghubungkan setiap foto dengan apa yang dikatakan tentangnya.
+Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre. ¦ Đưa tất cả cùng lúc, dù lẫn lộn: ứng dụng liên kết từng ảnh với những gì được nói về nó, và bạn kiểm tra trước khi có gì được thêm vào. ¦ Berikan semuanya sekaligus, meski bercampur: aplikasi menghubungkan setiap foto dengan apa yang dikatakan tentangnya, dan kamu memeriksa sebelum ada yang masuk.
+Donner les photos ¦ Đưa ảnh vào ¦ Berikan foto
+Donner un dossier ¦ Đưa một thư mục vào ¦ Berikan folder
+Dossier « {n} » créé, avec son panier 🧺 ¦ Đã tạo thư mục “{n}” cùng giỏ 🧺 ¦ Folder “{n}” dibuat, dengan keranjangnya 🧺
+Étiquettes : {l} ¦ Nhãn: {l} ¦ Label: {l}
+Faire le recueil ¦ Tạo tuyển tập ¦ Buat kumpulan
+=fichier de données ¦ tệp dữ liệu ¦ berkas data
+Il ne parle d’aucune de ces photos. ¦ Nó không nói về ảnh nào trong số này. ¦ Dia tidak membahas satu pun dari foto-foto ini.
+Il s’ajoute à la liste, sous « Autre chose ». Tu peux le retirer dans les réglages. ¦ Nó được thêm vào danh sách, dưới “Thứ khác”. Bạn có thể gỡ trong cài đặt. ¦ Ditambahkan ke daftar, di bawah “Hal lain”. Kamu bisa menghapusnya di pengaturan.
+Ils parlent de la même chose ? L’app peut les relier : chaque photo avec ce qu’on en dit. ¦ Chúng nói về cùng một việc chứ? Ứng dụng có thể liên kết: từng ảnh với những gì được nói về nó. ¦ Mereka membahas hal yang sama? Aplikasi bisa menghubungkannya: setiap foto dengan apa yang dikatakan tentangnya.
+Ils s’ajoutent à la liste « L’ajouter pour ». ¦ Chúng được thêm vào danh sách “Thêm cho”. ¦ Mereka ditambahkan ke daftar “Tambahkan untuk”.
+Je cherche les photos dont il parle… ¦ Đang tìm các ảnh mà nó nhắc đến… ¦ Saya mencari foto yang dia bahas…
+Je n’ai rien trouvé à lire ¦ Tôi không tìm thấy gì để đọc ¦ Saya tidak menemukan apa pun untuk dibaca
+je n’arrive pas à le lire : {err} ¦ Tôi không đọc được: {err} ¦ saya tidak bisa membacanya: {err}
+Je n’arrive pas à ouvrir : {l}. ¦ Không mở được: {l}. ¦ Saya tidak bisa membuka: {l}.
+Je ne m’en sers pas : {l}. ¦ Không dùng: {l}. ¦ Saya tidak memakainya: {l}.
+Je regarde « {nom} »… ¦ Đang xem “{nom}”… ¦ Saya melihat “{nom}”…
+Je regarde les fichiers… ¦ Đang xem các tệp… ¦ Saya melihat berkas-berkasnya…
+Joindre ces photos à la fiche ¦ Gắn các ảnh này vào hồ sơ ¦ Lampirkan foto-foto ini ke profil
+Joindre cette photo à la fiche ¦ Gắn ảnh này vào hồ sơ ¦ Lampirkan foto ini ke profil
+L’app dit ce qui va avec quoi : les photos et le tableau font un recueil, le PDF et la page web se lisent à côté des photos dont ils parlent. ¦ Ứng dụng cho biết cái gì đi với cái gì: các ảnh và bảng tạo thành một tuyển tập, PDF và trang web được đọc cạnh những ảnh mà chúng nhắc đến. ¦ Aplikasi menentukan apa yang cocok dengan apa: foto dan tabel membentuk kumpulan, PDF dan halaman web dibaca di samping foto yang mereka bahas.
+L’app propose ce qui y est écrit, avec la page et la phrase. ¦ Ứng dụng gợi ý nội dung được viết ở đó, kèm trang và câu. ¦ Aplikasi menyarankan apa yang tertulis di sana, dengan halaman dan kalimatnya.
+L’app propose ce qui y est écrit, avec la page, la phrase, et la photo dont elle parle. ¦ Ứng dụng gợi ý nội dung được viết ở đó, kèm trang, câu và ảnh mà nó nhắc đến. ¦ Aplikasi menyarankan apa yang tertulis di sana, dengan halaman, kalimat, dan foto yang dibahasnya.
+l’armée et les guerres ¦ quân đội và chiến tranh ¦ militer dan perang
+l’assistance ¦ trợ cấp xã hội ¦ bantuan sosial
+l’assistance et les hôpitaux ¦ trợ cấp xã hội và bệnh viện ¦ bantuan sosial dan rumah sakit
+l’enregistrement ¦ trước bạ ¦ kantor pendaftaran
+l’enseignement ¦ giáo dục ¦ pendidikan
+L’hôpital, l’hospice ¦ Bệnh viện, nhà tế bần ¦ Rumah sakit, panti
+La guerre : victime, prisonnier, dommages ¦ Chiến tranh: nạn nhân, tù binh, thiệt hại ¦ Perang: korban, tawanan, kerusakan
+la justice ¦ tư pháp ¦ peradilan
+La liste est vide. Ce qui est déjà rangé dans l’app y reste. ¦ Danh sách trống. Những gì đã có sẵn trong ứng dụng vẫn ở đó. ¦ Daftar kosong. Yang sudah tersimpan di aplikasi tetap di sana.
+la page web « {nom} » et ses données ¦ trang web “{nom}” và dữ liệu của nó ¦ halaman web “{nom}” dan datanya
+la police et les passeports ¦ cảnh sát và hộ chiếu ¦ kepolisian dan paspor
+La réponse d’une IA ou d’un cousin : vérifiée ligne par ligne ¦ Câu trả lời của một AI hay của một người anh em họ: được kiểm tra từng dòng ¦ Jawaban dari AI atau sepupu: diperiksa baris demi baris
+La vie de sa commune ¦ Đời sống của xã ¦ Kehidupan di kotanya
+le cadastre ¦ địa chính ¦ kadaster
+Le panier du dossier de personnes « {n} » ¦ Giỏ của thư mục người “{n}” ¦ Keranjang folder orang “{n}”
+le tableau {l} ¦ bảng {l} ¦ tabel {l}
+le travail ¦ công việc ¦ pekerjaan
+les biens nationaux ¦ tài sản quốc gia ¦ harta nasional
+Les biens nationaux, un émigré ¦ Tài sản quốc gia, một người lưu vong ¦ Harta nasional, seorang emigran
+les cultes ¦ tôn giáo ¦ agama
+Les dossiers sont au-dessus de la liste ¦ Thư mục nằm trên danh sách ¦ Folder ada di atas daftar
+Les dossiers sont en dessous de la liste ¦ Thư mục nằm dưới danh sách ¦ Folder ada di bawah daftar
+les élections ¦ bầu cử ¦ pemilihan
+les familles et les seigneuries d’avant 1790 ¦ các gia tộc và lãnh địa trước năm 1790 ¦ keluarga dan tuan tanah sebelum 1790
+les hypothèques ¦ thế chấp ¦ hipotek
+les justices de paix ¦ tòa án hòa giải ¦ pengadilan perdamaian
+Les listes d’électeurs ¦ Danh sách cử tri ¦ Daftar pemilih
+Les noms du tableau, sur les photos du recueil ¦ Các tên trong bảng, trên ảnh của tuyển tập ¦ Nama dalam tabel, pada foto kumpulan
+Les papiers d’une famille, d’une seigneurie ¦ Giấy tờ của một gia tộc, của một lãnh địa ¦ Dokumen sebuah keluarga, sebuah tuan tanah
+les papiers des communes ¦ giấy tờ của các xã ¦ dokumen kota
+Les photos dont il parle ¦ Các ảnh mà nó nhắc đến ¦ Foto yang dia bahas
+les photos du recueil « {title} » ¦ các ảnh của tuyển tập “{title}” ¦ foto dari kumpulan “{title}”
+Les photos et le tableau : un recueil ¦ Các ảnh và bảng: một tuyển tập ¦ Foto dan tabel: sebuah kumpulan
+Les ranger ensemble ¦ Xếp chúng lại cùng nhau ¦ Simpan bersama
+les tableaux {l} ¦ các bảng {l} ¦ tabel-tabel {l}
+les tribunaux de première instance ¦ các tòa án sơ thẩm ¦ pengadilan tingkat pertama
+Lire « {nom} » ¦ Đọc “{nom}” ¦ Baca “{nom}”
+Lire avec les photos ¦ Đọc cùng các ảnh ¦ Baca bersama foto
+Manquantes ¦ Thiếu ¦ Hilang
+Mes documents ¦ Tài liệu của tôi ¦ Dokumen saya
+Mettre les dossiers au-dessus de la liste ¦ Đặt thư mục lên trên danh sách ¦ Letakkan folder di atas daftar
+Mettre les dossiers en dessous de la liste ¦ Đặt thư mục xuống dưới danh sách ¦ Letakkan folder di bawah daftar
+Mettre les noms ¦ Thêm tên ¦ Masukkan nama-nama
+Montrer les dossiers qui ont cette étiquette ¦ Hiện các thư mục có nhãn này ¦ Tampilkan folder yang punya label ini
+ne cite aucune de tes photos ¦ không đề cập ảnh nào của bạn ¦ tidak menyebut satu pun foto kamu
+Nom, couleur, étiquettes, note… ¦ Tên, màu, nhãn, ghi chú… ¦ Nama, warna, label, catatan…
+Où montrer tous tes dossiers ¦ Nơi hiện tất cả thư mục của bạn ¦ Di mana menampilkan semua foldermu
+Ouvrir Documents ¦ Mở Tài liệu ¦ Buka Documents
+Ouvrir la photo {k} ¦ Mở ảnh {k} ¦ Buka foto {k}
+Ouvrir son panier ¦ Mở giỏ của thư mục ¦ Buka keranjangnya
+parle de tes photos ({l}…) ¦ nhắc đến ảnh của bạn ({l}…) ¦ membahas foto-fotomu ({l}…)
+Passer à la nouvelle fenêtre ¦ Chuyển sang cửa sổ mới ¦ Pindah ke jendela baru
+personnes|Dossier ¦ Thư mục ¦ Folder
+personnes|Dossiers ¦ Thư mục ¦ Folder
+personnes|Tous les dossiers ¦ Tất cả thư mục ¦ Semua folder
+Photo {k} : c’est bien elle. ¦ Ảnh {k}: đúng là người này. ¦ Foto {k}: ya, itu dia.
+Photo {k} : ce n’est pas elle. ¦ Ảnh {k}: không phải người này. ¦ Foto {k}: itu bukan dia.
+=photo déjà là ¦ ảnh đã có sẵn ¦ foto sudah ada
+Photos d’un document ¦ Ảnh của một tài liệu ¦ Foto untuk dokumen
+Photos, PDF, page web (.html), Word, tableau Excel ou LibreOffice, ou un .zip avec tout dedans. L’app les trie ici, sur ton ordinateur : rien ne part, et rien n’est ajouté sans toi. ¦ Ảnh, PDF, trang web (.html), Word, bảng Excel hoặc LibreOffice, hoặc một tệp .zip chứa tất cả. Ứng dụng phân loại chúng ngay tại đây, trên máy tính của bạn: không có gì được gửi đi, và không có gì được thêm mà không có bạn. ¦ Foto, PDF, halaman web (.html), Word, tabel Excel atau LibreOffice, atau .zip berisi semuanya. Aplikasi memilahnya di sini, di komputermu: tidak ada yang dikirim, dan tidak ada yang ditambahkan tanpa persetujuanmu.
+Photos, PDF, page web, tableau : l’app trie, et relie chaque photo à ce qu’on en dit. ¦ Ảnh, PDF, trang web, bảng: ứng dụng phân loại và liên kết từng ảnh với những gì được nói về nó. ¦ Foto, PDF, halaman web, tabel: aplikasi memilah dan menghubungkan setiap foto dengan apa yang dikatakan tentangnya.
+Photos, PDF, page web, tableau : tout est trié et relié. ¦ Ảnh, PDF, trang web, bảng: tất cả đã được phân loại và liên kết. ¦ Foto, PDF, halaman web, tabel: semuanya sudah dipilah dan dihubungkan.
+Pour la fiche de {name} ¦ Cho hồ sơ của {name} ¦ Untuk profil {name}
+Pourquoi absents ? La liste officielle ne contient que les inventaires que les services d’archives départementales ont fournis à FranceArchives (version du 27 août 2025), et elle n’en a aucun pour eux. Leurs archives ont quand même leur propre site. ¦ Vì sao vắng mặt? Danh sách chính thức chỉ chứa các mục lục mà Archives départementales đã cung cấp cho FranceArchives (phiên bản ngày 27 tháng 8 năm 2025), và không có mục lục nào của họ. Tuy vậy, kho lưu trữ của họ có trang web riêng. ¦ Kenapa tidak ada? Daftar resmi hanya berisi inventaris yang diserahkan arsip departemen ke FranceArchives (versi 27 Agustus 2025), dan tidak ada untuk mereka. Arsip mereka tetap punya situs sendiri.
+Prendre aussi celles dont il ne parle pas ¦ Cũng lấy những ảnh nó không nhắc đến ¦ Ambil juga yang tidak dia bahas
+Ranger ce qu’on a trouvé (photos, PDF, page web) ¦ Xếp những gì đã tìm thấy (ảnh, PDF, trang web) ¦ Simpan yang sudah ditemukan (foto, PDF, halaman web)
+Ranger sans partir de là ¦ Xếp lại mà không bắt đầu từ đây ¦ Simpan tanpa mulai dari sini
+Regarde là pour : {acte} ¦ Tìm ở đây: {acte} ¦ Cari di sana: {acte}
+Sa fiche n’a pas encore de commune française : ajoute un lieu de naissance, de mariage ou de décès. ¦ Hồ sơ này chưa có xã của Pháp: hãy thêm nơi sinh, nơi kết hôn hoặc nơi mất. ¦ Profilnya belum punya kota Prancis: tambahkan tempat kelahiran, pernikahan, atau kematian.
+Ses achats, ses ventes, ses dettes ¦ Các giao dịch mua, bán, nợ nần của người này ¦ Pembeliannya, penjualannya, utangnya
+Ses terres, sa maison ¦ Đất đai, nhà cửa của người này ¦ Tanahnya, rumahnya
+Son divorce ¦ Ly hôn ¦ Perceraiannya
+Son école ¦ Trường học ¦ Sekolahnya
+Son métier, son entreprise ¦ Nghề nghiệp, doanh nghiệp ¦ Pekerjaannya, usahanya
+Son testament ¦ Di chúc ¦ Wasiatnya
+Sujet retiré de la liste. ¦ Đã gỡ chủ đề khỏi danh sách. ¦ Topik dihapus dari daftar.
+Tes {n} n’ont ni tableau ni texte avec elles. Range-les dans Documents, ou ajoute ici ce qui en parle. ¦ Ảnh của bạn ({n}) không có bảng hay văn bản đi kèm. Hãy xếp chúng vào Tài liệu, hoặc thêm vào đây những gì nói về chúng. ¦ {n} milikmu tidak punya tabel atau teks. Simpan di Documents, atau tambahkan di sini yang membahasnya.
+Tes {n} partent avec le document : l’app garde celles dont il parle, et te demande pour les autres. ¦ Các ảnh của bạn ({n}) đi kèm tài liệu: ứng dụng giữ lại những ảnh nó nhắc đến và hỏi bạn về các ảnh còn lại. ¦ {n} milikmu ikut bersama dokumen: aplikasi menyimpan yang dibahasnya, dan menanyakanmu tentang yang lain.
+Tes sujets ¦ Chủ đề của bạn ¦ Topikmu
+Tout d’un coup ¦ Tất cả cùng lúc ¦ Sekaligus
+Tout enlever d’ici ¦ Gỡ hết khỏi đây ¦ Hapus semua dari sini
+Tout ira dans l’enquête « {title} » ¦ Tất cả sẽ vào cuộc điều tra “{title}” ¦ Semuanya akan masuk ke penelusuran “{title}”
+toutes mes photos ¦ tất cả ảnh của tôi ¦ semua foto saya
+Tu donnes tout : tes photos, le PDF, la page web, le tableau. ¦ Bạn đưa tất cả: ảnh của bạn, PDF, trang web, bảng. ¦ Kamu memberikan semuanya: fotomu, PDF, halaman web, tabel.
+Tu vérifies une info après l’autre. Elle va sur la bonne fiche, avec sa photo, sa page et sa phrase. ¦ Bạn kiểm tra từng thông tin một. Nó sẽ vào đúng hồ sơ, kèm ảnh, trang và câu của nó. ¦ Kamu memeriksa satu informasi demi satu. Ia masuk ke profil yang tepat, dengan fotonya, halamannya, dan kalimatnya.
+Un autre papier ¦ Một giấy tờ khác ¦ Dokumen lain
+Un enfant trouvé, un enfant assisté ¦ Trẻ bị bỏ rơi, trẻ được nhà nước nuôi dưỡng ¦ Anak temuan, anak asuhan
+un livre en images : « {nom} » ¦ một cuốn sách bằng hình ảnh: “{nom}” ¦ buku bergambar: “{nom}”
+Un panier du même nom, avec les personnes du dossier : pour garder de côté ce qu’il te reste à chercher. ¦ Một giỏ cùng tên, với những người trong thư mục: để giữ riêng những gì bạn còn phải tìm. ¦ Keranjang dengan nama sama, berisi orang-orang dalam folder: untuk menyimpan terpisah apa yang masih perlu kamu cari.
+Un passeport, une naturalisation ¦ Một hộ chiếu, một việc nhập quốc tịch ¦ Paspor, naturalisasi
+Un PDF, une page web ou un tableau parle de ces photos ? L’app peut tout relier. ¦ Một PDF, một trang web hoặc một bảng có nói về các ảnh này không? Ứng dụng có thể liên kết tất cả. ¦ Apakah PDF, halaman web, atau tabel membahas foto-foto ini? Aplikasi bisa menghubungkan semuanya.
+Un prêtre, une religieuse, une confrérie ¦ Một linh mục, một nữ tu, một hội đoàn tôn giáo ¦ Pastor, biarawati, persaudaraan
+Un procès, une condamnation, la prison ¦ Một phiên tòa, một bản án, nhà tù ¦ Pengadilan, vonis, penjara
+Un sujet à toi ¦ Một chủ đề của riêng bạn ¦ Topik milikmu
+Un sujet à toi… ¦ Một chủ đề của riêng bạn… ¦ Topik milikmu…
+Une médaille, un moulin, un naufrage… ¦ Một huy chương, một cối xay, một vụ đắm tàu… ¦ Medali, kincir, kapal karam…
+Une tutelle, un conseil de famille ¦ Giám hộ, hội đồng gia tộc ¦ Perwalian, dewan keluarga
+Voici l’ordre à suivre ¦ Đây là thứ tự cần làm ¦ Ini urutan yang harus diikuti
+Voici quoi faire ¦ Đây là việc cần làm ¦ Ini yang harus dilakukan
+Y mettre aussi les personnes que je rangerai plus tard dans ce dossier ¦ Thêm vào đây cả những người mà tôi sẽ xếp vào thư mục này sau ¦ Masukkan juga orang-orang yang akan saya simpan di folder ini nanti
+# serveur
+Impossible de supprimer {file} ¦ Không thể xoá {file} ¦ Tidak dapat menghapus {file}
+Suppression globale INSEE interrompue : {err} ¦ Việc xoá toàn bộ dữ liệu INSEE đã bị gián đoạn: {err} ¦ Penghapusan data INSEE secara global terhenti: {err}
+Snapshot incomplet pour {nom}. ¦ Ảnh chụp chưa đầy đủ cho {nom}. ¦ Snapshot tidak lengkap untuk {nom}.
+Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« {nom} ») : elle n’est pas ouverte. ¦ Kho lưu trữ này có một tệp bị hỏng hoặc lớn hơn mức đã công bố (“{nom}”): chưa được mở. ¦ Arsip ini berisi berkas yang rusak atau lebih besar dari yang dinyatakan (“{nom}”): arsip tidak dibuka.
+Cette archive contient un chemin interdit (« {nom} ») : elle n’est pas ouverte. ¦ Kho lưu trữ này có một đường dẫn bị cấm (“{nom}”): chưa được mở. ¦ Arsip ini berisi jalur yang dilarang (“{nom}”): arsip tidak dibuka.
+Cette archive contient un fichier anormal (« {nom} ») : elle n’est pas ouverte. ¦ Kho lưu trữ này có một tệp bất thường (“{nom}”): chưa được mở. ¦ Arsip ini berisi berkas yang tidak normal (“{nom}”): arsip tidak dibuka.
+Impossible d’annuler : cette fiche a été reliée à des personnes entre-temps (parents, enfants ou conjoint). ¦ Không thể hoàn tác: hồ sơ này đã được liên kết với người khác trong thời gian qua (cha mẹ, con cái hoặc vợ/chồng). ¦ Tidak bisa dibatalkan: profil ini sudah dihubungkan dengan orang lain (orang tua, anak, atau pasangan).
+Téléchargement interrompu. Vérifie la connexion à Internet. ¦ Tải về bị gián đoạn. Hãy kiểm tra kết nối internet. ¦ Unduhan terhenti. Periksa koneksi internet kamu.
+Téléchargement interrompu ({err}). Vérifie la connexion à Internet. ¦ Tải về bị gián đoạn ({err}). Hãy kiểm tra kết nối internet. ¦ Unduhan terhenti ({err}). Periksa koneksi internet kamu.
+Ce fichier n’est pas un fichier d’adresses de la BAN (colonne « {nom} » absente). ¦ Đây không phải tệp địa chỉ BAN (thiếu cột “{nom}”). ¦ Berkas ini bukan berkas alamat BAN (kolom “{nom}” tidak ada).
+Le site ne répond pas : vérifie la connexion à internet. ¦ Trang web không phản hồi: hãy kiểm tra kết nối internet. ¦ Situs tidak merespons: periksa koneksi internet kamu.
+Le site ne répond pas ({err}) : vérifie la connexion à internet. ¦ Trang web không phản hồi ({err}): hãy kiểm tra kết nối internet. ¦ Situs tidak merespons ({err}): periksa koneksi internet kamu.
+Chiffrement impossible : {file} ¦ Mã hoá không thành công: {file} ¦ Enkripsi gagal: {file}
+Ce fichier n’est pas une base du Carnet numérique des ancêtres (tables absentes : {nom}). ¦ Đây không phải cơ sở dữ liệu của Carnet numérique des ancêtres (thiếu bảng: {nom}). ¦ Ini bukan basis data Carnet numérique des ancêtres (tabel yang hilang: {nom}).
+La base est abîmée (contrôle d’intégrité : {err}). ¦ Cơ sở dữ liệu bị hỏng (kiểm tra tính toàn vẹn: {err}). ¦ Basis data rusak (pemeriksaan integritas: {err}).
+Copie impossible : {file} ¦ Sao chép không thành công: {file} ¦ Penyalinan gagal: {file}
+Tableau trop lourd. ¦ Bảng quá lớn. ¦ Tabel terlalu besar.
+Trop de liens sur une seule parcelle ({n} au plus). ¦ Quá nhiều liên kết trên một thửa đất ({n} tối đa). ¦ Terlalu banyak tautan pada satu petak ({n} paling banyak).
+Carnet introuvable. ¦ Không tìm thấy sổ ghi chép. ¦ Buku catatan tidak ditemukan.
+Sorte de ligne impossible. ¦ Loại dòng này không khả dụng. ¦ Jenis baris ini tidak mungkin.
+Fichier trop gros (4 Mo au plus). ¦ Tệp quá lớn (tối đa 4 MB). ¦ Berkas terlalu besar (paling banyak 4 MB).
+Partie inconnue. ¦ Phần không xác định. ¦ Bagian tidak dikenal.
+Trop de formes dans une couche ({n} au plus). ¦ Quá nhiều hình trong một lớp ({n} tối đa). ¦ Terlalu banyak bentuk dalam satu lapisan ({n} paling banyak).
+Trop de couches sur une carte ({n} au plus). ¦ Quá nhiều lớp trên một bản đồ ({n} tối đa). ¦ Terlalu banyak lapisan pada satu peta ({n} paling banyak).
+Ce fichier n’a pas les colonnes attendues ({nom} manque) : rien n’a été installé. ¦ Tệp này không có các cột cần thiết (thiếu {nom}): chưa cài đặt gì cả. ¦ Berkas ini tidak memiliki kolom yang diharapkan (“{nom}” tidak ada): tidak ada yang dipasang.
+La base est trop grande pour cet export (plus de {n} fiches). ¦ Cơ sở dữ liệu quá lớn cho lần xuất này (hơn {n} hồ sơ). ¦ Basis data terlalu besar untuk ekspor ini (lebih dari {n} profil).
+Annuaire des entreprises injoignable. ¦ Không thể truy cập danh bạ doanh nghiệp. ¦ Direktori perusahaan tidak dapat dijangkau.
+Annuaire des entreprises injoignable : {err}. ¦ Không thể truy cập danh bạ doanh nghiệp: {err}. ¦ Direktori perusahaan tidak dapat dijangkau: {err}.
+Copie illisible. ¦ Bản sao không đọc được. ¦ Salinan tidak terbaca.
+Fichier Hérédis non reconnu (table « {nom} » absente). Les fichiers Hérédis antérieurs à 2019 doivent être exportés en GEDCOM. ¦ Tệp Hérédis không được nhận dạng (thiếu bảng “{nom}”). Các tệp Hérédis trước năm 2019 phải được xuất sang GEDCOM. ¦ Berkas Hérédis tidak dikenali (tabel “{nom}” tidak ada). Berkas Hérédis sebelum 2019 harus diekspor sebagai GEDCOM.
+copie illisible ({err}) : disque ou clé à vérifier ¦ bản sao không đọc được ({err}): hãy kiểm tra ổ đĩa hoặc USB ¦ salinan tidak terbaca ({err}): periksa disk atau flashdisk
+Fichier manquant dans le modèle : {file} ¦ Thiếu tệp trong mẫu: {file} ¦ Berkas hilang dari model: {file}
+Ce modèle utilise une compression ({nom}) que le plan ne sait pas encore lire. ¦ Mẫu này dùng một kiểu nén ({nom}) mà kế hoạch chưa đọc được. ¦ Model ini memakai kompresi ({nom}) yang belum bisa dibaca oleh rencana.
+Fichier manquant dans le pack : {file} ¦ Thiếu tệp trong gói: {file} ¦ Berkas hilang dari paket: {file}
+Fichier trop gros dans le pack : {file} ¦ Tệp trong gói quá lớn: {file} ¦ Berkas terlalu besar dalam paket: {file}
+Lecture impossible : {file} ¦ Không đọc được: {file} ¦ Tidak dapat dibaca: {file}
+Pas de réponse de {nom} : vérifie la connexion à Internet. ¦ Không có phản hồi từ {nom}: hãy kiểm tra kết nối internet. ¦ Tidak ada balasan dari {nom}: periksa koneksi internet kamu.
+La source a répondu « {err} » pour {nom}. ¦ Nguồn đã trả lời “{err}” cho {nom}. ¦ Sumber membalas “{err}” untuk {nom}.
+Ce fichier n’est pas une base RootsMagic : la table {nom} manque. ¦ Đây không phải cơ sở dữ liệu RootsMagic: thiếu bảng {nom}. ¦ Ini bukan basis data RootsMagic: tabel {nom} tidak ada.
+Ce fichier n’est pas une base RootsMagic lisible : la table {nom} n’a pas ses colonnes habituelles. ¦ Đây không phải cơ sở dữ liệu RootsMagic đọc được: bảng {nom} không có các cột thông thường. ¦ Ini bukan basis data RootsMagic yang bisa dibaca: tabel {nom} tidak memiliki kolom biasanya.
+Ce fichier Gramps est anormalement gros une fois ouvert (plus de {n} Mo) : il n’est pas ouvert. ¦ Tệp Gramps này quá lớn khi giải nén (trên {n} MB): chưa được mở. ¦ Berkas Gramps ini sangat besar setelah dibuka (lebih dari {n} MB): tidak dibuka.
+Ce fichier Gramps est trop gros (plus de {n} Mo). ¦ Tệp Gramps này quá lớn (trên {n} MB). ¦ Berkas Gramps ini terlalu besar (lebih dari {n} MB).
+Ce paquet Gramps contient un chemin interdit (« {nom} ») : il n’est pas ouvert. ¦ Gói Gramps này có một đường dẫn bị cấm (“{nom}”): chưa được mở. ¦ Paket Gramps ini berisi jalur yang dilarang (“{nom}”): tidak dibuka.
+Impossible d’annuler : le lieu n° {n} existe de nouveau. ¦ Không thể hoàn tác: địa điểm số {n} đã tồn tại trở lại. ¦ Tidak bisa dibatalkan: tempat no. {n} sudah ada lagi.
+Pas assez de place sur le disque pour ce pack (il faut environ {n} Go de libres). ¦ Không đủ dung lượng đĩa cho gói này (cần khoảng {n} GB trống). ¦ Ruang disk tidak cukup untuk paket ini (perlu sekitar {n} GB kosong).
+Impossible d’écrire la copie de sécurité « {file} ». ¦ Không thể ghi bản sao lưu “{file}”. ¦ Tidak dapat menulis salinan cadangan “{file}”.
+Projet vide. ¦ Dự án trống. ¦ Proyek kosong.
+L’aperçu léger n’a pas pu être fait. ¦ Không thể tạo bản xem trước nhanh. ¦ Pratinjau ringan tidak dapat dibuat.
+L’aperçu léger n’a pas pu être fait ({err}). ¦ Không thể tạo bản xem trước nhanh ({err}). ¦ Pratinjau ringan tidak dapat dibuat ({err}).
+Fichier de réponses refusé : il contient du HTML (« {nom} »). ¦ Tệp trả lời bị từ chối: có chứa HTML (“{nom}”). ¦ Berkas jawaban ditolak: berisi HTML (“{nom}”).
+Ce fichier est trop gros pour un fichier de réponses ({n} Ko au plus). ¦ Tệp này quá lớn để làm tệp trả lời ({n} KB tối đa). ¦ Berkas ini terlalu besar untuk berkas jawaban ({n} KB paling banyak).
+Fichier de réponses refusé : il contient des données inattendues (« {nom} »). ¦ Tệp trả lời bị từ chối: có chứa dữ liệu không mong đợi (“{nom}”). ¦ Berkas jawaban ditolak: berisi data yang tidak diharapkan (“{nom}”).
+Fichier de réponses incomplet : « {nom} » manque. ¦ Tệp trả lời chưa đầy đủ: thiếu “{nom}”. ¦ Berkas jawaban tidak lengkap: “{nom}” tidak ada.
+Une carte garde {n} photos et vidéos au plus. ¦ Một bản đồ giữ tối đa {n} ảnh và video. ¦ Satu peta menyimpan paling banyak {n} foto dan video.
+Relation introuvable. ¦ Không tìm thấy mối quan hệ. ¦ Relasi tidak ditemukan.
+la copie n’a pas passé le contrôle d’intégrité ({err}) ¦ bản sao không vượt qua kiểm tra tính toàn vẹn ({err}) ¦ salinan tidak lolos pemeriksaan integritas ({err})
+Cette copie est abîmée (contrôle d’intégrité : {err}) : choisis-en une autre. ¦ Bản sao này bị hỏng (kiểm tra tính toàn vẹn: {err}): hãy chọn bản khác. ¦ Salinan ini rusak (pemeriksaan integritas: {err}): pilih yang lain.
+Trop de personnes sur un seul acte ({n} au plus). ¦ Quá nhiều người trên một giấy tờ ({n} tối đa). ¦ Terlalu banyak orang dalam satu akta ({n} paling banyak).
+Trop de biens sur un seul acte ({n} au plus). ¦ Quá nhiều tài sản trên một giấy tờ ({n} tối đa). ¦ Terlalu banyak harta dalam satu akta ({n} paling banyak).
+Table inconnue. ¦ Bảng không xác định. ¦ Tabel tidak dikenal.
+Sorte de soin inconnue. ¦ Loại chăm sóc không xác định. ¦ Jenis perawatan tidak dikenal.
+Donne une note entre 1 et {n}. ¦ Hãy cho điểm từ 1 đến {n}. ¦ Beri nilai antara 1 dan {n}.
+Page inconnue. ¦ Trang không xác định. ¦ Halaman tidak dikenal.
+Plan introuvable. ¦ Không tìm thấy sơ đồ. ¦ Rencana tidak ditemukan.
+Case inconnue. ¦ Ô không xác định. ¦ Kotak tidak dikenal
+Accueil introuvable. ¦ Không tìm thấy nhà nuôi dưỡng. ¦ Panti asuhan tidak ditemukan.
+Dis quel soin. ¦ Hãy cho biết chăm sóc gì. ¦ Sebut perawatan yang diberikan.
+Petit introuvable. ¦ Không tìm thấy con non. ¦ Hewan muda tidak ditemukan.
+Sorte de ligne inconnue. ¦ Loại dòng không xác định. ¦ Jenis baris tidak dikenal.
+Professionnel introuvable. ¦ Không tìm thấy chuyên gia. ¦ Profesional tidak ditemukan.
+Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Không thể xuất: các mục bí mật chưa được gỡ bỏ. Hãy thử lại sau ít phút. ¦ Ekspor tidak mungkin: item rahasia tidak dapat dihapus. Coba lagi sebentar lagi.
+Ce dossier ne peut pas être modifié : {file} ¦ Không thể thay đổi thư mục này: {file} ¦ Folder ini tidak dapat diubah: {file}
+Rien n’a été fusionné : {err} ¦ Chưa gộp gì cả: {err} ¦ Tidak ada yang digabungkan: {err}
+Annulation impossible : {err} ¦ Không thể hoàn tác: {err} ¦ Pembatalan tidak mungkin: {err}
+Mesure introuvable. ¦ Không tìm thấy số đo. ¦ Ukuran tidak ditemukan.
+Impossible de créer le dossier {file}. ¦ Không thể tạo thư mục {file}. ¦ Tidak dapat membuat folder {file}.
+Le service a répondu par une erreur ({n}). ¦ Dịch vụ trả về lỗi ({n}). ¦ Layanan membalas dengan kesalahan ({n}).
+Le service a répondu par une erreur ({n}) : {err}. ¦ Dịch vụ trả về lỗi ({n}): {err}. ¦ Layanan membalas dengan kesalahan ({n}): {err}.
+Un classeur a de 1 à {n} feuilles. ¦ Một bảng tính có từ 1 đến {n} trang. ¦ Sebuah buku kerja memiliki 1 sampai {n} lembar.
+lecture automatique ¦ đọc tự động ¦ bacaan otomatis
+lecture|facile ¦ dễ ¦ mudah
+lecture|moyen ¦ trung bình ¦ sedang
+lecture|difficile ¦ khó ¦ sulit
+Meilleur : {n} % ¦ Tốt nhất: {n} % ¦ Terbaik: {n}%
+lecture|« le 3e 7bre » = le 3 septembre ¦ “le 3e 7bre” = ngày 3 tháng 9 ¦ “le 3e 7bre” = 3 September
+lecture|« Martin Pierre id. » = même métier, même lieu… ¦ “Martin Pierre id.” = cùng nghề, cùng nơi… ¦ “Martin Pierre id.” = pekerjaan dan tempat yang sama…
+lecture|« d° » dans la colonne du lieu = même lieu ¦ “d°” trong cột nơi = cùng nơi ¦ “d°” di kolom tempat = tempat yang sama
+lecture|« baptizatus est » = a été baptisé ¦ “baptizatus est” = đã được rửa tội ¦ “baptizatus est” = telah dibaptis
+lecture|« natus heri » = né hier ¦ “natus heri” = sinh hôm qua ¦ “natus heri” = lahir kemarin
+lecture|« filius defuncti Joannis » = fils de feu Jean ¦ “filius defuncti Joannis” = con trai của cố Jean ¦ “filius defuncti Joannis” = anak dari almarhum Yohanes
+lecture|« filius Petri » = fils de Pierre ¦ “filius Petri” = con trai của Pierre ¦ “filius Petri” = anak Petrus
+lecture|« die prima », « die decima » : le jour peut aussi être au féminin ¦ “die prima”, “die decima”: ngày cũng có thể ở giống cái ¦ “die prima”, “die decima”: hari juga bisa berbentuk feminin
+lecture|« ἀναδόχου ὄντος τοῦ … » = le parrain étant … ¦ “ἀναδόχου ὄντος τοῦ …” = cha đỡ đầu là … ¦ “ἀναδόχου ὄντος τοῦ …” = ayah baptis adalah …
+lecture|« ist getauft worden » = a été baptisé ¦ “ist getauft worden” = đã được rửa tội ¦ “ist getauft worden” = telah dibaptis
+lecture|« alt 72 Jahre » = âgé de 72 ans ¦ “alt 72 Jahre” = 72 tuổi ¦ “alt 72 Jahre” = berusia 72 tahun
+lecture|« den 3ten » = le 3 ¦ “den 3ten” = ngày 3 ¦ “den 3ten” = tanggal 3
+lecture|« en oad a 70 bloaz » = à l’âge de 70 ans ¦ “en oad a 70 bloaz” = ở tuổi 70 ¦ “en oad a 70 bloaz” = pada usia 70 tahun
+lecture|« dia vint de maig de l’any mil set-cents » = le 20 mai 1700 ¦ “dia vint de maig de l’any mil set-cents” = ngày 20 tháng 5 năm 1700 ¦ “dia vint de maig de l’any mil set-cents” = 20 Mei 1700
+lecture|« 70 godina » = 70 ans ¦ “70 godina” = 70 tuổi ¦ “70 godina” = 70 tahun
+lecture|« 72 Aar gammel » = âgé de 72 ans ¦ “72 Aar gammel” = 72 tuổi ¦ “72 Aar gammel” = berusia 72 tahun
+lecture|« 64 éves » = âgé de 64 ans ¦ “64 éves” = 64 tuổi ¦ “64 éves” = berusia 64 tahun
+lecture|« nato ieri » = né hier ¦ “nato ieri” = sinh hôm qua ¦ “nato ieri” = lahir kemarin
+lecture|« 70 metų » = 70 ans ¦ “70 metų” = 70 tuổi ¦ “70 metų” = 70 tahun
+lecture|« is gedoopt » = a été baptisé ¦ “is gedoopt” = đã được rửa tội ¦ “is gedoopt” = telah dibaptis
+lecture|« oud zestig jaren » = âgé de soixante ans ¦ “oud zestig jaren” = sáu mươi tuổi ¦ “oud zestig jaren” = berusia enam puluh tahun
+lecture|« 26 Aar » = 26 ans ¦ “26 Aar” = 26 tuổi ¦ “26 Aar” = 26 tahun
+lecture|« na chrzcie świętym » = au saint baptême ¦ “na chrzcie świętym” = trong lễ rửa tội thánh ¦ “na chrzcie świętym” = pada pembaptisan kudus
+lecture|« z jego małżonki » = de son épouse ¦ “z jego małżonki” = từ vợ ông ấy ¦ “z jego małżonki” = dari istrinya
+lecture|« aos vinte dias do mês de maio » = le 20 mai ¦ “aos vinte dias do mês de maio” = ngày 20 tháng 5 ¦ “aos vinte dias do mês de maio” = 20 Mei
+lecture|« mil oitocentos e vinte » = 1820 ¦ “mil oitocentos e vinte” = 1820 ¦ “mil oitocentos e vinte” = 1820
+lecture|« de 70 ani » = âgé de 70 ans ¦ “de 70 ani” = 70 tuổi ¦ “de 70 ani” = berusia 70 tahun
+lecture|« 60 rokov » = 60 ans ¦ “60 rokov” = 60 tuổi ¦ “60 rokov” = 60 tahun
+lecture|« 68 let » = 68 ans ¦ “68 let” = 68 tuổi ¦ “68 let” = 68 tahun
+lecture|« 74 år gammal » = âgé de 74 ans ¦ “74 år gammal” = 74 tuổi ¦ “74 år gammal” = berusia 74 tahun
+lecture|« 64 let » = 64 ans ¦ “64 let” = 64 tuổi ¦ “64 let” = 64 tahun

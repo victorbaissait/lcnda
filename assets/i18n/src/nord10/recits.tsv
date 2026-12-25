@@ -654,9 +654,9 @@ Gémeaux ¦ Binjakët ¦ Ġemelli
 Bouvier ¦ Bariu ¦ Bowte
 Taureau ¦ Demi ¦ Gendus
 Petite Ourse ¦ Arusha e Vogël ¦ Ors iż-Żgħir
-Cocher ¦ Karrocieri ¦ Awriga
+Cocher ¦ Shëno ¦ Immarka
 Grand Chien ¦ Qeni i Madh ¦ Kelb il-Kbir
-Vierge ¦ Virgjëresha ¦ Verġni
+Vierge ¦ Bosh ¦ Vojt
 boussole|N ¦ V ¦ T
 boussole|E ¦ L ¦ L
 boussole|S ¦ J ¦ N
@@ -801,7 +801,7 @@ tout l’arbre ¦ e gjithë pema ¦ is-siġra kollha
 Tempo ¦ Tempo ¦ Tempo
 lent ¦ i ngadaltë ¦ bil-mod
 normal ¦ normal ¦ normali
-vif ¦ i gjallë ¦ ħaj
+vif ¦ I ndritshëm ¦ ħaj
 Chaque naissance est une note : plus aiguë pour les générations proches, plus longue pour une longue vie, au timbre plus doux pour les femmes ; chaque mariage, un accord ; chaque décès, une note grave. ¦ Çdo lindje është një notë: më e lartë për brezat e afërt, më e gjatë për një jetë të gjatë, me tingull më të butë për gratë; çdo martesë, një akord; çdo vdekje, një notë e thellë. ¦ Kull twelid hu nota: aktar għolja għall-ġenerazzjonijiet qrib, aktar twila għal ħajja twila, b’tonalità aktar ħelwa għan-nisa; kull żwieġ, akkord; kull mewt, nota baxxa.
 Fichier son (WAV) ¦ Skedar zanor (WAV) ¦ Fajl tal-ħoss (WAV)
 {b} naissances, {m} mariages, {d} décès — {s} secondes ¦ {b} lindje, {m} martesa, {d} vdekje — {s} sekonda ¦ {b} twelidijiet, {m} żwiġijiet, {d} mwiet — {s} sekondi
@@ -935,7 +935,7 @@ Le coin pratique ¦ Këndi praktik ¦ Il-kantuniera prattika
 5 centimes ¦ 5 centime ¦ 5 ċenteżmi
 Prix : {price} ¦ Çmimi: {price} ¦ Prezz: {price}
 {n} membres de la famille en vie ¦ {n} anëtarë të familjes gjallë ¦ {n} membri tal-familja ħajjin
-Carnet ¦ Ditari ¦ Il-kalendarju tal-familja
+Carnet ¦ Lajme familjare ¦ Avviżi tal-familja
 Nouvelles des nôtres ¦ Lajme nga tanët ¦ Aħbarijiet ta’ niesna
 Anniversaires ¦ Përvjetorë ¦ Anniversarji
 {n} centimes ¦ {n} centime ¦ {n} ċenteżmi
@@ -1278,7 +1278,7 @@ unité|en ¦ në ¦ fi
 année|à ¦ deri ¦ sa
 date|Le ¦ Më ¦ Fi
 force|faible ¦ i dobët ¦ dgħajjef
-force|correct ¦ i pranueshëm ¦ tajjeb
+force|correct ¦ i pranueshëm ¦ medja
 force|solide ¦ i fortë ¦ qawwi
 aucune|personne ¦ askush ¦ ħadd
 signalement|1 m 65 ¦ 1 m 65 ¦ 1 m 65
@@ -1484,7 +1484,7 @@ Choisis le voyageur. ¦ Zgjidh udhëtarin. ¦ Agħżel il-vjaġġatur.
 {what} de {name} ({date}) ¦ {what} e {name} ({date}) ¦ {what} ta’ {name} ({date})
 ce XML contient des déclarations (DOCTYPE ou ENTITY) : il est refusé par prudence ¦ ky XML përmban deklarata (DOCTYPE ose ENTITY): refuzohet për siguri ¦ dan l-XML fih dikjarazzjonijiet (DOCTYPE jew ENTITY): miċħud għas-sigurtà
 le fichier XML est abîmé ¦ skedari XML është i dëmtuar ¦ il-fajl XML għandu ħsara
-Fermer le relevé ¦ Mbyll listën ¦ Agħlaq ir-reġistrazzjoni
+Fermer le relevé ¦ Mbyll listën ¦ Agħlaq l-estratt
 Le passeport sera effacé. ¦ Pasaporta do të fshihet. ¦ Il-passaport se jitħassar.
 Rattaché à {name}. ¦ U lidh me {name}. ¦ Marbut ma’ {name}.
 {n} correspondances possibles avec l’arbre (en tête) ¦ {n} përputhje të mundshme me pemën (në krye) ¦ {n} tqabbiliet possibbli mas-siġra (fuq nett)

@@ -3,10 +3,10 @@ fr ¦ vi ¦ id
 (deviné) ¦ (đoán) ¦ (ditebak)
 1 (enfants) ¦ 1 (con) ¦ 1 (anak)
 1 (parents) ¦ 1 (cha mẹ) ¦ 1 (orang tua)
-16 quartiers ¦ 16 huy hiệu tổ tiên ¦ 16 lambang leluhur
+16 quartiers ¦ 16 phần tư tổ tiên ¦ 16 leluhur
 20 ans ¦ 20 năm ¦ 20 tahun
-32 quartiers ¦ 32 huy hiệu tổ tiên ¦ 32 lambang leluhur
-8 quartiers (arrière-grands-parents) ¦ 8 huy hiệu (cụ) ¦ 8 lambang (buyut)
+32 quartiers ¦ 32 phần tư tổ tiên ¦ 32 leluhur
+8 quartiers (arrière-grands-parents) ¦ 8 nhánh tổ tiên (các cụ) ¦ 8 garis leluhur (buyut)
 Actes comptés ¦ Văn bản được đếm ¦ Akta yang dihitung
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Thêm tổ tiên (số Sosa, tên) và huy hiệu của họ. ¦ Tambahkan leluhur (no. Sosa, nama) dan lambang mereka.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Thêm các dạng của tên: dạng, năm, số văn bản. ¦ Tambahkan bentuk nama: bentuk, tahun, jumlah akta.
@@ -47,12 +47,12 @@ Choisis un groupe de noms ou écris un nom. ¦ Chọn nhóm tên hoặc gõ mộ
 Choisis un recensement (commune et année). ¦ Chọn một cuộc điều tra (xã và năm). ¦ Pilih sensus (wilayah dan tahun).
 Choisis une personne (« Depuis l’app ») ou écris les boucles à la main. ¦ Chọn một người (“Từ ứng dụng”) hoặc tự ghi các vòng. ¦ Pilih seseorang (“Dari aplikasi”) atau tulis lingkarannya sendiri.
 Coefficient aussi en fraction ¦ Hệ số cả dạng phân số ¦ Koefisien juga dalam pecahan
-Coefficient de consanguinité de {name} : F = {f} ¦ Hệ số cận huyết của {name}: F = {f} ¦ Koefisien kekerabatan {name}: F = {f}
+Coefficient de consanguinité de {name} : F = {f} ¦ Hệ số cận huyết của {name}: F = {f} ¦ Koefisien konsanguinitas {name}: F = {f}
 Combinaisons montrées (les plus grandes) ¦ Tổ hợp hiển thị (lớn nhất) ¦ Kombinasi ditampilkan (terbesar)
 Combinaisons pas montrées : {n} ¦ Tổ hợp không hiển thị: {n} ¦ Kombinasi tidak ditampilkan: {n}
 Commune (titre) ¦ Xã (tiêu đề) ¦ Wilayah (judul)
 Comparer avec le recensement de ¦ So sánh với điều tra năm ¦ Bandingkan dengan sensus tahun
-Consanguinité de l’ancêtre ¦ Cận huyết của tổ tiên ¦ Kekerabatan leluhur
+Consanguinité de l’ancêtre ¦ Cận huyết của tổ tiên ¦ Konsanguinitas leluhur
 Couleur de l’écu (sans image) ¦ Màu khiên (không có ảnh) ¦ Warna perisai (tanpa gambar)
 Couleur des parts ¦ Màu các phần ¦ Warna bagian
 Couleur du côté maternel ¦ Màu bên ngoại ¦ Warna pihak ibu
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Theo thế kỷ (kết hôn) ¦ Menurut abad (pernik
 Un point par couple ¦ Mỗi cặp một điểm ¦ Satu titik per pasangan
 Un point par personne ¦ Mỗi người một điểm ¦ Satu titik per orang
 🕸 Les liens de ma base ¦ 🕸 Các liên kết trong cơ sở dữ liệu ¦ 🕸 Hubungan di basis dataku
-Quartiers ¦ Huy hiệu tổ tiên ¦ Lambang leluhur
+Quartiers ¦ Khu phố ¦ Lingkungan
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Cha và mẹ không có tổ tiên chung: không biết có cận huyết (F = 0). ¦ Kedua orang tua tidak punya leluhur bersama: tidak ada inbreeding yang diketahui (F = 0).

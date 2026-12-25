@@ -11,7 +11,7 @@ fr ¦ vi ¦ id
 =modèle ¦ mẫu ¦ model
 =millésime ¦ niên vụ ¦ vintage
 =lauréat ¦ người đoạt giải ¦ pemenang
-Création ¦ Công diễn lần đầu ¦ Pertunjukan perdana
+Création ¦ Sáng tác ¦ Penciptaan
 Représentations ¦ Buổi diễn ¦ Pertunjukan
 🎟 Représentations ¦ 🎟 Buổi diễn ¦ 🎟 Pertunjukan
 Ajouter une représentation ¦ Thêm một buổi diễn ¦ Tambah pertunjukan
@@ -33,7 +33,7 @@ Où est la matrice ¦ Bản khắc ở đâu ¦ Di mana pelatnya
 chez l’imprimeur, rayée en 1950… ¦ ở nhà in, đã gạch huỷ năm 1950… ¦ di percetakan, dibatalkan tahun 1950…
 vélin d’Arches, Japon… ¦ giấy vellum Arches, giấy Nhật… ¦ vellum Arches, kertas Jepang…
 1er état ¦ trạng thái 1 ¦ keadaan ke-1
-Épreuves ¦ Bản in thử ¦ Cetak coba
+Épreuves ¦ Các nội dung thi đấu ¦ Nomor lomba
 Un état ¦ Một trạng thái ¦ Sebuah keadaan
 Signé ¦ Có chữ ký ¦ Ditandatangani
 Œuvre → présentations successives ¦ Tác phẩm → các lần trưng bày nối tiếp ¦ Karya → penampilan berturut-turut
@@ -165,13 +165,13 @@ Album de la troupe ¦ Album của đoàn diễn ¦ Album para pemain
 Numéros musicaux ¦ Tiết mục ca nhạc ¦ Nomor musik
 Chanté par ¦ Hát bởi ¦ Dinyanyikan oleh
 Spectacles d’humour ¦ Chương trình hài ¦ Pertunjukan komedi
-Première ¦ Công diễn lần đầu ¦ Perdana
+Première ¦ Đầu tiên ¦ Pertama
 Un sketch ¦ Một tiểu phẩm ¦ Sebuah sketsa
 Numéro de cirque ¦ Tiết mục xiếc ¦ Nomor sirkus
 Numéro → spectacles → dates ¦ Tiết mục → chương trình → ngày diễn ¦ Nomor → pertunjukan → tanggal
 trapèze ¦ đu bay ¦ trapeze
 équilibre ¦ thăng bằng ¦ keseimbangan
-main à main ¦ tung hứng tay đôi ¦ tangan ke tangan
+main à main ¦ nhào lộn tay đôi ¦ tangan ke tangan
 Agrès ¦ Dụng cụ ¦ Alat
 géante ¦ khổng lồ ¦ raksasa
 jeune public, dès 5 ans ¦ khán giả nhỏ tuổi, từ 5 tuổi ¦ penonton muda, mulai 5 tahun
@@ -179,17 +179,17 @@ Fabriquée par ¦ Làm bởi ¦ Dibuat oleh
 Matière ¦ Chất liệu ¦ Bahan
 Une marionnette ¦ Một con rối ¦ Sebuah boneka
 Cabarets et revues ¦ Cabaret và tạp kỹ ¦ Kabaret dan revue
-Établissement ¦ Cơ sở ¦ Tempat
+Établissement ¦ Cơ sở ¦ Lembaga
 À l’affiche ¦ Đang diễn ¦ Sedang tampil
 Costumes, plumes, décors ¦ Trang phục, lông vũ, dàn cảnh ¦ Kostum, bulu, dekorasi
 Tableaux, numéros ¦ Màn, tiết mục ¦ Adegan, nomor
 Contes et récits ¦ Truyện kể và tự sự ¦ Dongeng dan cerita
 collecté ¦ sưu tầm ¦ dikumpulkan
-création ¦ sáng tác ¦ karya asli
+création ¦ sự sáng tạo ¦ kreasi
 Recueilli auprès de ¦ Sưu tầm từ ¦ Dikumpulkan dari
 Numéro de magie ¦ Tiết mục ảo thuật ¦ Nomor sulap
 Magie et illusion ¦ Ảo thuật và ảo ảnh ¦ Sulap dan ilusi
-scène ¦ sân khấu ¦ panggung
+scène ¦ cảnh ¦ adegan
 Note (le secret reste dans la famille) ¦ Ghi chú (bí mật ở lại trong gia đình) ¦ Catatan (rahasianya tetap di keluarga)
 Un effet ¦ Một hiệu ứng ¦ Sebuah efek
 déambulation, théâtre, échasses ¦ diễu hành đường phố, kịch, cà kheo ¦ pawai jalanan, teater, egrang
@@ -218,7 +218,7 @@ nécrologie ¦ cáo phó ¦ obituari
 courrier des lecteurs ¦ thư bạn đọc ¦ surat pembaca
 Essais, thèses, mémoires ¦ Tiểu luận, luận án, luận văn ¦ Esai, disertasi, skripsi
 thèse ¦ luận án ¦ disertasi
-mémoire ¦ luận văn ¦ skripsi
+mémoire ¦ ký ức ¦ memori
 conférence publiée ¦ bài giảng đã xuất bản ¦ kuliah yang diterbitkan
 Université, école, éditeur ¦ Đại học, trường, nhà xuất bản ¦ Universitas, sekolah, penerbit
 directeur de thèse ¦ người hướng dẫn luận án ¦ pembimbing disertasi
@@ -228,11 +228,11 @@ Dépôt (SACEM…) ¦ Đăng ký (SACEM…) ¦ Pendaftaran (SACEM…)
 Scénarios ¦ Kịch bản ¦ Skenario
 Coscénaristes ¦ Đồng biên kịch ¦ Rekan penulis skenario
 Dépôt (SACD…) ¦ Đăng ký (SACD…) ¦ Pendaftaran (SACD…)
-Tourné ¦ Đã quay ¦ Difilmkan
+Tourné ¦ Đã xoay ¦ Diputar
 tourné ¦ đã quay ¦ difilmkan
 Bandes dessinées ¦ Truyện tranh ¦ Komik
 Série → albums → planches ¦ Loạt → tập → trang ¦ Seri → album → halaman
-Prépublication ¦ Đăng trước ¦ Pra-publikasi
+Prépublication ¦ Đăng nhiều kỳ ¦ Cerita bersambung
 Tirage de tête ¦ Ấn bản đặc biệt ¦ Edisi mewah
 Albums de la série ¦ Các tập trong loạt ¦ Album dalam seri
 Une planche ¦ Một trang ¦ Sebuah halaman
@@ -507,12 +507,12 @@ poiré ¦ rượu lê ¦ sari pir
 bière ¦ bia ¦ bir
 apéritif ¦ rượu khai vị ¦ aperitif
 Cépages, fruits ¦ Giống nho, trái cây ¦ Varietas anggur, buah
-Degré ¦ Độ cồn ¦ Kadar alkohol
+Degré ¦ Độ ¦ Derajat
 Millésimes ¦ Niên vụ ¦ Vintage
 Millésime ¦ Niên vụ ¦ Vintage
 Médailles ¦ Huy chương ¦ Medali
 Note de dégustation ¦ Ghi chú nếm thử ¦ Catatan cicip
-Un millésime ¦ Một niên vụ ¦ Sebuah vintage
+Un millésime ¦ Một niên vụ ¦ Sebuah tahun panen
 hespéridé ¦ cam chanh ¦ sitrus
 fougère ¦ dương xỉ ¦ fougère
 chypré ¦ chypre ¦ chypre
@@ -578,7 +578,7 @@ Avec une fonte posthume ¦ Có một bản đúc sau khi mất ¦ Dengan cetakan
 (limite légale : 8 + 4 EA = 12) ¦ (giới hạn pháp lý: 8 + 4 EA = 12) ¦ (batas hukum: 8 + 4 EA = 12)
 Toutes {n} ¦ Tất cả {n} ¦ Semua {n}
 Du vivant {n} ¦ Khi còn sống {n} ¦ Semasa hidup {n}
-Posthumes {n} ¦ Sau khi mất {n} ¦ Anumerta {n}
+Posthumes {n} ¦ Sau khi mất {n} ¦ Postum {n}
 Du vivant ¦ Khi còn sống ¦ Semasa hidup
 Ajouter une fonte ¦ Thêm một bản đúc ¦ Tambah cetakan
 Enregistre d’abord la sculpture, puis ajoute ses fontes. ¦ Hãy lưu tác phẩm điêu khắc trước, rồi thêm các bản đúc. ¦ Simpan dulu patungnya, lalu tambahkan cetakannya.
@@ -617,7 +617,7 @@ Elle annonçait ¦ Nó quảng bá cho ¦ Mengiklankan
 Dates annoncées ¦ Ngày được thông báo ¦ Tanggal yang diumumkan
 législatives 1958 · Henri BORIE ¦ bầu cử quốc hội 1958 · Henri BORIE ¦ pemilu legislatif 1958 · Henri BORIE
 existe aussi en 40 × 60 cm ¦ cũng có khổ 40 × 60 cm ¦ juga ada ukuran 40 × 60 cm
-Affichée ¦ Đã dán ¦ Dipasang
+Affichée ¦ Đang hiện ¦ Ditampilkan
 du 1er au 24 juin 1952 ¦ từ 1 đến 24 tháng 6 năm 1952 ¦ dari 1 sampai 24 Juni 1952
 « Imp. Mazeyrie » · timbre fiscal · visa n° 52-118 ¦ “Imp. Mazeyrie” · tem thuế · giấy phép số 52-118 ¦ “Imp. Mazeyrie” · meterai · izin no. 52-118
 État 1 ¦ Trạng thái 1 ¦ Keadaan 1
@@ -645,7 +645,7 @@ Radio-Limoges (ORTF) · lettre du 3 fév. 1961 ¦ Radio-Limoges (ORTF) · thư n
 Grand-Théâtre ¦ Grand-Théâtre ¦ Grand-Théâtre
 accordéon, soprano… ¦ accordion, nữ cao… ¦ akordeon, sopran…
 « La Montagne » ¦ “La Montagne” ¦ “La Montagne”
-mesure ¦ ô nhịp ¦ birama
+mesure ¦ số đo ¦ ukuran
 Interprétations ¦ Trình diễn ¦ Interpretasi
 Une interprétation ¦ Một lần trình diễn ¦ Sebuah interpretasi
 Interprétation → enregistrement → parution : la même chaîne que le morceau. ¦ Trình diễn → bản thu → phát hành: cùng chuỗi như với một bài hát. ¦ Interpretasi → rekaman → rilisan: rantai yang sama seperti untuk sebuah lagu.
@@ -687,7 +687,7 @@ metteur en scène ¦ đạo diễn ¦ sutradara
 décors, costumes, lumières, musique… ¦ dàn cảnh, trang phục, ánh sáng, âm nhạc… ¦ dekorasi, kostum, pencahayaan, musik…
 Maquette du décor ¦ Mô hình dàn cảnh ¦ Maket dekorasi
 Dates du remplaçant ¦ Ngày của người đóng thay ¦ Tanggal pemeran pengganti
-première ¦ buổi ra mắt ¦ perdana
+première ¦ đầu tiên ¦ pertama
 dernière ¦ buổi cuối ¦ terakhir
 captée ¦ đã ghi hình ¦ direkam
 annulée ¦ đã huỷ ¦ dibatalkan
@@ -732,8 +732,8 @@ Un dessin ¦ Một bản vẽ ¦ Sebuah gambar
 Atelier et compagnons ¦ Xưởng và thợ bạn ¦ Bengkel dan para tukang
 👥 Atelier et compagnons ¦ 👥 Xưởng và thợ bạn ¦ 👥 Bengkel dan para tukang
 maître, compagnon, apprenti ¦ thợ cả, thợ bạn, người học việc ¦ ahli, tukang, magang
-Arrêté ¦ Nghị định ¦ Ketetapan
-Délais ¦ Thời hạn ¦ Tenggat
+Arrêté ¦ Đã dừng ¦ Dihentikan
+Délais ¦ Thời hạn ¦ Jangka waktu
 Protégée (MH) ¦ Được bảo vệ (DTLS) ¦ Dilindungi (MB)
 Pièces de ferronnerie ¦ Đồ sắt mỹ nghệ ¦ Karya besi tempa
 rampe d’escalier ¦ lan can cầu thang ¦ pegangan tangga
@@ -904,7 +904,7 @@ tour de France · {nm} ¦ tour de France · {nm} ¦ tour de France · {nm}
 clients : {nm} ¦ khách hàng: {nm} ¦ klien: {nm}
 =importé ¦ đã nhập ¦ diimpor
 =déjà présent ¦ đã có ¦ sudah ada
-Chœurs ¦ Hợp xướng ¦ Paduan suara
+Chœurs ¦ Hát bè ¦ Vokal latar
 Guitare électrique ¦ Guitar điện ¦ Gitar listrik
 Accordéon ¦ Accordion ¦ Akordeon
 Flûte ¦ Sáo ¦ Seruling
@@ -1046,7 +1046,7 @@ Une année ¦ Một năm ¦ Satu tahun
 Commerçant · artisan ¦ Người buôn bán · thợ thủ công ¦ Pedagang · tukang
 Commerce, atelier, métier ¦ Cửa hàng, xưởng, nghề ¦ Toko, bengkel, keahlian
 postes, usines, dépôts ¦ vị trí, nhà máy, kho ¦ jabatan, pabrik, depo
-Poste, usine, dépôt ¦ Vị trí, nhà máy, kho ¦ Jabatan, pabrik, depo
+Poste, usine, dépôt ¦ Bưu điện, nhà máy, kho ¦ Kantor pos, pabrik, depo
 Émigré · expatrié ¦ Người di cư · kiều bào ¦ Emigran · ekspatriat
 départs, pays, adresses, retours ¦ chuyến đi, nước, địa chỉ, lần trở về ¦ keberangkatan, negara, alamat, kepulangan
 Pays, ville, raison du départ ¦ Nước, thành phố, lý do ra đi ¦ Negara, kota, alasan pergi
@@ -1216,15 +1216,15 @@ décision ¦ quyết định ¦ keputusan
 Échecs · jeux ¦ Cờ vua · trò chơi ¦ Catur · permainan
 Elo de l’adversaire ¦ Elo của đối thủ ¦ Elo lawan
 Véhicule ¦ Phương tiện ¦ Kendaraan
-Écurie ¦ Đội đua ¦ Tim
+Écurie ¦ Chuồng ngựa ¦ Kandang kuda
 Tour le plus rapide ¦ Vòng nhanh nhất ¦ Lap tercepat
 Position de départ ¦ Vị trí xuất phát ¦ Posisi start
 Équipage ¦ Thuỷ thủ đoàn ¦ Awak
 Temps compensé ¦ Thời gian đã hiệu chỉnh ¦ Waktu terkoreksi
 Régates ¦ Đua thuyền ¦ Regata
-Premières ¦ Lần chinh phục đầu tiên ¦ Pendakian pertama
+Premières ¦ Những lần đầu tiên ¦ Hal-hal pertama
 Pénalités ¦ Phạt ¦ Penalti
-Arrêts ¦ Cứu thua ¦ Penyelamatan
+Arrêts ¦ Điểm dừng ¦ Perhentian
 Pénalités (min) ¦ Phạt (phút) ¦ Menit penalti
 Football américain ¦ Bóng bầu dục Mỹ ¦ Sepak bola Amerika
 Rugby à XV ¦ Bóng bầu dục 15 người ¦ Rugbi union
@@ -1273,7 +1273,7 @@ formé au club ¦ đào tạo tại câu lạc bộ ¦ binaan klub
 prêt ¦ cho mượn ¦ pinjaman
 Club, équipe ¦ Câu lạc bộ, đội ¦ Klub, tim
 Clubs et équipes ¦ Câu lạc bộ và đội ¦ Klub dan tim
-Sélection ¦ Đội tuyển ¦ Tim nasional
+Sélection ¦ Lựa chọn ¦ Pilihan
 Le club ¦ Câu lạc bộ ¦ Klubnya
 CA Brive, Équipe de France XV… ¦ CA Brive, Équipe de France XV… ¦ CA Brive, Équipe de France XV…
 Organisation (fiche) ¦ Tổ chức (hồ sơ) ¦ Organisasi (profil)
@@ -1320,7 +1320,7 @@ Coéquipiers ¦ Đồng đội ¦ Rekan setim
 coéquipière, binôme… ¦ đồng đội, bạn cùng cặp… ¦ rekan setim, pasangan…
 Un grade ¦ Một đẳng cấp ¦ Satu tingkatan
 Classement Elo (échecs, jeux) ¦ Hệ số Elo (cờ vua, trò chơi) ¦ Rating Elo (catur, permainan)
-Un classement ¦ Một hệ số ¦ Satu rating
+Un classement ¦ Một thứ hạng ¦ Satu peringkat
 Liste (FIDE, FFE…) ¦ Danh sách (FIDE, FFE…) ¦ Daftar (FIDE, FFE…)
 Blessures, équipement, reconversion ¦ Chấn thương, trang thiết bị, chuyển nghề ¦ Cedera, perlengkapan, alih karier
 Équipement, sponsors ¦ Trang thiết bị, nhà tài trợ ¦ Perlengkapan, sponsor
@@ -1396,11 +1396,11 @@ Sénatoriales ¦ Bầu cử Thượng viện ¦ Pemilihan Senat
 Élection partielle ¦ Bầu cử bổ sung ¦ Pemilihan sela
 Interne au parti ¦ Bầu cử nội bộ đảng ¦ Pemilihan internal partai
 en tête ¦ dẫn đầu ¦ unggul
-retiré ¦ rút lui ¦ mundur
+retiré ¦ đã gỡ ¦ dihapus
 Question écrite ou orale ¦ Chất vấn bằng văn bản hoặc trực tiếp ¦ Pertanyaan tertulis atau lisan
 Décret ¦ Nghị định ¦ Dekret
 Délibération municipale ¦ Nghị quyết của hội đồng xã ¦ Keputusan dewan kota
-adopté ¦ được thông qua ¦ disahkan
+adopté ¦ được nhận nuôi ¦ diadopsi
 rejeté ¦ bị bác bỏ ¦ ditolak
 Mandats et fonctions ¦ Chức vụ và nhiệm vụ ¦ Jabatan dan tugas
 La fonction ¦ Chức vụ ¦ Jabatannya
@@ -1694,7 +1694,7 @@ Ses {n} personnes relevées ¦ {n} người được ghi lại của trang ¦ {n
 Sa personne relevée ¦ Người được ghi lại của trang ¦ Orang yang dicatat di sana
 ses {n} lignes de transcription ¦ {n} dòng chép lại của trang ¦ {n} baris transkripsinya
 sa ligne de transcription ¦ dòng chép lại của trang ¦ baris transkripsinya
-Relevé ¦ Đã ghi lại ¦ Dicatat
+Relevé ¦ Bảng kê ¦ Indeks
 Rue non précisée ¦ Chưa ghi đường ¦ Jalan tidak disebut
 Ajouter une personne à ce foyer ¦ Thêm một người vào hộ này ¦ Tambah orang ke rumah tangga ini
 Changer le numéro de CE foyer ¦ Đổi số của hộ NÀY ¦ Ganti nomor rumah tangga INI
@@ -2016,7 +2016,7 @@ Un animal 🐾 (ou une autre personne) ¦ Một con vật 🐾 (hoặc một ng�
 récompensé ¦ được trao giải ¦ dianugerahi
 Où c’est écrit ¦ Được ghi ở đâu ¦ Tertulis di mana
 La Montagne, 17 août 1971 · JO n°, page ¦ La Montagne, 17 août 1971 · Công báo số, trang ¦ La Montagne, 17 Agustus 1971 · LN no., halaman
-performance ¦ thành tích ¦ performa
+performance ¦ màn trình diễn ¦ performa
 organisateur ¦ người tổ chức ¦ penyelenggara
 Seulement les premières places (or, 1er) ¦ Chỉ các vị trí nhất (vàng, hạng 1) ¦ Hanya juara pertama (emas, ke-1)
 concours, titre, lieu, organisateur ¦ cuộc thi, danh hiệu, địa điểm, người tổ chức ¦ kontes, gelar, tempat, penyelenggara
@@ -2105,7 +2105,7 @@ diplôme, spécialité, établissement ¦ bằng cấp, chuyên ngành, trườn
 « ＋ Nouveau diplôme » : certificat d’études, CAP, bac, permis de conduire, brevet militaire… ¦ “＋ Bằng cấp mới”: bằng tiểu học, CAP, tú tài, bằng lái xe, bằng quân sự… ¦ “＋ Ijazah baru”: ijazah sekolah dasar, CAP, baccalauréat, SIM, sertifikat militer…
 Établissements ¦ Trường học ¦ Lembaga
 école ¦ trường ¦ sekolah
-concours ¦ kỳ thi tuyển ¦ ujian seleksi
+concours ¦ kỳ thi tuyển ¦ kompetisi
 Il faut le nom de l’établissement. ¦ Cần có tên trường. ¦ Nama lembaga diperlukan.
 À la fiche de qui ranger cet établissement ? (une personne qui y est passée) ¦ Cất trường này vào hồ sơ của ai? (một người đã từng học ở đó) ¦ Lembaga ini disimpan di profil siapa? (orang yang pernah ke sana)
 L’établissement ¦ Trường ¦ Lembaganya
@@ -2119,7 +2119,7 @@ années pas encore notées ¦ năm chưa được ghi ¦ tahun belum dicatat
 Aucune école, aucun diplôme pour l’instant ¦ Chưa có trường học hay bằng cấp nào ¦ Belum ada sekolah atau ijazah
 L’école du village, le certificat d’études, l’apprentissage, le service militaire, les photos de classe et les camarades… ¦ Trường làng, bằng tiểu học, học nghề, nghĩa vụ quân sự, ảnh lớp và bạn học… ¦ Sekolah desa, ijazah sekolah dasar, magang, wajib militer, foto kelas, dan teman sekelas…
 ＋ Une étape de scolarité ¦ ＋ Một giai đoạn học tập ¦ ＋ Satu tahap sekolah
-Maître ¦ Thầy cô ¦ Guru
+Maître ¦ Bậc thầy ¦ Master
 📒 Livrets et bulletins ¦ 📒 Sổ liên lạc và học bạ ¦ 📒 Buku rapor
 👥 Camarade, maître… chez d’autres ¦ 👥 Bạn học, thầy cô… của người khác ¦ 👥 Teman sekelas, guru… milik orang lain
 Parcours scolaire et formation ¦ Con đường học tập và đào tạo ¦ Jalur sekolah dan pelatihan

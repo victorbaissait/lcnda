@@ -1,0 +1,688 @@
+fr ¦ el ¦ bg
+# vector
+Carte pliée en 3 volets ¦ Χάρτης διπλωμένος σε 3 τμήματα ¦ Картичка, сгъната на 3 части
+Carte pliée en 4 volets (accordéon) ¦ Χάρτης διπλωμένος σε 4 τμήματα (ακορντεόν) ¦ Картичка, сгъната на 4 части (хармоника)
+Émaux en couleur ¦ Χρωματικά εμάγια ¦ Емайли в цвят
+Texte sur la courbe ¦ Κείμενο στην καμπύλη ¦ Текст по линията
+Arc (en haut) ¦ Τόξο (πάνω) ¦ Дъга (отгоре)
+Arc (en bas) ¦ Τόξο (κάτω) ¦ Дъга (отдолу)
+Modèle : devise autour d’un sceau ¦ Πρότυπο: σύνθημα γύρω από σφραγίδα ¦ Шаблон: девиз около печат
+Modèle : nom sur un ruban ¦ Πρότυπο: όνομα σε κορδέλα ¦ Шаблон: име на лента
+Texte sur une courbe ¦ Κείμενο σε καμπύλη ¦ Текст по крива
+Sorte de remplissage ¦ Είδος γεμίσματος ¦ Вид запълване
+Dégradé linéaire ¦ Γραμμική διαβάθμιση ¦ Линеен преход
+Motif (hachures, points…) ¦ Μοτίβο (γραμμοσκίαση, τελείες…) ¦ Шарка (штриховка, точки …)
+Sur la courbe ¦ Στην καμπύλη ¦ По кривата
+Calque renommé ¦ Μετονομάστηκε το επίπεδο ¦ Слоят е преименуван
+Forme du masque ¦ Σχήμα μάσκας ¦ Форма на маската
+Calque monté ¦ Το επίπεδο μετακινήθηκε πάνω ¦ Слоят е преместен нагоре
+Blasonnement copié. ¦ Η περιγραφή οικοσήμου αντιγράφηκε. ¦ Гербът е копиран.
+Couleur libre (hors des émaux du blason) ¦ Ελεύθερο χρώμα (εκτός των εμαγιών του οικοσήμου) ¦ Свободен цвят (извън емайлите на герба)
+Forme introuvable. ¦ Δεν βρέθηκε το σχήμα. ¦ Формата не е намерена.
+Meuble ajouté ¦ Προστέθηκε φορτίο ¦ Фигура добавена
+Point supprimé ¦ Το σημείο διαγράφηκε ¦ Точката е изтрита
+Ancien masque ¦ Παλιά μάσκα ¦ Стара маска
+Contour → forme ¦ Περίγραμμα → σχήμα ¦ Контур → форма
+Tourner chaque copie ¦ Περιστροφή κάθε αντιγράφου ¦ Завърти всяко копие
+Mélange de formes ¦ Ανάμειξη σχημάτων ¦ Смесване на форми
+Taille de travail ¦ Μέγεθος εργασίας ¦ Работен размер
+Rapide (600 px) ¦ Γρήγορο (600 px) ¦ Бърз (600 px)
+Normale (1000 px) ¦ Κανονικό (1000 px) ¦ Нормален (1000 px)
+À la taille exacte de la feuille ¦ Στο ακριβές μέγεθος του φύλλου ¦ В точния размер на листа
+Ajuster à la feuille choisie ¦ Προσαρμογή στο επιλεγμένο φύλλο ¦ Побери в избрания лист
+Dessin importé ¦ Εισαγμένο σχέδιο ¦ Импортирана рисунка
+Dessin ouvert ¦ Ανοιχτό σχέδιο ¦ Рисунката е отворена
+Nouvelles armoiries ¦ Νέο οικόσημο ¦ Нов герб
+Nom (si nouvelles) ¦ Όνομα (αν είναι νέο) ¦ Име (ако е нов)
+Blasonnement (si nouvelles) ¦ Περιγραφή οικοσήμου (αν είναι νέο) ¦ Блазон (ако е нов)
+Objet remplacé ¦ Το αντικείμενο αντικαταστάθηκε ¦ Обектът е заменен
+Le tracé choisi ({nom}) ¦ Η επιλεγμένη διαδρομή ({nom}) ¦ Избраната линия ({nom})
+{x} pages · ¦ {x} σελίδες · ¦ {x} страници ·
+# vie famille b
+Espérance de vie à la naissance, France ¦ Προσδόκιμο ζωής κατά τη γέννηση, Γαλλία ¦ Очаквана продължителност на живота при раждане, Франция
+# vie famille
+Le journal de grossesse ¦ Το ημερολόγιο εγκυμοσύνης ¦ Дневникът на бременността
+# voters
+Remarques ¦ Παρατηρήσεις ¦ Забележки
+Tampon, case ¦ Σφραγίδα, πλαίσιο ¦ Печат, квадратче
+3 mars 1919 ¦ 3 Μαρτίου 1919 ¦ 3 март 1919
+1er tour ¦ 1ος γύρος ¦ 1-ви тур
+2e tour ¦ 2ος γύρος ¦ 2-ри тур
+11 mai 1924 ¦ 11 Μαΐου 1924 ¦ 11 май 1924
+Tampon, case n° ¦ Σφραγίδα, πλαίσιο αριθ. ¦ Печат, квадратче №
+Commune(s) ¦ Δήμος/Δήμοι ¦ Община(и)
+# widgets
+Graphique pas encore enregistré dans la base ¦ Το γράφημα δεν έχει αποθηκευτεί ακόμη στη βάση ¦ Графиката още не е записана в базата
+Barres (horizontales) ¦ Ράβδοι (οριζόντιες) ¦ Ленти (хоризонтални)
+Morts avant 1900 ¦ Πέθαναν πριν το 1900 ¦ Починали преди 1900
+dans Graphiques ¦ στα Γραφήματα ¦ в Графики
+Copie modifiable ¦ Επεξεργάσιμο αντίγραφο ¦ Редактируемо копие
+Couleur de chaque valeur ¦ Χρώμα κάθε τιμής ¦ Цвят на всяка стойност
+croissant (A → Z, 1 → 9) ¦ αύξουσα (A → Z, 1 → 9) ¦ възходящо (A → Z, 1 → 9)
+Partie principale ¦ Κύριο μέρος ¦ Основна част
+Monographie — ¦ Μονογραφία — ¦ Монография —
+Valeur;Nombre;Part (%) ¦ Τιμή;Αριθμός;Μερίδιο (%) ¦ Стойност;Брой;Дял (%)
+(par tranche de {x}) ¦ (ανά κλάσεις των {x}) ¦ (по интервали от {x})
+{nom}, ligne {x} ¦ {nom}, γραμμή {x} ¦ {nom}, ред {x}
+Série {x}{y} ¦ Σειρά {x}{y} ¦ Серия {x}{y}
+{x} Partie principale ¦ {x} Κύριο μέρος ¦ {x} Основна част
+# wikidata
+déjà sur ta fiche ({x}) : rien n’est changé ¦ υπάρχει ήδη στην καρτέλα σου ({x}): δεν αλλάζει τίποτα ¦ вече е в картона ти ({x}): нищо не е променено
+déjà sur ta fiche ({x}) ¦ υπάρχει ήδη στην καρτέλα σου ({x}) ¦ вече е в картона ти ({x})
+# heritage
+Partis ensemble ¦ Έφυγαν μαζί ¦ Тръгнали заедно
+24 mai 1885 ¦ 24 Μαΐου 1885 ¦ 24 май 1885
+Orphelinat ¦ Ορφανοτροφείο ¦ Сиропиталище
+Mois de nourrice / pension ¦ Μήνες θηλασμού / διαμονής ¦ Месеци при дойка / пансион
+Nourrice / famille ¦ Τροφός / οικογένεια ¦ Дойка / семейство
+N° matricule / registre ¦ Αρ. μητρώου / βιβλίο ¦ Военен номер / регистър
+Registre, collier, carnet, lettres, photos ¦ Βιβλίο, κολιέ, σημειωματάριο, γράμματα, φωτογραφίες ¦ Регистър, огърлица, тетрадка, писма, снимки
+Chef de nom, branche cadette ¦ Αρχηγός του ονόματος, νεότερος κλάδος ¦ Глава на рода, по-млад клон
+Journal de marche ¦ Ημερολόγιο πορείας ¦ Военен дневник
+Linge ¦ Λινά ¦ Бельо
+Vaisselle, cuisine ¦ Σερβίτσια, κουζίνα ¦ Съдове, кухня
+Maisons, terres ¦ Σπίτια, γη ¦ Къщи, земи
+Livres, papiers ¦ Βιβλία, χαρτιά ¦ Книги, документи
+Porteur ¦ Κομιστής ¦ Носител
+Prisonnier ¦ Αιχμάλωτος ¦ Затворник
+Francs ¦ Φράγκα ¦ Франка
+Livres tournois ¦ Λίβρες τουρνουά ¦ Ливри турноа
+Nouveaux francs ¦ Νέα φράγκα ¦ Нови франка
+Livres tournois (l, s, d) ¦ Λίβρες τουρνουά (l, s, d) ¦ Ливри турноа (l, s, d)
+Nouveaux francs (1960-2001) ¦ Νέα φράγκα (1960-2001) ¦ Нови франка (1960–2001)
+5 lignes ¦ 5 γραμμές ¦ 5 реда
+12 mars 1782 ¦ 12 Μαρτίου 1782 ¦ 12 март 1782
+Livret militaire ¦ Στρατιωτικό βιβλιάριο ¦ Военна книжка
+Livre de comptes ¦ Λογιστικό βιβλίο ¦ Счетоводна книга
+Sans sorte ¦ Χωρίς είδος ¦ Без вид
+N° de classement ¦ Αριθμός ταξινόμησης ¦ Номер на класиране
+Chez moi, chez tante Monique ¦ Στο σπίτι μου, στη θεία Μονίκ ¦ У дома, при леля Моник
+Horaires de passage ¦ Ώρες επίσκεψης ¦ Часове за посещение
+Archives : horaires ¦ Αρχεία: ωράρια ¦ Архиви: часове
+Carnet de route — ¦ Οδοιπορικό — ¦ Пътна книга —
+Sans maison ¦ Χωρίς σπίτι ¦ Без къща
+Caler / placer ¦ Γεωαναφορά / τοποθέτηση ¦ Геопривързване / поставяне
+Chaque inventaire ¦ Κάθε απογραφή ¦ Всяка опис
+Placé à{x} ¦ Τοποθετημένο στο{x} ¦ Поставен в{x}
+Jour {x}{y} ¦ Ημέρα {x}{y} ¦ Ден {x}{y}
+Carnet de route — {nom} ¦ Οδοιπορικό — {nom} ¦ Пътна книга — {nom}
+# plus famille latin
+le {x}ᵉ jour ¦ {x}η ημέρα ¦ {x}-ти ден
+# app-actions.js
+Le document n’a que {pages} : les pages {liste} n’existent pas. ¦ Το έγγραφο έχει μόνο {pages}: οι σελίδες {liste} δεν υπάρχουν. ¦ Документът има само {pages}: страниците {liste} не съществуват.
+Le document n’a que {pages} : la page {page} n’existe pas. ¦ Το έγγραφο έχει μόνο {pages}: η σελίδα {page} δεν υπάρχει. ¦ Документът има само {pages}: страница {page} не съществува.
+# app-autrefois-engine.js
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (indice INSEE {indice} en {annee}, 100 en {base}) ¦ 1 {monnaie} του {year} ≈ {euros} € σήμερα (δείκτης INSEE {indice} το {annee}, 100 το {base}) ¦ 1 {monnaie} от {year} ≈ {euros} € днес (индекс INSEE {indice} през {annee}, 100 през {base})
+1 {monnaie} de {year} ≈ {euros} € d’aujourd’hui (ordre de grandeur : pas d’indice de l’INSEE avant 1901) ¦ 1 {monnaie} του {year} ≈ {euros} € σήμερα (εκτίμηση: δεν υπάρχει δείκτης INSEE πριν από το 1901) ¦ 1 {monnaie} от {year} ≈ {euros} € днес (ориентировъчно: няма индекс INSEE преди 1901)
+nouveau franc ¦ νέο φράγκο ¦ нов франк
+# app-designs.js
+Extrait de la fiche de {nom} ¦ Απόσπασμα από την καρτέλα του/της {nom} ¦ Извлечение от картон на {nom}
+Extrait de la fiche ¦ Απόσπασμα από την καρτέλα ¦ Извлечение от картон
+Groupe {groupe} ¦ Ομάδα {groupe} ¦ Група {groupe}
+＋ Ajouter un enfant ¦ ＋ Προσθήκη παιδιού ¦ ＋ Добави дете
+# app-icones.js
+Choisir un {what}… ¦ Επιλογή {what}… ¦ Избери {what}…
+Retirer le {what} ¦ Αφαίρεση {what} ¦ Премахни {what}
+# app-jeu-yams.js
+Partie {n} · feuille américaine (Yahtzee) · {joueurs} ¦ Παρτίδα {n} · αμερικανικό φύλλο (Yahtzee) · {joueurs} ¦ Игра {n} · американски лист (Yahtzee) · {joueurs}
+Partie {n} · feuille française · {joueurs} ¦ Παρτίδα {n} · γαλλικό φύλλο · {joueurs} ¦ Игра {n} · френски лист · {joueurs}
+# app-maintenance.js
+{jour} {mois} de l’an {annee} de l’ère {ere} ¦ {jour} {mois} του έτους {annee} της εποχής {ere} ¦ {jour} {mois} от годината {annee} на ерата {ere}
+— Texte détecté par HTR ({modele}, à relire) — ¦ — Κείμενο που ανιχνεύθηκε με HTR ({modele}, για έλεγχο) — ¦ — Текст, разпознат чрез HTR ({modele}, за преглед) —
+— Texte détecté par OCR (à relire) — ¦ — Κείμενο που ανιχνεύθηκε με OCR (για έλεγχο) — ¦ — Текст, разпознат чрез OCR (за преглед) —
+# app-media-picker.js
+Utiliser ces {n} images ¦ Χρήση αυτών των {n} εικόνων ¦ Използвай тези {n} снимки
+＋ Ajouter une image… ¦ ＋ Προσθήκη εικόνας… ¦ ＋ Добави снимка…
+Utiliser ces {n} sons ¦ Χρήση αυτών των {n} ήχων ¦ Използвай тези {n} звука
+Utiliser ces {n} vidéos ¦ Χρήση αυτών των {n} βίντεο ¦ Използвай тези {n} видеа
+Choisir une vidéo… ¦ Επιλογή βίντεο… ¦ Избери видео…
+＋ Ajouter une vidéo… ¦ ＋ Προσθήκη βίντεο… ¦ ＋ Добави видео…
+Utiliser ces {n} documents ¦ Χρήση αυτών των {n} εγγράφων ¦ Използвай тези {n} документа
+Utiliser ces {n} médias ¦ Χρήση αυτών των {n} πολυμέσων ¦ Използвай тези {n} медии
+Choisir un média… ¦ Επιλογή πολυμέσου… ¦ Избери медия…
+# app-metiers-carte-core.js
+{c}er siècle ¦ {c}ος αιώνας ¦ {c}-и век
+# app-mode-simple.js
+tu auras {n} ans ¦ θα είσαι {n} χρονών ¦ Ще навършиш {n} години
+elle aura {n} ans ¦ θα είναι {n} χρονών ¦ Ще навърши {n} години
+il aura {n} ans ¦ θα είναι {n} χρονών ¦ Ще навърши {n} години
+Les prochains anniversaires : {liste}. ¦ Τα επόμενα γενέθλια: {liste}. ¦ Предстоящи рождени дни: {liste}.
+Les photos de ¦ Οι φωτογραφίες του/της ¦ Снимки на
+cousin éloigné ¦ μακρινός ξάδελφος ¦ далечен братовчед
+cousine éloignée ¦ μακρινή ξαδέλφη ¦ далечна братовчедка
+# app-premier.js
+✓ Fiche « {nom} » créée. ¦ ✓ Η καρτέλα «{nom}» δημιουργήθηκε. ¦ ✓ Картонът „{nom}“ е създаден.
+✓ Base créée pour « {usage} » : tu peux commencer. ¦ ✓ Η βάση για «{usage}» δημιουργήθηκε: μπορείς να αρχίσεις. ¦ ✓ Базата за „{usage}“ е създадена: можеш да започнеш.
+✓ Base créée : tu peux commencer. ¦ ✓ Η βάση δημιουργήθηκε: μπορείς να αρχίσεις. ¦ ✓ Базата е създадена: можеш да започнеш.
+# app-recherche.js
+acte n°{a} à {b} ¦ πράξη αρ. {a} έως {b} ¦ акт № {a} до {b}
+acte n°{a} ¦ πράξη αρ. {a} ¦ акт № {a}
+à {b} ¦ έως {b} ¦ до {b}
+# app-reglages-recherche.js
+Rien pour « {q} » dans cette page. ¦ Τίποτα για το «{q}» σε αυτή τη σελίδα. ¦ Няма резултати за „{q}“ на тази страница.
+# app-sections.js
+Ouvre un animal pour créer une exception propre à sa fiche. ¦ Άνοιξε ένα ζώο για να δημιουργήσεις εξαίρεση για την καρτέλα του. ¦ Отвори животно, за да създадеш изключение за неговия картон.
+# app-sources-ouvertes-3-core.js
+Déclaré au {trimestre} {year}, district de {district} (vol. {vol}, page {page}) ¦ Δηλώθηκε το {trimestre} {year}, περιφέρεια {district} (τόμ. {vol}, σελ. {page}) ¦ Вписан през {trimestre} {year}, околия {district} (том {vol}, страница {page})
+Déclaré au {year}, district de {district} (vol. {vol}, page {page}) ¦ Δηλώθηκε το {year}, περιφέρεια {district} (τόμ. {vol}, σελ. {page}) ¦ Вписан през {year}, околия {district} (том {vol}, страница {page})
+1er trimestre (janvier-mars) ¦ 1ο τρίμηνο (Ιανουάριος–Μάρτιος) ¦ 1-во тримесечие (януари–март)
+2e trimestre (avril-juin) ¦ 2ο τρίμηνο (Απρίλιος–Ιούνιος) ¦ 2-ро тримесечие (април–юни)
+3e trimestre (juillet-septembre) ¦ 3ο τρίμηνο (Ιούλιος–Σεπτέμβριος) ¦ 3-то тримесечие (юли–септември)
+âge ou naissance : {valeur} ¦ ηλικία ή γέννηση: {valeur} ¦ възраст или раждане: {valeur}
+conjoint : {valeur} ¦ σύζυγος: {valeur} ¦ съпруг/а: {valeur}
+nom de la mère : {valeur} ¦ όνομα μητέρας: {valeur} ¦ име на майката: {valeur}
+# app-sources-ouvertes-5-core.js
+Mariage au Canada : {date} ¦ Γάμος στον Καναδά: {date} ¦ Брак в Канада: {date}
+Mariage au Canada : {date} à {lieu} ¦ Γάμος στον Καναδά: {date} στο {lieu} ¦ Брак в Канада: {date} в {lieu}
+Mariage au Canada : {date} avec {nom} ¦ Γάμος στον Καναδά: {date} με {nom} ¦ Брак в Канада: {date} с {nom}
+Mariage au Canada : {date} à {lieu} avec {nom} ¦ Γάμος στον Καναδά: {date} στο {lieu} με {nom} ¦ Брак в Канада: {date} в {lieu} с {nom}
+Notice de {auteur}. ¦ Σημείωση από {auteur}. ¦ Бележка от {auteur}.
+# app-ui.js
+(environ, ± quelques jours) ¦ (περίπου, ± μερικές μέρες) ¦ (приблизително, ± няколко дни)
+(environ, ± quelques semaines) ¦ (περίπου, ± μερικές εβδομάδες) ¦ (приблизително, ± няколко седмици)
+(environ, ± 1 an) ¦ (περίπου, ± 1 έτος) ¦ (приблизително, ± 1 година)
+📁 <b>Glisse ici</b> une photo, un son ou un document, <b>colle-le</b> (⌘V) ou <b>choisis-le</b> sur l’ordinateur ¦ 📁 <b>Σύρε εδώ</b> μια φωτογραφία, έναν ήχο ή ένα έγγραφο, <b>επικόλλησέ το</b> (⌘V) ή <b>επίλεξέ το</b> στον υπολογιστή ¦ 📁 <b>Провлачи тук</b> снимка, звук или документ, <b>постави го</b> (⌘V) или <b>избери го</b> от компютъра
+# app.js
+Historique de {name} ¦ Ιστορικό του/της {name} ¦ История на {name}
+# heritage-addrmap.js
+🏛️ BAN : {adresses} d’aujourd’hui pour {nom} ¦ 🏛️ BAN: {adresses} σήμερα για {nom} ¦ 🏛️ BAN: {adresses} днес за {nom}
+🏛️ Le fichier des adresses du département {dept} est là : ¦ 🏛️ Το αρχείο διευθύνσεων του νομού {dept} είναι εδώ: ¦ 🏛️ Файлът с адресите за департамент {dept} е тук:
+Lire les adresses de {commune} ¦ Ανάγνωση διευθύνσεων του/της {commune} ¦ Прочети адресите на {commune}
+Rues de {commune} ¦ Οδοί του/της {commune} ¦ Улиците на {commune}
+✏️ Retracer la rue sur la carte ¦ ✏️ Ξανασχεδίασε την οδό στον χάρτη ¦ ✏️ Начертай отново улицата на картата
+✏️ Tracer la rue sur la carte ¦ ✏️ Σχεδίασε την οδό στον χάρτη ¦ ✏️ Начертай улицата на картата
+# heritage-artist-catalogue.js
+Comme « 👪 Livre d’après la famille » : le livre est fait page par page dans la mise en page (textes chaînés, sommaire, index automatiques) ; chaque notice est un <b>objet dynamique</b> lié à la fiche de l’œuvre : « ↻ Mettre à jour les objets dynamiques » reprend une provenance corrigée. ¦ Όπως το «👪 Βιβλίο ανά οικογένεια»: το βιβλίο φτιάχνεται σελίδα προς σελίδα στη σελιδοποίηση (συνδεδεμένα πλαίσια κειμένου, περιεχόμενα, αυτόματα ευρετήρια)· κάθε καταχώρηση είναι ένα <b>δυναμικό αντικείμενο</b> συνδεδεμένο με την καρτέλα του έργου: το «↻ Ενημέρωση των δυναμικών αντικειμένων» παίρνει μια διορθωμένη προέλευση. ¦ Както при „👪 Книга по семейство“: книгата се изгражда страница по страница в оформлението (свързани текстови полета, съдържание, автоматични индекси); всяка бележка е <b>динамичен обект</b>, свързан с картона на творбата: „↻ Обнови динамичните обекти“ взема поправен произход.
+# heritage-artist-page.js
+élève de {name} ¦ μαθητής/μαθήτρια του/της {name} ¦ ученик на {name}
+# heritage-artist-panel.js
+Pour toutes les fiches « {type} » de tous les artistes ¦ Για όλες τις καρτέλες «{type}» όλων των καλλιτεχνών ¦ За всички картони „{type}“ на всички художници
+# heritage-atelier-widgets.js
+tâches avant le {date} ¦ εργασίες με προθεσμία πριν από {date} ¦ задачи до {date}
+tâche avant le {date} ¦ εργασία με προθεσμία πριν από {date} ¦ задача до {date}
+Rien à te rappeler d’ici {n} jours. ¦ Τίποτα να σου υπενθυμίσω τις επόμενες {n} μέρες. ¦ Нямаш нищо за напомняне през следващите {n} дни.
+Rien de prévu pour ce projet d’ici {n} jours. ¦ Τίποτα προγραμματισμένο για αυτό το έργο τις επόμενες {n} μέρες. ¦ Нищо не е планирано за този проект през следващите {n} дни.
+# heritage-audio-multi.js
+Volume de {nom} ¦ Ένταση του/της {nom} ¦ Сила на звука на {nom}
+Panoramique de {nom} ¦ Πανοραμική κίνηση του/της {nom} ¦ Панорамиране на {nom}
+# heritage-biographie.js
+Biographie de {nom} ¦ Βιογραφία του/της {nom} ¦ Биография на {nom}
+# heritage-blocs-press.js
+dans la fiche de {nom} ¦ στην καρτέλα του/της {nom} ¦ в картона на {nom}
+… et {passages} : « Tout voir ». ¦ … και {passages}: «Δες τα όλα». ¦ … и {passages}: „Виж всичко“.
+# heritage-calendars.js
+il y a {n} ans ({annee}) ¦ πριν από {n} χρόνια ({annee}) ¦ преди {n} години ({annee})
+# heritage-dates-feter.js
+💍 Anniversaire de mariage de {nom} ¦ 💍 Επέτειος γάμου του/της {nom} ¦ 💍 Годишнина от брака на {nom}
+🎂 Anniversaire de {nom} ¦ 🎂 Γενέθλια του/της {nom} ¦ 🎂 Рожден ден на {nom}
+🎂 {nom} a <b>{n} ans</b> aujourd’hui ¦ 🎂 Ο/Η {nom} γίνεται σήμερα <b>{n} χρονών</b> ¦ 🎂 {nom} навършва <b>{n} години</b> днес
+🎂 {nom} aura <b>{n} ans</b> ¦ 🎂 Ο/Η {nom} θα γίνει <b>{n} χρονών</b> ¦ 🎂 {nom} ще навърши <b>{n} години</b>
+👶 Naissance de {nom} ¦ 👶 Γέννηση του/της {nom} ¦ 👶 Раждане на {nom}
+💍 {noms} : <b>{n} ans de mariage</b> ¦ 💍 {noms}: <b>{n} χρόνια γάμου</b> ¦ 💍 {noms}: <b>{n} години брак</b>
+💍 Mariage de {nom} ¦ 💍 Γάμος του/της {nom} ¦ 💍 Брак на {nom}
+🕯 Décès de {nom} ¦ 🕯 Θάνατος του/της {nom} ¦ 🕯 Смърт на {nom}
+Anniversaire de {noms} ({n} ans) ¦ Γενέθλια των {noms} ({n} χρονών) ¦ Рожден ден на {noms} ({n} години)
+Anniversaire de {noms} ¦ Γενέθλια των {noms} ¦ Рожден ден на {noms}
+{n} ans de la naissance de {noms} ¦ {n} χρόνια από τη γέννηση των {noms} ¦ {n} години от раждането на {noms}
+{n} ans de mariage de {noms} ¦ {n} χρόνια γάμου των {noms} ¦ {n} години брак на {noms}
+Anniversaire de mariage de {noms} ¦ Επέτειος γάμου των {noms} ¦ Годишнина от брака на {noms}
+{n} ans du mariage de {noms} ¦ {n} χρόνια από τον γάμο των {noms} ¦ {n} години от брака на {noms}
+{n} ans du décès de {noms} ¦ {n} χρόνια από τον θάνατο των {noms} ¦ {n} години от смъртта на {noms}
+# heritage-depouillements.js
+📷 Le scan en ligne fait {champ} vues ¦ 📷 Η ηλεκτρονική σάρωση έχει {champ} όψεις ¦ 📷 Онлайн сканът има {champ} изображения
+📄 Le document fait {champ} pages ¦ 📄 Το έγγραφο έχει {champ} σελίδες ¦ 📄 Документът има {champ} страници
+{pages} sur {total} vues ({pct} %) ¦ {pages} από {total} όψεις ({pct} %) ¦ {pages} от {total} изображения ({pct} %)
+Ouvrir la fiche de {nom} ¦ Άνοιγμα της καρτέλας του/της {nom} ¦ Отвори картона на {nom}
+# heritage-diagram-cartes2.js
+Descendance de {nom} ¦ Απόγονοι του/της {nom} ¦ Потомство на {nom}
+# heritage-diagram-famille.js
+Implexe de {name} ¦ Επανάληψη προγόνων του/της {name} ¦ Имплекс на {name}
+# heritage-diagram-genea.js
+Ascendance de {nom} — {critere} ¦ Πρόγονοι του/της {nom} — {critere} ¦ Предци на {nom} — {critere}
+# heritage-genealogies.js
+Tu es dans « {nom} », encore vide. Pour revenir à une autre : ¦ Βρίσκεσαι στο «{nom}», που είναι ακόμα άδειο. Για να επιστρέψεις σε άλλο: ¦ Намираш се в „{nom}“, все още празна. За да се върнеш към друга:
+# heritage-hypotheses.js
+✓ Retenir « {nom} » ¦ ✓ Κράτα το «{nom}» ¦ ✓ Запази „{nom}“
+# heritage-imports-plus.js
+Fichier <b>Nimègue</b> sans ligne de titres ({type}, plusieurs sortes d’actes) ¦ Αρχείο <b>Nimègue</b> χωρίς γραμμή επικεφαλίδων ({type}, πολλά είδη πράξεων) ¦ Файл <b>Nimègue</b> без ред със заглавия ({type}, няколко вида актове)
+Fichier <b>Nimègue</b> sans ligne de titres ({type}) ¦ Αρχείο <b>Nimègue</b> χωρίς γραμμή επικεφαλίδων ({type}) ¦ Файл <b>Nimègue</b> без ред със заглавия ({type})
+Colonnes reconnues ({n}) — à corriger si besoin ¦ Αναγνωρισμένες στήλες ({n}) — διόρθωσε αν χρειάζεται ¦ Разпознати колони ({n}) — поправи, ако е нужно
+{n} ont peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} μπορεί να έχουν ήδη καρτέλα: «είναι το ίδιο άτομο;» ¦ {n} може вече да имат картон: „същият човек ли е?“
+{n} a peut-être déjà une fiche : « c’est la même personne ? » ¦ {n} μπορεί να έχει ήδη καρτέλα: «είναι το ίδιο άτομο;» ¦ {n} може вече да има картон: „същият човек ли е?“
+⚠️ {remarques} sur les liens ¦ ⚠️ {remarques} για τους συνδέσμους ¦ ⚠️ {remarques} за връзките
+aujourd’hui à {km} km de là ¦ σήμερα σε απόσταση {km} km από εκεί ¦ днес на {km} км оттук
+{n} à créer ¦ {n} για δημιουργία ¦ {n} за създаване
+{n} avec d’autres coordonnées ¦ {n} με άλλες συντεταγμένες ¦ {n} с други координати
+{n} à choisir ¦ {n} για επιλογή ¦ {n} за избор
+{n} déjà justes ¦ {n} ήδη σωστά ¦ {n} вече са верни
+{n} déjà juste ¦ {n} ήδη σωστό ¦ {n} вече е верен
+({lieux} dans le fichier {format}) ¦ ({lieux} στο αρχείο {format}) ¦ ({lieux} във файла {format})
+# heritage-keynote.js
+Envoi de {nom}… ¦ Αποστολή του/της {nom}… ¦ Качване на {nom}…
+# heritage-lecture-autrefois.js
+se lit {son} ¦ διαβάζεται {son} ¦ чете се {son}
+# heritage-meteo.js
+variable ¦ μεταβλητός ¦ променливо
+très froid ¦ πολύ κρύο ¦ много студено
+froid ¦ κρύο ¦ студено
+frais ¦ έξοδα ¦ разходи
+doux ¦ απαλό ¦ мек
+chaud ¦ ζεστό ¦ топло
+très chaud ¦ πολύ ζεστό ¦ много горещо
+Sans doute {temps} ¦ Πιθανόν {temps} ¦ Вероятно {temps}
+Entre {a} et {b}, peut-être de la pluie. ¦ Μεταξύ {a} και {b}, ίσως λίγη βροχή. ¦ Между {a} и {b}, възможен е дъжд.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, aucun de soleil. ¦ 📊 Από τις {total} μεγάλες μέρες του: {gris} γκρίζες ή βροχερές, καμία ηλιόλουστη. ¦ 📊 От {total} големи дни: {gris} сиви или дъждовни, нито един слънчев.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, un de soleil. ¦ 📊 Από τις {total} μεγάλες μέρες του: {gris} γκρίζες ή βροχερές, μία ηλιόλουστη. ¦ 📊 От {total} големи дни: {gris} сиви или дъждовни, един слънчев.
+📊 Sur ses {total} grands jours : {gris} gris ou pluvieux, {soleil} de soleil. ¦ 📊 Από τις {total} μεγάλες μέρες του: {gris} γκρίζες ή βροχερές, {soleil} ηλιόλουστες. ¦ 📊 От {total} големи дни: {gris} сиви или дъждовни, {soleil} слънчеви.
+⤒ Importer le socle ¦ ⤒ Εισαγωγή του βασικού πακέτου ¦ ⤒ Импортирай основата
+⤒ Importer le pack ¦ ⤒ Εισαγωγή του πακέτου ¦ ⤒ Импортирай пакета
+il faisait sans doute {temps} ¦ ο καιρός ήταν πιθανόν {temps} ¦ времето вероятно беше {temps}
+Il y a <b>{ans}</b>, le jour de la naissance de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Πριν από <b>{ans}</b>, την ημέρα της γέννησης του/της {nom}, {temps} στο <b>{lieu}</b>{mesures}. ¦ Преди <b>{ans}</b>, в деня на раждането на {nom}, {temps} в <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du baptême de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Πριν από <b>{ans}</b>, την ημέρα της βάπτισης του/της {nom}, {temps} στο <b>{lieu}</b>{mesures}. ¦ Преди <b>{ans}</b>, в деня на кръщенето на {nom}, {temps} в <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du mariage de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Πριν από <b>{ans}</b>, την ημέρα του γάμου του/της {nom}, {temps} στο <b>{lieu}</b>{mesures}. ¦ Преди <b>{ans}</b>, в деня на брака на {nom}, {temps} в <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du décès de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Πριν από <b>{ans}</b>, την ημέρα του θανάτου του/της {nom}, {temps} στο <b>{lieu}</b>{mesures}. ¦ Преди <b>{ans}</b>, в деня на смъртта на {nom}, {temps} в <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’inhumation de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Πριν από <b>{ans}</b>, την ημέρα της ταφής του/της {nom}, {temps} στο <b>{lieu}</b>{mesures}. ¦ Преди <b>{ans}</b>, в деня на погребението на {nom}, {temps} в <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du recensement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Πριν από <b>{ans}</b>, την ημέρα της απογραφής του/της {nom}, {temps} στο <b>{lieu}</b>{mesures}. ¦ Преди <b>{ans}</b>, в деня на преброяването на {nom}, {temps} в <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour du départ de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Πριν από <b>{ans}</b>, την ημέρα της αναχώρησης του/της {nom}, {temps} στο <b>{lieu}</b>{mesures}. ¦ Преди <b>{ans}</b>, в деня на заминаването на {nom}, {temps} в <b>{lieu}</b>{mesures}.
+Il y a <b>{ans}</b>, le jour de l’événement de {nom}, {temps} à <b>{lieu}</b>{mesures}. ¦ Πριν από <b>{ans}</b>, την ημέρα του γεγονότος του/της {nom}, {temps} στο <b>{lieu}</b>{mesures}. ¦ Преди <b>{ans}</b>, в деня на събитието с {nom}, {temps} в <b>{lieu}</b>{mesures}.
+# heritage-metiers-anciens.js
+↗ Fiche « {nom} » ¦ ↗ Καρτέλα «{nom}» ¦ ↗ Картон „{nom}“
+# heritage-monde.js
+Frise de la vie de {nom} ({debut}–{fin}) et des événements ¦ Χρονολόγιο της ζωής του/της {nom} ({debut}–{fin}) και των γεγονότων ¦ Хронология на живота на {nom} ({debut}–{fin}) и събитията
+De {debut} à {fin} : {evenements} pendant la vie de {nom}, dont {locaux} de l’histoire locale. ¦ Από {debut} έως {fin}: {evenements} κατά τη διάρκεια της ζωής του/της {nom}, συμπεριλαμβανομένων {locaux} της τοπικής ιστορίας. ¦ От {debut} до {fin}: {evenements} през живота на {nom}, включително {locaux} от местната история.
+De {debut} à {fin} : {evenements} pendant la vie de {nom}. ¦ Από {debut} έως {fin}: {evenements} κατά τη διάρκεια της ζωής του/της {nom}. ¦ От {debut} до {fin}: {evenements} през живота на {nom}.
+# heritage-more.js
+✉️ courrier {statut} ¦ ✉️ επιστολή {statut} ¦ ✉️ писмо {statut}
+Copie de {nom} ¦ Αντίγραφο του/της {nom} ¦ Копие на {nom}
+La personne du champ « {champ} » ¦ Το άτομο του πεδίου «{champ}» ¦ Човекът в полето „{champ}“
+Modifier « {nom} » ¦ Επεξεργασία του «{nom}» ¦ Редактирай „{nom}“
+# heritage-oeuvres-wizard.js
+(une {partie}) ¦ (ένα {partie}) ¦ (един {partie})
+# heritage-ou-chercher.js
+Voir les {n} autres ↗ ¦ Δες τα άλλα {n} ↗ ¦ Виж още {n} ↗
+# heritage-photomaps.js
+📁 <b>Glisse ici</b> des photos et des vidéos, <b>colle-les</b> (⌘V) ou <b>choisis-les</b> sur l’ordinateur ¦ 📁 <b>Σύρε εδώ</b> φωτογραφίες και βίντεο, <b>επικόλλησέ τα</b> (⌘V) ή <b>επίλεξέ τα</b> στον υπολογιστή ¦ 📁 <b>Провлачи тук</b> снимки и видеа, <b>постави ги</b> (⌘V) или <b>избери ги</b> от компютъра
+# heritage-press-ads.js
+<b>{n}</b> mots ¦ <b>{n}</b> λέξεις ¦ <b>{n}</b> думи
+<b>{n}</b> caractères (sans espaces) ¦ <b>{n}</b> χαρακτήρες (χωρίς κενά) ¦ <b>{n}</b> знака (без интервали)
+<b>{n}</b> caractères ¦ <b>{n}</b> χαρακτήρες ¦ <b>{n}</b> знака
+<b>{n}</b> lignes de {max} ¦ <b>{n}</b> γραμμές από {max} ¦ <b>{n}</b> реда от {max}
+# heritage-profils.js
+🧩 Profils de {nom} ¦ 🧩 Προφίλ του/της {nom} ¦ 🧩 Профили на {nom}
+# heritage-records.js
+Remettre à venir ¦ Επαναφορά στα μελλοντικά ¦ Върни в предстоящите
+Remettre {etat} ¦ Επαναφορά σε {etat} ¦ Върни в {etat}
+# heritage-recueils.js
+📷 Choisis la photo ¦ 📷 Επίλεξε τη φωτογραφία ¦ 📷 Избери снимката
+📷 Choisis les photos (dans l’ordre des pages : le nom du fichier compte) ¦ 📷 Επίλεξε τις φωτογραφίες (με τη σειρά των σελίδων: μετράει το όνομα του αρχείου) ¦ 📷 Избери снимките (в реда на страниците: важи името на файла)
+# heritage-sante.js
+<b>{personnes}</b> avec « {label} » : ¦ <b>{personnes}</b> με «{label}»: ¦ <b>{personnes}</b> с „{label}“:
+# heritage-scene-actor.js
+↗ Ouvrir « {titre} » ¦ ↗ Άνοιγμα του «{titre}» ¦ ↗ Отвори „{titre}“
+Le profil « {profil} » n’est pas coché sur la fiche de {nom} : ses sections (filmographie, théâtrographie, statistiques…) n’apparaissent pas sur sa page. ¦ Το προφίλ «{profil}» δεν είναι επιλεγμένο στην καρτέλα του/της {nom}: οι ενότητές του (φιλμογραφία, θεατρογραφία, στατιστικά…) δεν εμφανίζονται στη σελίδα του. ¦ Профилът „{profil}“ не е отметнат на картона на {nom}: разделите му (филмография, театрография, статистика…) не се показват на страницата му.
+🎬 Cocher le profil « {profil} » ¦ 🎬 Επίλεξε το προφίλ «{profil}» ¦ 🎬 Отметни профила „{profil}“
+Actrice ¦ Ηθοποιός ¦ Актриса
+Acteur, actrice ¦ Ηθοποιός ¦ Актьор, актриса
+# heritage-scene-series.js
+Ouvrir la fiche de la {periode} ¦ Άνοιγμα της καρτέλας της {periode} ¦ Отвори картона на {periode}
+{nom} dans l’{element} {numero} ¦ {nom} στο/στη {element} {numero} ¦ {nom} в {element} {numero}
+{nom} dans cet {element} (Maj+clic : toute une plage) ¦ {nom} σε αυτό/αυτή το/τη {element} (Shift+κλικ: ολόκληρη σειρά) ¦ {nom} в този {element} (Shift+клик: цял диапазон)
+👤 {nom} dans cette œuvre ¦ 👤 {nom} σε αυτό το έργο ¦ 👤 {nom} в това произведение
+👤 {nom} dans cette série ¦ 👤 {nom} σε αυτή τη σειρά ¦ 👤 {nom} в тази серия
+toute la {periode} ¦ ολόκληρη η {periode} ¦ цялата {periode}
+Cachet par {element} ¦ Αμοιβή ανά {element} ¦ Хонорар за {element}
+Sur la fiche de {nom} : « {texte} ». ¦ Στην καρτέλα του/της {nom}: «{texte}». ¦ На картона на {nom}: „{texte}“.
+＋ Ajouter une {periode} ¦ ＋ Προσθήκη {periode} ¦ ＋ Добави {periode}
+Pas encore de {periode} ¦ Καμία {periode} ακόμα ¦ Още няма {periode}
+Ajoute une {periode}, puis ses {elements}. ¦ Πρόσθεσε μια {periode}, και μετά τα {elements} της. ¦ Добави {periode}, после нейните {elements}.
+{periode} {numero} ajoutée ¦ Η {periode} {numero} προστέθηκε ¦ {periode} {numero} добавен
+＋ Plusieurs {elements} ¦ ＋ Περισσότερα {elements} ¦ ＋ Няколко {elements}
+Combien d’{elements} ajouter ? Ils sont numérotés à la suite ; tu écris ensuite leur titre, leur date… ¦ Πόσα {elements} να προστεθούν; Αριθμούνται διαδοχικά· έπειτα γράφεις τον τίτλο τους, την ημερομηνία… ¦ Колко {elements} да добавя? Номерират се последователно; после пишеш заглавието, датата им…
+saison ¦ εποχή ¦ сезон
+cycle ¦ κύκλος ¦ цикъл
+tome ¦ τόμος ¦ том
+émission ¦ εκπομπή ¦ предаване
+saisons ¦ εποχές ¦ сезони
+séries ¦ σειρές ¦ серии
+cycles ¦ κύκλοι ¦ цикли
+épisodes ¦ επεισόδια ¦ епизода
+volumes ¦ τόμοι ¦ тома
+tomes ¦ τόμοι ¦ тома
+émissions ¦ εκπομπές ¦ предавания
+Cycle ¦ Κύκλος ¦ Цикъл
+# heritage-scene.js
+Chaque ligne pointe vers la fiche du {element} : un titre inconnu crée sa fiche d’un clic (« ＋ Créer »), ou reste en texte. 📝 sur une ligne : reprise, invités, dédicace, 1re fois, durée… · ⠿ ou ↑ ↓ pour ranger. ¦ Κάθε γραμμή δείχνει στην καρτέλα του/της {element}: ένας άγνωστος τίτλος αποκτά καρτέλα με ένα κλικ («＋ Δημιουργία»), ή μένει ως κείμενο. 📝 σε μια γραμμή: εξώφυλλο, καλεσμένοι, αφιέρωση, πρώτη φορά, διάρκεια… · ⠿ ή ↑ ↓ για αναδιάταξη. ¦ Всеки ред сочи към картона на {element}: непознато заглавие получава картон с един клик („＋ Създай“) или остава текст. 📝 на ред: корица, гости, посвещение, първи път, продължителност … · ⠿ или ↑ ↓ за подреждане.
+à {heure} de la captation ¦ στο {heure} της εγγραφής ¦ в {heure} от записа
+conte ¦ παραμύθι ¦ приказка
+# heritage-shortcuts.js
+Rien pour « {q} ». Vérifie l’orthographe, ou cherche dans ta base (premier onglet). ¦ Τίποτα για το «{q}». Έλεγξε την ορθογραφία ή ψάξε στη βάση σου (πρώτη καρτέλα). ¦ Нищо за „{q}“. Провери правописа или търси в базата си (първия раздел).
+# heritage-socface.js
+📋 Recensement de {year} ¦ 📋 Απογραφή {year} ¦ 📋 Преброяване {year}
+🧾 Recensement de {year} ¦ 🧾 Απογραφή {year} ¦ 🧾 Преброяване {year}
+# heritage-sources-ouvertes-4.js
+👥 <b>{pop}</b> habitants en {annee} · {avant} en {debut} ¦ 👥 <b>{pop}</b> κάτοικοι το {annee} · {avant} το {debut} ¦ 👥 <b>{pop}</b> жители през {annee} · {avant} през {debut}
+# heritage-sources-ouvertes-5.js
+✓ Compris : actif de {debut} à {fin} ¦ ✓ Κατανοητό: ενεργός από {debut} έως {fin} ¦ ✓ Разбрано: активен от {debut} до {fin}
+✓ Compris : actif à partir de {debut} ¦ ✓ Κατανοητό: ενεργός από {debut} ¦ ✓ Разбрано: активен от {debut}
+# heritage-studio-av.js
+Son « {nom} » enlevé de la frise ¦ Ο ήχος «{nom}» αφαιρέθηκε από το χρονολόγιο ¦ Звукът „{nom}“ е премахнат от хронологията
+« {nom} » enlevé de la frise ¦ Το «{nom}» αφαιρέθηκε από το χρονολόγιο ¦ „{nom}“ е премахнат от хронологията
+⌨️ Raccourcis de « {nom} » ¦ ⌨️ Συντομεύσεις του «{nom}» ¦ ⌨️ Клавишни комбинации за „{nom}“
+# heritage-widgets.js
+pas :  ¦ όχι: ¦ не:
+à moins de {km} km de {lieu} ¦ σε απόσταση έως {km} km από {lieu} ¦ на по-малко от {km} км от {lieu}
+nés à partir du {debut} jusqu’au {fin} ¦ γεννημένοι από {debut} έως {fin} ¦ родени от {debut} до {fin}
+nés à partir du {debut} ¦ γεννημένοι από {debut} ¦ родени от {debut}
+nés jusqu’au {fin} ¦ γεννημένοι έως {fin} ¦ родени до {fin}
+D’après ma liste « {nom} », comptée par {colonne}. ¦ Από τη λίστα μου «{nom}», μετρημένα ανά {colonne}. ¦ От моя списък „{nom}“, преброен по {colonne}.
+D’après ma liste « {nom} ». ¦ Από τη λίστα μου «{nom}». ¦ От моя списък „{nom}“.
+comptées par {colonne} ¦ μετρημένα ανά {colonne} ¦ преброени по {colonne}
+par tranche de {n} ¦ ανά {n} ¦ по {n}
+du {debut} au {fin} ¦ από {debut} έως {fin} ¦ от {debut} до {fin}
+# heritage.js
+Modifier {element} ¦ Επεξεργασία {element} ¦ Редактирай {element}
+Supprimer {element} ¦ Διαγραφή {element} ¦ Изтрий {element}
+cet inventaire ¦ αυτή την απογραφή ¦ този опис
+📜 Inventaire du {date} ¦ 📜 Απογραφή της {date} ¦ 📜 Опис от {date}
+📜 Inventaire ¦ 📜 Απογραφή ¦ 📜 Опис
+# heritage-meteo.js
+il neigeait ¦ χιόνιζε ¦ валеше сняг
+il y avait de l’orage ¦ υπήρχε καταιγίδα ¦ имаше буря
+il pleuvait ¦ έβρεχε ¦ валеше дъжд
+il pleuvait un peu ¦ έβρεχε λίγο ¦ валеше малко дъжд
+il y a eu quelques gouttes ¦ έπεσαν μερικές σταγόνες ¦ падна няколко капки
+il y avait du brouillard ¦ υπήρχε ομίχλη ¦ имаше мъгла
+il faisait très froid ¦ έκανε πολύ κρύο ¦ беше много студено
+il faisait très chaud ¦ έκανε πολλή ζέστη ¦ беше много горещо
+le ciel était gris ¦ ο ουρανός ήταν γκρι ¦ небето беше сиво
+le temps était mitigé ¦ ο καιρός ήταν μεταβλητός ¦ времето беше смесено
+il faisait beau ¦ ο καιρός ήταν καλός ¦ времето беше хубаво
+il a plu dans la région ¦ έβρεξε στην περιοχή ¦ в района валя дъжд
+# heritage-scene-series.js
+récurrent ¦ επαναλαμβανόμενος ¦ повтарящ се
+figuration ¦ κομπάρσος ¦ статист
+caméo ¦ καμέο ¦ гост
+cascade ¦ κασκαντέρ ¦ каскадьор
+présentation ¦ παρουσιαστής ¦ водещ
+# ranger
+{k}, à vérifier ¦ {k}, να ελεγχθεί ¦ {k}, за проверка
+{n} est dans l’app ¦ {n} είναι στην εφαρμογή ¦ {n} е в приложението
+{n} est dans l’app ({s}) ¦ {n} είναι στην εφαρμογή ({s}) ¦ {n} е в приложението ({s})
+{n} étaient déjà dans l’app. ¦ {n} ήταν ήδη στην εφαρμογή. ¦ {n} вече бяха в приложението.
+{n} était déjà dans l’app. ¦ {n} ήταν ήδη στην εφαρμογή. ¦ {n} вече беше в приложението.
+{n} manque : {l} ¦ Λείπει {n}: {l} ¦ {n} липсва: {l}
+{n} manquent : {l} ¦ Λείπουν {n}: {l} ¦ {n} липсват: {l}
+{n} photo n’a pas pu être envoyée : {e} ¦ Η {n} φωτογραφία δεν μπόρεσε να σταλεί: {e} ¦ {n} снимка не можа да бъде изпратена: {e}
+{n} photo rangée dans Documents. ¦ {n} φωτογραφία αποθηκεύτηκε στα Έγγραφα. ¦ {n} снимка е записана в Документи.
+{n} photos n’ont pas pu être envoyées : {e} ¦ {n} φωτογραφίες δεν μπόρεσαν να σταλούν: {e} ¦ {n} снимки не можаха да бъдат изпратени: {e}
+{n} photos rangées dans Documents. ¦ {n} φωτογραφίες αποθηκεύτηκαν στα Έγγραφα. ¦ {n} снимки са записани в Документи.
+{n} sont dans l’app ¦ {n} είναι στην εφαρμογή ¦ {n} са в приложението
+{n} sont dans l’app ({s}) ¦ {n} είναι στην εφαρμογή ({s}) ¦ {n} са в приложението ({s})
+{p} de {t} ¦ {p} από {t} ¦ {p} от {t}
+{r}, et le reste de l’app ¦ {r}, και το υπόλοιπο της εφαρμογής ¦ {r}, и останалото от приложението
+📚 Des photos, un PDF, une page web, un tableau ¦ 📚 Φωτογραφίες, ένα PDF, μια ιστοσελίδα, ένας πίνακας ¦ 📚 Снимки, PDF, уеб страница, таблица
+🧺 Créer un panier avec ce dossier ¦ 🧺 Δημιουργία καλαθιού με αυτόν τον φάκελο ¦ 🧺 Създай кошница с тази папка
+🧺 Panier « {n} » créé. Les personnes que tu rangeras dans ce dossier iront aussi dedans. ¦ 🧺 Το καλάθι «{n}» δημιουργήθηκε. Τα άτομα που θα βάλεις σε αυτόν τον φάκελο θα μπουν και σε αυτό. ¦ 🧺 Кошница „{n}“ е създадена. Хората, които поставиш в тази папка, ще влизат и в нея.
+Ajouter autre chose, ou recommencer ¦ Πρόσθεσε κάτι άλλο ή ξεκίνα ξανά ¦ Добави още нещо или започни отначало
+alphabet|Les lettres ¦ Τα γράμματα ¦ Буквите
+alphabet|Lettre ¦ Γράμμα ¦ Буква
+alphabet|Lettres ¦ Γράμματα ¦ Букви
+Aucune photo dans ce que tu as donné. ¦ Καμία φωτογραφία σε αυτό που έδωσες. ¦ В това, което даде, няма снимка.
+Autant que tu veux, comme des tags. Elles se retrouvent aussi dans Listes › Étiquettes. ¦ Όσες θέλεις, σαν ετικέτες. Θα τις βρεις και στο Λίστες › Ετικέτες. ¦ Колкото искаш, като етикети. Ще ги намериш и в Списъци › Етикети.
+Avec les photos du recueil « {title} » ¦ Με τις φωτογραφίες της συλλογής «{title}» ¦ С снимките от сборник „{title}“
+C’est bien elle ¦ Αυτή είναι ¦ Точно тя е
+Ce document cite {n}. ¦ Αυτό το έγγραφο αναφέρει {n}. ¦ Този документ споменава {n}.
+Ce document cite trop de photos ({n} au plus). ¦ Αυτό το έγγραφο αναφέρει πάρα πολλές φωτογραφίες (το πολύ {n}). ¦ Този документ споменава твърде много снимки (най-много {n}).
+Ce document ne cite aucune photo. ¦ Αυτό το έγγραφο δεν αναφέρει καμία φωτογραφία. ¦ Този документ не споменава нито една снимка.
+Ce dossier a son panier. ¦ Αυτός ο φάκελος έχει το δικό του καλάθι. ¦ Тази папка има своя кошница.
+Ce fichier .zip est abîmé ou coupé. ¦ Αυτό το αρχείο .zip είναι κατεστραμμένο ή ημιτελές. ¦ Този .zip файл е повреден или непълен.
+Ce qu’en disent tes documents ¦ Τι λένε για αυτό τα έγγραφά σου ¦ Какво казват документите ти за това
+Ces papiers seulement ¦ Μόνο αυτά τα χαρτιά ¦ Само тези документи
+Chaque nom du tableau retrouve sa photo. Tu vérifies pas à pas, puis le recueil est fait. ¦ Κάθε όνομα του πίνακα βρίσκει τη φωτογραφία του. Ελέγχεις βήμα βήμα και μετά η συλλογή είναι έτοιμη. ¦ Всяко име в таблицата намира своята снимка. Проверяваш стъпка по стъпка и сборникът е готов.
+citée {n} fois, {l} ¦ αναφέρεται {n} φορές, {l} ¦ споменат {n} пъти, {l}
+Combiner des photos, un PDF, une page web et un tableau ¦ Συνδύασε φωτογραφίες, ένα PDF, μια ιστοσελίδα και έναν πίνακα ¦ Съчетай снимки, PDF, уеб страница и таблица
+Créer un panier avec ce dossier… ¦ Δημιουργία καλαθιού με αυτόν τον φάκελο… ¦ Създай кошница с тази папка…
+D’après sa fiche : ¦ Σύμφωνα με την καρτέλα του: ¦ Според картона:
+Dépose ici ce qui parle de ces photos : le PDF, la page web, le tableau ¦ Βάλε εδώ ό,τι μιλά για αυτές τις φωτογραφίες: το PDF, την ιστοσελίδα, τον πίνακα ¦ Постави тук това, което говори за тези снимки: PDF, уеб страницата, таблицата
+Dépose ici tout ce que tu as, même mélangé ¦ Βάλε εδώ όλα όσα έχεις, ακόμη και αναμεμειγμένα ¦ Постави тук всичко, което имаш, дори смесено
+Donne tout ce que tu as, même mélangé : l’app trie, et te dit quoi faire avec quoi. ¦ Δώσε όλα όσα έχεις, ακόμη και αναμεμειγμένα: η εφαρμογή τα ταξινομεί και σου λέει τι να κάνεις με το καθένα. ¦ Дай всичко, което имаш, дори смесено: приложението ще го подреди и ще ти каже какво да правиш с всяко.
+Donne tout d’un coup, même mélangé : l’app dit ce qui va avec quoi, puis relie chaque photo à ce qu’on en dit. ¦ Δώσε τα όλα μαζί, ακόμη και αναμεμειγμένα: η εφαρμογή δείχνει τι πάει με τι και μετά συνδέει κάθε φωτογραφία με όσα λέγονται γι' αυτήν. ¦ Дай всичко наведнъж, дори смесено: приложението показва кое към кое отива, после свързва всяка снимка с това, което се казва за нея.
+Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre. ¦ Δώσε τα όλα μαζί, ακόμη και αναμεμειγμένα: η εφαρμογή συνδέει κάθε φωτογραφία με όσα λέγονται γι' αυτήν, και ελέγχεις πριν μπει οτιδήποτε. ¦ Дай всичко заедно, дори смесено: приложението свързва всяка снимка с това, което се казва за нея, и ти проверяваш, преди нещо да влезе.
+Donner les photos ¦ Δώσε φωτογραφίες ¦ Дай снимките
+Donner un dossier ¦ Δώσε έναν φάκελο ¦ Дай папка
+Dossier « {n} » créé, avec son panier 🧺 ¦ Ο φάκελος «{n}» δημιουργήθηκε μαζί με το καλάθι του 🧺 ¦ Папка „{n}“ е създадена, със своята кошница 🧺
+Étiquettes : {l} ¦ Ετικέτες: {l} ¦ Етикети: {l}
+Faire le recueil ¦ Φτιάξε τη συλλογή ¦ Направи сборника
+=fichier de données ¦ αρχείο δεδομένων|αρχεία δεδομένων ¦ файл с данни|файла с данни
+Il ne parle d’aucune de ces photos. ¦ Δεν μιλά για καμία από αυτές τις φωτογραφίες. ¦ Той не споменава нито една от тези снимки.
+Il s’ajoute à la liste, sous « Autre chose ». Tu peux le retirer dans les réglages. ¦ Προστίθεται στη λίστα, κάτω από το «Κάτι άλλο». Μπορείς να το αφαιρέσεις στις ρυθμίσεις. ¦ Добавя се към списъка, под „Нещо друго“. Можеш да го премахнеш в настройките.
+Ils parlent de la même chose ? L’app peut les relier : chaque photo avec ce qu’on en dit. ¦ Αναφέρονται στο ίδιο πράγμα; Η εφαρμογή μπορεί να τα συνδέσει: κάθε φωτογραφία με όσα λέγονται γι' αυτήν. ¦ Говорят ли за едно и също? Приложението може да ги свърже: всяка снимка с това, което се казва за нея.
+Ils s’ajoutent à la liste « L’ajouter pour ». ¦ Προστίθενται στη λίστα «Πρόσθεσέ το για». ¦ Добавят се към списъка „Добави го за“.
+Je cherche les photos dont il parle… ¦ Ψάχνω τις φωτογραφίες που αναφέρει… ¦ Търся снимките, които споменава…
+Je n’ai rien trouvé à lire ¦ Δεν βρήκα τίποτα να διαβάσω ¦ Не намерих нищо за четене
+je n’arrive pas à le lire : {err} ¦ Δεν μπορώ να το διαβάσω: {err} ¦ не мога да го прочета: {err}
+Je n’arrive pas à ouvrir : {l}. ¦ Δεν μπορώ να ανοίξω: {l}. ¦ Не мога да отворя: {l}.
+Je ne m’en sers pas : {l}. ¦ Δεν το χρησιμοποιώ: {l}. ¦ Не го използвам: {l}.
+Je regarde « {nom} »… ¦ Κοιτάζω το «{nom}»… ¦ Гледам „{nom}“…
+Je regarde les fichiers… ¦ Κοιτάζω τα αρχεία… ¦ Гледам файловете…
+Joindre ces photos à la fiche ¦ Επισύναψε αυτές τις φωτογραφίες στην καρτέλα ¦ Прикачи тези снимки към картона
+Joindre cette photo à la fiche ¦ Επισύναψε αυτή τη φωτογραφία στην καρτέλα ¦ Прикачи тази снимка към картона
+L’app dit ce qui va avec quoi : les photos et le tableau font un recueil, le PDF et la page web se lisent à côté des photos dont ils parlent. ¦ Η εφαρμογή δείχνει τι πάει με τι: οι φωτογραφίες και ο πίνακας φτιάχνουν μια συλλογή, το PDF και η ιστοσελίδα διαβάζονται δίπλα στις φωτογραφίες για τις οποίες μιλούν. ¦ Приложението показва кое към кое отива: снимките и таблицата съставят сборник, а PDF и уеб страницата се четат до снимките, за които говорят.
+L’app propose ce qui y est écrit, avec la page et la phrase. ¦ Η εφαρμογή προτείνει όσα είναι γραμμένα εκεί, με τη σελίδα και την πρόταση. ¦ Приложението предлага какво е написано там, със страницата и изречението.
+L’app propose ce qui y est écrit, avec la page, la phrase, et la photo dont elle parle. ¦ Η εφαρμογή προτείνει όσα είναι γραμμένα εκεί, με τη σελίδα, την πρόταση και τη φωτογραφία στην οποία αναφέρονται. ¦ Приложението предлага какво е написано там, със страницата, изречението и снимката, за която се говори.
+l’armée et les guerres ¦ ο στρατός και οι πόλεμοι ¦ армията и войните
+l’assistance ¦ η κοινωνική πρόνοια ¦ социалното подпомагане
+l’assistance et les hôpitaux ¦ η κοινωνική πρόνοια και τα νοσοκομεία ¦ социалното подпомагане и болниците
+l’enregistrement ¦ υπηρεσία καταχώρισης ¦ регистрацията
+l’enseignement ¦ η εκπαίδευση ¦ образованието
+L’hôpital, l’hospice ¦ Το νοσοκομείο, το γηροκομείο ¦ Болницата, богаделницата
+La guerre : victime, prisonnier, dommages ¦ Ο πόλεμος: θύμα, αιχμάλωτος, ζημιές ¦ Войната: жертва, военнопленник, щети
+la justice ¦ τα δικαστήρια ¦ съдилищата
+La liste est vide. Ce qui est déjà rangé dans l’app y reste. ¦ Η λίστα είναι άδεια. Ό,τι είναι ήδη αποθηκευμένο στην εφαρμογή μένει εκεί. ¦ Списъкът е празен. Това, което вече е записано в приложението, остава там.
+la page web « {nom} » et ses données ¦ η ιστοσελίδα «{nom}» και τα δεδομένα της ¦ уеб страницата „{nom}“ и нейните данни
+la police et les passeports ¦ η αστυνομία και τα διαβατήρια ¦ полицията и паспортите
+La réponse d’une IA ou d’un cousin : vérifiée ligne par ligne ¦ Η απάντηση μιας τεχνητής νοημοσύνης ή ενός ξαδέλφου: ελεγμένη γραμμή προς γραμμή ¦ Отговорът на изкуствен интелект или на братовчед: проверен ред по ред
+La vie de sa commune ¦ Η ζωή στον δήμο του ¦ Животът в общината му
+le cadastre ¦ το κτηματολόγιο ¦ кадастърът
+Le panier du dossier de personnes « {n} » ¦ Το καλάθι του φακέλου ατόμων «{n}» ¦ Кошницата на папката с хора „{n}“
+le tableau {l} ¦ τον πίνακα {l} ¦ таблицата {l}
+le travail ¦ η εργασία και τα επαγγέλματα ¦ работата и занаятите
+les biens nationaux ¦ τα εθνικά κτήματα ¦ националните имоти
+Les biens nationaux, un émigré ¦ Εθνικά κτήματα, ένας μετανάστης της Επανάστασης ¦ Националните имоти, емигрант от Революцията
+les cultes ¦ τα θρησκευτικά ¦ религиозните въпроси
+Les dossiers sont au-dessus de la liste ¦ Οι φάκελοι είναι πάνω από τη λίστα ¦ Папките са над списъка
+Les dossiers sont en dessous de la liste ¦ Οι φάκελοι είναι κάτω από τη λίστα ¦ Папките са под списъка
+les élections ¦ οι εκλογές ¦ изборите
+les familles et les seigneuries d’avant 1790 ¦ οι οικογένειες και οι φεουδαρχίες πριν από το 1790 ¦ семействата и господствата преди 1790
+les hypothèques ¦ οι υποθήκες ¦ ипотеките
+les justices de paix ¦ τα ειρηνοδικεία ¦ мировите съдилища
+Les listes d’électeurs ¦ Οι εκλογικοί κατάλογοι ¦ Избирателните списъци
+Les noms du tableau, sur les photos du recueil ¦ Τα ονόματα του πίνακα, στις φωτογραφίες της συλλογής ¦ Имената в таблицата, върху снимките на сборника
+Les papiers d’une famille, d’une seigneurie ¦ Τα χαρτιά μιας οικογένειας, μιας φεουδαρχίας ¦ Документите на семейство, на господство
+les papiers des communes ¦ τα χαρτιά των δήμων ¦ документите на общините
+Les photos dont il parle ¦ Οι φωτογραφίες για τις οποίες μιλά ¦ Снимките, за които говори
+les photos du recueil « {title} » ¦ οι φωτογραφίες της συλλογής «{title}» ¦ снимките от сборник „{title}“
+Les photos et le tableau : un recueil ¦ Οι φωτογραφίες και ο πίνακας: μια συλλογή ¦ Снимките и таблицата: сборник
+Les ranger ensemble ¦ Βάλ' τα μαζί ¦ Подреди ги заедно
+les tableaux {l} ¦ τους πίνακες {l} ¦ таблиците {l}
+les tribunaux de première instance ¦ τα πρωτοδικεία ¦ първоинстанционните съдилища
+Lire « {nom} » ¦ Διάβασε το «{nom}» ¦ Прочети „{nom}“
+Lire avec les photos ¦ Διάβασε με τις φωτογραφίες ¦ Чети със снимките
+Manquantes ¦ Που λείπουν ¦ Липсващи
+Mes documents ¦ Τα έγγραφά μου ¦ Моите документи
+Mettre les dossiers au-dessus de la liste ¦ Βάλε τους φακέλους πάνω από τη λίστα ¦ Постави папките над списъка
+Mettre les dossiers en dessous de la liste ¦ Βάλε τους φακέλους κάτω από τη λίστα ¦ Постави папките под списъка
+Mettre les noms ¦ Πρόσθεσε τα ονόματα ¦ Добави имената
+Montrer les dossiers qui ont cette étiquette ¦ Δείξε τους φακέλους με αυτή την ετικέτα ¦ Покажи папките с този етикет
+ne cite aucune de tes photos ¦ δεν αναφέρει καμία από τις φωτογραφίες σου ¦ не споменава нито една от твоите снимки
+Nom, couleur, étiquettes, note… ¦ Όνομα, χρώμα, ετικέτες, σημείωση… ¦ Име, цвят, етикети, бележка…
+Où montrer tous tes dossiers ¦ Πού να εμφανίζονται όλοι οι φάκελοί σου ¦ Къде да показва всичките ти папки
+Ouvrir Documents ¦ Άνοιγμα Εγγράφων ¦ Отвори Документи
+Ouvrir la photo {k} ¦ Άνοιγμα της φωτογραφίας {k} ¦ Отвори снимка {k}
+Ouvrir son panier ¦ Άνοιγμα του καλαθιού του ¦ Отвори кошницата му
+parle de tes photos ({l}…) ¦ μιλά για τις φωτογραφίες σου ({l}…) ¦ говори за твоите снимки ({l}…)
+Passer à la nouvelle fenêtre ¦ Μετάβαση στο νέο παράθυρο ¦ Премини към новия прозорец
+personnes|Dossier ¦ Φάκελος ¦ Папка
+personnes|Dossiers ¦ Φάκελοι ¦ Папки
+personnes|Tous les dossiers ¦ Όλοι οι φάκελοι ¦ Всички папки
+Photo {k} : c’est bien elle. ¦ Φωτογραφία {k}: αυτή είναι. ¦ Снимка {k}: точно тя е.
+Photo {k} : ce n’est pas elle. ¦ Φωτογραφία {k}: δεν είναι αυτή. ¦ Снимка {k}: не е тя.
+=photo déjà là ¦ φωτογραφία ήδη εκεί|φωτογραφίες ήδη εκεί ¦ снимка вече там|снимки вече там
+Photos d’un document ¦ Φωτογραφίες για ένα έγγραφο ¦ Снимки към документ
+Photos, PDF, page web (.html), Word, tableau Excel ou LibreOffice, ou un .zip avec tout dedans. L’app les trie ici, sur ton ordinateur : rien ne part, et rien n’est ajouté sans toi. ¦ Φωτογραφίες, PDF, ιστοσελίδα (.html), Word, πίνακας Excel ή LibreOffice, ή ένα .zip με όλα μέσα. Η εφαρμογή τα ταξινομεί εδώ, στον υπολογιστή σου: τίποτα δεν στέλνεται και τίποτα δεν προστίθεται χωρίς εσένα. ¦ Снимки, PDF, уеб страница (.html), Word, таблица Excel или LibreOffice, или .zip с всичко вътре. Приложението ги подрежда тук, на твоя компютър: нищо не се изпраща и нищо не се добавя без теб.
+Photos, PDF, page web, tableau : l’app trie, et relie chaque photo à ce qu’on en dit. ¦ Φωτογραφίες, PDF, ιστοσελίδα, πίνακας: η εφαρμογή ταξινομεί και συνδέει κάθε φωτογραφία με όσα λέγονται γι' αυτήν. ¦ Снимки, PDF, уеб страница, таблица: приложението подрежда и свързва всяка снимка с това, което се казва за нея.
+Photos, PDF, page web, tableau : tout est trié et relié. ¦ Φωτογραφίες, PDF, ιστοσελίδα, πίνακας: όλα ταξινομημένα και συνδεδεμένα. ¦ Снимки, PDF, уеб страница, таблица: всичко е подредено и свързано.
+Pour la fiche de {name} ¦ Για την καρτέλα του {name} ¦ За картона на {name}
+Pourquoi absents ? La liste officielle ne contient que les inventaires que les services d’archives départementales ont fournis à FranceArchives (version du 27 août 2025), et elle n’en a aucun pour eux. Leurs archives ont quand même leur propre site. ¦ Γιατί λείπουν; Ο επίσημος κατάλογος περιέχει μόνο τα ευρετήρια που έδωσαν στο FranceArchives οι νομαρχιακές υπηρεσίες αρχείων (έκδοση της 27ης Αυγούστου 2025), και δεν έχει κανένα γι' αυτές. Τα αρχεία τους έχουν πάντως τη δική τους ιστοσελίδα. ¦ Защо липсват? Официалният списък съдържа само описите, които департаментските архиви са предоставили на FranceArchives (версия от 27 август 2025), и за тях няма нито един. Архивите им имат собствен уебсайт.
+Prendre aussi celles dont il ne parle pas ¦ Πάρε και αυτές που δεν αναφέρει ¦ Вземи и тези, които не споменава
+Ranger ce qu’on a trouvé (photos, PDF, page web) ¦ Τακτοποίηση όσων βρέθηκαν (φωτογραφίες, PDF, ιστοσελίδα) ¦ Подреди намереното (снимки, PDF, уеб страница)
+Ranger sans partir de là ¦ Αποθήκευσε χωρίς να ξεκινήσεις από εδώ ¦ Подреди, без да започваш оттам
+Regarde là pour : {acte} ¦ Κοίτα εδώ για: {acte} ¦ Потърси тук за: {acte}
+Sa fiche n’a pas encore de commune française : ajoute un lieu de naissance, de mariage ou de décès. ¦ Η καρτέλα του δεν έχει ακόμη ελληνικό δήμο: πρόσθεσε τόπο γέννησης, γάμου ή θανάτου. ¦ Картонът още няма френска община: добави място на раждане, брак или смърт.
+Ses achats, ses ventes, ses dettes ¦ Οι αγορές, οι πωλήσεις, τα χρέη του ¦ Покупките, продажбите, дълговете му
+Ses terres, sa maison ¦ Τα χωράφια του, το σπίτι του ¦ Земите му, къщата му
+Son divorce ¦ Το διαζύγιό του ¦ Развода му
+Son école ¦ Το σχολείο του ¦ Училището му
+Son métier, son entreprise ¦ Το επάγγελμά του, η επιχείρησή του ¦ Професията му, бизнесът му
+Son testament ¦ Η διαθήκη του ¦ Завещанието му
+Sujet retiré de la liste. ¦ Το θέμα αφαιρέθηκε από τη λίστα. ¦ Темата е премахната от списъка.
+Tes {n} n’ont ni tableau ni texte avec elles. Range-les dans Documents, ou ajoute ici ce qui en parle. ¦ Οι {n} σου δεν έχουν ούτε πίνακα ούτε κείμενο. Βάλ' τις στα Έγγραφα ή πρόσθεσε εδώ ό,τι μιλά γι' αυτές. ¦ Твоите {n} нямат нито таблица, нито текст. Подреди ги в Документи или добави тук какво ги споменава.
+Tes {n} partent avec le document : l’app garde celles dont il parle, et te demande pour les autres. ¦ Οι {n} σου πάνε μαζί με το έγγραφο: η εφαρμογή κρατά όσες αναφέρει και ρωτά για τις υπόλοιπες. ¦ Твоите {n} отиват с документа: приложението запазва тези, за които той говори, и те пита за останалите.
+Tes sujets ¦ Τα θέματά σου ¦ Твоите теми
+Tout d’un coup ¦ Όλα μαζί ¦ Всичко наведнъж
+Tout enlever d’ici ¦ Αφαίρεσε όλα από εδώ ¦ Премахни всичко оттук
+Tout ira dans l’enquête « {title} » ¦ Όλα θα πάνε στην έρευνα «{title}» ¦ Всичко ще отиде в проучването „{title}“
+toutes mes photos ¦ όλες μου οι φωτογραφίες ¦ всичките ми снимки
+Tu donnes tout : tes photos, le PDF, la page web, le tableau. ¦ Δίνεις τα πάντα: τις φωτογραφίες σου, το PDF, την ιστοσελίδα, τον πίνακα. ¦ Даваш всичко: снимките си, PDF, уеб страницата, таблицата.
+Tu vérifies une info après l’autre. Elle va sur la bonne fiche, avec sa photo, sa page et sa phrase. ¦ Ελέγχεις μία πληροφορία τη φορά. Πηγαίνει στη σωστή καρτέλα, με τη φωτογραφία, τη σελίδα και την πρόταση της. ¦ Проверяваш по една информация. Тя отива на правилния картон, със своята снимка, страница и изречение.
+Un autre papier ¦ Ένα άλλο χαρτί ¦ Друг документ
+Un enfant trouvé, un enfant assisté ¦ Ένα εγκαταλελειμμένο παιδί, ένα παιδί υπό επιτροπεία ¦ Намерено дете, отгледано дете
+un livre en images : « {nom} » ¦ ένα βιβλίο σε εικόνες: «{nom}» ¦ книга с картинки: „{nom}“
+Un panier du même nom, avec les personnes du dossier : pour garder de côté ce qu’il te reste à chercher. ¦ Ένα καλάθι με το ίδιο όνομα, με τα άτομα του φακέλου: για να κρατάς στην άκρη ό,τι σου μένει να ψάξεις. ¦ Кошница със същото име, с хората от папката: за да отделиш настрана това, което още трябва да търсиш.
+Un passeport, une naturalisation ¦ Ένα διαβατήριο, μια πολιτογράφηση ¦ Паспорт, натурализация
+Un PDF, une page web ou un tableau parle de ces photos ? L’app peut tout relier. ¦ Ένα PDF, μια ιστοσελίδα ή ένας πίνακας μιλά για αυτές τις φωτογραφίες; Η εφαρμογή μπορεί να τα συνδέσει όλα. ¦ PDF, уеб страница или таблица говори за тези снимки? Приложението може да свърже всичко.
+Un prêtre, une religieuse, une confrérie ¦ Ένας ιερέας, μια καλόγρια, μια αδελφότητα ¦ Свещеник, монахиня, братство
+Un procès, une condamnation, la prison ¦ Μια δίκη, μια καταδίκη, η φυλακή ¦ Процес, присъда, затвор
+Un sujet à toi ¦ Ένα θέμα δικό σου ¦ Твоя собствена тема
+Un sujet à toi… ¦ Ένα θέμα δικό σου… ¦ Твоя собствена тема…
+Une médaille, un moulin, un naufrage… ¦ Ένα μετάλλιο, ένας μύλος, ένα ναυάγιο… ¦ Медал, мелница, корабокрушение…
+Une tutelle, un conseil de famille ¦ Μια επιτροπεία, ένα οικογενειακό συμβούλιο ¦ Попечителство, семеен съвет
+Voici l’ordre à suivre ¦ Ιδού η σειρά που πρέπει να ακολουθηθεί ¦ Ето редът, който да следваш
+Voici quoi faire ¦ Ιδού τι πρέπει να κάνεις ¦ Ето какво да направиш
+Y mettre aussi les personnes que je rangerai plus tard dans ce dossier ¦ Πρόσθεσε εδώ και τα άτομα που θα βάλω αργότερα σε αυτόν τον φάκελο ¦ Включи и хората, които ще добавя по-късно в тази папка
+# serveur
+Impossible de supprimer {file} ¦ Δεν είναι δυνατή η διαγραφή του {file} ¦ Файлът {file} не може да бъде изтрит.
+Suppression globale INSEE interrompue : {err} ¦ Η συνολική διαγραφή των δεδομένων INSEE διακόπηκε: {err} ¦ Глобалното изтриване на INSEE данните е прекъснато: {err}
+Snapshot incomplet pour {nom}. ¦ Ατελές στιγμιότυπο για το {nom}. ¦ Непълна снимка за {nom}.
+Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« {nom} ») : elle n’est pas ouverte. ¦ Αυτό το αρχείο περιέχει ένα αρχείο φθαρμένο ή μεγαλύτερο από το δηλωμένο («{nom}»): δεν ανοίχτηκε. ¦ Този архив съдържа повреден файл или файл по-голям от обявения („{nom}“): не е отворен.
+Cette archive contient un chemin interdit (« {nom} ») : elle n’est pas ouverte. ¦ Αυτό το αρχείο περιέχει απαγορευμένη διαδρομή («{nom}»): δεν ανοίχτηκε. ¦ Този архив съдържа забранен път („{nom}“): не е отворен.
+Cette archive contient un fichier anormal (« {nom} ») : elle n’est pas ouverte. ¦ Αυτό το αρχείο περιέχει ασυνήθιστο αρχείο («{nom}»): δεν ανοίχτηκε. ¦ Този архив съдържа необичаен файл („{nom}“): не е отворен.
+Impossible d’annuler : cette fiche a été reliée à des personnes entre-temps (parents, enfants ou conjoint). ¦ Δεν μπορεί να ακυρωθεί: αυτή η καρτέλα συνδέθηκε στο μεταξύ με άτομα (γονείς, παιδιά ή σύζυγο). ¦ Не може да се отмени: този картон междувременно е бил свързан с хора (родители, деца или съпруг/а).
+Téléchargement interrompu. Vérifie la connexion à Internet. ¦ Η λήψη διακόπηκε. Έλεγξε τη σύνδεσή σου στο Ίντερνετ. ¦ Изтеглянето е прекъснато. Провери интернет връзката.
+Téléchargement interrompu ({err}). Vérifie la connexion à Internet. ¦ Η λήψη διακόπηκε ({err}). Έλεγξε τη σύνδεσή σου στο Ίντερνετ. ¦ Изтеглянето е прекъснато ({err}). Провери интернет връзката.
+Ce fichier n’est pas un fichier d’adresses de la BAN (colonne « {nom} » absente). ¦ Αυτό το αρχείο δεν είναι αρχείο διευθύνσεων BAN (λείπει η στήλη «{nom}»). ¦ Този файл не е файл с адреси от BAN (колоната „{nom}“ липсва).
+Le site ne répond pas : vérifie la connexion à internet. ¦ Ο ιστότοπος δεν απαντά: έλεγξε τη σύνδεση στο Ίντερνετ. ¦ Сайтът не отговаря: провери интернет връзката.
+Le site ne répond pas ({err}) : vérifie la connexion à internet. ¦ Ο ιστότοπος δεν απαντά ({err}): έλεγξε τη σύνδεση στο Ίντερνετ. ¦ Сайтът не отговаря ({err}): провери интернет връзката.
+Chiffrement impossible : {file} ¦ Η κρυπτογράφηση απέτυχε: {file} ¦ Криптирането не е успешно: {file}
+Ce fichier n’est pas une base du Carnet numérique des ancêtres (tables absentes : {nom}). ¦ Αυτό το αρχείο δεν είναι βάση του Carnet numérique des ancêtres (λείπουν πίνακες: {nom}). ¦ Този файл не е база на Carnet numérique des ancêtres (липсват таблици: {nom}).
+La base est abîmée (contrôle d’intégrité : {err}). ¦ Η βάση είναι κατεστραμμένη (έλεγχος ακεραιότητας: {err}). ¦ Базата е повредена (проверка на целостта: {err}).
+Copie impossible : {file} ¦ Η αντιγραφή απέτυχε: {file} ¦ Копирането не е успешно: {file}
+Tableau trop lourd. ¦ Ο πίνακας είναι πολύ μεγάλος. ¦ Таблицата е твърде голяма.
+Trop de liens sur une seule parcelle ({n} au plus). ¦ Πάρα πολλές συνδέσεις σε ένα τεμάχιο ({n} το πολύ). ¦ Твърде много връзки към един парцел ({n} най-много).
+Carnet introuvable. ¦ Το τετράδιο δεν βρέθηκε. ¦ Тетрадката не е намерена.
+Sorte de ligne impossible. ¦ Αυτό το είδος γραμμής δεν είναι δυνατό. ¦ Такъв вид ред не е възможен.
+Fichier trop gros (4 Mo au plus). ¦ Πολύ μεγάλο αρχείο (το πολύ 4 MB). ¦ Файлът е твърде голям (4 MB най-много).
+Partie inconnue. ¦ Άγνωστο μέρος. ¦ Непознат раздел.
+Trop de formes dans une couche ({n} au plus). ¦ Πάρα πολλά σχήματα σε ένα επίπεδο ({n} το πολύ). ¦ Твърде много форми в един слой ({n} най-много).
+Trop de couches sur une carte ({n} au plus). ¦ Πάρα πολλά επίπεδα σε έναν χάρτη ({n} το πολύ). ¦ Твърде много слоеве на една карта ({n} най-много).
+Ce fichier n’a pas les colonnes attendues ({nom} manque) : rien n’a été installé. ¦ Αυτό το αρχείο δεν έχει τις αναμενόμενες στήλες (λείπει το {nom}): δεν εγκαταστάθηκε τίποτα. ¦ Файлът няма очакваните колони ({nom} липсва): нищо не е инсталирано.
+La base est trop grande pour cet export (plus de {n} fiches). ¦ Η βάση είναι πολύ μεγάλη για αυτή την εξαγωγή (πάνω από {n} καρτέλες). ¦ Базата е твърде голяма за този експорт (повече от {n} картона).
+Annuaire des entreprises injoignable. ¦ Ο κατάλογος επιχειρήσεων δεν είναι προσβάσιμος. ¦ Директорията на фирмите е недостъпна.
+Annuaire des entreprises injoignable : {err}. ¦ Ο κατάλογος επιχειρήσεων δεν είναι προσβάσιμος: {err}. ¦ Директорията на фирмите е недостъпна: {err}.
+Copie illisible. ¦ Μη αναγνώσιμο αντίγραφο. ¦ Нечетимо копие.
+Fichier Hérédis non reconnu (table « {nom} » absente). Les fichiers Hérédis antérieurs à 2019 doivent être exportés en GEDCOM. ¦ Το αρχείο Hérédis δεν αναγνωρίστηκε (λείπει ο πίνακας «{nom}»). Τα αρχεία Hérédis πριν από το 2019 πρέπει να εξαχθούν σε μορφή GEDCOM. ¦ Файлът Hérédis не е разпознат (таблицата „{nom}“ липсва). Файловете Hérédis отпреди 2019 трябва да се експортират като GEDCOM.
+copie illisible ({err}) : disque ou clé à vérifier ¦ μη αναγνώσιμο αντίγραφο ({err}): έλεγξε τον δίσκο ή τη μονάδα USB ¦ нечетимо копие ({err}): провери диска или USB флашката
+Fichier manquant dans le modèle : {file} ¦ Λείπει αρχείο από το πρότυπο: {file} ¦ Файлът липсва в шаблона: {file}
+Ce modèle utilise une compression ({nom}) que le plan ne sait pas encore lire. ¦ Αυτό το πρότυπο χρησιμοποιεί συμπίεση ({nom}) που το σχέδιο δεν μπορεί ακόμη να διαβάσει. ¦ Този шаблон използва компресия ({nom}), която планът още не може да чете.
+Fichier manquant dans le pack : {file} ¦ Λείπει αρχείο από το πακέτο: {file} ¦ Файлът липсва в пакета: {file}
+Fichier trop gros dans le pack : {file} ¦ Πολύ μεγάλο αρχείο στο πακέτο: {file} ¦ Файлът в пакета е твърде голям: {file}
+Lecture impossible : {file} ¦ Δεν είναι δυνατή η ανάγνωση: {file} ¦ Не може да се прочете: {file}
+Pas de réponse de {nom} : vérifie la connexion à Internet. ¦ Καμία απάντηση από το {nom}: έλεγξε τη σύνδεση στο Ίντερνετ. ¦ Няма отговор от {nom}: провери интернет връзката.
+La source a répondu « {err} » pour {nom}. ¦ Η πηγή απάντησε «{err}» για το {nom}. ¦ Източникът отговори „{err}“ за {nom}.
+Ce fichier n’est pas une base RootsMagic : la table {nom} manque. ¦ Αυτό το αρχείο δεν είναι βάση RootsMagic: λείπει ο πίνακας {nom}. ¦ Този файл не е база RootsMagic: таблицата {nom} липсва.
+Ce fichier n’est pas une base RootsMagic lisible : la table {nom} n’a pas ses colonnes habituelles. ¦ Αυτό το αρχείο δεν είναι αναγνώσιμη βάση RootsMagic: ο πίνακας {nom} δεν έχει τις συνήθεις στήλες του. ¦ Този файл не е четима база RootsMagic: таблицата {nom} няма обичайните си колони.
+Ce fichier Gramps est anormalement gros une fois ouvert (plus de {n} Mo) : il n’est pas ouvert. ¦ Αυτό το αρχείο Gramps είναι ασυνήθιστα μεγάλο όταν ανοίξει (πάνω από {n} MB): δεν ανοίχτηκε. ¦ Този файл Gramps е необичайно голям след отваряне (над {n} MB): не е отворен.
+Ce fichier Gramps est trop gros (plus de {n} Mo). ¦ Αυτό το αρχείο Gramps είναι πολύ μεγάλο (πάνω από {n} MB). ¦ Този файл Gramps е твърде голям (над {n} MB).
+Ce paquet Gramps contient un chemin interdit (« {nom} ») : il n’est pas ouvert. ¦ Αυτό το πακέτο Gramps περιέχει απαγορευμένη διαδρομή («{nom}»): δεν ανοίχτηκε. ¦ Този пакет Gramps съдържа забранен път („{nom}“): не е отворен.
+Impossible d’annuler : le lieu n° {n} existe de nouveau. ¦ Δεν μπορεί να ακυρωθεί: ο τόπος αρ. {n} υπάρχει ξανά. ¦ Не може да се отмени: място № {n} съществува отново.
+Pas assez de place sur le disque pour ce pack (il faut environ {n} Go de libres). ¦ Δεν υπάρχει αρκετός χώρος στον δίσκο για αυτό το πακέτο (χρειάζονται περίπου {n} GB ελεύθερα). ¦ Няма достатъчно място на диска за този пакет (нужни са около {n} GB свободно).
+Impossible d’écrire la copie de sécurité « {file} ». ¦ Δεν είναι δυνατή η εγγραφή του αντιγράφου ασφαλείας «{file}». ¦ Не може да се запише резервното копие „{file}“.
+Projet vide. ¦ Κενό έργο. ¦ Празен проект.
+L’aperçu léger n’a pas pu être fait. ¦ Η ελαφριά προεπισκόπηση δεν μπόρεσε να γίνει. ¦ Леката визуализация не можа да се направи.
+L’aperçu léger n’a pas pu être fait ({err}). ¦ Η ελαφριά προεπισκόπηση δεν μπόρεσε να γίνει ({err}). ¦ Леката визуализация не можа да се направи ({err}).
+Fichier de réponses refusé : il contient du HTML (« {nom} »). ¦ Το αρχείο απαντήσεων απορρίφθηκε: περιέχει HTML («{nom}»). ¦ Файлът с отговори е отказан: съдържа HTML („{nom}“).
+Ce fichier est trop gros pour un fichier de réponses ({n} Ko au plus). ¦ Αυτό το αρχείο είναι πολύ μεγάλο για αρχείο απαντήσεων (το πολύ {n} KB). ¦ Файлът е твърде голям за файл с отговори ({n} KB най-много).
+Fichier de réponses refusé : il contient des données inattendues (« {nom} »). ¦ Το αρχείο απαντήσεων απορρίφθηκε: περιέχει μη αναμενόμενα δεδομένα («{nom}»). ¦ Файлът с отговори е отказан: съдържа неочаквани данни („{nom}“).
+Fichier de réponses incomplet : « {nom} » manque. ¦ Ατελές αρχείο απαντήσεων: λείπει το «{nom}». ¦ Файлът с отговори е непълен: липсва „{nom}“.
+Une carte garde {n} photos et vidéos au plus. ¦ Ένας χάρτης κρατά το πολύ {n} φωτογραφίες και βίντεο. ¦ Една карта пази най-много {n} снимки и видеа.
+Relation introuvable. ¦ Η σχέση δεν βρέθηκε. ¦ Връзката не е намерена.
+la copie n’a pas passé le contrôle d’intégrité ({err}) ¦ το αντίγραφο δεν πέρασε τον έλεγχο ακεραιότητας ({err}) ¦ копието не премина проверката за целостта ({err})
+Cette copie est abîmée (contrôle d’intégrité : {err}) : choisis-en une autre. ¦ Αυτό το αντίγραφο είναι κατεστραμμένο (έλεγχος ακεραιότητας: {err}): επίλεξε άλλο. ¦ Това копие е повредено (проверка на целостта: {err}): избери друго.
+Trop de personnes sur un seul acte ({n} au plus). ¦ Πάρα πολλά άτομα σε μία πράξη (το πολύ {n}). ¦ Твърде много хора в един акт ({n} най-много).
+Trop de biens sur un seul acte ({n} au plus). ¦ Πάρα πολλά περιουσιακά στοιχεία σε μία πράξη (το πολύ {n}). ¦ Твърде много имоти в един акт ({n} най-много).
+Table inconnue. ¦ Άγνωστος πίνακας. ¦ Непозната таблица.
+Sorte de soin inconnue. ¦ Άγνωστο είδος φροντίδας. ¦ Непознат вид грижа.
+Donne une note entre 1 et {n}. ¦ Δώσε βαθμό μεταξύ 1 και {n}. ¦ Дай оценка между 1 и {n}.
+Page inconnue. ¦ Άγνωστη σελίδα. ¦ Непозната страница.
+Plan introuvable. ¦ Το σχέδιο δεν βρέθηκε. ¦ Планът не е намерен.
+Case inconnue. ¦ Άγνωστο κουτί. ¦ Непознато поле (отметка или клетка).
+Accueil introuvable. ¦ Το φιλοξενείο δεν βρέθηκε. ¦ Приемното семейство не е намерено.
+Dis quel soin. ¦ Πες ποια φροντίδα δόθηκε. ¦ Кажи коя грижа е била предоставена.
+Petit introuvable. ¦ Το νεογέννητο ζώο δεν βρέθηκε. ¦ Малкото животно не е намерено.
+Sorte de ligne inconnue. ¦ Άγνωστο είδος γραμμής. ¦ Непознат вид ред.
+Professionnel introuvable. ¦ Ο επαγγελματίας δεν βρέθηκε. ¦ Специалистът не е намерен.
+Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Η εξαγωγή δεν είναι δυνατή: τα εμπιστευτικά στοιχεία δεν μπόρεσαν να αφαιρεθούν. Δοκίμασε ξανά σε λίγο. ¦ Експортът не е възможен: поверителните елементи не можаха да бъдат премахнати. Опитай отново след малко.
+Ce dossier ne peut pas être modifié : {file} ¦ Αυτός ο φάκελος δεν μπορεί να αλλάξει: {file} ¦ Тази папка не може да се променя: {file}
+Rien n’a été fusionné : {err} ¦ Δεν συγχωνεύτηκε τίποτα: {err} ¦ Нищо не е обединено: {err}
+Annulation impossible : {err} ¦ Αδυναμία αναίρεσης: {err} ¦ Отмяната не е възможна: {err}
+Mesure introuvable. ¦ Η μέτρηση δεν βρέθηκε. ¦ Мярката не е намерена.
+Impossible de créer le dossier {file}. ¦ Δεν είναι δυνατή η δημιουργία του φακέλου {file}. ¦ Папката {file} не може да се създаде.
+Le service a répondu par une erreur ({n}). ¦ Η υπηρεσία απάντησε με σφάλμα ({n}). ¦ Услугата отговори с грешка ({n}).
+Le service a répondu par une erreur ({n}) : {err}. ¦ Η υπηρεσία απάντησε με σφάλμα ({n}): {err}. ¦ Услугата отговори с грешка ({n}): {err}.
+Un classeur a de 1 à {n} feuilles. ¦ Ένα βιβλίο εργασίας έχει από 1 έως {n} φύλλα. ¦ Работната книга има от 1 до {n} листа.
+lecture automatique ¦ αυτόματη ανάγνωση ¦ автоматично разчитане
+lecture|facile ¦ εύκολο ¦ лесно
+lecture|moyen ¦ μέτριο ¦ средно
+lecture|difficile ¦ δύσκολο ¦ трудно
+Meilleur : {n} % ¦ Καλύτερο: {n} % ¦ Най-добро: {n} %
+lecture|« le 3e 7bre » = le 3 septembre ¦ «le 3e 7bre» = 3 Σεπτεμβρίου ¦ „le 3e 7bre“ = 3 септември
+lecture|« Martin Pierre id. » = même métier, même lieu… ¦ «Martin Pierre id.» = ίδιο επάγγελμα, ίδιος τόπος… ¦ „Martin Pierre id.“ = същата професия, същото място …
+lecture|« d° » dans la colonne du lieu = même lieu ¦ «d°» στη στήλη του τόπου = ίδιος τόπος ¦ „d°“ в колоната за място = същото място
+lecture|« baptizatus est » = a été baptisé ¦ «baptizatus est» = βαπτίστηκε ¦ „baptizatus est“ = е бил кръстен
+lecture|« natus heri » = né hier ¦ «natus heri» = γεννήθηκε χθες ¦ „natus heri“ = роден вчера
+lecture|« filius defuncti Joannis » = fils de feu Jean ¦ «filius defuncti Joannis» = γιος του αποθανόντος Ιωάννη ¦ „filius defuncti Joannis“ = син на починалия Йоан
+lecture|« filius Petri » = fils de Pierre ¦ «filius Petri» = γιος του Πέτρου ¦ „filius Petri“ = син на Петър
+lecture|« die prima », « die decima » : le jour peut aussi être au féminin ¦ «die prima», «die decima»: η ημέρα μπορεί να είναι και θηλυκού γένους ¦ „die prima“, „die decima“: денят може да бъде и в женски род.
+lecture|« ἀναδόχου ὄντος τοῦ … » = le parrain étant … ¦ «ἀναδόχου ὄντος τοῦ …» = ο νονός όντας … ¦ „ἀναδόχου ὄντος τοῦ …“ = когато кръстникът е …
+lecture|« ist getauft worden » = a été baptisé ¦ «ist getauft worden» = βαπτίστηκε ¦ „ist getauft worden“ = е бил кръстен
+lecture|« alt 72 Jahre » = âgé de 72 ans ¦ «alt 72 Jahre» = σε ηλικία 72 ετών ¦ „alt 72 Jahre“ = на 72 години
+lecture|« den 3ten » = le 3 ¦ «den 3ten» = την 3η ¦ „den 3ten“ = на 3-ти
+lecture|« en oad a 70 bloaz » = à l’âge de 70 ans ¦ «en oad a 70 bloaz» = σε ηλικία 70 ετών ¦ „en oad a 70 bloaz“ = на 70 години
+lecture|« dia vint de maig de l’any mil set-cents » = le 20 mai 1700 ¦ «dia vint de maig de l’any mil set-cents» = 20 Μαΐου 1700 ¦ „dia vint de maig de l’any mil set-cents“ = 20 май 1700
+lecture|« 70 godina » = 70 ans ¦ «70 godina» = 70 ετών ¦ „70 godina“ = 70 години
+lecture|« 72 Aar gammel » = âgé de 72 ans ¦ «72 Aar gammel» = σε ηλικία 72 ετών ¦ „72 Aar gammel“ = на 72 години
+lecture|« 64 éves » = âgé de 64 ans ¦ «64 éves» = σε ηλικία 64 ετών ¦ „64 éves“ = на 64 години
+lecture|« nato ieri » = né hier ¦ «nato ieri» = γεννήθηκε χθες ¦ „nato ieri“ = роден вчера
+lecture|« 70 metų » = 70 ans ¦ «70 metų» = 70 ετών ¦ „70 metų“ = 70 години
+lecture|« is gedoopt » = a été baptisé ¦ «is gedoopt» = βαπτίστηκε ¦ „is gedoopt“ = е бил кръстен
+lecture|« oud zestig jaren » = âgé de soixante ans ¦ «oud zestig jaren» = σε ηλικία εξήντα ετών ¦ „oud zestig jaren“ = на шестдесет години
+lecture|« 26 Aar » = 26 ans ¦ «26 Aar» = 26 ετών ¦ „26 Aar“ = 26 години
+lecture|« na chrzcie świętym » = au saint baptême ¦ «na chrzcie świętym» = κατά την αγία βάπτιση ¦ „na chrzcie świętym“ = при светото кръщение
+lecture|« z jego małżonki » = de son épouse ¦ «z jego małżonki» = από τη σύζυγο ¦ „z jego małżonki“ = от съпругата
+lecture|« aos vinte dias do mês de maio » = le 20 mai ¦ «aos vinte dias do mês de maio» = 20 Μαΐου ¦ „aos vinte dias do mês de maio“ = 20 май
+lecture|« mil oitocentos e vinte » = 1820 ¦ «mil oitocentos e vinte» = 1820 ¦ „mil oitocentos e vinte“ = 1820
+lecture|« de 70 ani » = âgé de 70 ans ¦ «de 70 ani» = σε ηλικία 70 ετών ¦ „de 70 ani“ = на 70 години
+lecture|« 60 rokov » = 60 ans ¦ «60 rokov» = 60 ετών ¦ „60 rokov“ = 60 години
+lecture|« 68 let » = 68 ans ¦ «68 let» = 68 ετών ¦ „68 let“ = 68 години
+lecture|« 74 år gammal » = âgé de 74 ans ¦ «74 år gammal» = σε ηλικία 74 ετών ¦ „74 år gammal“ = на 74 години
+lecture|« 64 let » = 64 ans ¦ «64 let» = 64 ετών ¦ „64 let“ = 64 години

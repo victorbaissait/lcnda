@@ -188,37 +188,37 @@ lien|grand-mère ¦ gjyshja ¦ in-nanna
 lien|grand-père ¦ gjyshi ¦ in-nannu
 lien|arrière-grand-mère ¦ stërgjyshja ¦ il-bużnanna
 lien|arrière-grand-père ¦ stërgjyshi ¦ il-bużnannu
-lien|arrière-arrière-grand-mère ¦ stër-stërgjyshja ¦ in-nanna tal-bużnanna
-lien|arrière-arrière-grand-père ¦ stër-stërgjyshi ¦ in-nannu tal-bużnannu
+lien|arrière-arrière-grand-mère ¦ stër-stërgjyshja ¦ omm il-bużnanna
+lien|arrière-arrière-grand-père ¦ stër-stërgjyshi ¦ missier il-bużnannu
 lien|fille ¦ vajza ¦ it-tifla
 lien|fils ¦ djali ¦ it-tifel
 lien|enfant ¦ fëmija ¦ il-wild
 lien|petite-fille ¦ mbesa ¦ in-neputija
 lien|petit-fils ¦ nipi ¦ in-neputi
-lien|arrière-petite-fille ¦ stërmbesa ¦ il-bużnanna (neputija)
-lien|arrière-petit-fils ¦ stërnipi ¦ il-bużnannu (neputi)
-lien|arrière-arrière-petite-fille ¦ stër-stërmbesa ¦ in-neputija tal-bużnanna
-lien|arrière-arrière-petit-fils ¦ stër-stërnipi ¦ in-neputi tal-bużnannu
+lien|arrière-petite-fille ¦ stërmbesa ¦ il-bużneputija
+lien|arrière-petit-fils ¦ stërnipi ¦ il-bużneputi
+lien|arrière-arrière-petite-fille ¦ stër-stërmbesa ¦ bint il-bużneputi
+lien|arrière-arrière-petit-fils ¦ stër-stërnipi ¦ iben il-bużneputi
 lien|sœur ¦ motra ¦ oħt
 lien|frère ¦ vëllai ¦ ħu
 lien|tante ¦ halla / teta ¦ iz-zija
 lien|oncle ¦ xhaxhai / daja ¦ iz-ziju
-lien|grand-tante ¦ halla e prindit ¦ iz-zija l-kbira
-lien|grand-oncle ¦ xhaxhai i prindit ¦ iz-ziju l-kbir
-lien|arrière-grand-tante ¦ halla e gjyshit ¦ il-bużzija
-lien|arrière-grand-oncle ¦ xhaxhai i gjyshit ¦ il-bużziju
-lien|arrière-arrière-grand-tante ¦ halla e stërgjyshit ¦ iz-zija tal-bużnannu
-lien|arrière-arrière-grand-oncle ¦ xhaxhai i stërgjyshit ¦ iz-ziju tal-bużnannu
+lien|grand-tante ¦ motra e gjyshit ose e gjyshes ¦ iz-zija tal-ġenitur
+lien|grand-oncle ¦ vëllai i gjyshit ose i gjyshes ¦ iz-ziju tal-ġenitur
+lien|arrière-grand-tante ¦ motra e stërgjyshit ose e stërgjyshes ¦ iz-zija tan-nannu
+lien|arrière-grand-oncle ¦ vëllai i stërgjyshit ose i stërgjyshes ¦ iz-ziju tan-nannu
+lien|arrière-arrière-grand-tante ¦ motra e stërstërgjyshit ose e stërstërgjyshes ¦ iz-zija tal-bużnannu
+lien|arrière-arrière-grand-oncle ¦ vëllai i stërstërgjyshit ose i stërstërgjyshes ¦ iz-ziju tal-bużnannu
 lien|nièce ¦ mbesa ¦ in-neputija
 lien|neveu ¦ nipi ¦ in-neputi
-lien|petite-nièce ¦ mbesa e dytë ¦ in-neputija l-kbira
-lien|petit-neveu ¦ nipi i dytë ¦ in-neputi l-kbir
-lien|arrière-petite-nièce ¦ mbesa e tretë ¦ il-bużneputija
-lien|arrière-petit-neveu ¦ nipi i tretë ¦ il-bużneputi
-lien|arrière-arrière-petite-nièce ¦ mbesa e katërt ¦ il-bużneputija l-kbira
-lien|arrière-arrière-petit-neveu ¦ nipi i katërt ¦ il-bużneputi l-kbir
-lien|cousin germain ¦ kushëriri i parë ¦ il-kuġin ewlieni
-lien|cousine germaine ¦ kushërira e parë ¦ il-kuġina ewlenija
+lien|petite-nièce ¦ mbesa e vëllait ose e motrës ¦ bint in-neputi
+lien|petit-neveu ¦ nipi i vëllait ose i motrës ¦ iben in-neputi
+lien|arrière-petite-nièce ¦ stërmbesa e vëllait ose e motrës ¦ id-dixxendenta tat-tielet ġenerazzjoni tal-ħu jew oħt
+lien|arrière-petit-neveu ¦ stërnipi i vëllait ose i motrës ¦ id-dixxendent tat-tielet ġenerazzjoni tal-ħu jew oħt
+lien|arrière-arrière-petite-nièce ¦ stërstërmbesa e vëllait ose e motrës ¦ id-dixxendenta tar-raba’ ġenerazzjoni tal-ħu jew oħt
+lien|arrière-arrière-petit-neveu ¦ stërstërnipi i vëllait ose i motrës ¦ id-dixxendent tar-raba’ ġenerazzjoni tal-ħu jew oħt
+lien|cousin germain ¦ kushëriri i parë ¦ il-kuġin ġermanu
+lien|cousine germaine ¦ kushërira e parë ¦ il-kuġina ġermana
 lien|cousin issu de germains ¦ kushëriri i dytë ¦ il-kuġin tat-tieni grad
 lien|cousine issue de germains ¦ kushërira e dytë ¦ il-kuġina tat-tieni grad
 lien|cousin éloigné ¦ kushëriri i largët ¦ il-kuġin imbiegħed
@@ -228,11 +228,11 @@ lien|cousine ¦ kushërira ¦ il-kuġina
 lien|femme ¦ gruaja ¦ il-mara
 lien|mari ¦ burri ¦ ir-raġel
 lien|conjoint ¦ bashkëshorti ¦ il-konjuġi
-lien|belle-mère ¦ vjehrra / njerka ¦ il-kunjata omm / il-mara tal-missier
+lien|belle-mère ¦ vjehrra / njerka ¦ omm il-konjuġi / il-mara tal-missier
 lien|beau-père ¦ vjehrri / njerku ¦ il-missier tar-raġel/mara / ir-raġel tal-omm
-lien|belle-fille ¦ nusja e djalit / thjeshtra ¦ il-kunjata (mart l-iben) / il-binttal
-lien|gendre ¦ dhëndri ¦ il-ġenero
-lien|beau-fils ¦ dhëndri / thjeshtri ¦ il-ġenero / l-ibental
+lien|belle-fille ¦ nusja e djalit / thjeshtra ¦ mart l-iben
+lien|gendre ¦ dhëndri ¦ ir-raġel tal-bint
+lien|beau-fils ¦ dhëndri / thjeshtri ¦ iben il-konjuġi
 lien|belle-sœur ¦ kunata ¦ il-kunjata
 lien|beau-frère ¦ kunati ¦ il-kunjat
 ⚙️ Gérer les formes ({n}) ¦ ⚙️ Menaxho format ({n}) ¦ ⚙️ Immaniġġja l-forom ({n})
@@ -571,7 +571,7 @@ Fratrie étalée ¦ Vëllezër e motra të shpërndarë në kohë ¦ Aħwa mifru
 GEDCOM de référence ¦ GEDCOM referues ¦ GEDCOM ta’ referenza
 Garder les dernières ¦ Mbaj të fundit ¦ Żomm l-aħħar
 Gouvernement du Québec ¦ Gouvernement du Québec ¦ Gouvernement du Québec
-Gravité ¦ Rëndësia ¦ Gravità
+Gravité ¦ Ashpërsia ¦ Gravità
 Grosse flèche de souris ¦ Shigjetë e madhe e miut ¦ Vleġġa kbira tal-maws
 Grégorien ¦ Gregorian ¦ Gregorjan
 Hauteur des boutons ¦ Lartësia e butonave ¦ Għoli tal-buttuni
@@ -690,7 +690,7 @@ Plus d’espace : on touche moins souvent le bouton d’à côté. ¦ Më shumë
 Plus grandes, elles se voient de loin ; plus petites, les barres d’outils prennent moins de place. ¦ Më të mëdha, duken nga larg; më të vogla, shiritat e veglave zënë më pak vend. ¦ Ikbar, jidhru mill-bogħod; iżgħar, it-toolbars jieħdu inqas spazju.
 Plus haut, la photo se voit mieux ; plus bas, la fiche commence plus tôt. Seulement pour le bandeau photo. ¦ Më lart, fotoja duket më mirë; më poshtë, kartela fillon më herët. Vetëm për shiritin me foto. ¦ Iktar għoli, ir-ritratt jidher aħjar; iktar baxx, l-iskeda tibda qabel. Biss għall-banner bir-ritratt.
 Police des cadres ¦ Shkronja e kornizave ¦ Font tal-kaxxi
-Portée ¦ Shtrirja ¦ Firxa
+Portée ¦ Shtrirja ¦ Ambitu
 Pour la dyslexie : choisis celle qui te va ¦ Për disleksinë: zgjidh atë që të përshtatet ¦ Għad-dislessija: agħżel dik li taqbel miegħek
 Pour quitter ¦ Për të dalë ¦ Biex toħroġ
 Pour tout le monde ¦ Për të gjithë ¦ Għal kulħadd
@@ -874,7 +874,7 @@ un trait fin, fond transparent ¦ një vijë e hollë, sfond i tejdukshëm ¦ li
 Ère d’Espagne ¦ Epoka e Spanjës ¦ Era Spanjola
 Écart entre deux naissances ¦ Largësia midis dy lindjeve ¦ Distakk bejn żewġ twelidiet
 Écouter ¦ Dëgjo ¦ Isma’
-Édition ¦ Botimi ¦ Edizzjoni
+Édition ¦ Redaktimi ¦ Editja
 Émojis ¦ Emoji ¦ Emojis
 Énorme (62 px) ¦ Shumë e madhe (62 px) ¦ Enormi (62 px)
 Épaisseur des traits ¦ Trashësia e vijave ¦ Ħxuna tal-linji
@@ -1020,7 +1020,7 @@ Tes parents ¦ Prindërit e tu ¦ Il-ġenituri tiegħek
 Tes grands-parents ¦ Gjyshërit e tu ¦ In-nanniet tiegħek
 Tes enfants ¦ Fëmijët e tu ¦ Uliedek
 Tes petits-enfants ¦ Nipërit e mbesat e tua ¦ In-neputijiet tiegħek
-Tes arrière-petits-enfants ¦ Stërnipërit e stërmbesat e tua ¦ Il-bużnanniet tiegħek (neputijiet)
+Tes arrière-petits-enfants ¦ Stërnipërit e stërmbesat e tua ¦ Il-bużneputijiet tiegħek
 Personne n’est encore relié dans l’arbre. ¦ Askush nuk është lidhur ende në pemë. ¦ Għad ħadd mhu marbut fis-siġra.
 Ton anniversaire ¦ Ditëlindja jote ¦ Għeluq sninek
 Les anniversaires qui arrivent ¦ Ditëlindjet që vijnë ¦ Għeluq snin li ġejjin
@@ -1530,7 +1530,7 @@ La personne qui regarde, sa famille proche et ses descendants restent toujours v
 Montrer aussi les actes et documents ¦ Shfaq edhe aktet dhe dokumentet ¦ Uri wkoll l-atti u d-dokumenti
 Souvent difficiles à lire. ¦ Shpesh të vështira për t’u lexuar. ¦ Spiss diffiċli biex jinqraw.
 Une écriture ancienne ou une page dense découragent ; les photos parlent à tout le monde. ¦ Një shkrim i vjetër ose një faqe e ngjeshur të shkurajojnë; fotot u flasin të gjithëve. ¦ Kitba antika jew paġna densa jiskoraġġixxu; ir-ritratti jkellmu lil kulħadd.
-Le temps de regarder, et de dire « Oh, c’est ta tante ! ». ¦ Koha për të parë, dhe për të thënë «Oh, kjo është halla jote!». ¦ Il-ħin biex tħares, u biex tgħid “Oh, din iz-zija tiegħek!”.
+Le temps de regarder, et de dire « Oh, c’est ta tante ! ». ¦ Koha për të parë, dhe për të thënë «Oh, kjo është teta jote!». ¦ Il-ħin biex tħares, u biex tgħid “Oh, din iz-zija tiegħek!”.
 Faire défiler tout seul en ouvrant le diaporama ¦ Lëviz vetë kur hapet diapozitivi ¦ Ibda jgħaddi waħdu meta jinfetaħ is-slideshow
 La tablette posée sur le buffet devient un cadre photo de famille. ¦ Tableti i vendosur mbi bufe bëhet një kornizë fotosh familjare. ¦ It-tablet fuq il-kredenza jsir qafas ta’ ritratti tal-familja.
 Garder le doigt sur « 🔒 Quitter le mode simple » (sur l’accueil seulement). ¦ Mbaje gishtin mbi «🔒 Dil nga mënyra e thjeshtë» (vetëm në faqen kryesore). ¦ Żomm subgħajk fuq “🔒 Oħroġ mill-modalità sempliċi” (fuq l-iskrin ewlieni biss).

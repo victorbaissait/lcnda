@@ -258,7 +258,7 @@ Notaires (contrats de mariage) ¦ Công chứng viên (hợp đồng hôn nhân)
 Recensements 1836-1936 ¦ Điều tra dân số 1836-1936 ¦ Sensus 1836-1936
 Registres matricules ¦ Sổ quân dịch ¦ Register wajib militer
 Visite à Arnac-la-Poste ¦ Chuyến thăm Arnac-la-Poste ¦ Kunjungan ke Arnac-la-Poste
-Terrain ¦ Thực địa ¦ Lapangan
+Terrain ¦ Đất đai ¦ Lahan
 Mon idée ¦ Ý tưởng của tôi ¦ Ideku
 Ajoute des branches (et, à côté, leurs idées). ¦ Hãy thêm các nhánh (và, bên cạnh, các ý tưởng của chúng). ¦ Tambahkan cabang (dan, di sampingnya, ide-idenya).
 Carte mentale « {name} » : {n} branches. ¦ Sơ đồ tư duy “{name}”: {n} nhánh. ¦ Peta pikiran “{name}”: {n} cabang.
@@ -292,7 +292,7 @@ Anneaux d’avancement : {n} objectifs, de {a} à {b} %. ¦ Vòng tiến độ: 
 Grands-parents trouvés ¦ Ông bà đã tìm được ¦ Kakek-nenek yang ditemukan
 Actes de naissance sourcés ¦ Giấy khai sinh có nguồn ¦ Akta kelahiran bersumber
 Photos identifiées ¦ Ảnh đã nhận diện ¦ Foto yang dikenali
-Quadrisaïeuls ¦ Kỵ (thế hệ 6) ¦ Leluhur generasi ke-6
+Quadrisaïeuls ¦ Tổ đời thứ năm ¦ Wareng
 Génération 6 ¦ Thế hệ 6 ¦ Generasi 6
 Génération 7 ¦ Thế hệ 7 ¦ Generasi 7
 Génération +4 ¦ Thế hệ +4 ¦ Generasi +4
@@ -545,10 +545,10 @@ Mes ancêtres, par 5 ans ¦ Tổ tiên của tôi, theo từng 5 năm ¦ Leluhur
 Qui vit aujourd’hui ¦ Ai còn sống hôm nay ¦ Siapa yang masih hidup hari ini
 Qui vivait en {y} ¦ Ai còn sống vào năm {y} ¦ Siapa yang hidup pada {y}
 Ses frères et sœurs (1 génération) ¦ Anh chị em ruột (1 thế hệ) ¦ Saudara kandungnya (1 generasi)
-Ses cousins germains (2 générations) ¦ Anh chị em họ đời thứ nhất (2 thế hệ) ¦ Sepupu pertamanya (2 generasi)
-Ses cousins issus de germains (3 générations) ¦ Anh chị em họ đời thứ hai (3 thế hệ) ¦ Sepupu keduanya (3 generasi)
-Les cousins germains (2 générations) ¦ Anh chị em họ đời thứ nhất (2 thế hệ) ¦ Sepupu pertama (2 generasi)
-Les cousins issus de germains (3 générations) ¦ Anh chị em họ đời thứ hai (3 thế hệ) ¦ Sepupu kedua (3 generasi)
+Ses cousins germains (2 générations) ¦ Anh chị em họ đời thứ nhất (2 thế hệ) ¦ Sepupu sekalinya (2 generasi)
+Ses cousins issus de germains (3 générations) ¦ Anh chị em họ đời thứ hai (3 thế hệ) ¦ Sepupu dua kalinya (3 generasi)
+Les cousins germains (2 générations) ¦ Anh chị em họ đời thứ nhất (2 thế hệ) ¦ Sepupu sekali (2 generasi)
+Les cousins issus de germains (3 générations) ¦ Anh chị em họ đời thứ hai (3 thế hệ) ¦ Sepupu dua kali (3 generasi)
 Jusqu’à 4 générations, tous les liens ¦ Đến 4 thế hệ, mọi liên kết ¦ Sampai 4 generasi, semua hubungan
 Jusqu’à 6 générations, tous les liens ¦ Đến 6 thế hệ, mọi liên kết ¦ Sampai 6 generasi, semua hubungan
 Moi, mes parents et mes grands-parents ¦ Tôi, cha mẹ và ông bà của tôi ¦ Aku, orang tuaku, dan kakek-nenekku
@@ -1567,7 +1567,7 @@ Copier des cellules dans Excel, LibreOffice, Numbers… et les coller ici ¦ Sao
 Un classeur déjà fait dans le Tableur : une feuille, une plage, copiée une fois ou liée ¦ Một sổ tính đã làm sẵn trong Bảng tính: một trang tính, một vùng ô, sao chép một lần hoặc liên kết ¦ Buku kerja yang sudah dibuat di Spreadsheet: satu lembar, satu rentang, disalin sekali atau ditautkan
 Relevés paroissiaux ¦ Sổ bộ giáo xứ ¦ Catatan paroki
 Visite aux AD ¦ Thăm AD ¦ Kunjungan ke AD
-Déplacement ¦ Di chuyển ¦ Perjalanan
+Déplacement ¦ Chuyến đi ¦ Perjalanan
 Rédaction ¦ Viết ¦ Penulisan
 Planning de recherche ¦ Lịch nghiên cứu ¦ Jadwal riset
 Style, annotations, lignes de repère, petits multiples, lecture dans le temps ¦ Kiểu, chú thích, đường mốc, các biểu đồ nhỏ, đọc theo thời gian ¦ Gaya, anotasi, garis acuan, multipel kecil, pembacaan sepanjang waktu

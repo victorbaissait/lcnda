@@ -2,7 +2,7 @@ fr ¦ el ¦ bg
 Génération {g} ¦ Γενιά {g} ¦ Поколение {g}
 ★ ancêtre commun ¦ ★ κοινός πρόγονος ¦ ★ общ предшественик
 Comment sont-ils parents ? ¦ Πώς συγγενεύουν; ¦ Как са роднини?
-cousins issus de germains aussi par {name} (implexe) ¦ δεύτερα ξαδέλφια και μέσω {name} (implexe) ¦ втори братовчеди и чрез {name} (имплекс)
+cousins issus de germains aussi par {name} (implexe) ¦ δεύτερα ξαδέλφια και μέσω {name} (επανάληψη προγόνων) ¦ втори братовчеди и чрез {name} (имплекс)
 ⚠ Lieux sans position : {list} — écris « Nom 48.11, -1.68 » ¦ ⚠ Τόποι χωρίς θέση: {list} — γράψε «Όνομα 48.11, -1.68» ¦ ⚠ Места без позиция: {list} — напиши „Име 48.11, -1.68“
 De la génération {a} à la génération {b}, le centre de la famille s’est déplacé de {km} km. ¦ Από τη γενιά {a} στη γενιά {b}, το κέντρο της οικογένειας μετακινήθηκε {km} km. ¦ От поколение {a} до поколение {b} центърът на семейството се е преместил с {km} km.
 Centre de gravité de {n} générations, {km} km parcourus. ¦ Κέντρο βάρους γενιών ({n}), διανύθηκαν {km} km. ¦ Център на тежестта на поколенията ({n}), изминати {km} km.
@@ -41,7 +41,7 @@ Filles ¦ Κορίτσια ¦ Момичета
 Garçons ¦ Αγόρια ¦ Момчета
 {n} noms sur {p} périodes. ¦ Ονόματα: {n}, περίοδοι: {p}. ¦ Имена: {n}, периоди: {p}.
 {n} personnes comptées, {y} années. ¦ Άτομα που μετρήθηκαν: {n}, χρόνια: {y}. ¦ Преброени хора: {n}, години: {y}.
-Arrière-arrière-grands-parents ¦ Προ-προπάπποι και προ-προγιαγιάδες ¦ Пра-прадядовци и пра-прабаби
+Arrière-arrière-grands-parents ¦ Προ-προπαππούδες και προ-προγιαγιάδες ¦ Прапрадядовци и прапрабаби
 Arrière-arrière-arrière-grands-parents ¦ Προ-προ-προπάπποι και προ-προ-προγιαγιάδες ¦ Пра-пра-прадядовци и пра-пра-прабаби
 Les cartes ne sont pas chargées. ¦ Οι χάρτες δεν έχουν φορτωθεί. ¦ Картите не са заредени.
 Ancêtres connus ¦ Γνωστοί πρόγονοι ¦ Известни предци
@@ -101,12 +101,12 @@ Opacité des lignes ¦ Αδιαφάνεια των γραμμών ¦ Непро�
 La marche ¦ Το σκαλοπάτι ¦ Стъпалото
 Carte des générations : {n} lieux de naissance. ¦ Χάρτης των γενιών: τόποι γέννησης {n}. ¦ Карта на поколенията: места на раждане {n}.
 Génération {g} ({name}) : {found} sur {max} possibles ¦ Γενιά {g} ({name}): {found} από {max} δυνατούς ¦ Поколение {g} ({name}): {found} от {max} възможни
-{n} personnes différentes (implexe) ¦ Διαφορετικά άτομα: {n} (implexe) ¦ Различни хора: {n} (имплекс)
+{n} personnes différentes (implexe) ¦ Διαφορετικά άτομα: {n} (επανάληψη προγόνων) ¦ Различни хора: {n} (имплекс)
 Méthode de Leeds : {n} groupes de couleur. ¦ Μέθοδος Leeds: ομάδες χρώματος {n}. ¦ Метод на Лийдс: цветни групи {n}.
 {name} : {n} en tout, le plus en {peak} ({v}) ¦ {name}: {n} συνολικά, τα περισσότερα το {peak} ({v}) ¦ {name}: общо {n}, най-много през {peak} ({v})
 Courbe en escalier : {n} points. ¦ Κλιμακωτή καμπύλη: σημεία {n}. ¦ Стъпаловидна крива: точки {n}.
 n° de fiche ¦ αρ. καρτέλας ¦ № на картон
-liens de sang par {n} branches (implexe) ¦ δεσμοί αίματος μέσω κλάδων: {n} (implexe) ¦ кръвни връзки чрез клонове: {n} (имплекс)
+liens de sang par {n} branches (implexe) ¦ δεσμοί αίματος μέσω κλάδων: {n} (επανάληψη προγόνων) ¦ кръвни връзки чрез клонове: {n} (имплекс)
 {n} générations prises dans ta base. ¦ Γενιές από τη βάση σου: {n}. ¦ Поколения от твоята база: {n}.
 {n} correspondances prises dans l’onglet ADN. ¦ Αντιστοιχίες από την καρτέλα DNA: {n}. ¦ Съвпадения от раздела ДНК: {n}.
 {n} dates prises dans ta base. ¦ Ημερομηνίες από τη βάση σου: {n}. ¦ Дати от твоята база: {n}.
@@ -119,7 +119,7 @@ Choisis deux personnes (« Depuis l’app ») ou écris le chemin, une personne 
 Ajoute des lieux de naissance avec leur génération (ou « Depuis l’app »). ¦ Πρόσθεσε τόπους γέννησης με τη γενιά τους (ή «Από την εφαρμογή»). ¦ Добави места на раждане с тяхното поколение (или „От приложението“).
 Ajoute des générations : la génération et le nombre d’ancêtres trouvés. ¦ Πρόσθεσε γενιές: τη γενιά και τον αριθμό των προγόνων που βρέθηκαν. ¦ Добави поколения: поколението и броя на намерените предци.
 Encore à trouver ¦ Μένουν να βρεθούν ¦ Още за намиране
-Personnes différentes (implexe) ¦ Διαφορετικά άτομα (implexe) ¦ Различни хора (имплекс)
+Personnes différentes (implexe) ¦ Διαφορετικά άτομα (επανάληψη προγόνων) ¦ Различни хора (имплекс)
 Ajoute des ancêtres : leur numéro Sosa et leur nom (ou « Depuis l’app »). ¦ Πρόσθεσε προγόνους: τον αριθμό Sosa και το όνομά τους (ή «Από την εφαρμογή»). ¦ Добави предци: техния номер Sosa и име (или „От приложението“).
 Ajoute des dates (« 14/07 » ou « 07-14 »), une sorte et un nom (ou « Depuis l’app »). ¦ Πρόσθεσε ημερομηνίες («14/07» ή «07-14»), ένα είδος και ένα όνομα (ή «Από την εφαρμογή»). ¦ Добави дати („14/07“ или „07-14“), вид и име (или „От приложението“).
 Il faut au moins deux colonnes de chiffres : des barres à gauche, une courbe à droite. ¦ Χρειάζονται τουλάχιστον δύο στήλες αριθμών: μπάρες αριστερά, μια καμπύλη δεξιά. ¦ Трябват поне две колони с числа: стълбове вляво, крива вдясно.
@@ -190,7 +190,7 @@ Le chemin (une personne par ligne, de la première à la seconde) ¦ Η διαδ
 son père / sa mère (on monte) ¦ ο πατέρας / η μητέρα του (ανεβαίνουμε) ¦ баща му / майка му (нагоре)
 son enfant (on descend) ¦ το παιδί του (κατεβαίνουμε) ¦ детето му (надолу)
 En V (montée puis descente) ¦ Σε V (άνοδος και μετά κάθοδος) ¦ Във форма на V (нагоре, после надолу)
-Les autres liens (implexe) ¦ Οι άλλοι δεσμοί (implexe) ¦ Другите връзки (имплекс)
+Les autres liens (implexe) ¦ Οι άλλοι δεσμοί (επανάληψη προγόνων) ¦ Другите връзки (имплекс)
 Couleur des cases ¦ Χρώμα των κουτιών ¦ Цвят на клетките
 Cadrer tout seul sur les lieux ¦ Αυτόματο κάδρο στους τόπους ¦ Автоматично кадриране по местата
 Montrer chaque lieu (pâle) ¦ Δείξε κάθε τόπο (αχνά) ¦ Покажи всяко място (бледо)
@@ -203,11 +203,11 @@ Les générations (1 = la personne) ¦ Οι γενιές (1 = το άτομο) �
 Éventail : générations ¦ Βεντάλια: γενιές ¦ Ветрило: поколения
 Toutes pareilles (en %) ¦ Όλες ίδιες (σε %) ¦ Всички еднакви (в %)
 Selon le nombre possible ¦ Ανάλογα με τον δυνατό αριθμό ¦ Според възможния брой
-Montrer les personnes différentes (implexe) ¦ Δείξε τα διαφορετικά άτομα (implexe) ¦ Покажи различните хора (имплекс)
+Montrer les personnes différentes (implexe) ¦ Δείξε τα διαφορετικά άτομα (επανάληψη προγόνων) ¦ Покажи различните хора (имплекс)
 Phrase de résumé ¦ Φράση σύνοψης ¦ Обобщаващо изречение
 Couleur des connus ¦ Χρώμα των γνωστών ¦ Цвят на известните
 Couleur des manquants ¦ Χρώμα των ελλειπόντων ¦ Цвят на липсващите
-Couleur de l’implexe ¦ Χρώμα του implexe ¦ Цвят на имплекса
+Couleur de l’implexe ¦ Χρώμα της επανάληψης προγόνων ¦ Цвят на имплекса
 Ce que je connais de mon arbre ¦ Τι γνωρίζω για το δέντρο μου ¦ Какво знам за дървото си
 Correspondances en commun (séparées par ;) ¦ Κοινές αντιστοιχίες (χωρισμένες με ;) ¦ Общи съвпадения (разделени с ;)
 Groupes de couleur au plus ¦ Ομάδες χρώματος το πολύ ¦ Цветни групи най-много
@@ -356,7 +356,7 @@ parente|cousins issus de germains ¦ δεύτερα ξαδέλφια ¦ втор
 parente|cousins issus d’issus de germains ¦ τρίτα ξαδέλφια ¦ трети братовчеди
 parente|parent et enfant ¦ γονέας και παιδί ¦ родител и дете
 parente|oncle ou tante et neveu ou nièce ¦ θείος ή θεία και ανιψιός ή ανιψιά ¦ чичо или леля и племенник или племенница
-parente|à la mode de Bretagne ¦ «αλά βρετονικά» (διπλός δεσμός) ¦ „по бретонски“ (двойна връзка)
+parente|à la mode de Bretagne ¦ «με τον τρόπο της Βρετάνης» (διπλός δεσμός) ¦ „по бретонски“ (двойна връзка)
 parente|époux ¦ σύζυγοι ¦ съпрузи
 Ajoute des liens : deux personnes et leur lien (cousins germains…), ou prends-les dans ta base. ¦ Πρόσθεσε δεσμούς: δύο άτομα και τη συγγένειά τους (πρώτα ξαδέλφια…), ή πάρ’ τους από τη βάση σου. ¦ Добави връзки: двама души и тяхното родство (първи братовчеди…) или ги вземи от твоята база.
 Ajoute au moins deux personnes, puis ce que chacune est pour l’autre (ou prends-les dans ta base). ¦ Πρόσθεσε τουλάχιστον δύο άτομα, και μετά τι είναι το καθένα για το άλλο (ή πάρ’ τα από τη βάση σου). ¦ Добави поне двама души, после какъв е всеки за другия (или ги вземи от твоята база).
@@ -801,10 +801,10 @@ le village de l’époux ¦ το χωριό του συζύγου ¦ селот�
 {c} : la moitié des mariages à moins de {km} km ¦ {c}: οι μισοί γάμοι σε λιγότερο από {km} km ¦ {c}: половината бракове на по-малко от {km} km
 Rayon des mariages : {n}, médiane {km} km. ¦ Ακτίνα γάμων: {n}, διάμεσος {km} km. ¦ Радиус на браковете: {n}, медиана {km} km.
 Génération {g} : {t} ancêtres possibles, {f} places trouvées ({p} %), {d} personnes différentes ¦ Γενιά {g}: δυνατοί πρόγονοι {t}, θέσεις που βρέθηκαν {f} ({p} %), διαφορετικά άτομα {d} ¦ Поколение {g}: възможни предци {t}, намерени места {f} ({p} %), различни хора {d}
-implexe {p} % ¦ implexe {p} % ¦ имплекс {p} %
+implexe {p} % ¦ επανάληψη προγόνων {p} % ¦ имплекс {p} %
 Ancêtres présents plusieurs fois à la génération {g} ¦ Πρόγονοι που εμφανίζονται πολλές φορές στη γενιά {g} ¦ Предци, които се срещат няколко пъти в поколение {g}
 Sur {n} générations : {t} ancêtres possibles, {f} places trouvées ({p} %), {d} personnes différentes (génération par génération) — implexe {i} %. ¦ Σε γενιές ({n}): δυνατοί πρόγονοι {t}, θέσεις που βρέθηκαν {f} ({p} %), διαφορετικά άτομα {d} (γενιά με γενιά) — implexe {i} %. ¦ В поколения ({n}): възможни предци {t}, намерени места {f} ({p} %), различни хора {d} (поколение по поколение) — имплекс {i} %.
-Implexe sur {n} générations : {p} %. ¦ Implexe σε γενιές ({n}): {p} %. ¦ Имплекс в поколения ({n}): {p} %.
+Implexe sur {n} générations : {p} %. ¦ Επανάληψη προγόνων σε γενιές ({n}): {p} %. ¦ Имплекс в поколения ({n}): {p} %.
 Mariages datés au jour près : {l} pendant le Carême et {a} pendant l’Avent, sur {t} ({p} %). ¦ Γάμοι με ακριβή ημέρα: {l} στη Σαρακοστή και {a} στη Σαρακοστή των Χριστουγέννων (Advent), από {t} ({p} %). ¦ Бракове с точност до деня: {l} през Великия пост и {a} през Адвента, от {t} ({p} %).
 Conceptions pendant le Carême : {n} sur {t} ({p} % ; {e} % si tout était égal). ¦ Συλλήψεις στη Σαρακοστή: {n} από {t} ({p} %· {e} % αν όλα ήταν ίσα). ¦ Зачатия през Великия пост: {n} от {t} ({p} %; {e} %, ако всичко беше равно).
 En mars (Carême) : {a} % des {what} ; en décembre (Avent) : {b} % ; {e} % si tout était égal. ¦ Τον Μάρτιο (Σαρακοστή): {a} % των {what}· τον Δεκέμβριο (Advent): {b} %· {e} % αν όλα ήταν ίσα. ¦ През март (Велики пост): {a} % от {what}; през декември (Адвент): {b} %; {e} %, ако всичко беше равно.
@@ -951,7 +951,7 @@ Tableau par siècle ¦ Πίνακας ανά αιώνα ¦ Таблица по �
 Nom du centre ¦ Όνομα του κέντρου ¦ Име на центъра
 Les générations ¦ Οι γενιές ¦ Поколенията
 Génération (1 = la personne) ¦ Γενιά (1 = το άτομο) ¦ Поколение (1 = самият човек)
-Taux d’implexe à droite ¦ Ποσοστό implexe δεξιά ¦ Дял на имплекса вдясно
+Taux d’implexe à droite ¦ Ποσοστό επανάληψης προγόνων δεξιά ¦ Дял на имплекса вдясно
 Couleur des possibles ¦ Χρώμα των δυνατών ¦ Цвят на възможните
 Couleur des places trouvées ¦ Χρώμα των θέσεων που βρέθηκαν ¦ Цвят на намерените места
 Couleur des personnes différentes ¦ Χρώμα των διαφορετικών ατόμων ¦ Цвят на различните хора

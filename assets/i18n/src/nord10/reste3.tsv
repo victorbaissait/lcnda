@@ -439,7 +439,7 @@ Transmission (de qui à qui) ¦ Trashëgimia (nga kush te kush) ¦ Trażmissjoni
 Retirer cette photo de l’objet ? ¦ Të hiqet kjo foto nga objekti? ¦ Tneħħi dan ir-ritratt mill-oġġett?
 Supprimer l’objet « {name} » ? ¦ Të fshihet objekti «{name}»? ¦ Tħassar l-oġġett “{name}”?
 Aucun souvenir pour l’instant ¦ Ende asnjë kujtim ¦ Għad m’hemm ebda tifkira
-Raconté par tante Lucie en 1985 ¦ Treguar nga halla Lucie në 1985 ¦ Irrakkontata miz-zija Lucie fl-1985
+Raconté par tante Lucie en 1985 ¦ Treguar nga teta Lucie në 1985 ¦ Irrakkontata miz-zija Lucie fl-1985
 Retirer ce fichier du souvenir ? ¦ Të hiqet ky skedar nga kujtimi? ¦ Tneħħi dan il-fajl mit-tifkira?
 Retirer le fichier ¦ Hiq skedarin ¦ Neħħi l-fajl
 Une adresse, une ferme, une maison : tout ce que tu as sur ce lieu. Regroupe la même adresse dans la même commune (en ignorant les différences d’écriture) et les points GPS proches. ¦ Një adresë, një fermë, një shtëpi: gjithçka që ke për këtë vend. Bashkon të njëjtën adresë në të njëjtën komunë (duke shpërfillur ndryshimet e shkrimit) dhe pikat GPS të afërta. ¦ Indirizz, razzett, dar: dak kollu li għandek fuq dan il-post. Jiġbor l-istess indirizz fl-istess komun (bla ma jagħti kas id-differenzi fil-kitba) u l-punti GPS qrib xulxin.
@@ -874,7 +874,7 @@ Circuit remis à faire. ¦ Itinerari u kthye për t’u bërë. ¦ Iċ-ċirkwit 
 cette personne seulement ¦ vetëm ky person ¦ din il-persuna biss
 et ses ascendants ¦ dhe paraardhësit e tij ¦ u l-antenati tagħha
 et ses descendants ¦ dhe pasardhësit e tij ¦ u d-dixxendenti tagħha
-sur ¦ për ¦ fuq
+sur ¦ nga ¦ minn
 Modifier le circuit ¦ Ndrysho itinerarin ¦ Editja ċ-ċirkwit
 Nouveau circuit ¦ Itinerar i ri ¦ Ċirkwit ġdid
 Brive-la-Gaillarde (hôtel, gîte…) ¦ Brive-la-Gaillarde (hotel, bujtinë…) ¦ Brive-la-Gaillarde (lukanda, gîte…)
@@ -1144,10 +1144,10 @@ Les résistants de la famille : réseaux, arrestations, caches, déportations, e
 Aucun résistant pour l’instant ¦ Ende asnjë pjesëtar i Rezistencës ¦ Għad m’hemm ebda membru tar-Reżistenza
 Sur une fiche : Identité → « Blocs à afficher sur la fiche » → ✊ Résistant. ¦ Në një kartelë: Identiteti → «Blloqe për t’u shfaqur në kartelë» → ✊ Pjesëtar i Rezistencës. ¦ Fuq skeda: Identità → “Blokki x’turi fuq l-iskeda” → ✊ Membru tar-Reżistenza.
 Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Kërko… (emër, emër lufte, rrjet, lëvizje) ¦ Fittex… (isem, isem tal-gwerra, netwerk, moviment)
-Déporté ¦ I internuar ¦ Deportat
+Déporté ¦ I deportuar ¦ Deportat
 Date d’entrée en résistance ¦ Data e hyrjes në Rezistencë ¦ Data tad-dħul fir-Reżistenza
 =résistant ¦ pjesëtar i Rezistencës|pjesëtarë të Rezistencës ¦ membru tar-Reżistenza|membri tar-Reżistenza|membri tar-Reżistenza|membru tar-Reżistenza|membru tar-Reżistenza
-arrêté ¦ i arrestuar ¦ arrestat
+arrêté ¦ i ndërprerë ¦ imwaqqaf
 Aucun résistant ne correspond ¦ Asnjë pjesëtar i Rezistencës nuk përputhet ¦ L-ebda membru tar-Reżistenza ma jaqbel
 Un nom, une cote, un titre ¦ Një emër, një shenjë arkivi, një titull ¦ Isem, numru tal-arkivju, titlu
 Un récit, une transcription, des souvenirs ¦ Një rrëfim, një transkriptim, kujtime ¦ Rakkont, traskrizzjoni, tifkiriet
@@ -1227,12 +1227,12 @@ résolue ¦ zgjidhur ¦ solvuta
 Les signatures relevées. ¦ Nënshkrimet e gjetura. ¦ Il-firem misjuba.
 Ce que la personne a créé. ¦ Çfarë krijoi personi. ¦ Dak li ħolqot il-persuna.
 Où elle se trouve ¦ Ku ndodhet ¦ Fejn tinsab
-écrit ¦ shkruar ¦ miktub
+écrit ¦ shkrim ¦ kitba
 Les biens inventoriés. ¦ Pasuritë e inventarizuara. ¦ Il-propjetà inventarjata.
 Le garde ¦ E ruan ¦ Iżommu
 Les originaux gardés dans la famille. ¦ Origjinalet e ruajtura në familje. ¦ L-oriġinali miżmuma fil-familja.
 Les parents et grands-parents. ¦ Prindërit dhe gjyshërit. ¦ Il-ġenituri u n-nanniet.
-Enfants et petits-enfants. ¦ Fëmijë dhe nipër e mbesa. ¦ Tfal u neputijiet.
+Enfants et petits-enfants. ¦ Fëmijë, nipër e mbesa. ¦ Tfal u neputijiet.
 Liste de passagers (lien) ¦ Lista e pasagjerëve (lidhje) ¦ Lista tal-passiġġieri (link)
 Papiers d’émigration, photos ¦ Dokumente emigrimi, foto ¦ Karti tal-emigrazzjoni, ritratti
 Parti avec ¦ U nis me ¦ Telaq ma’

@@ -4,7 +4,7 @@ piste|Fausse ¦ E rreme ¦ Falza
 Fiche #{id} ¦ Kartela #{id} ¦ Skeda #{id}
 Tableau verrouillé : 🔒 en haut pour le déverrouiller. ¦ Dërrasa është e kyçur: 🔒 lart për ta zhbllokuar. ¦ Il-pissarra msakkra: 🔒 fuq biex tiftaħha.
 H ou Espace ¦ H ose Hapësirë ¦ H jew Spazju
-Formes ¦ Forma ¦ Forom
+Formes ¦ Figurat ¦ Forom
 Dessin à main levée ¦ Vizatim me dorë të lirë ¦ Tpinġija bl-idejn
 Gomme ¦ Gomë ¦ Gomma
 {owner} : {name} ¦ {owner}: {name} ¦ {owner}: {name}
@@ -195,7 +195,7 @@ Date {n} ¦ Data {n} ¦ Data {n}
 Arbre à la main ¦ Pemë me dorë ¦ Siġra bl-idejn
 Enfant ¦ Fëmijë ¦ Wild
 Une toile libre. ¦ Një pëlhurë e lirë. ¦ Tila libera.
-Mur d’indices ¦ Muri i të dhënave ¦ Ħajt tal-indizji
+Mur d’indices ¦ Muri i provave ¦ Ħajt tal-indizji
 Fond de liège, une question au centre, des notes autour. ¦ Sfond tape, një pyetje në qendër, shënime përreth. ¦ Sfond tas-sufra, mistoqsija fiċ-ċentru, noti madwarha.
 Carte mentale ¦ Hartë mendore ¦ Mappa mentali
 Une idée au centre, des branches. ¦ Një ide në qendër, degë. ¦ Idea fiċ-ċentru, friegħi.
@@ -245,10 +245,10 @@ Dans l’Atelier ¦ Në Punishte ¦ Fil-Workshop
 ＋ Nouveau tableau ici ¦ ＋ Dërrasë e re këtu ¦ ＋ Pissarra ġdida hawn
 Un tableau libre pour cette recherche : notes, flèches, photos, fiches… Tu peux en faire plusieurs (une « partie » chacun). ¦ Një dërrasë e lirë për këtë kërkim: shënime, shigjeta, foto, kartela… Mund të bësh disa (secila një «pjesë»). ¦ Pissarra libera għal din ir-riċerka: noti, vleġeġ, ritratti, skedi… Tista’ tagħmel diversi (kull waħda “parti”).
 enquêtes ¦ hetime ¦ investigazzjonijiet
-TABLEAU ¦ DËRRASË ¦ PISSARRA
+TABLEAU ¦ TABELA ¦ BORD
 TABLEAUX ¦ DËRRASA ¦ PISSARRI
 Ranger le tableau ¦ Vendose dërrasën ¦ Poġġi l-pissarra f’postha
-Ranger ¦ Vendose ¦ Poġġi f’postu
+Ranger ¦ Arkivo ¦ Iffajlja
 Laquelle ¦ Cila ¦ Liema
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (sipas dëshirës: për të pasur disa dërrasa, «Gjurma 1», «Dëshmitarët»…) ¦ (mhux obbligatorju: biex ikollok diversi pissarri, “Traċċa 1”, “Ix-xhieda”…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (sipas dëshirës: gjurma 1, dëshmitarët, dega atërore…) ¦ (mhux obbligatorju: traċċa 1, ix-xhieda, il-fergħa tal-missier…)
@@ -631,7 +631,7 @@ Maison et objets ¦ Shtëpi dhe objekte ¦ Dar u oġġetti
 Vêtements et parures ¦ Veshje dhe stoli ¦ Ħwejjeġ u żbuħ
 Métiers et outils ¦ Zanate dhe vegla ¦ Snajja’ u għodod
 Transports et voyages ¦ Transport dhe udhëtime ¦ Trasport u vjaġġi
-Nature ¦ Natyra ¦ Natura
+Nature ¦ Lloji ¦ Tip
 Météo et ciel ¦ Moti dhe qielli ¦ Temp u sema
 Cuisine et repas ¦ Kuzhinë dhe vakte ¦ Kċina u ikliet
 Musique, jeux et sport ¦ Muzikë, lojëra dhe sport ¦ Mużika, logħob u sport
@@ -703,7 +703,7 @@ pointe|□ carré vide ¦ □ katror bosh ¦ □ kwadru vojt
 pointe|◆ losange ¦ ◆ romb ¦ ◆ rombu
 pointe|◇ losange vide ¦ ◇ romb bosh ¦ ◇ rombu vojt
 pointe|| barre ¦ | shufër ¦ | virgola
-pointe|⋔ patte d’oie ¦ ⋔ këmbë pate ¦ ⋔ sieq tal-wiżża
+pointe|⋔ patte d’oie ¦ ⋔ këmbë korbi ¦ ⋔ sieq tal-għorab
 pointe|» plumes ¦ » pupla ¦ » rix
 pointe|▷ triangle vide ¦ ▷ trekëndësh bosh ¦ ▷ trijangolu vojt
 pointe|⟶ flèche longue ¦ ⟶ shigjetë e gjatë ¦ ⟶ vleġġa twila
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Kërko një formë (shigjetë
 ⬠ À partir d’une forme ¦ ⬠ Nga një formë ¦ ⬠ Minn forma
 ✒️ Tracée à la plume ¦ ✒️ E vizatuar me penë ¦ ✒️ Miġbuda bil-pinna
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Vizato majën të kthyer djathtas (→): klik për një kënd, kliko dhe tërhiq për një të rrumbullakët, klik mbi pikën e parë për ta mbyllur. ¦ Iġbed il-ponta tħares lejn il-lemin (→): klikk għal kantuniera, ikklikkja u kaxkar għal tond, klikk fuq l-ewwel punt biex tagħlaqha.
-Accrochée ¦ E ngjitur ¦ Imwaħħla
+Accrochée ¦ E varur ¦ Imdendla
 par la pointe (au bout du trait) ¦ nga maja (në fund të vijës) ¦ mill-ponta (fit-tarf tal-linja)
 presque au bout ¦ pothuajse në fund ¦ kważi fit-tarf
 par le milieu ¦ nga mesi ¦ min-nofs
@@ -790,7 +790,7 @@ Imposer une couleur ¦ Imponoj një ngjyrë ¦ Imponi kulur
 plein ¦ e plotë ¦ sħiħa
 tirets ¦ viza ¦ lineetti
 longs tirets ¦ viza të gjata ¦ lineetti twal
-points ¦ pika ¦ tikki
+points ¦ pikë ¦ punti
 tiret-point ¦ vizë-pikë ¦ lineetta-tikka
 ＋ Nouveau pinceau ¦ ＋ Furçë e re ¦ ＋ Pinzell ġdid
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Vendi i çdo pjese, pastaj renditja e gjithçkaje që shihet në një dërrasë; hiq shenjën për ta fshehur. Tërhiq rreshtat, ose ↑ ↓. ¦ Il-post ta’ kull parti, imbagħad l-ordni ta’ dak kollu li jidher f’pissarra; neħħi l-immarkar biex taħbi. Kaxkar ir-ringieli, jew ↑ ↓.
@@ -802,7 +802,7 @@ cachés (plus de place) ¦ të fshehura (më shumë hapësirë) ¦ moħbija (akt
 Taille des boutons ¦ Madhësia e butonave ¦ Daqs tal-buttuni
 petits ¦ të vegjël ¦ żgħar
 normaux ¦ normalë ¦ normali
-grands ¦ të mëdhenj ¦ kbar
+grands ¦ të mëdha ¦ kbar
 En-tête (titre, propriétaire, état) ¦ Koka (titull, pronar, gjendje) ¦ Intestatura (titlu, sid, stat)
 complet ¦ e plotë ¦ sħiħa
 compact (une ligne) ¦ kompakte (një rresht) ¦ kompatta (ringiela waħda)
@@ -1512,7 +1512,7 @@ forme|Tiers de disque ¦ Një e treta disku ¦ Terz ta’ diska
 forme|Demi-disque ¦ Gjysmëdisk ¦ Nofs diska
 forme|Deux tiers de disque ¦ Dy të tretat e diskut ¦ Żewġ terzi ta’ diska
 forme|Trois quarts de disque ¦ Tre çerekë disku ¦ Tliet kwarti ta’ diska
-forme|Camembert ¦ Byrek ¦ Torta
+forme|Camembert ¦ Diagramë rrethore ¦ Torta
 forme|Polygone à {x} côtés ¦ Shumëkëndësh me {x} brinjë ¦ Poligonu b’{x} naħat
 forme|Étoile fine à {x} branches ¦ Yll i hollë me {x} cepa ¦ Stilla rqiqa b’{x} ponot
 forme|Étoile ronde à {x} branches ¦ Yll i rrumbullakët me {x} cepa ¦ Stilla tonda b’{x} ponot
@@ -1917,7 +1917,7 @@ forme|Frites ¦ Patate të skuqura ¦ Ċipps
 forme|Hot-dog ¦ Hot-dog ¦ Hot dog
 forme|Steak ¦ Biftek ¦ Steak
 forme|Dinde rôtie ¦ Gjel deti i pjekur ¦ Dundjan rrostut
-forme|Restauration ¦ Restorant ¦ Ristorant
+forme|Restauration ¦ Shërbimi i ushqimit ¦ Ristorant
 forme|Plat à emporter ¦ Ushqim për ta marrë me vete ¦ Take-away
 forme|Halal ¦ Hallall ¦ Halal
 forme|Casher ¦ Kosher ¦ Kosher
@@ -1971,11 +1971,11 @@ forme|Fauteuil ¦ Kolltuk ¦ Pultruna
 forme|Table ¦ Tavolinë ¦ Mejda
 forme|Armoire ¦ Dollap ¦ Armarju
 forme|Lampe de bureau ¦ Llambë tavoline ¦ Lampa tal-iskrivanija
-forme|Lustre ¦ Llambadar ¦ Gallerija
+forme|Lustre ¦ Llambadar ¦ Lustru
 forme|Clé ancienne ¦ Çelës i vjetër ¦ Ċavetta antika
 forme|Cadenas ¦ Dry ¦ Katnazz
 forme|Cadenas ouvert ¦ Dry i hapur ¦ Katnazz miftuħ
-forme|Pendule ¦ Orë muri ¦ Arloġġ tal-ħajt
+forme|Pendule ¦ Orë tavoline ¦ Arloġġ tal-mensola
 forme|Réveil ¦ Orë me zile ¦ Sveljarin
 forme|Ballon de fête ¦ Tullumbace ¦ Bużżieqa tal-festa
 forme|Fête ¦ Festë ¦ Festa
@@ -2268,7 +2268,7 @@ forme|Ville ¦ Qytet ¦ Belt
 forme|Bâtiment ¦ Ndërtesë ¦ Bini
 forme|Hôpital ¦ Spital ¦ Sptar
 forme|École ¦ Shkollë ¦ Skola
-forme|toque ¦ kapelë diplomimi ¦ kappell tal-gradwazzjoni
+forme|toque ¦ kapelë ¦ kappell tal-gradwazzjoni
 forme|Hôtel de ville ¦ Bashkia ¦ Muniċipju
 forme|Banque ¦ Bankë ¦ Bank
 forme|Boutique ¦ Dyqan ¦ Ħanut
@@ -2404,7 +2404,7 @@ forme|Soldes ¦ Ulje çmimesh ¦ Bejgħ bl-irħis
 forme|Reçu ¦ Faturë ¦ Irċevuta
 forme|Télescope ¦ Teleskop ¦ Teleskopju
 forme|Bécher ¦ Gotë laboratori ¦ Beaker
-forme|Ballon de chimie ¦ Balonë kimie ¦ Flixkun tal-kimika
+forme|Ballon de chimie ¦ Kolbë kimike ¦ Flixkun tal-kimika
 forme|Éprouvette ¦ Provëz ¦ Tubu tat-test
 forme|Atome ¦ Atom ¦ Atomu
 forme|Molécule ¦ Molekulë ¦ Molekula
@@ -2439,7 +2439,7 @@ forme|Pique ¦ Maç ¦ Spejjad
 forme|Carreau ¦ Karo ¦ Dinari
 forme|Dé ¦ Zar ¦ Dadu
 forme|Puzzle ¦ Puzzle ¦ Puzzle
-forme|Cerf-volant ¦ Balonë letre ¦ Kometa
+forme|Cerf-volant ¦ Aquilon ¦ Kometa
 forme|Ballon de football ¦ Top futbolli ¦ Ballun tal-futbol
 forme|Ballon de basket ¦ Top basketbolli ¦ Ballun tal-basketball
 forme|Tennis ¦ Tenis ¦ Tennis
@@ -2762,7 +2762,7 @@ forme|Arobase ¦ Shenja @ ¦ Sinjal @
 forme|Pourcentage ¦ Përqindje ¦ Perċentwal
 forme|Dollar ¦ Dollar ¦ Dollaru
 forme|Pi ¦ Pi ¦ Pi
-forme|Somme ¦ Shumë ¦ Somma
+forme|Somme ¦ Shuma ¦ Somma
 forme|Danger biologique ¦ Rrezik biologjik ¦ Periklu bijoloġiku
 forme|Radioactif ¦ Radioaktiv ¦ Radjuattiv
 forme|Content ¦ I kënaqur ¦ Kuntent
@@ -3523,7 +3523,7 @@ forme|triangle ¦ trekëndësh ¦ trijanglu
 forme|losange ¦ romb ¦ rombu
 forme|octogone ¦ tetëkëndësh ¦ ottagonu
 forme|Onde ¦ Valë ¦ Mewġa
-forme|Son ¦ Zë ¦ Ħoss
+forme|Son ¦ Tingull ¦ Ħoss
 forme|onde ¦ valë ¦ mewġa
 forme|Fauteuil roulant en mouvement ¦ Karrige me rrota në lëvizje ¦ Siġġu tar-roti jiċċaqlaq
 forme|Wi-Fi ¦ Wi-Fi ¦ Wi-Fi

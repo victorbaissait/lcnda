@@ -264,14 +264,14 @@ calc|Étendue ¦ Biên độ ¦ Jangkauan
 Quartile ¦ Tứ phân vị ¦ Kuartil
 3e quartile ¦ Tứ phân vị thứ 3 ¦ Kuartil ke-3
 Combien de nombres dans la liste ¦ Danh sách có bao nhiêu số ¦ Berapa banyak angka dalam daftar
-Effectif ¦ Số lượng ¦ Jumlah data
+Effectif ¦ Số người ¦ Jumlah karyawan
 Range la liste du plus petit au plus grand ¦ Sắp xếp danh sách từ nhỏ đến lớn ¦ Mengurutkan daftar dari terkecil ke terbesar
 Tri ¦ Sắp xếp ¦ Urutkan
 Déterminant d’une matrice carrée ¦ Định thức của ma trận vuông ¦ Determinan matriks persegi
 Matrice inverse ¦ Ma trận nghịch đảo ¦ Matriks invers
 Transposée (lignes ↔ colonnes) ¦ Chuyển vị (hàng ↔ cột) ¦ Transpos (baris ↔ kolom)
 Trace : somme de la diagonale ¦ Vết: tổng đường chéo ¦ Trace: jumlah diagonal
-Trace ¦ Vết ¦ Trace
+Trace ¦ Vết ¦ Jejak
 La trace demande une matrice carrée. ¦ Vết cần một ma trận vuông. ¦ Trace memerlukan matriks persegi.
 Matrice identité n × n ¦ Ma trận đơn vị n × n ¦ Matriks identitas n × n
 La taille va de 1 à {mat}. ¦ Kích thước từ 1 đến {mat}. ¦ Ukurannya dari 1 sampai {mat}.
@@ -324,7 +324,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Không thể đổi {x} s
 Je ne connais pas l’unité de « {left} ». ¦ Tôi không biết đơn vị của “{left}”. ¦ Aku tidak tahu satuan dari “{left}”.
 angle en {x} : passe en RAD pour calculer avec π ¦ góc tính bằng {x}: chuyển sang RAD để tính với π ¦ sudut dalam {x}: beralih ke RAD untuk menghitung dengan π
 degrés ¦ độ ¦ derajat
-grades ¦ grad ¦ grad
+grades ¦ cấp bậc ¦ pangkat
 Ce calcul est trop gros pour être fait. ¦ Phép tính này quá lớn để thực hiện. ¦ Perhitungan ini terlalu besar untuk dilakukan.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Chữ “{x}” không có giá trị: đồ thị chỉ viết với x, ví dụ sin(x). ¦ Huruf “{x}” tidak punya nilai: grafik hanya ditulis dengan x, misalnya sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Chỉ viết công thức của y, ví dụ x^2 − 1 (không có “=”). ¦ Tulis rumus y saja, misalnya x^2 − 1 (tanpa “=”).
@@ -361,7 +361,7 @@ Sépare les nombres d’une fonction ¦ Ngăn cách các số của một hàm �
 Le résultat précédent ¦ Kết quả trước đó ¦ Hasil sebelumnya
 Complexes ¦ Số phức ¦ Kompleks
 Module |z| ¦ Mô-đun |z| ¦ Modulus |z|
-Argument (angle) ¦ Acgumen (góc) ¦ Argumen (sudut)
+Argument (angle) ¦ Argumen (góc) ¦ Argumen (sudut)
 Conjugué ¦ Số phức liên hợp ¦ Konjugat
 Écris un complexe a + bi : (3 + 4i) × 2, √(−9), i^2. ¦ Viết số phức dạng a + bi: (3 + 4i) × 2, √(−9), i^2. ¦ Tulis bilangan kompleks a + bi: (3 + 4i) × 2, √(−9), i^2.
 Arithmétique ¦ Số học ¦ Aritmetika
@@ -1064,7 +1064,7 @@ déposé ¦ đã nộp đơn ¦ diajukan
 en examen ¦ đang xét duyệt ¦ sedang diperiksa
 délivré ¦ đã cấp ¦ diberikan
 en vigueur ¦ còn hiệu lực ¦ berlaku
-tombé (domaine public) ¦ hết hiệu lực (phạm vi công cộng) ¦ gugur (domain publik)
+tombé (domaine public) ¦ hết hiệu lực (phạm vi công cộng) ¦ masuk domain publik
 expiré ¦ đã hết hạn ¦ kedaluwarsa
 abandonné ¦ đã bỏ ¦ ditinggalkan
 annulé ¦ bị huỷ ¦ dibatalkan
@@ -1072,7 +1072,7 @@ idée, croquis ¦ ý tưởng, bản phác thảo ¦ ide, sketsa
 breveté ¦ đã được cấp bằng ¦ dipatenkan
 fabriqué, vendu ¦ đã sản xuất, đã bán ¦ dibuat, dijual
 on ne sait pas ¦ không rõ ¦ tidak diketahui
-donné ¦ đã cho đi ¦ diberikan
+donné ¦ đã cho sẵn ¦ diberikan
 cassé ¦ bị hỏng ¦ rusak
 détruit ¦ bị phá huỷ ¦ dihancurkan
 antériorité opposée ¦ bị phản đối do tình trạng kỹ thuật đã biết ¦ ada keberatan karena teknik terdahulu
@@ -1091,7 +1091,7 @@ liée à ¦ liên quan đến ¦ terkait dengan
 Figure du brevet ¦ Hình vẽ của bằng sáng chế ¦ Gambar paten
 Objet fabriqué ¦ Vật đã sản xuất ¦ Benda yang dibuat
 Publicité, notice ¦ Quảng cáo, tờ hướng dẫn ¦ Iklan, brosur
-tombé ¦ hết hiệu lực ¦ gugur
+tombé ¦ hết hiệu lực ¦ kedaluwarsa
 Annuités ¦ Phí duy trì hằng năm ¦ Biaya tahunan
 Publié ¦ Đã công bố ¦ Diterbitkan
 Cité par ¦ Được trích dẫn bởi ¦ Dikutip oleh

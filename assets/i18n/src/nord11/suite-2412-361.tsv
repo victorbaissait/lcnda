@@ -1,0 +1,1766 @@
+fr ¦ vi ¦ id
+# diagram source
+Une image annotée : pas de chiffres. ¦ Một hình minh họa có chú thích: không có số. ¦ Gambar beranotasi: tanpa angka.
+# diagram vie
+Fratries ¦ Nhóm anh em ruột ¦ Kelompok saudara kandung
+Veufs (hommes) ¦ Đàn ông góa vợ ¦ Duda (pria)
+Veuves (femmes) ¦ Phụ nữ góa chồng ¦ Janda (wanita)
+# diagrams render
+Droite nationale ¦ Cánh hữu quốc gia ¦ Sayap kanan nasional
+Non-inscrits ¦ Thành viên không thuộc nhóm ¦ Anggota tanpa afiliasi
+Premier album ¦ Album đầu tiên ¦ Album pertama
+Dernier album ¦ Album mới nhất ¦ Album terakhir
+Dessin impossible ¦ Không thể vẽ ¦ Tidak bisa menggambar
+{x} (axe de droite) ¦ {x} (trục bên phải) ¦ {x} (sumbu kanan)
+Dessin impossible : {x} ¦ Không thể vẽ: {x} ¦ Tidak bisa menggambar: {x}
+# diagrams
+Couleur choisie ¦ Màu đã chọn ¦ Warna yang dipilih
+Couleur automatique ¦ Màu tự động ¦ Warna otomatis
+Cercle complet (conseil) ¦ Vòng tròn đầy đủ (hội đồng) ¦ Lingkaran penuh (dewan)
+Petits partis ¦ Các đảng nhỏ ¦ Partai kecil
+# dna
+Puce / version ¦ Chip / phiên bản ¦ Chip / versi
+Consentement, cadre ¦ Sự đồng ý, khung ¦ Persetujuan, kerangka
+Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} và {v} ¦ Sosa {x}-{y}: {z} & {v}
+Grappe {x} ({nom}) ¦ Nhóm {x} ({nom}) ¦ Kelompok {x} ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Nhân chứng của họ cùng nghề ¦ Saksinya berasal dari profesi yang sama
+# donnees ouvertes plus
+Romans ¦ Tiểu thuyết ¦ Novel
+# echanges
+Correspondants (registre de courriers) ¦ Người gửi thư (sổ thư từ) ¦ Korespondensi (buku surat)
+Trop gros ¦ Quá lớn ¦ Terlalu besar
+Fichier .ics : naissances, mariages, décès, fêtes ¦ Tệp .ics: ngày sinh, kết hôn, mất, ngày lễ ¦ File .ics: kelahiran, pernikahan, kematian, hari libur
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} đã để sang bên: có một người còn sống hoặc hồ sơ bí mật xuất hiện trong đó. ¦ {x} dikesampingkan: orang yang masih hidup atau profil rahasia muncul di dalamnya.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} trong phương tiện của bạn: hồ sơ phương tiện sẽ bị gỡ, không kèm tệp. ¦ {x} di media kamu: profil media akan dihapus, tanpa file-nya.
+# editorkeys
+Avancer de 10 s ¦ Tua tới 10 giây ¦ Maju 10 dtk
+Reculer de 10 s ¦ Lùi 10 giây ¦ Mundur 10 dtk
+Plus fort ¦ To hơn ¦ Lebih keras
+Moins fort ¦ Nhỏ hơn ¦ Lebih pelan
+Saut de page ¦ Ngắt trang ¦ Pemisah halaman
+Tabulation, case suivante, niveau de liste ¦ Tab, ô kế tiếp, cấp danh sách ¦ Tab, sel berikutnya, level daftar
+Coller les valeurs ¦ Dán giá trị ¦ Tempel nilai
+Une personne dans la cellule ¦ Một người trong ô ¦ Satu orang di sel
+Écrire dans la case ¦ Nhập vào ô ¦ Tulis di sel
+Somme automatique ¦ Tự động tính tổng ¦ Jumlah otomatis
+Valider et descendre ¦ Xác nhận và xuống ¦ Konfirmasi dan turun
+Valider et aller à droite ¦ Xác nhận và sang phải ¦ Konfirmasi dan ke kanan
+Annuler la saisie ¦ Hủy nhập ¦ Batalkan entri
+Lire depuis cette diapositive ¦ Phát từ slide này ¦ Putar dari slide ini
+Lire depuis le début ¦ Phát từ đầu ¦ Putar dari awal
+Écrire dans l’objet choisi ¦ Nhập vào đối tượng đã chọn ¦ Tulis di objek yang dipilih
+Ne rien choisir / finir d’écrire ¦ Bỏ chọn / nhập xong ¦ Jangan pilih apa pun / selesai mengetik
+Déplacer de 1 point (⇧ : 10) ¦ Di chuyển 1 điểm (⇧: 10) ¦ Pindahkan 1 poin (⇧: 10)
+Décaler de 1 cm ¦ Dịch 1 cm ¦ Geser 1 cm
+Main (en restant appuyé) ¦ Tay (giữ chuột) ¦ Tangan (sambil ditahan)
+Arrêter le tracé, ne rien choisir ¦ Dừng vẽ, bỏ chọn ¦ Hentikan penggambaran, jangan pilih apa pun
+Finir le tracé ¦ Hoàn tất đường vẽ ¦ Selesaikan jalur
+Pièce (ou tourner l’objet choisi) ¦ Phòng (hoặc xoay đối tượng đã chọn) ¦ Ruangan (atau putar objek yang dipilih)
+Pièce de forme libre ¦ Phòng hình dạng tự do ¦ Ruangan bentuk bebas
+Reculer (plusieurs fois : plus vite) ¦ Tua lại (nhiều lần: nhanh hơn) ¦ Mundur (beberapa kali: lebih cepat)
+Arrêter (tenu + J ou L : une image) ¦ Dừng (giữ + J hoặc L: một khung) ¦ Berhenti (tahan + J atau L: satu bingkai)
+Écouter / pause ¦ Nghe / tạm dừng ¦ Putar / jeda
+Couper la sélection ¦ Cắt vùng chọn ¦ Potong pilihan
+Enregistrer une copie du projet ¦ Lưu bản sao dự án ¦ Simpan salinan proyek
+Insérer l’heure (transcription) ¦ Chèn thời gian (chép lời) ¦ Sisipkan waktu (transkripsi)
+Reculer (⇧ : agrandir la sélection) ¦ Lùi (⇧: mở rộng vùng chọn) ¦ Mundur (⇧: perluas pilihan)
+Avancer (⇧ : agrandir la sélection) ¦ Tiến (⇧: mở rộng vùng chọn) ¦ Maju (⇧: perluas pilihan)
+Valider (recadrage, plume) ¦ Xác nhận (cắt, bút) ¦ Konfirmasi (potong, pena)
+Pinceau plus petit ¦ Cọ nhỏ hơn ¦ Kuas lebih kecil
+Pinceau plus grand ¦ Cọ lớn hơn ¦ Kuas lebih besar
+Lasso ¦ Lasso ¦ Lasso
+Réparer (plis, déchirures) ¦ Sửa (nếp gấp, rách) ¦ Perbaiki (lipatan, sobekan)
+Déplacer l’objet ¦ Di chuyển đối tượng ¦ Pindahkan objek
+Fond / contour ¦ Tô / viền ¦ Isi / garis tepi
+Tout le plan de travail ¦ Toàn bộ vùng làm việc ¦ Seluruh area kerja
+Ne rien sélectionner / sortir du groupe ¦ Bỏ chọn / thoát nhóm ¦ Jangan pilih apa pun / keluar dari grup
+Terminer le tracé ¦ Hoàn tất đường vẽ ¦ Selesaikan jalur
+Sélection directe ¦ Chọn trực tiếp ¦ Seleksi langsung
+Retourner horizontalement ¦ Lật ngang ¦ Balik horizontal
+Retourner verticalement ¦ Lật dọc ¦ Balik vertikal
+Page suivante › ¦ Trang sau › ¦ Halaman berikutnya ›
+Enregistrer le son fini ¦ Lưu âm thanh đã hoàn thành ¦ Simpan suara yang sudah selesai
+Réglages et courbe ¦ Cài đặt và đường cong ¦ Pengaturan dan kurva
+Redresser l’horizon (tracer une ligne) ¦ Chỉnh đường chân trời (vẽ một đường) ¦ Luruskan cakrawala (gambar garis)
+PDF avec fond perdu et traits de coupe ¦ PDF có vùng tràn mép và dấu cắt ¦ PDF dengan area bleed dan tanda potong
+Repères et marges ¦ Đường dẫn và lề ¦ Panduan dan margin
+Autres boutons ¦ Các nút khác ¦ Tombol lainnya
+Mon raccourci ¦ Phím tắt của tôi ¦ Pintasan saya
+# elections
+{x} élections ¦ {x} cuộc bầu cử ¦ {x} pemilihan
+# employers
+Dirigeants ¦ Lãnh đạo ¦ Direksi
+Usine, atelier, magasin ¦ Nhà máy, xưởng, cửa hàng ¦ Pabrik, bengkel, toko
+Raison sociale complète ¦ Tên pháp lý đầy đủ ¦ Nama badan usaha lengkap
+Autres noms, enseigne ¦ Tên khác, biển hiệu ¦ Nama lain, nama dagang
+Forme juridique ¦ Hình thức pháp lý ¦ Bentuk hukum
+Site internet ¦ Trang web ¦ Situs web
+Logo (adresse d’une image) ¦ Logo (địa chỉ ảnh) ¦ Logo (alamat gambar)
+Au moins 3 lettres. ¦ Ít nhất 3 chữ cái. ¦ Minimal 3 huruf.
+créée le {x} ¦ thành lập năm {x} ¦ didirikan {x}
+# enquete photo aides
+Pochoir ¦ Khuôn tô (stencil) ¦ Stensil
+Reflets ¦ Phản chiếu ¦ Pantulan
+Exercices ¦ Bài tập ¦ Latihan
+# enquete photo guides2 data
+Cerceau ¦ Vòng tròn ¦ Lingkaran
+# enquete photo plaques data
+Je me souviens ¦ Tôi nhớ ¦ Aku ingat
+# enquete photo plaques
+Coque ¦ Thân ¦ Lambung
+# enquete photo
+Visages (sur l’ordinateur) ¦ Khuôn mặt (trên máy tính) ¦ Wajah (di komputer)
+Essai de police ¦ Thử phông chữ ¦ Uji font
+# epoque travail
+Les fléaux des cultures ¦ Sâu bệnh mùa màng ¦ Hama tanaman
+Grèves des alentours ¦ Đình công trong vùng ¦ Mogok kerja di sekitar
+# faces
+Impossible de charger le modèle ¦ Không thể tải mô hình ¦ Tidak dapat memuat model
+# fiches plus
+12 mars 1916 ¦ 12 tháng 3 năm 1916 ¦ 12 Maret 1916
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Đoạn văn, tiêu đề, danh sách, đậm, nghiêng, liên kết ¦ Paragraf, judul, daftar, tebal, miring, tautan
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Tự động cập nhật: một nghề, một địa điểm, một thời kỳ ¦ Diperbarui otomatis: satu profesi, satu tempat, satu periode
+Politique ¦ Chính trị ¦ Politik
+Bloc indisponible. ¦ Khối không khả dụng. ¦ Blok tidak tersedia.
+citation · --- trait ¦ trích dẫn · --- đường kẻ ¦ kutipan · --- garis
+{nom} (nouvelle) ¦ {nom} (mới) ¦ {nom} (baru)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ Ảnh chụp từ trên không của {x} (IGN, một năm duy nhất) ¦ Foto udara {x} (IGN, satu tahun saja)
+Limites des communes en {x} (IGN, à superposer) ¦ Ranh giới xã năm {x} (IGN, để chồng lên) ¦ Batas kota di {x} (IGN, untuk ditumpuk)
+Vienne — photos aériennes de {x} ¦ Vienne — ảnh chụp từ trên không năm {x} ¦ Wina: foto udara {x}
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Brussels — ảnh chụp từ trên không năm {x} (Bruciel) ¦ Brussel: foto udara {x} (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Nam Tyrol — ảnh chụp từ trên không {x} ¦ Tirol Selatan: foto udara {x}
+# genealogies
+Mettre de côté ¦ Để sang bên ¦ Kesampingkan
+(ouverte : {nom}) ¦ (đang mở: {nom}) ¦ (terbuka: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Biểu đồ → Biểu đồ của tôi ¦ Grafik → Grafik saya
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ Không có trận chiến nào được biết trong vòng 15 km quanh địa điểm này. ¦ Tidak ada pertempuran yang diketahui dalam radius 15 km dari tempat ini.
+Aucune voie romaine connue à moins de 2 km. ¦ Không có đường La Mã nào được biết trong vòng 2 km. ¦ Tidak ada jalan Romawi yang diketahui dalam radius 2 km.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Không có ngọn hải đăng nào có ánh sáng tới được đây. ¦ Tidak ada mercusuar yang cahayanya pernah sampai sejauh ini.
+# house lib
+Portes ¦ Cửa ¦ Pintu
+Tiroirs ¦ Ngăn kéo ¦ Laci
+ex. vers 1880 ¦ ví dụ khoảng năm 1880 ¦ misalnya sekitar 1880
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — gói 3D (đồ nội thất, trang trại, thiên nhiên…) ¦ Quaternius: paket 3D (perabot, pertanian, alam…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Tranh vẽ lớn 100 F (162 × 130) ¦ Kanvas besar 100 F (162 × 130)
+Toile posée à plat au sol ¦ Tranh đặt phẳng trên sàn ¦ Kanvas diletakkan rata di lantai
+Toiles empilées contre le mur ¦ Tranh xếp chồng dựa tường ¦ Kanvas bertumpuk di dinding
+Porte-toiles (casier à toiles) ¦ Giá đựng tranh ¦ Rak penyimpan kanvas
+Boîte de peinture (ouverte) ¦ Hộp sơn (mở) ¦ Kotak cat (terbuka)
+Pot de pinceaux ¦ Lọ cọ vẽ ¦ Wadah kuas
+Selle de sculpteur (terre en cours) ¦ Giá nặn tượng (đất đang nặn) ¦ Dudukan pemahat (tanah liat sedang dikerjakan)
+Sellette de sculpteur avec sculpture ¦ Ghế đẩu nhà điêu khắc có tượng ¦ Bangku pemahat dengan patung
+Établi de menuisier (avec valet) ¦ Bàn thợ mộc (có kẹp) ¦ Meja kerja tukang kayu (dengan ragum)
+Panneau d’outils de menuisier ¦ Bảng dụng cụ thợ mộc ¦ Papan perkakas tukang kayu
+Établi bas de cordonnier ¦ Bàn thấp của thợ đóng giày ¦ Meja rendah tukang sepatu
+Pied de fer (enclume de cordonnier) ¦ Khuôn sắt thợ đóng giày ¦ Besi landasan tukang sepatu
+Étagère à formes et chaussures ¦ Kệ khuôn và giày ¦ Rak cetakan dan sepatu
+Fer à repasser à braises ¦ Bàn ủi than ¦ Setrika arang
+Planche à repasser ancienne ¦ Bàn ủi cũ ¦ Papan setrika kuno
+Barre à crochets (viande) ¦ Thanh móc (thịt) ¦ Batang kait (daging)
+Étagère à bocaux de bonbons ¦ Kệ hũ kẹo ¦ Rak toples permen
+Sacs de grains et de farine ¦ Bao ngũ cốc và bột ¦ Karung biji-bijian dan tepung
+Établi d’horloger (avec loupe) ¦ Bàn thợ đồng hồ (có kính lúp) ¦ Meja jam tangan (dengan kaca pembesar)
+Mur d’horloges en réparation ¦ Tường đồng hồ đang sửa ¦ Dinding jam yang sedang diperbaiki
+Presse à bras (imprimerie) ¦ Máy ép tay (in ấn) ¦ Mesin cetak manual
+Casse à caractères (sur son rang) ¦ Hộp chữ in (đúng hàng) ¦ Kotak huruf (di raknya)
+Presse à relier (à vis) ¦ Máy ép đóng sách (vít) ¦ Mesin jilid (sekrup)
+Fauteuil de pose avec appui-tête ¦ Ghế chụp ảnh có tựa đầu ¦ Kursi pose dengan sandaran kepala
+Tableau noir sur chevalet ¦ Bảng đen trên giá ¦ Papan tulis di atas penyangga
+Vitrine à instruments ¦ Tủ đựng dụng cụ ¦ Lemari instrumen
+Miroir et tablette de barbier ¦ Gương và kệ thợ cắt tóc ¦ Cermin dan rak tukang cukur
+Paire de meules (moulin) ¦ Cặp cối xay (cối xay) ¦ Sepasang batu giling (kincir)
+Ruche en paille sur son banc ¦ Tổ ong rơm trên giá ¦ Sarang jerami di atas dudukannya
+Carreau à dentelle sur pied ¦ Gối ren trên chân ¦ Bantal renda di atas penyangga
+Bureau de notaire ¦ Bàn công chứng viên ¦ Meja notaris
+Lampe de mineur ¦ Đèn thợ mỏ ¦ Lampu penambang
+Filets de pêche à sécher ¦ Lưới đánh cá đang phơi ¦ Jaring ikan untuk dikeringkan
+Coffre de marin ¦ Rương thủy thủ ¦ Peti pelaut
+Tambour du garde champêtre ¦ Trống của cảnh sát làng ¦ Genderang penjaga desa
+Affiche encadrée ¦ Áp phích có khung ¦ Poster berbingkai
+Grande affiche encadrée ¦ Áp phích lớn có khung ¦ Poster besar berbingkai
+# house pics
+Cadre peint ¦ Khung vẽ ¦ Bingkai lukisan
+# house plus
+Impossible de lire {x} ¦ Không đọc được {x} ¦ Tidak dapat membaca {x}
+# house
+Choisir, déplacer (V) ¦ Chọn, di chuyển (V) ¦ Pilih, pindahkan (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Di chuyển khung nhìn, hoặc phím cách (H) ¦ Geser tampilan, atau tombol spasi (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Phòng hình chữ nhật, kể cả tường (R): kéo ¦ Ruangan persegi panjang, termasuk dinding (R): seret
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Khoảng trống, cầu thang, chiều cao gấp đôi (O): kéo, không có tường ¦ Ruang kosong, tangga, tinggi ganda (O): seret, tanpa dinding
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Phòng hình tự do, không tường (P): nhấn một lần ở mỗi góc ¦ Ruangan bentuk bebas, tanpa dinding (P): satu klik per sudut
+Porte (D) : clic sur un mur ¦ Cửa (D): nhấn vào một bức tường ¦ Pintu (D): klik pada dinding
+Fenêtre (F) : clic sur un mur ¦ Cửa sổ (F): nhấn vào một bức tường ¦ Jendela (F): klik pada dinding
+Cote, mesure (M) : deux clics ¦ Kích thước, đo đạc (M): hai lần nhấn ¦ Dimensi, ukuran (M): dua klik
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Nhãn mũi tên (E): nhấn vào điểm, rồi nhấn chỗ viết chữ ¦ Label panah (E): klik titik, lalu klik tempat menulis
+Heure (vue 3D) ¦ Giờ (chế độ xem 3D) ¦ Waktu (tampilan 3D)
+Mur · ¦ Tường · ¦ Dinding ·
+Aile {x} ¦ Cánh {x} ¦ Sayap {x}
+Recensement {x}{y}{z} ¦ Điều tra dân số {x}{y}{z} ¦ Sensus {x}{y}{z}
+{x} m sous plafond ¦ {x} m tới trần ¦ {x} m sampai langit-langit
+{nom} (couleurs) ¦ {nom} (màu sắc) ¦ {nom} (warna)
+# hypotheses
+Relation familiale ¦ Quan hệ gia đình ¦ Hubungan keluarga
+pas de lieu choisi ¦ chưa chọn địa điểm ¦ belum ada tempat dipilih
+Retenue ¦ Đã chấp nhận ¦ Diterima
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Hồ sơ này đã bị khóa: việc so sánh chỉ được xem. ¦ Profil ini terkunci: perbandingan hanya dapat dibaca.
+Retenue {x} ¦ Đã chấp nhận {x} ¦ Diterima {x}
+— fiche mise à jour ({x}) ¦ — đã cập nhật hồ sơ ({x}) ¦ — profil diperbarui ({x})
+Réponse « {x} » retirée ¦ Đã gỡ câu trả lời “{x}” ¦ Jawaban “{x}” dihapus
+Preuve « {nom} » retirée ¦ Đã gỡ bằng chứng “{nom}” ¦ Bukti “{nom}” dihapus
+# ia en ligne
+Traduction d’une page du site ¦ Bản dịch một trang của trang web ¦ Terjemahan halaman situs
+# images similaires
+Image vide ¦ Hình ảnh trống ¦ Gambar kosong
+Fichier introuvable ({x}) ¦ Không tìm thấy tệp ({x}) ¦ Berkas tidak ditemukan ({x})
+# imports plus
+Colonne du fichier ¦ Cột của tệp ¦ Kolom berkas
+Je cherche les fiches qui leur ressemblent ¦ Tôi đang tìm các hồ sơ giống họ ¦ Saya mencari profil yang mirip dengan mereka
+Je cherche si ces personnes sont déjà dans ta base ¦ Tôi đang kiểm tra xem những người này đã có trong cơ sở dữ liệu của bạn chưa ¦ Saya memeriksa apakah orang-orang ini sudah ada di basis data kamu
+Ligne du tableau ¦ Dòng của bảng ¦ Baris tabel
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Không ai trong số những người này có vẻ đã có trong cơ sở dữ liệu của bạn. ¦ Tidak ada orang ini yang tampaknya sudah ada di basis data kamu.
+Déjà juste ¦ Đã đúng rồi ¦ Sudah benar
+Ajouter les coordonnées ¦ Thêm tọa độ ¦ Tambahkan koordinat
+Remplacer les coordonnées ¦ Thay thế tọa độ ¦ Ganti koordinat
+? Plusieurs lieux de ce nom ¦ ? Có nhiều địa điểm trùng tên ¦ ? Ada beberapa tempat dengan nama ini
+— lequel ? — ¦ — là nơi nào? — ¦ — yang mana? —
+Impossible de chercher les fiches : {x} ¦ Không thể tìm hồ sơ: {x} ¦ Tidak dapat mencari profil: {x}
+{x} sur les liens ¦ {x} về các liên kết ¦ {x} tentang tautan
+(ligne {x}) ¦ (dòng {x}) ¦ (baris {x})
+Rien de nouveau : {x} déjà dans ta base. ¦ Không có gì mới: {x} đã có trong cơ sở dữ liệu của bạn. ¦ Tidak ada yang baru: {x} sudah ada di basis data kamu.
+{x} ({y} dans le fichier {z}) ¦ {x} ({y} trong tệp {z}) ¦ {x} ({y} di berkas {z})
+{x} avec d’autres coordonnées ¦ {x} với tọa độ khác ¦ {x} dengan koordinat berbeda
+{x} à choisir ¦ {x} cần chọn ¦ {x} untuk dipilih
+# inattendues3 b
+Temps (minutes) ¦ Thời gian (phút) ¦ Waktu (menit)
+# inattendues3
+Mon enfance ¦ Tuổi thơ của tôi ¦ Masa kecil saya
+Mon premier travail, mon premier salaire. ¦ Công việc đầu tiên, lương đầu tiên của tôi. ¦ Pekerjaan pertama saya, gaji pertama saya.
+Notre mariage, notre installation. ¦ Đám cưới của chúng tôi, lúc chúng tôi lập gia đình. ¦ Pernikahan kami, awal kami membangun rumah.
+Disparu ¦ Mất tích ¦ Hilang
+# journee
+De la fiche ¦ Từ hồ sơ ¦ Dari profil
+Fiche du métier ¦ Hồ sơ nghề nghiệp ¦ Profil pekerjaan
+Le récit s’écrit ¦ Câu chuyện đang được viết ¦ Cerita sedang ditulis
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Mốc: {z} ✓ từ hồ sơ · 📚 tài liệu tham khảo (nguồn đã dẫn) · 💭 câu tưởng tượng ¦ {nom} {x} {y} Titik acuan: {z} ✓ dari profil · 📚 referensi (sumber dikutip) · 💭 kalimat rekaan
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x} có lẽ vẫn còn sống: câu chuyện này kể về một người đang sống. Hãy xin phép họ trước khi chia sẻ. ¦ {x} mungkin masih hidup: cerita ini tentang orang yang masih hidup. Mintalah izinnya sebelum membagikannya.
+# keynote
+Ligne droite ¦ Đường thẳng ¦ Garis lurus
+Voile ¦ Thể thao thuyền buồm ¦ Berlayar
+{x} · {y} × {z} points ¦ {x} · {y} × {z} điểm ¦ {x} · {y} × {z} titik
+{nom} — diapositive {x} ¦ {nom} — slide {x} ¦ {nom} — slide {x}
+# layout
+Texte courant ¦ Chữ nội dung ¦ Teks isi
+Titre courant ¦ Tiêu đề chạy ¦ Judul berjalan
+A-Gabarit ¦ A-Mẫu ¦ A-Master
+Sur-titre ¦ Tiêu đề trên ¦ Judul atas
+Filet haut ¦ Đường kẻ trên ¦ Garis atas
+Filet bas ¦ Đường kẻ dưới ¦ Garis bawah
+Arbre (suite) ¦ Cây (tiếp theo) ¦ Pohon (lanjutan)
+Repères (suite) ¦ Mốc (tiếp theo) ¦ Titik acuan (lanjutan)
+La famille en photos ¦ Gia đình qua ảnh ¦ Keluarga dalam foto
+Le chef de famille ¦ Chủ gia đình ¦ Kepala keluarga
+Les enfants (suite) ¦ Các con (tiếp theo) ¦ Anak-anak (lanjutan)
+Notre ancêtre commun ¦ Tổ tiên chung của chúng tôi ¦ Leluhur bersama kami
+Souvenirs de la journée ¦ Kỷ niệm trong ngày ¦ Kenangan hari itu
+automatique si vide ¦ tự động nếu để trống ¦ otomatis jika kosong
+Rectangle (M) ¦ Hình chữ nhật (M) ¦ Persegi panjang (M)
+Ellipse (L) ¦ Hình elip (L) ¦ Elips (L)
+Polygone (Y) ¦ Đa giác (Y) ¦ Poligon (Y)
+Main (H) ¦ Tay (H) ¦ Tangan (H)
+7 mai 1850 ¦ 7 tháng 5 năm 1850 ¦ 7 Mei 1850
+A Texte ¦ A Văn bản ¦ A Teks
+Sommaire : styles ¦ Mục lục: kiểu ¦ Isi: gaya
+mm · fond perdu ¦ mm · vùng tràn ¦ mm · area potong
+réf. {x} ¦ tham chiếu {x} ¦ ref. {x}
+fond perdu {x} mm ¦ vùng tràn {x} mm ¦ area potong {x} mm
+page {x} · ¦ trang {x} · ¦ halaman {x} ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · trang {x} · {y} × {z} mm · vùng tràn {v} mm · {w} ¦ {nom} · halaman {x} · {y} × {z} mm · area potong {v} mm · {w}
+# lecture autrefois
+Dictionnaire ¦ Từ điển ¦ Kamus
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livres 10 sous, 1.200 franc, 45 NF
+Meilleur : {a} % ¦ Tốt nhất: {a} % ¦ Terbaik: {a}%
+# lieux a placer
+Toujours me demander sans proposer ¦ Luôn hỏi tôi, đừng gợi ý ¦ Selalu tanyakan kepada saya tanpa memberi saran
+Rapprocher St / Saint, accents, tirets, majuscules ¦ Khớp St / Saint, dấu, gạch nối, chữ hoa ¦ Cocokkan St / Saint, aksen, tanda hubung, huruf kapital
+Plusieurs communes ¦ Nhiều xã ¦ Beberapa kota
+# lightbox layout
+Cote, registre, lien, pages ¦ Ký hiệu lưu trữ, sổ, liên kết, trang ¦ Kode arsip, register, tautan, halaman
+Transcription (OCR, manuscrit, atelier) ¦ Bản chép (OCR, chữ viết tay, xưởng) ¦ Transkripsi (OCR, tulisan tangan, bengkel)
+Boutons (comparer, tourner, retoucher…) ¦ Nút (so sánh, xoay, chỉnh sửa…) ¦ Tombol (bandingkan, putar, retus…)
+Colonne de droite ¦ Cột bên phải ¦ Kolom kanan
+Ma visionneuse ¦ Trình xem của tôi ¦ Penampil saya
+# links
+marquer comme vues ¦ đánh dấu là đã xem ¦ tandai sudah dilihat
+Nom de famille seulement (facultatif) ¦ Chỉ họ (không bắt buộc) ¦ Hanya nama keluarga (opsional)
+40 secondes ¦ 40 giây ¦ 40 detik
+# livrets
+Depuis 2003 (parents, enfants) ¦ Từ 2003 (cha mẹ, con cái) ¦ Sejak 2003 (orang tua, anak)
+Mariage religieux ¦ Hôn lễ tôn giáo ¦ Pernikahan religius
+Livret bleu (1877) ¦ Sổ gia đình xanh dương (1877) ¦ Buku biru (1877)
+Livret vert (1975) ¦ Sổ gia đình xanh lá (1975) ¦ Buku hijau (1975)
+Polices ¦ Phông chữ ¦ Font
+arrondis ¦ bo góc ¦ membulat
+Filets, cadres ¦ Đường kẻ, khung viền ¦ Garis, bingkai
+Mon livret ¦ Sổ của tôi ¦ Buku keluarga saya
+Fiche reliée ¦ Hồ sơ đã liên kết ¦ Profil tertaut
+Mention de mariage ¦ Ghi chú kết hôn ¦ Catatan pernikahan
+Devant (officier) ¦ Trước (người chủ lễ) ¦ Sebelum (petugas)
+Page 1 ¦ Trang 1 ¦ Halaman 1
+Enfant n°{x}{y} ¦ Con thứ {x}{y} ¦ Anak ke-{x}{y}
+Titres {x} ¦ Tiêu đề {x} ¦ Judul {x}
+# lot
+Espaces ¦ Khoảng trắng ¦ Spasi
+Selon ¦ Theo ¦ Menurut
+Miroir (gauche ↔ droite) ¦ Gương (trái ↔ phải) ¦ Cermin (kiri ↔ kanan)
+Retourner (haut ↕ bas) ¦ Lật (trên ↕ dưới) ¦ Balik (atas ↕ bawah)
+# lot10 regles actes
+Les mariages par mois ¦ Hôn nhân theo tháng ¦ Pernikahan per bulan
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Sạt lở, lở đá, hang hốc ¦ Tanah longsor, runtuhan batu, rongga
+Les relais de poste autour ¦ Các trạm bưu điện lân cận ¦ Pos-pos kereta di sekitarnya
+Avalanches historiques ¦ Lở tuyết lịch sử ¦ Longsoran salju bersejarah
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (liên kết đến Từ điển lịch sử Thụy Sĩ) ¦ Wikidata (tautan ke Kamus Sejarah Swiss)
+# lot10 voir village
+Sites officiels (liens) ¦ Trang chính thức (liên kết) ¦ Situs resmi (tautan)
+# lot8 ciel metier
+Le jour de son baptême ¦ Ngày rửa tội của họ ¦ Hari baptisnya
+Le jour de sa naissance ¦ Ngày sinh của họ ¦ Hari kelahirannya
+Le jour de son mariage ¦ Ngày cưới của họ ¦ Hari pernikahannya
+Le jour de sa mort ¦ Ngày mất của họ ¦ Hari kematiannya
+Le jour de son enterrement ¦ Ngày an táng của họ ¦ Hari pemakamannya
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Wikipedia, CC BY-SA 4.0) ¦ {nom} (Wikipedia, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Không có lãnh chúa nào được biết đến ở xã này (trong Wikidata). ¦ Tidak ada tuan tanah yang dikenal untuk kota ini (di Wikidata).
+Aucune foire connue à moins de 15 km. ¦ Không có chợ phiên nào được biết đến trong vòng 15 km. ¦ Tidak ada pasar malam yang dikenal dalam radius 15 km.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Tour de France chưa bao giờ xuất phát hoặc kết thúc ở đây. ¦ Tour de France tidak pernah mulai atau berakhir di sini.
+Pas d’Exposition universelle ici. ¦ Không có Triển lãm Thế giới nào ở đây. ¦ Tidak ada Pameran Dunia di sini.
+Aucune création connue ici. ¦ Không có buổi công diễn nào được biết đến ở đây. ¦ Tidak ada pementasan perdana yang dikenal di sini.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedia, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Wikipedia, CC BY-SA 4.0 ¦ {x} — Wikipedia, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), “được cho là giống” (P460) {x} ¦ Wikidata (CC0), “dikatakan sama dengan” (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Luận án dược ¦ Skripsi farmasi
+Thèse de droit ¦ Luận án luật ¦ Skripsi hukum
+Thèse vétérinaire ¦ Luận án thú y ¦ Skripsi kedokteran hewan
+Les grands voyages ¦ Những chuyến đi lớn ¦ Perjalanan besar
+Le prix du sel (avant 1790) ¦ Giá muối (trước 1790) ¦ Harga garam (sebelum 1790)
+L’octroi ¦ Octroi (thuế cổng thành) ¦ Bea masuk kota
+Les journaux du département ¦ Báo chí của tỉnh ¦ Surat kabar departemen
+Son nom dans toutes les langues ¦ Tên của họ bằng mọi ngôn ngữ ¦ Namanya dalam semua bahasa
+La planète de son vivant (humains, CO₂, température) ¦ Hành tinh trong đời họ (người, CO₂, nhiệt độ) ¦ Planet selama hidupnya (manusia, CO₂, suhu)
+Les étoiles nouvelles qu’il a pu voir ¦ Những ngôi sao mới họ có thể đã thấy ¦ Bintang baru yang mungkin ia lihat
+Les premières ascensions de son vivant (100 km) ¦ Những lần lên đỉnh đầu tiên khi họ còn sống (100 km) ¦ Pendakian pertama selama hidupnya (100 km)
+Les célébrités de passage dans ses communes ¦ Những người nổi tiếng từng ghé qua các xã của họ ¦ Tokoh terkenal yang singgah di kotanya
+Napoléon, les rois et les grands voyages chez lui ¦ Napoléon, các vua và những chuyến đi lớn gần nhà họ ¦ Napoleon, raja-raja dan perjalanan besar di dekat rumahnya
+Les compagnons du Tour de France ¦ Các thợ bạn đi vòng nước Pháp (Tour de France) ¦ Compagnons du Tour de France
+Ses décorations expliquées ¦ Huy chương của họ được giải thích ¦ Tanda jasanya dijelaskan
+Les uniformes de son époque ¦ Đồng phục thời họ ¦ Seragam pada zamannya
+Les coutumes du mariage dans sa région ¦ Phong tục cưới hỏi ở vùng họ ¦ Adat pernikahan di wilayahnya
+Le deuil de son temps ¦ Tang lễ thời họ ¦ Duka pada zamannya
+Les nourrices ¦ Các bà vú nuôi ¦ Ibu susu
+Le prix du sel (gabelle) de son pays ¦ Giá muối (gabelle) ở vùng họ ¦ Harga garam (gabelle) di negerinya
+L’éclairage de sa rue ¦ Ánh sáng của con phố họ ¦ Penerangan jalan di tempatnya
+La planète cette année-là ¦ Hành tinh năm đó ¦ Planet pada tahun itu
+Le pape cette année-là ¦ Giáo hoàng năm đó ¦ Paus pada tahun itu
+Une étoile nouvelle cette année-là ¦ Một ngôi sao mới năm đó ¦ Bintang baru pada tahun itu
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Ảnh cũ trên Europeana ¦ Foto-foto lama di Europeana
+Les fleurs sauvages du pays ¦ Hoa dại của vùng này ¦ Bunga liar setempat
+Ce qu’on entendait au phonographe à ses 20 ans ¦ Những gì từng được nghe trên máy hát lúc 20 tuổi ¦ Yang didengarnya dari fonograf saat berusia 20 tahun
+Les chansons de son enfance ¦ Những bài hát thời thơ ấu ¦ Lagu-lagu masa kecilnya
+Ses livres d’école ¦ Sách giáo khoa thời đi học ¦ Buku-buku sekolahnya
+Les jouets de son enfance ¦ Đồ chơi thời thơ ấu ¦ Mainan masa kecilnya
+Les marques nées de son vivant ¦ Các nhãn hiệu ra đời khi còn sống ¦ Merek-merek yang lahir semasa hidupnya
+Les voitures de ses 30 ans ¦ Xe hơi thời 30 tuổi ¦ Mobil-mobil dari masa ia berusia 30 tahun
+Le livre de cuisine de son époque ¦ Sách nấu ăn của thời đó ¦ Buku masak pada zamannya
+Lettres et souvenirs de 14-18 de sa commune ¦ Thư và kỷ niệm 1914–1918 của xã ¦ Surat dan kenangan 1914–18 dari desanya
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Dịch một bức thư. Gửi: văn bản cần dịch. ¦ Terjemahkan surat. Dikirim: teks yang akan diterjemahkan.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Đọc lại thư viện Zotero của tôi. Không có gì được gửi đi. ¦ Baca pustaka Zotero saya. Tidak ada yang dikirim.
+Un mot de passe d’application de ton agenda. ¦ Mật khẩu ứng dụng cho lịch của bạn. ¦ Kata sandi aplikasi untuk kalendermu.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Gửi thư mời họp mặt gia đình qua hộp thư của bạn. ¦ Kirim undangan reuni keluarga lewat kotak suratmu.
+Transcription sur mon serveur ¦ Phiên âm trên máy chủ của tôi ¦ Transkripsi di server saya
+Clé de secours de la copie en ligne ¦ Khóa khôi phục của bản sao trực tuyến ¦ Kunci pemulihan salinan daring
+# meteo
+Gris, de la pluie dans la région ¦ Xám xịt, trong vùng có mưa ¦ Mendung, hujan di wilayah itu
+Matin ¦ Buổi sáng ¦ Pagi
+vent ¦ gió ¦ angin
+Entre −450 et 8 900 m. ¦ Từ −450 đến 8 900 m. ¦ Antara −450 dan 8.900 m.
+Altitude impossible. ¦ Độ cao không khả thi. ¦ Ketinggian tidak mungkin.
+Inhumé ¦ Đã chôn cất ¦ Dimakamkan
+carreaux ¦ ô lưới ¦ kotak
+vent {x} km/h ¦ gió {x} km/h ¦ angin {x} km/j
+{x} l’après-midi ¦ {x} buổi chiều ¦ {x} sore hari
+À l’heure de l’acte (≈ {x}) : {y}. ¦ Vào thời điểm ghi chép (≈ {x}): {y}. ¦ Pada saat akta (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — vị trí của bạn {x}{y} ¦ — lokasimu {x}{y}
+Carreau {x} ¦ Ô {x} ¦ Kotak {x}
+{x} (carte du relief) ¦ {x} (bản đồ địa hình) ¦ {x} (peta relief)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (toàn châu Âu) · ¦ 20CR {x}–{y} (seluruh Eropa) ·
+heures depuis {x} ¦ giờ từ {x} ¦ jam sejak {x}
+altitudes : {x} de 1°{y} ¦ độ cao: {x}, mỗi 1°{y} ¦ ketinggian: {x} dari 1°{y}
+# metiers anciens
+Images libres ¦ Hình ảnh miễn phí ¦ Gambar bebas
+Du même domaine ¦ Cùng lĩnh vực ¦ Dari bidang yang sama
+Prendre ces images ¦ Lấy các hình ảnh này ¦ Ambil gambar ini
+Pas dans le dictionnaire ¦ Không có trong từ điển ¦ Tidak ada di kamus
+Exercé par un ancêtre ¦ Do một tổ tiên hành nghề ¦ Dijalankan oleh leluhur
+Ma famille d’abord ¦ Gia đình tôi trước hết ¦ Keluargaku dulu
+Le plus d’ancêtres ¦ Nhiều tổ tiên nhất ¦ Paling banyak leluhur
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ “{nom}” chưa có trong từ điển nghề cổ. Bạn có thể tự ghi lại công việc của họ bằng “✎ Hoàn thiện hồ sơ”. ¦ “{nom}” belum ada di kamus profesi lama. Kamu bisa menulis sendiri apa yang dulu ia kerjakan dengan “✎ Lengkapi profil”.
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Đây cũng là một nghề thủ công ngày nay (danh sách chính thức năm 2015, lĩnh vực “{x}”). ¦ Ini juga profesi kerajinan masa kini (daftar resmi 2015, bidang “{x}”).
+Fiche « {x} » ¦ Hồ sơ “{x}” ¦ Profil “{x}”
+**Ses outils** : {x}. ¦ **Công cụ của họ**: {x}. ¦ **Alatnya**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Nghề khác với cha mẹ ¦ Profesi berbeda dari orang tua
+Fils qui reprennent le métier de leur père ¦ Con trai tiếp nối nghề của cha ¦ Anak laki-laki yang melanjutkan profesi ayahnya
+Filles qui reprennent le métier de leur mère ¦ Con gái tiếp nối nghề của mẹ ¦ Anak perempuan yang melanjutkan profesi ibunya
+{x} sur {y} ({z} %) ¦ {x} trên {y} ({z} %) ¦ {x} dari {y} ({z}%)
+# modeles blocs
+Lien avec la personne ¦ Quan hệ với người này ¦ Hubungan dengan orang ini
+Lieu de l’enregistrement ¦ Nơi ghi chép ¦ Tempat pencatatan
+Militaire (registre matricule) ¦ Lính (sổ quân bạ) ¦ Tentara (register wajib militer)
+Parcours sur la carte ¦ Lộ trình trên bản đồ ¦ Rute di peta
+Blessures, maladies ¦ Vết thương, bệnh tật ¦ Luka, penyakit
+Compagnon d’armes ¦ Đồng đội ¦ Rekan seperjuangan
+Premier lieu de vie à l’arrivée ¦ Nơi ở đầu tiên khi đến ¦ Tempat tinggal pertama saat tiba
+Nationalité notée ¦ Quốc tịch được ghi ¦ Kewarganegaraan yang tercatat
+Ménage (qui vit avec lui ou elle) ¦ Hộ gia đình (người cùng sống) ¦ Rumah tangga (yang tinggal bersamanya)
+Part reçue ¦ Phần được nhận ¦ Bagian yang diterima
+Valeur de la part ¦ Giá trị phần ¦ Nilai bagian
+Biens transmis ¦ Tài sản được chuyển giao ¦ Harta yang diwariskan
+Témoin (2) ¦ Nhân chứng (2) ¦ Saksi (2)
+Dispense ¦ Miễn trừ ¦ Dispensasi
+Récit de la noce ¦ Thuật lại đám cưới ¦ Kisah pernikahan
+Baptême le ¦ Rửa tội ngày ¦ Dibaptis pada
+Église, paroisse ¦ Nhà thờ, giáo xứ ¦ Gereja, paroki
+Sage-femme, déclarant ¦ Bà đỡ, người khai báo ¦ Bidan, pelapor
+Prénoms donnés ¦ Tên thánh đã đặt ¦ Nama yang diberikan
+Pêche, campagne ¦ Đánh bắt cá, chuyến đi ¦ Perikanan, pelayaran
+Rôle d’équipage, photos ¦ Danh sách thuyền viên, ảnh ¦ Daftar awak kapal, foto
+Usine, atelier ¦ Nhà máy, xưởng ¦ Pabrik, bengkel
+Livret ouvrier, matricule ¦ Sổ công nhân, số hiệu ¦ Buku kerja, nomor pegawai
+Syndicat, mutuelle ¦ Công đoàn, hội tương trợ ¦ Serikat pekerja, koperasi
+Accidents, grèves, souvenirs ¦ Tai nạn, đình công, kỷ niệm ¦ Kecelakaan, mogok kerja, kenangan
+Photos, fiches de paie ¦ Ảnh, phiếu lương ¦ Foto, slip gaji
+Terres (telles qu’écrites) ¦ Đất đai (như đã ghi) ¦ Tanah (sebagaimana tertulis)
+Ferme, lieu-dit ¦ Trang trại, địa danh ¦ Pertanian, lokasi
+Cultures, bêtes ¦ Mùa màng, gia súc ¦ Tanaman, ternak
+Parcelles du cadastre ¦ Thửa đất địa chính ¦ Bidang kadaster
+Récoltes, années difficiles ¦ Thu hoạch, những năm khó khăn ¦ Panen, tahun-tahun sulit
+Photos, baux ¦ Ảnh, hợp đồng thuê ¦ Foto, surat sewa
+Charge ¦ Chức vụ ¦ Jabatan
+Nommé le ¦ Bổ nhiệm ngày ¦ Diangkat pada
+Lieu, ressort, paroisse ¦ Địa điểm, phạm vi, giáo xứ ¦ Tempat, yurisdiksi, paroki
+Vue de la carte, cachet de la poste ¦ Mặt thư bưu thiếp, dấu bưu điện ¦ Tampilan kartu pos, cap pos
+Candidat A ¦ Ứng viên A ¦ Kandidat A
+Candidat B ¦ Ứng viên B ¦ Kandidat B
+Lieu supposé ¦ Địa điểm giả định ¦ Lokasi dugaan
+Registres vus ¦ Sổ đã xem ¦ Register yang diperiksa
+Depuis quand ¦ Từ khi nào ¦ Sejak kapan
+Pays, région d’origine ¦ Quốc gia, vùng quê gốc ¦ Negara, wilayah asal
+Arrivé vers ¦ Đến khoảng ¦ Tiba sekitar
+Raison du départ ¦ Lý do ra đi ¦ Alasan meninggalkan
+Le régiment ¦ Trung đoàn ¦ Resimen
+Soldats de la famille ¦ Binh lính trong gia đình ¦ Tentara dalam keluarga
+Diocèse, département ¦ Giáo phận, tỉnh ¦ Keuskupan, departemen
+Registres depuis ¦ Sổ từ năm ¦ Register sejak
+Le domaine ¦ Điền trang ¦ Perkebunan
+Victimes ¦ Nạn nhân ¦ Korban
+Conditions d’accès ¦ Điều kiện truy cập ¦ Syarat akses
+Enseigne, raison sociale ¦ Biển hiệu, tên doanh nghiệp ¦ Papan nama, nama usaha
+Adresse de la boutique ou de l’atelier ¦ Địa chỉ cửa hàng hoặc xưởng ¦ Alamat toko atau bengkel
+Patente (classe, montant) ¦ Thuế kinh doanh (hạng, số tiền) ¦ Pajak usaha (kelas, jumlah)
+Registre du commerce (numéro, greffe) ¦ Đăng ký kinh doanh (số, văn phòng) ¦ Daftar perusahaan (nomor, kantor)
+Apprenti ¦ Học việc ¦ Magang
+Clients, produits, souvenirs ¦ Khách hàng, sản phẩm, kỷ niệm ¦ Pelanggan, produk, kenangan
+Photos, factures, en-têtes ¦ Ảnh, hóa đơn, tiêu đề thư ¦ Foto, faktur, kop surat
+Postes ¦ Bưu điện ¦ Kantor pos
+Instruction publique ¦ Giáo dục công ¦ Pendidikan negeri
+Gendarmerie ¦ Hiến binh ¦ Gendarmeri
+Douanes ¦ Hải quan ¦ Bea cukai
+Eaux et forêts ¦ Thủy lợi và rừng ¦ Perairan dan Kehutanan
+Chemins de fer ¦ Đường sắt ¦ Kereta api
+Préfecture, mairie ¦ Tỉnh trưởng, ủy ban xã ¦ Prefektur, balai kota
+Poste, résidence ¦ Vị trí, nơi cư trú ¦ Jabatan, tempat tinggal
+Dossier de carrière (cote) ¦ Hồ sơ công tác (ký hiệu lưu trữ) ¦ Berkas karier (kode arsip)
+Ses postes sur la carte ¦ Các chức vụ trên bản đồ ¦ Pos tugasnya di peta
+Arrêtés, photos ¦ Quyết định, ảnh ¦ Surat keputusan, foto
+Société ¦ Hội ¦ Perkumpulan
+Nom de la société ¦ Tên hội ¦ Nama perkumpulan
+Fêtes, concours, souvenirs ¦ Lễ hội, cuộc thi, kỷ niệm ¦ Pesta, lomba, kenangan
+Photos, cartes de membre, programmes ¦ Ảnh, thẻ hội viên, chương trình ¦ Foto, kartu anggota, program
+Relevé le ¦ Ghi nhận ngày ¦ Dicatat pada
+Peine, décision ¦ Hình phạt, quyết định ¦ Hukuman, keputusan
+Jugement, articles ¦ Bản án, bài báo ¦ Putusan, artikel
+Surface (telle qu’écrite) ¦ Diện tích (như đã ghi) ¦ Luas (sebagaimana tertulis)
+Acheteur ou vendeur ¦ Người mua hoặc người bán ¦ Pembeli atau penjual
+Camp, centre, lieu d’accueil ¦ Trại, trung tâm, nơi tiếp nhận ¦ Kamp, pusat, tempat penampungan
+Parti ou pris le ¦ Rời đi hoặc được nhận ngày ¦ Berangkat atau diambil pada
+Revenu le ¦ Trở về ngày ¦ Kembali pada
+Matricule, numéro ¦ Số hiệu, số ¦ Nomor dinas atau tahanan
+Les lieux étape par étape ¦ Các địa điểm từng bước ¦ Tempat-tempat, langkah demi langkah
+Lettres, récit, conditions ¦ Thư, lời kể, điều kiện ¦ Surat, kisah, syarat
+Fiches, lettres, photos ¦ Phiếu, thư, ảnh ¦ Profil, surat, foto
+Valeur telle qu’écrite ¦ Giá trị như đã ghi ¦ Nilai sebagaimana tertulis
+Apports de l’époux ¦ Phần góp của chồng ¦ Kontribusi mempelai pria
+Apports de l’épouse ¦ Phần góp của vợ ¦ Kontribusi mempelai wanita
+Apprentissage du ¦ Học nghề từ ¦ Magang sejak
+Apprentissage jusqu’au ¦ Học nghề đến ¦ Magang sampai
+Outils et gestes ¦ Công cụ và kỹ thuật ¦ Alat dan teknik
+Corporation, compagnonnage, livret ¦ Phường hội, thợ bạn, sổ ¦ Gilda, persaudaraan tukang, buku kerja
+Explication (lien) ¦ Giải thích (liên kết) ¦ Penjelasan (tautan)
+Acte, certificat ¦ Giấy tờ, chứng chỉ ¦ Akta, sertifikat
+Voisin ou voisine ¦ Hàng xóm ¦ Tetangga
+Maison, numéro ¦ Nhà, số ¦ Rumah, nomor
+Ce qu’on sait de lui ou d’elle ¦ Những gì biết về họ ¦ Yang diketahui tentangnya
+Comment il l’a reçu ¦ Họ nhận được như thế nào ¦ Bagaimana ia memperolehnya
+Puis transmis à ¦ Sau đó chuyển cho ¦ Lalu diteruskan kepada
+Qui est qui (n° 1, n° 2…) ¦ Ai là ai (số 1, số 2…) ¦ Siapa siapa (no. 1, no. 2…)
+# monde
+Tout son département ¦ Toàn tỉnh ¦ Seluruh departemennya
+On cherche ce qui se passait autour ¦ Tìm hiểu những gì diễn ra xung quanh ¦ Mencari tahu apa yang terjadi di sekitarnya
+Supprimer cet événement ¦ Xóa sự kiện này ¦ Hapus peristiwa ini
+7 mai 1925, vers 1784 ¦ 7 tháng 5 năm 1925, khoảng 1784 ¦ 7 Mei 1925, sekitar 1784
+Monographie communale, journal ¦ Chuyên khảo địa phương, nhật báo ¦ Monografi kota, surat kabar
+Ma commune ¦ Xã của tôi ¦ Kota saya
+Les plus anciens d’abord ¦ Cũ nhất trước ¦ Yang tertua dulu
+Les plus récents d’abord ¦ Mới nhất trước ¦ Yang terbaru dulu
+# montage plus
+Comme il est (pas de changement) ¦ Giữ nguyên (không thay đổi) ¦ Apa adanya (tanpa perubahan)
+Synchronisation {a}/{b}… ¦ Đang đồng bộ {a}/{b}… ¦ Menyinkronkan {a}/{b}…
+# more
+Famines ¦ Nạn đói ¦ Kelaparan
+Hivers terribles ¦ Mùa đông khắc nghiệt ¦ Musim dingin yang mengerikan
+Arrestation ¦ Bắt giữ ¦ Penangkapan
+# more
+12 mars 1943 ¦ ngày 12 tháng 3 năm 1943 ¦ 12 Maret 1943
+20 mars 1943 ¦ ngày 20 tháng 3 năm 1943 ¦ 20 Maret 1943
+Devenir ¦ Họ đã ra sao ¦ Apa yang terjadi pada mereka
+agent P2, chef de groupe, agent de liaison ¦ đặc vụ P2, trưởng nhóm, đặc vụ liên lạc ¦ Agen P2, pemimpin kelompok, agen penghubung
+juin 1941 ¦ tháng 6 năm 1941 ¦ Juni 1941
+septembre 1944 ¦ tháng 9 năm 1944 ¦ September 1944
+Quel graphique ? ¦ Biểu đồ nào? ¦ Grafik yang mana?
+Commune, adresse ¦ Xã, địa chỉ ¦ Kota, alamat
+Motif, citation ¦ Lý do, trích dẫn ¦ Alasan, kutipan
+Contrat de mariage (notaire) ¦ Hợp đồng hôn nhân (công chứng) ¦ Kontrak pernikahan (notaris)
+Acte, photos ¦ Giấy tờ, ảnh ¦ Akta, foto
+Correspondant ¦ Người liên lạc ¦ Koresponden
+Page, vue ¦ Trang, hình ¦ Halaman, gambar
+Technique, dimensions ¦ Kỹ thuật, kích thước ¦ Teknik, dimensi
+Escales ¦ Điểm ghé cảng ¦ Pelabuhan singgah
+Nourrice, hospice, Assistance publique. ¦ Vú nuôi, nhà tế bần, Assistance publique. ¦ Ibu susu, panti asuhan, Assistance publique.
+Assistance publique ¦ Assistance publique ¦ Assistance publique
+Dossier, photos ¦ Hồ sơ, ảnh ¦ Berkas, foto
+Armoiries, devise, titre. ¦ Huy hiệu, châm ngôn, danh hiệu. ¦ Lambang, motto, gelar.
+Photos, lettres ¦ Ảnh, thư ¦ Foto, surat
+Sorti ¦ Ngày rời đi ¦ Tanggal keluar
+Compagnon ¦ Đồng đội ¦ Rekan
+Cache ¦ Nơi ẩn náu ¦ Persembunyian
+Cheveux, yeux ¦ Tóc, mắt ¦ Rambut, mata
+Recettes, expressions, chansons, surnoms. ¦ Công thức, thành ngữ, bài hát, biệt danh. ¦ Resep, ungkapan, lagu, julukan.
+Adresse, quartier ¦ Địa chỉ, khu phố ¦ Alamat, lingkungan
+Sons seulement ¦ Chỉ âm thanh ¦ Hanya suara
+Mon mot de passe ¦ Mật khẩu của tôi ¦ Kata sandi saya
+Copie du ¦ Bản sao ngày ¦ Salinan tanggal
+Chiffrement… (quelques secondes) ¦ Đang mã hóa… (vài giây) ¦ Enkripsi… (beberapa detik)
+recensement particulier ¦ điều tra dân số đặc biệt ¦ sensus khusus
+Recensement particulier ¦ Điều tra dân số đặc biệt ¦ Sensus khusus
+Commune A → Z ¦ Xã A → Z ¦ Kota A → Z
+Autres fonds ¦ Bản đồ nền khác ¦ Peta dasar lainnya
+Foyers ¦ Hộ gia đình ¦ Rumah tangga
+Quel Python utiliser ? ¦ Nên dùng Python nào? ¦ Python mana yang harus saya gunakan?
+Nom contient ¦ Tên chứa ¦ Nama mengandung
+Divorces 1850–1920 ¦ Ly hôn 1850–1920 ¦ Perceraian 1850–1920
+une recherche de la barre de « Tout chercher » ¦ một tìm kiếm nhập vào thanh “Tìm tất cả” ¦ pencarian dari bilah “Cari semuanya”
+Colonnes à glisser ¦ Kéo thả cột ¦ Kolom yang bisa diseret
+Retirer de la liste (la fiche n’est pas touchée) ¦ Gỡ khỏi danh sách (hồ sơ không bị ảnh hưởng) ¦ Lepaskan dari daftar (profil tidak terpengaruh)
+ajoutée à la main ¦ thêm thủ công ¦ ditambahkan manual
+Graphique de ¦ Biểu đồ của ¦ Grafik dari
+{nom} (mon bloc) ¦ {nom} (khối của tôi) ¦ {nom} (blok saya)
+La personne du champ « {x} » ¦ Người trong trường “{x}” ¦ Orang di kolom “{x}”
+Les {x} mesures ¦ Tất cả {x} số đo ¦ Semua {x} pengukuran
+({x} lieux) ¦ ({x} địa điểm) ¦ ({x} tempat)
+— installé{x} ¦ — đã cài{x} ¦ — terpasang{x}
+(version {x}) ¦ (phiên bản {x}) ¦ (versi {x})
+liste « {x} » ¦ danh sách “{x}” ¦ daftar “{x}”
+{x}. Les colonnes ¦ {x}. Các cột ¦ {x}. Kolomnya
+# museum
+Texte au mur ¦ Chữ trên tường ¦ Teks dinding
+Mur de gauche ¦ Tường bên trái ¦ Dinding kiri
+Mur de droite ¦ Tường bên phải ¦ Dinding kanan
+Nouvelle salle ¦ Phòng mới ¦ Ruangan baru
+Petite (10 × 8 m) ¦ Nhỏ (10 × 8 m) ¦ Kecil (10 × 8 m)
+Moyenne (14 × 10 m) ¦ Vừa (14 × 10 m) ¦ Sedang (14 × 10 m)
+Grande (18 × 12 m) ¦ Lớn (18 × 12 m) ¦ Besar (18 × 12 m)
+Vu de dessus. ¦ Nhìn từ trên. ¦ Tampak atas.
+Aucune salle pour l’instant ¦ Chưa có phòng nào ¦ Belum ada ruangan
+Supprimer le musée ¦ Xoá bảo tàng ¦ Hapus museum
+Retirer le son ¦ Gỡ âm thanh ¦ Hapus suara
+Son ajouté. ¦ Đã thêm âm thanh. ¦ Suara ditambahkan.
+Choisir un objet de famille ¦ Chọn một đồ vật gia đình ¦ Pilih benda keluarga
+Ajouter du décor ¦ Thêm trang trí ¦ Tambahkan dekorasi
+Ajouter une image ¦ Thêm hình ảnh ¦ Tambahkan gambar
+Cartel ¦ Nhãn trưng bày ¦ Label pameran
+# musique b
+Artiste de l’album ¦ Nghệ sĩ của album ¦ Artis album
+Numéro de piste ¦ Số bài hát ¦ Nomor track
+# oeuvres fiches
+Taille directe ¦ Chạm khắc trực tiếp ¦ Pahatan langsung
+Sculptures ¦ Điêu khắc ¦ Patung
+Marbre vert de mer, H. 8 cm ¦ Đá cẩm thạch xanh biển, C. 8 cm ¦ Marmer hijau laut, T. 8 cm
+Cachet ¦ Con dấu ¦ Cap
+Esquisse ¦ Phác thảo ¦ Sketsa
+Fondeur ¦ Thợ đúc ¦ Pengecor
+Fontes ¦ Các bản đúc ¦ Cetakan
+Fondue ¦ Đã đúc ¦ Dicor
+Fonte, tirage ¦ Đúc, số bản in ¦ Cetakan, edisi
+Fonte ¦ Bản đúc ¦ Cetakan
+Fonte posthume ¦ Bản đúc sau khi mất ¦ Cetakan anumerta
+Affiches ¦ Áp phích ¦ Poster
+Annonce ¦ Thông báo ¦ Pengumuman
+Imprimeur ¦ Thợ in ¦ Pencetak
+Autres formats ¦ Kích thước khác ¦ Ukuran lain
+Exemplaires connus ¦ Bản đã biết ¦ Salinan yang diketahui
+Affiche de campagne · ¦ Áp phích chiến dịch · ¦ Poster kampanye ·
+Musique savante ¦ Nhạc cổ điển ¦ Musik klasik
+Manuscrit ¦ Bản thảo ¦ Naskah
+Partition, manuscrit ¦ Bản nhạc, bản thảo ¦ Partitur, naskah
+Orchestre, ensemble ¦ Dàn nhạc, nhóm ¦ Orkestra, ansambel
+Titre, tempo ¦ Tiêu đề, nhịp độ ¦ Judul, tempo
+Captation ¦ Ghi hình biểu diễn ¦ Rekaman pertunjukan
+Reprise ¦ Tái diễn ¦ Pementasan ulang
+Setlist ¦ Danh sách bài hát ¦ Setlist
+Inscrite ¦ Được xếp hạng ¦ Terdaftar
+Techniques ¦ Kỹ thuật ¦ Teknik
+Dessin, gabarit, devis ¦ Bản vẽ, khuôn mẫu, dự toán ¦ Gambar, cetakan, perkiraan
+Affiche de campagne · {x} ¦ Áp phích chiến dịch · {x} ¦ Poster kampanye · {x}
+Mise en scène {x} · {y} ¦ Dàn dựng {x} · {y} ¦ Produksi {x} · {y}
+# oeuvres metiers
+Devoir ¦ Phường nghề (Devoir) ¦ Serikat (Devoir)
+Nom de compagnon ¦ Tên đồng đội ¦ Nama rekan
+Autres titres ¦ Tên khác ¦ Judul lain
+Atelier · entreprise ¦ Xưởng · doanh nghiệp ¦ Bengkel · usaha
+Clients ¦ Khách hàng ¦ Pelanggan
+Registre de commandes ¦ Sổ đặt hàng ¦ Buku pesanan
+# oeuvres types
+Compagnie, troupe ¦ Đoàn, gánh hát ¦ Kompani, rombongan
+Carnet, album ¦ Sổ phác họa, album ¦ Buku sketsa, album
+Dimensions (cuvette) ¦ Kích thước (mặt khắc) ¦ Dimensi (cetakan pelat)
+Cachet, timbre sec ¦ Con dấu, dấu nổi ¦ Cap, cap kering
+Tirages ¦ Bản in ¦ Cetakan
+Installations ¦ Sắp đặt ¦ Instalasi
+N° / tirage ¦ Số / lần in ¦ No. / cetakan
+Collage · assemblage ¦ Ghép · kết hợp ¦ Kolase · asemblase
+Chantier ¦ Công trường ¦ Masa kerja di lokasi
+Adresse, mur ¦ Địa chỉ, tường ¦ Alamat, dinding
+Carton de ¦ Bản vẽ phác của ¦ Kartun oleh
+Donateur ¦ Người tặng ¦ Donatur
+Salle, galerie ¦ Phòng, phòng trưng bày ¦ Ruang, galeri
+Bande originale (disque) ¦ Nhạc phim (đĩa) ¦ Soundtrack (piringan hitam)
+Ballets ¦ Ba-lê ¦ Balet
+Notation ¦ Ký âm ¦ Notasi
+Salles ¦ Các địa điểm biểu diễn ¦ Tempat pertunjukan
+Partenaires ¦ Đối tác ¦ Mitra
+Cirque, compagnie ¦ Xiếc, đoàn ¦ Sirkus, kompani
+Marionnettes ¦ Múa rối ¦ Wayang
+Spectacle de marionnettes ¦ Buổi múa rối ¦ Pertunjukan wayang
+Troupe ¦ Đoàn ¦ Rombongan
+Langue, parler ¦ Ngôn ngữ, phương ngữ ¦ Bahasa, dialek
+Lectures ¦ Buổi đọc ¦ Pembacaan
+Textes lus ¦ Văn bản đã đọc ¦ Teks yang dibacakan
+Lecteurs ¦ Người đọc ¦ Pembaca
+Spectacle de rue ¦ Biểu diễn đường phố ¦ Pertunjukan jalanan
+Spectacles de rue ¦ Các buổi biểu diễn đường phố ¦ Pertunjukan jalanan
+Nombre de vers ¦ Số câu thơ ¦ Jumlah bait
+Articles ¦ Bài báo ¦ Artikel
+Coupure ¦ Cắt báo ¦ Guntingan
+Jury ¦ Ban giám khảo ¦ Juri
+Paroles de chanson ¦ Lời bài hát ¦ Lirik lagu
+Livrets ¦ Libretto ¦ Libretto
+Vente, prix ¦ Bán, giá ¦ Penjualan, harga
+Traductions ¦ Bản dịch ¦ Terjemahan
+Correspondants ¦ Những người liên lạc ¦ Koresponden
+Discours ¦ Diễn văn ¦ Pidato
+Discours (texte) ¦ Diễn văn (văn bản) ¦ Pidato (teks)
+Documentaires ¦ Phim tài liệu ¦ Dokumenter
+Horaire ¦ Khung giờ ¦ Jadwal
+Premier emploi ¦ Lần sử dụng đầu tiên ¦ Penggunaan pertama
+Maison, atelier ¦ Nhà mốt, xưởng ¦ Rumah mode, bengkel
+Cuisson ¦ Nung ¦ Pembakaran
+Broderie · dentelle ¦ Thêu · ren ¦ Bordir · renda
+Fils, support ¦ Sợi, nền ¦ Benang, bahan dasar
+Reliure ¦ Đóng sách ¦ Penjilidan
+Relieur ¦ Thợ đóng sách ¦ Penjilid buku
+Instruments ¦ Nhạc cụ ¦ Instrumen
+Horloger ¦ Thợ đồng hồ ¦ Pembuat jam
+Médaille · sceau ¦ Huy chương · con dấu ¦ Medali · segel
+Graveur ¦ Thợ khắc ¦ Pengukir
+Empreinte ¦ Dấu ấn ¦ Cetakan jejak
+Module ¦ Đường kính ¦ Diameter
+Frappe ¦ Dập ¦ Pencetakan
+# oeuvres types
+Tranche ¦ Mép ¦ Tepi
+Transformations ¦ Đá phạt chuyển đổi ¦ Konversi
+Jardin · paysage ¦ Vườn · phong cảnh ¦ Taman · lanskap
+Jardins ¦ Các khu vườn ¦ Taman-taman
+Jardin remarquable ¦ Khu vườn đáng chú ý ¦ Taman luar biasa
+Monuments ¦ Di tích ¦ Monumen
+Sculpteur, architecte ¦ Điêu khắc gia, kiến trúc sư ¦ Pematung, arsitek
+Fournisseurs, artisans ¦ Nhà cung cấp, thợ thủ công ¦ Pemasok, pengrajin
+Travaux, mobilier ¦ Công trình, đồ nội thất ¦ Pekerjaan, mebel
+Entreprise ¦ Công ty ¦ Perusahaan
+Extension ¦ Mở rộng ¦ Perluasan
+Logiciel · application ¦ Phần mềm · ứng dụng ¦ Perangkat lunak · aplikasi
+Logiciels ¦ Các phần mềm ¦ Perangkat lunak
+Heures de travail ¦ Giờ làm việc ¦ Jam kerja
+Marque, sculpteur ¦ Thương hiệu, điêu khắc gia ¦ Merek, pematung
+Tricot · couture (patron) ¦ Đan · may (mẫu) ¦ Rajut · jahit (pola)
+Fil, tissu ¦ Sợi, vải ¦ Benang, kain
+Fleur, feuillage ¦ Hoa, tán lá ¦ Bunga, dedaunan
+Tenue de ¦ Được truyền lại bởi ¦ Diwariskan oleh
+Bouteilles ¦ Chai ¦ Botol
+Concentration ¦ Tập trung ¦ Konsentrasi
+Inscription, protection ¦ Đăng ký, bảo vệ ¦ Pendaftaran, perlindungan
+Prix · concours ¦ Giải thưởng · cuộc thi ¦ Hadiah · lomba
+# oeuvres wizard
+Tableau (lignes) ¦ Bảng (hàng) ¦ Tabel (baris)
+Liens possibles ¦ Liên kết có thể có ¦ Kemungkinan tautan
+Premier choix ¦ Lựa chọn đầu tiên ¦ Pilihan pertama
+m, kg, heures ¦ m, kg, giờ ¦ m, kg, jam
+Sous chaque vignette ¦ Dưới mỗi ảnh thu nhỏ ¦ Di bawah setiap miniatur
+# oeuvres
+Vitrail ¦ Kính màu ¦ Kaca patri
+Morceau · chanson ¦ Bản nhạc · bài hát ¦ Trek · lagu
+Parution (disque) ¦ Phát hành (đĩa) ¦ Rilis (piringan)
+Autre musique savante ¦ Nhạc cổ điển khác ¦ Musik klasik lainnya
+Organisme, entreprise ¦ Tổ chức, công ty ¦ Organisasi, perusahaan
+Prix, concours ¦ Giải thưởng, cuộc thi ¦ Hadiah, lomba
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Không tải được danh sách nghệ sĩ. ¦ Daftar seniman tidak dapat dimuat.
+Par chansons ¦ Theo bài hát ¦ Menurut lagu
+Par genre ¦ Theo thể loại ¦ Menurut genre
+Par technique ¦ Theo kỹ thuật ¦ Menurut teknik
+Par lieu de conservation ¦ Theo nơi lưu giữ ¦ Menurut lokasi penyimpanan
+Par sorte de fiche ¦ Theo loại hồ sơ ¦ Menurut jenis profil
+Sans valeur ¦ Không có giá trị ¦ Tanpa nilai
+Sans technique ¦ Không có kỹ thuật ¦ Tanpa teknik
+Artiste introuvable ¦ Không tìm thấy nghệ sĩ ¦ Seniman tidak ditemukan
+Choisis un artiste dans la colonne de gauche. ¦ Chọn một nghệ sĩ ở cột bên trái. ¦ Pilih seniman di kolom kiri.
+Mur d’images ¦ Tường hình ảnh ¦ Dinding gambar
+Chanson de {x} ¦ Bài hát của {x} ¦ Lagu dari {x}
+# onglets documents
+Déjà transcrits ¦ Đã chép xong ¦ Sudah ditranskripsi
+Pas encore transcrits ¦ Chưa chép ¦ Belum ditranskripsi
+Transcrit ¦ Đã chép ¦ Ditranskripsi
+# ou chercher
+Deux parents ¦ Cả cha lẫn mẹ ¦ Kedua orang tua
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — do “Tìm ở đâu?” đề xuất ¦ {nom}{x} — {y}{z} — disarankan oleh “Di mana cari?”
+Chercher sur {x} ¦ Tìm trên {x} ¦ Cari di {x}
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — do “🌍 Tìm ở đâu?” đề xuất cho {nom}. ¦ {x}. — disarankan oleh “🌍 Di mana cari?” untuk {nom}.
+Voir les {x} autres ¦ Xem {x} khác ¦ Lihat {x} lainnya
+# partage
+Sorte de branche ¦ Loại nhánh ¦ Jenis cabang
+Aucune personne vivante dans ce choix ¦ Không có người còn sống trong lựa chọn này ¦ Tidak ada orang hidup dalam pilihan ini
+un fichier .zip à décompresser, puis ouvrir ¦ một tệp .zip cần giải nén, rồi mở ¦ file .zip untuk diekstrak, lalu buka
+Ajouter une branche ¦ Thêm nhánh ¦ Tambah cabang
+Je regarde ce qui partirait ¦ Tôi xem những gì sẽ được gửi đi ¦ Saya lihat apa yang akan dikirim
+Je fabrique la copie (les photos sont réduites) ¦ Tôi đang tạo bản sao (ảnh được thu nhỏ) ¦ Saya membuat salinan (foto diperkecil)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} bỏ qua: có người còn sống hoặc bí mật được liên kết với mục này ¦ {x} di samping: orang hidup atau rahasia terhubung dengannya
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} bỏ qua (PDF, âm thanh, video hoặc tệp không tìm thấy) ¦ {x} di samping (PDF, audio, video, atau berkas tidak ditemukan)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ {nom} khỏi các văn bản (được thay bằng “[đã xóa tên]”) ¦ {nom} dari teks (diganti dengan “[nama dihapus]”)
+# periodicals
+Chapitre, passage ¦ Chương, đoạn ¦ Bab, bagian
+Chapitres, passages ¦ Các chương, đoạn ¦ Bab, bagian
+Minutage ¦ Mốc thời gian ¦ Penanda waktu
+Pages, minutage ¦ Trang, mốc thời gian ¦ Halaman, penanda waktu
+Articles, chapitres, moments ¦ Bài báo, chương, khoảnh khắc ¦ Artikel, bab, momen
+Pages / minutage ¦ Trang / mốc thời gian ¦ Halaman / penanda waktu
+acheter ¦ mua ¦ beli
+Association, cercle ¦ Hội, câu lạc bộ ¦ Asosiasi, klub
+Sommaire (texte libre) ¦ Mục lục (văn bản tự do) ¦ Daftar isi (teks bebas)
+Affiche, vignette ¦ Áp phích, ảnh thu nhỏ ¦ Poster, miniatur
+Annoter ¦ Chú thích ¦ Beri anotasi
+T Texte ¦ T Văn bản ¦ T Teks
+Moment (minutage) ¦ Khoảnh khắc (mốc thời gian) ¦ Momen (penanda waktu)
+Dossier, Histoire locale, Entraide ¦ Hồ sơ, Lịch sử địa phương, Tương trợ ¦ Dosir, Sejarah lokal, Bantuan sesama
+Revues, livres, documentaires ¦ Tạp chí, sách, phim tài liệu ¦ Majalah, buku, dokumenter
+{x} (facultatif) ¦ {x} (tùy chọn) ¦ {x} (opsional)
+Moment {x} ¦ Khoảnh khắc {x} ¦ Momen {x}
+# pets
+Élevage ¦ Chăn nuôi ¦ Peternakan
+† Disparu ¦ † Đã mất ¦ † Meninggal
+Disparus ¦ Đã mất ¦ Meninggal
+Base de famille. ¦ Cơ sở dữ liệu gia đình. ¦ Basis data keluarga.
+Repose ¦ Nơi an nghỉ ¦ Tempat peristirahatan
+Ancêtres communs au père et à la mère ¦ Tổ tiên chung của cha và mẹ ¦ Leluhur bersama ayah dan ibu
+Titres, expositions, concours ¦ Danh hiệu, triển lãm, cuộc thi ¦ Gelar, pameran, lomba
+Exposition / concours ¦ Triển lãm / cuộc thi ¦ Pameran / lomba
+Vaccin / traitement ¦ Vắc-xin / điều trị ¦ Vaksin / perawatan
+Laboratoire / lecteur ¦ Phòng thí nghiệm / người đọc ¦ Laboratorium / pembaca
+pas dans la base ¦ không có trong cơ sở dữ liệu ¦ tidak ada di basis data
+Nom officiel ¦ Tên chính thức ¦ Nama resmi
+Exposition, concours ¦ Triển lãm, cuộc thi ¦ Pameran, lomba
+Laboratoire, lecteur ¦ Phòng thí nghiệm, người đọc ¦ Laboratorium, pembaca
+Berger allemand ¦ Chó chăn cừu Đức ¦ Gembala Jerman
+Habitudes, jeux, tours appris ¦ Thói quen, trò chơi, mẹo đã học ¦ Kebiasaan, permainan, trik yang dipelajari
+Titres et concours ¦ Danh hiệu và cuộc thi ¦ Gelar dan lomba
+# photo ask
+Visage {x} ¦ Khuôn mặt {x} ¦ Wajah {x}
+# photo compare
+Clique ¦ Nhấp ¦ Klik
+# photomaps
+1 mois 12 j 3 h ¦ 1 tháng 12 ngày 3 giờ ¦ 1 bulan 12 hari 3 jam
+Vignettes rondes ¦ Ảnh thu nhỏ tròn ¦ Miniatur bulat
+rondes ¦ tròn ¦ bulat
+Nombre de pastilles ¦ Số chấm ¦ Jumlah titik
+Vides ¦ Trống ¦ Kosong
+Avancer de {x} ¦ Tiến thêm {x} ¦ Maju {x}
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} không có ngày: nhập ngày (✎) để xem theo thời gian. ¦ {x} tanpa tanggal: isi tanggal (✎) untuk melihatnya sepanjang waktu.
+# place photos
+Gravure, dessin ¦ Khắc, vẽ ¦ Ukiran, gambar
+Petites annonces ¦ Quảng cáo nhỏ ¦ Iklan baris
+Point {x}, {y} ¦ Điểm {x}, {y} ¦ Titik {x}, {y}
+# postcards
+Recto · verso ¦ Mặt trước · mặt sau ¦ Depan · belakang
+Texte transcrit ¦ Văn bản đã chép ¦ Teks yang ditranskripsi
+Envoyée {x} ¦ Đã gửi {x} ¦ Dikirim {x}
+# press ads
+Frais fixes ¦ Phí cố định ¦ Biaya tetap
+Premiers mots / lignes gratuits ¦ Vài từ / dòng đầu miễn phí ¦ Kata / baris pertama gratis
+Option titre ¦ Tùy chọn tiêu đề ¦ Opsi judul
+Option gras ¦ Tùy chọn in đậm ¦ Opsi tebal
+Remise ¦ Giảm giá ¦ Diskon
+Nom (journal, rubrique) ¦ Tên (báo, chuyên mục) ¦ Nama (surat kabar, rubrik)
+Recherche de renseignements ¦ Yêu cầu thông tin ¦ Permintaan informasi
+Soldat, militaire ¦ Lính, quân nhân ¦ Prajurit, militer
+Paiement ¦ Thanh toán ¦ Pembayaran
+{x} parutions × {y} ¦ {x} lần đăng × {y} ¦ {x} terbitan × {y}
+adhérent {x} ¦ thành viên {x} ¦ anggota {x}
+# preuve
+Recherches faites ¦ Các tìm kiếm đã thực hiện ¦ Pencarian yang sudah dilakukan
+originale ¦ gốc ¦ asli
+Nouvel indice contre ¦ Bằng chứng mới chống lại ¦ Bukti baru menentang
+Comment raisonner ¦ Cách suy luận ¦ Cara bernalar
+Autre question (dossier de preuve) ¦ Câu hỏi khác (hồ sơ bằng chứng) ¦ Pertanyaan lain (berkas bukti)
+Sorte de question ¦ Loại câu hỏi ¦ Jenis pertanyaan
+# profils liste
+Nombre de profils ¦ Số hồ sơ ¦ Jumlah profil
+Profils (ordre, couleur, visibles) ¦ Hồ sơ (thứ tự, màu, hiển thị) ¦ Profil (urutan, warna, terlihat)
+# profils politique
+Ministre ¦ Bộ trưởng ¦ Menteri
+Autre fonction ¦ Chức vụ khác ¦ Jabatan lain
+Maire ¦ Thị trưởng ¦ Wali kota
+Premier ministre ¦ Thủ tướng ¦ Perdana menteri
+Municipales ¦ Bầu cử địa phương ¦ Pemilihan kota
+Syndicat ¦ Công đoàn ¦ Serikat pekerja
+Courant, tendance ¦ Khuynh hướng, xu hướng ¦ Aliran, kecenderungan
+Proposition de loi ¦ Dự luật do nghị sĩ đề xuất ¦ Usulan undang-undang
+Projet de loi ¦ Dự luật của chính phủ ¦ Rancangan undang-undang
+Mandats ¦ Nhiệm kỳ ¦ Mandat
+Mandat, fonction ¦ Nhiệm kỳ, chức vụ ¦ Mandat, jabatan
+Circonscription, canton ¦ Đơn vị bầu cử, tổng ¦ Daerah pemilihan, kanton
+Groupe, parti ¦ Nhóm, đảng ¦ Kelompok, partai
+Circonscription, commune ¦ Đơn vị bầu cử, xã ¦ Daerah pemilihan, kota
+Adversaires ¦ Đối thủ ¦ Lawan
+Profession de foi ¦ Tuyên ngôn ứng cử ¦ Manifesto pemilu
+Partis, groupes, commissions ¦ Đảng, nhóm, ủy ban ¦ Partai, kelompok, komisi
+Parti, groupe, commission ¦ Đảng, nhóm, ủy ban ¦ Partai, kelompok, komisi
+Partis ¦ Các đảng ¦ Partai
+Titre, objet ¦ Tiêu đề, chủ đề ¦ Judul, subjek
+Femme politique ¦ Chính trị gia nữ ¦ Politikus (perempuan)
+Homme politique ¦ Chính trị gia nam ¦ Politikus (laki-laki)
+Parcours politique ¦ Sự nghiệp chính trị ¦ Karier politik
+Famille politique ¦ Gia đình chính trị ¦ Keluarga politik
+Autres liens ¦ Liên kết khác ¦ Tautan lain
+Ouvrages ¦ Sách ¦ Buku
+Profil politique ¦ Hồ sơ chính trị ¦ Profil politik
+Groupes, commissions ¦ Nhóm, ủy ban ¦ Kelompok, komisi
+# profils sport
+Matchs ¦ Trận đấu ¦ Pertandingan
+# profils sport
+Buts ¦ Bàn thắng ¦ Gol
+Jours de course ¦ Ngày đua ¦ Hari balap
+Sans-faute ¦ Không lỗi ¦ Tanpa kesalahan
+Combat ¦ Trận đấu ¦ Pertarungan
+KO technique ¦ Hạ gục kỹ thuật ¦ KO teknis
+Courses ¦ Các cuộc đua ¦ Balapan
+Meilleurs tours ¦ Vòng đua nhanh nhất ¦ Putaran tercepat
+Ascensions ¦ Lần leo ¦ Pendakian
+Sommets ¦ Đỉnh núi ¦ Puncak
+E-sport ¦ E-sport ¦ E-sport
+Tournois ¦ Giải đấu ¦ Turnamen
+Essais ¦ Lần chạm bóng ¦ Try
+Pelote basque ¦ Pelota xứ Basque ¦ Pelota Basque
+Jeu de paume ¦ Jeu de paume ¦ Real tennis
+Concours complet ¦ Đua ngựa toàn năng ¦ Lomba kuda lengkap
+Attelage ¦ Đua xe ngựa kéo ¦ Mengemudi kereta kuda
+Tarot ¦ Tarot ¦ Tarot
+Moto (vitesse) ¦ Mô tô (tốc độ) ¦ Balap motor (kecepatan)
+Cascade de glace ¦ Leo băng ¦ Panjat es
+Jeux de combat ¦ Trò chơi đối kháng ¦ Game pertarungan
+Tir sportif ¦ Bắn súng thể thao ¦ Menembak olahraga
+Quilles ¦ Ném ki ¦ Kegel
+— Sport — ¦ — Thể thao — ¦ — Olahraga —
+Maillot ¦ Áo đấu ¦ Kaus
+Buts, essais, points ¦ Bàn thắng, lần chạm bóng, điểm ¦ Gol, try, poin
+Capitaine ¦ Đội trưởng ¦ Kapten
+Tour, phase ¦ Vòng, giai đoạn ¦ Putaran, fase
+Profil sportif ¦ Hồ sơ thể thao ¦ Profil olahraga
+Sportif ¦ Vận động viên ¦ Atlet
+Discipline, poste ¦ Môn, vị trí ¦ Disiplin, posisi
+Surnoms ¦ Biệt danh ¦ Julukan
+Colonnes · ¦ Cột · ¦ Kolom ·
+Points / Matchs ¦ Điểm / Trận ¦ Poin / Pertandingan
+# profils
+Mes profils ¦ Hồ sơ của tôi ¦ Profil saya
+Fonction, poste ¦ Chức vụ, vị trí ¦ Fungsi, jabatan
+Militaire · ancien combattant ¦ Quân nhân · cựu chiến binh ¦ Militer · veteran
+Matricule, classe, bureau de recrutement ¦ Số quân bạ, lớp, phòng tuyển quân ¦ Nomor registrasi, angkatan, kantor perekrutan
+Blessures, citations ¦ Vết thương, trích dẫn ¦ Luka, kutipan
+Blessure, maladie ¦ Vết thương, bệnh tật ¦ Luka, penyakit
+Corps, centre ¦ Quân đoàn, trung tâm ¦ Korps, pusat
+Exploitation ¦ Nông trại ¦ Usaha tani
+Exploitation, ferme ¦ Nông trại, trang trại ¦ Usaha, peternakan
+Produits, marques ¦ Sản phẩm, nhãn hiệu ¦ Produk, merek
+Syndicat, mouvement, mandat ¦ Công đoàn, phong trào, nhiệm kỳ ¦ Serikat, gerakan, mandat
+Poste, administration ¦ Bưu điện, hành chính ¦ Jabatan, administrasi
+Journal, revue, rubrique ¦ Báo, tạp chí, chuyên mục ¦ Surat kabar, majalah, rubrik
+Appareil, navire, ligne ¦ Máy bay, tàu, tuyến ¦ Pesawat, kapal, jalur
+Voie ¦ Tuyến đường ¦ Rute
+Quoi · De · À ¦ Cái gì · Từ · Đến ¦ Apa · Dari · Ke
+Commun ¦ Chung ¦ Bersama
+1 · Nom ¦ 1 · Tên ¦ 1 · Nama
+3 · Page ¦ 3 · Trang ¦ 3 · Halaman
+Frise de vie ¦ Dòng thời gian cuộc đời ¦ Garis hidup
+profil ¦ hồ sơ ¦ profil
+{x} Page ¦ Trang {x} ¦ {x} Halaman
+{x} PROFILS · SA PAGE ¦ {x} HỒ SƠ · TRANG CỦA HỌ ¦ {x} PROFIL · HALAMAN MEREKA
+# questions
+Version imprimable ¦ Phiên bản để in ¦ Versi cetak
+(relance {x}) ¦ (nhắc lại {x}) ¦ (pengingat {x})
+# records
+Choisie dans un calendrier ¦ Chọn từ lịch ¦ Dipilih dari kalender
+Un coût, une durée, un nombre ¦ Một chi phí, một khoảng thời gian, một con số ¦ Biaya, durasi, angka
+Une page d’archives, un site ¦ Một trang lưu trữ, một trang web ¦ Halaman arsip, situs web
+Une fiche de la base ¦ Một hồ sơ trong cơ sở dữ liệu ¦ Profil dari basis data
+Plusieurs personnes ¦ Nhiều người ¦ Beberapa orang
+Autant de fiches que l’on veut ¦ Bao nhiêu hồ sơ tùy ý ¦ Sebanyak profil yang kamu mau
+Étapes (sous-liste) ¦ Các giai đoạn (danh sách con) ¦ Tahapan (subdaftar)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Để tách biểu mẫu (“Cho ai?”, “Các giai đoạn”…) ¦ Untuk memisahkan formulir (“Untuk siapa?”, “Tahapan”…)
+Ancêtres ou personnes ¦ Tổ tiên hoặc người ¦ Leluhur atau orang
+Compte rendu ¦ Báo cáo ¦ Laporan
+Projets de recherche ¦ Dự án nghiên cứu ¦ Proyek riset
+Marquer résolu ¦ Đánh dấu đã giải quyết ¦ Tandai sebagai selesai
+Marquer passé ¦ Đánh dấu đã qua ¦ Tandai sebagai lewat
+Nouveau rendez-vous ¦ Cuộc hẹn mới ¦ Janji baru
+(obligatoire) ¦ (bắt buộc) ¦ (wajib)
+fait le ¦ hoàn thành ngày ¦ selesai pada
+C’est dans « {x} ». ¦ Nằm trong “{x}”. ¦ Ada di “{x}”.
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Chọn nhiều ô (nhấp, rồi Shift + nhấp) ¦ Pilih beberapa sel (klik, lalu Shift + klik)
+Ordre verrouillé ¦ Thứ tự đã khóa ¦ Urutan terkunci
+Ordre libre (glisser) ¦ Thứ tự tự do (kéo) ¦ Urutan bebas (seret)
+# recueils
+Photos 2015 ¦ Ảnh 2015 ¦ Foto 2015
+Rattachements ¦ Liên kết ¦ Keterkaitan
+Transcrite ¦ Đã chép lại ¦ Ditranskrip
+Dossier de tri ¦ Thư mục sắp xếp ¦ Folder penyortiran
+f° 12 r°, page 3, lettre B ¦ f° 12 r°, trang 3, chữ B ¦ f° 12 r°, halaman 3, huruf B
+Assembler ¦ Gộp ¦ Gabungkan
+Ligne vide ¦ Dòng trống ¦ Baris kosong
+mars 2015 ¦ tháng 3 năm 2015 ¦ Maret 2015
+Appareil, conditions, pages manquantes ¦ Máy ảnh, điều kiện, trang còn thiếu ¦ Kamera, kondisi, halaman yang hilang
+Quelles pages ? ¦ Những trang nào? ¦ Halaman yang mana?
+Pages manquantes ¦ Trang còn thiếu ¦ Halaman yang hilang
+Chapitres et sous-chapitres, avec leur avancement ¦ Các chương và mục con, kèm tiến độ ¦ Bab dan subbab, beserta kemajuannya
+pages · ⭐ ¦ trang · ⭐ ¦ halaman · ⭐
+Photos {x} ¦ Ảnh {x} ¦ Foto {x}
+LIGNE {x}{y} ¦ DÒNG {x}{y} ¦ BARIS {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} trang · ⭐ {z} ¦ {x} / {y} halaman · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Tìm trang web của lưu trữ ¦ Temukan situs arsip
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ Liên kết internet ¦ Tautan internet
+Page internet ¦ Trang web ¦ Halaman web
+Chapitre 1 ¦ Chương 1 ¦ Bab 1
+Chapitre 2 ¦ Chương 2 ¦ Bab 2
+Chapitre 3 ¦ Chương 3 ¦ Bab 3
+Partie 1 ¦ Phần 1 ¦ Bagian 1
+Chapitre 4 ¦ Chương 4 ¦ Bab 4
+Chapitre 5 ¦ Chương 5 ¦ Bab 5
+Chapitre 6 ¦ Chương 6 ¦ Bab 6
+Entretiens ¦ Phỏng vấn ¦ Wawancara
+Documentation ¦ Tài liệu ¦ Dokumentasi
+Salle 1 ¦ Phòng 1 ¦ Ruang 1
+Salle 2 ¦ Phòng 2 ¦ Ruang 2
+Salle 3 ¦ Phòng 3 ¦ Ruang 3
+Textes de salle ¦ Văn bản phòng trưng bày ¦ Teks ruangan
+Sorte de projet ¦ Loại dự án ¦ Jenis proyek
+format ¦ định dạng ¦ format
+Aucun projet pour l’instant ¦ Chưa có dự án nào ¦ Belum ada proyek
+Texte contenu ¦ Nội dung văn bản ¦ Teks yang terkandung
+Titre : A → Z ¦ Tiêu đề: A → Z ¦ Judul: A → Z
+Titre : Z → A ¦ Tiêu đề: Z → A ¦ Judul: Z → A
+Auteur : A → Z ¦ Tác giả: A → Z ¦ Penulis: A → Z
+mots · ¦ từ · ¦ kata ·
+Derniers changements ¦ Thay đổi gần đây ¦ Perubahan terakhir
+Sites internet ¦ Trang web ¦ Situs web
+Auteur, graveur ¦ Tác giả, thợ khắc ¦ Penulis, pengukir
+Fichiers joints (PDF, scans, photos) ¦ Tệp đính kèm (PDF, bản quét, ảnh) ¦ Berkas terlampir (PDF, pindaian, foto)
+Nom, titre, commune ¦ Tên, tiêu đề, xã ¦ Nama, judul, kota
+Personne de ta base ¦ Người trong cơ sở dữ liệu của bạn ¦ Orang dari basis datamu
+Commune, adresse, monument ¦ Xã, địa chỉ, di tích ¦ Kota, alamat, monumen
+Impression impossible ¦ Không thể in ¦ Tidak bisa mencetak
+Auteur(s) ¦ Tác giả ¦ Penulis
+masquer ¦ ẩn ¦ sembunyikan
+Mon plan ¦ Dàn ý của tôi ¦ Kerangka saya
+Titre, Sujet, Nom ¦ Tiêu đề, Chủ đề, Tên ¦ Judul, subjek, nama
+{x}{y} mots · {z} ¦ {x}{y} từ · {z} ¦ {x}{y} kata · {z}
+Champs ({x}) ¦ Trường ({x}) ¦ Kolom isian ({x})
+Dossier ouvert {x} ¦ Thư mục đang mở {x} ¦ Folder terbuka {x}
+# retouch gomme
+Gomme magique ¦ Tẩy thông minh ¦ Penghapus ajaib
+# retouch simple
+Retoucher celle-ci ¦ Chỉnh sửa cái này ¦ Retus yang ini
+Retouche rapide ¦ Chỉnh sửa nhanh ¦ Retus cepat
+Pivoter de 180° ¦ Xoay 180° ¦ Putar 180°
+# sante
+Page, cote, passage ¦ Trang, số hiệu, đoạn văn ¦ Halaman, kode arsip, bagian
+acte n° 12, lettre de 1921 ¦ giấy tờ số 12, thư năm 1921 ¦ akta no. 12, surat tahun 1921
+Listes · Personnes et familles ¦ Danh sách · Người và gia đình ¦ Daftar · Orang dan keluarga
+Grande famille de maladies ¦ Nhóm bệnh lớn ¦ Keluarga besar penyakit
+# sauvegarde
+Aussi à la fermeture ¦ Cả khi đóng ¦ Juga saat menutup
+Sauvegarde automatique impossible. ¦ Không thể sao lưu tự động. ¦ Pencadangan otomatis gagal.
+Partenaire 1 ¦ Đối tác 1 ¦ Pasangan 1
+Partenaire 2 ¦ Đối tác 2 ¦ Pasangan 2
+Cet ordinateur ¦ Máy tính này ¦ Komputer ini
+Deux ordinateurs {x} ¦ Hai máy tính {x} ¦ Dua komputer {x}
+# scene actor
+Le rôle ¦ Vai diễn ¦ Peran
+Campagne, produit ¦ Chiến dịch, sản phẩm ¦ Kampanye, produk
+Anecdote, souvenirs ¦ Giai thoại, kỷ niệm ¦ Anekdot, kenangan
+Personnage A → Z ¦ Nhân vật A → Z ¦ Karakter A → Z
+Rôles du soir (représentations) ¦ Vai diễn buổi tối (buổi diễn) ¦ Peran malam (pertunjukan)
+cachet ¦ con dấu ¦ cap
+Tournage ¦ Quay phim ¦ Syuting
+Voix de ¦ Lồng tiếng cho ¦ Suara dari
+Venu de ¦ Đến từ ¦ Berasal dari
+Aucun rôle pour l’instant ¦ Chưa có vai diễn nào ¦ Belum ada peran
+Professeur ¦ Giáo viên ¦ Guru
+Troupes, compagnies ¦ Đoàn kịch, công ty ¦ Pasukan, kompani
+# scene actor
+Accents ¦ Giọng nói ¦ Aksen
+Danse ¦ Khiêu vũ ¦ Tarian
+Domaines ¦ Lĩnh vực ¦ Bidang
+Principal / sec. ¦ Chính / phụ ¦ Utama / pendukung
+Syndicat : {x} ¦ Công đoàn: {x} ¦ Serikat pekerja: {x}
+# scene list
+Sans setlist ¦ Không có danh sách bài ¦ Tanpa setlist
+(reprise) ¦ (bản cover) ¦ (cover)
+Seulement ¦ Chỉ ¦ Hanya
+Chefs et solistes les plus fréquents ¦ Nhạc trưởng và nghệ sĩ độc tấu thường gặp nhất ¦ Konduktor dan solis paling sering
+Chefs ¦ Nhạc trưởng ¦ Konduktor
+Le plus souvent sur scène ¦ Thường xuất hiện nhất trên sân khấu ¦ Paling sering di panggung
+Seulement {x} ({y}) ¦ Chỉ {x} ({y}) ¦ Hanya {x} ({y})
+# scene series
+Série animée ¦ Phim hoạt hình nhiều tập ¦ Serial animasi
+Émission ¦ Chương trình ¦ Acara
+1re diffusion ¦ Phát sóng lần đầu ¦ Penayangan perdana
+Saisons en tout ¦ Tổng số mùa ¦ Total musim
+Épisodes en tout ¦ Tổng số tập ¦ Total episode
+Saison 3 ¦ Mùa 3 ¦ Musim 3
+Tournage, musique ¦ Quay phim, âm nhạc ¦ Syuting, musik
+Avec {x} {y} ¦ Cùng {x} {y} ¦ Dengan {x} {y}
+# scene
+Scène et spectacle ¦ Sân khấu và biểu diễn ¦ Panggung dan pertunjukan
+Spectacle de danse ¦ Biểu diễn múa ¦ Pertunjukan tari
+Spectacle de cirque ¦ Biểu diễn xiếc ¦ Pertunjukan sirkus
+Ajouter un numéro ¦ Thêm tiết mục ¦ Tambah penampilan
+Orchestre (programme) ¦ Dàn nhạc (chương trình) ¦ Orkestra (program)
+Conte ¦ Truyện kể ¦ Dongeng
+Soirée de contes ¦ Đêm truyện kể ¦ Malam dongeng
+Contes dits ¦ Truyện đã kể ¦ Dongeng yang dituturkan
+Autre spectacle ¦ Buổi biểu diễn khác ¦ Pertunjukan lain
+reprise ¦ bản cover ¦ cover
+de plus (tout voir) ¦ thêm (xem tất cả) ¦ lainnya (lihat semua)
+début : 20 h 45 ¦ bắt đầu: 20:45 ¦ mulai: 20.45
+fin : 22 h 17 ¦ kết thúc: 22:17 ¦ selesai: 22.17
+Salle de spectacle ¦ Nhà hát ¦ Gedung pertunjukan
+Plein air ¦ Ngoài trời ¦ Ruang terbuka
+Spectacle, programme ¦ Buổi diễn, chương trình ¦ Pertunjukan, program
+Setlist, programme ¦ Danh sách bài, chương trình ¦ Setlist, program
+Sur scène · dans la salle ¦ Trên sân khấu · trong khán phòng ¦ Di panggung · di penonton
+Sur scène ¦ Trên sân khấu ¦ Di panggung
+Sorte de salle ¦ Loại địa điểm ¦ Jenis tempat
+Autre captation ¦ Bản ghi khác ¦ Rekaman lain
+Ville A → Z ¦ Thành phố A → Z ¦ Kota A → Z
+Le plus de titres ¦ Nhiều bài nhất ¦ Paling banyak lagu
+Tournée d’été 1958 ¦ Chuyến lưu diễn mùa hè 1958 ¦ Tur musim panas 1958
+Artiste, formation ¦ Nghệ sĩ, nhóm ¦ Artis, grup
+Sorte de spectacle ¦ Loại hình biểu diễn ¦ Jenis pertunjukan
+Organisateur, tourneur ¦ Đơn vị tổ chức, quản lý lưu diễn ¦ Penyelenggara, promotor tur
+Scène de théâtre ¦ Sân khấu kịch ¦ Panggung teater
+Tour de magie ¦ Tiết mục ảo thuật ¦ Trik sulap
+1re fois ¦ Lần đầu ¦ Pertama kali
+Derniers soirs ¦ Những buổi cuối ¦ Malam terakhir
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · lần đầu: {y} · lần cuối: {z} ¦ {x} · pertama kali: {y} · terakhir: {z}
+tournée {nom} ¦ chuyến lưu diễn {nom} ¦ tur {nom}
+1re fois : {x} · dernière : {y} ¦ lần đầu: {x} · lần cuối: {y} ¦ pertama kali: {x} · terakhir: {y}
+Fiche « {x} » créée et reliée ¦ Hồ sơ “{x}” đã được tạo và liên kết ¦ Profil “{x}” dibuat dan dihubungkan
+# sciences explore
+Sommet, point fort ¦ Đỉnh cao, điểm mạnh ¦ Puncak, titik kuat
+Moyens ¦ Phương tiện ¦ Sarana
+Distinctions ¦ Danh hiệu ¦ Penghargaan
+# sciences profile
+Dr ès sciences 1962 ¦ Tiến sĩ khoa học 1962 ¦ Dr ès sciences 1962
+Devenu ¦ Sau này trở thành ¦ Menjadi
+Association des inventeurs et fabricants français ¦ Hiệp hội nhà phát minh và nhà sản xuất Pháp ¦ Asosiasi penemu dan produsen Prancis
+Directeur ¦ Người hướng dẫn ¦ Pembimbing
+mention {x} ¦ xếp loại {x} ¦ penghargaan {x}
+# sciences
+Autre pays ¦ Quốc gia khác ¦ Negara lain
+Prototype ¦ Nguyên mẫu ¦ Prototipe
+Dessin, croquis ¦ Bản vẽ, phác thảo ¦ Gambar, sketsa
+Principe ¦ Nguyên lý ¦ Prinsip
+Atelier (nom) ¦ Xưởng (tên) ¦ Bengkel (nama)
+Inventeurs ¦ Nhà phát minh ¦ Penemu
+Concours, prix ¦ Cuộc thi, giải thưởng ¦ Kontes, hadiah
+Brevets ¦ Bằng sáng chế ¦ Paten
+Maladie, traitement ¦ Bệnh, điều trị ¦ Penyakit, pengobatan
+Nom scientifique complet ¦ Tên khoa học đầy đủ ¦ Nama ilmiah lengkap
+Cause, agent ¦ Nguyên nhân, tác nhân ¦ Penyebab, agen
+Premiers malades ¦ Những bệnh nhân đầu tiên ¦ Pasien pertama
+Fouilles (campagnes) ¦ Khai quật (đợt) ¦ Penggalian (musim)
+Ressource ¦ Tài nguyên ¦ Sumber daya
+Altitude, taille ¦ Độ cao, kích thước ¦ Ketinggian, ukuran
+Nom commun ¦ Tên thông thường ¦ Nama umum
+Altitude, profondeur ¦ Độ cao, độ sâu ¦ Ketinggian, kedalaman
+BREVET {x} ¦ BẰNG SÁNG CHẾ {x} ¦ PATEN {x}
+# series archives
+E-dépôt ¦ E-dépôt (tài liệu đã lưu) ¦ E-deposit
+# services cle b
+Langue reconnue toute seule ¦ Tự động nhận diện ngôn ngữ ¦ Bahasa dikenali otomatis
+# services cle2
+En voiture ¦ Bằng ô tô ¦ Naik mobil
+À vélo ¦ Bằng xe đạp ¦ Naik sepeda
+# shortcuts
+Tuiles en grille ¦ Ô xếp lưới ¦ Ubin dalam kisi
+Petits boutons sur une ligne ¦ Nút nhỏ trên một dòng ¦ Tombol kecil dalam satu baris
+Visages (reconnaissance) ¦ Khuôn mặt (nhận diện) ¦ Wajah (pengenalan)
+Calculette (simple, scientifique, courbes) ¦ Máy tính (cơ bản, khoa học, đồ thị) ¦ Kalkulator (sederhana, ilmiah, grafik)
+Jeux et puzzle ¦ Trò chơi và ghép hình ¦ Permainan dan puzzle
+Outils de modification (tous les projets) ¦ Công cụ chỉnh sửa (mọi dự án) ¦ Alat penyuntingan (semua proyek)
+Sauvegarde tout de suite ¦ Sao lưu ngay ¦ Cadangkan sekarang
+Nouvelle présentation ou diaporama ¦ Bản trình bày hoặc trình chiếu mới ¦ Presentasi atau slideshow baru
+Raccourci ¦ Phím tắt ¦ Pintasan
+Onglets à toi ¦ Thẻ của riêng bạn ¦ Tab milikmu
+Ajouter des raccourcis ¦ Thêm phím tắt ¦ Tambah pintasan
+Écrans et outils ¦ Màn hình và công cụ ¦ Layar dan alat
+Site ajouté à ta sélection. ¦ Trang web đã được thêm vào danh sách của bạn. ¦ Situs ditambahkan ke pilihanmu.
+Nouveau projet ({x}) ¦ Dự án mới ({x}) ¦ Proyek baru ({x})
+Projet ({x}) ¦ Dự án ({x}) ¦ Proyek ({x})
+{x} (nouvel onglet) ¦ {x} (thẻ mới) ¦ {x} (tab baru)
+Partie {x}{y} ¦ Phần {x}{y} ¦ Bagian {x}{y}
+Raccourci « {x} » retiré ¦ Đã gỡ phím tắt “{x}” ¦ Pintasan “{x}” dihapus
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Đã thêm phím tắt vào tiện ích mới “{x}” (bảng điều khiển) ¦ Pintasan ditambahkan ke widget baru “{x}” (dasbor)
+Raccourci ajouté dans « {nom} » ¦ Đã thêm phím tắt vào “{nom}” ¦ Pintasan ditambahkan ke “{nom}”
+# site web avance
+Contenu de l’onglet ¦ Nội dung thẻ ¦ Isi tab
+Où a lieu la cousinade ? ¦ Buổi họp mặt gia đình diễn ra ở đâu? ¦ Di mana acara kumpul keluarga?
+Qui contacter ? ¦ Liên hệ với ai? ¦ Siapa yang harus dihubungi?
+Avant après ¦ Trước và sau ¦ Sebelum sesudah
+L’arbre de qui ? ¦ Cây gia phả của ai? ¦ Pohon milik siapa?
+La frise de qui ? ¦ Dòng thời gian của ai? ¦ Garis waktu milik siapa?
+Le mariage de 1912 ¦ Đám cưới năm 1912 ¦ Pernikahan tahun 1912
+14 mai 1912 · ¦ 14 tháng 5 năm 1912 · ¦ 14 Mei 1912 ·
+vers 1880 ¦ khoảng 1880 ¦ sekitar 1880
+bois, laiton ¦ gỗ, đồng thau ¦ kayu, kuningan
+Samedi ¦ Thứ Bảy ¦ Sabtu
+Dimanche ¦ Chủ Nhật ¦ Minggu
+Dis-nous combien vous serez ¦ Cho chúng tôi biết số người tham dự ¦ Beri tahu kami berapa orang yang datang
+{nom} et les siens dans l’histoire ¦ {nom} và gia đình trong lịch sử ¦ {nom} dan keluarganya dalam sejarah
+Les nôtres à {x} ¦ Người nhà chúng ta ở {x} ¦ Keluarga kita di {x}
+# site web blocs
+Quel diagramme ? ¦ Biểu đồ nào? ¦ Diagram yang mana?
+Graphiques → Mes diagrammes ¦ Biểu đồ → Sơ đồ của tôi ¦ Grafik → Diagram saya
+Trois colonnes ¦ Ba cột ¦ Tiga kolom
+L’image du site ¦ Ảnh của trang web ¦ Gambar situs
+Les images de la galerie ¦ Ảnh trong thư viện ¦ Gambar galeri
+De quelle famille parle le site ? (la personne de départ) ¦ Trang web nói về gia đình nào? (người khởi đầu) ¦ Situs ini tentang keluarga siapa? (orang awal)
+Quel ancêtre ? ¦ Tổ tiên nào? ¦ Leluhur yang mana?
+Son arbre ¦ Cây gia phả của họ ¦ Pohonnya
+Mon atelier ¦ Xưởng của tôi ¦ Bengkel saya
+Titre {x} ¦ Tiêu đề {x} ¦ Judul {x}
+Diagramme {nom} ¦ Sơ đồ {nom} ¦ Diagram {nom}
+# site web code
+Choisir le mot suivant pareil ¦ Chọn từ giống tiếp theo ¦ Pilih kata berikutnya yang sama
+Déplacer la ligne ¦ Di chuyển dòng ¦ Pindahkan baris
+Retrait de la ligne ¦ Thụt lề dòng ¦ Lekukan baris
+Remplacer (⌥⌘F) ¦ Thay thế (⌥⌘F) ¦ Ganti (⌥⌘F)
+Remplacer celui-ci ¦ Thay thế cái này ¦ Ganti yang ini
+Commenter (⌘/) ¦ Chú thích (⌘/) ¦ Beri komentar (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Không rủi ro: chỉ chậm hơn một chút ở nơi khác. ¦ Aman: hanya sedikit lebih lambat di tempat lain.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Không rủi ro: ở nơi khác, nhiều bảng có thể vẫn mở. ¦ Aman: di tempat lain, beberapa panel bisa tetap terbuka.
+# site web
+Entre … et … px ¦ Từ … đến … px ¦ Antara … dan … px
+Écran tactile (sans souris) ¦ Màn hình cảm ứng (không chuột) ¦ Layar sentuh (tanpa mouse)
+Requête écrite à la main ¦ Truy vấn viết tay ¦ Kueri tulisan tangan
+Contenu principal ¦ Nội dung chính ¦ Konten utama
+Menu (tenu à jour) ¦ Menu (được cập nhật) ¦ Menu (selalu diperbarui)
+Panneau de gauche ¦ Bảng bên trái ¦ Panel kiri
+Blocs · Pages · Styles ¦ Khối · Trang · Kiểu ¦ Blok · Halaman · Gaya
+Navigateurs ¦ Trình duyệt ¦ Peramban
+Fichiers ouverts ¦ Tệp đang mở ¦ Berkas terbuka
+Deux fichiers ¦ Hai tệp ¦ Dua berkas
+Visuel ¦ Hình ảnh ¦ Visual
+Panneau de gauche (Blocs, Pages, Styles) ¦ Bảng bên trái (Khối, Trang, Kiểu) ¦ Panel kiri (Blok, Halaman, Gaya)
+Bloc impossible à remplir ¦ Không thể điền khối này ¦ Blok tidak bisa diisi
+Tablette paysage ¦ Máy tính bảng ngang ¦ Tablet lanskap
+Chercher : clic, cacher, charger, liste ¦ Tìm: nhấp, ẩn, tải, danh sách ¦ Cari: klik, sembunyikan, muat, daftar
+Attributs ¦ Thuộc tính ¦ Atribut
+/ Écrire dans le code ¦ / Viết vào mã ¦ / Tulis di kode
+Norme ¦ Chuẩn ¦ Standar
+/ Écrire dans le JS ¦ / Viết vào JS ¦ / Tulis di JS
+Sans fond (dessin simple) ¦ Không nền (vẽ đơn giản) ¦ Tanpa latar (gambar sederhana)
+Droite ⟹ ¦ Phải ⟹ ¦ Kanan ⟹
+# site web
+Changer de site ¦ Đổi trang web ¦ Ganti situs
+Enregistrer et changer ¦ Lưu và đổi ¦ Simpan dan ganti
+Chemin copié. ¦ Đã sao chép đường dẫn. ¦ Jalur disalin.
+Feuille de styles (.css) ¦ Tệp kiểu (.css) ¦ Stylesheet (.css)
+Supprimer le fichier ¦ Xoá tệp ¦ Hapus berkas
+J’envoie le site ¦ Đang gửi trang web ¦ Mengirim situs
+{x}/ supprimé ({y}) ¦ Đã xoá {x}/ ({y}) ¦ {x}/ dihapus ({y})
+« {x} » retiré de la page ¦ Đã gỡ “{x}” khỏi trang ¦ “{x}” dihapus dari halaman
+Mes sites ({x}) ¦ Các trang web của tôi ({x}) ¦ Situs saya ({x})
+{x} (format) ¦ {x} (định dạng) ¦ {x} (format)
+{x} (plus de 1 Mo) ¦ {x} (trên 1 MB) ¦ {x} (lebih dari 1 MB)
+{x} (8 Mo en tout au plus) ¦ {x} (tối đa 8 MB tổng cộng) ¦ {x} (maks. 8 MB seluruhnya)
+{x} (illisible) ¦ {x} (không đọc được) ¦ {x} (tidak terbaca)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Thêm địa điểm vào lộ trình (bảng bên phải) ¦ Tambahkan tempat ke rute (panel kanan)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Thêm ảnh, tiêu đề hoặc bản đồ (bên trái) ¦ Tambahkan foto, judul, atau peta (di kiri)
+Mon diaporama ¦ Trình chiếu của tôi ¦ Slideshow saya
+Titre sur la carte ¦ Tiêu đề trên bản đồ ¦ Judul di peta
+Texte (légende) ¦ Văn bản (chú thích) ¦ Teks (keterangan)
+Enregistrement… (⏹ pour arrêter) ¦ Đang ghi… (⏹ để dừng) ¦ Merekam… (⏹ untuk berhenti)
+Planche (6 par page) ¦ Bảng ảnh nhỏ (6 ảnh mỗi trang) ¦ Lembar kontak (6 per halaman)
+Les lieux de la vie de qui ? ¦ Địa điểm trong đời ai? ¦ Tempat hidup siapa ini?
+{x} Diapositive {y} ¦ {x} Trang chiếu {y} ¦ {x} Slide {y}
+Envoi de {a}… ¦ Đang tải lên {a}… ¦ Mengunggah {a}…
+Voix — {nom} — diapositive {x} ¦ Giọng — {nom} — trang chiếu {x} ¦ Suara — {nom} — slide {x}
+Préparation {a} / {b}… ¦ Đang chuẩn bị {a} / {b}… ¦ Menyiapkan {a} / {b}…
+{x} — diaporama ¦ {x} — trình chiếu ¦ {x} — slideshow
+# socface
+Ligne suivante › ¦ Dòng tiếp theo › ¦ Baris berikutnya ›
+Recherche · Archives en ligne ¦ Tìm kiếm · Lưu trữ trực tuyến ¦ Cari · Arsip daring
+Relier à {x}{y} · {z} % · {v} ¦ Liên kết với {x}{y} · {z} % · {v} ¦ Hubungkan ke {x}{y} · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ Điều tra dân số {x}{y}{z} {v} ¦ Sensus {x}{y}{z} {v}
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Mỗi hộ vẫn ở mục “Cần kiểm tra” cho đến khi bạn đánh dấu “Đã kiểm tra trên ảnh”. ¦ {x}. Setiap rumah tetap “Perlu dicek” sampai kamu mencentang “Sudah diperiksa pada gambar”.
+Recensement de {x}{y} ¦ Điều tra dân số {x}{y} ¦ Sensus {x}{y}
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Ứng dụng không bao giờ kết nối với FranceArchives: nó mở trang web trong trình duyệt của bạn và chỉ đọc các tệp bạn đưa cho nó. ¦ {x}. Aplikasi tidak pernah terhubung ke FranceArchives: aplikasi membuka situs di peramban kamu dan hanya membaca berkas yang kamu berikan.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Quân nhân, tù binh ¦ Militer, tahanan
+Sortie, corps ¦ Ra đi, đơn vị ¦ Keluar, korps
+Rubriques ({x}) ¦ Mục ({x}) ¦ Bagian ({x})
+# sources ouvertes 4
+Acte, registre ¦ Giấy tờ, sổ ¦ Akta, register
+Monument de (commune) ¦ Đài tưởng niệm của (xã) ¦ Monumen dari (kota)
+Page, image ¦ Trang, hình ảnh ¦ Halaman, gambar
+# sources ouvertes 5
+Militaire, gendarme ¦ Quân nhân, hiến binh ¦ Militer, polisi
+Domicile vers 1857 ¦ Nơi cư trú khoảng năm 1857 ¦ Tempat tinggal sekitar 1857
+Services, campagnes ¦ Nghĩa vụ, chiến dịch ¦ Dinas, kampanye
+Entreprise (employeur) ¦ Công ty (chủ lao động) ¦ Perusahaan (pemberi kerja)
+# sources ouvertes 7
+Naissance lue ¦ Khai sinh đã đọc ¦ Kelahiran yang terbaca
+Déjà sur la fiche ¦ Đã có trong hồ sơ ¦ Sudah ada di profil
+# sources ouvertes
+N° de dossier (cote) ¦ Số hồ sơ (ký hiệu lưu trữ) ¦ Nomor berkas (kode arsip)
+# studio av
+Ajouter des rushes ¦ Thêm cảnh quay thô ¦ Tambahkan rushes
+Ajouter un rush ¦ Thêm một cảnh quay thô ¦ Tambahkan rush
+Ajouter un son ¦ Thêm âm thanh ¦ Tambahkan suara
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Đoạn không có tiếng được dùng làm mẫu tiếng rít cần loại bỏ ở mọi nơi. ¦ Bagian tanpa suara dipakai sebagai contoh desis yang akan dihapus di mana-mana.
+Fixe (pas de mouvement) ¦ Tĩnh (không chuyển động) ¦ Diam (tanpa gerakan)
+Apparaît en fondu ¦ Hiện dần ¦ Muncul memudar
+Descend depuis le haut ¦ Rơi từ trên xuống ¦ Turun dari atas
+Monte depuis le bas ¦ Trồi lên từ dưới ¦ Naik dari bawah
+Grandit ¦ Phóng to ¦ Membesar
+Arrive de loin (rapetisse) ¦ Từ xa bay tới (thu nhỏ) ¦ Datang dari jauh (mengecil)
+Arrive en tournant ¦ Bay tới và xoay ¦ Datang berputar
+Se dévoile de gauche à droite ¦ Hiện ra từ trái sang phải ¦ Terungkap dari kiri ke kanan
+Aucune (disparaît d’un coup) ¦ Không có (biến mất ngay) ¦ Tidak ada (langsung hilang)
+Disparaît en fondu ¦ Mờ dần ¦ Menghilang memudar
+Rapetisse ¦ Thu nhỏ ¦ Mengecil
+Part en tournant ¦ Bay đi và xoay ¦ Pergi berputar
+Devient flou ¦ Mờ đi ¦ Menjadi buram
+S’efface de gauche à droite ¦ Xoá từ trái sang phải ¦ Terhapus dari kiri ke kanan
+Bat doucement ¦ Nhấp nháy nhẹ ¦ Berdenyut lembut
+Flotte ¦ Phao câu ¦ Pelampung
+Grossit lentement ¦ Phóng to chậm ¦ Membesar perlahan
+Défile de droite à gauche (bandeau) ¦ Chạy từ phải sang trái (băng chữ) ¦ Bergulir dari kanan ke kiri (running text)
+Défile vers le haut (générique) ¦ Cuộn lên (phần giới thiệu) ¦ Bergulir ke atas (kredit)
+Légère (petit fichier) ¦ Nhẹ (tệp nhỏ) ¦ Ringan (berkas kecil)
+Très haute (gros fichier) ¦ Rất cao (tệp lớn) ¦ Sangat tinggi (berkas besar)
+Vidéo principale (Vidéo 1) ¦ Video chính (Video 1) ¦ Video utama (Video 1)
+Vitesse exacte ¦ Tốc độ chính xác ¦ Kecepatan tepat
+Agrandir (cache les bords) ¦ Phóng to (ẩn các mép) ¦ Perbesar (menyembunyikan tepi)
+cadre blanc ¦ khung trắng ¦ bingkai putih
+Boutons de vitesse ¦ Nút tốc độ ¦ Tombol kecepatan
+Rushes dedans (sous-dossiers compris) ¦ Cảnh quay thô bên trong (gồm cả thư mục con) ¦ Rushes di dalamnya (termasuk subfolder)
+Mon titre ¦ Tiêu đề của tôi ¦ Judul saya
+Mon montage ¦ Bản dựng của tôi ¦ Montase saya
+Mise en page (livres de famille) ¦ Bố cục trang (sổ gia đình) ¦ Tata letak halaman (buku keluarga)
+À droite de l’image ¦ Bên phải ảnh ¦ Di kanan gambar
+À gauche de l’image ¦ Bên trái ảnh ¦ Di kiri gambar
+À gauche (comme dans tous les éditeurs) ¦ Bên trái (như mọi trình biên tập) ¦ Di kiri (seperti di semua editor)
+À côté de l’image (entre l’image et le panneau) ¦ Cạnh ảnh (giữa ảnh và bảng) ¦ Di samping gambar (antara gambar dan panel)
+Tout à droite (après le panneau) ¦ Ngoài cùng bên phải (sau bảng) ¦ Paling kanan (setelah panel)
+Comme avant (🎧 Modifier le son) ¦ Như trước (🎧 Sửa âm thanh) ¦ Seperti sebelumnya (🎧 Ubah suara)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Như trước, gọn gàng (công cụ bên trái, thanh ở dưới) ¦ Seperti sebelumnya, rapi (alat di kiri, bilah di bawah)
+Le Son rapide ¦ Âm thanh nhanh ¦ Suara Cepat
+{nom} (montage) ¦ {nom} (dựng) ¦ {nom} (montase)
+Envoi ({x} Mo) ¦ Đang tải lên ({x} MB) ¦ Mengunggah ({x} MB)
+Textes {x} ¦ Văn bản {x} ¦ Teks {x}
+Suivi… {x} % ¦ Đang theo dõi… {x} % ¦ Melacak… {x} %
+Suivi impossible : {x} ¦ Không theo dõi được: {x} ¦ Tidak bisa dilacak: {x}
+Temps introuvables : {x} ¦ Không tìm thấy thời gian: {x} ¦ Waktu tidak ditemukan: {x}
+Enregistrement… {x} % ¦ Đang ghi… {x} % ¦ Merekam… {x} %
+{x} (son) ¦ {x} (âm thanh) ¦ {x} (suara)
+Taille {x} ¦ Kích thước {x} ¦ Ukuran {x}
+Format {x}/{y} ({z}) — ¦ Định dạng {x}/{y} ({z}) — ¦ Format {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Ghi video (mặc định){x} ¦ Penyimpanan video (default){x}
+# studio
+G Gras ¦ G In đậm ¦ G Tebal
+I Italique ¦ I In nghiêng ¦ I Miring
+Menu Fichier ¦ Menu Tệp ¦ Menu Berkas
+Menu Objet ¦ Menu Đối tượng ¦ Menu Objek
+Menu Affichage ¦ Menu Hiển thị ¦ Menu Tampilan
+T Texte (T) ¦ T Văn bản (T) ¦ T Teks (T)
+Barre d’outils · Police et taille (E5) ¦ Thanh công cụ · Phông và cỡ chữ (E5) ¦ Bilah alat · Font dan ukuran (E5)
+Barre d’outils · Gras, italique ¦ Thanh công cụ · In đậm, in nghiêng ¦ Bilah alat · Tebal, miring
+Pᴄ Petites capitales ¦ Pᴄ Chữ hoa nhỏ ¦ Pᴄ Huruf kapital kecil
+Barre d’outils · Couleur et surlignage (C2) ¦ Thanh công cụ · Màu và tô sáng (C2) ¦ Bilah alat · Warna dan sorot (C2)
+Barre d’outils · Paragraphe ¦ Thanh công cụ · Đoạn văn ¦ Bilah alat · Paragraf
+Barre d’outils · Insérer ¦ Thanh công cụ · Chèn ¦ Bilah alat · Sisipkan
+Barre d’outils · Relecture ¦ Thanh công cụ · Rà soát ¦ Bilah alat · Tinjau
+Barre d’outils · Police et gras ¦ Thanh công cụ · Phông và đậm ¦ Bilah alat · Font dan tebal
+Barre d’outils · Couleurs (C2) ¦ Thanh công cụ · Màu (C2) ¦ Bilah alat · Warna (C2)
+Barre d’outils · Format de cellule ¦ Thanh công cụ · Định dạng ô ¦ Bilah alat · Format sel
+.0 Une décimale de moins ¦ .0 Bớt một chữ số thập phân ¦ .0 Satu desimal lebih sedikit
+.00 Une décimale de plus ¦ .00 Thêm một chữ số thập phân ¦ .00 Satu desimal lebih banyak
+Barre d’outils · Bordures ¦ Thanh công cụ · Đường viền ¦ Bilah alat · Garis tepi
+Barre d’outils · Trier, filtrer, Σ ¦ Thanh công cụ · Sắp xếp, lọc, Σ ¦ Bilah alat · Urutkan, saring, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Tổng, trung bình, đếm ¦ Σ ▾ Jumlah, rata-rata, hitung
+Barre d’outils · Graphique ¦ Thanh công cụ · Biểu đồ ¦ Bilah alat · Grafik
+Menu Aligner ¦ Menu Căn lề ¦ Menu Rata
+Menu Blason ¦ Menu Huy hiệu ¦ Menu Lambang
+Plume (clic : point, glisser : courbe) (P) ¦ Bút (nhấp: điểm, kéo: đường cong) (P) ¦ Pena (klik: titik, seret: kurva) (P)
+100 %+Ajuster1:1 ¦ 100 % + Vừa khung 1:1 ¦ 100 %+Sesuaikan1:1
+Taille 18 [ ] ¦ Cỡ 18 [ ] ¦ Ukuran 18 [ ]
+Opacité 100 % ¦ Độ mờ 100 % ¦ Opasitas 100 %
+Gomme (E) ¦ Tẩy (E) ¦ Penghapus (E)
+Exposition 0 ¦ Phơi sáng 0 ¦ Eksposur 0
+Luminosité 0 ¦ Độ sáng 0 ¦ Kecerahan 0
+Contraste 0 ¦ Tương phản 0 ¦ Kontras 0
+Ombres 0 ¦ Bóng tối 0 ¦ Bayangan 0
+Hautes lumières 0 ¦ Vùng sáng 0 ¦ Sorotan 0
+Saturation 0 ¦ Bão hoà 0 ¦ Saturasi 0
+Chaleur 0 ¦ Độ ấm 0 ¦ Kehangatan 0
+Noir et blanc Sépia Négatif ¦ Đen trắng Sepia Âm bản ¦ Hitam putih Sepia Negatif
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Nhấp vào đường cong: thêm điểm · kéo: di chuyển điểm ¦ Klik kurva: tambah titik · seret: pindahkan
+Onglets de droite ¦ Thẻ bên phải ¦ Tab kanan
+Menu Page ¦ Menu Trang ¦ Menu Halaman
+utiliser ¦ dùng ¦ gunakan
+Filtre dynamique ¦ Bộ lọc thông minh ¦ Filter cerdas
+Calque de texte ¦ Lớp văn bản ¦ Lapisan teks
+Calque de motif ¦ Lớp hoạ tiết ¦ Lapisan pola
+fx Effets ¦ fx Hiệu ứng ¦ fx Efek
+Gamme agrandie ¦ Dải màu mở rộng ¦ Gamut diperluas
+Calque de colorisation ¦ Lớp tô màu ¦ Lapisan pewarnaan
+Calque de couleurs (pinceau) ¦ Lớp màu (cọ) ¦ Lapisan warna (kuas)
+Ma retouche ¦ Chỉnh sửa của tôi ¦ Retusku
+Projets de retouche ¦ Dự án chỉnh sửa ¦ Proyek retus
+Utiliser comme portraits ({x}) ¦ Dùng làm chân dung ({x}) ¦ Gunakan sebagai potret ({x})
+({x} touches) ¦ ({x} chạm) ¦ ({x} sentuhan)
+# successions
+Meubles, linge, outils ¦ Đồ đạc, vải lanh, công cụ ¦ Perabot, kain, alat
+Autre bien ¦ Tài sản khác ¦ Harta lain
+Transmission ¦ Chuyển giao ¦ Pewarisan
+Nouvel acte ¦ Giấy tờ mới ¦ Akta baru
+1 200 livres 5 sols ¦ 1 200 livres 5 sols ¦ 1 200 livres 5 sols
+{x} L’acte ¦ {x} Giấy tờ này ¦ {x} Akta itu
+# successoral dossiers
+Dans une généalogie à part ¦ Trong một gia phả riêng ¦ Di silsilah terpisah
+# successoral droit
+Voisins, mairie ¦ Hàng xóm, uỷ ban xã ¦ Tetangga, balai kota
+Mort avant ¦ Chết trước ¦ Meninggal sebelumnya
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Đã mất hoặc từ chối: được đại diện ¦ Meninggal sebelum atau menolak: diwakili
+# successoral plus7
+Valide ¦ Hợp lệ ¦ Berlaku
+Bientôt expirée ¦ Sắp hết hạn ¦ Segera kedaluwarsa
+Expirée ¦ Đã hết hạn ¦ Kedaluwarsa
+Pas notée ¦ Chưa ghi chú ¦ Tidak dicatat
+# suivi fiche
+Patte gauche ¦ Chân trái ¦ Kaki kiri
+Patte droite ¦ Chân phải ¦ Kaki kanan
+Baguage ¦ Gắn vòng ¦ Pemasangan cincin
+Adulte ¦ Trưởng thành ¦ Dewasa
+15 chiffres ¦ 15 chữ số ¦ 15 digit
+Nom scientifique ¦ Tên khoa học ¦ Nama ilmiah
+12 mai 2025 ¦ 12 tháng 5 năm 2025 ¦ 12 Mei 2025
+Perdu de vue ¦ Mất dấu ¦ Hilang jejak
+Gauche, en bas ¦ Trái, dưới ¦ Kiri, bawah
+Oreille gauche ¦ Tai trái ¦ Telinga kiri
+Couleurs seules ¦ Chỉ theo màu sắc ¦ Hanya warna
+Autre cause ¦ Nguyên nhân khác ¦ Penyebab lain
+depuis ¦ từ ¦ sejak
+parcourus ¦ đã đi qua ¦ ditempuh
+Retirer les points ¦ Gỡ các điểm ¦ Hapus titik
+{x} MARQUE ¦ DẤU {x} ¦ {x} PENANDA
+depuis {x}{y} ¦ từ {x}{y} ¦ sejak {x}{y}
+{nom} · observations ¦ {nom} · quan sát ¦ {nom} · pengamatan
+# suivi partage
+Les photos et les sons ¦ Ảnh và âm thanh ¦ Foto dan suara
+Conflits ¦ Xung đột ¦ Konflik
+Garder le mien ¦ Giữ bản của tôi ¦ Simpan milik saya
+Prendre le sien ¦ Lấy bản của họ ¦ Ambil milik mereka
+Garder le mien (« {x} ») ¦ Giữ bản của tôi (“{x}”) ¦ Simpan milik saya (“{x}”)
+Prendre le sien (« {x} ») ¦ Lấy bản của họ (“{x}”) ¦ Ambil milik mereka (“{x}”)
+# suivi soins
+Dernier poids (g) ¦ Cân nặng gần nhất (g) ¦ Berat terakhir (g)
+Yeux ouverts ¦ Mắt mở ¦ Mata terbuka
+# suivi
+Lue en entier ¦ Đọc đầy đủ ¦ Dibaca seluruhnya
+Lecture partielle ¦ Đọc một phần ¦ Pembacaan sebagian
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Khi nào, ở đâu, ai đã thấy, và vòng có được đọc đúng không. ¦ Kapan, di mana, siapa yang terlihat, dan apakah cincin terbaca dengan benar.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Số đếm có ngày của một địa điểm (nơi ngủ đêm, tổ…) và đường biểu diễn. ¦ Hitungan berpenanggalan di suatu lokasi (tempat tidur malam, sarang…) dan grafiknya.
+animaux vus par mois ¦ động vật thấy mỗi tháng ¦ hewan terlihat per bulan
+Causes de blessures les plus fréquentes ¦ Nguyên nhân gây thương tích phổ biến nhất ¦ Penyebab cedera paling umum
+Dortoir ¦ Nơi ngủ đêm ¦ Tempat tidur malam
+Jeunes ¦ Con non ¦ Remaja
+Espèce et site de la page enregistrés. ¦ Loài và địa điểm của trang đã được lưu. ¦ Spesies dan lokasi halaman disimpan.
+Page renommée. ¦ Đã đổi tên trang. ¦ Halaman diganti nama.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Khối đã thêm vào bảng điều khiển, trang “Tổng quan” ¦ Blok ditambahkan ke dasbor, halaman “Ikhtisar”
+animaux suivis ¦ động vật theo dõi ¦ hewan dipantau
+observations · ¦ quan sát · ¦ pengamatan ·
+Animaux vus par mois · ¦ Động vật thấy mỗi tháng · ¦ Hewan terlihat per bulan ·
+Jamais revus depuis ¦ Không thấy lại từ ¦ Tidak terlihat lagi sejak
+Site de suivi (facultatif) ¦ Địa điểm theo dõi (tuỳ chọn) ¦ Lokasi pemantauan (opsional)
+Code lu ¦ Mã đã đọc ¦ Kode terbaca
+Photos, sons ¦ Ảnh, âm thanh ¦ Foto, suara
+Listes · Animaux ¦ Danh sách · Động vật ¦ Daftar · Hewan
+Sites ¦ Địa điểm ¦ Lokasi
+Pas revus depuis 6 mois ¦ Không thấy lại trong 6 tháng ¦ Tidak terlihat lagi selama 6 bulan
+Vus il y a longtemps ¦ Thấy từ lâu ¦ Terlihat sudah lama
+Listes · Recensement ¦ Danh sách · Điều tra dân số ¦ Daftar · Sensus
+Comptages ¦ Số đếm ¦ Hitungan
+observations ¦ quan sát ¦ pengamatan
+Suivi depuis ¦ Theo dõi từ ¦ Dipantau sejak
+mars 2024 ¦ tháng 3 năm 2024 ¦ Maret 2024
+2 janvier 2026 ¦ 2 tháng 1 năm 2026 ¦ 2 Januari 2026
+Membres actuels ¦ Thành viên hiện tại ¦ Anggota saat ini
+« {nom} » s’affichera à l’ouverture. ¦ “{nom}” sẽ hiện khi mở. ¦ “{nom}” akan ditampilkan saat dibuka.
+observations · {x} ¦ quan sát · {x} ¦ pengamatan · {x}
+{nom} — observations ¦ {nom} — quan sát ¦ {nom} — pengamatan
+Tous les points ({x}) ¦ Tất cả điểm ({x}) ¦ Semua titik ({x})
+# tableur base
+Ne plus tenir à jour ¦ Ngừng cập nhật ¦ Berhenti memperbarui
+N° maison ¦ Số nhà ¦ No. rumah
+N° ménage ¦ Số hộ ¦ No. rumah tangga
+Patron ¦ Chủ lao động ¦ Majikan
+# tableur cibles
+Fiche (se relie dans la page) ¦ Hồ sơ (liên kết trong trang) ¦ Profil (terhubung di halaman)
+# tableur outils
+Remplissage instantané ¦ Điền tự động ¦ Isi otomatis
+Sous-totaux ¦ Tổng phụ ¦ Subtotal
+Replier le détail ¦ Thu gọn chi tiết ¦ Ciutkan detail
+Déplier le détail ¦ Mở rộng chi tiết ¦ Perluas detail
+Valeur cible ¦ Tìm giá trị đích ¦ Nilai target
+Mini-graphique ¦ Biểu đồ mini ¦ Sparkline
+Sous-totaux {x} ¦ Tổng phụ {x} ¦ Subtotal {x}
+# tableur plus
+Tableau croisé dynamique ¦ Bảng tổng hợp ¦ Tabel pivot
+# tableur v1a
+Revenir à une version ¦ Khôi phục một phiên bản ¦ Kembali ke versi
+Doublons approchants ¦ Bản trùng gần giống ¦ Duplikat mirip
+# tableur
+N° foyer ¦ Số hộ ¦ No. rumah tangga
+Parrain / témoin ¦ Cha đỡ đầu / người làm chứng ¦ Ayah baptis / saksi
+Abonnements ¦ Đăng ký ¦ Langganan
+Acte de mariage (AD) ¦ Giấy kết hôn (AD) ¦ Akta nikah (AD)
+Abonnement en ligne ¦ Đăng ký trực tuyến ¦ Langganan daring
+Sols ¦ Sols ¦ Sols
+En deniers ¦ Bằng deniers ¦ Dalam deniers
+Soit (livres, sols, deniers) ¦ Tức là (livres, sols, deniers) ¦ Yaitu (livres, sols, deniers)
+Matricules ¦ Sổ quân bạ ¦ Catatan wajib militer
+Saisie ¦ Nhập liệu ¦ Entri data
+Mise en forme effacée ¦ Đã xóa định dạng ¦ Format dihapus
+Effacer tout ¦ Xóa tất cả ¦ Hapus semua
+Recopie ¦ Điền dãy ¦ Isi
+Texte en colonnes ¦ Tách văn bản thành cột ¦ Teks ke kolom
+Nouvelle feuille ¦ Trang tính mới ¦ Lembar baru
+Ranger les feuilles ¦ Sắp xếp các trang tính ¦ Atur ulang lembar
+# tabs
+Diagrammes (Graphiques) ¦ Sơ đồ (Biểu đồ) ¦ Diagram (Grafik)
+Statistiques (Graphiques) ¦ Thống kê (Biểu đồ) ¦ Statistik (Grafik)
+Mes graphiques (Graphiques) ¦ Biểu đồ của tôi (Biểu đồ) ¦ Grafik saya (Grafik)
+largeur habituelle ¦ chiều rộng thông thường ¦ lebar biasa
+Mon bureau de recherche ¦ Bàn nghiên cứu của tôi ¦ Meja riset saya
+Le coin de la famille ¦ Góc gia đình ¦ Pojok keluarga
+dupliquer ¦ nhân bản ¦ duplikat
+Fichier d’onglet illisible ¦ Tệp thẻ không đọc được ¦ File tab tidak terbaca
+Raccourci vers un écran ¦ Lối tắt tới một màn hình ¦ Pintasan ke layar
+Copie du tableau de bord ¦ Bản sao của bảng điều khiển ¦ Salinan dasbor
+Un de mes onglets ¦ Một trong các thẻ của tôi ¦ Salah satu tab saya
+Mon tableau de bord ¦ Bảng điều khiển của tôi ¦ Dasbor saya
+À moi ¦ Của tôi ¦ Milik saya
+un graphique ¦ một biểu đồ ¦ satu grafik
+Onglet importé ¦ Thẻ đã nhập ¦ Tab yang diimpor
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ {x} widget của bảng điều khiển, theo cùng thứ tự, để bạn sắp xếp theo ý mình. ¦ {x} widget dasbor, dalam urutan yang sama, untuk diatur sesuka kamu.
+après « {x} » ¦ sau “{x}” ¦ setelah “{x}”
+# telech i
+Sucreries ¦ Xưởng đường ¦ Sucreries
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0); liên kết tới sổ sách chính thức ¦ Wikidata (CC0); tautan ke register resmi
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · đài tưởng niệm chiến sĩ ¦ Wikidata · monumen perang
+Vaut ¦ Giá trị ¦ Nilai
+# terre mots
+Son nom et ses habitants ¦ Tên và cư dân ¦ Nama dan penduduknya
+Sorte de mot ¦ Loại từ ¦ Jenis kata
+Citation (anglais) ¦ Trích dẫn (tiếng Anh) ¦ Kutipan (Inggris)
+# tools
+Depuis (si connu) ¦ Từ (nếu biết) ¦ Sejak (jika diketahui)
+Envoyer mes modifications ¦ Gửi thay đổi của tôi ¦ Kirim perubahan saya
+Paquet illisible ¦ Gói không đọc được ¦ Paket tidak terbaca
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Đánh dấu những gì bạn chấp nhận. Xung đột (bạn cũng đã sửa cùng nội dung) đã bỏ đánh dấu: hãy xem lại. ¦ {x}{y}. Centang yang kamu terima. Konflik (kamu juga mengubah hal yang sama) tidak dicentang: periksa.
+# traitement texte cmd
+Clic ¦ Nhấp ¦ Klik
+# traitement texte fichiers
+Compte rendu de recherche ¦ Báo cáo nghiên cứu ¦ Laporan riset
+# traitement texte fusion
+Fiche d’identité ¦ Hồ sơ nhân thân ¦ Kartu identitas
+Ce que je sais d’autre ¦ Điều tôi biết thêm ¦ Hal lain yang saya tahu
+# traitement texte outils
+Ce que la famille raconte ¦ Gia đình kể lại ¦ Yang diceritakan keluarga
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Ký ức, giai thoại, người ta nói gì về bà hoặc ông ấy ¦ Kenangan, anekdot, apa yang dikatakan orang tentang dia
+Les questions de départ, les personnes ¦ Câu hỏi ban đầu, những người liên quan ¦ Pertanyaan awal, orang-orangnya
+Prochaine cote à voir ¦ Ký hiệu lưu trữ tiếp theo cần xem ¦ Kode arsip berikutnya untuk dilihat
+Une lettre à écrire ¦ Một lá thư cần viết ¦ Surat yang harus ditulis
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Điều tôi đang muốn tìm hiểu, trong một hai câu. ¦ Yang ingin saya ketahui, dalam satu atau dua kalimat.
+Ce que l’on sait déjà ¦ Điều đã biết ¦ Yang sudah diketahui
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Điều khớp, điều mâu thuẫn, các giả thuyết. ¦ Yang cocok, yang bertentangan, hipotesis.
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Điều tôi rút ra, và điều còn phải tìm. ¦ Yang saya simpulkan, dan yang masih perlu dicari.
+Le texte de l’acte, ligne à ligne ¦ Nội dung giấy tờ, từng dòng ¦ Teks akta, baris demi baris
+Un sous-titre ¦ Phụ đề ¦ Subjudul
+Diagramme illisible. ¦ Sơ đồ không đọc được. ¦ Diagram tidak terbaca.
+# transcribe
+Grec ancien ¦ Hy Lạp cổ ¦ Yunani Kuno
+Avant « Mettre dans la {x} » ¦ Trước “Đặt vào {x}” ¦ Sebelum “Masukkan ke {x}”
+# tresors ciel
+Croix du Sud ¦ Nam Thập Tự ¦ Salib Selatan
+# tresors listes
+Bougies ¦ Nến ¦ Lilin
+Sans mot de passe ¦ Không cần mật khẩu ¦ Tanpa kata sandi
+Actes manquants ¦ Giấy tờ còn thiếu ¦ Akta yang hilang
+Listes › Actes manquants ¦ Danh sách › Giấy tờ còn thiếu ¦ Daftar › Akta yang hilang
+# tresors lot21b
+Cuisine bretonne ¦ Ẩm thực Breton ¦ Masakan Bretagne
+Cuisine provençale ¦ Ẩm thực Provence ¦ Masakan Provence
+Cuisine normande ¦ Ẩm thực Normandie ¦ Masakan Normandia
+Cuisine française ¦ Ẩm thực Pháp ¦ Masakan Prancis
+{x} (Wikipédia) — {y} ¦ {x} (Wikipedia) — {y} ¦ {x} (Wikipedia) — {y}
+{x} (Wikipédia) ¦ {x} (Wikipedia) ¦ {x} (Wikipedia)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Tôi đã được sinh ra từ rất lâu rồi. ¦ Saya lahir sudah lama sekali
+Je suis née il y a bien longtemps ¦ Tôi đã được sinh ra từ rất lâu rồi. ¦ Saya lahir sudah lama sekali
+# tresors lot28d
+Sol♯ ¦ Sol♯ ¦ Sol♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Bạn sinh ra ở đâu, và đã lớn lên trong ngôi nhà nào? ¦ Di mana kamu lahir, dan di rumah mana kamu tumbuh besar?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Ai là người quan trọng nhất với bạn khi bạn còn nhỏ? ¦ Siapa orang yang paling penting bagimu waktu kecil?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ Bạn đi học đến năm bao nhiêu tuổi, và vì sao? ¦ Sampai usia berapa kamu bersekolah, dan mengapa?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Điều gì trong nghề nghiệp của bạn khiến bạn tự hào nhất? ¦ Apa yang paling kamu banggakan dari pekerjaanmu?
+# tresors t2 livret
+Sommaire (titre) ¦ Mục lục (tiêu đề) ¦ Daftar isi (judul)
+# tresors widgets
+Il y a 100 ans ¦ Cách đây 100 năm ¦ 100 tahun yang lalu
+Gros titre ¦ Tiêu đề lớn ¦ Judul utama
+Autres nouvelles ¦ Tin khác ¦ Berita lainnya
+# tresors
+Tampons ¦ Con dấu ¦ Cap
+# vector cards
+Menu 10 × 25 cm ¦ Thực đơn 10 × 25 cm ¦ Menu 10 × 25 cm
+Marque-page 5 × 15 cm ¦ Thẻ đánh dấu trang 5 × 15 cm ¦ Pembatas buku 5 × 15 cm
+Affiche A4 (21 × 29,7 cm) ¦ Áp phích A4 (21 × 29,7 cm) ¦ Poster A4 (21 × 29,7 cm)
+Affiche A3 (29,7 × 42 cm) ¦ Áp phích A3 (29,7 × 42 cm) ¦ Poster A3 (29,7 × 42 cm)
+Affiche 40 × 60 cm ¦ Áp phích 40 × 60 cm ¦ Poster 40 × 60 cm
+Affiche A2 (42 × 59,4 cm) ¦ Áp phích A2 (42 × 59,4 cm) ¦ Poster A2 (42 × 59,4 cm)
+Affiche 50 × 70 cm ¦ Áp phích 50 × 70 cm ¦ Poster 50 × 70 cm
+Affiche A1 (59,4 × 84,1 cm) ¦ Áp phích A1 (59,4 × 84,1 cm) ¦ Poster A1 (59,4 × 84,1 cm)
+Affiche 60 × 80 cm ¦ Áp phích 60 × 80 cm ¦ Poster 60 × 80 cm
+Écran et réseaux ¦ Màn hình và mạng xã hội ¦ Layar dan media sosial
+Carré (1080 × 1080 px) ¦ Vuông (1080 × 1080 px) ¦ Persegi (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ Email (600 × 800 px) ¦ Email (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ Màn hình 16:9 (1920 × 1080 px) ¦ Layar 16:9 (1920 × 1080 px)
+Deuil (bordure noire) ¦ Tang lễ (viền đen) ¦ Duka (bingkai hitam)
+Poids, taille ¦ Cân nặng, chiều cao ¦ Berat, tinggi
+La cérémonie sera suivie d’un repas en famille ¦ Sau nghi lễ sẽ có bữa cơm gia đình ¦ Upacara akan dilanjutkan dengan makan bersama keluarga
+Les mariés (grand) ¦ Cô dâu chú rể (lớn) ¦ Pengantin (besar)
+La famille (grand) ¦ Gia đình (lớn) ¦ Keluarga (besar)
+Noces (anniversaire de mariage) ¦ Kỷ niệm ngày cưới ¦ Peringatan pernikahan
+Les époux (grand) ¦ Vợ chồng (lớn) ¦ Pasangan (besar)
+Texte de l’avis ¦ Nội dung thông báo ¦ Teks pengumuman
+Vous êtes invités ¦ Trân trọng kính mời ¦ Anda diundang
+Menu, programme ¦ Thực đơn, chương trình ¦ Menu, acara
+Filets ¦ Đường viền ¦ Garis hias
+Quatre-feuilles ¦ Hình bốn cánh ¦ Empat daun
+Rosace double ¦ Hoa hồng kép ¦ Roset ganda
+Filet double ¦ Đường kẻ đôi ¦ Garis ganda
+Recto-verso ¦ Hai mặt ¦ Bolak-balik
+Dos (4e de couverture) ¦ Mặt sau (bìa 4) ¦ Belakang (sampul ke-4)
+Rabat (se replie dedans) ¦ Nắp gập (gập vào trong) ¦ Lipatan (terlipat ke dalam)
+Volet 4 ¦ Khung 4 ¦ Panel 4
+Volet 3 ¦ Khung 3 ¦ Panel 3
+Ses enfants et toute la famille ¦ Con cái và toàn thể gia đình ¦ Anak-anak mereka dan seluruh keluarga
+Noces de diamant ¦ Đám cưới kim cương ¦ Pernikahan berlian
+Noces ¦ Kỷ niệm ngày cưới ¦ Pernikahan
+De la part de la famille. ¦ Từ gia đình. ¦ Dari keluarga.
+Pliage ¦ Gấp ¦ Lipatan
+# vector map
+Plan ancien (parchemin) ¦ Bản đồ cổ (giấy da) ¦ Peta kuno (perkamen)
+Voies ¦ Đường sá ¦ Jalan
+Grande route (nationale) ¦ Quốc lộ ¦ Jalan raya (nasional)
+Courbe de niveau ¦ Đường đồng mức ¦ Garis kontur
+Limite de province, de région ¦ Ranh giới tỉnh, vùng ¦ Batas provinsi, wilayah
+Limite de département ¦ Ranh giới tỉnh ¦ Batas departemen
+Limite de canton ¦ Ranh giới tổng (canton) ¦ Batas kanton
+Limite de commune ¦ Ranh giới xã ¦ Batas kota
+Limite de paroisse ¦ Ranh giới giáo xứ ¦ Batas paroki
+Limite de domaine, de seigneurie ¦ Ranh giới điền trang, lãnh địa ¦ Batas domain, seigneurie
+Parc, jardin ¦ Công viên, vườn ¦ Taman, kebun
+Parcelle (cadastre) ¦ Thửa đất (địa chính) ¦ Petak tanah (kadaster)
+Usine, manufacture ¦ Nhà máy, xưởng ¦ Pabrik, manufaktur
+Fontaine, lavoir ¦ Đài nước, nhà giặt ¦ Air mancur, tempat cuci
+Arbre remarquable ¦ Cây đáng chú ý ¦ Pohon yang menonjol
+Pont (symbole) ¦ Cầu (biểu tượng) ¦ Jembatan (simbol)
+Port, quai ¦ Cảng, bến ¦ Pelabuhan, dermaga
+Repère (famille) ¦ Mốc (gia đình) ¦ Penanda (keluarga)
+Ville (rond) ¦ Thị trấn (vòng tròn) ¦ Kota (lingkaran)
+Hameau (point) ¦ Thôn (điểm) ¦ Dusun (titik)
+Rue (texte libre) ¦ Đường phố (văn bản tự do) ¦ Jalan (teks bebas)
+Cartouche (titre) ¦ Khung tiêu đề ¦ Kartus (judul)
+Légende (automatique) ¦ Chú giải (tự động) ¦ Legenda (otomatis)
+Cadre de carte (tout autour) ¦ Khung bản đồ (bao quanh) ¦ Bingkai peta (keliling)
+Routes et chemins ¦ Đường và lối đi ¦ Jalan dan jalur
+Habillage (échelle, légende…) ¦ Trang trí (tỷ lệ, chú giải…) ¦ Hiasan (skala, legenda…)
+Mon élément ¦ Yếu tố của tôi ¦ Elemen saya
+Zones (forêt, champ, lac, bourg…) ¦ Vùng (rừng, cánh đồng, hồ, trung tâm làng…) ¦ Area (hutan, ladang, danau, pusat desa…)
+Bâtiment (glisser un rectangle) ¦ Tòa nhà (kéo một hình chữ nhật) ¦ Bangunan (seret persegi panjang)
+Limites, murs, haies, relief ¦ Ranh giới, tường, hàng rào, địa hình ¦ Batas, dinding, pagar, relief
+Bâtiment (rectangle) ¦ Tòa nhà (hình chữ nhật) ¦ Bangunan (persegi panjang)
+Trait (route, rivière, limite…) ¦ Đường thẳng (đường, sông, ranh giới…) ¦ Garis (jalan, sungai, batas…)
+Zone (forêt, champ, lac…) ¦ Vùng (rừng, cánh đồng, hồ…) ¦ Area (hutan, ladang, danau…)
+Nom de lieu ¦ Tên địa danh ¦ Nama tempat
+Montrer le groupe ¦ Hiển thị nhóm ¦ Tampilkan kelompok
+A3 paysage ¦ A3 ngang ¦ A3 lanskap
+A2 paysage ¦ A2 ngang ¦ A2 lanskap
+un carreau ¦ một ô ¦ satu kotak
+Plan de ¦ Bản đồ của ¦ Peta
+Relier à un lieu ¦ Liên kết với địa điểm ¦ Hubungkan ke tempat
+Largeur couverte ¦ Chiều rộng phủ ¦ Lebar tercakup
+Fichier de l’ordinateur ¦ Tệp từ máy tính ¦ Berkas dari komputer
+Poser sur le plan ¦ Đặt lên bản đồ ¦ Letakkan di peta
+Image de référence retirée ¦ Đã gỡ ảnh tham chiếu ¦ Gambar referensi dihapus
+Prendre le papier ¦ Lấy tờ giấy ¦ Ambil kertasnya
+Garder mon fond ¦ Giữ nền của tôi ¦ Pertahankan latar saya
+Plan : réglage ¦ Bản đồ: cài đặt ¦ Peta: pengaturan
+Habillage : un clic pour le poser ¦ Trang trí: một lần nhấp để đặt ¦ Hiasan: satu klik untuk meletakkannya
+Glisse l’image de référence pour la caler sous le dessin ¦ Kéo ảnh tham chiếu để căn chỉnh bên dưới bản vẽ ¦ Seret gambar referensi agar sejajar di bawah gambar
+{x} · un carreau ¦ {x} · một ô ¦ {x} · satu kotak
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: một lần nhấp cho mỗi điểm (kéo: vẽ đường cong tay) · nhấp đúp hoặc Enter để kết thúc · đường cong tự làm mượt ¦ {x}: satu klik per titik (seret: kurva dengan tangan) · klik dua kali atau Enter untuk selesai · kurva dihaluskan otomatis
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: một lần nhấp cho mỗi góc · nhấp điểm đầu tiên, nhấp đúp hoặc Enter để đóng ¦ {x}: satu klik per sudut · klik titik pertama, klik dua kali atau Enter untuk menutup
+# vector plus
+Ligne de cote ¦ Đường kích thước ¦ Garis dimensi
+Grille de perspective ¦ Lưới phối cảnh ¦ Kisi perspektif
+Point de fuite gauche ¦ Điểm tụ bên trái ¦ Titik hilang kiri
+Point de fuite droit ¦ Điểm tụ bên phải ¦ Titik hilang kanan
+Grille de perspective cachée ¦ Lưới phối cảnh ẩn ¦ Kisi perspektif tersembunyi
+Plume (épais au milieu) ¦ Bút lông (dày ở giữa) ¦ Pena (tebal di tengah)
+Pinceau (irrégulier) ¦ Cọ (không đều) ¦ Kuas (tidak beraturan)
+# vector seal
+Encre rouge ¦ Mực đỏ ¦ Tinta merah
+Couleur d’origine ¦ Màu gốc ¦ Warna asli
+Capitales romaines ¦ Chữ hoa La Mã ¦ Kapital Romawi
+— Lettres seules ¦ — Chỉ chữ cái ¦ — Hanya huruf
+Cire rouge ¦ Sáp đỏ ¦ Lilin merah
+Cire verte ¦ Sáp xanh lục ¦ Lilin hijau
+Cire noire (deuil) ¦ Sáp đen (tang) ¦ Lilin segel hitam (duka)
+Cire ¦ Sáp ¦ Lilin
+Reflet de l’empreinte ¦ Ánh của dấu in ¦ Pantulan cap
+Filet intérieur ¦ Đường viền trong ¦ Garis dalam
+Bout du ruban ¦ Đầu dải ruy băng ¦ Ujung pita
+Monogramme, cachet, tampon ¦ Monogram, con dấu, tem ¦ Monogram, segel, cap
+Encre ↔ papier ¦ Mực ↔ giấy ¦ Tinta ↔ kertas
+Monogramme, cachet ¦ Monogram, con dấu ¦ Monogram, segel
+{x} (ombre) ¦ {x} (bóng) ¦ {x} (bayangan)
+{x} (reflet) ¦ {x} (ánh sáng) ¦ {x} (pantulan)
+Monogramme {x} ¦ Monogram {x} ¦ Monogram {x}
+Sceau {x} ¦ Con dấu {x} ¦ Segel {x}
+# vector tree
+Parchemin ancien ¦ Giấy da cổ ¦ Perkamen kuno
+Moderne (pastel) ¦ Hiện đại (phấn màu) ¦ Modern (pastel)
+Aquarelle (doux) ¦ Màu nước (nhẹ) ¦ Cat air (lembut)
+Cadre 30 × 40 ¦ Khung 30 × 40 ¦ Bingkai 30 × 40
+Cadre 40 × 50 ¦ Khung 40 × 50 ¦ Bingkai 40 × 50
+Affiche 50 × 70 ¦ Áp phích 50 × 70 ¦ Poster 50 × 70
+Affiche 60 × 80 ¦ Áp phích 60 × 80 ¦ Poster 60 × 80
+Affiche 70 × 100 ¦ Áp phích 70 × 100 ¦ Poster 70 × 100
+Grande affiche 100 × 140 ¦ Áp phích lớn 100 × 140 ¦ Poster besar 100 × 140
+Rouleau 90 × 200 ¦ Cuộn 90 × 200 ¦ Gulungan 90 × 200
+Roue (cercle complet) ¦ Bánh xe (vòng tròn đầy đủ) ¦ Roda (lingkaran penuh)
+Tronc ¦ Thân cây ¦ Batang
+Tronc et branches ¦ Thân và cành ¦ Batang dan cabang
+Papier (fond) ¦ Giấy (nền) ¦ Kertas (latar)
+Encre (textes, traits) ¦ Mực (chữ, đường kẻ) ¦ Tinta (teks, garis)
+Case de la personne ¦ Ô của người ¦ Kotak orang
+Côté paternel (2e teinte) ¦ Bên nội (sắc thái thứ 2) ¦ Sisi ayah (warna kedua)
+Côté maternel (2e teinte) ¦ Bên ngoại (sắc thái thứ 2) ¦ Sisi ibu (warna kedua)
+Cases vides ¦ Ô trống ¦ Kotak kosong
+Tronc, branches, liens ¦ Thân, cành, liên kết ¦ Batang, cabang, tautan
+Feuilles (2e teinte) ¦ Lá (sắc thái thứ 2) ¦ Daun (warna kedua)
+Feuilles (3e teinte) ¦ Lá (sắc thái thứ 3) ¦ Daun (warna ketiga)
+Mes formats ¦ Định dạng của tôi ¦ Format saya
+Côté paternel / maternel ¦ Bên nội / ngoại ¦ Sisi ayah / ibu
+Hommes / femmes ¦ Nam / nữ ¦ Pria / wanita
+Dégradé par génération ¦ Chuyển màu theo thế hệ ¦ Gradasi per generasi
+Prénom NOM sur une ligne ¦ Tên HỌ trên một dòng ¦ Nama DEPAN NAMA BELAKANG dalam satu baris
+{x}. (à trouver) ¦ {x}. (cần tìm) ¦ {x}. (yang dicari)
+Lien {x} ¦ Liên kết {x} ¦ Tautan {x}
+Ornement {x} ¦ Hoa văn {x} ¦ Ornamen {x}
+# vector
+Parti %a et %b ¦ Chia dọc %a và %b ¦ Terbagi tegak %a dan %b
+Coupé %a et %b ¦ Chia ngang %a và %b ¦ Terbagi mendatar %a dan %b
+Tranché %a et %b ¦ Chia chéo %a và %b ¦ Terbagi miring %a dan %b
+Taillé %a et %b ¦ Chia chéo ngược %a và %b ¦ Terbagi miring kiri %a dan %b
+Or : points ¦ Vàng: chấm ¦ Emas: titik-titik
+Argent : uni (blanc) ¦ Bạc: trơn (trắng) ¦ Perak: polos (putih)
+Gueules : traits verticaux ¦ Đỏ: vạch dọc ¦ Merah: garis vertikal
+Azur : traits horizontaux ¦ Xanh dương: vạch ngang ¦ Biru: garis horizontal
+Remplissage ⇄ contour ¦ Tô ⇄ viền ¦ Isi ⇄ garis tepi
+Converti en tracé ¦ Đã chuyển thành đường dẫn ¦ Diubah menjadi jalur
+Couleur prise ¦ Đã lấy màu ¦ Warna dipilih
+Image de référence déplacée ¦ Đã di chuyển ảnh tham chiếu ¦ Gambar referensi dipindahkan

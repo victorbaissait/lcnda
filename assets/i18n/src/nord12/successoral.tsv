@@ -67,7 +67,7 @@ pas encore conçu ¦ ещё не зачат ¦ ще не зачатий
 écarté ¦ исключён ¦ усунутий
 par représentation ¦ по праву представления ¦ за правом представлення
 de son chef, s’il vit ¦ по собственному праву, если жив ¦ за власним правом, якщо живий
-Retenu ¦ Призван ¦ Закликаний
+Retenu ¦ Выбран ¦ Вибраний
 Écarté par le conjoint ¦ Исключён супругом ¦ Усунутий подружжям
 Écarté ¦ Исключён ¦ Усунутий
 {name} : {share} (art. {art}). ¦ {name}: {share} (ст. {art}). ¦ {name}: {share} (ст. {art}).
@@ -317,7 +317,7 @@ si {name} est mort avant sans descendant ¦ если {name} умер(ла) ра�
 Enfants et descendants, avec représentation ¦ Дети и потомки, по праву представления ¦ Діти та нащадки, за правом представлення
 Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Отец и мать, братья и сёстры и их потомки («привилегированные родственники») ¦ Батько й мати, брати й сестри та їхні нащадки («привілейовані родичі»)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Другие восходящие родственники (дедушки и бабушки…), раздел между отцовской и материнской ветвями ¦ Інші висхідні родичі (дідусі й бабусі…), поділ між батьківською та материнською гілками
-Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Дяди, тёти, двоюродные братья и сёстры… до 6-й степени (ст. 745) ¦ Дядьки, тітки, двоюрідні брати й сестри… до 6-го ступеня (ст. 745)
+Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Дяди, тёти, кузены… до 6-й степени (ст. 745) ¦ Дядьки, тітки, двоюрідні брати й сестри… до 6-го ступеня (ст. 745)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ Жив на момент смерти? Умер раньше? Дети? Ответ меняет доли остальных. ¦ Живий на момент смерті? Помер раніше? Діти? Відповідь змінює частки інших.
 Mort avant le défunt, sans descendance connue : un enfant, même reconnu tard, changerait le partage. ¦ Умер раньше наследодателя, потомки неизвестны: ребёнок, даже поздно признанный, меняет раздел. ¦ Помер раніше за спадкодавця, нащадки невідомі: дитина, навіть пізно визнана, змінює поділ.
 Aucun enfant du défunt dans la base : à vérifier (mentions en marge de l’acte de naissance, livret de famille). ¦ В базе нет детей наследодателя: нужно проверить (отметки на полях акта о рождении, семейная книжка). ¦ У базі немає дітей спадкодавця: треба перевірити (позначки на полях акта про народження, сімейна книжка).
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Архивировать можно
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Режим показа: наследственные дела скрыты. ¦ Режим показу: спадкові справи приховано.
 Rien à noter. ¦ Нечего записывать. ¦ Нічого записувати.
 Calcul manquant. ¦ Нет расчёта. ¦ Немає розрахунку.
-Dossiers ¦ Дела ¦ Справи
+Dossiers ¦ Папки ¦ Теки
 Héritiers à contacter ¦ Наследники для связи ¦ Спадкоємці для зв’язку
 Que montrer ¦ Что показать ¦ Що показати
 Lecture des héritiers… ¦ Чтение наследников… ¦ Читання спадкоємців…
@@ -706,9 +706,9 @@ Le défunt reste dans son dossier. ¦ Наследодатель остаётс�
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 Люди ¦ 🧑‍🤝‍🧑 Люди
 Dossiers de succession (usage successoral seulement) ¦ Наследственные дела (только при использовании генеалога по наследствам) ¦ Спадкові справи (лише для використання генеалогом у спадкових справах)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ Не удаётся найти ¦ Не вдається знайти
+Introuvable ¦ Не найдено ¦ Не знайдено
 Ne répond pas ¦ Не отвечает ¦ Не відповідає
-introuvable ¦ не удаётся найти ¦ не вдається знайти
+introuvable ¦ бесследно пропавший ¦ безслідно зниклий
 ne répond pas ¦ не отвечает ¦ не відповідає
 rien de noté ¦ ничего не отмечено ¦ нічого не позначено
 depuis le {d} ¦ с {d} ¦ з {d}
@@ -943,7 +943,7 @@ Listes → Médias et documents ¦ Списки → Медиа и докумен
 Questionnaires pour recueillir les souvenirs. ¦ Анкеты, чтобы собрать воспоминания. ¦ Анкети, щоб зібрати спогади.
 Les maisons, pièce par pièce, et qui y a vécu. ¦ Дома, комната за комнатой, и кто в них жил. ¦ Будинки, кімната за кімнатою, і хто в них жив.
 Listes → Lieux et maisons ¦ Списки → Места и дома ¦ Списки → Місця та будинки
-Adresses et contacts des cousins vivants. ¦ Адреса и контакты живых двоюродных братьев и сестёр. ¦ Адреси й контакти живих двоюрідних братів і сестер.
+Adresses et contacts des cousins vivants. ¦ Адреса и контакты живых кузенов. ¦ Адреси й контакти живих двоюрідних братів і сестер.
 Listes → Personnes et familles ¦ Списки → Люди и семьи ¦ Списки → Люди та родини
 Les dépôts, leurs cotes, leurs horaires. ¦ Архивы, их шифры, часы работы. ¦ Архіви, їхні шифри, години роботи.
 Le planificateur : quoi consulter, où, quand. ¦ Планировщик: что смотреть, где, когда. ¦ Планувальник: що дивитися, де, коли.

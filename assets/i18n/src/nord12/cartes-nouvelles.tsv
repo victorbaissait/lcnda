@@ -84,7 +84,7 @@ Pas trouvé parmi les villes du monde livrées pour ce pays ({country}). ¦ Не
 Pas de commune à ce nom. Orthographe proche proposée. Rien n’est cherché en ligne. ¦ Коммуны с таким названием нет. Предложено похожее написание. В интернете ничего не ищется. ¦ Громади з такою назвою немає. Запропоновано схоже написання. В інтернеті нічого не шукається.
 Pas de commune à ce nom. Rien n’est cherché en ligne. ¦ Коммуны с таким названием нет. В интернете ничего не ищется. ¦ Громади з такою назвою немає. В інтернеті нічого не шукається.
 le plus proche ¦ ближайшая ¦ найближча
-sûr ¦ надёжно ¦ надійно
+sûr ¦ уверенный ¦ певний
 =proposition ¦ предложение|предложения|предложений ¦ пропозиція|пропозиції|пропозицій
 # 🔨 Les métiers sur la carte (partie 4) et le socle des cartes de la vague 2
 Dans chaque menu, le premier choix est celui conseillé : il est réglé au départ. ¦ В каждом меню первый вариант — рекомендуемый: он выбран с самого начала. ¦ У кожному меню перший варіант — рекомендований: його обрано від початку.
@@ -268,7 +268,7 @@ Clic : les liens derrière ce trait ¦ Нажми: связи за этой ли
 Calculé sur {a} dont le village est connu ; {b} sans lieu ne sont pas dessinés. ¦ Подсчитано по: {a} с известной деревней; без места, не нарисованы: {b}. ¦ Підраховано за: {a} з відомим селом; без місця, не намальовано: {b}.
 Parrains et témoins : {a} entre {b}. ¦ Крёстные и свидетели: {a} между {b}. ¦ Хрещені й свідки: {a} між {b}.
 Parrains et témoins : {n}. ¦ Крёстные и свидетели: {n}. ¦ Хрещені й свідки: {n}.
-Filleul ou époux ¦ Крестник или супруг ¦ Хрещеник або подружжя
+Filleul ou époux ¦ Крестник или супруг ¦ Хрещеник або чоловік чи дружина
 {n} autres · triés par date ¦ Ещё {n} · по дате ¦ Ще {n} · за датою
 Ouvrir dans le Réseau ¦ Открыть в Сети ¦ Відкрити в Мережі
 PARRAINS ET TÉMOINS ¦ КРЁСТНЫЕ И СВИДЕТЕЛИ ¦ ХРЕЩЕНІ Й СВІДКИ
@@ -283,10 +283,10 @@ curé ¦ кюре ¦ кюре
 Curé ¦ Кюре ¦ Кюре
 tuteur ¦ опекун ¦ опікун
 Voisin ¦ Сосед ¦ Сусід
-Officier ¦ Чиновник ¦ Службовець
+Officier ¦ Офицер ¦ Офіцер
 bapt. ¦ крещ. ¦ хрещ.
 naiss. ¦ рожд. ¦ нар.
-mar. ¦ брак ¦ шлюб
+mar. ¦ вт. ¦ вт.
 inh. ¦ погреб. ¦ поховання
 # ⚰️ Crises et épidémies (partie 3) — et les départs « Graphique » de 🕸
 Crises et épidémies (les années où les décès montent) ¦ Кризисы и эпидемии (годы, когда растёт число смертей) ¦ Кризи та епідемії (роки, коли зростає кількість смертей)

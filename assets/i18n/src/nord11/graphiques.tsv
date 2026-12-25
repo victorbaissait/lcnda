@@ -42,7 +42,7 @@ Places connues ¦ Vị trí đã biết ¦ Posisi diketahui
 places connues ¦ vị trí đã biết ¦ posisi diketahui
 Personnes différentes ¦ Người khác nhau ¦ Orang berbeda
 Implexe ¦ Trùng lặp tổ tiên ¦ Implex
-IMPLEXE ¦ TRÙNG LẶP TỔ TIÊN ¦ IMPLEX
+IMPLEXE ¦ Trùng lặp tổ tiên ¦ Implex
 Implexe cumulé ¦ Trùng lặp tổ tiên cộng dồn ¦ Implex kumulatif
 implexe global ¦ trùng lặp tổ tiên tổng thể ¦ implex keseluruhan
 ancêtres différents ¦ tổ tiên khác nhau ¦ leluhur berbeda
@@ -853,7 +853,7 @@ Aucune observation. ¦ Không có lần quan sát nào. ¦ Tidak ada pengamatan.
 Zone fréquentée ¦ Vùng thường lui tới ¦ Area yang dikunjungi
 enveloppe des points vus ¦ đường bao các điểm đã thấy ¦ selubung titik-titik yang terlihat
 Il faut au moins 3 points pour une zone. ¦ Cần ít nhất 3 điểm để có một vùng. ¦ Sebuah area perlu setidaknya 3 titik.
-Délai ¦ Thời hạn ¦ Batas waktu
+Délai ¦ Khoảng thời gian ¦ Jangka waktu
 Ce qu’il faisait ¦ Nó đang làm gì ¦ Apa yang sedang dilakukannya
 Vu par ¦ Người thấy ¦ Dilihat oleh
 Avec qui ¦ Cùng với ai ¦ Bersama siapa
@@ -1044,7 +1044,7 @@ En France, l’examen des caractéristiques génétiques d’une personne n’es
 <b>Personnes vivantes</b> : les noms, cM et contacts de correspondances sont des données personnelles. Garde-les pour ta recherche, ne les publie pas sans accord. ¦ <b>Người còn sống</b>: tên, cM và liên lạc của những người trùng khớp là dữ liệu cá nhân. Hãy giữ chúng cho việc nghiên cứu của bạn, đừng công bố khi chưa được đồng ý. ¦ <b>Orang yang masih hidup</b>: nama, cM, dan kontak kecocokan adalah data pribadi. Simpan untuk risetmu, jangan publikasikan tanpa persetujuan.
 Textes officiels ¦ Văn bản chính thức ¦ Teks resmi
 Lire la mise en garde complète et les textes officiels → ¦ Đọc toàn bộ lưu ý và các văn bản chính thức → ¦ Baca peringatan lengkap dan teks resmi →
-Commencer ¦ Bắt đầu ¦ Memulai
+Commencer ¦ Bắt đầu ¦ Mulai
 Lis la <button type="button" class="link-button" data-dna-go="law">mise en garde sur la loi française</button>. ¦ Hãy đọc <button type="button" class="link-button" data-dna-go="law">lưu ý về luật pháp Pháp</button>. ¦ Baca <button type="button" class="link-button" data-dna-go="law">peringatan tentang hukum Prancis</button>.
 « 🧬 Mes tests » : ajoute le test d’une personne (société, type, haplogroupes, origines). ¦ “🧬 Xét nghiệm của tôi”: thêm xét nghiệm của một người (công ty, loại, nhóm đơn bội, nguồn gốc). ¦ “🧬 Tes-ku”: tambahkan tes seseorang (perusahaan, jenis, haplogrup, asal-usul).
 « 👥 Correspondances » : importe le fichier CSV de la société, ou ajoute-les à la main. ¦ “👥 Người trùng khớp”: nhập tệp CSV của công ty, hoặc thêm bằng tay. ¦ “👥 Kecocokan”: impor berkas CSV dari perusahaan, atau tambahkan secara manual.
@@ -1055,7 +1055,7 @@ Loi et mises en garde ¦ Luật và lưu ý ¦ Hukum dan peringatan
 ⚖️ Loi et mises en garde ¦ ⚖️ Luật và lưu ý ¦ ⚖️ Hukum dan peringatan
 À lire avant d’utiliser cet onglet. ¦ Hãy đọc trước khi dùng thẻ này. ¦ Baca sebelum memakai tab ini.
 Mes tests ¦ Xét nghiệm của tôi ¦ Tes-ku
-Correspondances ¦ Người trùng khớp ¦ Kecocokan
+Correspondances ¦ Kết quả trùng khớp ¦ Kecocokan
 Groupes (méthode de Leeds) ¦ Nhóm (phương pháp Leeds) ¦ Kelompok (metode Leeds)
 🗂️ Groupes (méthode de Leeds) ¦ 🗂️ Nhóm (phương pháp Leeds) ¦ 🗂️ Kelompok (metode Leeds)
 Groupes automatiques ¦ Nhóm tự động ¦ Kelompok otomatis
@@ -1097,25 +1097,25 @@ Nebula / séquençage complet ¦ Nebula / giải trình tự toàn bộ ¦ Nebul
 Labo médical ¦ Phòng xét nghiệm y khoa ¦ Lab medis
 Parent / enfant ¦ Cha mẹ / con ¦ Orang tua / anak
 Frère ou sœur ¦ Anh chị em ruột ¦ Saudara laki-laki atau perempuan
-Demi-frère ou demi-sœur ¦ Anh chị em cùng cha khác mẹ hoặc cùng mẹ khác cha ¦ Saudara tiri seayah atau seibu
+Demi-frère ou demi-sœur ¦ Anh chị em cùng cha khác mẹ hoặc cùng mẹ khác cha ¦ Saudara laki-laki atau perempuan seayah atau seibu
 Grand-parent / petit-enfant ¦ Ông bà / cháu ¦ Kakek-nenek / cucu
 Oncle, tante / neveu, nièce ¦ Chú bác, cô dì / cháu ¦ Paman, bibi / keponakan
-Arrière-grand-parent ¦ Cụ ¦ Kakek-nenek buyut
-Grand-oncle, grand-tante ¦ Ông bà chú bác, ông bà cô dì ¦ Kakek paman, nenek bibi
-Cousin germain (1C) ¦ Anh chị em họ đời thứ nhất (1C) ¦ Sepupu pertama (1C)
-Cousin germain, une génération d’écart (1C1R) ¦ Anh chị em họ đời thứ nhất, cách một thế hệ (1C1R) ¦ Sepupu pertama berselisih satu generasi (1C1R)
-Cousin germain, deux générations d’écart (1C2R) ¦ Anh chị em họ đời thứ nhất, cách hai thế hệ (1C2R) ¦ Sepupu pertama berselisih dua generasi (1C2R)
-Demi-cousin germain ¦ Anh chị em họ nửa huyết thống đời thứ nhất ¦ Sepupu pertama separuh
-Demi-cousin germain, une génération d’écart ¦ Anh chị em họ nửa huyết thống đời thứ nhất, cách một thế hệ ¦ Sepupu pertama separuh, berselisih satu generasi
-Cousin issu de germain (2C) ¦ Anh chị em họ đời thứ hai (2C) ¦ Sepupu kedua (2C)
-Cousin issu de germain, une génération d’écart (2C1R) ¦ Anh chị em họ đời thứ hai, cách một thế hệ (2C1R) ¦ Sepupu kedua berselisih satu generasi (2C1R)
-Cousin issu de germain, deux générations d’écart (2C2R) ¦ Anh chị em họ đời thứ hai, cách hai thế hệ (2C2R) ¦ Sepupu kedua berselisih dua generasi (2C2R)
-Demi-cousin issu de germain ¦ Anh chị em họ nửa huyết thống đời thứ hai ¦ Sepupu kedua separuh
-Cousin au 3e degré (3C, issu d’issu de germain) ¦ Anh chị em họ đời thứ ba (3C) ¦ Sepupu ketiga (3C)
-Demi-cousin au 3e degré ¦ Anh chị em họ nửa huyết thống đời thứ ba ¦ Sepupu ketiga separuh
-Cousin au 4e degré (4C) ¦ Anh chị em họ đời thứ tư (4C) ¦ Sepupu keempat (4C)
-Cousin au 5e degré (5C) ¦ Anh chị em họ đời thứ năm (5C) ¦ Sepupu kelima (5C)
-Cousin au 6e degré ou plus ¦ Anh chị em họ đời thứ sáu trở lên ¦ Sepupu keenam atau lebih
+Arrière-grand-parent ¦ Cụ (ông/bà) ¦ Buyut
+Grand-oncle, grand-tante ¦ Ông bà chú bác, ông bà cô dì ¦ Saudara laki-laki, saudara perempuan kakek/nenek
+Cousin germain (1C) ¦ Anh chị em họ đời thứ nhất (1C) ¦ Sepupu sekali (1C)
+Cousin germain, une génération d’écart (1C1R) ¦ Anh chị em họ đời thứ nhất, cách một thế hệ (1C1R) ¦ Sepupu sekali berselisih satu generasi (1C1R)
+Cousin germain, deux générations d’écart (1C2R) ¦ Anh chị em họ đời thứ nhất, cách hai thế hệ (1C2R) ¦ Sepupu sekali berselisih dua generasi (1C2R)
+Demi-cousin germain ¦ Anh chị em họ nửa huyết thống đời thứ nhất ¦ Sepupu sekali separuh
+Demi-cousin germain, une génération d’écart ¦ Anh chị em họ nửa huyết thống đời thứ nhất, cách một thế hệ ¦ Sepupu sekali separuh, berselisih satu generasi
+Cousin issu de germain (2C) ¦ Anh chị em họ đời thứ hai (2C) ¦ Sepupu dua kali (2C)
+Cousin issu de germain, une génération d’écart (2C1R) ¦ Anh chị em họ đời thứ hai, cách một thế hệ (2C1R) ¦ Sepupu dua kali berselisih satu generasi (2C1R)
+Cousin issu de germain, deux générations d’écart (2C2R) ¦ Anh chị em họ đời thứ hai, cách hai thế hệ (2C2R) ¦ Sepupu dua kali berselisih dua generasi (2C2R)
+Demi-cousin issu de germain ¦ Anh chị em họ nửa huyết thống đời thứ hai ¦ Sepupu dua kali separuh
+Cousin au 3e degré (3C, issu d’issu de germain) ¦ Anh chị em họ đời thứ ba (3C) ¦ Sepupu tiga kali (3C)
+Demi-cousin au 3e degré ¦ Anh chị em họ nửa huyết thống đời thứ ba ¦ Sepupu tiga kali separuh
+Cousin au 4e degré (4C) ¦ Anh chị em họ đời thứ tư (4C) ¦ Sepupu empat kali (4C)
+Cousin au 5e degré (5C) ¦ Anh chị em họ đời thứ năm (5C) ¦ Sepupu lima kali (5C)
+Cousin au 6e degré ou plus ¦ Anh chị em họ đời thứ sáu trở lên ¦ Sepupu enam kali atau lebih jauh
 Noté. ¦ Đã ghi nhận. ¦ Dicatat.
 Nouveau test ¦ Xét nghiệm mới ¦ Tes baru
 Personne testée ¦ Người được xét nghiệm ¦ Orang yang dites
@@ -1159,7 +1159,7 @@ Ancêtre commun encore inconnu ¦ Chưa biết tổ tiên chung ¦ Leluhur bersa
 Hors des valeurs connues. ¦ Ngoài các giá trị đã biết. ¦ Di luar nilai yang diketahui.
 Probabilité ¦ Xác suất ¦ Probabilitas
 Couple d’ancêtres ¦ Cặp tổ tiên ¦ Pasangan leluhur
-(un seul des deux : demi-cousin) ¦ (chỉ một trong hai: họ hàng nửa huyết thống) ¦ (hanya salah satu dari keduanya: sepupu separuh)
+(un seul des deux : demi-cousin) ¦ (chỉ một trong hai: anh em họ nửa huyết thống) ¦ (hanya salah satu dari keduanya: sepupu separuh)
 Choisis une correspondance ou entre des cM. ¦ Hãy chọn một người trùng khớp hoặc nhập số cM. ¦ Pilih kecocokan atau masukkan cM.
 Aucun test ¦ Không có xét nghiệm nào ¦ Tidak ada tes
 Couleur par correspondance ¦ Màu theo người trùng khớp ¦ Warna per kecocokan
@@ -1521,7 +1521,7 @@ Les jauges ¦ Các đồng hồ đo ¦ Meteran
 Les lignes ¦ Các dòng ¦ Baris
 Un symbole vaut ¦ Một ký hiệu bằng ¦ Satu simbol bernilai
 Taille des symboles ¦ Cỡ ký hiệu ¦ Ukuran simbol
-Légende ¦ Chú giải ¦ Legenda
+Légende ¦ Chú thích ¦ Keterangan
 En bas ¦ Ở dưới ¦ Di bawah
 Couleurs par défaut ¦ Màu mặc định ¦ Warna bawaan
 Sépia (ancien) ¦ Nâu đỏ (cổ) ¦ Sepia (kuno)
@@ -1615,7 +1615,7 @@ La route en diligence ¦ Đường xe ngựa trạm ¦ Jalan kereta pos
 Sons fabriqués par l’ordinateur, libres de droits. ¦ Âm thanh do máy tính tạo ra, không có bản quyền. ¦ Suara buatan komputer, bebas royalti.
 Montrer les cartes postales anciennes à l’endroit qu’elles montrent (avec la direction de la vue) ¦ Hiện các bưu thiếp cũ tại nơi chúng chụp (kèm hướng nhìn) ¦ Tampilkan kartu pos lama di tempat yang ditunjukkannya (dengan arah pandang)
 ＋ Nouvelle couche ¦ ＋ Lớp mới ¦ ＋ Lapisan baru
-Départements ¦ Tỉnh ¦ Provinsi
+Départements ¦ Tỉnh ¦ Departemen
 Grandes régions ¦ Vùng lớn ¦ Region besar
 Grandes régions (NUTS 1) ¦ Vùng lớn (NUTS 1) ¦ Region besar (NUTS 1)
 Régions (NUTS 2) ¦ Vùng (NUTS 2) ¦ Region (NUTS 2)
@@ -1669,8 +1669,8 @@ Chargement des sortes d’événements… ¦ Đang tải các loại sự kiện
 Quelle sorte d’événement ¦ Loại sự kiện nào ¦ Jenis peristiwa apa
 Seulement mes ancêtres (lignée Sosa) ¦ Chỉ tổ tiên của tôi (dòng Sosa) ¦ Hanya leluhurku (garis Sosa)
 Jusqu’à l’année ¦ Đến năm ¦ Sampai tahun
-Départ ¦ Nơi đi ¦ Asal
-Arrivée ¦ Nơi đến ¦ Tujuan
+Départ ¦ Khởi hành ¦ Keberangkatan
+Arrivée ¦ Đến nơi ¦ Kedatangan
 📍 Les lieux du tableau ¦ 📍 Các địa điểm trong bảng ¦ 📍 Tempat-tempat dalam tabel
 🔍 Retrouver les lieux sans position ¦ 🔍 Tìm lại các địa điểm chưa có vị trí ¦ 🔍 Temukan tempat tanpa posisi
 Choisis d’abord une sorte d’événement. ¦ Hãy chọn một loại sự kiện trước. ¦ Pilih jenis peristiwa dulu.
@@ -1685,7 +1685,7 @@ Départ (lieu) ¦ Nơi đi (địa điểm) ¦ Asal (tempat)
 Arrivée (lieu) ¦ Nơi đến (địa điểm) ¦ Tujuan (tempat)
 Hauteur au plus ¦ Chiều cao tối đa ¦ Tinggi maksimum
 Clic : ouvrir la fiche ¦ Bấm: mở hồ sơ ¦ Klik: buka profil
-Oncle ou tante ¦ Chú bác hoặc cô dì ¦ Paman atau bibi
+Oncle ou tante ¦ Chú/bác/cậu hoặc cô/dì ¦ Paman atau bibi
 Père ou mère ¦ Cha hoặc mẹ ¦ Ayah atau ibu
 Autre lien (ou inconnu) ¦ Quan hệ khác (hoặc không rõ) ¦ Hubungan lain (atau tidak diketahui)
 Autre prénom ¦ Tên khác ¦ Nama depan lain

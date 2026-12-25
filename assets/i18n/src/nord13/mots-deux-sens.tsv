@@ -31,7 +31,7 @@ jeu|Indice ¦ Υπόδειξη ¦ Подсказка
 # Planche à découper aux ciseaux (pas celle de la cuisine)
 papier|Planche à découper ¦ Φύλλο για κόψιμο ¦ Лист за изрязване
 # Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
-compagnon|Reçu ¦ Έγινε δεκτός/ή ¦ Приет/а
+compagnon|Reçu ¦ Λήφθηκε ¦ Приет/а
 # Séjour : passer quelques jours quelque part (pas la pièce de la maison)
 visite|Séjour ¦ Διαμονή ¦ Престой
 ＋ Séjour ¦ ＋ Διαμονή ¦ ＋ Престой
@@ -61,7 +61,7 @@ serie|Saisons ¦ Σεζόν ¦ Сезони
 sport|Saison ¦ Σεζόν ¦ Сезон
 nid|Saison ¦ Περίοδος ¦ Сезон
 # Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
-enquete|Tableau ¦ Πίνακας ιδεών ¦ Дъска
+enquete|Tableau ¦ Πίνακας ελέγχου ¦ Дъска
 📌 Tableau ¦ 📌 Πίνακας ανακοινώσεων ¦ 📌 Табло за обяви
 🖼 Tableau ¦ 🖼 Πίνακας ¦ 🖼 Картина
 peinture|Tableau ¦ Πίνακας ¦ Картина
@@ -116,7 +116,7 @@ ticket|Sortie ¦ Έξοδος ¦ Изход
 # Fin : un trait fin (le mot seul : la fin)
 trait|Fin ¦ Λεπτό ¦ Тънък
 # Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
-🐕 Garde ¦ 🐕 Φύλαξη ¦ 🐕 Гледане
+🐕 Garde ¦ 🐕 Φροντίδα ¦ 🐕 Гледане
 # Lancer : démarrer (le mot seul : lancer les dés)
 ▶ Lancer ¦ ▶ Εκκίνηση ¦ ▶ Стартирай
 # mesure : prendre une mesure (le mot seul : la mesure en musique)

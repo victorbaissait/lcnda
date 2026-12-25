@@ -78,7 +78,7 @@ Support souhaité ¦ Hình thức mong muốn ¦ Format yang diinginkan
 Détail utile, référence de dossier… ¦ Chi tiết hữu ích, mã hồ sơ… ¦ Detail berguna, nomor berkas…
 Générer le bordereau ¦ Tạo phiếu gửi ¦ Buat lembar pengantar
 Rechercher une personne de l’arbre… ¦ Tìm một người trong cây… ¦ Cari orang di pohon…
-Ex. cousine de la branche Martin, ami de la famille… ¦ Vd. chị họ nhánh Martin, bạn của gia đình… ¦ Mis. sepupu dari cabang Martin, teman keluarga…
+Ex. cousine de la branche Martin, ami de la famille… ¦ Vd. chị em họ nhánh Martin, bạn của gia đình… ¦ Mis. sepupu dari cabang Martin, teman keluarga…
 Rue, lieu-dit… ¦ Đường, địa danh… ¦ Jalan, nama tempat…
 Préférences de contact, enfants, informations utiles pour la réunion… ¦ Cách liên hệ ưa thích, con cái, thông tin hữu ích cho buổi họp mặt… ¦ Cara kontak yang disukai, anak-anak, info berguna untuk reuni…
 Fiche généalogique liée ¦ Hồ sơ gia phả liên kết ¦ Profil silsilah yang terhubung
@@ -88,7 +88,7 @@ Téléphone portable ¦ Điện thoại di động ¦ Ponsel
 Téléphone fixe ¦ Điện thoại bàn ¦ Telepon rumah
 Réunion de famille ¦ Họp mặt gia đình ¦ Reuni keluarga
 Pas encore contacté ¦ Chưa liên hệ ¦ Belum dihubungi
-Invité ¦ Đã mời ¦ Diundang
+Invité ¦ Khách mời ¦ Tamu
 Présence confirmée ¦ Đã xác nhận tham dự ¦ Kehadiran dikonfirmasi
 Ne participe pas ¦ Không tham dự ¦ Tidak ikut
 À contacter ¦ Cần liên hệ ¦ Perlu dihubungi
@@ -101,7 +101,7 @@ Utiliser la personne actuellement ouverte ¦ Dùng người đang mở ¦ Gunaka
 Utiliser la fiche ouverte ¦ Dùng hồ sơ đang mở ¦ Gunakan profil yang sedang dibuka
 ↺ Remettre le Sosa 1 de la base ¦ ↺ Đặt lại Sosa 1 của cơ sở dữ liệu ¦ ↺ Kembalikan Sosa 1 dari basis data
 Racine (n°1) de cette liste d’Aboville ¦ Gốc (số 1) của danh sách d’Aboville này ¦ Akar (nomor 1) daftar d’Aboville ini
-Retirer la racine ¦ Gỡ người gốc ¦ Lepas akar
+Retirer la racine ¦ Gỡ thư mục gốc ¦ Lepas akar
 Pages photographiées dans l’ordre : registres, listes, cahiers… ¦ Các trang được chụp theo thứ tự: sổ sách, danh sách, vở… ¦ Halaman yang difoto berurutan: register, daftar, buku catatan…
 Choisir une photo de l’app ou en importer une, puis la retoucher ¦ Chọn một ảnh trong ứng dụng hoặc nhập một ảnh, rồi chỉnh sửa ¦ Pilih foto dari aplikasi atau impor satu, lalu sunting
 Les mêmes photos rangées plusieurs fois, même retouchées, recadrées, zoomées ou dans un autre format : garder la meilleure et réunir leurs liens ¦ Những ảnh giống nhau được lưu nhiều lần, kể cả đã chỉnh, cắt, phóng to hay ở định dạng khác: giữ ảnh đẹp nhất và gộp các liên kết của chúng ¦ Foto yang sama disimpan berkali-kali, meski sudah disunting, dipotong, diperbesar, atau beda format: simpan yang terbaik dan gabungkan tautannya
@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Các thay đổi sẽ thay thế liên k�
 Pays lié, si utile ¦ Quốc gia liên quan, nếu cần ¦ Negara terkait, jika perlu
 France, Belgique… ¦ Pháp, Bỉ… ¦ Prancis, Belgia…
 Accès ¦ Truy cập ¦ Akses
-Public ¦ Công khai ¦ Publik
+Public ¦ Khán giả ¦ Penonton
 privé ¦ riêng tư ¦ pribadi
 Privé ¦ Riêng tư ¦ Pribadi
 Coût ¦ Chi phí ¦ Biaya
@@ -692,7 +692,7 @@ Document d’archives ¦ Tài liệu lưu trữ ¦ Dokumen arsip
 📖 en cours de lecture ¦ 📖 đang đọc ¦ 📖 sedang dibaca
 ✅ exploité ¦ ✅ đã khai thác ¦ ✅ sudah dimanfaatkan
 idée ¦ ý tưởng ¦ ide
-plan ¦ dàn ý ¦ kerangka
+plan ¦ kế hoạch ¦ rencana
 premier jet ¦ bản viết đầu ¦ draf pertama
 relu ¦ đã đọc lại ¦ sudah diperiksa
 fini ¦ xong ¦ selesai
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Cài đặt → Xưởng nghiên cứu ¦ 
 ENQUÊTES ¦ TÌM HIỂU ¦ PENELUSURAN
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Để viết luận án, sách, bài báo hay chuẩn bị một cuộc triển lãm: một dự án, các thư mục và thư mục con không giới hạn (phần, chương, nguồn…), và mọi thứ bạn xếp vào đó — tài liệu tham khảo, lưu trữ, tranh khắc, trích dẫn, ghi chú, người trong cơ sở dữ liệu của bạn, địa điểm, ngày, việc cần làm, bản nháp. Thư mục tham khảo có sẵn, dòng thời gian, bản đồ. ¦ Untuk menulis disertasi, buku, artikel, atau menyiapkan pameran: satu proyek, folder dan subfolder tanpa batas (bagian, bab, sumber…), dan semua yang kamu simpan di dalamnya — referensi, arsip, gravir, kutipan, catatan, orang di basis datamu, tempat, tanggal, tugas, draf. Bibliografi siap pakai, kronologi, peta.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Ví dụ “Les montreurs de vues d’optique, XVIIIe-XIXe siècles”. ¦ Misalnya “Les montreurs de vues d’optique, XVIIIe-XIXe siècles”.
-Mémoire ¦ Luận văn ¦ Skripsi
+Mémoire ¦ Ký ức ¦ Memori
 Exposition ¦ Triển lãm ¦ Pameran
 Nouveau projet ¦ Dự án mới ¦ Proyek baru
 Modifier le projet ¦ Sửa dự án ¦ Ubah proyek
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ một từ, một tên… ¦ kata, nama…
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ tên thư mục (kèm các thư mục con) ¦ nama folder (dengan subfoldernya)
 Inverser : tout sauf ça ¦ Đảo ngược: mọi thứ trừ cái này ¦ Balik: semua kecuali ini
-pas ¦ không ¦ bukan
+pas ¦ bước ¦ langkah
 Nouvelle vue ¦ Chế độ xem mới ¦ Tampilan baru
 Une vue est un filtre ¦ Một chế độ xem là một bộ lọc ¦ Tampilan adalah saringan
 Tu veux plutôt ¦ Bạn muốn tạo ¦ Kamu lebih ingin
@@ -1123,7 +1123,7 @@ Suivi ¦ Theo dõi ¦ Pemantauan
 BATTUE ¦ CUỘC TÌM KIẾM DIỆN RỘNG ¦ PENYISIRAN
 départ {name} ({code}) ¦ xuất phát {name} ({code}) ¦ awal {name} ({code})
 Échelle de distance ¦ Thang khoảng cách ¦ Skala jarak
-Échelle ¦ Thang ¦ Skala
+Échelle ¦ Tỷ lệ ¦ Skala
 Survole la carte ¦ Rê chuột trên bản đồ ¦ Arahkan kursor ke peta
 Nom, pays et niveau ¦ Tên, quốc gia và cấp ¦ Nama, negara, dan tingkat
 Carte des communes de la battue ¦ Bản đồ các xã của cuộc tìm kiếm diện rộng ¦ Peta kota penyisiran
@@ -1530,7 +1530,7 @@ cote {c} ¦ ký hiệu {c} ¦ nomor {c}
 prévue le {date} ¦ dự kiến ngày {date} ¦ direncanakan {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ Chưa tra cứu gì ở đó. Các bảng trích lục, lần đến đã làm và yêu cầu có cơ quan là “{name}” (hoặc một tên khác của nó) sẽ hiện ở đây. ¦ Belum ada yang dilihat di sana. Indeks catatan, kunjungan yang sudah dilakukan, dan permintaan dengan kantor “{name}” (atau salah satu nama lainnya) tampil di sini.
 Résolu ¦ Đã giải quyết ¦ Terpecahkan
-Abandonné ¦ Đã bỏ ¦ Ditinggalkan
+Abandonné ¦ Bị bỏ rơi ¦ Terlantar
 ses deux parents ¦ cả cha lẫn mẹ ¦ kedua orang tuanya
 rien (marqué à la main) ¦ không có gì (đánh dấu bằng tay) ¦ tidak ada (ditandai manual)
 {service} — état civil et registres paroissiaux ¦ {service} — hộ tịch và sổ bộ giáo xứ ¦ {service} — catatan sipil dan register paroki
@@ -1639,7 +1639,7 @@ protestant ¦ Tin Lành ¦ Protestan
 famille juive ¦ gia đình Do Thái ¦ keluarga Yahudi
 cheminot ¦ công nhân đường sắt ¦ pekerja kereta api
 gendarme, policier ¦ hiến binh, cảnh sát ¦ gendarme, polisi
-élu ¦ người được bầu ¦ pejabat terpilih
+élu ¦ đại biểu dân cử ¦ pejabat terpilih
 médecin ¦ bác sĩ ¦ dokter
 photographe ¦ nhiếp ảnh gia ¦ fotografer
 religieux ¦ tu sĩ ¦ rohaniwan

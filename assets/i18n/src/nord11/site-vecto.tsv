@@ -111,7 +111,7 @@ interactif ¦ tương tác ¦ interaktif
 palpable ¦ cảm nhận được ¦ nyata
 transparent ¦ trong suốt ¦ transparan
 vide ¦ rỗng ¦ kosong
-intégré ¦ nhúng ¦ tersemat
+intégré ¦ tích hợp sẵn ¦ bawaan
 métadonnées ¦ siêu dữ liệu ¦ metadata
 listé ¦ được liệt kê ¦ terdaftar
 avec libellé ¦ có nhãn ¦ berlabel
@@ -508,7 +508,7 @@ Shadow root déclaratif (open ou closed) ¦ Shadow root khai báo (open hoặc c
 Shadow root sérialisable ¦ Shadow root tuần tự hoá được ¦ Shadow root yang bisa diserialisasi
 Répartition des emplacements du shadow root ¦ Phân bố các vị trí của shadow root ¦ Penempatan slot shadow root
 Forme de la zone (rect, circle, poly) ¦ Hình dạng của vùng (rect, circle, poly) ¦ Bentuk area (rect, circle, poly)
-Taille du champ ¦ Kích thước của ô ¦ Ukuran kolom
+Taille du champ ¦ Kích thước của ô ¦ Ukuran bidang
 Tailles des icônes (rel="icon") ¦ Kích thước của các biểu tượng (rel="icon") ¦ Ukuran ikon (rel="icon")
 Tailles d’image selon la mise en page ¦ Kích thước ảnh theo bố cục ¦ Ukuran gambar menurut tata letak
 Emplacement voulu (shadow DOM) ¦ Vị trí mong muốn (shadow DOM) ¦ Slot yang diinginkan (shadow DOM)
@@ -698,7 +698,7 @@ Le site a sa politique de sécurité (CSP) : ses scripts viennent seulement de s
 Déjà en ligne : ¦ Đã trực tuyến: ¦ Sudah daring:
 Jeton Netlify ¦ Mã truy cập Netlify ¦ Token Netlify
 Jeton GitHub ¦ Mã truy cập GitHub ¦ Token GitHub
-Dépôt ¦ Kho mã ¦ Repositori
+Dépôt ¦ Kho lưu trữ ¦ Repositori
 Serveur ¦ Máy chủ ¦ Server
 Port ¦ Cổng ¦ Port
 Identifiant ¦ Tên đăng nhập ¦ Nama pengguna
@@ -1175,7 +1175,7 @@ Montrer ou cacher le panneau des réglages ¦ Hiện hoặc ẩn bảng cài đ�
 Montrer ou cacher le panneau « Ceci est… » ¦ Hiện hoặc ẩn bảng “Đây là…” ¦ Tampilkan atau sembunyikan panel “Ini adalah…”
 Monument aux morts, obélisque ¦ Đài tưởng niệm liệt sĩ, tháp tưởng niệm ¦ Monumen peringatan perang, obelisk
 Médaillon perlé ¦ Huy chương chuỗi hạt ¦ Medali manik-manik
-Mélanger ¦ Hoà trộn ¦ Baurkan
+Mélanger ¦ Xáo trộn ¦ Acak
 Naissance, décès, parents, événements ¦ Sinh, mất, cha mẹ, sự kiện ¦ Kelahiran, kematian, orang tua, peristiwa
 Naissances par décennie, prénoms les plus portés ¦ Số ca sinh theo thập niên, những tên phổ biến nhất ¦ Kelahiran per dekade, nama depan paling umum
 Navigateur par défaut ¦ Trình duyệt mặc định ¦ Peramban bawaan

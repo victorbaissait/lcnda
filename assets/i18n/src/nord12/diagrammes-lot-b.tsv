@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ Соединять точки 
 Noms des points ¦ Названия точек ¦ Назви точок
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Добавь периоды: дату, цену открытия, закрытия, минимум и максимум. ¦ Додай періоди: дату, ціну відкриття, закриття, мінімум і максимум.
 ouverture ¦ открытие ¦ відкриття
-clôture ¦ закрытие ¦ закриття
+clôture ¦ ограда ¦ огорожа
 plus bas ¦ минимум ¦ мінімум
 plus haut ¦ максимум ¦ максимум
 Hausse (clôture plus haute) ¦ Рост (закрытие выше) ¦ Зростання (закриття вище)
@@ -135,7 +135,7 @@ intervalle à 95 % ¦ интервал 95 % ¦ інтервал 95 %
 mes ancêtres ¦ мои предки ¦ мої предки
 📏 Moyenne et marge : {x} ¦ 📏 Среднее и разброс: {x} ¦ 📏 Середнє і розкид: {x}
 Pas assez de personnes datées (au moins 3 par période). ¦ Мало людей с датами (не меньше 3 на период). ¦ Замало людей з датами (щонайменше 3 на період).
-Basse ¦ Нижняя ¦ Нижня
+Basse ¦ Низкая ¦ Низька
 Haute ¦ Верхняя ¦ Верхня
 {x} : moyenne et marge ¦ {x}: среднее и разброс ¦ {x}: середнє і розкид
 Marge : un écart-type de part et d’autre, par quart de siècle de naissance ¦ Разброс: одно стандартное отклонение в обе стороны, по четвертям века рождения ¦ Розкид: одне стандартне відхилення в обидва боки, за чвертями століття народження

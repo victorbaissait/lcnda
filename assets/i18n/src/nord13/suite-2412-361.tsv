@@ -1,0 +1,1766 @@
+fr ¦ el ¦ bg
+# diagram source
+Une image annotée : pas de chiffres. ¦ Εικόνα με σημειώσεις: χωρίς αριθμούς. ¦ Анотирано изображение: без цифри.
+# diagram vie
+Fratries ¦ Ομάδες αδελφών ¦ Групи братя и сестри
+Veufs (hommes) ¦ Χήροι (άνδρες) ¦ Вдовци (мъже)
+Veuves (femmes) ¦ Χήρες (γυναίκες) ¦ Вдовици (жени)
+# diagrams render
+Droite nationale ¦ Εθνική δεξιά ¦ Национална десница
+Non-inscrits ¦ Μη εγγεγραμμένα μέλη ¦ Непринадлежащи
+Premier album ¦ Πρώτο άλμπουμ ¦ Първи албум
+Dernier album ¦ Τελευταίο άλμπουμ ¦ Последен албум
+Dessin impossible ¦ Αδύνατη η σχεδίαση ¦ Рисуването е невъзможно
+{x} (axe de droite) ¦ {x} (δεξιός άξονας) ¦ {x} (дясна ос)
+Dessin impossible : {x} ¦ Αδύνατη η σχεδίαση: {x} ¦ Рисуването е невъзможно: {x}
+# diagrams
+Couleur choisie ¦ Επιλεγμένο χρώμα ¦ Избран цвят
+Couleur automatique ¦ Αυτόματο χρώμα ¦ Автоматичен цвят
+Cercle complet (conseil) ¦ Πλήρης κύκλος (σύσταση) ¦ Пълен кръг (съвет)
+Petits partis ¦ Μικρά κόμματα ¦ Малки партии
+# dna
+Puce / version ¦ Τσιπ / έκδοση ¦ Чип / версия
+Consentement, cadre ¦ Συναίνεση, πλαίσιο ¦ Съгласие, рамка
+Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} & {v} ¦ Соса {x}-{y}: {z} & {v}
+Grappe {x} ({nom}) ¦ Ομάδα {x} ({nom}) ¦ Група {x} ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Οι μάρτυρες του ατόμου είναι του ίδιου επαγγέλματος. ¦ Свидетелите са от същата професия.
+# donnees ouvertes plus
+Romans ¦ Μυθιστορήματα ¦ Романи
+# echanges
+Correspondants (registre de courriers) ¦ Αλληλογραφία (βιβλίο επιστολών) ¦ Кореспонденти (регистър на писма)
+Trop gros ¦ Πολύ μεγάλο ¦ Твърде голямо
+Fichier .ics : naissances, mariages, décès, fêtes ¦ Αρχείο .ics: γεννήσεις, γάμοι, θάνατοι, εορτές ¦ Файл .ics: раждания, бракове, смъртни случаи, празници
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} στην άκρη: εμφανίζεται ένα ζωντανό άτομο ή μια εμπιστευτική καρτέλα. ¦ {x} е отделено настрана: в него има жив човек или поверителен картон.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} στα πολυμέσα σου: η καρτέλα του πολυμέσου φεύγει, χωρίς το αρχείο. ¦ {x} в медиите ти: картонът на медията се премахва, без файла.
+# editorkeys
+Avancer de 10 s ¦ Μετάβαση 10 δευτ. μπροστά ¦ Напред с 10 s
+Reculer de 10 s ¦ Μετάβαση 10 δευτ. πίσω ¦ Назад с 10 s
+Plus fort ¦ Δυνατότερα ¦ По-силно
+Moins fort ¦ Χαμηλότερα ¦ По-тихо
+Saut de page ¦ Αλλαγή σελίδας ¦ Прекъсване на страница
+Tabulation, case suivante, niveau de liste ¦ Tab, επόμενο κελί, επίπεδο λίστας ¦ Табулация, следваща клетка, ниво на списък
+Coller les valeurs ¦ Επικόλληση τιμών ¦ Постави стойностите
+Une personne dans la cellule ¦ Ένα άτομο στο κελί ¦ Човек в клетката
+Écrire dans la case ¦ Εγγραφή στο κελί ¦ Пиши в клетката
+Somme automatique ¦ Αυτόματο άθροισμα ¦ Автоматична сума
+Valider et descendre ¦ Επιβεβαίωση και προς τα κάτω ¦ Потвърди и слез надолу
+Valider et aller à droite ¦ Επιβεβαίωση και προς τα δεξιά ¦ Потвърди и иди вдясно
+Annuler la saisie ¦ Ακύρωση εισαγωγής ¦ Отмени въвеждането
+Lire depuis cette diapositive ¦ Αναπαραγωγή από αυτή τη διαφάνεια ¦ Пусни от този слайд
+Lire depuis le début ¦ Αναπαραγωγή από την αρχή ¦ Пусни от началото
+Écrire dans l’objet choisi ¦ Πληκτρολόγηση στο επιλεγμένο αντικείμενο ¦ Пиши в избрания обект
+Ne rien choisir / finir d’écrire ¦ Καμία επιλογή / τέλος πληκτρολόγησης ¦ Не избирай нищо / край на писането
+Déplacer de 1 point (⇧ : 10) ¦ Μετακίνηση κατά 1 στιγμή (⇧: 10) ¦ Премести с 1 точка (⇧: 10)
+Décaler de 1 cm ¦ Μετατόπιση κατά 1 cm ¦ Измести с 1 cm
+Main (en restant appuyé) ¦ Χέρι (κρατώντας πατημένο) ¦ Ръка (докато държиш)
+Arrêter le tracé, ne rien choisir ¦ Διακοπή σχεδίασης, καμία επιλογή ¦ Спри чертането, не избирай нищо
+Finir le tracé ¦ Ολοκλήρωση διαδρομής ¦ Завърши контура
+Pièce (ou tourner l’objet choisi) ¦ Δωμάτιο (ή περιστροφή του επιλεγμένου αντικειμένου) ¦ Стая (или завърти избрания обект)
+Pièce de forme libre ¦ Δωμάτιο ελεύθερης μορφής ¦ Стая със свободна форма
+Reculer (plusieurs fois : plus vite) ¦ Επαναφορά (πολλαπλά πατήματα: γρηγορότερα) ¦ Назад (няколко пъти: по-бързо)
+Arrêter (tenu + J ou L : une image) ¦ Στοπ (κράτημα + J ή L: ένα καρέ) ¦ Спри (задържи + J или L: един кадър)
+Écouter / pause ¦ Αναπαραγωγή / παύση ¦ Слушай / пауза
+Couper la sélection ¦ Αποκοπή επιλογής ¦ Изрежи избора
+Enregistrer une copie du projet ¦ Αποθήκευση αντιγράφου του έργου ¦ Запази копие на проекта
+Insérer l’heure (transcription) ¦ Εισαγωγή ώρας (μεταγραφή) ¦ Вмъкни часа (препис)
+Reculer (⇧ : agrandir la sélection) ¦ Πίσω (⇧: επέκταση επιλογής) ¦ Назад (⇧: разшири избора)
+Avancer (⇧ : agrandir la sélection) ¦ Μπροστά (⇧: επέκταση επιλογής) ¦ Напред (⇧: разшири избора)
+Valider (recadrage, plume) ¦ Επιβεβαίωση (περικοπή, πένα) ¦ Потвърди (кадриране, перо)
+Pinceau plus petit ¦ Μικρότερο πινέλο ¦ По-малка четка
+Pinceau plus grand ¦ Μεγαλύτερο πινέλο ¦ По-голяма четка
+Lasso ¦ Λάσο ¦ Ласо
+Réparer (plis, déchirures) ¦ Επιδιόρθωση (πτυχώσεις, σκισίματα) ¦ Поправи (гънки, разкъсвания)
+Déplacer l’objet ¦ Μετακίνηση του αντικειμένου ¦ Премести обекта
+Fond / contour ¦ Γέμισμα / περίγραμμα ¦ Фон / контур
+Tout le plan de travail ¦ Ολόκληρος ο πίνακας εργασίας ¦ Цялата работна площ
+Ne rien sélectionner / sortir du groupe ¦ Καμία επιλογή / έξοδος από την ομάδα ¦ Не избирай нищо / излез от групата
+Terminer le tracé ¦ Ολοκλήρωση διαδρομής ¦ Завърши линията
+Sélection directe ¦ Άμεση επιλογή ¦ Директен избор
+Retourner horizontalement ¦ Οριζόντια αναστροφή ¦ Обърни хоризонтално
+Retourner verticalement ¦ Κατακόρυφη αναστροφή ¦ Обърни вертикално
+Page suivante › ¦ Επόμενη σελίδα › ¦ Следваща страница ›
+Enregistrer le son fini ¦ Αποθήκευση του ολοκληρωμένου ήχου ¦ Запази готовия звук
+Réglages et courbe ¦ Ρυθμίσεις και καμπύλη ¦ Настройки и крива
+Redresser l’horizon (tracer une ligne) ¦ Ίσιωμα ορίζοντα (σχεδίαση γραμμής) ¦ Изправи хоризонта (начертай линия)
+PDF avec fond perdu et traits de coupe ¦ PDF με περιθώριο αποκοπής και σημάδια κοπής ¦ PDF с полета и маркери за рязане
+Repères et marges ¦ Οδηγοί και περιθώρια ¦ Водачи и полета
+Autres boutons ¦ Άλλα κουμπιά ¦ Други бутони
+Mon raccourci ¦ Η συντόμευσή μου ¦ Моят пряк път
+# elections
+{x} élections ¦ {x} εκλογές ¦ {x} избора
+# employers
+Dirigeants ¦ Διευθυντές ¦ Ръководители
+Usine, atelier, magasin ¦ Εργοστάσιο, εργαστήριο, κατάστημα ¦ Фабрика, работилница, магазин
+Raison sociale complète ¦ Πλήρης επωνυμία ¦ Пълно фирмено наименование
+Autres noms, enseigne ¦ Άλλα ονόματα, επωνυμία καταστήματος ¦ Други имена, фирмена табела
+Forme juridique ¦ Νομική μορφή ¦ Правна форма
+Site internet ¦ Ιστότοπος ¦ Уебсайт
+Logo (adresse d’une image) ¦ Λογότυπο (διεύθυνση εικόνας) ¦ Лого (адрес на изображение)
+Au moins 3 lettres. ¦ Τουλάχιστον 3 γράμματα. ¦ Поне 3 букви.
+créée le {x} ¦ ιδρύθηκε {x} ¦ създадено на {x}
+# enquete photo aides
+Pochoir ¦ Στένσιλ ¦ Шаблон
+Reflets ¦ Αντανακλάσεις ¦ Отражения
+Exercices ¦ Ασκήσεις ¦ Упражнения
+# enquete photo guides2 data
+Cerceau ¦ Στεφάνι ¦ Обръч
+# enquete photo plaques data
+Je me souviens ¦ Je me souviens ¦ Помня
+# enquete photo plaques
+Coque ¦ Κύτος ¦ Корпус
+# enquete photo
+Visages (sur l’ordinateur) ¦ Πρόσωπα (στον υπολογιστή) ¦ Лица (на компютъра)
+Essai de police ¦ Δοκιμή γραμματοσειράς ¦ Проба на шрифт
+# epoque travail
+Les fléaux des cultures ¦ Οι εχθροί των καλλιεργειών ¦ Бедствия за посевите
+Grèves des alentours ¦ Απεργίες της περιοχής ¦ Стачки в околността
+# faces
+Impossible de charger le modèle ¦ Αδύνατη η φόρτωση του μοντέλου ¦ Моделът не може да се зареди
+# fiches plus
+12 mars 1916 ¦ 12 Μαρτίου 1916 ¦ 12 март 1916
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Παράγραφοι, τίτλοι, λίστες, έντονα, πλάγια, συνδέσμοι ¦ Параграфи, заглавия, списъци, удебелено, курсив, връзки
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Ενημερώνεται αυτόματα: ένα επάγγελμα, ένας τόπος, μια περίοδος ¦ Обновява се сам: професия, място, период
+Politique ¦ Πολιτική ¦ Политика
+Bloc indisponible. ¦ Μπλοκ μη διαθέσιμο. ¦ Блокът е недостъпен.
+citation · --- trait ¦ παράθεση · --- γραμμή ¦ цитат · --- линия
+{nom} (nouvelle) ¦ {nom} (νέο) ¦ {nom} (нова)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ Αεροφωτογραφίες του {x} (IGN, ένα μόνο έτος) ¦ Въздушни снимки от {x} (IGN, една година)
+Limites des communes en {x} (IGN, à superposer) ¦ Όρια δήμων το {x} (IGN, για επικάλυψη) ¦ Граници на общините през {x} (IGN, за наслагване)
+Vienne — photos aériennes de {x} ¦ Βιέννη — αεροφωτογραφίες του {x} ¦ Виена — въздушни снимки от {x}
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Βρυξέλλες — αεροφωτογραφίες του {x} (Bruciel) ¦ Брюксел — въздушни снимки от {x} (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Νότιο Τιρόλο — αεροφωτογραφίες {x} ¦ Южен Тирол — въздушни снимки {x}
+# genealogies
+Mettre de côté ¦ Θέσε στην άκρη ¦ Отдели настрана
+(ouverte : {nom}) ¦ (ανοιχτή: {nom}) ¦ (отворена: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Γραφήματα → Τα γραφήματά μου ¦ Графики → Моите графики
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ Καμία γνωστή μάχη σε απόσταση 15 χλμ. από αυτόν τον τόπο. ¦ Няма известни битки на по-малко от 15 km от това място.
+Aucune voie romaine connue à moins de 2 km. ¦ Κανένας γνωστός ρωμαϊκός δρόμος σε 2 χλμ. ¦ Няма известен римски път на по-малко от 2 km.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Κανένας φάρος του οποίου το φως έφτανε ως εδώ. ¦ Няма маяк, чиято светлина е стигала дотук.
+# house lib
+Portes ¦ Πόρτες ¦ Врати
+Tiroirs ¦ Συρτάρια ¦ Чекмеджета
+ex. vers 1880 ¦ π.χ. περίπου 1880 ¦ напр. около 1880
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — πακέτα 3D (έπιπλα, αγρόκτημα, φύση…) ¦ Quaternius — 3D пакети (мебели, ферма, природа…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Μεγάλος καμβάς 100 F (162 × 130) ¦ Голямо платно 100 F (162 × 130)
+Toile posée à plat au sol ¦ Καμβάς πλακωμένος στο δάπεδο ¦ Платно, положено на пода
+Toiles empilées contre le mur ¦ Καμβάδες στοιβαγμένοι στον τοίχο ¦ Платна, подредени до стената
+Porte-toiles (casier à toiles) ¦ Θήκη καμβάδων ¦ Стойка за платна
+Boîte de peinture (ouverte) ¦ Κουτί με χρώματα (ανοιχτό) ¦ Кутия с боя (отворена)
+Pot de pinceaux ¦ Δοχείο πινέλων ¦ Буркан с четки
+Selle de sculpteur (terre en cours) ¦ Βάθρο γλύπτη (πηλός σε εξέλιξη) ¦ Скулпторска стойка (глина в процес)
+Sellette de sculpteur avec sculpture ¦ Σκαμνάκι γλύπτη με γλυπτό ¦ Скулпторски постамент със скулптура
+Établi de menuisier (avec valet) ¦ Πάγκος ξυλουργού (με μέγγενη) ¦ Дърводелска маса (с менгеме)
+Panneau d’outils de menuisier ¦ Πίνακας εργαλείων ξυλουργού ¦ Табло с дърводелски инструменти
+Établi bas de cordonnier ¦ Χαμηλός πάγκος υποδηματοποιού ¦ Ниска маса на обущаря
+Pied de fer (enclume de cordonnier) ¦ Σιδερένιο καλούπι υποδηματοποιού ¦ Железен крак (обущарско копито)
+Étagère à formes et chaussures ¦ Ράφι με καλούπια και παπούτσια ¦ Рафт с калъпи и обувки
+Fer à repasser à braises ¦ Σίδερο με κάρβουνα ¦ Ютия с жар
+Planche à repasser ancienne ¦ Παλιά σιδερώστρα ¦ Стара дъска за гладене
+Barre à crochets (viande) ¦ Ράβδος με γάντζους (κρέας) ¦ Прът с куки (месо)
+Étagère à bocaux de bonbons ¦ Ράφι με βαζάκια καραμελών ¦ Рафт с буркани със сладкиши
+Sacs de grains et de farine ¦ Σακιά με σιτάρι και αλεύρι ¦ Торби със зърно и брашно
+Établi d’horloger (avec loupe) ¦ Πάγκος ωρολογοποιού (με μεγεθυντικό) ¦ Часовникарска маса (с лупа)
+Mur d’horloges en réparation ¦ Τοίχος με ρολόγια υπό επισκευή ¦ Стена от часовници в ремонт
+Presse à bras (imprimerie) ¦ Χειροκίνητο πιεστήριο (τυπογραφείο) ¦ Ръчна преса (печатница)
+Casse à caractères (sur son rang) ¦ Θήκη στοιχείων (στη θέση της) ¦ Касета с букви (на мястото си)
+Presse à relier (à vis) ¦ Πιεστήριο βιβλιοδεσίας (βίδα) ¦ Преса за подвързване (с винт)
+Fauteuil de pose avec appui-tête ¦ Καρέκλα πόζας με προσκέφαλο ¦ Стол за позиране с облегалка за глава
+Tableau noir sur chevalet ¦ Μαυροπίνακας σε καβαλέτο ¦ Черна дъска на статив
+Vitrine à instruments ¦ Βιτρίνα με όργανα ¦ Витрина с инструменти
+Miroir et tablette de barbier ¦ Καθρέφτης και ράφι κουρέα ¦ Огледало и рафт на бръснаря
+Paire de meules (moulin) ¦ Ζευγάρι μυλόπετρες (μύλος) ¦ Чифт мелнични камъни (мелница)
+Ruche en paille sur son banc ¦ Κυψέλη από άχυρο πάνω στον πάγκο της ¦ Сламен кошер на стойката си
+Carreau à dentelle sur pied ¦ Μαξιλάρι δαντέλας σε βάση ¦ Възглавница за дантела на стойка
+Bureau de notaire ¦ Γραφείο συμβολαιογράφου ¦ Бюро на нотариус
+Lampe de mineur ¦ Λάμπα ορυχείου ¦ Миньорска лампа
+Filets de pêche à sécher ¦ Δίχτυα ψαρέματος για στέγνωμα ¦ Рибарски мрежи за сушене
+Coffre de marin ¦ Ναυτικό μπαούλο ¦ Моряшки сандък
+Tambour du garde champêtre ¦ Τύμπανο του αγροφύλακα ¦ Барабан на селския пазач
+Affiche encadrée ¦ Κορνιζαρισμένη αφίσα ¦ Рамкиран плакат
+Grande affiche encadrée ¦ Μεγάλη κορνιζαρισμένη αφίσα ¦ Голям рамкиран плакат
+# house pics
+Cadre peint ¦ Ζωγραφισμένο πλαίσιο ¦ Рисувана рамка
+# house plus
+Impossible de lire {x} ¦ Δεν είναι δυνατή η ανάγνωση του {x} ¦ Не може да се прочете {x}
+# house
+Choisir, déplacer (V) ¦ Επιλογή, μετακίνηση (V) ¦ Избери, премести (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Μετακίνηση προβολής ή πλήκτρο διαστήματος (H) ¦ Премести изгледа или интервала (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Ορθογώνιο δωμάτιο, με τους τοίχους (R): σύρε ¦ Правоъгълна стая, със стените (R): провлачи
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Κενό, φρεάτιο, διπλό ύψος (O): σύρε, χωρίς τοίχους ¦ Празно, стълбище, двойна височина (O): провлачи, без стени
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Δωμάτιο ελεύθερου σχήματος, χωρίς τοίχους (P): ένα κλικ σε κάθε γωνία ¦ Стая със свободна форма, без стени (P): по едно кликване на всеки ъгъл
+Porte (D) : clic sur un mur ¦ Πόρτα (D): κλικ σε έναν τοίχο ¦ Врата (D): кликни върху стена
+Fenêtre (F) : clic sur un mur ¦ Παράθυρο (F): κλικ σε έναν τοίχο ¦ Прозорец (F): кликни върху стена
+Cote, mesure (M) : deux clics ¦ Διάσταση, μέτρηση (M): δύο κλικ ¦ Мярка (M): две кликвания
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Ετικέτα με βέλος (E): κλικ στο σημείο, μετά κλικ εκεί που θα γράψεις ¦ Етикет със стрелка (E): кликни върху точката, после там, където да се пише
+Heure (vue 3D) ¦ Ώρα (προβολή 3D) ¦ Час (3D изглед)
+Mur · ¦ Τοίχος · ¦ Стена ·
+Aile {x} ¦ Πτέρυγα {x} ¦ Крило {x}
+Recensement {x}{y}{z} ¦ Απογραφή {x}{y}{z} ¦ Преброяване {x}{y}{z}
+{x} m sous plafond ¦ {x} μ. μέχρι την οροφή ¦ {x} м до тавана
+{nom} (couleurs) ¦ {nom} (χρώματα) ¦ {nom} (цветове)
+# hypotheses
+Relation familiale ¦ Οικογενειακή σχέση ¦ Семейна връзка
+pas de lieu choisi ¦ δεν έχει επιλεγεί τόπος ¦ няма избрано място
+Retenue ¦ Δεκτό ¦ Приет
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Αυτή η καρτέλα είναι κλειδωμένη: η σύγκριση διαβάζεται μόνο. ¦ Този картон е заключен: сравнението може само да се чете.
+Retenue {x} ¦ Δεκτό {x} ¦ Приет {x}
+— fiche mise à jour ({x}) ¦ — η καρτέλα ενημερώθηκε ({x}) ¦ — картонът е обновен ({x})
+Réponse « {x} » retirée ¦ Η απάντηση «{x}» αφαιρέθηκε ¦ Отговорът „{x}“ е премахнат
+Preuve « {nom} » retirée ¦ Η απόδειξη «{nom}» αφαιρέθηκε ¦ Доказателството „{nom}“ е премахнато
+# ia en ligne
+Traduction d’une page du site ¦ Μετάφραση σελίδας του ιστοτόπου ¦ Превод на страница от сайта
+# images similaires
+Image vide ¦ Κενή εικόνα ¦ Празно изображение
+Fichier introuvable ({x}) ¦ Δεν βρέθηκε το αρχείο ({x}) ¦ Файлът не е намерен ({x})
+# imports plus
+Colonne du fichier ¦ Στήλη αρχείου ¦ Колона от файла
+Je cherche les fiches qui leur ressemblent ¦ Ψάχνω καρτέλες που μοιάζουν με αυτές ¦ Търся картони, които им приличат
+Je cherche si ces personnes sont déjà dans ta base ¦ Ελέγχω αν αυτά τα άτομα υπάρχουν ήδη στη βάση σου ¦ Проверявам дали тези хора вече са в твоята база
+Ligne du tableau ¦ Γραμμή πίνακα ¦ Ред от таблицата
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Κανένα από αυτά τα άτομα δεν φαίνεται να υπάρχει ήδη στη βάση σου. ¦ Никой от тези хора не изглежда вече да е в твоята база.
+Déjà juste ¦ Ήδη σωστό ¦ Вече е правилно
+Ajouter les coordonnées ¦ Προσθήκη συντεταγμένων ¦ Добави координатите
+Remplacer les coordonnées ¦ Αντικατάσταση συντεταγμένων ¦ Замени координатите
+? Plusieurs lieux de ce nom ¦ ? Πολλοί τόποι με αυτό το όνομα ¦ ? Няколко места с това име
+— lequel ? — ¦ — ποιος; — ¦ — кое? —
+Impossible de chercher les fiches : {x} ¦ Δεν είναι δυνατή η αναζήτηση καρτελών: {x} ¦ Картоните не могат да се търсят: {x}
+{x} sur les liens ¦ {x} για τους συνδέσμους ¦ {x} за връзките
+(ligne {x}) ¦ (γραμμή {x}) ¦ (ред {x})
+Rien de nouveau : {x} déjà dans ta base. ¦ Τίποτα νέο: το {x} υπάρχει ήδη στη βάση σου. ¦ Нищо ново: {x} вече е в твоята база.
+{x} ({y} dans le fichier {z}) ¦ {x} ({y} στο αρχείο {z}) ¦ {x} ({y} във файла {z})
+{x} avec d’autres coordonnées ¦ {x} με άλλες συντεταγμένες ¦ {x} с други координати
+{x} à choisir ¦ {x} για επιλογή ¦ {x} за избор
+# inattendues3 b
+Temps (minutes) ¦ Χρόνος (λεπτά) ¦ Време (минути)
+# inattendues3
+Mon enfance ¦ Η παιδική μου ηλικία ¦ Моето детство
+Mon premier travail, mon premier salaire. ¦ Η πρώτη μου δουλειά, ο πρώτος μου μισθός. ¦ Първата ми работа, първата ми заплата.
+Notre mariage, notre installation. ¦ Ο γάμος μας, η εγκατάστασή μας. ¦ Нашата сватба, нашето устройване.
+Disparu ¦ Αγνοούμενος ¦ Изчезнал
+# journee
+De la fiche ¦ Από την καρτέλα ¦ От картона
+Fiche du métier ¦ Καρτέλα επαγγέλματος ¦ Картон на професията
+Le récit s’écrit ¦ Η ιστορία γράφεται ¦ Историята се пише
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Σημεία αναφοράς: {z} ✓ από την καρτέλα · 📚 αναφορά (πηγή που αναφέρεται) · 💭 φανταστική πρόταση ¦ {nom} {x} {y} Ориентири: {z} ✓ от картона · 📚 препратка (цитиран източник) · 💭 измислено изречение
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ Το {x} ίσως είναι ακόμα εν ζωή: αυτή η αφήγηση αφορά ένα ζωντανό άτομο. Ζήτα την άδεια πριν τη μοιραστείς. ¦ {x} може би е още жив/а: този разказ е за жив човек. Поискай разрешение, преди да го споделиш.
+# keynote
+Ligne droite ¦ Ευθεία γραμμή ¦ Права линия
+Voile ¦ Ιστιοπλοΐα ¦ Ветроходство
+{x} · {y} × {z} points ¦ {x} · {y} × {z} σημεία ¦ {x} · {y} × {z} точки
+{nom} — diapositive {x} ¦ {nom} — διαφάνεια {x} ¦ {nom} — слайд {x}
+# layout
+Texte courant ¦ Κείμενο σώματος ¦ Основен текст
+Titre courant ¦ Τρέχων τίτλος ¦ Колонтитул
+A-Gabarit ¦ Πρότυπο A ¦ A-Шаблон
+Sur-titre ¦ Υπέρτιτλος ¦ Надзаглавие
+Filet haut ¦ Επάνω γραμμή ¦ Горна линия
+Filet bas ¦ Κάτω γραμμή ¦ Долна линия
+Arbre (suite) ¦ Δέντρο (συνέχεια) ¦ Дърво (продължение)
+Repères (suite) ¦ Σημεία αναφοράς (συνέχεια) ¦ Ориентири (продължение)
+La famille en photos ¦ Η οικογένεια σε φωτογραφίες ¦ Семейството в снимки
+Le chef de famille ¦ Ο αρχηγός της οικογένειας ¦ Главата на семейството
+Les enfants (suite) ¦ Τα παιδιά (συνέχεια) ¦ Децата (продължение)
+Notre ancêtre commun ¦ Ο κοινός μας πρόγονος ¦ Нашият общ прародител
+Souvenirs de la journée ¦ Αναμνήσεις της ημέρας ¦ Спомени от деня
+automatique si vide ¦ αυτόματο αν είναι κενό ¦ автоматично, ако е празно
+Rectangle (M) ¦ Ορθογώνιο (M) ¦ Правоъгълник (M)
+Ellipse (L) ¦ Έλλειψη (L) ¦ Елипса (L)
+Polygone (Y) ¦ Πολύγωνο (Y) ¦ Многоъгълник (Y)
+Main (H) ¦ Χέρι (H) ¦ Ръка (H)
+7 mai 1850 ¦ 7 Μαΐου 1850 ¦ 7 май 1850
+A Texte ¦ A Κείμενο ¦ A Текст
+Sommaire : styles ¦ Περιεχόμενα: στυλ ¦ Съдържание: стилове
+mm · fond perdu ¦ mm · περιθώριο αποκοπής ¦ mm · изрез
+réf. {x} ¦ αρ. {x} ¦ реф. {x}
+fond perdu {x} mm ¦ περιθώριο αποκοπής {x} mm ¦ изрез {x} mm
+page {x} · ¦ σελίδα {x} · ¦ страница {x} ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · σελίδα {x} · {y} × {z} mm · περιθώριο αποκοπής {v} mm · {w} ¦ {nom} · страница {x} · {y} × {z} mm · изрез {v} mm · {w}
+# lecture autrefois
+Dictionnaire ¦ Λεξικό ¦ Речник
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 λίβρες 10 σόλδοι, 1.200 φράγκα, 45 NF ¦ 12 ливри 10 су, 1 200 франка, 45 NF
+Meilleur : {a} % ¦ Καλύτερο: {a} % ¦ Най-добро: {a} %
+# lieux a placer
+Toujours me demander sans proposer ¦ Ρώτα με πάντα χωρίς να προτείνεις ¦ Винаги ме питай, без да предлагаш
+Rapprocher St / Saint, accents, tirets, majuscules ¦ Αντιστοίχιση St / Saint, τόνων, παυλών, κεφαλαίων ¦ Съвпадение на St / Saint, ударения, тирета, главни букви
+Plusieurs communes ¦ Πολλές κοινότητες ¦ Няколко общини
+# lightbox layout
+Cote, registre, lien, pages ¦ Ταξιθετικός αριθμός, βιβλίο, σύνδεσμος, σελίδες ¦ Сигнатура, регистър, връзка, страници
+Transcription (OCR, manuscrit, atelier) ¦ Μεταγραφή (OCR, χειρόγραφο, εργαστήριο) ¦ Препис (OCR, ръкопис, работилница)
+Boutons (comparer, tourner, retoucher…) ¦ Κουμπιά (σύγκριση, περιστροφή, επεξεργασία…) ¦ Бутони (сравни, завърти, ретуширай …)
+Colonne de droite ¦ Δεξιά στήλη ¦ Дясна колона
+Ma visionneuse ¦ Η προβολή μου ¦ Моят преглед
+# links
+marquer comme vues ¦ σήμανση ως προβεβλημένα ¦ маркирай като прегледано
+Nom de famille seulement (facultatif) ¦ Μόνο επώνυμο (προαιρετικό) ¦ Само фамилно име (незадължително)
+40 secondes ¦ 40 δευτερόλεπτα ¦ 40 секунди
+# livrets
+Depuis 2003 (parents, enfants) ¦ Από το 2003 (γονείς, παιδιά) ¦ От 2003 (родители, деца)
+Mariage religieux ¦ Θρησκευτικός γάμος ¦ Религиозна сватба
+Livret bleu (1877) ¦ Μπλε οικογενειακό βιβλιάριο (1877) ¦ Синята книжка (1877)
+Livret vert (1975) ¦ Πράσινο οικογενειακό βιβλιάριο (1975) ¦ Зелената книжка (1975)
+Polices ¦ Γραμματοσειρές ¦ Шрифтове
+arrondis ¦ στρογγυλεμένες ¦ закръглени
+Filets, cadres ¦ Γραμμές, πλαίσια ¦ Линии, рамки
+Mon livret ¦ Το βιβλιάριό μου ¦ Моята книжка
+Fiche reliée ¦ Συνδεδεμένη καρτέλα ¦ Свързан картон
+Mention de mariage ¦ Σημείωση γάμου ¦ Бележка за брак
+Devant (officier) ¦ Μπροστά (λειτουργός) ¦ Отпред (длъжностно лице)
+Page 1 ¦ Σελίδα 1 ¦ Страница 1
+Enfant n°{x}{y} ¦ Παιδί αρ. {x}{y} ¦ Дете №{x}{y}
+Titres {x} ¦ Επικεφαλίδες {x} ¦ Заглавия {x}
+# lot
+Espaces ¦ Διαστήματα ¦ Интервали
+Selon ¦ Κατά ¦ По
+Miroir (gauche ↔ droite) ¦ Καθρέφτης (αριστερά ↔ δεξιά) ¦ Огледало (ляво ↔ дясно)
+Retourner (haut ↕ bas) ¦ Αναστροφή (πάνω ↕ κάτω) ¦ Обърни (горе ↕ долу)
+# lot10 regles actes
+Les mariages par mois ¦ Γάμοι ανά μήνα ¦ Сватбите по месеци
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Κατολισθήσεις, καταπτώσεις, κοιλότητες ¦ Свлачища, срутвания, кухини
+Les relais de poste autour ¦ Ταχυδρομικοί σταθμοί της περιοχής ¦ Пощенски станции наоколо
+Avalanches historiques ¦ Ιστορικές χιονοστιβάδες ¦ Исторически лавини
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (σύνδεσμοι προς το Ιστορικό Λεξικό της Ελβετίας) ¦ Wikidata (връзки към Историческия речник на Швейцария)
+# lot10 voir village
+Sites officiels (liens) ¦ Επίσημοι ιστότοποι (σύνδεσμοι) ¦ Официални сайтове (връзки)
+# lot8 ciel metier
+Le jour de son baptême ¦ Την ημέρα της βάπτισής του ¦ В деня на тяхното кръщене
+Le jour de sa naissance ¦ Την ημέρα της γέννησής του ¦ В деня на тяхното раждане
+Le jour de son mariage ¦ Την ημέρα του γάμου του ¦ В деня на тяхната сватба
+Le jour de sa mort ¦ Την ημέρα του θανάτου του ¦ В деня на тяхната смърт
+Le jour de son enterrement ¦ Την ημέρα της κηδείας του ¦ В деня на тяхното погребение
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Wikipedia, CC BY-SA 4.0) ¦ {nom} (Wikipedia, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Δεν είναι γνωστός άρχοντας για αυτή την κοινότητα (στο Wikidata). ¦ Няма известен господар за тази община (в Wikidata).
+Aucune foire connue à moins de 15 km. ¦ Δεν είναι γνωστή έκθεση σε απόσταση 15 km. ¦ Няма известен панаир в радиус 15 km.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Το Tour de France δεν ξεκίνησε ούτε τελείωσε ποτέ εδώ. ¦ Тур дьо Франс никога не е стартирал или финиширал тук.
+Pas d’Exposition universelle ici. ¦ Δεν υπήρξε εδώ Παγκόσμια Έκθεση. ¦ Тук няма Световно изложение.
+Aucune création connue ici. ¦ Δεν είναι γνωστή εδώ καμία πρεμιέρα. ¦ Няма известна премиера тук.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedia, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Wikipedia, CC BY-SA 4.0 ¦ {x} — Wikipedia, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), «λέγεται ότι είναι το ίδιο με» (P460) {x} ¦ Wikidata (CC0), „твърди се, че е същият като“ (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Διατριβή φαρμακευτικής ¦ Дисертация по фармация
+Thèse de droit ¦ Διατριβή νομικής ¦ Дисертация по право
+Thèse vétérinaire ¦ Διατριβή κτηνιατρικής ¦ Ветеринарна дисертация
+Les grands voyages ¦ Τα μεγάλα ταξίδια ¦ Големите пътувания
+Le prix du sel (avant 1790) ¦ Η τιμή του αλατιού (πριν το 1790) ¦ Цената на солта (преди 1790)
+L’octroi ¦ Το οκτρουά ¦ Градският данък
+Les journaux du département ¦ Οι εφημερίδες του νομού ¦ Вестниците на департамента
+Son nom dans toutes les langues ¦ Το όνομά του σε όλες τις γλώσσες ¦ Името му на всички езици
+La planète de son vivant (humains, CO₂, température) ¦ Ο πλανήτης κατά τη διάρκεια της ζωής του (άνθρωποι, CO₂, θερμοκρασία) ¦ Планетата през неговия живот (хора, CO₂, температура)
+Les étoiles nouvelles qu’il a pu voir ¦ Οι νέοι αστέρες που μπορεί να είδε ¦ Новите звезди, които може да е видял
+Les premières ascensions de son vivant (100 km) ¦ Οι πρώτες αναβάσεις κατά τη διάρκεια της ζωής του (100 km) ¦ Първите изкачвания през неговия живот (100 km)
+Les célébrités de passage dans ses communes ¦ Οι διάσημοι επισκέπτες των κοινοτήτων του ¦ Известни личности, минали през общините му
+Napoléon, les rois et les grands voyages chez lui ¦ Ο Ναπολέων, οι βασιλιάδες και τα μεγάλα ταξίδια κοντά του ¦ Наполеон, кралете и големите пътувания около дома му
+Les compagnons du Tour de France ¦ Οι Compagnons du Tour de France ¦ Компаньоните на Тур дьо Франс
+Ses décorations expliquées ¦ Τα παράσημά του εξηγημένα ¦ Отличията му, обяснени
+Les uniformes de son époque ¦ Οι στολές της εποχής του ¦ Униформите от неговата епоха
+Les coutumes du mariage dans sa région ¦ Τα έθιμα του γάμου στην περιοχή του ¦ Сватбените обичаи в неговия регион
+Le deuil de son temps ¦ Το πένθος της εποχής του ¦ Траурът през неговото време
+Les nourrices ¦ Οι τροφοί ¦ Дойките
+Le prix du sel (gabelle) de son pays ¦ Η τιμή του αλατιού (gabelle) στην περιοχή του ¦ Цената на солта (габела) в неговата страна
+L’éclairage de sa rue ¦ Ο φωτισμός του δρόμου του ¦ Осветлението на улицата му
+La planète cette année-là ¦ Ο πλανήτης εκείνη τη χρονιά ¦ Планетата тогава
+Le pape cette année-là ¦ Ο πάπας εκείνη τη χρονιά ¦ Папата тогава
+Une étoile nouvelle cette année-là ¦ Ένας νέος αστέρας εκείνη τη χρονιά ¦ Нова звезда тогава
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Παλιές φωτογραφίες στο Europeana ¦ Стари снимки в Europeana
+Les fleurs sauvages du pays ¦ Άγρια λουλούδια της περιοχής ¦ Диви цветя от региона
+Ce qu’on entendait au phonographe à ses 20 ans ¦ Τι ακουγόταν στο φωνογράφο στην ηλικία των 20 ετών ¦ Какво са слушали на фонограф на 20 години
+Les chansons de son enfance ¦ Τραγούδια της παιδικής ηλικίας ¦ Песните от детството
+Ses livres d’école ¦ Σχολικά βιβλία ¦ Училищните учебници
+Les jouets de son enfance ¦ Παιχνίδια της παιδικής ηλικίας ¦ Играчките от детството
+Les marques nées de son vivant ¦ Μάρκες που γεννήθηκαν κατά τη διάρκεια της ζωής ¦ Марки, родени приживе
+Les voitures de ses 30 ans ¦ Αυτοκίνητα της ηλικίας των 30 ετών ¦ Автомобили от времето на 30-годишната възраст
+Le livre de cuisine de son époque ¦ Το μαγειρικό βιβλίο της εποχής ¦ Готварската книга от епохата
+Lettres et souvenirs de 14-18 de sa commune ¦ Γράμματα και αναμνήσεις του 1914–18 από τον δήμο ¦ Писма и спомени от 1914–18 г. от общината
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Μετάφραση ενός γράμματος. Αποστέλλεται: το κείμενο προς μετάφραση. ¦ Преведи писмо. Изпраща се: текстът за превод.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Διάβασε ξανά τη βιβλιοθήκη σου Zotero. Τίποτα δεν αποστέλλεται. ¦ Прочети библиотеката ми в Zotero. Нищо не се изпраща.
+Un mot de passe d’application de ton agenda. ¦ Ένας κωδικός εφαρμογής για το ημερολόγιό σου. ¦ Парола за приложение за календара ти.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Στείλε τις προσκλήσεις της οικογενειακής συνάντησης από το email σου. ¦ Изпрати поканите за семейната среща през пощенската ти кутия.
+Transcription sur mon serveur ¦ Μεταγραφή στον δικό μου διακομιστή ¦ Транскрипция на моя сървър
+Clé de secours de la copie en ligne ¦ Κλειδί ανάκτησης του online αντιγράφου ¦ Резервен ключ на онлайн копието
+# meteo
+Gris, de la pluie dans la région ¦ Γκρίζο, με βροχή στην περιοχή ¦ Сиво, с дъжд в региона
+Matin ¦ Πρωί ¦ Сутрин
+vent ¦ άνεμος ¦ вятър
+Entre −450 et 8 900 m. ¦ Μεταξύ −450 και 8 900 μ. ¦ Между −450 и 8 900 m.
+Altitude impossible. ¦ Αδύνατο υψόμετρο. ¦ Невъзможна надморска височина.
+Inhumé ¦ Θαμμένος ¦ Погребан
+carreaux ¦ τετράγωνα ¦ квадрати
+vent {x} km/h ¦ άνεμος {x} km/h ¦ вятър {x} km/h
+{x} l’après-midi ¦ {x} το απόγευμα ¦ {x} следобед
+À l’heure de l’acte (≈ {x}) : {y}. ¦ Τη στιγμή της πράξης (≈ {x}): {y}. ¦ По време на акта (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — ο τόπος σου {x}{y} ¦ — твоето място {x}{y}
+Carreau {x} ¦ Τετράγωνο {x} ¦ Квадрат {x}
+{x} (carte du relief) ¦ {x} (χάρτης αναγλύφου) ¦ {x} (релефна карта)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (ολόκληρη η Ευρώπη) · ¦ 20CR {x}–{y} (цяла Европа) ·
+heures depuis {x} ¦ ωριαία δεδομένα από {x} ¦ часови данни от {x}
+altitudes : {x} de 1°{y} ¦ υψόμετρα: {x} ανά 1°{y} ¦ надморски височини: {x} от 1°{y}
+# metiers anciens
+Images libres ¦ Ελεύθερες εικόνες ¦ Свободни изображения
+Du même domaine ¦ Του ίδιου τομέα ¦ От същата област
+Prendre ces images ¦ Λήψη αυτών των εικόνων ¦ Вземи тези изображения
+Pas dans le dictionnaire ¦ Δεν υπάρχει στο λεξικό ¦ Няма го в речника
+Exercé par un ancêtre ¦ Ασκούνταν από έναν πρόγονο ¦ Упражнявано от предък
+Ma famille d’abord ¦ Πρώτα η οικογένειά μου ¦ Първо моето семейство
+Le plus d’ancêtres ¦ Περισσότεροι πρόγονοι ¦ Най-много предци
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ Το «{nom}» δεν υπάρχει ακόμη στο λεξικό των παλαιών επαγγελμάτων. Μπορείς να γράψεις μόνος σου τι έκανε, με το «✎ Συμπλήρωση της καρτέλας». ¦ „{nom}“ още го няма в речника на старите занаяти. Можеш сам да запишеш какво е правил, с помощта на „✎ Допълни картона“.
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Είναι επίσης ένα σημερινό τεχνικό επάγγελμα (επίσημη λίστα του 2015, τομέας «{x}»). ¦ Това е и днешен художествен занаят (официален списък от 2015 г., област „{x}“).
+Fiche « {x} » ¦ Καρτέλα «{x}» ¦ Картон „{x}“
+**Ses outils** : {x}. ¦ **Εργαλεία**: {x}. ¦ **Инструменти**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Διαφορετικό επάγγελμα από τον γονέα ¦ Друг занаят от родителя
+Fils qui reprennent le métier de leur père ¦ Γιοι που ακολούθησαν το επάγγελμα του πατέρα τους ¦ Синове, продължили бащиния занаят
+Filles qui reprennent le métier de leur mère ¦ Κόρες που ακολούθησαν το επάγγελμα της μητέρας τους ¦ Дъщери, продължили занаята на майката
+{x} sur {y} ({z} %) ¦ {x} από {y} ({z} %) ¦ {x} от {y} ({z} %)
+# modeles blocs
+Lien avec la personne ¦ Σχέση με το άτομο ¦ Връзка с лицето
+Lieu de l’enregistrement ¦ Τόπος καταχώρισης ¦ Място на записа
+Militaire (registre matricule) ¦ Στρατιώτης (στρατολογικό μητρώο) ¦ Военнослужещ (военен регистър)
+Parcours sur la carte ¦ Διαδρομή στον χάρτη ¦ Маршрут на картата
+Blessures, maladies ¦ Τραυματισμοί, ασθένειες ¦ Рани, болести
+Compagnon d’armes ¦ Συμπολεμιστής ¦ Другар по оръжие
+Premier lieu de vie à l’arrivée ¦ Πρώτος τόπος διαμονής κατά την άφιξη ¦ Първо място на живот при пристигане
+Nationalité notée ¦ Καταγεγραμμένη υπηκοότητα ¦ Отбелязано гражданство
+Ménage (qui vit avec lui ou elle) ¦ Νοικοκυριό (όσοι ζουν μαζί του) ¦ Домакинство (кой живее заедно)
+Part reçue ¦ Μερίδιο που λήφθηκε ¦ Получен дял
+Valeur de la part ¦ Αξία του μεριδίου ¦ Стойност на дела
+Biens transmis ¦ Μεταβιβασθείσα περιουσία ¦ Прехвърлено имущество
+Témoin (2) ¦ Μάρτυρας (2) ¦ Свидетел (2)
+Dispense ¦ Απαλλαγή ¦ Освобождаване
+Récit de la noce ¦ Αφήγηση του γάμου ¦ Разказ за сватбата
+Baptême le ¦ Βάπτιση στις ¦ Кръстен на
+Église, paroisse ¦ Εκκλησία, ενορία ¦ Църква, енория
+Sage-femme, déclarant ¦ Μαία, δηλών ¦ Акушерка, декларатор
+Prénoms donnés ¦ Δοθέντα ονόματα ¦ Дадени имена
+Pêche, campagne ¦ Αλιεία, ταξίδι ¦ Риболов, рейс
+Rôle d’équipage, photos ¦ Ναυτολόγιο, φωτογραφίες ¦ Екипажна книга, снимки
+Usine, atelier ¦ Εργοστάσιο, εργαστήριο ¦ Фабрика, цех
+Livret ouvrier, matricule ¦ Βιβλιάριο εργάτη, αριθμός μητρώου ¦ Работническа книжка, номер
+Syndicat, mutuelle ¦ Συνδικάτο, αλληλοβοηθητική ένωση ¦ Синдикат, взаимоспомагателна каса
+Accidents, grèves, souvenirs ¦ Ατυχήματα, απεργίες, αναμνήσεις ¦ Инциденти, стачки, спомени
+Photos, fiches de paie ¦ Φωτογραφίες, μισθοδοτικά εκκαθαριστικά ¦ Снимки, фишове за заплата
+Terres (telles qu’écrites) ¦ Γη (όπως είναι γραμμένη) ¦ Земи (както са записани)
+Ferme, lieu-dit ¦ Φάρμα, τοποθεσία ¦ Ферма, местност
+Cultures, bêtes ¦ Καλλιέργειες, ζώα ¦ Култури, добитък
+Parcelles du cadastre ¦ Κτηματολογικά τεμάχια ¦ Парцели от кадастъра
+Récoltes, années difficiles ¦ Σοδειές, δύσκολα χρόνια ¦ Реколти, трудни години
+Photos, baux ¦ Φωτογραφίες, μισθώσεις ¦ Снимки, договори за аренда
+Charge ¦ Αξίωμα ¦ Длъжност
+Nommé le ¦ Διορίστηκε στις ¦ Назначен на
+Lieu, ressort, paroisse ¦ Τόπος, δικαιοδοσία, ενορία ¦ Място, юрисдикция, енория
+Vue de la carte, cachet de la poste ¦ Όψη της κάρτας, σφραγίδα ταχυδρομείου ¦ Изглед на картичката, пощенски печат
+Candidat A ¦ Υποψήφιος Α ¦ Кандидат A
+Candidat B ¦ Υποψήφιος Β ¦ Кандидат B
+Lieu supposé ¦ Εικαζόμενος τόπος ¦ Предполагаемо място
+Registres vus ¦ Μητρώα που ελέγχθηκαν ¦ Прегледани регистри
+Depuis quand ¦ Από πότε ¦ От кога
+Pays, région d’origine ¦ Χώρα, περιοχή καταγωγής ¦ Държава, регион на произход
+Arrivé vers ¦ Έφτασε περίπου το ¦ Пристигнал около
+Raison du départ ¦ Λόγος αναχώρησης ¦ Причина за напускане
+Le régiment ¦ Το σύνταγμα ¦ Полкът
+Soldats de la famille ¦ Στρατιώτες της οικογένειας ¦ Войници от семейството
+Diocèse, département ¦ Επισκοπή, νομός ¦ Епархия, департамент
+Registres depuis ¦ Μητρώα από ¦ Регистри от
+Le domaine ¦ Το κτήμα ¦ Имението
+Victimes ¦ Θύματα ¦ Жертви
+Conditions d’accès ¦ Όροι πρόσβασης ¦ Условия за достъп
+Enseigne, raison sociale ¦ Επιγραφή, επωνυμία ¦ Табела, фирма
+Adresse de la boutique ou de l’atelier ¦ Διεύθυνση του καταστήματος ή του εργαστηρίου ¦ Адрес на магазина или работилницата
+Patente (classe, montant) ¦ Άδεια επαγγέλματος (κατηγορία, ποσό) ¦ Патентен данък (клас, сума)
+Registre du commerce (numéro, greffe) ¦ Εμπορικό μητρώο (αριθμός, γραμματεία) ¦ Търговски регистър (номер, регистратура)
+Apprenti ¦ Μαθητευόμενος ¦ Чирак
+Clients, produits, souvenirs ¦ Πελάτες, προϊόντα, αναμνήσεις ¦ Клиенти, продукти, спомени
+Photos, factures, en-têtes ¦ Φωτογραφίες, τιμολόγια, επικεφαλίδες ¦ Снимки, фактури, бланки
+Postes ¦ Ταχυδρομεία ¦ Пощи
+Instruction publique ¦ Δημόσια εκπαίδευση ¦ Държавно образование
+Gendarmerie ¦ Χωροφυλακή ¦ Жандармерия
+Douanes ¦ Τελωνεία ¦ Митници
+Eaux et forêts ¦ Ύδατα και δάση ¦ Води и гори
+Chemins de fer ¦ Σιδηρόδρομοι ¦ Железници
+Préfecture, mairie ¦ Νομαρχία, δημαρχείο ¦ Префектура, кметство
+Poste, résidence ¦ Θέση, τόπος κατοικίας ¦ Поща, местожителство
+Dossier de carrière (cote) ¦ Φάκελος σταδιοδρομίας (κωδικός) ¦ Служебно досие (сигнатура)
+Ses postes sur la carte ¦ Οι θέσεις στον χάρτη ¦ Негови служби на картата
+Arrêtés, photos ¦ Διατάγματα, φωτογραφίες ¦ Заповеди, снимки
+Société ¦ Εταιρεία ¦ Дружество
+Nom de la société ¦ Επωνυμία εταιρείας ¦ Име на дружеството
+Fêtes, concours, souvenirs ¦ Γιορτές, διαγωνισμοί, αναμνήσεις ¦ Празници, конкурси, спомени
+Photos, cartes de membre, programmes ¦ Φωτογραφίες, κάρτες μέλους, προγράμματα ¦ Снимки, членски карти, програми
+Relevé le ¦ Καταγράφηκε στις ¦ Отбелязано на
+Peine, décision ¦ Ποινή, απόφαση ¦ Наказание, решение
+Jugement, articles ¦ Κρίση, άρθρα ¦ Присъда, статии
+Surface (telle qu’écrite) ¦ Έκταση (όπως είναι γραμμένη) ¦ Площ (както е записана)
+Acheteur ou vendeur ¦ Αγοραστής ή πωλητής ¦ Купувач или продавач
+Camp, centre, lieu d’accueil ¦ Στρατόπεδο, κέντρο, χώρος υποδοχής ¦ Лагер, център, място за приемане
+Parti ou pris le ¦ Αναχώρησε ή παραλήφθηκε στις ¦ Тръгнал или взет на
+Revenu le ¦ Επέστρεψε στις ¦ Върнат на
+Matricule, numéro ¦ Αριθμός μητρώου, αριθμός ¦ Матричен номер
+Les lieux étape par étape ¦ Οι τόποι, βήμα βήμα ¦ Местата стъпка по стъпка
+Lettres, récit, conditions ¦ Επιστολές, αφήγηση, όροι ¦ Писма, разказ, условия
+Fiches, lettres, photos ¦ Καρτέλες, επιστολές, φωτογραφίες ¦ Картони, писма, снимки
+Valeur telle qu’écrite ¦ Αξία όπως είναι γραμμένη ¦ Стойност, както е записана
+Apports de l’époux ¦ Προίκα του συζύγου ¦ Вноската на младоженеца
+Apports de l’épouse ¦ Προίκα της συζύγου ¦ Вноската на булката
+Apprentissage du ¦ Μαθητεία από ¦ Чиракуване от
+Apprentissage jusqu’au ¦ Μαθητεία έως ¦ Чиракуване до
+Outils et gestes ¦ Εργαλεία και τεχνικές ¦ Инструменти и техники
+Corporation, compagnonnage, livret ¦ Συντεχνία, αδελφότητα μαθητευομένων, βιβλιάριο ¦ Гилдия, братство на калфите, книжка
+Explication (lien) ¦ Εξήγηση (σύνδεσμος) ¦ Обяснение (връзка)
+Acte, certificat ¦ Πράξη, πιστοποιητικό ¦ Акт, удостоверение
+Voisin ou voisine ¦ Γείτονας ή γειτόνισσα ¦ Съсед или съседка
+Maison, numéro ¦ Σπίτι, αριθμός ¦ Къща, номер
+Ce qu’on sait de lui ou d’elle ¦ Τι είναι γνωστό για αυτό το άτομο ¦ Какво се знае за това лице
+Comment il l’a reçu ¦ Πώς το απέκτησε ¦ Как е получено
+Puis transmis à ¦ Στη συνέχεια μεταβιβάστηκε σε ¦ После предадено на
+Qui est qui (n° 1, n° 2…) ¦ Ποιος είναι ποιος (αρ. 1, αρ. 2…) ¦ Кой е кой (№ 1, № 2…)
+# monde
+Tout son département ¦ Ολόκληρος ο νομός τους ¦ Целият департамент
+On cherche ce qui se passait autour ¦ Ψάχνουμε τι συνέβαινε γύρω ¦ Търсим какво е ставало наоколо
+Supprimer cet événement ¦ Διαγραφή αυτού του γεγονότος ¦ Изтрий това събитие
+7 mai 1925, vers 1784 ¦ 7 Μαΐου 1925, περίπου 1784 ¦ 7 май 1925, около 1784
+Monographie communale, journal ¦ Τοπική μονογραφία, εφημερίδα ¦ Общинска монография, вестник
+Ma commune ¦ Ο δήμος μου ¦ Моята община
+Les plus anciens d’abord ¦ Οι παλαιότεροι πρώτα ¦ Първо най-старите
+Les plus récents d’abord ¦ Οι νεότεροι πρώτα ¦ Първо най-новите
+# montage plus
+Comme il est (pas de changement) ¦ Όπως είναι (χωρίς αλλαγή) ¦ Както е (без промяна)
+Synchronisation {a}/{b}… ¦ Συγχρονισμός {a}/{b}… ¦ Синхронизиране на {a}/{b}…
+# more
+Famines ¦ Λιμοί ¦ Гладни години
+Hivers terribles ¦ Τρομεροί χειμώνες ¦ Страшни зими
+Arrestation ¦ Σύλληψη ¦ Арест
+# more
+12 mars 1943 ¦ 12 Μαρτίου 1943 ¦ 12 март 1943
+20 mars 1943 ¦ 20 Μαρτίου 1943 ¦ 20 март 1943
+Devenir ¦ Η τύχη τους ¦ Какво стана с тях
+agent P2, chef de groupe, agent de liaison ¦ πράκτορας P2, αρχηγός ομάδας, πράκτορας σύνδεσης ¦ агент P2, ръководител на група, свързочен агент
+juin 1941 ¦ Ιούνιος 1941 ¦ юни 1941
+septembre 1944 ¦ Σεπτέμβριος 1944 ¦ септември 1944
+Quel graphique ? ¦ Ποιο γράφημα; ¦ Коя графика?
+Commune, adresse ¦ Δήμος, διεύθυνση ¦ Община, адрес
+Motif, citation ¦ Αιτιολογία, παράθεμα ¦ Основание, цитат
+Contrat de mariage (notaire) ¦ Προικοσύμφωνο (συμβολαιογράφος) ¦ Брачен договор (нотариус)
+Acte, photos ¦ Πράξη, φωτογραφίες ¦ Акт, снимки
+Correspondant ¦ Αλληλογράφος ¦ Кореспондент
+Page, vue ¦ Σελίδα, όψη ¦ Страница, изглед
+Technique, dimensions ¦ Τεχνική, διαστάσεις ¦ Техника, размери
+Escales ¦ Λιμάνια προσέγγισης ¦ Спирки
+Nourrice, hospice, Assistance publique. ¦ Τροφός, ορφανοτροφείο, Δημόσια Βοήθεια. ¦ Дойка, приют, обществена помощ.
+Assistance publique ¦ Δημόσια Βοήθεια ¦ Обществена помощ
+Dossier, photos ¦ Φάκελος, φωτογραφίες ¦ Папка, снимки
+Armoiries, devise, titre. ¦ Οικόσημο, σύνθημα, τίτλος. ¦ Герб, девиз, заглавие.
+Photos, lettres ¦ Φωτογραφίες, επιστολές ¦ Снимки, писма
+Sorti ¦ Αναχώρηση ¦ Напуснал
+Compagnon ¦ Σύντροφος ¦ Другар
+Cache ¦ Κρησφύγετο ¦ Скривалище
+Cheveux, yeux ¦ Μαλλιά, μάτια ¦ Коса, очи
+Recettes, expressions, chansons, surnoms. ¦ Συνταγές, εκφράσεις, τραγούδια, παρατσούκλια. ¦ Рецепти, изрази, песни, прякори.
+Adresse, quartier ¦ Διεύθυνση, συνοικία ¦ Адрес, квартал
+Sons seulement ¦ Μόνο ήχοι ¦ Само звуци
+Mon mot de passe ¦ Ο κωδικός μου ¦ Моята парола
+Copie du ¦ Αντίγραφο της ¦ Копие от
+Chiffrement… (quelques secondes) ¦ Κρυπτογράφηση… (μερικά δευτερόλεπτα) ¦ Шифроване… (няколко секунди)
+recensement particulier ¦ ειδική απογραφή ¦ специално преброяване
+Recensement particulier ¦ Ειδική απογραφή ¦ Специално преброяване
+Commune A → Z ¦ Δήμος Α → Ω ¦ Община A → Я
+Autres fonds ¦ Άλλοι χάρτες υποβάθρου ¦ Други фонове
+Foyers ¦ Νοικοκυριά ¦ Домакинства
+Quel Python utiliser ? ¦ Ποιο Python να χρησιμοποιήσω; ¦ Кой Python да използвам?
+Nom contient ¦ Το όνομα περιέχει ¦ Името съдържа
+Divorces 1850–1920 ¦ Διαζύγια 1850–1920 ¦ Разводи 1850–1920
+une recherche de la barre de « Tout chercher » ¦ μια αναζήτηση από τη γραμμή «Αναζήτηση παντού» ¦ търсене, както е написано в лентата „Търси всичко“
+Colonnes à glisser ¦ Στήλες για σύρσιμο ¦ Колони за влачене
+Retirer de la liste (la fiche n’est pas touchée) ¦ Αφαίρεση από τη λίστα (η καρτέλα δεν επηρεάζεται) ¦ Премахни от списъка (картонът не се засяга)
+ajoutée à la main ¦ προστέθηκε με το χέρι ¦ добавено на ръка
+Graphique de ¦ Γράφημα του ¦ Графика на
+{nom} (mon bloc) ¦ {nom} (το μπλοκ μου) ¦ {nom} (моят блок)
+La personne du champ « {x} » ¦ Το άτομο του πεδίου «{x}» ¦ Човекът в полето „{x}“
+Les {x} mesures ¦ Όλες οι {x} μετρήσεις ¦ Всички {x} измервания
+({x} lieux) ¦ ({x} τόποι) ¦ ({x} места)
+— installé{x} ¦ — εγκατεστημένο{x} ¦ — инсталиран{x}
+(version {x}) ¦ (έκδοση {x}) ¦ (версия {x})
+liste « {x} » ¦ λίστα «{x}» ¦ списък „{x}“
+{x}. Les colonnes ¦ {x}. Οι στήλες ¦ {x}. Колоните
+# museum
+Texte au mur ¦ Κείμενο στον τοίχο ¦ Текст на стената
+Mur de gauche ¦ Αριστερός τοίχος ¦ Лява стена
+Mur de droite ¦ Δεξιός τοίχος ¦ Дясна стена
+Nouvelle salle ¦ Νέα αίθουσα ¦ Нова зала
+Petite (10 × 8 m) ¦ Μικρή (10 × 8 m) ¦ Малка (10 × 8 м)
+Moyenne (14 × 10 m) ¦ Μεσαία (14 × 10 m) ¦ Средна (14 × 10 м)
+Grande (18 × 12 m) ¦ Μεγάλη (18 × 12 m) ¦ Голяма (18 × 12 м)
+Vu de dessus. ¦ Κάτοψη. ¦ Изглед отгоре.
+Aucune salle pour l’instant ¦ Καμία αίθουσα προς το παρόν ¦ Още няма зали
+Supprimer le musée ¦ Διαγραφή μουσείου ¦ Изтрий музея
+Retirer le son ¦ Αφαίρεση ήχου ¦ Премахни звука
+Son ajouté. ¦ Ο ήχος προστέθηκε. ¦ Звукът е добавен.
+Choisir un objet de famille ¦ Επιλογή οικογενειακού αντικειμένου ¦ Избери семеен предмет
+Ajouter du décor ¦ Προσθήκη διακόσμησης ¦ Добави декор
+Ajouter une image ¦ Προσθήκη εικόνας ¦ Добави изображение
+Cartel ¦ Ετικέτα έργου ¦ Етикет
+# musique b
+Artiste de l’album ¦ Καλλιτέχνης του άλμπουμ ¦ Изпълнител на албума
+Numéro de piste ¦ Αριθμός κομματιού ¦ Номер на песен
+# oeuvres fiches
+Taille directe ¦ Άμεση λάξευση ¦ Директно изсичане
+Sculptures ¦ Γλυπτά ¦ Скулптури
+Marbre vert de mer, H. 8 cm ¦ Μάρμαρο θαλασσί πράσινο, Υ. 8 cm ¦ Морскозелен мрамор, В. 8 см
+Cachet ¦ Σφραγίδα ¦ Печат
+Esquisse ¦ Σκαρίφημα ¦ Скица
+Fondeur ¦ Χυτευτής ¦ Леяр
+Fontes ¦ Χυτεύσεις ¦ Отливки
+Fondue ¦ Χυτό ¦ Излят
+Fonte, tirage ¦ Χύτευση, έκδοση ¦ Отливка, тираж
+Fonte ¦ Χύτευση ¦ Отливка
+Fonte posthume ¦ Μεταθανάτια χύτευση ¦ Посмъртна отливка
+Affiches ¦ Αφίσες ¦ Афиши
+Annonce ¦ Αγγελία ¦ Обява
+Imprimeur ¦ Τυπογράφος ¦ Печатар
+Autres formats ¦ Άλλα μεγέθη ¦ Други формати
+Exemplaires connus ¦ Γνωστά αντίτυπα ¦ Известни екземпляри
+Affiche de campagne · ¦ Αφίσα εκστρατείας · ¦ Агитационен плакат ·
+Musique savante ¦ Κλασική μουσική ¦ Класическа музика
+Manuscrit ¦ Χειρόγραφο ¦ Ръкопис
+Partition, manuscrit ¦ Παρτιτούρα, χειρόγραφο ¦ Партитура, ръкопис
+Orchestre, ensemble ¦ Ορχήστρα, σύνολο ¦ Оркестър, ансамбъл
+Titre, tempo ¦ Τίτλος, τέμπο ¦ Заглавие, темпо
+Captation ¦ Καταγραφή παράστασης ¦ Запис от представление
+Reprise ¦ Επανάληψη ¦ Възобновяване
+Setlist ¦ Λίστα κομματιών ¦ Програма от песни
+Inscrite ¦ Διατηρητέα ¦ Вписана
+Techniques ¦ Τεχνικές ¦ Техники
+Dessin, gabarit, devis ¦ Σχέδιο, καλούπι, προϋπολογισμός ¦ Рисунка, шаблон, сметка
+Affiche de campagne · {x} ¦ Αφίσα εκστρατείας · {x} ¦ Агитационен плакат · {x}
+Mise en scène {x} · {y} ¦ Σκηνοθεσία {x} · {y} ¦ Постановка {x} · {y}
+# oeuvres metiers
+Devoir ¦ Devoir (περιοδεία τεχνιτών) ¦ Девоар (Devoir)
+Nom de compagnon ¦ Όνομα συντεχνίτη ¦ Работническо име
+Autres titres ¦ Άλλοι τίτλοι ¦ Други заглавия
+Atelier · entreprise ¦ Εργαστήριο · επιχείρηση ¦ Работилница · предприятие
+Clients ¦ Πελάτες ¦ Клиенти
+Registre de commandes ¦ Βιβλίο παραγγελιών ¦ Регистър на поръчките
+# oeuvres types
+Compagnie, troupe ¦ Εταιρεία, θίασος ¦ Трупа, компания
+Carnet, album ¦ Σημειωματάριο, άλμπουμ ¦ Скицник, албум
+Dimensions (cuvette) ¦ Διαστάσεις (πλάκα) ¦ Размери (ямка)
+Cachet, timbre sec ¦ Σφραγίδα, ξηρή σφραγίδα ¦ Печат, сух печат
+Tirages ¦ Εκτυπώσεις ¦ Отпечатъци
+Installations ¦ Εγκαταστάσεις ¦ Инсталации
+N° / tirage ¦ Αρ. / έκδοση ¦ № / тираж
+Collage · assemblage ¦ Κολάζ · συναρμολόγηση ¦ Колаж · асамблаж
+Chantier ¦ Εργοτάξιο ¦ Строителна площадка
+Adresse, mur ¦ Διεύθυνση, τοίχος ¦ Адрес, стена
+Carton de ¦ Καρτόν του ¦ Подготвителен рисунок от
+Donateur ¦ Δωρητής ¦ Дарител
+Salle, galerie ¦ Αίθουσα, γκαλερί ¦ Зала, галерия
+Bande originale (disque) ¦ Μουσική υπόκρουση (δίσκος) ¦ Саундтрак (плоча)
+Ballets ¦ Μπαλέτα ¦ Балети
+Notation ¦ Σημειογραφία ¦ Нотация
+Salles ¦ Χώροι ¦ Зали
+Partenaires ¦ Συνεργάτες ¦ Партньори
+Cirque, compagnie ¦ Τσίρκο, εταιρεία ¦ Цирк, трупа
+Marionnettes ¦ Μαριονέτες ¦ Кукли
+Spectacle de marionnettes ¦ Παράσταση με μαριονέτες ¦ Спектакъл с кукли
+Troupe ¦ Θίασος ¦ Трупа
+Langue, parler ¦ Γλώσσα, διάλεκτος ¦ Език, диалект
+Lectures ¦ Αναγνώσεις ¦ Четения
+Textes lus ¦ Αναγνωσμένα κείμενα ¦ Прочетени текстове
+Lecteurs ¦ Αναγνώστες ¦ Четящи
+Spectacle de rue ¦ Παράσταση δρόμου ¦ Уличен спектакъл
+Spectacles de rue ¦ Παραστάσεις δρόμου ¦ Уличните спектакли
+Nombre de vers ¦ Αριθμός στίχων ¦ Брой стихове
+Articles ¦ Άρθρα ¦ Статии
+Coupure ¦ Απόκομμα ¦ Изрезка
+Jury ¦ Κριτική επιτροπή ¦ Жури
+Paroles de chanson ¦ Στίχοι τραγουδιού ¦ Текст на песен
+Livrets ¦ Λιμπρέτα ¦ Либрети
+Vente, prix ¦ Πώληση, τιμή ¦ Продажба, цена
+Traductions ¦ Μεταφράσεις ¦ Преводи
+Correspondants ¦ Αλληλογράφοι ¦ Кореспонденти
+Discours ¦ Ομιλίες ¦ Речи
+Discours (texte) ¦ Ομιλία (κείμενο) ¦ Реч (текст)
+Documentaires ¦ Ντοκιμαντέρ ¦ Документални филми
+Horaire ¦ Ώρα προβολής ¦ Час
+Premier emploi ¦ Πρώτη απασχόληση ¦ Първа употреба
+Maison, atelier ¦ Οίκος, εργαστήριο ¦ Модна къща, работилница
+Cuisson ¦ Ψήσιμο ¦ Изпичане
+Broderie · dentelle ¦ Κέντημα · δαντέλα ¦ Бродерия · дантела
+Fils, support ¦ Νήματα, υπόστρωμα ¦ Нишки, основа
+Reliure ¦ Βιβλιοδεσία ¦ Подвързия
+Relieur ¦ Βιβλιοδέτης ¦ Подвързвач
+Instruments ¦ Όργανα ¦ Инструменти
+Horloger ¦ Ωρολογοποιός ¦ Часовникар
+Médaille · sceau ¦ Μετάλλιο · σφραγίδα ¦ Медал · печат
+Graveur ¦ Χαράκτης ¦ Гравьор
+Empreinte ¦ Αποτύπωμα ¦ Отпечатък
+Module ¦ Διάμετρος ¦ Диаметър
+Frappe ¦ Κοπή ¦ Чеканене
+# oeuvres types
+Tranche ¦ Άκρη ¦ Ръб
+Transformations ¦ Μετατροπές ¦ Реализации
+Jardin · paysage ¦ Κήπος · τοπίο ¦ Градина · пейзаж
+Jardins ¦ Κήποι ¦ Градини
+Jardin remarquable ¦ Αξιοσημείωτος κήπος ¦ Забележителна градина
+Monuments ¦ Μνημεία ¦ Паметници
+Sculpteur, architecte ¦ Γλύπτης, αρχιτέκτονας ¦ Скулптор, архитект
+Fournisseurs, artisans ¦ Προμηθευτές, τεχνίτες ¦ Доставчици, занаятчии
+Travaux, mobilier ¦ Έργα, έπιπλα ¦ Творби, мебели
+Entreprise ¦ Εταιρεία ¦ Компания
+Extension ¦ Επέκταση ¦ Разширение
+Logiciel · application ¦ Λογισμικό · εφαρμογή ¦ Софтуер · приложение
+Logiciels ¦ Λογισμικά ¦ Софтуери
+Heures de travail ¦ Ώρες εργασίας ¦ Работно време
+Marque, sculpteur ¦ Μάρκα, γλύπτης ¦ Марка, скулптор
+Tricot · couture (patron) ¦ Πλέξιμο · ραπτική (μοντέλο) ¦ Плетиво · шев (модел)
+Fil, tissu ¦ Νήμα, ύφασμα ¦ Прежда, плат
+Fleur, feuillage ¦ Λουλούδι, φύλλωμα ¦ Цвете, листа
+Tenue de ¦ Μεταβιβάστηκε από ¦ Предадено от
+Bouteilles ¦ Μπουκάλια ¦ Бутилки
+Concentration ¦ Συγκέντρωση ¦ Концентрация
+Inscription, protection ¦ Εγγραφή, προστασία ¦ Вписване, защита
+Prix · concours ¦ Βραβείο · διαγωνισμός ¦ Награда · конкурс
+# oeuvres wizard
+Tableau (lignes) ¦ Πίνακας (γραμμές) ¦ Таблица (редове)
+Liens possibles ¦ Πιθανοί σύνδεσμοι ¦ Възможни връзки
+Premier choix ¦ Πρώτη επιλογή ¦ Първи избор
+m, kg, heures ¦ m, kg, ώρες ¦ m, kg, часове
+Sous chaque vignette ¦ Κάτω από κάθε μικρογραφία ¦ Под всяко миниатюрно изображение
+# oeuvres
+Vitrail ¦ Βιτρό ¦ Витраж
+Morceau · chanson ¦ Κομμάτι · τραγούδι ¦ Парче · песен
+Parution (disque) ¦ Κυκλοφορία (δίσκος) ¦ Издание (плоча)
+Autre musique savante ¦ Άλλη κλασική μουσική ¦ Друга класическа музика
+Organisme, entreprise ¦ Οργανισμός, επιχείρηση ¦ Организация, фирма
+Prix, concours ¦ Βραβείο, διαγωνισμός ¦ Награда, конкурс
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Η λίστα των καλλιτεχνών δεν μπόρεσε να φορτωθεί. ¦ Списъкът с артисти не можа да се зареди.
+Par chansons ¦ Ανά τραγούδια ¦ По песни
+Par genre ¦ Ανά είδος ¦ По жанр
+Par technique ¦ Ανά τεχνική ¦ По техника
+Par lieu de conservation ¦ Ανά τόπο φύλαξης ¦ По място на съхранение
+Par sorte de fiche ¦ Ανά είδος καρτέλας ¦ По вид картон
+Sans valeur ¦ Χωρίς τιμή ¦ Без стойност
+Sans technique ¦ Χωρίς τεχνική ¦ Без техника
+Artiste introuvable ¦ Ο καλλιτέχνης δεν βρέθηκε ¦ Артистът не е намерен
+Choisis un artiste dans la colonne de gauche. ¦ Επίλεξε έναν καλλιτέχνη από τη στήλη αριστερά. ¦ Избери артист от лявата колона.
+Mur d’images ¦ Τοίχος εικόνων ¦ Стена с изображения
+Chanson de {x} ¦ Τραγούδι του {x} ¦ Песен от {x}
+# onglets documents
+Déjà transcrits ¦ Ήδη μεταγραμμένα ¦ Вече преписани
+Pas encore transcrits ¦ Δεν έχουν μεταγραφεί ακόμη ¦ Още непреписани
+Transcrit ¦ Μεταγραμμένο ¦ Преписан
+# ou chercher
+Deux parents ¦ Και οι δύο γονείς ¦ И двамата родители
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — προτάθηκε από το «Πού να ψάξω;» ¦ {nom}{x} — {y}{z} — предложено от „Къде да търся?“
+Chercher sur {x} ¦ Αναζήτηση στο {x} ¦ Търси в {x}
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — προτάθηκε από το «🌍 Πού να ψάξεις;» για {nom}. ¦ {x}. — предложено от „🌍 Къде да търсиш?“ за {nom}.
+Voir les {x} autres ¦ Δες τα {x} άλλα ¦ Виж останалите {x}
+# partage
+Sorte de branche ¦ Είδος κλάδου ¦ Вид клон
+Aucune personne vivante dans ce choix ¦ Κανένα ζων άτομο σε αυτή την επιλογή ¦ Няма живо лице в този избор
+un fichier .zip à décompresser, puis ouvrir ¦ ένα αρχείο .zip για αποσυμπίεση και μετά άνοιγμα ¦ файл .zip за разархивиране, после отвори
+Ajouter une branche ¦ Προσθήκη κλάδου ¦ Добави клон
+Je regarde ce qui partirait ¦ Ελέγχω τι θα στάλθηκε ¦ Гледам какво би било изпратено
+Je fabrique la copie (les photos sont réduites) ¦ Δημιουργώ το αντίγραφο (οι φωτογραφίες σμικρύνονται) ¦ Правя копието (снимките се намаляват)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} στο πλάι: ένα ζων ή εμπιστευτικό άτομο είναι συνδεδεμένο σε αυτό ¦ {x} отстрани: жива или поверителна личност е свързана с него
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} στο πλάι (PDF, ήχος, βίντεο ή αρχείο δεν βρέθηκε) ¦ {x} отстрани (PDF, звук, видео или файлът не е намерен)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ {nom} από τα κείμενα (αντικαθίσταται με «[όνομα αφαιρέθηκε]») ¦ {nom} от текстовете (заменени с „[името премахнато]“)
+# periodicals
+Chapitre, passage ¦ Κεφάλαιο, απόσπασμα ¦ Глава, пасаж
+Chapitres, passages ¦ Κεφάλαια, αποσπάσματα ¦ Глави, пасажи
+Minutage ¦ Χρονική σήμανση ¦ Времево кодиране
+Pages, minutage ¦ Σελίδες, χρονική σήμανση ¦ Страници, времево кодиране
+Articles, chapitres, moments ¦ Άρθρα, κεφάλαια, στιγμές ¦ Статии, глави, моменти
+Pages / minutage ¦ Σελίδες / χρονική σήμανση ¦ Страници / времево кодиране
+acheter ¦ αγορά ¦ купи
+Association, cercle ¦ Σύλλογος, κύκλος ¦ Сдружение, кръжок
+Sommaire (texte libre) ¦ Περιεχόμενα (ελεύθερο κείμενο) ¦ Съдържание (свободен текст)
+Affiche, vignette ¦ Αφίσα, μικρογραφία ¦ Плакат, миниатюра
+Annoter ¦ Σχολίασε ¦ Анотирай
+T Texte ¦ T Κείμενο ¦ T Текст
+Moment (minutage) ¦ Στιγμή (χρονική σήμανση) ¦ Момент (времево кодиране)
+Dossier, Histoire locale, Entraide ¦ Αφιέρωμα, τοπική ιστορία, βοήθεια αναγνωστών ¦ Досие, местна история, взаимопомощ
+Revues, livres, documentaires ¦ Περιοδικά, βιβλία, ντοκιμαντέρ ¦ Списания, книги, документални филми
+{x} (facultatif) ¦ {x} (προαιρετικό) ¦ {x} (незадължително)
+Moment {x} ¦ Στιγμή {x} ¦ Момент {x}
+# pets
+Élevage ¦ Εκτροφή ¦ Развъждане
+† Disparu ¦ † Νεκρός ¦ † Починал
+Disparus ¦ Νεκροί ¦ Починали
+Base de famille. ¦ Βάση οικογένειας. ¦ Семейна база данни.
+Repose ¦ Τόπος ανάπαυσης ¦ Почива
+Ancêtres communs au père et à la mère ¦ Πρόγονοι κοινοί στον πατέρα και τη μητέρα ¦ Предци по бащина и майчина линия
+Titres, expositions, concours ¦ Τίτλοι, εκθέσεις, διαγωνισμοί ¦ Титли, изложби, конкурси
+Exposition / concours ¦ Έκθεση / διαγωνισμός ¦ Изложба / конкурс
+Vaccin / traitement ¦ Εμβόλιο / θεραπεία ¦ Ваксина / лечение
+Laboratoire / lecteur ¦ Εργαστήριο / αναγνώστης ¦ Лаборатория / четец
+pas dans la base ¦ δεν υπάρχει στη βάση ¦ няма в базата
+Nom officiel ¦ Επίσημο όνομα ¦ Официално име
+Exposition, concours ¦ Έκθεση, διαγωνισμός ¦ Изложба, конкурс
+Laboratoire, lecteur ¦ Εργαστήριο, αναγνώστης ¦ Лаборатория, четец
+Berger allemand ¦ Γερμανικός ποιμενικός ¦ Немска овчарка
+Habitudes, jeux, tours appris ¦ Συνήθειες, παιχνίδια, κόλπα που έμαθε ¦ Навици, игри, научени трикове
+Titres et concours ¦ Τίτλοι και διαγωνισμοί ¦ Титли и конкурси
+# photo ask
+Visage {x} ¦ Πρόσωπο {x} ¦ Лице {x}
+# photo compare
+Clique ¦ Κλικ ¦ Щракни
+# photomaps
+1 mois 12 j 3 h ¦ 1 μήνας 12 ημ 3 ώ ¦ 1 месец 12 д 3 ч
+Vignettes rondes ¦ Στρογγυλές μικρογραφίες ¦ Кръгли миниатюри
+rondes ¦ στρογγυλές ¦ кръгли
+Nombre de pastilles ¦ Αριθμός κουκκίδων ¦ Брой точки
+Vides ¦ Κενές ¦ Празни
+Avancer de {x} ¦ Προχώρα {x} ¦ Напред с {x}
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} χωρίς ημερομηνία: γράψε μια ημερομηνία (✎) για να τις δεις στον χρόνο. ¦ {x} без дата: напиши дата (✎), за да ги видиш във времето.
+# place photos
+Gravure, dessin ¦ Χαρακτική, σχέδιο ¦ Гравюра, рисунка
+Petites annonces ¦ Μικρές αγγελίες ¦ Малки обяви
+Point {x}, {y} ¦ Σημείο {x}, {y} ¦ Точка {x}, {y}
+# postcards
+Recto · verso ¦ Μπροστά · πίσω ¦ Лице · гръб
+Texte transcrit ¦ Μεταγραμμένο κείμενο ¦ Преписан текст
+Envoyée {x} ¦ Στάλθηκε {x} ¦ Изпратена {x}
+# press ads
+Frais fixes ¦ Σταθερά έξοδα ¦ Фиксирани такси
+Premiers mots / lignes gratuits ¦ Πρώτες λέξεις / γραμμές δωρεάν ¦ Първите думи / редове безплатно
+Option titre ¦ Επιλογή τίτλου ¦ Опция заглавие
+Option gras ¦ Επιλογή έντονων ¦ Опция удебелен
+Remise ¦ Έκπτωση ¦ Отстъпка
+Nom (journal, rubrique) ¦ Όνομα (εφημερίδα, στήλη) ¦ Име (вестник, рубрика)
+Recherche de renseignements ¦ Αίτημα πληροφοριών ¦ Търсене на информация
+Soldat, militaire ¦ Στρατιώτης, στρατιωτικός ¦ Войник, военнослужещ
+Paiement ¦ Πληρωμή ¦ Плащане
+{x} parutions × {y} ¦ {x} δημοσιεύσεις × {y} ¦ {x} публикации × {y}
+adhérent {x} ¦ μέλος {x} ¦ член {x}
+# preuve
+Recherches faites ¦ Έγιναν αναζητήσεις ¦ Направени търсения
+originale ¦ πρωτότυπο ¦ оригинал
+Nouvel indice contre ¦ Νέα ένδειξη εναντίον ¦ Нова улика срещу
+Comment raisonner ¦ Πώς να συλλογίζεσαι ¦ Как да разсъждаваме
+Autre question (dossier de preuve) ¦ Άλλη ερώτηση (φάκελος τεκμηρίων) ¦ Друг въпрос (досие на доказателствата)
+Sorte de question ¦ Είδος ερώτησης ¦ Вид въпрос
+# profils liste
+Nombre de profils ¦ Αριθμός προφίλ ¦ Брой профили
+Profils (ordre, couleur, visibles) ¦ Προφίλ (σειρά, χρώμα, ορατά) ¦ Профили (ред, цвят, видимост)
+# profils politique
+Ministre ¦ Υπουργός ¦ Министър
+Autre fonction ¦ Άλλη λειτουργία ¦ Друга длъжност
+Maire ¦ Δήμαρχος ¦ Кмет
+Premier ministre ¦ Πρωθυπουργός ¦ Министър-председател
+Municipales ¦ Δημοτικές εκλογές ¦ Общински избори
+Syndicat ¦ Συνδικάτο ¦ Синдикат
+Courant, tendance ¦ Ρεύμα, τάση ¦ Течение, тенденция
+Proposition de loi ¦ Πρόταση νόμου βουλευτών ¦ Законопроект на депутат
+Projet de loi ¦ Νομοσχέδιο κυβέρνησης ¦ Законопроект на правителството
+Mandats ¦ Εντολές ¦ Мандати
+Mandat, fonction ¦ Εντολή, λειτουργία ¦ Мандат, длъжност
+Circonscription, canton ¦ Εκλογική περιφέρεια, καντόνι ¦ Избирателен район, кантон
+Groupe, parti ¦ Ομάδα, κόμμα ¦ Група, партия
+Circonscription, commune ¦ Εκλογική περιφέρεια, δήμος ¦ Избирателен район, община
+Adversaires ¦ Αντίπαλοι ¦ Противници
+Profession de foi ¦ Προεκλογικό πρόγραμμα ¦ Програма на кандидата
+Partis, groupes, commissions ¦ Κόμματα, ομάδες, επιτροπές ¦ Партии, групи, комисии
+Parti, groupe, commission ¦ Κόμμα, ομάδα, επιτροπή ¦ Партия, група, комисия
+Partis ¦ Κόμματα ¦ Партии
+Titre, objet ¦ Τίτλος, αντικείμενο ¦ Заглавие, предмет
+Femme politique ¦ Πολιτικός (γυναίκα) ¦ Политичка
+Homme politique ¦ Πολιτικός (άνδρας) ¦ Политик
+Parcours politique ¦ Πολιτική πορεία ¦ Политическа кариера
+Famille politique ¦ Πολιτική οικογένεια ¦ Политическо семейство
+Autres liens ¦ Άλλοι σύνδεσμοι ¦ Други връзки
+Ouvrages ¦ Βιβλία ¦ Книги
+Profil politique ¦ Πολιτικό προφίλ ¦ Политически профил
+Groupes, commissions ¦ Ομάδες, επιτροπές ¦ Групи, комисии
+# profils sport
+Matchs ¦ Αγώνες ¦ Мачове
+# profils sport
+Buts ¦ Γκολ ¦ Голове
+Jours de course ¦ Ημέρες αγώνων ¦ Състезателни дни
+Sans-faute ¦ Χωρίς λάθος ¦ Без грешки
+Combat ¦ Μάχη ¦ Бой
+KO technique ¦ Τεχνικό νοκ άουτ ¦ Технически нокаут
+Courses ¦ Αγώνες ¦ Състезания
+Meilleurs tours ¦ Καλύτεροι γύροι ¦ Най-бързи обиколки
+Ascensions ¦ Αναβάσεις ¦ Изкачвания
+Sommets ¦ Κορυφές ¦ Върхове
+E-sport ¦ E-sport ¦ Е-спорт
+Tournois ¦ Τουρνουά ¦ Турнири
+Essais ¦ Προσπάθειες ¦ Трайове
+Pelote basque ¦ Μπασκική πελότα ¦ Баска пелота
+Jeu de paume ¦ Jeu de paume ¦ Реален тенис
+Concours complet ¦ Ιππασία δοκιμασιών ¦ Конен триатлон
+Attelage ¦ Αμαξοδρομία ¦ Каретно каране
+Tarot ¦ Ταρό ¦ Тарот
+Moto (vitesse) ¦ Μοτοσυκλέτα (ταχύτητα) ¦ Мотошосейни състезания
+Cascade de glace ¦ Αναρρίχηση πάγου ¦ Катерене по ледени водопади
+Jeux de combat ¦ Παιχνίδια μάχης ¦ Бойни игри
+Tir sportif ¦ Αθλητική σκοποβολή ¦ Спортна стрелба
+Quilles ¦ Κεγλιά ¦ Кегли
+— Sport — ¦ — Αθλητισμός — ¦ — Спорт —
+Maillot ¦ Φανέλα ¦ Фланелка
+Buts, essais, points ¦ Γκολ, προσπάθειες, πόντοι ¦ Голове, трайове, точки
+Capitaine ¦ Αρχηγός ¦ Капитан
+Tour, phase ¦ Γύρος, φάση ¦ Кръг, фаза
+Profil sportif ¦ Αθλητικό προφίλ ¦ Спортен профил
+Sportif ¦ Αθλητής ¦ Спортист
+Discipline, poste ¦ Αγώνισμα, θέση ¦ Дисциплина, позиция
+Surnoms ¦ Παρατσούκλια ¦ Прякори
+Colonnes · ¦ Στήλες · ¦ Колони ·
+Points / Matchs ¦ Πόντοι / Αγώνες ¦ Точки / Мачове
+# profils
+Mes profils ¦ Τα προφίλ μου ¦ Моите профили
+Fonction, poste ¦ Λειτουργία, θέση ¦ Функция, длъжност
+Militaire · ancien combattant ¦ Στρατιωτικός · βετεράνος ¦ Военен · ветеран
+Matricule, classe, bureau de recrutement ¦ Αριθμός μητρώου, κλάση, στρατολογικό γραφείο ¦ Регистров номер, клас, военно бюро за набор
+Blessures, citations ¦ Τραύματα, παραθέματα ¦ Рани, цитати
+Blessure, maladie ¦ Τραύμα, ασθένεια ¦ Рана, болест
+Corps, centre ¦ Σώμα, κέντρο ¦ Корпус, център
+Exploitation ¦ Εκμετάλλευση ¦ Ферма
+Exploitation, ferme ¦ Εκμετάλλευση, αγρόκτημα ¦ Стопанство, ферма
+Produits, marques ¦ Προϊόντα, μάρκες ¦ Продукти, марки
+Syndicat, mouvement, mandat ¦ Συνδικάτο, κίνημα, εντολή ¦ Синдикат, движение, мандат
+Poste, administration ¦ Θέση, διοίκηση ¦ Поща, администрация
+Journal, revue, rubrique ¦ Εφημερίδα, περιοδικό, στήλη ¦ Вестник, списание, рубрика
+Appareil, navire, ligne ¦ Αεροσκάφος, πλοίο, γραμμή ¦ Самолет, кораб, линия
+Voie ¦ Δρομολόγιο ¦ Път
+Quoi · De · À ¦ Τι · Από · Προς ¦ Какво · От · До
+Commun ¦ Κοινό ¦ Общо
+1 · Nom ¦ 1 · Όνομα ¦ 1 · Име
+3 · Page ¦ 3 · Σελίδα ¦ 3 · Страница
+Frise de vie ¦ Χρονολόγιο ζωής ¦ Линия на живота
+profil ¦ προφίλ ¦ профил
+{x} Page ¦ {x} Σελίδα ¦ {x} Страница
+{x} PROFILS · SA PAGE ¦ {x} ΠΡΟΦΙΛ · ΣΕΛΙΔΑ ΤΟΥ ΑΤΟΜΟΥ ¦ {x} ПРОФИЛА · СТРАНИЦАТА
+# questions
+Version imprimable ¦ Εκτυπώσιμη έκδοση ¦ Версия за печат
+(relance {x}) ¦ (υπενθύμιση {x}) ¦ (напомняне {x})
+# records
+Choisie dans un calendrier ¦ Επιλεγμένο από ημερολόγιο ¦ Избрана от календар
+Un coût, une durée, un nombre ¦ Ένα κόστος, μια διάρκεια, ένας αριθμός ¦ Цена, продължителност или число
+Une page d’archives, un site ¦ Μια σελίδα αρχείου, μια ιστοσελίδα ¦ Страница от архив, уебсайт
+Une fiche de la base ¦ Μια καρτέλα από τη βάση ¦ Картон от базата
+Plusieurs personnes ¦ Αρκετά άτομα ¦ Няколко човека
+Autant de fiches que l’on veut ¦ Όσες καρτέλες θέλεις ¦ Колкото картони искаш
+Étapes (sous-liste) ¦ Βήματα (υπολίστα) ¦ Етапи (подсписък)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Για να χωρίζεις τη φόρμα («Για ποιον;», «Στάδια»…) ¦ За разделяне на формуляра („За кого?“, „Етапи“…)
+Ancêtres ou personnes ¦ Πρόγονοι ή άτομα ¦ Предци или хора
+Compte rendu ¦ Αναφορά ¦ Доклад
+Projets de recherche ¦ Ερευνητικά έργα ¦ Изследователски проекти
+Marquer résolu ¦ Σήμανση ως επιλυμένο ¦ Маркирай като решено
+Marquer passé ¦ Σήμανση ως παρελθόν ¦ Маркирай като минало
+Nouveau rendez-vous ¦ Νέο ραντεβού ¦ Нова среща
+(obligatoire) ¦ (υποχρεωτικό) ¦ (задължително)
+fait le ¦ ολοκληρώθηκε στις ¦ извършено на
+C’est dans « {x} ». ¦ Είναι στο «{x}». ¦ Намира се в „{x}“.
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Επίλεξε πολλά κελιά (κλικ και μετά Shift + κλικ) ¦ Избери няколко клетки (щракване, после Shift + щракване)
+Ordre verrouillé ¦ Σειρά κλειδωμένη ¦ Заключен ред
+Ordre libre (glisser) ¦ Ελεύθερη σειρά (σύρσιμο) ¦ Свободен ред (провлачи)
+# recueils
+Photos 2015 ¦ Φωτογραφίες 2015 ¦ Снимки 2015
+Rattachements ¦ Συνδέσεις ¦ Свързвания
+Transcrite ¦ Μεταγραμμένο ¦ Преписан
+Dossier de tri ¦ Φάκελος ταξινόμησης ¦ Папка за сортиране
+f° 12 r°, page 3, lettre B ¦ f° 12 r°, σελίδα 3, γράμμα B ¦ f° 12 r°, страница 3, буква B
+Assembler ¦ Συναρμολόγηση ¦ Събери
+Ligne vide ¦ Κενή γραμμή ¦ Празен ред
+mars 2015 ¦ Μάρτιος 2015 ¦ март 2015
+Appareil, conditions, pages manquantes ¦ Συσκευή, συνθήκες, ελλείπουσες σελίδες ¦ Апарат, условия, липсващи страници
+Quelles pages ? ¦ Ποιες σελίδες; ¦ Кои страници?
+Pages manquantes ¦ Ελλείπουσες σελίδες ¦ Липсващи страници
+Chapitres et sous-chapitres, avec leur avancement ¦ Κεφάλαια και υποκεφάλαια, με την πρόοδό τους ¦ Глави и подглави с напредъка
+pages · ⭐ ¦ σελίδες · ⭐ ¦ страници · ⭐
+Photos {x} ¦ Φωτογραφίες {x} ¦ Снимки {x}
+LIGNE {x}{y} ¦ ΓΡΑΜΜΗ {x}{y} ¦ РЕД {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} σελίδες · ⭐ {z} ¦ {x} / {y} страници · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Βρες τον ιστότοπο των αρχείων ¦ Намери сайта на архивите
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ Συνδέσμοι στο διαδίκτυο ¦ Интернет връзки
+Page internet ¦ Ιστοσελίδα ¦ Уеб страница
+Chapitre 1 ¦ Κεφάλαιο 1 ¦ Глава 1
+Chapitre 2 ¦ Κεφάλαιο 2 ¦ Глава 2
+Chapitre 3 ¦ Κεφάλαιο 3 ¦ Глава 3
+Partie 1 ¦ Μέρος 1 ¦ Част 1
+Chapitre 4 ¦ Κεφάλαιο 4 ¦ Глава 4
+Chapitre 5 ¦ Κεφάλαιο 5 ¦ Глава 5
+Chapitre 6 ¦ Κεφάλαιο 6 ¦ Глава 6
+Entretiens ¦ Συνεντεύξεις ¦ Интервюта
+Documentation ¦ Τεκμηρίωση ¦ Документация
+Salle 1 ¦ Αίθουσα 1 ¦ Зала 1
+Salle 2 ¦ Αίθουσα 2 ¦ Зала 2
+Salle 3 ¦ Αίθουσα 3 ¦ Зала 3
+Textes de salle ¦ Κείμενα αιθουσών ¦ Текстове за залите
+Sorte de projet ¦ Είδος έργου ¦ Вид проект
+format ¦ μορφή ¦ формат
+Aucun projet pour l’instant ¦ Κανένα έργο προς το παρόν ¦ Все още няма проекти
+Texte contenu ¦ Περιεχόμενο κειμένου ¦ Съдържащ текст
+Titre : A → Z ¦ Τίτλος: A → Z ¦ Заглавие: А → Я
+Titre : Z → A ¦ Τίτλος: Z → A ¦ Заглавие: Я → А
+Auteur : A → Z ¦ Συγγραφέας: A → Z ¦ Автор: А → Я
+mots · ¦ λέξεις · ¦ думи ·
+Derniers changements ¦ Τελευταίες αλλαγές ¦ Последни промени
+Sites internet ¦ Ιστοσελίδες ¦ Уебсайтове
+Auteur, graveur ¦ Συγγραφέας, χαράκτης ¦ Автор, гравьор
+Fichiers joints (PDF, scans, photos) ¦ Επισυναπτόμενα αρχεία (PDF, σαρώσεις, φωτογραφίες) ¦ Прикачени файлове (PDF, сканове, снимки)
+Nom, titre, commune ¦ Όνομα, τίτλος, δήμος ¦ Име, заглавие, община
+Personne de ta base ¦ Άτομο της βάσης σου ¦ Човек от твоята база
+Commune, adresse, monument ¦ Δήμος, διεύθυνση, μνημείο ¦ Община, адрес, паметник
+Impression impossible ¦ Δεν είναι δυνατή η εκτύπωση ¦ Печатът е невъзможен
+Auteur(s) ¦ Συγγραφέας(εις) ¦ Автор(и)
+masquer ¦ απόκρυψη ¦ скрий
+Mon plan ¦ Το πλάνο μου ¦ Моят план
+Titre, Sujet, Nom ¦ Τίτλος, Θέμα, Όνομα ¦ Заглавие, тема, име
+{x}{y} mots · {z} ¦ {x}{y} λέξεις · {z} ¦ {x}{y} думи · {z}
+Champs ({x}) ¦ Πεδία ({x}) ¦ Полета ({x})
+Dossier ouvert {x} ¦ Ανοιχτός φάκελος {x} ¦ Отворена папка {x}
+# retouch gomme
+Gomme magique ¦ Μαγική γόμα ¦ Магическа гума
+# retouch simple
+Retoucher celle-ci ¦ Ρετουσάρισε αυτήν ¦ Ретуширай тази
+Retouche rapide ¦ Γρήγορο ρετούς ¦ Бързо ретуширане
+Pivoter de 180° ¦ Περιστροφή 180° ¦ Завърти на 180°
+# sante
+Page, cote, passage ¦ Σελίδα, κωδικός, απόσπασμα ¦ Страница, сигнатура, пасаж
+acte n° 12, lettre de 1921 ¦ πράξη αρ. 12, επιστολή του 1921 ¦ акт № 12, писмо от 1921
+Listes · Personnes et familles ¦ Λίστες · Άτομα και οικογένειες ¦ Списъци · Хора и семейства
+Grande famille de maladies ¦ Μεγάλη οικογένεια ασθενειών ¦ Голямо семейство болести
+# sauvegarde
+Aussi à la fermeture ¦ Επίσης κατά το κλείσιμο ¦ Също при затваряне
+Sauvegarde automatique impossible. ¦ Η αυτόματη δημιουργία αντιγράφου ασφαλείας απέτυχε. ¦ Автоматичното архивиране не успя.
+Partenaire 1 ¦ Σύντροφος 1 ¦ Партньор 1
+Partenaire 2 ¦ Σύντροφος 2 ¦ Партньор 2
+Cet ordinateur ¦ Αυτός ο υπολογιστής ¦ Този компютър
+Deux ordinateurs {x} ¦ Δύο υπολογιστές {x} ¦ Два компютъра {x}
+# scene actor
+Le rôle ¦ Ο ρόλος ¦ Ролята
+Campagne, produit ¦ Καμπάνια, προϊόν ¦ Кампания, продукт
+Anecdote, souvenirs ¦ Ανέκδοτο, αναμνήσεις ¦ Анекдот, спомени
+Personnage A → Z ¦ Χαρακτήρας A → Z ¦ Персонаж А → Я
+Rôles du soir (représentations) ¦ Ρόλοι βραδιού (παραστάσεις) ¦ Вечерни роли (представления)
+cachet ¦ σφραγίδα ¦ печат
+Tournage ¦ Γύρισμα ¦ Снимане
+Voix de ¦ Φωνή του ¦ Глас на
+Venu de ¦ Προέρχεται από ¦ Идва от
+Aucun rôle pour l’instant ¦ Κανένας ρόλος προς το παρόν ¦ Все още няма роли
+Professeur ¦ Καθηγητής ¦ Учител
+Troupes, compagnies ¦ Θίασοι, εταιρείες ¦ Трупи, компании
+# scene actor
+Accents ¦ Τονισμοί ¦ Акценти
+Danse ¦ Χορός ¦ Танц
+Domaines ¦ Τομείς ¦ Области
+Principal / sec. ¦ Κύριος / δευτερεύων ¦ Главен / второстепенен
+Syndicat : {x} ¦ Συνδικάτο: {x} ¦ Синдикат: {x}
+# scene list
+Sans setlist ¦ Χωρίς λίστα κομματιών ¦ Без списък с песни
+(reprise) ¦ (διασκευή) ¦ (кавър)
+Seulement ¦ Μόνο ¦ Само
+Chefs et solistes les plus fréquents ¦ Οι πιο συχνοί μαέστροι και σολίστ ¦ Най-често срещани диригенти и солисти
+Chefs ¦ Μαέστροι ¦ Диригенти
+Le plus souvent sur scène ¦ Πιο συχνά στη σκηνή ¦ Най-често на сцената
+Seulement {x} ({y}) ¦ Μόνο {x} ({y}) ¦ Само {x} ({y})
+# scene series
+Série animée ¦ Σειρά κινουμένων σχεδίων ¦ Анимационен сериал
+Émission ¦ Εκπομπή ¦ Предаване
+1re diffusion ¦ Πρώτη μετάδοση ¦ Първо излъчване
+Saisons en tout ¦ Σύνολο σεζόν ¦ Общо сезони
+Épisodes en tout ¦ Σύνολο επεισοδίων ¦ Общо епизоди
+Saison 3 ¦ Σεζόν 3 ¦ Сезон 3
+Tournage, musique ¦ Γύρισμα, μουσική ¦ Заснемане, музика
+Avec {x} {y} ¦ Με {x} {y} ¦ С {x} {y}
+# scene
+Scène et spectacle ¦ Σκηνή και παράσταση ¦ Сцена и представление
+Spectacle de danse ¦ Παράσταση χορού ¦ Танцово представление
+Spectacle de cirque ¦ Παράσταση τσίρκου ¦ Цирково представление
+Ajouter un numéro ¦ Προσθήκη νούμερου ¦ Добави номер
+Orchestre (programme) ¦ Ορχήστρα (πρόγραμμα) ¦ Оркестър (програма)
+Conte ¦ Παραμύθι ¦ Приказка
+Soirée de contes ¦ Βράδυ παραμυθιών ¦ Вечер с приказки
+Contes dits ¦ Αφηγηθέντα παραμύθια ¦ Разказани приказки
+Autre spectacle ¦ Άλλη παράσταση ¦ Друго представление
+reprise ¦ διασκευή ¦ кавър
+de plus (tout voir) ¦ ακόμη (δες όλα) ¦ още (виж всички)
+début : 20 h 45 ¦ έναρξη: 20:45 ¦ начало: 20:45
+fin : 22 h 17 ¦ λήξη: 22:17 ¦ край: 22:17
+Salle de spectacle ¦ Αίθουσα παραστάσεων ¦ Зала
+Plein air ¦ Υπαίθριος χώρος ¦ На открито
+Spectacle, programme ¦ Παράσταση, πρόγραμμα ¦ Представление, програма
+Setlist, programme ¦ Λίστα κομματιών, πρόγραμμα ¦ Списък с песни, програма
+Sur scène · dans la salle ¦ Στη σκηνή · στην αίθουσα ¦ На сцената · в залата
+Sur scène ¦ Στη σκηνή ¦ На сцената
+Sorte de salle ¦ Τύπος χώρου ¦ Вид зала
+Autre captation ¦ Άλλη καταγραφή ¦ Друг запис
+Ville A → Z ¦ Πόλη Α → Ω ¦ Град А → Я
+Le plus de titres ¦ Περισσότερα κομμάτια ¦ Най-много заглавия
+Tournée d’été 1958 ¦ Καλοκαιρινή περιοδεία 1958 ¦ Лятна обиколка 1958
+Artiste, formation ¦ Καλλιτέχνης, σχήμα ¦ Изпълнител, състав
+Sorte de spectacle ¦ Τύπος παράστασης ¦ Вид представление
+Organisateur, tourneur ¦ Διοργανωτής, ατζέντης ¦ Организатор, турне мениджър
+Scène de théâtre ¦ Θεατρική σκηνή ¦ Театрална сцена
+Tour de magie ¦ Μαγικό τέχνασμα ¦ Магически трик
+1re fois ¦ πρώτη φορά ¦ Първи път
+Derniers soirs ¦ Τελευταίες βραδιές ¦ Последни вечери
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · πρώτη φορά: {y} · τελευταία: {z} ¦ {x} · първи път: {y} · последен: {z}
+tournée {nom} ¦ περιοδεία {nom} ¦ обиколка {nom}
+1re fois : {x} · dernière : {y} ¦ πρώτη φορά: {x} · τελευταία: {y} ¦ първи път: {x} · последен: {y}
+Fiche « {x} » créée et reliée ¦ Η καρτέλα «{x}» δημιουργήθηκε και συνδέθηκε ¦ Картон „{x}“ е създаден и свързан
+# sciences explore
+Sommet, point fort ¦ Κορυφή, ισχυρό σημείο ¦ Връх, силна страна
+Moyens ¦ Μέσα ¦ Средства
+Distinctions ¦ Διακρίσεις ¦ Отличия
+# sciences profile
+Dr ès sciences 1962 ¦ Διδάκτωρ επιστημών 1962 ¦ Д-р на науките 1962
+Devenu ¦ Έγινε ¦ Станал
+Association des inventeurs et fabricants français ¦ Ένωση Γάλλων εφευρετών και κατασκευαστών ¦ Асоциация на френските изобретатели и производители
+Directeur ¦ Διευθυντής ¦ Директор
+mention {x} ¦ διάκριση {x} ¦ отличие {x}
+# sciences
+Autre pays ¦ Άλλη χώρα ¦ Друга държава
+Prototype ¦ Πρωτότυπο ¦ Прототип
+Dessin, croquis ¦ Σχέδιο, σκαρίφημα ¦ Чертеж, скица
+Principe ¦ Αρχή ¦ Принцип
+Atelier (nom) ¦ Εργαστήριο (όνομα) ¦ Работилница (име)
+Inventeurs ¦ Εφευρέτες ¦ Изобретатели
+Concours, prix ¦ Διαγωνισμός, βραβείο ¦ Конкурс, награда
+Brevets ¦ Διπλώματα ευρεσιτεχνίας ¦ Патенти
+Maladie, traitement ¦ Ασθένεια, θεραπεία ¦ Заболяване, лечение
+Nom scientifique complet ¦ Πλήρες επιστημονικό όνομα ¦ Пълно научно име
+Cause, agent ¦ Αιτία, παράγοντας ¦ Причина, причинител
+Premiers malades ¦ Πρώτοι ασθενείς ¦ Първи болни
+Fouilles (campagnes) ¦ Ανασκαφές (εκστρατείες) ¦ Разкопки (сезони)
+Ressource ¦ Πόρος ¦ Ресурс
+Altitude, taille ¦ Υψόμετρο, μέγεθος ¦ Надморска височина, размер
+Nom commun ¦ Κοινό όνομα ¦ Народно име
+Altitude, profondeur ¦ Υψόμετρο, βάθος ¦ Надморска височина, дълбочина
+BREVET {x} ¦ ΔΙΠΛΩΜΑ ΕΥΡΕΣΙΤΕΧΝΙΑΣ {x} ¦ ПАТЕНТ {x}
+# series archives
+E-dépôt ¦ Ηλεκτρονική κατάθεση ¦ Е-депо
+# services cle b
+Langue reconnue toute seule ¦ Γλώσσα αναγνωρίζεται αυτόματα ¦ Езикът се разпознава сам
+# services cle2
+En voiture ¦ Με αυτοκίνητο ¦ С кола
+À vélo ¦ Με ποδήλατο ¦ С колело
+# shortcuts
+Tuiles en grille ¦ Πλακίδια σε πλέγμα ¦ Плочки в мрежа
+Petits boutons sur une ligne ¦ Μικρά κουμπιά σε μία γραμμή ¦ Малки бутони на един ред
+Visages (reconnaissance) ¦ Πρόσωπα (αναγνώριση) ¦ Лица (разпознаване)
+Calculette (simple, scientifique, courbes) ¦ Αριθμομηχανή (απλή, επιστημονική, γραφικές παραστάσεις) ¦ Калкулатор (прост, научен, графики)
+Jeux et puzzle ¦ Παιχνίδια και παζλ ¦ Игри и пъзел
+Outils de modification (tous les projets) ¦ Εργαλεία επεξεργασίας (όλα τα έργα) ¦ Инструменти за редактиране (всички проекти)
+Sauvegarde tout de suite ¦ Αντίγραφο ασφαλείας τώρα ¦ Запази резервно копие веднага
+Nouvelle présentation ou diaporama ¦ Νέα παρουσίαση ή προβολή διαφανειών ¦ Нова презентация или слайдшоу
+Raccourci ¦ Συντόμευση ¦ Пряк път
+Onglets à toi ¦ Δικές σου καρτέλες ¦ Твои раздели
+Ajouter des raccourcis ¦ Προσθήκη συντομεύσεων ¦ Добави преки пътища
+Écrans et outils ¦ Οθόνες και εργαλεία ¦ Екрани и инструменти
+Site ajouté à ta sélection. ¦ Ο ιστότοπος προστέθηκε στην επιλογή σου. ¦ Сайтът е добавен към твоя избор.
+Nouveau projet ({x}) ¦ Νέο έργο ({x}) ¦ Нов проект ({x})
+Projet ({x}) ¦ Έργο ({x}) ¦ Проект ({x})
+{x} (nouvel onglet) ¦ {x} (νέα καρτέλα) ¦ {x} (нов раздел)
+Partie {x}{y} ¦ Μέρος {x}{y} ¦ Част {x}{y}
+Raccourci « {x} » retiré ¦ Η συντόμευση «{x}» αφαιρέθηκε ¦ Пряк път „{x}“ е премахнат
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Η συντόμευση προστέθηκε στο νέο γραφικό στοιχείο «{x}» (πίνακας ελέγχου) ¦ Пряк път е добавен в новия уиджет „{x}“ (табло)
+Raccourci ajouté dans « {nom} » ¦ Η συντόμευση προστέθηκε στο «{nom}» ¦ Пряк път е добавен в „{nom}“
+# site web avance
+Contenu de l’onglet ¦ Περιεχόμενο καρτέλας ¦ Съдържание на раздела
+Où a lieu la cousinade ? ¦ Πού γίνεται η οικογενειακή συνάντηση; ¦ Къде е семейното събиране?
+Qui contacter ? ¦ Ποιον να επικοινωνήσω; ¦ Към кого да се обърнеш?
+Avant après ¦ Πριν μετά ¦ Преди след
+L’arbre de qui ? ¦ Του ποιου είναι το δέντρο; ¦ Чие е дървото?
+La frise de qui ? ¦ Της ποιας είναι η χρονική γραμμή; ¦ Чия е времевата линия?
+Le mariage de 1912 ¦ Ο γάμος του 1912 ¦ Сватбата от 1912
+14 mai 1912 · ¦ 14 Μαΐου 1912 · ¦ 14 май 1912 ·
+vers 1880 ¦ περίπου 1880 ¦ около 1880
+bois, laiton ¦ ξύλο, ορείχαλκος ¦ дърво, месинг
+Samedi ¦ Σάββατο ¦ Събота
+Dimanche ¦ Κυριακή ¦ Неделя
+Dis-nous combien vous serez ¦ Πες μας πόσοι θα έρθετε ¦ Кажи ни колко ще сте
+{nom} et les siens dans l’histoire ¦ {nom} και η οικογένεια στην ιστορία ¦ {nom} и близките в историята
+Les nôtres à {x} ¦ Οι δικοί μας στο {x} ¦ Нашите в {x}
+# site web blocs
+Quel diagramme ? ¦ Ποιο διάγραμμα; ¦ Коя диаграма?
+Graphiques → Mes diagrammes ¦ Γραφήματα → Τα διαγράμματά μου ¦ Графики → Моите диаграми
+Trois colonnes ¦ Τρεις στήλες ¦ Три колони
+L’image du site ¦ Η εικόνα του ιστότοπου ¦ Изображението на сайта
+Les images de la galerie ¦ Οι εικόνες της συλλογής ¦ Изображенията от галерията
+De quelle famille parle le site ? (la personne de départ) ¦ Για ποια οικογένεια μιλά ο ιστότοπος; (το αρχικό πρόσωπο) ¦ За кое семейство е сайтът? (началният човек)
+Quel ancêtre ? ¦ Ποιος πρόγονος; ¦ Кой предък?
+Son arbre ¦ Το δέντρο της οικογένειας ¦ Дървото на този човек
+Mon atelier ¦ Το εργαστήριό μου ¦ Моята работилница
+Titre {x} ¦ Επικεφαλίδα {x} ¦ Заглавие {x}
+Diagramme {nom} ¦ Διάγραμμα {nom} ¦ Диаграма {nom}
+# site web code
+Choisir le mot suivant pareil ¦ Επιλογή της επόμενης ίδιας λέξης ¦ Избери следващата същата дума
+Déplacer la ligne ¦ Μετακίνηση γραμμής ¦ Премести реда
+Retrait de la ligne ¦ Εσοχή γραμμής ¦ Отстъп на реда
+Remplacer (⌥⌘F) ¦ Αντικατάσταση (⌥⌘F) ¦ Замени (⌥⌘F)
+Remplacer celui-ci ¦ Αντικατάσταση αυτού ¦ Замени този
+Commenter (⌘/) ¦ Σχολιασμός (⌘/) ¦ Коментирай (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Χωρίς κίνδυνο: απλώς λίγο πιο αργό αλλού. ¦ Без риск: само малко по-бавно другаде.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Χωρίς κίνδυνο: αλλού μπορεί να παραμείνουν ανοιχτά περισσότερα παράθυρα. ¦ Без риск: другаде няколко панела могат да останат отворени.
+# site web
+Entre … et … px ¦ Μεταξύ … και … px ¦ Между … и … px
+Écran tactile (sans souris) ¦ Οθόνη αφής (χωρίς ποντίκι) ¦ Сензорен екран (без мишка)
+Requête écrite à la main ¦ Χειρόγραφο ερώτημα ¦ Ръчно написана заявка
+Contenu principal ¦ Κύριο περιεχόμενο ¦ Основно съдържание
+Menu (tenu à jour) ¦ Μενού (ενημερωμένο) ¦ Меню (поддържано)
+Panneau de gauche ¦ Αριστερό πλαίσιο ¦ Ляв панел
+Blocs · Pages · Styles ¦ Μπλοκ · Σελίδες · Στυλ ¦ Блокове · Страници · Стилове
+Navigateurs ¦ Προγράμματα περιήγησης ¦ Браузъри
+Fichiers ouverts ¦ Ανοιχτά αρχεία ¦ Отворени файлове
+Deux fichiers ¦ Δύο αρχεία ¦ Два файла
+Visuel ¦ Οπτικό ¦ Визуален
+Panneau de gauche (Blocs, Pages, Styles) ¦ Αριστερό πλαίσιο (Μπλοκ, Σελίδες, Στυλ) ¦ Ляв панел (Блокове, Страници, Стилове)
+Bloc impossible à remplir ¦ Το μπλοκ δεν μπορεί να συμπληρωθεί ¦ Блокът не може да се попълни
+Tablette paysage ¦ Ταμπλέτα οριζόντια ¦ Таблет на хоризонтално положение
+Chercher : clic, cacher, charger, liste ¦ Αναζήτηση: κλικ, απόκρυψη, φόρτωση, λίστα ¦ Търсене: клик, скриване, зареждане, списък
+Attributs ¦ Ιδιότητες ¦ Атрибути
+/ Écrire dans le code ¦ / Γράψε στον κώδικα ¦ / Пиши в кода
+Norme ¦ Πρότυπο ¦ Стандарт
+/ Écrire dans le JS ¦ / Γράψε στο JS ¦ / Пиши в JS
+Sans fond (dessin simple) ¦ Χωρίς φόντο (απλό σχέδιο) ¦ Без фон (проста рисунка)
+Droite ⟹ ¦ Δεξιά ⟹ ¦ Надясно ⟹
+# site web
+Changer de site ¦ Αλλαγή ιστότοπου ¦ Смени сайта
+Enregistrer et changer ¦ Αποθήκευση και αλλαγή ¦ Запази и смени
+Chemin copié. ¦ Η διαδρομή αντιγράφηκε. ¦ Пътят е копиран.
+Feuille de styles (.css) ¦ Φύλλο στυλ (.css) ¦ Стилов файл (.css)
+Supprimer le fichier ¦ Διαγραφή αρχείου ¦ Изтрий файла
+J’envoie le site ¦ Στέλνω τον ιστότοπο ¦ Изпращам сайта
+{x}/ supprimé ({y}) ¦ {x}/ διαγράφηκε ({y}) ¦ {x}/ изтрит ({y})
+« {x} » retiré de la page ¦ Το «{x}» αφαιρέθηκε από τη σελίδα ¦ „{x}“ е премахнато от страницата
+Mes sites ({x}) ¦ Οι ιστότοποι μου ({x}) ¦ Моите сайтове ({x})
+{x} (format) ¦ {x} (μορφή) ¦ {x} (формат)
+{x} (plus de 1 Mo) ¦ {x} (πάνω από 1 MB) ¦ {x} (над 1 МБ)
+{x} (8 Mo en tout au plus) ¦ {x} (το πολύ 8 MB συνολικά) ¦ {x} (до 8 МБ общо)
+{x} (illisible) ¦ {x} (μη αναγνώσιμο) ¦ {x} (нечетим)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Πρόσθεσε τοποθεσίες στη διαδρομή (δεξιό πλαίσιο) ¦ Добави места към маршрута (десен панел)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Πρόσθεσε φωτογραφίες, τίτλο ή χάρτη (αριστερά) ¦ Добави снимки, заглавие или карта (вляво)
+Mon diaporama ¦ Η παρουσίασή μου ¦ Моята презентация
+Titre sur la carte ¦ Τίτλος στον χάρτη ¦ Заглавие на картата
+Texte (légende) ¦ Κείμενο (λεζάντα) ¦ Текст (надпис)
+Enregistrement… (⏹ pour arrêter) ¦ Εγγραφή… (⏹ για διακοπή) ¦ Запис… (⏹ за спиране)
+Planche (6 par page) ¦ Φύλλο επαφής (6 ανά σελίδα) ¦ Лист с миниатюри (6 на страница)
+Les lieux de la vie de qui ? ¦ Τα μέρη της ζωής ποιανού; ¦ Чии са местата от живота?
+{x} Diapositive {y} ¦ {x} Διαφάνεια {y} ¦ {x} Слайд {y}
+Envoi de {a}… ¦ Αποστολή του {a}… ¦ Качване на {a}…
+Voix — {nom} — diapositive {x} ¦ Φωνή — {nom} — διαφάνεια {x} ¦ Глас — {nom} — слайд {x}
+Préparation {a} / {b}… ¦ Προετοιμασία {a} / {b}… ¦ Подготовка {a} / {b}…
+{x} — diaporama ¦ {x} — παρουσίαση ¦ {x} — презентация
+# socface
+Ligne suivante › ¦ Επόμενη γραμμή › ¦ Следващ ред ›
+Recherche · Archives en ligne ¦ Αναζήτηση · Αρχεία online ¦ Търсене · Онлайн архиви
+Relier à {x}{y} · {z} % · {v} ¦ Σύνδεση με {x}{y} · {z} % · {v} ¦ Свържи с {x}{y} · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ Απογραφή {x}{y}{z} {v} ¦ Преброяване на {x}{y}{z} {v}
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Κάθε νοικοκυριό μένει «Για έλεγχο» μέχρι να επιλέξεις «Ελέγχθηκε με την εικόνα». ¦ {x}. Всяко домакинство остава „За проверка“, докато не отметнеш „Проверено по изображението“.
+Recensement de {x}{y} ¦ Απογραφή {x}{y} ¦ Преброяване на {x}{y}
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Η εφαρμογή δεν συνδέεται ποτέ με το FranceArchives: ανοίγει τον ιστότοπο στο πρόγραμμα περιήγησής σου και διαβάζει μόνο τα αρχεία που της δίνεις. ¦ {x}. Приложението никога не се свързва с FranceArchives: отваря сайта в браузъра ти и чете само файловете, които му даваш.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Στρατιωτικοί, κρατούμενοι ¦ Военни, затворници
+Sortie, corps ¦ Αναχώρηση, σώμα ¦ Напускане, корпус
+Rubriques ({x}) ¦ Ενότητες ({x}) ¦ Рубрики ({x})
+# sources ouvertes 4
+Acte, registre ¦ Πράξη, βιβλίο ¦ Акт, регистър
+Monument de (commune) ¦ Μνημείο του (δήμος) ¦ Паметник на (община)
+Page, image ¦ Σελίδα, εικόνα ¦ Страница, изображение
+# sources ouvertes 5
+Militaire, gendarme ¦ Στρατιωτικός, χωροφύλακας ¦ Военен, жандарм
+Domicile vers 1857 ¦ Κατοικία περίπου το 1857 ¦ Местожителство около 1857
+Services, campagnes ¦ Υπηρεσίες, εκστρατείες ¦ Служби, кампании
+Entreprise (employeur) ¦ Επιχείρηση (εργοδότης) ¦ Предприятие (работодател)
+# sources ouvertes 7
+Naissance lue ¦ Γέννηση όπως διαβάστηκε ¦ Раждане, прочетено
+Déjà sur la fiche ¦ Ήδη στην καρτέλα ¦ Вече в картона
+# sources ouvertes
+N° de dossier (cote) ¦ Αρ. φακέλου (κωδικός) ¦ № на делото (сигнатура)
+# studio av
+Ajouter des rushes ¦ Πρόσθεσε ακατέργαστα πλάνα ¦ Добави материали
+Ajouter un rush ¦ Πρόσθεσε ένα ακατέργαστο πλάνο ¦ Добави материал
+Ajouter un son ¦ Πρόσθεσε ήχο ¦ Добави звук
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Ένα τμήμα χωρίς φωνή χρησιμεύει ως δείγμα του θορύβου που πρέπει να αφαιρεθεί παντού. ¦ Пасаж без глас служи като образец на шума, който да се премахне навсякъде.
+Fixe (pas de mouvement) ¦ Σταθερό (χωρίς κίνηση) ¦ Неподвижен (без движение)
+Apparaît en fondu ¦ Εμφανίζεται σταδιακά ¦ Появява се постепенно
+Descend depuis le haut ¦ Κατεβαίνει από πάνω ¦ Слиза отгоре
+Monte depuis le bas ¦ Ανεβαίνει από κάτω ¦ Излиза отдолу
+Grandit ¦ Μεγαλώνει ¦ Расте
+Arrive de loin (rapetisse) ¦ Έρχεται από μακριά (μικραίνει) ¦ Идва отдалеч (смалява се)
+Arrive en tournant ¦ Έρχεται περιστρεφόμενο ¦ Идва въртейки се
+Se dévoile de gauche à droite ¦ Αποκαλύπτεται από αριστερά προς τα δεξιά ¦ Разкрива се от ляво на дясно
+Aucune (disparaît d’un coup) ¦ Καμία (εξαφανίζεται αμέσως) ¦ Няма (изчезва веднага)
+Disparaît en fondu ¦ Εξαφανίζεται σταδιακά ¦ Изчезва постепенно
+Rapetisse ¦ Μικραίνει ¦ Смалява се
+Part en tournant ¦ Φεύγει περιστρεφόμενο ¦ Излиза въртейки се
+Devient flou ¦ Θολώνει ¦ Става размазан
+S’efface de gauche à droite ¦ Σβήνει από αριστερά προς τα δεξιά ¦ Изтрива се от ляво на дясно
+Bat doucement ¦ Παλλόμενο απαλά ¦ Пулсира леко
+Flotte ¦ Πλωτήρες ¦ Поплавъци
+Grossit lentement ¦ Μεγαλώνει αργά ¦ Расте бавно
+Défile de droite à gauche (bandeau) ¦ Κινείται από δεξιά προς τα αριστερά (ταινία) ¦ Минава от дясно на ляво (лента)
+Défile vers le haut (générique) ¦ Κινείται προς τα πάνω (τίτλοι τέλους) ¦ Минава нагоре (финални титри)
+Légère (petit fichier) ¦ Ελαφριά (μικρό αρχείο) ¦ Лека (малък файл)
+Très haute (gros fichier) ¦ Πολύ υψηλή (μεγάλο αρχείο) ¦ Много висока (голям файл)
+Vidéo principale (Vidéo 1) ¦ Κύριο βίντεο (Βίντεο 1) ¦ Основно видео (Видео 1)
+Vitesse exacte ¦ Ακριβής ταχύτητα ¦ Точна скорост
+Agrandir (cache les bords) ¦ Μεγέθυνση (κρύβει τα άκρα) ¦ Увеличи (скрива краищата)
+cadre blanc ¦ λευκό πλαίσιο ¦ бяла рамка
+Boutons de vitesse ¦ Κουμπιά ταχύτητας ¦ Бутони за скорост
+Rushes dedans (sous-dossiers compris) ¦ Πλάνα μέσα (συμπεριλαμβανομένων των υποφακέλων) ¦ Материали вътре (вкл. подпапките)
+Mon titre ¦ Ο τίτλος μου ¦ Моето заглавие
+Mon montage ¦ Το μοντάζ μου ¦ Моят монтаж
+Mise en page (livres de famille) ¦ Διάταξη σελίδας (οικογενειακά βιβλία) ¦ Оформление на страница (семейни книги)
+À droite de l’image ¦ Δεξιά από την εικόνα ¦ Вдясно от изображението
+À gauche de l’image ¦ Αριστερά από την εικόνα ¦ Вляво от изображението
+À gauche (comme dans tous les éditeurs) ¦ Αριστερά (όπως σε όλους τους επεξεργαστές) ¦ Вляво (както във всички редактори)
+À côté de l’image (entre l’image et le panneau) ¦ Δίπλα στην εικόνα (ανάμεσα στην εικόνα και στο πλαίσιο) ¦ До изображението (между изображението и панела)
+Tout à droite (après le panneau) ¦ Πιο δεξιά (μετά το πλαίσιο) ¦ Най-вдясно (след панела)
+Comme avant (🎧 Modifier le son) ¦ Όπως πριν (🎧 Επεξεργασία ήχου) ¦ Както преди (🎧 Редактирай звука)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Όπως πριν, τακτοποιημένο (εργαλεία αριστερά, μπάρα κάτω) ¦ Както преди, подредено (инструменти вляво, лента долу)
+Le Son rapide ¦ Γρήγορος ήχος ¦ Бърз звук
+{nom} (montage) ¦ {nom} (μοντάζ) ¦ {nom} (монтаж)
+Envoi ({x} Mo) ¦ Αποστολή ({x} MB) ¦ Качване ({x} МБ)
+Textes {x} ¦ Κείμενα {x} ¦ Текстове {x}
+Suivi… {x} % ¦ Παρακολούθηση… {x} % ¦ Проследяване… {x} %
+Suivi impossible : {x} ¦ Η παρακολούθηση δεν είναι δυνατή: {x} ¦ Не може да се проследи: {x}
+Temps introuvables : {x} ¦ Δεν βρέθηκαν χρόνοι: {x} ¦ Времената не са намерени: {x}
+Enregistrement… {x} % ¦ Εγγραφή… {x} % ¦ Запис… {x} %
+{x} (son) ¦ {x} (ήχος) ¦ {x} (звук)
+Taille {x} ¦ Μέγεθος {x} ¦ Размер {x}
+Format {x}/{y} ({z}) — ¦ Μορφή {x}/{y} ({z}) — ¦ Формат {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Αποθήκευση βίντεο (προεπιλογή){x} ¦ Запис на видеа (по подразбиране){x}
+# studio
+G Gras ¦ G Έντονα ¦ G Удебелен
+I Italique ¦ I Πλάγια ¦ I Курсив
+Menu Fichier ¦ Μενού Αρχείο ¦ Меню Файл
+Menu Objet ¦ Μενού Αντικείμενο ¦ Меню Обект
+Menu Affichage ¦ Μενού Προβολή ¦ Меню Изглед
+T Texte (T) ¦ T Κείμενο (T) ¦ T Текст (T)
+Barre d’outils · Police et taille (E5) ¦ Γραμμή εργαλείων · Γραμματοσειρά και μέγεθος (E5) ¦ Лента с инструменти · Шрифт и размер (E5)
+Barre d’outils · Gras, italique ¦ Γραμμή εργαλείων · Έντονα, πλάγια ¦ Лента с инструменти · Удебелен, курсив
+Pᴄ Petites capitales ¦ Pᴄ Μικρά κεφαλαία ¦ Pᴄ Малки главни букви
+Barre d’outils · Couleur et surlignage (C2) ¦ Γραμμή εργαλείων · Χρώμα και επισήμανση (C2) ¦ Лента с инструменти · Цвят и маркиране (C2)
+Barre d’outils · Paragraphe ¦ Γραμμή εργαλείων · Παράγραφος ¦ Лента с инструменти · Абзац
+Barre d’outils · Insérer ¦ Γραμμή εργαλείων · Εισαγωγή ¦ Лента с инструменти · Вмъкване
+Barre d’outils · Relecture ¦ Γραμμή εργαλείων · Αναθεώρηση ¦ Лента с инструменти · Преглед
+Barre d’outils · Police et gras ¦ Γραμμή εργαλείων · Γραμματοσειρά και έντονα ¦ Лента с инструменти · Шрифт и удебеляване
+Barre d’outils · Couleurs (C2) ¦ Γραμμή εργαλείων · Χρώματα (C2) ¦ Лента с инструменти · Цветове (C2)
+Barre d’outils · Format de cellule ¦ Γραμμή εργαλείων · Μορφή κελιού ¦ Лента с инструменти · Формат на клетка
+.0 Une décimale de moins ¦ .0 Μία δεκαδική θέση λιγότερη ¦ .0 С една десетична по-малко
+.00 Une décimale de plus ¦ .00 Μία δεκαδική θέση περισσότερη ¦ .00 С една десетична повече
+Barre d’outils · Bordures ¦ Γραμμή εργαλείων · Περιγράμματα ¦ Лента с инструменти · Рамки
+Barre d’outils · Trier, filtrer, Σ ¦ Γραμμή εργαλείων · Ταξινόμηση, φίλτρο, Σ ¦ Лента с инструменти · Сортиране, филтриране, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Άθροισμα, μέσος όρος, πλήθος ¦ Σ ▾ Сума, средно, брой
+Barre d’outils · Graphique ¦ Γραμμή εργαλείων · Γράφημα ¦ Лента с инструменти · Диаграма
+Menu Aligner ¦ Μενού Στοίχιση ¦ Меню Подравняване
+Menu Blason ¦ Μενού Οικόσημο ¦ Меню Герб
+Plume (clic : point, glisser : courbe) (P) ¦ Πένα (κλικ: σημείο, σύρσιμο: καμπύλη) (P) ¦ Перо (клик: точка, влачене: крива) (P)
+100 %+Ajuster1:1 ¦ 100 % + Προσαρμογή 1:1 ¦ 100 %+Побери 1:1
+Taille 18 [ ] ¦ Μέγεθος 18 [ ] ¦ Размер 18 [ ]
+Opacité 100 % ¦ Αδιαφάνεια 100 % ¦ Непрозрачност 100 %
+Gomme (E) ¦ Γόμα (E) ¦ Гума (E)
+Exposition 0 ¦ Έκθεση 0 ¦ Експозиция 0
+Luminosité 0 ¦ Φωτεινότητα 0 ¦ Яркост 0
+Contraste 0 ¦ Αντίθεση 0 ¦ Контраст 0
+Ombres 0 ¦ Σκιές 0 ¦ Сенки 0
+Hautes lumières 0 ¦ Υψηλά φώτα 0 ¦ Светли части 0
+Saturation 0 ¦ Κορεσμός 0 ¦ Наситеност 0
+Chaleur 0 ¦ Θερμότητα 0 ¦ Топлина 0
+Noir et blanc Sépia Négatif ¦ Ασπρόμαυρο Σέπια Αρνητικό ¦ Черно-бяло Сепия Негатив
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Κλικ στην καμπύλη: προσθήκη σημείου · σύρσιμο: μετακίνηση ¦ Клик върху кривата: добави точка · влачене: я премества
+Onglets de droite ¦ Δεξιές καρτέλες ¦ Раздели вдясно
+Menu Page ¦ Μενού Σελίδα ¦ Меню Страница
+utiliser ¦ χρήση ¦ използвай
+Filtre dynamique ¦ Έξυπνο φίλτρο ¦ Умен филтър
+Calque de texte ¦ Επίπεδο κειμένου ¦ Текстов слой
+Calque de motif ¦ Επίπεδο μοτίβου ¦ Слой с шаблон
+fx Effets ¦ fx Εφέ ¦ fx Ефекти
+Gamme agrandie ¦ Διευρυμένη γκάμα ¦ Разширена гама
+Calque de colorisation ¦ Επίπεδο χρωματισμού ¦ Слой за оцветяване
+Calque de couleurs (pinceau) ¦ Επίπεδο χρωμάτων (πινέλο) ¦ Цветен слой (четка)
+Ma retouche ¦ Η επεξεργασία μου ¦ Моята ретуш
+Projets de retouche ¦ Έργα επεξεργασίας ¦ Проекти за ретуш
+Utiliser comme portraits ({x}) ¦ Χρήση ως πορτρέτα ({x}) ¦ Използвай като портрети ({x})
+({x} touches) ¦ ({x} αγγίγματα) ¦ ({x} докосвания)
+# successions
+Meubles, linge, outils ¦ Έπιπλα, λινά, εργαλεία ¦ Мебели, бельо, инструменти
+Autre bien ¦ Άλλο αγαθό ¦ Друг имот
+Transmission ¦ Μεταβίβαση ¦ Наследяване
+Nouvel acte ¦ Νέα πράξη ¦ Нов акт
+1 200 livres 5 sols ¦ 1 200 λίβρες 5 σόλδοι ¦ 1 200 ливра 5 сола
+{x} L’acte ¦ {x} Η πράξη ¦ {x} Актът
+# successoral dossiers
+Dans une généalogie à part ¦ Σε ξεχωριστή γενεαλογία ¦ В отделно родословно дърво
+# successoral droit
+Voisins, mairie ¦ Γείτονες, δημαρχείο ¦ Съседи, кметство
+Mort avant ¦ Πέθανε πριν ¦ Починал преди
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Προαπεβίωσε ή παραιτήθηκε: εκπροσωπείται ¦ Починал по-рано или отказал се: представен
+# successoral plus7
+Valide ¦ Έγκυρο ¦ Валидна
+Bientôt expirée ¦ Λήγει σύντομα ¦ Скоро изтича
+Expirée ¦ Έληξε ¦ Изтекла
+Pas notée ¦ Δεν έχει σημειωθεί ¦ Не е отбелязана
+# suivi fiche
+Patte gauche ¦ Αριστερό πόδι ¦ Ляв крак
+Patte droite ¦ Δεξί πόδι ¦ Десен крак
+Baguage ¦ Δακτυλίδωση ¦ Пръстенуване
+Adulte ¦ Ενήλικας ¦ Възрастен
+15 chiffres ¦ 15 ψηφία ¦ 15 цифри
+Nom scientifique ¦ Επιστημονική ονομασία ¦ Научно име
+12 mai 2025 ¦ 12 Μαΐου 2025 ¦ 12 май 2025
+Perdu de vue ¦ Χαμένο από τα μάτια ¦ Загубен от поглед
+Gauche, en bas ¦ Αριστερά, κάτω ¦ Вляво, долу
+Oreille gauche ¦ Αριστερό αυτί ¦ Ляво ухо
+Couleurs seules ¦ Μόνο χρώματα ¦ Само цветове
+Autre cause ¦ Άλλη αιτία ¦ Друга причина
+depuis ¦ από ¦ от
+parcourus ¦ διανυθέντα ¦ изминати
+Retirer les points ¦ Αφαίρεση σημείων ¦ Премахни точките
+{x} MARQUE ¦ {x} ΣΗΜΑΔΙ ¦ {x} МАРКИРКА
+depuis {x}{y} ¦ από {x}{y} ¦ от {x}{y}
+{nom} · observations ¦ {nom} · παρατηρήσεις ¦ {nom} · наблюдения
+# suivi partage
+Les photos et les sons ¦ Φωτογραφίες και ήχοι ¦ Снимките и звуците
+Conflits ¦ Συγκρούσεις ¦ Конфликти
+Garder le mien ¦ Διατήρηση της δικής μου ¦ Запази своето
+Prendre le sien ¦ Λήψη της δικής τους ¦ Вземи техното
+Garder le mien (« {x} ») ¦ Διατήρηση της δικής μου («{x}») ¦ Запази своето („{x}“)
+Prendre le sien (« {x} ») ¦ Λήψη της δικής τους («{x}») ¦ Вземи техното („{x}“)
+# suivi soins
+Dernier poids (g) ¦ Τελευταίο βάρος (g) ¦ Последно тегло (g)
+Yeux ouverts ¦ Μάτια ανοιχτά ¦ Очите отворени
+# suivi
+Lue en entier ¦ Διαβάστηκε ολόκληρο ¦ Прочетено изцяло
+Lecture partielle ¦ Μερική ανάγνωση ¦ Частично разчитане
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Πότε, πού, ποιος φάνηκε, και αν ο δακτύλιος διαβάστηκε σωστά. ¦ Кога, къде, кой е бил видян и дали пръстенът е бил правилно разчетен.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Οι χρονολογημένες καταμετρήσεις μιας τοποθεσίας (κοιτώνας, φωλιές…) και η καμπύλη τους. ¦ Датирани преброявания на място (нощувалище, гнезда…) и тяхната крива.
+animaux vus par mois ¦ ζώα που είδαμε ανά μήνα ¦ животни, видени по месеци
+Causes de blessures les plus fréquentes ¦ Συχνότερες αιτίες τραυματισμών ¦ Най-честите причини за наранявания
+Dortoir ¦ Κοιτώνας ¦ Нощувалище
+Jeunes ¦ Νεαροί ¦ Млади
+Espèce et site de la page enregistrés. ¦ Το είδος και η τοποθεσία της σελίδας αποθηκεύτηκαν. ¦ Видът и мястото на страницата са запазени.
+Page renommée. ¦ Η σελίδα μετονομάστηκε. ¦ Страницата е преименувана.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Το μπλοκ προστέθηκε στον πίνακα ελέγχου, στη σελίδα «Επισκόπηση» ¦ Блокът е добавен към таблото, страница „Обща картина“
+animaux suivis ¦ παρακολουθούμενα ζώα ¦ проследявани животни
+observations · ¦ παρατηρήσεις · ¦ наблюдения ·
+Animaux vus par mois · ¦ Ζώα που είδαμε ανά μήνα · ¦ Животни, видени по месеци ·
+Jamais revus depuis ¦ Δεν ξαναείδαμε από ¦ Не са виждани от
+Site de suivi (facultatif) ¦ Τοποθεσία παρακολούθησης (προαιρετικό) ¦ Място за проследяване (незадължително)
+Code lu ¦ Διαβάστηκε ο κωδικός ¦ Прочетен код
+Photos, sons ¦ Φωτογραφίες, ήχοι ¦ Снимки, звуци
+Listes · Animaux ¦ Λίστες · Ζώα ¦ Списъци · Животни
+Sites ¦ Τοποθεσίες ¦ Места
+Pas revus depuis 6 mois ¦ Δεν ξαναείδαμε εδώ και 6 μήνες ¦ Не са виждани от 6 месеца
+Vus il y a longtemps ¦ Παλιά δει ¦ Видени отдавна
+Listes · Recensement ¦ Λίστες · Απογραφή ¦ Списъци · Преброяване
+Comptages ¦ Καταμετρήσεις ¦ Преброявания
+observations ¦ παρατηρήσεις ¦ наблюдения
+Suivi depuis ¦ Παρακολουθείται από ¦ Проследявано от
+mars 2024 ¦ Μάρτιος 2024 ¦ март 2024
+2 janvier 2026 ¦ 2 Ιανουαρίου 2026 ¦ 2 януари 2026
+Membres actuels ¦ Τρέχοντα μέλη ¦ Настоящи членове
+« {nom} » s’affichera à l’ouverture. ¦ Το «{nom}» θα εμφανίζεται κατά το άνοιγμα. ¦ „{nom}“ ще се показва при отваряне.
+observations · {x} ¦ παρατηρήσεις · {x} ¦ наблюдения · {x}
+{nom} — observations ¦ {nom} — παρατηρήσεις ¦ {nom} — наблюдения
+Tous les points ({x}) ¦ Όλα τα σημεία ({x}) ¦ Всички точки ({x})
+# tableur base
+Ne plus tenir à jour ¦ Διακοπή ενημέρωσης ¦ Спри актуализирането
+N° maison ¦ Αρ. σπιτιού ¦ № на къщата
+N° ménage ¦ Αρ. νοικοκυριού ¦ № на домакинството
+Patron ¦ Εργοδότης ¦ Работодател
+# tableur cibles
+Fiche (se relie dans la page) ¦ Καρτέλα (συνδέεται στη σελίδα) ¦ Картон (свързва се в страницата)
+# tableur outils
+Remplissage instantané ¦ Άμεση συμπλήρωση ¦ Бързо попълване
+Sous-totaux ¦ Υποσύνολα ¦ Междинни суми
+Replier le détail ¦ Σύμπτυξη λεπτομερειών ¦ Скрий подробностите
+Déplier le détail ¦ Ανάπτυξη λεπτομερειών ¦ Покажи подробностите
+Valeur cible ¦ Αναζήτηση τιμής στόχου ¦ Целева стойност
+Mini-graphique ¦ Μίνι-γράφημα ¦ Мини графика
+Sous-totaux {x} ¦ Υποσύνολα {x} ¦ Междинни суми {x}
+# tableur plus
+Tableau croisé dynamique ¦ Συγκεντρωτικός πίνακας ¦ Обобщена таблица
+# tableur v1a
+Revenir à une version ¦ Επαναφορά σε μια έκδοση ¦ Връщане към версия
+Doublons approchants ¦ Σχεδόν διπλότυπα ¦ Близки дубликати
+# tableur
+N° foyer ¦ Αρ. νοικοκυριού ¦ № на домакинството
+Parrain / témoin ¦ Νονός / μάρτυρας ¦ Кръстник / свидетел
+Abonnements ¦ Συνδρομές ¦ Абонаменти
+Acte de mariage (AD) ¦ Πράξη γάμου (AD) ¦ Акт за брак (AD)
+Abonnement en ligne ¦ Ηλεκτρονική συνδρομή ¦ Онлайн абонамент
+Sols ¦ Sols ¦ Монети
+En deniers ¦ Σε deniers ¦ В денье
+Soit (livres, sols, deniers) ¦ Δηλαδή (livres, sols, deniers) ¦ Тоест (ливри, сол, денье)
+Matricules ¦ Στρατολογικά μητρώα ¦ Военни регистри
+Saisie ¦ Καταχώριση ¦ Въвеждане
+Mise en forme effacée ¦ Η μορφοποίηση διαγράφηκε ¦ Форматирането е изчистено
+Effacer tout ¦ Διαγραφή όλων ¦ Изчисти всичко
+Recopie ¦ Συμπλήρωση ¦ Попълване
+Texte en colonnes ¦ Κείμενο σε στήλες ¦ Текст в колони
+Nouvelle feuille ¦ Νέο φύλλο ¦ Нов лист
+Ranger les feuilles ¦ Αναδιάταξη φύλλων ¦ Подреди листовете
+# tabs
+Diagrammes (Graphiques) ¦ Διαγράμματα (Γραφήματα) ¦ Диаграми (Графики)
+Statistiques (Graphiques) ¦ Στατιστικά (Γραφήματα) ¦ Статистика (Графики)
+Mes graphiques (Graphiques) ¦ Τα γραφήματά μου (Γραφήματα) ¦ Моите графики (Графики)
+largeur habituelle ¦ συνήθες πλάτος ¦ обичайна ширина
+Mon bureau de recherche ¦ Το γραφείο έρευνάς μου ¦ Моето работно място за проучване
+Le coin de la famille ¦ Η γωνιά της οικογένειας ¦ Семейният ъгъл
+dupliquer ¦ αντιγραφή ¦ дублиране
+Fichier d’onglet illisible ¦ Μη αναγνώσιμο αρχείο καρτέλας ¦ Файлът на раздела е нечетлив
+Raccourci vers un écran ¦ Συντόμευση προς οθόνη ¦ Пряк път към екран
+Copie du tableau de bord ¦ Αντίγραφο του πίνακα ελέγχου ¦ Копие на таблото
+Un de mes onglets ¦ Μία από τις καρτέλες μου ¦ Един от моите раздели
+Mon tableau de bord ¦ Ο πίνακας ελέγχου μου ¦ Моето табло
+À moi ¦ Δικό μου ¦ Моето
+un graphique ¦ ένα γράφημα ¦ една графика
+Onglet importé ¦ Εισαχθείσα καρτέλα ¦ Импортиран раздел
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ Τα {x} στοιχεία του πίνακα ελέγχου, με την ίδια σειρά, για να τα διατάξεις όπως θέλεις. ¦ {x} уиджета на таблото, в същия ред, които да подредиш по свой вкус.
+après « {x} » ¦ μετά το «{x}» ¦ след „{x}“
+# telech i
+Sucreries ¦ Ζαχαροεργοστάσια ¦ Захарни заводи
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0)· σύνδεσμοι προς τα επίσημα μητρώα ¦ Wikidata (CC0); връзки към официалните регистри
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · μνημεία πεσόντων ¦ Wikidata · военни паметници
+Vaut ¦ Τιμή ¦ Струва
+# terre mots
+Son nom et ses habitants ¦ Το όνομά του και οι κάτοικοί του ¦ Името му и жителите му
+Sorte de mot ¦ Είδος λέξης ¦ Вид дума
+Citation (anglais) ¦ Παράθεση (αγγλικά) ¦ Цитат (английски)
+# tools
+Depuis (si connu) ¦ Από (αν είναι γνωστό) ¦ От (ако е известно)
+Envoyer mes modifications ¦ Αποστολή των αλλαγών μου ¦ Изпрати своите промени
+Paquet illisible ¦ Μη αναγνώσιμο πακέτο ¦ Нечетим пакет
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Επίλεξε ό,τι αποδέχεσαι. Οι συγκρούσεις (άλλαξες κι εσύ το ίδιο) είναι απενεργοποιημένες: έλεγξέ τες. ¦ {x}{y}. Маркирай това, което приемаш. Конфликтите (същото е било променено и от твоята страна) са без отметка: провери ги.
+# traitement texte cmd
+Clic ¦ Κλικ ¦ Клик
+# traitement texte fichiers
+Compte rendu de recherche ¦ Έκθεση έρευνας ¦ Доклад от проучване
+# traitement texte fusion
+Fiche d’identité ¦ Δελτίο ταυτότητας ¦ Личен картон
+Ce que je sais d’autre ¦ Τι άλλο ξέρω ¦ Какво друго знам
+# traitement texte outils
+Ce que la famille raconte ¦ Τι λέει η οικογένεια ¦ Какво разказва семейството
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Αναμνήσεις, ανέκδοτα, τι έλεγαν γι' αυτήν ή γι' αυτόν ¦ Спомени, анекдоти, какво са казвали за този човек
+Les questions de départ, les personnes ¦ Οι αρχικές ερωτήσεις, τα πρόσωπα ¦ Първоначалните въпроси, хората
+Prochaine cote à voir ¦ Επόμενος κωδικός προς εξέταση ¦ Следващата сигнатура за преглед
+Une lettre à écrire ¦ Μια επιστολή να γραφτεί ¦ Писмо, което трябва да се напише
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Τι προσπαθώ να μάθω, σε μία ή δύο προτάσεις. ¦ Какво искам да разбера, в едно или две изречения.
+Ce que l’on sait déjà ¦ Τι είναι ήδη γνωστό ¦ Какво вече се знае
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Τι συμφωνεί, τι αντιφάσκει, οι υποθέσεις. ¦ Какво съвпада, какво си противоречи, хипотезите
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Τι συμπεραίνω και τι μένει να βρεθεί. ¦ Какво извеждам и какво още трябва да се търси
+Le texte de l’acte, ligne à ligne ¦ Το κείμενο της πράξης, γραμμή προς γραμμή ¦ Текстът на акта, ред по ред
+Un sous-titre ¦ Ένας υπότιτλος ¦ Подзаглавие
+Diagramme illisible. ¦ Μη αναγνώσιμο διάγραμμα. ¦ Диаграмата е нечетима.
+# transcribe
+Grec ancien ¦ Αρχαία ελληνικά ¦ Древногръцки
+Avant « Mettre dans la {x} » ¦ Πριν το «Τοποθέτηση στο {x}» ¦ Преди „Постави в {x}“
+# tresors ciel
+Croix du Sud ¦ Νότιος Σταυρός ¦ Южният кръст
+# tresors listes
+Bougies ¦ Κεριά ¦ Свещи
+Sans mot de passe ¦ Χωρίς κωδικό πρόσβασης ¦ Без парола
+Actes manquants ¦ Λείπουσες πράξεις ¦ Липсващи актове
+Listes › Actes manquants ¦ Λίστες › Λείπουσες πράξεις ¦ Списъци › Липсващи актове
+# tresors lot21b
+Cuisine bretonne ¦ Βρετονική κουζίνα ¦ Бретонска кухня
+Cuisine provençale ¦ Προβηγκιανή κουζίνα ¦ Провансалска кухня
+Cuisine normande ¦ Νορμανδική κουζίνα ¦ Нормандска кухня
+Cuisine française ¦ Γαλλική κουζίνα ¦ Френска кухня
+{x} (Wikipédia) — {y} ¦ {x} (Wikipedia) — {y} ¦ {x} (Уикипедия) — {y}
+{x} (Wikipédia) ¦ {x} (Wikipedia) ¦ {x} (Уикипедия)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Γεννήθηκα πολύ καιρό πριν ¦ Раждането ми беше преди много време
+Je suis née il y a bien longtemps ¦ Γεννήθηκα πολύ καιρό πριν ¦ Раждането ми беше преди много време
+# tresors lot28d
+Sol♯ ¦ Sol♯ ¦ Сол♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Πού γεννήθηκες και σε ποιο σπίτι μεγάλωσες; ¦ Къде е мястото ти на раждане и в коя къща е минало детството ти?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Ποιο ήταν το πιο σημαντικό πρόσωπο για σένα όταν ήσουν μικρός; ¦ Кой ти беше най-важният човек в детството?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ Μέχρι ποια ηλικία πήγες σχολείο και γιατί; ¦ До каква възраст продължи обучението ти и защо?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Τι σε κάνει πιο περήφανο στο επάγγελμά σου; ¦ Кое в професията ти ти носи най-голямо удовлетворение?
+# tresors t2 livret
+Sommaire (titre) ¦ Περιεχόμενα (τίτλος) ¦ Съдържание (заглавие)
+# tresors widgets
+Il y a 100 ans ¦ Πριν από 100 χρόνια ¦ Преди 100 години
+Gros titre ¦ Τίτλος ¦ Голямо заглавие
+Autres nouvelles ¦ Άλλα νέα ¦ Други новини
+# tresors
+Tampons ¦ Σφραγίδες ¦ Печати
+# vector cards
+Menu 10 × 25 cm ¦ Μενού 10 × 25 εκ. ¦ Меню 10 × 25 см
+Marque-page 5 × 15 cm ¦ Σελιδοδείκτης 5 × 15 εκ. ¦ Отметка 5 × 15 см
+Affiche A4 (21 × 29,7 cm) ¦ Αφίσα A4 (21 × 29,7 εκ.) ¦ Плакат A4 (21 × 29,7 см)
+Affiche A3 (29,7 × 42 cm) ¦ Αφίσα A3 (29,7 × 42 εκ.) ¦ Плакат A3 (29,7 × 42 см)
+Affiche 40 × 60 cm ¦ Αφίσα 40 × 60 εκ. ¦ Плакат 40 × 60 см
+Affiche A2 (42 × 59,4 cm) ¦ Αφίσα A2 (42 × 59,4 εκ.) ¦ Плакат A2 (42 × 59,4 см)
+Affiche 50 × 70 cm ¦ Αφίσα 50 × 70 εκ. ¦ Плакат 50 × 70 см
+Affiche A1 (59,4 × 84,1 cm) ¦ Αφίσα A1 (59,4 × 84,1 εκ.) ¦ Плакат A1 (59,4 × 84,1 см)
+Affiche 60 × 80 cm ¦ Αφίσα 60 × 80 εκ. ¦ Плакат 60 × 80 см
+Écran et réseaux ¦ Οθόνη και κοινωνικά δίκτυα ¦ Екран и социални мрежи
+Carré (1080 × 1080 px) ¦ Τετράγωνο (1080 × 1080 px) ¦ Квадрат (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ Ηλεκτρονικό ταχυδρομείο (600 × 800 px) ¦ Имейл (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ Οθόνη 16:9 (1920 × 1080 px) ¦ Екран 16:9 (1920 × 1080 px)
+Deuil (bordure noire) ¦ Πένθος (μαύρο περίγραμμα) ¦ Траур (черна рамка)
+Poids, taille ¦ Βάρος, ύψος ¦ Тегло, ръст
+La cérémonie sera suivie d’un repas en famille ¦ Η τελετή θα ακολουθηθεί από οικογενειακό γεύμα ¦ Церемонията ще бъде последвана от семейна трапеза
+Les mariés (grand) ¦ Το ζευγάρι (μεγάλο) ¦ Младоженците (голяма)
+La famille (grand) ¦ Η οικογένεια (μεγάλο) ¦ Семейството (голяма)
+Noces (anniversaire de mariage) ¦ Επέτειος γάμου ¦ Годишнина от сватбата
+Les époux (grand) ¦ Οι σύζυγοι (μεγάλο) ¦ Съпрузите (голяма)
+Texte de l’avis ¦ Κείμενο ανακοίνωσης ¦ Текст на известието
+Vous êtes invités ¦ Είστε προσκεκλημένοι ¦ Поканени сте
+Menu, programme ¦ Μενού, πρόγραμμα ¦ Меню, програма
+Filets ¦ Γραμμές ¦ Линии
+Quatre-feuilles ¦ Τετράφυλλο ¦ Четирилистник
+Rosace double ¦ Διπλή ρόδακας ¦ Двойна розета
+Filet double ¦ Διπλή γραμμή ¦ Двойна линия
+Recto-verso ¦ Εμπρός και πίσω ¦ Двустранно
+Dos (4e de couverture) ¦ Πίσω όψη (4η σελίδα εξωφύλλου) ¦ Гръб (4-та корица)
+Rabat (se replie dedans) ¦ Πτερύγιο (διπλώνει προς τα μέσα) ¦ Клапа (се сгъва навътре)
+Volet 4 ¦ Πάνελ 4 ¦ Панел 4
+Volet 3 ¦ Πάνελ 3 ¦ Панел 3
+Ses enfants et toute la famille ¦ Τα παιδιά τους και όλη η οικογένεια ¦ Децата им и цялото семейство
+Noces de diamant ¦ Διαμαντένιος γάμος ¦ Диамантена сватба
+Noces ¦ Επέτειος γάμου ¦ Годишнина от брака
+De la part de la famille. ¦ Από την οικογένεια. ¦ От семейството.
+Pliage ¦ Δίπλωμα ¦ Сгъване
+# vector map
+Plan ancien (parchemin) ¦ Παλιός χάρτης (περγαμηνή) ¦ Стара карта (пергамент)
+Voies ¦ Δρόμοι ¦ Пътища
+Grande route (nationale) ¦ Εθνική οδός ¦ Голям път (национален)
+Courbe de niveau ¦ Ισοϋψής καμπύλη ¦ Хоризонтала
+Limite de province, de région ¦ Όριο επαρχίας, περιφέρειας ¦ Граница на провинция, регион
+Limite de département ¦ Όριο νομού ¦ Граница на департамент
+Limite de canton ¦ Όριο καντονιού ¦ Граница на кантон
+Limite de commune ¦ Όριο δήμου ¦ Граница на община
+Limite de paroisse ¦ Όριο ενορίας ¦ Граница на енория
+Limite de domaine, de seigneurie ¦ Όριο κτήματος, φέουδου ¦ Граница на имение, владение
+Parc, jardin ¦ Πάρκο, κήπος ¦ Парк, градина
+Parcelle (cadastre) ¦ Οικόπεδο (κτηματολόγιο) ¦ Парцел (кадастър)
+Usine, manufacture ¦ Εργοστάσιο, μανιφακτούρα ¦ Фабрика, манифактура
+Fontaine, lavoir ¦ Κρήνη, πλυσταριό ¦ Фонтан, перално корито
+Arbre remarquable ¦ Αξιοσημείωτο δέντρο ¦ Забележително дърво
+Pont (symbole) ¦ Γέφυρα (σύμβολο) ¦ Мост (символ)
+Port, quai ¦ Λιμάνι, προβλήτα ¦ Пристанище, кей
+Repère (famille) ¦ Σημείο οικογένειας ¦ Маркер (семейство)
+Ville (rond) ¦ Πόλη (κύκλος) ¦ Град (кръг)
+Hameau (point) ¦ Χωριό (σημείο) ¦ Селце (точка)
+Rue (texte libre) ¦ Οδός (ελεύθερο κείμενο) ¦ Улица (свободен текст)
+Cartouche (titre) ¦ Καρτούς (τίτλος) ¦ Картуш (заглавие)
+Légende (automatique) ¦ Υπόμνημα (αυτόματο) ¦ Легенда (автоматична)
+Cadre de carte (tout autour) ¦ Πλαίσιο χάρτη (γύρω-γύρω) ¦ Рамка на картата (по целия периметър)
+Routes et chemins ¦ Δρόμοι και μονοπάτια ¦ Пътища и пътеки
+Habillage (échelle, légende…) ¦ Διακόσμηση (κλίμακα, υπόμνημα…) ¦ Оформление (мащаб, легенда…)
+Mon élément ¦ Το στοιχείο μου ¦ Моят елемент
+Zones (forêt, champ, lac, bourg…) ¦ Περιοχές (δάσος, χωράφι, λίμνη, χωριό…) ¦ Зони (гора, поле, езеро, селище…)
+Bâtiment (glisser un rectangle) ¦ Κτίριο (σύρε ένα ορθογώνιο) ¦ Сграда (плъзни правоъгълник)
+Limites, murs, haies, relief ¦ Όρια, τοίχοι, φράχτες, ανάγλυφο ¦ Граници, стени, живи плетове, релеф
+Bâtiment (rectangle) ¦ Κτίριο (ορθογώνιο) ¦ Сграда (правоъгълник)
+Trait (route, rivière, limite…) ¦ Γραμμή (δρόμος, ποτάμι, όριο…) ¦ Линия (път, река, граница…)
+Zone (forêt, champ, lac…) ¦ Περιοχή (δάσος, χωράφι, λίμνη…) ¦ Зона (гора, поле, езеро…)
+Nom de lieu ¦ Όνομα τόπου ¦ Име на място
+Montrer le groupe ¦ Εμφάνιση της ομάδας ¦ Покажи групата
+A3 paysage ¦ A3 οριζόντια ¦ A3 хоризонтално
+A2 paysage ¦ A2 οριζόντια ¦ A2 хоризонтално
+un carreau ¦ ένα τετραγωνάκι ¦ един квадрат
+Plan de ¦ Χάρτης του ¦ План на
+Relier à un lieu ¦ Σύνδεση με τόπο ¦ Свържи с място
+Largeur couverte ¦ Καλυμμένο πλάτος ¦ Покрита ширина
+Fichier de l’ordinateur ¦ Αρχείο από τον υπολογιστή ¦ Файл от компютъра
+Poser sur le plan ¦ Τοποθέτηση στον χάρτη ¦ Постави на плана
+Image de référence retirée ¦ Η εικόνα αναφοράς αφαιρέθηκε ¦ Референтното изображение е премахнато
+Prendre le papier ¦ Πάρε το χαρτί ¦ Вземи листа
+Garder mon fond ¦ Κράτα το φόντο μου ¦ Запази моя фон
+Plan : réglage ¦ Χάρτης: ρύθμιση ¦ План: настройка
+Habillage : un clic pour le poser ¦ Διακόσμηση: ένα κλικ για να την τοποθετήσεις ¦ Оформление: един клик за поставяне
+Glisse l’image de référence pour la caler sous le dessin ¦ Σύρε την εικόνα αναφοράς για να την ευθυγραμμίσεις κάτω από το σχέδιο ¦ Плъзни референтното изображение, за да го подредиш под рисунката
+{x} · un carreau ¦ {x} · ένα τετραγωνάκι ¦ {x} · един квадрат
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: ένα κλικ ανά σημείο (σύρσιμο: καμπύλη με το χέρι) · διπλό κλικ ή Enter για τέλος · οι καμπύλες εξομαλύνονται μόνες τους ¦ {x}: по един клик за точка (плъзни: крива на ръка) · двоен клик или Enter за край · кривите се изглаждат сами
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: ένα κλικ ανά γωνία · κλικ στο 1ο σημείο, διπλό κλικ ή Enter για κλείσιμο ¦ {x}: по един клик за ъгъл · клик върху първата точка, двоен клик или Enter за затваряне
+# vector plus
+Ligne de cote ¦ Γραμμή διάστασης ¦ Размерна линия
+Grille de perspective ¦ Πλέγμα προοπτικής ¦ Перспективна мрежа
+Point de fuite gauche ¦ Αριστερό σημείο φυγής ¦ Лява точка на схождане
+Point de fuite droit ¦ Δεξί σημείο φυγής ¦ Дясна точка на схождане
+Grille de perspective cachée ¦ Κρυφό πλέγμα προοπτικής ¦ Скрита перспективна мрежа
+Plume (épais au milieu) ¦ Πένα (χοντρή στη μέση) ¦ Перо (дебело в средата)
+Pinceau (irrégulier) ¦ Πινέλο (ανώμαλο) ¦ Четка (неравномерна)
+# vector seal
+Encre rouge ¦ Κόκκινο μελάνι ¦ Червено мастило
+Couleur d’origine ¦ Αρχικό χρώμα ¦ Оригинален цвят
+Capitales romaines ¦ Ρωμαϊκά κεφαλαία ¦ Римски главни букви
+— Lettres seules ¦ — Μόνο γράμματα ¦ — Само букви
+Cire rouge ¦ Κόκκινο κερί ¦ Червен восък
+Cire verte ¦ Πράσινο κερί ¦ Зелен восък
+Cire noire (deuil) ¦ Μαύρο κερί (πένθος) ¦ Черен восък (траур)
+Cire ¦ Κερί ¦ Восък
+Reflet de l’empreinte ¦ Αντανάκλαση του αποτυπώματος ¦ Отблясък на отпечатъка
+Filet intérieur ¦ Εσωτερική γραμμή ¦ Вътрешна линия
+Bout du ruban ¦ Άκρο της κορδέλας ¦ Край на лентата
+Monogramme, cachet, tampon ¦ Μονόγραμμα, σφραγίδα, σφραγίδα ¦ Монограм, печат, штемпел
+Encre ↔ papier ¦ Μελάνι ↔ χαρτί ¦ Мастило ↔ хартия
+Monogramme, cachet ¦ Μονόγραμμα, σφραγίδα ¦ Монограм, печат
+{x} (ombre) ¦ {x} (σκιά) ¦ {x} (сянка)
+{x} (reflet) ¦ {x} (αντανάκλαση) ¦ {x} (отблясък)
+Monogramme {x} ¦ Μονόγραμμα {x} ¦ Монограм {x}
+Sceau {x} ¦ Σφραγίδα {x} ¦ Печат {x}
+# vector tree
+Parchemin ancien ¦ Παλιά περγαμηνή ¦ Стар пергамент
+Moderne (pastel) ¦ Μοντέρνο (παστέλ) ¦ Модерен (пастел)
+Aquarelle (doux) ¦ Ακουαρέλα (απαλή) ¦ Акварел (мек)
+Cadre 30 × 40 ¦ Κάδρο 30 × 40 ¦ Рамка 30 × 40
+Cadre 40 × 50 ¦ Κάδρο 40 × 50 ¦ Рамка 40 × 50
+Affiche 50 × 70 ¦ Αφίσα 50 × 70 ¦ Плакат 50 × 70
+Affiche 60 × 80 ¦ Αφίσα 60 × 80 ¦ Плакат 60 × 80
+Affiche 70 × 100 ¦ Αφίσα 70 × 100 ¦ Плакат 70 × 100
+Grande affiche 100 × 140 ¦ Μεγάλη αφίσα 100 × 140 ¦ Голям плакат 100 × 140
+Rouleau 90 × 200 ¦ Ρολό 90 × 200 ¦ Ролка 90 × 200
+Roue (cercle complet) ¦ Τροχός (πλήρης κύκλος) ¦ Колело (пълен кръг)
+Tronc ¦ Κορμός ¦ Ствол
+Tronc et branches ¦ Κορμός και κλαδιά ¦ Ствол и клони
+Papier (fond) ¦ Χαρτί (φόντο) ¦ Хартия (фон)
+Encre (textes, traits) ¦ Μελάνι (κείμενα, γραμμές) ¦ Мастило (текстове, линии)
+Case de la personne ¦ Κουτί του ατόμου ¦ Квадратче на човека
+Côté paternel (2e teinte) ¦ Πατρική πλευρά (2η απόχρωση) ¦ Бащина страна (2-ри нюанс)
+Côté maternel (2e teinte) ¦ Μητρική πλευρά (2η απόχρωση) ¦ Майчина страна (2-ри нюанс)
+Cases vides ¦ Κενά κουτιά ¦ Празни квадратчета
+Tronc, branches, liens ¦ Κορμός, κλαδιά, συνδέσεις ¦ Ствол, клони, връзки
+Feuilles (2e teinte) ¦ Φύλλα (2η απόχρωση) ¦ Листа (2-ри нюанс)
+Feuilles (3e teinte) ¦ Φύλλα (3η απόχρωση) ¦ Листа (3-ти нюанс)
+Mes formats ¦ Οι μορφές μου ¦ Моите формати
+Côté paternel / maternel ¦ Πατρική / μητρική πλευρά ¦ Бащина / майчина страна
+Hommes / femmes ¦ Άνδρες / γυναίκες ¦ Мъже / жени
+Dégradé par génération ¦ Βαθμίδα ανά γενιά ¦ Преход по поколения
+Prénom NOM sur une ligne ¦ Όνομα ΕΠΩΝΥΜΟ σε μία γραμμή ¦ Собствено ИМЕ на един ред
+{x}. (à trouver) ¦ {x}. (προς εύρεση) ¦ {x}. (за откриване)
+Lien {x} ¦ Σύνδεσμος {x} ¦ Връзка {x}
+Ornement {x} ¦ Στολίδι {x} ¦ Орнамент {x}
+# vector
+Parti %a et %b ¦ Κατακόρυφα διηρημένο: %a και %b ¦ Разделен по вертикала: %a и %b
+Coupé %a et %b ¦ Οριζόντια διηρημένο: %a και %b ¦ Разделен по хоризонтала: %a и %b
+Tranché %a et %b ¦ Διαγώνια διηρημένο: %a και %b ¦ Разделен диагонално: %a и %b
+Taillé %a et %b ¦ Διαγώνια διηρημένο αριστερά: %a και %b ¦ Разделен диагонално (наляво): %a и %b
+Or : points ¦ Or: τελείες ¦ Злато: точки
+Argent : uni (blanc) ¦ Argent: μονόχρωμο (λευκό) ¦ Сребро: едноцветно (бяло)
+Gueules : traits verticaux ¦ Gules: κατακόρυφες γραμμές ¦ Гюлес: вертикални линии
+Azur : traits horizontaux ¦ Azur: οριζόντιες γραμμές ¦ Азур: хоризонтални линии
+Remplissage ⇄ contour ¦ Γέμισμα ⇄ περίγραμμα ¦ Запълване ⇄ контур
+Converti en tracé ¦ Μετατράπηκε σε διαδρομή ¦ Превърнато в път
+Couleur prise ¦ Χρώμα επιλέχθηκε ¦ Цветът е взет
+Image de référence déplacée ¦ Η εικόνα αναφοράς μετακινήθηκε ¦ Референтното изображение е преместено

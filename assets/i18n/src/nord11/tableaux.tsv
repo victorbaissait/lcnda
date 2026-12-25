@@ -248,7 +248,7 @@ enquêtes ¦ cuộc tìm hiểu ¦ penelusuran
 TABLEAU ¦ BẢNG ¦ PAPAN
 TABLEAUX ¦ CÁC BẢNG ¦ PAPAN
 Ranger le tableau ¦ Xếp bảng ¦ Simpan papan
-Ranger ¦ Xếp ¦ Simpan
+Ranger ¦ Cất vào thư mục ¦ Arsipkan
 Laquelle ¦ Cái nào ¦ Yang mana
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (không bắt buộc: để có nhiều bảng, “Hướng 1”, “Những người làm chứng”…) ¦ (opsional: untuk punya beberapa papan, “Petunjuk 1”, “Para saksi”…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (không bắt buộc: hướng 1, những người làm chứng, nhánh bên nội…) ¦ (opsional: petunjuk 1, para saksi, cabang ayah…)
@@ -437,7 +437,7 @@ Répartir ¦ Phân bố đều ¦ Ratakan jarak
 Dégrouper ¦ Bỏ nhóm ¦ Pisahkan grup
 Faire de ce dessin une forme à toi (réutilisable) ¦ Biến nét vẽ này thành hình của riêng bạn (dùng lại được) ¦ Jadikan gambar ini bentukmu sendiri (bisa dipakai lagi)
 ✏️ En faire une forme ¦ ✏️ Làm thành hình ¦ ✏️ Jadikan bentuk
-Devant ¦ Lên trước ¦ Ke depan
+Devant ¦ Lên trước ¦ Depan
 Derrière ¦ Ra sau ¦ Ke belakang
 Image du web ¦ Hình ảnh từ web ¦ Gambar dari web
 Lien web ¦ Liên kết web ¦ Tautan web
@@ -631,7 +631,7 @@ Maison et objets ¦ Nhà cửa và đồ vật ¦ Rumah dan benda
 Vêtements et parures ¦ Quần áo và trang sức ¦ Pakaian dan perhiasan
 Métiers et outils ¦ Nghề nghiệp và dụng cụ ¦ Pekerjaan dan alat
 Transports et voyages ¦ Giao thông và du lịch ¦ Transportasi dan perjalanan
-Nature ¦ Thiên nhiên ¦ Alam
+Nature ¦ Loại ¦ Jenis
 Météo et ciel ¦ Thời tiết và bầu trời ¦ Cuaca dan langit
 Cuisine et repas ¦ Nấu ăn và bữa ăn ¦ Masakan dan makanan
 Musique, jeux et sport ¦ Âm nhạc, trò chơi và thể thao ¦ Musik, permainan dan olahraga
@@ -663,7 +663,7 @@ Légendes des traits : bord du cadre ¦ Chú thích của đường: viền khun
 Bord / contour ¦ Viền / đường bao ¦ Tepi / garis luar
 Couleur du texte ou du trait ¦ Màu chữ hoặc màu đường ¦ Warna teks atau garis
 Épaisseur et style du trait ¦ Độ dày và kiểu đường ¦ Ketebalan dan gaya garis
-Arrondi ¦ Bo góc ¦ Kelengkungan
+Arrondi ¦ Bo góc ¦ Pembulatan
 Taille et style du texte ¦ Cỡ và kiểu chữ ¦ Ukuran dan gaya teks
 Pointes des flèches ¦ Đầu mũi tên ¦ Ujung panah
 Forme du trait et légende ¦ Dạng đường và chú thích ¦ Bentuk garis dan keterangan
@@ -703,7 +703,7 @@ pointe|□ carré vide ¦ □ vuông rỗng ¦ □ persegi kosong
 pointe|◆ losange ¦ ◆ hình thoi ¦ ◆ belah ketupat
 pointe|◇ losange vide ¦ ◇ hình thoi rỗng ¦ ◇ belah ketupat kosong
 pointe|| barre ¦ | thanh ¦ | batang
-pointe|⋔ patte d’oie ¦ ⋔ chân ngỗng ¦ ⋔ kaki angsa
+pointe|⋔ patte d’oie ¦ ⋔ chân ngỗng ¦ ⋔ kaki gagak
 pointe|» plumes ¦ » lông vũ ¦ » bulu
 pointe|▷ triangle vide ¦ ▷ tam giác rỗng ¦ ▷ segitiga kosong
 pointe|⟶ flèche longue ¦ ⟶ mũi tên dài ¦ ⟶ panah panjang
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Tìm một hình (mũi tên, 
 ⬠ À partir d’une forme ¦ ⬠ Từ một hình ¦ ⬠ Dari sebuah bentuk
 ✒️ Tracée à la plume ¦ ✒️ Vẽ bằng bút ¦ ✒️ Digambar dengan pena
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Hãy vẽ đầu mũi tên hướng sang phải (→): bấm để tạo góc, bấm và kéo để tạo đường cong, bấm vào điểm đầu tiên để khép lại. ¦ Gambar ujung panah menghadap ke kanan (→): klik untuk sudut, klik dan seret untuk lengkungan, klik titik pertama untuk menutup.
-Accrochée ¦ Gắn vào ¦ Ditempelkan
+Accrochée ¦ Được treo ¦ Digantung
 par la pointe (au bout du trait) ¦ bằng đầu nhọn (ở cuối đường) ¦ pada ujungnya (di akhir garis)
 presque au bout ¦ gần cuối ¦ hampir di ujung
 par le milieu ¦ ở giữa ¦ di tengah
@@ -790,7 +790,7 @@ Imposer une couleur ¦ Bắt buộc một màu ¦ Paksa satu warna
 plein ¦ liền ¦ penuh
 tirets ¦ gạch ¦ putus-putus
 longs tirets ¦ gạch dài ¦ putus-putus panjang
-points ¦ chấm ¦ titik-titik
+points ¦ điểm ¦ poin
 tiret-point ¦ gạch-chấm ¦ garis-titik
 ＋ Nouveau pinceau ¦ ＋ Cọ vẽ mới ¦ ＋ Kuas baru
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ Vị trí của từng phần, rồi thứ tự của mọi thứ thấy được trong một bảng; bỏ đánh dấu để ẩn. Kéo các dòng, hoặc ↑ ↓. ¦ Posisi tiap bagian, lalu urutan semua yang terlihat di papan; hapus centang untuk menyembunyikan. Seret baris, atau ↑ ↓.
@@ -1774,7 +1774,7 @@ forme|Forêt ¦ Khu rừng ¦ Hutan
 forme|Bosquet ¦ Lùm cây ¦ Rumpun pohon
 forme|Ruche ¦ Tổ ong ¦ Sarang lebah
 forme|Incendie de forêt ¦ Cháy rừng ¦ Kebakaran hutan
-forme|Semis ¦ Gieo hạt ¦ Penyemaian
+forme|Semis ¦ Cây con ¦ Penyemaian
 forme|Feuille ronde ¦ Lá tròn ¦ Daun bulat
 forme|Ananas ¦ Quả dứa ¦ Nanas
 forme|Houblon ¦ Hoa bia ¦ Hop
@@ -2268,7 +2268,7 @@ forme|Ville ¦ Thành phố ¦ Kota
 forme|Bâtiment ¦ Toà nhà ¦ Bangunan
 forme|Hôpital ¦ Bệnh viện ¦ Rumah sakit
 forme|École ¦ Trường học ¦ Sekolah
-forme|toque ¦ mũ tốt nghiệp ¦ topi wisuda
+forme|toque ¦ mũ tốt nghiệp ¦ topi
 forme|Hôtel de ville ¦ Toà thị chính ¦ Balai kota
 forme|Banque ¦ Ngân hàng ¦ Bank
 forme|Boutique ¦ Cửa tiệm ¦ Butik
@@ -2585,7 +2585,7 @@ forme|Documents ¦ Các tài liệu ¦ Dokumen-dokumen
 forme|Note écrite ¦ Ghi chú viết tay ¦ Catatan tertulis
 forme|Livres ¦ Sách ¦ Buku-buku
 forme|Carnet ¦ Sổ tay ¦ Buku catatan
-forme|Journal ¦ Nhật ký ¦ Jurnal
+forme|Journal ¦ Báo ¦ Koran
 forme|Gazette ¦ Tờ báo ¦ Surat kabar
 forme|Lettre {x} ¦ Chữ {x} ¦ Huruf {x}
 forme|Timbre ¦ Tem thư ¦ Prangko
@@ -2777,7 +2777,7 @@ forme|Fantôme ¦ Bóng ma ¦ Hantu
 forme|Robot ¦ Rô-bốt ¦ Robot
 forme|Hexagones ¦ Các hình lục giác ¦ Heksagon
 forme|Cible ¦ Mục tiêu ¦ Sasaran
-forme|Mille ¦ Một nghìn ¦ Seribu
+forme|Mille ¦ Tâm bia ¦ Pusat sasaran
 forme|Engrenage ¦ Bánh răng ¦ Roda gigi
 forme|Aimant ¦ Nam châm ¦ Magnet
 forme|Ondes ¦ Sóng ¦ Gelombang
@@ -3275,7 +3275,7 @@ forme|Fanion plié ¦ Cờ đuôi nheo gấp ¦ Panji terlipat
 forme|drapeau ¦ cờ ¦ bendera
 forme|Flamme vive ¦ Lửa bùng cháy ¦ Api berkobar
 forme|Lampe de poche ¦ Đèn pin ¦ Senter
-forme|dos ¦ mặt sau ¦ belakang
+forme|dos ¦ lưng ¦ belakang
 forme|Flèche de parcours ¦ Mũi tên lộ trình ¦ Panah rute
 forme|Lotus ¦ Hoa sen ¦ Teratai
 forme|Dossier simple ¦ Thư mục đơn giản ¦ Folder sederhana
@@ -3552,7 +3552,7 @@ forme|numéro ¦ số ¦ nomor
 forme|Pour cent ¦ Phần trăm ¦ Persen
 forme|naissance ¦ sinh ¦ kelahiran
 forme|Barre oblique ¦ Dấu gạch chéo ¦ Garis miring
-forme|Paragraphe ¦ Đoạn văn ¦ Paragraf
+forme|Paragraphe ¦ Dấu phần ¦ Paragraf
 forme|Degré ¦ Độ ¦ Derajat
 forme|naissance ° ¦ sinh ° ¦ kelahiran °
 forme|décès † ¦ mất † ¦ kematian †

@@ -259,7 +259,7 @@ Laquelle ¦ Какое ¦ Яке
 △ Triangle ¦ △ Треугольник ¦ △ Трикутник
 ☆ Étoile ¦ ☆ Звезда ¦ ☆ Зірка
 ⬡ Hexagone ¦ ⬡ Шестиугольник ¦ ⬡ Шестикутник
-💬 Bulle ¦ 💬 Выноска ¦ 💬 Виноска
+💬 Bulle ¦ 💬 Выноска ¦ 💬 Хмарка
 ☁ Nuage ¦ ☁ Облако ¦ ☁ Хмара
 pinceau|Stylo ¦ Ручка ¦ Ручка
 pinceau|Monoligne ¦ Монолиния ¦ Монолінія
@@ -437,7 +437,7 @@ Répartir ¦ Распределить ¦ Розподілити
 Dégrouper ¦ Разгруппировать ¦ Розгрупувати
 Faire de ce dessin une forme à toi (réutilisable) ¦ Сделать из этого рисунка свою фигуру (для повторного использования) ¦ Зробити з цього малюнка власну фігуру (для повторного використання)
 ✏️ En faire une forme ¦ ✏️ Сделать фигурой ¦ ✏️ Зробити фігурою
-Devant ¦ Вперёд ¦ Уперед
+Devant ¦ Перед ¦ Перед
 Derrière ¦ Назад ¦ Назад
 Image du web ¦ Изображение из интернета ¦ Зображення з інтернету
 Lien web ¦ Веб-ссылка ¦ Вебпосилання
@@ -543,8 +543,8 @@ père de ¦ отец ¦ батько
 mère de ¦ мать ¦ мати
 fils de ¦ сын ¦ син
 fille de ¦ дочь ¦ донька
-cousin de ¦ двоюродный брат ¦ двоюрідний брат
-cousine de ¦ двоюродная сестра ¦ двоюрідна сестра
+cousin de ¦ кузен ¦ двоюрідний брат
+cousine de ¦ кузина ¦ двоюрідна сестра
 parrain de ¦ крёстный ¦ хрещений батько
 marraine de ¦ крёстная ¦ хрещена мати
 témoin de ¦ свидетель у ¦ свідок у
@@ -622,7 +622,7 @@ Ajouter une police à la liste ¦ Добавить шрифт в список ¦
 Toutes les polices ¦ Все шрифты ¦ Усі шрифти
 Élémentaire ¦ Основные ¦ Основні
 Géométrie ¦ Геометрия ¦ Геометрія
-Bulles ¦ Выноски ¦ Виноски
+Bulles ¦ Выноски ¦ Бульбашки
 Étoiles et badges ¦ Звёзды и значки ¦ Зірки й значки
 Croyances et mémoire ¦ Вера и память ¦ Віра й пам’ять
 Écrits et documents ¦ Записи и документы ¦ Записи й документи
@@ -631,7 +631,7 @@ Maison et objets ¦ Дом и предметы ¦ Дім і предмети
 Vêtements et parures ¦ Одежда и украшения ¦ Одяг і прикраси
 Métiers et outils ¦ Ремёсла и инструменты ¦ Ремесла й інструменти
 Transports et voyages ¦ Транспорт и путешествия ¦ Транспорт і подорожі
-Nature ¦ Природа ¦ Природа
+Nature ¦ Тип ¦ Тип
 Météo et ciel ¦ Погода и небо ¦ Погода й небо
 Cuisine et repas ¦ Кухня и еда ¦ Кухня й їжа
 Musique, jeux et sport ¦ Музыка, игры и спорт ¦ Музика, ігри та спорт
@@ -736,7 +736,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Искать фигуру (с
 ⬠ À partir d’une forme ¦ ⬠ Из фигуры ¦ ⬠ З фігури
 ✒️ Tracée à la plume ¦ ✒️ Нарисованный пером ¦ ✒️ Намальований пером
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Нарисуй наконечник, направленный вправо (→): щелчок — угол, щелчок с перетаскиванием — скругление, щелчок по первой точке — замкнуть. ¦ Намалюй наконечник, спрямований праворуч (→): клацання — кут, клацання з перетягуванням — заокруглення, клацання на першій точці — замкнути.
-Accrochée ¦ Крепление ¦ Кріплення
+Accrochée ¦ Подвешено ¦ Підвішено
 par la pointe (au bout du trait) ¦ за остриё (на конце линии) ¦ за вістря (на кінці лінії)
 presque au bout ¦ почти на конце ¦ майже на кінці
 par le milieu ¦ за середину ¦ за середину
@@ -802,7 +802,7 @@ cachés (plus de place) ¦ скрыты (больше места) ¦ схова�
 Taille des boutons ¦ Размер кнопок ¦ Розмір кнопок
 petits ¦ маленькие ¦ маленькі
 normaux ¦ обычные ¦ звичайні
-grands ¦ большие ¦ великі
+grands ¦ крупные ¦ великі
 En-tête (titre, propriétaire, état) ¦ Заголовок (название, владелец, состояние) ¦ Заголовок (назва, власник, стан)
 complet ¦ полный ¦ повний
 compact (une ligne) ¦ компактный (одна строка) ¦ компактний (один рядок)
@@ -864,7 +864,7 @@ Cube ¦ Куб ¦ Куб
 Déplacement magique ¦ Волшебное перемещение ¦ Чарівне переміщення
 Apparition ¦ Появление ¦ Поява
 Fondu ¦ Растворение ¦ Розчинення
-Arrivée (glisser) ¦ Вылет (скольжение) ¦ Виліт (ковзання)
+Arrivée (glisser) ¦ Появление (скольжение) ¦ Виліт (ковзання)
 Rebond ¦ Отскок ¦ Відскок
 Chute ¦ Падение ¦ Падіння
 Machine à écrire (textes) ¦ Пишущая машинка (тексты) ¦ Друкарська машинка (тексти)
@@ -1345,7 +1345,7 @@ Formules ¦ Формулы ¦ Формули
 Commence par <code>=</code> : <code>=B2+B3</code>, <code>=SOMME(B2:B9)</code>, <code>=MOYENNE(B2:B9)</code>, <code>=MIN(…)</code>, <code>=MAX(…)</code>, <code>=NB(…)</code>, <code>=PRODUIT(…)</code>, <code>=ARRONDI(B2;1)</code>, <code>=2026-B2</code> (âge), <code>="texte"</code>. Colle un bout de tableur (Excel, Numbers) dans une cellule : il se range dans la grille. ¦ Начинается с <code>=</code>: <code>=B2+B3</code>, <code>=SOMME(B2:B9)</code>, <code>=MOYENNE(B2:B9)</code>, <code>=MIN(…)</code>, <code>=MAX(…)</code>, <code>=NB(…)</code>, <code>=PRODUIT(…)</code>, <code>=ARRONDI(B2;1)</code>, <code>=2026-B2</code> (возраст), <code>="текст"</code>. Вставь кусок таблицы (Excel, Numbers) в ячейку: он сам разложится по сетке. ¦ Починається з <code>=</code>: <code>=B2+B3</code>, <code>=SOMME(B2:B9)</code>, <code>=MOYENNE(B2:B9)</code>, <code>=MIN(…)</code>, <code>=MAX(…)</code>, <code>=NB(…)</code>, <code>=PRODUIT(…)</code>, <code>=ARRONDI(B2;1)</code>, <code>=2026-B2</code> (вік), <code>="текст"</code>. Встав шматок таблиці (Excel, Numbers) у клітинку: він сам розкладеться по сітці.
 ⏺ Vidéo ¦ ⏺ Видео ¦ ⏺ Відео
 Hexagone ¦ Шестиугольник ¦ Шестикутник
-Bulle ¦ Выноска ¦ Виноска
+Bulle ¦ Выноска ¦ Хмарка
 Cœur ¦ Сердце ¦ Серце
 ⧉ Copie ¦ ⧉ Копия ¦ ⧉ Копія
 forme|Rectangle ¦ Прямоугольник ¦ Прямокутник
@@ -1357,7 +1357,7 @@ forme|Losange ¦ Ромб ¦ Ромб
 forme|Pentagone ¦ Пятиугольник ¦ П’ятикутник
 forme|Hexagone ¦ Шестиугольник ¦ Шестикутник
 forme|Étoile ¦ Звезда ¦ Зірка
-forme|Bulle ¦ Выноска ¦ Виноска
+forme|Bulle ¦ Выноска ¦ Хмаринка
 forme|Nuage ¦ Облако ¦ Хмара
 forme|Flèche ¦ Стрелка ¦ Стрілка
 forme|Double flèche ¦ Двойная стрелка ¦ Подвійна стрілка
@@ -1975,7 +1975,7 @@ forme|Lustre ¦ Люстра ¦ Люстра
 forme|Clé ancienne ¦ Старинный ключ ¦ Старовинний ключ
 forme|Cadenas ¦ Замок (навесной) ¦ Навісний замок
 forme|Cadenas ouvert ¦ Открытый замок ¦ Відкритий замок
-forme|Pendule ¦ Настенные часы ¦ Настінний годинник
+forme|Pendule ¦ Настольные часы ¦ Настільний годинник
 forme|Réveil ¦ Будильник ¦ Будильник
 forme|Ballon de fête ¦ Воздушный шарик ¦ Повітряна кулька
 forme|Fête ¦ Праздник ¦ Свято
@@ -2430,7 +2430,7 @@ forme|Micro ancien ¦ Старый микрофон ¦ Старий мікроф
 forme|Casque audio ¦ Наушники ¦ Навушники
 forme|Roi ¦ Король ¦ Король
 forme|échecs ¦ шахматы ¦ шахи
-forme|Dame ¦ Ферзь ¦ Ферзь
+forme|Dame ¦ Ферзь ¦ Дамка
 forme|Fou ¦ Слон ¦ Слон
 forme|Pion ¦ Пешка ¦ Пішак
 forme|Cartes à jouer ¦ Игральные карты ¦ Гральні карти
@@ -3275,7 +3275,7 @@ forme|Fanion plié ¦ Сложенный вымпел ¦ Складений ви
 forme|drapeau ¦ флаг ¦ прапор
 forme|Flamme vive ¦ Яркое пламя ¦ Яскраве полум’я
 forme|Lampe de poche ¦ Фонарик ¦ Ліхтарик
-forme|dos ¦ обратная сторона ¦ зворотний бік
+forme|dos ¦ спина ¦ зворотний бік
 forme|Flèche de parcours ¦ Стрелка маршрута ¦ Стрілка маршруту
 forme|Lotus ¦ Лотос ¦ Лотос
 forme|Dossier simple ¦ Простая папка ¦ Проста тека

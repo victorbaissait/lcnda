@@ -483,7 +483,7 @@ Marque-page ¦ Thẻ đánh dấu sách ¦ Pembatas buku
 Celle du style ¦ Theo kiểu ¦ Sesuai gaya
 Écriture à la plume ¦ Chữ viết bút lông ngỗng ¦ Tulisan pena bulu
 Élégante (Didot) ¦ Thanh lịch (Didot) ¦ Elegan (Didot)
-Bâton ¦ Chữ in ¦ Huruf cetak
+Bâton ¦ Không chân ¦ Sans-serif
 Les ornements ¦ Hoạ tiết trang trí ¦ Ornamen
 Ceux du style ¦ Theo kiểu ¦ Sesuai gaya
 Mes couleurs ¦ Màu của tôi ¦ Warnaku
@@ -654,9 +654,9 @@ Gémeaux ¦ Song Tử ¦ Gemini
 Bouvier ¦ Mục Phu ¦ Bootes
 Taureau ¦ Kim Ngưu ¦ Taurus
 Petite Ourse ¦ Tiểu Hùng ¦ Biduk Kecil
-Cocher ¦ Ngự Phu ¦ Auriga
+Cocher ¦ Đánh dấu ¦ Centang
 Grand Chien ¦ Đại Khuyển ¦ Anjing Besar
-Vierge ¦ Xử Nữ ¦ Virgo
+Vierge ¦ Trống ¦ Kosong
 boussole|N ¦ B ¦ U
 boussole|E ¦ Đ ¦ T
 boussole|S ¦ N ¦ S
@@ -801,7 +801,7 @@ tout l’arbre ¦ cả cây gia phả ¦ seluruh pohon
 Tempo ¦ Nhịp độ ¦ Tempo
 lent ¦ chậm ¦ lambat
 normal ¦ bình thường ¦ normal
-vif ¦ nhanh ¦ cepat
+vif ¦ rực rỡ ¦ cerah
 Chaque naissance est une note : plus aiguë pour les générations proches, plus longue pour une longue vie, au timbre plus doux pour les femmes ; chaque mariage, un accord ; chaque décès, une note grave. ¦ Mỗi ca sinh là một nốt: cao hơn cho các thế hệ gần, dài hơn cho cuộc đời dài, âm sắc êm hơn cho phụ nữ; mỗi đám cưới là một hợp âm; mỗi lần mất là một nốt trầm. ¦ Setiap kelahiran adalah satu nada: lebih tinggi untuk generasi dekat, lebih panjang untuk hidup yang panjang, warna nada lebih lembut untuk perempuan; setiap pernikahan sebuah akord; setiap kematian sebuah nada rendah.
 Fichier son (WAV) ¦ Tệp âm thanh (WAV) ¦ Berkas suara (WAV)
 {b} naissances, {m} mariages, {d} décès — {s} secondes ¦ {b} ca sinh, {m} đám cưới, {d} người mất — {s} giây ¦ {b} kelahiran, {m} pernikahan, {d} kematian — {s} detik
@@ -935,9 +935,9 @@ Le coin pratique ¦ Góc thiết thực ¦ Pojok praktis
 5 centimes ¦ 5 xu ¦ 5 sen
 Prix : {price} ¦ Giá: {price} ¦ Harga: {price}
 {n} membres de la famille en vie ¦ {n} thành viên gia đình còn sống ¦ {n} anggota keluarga yang hidup
-Carnet ¦ Sổ tin ¦ Catatan keluarga
+Carnet ¦ Mục thông báo ¦ Pengumuman keluarga
 Nouvelles des nôtres ¦ Tin tức người nhà ¦ Kabar keluarga kita
-Anniversaires ¦ Sinh nhật ¦ Ulang tahun
+Anniversaires ¦ Ngày kỷ niệm ¦ Hari peringatan
 {n} centimes ¦ {n} xu ¦ {n} sen
 Le kilo de pain : environ {price}. ¦ Một ký bánh mì: khoảng {price}. ¦ Sekilo roti: sekitar {price}.
 Qui fait quoi ¦ Ai làm gì ¦ Siapa melakukan apa

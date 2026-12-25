@@ -105,7 +105,7 @@ choisis ▾ ¦ zgjidh ▾ ¦ agħżel ▾
 Relier à {name} ({meta}) ¦ Lidh me {name} ({meta}) ¦ Għaqqad ma’ {name} ({meta})
 Laisser de côté ¦ Lëre mënjanë ¦ Warrab
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Disa rreshta ngjajnë me disa kartela: zgjidh të duhurën (përndryshe lihen mënjanë). ¦ Xi ringieli jixbhu lil diversi skedi: agħżel it-tajba (inkella jiġu mwarrba).
-Ligne ¦ Rreshti ¦ Ringiela
+Ligne ¦ Vija ¦ Linja
 Ce qui va se passer ¦ Çfarë do të ndodhë ¦ X’se jiġri
 Impossible d’envoyer : {error} ¦ Dërgimi nuk u bë: {error} ¦ Ma setax jintbagħat: {error}
 contient « {text} » : compté comme {n} ¦ përmban «{text}»: numërohet si {n} ¦ fiha “{text}”: magħduda bħala {n}
@@ -166,8 +166,8 @@ Les figer ¦ Ngrii ato ¦ Iffriżahom
 TABLEUR ¦ FLETË LLOGARITËSE ¦ FOLJA ELETTRONIKA
 Nom du classeur… ¦ Emri i librit të punës… ¦ Isem il-workbook…
 Plage illisible : écris par exemple A1:C12. ¦ Zonë e palexueshme: shkruaj për shembull A1:C12. ¦ Firxa ma tinqarax: ikteb pereżempju A1:C12.
-Feuille ¦ Fleta ¦ Folja
-Plage ¦ Zona ¦ Firxa
+Feuille ¦ Gjethja ¦ Werqa
+Plage ¦ Gama ¦ Firxa
 Copier une fois (les chiffres ne bougent plus) ¦ Kopjo një herë (shifrat nuk lëvizin më) ¦ Ikkopja darba (in-numri ma jinbidlux aktar)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Mbaj lidhjen: diagrami ndjek librin e punës (mbahet i përditësuar) ¦ Żomm ir-rabta: id-dijagramma ssegwi l-workbook (miżmuma aġġornata)
 Lecture du classeur… ¦ Po lexohet libri i punës… ¦ Qed jinqara l-workbook…
@@ -310,7 +310,7 @@ Sans bordure ¦ Pa kufi ¦ Mingħajr bordura
 Graphique ¦ Grafik ¦ Grafika
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Një diagram me shifrat e përzgjedhjes: llojet e këshilluara për këtë zonë ¦ Dijagramma bin-numri tal-għażla: it-tipi rrakkomandati għal din il-firxa
 Choisir une fonction ¦ Zgjidh një funksion ¦ Agħżel funzjoni
-Fonction ¦ Funksioni ¦ Funzjoni
+Fonction ¦ Pozita ¦ Kariga
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, printim ¦ XLSX, ODS, CSV, TSV, JSON, PDF, ipprintjar
 ✓ Enregistrer et revenir ¦ ✓ Ruaj dhe kthehu ¦ ✓ Issejvja u erġa’ lura
 Plein écran (⛶) ¦ Ekran i plotë (⛶) ¦ Skrin sħiħ (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Fletë llogaritjeje ¦ Folja tal-kalkolu
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Fletë llogaritjeje: shkruaj për të shkruar në qelizën e zgjedhur ¦ Folja tal-kalkolu: ittajpja biex tikteb fiċ-ċellula magħżula
 Écrire dans la cellule ¦ Shkruaj në qelizë ¦ Ikteb fiċ-ċellula
 Panneau de droite ¦ Paneli i djathtë ¦ Pannell tal-lemin
-Feuilles ¦ Fletët ¦ Folji
+Feuilles ¦ Gjethet ¦ Weraq
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Kliko për të zgjedhur çfarë shihet këtu (shuma, mesatarja…) ¦ Ikklikkja biex tagħżel x’jidher hawn (somma, medja…)
 Enregistrer une copie dans le Tableur… ¦ Ruaj një kopje në Fletën llogaritëse… ¦ Issejvja kopja fil-Folja elettronika…
 Enregistrer une copie… ¦ Ruaj një kopje… ¦ Issejvja kopja…
@@ -678,7 +678,7 @@ Graphique avec les chiffres de la sélection ¦ Grafik me shifrat e përzgjedhje
 Tape pour écrire · = pour calculer · double-clic pour modifier · clic droit pour les actions · glisse le petit carré pour recopier ¦ Shkruaj për të shkruar · = për të llogaritur · klik i dyfishtë për të ndryshuar · klik i djathtë për veprimet · tërhiq katrorin e vogël për të kopjuar ¦ Ittajpja biex tikteb · = biex tikkalkula · klikk doppju biex teditja · klikk tal-lemin għall-azzjonijiet · kaxkar il-kwadru ż-żgħir biex tikkopja
 Entrée valide · Tab : case à droite · Échap annule · pendant une formule, clique ou glisse sur des cellules pour les y mettre ¦ Enter konfirmon · Tab: qeliza djathtas · Esc anulon · gjatë një formule, kliko ose tërhiq mbi qeliza për t’i futur ¦ Enter jikkonferma · Tab: ċellula fuq il-lemin · Esc jikkanċella · waqt formula, ikklikkja jew kaxkar fuq ċelluli biex iddaħħalhom
 Σ Somme ¦ Σ Shuma ¦ Σ Somma
-Nombre ¦ Numri ¦ Għadd
+Nombre ¦ Numri ¦ Numru
 Minimum ¦ Minimumi ¦ Minimu
 Maximum ¦ Maksimumi ¦ Massimu
 Somme ¦ Shuma ¦ Somma
@@ -774,7 +774,7 @@ Ce que le graphique attend ¦ Çfarë pret grafiku ¦ X’tistenna l-grafika
 Ce que le tableau attend ¦ Çfarë pret tabela ¦ X’tistenna t-tabella
 Ce que le recueil attend ¦ Çfarë pret përmbledhja ¦ X’tistenna l-ġabra
 Pyramide des âges ¦ Piramida e moshave ¦ Piramida tal-etajiet
-Courbes ¦ Vija ¦ Linji
+Courbes ¦ Lakore ¦ Kurvi
 Radar ¦ Radar ¦ Radar
 Barres groupées ¦ Shtylla të grupuara ¦ Vireg miġbura
 Camembert (une seule série) ¦ Byrek (vetëm një seri) ¦ Torta (serje waħda biss)
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Drejtkëndësha proporcionalë ¦ Rettangoli propor
 initiale ¦ inicial ¦ inizjali
 MAJUSCULES ¦ SHKRONJA TË MËDHA ¦ ITTRI KAPITALI
 minuscules ¦ shkronja të vogla ¦ ittri żgħar
-Capitale ¦ Me të madhe në fillim ¦ B’ittra kbira fil-bidu
+Capitale ¦ Kryeqytet ¦ Belt kapitali
 Plus petit ¦ Më i vogli ¦ L-iżgħar
 Plus grand ¦ Më i madhi ¦ L-akbar
 ✨ Remplissage instantané ¦ ✨ Mbushje e menjëhershme ¦ ✨ Mili istantanju

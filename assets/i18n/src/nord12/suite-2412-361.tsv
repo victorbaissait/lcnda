@@ -1,0 +1,1766 @@
+fr ¦ ru ¦ uk
+# diagram source
+Une image annotée : pas de chiffres. ¦ Аннотированное изображение: без цифр. ¦ Зображення з позначками: без цифр.
+# diagram vie
+Fratries ¦ Группы братьев и сестёр ¦ Групи братів і сестер
+Veufs (hommes) ¦ Вдовцы (мужчины) ¦ Удівці (чоловіки)
+Veuves (femmes) ¦ Вдовы (женщины) ¦ Удови (жінки)
+# diagrams render
+Droite nationale ¦ Национальные правые ¦ Національна правиця
+Non-inscrits ¦ Не входящие в группы ¦ Позафракційні члени
+Premier album ¦ Первый альбом ¦ Перший альбом
+Dernier album ¦ Последний альбом ¦ Останній альбом
+Dessin impossible ¦ Нарисовать невозможно ¦ Неможливо намалювати
+{x} (axe de droite) ¦ {x} (правая ось) ¦ {x} (права вісь)
+Dessin impossible : {x} ¦ Нарисовать невозможно: {x} ¦ Неможливо намалювати: {x}
+# diagrams
+Couleur choisie ¦ Выбранный цвет ¦ Обраний колір
+Couleur automatique ¦ Автоматический цвет ¦ Автоматичний колір
+Cercle complet (conseil) ¦ Полный круг (совет) ¦ Повне коло (рада)
+Petits partis ¦ Мелкие партии ¦ Малі партії
+# dna
+Puce / version ¦ Чип / версия ¦ Чіп / версія
+Consentement, cadre ¦ Согласие, рамки ¦ Згода, рамка
+Sosa {x}-{y} : {z} & {v} ¦ Соса {x}-{y}: {z} и {v} ¦ Sosa {x}-{y}: {z} і {v}
+Grappe {x} ({nom}) ¦ Кластер {x} ({nom}) ¦ Група {x} ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Свидетели одной профессии ¦ Свідки з тієї ж професії.
+# donnees ouvertes plus
+Romans ¦ Романы ¦ Романи
+# echanges
+Correspondants (registre de courriers) ¦ Корреспонденты (книга писем) ¦ Кореспонденти (реєстр листів)
+Trop gros ¦ Слишком большой ¦ Занадто великий
+Fichier .ics : naissances, mariages, décès, fêtes ¦ Файл .ics: рождения, браки, смерти, праздники ¦ Файл .ics: народження, шлюби, смерті, свята
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} отложено: в нём есть живой человек или конфиденциальная карточка. ¦ {x} відкладено: там є жива людина або конфіденційна картка.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} в твоих медиа: карточка медиа уйдёт без файла. ¦ {x} у твоїх медіа: картка медіа піде, без файлу.
+# editorkeys
+Avancer de 10 s ¦ Вперёд на 10 с ¦ Перемотати вперед на 10 с
+Reculer de 10 s ¦ Назад на 10 с ¦ Перемотати назад на 10 с
+Plus fort ¦ Громче ¦ Гучніше
+Moins fort ¦ Тише ¦ Тихіше
+Saut de page ¦ Разрыв страницы ¦ Розрив сторінки
+Tabulation, case suivante, niveau de liste ¦ Табуляция, следующая ячейка, уровень списка ¦ Табуляція, наступна клітинка, рівень списку
+Coller les valeurs ¦ Вставить значения ¦ Вставити значення
+Une personne dans la cellule ¦ Человек в ячейке ¦ Одна особа в клітинці
+Écrire dans la case ¦ Править ячейку ¦ Редагувати клітинку
+Somme automatique ¦ Автосумма ¦ Автосума
+Valider et descendre ¦ Подтвердить и вниз ¦ Підтвердити і вниз
+Valider et aller à droite ¦ Подтвердить и вправо ¦ Підтвердити і вправо
+Annuler la saisie ¦ Отменить ввод ¦ Скасувати введення
+Lire depuis cette diapositive ¦ Играть с этого слайда ¦ Відтворити з цього слайда
+Lire depuis le début ¦ Играть с начала ¦ Відтворити з початку
+Écrire dans l’objet choisi ¦ Вводить в выбранный объект ¦ Писати в обраний об’єкт
+Ne rien choisir / finir d’écrire ¦ Ничего не выбирать / закончить ввод ¦ Нічого не вибирати / закінчити введення
+Déplacer de 1 point (⇧ : 10) ¦ Сдвинуть на 1 пт (⇧: 10) ¦ Перемістити на 1 пункт (⇧: 10)
+Décaler de 1 cm ¦ Сдвинуть на 1 см ¦ Зсунути на 1 см
+Main (en restant appuyé) ¦ Рука (удерживая) ¦ Рука (утримуючи)
+Arrêter le tracé, ne rien choisir ¦ Остановить рисование, ничего не выбирать ¦ Зупинити малювання, нічого не вибирати
+Finir le tracé ¦ Завершить контур ¦ Завершити контур
+Pièce (ou tourner l’objet choisi) ¦ Комната (или повернуть выбранный объект) ¦ Кімната (або повернути обраний об’єкт)
+Pièce de forme libre ¦ Комната свободной формы ¦ Кімната вільної форми
+Reculer (plusieurs fois : plus vite) ¦ Назад (несколько раз: быстрее) ¦ Перемотати назад (кілька разів: швидше)
+Arrêter (tenu + J ou L : une image) ¦ Стоп (удерживая + J или L: один кадр) ¦ Зупинити (утримувати + J або L: один кадр)
+Écouter / pause ¦ Воспроизведение / пауза ¦ Слухати / пауза
+Couper la sélection ¦ Вырезать выделение ¦ Вирізати виділене
+Enregistrer une copie du projet ¦ Сохранить копию проекта ¦ Зберегти копію проєкту
+Insérer l’heure (transcription) ¦ Вставить время (расшифровка) ¦ Вставити час (транскрипція)
+Reculer (⇧ : agrandir la sélection) ¦ Назад (⇧: расширить выделение) ¦ Назад (⇧: розширити виділення)
+Avancer (⇧ : agrandir la sélection) ¦ Вперёд (⇧: расширить выделение) ¦ Вперед (⇧: розширити виділення)
+Valider (recadrage, plume) ¦ Подтвердить (кадрирование, перо) ¦ Підтвердити (кадрування, перо)
+Pinceau plus petit ¦ Кисть меньше ¦ Менший пензель
+Pinceau plus grand ¦ Кисть больше ¦ Більший пензель
+Lasso ¦ Лассо ¦ Лассо
+Réparer (plis, déchirures) ¦ Исправить (сгибы, разрывы) ¦ Відновити (складки, розриви)
+Déplacer l’objet ¦ Переместить объект ¦ Перемістити об’єкт
+Fond / contour ¦ Заливка / обводка ¦ Заливка / контур
+Tout le plan de travail ¦ Вся монтажная область ¦ Вся робоча область
+Ne rien sélectionner / sortir du groupe ¦ Ничего не выбирать / выйти из группы ¦ Нічого не вибирати / вийти з групи
+Terminer le tracé ¦ Завершить контур ¦ Завершити контур
+Sélection directe ¦ Прямое выделение ¦ Пряме виділення
+Retourner horizontalement ¦ Отразить по горизонтали ¦ Відобразити горизонтально
+Retourner verticalement ¦ Отразить по вертикали ¦ Відобразити вертикально
+Page suivante › ¦ Следующая страница › ¦ Наступна сторінка ›
+Enregistrer le son fini ¦ Сохранить готовый звук ¦ Зберегти готовий звук
+Réglages et courbe ¦ Настройки и кривая ¦ Налаштування і крива
+Redresser l’horizon (tracer une ligne) ¦ Выровнять горизонт (провести линию) ¦ Вирівняти горизонт (провести лінію)
+PDF avec fond perdu et traits de coupe ¦ PDF с выпуском за обрез и метками реза ¦ PDF з обрізними полями і мітками обрізу
+Repères et marges ¦ Направляющие и поля ¦ Напрямні і поля
+Autres boutons ¦ Другие кнопки ¦ Інші кнопки
+Mon raccourci ¦ Мой ярлык ¦ Моя комбінація клавіш
+# elections
+{x} élections ¦ Выборов: {x} ¦ {x} виборів
+# employers
+Dirigeants ¦ Руководители ¦ Керівники
+Usine, atelier, magasin ¦ Фабрика, мастерская, магазин ¦ Фабрика, майстерня, крамниця
+Raison sociale complète ¦ Полное зарегистрированное название ¦ Повна зареєстрована назва
+Autres noms, enseigne ¦ Другие названия, торговая марка ¦ Інші назви, торгова назва
+Forme juridique ¦ Организационно-правовая форма ¦ Організаційно-правова форма
+Site internet ¦ Сайт ¦ Веб-сайт
+Logo (adresse d’une image) ¦ Логотип (адрес изображения) ¦ Логотип (адреса зображення)
+Au moins 3 lettres. ¦ Минимум 3 буквы. ¦ Щонайменше 3 літери.
+créée le {x} ¦ основана {x} ¦ заснована {x}
+# enquete photo aides
+Pochoir ¦ Трафарет ¦ Трафарет
+Reflets ¦ Отблески ¦ Відблиски
+Exercices ¦ Упражнения ¦ Вправи
+# enquete photo guides2 data
+Cerceau ¦ Обруч ¦ Обруч
+# enquete photo plaques data
+Je me souviens ¦ Je me souviens ¦ Je me souviens
+# enquete photo plaques
+Coque ¦ Корпус ¦ Корпус
+# enquete photo
+Visages (sur l’ordinateur) ¦ Лица (на компьютере) ¦ Обличчя (на комп’ютері)
+Essai de police ¦ Проба шрифта ¦ Тест шрифту
+# epoque travail
+Les fléaux des cultures ¦ Вредители и болезни культур ¦ Шкідники посівів
+Grèves des alentours ¦ Забастовки в округе ¦ Страйки в околицях
+# faces
+Impossible de charger le modèle ¦ Не удалось загрузить модель ¦ Не вдалося завантажити модель
+# fiches plus
+12 mars 1916 ¦ 12 марта 1916 ¦ 12 березня 1916
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Абзацы, заголовки, списки, полужирный, курсив, ссылки ¦ Абзаци, заголовки, списки, жирний, курсив, посилання
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Ведётся автоматически: профессия, место, период ¦ Оновлюється саме: професія, місце, період
+Politique ¦ Политика ¦ Політика
+Bloc indisponible. ¦ Блок недоступен. ¦ Блок недоступний.
+citation · --- trait ¦ цитата · --- линия ¦ цитата · --- лінія
+{nom} (nouvelle) ¦ {nom} (новый) ¦ {nom} (нова)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ Аэрофото {x} (IGN, один год) ¦ Аерофото {x} (IGN, один рік)
+Limites des communes en {x} (IGN, à superposer) ¦ Границы коммун в {x} (IGN, для наложения) ¦ Межі громад у {x} (IGN, для накладання)
+Vienne — photos aériennes de {x} ¦ Вена — аэрофото {x} ¦ Відень — аерофото {x}
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Брюссель — аэрофото {x} (Bruciel) ¦ Брюссель — аерофото {x} (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Южный Тироль — аэрофото {x} ¦ Південний Тироль — аерофото {x}
+# genealogies
+Mettre de côté ¦ Отложить ¦ Відкласти
+(ouverte : {nom}) ¦ (открыто: {nom}) ¦ (відкрито: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Графики → Мои графики ¦ Графіки → Мої графіки
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ Ни одной известной битвы в 15 км от этого места. ¦ Немає відомих битв ближче ніж за 15 км від цього місця.
+Aucune voie romaine connue à moins de 2 km. ¦ Ни одной известной римской дороги в 2 км. ¦ Немає відомих римських доріг ближче ніж за 2 км.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Ни одного маяка, свет которого сюда доходил. ¦ Немає маяка, чиє світло сюди доходило.
+# house lib
+Portes ¦ Двери ¦ Двері
+Tiroirs ¦ Ящики ¦ Шухляди
+ex. vers 1880 ¦ напр. около 1880 ¦ напр. близько 1880
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — 3D-наборы (мебель, ферма, природа…) ¦ Quaternius — 3D-пакети (меблі, ферма, природа…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Большой холст 100 F (162 × 130) ¦ Великий полотно 100 F (162 × 130)
+Toile posée à plat au sol ¦ Холст, положенный на пол ¦ Полотно, покладене на підлогу
+Toiles empilées contre le mur ¦ Холсты, составленные у стены ¦ Полотна, складені біля стіни
+Porte-toiles (casier à toiles) ¦ Стойка для холстов ¦ Стійка для полотен
+Boîte de peinture (ouverte) ¦ Коробка с красками (открытая) ¦ Скринька з фарбами (відкрита)
+Pot de pinceaux ¦ Банка с кистями ¦ Глечик для пензлів
+Selle de sculpteur (terre en cours) ¦ Скульпторская подставка (глина в работе) ¦ Підставка скульптора (глина в роботі)
+Sellette de sculpteur avec sculpture ¦ Скульпторский табурет со скульптурой ¦ Табурет скульптора зі скульптурою
+Établi de menuisier (avec valet) ¦ Столярный верстак (с зажимом) ¦ Верстак столяра (з упором)
+Panneau d’outils de menuisier ¦ Панель столярных инструментов ¦ Панель столярних інструментів
+Établi bas de cordonnier ¦ Низкий сапожный верстак ¦ Низький верстак шевця
+Pied de fer (enclume de cordonnier) ¦ Сапожная железная колодка ¦ Залізна колодка шевця
+Étagère à formes et chaussures ¦ Полка с колодками и обувью ¦ Полиця з колодками і взуттям
+Fer à repasser à braises ¦ Угольный утюг ¦ Праска на вугіллі
+Planche à repasser ancienne ¦ Старая гладильная доска ¦ Стара дошка для прасування
+Barre à crochets (viande) ¦ Крючья для мяса (рейка) ¦ Планка з гачками (м’ясо)
+Étagère à bocaux de bonbons ¦ Полка с банками конфет ¦ Полиця з банками цукерок
+Sacs de grains et de farine ¦ Мешки с зерном и мукой ¦ Мішки зерна і борошна
+Établi d’horloger (avec loupe) ¦ Часовой верстак (с лупой) ¦ Верстак годинникаря (з лупою)
+Mur d’horloges en réparation ¦ Стена часов в ремонте ¦ Стіна годинників у ремонті
+Presse à bras (imprimerie) ¦ Ручной печатный станок ¦ Ручний прес (друкарня)
+Casse à caractères (sur son rang) ¦ Наборная касса (на своём месте) ¦ Касса літер (на своєму місці)
+Presse à relier (à vis) ¦ Переплётный пресс (винтовой) ¦ Палітурний прес (гвинтовий)
+Fauteuil de pose avec appui-tête ¦ Кресло для позирования с подголовником ¦ Крісло для позування з підголівником
+Tableau noir sur chevalet ¦ Классная доска на мольберте ¦ Чорна дошка на мольберті
+Vitrine à instruments ¦ Шкаф с инструментами ¦ Шафа з інструментами
+Miroir et tablette de barbier ¦ Зеркало и полочка цирюльника ¦ Дзеркало і поличка перукаря
+Paire de meules (moulin) ¦ Пара жерновов (мельница) ¦ Пара жорен (млин)
+Ruche en paille sur son banc ¦ Соломенный улей на подставке ¦ Соломляний вулик на лаві
+Carreau à dentelle sur pied ¦ Кружевная подушка на подставке ¦ Подушка для плетіння мережива на підставці
+Bureau de notaire ¦ Нотариальный стол ¦ Стіл нотаріуса
+Lampe de mineur ¦ Шахтёрская лампа ¦ Шахтарська лампа
+Filets de pêche à sécher ¦ Сохнущие рыболовные сети ¦ Рибальські сіті, що сохнуть
+Coffre de marin ¦ Морской сундук моряка ¦ Моряцька скриня
+Tambour du garde champêtre ¦ Барабан сельского сторожа ¦ Барабан сільського сторожа
+Affiche encadrée ¦ Постер в раме ¦ Оправлений плакат
+Grande affiche encadrée ¦ Большой постер в раме ¦ Великий оправлений плакат
+# house pics
+Cadre peint ¦ Нарисованная рама ¦ Розписана рамка
+# house plus
+Impossible de lire {x} ¦ Не удаётся прочитать {x} ¦ Не вдається прочитати {x}
+# house
+Choisir, déplacer (V) ¦ Выбрать, переместить (V) ¦ Вибрати, перемістити (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Сдвинуть вид или пробел (H) ¦ Перемістити вид або пробіл (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Прямоугольная комната, включая стены (R): перетащить ¦ Прямокутна кімната, разом зі стінами (R): перетягнути
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Пустота, шахта, двойная высота (O): перетащить, без стен ¦ Порожнеча, сходовий отвір, подвійна висота (O): перетягнути, без стін
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Комната произвольной формы, без стен (P): по щелчку на каждый угол ¦ Кімната довільної форми, без стін (P): клік на кожному куті
+Porte (D) : clic sur un mur ¦ Дверь (D): щелчок по стене ¦ Двері (D): клік на стіні
+Fenêtre (F) : clic sur un mur ¦ Окно (F): щелчок по стене ¦ Вікно (F): клік на стіні
+Cote, mesure (M) : deux clics ¦ Размер, измерение (M): два щелчка ¦ Розмір, вимір (M): два кліки
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Метка-стрелка (E): щелчок по точке, затем щелчок, где написать ¦ Стрілчаста мітка (E): клік на точку, потім клік туди, де писати
+Heure (vue 3D) ¦ Время (3D-вид) ¦ Час (3D-вигляд)
+Mur · ¦ Стена · ¦ Стіна ·
+Aile {x} ¦ Крыло {x} ¦ Крило {x}
+Recensement {x}{y}{z} ¦ Перепись {x}{y}{z} ¦ Перепис {x}{y}{z}
+{x} m sous plafond ¦ {x} м до потолка ¦ {x} м до стелі
+{nom} (couleurs) ¦ {nom} (цвета) ¦ {nom} (кольори)
+# hypotheses
+Relation familiale ¦ Родственная связь ¦ Родинний зв’язок
+pas de lieu choisi ¦ место не выбрано ¦ місце не вибрано
+Retenue ¦ Принято ¦ Прийнято
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Эта карточка заблокирована: сравнение только для чтения. ¦ Ця картка заблокована: порівняння лише для читання.
+Retenue {x} ¦ Принято {x} ¦ Прийнято {x}
+— fiche mise à jour ({x}) ¦ — карточка обновлена ({x}) ¦ — картку оновлено ({x})
+Réponse « {x} » retirée ¦ Ответ «{x}» удалён ¦ Відповідь «{x}» прибрано
+Preuve « {nom} » retirée ¦ Свидетельство «{nom}» удалено ¦ Доказ «{nom}» прибрано
+# ia en ligne
+Traduction d’une page du site ¦ Перевод страницы сайта ¦ Переклад сторінки сайту
+# images similaires
+Image vide ¦ Пустое изображение ¦ Порожнє зображення
+Fichier introuvable ({x}) ¦ Файл не найден ({x}) ¦ Файл не знайдено ({x})
+# imports plus
+Colonne du fichier ¦ Столбец файла ¦ Стовпець файлу
+Je cherche les fiches qui leur ressemblent ¦ Ищу карточки, похожие на них ¦ Шукаю картки, схожі на них
+Je cherche si ces personnes sont déjà dans ta base ¦ Проверяю, нет ли этих людей уже в твоей базе ¦ Перевіряю, чи ці люди вже є у твоїй базі
+Ligne du tableau ¦ Строка таблицы ¦ Рядок таблиці
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Похоже, никого из этих людей ещё нет в твоей базе. ¦ Схоже, жодна з цих людей ще не є у твоїй базі.
+Déjà juste ¦ Уже верно ¦ Вже правильно
+Ajouter les coordonnées ¦ Добавить координаты ¦ Додати координати
+Remplacer les coordonnées ¦ Заменить координаты ¦ Замінити координати
+? Plusieurs lieux de ce nom ¦ ? Несколько мест с таким названием ¦ ? Кілька місць із такою назвою
+— lequel ? — ¦ — какое именно? — ¦ — котре? —
+Impossible de chercher les fiches : {x} ¦ Не удаётся найти карточки: {x} ¦ Не вдається шукати картки: {x}
+{x} sur les liens ¦ {x} по ссылкам ¦ {x} про посилання
+(ligne {x}) ¦ (строка {x}) ¦ (рядок {x})
+Rien de nouveau : {x} déjà dans ta base. ¦ Ничего нового: {x} уже есть в твоей базе. ¦ Нічого нового: {x} вже є у твоїй базі.
+{x} ({y} dans le fichier {z}) ¦ {x} ({y} в файле {z}) ¦ {x} ({y} у файлі {z})
+{x} avec d’autres coordonnées ¦ {x} с другими координатами ¦ {x} з іншими координатами
+{x} à choisir ¦ {x} на выбор ¦ {x} на вибір
+# inattendues3 b
+Temps (minutes) ¦ Время (минуты) ¦ Час (хвилини)
+# inattendues3
+Mon enfance ¦ Моё детство ¦ Моє дитинство
+Mon premier travail, mon premier salaire. ¦ Моя первая работа, моя первая зарплата. ¦ Моя перша робота, моя перша зарплата.
+Notre mariage, notre installation. ¦ Наша свадьба, наше обустройство. ¦ Наше весілля, облаштування дому.
+Disparu ¦ Пропал без вести ¦ Безвісти зниклий
+# journee
+De la fiche ¦ Из карточки ¦ З картки
+Fiche du métier ¦ Карточка профессии ¦ Картка професії
+Le récit s’écrit ¦ История пишется ¦ Історія пишеться
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Ориентиры: {z} ✓ из карточки · 📚 ссылка (источник указан) · 💭 придуманная фраза ¦ {nom} {x} {y} Орієнтири: {z} ✓ з картки · 📚 посилання (джерело вказано) · 💭 вигадане речення
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x}, возможно, ещё жив(а): эта история о живом человеке. Спроси разрешения, прежде чем ею делиться. ¦ {x} можливо ще серед живих: ця історія розповідає про живу людину. Перш ніж ділитися нею, спитай дозволу в цієї людини.
+# keynote
+Ligne droite ¦ Прямая ¦ Пряма лінія
+Voile ¦ Парусный спорт ¦ Вітрильний спорт
+{x} · {y} × {z} points ¦ {x} · {y} × {z} точек ¦ {x} · {y} × {z} точок
+{nom} — diapositive {x} ¦ {nom} — слайд {x} ¦ {nom} — слайд {x}
+# layout
+Texte courant ¦ Основной текст ¦ Основний текст
+Titre courant ¦ Колонтитул ¦ Колонтитул
+A-Gabarit ¦ A-Мастер ¦ A-шаблон
+Sur-titre ¦ Надзаголовок ¦ Надзаголовок
+Filet haut ¦ Верхняя линейка ¦ Верхня лінія
+Filet bas ¦ Нижняя линейка ¦ Нижня лінія
+Arbre (suite) ¦ Дерево (продолжение) ¦ Дерево (продовження)
+Repères (suite) ¦ Ориентиры (продолжение) ¦ Орієнтири (продовження)
+La famille en photos ¦ Семья на фотографиях ¦ Родина у фотографіях
+Le chef de famille ¦ Глава семьи ¦ Голова родини
+Les enfants (suite) ¦ Дети (продолжение) ¦ Діти (продовження)
+Notre ancêtre commun ¦ Наш общий предок ¦ Наш спільний предок
+Souvenirs de la journée ¦ Воспоминания о дне ¦ Спогади дня
+automatique si vide ¦ автоматически, если пусто ¦ автоматично, якщо порожньо
+Rectangle (M) ¦ Прямоугольник (M) ¦ Прямокутник (M)
+Ellipse (L) ¦ Эллипс (L) ¦ Еліпс (L)
+Polygone (Y) ¦ Многоугольник (Y) ¦ Многокутник (Y)
+Main (H) ¦ Рука (H) ¦ Рука (H)
+7 mai 1850 ¦ 7 мая 1850 ¦ 7 травня 1850
+A Texte ¦ A Текст ¦ A Текст
+Sommaire : styles ¦ Содержание: стили ¦ Зміст: стилі
+mm · fond perdu ¦ мм · вылеты ¦ мм · виріз
+réf. {x} ¦ ср. {x} ¦ див. {x}
+fond perdu {x} mm ¦ обрезной формат {x} мм ¦ виріз {x} мм
+page {x} · ¦ страница {x} · ¦ сторінка {x} ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · страница {x} · {y} × {z} мм · обрезной формат {v} мм · {w} ¦ {nom} · сторінка {x} · {y} × {z} мм · виріз {v} мм · {w}
+# lecture autrefois
+Dictionnaire ¦ Словарь ¦ Словник
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livres 10 sous, 1 200 франків, 45 NF
+Meilleur : {a} % ¦ Лучший: {a} % ¦ Найкраще: {a} %
+# lieux a placer
+Toujours me demander sans proposer ¦ Всегда спрашивай меня, ничего не предлагая ¦ Завжди питай мене, нічого не пропонуючи
+Rapprocher St / Saint, accents, tirets, majuscules ¦ Сопоставлять St / Saint, без учёта акцентов, дефисов и регистра ¦ Зіставляти St / Saint, наголоси, дефіси, великі літери
+Plusieurs communes ¦ Несколько коммун ¦ Кілька комун
+# lightbox layout
+Cote, registre, lien, pages ¦ Шифр, книга, ссылка, страницы ¦ Шифр, реєстр, посилання, сторінки
+Transcription (OCR, manuscrit, atelier) ¦ Расшифровка (OCR, рукопись, мастерская) ¦ Транскрипція (OCR, рукопис, майстерня)
+Boutons (comparer, tourner, retoucher…) ¦ Кнопки (сравнить, повернуть, ретушь…) ¦ Кнопки (порівняти, повернути, ретушувати…)
+Colonne de droite ¦ Правая колонка ¦ Права колонка
+Ma visionneuse ¦ Мой просмотрщик ¦ Мій переглядач
+# links
+marquer comme vues ¦ отметить как просмотренные ¦ позначити як переглянуте
+Nom de famille seulement (facultatif) ¦ Только фамилия (необязательно) ¦ Лише прізвище (необов’язково)
+40 secondes ¦ 40 секунд ¦ 40 секунд
+# livrets
+Depuis 2003 (parents, enfants) ¦ С 2003 года (родители, дети) ¦ Від 2003 (батьки, діти)
+Mariage religieux ¦ Церковный брак ¦ Релігійний шлюб
+Livret bleu (1877) ¦ Синяя книга семьи (1877) ¦ Синя книжка (1877)
+Livret vert (1975) ¦ Зелёная книга семьи (1975) ¦ Зелена книжка (1975)
+Polices ¦ Шрифты ¦ Шрифти
+arrondis ¦ скруглённые ¦ заокруглені
+Filets, cadres ¦ Линейки, рамки ¦ Лінії, рамки
+Mon livret ¦ Моя семейная книга ¦ Моя книжка
+Fiche reliée ¦ Прошитая карточка ¦ Прив’язана картка
+Mention de mariage ¦ Запись о браке ¦ Примітка про шлюб
+Devant (officier) ¦ Перед (священником) ¦ Перед (священник)
+Page 1 ¦ Страница 1 ¦ Сторінка 1
+Enfant n°{x}{y} ¦ Ребёнок № {x}{y} ¦ Дитина №{x}{y}
+Titres {x} ¦ Заголовки {x} ¦ Заголовки {x}
+# lot
+Espaces ¦ Пробелы ¦ Пробіли
+Selon ¦ По ¦ За
+Miroir (gauche ↔ droite) ¦ Зеркало (слева ↔ справа) ¦ Дзеркало (ліворуч ↔ праворуч)
+Retourner (haut ↕ bas) ¦ Отразить (сверху ↕ вниз) ¦ Перевернути (вгору ↕ вниз)
+# lot10 regles actes
+Les mariages par mois ¦ Браки по месяцам ¦ Шлюби за місяцями
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Оползни, обвалы, пустоты ¦ Зсуви, обвали, порожнини
+Les relais de poste autour ¦ Почтовые станции поблизости ¦ Поштові станції поруч
+Avalanches historiques ¦ Исторические лавины ¦ Історичні лавини
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (ссылки на Исторический словарь Швейцарии) ¦ Wikidata (посилання на Dictionnaire historique de la Suisse)
+# lot10 voir village
+Sites officiels (liens) ¦ Официальные сайты (ссылки) ¦ Офіційні сайти (посилання)
+# lot8 ciel metier
+Le jour de son baptême ¦ В день их крещения ¦ День хрещення
+Le jour de sa naissance ¦ В день их рождения ¦ День народження
+Le jour de son mariage ¦ В день их свадьбы ¦ День весілля
+Le jour de sa mort ¦ В день их смерти ¦ День смерті
+Le jour de son enterrement ¦ В день их похорон ¦ День похорону
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Википедия, CC BY-SA 4.0) ¦ {nom} (Вікіпедія, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Для этой коммуны (по Wikidata) не известно ни одного сеньора. ¦ Для цієї комуни не відомо жодного сеньйора (у Wikidata).
+Aucune foire connue à moins de 15 km. ¦ В радиусе 15 км не известно ни одной ярмарки. ¦ Жодного відомого ярмарку в радіусі 15 км.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Тур де Франс здесь никогда не стартовал и не финишировал. ¦ Тур де Франс ніколи тут не стартував і не фінішував.
+Pas d’Exposition universelle ici. ¦ Всемирной выставки здесь не было. ¦ Світової виставки тут не було.
+Aucune création connue ici. ¦ Здесь не известно ни одной премьеры. ¦ Тут не відомо жодної прем’єри.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Википедия, CC BY-SA 4.0 {y} ¦ {x} — Вікіпедія, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Википедия, CC BY-SA 4.0 ¦ {x} — Вікіпедія, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), «считается тем же, что» (P460) {x} ¦ Wikidata (CC0), «вважається тим самим, що» (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Диссертация по фармации ¦ Дисертація з фармації
+Thèse de droit ¦ Диссертация по праву ¦ Дисертація з права
+Thèse vétérinaire ¦ Диссертация по ветеринарии ¦ Дисертація з ветеринарії
+Les grands voyages ¦ Большие путешествия ¦ Великі подорожі
+Le prix du sel (avant 1790) ¦ Цена соли (до 1790 года) ¦ Ціна солі (до 1790)
+L’octroi ¦ Городская пошлина (октруа) ¦ Міське мито
+Les journaux du département ¦ Газеты департамента ¦ Газети департаменту
+Son nom dans toutes les langues ¦ Имя на всех языках ¦ Ім’я всіма мовами
+La planète de son vivant (humains, CO₂, température) ¦ Планета при жизни (люди, CO₂, температура) ¦ Планета за життя (люди, CO₂, температура)
+Les étoiles nouvelles qu’il a pu voir ¦ Новые звёзды, которые могли быть видны ¦ Нові зорі, які могли бути видні
+Les premières ascensions de son vivant (100 km) ¦ Первые восхождения при жизни (100 км) ¦ Перші сходження за життя (100 км)
+Les célébrités de passage dans ses communes ¦ Знаменитости, проезжавшие через коммуны ¦ Знамениті гості цих комун
+Napoléon, les rois et les grands voyages chez lui ¦ Наполеон, короли и большие путешествия рядом с домом ¦ Наполеон, королі та великі подорожі поблизу дому
+Les compagnons du Tour de France ¦ Компаньоны Тур де Франс (подмастерья) ¦ Compagnons du Tour de France (підмайстри)
+Ses décorations expliquées ¦ Награды, разъяснённые ¦ Пояснення нагород
+Les uniformes de son époque ¦ Мундиры той эпохи ¦ Мундири тієї епохи
+Les coutumes du mariage dans sa région ¦ Свадебные обычаи края ¦ Весільні звичаї краю
+Le deuil de son temps ¦ Траур того времени ¦ Жалоба тієї епохи
+Les nourrices ¦ Кормилицы ¦ Годувальниці
+Le prix du sel (gabelle) de son pays ¦ Цена соли (габель) в стране ¦ Ціна солі (габель) у цьому краї
+L’éclairage de sa rue ¦ Освещение улицы ¦ Освітлення вулиці
+La planète cette année-là ¦ Планета в том году ¦ Планета того року
+Le pape cette année-là ¦ Папа в том году ¦ Папа того року
+Une étoile nouvelle cette année-là ¦ Новая звезда в том году ¦ Нова зоря того року
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Старые фотографии в Europeana ¦ Старі фото на Europeana
+Les fleurs sauvages du pays ¦ Местные полевые цветы ¦ Місцеві дикі квіти
+Ce qu’on entendait au phonographe à ses 20 ans ¦ Что слышали на фонографе в 20 лет ¦ Що звучало з фонографа у двадцять років
+Les chansons de son enfance ¦ Песни детства ¦ Пісні з дитинства
+Ses livres d’école ¦ Школьные учебники ¦ Шкільні підручники
+Les jouets de son enfance ¦ Игрушки детства ¦ Іграшки з дитинства
+Les marques nées de son vivant ¦ Марки, появившиеся при жизни ¦ Торгові марки, що з’явилися за життя
+Les voitures de ses 30 ans ¦ Автомобили, когда было 30 лет ¦ Автомобілі часів тридцятиріччя
+Le livre de cuisine de son époque ¦ Поваренная книга того времени ¦ Кулінарна книга тієї доби
+Lettres et souvenirs de 14-18 de sa commune ¦ Письма и воспоминания 1914–1918 из этой коммуны ¦ Листи і спогади 1914–18 років із комуни
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Перевести письмо. Отправляется: текст для перевода. ¦ Перекласти лист. Надсилається: текст для перекладу.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Просмотреть мою библиотеку Zotero. Ничего не отправляется. ¦ Переглянь мою бібліотеку Zotero. Нічого не надсилається.
+Un mot de passe d’application de ton agenda. ¦ Пароль приложения для твоего календаря. ¦ Пароль застосунку для твого календаря.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Отправить приглашения на семейную встречу через твою почту. ¦ Надішли запрошення на родинну зустріч через свою пошту.
+Transcription sur mon serveur ¦ Расшифровка на своём сервере ¦ Транскрипція на моєму сервері
+Clé de secours de la copie en ligne ¦ Резервный ключ онлайн-копии ¦ Ключ відновлення онлайн-копії
+# meteo
+Gris, de la pluie dans la région ¦ Серо, в регионе дождь ¦ Сіро, у регіоні дощ
+Matin ¦ Утро ¦ Ранок
+vent ¦ ветер ¦ вітер
+Entre −450 et 8 900 m. ¦ Между −450 и 8 900 м. ¦ Від −450 до 8 900 м.
+Altitude impossible. ¦ Невозможная высота. ¦ Неможлива висота.
+Inhumé ¦ Похоронен ¦ Похований
+carreaux ¦ квадраты ¦ клітинки сітки
+vent {x} km/h ¦ ветер {x} км/ч ¦ вітер {x} км/год
+{x} l’après-midi ¦ {x} после полудня ¦ {x} після полудня
+À l’heure de l’acte (≈ {x}) : {y}. ¦ На момент записи (≈ {x}): {y}. ¦ На момент запису (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — твоё место {x}{y} ¦ — твоє місце {x}{y}
+Carreau {x} ¦ Квадрат {x} ¦ Клітинка {x}
+{x} (carte du relief) ¦ {x} (карта рельефа) ¦ {x} (карта рельєфу)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (вся Европа) · ¦ 20CR {x}–{y} (уся Європа) ·
+heures depuis {x} ¦ часов с {x} ¦ погодинні дані від {x}
+altitudes : {x} de 1°{y} ¦ высоты: {x} из 1°{y} ¦ висоти: {x} з 1°{y}
+# metiers anciens
+Images libres ¦ Свободные изображения ¦ Вільні зображення
+Du même domaine ¦ Из той же области ¦ З тієї самої галузі
+Prendre ces images ¦ Взять эти изображения ¦ Взяти ці зображення
+Pas dans le dictionnaire ¦ Нет в словаре ¦ Немає в словнику
+Exercé par un ancêtre ¦ Практиковался предком ¦ Виконував предок
+Ma famille d’abord ¦ Сначала своя семья ¦ Спершу моя родина
+Le plus d’ancêtres ¦ Больше всего предков ¦ Найбільше предків
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ «{nom}» пока нет в словаре старинных профессий. Записать, чем занимался, можно через «✎ Дополнить карточку». ¦ «{nom}» ще немає в словнику старих ремесел. Ти можеш сам описати, чим ця людина займалася, у «✎ Доповнити картку».
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Это также современная ремесленная профессия (официальный список 2015 года, область «{x}»). ¦ Це також сучасне ремесло (офіційний перелік 2015 року, галузь «{x}»).
+Fiche « {x} » ¦ Карточка «{x}» ¦ Картка «{x}»
+**Ses outils** : {x}. ¦ **Инструменты**: {x}. ¦ **Інструменти**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Другая профессия, чем у родителя ¦ Інше ремесло, ніж у батьків
+Fils qui reprennent le métier de leur père ¦ Сыновья, продолжившие профессию отца ¦ Сини, що продовжують батьківське ремесло
+Filles qui reprennent le métier de leur mère ¦ Дочери, продолжившие профессию матери ¦ Доньки, що продовжують материне ремесло
+{x} sur {y} ({z} %) ¦ {x} из {y} ({z} %) ¦ {x} з {y} ({z} %)
+# modeles blocs
+Lien avec la personne ¦ Связь с человеком ¦ Зв’язок з людиною
+Lieu de l’enregistrement ¦ Место записи ¦ Місце реєстрації
+Militaire (registre matricule) ¦ Военный (послужной список) ¦ Військовий (послужний список)
+Parcours sur la carte ¦ Маршрут на карте ¦ Маршрут на карті
+Blessures, maladies ¦ Ранения, болезни ¦ Поранення, хвороби
+Compagnon d’armes ¦ Соратник по оружию ¦ Побратим
+Premier lieu de vie à l’arrivée ¦ Первое место жительства по прибытии ¦ Перше місце проживання після прибуття
+Nationalité notée ¦ Указанное гражданство ¦ Записане громадянство
+Ménage (qui vit avec lui ou elle) ¦ Домохозяйство (с кем живёт) ¦ Домогосподарство (хто живе разом)
+Part reçue ¦ Полученная доля ¦ Отримана частка
+Valeur de la part ¦ Стоимость доли ¦ Вартість частки
+Biens transmis ¦ Переданное имущество ¦ Передане майно
+Témoin (2) ¦ Свидетель (2) ¦ Свідок (2)
+Dispense ¦ Диспенсация ¦ Дозвіл
+Récit de la noce ¦ Рассказ о свадьбе ¦ Розповідь про весілля
+Baptême le ¦ Крещён ¦ Хрещення, дата
+Église, paroisse ¦ Церковь, приход ¦ Церква, парафія
+Sage-femme, déclarant ¦ Повитуха, заявитель ¦ Повитуха, заявник
+Prénoms donnés ¦ Данные имена ¦ Дані імена
+Pêche, campagne ¦ Рыбный промысел, рейс ¦ Лов риби, плавання
+Rôle d’équipage, photos ¦ Судовая роль, фото ¦ Судновий екіпаж, фото
+Usine, atelier ¦ Завод, цех ¦ Фабрика, майстерня
+Livret ouvrier, matricule ¦ Рабочая книжка, табельный номер ¦ Трудова книжка, табельний номер
+Syndicat, mutuelle ¦ Профсоюз, взаимопомощь ¦ Профспілка, взаємодопомога
+Accidents, grèves, souvenirs ¦ Несчастные случаи, забастовки, воспоминания ¦ Нещасні випадки, страйки, спогади
+Photos, fiches de paie ¦ Фото, расчётные листки ¦ Фото, розрахункові листки
+Terres (telles qu’écrites) ¦ Земли (как записано) ¦ Землі (як записано)
+Ferme, lieu-dit ¦ Ферма, местность ¦ Хутір, урочище
+Cultures, bêtes ¦ Культуры, скот ¦ Культури, худоба
+Parcelles du cadastre ¦ Участки кадастра ¦ Кадастрові ділянки
+Récoltes, années difficiles ¦ Урожаи, тяжёлые годы ¦ Врожаї, складні роки
+Photos, baux ¦ Фото, аренда ¦ Фото, оренда
+Charge ¦ Должность ¦ Посада
+Nommé le ¦ Назначен ¦ Призначено
+Lieu, ressort, paroisse ¦ Место, юрисдикция, приход ¦ Місце, юрисдикція, парафія
+Vue de la carte, cachet de la poste ¦ Вид открытки, почтовый штемпель ¦ Вигляд листівки, поштовий штемпель
+Candidat A ¦ Кандидат A ¦ Кандидат A
+Candidat B ¦ Кандидат B ¦ Кандидат B
+Lieu supposé ¦ Предполагаемое место ¦ Імовірне місце
+Registres vus ¦ Просмотренные книги ¦ Переглянуті реєстри
+Depuis quand ¦ С каких пор ¦ Відколи
+Pays, région d’origine ¦ Страна, регион происхождения ¦ Країна, регіон походження
+Arrivé vers ¦ Прибыл примерно ¦ Прибув близько
+Raison du départ ¦ Причина отъезда ¦ Причина від’їзду
+Le régiment ¦ Полк ¦ Полк
+Soldats de la famille ¦ Солдаты семьи ¦ Солдати в родині
+Diocèse, département ¦ Епархия, департамент ¦ Єпархія, департамент
+Registres depuis ¦ Книги с ¦ Реєстри з
+Le domaine ¦ Имение ¦ Маєток
+Victimes ¦ Жертвы ¦ Жертви
+Conditions d’accès ¦ Условия доступа ¦ Умови доступу
+Enseigne, raison sociale ¦ Вывеска, название фирмы ¦ Вивіска, назва фірми
+Adresse de la boutique ou de l’atelier ¦ Адрес магазина или мастерской ¦ Адреса крамниці або майстерні
+Patente (classe, montant) ¦ Патент (класс, сумма) ¦ Патент (клас, сума)
+Registre du commerce (numéro, greffe) ¦ Торговый реестр (номер, реестр) ¦ Торговельний реєстр (номер, реєстр)
+Apprenti ¦ Ученик ¦ Учень
+Clients, produits, souvenirs ¦ Клиенты, товары, воспоминания ¦ Клієнти, товари, спогади
+Photos, factures, en-têtes ¦ Фото, счета, бланки ¦ Фото, рахунки, бланки
+Postes ¦ Почта ¦ Пошта
+Instruction publique ¦ Государственное образование ¦ Державна освіта
+Gendarmerie ¦ Жандармерия ¦ Жандармерія
+Douanes ¦ Таможня ¦ Митниця
+Eaux et forêts ¦ Воды и леса ¦ Води і ліси
+Chemins de fer ¦ Железные дороги ¦ Залізниці
+Préfecture, mairie ¦ Префектура, мэрия ¦ Префектура, ратуша
+Poste, résidence ¦ Должность, место жительства ¦ Посада, місце проживання
+Dossier de carrière (cote) ¦ Послужное дело (шифр) ¦ Особова справа (шифр)
+Ses postes sur la carte ¦ Его должности на карте ¦ Призначення на карті
+Arrêtés, photos ¦ Приказы, фото ¦ Накази, фото
+Société ¦ Общество ¦ Товариство
+Nom de la société ¦ Название общества ¦ Назва товариства
+Fêtes, concours, souvenirs ¦ Праздники, конкурсы, воспоминания ¦ Свята, змагання, спогади
+Photos, cartes de membre, programmes ¦ Фото, членские билеты, программы ¦ Фото, членські картки, програми
+Relevé le ¦ Выписано ¦ Зафіксовано
+Peine, décision ¦ Наказание, решение ¦ Покарання, рішення
+Jugement, articles ¦ Приговор, статьи ¦ Вирок, статті
+Surface (telle qu’écrite) ¦ Площадь (как записано) ¦ Площа (як записано)
+Acheteur ou vendeur ¦ Покупатель или продавец ¦ Покупець або продавець
+Camp, centre, lieu d’accueil ¦ Лагерь, центр, место приёма ¦ Табір, центр, місце прийому
+Parti ou pris le ¦ Отбыл или взят ¦ Виїхав або взятий
+Revenu le ¦ Вернулся ¦ Повернувся
+Matricule, numéro ¦ Номер службы или заключённого ¦ Табельний номер, номер
+Les lieux étape par étape ¦ Места по порядку ¦ Місця крок за кроком
+Lettres, récit, conditions ¦ Письма, рассказ, условия ¦ Листи, розповідь, умови
+Fiches, lettres, photos ¦ Анкеты, письма, фото ¦ Картки, листи, фото
+Valeur telle qu’écrite ¦ Значение как записано ¦ Значення як записано
+Apports de l’époux ¦ Вклад жениха ¦ Внесок нареченого
+Apports de l’épouse ¦ Вклад невесты ¦ Внесок нареченої
+Apprentissage du ¦ Ученичество с ¦ Навчання з
+Apprentissage jusqu’au ¦ Ученичество до ¦ Навчання до
+Outils et gestes ¦ Инструменты и приёмы ¦ Інструменти і прийоми
+Corporation, compagnonnage, livret ¦ Цех, братство подмастерьев, книжка ¦ Цех, братство, книжка
+Explication (lien) ¦ Пояснение (ссылка) ¦ Пояснення (посилання)
+Acte, certificat ¦ Запись акта, свидетельство ¦ Запис, посвідчення
+Voisin ou voisine ¦ Сосед или соседка ¦ Сусід/сусідка
+Maison, numéro ¦ Дом, номер ¦ Будинок, номер
+Ce qu’on sait de lui ou d’elle ¦ Что известно об этом человеке ¦ Що відомо про цю людину
+Comment il l’a reçu ¦ Как это было получено ¦ Як це було отримано
+Puis transmis à ¦ Затем передано ¦ Далі передано
+Qui est qui (n° 1, n° 2…) ¦ Кто есть кто (№ 1, № 2…) ¦ Хто є хто (№ 1, № 2…)
+# monde
+Tout son département ¦ Весь департамент ¦ Весь департамент
+On cherche ce qui se passait autour ¦ Ищем, что происходило вокруг ¦ Шукаємо, що відбувалося поруч
+Supprimer cet événement ¦ Удалить это событие ¦ Видалити цю подію
+7 mai 1925, vers 1784 ¦ 7 мая 1925, около 1784 ¦ 7 травня 1925, близько 1784
+Monographie communale, journal ¦ Монография коммуны, журнал ¦ Монографія комуни, газета
+Ma commune ¦ Моя коммуна ¦ Моя комуна
+Les plus anciens d’abord ¦ Сначала старейшие ¦ Спершу найстаріші
+Les plus récents d’abord ¦ Сначала новейшие ¦ Спершу найновіші
+# montage plus
+Comme il est (pas de changement) ¦ Как есть (без изменений) ¦ Як є (без змін)
+Synchronisation {a}/{b}… ¦ Синхронизация {a}/{b}… ¦ Синхронізація {a}/{b}…
+# more
+Famines ¦ Голод ¦ Голодомори
+Hivers terribles ¦ Ужасные зимы ¦ Страшні зими
+Arrestation ¦ Арест ¦ Арешт
+# more
+12 mars 1943 ¦ 12 марта 1943 ¦ 12 березня 1943
+20 mars 1943 ¦ 20 марта 1943 ¦ 20 березня 1943
+Devenir ¦ Что с ними стало ¦ Що сталося з ними
+agent P2, chef de groupe, agent de liaison ¦ агент P2, руководитель группы, связной ¦ агент P2, керівник групи, зв’язковий
+juin 1941 ¦ июнь 1941 ¦ червня 1941
+septembre 1944 ¦ сентябрь 1944 ¦ вересня 1944
+Quel graphique ? ¦ Какой график? ¦ Який графік?
+Commune, adresse ¦ Коммуна, адрес ¦ Комуна, адреса
+Motif, citation ¦ Основание, цитата ¦ Підстава, цитата
+Contrat de mariage (notaire) ¦ Брачный договор (нотариус) ¦ Шлюбний контракт (нотаріус)
+Acte, photos ¦ Запись, фото ¦ Актовий запис, фото
+Correspondant ¦ Корреспондент ¦ Кореспондент
+Page, vue ¦ Страница, снимок ¦ Сторінка, зображення
+Technique, dimensions ¦ Техника, размеры ¦ Техніка, розміри
+Escales ¦ Порты захода ¦ Порти заходу
+Nourrice, hospice, Assistance publique. ¦ Кормилица, приют, Assistance publique. ¦ Годувальниця, притулок, Суспільна опіка.
+Assistance publique ¦ Assistance publique ¦ Суспільна опіка
+Dossier, photos ¦ Папка, фото ¦ Тека, фото
+Armoiries, devise, titre. ¦ Герб, девиз, титул. ¦ Герб, девіз, титул.
+Photos, lettres ¦ Фото, письма ¦ Фото, листи
+Sorti ¦ Дата выбытия ¦ Вибув
+Compagnon ¦ Товарищ ¦ Товариш
+Cache ¦ Укрытие ¦ Схованка
+Cheveux, yeux ¦ Волосы, глаза ¦ Волосся, очі
+Recettes, expressions, chansons, surnoms. ¦ Рецепты, выражения, песни, прозвища. ¦ Рецепти, вислови, пісні, прізвиська.
+Adresse, quartier ¦ Адрес, квартал ¦ Адреса, квартал
+Sons seulement ¦ Только звуки ¦ Лише звуки
+Mon mot de passe ¦ Мой пароль ¦ Мій пароль
+Copie du ¦ Копия от ¦ Копія від
+Chiffrement… (quelques secondes) ¦ Шифрование… (несколько секунд) ¦ Шифрування… (кілька секунд)
+recensement particulier ¦ особая перепись ¦ особливий перепис
+Recensement particulier ¦ Особая перепись ¦ Особливий перепис
+Commune A → Z ¦ Коммуна А → Я ¦ Комуна А → Я
+Autres fonds ¦ Другие подложки ¦ Інші основи
+Foyers ¦ Домохозяйства ¦ Домогосподарства
+Quel Python utiliser ? ¦ Какой Python использовать? ¦ Який Python використовувати?
+Nom contient ¦ Имя содержит ¦ Ім’я містить
+Divorces 1850–1920 ¦ Разводы 1850–1920 ¦ Розлучення 1850–1920
+une recherche de la barre de « Tout chercher » ¦ поиск, введённый в строку «Искать везде» ¦ пошук, введений у рядок «Шукати всюди»
+Colonnes à glisser ¦ Столбцы для перетаскивания ¦ Колонки для перетягування
+Retirer de la liste (la fiche n’est pas touchée) ¦ Убрать из списка (карточка не затрагивается) ¦ Прибрати зі списку (картка не змінюється)
+ajoutée à la main ¦ добавлено вручную ¦ додано вручну
+Graphique de ¦ График: ¦ Графік за
+{nom} (mon bloc) ¦ {nom} (мой блок) ¦ {nom} (мій блок)
+La personne du champ « {x} » ¦ Человек из поля «{x}» ¦ Людина в полі «{x}»
+Les {x} mesures ¦ Все {x} измерений ¦ Усі {x} вимірювань
+({x} lieux) ¦ ({x} мест) ¦ ({x} місць)
+— installé{x} ¦ — установлен{x} ¦ — встановлено{x}
+(version {x}) ¦ (версия {x}) ¦ (версія {x})
+liste « {x} » ¦ список «{x}» ¦ список «{x}»
+{x}. Les colonnes ¦ {x}. Столбцы ¦ {x}. Колонки
+# museum
+Texte au mur ¦ Текст на стене ¦ Текст на стіні
+Mur de gauche ¦ Левая стена ¦ Ліва стіна
+Mur de droite ¦ Правая стена ¦ Права стіна
+Nouvelle salle ¦ Новый зал ¦ Нова зала
+Petite (10 × 8 m) ¦ Малый (10 × 8 м) ¦ Мала (10 × 8 м)
+Moyenne (14 × 10 m) ¦ Средний (14 × 10 м) ¦ Середня (14 × 10 м)
+Grande (18 × 12 m) ¦ Большой (18 × 12 м) ¦ Велика (18 × 12 м)
+Vu de dessus. ¦ Вид сверху. ¦ Вигляд зверху.
+Aucune salle pour l’instant ¦ Залов пока нет ¦ Поки що немає залів
+Supprimer le musée ¦ Удалить музей ¦ Видалити музей
+Retirer le son ¦ Убрать звук ¦ Прибрати звук
+Son ajouté. ¦ Звук добавлен. ¦ Звук додано.
+Choisir un objet de famille ¦ Выбрать семейный предмет ¦ Вибрати родинний предмет
+Ajouter du décor ¦ Добавить декор ¦ Додати декор
+Ajouter une image ¦ Добавить изображение ¦ Додати зображення
+Cartel ¦ Табличка ¦ Картка-підпис
+# musique b
+Artiste de l’album ¦ Исполнитель альбома ¦ Виконавець альбому
+Numéro de piste ¦ Номер трека ¦ Номер треку
+# oeuvres fiches
+Taille directe ¦ Прямая резьба ¦ Пряме різьблення
+Sculptures ¦ Скульптуры ¦ Скульптури
+Marbre vert de mer, H. 8 cm ¦ Морской зелёный мрамор, В. 8 см ¦ Морський зелений мармур, В. 8 см
+Cachet ¦ Штамп ¦ Штамп
+Esquisse ¦ Эскиз ¦ Ескіз
+Fondeur ¦ Литейщик ¦ Ливарник
+Fontes ¦ Отливки ¦ Відливки
+Fondue ¦ Отлито ¦ Відлито
+Fonte, tirage ¦ Отливка, тираж ¦ Відливка, тираж
+Fonte ¦ Отливка ¦ Відливка
+Fonte posthume ¦ Посмертная отливка ¦ Посмертна відливка
+Affiches ¦ Афиши ¦ Афіші
+Annonce ¦ Объявление ¦ Оголошення
+Imprimeur ¦ Печатник ¦ Друкар
+Autres formats ¦ Другие форматы ¦ Інші формати
+Exemplaires connus ¦ Известные экземпляры ¦ Відомі примірники
+Affiche de campagne · ¦ Агитационный плакат · ¦ Агітаційний плакат ·
+Musique savante ¦ Академическая музыка ¦ Академічна музика
+Manuscrit ¦ Рукопись ¦ Рукопис
+Partition, manuscrit ¦ Партитура, рукопись ¦ Партитура, рукопис
+Orchestre, ensemble ¦ Оркестр, ансамбль ¦ Оркестр, ансамбль
+Titre, tempo ¦ Название, темп ¦ Назва, темп
+Captation ¦ Запись спектакля ¦ Запис вистави
+Reprise ¦ Возобновление ¦ Відновлення
+Setlist ¦ Сет-лист ¦ Список пісень
+Inscrite ¦ Внесён в список ¦ Внесена до переліку
+Techniques ¦ Техники ¦ Техніки
+Dessin, gabarit, devis ¦ Рисунок, шаблон, смета ¦ Креслення, шаблон, кошторис
+Affiche de campagne · {x} ¦ Агитационный плакат · {x} ¦ Агітаційний плакат · {x}
+Mise en scène {x} · {y} ¦ Постановка {x} · {y} ¦ Постановка {x} · {y}
+# oeuvres metiers
+Devoir ¦ Девуар (ремесленный цех) ¦ Цех (Devoir)
+Nom de compagnon ¦ Имя подмастерья ¦ Ім’я компаньйона
+Autres titres ¦ Другие названия ¦ Інші назви
+Atelier · entreprise ¦ Мастерская · предприятие ¦ Майстерня · підприємство
+Clients ¦ Клиенты ¦ Клієнти
+Registre de commandes ¦ Книга заказов ¦ Книга замовлень
+# oeuvres types
+Compagnie, troupe ¦ Компания, труппа ¦ Компанія, трупа
+Carnet, album ¦ Скетчбук, альбом ¦ Нотатник, альбом
+Dimensions (cuvette) ¦ Размеры (отпечаток) ¦ Розміри (відбиток дошки)
+Cachet, timbre sec ¦ Штамп, сухой штемпель ¦ Печатка, суха печатка
+Tirages ¦ Тиражи ¦ Тиражі
+Installations ¦ Инсталляции ¦ Інсталяції
+N° / tirage ¦ № / тираж ¦ № / тираж
+Collage · assemblage ¦ Коллаж · ассамбляж ¦ Колаж · асамбляж
+Chantier ¦ Стройка ¦ Період роботи на об’єкті
+Adresse, mur ¦ Адрес, стена ¦ Адреса, стіна
+Carton de ¦ Картон по ¦ Карикатура від
+Donateur ¦ Жертвователь ¦ Дарувальник
+Salle, galerie ¦ Зал, галерея ¦ Зала, галерея
+Bande originale (disque) ¦ Саундтрек (пластинка) ¦ Саундтрек (платівка)
+Ballets ¦ Балеты ¦ Балети
+Notation ¦ Нотация ¦ Нотація
+Salles ¦ Площадки ¦ Майданчики
+Partenaires ¦ Партнёры ¦ Партнери
+Cirque, compagnie ¦ Цирк, труппа ¦ Цирк, трупа
+Marionnettes ¦ Кукольный театр ¦ Лялькове мистецтво
+Spectacle de marionnettes ¦ Кукольный спектакль ¦ Лялькова вистава
+Troupe ¦ Труппа ¦ Трупа
+Langue, parler ¦ Язык, говор ¦ Мова, говірка
+Lectures ¦ Чтения ¦ Читання
+Textes lus ¦ Прочитанные тексты ¦ Прочитані тексти
+Lecteurs ¦ Чтецы ¦ Читці
+Spectacle de rue ¦ Уличный спектакль ¦ Вуличне дійство
+Spectacles de rue ¦ Уличные спектакли ¦ Вуличні дійства
+Nombre de vers ¦ Количество стихов ¦ Кількість рядків віршів
+Articles ¦ Статьи ¦ Статті
+Coupure ¦ Вырезка ¦ Вирізка
+Jury ¦ Жюри ¦ Журі
+Paroles de chanson ¦ Текст песни ¦ Текст пісні
+Livrets ¦ Либретто ¦ Лібрето
+Vente, prix ¦ Продажа, цена ¦ Продаж, ціна
+Traductions ¦ Переводы ¦ Переклади
+Correspondants ¦ Корреспонденты ¦ Кореспонденти
+Discours ¦ Речи ¦ Промови
+Discours (texte) ¦ Речь (текст) ¦ Промова (текст)
+Documentaires ¦ Документальные фильмы ¦ Документальні фільми
+Horaire ¦ Время показа ¦ Час показу
+Premier emploi ¦ Первое использование ¦ Перше використання
+Maison, atelier ¦ Дом моды, мастерская ¦ Дім моди, майстерня
+Cuisson ¦ Обжиг ¦ Випал
+Broderie · dentelle ¦ Вышивка · кружево ¦ Вишивка · мереживо
+Fils, support ¦ Нити, основа ¦ Нитки, основа
+Reliure ¦ Переплёт ¦ Палітурка
+Relieur ¦ Переплётчик ¦ Палітурник
+Instruments ¦ Инструменты ¦ Інструменти
+Horloger ¦ Часовщик ¦ Годинникар
+Médaille · sceau ¦ Медаль · печать ¦ Медаль · печатка
+Graveur ¦ Гравёр ¦ Гравер
+Empreinte ¦ Оттиск ¦ Відбиток
+Module ¦ Диаметр ¦ Діаметр
+Frappe ¦ Чеканка ¦ Карбування
+# oeuvres types
+Tranche ¦ Срез ¦ Гурт
+Transformations ¦ Реализации ¦ Реалізації
+Jardin · paysage ¦ Сад · пейзаж ¦ Сад · пейзаж
+Jardins ¦ Сады ¦ Сади
+Jardin remarquable ¦ Выдающийся сад ¦ Видатний сад
+Monuments ¦ Памятники ¦ Пам’ятки
+Sculpteur, architecte ¦ Скульптор, архитектор ¦ Скульптор, архітектор
+Fournisseurs, artisans ¦ Поставщики, ремесленники ¦ Постачальники, майстри
+Travaux, mobilier ¦ Работы, мебель ¦ Роботи, меблі
+Entreprise ¦ Предприятие ¦ Компанія
+Extension ¦ Расширение ¦ Розширення
+Logiciel · application ¦ Программа · приложение ¦ Програма · застосунок
+Logiciels ¦ Программы ¦ Програми
+Heures de travail ¦ Рабочие часы ¦ Робочі години
+Marque, sculpteur ¦ Клеймо, скульптор ¦ Марка, скульптор
+Tricot · couture (patron) ¦ Вязание · шитьё (выкройка) ¦ В’язання · шиття (викрійка)
+Fil, tissu ¦ Нить, ткань ¦ Нитка, тканина
+Fleur, feuillage ¦ Цветок, листва ¦ Квітка, листя
+Tenue de ¦ Передано от ¦ Передано від
+Bouteilles ¦ Бутылки ¦ Пляшки
+Concentration ¦ Концентрация ¦ Концентрація
+Inscription, protection ¦ Включение в список, охрана ¦ Реєстрація, охорона
+Prix · concours ¦ Премия · конкурс ¦ Премія · конкурс
+# oeuvres wizard
+Tableau (lignes) ¦ Таблица (строки) ¦ Таблиця (рядки)
+Liens possibles ¦ Возможные связи ¦ Можливі зв’язки
+Premier choix ¦ Первый выбор ¦ Перший вибір
+m, kg, heures ¦ м, кг, часы ¦ м, кг, години
+Sous chaque vignette ¦ Под каждой миниатюрой ¦ Під кожною мініатюрою
+# oeuvres
+Vitrail ¦ Витраж ¦ Вітраж
+Morceau · chanson ¦ Трек · песня ¦ Трек · пісня
+Parution (disque) ¦ Выпуск (пластинка) ¦ Випуск (платівка)
+Autre musique savante ¦ Прочая академическая музыка ¦ Інша класична музика
+Organisme, entreprise ¦ Организация, предприятие ¦ Організація, компанія
+Prix, concours ¦ Премия, конкурс ¦ Премія, конкурс
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Список художников не удалось загрузить. ¦ Список митців не вдалося завантажити.
+Par chansons ¦ По песням ¦ За піснями
+Par genre ¦ По жанру ¦ За жанром
+Par technique ¦ По технике ¦ За технікою
+Par lieu de conservation ¦ По месту хранения ¦ За місцем зберігання
+Par sorte de fiche ¦ По типу карточки ¦ За типом картки
+Sans valeur ¦ Без значения ¦ Без значення
+Sans technique ¦ Без техники ¦ Без техніки
+Artiste introuvable ¦ Художник не найден ¦ Митця не знайдено
+Choisis un artiste dans la colonne de gauche. ¦ Выбери художника в левом столбце. ¦ Обери митця в лівому стовпці.
+Mur d’images ¦ Стена изображений ¦ Стіна зображень
+Chanson de {x} ¦ Песня: {x} ¦ Пісня з {x}
+# onglets documents
+Déjà transcrits ¦ Уже расшифрованные ¦ Уже транскрибовано
+Pas encore transcrits ¦ Ещё не расшифрованные ¦ Ще не транскрибовано
+Transcrit ¦ Расшифровано ¦ Транскрибовано
+# ou chercher
+Deux parents ¦ Оба родителя ¦ Обидва батьки
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — предложено «Где искать?» ¦ {nom}{x} — {y}{z} — запропоновано «Де шукати?»
+Chercher sur {x} ¦ Искать на {x} ¦ Шукати на {x}
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — предложено «🌍 Где искать?» для {nom}. ¦ {x}. — запропоновано «🌍 Де шукати?» для {nom}.
+Voir les {x} autres ¦ Показать ещё {x} ¦ Переглянути інші {x}
+# partage
+Sorte de branche ¦ Тип ветви ¦ Тип гілки
+Aucune personne vivante dans ce choix ¦ В этом выборе нет живых людей ¦ Немає живих людей у цьому виборі
+un fichier .zip à décompresser, puis ouvrir ¦ файл .zip для распаковки, затем открыть ¦ файл .zip для розпакування, потім відкрити
+Ajouter une branche ¦ Добавить ветвь ¦ Додати гілку
+Je regarde ce qui partirait ¦ Смотрю, что будет отправлено ¦ Дивлюся, що буде надіслано
+Je fabrique la copie (les photos sont réduites) ¦ Создаю копию (фото уменьшаются) ¦ Роблю копію (фото зменшуються)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} в сторону: к нему привязан живой или конфиденциальный человек ¦ {x} окремо: до людини, що жива або конфіденційна, є зв’язок
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} в сторону (PDF, звук, видео или файл не найден) ¦ {x} окремо (PDF, звук, відео або файл не знайдено)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ {nom} в текстах (заменено на «[имя удалено]») ¦ {nom} з текстів (замінено на «[ім’я вилучено]»)
+# periodicals
+Chapitre, passage ¦ Глава, отрывок ¦ Розділ, уривок
+Chapitres, passages ¦ Главы, отрывки ¦ Розділи, уривки
+Minutage ¦ Тайминг ¦ Хронометраж
+Pages, minutage ¦ Страницы, тайминг ¦ Сторінки, хронометраж
+Articles, chapitres, moments ¦ Статьи, главы, моменты ¦ Статті, розділи, моменти
+Pages / minutage ¦ Страницы / тайминг ¦ Сторінки / хронометраж
+acheter ¦ купить ¦ купити
+Association, cercle ¦ Ассоциация, кружок ¦ Асоціація, гурток
+Sommaire (texte libre) ¦ Содержание (свободный текст) ¦ Зміст (вільний текст)
+Affiche, vignette ¦ Афиша, миниатюра ¦ Плакат, мініатюра
+Annoter ¦ Аннотировать ¦ Анотувати
+T Texte ¦ T Текст ¦ T Текст
+Moment (minutage) ¦ Момент (тайминг) ¦ Момент (хронометраж)
+Dossier, Histoire locale, Entraide ¦ Досье, Местная история, Взаимопомощь ¦ Досьє, місцева історія, взаємодопомога
+Revues, livres, documentaires ¦ Журналы, книги, документальные фильмы ¦ Журнали, книжки, документальні фільми
+{x} (facultatif) ¦ {x} (необязательно) ¦ {x} (необов’язково)
+Moment {x} ¦ Момент {x} ¦ Момент {x}
+# pets
+Élevage ¦ Разведение ¦ Розведення
+† Disparu ¦ † Не стало ¦ † Зниклий
+Disparus ¦ Ушедшие ¦ Зниклі
+Base de famille. ¦ База семьи. ¦ База родини.
+Repose ¦ Покоится ¦ Місце спочинку
+Ancêtres communs au père et à la mère ¦ Общие предки отца и матери ¦ Спільні предки батька і матері
+Titres, expositions, concours ¦ Титулы, выставки, конкурсы ¦ Звання, виставки, конкурси
+Exposition / concours ¦ Выставка / конкурс ¦ Виставка / конкурс
+Vaccin / traitement ¦ Вакцина / лечение ¦ Вакцина / лікування
+Laboratoire / lecteur ¦ Лаборатория / считыватель ¦ Лабораторія / читач
+pas dans la base ¦ нет в базе ¦ немає в базі
+Nom officiel ¦ Официальное имя ¦ Офіційна назва
+Exposition, concours ¦ Выставка, конкурс ¦ Виставка, конкурс
+Laboratoire, lecteur ¦ Лаборатория, считыватель ¦ Лабораторія, читач
+Berger allemand ¦ Немецкая овчарка ¦ Вівчарка
+Habitudes, jeux, tours appris ¦ Привычки, игры, выученные трюки ¦ Звички, ігри, вивчені трюки
+Titres et concours ¦ Титулы и конкурсы ¦ Звання і конкурси
+# photo ask
+Visage {x} ¦ Лицо {x} ¦ Обличчя {x}
+# photo compare
+Clique ¦ Нажми ¦ Клацни
+# photomaps
+1 mois 12 j 3 h ¦ 1 мес. 12 дн. 3 ч ¦ 1 місяць 12 д 3 год
+Vignettes rondes ¦ Круглые миниатюры ¦ Круглі мініатюри
+rondes ¦ круглые ¦ круглі
+Nombre de pastilles ¦ Количество точек ¦ Кількість крапок
+Vides ¦ Пустые ¦ Порожні
+Avancer de {x} ¦ Сдвинуть на {x} ¦ Перемістити на {x}
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} без даты: укажи дату (✎), чтобы увидеть их во времени. ¦ {x} без дати: введи дату (✎), щоб побачити їх у часі.
+# place photos
+Gravure, dessin ¦ Гравюра, рисунок ¦ Гравюра, малюнок
+Petites annonces ¦ Объявления ¦ Оголошення
+Point {x}, {y} ¦ Точка {x}, {y} ¦ Точка {x}, {y}
+# postcards
+Recto · verso ¦ Лицевая · оборотная сторона ¦ Лицьовий · зворотний
+Texte transcrit ¦ Расшифрованный текст ¦ Транскрибований текст
+Envoyée {x} ¦ Отправлена {x} ¦ Надіслано {x}
+# press ads
+Frais fixes ¦ Фиксированная плата ¦ Фіксовані збори
+Premiers mots / lignes gratuits ¦ Первые слова / строки бесплатно ¦ Перші слова / рядки безкоштовно
+Option titre ¦ Опция заголовка ¦ Опція заголовка
+Option gras ¦ Опция полужирного ¦ Опція жирним
+Remise ¦ Скидка ¦ Знижка
+Nom (journal, rubrique) ¦ Название (газета, рубрика) ¦ Назва (газета, рубрика)
+Recherche de renseignements ¦ Поиск сведений ¦ Пошук відомостей
+Soldat, militaire ¦ Солдат, военный ¦ Солдат, військовий
+Paiement ¦ Оплата ¦ Оплата
+{x} parutions × {y} ¦ {x} публикаций × {y} ¦ {x} публікацій × {y}
+adhérent {x} ¦ член {x} ¦ учасник {x}
+# preuve
+Recherches faites ¦ Выполненные поиски ¦ Проведені пошуки
+originale ¦ оригинал ¦ оригінал
+Nouvel indice contre ¦ Новое свидетельство против ¦ Новий доказ проти
+Comment raisonner ¦ Как рассуждать ¦ Як міркувати
+Autre question (dossier de preuve) ¦ Другой вопрос (досье доказательств) ¦ Інше питання (файл доказів)
+Sorte de question ¦ Тип вопроса ¦ Тип питання
+# profils liste
+Nombre de profils ¦ Количество профилей ¦ Кількість профілів
+Profils (ordre, couleur, visibles) ¦ Профили (порядок, цвет, видимость) ¦ Профілі (порядок, колір, видимі)
+# profils politique
+Ministre ¦ Министр ¦ Міністр
+Autre fonction ¦ Другая должность ¦ Інша посада
+Maire ¦ Мэр ¦ Мер
+Premier ministre ¦ Премьер-министр ¦ Прем’єр-міністр
+Municipales ¦ Муниципальные выборы ¦ Місцеві вибори
+Syndicat ¦ Профсоюз ¦ Профспілка
+Courant, tendance ¦ Течение, тенденция ¦ Течія, тенденція
+Proposition de loi ¦ Законопроект (депутатский) ¦ Законопроєкт депутата
+Projet de loi ¦ Правительственный законопроект ¦ Урядовий законопроєкт
+Mandats ¦ Мандаты ¦ Мандати
+Mandat, fonction ¦ Мандат, должность ¦ Мандат, посада
+Circonscription, canton ¦ Округ, кантон ¦ Виборчий округ, кантон
+Groupe, parti ¦ Группа, партия ¦ Група, партія
+Circonscription, commune ¦ Округ, коммуна ¦ Виборчий округ, громада
+Adversaires ¦ Соперники ¦ Опоненти
+Profession de foi ¦ Предвыборная программа ¦ Передвиборча програма
+Partis, groupes, commissions ¦ Партии, группы, комиссии ¦ Партії, групи, комісії
+Parti, groupe, commission ¦ Партия, группа, комиссия ¦ Партія, група, комісія
+Partis ¦ Партии ¦ Партії
+Titre, objet ¦ Название, предмет ¦ Назва, предмет
+Femme politique ¦ Политик (женщина) ¦ Політикиня
+Homme politique ¦ Политик (мужчина) ¦ Політик
+Parcours politique ¦ Политический путь ¦ Політична кар’єра
+Famille politique ¦ Политическое направление ¦ Політична родина
+Autres liens ¦ Другие связи ¦ Інші зв’язки
+Ouvrages ¦ Труды ¦ Книжки
+Profil politique ¦ Политический профиль ¦ Політичний профіль
+Groupes, commissions ¦ Группы, комиссии ¦ Групи, комісії
+# profils sport
+Matchs ¦ Матчи ¦ Матчі
+# profils sport
+Buts ¦ Голы ¦ Забиті голи
+Jours de course ¦ Дни соревнований ¦ Дні змагань
+Sans-faute ¦ Чистые раунды ¦ Без помилок
+Combat ¦ Бой ¦ Бій
+KO technique ¦ Технический нокаут ¦ Технічний нокаут
+Courses ¦ Гонки ¦ Перегони
+Meilleurs tours ¦ Лучшие круги ¦ Найшвидші кола
+Ascensions ¦ Восхождения ¦ Підйоми
+Sommets ¦ Вершины ¦ Вершини
+E-sport ¦ Киберспорт ¦ Кіберспорт
+Tournois ¦ Турниры ¦ Турніри
+Essais ¦ Попытки ¦ Трайи
+Pelote basque ¦ Баскская пелота ¦ Баскська пелота
+Jeu de paume ¦ Реальный теннис ¦ Реальний теніс
+Concours complet ¦ Конкур-троеборье ¦ Кінне триборство
+Attelage ¦ Езда в упряжке ¦ Виїзна їзда
+Tarot ¦ Таро ¦ Таро
+Moto (vitesse) ¦ Мотоциклетные гонки ¦ Мотоцикл (швидкість)
+Cascade de glace ¦ Ледолазание ¦ Льодолазіння
+Jeux de combat ¦ Файтинги ¦ Файтинги
+Tir sportif ¦ Спортивная стрельба ¦ Спортивна стрільба
+Quilles ¦ Кегли ¦ Кеглі
+— Sport — ¦ — Спорт — ¦ — Спорт —
+Maillot ¦ Майка ¦ Майка
+Buts, essais, points ¦ Голы, попытки, очки ¦ Голи, спроби, очки
+Capitaine ¦ Капитан ¦ Капітан
+Tour, phase ¦ Тур, этап ¦ Тур, етап
+Profil sportif ¦ Спортивный профиль ¦ Спортивний профіль
+Sportif ¦ Спортсмен ¦ Спортсмен
+Discipline, poste ¦ Дисциплина, позиция ¦ Дисципліна, позиція
+Surnoms ¦ Прозвища ¦ Прізвиська
+Colonnes · ¦ Столбцы · ¦ Колонки ·
+Points / Matchs ¦ Очки / Матчи ¦ Очки / матчі
+# profils
+Mes profils ¦ Мои профили ¦ Мої профілі
+Fonction, poste ¦ Должность, позиция ¦ Функція, посада
+Militaire · ancien combattant ¦ Военный · ветеран ¦ Військовий · ветеран
+Matricule, classe, bureau de recrutement ¦ Табельный номер, класс призыва, призывной пункт ¦ Табельний номер, клас призову, призовний пункт
+Blessures, citations ¦ Ранения, цитаты ¦ Поранення, цитати
+Blessure, maladie ¦ Ранение, болезнь ¦ Поранення, хвороба
+Corps, centre ¦ Корпус, центр ¦ Корпус, центр
+Exploitation ¦ Ферма ¦ Ферма
+Exploitation, ferme ¦ Хозяйство, ферма ¦ Господарство, ферма
+Produits, marques ¦ Продукция, марки ¦ Продукція, бренди
+Syndicat, mouvement, mandat ¦ Профсоюз, движение, мандат ¦ Спілка, рух, мандат
+Poste, administration ¦ Должность, администрация ¦ Посада, адміністрація
+Journal, revue, rubrique ¦ Газета, журнал, рубрика ¦ Газета, журнал, рубрика
+Appareil, navire, ligne ¦ Аппарат, судно, линия ¦ Апарат, судно, лінія
+Voie ¦ Путь ¦ Маршрут
+Quoi · De · À ¦ Что · От · До ¦ Що · Від · До
+Commun ¦ Общее ¦ Спільне
+1 · Nom ¦ 1 · Имя ¦ 1 · Ім’я
+3 · Page ¦ 3 · Страница ¦ 3 · Сторінка
+Frise de vie ¦ Линия жизни ¦ Стрічка життя
+profil ¦ профиль ¦ профіль
+{x} Page ¦ {x} Страница ¦ {x} Сторінка
+{x} PROFILS · SA PAGE ¦ {x} ПРОФИЛИ · ИХ СТРАНИЦА ¦ {x} ПРОФІЛІВ · ЇХНЯ СТОРІНКА
+# questions
+Version imprimable ¦ Версия для печати ¦ Версія для друку
+(relance {x}) ¦ (напоминание {x}) ¦ (нагадування {x})
+# records
+Choisie dans un calendrier ¦ Выбрано из календаря ¦ Обрано з календаря
+Un coût, une durée, un nombre ¦ Стоимость, длительность, число ¦ Вартість, тривалість, число
+Une page d’archives, un site ¦ Страница архива, сайт ¦ Сторінка архіву або сайт
+Une fiche de la base ¦ Карточка из базы ¦ Картка з бази
+Plusieurs personnes ¦ Несколько человек ¦ Кілька людей
+Autant de fiches que l’on veut ¦ Сколько угодно карточек ¦ Скільки завгодно карток
+Étapes (sous-liste) ¦ Этапы (подсписок) ¦ Етапи (підсписок)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Для разделения формы («Для кого?», «Этапы»…) ¦ Для розділення форми («Для кого?», «Етапи»…)
+Ancêtres ou personnes ¦ Предки или люди ¦ Предки або люди
+Compte rendu ¦ Отчёт ¦ Звіт
+Projets de recherche ¦ Исследовательские проекты ¦ Дослідницькі проєкти
+Marquer résolu ¦ Отметить решённым ¦ Позначити як розв’язане
+Marquer passé ¦ Отметить прошедшим ¦ Позначити як минуле
+Nouveau rendez-vous ¦ Новая встреча ¦ Нова зустріч
+(obligatoire) ¦ (обязательно) ¦ (обов’язково)
+fait le ¦ готово ¦ виконано
+C’est dans « {x} ». ¦ Это в «{x}». ¦ Це в «{x}».
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Выбери несколько ячеек (щелчок, затем Shift + щелчок) ¦ Вибери кілька комірок (клік, потім Shift + клік)
+Ordre verrouillé ¦ Порядок заблокирован ¦ Порядок заблоковано
+Ordre libre (glisser) ¦ Свободный порядок (перетаскивание) ¦ Вільний порядок (перетягування)
+# recueils
+Photos 2015 ¦ Фото 2015 ¦ Фото 2015
+Rattachements ¦ Связи ¦ Зв’язки
+Transcrite ¦ Расшифровано ¦ Розшифровано
+Dossier de tri ¦ Папка для сортировки ¦ Тека для сортування
+f° 12 r°, page 3, lettre B ¦ л. 12 об., страница 3, буква B ¦ f° 12 r°, сторінка 3, літера B
+Assembler ¦ Собрать ¦ Зібрати
+Ligne vide ¦ Пустая строка ¦ Порожній рядок
+mars 2015 ¦ март 2015 ¦ березень 2015
+Appareil, conditions, pages manquantes ¦ Аппарат, условия, недостающие страницы ¦ Апарат, умови, відсутні сторінки
+Quelles pages ? ¦ Какие страницы? ¦ Які сторінки?
+Pages manquantes ¦ Недостающие страницы ¦ Відсутні сторінки
+Chapitres et sous-chapitres, avec leur avancement ¦ Главы и подглавы, с их прогрессом ¦ Розділи та підрозділи з прогресом
+pages · ⭐ ¦ страниц · ⭐ ¦ сторінок · ⭐
+Photos {x} ¦ Фото {x} ¦ Фото {x}
+LIGNE {x}{y} ¦ СТРОКА {x}{y} ¦ РЯДОК {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} страниц · ⭐ {z} ¦ {x} / {y} сторінок · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Найти сайт архивов ¦ Знайти сайт архівів
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ Веб-ссылки ¦ Інтернет-посилання
+Page internet ¦ Веб-страница ¦ Веб-сторінка
+Chapitre 1 ¦ Глава 1 ¦ Розділ 1
+Chapitre 2 ¦ Глава 2 ¦ Розділ 2
+Chapitre 3 ¦ Глава 3 ¦ Розділ 3
+Partie 1 ¦ Часть 1 ¦ Частина 1
+Chapitre 4 ¦ Глава 4 ¦ Розділ 4
+Chapitre 5 ¦ Глава 5 ¦ Розділ 5
+Chapitre 6 ¦ Глава 6 ¦ Розділ 6
+Entretiens ¦ Интервью ¦ Інтерв’ю
+Documentation ¦ Документация ¦ Документація
+Salle 1 ¦ Зал 1 ¦ Зал 1
+Salle 2 ¦ Зал 2 ¦ Зал 2
+Salle 3 ¦ Зал 3 ¦ Зал 3
+Textes de salle ¦ Тексты для залов ¦ Тексти для залу
+Sorte de projet ¦ Тип проекта ¦ Тип проєкту
+format ¦ формат ¦ формат
+Aucun projet pour l’instant ¦ Пока нет проектов ¦ Поки що немає проєктів
+Texte contenu ¦ Содержащийся текст ¦ Текст вмісту
+Titre : A → Z ¦ Название: А → Я ¦ Назва: A → Z
+Titre : Z → A ¦ Название: Я → А ¦ Назва: Z → A
+Auteur : A → Z ¦ Автор: А → Я ¦ Автор: A → Z
+mots · ¦ слов · ¦ слів ·
+Derniers changements ¦ Последние изменения ¦ Останні зміни
+Sites internet ¦ Сайты ¦ Сайти
+Auteur, graveur ¦ Автор, гравёр ¦ Автор, гравер
+Fichiers joints (PDF, scans, photos) ¦ Прикреплённые файлы (PDF, сканы, фото) ¦ Прикріплені файли (PDF, скани, фото)
+Nom, titre, commune ¦ Имя, название, коммуна ¦ Ім’я, назва, громада
+Personne de ta base ¦ Человек из твоей базы ¦ Людина з твоєї бази
+Commune, adresse, monument ¦ Коммуна, адрес, памятник ¦ Громада, адреса, пам’ятка
+Impression impossible ¦ Печать невозможна ¦ Друк неможливий
+Auteur(s) ¦ Автор(ы) ¦ Автор(и)
+masquer ¦ скрыть ¦ приховати
+Mon plan ¦ Мой план ¦ Мій план
+Titre, Sujet, Nom ¦ Название, тема, имя ¦ Назва, тема, ім’я
+{x}{y} mots · {z} ¦ {x}{y} слов · {z} ¦ {x}{y} слів · {z}
+Champs ({x}) ¦ Поля ({x}) ¦ Поля ({x})
+Dossier ouvert {x} ¦ Открытая папка {x} ¦ Відкрита тека {x}
+# retouch gomme
+Gomme magique ¦ Волшебный ластик ¦ Чарівна гумка
+# retouch simple
+Retoucher celle-ci ¦ Ретушировать эту ¦ Відретушувати цю
+Retouche rapide ¦ Быстрая ретушь ¦ Швидка ретуш
+Pivoter de 180° ¦ Повернуть на 180° ¦ Повернути на 180°
+# sante
+Page, cote, passage ¦ Страница, шифр, фрагмент ¦ Сторінка, шифр, уривок
+acte n° 12, lettre de 1921 ¦ запись № 12, письмо 1921 года ¦ запис № 12, лист 1921 року
+Listes · Personnes et familles ¦ Списки · Люди и семьи ¦ Списки · Люди і родини
+Grande famille de maladies ¦ Большая группа болезней ¦ Велика група хвороб
+# sauvegarde
+Aussi à la fermeture ¦ Также при закрытии ¦ Також під час закриття
+Sauvegarde automatique impossible. ¦ Автоматическое резервное копирование невозможно. ¦ Автоматичне резервне копіювання неможливе.
+Partenaire 1 ¦ Партнёр 1 ¦ Партнер 1
+Partenaire 2 ¦ Партнёр 2 ¦ Партнер 2
+Cet ordinateur ¦ Этот компьютер ¦ Цей комп’ютер
+Deux ordinateurs {x} ¦ Два компьютера {x} ¦ Два комп’ютери {x}
+# scene actor
+Le rôle ¦ Роль ¦ Роль
+Campagne, produit ¦ Кампания, продукт ¦ Кампанія, продукт
+Anecdote, souvenirs ¦ Анекдот, воспоминания ¦ Анекдот, спогади
+Personnage A → Z ¦ Персонаж А → Я ¦ Персонаж A → Z
+Rôles du soir (représentations) ¦ Вечерние роли (спектакли) ¦ Вечірні ролі (вистави)
+cachet ¦ штемпель ¦ штемпель
+Tournage ¦ Съёмки ¦ Зйомки
+Voix de ¦ Голос ¦ Голос
+Venu de ¦ Родом из ¦ Родом з
+Aucun rôle pour l’instant ¦ Пока нет ролей ¦ Поки що немає ролей
+Professeur ¦ Преподаватель ¦ Викладач
+Troupes, compagnies ¦ Труппы, компании ¦ Театральні трупи, компанії
+# scene actor
+Accents ¦ Акценты ¦ Наголоси
+Danse ¦ Танец ¦ Танець
+Domaines ¦ Области ¦ Сфери
+Principal / sec. ¦ Главный / второстепенный ¦ Головна / другорядна
+Syndicat : {x} ¦ Профсоюз: {x} ¦ Профспілка: {x}
+# scene list
+Sans setlist ¦ Без сет-листа ¦ Без списку пісень
+(reprise) ¦ (кавер) ¦ (кавер)
+Seulement ¦ Только ¦ Лише
+Chefs et solistes les plus fréquents ¦ Самые частые дирижёры и солисты ¦ Найчастіші диригенти та солісти
+Chefs ¦ Дирижёры ¦ Диригенти
+Le plus souvent sur scène ¦ Чаще всего на сцене ¦ Найчастіше на сцені
+Seulement {x} ({y}) ¦ Только {x} ({y}) ¦ Лише {x} ({y})
+# scene series
+Série animée ¦ Анимационный сериал ¦ Анімаційний серіал
+Émission ¦ Передача ¦ Передача
+1re diffusion ¦ Премьера показа ¦ Перша трансляція
+Saisons en tout ¦ Всего сезонов ¦ Усього сезонів
+Épisodes en tout ¦ Всего серий ¦ Усього епізодів
+Saison 3 ¦ Сезон 3 ¦ Сезон 3
+Tournage, musique ¦ Съёмки, музыка ¦ Зйомки, музика
+Avec {x} {y} ¦ С {x} {y} ¦ З {x} {y}
+# scene
+Scène et spectacle ¦ Сцена и спектакль ¦ Сцена і вистава
+Spectacle de danse ¦ Танцевальный спектакль ¦ Танцювальна вистава
+Spectacle de cirque ¦ Цирковое представление ¦ Циркова вистава
+Ajouter un numéro ¦ Добавить номер ¦ Додати номер
+Orchestre (programme) ¦ Оркестр (программа) ¦ Оркестр (програма)
+Conte ¦ Сказка ¦ Казка
+Soirée de contes ¦ Вечер сказок ¦ Вечір казок
+Contes dits ¦ Рассказанные сказки ¦ Розказані казки
+Autre spectacle ¦ Другое представление ¦ Інша вистава
+reprise ¦ кавер ¦ кавер
+de plus (tout voir) ¦ ещё (показать все) ¦ ще (показати все)
+début : 20 h 45 ¦ начало: 20:45 ¦ початок: 20:45
+fin : 22 h 17 ¦ конец: 22:17 ¦ кінець: 22:17
+Salle de spectacle ¦ Концертный зал ¦ Зал для вистав
+Plein air ¦ Открытый воздух ¦ На відкритому повітрі
+Spectacle, programme ¦ Представление, программа ¦ Вистава, програма
+Setlist, programme ¦ Сет-лист, программа ¦ Список пісень, програма
+Sur scène · dans la salle ¦ На сцене · в зале ¦ На сцені · у залі
+Sur scène ¦ На сцене ¦ На сцені
+Sorte de salle ¦ Тип зала ¦ Тип залу
+Autre captation ¦ Другая запись ¦ Інший запис
+Ville A → Z ¦ Город А → Я ¦ Місто А → Я
+Le plus de titres ¦ Больше всего песен ¦ Найбільше пісень
+Tournée d’été 1958 ¦ Летние гастроли 1958 ¦ Літні гастролі 1958
+Artiste, formation ¦ Исполнитель, коллектив ¦ Виконавець, колектив
+Sorte de spectacle ¦ Тип представления ¦ Тип вистави
+Organisateur, tourneur ¦ Организатор, импресарио ¦ Організатор, імпресаріо
+Scène de théâtre ¦ Театральная сцена ¦ Театральна сцена
+Tour de magie ¦ Фокус ¦ Фокус
+1re fois ¦ Впервые ¦ Вперше
+Derniers soirs ¦ Последние вечера ¦ Останні вечори
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · впервые: {y} · последний: {z} ¦ {x} · вперше: {y} · востаннє: {z}
+tournée {nom} ¦ гастроли {nom} ¦ гастролі {nom}
+1re fois : {x} · dernière : {y} ¦ впервые: {x} · последний: {y} ¦ вперше: {x} · востаннє: {y}
+Fiche « {x} » créée et reliée ¦ Карточка «{x}» создана и связана ¦ Картку «{x}» створено й пов’язано
+# sciences explore
+Sommet, point fort ¦ Вершина, сильная сторона ¦ Вершина, сильна сторона
+Moyens ¦ Средства ¦ Засоби
+Distinctions ¦ Награды ¦ Відзнаки
+# sciences profile
+Dr ès sciences 1962 ¦ Доктор наук, 1962 ¦ Доктор наук 1962
+Devenu ¦ Стал ¦ Став/стала
+Association des inventeurs et fabricants français ¦ Ассоциация французских изобретателей и производителей ¦ Асоціація французьких винахідників і виробників
+Directeur ¦ Руководитель ¦ Керівник
+mention {x} ¦ отличие {x} ¦ з відзнакою {x}
+# sciences
+Autre pays ¦ Другая страна ¦ Інша країна
+Prototype ¦ Прототип ¦ Прототип
+Dessin, croquis ¦ Рисунок, эскиз ¦ Креслення, ескіз
+Principe ¦ Принцип ¦ Принцип
+Atelier (nom) ¦ Мастерская (название) ¦ Майстерня (назва)
+Inventeurs ¦ Изобретатели ¦ Винахідники
+Concours, prix ¦ Конкурсы, премии ¦ Конкурс, премія
+Brevets ¦ Патенты ¦ Патенти
+Maladie, traitement ¦ Болезнь, лечение ¦ Хвороба, лікування
+Nom scientifique complet ¦ Полное научное название ¦ Повна наукова назва
+Cause, agent ¦ Причина, возбудитель ¦ Причина, збудник
+Premiers malades ¦ Первые больные ¦ Перші хворі
+Fouilles (campagnes) ¦ Раскопки (сезоны) ¦ Розкопки (сезони)
+Ressource ¦ Ресурс ¦ Ресурс
+Altitude, taille ¦ Высота, размер ¦ Висота, розмір
+Nom commun ¦ Народное название ¦ Загальна назва
+Altitude, profondeur ¦ Высота, глубина ¦ Висота, глибина
+BREVET {x} ¦ ПАТЕНТ {x} ¦ ПАТЕНТ {x}
+# series archives
+E-dépôt ¦ Электронный депозит ¦ E-dépôt (депоновані архіви)
+# services cle b
+Langue reconnue toute seule ¦ Язык определяется автоматически ¦ Мову визначено автоматично
+# services cle2
+En voiture ¦ На машине ¦ Автомобілем
+À vélo ¦ На велосипеде ¦ Велосипедом
+# shortcuts
+Tuiles en grille ¦ Плитки в сетке ¦ Плитки в сітці
+Petits boutons sur une ligne ¦ Мелкие кнопки в одну строку ¦ Маленькі кнопки в один рядок
+Visages (reconnaissance) ¦ Лица (распознавание) ¦ Обличчя (розпізнавання)
+Calculette (simple, scientifique, courbes) ¦ Калькулятор (простой, научный, графики) ¦ Калькулятор (простий, науковий, графіки)
+Jeux et puzzle ¦ Игры и головоломки ¦ Ігри та пазли
+Outils de modification (tous les projets) ¦ Инструменты правки (все проекты) ¦ Інструменти редагування (усі проєкти)
+Sauvegarde tout de suite ¦ Сохранить резервную копию сейчас ¦ Створити резервну копію зараз
+Nouvelle présentation ou diaporama ¦ Новая презентация или слайд-шоу ¦ Нова презентація або слайд-шоу
+Raccourci ¦ Ярлык ¦ Ярлик
+Onglets à toi ¦ Свои вкладки ¦ Твої вкладки
+Ajouter des raccourcis ¦ Добавить ярлыки ¦ Додати ярлики
+Écrans et outils ¦ Экраны и инструменты ¦ Екрани та інструменти
+Site ajouté à ta sélection. ¦ Сайт добавлен в твою подборку. ¦ Сайт додано до твоєї добірки.
+Nouveau projet ({x}) ¦ Новый проект ({x}) ¦ Новий проєкт ({x})
+Projet ({x}) ¦ Проект ({x}) ¦ Проєкт ({x})
+{x} (nouvel onglet) ¦ {x} (новая вкладка) ¦ {x} (нова вкладка)
+Partie {x}{y} ¦ Часть {x}{y} ¦ Частина {x}{y}
+Raccourci « {x} » retiré ¦ Ярлык «{x}» удалён ¦ Ярлик «{x}» прибрано
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Ярлык добавлен в новый виджет «{x}» (панель управления) ¦ Ярлик додано до нового віджета «{x}» (панель керування)
+Raccourci ajouté dans « {nom} » ¦ Ярлык добавлен в «{nom}» ¦ Ярлик додано до «{nom}»
+# site web avance
+Contenu de l’onglet ¦ Содержимое вкладки ¦ Вміст вкладки
+Où a lieu la cousinade ? ¦ Где пройдёт семейная встреча? ¦ Де відбудеться родинна зустріч?
+Qui contacter ? ¦ К кому обратиться? ¦ З ким зв’язатися?
+Avant après ¦ До и после ¦ До і після
+L’arbre de qui ? ¦ Чьё дерево? ¦ Чиє це дерево?
+La frise de qui ? ¦ Чья хронология? ¦ Чия це хронологія?
+Le mariage de 1912 ¦ Свадьба 1912 года ¦ Весілля 1912 року
+14 mai 1912 · ¦ 14 мая 1912 года · ¦ 14 травня 1912 ·
+vers 1880 ¦ около 1880 ¦ близько 1880
+bois, laiton ¦ дерево, латунь ¦ дерево, латунь
+Samedi ¦ Суббота ¦ Субота
+Dimanche ¦ Воскресенье ¦ Неділя
+Dis-nous combien vous serez ¦ Скажи, сколько вас будет ¦ Скажи нам, скільки вас буде
+{nom} et les siens dans l’histoire ¦ Род {nom} в истории ¦ {nom} і родина в історії
+Les nôtres à {x} ¦ Наши в {x} ¦ Наші в {x}
+# site web blocs
+Quel diagramme ? ¦ Какая диаграмма? ¦ Яка діаграма?
+Graphiques → Mes diagrammes ¦ Графики → Мои диаграммы ¦ Графіки → Мої діаграми
+Trois colonnes ¦ Три колонки ¦ Три стовпці
+L’image du site ¦ Изображение сайта ¦ Зображення сайту
+Les images de la galerie ¦ Изображения из галереи ¦ Зображення з галереї
+De quelle famille parle le site ? (la personne de départ) ¦ О какой семье сайт? (исходная персона) ¦ Про яку родину цей сайт? (початкова людина)
+Quel ancêtre ? ¦ Какой предок? ¦ Який предок?
+Son arbre ¦ Дерево этого предка ¦ Дерево цієї людини
+Mon atelier ¦ Моя мастерская ¦ Моя майстерня
+Titre {x} ¦ Заголовок {x} ¦ Заголовок {x}
+Diagramme {nom} ¦ Диаграмма {nom} ¦ Діаграма {nom}
+# site web code
+Choisir le mot suivant pareil ¦ Выбрать следующее такое же слово ¦ Вибрати наступне однакове слово
+Déplacer la ligne ¦ Переместить строку ¦ Перемістити рядок
+Retrait de la ligne ¦ Отступ строки ¦ Відступ рядка
+Remplacer (⌥⌘F) ¦ Заменить (⌥⌘F) ¦ Замінити (⌥⌘F)
+Remplacer celui-ci ¦ Заменить этот ¦ Замінити це
+Commenter (⌘/) ¦ Закомментировать (⌘/) ¦ Коментувати (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Без риска: просто чуть медленнее в других местах. ¦ Без ризику: лише трохи повільніше деінде.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Без риска: в других местах может быть открыто несколько панелей. ¦ Без ризику: деінде кілька панелей можуть лишатися відкритими.
+# site web
+Entre … et … px ¦ От … до … px ¦ Між … і … px
+Écran tactile (sans souris) ¦ Сенсорный экран (без мыши) ¦ Сенсорний екран (без миші)
+Requête écrite à la main ¦ Запрос, написанный от руки ¦ Запит, написаний вручну
+Contenu principal ¦ Основное содержимое ¦ Основний вміст
+Menu (tenu à jour) ¦ Меню (актуальное) ¦ Меню (оновлене)
+Panneau de gauche ¦ Левая панель ¦ Ліва панель
+Blocs · Pages · Styles ¦ Блоки · Страницы · Стили ¦ Блоки · Сторінки · Стилі
+Navigateurs ¦ Браузеры ¦ Браузери
+Fichiers ouverts ¦ Открытые файлы ¦ Відкриті файли
+Deux fichiers ¦ Два файла ¦ Два файли
+Visuel ¦ Визуальный ¦ Візуальний
+Panneau de gauche (Blocs, Pages, Styles) ¦ Левая панель (Блоки, Страницы, Стили) ¦ Ліва панель (Блоки, Сторінки, Стилі)
+Bloc impossible à remplir ¦ Блок невозможно заполнить ¦ Блок, який неможливо заповнити
+Tablette paysage ¦ Планшет, альбомная ориентация ¦ Планшет, альбомна орієнтація
+Chercher : clic, cacher, charger, liste ¦ Поиск: клик, скрыть, загрузить, список ¦ Шукати: клік, сховати, завантажити, список
+Attributs ¦ Атрибуты ¦ Атрибути
+/ Écrire dans le code ¦ / Писать в код ¦ / Писати в коді
+Norme ¦ Норма ¦ Стандарт
+/ Écrire dans le JS ¦ / Писать в JS ¦ / Писати в JS
+Sans fond (dessin simple) ¦ Без фона (простой рисунок) ¦ Без підкладки (простий малюнок)
+Droite ⟹ ¦ Вправо ⟹ ¦ Праворуч ⟹
+# site web
+Changer de site ¦ Сменить сайт ¦ Змінити сайт
+Enregistrer et changer ¦ Сохранить и сменить ¦ Зберегти і змінити
+Chemin copié. ¦ Путь скопирован. ¦ Шлях скопійовано.
+Feuille de styles (.css) ¦ Таблица стилей (.css) ¦ Таблиця стилів (.css)
+Supprimer le fichier ¦ Удалить файл ¦ Видалити файл
+J’envoie le site ¦ Отправляю сайт ¦ Надсилаю сайт
+{x}/ supprimé ({y}) ¦ {x}/ удалено ({y}) ¦ {x}/ видалено ({y})
+« {x} » retiré de la page ¦ «{x}» убрано со страницы ¦ «{x}» прибрано зі сторінки
+Mes sites ({x}) ¦ Мои сайты ({x}) ¦ Мої сайти ({x})
+{x} (format) ¦ {x} (формат) ¦ {x} (формат)
+{x} (plus de 1 Mo) ¦ {x} (больше 1 МБ) ¦ {x} (понад 1 МБ)
+{x} (8 Mo en tout au plus) ¦ {x} (всего не больше 8 МБ) ¦ {x} (усього не більше 8 МБ)
+{x} (illisible) ¦ {x} (не читается) ¦ {x} (не читається)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Добавь места в маршрут (панель справа) ¦ Додай місця до маршруту (права панель)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Добавь фото, заголовок или карту (слева) ¦ Додай фото, назву або карту (ліворуч)
+Mon diaporama ¦ Мой слайд-шоу ¦ Мій слайд-шоу
+Titre sur la carte ¦ Заголовок на карте ¦ Назва на карті
+Texte (légende) ¦ Текст (подпись) ¦ Текст (підпис)
+Enregistrement… (⏹ pour arrêter) ¦ Запись… (⏹ чтобы остановить) ¦ Запис… (⏹ щоб зупинити)
+Planche (6 par page) ¦ Лист контактов (6 на странице) ¦ Контактний аркуш (6 на сторінку)
+Les lieux de la vie de qui ? ¦ Чьи это места жизни? ¦ Місця життя кого?
+{x} Diapositive {y} ¦ {x} Слайд {y} ¦ {x} Слайд {y}
+Envoi de {a}… ¦ Отправка {a}… ¦ Надсилання {a}…
+Voix — {nom} — diapositive {x} ¦ Голос — {nom} — слайд {x} ¦ Голос — {nom} — слайд {x}
+Préparation {a} / {b}… ¦ Подготовка {a} / {b}… ¦ Підготовка {a} / {b}…
+{x} — diaporama ¦ {x} — слайд-шоу ¦ {x} — слайд-шоу
+# socface
+Ligne suivante › ¦ Следующая строка › ¦ Наступний рядок ›
+Recherche · Archives en ligne ¦ Поиск · Архивы онлайн ¦ Пошук · Архіви онлайн
+Relier à {x}{y} · {z} % · {v} ¦ Связать с {x}{y} · {z} % · {v} ¦ Пов’язати з {x}{y} · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ Перепись {x}{y}{z} {v} ¦ Перепис {x}{y}{z} {v}
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Каждое домохозяйство остаётся «Проверить», пока ты не отметишь «Проверено по изображению». ¦ {x}. Кожне помешкання лишається «Перевірити», доки ти не відмітиш «Перевірено за зображенням».
+Recensement de {x}{y} ¦ Перепись {x}{y} ¦ Перепис {x}{y}
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Приложение никогда не подключается к FranceArchives: оно открывает сайт в твоём браузере и читает только те файлы, которые ты ему передаёшь. ¦ {x}. Застосунок ніколи не підключається до FranceArchives: він відкриває сайт у твоєму браузері й читає лише файли, які ти йому даси.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Военные, пленные ¦ Військові, в’язні
+Sortie, corps ¦ Выход, корпус ¦ Вихід, тіло
+Rubriques ({x}) ¦ Разделы ({x}) ¦ Рубрики ({x})
+# sources ouvertes 4
+Acte, registre ¦ Запись акта, книга ¦ Акт, реєстр
+Monument de (commune) ¦ Памятник в коммуне (коммуна) ¦ Пам’ятник загиблим (громада)
+Page, image ¦ Страница, изображение ¦ Сторінка, зображення
+# sources ouvertes 5
+Militaire, gendarme ¦ Военный, жандарм ¦ Військовий, жандарм
+Domicile vers 1857 ¦ Место жительства около 1857 ¦ Помешкання близько 1857
+Services, campagnes ¦ Службы, кампании ¦ Служба, кампанії
+Entreprise (employeur) ¦ Предприятие (работодатель) ¦ Підприємство (роботодавець)
+# sources ouvertes 7
+Naissance lue ¦ Рождение прочитано ¦ Народження прочитано
+Déjà sur la fiche ¦ Уже на карточке ¦ Уже на картці
+# sources ouvertes
+N° de dossier (cote) ¦ № дела (шифр) ¦ № справи (шифр)
+# studio av
+Ajouter des rushes ¦ Добавить исходное видео ¦ Додати знімки
+Ajouter un rush ¦ Добавить исходник ¦ Додати знімок
+Ajouter un son ¦ Добавить звук ¦ Додати звук
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Фрагмент без голоса служит образцом шума, который нужно убрать везде. ¦ Фрагмент без голосу слугує зразком шуму, який треба прибрати всюди.
+Fixe (pas de mouvement) ¦ Неподвижно (без движения) ¦ Нерухомо (без руху)
+Apparaît en fondu ¦ Появляется плавно ¦ З’являється поступово
+Descend depuis le haut ¦ Спускается сверху ¦ Опускається згори
+Monte depuis le bas ¦ Поднимается снизу ¦ Піднімається знизу
+Grandit ¦ Увеличивается ¦ Збільшується
+Arrive de loin (rapetisse) ¦ Прилетает издалека (уменьшаясь) ¦ Прилітає здалеку (зменшується)
+Arrive en tournant ¦ Прилетает, вращаясь ¦ Прилітає обертаючись
+Se dévoile de gauche à droite ¦ Открывается слева направо ¦ Відкривається зліва направо
+Aucune (disparaît d’un coup) ¦ Нет (исчезает сразу) ¦ Немає (зникає миттєво)
+Disparaît en fondu ¦ Исчезает плавно ¦ Зникає поступово
+Rapetisse ¦ Уменьшается ¦ Зменшується
+Part en tournant ¦ Улетает, вращаясь ¦ Відлітає обертаючись
+Devient flou ¦ Размывается ¦ Стає розмитим
+S’efface de gauche à droite ¦ Стирается слева направо ¦ Стирається зліва направо
+Bat doucement ¦ Мягко пульсирует ¦ М’яко пульсує
+Flotte ¦ Плавает ¦ Поплавки
+Grossit lentement ¦ Медленно растёт ¦ Повільно збільшується
+Défile de droite à gauche (bandeau) ¦ Бежит справа налево (бегущая строка) ¦ Рухається справа наліво (стрічка)
+Défile vers le haut (générique) ¦ Ползёт вверх (титры) ¦ Рухається вгору (титри)
+Légère (petit fichier) ¦ Лёгкое (маленький файл) ¦ Легка (малий файл)
+Très haute (gros fichier) ¦ Очень высокое (большой файл) ¦ Дуже висока (великий файл)
+Vidéo principale (Vidéo 1) ¦ Основное видео (Видео 1) ¦ Основне відео (Відео 1)
+Vitesse exacte ¦ Точная скорость ¦ Точна швидкість
+Agrandir (cache les bords) ¦ Увеличить (скрыть края) ¦ Збільшити (ховає краї)
+cadre blanc ¦ белая рамка ¦ білий кадр
+Boutons de vitesse ¦ Кнопки скорости ¦ Кнопки швидкості
+Rushes dedans (sous-dossiers compris) ¦ Исходники внутри (включая вложенные папки) ¦ Знімки всередині (зокрема в підпапках)
+Mon titre ¦ Мой заголовок ¦ Моя назва
+Mon montage ¦ Мой монтаж ¦ Мій монтаж
+Mise en page (livres de famille) ¦ Вёрстка (семейные книги) ¦ Верстка (сімейні книги)
+À droite de l’image ¦ Справа от изображения ¦ Праворуч від зображення
+À gauche de l’image ¦ Слева от изображения ¦ Ліворуч від зображення
+À gauche (comme dans tous les éditeurs) ¦ Слева (как во всех редакторах) ¦ Ліворуч (як у всіх редакторах)
+À côté de l’image (entre l’image et le panneau) ¦ Рядом с изображением (между изображением и панелью) ¦ Поруч із зображенням (між зображенням і панеллю)
+Tout à droite (après le panneau) ¦ Совсем справа (за панелью) ¦ Крайній правий (після панелі)
+Comme avant (🎧 Modifier le son) ¦ Как раньше (🎧 Изменить звук) ¦ Як раніше (🎧 Змінити звук)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Как раньше, упорядочено (инструменты слева, панель внизу) ¦ Як раніше, упорядковано (інструменти ліворуч, панель внизу)
+Le Son rapide ¦ Быстрый звук ¦ Швидкий звук
+{nom} (montage) ¦ {nom} (монтаж) ¦ {nom} (монтаж)
+Envoi ({x} Mo) ¦ Отправка ({x} МБ) ¦ Надсилання ({x} МБ)
+Textes {x} ¦ Тексты {x} ¦ Тексти {x}
+Suivi… {x} % ¦ Отслеживание… {x} % ¦ Стеження… {x} %
+Suivi impossible : {x} ¦ Не удалось отследить: {x} ¦ Стеження неможливе: {x}
+Temps introuvables : {x} ¦ Тайминги не найдены: {x} ¦ Часи не знайдено: {x}
+Enregistrement… {x} % ¦ Запись… {x} % ¦ Запис… {x} %
+{x} (son) ¦ {x} (звук) ¦ {x} (звук)
+Taille {x} ¦ Размер {x} ¦ Розмір {x}
+Format {x}/{y} ({z}) — ¦ Формат {x}/{y} ({z}) — ¦ Формат {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Сохранение видео (по умолчанию){x} ¦ Збереження відео (за замовчуванням){x}
+# studio
+G Gras ¦ G Жирный ¦ G Жирний
+I Italique ¦ I Курсив ¦ I Курсив
+Menu Fichier ¦ Меню Файл ¦ Меню Файл
+Menu Objet ¦ Меню Объект ¦ Меню Об’єкт
+Menu Affichage ¦ Меню Вид ¦ Меню Вигляд
+T Texte (T) ¦ T Текст (T) ¦ T Текст (T)
+Barre d’outils · Police et taille (E5) ¦ Панель инструментов · Шрифт и размер (E5) ¦ Панель інструментів · Шрифт і розмір (E5)
+Barre d’outils · Gras, italique ¦ Панель инструментов · Жирный, курсив ¦ Панель інструментів · Жирний, курсив
+Pᴄ Petites capitales ¦ Pᴄ Малые прописные ¦ Pᴄ Малі великі
+Barre d’outils · Couleur et surlignage (C2) ¦ Панель инструментов · Цвет и выделение (C2) ¦ Панель інструментів · Колір і виділення (C2)
+Barre d’outils · Paragraphe ¦ Панель инструментов · Абзац ¦ Панель інструментів · Абзац
+Barre d’outils · Insérer ¦ Панель инструментов · Вставка ¦ Панель інструментів · Вставити
+Barre d’outils · Relecture ¦ Панель инструментов · Проверка ¦ Панель інструментів · Перевірка
+Barre d’outils · Police et gras ¦ Панель инструментов · Шрифт и жирный ¦ Панель інструментів · Шрифт і жирний
+Barre d’outils · Couleurs (C2) ¦ Панель инструментов · Цвета (C2) ¦ Панель інструментів · Кольори (C2)
+Barre d’outils · Format de cellule ¦ Панель инструментов · Формат ячейки ¦ Панель інструментів · Формат клітинки
+.0 Une décimale de moins ¦ .0 На один знак после запятой меньше ¦ .0 На одну десяткову менше
+.00 Une décimale de plus ¦ .00 На один знак после запятой больше ¦ .00 На одну десяткову більше
+Barre d’outils · Bordures ¦ Панель инструментов · Границы ¦ Панель інструментів · Рамки
+Barre d’outils · Trier, filtrer, Σ ¦ Панель инструментов · Сортировка, фильтр, Σ ¦ Панель інструментів · Сортування, фільтр, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Сумма, среднее, количество ¦ Σ ▾ Сума, середнє, кількість
+Barre d’outils · Graphique ¦ Панель инструментов · График ¦ Панель інструментів · Діаграма
+Menu Aligner ¦ Меню Выравнивание ¦ Меню Вирівнювання
+Menu Blason ¦ Меню Герб ¦ Меню Герб
+Plume (clic : point, glisser : courbe) (P) ¦ Перо (щелчок: точка, перетаскивание: кривая) (P) ¦ Перо (клік: точка, перетягування: крива) (P)
+100 %+Ajuster1:1 ¦ 100 %+По размеру1:1 ¦ 100 %+Вписати 1:1
+Taille 18 [ ] ¦ Размер 18 [ ] ¦ Розмір 18 [ ]
+Opacité 100 % ¦ Непрозрачность 100 % ¦ Непрозорість 100 %
+Gomme (E) ¦ Ластик (E) ¦ Гумка (E)
+Exposition 0 ¦ Экспозиция 0 ¦ Експозиція 0
+Luminosité 0 ¦ Яркость 0 ¦ Яскравість 0
+Contraste 0 ¦ Контраст 0 ¦ Контраст 0
+Ombres 0 ¦ Тени 0 ¦ Тіні 0
+Hautes lumières 0 ¦ Света 0 ¦ Світлі ділянки 0
+Saturation 0 ¦ Насыщенность 0 ¦ Насиченість 0
+Chaleur 0 ¦ Теплота 0 ¦ Теплота 0
+Noir et blanc Sépia Négatif ¦ Ч/б Сепия Негатив ¦ Чорно-біле Сепія Негатив
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Щелчок по кривой: добавить точку · перетаскивание: сдвинуть её ¦ Клік на криву: додати точку · перетягування: перемістити
+Onglets de droite ¦ Вкладки справа ¦ Праві вкладки
+Menu Page ¦ Меню Страница ¦ Меню Сторінка
+utiliser ¦ использовать ¦ використати
+Filtre dynamique ¦ Умный фильтр ¦ Динамічний фільтр
+Calque de texte ¦ Текстовый слой ¦ Текстовий шар
+Calque de motif ¦ Слой узора ¦ Шар візерунка
+fx Effets ¦ fx Эффекты ¦ fx Ефекти
+Gamme agrandie ¦ Расширенная гамма ¦ Розширена гама
+Calque de colorisation ¦ Слой раскраски ¦ Шар колоризації
+Calque de couleurs (pinceau) ¦ Цветовой слой (кисть) ¦ Шар кольорів (пензель)
+Ma retouche ¦ Моя ретушь ¦ Моя ретуш
+Projets de retouche ¦ Проекты ретуши ¦ Проєкти ретуші
+Utiliser comme portraits ({x}) ¦ Использовать как портреты ({x}) ¦ Використати як портрети ({x})
+({x} touches) ¦ ({x} касаний) ¦ ({x} дотиків)
+# successions
+Meubles, linge, outils ¦ Мебель, бельё, инструменты ¦ Меблі, білизна, інструменти
+Autre bien ¦ Другое имущество ¦ Інше майно
+Transmission ¦ Передача ¦ Передача
+Nouvel acte ¦ Новая запись акта ¦ Новий акт
+1 200 livres 5 sols ¦ 1 200 ливров 5 су ¦ 1 200 ліврів 5 су
+{x} L’acte ¦ {x} Запись акта ¦ {x} Акт
+# successoral dossiers
+Dans une généalogie à part ¦ В отдельном генеалогическом древе ¦ В окремому родоводі
+# successoral droit
+Voisins, mairie ¦ Соседи, мэрия ¦ Сусіди, ратуша
+Mort avant ¦ Умер раньше ¦ Раніше померлі
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Умер раньше или отказался от наследства: представлен ¦ Помер раніше або відмовився: представлений
+# successoral plus7
+Valide ¦ Действительна ¦ Дійсна
+Bientôt expirée ¦ Скоро истекает ¦ Скоро закінчується
+Expirée ¦ Истекло ¦ Закінчилася
+Pas notée ¦ Не отмечено ¦ Не позначено
+# suivi fiche
+Patte gauche ¦ Левая лапка ¦ Ліва лапка
+Patte droite ¦ Правая лапка ¦ Права лапка
+Baguage ¦ Кольцевание ¦ Кільцювання
+Adulte ¦ Взрослый ¦ Дорослий
+15 chiffres ¦ 15 цифр ¦ 15 цифр
+Nom scientifique ¦ Научное название ¦ Наукова назва
+12 mai 2025 ¦ 12 мая 2025 ¦ 12 травня 2025
+Perdu de vue ¦ Потерян из виду ¦ Втрачено з виду
+Gauche, en bas ¦ Слева, внизу ¦ Ліворуч, знизу
+Oreille gauche ¦ Левое ухо ¦ Ліве вухо
+Couleurs seules ¦ Только цвета ¦ Лише кольори
+Autre cause ¦ Другая причина ¦ Інша причина
+depuis ¦ с ¦ з
+parcourus ¦ пройдено ¦ пройдено
+Retirer les points ¦ Убрать точки ¦ Прибрати точки
+{x} MARQUE ¦ {x} МЕТКА ¦ {x} ПОЗНАКА
+depuis {x}{y} ¦ с {x}{y} ¦ з {x}{y}
+{nom} · observations ¦ {nom} · наблюдения ¦ {nom} · спостереження
+# suivi partage
+Les photos et les sons ¦ Фото и звуки ¦ Фото та звуки
+Conflits ¦ Конфликты ¦ Конфлікти
+Garder le mien ¦ Оставить моё ¦ Залишити моє
+Prendre le sien ¦ Взять их ¦ Взяти їхнє
+Garder le mien (« {x} ») ¦ Оставить моё («{x}») ¦ Залишити моє («{x}»)
+Prendre le sien (« {x} ») ¦ Взять их («{x}») ¦ Взяти їхнє («{x}»)
+# suivi soins
+Dernier poids (g) ¦ Последний вес (г) ¦ Остання вага (г)
+Yeux ouverts ¦ Глаза открыты ¦ Очі відкриті
+# suivi
+Lue en entier ¦ Прочитано полностью ¦ Прочитано повністю
+Lecture partielle ¦ Частичное чтение ¦ Часткове читання
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Когда, где, кто был замечен и правильно ли прочитано кольцо. ¦ Коли, де, кого бачили і чи добре прочитано кільце.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Датированные подсчёты на участке (ночёвки, гнёзда…) и их график. ¦ Датовані підрахунки на місці (нічліжка, гнізда…) і їхня крива.
+animaux vus par mois ¦ животные, увиденные за месяц ¦ тварин, побачених за місяць
+Causes de blessures les plus fréquentes ¦ Самые частые причины травм ¦ Найчастіші причини травм
+Dortoir ¦ Место ночёвки ¦ Нічліжка
+Jeunes ¦ Молодняк ¦ Молоді
+Espèce et site de la page enregistrés. ¦ Вид и участок страницы сохранены. ¦ Вид і місце сторінки збережено.
+Page renommée. ¦ Страница переименована. ¦ Сторінку перейменовано.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Блок добавлен на панель управления, страница «Общий вид». ¦ Блок додано на панель керування, сторінка «Загальний вигляд»
+animaux suivis ¦ отслеживаемые животные ¦ відстежуваних тварин
+observations · ¦ наблюдения · ¦ спостережень ·
+Animaux vus par mois · ¦ Животные, увиденные за месяц · ¦ Тварини, побачені за місяць ·
+Jamais revus depuis ¦ Не встречались с ¦ Не бачили відтоді
+Site de suivi (facultatif) ¦ Участок наблюдения (необязательно) ¦ Місце спостережень (необов’язково)
+Code lu ¦ Прочитанный код ¦ Прочитаний код
+Photos, sons ¦ Фото, звуки ¦ Фото, звуки
+Listes · Animaux ¦ Списки · Животные ¦ Списки · Тварини
+Sites ¦ Участки ¦ Місця
+Pas revus depuis 6 mois ¦ Не виделись 6 месяцев ¦ Не бачили 6 місяців
+Vus il y a longtemps ¦ Виделись давно ¦ Бачили давно
+Listes · Recensement ¦ Списки · Перепись ¦ Списки · Облік
+Comptages ¦ Подсчёты ¦ Облік
+observations ¦ наблюдения ¦ спостережень
+Suivi depuis ¦ Отслеживается с ¦ Відстежується з
+mars 2024 ¦ март 2024 ¦ березня 2024
+2 janvier 2026 ¦ 2 января 2026 ¦ 2 січня 2026
+Membres actuels ¦ Текущие участники ¦ Поточні учасники
+« {nom} » s’affichera à l’ouverture. ¦ «{nom}» будет показано при открытии. ¦ «{nom}» відображатиметься під час відкриття.
+observations · {x} ¦ наблюдения · {x} ¦ спостережень · {x}
+{nom} — observations ¦ {nom} — наблюдения ¦ {nom} — спостереження
+Tous les points ({x}) ¦ Все точки ({x}) ¦ Усі точки ({x})
+# tableur base
+Ne plus tenir à jour ¦ Больше не обновлять ¦ Більше не оновлювати
+N° maison ¦ № дома ¦ № будинку
+N° ménage ¦ № домохозяйства ¦ № домогосподарства
+Patron ¦ Работодатель ¦ Роботодавець
+# tableur cibles
+Fiche (se relie dans la page) ¦ Карточка (связывается в пределах страницы) ¦ Картка (зв’язується на сторінці)
+# tableur outils
+Remplissage instantané ¦ Мгновенное заполнение ¦ Миттєве заповнення
+Sous-totaux ¦ Промежуточные итоги ¦ Проміжні підсумки
+Replier le détail ¦ Свернуть подробности ¦ Згорнути деталі
+Déplier le détail ¦ Развернуть подробности ¦ Розгорнути деталі
+Valeur cible ¦ Целевое значение ¦ Підбір параметра
+Mini-graphique ¦ Мини-график ¦ Міні-графік
+Sous-totaux {x} ¦ Промежуточные итоги {x} ¦ Проміжні підсумки {x}
+# tableur plus
+Tableau croisé dynamique ¦ Сводная таблица ¦ Зведена таблиця
+# tableur v1a
+Revenir à une version ¦ Вернуться к версии ¦ Повернутися до версії
+Doublons approchants ¦ Похожие дубликаты ¦ Схожі дублікати
+# tableur
+N° foyer ¦ № домохозяйства ¦ № домогосподарства
+Parrain / témoin ¦ Крёстный / свидетель ¦ Хрещений батько / свідок
+Abonnements ¦ Подписки ¦ Передплати
+Acte de mariage (AD) ¦ Запись о браке (AD) ¦ Актовий запис про шлюб (AD)
+Abonnement en ligne ¦ Онлайн-подписка ¦ Онлайн-передплата
+Sols ¦ Су ¦ Sols
+En deniers ¦ В денье ¦ У денье
+Soit (livres, sols, deniers) ¦ То есть (ливры, су, денье) ¦ Тобто (livres, sols, deniers)
+Matricules ¦ Послужные списки ¦ Послужні списки
+Saisie ¦ Ввод ¦ Введення
+Mise en forme effacée ¦ Форматирование очищено ¦ Форматування очищено
+Effacer tout ¦ Очистить всё ¦ Очистити все
+Recopie ¦ Заполнение ¦ Автозаповнення
+Texte en colonnes ¦ Текст по столбцам ¦ Текст за стовпцями
+Nouvelle feuille ¦ Новый лист ¦ Новий аркуш
+Ranger les feuilles ¦ Упорядочить листы ¦ Упорядкувати аркуші
+# tabs
+Diagrammes (Graphiques) ¦ Диаграммы (Графики) ¦ Діаграми (Графіки)
+Statistiques (Graphiques) ¦ Статистика (Графики) ¦ Статистика (Графіки)
+Mes graphiques (Graphiques) ¦ Мои графики (Графики) ¦ Мої графіки (Графіки)
+largeur habituelle ¦ обычная ширина ¦ звична ширина
+Mon bureau de recherche ¦ Мой рабочий стол для исследований ¦ Мій робочий стіл
+Le coin de la famille ¦ Семейный уголок ¦ Родинний куточок
+dupliquer ¦ дублировать ¦ дублювати
+Fichier d’onglet illisible ¦ Нечитаемый файл вкладки ¦ Файл вкладки нечитабельний
+Raccourci vers un écran ¦ Ярлык экрана ¦ Ярлик на екран
+Copie du tableau de bord ¦ Копия панели управления ¦ Копія панелі керування
+Un de mes onglets ¦ Одна из моих вкладок ¦ Одна з моїх вкладок
+Mon tableau de bord ¦ Моя панель управления ¦ Моя панель керування
+À moi ¦ Мои ¦ Моє
+un graphique ¦ один график ¦ один графік
+Onglet importé ¦ Импортированная вкладка ¦ Імпортована вкладка
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ {x} виджетов панели управления в том же порядке, расставь их как тебе удобно. ¦ Ці {x} віджетів панелі керування, у тому самому порядку, розташуй як тобі зручно.
+après « {x} » ¦ после «{x}» ¦ після «{x}»
+# telech i
+Sucreries ¦ Сахарные заводы ¦ Цукроварня
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0); ссылки на официальные книги ¦ Wikidata (CC0); посилання на офіційні реєстри
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · памятники погибшим ¦ Wikidata · пам’ятники загиблим
+Vaut ¦ Значение ¦ Значення
+# terre mots
+Son nom et ses habitants ¦ Название и жители ¦ Назва та жителі
+Sorte de mot ¦ Вид слова ¦ Тип слова
+Citation (anglais) ¦ Цитата (английский) ¦ Цитата (англійська)
+# tools
+Depuis (si connu) ¦ С (если известно) ¦ З (якщо відомо)
+Envoyer mes modifications ¦ Отправить мои изменения ¦ Надіслати мої зміни
+Paquet illisible ¦ Нечитаемый пакет ¦ Нечитабельний пакет
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Отметь галочкой то, что принимаешь. Конфликты (то же самое изменено и у тебя) не отмечены: проверь их. ¦ {x}{y}. Познач те, що приймаєш. Конфлікти (ти також змінив те саме) не позначено: переглянь їх.
+# traitement texte cmd
+Clic ¦ Клик ¦ Клік
+# traitement texte fichiers
+Compte rendu de recherche ¦ Отчёт об исследовании ¦ Звіт про дослідження
+# traitement texte fusion
+Fiche d’identité ¦ Карточка личности ¦ Картка особи
+Ce que je sais d’autre ¦ Что я ещё знаю ¦ Що я ще знаю
+# traitement texte outils
+Ce que la famille raconte ¦ Что рассказывает семья ¦ Що розповідає родина
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Воспоминания, истории, то, что говорили об этом человеке ¦ Спогади, історії, те, що казали про цю людину
+Les questions de départ, les personnes ¦ Исходные вопросы, люди ¦ Початкові питання, люди
+Prochaine cote à voir ¦ Следующий шифр для просмотра ¦ Наступний шифр для перегляду
+Une lettre à écrire ¦ Письмо, которое нужно написать ¦ Лист, який треба написати
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Что я хочу выяснить, в одном-двух предложениях. ¦ Що я намагаюся з’ясувати, в одному-двох реченнях.
+Ce que l’on sait déjà ¦ Что уже известно ¦ Що вже відомо
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Что совпадает, что противоречит, гипотезы. ¦ Що збігається, що суперечить, гіпотези.
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Что я запомнил и что ещё предстоит найти. ¦ Що я з цього виношу і що ще треба знайти.
+Le texte de l’acte, ligne à ligne ¦ Текст записи акта, строка за строкой ¦ Текст запису, рядок за рядком
+Un sous-titre ¦ Подзаголовок ¦ Підзаголовок
+Diagramme illisible. ¦ Нечитаемая диаграмма. ¦ Нечитабельна діаграма.
+# transcribe
+Grec ancien ¦ Древнегреческий ¦ Давньогрецька
+Avant « Mettre dans la {x} » ¦ Перед «Поместить в {x}» ¦ Перед «Помістити в {x}»
+# tresors ciel
+Croix du Sud ¦ Южный Крест ¦ Південний Хрест
+# tresors listes
+Bougies ¦ Свечи ¦ Свічки
+Sans mot de passe ¦ Без пароля ¦ Без пароля
+Actes manquants ¦ Недостающие записи ¦ Відсутні записи
+Listes › Actes manquants ¦ Списки › Недостающие записи ¦ Списки › Відсутні записи
+# tresors lot21b
+Cuisine bretonne ¦ Бретонская кухня ¦ Бретонська кухня
+Cuisine provençale ¦ Прованская кухня ¦ Прованська кухня
+Cuisine normande ¦ Нормандская кухня ¦ Нормандська кухня
+Cuisine française ¦ Французская кухня ¦ Французька кухня
+{x} (Wikipédia) — {y} ¦ {x} (Википедия) — {y} ¦ {x} (Вікіпедія) — {y}
+{x} (Wikipédia) ¦ {x} (Википедия) ¦ {x} (Вікіпедія)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Я родился очень давно ¦ Я народився дуже давно
+Je suis née il y a bien longtemps ¦ Я родилась очень давно ¦ Я народилася дуже давно
+# tresors lot28d
+Sol♯ ¦ Соль♯ ¦ Соль♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Где ты родился(ась) и в каком доме вырос(ла)? ¦ Де ти народився·лася, і в якому домі ти ріс·ла?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Кто был самым важным человеком для тебя в детстве? ¦ Хто був для тебе найважливішою людиною в дитинстві?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ До какого возраста ты ходил(а) в школу и почему? ¦ До якого віку ти ходив·ла до школи і чому?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Чем ты больше всего гордишься в своей профессии? ¦ Чим ти найбільше пишаєшся у своїй професії?
+# tresors t2 livret
+Sommaire (titre) ¦ Содержание ¦ Зміст (заголовок)
+# tresors widgets
+Il y a 100 ans ¦ 100 лет назад ¦ 100 років тому
+Gros titre ¦ Заголовок ¦ Заголовок
+Autres nouvelles ¦ Другие новости ¦ Інші новини
+# tresors
+Tampons ¦ Штампы ¦ Штампи
+# vector cards
+Menu 10 × 25 cm ¦ Меню 10 × 25 см ¦ Меню 10 × 25 см
+Marque-page 5 × 15 cm ¦ Закладка 5 × 15 см ¦ Закладка 5 × 15 см
+Affiche A4 (21 × 29,7 cm) ¦ Плакат A4 (21 × 29,7 см) ¦ Плакат A4 (21 × 29,7 см)
+Affiche A3 (29,7 × 42 cm) ¦ Плакат A3 (29,7 × 42 см) ¦ Плакат A3 (29,7 × 42 см)
+Affiche 40 × 60 cm ¦ Плакат 40 × 60 см ¦ Плакат 40 × 60 см
+Affiche A2 (42 × 59,4 cm) ¦ Плакат A2 (42 × 59,4 см) ¦ Плакат A2 (42 × 59,4 см)
+Affiche 50 × 70 cm ¦ Плакат 50 × 70 см ¦ Плакат 50 × 70 см
+Affiche A1 (59,4 × 84,1 cm) ¦ Плакат A1 (59,4 × 84,1 см) ¦ Плакат A1 (59,4 × 84,1 см)
+Affiche 60 × 80 cm ¦ Плакат 60 × 80 см ¦ Плакат 60 × 80 см
+Écran et réseaux ¦ Экран и соцсети ¦ Екран і соцмережі
+Carré (1080 × 1080 px) ¦ Квадрат (1080 × 1080 px) ¦ Квадрат (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ Письмо (600 × 800 px) ¦ Електронний лист (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ Экран 16:9 (1920 × 1080 px) ¦ Екран 16:9 (1920 × 1080 px)
+Deuil (bordure noire) ¦ Траурный (чёрная рамка) ¦ Траур (чорна рамка)
+Poids, taille ¦ Вес, рост ¦ Вага, зріст
+La cérémonie sera suivie d’un repas en famille ¦ После церемонии состоится семейный обед ¦ Після церемонії відбудеться сімейна вечеря
+Les mariés (grand) ¦ Новобрачные (крупный) ¦ Молодята (велике)
+La famille (grand) ¦ Семья (крупный) ¦ Родина (велике)
+Noces (anniversaire de mariage) ¦ Годовщина свадьбы ¦ Річниця весілля
+Les époux (grand) ¦ Супруги (крупный) ¦ Подружжя (велике)
+Texte de l’avis ¦ Текст объявления ¦ Текст оголошення
+Vous êtes invités ¦ Вы приглашены ¦ Вас запрошують
+Menu, programme ¦ Меню, программа ¦ Меню, програма
+Filets ¦ Линейки ¦ Лінійки
+Quatre-feuilles ¦ Четырёхлистник ¦ Чотирилистник
+Rosace double ¦ Двойная розетка ¦ Подвійна розетка
+Filet double ¦ Двойная линейка ¦ Подвійна лінійка
+Recto-verso ¦ Двусторонний ¦ Двосторонній
+Dos (4e de couverture) ¦ Оборот (4-я обложка) ¦ Задня сторона (4-та обкладинка)
+Rabat (se replie dedans) ¦ Клапан (загибается внутрь) ¦ Клапан (складається всередину)
+Volet 4 ¦ Панель 4 ¦ Панель 4
+Volet 3 ¦ Панель 3 ¦ Панель 3
+Ses enfants et toute la famille ¦ Их дети и вся семья ¦ Їхні діти і вся родина
+Noces de diamant ¦ Бриллиантовая свадьба ¦ Діамантове весілля
+Noces ¦ Годовщина свадьбы ¦ Весілля
+De la part de la famille. ¦ От семьи. ¦ Від родини.
+Pliage ¦ Сгиб ¦ Складання
+# vector map
+Plan ancien (parchemin) ¦ Старая карта (пергамент) ¦ Стара мапа (пергамент)
+Voies ¦ Дороги ¦ Дороги
+Grande route (nationale) ¦ Большая дорога (национальная) ¦ Велика дорога (державна)
+Courbe de niveau ¦ Горизонталь ¦ Горизонталь
+Limite de province, de région ¦ Граница провинции, области ¦ Межа провінції, області
+Limite de département ¦ Граница департамента ¦ Межа департаменту
+Limite de canton ¦ Граница кантона ¦ Межа кантону
+Limite de commune ¦ Граница коммуны ¦ Межа громади
+Limite de paroisse ¦ Граница прихода ¦ Межа парафії
+Limite de domaine, de seigneurie ¦ Граница владения, имения ¦ Межа маєтку, садиби
+Parc, jardin ¦ Парк, сад ¦ Парк, сад
+Parcelle (cadastre) ¦ Участок (кадастр) ¦ Земельна ділянка (кадастр)
+Usine, manufacture ¦ Фабрика, завод ¦ Фабрика, майстерня
+Fontaine, lavoir ¦ Фонтан, прачечная ¦ Фонтан, пральня
+Arbre remarquable ¦ Примечательное дерево ¦ Визначне дерево
+Pont (symbole) ¦ Мост (символ) ¦ Міст (символ)
+Port, quai ¦ Порт, пристань ¦ Порт, набережна
+Repère (famille) ¦ Метка (семья) ¦ Позначка (родина)
+Ville (rond) ¦ Город (круг) ¦ Місто (коло)
+Hameau (point) ¦ Хутор (точка) ¦ Хутір (точка)
+Rue (texte libre) ¦ Улица (свободный текст) ¦ Вулиця (вільний текст)
+Cartouche (titre) ¦ Картуш (заголовок) ¦ Картуш (назва)
+Légende (automatique) ¦ Легенда (автоматическая) ¦ Легенда (автоматична)
+Cadre de carte (tout autour) ¦ Рамка карты (по всему краю) ¦ Рамка мапи (по всьому периметру)
+Routes et chemins ¦ Дороги и тропы ¦ Дороги і стежки
+Habillage (échelle, légende…) ¦ Оформление (масштаб, легенда…) ¦ Оформлення (масштаб, легенда…)
+Mon élément ¦ Мой элемент ¦ Мій елемент
+Zones (forêt, champ, lac, bourg…) ¦ Зоны (лес, поле, озеро, посёлок…) ¦ Зони (ліс, поле, озеро, центр села…)
+Bâtiment (glisser un rectangle) ¦ Здание (перетащи прямоугольник) ¦ Будівля (перетягни прямокутник)
+Limites, murs, haies, relief ¦ Границы, стены, изгороди, рельеф ¦ Межі, стіни, живоплоти, рельєф
+Bâtiment (rectangle) ¦ Здание (прямоугольник) ¦ Будівля (прямокутник)
+Trait (route, rivière, limite…) ¦ Линия (дорога, река, граница…) ¦ Лінія (дорога, річка, межа…)
+Zone (forêt, champ, lac…) ¦ Зона (лес, поле, озеро…) ¦ Зона (ліс, поле, озеро…)
+Nom de lieu ¦ Название места ¦ Назва місця
+Montrer le groupe ¦ Показать группу ¦ Показати групу
+A3 paysage ¦ A3 альбомная ¦ A3 альбомна
+A2 paysage ¦ A2 альбомная ¦ A2 альбомна
+un carreau ¦ одна клетка ¦ один квадрат
+Plan de ¦ План: ¦ План:
+Relier à un lieu ¦ Связать с местом ¦ Прив’язати до місця
+Largeur couverte ¦ Занимаемая ширина ¦ Охоплена ширина
+Fichier de l’ordinateur ¦ Файл с компьютера ¦ Файл з комп’ютера
+Poser sur le plan ¦ Разместить на карте ¦ Розмістити на мапі
+Image de référence retirée ¦ Справочное изображение удалено ¦ Опорне зображення вилучено
+Prendre le papier ¦ Взять бумагу ¦ Взяти папір
+Garder mon fond ¦ Оставить мой фон ¦ Залишити мій фон
+Plan : réglage ¦ План: настройка ¦ План: налаштування
+Habillage : un clic pour le poser ¦ Оформление: один щелчок, чтобы поставить ¦ Оформлення: один клік, щоб розмістити
+Glisse l’image de référence pour la caler sous le dessin ¦ Перетащи справочное изображение, чтобы выровнять его под рисунком ¦ Перетягни опорне зображення, щоб вирівняти його під малюнком
+{x} · un carreau ¦ {x} · одна клетка ¦ {x} · один квадрат
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: щелчок на каждую точку (перетаскивание: кривая от руки) · двойной щелчок или Enter для завершения · кривые сглаживаются сами ¦ {x}: один клік на точку (перетягування: крива від руки) · подвійний клік або Enter для завершення · криві згладжуються самі
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: щелчок на каждый угол · щелчок по 1-й точке, двойной щелчок или Enter для замыкания ¦ {x}: один клік на кут · клік на першу точку, подвійний клік або Enter для закриття
+# vector plus
+Ligne de cote ¦ Размерная линия ¦ Розмірна лінія
+Grille de perspective ¦ Перспективная сетка ¦ Перспективна сітка
+Point de fuite gauche ¦ Левая точка схода ¦ Ліва точка сходу
+Point de fuite droit ¦ Правая точка схода ¦ Права точка сходу
+Grille de perspective cachée ¦ Скрытая перспективная сетка ¦ Прихована перспективна сітка
+Plume (épais au milieu) ¦ Перо (толстое в середине) ¦ Перо (товсте посередині)
+Pinceau (irrégulier) ¦ Кисть (неровная) ¦ Пензель (нерівний)
+# vector seal
+Encre rouge ¦ Красные чернила ¦ Червоне чорнило
+Couleur d’origine ¦ Исходный цвет ¦ Початковий колір
+Capitales romaines ¦ Римские капитальные ¦ Римські великі літери
+— Lettres seules ¦ — Только буквы ¦ — Лише літери
+Cire rouge ¦ Красный воск ¦ Червоний віск
+Cire verte ¦ Зелёный воск ¦ Зелений віск
+Cire noire (deuil) ¦ Чёрный воск (траур) ¦ Чорний віск (траур)
+Cire ¦ Воск ¦ Віск
+Reflet de l’empreinte ¦ Блик оттиска ¦ Відблиск відбитка
+Filet intérieur ¦ Внутренняя линейка ¦ Внутрішня лінійка
+Bout du ruban ¦ Конец ленты ¦ Кінець стрічки
+Monogramme, cachet, tampon ¦ Монограмма, печать, штамп ¦ Монограма, печатка, штамп
+Encre ↔ papier ¦ Чернила ↔ бумага ¦ Чорнило ↔ папір
+Monogramme, cachet ¦ Монограмма, печать ¦ Монограма, печатка
+{x} (ombre) ¦ {x} (тень) ¦ {x} (тінь)
+{x} (reflet) ¦ {x} (блик) ¦ {x} (відблиск)
+Monogramme {x} ¦ Монограмма {x} ¦ Монограма {x}
+Sceau {x} ¦ Печать {x} ¦ Печатка {x}
+# vector tree
+Parchemin ancien ¦ Старый пергамент ¦ Старий пергамент
+Moderne (pastel) ¦ Современный (пастель) ¦ Сучасний (пастель)
+Aquarelle (doux) ¦ Акварель (мягкая) ¦ Акварель (м’яка)
+Cadre 30 × 40 ¦ Рамка 30 × 40 ¦ Рамка 30 × 40
+Cadre 40 × 50 ¦ Рамка 40 × 50 ¦ Рамка 40 × 50
+Affiche 50 × 70 ¦ Плакат 50 × 70 ¦ Плакат 50 × 70
+Affiche 60 × 80 ¦ Плакат 60 × 80 ¦ Плакат 60 × 80
+Affiche 70 × 100 ¦ Плакат 70 × 100 ¦ Плакат 70 × 100
+Grande affiche 100 × 140 ¦ Большой плакат 100 × 140 ¦ Великий плакат 100 × 140
+Rouleau 90 × 200 ¦ Рулон 90 × 200 ¦ Рулон 90 × 200
+Roue (cercle complet) ¦ Колесо (полный круг) ¦ Колесо (повне коло)
+Tronc ¦ Ствол ¦ Стовбур
+Tronc et branches ¦ Ствол и ветви ¦ Стовбур і гілки
+Papier (fond) ¦ Бумага (фон) ¦ Папір (фон)
+Encre (textes, traits) ¦ Чернила (текст, линии) ¦ Чорнило (текст, лінії)
+Case de la personne ¦ Квадрат персоны ¦ Поле особи
+Côté paternel (2e teinte) ¦ Отцовская сторона (2-й оттенок) ¦ Батьківська сторона (2-й відтінок)
+Côté maternel (2e teinte) ¦ Материнская сторона (2-й оттенок) ¦ Материнська сторона (2-й відтінок)
+Cases vides ¦ Пустые клетки ¦ Порожні поля
+Tronc, branches, liens ¦ Ствол, ветви, связи ¦ Стовбур, гілки, зв’язки
+Feuilles (2e teinte) ¦ Листья (2-й оттенок) ¦ Листя (2-й відтінок)
+Feuilles (3e teinte) ¦ Листья (3-й оттенок) ¦ Листя (3-й відтінок)
+Mes formats ¦ Мои форматы ¦ Мої формати
+Côté paternel / maternel ¦ Отцовская / материнская сторона ¦ Батьківська / материнська сторона
+Hommes / femmes ¦ Мужчины / женщины ¦ Чоловіки / жінки
+Dégradé par génération ¦ Градиент по поколениям ¦ Градієнт за поколінням
+Prénom NOM sur une ligne ¦ Имя ФАМИЛИЯ в одну строку ¦ Ім’я ПРІЗВИЩЕ в один рядок
+{x}. (à trouver) ¦ {x}. (найти) ¦ {x}. (знайти)
+Lien {x} ¦ Связь {x} ¦ Зв’язок {x}
+Ornement {x} ¦ Орнамент {x} ¦ Орнамент {x}
+# vector
+Parti %a et %b ¦ Рассечён: %a и %b ¦ Розділений стовпом: %a і %b
+Coupé %a et %b ¦ Пересечён: %a и %b ¦ Розділений поясом: %a і %b
+Tranché %a et %b ¦ Перевязан: %a и %b ¦ Розділений діагоналлю: %a і %b
+Taillé %a et %b ¦ Перевязан слева: %a и %b ¦ Скошений: %a і %b
+Or : points ¦ Золото: точки ¦ Золото: крапки
+Argent : uni (blanc) ¦ Серебро: однотонное (белое) ¦ Срібло: суцільне (біле)
+Gueules : traits verticaux ¦ Червлень: вертикальные линии ¦ Червоне: вертикальні лінії
+Azur : traits horizontaux ¦ Лазурь: горизонтальные линии ¦ Блакитне: горизонтальні лінії
+Remplissage ⇄ contour ¦ Заливка ⇄ контур ¦ Заливка ⇄ контур
+Converti en tracé ¦ Преобразовано в контур ¦ Перетворено на контур
+Couleur prise ¦ Цвет взят ¦ Колір вибрано
+Image de référence déplacée ¦ Справочное изображение перемещено ¦ Опорне зображення переміщено

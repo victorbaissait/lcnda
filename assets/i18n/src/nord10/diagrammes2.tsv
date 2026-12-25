@@ -258,7 +258,7 @@ Notaires (contrats de mariage) ¦ Noterë (kontrata martese) ¦ Nutara (kuntratt
 Recensements 1836-1936 ¦ Regjistrime të popullsisë 1836-1936 ¦ Ċensimenti 1836-1936
 Registres matricules ¦ Regjistrat ushtarakë ¦ Reġistri militari
 Visite à Arnac-la-Poste ¦ Vizitë në Arnac-la-Poste ¦ Żjara f’Arnac-la-Poste
-Terrain ¦ Në terren ¦ Fuq il-post
+Terrain ¦ Toka ¦ Art
 Mon idée ¦ Ideja ime ¦ L-idea tiegħi
 Ajoute des branches (et, à côté, leurs idées). ¦ Shto degë (dhe, pranë tyre, idetë e tyre). ¦ Żid fergħat (u, ħdejhom, l-ideat tagħhom).
 Carte mentale « {name} » : {n} branches. ¦ Harta mendore «{name}»: {n} degë. ¦ Mappa mentali “{name}”: {n} fergħat.
@@ -292,7 +292,7 @@ Anneaux d’avancement : {n} objectifs, de {a} à {b} %. ¦ Unaza përparimi: {n
 Grands-parents trouvés ¦ Gjyshër të gjetur ¦ Nanniet misjuba
 Actes de naissance sourcés ¦ Akte lindjeje me burim ¦ Atti tat-twelid b’sors
 Photos identifiées ¦ Foto të identifikuara ¦ Ritratti identifikati
-Quadrisaïeuls ¦ Stërstërgjyshër ¦ Bużnanniet il-kbar tal-kbar
+Quadrisaïeuls ¦ Stërstërstërgjyshër ¦ Nanniet tal-bużnanniet
 Génération 6 ¦ Brezi 6 ¦ Ġenerazzjoni 6
 Génération 7 ¦ Brezi 7 ¦ Ġenerazzjoni 7
 Génération +4 ¦ Brezi +4 ¦ Ġenerazzjoni +4
@@ -517,11 +517,11 @@ Hommes et femmes (4 générations) ¦ Burra dhe gra (4 breza) ¦ Irġiel u nisa 
 Le plus loin possible (10 générations) ¦ Sa më larg të jetë e mundur (10 breza) ¦ L-aktar ’il bogħod possibbli (10 ġenerazzjonijiet)
 Toute la descendance connue (8 générations) ¦ Gjithë pasardhësit e njohur (8 breza) ¦ Id-dixxendenza magħrufa kollha (8 ġenerazzjonijiet)
 Toute la descendance connue (10 générations) ¦ Gjithë pasardhësit e njohur (10 breza) ¦ Id-dixxendenza magħrufa kollha (10 ġenerazzjonijiet)
-Ses liens directs (témoins, parrains, marraines) ¦ Lidhjet e tij të drejtpërdrejta (dëshmitarë, kumbarë, kumbara) ¦ Ir-rabtiet diretti tagħha (xhieda, parrini, parrini nisa)
+Ses liens directs (témoins, parrains, marraines) ¦ Lidhjet e tij të drejtpërdrejta (dëshmitarë, kumbarë, kumbara) ¦ Ir-rabtiet diretti tagħha (xhieda, parrini, parriniet)
 Ses liens et les liens de ses liens ¦ Lidhjet e tij dhe lidhjet e lidhjeve të tij ¦ Ir-rabtiet tagħha u r-rabtiet tar-rabtiet tagħha
 Tous les liens de ma base ¦ Të gjitha lidhjet e bazës sime ¦ Ir-rabtiet kollha fid-database tiegħi
 Implexe : un même ancêtre par plusieurs chemins ¦ Implekse: i njëjti paraardhës nga disa rrugë ¦ Impless: l-istess antenat minn diversi toroq
-Témoins, parrains et marraines ¦ Dëshmitarë, kumbarë dhe kumbara ¦ Xhieda, parrini u parrini nisa
+Témoins, parrains et marraines ¦ Dëshmitarë, kumbarë dhe kumbara ¦ Xhieda, parrini u parriniet
 Mes ancêtres et les fiches avec une source ¦ Paraardhësit e mi dhe kartelat me burim ¦ L-antenati tiegħi u l-iskedi b’sors
 Avec un portrait, avec une source ¦ Me portret, me burim ¦ B’ritratt, b’sors
 Mes ancêtres, avec portrait, avec source ¦ Paraardhësit e mi, me portret, me burim ¦ L-antenati tiegħi, b’ritratt, b’sors
@@ -1098,7 +1098,7 @@ Implexe : {n} à plusieurs places ¦ Implekse: {n} në disa vende ¦ Impless: {n
 Mariages entre familles ¦ Martesa midis familjeve ¦ Żwiġijiet bejn familji
 {n} liens pris dans l’app. ¦ {n} lidhje të marra nga aplikacioni. ¦ {n} rabtiet meħuda mill-app.
 {n} lien pris dans l’app. ¦ {n} lidhje e marrë nga aplikacioni. ¦ {n} rabta meħuda mill-app.
-🕸 Témoins, parrains, marraines ¦ 🕸 Dëshmitarë, kumbarë, kumbara ¦ 🕸 Xhieda, parrini, parrini nisa
+🕸 Témoins, parrains, marraines ¦ 🕸 Dëshmitarë, kumbarë, kumbara ¦ 🕸 Xhieda, parrini, parriniet
 Les personnes notées dans les actes (témoins, parrains, déclarants…) et celles pour qui elles l’ont été. Couleur = nom de famille. ¦ Personat e shënuar në akte (dëshmitarë, kumbarë, deklarues…) dhe ata për të cilët ishin të tillë. Ngjyra = mbiemri. ¦ Il-persuni innotati fl-atti (xhieda, parrini, dikjaranti…) u dawk li għalihom kienu hekk. Kulur = kunjom.
 Jusqu’où ¦ Deri ku ¦ Sa fejn
 Ses liens directs ¦ Lidhjet e tij të drejtpërdrejta ¦ Ir-rabtiet diretti tagħha
@@ -1108,7 +1108,7 @@ Prendre ces liens ¦ Merr këto lidhje ¦ Ħu dawn ir-rabtiet
 Ajoute des liens : une personne, une autre, et la sorte de lien (mariage, implexe…). ¦ Shto lidhje: një person, një tjetër dhe llojin e lidhjes (martesë, implekse…). ¦ Żid rabtiet: persuna, oħra, u t-tip ta’ rabta (żwieġ, impless…).
 🌈 Des liens de l’app ¦ 🌈 Lidhje nga aplikacioni ¦ 🌈 Rabtiet mill-app
 Implexe : un même ancêtre à plusieurs numéros Sosa ¦ Implekse: i njëjti paraardhës me disa numra Sosa ¦ Impless: l-istess antenat b’diversi numri Sosa
-Témoins, parrains, marraines ¦ Dëshmitarë, kumbarë, kumbara ¦ Xhieda, parrini, parrini nisa
+Témoins, parrains, marraines ¦ Dëshmitarë, kumbarë, kumbara ¦ Xhieda, parrini, parriniet
 Personne de départ (implexe, témoins) ¦ Personi i nisjes (implekse, dëshmitarë) ¦ Persuna tat-tluq (impless, xhieda)
 Il faut 2, 3 ou 4 ensembles. ¦ Duhen 2, 3 ose 4 bashkësi. ¦ Iridu 2, 3 jew 4 settijiet.
 ⭕ Des ensembles de l’app ¦ ⭕ Bashkësi nga aplikacioni ¦ ⭕ Settijiet mill-app
@@ -1315,7 +1315,7 @@ Aucun événement avec un lieu pour cette personne. ¦ Asnjë ngjarje me vend p�
 Chaque enfant devient une case sous son parent ; sa largeur = le nombre de ses descendants (la personne comprise). Un clic sur une case ouvre la fiche. ¦ Çdo fëmijë bëhet një kuti nën prindin e tij; gjerësia e saj = numri i pasardhësve të tij (përfshirë personin). Një klikim mbi një kuti hap kartelën. ¦ Kull tifel isir kaxxa taħt il-ġenitur tiegħu; il-wisa’ tagħha = in-numru tad-dixxendenti tiegħu (inkluża l-persuna). Klikk fuq kaxxa jiftaħ l-iskeda.
 Ancêtre en haut ¦ Paraardhësi lart ¦ L-antenat fuq
 {n} personne prise dans l’app. ¦ {n} person i marrë nga aplikacioni. ¦ {n} persuna meħuda mill-app.
-🎀 Parrains, marraines et filleuls ¦ 🎀 Kumbarët, kumbarat dhe fëmijët e pagëzuar ¦ 🎀 Parrini u filjozi
+🎀 Parrains, marraines et filleuls ¦ 🎀 Kumbarët, kumbarat dhe fëmijët e pagëzuar ¦ 🎀 Parrini, parriniet u filjozzi
 Les témoins des naissances et des baptêmes dont le rôle dit « parrain » ou « marraine ». Le lien de parenté (grand-père, oncle, sœur…) est trouvé dans l’arbre. ¦ Dëshmitarët e lindjeve dhe të pagëzimeve, roli i të cilëve thotë «kumbar» ose «kumbarë». Lidhja farefisnore (gjysh, xhaxha, motër…) gjendet në pemë. ¦ Ix-xhieda tat-twelid u tal-magħmudijiet li r-rwol tagħhom jgħid “parrinu” jew “parrina”. Ir-rabta tal-qrubija (nannu, ziju, oħt…) tinstab fis-siġra.
 Seulement autour de mes ancêtres (lignée Sosa) ¦ Vetëm rreth paraardhësve të mi (linja Sosa) ¦ Biss madwar l-antenati tiegħi (linja Sosa)
 Prendre les parrains et marraines ¦ Merr kumbarët dhe kumbarat ¦ Ħu l-parrini
@@ -1363,12 +1363,12 @@ Une par branche (plus clair en descendant) ¦ Një për çdo degë (më e çelë
 Selon le sexe ¦ Sipas gjinisë ¦ Skont is-sess
 Le nom et l’année ¦ Emri dhe viti ¦ L-isem u s-sena
 Le nom et le nombre ¦ Emri dhe numri ¦ L-isem u n-numru
-Les parrains, marraines et filleuls ¦ Kumbarët, kumbarat dhe fëmijët e pagëzuar ¦ Il-parrini u l-filjozi
+Les parrains, marraines et filleuls ¦ Kumbarët, kumbarat dhe fëmijët e pagëzuar ¦ Il-parrini u l-filjozzi
 Parrain ou marraine (Prénom NOM) ¦ Kumbar ose kumbarë (Emri MBIEMRI) ¦ Parrinu jew parrina (Isem KUNJOM)
-Filleul ou filleule (Prénom NOM) ¦ Fëmija i pagëzuar (Emri MBIEMRI) ¦ Filjoz jew filjoża (Isem KUNJOM)
+Filleul ou filleule (Prénom NOM) ¦ Fëmija i pagëzuar (Emri MBIEMRI) ¦ Filjozz jew filjozza (Isem KUNJOM)
 Lien (grand-père, oncle…) ¦ Lidhja (gjysh, xhaxha…) ¦ Rabta (nannu, ziju…)
 Année de naissance (parrain) ¦ Viti i lindjes (kumbari) ¦ Sena tat-twelid (parrinu)
-Année de naissance (filleul) ¦ Viti i lindjes (fëmija i pagëzuar) ¦ Sena tat-twelid (filjoz)
+Année de naissance (filleul) ¦ Viti i lindjes (fëmija i pagëzuar) ¦ Sena tat-twelid (filjozz)
 Prénoms au plus (lignes) ¦ Emra të parë më së shumti (rreshta) ¦ L-ogħla numru ta’ ismijiet (ringieli)
 Les causes de décès ¦ Shkaqet e vdekjes ¦ Il-kawżi tal-mewt
 Grande famille (vide = devinée) ¦ Grup kryesor (bosh = i hamendësuar) ¦ Grupp ewlieni (vojt = imbassar)
@@ -1689,7 +1689,7 @@ Notaires ¦ Noterët ¦ Nutara
 ↺ Police de l’app ¦ ↺ Shkronja e aplikacionit ¦ ↺ Font tal-app
 {name} : {a} sur {n} enfants morts avant 1 an ({p} %) ¦ {name}: {a} nga {n} fëmijë vdiqën para moshës 1 vjeç ({p} %) ¦ {name}: {a} minn {n} tfal mietu qabel sena ({p} %)
 {name} : {a} sur {n} morts avant 5 ans ({p} %) ¦ {name}: {a} nga {n} vdiqën para moshës 5 vjeç ({p} %) ¦ {name}: {a} minn {n} mietu qabel il-5 snin ({p} %)
-parrains : {a} sur {b} · marraines : {c} sur {d} ¦ kumbarët: {a} nga {b} · kumbarat: {c} nga {d} ¦ parrini: {a} minn {b} · parrini (nisa): {c} minn {d}
+parrains : {a} sur {b} · marraines : {c} sur {d} ¦ kumbarët: {a} nga {b} · kumbarat: {c} nga {d} ¦ parrini: {a} minn {b} · parriniet: {c} minn {d}
 Toute ma base ¦ Gjithë baza ime ¦ Il-bażi kollha tiegħi
 Mes descendants ¦ Pasardhësit e mi ¦ Id-dixxendenti tiegħi
 Depuis 1900 ¦ Që nga viti 1900 ¦ Mill-1900

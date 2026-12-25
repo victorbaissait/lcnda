@@ -11,7 +11,7 @@ fr ¦ sq ¦ mt
 =modèle ¦ model|modele ¦ mudell|mudelli|mudelli|mudell|mudell
 =millésime ¦ vit prodhimi|vite prodhimi ¦ annata|annati|annati|annata|annata
 =lauréat ¦ fitues|fitues ¦ rebbieħ|rebbieħa|rebbieħa|rebbieħ|rebbieħ
-Création ¦ Premiera ¦ Premiere
+Création ¦ Krijimi ¦ Ħolqien
 Représentations ¦ Shfaqjet ¦ Rappreżentazzjonijiet
 🎟 Représentations ¦ 🎟 Shfaqjet ¦ 🎟 Rappreżentazzjonijiet
 Ajouter une représentation ¦ Shto një shfaqje ¦ Żid rappreżentazzjoni
@@ -33,7 +33,7 @@ Où est la matrice ¦ Ku ndodhet matrica ¦ Fejn hi l-matriċi
 chez l’imprimeur, rayée en 1950… ¦ te shtypshkronjësi, e anuluar më 1950… ¦ għand l-istampatur, imħassra fl-1950…
 vélin d’Arches, Japon… ¦ velin d’Arches, letër japoneze… ¦ velin d’Arches, karta Ġappuniża…
 1er état ¦ gjendja e 1-rë ¦ l-1 stat
-Épreuves ¦ Prova ¦ Provi
+Épreuves ¦ Disiplinat ¦ Avvenimenti
 Un état ¦ Një gjendje ¦ Stat
 Signé ¦ I nënshkruar ¦ Iffirmat
 Œuvre → présentations successives ¦ Vepër → paraqitje të njëpasnjëshme ¦ Xogħol → preżentazzjonijiet suċċessivi
@@ -165,7 +165,7 @@ Album de la troupe ¦ Albumi i trupës ¦ Album tal-kast
 Numéros musicaux ¦ Numrat muzikorë ¦ Numri mużikali
 Chanté par ¦ Kënduar nga ¦ Kantata minn
 Spectacles d’humour ¦ Shfaqje humori ¦ Wirjiet ta’ umoriżmu
-Première ¦ Premiera ¦ L-ewwel
+Première ¦ E para ¦ L-ewwel
 Un sketch ¦ Një skeç ¦ Sketch
 Numéro de cirque ¦ Numër cirku ¦ Numru taċ-ċirku
 Numéro → spectacles → dates ¦ Numër → shfaqje → data ¦ Numru → wirjiet → dati
@@ -179,7 +179,7 @@ Fabriquée par ¦ Bërë nga ¦ Magħmula minn
 Matière ¦ Lënda ¦ Materjal
 Une marionnette ¦ Një kukull ¦ Pupazz
 Cabarets et revues ¦ Kabare dhe revista ¦ Kabarets u reviżjonijiet
-Établissement ¦ Lokali ¦ Stabbiliment
+Établissement ¦ Institucioni ¦ Stabbiliment
 À l’affiche ¦ Në program ¦ Fuq il-kartellun
 Costumes, plumes, décors ¦ Kostume, pupla, skenografi ¦ Kostumi, rix, xenarju
 Tableaux, numéros ¦ Tablo, numra ¦ Tableaux, numri
@@ -189,7 +189,7 @@ création ¦ krijim ¦ ħolqien
 Recueilli auprès de ¦ Mbledhur nga ¦ Miġbur mingħand
 Numéro de magie ¦ Numër magjie ¦ Numru tal-maġija
 Magie et illusion ¦ Magji dhe iluzion ¦ Maġija u illużjoni
-scène ¦ skenë ¦ palk
+scène ¦ skenë ¦ xena
 Note (le secret reste dans la famille) ¦ Shënim (sekreti mbetet në familje) ¦ Nota (is-sigriet jibqa’ fil-familja)
 Un effet ¦ Një efekt ¦ Effett
 déambulation, théâtre, échasses ¦ shëtitje, teatër, këmbalëkë ¦ fit-toroq, teatru, zankli
@@ -218,7 +218,7 @@ nécrologie ¦ nekrologji ¦ nekroloġija
 courrier des lecteurs ¦ letrat e lexuesve ¦ ittri tal-qarrejja
 Essais, thèses, mémoires ¦ Ese, teza, punime ¦ Esejs, teżijiet, dissertazzjonijiet
 thèse ¦ tezë ¦ teżi
-mémoire ¦ punim diplome ¦ dissertazzjoni
+mémoire ¦ kujtesë ¦ memorja
 conférence publiée ¦ konferencë e botuar ¦ konferenza ppubblikata
 Université, école, éditeur ¦ Universiteti, shkolla, botuesi ¦ Università, skola, pubblikatur
 directeur de thèse ¦ udhëheqësi i tezës ¦ superviżur tat-teżi
@@ -228,11 +228,11 @@ Dépôt (SACEM…) ¦ Depozitimi (SACEM…) ¦ Depożitu (SACEM…)
 Scénarios ¦ Skenarët ¦ Xeneġġjaturi
 Coscénaristes ¦ Bashkëskenaristët ¦ Ko-kittieba tax-xeneġġjatura
 Dépôt (SACD…) ¦ Depozitimi (SACD…) ¦ Depożitu (SACD…)
-Tourné ¦ Xhiruar ¦ Iffilmjat
+Tourné ¦ I rrotulluar ¦ Imdawwar
 tourné ¦ xhiruar ¦ iffilmjat
 Bandes dessinées ¦ Komike ¦ Komiks
 Série → albums → planches ¦ Seri → albume → faqe ¦ Serje → albums → paġni
-Prépublication ¦ Parabotim ¦ Prepubblikazzjoni
+Prépublication ¦ Botim me vazhdime ¦ Pubblikazzjoni f’partijiet
 Tirage de tête ¦ Botim luksoz ¦ Edizzjoni lussuża
 Albums de la série ¦ Albumet e serisë ¦ Albums tas-serje
 Une planche ¦ Një faqe ¦ Paġna
@@ -507,7 +507,7 @@ poiré ¦ musht dardhe ¦ sidru tal-lanġas
 bière ¦ birrë ¦ birra
 apéritif ¦ aperitiv ¦ aperittiv
 Cépages, fruits ¦ Varietetet e rrushit, frutat ¦ Varjetajiet tal-għeneb, frott
-Degré ¦ Gradët ¦ Grad
+Degré ¦ Grada ¦ Grad
 Millésimes ¦ Vitet e prodhimit ¦ Annati
 Millésime ¦ Viti i prodhimit ¦ Annata
 Médailles ¦ Medaljet ¦ Midalji
@@ -617,7 +617,7 @@ Elle annonçait ¦ Ajo njoftonte ¦ Kienet tħabbar
 Dates annoncées ¦ Datat e njoftuara ¦ Dati mħabbra
 législatives 1958 · Henri BORIE ¦ legjislativet 1958 · Henri BORIE ¦ leġiżlattivi 1958 · Henri BORIE
 existe aussi en 40 × 60 cm ¦ ekziston edhe në 40 × 60 cm ¦ teżisti wkoll f’40 × 60 ċm
-Affichée ¦ E afishuar ¦ Imwaħħla
+Affichée ¦ E shfaqur ¦ Murija
 du 1er au 24 juin 1952 ¦ nga 1 deri më 24 qershor 1952 ¦ mill-1 sal-24 ta’ Ġunju 1952
 « Imp. Mazeyrie » · timbre fiscal · visa n° 52-118 ¦ «Imp. Mazeyrie» · pullë fiskale · vizë nr. 52-118 ¦ “Imp. Mazeyrie” · bolla fiskali · viża nru 52-118
 État 1 ¦ Gjendja 1 ¦ Stat 1
@@ -687,7 +687,7 @@ metteur en scène ¦ regjisor ¦ direttur
 décors, costumes, lumières, musique… ¦ skenografi, kostume, drita, muzikë… ¦ xenarju, kostumi, dwal, mużika…
 Maquette du décor ¦ Maketa e skenografisë ¦ Mudell tax-xenarju
 Dates du remplaçant ¦ Datat e zëvendësuesit ¦ Dati tas-sostitut
-première ¦ premiera ¦ l-ewwel
+première ¦ e para ¦ l-ewwel
 dernière ¦ e fundit ¦ l-aħħar
 captée ¦ e regjistruar ¦ irreġistrata
 annulée ¦ e anuluar ¦ ikkanċellata
@@ -732,8 +732,8 @@ Un dessin ¦ Një vizatim ¦ Disinn
 Atelier et compagnons ¦ Punishtja dhe shokët e zanatit ¦ Workshop u ħaddiema
 👥 Atelier et compagnons ¦ 👥 Punishtja dhe shokët e zanatit ¦ 👥 Workshop u ħaddiema
 maître, compagnon, apprenti ¦ mjeshtër, kalfë, nxënës ¦ mgħallem, ħaddiem tas-sengħa, apprendist
-Arrêté ¦ Vendim ¦ Digriet
-Délais ¦ Afatet ¦ Skadenzi
+Arrêté ¦ I ndalur ¦ Imwaqqaf
+Délais ¦ Kohëzgjatja ¦ Perjodu
 Protégée (MH) ¦ E mbrojtur (MH) ¦ Protetta (MH)
 Pièces de ferronnerie ¦ Vepra farkëtarie ¦ Biċċiet tal-ħadid maħdum
 rampe d’escalier ¦ parmak shkallësh ¦ poġġaman tat-taraġ
@@ -868,7 +868,7 @@ Spécialité ¦ Specialiteti ¦ Speċjalità
 École Boulle (cours du soir) ¦ École Boulle (kurse mbrëmjeje) ¦ École Boulle (korsijiet ta’ filgħaxija)
 « Limousin la Fidélité » ¦ «Limousin la Fidélité» ¦ “Limousin la Fidélité”
 Chef-d’œuvre ¦ Kryevepra ¦ Kapolavur
-Reçu ¦ Marrë ¦ Wasal
+Reçu ¦ Marrë ¦ Irċevut
 Diplôme MOF ¦ Diploma MOF ¦ Diploma MOF
 Maître d’art ¦ Mjeshtër arti ¦ Maître d’art
 Entreprise du patrimoine vivant ¦ Ndërmarrje e trashëgimisë së gjallë ¦ Entreprise du patrimoine vivant
@@ -904,7 +904,7 @@ tour de France · {nm} ¦ tour de France · {nm} ¦ tour de France · {nm}
 clients : {nm} ¦ klientët: {nm} ¦ klijenti: {nm}
 =importé ¦ i importuar|të importuar ¦ importat|importati|importati|importat|importat
 =déjà présent ¦ tashmë i pranishëm|tashmë të pranishëm ¦ diġà preżenti|diġà preżenti|diġà preżenti|diġà preżenti|diġà preżenti
-Chœurs ¦ Koret ¦ Kori
+Chœurs ¦ Vokalet shoqëruese ¦ Vuċijiet tal-akkumpanjament
 Guitare électrique ¦ Kitarë elektrike ¦ Kitarra elettrika
 Accordéon ¦ Fizarmonikë ¦ Akkordjin
 Flûte ¦ Flaut ¦ Flawt
@@ -1046,7 +1046,7 @@ Une année ¦ Një vit ¦ Sena
 Commerçant · artisan ¦ Tregtar · zejtar ¦ Negozjant · artiġjan
 Commerce, atelier, métier ¦ Dyqan, punishte, zanat ¦ Ħanut, workshop, sengħa
 postes, usines, dépôts ¦ poste, fabrika, depo ¦ karigi, fabbriki, depożiti
-Poste, usine, dépôt ¦ Posti, fabrika, depoja ¦ Kariga, fabbrika, depożitu
+Poste, usine, dépôt ¦ Posta, fabrika, depoja ¦ Posta, fabbrika, depożitu
 Émigré · expatrié ¦ Emigrant · i shpërngulur ¦ Emigrant · espatrijat
 départs, pays, adresses, retours ¦ nisje, vende, adresa, kthime ¦ tluq, pajjiżi, indirizzi, ritorni
 Pays, ville, raison du départ ¦ Vendi, qyteti, arsyeja e nisjes ¦ Pajjiż, belt, raġuni tat-tluq
@@ -1216,15 +1216,15 @@ décision ¦ vendim ¦ deċiżjoni
 Échecs · jeux ¦ Shah · lojëra ¦ Ċess · logħob
 Elo de l’adversaire ¦ Elo i kundërshtarit ¦ L-Elo tal-avversarju
 Véhicule ¦ Automjeti ¦ Vettura
-Écurie ¦ Skuadra ¦ Tim
+Écurie ¦ Stallë ¦ Stalla
 Tour le plus rapide ¦ Xhiroja më e shpejtë ¦ L-aktar dawra mgħaġġla
 Position de départ ¦ Pozicioni i nisjes ¦ Pożizzjoni tat-tluq
 Équipage ¦ Ekuipazhi ¦ Ekwipaġġ
 Temps compensé ¦ Koha e korrigjuar ¦ Ħin ikkoreġut
 Régates ¦ Regata ¦ Regatti
-Premières ¦ Ngjitjet e para ¦ L-ewwel tlugħ
+Premières ¦ Të parat ¦ L-ewwel darbiet
 Pénalités ¦ Ndëshkime ¦ Penali
-Arrêts ¦ Pritje ¦ Salvataġġi
+Arrêts ¦ Ndalesa ¦ Waqfiet
 Pénalités (min) ¦ Ndëshkime (min) ¦ Penali (min)
 Football américain ¦ Futboll amerikan ¦ Futbol Amerikan
 Rugby à XV ¦ Ragbi me 15 ¦ Rugby b’15
@@ -1261,7 +1261,7 @@ Pétanque ¦ Petank ¦ Pétanque
 Fléchettes ¦ Shigjeta ¦ Darts
 Pêche sportive ¦ Peshkim sportiv ¦ Sajd sportiv
 — Choisis le sport — ¦ — Zgjidh sportin — ¦ — Agħżel l-isport —
-Champs du sport ¦ Fushat e sportit ¦ L-oqsma tal-isport
+Champs du sport ¦ Fushat e formularit ¦ Kaxxi tal-formola
 — les champs changent avec le sport choisi ¦ — fushat ndryshojnë sipas sportit të zgjedhur ¦ — l-oqsma jinbidlu skont l-isport magħżul
 Choisis le sport : ses colonnes s’affichent ¦ Zgjidh sportin: shfaqen kolonat e tij ¦ Agħżel l-isport: jidhru l-kolonni tiegħu
 colonnes réglables dans la page (📊 → ⚙️ Colonnes) ¦ kolona të rregullueshme në faqe (📊 → ⚙️ Kolonat) ¦ kolonni li tista’ tirranġa fil-paġna (📊 → ⚙️ Kolonni)
@@ -1396,11 +1396,11 @@ Sénatoriales ¦ Zgjedhjet senatoriale ¦ Elezzjonijiet tas-Senat
 Élection partielle ¦ Zgjedhje e pjesshme ¦ Elezzjoni każwali
 Interne au parti ¦ Brenda partisë ¦ Interna tal-partit
 en tête ¦ në krye ¦ fuq quddiem
-retiré ¦ i tërhequr ¦ irtira
+retiré ¦ i hequr ¦ imneħħi
 Question écrite ou orale ¦ Pyetje me shkrim ose me gojë ¦ Mistoqsija bil-miktub jew bil-fomm
 Décret ¦ Dekret ¦ Digriet
 Délibération municipale ¦ Vendim i këshillit bashkiak ¦ Deliberazzjoni tal-kunsill lokali
-adopté ¦ i miratuar ¦ adottat
+adopté ¦ i birësuar ¦ adottat
 rejeté ¦ i refuzuar ¦ miċħud
 Mandats et fonctions ¦ Mandate dhe funksione ¦ Mandati u funzjonijiet
 La fonction ¦ Funksioni ¦ Il-funzjoni
@@ -1455,7 +1455,7 @@ Aucun portefeuille (un mandat de niveau « gouvernement »). ¦ Asnjë portofol 
 Aucun discours noté. ¦ Asnjë fjalim i shënuar. ¦ Ebda diskors imniżżel.
 Les décorations se notent dans le bloc commun « 🏆 Concours et récompenses ». ¦ Dekoratat shënohen në bllokun e përbashkët «🏆 Konkurse dhe çmime». ¦ Id-dekorazzjonijiet jitniżżlu fil-blokk komuni “🏆 Kompetizzjonijiet u premjijiet”.
 Aucune décoration : bloc « 🏆 Concours et récompenses » de la fiche (catégorie Décoration). ¦ Asnjë dekoratë: blloku «🏆 Konkurse dhe çmime» i kartelës (kategoria Dekoratë). ¦ Ebda dekorazzjoni: blokk “🏆 Kompetizzjonijiet u premjijiet” tal-iskeda (kategorija Dekorazzjoni).
-Carte des mandats ¦ Harta e mandateve ¦ Mappa tal-mandati
+Carte des mandats ¦ Lista e mandateve ¦ Mappa tal-mandati
 Les lieux des mandats et des élections se placent ici. ¦ Vendet e mandateve dhe të zgjedhjeve vendosen këtu. ¦ Il-postijiet tal-mandati u tal-elezzjonijiet jitqiegħdu hawn.
 Secrétaire, suppléant, attachés… : « … » pour les noter. ¦ Sekretar, zëvendës, atashe…: «…» për t’i shënuar. ¦ Segretarju, sostitut, attachés…: “…” biex tniżżilhom.
 Aucune affaire notée. ¦ Asnjë aferë e shënuar. ¦ Ebda każ imniżżel.
@@ -1694,7 +1694,7 @@ Ses {n} personnes relevées ¦ {n} personat e shënuar ¦ Il-{n} persuni mniżż
 Sa personne relevée ¦ Personi i shënuar ¦ Il-persuna mniżżla
 ses {n} lignes de transcription ¦ {n} rreshtat e transkriptimit ¦ il-{n} linji tat-traskrizzjoni
 sa ligne de transcription ¦ rreshti i transkriptimit ¦ il-linja tat-traskrizzjoni
-Relevé ¦ I shënuar ¦ Imniżżel
+Relevé ¦ Treguesi ¦ Indiċi
 Rue non précisée ¦ Rruga e pacaktuar ¦ Triq mhux speċifikata
 Ajouter une personne à ce foyer ¦ Shto një person në këtë familje ¦ Żid persuna ma’ din id-dar
 Changer le numéro de CE foyer ¦ Ndrysho numrin e KËSAJ familjeje ¦ Ibdel in-numru ta’ DIN id-dar
@@ -2119,7 +2119,7 @@ années pas encore notées ¦ vite ende të pashënuara ¦ snin għadhom mhux im
 Aucune école, aucun diplôme pour l’instant ¦ Ende asnjë shkollë, asnjë diplomë ¦ Għalissa ebda skola, ebda diploma
 L’école du village, le certificat d’études, l’apprentissage, le service militaire, les photos de classe et les camarades… ¦ Shkolla e fshatit, dëftesa e shkollës, zanati, shërbimi ushtarak, fotot e klasës dhe shokët… ¦ L-iskola tar-raħal, iċ-ċertifikat tal-istudji, l-apprendistat, is-servizz militari, ir-ritratti tal-klassi u s-sħab…
 ＋ Une étape de scolarité ¦ ＋ Një etapë shkollimi ¦ ＋ Stadju tal-iskola
-Maître ¦ Mësues ¦ Għalliem
+Maître ¦ Mjeshtër ¦ Mastru
 📒 Livrets et bulletins ¦ 📒 Libreza dhe dëftesa ¦ 📒 Ktejbiet u rapporti
 👥 Camarade, maître… chez d’autres ¦ 👥 Shok klase, mësues… te të tjerët ¦ 👥 Sieħeb tal-klassi, għalliem… għand oħrajn
 Parcours scolaire et formation ¦ Rruga shkollore dhe formimi ¦ Mixja skolastika u taħriġ
@@ -2324,7 +2324,7 @@ Yad Vashem — Justes parmi les nations ¦ Yad Vashem — Të drejtë midis komb
 Paramètres search, searchType=righteous_only et language vus dans un lien public. ¦ Parametrat search, searchType=righteous_only dhe language parë në një lidhje publike. ¦ Parametri search, searchType=righteous_only u language meqjusa f’link pubbliku.
 Personne principale ¦ Personi kryesor ¦ Persuna prinċipali
 Mariée ¦ E martuara ¦ L-għarusa
-Marié ¦ I martuari ¦ L-għarus
+Marié ¦ Dhëndri ¦ L-għarus
 Défunt ¦ I ndjeri ¦ Il-mejjet
 Baptisé ¦ I pagëzuari ¦ Il-mgħammed
 Ce fichier JSON est abîmé : enregistre de nouveau la page de résultats. ¦ Ky skedar JSON është i dëmtuar: ruaje përsëri faqen e rezultateve. ¦ Dan il-fajl JSON huwa bil-ħsara: erġa’ ssejvja l-paġna tar-riżultati.

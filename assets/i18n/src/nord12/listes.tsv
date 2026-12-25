@@ -88,7 +88,7 @@ Téléphone portable ¦ Мобильный телефон ¦ Мобільний 
 Téléphone fixe ¦ Стационарный телефон ¦ Стаціонарний телефон
 Réunion de famille ¦ Встреча родни ¦ Зустріч родини
 Pas encore contacté ¦ Ещё не связались ¦ Ще не зв’язалися
-Invité ¦ Приглашён(а) ¦ Запрошений(а)
+Invité ¦ Гость ¦ Гість
 Présence confirmée ¦ Участие подтверждено ¦ Участь підтверджено
 Ne participe pas ¦ Не участвует ¦ Не бере участі
 À contacter ¦ Связаться ¦ Зв’язатися
@@ -238,7 +238,7 @@ Les changements remplacent ce lien. ¦ Изменения заменят эту 
 Pays lié, si utile ¦ Связанная страна, если нужно ¦ Пов’язана країна, якщо треба
 France, Belgique… ¦ Франция, Бельгия… ¦ Франція, Бельгія…
 Accès ¦ Доступ ¦ Доступ
-Public ¦ Открытый ¦ Відкритий
+Public ¦ Публика ¦ Публіка
 privé ¦ закрытый ¦ закритий
 Privé ¦ Закрытый ¦ Закритий
 Coût ¦ Стоимость ¦ Вартість
@@ -734,7 +734,7 @@ Réglages → Atelier de recherche ¦ Настройки → Исследова�
 ENQUÊTES ¦ РАССЛЕДОВАНИЯ ¦ РОЗСЛІДУВАННЯ
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ Чтобы написать диссертацию, книгу, статью или подготовить выставку: проект, его папки и подпапки без ограничений (части, главы, источники…) и всё, что ты в них кладёшь, — ссылки, архивы, гравюры, цитаты, заметки, люди из твоей базы, места, даты, задачи, черновики. Готовая библиография, хронология, карта. ¦ Щоб написати дисертацію, книжку, статтю чи підготувати виставку: проєкт, його теки й підтеки без обмежень (частини, розділи, джерела…) і все, що ти в них кладеш, — посилання, архіви, гравюри, цитати, нотатки, люди з твоєї бази, місця, дати, завдання, чернетки. Готова бібліографія, хронологія, мапа.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ Например, «Показчики оптических видов, XVIII–XIX века». ¦ Наприклад, «Показувачі оптичних видів, XVIII–XIX століття».
-Mémoire ¦ Дипломная работа ¦ Дипломна робота
+Mémoire ¦ Память ¦ Пам’ять
 Exposition ¦ Выставка ¦ Виставка
 Nouveau projet ¦ Новый проект ¦ Новий проєкт
 Modifier le projet ¦ Изменить проект ¦ Змінити проєкт
@@ -1015,7 +1015,7 @@ un mot, un nom… ¦ слово, имя… ¦ слово, ім’я…
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ название папки (с подпапками) ¦ назва теки (з підтеками)
 Inverser : tout sauf ça ¦ Обратить: всё, кроме этого ¦ Інвертувати: усе, крім цього
-pas ¦ не ¦ не
+pas ¦ шаги ¦ кроки
 Nouvelle vue ¦ Новый вид ¦ Новий вигляд
 Une vue est un filtre ¦ Вид — это фильтр ¦ Вигляд — це фільтр
 Tu veux plutôt ¦ Тебе скорее нужен ¦ Тобі радше потрібен
@@ -1530,7 +1530,7 @@ cote {c} ¦ шифр {c} ¦ шифр {c}
 prévue le {date} ¦ запланировано на {date} ¦ заплановано на {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ У них пока ничего не просмотрено. Здесь появятся выписки, сделанные посещения и запросы, где служба — «{name}» (или одно из её других названий). ¦ У них поки нічого не переглянуто. Тут з’являться виписки, здійснені відвідини та запити, де служба — «{name}» (або одна з її інших назв).
 Résolu ¦ Решено ¦ Розв’язано
-Abandonné ¦ Заброшено ¦ Покинуто
+Abandonné ¦ Брошенный ¦ Покинутий
 ses deux parents ¦ оба родителя ¦ обоє батьків
 rien (marqué à la main) ¦ ничего (отмечено вручную) ¦ нічого (позначено вручну)
 {service} — état civil et registres paroissiaux ¦ {service} — акты гражданского состояния и метрические книги ¦ {service} — акти цивільного стану та метричні книги

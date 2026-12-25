@@ -255,7 +255,7 @@ Alignement des éléments dans leur case (grid) ¦ Στοίχιση των στ�
 Alignement de cet élément dans sa case ¦ Στοίχιση αυτού του στοιχείου μέσα στο κελί του ¦ Подравняване на този елемент в клетката му
 Décalage depuis la gauche (avec position) ¦ Μετατόπιση από αριστερά (με position) ¦ Отместване отляво (с position)
 Raccourci du style des puces ¦ Συντόμευση του στυλ των κουκκίδων ¦ Съкратен запис на стила на водачите
-Image de puce ¦ Εικόνα κουκκίδας ¦ Изображение за водач
+Image de puce ¦ Εικόνα κουκκίδας ¦ Изображение за маркер
 Puces dedans ou dehors ¦ Κουκκίδες μέσα ή έξω ¦ Водачи отвътре или отвън
 Forme des puces ou numéros ¦ Σχήμα των κουκκίδων ή αριθμών ¦ Форма на водачите или номерата
 Marge extérieure (les 4 côtés) ¦ Εξωτερικό περιθώριο (οι 4 πλευρές) ¦ Външно поле (и 4-те страни)
@@ -960,7 +960,7 @@ Convertir en tracé ¦ Μετατροπή σε διαδρομή ¦ Преобр�
 Convertir en tracé (points modifiables) ¦ Μετατροπή σε διαδρομή (σημεία που αλλάζουν) ¦ Преобразувай в контур (точки за редактиране)
 Copie impossible ici. ¦ Δεν γίνεται αντιγραφή εδώ. ¦ Тук не може да се копира.
 Couleur libre : n’importe quelle couleur ¦ Ελεύθερο χρώμα: οποιοδήποτε χρώμα ¦ Свободен цвят: какъвто и да е цвят
-Coupé ¦ Αποκόπηκε ¦ Изрязано
+Coupé ¦ Οριζόντια διχοτομημένο ¦ Разделен хоризонтално
 Courbes lissées ¦ Εξομαλυσμένες καμπύλες ¦ Заглаждани криви
 Cours d’eau, lac ¦ Ποτάμι, λίμνη ¦ Река, езеро
 Croix fleuronnée ¦ Σταυρός με ανθέμια ¦ Кръст с флерони
@@ -1155,7 +1155,7 @@ Mes sites : en ouvrir un autre, en créer un, ouvrir un dossier ¦ Οι ιστό
 Mes styles ; ranger, montrer ou cacher ¦ Τα στυλ μου· τακτοποίηση, εμφάνιση ή απόκρυψη ¦ Моите стилове; подреди, покажи или скрий
 Mettre le site en ligne : Netlify, GitHub Pages ou ton hébergement (FTP sécurisé) ¦ Ανέβασμα του ιστότοπου online: Netlify, GitHub Pages ή η φιλοξενία σου (ασφαλές FTP) ¦ Качи сайта онлайн: Netlify, GitHub Pages или твоят хостинг (защитен FTP)
 Mettre l’un au-dessus de l’autre ¦ Το ένα πάνω από το άλλο ¦ Сложи ги един над друг
-Mine, carrière ¦ Ορυχείο, λατομείο ¦ Мина, кариера
+Mine, carrière ¦ Ορυχείο, λατομείο ¦ Рудник, кариера
 Mode Blason désactivé ¦ Η λειτουργία Οικόσημο απενεργοποιήθηκε ¦ Режимът Герб е изключен
 Mode Carte ¦ Λειτουργία Χάρτη ¦ Режим Карта
 Mode Carte désactivé ¦ Η λειτουργία Χάρτη απενεργοποιήθηκε ¦ Режимът Карта е изключен

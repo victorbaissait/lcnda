@@ -258,7 +258,7 @@ Notaires (contrats de mariage) ¦ Συμβολαιογράφοι (προικοσ
 Recensements 1836-1936 ¦ Απογραφές 1836-1936 ¦ Преброявания 1836-1936
 Registres matricules ¦ Μητρώα στρατολογίας ¦ Военни регистри
 Visite à Arnac-la-Poste ¦ Επίσκεψη στο Arnac-la-Poste ¦ Посещение в Arnac-la-Poste
-Terrain ¦ Επιτόπια έρευνα ¦ На терен
+Terrain ¦ Γη ¦ Земя
 Mon idée ¦ Η ιδέα μου ¦ Моята идея
 Ajoute des branches (et, à côté, leurs idées). ¦ Πρόσθεσε κλαδιά (και, δίπλα, τις ιδέες τους). ¦ Добави клонове (и до тях — техните идеи).
 Carte mentale « {name} » : {n} branches. ¦ Νοητικός χάρτης «{name}»: {n} κλαδιά. ¦ Мисловна карта „{name}“: {n} клона.
@@ -517,11 +517,11 @@ Hommes et femmes (4 générations) ¦ Άνδρες και γυναίκες (4 γ
 Le plus loin possible (10 générations) ¦ Όσο πιο μακριά γίνεται (10 γενιές) ¦ Колкото се може по-далеч (10 поколения)
 Toute la descendance connue (8 générations) ¦ Όλοι οι γνωστοί απόγονοι (8 γενιές) ¦ Цялото известно потомство (8 поколения)
 Toute la descendance connue (10 générations) ¦ Όλοι οι γνωστοί απόγονοι (10 γενιές) ¦ Цялото известно потомство (10 поколения)
-Ses liens directs (témoins, parrains, marraines) ¦ Οι άμεσοι δεσμοί του (μάρτυρες, νονοί, νονές) ¦ Преките му връзки (свидетели, кръстници, кръстници)
+Ses liens directs (témoins, parrains, marraines) ¦ Οι άμεσοι δεσμοί του (μάρτυρες, νονοί, νονές) ¦ Преките му връзки (свидетели, кръстници мъже и жени)
 Ses liens et les liens de ses liens ¦ Οι δεσμοί του και οι δεσμοί των δεσμών του ¦ Връзките му и връзките на връзките му
 Tous les liens de ma base ¦ Όλοι οι δεσμοί της βάσης μου ¦ Всички връзки в моята база
-Implexe : un même ancêtre par plusieurs chemins ¦ Implexe: ο ίδιος πρόγονος από πολλούς δρόμους ¦ Имплекс: един и същ предшественик по няколко пътя
-Témoins, parrains et marraines ¦ Μάρτυρες, νονοί και νονές ¦ Свидетели, кръстници и кръстници
+Implexe : un même ancêtre par plusieurs chemins ¦ Επανάληψη προγόνων: ο ίδιος πρόγονος από πολλούς δρόμους ¦ Имплекс: един и същ предшественик по няколко пътя
+Témoins, parrains et marraines ¦ Μάρτυρες, νονοί και νονές ¦ Свидетели и кръстници (мъже и жени)
 Mes ancêtres et les fiches avec une source ¦ Οι πρόγονοί μου και οι καρτέλες με πηγή ¦ Моите предци и картоните с източник
 Avec un portrait, avec une source ¦ Με πορτρέτο, με πηγή ¦ С портрет, с източник
 Mes ancêtres, avec portrait, avec source ¦ Οι πρόγονοί μου, με πορτρέτο, με πηγή ¦ Моите предци, с портрет, с източник
@@ -1092,13 +1092,13 @@ Ajoute des liens : une personne, une autre, et la sorte de lien (témoin, parrai
 Réseau de {n} personnes et {k} liens. ¦ Δίκτυο {n} ατόμων και {k} δεσμών. ¦ Мрежа от {n} души и {k} връзки.
 Arcs : {n} personnes et {k} liens. ¦ Τόξα: {n} άτομα και {k} δεσμοί. ¦ Дъги: {n} души и {k} връзки.
 Aucun témoin, parrain ou marraine noté dans les actes de ces personnes. ¦ Κανένας μάρτυρας, νονός ή νονά σημειωμένος στις πράξεις αυτών των ατόμων. ¦ Няма отбелязан свидетел, кръстник или кръстница в актовете на тези хора.
-Pas d’implexe : aucun ancêtre n’apparaît deux fois. ¦ Χωρίς implexe: κανένας πρόγονος δεν εμφανίζεται δύο φορές. ¦ Няма имплекс: никой предшественик не се появява два пъти.
+Pas d’implexe : aucun ancêtre n’apparaît deux fois. ¦ Χωρίς επανάληψη προγόνων: κανένας πρόγονος δεν εμφανίζεται δύο φορές. ¦ Няма имплекс: никой предшественик не се появява два пъти.
 Aucun mariage entre deux familles. ¦ Κανένας γάμος ανάμεσα σε δύο οικογένειες. ¦ Няма брак между две семейства.
-Implexe : {n} à plusieurs places ¦ Implexe: {n} σε πολλές θέσεις ¦ Имплекс: {n} на няколко места
+Implexe : {n} à plusieurs places ¦ Επανάληψη προγόνων: {n} σε πολλές θέσεις ¦ Имплекс: {n} на няколко места
 Mariages entre familles ¦ Γάμοι ανάμεσα σε οικογένειες ¦ Бракове между семейства
 {n} liens pris dans l’app. ¦ Δεσμοί από την εφαρμογή: {n}. ¦ Връзки, взети от приложението: {n}.
 {n} lien pris dans l’app. ¦ Δεσμός από την εφαρμογή: {n}. ¦ Връзка, взета от приложението: {n}.
-🕸 Témoins, parrains, marraines ¦ 🕸 Μάρτυρες, νονοί, νονές ¦ 🕸 Свидетели, кръстници, кръстници
+🕸 Témoins, parrains, marraines ¦ 🕸 Μάρτυρες, νονοί, νονές ¦ 🕸 Свидетели, кръстници (мъже и жени)
 Les personnes notées dans les actes (témoins, parrains, déclarants…) et celles pour qui elles l’ont été. Couleur = nom de famille. ¦ Τα άτομα που σημειώνονται στις πράξεις (μάρτυρες, νονοί, δηλούντες…) και εκείνα για τα οποία υπήρξαν. Χρώμα = επώνυμο. ¦ Хората, отбелязани в актовете (свидетели, кръстници, заявители…), и тези, за които са били такива. Цвят = фамилно име.
 Jusqu’où ¦ Μέχρι πού ¦ Докъде
 Ses liens directs ¦ Οι άμεσοι δεσμοί του ¦ Преките му връзки
@@ -1107,9 +1107,9 @@ Toute ma base (les 2 500 premiers liens) ¦ Όλη η βάση μου (οι πρ
 Prendre ces liens ¦ Πάρε αυτούς τους δεσμούς ¦ Вземи тези връзки
 Ajoute des liens : une personne, une autre, et la sorte de lien (mariage, implexe…). ¦ Πρόσθεσε δεσμούς: ένα άτομο, ένα άλλο και το είδος του δεσμού (γάμος, implexe…). ¦ Добави връзки: един човек, друг и вида връзка (брак, имплекс…).
 🌈 Des liens de l’app ¦ 🌈 Δεσμοί από την εφαρμογή ¦ 🌈 Връзки от приложението
-Implexe : un même ancêtre à plusieurs numéros Sosa ¦ Implexe: ο ίδιος πρόγονος με πολλούς αριθμούς Sosa ¦ Имплекс: един и същ предшественик с няколко номера Sosa
-Témoins, parrains, marraines ¦ Μάρτυρες, νονοί, νονές ¦ Свидетели, кръстници, кръстници
-Personne de départ (implexe, témoins) ¦ Άτομο εκκίνησης (implexe, μάρτυρες) ¦ Начален човек (имплекс, свидетели)
+Implexe : un même ancêtre à plusieurs numéros Sosa ¦ Επανάληψη προγόνων: ο ίδιος πρόγονος με πολλούς αριθμούς Sosa ¦ Имплекс: един и същ предшественик с няколко номера Sosa
+Témoins, parrains, marraines ¦ Μάρτυρες, νονοί, νονές ¦ Свидетели, кръстници (мъже и жени)
+Personne de départ (implexe, témoins) ¦ Άτομο εκκίνησης (επανάληψη προγόνων, μάρτυρες) ¦ Начален човек (имплекс, свидетели)
 Il faut 2, 3 ou 4 ensembles. ¦ Χρειάζονται 2, 3 ή 4 σύνολα. ¦ Нужни са 2, 3 или 4 множества.
 ⭕ Des ensembles de l’app ¦ ⭕ Σύνολα από την εφαρμογή ¦ ⭕ Множества от приложението
 Choisis 2 à 4 ensembles : chaque zone reçoit le nombre de personnes qui sont dans ces ensembles-là, et pas dans les autres. ¦ Διάλεξε 2 έως 4 σύνολα: κάθε ζώνη παίρνει τον αριθμό των ατόμων που ανήκουν σε αυτά τα σύνολα και όχι στα άλλα. ¦ Избери от 2 до 4 множества: всяка зона получава броя на хората, които са в тези множества, а не в другите.
@@ -1640,7 +1640,7 @@ Ajoute des mots (noms, prénoms, lieux…) et leur poids. ¦ Πρόσθεσε λ
 Texte au centre (sinon le total) ¦ Κείμενο στο κέντρο (αλλιώς το σύνολο) ¦ Текст в центъра (иначе общият брой)
 Total au centre ¦ Σύνολο στο κέντρο ¦ Общо в центъра
 Les groupes (de gauche à droite) ¦ Οι ομάδες (από αριστερά προς τα δεξιά) ¦ Групите (отляво надясно)
-Côté (Westminster) ¦ Πλευρά (Westminster) ¦ Страна (Westminster)
+Côté (Westminster) ¦ Πλευρά (Westminster) ¦ Лагер (Westminster)
 Salle (rangées face à la tribune) ¦ Αίθουσα (σειρές απέναντι από το βήμα) ¦ Зала (редове срещу трибуната)
 Angle de l’arc ¦ Γωνία του τόξου ¦ Ъгъл на дъгата
 Nombre de rangées (0 = automatique) ¦ Αριθμός σειρών (0 = αυτόματα) ¦ Брой редове (0 = автоматично)

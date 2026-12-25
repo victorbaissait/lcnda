@@ -264,7 +264,7 @@ calc|Étendue ¦ Gjerësia ¦ Firxa
 Quartile ¦ Kuartili ¦ Kwartil
 3e quartile ¦ Kuartili i 3-të ¦ It-tielet kwartil
 Combien de nombres dans la liste ¦ Sa numra ka në listë ¦ Kemm-il numru hemm fil-lista
-Effectif ¦ Numri i elementeve ¦ Għadd
+Effectif ¦ Numri i punonjësve ¦ Skorjar
 Range la liste du plus petit au plus grand ¦ Rendit listën nga më i vogli te më i madhi ¦ Issortja l-lista mill-iżgħar għall-akbar
 Tri ¦ Renditje ¦ Sortjar
 Déterminant d’une matrice carrée ¦ Përcaktori i një matrice katrore ¦ Determinant ta’ matriċi kwadra
@@ -324,7 +324,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ Nuk mund të shndërrosh 
 Je ne connais pas l’unité de « {left} ». ¦ Nuk e njoh njësinë e «{left}». ¦ Ma nafx l-unità ta’ “{left}”.
 angle en {x} : passe en RAD pour calculer avec π ¦ kënd në {x}: kalo në RAD për të llogaritur me π ¦ angolu f’{x}: aqleb għal RAD biex tikkalkula b’π
 degrés ¦ gradë ¦ gradi
-grades ¦ gradë centezimale ¦ gradi ċentesimali
+grades ¦ grada ¦ gradi
 Ce calcul est trop gros pour être fait. ¦ Kjo llogaritje është shumë e madhe për t’u bërë. ¦ Dan il-kalkolu kbir wisq biex isir.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ Shkronja «{x}» nuk ka vlerë: një kurbë shkruhet vetëm me x, për shembull sin(x). ¦ L-ittra “{x}” m’għandhiex valur: kurva tinkiteb b’x biss, pereżempju sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Shkruaj vetëm formulën e y, për shembull x^2 − 1 (pa «=»). ¦ Ikteb il-formula ta’ y biss, pereżempju x^2 − 1 (mingħajr “=”).
@@ -1072,7 +1072,7 @@ idée, croquis ¦ ide, skicë ¦ idea, abbozz
 breveté ¦ e patentuar ¦ privattivata
 fabriqué, vendu ¦ e prodhuar, e shitur ¦ manifatturata, mibjugħa
 on ne sait pas ¦ nuk dihet ¦ ma nafux
-donné ¦ e dhuruar ¦ mogħtija
+donné ¦ e dhënë ¦ mogħti
 cassé ¦ e thyer ¦ miksura
 détruit ¦ e shkatërruar ¦ meqruda
 antériorité opposée ¦ përparësi e kundërshtuar ¦ arti preċedenti oppost
@@ -1599,7 +1599,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Kërkon në tekst emrat (me rolin e tyre: kumbar, dëshmitar…), datat (edhe me fjalë ose sipas kalendarit republikan), vendet dhe zanatet, për t’i lidhur me kartelat. ¦ Tfittex fit-test l-ismijiet (bir-rwol tagħhom: parrinu, xhud…), id-dati (anki miktuba bil-kliem jew fil-kalendarju repubblikan), il-postijiet u x-xogħlijiet, biex tgħaqqadhom mal-iskedi.
 Mots des actes ¦ Fjalë të akteve ¦ Kliem tal-atti
 Abréviations ¦ Shkurtime ¦ Abbrevjazzjonijiet
-Mois ¦ Muajt ¦ Xhur
+Mois ¦ Muaji ¦ Xahar
 Nombres et âges ¦ Numra dhe mosha ¦ Numri u etajiet
 Parenté ¦ Farefisni ¦ Qrabá
 Vieux mots ¦ Fjalë të vjetra ¦ Kliem antik

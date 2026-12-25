@@ -279,7 +279,7 @@ Mes questionnaires ¦ Pyetësorët e mi ¦ Il-kwestjonarji tiegħi
 Mettre dans une autre page du tableau de bord… ¦ Vendos në një faqe tjetër të panelit… ¦ Poġġi f’paġna oħra tal-pannell…
 Mettre en favori ¦ Shto te të preferuarat ¦ Għamel favorit
 Ni naissance ni baptême sur sa fiche. ¦ As lindje as pagëzim në kartelën e tij/saj. ¦ La twelid u lanqas magħmudija fuq l-iskeda tiegħu/tagħha.
-Objectif ¦ Objektivi ¦ Għan
+Objectif ¦ Qëllimi ¦ Għan
 Objectif ajouté. ¦ Objektivi u shtua. ¦ Għan miżjud.
 Objectif en pause. ¦ Objektivi në pauzë. ¦ Għan f’pawża.
 Objectif repris. ¦ Objektivi rifilloi. ¦ Għan imqabbad mill-ġdid.
@@ -309,7 +309,7 @@ Sur quel ancêtre ? ¦ Për cilin paraardhës? ¦ Dwar liema antenat?
 Sur quoi ? ¦ Për çfarë? ¦ Dwar xiex?
 Tableau des chiffres (.csv) ¦ Tabela e shifrave (.csv) ¦ Tabella tan-numri (.csv)
 Tableau enregistré. ¦ Tabela u ruajt. ¦ Tabella ssejvjata.
-Tante Lucie ¦ Halla Lucie ¦ Iz-zija Lucie
+Tante Lucie ¦ Teta Lucie ¦ Iz-zija Lucie
 Te souviens-tu de sa maison ? ¦ E kujton shtëpinë e tij/saj? ¦ Tiftakar id-dar tiegħu/tagħha?
 Tes souvenirs de famille ¦ Kujtimet e tua familjare ¦ It-tifkiriet tal-familja tiegħek
 Tous les widgets de la page ne montrent que les fiches choisies (les chiffres clés aussi). ¦ Të gjitha widget-et e faqes shfaqin vetëm kartelat e zgjedhura (edhe shifrat kryesore). ¦ Il-widgets kollha tal-paġna juru biss l-iskedi magħżula (in-numri ewlenin ukoll).
@@ -418,7 +418,7 @@ Conclusion : {title} ¦ Përfundim: {title} ¦ Konklużjoni: {title}
 Conclusion ajoutée sur la fiche de {name} ¦ Përfundimi u shtua në kartelën e {name} ¦ Konklużjoni miżjuda fuq l-iskeda ta’ {name}
 Conclusion enregistrée ¦ Përfundimi u ruajt ¦ Konklużjoni ssejvjata
 Contrat de mariage chez le notaire ¦ Kontratë martese te noteri ¦ Kuntratt taż-żwieġ għand in-nutar
-Correspondance supprimée ¦ Përputhja u fshi ¦ Match imħassar
+Correspondance supprimée ¦ Përputhja u fshi ¦ Korrispondenza mħassra
 Correspondance « {name} » supprimée ¦ Përputhja «{name}» u fshi ¦ Match “{name}” imħassar
 Correspondances ADN ¦ Përputhjet ADN ¦ Match tad-DNA
 Correspondances introuvables. ¦ Përputhjet nuk u gjetën. ¦ Il-match ma nstabux.
@@ -618,7 +618,7 @@ Journal des marches et opérations (JMO) de son régiment ¦ Ditari i marshimeve
 Listes de passagers (port de départ, port d’arrivée) ¦ Listat e pasagjerëve (porti i nisjes, porti i mbërritjes) ¦ Listi tal-passiġġieri (port tat-tluq, port tal-wasla)
 Légère (quelques mariages entre cousins) ¦ E lehtë (disa martesa mes kushërinjve) ¦ Ħafifa (xi żwiġijiet bejn kuġini)
 Moyenne (village ou vallée assez fermés) ¦ Mesatare (fshat ose luginë mjaft e mbyllur) ¦ Medja (raħal jew wied pjuttost magħluq)
-Nom du phasage (ex. « Fratrie DURAND ») ¦ Emri i fazimit (p.sh. «Vëllezërit DURAND») ¦ Isem tal-phasing (eż. “L-aħwa DURAND”)
+Nom du phasage (ex. « Fratrie DURAND ») ¦ Emri i fazimit (p.sh. «Vëllezërit dhe motrat DURAND») ¦ Isem tal-phasing (eż. “L-aħwa DURAND”)
 Passeports et registres de départ (archives départementales, série M) ¦ Pasaporta dhe regjistra largimi (arkivat departamentale, seria M) ¦ Passaporti u reġistri tat-tluq (arkivji dipartimentali, serje M)
 Phasage visuel (frères et sœurs) ¦ Fazim vizual (vëllezër dhe motra) ¦ Phasing viżiv (aħwa)
 Reconstitué (tous) ¦ I rindërtuar (të gjitha) ¦ Rikostitwit (kollox)

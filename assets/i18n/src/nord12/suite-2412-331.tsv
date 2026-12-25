@@ -1,0 +1,1521 @@
+fr ¦ ru ¦ uk
+# oublie-donnees_ouvertes_plu
+Noms des communes dans les langues régionales (breton, occitan, basque, catalan, corse, alsacien…) ¦ Названия коммун на региональных языках (бретонском, окситанском, баскском, каталанском, корсиканском, эльзасском…) ¦ Назви комун регіональними мовами («бретонська», «окситанська», «баскська», «каталонська», «корсиканська», «альзаська»…)
+Livres libres : catalogue de Wikisource (français) et de Standard Ebooks (CC0) — auteurs morts depuis plus de 70 ans ¦ Свободные книги: каталог Викитеки (на французском) и Standard Ebooks (CC0) — авторы, умершие более 70 лет назад ¦ Вільні книжки: каталог Wikisource (французькою) і Standard Ebooks (CC0) — автори, які померли понад 70 років тому
+Lignes du réseau ferré national et leur statut (exploitée, fermée, neutralisée, déposée…) ¦ Линии национальной железнодорожной сети и их статус (действующая, закрытая, законсервированная, демонтированная…) ¦ Лінії національної залізничної мережі та їхній статус (діюча, закрита, виведена з експлуатації, демонтована…)
+Gares et haltes de chemin de fer fermées (OpenStreetMap) ¦ Закрытые железнодорожные вокзалы и остановочные пункты (OpenStreetMap) ¦ Закриті залізничні станції та зупинки (OpenStreetMap)
+Intitulés de métiers historiques et leur code HISCO (plusieurs pays et langues) ¦ Исторические названия профессий и их код HISCO (несколько стран и языков) ¦ Історичні назви професій та їхній код HISCO (кілька країн і мов)
+# oublie-lot_n2
+Écoles, élèves, maîtres, dépenses, par département (et chefs-lieux et villes en 1881-1882, 1887 et 1896-1897) ¦ Школы, ученики, учителя, расходы по департаментам (а также административные центры и города в 1881–1882, 1887 и 1896–1897 годах) ¦ Школи, учні, вчителі, витрати за департаментами (а також адміністративні центри та міста у 1881–1882, 1887 і 1896–1897 роках)
+Superficie, population et densité par département ¦ Площадь, население и плотность по департаментам ¦ Площа, населення та щільність за департаментами
+Maladies et causes de mort d’autrefois, en mots d’aujourd’hui (« fièvre putride », « mal caduc », « suites de couches »…) ¦ Болезни и причины смерти прежних времён в словах нашего времени («fièvre putride», «mal caduc», «suites de couches»…) ¦ Хвороби та причини смерті минулих часів сучасними словами («fièvre putride» — гнильна гарячка, «mal caduc» — падучка, «suites de couches» — післяпологова гарячка…)
+Les formules des actes en français ancien (« feu », « honnête femme », « veuve en premières noces », « majeur de vingt-cinq ans »…) ¦ Формулы записей актов на старофранцузском языке («feu», «honnête femme», «veuve en premières noces», «majeur de vingt-cinq ans»…) ¦ Формули актів старофранцузькою («feu» — покійний, «honnête femme» — порядна жінка, «veuve en premières noces» — вдова з першого шлюбу, «majeur de vingt-cinq ans» — старший за двадцять п’ять років…)
+Suisse : le lieu d'origine (Heimatort) et la commune de bourgeoisie ¦ Швейцария: место происхождения (Heimatort) и коммуна гражданства ¦ Швейцарія: місце походження (Heimatort) і громада громадянства
+Ce que disaient les tables de mortalité anciennes (Deparcieux 1746, Duvillard 1806), en phrases d’auteurs du XIXᵉ siècle ¦ Что говорили старые таблицы смертности (Депарсьё, 1746; Дювийяр, 1806) в словах авторов XIX века ¦ Що казали старі таблиці смертності (Deparcieux 1746, Duvillard 1806) словами авторів XIX століття
+Abbayes, prieurés, couvents et monastères avec leur ordre religieux (Wikidata P611), fondation (P571) et suppression (P576) — France, Belgique, Suisse, Luxembourg, Italie, Espagne, Allemagne ¦ Аббатства, приораты, монастыри и обители с их орденом (Wikidata P611), основанием (P571) и упразднением (P576) — Франция, Бельгия, Швейцария, Люксембург, Италия, Испания, Германия ¦ Абатства, пріорати, монастирі та кляштори з їхнім чернечим орденом (Wikidata P611), заснуванням (P571) і скасуванням (P576) — Франція, Бельгія, Швейцарія, Люксембург, Італія, Іспанія, Німеччина
+Églises et chapelles de France avec leur saint patron (Wikidata P825 « dédié à », P417 « saint patron ») et le jour de sa fête (P841) ¦ Церкви и часовни Франции с их покровителем (Wikidata P825 «посвящена», P417 «покровитель») и днём его праздника (P841) ¦ Церкви і каплиці Франції з їхнім покровителем (Wikidata P825 «присвячено», P417 «покровитель») та днем його свята (P841)
+Généraux, maréchaux et amiraux nés dans une commune de France entre 1715 et 1800 (Révolution et Empire), avec leur grade (Wikidata P410) ¦ Генералы, маршалы и адмиралы, родившиеся в коммуне Франции между 1715 и 1800 годами (Революция и Империя), с их званием (Wikidata P410) ¦ Генерали, маршали та адмірали, народжені в комуні Франції між 1715 і 1800 роками (Революція і Імперія), з їхнім званням (Wikidata P410)
+Églises catholiques et paroisses du Québec avec leur date d’ouverture quand Wikidata la connaît (P571), leur saint patron (P825) ¦ Католические церкви и приходы Квебека с датой открытия, если её знает Wikidata (P571), и их покровителем (P825) ¦ Католицькі церкви та парафії Квебеку з датою відкриття, якщо Wikidata її знає (P571), і їхнім покровителем (P825)
+Cadastres napoléoniens publiés en données ouvertes (départements, villes) : le catalogue et l’adresse des fichiers, pas les images ¦ Наполеоновские кадастры, опубликованные как открытые данные (департаменты, города): каталог и адреса файлов, без изображений ¦ Наполеонівські кадастри, опубліковані як відкриті дані (департаменти, міста): каталог і адреса файлів, а не зображення
+Noms de lieux du Québec, avec leur statut (officiel, remplacé, ancien) ¦ Топонимы Квебека с их статусом (официальный, заменённый, бывший) ¦ Топоніми Квебеку зі статусом (офіційний, замінений, колишній)
+# oublie-telech_g
+Les députés aux États généraux et à l’Assemblée constituante (1789-1791) et les conventionnels (1792-1795) connus de Wikidata, avec leur lieu de naissance ¦ Депутаты Генеральных штатов и Учредительного собрания (1789–1791) и члены Конвента (1792–1795), известные Wikidata, с местом рождения ¦ Депутати Генеральних штатів і Установчих зборів (1789–1791) та члени Конвенту (1792–1795), відомі Wikidata, з місцем народження
+Les pilotes brevetés par l’Aéro-Club de France de 1909 à 1911 (n° 1 à 705 environ) : numéro, nom, date, pays, mort en vol ; les années 1912-1914 n’ont pas de liste ouverte ¦ Пилоты, получившие диплом Aéro-Club de France с 1909 по 1911 год (№ 1–705 примерно): номер, имя, дата, страна, гибель в полёте; за 1912–1914 годы открытого списка нет ¦ Пілоти з ліцензією Aéro-Club de France з 1909 до 1911 року (№ 1 — близько 705): номер, ім’я, дата, країна, загибель у польоті; для 1912–1914 років відкритого списку немає
+Les volumes numérisés du Lloyd’s Register of Shipping de 1764 à 1900 (un ou deux par an) : l’app ouvre le bon volume, rien n’est copié ¦ Оцифрованные тома Lloyd’s Register of Shipping с 1764 по 1900 год (один или два в год): приложение открывает нужный том, ничего не копируется ¦ Оцифровані томи Lloyd’s Register of Shipping з 1764 до 1900 року (один або два на рік): застосунок відкриває потрібний том, нічого не копіюється
+Forts Séré de Rivières, ligne Maginot, fortifications de Vauban connus de Wikidata, avec leur position et leurs dates ¦ Форты Сере де Ривьера, линия Мажино и укрепления Вобана, известные Wikidata, с их расположением и датами ¦ Форти Сере де Рів’єра, лінія Мажино, фортифікації Вобана, відомі Wikidata, з їхнім розташуванням і датами
+Forts, ouvrages Maginot et Séré de Rivières (OpenStreetMap) ¦ Форты, сооружения Мажино и Сере де Ривьера (OpenStreetMap) ¦ Форти, споруди Мажино та Сере де Рів’єра (OpenStreetMap)
+Poudrières et poudreries connues de Wikidata, avec leur position et leurs dates ¦ Пороховые погреба и пороховые заводы, известные Wikidata, с их расположением и датами ¦ Порохові склади та порохові заводи, відомі Wikidata, з їхнім розташуванням і датами
+Poudrières et poudreries (OpenStreetMap) ¦ Пороховые погреба и пороховые заводы (OpenStreetMap) ¦ Порохові склади та порохові заводи (OpenStreetMap)
+Sémaphores de la Marine connus de Wikidata, avec leur position et leurs dates ¦ Сигнальные станции военно-морского флота, известные Wikidata, с их расположением и датами ¦ Сигнальні станції флоту, відомі Wikidata, з їхнім розташуванням і датами
+Lazarets (quarantaine) connus de Wikidata, avec leur position et leurs dates ¦ Лазареты (карантин), известные Wikidata, с их расположением и датами ¦ Лазарети (карантин), відомі Wikidata, з їхнім розташуванням і датами
+Lazarets et lieux de quarantaine (OpenStreetMap) ¦ Лазареты и карантинные места (OpenStreetMap) ¦ Лазарети та карантинні місця (OpenStreetMap)
+Fontaines Wallace connues de Wikidata, avec leur position et leurs dates ¦ Фонтаны Уоллеса, известные Wikidata, с их расположением и датами ¦ Фонтани Волласа, відомі Wikidata, з їхнім розташуванням і датами
+# oublie-telech_h
+Kiosques à musique et sociétés de musique (fanfares, harmonies) connus de Wikidata ¦ Эстрады для оркестров и музыкальные общества (духовые оркестры, ансамбли), известные Wikidata ¦ Естради для музики та музичні товариства (духові оркестри, гармонії), відомі Wikidata
+Monuments à la République, statues et bustes de Marianne connus de Wikidata ¦ Памятники Республике, статуи и бюсты Марианны, известные Wikidata ¦ Пам’ятники Республіці, статуї та бюсти Маріанни, відомі Wikidata
+Halles et marchés couverts connus de Wikidata ¦ Крытые рынки и торговые павильоны, известные Wikidata ¦ Криті ринки та ринкові павільйони, відомі Wikidata
+Halles et marchés couverts (OpenStreetMap) ¦ Крытые рынки и торговые павильоны (OpenStreetMap) ¦ Криті ринки (OpenStreetMap)
+Fours à pain communaux et pigeonniers (Wikidata) : France, Belgique, Suisse, Luxembourg, Monaco, Andorre ¦ Общинные печи для хлеба и голубятни (Wikidata): Франция, Бельгия, Швейцария, Люксембург, Монако, Андорра ¦ Комунальні хлібні печі та голубники (Wikidata): Франція, Бельгія, Швейцарія, Люксембург, Монако, Андорра
+Fours à pain communaux et pigeonniers (OpenStreetMap) : France ¦ Общинные печи для хлеба и голубятни (OpenStreetMap): Франция ¦ Комунальні хлібні печі та голубники (OpenStreetMap): Франція
+Funiculaires et ponts transbordeurs connus de Wikidata ¦ Фуникулёры и переправные мосты, известные Wikidata ¦ Фунікулери та мости-переправи, відомі Wikidata
+Maisons éclusières et gares d’eau connues de Wikidata ¦ Дома шлюзовщиков и речные гавани, известные Wikidata ¦ Будинки шлюзників і річкові гавані, відомі Wikidata
+Maisons éclusières et gares d’eau (OpenStreetMap) ¦ Дома шлюзовщиков и речные гавани (OpenStreetMap) ¦ Будинки шлюзників і річкові гавані (OpenStreetMap)
+Tramways, chemins de fer secondaires et lignes disparues (fermés avant 1975) connus de Wikidata ¦ Трамваи, второстепенные железные дороги и исчезнувшие линии (закрытые до 1975 года), известные Wikidata ¦ Трамваї, другорядні залізниці та зниклі лінії (закриті до 1975 року), відомі Wikidata
+Voies ferrées et de tramway disparues, tracés simplifiés (OpenStreetMap) ¦ Исчезнувшие железнодорожные и трамвайные пути, упрощённые трассы (OpenStreetMap) ¦ Зниклі залізничні та трамвайні колії, спрощені траси (OpenStreetMap)
+Planches de l’Atlas de Trudaine (1745-1780) déposées sur Wikimedia Commons, par commune nommée dans le titre (seulement le titre et le lien : l’image n’est pas copiée) ¦ Листы Трюденова атласа (1745–1780), загруженные на Wikimedia Commons, по коммуне, названной в заголовке (только заголовок и ссылка: изображение не копируется) ¦ Таблиці Атласу Трюдена (1745–1780), завантажені на Wikimedia Commons, за комуною, названою в заголовку (лише заголовок і посилання: зображення не копіюється)
+Les bastides du Sud-Ouest : commune, année de fondation, fondateur (liste non exhaustive ; dates variables selon les auteurs) ¦ Бастиды Юго-Запада: коммуна, год основания, основатель (список не исчерпывающий; даты у разных авторов различаются) ¦ Бастиди Південного заходу: комуна, рік заснування, засновник (список неповний; дати різняться між авторами)
+Coutelleries, ganteries, mégisseries, vanneries, chocolateries, biscuiteries et conserveries connues de Wikidata ¦ Ножевые, перчаточные, кожевенные, корзиночные, шоколадные, бисквитные и консервные производства, известные Wikidata ¦ Ножові, рукавичні, шкіряні, плетені, шоколадні, бісквітні та консервні фабрики, відомі Wikidata
+Phrases de Wikipédia qui nomment une commune : coutellerie, ganterie, vannerie, chocolat et biscuits, conserveries, terre-neuvas, la mer nourricière, plantes à teinture (lieux : Wikidata, CC0) ¦ Фразы из Википедии, в которых названа коммуна: ножевое производство, перчатки, плетение корзин, шоколад и печенье, консервные заводы, ньюфаундлендские рыбаки, кормилица-море, красильные растения (места: Wikidata, CC0) ¦ Речення з Вікіпедії, що називають комуну: ножі, рукавички, плетіння, шоколад і печиво, консерви, ньюфаундлендські рибалки, годувальниця-море, рослини для фарбування (місця: Wikidata, CC0)
+# oublie-divers
+Fiche enregistrée : {nom} ¦ Карточка сохранена: {nom} ¦ Картку збережено: {nom}
+{a} ou {b} ¦ {a} или {b} ¦ {a} або {b}
+MP4 (⚡ export rapide du montage) ¦ MP4 (⚡ быстрый экспорт монтажа) ¦ MP4 (⚡ швидкий експорт монтажу)
+# oublie-divers
+WebM (⚡ export rapide du montage) ¦ WebM (⚡ быстрый экспорт монтажа) ¦ WebM (⚡ швидкий експорт монтажу)
+# Français : ce que veut dire un mot des vieux actes
+lecture|ledit, ladite, lesdits : la personne ou la chose déjà nommée plus haut ¦ ledit, ladite, lesdits: лицо или предмет, уже названные выше ¦ ledit, ladite, lesdits: особа чи річ, уже згадана вище
+lecture|dudit, desdits ¦ dudit, desdits: упомянутого ¦ dudit, desdits: від згаданої особи чи речі
+lecture|susdit, susdite : la personne nommée ci-dessus ¦ susdit, susdite: лицо, названное выше ¦ susdit, susdite: особа, названа вище
+lecture|surnom ou nom de terre : « Jean Martin dit Lafleur » ¦ прозвище или фамилия по владению: «Jean Martin dit Lafleur» ¦ прізвисько або назва за землею: «Jean Martin dit Lafleur»
+lecture|veuve ¦ вдова ¦ вдова
+lecture|femme (épouse) ¦ жена (супруга) ¦ дружина
+lecture|époux, épouse ¦ супруг, супруга ¦ чоловік, дружина
+lecture|maître (notaire, avocat, chirurgien, artisan reçu maître) ¦ мастер (нотариус, адвокат, хирург, ремесленник, получивший звание мастера) ¦ майстер (нотаріус, адвокат, хірург, ремісник, прийнятий у майстри)
+lecture|messire (noble ou prêtre) ¦ messire (дворянин или священник) ¦ пан (шляхтич або священник)
+lecture|sieur : homme de condition (bourgeois, marchand, officier) ¦ sieur: человек определённого положения (горожанин, купец, офицер) ¦ пан (людина певного стану: міщанин, купець, офіцер)
+lecture|seigneur ¦ seigneur: сеньор ¦ пан, сеньйор
+lecture|écuyer (titre de noblesse) ¦ écuyer: дворянский титул ¦ зброєносець (дворянський титул)
+lecture|demoiselle : femme de rang, même mariée, sous l’Ancien Régime ¦ demoiselle: женщина высокого положения, даже замужняя, при Старом порядке ¦ demoiselle: жінка вищого стану, навіть заміжня, за Старого порядку
+lecture|honnête (« honnête homme ») : qualificatif social ¦ honnête («honnête homme»): социальная характеристика ¦ чесний («honnête homme»), соціальна ознака
+lecture|marchand ¦ купец ¦ купець
+lecture|laboureur (paysan qui possède un attelage) ¦ laboureur: крестьянин, имеющий упряжку ¦ селянин, який має упряж (заможний землероб)
+lecture|manouvrier, journalier ¦ manouvrier, journalier: поденщик ¦ найманий робітник, поденник
+lecture|paroisse ¦ приход ¦ парафія
+lecture|baptisé, baptême ¦ крещённый, крещение ¦ хрещений, хрещення
+lecture|inhumé ¦ похоронен ¦ похований
+lecture|présent, présents ¦ присутствующий, присутствующие ¦ присутній, присутні
+lecture|soussignés ¦ нижеподписавшиеся ¦ підписані нижче
+lecture|n’a pas su signer (ne savait pas écrire) ¦ не умел(а) расписаться (не умел(а) писать) ¦ не вмів підписатися (не вмів писати)
+lecture|âgé de ¦ в возрасте ¦ віком
+lecture|septembre, octobre, novembre, décembre ¦ сентябрь, октябрь, ноябрь, декабрь ¦ вересень, жовтень, листопад, грудень
+lecture|et, et cetera ¦ и, и так далее ¦ і, і так далі
+lecture|à la date déjà écrite en tête de l’acte ¦ на дату, уже указанную в начале акта ¦ у дату, уже записану на початку акта
+lecture|date du calendrier républicain (🪙 Convertisseur d’autrefois → Calendrier républicain) ¦ дата республиканского календаря (🪙 Конвертер старины → Республиканский календарь) ¦ дата республіканського календаря (🪙 Конвертер старих часів → Республіканський календар)
+lecture|décédé ¦ покойный ¦ помер
+lecture|monsieur, maître, mademoiselle (lettres en exposant) ¦ господин, мастер, мадемуазель (надстрочные буквы) ¦ пан, майстер, панна (скорочення з верхнім індексом)
+lecture|ledit, ladite (lettres en exposant) ¦ упомянутый, упомянутая (надстрочные буквы) ¦ згаданий, згадана (літери з верхнім індексом)
+lecture|que, qui, que ¦ что, который, что ¦ що, який, що
+lecture|notaire (ou notre, selon la phrase) ¦ нотариус (или notre: наш, по смыслу) ¦ нотаріус (або notre: наш, залежно від речення)
+lecture|pour (p barré : par, per) ¦ для (перечёркнутое p: par, per) ¦ за (перекреслене p: par, per)
+lecture|témoin ¦ свидетель ¦ свідок
+lecture|notaire royal ¦ королевский нотариус ¦ королівський нотаріус
+lecture|cultivateur ¦ земледелец ¦ землероб
+lecture|cultivatrice ¦ земледелица ¦ землеробка
+lecture|journalier, journalière ¦ поденщик, поденщица ¦ поденник, поденниця
+lecture|idem : « la même chose que la ligne au-dessus » ¦ idem: «то же, что строка выше» ¦ те саме: «те саме, що рядок вище»
+lecture|dito : « comme au-dessus » (même valeur que la ligne précédente) ¦ dito: «как выше» (то же значение, что в предыдущей строке) ¦ dito: «як вище» (те саме значення, що в попередньому рядку)
+lecture|même chose que la ligne au-dessus (comme id. et d°) ¦ то же, что строка выше (как id. и d°) ¦ те саме, що рядок вище (як id. і d°)
+lecture|propriétaire ¦ владелец, собственник ¦ власник, землевласник
+lecture|domestique ¦ слуга ¦ слуга
+lecture|servante ¦ служанка ¦ служниця
+lecture|ménagère ¦ домохозяйка ¦ господиня
+lecture|sans profession ¦ без занятия ¦ без заняття
+lecture|chef de ménage ¦ глава домохозяйства ¦ голова господарства
+lecture|fils, fille (ou femme, selon la colonne) ¦ сын, дочь (или жена, в зависимости от графы) ¦ син, дочка (або дружина, залежно від колонки)
+lecture|beau-fils, beau-père ¦ зять или пасынок, тесть или отчим ¦ зять або пасинок, свекор чи тесть або вітчим
+lecture|petit-fils, petite-fille ¦ внук, внучка ¦ онук, онука
+lecture|veuf, veuve ¦ вдовец, вдова ¦ вдівець, вдова
+lecture|célibataire ¦ холостой, незамужняя ¦ неодружений, незаміжня
+lecture|instituteur ¦ учитель ¦ вчитель
+lecture|tisserand ¦ ткач ¦ ткач
+lecture|menuisier ¦ столяр ¦ тесляр
+lecture|négociant ¦ оптовый торговец ¦ оптовий торговець
+lecture|pensionnaire ¦ пансионер ¦ квартирант
+lecture|l’enfant a reçu le baptême (souvent le jour même ou le lendemain de la naissance) ¦ ребёнок получил крещение (часто в день рождения или на следующий день) ¦ дитину охрещено (часто того ж дня або наступного дня після народження)
+lecture|né la veille, né le jour même ¦ родился накануне, родился в тот же день ¦ народився вчора, народився того ж дня
+lecture|enfant de parents mariés entre eux ¦ ребёнок супругов, состоявших в браке друг с другом ¦ дитина батьків, які перебувають у шлюбі
+lecture|enfant né hors mariage ¦ ребёнок, рождённый вне брака ¦ дитина, народжена поза шлюбом
+lecture|le père n’est pas nommé ¦ отец не назван ¦ невідомий батько: батько не названий
+lecture|ceux qui ont tenu l’enfant sur les fonts : souvent des grands-parents, oncles ou tantes ¦ те, кто держал ребёнка над купелью: часто дедушки и бабушки, дяди или тёти ¦ хресні: ті, хто тримав дитину над купіллю; часто дідусі, бабусі, дядьки або тітки
+lecture|porté au baptême par (le parrain, la marraine) ¦ принесён к крещению (крёстным отцом, крёстной матерью) ¦ принесений на хрещення (хресним батьком, хресною матір'ю)
+lecture|baptisé en urgence par la sage-femme ou un parent, l’enfant risquant de mourir ¦ срочно крещён дома повитухой или родственником, так как ребёнку грозила смерть ¦ хрещення вдома через загрозу смерті: дитину терміново охрестила повитуха або родич, бо дитина могла померти
+lecture|le prêtre a fait plus tard les rites du baptême d’un enfant déjà ondoyé ¦ священник позднее совершил обряды крещения над ребёнком, уже крещённым срочно ¦ священник пізніше виконав обряди хрещення для дитини, яку вже терміново охрестили
+lecture|baptisé une seconde fois « au cas où » le premier baptême n’aurait pas été valable ¦ крещён повторно «на всякий случай», если первое крещение было недействительным ¦ охрещений умовно: другий раз охрещений «на всяк випадок», бо перше хрещення могло бути недійсним
+lecture|ils ne savaient pas écrire leur nom ; le curé le leur a demandé ¦ не умели написать своё имя; священник спросил их об этом ¦ які заявили, що не вміють писати: вони не могли написати своє ім'я; священник запитав їх про це
+lecture|enfant né après la mort de son père ¦ ребёнок, рождённый после смерти отца ¦ посмертна: дитина, народжена після смерті батька
+lecture|enfant abandonné, recueilli (souvent sans parents nommés) ¦ подкидыш, взятый на воспитание (часто без указания родителей) ¦ покинута дитина, знайдена дитина: покинута дитина, взята на виховання (часто без названих батьків)
+lecture|deux enfants nés de la même couche ¦ двое детей, рождённых при одних родах ¦ близнюки: двоє дітей, народжених в одних пологах
+lecture|le mariage a été annoncé trois dimanches de suite à la messe ¦ оглашение состоялось три воскресенья подряд во время мессы ¦ після оголошення трьох оглашень: шлюб три неділі поспіль оголошували під час меси
+lecture|personne ne s’y est opposé, aucune raison ne l’interdisait ¦ никто не возразил, ничто этому не препятствовало ¦ без заперечень і перешкод: ніхто не заперечував, ніщо не забороняло
+lecture|l’évêque a permis de ne publier qu’un ban (mariage pressé) ¦ епископ разрешил огласить только одно оглашение (ускоренный брак) ¦ дозвіл на одне оглашення замість двох: єпископ дозволив оголосити лише одне оглашення (поспішний шлюб)
+lecture|les époux étaient parents (cousins issus de germains) ; l’Église l’a permis ¦ диспенсация по кровному родству в 3-й степени: супруги были родственниками (двоюродные); Церковь это разрешила ¦ дозвіл на споріднення в третьому ступені: подружжя були двоюрідними братами або сестрами; Церква дозволила
+lecture|les époux étaient parents par alliance (par exemple le veuf épouse la sœur de sa femme) ¦ диспенсация по свойству: супруги были родственниками по браку (например, вдовец женился на сестре своей покойной жены) ¦ дозвіл на свояцтво: подружжя були спорідненими через шлюб (наприклад, вдівець одружився із сестрою своєї померлої дружини)
+lecture|ils ont été mariés à l’église ¦ получили благословение: венчались в церкви ¦ отримали шлюбне благословення: їх повінчали в церкві
+lecture|ils se sont mariés ¦ вступили в брак: поженились ¦ уклали шлюб: повінчалися
+lecture|promesse de mariage, souvent la veille ou quelques jours avant ¦ обещание брака, часто накануне или за несколько дней ¦ заручені, були заручені: обіцянка шлюбу, часто за день або кілька днів до весілля
+lecture|âgé de plus de 25 ans : peut se marier sans l’accord de ses parents (avant 1792) ¦ старше 25 лет: мог жениться без согласия родителей (до 1792 года) ¦ повнолітній з двадцяти п'яти років: може одружитися без згоди батьків (до 1792)
+lecture|n’a pas encore l’âge de la majorité : le consentement des parents ou du tuteur est cité ¦ ещё не достиг совершеннолетия: указано согласие родителей или опекуна ¦ неповнолітній: ще не досяг повноліття: зафіксована згода батьків або опікуна
+lecture|les parents sont d’accord (souvent présents) ¦ с согласия отца и матери: родители согласны (часто присутствуют) ¦ за згодою своїх батьків: батьки погоджуються (часто присутні)
+lecture|dont le conjoint précédent est mort : cherche ce premier mariage ¦ вдовец или вдова по…: прежний супруг умер; ищи этот первый брак ¦ вдівець або вдова: чий попередній чоловік чи дружина померли; шукай той перший шлюб
+lecture|premier mariage, deuxième mariage ¦ в первом браке, во втором браке: первый брак, второй брак ¦ у першому шлюбі, у другому шлюбі
+lecture|jamais marié(e) auparavant ¦ холост, не замужем: никогда ранее не состоял(а) в браке ¦ парубок, дівчина: ніколи раніше не був(ла) одружений(а)
+lecture|en se mariant, les parents reconnaissent un enfant né avant le mariage ¦ вступая в брак, родители признают ребёнка, рождённого до брака ¦ легітимізує дитину, народжену ними: одруженням батьки визнають дитину, народжену до шлюбу
+lecture|a été enterré au cimetière de la paroisse ¦ похоронен на приходском кладбище ¦ похований на кладовищі: похований на парафіяльному кладовищі
+lecture|enterré dans l’église : souvent un notable, un prêtre ou un bienfaiteur ¦ похоронен в церкви: часто видный человек, священник или благотворитель ¦ похований у церкві: часто визначна людина, священник або благодійник
+lecture|mort la veille, mort le jour même ¦ умер накануне, умер в тот же день ¦ помер учора, помер того ж дня
+lecture|il a reçu les derniers sacrements avant de mourir ¦ получил последние таинства перед смертью ¦ прийняв останні таїнства перед смертю
+lecture|l’âge est une estimation, souvent fausse de quelques années ¦ возраст указан примерно, часто с ошибкой в несколько лет ¦ віком близько...: вік є оцінкою, часто помилковою на кілька років
+lecture|mort sans avoir pu recevoir les sacrements ¦ умер внезапно, не успев получить таинства ¦ помер раптово: помер, не встигнувши прийняти таїнства
+lecture|son corps a été enterré ¦ его тело было погребено ¦ його тіло було поховано
+lecture|les témoins de l’enterrement (souvent des fils, gendres, voisins) ¦ свидетели похорон (часто сыновья, зятья, соседи) ¦ у присутності батьків і друзів: свідки похорону (часто сини, зяті, сусіди)
+lecture|mort par accident : il y a parfois un rapport du juge ¦ погиб от несчастного случая: иногда есть акт судьи ¦ знайдений утопленим, знайдений мертвим: смерть від нещасного випадку; іноді є звіт судді
+lecture|enfant mort tout petit : très fréquent avant 1850 ¦ ребёнок, умерший совсем маленьким: очень часто до 1850 года ¦ у віці... днів: дитина, що померла дуже маленькою; дуже часто до 1850 року
+lecture|défunt, défunte : « fils de feu Jean » = son père Jean est déjà mort ¦ покойный, покойная: «fils de feu Jean» = его отец Жан уже умер ¦ покійний, покійна: «син покійного Жана» = його батько Жан уже помер
+lecture|mort : même sens que feu ¦ умерший: то же значение, что feu ¦ покійний: помер, те саме значення, що feu
+lecture|celui (celle, ceux) dont on vient de parler ¦ тот (та, те), о ком только что шла речь ¦ згаданий, згадана: той (ті, та), про кого щойно говорилося
+lecture|du lieu qu’on vient de nommer (le même village) ¦ из только что названного места (та же деревня) ¦ згаданої місцевості: місце, яке щойно назване (те саме село)
+lecture|de la paroisse où l’acte est écrit ¦ из прихода, где написан акт ¦ цієї парафії: парафія, де записаний акт
+lecture|d’une autre paroisse : cherche aussi dans ses registres ¦ из другого прихода: ищи также в его книгах ¦ з іншої парафії: шукай також у її книгах
+lecture|né à ¦ уроженец, родом из: родился в ¦ народжений в, родом з
+lecture|qui habite à ¦ проживающий в ¦ який проживає в
+lecture|celui-ci, celle-ci ¦ этот, эта ¦ цей, ця
+lecture|aujourd’hui ¦ сегодня ¦ сьогодні
+lecture|l’année (de l’ère chrétienne) ¦ года (христианской эры) ¦ року Господнього
+lecture|qui signe(nt) en bas de l’acte ¦ подписавшийся внизу акта ¦ підписант: той, хто ставить підпис унизу акта
+lecture|pour attester ce qui précède (fin d’acte) ¦ в подтверждение сказанного выше (конец акта) ¦ на підтвердження вищевикладеного (кінець акта)
+lecture|né après un aîné, cadet ¦ родился после старшего: младший ¦ молодший, молодша: народжений після старшого брата чи сестри
+lecture|le jour déjà écrit plus haut ¦ день, уже указанный выше ¦ згаданого дня: день, уже записаний вище
+lecture|l’officier d’état civil (le maire ou son adjoint), après 1792 ¦ служащий ЗАГС (мэр или его заместитель), после 1792 года ¦ посадова особа: реєстратор цивільного стану (мер або його заступник), після 1792
+lecture|qui se présente devant l’officier ou le notaire ¦ явившийся перед служащим или нотариусом ¦ той, хто з'являється: той, хто постає перед посадовою особою або нотаріусом
+lecture|ne savait pas écrire son nom ¦ не умел(а) написать своё имя ¦ заявив, що не вміє підписатися: не міг написати свого імені
+lecture|sans testament ¦ без завещания ¦ без заповіту
+lecture|grand-père (aïeule : grand-mère) ¦ дед (aïeule: бабушка) ¦ дід (aïeule: бабуся)
+lecture|année de l’ère chrétienne ¦ год христианской эры ¦ року Господнього
+lecture|parent par alliance ¦ родственник по свойству ¦ родич за шлюбом
+lecture|annonce publique d’un mariage, faite trois dimanches de suite ¦ публичное оглашение брака, сделанное три воскресенья подряд ¦ оглашення (bans): публічне оголошення про шлюб, зроблене три неділі поспіль
+lecture|petit exploitant qui tient une borde (petite ferme) ¦ мелкий хозяин, владеющий борде (небольшой фермой) ¦ bordier: дрібний землероб, який володіє бордою (маленьким господарством)
+lecture|ouvrier agricole qui n’a que ses bras ¦ сельскохозяйственный рабочий, у которого нет ничего, кроме рук ¦ brassier: сільськогосподарський робітник, у якого є лише його власні руки
+lecture|habitant d’une ville jouissant de droits particuliers ¦ горожанин, пользующийся особыми правами ¦ bourgeois: мешканець міста з особливими правами
+lecture|tenancier d’un débit de boissons ¦ владелец питейного заведения ¦ шинкар
+lecture|artisan qui fabrique roues et charrettes ¦ ремесленник, изготавливающий колёса и телеги ¦ колісник
+lecture|redevance annuelle due au seigneur pour une terre ¦ ежегодный оброк, выплачиваемый сеньору за землю ¦ cens: щорічна плата панові за землю
+lecture|employé d’un notaire, ou homme d’Église ¦ писарь нотариуса или церковнослужитель ¦ писар нотаріуса або церковнослужитель
+lecture|métayer, cultivateur d’une terre d’autrui ¦ испольщик, крестьянин, обрабатывающий чужую землю ¦ колон: орендар, що обробляє чужу землю
+lecture|parrain (commère : marraine) ¦ крёстный отец (commère: крёстная мать) ¦ хрещений батько (commère: хрещена мати)
+lecture|parenté par le sang (empêchement au mariage, dispense à demander) ¦ кровное родство (препятствие к браку, нужно просить диспенсацию) ¦ кровна спорідненість (перешкода для шлюбу, слід просити дозвіл)
+lecture|acte chez le notaire fixant les biens des époux ¦ брачный договор у нотариуса, определяющий имущество супругов ¦ шлюбний контракт: акт у нотаріуса, що визначає майно подружжя
+lecture|enfant de l’oncle ou de la tante ¦ ребёнок дяди или тёти ¦ двоюрідний брат: дитина дядька або тітки
+lecture|prêtre chargé d’une paroisse ¦ священник, отвечающий за приход ¦ парафіяльний священник
+lecture|qui habite ¦ проживающий ¦ який проживає
+lecture|autorisation de l’Église de se marier malgré un empêchement (parenté, temps de l’Avent ou du Carême) ¦ разрешение Церкви вступить в брак несмотря на препятствие (родство, время Адвента или Великого поста) ¦ дозвіл: дозвіл Церкви на шлюб попри перешкоду (спорідненість, період Адвенту або Великого посту)
+lecture|serviteur logé chez son maître ¦ слуга, живущий в доме хозяина ¦ слуга, який жив у господаря
+lecture|biens apportés par l’épouse au mariage ¦ имущество, которое жена приносит в брак ¦ посаг: майно, яке дружина приносить у шлюб
+lecture|part des biens du mari réservée à la veuve ¦ часть имущества мужа, отведённая вдове ¦ вдовина частка: частка майна чоловіка, що відводиться вдові
+lecture|magistrat municipal ¦ городской магистрат ¦ міський суддя
+lecture|titre de petite noblesse ¦ титул мелкого дворянства ¦ титул низького дворянства
+lecture|mineur rendu capable d’agir seul ¦ несовершеннолетний, получивший право действовать самостоятельно ¦ емансипований: неповнолітній, якому надано право діяти самостійно
+lecture|enfant abandonné (déposé à l’hospice, au tour) ¦ подкидыш (оставленный в приюте, у поворотного круга) ¦ покинута дитина (залишена в притулку, у «колесі»)
+lecture|qui loue une terre contre un loyer fixe ¦ арендатор, снимающий землю за фиксированную плату ¦ орендар: той, хто орендує землю за фіксовану плату
+lecture|promesse de mariage, souvent la veille ¦ обещание брака, часто накануне ¦ заручини: обіцянка шлюбу, часто за день до весілля
+lecture|enfant reconnu par le mariage de ses parents ¦ ребёнок, признанный браком родителей ¦ легітимований: дитина, визнана через шлюб батьків
+lecture|enterré ¦ похоронен ¦ похований
+lecture|ouvrier payé à la journée ¦ рабочий, получающий плату за день ¦ поденник: робітник, який отримує плату за день
+lecture|paysan qui possède charrue et attelage : un notable du village ¦ крестьянин, владеющий плугом и упряжкой: уважаемый житель деревни ¦ селянин, який має плуг і упряжку: визначна людина села
+lecture|majeur de 25 ans pour se marier sans accord (avant 1792), puis 21 ans ¦ совершеннолетний в 25 лет, чтобы жениться без согласия (до 1792), затем 21 ¦ повнолітній: з двадцяти п'яти років для шлюбу без згоди (до 1792), потім з двадцяти одного
+lecture|ouvrier agricole qui travaille de ses mains ¦ сельскохозяйственный рабочий, трудящийся своими руками ¦ сільськогосподарський робітник, який працює руками
+lecture|laïc chargé des biens de la paroisse ¦ мирянин, отвечающий за имущество прихода ¦ мирянин, відповідальний за майно парафії
+lecture|cultivateur qui partage la récolte avec le propriétaire ¦ земледелец, делящий урожай с владельцем ¦ селянин, що ділить урожай із власником
+# Français : ce que veut dire un mot des vieux actes
+lecture|qui tient le moulin ¦ тот, кто управляет мельницей ¦ той, хто керує млином
+lecture|qui n’a pas l’âge de la majorité ¦ тот, кто ещё не достиг совершеннолетия ¦ той, хто ще не досяг повноліття
+lecture|baptisé en urgence à la naissance, sans cérémonie ¦ крещённый срочно при рождении, без обряда ¦ терміново охрищений при народженні, без обряду
+lecture|circonscription du curé, et ses habitants ¦ приход священника и его прихожане ¦ округ священика та його мешканці
+lecture|celui qui tient l’enfant au baptême ¦ тот, кто держит ребёнка при крещении (крёстный) ¦ той, хто тримає дитину під час хрещення
+lecture|celle qui tient l’enfant au baptême ¦ та, что держит ребёнка при крещении (крёстная) ¦ та, що тримає дитину під час хрещення
+lecture|quart d’une mesure ; ou un quart de cent (25) ¦ четверть меры; или четверть сотни (25) ¦ чверть міри; або чверть сотні (25)
+lecture|curé (en Bretagne) ¦ приходской священник (в Бретани) ¦ парафіяльний священик (у Бретані)
+lecture|bénédiction de la mère après l’accouchement ¦ благословение матери после родов ¦ благословення матері після пологів
+lecture|fabricant de sabots ¦ изготовитель деревянных башмаков ¦ виробник дерев'яного взуття (сабо)
+lecture|accoucheuse ¦ повитуха ¦ акушерка
+lecture|nommé plus haut (susnommé) ¦ упомянутый выше (вышеназванный) ¦ названий вище
+lecture|notaire seigneurial ¦ сеньориальный нотариус ¦ сеньйоральний нотаріус
+lecture|qui tisse la toile ¦ тот, кто ткёт полотно ¦ той, хто ткає полотно
+lecture|fabricant de tonneaux ¦ изготовитель бочек ¦ бондар (виробник бочок)
+lecture|qui a la garde d’un mineur orphelin (curateur : qui l’assiste) ¦ тот, кто опекает несовершеннолетнего сироту (куратор: тот, кто его поддерживает) ¦ той, хто опікується неповнолітнім сиротою (curateur: той, хто його супроводжує)
+lecture|dont l’épouse est morte (veuve) ¦ тот, чья жена умерла (вдова: женская форма) ¦ чия дружина померла (veuve: вдова)
+lecture|prêtre qui assiste le curé ¦ священник, помогающий приходскому священнику ¦ священик, який допомагає парафіяльному священику
+lecture|qui cultive la vigne ¦ тот, кто выращивает виноград ¦ той, хто вирощує виноград
+lecture|calendrier républicain : l’an I commence le 22 septembre 1792 ¦ республиканский календарь: первый год начинается 22 сентября 1792 ¦ республіканський календар: рік I починається 22 вересня 1792 року
+lecture|1er mois républicain (sept.-oct.) ¦ 1-й республиканский месяц (сент.–окт.) ¦ 1-й республіканський місяць (вер.–жовт.)
+lecture|2e mois républicain (oct.-nov.) ¦ 2-й республиканский месяц (окт.–нояб.) ¦ 2-й республіканський місяць (жовт.–лист.)
+lecture|3e mois républicain (nov.-déc.) ¦ 3-й республиканский месяц (нояб.–дек.) ¦ 3-й республіканський місяць (лист.–груд.)
+lecture|4e mois républicain (déc.-janv.) ¦ 4-й республиканский месяц (дек.–янв.) ¦ 4-й республіканський місяць (груд.–січ.)
+lecture|5e mois républicain (janv.-févr.) ¦ 5-й республиканский месяц (янв.–февр.) ¦ 5-й республіканський місяць (січ.–лют.)
+lecture|6e mois républicain (févr.-mars) ¦ 6-й республиканский месяц (февр.–март) ¦ 6-й республіканський місяць (лют.–берез.)
+lecture|7e mois républicain (mars-avril) ¦ 7-й республиканский месяц (март–апр.) ¦ 7-й республіканський місяць (берез.–квіт.)
+lecture|8e mois républicain (avril-mai) ¦ 8-й республиканский месяц (апр.–май) ¦ 8-й республіканський місяць (квіт.–трав.)
+lecture|9e mois républicain (mai-juin) ¦ 9-й республиканский месяц (май–июнь) ¦ 9-й республіканський місяць (трав.–черв.)
+lecture|10e mois républicain (juin-juillet) ¦ 10-й республиканский месяц (июнь–июль) ¦ 10-й республіканський місяць (черв.–лип.)
+lecture|11e mois républicain (juillet-août) ¦ 11-й республиканский месяц (июль–авг.) ¦ 11-й республіканський місяць (лип.–серп.)
+lecture|12e mois républicain (août-sept.) ¦ 12-й республиканский месяц (авг.–сент.) ¦ 12-й республіканський місяць (серп.–вер.)
+lecture|10e jour de la décade républicaine (jour de repos) ¦ 10-й день республиканской декады (день отдыха) ¦ 10-й день республіканської декади (день відпочинку)
+lecture|qui assiste et signe l’acte ¦ тот, кто присутствует и подписывает запись ¦ той, хто присутній і підписує запис
+lecture|acte qui remplace un acte de naissance introuvable, sur témoignages ¦ акт, заменяющий ненайденную запись о рождении, на основании свидетельских показаний ¦ запис, що замінює неідентифікований запис про народження, на підставі свідчень
+lecture|index des actes d’état civil par période de dix ans ¦ указатель записей гражданского состояния за каждые десять лет ¦ покажчик записів цивільного стану за періоди по десять років
+lecture|note dans la marge (mariage, divorce, décès ajoutés ensuite) ¦ примечание на полях (брак, развод, смерть, добавленные позже) ¦ примітка на полях (шлюб, розлучення, смерть, додані пізніше)
+lecture|don par testament ¦ дар по завещанию ¦ дарування за заповітом
+lecture|liste des biens d’un défunt, dressée par le notaire ¦ опись имущества умершего, составленная нотариусом ¦ опис майна померлого, складений нотаріусом
+lecture|qui doit le cens au seigneur ¦ тот, кто платит сеньору ценз ¦ той, хто сплачує сеньйору cens
+lecture|impôt (environ un dixième des récoltes) dû à l’Église ¦ десятина (около одной десятой урожая), выплачивавшаяся церкви ¦ податок (близько десятої частини врожаю), що сплачувався церкві
+lecture|impôt direct d’Ancien Régime ¦ прямой налог при Старом порядке ¦ прямий податок за Старого порядку
+lecture|travail gratuit dû au seigneur ou au roi ¦ бесплатный труд, положенный сеньору или королю ¦ безоплатна праця, що належить сеньйору або королю
+lecture|foyer, unité de compte pour l’impôt ¦ очаг, налоговая единица ¦ вогнище, одиниця обліку податку
+lecture|mesure de surface (environ un demi-hectare, selon les lieux) ¦ мера площади (около полгектара, в зависимости от места) ¦ міра площі (близько пів гектара, залежно від місцевості)
+lecture|mesure de grains (et de surface ensemencée) ¦ мера зерна (и засеянной площади) ¦ міра зерна (і засіяної площі)
+lecture|mesure de longueur, environ 1,95 m ¦ мера длины, около 1,95 м ¦ міра довжини, близько 1,95 м
+lecture|environ 32,5 cm ¦ около 32,5 см ¦ близько 32,5 см
+lecture|environ 2,7 cm ¦ около 2,7 см ¦ близько 2,7 см
+lecture|mesure de tissu, environ 1,19 m ¦ мера ткани, около 1,19 м ¦ міра тканини, близько 1,19 м
+lecture|monnaie de compte : 20 sous, 240 deniers ¦ счётная монета: 20 су, 240 денье ¦ грошова одиниця обліку: 20 су, 240 денье
+lecture|1/20 de livre (ou de franc) ¦ 1/20 ливра (или франка) ¦ 1/20 ліври (або франка)
+lecture|1/12 de sou ¦ 1/12 су ¦ 1/12 су
+lecture|pièce de 3 livres (puis 6) ¦ монета в 3 ливра (позже 6) ¦ монета вартістю 3 ліври (пізніше 6)
+lecture|pièce d’or de 24 livres (puis 20 francs) ¦ золотая монета в 24 ливра (позже 20 франков) ¦ золота монета вартістю 24 ліври (пізніше 20 франків)
+lecture|jeune homme appelé au service militaire ¦ молодой человек, призванный на военную службу ¦ юнак, покликаний на військову службу
+lecture|qui refuse de rejoindre l’armée ¦ тот, кто уклоняется от службы в армии ¦ той, хто відмовляється вступати до армії
+lecture|mention officielle d’un mort au service du pays ¦ официальное обозначение погибшего на службе отечеству ¦ офіційне позначення того, хто загинув на службі країні
+lecture|homme payé pour faire le service militaire à la place d’un autre ¦ человек, нанятый для службы вместо другого ¦ чоловік, якому платили за відбування військової служби замість іншого
+lecture|registre militaire d’un homme (signalement, campagnes) ¦ военный реестр мужчины (приметы, походы) ¦ військовий реєстр чоловіка (прикмети, походи)
+lecture|description physique (taille, cheveux, yeux…) d’un conscrit ou d’un voyageur ¦ описание внешности (рост, волосы, глаза…) призывника или путешественника ¦ фізичний опис (зріст, волосся, очі…) призовника або мандрівника
+lecture|papier exigé pour voyager en France (1792-1860 environ) ¦ документ для поездок по Франции (примерно 1792–1860) ¦ документ, потрібний для подорожі Францією (близько 1792–1860)
+lecture|carnet obligatoire de l’ouvrier, visé par ses patrons ¦ обязательная книжка рабочего, заверяемая хозяевами ¦ обов'язкова книжка робітника, засвідчена роботодавцями
+lecture|monsieur ¦ господин ¦ пан
+# Français : le nom d’une lettre ancienne
+lecture|s long (ſ) ¦ длинное s (ſ) ¦ довге s (ſ)
+# Français : l’explication d’une lettre
+lecture|Au début et au milieu des mots ; il descend sous la ligne et n’a qu’une petite pointe à gauche. Le f, lui, est barré des deux côtés. « ſœur » = sœur, « eſté » = esté. ¦ В начале и в середине слов; опускается ниже строки и имеет лишь небольшой выступ слева. Буква f, напротив, перечёркнута с обеих сторон. «ſœur» = sœur, «eſté» = esté. ¦ На початку і в середині слів; опускається під рядок і має лише невеликий виступ ліворуч. Літера f перекреслена з обох боків. «ſœur» = sœur, «eſté» = esté.
+# Français : le nom d’une lettre ancienne
+lecture|r rond (ꝛ) ¦ круглое r (ꝛ) ¦ округле r (ꝛ)
+# Français : l’explication d’une lettre
+lecture|Après o, b, p (et souvent ailleurs) : il ressemble à un 2 ou à un z. « oꝛ » = or. ¦ После o, b, p (и часто в других местах): похоже на 2 или z. «oꝛ» = or. ¦ Після o, b, p (і часто в інших місцях): схоже на 2 або z. «oꝛ» = or.
+# Français : le nom d’une lettre ancienne
+lecture|e et c ¦ e и c ¦ e і c
+# Français : l’explication d’une lettre
+lecture|La boucle du e est parfois si petite qu’il devient un c ; regarde le sens de la phrase. « ceux » et « eeux » : un seul existe. ¦ Петля e иногда так мала, что становится c; смотри на смысл фразы. «ceux» и «eeux»: существует только одно из них. ¦ Петля e іноді така мала, що стає схожою на c; дивися на зміст речення. «ceux» і «eeux»: існує лише одне з них.
+# Français : le nom d’une lettre ancienne
+lecture|u et n (jambages) ¦ u и n (штрихи) ¦ u і n (штрихи)
+# Français : l’explication d’une lettre
+lecture|Même nombre de petits traits (jambages) : u est ouvert en haut, n en bas. « m » = 3 jambages, « in », « ui », « ni » aussi : compte-les. ¦ Одинаковое число коротких штрихов: u открыто сверху, n снизу. «m» = 3 штриха; так же «in», «ui», «ni»: пересчитай. ¦ Однакова кількість коротких штрихів: u відкрите зверху, n — знизу. «m» = 3 штрихи, так само «in», «ui», «ni»: полічи їх.
+# Français : le nom d’une lettre ancienne
+lecture|i et j, I et J ¦ i и j, I и J ¦ i і j, I і J
+# Français : comment se lit une lettre
+lecture|i ou j ¦ i или j ¦ i або j
+# Français : l’explication d’une lettre
+lecture|Même lettre jusqu’au XVIIe siècle : « iour » = jour, « Iean » = Jean. Le i n’a pas toujours son point. ¦ До XVII века одна и та же буква: «iour» = jour, «Iean» = Jean. У i не всегда есть точка. ¦ Та сама літера до XVII століття: «iour» = jour, «Iean» = Jean. У i не завжди є крапка.
+# Français : le nom d’une lettre ancienne
+lecture|u et v ¦ u и v ¦ u і v
+# Français : comment se lit une lettre
+lecture|u ou v ¦ u или v ¦ u або v
+# Français : l’explication d’une lettre
+lecture|v au début du mot, u ailleurs, quel que soit le son : « vne » = une, « auoir » = avoir. ¦ v в начале слова, u в остальных местах, независимо от звука: «vne» = une, «auoir» = avoir. ¦ v на початку слова, u в інших місцях, незалежно від звуку: «vne» = une, «auoir» = avoir.
+# Français : le nom d’une lettre ancienne
+lecture|d oncial (∂) ¦ uncial d (∂) ¦ d унціальна (∂)
+# Français : l’explication d’une lettre
+lecture|La hampe se recourbe vers la gauche, comme ∂. ¦ Надстрочный элемент загибается влево, как ∂. ¦ Верхній штрих загинається ліворуч, як ∂.
+# Français : le nom d’une lettre ancienne
+lecture|h bouclé et z ¦ петлевидные h и z ¦ h з петлею і z
+# Français : l’explication d’une lettre
+lecture|Le h descend sous la ligne avec une boucle ; le z aussi : « hz » se confondent. « nez » peut valoir « nés ». ¦ h опускается ниже строки с петлёй; так же z: «hz» путаются. «nez» может означать «nés». ¦ h спускається під рядок з петлею, так само z: «hz» плутаються. «nez» може означати «nés».
+# Français : le nom d’une lettre ancienne
+lecture|ff au début d’un nom ¦ ff в начале имени ¦ ff на початку імені
+# Français : l’explication d’une lettre
+lecture|Deux f minuscules = un F majuscule : « ffrançois » = François, « ffontaine » = Fontaine. ¦ Две строчные f = одна заглавная F: «ffrançois» = François, «ffontaine» = Fontaine. ¦ Два малих f = одна велика F: «ffrançois» = François, «ffontaine» = Fontaine.
+# Français : le nom d’une lettre ancienne
+lecture|trait ou tilde sur une voyelle ¦ черта или тильда над гласной ¦ риска або тильда над голосною
+# Français : comment se lit une lettre
+lecture|om, on ¦ om, on ¦ om, on
+# Français : l’explication d’une lettre
+lecture|Le trait remplace un m ou un n : « cõme » = comme, « mõsieur » = monsieur. ¦ Черта заменяет m или n: «cõme» = comme, «mõsieur» = monsieur. ¦ Риска замінює m або n: «cõme» = comme, «mõsieur» = monsieur.
+# Français : le nom d’une lettre ancienne
+lecture|p barré (ꝑ) ¦ перечёркнутое p (ꝑ) ¦ перекреслене p (ꝑ)
+# Français : comment se lit une lettre
+lecture|per, par ¦ per, par ¦ per, par
+# Français : l’explication d’une lettre
+lecture|Trait à travers la queue du p : « ꝑoisse » = paroisse, « ꝑsonne » = personne. ¦ Черта через хвост p: «ꝑoisse» = paroisse, «ꝑsonne» = personne. ¦ Риска через хвіст p: «ꝑoisse» = paroisse, «ꝑsonne» = personne.
+# Français : le nom d’une lettre ancienne
+lecture|p bouclé (ꝓ) ¦ p с петлёй (ꝓ) ¦ p з петлею (ꝓ)
+# Français : comment se lit une lettre
+lecture|pro ¦ pro ¦ pro
+# Français : l’explication d’une lettre
+lecture|Boucle autour de la queue du p : « ꝓcureur » = procureur. ¦ Петля вокруг хвоста p: «ꝓcureur» = procureur. ¦ Петля навколо хвоста p: «ꝓcureur» = procureur.
+# Français : le nom d’une lettre ancienne
+lecture|q surmonté (q̃) ¦ q с надстрочным знаком (q̃) ¦ q з рискою зверху (q̃)
+# Français : comment se lit une lettre
+lecture|que, qui ¦ que, qui ¦ que, qui
+# Français : l’explication d’une lettre
+lecture|Un signe sur le q : « q̃ » = que, « qͥ » = qui. ¦ Знак над q: «q̃» = que, «qͥ» = qui. ¦ Знак над q: «q̃» = que, «qͥ» = qui.
+# Français : le nom d’une lettre ancienne
+lecture|9 au début (ꝯ) ¦ 9 в начале (ꝯ) ¦ 9 на початку (ꝯ)
+# Français : comment se lit une lettre
+lecture|con, com ¦ con, com ¦ con, com
+# Français : l’explication d’une lettre
+lecture|Le signe en forme de 9 sur la ligne : « ꝯtrat » = contrat. ¦ Знак в виде 9 на строке: «ꝯtrat» = contrat. ¦ Знак у вигляді 9 на рядку: «ꝯtrat» = contrat.
+# Français : le nom d’une lettre ancienne
+lecture|9 en haut (ꝰ) ¦ верхняя 9 (ꝰ) ¦ 9 вгорі (ꝰ)
+# Français : comment se lit une lettre
+lecture|-us ¦ -us ¦ -us
+# Français : l’explication d’une lettre
+lecture|Petit 9 en fin de mot, en haut : « filiꝰ » = filius (latin). ¦ Маленькая верхняя 9 в конце слова: «filiꝰ» = filius (латинское). ¦ Маленька 9 у кінці слова, вгорі: «filiꝰ» = filius (латиною).
+# Français : le nom d’une lettre ancienne
+lecture|et (& et ⁊) ¦ et (& et ⁊) ¦ et (& et ⁊)
+# Français : comment se lit une lettre
+lecture|et ¦ et ¦ et
+# Français : l’explication d’une lettre
+lecture|« & » et le signe en forme de 7 (⁊) valent « et » ; « &c » = et cetera. ¦ «&» и знак в виде 7 (⁊) означают «et» (и); «&c» = et cetera. ¦ «&» і знак у формі 7 (⁊) означають «et»; «&c» = et cetera.
+# Français : le nom d’une lettre ancienne
+lecture|ligature c-t ¦ лигатура c-t ¦ лігатура c-t
+# Français : comment se lit une lettre
+lecture|ct ¦ ct ¦ ct
+# Français : l’explication d’une lettre
+lecture|Un arc relie le c au t : « acte », « fait » (faict). Ne lis pas une lettre en plus. ¦ Дуга соединяет c и t: «acte», «fait» (faict). Не читай лишнюю букву. ¦ Дуга з'єднує c і t: «acte», «fait» (faict). Не читай зайвої літери.
+# Français : le nom d’une lettre ancienne
+lecture|ligature s long-t ¦ лигатура длинное s-t ¦ лігатура довге s-t
+# Français : comment se lit une lettre
+lecture|st ¦ st ¦ st
+# Français : l’explication d’une lettre
+lecture|Le s long et le t sont liés par un arc : « eſté » = esté (été), « eſt » = est. ¦ Длинное s и t соединены дугой: «eſté» = esté (лето), «eſt» = est. ¦ Довге s і t з'єднані дугою: «eſté» = esté (été, літо), «eſt» = est.
+# Français : le nom d’une lettre ancienne
+lecture|lettres en exposant ¦ надстрочные буквы ¦ літери в надрядковому написанні
+# Français : comment se lit une lettre
+lecture|abréviation ¦ сокращение ¦ скорочення
+# Français : l’explication d’une lettre
+lecture|La fin du mot est écrite en petit, en haut : « Mʳ » = monsieur, « ledᵗ » = ledit, « 7ᵇʳᵉ » = septembre. ¦ Конец слова написан мелко, надстрочно: «Mʳ» = monsieur, «ledᵗ» = ledit, «7ᵇʳᵉ» = septembre. ¦ Кінець слова написано дрібно, вгорі: «Mʳ» = monsieur, «ledᵗ» = ledit, «7ᵇʳᵉ» = septembre.
+# Français : le nom d’une lettre ancienne
+lecture|7bre, 8bre, 9bre, Xbre ¦ 7bre, 8bre, 9bre, Xbre ¦ 7bre, 8bre, 9bre, Xbre
+# Français : comment se lit une lettre
+lecture|septembre… ¦ сентябрь… ¦ septembre…
+# Français : l’explication d’une lettre
+lecture|Les mois en chiffres : 7bre = septembre, 8bre = octobre, 9bre = novembre, Xbre = décembre (le 7e, 8e, 9e, 10e mois du calendrier romain). ¦ Месяцы, записанные цифрами: 7bre = сентябрь, 8bre = октябрь, 9bre = ноябрь, Xbre = декабрь (7-й, 8-й, 9-й, 10-й месяцы римского календаря). ¦ Місяці цифрами: 7bre = вересень, 8bre = жовтень, 9bre = листопад, Xbre = грудень (7-й, 8-й, 9-й і 10-й місяці римського календаря).
+# Français : le nom d’une lettre ancienne
+lecture|y en fin de mot ¦ y в конце слова ¦ y в кінці слова
+# Français : l’explication d’une lettre
+lecture|« cecy », « luy », « icy », « may » : y = i. ¦ «cecy», «luy», «icy», «may»: y = i. ¦ «cecy», «luy», «icy», «may»: y = i.
+# Français : le nom d’une lettre ancienne
+lecture|s muet devant consonne ¦ немое s перед согласной ¦ німа s перед приголосною
+# Français : l’explication d’une lettre
+lecture|Il est devenu un accent circonflexe : « eſtoit » = était, « teſte » = tête, « maiſtre » = maître. ¦ Оно превратилось в циркумфлекс: «eſtoit» = était, «teſte» = tête, «maiſtre» = maître. ¦ Вона стала циркумфлексом: «eſtoit» = était, «teſte» = tête, «maiſtre» = maître.
+# Français : le nom d’une lettre ancienne
+lecture|chiffres romains en j ¦ римские цифры, оканчивающиеся на j ¦ римські цифри з j
+# Français : l’explication d’une lettre
+lecture|Le dernier i s’allonge en j : « iiij » = 4, « vj » = 6, « iiijxx » = quatre-vingts. ¦ Последнее i удлиняется в j: «iiij» = 4, «vj» = 6, «iiijxx» = восемьдесят. ¦ Остання i подовжується в j: «iiij» = 4, «vj» = 6, «iiijxx» = вісімдесят.
+# Français : le nom d’une lettre ancienne
+lecture|pas de ponctuation ni d’accent ¦ без пунктуации и знаков ударения ¦ без пунктуації та наголосів
+# Français : l’explication d’une lettre
+lecture|Les phrases s’enchaînent et les mots sont coupés en fin de ligne sans tiret : lis à voix haute. ¦ Предложения идут одно за другим, слова переносятся в конце строки без дефиса: читай вслух. ¦ Речення йдуть одне за одним, а слова переносяться в кінці рядка без дефіса: читай вголос.
+# Français : le titre d’un exercice de lecture
+lecture|Un baptême de 1742 ¦ Крещение 1742 года ¦ Хрещення 1742 року
+# Français : le conseil d’un exercice
+lecture|Repère le s long (ſ), l’esperluette (&) et l’abréviation de paroisse. ¦ Найди длинное s (ſ), знак & и сокращение для прихода. ¦ Знайди довге s (ſ), амперсанд (&) і скорочення для парафії.
+# Français : le titre d’un exercice de lecture
+lecture|Un mariage de 1768 ¦ Венчание 1768 года ¦ Шлюб 1768 року
+# Français : le conseil d’un exercice
+lecture|Ici : le p barré (ꝑ), « led. », « Vve », « dud. » et un mois en chiffres. ¦ Здесь: перечёркнутое p (ꝑ), «led.», «Vve», «dud.» и месяц цифрами. ¦ Тут: перекреслене p (ꝑ), «led.», «Vve», «dud.» і місяць цифрами.
+# Français : le titre d’un exercice de lecture
+lecture|Une sépulture de 1781 ¦ Погребение 1781 года ¦ Поховання 1781 року
+# Français : le conseil d’un exercice
+lecture|Le tilde (õ, ã) remplace un m ou un n ; « aagé » = âgé. ¦ Тильда (õ, ã) заменяет m или n; «aagé» = âgé. ¦ Тильда (õ, ã) замінює m або n; «aagé» = âgé.
+# Français : le titre d’un exercice de lecture
+lecture|Une naissance en l’an X ¦ Рождение в год X ¦ Народження у році X
+# Français : le conseil d’un exercice
+lecture|Calendrier républicain : brumaire an X = octobre-novembre 1801 (🪙 Convertisseur d’autrefois). ¦ Республиканский календарь: брюмер X года = октябрь–ноябрь 1801 (🪙 Конвертер старых времён). ¦ Республіканський календар: brumaire року X = жовтень–листопад 1801 (🪙 Конвертер минулих часів)
+# Français : le titre d’un exercice de lecture
+lecture|Une page de recensement (1836) ¦ Страница переписи (1836) ¦ Сторінка перепису (1836)
+# Français : le conseil d’un exercice
+lecture|Les abréviations des recensements : cult., fe, fs, Vve, jlière, id., d° (développe-les). ¦ Сокращения переписей: cult., fe, fs, Vve, jlière, id., d° (раскрой их). ¦ Скорочення в переписах: cult., fe, fs, Vve, jlière, id., d° (розгорни їх).
+# Arabe : présentation
+lecture|Surtout les tombes et les documents (Algérie, Maroc, Tunisie, Liban, Syrie, Égypte…) : formules religieuses, noms « fils de », dates de l’hégire. L’arabe s’écrit de droite à gauche, sans voyelles, mais ses chiffres (⁨١٢٣⁩) se lisent de gauche à droite. Année de l’hégire → la nôtre : ≈ H − H/33 + 622 (1300 H ≈ 1882-1883). ¦ Прежде всего надгробия и документы (Алжир, Марокко, Тунис, Ливан, Сирия, Египет…): религиозные формулы, имена с «сын» (ибн), даты хиджры. Арабский пишется справа налево, без гласных, но его цифры (⁨١٢٣⁩) читаются слева направо. Год хиджры → наш: ≈ H − H/33 + 622 (1300 H ≈ 1882–1883). ¦ Особливо надгробки та документи (Алжир, Марокко, Туніс, Ліван, Сирія, Єгипет…): релігійні формули, імена «син такого-то», дати за хіджрою. Арабська пишеться справа наліво, без голосних, але цифри (⁨١٢٣⁩) читаються зліва направо. Рік хіджри → наш: ≈ H − H/33 + 622 (1300 H ≈ 1882-1883).
+# Arabe : nombres
+lecture|Abjad (lettres-nombres) et chiffres d’Orient ¦ Абджад (буквенные числа) и восточные цифры ¦ Абджад (числа буквами) і східні цифри
+# Arabe : ce que veut dire un mot des vieux actes
+lecture|Au nom de Dieu, le Tout Miséricordieux, le Très Miséricordieux (en tête des tombes et des actes) ¦ Во имя Аллаха, Милостивого, Милосердного (в начале надгробий и актов) ¦ В ім’я Бога, Милостивого, Милосердного (на початку надгробків і документів)
+lecture|Ceci est la tombe de … ¦ Это могила … ¦ Тут похований …
+lecture|Ceci est le mausolée de … ¦ Это мавзолей … ¦ Це мавзолей …
+lecture|le défunt, la défunte (« celui à qui Dieu a fait miséricorde ») ¦ покойный, покойная («тот, к кому Аллах проявил милость») ¦ покійний, покійна («той, кому Бог виявив милість»)
+lecture|le défunt, la défunte (« celui qui a reçu le pardon ») ¦ покойный, покойная («тот, кому дано прощение») ¦ покійний, покійна («той, кому дароване прощення»)
+lecture|est décédé, est décédée ¦ скончался, скончалась ¦ помер, померла
+lecture|est passé à la miséricorde de Dieu (est mort) ¦ отошёл к милости Аллаха (умер) ¦ перейшов до милосердя Божого (помер)
+lecture|que Dieu lui fasse miséricorde ¦ да помилует его Аллах, её ¦ нехай Бог помилує його, її
+lecture|« Tout ce qui est sur la terre est périssable » (Coran 55, 26) ¦ «Всё, что на земле, тленно» (Коран 55:26) ¦ «Усе на землі минуще» (Коран 55, 26)
+lecture|« Nous sommes à Dieu et à Lui nous retournons » (Coran 2, 156) ¦ «Мы принадлежим Аллаху и к Нему вернёмся» (Коран 2:156) ¦ «Ми належимо Богові і до Нього повертаємося» (Коран 2, 156)
+lecture|« Ô toi, âme apaisée » (Coran 89, 27) ¦ «О душа, обретшая покой» (Коран 89:27) ¦ «О душе спокійна» (Коран 89, 27)
+lecture|la Fatiha : « récitez la Fatiha » pour le défunt ¦ Фатиха: «прочти Фатиху» за покойного ¦ Фатіха: «прочитайте Фатіху» за покійного
+lecture|à l’âge d’environ … ¦ в возрасте около … ¦ у віці близько …
+lecture|est né, est née ¦ родился, родилась ¦ народився, народилася
+lecture|né, née (le, la) ¦ рождённый, рождённая ¦ народжений, народжена
+lecture|date de naissance ¦ дата рождения ¦ дата народження
+lecture|lieu de naissance ¦ место рождения ¦ місце народження
+lecture|mariage ¦ брак ¦ шлюб
+lecture|contrat de mariage ¦ брачный договор ¦ шлюбний контракт
+lecture|l’époux ¦ супруг ¦ чоловік
+lecture|l’épouse ¦ супруга ¦ дружина
+lecture|le marié, la mariée ¦ жених, невеста ¦ наречений, наречена
+lecture|témoin, témoins ¦ свидетель, свидетели ¦ свідок, свідки
+lecture|la dot versée à l’épouse (« sadaq » au Maghreb) ¦ махр: приданое, выплаченное жене («садак» в Магрибе) ¦ придане, виплачене дружині («садак» у Магрибі)
+lecture|divorce ¦ развод ¦ розлучення
+lecture|décès ¦ смерть ¦ смерть
+lecture|tombe ¦ могила ¦ могила
+lecture|cimetière ¦ кладбище ¦ цвинтар
+lecture|enterré ; l’enterrement ¦ похоронен; похороны ¦ похований; поховання
+lecture|les funérailles ¦ похороны ¦ похорон
+lecture|el-hadj, el-hadja : qui a fait le pèlerinage à La Mecque ¦ эль-хадж, эль-хаджа: совершивший паломничество в Мекку ¦ ель-хаджі, ель-хаджа: той, хто здійснив паломництво до Мекки
+lecture|Monsieur (« Sidi », « Si » au Maghreb) ¦ господин («Сиди», «Си» в Магрибе) ¦ пан («Сіді», «Сі» у Магрибі)
+lecture|le cheikh : l’ancien, le chef, le maître ¦ шейх: старейшина, глава, наставник ¦ шейх: старійшина, керівник, учитель
+lecture|descendant(e) du Prophète ¦ шариф: потомок Пророка ¦ шериф: нащадок Пророка
+lecture|Lalla : titre de respect pour une femme (Maghreb) ¦ Лалла: почтительное обращение к женщине (Магриб) ¦ Лалла: шанобливе звернення до жінки (Магриб)
+lecture|de l’hégire (année musulmane) ¦ от хиджры (мусульманский год) ¦ року хіджри (мусульманського літочислення)
+lecture|de l’ère chrétienne (année « milâdî ») ¦ от христианской эры (год «милади») ¦ року християнської ери («міляді»)
+lecture|correspondant à (la date dans l’autre calendrier) ¦ соответствует (дата в другом календаре) ¦ що відповідає (дата в іншому календарі)
+lecture|année (« ⁨سنة ١٣٢٠⁩ » = en l’an 1320) ¦ год («⁨سنة ١٣٢٠⁩» = в году 1320) ¦ рік («⁨سنة ١٣٢٠⁩» = у році 1320)
+lecture|année ¦ год ¦ рік
+lecture|mois ¦ месяц ¦ місяць
+lecture|jour ¦ день ¦ день
+lecture|l’état civil ¦ гражд. состояние ¦ цивільна реєстрація
+lecture|dimanche, lundi, mardi ¦ воскресенье, понедельник, вторник ¦ неділя, понеділок, вівторок
+lecture|mercredi, jeudi, vendredi, samedi ¦ среда, четверг, пятница, суббота ¦ середа, четвер, п’ятниця, субота
+lecture|fils, fils de (« ⁨محمد بن أحمد⁩ » = Mohamed fils d’Ahmed) ¦ сын, сын … («⁨محمد بن أحمد⁩» = Мухаммед, сын Ахмеда) ¦ син, син такого-то («⁨محمد بن أحمد⁩» = Мохаммед, син Ахмеда)
+lecture|fille, fille de ¦ дочь, дочь … ¦ дочка, дочка такого-то
+lecture|père ¦ отец ¦ батько
+lecture|mère ¦ мать ¦ мати
+lecture|père de (surnom « Abou … » d’après le fils aîné) ¦ отец … (прозвище «Абу …» по имени старшего сына) ¦ батько такого-то (прізвисько «Абу …» за старшим сином)
+lecture|mère de (« Oum … ») ¦ мать … («Умм …») ¦ мати такого-то («Умм …»)
+lecture|Ould : fils de (Mauritanie, Algérie) ¦ Ульд: сын (Мавритания, Алжир) ¦ Ульд: син (Мавританія, Алжир)
+lecture|Aït : les gens de, la famille de (noms berbères) ¦ Айт: люди из, семья … (берберские имена) ¦ Аїт: люди з, родина (берберські імена)
+lecture|frère ¦ брат ¦ брат
+lecture|sœur ¦ сестра ¦ сестра
+lecture|grand-père ¦ дед ¦ дідусь
+lecture|grand-mère ¦ бабушка ¦ бабуся
+lecture|oncle, tante du côté du père ¦ дядя, тётя по линии отца ¦ дядько, тітка з батьківського боку
+lecture|oncle, tante du côté de la mère ¦ дядя, тётя по линии матери ¦ дядько, тітка з материнського боку
+lecture|mari ¦ муж ¦ чоловік
+lecture|épouse ¦ жена ¦ дружина
+lecture|Mouharram : 1er mois de l’hégire ¦ Мухаррам: 1-й месяц хиджры ¦ Мухаррам: 1-й місяць хіджри
+lecture|Safar : 2e mois ¦ Сафар: 2-й месяц ¦ Сафар: 2-й місяць
+lecture|Rabi‘ al-awwal : 3e mois ¦ Раби аль-авваль: 3-й месяц ¦ Раб’ аль-авваль: 3-й місяць
+lecture|Rabi‘ al-thani : 4e mois ¦ Раби ас-сани: 4-й месяц ¦ Раб’ ас-сані: 4-й місяць
+lecture|Joumada al-oula : 5e mois ¦ Джумада аль-уля: 5-й месяц ¦ Джумада аль-уля: 5-й місяць
+lecture|Joumada al-akhira : 6e mois ¦ Джумада аль-ахира: 6-й месяц ¦ Джумада аль-ахіра: 6-й місяць
+lecture|Rajab : 7e mois ¦ Раджаб: 7-й месяц ¦ Раджаб: 7-й місяць
+lecture|Cha‘bane : 8e mois ¦ Шаабан: 8-й месяц ¦ Шаабан: 8-й місяць
+lecture|Ramadan : 9e mois ¦ Рамадан: 9-й месяц ¦ Рамадан: 9-й місяць
+lecture|Chawwal : 10e mois ¦ Шавваль: 10-й месяц ¦ Шавваль: 10-й місяць
+lecture|Dhou al-qi‘da : 11e mois ¦ Зу-ль-када: 11-й месяц ¦ Зуль-каада: 11-й місяць
+lecture|Dhou al-hijja : 12e mois (pèlerinage) ¦ Зу-ль-хиджа: 12-й месяц (паломничество) ¦ Зуль-хіджа: 12-й місяць (паломництво)
+lecture|janvier, février, mars, avril (Liban, Syrie, Irak) ¦ январь, февраль, март, апрель (Ливан, Сирия, Ирак) ¦ січень, лютий, березень, квітень (Ліван, Сирія, Ірак)
+lecture|mai, juin, juillet, août (Liban, Syrie, Irak) ¦ май, июнь, июль, август (Ливан, Сирия, Ирак) ¦ травень, червень, липень, серпень (Ліван, Сирія, Ірак)
+lecture|septembre, octobre, novembre, décembre (Liban, Syrie, Irak) ¦ сентябрь, октябрь, ноябрь, декабрь (Ливан, Сирия, Ирак) ¦ вересень, жовтень, листопад, грудень (Ліван, Сирія, Ірак)
+lecture|janvier, février, mars, avril (Algérie, Tunisie) ¦ январь, февраль, март, апрель (Алжир, Тунис) ¦ січень, лютий, березень, квітень (Алжир, Туніс)
+lecture|mai, juin, juillet, août (Algérie, Tunisie) ¦ май, июнь, июль, август (Алжир, Тунис) ¦ травень, червень, липень, серпень (Алжир, Туніс)
+lecture|janvier, février, avril (Égypte, Maroc) ¦ январь, февраль, апрель (Египет, Марокко) ¦ січень, лютий, квітень (Єгипет, Марокко)
+lecture|juillet, août, septembre, novembre, décembre (Maroc) ¦ июль, август, сентябрь, ноябрь, декабрь (Марокко) ¦ липень, серпень, вересень, листопад, грудень (Марокко)
+lecture|0 1 2 3 4 (chiffres d’Orient ; on les lit de gauche à droite) ¦ 0 1 2 3 4 (восточные цифры; читаются слева направо) ¦ 0 1 2 3 4 (східні цифри; читаються зліва направо)
+lecture|5 6 7 8 9 (⁨٥⁩ = 5 ressemble à un 0 ; ⁨٠⁩ = 0 est un point) ¦ 5 6 7 8 9 (⁨٥⁩ = 5 похоже на 0; ⁨٠⁩ = 0 — это точка) ¦ 5 6 7 8 9 (⁨٥⁩ = 5 схоже на 0; ⁨٠⁩ = 0 це крапка)
+lecture|4 5 6 (forme persane et ottomane) ¦ 4 5 6 (персидская и османская форма) ¦ 4 5 6 (перська та османська форма)
+lecture|un ¦ один ¦ один
+lecture|deux ¦ два ¦ два
+lecture|trois ¦ три ¦ три
+lecture|quatre ¦ четыре ¦ чотири
+lecture|cinq ¦ пять ¦ п’ять
+lecture|six ¦ шесть ¦ шість
+lecture|sept ¦ семь ¦ сім
+lecture|huit ¦ восемь ¦ вісім
+lecture|neuf ¦ девять ¦ дев’ять
+lecture|dix ¦ десять ¦ десять
+lecture|vingt ¦ двадцать ¦ двадцять
+lecture|trente ¦ тридцать ¦ тридцять
+lecture|quarante ¦ сорок ¦ сорок
+lecture|cinquante ¦ пятьдесят ¦ п’ятдесят
+lecture|soixante ¦ шестьдесят ¦ шістдесят
+lecture|soixante-dix ¦ семьдесят ¦ сімдесят
+lecture|quatre-vingts ¦ восемьдесят ¦ вісімдесят
+lecture|quatre-vingt-dix ¦ девяносто ¦ дев’яносто
+lecture|cent ¦ сто ¦ сто
+lecture|mille ¦ тысяча ¦ тисяча
+lecture|an, ans (âge) ¦ год, годы (возраст) ¦ рік (вік)
+lecture|son âge ¦ возраст этого человека ¦ вік
+lecture|paysan, cultivateur (fellah) ¦ крестьянин, земледелец (феллах) ¦ селянин, хлібороб (фелах)
+lecture|khammès : métayer payé au cinquième de la récolte (Maghreb) ¦ хаммес: издольщик, получающий пятую часть урожая (Магриб) ¦ хаммес: орендар, якому платять п’яту частину врожаю (Магриб)
+lecture|commerçant ¦ торговец ¦ купець
+lecture|forgeron ¦ кузнец ¦ коваль
+lecture|tailleur ¦ портной ¦ кравець
+lecture|cordonnier ¦ сапожник ¦ швець
+lecture|boulanger ¦ пекарь ¦ пекар
+lecture|boucher ¦ мясник ¦ м’ясник
+lecture|maçon ¦ каменщик ¦ муляр
+lecture|pêcheur, chasseur ¦ рыбак, охотник ¦ рибалка, мисливець
+lecture|berger ¦ пастух ¦ пастух
+lecture|imam ¦ имам ¦ імам
+lecture|cadi : juge ¦ кади: судья ¦ кадій: суддя
+lecture|adel : notaire, témoin officiel (Maghreb) ¦ адель: нотариус, официальный свидетель (Магриб) ¦ адель: нотаріус, офіційний свідок (Магриб)
+lecture|maître (artisan ou d’école) ¦ мастер (ремесленник или учитель) ¦ майстер (ремісник або вчитель)
+lecture|soldat ¦ солдат ¦ солдат
+# Arabe : le nom d’une lettre ancienne
+lecture|⁨ب ت ث ن⁩ : seuls les points changent ¦ ⁨ب ت ث ن⁩: меняются только точки ¦ ⁨ب ت ث ن⁩: змінюються лише крапки
+# Arabe : comment se lit une lettre
+lecture|b, t, th, n ¦ b, t, th, n ¦ b, t, th, n
+# Arabe : l’explication d’une lettre
+lecture|La même forme porte un point dessous (⁨ب⁩ = b), deux dessus (⁨ت⁩ = t), trois dessus (⁨ث⁩ = th) ; ⁨ن⁩ (n) est plus creux, un point dessus. Sur une pierre usée, compte les points (ou cherche le mot entier). ¦ Одна и та же форма имеет точку снизу (⁨ب⁩ = b), две сверху (⁨ت⁩ = t), три сверху (⁨ث⁩ = th); ⁨ن⁩ (n) глубже, с одной точкой сверху. На стёртом камне считай точки (или ищи всё слово целиком). ¦ Та сама форма має крапку знизу (⁨ب⁩ = b), дві зверху (⁨ت⁩ = t), три зверху (⁨ث⁩ = th); ⁨ن⁩ (n) глибша, з однією крапкою зверху. На зношеному камені порахуй крапки (або шукай ціле слово).
+# Arabe : comment se lit une lettre
+lecture|dj, h, kh ¦ дж, х, х ¦ дж, h, kh
+# Arabe : l’explication d’une lettre
+lecture|Un point dedans : ⁨ج⁩ (dj) ; aucun : ⁨ح⁩ (h fort) ; un point dessus : ⁨خ⁩ (kh). ¦ Точка внутри: ⁨ج⁩ (дж); никакой: ⁨ح⁩ (сильное х); точка сверху: ⁨خ⁩ (х). ¦ Крапка всередині: ⁨ج⁩ (дж); без крапки: ⁨ح⁩ (сильний h); крапка зверху: ⁨خ⁩ (kh).
+# Arabe : le nom d’une lettre ancienne
+lecture|chiffres d’Orient : ⁨٠ ٥ ٧ ٨⁩ ¦ восточные цифры: ⁨٠ ٥ ٧ ٨⁩ ¦ східні цифри: ⁨٠ ٥ ٧ ٨⁩
+# Arabe : l’explication d’une lettre
+lecture|⁨٠⁩ (un point) = 0 ; ⁨٥⁩ (un rond) = 5 ; ⁨٧⁩ (en V) = 7 ; ⁨٨⁩ (en Λ) = 8. Les nombres se lisent de gauche à droite, même au milieu du texte arabe : ⁨١٣٢٠⁩ = 1320. ¦ ⁨٠⁩ (точка) = 0; ⁨٥⁩ (кружок) = 5; ⁨٧⁩ (в виде V) = 7; ⁨٨⁩ (в виде Λ) = 8. Числа читаются слева направо, даже в середине арабского текста: ⁨١٣٢٠⁩ = 1320. ¦ ⁨٠⁩ (крапка) = 0; ⁨٥⁩ (коло) = 5; ⁨٧⁩ (у формі V) = 7; ⁨٨⁩ (у формі Λ) = 8. Числа читаються зліва направо, навіть усередині арабського тексту: ⁨١٣٢٠⁩ = 1320.
+# Arabe : le nom d’une lettre ancienne
+lecture|une lettre, quatre formes ¦ одна буква, четыре формы ¦ одна літера, чотири форми
+# Arabe : l’explication d’une lettre
+lecture|Chaque lettre change de forme selon sa place : seule, au début, au milieu, à la fin du mot (le tableau 🔤 montre la forme du milieu du mot). Six lettres (⁨ا د ذ ر ز و⁩) ne s’attachent jamais à la suivante. ¦ Каждая буква меняет форму в зависимости от места: отдельно, в начале, в середине, в конце слова (таблица 🔤 показывает форму в середине слова). Шесть букв (⁨ا د ذ ر ز و⁩) никогда не присоединяются к следующей. ¦ Кожна літера змінює форму залежно від місця: окремо, на початку, в середині або в кінці слова (таблиця 🔤 показує форму в середині слова). Шість літер (⁨ا د ذ ر ز و⁩) ніколи не з’єднуються з наступною.
+# Arabe : le titre d’un exercice de lecture
+lecture|Une tombe de 1320 de l’hégire (1902-1903) ¦ Могила 1320 года хиджры (1902–1903) ¦ Могила 1320 року хіджри (1902-1903)
+# Arabe : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Recopie en lettres arabes (sans les hamzas si tu veux) ou en lettres latines ; les chiffres ⁨١٢⁩ marchent aussi en 12. ¦ Образец текста, написанный для упражнения (вымышленные люди). Перепиши арабскими буквами (хамзы можно опустить) или латиницей; цифры ⁨١٢⁩ работают и как 12. ¦ Зразковий текст, написаний для вправи (вигадані особи). Перепиши арабськими літерами (без хамзи, якщо бажаєш) або латиницею; цифри ⁨١٢⁩ працюють і як 12.
+# Arabe : la note d’un exercice
+lecture|bismi : « au nom de » (début de la basmala) ¦ бисми: «во имя» (начало бисмиллях) ¦ бісмі: «в ім’я» (початок басмали)
+lecture|al-marhoum : le défunt ¦ аль-марху́м: покойный ¦ аль-мархум: покійний
+lecture|ben : fils de ¦ бен: сын ¦ бен: син такого-то
+lecture|est décédé ¦ скончался ¦ помер
+lecture|⁨١٢⁩ = 12 (chiffres d’Orient, de gauche à droite) ¦ ⁨١٢⁩ = 12 (восточные цифры, слева направо) ¦ ⁨١٢⁩ = 12 (східні цифри, зліва направо)
+lecture|⁨١٣٢٠⁩ = 1320 de l’hégire ≈ 1902-1903 ¦ ⁨١٣٢٠⁩ = 1320 г. хиджры ≈ 1902–1903 ¦ ⁨١٣٢٠⁩ = 1320 рік хіджри ≈ 1902-1903
+# Arabe : le nom d’une lettre de l’alphabet
+lecture|alif ¦ алиф ¦ аліф
+lecture|ba ¦ ба ¦ ба
+lecture|ta ¦ та ¦ та
+lecture|tha ¦ са ¦ са
+lecture|jim ¦ джим ¦ джім
+lecture|ha ¦ ха ¦ ха
+lecture|kha ¦ кха ¦ ха
+lecture|dal ¦ даль ¦ даль
+lecture|dhal ¦ захаль ¦ заль
+lecture|ra ¦ ра ¦ ра
+lecture|zay ¦ зай ¦ зайн
+lecture|sin ¦ син ¦ син
+lecture|chin ¦ шин ¦ шин
+lecture|sad ¦ сад ¦ сад
+lecture|dad ¦ дад ¦ дад
+lecture|dha ¦ за ¦ за
+lecture|ayn ¦ айн ¦ айн
+lecture|ghayn ¦ гайн ¦ гайн
+lecture|fa ¦ фа ¦ фа
+lecture|qaf ¦ каф ¦ каф
+lecture|kaf ¦ кяф ¦ каф
+lecture|lam ¦ лям ¦ лям
+lecture|mim ¦ мим ¦ мім
+lecture|noun ¦ нун ¦ нун
+lecture|waw ¦ вав ¦ вав
+lecture|ya ¦ йа ¦ йа
+# Breton : présentation
+lecture|Rare dans les actes : les registres de Basse-Bretagne sont en latin puis en français. Le breton se lit surtout dans les noms de lieux et de villages (Ker-, Plou-, Lan-, Loc-, Tre-), les surnoms, les inscriptions des tombes et des calvaires, quelques notes de recteur et les cantiques. Les mots changent de première lettre selon ce qui les précède (mutations : « tad » → « e dad », « bloaz » → « daou vloaz ») : cherche aussi la forme de base. ¦ Редко в актах: регистры Нижней Бретани сначала на латыни, потом на французском. Бретонский язык встречается в основном в названиях мест и деревень (Ker-, Plou-, Lan-, Loc-, Tre-), прозвищах, надписях на могилах и распятиях, нескольких заметках приходских священников и в гимнах. Слова меняют первую букву в зависимости от того, что стоит перед ними (мутации: «tad» → «e dad», «bloaz» → «daou vloaz»): ищи и основную форму. ¦ Рідко в документах: реєстри Нижньої Бретані ведуться спочатку латиною, потім французькою. Бретонська мова зустрічається переважно в назвах місць і сіл (Ker-, Plou-, Lan-, Loc-, Tre-), прізвиськах, написах на могилах і хрестах, у деяких записах парафіяльних священиків і піснях. Слова змінюють першу літеру залежно від попереднього слова (мутації: «tad» → «e dad», «bloaz» → «daou vloaz»): шукай також основну форму.
+# Breton : ce que veut dire un mot des vieux actes
+lecture|né ; il (elle) est né(e) ¦ родился (родилась); он (она) родился (родилась) ¦ народжений; він (вона) народився (народилася)
+lecture|baptisé ¦ крещён (крещена) ¦ охрещений
+lecture|baptême ¦ крещение ¦ хрещення
+lecture|parrain ¦ крёстный ¦ хрещений батько
+lecture|marraine ¦ крёстная ¦ хрещена мати
+lecture|enfant, enfants ¦ ребёнок, дети ¦ дитина, діти
+lecture|garçon ¦ мальчик ¦ хлопчик
+lecture|fille, jeune fille ¦ девочка, молодая женщина ¦ дівчина, молода дівчина
+lecture|marié ¦ женат (замужем) ¦ одружений
+lecture|se marier ¦ жениться, выйти замуж ¦ одружитися
+lecture|noces ¦ свадьба ¦ весілля
+lecture|épouse, femme ¦ жена, женщина ¦ дружина, жінка
+lecture|homme, mari ¦ муж, мужчина ¦ чоловік, чоловік (подружжя)
+lecture|veuf ¦ вдовец ¦ вдівець
+lecture|demoiselle ¦ барышня ¦ панночка
+lecture|mort, décédé ¦ мёртвый, умерший ¦ мертвий, покійний
+lecture|mort (la mort, ou mort) ¦ смерть (смерть, или мёртвый) ¦ смерть (або мертвий)
+lecture|Ici repose (début d’une inscription funéraire) ¦ Здесь покоится (начало надгробной надписи) ¦ Тут спочиває (початок надгробного напису)
+lecture|Que Dieu lui pardonne (sur les tombes) ¦ Да простит ему Бог (на могилах) ¦ Нехай Бог простить йому (на могилах)
+lecture|Priez pour son âme ¦ Молитесь за душу ¦ Моліться за його душу
+lecture|village, hameau, lieu habité (Kerbiriou, Kermadec…) ; « kêr » = aussi la ville ¦ деревня, хутор, населённое место (Kerbiriou, Kermadec…); «kêr» = также город ¦ село, хутір, населений пункт (Kerbiriou, Kermadec…); «kêr» = також місто
+lecture|paroisse (Plougastel, Pleumeur, Plumelec…) ¦ приход (Plougastel, Pleumeur, Plumelec…) ¦ парафія (Plougastel, Pleumeur, Plumelec…)
+lecture|lieu consacré, ermitage (Landévennec, Lannion…) ¦ освящённое место, отшельническая обитель (Landévennec, Lannion…) ¦ освячене місце, пустельництво (Landévennec, Lannion…)
+# Breton : ce que veut dire un mot des vieux actes
+lecture|lieu saint, prieuré (Locronan, Locmaria…) ¦ святое место, приорат (Locronan, Locmaria…) ¦ святе місце, пріорат (Locronan, Locmaria…)
+lecture|trève : partie d’une paroisse avec sa chapelle (Trégastel…) ¦ трев: часть прихода со своей часовней (Trégastel…) ¦ треве: частина парафії з власною капличкою (Trégastel…)
+lecture|maison (Ty Nevez = maison neuve) ¦ дом (Ty Nevez = новый дом) ¦ дім (Ty Nevez = новий дім)
+lecture|bois (Coatmeur, Penhoat) ¦ лес (Coatmeur, Penhoat) ¦ ліс (Coatmeur, Penhoat)
+lecture|tête, bout (Penmarc’h, Penhoat) ¦ голова, конец (Penmarc’h, Penhoat) ¦ голова, кінець (Penmarc’h, Penhoat)
+lecture|vallée, le bas ¦ долина, нижняя часть ¦ долина, низ
+lecture|montagne ¦ гора ¦ гора
+lecture|mare, trou d’eau ¦ пруд, лужа ¦ став, водойма
+lecture|fontaine ¦ родник, фонтан ¦ джерело, фонтан
+lecture|moulin ¦ мельница ¦ млин
+lecture|église ¦ церковь ¦ церква
+lecture|chapelle ¦ часовня ¦ капличка
+lecture|recteur (le curé de la paroisse) ¦ ректор (приходской священник) ¦ ректор (парафіяльний священик)
+lecture|vicaire ¦ викарий ¦ вікарій
+lecture|le, la, les ¦ the: ар, ан, ал (le, la, les) ¦ артикль (le, la, les)
+lecture|de ¦ из, от (de) ¦ з
+lecture|neuf, nouveau ¦ новый ¦ новий
+lecture|vieux ¦ старый ¦ старий
+lecture|surnom : grand ¦ прозвище: большой, высокий ¦ прізвисько: великий
+lecture|surnom : petit ¦ прозвище: маленький ¦ прізвисько: маленький
+lecture|surnom : rouge, roux ¦ прозвище: рыжий, красный ¦ прізвисько: рудий, рижий
+lecture|surnom : noir ¦ прозвище: чёрный ¦ прізвисько: чорний
+lecture|surnom : blanc, blond ¦ прозвище: белый, светловолосый ¦ прізвисько: білий, русявий
+lecture|surnom : le vieux, l’aîné ¦ прозвище: старый, старший ¦ прізвисько: старий, старший
+lecture|surnom : jeune ¦ прозвище: молодой ¦ прізвисько: молодий
+lecture|surnom : chauve ¦ прозвище: лысый ¦ прізвисько: лисий
+lecture|surnom : écuyer, page ¦ прозвище: оруженосец, паж ¦ прізвисько: зброєносець, паж
+lecture|surnom : le Français (l’étranger, celui du pays gallo) ¦ прозвище: француз (чужак, житель края галло) ¦ прізвисько: француз (чужинець, той із краю gallo)
+lecture|parents, gens ¦ родственники, люди ¦ родичі, люди
+lecture|fils ¦ сын ¦ син
+lecture|fille ¦ дочь ¦ дочка
+lecture|oncle ¦ дядя ¦ дядько
+lecture|tante ¦ тётя ¦ тітка
+lecture|neveu ¦ племянник ¦ племінник
+lecture|nièce ¦ племянница ¦ племінниця
+lecture|cousin ¦ двоюродный брат ¦ двоюрідний брат
+lecture|cousine ¦ двоюродная сестра ¦ двоюрідна сестра
+lecture|beau-père ¦ тесть / свёкор ¦ свекор чи тесть
+lecture|belle-mère ¦ свекровь / тёща ¦ свекруха чи теща
+lecture|gendre ¦ зять ¦ зять
+lecture|belle-fille ¦ невестка ¦ невістка
+lecture|orphelin ¦ сирота ¦ сирота
+lecture|janvier ¦ январь ¦ січень
+lecture|février ¦ февраль ¦ лютий
+lecture|mars ¦ март ¦ березень
+lecture|avril ¦ апрель ¦ квітень
+lecture|mai ¦ май ¦ травень
+lecture|juin ¦ июнь ¦ червень
+lecture|juillet ¦ июль ¦ липень
+lecture|août (aussi : la moisson) ¦ август (также: жатва) ¦ серпень (також: жнива)
+lecture|septembre ¦ сентябрь ¦ вересень
+lecture|octobre ¦ октябрь ¦ жовтень
+lecture|novembre (« le mois noir ») ¦ ноябрь («чёрный месяц») ¦ листопад («чорний місяць»)
+lecture|décembre ¦ декабрь ¦ грудень
+lecture|mois (« miz Mae » = le mois de mai ; « a viz Mae » = de mai) ¦ месяц («miz Mae» = май; «a viz Mae» = мая) ¦ місяць («miz Mae» = місяць травня; «a viz Mae» = травня)
+lecture|dimanche ¦ воскресенье ¦ неділя
+lecture|an, année ¦ год ¦ рік
+lecture|quarante (deux vingts) ¦ сорок (два двадцатка) ¦ сорок (два двадцятки)
+lecture|cinquante (demi-cent) ¦ пятьдесят (полсотни) ¦ п’ятдесят (півсотні)
+lecture|soixante (trois vingts) ¦ шестьдесят (три двадцатки) ¦ шістдесят (три двадцятки)
+lecture|an, ans (« daou vloaz » = deux ans) ¦ год, годы («daou vloaz» = два года) ¦ рік, роки («daou vloaz» = два роки)
+lecture|âge ¦ возраст ¦ вік
+lecture|métayer, fermier ¦ издольщик, арендатор ¦ орендар, фермер
+lecture|tailleur (d’où Le Quéméner) ¦ портной (отсюда Le Quéméner) ¦ кравець (звідси Le Quéméner)
+lecture|forgeron (d’où Le Goff) ¦ кузнец (отсюда Le Goff) ¦ коваль (звідси Le Goff)
+lecture|meunier ¦ мельник ¦ мірошник
+lecture|pêcheur ¦ рыбак ¦ рибалка
+lecture|marin, matelot ¦ моряк, матрос ¦ моряк, матрос
+lecture|valet de ferme ¦ батрак ¦ наймит
+lecture|clerc, séminariste ¦ клирик, семинарист ¦ клірик, семінарист
+lecture|Ici repose … ¦ Здесь покоится … ¦ Тут спочиває …
+lecture|mort le … du mois de … ¦ умер … числа … месяца … ¦ помер … числа … місяця …
+lecture|à l’âge de … ans ¦ в возрасте … лет ¦ у віці … років
+lecture|Que Dieu lui pardonne ¦ Да упокоит его Господь ¦ Нехай Бог простить
+lecture|le … du mois de … (« d’an 3 a viz Meurzh » = le 3 mars) ¦ … числа … месяца … («d’an 3 a viz Meurzh» = 3 марта) ¦ … числа … місяця … («d’an 3 a viz Meurzh» = 3 березня)
+# Breton : le titre d’un exercice de lecture
+lecture|Une tombe de 1890 ¦ Могила 1890 года ¦ Могила 1890 року
+# Breton : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personne d’exemple), comme sur une croix de cimetière. « a viz » = du mois de ; « bloaz » = ans. ¦ Образец текста, написанный для упражнения (вымышленный человек), как на кладбищенском кресте. «a viz» = месяца; «bloaz» = лет. ¦ Зразковий текст, написаний для вправи (вигадана особа), як на кладовищенському хресті. «a viz» = місяця; «bloaz» = років.
+# Breton : la note d’un exercice
+lecture|Amañ e c’hourvez = ici repose ¦ Amañ e c’hourvez = здесь покоится ¦ Amañ e c’hourvez = тут спочиває
+lecture|a viz = du mois de (miz après une mutation) ¦ a viz = месяца (miz после мутации) ¦ a viz = місяця (miz після мутації)
+lecture|Meurzh = mars ¦ Meurzh = март ¦ Meurzh = березень
+lecture|Doue d’e bardono = Dieu lui pardonne ¦ Doue d’e bardono = Да упокоит его Господь ¦ Doue d’e bardono = Нехай Бог простить
+# Catalan : présentation
+lecture|Registres de Catalogne, d’Andorre, des Baléares, de Valence et du Roussillon (Pyrénées-Orientales, en catalan jusqu’au début du XVIIIe siècle). Beaucoup de registres mêlent le catalan et le latin ; après 1830 environ, le castillan les remplace en Espagne. ¦ Метрические книги Каталонии, Андорры, Балеарских островов, Валенсии и Руссильона (Восточные Пиренеи, до начала XVIII века на каталанском языке). Многие книги смешивают каталанский и латынь; примерно после 1830 года в Испании их сменяет кастильский. ¦ Метричні книги Каталонії, Андорри, Балеарських островів, Валенсії та Roussillon (Pyrénées-Orientales, каталонською до початку XVIII ст.). Багато книг змішують каталонську та латину; приблизно після 1830 року в Іспанії їх замінює кастильська.
+# Catalan : ce que veut dire un mot des vieux actes
+lecture|baptisé, baptisée ¦ крещённый, крещённая ¦ охрещений, охрещена
+lecture|j’ai baptisé ¦ я крестил ¦ хрещення здійснено
+lecture|né, née ¦ родился, родилась ¦ народжений, народжена
+lecture|fils, fille ¦ сын, дочь ¦ син, дочка
+lecture|fils légitime et naturel (né de parents mariés) ¦ законный и родной сын (рождённый в браке) ¦ законний і природний син (народжений у шлюбі батьків)
+lecture|enfant trouvé, abandonné ¦ найдёныш, брошенный ребёнок ¦ знайдена, покинута дитина
+lecture|parrain et marraine ¦ крёстный отец и крёстная мать ¦ хресні батьки
+lecture|filleul, filleule ¦ крестник, крестница ¦ хресник, хресниця
+lecture|grands-parents du côté du père ¦ дедушка и бабушка по отцовской линии ¦ дідусь і бабуся з батьківської сторони
+lecture|grands-parents du côté de la mère ¦ дедушка и бабушка по материнской линии ¦ дідусь і бабуся з материнської сторони
+lecture|fonts baptismaux ¦ купель ¦ хрестильна купіль
+lecture|jumeaux ¦ близнецы ¦ близнюки
+lecture|contractèrent mariage (se sont mariés) ¦ вступили в брак (поженились) ¦ уклали шлюб (побралися)
+lecture|fiançailles, mariage ¦ обручение, брак ¦ заручини, шлюб
+lecture|garçon, jeune homme jamais marié ¦ холостяк, молодой мужчина, никогда не женатый ¦ парубок, неодружений юнак
+lecture|jeune fille jamais mariée ¦ незамужняя девушка, никогда не бывшая замужем ¦ незаміжня дівчина
+lecture|les bans (annonces du mariage) ¦ оглашение (объявление о браке) ¦ оголошення про шлюб
+lecture|bénédiction nuptiale ¦ брачное благословение ¦ вінчальне благословення
+lecture|dispense ¦ диспенсация ¦ диспенсація
+lecture|témoins ¦ свидетели ¦ свідки
+lecture|héritier, héritière d’une maison (souvent une fille unique qui garde le bien) ¦ наследник, наследница дома (часто единственная дочь, сохраняющая имущество) ¦ спадкоємець, спадкоємиця дому (часто єдина дочка, що зберігає майно)
+lecture|l’héritier (d’ordinaire le fils aîné qui reçoit la maison) ¦ наследник (обычно старший сын, получающий дом) ¦ спадкоємець (зазвичай старший син, що отримує дім)
+lecture|mourut, est mort ¦ умер, скончался ¦ настала смерть
+lecture|mort, morte ¦ мёртвый, мёртвая ¦ мертвий, мертва
+lecture|défunt, défunte (aussi « feu » : « fill del difunt Joan ») ¦ покойный, покойная (также «feu», покойный: «fill del difunt Joan») ¦ покійний, покійна (також «feu»: «fill del difunt Joan»)
+lecture|enterré(e) ¦ похоронен, похоронена ¦ поховано
+lecture|sépulture ¦ погребение ¦ поховання
+lecture|le corps (du défunt) ¦ тело (покойного) ¦ тіло (померлого)
+lecture|après avoir reçu les saints sacrements ¦ после причастия Святых Таин ¦ після отримання святих таїнств
+lecture|petit enfant mort avant l’âge de raison (enterré comme un « petit ange ») ¦ маленький ребёнок, умерший до наступления разумного возраста (похороненный как «маленький ангел») ¦ маля, що померло до віку розуму (поховане як «ангелятко»)
+lecture|testament ¦ завещание ¦ заповіт
+lecture|curé ¦ приходской священник ¦ парафіяльний священик
+lecture|prêtre ¦ священник ¦ священик
+lecture|diocèse ¦ епархия ¦ єпархія
+lecture|né à, originaire de ¦ уроженец, родом из ¦ народжений у, родом з
+lecture|voisin, habitant (de la commune) ¦ сосед, житель (коммуны) ¦ сусід, мешканець (громади)
+lecture|de cette paroisse ¦ этого прихода ¦ цієї парафії
+lecture|ledit, ladite ¦ упомянутый, упомянутая ¦ згаданий, згадана
+lecture|ferme isolée, mas ¦ одинокий хутор, мас ¦ ізольована ферма, mas
+lecture|maison (et famille qui y vit) ¦ дом (и семья, живущая в нём) ¦ дім (і родина, що в ньому живе)
+lecture|ville, village ¦ город, деревня ¦ місто, село
+lecture|« en », « na » devant un prénom : monsieur, madame (ancien usage) ¦ «en», «na» перед именем: господин, госпожа (старое употребление) ¦ «en», «na» перед ім’ям: пан, пані (старе вживання)
+lecture|parents (père et mère) ¦ родители (отец и мать) ¦ батьки (батько і мати)
+lecture|frère, sœur ¦ брат, сестра ¦ брат, сестра
+lecture|grand-père, grand-mère ¦ дед, бабушка ¦ дідусь, бабуся
+lecture|arrière-grand-père, arrière-grand-mère ¦ прадед, прабабушка ¦ прадід, прабабуся
+lecture|oncle, tante ¦ дядя, тётя ¦ дядько, тітка
+lecture|neveu, nièce ¦ племянник, племянница ¦ племінник, племінниця
+lecture|cousin, cousine ¦ двоюродный брат, двоюродная сестра ¦ двоюрідний брат, двоюрідна сестра
+lecture|épouse (femme) ¦ жена (женщина) ¦ дружина
+lecture|beau-père, belle-mère (parents du conjoint) ¦ тесть / свёкор, тёща / свекровь (родители супруга(-и)) ¦ свекор, свекруха чи тесть, теща (батьки чоловіка або дружини)
+lecture|belle-fille (épouse du fils) ¦ невестка (жена сына) ¦ невістка (дружина сина)
+lecture|beau-frère, belle-sœur ¦ зять / шурин / деверь, невестка / золовка / свояченица ¦ швагер, зовиця чи своячка
+lecture|beau-fils, belle-fille (enfant du conjoint) ¦ пасынок, падчерица (ребёнок супруга) ¦ пасинок, падчерка (дитина чоловіка або дружини)
+lecture|beau-père, belle-mère (nouveau conjoint du parent) ¦ отчим, мачеха (новый супруг родителя) ¦ вітчим, мачуха (новий партнер одного з батьків)
+lecture|août ¦ августа ¦ серпень
+lecture|novembre ¦ ноября ¦ листопад, 9bre
+lecture|un, une ¦ один, одна ¦ один, одна
+lecture|onze ¦ одиннадцать ¦ одинадцять
+lecture|douze ¦ двенадцать ¦ дванадцять
+lecture|treize ¦ тринадцать ¦ тринадцять
+lecture|quatorze ¦ четырнадцать ¦ чотирнадцять
+lecture|quinze ¦ пятнадцать ¦ п’ятнадцять
+lecture|seize ¦ шестнадцать ¦ шістнадцять
+lecture|dix-sept ¦ семнадцать ¦ сімнадцять
+lecture|dix-huit ¦ восемнадцать ¦ вісімнадцять
+lecture|dix-neuf ¦ девятнадцать ¦ дев’ятнадцять
+lecture|sept cents, six cents, huit cents ¦ семьсот, шестьсот, восемьсот ¦ сімсот, шістсот, вісімсот
+lecture|premier, deuxième, troisième ¦ первый, второй, третий ¦ перший, другий, третій
+lecture|âgé de … ans ¦ в возрасте … лет ¦ віком … років
+lecture|ans, mois, jours ¦ лет, месяцев, дней ¦ років, місяців, днів
+lecture|paysan, cultivateur (qui a ses terres) ¦ крестьянин, землевладелец (имеющий собственные земли) ¦ селянин, хлібороб (який має землю)
+lecture|journalier ¦ поденщик ¦ поденний робітник
+lecture|métayer qui tient le mas ¦ издольщик, ведущий хутор ¦ орендар, що веде mas
+lecture|cardeur, apprêteur de laine ¦ чесальщик шерсти, аппретурщик ¦ чесальник вовни, оздоблювач вовни
+lecture|forgeron, maréchal-ferrant ¦ кузнец, коновал ¦ коваль, підковувач
+lecture|menuisier, charpentier ¦ столяр, плотник ¦ столяр, тесляр
+lecture|muletier, transporteur ¦ погонщик мулов, перевозчик ¦ погоничі мулів, візник
+lecture|marin ¦ моряк ¦ моряк
+lecture|boutiquier ¦ лавочник ¦ крамар
+lecture|propriétaire (qui vit de ses biens) ¦ собственник (живущий с имущества) ¦ власник (який живе з свого майна)
+lecture|artisan ¦ ремесленник ¦ ремісник
+lecture|notaire ¦ нотариус ¦ нотаріус
+lecture|médecin ¦ врач ¦ лікар
+lecture|chirurgien ¦ хирург ¦ хірург
+lecture|setembre, octubre, novembre, desembre : septembre, octobre, novembre, décembre (7e, 8e, 9e et 10e mois du calendrier romain) ¦ setembre, octubre, novembre, desembre: сентябрь, октябрь, ноябрь, декабрь (7-й, 8-й, 9-й и 10-й месяцы римского календаря) ¦ setembre, octubre, novembre, desembre: вересень, жовтень, листопад, грудень (7-й, 8-й, 9-й і 10-й місяці римського календаря)
+lecture|que (« q. » ou q surmonté d’un trait) ¦ что (q.; или q с чертой сверху) ¦ що («q.» або q з рискою зверху)
+lecture|Le … de … de l’an …, moi … curé, j’ai baptisé solennellement … ¦ … числа … месяца … года, я … приходской священник, торжественно крестил … ¦ … числа … місяця … року, я, … парафіяльний священик, урочисто здійснено хрещення …
+lecture|fils légitime et naturel de … et de …, époux ¦ законный и родной сын … и …, супруги ¦ законний і природний син … та …, подружжя
+lecture|les parrains furent … ¦ крёстными были … ¦ хрещеними батьками були …
+lecture|après les trois bans ¦ после трёх оглашений ¦ після трьох оголошень
+lecture|se sont mariés par paroles de présent (l’échange des consentements) ¦ вступили в брак словами настоящего времени (обмен согласием) ¦ укладено шлюб словами теперішнього часу (обмін згодою)
+lecture|fut enterré le corps de … ¦ был похоронен покойный … ¦ поховано тіло …
+lecture|est mort après avoir reçu les saints sacrements ¦ умер, получив Святые Таинства ¦ смерть настала після отримання святих таїнств
+# Catalan : le titre d’un exercice de lecture
+lecture|Un bateig (baptême) de 1785 ¦ Крещение (bateig) 1785 года ¦ Bateig (хрещення) 1785 року
+# Catalan : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « pagès » = paysan ; « foren padrins » = les parrains furent. ¦ Образец текста, написанный для упражнения (вымышленные люди). «pagès» = крестьянин; «foren padrins» = крёстными были. ¦ Зразковий текст для вправи (умовні особи). «pagès» = селянин; «foren padrins» = хрещеними батьками були.
+# Catalan : la note d’un exercice
+lecture|pagès = paysan, cultivateur ¦ pagès = крестьянин, землевладелец ¦ pagès = селянин, хлібороб
+# Catalan : le titre d’un exercice de lecture
+lecture|Un matrimoni (mariage) de 1760 ¦ Брак (matrimoni) 1760 года ¦ Matrimoni (шлюб) 1760 року
+# Catalan : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « fadrí » = garçon jamais marié ; « donzella » = jeune fille. ¦ Образец текста, написанный для упражнения (вымышленные люди). «fadrí» = холостяк; «donzella» = молодая девушка. ¦ Зразковий текст для вправи (умовні особи). «fadrí» = неодружений юнак; «donzella» = незаміжня дівчина.
+# Catalan : la note d’un exercice
+lecture|fadrí = garçon jamais marié ¦ fadrí = холостяк, мужчина, никогда не женатый ¦ fadrí = неодружений юнак
+lecture|donzella = jeune fille jamais mariée ¦ donzella = незамужняя девушка, никогда не бывшая замужем ¦ donzella = незаміжня дівчина
+# Tchèque : présentation
+lecture|Registres paroissiaux (matriky) de Bohême, de Moravie et de Silésie autrichienne. Jusqu’en 1784 souvent en latin ; ensuite des registres à colonnes imprimées, en allemand, en latin ou en tchèque selon la paroisse et l’époque (le tchèque devient courant après 1860). Les trois langues se mélangent souvent dans la même page : passe aussi par les onglets Latin et Allemand. Les maisons sont numérotées (č. p.). ¦ Приходские книги (matriky) Богемии, Моравии и австрийской Силезии. До 1784 года часто на латыни; позднее книги с печатными графами, на немецком, латыни или чешском в зависимости от прихода и периода (чешский становится обычным после 1860 года). Три языка часто смешиваются на одной странице: смотри также вкладки «Латынь» и «Немецкий». Дома пронумерованы (č. p.). ¦ Метричні книги (matriky) Богемії, Моравії та австрійської Сілезії. До 1784 року часто латиною; далі книги з друкованими колонками, німецькою, латиною або чеською залежно від парафії та періоду (чеська стає поширеною після 1860 року). Три мови часто змішуються на одній сторінці: переглянь також вкладки Латинська і Німецька. Будинки пронумеровано (č. p.).
+# Tchèque : ce que veut dire un mot des vieux actes
+lecture|celui qui baptise (le prêtre) ¦ тот, кто крестит (священник) ¦ той, хто охрещує (священик)
+lecture|légitime (enfant de parents mariés) ¦ законный (ребёнок от состоящих в браке родителей) ¦ законний (дитина батьків у шлюбі)
+lecture|illégitime, né hors mariage ¦ незаконный, рождённый вне брака ¦ незаконнонароджений, народжений поза шлюбом
+lecture|sage-femme (« babička » veut dire aussi grand-mère) ¦ повитуха («babička» также значит «бабушка») ¦ акушерка («babička» означає також бабуся)
+lecture|mort-né ¦ мертворождённый ¦ мертвонароджений
+lecture|baptisé d’urgence (ondoyé) ¦ крещённый в спешке (ondoyé) ¦ охрещений у разі крайньої потреби (ondoyé)
+# Tchèque : ce que veut dire un mot des vieux actes
+lecture|enfant ¦ ребёнок ¦ дитина
+lecture|fille (enfant) ¦ девочка (ребёнок) ¦ дівчинка
+lecture|sexe (colonne) ¦ пол (графа) ¦ стать (колонка)
+lecture|masculin, féminin ¦ мужской, женский ¦ чоловіча, жіноча
+lecture|marié, mariée, mariés (à l’église) ¦ венчан, венчана, венчаны (в церкви) ¦ одружений, одружена, одружені (у церкві)
+lecture|mariage (la cérémonie) ¦ венчание (обряд) ¦ весілля (обряд)
+lecture|le marié ¦ жених ¦ наречений
+lecture|la mariée (aussi : belle-fille) ¦ невеста (также: невестка) ¦ наречена (також: невістка)
+lecture|célibataire (jamais marié) ¦ холост, не замужем (никогда не был женат) ¦ неодружений, незаміжня (ніколи не був у шлюбі)
+lecture|les époux ¦ супруги ¦ подружжя
+lecture|dispense (de l’Église) ¦ диспенсация (от Церкви) ¦ диспенсація (від Церкви)
+lecture|majeur, mineur ¦ совершеннолетний, несовершеннолетний ¦ повнолітній, неповнолітній
+lecture|est mort, est morte ¦ умер, умерла ¦ помер, померла
+lecture|la mort ¦ смерть ¦ смерть
+lecture|enterré, enterrée ¦ похоронен, похоронена ¦ похований, похована
+lecture|enterrement ¦ похороны ¦ похорон
+lecture|maladie, cause de la mort ¦ болезнь, причина смерти ¦ хвороба, причина смерті
+lecture|vieillesse ¦ старость ¦ старість
+lecture|tuberculose (consomption) ¦ туберкулёз (чахотка) ¦ туберкульоз (сухоти)
+lecture|variole ¦ оспа ¦ віспа
+lecture|pneumonie ¦ воспаление лёгких ¦ запалення легень
+lecture|convulsions (mort des nourrissons) ¦ судороги (смерть младенцев) ¦ судоми (смерть немовлят)
+lecture|hydropisie ¦ водянка ¦ водянка
+lecture|attaque, apoplexie ¦ удар, апоплексия ¦ інсульт, апоплексія
+lecture|a reçu les derniers sacrements ¦ получил последние таинства ¦ отримав останні таїнства
+lecture|le défunt ¦ покойный ¦ покійний
+lecture|registre paroissial ¦ приходская книга ¦ метрична книга (парафіяльна)
+lecture|cure, paroisse ¦ приход, парафия ¦ парафіяльний дім, парафія
+lecture|commune ¦ коммуна ¦ громада
+lecture|village ¦ деревня ¦ село
+lecture|ville ¦ город ¦ місто
+lecture|numéro de la maison (číslo popisné) ¦ номер дома (číslo popisné) ¦ номер будинку (číslo popisné)
+lecture|domicile ¦ место жительства ¦ місце проживання
+lecture|religion (colonne) ¦ вероисповедание (графа) ¦ віросповідання (колонка)
+lecture|catholique ¦ католик, кат. ¦ католик, католичка
+lecture|protestant ¦ протестант, ев. ¦ протестант
+lecture|juif ¦ еврей ¦ єврей
+lecture|à, dans ¦ в, во ¦ в, у
+lecture|de (« z Lhoty » = de Lhota) ¦ из («z Lhoty» = из Lhoty) ¦ з («z Lhoty» = з Lhota)
+lecture|le (devant une date : « dne 5. března ») ¦ в (перед датой: «dne 5. března») ¦ (перед датою: «dne 5. března»)
+lecture|en l’an ¦ в году, г. ¦ року
+lecture|idem : comme au-dessus ¦ dtto, detto: то же, что выше ¦ так само: як вище
+lecture|parents ¦ родители ¦ батьки
+lecture|fille, de la fille ¦ дочь, дочери ¦ донька, від доньки
+lecture|petit-fils ¦ внук ¦ онук
+lecture|petite-fille ¦ внучка ¦ онучка
+lecture|beau-père (père du conjoint) ¦ тесть / свёкор (отец супруга(-и)) ¦ свекор чи тесть (батько чоловіка або дружини)
+lecture|belle-mère (mère du conjoint) ¦ свекровь / тёща (мать супруга(-и)) ¦ свекруха чи теща (мати чоловіка або дружини)
+lecture|beau-frère ¦ зять / шурин / деверь / свояк ¦ швагер
+lecture|belle-sœur ¦ невестка / золовка / свояченица ¦ зовиця чи своячка
+lecture|beau-père (second mari de la mère) ¦ отчим (второй муж матери) ¦ вітчим (другий чоловік матері)
+lecture|belle-mère (seconde femme du père) ¦ мачеха (вторая жена отца) ¦ мачуха (друга дружина батька)
+lecture|tuteur ¦ опекун ¦ опікун
+lecture|nom de femme : Nováková = femme ou fille de Novák ; « rozená, roz. » = née (nom de jeune fille) ¦ женская фамилия: Nováková = жена или дочь Nováka; «rozená, roz.» = урождённая (девичья фамилия) ¦ жіноче прізвище: Nováková = дружина або дочка Новака; «rozená, roz.» = уроджена (дівоче прізвище)
+lecture|janvier (« ledna » : « 5. ledna » = le 5 janvier) ¦ январь («ledna»: «5. ledna» = 5 января) ¦ січень («ledna»: «5. ledna» = 5 січня)
+lecture|novembre (attention : en croate, listopad = octobre) ¦ ноябрь (внимание: в хорватском listopad = октябрь) ¦ листопад (увага: у хорватській мові listopad = жовтень)
+lecture|semaine ¦ неделя ¦ тиждень
+lecture|ans ¦ лет ¦ років
+lecture|mois, semaines, jours (âge d’un enfant) ¦ месяцев, недель, дней (возраст ребёнка) ¦ місяців, тижнів, днів (вік дитини)
+lecture|paysan aisé, propriétaire d’une grande ferme ¦ зажиточный крестьянин, владелец большого хутора ¦ заможний селянин, власник великого господарства
+lecture|petit paysan (une chaumière et un peu de terre) ¦ мелкий крестьянин (избушка и немного земли) ¦ дрібний селянин (хатина і трохи землі)
+lecture|petit propriétaire d’une maisonnette, presque sans terre ¦ мелкий владелец домика, почти без земли ¦ дрібний власник хатини, майже без землі
+lecture|logé chez un autre, journalier sans maison ¦ живущий у другого, поденщик без дома ¦ квартирант у іншого, поденник без власного житла
+lecture|charpentier ¦ плотник ¦ тесляр
+lecture|charron ¦ колёсник ¦ колісник
+lecture|tonnelier ¦ бондарь ¦ бондар
+lecture|brasseur (maître de la brasserie) ¦ пивовар (мастер пивоварни) ¦ пивовар (майстер пивоварні)
+lecture|aubergiste ¦ трактирщик ¦ корчмар
+lecture|garde-chasse ¦ егерь ¦ мисливський доглядач
+lecture|paysan retiré qui vit de la pension (výměnek) laissée par la ferme cédée ¦ вышедший на покой крестьянин, живущий на выплаты (výměnek), оставленные при передаче хутора ¦ пенсіонер-селянин, який живе з виплат (výměnek), залишених при передачі господарства
+lecture|ancienne orthographe : w = v, g = j, j = í, au = ou (« Wáclaw » = Václav, « Gan » = Jan, « Daubrawa » = Doubrava) ¦ старое написание: w = v, g = j, j = í, au = ou («Wáclaw» = Václav, «Gan» = Jan, «Daubrawa» = Doubrava) ¦ старий правопис: w = v, g = j, j = í, au = ou («Wáclaw» = Václav, «Gan» = Jan, «Daubrawa» = Doubrava)
+lecture|ancienne orthographe : ſſ = š, cž = č, rž = ř ¦ старое написание: ſſ = š, cž = č, rž = ř ¦ старий правопис: ſſ = š, cž = č, rž = ř
+lecture|číslo popisné : numéro de la maison ¦ číslo popisné: номер дома ¦ номер будинку (číslo popisné)
+lecture|narozen : né ¦ родился ¦ narozen: народжений
+lecture|rozená : née (nom de jeune fille) ¦ урождённая (девичья фамилия) ¦ rozená: уроджена (дівоче прізвище)
+lecture|zemřel : mort ¦ умер ¦ zemřel: помер
+lecture|catholique, protestant ¦ католик, протестант ¦ католик, протестант
+lecture|légitime, illégitime ¦ законный, незаконный ¦ законний, незаконний
+lecture|roku : en l’an ¦ в году ¦ roku: року
+lecture|est né et a été baptisé ¦ родился и был крещён ¦ народився і був охрещений
+lecture|fils légitime de … ¦ законный сын … ¦ законний син …
+lecture|fille de … et de la mère … ¦ дочь … и матери … ¦ дочка … і матері …
+lecture|après trois publications des bans ¦ после трёх оглашений ¦ після трьох оголошень
+lecture|ont été mariés ¦ были венчаны ¦ були повінчані
+lecture|est mort et a été enterré ¦ умер и был похоронен ¦ помер і був похований
+# Tchèque : le nom d’une lettre ancienne
+lecture|le háček (č, ř, š, ž, ě) ¦ háček (č, ř, š, ž, ě) ¦ гачок (háček) (č, ř, š, ž, ě)
+# Tchèque : l’explication d’une lettre
+lecture|Le petit « v » au-dessus de la lettre est souvent réduit à un point ou un trait, ou oublié. La recherche n’en tient pas compte : tape « brezna » pour « března ». ¦ Маленькое «v» над буквой часто сводится к точке или черте либо пропускается. Поиск на него не обращает внимания: введи «brezna» вместо «března». ¦ Маленьку «v» над літерою часто зводять до крапки або рисочки, або пропускають. Пошук це не враховує: введи «brezna» для «března».
+# Tchèque : le nom d’une lettre ancienne
+lecture|w = v, g = j (orthographe d’avant 1849) ¦ w = v, g = j (написание до 1849 года) ¦ w = v, g = j (правопис до 1849)
+# Tchèque : l’explication d’une lettre
+lecture|Avant le milieu du XIXe siècle : w se lit v, g se lit j, j se lit í, au se lit ou, ſſ se lit š, cž se lit č. « Wáclaw » = Václav, « Gan » = Jan, « Pjsek » = Písek. ¦ До середины XIX века: w читается как v, g как j, j как í, au как ou, ſſ как š, cž как č. «Wáclaw» = Václav, «Gan» = Jan, «Pjsek» = Písek. ¦ До середини XIX століття: w читається як v, g як j, j як í, au як ou, ſſ як š, cž як č. «Wáclaw» = Václav, «Gan» = Jan, «Pjsek» = Písek.
+# Tchèque : le titre d’un exercice de lecture
+lecture|Un baptême de 1850 (Bohême) ¦ Крещение 1850 года (Богемия) ¦ Хрещення 1850 року (Богемія)
+# Tchèque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Les mois sont au génitif (« března » = de mars) ; « č. » = numéro de maison. Tu peux taper sans accents. ¦ Образец текста, написанный для упражнения (вымышленные люди). Месяцы стоят в родительном падеже («března» = марта); «č.» = номер дома. Можно писать без диакритики. ¦ Зразковий текст, написаний для вправи (вигадані особи). Місяці стоять у родовому відмінку («března» = березня); «č.» = номер будинку. Можна вводити без діакритики.
+# Tchèque : la note d’un exercice
+lecture|března = de mars (génitif de březen) ¦ března = марта (родительный падеж от březen) ¦ března = березня (родовий відмінок від březen)
+lecture|č. = číslo : numéro de la maison ¦ č. = číslo: номер дома ¦ č. = číslo: номер будинку
+lecture|chalupník = petit paysan ¦ chalupník = мелкий крестьянин ¦ chalupník = дрібний селянин
+# Tchèque : le titre d’un exercice de lecture
+lecture|Un décès de 1878 (Moravie) ¦ Смерть 1878 года (Моравия) ¦ Смерть 1878 року (Моравія)
+# Tchèque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « -ová » = la femme de ; « roz. » = née. ¦ Образец текста, написанный для упражнения (вымышленные люди). «-ová» = жена ; «roz.» = урождённая. ¦ Зразковий текст, написаний для вправи (вигадані особи). «-ová» = дружина …; «roz.» = уроджена.
+# Tchèque : la note d’un exercice
+lecture|listopad = novembre en tchèque ¦ listopad = ноябрь по-чешски ¦ listopad = листопад чеською
+lecture|roz. = rozená : née ¦ roz. = rozená: урождённая ¦ roz. = rozená: уроджена
+lecture|vdova po … = veuve de … ¦ вдова … ¦ vdova po … = вдова після …
+# Danois : présentation
+lecture|Registres paroissiaux luthériens (kirkebøger) du Danemark depuis le XVIIe siècle, du Schleswig, et de la Norvège jusqu’en 1814 (écrits en danois). Écriture gothique (comme la Kurrent allemande) jusque vers 1875, noms communs avec une majuscule, « aa » pour å jusqu’en 1948, mois souvent en latin. Les nombres comptent par vingtaines : halvtreds = 50. ¦ Лютеранские приходские книги (kirkebøger) Дании с XVII века, Шлезвига и Норвегии до 1814 года (написаны на датском). Готический шрифт (как немецкий Kurrent) примерно до 1875 года, имена существительные с заглавной буквы, «aa» вместо å до 1948 года, месяцы часто по-латыни. Числа считаются двадцатками: halvtreds = 50. ¦ Лютеранські метричні книги (kirkebøger) Данії від XVII століття, Шлезвіга та Норвегії до 1814 року (написані данською). Готичний шрифт (як німецький Kurrent) приблизно до 1875 року, іменники з великої літери, «aa» замість å до 1948 року, місяці часто латиною. Числа рахуються двадцятками: halvtreds = 50.
+# Danois : nombres
+lecture|Nombres danois (par vingtaines) ¦ Датские числа (по двадцаткам) ¦ Данські числа (двадцятками)
+# Danois : ce que veut dire un mot des vieux actes
+lecture|né, née ; « Fødte » = les naissances ¦ родился, родилась; «Fødte» = рождения ¦ народжений, народжена; «Fødte» = народження
+lecture|baptisé ; « Døbte » = les baptêmes ¦ крещён; «Døbte» = крещения ¦ охрещений; «Døbte» = хрещення
+lecture|baptisé à la maison (ondoyé), souvent parce que l’enfant était faible ¦ крещён на дому (неотложное крещение), часто потому, что ребёнок был слаб ¦ охрещений удома (невідкладно), часто тому що дитина була слабкою
+lecture|présenté à l’église (le baptême à la maison est confirmé à l’église) ¦ представлен в церкви (домашнее крещение подтверждается в церкви) ¦ представлений у церкві (хрещення вдома підтверджене в церкві)
+lecture|parrains et marraines, témoins ¦ крёстные и крёстные матери, свидетели ¦ хрещені батьки, свідки
+lecture|porté (au baptême) par : la marraine qui tenait l’enfant ¦ пронесён (на крещение): крёстная, которая держала ребёнка ¦ принесена (на хрещення): хрещена мати, яка тримала дитину
+lecture|légitime ¦ законный ¦ законний
+lecture|père désigné (d’un enfant illégitime) ¦ назначенный отец (внебрачного ребёнка) ¦ названий батько (позашлюбної дитини)
+lecture|garçon, garçons ¦ мальчик, мальчики ¦ хлопчик, хлопчики
+lecture|fille, filles ¦ девочка, девочки ¦ дівчинка, дівчатка
+lecture|sage-femme ¦ акушерка ¦ повитуха
+lecture|relevailles : la mère revient à l’église après la naissance ¦ очищение: мать возвращается в церковь после родов ¦ очищення: мати повертається до церкви після пологів
+lecture|confirmé, confirmation (vers 14-15 ans) ¦ конфирмован, конфирмация (около 14–15 лет) ¦ конфірмований, конфірмація (близько 14–15 років)
+lecture|marié ; « Viede » = les mariages ; la cérémonie ¦ венчан; «Viede» = венчания; обряд ¦ одружений; «Viede» = шлюби; обряд
+lecture|mariés (mot latin des registres) ¦ венчаны (латинское слово в книгах) ¦ повінчані (латинське слово в книгах)
+lecture|fiancé, fiançailles ¦ обручён, обручение ¦ заручений, заручини
+lecture|témoins garants du mariage (deux hommes qui garantissent qu’il n’y a pas d’empêchement) ¦ поручители брака: двое мужчин, ручающихся, что препятствий нет ¦ поручителі шлюбу (два чоловіки, які ручаються, що перешкод немає)
+lecture|les bans publiés ¦ оглашённые брачные объявления ¦ оголошені оглашення
+lecture|la mariée ¦ невеста ¦ наречена
+lecture|garçon, jamais marié ¦ холостяк, никогда не женат ¦ парубок, ніколи не був одружений
+lecture|jeune fille, jamais mariée ¦ девушка, никогда не была замужем ¦ дівчина, ніколи не була заміжня
+lecture|permission du roi (se marier sans bans, à la maison…) ¦ королевское разрешение (венчаться без оглашений, на дому …) ¦ королівський дозвіл (одружитися без оглашень, удома…)
+lecture|mort ; « Døde » = les décès ¦ умер; «Døde» = смерти ¦ помер; «Døde» = смерті
+lecture|cause de la mort ¦ причина смерти ¦ причина смерті
+lecture|maladie de poitrine ¦ болезнь груди ¦ хвороба легень
+lecture|consomption (souvent la tuberculose) ¦ чахотка (часто туберкулёз) ¦ сухоти (часто туберкульоз)
+lecture|rougeole ¦ корь ¦ кір
+lecture|couches (la mère meurt de l’accouchement) ¦ родильная горячка (мать умирает от родов) ¦ родова гарячка (мати помирає від пологів)
+lecture|noyé ¦ утонул ¦ утонув
+lecture|feu, défunt (« sal. Hans Jensen ») ¦ покойный, блаженной памяти («sal. Hans Jensen») ¦ покійний («sal. Hans Jensen»)
+lecture|recensement ¦ перепись ¦ перепис населення
+lecture|canton ¦ волость (hundred) ¦ округ (herred)
+lecture|département (comté) ¦ уезд (графство) ¦ повіт (графство)
+lecture|village, le village ¦ деревня, та деревня ¦ село, село
+lecture|ferme ¦ хутор ¦ хутір
+lecture|maison (petite, sans grande terre) ¦ дом (маленький, без большой земли) ¦ будинок (малий, без великої землі)
+lecture|champ ¦ поле ¦ поле
+lecture|de (« af Lunde » = de Lunde) ¦ из («af Lunde» = из Lunde) ¦ з («af Lunde» = з Lunde)
+lecture|le (devant une date) ¦ в (перед датой) ¦ (перед датою)
+lecture|arrivés, partis (listes de la paroisse) ¦ прибывшие, выбывшие (списки прихода) ¦ прибулі, вибулі (списки парафії)
+lecture|pasteur de la paroisse ¦ приходской пастор ¦ парафіяльний пастор
+lecture|sacristain et chantre (souvent maître d’école) ¦ церковный служка и кантор (часто учитель) ¦ паламар і кантор (часто вчитель)
+lecture|grand-père paternel ¦ дедушка по отцу ¦ дід по батьківській лінії
+lecture|grand-père maternel ¦ дедушка по матери ¦ дід по материнській лінії
+lecture|grand-mère paternelle ¦ бабушка по отцу ¦ бабуся по батьківській лінії
+lecture|grand-mère maternelle ¦ бабушка по матери ¦ бабуся по материнській лінії
+lecture|oncle paternel ¦ дядя по отцу ¦ дядько по батькові
+lecture|oncle maternel ¦ дядя по матери ¦ дядько по матері
+lecture|tante paternelle ¦ тётя по отцу ¦ тітка по батькові
+lecture|tante maternelle ¦ тётя по матери ¦ тітка по матері
+lecture|petit-enfant ¦ внук или внучка ¦ онук
+lecture|beau-père, belle-mère (second mari, seconde femme) ¦ отчим, мачеха (второй муж, вторая жена) ¦ вітчим, мачуха (другий чоловік, друга дружина)
+lecture|beau-fils, belle-fille ¦ пасынок, падчерица ¦ пасинок, падчерка
+lecture|enfant placé ¦ приёмный ребёнок ¦ прийомна дитина
+lecture|patronyme : « fils de », « fille de » (Hans Pedersen = fils de Peder ; Karen Hansdatter = fille de Hans), jusque vers 1850-1900 ¦ отчество и фамилия: «сын …», «дочь …» (Hans Pedersen = сын Peder; Karen Hansdatter = дочь Hans), примерно до 1850–1900 годов ¦ по батькові: «sønn av», «datter av» (Hans Pedersen = син Peder; Karen Hansdatter = дочка Hans) до приблизно 1850–1900 років
+lecture|janvier (ancien nom danois, rare dans les registres) ¦ январь (старое датское название, редко в книгах) ¦ січень (старе данське назва, рідко в книгах)
+lecture|février (ancien nom) ¦ февраль (старое название) ¦ лютий (стара назва)
+lecture|mars (ancien nom) ¦ март (старое название) ¦ березень (стара назва)
+lecture|avril (ancien nom) ¦ апрель (старое название) ¦ квітень (стара назва)
+lecture|juin (ancien nom) ¦ июнь (старое название) ¦ червень (стара назва)
+lecture|juillet (ancien nom) ¦ июль (старое название) ¦ липень (стара назва)
+lecture|août (ancien nom) ¦ август (старое название) ¦ серпень (стара назва)
+lecture|septembre (ancien nom) ¦ сентябрь (старое название) ¦ вересень (стара назва)
+lecture|octobre (ancien nom) ¦ октябрь (старое название) ¦ жовтень (стара назва)
+lecture|novembre (ancien nom) ¦ ноябрь (старое название) ¦ листопад (стара назва)
+lecture|décembre (ancien nom) ¦ декабрь (старое название) ¦ грудень (стара назва)
+lecture|le 3e dimanche après la Trinité (date donnée par les fêtes de l’Église : compte depuis Pâques) ¦ 3-е воскресенье после Троицы (дата по церковным праздникам: счёт от Пасхи) ¦ 3-тя неділя після Трійці (дата за церковними святами: рахується від Великодня)
+lecture|cinquante (deux vingtaines et demie) ¦ пятьдесят (два с половиной двадцатки) ¦ п’ятдесят (дві з половиною двадцятки)
+lecture|soixante (trois vingtaines) ¦ шестьдесят (три двадцатки) ¦ шістдесят (три двадцятки)
+lecture|soixante-dix (trois vingtaines et demie) ¦ семьдесят (три с половиной двадцатки) ¦ сімдесят (три з половиною двадцятки)
+lecture|quatre-vingts (quatre vingtaines) ¦ восемьдесят (четыре двадцатки) ¦ вісімдесят (чотири двадцятки)
+lecture|quatre-vingt-dix (quatre vingtaines et demie) ¦ девяносто (четыре с половиной двадцатки) ¦ дев’яносто (чотири з половиною двадцятки)
+lecture|vingt et un, trente-deux : l’unité vient d’abord (« un et vingt ») ¦ двадцать один, тридцать два: сначала единица («один и двадцать») ¦ двадцять один, тридцять два: одиниця йде першою («один і двадцять»)
+lecture|an, ans ¦ год, годы ¦ рік, роки
+lecture|mois, semaines, jours ¦ месяцы, недели, дни ¦ місяці, тижні, дні
+lecture|fermier d’une ferme (gaard) ¦ фермер хутора (gaard) ¦ орендар господарства (gaard)
+lecture|paysan propriétaire de sa ferme ¦ крестьянин-собственник своего хутора ¦ селянин, власник свого господарства
+lecture|fermier à bail (fæste) sur la terre d’un seigneur ¦ арендатор (fæste) на земле помещика ¦ орендар (fæste) на землі пана
+lecture|petit paysan : une maison avec peu ou pas de terre ¦ мелкий крестьянин: дом с небольшим или без земли ¦ дрібний селянин: будинок з малою землею або без землі
+lecture|logé chez un autre, sans maison à soi ¦ живущий у другого, без собственного дома ¦ квартирант у іншого, без власного житла
+lecture|régisseur d’un domaine ¦ управляющий имением ¦ управитель маєтку
+# Danois : ce que veut dire un mot des vieux actes
+lecture|den : le (devant une date) ; ou død : mort ¦ den: артикль (перед датой); или død: умер ¦ den: артикль (перед датою); або død: смерть
+lecture|født : né ¦ født: рождён ¦ народжений
+lecture|salig : feu, défunt ¦ salig: покойный, блаженной памяти ¦ salig: покійний, небіжчик
+lecture|gammel : âgé de ¦ gammel: в возрасте ¦ віком
+lecture|å (avant 1948 : « Aar » = år, « Gaard » = gård) ¦ å (до 1948: «Aar» = år, «Gaard» = gård) ¦ å (до 1948: «Aar» = år, «Gaard» = gård)
+lecture|baptisé à la maison puis présenté à l’église ¦ крещён дома, затем представлен в церкви ¦ охрещений удома, а потім представлений у церкві
+lecture|le fils du fermier … et de sa femme … ¦ сын фермера … и его жены … ¦ син господаря … та його дружини …
+lecture|l’enfant fut porté par … (la marraine) ¦ ребёнка держала … (крёстная мать) ¦ дитину несла … (хресна мати)
+lecture|témoins garants : … ¦ поручители при обручении: … ¦ поручителі шлюбу: …
+lecture|après les bans publiés en chaire ¦ после оглашения с амвона ¦ після оголошення шлюбних оголошень з амвона
+lecture|mort le …, enterré le … ¦ умер …, похоронен … ¦ помер …, похований …
+lecture|tel dimanche après la Trinité : beaucoup de dates sont données par les dimanches de l’année religieuse ¦ такое-то воскресенье после Троицы: многие даты указаны по воскресеньям церковного года ¦ така-то неділя після Трійці: багато дат подано за неділями церковного року
+# Danois : le nom d’une lettre ancienne
+lecture|e gothique ¦ готическое e ¦ готичне e
+# Danois : l’explication d’une lettre
+lecture|Dans l’écriture gothique des kirkebøger (jusque vers 1875), le e ressemble à un petit n pointu, comme dans la Kurrent allemande. ¦ В готическом почерке kirkebøger (примерно до 1875 года) e похоже на маленькое заострённое n, как в немецком Kurrent. ¦ У готичному письмі kirkebøger (до близько 1875 р.) e виглядає як маленька гостра n, як у німецькому Kurrent.
+# Danois : le nom d’une lettre ancienne
+lecture|aa = å ¦ aa = å ¦ aa = å
+# Danois : l’explication d’une lettre
+lecture|Jusqu’en 1948, å s’écrivait « aa » : « Aar » = år, « Gaard » = gård, « Daab » = dåb. Cherche les deux formes. ¦ До 1948 года å писалось как «aa»: «Aar» = år, «Gaard» = gård, «Daab» = dåb. Ищи обе формы. ¦ До 1948 р. å писалося як «aa»: «Aar» = år, «Gaard» = gård, «Daab» = dåb. Шукай обидві форми.
+# Danois : le nom d’une lettre ancienne
+lecture|ø (o barré) ¦ ø (перечёркнутое o) ¦ ø (перекреслене o)
+# Danois : l’explication d’une lettre
+lecture|Le trait est parfois un petit tréma (ö) ou oublié. La recherche accepte « o » et « oe » : tape « son » ou « soen » pour « Søn ». ¦ Черта иногда бывает маленькой тремой (ö) или пропущена. Поиск принимает «o» и «oe»: введи «son» или «soen» для «Søn». ¦ Риска іноді буває маленькою умлаутною (ö) або пропущена. Пошук приймає «o» і «oe»: введи «son» або «soen» для «Søn».
+# Danois : le titre d’un exercice de lecture
+lecture|Un baptême de 1802 ¦ Крещение 1802 года ¦ Хрещення 1802 року
+# Danois : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). L’enfant, baptisé à la maison, est ensuite présenté à l’église ; « aa » = å. ¦ Образцовый текст, написанный для упражнения (вымышленные люди). Ребёнок, крещённый дома, затем представлен в церкви; «aa» = å. ¦ Зразковий текст, написаний для вправи (вигадані особи). Дитину, охрещену вдома, потім представляють у церкві; «aa» = å.
+# Danois : la note d’un exercice
+lecture|aa = å : Gaardmand = gårdmand, fermier ¦ aa = å: Gaardmand = gårdmand, фермер ¦ aa = å: Gaardmand = gårdmand, фермер
+lecture|Søn = fils ¦ Søn = сын ¦ Søn = син
+lecture|kaldet = appelé (le prénom donné) ¦ kaldet = наречённый (данное имя) ¦ kaldet = названий (дане ім'я)
+# Allemand : présentation
+lecture|Registres d’Allemagne, d’Autriche, de Suisse alémanique, d’Alsace-Moselle (1871-1918) et des colonies allemandes d’Europe de l’Est. Écriture le plus souvent en Kurrent (onglet ✍️ Les lettres). ¦ Метрические книги Германии, Австрии, немецкоязычной Швейцарии, Эльзаса-Лотарингии (1871–1918) и немецких колоний Восточной Европы. Почерк чаще всего Kurrent (вкладка ✍️ Буквы). ¦ Реєстри з Німеччини, Австрії, німецькомовної частини Швейцарії, Альзасу-Лотарингії (1871–1918) та німецьких колоній Східної Європи. Письмо здебільшого Kurrent (вкладка ✍️ Літери).
+# Allemand : ce que veut dire un mot des vieux actes
+lecture|né, née (et aussi « née » devant le nom de jeune fille : « Anna geb. Schmidt ») ¦ урождённый, урождённая (и также «geb.» перед девичьей фамилией: «Anna geb. Schmidt») ¦ народжений, народжена (і «народжена» перед дівочим прізвищем: «Anna geb. Schmidt»)
+lecture|l’enfant baptisé ¦ крещаемый ребёнок ¦ охрещена дитина
+lecture|parrain (ou témoin du baptême) ¦ крёстный отец (или свидетель крещения) ¦ хресний батько (або свідок хрещення)
+lecture|témoins du baptême (les parrains) ¦ свидетели крещения (крёстные) ¦ свідки хрещення (хресні батьки)
+lecture|enfant trouvé ¦ подкидыш ¦ знайдена дитина
+lecture|baptême d’urgence (ondoiement) : l’enfant risquait de mourir ¦ экстренное крещение: ребёнку грозила смерть ¦ екстрене хрещення: дитина була в небезпеці смерті
+lecture|garçon (enfant) ¦ мальчик (ребёнок) ¦ хлопчик (дитина)
+lecture|marié (à l’église) ¦ венчан (в церкви) ¦ повінчаний (у церкві)
+lecture|mariage (l’union) ¦ брак (союз) ¦ шлюб (союз)
+lecture|marié (mot latin des registres) ¦ венчан (латинское слово в книгах) ¦ повінчаний (латинське слово з реєстрів)
+lecture|fiancé, le marié ¦ жених, нареченный ¦ наречений, жених
+lecture|fiancée, la mariée ¦ невеста, нареченная ¦ наречена, наречена
+lecture|les bans (annonces du mariage) ; publié ¦ оглашение (объявление о браке); объявлен ¦ оголошення шлюбу (шлюбні оголошення); оголошено
+lecture|les époux, le couple ¦ супруги, пара ¦ подружжя, пара
+lecture|époux, conjoint ¦ супруг, супруга ¦ чоловік або дружина, подружній партнер
+lecture|témoins du mariage ¦ свидетели брака ¦ свідки шлюбу
+lecture|mourut ¦ умер ¦ помер
+lecture|décédé, défunt ¦ покойный, усопший ¦ покійний, небіжчик
+lecture|enterrement, sépulture ¦ погребение, захоронение ¦ похорон, поховання
+lecture|feu, défunt (« des sel. Johann » = de feu Jean) ¦ покойный («des sel. Johann» = покойного Иоанна) ¦ покійний, небіжчик («des sel. Johann» = покійного Йоганна)
+lecture|feu, défunt (autrefois) ¦ покойный (прежде) ¦ покійний, небіжчик (колись)
+lecture|corps (du défunt) ¦ тело (умершего) ¦ тіло покійного
+lecture|attaque, apoplexie (cause de mort) ¦ удар, апоплексия (причина смерти) ¦ удар, апоплексія (причина смерті)
+lecture|consomption, souvent la tuberculose ¦ чахотка, часто туберкулёз ¦ виснаження, часто туберкульоз
+lecture|vieillesse, faiblesse de l’âge ¦ старческая немощь, слабость от старости ¦ старість, немічність від віку
+lecture|hydropisie (ventre gonflé d’eau) ¦ водянка (живот, полный воды) ¦ водянка (живіт, наповнений водою)
+lecture|laisse (après sa mort : une veuve, des enfants) ¦ оставляет (после смерти: вдову, детей) ¦ залишає (після смерті: вдову, дітей)
+lecture|curé (catholique) ou pasteur (protestant) ¦ католический священник или протестантский пастор ¦ парафіяльний священик (католицький) або пастор (протестантський)
+lecture|luthérien ¦ лютеранский ¦ лютеранський
+lecture|réformé (calviniste) ¦ реформатский (кальвинистский) ¦ реформатський (кальвініст)
+lecture|d’ici, de ce lieu ¦ отсюда, из этого места ¦ звідси, з цього місця
+lecture|d’ici, de cette paroisse ¦ отсюда, из этого прихода ¦ звідси, з цієї парафії
+lecture|demeurant ¦ проживающий ¦ мешкає
+lecture|habitant ¦ житель ¦ мешканець
+lecture|bourgeois (habitant reconnu d’une ville) ¦ горожанин (признанный житель города) ¦ міщанин (визнаний мешканець міста)
+lecture|commune (ou paroisse) ¦ коммуна (или приход) ¦ громада (або парафія)
+lecture|ferme, cour ¦ хутор, двор ¦ хутір, подвір'я
+lecture|maison numéro ¦ дом номер ¦ будинок номер
+lecture|bureau de l’état civil (à partir de 1874-1876) ¦ отдел регистрации актов гражданского состояния (с 1874–1876) ¦ відділ реєстрації актів цивільного стану (з 1874–1876 рр.)
+lecture|officier de l’état civil ¦ регистратор гражданского состояния ¦ посадова особа реєстрації актів цивільного стану
+lecture|le même, la même, de celui-ci ¦ тот же, та же, его ¦ той самий, та сама, цього
+lecture|sans ¦ без ¦ без
+lecture|du, de la (« Sohn des Michael » = fils de Michel) ¦ родительный падеж («Sohn des Michael» = сын Михаэля) ¦ з, від («Sohn des Michael» = син Михайла)
+lecture|parents (le père et la mère) ¦ родители (отец и мать) ¦ батьки (батько і мати)
+lecture|janvier (Jänner : Autriche, Bavière) ¦ январь (Jänner: Австрия, Бавария) ¦ січень (Jänner: Австрія, Баварія)
+lecture|juin (Brachmonat : ancien nom) ¦ июнь (Brachmonat: старое название) ¦ червень (Brachmonat: давня назва)
+lecture|juillet (Heumonat : ancien nom) ¦ июль (Heumonat: старое название) ¦ липень (Heumonat: давня назва)
+lecture|septembre (Herbstmonat : ancien nom) ¦ сентябрь (Herbstmonat: старое название) ¦ вересень (Herbstmonat: давня назва)
+lecture|octobre (Weinmonat : ancien nom) ¦ октябрь (Weinmonat: старое название) ¦ жовтень (Weinmonat: давня назва)
+lecture|novembre (Wintermonat : ancien nom) ¦ ноябрь (Wintermonat: старое название) ¦ листопад (Wintermonat: давня назва)
+lecture|décembre (Christmonat : ancien nom) ¦ декабрь (Christmonat: старое название) ¦ грудень (Christmonat: давня назва)
+lecture|septembre, octobre, novembre, décembre (7e, 8e, 9e, 10e mois du calendrier romain) ¦ сентябрь, октябрь, ноябрь, декабрь (7-й, 8-й, 9-й, 10-й месяцы римского календаря) ¦ вересень, жовтень, листопад, грудень (7-й, 8-й, 9-й, 10-й місяці римського календаря)
+lecture|mil huit cent (1800) ¦ тысяча восемьсот (1800) ¦ тисяча вісімсот (1800)
+lecture|mil sept cent (1700) ¦ тысяча семьсот (1700) ¦ тисяча сімсот (1700)
+lecture|le premier, le deuxième, le troisième (jour) ¦ первый, второй, третий (день) ¦ перший, другий, третій (день)
+lecture|vingt et un (on dit « un et vingt ») ¦ двадцать один (говорят «один и двадцать») ¦ двадцять один (кажуть «один і двадцять»)
+lecture|heure ¦ час ¦ година
+lecture|paysan, cultivateur ¦ крестьянин, земледелец ¦ селянин, хлібороб
+lecture|laboureur ¦ пахарь ¦ орач
+lecture|petit paysan qui a une maison mais presque pas de terre ¦ бобыль (мелкий крестьянин с домом, но почти без земли) ¦ дрібний селянин, що має хату, але майже без землі
+lecture|pâtre, gardien de troupeau ¦ пастух, пастырь стада ¦ пастух, вартовий стада
+lecture|marchand, négociant ¦ торговец, купец ¦ купець, торговець
+lecture|petit commerçant, épicier ¦ мелкий торговец, бакалейщик ¦ дрібний торговець, бакалійник
+lecture|voiturier, charretier ¦ извозчик, возчик ¦ візник, возний
+lecture|garde forestier ¦ лесничий ¦ лісничий
+lecture|geboren, geborene : né, née (nom de jeune fille) ¦ geb.: geboren, geborene: урождённый, урождённая (девичья фамилия) ¦ geboren, geborene: народжений, народжена (дівоче прізвище)
+lecture|getauft : baptisé ¦ get.: getauft: крещён ¦ getauft: охрещений
+lecture|gestorben : mort ¦ gest.: gestorben: умер ¦ gestorben: помер
+lecture|begraben : enterré ¦ begr.: begraben: похоронен ¦ begraben: похований
+lecture|copuliert : marié ¦ cop.: copuliert: венчан ¦ copuliert: повінчаний
+lecture|selig : feu, défunt ¦ sel.: selig: покойный ¦ selig: покійний, небіжчик
+lecture|Witwe, Witwer : veuve, veuf ¦ Wwe., Wwr.: Witwe, Witwer: вдова, вдовец ¦ Witwe, Witwer: вдова, вдівець
+lecture|evangelisch, katholisch : protestant, catholique ¦ ev., kath.: evangelisch, katholisch: протестант, католик ¦ evangelisch, katholisch: протестант, католик
+lecture|mm, nn : la lettre est doublée (« kom̄en » = kommen) ¦ mm, nn: буква удвоена («kom̄en» = kommen) ¦ mm, nn: літера подвоюється («kom̄en» = kommen)
+lecture|En l’an du Christ …, le … ¦ В год Христов …, … числа … ¦ У році Христовому …, дня …
+lecture|est né et a été baptisé le … ¦ родился и был крещён … ¦ народжений і охрещений … дня …
+lecture|fils légitime de … et de … (« der » : la mère, souvent suivie de « geb. » et son nom de jeune fille) ¦ законный сын … и … (der: мать, часто с «geb.» и её девичьей фамилией) ¦ законний син … та … («der»: мати, часто з «geb.» і її дівочим прізвищем)
+lecture|furent unis par le mariage ¦ были обвенчаны ¦ вінчані шлюбом
+lecture|mourut … et fut enterré le … ¦ умер … и был похоронен … ¦ смерть …; поховання … дня …
+lecture|âgé de … ans … mois … jours ¦ в возрасте … лет … месяцев … дней ¦ віком … років … місяців … днів
+lecture|Devant l’officier de l’état civil soussigné a comparu aujourd’hui (état civil après 1874-1876) ¦ Перед нижеподписавшимся регистратором сегодня явился (книги гражданского состояния после 1874–1876) ¦ Перед нижчепідписаним посадовцем реєстрації актів цивільного стану сьогодні з'явилася особа (після 1874–1876 рр.)
+lecture|connu personnellement (de l’officier) ¦ лично известный (чиновнику) ¦ відома особисто (посадовцю)
+lecture|et a déclaré que … ¦ и заявил, что … ¦ і заявлено, що …
+lecture|lu, approuvé et signé (fin d’un acte d’état civil) ¦ прочитано, одобрено и подписано (конец записи гражданского состояния) ¦ Прочитано, схвалено та підписано (кінець запису цивільного стану)
+# Allemand : le nom d’une lettre ancienne
+lecture|e de la Kurrent ¦ e в Kurrent ¦ e з Kurrent
+# Allemand : l’explication d’une lettre
+lecture|En Kurrent (écriture allemande ancienne), le e ressemble à un petit n étroit : deux petits traits pointus. C’est le piège le plus courant. ¦ В Kurrent (старинный немецкий почерк) e похоже на узкое маленькое n: два маленьких заострённых штриха. Это самая частая ловушка. ¦ У Kurrent (давньонімецькому письмі) e схожа на вузьку маленьку n: дві маленькі гострі рисочки. Це найпоширеніша пастка.
+# Allemand : le nom d’une lettre ancienne
+lecture|u avec son petit arc ¦ u с его маленькой дугой ¦ u з малою дужкою
+# Allemand : l’explication d’une lettre
+lecture|Le u et le n se ressemblent (des petits traits) : le u porte un petit arc au-dessus (« u-Bogen ») pour le reconnaître. ¦ u и n похожи (короткие штрихи): у u над буквой есть маленькая дуга («u-Bogen»), по ней его и узнают. ¦ u і n схожі (короткі риски): у u над ним є маленька дуга («u-Bogen»), щоб його впізнати.
+# Allemand : le nom d’une lettre ancienne
+lecture|h bouclé sous la ligne ¦ h с петлёй под строкой ¦ h з петлею під рядком
+# Allemand : l’explication d’une lettre
+lecture|Le h de la Kurrent descend sous la ligne en faisant une boucle. ¦ h в Kurrent уходит под строку петлёй. ¦ h в Kurrent опускається під рядок петлею.
+# Allemand : le nom d’une lettre ancienne
+lecture|s de fin de mot ¦ s в конце слова ¦ s наприкінці слова
+# Allemand : l’explication d’une lettre
+lecture|Au début et au milieu du mot : le s long (ſ). À la fin du mot : un petit s rond, fermé comme un 6 couché. ¦ В начале и середине слова: длинное s (ſ). В конце слова: маленькое круглое s, закрытое, как лежащая шестёрка. ¦ На початку і в середині слова: довге s (ſ). Наприкінці слова: маленька кругла s, закрита, як лежача 6.
+# Allemand : le nom d’une lettre ancienne
+lecture|ß (eszett) ¦ ß (эсцет) ¦ ß (eszett)
+# Allemand : comment se lit une lettre
+lecture|ss ¦ ss ¦ ss
+# Allemand : l’explication d’une lettre
+lecture|Le ß vient d’un s long suivi d’un z : « Fuß » = Fuss. Dans la recherche, ß et ss sont pareils. ¦ ß происходит от длинного s с последующим z: «Fuß» = Fuss. В поиске ß и ss одинаковы. ¦ ß походить від довгого s і z: «Fuß» = Fuss. У пошуку ß і ss однакові.
+# Allemand : le nom d’une lettre ancienne
+lecture|trait sur m ou n ¦ черта над m или n ¦ риска над m або n
+# Allemand : comment se lit une lettre
+lecture|mm, nn ¦ mm, nn ¦ mm, nn
+# Allemand : l’explication d’une lettre
+lecture|Un trait au-dessus du m ou du n veut dire qu’il est doublé : « kom̄en » = kommen. ¦ Черта над m или n означает, что буква удвоена: «kom̄en» = kommen. ¦ Риска над m або n означає, що літера подвоєна: «kom̄en» = kommen.
+# Allemand : le nom d’une lettre ancienne
+lecture|trémas ä, ö, ü ¦ умлауты ä, ö, ü ¦ умлаути ä, ö, ü
+# Allemand : l’explication d’une lettre
+lecture|Les trémas s’écrivent souvent comme deux petits traits, ou un petit e au-dessus ; on trouve aussi « ae, oe, ue » (Mueller = Müller). La recherche ne tient pas compte des trémas. ¦ Умлауты часто пишутся двумя короткими штрихами или маленькой e над буквой; встречаются также «ae, oe, ue» (Mueller = Müller). Поиск не учитывает умлауты. ¦ Умлаути часто пишуть як дві коротких рисочки або як маленьке e над літерою; трапляються й «ae, oe, ue» (Mueller = Müller). Пошук не враховує умлаути.
+# Allemand : le nom d’une lettre ancienne
+lecture|Kurrent et Sütterlin ¦ Kurrent и Sütterlin ¦ Kurrent і Sütterlin
+# Allemand : l’explication d’une lettre
+lecture|La Kurrent est penchée et pointue (jusqu’au début du XXe siècle). La Sütterlin, plus droite et arrondie, a été enseignée en Allemagne à partir de 1915 et abandonnée en 1941. Les mêmes pièges (e / n, u / n) valent pour les deux. ¦ Kurrent наклонный и заострённый (до начала XX века). Sütterlin, более прямой и округлый, преподавали в Германии с 1915 года, отказались от него в 1941 году. Одни и те же ловушки (e / n, u / n) действуют для обоих. ¦ Kurrent нахилений і гострий (до початку XX ст.). Sütterlin, пряміший і округліший, викладався в Німеччині з 1915 р. і був скасований у 1941 р. Ті самі пастки (e / n, u / n) стосуються обох.
+# Allemand : le titre d’un exercice de lecture
+lecture|Une Taufe (baptême) de 1823 ¦ Taufe (крещение) 1823 года ¦ Taufe (хрещення) 1823 року
+# Allemand : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « Hornung » est l’ancien nom de février ; « geb. » = née. ¦ Образцовый текст, написанный для упражнения (вымышленные люди). «Hornung» — старое название февраля; «geb.» = урождённая. ¦ Зразковий текст, написаний для вправи (вигадані особи). «Hornung» — давня назва лютого; «geb.» = народжена.
+# Allemand : la note d’un exercice
+lecture|Hornung = février (ancien nom allemand) ¦ Hornung = февраль (старое немецкое название) ¦ Hornung = лютий (давня німецька назва)
+lecture|geb. = geborene : née (son nom de jeune fille suit) ¦ geb. = geborene: урождённая (далее девичья фамилия) ¦ geb. = geborene: народжена (далі йде дівоче прізвище)
+lecture|ſ (s long) = s ¦ ſ (длинное s) = s ¦ ſ (довге s) = s
+lecture|Pathe, Pathen : parrain(s), ancienne orthographe de Pate ¦ Pathe, Pathen: крёстный(ые), старое написание Pate ¦ Pathe, Pathen: хресний батько, хресні (давнє написання Pate)
+# Allemand : le titre d’un exercice de lecture
+lecture|Un décès de 1867 ¦ Смерть 1867 года ¦ Смерть 1867 року
+# Allemand : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « Wittwe » = veuve, « alt » = âgée de. ¦ Образцовый текст, написанный для упражнения (вымышленные люди). «Wittwe» = вдова, «alt» = в возрасте. ¦ Зразковий текст, написаний для вправи (вигадані особи). «Wittwe» = вдова, «alt» = віком
+# Allemand : la note d’un exercice
+lecture|Jänner = janvier (Autriche, Bavière) ¦ Jänner = январь (Австрия, Бавария) ¦ Jänner = січень (Австрія, Баварія)
+lecture|Wittwe = Witwe : veuve ¦ Wittwe = Witwe: вдова ¦ Wittwe = Witwe: вдова
+# Anglais : présentation
+lecture|Registres paroissiaux anglais (« parish registers », Church of England), état civil britannique et irlandais, recensements (Royaume-Uni dès 1841, États-Unis dès 1790, Canada), listes de passagers d’Ellis Island (1892-1924). Les registres catholiques d’Irlande sont souvent en latin (choisis la langue « Latin »). ¦ Английские приходские книги («parish registers», Церковь Англии), британская и ирландская регистрация актов гражданского состояния, переписи (Великобритания с 1841, США с 1790, Канада), списки пассажиров Ellis Island (1892–1924). Католические книги в Ирландии часто ведутся на латыни (выбери язык «Латынь»). ¦ Англійські парафіяльні книги («parish registers», Church of England), британська та ірландська цивільна реєстрація, перепис населення (Велика Британія з 1841, США з 1790, Канада), списки пасажирів Ellis Island (1892–1924). Католицькі книги в Ірландії часто ведуться латиною (обери мову «Латина»).
+# Anglais : ce que veut dire un mot des vieux actes
+lecture|baptisé (« christened » : a reçu le baptême et son prénom) ¦ крещён («christened»: получил крещение и имя) ¦ хрещений («christened»: отримав хрещення та ім’я)
+lecture|naissance ¦ рождение ¦ народження
+lecture|fils de ¦ сын такого-то ¦ син ...
+lecture|fille de ¦ дочь такого-то ¦ дочка ...
+lecture|né hors mariage ¦ рождён вне брака ¦ народжений поза шлюбом
+lecture|enfant naturel (né hors mariage) ¦ внебрачный ребёнок (рождённый вне брака) ¦ позашлюбна дитина (народжена поза шлюбом)
+lecture|père présumé (d’un enfant né hors mariage) ¦ предполагаемый отец (внебрачного ребёнка) ¦ імовірний батько (дитини, народженої поза шлюбом)
+lecture|illégitime (mot ancien) ¦ незаконнорождённый (устаревшее слово) ¦ незаконнонароджений (старе слово)
+lecture|parrain, marraine ¦ крёстный, крёстная ¦ хресний батько, хресна мати
+lecture|ondoyé à la maison (baptême d’urgence), parfois « received into the church » plus tard ¦ крещён дома (экстренное крещение), иногда позже «received into the church» ¦ хрещений удома (невідкладне хрещення), іноді згодом «received into the church»
+lecture|baptême terminé à l’église après un ondoiement ¦ крещение, завершённое в церкви после экстренного крещения ¦ хрещення завершене в церкві після невідкладного хрещення
+lecture|marié(e) ¦ женат / замужем ¦ одружений, одружена
+lecture|après publication des bans ¦ после оглашения банов ¦ після оголошення оглашень
+lecture|avec une licence (dispense des bans, souvent payée) ¦ по лицензии (освобождение от оглашения, часто платное) ¦ за ліцензією (звільнення від оглашень, часто платне)
+lecture|célibataire (homme jamais marié) ¦ холост (мужчина, никогда не состоявший в браке) ¦ холостяк (чоловік, який ніколи не був одружений)
+lecture|célibataire (femme jamais mariée) — pas une fileuse ! ¦ незамужняя (женщина, никогда не состоявшая в браке) — не прядильщица! ¦ незаміжня (жінка, яка ніколи не була заміжня) — не прядуха!
+lecture|veuve (« relict of John » = veuve de John) ¦ вдова («relict of John» = вдова Джона) ¦ вдова («relict of John» = вдова Джона)
+lecture|majeur (21 ans ou plus) ¦ совершеннолетний (21 год и старше) ¦ повнолітній (21 рік і більше)
+lecture|mineur (moins de 21 ans) ¦ несовершеннолетний (младше 21 года) ¦ неповнолітній (молодший за 21 рік)
+lecture|la mariée, le marié ¦ невеста, жених ¦ наречена, наречений
+lecture|en présence de ¦ в присутствии ¦ у присутності
+lecture|condition ou métier (colonne de l’acte) ¦ сословие или профессия (графа в акте) ¦ стан або професія (графа в акті)
+lecture|sa marque : la personne ne savait pas signer ¦ крестик: человек не умел расписаться ¦ його знак: особа не вміла підписати
+lecture|feu (« son of the late John » = fils de feu John) ¦ покойный («son of the late John» = сын покойного Джона) ¦ покійний («son of the late John» = син покійного Джона)
+lecture|domicile (colonne de l’acte de sépulture) ¦ место жительства (графа в акте о погребении) ¦ місце проживання (графа в акті про поховання)
+lecture|petit enfant ¦ маленький ребёнок ¦ немовля
+lecture|indigent (enterré aux frais de la paroisse) ¦ бедняк (похоронен за счёт прихода) ¦ бідняк (похований за рахунок парафії)
+lecture|hospice des pauvres (maison de travail) ¦ богадельня (работный дом) ¦ притулок для бідних (робітний дім)
+lecture|cause du décès ¦ причина смерти ¦ причина смерті
+lecture|déclarant (qui est venu déclarer le décès) ¦ заявитель (явился для регистрации смерти) ¦ заявник (особа, що прийшла заявити про смерть)
+lecture|cimetière autour de l’église ¦ погост вокруг церкви ¦ цвинтар навколо церкви
+lecture|dépérissement (souvent la tuberculose) ¦ истощение (часто туберкулёз) ¦ виснаження (часто туберкульоз)
+lecture|prêtre de la paroisse (titres anglicans) ¦ приходской священник (англиканские титулы) ¦ парафіяльний священик (англіканські титули)
+lecture|officier de l’état civil (Angleterre dès 1837, Irlande dès 1864) ¦ регистратор актов гражданского состояния (Англия с 1837, Ирландия с 1864) ¦ реєстратор цивільного стану (в Англії з 1837, в Ірландії з 1864)
+lecture|commune, canton (Nord de l’Angleterre, États-Unis, Canada) ¦ община, округ (Северная Англия, США, Канада) ¦ громада, округ (Північна Англія, США, Канада)
+lecture|comté ¦ графство ¦ графство
+lecture|le même, la même chose ¦ то же самое, та же вещь ¦ те саме, та сама річ
+lecture|paysan propriétaire de sa terre ¦ крестьянин-собственник своей земли ¦ селянин-власник своєї землі
+lecture|écuyer (homme de rang) ¦ эсквайр (мужчина благородного звания) ¦ есквайр (людина високого стану)
+lecture|gentilhomme, homme de bonne condition ¦ джентльмен, человек высокого положения ¦ джентльмен, людина доброго стану
+lecture|ancien style : calendrier julien (Angleterre jusqu’en 1752) ¦ старый стиль: юлианский календарь (Англия до 1752) ¦ старий стиль: юліанський календар (в Англії до 1752)
+lecture|nouveau style : calendrier grégorien ¦ новый стиль: григорианский календарь ¦ новий стиль: григоріанський календар
+lecture|avant 1752, l’année commençait le 25 mars en Angleterre : janvier à mars 1723/4 = 1724 pour nous ¦ до 1752 года в Англии год начинался 25 марта: январь–март 1723/4 = 1724 по нашему счёту ¦ до 1752 року в Англії рік починався 25 березня: січень–березень 1723/4 = 1724 для нас
+lecture|père, mère ¦ отец, мать ¦ батько, мати
+lecture|petit-fils, petite-fille, petit-enfant ¦ внук, внучка, внук или внучка ¦ онук, онука, внук
+lecture|cousin, cousine (autrefois aussi neveu ou nièce) ¦ двоюродный брат, двоюродная сестра (раньше также племянник или племянница) ¦ двоюрідний брат, двоюрідна сестра (раніше також племінник або племінниця)
+lecture|mari, épouse ¦ муж, жена ¦ чоловік, дружина
+lecture|beau-père, belle-mère (autrefois aussi pour le second conjoint d’un parent) ¦ тесть, свекровь (раньше также отчим, мачеха) ¦ свекор, свекруха (раніше також вітчим чи мачуха)
+lecture|gendre, belle-fille (autrefois aussi beau-fils : l’enfant du conjoint) ¦ зять, невестка (раньше также пасынок: ребёнок супруга) ¦ зять, невістка (раніше також пасинок: дитина подружжя)
+lecture|chef de famille (recensement) ¦ глава семьи (перепись) ¦ глава родини (перепис)
+lecture|instant : de ce mois-ci (« the 5th inst. ») ¦ instant: текущего месяца («the 5th inst.») ¦ поточного місяця («the 5th inst.» = 5-го поточного місяця)
+lecture|ultimo : du mois dernier ¦ ultimo: прошлого месяца ¦ минулого місяця (ultimo)
+lecture|un, deux, trois ¦ один, два, три ¦ один, два, три
+lecture|quatre, cinq, six ¦ четыре, пять, шесть ¦ чотири, п’ять, шість
+lecture|sept, huit, neuf, dix ¦ семь, восемь, девять, десять ¦ сім, вісім, дев’ять, десять
+lecture|onze, douze ¦ одиннадцать, двенадцать ¦ одинадцять, дванадцять
+lecture|vingt, trente, quarante ¦ двадцать, тридцать, сорок ¦ двадцять, тридцять, сорок
+lecture|cinquante à quatre-vingt-dix ¦ пятьдесят — девяносто ¦ від п’ятдесяти до дев’яноста
+lecture|cent, mille ¦ сто, тысяча ¦ сто, тисяча
+lecture|vingt (« three score and ten » = 70) ¦ двадцать («three score and ten» = 70) ¦ двадцять («three score and ten» = 70)
+lecture|le 4 (du mois) ¦ 4-е (числа месяца) ¦ 4-го (числа місяця)
+lecture|la …e année du règne de (date par le règne du roi ou de la reine) ¦ …-й год правления (датировка по правлению короля или королевы) ¦ …-й рік правління (датування за правлінням короля чи королеви)
+lecture|ouvrier agricole ¦ сельскохозяйственный рабочий ¦ сільськогосподарський робітник
+lecture|petit cultivateur ¦ мелкий земледелец ¦ дрібний землероб
+lecture|fermier, cultivateur ¦ арендатор, земледелец ¦ фермер, землероб
+lecture|cordonnier (qui fait des chaussures neuves) ¦ сапожник (шьющий новую обувь) ¦ чоботар (той, хто шиє нове взуття)
+lecture|mineur de charbon ¦ шахтёр-угольщик ¦ вугільний шахтар
+lecture|cabaretier, aubergiste ¦ трактирщик, хозяин гостиницы ¦ корчмар, трактирник
+lecture|couturière ¦ портниха ¦ швачка
+lecture|blanchisseuse ¦ прачка ¦ прачка
+lecture|charretier ¦ извозчик ¦ візник
+lecture|employé de bureau ; aussi clerc d’église ¦ конторский служащий; также церковный писарь ¦ конторський службовець; також церковний писар
+lecture|chef du ménage (recensement) ¦ глава домохозяйства (перепись) ¦ глава господарства (перепис)
+lecture|épouse, fils, fille (lien avec le chef) ¦ жена, сын, дочь (родство с главой) ¦ дружина, син, дочка (стосунок до глави)
+lecture|domestique ; female servant, male servant (1841) ¦ слуга; female servant, male servant (1841) ¦ слуга; служниця, слуга (1841)
+lecture|locataire d’une chambre, pensionnaire, en visite ¦ квартирант, пансионер, гость ¦ квартирант, пансіонер, гість
+lecture|independent : vit de ses rentes (1841) ¦ independent: живёт на доход с капитала (1841) ¦ Ind.: незалежний, живе з ренти (1841)
+lecture|apprenti ¦ ученик ¦ учень
+lecture|écolier, écolière (enfant qui va à l’école) ¦ школьник, школьница (ребёнок, посещающий школу) ¦ школяр, школярка (дитина, що ходить до школи)
+lecture|compagnon (ouvrier qualifié) ¦ подмастерье (квалифицированный рабочий) ¦ підмайстер (кваліфікований робітник)
+lecture|not known : inconnu ¦ not known: неизвестно ¦ N.K.: невідомо
+lecture|unmarried : célibataire ¦ unmarried: не состоит в браке ¦ Unm., U.: неодружений, незаміжня
+lecture|married : marié(e) ¦ married: женат/замужем ¦ Mar., M.: одружений, одружена
+lecture|widow(er) : veuf, veuve ¦ widow(er): вдовец, вдова ¦ Wid., W.: вдівець, вдова
+lecture|né dans ce comté : yes / no (recensement de 1841) ¦ родился в этом графстве: yes / no (перепись 1841) ¦ Y, N (1841): народжений у цьому графстві: так / ні
+lecture|né en Écosse, en Irlande, à l’étranger (« Foreign parts ») ¦ родился в Шотландии, Ирландии, за границей («Foreign parts») ¦ S, I, F (1841): народжений у Шотландії, Ірландії, за кордоном («Foreign parts»)
+lecture|en 1841, les âges des plus de 15 ans sont arrondis aux 5 ans en dessous : « 40 » = de 40 à 44 ans ¦ в 1841 году возраст старше 15 лет округлялся вниз до 5 лет: «40» = от 40 до 44 лет ¦ у 1841 році вік понад 15 років округлювався вниз до 5 років: «40» = від 40 до 44 років
+lecture|naturalisé, étranger (alien), premiers papiers déposés (recensements 1900-1930) ¦ натурализован, иностранец (alien), поданы первые документы (переписи 1900–1930) ¦ Na, Al, Pa (США): натуралізований, іноземець (alien), подано перші документи (перепис 1900–1930)
+lecture|lien avec le chef de famille (colonne du recensement) ¦ родство с главой семьи (графа переписи) ¦ відношення до глави родини (графа перепису)
+lecture|année d’arrivée aux États-Unis ¦ год прибытия в США ¦ рік прибуття до Сполучених Штатів
+lecture|liste des passagers étrangers (Ellis Island) ¦ список иностранных пассажиров (Ellis Island) ¦ список або маніфест іноземних пасажирів (Ellis Island)
+lecture|dernière résidence (avant le départ) ¦ последнее место жительства (до отъезда) ¦ останнє місце проживання (перед від’їздом)
+lecture|destination finale ¦ конечный пункт назначения ¦ кінцевий пункт призначення
+lecture|nationalité ; peuple (« Hebrew », « Polish »… colonne d’Ellis Island) ¦ национальность; народ («Hebrew», «Polish»… графа Ellis Island) ¦ громадянство; народ («Hebrew», «Polish»… графа на Ellis Island)
+lecture|métier ¦ профессия ¦ професія
+lecture|sait lire, écrire ¦ умеет читать, писать ¦ вміє читати та писати
+lecture|qui a payé le voyage ¦ кто оплатил проезд ¦ хто оплатив подорож
+lecture|va-t-il rejoindre un parent ou un ami (nom et adresse suivent) ¦ едет ли к родственнику или другу (далее имя и адрес) ¦ чи їде до родича або друга (далі ім’я та адреса)
+lecture|le parent le plus proche resté au pays (souvent le père, la mère ou l’épouse) ¦ ближайший родственник, оставшийся на родине (часто отец, мать или супруг/супруга) ¦ найближчий родич або друг, що залишився в країні походження (часто батько, мати або дружина чи чоловік)
+lecture|retenu pour une audience (« enquête spéciale ») à Ellis Island ¦ задержан для слушания («special inquiry») на Ellis Island ¦ затриманий для слухання («special inquiry») на Ellis Island
+lecture|likely to become a public charge : risque de tomber à la charge du public (motif de refus) ¦ риск стать обузой для общества (основание для отказа) ¦ L.P.C.: імовірно стане тягарем для суспільства (причина відмови)
+lecture|retenu à Ellis Island ¦ задержан на Ellis Island ¦ затриманий на Ellis Island
+lecture|renvoyé dans son pays ¦ депортирован в свою страну ¦ депортований (відправлений до своєї країни)
+lecture|a été baptisé … fils de … et de … sa femme ¦ крещён … сын … и … его жена ¦ був хрещений … син … та … його дружина
+lecture|se sont mariés dans cette église après les bans ¦ обвенчались в этой церкви после оглашения банов ¦ обвінчалися в цій церкві після оглашень
+lecture|tous deux de cette paroisse ¦ оба из этого прихода ¦ обоє з цієї парафії
+lecture|mariés en présence de ¦ обвенчаны в присутствии ¦ одружені в присутності
+lecture|a été enterré(e) ¦ похоронен(а) ¦ був похований
+lecture|est mort le … de … (cause) ¦ умер(ла) … от … (причина) ¦ помер … від … (причина)
+lecture|la marque de … (ne savait pas signer) ¦ крестик … (не умел(а) расписаться) ¦ знак … X (не вмів підписати)
+lecture|signature, qualité et domicile du déclarant (état civil anglais) ¦ подпись, статус и место жительства заявителя (английская регистрация актов) ¦ підпис, посада та місце проживання заявника (англійська цивільна реєстрація)
+# Anglais : l’explication d’une lettre
+lecture|Comme en français, « ff » au début d’un mot vaut un F majuscule : « ffrancis » = Francis. ¦ Как и во французском: «ff» в начале слова означает заглавную F: «ffrancis» = Francis. ¦ як і у французькій мові, «ff» на початку слова означає велику F: «ffrancis» = Francis
+# Anglais : le nom d’une lettre ancienne
+lecture|ye pour « the » ¦ ye вместо «the» ¦ ye замість «the»
+# Anglais : comment se lit une lettre
+lecture|the ¦ the ¦ the
+# Anglais : l’explication d’une lettre
+lecture|Le y avec un petit e au-dessus (yᵉ) est l’ancienne lettre thorn (þ) : il se lit « the » ; « yᵗ » = that. ¦ Y с маленькой e над ним (yᵉ) — старая буква thorn (þ): читается «the»; «yᵗ» = that. ¦ літера y з маленькою e над нею (yᵉ) — це стара літера thorn (þ): читається «the»; «yᵗ» = that.
+# Anglais : le nom d’une lettre ancienne
+lecture|d bouclé de la secrétaire ¦ петлистое d «secretary hand» ¦ закручене d секретарського письма
+# Anglais : l’explication d’une lettre
+lecture|Dans l’écriture « secretary hand » (XVIe-XVIIe siècle), la hampe du d se recourbe en arrière en grande boucle. ¦ В почерке «secretary hand» (XVI–XVII вв.) штрих d загибается назад в большую петлю. ¦ У письмі «secretary hand» (XVI–XVII ст.) висхідна лінія d загинається назад великою петлею.
+# Anglais : le nom d’une lettre ancienne
+lecture|s long ¦ длинное s ¦ довге s
+# Anglais : l’explication d’une lettre
+lecture|Le s long (ſ) est employé en anglais jusque vers 1800 : « Elizabeth Muſgrave » = Musgrave ; « ſs » = ss. ¦ Длинное s (ſ) употреблялось в английском примерно до 1800: «Elizabeth Muſgrave» = Musgrave; «ſs» = ss. ¦ Довге s (ſ) використовувалося в англійській мові приблизно до 1800 року: «Elizabeth Muſgrave» = Musgrave; «ſs» = ss.
+# Anglais : le titre d’un exercice de lecture
+lecture|A baptism (baptême) of 1795 ¦ A baptism (крещение) 1795 года ¦ Хрещення 1795 року
+# Anglais : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Repère le s long (ſ), « Feby » = février et « dau. » = daughter. ¦ Образец текста, написанный для упражнения (вымышленные люди). Найди длинное s (ſ), «Feby» = февраль и «dau.» = daughter. ¦ Зразковий текст, написаний для вправи (вигадані особи). Знайди довге s (ſ), «Feby» = лютий і «dau.» = daughter.
+# Anglais : la note d’un exercice
+lecture|Feby = February : février ¦ Feby = February: февраль ¦ «Feby» = February: лютий
+lecture|dau. = daughter : fille ¦ dau. = daughter: дочь ¦ «dau.» = daughter: дочка
+# Anglais : le titre d’un exercice de lecture
+lecture|A census page (recensement) of 1851 ¦ A census page (перепись) 1851 года ¦ Сторінка перепису 1851 року
+# Anglais : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Développe les abréviations du recensement : Mar., Unm., Ag. Lab., Dau., Do. ¦ Образец текста, написанный для упражнения (вымышленные люди). Раскрой сокращения переписи: Mar., Unm., Ag. Lab., Dau., Do. ¦ Зразковий текст, написаний для вправи (вигадані особи). Розшифруй скорочення перепису: Mar., Unm., Ag. Lab., Dau., Do.
+# Anglais : la note d’un exercice
+lecture|Mar. = married : marié(e) ¦ Mar. = married: женат/замужем ¦ «Mar.» = married: одружений, одружена
+lecture|Unm. = unmarried : célibataire ¦ Unm. = unmarried: не состоит в браке ¦ «Unm.» = unmarried: неодружений, незаміжня
+lecture|Ag. Lab. = agricultural labourer : ouvrier agricole ¦ Ag. Lab. = agricultural labourer: сельскохозяйственный рабочий ¦ «Ag. Lab.» = agricultural labourer: сільськогосподарський робітник
+lecture|Do. = ditto : comme au-dessus ¦ Do. = ditto: то же, что выше ¦ «Do.» = ditto: так само, як вище
+# Espagnol : présentation
+lecture|Registres d’Espagne, d’Amérique latine, des Philippines et d’Algérie (colons espagnols). Les baptêmes espagnols nomment souvent les quatre grands-parents (« abuelos paternos… maternos »). ¦ Метрические книги Испании, Латинской Америки, Филиппин и Алжира (испанские колонисты). Испанские крещения часто называют всех четырёх дедушек и бабушек («abuelos paternos… maternos»). ¦ Метричні книги з Іспанії, Латинської Америки, Філіппін і Алжиру (іспанські поселенці). Іспанські хрещення часто називають усіх чотирьох дідів і бабусь («abuelos paternos… maternos»).
+# Espagnol : ce que veut dire un mot des vieux actes
+lecture|je baptisai (le curé parle) ¦ я крестил (говорит священник) ¦ я охрестив (говорить священик)
+lecture|naquit, né, née ¦ родился, рождённый, рождённая ¦ народився, народжений, народжена
+lecture|enfant naturel : né hors mariage (attention : « natural de » veut dire « né à ») ¦ внебрачный ребёнок: рождённый вне брака («natural de» значит «родился в») ¦ позашлюбна дитина (увага: «natural de» означає «народжений у»)
+lecture|de parents inconnus ¦ неизвестных родителей ¦ від невідомих батьків
+lecture|le lien spirituel entre les parrains et l’enfant, que le curé leur rappelle ¦ духовное родство между крёстными и ребёнком, о котором священник им напоминает ¦ духовний зв’язок між хресними батьками та дитиною, про який священик їм нагадує
+lecture|j’ai mis l’huile et le saint chrême (rites du baptême) ¦ помазал маслом и святым миром (обряды крещения) ¦ я помазав олією та святим миром (обряди хрещення)
+lecture|je lui donnai le nom de ¦ дал имя ¦ я дав йому ім’я
+# Espagnol : ce que veut dire un mot des vieux actes
+lecture|je mariai (le curé parle) ¦ я венчал (говорит священник) ¦ повінчав (говорить священик)
+lecture|mariés ¦ обвенчанные ¦ одружені
+lecture|ils se marièrent ¦ они вступили в брак ¦ вони побралися
+lecture|bénédiction nuptiale (cérémonie des voiles), qui a reçu cette bénédiction ¦ брачное благословение (обряд покрова), кто получил это благословение ¦ весільне благословення (обряд покривала), той, хто отримав це благословення
+lecture|par paroles de présent (échange des consentements) ¦ словами настоящего времени (обмен согласиями) ¦ словами теперішнього часу (обмін згодою)
+lecture|époux, épouse ; les époux ¦ супруг, супруга; супруги ¦ чоловік, дружина; подружжя
+lecture|épouse (« su legítima mujer » = sa femme légitime) ¦ жена («su legítima mujer» = законная жена) ¦ законна дружина («su legítima mujer» = законна дружина)
+lecture|défunt, défunte (« hijo de Juan, difunto » = fils de feu Jean) ¦ покойный, покойная («hijo de Juan, difunto» = сын покойного Хуана) ¦ покійний, покійна («hijo de Juan, difunto» = син покійного Хуана)
+lecture|décéda, décédé ¦ скончался, умер ¦ помер, померла
+lecture|sépulture ; on lui donna la sépulture ¦ погребение; совершено погребение ¦ поховання; поховано
+lecture|enterré, enterrement ¦ погребён, погребение ¦ похований, поховання
+lecture|il reçut les saints sacrements ¦ получил святые таинства ¦ отримав святі таїнства
+lecture|il n’a pas fait de testament ¦ завещания не составил ¦ не склав заповіту
+lecture|il a fait son testament devant (un notaire) ¦ составил завещание перед (нотариусом) ¦ склав заповіт перед (нотаріусом)
+lecture|curé de la paroisse ¦ приходской священник ¦ парафіяльний священик
+lecture|vicaire (aide du curé) ¦ викарий (помощник священника) ¦ вікарій (помічник священика)
+lecture|église paroissiale ¦ приходская церковь ¦ парафіяльна церква
+lecture|paroissien, paroissienne ¦ прихожанин, прихожанка ¦ парафіянин, парафіянка
+lecture|habitant de, domicilié à ¦ житель, проживающий в ¦ мешканець, мешкає в
+lecture|bourg, petite ville ¦ посёлок, небольшой город ¦ містечко, невелике місто
+lecture|diocèse (évêché) ¦ епархия (епископство) ¦ єпархія (єпископство)
+lecture|je certifie ¦ удостоверяю ¦ засвідчую
+lecture|titre de respect (monsieur, madame) ¦ почтительное обращение (господин, госпожа) ¦ титул поваги (пан, пані)
+lecture|état civil (à partir de 1870-1871) ¦ гражданская регистрация (с 1870–1871) ¦ цивільна реєстрація (з 1870–1871)
+lecture|juge municipal (tenait l’état civil) ¦ муниципальный судья (вёл гражданскую регистрацию) ¦ міський суддя (вів книги цивільного стану)
+lecture|dicho, dicha, dichos : ledit, ladite, lesdits ¦ dicho, dicha, dichos: упомянутый, упомянутая, упомянутые ¦ dicho, dicha, dichos: згаданий, згадана, згадані
+lecture|Don ¦ Don ¦ Don
+lecture|Doña ¦ Doña ¦ Doña
+lecture|Cristóbal (Christophe) ¦ Cristóbal (Кристофор) ¦ Cristóbal (Христофор)
+lecture|Francisco, Francisca ¦ Francisco, Francisca ¦ Франсіско, Франсиска
+lecture|María ¦ María ¦ María
+lecture|nuestro, nuestra : notre ¦ nuestro, nuestra: наш, наша ¦ nuestro, nuestra: наш, наша
+lecture|que ¦ que ¦ que
+lecture|enfants ¦ дети ¦ діти
+lecture|janvier (henero : ancienne orthographe) ¦ январь (henero: старое написание) ¦ січень (henero: стара орфографія)
+lecture|jour, jours ¦ день, дни ¦ день, дні
+lecture|seize (on écrivait « dix et six ») ¦ шестнадцать (писали «dix et six») ¦ шістнадцять (писали «десять і шість»)
+lecture|sept cents (« mil setecientos » = 1700) ¦ семьсот («mil setecientos» = 1700) ¦ сімсот («mil setecientos» = 1700)
+lecture|huit cents (« mil ochocientos » = 1800) ¦ восемьсот («mil ochocientos» = 1800) ¦ вісімсот («mil ochocientos» = 1800)
+lecture|ans, années ¦ лет, годы ¦ роки
+lecture|cultivateur, laboureur ¦ земледелец, пахарь ¦ землероб, орач
+lecture|charpentier, menuisier ¦ плотник, столяр ¦ тесляр, столяр
+lecture|muletier (transporte avec des mules) ¦ погонщик мулов (перевозит грузы на мулах) ¦ погонич мулів (перевозить мулами)
+lecture|marchand, commerçant ¦ купец, торговец ¦ торговець, комерсант
+lecture|noble (petite noblesse) ¦ дворянин (мелкопоместный) ¦ шляхтич (дрібне дворянство)
+lecture|notaire, greffier ¦ нотариус, писарь суда ¦ нотаріус, писар суду
+lecture|Dans le bourg de …, le … du mois de …, l’an mil … ¦ В посёлке …, … числа … месяца …, в году тысяча … ¦ У містечку …, … числа … місяця …, року тисяча …
+lecture|moi, le curé …, je baptisai solennellement … ¦ я, священник …, торжественно крестил … ¦ я, священик …, урочисто охрестив …
+lecture|fils légitime de … et de … sa femme légitime ¦ законный сын … и … законной жены ¦ законний син … та … законної дружини
+lecture|ses parrains furent …, à qui j’ai rappelé le lien spirituel (avec l’enfant) ¦ крёстными были …, которым я напомнил о духовном родстве (с ребёнком) ¦ хресними були …, яким я нагадав про духовне споріднення (з дитиною)
+lecture|après les trois bans que demande le saint concile de Trente ¦ после трёх оглашений, требуемых святым Тридентским собором ¦ після трьох оголошень, яких вимагає святий Тридентський собор
+lecture|j’ai donné la sépulture chrétienne au corps de … ¦ я совершил христианское погребение тела … ¦ я дав церковне поховання тілу …
+lecture|en foi de quoi je signe ¦ в удостоверение чего подписываю ¦ на підтвердження чого підписую
+# Espagnol : le titre d’un exercice de lecture
+lecture|Un bautismo (baptême) de 1790 ¦ Крещение (bautismo) 1790 года ¦ Bautismo (хрещення) 1790 року
+# Espagnol : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple, village imaginaire). « dha » = dicha (ladite), « muger » = mujer (épouse). ¦ Образец текста, написанный для упражнения (вымышленные люди, воображаемая деревня). «dha» = dicha (упомянутая), «muger» = mujer (жена). ¦ Зразковий текст, написаний для вправи (вигадані особи, вигадане село). «dha» = dicha (згадана), «muger» = mujer (дружина).
+# Espagnol : la note d’un exercice
+lecture|dha = dicha : ladite ¦ dha = dicha: упомянутая ¦ dha = dicha: згадана
+lecture|muger = mujer : épouse (ancienne orthographe) ¦ muger = mujer: жена (старое написание) ¦ muger = mujer: дружина (стара орфографія)
+# Basque : présentation
+lecture|Les registres du Pays basque sont presque toujours en français, en espagnol ou en latin : le basque y est rare. On le rencontre surtout dans les noms de maisons (la maison donnait son nom à la famille), les lieux-dits, les surnoms, les stèles et inscriptions funéraires, et parfois une note du curé. Écriture ancienne à la française ou à l’espagnole : « Etcheverry » ou « Echeverría » = Etxeberri (maison neuve). ¦ Книги Страны Басков почти всегда на французском, испанском или латыни: баскский язык в них редок. Его встречают главным образом в названиях домов (дом давал имя семье), в топонимах, прозвищах, на надгробных стелах и надписях, а иногда в примечании священника. Старое написание по французским или испанским привычкам: «Etcheverry» или «Echeverría» = Etxeberri (новый дом). ¦ Реєстри Країни Басків майже завжди французькою, іспанською або латиною: баскська мова там рідкість. Її знаходять переважно в назвах будинків (будинок давав назву роду), топонімах, прізвиськах, надгробках і написах, а іноді в примітці священика. Старий правопис слідує французьким або іспанським звичкам: «Etcheverry» або «Echeverría» = Etxeberri (новий дім).
+# Basque : ce que veut dire un mot des vieux actes
+lecture|né ¦ родился ¦ народжений, народжена
+lecture|né (dans les dialectes du nord : « sortua ») ¦ родился (в северных диалектах: «sortua») ¦ народжений (у північних діалектах: «sortua»)
+lecture|mort ¦ умер ¦ мертвий, мертва
+lecture|il est mort, elle est morte ¦ умер ¦ помер, померла
+lecture|pierre tombale, stèle ¦ надгробие, стела ¦ надгробний камінь, стела
+lecture|Qu’il (elle) repose au ciel : l’équivalent de R.I.P. ¦ Да упокоится в небесах: аналог R.I.P. ¦ Нехай спочиває в небесах: еквівалент R.I.P.
+lecture|maison, la maison (la maison donne souvent son nom à la famille) ¦ дом, дом (дом часто даёт имя семье) ¦ дім (дім часто дає назву роду)
+lecture|le maître de maison ¦ хозяин дома ¦ господар дому
+lecture|la maîtresse de maison ¦ хозяйка дома ¦ господиня дому
+lecture|l’héritier de la maison (l’aîné qui la reçoit entière) ¦ наследник дома (старший, который получает его целиком) ¦ спадкоємець дому (старший, який отримує його цілим)
+lecture|le village, le pays ¦ деревня, страна ¦ село, край
+lecture|de (« Etxeberriko » = de la maison Etxeberri) ¦ -ko, -ekoa: из («Etxeberriko» = из дома Etxeberri) ¦ -ko, -ekoa: з («Etxeberriko» = з дому Etxeberri)
+lecture|l’année ; en l’année ¦ год; в году ¦ рік; у році
+lecture|neuf, nouvelle (Etxeberri = maison neuve) ¦ новый, новая (Etxeberri = новый дом) ¦ новий, нова (Etxeberri = новий дім)
+lecture|vieux (Etxezahar = vieille maison) ¦ старый (Etxezahar = старый дом) ¦ старий, стара (Etxezahar = старий дім)
+lecture|du haut ¦ верхний ¦ верхній
+lecture|du bas ¦ нижний ¦ нижній
+lecture|le lieu de, l’endroit où (finales de noms de lieux) ¦ место, где (окончания топонимов) ¦ місце, місце, де (закінчення назв місць)
+lecture|vallée ¦ долина ¦ долина
+lecture|source ¦ источник ¦ джерело
+lecture|large, plateau ¦ широкий, плато ¦ широкий, плато
+lecture|côté, quartier ¦ сторона, квартал ¦ бік, квартал
+lecture|bergerie, grange (maison secondaire) ¦ овчарня, амбар (вторичный дом) ¦ кошара, комора (другий дім)
+lecture|frère (d’un homme) ¦ брат (мужчины) ¦ брат (чоловіка)
+lecture|sœur (d’un homme) ¦ сестра (мужчины) ¦ сестра (чоловіка)
+lecture|frère (d’une femme) ¦ брат (женщины) ¦ брат (жінки)
+lecture|sœur (d’une femme) ¦ сестра (женщины) ¦ сестра (жінки)
+lecture|mars ; de mars (« martxoaren 3an » = le 3 mars) ¦ март; марта («martxoaren 3an» = 3 марта) ¦ березень; березня («martxoaren 3an» = 3 березня)
+lecture|août (agorrila dans le nord) ¦ август (на севере: agorrila) ¦ серпень (agorrila на півночі)
+lecture|trente (vingt et dix) ¦ тридцать (двадцать и десять) ¦ тридцять (двадцять і десять)
+lecture|quarante (deux vingt) ¦ сорок (две двадцатки) ¦ сорок (два двадцятки)
+lecture|soixante (trois vingt) ¦ шестьдесят (три двадцатки) ¦ шістдесят (три двадцятки)
+lecture|quatre-vingts (quatre vingt) ¦ восемьдесят (четыре двадцатки) ¦ вісімдесят (чотири двадцятки)
+lecture|forgeron (arotz : aussi charpentier selon les vallées) ¦ кузнец (arotz: в некоторых долинах также плотник) ¦ коваль (arotz: у деяких долинах також тесляр)
+lecture|tailleur, couturière ¦ портной, портниха ¦ кравець, швачка
+lecture|valet, servante (dans une maison) ¦ работник, служанка (в доме) ¦ слуга, служниця (у домі)
+lecture|instituteur, maître ¦ учитель, наставник ¦ вчитель, майстер
+lecture|… est mort en l’année … ¦ … умер в году … ¦ … помер у році …
+lecture|Qu’il (elle) repose au ciel ¦ Да упокоится в небесах ¦ Нехай спочиває в небесах
+lecture|le maître de la maison … (un homme est souvent désigné par sa maison) ¦ хозяин дома … (мужчину часто называют по его дому) ¦ господар дому … (чоловіка часто називають за домом)
+lecture|le son « tch » : Etxeberri, Etcheverry, Echeverría sont le même nom ¦ звук «tch»: Etxeberri, Etcheverry, Echeverría — одно и то же имя ¦ звук «tch»: Etxeberri, Etcheverry, Echeverría — це одне й те саме прізвище
+lecture|Goian bego : qu’il repose au ciel ¦ Goian bego: да упокоится в небесах ¦ G. B.: Goian bego: нехай спочиває в небесах
+# Basque : le titre d’un exercice de lecture
+lecture|Une stèle de 1850 ¦ Стела 1850 года ¦ Стела 1850 року
+# Basque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personne d’exemple), comme sur une stèle discoïdale. L’homme est désigné par sa maison ; « Goian bego » = qu’il repose au ciel. ¦ Образец текста, написанный для упражнения (вымышленный человек), как на дискоидальной стеле. Мужчину называют по его дому; «Goian bego» = да упокоится в небесах. ¦ Зразковий текст, написаний для вправи (вигадана особа), як на дископодібній стелі. Чоловіка називають за домом; «Goian bego» = нехай спочиває в небесах.
+# Basque : la note d’un exercice
+lecture|-ko : de (la maison) Etxeberri ¦ -ko: из (дома) Etxeberri ¦ -ko: з (дому) Etxeberri
+lecture|martxoa = mars ; « martxoaren 3an » = le 3 mars ¦ martxoa = март; «martxoaren 3an» = 3 марта ¦ martxoa = березень; «martxoaren 3an» = 3 березня
+lecture|« 70 urte zituela » = à 70 ans ¦ «70 urte zituela» = в возрасте 70 лет ¦ «70 urte zituela» = у віці 70 років
+# Grec : présentation
+lecture|Registres des paroisses orthodoxes (Grèce, îles Ioniennes, Asie Mineure, communautés grecques de Marseille, de Corse — Cargèse —, de Trieste…) en grec d’Église ou en katharévousa, très proche du grec ancien ; aussi les inscriptions. Tu peux chercher en lettres grecques, sans accents ni esprits, ou en lettres latines (« huios », « yios »). ¦ Книги православных приходов (Греция, Ионические острова, Малая Азия, греческие общины в Марселе, на Корсике — Каржез —, в Триесте…) на церковногреческом или на катаревусе, очень близком к древнегреческому; также надписи. Искать можно греческими буквами, без ударений и придыханий, или латинскими («huios», «yios»). ¦ Реєстри православних парафій (Греція, Іонічні острови, Мала Азія, грецькі громади в Марселі, на Корсиці — Каржез —, у Трієсті…) церковною грецькою або катаревусою, дуже близькою до давньогрецької; також написи. Можна шукати грецькими літерами, без наголосів і придихів, або латинськими («huios», «yios»).
+# Grec : nombres
+lecture|Nombres grecs ⇄ chiffres ¦ Греческие числа ⇄ цифры ¦ грецькі числа ⇄ цифри
+# Grec : ce que veut dire un mot des vieux actes
+lecture|fut baptisé, a été baptisé ¦ был крещён ¦ був охрещений
+lecture|j’ai baptisé (le prêtre parle) ¦ я крестил (говорит священник) ¦ я охрестив (говорить священик)
+lecture|légitime, légitimes (« νομίμων συζύγων » = époux légitimes) ¦ законный, законные («νομίμων συζύγων» = законные супруги) ¦ законний, законні («νομίμων συζύγων» = законні подружжя)
+lecture|parrain ou marraine (celui qui « reçoit » l’enfant au sortir des fonts) ¦ крёстный или крёстная (тот, кто «принимает» ребёнка из купели) ¦ хресний батько або хресна мати (той, хто «приймає» дитину з купелі)
+lecture|parrain, marraine (mots de tous les jours) ¦ крёстный, крёстная (повседневные слова) ¦ хресний батько, хресна мати (повсякденні слова)
+lecture|nom, prénom ¦ имя, личное имя ¦ ім'я, ім'я
+lecture|fut appelé (reçut le prénom de) ¦ был назван (получил имя по) ¦ був названий (отримав ім'я)
+lecture|j’ai couronné, j’ai marié (le mariage orthodoxe pose des couronnes sur les mariés) ¦ я венчал (в православном браке на жениха и невесту возлагают венцы) ¦ я вінчав (православний шлюб покладає вінці на подружжя)
+lecture|les couronnes : le mariage ¦ венцы: брак ¦ вінці: шлюб
+lecture|j’ai béni (le mariage) ¦ я благословил (брак) ¦ я благословив (шлюб)
+lecture|fiançailles ¦ обручение ¦ заручини
+lecture|le marié, le fiancé ¦ жених ¦ наречений, жених
+lecture|la mariée (aussi : la belle-fille) ¦ невеста (также: невестка) ¦ наречена (також: невістка)
+lecture|époux ou épouse ¦ супруг или супруга ¦ чоловік або дружина
+lecture|les époux (le couple) ¦ супруги (пара) ¦ подружжя (пара)
+lecture|mari, homme ¦ муж, мужчина ¦ чоловік, чоловік
+lecture|femme, épouse ¦ женщина, жена ¦ жінка, дружина
+lecture|célibataire, non marié ¦ не состоящий в браке ¦ неодружений, неодружена
+lecture|témoin du mariage ¦ свидетель брака ¦ свідок шлюбу
+lecture|témoin du mariage, parrain (mot de tous les jours) ¦ свидетель брака, кум (повседневное слово) ¦ свідок шлюбу, хресний батько (повсякденне слово)
+lecture|dot ¦ приданое ¦ придане
+lecture|permission (de l’évêque, pour célébrer le mariage) ¦ разрешение (от епископа на венчание) ¦ дозвіл (єпископа на вінчання)
+lecture|décéda ¦ скончался ¦ помер
+lecture|s’est endormi (dans le Seigneur) : est mort ¦ почил (в Господе): умер ¦ упокоївся (у Господі): помер
+lecture|fut enterré ¦ был погребён ¦ був похований
+lecture|j’ai enterré (le prêtre parle) ¦ я погребал (говорит священник) ¦ я поховав (говорить священик)
+lecture|funérailles ¦ похороны ¦ похорон
+lecture|feu, le défunt (« le bienheureux ») ¦ покойный («блаженный») ¦ покійний, покійна («блаженний»)
+lecture|âgé de … ans (« ἐτῶν ξʹ » = âgé de 60 ans) ¦ в возрасте … лет («ἐτῶν ξʹ» = в возрасте 60 лет) ¦ … років («ἐτῶν ξʹ» = 60 років)
+lecture|maladie ¦ болезнь ¦ хвороба
+lecture|prêtre (titre) ¦ священник (титул) ¦ священик (титул)
+lecture|métropole (diocèse d’un archevêque) ¦ митрополия (епархия архиепископа) ¦ митрополія (єпархія архієпископа)
+lecture|évêque ¦ епископ ¦ єпископ
+lecture|diacre ¦ диакон ¦ диякон
+lecture|le soussigné ¦ нижеподписавшийся ¦ нижчепідписаний
+lecture|de, originaire de ¦ из, уроженец ¦ з, родом з
+lecture|commune (dème) ¦ коммуна (дим) ¦ громада (дем)
+lecture|bureau de l’état civil ¦ бюро гражданской регистрации ¦ бюро цивільного стану
+lecture|acte d’état civil ¦ запись гражданской регистрации ¦ акт цивільного стану
+lecture|le serviteur de Dieu, la servante de Dieu (avant le nom du baptisé ou du défunt) ¦ раб Божий, раба Божия (перед именем крещённого или умершего) ¦ раб Божий, раба Божа (перед ім'ям охрещеного або покійного)
+lecture|du, de la (« τοῦ Γεωργίου » = de Georges : le père est souvent au génitif) ¦ родительный падеж («τοῦ Γεωργίου» = Георгия: отец часто стоит в родительном падеже) ¦ з, з («τοῦ Γεωργίου» = Юрія: батько часто стоїть у родовому відмінку)
+lecture|an, de l’an ¦ год, года ¦ рік, року
+lecture|depuis la création du monde (ère byzantine : retire 5508 ans, ou 5509 pour septembre à décembre, l’année commençant le 1er septembre) ¦ от сотворения мира (византийская эра: вычесть 5508 лет, или 5509 для сентября–декабря, так как год начинался 1 сентября) ¦ від створення світу (візантійська ера: віднімай 5508 років, або 5509 для вересня — грудня, оскільки рік починався 1 вересня)
+lecture|en l’an du salut (notre ère) ¦ в год спасения (нашей эры) ¦ у рік спасіння (нашої ери)
+lecture|de l’indiction (cycle de 15 ans des dates byzantines) ¦ индиктион (15-летний цикл византийских дат) ¦ індикта (15-річний цикл візантійських дат)
+lecture|neveu (en grec ancien : cousin) ¦ племянник (в древнегреческом: двоюродный брат) ¦ племінник (у давньогрецькій: двоюрідний брат)
+lecture|gendre (aussi beau-frère) ¦ зять (также шурин) ¦ зять (також: швагер)
+lecture|janvier, de janvier ¦ январь, января ¦ січень, січня
+lecture|mois, du mois, au mois de ¦ месяц, месяца, в месяце ¦ місяць, місяця, у місяці
+lecture|jour, le jour ¦ день, дня ¦ день, у день
+lecture|mille, un millier ¦ тысяча, около тысячи ¦ тисяча, тисячу
+lecture|1, 2, 3 … 9 en lettres (numération grecque : 🔢 le convertisseur au-dessus) ¦ 1, 2, 3 … 9 словами (греческие цифры: 🔢 конвертер выше) ¦ 1, 2, 3 … 9 літерами (грецька нумерація: 🔢 конвертер вище)

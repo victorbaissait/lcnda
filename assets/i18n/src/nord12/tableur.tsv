@@ -105,7 +105,7 @@ choisis ▾ ¦ выбери ▾ ¦ вибери ▾
 Relier à {name} ({meta}) ¦ Связать с {name} ({meta}) ¦ Пов’язати з {name} ({meta})
 Laisser de côté ¦ Отложить ¦ Відкласти
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Некоторые строки похожи на несколько карточек: выбери нужную (иначе они будут отложены). ¦ Деякі рядки схожі на кілька карток: вибери потрібну (інакше їх буде відкладено).
-Ligne ¦ Строка ¦ Рядок
+Ligne ¦ Линия ¦ Лінія
 Ce qui va se passer ¦ Что произойдёт ¦ Що станеться
 Impossible d’envoyer : {error} ¦ Не удалось отправить: {error} ¦ Не вдалося надіслати: {error}
 contient « {text} » : compté comme {n} ¦ содержит «{text}»: засчитано как {n} ¦ містить «{text}»: зараховано як {n}
@@ -166,7 +166,7 @@ Les figer ¦ Зафиксировать их ¦ Зафіксувати їх
 TABLEUR ¦ ЭЛЕКТРОННАЯ ТАБЛИЦА ¦ ЕЛЕКТРОННА ТАБЛИЦЯ
 Nom du classeur… ¦ Название книги… ¦ Назва книги…
 Plage illisible : écris par exemple A1:C12. ¦ Диапазон не читается: напиши, например, A1:C12. ¦ Діапазон не читається: напиши, наприклад, A1:C12.
-Feuille ¦ Лист ¦ Аркуш
+Feuille ¦ Лист ¦ Листок
 Plage ¦ Диапазон ¦ Діапазон
 Copier une fois (les chiffres ne bougent plus) ¦ Скопировать один раз (числа больше не меняются) ¦ Скопіювати один раз (числа більше не змінюються)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Сохранить связь: диаграмма следует за книгой (обновляется) ¦ Зберегти зв’язок: діаграма стежить за книгою (оновлюється)
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: формула даёт {target}. ↶ — отменить. ¦ 🎯 {cell} = {value}: формула дає {target}. ↶ — відмінити.
 INSERTION ¦ ВСТАВКА ¦ ВСТАВЛЕННЯ
 📈 Mini-graphique ¦ 📈 Мини-график ¦ 📈 Мінідіаграма
-Poser ¦ Поставить ¦ Поставити
+Poser ¦ Положить ¦ Покласти
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Маленький график в ячейке, который следует за числами. Выбрано несколько строк — по графику на строку (диапазон сдвигается вместе с ними). ¦ Маленький графік у клітинці, що стежить за числами. Вибрано кілька рядків — по графіку на рядок (діапазон зсувається разом із ними).
 Les nombres (plage de la 1re ligne) ¦ Числа (диапазон 1-й строки) ¦ Числа (діапазон 1-го рядка)
 Gagné / perdu ¦ Выигрыш / проигрыш ¦ Виграш / програш
@@ -310,7 +310,7 @@ Sans bordure ¦ Без границ ¦ Без меж
 Graphique ¦ График ¦ Графік
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Диаграмма по числам выделения: рекомендуемые типы для этого диапазона ¦ Діаграма за числами виділення: рекомендовані типи для цього діапазону
 Choisir une fonction ¦ Выбрать функцию ¦ Вибрати функцію
-Fonction ¦ Функция ¦ Функція
+Fonction ¦ Должность ¦ Посада
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, печать ¦ XLSX, ODS, CSV, TSV, JSON, PDF, друк
 ✓ Enregistrer et revenir ¦ ✓ Сохранить и вернуться ¦ ✓ Зберегти й повернутися
 Plein écran (⛶) ¦ Полный экран (⛶) ¦ Повний екран (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Лист расчётов ¦ Аркуш обчислень
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Лист расчётов: печатай, чтобы писать в выбранную ячейку ¦ Аркуш обчислень: друкуй, щоб писати у вибрану клітинку
 Écrire dans la cellule ¦ Писать в ячейку ¦ Писати в клітинку
 Panneau de droite ¦ Правая панель ¦ Права панель
-Feuilles ¦ Листы ¦ Аркуші
+Feuilles ¦ Листья ¦ Листя
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Щёлкни, чтобы выбрать, что здесь показывать (сумма, среднее…) ¦ Клацни, щоб вибрати, що тут показувати (сума, середнє…)
 Enregistrer une copie dans le Tableur… ¦ Сохранить копию в Электронной таблице… ¦ Зберегти копію в Електронній таблиці…
 Enregistrer une copie… ¦ Сохранить копию… ¦ Зберегти копію…
@@ -678,7 +678,7 @@ Graphique avec les chiffres de la sélection ¦ График по числам �
 Tape pour écrire · = pour calculer · double-clic pour modifier · clic droit pour les actions · glisse le petit carré pour recopier ¦ Печатай, чтобы писать · = чтобы вычислить · двойной щелчок, чтобы изменить · правый щелчок для действий · потяни маленький квадрат, чтобы скопировать ¦ Друкуй, щоб писати · = щоб обчислити · подвійне клацання, щоб змінити · клацання правою для дій · потягни маленький квадрат, щоб скопіювати
 Entrée valide · Tab : case à droite · Échap annule · pendant une formule, clique ou glisse sur des cellules pour les y mettre ¦ Enter подтверждает · Tab: ячейка справа · Esc отменяет · во время ввода формулы щёлкни или проведи по ячейкам, чтобы вставить их ¦ Enter підтверджує · Tab: клітинка праворуч · Esc скасовує · під час введення формули клацни або проведи по клітинках, щоб вставити їх
 Σ Somme ¦ Σ Сумма ¦ Σ Сума
-Nombre ¦ Количество ¦ Кількість
+Nombre ¦ Число ¦ Число
 Minimum ¦ Минимум ¦ Мінімум
 Maximum ¦ Максимум ¦ Максимум
 Somme ¦ Сумма ¦ Сума
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Пропорциональные прямоугол
 initiale ¦ начальная ¦ початкова
 MAJUSCULES ¦ ПРОПИСНЫЕ ¦ ВЕЛИКІ
 minuscules ¦ строчные ¦ малі
-Capitale ¦ С заглавной ¦ З великої
+Capitale ¦ Столица ¦ Столиця
 Plus petit ¦ Меньше ¦ Менше
 Plus grand ¦ Больше ¦ Більше
 ✨ Remplissage instantané ¦ ✨ Мгновенное заполнение ¦ ✨ Миттєве заповнення

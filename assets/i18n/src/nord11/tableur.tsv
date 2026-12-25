@@ -105,7 +105,7 @@ choisis ▾ ¦ chọn ▾ ¦ pilih ▾
 Relier à {name} ({meta}) ¦ Liên kết với {name} ({meta}) ¦ Hubungkan ke {name} ({meta})
 Laisser de côté ¦ Để riêng ¦ Sisihkan
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Một số dòng giống nhiều hồ sơ: hãy chọn hồ sơ đúng (nếu không chúng sẽ bị để riêng). ¦ Beberapa baris mirip dengan beberapa profil: pilih yang benar (jika tidak, baris itu disisihkan).
-Ligne ¦ Dòng ¦ Baris
+Ligne ¦ Dòng ¦ Garis
 Ce qui va se passer ¦ Điều sẽ xảy ra ¦ Yang akan terjadi
 Impossible d’envoyer : {error} ¦ Không gửi được: {error} ¦ Tidak bisa mengirim: {error}
 contient « {text} » : compté comme {n} ¦ chứa “{text}”: được tính là {n} ¦ berisi “{text}”: dihitung sebagai {n}
@@ -166,7 +166,7 @@ Les figer ¦ Cố định chúng ¦ Bekukan
 TABLEUR ¦ BẢNG TÍNH ¦ SPREADSHEET
 Nom du classeur… ¦ Tên sổ tính… ¦ Nama buku kerja…
 Plage illisible : écris par exemple A1:C12. ¦ Vùng không đọc được: hãy gõ ví dụ A1:C12. ¦ Rentang tidak terbaca: ketik misalnya A1:C12.
-Feuille ¦ Trang tính ¦ Lembar
+Feuille ¦ Lá ¦ Daun
 Plage ¦ Vùng ¦ Rentang
 Copier une fois (les chiffres ne bougent plus) ¦ Sao chép một lần (số liệu không thay đổi nữa) ¦ Salin sekali (angkanya tidak berubah lagi)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Giữ liên kết: sơ đồ đi theo sổ tính (luôn cập nhật) ¦ Pertahankan tautan: diagram mengikuti buku kerja (selalu diperbarui)
@@ -206,7 +206,7 @@ Pas de valeur trouvée : la formule ne dépend peut-être pas de cette case, ou 
 🎯 {cell} = {value} : la formule donne {target}. ↶ pour annuler. ¦ 🎯 {cell} = {value}: công thức cho ra {target}. ↶ để hoàn tác. ¦ 🎯 {cell} = {value}: rumus menghasilkan {target}. ↶ untuk mengurungkan.
 INSERTION ¦ CHÈN ¦ SISIPKAN
 📈 Mini-graphique ¦ 📈 Biểu đồ mini ¦ 📈 Grafik mini
-Poser ¦ Chèn ¦ Sisipkan
+Poser ¦ Đặt ¦ Letakkan
 Un petit graphique dans la case, qui suit les chiffres. Plusieurs lignes choisies : un graphique par ligne (la plage descend avec elles). ¦ Một biểu đồ nhỏ trong ô, đi theo các số liệu. Chọn nhiều dòng: mỗi dòng một biểu đồ (vùng dịch xuống theo các dòng). ¦ Grafik kecil di dalam sel yang mengikuti angkanya. Beberapa baris diseleksi: satu grafik per baris (rentangnya ikut turun).
 Les nombres (plage de la 1re ligne) ¦ Các số (vùng của dòng thứ 1) ¦ Angka (rentang baris ke-1)
 Gagné / perdu ¦ Thắng / thua ¦ Menang / kalah
@@ -255,7 +255,7 @@ Elles se refont sur la sélection du moment. ¦ Chúng được thực hiện l�
 ▶ « {name} » refaite. ¦ ▶ Đã thực hiện lại “{name}”. ¦ ▶ “{name}” diulang.
 Colonne {n} ¦ Cột {n} ¦ Kolom {n}
 {what} de « {col} » ¦ {what} của “{col}” ¦ {what} dari “{col}”
-Lignes ¦ Dòng ¦ Baris
+Lignes ¦ Hàng ¦ Baris
 Total ¦ Tổng ¦ Total
 {title} · par « {rows} » et « {cols} » — d’après {src} ¦ {title} · theo “{rows}” và “{cols}” — từ {src} ¦ {title} · menurut “{rows}” dan “{cols}” — dari {src}
 {title} · par « {rows} » — d’après {src} ¦ {title} · theo “{rows}” — từ {src} ¦ {title} · menurut “{rows}” — dari {src}
@@ -310,7 +310,7 @@ Sans bordure ¦ Không viền ¦ Tanpa garis batas
 Graphique ¦ Biểu đồ ¦ Grafik
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Một sơ đồ với các số liệu của vùng chọn: các loại được gợi ý cho vùng này ¦ Diagram dengan angka dari seleksi: jenis yang disarankan untuk rentang ini
 Choisir une fonction ¦ Chọn một hàm ¦ Pilih fungsi
-Fonction ¦ Hàm ¦ Fungsi
+Fonction ¦ Chức vụ ¦ Jabatan
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, in ¦ XLSX, ODS, CSV, TSV, JSON, PDF, cetak
 ✓ Enregistrer et revenir ¦ ✓ Lưu và quay lại ¦ ✓ Simpan dan kembali
 Plein écran (⛶) ¦ Toàn màn hình (⛶) ¦ Layar penuh (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Trang tính ¦ Lembar kerja
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Trang tính: gõ để viết vào ô đã chọn ¦ Lembar kerja: ketik untuk menulis di sel terpilih
 Écrire dans la cellule ¦ Viết vào ô ¦ Tulis di sel
 Panneau de droite ¦ Bảng bên phải ¦ Panel kanan
-Feuilles ¦ Các trang tính ¦ Lembar
+Feuilles ¦ Lá ¦ Daun
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Bấm để chọn điều được hiển thị ở đây (tổng, trung bình…) ¦ Klik untuk memilih yang ditampilkan di sini (jumlah, rata-rata…)
 Enregistrer une copie dans le Tableur… ¦ Lưu một bản sao vào Bảng tính… ¦ Simpan salinan di Spreadsheet…
 Enregistrer une copie… ¦ Lưu một bản sao… ¦ Simpan salinan…
@@ -422,7 +422,7 @@ Une liste de choix (menu ▾) ¦ Một danh sách lựa chọn (menu ▾) ¦ Daf
 Un nombre entre… ¦ Một số trong khoảng… ¦ Angka antara…
 Une date d’acte (vers 1784, an II…) ¦ Một ngày giấy tờ (vers 1784, an II…) ¦ Tanggal akta (vers 1784, an II…)
 Les choix (un par ligne) ¦ Các lựa chọn (mỗi dòng một lựa chọn) ¦ Pilihan (satu per baris)
-Entre ¦ Trong khoảng ¦ Antara
+Entre ¦ Giữa ¦ Antara
 Garder aussi un texte libre (sans fiche, ou hors de la liste) ¦ Vẫn giữ cả văn bản tự do (không có hồ sơ, hoặc ngoài danh sách) ¦ Tetap simpan juga teks bebas (tanpa profil, atau di luar daftar)
 Écris au moins un choix. ¦ Hãy gõ ít nhất một lựa chọn. ¦ Ketik setidaknya satu pilihan.
 FORMAT ¦ ĐỊNH DẠNG ¦ FORMAT
@@ -678,7 +678,7 @@ Graphique avec les chiffres de la sélection ¦ Biểu đồ với các số li�
 Tape pour écrire · = pour calculer · double-clic pour modifier · clic droit pour les actions · glisse le petit carré pour recopier ¦ Gõ để viết · = để tính · bấm đúp để sửa · bấm chuột phải để xem thao tác · kéo ô vuông nhỏ để sao chép ¦ Ketik untuk menulis · = untuk menghitung · klik ganda untuk mengubah · klik kanan untuk aksi · seret kotak kecil untuk menyalin
 Entrée valide · Tab : case à droite · Échap annule · pendant une formule, clique ou glisse sur des cellules pour les y mettre ¦ Enter xác nhận · Tab: ô bên phải · Esc huỷ · khi đang gõ công thức, bấm hoặc kéo qua các ô để chèn chúng ¦ Enter mengonfirmasi · Tab: sel di kanan · Esc membatalkan · saat menulis rumus, klik atau seret sel untuk memasukkannya
 Σ Somme ¦ Σ Tổng ¦ Σ Jumlah
-Nombre ¦ Đếm ¦ Hitungan
+Nombre ¦ Số ¦ Bilangan
 Minimum ¦ Nhỏ nhất ¦ Minimum
 Maximum ¦ Lớn nhất ¦ Maksimum
 Somme ¦ Tổng ¦ Jumlah
@@ -774,7 +774,7 @@ Ce que le graphique attend ¦ Những gì biểu đồ cần ¦ Yang dibutuhkan 
 Ce que le tableau attend ¦ Những gì bảng cần ¦ Yang dibutuhkan papan
 Ce que le recueil attend ¦ Những gì tuyển tập cần ¦ Yang dibutuhkan kumpulan
 Pyramide des âges ¦ Tháp tuổi ¦ Piramida umur
-Courbes ¦ Đường ¦ Garis
+Courbes ¦ Đường cong ¦ Kurva
 Radar ¦ Radar ¦ Radar
 Barres groupées ¦ Cột nhóm ¦ Batang berkelompok
 Camembert (une seule série) ¦ Biểu đồ tròn (chỉ một chuỗi) ¦ Pai (hanya satu seri)
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Hình chữ nhật tỉ lệ ¦ Treemap
 initiale ¦ chữ cái đầu ¦ inisial
 MAJUSCULES ¦ CHỮ HOA ¦ HURUF BESAR
 minuscules ¦ chữ thường ¦ huruf kecil
-Capitale ¦ Viết hoa chữ đầu ¦ Kapital awal
+Capitale ¦ Thủ đô ¦ Ibu kota
 Plus petit ¦ Nhỏ nhất ¦ Terkecil
 Plus grand ¦ Lớn nhất ¦ Terbesar
 ✨ Remplissage instantané ¦ ✨ Điền nhanh ¦ ✨ Isi kilat

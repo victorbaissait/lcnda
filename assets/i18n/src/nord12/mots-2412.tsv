@@ -1,0 +1,418 @@
+fr ¦ ru ¦ uk
+Postes occupés ¦ Занимаемые должности ¦ Займані посади
+=génération d’écart ¦ поколение разницы|поколения разницы|поколений разницы ¦ покоління різниці|покоління різниці|поколінь різниці
+parente|un seul ancêtre commun ¦ только один общий предок ¦ лише один спільний предок
+belle-famille ¦ родня супруга(-и) ¦ рідня чоловіка/дружини
+conjoint(e) de ¦ в браке с ¦ у шлюбі з
+photo|Place ¦ Площадь ¦ Площа
+date|avant {d} ¦ до {d} ¦ до {d}
+date|après {d} ¦ после {d} ¦ після {d}
+date|vers {d} ¦ около {d} ¦ близько {d}
+date|entre {d} et {f} ¦ между {d} и {f} ¦ між {d} і {f}
+=artiste ¦ исполнитель|исполнителя|исполнителей ¦ виконавець|виконавці|виконавців
+=cachée ¦ скрытая|скрытые|скрытых ¦ прихована|приховані|прихованих
+=carré ¦ квадрат|квадрата|квадратов ¦ квадрат|квадрати|квадратів
+=coéquipier ¦ партнёр по команде|партнёра по команде|партнёров по команде ¦ товариш по команді|товариші по команді|товаришів по команді
+=coéquipière ¦ партнёрша по команде|партнёрши по команде|партнёрш по команде ¦ товаришка по команді|товаришки по команді|товаришок по команді
+=couleur ¦ цвет|цвета|цветов ¦ колір|кольори|кольорів
+=départ ¦ отъезд|отъезда|отъездов ¦ виїзд|виїзди|виїздів
+=déplacé ¦ перемещённый файл|перемещённых файла|перемещённых файлов ¦ переміщений файл|переміщені файли|переміщених файлів
+=déverrouillée ¦ разблокированная запись|разблокированные записи|разблокированных записей ¦ розблокований запис|розблоковані записи|розблокованих записів
+=étoile ¦ звезда|звезды|звёзд ¦ зірка|зірки|зірок
+=manquant ¦ недостающий номер|недостающих номера|недостающих номеров ¦ відсутній номер|відсутні номери|відсутніх номерів
+=mise à jour ¦ обновление|обновления|обновлений ¦ оновлення|оновлення|оновлень
+=PDF ¦ файл PDF|файла PDF|файлов PDF ¦ файл PDF|файли PDF|файлів PDF
+=personnalisé ¦ настроенная кнопка|настроенные кнопки|настроенных кнопок ¦ власна кнопка|власні кнопки|власних кнопок
+=portrait ¦ портрет|портрета|портретов ¦ портрет|портрети|портретів
+=première ¦ премьера|премьеры|премьер ¦ прем’єра|прем’єри|прем’єр
+=prénom ¦ имя|имени|имён ¦ ім’я|імені|імен
+=refusée ¦ отклонённое фото|отклонённых фото|отклонённых фото ¦ відхилене фото|відхилені фото|відхилених фото
+=renseigné ¦ заполненный номер|заполненных номера|заполненных номеров ¦ заповнений номер|заповнені номери|заповнених номерів
+=rôle ¦ роль|роли|ролей ¦ роль|ролі|ролей
+=scène ¦ сцена|сцены|сцен ¦ сцена|сцени|сцен
+=soldat ¦ солдат|солдата|солдат ¦ солдат|солдати|солдатів
+=trésor ¦ сокровище|сокровища|сокровищ ¦ скарб|скарби|скарбів
+=verrouillée ¦ заблокированная запись|заблокированные записи|заблокированных записей ¦ заблокований запис|заблоковані записи|заблокованих записів
+date|avant {a} ¦ до {a} г. ¦ до {a} р.
+date|après {a} ¦ после {a} г. ¦ після {a} р.
+date|vers {a} ¦ около {a} г. ¦ близько {a} р.
+date|entre {a} et {b} ¦ между {a} и {b} гг. ¦ між {a} і {b} рр.
+posted|Affichée ¦ Расклеена ¦ Розклеєна
+food-trades|Alimentation ¦ Продовольственные профессии ¦ Харчові професії
+light-up|Allumer ¦ Осветить ¦ Освітити
+former|Ancien ¦ Бывший ¦ Колишній
+advertised|Annonce ¦ Анонсировано ¦ Анонсовано
+camera|Appareil ¦ Фотоаппарат ¦ Фотоапарат
+finish|Arrivée ¦ Финиш ¦ Фініш
+rounded|Arrondi ¦ Скруглённый ¦ Заокруглений
+saves|Arrêts ¦ Сейвы ¦ Сейви
+order|Arrêté ¦ Постановление ¦ Постанова
+arrested|Arrêté ¦ Арестован ¦ Заарештований
+bring-forward|Avancer ¦ Переместить вперёд ¦ Перемістити вперед
+push-in|Avancée ¦ Наезд ¦ Наїзд
+balloon|Ballon ¦ Воздушный шар ¦ Повітряна куля
+bend|Bande ¦ Перевязь ¦ Перев’язь
+bend-sinister|Barre ¦ Левая перевязь ¦ Вузька перев’язь
+bookcase|Bibliothèque ¦ Книжный шкаф ¦ Книжкова шафа
+billiard-table|Billard ¦ Бильярдный стол ¦ Більярдний стіл
+white|Blanche ¦ Белая ¦ Біла
+woods|Bois ¦ Лес ¦ Ліс
+bordeaux|Bordeaux ¦ Бордо ¦ Бордо
+baton|Bâton ¦ Эстафетная палочка ¦ Естафетна паличка
+fee|Cachet ¦ Гонорар ¦ Гонорар
+countryside|Campagne ¦ Сельская местность ¦ Сільська місцевість
+canal|Canal ¦ Канал ¦ Канал
+capitalised|Capitale ¦ С заглавной ¦ З великої
+temperament|Caractère ¦ Нрав ¦ Вдача
+four-of-a-kind|Carré ¦ Каре ¦ Каре
+square|Case ¦ Клетка ¦ Клітинка
+warmth|Chaleur ¦ Теплота ¦ Теплота
+chamber|Chambre ¦ Палата ¦ Палата
+circuit|Circuit ¦ Трасса ¦ Траса
+citation|Citation ¦ Ссылка на источник ¦ Посилання на джерело
+commendation|Citation ¦ Упоминание в приказе ¦ Відзнака в наказі
+quotes|Citations ¦ Цитаты ¦ Цитати
+commendations|Citations ¦ Упоминания в приказе ¦ Відзнаки в наказі
+auriga|Cocher ¦ Возничий ¦ Візничий
+spot|Coin ¦ Уголок ¦ Куточок
+command|Commande ¦ Команда ¦ Команда
+control|Commande ¦ Управление ¦ Керування
+committee|Commission ¦ Комиссия ¦ Комісія
+sold-out|Complet ¦ Билеты распроданы ¦ Квитки розпродані
+counter|Compteur ¦ Число ¦ Число
+console|Console ¦ Консоль ¦ Консоль
+match|Correspondance ¦ Совпадение ¦ Збіг
+correspondence|Correspondances ¦ Переписка ¦ Листування
+corsican|Corse ¦ Корсиканский ¦ Корсиканська
+lane|Couloir ¦ Дорожка ¦ Доріжка
+curve|Courbe ¦ Кривая ¦ Крива
+lines|Courbes ¦ Линии ¦ Лінії
+contours|Courbes ¦ Горизонтали ¦ Горизонталі
+coverage|Couverture ¦ Охват ¦ Охоплення
+roofing|Couverture ¦ Кровля ¦ Покрівля
+premiere|Création ¦ Премьера ¦ Прем’єра
+founded|Création ¦ Основание ¦ Заснування
+cuisine|Cuisine ¦ Кухня ¦ Кухня
+strength|Degré ¦ Крепость ¦ Міцність
+before|Devant ¦ Перед ¦ Перед
+audience|Devant ¦ Аудитория ¦ Аудиторія
+diffuse|Diffusion ¦ Рассеивание ¦ Розсіювання
+distribution|Distribution ¦ Распределение ¦ Розподіл
+files|Dossiers ¦ Дела ¦ Справи
+duty|Droit ¦ Пошлина ¦ Податок
+straight|Droite ¦ Прямая ¦ Пряма
+upright|Droite ¦ Прямой ¦ Прямий
+straight|Droits ¦ Прямые ¦ Прямі
+departure|DÉPART ¦ ОТЪЕЗД ¦ ВІД’ЇЗД
+home|Début ¦ Home ¦ Home
+start|Départ ¦ Старт ¦ Старт
+movement|Déplacement ¦ Перемещение ¦ Переміщення
+count|Effectif ¦ Количество ¦ Кількість
+plot|Emplacement ¦ Участок ¦ Ділянка
+registration|Enregistrement ¦ Регистрация ¦ Реєстрація
+in|Entre ¦ В ¦ У
+try-it|Essai ¦ Попробовать ¦ Спробувати
+test|Essai ¦ Тест ¦ Проба
+use|Exploitation ¦ Использование ¦ Використання
+outside|Extérieur ¦ Снаружи ¦ Зовні
+record|FICHE ¦ КАРТОЧКА ¦ КАРТКА
+fact|Fait ¦ Факт ¦ Факт
+status-light|Feu ¦ Индикатор ¦ Індикатор
+sheet|Feuille ¦ Лист ¦ Аркуш
+sheets|Feuilles ¦ Листы ¦ Аркуші
+records|Fiches ¦ Карточки ¦ Картки
+girl|Fille ¦ Девочка ¦ Дівчинка
+function|Fonction ¦ Функция ¦ Функція
+backgrounds|Fonds ¦ Фоны ¦ Фони
+forms|Formes ¦ Формы ¦ Форми
+frieze|Frise ¦ Фриз ¦ Фриз
+merge|Fusion ¦ Объединение ¦ Об’єднання
+festival|Fête ¦ Праздник ¦ Свято
+grand|Grand ¦ Гранд ¦ Гранд
+quantity|Grandeur ¦ Величина ¦ Величина
+standardise|Harmoniser ¦ Унифицировать ¦ Уніфікувати
+identifier|Identifiant ¦ Идентификатор ¦ Ідентифікатор
+subscript|Indice ¦ Подстрочный ¦ Нижній індекс
+registration|Inscription ¦ Регистрация ¦ Реєстрація
+settlement|Installation ¦ Поселение ¦ Поселення
+untraceable|Introuvable ¦ Не удаётся найти ¦ Не вдається знайти
+domestic|Intérieur ¦ Внутренний ¦ Внутрішній
+finding-aid|Inventaire ¦ Опись ¦ Опис
+finding-aids|Inventaires ¦ Описи ¦ Описи
+invited|Invité ¦ Приглашён(а) ¦ Запрошений(а)
+newspaper|Journal ¦ Газета ¦ Газета
+logs|Journaux ¦ Журналы ¦ Журнали
+a|La ¦ Ля ¦ Ля
+roll|Lancer ¦ Бросить ¦ Кинути
+start|Lancer ¦ Запустить ¦ Запустити
+reading|Lecture ¦ Чтение ¦ Читання
+fours|Les 4 ¦ Четвёрки ¦ Четвірки
+row|Ligne ¦ Строка ¦ Рядок
+lines|Lignes ¦ Линии ¦ Лінії
+play|Lire ¦ Воспроизвести ¦ Відтворити
+reads|Lit ¦ Читает ¦ Читає
+libretto|Livret ¦ Либретто ¦ Лібрето
+luminosity|Luminosité ¦ Яркость ¦ Яскравість
+legend|Légende ¦ Легенда ¦ Легенда
+english-channel|Manche ¦ Ла-Манш ¦ Ла-Манш
+manila|Manille ¦ Манила ¦ Маніла
+mock-up|Maquette ¦ Макет ¦ Макет
+dealer|Marchand ¦ Арт-дилер ¦ Артдилер
+married|Marié ¦ Женат ¦ Одружений
+teacher|Maître ¦ Учитель ¦ Учитель
+honours|Mention ¦ Отличие ¦ Відзнака
+mention|Mention ¦ Отметка ¦ Відмітка
+charges|Meubles ¦ Гербовые фигуры ¦ Гербові фігури
+e|Mi ¦ Ми ¦ Мі
+habitat|Milieu ¦ Среда обитания ¦ Середовище існування
+minor|Mineur ¦ Несовершеннолетний ¦ Неповнолітній
+model|Modèle ¦ Модель ¦ Модель
+models|Modèles ¦ Модели ¦ Моделі
+minus|Moins ¦ Минус ¦ Мінус
+months|Mois ¦ Месяцы ¦ Місяці
+coin|Monnaie ¦ Монета ¦ Монета
+monsieur|Monsieur ¦ Месье ¦ Мсьє
+pieces|Morceaux ¦ Части ¦ Частини
+reason|Motif ¦ Причина ¦ Причина
+morris|Moulin ¦ Мельница ¦ Млин
+movement|Mouvement ¦ Перемещение ¦ Переміщення
+medium|Moyenne ¦ Средняя ¦ Середня
+tag|Médaille ¦ Жетон ¦ Жетон
+blend|Mélanger ¦ Смешать ¦ Змішати
+dissertation|Mémoire ¦ Дипломная работа ¦ Дипломна робота
+nature|Nature ¦ Природа ¦ Природа
+surname|Nom ¦ Фамилия ¦ Прізвище
+surname|Nom : ¦ Фамилия: ¦ Прізвище:
+normals|Normales ¦ Климатические нормы ¦ Кліматичні норми
+short-story|Nouvelle ¦ Новелла ¦ Новела
+lens|Objectif ¦ Объектив ¦ Об’єктив
+subject|Objet ¦ Предмет ¦ Предмет
+sightings|Observations ¦ Наблюдения ¦ Спостереження
+registrar|Officier ¦ Регистратор ¦ Реєстратор
+opened|Ouverte ¦ Открыта ¦ Відкрита
+aperture|Ouverture ¦ Диафрагма ¦ Діафрагма
+loan|PRÊT ¦ ЗАЙМ ¦ ПОЗИКА
+career|Parcours ¦ Карьера ¦ Кар’єра
+journey|Parcours ¦ Путь ¦ Шлях
+sharing|Partage ¦ Общий доступ ¦ Спільний доступ
+moved-away|Parti ¦ Уехал ¦ Виїхав
+per-pale|Parti ¦ Рассечённый ¦ Розсічений
+appearance|Participation ¦ Участие ¦ Участь
+game|Partie ¦ Партия ¦ Партія
+left|Partie ¦ Уехала ¦ Виїхала
+games|Parties ¦ Партии ¦ Партії
+parts|Parties ¦ Части ¦ Частини
+pass|Passer ¦ Пас ¦ Пас
+assists|Passes ¦ Голевые передачи ¦ Гольові передачі
+paint|Peinture ¦ Краска ¦ Фарба
+chess-clock|Pendule ¦ Шахматные часы ¦ Шаховий годинник
+licences|Permis ¦ Права ¦ Права
+pers-e|Persée ¦ Persée ¦ Persée
+young-one|Petit ¦ Детёныш ¦ Дитинча
+offspring|Petits ¦ Детёныши ¦ Дитинчата
+track|Piste ¦ Дорожка ¦ Доріжка
+tracks|Pistes ¦ Дорожки ¦ Доріжки
+rooms|Pièces ¦ Комнаты ¦ Кімнати
+pieces|Pièces ¦ Предметы ¦ Предмети
+ordinaries|Pièces ¦ Почётные фигуры ¦ Почесні фігури
+number-plate|Plaque ¦ Номерной знак ¦ Номерний знак
+disc|Plateau ¦ Диск ¦ Диск
+plus|Plus ¦ Плюс ¦ Плюс
+points|Points ¦ Очки ¦ Точки
+police|Police ¦ Полиция ¦ Поліція
+range|Portée ¦ Дальность ¦ Дальність
+litter|Portée ¦ Помёт ¦ Приплід
+span|Portée ¦ Пролёт ¦ Проліт
+premiere|Première ¦ Премьера ¦ Прем’єра
+prime|Prime ¦ Прима ¦ Прима
+product|Produit ¦ Произведение ¦ Добуток
+precision|Précision ¦ Точность ¦ Точність
+preprint|Prépublication ¦ Препринт ¦ Препринт
+presentation|Présentation ¦ Презентация ¦ Презентація
+presenter|Présentation ¦ Ведущий ¦ Ведучий
+ready|Prêt ¦ Готово ¦ Готово
+public|Public ¦ Открытый ¦ Відкритий
+banns|Publications ¦ Оглашения ¦ Оголошення
+posted|Publiée ¦ Размещено ¦ Розміщено
+peach|Pêche ¦ Персиковый ¦ Персиковий
+quarters|Quartiers ¦ Гербы предков ¦ Герби предків
+quebec-city|Québec ¦ Квебек ¦ Квебек
+sort|Ranger ¦ Сортировать ¦ Сортувати
+tidy-up|Ranger ¦ Упорядочить ¦ Упорядкувати
+stored-at|Rangé ¦ Хранится ¦ Зберігається
+ratio|Rapport ¦ Соотношение ¦ Співвідношення
+zoom-in|Rapprocher ¦ Приблизить ¦ Наблизити
+jurisdiction|Rattachement ¦ Подчинённость ¦ Підпорядкування
+takings|Recette ¦ Сборы ¦ Касові збори
+income|Recette ¦ Доход ¦ Дохід
+income|Recettes ¦ Доходы ¦ Доходи
+recognition|Reconnaissance ¦ Признание ¦ Визнання
+watch|Regarder ¦ Смотреть ¦ Дивитися
+run-again|Relancer ¦ Перезапустить ¦ Перезапустити
+reroll|Relancer ¦ Перебросить ¦ Перекинути
+reading|Relevé ¦ Показания ¦ Показання
+cover-versions|Reprises ¦ Каверы ¦ Кавер-версії
+representation|Représentation ¦ Отображение ¦ Відображення
+markers|Repères ¦ Метки ¦ Позначки
+landmarks|Repères ¦ Ориентиры ¦ Орієнтири
+return|Retour ¦ Возвращение ¦ Повернення
+pension|Retraite ¦ Пенсия ¦ Пенсія
+dress|Robe ¦ Платье ¦ Сукня
+rock-n-roll|Rock ¦ Рок-н-ролл ¦ Рок-н-рол
+rounded|Ronde ¦ Круглый шрифт ¦ Круглий шрифт
+rose|Rose ¦ Роза ¦ Троянда
+tape|Ruban ¦ Лента ¦ Стрічка
+rulers|Règles ¦ Линейки ¦ Лінійки
+diet|Régime ¦ Питание ¦ Харчування
+hold|Réserve ¦ Резерв ¦ Відкладена
+union|Réunion ¦ Объединение ¦ Об’єднання
+sable|Sable ¦ Чернь ¦ Чорний
+room|Salle ¦ Зал ¦ Зала
+scorpius|Scorpion ¦ Скорпион ¦ Скорпіон
+meaning|Sens ¦ Значение ¦ Значення
+pedestal|Socle ¦ Постамент ¦ Постамент
+loner|Solitaire ¦ Одиночка ¦ Одинак
+output|Sortie ¦ Вывод ¦ Вивід
+release|Sortie ¦ Выпуск ¦ Випуск
+outing|Sortie ¦ Прогулка ¦ Прогулянка
+releases|Sorties ¦ Релизы ¦ Релізи
+outings|Sorties ¦ Прогулки ¦ Прогулянки
+run|Suite ¦ Последовательность ¦ Послідовність
+next|Suite ¦ Далее ¦ Далі
+national-team|Sélection ¦ Сборная ¦ Збірна
+table|TABLEAU ¦ ТАБЛИЦА ¦ ТАБЛИЦЯ
+board|Tableau ¦ Доска ¦ Дошка
+painting|Tableau ¦ Картина ¦ Картина
+scene|Tableau ¦ Картина ¦ Картина
+height|Taille ¦ Рост ¦ Зріст
+fieldwork|Terrain ¦ Полевая работа ¦ Польова робота
+ground|Terrain ¦ Грунт ¦ Ґрунт
+random-seed|Tirage ¦ Случайный жребий ¦ Жеребкування
+print|Tirage ¦ Отпечаток ¦ Відбиток
+rook|Tour ¦ Ладья ¦ Тура
+tower|Tour ¦ Башня ¦ Вежа
+filmed|Tourné ¦ Снят ¦ Знято
+trace|Trace ¦ След ¦ Слід
+processing-activity|Traitement ¦ Обработка ¦ Обробка
+alterations|Transformations ¦ Изменения ¦ Зміни
+around|Vers ¦ Около ¦ Близько
+virgo|Vierge ¦ Дева ¦ Діва
+view|Vue ¦ Вид ¦ Вигляд
+seen|Vue ¦ Просмотрено ¦ Переглянуто
+views|Vues ¦ Просмотры ¦ Перегляди
+bass|basse ¦ бас ¦ бас
+half-note|blanche ¦ половинная нота ¦ половинна нота
+woods|bois ¦ леса ¦ ліси
+tile|carreau ¦ плитка ¦ плитка
+cent|cent ¦ цент ¦ сент
+close|clôture ¦ закрытие ¦ закриття
+correspondence|correspondance ¦ переписка ¦ листування
+original|création ¦ оригинальный ¦ оригінальний
+king|dame ¦ дамка ¦ дамка
+coins|deniers ¦ монеты ¦ монети
+mild|doux ¦ мягкая погода ¦ м’яка погода
+entrance|entrée ¦ вход ¦ вхід
+starter|entrée ¦ закуска ¦ закуска
+fact|fait ¦ факт ¦ факт
+girl|fille ¦ девочка ¦ дівчинка
+girls|filles ¦ девочек ¦ дівчат
+casting|fonte ¦ литьё ¦ лиття
+fort|fort ¦ форт ¦ форт
+weak|fragile ¦ слабый ¦ слабка
+cool|frais ¦ прохладно ¦ прохолодно
+grads|grades ¦ грады ¦ гради
+gate|grille ¦ решётка ¦ ґрати
+grille|grille ¦ решётка ¦ ґрати
+not-found|introuvable ¦ не найдено ¦ не знайдено
+start|lancer ¦ запуск ¦ запуск
+relationship|lien ¦ родство ¦ спорідненість
+marr|mar. ¦ брак. ¦ шлюб.
+owner|maître ¦ хозяин ¦ господар
+dissertation|mémoire ¦ дипломная работа ¦ дипломна робота
+crotchet|noire ¦ четверть ¦ чвертка
+nominated|nommé ¦ номинирован ¦ номінований
+pawn|pion ¦ пешка ¦ пішак
+dots|points ¦ точки ¦ крапки
+lead-role|principal ¦ главная роль ¦ головна роль
+ready|prêt ¦ готово ¦ готово
+bullet|puce ¦ маркер списка ¦ маркер списку
+encore|rappel ¦ бис ¦ біс
+callback|rappel ¦ повторное прослушивание ¦ повторне прослуховування
+living-room|salon ¦ гостиная ¦ вітальня
+stage|scène ¦ сцена ¦ сцена
+scenario|scénario ¦ сценарий ¦ сценарій
+sous|sous ¦ су ¦ су
+abolition|suppression ¦ упразднение ¦ скасування
+cancelled|supprimé ¦ отменён ¦ скасовано
+abolished|supprimée ¦ упразднена ¦ скасована
+over|sur ¦ за ¦ за
+table|tableau ¦ таблица ¦ таблиця
+rotated|tournée ¦ повёрнутая ¦ повернута
+votes|voix ¦ голоса ¦ голоси
+cart|Écarté ¦ Экарте ¦ Екарте
+ladder|Échelle ¦ Лестница ¦ Драбина
+burst|Éclat ¦ Вспышка ¦ Спалах
+writes|Écrit ¦ Пишет ¦ Пише
+written-to|Écrit ¦ Кому писали ¦ Кому писали
+writing|Écrit ¦ Написание ¦ Написання
+team|Écurie ¦ Команда ¦ Команда
+proofs|Épreuves ¦ Пробные оттиски ¦ Пробні відбитки
+equator|Équateur ¦ Экватор ¦ Екватор
+established|Établi ¦ Установлено ¦ Встановлено
+stop|étape ¦ остановка ¦ зупинка
+offices|études ¦ конторы ¦ контори
+instrumentation|Effectif ¦ Состав ¦ Склад
+burgundy|Bordeaux ¦ Бордовый ¦ Бордовий
+desk|Bureau ¦ Письменный стол ¦ Письмовий стіл
+stone|Pierre ¦ Камень ¦ Камінь
+fence|Clôture ¦ Забор ¦ Паркан
+notebook|Carnet ¦ Блокнот ¦ Блокнот
+necklace|Collier ¦ Ожерелье ¦ Намисто
+echo-delay|Délai ¦ Задержка ¦ Затримка
+chips|Jetons ¦ Фишки ¦ Жетони
+acte ¦ акт ¦ акт
+arrivée ¦ прибытие ¦ прибуття
+association ¦ общество ¦ товариство
+bien ¦ объект имущества ¦ об’єкт майна
+blanche ¦ пустая ¦ порожня
+bout ¦ главная карта ¦ головна карта
+circuit ¦ тур ¦ тур
+citation ¦ цитата ¦ цитата
+commande ¦ команда ¦ команда
+correspondance ¦ совпадение ¦ збіг
+dame ¦ дама ¦ дама
+disque ¦ диск ¦ диск
+ensemble ¦ обоего пола ¦ обох статей
+entrée ¦ запись ¦ запис
+fait ¦ сделано ¦ зроблено
+feuille ¦ лист ¦ аркуш
+fonction ¦ должность ¦ посада
+fonte ¦ чугун ¦ чавун
+heure ¦ час ¦ година
+lancer ¦ бросок ¦ кидок
+lien ¦ ссылка ¦ посилання
+lignée ¦ родословная ¦ рід
+livre ¦ книга ¦ книга
+mesure prise ¦ измерение ¦ вимірювання
+métier ¦ профессия ¦ професія
+nouvelle ¦ новая ¦ нова
+papier ¦ бумага ¦ папір
+passage ajouté ¦ добавленный отрывок ¦ доданий уривок
+petit ¦ детёныш ¦ дитинча
+pion ¦ шашка ¦ шашка
+pièce ¦ изделие ¦ елемент
+planche ¦ лист ¦ аркуш
+police ¦ шрифт ¦ шрифт
+rappel ¦ напоминание ¦ нагадування
+rush ¦ клип ¦ відеозапис
+salon ¦ выставка ¦ ярмарок
+sortie ¦ прогулка ¦ вихід
+sélection ¦ выход в сборной ¦ виступ за збірну
+tableau ¦ доска ¦ дошка
+tirage ¦ оттиск ¦ відбиток
+tournée ¦ гастрольный тур ¦ гастрольний тур
+étape ¦ этап ¦ етап
+étude ¦ контора ¦ контора
+top-view|Dessus ¦ Сверху ¦ Згори
+street-map|Plan ¦ План ¦ План
+startup|Ouverture ¦ Запуск ¦ Запуск

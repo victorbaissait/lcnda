@@ -239,7 +239,7 @@ Mes ancêtres, 8 générations ¦ Paraardhësit e mi, 8 breza ¦ L-antenati tieg
 Toute ma base, siècle par siècle ¦ Gjithë baza ime, shekull pas shekulli ¦ Id-database kollha tiegħi, seklu wara seklu
 =aire ¦ hapësirë|hapësira ¦ żona|żoni|żoni|żoni|żoni
 # 🕸 Parrains, marraines et témoins sur la carte (partie 2)
-Parrains, marraines et témoins sur la carte ¦ Kumbarët dhe dëshmitarët në hartë ¦ Parrini, madrini u xhieda fuq il-mappa
+Parrains, marraines et témoins sur la carte ¦ Kumbarët dhe dëshmitarët në hartë ¦ Parrini, parriniet u xhieda fuq il-mappa
 Les liens (un par ligne) ¦ Lidhjet (një për rresht) ¦ Ir-rabtiet (waħda għal kull linja)
 D’où vient le témoin ¦ Nga vjen dëshmitari ¦ Minn fejn ġej ix-xhud
 D’où vient le parrain ¦ Nga vjen kumbari ¦ Minn fejn ġej il-parrinu
@@ -252,7 +252,7 @@ Liens dans le même village ¦ Lidhje në të njëjtin fshat ¦ Rabtiet fl-istes
 Anneau autour du point ¦ Unazë rreth pikës ¦ Ċirku madwar it-tikka
 Un chiffre seulement ¦ Vetëm një numër ¦ Numru biss
 Rôles montrés ¦ Rolet e shfaqura ¦ Rwoli murija
-Parrain, marraine, témoin ¦ Kumbar, kumbarë, dëshmitar ¦ Parrinu, madrina, xhud
+Parrain, marraine, témoin ¦ Kumbar, kumbarë, dëshmitar ¦ Parrinu, parrina, xhud
 Tous sauf curé et officier ¦ Të gjithë përveç priftit dhe nëpunësit ¦ Kollha ħlief il-kappillan u l-uffiċjal
 Traits montrés ¦ Vijat e shfaqura ¦ Linji murija
 À partir de 1 lien ¦ Nga 1 lidhje ¦ Minn rabta waħda
@@ -268,12 +268,12 @@ Clic : les liens derrière ce trait ¦ Kliko: lidhjet pas kësaj vije ¦ Ikklikk
 Calculé sur {a} dont le village est connu ; {b} sans lieu ne sont pas dessinés. ¦ Llogaritur mbi {a} me fshat të njohur; {b} pa vend nuk vizatohen. ¦ Ikkalkulat fuq {a} b’raħal magħruf; {b} mingħajr post ma jitpinġewx.
 Parrains et témoins : {a} entre {b}. ¦ Kumbarë dhe dëshmitarë: {a} midis {b}. ¦ Parrini u xhieda: {a} bejn {b}.
 Parrains et témoins : {n}. ¦ Kumbarë dhe dëshmitarë: {n}. ¦ Parrini u xhieda: {n}.
-Filleul ou époux ¦ Famullë ose bashkëshort ¦ Filjozz jew konjuġi
+Filleul ou époux ¦ Fëmijë i pagëzuar ose bashkëshort ¦ Filjozz jew konjuġi
 {n} autres · triés par date ¦ Edhe {n} · sipas datës ¦ {n} oħra · skont id-data
 Ouvrir dans le Réseau ¦ Hap në Rrjet ¦ Iftaħ fin-Netwerk
-PARRAINS ET TÉMOINS ¦ KUMBARË DHE DËSHMITARË ¦ PARRINI U XHIEDA
-Parrains et marraines ¦ Kumbarë dhe kumbara ¦ Parrini u madrini
-Parrains, marraines et témoins ¦ Kumbarë, kumbara dhe dëshmitarë ¦ Parrini, madrini u xhieda
+PARRAINS ET TÉMOINS ¦ KUMBARË DHE DËSHMITARË ¦ Parrini u xhieda
+Parrains et marraines ¦ Kumbarë dhe kumbara ¦ Parrini u parriniet
+Parrains, marraines et témoins ¦ Kumbarë, kumbara dhe dëshmitarë ¦ Parrini, parriniet u xhieda
 Prends les parrains, marraines et témoins de ta généalogie (« Depuis l’app »). ¦ Merr kumbarët dhe dëshmitarët nga gjenealogjia jote («Nga aplikacioni»). ¦ Ħu l-parrini, il-madrini u x-xhieda mill-ġenealoġija tiegħek (“Mill-app”).
 Les liens du 🕸 Réseau de relations, sur la carte : le village de l’acte et celui d’où vient le témoin. Les témoins vivants ne sont jamais comptés. ¦ Lidhjet e 🕸 Rrjetit të marrëdhënieve, në hartë: fshati i aktit dhe ai nga vjen dëshmitari. Dëshmitarët e gjallë nuk numërohen kurrë. ¦ Ir-rabtiet tan-🕸 Netwerk tar-relazzjonijiet, fuq il-mappa: ir-raħal tal-att u dak minn fejn ġej ix-xhud. Xhieda ħajjin qatt ma jingħaddu.
 Aucun lien avec un lieu pour ce choix. ¦ Asnjë lidhje me vend për këtë zgjedhje. ¦ L-ebda rabta b’post għal din l-għażla.
@@ -283,10 +283,10 @@ curé ¦ prift ¦ kappillan
 Curé ¦ Prift ¦ Kappillan
 tuteur ¦ kujdestar ¦ tutur
 Voisin ¦ Fqinj ¦ Ġar
-Officier ¦ Nëpunës ¦ Uffiċjal
+Officier ¦ Oficer ¦ Uffiċjal
 bapt. ¦ pagëz. ¦ magħm.
 naiss. ¦ lindje ¦ twel.
-mar. ¦ mart. ¦ żwieġ
+mar. ¦ mar. ¦ Tli.
 inh. ¦ varrim ¦ difna
 # ⚰️ Crises et épidémies (partie 3) — et les départs « Graphique » de 🕸
 Crises et épidémies (les années où les décès montent) ¦ Kriza dhe epidemi (vitet kur rriten vdekjet) ¦ Kriżijiet u epidemiji (is-snin meta l-imwiet jiżdiedu)
@@ -352,7 +352,7 @@ plus de ×5 ¦ më shumë se ×5 ¦ aktar minn ×5
 Écrire la commune et l’année près des ronds ¦ Shkruaj komunën dhe vitin pranë rrathëve ¦ Ikteb il-komun u s-sena ħdejn iċ-ċrieki
 À lire avec prudence : l’app compare des nombres de décès, elle ne sait pas pourquoi ils montent. Le repère est ce qui se passait à la même époque : une piste à vérifier dans les actes (cause notée, âge, mois). Sur de petits nombres, le hasard suffit parfois. ¦ Lexoje me kujdes: aplikacioni krahason numra vdekjesh, nuk e di pse rriten. Pika e referimit është ajo që ndodhte në të njëjtën kohë: një gjurmë për t’u verifikuar në akte (shkaku i shënuar, mosha, muaji). Me numra të vegjël ndonjëherë mjafton rastësia. ¦ Aqra b’attenzjoni: l-app tqabbel numri ta’ mwiet, ma tafx għaliex jiżdiedu. Il-punt ta’ referenza huwa dak li kien qed jiġri fl-istess żmien: traċċa li trid tiċċekkja fl-atti (kawża mniżżla, età, xahar). B’numri żgħar, xi drabi biżżejjed iċ-ċans.
 Autour de mes ancêtres ¦ Rreth paraardhësve të mi ¦ Madwar l-antenati tiegħi
-Parrains et marraines des baptêmes ¦ Kumbarët dhe kumbarat e pagëzimeve ¦ Parrini u madrini tal-magħmudijiet
+Parrains et marraines des baptêmes ¦ Kumbarët dhe kumbarat e pagëzimeve ¦ Parrini u parriniet tal-magħmudijiet
 Témoins des mariages ¦ Dëshmitarët e martesave ¦ Xhieda taż-żwiġijiet
 Tous les liens (parrains, témoins, déclarants…) ¦ Të gjitha lidhjet (kumbarë, dëshmitarë, deklarues…) ¦ Ir-rabtiet kollha (parrini, xhieda, dikjaranti…)
 années à voir ¦ vite për t’u parë ¦ snin x’tara

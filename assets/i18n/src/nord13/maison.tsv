@@ -178,7 +178,7 @@ Métal, acier ¦ Μέταλλο, ατσάλι ¦ Метал, стомана
 Fonte, fer forgé ¦ Χυτοσίδηρος, σφυρήλατο σίδερο ¦ Чугун, ковано желязо
 Laiton, bronze, doré ¦ Ορείχαλκος, μπρούντζος, επίχρυσο ¦ Месинг, бронз, позлата
 Zinc, fer-blanc ¦ Ψευδάργυρος, λευκοσίδηρος ¦ Цинк, тенекия
-Pierre ¦ Πέτρα ¦ Камък
+Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Μάρμαρο ¦ Мрамор
 Grès, terre cuite ¦ Ψημένος πηλός, τερακότα ¦ Каменина, теракота
 Faïence, porcelaine, émail ¦ Φαγεντιανή, πορσελάνη, σμάλτο ¦ Фаянс, порцелан, емайл
@@ -337,7 +337,7 @@ Dans la largeur ¦ Κατά πλάτος ¦ По ширината
 Est – ouest ¦ Ανατολή – δύση ¦ Изток – запад
 Nord – sud ¦ Βορράς – νότος ¦ Север – юг
 Débord ¦ Προεξοχή ¦ Стряха
-Couverture ¦ Επικάλυψη ¦ Покривно покритие
+Couverture ¦ Εξώφυλλο ¦ Корица
 Tuiles canal ¦ Κεραμίδια βυζαντινού τύπου ¦ Керемиди „турски тип“
 Tuiles plates ¦ Επίπεδα κεραμίδια ¦ Плоски керемиди
 Tuiles vernissées ¦ Εφυαλωμένα κεραμίδια ¦ Глазирани керемиди
@@ -870,7 +870,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Εμφάνιση, απ�
 Ne montrer que le mobilier et les objets d’autrefois ¦ Εμφάνιση μόνο των επίπλων και των αντικειμένων παλαιότερων εποχών ¦ Покажи само старинните мебели и предмети
 ＋ Créer un objet ¦ ＋ Δημιουργία αντικειμένου ¦ ＋ Създай предмет
 📦 Bibliothèque en ligne ¦ 📦 Διαδικτυακή βιβλιοθήκη ¦ 📦 Онлайн библиотека
-⚙️ Ranger ¦ ⚙️ Ταξινόμηση ¦ ⚙️ Подреди
+⚙️ Ranger ¦ ⚙️ Τακτοποίηση ¦ ⚙️ Подреди
 🕰 Ancien seulement ¦ 🕰 Μόνο παλιά ¦ 🕰 Само старинни
 Ovale ¦ Οβάλ ¦ Овал
 Triangle ¦ Τρίγωνο ¦ Триъгълник
@@ -1154,7 +1154,7 @@ Z Q S D, W A S D ou flèches : marcher · Maj : courir · la souris regarde · �
 Le rond en bas à gauche : marcher · glisser sur la vue : regarder · ✦ : toucher pour voir le souvenir ¦ Ο κύκλος κάτω αριστερά: περπάτημα · σύρσιμο στην προβολή: κοίταγμα · ✦: άγγιξε για να δεις την ανάμνηση ¦ Кръгът долу вляво: ходене · плъзгане по изгледа: оглеждане · ✦: докосни, за да видиш спомена
 Z Q S D, W A S D ou flèches : marcher · clic sur la vue : regarder avec la souris · ✦ : clic pour voir le souvenir · Échap : sortir ¦ W A S D ή βελάκια: περπάτημα · κλικ στην προβολή: κοίταγμα με το ποντίκι · ✦: κλικ για να δεις την ανάμνηση · Esc: έξοδος ¦ W A S D или стрелки: ходене · щракване в изгледа: оглеждане с мишката · ✦: щракни, за да видиш спомена · Esc: изход
 ✋ Arrêter la visite ¦ ✋ Διακοπή της επίσκεψης ¦ ✋ Спри разходката
-Autrefois ¦ Τότε ¦ Някога
+Autrefois ¦ Παλιά ¦ Някога
 Autrefois ou aujourd’hui ¦ Τότε ή σήμερα ¦ Някога или днес
 Arrêt suivant ¦ Επόμενη στάση ¦ Следваща спирка
 Arrêter la visite guidée ¦ Διακοπή της ξενάγησης ¦ Спри обиколката
@@ -1319,7 +1319,7 @@ Chaise cannée ¦ Καρέκλα με ψάθα (καναβάτσο) ¦ Стол 
 Jardinière ¦ Ζαρντινιέρα ¦ Сандъче за цветя
 Cage à oiseaux ¦ Κλουβί πουλιών ¦ Клетка за птици
 Aquarium ¦ Ενυδρείο ¦ Аквариум
-Console ¦ Κονσόλα ¦ Конзола
+Console ¦ Τραπέζι κονσόλα ¦ Конзолна масичка
 Bonheur-du-jour ¦ Γραφειάκι κυρίας (bonheur-du-jour) ¦ Дамско писалище (bonheur-du-jour)
 Canapé-lit, clic-clac ¦ Καναπές-κρεβάτι ¦ Разтегателен диван
 Potager (fourneau maçonné) ¦ Χτιστή εστία (potager) ¦ Зидано огнище (potager)
@@ -1388,7 +1388,7 @@ Meuble d’entrée ¦ Έπιπλο εισόδου ¦ Шкаф за антре
 Vestiaire métallique ¦ Μεταλλικό ερμάριο ¦ Метален гардероб
 Commode basse ¦ Χαμηλή συρταριέρα ¦ Нисък скрин
 Coffre à bois ¦ Κασόνι για ξύλα ¦ Сандък за дърва
-Secrétaire à abattant ¦ Γραμματέας με ανακλινόμενο καπάκι ¦ Секретер със спускащ се капак
+Secrétaire à abattant ¦ Γραφείο με καπάκι ¦ Секретер със спускащ се капак
 Bureau plat (ministre) ¦ Επίπεδο γραφείο (υπουργικό) ¦ Плоско бюро („министерско“)
 Bureau à cylindre ¦ Γραφείο με ρολό ¦ Бюро с ролетен капак
 Fauteuil de bureau ¦ Πολυθρόνα γραφείου ¦ Офис кресло

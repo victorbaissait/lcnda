@@ -1,0 +1,540 @@
+fr ¦ vi ¦ id
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Phóng to đến một tỉnh… ¦ 📍 Perbesar ke sebuah provinsi…
+Suisse entière ¦ Toàn bộ Thụy Sĩ ¦ Seluruh Swiss
+📍 Zoomer sur un canton… ¦ 📍 Phóng to đến một bang… ¦ 📍 Perbesar ke sebuah kanton…
+Luxembourg entier ¦ Toàn bộ Luxembourg ¦ Seluruh Luksemburg
+Europe entière ¦ Toàn bộ châu Âu ¦ Seluruh Eropa
+Scandinavie ¦ Scandinavia ¦ Skandinavia
+Europe centrale ¦ Trung Âu ¦ Eropa Tengah
+Balkans ¦ Bán đảo Ban-căng ¦ Balkan
+Limites des départements par-dessus les communes ¦ Ranh giới các tỉnh trên các xã ¦ Batas departemen di atas kota
+Limites des provinces par-dessus les communes ¦ Ranh giới các tỉnh trên các xã ¦ Batas provinsi di atas kota
+Limites des cantons par-dessus les communes ¦ Ranh giới các bang trên các xã ¦ Batas kanton di atas kota
+Mes deux couleurs… ¦ Hai màu của tôi… ¦ Dua warna saya…
+Couleur de la classe 1 ¦ Màu của lớp 1 ¦ Warna kelas 1
+Couleur de la classe 2 ¦ Màu của lớp 2 ¦ Warna kelas 2
+Couleur de la classe 3 ¦ Màu của lớp 3 ¦ Warna kelas 3
+Couleur de la classe 4 ¦ Màu của lớp 4 ¦ Warna kelas 4
+Couleur de la classe 5 ¦ Màu của lớp 5 ¦ Warna kelas 5
+Couleur de la classe 6 ¦ Màu của lớp 6 ¦ Warna kelas 6
+Couleur de la classe 7 ¦ Màu của lớp 7 ¦ Warna kelas 7
+Couleur de la classe 8 ¦ Màu của lớp 8 ¦ Warna kelas 8
+Couleur de la classe 9 ¦ Màu của lớp 9 ¦ Warna kelas 9
+Mes seuils… ¦ Ngưỡng của tôi… ¦ Ambang saya…
+Mes seuils (ex. 5; 10; 50) ¦ Ngưỡng của tôi (ví dụ: 5; 10; 50) ¦ Ambang saya (mis. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Nhóm (màu, không bắt buộc) ¦ Grup (warna, opsional)
+Lien (cousins germains…) ¦ Quan hệ (anh em họ…) ¦ Hubungan (sepupu sekali…)
+A (ligne) ¦ A (dòng) ¦ A (baris)
+B (colonne) ¦ B (cột) ¦ B (kolom)
+Couleur de A ¦ Màu của A ¦ Warna A
+Lissage (vide = automatique) ¦ Làm mịn (để trống = tự động) ¦ Penghalusan (kosong = otomatis)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Vòng tròn (km, ví dụ: 5, 10, 20, 50) ¦ Lingkaran (km, mis. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Số tổ tiên có thể (để trống = 2, 4, 8…) ¦ Kemungkinan (kosong = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Nhân đôi (1, 4, 16, 64…) ¦ Penggandaan (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Mất sớm: trước … tuổi ¦ Meninggal muda: sebelum … tahun
+Morts avant 1 an ¦ Mất trước 1 tuổi ¦ Meninggal sebelum usia 1 tahun
+Morts jeunes ¦ Mất sớm ¦ Meninggal muda
+Tranches de ¦ Khoảng mỗi ¦ Rentang per
+Distance moyenne ¦ Khoảng cách trung bình ¦ Jarak rata-rata
+Naissance : sourcée ¦ Sinh: có nguồn ¦ Kelahiran: bersumber
+Naissance : sans source ¦ Sinh: không có nguồn ¦ Kelahiran: tanpa sumber
+Naissance : manquante ¦ Sinh: thiếu ¦ Kelahiran: tidak ada
+Mariage : sourcée ¦ Kết hôn: có nguồn ¦ Pernikahan: bersumber
+Mariage : sans source ¦ Kết hôn: không có nguồn ¦ Pernikahan: tanpa sumber
+Mariage : manquante ¦ Kết hôn: thiếu ¦ Pernikahan: tidak ada
+Décès : sourcée ¦ Mất: có nguồn ¦ Kematian: bersumber
+Décès : sans source ¦ Mất: không có nguồn ¦ Kematian: tanpa sumber
+Décès : manquante ¦ Mất: thiếu ¦ Kematian: tidak ada
+# oublie-option
+Couleur « Dépouillé » ¦ Màu “Đã trích lục” ¦ Warna “Sudah diindeks”
+Couleur « Vu, rien trouvé » ¦ Màu “Đã xem, không tìm thấy gì” ¦ Warna “Sudah dilihat, tidak ada yang ditemukan”
+Couleur « À faire » ¦ Màu “Cần làm” ¦ Warna “Perlu dikerjakan”
+Couleur « Acte trouvé (source) » ¦ Màu “Đã tìm được giấy tờ (nguồn)” ¦ Warna “Akta ditemukan (sumber)”
+Correspondance (cousin) ¦ Trùng khớp (anh em họ) ¦ Kecocokan (sepupu)
+Logarithmique (petits cM lisibles) ¦ Logarit (cM nhỏ vẫn dễ đọc) ¦ Logaritmik (cM kecil tetap terbaca)
+Lissage (0 = automatique) ¦ Làm mượt (0 = tự động) ¦ Penghalusan (0 = otomatis)
+Trait de chaque ligne ¦ Độ dày mỗi đường ¦ Garis setiap baris
+Chiffre (facultatif) ¦ Chữ số (không bắt buộc) ¦ Angka (opsional)
+Toujours (sans se chevaucher) ¦ Luôn luôn (không chồng lên nhau) ¦ Selalu (tanpa tumpang tindih)
+Chaque image montre ¦ Mỗi hình ảnh thể hiện ¦ Setiap gambar menampilkan
+Grand secteur (12) ¦ Quạt lớn (12) ¦ Sektor besar (12)
+Nombre de mentions ¦ Số lần đề cập ¦ Jumlah penyebutan
+Elles se rencontrent ¦ Gặp nhau ¦ Keduanya bertemu
+Curseur ▶ ¦ Thanh trượt ▶ ¦ Penggeser ▶
+Bleu / rose ¦ Xanh / hồng ¦ Biru / merah muda
+Premier chiffre (↑) ¦ Chữ số đầu (↑) ¦ Angka pertama (↑)
+Commune (sans regrouper) ¦ Xã (không gộp nhóm) ¦ Kota (tanpa dikelompokkan)
+Dates de vie ¦ Ngày sinh và ngày mất ¦ Tanggal hidup
+Quartier (0, 1, 2…) ¦ Phần huy hiệu (0, 1, 2…) ¦ Kuartier (0, 1, 2…)
+Combien de quartiers ¦ Bao nhiêu phần ¦ Berapa kuartier
+Ancienne commune ¦ Xã cũ ¦ Kota lama
+Disparue (fusion) ¦ Đã sáp nhập (hợp nhất) ¦ Hilang (penggabungan)
+Autre valeur ¦ Giá trị khác ¦ Nilai lain
+Couleurs bien distinctes ¦ Màu phân biệt rõ ràng ¦ Warna yang jelas berbeda
+Archives municipales ¦ Lưu trữ thành phố ¦ Arsip kota
+De face ¦ Từ đằng trước ¦ Dari depan
+Nombre de billes ¦ Số viên bi ¦ Jumlah bola
+pers. ¦ người ¦ org.
+Égale ¦ Bằng nhau ¦ Sama
+Rail gris sous chaque barre ¦ Thanh xám dưới mỗi cột ¦ Rel abu-abu di bawah setiap batang
+Proportion (courbes comparables) ¦ Tỷ lệ (đường cong so sánh được) ¦ Proporsi (kurva dapat dibandingkan)
+Tige ¦ Thân ¦ Batang
+Bien droit ¦ Thẳng hoàn toàn ¦ Lurus sempurna
+Nom (mois, heure…) ¦ Tên (tháng, giờ…) ¦ Nama (bulan, jam…)
+Autres liens (implexe : doubles cousins…) ¦ Liên kết khác (trùng lặp tổ tiên: anh em họ kép…) ¦ Tautan lain (implex: sepupu ganda…)
+Possibles (vide = 1, 2, 4…) ¦ Khả năng (để trống = 1, 2, 4…) ¦ Kemungkinan (kosong = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Đến từ (để trống = suy đoán) ¦ Berasal dari (kosong = ditebak)
+Hauteur du dessin (vide = toute seule) ¦ Chiều cao hình vẽ (để trống = tự động) ¦ Tinggi gambar (kosong = otomatis)
+Testeur ¦ Người đã xét nghiệm ¦ Penguji
+Des ronds (taille = valeur) ¦ Hình tròn (kích thước = giá trị) ¦ Lingkaran (ukuran = nilai)
+Légende : case normale ¦ Chú giải: ô thường ¦ Legenda: sel normal
+Légende : bleu clair ¦ Chú giải: xanh nhạt ¦ Legenda: biru muda
+Légende : bleu ¦ Chú giải: xanh ¦ Legenda: biru
+# oublie-option
+Légende : noir ¦ Chú giải: đen ¦ Legenda: hitam
+Légende : pointillé ¦ Chú giải: chấm chấm ¦ Legenda: titik-titik
+Légende : rayé ¦ Chú giải: kẻ sọc ¦ Legenda: bergaris
+# oublie-app-js-211
+Archive papier ¦ Lưu trữ giấy ¦ Arsip kertas
+Archive bleu ¦ Lưu trữ xanh dương ¦ Arsip biru
+Archive vert ¦ Lưu trữ xanh lá ¦ Arsip hijau
+Archive rouge ¦ Lưu trữ đỏ ¦ Arsip merah
+Archive violet ¦ Lưu trữ tím ¦ Arsip ungu
+Archive orange ¦ Lưu trữ cam ¦ Arsip oranye
+Saumon clair ¦ Hồng cam nhạt ¦ Salmon muda
+Jaune doux ¦ Vàng dịu ¦ Kuning lembut
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Diễn viên, nghệ sĩ biểu diễn ¦ Aktor, performer
+Architecte ¦ Kiến trúc sư ¦ Arsitek
+Écrivain · journaliste ¦ Nhà văn · nhà báo ¦ Penulis · jurnalis
+Alpiniste ¦ Nhà leo núi ¦ Pendaki gunung
+Explorateur ¦ Nhà thám hiểm ¦ Penjelajah
+Savoir ¦ Tri thức ¦ Keilmuan
+Inventeur ¦ Nhà phát minh ¦ Penemu
+Vie publique ¦ Đời sống công cộng ¦ Kehidupan publik
+Homme / femme politique ¦ Chính trị gia ¦ Politikus
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Dấu trang (yêu thích) ¦ Penanda (favorit)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Chấm trạng thái (Sosa, còn sống, đang theo dõi…) ¦ Titik status (Sosa, hidup, dipantau…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ VĂN BẢN ¦ TEKS
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Nút không bóng ¦ Tombol tanpa bayangan
+Onglets de classeur ¦ Thẻ bìa hồ sơ ¦ Tab binder
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 Điều tra dân số SocFace (FranceArchives) ¦ 🧾 Sensus SocFace (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ Th 5 ¦ Kam.
+ven. ¦ Th 6 ¦ Jum.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Số liệu nghiên cứu của tôi ¦ 📊 Angka riset saya
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Số lần quay lại (bắt lại) ¦ 📊 Pengembalian (recapture)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Bọ cạp ¦ Kalajengking
+Lyre ¦ Thiên Cầm ¦ Lyra
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Trọng tâm theo thế hệ ¦ Pusat gravitasi per generasi
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Viện điều dưỡng ¦ Sanatorium
+Hippodromes ¦ Trường đua ngựa ¦ Pacuan kuda
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Thư viện: cờ Tây Âu ¦ 🚩 Galeri: bendera Eropa Barat
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Thư viện: cờ Bắc Âu ¦ 🚩 Galeri: bendera Eropa Utara
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Thư viện: cờ Trung Âu ¦ 🚩 Galeri: bendera Eropa Tengah
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Thư viện: cờ Nam Âu và Balkan ¦ 🚩 Galeri: bendera Eropa Selatan dan Balkan
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Thư viện: cờ Đông Âu ¦ 🚩 Galeri: bendera Eropa Timur
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Thư viện: cờ châu Mỹ ¦ 🚩 Galeri: bendera Amerika
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Thư viện: cờ châu Á ¦ 🚩 Galeri: bendera Asia
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Thư viện: cờ châu Phi ¦ 🚩 Galeri: bendera Afrika
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Thư viện: cờ châu Đại Dương ¦ 🚩 Galeri: bendera Oseania
+# oublie-heritage-lot8-ciel-m
+thermes ¦ suối nước nóng ¦ Pemandian air panas
+# oublie-heritage-telech-b-vi
+fontaine ¦ đài phun nước ¦ Air mancur
+# oublie-heritage-telech-b-vi
+lavoir ¦ máng giặt công cộng ¦ Tempat cuci umum
+puits ¦ giếng ¦ Sumur
+# oublie-app-ui-js-8
+recueils ¦ tuyển tập ¦ Kumpulan
+# oublie-heritage-telech-b-vi
+calvaire ¦ thánh giá ven đường ¦ Salib pinggir jalan
+oratoire ¦ miếu nhỏ ven đường ¦ kapel pinggir jalan
+pigeonnier ¦ chuồng bồ câu ¦ Kandang merpati
+borne ¦ cột mốc đường ¦ Patok jarak
+douane ¦ hải quan ¦ Bea cukai
+octroi ¦ thuế cửa ngõ thành phố ¦ Bea masuk kota
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Nhiễm sắc thể ¦ Kromosom
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Số liệu tra cứu của tôi ¦ Angka riset saya
+# oublie-look_formes
+Pleins ¦ Đặc ¦ Penuh
+# oublie-raccourcis
+clic ¦ nhấp chuột ¦ Klik
+# oublie-design_sheets
+Bandeau photo large ¦ Băng ảnh rộng ¦ Spanduk foto lebar
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Thứ tự các mục bên phải ảnh đang mở. Một mục bị ẩn vẫn giữ nội dung đã ghi trong đó: chỉ là không còn hiển thị nữa. ¦ Urutan bagian di sebelah kanan gambar yang dibuka. Bagian yang disembunyikan tetap menyimpan apa yang tertulis di dalamnya: hanya saja tidak lagi ditampilkan.
+# oublie-controle
+alertes ¦ cảnh báo ¦ Peringatan
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ GEDCOM (.ged) là định dạng mà mọi phần mềm gia phả đều đọc được: đó là định dạng bạn cần để gửi cây gia phả cho một người anh em họ hàng hoặc đưa lên Geneanet. ¦ GEDCOM (.ged) adalah format yang bisa dibaca semua perangkat lunak silsilah: itulah yang kamu perlukan untuk mengirim pohonmu ke sepupu atau mengunggahnya ke Geneanet.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Một bản sao của cây gia phả để mở bằng nhấp đúp, không cần ứng dụng hay internet. Không thể sửa đổi gì trong đó; người còn sống và hồ sơ riêng tư không có trong bản này. ¦ Salinan pohon untuk dibuka dengan klik dua kali, tanpa aplikasi dan tanpa internet. Tidak ada yang bisa diubah di dalamnya; orang yang masih hidup dan profil rahasia tidak disertakan.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Các phần mềm và trang web khác cũng đọc gia phả của bạn: Geneanet, Gramps, FamilySearch, lịch, danh bạ, Google Earth, Obsidian, Gephi. Với tệp dùng để chia sẻ, người còn sống và hồ sơ riêng tư được ẩn đi như trong GEDCOM “để chia sẻ”. ¦ Perangkat lunak dan situs lain membaca silsilahmu: Geneanet, Gramps, FamilySearch, kalendermu, kontakmu, Google Earth, Obsidian, Gephi. Untuk berkas yang akan dibagikan, orang yang masih hidup dan profil rahasia disembunyikan seperti di GEDCOM “untuk dibagikan”.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Mọi nguồn trong cơ sở dữ liệu của bạn, dành cho Zotero, EndNote, JabRef hoặc trình soạn thảo văn bản: tiêu đề, tác giả, nhà xuất bản hoặc cơ quan lưu trữ, ngày, địa chỉ, ký hiệu lưu trữ, ghi chú. Dấu thanh vẫn giữ nguyên. ¦ Semua sumber di basis datamu, untuk Zotero, EndNote, JabRef, atau pengolah kata: judul, penulis, penerbit atau layanan arsip, tanggal, alamat, kode arsip, catatan. Aksen tetap menjadi aksen.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Thứ tự cây gia phả theo số Sosa (tổ tiên) hoặc số d'Aboville (con cháu): người đó, cha mẹ, ông bà… ¦ Urutan pohon mengikuti nomor Sosa (leluhur) atau d’Aboville (keturunan): orangnya, orang tuanya, kakek-neneknya…
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Mỗi trang một hồ sơ: mỗi người bắt đầu ở đầu trang. Liền nhau: các hồ sơ nối tiếp, sách có ít trang hơn. ¦ Satu profil per halaman: setiap orang dimulai di bagian atas halaman. Berurutan: profil-profil mengalir terus, sehingga bukunya punya lebih sedikit halaman.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Tệp được đọc trước: bạn thấy sẽ thêm bao nhiêu người, gia đình, địa điểm và nguồn, và xuất phát từ đâu (Gramps, Ancestry, MyHeritage…). Mọi thứ được thêm bên cạnh cơ sở dữ liệu của bạn; ngay sau đó, “↶ Hoàn tác” sẽ gỡ bỏ tất cả. Với cây của người anh em họ, “Gộp một cây gia phả” trước hết so sánh từng hồ sơ. ¦ Berkas dibaca dulu: kamu melihat berapa orang, keluarga, tempat, dan sumber yang akan ditambahkan, serta dari mana asalnya (Gramps, Ancestry, MyHeritage…). Semuanya ditambahkan di samping basis datamu; segera setelah itu, “↶ Urungkan” menghapus semuanya. Untuk pohon sepupu, “Gabungkan pohon” membandingkan dulu profil demi profil.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Các tệp không phải cây gia phả: danh mục ghi chép của một hội, bảng Excel về gia đình bạn, tài liệu tham khảo thư mục, địa điểm từ Google Earth. Mỗi tệp đều được đọc trước: bạn thấy những gì sẽ vào, sửa các cột, và ngay sau đó, “↶ Hoàn tác” gỡ bỏ tất cả. ¦ Berkas yang bukan pohon: indeks catatan dari sebuah perkumpulan, tabel Excel keluarga, referensi bibliografi, tempat dari Google Earth. Setiap berkas dibaca dulu: kamu melihat apa yang akan masuk, memperbaiki kolom, dan segera setelah itu, “↶ Urungkan” menghapus semuanya.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ “Cơ sở dữ liệu” là một tệp chứa toàn bộ một gia phả. Bạn có thể có nhiều tệp (của bạn, của bạn bè) và chuyển từ tệp này sang tệp khác; không gì bị lẫn lộn. ¦ “Basis data” adalah berkas yang memuat seluruh silsilah. Kamu bisa punya beberapa (milikmu, milik temanmu) dan berpindah dari satu ke yang lain; tidak ada yang tercampur.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Đọc tệp mà không nhập gì và liệt kê những lỗi (liên kết hỏng, mã hóa, phiên bản): hữu ích khi nhập thất bại hoặc có vẻ thiếu sót. ¦ Membaca berkas tanpa mengimpor apa pun dan mendaftar apa yang bermasalah (tautan rusak, pengodean, versi): berguna saat impor gagal atau tampak tidak lengkap.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Tệp được phân tích trước: bạn thấy có bao nhiêu người, gia đình và nguồn trước khi xác nhận. Để thêm cây của người anh em họ vào cơ sở dữ liệu mà không bị trùng lặp, hãy dùng “Gộp một cây gia phả”. ¦ Berkas dianalisis dulu: kamu melihat berapa orang, keluarga, dan sumber yang ada sebelum mengonfirmasi. Untuk menambahkan pohon sepupu ke basis datamu tanpa duplikat, sebaiknya gunakan “Gabungkan pohon”.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ Tệp .ged xuất từ phần mềm của người anh em họ (Geneanet, Heredis, Ancestry…). Tệp chỉ được so sánh: không có gì vào cơ sở dữ liệu của bạn cho đến khi bạn kiểm tra và xác nhận tất cả. ¦ Berkas .ged yang diekspor dari perangkat lunak sepupumu (Geneanet, Heredis, Ancestry…). Hanya dibandingkan: tidak ada yang masuk ke basis datamu sebelum kamu memeriksa dan mengonfirmasi semuanya.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Công cụ quy đổi nghiên cứu ¦ Konverter riset
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ Trong kiểm tra cơ sở dữ liệu ¦ ✅ Dalam pemeriksaan basis data
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Địa điểm sự kiện không phải (hoặc không còn là) một xã vào thời điểm đó, trong 📍 Địa điểm. ¦ Tempat peristiwa yang pada tanggal itu bukan (atau sudah bukan) kota, di 📍 Tempat.
+📅 Dans la fenêtre d’un événement ¦ 📅 Trong cửa sổ một sự kiện ¦ 📅 Di jendela sebuah peristiwa
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ Một cảnh báo nhỏ dưới ô “Địa điểm”, với xã của thời đó. ¦ Peringatan kecil di bawah kotak “Tempat”, dengan kota pada masa itu.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 Trong “Phần liên quan đến người đó” ¦ 🔎 Di “Yang menyangkut dirinya”
+Les communes de l’époque des actes de la personne. ¦ Các xã vào thời của giấy tờ của người đó. ¦ Kota pada masa akta orang tersebut.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Không nhắc nhở ¦ Tanpa pengingat
+Tous les mois ¦ Mỗi tháng ¦ Setiap bulan
+Tous les 3 mois ¦ Mỗi 3 tháng ¦ Setiap 3 bulan
+Tous les 6 mois ¦ Mỗi 6 tháng ¦ Setiap 6 bulan
+Tous les ans ¦ Mỗi năm ¦ Setiap tahun
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Trên Geneanet, mở “Cây của tôi” rồi “Nhập tệp GEDCOM” (cập nhật Gedcom). ¦ Di Geneanet, buka “Pohonku”, lalu “Impor berkas GEDCOM” (pembaruan GEDCOM).
+Choisis le fichier que l’app vient de préparer. ¦ Chọn tệp mà ứng dụng vừa chuẩn bị. ¦ Pilih berkas yang baru saja disiapkan aplikasi.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Lưu ý lựa chọn Geneanet đưa ra: “Thay thế cây” sẽ xóa những gì có ở đó; “Thêm một nhánh” thì giữ lại. Nếu còn nghi ngờ, hãy nhờ Geneanet hỗ trợ. ¦ Hati-hati dengan pilihan yang ditawarkan Geneanet: “Ganti pohon” menghapus yang ada di sana; “Tambahkan cabang” menyimpannya. Jika ragu, mintalah bantuan Geneanet.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Người còn sống và hồ sơ riêng tư vẫn được ẩn (“Người còn sống”). ¦ Orang yang masih hidup dan profil rahasia tetap tersembunyi (“Orang yang masih hidup”).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Trên Geneanet, mở “Cây của tôi”, rồi “Xuất cây của tôi” theo định dạng GEDCOM. ¦ Di Geneanet, buka “Pohonku”, lalu “Ekspor pohonku” dalam format GEDCOM.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Tải tệp xuống khi nó sẵn sàng (Geneanet có thể gửi qua email). ¦ Unduh berkas saat sudah siap (Geneanet mungkin mengirimnya lewat email).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Quay lại đây và chọn tệp này: ứng dụng sẽ so sánh với cơ sở dữ liệu của bạn, và không có gì được thêm vào nếu chưa có sự đồng ý của bạn. ¦ Kembali ke sini dan pilih berkas ini: aplikasi membandingkannya dengan basis datamu, dan tidak ada yang ditambahkan tanpa persetujuanmu.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Thiên thạch ¦ ☄️ Meteorit
+🌡️ Climat ¦ 🌡️ Khí hậu ¦ 🌡️ Iklim
+🏔️ Glaciers ¦ 🏔️ Sông băng ¦ 🏔️ Gletser
+🏺 Sites anciens ¦ 🏺 Di chỉ cổ ¦ 🏺 Situs kuno
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Hồ sơ một người: lãnh chúa, cha xứ, mục sư… của một công trình có hồ sơ (chỉ khi có). ¦ Profil seseorang: tuan tanah, pastor paroki, pendeta… dari sebuah bangunan yang punya profil (hanya jika ada).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ điệu múa, nhạc cụ, bài hát; suối và các thánh; đài tưởng niệm liệt sĩ; cựu học sinh các trường lớn (grandes écoles) ¦ tarian, alat musik, nyanyian; air mancur dan orang kudus; monumen perang; alumni Grandes Écoles
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ âm thanh, video và ảnh (hiển thị từ Commons); phim cũ của xã (trực tuyến) ¦ suara, video dan foto (ditampilkan dari Commons); film lama kota ini (daring)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ các điểm ghi âm của “Gió Bắc và Mặt Trời” (tên, vị trí, tệp âm thanh) ¦ titik rekaman “Angin Utara dan Matahari” (nama, posisi, berkas suara)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ ghi nhận về chó sói (và gấu, hải ly, linh miêu từ các bộ dữ liệu khác) theo tỉnh và thập kỷ ¦ catatan serigala (dan beruang, berang-berang, lynx dari set data lain) per departemen dan dekade
+départements dont les cahiers de doléances sont en ligne ¦ các tỉnh có sổ thỉnh nguyện (cahiers de doléances) trực tuyến ¦ departemen yang cahiers de doléances-nya daring
+transcriptions de cahiers de doléances (lien) ¦ bản chép sổ thỉnh nguyện (liên kết) ¦ transkripsi cahiers de doléances (tautan)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ phim cũ thuộc phạm vi công cộng hoặc giấy phép tự do (trực tuyến) ¦ film lama domain publik atau berlisensi bebas (daring)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Dân số thế giới, CO₂, nhiệt độ ¦ Populasi dunia, CO₂, suhu
+Wikipédia (listes des novae et des supernovae) ¦ Wikipedia (danh sách các sao mới và siêu tân tinh) ¦ Wikipedia (daftar nova dan supernova)
+Premières ascensions datées ¦ Các lần leo núi đầu tiên có ghi ngày ¦ Pendakian pertama yang bertanggal
+Résidences datées des écrivains, artistes, savants ¦ Nơi cư trú có ghi ngày của nhà văn, nghệ sĩ, học giả ¦ Tempat tinggal bertanggal para penulis, seniman, ilmuwan
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipedia (Route Napoléon, cuộc chạy trốn đến Varennes, chuyến tuần du nước Pháp của Charles IX…) ¦ Wikipedia (Route Napoléon, pelarian ke Varennes, tur Prancis Charles IX…)
+Étapes datées des grands voyages ¦ Các chặng có ghi ngày của những chuyến đi lớn ¦ Tahap bertanggal dari perjalanan besar
+Les papes et leurs dates ¦ Các giáo hoàng và năm trị vì ¦ Para paus dan tanggalnya
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipedia, Wikisource, Internet Archive (văn bản thuộc phạm vi công cộng), tập bản đồ Ancien Régime ¦ Wikipedia, Wikisource, Internet Archive (teks domain publik), atlas Ancien Régime
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Thợ bạn (compagnons), huân chương, hôn nhân, tang lễ, vú nuôi, thuế muối (gabelle), thuế cửa khẩu đô thị (octroi), chiếu sáng ¦ compagnons, dekorasi, pernikahan, berkabung, ibu susu, gabelle, bea masuk kota, penerangan
+Gravures d’uniformes du domaine public ¦ Tranh khắc đồng phục thuộc phạm vi công cộng ¦ Gambar ukiran seragam domain publik
+licence de chaque image ¦ giấy phép của từng hình ảnh ¦ lisensi tiap gambar
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (báo địa phương cũ) ¦ BnF, data.bnf.fr (pers lokal lama)
+Les journaux anciens des départements ¦ Báo cũ của các tỉnh ¦ Koran lama dari departemen-departemen
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Lở tuyết lịch sử có ghi ngày và vị trí ¦ Longsoran salju bersejarah yang bertanggal dan berlokasi
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipedia (các câu chính xác) và NOAA NCEI ¦ Wikipedia (kalimat persis) dan NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Các đợt phun trào đã làm hỏng mùa màng ¦ Letusan yang merusak panen
+Épaves et naufrages des côtes d’Europe ¦ Xác tàu và đắm tàu ngoài khơi châu Âu ¦ Bangkai kapal dan kapal karam di pantai Eropa
+Relais de poste aux chevaux (incomplet) ¦ Trạm trung chuyển ngựa bưu điện (chưa đầy đủ) ¦ Pos kuda pengganti (tidak lengkap)
+Biens patrimoniaux du Québec : nom, position, date ¦ Di sản của Quebec: tên, vị trí, ngày ¦ Properti warisan Quebec: nama, posisi, tanggal
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, hang ngầm), trực tuyến ¦ BRGM, Géorisques (BDMvt, rongga bawah tanah), daring
+Mouvements de terrain et cavités d’une commune ¦ Sạt lở đất và hang động của một xã ¦ Pergerakan tanah dan rongga di sebuah kota
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (độ cao RGE ALTI®, địa danh BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (ketinggian RGE ALTI®, nama tempat BD TOPO®, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Địa hình để tính thời gian đi bộ; địa danh và thửa đất của nó ¦ Relief untuk waktu jalan kaki; nama tempat dan petak tanahnya
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, tệp người đã mất (đã nhập vào ứng dụng) ¦ INSEE, berkas orang meninggal (sudah diimpor ke aplikasi)
+La carte de son nom ¦ Bản đồ họ của họ ¦ Peta nama keluarganya
+Tous les relais de chaque route (lien) ¦ Tất cả các trạm trung chuyển của mỗi con đường (liên kết) ¦ Semua pos pergantian di setiap jalan (tautan)
+Enquête permanente sur les avalanches (INRAE) ¦ Khảo sát lở tuyết thường xuyên (INRAE) ¦ Survei longsoran permanen (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Không truy cập được trang từ xưởng xây dựng (mạng bị từ chối): giấy phép chưa kiểm tra, không sao chép gì; chỉ có liên kết. ¦ Situs tidak bisa dijangkau dari bengkel konstruksi (jaringan ditolak): lisensi belum diperiksa, tidak ada yang disalin; hanya tautan.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Trang và dữ liệu mở (donneesquebec.ca) không truy cập được: giấy phép chưa kiểm tra; hồ sơ không được sao chép, mỗi di sản dẫn đến hồ sơ riêng của nó. ¦ Situs dan data terbuka (donneesquebec.ca) tidak bisa dijangkau: lisensi belum diperiksa; profil tidak disalin, setiap properti mengarah ke profilnya sendiri.
+Dictionnaire historique de la Suisse (DHS) ¦ Từ điển lịch sử Thụy Sĩ (DHS) ¦ Kamus Sejarah Swiss (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Trang không truy cập được: giấy phép chưa kiểm tra; chỉ có liên kết. ¦ Situs tidak bisa dijangkau: lisensi belum diperiksa; hanya tautan.
+Recensement des États-Unis de 1950 (NARA) ¦ Tổng điều tra dân số Hoa Kỳ 1950 (NARA) ¦ Sensus Amerika Serikat 1950 (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Thuộc phạm vi công cộng, nhưng không sao chép gì: liên kết tìm kiếm trong “Tìm ở đâu”. ¦ Domain publik, tetapi tidak ada yang disalin: tautan pencarian di “Di mana mencari”.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (khảo cổ học dưới nước) ¦ DRASSM (arkeologi bawah laut)
+Pas de données ouvertes trouvées : non utilisé. ¦ Không tìm thấy dữ liệu mở: không dùng. ¦ Tidak ada data terbuka yang ditemukan: tidak digunakan.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Trang web không truy cập được: giấy phép chưa kiểm tra; thay vào đó dùng cơ sở dữ liệu của NOAA (thuộc phạm vi công cộng). ¦ Situs tidak dapat dijangkau: lisensi belum diperiksa; basis data NOAA (domain publik) digunakan sebagai gantinya.
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Phong tục, thời gian cấm, muối, gió, vùng đất, mẫu chữ viết ¦ Adat, masa larangan, garam, angin, wilayah, model penulisan
+Wikipédia, les 366 pages des jours ¦ Wikipedia, 366 trang của các ngày ¦ Wikipedia, 366 halaman hari-hari
+Dictons et saints du jour ¦ Tục ngữ và các thánh trong ngày ¦ Pepatah dan santo hari ini
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), tệp PDF từ Wikimedia Commons (văn bản do Internet Archive đọc) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), berkas PDF dari Wikimedia Commons (teks dibaca oleh Internet Archive)
+Abréviations latines et leur page ¦ Chữ viết tắt Latin và trang của chúng ¦ Singkatan Latin dan halamannya
+domaine public (PD-old-70, marque du domaine public) ¦ phạm vi công cộng (PD-old-70, dấu phạm vi công cộng) ¦ domain publik (PD-old-70, tanda domain publik)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Sách học đường ¦ 📚 Buku sekolah
+🧸 Jouets ¦ 🧸 Đồ chơi ¦ 🧸 Mainan
+🍬🚗 Marques et voitures ¦ 🍬🚗 Nhãn hiệu và ô tô ¦ 🍬🚗 Merek dan mobil
+🔊 Les sons de son époque ¦ 🔊 Âm thanh của thời đại họ ¦ 🔊 Bunyi pada zamannya
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Những gì được nghe trên máy hát năm họ 20 tuổi (đĩa 78 vòng và trụ miễn phí từ Internet Archive; Europeana với khóa của bạn). ¦ Bunyi yang terdengar di fonograf pada tahun ketika kamu berusia 20 tahun (78 rpm dan silinder gratis dari Internet Archive; Europeana dengan kunci kamu).
+🎼 Les chansons de son enfance ¦ 🎼 Các bài hát thời thơ ấu ¦ 🎼 Lagu masa kecil
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Những bài hát ra mắt khi còn nhỏ, kèm bản nhạc miễn phí của IMSLP khi có. ¦ Lagu-lagu yang dirilis saat kamu masih kecil, dengan partitur gratis dari IMSLP jika ada.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Thư và kỷ vật thời 1914-1918 ¦ 💌 Surat dan kenangan 14-18
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Thư, ảnh và đồ vật từ năm 1914-1918 của địa phương họ trên Europeana 1914-1918 (khóa Europeana miễn phí). ¦ Surat, foto, dan benda dari 14-18 dari kota asalnya di Europeana 1914-1918 (kunci Europeana gratis).
+📷 Photos anciennes sur Europeana ¦ 📷 Ảnh cổ trên Europeana ¦ 📷 Foto lama di Europeana
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Ảnh cổ của địa phương theo giấy phép tự do, để lưu trong tư liệu (khóa Europeana miễn phí). ¦ Foto lama dari kota dengan lisensi bebas, untuk disimpan di media (kunci Europeana gratis).
+🐦 Les oiseaux de son village ¦ 🐦 Các loài chim ở làng họ ¦ 🐦 Burung di desanya
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Các loài chim phổ biến thấy gần địa phương (GBIF) và tiếng hót của chúng (xeno-canto, khóa miễn phí). ¦ Burung umum yang terlihat di dekat kota (GBIF) dan kicauannya (xeno-canto, kunci gratis).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Hoa dại ở vùng họ ¦ 🌼 Bunga liar di daerahnya
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Hoa dại phổ biến thấy gần địa phương (GBIF), kèm hình ảnh. ¦ Bunga liar umum yang terlihat di dekat kota (GBIF), dengan gambar.
+📚 Les livres d’école de son enfance ¦ 📚 Sách học đường thời thơ ấu ¦ 📚 Buku sekolah masa kecil
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ Sách lớp học từ 7 đến 13 tuổi, đọc trên Wikisource hoặc Internet Archive. ¦ Buku pelajaran usia 7 sampai 13 tahun, untuk dibaca di Wikisource atau Internet Archive.
+🧸 Les jouets de son enfance ¦ 🧸 Đồ chơi thời thơ ấu ¦ 🧸 Mainan masa kecil
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ Đồ chơi của thập niên họ 6 tuổi (hình từ Wikimedia Commons). ¦ Mainan dari dekade saat kamu berusia 6 tahun (gambar dari Wikimedia Commons).
+🍬 Les marques nées de son vivant ¦ 🍬 Các nhãn hiệu ra đời khi còn sống ¦ 🍬 Merek yang lahir selama masa hidup
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, Con bò cười, Ripolin… và tuổi của họ khi mỗi thương hiệu ra đời. ¦ Banania, La Vache qui rit, Ripolin… dan usia orang tersebut saat masing-masing lahir.
+🚗 Les voitures de ses 30 ans ¦ 🚗 Ô tô thời 30 tuổi ¦ 🚗 Mobil saat berusia 30 tahun
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ Ô tô và xe hai bánh ra mắt quanh tuổi 30 của họ. ¦ Mobil dan sepeda motor yang dirilis sekitar usia 30 tahun.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Sách nấu ăn thời đại họ ¦ 🍰 Buku masak dari zaman itu
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Công thức từ một sách nấu ăn thời đại họ (phạm vi công cộng), thêm vào sổ công thức gia đình. ¦ Resep dari buku masak zaman itu (domain publik), untuk ditambahkan ke buku resep keluarga.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Chuông ¦ 🔔 Lonceng
+🌿 Herbiers ¦ 🌿 Bộ sưu tập thực vật khô ¦ 🌿 Herbarium
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Đài đá và thánh giá ven đường (Wikidata) ¦ ✝️ Kalvari dan salib jalan (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Đài đá và thánh giá ven đường (OpenStreetMap) ¦ ✝️ Kalvari dan salib jalan (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Nhà giặt công cộng, giếng và đài phun nước (Wikidata) ¦ ⛲ Tempat cuci, sumur dan air mancur (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Nhà giặt công cộng, giếng và đài phun nước (OpenStreetMap) ¦ ⛲ Tempat cuci, sumur dan air mancur (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Lò bánh mì và chuồng bồ câu (Wikidata) ¦ 🍞 Oven roti dan kandang merpati (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Lò bánh mì và chuồng bồ câu (OpenStreetMap) ¦ 🍞 Oven roti dan kandang merpati (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Cột mốc, trạm thu thuế đô thị và trạm hải quan (Wikidata) ¦ 🪨 Patok batas, bea masuk kota dan bea cukai (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Cột mốc, trạm thu thuế đô thị và trạm hải quan (OpenStreetMap) ¦ 🪨 Patok batas, bea masuk kota dan bea cukai (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Chăn thả di cư và lều của người chăn cừu (Wikidata) ¦ 🐑 Transhumansi dan pondok gembala (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Chăn thả di cư và lều của người chăn cừu (OpenStreetMap) ¦ 🐑 Transhumansi dan pondok gembala (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Nhà thờ Tin Lành và giáo đường Do Thái (Wikidata) ¦ 🕍 Gereja Protestan dan sinagoga (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Nhà thờ Tin Lành và giáo đường Do Thái (OpenStreetMap) ¦ 🕍 Gereja Protestan dan sinagoga (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Trò chơi truyền thống ¦ 🎲 Permainan tradisional
+📜 Latin (Wiktionnaire) ¦ 📜 Tiếng Latinh (Wiktionary) ¦ 📜 Latin (Wiktionnaire)
+📅 Almanachs ¦ 📅 Niên lịch ¦ 📅 Almanak
+# oublie-telech_k
+Lien. ¦ Liên kết. ¦ Tautan.
+# oublie-telech_l
+Liens. ¦ Các liên kết. ¦ Tautan.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Họ có thể đã thấy… — sao chổi lớn và cực quang lớn ¦ Mereka mungkin pernah melihat… — komet besar dan aurora besar
+Intitulés de métiers historiques et leur code HISCO ¦ Chức danh nghề nghiệp lịch sử và mã HISCO của chúng ¦ Judul pekerjaan bersejarah dan kode HISCO-nya
+Décès, mortalité et espérance de vie à la naissance par département ¦ Tử vong, tỷ lệ tử vong và tuổi thọ khi sinh theo tỉnh ¦ Kematian, mortalitas, dan harapan hidup saat lahir menurut departemen
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Sinh và tử theo nơi cư trú ở xã, 2008 → 2025 ¦ Kelahiran dan kematian menurut kota tempat tinggal, 2008 → 2025
+Métiers et lieux de travail ¦ Nghề nghiệp và nơi làm việc ¦ Pekerjaan dan tempat kerja
+Le monde autour — grands événements de France et du monde ¦ Thế giới xung quanh — sự kiện lớn ở Pháp và trên thế giới ¦ Dunia di sekitar — peristiwa besar di Prancis dan dunia
+Prix et salaires de référence ¦ Giá cả và tiền lương tham chiếu ¦ Harga dan upah acuan
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Các xã của Pháp: vị trí và tỉnh lỵ của tổng trước 2015 ¦ Kota-kota di Prancis: posisi dan ibu kota kanton sebelum 2015
+Liste des inventaires d’archives ¦ Danh sách bản kê tài liệu lưu trữ ¦ Daftar inventaris arsip
+Fours à pain communaux et pigeonniers ¦ Lò bánh mì và chuồng bồ câu của xã ¦ Oven roti desa dan merpati
+Clarté artificielle du ciel la nuit ¦ Độ sáng nhân tạo của bầu trời đêm ¦ Kecerahan buatan langit malam
+Température de chaque hiver ¦ Nhiệt độ mỗi mùa đông ¦ Suhu setiap musim dingin
+Sécheresse ou humidité de chaque été ¦ Hạn hán hoặc độ ẩm mỗi mùa hè ¦ Kekeringan atau kelembapan setiap musim panas
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Những gì được nghe ở làng: các câu trích từ Wikipedia, sao chép … ¦ Yang terdengar di desa: kalimat dari Wikipedia, disalin …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Câu đầu tiên của các bài Wikipedia về từng chủ đề trong bộ… ¦ Kalimat pertama artikel Wikipedia tentang setiap subjek dalam kumpulan…
+Suisse : le lieu d'origine ¦ Thụy Sĩ: nơi xuất xứ ¦ Swiss: tempat asal
+Ce que disaient les tables de mortalité anciennes ¦ Các bảng tử vong xưa đã nói gì ¦ Apa yang dikatakan tabel mortalitas kuno
+Noms de lieux du Québec, avec leur statut ¦ Địa danh Québec, kèm tình trạng ¦ Nama tempat di Quebec, beserta statusnya
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Các chặng thắng của Tour de France và áo vàng khi kết thúc… ¦ Pemenang etape Tour de France dan jersey kuning pada akhir …
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Khối “🤝 Mạng lưới của họ” trên hồ sơ ¦ 👤 Blok “🤝 Jaringannya” di profil
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Bạn bè, hàng xóm, đối tác, thầy, người giám hộ… của người đó, kèm ngày, nơi và nguồn. ¦ Teman, tetangga, rekan, guru, wali… orang tersebut, dengan tanggal, tempat, dan sumber.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Danh sách trong Danh sách → 🧰 Dữ liệu ¦ 📋 Daftar di Daftar → 🧰 Data
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Mọi quan hệ ngoài gia đình, để sắp xếp, lọc, xuất. ¦ Semua hubungan di luar keluarga, untuk diurutkan, disaring, dan diekspor.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 Trong biểu đồ “Mạng lưới xã hội” ¦ 🕸 Pada diagram “Jaringan sosial”
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Các quan hệ được thêm cho nhân chứng, cha đỡ đầu và hàng xóm điều tra dân số. ¦ Hubungan yang ditambahkan ke saksi, ayah baptis, dan tetangga sensus.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Liên kết tình cảm trên sơ đồ gia phả ¦ 💞 Ikatan emosional di genogram
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Rất thân, xung đột, xa cách, đã cắt đứt, bạn bè: một đường nối giữa hai ô. ¦ Sangat dekat, berkonflik, jauh, putus hubungan, berteman: garis di antara dua kotak.
+# oublie--dashboard
+Écrire aux archives ¦ Viết thư cho lưu trữ ¦ Tulis ke arsip
+# oublie--agenda
+Anniversaires des animaux ¦ Sinh nhật thú cưng ¦ Ulang tahun hewan peliharaan
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (địa hình và ảnh hiện tại) ¦ USGS — The National Map (topografi dan citra terkini)
+# oublie-viewer_prefs
+Note sur le média ¦ Ghi chú về tư liệu ¦ Catatan tentang media
+# oublie-montage_prefs
+Modifier le son ¦ Chỉnh âm thanh ¦ Ubah suara
+Traitement de texte (à la Word) ¦ Xử lý văn bản (như Word) ¦ Pengolah kata (seperti Word)
+Tableur (à la Excel) ¦ Bảng tính (như Excel) ¦ Spreadsheet (seperti Excel)
+Bâtiments et symboles ¦ Tòa nhà và biểu tượng ¦ Bangunan dan simbol
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Đánh dấu những gì muốn hiển thị, sắp xếp bằng ↑ ↓ (hoặc kéo ⠿). Cũng có trong mỗi trình chỉnh sửa: “⚙️ Tuỳ chỉnh”. Các bộ trên là của “🎬 Dựng video”. ¦ Centang apa yang ingin ditampilkan, atur dengan ↑ ↓ (atau dengan menyeret ⠿). Ini juga ada di setiap editor: “⚙️ Sesuaikan”. Kumpulan di atas adalah yang ada di “🎬 Penyuntingan video”.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Ghi chép cân nặng và chiều cao ¦ Catatan berat dan tinggi badan
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Cài đặt công cụ và mô hình khuyến nghị ¦ Pasang mesin dan model yang disarankan
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — chữ viết tay từ thế kỷ XVI đến XXI ¦ McCATMuS — tulisan tangan abad ke-16 hingga ke-21
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Sổ đăng ký giáo xứ và hộ tịch Pháp (thế kỷ XVII–XIX), thư từ, sổ tay, bưu thiếp; cũng hoạt động với chữ viết hiện nay và văn bản in. ¦ Register paroki dan catatan sipil Prancis (abad XVII–XIX), surat, buku catatan, kartu pos; juga berfungsi pada tulisan tangan masa kini dan teks cetak.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Chủ yếu tiếng Pháp, và các ngôn ngữ khác viết bằng chữ Latinh (tiếng Anh, tiếng Tây Ban Nha…) ¦ Terutama bahasa Prancis, dan bahasa lain dengan aksara Latin (Inggris, Spanyol…)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Tiếng Latinh của sổ sách và giấy tờ cổ, văn kiện. Với sổ tiếng Latinh thế kỷ XVII hoặc XVIII, hãy thử thêm McCATMuS. ¦ Bahasa Latin dari register dan akta lama, piagam. Untuk register berbahasa Latin abad XVII atau XVIII, coba juga McCATMuS.
+Latin, ancien et moyen français, espagnol, italien… ¦ Tiếng Latinh, tiếng Pháp cổ và trung đại, tiếng Tây Ban Nha, tiếng Ý… ¦ Latin, Prancis Kuno dan Pertengahan, Spanyol, Italia…
+Registres germanophones du XIXᵉ siècle. ¦ Sổ đăng ký tiếng Đức thế kỷ XIX. ¦ Register berbahasa Jerman abad XIX.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Tạo widget riêng cho bảng điều khiển, không cần lập trình: từ đầu, từ một widget của ứng dụng, widget của bạn hoặc một ví dụ. Sau đó chúng xuất hiện ở cột bên trái của bảng điều khiển. Biểu đồ lớn trong thẻ Biểu đồ: Trình chỉnh sửa biểu đồ. ¦ Buat widget kamu sendiri untuk dasbor, tanpa pemrograman: dari nol, dari salah satu widget aplikasi, dari widget kamu, atau dari contoh. Widget tersebut kemudian muncul di kolom kiri dasbor. Untuk grafik besar di tab Grafik: Editor grafik.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Tạo thẻ riêng trong thanh trên cùng, không cần lập trình: một trang widget như bảng điều khiển (widget của ứng dụng, widget của bạn, danh sách, biểu đồ của bạn), hoặc lối tắt đến một màn hình của ứng dụng. Bắt đầu từ đầu, từ một thẻ có sẵn hoặc từ mẫu. ¦ Buat tab kamu sendiri di bilah atas, tanpa pemrograman: halaman widget seperti dasbor (widget aplikasi, widget kamu, daftar kamu, grafik kamu), atau pintasan ke layar aplikasi. Mulai dari nol, dari tab yang sudah ada, atau dari templat.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Địa điểm và 👥 Trùng lặp ¦ Tempat dan 👥 Duplikat
+# oublie-export
+Agenda des anniversaires ¦ Lịch sinh nhật ¦ Kalender ulang tahun
+le titre, le sous-titre, l’auteur ¦ tiêu đề, phụ đề, tác giả ¦ judul, subjudul, penulis
+une par personne ¦ mỗi người một mục ¦ satu per orang
+toutes les dates de la branche ¦ mọi ngày trong nhánh ¦ semua tanggal dalam cabang
+ton texte d’introduction ¦ đoạn giới thiệu của bạn ¦ teks pengantar kamu
+personnes, périodes, noms les plus portés ¦ người, giai đoạn, họ phổ biến nhất ¦ orang, periode, nama keluarga yang paling umum
+ton texte de conclusion ¦ đoạn kết luận của bạn ¦ teks penutup kamu
+écrite d’après les événements ¦ viết theo các sự kiện ¦ ditulis berdasarkan peristiwa
+les événements datés ¦ các sự kiện có ngày ¦ peristiwa yang bertanggal
+portrait et photos liées ¦ chân dung và ảnh liên kết ¦ potret dan foto terkait
+les notes de la fiche ¦ ghi chú của hồ sơ ¦ catatan pada profil
+Ouvrir pour imprimer ou PDF ¦ Mở để in hoặc xuất PDF ¦ Buka untuk dicetak atau PDF
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Các trạm ở Đức, Hà Lan, Đan Mạch, Vương quốc Anh, Tây Ban Nha, Ba Lan, Séc, Ý, Bồ Đào Nha và Slovakia + tái tạo 20CR (1836–1939) và ERA5 trên toàn châu Âu ¦ Stasiun di Jerman, Belanda, Denmark, Inggris Raya, Spanyol, Polandia, Ceko, Italia, Portugal dan Slowakia + rekonstruksi 20CR (1836–1939) dan ERA5 di seluruh Eropa
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 trạm (kể cả nước Nga phía đông dãy Ural, Thổ Nhĩ Kỳ và Caucase) ¦ ≈ 1 800 stasiun (termasuk Rusia di timur Ural, Turki, dan Kaukasus)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 trạm (Úc, New Zealand, các đảo Thái Bình Dương) ¦ ≈ 1 000 stasiun (Australia, Selandia Baru, kepulauan Pasifik)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 trạm ở các nước mà gói Châu Âu không có (Áo, Scandinavia, Đông Âu, Nga đến dãy Ural…) ¦ ≈ 1 200 stasiun di negara yang tidak dicakup paket Eropa (Austria, Skandinavia, Eropa Timur, Rusia hingga Ural…)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Tên cũ của địa điểm: các dạng cũ có niên đại, kèm nguồn, cho các tỉnh đã có từ điển xuất bản ¦ Nama tempat lama: bentuk lama yang bertanggal, beserta sumbernya, untuk departemen yang kamusnya sudah diterbitkan
+Livré avec l’app ¦ Đi kèm ứng dụng ¦ Disertakan dengan aplikasi
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Địa danh có người ở (thôn xóm, trang trại, cối xay…) và không có người ở, kèm vị trí ¦ Nama tempat berpenghuni (dusun, peternakan, kincir…) dan tidak berpenghuni, beserta posisinya
+Pack « Lieux-dits » de chaque département ¦ Gói “Địa danh” của mỗi tỉnh ¦ Paket “Nama tempat” untuk setiap departemen
+Noms et codes des communes ¦ Tên và mã các xã ¦ Nama dan kode kota
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Công trình được bảo vệ như Di tích lịch sử (nhà thờ, lâu đài, thánh giá…) ¦ Bangunan yang dilindungi sebagai Monumen Bersejarah (gereja, kastel, salib…)
+Pack « Patrimoine » de chaque département ¦ Gói “Di sản” của mỗi tỉnh ¦ Paket “Warisan” untuk setiap departemen
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Hiện vật được bảo vệ như Di tích lịch sử (chuông, bồn rửa tội, tranh, tượng…) ¦ Benda yang dilindungi sebagai Monumen Bersejarah (lonceng, font baptis, lukisan, patung…)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (22/9 – 21/10) ¦ (22 September – 21 Oktober)
+(du 22 oct. au 20 nov.) ¦ (22/10 – 20/11) ¦ (22 Oktober – 20 November)
+(du 21 nov. au 20 déc.) ¦ (21/11 – 20/12) ¦ (21 November – 20 Desember)
+(du 21 déc. au 19 janv.) ¦ (21/12 – 19/1) ¦ (21 Desember – 19 Januari)
+(du 20 janv. au 18 févr.) ¦ (20/1 – 18/2) ¦ (20 Januari – 18 Februari)
+(du 19 févr. au 20 mars) ¦ (19/2 – 20/3) ¦ (19 Februari – 20 Maret)
+(du 21 mars au 19 avr.) ¦ (21/3 – 19/4) ¦ (21 Maret – 19 April)
+(du 20 avr. au 19 mai) ¦ (20/4 – 19/5) ¦ (20 April – 19 Mei)
+(du 20 mai au 18 juin) ¦ (20/5 – 18/6) ¦ (20 Mei – 18 Juni)
+(du 19 juin au 18 juil.) ¦ (19/6 – 18/7) ¦ (19 Juni – 18 Juli)
+(du 19 juil. au 17 août) ¦ (19/7 – 17/8) ¦ (19 Juli – 17 Agustus)
+(du 18 août au 16 sept.) ¦ (18/8 – 16/9) ¦ (18 Agustus – 16 September)
+(du 17 sept. au 21 sept.) ¦ (17/9 – 21/9) ¦ (17 September – 21 September)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ s dài (đầu hoặc giữa từ), đến khoảng năm 1800 ¦ s panjang (di awal atau tengah kata), hingga sekitar 1800
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ và (dấu và; “&c.” = v.v.) ¦ dan (ampersand; “&c.” = et cetera)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Từ nhỏ: “le, la, les, de, du, des, et, ledit, ladite”. ¦ Kata-kata kecil: “le, la, les, de, du, des, et, ledit, ladite”
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ Trong giấy tờ: “rửa tội, con của, vợ của, cha đỡ đầu, mẹ đỡ đầu, đã an táng”. ¦ Dalam akta: “dibaptis, anak dari, istri dari, ayah baptis, ibu baptis, dimakamkan”
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Trước 1800: chữ s dài (ſ) và chính tả tự do (“nay” thay cho “né”, “batizé”). ¦ Sebelum 1800: s panjang (ſ) dan ejaan bebas (“nay” untuk “né”, “batizé”)
+pied du roi ¦ thước đo chân của nhà vua ¦ Pied du roi (kaki raja)
+perche des eaux et forêts (22 pieds) ¦ cây sào của Sở Rừng và Nước (22 bộ) ¦ Perche des eaux et forêts (22 pied)
+Dimanche de la Passion ¦ Chúa nhật Thương Khó ¦ Minggu Passion
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ xuất nhanh bản dựng) ¦ — MIT · MP4 (⚡ ekspor cepat suntingan)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ xuất nhanh bản dựng) ¦ — MIT · WebM (⚡ ekspor cepat suntingan)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 cây 3D, 🌐 tham quan 360°, 🏛️ phòng lưu trữ) ¦ — MIT · 3D (🌳 pohon 3D, 🌐 tur 360°, 🏛️ ruang arsip)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Các bản cập nhật được tìm và tải về trong ứng dụng máy tính LCNDA (Mac, Windows, Linux). ¦ Pembaruan dicari dan diunduh di aplikasi desktop LCNDA (Mac, Windows, Linux).
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Phạm vi công cộng (dữ liệu của chính phủ Hoa Kỳ) ¦ Domain publik (data pemerintah Amerika Serikat)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Dữ liệu mở từ NOAA NCEI / WDS Paleoclimatology (cần trích dẫn); phạm vi công cộng (NOAA) ¦ Data bebas dari NOAA NCEI / WDS Paleoclimatology (harus dikutip); domain publik (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Dữ liệu mở, cần trích dẫn (điều kiện của PSMSL) ¦ Data bebas, harus dikutip (ketentuan PSMSL)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ miễn phí và tự do sử dụng, cần trích dẫn (NOAA/NCEI WDS Paleoclimatology) ¦ bebas dan gratis, harus dikutip (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Dữ liệu công khai (NOAA, chính phủ Hoa Kỳ); yêu cầu trích dẫn ¦ Data publik (NOAA, pemerintah Amerika Serikat); kutipan diminta
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ mỗi ảnh có giấy phép riêng (Wikimedia Commons); CC0 1.0 (Wikidata) ¦ lisensi sendiri untuk setiap foto (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ liên kết tới từng trang nguồn ¦ tautan ke setiap halaman sumber
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Giấy phép của mỗi bộ dữ liệu (Licence Ouverte, ODbL), đọc từ data.gouv.fr ¦ Lisensi setiap dataset (Licence Ouverte, ODbL), dibaca dari data.gouv.fr
+voir Prénoms d’ici et d’ailleurs ¦ xem Tên gọi từ đây và nơi khác ¦ lihat Nama dari sini dan dari tempat lain
+Copernicus, accès libre et gratuit ¦ Copernicus, truy cập tự do và miễn phí ¦ Copernicus, akses bebas dan gratis
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ liên kết và năm (không sao chép gì); ghi chú bản quyền của từng tập ¦ tautan dan tahun (tidak ada yang disalin); pernyataan hak setiap volume
+une source par mot ¦ một nguồn cho mỗi từ ¦ satu sumber per kata
+Licence Ouverte et licences des offices ¦ Licence Ouverte và giấy phép của các cơ quan ¦ Licence Ouverte dan lisensi dari lembaga
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Nền bản đồ của biểu đồ “Bản đồ” (bản đồ tô màu theo vùng, bản đồ di cư) ¦ Peta dasar diagram “Peta” (peta berwarna per wilayah, peta migrasi)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Dữ liệu của “🗺 Các nước thời đó”, “🌍 Các nước bằng số liệu” và “💶 Nơi khác ở Châu Âu” ¦ Data “🗺 Negara pada masanya”, “🌍 Negara dalam angka” dan “💶 Tempat lain di Eropa”
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Hình dạng bảng — assets/data/shapes-lib.json và assets/data/shapes-more/ (index.json + các phần c-….json) ¦ Bentuk tabel — assets/data/shapes-lib.json dan assets/data/shapes-more/ (index.json + bagian c-….json)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Lãnh thổ xưa và lâu đài châu Âu (LCNDA) — nguồn và giấy phép ¦ Wilayah masa lalu dan kastil Eropa (LCNDA) — sumber dan lisensi
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Dữ liệu “🧺 Đời sống thường ngày” (assets/js/heritage-terre-quotidien.js) ¦ Data “🧺 Kehidupan sehari-hari” (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Dân số các xã của Pháp đi kèm ứng dụng (biểu đồ “Nước Pháp ban đêm, thời xưa”) ¦ Jumlah penduduk kota-kota Prancis yang disertakan dalam aplikasi (diagram “Prancis di malam hari, zaman dulu”)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Ảnh Trái Đất nhẹ đi kèm ứng dụng (biểu đồ “nhìn từ trên cao”) ¦ Gambar Bumi ringan yang disertakan dalam aplikasi (diagram “dilihat dari atas”)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ Biên giới xưa của LCNDA — tệp INSEE đi kèm ứng dụng ¦ Batas-batas lama LCNDA — berkas INSEE yang disertakan dalam aplikasi
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Giờ theo giờ quốc tế; ứng dụng hiển thị theo giờ mặt trời của địa phương. Ước tính bằng tính toán (thời tiết, gió và áp suất làm thay đổi thủy triều thực tế). ¦ Waktu dalam waktu universal; aplikasi menampilkannya dalam waktu matahari setempat. Perkiraan hasil hitungan (cuaca, angin dan tekanan mengubah pasang surut yang sebenarnya).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Các nghề của ứng dụng được liên kết với Wikidata theo tên tiếng Pháp (nhãn hoặc bí danh). Tác phẩm: P180 “miêu tả”, làm trước 1926 hoặc của tác giả mất trước 1956, giấy phép tự do trên Commons. ¦ Profesi aplikasi yang dihubungkan ke Wikidata melalui nama Prancisnya (label atau alias). Karya: P180 “menggambarkan”, dibuat sebelum 1926 atau oleh pengarang yang wafat sebelum 1956, lisensi bebas di Commons.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Rủi ro đã biết của một số nghề, theo bài báo được trích; jobs = các nghề liên quan (không dấu). Đây không bao giờ là chẩn đoán. ¦ Risiko yang diketahui dari beberapa profesi, menurut artikel yang dikutip; jobs = profesi terkait (tanpa aksen). Ini bukan diagnosis.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Câu được chép nguyên văn từ các trang Wikipedia (và nguồn được trích). Ứng dụng đọc các tỉnh của mỗi vùng theo các địa danh mà câu nêu ra. ¦ Kalimat yang disalin kata demi kata dari halaman Wikipedia (dan sumber yang dikutipnya). Departemen setiap zona dibaca aplikasi dari tempat-tempat yang disebut kalimat.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Cầu, kênh, cống đập, đường hầm và cầu dẫn nước của Pháp, Bỉ, Thụy Sĩ, Luxembourg và Monaco, có năm (P571 khởi tạo hoặc P1619 đưa vào sử dụng) và vị trí (P625). ¦ Jembatan, kanal, pintu air, terowongan dan akuaduk di Prancis, Belgia, Swiss, Luksemburg dan Monako, bertanggal (pembuatan P571 atau mulai beroperasi P1619) dan diberi lokasi (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Tranh khắc thời trang và ảnh từ Wikimedia Commons, xếp theo thập niên (danh mục “1860s fashion plates”, “Male fashion in the 1860s”). Ảnh không nằm trong ứng dụng: chúng hiển thị từ Commons khi có Internet. ¦ Gravur mode dan foto dari Wikimedia Commons, diurutkan per dekade (kategori “1860s fashion plates”, “Male fashion in the 1860s”). Gambarnya tidak ada di aplikasi: ditampilkan dari Commons saat ada internet.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Tác phẩm văn học (tiểu thuyết, kịch, thơ, tuyển tập, truyện ngắn, tiểu luận…) từ Wikidata có năm xuất bản (P577) và ít nhất 20 bài trong các Wikipedia trên thế giới; tối đa 15 mỗi năm, những tác phẩm nổi tiếng nhất. ¦ Karya sastra (novel, drama, puisi, kumpulan, cerpen, esai…) dari Wikidata dengan tanggal terbit (P577) dan minimal 20 artikel di Wikipedia dunia; paling banyak 15 per tahun, yang paling terkenal.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Buổi công diễn opera, operetta, ballet và kịch ở châu Âu (Wikidata: “ngày trình diễn đầu tiên” P1191 và “địa điểm trình diễn đầu tiên” P4647; tác phẩm có trong ít nhất 4 Wikipedia) ¦ Pementasan perdana opera, operet, balet dan drama di Eropa (Wikidata: “tanggal pertunjukan pertama” P1191 dan “lokasi pertunjukan pertama” P4647; karya yang ada di minimal 4 Wikipedia)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Câu lạc bộ thể thao ở Pháp kèm năm thành lập (Wikidata: loại = câu lạc bộ thể thao Q847017 hoặc lớp con; P571; trụ sở P159 hoặc xã P131) ¦ Klub olahraga Prancis dengan tanggal pendirian (Wikidata: jenis = klub olahraga Q847017 atau subkelas; P571; kantor pusat P159 atau kota P131)
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Các chặng Tour de France 1903–2025 (Wikidata: các kỳ Q33881, P527 “bao gồm”, xuất phát P1427, về đích P1444, ngày P585) ¦ Etape Tour de France 1903–2025 (Wikidata: edisi Q33881, P527 “mencakup”, awal P1427, akhir P1444, tanggal P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Hội chợ triển lãm thế giới, quốc tế và thuộc địa (danh sách chọn cho LCNDA); số khách tham quan và những gì được xem ở đó được chép từ câu trong bài Wikipedia tiếng Pháp (câu do người chọn tay, con số đọc từ câu) ¦ Pameran dunia, internasional dan kolonial (daftar pilihan untuk LCNDA); jumlah pengunjung dan apa yang dilihat di sana disalin dari kalimat artikel Wikipedia bahasa Prancis (kalimatnya dipilih manual, angkanya dibaca dari kalimat)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ Ngày chính xác của các sự kiện trong “Thế giới xung quanh” (assets/data/monde-autour.json): bài Wikipedia → mục Wikidata → ngày đến từng ngày (P585 ngày, P580 bắt đầu, P582 kết thúc, P571 khởi tạo, P1619 khai trương). Chỉ lịch Gregory. ¦ Hari pasti peristiwa “Dunia di sekitarnya” (assets/data/monde-autour.json): artikel Wikipedia → item Wikidata → tanggal sampai tingkat hari (P585 tanggal, P580 awal, P582 akhir, P571 pembuatan, P1619 pembukaan). Hanya kalender Gregorian.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Lãnh chúa, nam tước, bá tước… của một địa điểm ở Pháp trước 1800 (Wikidata: tước hiệu quý tộc P97 với địa điểm của tước hiệu P1001 / P276, hoặc P1001 của tước hiệu; ngày P580 / P582, nếu không thì ngày sinh và ngày mất) ¦ Tuan tanah, baron, count… suatu tempat di Prancis sebelum 1800 (Wikidata: gelar bangsawan P97 dengan tempat gelar P1001 / P276, atau P1001 dari gelar; tanggal P580 / P582, jika tidak, lahir dan wafat)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Hội chợ ở Pháp: mục Wikidata “hội chợ” (Q288514 và lớp con) có địa điểm, và các bài trong danh mục “Hội chợ ở Pháp” của Wikipedia (câu đầu của bài) ¦ Pasar malam Prancis: item Wikidata “pasar malam” (Q288514 dan subkelasnya) dengan lokasi, dan artikel dari kategori “Foire en France” Wikipedia (kalimat pertama artikel)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Âm thanh vẫn nằm trên archive.org: ứng dụng phát trực tuyến. Năm là năm ghi trên mục danh mục (thường là năm ghi âm hoặc năm phát hành đĩa). ¦ Suaranya tetap ada di archive.org: aplikasi memutarnya secara daring. Tahunnya adalah yang tertulis pada katalog (sering kali tahun rekaman atau piringan).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Không tìm thấy năm mất của tác giả trong Wikidata và Wikipedia: để ra ngoài để thận trọng (một cuốn sách năm 1927 có thể vẫn còn được bảo hộ) ¦ Tanggal wafat penulis tidak ditemukan di Wikidata dan Wikipedia: dikecualikan demi kehati-hatian (buku tahun 1927 mungkin masih dilindungi).
+livre québécois : pas un livre de France ¦ Sách Quebec: không phải sách của Pháp ¦ Buku Quebec: bukan buku dari Prancis.
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Địa điểm lấy từ câu trong văn bản (“Kể bởi …, ở …”); khi không có, chỉ biết bộ sưu tập và vùng của nó ¦ Lokasi berasal dari kalimat dalam teks (“Conté par …, de …”); jika tidak ada, hanya kumpulan dan wilayahnya yang diketahui.
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Nghĩa địa quốc gia và nghĩa trang chiến tranh ở Pháp và Bỉ có vị trí (Wikidata), và liên kết đến danh sách binh sĩ được chôn cất (MémorialGenWeb) ¦ Nekropolis nasional dan pemakaman perang di Prancis dan Belgia beserta posisinya (Wikidata), dan tautan ke daftar prajurit yang dimakamkan (MémorialGenWeb).
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Trại giam và trại trung chuyển ở Pháp (và ở Algérie, Maroc) mở từ 1939 đến 1946, và một số nhà thiếu nhi đã che giấu trẻ em Do Thái (Wikidata) ¦ Kamp interniran dan transit di Prancis (dan di Aljazair, di Maroko) yang dibuka antara 1939 dan 1946, serta beberapa rumah anak yang menyembunyikan anak-anak Yahudi (Wikidata).
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Trò chơi truyền thống và địa phương (bowling, bi sắt, ném đĩa, pelota…): tên, câu đầu tiên của bài Wikipedia, vùng xuất xứ (Wikidata) ¦ Permainan tradisional dan daerah (quilles, boules, palets, pelote…): nama, kalimat pertama artikel Wikipedia, wilayah asal (Wikidata).
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Từ vựng Latin của sổ giáo xứ (rửa tội, kết hôn, mai táng, họ hàng, ngày tháng, số, nghề nghiệp): định nghĩa từ Wiktionary ¦ Kosakata Latin dalam register paroki (baptis, pernikahan, makam, kekerabatan, tanggal, angka, pekerjaan): definisi dari Wiktionary.
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Lịch và niên giám cũ được số hóa (đến năm 1925), từng năm: liên kết đến Internet Archive và tìm kiếm Gallica theo năm ¦ Almanak dan direktori lama yang didigitalkan (hingga 1925), tahun demi tahun: tautan ke Internet Archive, dan pencarian Gallica per tahun.
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Ảnh đánh dấu “No known restrictions on publication” và có năm chụp muộn nhất là 1925; quyền được kiểm tra lại ở mỗi mục ¦ Foto yang bertanda “No known restrictions on publication” dan berangka tahun paling lambat 1925; hak cipta diperiksa ulang pada setiap catatan.
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ 67 khinh khí cầu rời Paris bị vây hãm (tháng 9 năm 1870 – tháng 1 năm 1871): ngày, nơi hạ cánh được đặt trên bản đồ, những gì chúng mang theo ¦ 67 balon yang lepas landas dari Paris yang dikepung (September 1870 – Januari 1871): tanggal, tempat pendaratan yang ditandai pada peta, dan muatannya.
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Các cầu treo ở Pháp (kể cả cầu Seguin, từ năm 1823): năm xây dựng, sông, kỹ sư, cái chúng thay thế khi có ghi ¦ Jembatan gantung di Prancis (termasuk jembatan Seguin, sejak 1823): tanggal pembangunan, sungai, insinyur, dan apa yang digantikannya bila tercantum.
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Lò rèn, lò cao, búa tán và xưởng đúc cổ được Wikidata biết đến ¦ Tungku pandai besi, tanur tinggi, palu air, dan peleburan kuno yang dikenal Wikidata.
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Lò rèn và lò cao cổ (OpenStreetMap) ¦ Tungku pandai besi dan tanur tinggi kuno (OpenStreetMap).
+Salines et marais salants connus de Wikidata ¦ Đầm muối và ruộng muối được Wikidata biết đến ¦ Tambak garam dan rawa garam yang dikenal Wikidata.
+Salines et marais salants (OpenStreetMap) ¦ Đầm muối và ruộng muối (OpenStreetMap) ¦ Tambak garam dan rawa garam (OpenStreetMap).
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Bảng hiệu xe ngựa và cột mốc Michelin (OpenStreetMap) ¦ Pelat kusir dan patok jarak Michelin (OpenStreetMap).
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Rau củ và giống được Vilmorin mô tả năm 1883; những giống mang tên một xã được đặt trên bản đồ ¦ Sayuran dan varietas yang dijelaskan Vilmorin pada 1883; yang namanya sama dengan sebuah kota ditempatkan di peta.
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Các xã đã từng hoặc vẫn đang trao vương miện cho một rosière (nữ hoàng đức hạnh), kèm câu Wikipedia nói điều đó (danh sách không đầy đủ) ¦ Kota-kota yang pernah atau masih memahkotai seorang rosière, dengan kalimat Wikipedia yang menyatakannya (daftar tidak lengkap).
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Điều người ta nghe thấy trong làng: các câu lấy từ Wikipedia, chép nguyên văn và kiểm tra lại mỗi lần xây dựng ¦ Apa yang terdengar di desa: kalimat dari Wikipedia, disalin apa adanya dan diperiksa ulang pada setiap pembuatan.
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Những năm tro của núi lửa xa xôi che phủ bầu trời bán cầu Bắc (1600-2000): độ dày sol khí và núi lửa gây ra khi được biết ¦ Tahun-tahun ketika abu gunung berapi yang jauh menutupi langit belahan bumi utara (1600-2000): ketebalan aerosol dan gunung berapi penyebabnya bila diketahui.
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Xưởng đóng tàu, xưởng làm dây thừng và kho vũ khí hải quân được Wikidata biết đến ¦ Galangan kapal, pabrik tali, dan arsenal yang dikenal Wikidata.
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Hãng ô tô thành lập trước 1914 và thành phố của họ (Wikidata) ¦ Produsen mobil yang didirikan sebelum 1914 beserta kotanya (Wikidata).
+Sucreries et raffineries de sucre connues de Wikidata ¦ Nhà máy đường và nhà máy tinh luyện đường được Wikidata biết đến ¦ Pabrik gula dan kilang pemurnian gula yang dikenal Wikidata.
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Mực nước biển trung bình hàng năm tại Brest và Marseille (mm, mốc địa phương đã được hiệu chỉnh) ¦ Tinggi muka laut rata-rata tahunan di Brest dan Marseille (mm, acuan lokal yang direvisi).
+Ponts et aqueducs romains connus de Wikidata ¦ Cầu và cống dẫn nước La Mã được Wikidata biết đến ¦ Jembatan dan akuaduk Romawi yang dikenal Wikidata.
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ Các thành phố André và Julien đi qua, kèm câu của chương nêu tên chúng ¦ Kota-kota yang dilewati André dan Julien, beserta kalimat dari bab yang menyebutkannya.
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Định nghĩa năm 1860 của các nghề trong từ điển ứng dụng; Petit Larousse (1911, bản quét của Internet Archive) chỉ là liên kết ¦ Definisi tahun 1860 tentang pekerjaan dari kamus aplikasi; Petit Larousse (1911, pindaian Internet Archive) hanya sebagai tautan.
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Một tuyển chọn nhỏ các bài chính tả và văn bản về chứng chỉ học tập tiểu học (certificat d’études), chép nguyên văn cùng nguồn ¦ Pilihan kecil dikte dan teks tentang certificat d’études (ijazah sekolah dasar), disalin apa adanya beserta sumbernya.
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Câu đầu tiên của các bài Wikipedia về mỗi chủ đề trong lô, chép nguyên văn ¦ Kalimat pertama artikel Wikipedia tentang setiap topik dalam kelompok ini, disalin apa adanya.
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Các kỳ thi đấu thể thao lớn: ngày, địa điểm, người thắng (Wikidata P1346; “không trao” = danh hiệu bị thu hồi) ¦ Edisi kompetisi olahraga besar: tanggal, tempat, pemenang (Wikidata P1346; “tidak diberikan” = gelar dicabut).
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Người thắng chặng Tour de France và áo vàng khi kết thúc chặng (P1346 của các chặng, định tính P2501); bản thân các chặng nằm trong l8c-tour ¦ Pemenang etape Tour de France dan jersey kuning di akhir etape (P1346 etape, kualifikator P2501); etape itu sendiri ada di l8c-tour.
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Các trận bóng đá quốc tế (nam, đội A) từ 1872: ngày, tỷ số, giải đấu, thành phố; các thành phố ở Pháp đặt tại xã của họ ¦ Pertandingan sepak bola internasional (pria, tim A) sejak 1872: tanggal, skor, turnamen, kota; kota-kota di Prancis ditempatkan pada kotanya.
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Huy chương Olympic của vận động viên quốc tịch Pháp (Wikidata: P1344 nội dung + định tính P166 huy chương); xã nơi họ sinh ra ¦ Medali Olimpiade atlet berkewarganegaraan Prancis (Wikidata: P1344 nomor + kualifikator P166 medali); kota kelahiran mereka.
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Vận động viên sinh ra tại một xã ở Pháp (Wikidata: P19 nơi sinh có mã INSEE, P641 môn thể thao; ít nhất 5 liên kết trang) ¦ Atlet yang lahir di sebuah kota di Prancis (Wikidata: P19 tempat lahir dengan kode INSEE, P641 olahraga; minimal 5 tautan situs).
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Hội chợ thế giới, quốc tế, thuộc địa, quốc gia và khu vực; triển lãm sản phẩm công nghiệp Pháp (1798-1849); danh mục người trưng bày (liên kết) ¦ Pameran dunia, internasional, kolonial, nasional, dan regional; pameran produk industri Prancis (1798-1849); katalog peserta pameran (tautan).
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Tên địa danh cũ ở ngoài nước Pháp (Wikidata): tên chính thức có ngày (P1448 + P580/P582); với thành phố trên 30 000 dân, các tên khác bằng tiếng Pháp, Đức, Ba Lan và Latin (nhãn và bí danh, không ngày) ¦ Nama tempat masa lampau di luar Prancis (Wikidata): nama resmi yang berangka tahun (P1448 + P580/P582); untuk kota dengan lebih dari 30.000 penduduk, nama lain mereka dalam bahasa Prancis, Jerman, Polandia, dan Latin (label dan alias, tanpa tanggal).
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Các xã (và địa điểm khác) biến mất khi sáp nhập, cùng xã đã tiếp nhận chúng (Wikidata: P576 kết thúc, P1366 được thay thế bởi) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Kota (dan tempat lain) yang hilang karena penggabungan, beserta kota yang mengambil alihnya (Wikidata: P576 akhir, P1366 digantikan oleh) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Tên cổ (dạng La Mã hóa) của các địa điểm trong Pleiades, kèm khoảng năm tên được chứng thực và vị trí địa điểm ¦ Nama kuno (bentuk Romawi) tempat-tempat di Pleiades, beserta tahun-tahun ketika nama itu tercatat, dan posisi tempat tersebut.
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Bão và bão nhiệt đới đi qua gần Antilles, Louisiana, Réunion, Mauritius, Madagascar, Mayotte, Nouvelle-Calédonie, Polynésie, Guyane và Saint-Pierre-et-Miquelon (vùng NA, SI, SP), từ 1842; các điểm mỗi 6 giờ (ngày NNNNTTNNGG UTC, vĩ độ, kinh độ, gió giật tối đa tính bằng hải lý/giờ) ¦ Siklon dan badai tropis yang melintas dekat Antilen, Louisiana, Réunion, Mauritius, Madagaskar, Mayotte, Kaledonia Baru, Polinesia, Guyana, dan Saint-Pierre-et-Miquelon (cekungan NA, SI, SP), sejak 1842; titik setiap 6 jam (tanggal TTTTBBHHJJ UTC, lat, lon, angin maks dalam knot).
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Làng và thành phố được thành lập ngoài nước Pháp bởi người Pháp di cư, tị nạn hoặc thực dân (danh sách chọn tay); câu đầu tiên của bài viết ¦ Desa dan kota yang didirikan di luar Prancis oleh emigran, pengungsi, atau kolonis Prancis (daftar dipilih secara manual); kalimat pertama artikel.
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ 64 giáo khu của Louisiana (vị trí trung tâm, năm thành lập, thị trấn trung tâm); 22 giáo khu của Acadiana, vùng Cajun ¦ 64 paroki Louisiana (posisi pusat, tanggal pembentukan, ibu kota paroki); 22 paroki Acadiana, tanah Cajun.
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Các thành viên trong đoàn thám hiểm của Jean-Baptiste Charcot (1903-1905, 1908-1910) và thủy thủ đoàn của “Pourquoi-Pas?” được Wikidata biết đến ¦ Anggota ekspedisi Jean-Baptiste Charcot (1903-1905, 1908-1910) dan awak kapal “Pourquoi-Pas?” yang dikenal Wikidata.
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Các Oberamt của Vương quốc Württemberg (Wikidata) và liên kết đến “Beschreibung des Oberamts” của chúng (1824-1886, thuộc phạm vi công cộng) trên Wikisource tiếng Đức; tìm kiếm trên Wikisource khi Wikidata không biết trang ¦ Oberämter Kerajaan Württemberg (Wikidata) dan tautan ke “Beschreibung des Oberamts” mereka (1824-1886, domain publik) di Wikisource bahasa Jerman; pencarian di Wikisource bila Wikidata tidak mengenal halamannya.
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Các chế độ của nước Pháp; các nhà nước cũ và người cai trị từ 1500 (cho “Ai cầm quyền?”) ¦ Rezim Prancis; negara-negara kuno dan penguasanya sejak 1500 (untuk “Siapa yang berkuasa?”).
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Các cơn bão lớn ở châu Âu và Bắc Phi từ 1500 (trừ bão nhiệt đới, đã có trong ứng dụng) ¦ Badai besar di Eropa dan Afrika Utara sejak 1500 (tidak termasuk siklon tropis, yang sudah ada di aplikasi).

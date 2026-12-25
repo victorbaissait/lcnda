@@ -447,7 +447,7 @@ retirer le masque ¦ gỡ mặt nạ ¦ lepas masker
 Désélectionner ¦ Bỏ chọn ¦ Batalkan seleksi
 Inverser ¦ Đảo ngược ¦ Balik
 Contour progressif… ¦ Làm mềm viền… ¦ Feather…
-Contour progressif ¦ Làm mềm viền ¦ Feather
+Contour progressif ¦ Làm mềm viền ¦ Tepi lembut
 Agrandir… ¦ Mở rộng… ¦ Perluas…
 Réduire… ¦ Thu hẹp… ¦ Perkecil…
 Remplir avec la couleur ¦ Tô đầy bằng màu ¦ Isi dengan warna
@@ -808,7 +808,7 @@ Dégradé : sans tramage ¦ Dải chuyển màu: không trộn hạt ¦ Gradasi:
 ▦ Dégradé ¦ ▦ Dải chuyển màu ¦ ▦ Gradasi
 Clic : ajouter un arrêt de couleur à cet endroit ¦ Bấm: thêm một điểm dừng màu ở chỗ này ¦ Klik: tambah titik warna di sini
 Clic sur la barre : un arrêt de plus · glisse un arrêt pour le déplacer, vers le bas pour l’enlever ¦ Bấm vào thanh: thêm một điểm dừng · kéo một điểm dừng để di chuyển, kéo xuống dưới để bỏ ¦ Klik bilah: tambah satu titik · seret titik untuk memindahkannya, ke bawah untuk menghapusnya
-Mélange ¦ Pha trộn ¦ Pencampuran
+Mélange ¦ Pha trộn ¦ Campuran
 Classique (RVB) ¦ Cổ điển (RGB) ¦ Klasik (RGB)
 Perceptuel (plus doux) ¦ Theo cảm nhận (mềm hơn) ¦ Perseptual (lebih lembut)
 Par les teintes ¦ Qua các sắc độ ¦ Melalui rona
@@ -854,7 +854,7 @@ Chevrons ¦ Hình chữ V ¦ Chevron
 Losanges ¦ Hình thoi ¦ Belah ketupat
 Vagues ¦ Sóng ¦ Gelombang
 Toile ¦ Vải bố ¦ Kanvas
-Croix ¦ Dấu chữ thập ¦ Silang
+Croix ¦ Dấu chữ thập ¦ Salib
 Fleurs de lys ¦ Hoa huệ (fleur-de-lis) ¦ Fleur-de-lis
 Clique maintenant à l’endroit à recopier. ¦ Bây giờ hãy bấm vào điểm cần sao chép. ¦ Sekarang klik titik yang disalin.
 Ce calque est verrouillé : déverrouille-le dans Calques. ¦ Lớp này đang bị khoá: hãy mở khoá trong Lớp. ¦ Lapisan ini terkunci: buka kuncinya di Lapisan.
@@ -1237,7 +1237,7 @@ Flou rotatif ¦ Làm mờ xoay ¦ Buram putar
 Accentuation (masque flou) ¦ Tăng nét (mặt nạ mờ) ¦ Penajaman (masker buram)
 Estampage (relief) ¦ Chạm nổi (nổi khối) ¦ Emboss (timbul)
 Solarisation ¦ Phơi sáng ngược ¦ Solarisasi
-Diffusion ¦ Khuếch tán ¦ Difusi
+Diffusion ¦ Phát sóng ¦ Siaran
 Vent ¦ Gió ¦ Angin
 Aquarelle ¦ Màu nước ¦ Cat air
 Vieux film ¦ Phim cũ ¦ Film lama
@@ -1254,11 +1254,11 @@ Seuil ¦ Ngưỡng ¦ Ambang
 Bande nette, hauteur ¦ Dải nét, chiều cao ¦ Pita tajam, tinggi
 Points lumineux ¦ Điểm sáng ¦ Titik terang
 Monochrome (0 / 1) ¦ Đơn sắc (0 / 1) ¦ Monokrom (0 / 1)
-Gain ¦ Mức tăng ¦ Penguatan
+Gain ¦ Độ lợi ¦ Penguatan
 Niveaux ¦ Mức ¦ Level
 Longueur ¦ Độ dài ¦ Panjang
 Contours ¦ Đường viền ¦ Tepi
-Trait ¦ Nét vẽ ¦ Goresan
+Trait ¦ Đường ¦ Garis
 Traits noirs ¦ Nét đen ¦ Garis hitam
 Usure ¦ Độ cũ mòn ¦ Keausan
 Position X ¦ Vị trí X ¦ Posisi X

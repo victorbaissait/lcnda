@@ -308,7 +308,7 @@ Sur combien de mois ? ¦ Trong bao nhiêu tháng? ¦ Selama berapa bulan?
 Sur quel ancêtre ? ¦ Về tổ tiên nào? ¦ Tentang leluhur siapa?
 Sur quoi ? ¦ Về cái gì? ¦ Tentang apa?
 Tableau des chiffres (.csv) ¦ Bảng số liệu (.csv) ¦ Tabel angka (.csv)
-Tableau enregistré. ¦ Đã lưu bảng. ¦ Tabel disimpan.
+Tableau enregistré. ¦ Đã lưu bảng. ¦ Dasbor disimpan.
 Tante Lucie ¦ Dì Lucie ¦ Bibi Lucie
 Te souviens-tu de sa maison ? ¦ Bạn có nhớ ngôi nhà của người ấy không? ¦ Kamu ingat rumahnya?
 Tes souvenirs de famille ¦ Kỷ niệm gia đình của bạn ¦ Kenangan keluargamu
@@ -686,7 +686,7 @@ Les moins citées ¦ Ít được trích dẫn nhất ¦ Paling sedikit dikutip
 {n} sur {t} ¦ {n} trên {t} ¦ {n} dari {t}
 Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Nguồn được thêm từ một hồ sơ (khối Nguồn) hoặc ở đây với “＋ Nguồn mới”. ¦ Sumber ditambahkan dari profil (blok Sumber) atau di sini dengan “＋ Sumber baru”.
 Aucune source ne correspond ¦ Không có nguồn nào phù hợp ¦ Tidak ada sumber yang cocok
-Citations ¦ Trích dẫn ¦ Kutipan
+Citations ¦ Lượt trích dẫn ¦ Sitasi
 Même titre ou même lien qu’une autre source ¦ Cùng tiêu đề hoặc cùng liên kết với một nguồn khác ¦ Judul atau tautan sama dengan sumber lain
 doublon ? ¦ trùng lặp? ¦ duplikat?
 source cochée ¦ nguồn đã chọn ¦ sumber dicentang
@@ -743,7 +743,7 @@ Portés par au moins 2 personnes ¦ Có ít nhất 2 người mang ¦ Dipakai se
 Avec des variantes ¦ Có biến thể ¦ Dengan variasi
 Les plus portés ¦ Phổ biến nhất ¦ Paling banyak dipakai
 Aucun nom de famille pour l’instant ¦ Chưa có họ nào ¦ Belum ada nama keluarga
-Porteurs ¦ Người mang họ ¦ Pemakai
+Porteurs ¦ Người mang họ ¦ Pembawa nama
 Variantes ¦ Biến thể ¦ Variasi
 Tous les noms ¦ Mọi họ ¦ Semua nama
 Personne ne porte ce nom ¦ Không ai mang họ này ¦ Tidak ada yang memakai nama ini

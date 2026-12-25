@@ -67,7 +67,7 @@ pas encore conçu ¦ ende i pazënë ¦ għadu ma tnissilx
 écarté ¦ i përjashtuar ¦ eskluż
 par représentation ¦ me përfaqësim ¦ b’rappreżentazzjoni
 de son chef, s’il vit ¦ në emër të vet, nëse jeton ¦ bi dritt tiegħu, jekk ħaj
-Retenu ¦ Thirrur ¦ Imsejjaħ
+Retenu ¦ I zgjedhur ¦ Magħżul
 Écarté par le conjoint ¦ Përjashtuar nga bashkëshorti ¦ Eskluż mill-konjuġi
 Écarté ¦ Përjashtuar ¦ Eskluż
 {name} : {share} (art. {art}). ¦ {name}: {share} (neni {art}). ¦ {name}: {share} (art. {art}).
@@ -99,7 +99,7 @@ Les ordres d’héritiers (art. 734) : le premier qui a quelqu’un prend tout �
 Les héritiers trouvés ¦ Trashëgimtarët e gjetur ¦ Il-werrieta misjuba
 🗂 Tables des successions (AD)… ¦ 🗂 Regjistrat e trashëgimive (arkiva)… ¦ 🗂 Reġistri tas-suċċessjonijiet (arkivji)…
 Lien avec le défunt ¦ Lidhja me të ndjerin ¦ Rabta mal-mejjet
-Vient ¦ Vjen ¦ Jiġi
+Vient ¦ Trashëgon ¦ Jiret
 Part ¦ Pjesa ¦ Sehem
 Statut retenu ¦ Gjendja e mbajtur ¦ Status miżmum
 ↔ Faire glisser le tableau pour voir les parts. ¦ ↔ Rrëshqit tabelën për të parë pjesët. ¦ ↔ Iżżerżaq it-tabella biex tara s-sehem.
@@ -317,7 +317,7 @@ si {name} est mort avant sans descendant ¦ nëse {name} vdiq më parë pa pasar
 Enfants et descendants, avec représentation ¦ Fëmijë dhe pasardhës, me përfaqësim ¦ Tfal u dixxendenti, b’rappreżentazzjoni
 Père et mère, frères et sœurs et leurs descendants (« parents privilégiés ») ¦ Babai dhe nëna, vëllezërit e motrat dhe pasardhësit e tyre («të afërm të privilegjuar») ¦ Missier u omm, aħwa u d-dixxendenti tagħhom («qraba privileġġjati»)
 Autres ascendants (grands-parents…), fente paternelle / maternelle ¦ Paraardhës të tjerë (gjyshërit…), ndarje atërore / amtare ¦ Axxendenti oħra (nanniet…), qsim min-naħa tal-missier / tal-omm
-Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Xhaxhallarë, tezet, kushërinj… deri në shkallën e 6-të (neni 745) ¦ Zijiet, zijiet nisa, kuġini… sas-6 grad (art. 745)
+Oncles, tantes, cousins… jusqu’au 6e degré (art. 745) ¦ Xhaxhallarë, tezet, kushërinj… deri në shkallën e 6-të (neni 745) ¦ Zijiet, kuġini… sas-6 grad (art. 745)
 Vivant au décès ? Mort avant ? Des enfants ? Sa réponse change la part des autres. ¦ I gjallë në vdekje? Vdiq më parë? Fëmijë? Përgjigjja ndryshon pjesët e të tjerëve. ¦ Ħaj fil-mewt? Miet qabel? Tfal? It-tweġiba tbiddel is-sehem tal-oħrajn.
 Mort avant le défunt, sans descendance connue : un enfant, même reconnu tard, changerait le partage. ¦ Vdiq para të ndjerit, pa pasardhës të njohur: një fëmijë, edhe i njohur vonë, do ta ndryshonte ndarjen. ¦ Miet qabel il-mejjet, l-ebda dixxendent magħruf: wild, anke rikonoxxut tard, ibiddel il-qsim.
 Aucun enfant du défunt dans la base : à vérifier (mentions en marge de l’acte de naissance, livret de famille). ¦ Asnjë fëmijë i të ndjerit në bazë: për t’u verifikuar (shënimet anësore të aktit të lindjes, libreza familjare). ¦ L-ebda wild tal-mejjet fil-bażi: irid jiġi vverifikat (noti marġinali fuq l-att tat-twelid, ktieb tal-familja).
@@ -374,25 +374,25 @@ parente au {n}e degré ¦ e afërme në shkallën e {n}-të ¦ qariba fil-grad {
 parent au {n}e degré ¦ i afërm në shkallën e {n}-të ¦ qarib fil-grad {n}
 petit-fils ¦ nip ¦ neputi (tal-wild)
 petite-fille ¦ mbesë ¦ neputija (tal-wild)
-arrière-petit-fils ¦ stërnip ¦ iben tan-neputi
-arrière-petite-fille ¦ stërmbesë ¦ bint tan-neputi
+arrière-petit-fils ¦ stërnip ¦ bużneputi
+arrière-petite-fille ¦ stërmbesë ¦ bużneputija
 arrière-arrière-petit-fils ¦ stër-stërnip ¦ neputi tan-neputi
 arrière-arrière-petite-fille ¦ stër-stërmbesë ¦ neputija tan-neputi
 nièce ¦ mbesë (e vëllait ose motrës) ¦ neputija (tal-ħu jew oħt)
-petit-neveu ¦ nip i vëllait ose motrës ¦ neputi tal-ħu jew oħt
-petite-nièce ¦ mbesë e vëllait ose motrës ¦ neputija tal-ħu jew oħt
+petit-neveu ¦ nip i vëllait ose motrës ¦ iben in-neputi
+petite-nièce ¦ mbesë e vëllait ose motrës ¦ bint in-neputi
 arrière-petit-neveu ¦ stërnip i vëllait ose motrës ¦ dixxendent tat-tielet ġenerazzjoni tal-ħu jew oħt
 arrière-petite-nièce ¦ stërmbesë e vëllait ose motrës ¦ dixxendenta tat-tielet ġenerazzjoni tal-ħu jew oħt
 arrière-arrière-petit-neveu ¦ stër-stërnip i vëllait ose motrës ¦ dixxendent tar-raba’ ġenerazzjoni tal-ħu jew oħt
 arrière-arrière-petite-nièce ¦ stër-stërmbesë e vëllait ose motrës ¦ dixxendenta tar-raba’ ġenerazzjoni tal-ħu jew oħt
-cousin germain ¦ kushëri i parë ¦ kuġin
-cousine germaine ¦ kushërirë e parë ¦ kuġina
-fils de cousin germain ¦ djali i kushëririt ¦ iben ta’ kuġin
-fille de cousin germain ¦ vajza e kushëririt ¦ bint ta’ kuġin
-petit-fils de cousin germain ¦ nipi i kushëririt ¦ neputi ta’ kuġin
-petite-fille de cousin germain ¦ mbesa e kushëririt ¦ neputija ta’ kuġin
-grand-oncle ¦ vëlla i gjyshit ¦ ziju tal-ġenitur
-grand-tante ¦ motër e gjyshit ¦ zija tal-ġenitur
+cousin germain ¦ kushëri i parë ¦ kuġin ġermanu
+cousine germaine ¦ kushërirë e parë ¦ kuġina ġermana
+fils de cousin germain ¦ djali i kushëririt të parë ¦ iben ta’ kuġin
+fille de cousin germain ¦ vajza e kushëririt të parë ¦ bint ta’ kuġin
+petit-fils de cousin germain ¦ nipi i kushëririt të parë ¦ neputi ta’ kuġin
+petite-fille de cousin germain ¦ mbesa e kushëririt të parë ¦ neputija ta’ kuġin
+grand-oncle ¦ vëlla i gjyshit ose i gjyshes ¦ ziju tal-ġenitur
+grand-tante ¦ motër e gjyshit ose e gjyshes ¦ zija tal-ġenitur
 cousin germain d’un parent ¦ kushëri i parë i një prindi ¦ kuġin ta’ ġenitur
 cousine germaine d’un parent ¦ kushërirë e parë e një prindi ¦ kuġina ta’ ġenitur
 cousin issu de germains ¦ kushëri i dytë ¦ kuġin tat-tieni grad
@@ -412,7 +412,7 @@ demi-sœur (même mère) ¦ gjysmëmotër (e njëjta nënë) ¦ nofs oħt (l-ist
 Père, mère, enfant ¦ Baba, nënë, fëmijë ¦ Missier, omm, wild
 Frère, sœur, grand-parent, petit-enfant ¦ Vëlla, motër, gjysh, nip ¦ Ħu, oħt, nannu, neputi
 Neveu, nièce, oncle, tante ¦ Nip, mbesë, xhaxha, teze ¦ Neputi, neputija, ziju, zija
-Cousin germain, petit-neveu, grand-oncle ¦ Kushëri i parë, nip i vëllait, vëlla i gjyshit ¦ Kuġin, neputi tal-ħu, ziju tal-ġenitur
+Cousin germain, petit-neveu, grand-oncle ¦ Kushëri i parë, nip i vëllait, vëlla i gjyshit ¦ Kuġin ġermanu, iben in-neputi, ħu n-nannu
 Enfant de cousin germain ¦ Fëmijë i kushëririt të parë ¦ Wild ta’ kuġin
 Cousin issu de germains (limite) ¦ Kushëri i dytë (kufi) ¦ Kuġin tat-tieni grad (limitu)
 Présomption d’absence : le juge des tutelles la constate quand une personne a cessé de paraître sans donner de nouvelles. Elle est réputée vivante ; sa part est réservée et gérée. ¦ Prezumimi i mungesës: gjykata e konstaton kur një person ka pushuar së shfaquri pa dhënë lajme. Konsiderohet i gjallë; pjesa e tij rezervohet dhe administrohet. ¦ Preżunzjoni ta’ assenza: il-qorti tikkonstataha meta persuna tieqaf tidher mingħajr ma tagħti aħbarijiet. Titqies ħajja; is-sehem tagħha huwa riżervat u amministrat.
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Vetëm një dosje e mbyllur mund t�
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Mënyra e shikimit: dosjet e trashëgimisë nuk shfaqen. ¦ Modalità ta’ wiri: il-fajls tas-suċċessjoni ma jidhrux.
 Rien à noter. ¦ Asgjë për të shënuar. ¦ Xejn x’jitniżżel.
 Calcul manquant. ¦ Mungon llogaritja. ¦ Il-kalkolu nieqes.
-Dossiers ¦ Dosjet ¦ Fajls
+Dossiers ¦ Dosjet ¦ Folders
 Héritiers à contacter ¦ Trashëgimtarë për t’u kontaktuar ¦ Werrieta li jridu jiġu kkuntattjati
 Que montrer ¦ Çfarë të shfaqet ¦ X’għandu jintwera
 Lecture des héritiers… ¦ Po lexohen trashëgimtarët… ¦ Qed jinqraw il-werrieta…
@@ -708,7 +708,7 @@ Dossiers de succession (usage successoral seulement) ¦ Dosje trashëgimie (vet�
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
 Introuvable ¦ I pagjetshëm ¦ Ma jinstabx
 Ne répond pas ¦ Nuk përgjigjet ¦ Ma jwieġibx
-introuvable ¦ i pagjetshëm ¦ ma jinstabx
+introuvable ¦ i pagjurmë ¦ ma jistax jiġi rintraċċat
 ne répond pas ¦ nuk përgjigjet ¦ ma jwieġibx
 rien de noté ¦ asgjë e shënuar ¦ xejn innotat
 depuis le {d} ¦ që nga {d} ¦ mill-{d}
@@ -922,7 +922,7 @@ Les parts ne totalisent pas 1 : à revoir ¦ Pjesët nuk bëjnë 1: për t’u r
 Aucune échéance en retard ¦ Asnjë afat i vonuar ¦ L-ebda skadenza tard
 Remis au notaire avec {miss} manque(s) et {warn} point(s) à revoir ({what}) ¦ Dorëzuar noterit, mungon: {miss}, për t’u rishikuar: {warn} ({what}) ¦ Mogħti lin-nutar, nieqes: {miss}, biex jiġu riveduti: {warn} ({what})
 Madame ¦ Zonjë ¦ Sinjura
-Monsieur ¦ Zotëri ¦ Sinjur
+Monsieur ¦ Z. ¦ Is-Sur
 Tes photos, actes, lettres de A à Z, rangés en dossiers. ¦ Fotot, aktet, letrat e tua nga A në Z, të renditura në dosje. ¦ Ir-ritratti, l-atti, l-ittri tiegħek minn A sa Ż, irranġati f’folders.
 Lettres à ouvrir plus tard, recettes, musée de famille. ¦ Letra për t’u hapur më vonë, receta, muze familjar. ¦ Ittri biex jinfetħu aktar tard, riċetti, mużew tal-familja.
 Fiches thématiques : un métier, une guerre, un village. ¦ Fletë tematike: një zanat, një luftë, një fshat. ¦ Skedi tematiċi: sengħa, gwerra, raħal.

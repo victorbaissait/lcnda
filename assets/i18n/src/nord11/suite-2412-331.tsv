@@ -1,0 +1,1521 @@
+fr ¦ vi ¦ id
+# oublie-donnees_ouvertes_plu
+Noms des communes dans les langues régionales (breton, occitan, basque, catalan, corse, alsacien…) ¦ Tên các xã bằng ngôn ngữ vùng (tiếng Breton, Occitan, Basque, Catalan, Corse, Alsace…) ¦ Nama kota dalam bahasa daerah (Breton, Oksitan, Basque, Katalan, Korsika, Alsace…)
+Livres libres : catalogue de Wikisource (français) et de Standard Ebooks (CC0) — auteurs morts depuis plus de 70 ans ¦ Sách tự do: danh mục của Wikisource (tiếng Pháp) và Standard Ebooks (CC0) — tác giả đã mất hơn 70 năm ¦ Buku bebas: katalog Wikisource (Prancis) dan Standard Ebooks (CC0) — penulis yang sudah meninggal lebih dari 70 tahun lalu
+Lignes du réseau ferré national et leur statut (exploitée, fermée, neutralisée, déposée…) ¦ Các tuyến của mạng đường sắt quốc gia và tình trạng của chúng (đang khai thác, đã đóng, ngừng hoạt động, đã dỡ bỏ…) ¦ Jalur jaringan rel kereta api nasional dan statusnya (beroperasi, ditutup, dinonaktifkan, dicabut…)
+Gares et haltes de chemin de fer fermées (OpenStreetMap) ¦ Ga và điểm dừng đường sắt đã đóng (OpenStreetMap) ¦ Stasiun dan halte kereta api yang ditutup (OpenStreetMap)
+Intitulés de métiers historiques et leur code HISCO (plusieurs pays et langues) ¦ Tên nghề lịch sử và mã HISCO của chúng (nhiều nước và ngôn ngữ) ¦ Nama-nama pekerjaan bersejarah dan kode HISCO-nya (beberapa negara dan bahasa)
+# oublie-lot_n2
+Écoles, élèves, maîtres, dépenses, par département (et chefs-lieux et villes en 1881-1882, 1887 et 1896-1897) ¦ Trường học, học sinh, giáo viên, chi tiêu theo tỉnh (và tỉnh lỵ, thị trấn năm 1881-1882, 1887 và 1896-1897) ¦ Sekolah, murid, guru, pengeluaran, per departemen (dan ibu kota departemen serta kota pada 1881-1882, 1887 dan 1896-1897)
+Superficie, population et densité par département ¦ Diện tích, dân số và mật độ theo tỉnh ¦ Luas, populasi, dan kepadatan per departemen
+Maladies et causes de mort d’autrefois, en mots d’aujourd’hui (« fièvre putride », « mal caduc », « suites de couches »…) ¦ Các bệnh và nguyên nhân tử vong ngày xưa, bằng từ ngữ ngày nay: “fièvre putride” (sốt thối), “mal caduc” (động kinh), “suites de couches” (sốt hậu sản)… ¦ Penyakit dan penyebab kematian masa lampau, dengan kata-kata masa kini (“fièvre putride”, “mal caduc”, “suites de couches”…)
+Les formules des actes en français ancien (« feu », « honnête femme », « veuve en premières noces », « majeur de vingt-cinq ans »…) ¦ Công thức trong giấy tờ bằng tiếng Pháp cổ: “feu” (đã qua đời), “honnête femme” (người phụ nữ đứng đắn), “veuve en premières noces” (góa phụ của cuộc hôn nhân đầu), “majeur de vingt-cinq ans” (đã trên hai mươi lăm tuổi)… ¦ Rumus akta dalam bahasa Prancis kuno (“feu”, “honnête femme”, “veuve en premières noces”, “majeur de vingt-cinq ans”…)
+Suisse : le lieu d'origine (Heimatort) et la commune de bourgeoisie ¦ Thụy Sĩ: nơi xuất xứ (Heimatort) và xã đăng ký công dân ¦ Swiss: tempat asal (Heimatort) dan kotapraja kewarganegaraan (bourgeoisie)
+Ce que disaient les tables de mortalité anciennes (Deparcieux 1746, Duvillard 1806), en phrases d’auteurs du XIXᵉ siècle ¦ Những gì các bảng tử vong xưa (Deparcieux 1746, Duvillard 1806) nói, bằng lời các tác giả thế kỷ XIX ¦ Apa yang dikatakan tabel mortalitas kuno (Deparcieux 1746, Duvillard 1806), dalam kalimat para penulis abad ke-19
+Abbayes, prieurés, couvents et monastères avec leur ordre religieux (Wikidata P611), fondation (P571) et suppression (P576) — France, Belgique, Suisse, Luxembourg, Italie, Espagne, Allemagne ¦ Tu viện, tiểu tu viện, nhà dòng và nữ tu viện cùng dòng tu (Wikidata P611), năm thành lập (P571) và năm giải thể (P576) — Pháp, Bỉ, Thụy Sĩ, Luxembourg, Ý, Tây Ban Nha, Đức ¦ Abei, priorat, biara, dan monasteri dengan ordo keagamaannya (Wikidata P611), pendirian (P571) dan penghapusan (P576) — Prancis, Belgia, Swiss, Luksemburg, Italia, Spanyol, Jerman
+Églises et chapelles de France avec leur saint patron (Wikidata P825 « dédié à », P417 « saint patron ») et le jour de sa fête (P841) ¦ Nhà thờ và nhà nguyện ở Pháp cùng thánh bổn mạng (Wikidata P825 “dâng kính”, P417 “thánh bổn mạng”) và ngày lễ của thánh (P841) ¦ Gereja dan kapel di Prancis dengan santo pelindungnya (Wikidata P825 “didedikasikan untuk”, P417 “santo pelindung”) dan hari pestanya (P841)
+Généraux, maréchaux et amiraux nés dans une commune de France entre 1715 et 1800 (Révolution et Empire), avec leur grade (Wikidata P410) ¦ Tướng, thống chế và đô đốc sinh tại một xã của Pháp giữa năm 1715 và 1800 (Cách mạng và Đế chế), cùng cấp bậc (Wikidata P410) ¦ Jenderal, marsekal, dan laksamana yang lahir di sebuah kota di Prancis antara 1715 dan 1800 (Revolusi dan Kekaisaran), dengan pangkatnya (Wikidata P410)
+Églises catholiques et paroisses du Québec avec leur date d’ouverture quand Wikidata la connaît (P571), leur saint patron (P825) ¦ Nhà thờ Công giáo và giáo xứ ở Quebec, cùng ngày khánh thành khi Wikidata biết (P571), và thánh bổn mạng (P825) ¦ Gereja Katolik dan paroki di Quebec dengan tanggal pembukaannya jika Wikidata mengetahuinya (P571), dan santo pelindungnya (P825)
+Cadastres napoléoniens publiés en données ouvertes (départements, villes) : le catalogue et l’adresse des fichiers, pas les images ¦ Bản đồ địa chính Napoléon được công bố dưới dạng dữ liệu mở (tỉnh, thành phố): danh mục và địa chỉ tệp, không phải hình ảnh ¦ Kadaster Napoleon yang diterbitkan sebagai data terbuka (departemen, kota): katalog dan alamat berkas, bukan gambarnya
+Noms de lieux du Québec, avec leur statut (officiel, remplacé, ancien) ¦ Tên địa danh ở Quebec, cùng tình trạng (chính thức, đã thay thế, cũ) ¦ Nama tempat di Quebec, dengan statusnya (resmi, diganti, lama)
+# oublie-telech_g
+Les députés aux États généraux et à l’Assemblée constituante (1789-1791) et les conventionnels (1792-1795) connus de Wikidata, avec leur lieu de naissance ¦ Các đại biểu Hội nghị Ba Đẳng cấp và Quốc hội Lập hiến (1789-1791) cùng các thành viên Công ước (1792-1795) mà Wikidata biết, kèm nơi sinh ¦ Deputi Estates General dan Majelis Konstituante (1789-1791) serta anggota Konvensi (1792-1795) yang dikenal Wikidata, dengan tempat lahirnya
+Les pilotes brevetés par l’Aéro-Club de France de 1909 à 1911 (n° 1 à 705 environ) : numéro, nom, date, pays, mort en vol ; les années 1912-1914 n’ont pas de liste ouverte ¦ Các phi công được Aéro-Club de France cấp bằng từ 1909 đến 1911 (số 1 đến khoảng 705): số, tên, ngày, quốc gia, tử vong khi bay; các năm 1912-1914 không có danh sách mở ¦ Pilot yang disertifikasi Aéro-Club de France dari 1909 hingga 1911 (nomor 1 hingga sekitar 705): nomor, nama, tanggal, negara, meninggal saat terbang; tahun 1912-1914 tidak punya daftar terbuka
+Les volumes numérisés du Lloyd’s Register of Shipping de 1764 à 1900 (un ou deux par an) : l’app ouvre le bon volume, rien n’est copié ¦ Các tập số hóa của Lloyd's Register of Shipping từ 1764 đến 1900 (một hoặc hai tập mỗi năm): ứng dụng mở đúng tập, không sao chép gì cả ¦ Volume digital Lloyd’s Register of Shipping dari 1764 hingga 1900 (satu atau dua per tahun): aplikasi membuka volume yang tepat, tidak ada yang disalin
+Forts Séré de Rivières, ligne Maginot, fortifications de Vauban connus de Wikidata, avec leur position et leurs dates ¦ Pháo đài Séré de Rivières, Phòng tuyến Maginot, công sự Vauban mà Wikidata biết, cùng vị trí và thời gian ¦ Benteng Séré de Rivières, Garis Maginot, benteng Vauban yang dikenal Wikidata, dengan posisi dan tanggalnya
+Forts, ouvrages Maginot et Séré de Rivières (OpenStreetMap) ¦ Pháo đài, công trình Maginot và Séré de Rivières (OpenStreetMap) ¦ Benteng, karya Maginot dan Séré de Rivières (OpenStreetMap)
+Poudrières et poudreries connues de Wikidata, avec leur position et leurs dates ¦ Kho thuốc súng và nhà máy thuốc súng mà Wikidata biết, cùng vị trí và thời gian ¦ Gudang mesiu dan pabrik mesiu yang dikenal Wikidata, dengan posisi dan tanggalnya
+Poudrières et poudreries (OpenStreetMap) ¦ Kho thuốc súng và nhà máy thuốc súng (OpenStreetMap) ¦ Gudang mesiu dan pabrik mesiu (OpenStreetMap)
+Sémaphores de la Marine connus de Wikidata, avec leur position et leurs dates ¦ Trạm tín hiệu hải quân mà Wikidata biết, cùng vị trí và thời gian ¦ Stasiun sinyal Angkatan Laut yang dikenal Wikidata, dengan posisi dan tanggalnya
+Lazarets (quarantaine) connus de Wikidata, avec leur position et leurs dates ¦ Trạm kiểm dịch (lazaret) mà Wikidata biết, cùng vị trí và thời gian ¦ Lazaretto (karantina) yang dikenal Wikidata, dengan posisi dan tanggalnya
+Lazarets et lieux de quarantaine (OpenStreetMap) ¦ Trạm kiểm dịch và địa điểm cách ly (OpenStreetMap) ¦ Lazaretto dan tempat karantina (OpenStreetMap)
+Fontaines Wallace connues de Wikidata, avec leur position et leurs dates ¦ Vòi nước Wallace mà Wikidata biết, cùng vị trí và thời gian ¦ Air mancur Wallace yang dikenal Wikidata, dengan posisi dan tanggalnya
+# oublie-telech_h
+Kiosques à musique et sociétés de musique (fanfares, harmonies) connus de Wikidata ¦ Nhạc đình và hội âm nhạc (đội kèn, ban nhạc hơi) mà Wikidata biết ¦ Paviliun musik dan kelompok musik (drum band, band tiup) yang dikenal Wikidata
+Monuments à la République, statues et bustes de Marianne connus de Wikidata ¦ Đài tưởng niệm Cộng hòa, tượng và tượng bán thân Marianne mà Wikidata biết ¦ Monumen Republik, patung dan bust Marianne yang dikenal Wikidata
+Halles et marchés couverts connus de Wikidata ¦ Chợ có mái che và nhà chợ mà Wikidata biết ¦ Pasar tertutup dan aula pasar yang dikenal Wikidata
+Halles et marchés couverts (OpenStreetMap) ¦ Chợ có mái che và nhà chợ (OpenStreetMap) ¦ Pasar tertutup dan aula pasar (OpenStreetMap)
+Fours à pain communaux et pigeonniers (Wikidata) : France, Belgique, Suisse, Luxembourg, Monaco, Andorre ¦ Lò bánh mì công cộng và chuồng bồ câu (Wikidata): Pháp, Bỉ, Thụy Sĩ, Luxembourg, Monaco, Andorra ¦ Oven roti komunal dan merpati (Wikidata): Prancis, Belgia, Swiss, Luksemburg, Monako, Andorra
+Fours à pain communaux et pigeonniers (OpenStreetMap) : France ¦ Lò bánh mì công cộng và chuồng bồ câu (OpenStreetMap): Pháp ¦ Oven roti komunal dan merpati (OpenStreetMap): Prancis
+Funiculaires et ponts transbordeurs connus de Wikidata ¦ Đường sắt leo núi và cầu chuyển tải mà Wikidata biết ¦ Funikular dan jembatan transporter yang dikenal Wikidata
+Maisons éclusières et gares d’eau connues de Wikidata ¦ Nhà gác cống và bến nước kênh đào mà Wikidata biết ¦ Rumah penjaga pintu air dan pelabuhan kanal yang dikenal Wikidata
+Maisons éclusières et gares d’eau (OpenStreetMap) ¦ Nhà gác cống và bến nước kênh đào (OpenStreetMap) ¦ Rumah penjaga pintu air dan pelabuhan kanal (OpenStreetMap)
+Tramways, chemins de fer secondaires et lignes disparues (fermés avant 1975) connus de Wikidata ¦ Xe điện, đường sắt phụ và các tuyến đã mất (đóng trước 1975) mà Wikidata biết ¦ Trem, rel kereta sekunder, dan jalur yang hilang (ditutup sebelum 1975) yang dikenal Wikidata
+Voies ferrées et de tramway disparues, tracés simplifiés (OpenStreetMap) ¦ Đường ray và đường xe điện đã mất, tuyến đường đơn giản hóa (OpenStreetMap) ¦ Jalur kereta dan trem yang hilang, rute disederhanakan (OpenStreetMap)
+Planches de l’Atlas de Trudaine (1745-1780) déposées sur Wikimedia Commons, par commune nommée dans le titre (seulement le titre et le lien : l’image n’est pas copiée) ¦ Các tấm của Atlas Trudaine (1745-1780) được tải lên Wikimedia Commons, theo xã nêu trong tiêu đề (chỉ tiêu đề và liên kết: hình ảnh không được sao chép) ¦ Lembar Atlas Trudaine (1745-1780) yang diunggah ke Wikimedia Commons, menurut kota yang disebut dalam judul (hanya judul dan tautan: gambarnya tidak disalin)
+Les bastides du Sud-Ouest : commune, année de fondation, fondateur (liste non exhaustive ; dates variables selon les auteurs) ¦ Các bastide ở Tây Nam: xã, năm thành lập, người sáng lập (danh sách không đầy đủ; năm tùy theo tác giả) ¦ Bastide di Barat Daya: kota, tahun pendirian, pendiri (daftar tidak lengkap; tanggal berbeda menurut penulis)
+Coutelleries, ganteries, mégisseries, vanneries, chocolateries, biscuiteries et conserveries connues de Wikidata ¦ Xưởng dao kéo, găng tay, thuộc da, đan mây tre, sô-cô-la, bánh quy và đồ hộp mà Wikidata biết ¦ Pabrik pisau, sarung tangan, penyamakan kulit, anyaman keranjang, cokelat, biskuit, dan kalengan yang dikenal Wikidata
+Phrases de Wikipédia qui nomment une commune : coutellerie, ganterie, vannerie, chocolat et biscuits, conserveries, terre-neuvas, la mer nourricière, plantes à teinture (lieux : Wikidata, CC0) ¦ Các câu trên Wikipédia nêu tên một xã: dao kéo, găng tay, đan mây tre, sô-cô-la và bánh quy, đồ hộp, ngư dân Terre-Neuve, biển nuôi dưỡng, cây nhuộm (địa điểm: Wikidata, CC0) ¦ Kalimat Wikipedia yang menyebut sebuah kota: pisau, sarung tangan, anyaman keranjang, cokelat dan biskuit, kalengan, nelayan Newfoundland, laut yang menghidupi, tanaman pewarna (tempat: Wikidata, CC0)
+# oublie-divers
+Fiche enregistrée : {nom} ¦ Đã lưu hồ sơ: {nom} ¦ Profil tersimpan: {nom}
+{a} ou {b} ¦ {a} hoặc {b} ¦ {a} atau {b}
+MP4 (⚡ export rapide du montage) ¦ MP4 (⚡ xuất nhanh bản chỉnh sửa) ¦ MP4 (⚡ ekspor cepat hasil suntingan)
+# oublie-divers
+WebM (⚡ export rapide du montage) ¦ WebM (⚡ xuất nhanh bản dựng phim) ¦ WebM (⚡ ekspor cepat hasil penyuntingan)
+# Français : ce que veut dire un mot des vieux actes
+lecture|ledit, ladite, lesdits : la personne ou la chose déjà nommée plus haut ¦ ledit, ladite, lesdits: người hoặc vật đã được nêu ở trên ¦ ledit, ladite, lesdits: orang atau benda yang sudah disebut di atas
+lecture|dudit, desdits ¦ dudit, desdits: của người đã nói đến ¦ dudit, desdits: dari yang tersebut itu
+lecture|susdit, susdite : la personne nommée ci-dessus ¦ susdit, susdite: người được nêu ở trên ¦ susdit, susdite: orang yang disebut di atas
+lecture|surnom ou nom de terre : « Jean Martin dit Lafleur » ¦ dit, dite: biệt danh hoặc tên đất: “Jean Martin dit Lafleur” ¦ dit: nama panggilan atau nama tanah: “Jean Martin dit Lafleur”
+lecture|veuve ¦ veuve: góa phụ ¦ veuve: janda
+lecture|femme (épouse) ¦ vợ ¦ femme (épouse): istri
+lecture|époux, épouse ¦ chồng, vợ ¦ époux, épouse: suami, istri
+lecture|maître (notaire, avocat, chirurgien, artisan reçu maître) ¦ maître: thầy (công chứng viên, luật sư, bác sĩ phẫu thuật, thợ được công nhận là thợ cả) ¦ maître (notaire, avocat, chirurgien, artisan reçu maître): maître (notaris, pengacara, ahli bedah, pengrajin yang diterima sebagai master)
+lecture|messire (noble ou prêtre) ¦ messire: ngài (quý tộc hoặc linh mục) ¦ messire (noble ou prêtre): messire (bangsawan atau pendeta)
+lecture|sieur : homme de condition (bourgeois, marchand, officier) ¦ sieur: người có địa vị (dân thành thị, thương nhân, sĩ quan) ¦ sieur: sieur (orang terpandang: warga kota, pedagang, pejabat)
+lecture|seigneur ¦ seigneur: lãnh chúa ¦ seigneur: seigneur (tuan tanah)
+lecture|écuyer (titre de noblesse) ¦ écuyer: tước hiệu quý tộc (ngự mã) ¦ écuyer (titre de noblesse): écuyer (gelar bangsawan)
+lecture|demoiselle : femme de rang, même mariée, sous l’Ancien Régime ¦ demoiselle: phụ nữ có địa vị, kể cả đã kết hôn, dưới chế độ cũ ¦ demoiselle: demoiselle (perempuan terhormat, meski sudah menikah, pada masa Ancien Régime)
+lecture|honnête (« honnête homme ») : qualificatif social ¦ honnête (“honnête homme”): tính từ chỉ địa vị xã hội ¦ honnête (“honnête homme”): sebutan sosial: “honnête homme”
+lecture|marchand ¦ thương nhân ¦ marchand: pedagang
+lecture|laboureur (paysan qui possède un attelage) ¦ laboureur: nông dân có đàn kéo cày ¦ laboureur (paysan qui possède un attelage): laboureur (petani yang punya bajak dan hewan penarik)
+lecture|manouvrier, journalier ¦ manouvrier, journalier: người làm thuê theo ngày ¦ manouvrier, journalier: buruh harian
+lecture|paroisse ¦ giáo xứ ¦ paroisse: paroki
+lecture|baptisé, baptême ¦ đã rửa tội, lễ rửa tội ¦ baptisé, baptême: dibaptis, baptisan
+lecture|inhumé ¦ đã chôn cất ¦ inhumé: dimakamkan
+lecture|présent, présents ¦ có mặt, những người có mặt ¦ présent, présents: hadir
+lecture|soussignés ¦ những người ký tên dưới đây ¦ soussignés: yang menandatangani di bawah
+lecture|n’a pas su signer (ne savait pas écrire) ¦ không biết ký tên (không biết viết) ¦ n'a pas su signer (ne savait pas écrire): tidak bisa menandatangani (tidak bisa menulis)
+lecture|âgé de ¦ ở tuổi ¦ âgé de: berusia
+lecture|septembre, octobre, novembre, décembre ¦ tháng Chín, tháng Mười, tháng Mười Một, tháng Mười Hai ¦ septembre, octobre, novembre, décembre: September, Oktober, November, Desember
+lecture|et, et cetera ¦ và, vân vân ¦ et, et cetera: dan, dll.
+lecture|à la date déjà écrite en tête de l’acte ¦ ngày đã ghi ở đầu văn bản ¦ à la date déjà écrite en tête de l'acte: pada tanggal yang sudah tertulis di awal akta
+lecture|date du calendrier républicain (🪙 Convertisseur d’autrefois → Calendrier républicain) ¦ ngày theo lịch cộng hòa (🪙 Convertisseur d'autrefois → Calendrier républicain) ¦ date du calendrier républicain (🪙 Convertisseur d’autrefois → Calendrier républicain): tanggal kalender republik (🪙 Convertisseur d’autrefois → Calendrier républicain)
+lecture|décédé ¦ đã qua đời ¦ décédé: almarhum (+)
+lecture|monsieur, maître, mademoiselle (lettres en exposant) ¦ monsieur, maître, mademoiselle: ông, thầy, cô (chữ viết cao) ¦ monsieur, maître, mademoiselle (lettres en exposant): monsieur, maître, mademoiselle (huruf superskrip)
+lecture|ledit, ladite (lettres en exposant) ¦ ledit, ladite (chữ viết cao): người đã nói đến ¦ ledit, ladite (lettres en exposant): ledit, ladite (huruf superskrip)
+lecture|que, qui, que ¦ que, qui, que: rằng, ai, rằng ¦ que, qui, que: yang, yang, yang
+lecture|notaire (ou notre, selon la phrase) ¦ công chứng viên (hoặc “notre”, nghĩa là “của chúng tôi”, tùy câu) ¦ notaire (ou notre, selon la phrase): notaris (atau notre, tergantung kalimat: “kami”)
+lecture|pour (p barré : par, per) ¦ cho (p gạch ngang: par, per) ¦ pour (p barré: par, per): untuk (p dicoret: par, per)
+lecture|témoin ¦ nhân chứng ¦ témoin: saksi
+lecture|notaire royal ¦ công chứng viên hoàng gia ¦ notaire royal: notaris kerajaan
+lecture|cultivateur ¦ nông dân ¦ cultivateur: petani
+lecture|cultivatrice ¦ nữ nông dân ¦ cultivatrice: petani perempuan
+lecture|journalier, journalière ¦ người làm thuê theo ngày (nữ) ¦ journalier, journalière: buruh harian
+lecture|idem : « la même chose que la ligne au-dessus » ¦ idem: “giống dòng trên” ¦ idem: sama dengan baris di atasnya
+lecture|dito : « comme au-dessus » (même valeur que la ligne précédente) ¦ dito: “như trên” (cùng giá trị với dòng trước) ¦ dito: seperti di atas (nilai sama dengan baris sebelumnya)
+lecture|même chose que la ligne au-dessus (comme id. et d°) ¦ giống dòng trên (như id. và d°) ¦ ″: sama dengan baris di atasnya
+lecture|propriétaire ¦ chủ sở hữu, chủ đất ¦ propriétaire: pemilik
+lecture|domestique ¦ người hầu ¦ domestique: pembantu rumah tangga
+lecture|servante ¦ người hầu gái ¦ servante: pembantu perempuan
+lecture|ménagère ¦ nội trợ ¦ ménagère: ibu rumah tangga
+lecture|sans profession ¦ không nghề nghiệp ¦ sans profession: tanpa pekerjaan
+lecture|chef de ménage ¦ chủ hộ ¦ chef de ménage: kepala rumah tangga
+lecture|fils, fille (ou femme, selon la colonne) ¦ con trai, con gái (hoặc vợ, tùy cột) ¦ fils, fille (ou femme, selon la colonne): anak laki-laki, anak perempuan (atau istri, sesuai kolom)
+lecture|beau-fils, beau-père ¦ con rể hoặc con riêng, bố vợ/bố chồng hoặc cha dượng ¦ beau-fils, beau-père: menantu atau anak tiri; ayah mertua atau ayah tiri
+lecture|petit-fils, petite-fille ¦ cháu trai, cháu gái ¦ petit-fils, petite-fille: cucu laki-laki, cucu perempuan
+lecture|veuf, veuve ¦ góa vợ, góa chồng ¦ veuf, veuve: duda, janda
+lecture|célibataire ¦ độc thân ¦ célibataire: lajang
+lecture|instituteur ¦ giáo viên tiểu học ¦ instituteur: guru sekolah
+lecture|tisserand ¦ thợ dệt ¦ tisserand: penenun
+lecture|menuisier ¦ thợ mộc ¦ menuisier: tukang kayu
+lecture|négociant ¦ thương nhân buôn sỉ ¦ négociant: pedagang besar
+lecture|pensionnaire ¦ người ở trọ ¦ pensionnaire: penghuni kos
+lecture|l’enfant a reçu le baptême (souvent le jour même ou le lendemain de la naissance) ¦ đứa trẻ đã được rửa tội (thường vào ngày sinh hoặc ngày hôm sau) ¦ anak itu menerima baptisan (sering pada hari yang sama atau sehari setelah lahir)
+lecture|né la veille, né le jour même ¦ sinh hôm qua, sinh đúng ngày đó ¦ né la veille, né le jour même: lahir kemarin, lahir hari itu juga
+lecture|enfant de parents mariés entre eux ¦ con của cha mẹ đã kết hôn với nhau ¦ enfant de parents mariés entre eux: anak dari orang tua yang menikah satu sama lain
+lecture|enfant né hors mariage ¦ con sinh ngoài hôn nhân ¦ enfant né hors mariage: anak lahir di luar nikah
+lecture|le père n’est pas nommé ¦ không nêu tên người cha ¦ le père n'est pas nommé: ayahnya tidak disebutkan
+lecture|ceux qui ont tenu l’enfant sur les fonts : souvent des grands-parents, oncles ou tantes ¦ những người đỡ đầu đứa trẻ khi rửa tội: thường là ông bà, chú bác hoặc cô dì ¦ ceux qui ont tenu l'enfant sur les fonts: mereka yang menggendong anak saat baptisan: sering kakek-nenek, paman atau bibi
+lecture|porté au baptême par (le parrain, la marraine) ¦ được đưa đi rửa tội bởi (cha đỡ đầu, mẹ đỡ đầu) ¦ dibawa ke baptisan oleh (ayah baptis, ibu baptis)
+lecture|baptisé en urgence par la sage-femme ou un parent, l’enfant risquant de mourir ¦ được rửa tội khẩn cấp bởi bà đỡ hoặc người thân, vì đứa trẻ có nguy cơ tử vong ¦ baptisé en urgence par la sage-femme ou un parent, l'enfant risquant de mourir: dibaptis darurat oleh bidan atau kerabat, karena anak berisiko meninggal
+lecture|le prêtre a fait plus tard les rites du baptême d’un enfant déjà ondoyé ¦ sau đó linh mục đã làm nghi thức rửa tội cho đứa trẻ đã được rửa tội khẩn cấp ¦ le prêtre a fait plus tard les rites du baptême d'un enfant déjà ondoyé: pastor kemudian melakukan upacara baptisan untuk anak yang sudah dibaptis darurat
+lecture|baptisé une seconde fois « au cas où » le premier baptême n’aurait pas été valable ¦ rửa tội có điều kiện: được rửa tội lần thứ hai “để phòng khi” lần đầu không hợp lệ ¦ baptisé sous condition: dibaptis lagi “untuk jaga-jaga”, bila baptisan pertama tidak sah
+lecture|ils ne savaient pas écrire leur nom ; le curé le leur a demandé ¦ họ không biết viết tên mình; cha xứ đã hỏi họ ¦ ils ne savaient pas écrire leur nom; le curé le leur a demandé: mereka tidak bisa menulis nama mereka; pastor menanyakannya kepada mereka
+lecture|enfant né après la mort de son père ¦ đứa trẻ sinh sau khi cha qua đời ¦ enfant né après la mort de son père: anak yang lahir setelah ayahnya meninggal
+lecture|enfant abandonné, recueilli (souvent sans parents nommés) ¦ đứa trẻ bị bỏ rơi, được nhận nuôi (thường không nêu tên cha mẹ) ¦ enfant abandonné, recueilli (souvent sans parents nommés): anak terlantar, dipungut (sering tanpa orang tua yang disebut)
+lecture|deux enfants nés de la même couche ¦ hai đứa trẻ sinh cùng một lần ¦ deux enfants nés de la même couche: dua anak lahir dalam satu kelahiran: kembar
+lecture|le mariage a été annoncé trois dimanches de suite à la messe ¦ hôn nhân được công bố ba Chủ nhật liên tiếp trong thánh lễ ¦ le mariage a été annoncé trois dimanches de suite à la messe: pernikahan diumumkan tiga hari Minggu berturut-turut saat misa
+lecture|personne ne s’y est opposé, aucune raison ne l’interdisait ¦ không ai phản đối, không có gì ngăn cấm ¦ personne ne s'y est opposé, aucune raison ne l'interdisait: tidak ada yang menentang, tidak ada alasan yang melarangnya
+lecture|l’évêque a permis de ne publier qu’un ban (mariage pressé) ¦ giám mục cho phép chỉ đọc một lần công bố (hôn nhân gấp) ¦ l'évêque a permis de ne publier qu'un ban (mariage pressé): uskup mengizinkan hanya satu pengumuman (pernikahan terburu-buru)
+lecture|les époux étaient parents (cousins issus de germains) ; l’Église l’a permis ¦ hai vợ chồng là họ hàng (anh em họ đời thứ hai); Giáo hội đã cho phép ¦ les époux étaient parents (cousins issus de germains); l'Église l'a permis: pasangan masih kerabat (sepupu tingkat dua); Gereja mengizinkannya
+lecture|les époux étaient parents par alliance (par exemple le veuf épouse la sœur de sa femme) ¦ hai vợ chồng có quan hệ họ hàng do hôn nhân (ví dụ người góa vợ cưới em gái của vợ mình) ¦ les époux étaient parents par alliance (par exemple le veuf épouse la sœur de sa femme): pasangan adalah kerabat karena pernikahan (misalnya duda menikah dengan adik ipar)
+lecture|ils ont été mariés à l’église ¦ họ được làm lễ cưới tại nhà thờ ¦ ont reçu la bénédiction nuptiale: menikah di gereja
+lecture|ils se sont mariés ¦ đã kết hôn ¦ ont contracté mariage: menikah
+lecture|promesse de mariage, souvent la veille ou quelques jours avant ¦ lời hứa hôn, thường là một vài ngày trước ¦ promesse de mariage, souvent la veille ou quelques jours avant: janji nikah, sering sehari atau beberapa hari sebelumnya
+lecture|âgé de plus de 25 ans : peut se marier sans l’accord de ses parents (avant 1792) ¦ trên 25 tuổi: có thể cưới mà không cần sự đồng ý của cha mẹ (trước năm 1792) ¦ majeur(e) de vingt-cinq ans: di atas 25 tahun: boleh menikah tanpa izin orang tua (sebelum 1792)
+lecture|n’a pas encore l’âge de la majorité : le consentement des parents ou du tuteur est cité ¦ chưa đủ tuổi thành niên: sự đồng ý của cha mẹ hoặc người giám hộ được ghi lại ¦ mineur(e): belum cukup umur: izin orang tua atau wali disebutkan
+lecture|les parents sont d’accord (souvent présents) ¦ cha mẹ đồng ý (thường có mặt) ¦ du consentement de ses père et mère: orang tua setuju (sering hadir)
+lecture|dont le conjoint précédent est mort : cherche ce premier mariage ¦ người có vợ hoặc chồng trước đã qua đời: hãy tìm cuộc hôn nhân đầu tiên này ¦ veuf de…, veuve de…: pasangan sebelumnya sudah meninggal: cari pernikahan pertama ini
+lecture|premier mariage, deuxième mariage ¦ kết hôn lần đầu, kết hôn lần hai ¦ en premières noces, en secondes noces: pernikahan pertama, pernikahan kedua
+lecture|jamais marié(e) auparavant ¦ chưa từng kết hôn trước đây ¦ garçon, fille: belum pernah menikah sebelumnya
+lecture|en se mariant, les parents reconnaissent un enfant né avant le mariage ¦ khi kết hôn, cha mẹ công nhận đứa con sinh trước hôn nhân ¦ légitimant l'enfant né d'eux: dengan menikah, orang tua mengakui anak yang lahir sebelum pernikahan
+lecture|a été enterré au cimetière de la paroisse ¦ được chôn cất tại nghĩa trang giáo xứ ¦ a été inhumé(e) dans le cimetière: dimakamkan di pemakaman paroki
+lecture|enterré dans l’église : souvent un notable, un prêtre ou un bienfaiteur ¦ được chôn trong nhà thờ: thường là người có địa vị, linh mục hoặc người làm việc thiện ¦ a été inhumé(e) dans l'église: sering tokoh terkemuka, pastor atau dermawan
+lecture|mort la veille, mort le jour même ¦ mất hôm qua, mất đúng ngày đó ¦ décédé(e) d'hier, décédé(e) ce jourd'hui: meninggal kemarin, meninggal hari itu juga
+lecture|il a reçu les derniers sacrements avant de mourir ¦ đã nhận các bí tích cuối cùng trước khi qua đời ¦ muni(e) des sacrements: menerima sakramen terakhir sebelum meninggal
+lecture|l’âge est une estimation, souvent fausse de quelques années ¦ tuổi chỉ là ước lượng, thường sai vài năm ¦ âgé(e) d'environ…: usia ini perkiraan, sering meleset beberapa tahun
+lecture|mort sans avoir pu recevoir les sacrements ¦ chết đột ngột, không kịp nhận các bí tích ¦ mort subitement: meninggal mendadak tanpa sempat menerima sakramen
+lecture|son corps a été enterré ¦ thi hài đã được chôn cất ¦ son corps a été inhumé: jenazahnya dimakamkan
+lecture|les témoins de l’enterrement (souvent des fils, gendres, voisins) ¦ nhân chứng đám tang (thường là con trai, con rể, hàng xóm) ¦ en présence de ses parents et amis: saksi pemakaman (sering anak laki-laki, menantu, tetangga)
+lecture|mort par accident : il y a parfois un rapport du juge ¦ chết vì tai nạn: đôi khi có biên bản của thẩm phán ¦ trouvé noyé, trouvé mort: kematian karena kecelakaan: kadang ada laporan dari hakim
+lecture|enfant mort tout petit : très fréquent avant 1850 ¦ trẻ chết khi còn rất nhỏ: rất phổ biến trước năm 1850 ¦ à l'âge de… jours: anak yang meninggal sangat kecil: sangat umum sebelum 1850
+lecture|défunt, défunte : « fils de feu Jean » = son père Jean est déjà mort ¦ quá cố: “fils de feu Jean”, nghĩa là cha anh ta là Jean đã qua đời ¦ feu, feue: “fils de feu Jean” = anak almarhum Jean, ayahnya sudah meninggal
+lecture|mort : même sens que feu ¦ đã qua đời: nghĩa giống như feu ¦ défunt, deffunct: almarhum, artinya sama dengan feu
+lecture|celui (celle, ceux) dont on vient de parler ¦ người (những người) vừa được nói đến ¦ ledit, ladite, lesdits: orang (orang-orang) yang baru saja disebut
+lecture|du lieu qu’on vient de nommer (le même village) ¦ từ nơi vừa được nêu (cùng làng) ¦ dudit lieu: dari tempat yang baru disebut (desa yang sama)
+lecture|de la paroisse où l’acte est écrit ¦ thuộc giáo xứ nơi văn bản được viết ¦ de cette paroisse: dari paroki tempat akta ditulis
+lecture|d’une autre paroisse : cherche aussi dans ses registres ¦ thuộc giáo xứ khác: cũng hãy tìm trong sổ của giáo xứ đó ¦ de la paroisse de…: dari paroki lain: cari juga di registernya
+lecture|né à ¦ sinh tại ¦ natif de, originaire de: lahir di
+lecture|qui habite à ¦ đang sống tại ¦ demeurant à: yang tinggal di
+lecture|celui-ci, celle-ci ¦ người này, người này ¦ icelui, icelle: yang ini
+lecture|aujourd’hui ¦ hôm nay ¦ ce jourd'hui: hari ini
+lecture|l’année (de l’ère chrétienne) ¦ năm (của kỷ nguyên Thiên Chúa giáo) ¦ l'an de grâce: tahun (era Kristen)
+lecture|qui signe(nt) en bas de l’acte ¦ người ký tên ở cuối văn bản ¦ soussigné(s): yang menandatangani di bagian bawah akta
+lecture|pour attester ce qui précède (fin d’acte) ¦ để xác nhận những điều trên (cuối văn bản) ¦ en foi de quoi: untuk membuktikan yang di atas (akhir akta)
+lecture|né après un aîné, cadet ¦ sinh sau anh chị lớn, con thứ ¦ lahir setelah kakak, adik
+lecture|le jour déjà écrit plus haut ¦ ngày đã ghi ở trên ¦ ledit jour: hari yang sudah disebut di atas
+lecture|l’officier d’état civil (le maire ou son adjoint), après 1792 ¦ viên chức hộ tịch (thị trưởng hoặc phó), sau năm 1792 ¦ officier public: pejabat catatan sipil (wali kota atau wakilnya), setelah 1792
+lecture|qui se présente devant l’officier ou le notaire ¦ người có mặt trước viên chức hoặc công chứng viên ¦ comparant: yang hadir di hadapan pejabat atau notaris
+lecture|ne savait pas écrire son nom ¦ không biết viết tên mình ¦ a déclaré ne savoir signer: menyatakan tidak bisa menulis namanya
+lecture|sans testament ¦ không có di chúc ¦ ab intestat: tanpa wasiat
+lecture|grand-père (aïeule : grand-mère) ¦ ông (aïeule: bà) ¦ aïeul: kakek (aïeule: nenek)
+lecture|année de l’ère chrétienne ¦ năm của kỷ nguyên Thiên Chúa giáo ¦ an de grâce: tahun era Kristen
+lecture|parent par alliance ¦ họ hàng do hôn nhân ¦ affin: kerabat karena pernikahan
+lecture|annonce publique d’un mariage, faite trois dimanches de suite ¦ thông báo công khai về hôn nhân, được đọc ba Chủ nhật liên tiếp ¦ bans: pengumuman publik pernikahan, dibuat tiga hari Minggu berturut-turut
+lecture|petit exploitant qui tient une borde (petite ferme) ¦ tiểu nông sở hữu một trại nhỏ (borde) ¦ bordier: petani kecil yang mengelola borde (pertanian kecil)
+lecture|ouvrier agricole qui n’a que ses bras ¦ người làm thuê nông nghiệp chỉ có sức lao động ¦ brassier: buruh tani yang hanya punya tenaga
+lecture|habitant d’une ville jouissant de droits particuliers ¦ cư dân thành thị được hưởng quyền đặc biệt ¦ bourgeois: warga kota dengan hak khusus
+lecture|tenancier d’un débit de boissons ¦ chủ quán bán đồ uống ¦ cabaretier: pemilik warung minuman
+lecture|artisan qui fabrique roues et charrettes ¦ thợ làm bánh xe và xe bò ¦ charron: pengrajin yang membuat roda dan gerobak
+lecture|redevance annuelle due au seigneur pour une terre ¦ khoản thuế hằng năm nộp cho lãnh chúa đối với một mảnh đất ¦ cens: pajak tahunan yang dibayar kepada tuan tanah atas sebidang tanah
+lecture|employé d’un notaire, ou homme d’Église ¦ nhân viên của công chứng viên, hoặc người trong giới giáo hội ¦ clerc: karyawan notaris, atau petugas gereja
+lecture|métayer, cultivateur d’une terre d’autrui ¦ người làm rẽ (métayer), canh tác đất của người khác ¦ colon: penggarap, petani di tanah orang lain
+lecture|parrain (commère : marraine) ¦ cha đỡ đầu (commère: mẹ đỡ đầu) ¦ compère: ayah baptis (commère: ibu baptis)
+lecture|parenté par le sang (empêchement au mariage, dispense à demander) ¦ quan hệ huyết thống (trở ngại hôn nhân, cần xin miễn) ¦ consanguinité: hubungan darah (halangan menikah, perlu dispensasi)
+lecture|acte chez le notaire fixant les biens des époux ¦ văn bản công chứng xác định tài sản của vợ chồng ¦ contrat de mariage: akta di notaris yang mengatur harta suami istri
+lecture|enfant de l’oncle ou de la tante ¦ con của chú, bác hoặc cô, dì ¦ sepupu: anak paman atau bibi
+lecture|prêtre chargé d’une paroisse ¦ linh mục phụ trách một giáo xứ ¦ curé: pastor paroki
+lecture|qui habite ¦ sống tại ¦ demeurant: yang tinggal
+lecture|autorisation de l’Église de se marier malgré un empêchement (parenté, temps de l’Avent ou du Carême) ¦ phép của Giáo hội để kết hôn dù có trở ngại (họ hàng, mùa Vọng hoặc mùa Chay) ¦ dispense: izin Gereja untuk menikah meski ada halangan (hubungan keluarga, masa Advent atau Prapaskah)
+lecture|serviteur logé chez son maître ¦ người ở làm được ăn ở tại nhà chủ ¦ domestique: pembantu yang tinggal di rumah majikannya
+lecture|biens apportés par l’épouse au mariage ¦ tài sản người vợ mang đến khi kết hôn ¦ dot: harta yang dibawa istri ke pernikahan
+lecture|part des biens du mari réservée à la veuve ¦ phần tài sản của người chồng dành cho người góa vợ ¦ douaire: bagian harta suami yang disisihkan untuk janda
+lecture|magistrat municipal ¦ quan chức thành phố ¦ échevin: pejabat kota
+lecture|titre de petite noblesse ¦ tước hiệu quý tộc nhỏ ¦ écuyer: gelar bangsawan kecil
+lecture|mineur rendu capable d’agir seul ¦ trẻ vị thành niên được trao quyền tự quyết hành động ¦ émancipé: anak di bawah umur yang diberi kecakapan bertindak sendiri
+lecture|enfant abandonné (déposé à l’hospice, au tour) ¦ đứa trẻ bị bỏ rơi (đặt tại nhà tế bần, nơi nhận trẻ) ¦ exposé: anak terlantar (ditinggalkan di rumah sakit, di roda penemuan)
+lecture|qui loue une terre contre un loyer fixe ¦ người thuê đất với tiền thuê cố định ¦ fermier: orang yang menyewa tanah dengan sewa tetap
+lecture|promesse de mariage, souvent la veille ¦ lời hứa hôn, thường là một ngày trước ¦ fiançailles: janji nikah, sering sehari sebelumnya
+lecture|enfant reconnu par le mariage de ses parents ¦ đứa trẻ được công nhận nhờ hôn nhân của cha mẹ ¦ légitimé: anak yang diakui lewat pernikahan orang tuanya
+lecture|enterré ¦ đã chôn cất ¦ inhumé: dimakamkan
+lecture|ouvrier payé à la journée ¦ người làm công được trả theo ngày ¦ journalier: pekerja yang dibayar harian
+lecture|paysan qui possède charrue et attelage : un notable du village ¦ nông dân sở hữu cày và đàn kéo: một người có uy tín trong làng ¦ laboureur: petani yang punya bajak dan hewan penarik: tokoh terkemuka desa
+lecture|majeur de 25 ans pour se marier sans accord (avant 1792), puis 21 ans ¦ đủ 25 tuổi để cưới không cần đồng ý (trước năm 1792), sau đó là 21 ¦ majeur: 25 tahun untuk menikah tanpa izin (sebelum 1792), lalu 21
+lecture|ouvrier agricole qui travaille de ses mains ¦ người làm thuê nông nghiệp lao động bằng tay ¦ manouvrier: buruh tani yang bekerja dengan tangan
+lecture|laïc chargé des biens de la paroisse ¦ giáo dân phụ trách tài sản của giáo xứ ¦ marguillier: awam yang mengurus harta paroki
+lecture|cultivateur qui partage la récolte avec le propriétaire ¦ nông dân chia hoa lợi với chủ đất ¦ métayer: petani yang membagi hasil panen dengan pemilik
+# Français : ce que veut dire un mot des vieux actes
+lecture|qui tient le moulin ¦ người điều hành cối xay ¦ orang yang menjalankan kincir
+lecture|qui n’a pas l’âge de la majorité ¦ người chưa đủ tuổi thành niên ¦ orang yang belum mencapai usia dewasa
+lecture|baptisé en urgence à la naissance, sans cérémonie ¦ được rửa tội gấp khi mới sinh, không nghi lễ ¦ dibaptis darurat saat lahir, tanpa upacara
+lecture|circonscription du curé, et ses habitants ¦ địa hạt của linh mục và cư dân trong địa hạt đó ¦ wilayah pastor, dan penduduknya
+lecture|celui qui tient l’enfant au baptême ¦ người đàn ông giữ đứa trẻ khi rửa tội ¦ orang yang menggendong anak saat pembaptisan
+lecture|celle qui tient l’enfant au baptême ¦ người phụ nữ giữ đứa trẻ khi rửa tội ¦ wanita yang menggendong anak saat pembaptisan
+lecture|quart d’une mesure ; ou un quart de cent (25) ¦ một phần tư của một đơn vị đo; hoặc một phần tư của một trăm (25) ¦ seperempat ukuran; atau seperempat dari seratus (25)
+lecture|curé (en Bretagne) ¦ linh mục quản xứ (ở Bretagne) ¦ pastor paroki (di Bretagne)
+lecture|bénédiction de la mère après l’accouchement ¦ lễ tạ ơn của người mẹ sau khi sinh con ¦ berkat bagi ibu setelah melahirkan
+lecture|fabricant de sabots ¦ thợ làm guốc gỗ ¦ pembuat sepatu kayu
+lecture|accoucheuse ¦ bà đỡ ¦ bidan
+lecture|nommé plus haut (susnommé) ¦ đã nêu ở trên (đã nêu tên phía trên) ¦ disebutkan di atas (yang disebut di atas)
+lecture|notaire seigneurial ¦ công chứng viên của lãnh chúa ¦ notaris milik tuan tanah
+lecture|qui tisse la toile ¦ người dệt vải ¦ orang yang menenun kain
+lecture|fabricant de tonneaux ¦ thợ làm thùng rượu ¦ pembuat tong
+lecture|qui a la garde d’un mineur orphelin (curateur : qui l’assiste) ¦ người được giám hộ một trẻ mồ côi vị thành niên (curateur: người hỗ trợ) ¦ orang yang mengurus anak yatim di bawah umur (curateur: orang yang mendampinginya)
+lecture|dont l’épouse est morte (veuve) ¦ người có vợ đã mất (veuve: góa phụ) ¦ orang yang istrinya telah meninggal (veuve: janda)
+lecture|prêtre qui assiste le curé ¦ cha phó, người phụ giúp linh mục quản xứ ¦ vikaris: pastor yang membantu pastor paroki
+lecture|qui cultive la vigne ¦ người trồng nho ¦ orang yang menanam anggur
+lecture|calendrier républicain : l’an I commence le 22 septembre 1792 ¦ lịch cộng hòa: năm I bắt đầu vào ngày 22 tháng 9 năm 1792 ¦ kalender republik: tahun I dimulai pada 22 September 1792
+lecture|1er mois républicain (sept.-oct.) ¦ tháng cộng hòa thứ 1 (tháng 9–10) ¦ bulan republik pertama (Sept.-Okt.)
+lecture|2e mois républicain (oct.-nov.) ¦ tháng cộng hòa thứ 2 (tháng 10–11) ¦ bulan republik kedua (Okt.-Nov.)
+lecture|3e mois républicain (nov.-déc.) ¦ tháng cộng hòa thứ 3 (tháng 11–12) ¦ bulan republik ketiga (Nov.-Des.)
+lecture|4e mois républicain (déc.-janv.) ¦ tháng cộng hòa thứ 4 (tháng 12–1) ¦ bulan republik keempat (Des.-Jan.)
+lecture|5e mois républicain (janv.-févr.) ¦ tháng cộng hòa thứ 5 (tháng 1–2) ¦ bulan republik kelima (Jan.-Feb.)
+lecture|6e mois républicain (févr.-mars) ¦ tháng cộng hòa thứ 6 (tháng 2–3) ¦ bulan republik keenam (Feb.-Mar.)
+lecture|7e mois républicain (mars-avril) ¦ tháng cộng hòa thứ 7 (tháng 3–4) ¦ bulan republik ketujuh (Mar.-Apr.)
+lecture|8e mois républicain (avril-mai) ¦ tháng cộng hòa thứ 8 (tháng 4–5) ¦ bulan republik kedelapan (Apr.-Mei)
+lecture|9e mois républicain (mai-juin) ¦ tháng cộng hòa thứ 9 (tháng 5–6) ¦ bulan republik kesembilan (Mei-Jun.)
+lecture|10e mois républicain (juin-juillet) ¦ tháng cộng hòa thứ 10 (tháng 6–7) ¦ bulan republik kesepuluh (Jun.-Jul.)
+lecture|11e mois républicain (juillet-août) ¦ tháng cộng hòa thứ 11 (tháng 7–8) ¦ bulan republik kesebelas (Jul.-Agu.)
+lecture|12e mois républicain (août-sept.) ¦ tháng cộng hòa thứ 12 (tháng 8–9) ¦ bulan republik kedua belas (Agu.-Sept.)
+lecture|10e jour de la décade républicaine (jour de repos) ¦ ngày thứ 10 của tuần mười ngày cộng hòa (ngày nghỉ) ¦ hari ke-10 dalam dasarian republik (hari istirahat)
+lecture|qui assiste et signe l’acte ¦ người có mặt và ký vào văn bản ¦ orang yang hadir dan menandatangani akta
+lecture|acte qui remplace un acte de naissance introuvable, sur témoignages ¦ giấy chứng nhận thay thế: văn bản thay cho giấy khai sinh không tìm thấy, dựa trên lời khai của nhân chứng ¦ akta pengganti akta kelahiran yang tidak dapat ditemukan, berdasarkan kesaksian
+lecture|index des actes d’état civil par période de dix ans ¦ bảng mười năm: mục lục giấy tờ hộ tịch theo từng giai đoạn mười năm ¦ indeks akta catatan sipil per periode sepuluh tahun
+lecture|note dans la marge (mariage, divorce, décès ajoutés ensuite) ¦ ghi chú bên lề: ghi chú ở lề (kết hôn, ly hôn, tử vong, được thêm sau) ¦ catatan di margin (pernikahan, perceraian, kematian yang ditambahkan kemudian)
+lecture|don par testament ¦ món quà để lại theo di chúc ¦ hadiah melalui wasiat
+lecture|liste des biens d’un défunt, dressée par le notaire ¦ kiểm kê sau khi chết: danh sách tài sản của người đã mất, do công chứng viên lập ¦ daftar harta benda orang yang telah meninggal, disusun oleh notaris
+lecture|qui doit le cens au seigneur ¦ người phải nộp tiền cens cho lãnh chúa ¦ orang yang wajib membayar cens kepada tuan tanah
+lecture|impôt (environ un dixième des récoltes) dû à l’Église ¦ thuế thập phân (khoảng một phần mười thu hoạch) nộp cho Giáo hội ¦ pajak (sekitar sepersepuluh hasil panen) yang wajib dibayar kepada Gereja
+lecture|impôt direct d’Ancien Régime ¦ taille: thuế trực thu thời Chế độ cũ ¦ pajak langsung masa Ancien Régime
+lecture|travail gratuit dû au seigneur ou au roi ¦ lao dịch: lao động không công phải làm cho lãnh chúa hoặc nhà vua ¦ kerja tanpa upah yang wajib dilakukan untuk tuan tanah atau raja
+lecture|foyer, unité de compte pour l’impôt ¦ hộ tính thuế (feu fiscal): đơn vị tính thuế theo hộ ¦ tungku, satuan hitung untuk pajak
+lecture|mesure de surface (environ un demi-hectare, selon les lieux) ¦ arpent: đơn vị diện tích (khoảng nửa héc-ta, tùy nơi) ¦ satuan luas (sekitar setengah hektar, bergantung daerah)
+lecture|mesure de grains (et de surface ensemencée) ¦ setier: đơn vị đo ngũ cốc (và diện tích gieo trồng) ¦ satuan ukuran biji-bijian (dan luas tanam)
+lecture|mesure de longueur, environ 1,95 m ¦ toise: đơn vị đo chiều dài, khoảng 1,95 m ¦ satuan panjang, sekitar 1,95 m
+lecture|environ 32,5 cm ¦ pied (bộ): khoảng 32,5 cm ¦ sekitar 32,5 cm
+lecture|environ 2,7 cm ¦ pouce (insơ): khoảng 2,7 cm ¦ sekitar 2,7 cm
+lecture|mesure de tissu, environ 1,19 m ¦ aune: đơn vị đo vải, khoảng 1,19 m ¦ satuan ukuran kain, sekitar 1,19 m
+lecture|monnaie de compte : 20 sous, 240 deniers ¦ livre tournois: đơn vị tiền tính toán: 20 sou, 240 denier ¦ mata uang hitung: 20 sou, 240 denier
+lecture|1/20 de livre (ou de franc) ¦ sou: 1/20 livre (hoặc franc) ¦ 1/20 livre (atau franc)
+lecture|1/12 de sou ¦ denier: 1/12 sou ¦ 1/12 sou
+lecture|pièce de 3 livres (puis 6) ¦ écu: đồng tiền trị giá 3 livre (sau là 6) ¦ koin bernilai 3 livre (kemudian 6)
+lecture|pièce d’or de 24 livres (puis 20 francs) ¦ louis d'or: đồng tiền vàng trị giá 24 livre (sau là 20 franc) ¦ koin emas bernilai 24 livre (kemudian 20 franc)
+lecture|jeune homme appelé au service militaire ¦ thanh niên bị gọi nhập ngũ ¦ pemuda yang dipanggil untuk wajib militer
+lecture|qui refuse de rejoindre l’armée ¦ người từ chối nhập ngũ ¦ orang yang menolak bergabung dengan tentara
+lecture|mention officielle d’un mort au service du pays ¦ mort pour la France: danh hiệu chính thức dành cho người hy sinh vì tổ quốc ¦ sebutan resmi untuk orang yang gugur dalam pengabdian kepada negara
+lecture|homme payé pour faire le service militaire à la place d’un autre ¦ người đi lính thay: người được trả tiền để làm nghĩa vụ quân sự thay người khác ¦ pria yang dibayar untuk menjalani wajib militer menggantikan orang lain
+lecture|registre militaire d’un homme (signalement, campagnes) ¦ sổ quân bạ: sổ quân sự của một người đàn ông (mô tả, các chiến dịch) ¦ daftar militer seorang pria (ciri fisik, kampanye)
+lecture|description physique (taille, cheveux, yeux…) d’un conscrit ou d’un voyageur ¦ mô tả ngoại hình: đặc điểm thể chất (chiều cao, tóc, mắt…) của người được gọi nhập ngũ hoặc người đi đường ¦ deskripsi fisik (tinggi, rambut, mata…) seorang wajib militer atau pelancong
+lecture|papier exigé pour voyager en France (1792-1860 environ) ¦ hộ chiếu nội địa: giấy tờ bắt buộc để đi lại trong nước Pháp (khoảng 1792–1860) ¦ surat jalan yang wajib dibawa untuk bepergian di Prancis (sekitar 1792-1860)
+lecture|carnet obligatoire de l’ouvrier, visé par ses patrons ¦ sổ lao động: sổ bắt buộc của người thợ, do chủ xác nhận ¦ buku wajib pekerja, disahkan oleh majikan
+lecture|monsieur ¦ ông ¦ Tuan
+# Français : le nom d’une lettre ancienne
+lecture|s long (ſ) ¦ s dài (ſ) ¦ s panjang (ſ)
+# Français : l’explication d’une lettre
+lecture|Au début et au milieu des mots ; il descend sous la ligne et n’a qu’une petite pointe à gauche. Le f, lui, est barré des deux côtés. « ſœur » = sœur, « eſté » = esté. ¦ Ở đầu và giữa từ; nó thò xuống dưới dòng và chỉ có một chấm nhỏ bên trái. Còn chữ f thì bị gạch ngang hai bên. “ſœur” = sœur, “eſté” = esté. ¦ Di awal dan di tengah kata; ia turun di bawah baris dan hanya memiliki titik kecil di sebelah kiri. Huruf f disilang di kedua sisi. “ſœur” = sœur, “eſté” = esté.
+# Français : le nom d’une lettre ancienne
+lecture|r rond (ꝛ) ¦ r tròn (ꝛ) ¦ r bulat (ꝛ)
+# Français : l’explication d’une lettre
+lecture|Après o, b, p (et souvent ailleurs) : il ressemble à un 2 ou à un z. « oꝛ » = or. ¦ Sau o, b, p (và thường ở chỗ khác): giống số 2 hoặc chữ z. “oꝛ” = or. ¦ Setelah o, b, p (dan sering di tempat lain): mirip angka 2 atau huruf z. “oꝛ” = or.
+# Français : le nom d’une lettre ancienne
+lecture|e et c ¦ e và c ¦ e dan c
+# Français : l’explication d’une lettre
+lecture|La boucle du e est parfois si petite qu’il devient un c ; regarde le sens de la phrase. « ceux » et « eeux » : un seul existe. ¦ Vòng của chữ e đôi khi nhỏ đến mức thành c; hãy xem nghĩa của câu. “ceux” và “eeux”: chỉ một từ tồn tại. ¦ Lengkung huruf e kadang sangat kecil sehingga menjadi c; perhatikan makna kalimatnya. “ceux” dan “eeux”: hanya satu yang ada.
+# Français : le nom d’une lettre ancienne
+lecture|u et n (jambages) ¦ u và n (nét dọc) ¦ u dan n (jambages)
+# Français : l’explication d’une lettre
+lecture|Même nombre de petits traits (jambages) : u est ouvert en haut, n en bas. « m » = 3 jambages, « in », « ui », « ni » aussi : compte-les. ¦ Cùng số nét ngắn (nét dọc): u hở ở trên, n hở ở dưới. “m” = 3 nét; “in”, “ui”, “ni” cũng vậy: hãy đếm. ¦ Jumlah garis pendek (jambages) yang sama: u terbuka di atas, n di bawah. “m” = 3 jambages, begitu pula “in”, “ui”, “ni”: hitung saja.
+# Français : le nom d’une lettre ancienne
+lecture|i et j, I et J ¦ i và j, I và J ¦ i dan j, I dan J
+# Français : comment se lit une lettre
+lecture|i ou j ¦ i hoặc j ¦ i atau j
+# Français : l’explication d’une lettre
+lecture|Même lettre jusqu’au XVIIe siècle : « iour » = jour, « Iean » = Jean. Le i n’a pas toujours son point. ¦ Cùng một chữ đến tận thế kỷ XVII: “iour” = jour, “Iean” = Jean. Chữ i không phải lúc nào cũng có chấm. ¦ Huruf yang sama sampai abad ke-17: “iour” = jour, “Iean” = Jean. Huruf i tidak selalu punya titik.
+# Français : le nom d’une lettre ancienne
+lecture|u et v ¦ u và v ¦ u dan v
+# Français : comment se lit une lettre
+lecture|u ou v ¦ u hoặc v ¦ u atau v
+# Français : l’explication d’une lettre
+lecture|v au début du mot, u ailleurs, quel que soit le son : « vne » = une, « auoir » = avoir. ¦ v ở đầu từ, u ở chỗ khác, bất kể âm: “vne” = une, “auoir” = avoir. ¦ v di awal kata, u di tempat lain, apa pun bunyinya: “vne” = une, “auoir” = avoir.
+# Français : le nom d’une lettre ancienne
+lecture|d oncial (∂) ¦ d uncial (∂) ¦ d uncial (∂)
+# Français : l’explication d’une lettre
+lecture|La hampe se recourbe vers la gauche, comme ∂. ¦ Nét trên uốn cong sang trái, như ∂. ¦ Batang hurufnya melengkung ke kiri, seperti ∂.
+# Français : le nom d’une lettre ancienne
+lecture|h bouclé et z ¦ h có vòng và z ¦ h berkait dan z
+# Français : l’explication d’une lettre
+lecture|Le h descend sous la ligne avec une boucle ; le z aussi : « hz » se confondent. « nez » peut valoir « nés ». ¦ h thò xuống dưới dòng với một vòng; z cũng vậy: “hz” dễ nhầm lẫn. “nez” có thể là “nés” (sinh). ¦ h turun di bawah baris dengan kait; begitu juga z: “hz” sering tertukar. “nez” bisa berarti “nés”.
+# Français : le nom d’une lettre ancienne
+lecture|ff au début d’un nom ¦ ff ở đầu tên ¦ ff di awal nama
+# Français : l’explication d’une lettre
+lecture|Deux f minuscules = un F majuscule : « ffrançois » = François, « ffontaine » = Fontaine. ¦ Hai chữ f thường = một chữ F hoa: “ffrançois” = François, “ffontaine” = Fontaine. ¦ Dua f kecil = satu F besar: “ffrançois” = François, “ffontaine” = Fontaine.
+# Français : le nom d’une lettre ancienne
+lecture|trait ou tilde sur une voyelle ¦ nét hoặc dấu ngã trên một nguyên âm ¦ garis atau tilde di atas vokal
+# Français : comment se lit une lettre
+lecture|om, on ¦ om, on ¦ om, on
+# Français : l’explication d’une lettre
+lecture|Le trait remplace un m ou un n : « cõme » = comme, « mõsieur » = monsieur. ¦ Nét thay cho m hoặc n: “cõme” = comme, “mõsieur” = monsieur. ¦ Garis menggantikan m atau n: “cõme” = comme, “mõsieur” = monsieur.
+# Français : le nom d’une lettre ancienne
+lecture|p barré (ꝑ) ¦ p gạch chéo (ꝑ) ¦ p yang disilang (ꝑ)
+# Français : comment se lit une lettre
+lecture|per, par ¦ per, par ¦ per, par
+# Français : l’explication d’une lettre
+lecture|Trait à travers la queue du p : « ꝑoisse » = paroisse, « ꝑsonne » = personne. ¦ Nét xuyên qua đuôi chữ p: “ꝑoisse” = paroisse, “ꝑsonne” = personne. ¦ Garis melintang pada ekor p: “ꝑoisse” = paroisse, “ꝑsonne” = personne.
+# Français : le nom d’une lettre ancienne
+lecture|p bouclé (ꝓ) ¦ p có vòng (ꝓ) ¦ p berkait (ꝓ)
+# Français : comment se lit une lettre
+lecture|pro ¦ pro ¦ pro
+# Français : l’explication d’une lettre
+lecture|Boucle autour de la queue du p : « ꝓcureur » = procureur. ¦ Vòng quanh đuôi chữ p: “ꝓcureur” = procureur. ¦ Kait mengelilingi ekor p: “ꝓcureur” = procureur.
+# Français : le nom d’une lettre ancienne
+lecture|q surmonté (q̃) ¦ q có dấu trên (q̃) ¦ q dengan tanda di atas (q̃)
+# Français : comment se lit une lettre
+lecture|que, qui ¦ que, qui ¦ que, qui
+# Français : l’explication d’une lettre
+lecture|Un signe sur le q : « q̃ » = que, « qͥ » = qui. ¦ Một dấu trên chữ q: “q̃” = que, “qͥ” = qui. ¦ Sebuah tanda di atas q: “q̃” = que, “qͥ” = qui.
+# Français : le nom d’une lettre ancienne
+lecture|9 au début (ꝯ) ¦ dấu hình số 9 ở đầu (ꝯ) ¦ 9 di awal (ꝯ)
+# Français : comment se lit une lettre
+lecture|con, com ¦ con, com ¦ con, com
+# Français : l’explication d’une lettre
+lecture|Le signe en forme de 9 sur la ligne : « ꝯtrat » = contrat. ¦ Dấu hình số 9 trên dòng: “ꝯtrat” = contrat. ¦ Tanda berbentuk 9 di baris: “ꝯtrat” = contrat.
+# Français : le nom d’une lettre ancienne
+lecture|9 en haut (ꝰ) ¦ số 9 nâng lên (ꝰ) ¦ 9 kecil di atas (ꝰ)
+# Français : comment se lit une lettre
+lecture|-us ¦ -us ¦ -us
+# Français : l’explication d’une lettre
+lecture|Petit 9 en fin de mot, en haut : « filiꝰ » = filius (latin). ¦ Số 9 nhỏ nâng lên ở cuối từ: “filiꝰ” = filius (tiếng Latinh). ¦ 9 kecil di akhir kata, di atas: “filiꝰ” = filius (Latin).
+# Français : le nom d’une lettre ancienne
+lecture|et (& et ⁊) ¦ et (& et ⁊) ¦ et (& et ⁊)
+# Français : comment se lit une lettre
+lecture|et ¦ et ¦ et
+# Français : l’explication d’une lettre
+lecture|« & » et le signe en forme de 7 (⁊) valent « et » ; « &c » = et cetera. ¦ “&” và dấu hình số 7 (⁊) có nghĩa là “et”; “&c” = et cetera. ¦ “&” dan tanda berbentuk 7 (⁊) berarti “et”; “&c” = et cetera.
+# Français : le nom d’une lettre ancienne
+lecture|ligature c-t ¦ chữ ghép c-t ¦ ligatur c-t
+# Français : comment se lit une lettre
+lecture|ct ¦ ct ¦ ct
+# Français : l’explication d’une lettre
+lecture|Un arc relie le c au t : « acte », « fait » (faict). Ne lis pas une lettre en plus. ¦ Một cung nối c với t: “giấy tờ”, “sự kiện” (faict). Đừng đọc thêm chữ nào. ¦ Sebuah lengkung menghubungkan c dengan t: “acte”, “fait” (faict). Jangan membaca huruf tambahan.
+# Français : le nom d’une lettre ancienne
+lecture|ligature s long-t ¦ chữ ghép s dài-t ¦ ligatur s panjang-t
+# Français : comment se lit une lettre
+lecture|st ¦ st ¦ st
+# Français : l’explication d’une lettre
+lecture|Le s long et le t sont liés par un arc : « eſté » = esté (été), « eſt » = est. ¦ s dài và t được nối bằng một cung: “eſté” = esté (mùa hè), “eſt” = est. ¦ S panjang dan t dihubungkan dengan lengkung: “eſté” = esté (été, musim panas), “eſt” = est.
+# Français : le nom d’une lettre ancienne
+lecture|lettres en exposant ¦ chữ viết ở chỉ số trên ¦ huruf di atas baris
+# Français : comment se lit une lettre
+lecture|abréviation ¦ viết tắt ¦ singkatan
+# Français : l’explication d’une lettre
+lecture|La fin du mot est écrite en petit, en haut : « Mʳ » = monsieur, « ledᵗ » = ledit, « 7ᵇʳᵉ » = septembre. ¦ Cuối từ được viết nhỏ, nâng lên: “Mʳ” = monsieur, “ledᵗ” = ledit, “7ᵇʳᵉ” = septembre. ¦ Akhir kata ditulis kecil, di atas: “Mʳ” = monsieur, “ledᵗ” = ledit, “7ᵇʳᵉ” = September.
+# Français : le nom d’une lettre ancienne
+lecture|7bre, 8bre, 9bre, Xbre ¦ 7bre, 8bre, 9bre, Xbre ¦ 7bre, 8bre, 9bre, Xbre
+# Français : comment se lit une lettre
+lecture|septembre… ¦ septembre… ¦ September…
+# Français : l’explication d’une lettre
+lecture|Les mois en chiffres : 7bre = septembre, 8bre = octobre, 9bre = novembre, Xbre = décembre (le 7e, 8e, 9e, 10e mois du calendrier romain). ¦ Các tháng viết bằng số: 7bre = septembre (tháng Chín), 8bre = octobre (tháng Mười), 9bre = novembre (tháng Mười Một), Xbre = décembre (tháng Mười Hai) (các tháng thứ 7, 8, 9, 10 của lịch La Mã). ¦ Bulan dengan angka: 7bre = September, 8bre = Oktober, 9bre = November, Xbre = Desember (bulan ke-7, 8, 9, 10 kalender Romawi).
+# Français : le nom d’une lettre ancienne
+lecture|y en fin de mot ¦ y ở cuối từ ¦ y di akhir kata
+# Français : l’explication d’une lettre
+lecture|« cecy », « luy », « icy », « may » : y = i. ¦ “cecy”, “luy”, “icy”, “may”: y = i. ¦ “cecy”, “luy”, “icy”, “may”: y = i.
+# Français : le nom d’une lettre ancienne
+lecture|s muet devant consonne ¦ s câm trước phụ âm ¦ s bisu sebelum konsonan
+# Français : l’explication d’une lettre
+lecture|Il est devenu un accent circonflexe : « eſtoit » = était, « teſte » = tête, « maiſtre » = maître. ¦ Nó đã trở thành dấu mũ (circonflexe): “eſtoit” = était, “teſte” = tête, “maiſtre” = maître. ¦ Berubah menjadi tanda aksen sirkumfleks: “eſtoit” = était, “teſte” = tête, “maiſtre” = maître.
+# Français : le nom d’une lettre ancienne
+lecture|chiffres romains en j ¦ số La Mã kết thúc bằng j ¦ angka Romawi dengan j
+# Français : l’explication d’une lettre
+lecture|Le dernier i s’allonge en j : « iiij » = 4, « vj » = 6, « iiijxx » = quatre-vingts. ¦ Chữ i cuối được kéo dài thành j: “iiij” = 4, “vj” = 6, “iiijxx” = tám mươi. ¦ Huruf i terakhir memanjang menjadi j: “iiij” = 4, “vj” = 6, “iiijxx” = 80.
+# Français : le nom d’une lettre ancienne
+lecture|pas de ponctuation ni d’accent ¦ không có dấu câu hay dấu thanh ¦ tanpa tanda baca dan tanpa aksen
+# Français : l’explication d’une lettre
+lecture|Les phrases s’enchaînent et les mots sont coupés en fin de ligne sans tiret : lis à voix haute. ¦ Các câu nối liền nhau, và từ bị cắt ở cuối dòng không có gạch nối: hãy đọc to lên. ¦ Kalimat saling menyambung dan kata dipenggal di akhir baris tanpa tanda hubung: bacalah dengan suara keras.
+# Français : le titre d’un exercice de lecture
+lecture|Un baptême de 1742 ¦ Một lễ rửa tội năm 1742 ¦ Pembaptisan tahun 1742
+# Français : le conseil d’un exercice
+lecture|Repère le s long (ſ), l’esperluette (&) et l’abréviation de paroisse. ¦ Hãy tìm s dài (ſ), dấu & và chữ viết tắt của giáo xứ. ¦ Temukan s panjang (ſ), ampersand (&) dan singkatan untuk paroki.
+# Français : le titre d’un exercice de lecture
+lecture|Un mariage de 1768 ¦ Một đám cưới năm 1768 ¦ Pernikahan tahun 1768
+# Français : le conseil d’un exercice
+lecture|Ici : le p barré (ꝑ), « led. », « Vve », « dud. » et un mois en chiffres. ¦ Ở đây: p gạch chéo (ꝑ), “led.”, “Vve”, “dud.” và một tháng viết bằng số. ¦ Di sini: p yang disilang (ꝑ), “led.”, “Vve”, “dud.” dan sebuah bulan dengan angka.
+# Français : le titre d’un exercice de lecture
+lecture|Une sépulture de 1781 ¦ Một lễ mai táng năm 1781 ¦ Pemakaman tahun 1781
+# Français : le conseil d’un exercice
+lecture|Le tilde (õ, ã) remplace un m ou un n ; « aagé » = âgé. ¦ Dấu ngã (õ, ã) thay cho m hoặc n; “aagé” = âgé. ¦ Tilde (õ, ã) menggantikan m atau n; “aagé” = âgé.
+# Français : le titre d’un exercice de lecture
+lecture|Une naissance en l’an X ¦ Một ca sinh vào năm X ¦ Kelahiran pada tahun X
+# Français : le conseil d’un exercice
+lecture|Calendrier républicain : brumaire an X = octobre-novembre 1801 (🪙 Convertisseur d’autrefois). ¦ Lịch cộng hòa: tháng brumaire năm X = tháng 10–11 năm 1801 (🪙 Convertisseur d’autrefois). ¦ Kalender republik: brumaire tahun X = Oktober-November 1801 (🪙 Konverter masa lalu)
+# Français : le titre d’un exercice de lecture
+lecture|Une page de recensement (1836) ¦ Một trang điều tra dân số (1836) ¦ Halaman sensus (1836)
+# Français : le conseil d’un exercice
+lecture|Les abréviations des recensements : cult., fe, fs, Vve, jlière, id., d° (développe-les). ¦ Các chữ viết tắt trong điều tra dân số: cult., fe, fs, Vve, jlière, id., d° (hãy mở rộng chúng). ¦ Singkatan sensus: cult., fe, fs, Vve, jlière, id., d° (jabarkan).
+# Arabe : présentation
+lecture|Surtout les tombes et les documents (Algérie, Maroc, Tunisie, Liban, Syrie, Égypte…) : formules religieuses, noms « fils de », dates de l’hégire. L’arabe s’écrit de droite à gauche, sans voyelles, mais ses chiffres (⁨١٢٣⁩) se lisent de gauche à droite. Année de l’hégire → la nôtre : ≈ H − H/33 + 622 (1300 H ≈ 1882-1883). ¦ Chủ yếu trên mộ và trong tài liệu (Algérie, Maroc, Tunisie, Liban, Syrie, Ai Cập…): công thức tôn giáo, tên có “con trai của”, ngày tháng theo lịch Hồi giáo (hégire). Tiếng Ả Rập viết từ phải sang trái, không có nguyên âm, nhưng chữ số (⁨١٢٣⁩) đọc từ trái sang phải. Năm Hồi lịch → năm dương lịch của ta: ≈ H − H/33 + 622 (1300 H ≈ 1882-1883). ¦ Terutama di makam dan dokumen (Aljazair, Maroko, Tunisia, Lebanon, Suriah, Mesir…): rumus keagamaan, nama “putra dari”, tanggal hijriah. Bahasa Arab ditulis dari kanan ke kiri, tanpa vokal, tetapi angka-angkanya (⁨١٢٣⁩) dibaca dari kiri ke kanan. Tahun hijriah → tahun kita: ≈ H − H/33 + 622 (1300 H ≈ 1882-1883).
+# Arabe : nombres
+lecture|Abjad (lettres-nombres) et chiffres d’Orient ¦ Abjad (số bằng chữ cái) và chữ số phương Đông ¦ Abjad (angka huruf) dan angka Timur
+# Arabe : ce que veut dire un mot des vieux actes
+lecture|Au nom de Dieu, le Tout Miséricordieux, le Très Miséricordieux (en tête des tombes et des actes) ¦ Nhân danh Thượng Đế, Đấng Từ Bi, Đấng Khoan Dung (đầu mộ và giấy tờ) ¦ Dengan nama Allah, Yang Maha Pengasih, Yang Maha Penyayang (di awal makam dan akta)
+lecture|Ceci est la tombe de … ¦ Đây là mộ của … ¦ Ini adalah makam …
+lecture|Ceci est le mausolée de … ¦ Đây là lăng mộ của … ¦ Ini adalah mausoleum …
+lecture|le défunt, la défunte (« celui à qui Dieu a fait miséricorde ») ¦ người quá cố (“người mà Thượng Đế đã thương xót”) ¦ almarhum, almarhumah (“yang telah dirahmati Allah”)
+lecture|le défunt, la défunte (« celui qui a reçu le pardon ») ¦ người quá cố (“người đã được tha thứ”) ¦ almarhum, almarhumah (“yang telah diampuni”)
+lecture|est décédé, est décédée ¦ đã qua đời ¦ telah wafat
+lecture|est passé à la miséricorde de Dieu (est mort) ¦ đã về với lòng thương xót của Thượng Đế (đã mất) ¦ telah berpulang ke rahmat Allah (wafat)
+lecture|que Dieu lui fasse miséricorde ¦ Cầu Thượng Đế thương xót người ¦ semoga Allah merahmatinya
+lecture|« Tout ce qui est sur la terre est périssable » (Coran 55, 26) ¦ “Mọi người trên trái đất đều sẽ diệt vong” (Kinh Coran 55, 26) ¦ “Segala yang ada di bumi itu akan binasa” (Al-Qur’an 55:26)
+lecture|« Nous sommes à Dieu et à Lui nous retournons » (Coran 2, 156) ¦ “Chúng ta thuộc về Thượng Đế và sẽ trở về với Ngài” (Kinh Coran 2, 156) ¦ “Sesungguhnya kami milik Allah dan kepada-Nya kami kembali” (Al-Qur’an 2:156)
+lecture|« Ô toi, âme apaisée » (Coran 89, 27) ¦ “Ôi linh hồn thanh thản” (Kinh Coran 89, 27) ¦ “Wahai jiwa yang tenang” (Al-Qur’an 89:27)
+lecture|la Fatiha : « récitez la Fatiha » pour le défunt ¦ Al-Fatiha: “hãy đọc Fatiha” cho người đã khuất ¦ Al-Fatihah: “bacakan Al-Fatihah” untuk almarhum
+lecture|à l’âge d’environ … ¦ ở tuổi khoảng … ¦ pada usia sekitar …
+lecture|est né, est née ¦ đã sinh ra ¦ lahir
+lecture|né, née (le, la) ¦ đã sinh ra ¦ lahir
+lecture|date de naissance ¦ ngày sinh ¦ tanggal lahir
+lecture|lieu de naissance ¦ nơi sinh ¦ tempat lahir
+lecture|mariage ¦ hôn nhân ¦ pernikahan
+lecture|contrat de mariage ¦ khế ước hôn nhân ¦ akta nikah
+lecture|l’époux ¦ chồng ¦ suami
+lecture|l’épouse ¦ vợ ¦ istri
+lecture|le marié, la mariée ¦ chú rể, cô dâu ¦ mempelai pria, mempelai wanita
+lecture|témoin, témoins ¦ người làm chứng, những người làm chứng ¦ saksi, para saksi
+lecture|la dot versée à l’épouse (« sadaq » au Maghreb) ¦ của hồi môn trả cho người vợ (“sadaq” ở Maghreb) ¦ mahar yang dibayarkan kepada istri (“sadaq” di Maghreb)
+lecture|divorce ¦ ly hôn ¦ perceraian
+lecture|décès ¦ cái chết ¦ kematian
+lecture|tombe ¦ mộ ¦ makam
+lecture|cimetière ¦ nghĩa địa ¦ pemakaman
+lecture|enterré ; l’enterrement ¦ đã được chôn; việc chôn cất ¦ dimakamkan; pemakaman
+lecture|les funérailles ¦ đám tang ¦ pemakaman jenazah
+lecture|el-hadj, el-hadja : qui a fait le pèlerinage à La Mecque ¦ el-hadj, el-hadja: người đã hành hương đến Mecca ¦ el-hadj, el-hadja: orang yang telah berhaji ke Mekah
+lecture|Monsieur (« Sidi », « Si » au Maghreb) ¦ Ngài (“Sidi”, “Si” ở Maghreb) ¦ Tuan (“Sidi”, “Si” di Maghreb)
+lecture|le cheikh : l’ancien, le chef, le maître ¦ sheikh: bậc trưởng lão, người đứng đầu, bậc thầy ¦ syekh: tetua, pemimpin, guru
+lecture|descendant(e) du Prophète ¦ hậu duệ của Nhà tiên tri ¦ keturunan Nabi
+lecture|Lalla : titre de respect pour une femme (Maghreb) ¦ Lalla: danh xưng kính trọng dành cho phụ nữ (Maghreb) ¦ Lalla: gelar hormat untuk perempuan (Maghreb)
+lecture|de l’hégire (année musulmane) ¦ năm Hồi lịch (hégire) ¦ Hijriah (tahun Islam)
+lecture|de l’ère chrétienne (année « milâdî ») ¦ năm Công nguyên (năm “miladi”) ¦ Masehi (tahun “milādī”)
+lecture|correspondant à (la date dans l’autre calendrier) ¦ tương ứng với (ngày trong lịch khác) ¦ bersesuaian dengan (tanggal dalam kalender lain)
+lecture|année (« ⁨سنة ١٣٢٠⁩ » = en l’an 1320) ¦ năm (“⁨سنة ١٣٢٠⁩” = năm 1320) ¦ tahun (“⁨سنة ١٣٢٠⁩” = pada tahun 1320)
+lecture|année ¦ năm ¦ tahun
+lecture|mois ¦ tháng ¦ bulan
+lecture|jour ¦ ngày ¦ hari
+lecture|l’état civil ¦ hộ tịch ¦ catatan sipil
+lecture|dimanche, lundi, mardi ¦ Chủ nhật, thứ Hai, thứ Ba ¦ Minggu, Senin, Selasa
+lecture|mercredi, jeudi, vendredi, samedi ¦ thứ Tư, thứ Năm, thứ Sáu, thứ Bảy ¦ Rabu, Kamis, Jumat, Sabtu
+lecture|fils, fils de (« ⁨محمد بن أحمد⁩ » = Mohamed fils d’Ahmed) ¦ con trai, con trai của (“⁨محمد بن أحمد⁩” = Mohamed, con trai của Ahmed) ¦ putra, putra dari (“⁨محمد بن أحمد⁩” = Muhammad putra dari Ahmad)
+lecture|fille, fille de ¦ con gái, con gái của ¦ putri, putri dari
+lecture|père ¦ cha ¦ ayah
+lecture|mère ¦ mẹ ¦ ibu
+lecture|père de (surnom « Abou … » d’après le fils aîné) ¦ cha của … (biệt danh “Abou …” theo người con trai cả) ¦ ayah dari (julukan “Abu …” menurut putra sulungnya)
+lecture|mère de (« Oum … ») ¦ mẹ của … (“Oum …”) ¦ ibu dari (“Umm …”)
+lecture|Ould : fils de (Mauritanie, Algérie) ¦ Ould: con trai của (Mauritanie, Algérie) ¦ Ould: putra dari (Mauritania, Aljazair)
+lecture|Aït : les gens de, la famille de (noms berbères) ¦ Aït: người thuộc, gia đình của (tên Berber) ¦ Aït: orang-orang dari, keluarga dari (nama Berber)
+lecture|frère ¦ anh em trai ¦ saudara laki-laki
+lecture|sœur ¦ chị em gái ¦ saudara perempuan
+lecture|grand-père ¦ ông nội/ông ngoại ¦ kakek
+lecture|grand-mère ¦ bà nội/bà ngoại ¦ nenek
+lecture|oncle, tante du côté du père ¦ chú, cô bên nội ¦ paman, bibi dari pihak ayah
+lecture|oncle, tante du côté de la mère ¦ cậu, dì bên ngoại ¦ paman, bibi dari pihak ibu
+lecture|mari ¦ chồng ¦ suami
+lecture|épouse ¦ vợ ¦ istri
+lecture|Mouharram : 1er mois de l’hégire ¦ Muharram: tháng thứ nhất của năm Hồi lịch ¦ Muharram: bulan pertama Hijriah
+lecture|Safar : 2e mois ¦ Safar: tháng thứ hai ¦ Safar: bulan kedua
+lecture|Rabi‘ al-awwal : 3e mois ¦ Rabi‘ al-awwal: tháng thứ ba ¦ Rabiulawal: bulan ketiga
+lecture|Rabi‘ al-thani : 4e mois ¦ Rabi‘ al-thani: tháng thứ tư ¦ Rabiulakhir: bulan keempat
+lecture|Joumada al-oula : 5e mois ¦ Joumada al-oula: tháng thứ năm ¦ Jumadilawal: bulan kelima
+lecture|Joumada al-akhira : 6e mois ¦ Joumada al-akhira: tháng thứ sáu ¦ Jumadilakhir: bulan keenam
+lecture|Rajab : 7e mois ¦ Rajab: tháng thứ bảy ¦ Rajab: bulan ketujuh
+lecture|Cha‘bane : 8e mois ¦ Cha‘bane: tháng thứ tám ¦ Syaban: bulan kedelapan
+lecture|Ramadan : 9e mois ¦ Ramadan: tháng thứ chín ¦ Ramadan: bulan kesembilan
+lecture|Chawwal : 10e mois ¦ Chawwal: tháng thứ mười ¦ Syawal: bulan kesepuluh
+lecture|Dhou al-qi‘da : 11e mois ¦ Dhou al-qi‘da: tháng thứ mười một ¦ Zulkaidah: bulan kesebelas
+lecture|Dhou al-hijja : 12e mois (pèlerinage) ¦ Dhou al-hijja: tháng thứ mười hai (hành hương) ¦ Zulhijah: bulan kedua belas (haji)
+lecture|janvier, février, mars, avril (Liban, Syrie, Irak) ¦ tháng Một, Hai, Ba, Tư (Liban, Syrie, Irak) ¦ Januari, Februari, Maret, April (Lebanon, Suriah, Irak)
+lecture|mai, juin, juillet, août (Liban, Syrie, Irak) ¦ tháng Năm, Sáu, Bảy, Tám (Liban, Syrie, Irak) ¦ Mei, Juni, Juli, Agustus (Lebanon, Suriah, Irak)
+lecture|septembre, octobre, novembre, décembre (Liban, Syrie, Irak) ¦ tháng Chín, Mười, Mười Một, Mười Hai (Liban, Syrie, Irak) ¦ September, Oktober, November, Desember (Lebanon, Suriah, Irak)
+lecture|janvier, février, mars, avril (Algérie, Tunisie) ¦ tháng Một, Hai, Ba, Tư (Algérie, Tunisie) ¦ Januari, Februari, Maret, April (Aljazair, Tunisia)
+lecture|mai, juin, juillet, août (Algérie, Tunisie) ¦ tháng Năm, Sáu, Bảy, Tám (Algérie, Tunisie) ¦ Mei, Juni, Juli, Agustus (Aljazair, Tunisia)
+lecture|janvier, février, avril (Égypte, Maroc) ¦ tháng Một, Hai, Tư (Ai Cập, Maroc) ¦ Januari, Februari, April (Mesir, Maroko)
+lecture|juillet, août, septembre, novembre, décembre (Maroc) ¦ tháng Bảy, Tám, Chín, Mười Một, Mười Hai (Maroc) ¦ Juli, Agustus, September, November, Desember (Maroko)
+lecture|0 1 2 3 4 (chiffres d’Orient ; on les lit de gauche à droite) ¦ 0 1 2 3 4 (chữ số phương Đông; đọc từ trái sang phải) ¦ 0 1 2 3 4 (angka Timur; dibaca dari kiri ke kanan)
+lecture|5 6 7 8 9 (⁨٥⁩ = 5 ressemble à un 0 ; ⁨٠⁩ = 0 est un point) ¦ 5 6 7 8 9 (⁨٥⁩ = 5 giống số 0; ⁨٠⁩ = 0 là một chấm) ¦ 5 6 7 8 9 (⁨٥⁩ = 5 mirip 0; ⁨٠⁩ = 0 berupa titik)
+lecture|4 5 6 (forme persane et ottomane) ¦ 4 5 6 (dạng Ba Tư và Ottoman) ¦ 4 5 6 (bentuk Persia dan Utsmani)
+lecture|un ¦ một ¦ satu
+lecture|deux ¦ hai ¦ dua
+lecture|trois ¦ ba ¦ tiga
+lecture|quatre ¦ bốn ¦ empat
+lecture|cinq ¦ năm ¦ lima
+lecture|six ¦ sáu ¦ enam
+lecture|sept ¦ bảy ¦ tujuh
+lecture|huit ¦ tám ¦ delapan
+lecture|neuf ¦ chín ¦ sembilan
+lecture|dix ¦ mười ¦ sepuluh
+lecture|vingt ¦ hai mươi ¦ dua puluh
+lecture|trente ¦ ba mươi ¦ tiga puluh
+lecture|quarante ¦ bốn mươi ¦ empat puluh
+lecture|cinquante ¦ năm mươi ¦ lima puluh
+lecture|soixante ¦ sáu mươi ¦ enam puluh
+lecture|soixante-dix ¦ bảy mươi ¦ tujuh puluh
+lecture|quatre-vingts ¦ tám mươi ¦ delapan puluh
+lecture|quatre-vingt-dix ¦ chín mươi ¦ sembilan puluh
+lecture|cent ¦ một trăm ¦ seratus
+lecture|mille ¦ một nghìn ¦ seribu
+lecture|an, ans (âge) ¦ tuổi (năm, tuổi) ¦ tahun (usia)
+lecture|son âge ¦ tuổi của người ấy ¦ usianya
+lecture|paysan, cultivateur (fellah) ¦ nông dân, người làm ruộng (fellah) ¦ petani (fellah)
+lecture|khammès : métayer payé au cinquième de la récolte (Maghreb) ¦ khammès: người làm rẽ, được trả một phần năm vụ thu hoạch (Maghreb) ¦ khammès: penggarap yang dibayar seperlima hasil panen (Maghreb)
+lecture|commerçant ¦ thương nhân ¦ pedagang
+lecture|forgeron ¦ thợ rèn ¦ pandai besi
+lecture|tailleur ¦ thợ may ¦ penjahit
+lecture|cordonnier ¦ thợ đóng giày ¦ tukang sepatu
+lecture|boulanger ¦ thợ làm bánh ¦ tukang roti
+lecture|boucher ¦ người bán thịt ¦ tukang daging
+lecture|maçon ¦ thợ nề ¦ tukang batu
+lecture|pêcheur, chasseur ¦ ngư dân, thợ săn ¦ nelayan, pemburu
+lecture|berger ¦ người chăn cừu ¦ gembala
+lecture|imam ¦ imam ¦ imam
+lecture|cadi : juge ¦ cadi: quan tòa ¦ kadi: hakim
+lecture|adel : notaire, témoin officiel (Maghreb) ¦ adel: công chứng viên, người làm chứng chính thức (Maghreb) ¦ adel: notaris, saksi resmi (Maghreb)
+lecture|maître (artisan ou d’école) ¦ thợ cả (thợ thủ công hoặc thầy giáo) ¦ master (pengrajin atau guru sekolah)
+lecture|soldat ¦ người lính ¦ prajurit
+# Arabe : le nom d’une lettre ancienne
+lecture|⁨ب ت ث ن⁩ : seuls les points changent ¦ ⁨ب ت ث ن⁩: chỉ các chấm thay đổi ¦ ⁨ب ت ث ن⁩ : hanya titik yang berubah
+# Arabe : comment se lit une lettre
+lecture|b, t, th, n ¦ b, t, th, n ¦ b, t, th, n
+# Arabe : l’explication d’une lettre
+lecture|La même forme porte un point dessous (⁨ب⁩ = b), deux dessus (⁨ت⁩ = t), trois dessus (⁨ث⁩ = th) ; ⁨ن⁩ (n) est plus creux, un point dessus. Sur une pierre usée, compte les points (ou cherche le mot entier). ¦ Cùng một hình dạng có một chấm bên dưới (⁨ب⁩ = b), hai chấm bên trên (⁨ت⁩ = t), ba chấm bên trên (⁨ث⁩ = th); ⁨ن⁩ (n) lõm hơn, có một chấm bên trên. Trên đá mòn, hãy đếm các chấm (hoặc tra cả từ). ¦ Bentuk yang sama memiliki satu titik di bawah (⁨ب⁩ = b), dua di atas (⁨ت⁩ = t), tiga di atas (⁨ث⁩ = th); ⁨ن⁩ (n) lebih melengkung, satu titik di atas. Pada batu yang aus, hitung titiknya (atau cari seluruh katanya).
+# Arabe : comment se lit une lettre
+lecture|dj, h, kh ¦ dj, h, kh ¦ dj, h, kh
+# Arabe : l’explication d’une lettre
+lecture|Un point dedans : ⁨ج⁩ (dj) ; aucun : ⁨ح⁩ (h fort) ; un point dessus : ⁨خ⁩ (kh). ¦ Có một chấm bên trong: ⁨ج⁩ (dj); không có: ⁨ح⁩ (h mạnh); một chấm bên trên: ⁨خ⁩ (kh). ¦ Titik di dalam: ⁨ج⁩ (dj); tanpa titik: ⁨ح⁩ (h tegas); titik di atas: ⁨خ⁩ (kh).
+# Arabe : le nom d’une lettre ancienne
+lecture|chiffres d’Orient : ⁨٠ ٥ ٧ ٨⁩ ¦ chữ số phương Đông: ⁨٠ ٥ ٧ ٨⁩ ¦ angka Timur: ⁨٠ ٥ ٧ ٨⁩
+# Arabe : l’explication d’une lettre
+lecture|⁨٠⁩ (un point) = 0 ; ⁨٥⁩ (un rond) = 5 ; ⁨٧⁩ (en V) = 7 ; ⁨٨⁩ (en Λ) = 8. Les nombres se lisent de gauche à droite, même au milieu du texte arabe : ⁨١٣٢٠⁩ = 1320. ¦ ⁨٠⁩ (một chấm) = 0; ⁨٥⁩ (một vòng tròn) = 5; ⁨٧⁩ (hình chữ V) = 7; ⁨٨⁩ (hình Λ) = 8. Số được đọc từ trái sang phải, ngay cả giữa văn bản tiếng Ả Rập: ⁨١٣٢٠⁩ = 1320. ¦ ⁨٠⁩ (sebuah titik) = 0; ⁨٥⁩ (sebuah lingkaran) = 5; ⁨٧⁩ (berbentuk V) = 7; ⁨٨⁩ (berbentuk Λ) = 8. Angka dibaca dari kiri ke kanan, bahkan di tengah teks Arab: ⁨١٣٢٠⁩ = 1320.
+# Arabe : le nom d’une lettre ancienne
+lecture|une lettre, quatre formes ¦ một chữ, bốn dạng ¦ satu huruf, empat bentuk
+# Arabe : l’explication d’une lettre
+lecture|Chaque lettre change de forme selon sa place : seule, au début, au milieu, à la fin du mot (le tableau 🔤 montre la forme du milieu du mot). Six lettres (⁨ا د ذ ر ز و⁩) ne s’attachent jamais à la suivante. ¦ Mỗi chữ đổi dạng theo vị trí: đứng riêng, ở đầu, giữa hoặc cuối từ (bảng 🔤 cho thấy dạng ở giữa từ). Sáu chữ (⁨ا د ذ ر ز و⁩) không bao giờ nối với chữ sau. ¦ Setiap huruf berubah bentuk sesuai posisinya: sendiri, di awal, di tengah, atau di akhir kata (tabel 🔤 menunjukkan bentuk di tengah kata). Enam huruf (⁨ا د ذ ر ز و⁩) tidak pernah menyambung ke huruf berikutnya.
+# Arabe : le titre d’un exercice de lecture
+lecture|Une tombe de 1320 de l’hégire (1902-1903) ¦ Một ngôi mộ từ năm 1320 Hồi lịch (1902-1903) ¦ Makam tahun 1320 Hijriah (1902-1903)
+# Arabe : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Recopie en lettres arabes (sans les hamzas si tu veux) ou en lettres latines ; les chiffres ⁨١٢⁩ marchent aussi en 12. ¦ Văn bản mẫu viết cho bài tập (những người giả định). Chép bằng chữ Ả Rập (có thể bỏ hamza) hoặc bằng chữ Latinh; chữ số ⁨١٢⁩ cũng dùng được như 12. ¦ Teks contoh yang ditulis untuk latihan (orang-orang rekaan). Salin dengan huruf Arab (boleh tanpa hamzah) atau dengan huruf Latin; angka ⁨١٢⁩ juga bisa dibaca sebagai 12.
+# Arabe : la note d’un exercice
+lecture|bismi : « au nom de » (début de la basmala) ¦ bismi: “nhân danh” (đầu câu basmala) ¦ bismi: “dengan nama” (awal basmalah)
+lecture|al-marhoum : le défunt ¦ al-marhoum: người quá cố ¦ al-marhum: almarhum
+lecture|ben : fils de ¦ ben: con trai của ¦ ben: putra dari
+lecture|est décédé ¦ đã qua đời ¦ telah wafat
+lecture|⁨١٢⁩ = 12 (chiffres d’Orient, de gauche à droite) ¦ ⁨١٢⁩ = 12 (chữ số phương Đông, đọc từ trái sang phải) ¦ ⁨١٢⁩ = 12 (angka Timur, dari kiri ke kanan)
+lecture|⁨١٣٢٠⁩ = 1320 de l’hégire ≈ 1902-1903 ¦ ⁨١٣٢٠⁩ = năm 1320 Hồi lịch ≈ 1902-1903 ¦ ⁨١٣٢٠⁩ = 1320 Hijriah ≈ 1902-1903
+# Arabe : le nom d’une lettre de l’alphabet
+lecture|alif ¦ alif ¦ alif
+lecture|ba ¦ ba ¦ ba
+lecture|ta ¦ ta ¦ ta
+lecture|tha ¦ tha ¦ tha
+lecture|jim ¦ jim ¦ jim
+lecture|ha ¦ ha ¦ ha
+lecture|kha ¦ kha ¦ kha
+lecture|dal ¦ dal ¦ dal
+lecture|dhal ¦ dhal ¦ dhal
+lecture|ra ¦ ra ¦ ra
+lecture|zay ¦ zay ¦ zay
+lecture|sin ¦ sin ¦ sin
+lecture|chin ¦ chin ¦ chin
+lecture|sad ¦ sad ¦ sad
+lecture|dad ¦ dad ¦ dad
+lecture|dha ¦ dha ¦ dha
+lecture|ayn ¦ ayn ¦ ayn
+lecture|ghayn ¦ ghayn ¦ ghayn
+lecture|fa ¦ fa ¦ fa
+lecture|qaf ¦ qaf ¦ qaf
+lecture|kaf ¦ kaf ¦ kaf
+lecture|lam ¦ lam ¦ lam
+lecture|mim ¦ mim ¦ mim
+lecture|noun ¦ noun ¦ noun
+lecture|waw ¦ waw ¦ waw
+lecture|ya ¦ ya ¦ ya
+# Breton : présentation
+lecture|Rare dans les actes : les registres de Basse-Bretagne sont en latin puis en français. Le breton se lit surtout dans les noms de lieux et de villages (Ker-, Plou-, Lan-, Loc-, Tre-), les surnoms, les inscriptions des tombes et des calvaires, quelques notes de recteur et les cantiques. Les mots changent de première lettre selon ce qui les précède (mutations : « tad » → « e dad », « bloaz » → « daou vloaz ») : cherche aussi la forme de base. ¦ Hiếm gặp trong giấy tờ: các sổ bạ của Basse-Bretagne viết bằng tiếng Latinh rồi đến tiếng Pháp. Tiếng Breton chủ yếu xuất hiện trong tên địa danh và làng mạc (Ker-, Plou-, Lan-, Loc-, Tre-), biệt danh, chữ khắc trên mộ và thập giá ngoài trời, vài ghi chú của cha sở và các bài thánh ca. Các từ đổi chữ cái đầu theo từ đứng trước (biến đổi: “tad” → “e dad”, “bloaz” → “daou vloaz”): hãy tra cả dạng gốc. ¦ Jarang dalam akta: register Bretagne Bawah ditulis pertama dalam bahasa Latin, lalu bahasa Prancis. Bahasa Breton terutama ditemukan pada nama tempat dan desa (Ker-, Plou-, Lan-, Loc-, Tre-), julukan, prasasti makam dan salib, beberapa catatan pastor, serta himne. Kata-kata berubah huruf pertamanya sesuai kata yang mendahuluinya (mutasi: “tad” → “e dad”, “bloaz” → “daou vloaz”): cari juga bentuk dasarnya.
+# Breton : ce que veut dire un mot des vieux actes
+lecture|né ; il (elle) est né(e) ¦ sinh ra; anh ấy/cô ấy đã sinh ra ¦ lahir; dia lahir
+lecture|baptisé ¦ đã được rửa tội ¦ dibaptis
+lecture|baptême ¦ lễ rửa tội ¦ pembaptisan
+lecture|parrain ¦ cha đỡ đầu ¦ ayah baptis
+lecture|marraine ¦ mẹ đỡ đầu ¦ ibu baptis
+lecture|enfant, enfants ¦ trẻ em, các trẻ em ¦ anak, anak-anak
+lecture|garçon ¦ cậu bé ¦ anak laki-laki
+lecture|fille, jeune fille ¦ cô gái, thiếu nữ ¦ anak perempuan, gadis muda
+lecture|marié ¦ đã kết hôn ¦ sudah menikah
+lecture|se marier ¦ kết hôn ¦ menikah
+lecture|noces ¦ đám cưới ¦ pesta pernikahan
+lecture|épouse, femme ¦ vợ, phụ nữ ¦ istri, perempuan
+lecture|homme, mari ¦ đàn ông, chồng ¦ laki-laki, suami
+lecture|veuf ¦ góa vợ (đàn ông) ¦ duda
+lecture|demoiselle ¦ thiếu nữ ¦ nona muda
+lecture|mort, décédé ¦ chết, đã qua đời ¦ meninggal, almarhum
+lecture|mort (la mort, ou mort) ¦ cái chết (hoặc đã chết) ¦ kematian (atau meninggal)
+lecture|Ici repose (début d’une inscription funéraire) ¦ Đây là nơi an nghỉ (mở đầu bia mộ) ¦ Di sini beristirahat (awal prasasti makam)
+lecture|Que Dieu lui pardonne (sur les tombes) ¦ Cầu Thượng Đế tha thứ cho người (trên mộ) ¦ Semoga Allah mengampuninya (di makam)
+lecture|Priez pour son âme ¦ Hãy cầu nguyện cho linh hồn người ¦ Berdoalah untuk jiwanya
+lecture|village, hameau, lieu habité (Kerbiriou, Kermadec…) ; « kêr » = aussi la ville ¦ làng, xóm, nơi có người ở (Kerbiriou, Kermadec…); “kêr” cũng có nghĩa là thị trấn ¦ desa, dusun, tempat berpenghuni (Kerbiriou, Kermadec…); “kêr” = juga kota
+lecture|paroisse (Plougastel, Pleumeur, Plumelec…) ¦ giáo xứ (Plougastel, Pleumeur, Plumelec…) ¦ paroki (Plougastel, Pleumeur, Plumelec…)
+lecture|lieu consacré, ermitage (Landévennec, Lannion…) ¦ nơi linh thiêng, am thất (Landévennec, Lannion…) ¦ tempat suci, pertapaan (Landévennec, Lannion…)
+# Breton : ce que veut dire un mot des vieux actes
+lecture|lieu saint, prieuré (Locronan, Locmaria…) ¦ nơi linh thiêng, tu viện nhỏ (Locronan, Locmaria…) ¦ Tempat suci, biara (Locronan, Locmaria…)
+lecture|trève : partie d’une paroisse avec sa chapelle (Trégastel…) ¦ trève: một phần giáo xứ, có nhà nguyện riêng (Trégastel…) ¦ Trêve: bagian dari sebuah paroki dengan kapelnya sendiri (Trégastel…)
+lecture|maison (Ty Nevez = maison neuve) ¦ nhà (Ty Nevez = nhà mới) ¦ rumah (Ty Nevez = rumah baru)
+lecture|bois (Coatmeur, Penhoat) ¦ rừng (Coatmeur, Penhoat) ¦ hutan, kayu (Coatmeur, Penhoat)
+lecture|tête, bout (Penmarc’h, Penhoat) ¦ đầu, mũi đất (Penmarc’h, Penhoat) ¦ kepala, ujung (Penmarc’h, Penhoat)
+lecture|vallée, le bas ¦ thung lũng, phần thấp ¦ lembah, bagian bawah
+lecture|montagne ¦ núi ¦ gunung
+lecture|mare, trou d’eau ¦ ao, hố nước ¦ kolam, lubang berair
+lecture|fontaine ¦ suối, giếng nước ¦ mata air, air pancur
+lecture|moulin ¦ cối xay ¦ kincir
+lecture|église ¦ nhà thờ ¦ gereja
+lecture|chapelle ¦ nhà nguyện ¦ kapel
+lecture|recteur (le curé de la paroisse) ¦ cha sở (linh mục của giáo xứ) ¦ rektor (pastor paroki)
+lecture|vicaire ¦ phó xứ ¦ vikaris (pembantu pastor)
+lecture|le, la, les ¦ mạo từ xác định ¦ si, sang, para
+lecture|de ¦ của ¦ dari
+lecture|neuf, nouveau ¦ mới ¦ baru
+lecture|vieux ¦ già, cũ ¦ tua
+lecture|surnom : grand ¦ biệt danh: to lớn, cao ¦ julukan: besar
+lecture|surnom : petit ¦ biệt danh: nhỏ bé ¦ julukan: kecil
+lecture|surnom : rouge, roux ¦ biệt danh: đỏ, tóc hung ¦ julukan: merah, berambut merah
+lecture|surnom : noir ¦ biệt danh: đen ¦ julukan: hitam
+lecture|surnom : blanc, blond ¦ biệt danh: trắng, tóc vàng hoe ¦ julukan: putih, pirang
+lecture|surnom : le vieux, l’aîné ¦ biệt danh: người già, anh cả ¦ julukan: yang tua, yang sulung
+lecture|surnom : jeune ¦ biệt danh: trẻ ¦ julukan: muda
+lecture|surnom : chauve ¦ biệt danh: hói ¦ julukan: botak
+lecture|surnom : écuyer, page ¦ biệt danh: kỵ sĩ tập sự, người tùy tùng ¦ julukan: pengawal, pelayan
+lecture|surnom : le Français (l’étranger, celui du pays gallo) ¦ biệt danh: người Pháp (người lạ, người vùng Gallo) ¦ julukan: si Prancis (orang asing, orang dari wilayah Gallo)
+lecture|parents, gens ¦ họ hàng, người ta ¦ orang tua, keluarga
+lecture|fils ¦ con trai ¦ anak laki-laki
+lecture|fille ¦ con gái ¦ anak perempuan
+lecture|oncle ¦ chú, bác ¦ paman
+lecture|tante ¦ dì, cô ¦ bibi
+lecture|neveu ¦ cháu trai ¦ keponakan laki-laki
+lecture|nièce ¦ cháu gái ¦ keponakan perempuan
+lecture|cousin ¦ anh em họ (nam) ¦ sepupu laki-laki
+lecture|cousine ¦ chị em họ (nữ) ¦ sepupu perempuan
+lecture|beau-père ¦ bố vợ, bố chồng ¦ ayah mertua
+lecture|belle-mère ¦ mẹ vợ, mẹ chồng ¦ ibu mertua
+lecture|gendre ¦ con rể ¦ menantu laki-laki
+lecture|belle-fille ¦ con dâu ¦ menantu perempuan
+lecture|orphelin ¦ mồ côi ¦ yatim
+lecture|janvier ¦ tháng Giêng ¦ Januari
+lecture|février ¦ tháng Hai ¦ Februari
+lecture|mars ¦ tháng Ba ¦ Maret
+lecture|avril ¦ tháng Tư ¦ April
+lecture|mai ¦ tháng Năm ¦ Mei
+lecture|juin ¦ tháng Sáu ¦ Juni
+lecture|juillet ¦ tháng Bảy ¦ Juli
+lecture|août (aussi : la moisson) ¦ tháng Tám (cũng là: mùa gặt) ¦ Agustus (juga: panen)
+lecture|septembre ¦ tháng Chín ¦ September
+lecture|octobre ¦ tháng Mười ¦ Oktober
+lecture|novembre (« le mois noir ») ¦ tháng Mười Một (“tháng đen”) ¦ November (“bulan hitam”)
+lecture|décembre ¦ tháng Mười Hai ¦ Desember
+lecture|mois (« miz Mae » = le mois de mai ; « a viz Mae » = de mai) ¦ tháng (“miz Mae” = tháng Năm; “a viz Mae” = của tháng Năm) ¦ bulan (“miz Mae” = bulan Mei; “a viz Mae” = dari Mei)
+lecture|dimanche ¦ Chủ nhật ¦ Minggu
+lecture|an, année ¦ năm ¦ tahun
+lecture|quarante (deux vingts) ¦ bốn mươi (hai hai mươi) ¦ empat puluh (dua kali dua puluh)
+lecture|cinquante (demi-cent) ¦ năm mươi (nửa trăm) ¦ lima puluh (setengah seratus)
+lecture|soixante (trois vingts) ¦ sáu mươi (ba hai mươi) ¦ enam puluh (tiga kali dua puluh)
+lecture|an, ans (« daou vloaz » = deux ans) ¦ năm, những năm (“daou vloaz” = hai năm) ¦ tahun (“daou vloaz” = dua tahun)
+lecture|âge ¦ tuổi ¦ usia
+lecture|métayer, fermier ¦ tá điền, người thuê ruộng ¦ petani penggarap
+lecture|tailleur (d’où Le Quéméner) ¦ thợ may (từ đó có họ Le Quéméner) ¦ penjahit (asal nama Le Quéméner)
+lecture|forgeron (d’où Le Goff) ¦ thợ rèn (từ đó có họ Le Goff) ¦ pandai besi (asal nama Le Goff)
+lecture|meunier ¦ thợ xay ¦ tukang giling
+lecture|pêcheur ¦ ngư dân ¦ nelayan
+lecture|marin, matelot ¦ thủy thủ, lính thủy ¦ pelaut, pelaut
+lecture|valet de ferme ¦ người làm trong trang trại ¦ buruh tani
+lecture|clerc, séminariste ¦ thầy giảng, chủng sinh ¦ klerikus, calon imam
+lecture|Ici repose … ¦ Đây là nơi an nghỉ của … ¦ Di sini beristirahat …
+lecture|mort le … du mois de … ¦ mất ngày … tháng … ¦ wafat pada tanggal … bulan …
+lecture|à l’âge de … ans ¦ hưởng thọ … tuổi ¦ pada usia … tahun
+lecture|Que Dieu lui pardonne ¦ Cầu Chúa tha thứ cho người ¦ Semoga Tuhan mengampuninya
+lecture|le … du mois de … (« d’an 3 a viz Meurzh » = le 3 mars) ¦ ngày … tháng … (“d’an 3 a viz Meurzh” = ngày 3 tháng 3) ¦ tanggal … bulan … (“d’an 3 a viz Meurzh” = 3 Maret)
+# Breton : le titre d’un exercice de lecture
+lecture|Une tombe de 1890 ¦ Một ngôi mộ năm 1890 ¦ Sebuah makam dari 1890
+# Breton : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personne d’exemple), comme sur une croix de cimetière. « a viz » = du mois de ; « bloaz » = ans. ¦ Văn bản mẫu viết cho bài tập (nhân vật ví dụ), như trên thập tự mộ. “a viz” = của tháng; “bloaz” = năm. ¦ Teks contoh yang ditulis untuk latihan (orang fiktif), seperti pada salib makam. “a viz” = bulan …; “bloaz” = tahun.
+# Breton : la note d’un exercice
+lecture|Amañ e c’hourvez = ici repose ¦ Amañ e c’hourvez = đây là nơi an nghỉ ¦ Amañ e c’hourvez = di sini beristirahat
+lecture|a viz = du mois de (miz après une mutation) ¦ a viz = của tháng (miz, sau một biến đổi) ¦ a viz = bulan … (bulan setelah perubahan)
+lecture|Meurzh = mars ¦ Meurzh = tháng Ba ¦ Meurzh = Maret
+lecture|Doue d’e bardono = Dieu lui pardonne ¦ Doue d’e bardono = Cầu Chúa tha thứ cho người ¦ Doue d’e bardono = Semoga Tuhan mengampuninya
+# Catalan : présentation
+lecture|Registres de Catalogne, d’Andorre, des Baléares, de Valence et du Roussillon (Pyrénées-Orientales, en catalan jusqu’au début du XVIIIe siècle). Beaucoup de registres mêlent le catalan et le latin ; après 1830 environ, le castillan les remplace en Espagne. ¦ Sổ sách của Catalonia, Andorra, quần đảo Baleares, Valencia và Roussillon (Pyrénées-Orientales, viết bằng tiếng Catalan đến đầu thế kỷ XVIII). Nhiều sổ trộn tiếng Catalan và tiếng Latinh; khoảng sau năm 1830, tiếng Castile thay thế ở Tây Ban Nha. ¦ Register dari Catalunya, Andorra, Kepulauan Balearic, Valencia dan Roussillon (Pyrénées-Orientales, dalam bahasa Katalan hingga awal abad ke-18). Banyak register mencampur bahasa Katalan dan Latin; sekitar setelah 1830, bahasa Kastilia menggantikannya di Spanyol.
+# Catalan : ce que veut dire un mot des vieux actes
+lecture|baptisé, baptisée ¦ đã rửa tội ¦ dibaptis
+lecture|j’ai baptisé ¦ tôi đã rửa tội ¦ saya telah membaptis
+lecture|né, née ¦ đã sinh ¦ lahir
+lecture|fils, fille ¦ con trai, con gái ¦ putra, putri
+lecture|fils légitime et naturel (né de parents mariés) ¦ con trai ruột hợp pháp (sinh ra từ cha mẹ đã kết hôn) ¦ putra sah dan kandung (lahir dari orang tua yang menikah)
+lecture|enfant trouvé, abandonné ¦ trẻ bị bỏ rơi, được nhặt về ¦ anak temuan, anak terlantar
+lecture|parrain et marraine ¦ cha đỡ đầu và mẹ đỡ đầu ¦ ayah baptis dan ibu baptis
+lecture|filleul, filleule ¦ con đỡ đầu (trai, gái) ¦ anak baptis (putra/putri)
+lecture|grands-parents du côté du père ¦ ông bà bên nội ¦ kakek nenek dari pihak ayah
+lecture|grands-parents du côté de la mère ¦ ông bà bên ngoại ¦ kakek nenek dari pihak ibu
+lecture|fonts baptismaux ¦ bồn rửa tội ¦ font baptis (bak pembaptisan)
+lecture|jumeaux ¦ sinh đôi ¦ kembar
+lecture|contractèrent mariage (se sont mariés) ¦ đã kết hôn (thành thân) ¦ menikah (telah menikah)
+lecture|fiançailles, mariage ¦ đính hôn, hôn nhân ¦ pertunangan, pernikahan
+lecture|garçon, jeune homme jamais marié ¦ chàng trai, thanh niên chưa từng kết hôn ¦ pemuda, belum pernah menikah
+lecture|jeune fille jamais mariée ¦ cô gái trẻ chưa từng kết hôn ¦ gadis muda, belum pernah menikah
+lecture|les bans (annonces du mariage) ¦ lời rao hôn (thông báo kết hôn) ¦ pengumuman nikah (banns)
+lecture|bénédiction nuptiale ¦ lễ ban phúc hôn nhân ¦ berkat pernikahan
+lecture|dispense ¦ miễn chuẩn ¦ dispensasi
+lecture|témoins ¦ người làm chứng ¦ saksi
+lecture|héritier, héritière d’une maison (souvent une fille unique qui garde le bien) ¦ người thừa kế của một nhà (thường là con gái duy nhất giữ lại tài sản) ¦ pewaris, pewaris rumah (sering anak perempuan tunggal yang menjaga harta)
+lecture|l’héritier (d’ordinaire le fils aîné qui reçoit la maison) ¦ người thừa kế (thường là con trai cả nhận nhà) ¦ pewaris (biasanya putra sulung yang menerima rumah)
+lecture|mourut, est mort ¦ đã mất, đã qua đời ¦ meninggal, telah meninggal
+lecture|mort, morte ¦ đã chết ¦ meninggal dunia
+lecture|défunt, défunte (aussi « feu » : « fill del difunt Joan ») ¦ đã qua đời (cũng là “feu”: “fill del difunt Joan”) ¦ almarhum, almarhumah (juga “feu”: “fill del difunt Joan”)
+lecture|enterré(e) ¦ đã chôn cất ¦ dimakamkan
+lecture|sépulture ¦ mai táng ¦ pemakaman
+lecture|le corps (du défunt) ¦ thi thể (của người đã mất) ¦ jenazah (almarhum)
+lecture|après avoir reçu les saints sacrements ¦ sau khi đã nhận các bí tích ¦ setelah menerima sakramen suci
+lecture|petit enfant mort avant l’âge de raison (enterré comme un « petit ange ») ¦ trẻ nhỏ mất trước tuổi khôn (được chôn như “thiên thần nhỏ”) ¦ anak kecil yang meninggal sebelum usia akal budi (dimakamkan seperti “malaikat kecil”)
+lecture|testament ¦ di chúc ¦ surat wasiat
+lecture|curé ¦ cha sở ¦ pastor paroki
+lecture|prêtre ¦ linh mục ¦ imam
+lecture|diocèse ¦ giáo phận ¦ keuskupan
+lecture|né à, originaire de ¦ sinh tại, quê ở ¦ lahir di, berasal dari
+lecture|voisin, habitant (de la commune) ¦ hàng xóm, cư dân (của xã) ¦ tetangga, warga (kota)
+lecture|de cette paroisse ¦ của giáo xứ này ¦ dari paroki ini
+lecture|ledit, ladite ¦ ledit, ladite (người nói trên) ¦ tersebut
+lecture|ferme isolée, mas ¦ trang trại biệt lập, mas ¦ peternakan terpencil, mas
+lecture|maison (et famille qui y vit) ¦ nhà (và gia đình sống trong đó) ¦ rumah (dan keluarga yang tinggal di dalamnya)
+lecture|ville, village ¦ thị trấn, làng ¦ kota, desa
+lecture|« en », « na » devant un prénom : monsieur, madame (ancien usage) ¦ “en”, “na” đứng trước tên: ông, bà (cách dùng cũ) ¦ “di”, “na” di depan nama depan: tuan, nyonya (cara lama)
+lecture|parents (père et mère) ¦ cha mẹ (bố và mẹ) ¦ orang tua (ayah dan ibu)
+lecture|frère, sœur ¦ anh trai, chị gái ¦ saudara laki-laki, saudara perempuan
+lecture|grand-père, grand-mère ¦ ông, bà ¦ kakek, nenek
+lecture|arrière-grand-père, arrière-grand-mère ¦ cụ ông, cụ bà ¦ kakek buyut, nenek buyut
+lecture|oncle, tante ¦ chú/bác/cậu, cô/dì ¦ paman, bibi
+lecture|neveu, nièce ¦ cháu trai, cháu gái ¦ keponakan laki-laki, perempuan
+lecture|cousin, cousine ¦ anh em họ, chị em họ ¦ sepupu laki-laki, sepupu perempuan
+lecture|épouse (femme) ¦ vợ (phụ nữ) ¦ istri
+lecture|beau-père, belle-mère (parents du conjoint) ¦ bố chồng/bố vợ, mẹ chồng/mẹ vợ (cha mẹ của người bạn đời) ¦ ayah mertua, ibu mertua (orang tua pasangan)
+lecture|belle-fille (épouse du fils) ¦ con dâu (vợ của con trai) ¦ menantu perempuan (istri anak laki-laki)
+lecture|beau-frère, belle-sœur ¦ anh rể/em rể, chị dâu/em dâu ¦ ipar laki-laki, ipar perempuan
+lecture|beau-fils, belle-fille (enfant du conjoint) ¦ con riêng của vợ/chồng (con trai, con gái) ¦ anak tiri (anak pasangan)
+lecture|beau-père, belle-mère (nouveau conjoint du parent) ¦ cha dượng, mẹ kế (người bạn đời mới của cha/mẹ) ¦ ayah tiri, ibu tiri (pasangan baru dari orang tua)
+lecture|août ¦ tháng Tám ¦ Agustus
+lecture|novembre ¦ tháng Mười Một, 9bre ¦ November
+lecture|un, une ¦ một ¦ satu
+lecture|onze ¦ mười một ¦ sebelas
+lecture|douze ¦ mười hai ¦ dua belas
+lecture|treize ¦ mười ba ¦ tiga belas
+lecture|quatorze ¦ mười bốn ¦ empat belas
+lecture|quinze ¦ mười lăm ¦ lima belas
+lecture|seize ¦ mười sáu ¦ enam belas
+lecture|dix-sept ¦ mười bảy ¦ tujuh belas
+lecture|dix-huit ¦ mười tám ¦ delapan belas
+lecture|dix-neuf ¦ mười chín ¦ sembilan belas
+lecture|sept cents, six cents, huit cents ¦ bảy trăm, sáu trăm, tám trăm ¦ tujuh ratus, enam ratus, delapan ratus
+lecture|premier, deuxième, troisième ¦ thứ nhất, thứ hai, thứ ba ¦ pertama, kedua, ketiga
+lecture|âgé de … ans ¦ … tuổi ¦ berusia … tahun
+lecture|ans, mois, jours ¦ năm, tháng, ngày ¦ tahun, bulan, hari
+lecture|paysan, cultivateur (qui a ses terres) ¦ nông dân, người làm ruộng (có đất riêng) ¦ petani (yang punya tanah sendiri)
+lecture|journalier ¦ người làm công nhật ¦ buruh harian
+lecture|métayer qui tient le mas ¦ tá điền làm ruộng ở mas ¦ penyewa yang mengelola mas
+lecture|cardeur, apprêteur de laine ¦ thợ chải len, thợ hoàn thiện len ¦ pemintal wol
+lecture|forgeron, maréchal-ferrant ¦ thợ rèn, thợ đóng móng ngựa ¦ pandai besi, tukang tempa kuda
+lecture|menuisier, charpentier ¦ thợ mộc, thợ làm nhà gỗ ¦ tukang kayu
+lecture|muletier, transporteur ¦ người lái la, người vận chuyển ¦ pengangkut dengan bagal
+lecture|marin ¦ thủy thủ ¦ pelaut
+lecture|boutiquier ¦ chủ tiệm ¦ pemilik toko
+lecture|propriétaire (qui vit de ses biens) ¦ chủ sở hữu (sống nhờ tài sản) ¦ pemilik tanah (hidup dari hartanya)
+lecture|artisan ¦ thợ thủ công ¦ pengrajin
+lecture|notaire ¦ công chứng viên ¦ notaris
+lecture|médecin ¦ bác sĩ ¦ dokter
+lecture|chirurgien ¦ bác sĩ phẫu thuật ¦ ahli bedah
+lecture|setembre, octubre, novembre, desembre : septembre, octobre, novembre, décembre (7e, 8e, 9e et 10e mois du calendrier romain) ¦ setembre, octubre, novembre, desembre: tháng Chín, tháng Mười, tháng Mười Một, tháng Mười Hai (tháng thứ 7, 8, 9 và 10 của lịch La Mã) ¦ setembre, octubre, novembre, desembre: September, Oktober, November, Desember (bulan ke-7, 8, 9 dan 10 kalender Romawi)
+lecture|que (« q. » ou q surmonté d’un trait) ¦ rằng (“q.” hoặc chữ q có gạch ngang trên đầu) ¦ que (“q.” atau q dengan garis di atasnya)
+lecture|Le … de … de l’an …, moi … curé, j’ai baptisé solennellement … ¦ Ngày … tháng … năm …, tôi, … cha sở, đã long trọng rửa tội cho … ¦ Pada … … tahun …, saya … pastor, telah membaptis dengan khidmat …
+lecture|fils légitime et naturel de … et de …, époux ¦ con trai ruột hợp pháp của … và …, vợ chồng ¦ putra sah dan kandung dari … dan …, suami istri
+lecture|les parrains furent … ¦ những người đỡ đầu là … ¦ para ayah baptis adalah …
+lecture|après les trois bans ¦ sau ba lần rao hôn ¦ setelah tiga pengumuman nikah
+lecture|se sont mariés par paroles de présent (l’échange des consentements) ¦ đã kết hôn bằng lời thề hiện tại (trao đổi sự đồng thuận) ¦ menikah dengan kata-kata masa kini (pertukaran persetujuan)
+lecture|fut enterré le corps de … ¦ thi thể của … đã được chôn cất … ¦ jenazah … dimakamkan …
+lecture|est mort après avoir reçu les saints sacrements ¦ đã mất sau khi nhận các bí tích ¦ meninggal setelah menerima sakramen suci
+# Catalan : le titre d’un exercice de lecture
+lecture|Un bateig (baptême) de 1785 ¦ Một bateig (rửa tội) năm 1785 ¦ Sebuah pembaptisan (bateig) tahun 1785
+# Catalan : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « pagès » = paysan ; « foren padrins » = les parrains furent. ¦ Văn bản mẫu viết cho bài tập (nhân vật ví dụ). “pagès” = nông dân; “foren padrins” = những người đỡ đầu là. ¦ Teks contoh yang ditulis untuk latihan (orang-orang fiktif). “pagès” = petani; “foren padrins” = para ayah baptis adalah …
+# Catalan : la note d’un exercice
+lecture|pagès = paysan, cultivateur ¦ pagès = nông dân, người làm ruộng ¦ pagès = petani, penggarap tanah
+# Catalan : le titre d’un exercice de lecture
+lecture|Un matrimoni (mariage) de 1760 ¦ Một matrimoni (hôn nhân) năm 1760 ¦ Sebuah pernikahan (matrimoni) tahun 1760
+# Catalan : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « fadrí » = garçon jamais marié ; « donzella » = jeune fille. ¦ Văn bản mẫu viết cho bài tập (nhân vật ví dụ). “fadrí” = chàng trai chưa từng kết hôn; “donzella” = cô gái trẻ. ¦ Teks contoh yang ditulis untuk latihan (orang-orang fiktif). “fadrí” = pemuda belum menikah; “donzella” = gadis muda.
+# Catalan : la note d’un exercice
+lecture|fadrí = garçon jamais marié ¦ fadrí = chàng trai chưa từng kết hôn ¦ fadrí = pemuda belum pernah menikah
+lecture|donzella = jeune fille jamais mariée ¦ donzella = cô gái trẻ chưa từng kết hôn ¦ donzella = gadis muda belum pernah menikah
+# Tchèque : présentation
+lecture|Registres paroissiaux (matriky) de Bohême, de Moravie et de Silésie autrichienne. Jusqu’en 1784 souvent en latin ; ensuite des registres à colonnes imprimées, en allemand, en latin ou en tchèque selon la paroisse et l’époque (le tchèque devient courant après 1860). Les trois langues se mélangent souvent dans la même page : passe aussi par les onglets Latin et Allemand. Les maisons sont numérotées (č. p.). ¦ Sổ giáo xứ (matriky) của Bohemia, Moravia và Silesia thuộc Áo. Đến năm 1784 thường bằng tiếng Latinh; sau đó là sổ có cột in sẵn, bằng tiếng Đức, Latinh hoặc Séc tùy giáo xứ và thời kỳ (tiếng Séc phổ biến sau 1860). Ba thứ tiếng thường lẫn trong cùng một trang: hãy xem cả các thẻ Latinh và Đức. Các nhà được đánh số (č. p.). ¦ Register paroki (matriky) Bohemia, Moravia dan Silesia Austria. Sampai 1784 sering dalam bahasa Latin; sesudahnya, register dengan kolom tercetak, dalam bahasa Jerman, Latin atau Ceko sesuai paroki dan periode (bahasa Ceko umum setelah 1860). Ketiga bahasa sering bercampur di halaman yang sama: lihat juga tab Latin dan Jerman. Rumah diberi nomor (č. p.).
+# Tchèque : ce que veut dire un mot des vieux actes
+lecture|celui qui baptise (le prêtre) ¦ người làm lễ rửa tội (linh mục) ¦ orang yang membaptis (pastor)
+lecture|légitime (enfant de parents mariés) ¦ hợp pháp (con của cha mẹ đã kết hôn) ¦ sah (anak dari orang tua yang menikah)
+lecture|illégitime, né hors mariage ¦ ngoài giá thú, sinh ngoài hôn nhân ¦ tidak sah, lahir di luar pernikahan
+lecture|sage-femme (« babička » veut dire aussi grand-mère) ¦ bà đỡ (“babička” cũng có nghĩa là bà) ¦ bidan (“babička” juga berarti nenek)
+lecture|mort-né ¦ sinh non, thai chết lưu ¦ lahir mati
+lecture|baptisé d’urgence (ondoyé) ¦ được rửa tội khẩn cấp (làm phép rửa sơ sài) ¦ dibaptis darurat (ondoyé)
+# Tchèque : ce que veut dire un mot des vieux actes
+lecture|enfant ¦ đứa trẻ ¦ anak
+lecture|fille (enfant) ¦ con gái (trẻ em) ¦ anak perempuan
+lecture|sexe (colonne) ¦ giới tính (cột) ¦ jenis kelamin (kolom)
+lecture|masculin, féminin ¦ nam, nữ ¦ laki-laki, perempuan
+lecture|marié, mariée, mariés (à l’église) ¦ đã kết hôn (theo nghi thức nhà thờ) ¦ menikah, menikah, menikah (di gereja)
+lecture|mariage (la cérémonie) ¦ hôn lễ (nghi lễ) ¦ pernikahan (upacara)
+lecture|le marié ¦ chú rể ¦ pengantin pria
+lecture|la mariée (aussi : belle-fille) ¦ cô dâu (cũng: con dâu) ¦ pengantin wanita (juga: menantu perempuan)
+lecture|célibataire (jamais marié) ¦ độc thân (chưa từng kết hôn) ¦ lajang (tidak pernah menikah)
+lecture|les époux ¦ vợ chồng ¦ pasangan suami istri
+lecture|dispense (de l’Église) ¦ miễn chuẩn (của Giáo hội) ¦ dispensasi (dari Gereja)
+lecture|majeur, mineur ¦ đủ tuổi thành niên, chưa đủ tuổi ¦ dewasa, di bawah umur
+lecture|est mort, est morte ¦ đã qua đời ¦ telah meninggal
+lecture|la mort ¦ cái chết ¦ kematian
+lecture|enterré, enterrée ¦ đã được chôn cất ¦ dimakamkan
+lecture|enterrement ¦ lễ tang, mai táng ¦ pemakaman
+lecture|maladie, cause de la mort ¦ bệnh, nguyên nhân tử vong ¦ penyakit, penyebab kematian
+lecture|vieillesse ¦ tuổi già ¦ usia tua
+lecture|tuberculose (consomption) ¦ lao phổi (tiêu thụ) ¦ tuberkulosis (konsumsi)
+lecture|variole ¦ đậu mùa ¦ cacar
+lecture|pneumonie ¦ viêm phổi ¦ pneumonia
+lecture|convulsions (mort des nourrissons) ¦ co giật (tử vong trẻ sơ sinh) ¦ kejang (kematian bayi)
+lecture|hydropisie ¦ phù nước ¦ hidropsi
+lecture|attaque, apoplexie ¦ đột quỵ, trúng gió ¦ stroke, apopleksi
+lecture|a reçu les derniers sacrements ¦ đã nhận các bí tích cuối cùng ¦ telah menerima sakramen terakhir
+lecture|le défunt ¦ người quá cố ¦ almarhum
+lecture|registre paroissial ¦ sổ giáo xứ ¦ register paroki
+lecture|cure, paroisse ¦ nhà xứ, giáo xứ ¦ pastoran, paroki
+lecture|commune ¦ xã ¦ kota
+lecture|village ¦ làng ¦ desa
+lecture|ville ¦ thị trấn ¦ kota
+lecture|numéro de la maison (číslo popisné) ¦ số nhà (číslo popisné) ¦ nomor rumah (číslo popisné)
+lecture|domicile ¦ nơi cư trú ¦ tempat tinggal
+lecture|religion (colonne) ¦ tôn giáo (cột) ¦ agama (kolom)
+lecture|catholique ¦ Công giáo ¦ Katolik
+lecture|protestant ¦ Tin lành ¦ Protestan
+lecture|juif ¦ Do Thái ¦ Yahudi
+lecture|à, dans ¦ tại, ở ¦ di, pada
+lecture|de (« z Lhoty » = de Lhota) ¦ từ (“z Lhoty” = từ Lhota) ¦ dari (“z Lhoty” = dari Lhota)
+lecture|le (devant une date : « dne 5. března ») ¦ vào (trước một ngày: “dne 5. března”) ¦ pada (“dne 5. března”, sebelum tanggal)
+lecture|en l’an ¦ năm ¦ pada tahun
+lecture|idem : comme au-dessus ¦ như trên ¦ idem: sama seperti di atas
+lecture|parents ¦ cha mẹ ¦ orang tua
+lecture|fille, de la fille ¦ con gái, con gái của con gái ¦ putri, dari putri
+lecture|petit-fils ¦ cháu trai ¦ cucu laki-laki
+lecture|petite-fille ¦ cháu gái ¦ cucu perempuan
+lecture|beau-père (père du conjoint) ¦ bố vợ, bố chồng (cha của vợ/chồng) ¦ ayah mertua (ayah pasangan)
+lecture|belle-mère (mère du conjoint) ¦ mẹ vợ, mẹ chồng ¦ ibu mertua (ibu pasangan)
+lecture|beau-frère ¦ anh rể, em rể ¦ ipar laki-laki
+lecture|belle-sœur ¦ chị dâu, em dâu ¦ ipar perempuan
+lecture|beau-père (second mari de la mère) ¦ cha dượng (chồng thứ hai của mẹ) ¦ ayah tiri (suami kedua ibu)
+lecture|belle-mère (seconde femme du père) ¦ mẹ kế (vợ thứ hai của cha) ¦ ibu tiri (istri kedua ayah)
+lecture|tuteur ¦ người giám hộ ¦ wali
+lecture|nom de femme : Nováková = femme ou fille de Novák ; « rozená, roz. » = née (nom de jeune fille) ¦ họ phụ nữ: Nováková = vợ hoặc con gái của Novák; “rozená, roz.” = nhũ danh (tên thời con gái) ¦ nama perempuan: Nováková = istri atau putri Novák; “rozená, roz.” = lahir (nama gadis)
+lecture|janvier (« ledna » : « 5. ledna » = le 5 janvier) ¦ tháng Một (“5. ledna” = ngày 5 tháng Một) ¦ Januari (“ledna”: “5. ledna” = 5 Januari)
+lecture|novembre (attention : en croate, listopad = octobre) ¦ tháng Mười Một (lưu ý: tiếng Croatia listopad = tháng Mười) ¦ November (perhatian: dalam bahasa Kroasia, listopad = Oktober)
+lecture|semaine ¦ tuần ¦ minggu
+lecture|ans ¦ năm ¦ tahun
+lecture|mois, semaines, jours (âge d’un enfant) ¦ tháng, tuần, ngày (tuổi của trẻ em) ¦ bulan, minggu, hari (usia anak)
+lecture|paysan aisé, propriétaire d’une grande ferme ¦ nông dân khá giả, chủ trang trại lớn ¦ petani kaya, pemilik peternakan besar
+lecture|petit paysan (une chaumière et un peu de terre) ¦ nông dân nhỏ (một túp lều và ít đất) ¦ petani kecil (gubuk dan sedikit tanah)
+lecture|petit propriétaire d’une maisonnette, presque sans terre ¦ chủ đất nhỏ, gần như không có đất ¦ pemilik kecil rumah mungil, hampir tanpa tanah
+lecture|logé chez un autre, journalier sans maison ¦ ở nhờ nhà người khác, lao động làm thuê không nhà ¦ menumpang di rumah orang lain, buruh harian tanpa rumah
+lecture|charpentier ¦ thợ mộc ¦ tukang kayu
+lecture|charron ¦ thợ làm bánh xe ¦ tukang roda
+lecture|tonnelier ¦ thợ đóng thùng ¦ tukang tong
+lecture|brasseur (maître de la brasserie) ¦ chủ nhà máy bia ¦ pembuat bir (kepala pabrik bir)
+lecture|aubergiste ¦ chủ quán trọ ¦ pemilik penginapan
+lecture|garde-chasse ¦ người canh săn ¦ penjaga perburuan
+lecture|paysan retiré qui vit de la pension (výměnek) laissée par la ferme cédée ¦ nông dân đã nghỉ hưu, sống nhờ khoản trợ cấp (výměnek) để lại khi trang trại được giao ¦ petani pensiunan yang hidup dari tunjangan (výměnek) yang diberikan saat pertanian diserahkan
+lecture|ancienne orthographe : w = v, g = j, j = í, au = ou (« Wáclaw » = Václav, « Gan » = Jan, « Daubrawa » = Doubrava) ¦ chính tả cũ: w = v, g = j, j = í, au = ou (“Wáclaw” = Václav, “Gan” = Jan, “Daubrawa” = Doubrava) ¦ ejaan lama: w = v, g = j, j = í, au = ou (“Wáclaw” = Václav, “Gan” = Jan, “Daubrawa” = Doubrava)
+lecture|ancienne orthographe : ſſ = š, cž = č, rž = ř ¦ chính tả cũ: ſſ = š, cž = č, rž = ř ¦ ejaan lama: ſſ = š, cž = č, rž = ř
+lecture|číslo popisné : numéro de la maison ¦ số nhà: číslo popisné ¦ nomor rumah (číslo popisné)
+lecture|narozen : né ¦ sinh ¦ lahir
+lecture|rozená : née (nom de jeune fille) ¦ sinh (nhũ danh) ¦ rozená: lahir (nama gadis)
+lecture|zemřel : mort ¦ mất ¦ zemřel: meninggal
+lecture|catholique, protestant ¦ Công giáo, Tin lành ¦ Katolik, Protestan
+lecture|légitime, illégitime ¦ hợp pháp, không hợp pháp ¦ sah, tidak sah
+lecture|roku : en l’an ¦ năm ¦ roku: pada tahun
+lecture|est né et a été baptisé ¦ được sinh ra và rửa tội ¦ lahir dan telah dibaptis
+lecture|fils légitime de … ¦ con trai hợp pháp của … ¦ anak sah dari …
+lecture|fille de … et de la mère … ¦ con gái của … và mẹ … ¦ putri dari … dan dari ibu …
+lecture|après trois publications des bans ¦ sau ba lần rao hôn ¦ setelah tiga kali pengumuman pernikahan (banns)
+lecture|ont été mariés ¦ đã kết hôn ¦ telah menikah
+lecture|est mort et a été enterré ¦ đã mất và được chôn cất ¦ meninggal dan telah dimakamkan
+# Tchèque : le nom d’une lettre ancienne
+lecture|le háček (č, ř, š, ž, ě) ¦ dấu háček (č, ř, š, ž, ě) ¦ háček (č, ř, š, ž, ě)
+# Tchèque : l’explication d’une lettre
+lecture|Le petit « v » au-dessus de la lettre est souvent réduit à un point ou un trait, ou oublié. La recherche n’en tient pas compte : tape « brezna » pour « března ». ¦ Chữ “v” nhỏ phía trên chữ cái thường bị rút thành một chấm hoặc một nét, hoặc bị bỏ quên. Tìm kiếm không tính đến nó: gõ “brezna” cho “března”. ¦ Tanda kecil “v” di atas huruf sering disederhanakan menjadi titik atau garis, atau terlewat. Pencarian mengabaikannya: ketik “brezna” untuk “března”.
+# Tchèque : le nom d’une lettre ancienne
+lecture|w = v, g = j (orthographe d’avant 1849) ¦ w = v, g = j (chính tả trước năm 1849) ¦ w = v, g = j (ejaan sebelum 1849)
+# Tchèque : l’explication d’une lettre
+lecture|Avant le milieu du XIXe siècle : w se lit v, g se lit j, j se lit í, au se lit ou, ſſ se lit š, cž se lit č. « Wáclaw » = Václav, « Gan » = Jan, « Pjsek » = Písek. ¦ Trước giữa thế kỷ XIX: w đọc là v, g đọc là j, j đọc là í, au đọc là ou, ſſ đọc là š, cž đọc là č. “Wáclaw” = Václav, “Gan” = Jan, “Pjsek” = Písek. ¦ Sebelum pertengahan abad ke-19: w dibaca v, g dibaca j, j dibaca í, au dibaca ou, ſſ dibaca š, cž dibaca č. “Wáclaw” = Václav, “Gan” = Jan, “Pjsek” = Písek.
+# Tchèque : le titre d’un exercice de lecture
+lecture|Un baptême de 1850 (Bohême) ¦ Lễ rửa tội năm 1850 (Bohemia) ¦ Pembaptisan tahun 1850 (Bohemia)
+# Tchèque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Les mois sont au génitif (« března » = de mars) ; « č. » = numéro de maison. Tu peux taper sans accents. ¦ Văn bản mẫu viết cho bài tập (người giả định). Các tháng ở cách sở hữu (“března” = của tháng Ba); “č.” = số nhà. Bạn có thể gõ không dấu. ¦ Teks contoh yang ditulis untuk latihan (orang contoh). Bulan berada dalam bentuk genitif (“března” = dari Maret); “č.” = nomor rumah. Kamu boleh mengetik tanpa aksen.
+# Tchèque : la note d’un exercice
+lecture|března = de mars (génitif de březen) ¦ března = của tháng Ba (cách sở hữu của březen) ¦ března = dari Maret (genitif dari březen)
+lecture|č. = číslo : numéro de la maison ¦ č. = číslo: số nhà ¦ č. = číslo: nomor rumah
+lecture|chalupník = petit paysan ¦ chalupník = nông dân nhỏ ¦ chalupník = petani kecil
+# Tchèque : le titre d’un exercice de lecture
+lecture|Un décès de 1878 (Moravie) ¦ Một cái chết năm 1878 (Moravia) ¦ Kematian tahun 1878 (Moravia)
+# Tchèque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « -ová » = la femme de ; « roz. » = née. ¦ Văn bản mẫu viết cho bài tập (người giả định). “-ová” = vợ của; “roz.” = nhũ danh. ¦ Teks contoh yang ditulis untuk latihan (orang contoh). “-ová” = istri dari; “roz.” = lahir.
+# Tchèque : la note d’un exercice
+lecture|listopad = novembre en tchèque ¦ listopad = tháng Mười Một (tiếng Séc) ¦ listopad = November dalam bahasa Ceko
+lecture|roz. = rozená : née ¦ roz. = rozená: nhũ danh ¦ roz. = rozená: lahir
+lecture|vdova po … = veuve de … ¦ vdova po … = góa phụ của … ¦ vdova po … = janda dari …
+# Danois : présentation
+lecture|Registres paroissiaux luthériens (kirkebøger) du Danemark depuis le XVIIe siècle, du Schleswig, et de la Norvège jusqu’en 1814 (écrits en danois). Écriture gothique (comme la Kurrent allemande) jusque vers 1875, noms communs avec une majuscule, « aa » pour å jusqu’en 1948, mois souvent en latin. Les nombres comptent par vingtaines : halvtreds = 50. ¦ Sổ rửa tội Lutheran (kirkebøger) của Đan Mạch từ thế kỷ XVII, của Schleswig, và của Na Uy đến năm 1814 (viết bằng tiếng Đan Mạch). Chữ viết gothic (như Kurrent Đức) đến khoảng năm 1875, danh từ chung viết hoa, “aa” thay cho å đến năm 1948, tháng thường viết bằng tiếng Latinh. Số đếm theo hàng hai mươi: halvtreds = 50. ¦ Buku register paroki Lutheran (kirkebøger) Denmark sejak abad ke-17, dari Schleswig, dan Norwegia hingga 1814 (ditulis dalam bahasa Denmark). Tulisan Gotik (seperti Kurrent Jerman) hingga sekitar 1875, kata benda diawali huruf kapital, “aa” untuk å hingga 1948, bulan sering dalam bahasa Latin. Angka dihitung per dua puluh: halvtreds = 50.
+# Danois : nombres
+lecture|Nombres danois (par vingtaines) ¦ Số đếm tiếng Đan Mạch (theo hàng hai mươi) ¦ Angka Denmark (dihitung per dua puluh)
+# Danois : ce que veut dire un mot des vieux actes
+lecture|né, née ; « Fødte » = les naissances ¦ sinh ra; “Fødte” = các ca sinh ¦ lahir; “Fødte” = kelahiran
+lecture|baptisé ; « Døbte » = les baptêmes ¦ đã rửa tội; “Døbte” = các lễ rửa tội ¦ dibaptis; “Døbte” = pembaptisan
+lecture|baptisé à la maison (ondoyé), souvent parce que l’enfant était faible ¦ rửa tội tại nhà (rửa tội khẩn cấp), thường vì đứa trẻ yếu ¦ dibaptis di rumah (baptis darurat), sering karena anak lemah
+lecture|présenté à l’église (le baptême à la maison est confirmé à l’église) ¦ được đưa đến nhà thờ (lễ rửa tội tại nhà được xác nhận ở nhà thờ) ¦ dipersembahkan di gereja (baptis di rumah dikukuhkan di gereja)
+lecture|parrains et marraines, témoins ¦ cha đỡ đầu, mẹ đỡ đầu, nhân chứng ¦ wali baptis dan saksi
+lecture|porté (au baptême) par : la marraine qui tenait l’enfant ¦ được mang đi (rửa tội) bởi: mẹ đỡ đầu bế đứa trẻ ¦ dibawa (ke pembaptisan) oleh: ibu baptis yang menggendong anak
+lecture|légitime ¦ hợp pháp ¦ sah
+lecture|père désigné (d’un enfant illégitime) ¦ cha được chỉ định (của đứa con ngoài giá thú) ¦ ayah yang ditunjuk (dari anak tidak sah)
+lecture|garçon, garçons ¦ con trai, các con trai ¦ anak laki-laki, anak laki-laki
+lecture|fille, filles ¦ con gái, các con gái ¦ anak perempuan, anak perempuan
+lecture|sage-femme ¦ bà đỡ ¦ bidan
+lecture|relevailles : la mère revient à l’église après la naissance ¦ lễ tạ ơn sản phụ: người mẹ trở lại nhà thờ sau khi sinh ¦ churching: ibu kembali ke gereja setelah melahirkan
+lecture|confirmé, confirmation (vers 14-15 ans) ¦ đã kiên tín, lễ kiên tín (khoảng 14-15 tuổi) ¦ dikukuhkan, pengukuhan (sekitar umur 14-15)
+lecture|marié ; « Viede » = les mariages ; la cérémonie ¦ đã kết hôn; “Viede” = các cuộc hôn nhân; nghi lễ ¦ menikah; “Viede” = pernikahan; upacara
+lecture|mariés (mot latin des registres) ¦ đã kết hôn (từ Latinh trong sổ) ¦ menikah (kata Latin dalam register)
+lecture|fiancé, fiançailles ¦ đã đính hôn, lễ đính hôn ¦ bertunangan, pertunangan
+lecture|témoins garants du mariage (deux hommes qui garantissent qu’il n’y a pas d’empêchement) ¦ người bảo lãnh hôn nhân (hai người đàn ông bảo đảm không có trở ngại) ¦ saksi penjamin pernikahan (dua laki-laki yang menjamin tidak ada halangan)
+lecture|les bans publiés ¦ các lời rao hôn đã được đọc ¦ pengumuman pernikahan (banns)
+lecture|la mariée ¦ cô dâu ¦ pengantin wanita
+lecture|garçon, jamais marié ¦ chàng trai độc thân, chưa từng kết hôn ¦ bujangan, tidak pernah menikah
+lecture|jeune fille, jamais mariée ¦ cô gái trẻ, chưa từng kết hôn ¦ gadis muda, tidak pernah menikah
+lecture|permission du roi (se marier sans bans, à la maison…) ¦ giấy phép của nhà vua (kết hôn không cần rao, tại nhà…) ¦ izin raja (menikah tanpa pengumuman, di rumah …)
+lecture|mort ; « Døde » = les décès ¦ đã mất; “Døde” = các ca tử vong ¦ meninggal; “Døde” = kematian
+lecture|cause de la mort ¦ nguyên nhân tử vong ¦ penyebab kematian
+lecture|maladie de poitrine ¦ bệnh phổi ¦ penyakit dada
+lecture|consomption (souvent la tuberculose) ¦ lao phổi (thường là lao) ¦ konsumsi (sering tuberkulosis)
+lecture|rougeole ¦ sởi ¦ campak
+lecture|couches (la mère meurt de l’accouchement) ¦ sốt hậu sản (người mẹ chết vì sinh con) ¦ demam nifas (ibu meninggal saat melahirkan)
+lecture|noyé ¦ chết đuối ¦ tenggelam
+lecture|feu, défunt (« sal. Hans Jensen ») ¦ cố, quá cố (“sal. Hans Jensen”) ¦ almarhum (“sal. Hans Jensen”)
+lecture|recensement ¦ điều tra dân số ¦ sensus penduduk
+lecture|canton ¦ quận (hundred) ¦ kecamatan (hundred)
+lecture|département (comté) ¦ hạt (county) ¦ kabupaten (county)
+lecture|village, le village ¦ làng, ngôi làng ¦ desa, desa itu
+lecture|ferme ¦ trang trại ¦ peternakan
+lecture|maison (petite, sans grande terre) ¦ nhà (nhỏ, ít đất) ¦ rumah (kecil, tanpa banyak tanah)
+lecture|champ ¦ cánh đồng ¦ ladang
+lecture|de (« af Lunde » = de Lunde) ¦ từ (“af Lunde” = từ Lunde) ¦ dari (“af Lunde” = dari Lunde)
+lecture|le (devant une date) ¦ vào (trước một ngày) ¦ pada (sebelum tanggal)
+lecture|arrivés, partis (listes de la paroisse) ¦ người đến, người đi (danh sách giáo xứ) ¦ kedatangan, keberangkatan (daftar paroki)
+lecture|pasteur de la paroisse ¦ mục sư của giáo xứ ¦ pendeta paroki
+lecture|sacristain et chantre (souvent maître d’école) ¦ người coi nhà thờ kiêm ca trưởng (thường là thầy giáo) ¦ penjaga gereja dan kantor (sering guru sekolah)
+lecture|grand-père paternel ¦ ông nội (bên nội) ¦ kakek dari pihak ayah
+lecture|grand-père maternel ¦ ông ngoại ¦ kakek dari pihak ibu
+lecture|grand-mère paternelle ¦ bà nội ¦ nenek dari pihak ayah
+lecture|grand-mère maternelle ¦ bà ngoại ¦ nenek dari pihak ibu
+lecture|oncle paternel ¦ chú/bác (bên nội) ¦ paman dari pihak ayah
+lecture|oncle maternel ¦ cậu (bên ngoại) ¦ paman dari pihak ibu
+lecture|tante paternelle ¦ cô (bên nội) ¦ bibi dari pihak ayah
+lecture|tante maternelle ¦ dì (bên ngoại) ¦ bibi dari pihak ibu
+lecture|petit-enfant ¦ cháu ¦ cucu
+lecture|beau-père, belle-mère (second mari, seconde femme) ¦ cha dượng, mẹ kế (chồng thứ hai, vợ thứ hai) ¦ ayah tiri, ibu tiri (suami kedua, istri kedua)
+lecture|beau-fils, belle-fille ¦ con riêng trai, con riêng gái ¦ anak tiri laki-laki, anak tiri perempuan
+lecture|enfant placé ¦ trẻ được nhận nuôi ¦ anak asuh
+lecture|patronyme : « fils de », « fille de » (Hans Pedersen = fils de Peder ; Karen Hansdatter = fille de Hans), jusque vers 1850-1900 ¦ hậu tố họ: “con trai của”, “con gái của” (Hans Pedersen = con trai của Peder; Karen Hansdatter = con gái của Hans), đến khoảng năm 1850-1900 ¦ putra dari, putri dari (Hans Pedersen = putra dari Peder; Karen Hansdatter = putri dari Hans), hingga sekitar 1850-1900
+lecture|janvier (ancien nom danois, rare dans les registres) ¦ tháng Một (tên cũ tiếng Đan Mạch, hiếm trong sổ) ¦ Januari (nama Denmark kuno, jarang dalam register)
+lecture|février (ancien nom) ¦ tháng Hai (tên cũ) ¦ Februari (nama lama)
+lecture|mars (ancien nom) ¦ tháng Ba (tên cũ) ¦ Maret (nama lama)
+lecture|avril (ancien nom) ¦ tháng Tư (tên cũ) ¦ April (nama lama)
+lecture|juin (ancien nom) ¦ tháng Sáu (tên cũ) ¦ Juni (nama lama)
+lecture|juillet (ancien nom) ¦ tháng Bảy (tên cũ) ¦ Juli (nama lama)
+lecture|août (ancien nom) ¦ tháng Tám (tên cũ) ¦ Agustus (nama lama)
+lecture|septembre (ancien nom) ¦ tháng Chín (tên cũ) ¦ September (nama lama)
+lecture|octobre (ancien nom) ¦ tháng Mười (tên cũ) ¦ Oktober (nama lama)
+lecture|novembre (ancien nom) ¦ tháng Mười Một (tên cũ) ¦ November (nama lama)
+lecture|décembre (ancien nom) ¦ tháng Mười Hai (tên cũ) ¦ Desember (nama lama)
+lecture|le 3e dimanche après la Trinité (date donnée par les fêtes de l’Église : compte depuis Pâques) ¦ Chúa nhật thứ 3 sau Chúa Ba Ngôi (ngày do lịch lễ của Giáo hội cho: tính từ Lễ Phục sinh) ¦ Minggu ke-3 setelah Trinitas (tanggal yang diberikan oleh hari raya gereja: dihitung dari Paskah)
+lecture|cinquante (deux vingtaines et demie) ¦ năm mươi (hai và một nửa của hai mươi) ¦ lima puluh (dua puluh dan setengah)
+lecture|soixante (trois vingtaines) ¦ sáu mươi (ba hai mươi) ¦ enam puluh (tiga kali dua puluh)
+lecture|soixante-dix (trois vingtaines et demie) ¦ bảy mươi (ba và một nửa của hai mươi) ¦ tujuh puluh (tiga dan setengah kali dua puluh)
+lecture|quatre-vingts (quatre vingtaines) ¦ tám mươi (bốn hai mươi) ¦ delapan puluh (empat kali dua puluh)
+lecture|quatre-vingt-dix (quatre vingtaines et demie) ¦ chín mươi (bốn và một nửa của hai mươi) ¦ sembilan puluh (empat dan setengah kali dua puluh)
+lecture|vingt et un, trente-deux : l’unité vient d’abord (« un et vingt ») ¦ hai mươi mốt, ba mươi hai: đơn vị đứng trước (“một và hai mươi”) ¦ dua puluh satu, tiga puluh dua: satuan didahulukan (“satu dan dua puluh”)
+lecture|an, ans ¦ năm, các năm ¦ tahun
+lecture|mois, semaines, jours ¦ tháng, tuần, ngày ¦ bulan, minggu, hari
+lecture|fermier d’une ferme (gaard) ¦ chủ trang trại (gaard) ¦ petani penyewa sebuah pertanian (gaard)
+lecture|paysan propriétaire de sa ferme ¦ nông dân sở hữu trang trại của mình ¦ petani pemilik pertaniannya sendiri
+lecture|fermier à bail (fæste) sur la terre d’un seigneur ¦ tá điền thuê đất (hợp đồng cho thuê fæste) trên đất của lãnh chúa ¦ petani penyewa (fæste) di atas tanah seorang tuan tanah
+lecture|petit paysan : une maison avec peu ou pas de terre ¦ nông dân nhỏ: căn nhà có ít hoặc không có đất ¦ petani kecil: rumah dengan sedikit atau tanpa tanah
+lecture|logé chez un autre, sans maison à soi ¦ ở nhờ nhà người khác, không có nhà riêng ¦ menumpang di rumah orang lain, tanpa rumah sendiri
+lecture|régisseur d’un domaine ¦ quản lý điền trang ¦ pengelola perkebunan
+# Danois : ce que veut dire un mot des vieux actes
+lecture|den : le (devant une date) ; ou død : mort ¦ den: “le” (trước một ngày tháng); hoặc død: đã chết ¦ den: “den” (sebelum tanggal); atau død: meninggal
+lecture|født : né ¦ født: sinh ra ¦ født: lahir
+lecture|salig : feu, défunt ¦ salig: quá cố, đã mất ¦ salig: almarhum, mendiang
+lecture|gammel : âgé de ¦ gammel: … tuổi ¦ gammel: berumur
+lecture|å (avant 1948 : « Aar » = år, « Gaard » = gård) ¦ å (trước 1948: “Aar” = år, “Gaard” = gård) ¦ å (sebelum 1948: “Aar” = år, “Gaard” = gård)
+lecture|baptisé à la maison puis présenté à l’église ¦ được rửa tội tại nhà, sau đó được đưa đến nhà thờ ¦ dibaptis di rumah, kemudian diperkenalkan di gereja
+lecture|le fils du fermier … et de sa femme … ¦ con trai của người chủ trại … và vợ ông … ¦ anak laki-laki petani … dan istrinya …
+lecture|l’enfant fut porté par … (la marraine) ¦ đứa trẻ được … (mẹ đỡ đầu) mang đi ¦ bayi digendong oleh … (ibu baptis)
+lecture|témoins garants : … ¦ người làm chứng bảo lãnh: … ¦ saksi penjamin: …
+lecture|après les bans publiés en chaire ¦ sau khi các lời rao hôn nhân được đọc từ bục giảng ¦ setelah pengumuman pernikahan dibacakan dari mimbar
+lecture|mort le …, enterré le … ¦ qua đời ngày …, được chôn cất ngày … ¦ meninggal pada …, dimakamkan pada …
+lecture|tel dimanche après la Trinité : beaucoup de dates sont données par les dimanches de l’année religieuse ¦ Chủ nhật … sau Lễ Chúa Ba Ngôi: nhiều ngày tháng được ghi theo các Chủ nhật của năm phụng vụ ¦ Minggu tertentu setelah Tritunggal: banyak tanggal ditentukan berdasarkan hari Minggu dalam kalender gereja
+# Danois : le nom d’une lettre ancienne
+lecture|e gothique ¦ e kiểu Gothic ¦ e gotik
+# Danois : l’explication d’une lettre
+lecture|Dans l’écriture gothique des kirkebøger (jusque vers 1875), le e ressemble à un petit n pointu, comme dans la Kurrent allemande. ¦ Trong chữ viết Gothic của kirkebøger (đến khoảng năm 1875), chữ e giống chữ n nhỏ, nhọn, như trong chữ Kurrent của Đức. ¦ Dalam tulisan gotik kirkebøger (hingga sekitar 1875), huruf e terlihat seperti n kecil yang runcing, seperti dalam Kurrent Jerman.
+# Danois : le nom d’une lettre ancienne
+lecture|aa = å ¦ aa = å ¦ aa = å
+# Danois : l’explication d’une lettre
+lecture|Jusqu’en 1948, å s’écrivait « aa » : « Aar » = år, « Gaard » = gård, « Daab » = dåb. Cherche les deux formes. ¦ Đến năm 1948, å được viết là “aa”: “Aar” = år, “Gaard” = gård, “Daab” = dåb. Hãy tìm cả hai dạng. ¦ Sampai 1948, å ditulis “aa”: “Aar” = år, “Gaard” = gård, “Daab” = dåb. Cari kedua bentuk itu.
+# Danois : le nom d’une lettre ancienne
+lecture|ø (o barré) ¦ ø (o gạch chéo) ¦ ø (o bergaris miring)
+# Danois : l’explication d’une lettre
+lecture|Le trait est parfois un petit tréma (ö) ou oublié. La recherche accepte « o » et « oe » : tape « son » ou « soen » pour « Søn ». ¦ Nét đôi khi là một dấu trema nhỏ (ö) hoặc bị bỏ sót. Tìm kiếm chấp nhận “o” và “oe”: gõ “son” hoặc “soen” cho “Søn”. ¦ Goresannya kadang berupa tanda umlaut kecil (ö) atau terlewat. Pencarian menerima “o” dan “oe”: ketik “suara” atau “soen” untuk “Søn”.
+# Danois : le titre d’un exercice de lecture
+lecture|Un baptême de 1802 ¦ Một lễ rửa tội năm 1802 ¦ Pembaptisan tahun 1802
+# Danois : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). L’enfant, baptisé à la maison, est ensuite présenté à l’église ; « aa » = å. ¦ Văn bản mẫu viết cho bài tập (người hư cấu). Đứa trẻ, được rửa tội tại nhà, sau đó được đưa đến nhà thờ; “aa” = å. ¦ Teks contoh yang ditulis untuk latihan (orang rekaan). Bayi, yang dibaptis di rumah, kemudian diperkenalkan di gereja; “aa” = å.
+# Danois : la note d’un exercice
+lecture|aa = å : Gaardmand = gårdmand, fermier ¦ aa = å: Gaardmand = gårdmand, người chủ trại ¦ aa = å: Gaardmand = gårdmand, petani
+lecture|Søn = fils ¦ Søn = con trai ¦ Søn = anak laki-laki
+lecture|kaldet = appelé (le prénom donné) ¦ kaldet = được gọi (tên được đặt) ¦ kaldet = bernama (nama depan yang diberikan)
+# Allemand : présentation
+lecture|Registres d’Allemagne, d’Autriche, de Suisse alémanique, d’Alsace-Moselle (1871-1918) et des colonies allemandes d’Europe de l’Est. Écriture le plus souvent en Kurrent (onglet ✍️ Les lettres). ¦ Sổ sách của Đức, Áo, Thụy Sĩ nói tiếng Đức, Alsace-Moselle (1871-1918) và các thuộc địa Đức ở Đông Âu. Chữ viết chủ yếu là Kurrent (thẻ ✍️ Chữ viết). ¦ Register dari Jerman, Austria, Swiss berbahasa Jerman, Alsace-Moselle (1871-1918), dan koloni Jerman di Eropa Timur. Tulisannya paling sering Kurrent (tab ✍️ Huruf).
+# Allemand : ce que veut dire un mot des vieux actes
+lecture|né, née (et aussi « née » devant le nom de jeune fille : « Anna geb. Schmidt ») ¦ sinh (và “sinh” trước họ thời con gái: “Anna geb. Schmidt”) ¦ lahir (juga “lahir” sebelum nama gadis: “Anna geb. Schmidt”)
+lecture|l’enfant baptisé ¦ đứa trẻ được rửa tội ¦ anak yang dibaptis
+lecture|parrain (ou témoin du baptême) ¦ cha đỡ đầu (hoặc người làm chứng lễ rửa tội) ¦ ayah baptis (atau saksi pembaptisan)
+lecture|témoins du baptême (les parrains) ¦ người làm chứng lễ rửa tội (cha mẹ đỡ đầu) ¦ saksi pembaptisan (wali baptis)
+lecture|enfant trouvé ¦ trẻ bị bỏ rơi ¦ anak temuan
+lecture|baptême d’urgence (ondoiement) : l’enfant risquait de mourir ¦ rửa tội khẩn cấp (rửa tội tại chỗ): đứa trẻ có nguy cơ qua đời ¦ pembaptisan darurat (ondoiement): anak itu dalam bahaya meninggal
+lecture|garçon (enfant) ¦ cậu bé (trẻ em) ¦ anak laki-laki (anak kecil)
+lecture|marié (à l’église) ¦ đã kết hôn (tại nhà thờ) ¦ menikah (di gereja)
+lecture|mariage (l’union) ¦ hôn nhân (sự kết hợp) ¦ pernikahan (persatuan)
+lecture|marié (mot latin des registres) ¦ đã kết hôn (từ Latin trong sổ sách) ¦ menikah (kata Latin dalam register)
+lecture|fiancé, le marié ¦ chàng rể đính hôn, chú rể ¦ tunangan, pengantin pria
+lecture|fiancée, la mariée ¦ cô dâu đính hôn, cô dâu ¦ tunangan, pengantin wanita
+lecture|les bans (annonces du mariage) ; publié ¦ lời rao hôn nhân; đã công bố ¦ pengumuman nikah (pengumuman perkawinan); diumumkan
+lecture|les époux, le couple ¦ hai vợ chồng, cặp đôi ¦ suami istri, pasangan
+lecture|époux, conjoint ¦ vợ/chồng, người phối ngẫu ¦ suami atau istri, pasangan
+lecture|témoins du mariage ¦ người làm chứng hôn nhân ¦ saksi pernikahan
+lecture|mourut ¦ đã qua đời ¦ meninggal
+lecture|décédé, défunt ¦ đã mất, quá cố ¦ meninggal, almarhum
+lecture|enterrement, sépulture ¦ tang lễ, mai táng ¦ pemakaman, penguburan
+lecture|feu, défunt (« des sel. Johann » = de feu Jean) ¦ quá cố (“des sel. Johann” = của cố Johann) ¦ almarhum (“des sel. Johann” = dari almarhum Johann)
+lecture|feu, défunt (autrefois) ¦ quá cố (trước đây) ¦ almarhum (dahulu)
+lecture|corps (du défunt) ¦ thi hài (của người đã khuất) ¦ jenazah (almarhum)
+lecture|attaque, apoplexie (cause de mort) ¦ đột quỵ, xuất huyết não (nguyên nhân tử vong) ¦ serangan, apopleksi (penyebab kematian)
+lecture|consomption, souvent la tuberculose ¦ lao phổi, thường là bệnh lao ¦ konsumsi, sering tuberkulosis
+lecture|vieillesse, faiblesse de l’âge ¦ tuổi già, suy yếu theo tuổi tác ¦ usia tua, kelemahan karena usia
+lecture|hydropisie (ventre gonflé d’eau) ¦ phù nước (bụng sưng nước) ¦ hidropsi (perut membengkak berisi air)
+lecture|laisse (après sa mort : une veuve, des enfants) ¦ để lại (khi qua đời: một người góa, con cái) ¦ meninggalkan (setelah kematiannya: seorang janda, anak-anak)
+lecture|curé (catholique) ou pasteur (protestant) ¦ linh mục (Công giáo) hoặc mục sư (Tin Lành) ¦ pastor (Katolik) atau pendeta (Protestan)
+lecture|luthérien ¦ theo Luther ¦ Lutheran
+lecture|réformé (calviniste) ¦ theo Calvin (Cải cách) ¦ Reformed (Calvinis)
+lecture|d’ici, de ce lieu ¦ từ nơi này, của nơi này ¦ dari sini, dari tempat ini
+lecture|d’ici, de cette paroisse ¦ từ nơi này, của giáo xứ này ¦ dari sini, dari paroki ini
+lecture|demeurant ¦ cư ngụ ¦ bertempat tinggal
+lecture|habitant ¦ cư dân ¦ penduduk
+lecture|bourgeois (habitant reconnu d’une ville) ¦ thị dân (cư dân được công nhận của thành phố) ¦ warga kota (penduduk resmi sebuah kota)
+lecture|commune (ou paroisse) ¦ xã (hoặc giáo xứ) ¦ kota (atau paroki)
+lecture|ferme, cour ¦ trang trại, sân ¦ peternakan, halaman
+lecture|maison numéro ¦ số nhà ¦ nomor rumah
+lecture|bureau de l’état civil (à partir de 1874-1876) ¦ văn phòng hộ tịch (từ 1874-1876) ¦ kantor catatan sipil (sejak 1874-1876)
+lecture|officier de l’état civil ¦ viên chức hộ tịch ¦ petugas catatan sipil
+lecture|le même, la même, de celui-ci ¦ cùng một, cùng người đó, của người này ¦ yang sama, dari yang ini
+lecture|sans ¦ không có ¦ tanpa
+lecture|du, de la (« Sohn des Michael » = fils de Michel) ¦ của (“Sohn des Michael” = con trai của Michael) ¦ dari (“Sohn des Michael” = anak laki-laki Michael)
+lecture|parents (le père et la mère) ¦ cha mẹ (cha và mẹ) ¦ orang tua (ayah dan ibu)
+lecture|janvier (Jänner : Autriche, Bavière) ¦ tháng Giêng (Jänner: Áo, Bavaria) ¦ Januari (Jänner: Austria, Bavaria)
+lecture|juin (Brachmonat : ancien nom) ¦ tháng Sáu (Brachmonat: tên cũ) ¦ Juni (Brachmonat: nama lama)
+lecture|juillet (Heumonat : ancien nom) ¦ tháng Bảy (Heumonat: tên cũ) ¦ Juli (Heumonat: nama lama)
+lecture|septembre (Herbstmonat : ancien nom) ¦ tháng Chín (Herbstmonat: tên cũ) ¦ September (Herbstmonat: nama lama)
+lecture|octobre (Weinmonat : ancien nom) ¦ tháng Mười (Weinmonat: tên cũ) ¦ Oktober (Weinmonat: nama lama)
+lecture|novembre (Wintermonat : ancien nom) ¦ tháng Mười Một (Wintermonat: tên cũ) ¦ November (Wintermonat: nama lama)
+lecture|décembre (Christmonat : ancien nom) ¦ tháng Mười Hai (Christmonat: tên cũ) ¦ Desember (Christmonat: nama lama)
+lecture|septembre, octobre, novembre, décembre (7e, 8e, 9e, 10e mois du calendrier romain) ¦ tháng Chín, Mười, Mười Một, Mười Hai (tháng thứ 7, 8, 9, 10 của lịch La Mã) ¦ September, Oktober, November, Desember (bulan ke-7, 8, 9, 10 kalender Romawi)
+lecture|mil huit cent (1800) ¦ một nghìn tám trăm (1800) ¦ seribu delapan ratus (1800)
+lecture|mil sept cent (1700) ¦ một nghìn bảy trăm (1700) ¦ seribu tujuh ratus (1700)
+lecture|le premier, le deuxième, le troisième (jour) ¦ ngày thứ nhất, thứ hai, thứ ba ¦ hari pertama, kedua, ketiga
+lecture|vingt et un (on dit « un et vingt ») ¦ hai mươi mốt (người ta nói “một và hai mươi”) ¦ dua puluh satu (dikatakan “satu dan dua puluh”)
+lecture|heure ¦ giờ ¦ jam
+lecture|paysan, cultivateur ¦ nông dân, người canh tác ¦ petani, penggarap
+lecture|laboureur ¦ người cày ruộng ¦ pembajak tanah
+lecture|petit paysan qui a une maison mais presque pas de terre ¦ nông dân nhỏ có nhà nhưng gần như không có đất ¦ petani kecil yang punya rumah tapi hampir tidak punya tanah
+lecture|pâtre, gardien de troupeau ¦ người chăn gia súc, người giữ đàn ¦ gembala, penjaga ternak
+lecture|marchand, négociant ¦ thương nhân, người buôn bán ¦ pedagang, saudagar
+lecture|petit commerçant, épicier ¦ tiểu thương, người bán tạp hóa ¦ pedagang kecil, pemilik warung
+lecture|voiturier, charretier ¦ người đánh xe, xa phu ¦ kusir, pengangkut dengan gerobak
+lecture|garde forestier ¦ người canh rừng ¦ penjaga hutan
+lecture|geboren, geborene : né, née (nom de jeune fille) ¦ geboren, geborene: sinh (họ thời con gái) ¦ lahir (nama gadis)
+lecture|getauft : baptisé ¦ getauft: đã rửa tội ¦ getauft: dibaptis
+lecture|gestorben : mort ¦ gestorben: đã mất ¦ gestorben: meninggal
+lecture|begraben : enterré ¦ begraben: đã được chôn cất ¦ begraben: dimakamkan
+lecture|copuliert : marié ¦ copuliert: đã kết hôn ¦ copuliert: menikah
+lecture|selig : feu, défunt ¦ selig: quá cố, đã mất ¦ selig: almarhum
+lecture|Witwe, Witwer : veuve, veuf ¦ Witwe, Witwer: góa phụ, góa phu ¦ Witwe, Witwer: janda, duda
+lecture|evangelisch, katholisch : protestant, catholique ¦ evangelisch, katholisch: Tin Lành, Công giáo ¦ evangelisch, katholisch: Protestan, Katolik
+lecture|mm, nn : la lettre est doublée (« kom̄en » = kommen) ¦ mm, nn: chữ được viết đôi (“kom̄en” = kommen) ¦ mm, nn: huruf digandakan (“kom̄en” = kommen)
+lecture|En l’an du Christ …, le … ¦ Năm của Chúa Kitô …, ngày … ¦ Pada tahun Kristus …, pada tanggal …
+lecture|est né et a été baptisé le … ¦ sinh ra và được rửa tội ngày … ¦ lahir dan dibaptis pada …
+lecture|fils légitime de … et de … (« der » : la mère, souvent suivie de « geb. » et son nom de jeune fille) ¦ con trai hợp pháp của … và của … (“der”: người mẹ, thường đi kèm “geb.” và họ thời con gái) ¦ anak laki-laki sah dari … dan …  (“der”: ibu, sering diikuti “geb.” dan nama gadisnya)
+lecture|furent unis par le mariage ¦ được kết hợp trong hôn nhân ¦ disatukan dalam pernikahan
+lecture|mourut … et fut enterré le … ¦ qua đời … và được chôn cất ngày … ¦ meninggal … dan dimakamkan pada …
+lecture|âgé de … ans … mois … jours ¦ … tuổi … tháng … ngày ¦ berumur … tahun … bulan … hari
+lecture|Devant l’officier de l’état civil soussigné a comparu aujourd’hui (état civil après 1874-1876) ¦ Trước viên chức hộ tịch ký tên dưới đây, hôm nay có mặt (hộ tịch sau 1874-1876) ¦ Di hadapan petugas catatan sipil yang bertanda tangan di bawah, hari ini hadir (catatan sipil setelah 1874-1876)
+lecture|connu personnellement (de l’officier) ¦ được biết mặt (bởi viên chức) ¦ dikenal secara pribadi (oleh petugas)
+lecture|et a déclaré que … ¦ và khai rằng … ¦ dan menyatakan bahwa …
+lecture|lu, approuvé et signé (fin d’un acte d’état civil) ¦ đã đọc, phê duyệt và ký (kết thúc một văn bản hộ tịch) ¦ dibacakan, disetujui dan ditandatangani (akhir catatan sipil)
+# Allemand : le nom d’une lettre ancienne
+lecture|e de la Kurrent ¦ chữ e của Kurrent ¦ e dari Kurrent
+# Allemand : l’explication d’une lettre
+lecture|En Kurrent (écriture allemande ancienne), le e ressemble à un petit n étroit : deux petits traits pointus. C’est le piège le plus courant. ¦ Trong Kurrent (chữ viết Đức cổ), chữ e giống một chữ n hẹp: hai nét nhọn nhỏ. Đây là cái bẫy phổ biến nhất. ¦ Dalam Kurrent (tulisan Jerman kuno), huruf e mirip n sempit: dua goresan kecil runcing. Ini jebakan yang paling umum.
+# Allemand : le nom d’une lettre ancienne
+lecture|u avec son petit arc ¦ u có nét cong nhỏ ¦ u dengan lengkung kecilnya
+# Allemand : l’explication d’une lettre
+lecture|Le u et le n se ressemblent (des petits traits) : le u porte un petit arc au-dessus (« u-Bogen ») pour le reconnaître. ¦ u và n giống nhau (các nét ngắn): u có một nét cong nhỏ phía trên (“u-Bogen”) để nhận ra. ¦ u dan n tampak mirip (goresan pendek): u punya lengkung kecil di atasnya (“u-Bogen”) agar bisa dikenali.
+# Allemand : le nom d’une lettre ancienne
+lecture|h bouclé sous la ligne ¦ h có vòng dưới dòng ¦ h melengkung di bawah garis
+# Allemand : l’explication d’une lettre
+lecture|Le h de la Kurrent descend sous la ligne en faisant une boucle. ¦ h của Kurrent thõng xuống dưới dòng thành một vòng. ¦ h dalam Kurrent turun di bawah garis dengan lengkung.
+# Allemand : le nom d’une lettre ancienne
+lecture|s de fin de mot ¦ s cuối từ ¦ s di akhir kata
+# Allemand : l’explication d’une lettre
+lecture|Au début et au milieu du mot : le s long (ſ). À la fin du mot : un petit s rond, fermé comme un 6 couché. ¦ Ở đầu và giữa từ: s dài (ſ). Ở cuối từ: s nhỏ, tròn, khép lại như số 6 nằm ngang. ¦ Di awal dan tengah kata: s panjang (ſ). Di akhir kata: s kecil bulat, tertutup seperti angka 6 yang direbahkan.
+# Allemand : le nom d’une lettre ancienne
+lecture|ß (eszett) ¦ ß (eszett) ¦ ß (eszett)
+# Allemand : comment se lit une lettre
+lecture|ss ¦ ss ¦ ss
+# Allemand : l’explication d’une lettre
+lecture|Le ß vient d’un s long suivi d’un z : « Fuß » = Fuss. Dans la recherche, ß et ss sont pareils. ¦ ß bắt nguồn từ s dài theo sau là z: “Fuß” = Fuss. Khi tìm kiếm, ß và ss giống nhau. ¦ ß berasal dari s panjang yang diikuti z: “Fuß” = Fuss. Dalam pencarian, ß dan ss sama saja.
+# Allemand : le nom d’une lettre ancienne
+lecture|trait sur m ou n ¦ nét trên m hoặc n ¦ garis di atas m atau n
+# Allemand : comment se lit une lettre
+lecture|mm, nn ¦ mm, nn ¦ mm, nn
+# Allemand : l’explication d’une lettre
+lecture|Un trait au-dessus du m ou du n veut dire qu’il est doublé : « kom̄en » = kommen. ¦ Nét trên m hoặc n có nghĩa là chữ được viết đôi: “kom̄en” = kommen. ¦ Garis di atas m atau n berarti hurufnya dobel: “kom̄en” = kommen.
+# Allemand : le nom d’une lettre ancienne
+lecture|trémas ä, ö, ü ¦ dấu trema ä, ö, ü ¦ umlaut ä, ö, ü
+# Allemand : l’explication d’une lettre
+lecture|Les trémas s’écrivent souvent comme deux petits traits, ou un petit e au-dessus ; on trouve aussi « ae, oe, ue » (Mueller = Müller). La recherche ne tient pas compte des trémas. ¦ Dấu trema thường được viết thành hai nét ngắn, hoặc một chữ e nhỏ phía trên; cũng gặp “ae, oe, ue” (Mueller = Müller). Tìm kiếm không phân biệt dấu trema. ¦ Umlaut sering ditulis sebagai dua goresan kecil, atau huruf e kecil di atasnya; juga ditemukan “ae, oe, ue” (Mueller = Müller). Pencarian tidak memperhatikan umlaut.
+# Allemand : le nom d’une lettre ancienne
+lecture|Kurrent et Sütterlin ¦ Kurrent và Sütterlin ¦ Kurrent dan Sütterlin
+# Allemand : l’explication d’une lettre
+lecture|La Kurrent est penchée et pointue (jusqu’au début du XXe siècle). La Sütterlin, plus droite et arrondie, a été enseignée en Allemagne à partir de 1915 et abandonnée en 1941. Les mêmes pièges (e / n, u / n) valent pour les deux. ¦ Kurrent nghiêng và nhọn (đến đầu thế kỷ XX). Sütterlin thẳng hơn và tròn hơn, được dạy ở Đức từ 1915 và bị bỏ năm 1941. Cùng các cái bẫy (e / n, u / n) áp dụng cho cả hai. ¦ Kurrent miring dan runcing (sampai awal abad ke-20). Sütterlin, lebih tegak dan membulat, diajarkan di Jerman sejak 1915 dan ditinggalkan pada 1941. Jebakan yang sama (e / n, u / n) berlaku untuk keduanya.
+# Allemand : le titre d’un exercice de lecture
+lecture|Une Taufe (baptême) de 1823 ¦ Một Taufe (lễ rửa tội) năm 1823 ¦ Sebuah Taufe (pembaptisan) tahun 1823
+# Allemand : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « Hornung » est l’ancien nom de février ; « geb. » = née. ¦ Văn bản mẫu viết cho bài tập (người hư cấu). “Hornung” là tên cũ của tháng Hai; “geb.” = sinh. ¦ Teks contoh yang ditulis untuk latihan (orang rekaan). “Hornung” adalah nama lama bulan Februari; “geb.” = lahir.
+# Allemand : la note d’un exercice
+lecture|Hornung = février (ancien nom allemand) ¦ Hornung = tháng Hai (tên cổ tiếng Đức) ¦ Hornung = Februari (nama lama Jerman)
+lecture|geb. = geborene : née (son nom de jeune fille suit) ¦ geb. = geborene: sinh (họ thời con gái theo sau) ¦ geb. = geborene: lahir (nama gadis mengikuti)
+lecture|ſ (s long) = s ¦ ſ (s dài) = s ¦ ſ (s panjang) = s
+lecture|Pathe, Pathen : parrain(s), ancienne orthographe de Pate ¦ Pathe, Pathen: cha đỡ đầu, cách viết cũ của Pate ¦ Pathe, Pathen: ayah baptis, ejaan lama dari Pate
+# Allemand : le titre d’un exercice de lecture
+lecture|Un décès de 1867 ¦ Một cái chết năm 1867 ¦ Sebuah kematian tahun 1867
+# Allemand : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). « Wittwe » = veuve, « alt » = âgée de. ¦ Văn bản mẫu viết cho bài tập (người hư cấu). “Wittwe” = góa phụ, “alt” = … tuổi. ¦ Teks contoh yang ditulis untuk latihan (orang rekaan). “Wittwe” = janda, “alt” = berumur.
+# Allemand : la note d’un exercice
+lecture|Jänner = janvier (Autriche, Bavière) ¦ Jänner = tháng Giêng (Áo, Bavaria) ¦ Jänner = Januari (Austria, Bavaria)
+lecture|Wittwe = Witwe : veuve ¦ Wittwe = Witwe: góa phụ ¦ Wittwe = Witwe: janda
+# Anglais : présentation
+lecture|Registres paroissiaux anglais (« parish registers », Church of England), état civil britannique et irlandais, recensements (Royaume-Uni dès 1841, États-Unis dès 1790, Canada), listes de passagers d’Ellis Island (1892-1924). Les registres catholiques d’Irlande sont souvent en latin (choisis la langue « Latin »). ¦ Sổ đăng bạ giáo xứ Anh (“parish registers”, Church of England), hộ tịch Anh và Ireland, điều tra dân số (Vương quốc Anh từ 1841, Hoa Kỳ từ 1790, Canada), danh sách hành khách Ellis Island (1892-1924). Sổ đăng bạ Công giáo ở Ireland thường viết bằng tiếng Latinh (chọn ngôn ngữ “Tiếng Latinh”). ¦ Register paroki Inggris (“parish registers”, Church of England), catatan sipil Inggris dan Irlandia, sensus (Inggris Raya sejak 1841, Amerika Serikat sejak 1790, Kanada), daftar penumpang Ellis Island (1892-1924). Register Katolik di Irlandia sering berbahasa Latin (pilih bahasa “Bahasa Latin”).
+# Anglais : ce que veut dire un mot des vieux actes
+lecture|baptisé (« christened » : a reçu le baptême et son prénom) ¦ đã rửa tội (“christened”: đã nhận phép rửa tội và tên gọi) ¦ dibaptis (“christened”: menerima baptisan dan nama depan)
+lecture|naissance ¦ sinh ¦ kelahiran
+lecture|fils de ¦ con trai của ¦ anak dari
+lecture|fille de ¦ con gái của ¦ anak perempuan dari
+lecture|né hors mariage ¦ sinh ngoài hôn nhân ¦ lahir di luar nikah
+lecture|enfant naturel (né hors mariage) ¦ con ngoài giá thú (sinh ngoài hôn nhân) ¦ anak di luar nikah
+lecture|père présumé (d’un enfant né hors mariage) ¦ cha giả định (của đứa trẻ sinh ngoài hôn nhân) ¦ ayah dugaan (dari anak yang lahir di luar nikah)
+lecture|illégitime (mot ancien) ¦ bất hợp pháp (từ cổ) ¦ tidak sah (kata kuno)
+lecture|parrain, marraine ¦ cha đỡ đầu, mẹ đỡ đầu ¦ ayah baptis, ibu baptis
+lecture|ondoyé à la maison (baptême d’urgence), parfois « received into the church » plus tard ¦ rửa tội tại nhà (rửa tội khẩn cấp), đôi khi sau đó là “received into the church” ¦ dibaptis di rumah (baptisan darurat), kadang “received into the church” kemudian
+lecture|baptême terminé à l’église après un ondoiement ¦ lễ rửa tội được hoàn tất tại nhà thờ sau lễ rửa tội tại nhà ¦ baptisan diselesaikan di gereja setelah baptisan darurat
+lecture|marié(e) ¦ đã kết hôn ¦ sudah menikah
+lecture|après publication des bans ¦ sau khi công bố ba lần rao hôn ¦ setelah pengumuman bans
+lecture|avec une licence (dispense des bans, souvent payée) ¦ có giấy phép (miễn công bố ba lần rao, thường phải trả phí) ¦ dengan lisensi (pembebasan dari bans, sering berbayar)
+lecture|célibataire (homme jamais marié) ¦ độc thân (đàn ông chưa từng kết hôn) ¦ bujangan (pria yang belum pernah menikah)
+lecture|célibataire (femme jamais mariée) — pas une fileuse ! ¦ độc thân (phụ nữ chưa từng kết hôn) — không phải người kéo sợi! ¦ perawan (wanita yang belum pernah menikah) — bukan pemintal benang!
+lecture|veuve (« relict of John » = veuve de John) ¦ góa phụ (“relict of John” = góa phụ của John) ¦ janda (“relict of John” = janda John)
+lecture|majeur (21 ans ou plus) ¦ đã thành niên (từ 21 tuổi trở lên) ¦ dewasa (21 tahun atau lebih)
+lecture|mineur (moins de 21 ans) ¦ vị thành niên (dưới 21 tuổi) ¦ belum dewasa (di bawah 21 tahun)
+lecture|la mariée, le marié ¦ cô dâu, chú rể ¦ mempelai wanita, mempelai pria
+lecture|en présence de ¦ có sự chứng kiến của ¦ di hadapan
+lecture|condition ou métier (colonne de l’acte) ¦ thân phận hoặc nghề nghiệp (cột trong giấy tờ) ¦ status atau pekerjaan (kolom dalam akta)
+lecture|sa marque : la personne ne savait pas signer ¦ dấu của người đó: người này không biết ký tên ¦ tanda tangannya: orang itu tidak bisa menulis
+lecture|feu (« son of the late John » = fils de feu John) ¦ cố (“son of the late John” = con trai của cố John) ¦ almarhum (“son of the late John” = anak almarhum John)
+lecture|domicile (colonne de l’acte de sépulture) ¦ nơi cư trú (cột trong giấy tờ mai táng) ¦ tempat tinggal (kolom dalam akta pemakaman)
+lecture|petit enfant ¦ trẻ nhỏ ¦ bayi
+lecture|indigent (enterré aux frais de la paroisse) ¦ nghèo khó (được chôn cất bằng chi phí của giáo xứ) ¦ miskin (dimakamkan atas biaya paroki)
+lecture|hospice des pauvres (maison de travail) ¦ nhà tế bần (nơi làm việc) ¦ panti kerja orang miskin (rumah kerja)
+lecture|cause du décès ¦ nguyên nhân tử vong ¦ penyebab kematian
+lecture|déclarant (qui est venu déclarer le décès) ¦ người khai báo (người đến khai tử) ¦ pelapor (orang yang datang melaporkan kematian)
+lecture|cimetière autour de l’église ¦ nghĩa địa quanh nhà thờ ¦ pemakaman di sekitar gereja
+lecture|dépérissement (souvent la tuberculose) ¦ suy kiệt (thường là lao phổi) ¦ kemerosotan (sering tuberkulosis)
+lecture|prêtre de la paroisse (titres anglicans) ¦ linh mục giáo xứ (các chức danh Anh giáo) ¦ pendeta paroki (gelar Anglikan)
+lecture|officier de l’état civil (Angleterre dès 1837, Irlande dès 1864) ¦ nhân viên hộ tịch (Anh từ 1837, Ireland từ 1864) ¦ petugas catatan sipil (Inggris sejak 1837, Irlandia sejak 1864)
+lecture|commune, canton (Nord de l’Angleterre, États-Unis, Canada) ¦ thị trấn, quận (miền Bắc nước Anh, Hoa Kỳ, Canada) ¦ distrik, kanton (Inggris Utara, Amerika Serikat, Kanada)
+lecture|comté ¦ hạt ¦ county (kabupaten)
+lecture|le même, la même chose ¦ cùng một người, cùng một điều ¦ yang sama, hal yang sama
+lecture|paysan propriétaire de sa terre ¦ nông dân sở hữu đất của mình ¦ petani pemilik tanahnya sendiri
+lecture|écuyer (homme de rang) ¦ Esquire (người có địa vị) ¦ Esquire (pria bergelar)
+lecture|gentilhomme, homme de bonne condition ¦ quý ông, người đàn ông có địa vị tốt ¦ Gentleman (pria terhormat)
+lecture|ancien style : calendrier julien (Angleterre jusqu’en 1752) ¦ lịch cũ: lịch Julius (ở Anh đến năm 1752) ¦ Gaya Lama: kalender Julian (di Inggris hingga 1752)
+lecture|nouveau style : calendrier grégorien ¦ lịch mới: lịch Gregory ¦ Gaya Baru: kalender Gregorian
+lecture|avant 1752, l’année commençait le 25 mars en Angleterre : janvier à mars 1723/4 = 1724 pour nous ¦ trước năm 1752, ở Anh năm bắt đầu vào ngày 25 tháng 3: tháng 1 đến tháng 3 năm 1723/4 là năm 1724 theo cách tính của chúng ta ¦ Sebelum 1752, tahun di Inggris dimulai pada 25 Maret: Januari sampai Maret 1723/4 = 1724 menurut kita
+lecture|père, mère ¦ cha, mẹ ¦ ayah, ibu
+lecture|petit-fils, petite-fille, petit-enfant ¦ cháu trai, cháu gái, cháu ¦ cucu laki-laki, cucu perempuan, cucu
+lecture|cousin, cousine (autrefois aussi neveu ou nièce) ¦ anh em họ (trước đây cũng có nghĩa là cháu trai hoặc cháu gái) ¦ sepupu (dahulu juga keponakan)
+lecture|mari, épouse ¦ chồng, vợ ¦ suami, istri
+lecture|beau-père, belle-mère (autrefois aussi pour le second conjoint d’un parent) ¦ bố vợ/bố chồng, mẹ vợ/mẹ chồng (trước đây cũng dùng cho người phối ngẫu thứ hai của cha mẹ) ¦ mertua laki-laki, mertua perempuan (dahulu juga untuk pasangan kedua orang tua)
+lecture|gendre, belle-fille (autrefois aussi beau-fils : l’enfant du conjoint) ¦ con rể, con dâu (trước đây cũng là con riêng: con của người phối ngẫu) ¦ menantu laki-laki, menantu perempuan (dahulu juga anak tiri: anak pasangan)
+lecture|chef de famille (recensement) ¦ chủ hộ (điều tra dân số) ¦ kepala keluarga (sensus)
+lecture|instant : de ce mois-ci (« the 5th inst. ») ¦ instant: của tháng này (“the 5th inst.”) ¦ inst.: bulan ini (“the 5th inst.”)
+lecture|ultimo : du mois dernier ¦ ultimo: của tháng trước ¦ ult.: bulan lalu
+lecture|un, deux, trois ¦ một, hai, ba ¦ satu, dua, tiga
+lecture|quatre, cinq, six ¦ bốn, năm, sáu ¦ empat, lima, enam
+lecture|sept, huit, neuf, dix ¦ bảy, tám, chín, mười ¦ tujuh, delapan, sembilan, sepuluh
+lecture|onze, douze ¦ mười một, mười hai ¦ sebelas, dua belas
+lecture|vingt, trente, quarante ¦ hai mươi, ba mươi, bốn mươi ¦ dua puluh, tiga puluh, empat puluh
+lecture|cinquante à quatre-vingt-dix ¦ năm mươi đến chín mươi ¦ lima puluh sampai sembilan puluh
+lecture|cent, mille ¦ trăm, nghìn ¦ seratus, seribu
+lecture|vingt (« three score and ten » = 70) ¦ hai mươi (“three score and ten” = 70) ¦ dua puluh (“three score and ten” = 70)
+lecture|le 4 (du mois) ¦ ngày 4 (của tháng) ¦ tanggal 4 (bulan itu)
+lecture|la …e année du règne de (date par le règne du roi ou de la reine) ¦ năm thứ … triều đại của (ngày tháng theo triều đại vua hoặc nữ hoàng) ¦ tahun ke-… masa pemerintahan (penanggalan menurut masa pemerintahan raja atau ratu)
+lecture|ouvrier agricole ¦ lao động nông nghiệp ¦ buruh tani
+lecture|petit cultivateur ¦ nông dân nhỏ ¦ petani kecil
+lecture|fermier, cultivateur ¦ tá điền, nông dân ¦ petani, penggarap
+lecture|cordonnier (qui fait des chaussures neuves) ¦ thợ đóng giày (người làm giày mới) ¦ tukang sepatu (yang membuat sepatu baru)
+lecture|mineur de charbon ¦ thợ mỏ than ¦ penambang batu bara
+lecture|cabaretier, aubergiste ¦ chủ quán rượu, chủ nhà trọ ¦ pemilik kedai minum, pemilik penginapan
+lecture|couturière ¦ thợ may nữ ¦ penjahit perempuan
+lecture|blanchisseuse ¦ thợ giặt nữ ¦ tukang cuci
+lecture|charretier ¦ người đánh xe ngựa ¦ kusir gerobak
+lecture|employé de bureau ; aussi clerc d’église ¦ nhân viên văn phòng; cũng là thư ký nhà thờ ¦ juru tulis kantor; juga juru tulis gereja
+lecture|chef du ménage (recensement) ¦ chủ hộ gia đình (điều tra dân số) ¦ kepala rumah tangga (sensus)
+lecture|épouse, fils, fille (lien avec le chef) ¦ vợ, con trai, con gái (quan hệ với chủ hộ) ¦ istri, anak laki-laki, anak perempuan (hubungan dengan kepala)
+lecture|domestique ; female servant, male servant (1841) ¦ người giúp việc; người giúp việc nữ, người giúp việc nam (1841) ¦ pembantu; pembantu perempuan, pembantu laki-laki (1841)
+lecture|locataire d’une chambre, pensionnaire, en visite ¦ người thuê phòng, người ở trọ, khách đến chơi ¦ penyewa kamar, pemondok, tamu
+lecture|independent : vit de ses rentes (1841) ¦ độc lập: sống nhờ thu nhập (1841) ¦ mandiri: hidup dari penghasilan sendiri (1841)
+lecture|apprenti ¦ người học việc ¦ magang
+lecture|écolier, écolière (enfant qui va à l’école) ¦ học sinh (trẻ đi học) ¦ murid sekolah (anak yang bersekolah)
+lecture|compagnon (ouvrier qualifié) ¦ thợ bạn (thợ lành nghề) ¦ tukang ahli (pekerja terampil)
+lecture|not known : inconnu ¦ không rõ ¦ tidak diketahui: tidak diketahui
+lecture|unmarried : célibataire ¦ độc thân ¦ belum menikah: bujangan
+lecture|married : marié(e) ¦ đã kết hôn ¦ sudah menikah
+lecture|widow(er) : veuf, veuve ¦ góa vợ/góa chồng ¦ duda, janda
+lecture|né dans ce comté : yes / no (recensement de 1841) ¦ sinh tại hạt này: có / không (điều tra dân số 1841) ¦ lahir di kabupaten ini: ya / tidak (sensus 1841)
+lecture|né en Écosse, en Irlande, à l’étranger (« Foreign parts ») ¦ sinh ở Scotland, Ireland, nước ngoài (“Foreign parts”) ¦ lahir di Skotlandia, di Irlandia, di luar negeri (“Foreign parts”)
+lecture|en 1841, les âges des plus de 15 ans sont arrondis aux 5 ans en dessous : « 40 » = de 40 à 44 ans ¦ năm 1841, tuổi trên 15 được làm tròn xuống bội số của 5: “40” = từ 40 đến 44 tuổi ¦ pada 1841, usia di atas 15 tahun dibulatkan ke bawah ke kelipatan 5: “40” = 40 sampai 44 tahun
+lecture|naturalisé, étranger (alien), premiers papiers déposés (recensements 1900-1930) ¦ đã nhập quốc tịch, người nước ngoài (alien), đã nộp hồ sơ đầu tiên (điều tra dân số 1900-1930) ¦ naturalisasi, orang asing (alien), dokumen pertama telah diajukan (sensus 1900-1930)
+lecture|lien avec le chef de famille (colonne du recensement) ¦ quan hệ với chủ hộ (cột điều tra dân số) ¦ hubungan dengan kepala keluarga (kolom sensus)
+lecture|année d’arrivée aux États-Unis ¦ năm đến Hoa Kỳ ¦ tahun kedatangan ke Amerika Serikat
+lecture|liste des passagers étrangers (Ellis Island) ¦ danh sách hành khách nước ngoài (Ellis Island) ¦ daftar penumpang asing (Ellis Island)
+lecture|dernière résidence (avant le départ) ¦ nơi cư trú cuối cùng (trước khi ra đi) ¦ tempat tinggal terakhir (sebelum berangkat)
+lecture|destination finale ¦ điểm đến cuối cùng ¦ tujuan akhir
+lecture|nationalité ; peuple (« Hebrew », « Polish »… colonne d’Ellis Island) ¦ quốc tịch; dân tộc (“Hebrew”, “Polish”… cột của Ellis Island) ¦ kebangsaan; bangsa (“Hebrew”, “Polish”… kolom Ellis Island)
+lecture|métier ¦ nghề nghiệp ¦ pekerjaan
+lecture|sait lire, écrire ¦ biết đọc, biết viết ¦ bisa membaca dan menulis
+lecture|qui a payé le voyage ¦ ai đã trả tiền vé ¦ siapa yang membayar perjalanan
+lecture|va-t-il rejoindre un parent ou un ami (nom et adresse suivent) ¦ có đến nhập cùng người thân hay bạn bè không (tên và địa chỉ được ghi tiếp) ¦ apakah akan bergabung dengan kerabat atau teman (nama dan alamat menyusul)
+lecture|le parent le plus proche resté au pays (souvent le père, la mère ou l’épouse) ¦ người thân gần nhất còn ở quê nhà (thường là cha, mẹ hoặc vợ) ¦ kerabat atau teman terdekat yang tinggal di negara asal (sering ayah, ibu, atau istri)
+lecture|retenu pour une audience (« enquête spéciale ») à Ellis Island ¦ bị giữ lại để điều tra đặc biệt (“special inquiry”) tại Ellis Island ¦ ditahan untuk sidang (“special inquiry”) di Ellis Island
+lecture|likely to become a public charge : risque de tomber à la charge du public (motif de refus) ¦ có nguy cơ thành gánh nặng cho xã hội (lý do từ chối) ¦ kemungkinan menjadi beban negara (alasan penolakan)
+lecture|retenu à Ellis Island ¦ bị giữ tại Ellis Island ¦ ditahan di Ellis Island
+lecture|renvoyé dans son pays ¦ bị trả về nước ¦ dideportasi ke negaranya
+lecture|a été baptisé … fils de … et de … sa femme ¦ được rửa tội … con trai của … và … vợ ông ấy ¦ dibaptis … anak dari … dan … istrinya
+lecture|se sont mariés dans cette église après les bans ¦ đã kết hôn tại nhà thờ này sau khi công bố ba lần rao hôn ¦ menikah di gereja ini setelah bans
+lecture|tous deux de cette paroisse ¦ cả hai đều thuộc giáo xứ này ¦ keduanya dari paroki ini
+lecture|mariés en présence de ¦ kết hôn có sự chứng kiến của ¦ menikah di hadapan
+lecture|a été enterré(e) ¦ đã được chôn cất ¦ dimakamkan
+lecture|est mort le … de … (cause) ¦ qua đời ngày … vì … (nguyên nhân) ¦ meninggal … karena …
+lecture|la marque de … (ne savait pas signer) ¦ dấu của … (không biết ký tên) ¦ tanda … (tidak bisa menulis)
+lecture|signature, qualité et domicile du déclarant (état civil anglais) ¦ chữ ký, tư cách và nơi cư trú của người khai báo (hộ tịch Anh) ¦ tanda tangan, keterangan, dan tempat tinggal pelapor (catatan sipil Inggris)
+# Anglais : l’explication d’une lettre
+lecture|Comme en français, « ff » au début d’un mot vaut un F majuscule : « ffrancis » = Francis. ¦ Như trong tiếng Pháp, “ff” ở đầu từ là chữ F hoa: “ffrancis” = Francis. ¦ Seperti dalam bahasa Prancis, “ff” di awal kata sama dengan F kapital: “ffrancis” = Francis.
+# Anglais : le nom d’une lettre ancienne
+lecture|ye pour « the » ¦ “ye” thay cho “the” ¦ ye untuk “the”
+# Anglais : comment se lit une lettre
+lecture|the ¦ the ¦ the
+# Anglais : l’explication d’une lettre
+lecture|Le y avec un petit e au-dessus (yᵉ) est l’ancienne lettre thorn (þ) : il se lit « the » ; « yᵗ » = that. ¦ Chữ y có e nhỏ phía trên (yᵉ) là chữ thorn (þ) cổ: đọc là “the”; “yᵗ” = “that”. ¦ Huruf y dengan e kecil di atasnya (yᵉ) adalah huruf kuno thorn (þ): dibaca “the”; “yᵗ” = that.
+# Anglais : le nom d’une lettre ancienne
+lecture|d bouclé de la secrétaire ¦ chữ d cuộn của kiểu chữ secretary ¦ d melengkung dari secretary hand
+# Anglais : l’explication d’une lettre
+lecture|Dans l’écriture « secretary hand » (XVIe-XVIIe siècle), la hampe du d se recourbe en arrière en grande boucle. ¦ Trong kiểu chữ “secretary hand” (thế kỷ XVI-XVII), nét dài của chữ d cuộn ngược lại thành một vòng lớn. ¦ Dalam tulisan “secretary hand” (abad ke-16-17), batang d melengkung ke belakang membentuk lingkaran besar.
+# Anglais : le nom d’une lettre ancienne
+lecture|s long ¦ s dài ¦ s panjang
+# Anglais : l’explication d’une lettre
+lecture|Le s long (ſ) est employé en anglais jusque vers 1800 : « Elizabeth Muſgrave » = Musgrave ; « ſs » = ss. ¦ Chữ s dài (ſ) được dùng trong tiếng Anh đến khoảng năm 1800: “Elizabeth Muſgrave” = Musgrave; “ſs” = ss. ¦ s panjang (ſ) dipakai dalam bahasa Inggris hingga sekitar 1800: “Elizabeth Muſgrave” = Musgrave; “ſs” = ss.
+# Anglais : le titre d’un exercice de lecture
+lecture|A baptism (baptême) of 1795 ¦ Một lễ rửa tội (baptême) năm 1795 ¦ Pembaptisan (“baptême”) tahun 1795
+# Anglais : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Repère le s long (ſ), « Feby » = février et « dau. » = daughter. ¦ Văn bản mẫu viết cho bài tập (nhân vật giả định). Tìm chữ s dài (ſ), “Feby” = tháng Hai và “dau.” = daughter. ¦ Teks contoh yang ditulis untuk latihan (orang rekaan). Kenali s panjang (ſ), “Feby” = Februari dan “dau.” = daughter.
+# Anglais : la note d’un exercice
+lecture|Feby = February : février ¦ Feby = February: tháng Hai ¦ Feby = February: Februari
+lecture|dau. = daughter : fille ¦ dau. = daughter: con gái ¦ dau. = daughter: anak perempuan
+# Anglais : le titre d’un exercice de lecture
+lecture|A census page (recensement) of 1851 ¦ Một trang điều tra dân số (recensement) năm 1851 ¦ Halaman sensus (census) tahun 1851
+# Anglais : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple). Développe les abréviations du recensement : Mar., Unm., Ag. Lab., Dau., Do. ¦ Văn bản mẫu viết cho bài tập (nhân vật giả định). Hãy viết đầy đủ các chữ viết tắt của điều tra dân số: Mar., Unm., Ag. Lab., Dau., Do. ¦ Teks contoh yang ditulis untuk latihan (orang rekaan). Jabarkan singkatan sensus: Mar., Unm., Ag. Lab., Dau., Do.
+# Anglais : la note d’un exercice
+lecture|Mar. = married : marié(e) ¦ Mar. = married: đã kết hôn ¦ Mar. = married: sudah menikah
+lecture|Unm. = unmarried : célibataire ¦ Unm. = unmarried: độc thân ¦ Unm. = unmarried: bujangan
+lecture|Ag. Lab. = agricultural labourer : ouvrier agricole ¦ Ag. Lab. = agricultural labourer: lao động nông nghiệp ¦ Ag. Lab. = agricultural labourer: buruh tani
+lecture|Do. = ditto : comme au-dessus ¦ Do. = ditto: như trên ¦ Do. = ditto: sama seperti di atas
+# Espagnol : présentation
+lecture|Registres d’Espagne, d’Amérique latine, des Philippines et d’Algérie (colons espagnols). Les baptêmes espagnols nomment souvent les quatre grands-parents (« abuelos paternos… maternos »). ¦ Sổ sách từ Tây Ban Nha, Mỹ Latinh, Philippines và Algérie (người Tây Ban Nha định cư). Các giấy rửa tội Tây Ban Nha thường ghi tên cả bốn ông bà (“abuelos paternos… maternos”). ¦ Register dari Spanyol, Amerika Latin, Filipina, dan Aljazair (pemukim Spanyol). Baptisan Spanyol sering menyebut keempat kakek-nenek (“abuelos paternos… maternos”).
+# Espagnol : ce que veut dire un mot des vieux actes
+lecture|je baptisai (le curé parle) ¦ tôi đã làm lễ rửa tội (cha xứ nói) ¦ saya membaptis (pastor berbicara)
+lecture|naquit, né, née ¦ sinh ra, sinh, sinh ¦ dilahirkan, lahir, lahir
+lecture|enfant naturel : né hors mariage (attention : « natural de » veut dire « né à ») ¦ con ngoài giá thú: sinh ngoài hôn nhân (lưu ý: “natural de” nghĩa là “sinh tại”) ¦ anak alami, anak perempuan alami: lahir di luar nikah (hati-hati: “natural de” berarti “lahir di”)
+lecture|de parents inconnus ¦ cha mẹ không rõ ¦ dari orang tua yang tidak dikenal
+lecture|le lien spirituel entre les parrains et l’enfant, que le curé leur rappelle ¦ mối quan hệ thiêng liêng giữa cha mẹ đỡ đầu và đứa trẻ, điều mà cha xứ nhắc nhở họ ¦ ikatan rohani antara ayah dan ibu baptis dengan anak, yang diingatkan oleh pastor
+lecture|j’ai mis l’huile et le saint chrême (rites du baptême) ¦ tôi xức dầu và dầu thánh (nghi thức rửa tội) ¦ saya mengoleskan minyak dan krisma suci (ritus baptisan)
+lecture|je lui donnai le nom de ¦ tôi đặt tên cho nó là ¦ saya memberinya nama
+# Espagnol : ce que veut dire un mot des vieux actes
+lecture|je mariai (le curé parle) ¦ đã làm phép cưới (cha xứ đang nói) ¦ Saya menikah (pastor sedang berbicara).
+lecture|mariés ¦ đã kết hôn ¦ sudah menikah
+lecture|ils se marièrent ¦ họ đã thành vợ chồng ¦ mereka menikah
+lecture|bénédiction nuptiale (cérémonie des voiles), qui a reçu cette bénédiction ¦ lễ chúc phúc hôn nhân (nghi thức trùm khăn), người đã nhận phúc lành này ¦ berkat pernikahan (upacara tudung), yang menerima berkat ini
+lecture|par paroles de présent (échange des consentements) ¦ bằng lời hiện tại (trao đổi sự đồng thuận) ¦ dengan kata-kata masa kini (pertukaran persetujuan)
+lecture|époux, épouse ; les époux ¦ chồng, vợ; đôi vợ chồng ¦ pasangan; pasangan suami istri
+lecture|épouse (« su legítima mujer » = sa femme légitime) ¦ vợ (“su legítima mujer” = người vợ hợp pháp của ông ấy) ¦ istri (“su legítima mujer” = istri sahnya)
+lecture|défunt, défunte (« hijo de Juan, difunto » = fils de feu Jean) ¦ đã khuất (nam), đã khuất (nữ) (“hijo de Juan, difunto” = con trai đã khuất của Juan) ¦ almarhum, almarhumah (“hijo de Juan, difunto” = anak almarhum Juan)
+lecture|décéda, décédé ¦ qua đời, đã mất ¦ meninggal, almarhum
+lecture|sépulture ; on lui donna la sépulture ¦ mộ phần; đã được an táng ¦ pemakaman; ia diberi pemakaman
+lecture|enterré, enterrement ¦ được chôn cất, lễ tang ¦ dimakamkan, pemakaman
+lecture|il reçut les saints sacrements ¦ đã nhận các bí tích thánh ¦ menerima Sakramen Kudus
+lecture|il n’a pas fait de testament ¦ không lập di chúc ¦ tidak membuat surat wasiat
+lecture|il a fait son testament devant (un notaire) ¦ đã lập di chúc trước (công chứng viên) ¦ membuat surat wasiatnya di hadapan notaris
+lecture|curé de la paroisse ¦ cha sở của giáo xứ ¦ pastor paroki
+lecture|vicaire (aide du curé) ¦ phó xứ (phụ tá của cha sở) ¦ vikaris (pembantu pastor)
+lecture|église paroissiale ¦ nhà thờ giáo xứ ¦ gereja paroki
+lecture|paroissien, paroissienne ¦ giáo dân (nam, nữ) ¦ jemaat paroki
+lecture|habitant de, domicilié à ¦ cư dân của, cư trú tại ¦ penduduk, bertempat tinggal di
+lecture|bourg, petite ville ¦ thị trấn, thị xã nhỏ ¦ kota kecil, desa
+lecture|diocèse (évêché) ¦ giáo phận (tòa giám mục) ¦ keuskupan
+lecture|je certifie ¦ tôi xác nhận ¦ saya menyatakan
+lecture|titre de respect (monsieur, madame) ¦ danh xưng kính trọng (ông, bà) ¦ gelar kehormatan (tuan, nyonya)
+lecture|état civil (à partir de 1870-1871) ¦ hộ tịch (từ 1870-1871) ¦ catatan sipil (sejak 1870-1871)
+lecture|juge municipal (tenait l’état civil) ¦ thẩm phán địa phương (quản lý hộ tịch) ¦ hakim kota (mengurus catatan sipil)
+lecture|dicho, dicha, dichos : ledit, ladite, lesdits ¦ dicho, dicha, dichos: đã nêu ¦ tersebut, yang disebut
+lecture|Don ¦ Don ¦ Don
+lecture|Doña ¦ Doña ¦ Doña
+lecture|Cristóbal (Christophe) ¦ Cristóbal (Christophe) ¦ Cristóbal (Kristoforus)
+lecture|Francisco, Francisca ¦ Francisco, Francisca ¦ Francisco, Francisca
+lecture|María ¦ María ¦ María
+lecture|nuestro, nuestra : notre ¦ nuestro, nuestra: của chúng ta ¦ nuestro, nuestra: kami
+lecture|que ¦ que ¦ bahwa
+lecture|enfants ¦ con cái ¦ anak-anak
+lecture|janvier (henero : ancienne orthographe) ¦ tháng Một (henero: cách viết cũ) ¦ Januari (henero: ejaan lama)
+lecture|jour, jours ¦ ngày, ngày ¦ hari, hari-hari
+lecture|seize (on écrivait « dix et six ») ¦ mười sáu (ngày xưa viết “mười và sáu”) ¦ enam belas (dahulu ditulis “sepuluh dan enam”)
+lecture|sept cents (« mil setecientos » = 1700) ¦ bảy trăm (“mil setecientos” = 1700) ¦ tujuh ratus (“mil setecientos” = 1700)
+lecture|huit cents (« mil ochocientos » = 1800) ¦ tám trăm (“mil ochocientos” = 1800) ¦ delapan ratus (“mil ochocientos” = 1800)
+lecture|ans, années ¦ năm, năm ¦ tahun
+lecture|cultivateur, laboureur ¦ nông dân, người cày ruộng ¦ petani, penggarap tanah
+lecture|charpentier, menuisier ¦ thợ mộc ¦ tukang kayu, tukang kayu halus
+lecture|muletier (transporte avec des mules) ¦ người chăn la (chở hàng bằng la) ¦ penuntun bagal (mengangkut dengan bagal)
+lecture|marchand, commerçant ¦ thương nhân, người buôn bán ¦ pedagang, saudagar
+lecture|noble (petite noblesse) ¦ quý tộc (tiểu quý tộc) ¦ bangsawan (bangsawan kecil)
+lecture|notaire, greffier ¦ công chứng viên, thư ký tòa ¦ notaris, panitera
+lecture|Dans le bourg de …, le … du mois de …, l’an mil … ¦ Tại thị trấn …, ngày … tháng … năm một nghìn … ¦ Di kota … pada tanggal … bulan … tahun seribu …
+lecture|moi, le curé …, je baptisai solennellement … ¦ tôi, cha xứ …, đã long trọng rửa tội cho … ¦ saya, pastor …, membaptis dengan khidmat …
+lecture|fils légitime de … et de … sa femme légitime ¦ con trai hợp pháp của … và của … vợ hợp pháp của ông ấy ¦ anak sah dari … dan … istrinya yang sah
+lecture|ses parrains furent …, à qui j’ai rappelé le lien spirituel (avec l’enfant) ¦ cha đỡ đầu của … là …, tôi đã nhắc họ về mối quan hệ thiêng liêng (với đứa trẻ) ¦ ayah baptisnya adalah …, yang saya ingatkan akan ikatan rohani (dengan anak itu)
+lecture|après les trois bans que demande le saint concile de Trente ¦ sau ba lần rao hôn theo yêu cầu của Công đồng Trento thánh thiện ¦ setelah tiga pengumuman yang diwajibkan oleh Konsili Suci Trente
+lecture|j’ai donné la sépulture chrétienne au corps de … ¦ tôi đã an táng theo nghi thức Công giáo cho thi hài của … ¦ saya telah memberikan pemakaman Kristen kepada jenazah …
+lecture|en foi de quoi je signe ¦ để làm chứng, tôi ký tên ¦ sebagai bukti, saya menandatangani
+# Espagnol : le titre d’un exercice de lecture
+lecture|Un bautismo (baptême) de 1790 ¦ Một lễ rửa tội (bautismo) năm 1790 ¦ Sebuah baptisan (bautismo) tahun 1790
+# Espagnol : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personnes d’exemple, village imaginaire). « dha » = dicha (ladite), « muger » = mujer (épouse). ¦ Văn bản mẫu viết cho bài tập (nhân vật minh họa, làng tưởng tượng). “dha” = dicha (đã nêu), “muger” = mujer (vợ). ¦ Teks contoh yang ditulis untuk latihan (orang contoh, desa rekaan). “dha” = dicha (tersebut), “muger” = mujer (istri).
+# Espagnol : la note d’un exercice
+lecture|dha = dicha : ladite ¦ dha = dicha: đã nêu ¦ dha = dicha: tersebut
+lecture|muger = mujer : épouse (ancienne orthographe) ¦ muger = mujer: vợ (cách viết cũ) ¦ muger = mujer: istri (ejaan lama)
+# Basque : présentation
+lecture|Les registres du Pays basque sont presque toujours en français, en espagnol ou en latin : le basque y est rare. On le rencontre surtout dans les noms de maisons (la maison donnait son nom à la famille), les lieux-dits, les surnoms, les stèles et inscriptions funéraires, et parfois une note du curé. Écriture ancienne à la française ou à l’espagnole : « Etcheverry » ou « Echeverría » = Etxeberri (maison neuve). ¦ Các sổ đăng ký ở xứ Basque hầu như luôn viết bằng tiếng Pháp, tiếng Tây Ban Nha hoặc tiếng Latinh: tiếng Basque hiếm khi xuất hiện. Chủ yếu gặp trong tên nhà (ngôi nhà đặt tên cho dòng họ), địa danh, biệt danh, bia mộ và bia văn, và đôi khi trong ghi chú của cha xứ. Cách viết cũ theo thói quen Pháp hoặc Tây Ban Nha: “Etcheverry” hoặc “Echeverría” = Etxeberri (nhà mới). ¦ Buku catatan Negeri Basque hampir selalu berbahasa Prancis, Spanyol, atau Latin: bahasa Basque jarang ada di dalamnya. Ia terutama ditemukan pada nama rumah (rumah memberi nama kepada keluarga), nama tempat, julukan, batu nisan dan prasasti pemakaman, dan kadang catatan pastor. Ejaan lama mengikuti kebiasaan Prancis atau Spanyol: “Etcheverry” atau “Echeverría” = Etxeberri (rumah baru).
+# Basque : ce que veut dire un mot des vieux actes
+lecture|né ¦ sinh ra ¦ lahir (jaio, jaioa)
+lecture|né (dans les dialectes du nord : « sortua ») ¦ sinh ra (ở phương ngữ miền Bắc: “sortua”) ¦ lahir (di dialek utara: “sortua”)
+lecture|mort ¦ đã mất ¦ mati (hil, hila)
+lecture|il est mort, elle est morte ¦ ông ấy đã mất, bà ấy đã mất ¦ dia meninggal, ia meninggal
+lecture|pierre tombale, stèle ¦ bia mộ, bia đá ¦ batu nisan, nisan
+lecture|Qu’il (elle) repose au ciel : l’équivalent de R.I.P. ¦ Cầu mong linh hồn được yên nghỉ trên thiên đường: tương đương R.I.P. ¦ Semoga beristirahat di surga: padanan R.I.P.
+lecture|maison, la maison (la maison donne souvent son nom à la famille) ¦ ngôi nhà, ngôi nhà (ngôi nhà thường đặt tên cho dòng họ) ¦ rumah, rumah itu (rumah sering memberi nama kepada keluarga)
+lecture|le maître de maison ¦ chủ nhà ¦ tuan rumah
+lecture|la maîtresse de maison ¦ bà chủ nhà ¦ nyonya rumah
+lecture|l’héritier de la maison (l’aîné qui la reçoit entière) ¦ người thừa kế ngôi nhà (người con cả nhận nguyên ngôi nhà) ¦ pewaris rumah (anak sulung yang menerimanya utuh)
+lecture|le village, le pays ¦ làng, đất nước ¦ desa, negeri
+lecture|de (« Etxeberriko » = de la maison Etxeberri) ¦ của (“Etxeberriko” = của nhà Etxeberri) ¦ dari (“Etxeberriko” = dari rumah Etxeberri)
+lecture|l’année ; en l’année ¦ năm; trong năm ¦ tahun; pada tahun
+lecture|neuf, nouvelle (Etxeberri = maison neuve) ¦ mới (Etxeberri = nhà mới) ¦ baru (Etxeberri = rumah baru)
+lecture|vieux (Etxezahar = vieille maison) ¦ cũ (Etxezahar = nhà cũ) ¦ tua (Etxezahar = rumah tua)
+lecture|du haut ¦ thượng (phía trên) ¦ atas, di atas
+lecture|du bas ¦ hạ (phía dưới) ¦ bawah, di bawah
+lecture|le lieu de, l’endroit où (finales de noms de lieux) ¦ nơi, chỗ (hậu tố tên địa danh) ¦ tempat, tempat di mana (akhiran nama tempat)
+lecture|vallée ¦ thung lũng ¦ lembah
+lecture|source ¦ suối, nguồn ¦ mata air
+lecture|large, plateau ¦ rộng, cao nguyên ¦ luas, dataran tinggi
+lecture|côté, quartier ¦ phía, khu phố ¦ sisi, kawasan
+lecture|bergerie, grange (maison secondaire) ¦ chuồng cừu, kho (nhà phụ) ¦ kandang domba, lumbung (rumah kedua)
+lecture|frère (d’un homme) ¦ anh/em trai (của đàn ông) ¦ saudara laki-laki (dari seorang pria)
+lecture|sœur (d’un homme) ¦ chị/em gái (của đàn ông) ¦ saudara perempuan (dari seorang pria)
+lecture|frère (d’une femme) ¦ anh/em trai (của phụ nữ) ¦ saudara laki-laki (dari seorang wanita)
+lecture|sœur (d’une femme) ¦ chị/em gái (của phụ nữ) ¦ saudara perempuan (dari seorang wanita)
+lecture|mars ; de mars (« martxoaren 3an » = le 3 mars) ¦ tháng Ba; của tháng Ba (“martxoaren 3an” = ngày 3 tháng Ba) ¦ Maret; dari Maret (“martxoaren 3an” = 3 Maret)
+lecture|août (agorrila dans le nord) ¦ tháng Tám (agorrila ở miền Bắc) ¦ Agustus (agorrila di utara)
+lecture|trente (vingt et dix) ¦ ba mươi (hai mươi và mười) ¦ tiga puluh (dua puluh dan sepuluh)
+lecture|quarante (deux vingt) ¦ bốn mươi (hai hai mươi) ¦ empat puluh (dua puluhan)
+lecture|soixante (trois vingt) ¦ sáu mươi (ba hai mươi) ¦ enam puluh (tiga puluhan)
+lecture|quatre-vingts (quatre vingt) ¦ tám mươi (bốn hai mươi) ¦ delapan puluh (empat puluhan)
+lecture|forgeron (arotz : aussi charpentier selon les vallées) ¦ thợ rèn (arotz: cũng là thợ mộc tùy thung lũng) ¦ pandai besi (arotz: juga tukang kayu di beberapa lembah)
+lecture|tailleur, couturière ¦ thợ may, thợ may nữ ¦ penjahit, penjahit wanita
+lecture|valet, servante (dans une maison) ¦ người hầu (nam), người hầu (nữ) trong nhà ¦ pelayan laki-laki, pelayan perempuan (di rumah)
+lecture|instituteur, maître ¦ giáo viên, thầy giáo ¦ guru sekolah, guru
+lecture|… est mort en l’année … ¦ … đã mất trong năm … ¦ … meninggal pada tahun …
+lecture|Qu’il (elle) repose au ciel ¦ Cầu mong linh hồn được yên nghỉ trên thiên đường ¦ Semoga beristirahat di surga
+lecture|le maître de la maison … (un homme est souvent désigné par sa maison) ¦ chủ nhà của … (người đàn ông thường được gọi theo ngôi nhà của mình) ¦ tuan rumah dari … (seorang laki-laki sering disebut menurut rumahnya)
+lecture|le son « tch » : Etxeberri, Etcheverry, Echeverría sont le même nom ¦ âm “tch”: Etxeberri, Etcheverry, Echeverría là cùng một họ ¦ bunyi “tch”: Etxeberri, Etcheverry, Echeverría adalah nama yang sama
+lecture|Goian bego : qu’il repose au ciel ¦ Goian bego: cầu mong linh hồn yên nghỉ trên thiên đường ¦ Goian bego: semoga beristirahat di surga
+# Basque : le titre d’un exercice de lecture
+lecture|Une stèle de 1850 ¦ Một bia mộ năm 1850 ¦ Sebuah nisan tahun 1850
+# Basque : le conseil d’un exercice
+lecture|Texte modèle écrit pour l’exercice (personne d’exemple), comme sur une stèle discoïdale. L’homme est désigné par sa maison ; « Goian bego » = qu’il repose au ciel. ¦ Văn bản mẫu viết cho bài tập (nhân vật minh họa), như trên bia đá hình đĩa. Người đàn ông được gọi theo ngôi nhà của mình; “Goian bego” = cầu mong linh hồn yên nghỉ trên thiên đường. ¦ Teks contoh yang ditulis untuk latihan (orang contoh), seperti pada nisan berbentuk cakram. Laki-laki itu disebut menurut rumahnya; “Goian bego” = semoga beristirahat di surga.
+# Basque : la note d’un exercice
+lecture|-ko : de (la maison) Etxeberri ¦ -ko: của (ngôi nhà) Etxeberri ¦ -ko: dari (rumah) Etxeberri
+lecture|martxoa = mars ; « martxoaren 3an » = le 3 mars ¦ martxoa = tháng Ba; “martxoaren 3an” = ngày 3 tháng Ba ¦ martxoa = Maret; “martxoaren 3an” = 3 Maret
+lecture|« 70 urte zituela » = à 70 ans ¦ “70 urte zituela” = lúc 70 tuổi ¦ “70 urte zituela” = pada usia 70 tahun
+# Grec : présentation
+lecture|Registres des paroisses orthodoxes (Grèce, îles Ioniennes, Asie Mineure, communautés grecques de Marseille, de Corse — Cargèse —, de Trieste…) en grec d’Église ou en katharévousa, très proche du grec ancien ; aussi les inscriptions. Tu peux chercher en lettres grecques, sans accents ni esprits, ou en lettres latines (« huios », « yios »). ¦ Sổ đăng ký của các giáo xứ Chính thống giáo (Hy Lạp, quần đảo Ionia, Tiểu Á, các cộng đồng Hy Lạp ở Marseille, Corse — Cargèse — , Trieste…) viết bằng tiếng Hy Lạp Giáo hội hoặc katharévousa, rất gần với tiếng Hy Lạp cổ; cũng có bia văn. Bạn có thể tìm bằng chữ Hy Lạp, không dấu thanh hay dấu khí, hoặc bằng chữ Latin (“huios”, “yios”). ¦ Buku catatan paroki Ortodoks (Yunani, Kepulauan Ionia, Asia Kecil, komunitas Yunani di Marseille, di Korsika — Cargèse —, Trieste…) dalam bahasa Yunani gereja atau katharévousa, sangat dekat dengan bahasa Yunani kuno; juga prasasti. Kamu dapat mencari dengan huruf Yunani, tanpa aksen atau spiritus, atau dengan huruf Latin (“huios”, “yios”).
+# Grec : nombres
+lecture|Nombres grecs ⇄ chiffres ¦ Số Hy Lạp ⇄ chữ số ¦ Angka Yunani ⇄ angka
+# Grec : ce que veut dire un mot des vieux actes
+lecture|fut baptisé, a été baptisé ¦ đã được rửa tội ¦ dibaptis, telah dibaptis
+lecture|j’ai baptisé (le prêtre parle) ¦ tôi đã rửa tội (cha xứ đang nói) ¦ saya membaptis (pastor sedang berbicara)
+lecture|légitime, légitimes (« νομίμων συζύγων » = époux légitimes) ¦ hợp pháp, hợp pháp (“νομίμων συζύγων” = vợ chồng hợp pháp) ¦ sah (“νομίμων συζύγων” = pasangan suami istri yang sah)
+lecture|parrain ou marraine (celui qui « reçoit » l’enfant au sortir des fonts) ¦ cha đỡ đầu hoặc mẹ đỡ đầu (người “đón nhận” đứa trẻ khi bước ra từ bồn rửa tội) ¦ ayah baptis atau ibu baptis (orang yang “menerima” anak saat keluar dari baptisan)
+lecture|parrain, marraine (mots de tous les jours) ¦ cha đỡ đầu, mẹ đỡ đầu (từ thông dụng) ¦ ayah baptis, ibu baptis (kata sehari-hari)
+lecture|nom, prénom ¦ tên, tên gọi ¦ nama, nama depan
+lecture|fut appelé (reçut le prénom de) ¦ được đặt tên (nhận tên thánh) ¦ dinamai (menerima nama depan)
+lecture|j’ai couronné, j’ai marié (le mariage orthodoxe pose des couronnes sur les mariés) ¦ tôi đã đội vương miện, tôi đã cưới (lễ cưới Chính thống giáo đặt vương miện lên đôi uyên ương) ¦ saya memahkotai, saya menikahkan (pernikahan Ortodoks memasang mahkota pada pengantin)
+lecture|les couronnes : le mariage ¦ vương miện: hôn nhân ¦ mahkota: pernikahan
+lecture|j’ai béni (le mariage) ¦ tôi đã chúc phúc (cho hôn nhân) ¦ saya memberkati (pernikahan)
+lecture|fiançailles ¦ lễ đính hôn ¦ pertunangan
+lecture|le marié, le fiancé ¦ chú rể, vị hôn phu ¦ mempelai pria, tunangan
+lecture|la mariée (aussi : la belle-fille) ¦ cô dâu (cũng: con dâu) ¦ mempelai wanita (juga: menantu perempuan)
+lecture|époux ou épouse ¦ chồng hoặc vợ ¦ suami atau istri
+lecture|les époux (le couple) ¦ đôi vợ chồng (cặp đôi) ¦ pasangan suami istri (pasangan)
+lecture|mari, homme ¦ chồng, đàn ông ¦ suami, laki-laki
+lecture|femme, épouse ¦ vợ, phụ nữ ¦ istri, perempuan
+lecture|célibataire, non marié ¦ độc thân, chưa kết hôn ¦ lajang, belum menikah
+lecture|témoin du mariage ¦ người làm chứng hôn nhân ¦ saksi pernikahan
+lecture|témoin du mariage, parrain (mot de tous les jours) ¦ người làm chứng hôn nhân, cha đỡ đầu (từ thông dụng) ¦ saksi pernikahan, ayah baptis (kata sehari-hari)
+lecture|dot ¦ của hồi môn ¦ mas kawin
+lecture|permission (de l’évêque, pour célébrer le mariage) ¦ sự cho phép (của giám mục, để cử hành hôn lễ) ¦ izin (dari uskup, untuk merayakan pernikahan)
+lecture|décéda ¦ qua đời ¦ meninggal
+lecture|s’est endormi (dans le Seigneur) : est mort ¦ đã an giấc (trong Chúa): đã qua đời ¦ tertidur (dalam Tuhan): meninggal
+lecture|fut enterré ¦ đã được an táng ¦ dimakamkan
+lecture|j’ai enterré (le prêtre parle) ¦ tôi đã an táng (cha xứ đang nói) ¦ saya memakamkan (pastor sedang berbicara)
+lecture|funérailles ¦ tang lễ ¦ pemakaman
+lecture|feu, le défunt (« le bienheureux ») ¦ cố (người quá cố, “người được ban phước”) ¦ almarhum, yang telah tiada (“yang diberkati”)
+lecture|âgé de … ans (« ἐτῶν ξʹ » = âgé de 60 ans) ¦ hưởng thọ … tuổi (“ἐτῶν ξʹ” = hưởng thọ 60 tuổi) ¦ berusia … tahun (“ἐτῶν ξʹ” = berusia 60 tahun)
+lecture|maladie ¦ bệnh tật ¦ penyakit
+lecture|prêtre (titre) ¦ linh mục (chức danh) ¦ pastor (gelar)
+lecture|métropole (diocèse d’un archevêque) ¦ tổng giáo phận (giáo phận của tổng giám mục) ¦ metropolit (keuskupan seorang uskup agung)
+lecture|évêque ¦ giám mục ¦ uskup
+lecture|diacre ¦ phó tế ¦ diakon
+lecture|le soussigné ¦ người ký tên dưới đây ¦ yang bertanda tangan
+lecture|de, originaire de ¦ từ, xuất thân từ ¦ dari, berasal dari
+lecture|commune (dème) ¦ xã (dème) ¦ kota (dimos)
+lecture|bureau de l’état civil ¦ phòng hộ tịch ¦ kantor catatan sipil
+lecture|acte d’état civil ¦ giấy khai hộ tịch ¦ akta catatan sipil
+lecture|le serviteur de Dieu, la servante de Dieu (avant le nom du baptisé ou du défunt) ¦ tôi tớ của Chúa, tôi tớ nữ của Chúa (trước tên người được rửa tội hoặc người quá cố) ¦ hamba Allah, hamba perempuan Allah (sebelum nama orang yang dibaptis atau yang meninggal)
+lecture|du, de la (« τοῦ Γεωργίου » = de Georges : le père est souvent au génitif) ¦ của (“τοῦ Γεωργίου” = của Georges: người cha thường ở sở hữu cách) ¦ dari (“τοῦ Γεωργίου” = dari Georgios: ayah sering berada dalam bentuk genitif)
+lecture|an, de l’an ¦ năm, của năm ¦ tahun, dari tahun
+lecture|depuis la création du monde (ère byzantine : retire 5508 ans, ou 5509 pour septembre à décembre, l’année commençant le 1er septembre) ¦ kể từ khi tạo thiên lập địa (kỷ nguyên Byzantine: trừ đi 5508 năm, hoặc 5509 cho tháng 9 đến tháng 12, vì năm bắt đầu vào ngày 1 tháng 9) ¦ sejak penciptaan dunia (era Bizantium: kurangi 5508 tahun, atau 5509 untuk September sampai Desember, karena tahun dimulai 1 September)
+lecture|en l’an du salut (notre ère) ¦ trong năm cứu độ (kỷ nguyên của chúng ta) ¦ pada tahun keselamatan (era kita)
+lecture|de l’indiction (cycle de 15 ans des dates byzantines) ¦ của chu kỳ indiction (chu kỳ 15 năm của niên đại Byzantine) ¦ dari indiksi (siklus 15 tahun dalam tanggal Bizantium)
+lecture|neveu (en grec ancien : cousin) ¦ cháu trai (trong tiếng Hy Lạp cổ: anh em họ) ¦ keponakan (dalam bahasa Yunani kuno: sepupu)
+lecture|gendre (aussi beau-frère) ¦ con rể (cũng: anh/em rể) ¦ menantu laki-laki (juga ipar laki-laki)
+lecture|janvier, de janvier ¦ tháng Một, của tháng Một ¦ Januari, dari Januari
+lecture|mois, du mois, au mois de ¦ tháng, của tháng, vào tháng ¦ bulan, dari bulan, pada bulan
+lecture|jour, le jour ¦ ngày, vào ngày ¦ hari, pada hari
+lecture|mille, un millier ¦ nghìn, một nghìn ¦ seribu, seribuan
+lecture|1, 2, 3 … 9 en lettres (numération grecque : 🔢 le convertisseur au-dessus) ¦ 1, 2, 3 … 9 bằng chữ (số Hy Lạp: 🔢 bộ chuyển đổi ở trên) ¦ 1, 2, 3 … 9 dengan huruf (angka Yunani: 🔢 konverter di atas)

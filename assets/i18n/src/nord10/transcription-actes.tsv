@@ -82,7 +82,7 @@ Décès estimé avant l’acte ¦ Vdekje e vlerësuar para aktit ¦ Mewt stmata 
 Gardés dans l’acte, sans fiche ¦ Mbajtur në akt, pa skedë ¦ Miżmuma fl-att, mingħajr skeda
 La source ¦ Burimi ¦ Is-sors
 déjà dans ta base, reprise ¦ tashmë në bazën tënde, ripërdorur ¦ diġà fid-database tiegħek, użata mill-ġdid
-Relever à nouveau ¦ Nxirr sërish ¦ Erġa’ oħroġ
+Relever à nouveau ¦ Nxirr sërish ¦ Erġa’ estratti
 Compris : {date} ¦ Kuptuar: {date} ¦ Mifhum: {date}
 Les personnes ({n}) ¦ Personat ({n}) ¦ Il-persuni ({n})
 Ce que l’acte ajoute aussi ¦ Çfarë shton gjithashtu akti ¦ X’iżid ukoll l-att
@@ -127,7 +127,7 @@ Acte de baptême ¦ Akt pagëzimi ¦ Att tal-magħmudija
 Acte de naissance ¦ Akt lindjeje ¦ Att tat-twelid
 Acte de sépulture ¦ Akt varrimi ¦ Att tad-difna
 Registre ¦ Regjistër ¦ Reġistru
-Vue ¦ Pamje ¦ Immaġni
+Vue ¦ Nr. i pamjes ¦ Nru tal-immaġni
 Vues en tout ¦ Pamje gjithsej ¦ Immaġni b’kollox
 La lecture approfondie ne parle qu’à Ollama sur cet ordinateur (127.0.0.1) : adresse refusée. ¦ Leximi i thelluar flet vetëm me Ollama në këtë kompjuter (127.0.0.1): adresa u refuzua. ¦ Il-qari fil-fond jitkellem biss ma’ Ollama fuq dan il-kompjuter (127.0.0.1): indirizz miċħud.
 Modèle de lecture approfondie inconnu. ¦ Model i panjohur leximi të thelluar. ¦ Mudell tal-qari fil-fond mhux magħruf.

@@ -1,0 +1,1766 @@
+fr ¦ sq ¦ mt
+# diagram source
+Une image annotée : pas de chiffres. ¦ Një imazh i shënuar: pa shifra. ¦ Stampa annotata: l-ebda numru.
+# diagram vie
+Fratries ¦ Grupe vëllezërish e motrash ¦ Gruppi ta’ aħwa
+Veufs (hommes) ¦ Të ve (burra) ¦ Armel (irġiel)
+Veuves (femmes) ¦ Të veja (gra) ¦ Armiela (nisa)
+# diagrams render
+Droite nationale ¦ E djathta kombëtare ¦ Lemin nazzjonali
+Non-inscrits ¦ Anëtarë jo të regjistruar ¦ Membri mhux affiljati
+Premier album ¦ Albumi i parë ¦ L-ewwel album
+Dernier album ¦ Albumi i fundit ¦ L-aħħar album
+Dessin impossible ¦ Vizatimi i pamundur ¦ Tpinġija impossibbli
+{x} (axe de droite) ¦ {x} (boshti i djathtë) ¦ {x} (assi tal-lemin)
+Dessin impossible : {x} ¦ Vizatimi i pamundur: {x} ¦ Tpinġija impossibbli: {x}
+# diagrams
+Couleur choisie ¦ Ngjyra e zgjedhur ¦ Kulur magħżul
+Couleur automatique ¦ Ngjyra automatike ¦ Kulur awtomatiku
+Cercle complet (conseil) ¦ Rrethi i plotë (këshilli) ¦ Ċirku sħiħ (kunsill)
+Petits partis ¦ Parti të vogla ¦ Partiti żgħar
+# dna
+Puce / version ¦ Çip / version ¦ Chip / verżjoni
+Consentement, cadre ¦ Pëlqimi, korniza ¦ Kunsens, qafas
+Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} & {v} ¦ Sosa {x}-{y}: {z} u {v}
+Grappe {x} ({nom}) ¦ Grumbulli {x} ({nom}) ¦ Grupp {x} ({nom})
+# document lu c
+Ses témoins sont du même métier ¦ Dëshmitarët e tij janë të së njëjtës profesion ¦ Ix-xhieda tiegħu huma mill-istess xogħol
+# donnees ouvertes plus
+Romans ¦ Romane ¦ Rumanzi
+# echanges
+Correspondants (registre de courriers) ¦ Korrespondentët (regjistri i letrave) ¦ Korrispondenti (reġistru tal-ittri)
+Trop gros ¦ Shumë i madh ¦ Kbir wisq
+Fichier .ics : naissances, mariages, décès, fêtes ¦ Skedar .ics: lindje, martesa, vdekje, festa ¦ Fajl .ics: twelid, żwiġijiet, mwiet, festi
+{x} de côté : une personne vivante ou une fiche confidentielle y figure. ¦ {x} e lënë mënjanë: një person i gjallë ose një kartelë konfidenciale shfaqet aty. ¦ {x} imqiegħda barra: persuna ħajja jew skeda kunfidenzjali tidher hemmhekk.
+{x} dans tes médias : la fiche du média part, sans le fichier. ¦ {x} në mediat e tua: kartela e medias largohet, pa skedarin. ¦ {x} fil-midja tiegħek: l-iskeda tal-midja titneħħa, mingħajr il-fajl.
+# editorkeys
+Avancer de 10 s ¦ Përpara 10 s ¦ Ittella’ 10 s ’il quddiem
+Reculer de 10 s ¦ Prapa 10 s ¦ Ittella’ 10 s lura
+Plus fort ¦ Më fort ¦ Aqwa
+Moins fort ¦ Më butë ¦ Inqas qawwi
+Saut de page ¦ Ndërprerje faqeje ¦ Tqassim tal-paġna
+Tabulation, case suivante, niveau de liste ¦ Tab, qeliza tjetër, niveli i listës ¦ Tab, ċella li jmiss, livell tal-lista
+Coller les valeurs ¦ Ngjit vlerat ¦ Waħħal il-valuri
+Une personne dans la cellule ¦ Një person në qelizë ¦ Persuna fiċ-ċella
+Écrire dans la case ¦ Shkruaj në qelizë ¦ Ikteb fiċ-ċella
+Somme automatique ¦ Shuma automatike ¦ Somma awtomatika
+Valider et descendre ¦ Konfirmo dhe zbrit ¦ Ikkonferma u mur isfel
+Valider et aller à droite ¦ Konfirmo dhe shko djathtas ¦ Ikkonferma u mur lemin
+Annuler la saisie ¦ Anulo shkrimin ¦ Ikkanċella d-dħul
+Lire depuis cette diapositive ¦ Luaje nga kjo slajd ¦ Ibda minn din is-slide
+Lire depuis le début ¦ Luaje nga fillimi ¦ Ibda mill-bidu
+Écrire dans l’objet choisi ¦ Shkruaj në objektin e zgjedhur ¦ Ikteb fl-oġġett magħżul
+Ne rien choisir / finir d’écrire ¦ Mos zgjidh asgjë / përfundo shkrimin ¦ Tagħżel xejn / spiċċa l-kitba
+Déplacer de 1 point (⇧ : 10) ¦ Zhvendos me 1 pikë (⇧: 10) ¦ Ċaqlaq b’punt 1 (⇧: 10)
+Décaler de 1 cm ¦ Zhvendos me 1 cm ¦ Ċaqlaq b’1 cm
+Main (en restant appuyé) ¦ Dorë (duke e mbajtur) ¦ Id (waqt li żżomm)
+Arrêter le tracé, ne rien choisir ¦ Ndalo vizatimin, mos zgjidh asgjë ¦ Ieqaf it-tpinġija, tagħżel xejn
+Finir le tracé ¦ Përfundo vijën ¦ Spiċċa t-traċċa
+Pièce (ou tourner l’objet choisi) ¦ Dhomë (ose rrotullo objektin e zgjedhur) ¦ Kamra (jew dawwar l-oġġett magħżul)
+Pièce de forme libre ¦ Dhomë me formë të lirë ¦ Kamra b’forma ħielsa
+Reculer (plusieurs fois : plus vite) ¦ Prapa (disa herë: më shpejt) ¦ Erġa’ lura (diversi drabi: aktar mgħaġġel)
+Arrêter (tenu + J ou L : une image) ¦ Ndalo (mbaj + J ose L: një kornizë) ¦ Waqqaf (miżmum + J jew L: stampa waħda)
+Écouter / pause ¦ Dëgjo / pauzë ¦ Isma’ / waqqaf
+Couper la sélection ¦ Pre përzgjedhjen ¦ Aqta’ l-għażla
+Enregistrer une copie du projet ¦ Ruaj një kopje të projektit ¦ Aħfes kopja tal-proġett
+Insérer l’heure (transcription) ¦ Fut orën (transkriptimi) ¦ Daħħal il-ħin (traskrizzjoni)
+Reculer (⇧ : agrandir la sélection) ¦ Prapa (⇧: zgjero përzgjedhjen) ¦ Lura (⇧: estendi l-għażla)
+Avancer (⇧ : agrandir la sélection) ¦ Përpara (⇧: zgjero përzgjedhjen) ¦ ’Il quddiem (⇧: estendi l-għażla)
+Valider (recadrage, plume) ¦ Konfirmo (prerje, penë) ¦ Ikkonferma (qtugħ, pinna)
+Pinceau plus petit ¦ Furçë më e vogël ¦ Pinzell iżgħar
+Pinceau plus grand ¦ Furçë më e madhe ¦ Pinzell akbar
+Lasso ¦ Lasso ¦ Lasso
+Réparer (plis, déchirures) ¦ Riparo (palosje, çarje) ¦ Irranġa (tqeċċir, qtugħ)
+Déplacer l’objet ¦ Zhvendos objektin ¦ Ċaqlaq l-oġġett
+Fond / contour ¦ Mbushje / kontur ¦ Sfond / kontorn
+Tout le plan de travail ¦ Gjithë fletës së punës ¦ Il-pjan tax-xogħol kollu
+Ne rien sélectionner / sortir du groupe ¦ Mos zgjidh asgjë / dil nga grupi ¦ Tagħżel xejn / oħroġ mill-grupp
+Terminer le tracé ¦ Përfundo vijën ¦ Spiċċa t-traċċa
+Sélection directe ¦ Përzgjedhje e drejtpërdrejtë ¦ Għażla diretta
+Retourner horizontalement ¦ Përmbys horizontalisht ¦ Qallleb orizzontalment
+Retourner verticalement ¦ Përmbys vertikalisht ¦ Qallleb vertikalment
+Page suivante › ¦ Faqja tjetër › ¦ Paġna li jmiss ›
+Enregistrer le son fini ¦ Ruaj zërin e përfunduar ¦ Ħlief il-ħoss lest
+Réglages et courbe ¦ Cilësimet dhe kurba ¦ Issettjar u kurva
+Redresser l’horizon (tracer une ligne) ¦ Drejto horizontin (vizato një vijë) ¦ Iċċaqlaq l-orizzont (iddawwar linja)
+PDF avec fond perdu et traits de coupe ¦ PDF me shtesë prerjeje dhe shenja prerjeje ¦ PDF b’bleed u marki tal-qtugħ
+Repères et marges ¦ Udhëzues dhe margjina ¦ Gwidi u marġini
+Autres boutons ¦ Butona të tjerë ¦ Buttuni oħra
+Mon raccourci ¦ Shkurtorja ime ¦ Is-Shortcut tiegħi
+# elections
+{x} élections ¦ {x} zgjedhje ¦ {x} elezzjonijiet
+# employers
+Dirigeants ¦ Drejtuesit ¦ Diretturi
+Usine, atelier, magasin ¦ Fabrikë, punishte, dyqan ¦ Fabbrika, workshop, ħanut
+Raison sociale complète ¦ Emri i plotë ligjor ¦ Isem kummerċjali sħiħ
+Autres noms, enseigne ¦ Emra të tjerë, emri tregtar ¦ Ismijiet oħra, isem kummerċjali
+Forme juridique ¦ Forma juridike ¦ Forma ġuridika
+Site internet ¦ Faqja e internetit ¦ Sit web
+Logo (adresse d’une image) ¦ Logoja (adresa e një imazhi) ¦ Logo (indirizz ta’ stampa)
+Au moins 3 lettres. ¦ Të paktën 3 shkronja. ¦ Mill-inqas 3 ittri.
+créée le {x} ¦ themeluar më {x} ¦ imwaqqfa fl-{x}
+# enquete photo aides
+Pochoir ¦ Stencil ¦ Stencil
+Reflets ¦ Reflektime ¦ Riflessi
+Exercices ¦ Ushtrime ¦ Eżerċizzji
+# enquete photo guides2 data
+Cerceau ¦ Rrethi ¦ Ħalqa
+# enquete photo plaques data
+Je me souviens ¦ Më kujtohet ¦ Niftakar
+# enquete photo plaques
+Coque ¦ Trupi ¦ Koperta
+# enquete photo
+Visages (sur l’ordinateur) ¦ Fytyrat (në kompjuter) ¦ Uċuħ (fuq il-kompjuter)
+Essai de police ¦ Provë shkronjash ¦ Test tal-font
+# epoque travail
+Les fléaux des cultures ¦ Dëmet e kulturave ¦ Il-pesti tal-għelejjel
+Grèves des alentours ¦ Grevat e zonës ¦ Strajkijiet fil-inħawi
+# faces
+Impossible de charger le modèle ¦ Modeli nuk u ngarkua dot ¦ Ma setax jitgħabba l-mudell
+# fiches plus
+12 mars 1916 ¦ 12 mars 1916 ¦ 12 ta’ Marzu 1916
+# fiches
+Paragraphes, titres, listes, gras, italique, liens ¦ Paragrafë, tituj, lista, të theksuara, kursive, lidhje ¦ Paragrafi, titoli, listi, grassett, korsiv, links
+Tenu à jour tout seul : un métier, un lieu, une période ¦ Mbahet i përditësuar vetvetiu: një profesion, një vend, një periudhë ¦ Jinżamm aġġornat waħdu: xogħol, post, perjodu
+Politique ¦ Politikë ¦ Politika
+Bloc indisponible. ¦ Bllok i padisponueshëm. ¦ Blokk mhux disponibbli.
+citation · --- trait ¦ citim · --- vijë ¦ kwotazzjoni · --- linja
+{nom} (nouvelle) ¦ {nom} (e re) ¦ {nom} (ġdida)
+# fonds libres
+Photos aériennes de {x} (IGN, une seule année) ¦ Fotografi ajrore të {x} (IGN, vetëm një vit) ¦ Ritratti ajrijiet ta’ {x} (IGN, sena waħda)
+Limites des communes en {x} (IGN, à superposer) ¦ Kufijtë e komunave në {x} (IGN, për t'u vendosur mbi) ¦ Limiti tal-komuni fi {x} (IGN, biex jitqiegħdu fuq xulxin)
+Vienne — photos aériennes de {x} ¦ Vjenë — fotografi ajrore të {x} ¦ Vjenna: ritratti ajrijiet ta’ {x}
+Bruxelles — photos aériennes de {x} (Bruciel) ¦ Bruksel — fotografi ajrore të {x} (Bruciel) ¦ Brussell: ritratti ajrijiet ta’ {x} (Bruciel)
+Haut-Adige — photos aériennes {x} ¦ Tirolin e Jugut — fotografi ajrore {x} ¦ Tirol t’Isfel: ritratti ajrijiet {x}
+# genealogies
+Mettre de côté ¦ Vëri mënjanë ¦ Poġġi għal ġenb
+(ouverte : {nom}) ¦ (e hapur: {nom}) ¦ (miftuħ: {nom})
+# graphs
+Graphiques → Mes graphiques ¦ Grafikët → Grafikët e mi ¦ Grafiċi → Il-grafiċi tiegħi
+# histoire autour
+Aucune bataille connue à moins de 15 km de ce lieu. ¦ Asnjë betejë e njohur brenda 15 km nga ky vend. ¦ L-ebda battalja magħrufa fi żmien 15-il km minn dan il-post.
+Aucune voie romaine connue à moins de 2 km. ¦ Asnjë rrugë romake e njohur brenda 2 km. ¦ L-ebda triq Rumana magħrufa fi żmien 2 km.
+Aucun phare dont la lumière arrivait jusqu’ici. ¦ Asnjë far që drita e tij të ketë arritur deri këtu. ¦ L-ebda fanal li d-dawl tiegħu wasal sa hawn.
+# house lib
+Portes ¦ Dyert ¦ Bibien
+Tiroirs ¦ Sirtarët ¦ Kexxiewiet
+ex. vers 1880 ¦ p.sh. rreth vitit 1880 ¦ eż. madwar l-1880
+Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — paketa 3D (mobilje, fermë, natyrë…) ¦ Quaternius: pakketti 3D (għamara, razzett, natura…)
+# house metiers
+Grande toile 100 F (162 × 130) ¦ Pikturë e madhe 100 F (162 × 130) ¦ Kanvas kbir 100 F (162 × 130)
+Toile posée à plat au sol ¦ Pikturë e vendosur shtrirë në dysheme ¦ Kanvas mqiegħed iffullat fl-art
+Toiles empilées contre le mur ¦ Pikturat e grumbulluara pranë murit ¦ Kanvases mrattbin mal-ħajt
+Porte-toiles (casier à toiles) ¦ Mbajtësi i pikturave ¦ Rack għall-kanvases
+Boîte de peinture (ouverte) ¦ Kutia e ngjyrave (e hapur) ¦ Kaxxa tal-kulur (miftuħa)
+Pot de pinceaux ¦ Enë me furça ¦ Borma tal-pinzelli
+Selle de sculpteur (terre en cours) ¦ Stol i skulptorit (argjilë në punë) ¦ Stand tal-iskultur (tafal għaddej)
+Sellette de sculpteur avec sculpture ¦ Stol skulptori me skulpturë ¦ Skanju tal-iskultur b’skultura
+Établi de menuisier (avec valet) ¦ Tavolina e marangozit (me morsë) ¦ Bank tan-nggar (b’morsa)
+Panneau d’outils de menuisier ¦ Paneli i veglave të marangozit ¦ Pannell tal-għodda tan-nggar
+Établi bas de cordonnier ¦ Tavolinë e ulët e këpucarit ¦ Bank baxx taċ-ċkejken
+Pied de fer (enclume de cordonnier) ¦ Kallëp hekuri i këpucarit ¦ Sies tal-ħadid taċ-ċkejken
+Étagère à formes et chaussures ¦ Raft me forma dhe këpucë ¦ Xkaffa għal forom u sroyal
+Fer à repasser à braises ¦ Hekur për hekurosje me qymyr ¦ Ħadid tal-krealtà bil-faħam
+Planche à repasser ancienne ¦ Dërrasë e vjetër për hekurosje ¦ Tabella tal-ħwejjeġ tal-qadim
+Barre à crochets (viande) ¦ Shufër me grepa (mish) ¦ Virga b’ganċijiet (laħam)
+Étagère à bocaux de bonbons ¦ Raft me kavanoza ëmbëlsirash ¦ Xkaffa b’bnadi tal-ħelwiet
+Sacs de grains et de farine ¦ Thasë me drithëra dhe miell ¦ Xkafef ta’ qamħ u dqiq
+Établi d’horloger (avec loupe) ¦ Tavolina e orëndreqësit (me lupë) ¦ Bank tal-arloġġar (b’lenti)
+Mur d’horloges en réparation ¦ Mur orësh në riparim ¦ Ħajt ta’ arloġġi fit-tiswija
+Presse à bras (imprimerie) ¦ Shtypës me dorë (shtypshkronjë) ¦ Stampa bl-id (tipografija)
+Casse à caractères (sur son rang) ¦ Kasa me shkronja (në radhë) ¦ Kaxxa tal-ittri (fuq ir-rack tagħha)
+Presse à relier (à vis) ¦ Shtypës për lidhje librash (me vidë) ¦ Stampa għar-rilegatura (b’vit)
+Fauteuil de pose avec appui-tête ¦ Karrige pozimi me mbështetëse koke ¦ Siġġu tal-pożi b’appoġġ għar-ras
+Tableau noir sur chevalet ¦ Dërrasë e zezë mbi kavalet ¦ Lavanja sewda fuq stand
+Vitrine à instruments ¦ Vitrinë me instrumente ¦ Vetrina tal-istrumenti
+Miroir et tablette de barbier ¦ Pasqyrë dhe raft berberi ¦ Mera u mensola tal-ħallieq
+Paire de meules (moulin) ¦ Çift gurësh mulliri ¦ Par ta’ mtieħen (mitħna)
+Ruche en paille sur son banc ¦ Koshere me kashtë mbi stendën e vet ¦ Qargħa tal-paġi fuq il-bank tagħha
+Carreau à dentelle sur pied ¦ Jastëk dantelle mbi këmbë ¦ Qoxra tal-lazz fuq stand
+Bureau de notaire ¦ Zyra e noterit ¦ Mejda tan-nutar
+Lampe de mineur ¦ Fenerë minatori ¦ Lampa tal-minatur
+Filets de pêche à sécher ¦ Rrjetë peshkimi për t'u tharë ¦ Xbieki tas-sajd biex jinxfu
+Coffre de marin ¦ Sanduku i detarit ¦ Kaxxa tal-baħrija
+Tambour du garde champêtre ¦ Daulleja e rojës së fshatit ¦ Tanbur tal-gwardjan tar-raħal
+Affiche encadrée ¦ Poster i kornizuar ¦ Poster b’qafas
+Grande affiche encadrée ¦ Poster i madh i kornizuar ¦ Poster kbir b’qafas
+# house pics
+Cadre peint ¦ Kornizë e pikturuar ¦ Qafas miżbugħ
+# house plus
+Impossible de lire {x} ¦ Nuk mund të lexohet {x} ¦ Ma nistax naqra {x}
+# house
+Choisir, déplacer (V) ¦ Zgjidh, zhvendos (V) ¦ Agħżel, mexxi (V)
+Déplacer la vue, ou barre d’espace (H) ¦ Zhvendos pamjen, ose tasti i hapësirës (H) ¦ Mexxi l-veduta, jew il-barra tal-ispazju (H)
+Pièce rectangulaire, murs compris (R) : glisser ¦ Dhomë drejtkëndore, me muret brenda (R): tërhiq ¦ Kamra rettangolari, bil-ħitan inklużi (R): iġbed
+Vide, trémie, double hauteur (O) : glisser, sans murs ¦ Zbrazëti, shkallë, lartësi e dyfishtë (O): tërhiq, pa mure ¦ Vojt, trab, għoli doppju (O): iġbed, mingħajr ħitan
+Pièce de forme libre, sans murs (P) : un clic par coin ¦ Dhomë me formë të lirë, pa mure (P): një klikim për çdo cep ¦ Kamra b’forma ħielsa, mingħajr ħitan (P): kklikkja darba għal kull kantuniera
+Porte (D) : clic sur un mur ¦ Derë (D): klikim mbi një mur ¦ Bieb (D): kklikkja fuq ħajt
+Fenêtre (F) : clic sur un mur ¦ Dritare (F): klikim mbi një mur ¦ Tieqa (F): kklikkja fuq ħajt
+Cote, mesure (M) : deux clics ¦ Kotë, masë (M): dy klikime ¦ Kejl, miżura (M): żewġ klikkjiet
+Étiquette à flèche (E) : un clic sur le point, un clic où écrire ¦ Etiketë me shigjetë (E): një klikim mbi pikën, një klikim aty ku të shkruhet ¦ Tikketta b’vleġġa (E): kklikkja l-punt, imbagħad kklikkja fejn tikteb
+Heure (vue 3D) ¦ Ora (pamja 3D) ¦ Ħin (veduta 3D)
+Mur · ¦ Mur · ¦ Ħajt ·
+Aile {x} ¦ Krahu {x} ¦ Ala {x}
+Recensement {x}{y}{z} ¦ Regjistrimi i popullsisë {x}{y}{z} ¦ Ċensiment {x}{y}{z}
+{x} m sous plafond ¦ {x} m nën tavan ¦ {x} m taħt is-soqfa
+{nom} (couleurs) ¦ {nom} (ngjyrat) ¦ {nom} (kuluri)
+# hypotheses
+Relation familiale ¦ Lidhje familjare ¦ Relazzjoni familjari
+pas de lieu choisi ¦ nuk u zgjodh vend ¦ ma nġabet l-ebda post
+Retenue ¦ Pranuar ¦ Aċċettat
+Cette fiche est verrouillée : la comparaison se lit seulement. ¦ Kjo kartelë është e kyçur: krahasimi lexohet vetëm. ¦ Din is-skeda hija mmuntata: it-tqabbil jinqara biss.
+Retenue {x} ¦ Pranuar {x} ¦ Aċċettat {x}
+— fiche mise à jour ({x}) ¦ — kartela u përditësua ({x}) ¦ — skeda aġġornata ({x})
+Réponse « {x} » retirée ¦ Përgjigja «{x}» u hoq ¦ Tweġiba “{x}” tneħħiet
+Preuve « {nom} » retirée ¦ Prova «{nom}» u hoq ¦ Prova “{nom}” tneħħiet
+# ia en ligne
+Traduction d’une page du site ¦ Përkthim i një faqeje të sajtit ¦ Traduzzjoni ta’ paġna tas-sit
+# images similaires
+Image vide ¦ Imazh bosh ¦ Stampa vojta
+Fichier introuvable ({x}) ¦ Skedari nuk u gjet ({x}) ¦ Fajl ma nstabx ({x})
+# imports plus
+Colonne du fichier ¦ Kolona e skedarit ¦ Kolonna tal-fajl
+Je cherche les fiches qui leur ressemblent ¦ Po kërkoj kartela që u ngjajnë atyre ¦ Qed infittex skedi li jixbhuhom
+Je cherche si ces personnes sont déjà dans ta base ¦ Po kontrolloj nëse këta persona janë tashmë në bazën tënde të të dhënave ¦ Qed nara jekk dawn in-nies diġà jinsabux fil-bażi tad-dejta tiegħek
+Ligne du tableau ¦ Rreshti i tabelës ¦ Ringiela tat-tabella
+Aucune de ces personnes ne semble déjà dans ta base. ¦ Asnjë prej këtyre personave nuk duket se është tashmë në bazën tënde të të dhënave. ¦ Ebda minn dawn in-nies ma jidher li diġà jinsab fil-bażi tad-dejta tiegħek.
+Déjà juste ¦ Tashmë e saktë ¦ Diġà korrett
+Ajouter les coordonnées ¦ Shto koordinatat ¦ Żid il-koordinati
+Remplacer les coordonnées ¦ Zëvendëso koordinatat ¦ Ibdel il-koordinati
+? Plusieurs lieux de ce nom ¦ ? Disa vende me këtë emër ¦ ? Diversi postijiet b’dan l-isem
+— lequel ? — ¦ — cilin? — ¦ — liema wieħed? —
+Impossible de chercher les fiches : {x} ¦ Nuk mund të kërkohen kartelat: {x} ¦ Ma nistgħux infittxu l-iskedi: {x}
+{x} sur les liens ¦ {x} për lidhjet ¦ {x} dwar il-links
+(ligne {x}) ¦ (rreshti {x}) ¦ (ringiela {x})
+Rien de nouveau : {x} déjà dans ta base. ¦ Asgjë e re: {x} është tashmë në bazën tënde të të dhënave. ¦ Xejn ġdid: {x} diġà jinsab fil-bażi tad-dejta tiegħek.
+{x} ({y} dans le fichier {z}) ¦ {x} ({y} në skedarin {z}) ¦ {x} ({y} fil-fajl {z})
+{x} avec d’autres coordonnées ¦ {x} me koordinata të tjera ¦ {x} b’koordinati oħra
+{x} à choisir ¦ {x} për t’u zgjedhur ¦ {x} x’jintgħażel
+# inattendues3 b
+Temps (minutes) ¦ Koha (minuta) ¦ Ħin (minuti)
+# inattendues3
+Mon enfance ¦ Fëmijëria ime ¦ It-tfulija tiegħi
+Mon premier travail, mon premier salaire. ¦ Puna ime e parë, paga ime e parë. ¦ L-ewwel xogħol tiegħi, l-ewwel paga tiegħi.
+Notre mariage, notre installation. ¦ Martesa jonë, vendosja e shtëpisë sonë. ¦ Iż-żwieġ tagħna, it-tqegħid tad-dar tagħna.
+Disparu ¦ I zhdukur ¦ Mitluf
+# journee
+De la fiche ¦ Nga kartela ¦ Mill-iskeda
+Fiche du métier ¦ Kartela e profesionit ¦ Skeda tax-xogħol
+Le récit s’écrit ¦ Rrëfimi po shkruhet ¦ Ir-rakkont qed jinkiteb
+{nom} {x} {y} Repères : {z} ✓ de la fiche · 📚 référence (source citée) · 💭 phrase imaginée ¦ {nom} {x} {y} Pikat e referimit: {z} ✓ nga kartela · 📚 referencë (burimi i cituar) · 💭 fjali e imagjinuar ¦ {nom} {x} {y} Punti ta’ referenza: {z} ✓ mill-iskeda · 📚 referenza (sors ċitat) · 💭 sentenza mmaġinata
+{x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x} ndoshta është ende gjallë: ky rrëfim flet për një person të gjallë. Kërkoji lejen para se ta ndash. ¦ {x} forsi għadu ħaj: dan ir-rakkont jitkellem dwar persuna ħajja. Staqsiha l-permess qabel tikkondividu.
+# keynote
+Ligne droite ¦ Vijë e drejtë ¦ Linja dritta
+Voile ¦ Vello ¦ Veleġġ
+{x} · {y} × {z} points ¦ {x} · {y} × {z} pika ¦ {x} · {y} × {z} punti
+{nom} — diapositive {x} ¦ {nom} — slajdi {x} ¦ {nom} — slajd {x}
+# layout
+Texte courant ¦ Tekst i rregullt ¦ Test ordinarju
+Titre courant ¦ Titulli i faqes ¦ Intestatura korrenti
+A-Gabarit ¦ A-Model ¦ A-Mudell
+Sur-titre ¦ Mbititull ¦ Sopratitlu
+Filet haut ¦ Vijë e sipërme ¦ Linja ta’ fuq
+Filet bas ¦ Vijë e poshtme ¦ Linja ta’ isfel
+Arbre (suite) ¦ Pema (vazhdim) ¦ Siġra (kompla)
+Repères (suite) ¦ Pikat e referimit (vazhdim) ¦ Punti ta’ referenza (kompla)
+La famille en photos ¦ Familja në foto ¦ Il-familja f’ritratti
+Le chef de famille ¦ Kryefamiljari ¦ Il-kap tal-familja
+Les enfants (suite) ¦ Fëmijët (vazhdim) ¦ It-tfal (kompla)
+Notre ancêtre commun ¦ Stërgjyshi ynë i përbashkët ¦ Antenat komuni tagħna
+Souvenirs de la journée ¦ Kujtime të ditës ¦ Tifkiriet tal-jum
+automatique si vide ¦ automatike nëse është bosh ¦ awtomatiku jekk vojt
+Rectangle (M) ¦ Drejtkëndësh (M) ¦ Rettangolu (M)
+Ellipse (L) ¦ Elipsë (L) ¦ Ellissi (L)
+Polygone (Y) ¦ Shumëkëndësh (Y) ¦ Poligonu (Y)
+Main (H) ¦ Dora (H) ¦ Id (H)
+7 mai 1850 ¦ 7 maj 1850 ¦ 7 ta’ Mejju 1850
+A Texte ¦ A Tekst ¦ A Test
+Sommaire : styles ¦ Përmbajtja: stilet ¦ Sommarju: stili
+mm · fond perdu ¦ mm · skaj prerjeje ¦ mm · qtugħ
+réf. {x} ¦ ref. {x} ¦ ref. {x}
+fond perdu {x} mm ¦ shkurtim {x} mm ¦ qtugħ {x} mm
+page {x} · ¦ faqe {x} · ¦ paġna {x} ·
+{nom} · page {x} · {y} × {z} mm · fond perdu {v} mm · {w} ¦ {nom} · faqe {x} · {y} × {z} mm · shkurtim {v} mm · {w} ¦ {nom} · paġna {x} · {y} × {z} mm · qtugħ {v} mm · {w}
+# lecture autrefois
+Dictionnaire ¦ Fjalor ¦ Dizzjunarju
+12 livres 10 sous, 1 200 francs, 45 NF ¦ 12 livres 10 sous, 1 200 franga, 45 NF ¦ 12 livres 10 sous, 1 200 franki, 45 NF
+Meilleur : {a} % ¦ Më i miri: {a}% ¦ L-aħjar: {a} %
+# lieux a placer
+Toujours me demander sans proposer ¦ Pyete gjithmonë pa sugjeruar ¦ Dejjem staqsini mingħajr ma tissuġġerixxi
+Rapprocher St / Saint, accents, tirets, majuscules ¦ Përputh St / Saint, theksat, vizat lidhëse, shkronjat e mëdha ¦ Aqbel St / Saint, aċċenti, trattini, ittri kbar
+Plusieurs communes ¦ Disa komuna ¦ Diversi komuni
+# lightbox layout
+Cote, registre, lien, pages ¦ Kotë, regjistër, lidhje, faqe ¦ Referenza, reġistru, link, paġni
+Transcription (OCR, manuscrit, atelier) ¦ Transkriptim (OCR, dorëshkrim, punishte) ¦ Traskrizzjoni (OCR, kitba bl-id, laboratorju)
+Boutons (comparer, tourner, retoucher…) ¦ Butonat (krahaso, rrotullo, retusho…) ¦ Buttuni (qabbel, dawwar, irretokka…)
+Colonne de droite ¦ Kolona e djathtë ¦ Kolonna tal-lemin
+Ma visionneuse ¦ Shfaqja ime ¦ Il-viżwalizzatur tiegħi
+# links
+marquer comme vues ¦ shëno si të parë ¦ immarkah bħala mħares
+Nom de famille seulement (facultatif) ¦ Vetëm mbiemri (opsionale) ¦ Kunjom biss (fakultattiv)
+40 secondes ¦ 40 sekonda ¦ 40 sekonda
+# livrets
+Depuis 2003 (parents, enfants) ¦ Që nga 2003 (prindër, fëmijë) ¦ Mill-2003 (ġenituri, tfal)
+Mariage religieux ¦ Martesë fetare ¦ Żwieġ reliġjuż
+Livret bleu (1877) ¦ Libreti blu (1877) ¦ Ktieb blu tal-familja (1877)
+Livret vert (1975) ¦ Libreti jeshil (1975) ¦ Ktieb aħdar tal-familja (1975)
+Polices ¦ Fontet ¦ Fonts
+arrondis ¦ të rrumbullakosura ¦ mdewwar
+Filets, cadres ¦ Vija, kornizat ¦ Linji, qafas
+Mon livret ¦ Libreti im familjar ¦ Il-ktieb tal-familja tiegħi
+Fiche reliée ¦ Kartelë e lidhur ¦ Skeda marbuta
+Mention de mariage ¦ Shënim martese ¦ Nota taż-żwieġ
+Devant (officier) ¦ Përpara (zyrtarit) ¦ Qabel (uffiċjal)
+Page 1 ¦ Faqja 1 ¦ Paġna 1
+Enfant n°{x}{y} ¦ Fëmija nr. {x}{y} ¦ Tifel nru {x}{y}
+Titres {x} ¦ Titujt {x} ¦ Intestaturi {x}
+# lot
+Espaces ¦ Hapësirat ¦ Spazji
+Selon ¦ Sipas ¦ Skont
+Miroir (gauche ↔ droite) ¦ Pasqyrë (majtas ↔ djathtas) ¦ Mera (xellug ↔ lemin)
+Retourner (haut ↕ bas) ¦ Kthe (lart ↕ poshtë) ¦ Qalleb (fuq ↕ isfel)
+# lot10 regles actes
+Les mariages par mois ¦ Martesat sipas muajit ¦ Iż-żwiġijiet kull xahar
+# lot10 terre gens
+Glissements, éboulements, cavités ¦ Rrëshqitje, shembje, zbrazëtira ¦ Taqlib tal-art, inqlib tas-sħab, kavitajiet
+Les relais de poste autour ¦ Stacionet postare përreth ¦ Il-kuntieri tal-posta ta’ madwar
+Avalanches historiques ¦ Avalanchet historike ¦ Valanki storiċi
+Wikidata (liens vers le Dictionnaire historique de la Suisse) ¦ Wikidata (lidhje me Fjalorin Historik të Zvicrës) ¦ Wikidata (links għad-Dizzjunarju Storiku tal-Isvizzera)
+# lot10 voir village
+Sites officiels (liens) ¦ Faqet zyrtare (lidhje) ¦ Siti uffiċjali (links)
+# lot8 ciel metier
+Le jour de son baptême ¦ Dita e pagëzimit të tij ¦ Il-jum tal-għmudija tiegħu
+Le jour de sa naissance ¦ Dita e lindjes së tij ¦ Il-jum tat-twelid tiegħu
+Le jour de son mariage ¦ Dita e martesës së tij ¦ Il-jum taż-żwieġ tiegħu
+Le jour de sa mort ¦ Dita e vdekjes së tij ¦ Il-jum tal-mewt tiegħu
+Le jour de son enterrement ¦ Dita e varrimit të tij ¦ Il-jum tad-dfin tiegħu
+{nom} (Wikipédia, CC BY-SA 4.0) ¦ {nom} (Wikipedia, CC BY-SA 4.0) ¦ {nom} (Wikipedija, CC BY-SA 4.0)
+# lot8 monde village
+Aucun seigneur connu pour cette commune (dans Wikidata). ¦ Asnjë zotëri i njohur për këtë komunë (në Wikidata). ¦ Ebda sinjur magħruf għal dan il-komun (f’Wikidata).
+Aucune foire connue à moins de 15 km. ¦ Asnjë panair i njohur brenda 15 km. ¦ Ebda fiera magħrufa fi raġġ ta’ 15-il km.
+Le Tour de France n’est jamais parti ni arrivé ici. ¦ Tour de France nuk ka nisur kurrë as nuk ka mbaruar këtu. ¦ It-Tour de France qatt ma beda jew intemm hawn.
+Pas d’Exposition universelle ici. ¦ Asnjë Ekspozitë Universale këtu. ¦ Ebda Esponiment Universali hawn.
+Aucune création connue ici. ¦ Asnjë krijim i njohur këtu. ¦ Ebda ħolqien magħruf hawn.
+# lot8 soldats noms
+{x} — Wikipédia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedia, CC BY-SA 4.0 {y} ¦ {x} — Wikipedija, CC BY-SA 4.0 {y}
+{x} — Wikipédia, CC BY-SA 4.0 ¦ {x} — Wikipedia, CC BY-SA 4.0 ¦ {x} — Wikipedija, CC BY-SA 4.0
+Wikidata (CC0), « dit être le même que » (P460) {x} ¦ Wikidata (CC0), «thuhet se është i njëjti me» (P460) {x} ¦ Wikidata (CC0), “jingħad li huwa l-istess bħal” (P460) {x}
+# lot9 monde coutumes
+Thèse de pharmacie ¦ Tezë farmacie ¦ Teżi fil-farmaċija
+Thèse de droit ¦ Tezë juridike ¦ Teżi fil-liġi
+Thèse vétérinaire ¦ Tezë veterinare ¦ Teżi veterinarja
+Les grands voyages ¦ Udhëtimet e mëdha ¦ Il-vjaġġi kbar
+Le prix du sel (avant 1790) ¦ Çmimi i kripës (para 1790) ¦ Il-prezz tal-melħ (qabel 1790)
+L’octroi ¦ Taksa e qytetit ¦ L-oktroj
+Les journaux du département ¦ Gazetat e departamentit ¦ Il-gazzetti tad-dipartiment
+Son nom dans toutes les langues ¦ Emri i tij në të gjitha gjuhët ¦ Ismu f’kull lingwa
+La planète de son vivant (humains, CO₂, température) ¦ Planeti gjatë jetës së tij (njerëz, CO₂, temperatura) ¦ Id-dinja matul ħajjtu (nies, CO₂, temperatura)
+Les étoiles nouvelles qu’il a pu voir ¦ Yjet e rinj që mund të ketë parë ¦ L-istilel il-ġodda li seta’ ra
+Les premières ascensions de son vivant (100 km) ¦ Ngjitjet e para gjatë jetës së tij (100 km) ¦ L-ewwel skalati matul ħajjtu (100 km)
+Les célébrités de passage dans ses communes ¦ Të famshmit që kaluan në komunat e tij ¦ Il-personaġġi famużi li għaddew minn komunijietu
+Napoléon, les rois et les grands voyages chez lui ¦ Napoleoni, mbretërit dhe udhëtimet e mëdha afër tij ¦ Napuljun, is-slaten u l-vjaġġi kbar qrib tiegħu
+Les compagnons du Tour de France ¦ Kompanjonët e Tour de France ¦ Il-Compagnons tat-Tour de France
+Ses décorations expliquées ¦ Dekoratat e tij të shpjeguara ¦ Id-dekorazzjonijiet tiegħu spjegati
+Les uniformes de son époque ¦ Uniformat e kohës së tij ¦ L-uniformijiet ta’ żmienu
+Les coutumes du mariage dans sa région ¦ Zakonet e martesës në rajonin e tij ¦ L-użanzi taż-żwieġ fir-reġjun tiegħu
+Le deuil de son temps ¦ Zia e kohës së tij ¦ L-ilbies tal-lutu ta’ żmienu
+Les nourrices ¦ Dadot ¦ Il-baljiet
+Le prix du sel (gabelle) de son pays ¦ Çmimi i kripës (gabelle) në vendin e tij ¦ Il-prezz tal-melħ (gabelle) fil-pajjiż tiegħu
+L’éclairage de sa rue ¦ Ndriçimi i rrugës së tij ¦ Id-dawl fit-triq tiegħu
+La planète cette année-là ¦ Planeti atë vit ¦ Id-dinja dik is-sena
+Le pape cette année-là ¦ Papa atë vit ¦ Il-Papa dik is-sena
+Une étoile nouvelle cette année-là ¦ Një yll i ri atë vit ¦ Stilla ġdida dik is-sena
+# lot9 sons enfance
+Photos anciennes sur Europeana ¦ Fotografi të vjetra në Europeana ¦ Ritratti tal-antik fuq Europeana
+Les fleurs sauvages du pays ¦ Lule të egra të vendit ¦ Fjuri selvaġġi tal-pajjiż
+Ce qu’on entendait au phonographe à ses 20 ans ¦ Çfarë dëgjonte në fonograf kur ishte 20 vjeç ¦ Dak li kien jisma’ fuq il-fonograf meta kellu 20 sena
+Les chansons de son enfance ¦ Këngët e fëmijërisë së tij ¦ Il-kanzunetti tat-tfulija tiegħu
+Ses livres d’école ¦ Librat e tij të shkollës ¦ Il-kotba tal-iskola tiegħu
+Les jouets de son enfance ¦ Lodrat e fëmijërisë së tij ¦ Il-ġugarelli tat-tfulija tiegħu
+Les marques nées de son vivant ¦ Markat që lindën gjatë jetës së tij ¦ Il-marki li twieldu matul ħajtu
+Les voitures de ses 30 ans ¦ Makinat e moshës 30 vjeç ¦ Il-karozzi ta’ meta kellu 30 sena
+Le livre de cuisine de son époque ¦ Libri i gatimit të kohës së tij ¦ Il-ktieb tal-kplayġ tal-perjodu tiegħu
+Lettres et souvenirs de 14-18 de sa commune ¦ Letra dhe kujtime të viteve 1914–18 nga komuna e tij ¦ Ittri u memorji tal-1914–18 mill-komun tiegħu
+# mes cles
+Traduire une lettre. Part : le texte à traduire. ¦ Përkthe një letër. Dërgohet: teksti për t’u përkthyer. ¦ Ittraduċi ittra. Jintbagħat: it-test biex jiġi tradott.
+Relire ma bibliothèque Zotero. Rien ne part. ¦ Lexo bibliotekën time Zotero. Asgjë nuk dërgohet. ¦ Aqra mill-ġdid il-librerija tiegħi f’Zotero. Xejn ma jintbagħat.
+Un mot de passe d’application de ton agenda. ¦ Një fjalëkalim aplikacioni për agjendën tënde. ¦ Password tal-applikazzjoni għall-aġenda tiegħek.
+Envoyer les invitations de la cousinade par ta boîte. ¦ Dërgo ftesat e takimit të familjes me kutinë tënde postare. ¦ Ibgħat l-inviti tal-laqgħa tal-familja permezz tal-kaxxa tal-posta tiegħek.
+Transcription sur mon serveur ¦ Transkriptim në serverin tim ¦ Traskrizzjoni fuq is-server tiegħi
+Clé de secours de la copie en ligne ¦ Çelësi i rikuperimit të kopjes në internet ¦ Kodiċi ta’ rkupru tal-kopja online
+# meteo
+Gris, de la pluie dans la région ¦ Gri, me shi në rajon ¦ Griż, b’xita fir-reġjun
+Matin ¦ Mëngjes ¦ Filgħodu
+vent ¦ erë ¦ riħ
+Entre −450 et 8 900 m. ¦ Midis −450 dhe 8 900 m. ¦ Bejn −450 u 8,900 m.
+Altitude impossible. ¦ Lartësi e pamundur. ¦ Għoli impossibbli.
+Inhumé ¦ I varrosur ¦ Midfun
+carreaux ¦ katrorë ¦ kwadri
+vent {x} km/h ¦ erë {x} km/h ¦ riħ {x} km/h
+{x} l’après-midi ¦ {x} pasdite ¦ {x} waranofsinhar
+À l’heure de l’acte (≈ {x}) : {y}. ¦ Në kohën e aktit (≈ {x}): {y}. ¦ Fil-ħin tal-att (≈ {x}): {y}.
+— ton lieu {x}{y} ¦ — vendi yt {x}{y} ¦ — postok {x}{y}
+Carreau {x} ¦ Katrori {x} ¦ Kwadru {x}
+{x} (carte du relief) ¦ {x} (harta e reliefit) ¦ {x} (mappa tal-għoljiet)
+20CR {x}–{y} (toute l’Europe) · ¦ 20CR {x}–{y} (gjithë Evropa) · ¦ 20CR {x}–{y} (l-Ewropa kollha) ·
+heures depuis {x} ¦ orë nga {x} ¦ sigħat minn {x}
+altitudes : {x} de 1°{y} ¦ lartësitë: {x} të 1°{y} ¦ għoljiet: {x} ta’ 1°{y}
+# metiers anciens
+Images libres ¦ Imazhe falas ¦ Stampi ħielsa
+Du même domaine ¦ Nga e njëjta fushë ¦ Mill-istess qasam
+Prendre ces images ¦ Merr këto imazhe ¦ Ħu dawn l-istampi
+Pas dans le dictionnaire ¦ Nuk është në fjalor ¦ Mhux fid-dizzjunarju
+Exercé par un ancêtre ¦ Ushtruar nga një paraardhës ¦ Eżerċitat minn antenat
+Ma famille d’abord ¦ Familja ime e para ¦ Il-familja tiegħi l-ewwel
+Le plus d’ancêtres ¦ Më shumë paraardhës ¦ L-aktar antenati
+« {nom} » n’est pas encore dans le dictionnaire des métiers anciens. Tu peux écrire toi-même ce qu’il faisait avec « ✎ Compléter la fiche ». ¦ «{nom}» nuk është ende në fjalorin e profesioneve të vjetra. Mund të shkruash vetë çfarë bënte, me «✎ Plotëso kartelën». ¦ “{nom}” għadha mhix fid-dizzjunarju tal-kmamar tal-qedem. Tista’ tikteb int stess x’kien jagħmel billi tuża “✎ Lesta l-iskeda”.
+C’est aussi un métier d’art d’aujourd’hui (liste officielle de 2015, domaine « {x} »). ¦ Është edhe një profesion artizanal i sotëm (lista zyrtare e 2015, fusha «{x}»). ¦ Huwa wkoll xogħol artiġjanali tal-lum (lista uffiċjali tal-2015, qasam “{x}”).
+Fiche « {x} » ¦ Kartela «{x}» ¦ Skeda “{x}”
+**Ses outils** : {x}. ¦ **Veglat e tij**: {x}. ¦ **L-għodda tiegħu**: {x}.
+# metiers arbre
+Autre métier que le parent ¦ Profesion tjetër nga prindi ¦ Xogħol differenti mill-ġenitur
+Fils qui reprennent le métier de leur père ¦ Djemtë që vazhdojnë profesionin e babait ¦ Subien li jkomplu x-xogħol ta’ missierhom
+Filles qui reprennent le métier de leur mère ¦ Vajzat që vazhdojnë profesionin e nënës ¦ Bniet li jkomplu x-xogħol ta’ ommhom
+{x} sur {y} ({z} %) ¦ {x} nga {y} ({z} %) ¦ {x} minn {y} ({z}%)
+# modeles blocs
+Lien avec la personne ¦ Lidhja me personin ¦ Relazzjoni mal-persuna
+Lieu de l’enregistrement ¦ Vendi i regjistrimit ¦ Post tar-reġistrazzjoni
+Militaire (registre matricule) ¦ Ushtarak (regjistri ushtarak) ¦ Suldat (reġistru militari)
+Parcours sur la carte ¦ Rruga në hartë ¦ Mogħdija fuq il-mappa
+Blessures, maladies ¦ Plagë, sëmundje ¦ Feriti, mard
+Compagnon d’armes ¦ Shoku i armëve ¦ Kompanju fl-armi
+Premier lieu de vie à l’arrivée ¦ Vendi i parë ku jetoi kur mbërriti ¦ L-ewwel post fejn għex meta wasal
+Nationalité notée ¦ Kombësia e shënuar ¦ Nazzjonalità miktuba
+Ménage (qui vit avec lui ou elle) ¦ Familja (kush jeton me të) ¦ Dar (min jgħix miegħu jew magħha)
+Part reçue ¦ Pjesa e marrë ¦ Sehem irċevut
+Valeur de la part ¦ Vlera e pjesës ¦ Valur tas-sehem
+Biens transmis ¦ Pasuria e kaluar ¦ Proprjetà mgħoddija
+Témoin (2) ¦ Dëshmitar (2) ¦ Xhud (2)
+Dispense ¦ Përjashtim ¦ Dispensa
+Récit de la noce ¦ Përshkrimi i dasmës ¦ Rakkont taż-żwieġ
+Baptême le ¦ Pagëzuar më ¦ Imgħammed fil-
+Église, paroisse ¦ Kisha, famullia ¦ Knisja, parroċċa
+Sage-femme, déclarant ¦ Mami, deklaruesi ¦ Qabla, dikjaratur
+Prénoms donnés ¦ Emrat e dhënë ¦ Ismijiet mogħtija
+Pêche, campagne ¦ Peshkim, udhëtim ¦ Sajd, kampanja
+Rôle d’équipage, photos ¦ Lista e ekuipazhit, foto ¦ Lista tal-ekwipaġġ, ritratti
+Usine, atelier ¦ Fabrika, punishtja ¦ Fabbrika, workshop
+Livret ouvrier, matricule ¦ Libreza e punëtorit, numri ¦ Ktejjeb tal-ħaddiem, matrikola
+Syndicat, mutuelle ¦ Sindikata, shoqëria mutuale ¦ Unjoni, soċjetà ta’ għajnuna reċiproka
+Accidents, grèves, souvenirs ¦ Aksidente, grevat, kujtime ¦ Inċidenti, tilwim, memorji
+Photos, fiches de paie ¦ Foto, listëpagesat ¦ Ritratti, slips tal-pagi
+Terres (telles qu’écrites) ¦ Tokat (ashtu si janë shkruar) ¦ Artijiet (kif miktuba)
+Ferme, lieu-dit ¦ Fermë, vendi ¦ Razzett, post imsemmi
+Cultures, bêtes ¦ Kultura, bagëti ¦ Għelejjel, bhejjem
+Parcelles du cadastre ¦ Parcelat e kadastrës ¦ Biċċiet tal-kadastru
+Récoltes, années difficiles ¦ Të korrat, vitet e vështira ¦ Ħsad, snin diffiċli
+Photos, baux ¦ Foto, kontratat e qiradhënies ¦ Ritratti, kirjiet
+Charge ¦ Detyra ¦ Kariga
+Nommé le ¦ Emëruar më ¦ Maħtur fil-
+Lieu, ressort, paroisse ¦ Vendi, juridiksioni, famullia ¦ Post, ġurisdizzjoni, parroċċa
+Vue de la carte, cachet de la poste ¦ Pamja e kartolinës, vula postare ¦ Il-mappa minn quddiem, timbru tal-posta
+Candidat A ¦ Kandidati A ¦ Kandidat A
+Candidat B ¦ Kandidati B ¦ Kandidat B
+Lieu supposé ¦ Vendi i supozuar ¦ Post allegat
+Registres vus ¦ Regjistrat e shikuar ¦ Reġistri mħarsa
+Depuis quand ¦ Që kur ¦ Minn meta
+Pays, région d’origine ¦ Vendi, rajoni i origjinës ¦ Pajjiż, reġjun ta’ oriġini
+Arrivé vers ¦ Mbërriti rreth ¦ Wasal madwar
+Raison du départ ¦ Arsyeja e largimit ¦ Raġuni tat-tluq
+Le régiment ¦ Regjimenti ¦ Ir-reġiment
+Soldats de la famille ¦ Ushtarët e familjes ¦ Suldati tal-familja
+Diocèse, département ¦ Diocezë, departament ¦ Djoċesi, dipartiment
+Registres depuis ¦ Regjistrat nga ¦ Reġistri minn
+Le domaine ¦ Pasuria ¦ Il-proprjetà
+Victimes ¦ Viktimat ¦ Vittmi
+Conditions d’accès ¦ Kushtet e hyrjes ¦ Kundizzjonijiet ta’ aċċess
+Enseigne, raison sociale ¦ Tabela, emri i biznesit ¦ Sinjal, isem kummerċjali
+Adresse de la boutique ou de l’atelier ¦ Adresa e dyqanit ose e punishtes ¦ Indirizz tal-ħanut jew tal-workshop
+Patente (classe, montant) ¦ Taksa e patentës (klasa, shuma) ¦ Liċenzja tan-negozju (klassi, ammont)
+Registre du commerce (numéro, greffe) ¦ Regjistri tregtar (numri, zyra) ¦ Reġistru kummerċjali (numru, qorti)
+Apprenti ¦ Praktikant ¦ Apprendist
+Clients, produits, souvenirs ¦ Klientët, produktet, kujtimet ¦ Klijenti, prodotti, memorji
+Photos, factures, en-têtes ¦ Foto, faturat, kokat e letrave ¦ Ritratti, fatturi, intestazzjonijiet
+Postes ¦ Postat ¦ Il-Posta
+Instruction publique ¦ Arsimi publik ¦ Edukazzjoni pubblika
+Gendarmerie ¦ Gjendarmëria ¦ Gendarmerija
+Douanes ¦ Doganat ¦ Dwana
+Eaux et forêts ¦ Ujërat dhe pyjet ¦ L-Ilma u l-foresti
+Chemins de fer ¦ Hekurudhat ¦ Ferroviji
+Préfecture, mairie ¦ Prefektura, bashkia ¦ Prefettura, kunsill lokali
+Poste, résidence ¦ Postë, vendbanim ¦ Posta, residenza
+Dossier de carrière (cote) ¦ Dosja e karrierës (shenja) ¦ Fajl tal-karriera (referenza)
+Ses postes sur la carte ¦ Postimet e tij në hartë ¦ Il-postijiet tiegħu fuq il-mappa
+Arrêtés, photos ¦ Vendimet, foto ¦ Digrieti, ritratti
+Société ¦ Shoqëria ¦ Soċjetà
+Nom de la société ¦ Emri i shoqërisë ¦ Isem is-soċjetà
+Fêtes, concours, souvenirs ¦ Festat, konkurset, kujtimet ¦ Festi, kompetizzjonijiet, memorji
+Photos, cartes de membre, programmes ¦ Foto, karta anëtarësie, programe ¦ Ritratti, kards tas-sħubija, programmi
+Relevé le ¦ Shënuar më ¦ Irreġistrat fil-
+Peine, décision ¦ Dënimi, vendimi ¦ Piena, deċiżjoni
+Jugement, articles ¦ Gjykimi, artikujt ¦ Sentenza, artikli
+Surface (telle qu’écrite) ¦ Sipërfaqja (ashtu si është shkruar) ¦ Wiċċ (kif miktub)
+Acheteur ou vendeur ¦ Blerësi ose shitësi ¦ Xerrej jew bejjiegħ
+Camp, centre, lieu d’accueil ¦ Kampi, qendra, vendi i pritjes ¦ Kamp, ċentru, post ta’ akkoljenza
+Parti ou pris le ¦ Nisur ose marrë më ¦ Telaq jew ittieħed fil-
+Revenu le ¦ Kthyer më ¦ Reġa’ lura fil-
+Matricule, numéro ¦ Numri i matrikullës ¦ Matrikola, numru
+Les lieux étape par étape ¦ Vendet hap pas hapi ¦ Il-postijiet pass pass
+Lettres, récit, conditions ¦ Letra, tregim, kushte ¦ Ittri, rakkont, kundizzjonijiet
+Fiches, lettres, photos ¦ Kartela, letra, foto ¦ Skedi, ittri, ritratti
+Valeur telle qu’écrite ¦ Vlera ashtu si është shkruar ¦ Valur kif miktub
+Apports de l’époux ¦ Kontributi i dhëndrit ¦ Kontribuzzjonijiet tal-għarus
+Apports de l’épouse ¦ Kontributi i nuses ¦ Kontribuzzjonijiet tal-għarusa
+Apprentissage du ¦ Praktikë që nga ¦ Tagħlim mill-
+Apprentissage jusqu’au ¦ Praktikë deri më ¦ Tagħlim sa l-
+Outils et gestes ¦ Mjete dhe gjeste ¦ Għodod u movimenti
+Corporation, compagnonnage, livret ¦ Korporata, vëllazëria, libreza ¦ Gilda, fraternità tal-ħaddiema, ktejjeb
+Explication (lien) ¦ Shpjegim (lidhje) ¦ Spjegazzjoni (link)
+Acte, certificat ¦ Akt, certifikatë ¦ Att, ċertifikat
+Voisin ou voisine ¦ Fqinj ose fqinje ¦ Ġar jew ġara
+Maison, numéro ¦ Shtëpia, numri ¦ Dar, numru
+Ce qu’on sait de lui ou d’elle ¦ Çfarë dihet për të ¦ Dak li hu magħruf dwaru jew dwarha
+Comment il l’a reçu ¦ Si e mori ¦ Kif irċieva
+Puis transmis à ¦ Më pas e kaloi te ¦ Imbagħad għadda lil
+Qui est qui (n° 1, n° 2…) ¦ Kush është kush (nr. 1, nr. 2…) ¦ Min hu min (nru 1, nru 2…)
+# monde
+Tout son département ¦ Gjithë departamenti i tij ¦ Id-dipartiment kollu tiegħu
+On cherche ce qui se passait autour ¦ Kërkojmë çfarë ndodhte rreth ¦ Qed infittxu x’kien qed jiġri madwaru
+Supprimer cet événement ¦ Fshi këtë ngjarje ¦ Ħassar dan l-avveniment
+7 mai 1925, vers 1784 ¦ 7 maj 1925, rreth vitit 1784 ¦ 7 ta’ Mejju 1925, madwar 1784
+Monographie communale, journal ¦ Monografia e komunës, gazeta ¦ Monografija tal-komun, ġurnal
+Ma commune ¦ Komuna ime ¦ Il-komun tiegħi
+Les plus anciens d’abord ¦ Më të vjetrit së pari ¦ L-iktar qodma l-ewwel
+Les plus récents d’abord ¦ Më të rinjtë së pari ¦ L-iktar ġodda l-ewwel
+# montage plus
+Comme il est (pas de changement) ¦ Siç është (pa ndryshime) ¦ Kif inhu (l-ebda bidla)
+Synchronisation {a}/{b}… ¦ Sinkronizim {a}/{b}… ¦ Qed nissinkronizza {a}/{b}…
+# more
+Famines ¦ Uri ¦ Għaxar
+Hivers terribles ¦ Dimra të tmerrshëm ¦ Xtiewi terribbli
+Arrestation ¦ Arrestim ¦ Arrest
+# more
+12 mars 1943 ¦ 12 mars 1943 ¦ 12 ta' Marzu 1943
+20 mars 1943 ¦ 20 mars 1943 ¦ 20 ta' Marzu 1943
+Devenir ¦ Çfarë u bë me ta ¦ X'sar minnhom
+agent P2, chef de groupe, agent de liaison ¦ Agjent P2, udhëheqës grupi, agjent lidhjeje ¦ Aġent P2, mexxej tal-grupp, aġent ta' kollegament
+juin 1941 ¦ qershor 1941 ¦ Ġunju 1941
+septembre 1944 ¦ shtator 1944 ¦ Settembru 1944
+Quel graphique ? ¦ Cili grafik? ¦ Liema grafika?
+Commune, adresse ¦ Komuna, adresa ¦ Komun, indirizz
+Motif, citation ¦ Arsyeja, citimi ¦ Raġuni, kwotazzjoni
+Contrat de mariage (notaire) ¦ Kontrata e martesës (noteri) ¦ Kuntratt taż-żwieġ (nutar)
+Acte, photos ¦ Akti, foto ¦ Att, ritratti
+Correspondant ¦ Korrespondent ¦ Korrispondent
+Page, vue ¦ Faqja, pamja ¦ Paġna, veduta
+Technique, dimensions ¦ Teknika, përmasat ¦ Teknika, dimensjonijiet
+Escales ¦ Ndalesat ¦ Waqfiet
+Nourrice, hospice, Assistance publique. ¦ Dado, azil, Ndihma Publike. ¦ Balja tal-latte, dar tat-trovatelli, Assistenza Pubblika.
+Assistance publique ¦ Ndihma Publike ¦ Assistenza Pubblika
+Dossier, photos ¦ Dosja, foto ¦ Fajl, ritratti
+Armoiries, devise, titre. ¦ Stema, motoja, titulli. ¦ Stemma, motto, titlu.
+Photos, lettres ¦ Foto, letra ¦ Ritratti, ittri
+Sorti ¦ Dalje ¦ Ħareġ
+Compagnon ¦ Shok ¦ Kompanjun
+Cache ¦ Strehë e fshehtë ¦ Moħba
+Cheveux, yeux ¦ Flokët, sytë ¦ Xagħar, għajnejn
+Recettes, expressions, chansons, surnoms. ¦ Receta, shprehje, këngë, pseudonime. ¦ Riċetti, espressjonijiet, kanzunetti, laqmijiet.
+Adresse, quartier ¦ Adresa, lagjja ¦ Indirizz, kwartier
+Sons seulement ¦ Vetëm tingujt ¦ Ħsejjes biss
+Mon mot de passe ¦ Fjalëkalimi im ¦ Il-password tiegħi
+Copie du ¦ Kopja e datës ¦ Kopja datata
+Chiffrement… (quelques secondes) ¦ Enkriptimi… (disa sekonda) ¦ Kriptaġġ… (ftit sekondi)
+recensement particulier ¦ regjistrim i veçantë ¦ ċensiment partikolari
+Recensement particulier ¦ Regjistrim i veçantë ¦ Ċensiment partikolari
+Commune A → Z ¦ Komuna A → Z ¦ Komun A → Z
+Autres fonds ¦ Harta të tjera ¦ Mapep oħra
+Foyers ¦ Familje ¦ Djar
+Quel Python utiliser ? ¦ Cilin Python të përdor? ¦ Liema Python għandi nuża?
+Nom contient ¦ Emri përmban ¦ Isem fih
+Divorces 1850–1920 ¦ Divorce 1850–1920 ¦ Divorzji 1850–1920
+une recherche de la barre de « Tout chercher » ¦ një kërkim nga shiriti «Kërko gjithçka» ¦ tfittxija mill-barra “Fittex kollox”
+Colonnes à glisser ¦ Kolona për t'u zvarritur ¦ Kolonni li tista' tiġbed
+Retirer de la liste (la fiche n’est pas touchée) ¦ Hiqe nga lista (kartela nuk preket) ¦ Neħħi mil-lista (l-iskeda ma tinbidel xejn)
+ajoutée à la main ¦ shtuar me dorë ¦ miżjud manwalment
+Graphique de ¦ Grafik i ¦ Grafika ta'
+{nom} (mon bloc) ¦ {nom} (blloku im) ¦ {nom} (il-blokk tiegħi)
+La personne du champ « {x} » ¦ Personi te fusha «{x}» ¦ Il-persuna fil-qasam “{x}”
+Les {x} mesures ¦ Të gjitha {x} masat ¦ Il-{x} kejliet kollha
+({x} lieux) ¦ ({x} vende) ¦ ({x} postijiet)
+— installé{x} ¦ — instaluar{x} ¦ — installat{x}
+(version {x}) ¦ (versioni {x}) ¦ (verżjoni {x})
+liste « {x} » ¦ lista «{x}» ¦ lista “{x}”
+{x}. Les colonnes ¦ {x}. Kolonat ¦ {x}. Il-kolonni
+# museum
+Texte au mur ¦ Tekst në mur ¦ Test mal-ħajt
+Mur de gauche ¦ Muri i majtë ¦ Ħajt tax-xellug
+Mur de droite ¦ Muri i djathtë ¦ Ħajt tal-lemin
+Nouvelle salle ¦ Dhomë e re ¦ Kamra ġdida
+Petite (10 × 8 m) ¦ E vogël (10 × 8 m) ¦ Żgħira (10 × 8 m)
+Moyenne (14 × 10 m) ¦ E mesme (14 × 10 m) ¦ Medja (14 × 10 m)
+Grande (18 × 12 m) ¦ E madhe (18 × 12 m) ¦ Kbira (18 × 12 m)
+Vu de dessus. ¦ Nga lart. ¦ Minn fuq.
+Aucune salle pour l’instant ¦ Asnjë dhomë për momentin ¦ Għadu m'hemm l-ebda kamra
+Supprimer le musée ¦ Fshi muzeun ¦ Ħassar il-mużew
+Retirer le son ¦ Hiqe zërin ¦ Neħħi l-ħoss
+Son ajouté. ¦ Zëri u shtua. ¦ Il-ħoss żdied.
+Choisir un objet de famille ¦ Zgjidh një objekt familjar ¦ Agħżel oġġett tal-familja
+Ajouter du décor ¦ Shto dekor ¦ Żid dekorazzjoni
+Ajouter une image ¦ Shto një imazh ¦ Żid stampa
+Cartel ¦ Etiketë ¦ Tikketta
+# musique b
+Artiste de l’album ¦ Artisti i albumit ¦ Artist tal-album
+Numéro de piste ¦ Numri i gjurmës ¦ Numru tat-track
+# oeuvres fiches
+Taille directe ¦ Skalitje e drejtpërdrejtë ¦ Skultura diretta
+Sculptures ¦ Skulptura ¦ Skulturi
+Marbre vert de mer, H. 8 cm ¦ Mermer jeshil deti, H. 8 cm ¦ Irħam aħdar tal-baħar, H. 8 cm
+Cachet ¦ Vulë ¦ Timbru
+Esquisse ¦ Skicë ¦ Skizz
+Fondeur ¦ Derdhësi ¦ Fundatur
+Fontes ¦ Derdhje ¦ Fużjonijiet
+Fondue ¦ Derdhur ¦ Imfassal
+Fonte, tirage ¦ Derdhje, edicion ¦ Fużjoni, edizzjoni
+Fonte ¦ Derdhje ¦ Fużjoni
+Fonte posthume ¦ Derdhje postume ¦ Fużjoni postuma
+Affiches ¦ Afishe ¦ Affissi
+Annonce ¦ Njoftim ¦ Avviż
+Imprimeur ¦ Shtypësi ¦ Stampatur
+Autres formats ¦ Formate të tjera ¦ Formati oħra
+Exemplaires connus ¦ Kopje të njohura ¦ Kopji magħrufa
+Affiche de campagne · ¦ Afishe fushate · ¦ Poster ta' kampanja ·
+Musique savante ¦ Muzikë klasike ¦ Mużika klassika
+Manuscrit ¦ Dorëshkrim ¦ Manuskritt
+Partition, manuscrit ¦ Partiturë, dorëshkrim ¦ Partitura, manuskritt
+Orchestre, ensemble ¦ Orkestër, ansambël ¦ Orkestra, ensemble
+Titre, tempo ¦ Titulli, tempo ¦ Titlu, tempo
+Captation ¦ Regjistrim skene ¦ Reġistrazzjoni tal-palk
+Reprise ¦ Rishfaqje ¦ Mill-ġdid
+Setlist ¦ Setlist ¦ Setlist
+Inscrite ¦ E mbrojtur ¦ Elenkata
+Techniques ¦ Teknikat ¦ Tekniki
+Dessin, gabarit, devis ¦ Vizatim, shabllon, parallogaritje ¦ Tpinġija, mudell, stima
+Affiche de campagne · {x} ¦ Afishe fushate · {x} ¦ Poster ta' kampanja · {x}
+Mise en scène {x} · {y} ¦ Regji {x} · {y} ¦ Produzzjoni {x} · {y}
+# oeuvres metiers
+Devoir ¦ Detyrimi (Devoir) ¦ Gilda (Devoir)
+Nom de compagnon ¦ Emri i shokut ¦ Isem tal-kompanjun
+Autres titres ¦ Tituj të tjerë ¦ Titoli oħra
+Atelier · entreprise ¦ Punishte · ndërmarrje ¦ Workshop · negozju
+Clients ¦ Klientët ¦ Klijenti
+Registre de commandes ¦ Regjistri i porosive ¦ Reġistru tal-ordnijiet
+# oeuvres types
+Compagnie, troupe ¦ Kompani, trupë ¦ Kumpanija, truppa
+Carnet, album ¦ Bllok skicash, album ¦ Sketchbook, album
+Dimensions (cuvette) ¦ Përmasat (pllaka) ¦ Dimensjonijiet (platta)
+Cachet, timbre sec ¦ Vulë, vulë e thatë ¦ Timbru, timbru niexef
+Tirages ¦ Shtypje ¦ Stampi
+Installations ¦ Instalime ¦ Installazzjonijiet
+N° / tirage ¦ Nr. / shtypje ¦ Nru / stampa
+Collage · assemblage ¦ Kolazh · asamblazh ¦ Kollaġġ · assemblaġġ
+Chantier ¦ Periudha e punës në terren ¦ Perjodu ta' xogħol fuq is-sit
+Adresse, mur ¦ Adresa, muri ¦ Indirizz, ħajt
+Carton de ¦ Karikaturë nga ¦ Kartun ta'
+Donateur ¦ Dhuruesi ¦ Donatur
+Salle, galerie ¦ Sallë, galeri ¦ Kamra, gallerija
+Bande originale (disque) ¦ Muzikë filmi (disk) ¦ Mużika tal-films (diska)
+Ballets ¦ Balete ¦ Balletti
+Notation ¦ Notacioni ¦ Notazzjoni
+Salles ¦ Salla ¦ Postijiet
+Partenaires ¦ Partnerët ¦ Sħab
+Cirque, compagnie ¦ Cirk, kompani ¦ Ċirku, kumpanija
+Marionnettes ¦ Kukulla ¦ Marionetti
+Spectacle de marionnettes ¦ Shfaqje me kukulla ¦ Spettaklu ta' marionetti
+Troupe ¦ Trupë ¦ Truppa
+Langue, parler ¦ Gjuha, dialekti ¦ Lingwa, djalett
+Lectures ¦ Lexime ¦ Qari
+Textes lus ¦ Tekste të lexuara ¦ Testi mqarrija
+Lecteurs ¦ Lexuesit ¦ Qarrejja
+Spectacle de rue ¦ Shfaqje rrugore ¦ Spettaklu fit-triq
+Spectacles de rue ¦ Shfaqje rrugore ¦ Spettakli fit-triq
+Nombre de vers ¦ Numri i vargjeve ¦ Numru ta' versi
+Articles ¦ Artikuj ¦ Artikli
+Coupure ¦ Prerje ¦ Qatgħa
+Jury ¦ Juria ¦ Ġurija
+Paroles de chanson ¦ Fjalët e këngës ¦ Kliem tal-kanzunetta
+Livrets ¦ Librettot ¦ Libretti
+Vente, prix ¦ Shitja, çmimi ¦ Bejgħ, prezz
+Traductions ¦ Përkthime ¦ Traduzzjonijiet
+Correspondants ¦ Korrespondentë ¦ Korrispondenti
+Discours ¦ Fjalime ¦ Diskorsi
+Discours (texte) ¦ Fjalim (tekst) ¦ Diskors (test)
+Documentaires ¦ Dokumentarë ¦ Dokumentarji
+Horaire ¦ Orari ¦ Ħin
+Premier emploi ¦ Përdorimi i parë ¦ L-ewwel użu
+Maison, atelier ¦ Shtëpi mode, punishte ¦ Dar tal-moda, workshop
+Cuisson ¦ Pjekja ¦ Ħami
+Broderie · dentelle ¦ Qëndisje · dantellë ¦ Tiġrif · pizzu
+Fils, support ¦ Fijet, mbështetja ¦ Ħjut, appoġġ
+Reliure ¦ Lidhja e librit ¦ Rilegar
+Relieur ¦ Lidhësi i librave ¦ Rilegatur
+Instruments ¦ Instrumentet ¦ Strumenti
+Horloger ¦ Orendar ¦ Arloġġar
+Médaille · sceau ¦ Medalje · vulë ¦ Midalja · siġill
+Graveur ¦ Gravues ¦ Inċiżur
+Empreinte ¦ Gjurmë ¦ Impronta
+Module ¦ Diametri ¦ Dijametru
+Frappe ¦ Goditja ¦ Kolp
+# oeuvres types
+Tranche ¦ Skaji ¦ Tarf
+Transformations ¦ Transformime ¦ Konverżjonijiet
+Jardin · paysage ¦ Kopsht · peizazh ¦ Ġnien · paesaġġ
+Jardins ¦ Kopshte ¦ Ġonna
+Jardin remarquable ¦ Kopsht i jashtëzakonshëm ¦ Ġnien notevoli
+Monuments ¦ Monumente ¦ Monumenti
+Sculpteur, architecte ¦ Skulptor, arkitekt ¦ Skultur, arkitett
+Fournisseurs, artisans ¦ Furnizues, zejtarë ¦ Fornituri, artiġjani
+Travaux, mobilier ¦ Punë, mobilje ¦ Xogħlijiet, għamara
+Entreprise ¦ Kompani ¦ Kumpanija
+Extension ¦ Zgjerim ¦ Estensjoni
+Logiciel · application ¦ Softuer · aplikacion ¦ Softwer · applikazzjoni
+Logiciels ¦ Softuerë ¦ Softwer
+Heures de travail ¦ Orët e punës ¦ Sigħat tax-xogħol
+Marque, sculpteur ¦ Markë, skulptor ¦ Marka, skultur
+Tricot · couture (patron) ¦ Thurje · qepje (model) ¦ Lavur bil-labar · ħjata (mudell)
+Fil, tissu ¦ Fill, pëlhurë ¦ Ħajt, drapp
+Fleur, feuillage ¦ Lule, gjethe ¦ Fjura, weraq
+Tenue de ¦ Trashëguar nga ¦ Mgħoddija minn
+Bouteilles ¦ Shishe ¦ Flieli
+Concentration ¦ Përqendrim ¦ Konċentrazzjoni
+Inscription, protection ¦ Regjistrim, mbrojtje ¦ Reġistrazzjoni, protezzjoni
+Prix · concours ¦ Çmim · konkurs ¦ Premju · kompetizzjoni
+# oeuvres wizard
+Tableau (lignes) ¦ Tabelë (rreshta) ¦ Tabella (ringieli)
+Liens possibles ¦ Lidhje të mundshme ¦ Links possibbli
+Premier choix ¦ Zgjedhja e parë ¦ L-ewwel għażla
+m, kg, heures ¦ m, kg, orë ¦ m, kg, sigħat
+Sous chaque vignette ¦ Nën çdo miniaturë ¦ Taħt kull stampa żgħira
+# oeuvres
+Vitrail ¦ Dritare me xham me ngjyra ¦ Ħġieġ mpinġi
+Morceau · chanson ¦ Pjesë · këngë ¦ Biċċa · kanzunetta
+Parution (disque) ¦ Botim (disk) ¦ Pubblikazzjoni (diska)
+Autre musique savante ¦ Muzikë tjetër klasike ¦ Mużika klassika oħra
+Organisme, entreprise ¦ Organizatë, kompani ¦ Organizzazzjoni, kumpanija
+Prix, concours ¦ Çmim, konkurs ¦ Premju, kompetizzjoni
+# onglets catalogue
+La liste des artistes n’a pas pu se charger. ¦ Lista e artistëve nuk u ngarkua dot. ¦ Il-lista tal-artisti ma setgħetx titgħabba.
+Par chansons ¦ Sipas këngëve ¦ Skont il-kanzunetti
+Par genre ¦ Sipas zhanrit ¦ Skont il-ġeneru
+Par technique ¦ Sipas teknikës ¦ Skont it-teknika
+Par lieu de conservation ¦ Sipas vendit të ruajtjes ¦ Skont il-post taż-żamma
+Par sorte de fiche ¦ Sipas llojit të kartelës ¦ Skont it-tip ta’ skeda
+Sans valeur ¦ Pa vlerë ¦ Mingħajr valur
+Sans technique ¦ Pa teknikë ¦ Mingħajr teknika
+Artiste introuvable ¦ Artisti nuk u gjet ¦ Artist ma nstabx
+Choisis un artiste dans la colonne de gauche. ¦ Zgjidh një artist në kolonën e majtë. ¦ Agħżel artist fil-kolonna tax-xellug.
+Mur d’images ¦ Mur imazhesh ¦ Ħajt ta’ stampi
+Chanson de {x} ¦ Këngë nga {x} ¦ Kanzunetta ta’ {x}
+# onglets documents
+Déjà transcrits ¦ Tashmë të transkriptuara ¦ Diġà ttraskritti
+Pas encore transcrits ¦ Ende të pa transkriptuara ¦ Għadhom ma ġewx ittraskritti
+Transcrit ¦ Transkriptuar ¦ Ittraskritt
+# ou chercher
+Deux parents ¦ Të dy prindërit ¦ Iż-żewġ ġenituri
+{nom}{x} — {y}{z} — proposé par « Où chercher ? » ¦ {nom}{x} — {y}{z} — propozuar nga «Ku të kërkosh?» ¦ {nom}{x} — {y}{z} — propost minn “Fejn tfittex?”
+Chercher sur {x} ¦ Kërko në {x} ¦ Fittex fuq {x}
+{x}. — proposé par « 🌍 Où chercher ? » pour {nom}. ¦ {x}. — propozuar nga «🌍 Ku të kërkosh?» për {nom}. ¦ {x}. — propost minn “🌍 Fejn tfittex?” għal {nom}.
+Voir les {x} autres ¦ Shiko {x} të tjerët ¦ Ara l-{x} l-oħra
+# partage
+Sorte de branche ¦ Lloji i degës ¦ Tip ta’ fergħa
+Aucune personne vivante dans ce choix ¦ Asnjë person i gjallë në këtë zgjedhje ¦ Ebda persuna ħajja f’din l-għażla
+un fichier .zip à décompresser, puis ouvrir ¦ një skedar .zip për ta zhveshur, pastaj hape ¦ fajl .zip biex titneħħa l-kompressjoni, imbagħad iftaħ
+Ajouter une branche ¦ Shto një degë ¦ Żid fergħa
+Je regarde ce qui partirait ¦ Po shikoj çfarë do të dërgohej ¦ Qed nara x’jintbagħat
+Je fabrique la copie (les photos sont réduites) ¦ Po bëj kopjen (fotot zvogëlohen) ¦ Qed nagħmel il-kopja (ir-ritratti jitnaqqsu)
+{x} de côté : une personne vivante ou confidentielle y est reliée ¦ {x} anash: një person i gjallë ose konfidencial është i lidhur me të ¦ {x} mill-ġenb: persuna ħajja jew kunfidenzjali hija marbuta magħha
+{x} de côté (PDF, son, vidéo ou fichier introuvable) ¦ {x} anash (PDF, zë, video ose skedar i pa gjetur) ¦ {x} mill-ġenb (PDF, awdjo, vidjo jew fajl ma nstabx)
+{nom} des textes (remplacés par « [nom retiré] ») ¦ {nom} nga tekstet (zëvendësuar me «[emri hequr]») ¦ {nom} mit-testi (imibdul b’“[isem imneħħi]”)
+# periodicals
+Chapitre, passage ¦ Kapitull, pasazh ¦ Kapitlu, silta
+Chapitres, passages ¦ Kapituj, pasazhe ¦ Kapitli, silt
+Minutage ¦ Kohëzimi ¦ Ħin tal-marka
+Pages, minutage ¦ Faqe, kohëzimi ¦ Paġni, ħin tal-marka
+Articles, chapitres, moments ¦ Artikuj, kapituj, momente ¦ Artikli, kapitli, mumenti
+Pages / minutage ¦ Faqe / kohëzimi ¦ Paġni / ħin tal-marka
+acheter ¦ bli ¦ ixxerja
+Association, cercle ¦ Shoqatë, rreth ¦ Assoċjazzjoni, ċirku
+Sommaire (texte libre) ¦ Përmbajtja (tekst i lirë) ¦ Sommarju (test ħieles)
+Affiche, vignette ¦ Afishe, miniaturë ¦ Poster, stampa żgħira
+Annoter ¦ Shëno ¦ Annota
+T Texte ¦ T Tekst ¦ T Test
+Moment (minutage) ¦ Momenti (kohëzimi) ¦ Mument (ħin tal-marka)
+Dossier, Histoire locale, Entraide ¦ Dosje, Histori lokale, Ndihmë reciproke ¦ Dossier, Storja lokali, Għajnuna reċiproka
+Revues, livres, documentaires ¦ Revista, libra, dokumentarë ¦ Rivisti, kotba, dokumentarji
+{x} (facultatif) ¦ {x} (opsionale) ¦ {x} (fakultattiv)
+Moment {x} ¦ Momenti {x} ¦ Mument {x}
+# pets
+Élevage ¦ Racë ¦ Trobbija
+† Disparu ¦ † I vdekur ¦ † Miet
+Disparus ¦ Të vdekur ¦ Mejtin
+Base de famille. ¦ Bazë familjare. ¦ Bażi tal-familja.
+Repose ¦ Vendpushim ¦ Post tal-mistrieħ
+Ancêtres communs au père et à la mère ¦ Paraardhës të përbashkët për babain dhe nënën ¦ Antenati komuni għall-missier u l-omm
+Titres, expositions, concours ¦ Tituj, ekspozita, konkurse ¦ Titoli, wirjiet, kompetizzjonijiet
+Exposition / concours ¦ Ekspozitë / konkurs ¦ Wirja / kompetizzjoni
+Vaccin / traitement ¦ Vaksinë / trajtim ¦ Tilqima / kura
+Laboratoire / lecteur ¦ Laborator / lexues ¦ Laboratorju / qarrej
+pas dans la base ¦ jo në bazë ¦ mhux fil-bażi
+Nom officiel ¦ Emri zyrtar ¦ Isem uffiċjali
+Exposition, concours ¦ Ekspozitë, konkurs ¦ Wirja, kompetizzjoni
+Laboratoire, lecteur ¦ Laborator, lexues ¦ Laboratorju, qarrej
+Berger allemand ¦ Qen Bari Gjerman ¦ Pastur Ġermaniż
+Habitudes, jeux, tours appris ¦ Zakone, lojëra, hile të mësuara ¦ Abitudnijiet, logħob, trikki mitgħallma
+Titres et concours ¦ Tituj dhe konkurse ¦ Titoli u kompetizzjonijiet
+# photo ask
+Visage {x} ¦ Fytyra {x} ¦ Wiċċ {x}
+# photo compare
+Clique ¦ Kliko ¦ Ikklikkja
+# photomaps
+1 mois 12 j 3 h ¦ 1 muaj 12 ditë 3 orë ¦ 1 xahar 12-il ġurnata 3 sigħat
+Vignettes rondes ¦ Miniatura të rrumbullakëta ¦ Stampi tondi
+rondes ¦ të rrumbullakëta ¦ tondi
+Nombre de pastilles ¦ Numri i pikave ¦ Għadd ta’ tikek
+Vides ¦ Bosh ¦ Vojta
+Avancer de {x} ¦ Përpara me {x} ¦ Mur ’il quddiem b’{x}
+{x} sans date : écris une date (✎) pour les voir dans le temps. ¦ {x} pa datë: shkruaj një datë (✎) për t’i parë në kohë. ¦ {x} mingħajr data: ikteb data (✎) biex tarahom maż-żmien.
+# place photos
+Gravure, dessin ¦ Gravurë, vizatim ¦ Inċiżjoni, disinn
+Petites annonces ¦ Shpallje të vogla ¦ Riklami żgħar
+Point {x}, {y} ¦ Pika {x}, {y} ¦ Punt {x}, {y}
+# postcards
+Recto · verso ¦ Përpara · prapa ¦ Quddiem · wara
+Texte transcrit ¦ Tekst i transkriptuar ¦ Test ittraskritt
+Envoyée {x} ¦ Dërguar {x} ¦ Mibgħuta {x}
+# press ads
+Frais fixes ¦ Tarifa fikse ¦ Spejjeż fissi
+Premiers mots / lignes gratuits ¦ Fjalët / rreshtat e parë falas ¦ L-ewwel kliem / ringieli b’xejn
+Option titre ¦ Opsioni i titullit ¦ Għażla tat-titlu
+Option gras ¦ Opsioni i trashë ¦ Għażla tal-bold
+Remise ¦ Zbritje ¦ Skont
+Nom (journal, rubrique) ¦ Emri (gazeta, rubrika) ¦ Isem (ġurnal, rubrika)
+Recherche de renseignements ¦ Kërkesë për informacion ¦ Tfittxija ta’ informazzjoni
+Soldat, militaire ¦ Ushtar, ushtarak ¦ Suldat, militari
+Paiement ¦ Pagesa ¦ Ħlas
+{x} parutions × {y} ¦ {x} botime × {y} ¦ {x} pubblikazzjonijiet × {y}
+adhérent {x} ¦ anëtar {x} ¦ membru {x}
+# preuve
+Recherches faites ¦ Kërkime të bëra ¦ Tfittxijiet magħmula
+originale ¦ origjinale ¦ oriġinali
+Nouvel indice contre ¦ Provë e re kundër ¦ Evidenza ġdida kontra
+Comment raisonner ¦ Si të arsyetosh ¦ Kif tirraġuna
+Autre question (dossier de preuve) ¦ Pyetje tjetër (dosja e provës) ¦ Mistoqsija oħra (fajl tal-prova)
+Sorte de question ¦ Lloji i pyetjes ¦ Tip ta’ mistoqsija
+# profils liste
+Nombre de profils ¦ Numri i profileve ¦ Għadd ta’ profili
+Profils (ordre, couleur, visibles) ¦ Profile (renditja, ngjyra, të dukshme) ¦ Profili (ordni, kulur, viżibbli)
+# profils politique
+Ministre ¦ Ministër ¦ Ministru
+Autre fonction ¦ Detyrë tjetër ¦ Funzjoni oħra
+Maire ¦ Kryetar bashkie ¦ Sindku
+Premier ministre ¦ Kryeministër ¦ Prim ministru
+Municipales ¦ Zgjedhjet bashkiake ¦ Elezzjonijiet muniċipali
+Syndicat ¦ Sindikatë ¦ Unjoni
+Courant, tendance ¦ Rrymë, tendencë ¦ Kurrent, tendenza
+Proposition de loi ¦ Propozim ligji ¦ Proposta ta’ liġi
+Projet de loi ¦ Projektligj ¦ Abbozz ta’ liġi
+Mandats ¦ Mandate ¦ Mandati
+Mandat, fonction ¦ Mandati, detyra ¦ Mandat, funzjoni
+Circonscription, canton ¦ Qarku zgjedhor, kantoni ¦ Ċirkonskrizzjoni, kantun
+Groupe, parti ¦ Grupi, partia ¦ Grupp, partit
+Circonscription, commune ¦ Qarku zgjedhor, komuna ¦ Ċirkonskrizzjoni, komun
+Adversaires ¦ Kundërshtarët ¦ Avversarji
+Profession de foi ¦ Deklarata politike ¦ Dikjarazzjoni elettorali
+Partis, groupes, commissions ¦ Parti, grupe, komisione ¦ Partiti, gruppi, kummissjonijiet
+Parti, groupe, commission ¦ Parti, grup, komision ¦ Partit, grupp, kummissjoni
+Partis ¦ Parti ¦ Partiti
+Titre, objet ¦ Titulli, objekti ¦ Titlu, suġġett
+Femme politique ¦ Politikane ¦ Politika (mara)
+Homme politique ¦ Politikan ¦ Politiku (raġel)
+Parcours politique ¦ Karriera politike ¦ Karriera politika
+Famille politique ¦ Familja politike ¦ Familja politika
+Autres liens ¦ Lidhje të tjera ¦ Rabtiet oħra
+Ouvrages ¦ Libra ¦ Kotba
+Profil politique ¦ Profili politik ¦ Profil politiku
+Groupes, commissions ¦ Grupe, komisione ¦ Gruppi, kummissjonijiet
+# profils sport
+Matchs ¦ Ndeshje ¦ Logħbiet
+# profils sport
+Buts ¦ Gola ¦ Gowls
+Jours de course ¦ Ditët e garave ¦ Jiem tas-sibaq
+Sans-faute ¦ Pa gabim ¦ Mingħajr żball
+Combat ¦ Luftë ¦ Ġlieda
+KO technique ¦ KO teknike ¦ KO tekniku
+Courses ¦ Garat ¦ Tellieqa
+Meilleurs tours ¦ Rrethet më të shpejta ¦ L-aħjar giri
+Ascensions ¦ Ngjitjet ¦ Tlugħ
+Sommets ¦ Majat ¦ Quċċajiet
+E-sport ¦ E-sport ¦ E-sport
+Tournois ¦ Turnetë ¦ Tornei
+Essais ¦ Tentativa ¦ Tentattivi
+Pelote basque ¦ Pelota baske ¦ Pelota Baska
+Jeu de paume ¦ Tenis real ¦ Real Tennis
+Concours complet ¦ Konkursi i plotë ¦ Konkors kompletu
+Attelage ¦ Karrocieri me kuaj ¦ Karrozzi bil-foss
+Tarot ¦ Tarot ¦ Tarot
+Moto (vitesse) ¦ Motoçikleta (shpejtësi) ¦ Mutur (veloċità)
+Cascade de glace ¦ Ngjitje në akull ¦ Tlugħ fuq ġlata
+Jeux de combat ¦ Lojërat e luftës ¦ Logħbiet ta’ ġlieda
+Tir sportif ¦ Qitje sportive ¦ Tir sportiv
+Quilles ¦ Kegla ¦ Bowling
+— Sport — ¦ — Sport — ¦ — Sport —
+Maillot ¦ Fanella ¦ Ġersi
+Buts, essais, points ¦ Gola, tentativa, pikë ¦ Gowls, tentattivi, punti
+Capitaine ¦ Kapiteni ¦ Kaptan
+Tour, phase ¦ Raund, fazë ¦ Giro, fażi
+Profil sportif ¦ Profili sportiv ¦ Profil sportiv
+Sportif ¦ Sportisti ¦ Atleta
+Discipline, poste ¦ Disiplina, pozicioni ¦ Dixxiplina, pożizzjoni
+Surnoms ¦ Nofkat ¦ Laqmijiet
+Colonnes · ¦ Kolonat · ¦ Kolonni ·
+Points / Matchs ¦ Pikë / Ndeshje ¦ Punti / Logħbiet
+# profils
+Mes profils ¦ Profilet e mia ¦ Il-profili tiegħi
+Fonction, poste ¦ Funksioni, pozicioni ¦ Funzjoni, pożizzjoni
+Militaire · ancien combattant ¦ Ushtarak · veteran ¦ Militari · veteran
+Matricule, classe, bureau de recrutement ¦ Numri matrikullor, klasa, zyra e rekrutimit ¦ Numru tar-reġistru, klassi, uffiċċju tar-reklutaġġ
+Blessures, citations ¦ Plagë, citime ¦ Feriti, kwotazzjonijiet
+Blessure, maladie ¦ Plagë, sëmundje ¦ Ferita, marda
+Corps, centre ¦ Trupi, qendra ¦ Korp, ċentru
+Exploitation ¦ Ferma ¦ Razzett
+Exploitation, ferme ¦ Ekspluatimi, ferma ¦ Azjenda, farm
+Produits, marques ¦ Produktet, markat ¦ Prodotti, marki
+Syndicat, mouvement, mandat ¦ Sindikata, lëvizja, mandati ¦ Unjin, moviment, mandat
+Poste, administration ¦ Posta, administrata ¦ Kariga, amministrazzjoni
+Journal, revue, rubrique ¦ Gazeta, revista, rubrika ¦ Ġurnal, rivista, rubrika
+Appareil, navire, ligne ¦ Aparati, anija, linja ¦ Magna, bastiment, linja
+Voie ¦ Rruga ¦ Triq
+Quoi · De · À ¦ Çfarë · Nga · Te ¦ X’inhu · Minn · Sa
+Commun ¦ Të përbashkëta ¦ Komuni
+1 · Nom ¦ 1 · Emri ¦ 1 · Isem
+3 · Page ¦ 3 · Faqja ¦ 3 · Paġna
+Frise de vie ¦ Vijë jete ¦ Linja tal-ħajja
+profil ¦ profil ¦ profil
+{x} Page ¦ {x} Faqe ¦ {x} Paġna
+{x} PROFILS · SA PAGE ¦ {x} PROFILE · FAQJA E TYRE ¦ {x} PROFILI · IL-PAĠNA TAGĦHOM
+# questions
+Version imprimable ¦ Versioni për printim ¦ Verżjoni għall-istampa
+(relance {x}) ¦ (kujtesë {x}) ¦ (tfakkira {x})
+# records
+Choisie dans un calendrier ¦ Zgjidhet nga një kalendar ¦ Magħżul minn kalendarju
+Un coût, une durée, un nombre ¦ Një kosto, një kohëzgjatje, një numër ¦ Kost, durata, numru
+Une page d’archives, un site ¦ Një faqe arkivi, një sajt ¦ Paġna ta’ arkivju, sit web
+Une fiche de la base ¦ Një kartelë nga baza ¦ Skeda mid-database
+Plusieurs personnes ¦ Disa persona ¦ Diversi persuni
+Autant de fiches que l’on veut ¦ Sa kartela të dëshirosh ¦ Kemm trid skedi
+Étapes (sous-liste) ¦ Etapat (nënlistë) ¦ Stadji (sottolista)
+Pour séparer le formulaire (« Pour qui ? », « Étapes »…) ¦ Për të ndarë formularin («Për kë?», «Etapat»…) ¦ Biex tinqasam il-formola (“Għal min?”, “Stadji”…)
+Ancêtres ou personnes ¦ Paraardhës ose persona ¦ Antenati jew persuni
+Compte rendu ¦ Raporti ¦ Rapport
+Projets de recherche ¦ Projektet kërkimore ¦ Proġetti ta’ riċerka
+Marquer résolu ¦ Shëno si të zgjidhur ¦ Immarka bħala solvut
+Marquer passé ¦ Shëno si të kaluar ¦ Immarka bħala għaddiet
+Nouveau rendez-vous ¦ Takim i ri ¦ Appuntament ġdid
+(obligatoire) ¦ (e detyrueshme) ¦ (obbligatorju)
+fait le ¦ e bërë më ¦ magħmul fi
+C’est dans « {x} ». ¦ Është në «{x}». ¦ Hija f’“{x}”.
+# recueil table
+Choisis plusieurs cellules (clic puis Maj + clic) ¦ Zgjidh disa qeliza (klikim, pastaj Shift + klikim) ¦ Agħżel diversi ċelloli (ikklikkja, imbagħad Shift + ikklikkja)
+Ordre verrouillé ¦ Rendi i kyçur ¦ Ordni mikkjuża
+Ordre libre (glisser) ¦ Rend i lirë (zvarrit) ¦ Ordni ħieles (iġġorr)
+# recueils
+Photos 2015 ¦ Foto 2015 ¦ Ritratti 2015
+Rattachements ¦ Lidhjet ¦ Rabtiet
+Transcrite ¦ Transkriptuar ¦ Trasktrit
+Dossier de tri ¦ Dosja e renditjes ¦ Folder tat-tsenfir
+f° 12 r°, page 3, lettre B ¦ f° 12 r°, faqja 3, shkronja B ¦ f° 12 r°, paġna 3, ittra B
+Assembler ¦ Montoje ¦ Ħallat
+Ligne vide ¦ Rresht bosh ¦ Ringiela vojta
+mars 2015 ¦ Mars 2015 ¦ Marzu 2015
+Appareil, conditions, pages manquantes ¦ Aparati, kushtet, faqet që mungojnë ¦ Magna, kundizzjonijiet, paġni nieqsa
+Quelles pages ? ¦ Cilat faqe? ¦ Liema paġni?
+Pages manquantes ¦ Faqe që mungojnë ¦ Paġni nieqsa
+Chapitres et sous-chapitres, avec leur avancement ¦ Kapitujt dhe nënkapitujt, me përparimin e tyre ¦ Kapitli u sottokapitli, b’il-progress tagħhom
+pages · ⭐ ¦ faqe · ⭐ ¦ paġni · ⭐
+Photos {x} ¦ Foto {x} ¦ Ritratti {x}
+LIGNE {x}{y} ¦ RRESHTI {x}{y} ¦ RINGIELA {x}{y}
+{x} / {y} pages · ⭐ {z} ¦ {x} / {y} faqe · ⭐ {z} ¦ {x} / {y} paġni · ⭐ {z}
+# research gaps
+Trouver le site des archives ¦ Gjej sajtin e arkivave ¦ Sib is-sit tal-arkivju
+{nom} (Sosa {x}) ¦ {nom} (Sosa {x}) ¦ {nom} (Sosa {x})
+# research
+Liens internet ¦ Lidhjet e internetit ¦ Links tal-internet
+Page internet ¦ Faqja e internetit ¦ Paġna web
+Chapitre 1 ¦ Kapitulli 1 ¦ Kapitlu 1
+Chapitre 2 ¦ Kapitulli 2 ¦ Kapitlu 2
+Chapitre 3 ¦ Kapitulli 3 ¦ Kapitlu 3
+Partie 1 ¦ Pjesa 1 ¦ Parti 1
+Chapitre 4 ¦ Kapitulli 4 ¦ Kapitlu 4
+Chapitre 5 ¦ Kapitulli 5 ¦ Kapitlu 5
+Chapitre 6 ¦ Kapitulli 6 ¦ Kapitlu 6
+Entretiens ¦ Intervista ¦ Intervisti
+Documentation ¦ Dokumentacioni ¦ Dokumentazzjoni
+Salle 1 ¦ Salla 1 ¦ Kamra 1
+Salle 2 ¦ Salla 2 ¦ Kamra 2
+Salle 3 ¦ Salla 3 ¦ Kamra 3
+Textes de salle ¦ Tekstet e sallës ¦ Testi tal-kamra
+Sorte de projet ¦ Lloji i projektit ¦ Tip ta’ proġett
+format ¦ formati ¦ format
+Aucun projet pour l’instant ¦ Asnjë projekt për momentin ¦ Għadu ma hemm l-ebda proġett
+Texte contenu ¦ Teksti i përfshirë ¦ Test fih
+Titre : A → Z ¦ Titulli: A → Z ¦ Titlu: A → Z
+Titre : Z → A ¦ Titulli: Z → A ¦ Titlu: Z → A
+Auteur : A → Z ¦ Autori: A → Z ¦ Awtur: A → Z
+mots · ¦ fjalë · ¦ kliem ·
+Derniers changements ¦ Ndryshimet e fundit ¦ L-aħħar bidliet
+Sites internet ¦ Sajtet ¦ Siti web
+Auteur, graveur ¦ Autori, gdhendësi ¦ Awtur, inċiżur
+Fichiers joints (PDF, scans, photos) ¦ Skedarë të bashkangjitur (PDF, skanime, foto) ¦ Fajls mehmuża (PDF, skans, ritratti)
+Nom, titre, commune ¦ Emri, titulli, komuna ¦ Isem, titlu, komun
+Personne de ta base ¦ Një person nga baza jote ¦ Persuna mid-database tiegħek
+Commune, adresse, monument ¦ Komuna, adresa, monumenti ¦ Komun, indirizz, monument
+Impression impossible ¦ Printimi s’është i mundur ¦ Stampar mhux possibbli
+Auteur(s) ¦ Autor(ët) ¦ Awtur(i)
+masquer ¦ fshih ¦ aħbi
+Mon plan ¦ Plani im ¦ Il-pjan tiegħi
+Titre, Sujet, Nom ¦ Titulli, tema, emri ¦ Titlu, suġġett, isem
+{x}{y} mots · {z} ¦ {x}{y} fjalë · {z} ¦ {x}{y} kliem · {z}
+Champs ({x}) ¦ Fushat ({x}) ¦ Oqsma ({x})
+Dossier ouvert {x} ¦ Dosja e hapur {x} ¦ Folder miftuħ {x}
+# retouch gomme
+Gomme magique ¦ Goma magjike ¦ Gomma maġika
+# retouch simple
+Retoucher celle-ci ¦ Retusho këtë ¦ Irritoka din waħda
+Retouche rapide ¦ Retushim i shpejtë ¦ Ritokk malajr
+Pivoter de 180° ¦ Rrotullo 180° ¦ Dawwar b’180°
+# sante
+Page, cote, passage ¦ Faqja, shenja arkivore, pasazhi ¦ Paġna, referenza, passaġġ
+acte n° 12, lettre de 1921 ¦ akti nr. 12, letra e 1921 ¦ att nru 12, ittra tal-1921
+Listes · Personnes et familles ¦ Listat · Personat dhe familjet ¦ Listi · Persuni u familji
+Grande famille de maladies ¦ Familja e madhe e sëmundjeve ¦ Familja kbira tal-mard
+# sauvegarde
+Aussi à la fermeture ¦ Gjithashtu gjatë mbylljes ¦ Ukoll meta tingħalaq
+Sauvegarde automatique impossible. ¦ Ruajtja automatike s’u bë dot. ¦ Is-salvataġġ awtomatiku ma setax isir.
+Partenaire 1 ¦ Partneri 1 ¦ Sieħeb 1
+Partenaire 2 ¦ Partneri 2 ¦ Sieħeb 2
+Cet ordinateur ¦ Ky kompjuter ¦ Dan il-kompjuter
+Deux ordinateurs {x} ¦ Dy kompjuterë {x} ¦ Żewġ kompjuters {x}
+# scene actor
+Le rôle ¦ Roli ¦ Ir-rwol
+Campagne, produit ¦ Fushata, produkti ¦ Kampanja, prodott
+Anecdote, souvenirs ¦ Anekdota, kujtime ¦ Anekdota, memorji
+Personnage A → Z ¦ Personazhi A → Z ¦ Karattru A → Z
+Rôles du soir (représentations) ¦ Rolet e mbrëmjes (shfaqjet) ¦ Rwoli tal-għaxija (rappreżentazzjonijiet)
+cachet ¦ vulë ¦ timbru
+Tournage ¦ Xhirimi ¦ Filmaġġ
+Voix de ¦ Zëri i ¦ Leħen ta’
+Venu de ¦ Ardhur nga ¦ Ġej minn
+Aucun rôle pour l’instant ¦ Asnjë rol për momentin ¦ Għadu ma hemm l-ebda rwol
+Professeur ¦ Profesori ¦ Professur
+Troupes, compagnies ¦ Trupat, kompanitë ¦ Truppi, kumpaniji
+# scene actor
+Accents ¦ Theksat ¦ Aċċenti
+Danse ¦ Vallëzim ¦ Żfin
+Domaines ¦ Fushat ¦ Oqsma
+Principal / sec. ¦ Kryesore / dytësore ¦ Prinċipali / sekondarju
+Syndicat : {x} ¦ Sindikata: {x} ¦ Unjoni tal-ħaddiema: {x}
+# scene list
+Sans setlist ¦ Pa setlist ¦ Ebda setlist
+(reprise) ¦ (kopertinë) ¦ (cover)
+Seulement ¦ Vetëm ¦ Biss
+Chefs et solistes les plus fréquents ¦ Dirigjentët dhe solistët më të shpeshtë ¦ L-aktar kondutturi u solisti frekwenti
+Chefs ¦ Dirigjentët ¦ Konduttur
+Le plus souvent sur scène ¦ Më shpesh në skenë ¦ L-aktar fuq il-palk
+Seulement {x} ({y}) ¦ Vetëm {x} ({y}) ¦ Biss {x} ({y})
+# scene series
+Série animée ¦ Serial animi ¦ Serje animata
+Émission ¦ Emisioni ¦ Programm
+1re diffusion ¦ Transmetimi i parë ¦ L-ewwel xandira
+Saisons en tout ¦ Gjithsej sezone ¦ Total ta' staġuni
+Épisodes en tout ¦ Gjithsej episode ¦ Total ta' episodji
+Saison 3 ¦ Sezoni 3 ¦ Staġun 3
+Tournage, musique ¦ Xhirimi, muzika ¦ Filmaġġ, mużika
+Avec {x} {y} ¦ Me {x} {y} ¦ Ma' {x} {y}
+# scene
+Scène et spectacle ¦ Skena dhe shfaqja ¦ Palk u spettaklu
+Spectacle de danse ¦ Shfaqje vallëzimi ¦ Spettaklu taż-żfin
+Spectacle de cirque ¦ Shfaqje cirku ¦ Spettaklu taċ-ċirku
+Ajouter un numéro ¦ Shto një numër ¦ Żid att
+Orchestre (programme) ¦ Orkestra (program) ¦ Orkestra (programm)
+Conte ¦ Përrallë ¦ Rakkont
+Soirée de contes ¦ Mbrëmje përrallash ¦ Lejla ta' rakkonti
+Contes dits ¦ Përralla të treguara ¦ Rakkonti mirwija
+Autre spectacle ¦ Shfaqje tjetër ¦ Spettaklu ieħor
+reprise ¦ kover ¦ cover
+de plus (tout voir) ¦ më shumë (shiko të gjitha) ¦ aktar (ara kollox)
+début : 20 h 45 ¦ fillimi: 20:45 ¦ bidu: 20:45
+fin : 22 h 17 ¦ mbarimi: 22:17 ¦ tmiem: 22:17
+Salle de spectacle ¦ Salla e shfaqjes ¦ Sala tal-ispettaklu
+Plein air ¦ Hapësirë e hapur ¦ Barra
+Spectacle, programme ¦ Shfaqja, programi ¦ Spettaklu, programm
+Setlist, programme ¦ Setlist, programi ¦ Setlist, programm
+Sur scène · dans la salle ¦ Në skenë · në sallë ¦ Fuq il-palk · fis-sala
+Sur scène ¦ Në skenë ¦ Fuq il-palk
+Sorte de salle ¦ Lloji i sallës ¦ Tip ta' sala
+Autre captation ¦ Regjistrim tjetër ¦ Reġistrazzjoni oħra
+Ville A → Z ¦ Qyteti A → Z ¦ Belt A → Z
+Le plus de titres ¦ Më shumë këngë ¦ L-aktar kanzunetti
+Tournée d’été 1958 ¦ Turneu i verës 1958 ¦ Tour tas-sajf 1958
+Artiste, formation ¦ Artisti, grupi ¦ Artist, grupp
+Sorte de spectacle ¦ Lloji i shfaqjes ¦ Tip ta' spettaklu
+Organisateur, tourneur ¦ Organizuesi, menaxheri i turneut ¦ Organizzatur, promoter
+Scène de théâtre ¦ Skenë teatri ¦ Palk tat-teatru
+Tour de magie ¦ Numër magjie ¦ Trick tas-sħir
+1re fois ¦ Herën e parë ¦ L-ewwel darba
+Derniers soirs ¦ Mbrëmjet e fundit ¦ L-aħħar lejliet
+{x} · 1re fois : {y} · dernière : {z} ¦ {x} · Herën e parë: {y} · e fundit: {z} ¦ {x} · L-ewwel darba: {y} · l-aħħar: {z}
+tournée {nom} ¦ turneu {nom} ¦ tour {nom}
+1re fois : {x} · dernière : {y} ¦ Herën e parë: {x} · e fundit: {y} ¦ L-ewwel darba: {x} · l-aħħar: {y}
+Fiche « {x} » créée et reliée ¦ Kartela «{x}» u krijua dhe u lidh ¦ Skeda “{x}” inħolqot u ngħaqqdet
+# sciences explore
+Sommet, point fort ¦ Maja, pika e fortë ¦ Quċċata, punt qawwi
+Moyens ¦ Mjetet ¦ Mezzi
+Distinctions ¦ Dekoratat ¦ Distinzjonijiet
+# sciences profile
+Dr ès sciences 1962 ¦ Dr ès sciences 1962 ¦ Dr ès sciences 1962
+Devenu ¦ U bë ¦ Sar
+Association des inventeurs et fabricants français ¦ Shoqata e shpikësve dhe prodhuesve francezë ¦ Assoċjazzjoni tal-inventuri u l-manifatturi Franċiżi
+Directeur ¦ Drejtori ¦ Direttur
+mention {x} ¦ Dekorata {x} ¦ Distinzjoni {x}
+# sciences
+Autre pays ¦ Vend tjetër ¦ Pajjiż ieħor
+Prototype ¦ Prototip ¦ Prototip
+Dessin, croquis ¦ Vizatim, skicë ¦ Disinn, skizz
+Principe ¦ Parimi ¦ Prinċipju
+Atelier (nom) ¦ Punishtja (emri) ¦ Atelier (isem)
+Inventeurs ¦ Shpikësit ¦ Inventuri
+Concours, prix ¦ Konkurs, çmim ¦ Kompetizzjoni, premju
+Brevets ¦ Patentat ¦ Privattivi
+Maladie, traitement ¦ Sëmundja, trajtimi ¦ Mard, kura
+Nom scientifique complet ¦ Emri i plotë shkencor ¦ Isem xjentifiku sħiħ
+Cause, agent ¦ Shkaku, agjenti ¦ Kaġun, aġent
+Premiers malades ¦ Pacientët e parë ¦ L-ewwel pazjenti
+Fouilles (campagnes) ¦ Gërmimet (fushatat) ¦ Skavi (kampanji)
+Ressource ¦ Burim ¦ Riżorsa
+Altitude, taille ¦ Lartësia, madhësia ¦ Għoli, daqs
+Nom commun ¦ Emri i zakonshëm ¦ Isem komuni
+Altitude, profondeur ¦ Lartësia, thellësia ¦ Għoli, fond
+BREVET {x} ¦ PATENTË {x} ¦ PRIVATTIVA {x}
+# series archives
+E-dépôt ¦ E-depozitë ¦ E-dépôt
+# services cle b
+Langue reconnue toute seule ¦ Gjuha zbulohet vetë ¦ Lingwa rikonoxxuta waħedha
+# services cle2
+En voiture ¦ Me makinë ¦ Bil-karozza
+À vélo ¦ Me biçikletë ¦ Bil-biċikletta
+# shortcuts
+Tuiles en grille ¦ Pllaka në rrjetë ¦ Pjastrelli f'griglja
+Petits boutons sur une ligne ¦ Butona të vegjël në një rresht ¦ Buttuni żgħar f'linja waħda
+Visages (reconnaissance) ¦ Fytyrat (njohja) ¦ Uċuħ (rikonoxximent)
+Calculette (simple, scientifique, courbes) ¦ Llogaritësi (i thjeshtë, shkencor, grafikë) ¦ Kalkulatriċi (sempliċi, xjentifika, kurvi)
+Jeux et puzzle ¦ Lojëra dhe puzzle ¦ Logħob u puzzle
+Outils de modification (tous les projets) ¦ Mjetet e modifikimit (të gjitha projektet) ¦ Għodod tal-editjar (il-proġetti kollha)
+Sauvegarde tout de suite ¦ Ruaj menjëherë ¦ Ibbakkja issa
+Nouvelle présentation ou diaporama ¦ Prezantim ose slideshow i ri ¦ Preżentazzjoni jew slideshow ġdid
+Raccourci ¦ Shkurtore ¦ Shortcut
+Onglets à toi ¦ Skedat e tua ¦ L-iskedi tiegħek
+Ajouter des raccourcis ¦ Shto shkurtore ¦ Żid shortcuts
+Écrans et outils ¦ Ekranet dhe mjetet ¦ Skrins u għodod
+Site ajouté à ta sélection. ¦ Faqja u shtua te përzgjedhjet e tua. ¦ Sit żdied fl-għażla tiegħek.
+Nouveau projet ({x}) ¦ Projekt i ri ({x}) ¦ Proġett ġdid ({x})
+Projet ({x}) ¦ Projekti ({x}) ¦ Proġett ({x})
+{x} (nouvel onglet) ¦ {x} (skedë e re) ¦ {x} (tab ġdid)
+Partie {x}{y} ¦ Pjesa {x}{y} ¦ Parti {x}{y}
+Raccourci « {x} » retiré ¦ Shkurtorja «{x}» u hoq ¦ Shortcut “{x}” tneħħa
+Raccourci ajouté dans le nouveau widget « {x} » (tableau de bord) ¦ Shkurtorja u shtua te widget-i i ri «{x}» (paneli) ¦ Shortcut żdied fil-widget ġdid “{x}” (pannell)
+Raccourci ajouté dans « {nom} » ¦ Shkurtorja u shtua te «{nom}» ¦ Shortcut żdied f'“{nom}”
+# site web avance
+Contenu de l’onglet ¦ Përmbajtja e skedës ¦ Kontenut tat-tab
+Où a lieu la cousinade ? ¦ Ku bëhet takimi i familjes? ¦ Fejn isir il-laqgħa tal-familja?
+Qui contacter ? ¦ Kë duhet të kontaktoj? ¦ Min għandi nikkuntattja?
+Avant après ¦ Para dhe pas ¦ Qabel u wara
+L’arbre de qui ? ¦ Pema e kujt? ¦ Is-siġra ta' min?
+La frise de qui ? ¦ Kronologjia e kujt? ¦ Il-kronoloġija ta' min?
+Le mariage de 1912 ¦ Martesa e vitit 1912 ¦ Iż-żwieġ tal-1912
+14 mai 1912 · ¦ 14 maj 1912 · ¦ 14 ta' Mejju 1912 ·
+vers 1880 ¦ rreth 1880 ¦ madwar 1880
+bois, laiton ¦ dru, tunxh ¦ injam, ottoni
+Samedi ¦ E shtunë ¦ Is-Sibt
+Dimanche ¦ E diel ¦ Il-Ħadd
+Dis-nous combien vous serez ¦ Na thuaj sa do të jeni ¦ Għidilna kemm se tkunu
+{nom} et les siens dans l’histoire ¦ {nom} dhe të tijtë në histori ¦ {nom} u familtu fl-istorja
+Les nôtres à {x} ¦ Të nostrit në {x} ¦ In-nies tagħna f'{x}
+# site web blocs
+Quel diagramme ? ¦ Cilin diagram? ¦ Liema dijagramma?
+Graphiques → Mes diagrammes ¦ Grafikët → Diagramet e mia ¦ Grafiċi → Id-dijagrammi tiegħi
+Trois colonnes ¦ Tre kolona ¦ Tliet kolonni
+L’image du site ¦ Imazhi i faqes ¦ L-istampa tas-sit
+Les images de la galerie ¦ Imazhet e galerisë ¦ L-istampi tal-gallerija
+De quelle famille parle le site ? (la personne de départ) ¦ Për cilën familje flet faqja? (personi i nisjes) ¦ Minn liema familja jitkellem is-sit? (il-persuna tal-bidu)
+Quel ancêtre ? ¦ Cilin paraardhës? ¦ Liema antenat?
+Son arbre ¦ Pema e tij ¦ Is-siġra tiegħu
+Mon atelier ¦ Punishtja ime ¦ L-atelier tiegħi
+Titre {x} ¦ Titulli {x} ¦ Titolu {x}
+Diagramme {nom} ¦ Diagrami {nom} ¦ Dijagramma {nom}
+# site web code
+Choisir le mot suivant pareil ¦ Zgjidh fjalën e ardhshme identike ¦ Agħżel il-kelma ta' wara identika
+Déplacer la ligne ¦ Zhvendos rreshtin ¦ Ċaqlaq il-linja
+Retrait de la ligne ¦ Zhvendosja e rreshtit ¦ Indentazzjoni tal-linja
+Remplacer (⌥⌘F) ¦ Zëvendëso (⌥⌘F) ¦ Ibdel (⌥⌘F)
+Remplacer celui-ci ¦ Zëvendëso këtë ¦ Ibdel dan
+Commenter (⌘/) ¦ Komento (⌘/) ¦ Ikkummenta (⌘/)
+# site web compat
+Sans risque : juste un peu plus lent ailleurs. ¦ Pa rrezik: vetëm pak më ngadalë gjetkë. ¦ Ebda riskju: biss ftit aktar bil-mod xort'oħra.
+Sans risque : ailleurs, plusieurs volets peuvent rester ouverts. ¦ Pa rrezik: gjetkë, disa panele mund të mbeten të hapura. ¦ Ebda riskju: xort'oħra, diversi pannelli jistgħu jibqgħu miftuħa.
+# site web
+Entre … et … px ¦ Midis … dhe … px ¦ Bejn … u … px
+Écran tactile (sans souris) ¦ Ekran me prekje (pa miun) ¦ Skrin tat-tattu (mingħajr maws)
+Requête écrite à la main ¦ Kërkesë e shkruar me dorë ¦ Kwerija miktuba bl-id
+Contenu principal ¦ Përmbajtja kryesore ¦ Kontenut prinċipali
+Menu (tenu à jour) ¦ Menuja (e mbajtur e përditësuar) ¦ Menu (miżmum aġġornat)
+Panneau de gauche ¦ Paneli i majtë ¦ Pannell tax-xellug
+Blocs · Pages · Styles ¦ Blloqe · Faqe · Stile ¦ Blokki · Paġni · Stili
+Navigateurs ¦ Shfletuesit ¦ Browsers
+Fichiers ouverts ¦ Skedarët e hapur ¦ Fajls miftuħa
+Deux fichiers ¦ Dy skedarë ¦ Żewġ fajls
+Visuel ¦ Vizuale ¦ Viżwali
+Panneau de gauche (Blocs, Pages, Styles) ¦ Paneli i majtë (Blloqe, Faqe, Stile) ¦ Pannell tax-xellug (Blokki, Paġni, Stili)
+Bloc impossible à remplir ¦ Bllok që s'mbushet dot ¦ Blokk li ma jimtlix
+Tablette paysage ¦ Tablet horizontal ¦ Tablet orizzontali
+Chercher : clic, cacher, charger, liste ¦ Kërko: klik, fshih, ngarko, listë ¦ Fittex: klikk, aħbi, ikkarika, lista
+Attributs ¦ Atributet ¦ Attributi
+/ Écrire dans le code ¦ / Shkruaj në kod ¦ / Ikteb fil-kodiċi
+Norme ¦ Standardi ¦ Standard
+/ Écrire dans le JS ¦ / Shkruaj në JS ¦ / Ikteb fil-JS
+Sans fond (dessin simple) ¦ Pa sfond (vizatim i thjeshtë) ¦ Mingħajr sfond (dessin sempliċi)
+Droite ⟹ ¦ Djathtas ⟹ ¦ Lemin ⟹
+# site web
+Changer de site ¦ Ndrysho sajtin ¦ Ibdel is-sit
+Enregistrer et changer ¦ Ruaj dhe ndrysho ¦ Issejvja u ibdel
+Chemin copié. ¦ Rruga u kopjua. ¦ Il-path ġie kkupjat.
+Feuille de styles (.css) ¦ Fleta e stileve (.css) ¦ Fajl tal-istil (.css)
+Supprimer le fichier ¦ Fshi skedarin ¦ Ħassar il-fajl
+J’envoie le site ¦ Po e dërgoj sajtin ¦ Qed nibgħat is-sit
+{x}/ supprimé ({y}) ¦ {x}/ u fshi ({y}) ¦ {x}/ imħassar ({y})
+« {x} » retiré de la page ¦ «{x}» u hoq nga faqja ¦ “{x}” ġie mneħħi mill-paġna
+Mes sites ({x}) ¦ Sajtet e mia ({x}) ¦ Is-siti tiegħi ({x})
+{x} (format) ¦ {x} (formati) ¦ {x} (format)
+{x} (plus de 1 Mo) ¦ {x} (mbi 1 MB) ¦ {x} (aktar minn 1 MB)
+{x} (8 Mo en tout au plus) ¦ {x} (8 MB gjithsej më së shumti) ¦ {x} (8 MB total fil-massimu)
+{x} (illisible) ¦ {x} (i palexueshëm) ¦ {x} (mhux leġibbli)
+# slideshow
+Ajoute des lieux au trajet (panneau de droite) ¦ Shto vende te rruga (paneli i djathtë) ¦ Żid postijiet mal-mogħdija (pannell tal-lemin)
+Ajoute des photos, un titre ou une carte (à gauche) ¦ Shto foto, një titull ose një hartë (majtas) ¦ Żid ritratti, titlu jew mappa (fuq ix-xellug)
+Mon diaporama ¦ Shfaqja ime me rrëshqitje ¦ Id-dijaporama tiegħi
+Titre sur la carte ¦ Titulli në hartë ¦ Titlu fuq il-mappa
+Texte (légende) ¦ Tekst (përshkrim) ¦ Test (kaptjin)
+Enregistrement… (⏹ pour arrêter) ¦ Regjistrimi… (⏹ për ndalim) ¦ Qed jiġi reġistrat… (⏹ biex tieqaf)
+Planche (6 par page) ¦ Fletë kontakti (6 për faqe) ¦ Kolla (6 kull paġna)
+Les lieux de la vie de qui ? ¦ Vendet e jetës së kujt? ¦ Postijiet tal-ħajja ta’ min?
+{x} Diapositive {y} ¦ {x} Rrëshqitja {y} ¦ {x} Slajd {y}
+Envoi de {a}… ¦ Po ngarkohet {a}… ¦ Qed jintbagħat {a}…
+Voix — {nom} — diapositive {x} ¦ Zëri — {nom} — rrëshqitja {x} ¦ Leħen — {nom} — slajd {x}
+Préparation {a} / {b}… ¦ Po përgatitet {a} / {b}… ¦ Qed tiġi ppreparata {a} / {b}…
+{x} — diaporama ¦ {x} — shfaqje me rrëshqitje ¦ {x} — dijaporama
+# socface
+Ligne suivante › ¦ Rreshti tjetër › ¦ Linja li jmiss ›
+Recherche · Archives en ligne ¦ Kërko · Arkiva online ¦ Fittex · Arkivji online
+Relier à {x}{y} · {z} % · {v} ¦ Lidh me {x}{y} · {z} % · {v} ¦ Għaqqad ma’ {x}{y} · {z} % · {v}
+Recensement de {x}{y}{z} {v} ¦ Regjistrimi i popullsisë: {x}{y}{z} {v} ¦ Ċensiment ta’ {x}{y}{z} {v}
+{x}. Chaque foyer reste « À vérifier » jusqu’à ce que tu coches « Vérifié sur l’image ». ¦ {x}. Çdo familje mbetet «Për t’u kontrolluar» deri sa të shënosh «Kontrolluar në imazh». ¦ {x}. Kull dar tibqa’ “Biex jiġi ċċekkjat” sakemm tagħmel check fuq “Iċċekkjat mal-istampa”.
+Recensement de {x}{y} ¦ Regjistrimi i popullsisë: {x}{y} ¦ Ċensiment ta’ {x}{y}
+{x}. L’app ne se connecte jamais à FranceArchives : elle ouvre le site dans ton navigateur et lit seulement les fichiers que tu lui donnes. ¦ {x}. Aplikacioni nuk lidhet kurrë me FranceArchives: e hap faqen në shfletuesin tënd dhe lexon vetëm skedarët që i jep. ¦ {x}. L-app qatt ma tgħaqqad ma’ FranceArchives: tiftaħ is-sit fil-browser tiegħek u taqra biss il-fajls li tagħtiha.
+# sources ouvertes 3
+Militaire, prisonniers ¦ Ushtarakë, të burgosur ¦ Militari, priġunieri
+Sortie, corps ¦ Daljet, trupi ¦ Ħruġ, ġisem
+Rubriques ({x}) ¦ Seksionet ({x}) ¦ Sezzjonijiet ({x})
+# sources ouvertes 4
+Acte, registre ¦ Akti, regjistri ¦ Att, reġistru
+Monument de (commune) ¦ Përkujtorja e (komunës) ¦ Monument ta’ (komun)
+Page, image ¦ Faqja, imazhi ¦ Paġna, stampa
+# sources ouvertes 5
+Militaire, gendarme ¦ Ushtarakë, xhandar ¦ Militari, gendarm
+Domicile vers 1857 ¦ Banimi rreth vitit 1857 ¦ Residenza madwar 1857
+Services, campagnes ¦ Shërbimet, fushatat ¦ Servizzi, kampanji
+Entreprise (employeur) ¦ Kompania (punëdhënësi) ¦ Kumpannija (min iħaddem)
+# sources ouvertes 7
+Naissance lue ¦ Lindja e lexuar ¦ Twelid moqri
+Déjà sur la fiche ¦ Tashmë në kartelë ¦ Diġà fuq is-skeda
+# sources ouvertes
+N° de dossier (cote) ¦ Nr. i dosjes (shenja arkivore) ¦ Nru tal-fajl (referenza)
+# studio av
+Ajouter des rushes ¦ Shto rushes ¦ Żid rushes
+Ajouter un rush ¦ Shto një rush ¦ Żid rush
+Ajouter un son ¦ Shto një zë ¦ Żid ħoss
+Un passage sans voix sert d’exemple du souffle à enlever partout. ¦ Një pjesë pa zë shërben si shembull i zhurmës që duhet hequr kudo. ¦ Passaġġ bla leħen jservi ta’ eżempju tal-ħoss li għandu jitneħħa kullimkien.
+Fixe (pas de mouvement) ¦ Fikse (pa lëvizje) ¦ Stabbli (ebda moviment)
+Apparaît en fondu ¦ Shfaqet me zbehje ¦ Jidher b’fade-in
+Descend depuis le haut ¦ Zbret nga lart ¦ Jinżel mill-fuq
+Monte depuis le bas ¦ Ngrihet nga poshtë ¦ Jitla’ mit-isfel
+Grandit ¦ Rritet ¦ Jikber
+Arrive de loin (rapetisse) ¦ Vjen nga larg (zvogëlohet) ¦ Jasal mill-bogħod (jiċkien)
+Arrive en tournant ¦ Vjen duke u rrotulluar ¦ Jasal idur
+Se dévoile de gauche à droite ¦ Zbulohet nga e majta në të djathtë ¦ Jitkixxef minn xellug għal lemin
+Aucune (disparaît d’un coup) ¦ Asnjë (zhduket menjëherë) ¦ Xejn (jisparixxi f’daqqa)
+Disparaît en fondu ¦ Zhduket me zbehje ¦ Jisparixxi b’fade-out
+Rapetisse ¦ Zvogëlohet ¦ Jiċkien
+Part en tournant ¦ Largohet duke u rrotulluar ¦ Jitlaq idur
+Devient flou ¦ Bëhet i turbullt ¦ Isir imċajpar
+S’efface de gauche à droite ¦ Fshihet nga e majta në të djathtë ¦ Jitneħħa minn xellug għal lemin
+Bat doucement ¦ Pulson butë ¦ Jibqa’ jippulsa bil-mod
+Flotte ¦ Lundron ¦ Jintefa’
+Grossit lentement ¦ Rritet ngadalë ¦ Jikber bil-mod
+Défile de droite à gauche (bandeau) ¦ Rrëshqet nga e djathta në të majtë (shirit) ¦ Jiskrola minn lemin għal xellug (banda)
+Défile vers le haut (générique) ¦ Rrëshqet lart (kreditet) ¦ Jiskrola ’l fuq (krediti)
+Légère (petit fichier) ¦ E lehtë (skedar i vogël) ¦ Ħafif (fajl żgħir)
+Très haute (gros fichier) ¦ Shumë e lartë (skedar i madh) ¦ Għoli ħafna (fajl kbir)
+Vidéo principale (Vidéo 1) ¦ Video kryesore (Video 1) ¦ Vidjo prinċipali (Vidjo 1)
+Vitesse exacte ¦ Shpejtësi e saktë ¦ Veloċità eżatta
+Agrandir (cache les bords) ¦ Zmadho (fsheh skajet) ¦ Ikbar (jaħbi t-truf)
+cadre blanc ¦ kornizë e bardhë ¦ qafas abjad
+Boutons de vitesse ¦ Butonat e shpejtësisë ¦ Buttuni tal-veloċità
+Rushes dedans (sous-dossiers compris) ¦ Rushes brenda (përfshirë nënfletoret) ¦ Rushes ġewwa (inklużi s-sottofolders)
+Mon titre ¦ Titulli im ¦ It-titlu tiegħi
+Mon montage ¦ Montazhi im ¦ Il-montaġġ tiegħi
+Mise en page (livres de famille) ¦ Faqosja (libra familjare) ¦ Tqassim tal-paġna (kotba tal-familja)
+À droite de l’image ¦ Në të djathtë të imazhit ¦ Fuq il-lemin tal-istampa
+À gauche de l’image ¦ Në të majtë të imazhit ¦ Fuq ix-xellug tal-istampa
+À gauche (comme dans tous les éditeurs) ¦ Në të majtë (si në të gjithë redaktuesit) ¦ Fuq ix-xellug (bħal fl-editjaturi kollha)
+À côté de l’image (entre l’image et le panneau) ¦ Pranë imazhit (mes imazhit dhe panelit) ¦ Ħdejn l-istampa (bejn l-istampa u l-pannell)
+Tout à droite (après le panneau) ¦ Krejt në të djathtë (pas panelit) ¦ Eżatt fuq il-lemin (wara l-pannell)
+Comme avant (🎧 Modifier le son) ¦ Si më parë (🎧 Ndrysho zërin) ¦ Kif kien qabel (🎧 Editja l-ħoss)
+Comme avant, rangé (outils à gauche, barre en bas) ¦ Si më parë, i rregulluar (veglat majtas, shiriti poshtë) ¦ Kif kien qabel, imnaddaf (għodod fuq ix-xellug, barra fil-qiegħ)
+Le Son rapide ¦ Zëri i shpejtë ¦ Il-Ħoss Mgħaġġel
+{nom} (montage) ¦ {nom} (montazh) ¦ {nom} (montaġġ)
+Envoi ({x} Mo) ¦ Ngarkimi ({x} MB) ¦ Qed jintbagħat ({x} MB)
+Textes {x} ¦ Tekstet {x} ¦ Testi {x}
+Suivi… {x} % ¦ Ndjekja… {x} % ¦ Qed jiġi segwit… {x} %
+Suivi impossible : {x} ¦ Nuk mund të ndiqet: {x} ¦ Ma nistax nsegwi: {x}
+Temps introuvables : {x} ¦ Kohët nuk u gjetën: {x} ¦ Ħinijiet ma nstabux: {x}
+Enregistrement… {x} % ¦ Regjistrimi… {x} % ¦ Qed jiġi reġistrat… {x} %
+{x} (son) ¦ {x} (zë) ¦ {x} (ħoss)
+Taille {x} ¦ Madhësia {x} ¦ Daqs {x}
+Format {x}/{y} ({z}) — ¦ Formati {x}/{y} ({z}) — ¦ Format {x}/{y} ({z}) —
+Enregistrement des vidéos (par défaut){x} ¦ Ruajtja e videove (e parazgjedhur){x} ¦ Reġistrazzjoni tal-vidjows (default){x}
+# studio
+G Gras ¦ G Trashë ¦ G Bold
+I Italique ¦ I Pjerrët ¦ I Italic
+Menu Fichier ¦ Menuja Skedar ¦ Menu tal-Fajl
+Menu Objet ¦ Menuja Objekt ¦ Menu tal-Oġġett
+Menu Affichage ¦ Menuja Pamja ¦ Menu tal-Ħarsa
+T Texte (T) ¦ T Tekst (T) ¦ T Test (T)
+Barre d’outils · Police et taille (E5) ¦ Shiriti i veglave · Shkronja dhe madhësia (E5) ¦ Barra tal-għodod · Font u daqs (E5)
+Barre d’outils · Gras, italique ¦ Shiriti i veglave · Trashë, pjerrët ¦ Barra tal-għodod · Bold, italic
+Pᴄ Petites capitales ¦ Pᴄ Shkronja të vogla kapitale ¦ Pᴄ Kapitali żgħar
+Barre d’outils · Couleur et surlignage (C2) ¦ Shiriti i veglave · Ngjyra dhe theksimi (C2) ¦ Barra tal-għodod · Kulur u evidenzjar (C2)
+Barre d’outils · Paragraphe ¦ Shiriti i veglave · Paragrafi ¦ Barra tal-għodod · Paragrafu
+Barre d’outils · Insérer ¦ Shiriti i veglave · Fut ¦ Barra tal-għodod · Daħħal
+Barre d’outils · Relecture ¦ Shiriti i veglave · Rishikimi ¦ Barra tal-għodod · Reviżjoni
+Barre d’outils · Police et gras ¦ Shiriti i veglave · Shkronja dhe trashë ¦ Barra tal-għodod · Font u bold
+Barre d’outils · Couleurs (C2) ¦ Shiriti i veglave · Ngjyrat (C2) ¦ Barra tal-għodod · Kuluri (C2)
+Barre d’outils · Format de cellule ¦ Shiriti i veglave · Formati i qelizës ¦ Barra tal-għodod · Format taċ-ċellula
+.0 Une décimale de moins ¦ .0 Një shifër dhjetore më pak ¦ .0 Desimali waħda inqas
+.00 Une décimale de plus ¦ .00 Një shifër dhjetore më shumë ¦ .00 Desimali waħda aktar
+Barre d’outils · Bordures ¦ Shiriti i veglave · Kufijtë ¦ Barra tal-għodod · Xfafar
+Barre d’outils · Trier, filtrer, Σ ¦ Shiriti i veglave · Rendit, filtro, Σ ¦ Barra tal-għodod · Issortja, iffiltra, Σ
+Σ ▾ Somme, moyenne, nombre ¦ Σ ▾ Shuma, mesatarja, numërimi ¦ Σ ▾ Somma, medja, għadd
+Barre d’outils · Graphique ¦ Shiriti i veglave · Grafiku ¦ Barra tal-għodod · Grafika
+Menu Aligner ¦ Menuja Rreshtimi ¦ Menu tal-Allinjament
+Menu Blason ¦ Menuja Stema ¦ Menu tal-Arma
+Plume (clic : point, glisser : courbe) (P) ¦ Penë (klikim: pikë, tërheqje: kurbë) (P) ¦ Pinna (klikk: punt, iġġorr: kurva) (P)
+100 %+Ajuster1:1 ¦ 100 %+Përshtat1:1 ¦ 100 %+Adatta1:1
+Taille 18 [ ] ¦ Madhësia 18 [ ] ¦ Daqs 18 [ ]
+Opacité 100 % ¦ Errësia 100 % ¦ Opaċità 100 %
+Gomme (E) ¦ Gomë (E) ¦ Mazz (E)
+Exposition 0 ¦ Ekspozimi 0 ¦ Esponiment 0
+Luminosité 0 ¦ Ndriçimi 0 ¦ Dawl 0
+Contraste 0 ¦ Kontrasti 0 ¦ Kuntrast 0
+Ombres 0 ¦ Hijet 0 ¦ Dell 0
+Hautes lumières 0 ¦ Dritat e forta 0 ¦ Dwal qawwi 0
+Saturation 0 ¦ Ngopja 0 ¦ Saturazzjoni 0
+Chaleur 0 ¦ Ngrohtësia 0 ¦ Sħana 0
+Noir et blanc Sépia Négatif ¦ Bardhë e zezë Sepia Negativ ¦ Iswed u abjad Seppja Negattiv
+Clic sur la courbe : ajouter un point · glisser : le déplace ¦ Klikim në kurbë: shto pikë · tërheqje: e zhvendos ¦ Klikk fuq il-kurva: żid punt · iġġorr: iċċaqlqu
+Onglets de droite ¦ Skedat e djathta ¦ Tabs fuq il-lemin
+Menu Page ¦ Menuja Faqja ¦ Menu tal-Paġna
+utiliser ¦ përdor ¦ uża
+Filtre dynamique ¦ Filtër dinamik ¦ Filtru dinamiku
+Calque de texte ¦ Shtresë teksti ¦ Saff tat-test
+Calque de motif ¦ Shtresë modeli ¦ Saff tal-mudell
+fx Effets ¦ fx Efektet ¦ fx Effetti
+Gamme agrandie ¦ Gamë e zgjeruar ¦ Firxa mkabbra
+Calque de colorisation ¦ Shtresë ngjyrosjeje ¦ Saff tal-kulur
+Calque de couleurs (pinceau) ¦ Shtresë ngjyrash (penel) ¦ Saff tal-kulur (pinzell)
+Ma retouche ¦ Retushimi im ¦ Ir-ritokk tiegħi
+Projets de retouche ¦ Projektet e retushimit ¦ Proġetti tar-ritokk
+Utiliser comme portraits ({x}) ¦ Përdor si portrete ({x}) ¦ Uża bħala ritratti ({x})
+({x} touches) ¦ ({x} prekje) ¦ ({x} tikek)
+# successions
+Meubles, linge, outils ¦ Mobilje, rroba, vegla ¦ Għamara, drappijiet, għodod
+Autre bien ¦ Pasuri tjetër ¦ Proprjetà oħra
+Transmission ¦ Transmetimi ¦ Trasmissjoni
+Nouvel acte ¦ Akt i ri ¦ Att ġdid
+1 200 livres 5 sols ¦ 1 200 livres 5 sols ¦ 1 200 livres 5 sols
+{x} L’acte ¦ {x} Akti ¦ {x} L-att
+# successoral dossiers
+Dans une généalogie à part ¦ Në një pemë të veçantë familjare ¦ F’siġra tal-familja separata
+# successoral droit
+Voisins, mairie ¦ Fqinjët, bashkia ¦ Ġirien, kunsill
+Mort avant ¦ Vdiq më parë ¦ Miet qabel
+# successoral plus7 core
+Mort avant ou renonçant : représenté ¦ Vdiq para ose hoqi dorë: përfaqësuar ¦ Mejjet qabel jew rinunzja: rappreżentat
+# successoral plus7
+Valide ¦ I vlefshëm ¦ Validu
+Bientôt expirée ¦ Skadon së shpejti ¦ Qed jiskadi qrib
+Expirée ¦ I skaduar ¦ Skadut
+Pas notée ¦ Pa u shënuar ¦ Mhux notat
+# suivi fiche
+Patte gauche ¦ Këmba e majtë ¦ Sieq xellugi
+Patte droite ¦ Këmba e djathtë ¦ Sieq lemin
+Baguage ¦ Unazimi ¦ Ringjar
+Adulte ¦ I rritur ¦ Adult
+15 chiffres ¦ 15 shifra ¦ 15-il ċifra
+Nom scientifique ¦ Emri shkencor ¦ Isem xjentifiku
+12 mai 2025 ¦ 12 maj 2025 ¦ 12 ta’ Mejju 2025
+Perdu de vue ¦ Humbur gjurmën ¦ Intilef mill-ħarsa
+Gauche, en bas ¦ Majtas, poshtë ¦ Xellug, isfel
+Oreille gauche ¦ Veshi i majtë ¦ Widna xellugija
+Couleurs seules ¦ Vetëm ngjyrat ¦ Kuluri biss
+Autre cause ¦ Shkak tjetër ¦ Kawża oħra
+depuis ¦ që nga ¦ mill-
+parcourus ¦ të përshkuara ¦ mgħoddija
+Retirer les points ¦ Hiq pikat ¦ Neħħi l-punti
+{x} MARQUE ¦ {x} SHËNUAR ¦ {x} MARKA
+depuis {x}{y} ¦ që nga {x}{y} ¦ minn {x}{y}
+{nom} · observations ¦ {nom} · vëzhgime ¦ {nom} · osservazzjonijiet
+# suivi partage
+Les photos et les sons ¦ Fotot dhe tingujt ¦ Ir-ritratti u l-ħsejjes
+Conflits ¦ Konflikte ¦ Kunflitti
+Garder le mien ¦ Mbaje timen ¦ Żomm tiegħi
+Prendre le sien ¦ Merre të tijën ¦ Ħu tagħhom
+Garder le mien (« {x} ») ¦ Mbaje timen («{x}») ¦ Żomm tiegħi (“{x}”)
+Prendre le sien (« {x} ») ¦ Merre të tijën («{x}») ¦ Ħu tagħhom (“{x}”)
+# suivi soins
+Dernier poids (g) ¦ Pesha e fundit (g) ¦ L-aħħar piż (g)
+Yeux ouverts ¦ Sytë të hapur ¦ Għajnejn miftuħa
+# suivi
+Lue en entier ¦ E lexuar plotësisht ¦ Maqrija kollha
+Lecture partielle ¦ Leximi i pjesshëm ¦ Qari parzjali
+Quand, où, qui a été vu, et si la bague a été bien lue. ¦ Kur, ku, kush u pa, dhe nëse unaza u lexua saktë. ¦ Meta, fejn, min ġie osservat, u jekk ir-ringiegħ inqara sew.
+Les comptages datés d’un site (dortoir, nids…) et leur courbe. ¦ Numërimet e datuara të një vendi (strehë, fole…) dhe kurba e tyre. ¦ L-għadd datat ta’ sit (dormitorju, bjut…) u l-kurva tiegħu.
+animaux vus par mois ¦ kafshë të parë në muaj ¦ annimali osservati kull xahar
+Causes de blessures les plus fréquentes ¦ Shkaqet më të shpeshta të lëndimeve ¦ L-iktar kawżi komuni ta’ feriti
+Dortoir ¦ Strehë ¦ Dormitorju
+Jeunes ¦ Të rinj ¦ Żgħażagħ
+Espèce et site de la page enregistrés. ¦ Specia dhe vendi i faqes u ruajtën. ¦ Speċi u sit tal-paġna rreġistrati.
+Page renommée. ¦ Faqja u riemërua. ¦ Paġna rrinominata.
+Bloc mis dans le tableau de bord, page « Vue d’ensemble » ¦ Blloku u shtua në panel, faqja «Pamje e përgjithshme» ¦ Blokk imqiegħed fil-pannell, paġna “Ħarsa ġenerali”
+animaux suivis ¦ kafshë të ndjekura ¦ annimali segwiti
+observations · ¦ vëzhgime · ¦ osservazzjonijiet ·
+Animaux vus par mois · ¦ Kafshë të parë në muaj · ¦ Annimali osservati kull xahar ·
+Jamais revus depuis ¦ Nuk u pa më që nga ¦ Qatt ma reġgħu nraw minn
+Site de suivi (facultatif) ¦ Vendi i monitorimit (opsional) ¦ Sit ta’ monitoraġġ (fakultattiv)
+Code lu ¦ Kodi i lexuar ¦ Kodiċi maqra
+Photos, sons ¦ Foto, tinguj ¦ Ritratti, ħsejjes
+Listes · Animaux ¦ Lista · Kafshë ¦ Listi · Annimali
+Sites ¦ Vendet ¦ Siti
+Pas revus depuis 6 mois ¦ Nuk u panë për 6 muaj ¦ Ma reġgħux inraw minn 6 xhur
+Vus il y a longtemps ¦ Të parë prej kohësh ¦ Rawhom ilu
+Listes · Recensement ¦ Lista · Regjistrimi ¦ Listi · Ċensiment
+Comptages ¦ Numërime ¦ Għadd
+observations ¦ vëzhgime ¦ osservazzjonijiet
+Suivi depuis ¦ Ndjekur që nga ¦ Imsegwi minn
+mars 2024 ¦ mars 2024 ¦ Marzu 2024
+2 janvier 2026 ¦ 2 janar 2026 ¦ 2 ta’ Jannar 2026
+Membres actuels ¦ Anëtarët aktualë ¦ Membri attwali
+« {nom} » s’affichera à l’ouverture. ¦ «{nom}» do të shfaqet në hapje. ¦ “{nom}” se jidher meta tiftaħ.
+observations · {x} ¦ vëzhgime · {x} ¦ osservazzjonijiet · {x}
+{nom} — observations ¦ {nom} — vëzhgime ¦ {nom} — osservazzjonijiet
+Tous les points ({x}) ¦ Të gjitha pikat ({x}) ¦ Il-punti kollha ({x})
+# tableur base
+Ne plus tenir à jour ¦ Mos e mbaj më të përditësuar ¦ Tibqax taġġornaha
+N° maison ¦ Nr. i shtëpisë ¦ Nru tad-dar
+N° ménage ¦ Nr. i familjes ¦ Nru tal-familja
+Patron ¦ Punëdhënësi ¦ Min iħaddem
+# tableur cibles
+Fiche (se relie dans la page) ¦ Kartelë (lidhet në faqe) ¦ Skeda (tgħaqqad fil-paġna)
+# tableur outils
+Remplissage instantané ¦ Plotësim i menjëhershëm ¦ Mili istantanju
+Sous-totaux ¦ Nëntotalet ¦ Subtotali
+Replier le détail ¦ Palos detajet ¦ Agħlaq id-dettall
+Déplier le détail ¦ Hap detajet ¦ Iftaħ id-dettall
+Valeur cible ¦ Vlera e synuar ¦ Valur fil-mira
+Mini-graphique ¦ Mini-grafik ¦ Mini-grafika
+Sous-totaux {x} ¦ Nëntotalet {x} ¦ Subtotali {x}
+# tableur plus
+Tableau croisé dynamique ¦ Tabelë përmbledhëse ¦ Tabella pivot
+# tableur v1a
+Revenir à une version ¦ Kthehu te një version ¦ Erġa’ lura għal verżjoni
+Doublons approchants ¦ Dublikata të ngjashme ¦ Duplikati viċini
+# tableur
+N° foyer ¦ Nr. i familjes ¦ Nru tal-familja
+Parrain / témoin ¦ Kumbar / dëshmitar ¦ Parrinu / xhud
+Abonnements ¦ Abonimet ¦ Abbonamenti
+Acte de mariage (AD) ¦ Akti i martesës (AD) ¦ Att taż-żwieġ (AD)
+Abonnement en ligne ¦ Abonim në internet ¦ Abbonament online
+Sols ¦ Sols ¦ Sols
+En deniers ¦ Në deniers ¦ F’deniers
+Soit (livres, sols, deniers) ¦ Domethënë (livres, sols, deniers) ¦ Jiġifieri (livres, sols, deniers)
+Matricules ¦ Regjistrat ushtarakë ¦ Rekords militari
+Saisie ¦ Hyrja e të dhënave ¦ Dħul tad-dejta
+Mise en forme effacée ¦ Formatimi u pastrua ¦ Format imħassar
+Effacer tout ¦ Pastro gjithçka ¦ Ħassar kollox
+Recopie ¦ Mbush ¦ Ikopja
+Texte en colonnes ¦ Tekst në kolona ¦ Test f’kolonni
+Nouvelle feuille ¦ Fletë e re ¦ Fuljett ġdid
+Ranger les feuilles ¦ Rendit fletët ¦ Irranġa l-fuljetti
+# tabs
+Diagrammes (Graphiques) ¦ Diagrame (Grafikë) ¦ Dijagrammi (Grafiċi)
+Statistiques (Graphiques) ¦ Statistika (Grafikë) ¦ Statistika (Grafiċi)
+Mes graphiques (Graphiques) ¦ Grafikët e mi (Grafikë) ¦ Il-grafiċi tiegħi (Grafiċi)
+largeur habituelle ¦ gjerësia e zakonshme ¦ wisa’ tas-soltu
+Mon bureau de recherche ¦ Tavolina ime e kërkimit ¦ Id-desk tar-riċerka tiegħi
+Le coin de la famille ¦ Qoshja e familjes ¦ Il-kantuniera tal-familja
+dupliquer ¦ kopjo ¦ ikklona
+Fichier d’onglet illisible ¦ Skedari i skedës është i palexueshëm ¦ Fajl tat-tab mhux leġġibbli
+Raccourci vers un écran ¦ Shkurtore për në një ekran ¦ Shortcut lejn skrin
+Copie du tableau de bord ¦ Kopje e panelit ¦ Kopja tal-pannell
+Un de mes onglets ¦ Një nga skedat e mia ¦ Wieħed mit-tabs tiegħi
+Mon tableau de bord ¦ Paneli im ¦ Il-pannell tiegħi
+À moi ¦ Të miat ¦ Tiegħi
+un graphique ¦ një grafik ¦ grafika
+Onglet importé ¦ Skedë e importuar ¦ Tab importat
+Les {x} widgets du tableau de bord, dans le même ordre, à arranger à ta façon. ¦ Të {x} widget-et e panelit, në të njëjtën renditje, për t’i rregulluar sipas dëshirës. ¦ Il-{x} widgets tal-pannell, fl-istess ordni, biex tirranġahom kif trid.
+après « {x} » ¦ pas «{x}» ¦ wara “{x}”
+# telech i
+Sucreries ¦ Sucreries ¦ Sucreries
+# telech k
+Wikidata (CC0) ; liens vers les registres officiels ¦ Wikidata (CC0); lidhje me regjistrat zyrtarë ¦ Wikidata (CC0); links għar-reġistri uffiċjali
+# telech l
+Wikidata · monuments aux morts ¦ Wikidata · përmendoret e luftës ¦ Wikidata · tifkiriet tal-gwerra
+Vaut ¦ Vlen ¦ Valur
+# terre mots
+Son nom et ses habitants ¦ Emri dhe banorët e tij ¦ Ismu u l-abitanti tiegħu
+Sorte de mot ¦ Lloji i fjalës ¦ Tip ta’ kelma
+Citation (anglais) ¦ Citim (anglisht) ¦ Kwotazzjoni (Ingliż)
+# tools
+Depuis (si connu) ¦ Që nga (nëse dihet) ¦ Minn (jekk magħruf)
+Envoyer mes modifications ¦ Dërgo ndryshimet e mia ¦ Ibgħat il-bidliet tiegħi
+Paquet illisible ¦ Paketë e palexueshme ¦ Pakkett mhux leġġibbli
+{x}{y}. Coche ce que tu acceptes. Les conflits (tu as aussi modifié la même chose) sont décochés : regarde-les. ¦ {x}{y}. Zgjidh ato që pranon. Konfliktet (ke ndryshuar edhe ti të njëjtën gjë) janë të pazgjedhura: shiko-i. ¦ {x}{y}. Immarka dak li taċċetta. Il-kunflitti (int ukoll biddilt l-istess ħaġa) mhumiex immarkati: ara-them.
+# traitement texte cmd
+Clic ¦ Klik ¦ Ikklikkja
+# traitement texte fichiers
+Compte rendu de recherche ¦ Raporti i kërkimit ¦ Rapport ta’ riċerka
+# traitement texte fusion
+Fiche d’identité ¦ Fleta e identitetit ¦ Karta tal-identità
+Ce que je sais d’autre ¦ Çfarë di tjetër ¦ Dak li nafu ieħor
+# traitement texte outils
+Ce que la famille raconte ¦ Çfarë thotë familja ¦ Dak li tgħid il-familja
+Les souvenirs, les anecdotes, ce qu’on disait d’elle ou de lui ¦ Kujtimet, anekdotat, çfarë thuhej për të ose për të ¦ Il-memorji, l-anedotti, dak li kien jingħad dwarha jew dwaru
+Les questions de départ, les personnes ¦ Pyetjet fillestare, personat ¦ Il-mistoqsijiet tal-bidu, in-nies
+Prochaine cote à voir ¦ Shenja e radhës arkivore për t’u parë ¦ Is-sit li jmiss li għandu jiġi eżaminat
+Une lettre à écrire ¦ Një letër për të shkruar ¦ Ittra li trid tikteb
+Ce que je cherche à savoir, en une ou deux phrases. ¦ Çfarë po përpiqem të mësoj, në një ose dy fjali. ¦ Dak li qed nipprova nsib, f’sentenza jew tnejn.
+Ce que l’on sait déjà ¦ Çfarë dihet tashmë ¦ Dak li diġà magħruf
+Ce qui concorde, ce qui se contredit, les hypothèses. ¦ Çfarë përputhet, çfarë kundërshtohet, hipotezat. ¦ Dak li jaqbel, dak li jikkontradixxi, l-ipoteżijiet.
+Ce que je retiens, et ce qu’il reste à chercher. ¦ Çfarë përfundoj, dhe çfarë mbetet për të kërkuar. ¦ Dak li nikkonkludi, u dak li għad irid jinstab.
+Le texte de l’acte, ligne à ligne ¦ Teksti i aktit, rresht pas rreshti ¦ It-test tal-att, linja b’linja
+Un sous-titre ¦ Një nëntitull ¦ Sottotitlu
+Diagramme illisible. ¦ Diagram i palexueshëm. ¦ Dijagramma mhux leġġibbli.
+# transcribe
+Grec ancien ¦ Greqishtja e lashtë ¦ Grieg Antik
+Avant « Mettre dans la {x} » ¦ Para «Vendose në {x}» ¦ Qabel “Poġġi fil-{x}”
+# tresors ciel
+Croix du Sud ¦ Kryqi i Jugut ¦ Salib ta’ Nofsinhar
+# tresors listes
+Bougies ¦ Qirinj ¦ Xemgħat
+Sans mot de passe ¦ Pa fjalëkalim ¦ Mingħajr password
+Actes manquants ¦ Akte që mungojnë ¦ Atti nieqsa
+Listes › Actes manquants ¦ Lista › Akte që mungojnë ¦ Listi › Atti nieqsa
+# tresors lot21b
+Cuisine bretonne ¦ Kuzhina bretone ¦ Kok Bretoni
+Cuisine provençale ¦ Kuzhina provensale ¦ Kok Provinċjali
+Cuisine normande ¦ Kuzhina normande ¦ Kok Normann
+Cuisine française ¦ Kuzhina franceze ¦ Kok Franċiż
+{x} (Wikipédia) — {y} ¦ {x} (Wikipedia) — {y} ¦ {x} (Wikipedija) — {y}
+{x} (Wikipédia) ¦ {x} (Wikipedia) ¦ {x} (Wikipedija)
+# tresors lot21ter
+Je suis né il y a bien longtemps ¦ Kam lindur shumë kohë më parë ¦ Twilidt ilu ħafna żmien
+Je suis née il y a bien longtemps ¦ Kam lindur shumë kohë më parë ¦ Twilidt ilu ħafna żmien
+# tresors lot28d
+Sol♯ ¦ Sol♯ ¦ Sol♯
+# tresors memoire
+Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Ku ke lindur, dhe në cilën shtëpi je rritur? ¦ Fejn twieldet int, u f’liema dar kibret?
+Qui était la personne la plus importante pour toi, petit·e ? ¦ Kush ishte personi më i rëndësishëm për ty kur ishe i vogël? ¦ Min kien l-iktar persuna importanti għalik meta kont żgħir?
+Jusqu’à quel âge es-tu allé·e à l’école, et pourquoi ? ¦ Deri në çfarë moshe ke shkuar në shkollë, dhe pse? ¦ Sa liema età mort l-iskola, u għaliex?
+De quoi es-tu le plus fier ou la plus fière dans ton métier ? ¦ Çfarë të bën më krenar në punën tënde? ¦ X’inti l-iktar kburi minnu fix-xogħol tiegħek?
+# tresors t2 livret
+Sommaire (titre) ¦ Përmbajtja (titulli) ¦ Sommarju (titolu)
+# tresors widgets
+Il y a 100 ans ¦ Para 100 vitesh ¦ Ilu 100 sena
+Gros titre ¦ Titulli kryesor ¦ Titlu ewlieni
+Autres nouvelles ¦ Lajme të tjera ¦ Aħbarijiet oħra
+# tresors
+Tampons ¦ Vulat ¦ Timbri
+# vector cards
+Menu 10 × 25 cm ¦ Menu 10 × 25 cm ¦ Menu 10 × 25 cm
+Marque-page 5 × 15 cm ¦ Shenjues faqesh 5 × 15 cm ¦ Segnalibru 5 × 15 cm
+Affiche A4 (21 × 29,7 cm) ¦ Poster A4 (21 × 29,7 cm) ¦ Poster A4 (21 × 29,7 cm)
+Affiche A3 (29,7 × 42 cm) ¦ Poster A3 (29,7 × 42 cm) ¦ Poster A3 (29,7 × 42 cm)
+Affiche 40 × 60 cm ¦ Poster 40 × 60 cm ¦ Poster 40 × 60 cm
+Affiche A2 (42 × 59,4 cm) ¦ Poster A2 (42 × 59,4 cm) ¦ Poster A2 (42 × 59,4 cm)
+Affiche 50 × 70 cm ¦ Poster 50 × 70 cm ¦ Poster 50 × 70 cm
+Affiche A1 (59,4 × 84,1 cm) ¦ Poster A1 (59,4 × 84,1 cm) ¦ Poster A1 (59,4 × 84,1 cm)
+Affiche 60 × 80 cm ¦ Poster 60 × 80 cm ¦ Poster 60 × 80 cm
+Écran et réseaux ¦ Ekrani dhe rrjetet sociale ¦ Skrin u midja soċjali
+Carré (1080 × 1080 px) ¦ Katror (1080 × 1080 px) ¦ Kwadru (1080 × 1080 px)
+Courriel (600 × 800 px) ¦ Email (600 × 800 px) ¦ Email (600 × 800 px)
+Écran 16:9 (1920 × 1080 px) ¦ Ekran 16:9 (1920 × 1080 px) ¦ Skrin 16:9 (1920 × 1080 px)
+Deuil (bordure noire) ¦ Zi (kufi i zi) ¦ Lutt (bord iswed)
+Poids, taille ¦ Pesha, gjatësia ¦ Piż, tul
+La cérémonie sera suivie d’un repas en famille ¦ Ceremonia do të ndiqet nga një drekë familjare ¦ Iċ-ċerimonja tiġi segwita minn pranzu tal-familja
+Les mariés (grand) ¦ Çiftin e rinj (i madh) ¦ Iż-żewġ sponsi (kbir)
+La famille (grand) ¦ Familja (e madhe) ¦ Il-familja (kbira)
+Noces (anniversaire de mariage) ¦ Përvjetori i martesës ¦ Anniversarju taż-żwieġ
+Les époux (grand) ¦ Bashkëshortët (të mëdhenj) ¦ Iż-żewġ konjuġi (kbir)
+Texte de l’avis ¦ Teksti i njoftimit ¦ Test tal-avviż
+Vous êtes invités ¦ Jeni të ftuar ¦ Intom mistiedna
+Menu, programme ¦ Menu, program ¦ Menu, programm
+Filets ¦ Vijat (filete) ¦ Linji (filetti)
+Quatre-feuilles ¦ Katërfolësh ¦ Erba’ weraq
+Rosace double ¦ Rozetë e dyfishtë ¦ Rożetta doppja
+Filet double ¦ Vijë e dyfishtë ¦ Linja doppja
+Recto-verso ¦ Dy faqe ¦ Fuq iż-żewġ naħat
+Dos (4e de couverture) ¦ Prapa (kopertina e 4-t) ¦ Wara (4 kopertina)
+Rabat (se replie dedans) ¦ Kapak (palosët brenda) ¦ Flap (jitpoġġa ġewwa)
+Volet 4 ¦ Paneli 4 ¦ Panel 4
+Volet 3 ¦ Paneli 3 ¦ Panel 3
+Ses enfants et toute la famille ¦ Fëmijët e tij dhe gjithë familja ¦ It-tfal tiegħu u l-familja kollha
+Noces de diamant ¦ Dasma e diamantit ¦ Għurs tad-dijamant
+Noces ¦ Dasma ¦ Għurs
+De la part de la famille. ¦ Nga familja. ¦ Mill-familja.
+Pliage ¦ Palosja ¦ Tpattija
+# vector map
+Plan ancien (parchemin) ¦ Hartë e vjetër (pergamenë) ¦ Mappa antika (perżmen)
+Voies ¦ Rrugët ¦ Toroq
+Grande route (nationale) ¦ Rrugë e madhe (kombëtare) ¦ Triq kbira (nazzjonali)
+Courbe de niveau ¦ Vijë konturi ¦ Linja ta’ kontorn
+Limite de province, de région ¦ Kufi i provincës, i rajonit ¦ Fruntiera tal-provinċja, tar-reġjun
+Limite de département ¦ Kufi i departamentit ¦ Fruntiera tad-dipartiment
+Limite de canton ¦ Kufi i kantonit ¦ Fruntiera tal-kanton
+Limite de commune ¦ Kufi i komunës ¦ Fruntiera tal-komun
+Limite de paroisse ¦ Kufi i famullisë ¦ Fruntiera tal-parroċċa
+Limite de domaine, de seigneurie ¦ Kufi i pronës, i feudit ¦ Fruntiera tad-dominju, tas-signorija
+Parc, jardin ¦ Park, kopsht ¦ Park, ġnien
+Parcelle (cadastre) ¦ Parcelë (kadastër) ¦ Parċella (kadastru)
+Usine, manufacture ¦ Fabrikë, punishte ¦ Fabbrika, manifattura
+Fontaine, lavoir ¦ Çezmë, lavatore ¦ Funtana, lavatur
+Arbre remarquable ¦ Pemë e shquar ¦ Siġra notevoli
+Pont (symbole) ¦ Urë (simbol) ¦ Pont (simbolu)
+Port, quai ¦ Port, breg ¦ Port, kaj
+Repère (famille) ¦ Shenjë (familje) ¦ Marka (familja)
+Ville (rond) ¦ Qytet (rreth) ¦ Belt (ċirku)
+Hameau (point) ¦ Fshat i vogël (pikë) ¦ Raħal (punt)
+Rue (texte libre) ¦ Rrugë (tekst i lirë) ¦ Triq (test liberu)
+Cartouche (titre) ¦ Kartelë (titull) ¦ Kartoċċ (titlu)
+Légende (automatique) ¦ Legjenda (automatike) ¦ Leġġenda (awtomatika)
+Cadre de carte (tout autour) ¦ Kornizë harte (përreth) ¦ Qafas tal-mappa (madwar)
+Routes et chemins ¦ Rrugë dhe shtigje ¦ Toroq u mogħdijiet
+Habillage (échelle, légende…) ¦ Stoli (shkallë, legjendë…) ¦ Arrangament (skala, leġġenda…)
+Mon élément ¦ Elementi im ¦ L-element tiegħi
+Zones (forêt, champ, lac, bourg…) ¦ Zona (pyll, fushë, liqen, fshat…) ¦ Żoni (foresta, għalqa, għadira, raħal…)
+Bâtiment (glisser un rectangle) ¦ Ndërtesë (tërhiq një drejtkëndësh) ¦ Bini (iġbed rettangolu)
+Limites, murs, haies, relief ¦ Kufij, mure, gardhe, relievi ¦ Limiti, ħitan, sigar, rilievi
+Bâtiment (rectangle) ¦ Ndërtesë (drejtkëndësh) ¦ Bini (rettangolu)
+Trait (route, rivière, limite…) ¦ Vijë (rrugë, lumë, kufi…) ¦ Linja (triq, xmara, limitu…)
+Zone (forêt, champ, lac…) ¦ Zonë (pyll, fushë, liqen…) ¦ Żona (foresta, għalqa, għadira…)
+Nom de lieu ¦ Emri i vendit ¦ Isem tal-post
+Montrer le groupe ¦ Shfaq grupin ¦ Uri l-grupp
+A3 paysage ¦ A3 horizontal ¦ A3 pajsaġġ
+A2 paysage ¦ A2 horizontal ¦ A2 pajsaġġ
+un carreau ¦ një katror ¦ kwadru wieħed
+Plan de ¦ Harta e ¦ Mappa ta’
+Relier à un lieu ¦ Lidh me një vend ¦ Għaqqad ma’ post
+Largeur couverte ¦ Gjerësia e mbuluar ¦ Wisa’ mgħotti
+Fichier de l’ordinateur ¦ Skedar nga kompjuteri ¦ Fajl mill-kompjuter
+Poser sur le plan ¦ Vendos mbi hartë ¦ Poġġi fuq il-mappa
+Image de référence retirée ¦ Imazhi i referencës u hoq ¦ Stampa ta’ referenza tneħħiet
+Prendre le papier ¦ Merr letrën ¦ Ħu l-karta
+Garder mon fond ¦ Mbaj sfondin tim ¦ Żomm l-isfond tiegħi
+Plan : réglage ¦ Harta: cilësimi ¦ Mappa: issettjar
+Habillage : un clic pour le poser ¦ Stoli: një klik për ta vendosur ¦ Arrangament: ikklikkja darba biex titpoġġa
+Glisse l’image de référence pour la caler sous le dessin ¦ Tërhiq imazhin e referencës për ta vendosur nën vizatim ¦ Iġbed l-istampa ta’ referenza biex tintrabat taħt id-disinn
+{x} · un carreau ¦ {x} · një katror ¦ {x} · kwadru wieħed
+{x} : un clic par point (glisser : courbe à la main) · double-clic ou Entrée pour finir · les courbes se lissent toutes seules ¦ {x}: një klik për pikë (tërhiq: kurbë me dorë) · klik dy herë ose Enter për të përfunduar · kurbat lëmohen vetvetiu ¦ {x}: ikklikkja darba għal kull punt (iġbed: kurva b’idejk) · ikklikkja darbtejn jew Enter biex tispiċċa · il-kurvi jillixxaw waħedhom
+{x} : un clic par coin · clic sur le 1er point, double-clic ou Entrée pour fermer ¦ {x}: një klik për cep · klik te pika e parë, dy herë ose Enter për ta mbyllur ¦ {x}: ikklikkja darba għal kull kantunjera · ikklikkja l-ewwel punt, darbtejn jew Enter biex tagħlaq
+# vector plus
+Ligne de cote ¦ Vijë matjeje ¦ Linja ta’ dimensjoni
+Grille de perspective ¦ Rrjetë perspektive ¦ Grilja ta’ perspettiva
+Point de fuite gauche ¦ Pika e largimit majtas ¦ Punt ta’ tluq xellug
+Point de fuite droit ¦ Pika e largimit djathtas ¦ Punt ta’ tluq lemin
+Grille de perspective cachée ¦ Rrjetë perspektive e fshehur ¦ Grilja ta’ perspettiva moħbija
+Plume (épais au milieu) ¦ Penë (e trashë në mes) ¦ Pinna (ħoxna f’nofs)
+Pinceau (irrégulier) ¦ Penel (i parregullt) ¦ Pinzell (irregolari)
+# vector seal
+Encre rouge ¦ Bojë e kuqe ¦ Linka ħamra
+Couleur d’origine ¦ Ngjyra origjinale ¦ Kulur oriġinali
+Capitales romaines ¦ Shkronja romake kapitale ¦ Kapitali Rumani
+— Lettres seules ¦ — Vetëm shkronjat ¦ — Ittri biss
+Cire rouge ¦ Dyll i kuq ¦ Kisi aħmar
+Cire verte ¦ Dyll i gjelbër ¦ Kisi aħdar
+Cire noire (deuil) ¦ Dyll i zi (zi) ¦ Kisi iswed (lutt)
+Cire ¦ Dyll ¦ Kisi
+Reflet de l’empreinte ¦ Shkëlqimi i gjurmës ¦ Dawl tal-impronta
+Filet intérieur ¦ Vijë e brendshme ¦ Linja interna
+Bout du ruban ¦ Skaji i shiritit ¦ Tarf tax-xerita
+Monogramme, cachet, tampon ¦ Monogram, vulë, stemp ¦ Monogramma, siġill, timbru
+Encre ↔ papier ¦ Bojë ↔ letër ¦ Linka ↔ karta
+Monogramme, cachet ¦ Monogram, vulë ¦ Monogramma, siġill
+{x} (ombre) ¦ {x} (hije) ¦ {x} (dell)
+{x} (reflet) ¦ {x} (shkëlqim) ¦ {x} (dawl)
+Monogramme {x} ¦ Monogram {x} ¦ Monogramma {x}
+Sceau {x} ¦ Vulë {x} ¦ Siġill {x}
+# vector tree
+Parchemin ancien ¦ Pergamenë e vjetër ¦ Perżmen antik
+Moderne (pastel) ¦ Modern (pastel) ¦ Modern (pastell)
+Aquarelle (doux) ¦ Akuarel (i butë) ¦ Akwarell (artab)
+Cadre 30 × 40 ¦ Kornizë 30 × 40 ¦ Qafas 30 × 40
+Cadre 40 × 50 ¦ Kornizë 40 × 50 ¦ Qafas 40 × 50
+Affiche 50 × 70 ¦ Poster 50 × 70 ¦ Poster 50 × 70
+Affiche 60 × 80 ¦ Poster 60 × 80 ¦ Poster 60 × 80
+Affiche 70 × 100 ¦ Poster 70 × 100 ¦ Poster 70 × 100
+Grande affiche 100 × 140 ¦ Poster i madh 100 × 140 ¦ Poster kbir 100 × 140
+Rouleau 90 × 200 ¦ Rul 90 × 200 ¦ Rulett 90 × 200
+Roue (cercle complet) ¦ Rrota (rreth i plotë) ¦ Roti (ċirku sħiħ)
+Tronc ¦ Trungu ¦ Qoxra
+Tronc et branches ¦ Trungu dhe degët ¦ Qoxra u fergħat
+Papier (fond) ¦ Letra (sfondi) ¦ Karta (sfond)
+Encre (textes, traits) ¦ Bojë (tekste, vija) ¦ Linka (testi, linji)
+Case de la personne ¦ Kutia e personit ¦ Kaxxa tal-persuna
+Côté paternel (2e teinte) ¦ Ana e atit (nuancë e dytë) ¦ In-naħa missierija (it-tieni tonalità)
+Côté maternel (2e teinte) ¦ Ana e nënës (nuancë e dytë) ¦ In-naħa ommijja (it-tieni tonalità)
+Cases vides ¦ Kutitë bosh ¦ Kaxxi vojta
+Tronc, branches, liens ¦ Trungu, degët, lidhjet ¦ Qoxra, fergħat, rabtiet
+Feuilles (2e teinte) ¦ Gjethet (nuancë e dytë) ¦ Weraq (it-tieni tonalità)
+Feuilles (3e teinte) ¦ Gjethet (nuancë e tretë) ¦ Weraq (it-tielet tonalità)
+Mes formats ¦ Formatet e mia ¦ Il-formati tiegħi
+Côté paternel / maternel ¦ Ana e atit / e nënës ¦ In-naħa missierija / ommijja
+Hommes / femmes ¦ Burra / gra ¦ Irġiel / nisa
+Dégradé par génération ¦ Gradient sipas brezit ¦ Gradjent skont il-ġenerazzjoni
+Prénom NOM sur une ligne ¦ Emri MBIEMRI në një rresht ¦ Isem KOGNOM fuq linja waħda
+{x}. (à trouver) ¦ {x}. (për t’u gjetur) ¦ {x}. (irid jinstab)
+Lien {x} ¦ Lidhja {x} ¦ Rabta {x}
+Ornement {x} ¦ Stoli {x} ¦ Dekorazzjoni {x}
+# vector
+Parti %a et %b ¦ Ndarë vertikalisht %a dhe %b ¦ Maqsum vertikalment %a u %b
+Coupé %a et %b ¦ Ndarë horizontalisht %a dhe %b ¦ Maqsum orizzontalment %a u %b
+Tranché %a et %b ¦ Ndarë diagonalisht %a dhe %b ¦ Maqsum dijagonalment %a u %b
+Taillé %a et %b ¦ Ndarë diagonalisht majtas %a dhe %b ¦ Maqsum dijagonalment mill-lemin %a u %b
+Or : points ¦ Ar: pika ¦ Deheb: tikek
+Argent : uni (blanc) ¦ Argjend: i njëngjyrshëm (i bardhë) ¦ Fidda: sempliċi (abjad)
+Gueules : traits verticaux ¦ Kuq: vija vertikale ¦ Aħmar: linji vertikali
+Azur : traits horizontaux ¦ Blu: vija horizontale ¦ Blu: linji orizzontali
+Remplissage ⇄ contour ¦ Mbushje ⇄ kontur ¦ Mili ⇄ kontorn
+Converti en tracé ¦ Shndërruar në shteg ¦ Maqlub f’mogħdija
+Couleur prise ¦ Ngjyra u zgjodh ¦ Kulur magħżul
+Image de référence déplacée ¦ Imazhi i referencës u zhvendos ¦ Stampa ta’ referenza mqiegħda

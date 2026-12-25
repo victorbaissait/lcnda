@@ -233,8 +233,8 @@ lien|beau-père ¦ πεθερός ¦ свекър/тъст
 lien|belle-fille ¦ νύφη ¦ снаха
 lien|gendre ¦ γαμπρός ¦ зет
 lien|beau-fils ¦ προγονός ¦ доведен син
-lien|belle-sœur ¦ κουνιάδα ¦ балдъза/зълва
-lien|beau-frère ¦ κουνιάδος ¦ шурей/девер
+lien|belle-sœur ¦ κουνιάδα ¦ снаха / балдъза / зълва
+lien|beau-frère ¦ κουνιάδος ¦ зет / шурей / девер
 ⚙️ Gérer les formes ({n}) ¦ ⚙️ Διαχείριση των σχημάτων ({n}) ¦ ⚙️ Управлявай фигурите ({n})
 Forme « {name} » supprimée ¦ Το σχήμα «{name}» διαγράφηκε ¦ Фигурата „{name}“ е изтрита
 Forme « {name} » importée : elle est dans le menu « Forme des avatars ». ¦ Το σχήμα «{name}» εισήχθη: είναι στο μενού «Σχήμα των avatar». ¦ Фигурата „{name}“ е импортирана: тя е в менюто „Форма на аватарите“.
@@ -690,7 +690,7 @@ Plus d’espace : on touche moins souvent le bouton d’à côté. ¦ Περισ
 Plus grandes, elles se voient de loin ; plus petites, les barres d’outils prennent moins de place. ¦ Μεγαλύτερα, φαίνονται από μακριά· μικρότερα, οι γραμμές εργαλείων πιάνουν λιγότερο χώρο. ¦ По-големи — виждат се отдалеч; по-малки — лентите с инструменти заемат по-малко място.
 Plus haut, la photo se voit mieux ; plus bas, la fiche commence plus tôt. Seulement pour le bandeau photo. ¦ Πιο ψηλά, η φωτογραφία φαίνεται καλύτερα· πιο χαμηλά, η καρτέλα ξεκινά νωρίτερα. Μόνο για την ταινία με φωτογραφία. ¦ По-високо — снимката се вижда по-добре; по-ниско — картонът започва по-рано. Само за лентата със снимка.
 Police des cadres ¦ Γραμματοσειρά των πλαισίων ¦ Шрифт на рамките
-Portée ¦ Γέννα ¦ Котило
+Portée ¦ Πεδίο εφαρμογής ¦ Обхват
 Pour la dyslexie : choisis celle qui te va ¦ Για τη δυσλεξία: διάλεξε αυτή που σου ταιριάζει ¦ За дислексия: избери този, който ти подхожда
 Pour quitter ¦ Για έξοδο ¦ За изход
 Pour tout le monde ¦ Για όλους ¦ За всички
@@ -720,7 +720,7 @@ Récit d’une vie (diaporama tout fait) ¦ Αφήγηση μιας ζωής (έ
 Réduire les mouvements ¦ Λιγότερες κινήσεις ¦ Намали движенията
 Réglages de base ¦ Βασικές ρυθμίσεις ¦ Основни настройки
 Réglages et export ¦ Ρυθμίσεις και εξαγωγή ¦ Настройки и експорт
-Républicain ¦ Δημοκρατικό ¦ Републикански
+Républicain ¦ Επαναστατικό (γαλλικό) ¦ Републикански
 Sans couleur, il faut parfois une seconde de plus pour les reconnaître. ¦ Χωρίς χρώμα, μερικές φορές χρειάζεται ένα δευτερόλεπτο παραπάνω για να τα αναγνωρίσεις. ¦ Без цвят понякога е нужна секунда повече, за да ги разпознаеш.
 Se lit comme un acte ¦ Διαβάζεται σαν πράξη ¦ Чете се като акт
 Ses photos, ceux qui y sont nés ¦ Οι φωτογραφίες του, όσοι γεννήθηκαν εκεί ¦ Снимките му, родените там
@@ -1017,7 +1017,7 @@ Tes conjoints ¦ Οι σύζυγοί σου ¦ Твоите съпрузи
 Ta femme ¦ Η γυναίκα σου ¦ Твоята съпруга
 Ton mari ¦ Ο άντρας σου ¦ Твоят съпруг
 Tes parents ¦ Οι γονείς σου ¦ Твоите родители
-Tes grands-parents ¦ Ο παππούς και η γιαγιά σου ¦ Твоите баби и дядовци
+Tes grands-parents ¦ Οι παππούδες σου ¦ Твоите баби и дядовци
 Tes enfants ¦ Τα παιδιά σου ¦ Твоите деца
 Tes petits-enfants ¦ Τα εγγόνια σου ¦ Твоите внуци
 Tes arrière-petits-enfants ¦ Τα δισέγγονά σου ¦ Твоите правнуци

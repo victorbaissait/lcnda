@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ Nối các điểm của một
 Noms des points ¦ Tên các điểm ¦ Nama titik
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Thêm giai đoạn: ngày, giá mở cửa, đóng cửa, thấp nhất và cao nhất. ¦ Tambahkan periode: tanggal, harga pembukaan, penutupan, terendah dan tertinggi.
 ouverture ¦ mở cửa ¦ pembukaan
-clôture ¦ đóng cửa ¦ penutupan
+clôture ¦ hàng rào ¦ pagar
 plus bas ¦ thấp nhất ¦ terendah
 plus haut ¦ cao nhất ¦ tertinggi
 Hausse (clôture plus haute) ¦ Tăng (đóng cửa cao hơn) ¦ Naik (penutupan lebih tinggi)
@@ -154,7 +154,7 @@ Couleur de la marge ¦ Màu biên ¦ Warna margin
 Axe : minimum ¦ Trục: tối thiểu ¦ Sumbu: minimum
 Axe : maximum ¦ Trục: tối đa ¦ Sumbu: maksimum
 (axe de droite) ¦ (trục phải) ¦ (sumbu kanan)
-Clôture ¦ Đóng cửa ¦ Penutupan
+Clôture ¦ Kết thúc ¦ Penutupan
 {name} : de {a} à {b}, le plus en {peak} ({v}) ¦ {name}: từ {a} đến {b}, cao nhất vào {peak} ({v}) ¦ {name}: dari {a} sampai {b}, tertinggi pada {peak} ({v})
 Le plus bas ¦ Thấp nhất ¦ Terendah
 Le plus haut ¦ Cao nhất ¦ Tertinggi

@@ -1,0 +1,418 @@
+fr ¦ el ¦ bg
+Postes occupés ¦ Θέσεις που κατείχε ¦ Заемани длъжности
+=génération d’écart ¦ γενιά διαφορά|γενιές διαφορά ¦ поколение разлика|поколения разлика
+parente|un seul ancêtre commun ¦ μόνο ένας κοινός πρόγονος ¦ само един общ прародител
+belle-famille ¦ συγγενείς εξ αγχιστείας ¦ роднини по брак
+conjoint(e) de ¦ σύζυγος του/της ¦ в брак с
+photo|Place ¦ Πλατεία ¦ Площад
+date|avant {d} ¦ πριν από {d} ¦ преди {d}
+date|après {d} ¦ μετά από {d} ¦ след {d}
+date|vers {d} ¦ περίπου {d} ¦ около {d}
+date|entre {d} et {f} ¦ μεταξύ {d} και {f} ¦ между {d} и {f}
+=artiste ¦ καλλιτέχνης|καλλιτέχνες ¦ изпълнител|изпълнители
+=cachée ¦ κρυμμένη|κρυμμένες ¦ скрит|скрити
+=carré ¦ τετράγωνο|τετράγωνα ¦ квадрат|квадрата
+=coéquipier ¦ συμπαίκτης|συμπαίκτες ¦ съотборник|съотборници
+=coéquipière ¦ συμπαίκτρια|συμπαίκτριες ¦ съотборничка|съотборнички
+=couleur ¦ χρώμα|χρώματα ¦ цвят|цвята
+=départ ¦ αναχώρηση|αναχωρήσεις ¦ заминаване|заминавания
+=déplacé ¦ μετακινημένο|μετακινημένα ¦ преместен|преместени
+=déverrouillée ¦ ξεκλειδωμένη|ξεκλειδωμένες ¦ отключена|отключени
+=étoile ¦ αστέρι|αστέρια ¦ звезда|звезди
+=manquant ¦ λείπει|λείπουν ¦ липсващ|липсващи
+=mise à jour ¦ ενημέρωση|ενημερώσεις ¦ актуализация|актуализации
+=PDF ¦ PDF|PDF ¦ PDF|PDF
+=personnalisé ¦ προσαρμοσμένο|προσαρμοσμένα ¦ персонализиран|персонализирани
+=portrait ¦ πορτρέτο|πορτρέτα ¦ портрет|портрета
+=première ¦ πρεμιέρα|πρεμιέρες ¦ премиера|премиери
+=prénom ¦ μικρό όνομα|μικρά ονόματα ¦ име|имена
+=refusée ¦ απορριφθείσα|απορριφθείσες ¦ отхвърлена|отхвърлени
+=renseigné ¦ συμπληρωμένος|συμπληρωμένοι ¦ попълнен|попълнени
+=rôle ¦ ρόλος|ρόλοι ¦ роля|роли
+=scène ¦ σκηνή|σκηνές ¦ сцена|сцени
+=soldat ¦ στρατιώτης|στρατιώτες ¦ войник|войници
+=trésor ¦ θησαυρός|θησαυροί ¦ съкровище|съкровища
+=verrouillée ¦ κλειδωμένη|κλειδωμένες ¦ заключена|заключени
+date|avant {a} ¦ πριν από το {a} ¦ преди {a} г.
+date|après {a} ¦ μετά το {a} ¦ след {a} г.
+date|vers {a} ¦ περίπου το {a} ¦ около {a} г.
+date|entre {a} et {b} ¦ μεταξύ {a} και {b} ¦ между {a} и {b} г.
+posted|Affichée ¦ Τοιχοκολλήθηκε ¦ Залепена
+food-trades|Alimentation ¦ Επαγγέλματα τροφίμων ¦ Хранителни занаяти
+light-up|Allumer ¦ Φώτισε ¦ Освети
+former|Ancien ¦ Πρώην ¦ Бивш
+advertised|Annonce ¦ Προαναγγέλλει ¦ Анонсирано
+camera|Appareil ¦ Φωτογραφική μηχανή ¦ Фотоапарат
+finish|Arrivée ¦ Τερματισμός ¦ Финал
+rounded|Arrondi ¦ Στρογγυλεμένο ¦ Заоблен
+saves|Arrêts ¦ Αποκρούσεις ¦ Спасявания
+order|Arrêté ¦ Απόφαση ¦ Заповед
+arrested|Arrêté ¦ Συνελήφθη ¦ Арестуван
+bring-forward|Avancer ¦ Φέρε μπροστά ¦ Изнеси напред
+push-in|Avancée ¦ Πλησίασμα ¦ Приближаване
+balloon|Ballon ¦ Αερόστατο ¦ Балон
+bend|Bande ¦ Διαγώνια ταινία ¦ Диагонална лента
+bend-sinister|Barre ¦ Αντίστροφη διαγώνια ταινία ¦ Диагонална лента
+bookcase|Bibliothèque ¦ Βιβλιοθήκη ¦ Библиотечен шкаф
+billiard-table|Billard ¦ Τραπέζι μπιλιάρδου ¦ Билярдна маса
+white|Blanche ¦ Λευκή ¦ Бяла
+woods|Bois ¦ Δάσος ¦ Гора
+bordeaux|Bordeaux ¦ Μπορντό ¦ Бордо
+baton|Bâton ¦ Σκυτάλη ¦ Щафетна палка
+fee|Cachet ¦ Αμοιβή ¦ Хонорар
+countryside|Campagne ¦ Εξοχή ¦ Провинция
+canal|Canal ¦ Διώρυγα ¦ Канал
+capitalised|Capitale ¦ Πρώτο κεφαλαίο ¦ С главна буква
+temperament|Caractère ¦ Ταμπεραμέντο ¦ Темперамент
+four-of-a-kind|Carré ¦ Καρέ ¦ Каре
+square|Case ¦ Τετράγωνο ¦ Поле
+warmth|Chaleur ¦ Ζεστασιά ¦ Топлина
+chamber|Chambre ¦ Βουλή ¦ Палата
+circuit|Circuit ¦ Πίστα ¦ Писта
+citation|Citation ¦ Παραπομπή ¦ Позоваване
+commendation|Citation ¦ Εύφημος μνεία ¦ Похвала
+quotes|Citations ¦ Παραθέματα ¦ Цитати
+commendations|Citations ¦ Εύφημοι μνείες ¦ Похвали
+auriga|Cocher ¦ Ηνίοχος ¦ Възничар
+spot|Coin ¦ Στέκι ¦ Кътче
+command|Commande ¦ Εντολή ¦ Команда
+control|Commande ¦ Έλεγχος ¦ Управление
+committee|Commission ¦ Επιτροπή ¦ Комисия
+sold-out|Complet ¦ Εξαντλήθηκε ¦ Разпродадено
+counter|Compteur ¦ Μετρητής ¦ Число
+console|Console ¦ Κονσόλα ¦ Конзола
+match|Correspondance ¦ Ταύτιση ¦ Съвпадение
+correspondence|Correspondances ¦ Αλληλογραφία ¦ Кореспонденция
+corsican|Corse ¦ Κορσικανικά ¦ Корсикански
+lane|Couloir ¦ Λωρίδα ¦ Коридор
+curve|Courbe ¦ Καμπύλη ¦ Крива
+lines|Courbes ¦ Γραμμές ¦ Линии
+contours|Courbes ¦ Ισοϋψείς ¦ Хоризонтали
+coverage|Couverture ¦ Κάλυψη ¦ Покритие
+roofing|Couverture ¦ Στέγη ¦ Покривно покритие
+premiere|Création ¦ Πρώτη παρουσίαση ¦ Премиера
+founded|Création ¦ Ίδρυση ¦ Основаване
+cuisine|Cuisine ¦ Κουζίνα ¦ Кухня
+strength|Degré ¦ Αλκοολικός βαθμός ¦ Алкохолно съдържание
+before|Devant ¦ Μπροστά ¦ Пред
+audience|Devant ¦ Κοινό ¦ Аудитория
+diffuse|Diffusion ¦ Διάχυτο ¦ Разсейване
+distribution|Distribution ¦ Διανομή ¦ Разпределение
+files|Dossiers ¦ Φάκελοι ¦ Преписки
+duty|Droit ¦ Δασμός ¦ Данък
+straight|Droite ¦ Ευθεία ¦ Права
+upright|Droite ¦ Όρθια ¦ Изправен
+straight|Droits ¦ Ορθές ¦ Прави
+departure|DÉPART ¦ ΑΝΑΧΩΡΗΣΗ ¦ ЗАМИНАВАНЕ
+home|Début ¦ Home ¦ Home
+start|Départ ¦ Αφετηρία ¦ Старт
+movement|Déplacement ¦ Μετακίνηση ¦ Преместване
+count|Effectif ¦ Πλήθος ¦ Брой
+plot|Emplacement ¦ Τάφος ¦ Парцел
+registration|Enregistrement ¦ Καταχώριση ¦ Регистрация
+in|Entre ¦ Μπαίνει ¦ В
+try-it|Essai ¦ Δοκίμασε ¦ Опит
+test|Essai ¦ Δοκιμή ¦ Тест
+use|Exploitation ¦ Εκμετάλλευση ¦ Използване
+outside|Extérieur ¦ Εξωτερικό ¦ Отвън
+record|FICHE ¦ ΚΑΡΤΈΛΑ ¦ КАРТОН
+fact|Fait ¦ Γεγονός ¦ Факт
+status-light|Feu ¦ Φωτεινή ένδειξη ¦ Индикатор
+sheet|Feuille ¦ Φύλλο ¦ Лист
+sheets|Feuilles ¦ Φύλλα ¦ Листове
+records|Fiches ¦ Καρτέλες ¦ Картони
+girl|Fille ¦ Κορίτσι ¦ Момиче
+function|Fonction ¦ Συνάρτηση ¦ Функция
+backgrounds|Fonds ¦ Φόντα ¦ Фонове
+forms|Formes ¦ Μορφές ¦ Форми
+frieze|Frise ¦ Ζωφόρος ¦ Фриз
+merge|Fusion ¦ Συγχώνευση ¦ Обединяване
+festival|Fête ¦ Πανηγύρι ¦ Празник
+grand|Grand ¦ Grand ¦ Гранд
+quantity|Grandeur ¦ Ποσότητα ¦ Величина
+standardise|Harmoniser ¦ Ομοιομόρφησε ¦ Уеднакви
+identifier|Identifiant ¦ Αναγνωριστικό ¦ Идентификатор
+subscript|Indice ¦ Δείκτης ¦ Долен индекс
+registration|Inscription ¦ Εγγραφή ¦ Регистрация
+settlement|Installation ¦ Εγκατάσταση ¦ Заселване
+untraceable|Introuvable ¦ Άφαντος ¦ Не може да бъде открит
+domestic|Intérieur ¦ Εγχώριο ¦ Вътрешен
+finding-aid|Inventaire ¦ Ευρετήριο ¦ Архивен опис
+finding-aids|Inventaires ¦ Οδηγοί ¦ Архивни описи
+invited|Invité ¦ Προσκεκλημένος ¦ Поканен
+newspaper|Journal ¦ Εφημερίδα ¦ Вестник
+logs|Journaux ¦ Αρχεία καταγραφής ¦ Дневници
+a|La ¦ Λα ¦ Ла
+roll|Lancer ¦ Ρίξε ¦ Хвърли
+start|Lancer ¦ Ξεκίνα ¦ Стартирай
+reading|Lecture ¦ Ανάγνωση ¦ Четене
+fours|Les 4 ¦ Τεσσάρια ¦ Четворки
+row|Ligne ¦ Γραμμή ¦ Ред
+lines|Lignes ¦ Γραμμές ¦ Линии
+play|Lire ¦ Αναπαραγωγή ¦ Пусни
+reads|Lit ¦ Διαβάζει ¦ Чете
+libretto|Livret ¦ Λιμπρέτο ¦ Либрето
+luminosity|Luminosité ¦ Φωτεινότητα ¦ Светимост
+legend|Légende ¦ Υπόμνημα ¦ Легенда
+english-channel|Manche ¦ Μάγχη ¦ Ламанш
+manila|Manille ¦ Μανίλα ¦ Манила
+mock-up|Maquette ¦ Μακέτα ¦ Макет
+dealer|Marchand ¦ Έμπορος τέχνης ¦ Артдилър
+married|Marié ¦ Παντρεμένος ¦ Женен
+teacher|Maître ¦ Δάσκαλος ¦ Учител
+honours|Mention ¦ Διάκριση ¦ Отличие
+mention|Mention ¦ Μνεία ¦ Бележка
+charges|Meubles ¦ Εμβλήματα ¦ Гербови фигури
+e|Mi ¦ Μι ¦ Ми
+habitat|Milieu ¦ Ενδιαίτημα ¦ Местообитание
+minor|Mineur ¦ Ανήλικος ¦ Непълнолетен
+model|Modèle ¦ Μοντέλο ¦ Модел
+models|Modèles ¦ Μοντέλα ¦ Модели
+minus|Moins ¦ Μείον ¦ Минус
+months|Mois ¦ Μήνες ¦ Месеци
+coin|Monnaie ¦ Κέρμα ¦ Монета
+monsieur|Monsieur ¦ Monsieur ¦ Мосю
+pieces|Morceaux ¦ Κομμάτια ¦ Части
+reason|Motif ¦ Αιτία ¦ Причина
+morris|Moulin ¦ Τρίλιζα εννέα ¦ Морис (игра)
+movement|Mouvement ¦ Κίνημα ¦ Движение
+medium|Moyenne ¦ Μεσαία ¦ Средна
+tag|Médaille ¦ Ταυτότητα κολάρου ¦ Медальон
+blend|Mélanger ¦ Ανακάτεμα ¦ Смеси
+dissertation|Mémoire ¦ Εργασία ¦ Дипломна работа
+nature|Nature ¦ Φύση ¦ Природа
+surname|Nom ¦ Επώνυμο ¦ Фамилия
+surname|Nom : ¦ Επώνυμο: ¦ Фамилия:
+normals|Normales ¦ Κλιματικές τιμές ¦ Климатични норми
+short-story|Nouvelle ¦ Διήγημα ¦ Новела
+lens|Objectif ¦ Φακός ¦ Обектив
+subject|Objet ¦ Θέμα ¦ Относно
+sightings|Observations ¦ Θεάσεις ¦ Наблюдения
+registrar|Officier ¦ Ληξίαρχος ¦ Длъжностно лице
+opened|Ouverte ¦ Άνοιξε ¦ Открита
+aperture|Ouverture ¦ Διάφραγμα ¦ Бленда
+loan|PRÊT ¦ ΔΑΝΕΙΣΜΟΣ ¦ ЗАЕМАНЕ
+career|Parcours ¦ Σταδιοδρομία ¦ Кариера
+journey|Parcours ¦ Πορεία ¦ Път
+sharing|Partage ¦ Κοινοποίηση ¦ Споделяне
+moved-away|Parti ¦ Έφυγε ¦ Заминал
+per-pale|Parti ¦ Χωρισμένο (parti) ¦ Разделен
+appearance|Participation ¦ Συμμετοχή ¦ Участие
+game|Partie ¦ Παρτίδα ¦ Партия
+left|Partie ¦ Έφυγε ¦ Заминала
+games|Parties ¦ Παρτίδες ¦ Партии
+parts|Parties ¦ Μέρη ¦ Части
+pass|Passer ¦ Πάσο ¦ Пас
+assists|Passes ¦ Ασίστ ¦ Асистенции
+paint|Peinture ¦ Μπογιά ¦ Боя
+chess-clock|Pendule ¦ Χρονόμετρο σκακιού ¦ Шахматен часовник
+licences|Permis ¦ Άδειες οδήγησης ¦ Шофьорски книжки
+pers-e|Persée ¦ Persée ¦ Persée
+young-one|Petit ¦ Μικρό ¦ Малко
+offspring|Petits ¦ Μικρά ¦ Малки
+track|Piste ¦ Κομμάτι ¦ Писта
+tracks|Pistes ¦ Κανάλια ¦ Писти
+rooms|Pièces ¦ Δωμάτια ¦ Стаи
+pieces|Pièces ¦ Κομμάτια ¦ Елементи
+ordinaries|Pièces ¦ Εραλδικά σχήματα ¦ Почетни фигури
+number-plate|Plaque ¦ Πινακίδα κυκλοφορίας ¦ Регистрационен номер
+disc|Plateau ¦ Δίσκος ¦ Диск
+plus|Plus ¦ Συν ¦ Плюс
+points|Points ¦ Πόντοι ¦ Точки
+police|Police ¦ Αστυνομία ¦ Полиция
+range|Portée ¦ Εμβέλεια ¦ Обсег
+litter|Portée ¦ Γέννα ¦ Котило
+span|Portée ¦ Άνοιγμα ¦ Отвор
+premiere|Première ¦ Πρεμιέρα ¦ Премиера
+prime|Prime ¦ Πρώτη ώρα ¦ Прима
+product|Produit ¦ Γινόμενο ¦ Произведение
+precision|Précision ¦ Ακρίβεια ¦ Точност
+preprint|Prépublication ¦ Προδημοσίευση ¦ Препринт
+presentation|Présentation ¦ Παρουσίαση ¦ Презентация
+presenter|Présentation ¦ Παρουσιαστής ¦ Водещ
+ready|Prêt ¦ Έτοιμο ¦ Готов
+public|Public ¦ Δημόσιο ¦ Публичен
+banns|Publications ¦ Αναγγελίες ¦ Оповестявания
+posted|Publiée ¦ Δημοσιεύτηκε ¦ Публикувано
+peach|Pêche ¦ Ροδακινί ¦ Прасковен
+quarters|Quartiers ¦ Πρόγονοι ¦ Произходи
+quebec-city|Québec ¦ Πόλη του Κεμπέκ ¦ Квебек
+sort|Ranger ¦ Τακτοποίηση ¦ Сортирай
+tidy-up|Ranger ¦ Συμμάζεψε ¦ Подреди
+stored-at|Rangé ¦ Φυλάσσεται σε ¦ Съхранява се
+ratio|Rapport ¦ Αναλογία ¦ Съотношение
+zoom-in|Rapprocher ¦ Μεγέθυνση ¦ Приближи
+jurisdiction|Rattachement ¦ Δικαιοδοσία ¦ Юрисдикция
+takings|Recette ¦ Εισπράξεις ¦ Приходи
+income|Recette ¦ Έσοδο ¦ Приход
+income|Recettes ¦ Έσοδα ¦ Приходи
+recognition|Reconnaissance ¦ Αναγνώριση ¦ Признание
+watch|Regarder ¦ Προβολή ¦ Гледай
+run-again|Relancer ¦ Εκτέλεσε ξανά ¦ Изпълни отново
+reroll|Relancer ¦ Ξαναρίξε ¦ Хвърли отново
+reading|Relevé ¦ Ένδειξη ¦ Показание
+cover-versions|Reprises ¦ Διασκευές ¦ Кавъри
+representation|Représentation ¦ Απεικόνιση ¦ Изобразяване
+markers|Repères ¦ Δείκτες ¦ Маркери
+landmarks|Repères ¦ Σημεία αναφοράς ¦ Ориентири
+return|Retour ¦ Επιστροφή ¦ Завръщане
+pension|Retraite ¦ Σύνταξη ¦ Пенсия
+dress|Robe ¦ Φόρεμα ¦ Рокля
+rock-n-roll|Rock ¦ Ροκ εν ρολ ¦ Рокендрол
+rounded|Ronde ¦ Στρογγυλόσχημη γραφή ¦ Закръглена
+rose|Rose ¦ Τριαντάφυλλο ¦ Роза
+tape|Ruban ¦ Χαρτοταινία ¦ Лента
+rulers|Règles ¦ Χάρακες ¦ Линийки
+diet|Régime ¦ Διατροφή ¦ Хранителен режим
+hold|Réserve ¦ Ρεζέρβα ¦ Резерва
+union|Réunion ¦ Ένωση ¦ Обединение
+sable|Sable ¦ Μαύρο (sable) ¦ Черно
+room|Salle ¦ Αίθουσα ¦ Зала
+scorpius|Scorpion ¦ Σκορπιός ¦ Скорпион
+meaning|Sens ¦ Σημασία ¦ Значение
+pedestal|Socle ¦ Βάθρο ¦ Постамент
+loner|Solitaire ¦ Μοναχικός ¦ Самотник
+output|Sortie ¦ Έξοδος ¦ Изход
+release|Sortie ¦ Κυκλοφορία ¦ Излизане
+outing|Sortie ¦ Βόλτα ¦ Излет
+releases|Sorties ¦ Κυκλοφορίες ¦ Премиери
+outings|Sorties ¦ Βόλτες ¦ Излети
+run|Suite ¦ Σειρά ¦ Поредица
+next|Suite ¦ Επόμενο ¦ Напред
+national-team|Sélection ¦ Εθνική ομάδα ¦ Национален отбор
+table|TABLEAU ¦ ΠΙΝΑΚΑΣ ¦ ТАБЛИЦА
+board|Tableau ¦ Ταμπλό ¦ Дъска
+painting|Tableau ¦ Πίνακας ¦ Картина
+scene|Tableau ¦ Σκηνή ¦ Картина
+height|Taille ¦ Ύψος ¦ Ръст
+fieldwork|Terrain ¦ Επιτόπια έρευνα ¦ Теренна работа
+ground|Terrain ¦ Έδαφος ¦ Почва
+random-seed|Tirage ¦ Κλήρωση ¦ Случайно теглене
+print|Tirage ¦ Εκτύπωση ¦ Отпечатък
+rook|Tour ¦ Πύργος ¦ Топ
+tower|Tour ¦ Πύργος ¦ Кула
+filmed|Tourné ¦ Γυρίστηκε ¦ Заснет
+trace|Trace ¦ Ίχνος ¦ Следа
+processing-activity|Traitement ¦ Δραστηριότητα επεξεργασίας ¦ Обработка
+alterations|Transformations ¦ Τροποποιήσεις ¦ Промени
+around|Vers ¦ Περίπου ¦ Около
+virgo|Vierge ¦ Παρθένος ¦ Дева
+view|Vue ¦ Προβολή ¦ Изглед
+seen|Vue ¦ Προβλήθηκε ¦ Прегледано
+views|Vues ¦ Προβολές ¦ Преглеждания
+bass|basse ¦ μπάσα ¦ бас
+half-note|blanche ¦ μισό ¦ половинна нота
+woods|bois ¦ δάσος ¦ гори
+tile|carreau ¦ πλακάκι ¦ плочка
+cent|cent ¦ σεντ ¦ цент
+close|clôture ¦ κλείσιμο ¦ затваряне
+correspondence|correspondance ¦ αλληλογραφία ¦ кореспонденция
+original|création ¦ πρωτότυπο ¦ оригинално
+king|dame ¦ ντάμα ¦ дамка
+coins|deniers ¦ νομίσματα ¦ монети
+mild|doux ¦ ήπιος ¦ меко време
+entrance|entrée ¦ είσοδος ¦ вход
+starter|entrée ¦ ορεκτικό ¦ предястие
+fact|fait ¦ γεγονός ¦ факт
+girl|fille ¦ κορίτσι ¦ момиче
+girls|filles ¦ κορίτσια ¦ момичета
+casting|fonte ¦ χύτευση ¦ леене
+fort|fort ¦ οχυρό ¦ форт
+weak|fragile ¦ αδύναμο ¦ слабо
+cool|frais ¦ δροσερό ¦ прохладно
+grads|grades ¦ βαθμοί grad ¦ гради
+gate|grille ¦ καγκελόπορτα ¦ решетка
+grille|grille ¦ κιγκλίδωμα ¦ решетка
+not-found|introuvable ¦ δεν βρέθηκε ¦ не е намерено
+start|lancer ¦ εκκίνηση ¦ стартиране
+relationship|lien ¦ συγγένεια ¦ родство
+marr|mar. ¦ γάμ. ¦ брак.
+owner|maître ¦ ιδιοκτήτης ¦ стопанин
+dissertation|mémoire ¦ διπλωματική εργασία ¦ дипломна работа
+crotchet|noire ¦ τέταρτο ¦ четвъртина нота
+nominated|nommé ¦ υποψήφιος ¦ номиниран
+pawn|pion ¦ πιόνι ¦ пешка
+dots|points ¦ κουκκίδες ¦ точки
+lead-role|principal ¦ πρωταγωνιστικός ρόλος ¦ главна роля
+ready|prêt ¦ έτοιμο ¦ готов
+bullet|puce ¦ κουκκίδα ¦ точка (буле)
+encore|rappel ¦ μπιζ ¦ бис
+callback|rappel ¦ δεύτερη ακρόαση ¦ повторно прослушване
+living-room|salon ¦ σαλόνι ¦ всекидневна
+stage|scène ¦ σκηνή ¦ сцена
+scenario|scénario ¦ σενάριο ¦ сценарий
+sous|sous ¦ νομίσματα ¦ су
+abolition|suppression ¦ κατάργηση ¦ закриване
+cancelled|supprimé ¦ ακυρώθηκε ¦ отменен
+abolished|supprimée ¦ καταργήθηκε ¦ закрита
+over|sur ¦ σε ¦ за
+table|tableau ¦ πίνακας ¦ таблица
+rotated|tournée ¦ περιστραμμένη ¦ завъртяна
+votes|voix ¦ ψήφοι ¦ гласове
+cart|Écarté ¦ Écarté ¦ Екарте
+ladder|Échelle ¦ Σκάλα ¦ Стълба
+burst|Éclat ¦ Έκρηξη ¦ Избухване
+writes|Écrit ¦ Γράφει ¦ Пише
+written-to|Écrit ¦ Παραλήπτης ¦ Писано до
+writing|Écrit ¦ Συγγραφή ¦ Писане
+team|Écurie ¦ Ομάδα ¦ Отбор
+proofs|Épreuves ¦ Δοκίμια ¦ Пробни отпечатъци
+equator|Équateur ¦ Ισημερινός ¦ Екватор
+established|Établi ¦ Αποδεδειγμένο ¦ Установено
+stop|étape ¦ στάση ¦ спирка
+offices|études ¦ συμβολαιογραφεία ¦ кантори
+instrumentation|Effectif ¦ Ενορχήστρωση ¦ Състав
+burgundy|Bordeaux ¦ Μπορντό ¦ Бордо
+desk|Bureau ¦ Γραφείο ¦ Бюро
+stone|Pierre ¦ Πέτρα ¦ Камък
+fence|Clôture ¦ Φράχτης ¦ Ограда
+notebook|Carnet ¦ Σημειωματάριο ¦ Бележник
+necklace|Collier ¦ Κολιέ ¦ Огърлица
+echo-delay|Délai ¦ Delay ¦ Закъснение
+chips|Jetons ¦ Μάρκες ¦ Жетони
+acte ¦ πράξη ¦ акт
+arrivée ¦ άφιξη ¦ пристигане
+association ¦ σύλλογος ¦ сдружение
+bien ¦ περιουσιακό στοιχείο ¦ имот
+blanche ¦ λευκή ¦ празна
+bout ¦ βασικό φύλλο ¦ ключова карта
+circuit ¦ περιοδεία ¦ обиколка
+citation ¦ παράθεμα ¦ цитат
+commande ¦ εντολή ¦ команда
+correspondance ¦ αντιστοιχία ¦ съвпадение
+dame ¦ βασίλισσα ¦ дама
+disque ¦ δίσκος ¦ плоча
+ensemble ¦ και τα δύο φύλα ¦ двата пола
+entrée ¦ καταχώριση ¦ запис
+fait ¦ έγινε ¦ направено
+feuille ¦ φύλλο ¦ лист
+fonction ¦ θέση ¦ длъжност
+fonte ¦ χυτοσίδηρος ¦ чугун
+heure ¦ ώρα ¦ час
+lancer ¦ ζαριά ¦ хвърляне
+lien ¦ σύνδεσμος ¦ връзка
+lignée ¦ γραμμή καταγωγής ¦ линия
+livre ¦ βιβλίο ¦ книга
+mesure prise ¦ μέτρηση έγινε ¦ мярка
+métier ¦ επάγγελμα ¦ професия
+nouvelle ¦ νέα ¦ нов
+papier ¦ χαρτί ¦ хартия
+passage ajouté ¦ εμφάνιση προστέθηκε ¦ добавен пасаж
+petit ¦ μικρό ¦ малкото
+pion ¦ πιόνι ¦ пул
+pièce ¦ κομμάτι ¦ изделие
+planche ¦ σελίδα ¦ страница
+police ¦ γραμματοσειρά ¦ шрифт
+rappel ¦ υπενθύμιση ¦ напомняне
+rush ¦ κλιπ ¦ клип
+salon ¦ έκθεση ¦ панаир
+sortie ¦ εκδρομή ¦ излизане
+sélection ¦ συμμετοχή στην εθνική ¦ участие в националния отбор
+tableau ¦ ταμπλό ¦ дъска
+tirage ¦ αντίτυπο ¦ отпечатък
+tournée ¦ περιοδεία ¦ турне
+étape ¦ στάδιο ¦ етап
+étude ¦ συμβολαιογραφείο ¦ кантора
+top-view|Dessus ¦ Από πάνω ¦ Отгоре
+street-map|Plan ¦ Σχέδιο ¦ План
+startup|Ouverture ¦ Εκκίνηση ¦ Стартиране

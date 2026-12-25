@@ -1,0 +1,540 @@
+fr ¦ el ¦ bg
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Ζουμ σε επαρχία… ¦ 📍 Увеличи върху провинция…
+Suisse entière ¦ Όλη η Ελβετία ¦ Цяла Швейцария
+📍 Zoomer sur un canton… ¦ 📍 Ζουμ σε καντόνι… ¦ 📍 Увеличи върху кантон…
+Luxembourg entier ¦ Όλο το Λουξεμβούργο ¦ Целият Люксембург
+Europe entière ¦ Όλη η Ευρώπη ¦ Цяла Европа
+Scandinavie ¦ Σκανδιναβία ¦ Скандинавия
+Europe centrale ¦ Κεντρική Ευρώπη ¦ Централна Европа
+Balkans ¦ Βαλκάνια ¦ Балканите
+Limites des départements par-dessus les communes ¦ Όρια νομών πάνω από τους δήμους ¦ Граници на департаментите върху общините
+Limites des provinces par-dessus les communes ¦ Όρια επαρχιών πάνω από τους δήμους ¦ Граници на провинциите върху общините
+Limites des cantons par-dessus les communes ¦ Όρια καντονιών πάνω από τους δήμους ¦ Граници на кантоните върху общините
+Mes deux couleurs… ¦ Τα δύο μου χρώματα… ¦ Моите два цвята…
+Couleur de la classe 1 ¦ Χρώμα κατηγορίας 1 ¦ Цвят на клас 1
+Couleur de la classe 2 ¦ Χρώμα κατηγορίας 2 ¦ Цвят на клас 2
+Couleur de la classe 3 ¦ Χρώμα κατηγορίας 3 ¦ Цвят на клас 3
+Couleur de la classe 4 ¦ Χρώμα κατηγορίας 4 ¦ Цвят на клас 4
+Couleur de la classe 5 ¦ Χρώμα κατηγορίας 5 ¦ Цвят на клас 5
+Couleur de la classe 6 ¦ Χρώμα κατηγορίας 6 ¦ Цвят на клас 6
+Couleur de la classe 7 ¦ Χρώμα κατηγορίας 7 ¦ Цвят на клас 7
+Couleur de la classe 8 ¦ Χρώμα κατηγορίας 8 ¦ Цвят на клас 8
+Couleur de la classe 9 ¦ Χρώμα κατηγορίας 9 ¦ Цвят на клас 9
+Mes seuils… ¦ Τα όριά μου… ¦ Моите прагове…
+Mes seuils (ex. 5; 10; 50) ¦ Τα όριά μου (π.χ. 5; 10; 50) ¦ Моите прагове (напр. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Ομάδα (χρώμα, προαιρετικό) ¦ Група (цвят, незадължително)
+Lien (cousins germains…) ¦ Σχέση (πρώτα ξαδέλφια…) ¦ Връзка (братовчеди…)
+A (ligne) ¦ A (γραμμή) ¦ A (ред)
+B (colonne) ¦ B (στήλη) ¦ B (колона)
+Couleur de A ¦ Χρώμα του A ¦ Цвят на A
+Lissage (vide = automatique) ¦ Εξομάλυνση (κενό = αυτόματα) ¦ Изглаждане (празно = автоматично)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Κύκλοι (km, π.χ. 5, 10, 20, 50) ¦ Кръгове (км, напр. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Πιθανοί πρόγονοι (κενό = 2, 4, 8…) ¦ Възможни предци (празно = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Διπλασιασμός (1, 4, 16, 64…) ¦ Удвояване (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Πρόωρος θάνατος: πριν από … έτη ¦ Умрял млад: преди … години
+Morts avant 1 an ¦ Πέθαναν πριν από 1 έτος ¦ Починали преди 1 година
+Morts jeunes ¦ Νέοι που πέθαναν ¦ Починали млади
+Tranches de ¦ Διαστήματα ανά ¦ Интервали от
+Distance moyenne ¦ Μέση απόσταση ¦ Средно разстояние
+Naissance : sourcée ¦ Γέννηση: με πηγή ¦ Раждане: с източник
+Naissance : sans source ¦ Γέννηση: χωρίς πηγή ¦ Раждане: без източник
+Naissance : manquante ¦ Γέννηση: λείπει ¦ Раждане: липсва
+Mariage : sourcée ¦ Γάμος: με πηγή ¦ Брак: с източник
+Mariage : sans source ¦ Γάμος: χωρίς πηγή ¦ Брак: без източник
+Mariage : manquante ¦ Γάμος: λείπει ¦ Брак: липсва
+Décès : sourcée ¦ Θάνατος: με πηγή ¦ Смърт: с източник
+Décès : sans source ¦ Θάνατος: χωρίς πηγή ¦ Смърт: без източник
+Décès : manquante ¦ Θάνατος: λείπει ¦ Смърт: липсва
+# oublie-option
+Couleur « Dépouillé » ¦ Χρώμα «Αποδελτιώθηκε» ¦ Цвят „Извлечено“
+Couleur « Vu, rien trouvé » ¦ Χρώμα «Ελέγχθηκε, δεν βρέθηκε τίποτα» ¦ Цвят „Прегледано, нищо не е намерено“
+Couleur « À faire » ¦ Χρώμα «Να γίνει» ¦ Цвят „За изпълнение“
+Couleur « Acte trouvé (source) » ¦ Χρώμα «Βρέθηκε πράξη (πηγή)» ¦ Цвят „Намерен акт (източник)“
+Correspondance (cousin) ¦ Αντιστοιχία (ξάδελφος) ¦ Съвпадение (братовчед)
+Logarithmique (petits cM lisibles) ¦ Λογαριθμική (μικρά cM ευανάγνωστα) ¦ Логаритмично (малки cM четливи)
+Lissage (0 = automatique) ¦ Εξομάλυνση (0 = αυτόματη) ¦ Изглаждане (0 = автоматично)
+Trait de chaque ligne ¦ Γραμμή κάθε σειράς ¦ Черта на всеки ред
+Chiffre (facultatif) ¦ Αριθμός (προαιρετικό) ¦ Цифра (незадължително)
+Toujours (sans se chevaucher) ¦ Πάντα (χωρίς επικάλυψη) ¦ Винаги (без припокриване)
+Chaque image montre ¦ Κάθε εικόνα δείχνει ¦ Всяко изображение показва
+Grand secteur (12) ¦ Μεγάλος τομέας (12) ¦ Голям сектор (12)
+Nombre de mentions ¦ Αριθμός αναφορών ¦ Брой споменавания
+Elles se rencontrent ¦ Συναντιούνται ¦ Двата клона се срещат
+Curseur ▶ ¦ Ρυθμιστικό ▶ ¦ Плъзгач ▶
+Bleu / rose ¦ Μπλε / ροζ ¦ Синьо / розово
+Premier chiffre (↑) ¦ Πρώτος αριθμός (↑) ¦ Първа цифра (↑)
+Commune (sans regrouper) ¦ Δήμος (χωρίς ομαδοποίηση) ¦ Община (без групиране)
+Dates de vie ¦ Ημερομηνίες ζωής ¦ Години на живот
+Quartier (0, 1, 2…) ¦ Τεταρτημόριο (0, 1, 2…) ¦ Четвърт (0, 1, 2…)
+Combien de quartiers ¦ Πόσα τεταρτημόρια ¦ Колко четвърти
+Ancienne commune ¦ Πρώην δήμος ¦ Бивша община
+Disparue (fusion) ¦ Εξαφανισμένος (συγχώνευση) ¦ Изчезнала (сливане)
+Autre valeur ¦ Άλλη τιμή ¦ Друга стойност
+Couleurs bien distinctes ¦ Ευδιάκριτα χρώματα ¦ Ясно различими цветове
+Archives municipales ¦ Δημοτικά αρχεία ¦ Общински архиви
+De face ¦ Από μπροστά ¦ От фронт
+Nombre de billes ¦ Αριθμός σφαιρών ¦ Брой топчета
+pers. ¦ άτ. ¦ лица
+Égale ¦ Ίση ¦ Равни
+Rail gris sous chaque barre ¦ Γκρι ράγα κάτω από κάθε μπάρα ¦ Сива линия под всяка лента
+Proportion (courbes comparables) ¦ Αναλογία (συγκρίσιμες καμπύλες) ¦ Пропорция (сравними криви)
+Tige ¦ Στέλεχος ¦ Стълбче
+Bien droit ¦ Απολύτως ευθύ ¦ Съвсем права
+Nom (mois, heure…) ¦ Όνομα (μήνας, ώρα…) ¦ Име (месец, час…)
+Autres liens (implexe : doubles cousins…) ¦ Άλλες συνδέσεις (επανάληψη προγόνων: διπλοί ξάδελφοι…) ¦ Други връзки (имплекс: двойни братовчеди…)
+Possibles (vide = 1, 2, 4…) ¦ Πιθανά (κενό = 1, 2, 4…) ¦ Възможни (празно = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Προέρχεται από (κενό = εικασία) ¦ Произлиза от (празно = предположено)
+Hauteur du dessin (vide = toute seule) ¦ Ύψος σχεδίου (κενό = αυτόματο) ¦ Височина на рисунката (празно = автоматично)
+Testeur ¦ Εξεταζόμενος ¦ Изследвано лице
+Des ronds (taille = valeur) ¦ Κύκλοι (μέγεθος = τιμή) ¦ Кръгове (размер = стойност)
+Légende : case normale ¦ Υπόμνημα: κανονικό κελί ¦ Легенда: обикновена клетка
+Légende : bleu clair ¦ Υπόμνημα: ανοιχτό μπλε ¦ Легенда: светлосиньо
+Légende : bleu ¦ Υπόμνημα: μπλε ¦ Легенда: синьо
+# oublie-option
+Légende : noir ¦ Υπόμνημα: μαύρο ¦ Легенда: черна
+Légende : pointillé ¦ Υπόμνημα: με τελείες ¦ Легенда: пунктирна
+Légende : rayé ¦ Υπόμνημα: με ρίγες ¦ Легенда: райирана
+# oublie-app-js-211
+Archive papier ¦ Χάρτινο αρχείο ¦ Хартиен архив
+Archive bleu ¦ Μπλε αρχείο ¦ Син архив
+Archive vert ¦ Πράσινο αρχείο ¦ Зелен архив
+Archive rouge ¦ Κόκκινο αρχείο ¦ Червен архив
+Archive violet ¦ Μωβ αρχείο ¦ Виолетов архив
+Archive orange ¦ Πορτοκαλί αρχείο ¦ Оранжев архив
+Saumon clair ¦ Ανοιχτό σομονί ¦ Светлосьомгово
+Jaune doux ¦ Απαλό κίτρινο ¦ Меко жълто
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Ηθοποιός, καλλιτέχνης σκηνής ¦ Актьор, актриса, изпълнител
+Architecte ¦ Αρχιτέκτονας ¦ Архитект
+Écrivain · journaliste ¦ Συγγραφέας · δημοσιογράφος ¦ Писател · журналист
+Alpiniste ¦ Ορειβάτης ¦ Алпинист
+Explorateur ¦ Εξερευνητής ¦ Изследовател
+Savoir ¦ Επιστήμη ¦ Знания
+Inventeur ¦ Εφευρέτης ¦ Изобретател
+Vie publique ¦ Δημόσιος βίος ¦ Обществен живот
+Homme / femme politique ¦ Πολιτικό πρόσωπο ¦ Политик / политичка
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Σελιδοδείκτης (αγαπημένο) ¦ Отметка (любимо)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Κουκκίδες κατάστασης (Sosa, εν ζωή, παρακολούθηση…) ¦ Статусни точки (Sosa, жив, следен…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ ΚΕΙΜΕΝΟ ¦ ТЕКСТ
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Κουμπιά χωρίς σκιά ¦ Бутони без сянка
+Onglets de classeur ¦ Καρτέλες κλασέρ ¦ Разделители на папка
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 Απογραφές SocFace (FranceArchives) ¦ 🧾 Преброявания SocFace (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ Πέμ. ¦ четв.
+ven. ¦ Παρ. ¦ пет.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Τα στοιχεία της έρευνάς μου ¦ 📊 Моите изследователски данни
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Επιστροφές (επαναπαγίδευση) ¦ 📊 Върнати (повторно улавяне)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Σκορπιός ¦ Скорпион
+Lyre ¦ Λύρα ¦ Лира
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Κέντρο βάρους ανά γενιά ¦ Център на тежестта по поколения
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Σανατόρια ¦ Санаториуми
+Hippodromes ¦ Ιππόδρομοι ¦ Ипподруми
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Γκαλερί: σημαίες Δυτικής Ευρώπης ¦ 🚩 Галерия: знамена на Западна Европа
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Γκαλερί: σημαίες Βόρειας Ευρώπης ¦ 🚩 Галерия: знамена на Северна Европа
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Γκαλερί: σημαίες Κεντρικής Ευρώπης ¦ 🚩 Галерия: знамена на Централна Европа
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Γκαλερί: σημαίες Νότιας Ευρώπης και Βαλκανίων ¦ 🚩 Галерия: знамена на Южна Европа и Балканите
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Γκαλερί: σημαίες Ανατολικής Ευρώπης ¦ 🚩 Галерия: знамена на Източна Европа
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Γκαλερί: σημαίες Αμερικής ¦ 🚩 Галерия: знамена на Америка
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Γκαλερί: σημαίες Ασίας ¦ 🚩 Галерия: знамена на Азия
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Γκαλερί: σημαίες Αφρικής ¦ 🚩 Галерия: знамена на Африка
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Γκαλερί: σημαίες Ωκεανίας ¦ 🚩 Галерия: знамена на Океания
+# oublie-heritage-lot8-ciel-m
+thermes ¦ Θερμά λουτρά ¦ термални бани
+# oublie-heritage-telech-b-vi
+fontaine ¦ Κρήνη ¦ фонтан
+# oublie-heritage-telech-b-vi
+lavoir ¦ δημόσιο πλυσταριό ¦ пералня
+puits ¦ πηγάδι ¦ кладенец
+# oublie-app-ui-js-8
+recueils ¦ συλλογές ¦ сборници
+# oublie-heritage-telech-b-vi
+calvaire ¦ σταυρός του δρόμου ¦ разпятие
+oratoire ¦ εξωκκλήσι δίπλα στον δρόμο ¦ параклис
+pigeonnier ¦ περιστερώνας ¦ гълъбарник
+borne ¦ λίθινο ορόσημο ¦ километров камък
+douane ¦ τελωνείο ¦ митница
+octroi ¦ δασμός εισόδου πόλης ¦ градско мито
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Χρωμοσώματα ¦ Хромозоми
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Οι αριθμοί της έρευνάς μου ¦ Моите изследователски числа
+# oublie-look_formes
+Pleins ¦ Γεμάτα ¦ Пълни
+# oublie-raccourcis
+clic ¦ κλικ ¦ клик
+# oublie-design_sheets
+Bandeau photo large ¦ Φαρδύ πανό φωτογραφίας ¦ Широка фотолента
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Η σειρά των ενοτήτων δεξιά της ανοιχτής εικόνας. Μια κρυφή ενότητα κρατά ό,τι είναι γραμμένο μέσα της: απλώς δεν εμφανίζεται πια. ¦ Редът на разделите вдясно от отворената снимка. Скрит раздел запазва написаното в него: просто вече не се показва.
+# oublie-controle
+alertes ¦ ειδοποιήσεις ¦ предупреждения
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ Το GEDCOM (.ged) είναι η μορφή που διαβάζουν όλα τα προγράμματα γενεαλογίας: αυτή χρειάζεσαι για να στείλεις το δέντρο σου σε έναν ξάδελφο ή να το ανεβάσεις στο Geneanet. ¦ GEDCOM (.ged) е форматът, който всички програми за генеалогия умеят да четат: той е този, който ти трябва, за да изпратиш дървото си на братовчед или да го качиш в Geneanet.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Ένα αντίγραφο του δέντρου που ανοίγει με διπλό κλικ, χωρίς την εφαρμογή και χωρίς internet. Τίποτα μέσα του δεν μπορεί να αλλάξει· τα ζώντα άτομα και οι εμπιστευτικές καρτέλες δεν περιλαμβάνονται. ¦ Копие на дървото, което се отваря с двойно щракване, без приложението и без интернет. Нищо в него не може да се променя; живите лица и поверителните картони не са включени.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Άλλα προγράμματα και ιστότοποι διαβάζουν τη γενεαλογία σου: Geneanet, Gramps, FamilySearch, το ημερολόγιό σου, τις επαφές σου, Google Earth, Obsidian, Gephi. Για ένα αρχείο προς κοινοποίηση, τα ζώντα άτομα και οι εμπιστευτικές καρτέλες κρύβονται όπως στο GEDCOM «για κοινοποίηση». ¦ Други програми и сайтове четат твоята генеалогия: Geneanet, Gramps, FamilySearch, твоя календар, контактите ти, Google Earth, Obsidian, Gephi. За файл за споделяне живите лица и поверителните картони са скрити, както в GEDCOM „за споделяне“.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Όλες οι πηγές της βάσης σου, για Zotero, EndNote, JabRef ή επεξεργαστή κειμένου: τίτλος, συγγραφείς, εκδότης ή υπηρεσία αρχείου, ημερομηνία, διεύθυνση, κωδικός, σημειώσεις. Οι τόνοι παραμένουν τόνοι. ¦ Всички източници от базата ти за Zotero, EndNote, JabRef или текстообработваща програма: заглавие, автори, издател или архивна служба, дата, адрес, сигнатура, бележки. Диакритичните знаци си остават.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Η σειρά του δέντρου ακολουθεί τους αριθμούς Sosa (πρόγονοι) ή d’Aboville (απόγονοι): το ίδιο το άτομο, οι γονείς, οι παππούδες… ¦ Редът в дървото следва номерата Sosa (предците) или номерата d'Aboville (потомците): самото лице, родителите, дядовците и бабите…
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Μία καρτέλα ανά σελίδα: κάθε άτομο ξεκινά στην κορυφή μιας σελίδας. Το ένα μετά το άλλο: οι καρτέλες ακολουθούν η μία την άλλη και το βιβλίο έχει λιγότερες σελίδες. ¦ По един картон на страница: всяко лице започва в горната част на страница. Един след друг: картоните следват един друг и книгата има по-малко страници.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Το αρχείο διαβάζεται πρώτα: βλέπεις πόσα άτομα, οικογένειες, τόπους και πηγές θα προσθέσει και από πού προέρχεται (Gramps, Ancestry, MyHeritage…). Όλα προστίθενται δίπλα στη βάση σου· αμέσως μετά, το «↶ Αναίρεση» αφαιρεί τα πάντα. Για το δέντρο ενός ξαδέλφου, το «Συγχώνευση δέντρου» συγκρίνει πρώτα καρτέλα προς καρτέλα. ¦ Файлът първо се прочита: виждаш колко лица, семейства, места и източници ще добави и откъде идва (Gramps, Ancestry, MyHeritage…). Всичко се добавя до базата ти; веднага след това „↶ Отмени“ премахва всичко. За дървото на братовчед „Сливане на дърво“ първо сравнява картон по картон.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Αρχεία που δεν είναι δέντρα: ευρετήρια ενός συλλόγου, ένας πίνακας Excel της οικογένειάς σου, βιβλιογραφικές αναφορές, τόποι από το Google Earth. Κάθε αρχείο διαβάζεται πρώτα: βλέπεις τι θα μπει, διορθώνεις τις στήλες και αμέσως μετά το «↶ Αναίρεση» αφαιρεί τα πάντα. ¦ Файлове, които не са дървета: извлечения на дружество, Excel таблица за семейството ти, библиографски препратки, места от Google Earth. Всеки се прочита първо: виждаш какво ще влезе, поправяш колоните и веднага след това „↶ Отмени“ премахва всичко.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ Η «βάση» είναι ένα αρχείο που περιέχει ολόκληρη τη γενεαλογία. Μπορείς να έχεις πολλές (τη δική σου, του φίλου σου) και να αλλάζεις από τη μία στην άλλη· τίποτα δεν αναμειγνύεται. ¦ „База“ е файл, който съдържа цялата генеалогия. Можеш да имаш няколко (своята, на приятел) и да превключваш от една към друга; нищо не се смесва.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Διαβάζει το αρχείο χωρίς να εισάγει τίποτα και εμφανίζει τι δεν πάει καλά (σπασμένους συνδέσμους, κωδικοποίηση, έκδοση): χρήσιμο όταν μια εισαγωγή αποτυγχάνει ή φαίνεται ελλιπής. ¦ Прочита файла, без да импортира нищо, и изброява какво не е наред (счупени връзки, кодиране, версия): полезно, когато импортът се провали или изглежда непълен.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Το αρχείο αναλύεται πρώτα: βλέπεις πόσα άτομα, οικογένειες και πηγές περιέχει προτού επιβεβαιώσεις. Για να προσθέσεις το δέντρο ενός ξαδέλφου στη βάση σου χωρίς διπλότυπα, χρησιμοποίησε αντί γι' αυτό το «Συγχώνευση δέντρου». ¦ Файлът първо се анализира: виждаш колко лица, семейства и източници съдържа, преди да потвърдиш. За да добавиш дървото на братовчед към базата си без дубликати, използвай по-скоро „Сливане на дърво“.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ Το αρχείο .ged που εξήγαγε το πρόγραμμα του ξαδέλφου σου (Geneanet, Heredis, Ancestry…). Απλώς συγκρίνεται: τίποτα δεν μπαίνει στη βάση σου πριν ελέγξεις και επιβεβαιώσεις τα πάντα. ¦ Файлът .ged, експортиран от програмата на братовчеда (Geneanet, Heredis, Ancestry…). Само се сравнява: нищо не влиза в базата ти, докато не прегледаш и потвърдиш всичко.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Μετατροπείς έρευνας ¦ Конвертори за изследване
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ Στον έλεγχο της βάσης ¦ ✅ В проверката на базата
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Τόποι γεγονότων που δεν ήταν (ή δεν ήταν πια) δήμος κατά την ημερομηνία αυτή, στους 📍 Τόπους. ¦ Места на събития, които на тази дата не са били (или вече не са били) община, в 📍 Места.
+📅 Dans la fenêtre d’un événement ¦ 📅 Στο παράθυρο ενός γεγονότος ¦ 📅 В прозореца на събитие
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ Μια μικρή προειδοποίηση κάτω από το πεδίο «Τόπος», με τον δήμο της εποχής. ¦ Малко предупреждение под полето „Място“, с общината от онова време.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 Στο «Ό,τι τον αφορά» ¦ 🔎 В „Каквото го засяга“
+Les communes de l’époque des actes de la personne. ¦ Οι δήμοι της εποχής των πράξεων του ατόμου. ¦ Общините от времето на актовете на лицето.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Χωρίς υπενθύμιση ¦ Без напомняне
+Tous les mois ¦ Κάθε μήνα ¦ Всеки месец
+Tous les 3 mois ¦ Κάθε 3 μήνες ¦ На всеки 3 месеца
+Tous les 6 mois ¦ Κάθε 6 μήνες ¦ На всеки 6 месеца
+Tous les ans ¦ Κάθε χρόνο ¦ Всяка година
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Στο Geneanet, άνοιξε το «Το δέντρο μου» και μετά το «Εισαγωγή αρχείου GEDCOM» (ενημέρωση Gedcom). ¦ В Geneanet отвори „Моето дърво“, после „Импортиране на GEDCOM файл“ (актуализация Gedcom).
+Choisis le fichier que l’app vient de préparer. ¦ Διάλεξε το αρχείο που μόλις ετοίμασε η εφαρμογή. ¦ Избери файла, който приложението току-що подготви.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Πρόσεξε την επιλογή που προτείνει το Geneanet: το «Αντικατάσταση του δέντρου» διαγράφει ό,τι υπάρχει· το «Προσθήκη κλάδου» το διατηρεί. Σε περίπτωση αμφιβολίας, ζήτα βοήθεια από το Geneanet. ¦ Внимание с избора, предложен от Geneanet: „Замени дървото“ изтрива какво има там; „Добави клон“ го запазва. При съмнение поискай помощ от Geneanet.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Τα ζώντα άτομα και οι εμπιστευτικές καρτέλες παραμένουν κρυμμένα («Ζωντανό πρόσωπο»). ¦ Живите лица и поверителните картони остават скрити („Живо лице“).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Στο Geneanet, άνοιξε το «Το δέντρο μου», μετά το «Εξαγωγή του δέντρου μου» σε μορφή GEDCOM. ¦ В Geneanet отвори „Моето дърво“, после „Експортирай моето дърво“ във формат GEDCOM.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Κατέβασε το αρχείο όταν είναι έτοιμο (το Geneanet μπορεί να σου το στείλει με email). ¦ Изтегли файла, когато е готов (Geneanet може да го изпрати по имейл).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Γύρνα πίσω εδώ και διάλεξε αυτό το αρχείο: η εφαρμογή το συγκρίνει με τη βάση δεδομένων σου και τίποτα δεν προστίθεται χωρίς τη συγκατάθεσή σου. ¦ Върни се тук и избери този файл: приложението го сравнява с базата ти и нищо не се добавя без твое съгласие.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Μετεωρίτες ¦ ☄️ Метеорити
+🌡️ Climat ¦ 🌡️ Κλίμα ¦ 🌡️ Климат
+🏔️ Glaciers ¦ 🏔️ Παγετώνες ¦ 🏔️ Ледници
+🏺 Sites anciens ¦ 🏺 Αρχαίοι τόποι ¦ 🏺 Древни места
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Καρτέλα ατόμου: φεουδάρχης, εφημέριος, πάστορας… κτιρίου που έχει καρτέλα (μόνο αν υπάρχουν). ¦ Картон на човек: сеньор, енорийски свещеник, пастор … на сграда, която има картон (само ако има такива).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ χοροί, όργανα, τραγούδια· πηγές και άγιοι· μνημεία πεσόντων· πρώην φοιτητές των grandes écoles ¦ танци, инструменти, песни; извори и светци; паметници на загиналите; бивши възпитаници на grandes écoles
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ ήχοι, βίντεο και φωτογραφίες (προβάλλονται από το Commons)· παλιές ταινίες του δήμου (διαδικτυακά) ¦ звуци, видеа и снимки (показани от Commons); стари филми на града (онлайн)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ σημεία ηχογράφησης του «Ο Βοριάς και ο Ήλιος» (όνομα, θέση, ηχητικό αρχείο) ¦ точки за запис на „La bise et le soleil“ (име, местоположение, звуков файл)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ αναφορές λύκων (και αρκούδων, κάστορων, λύγκων από άλλα σύνολα δεδομένων) ανά νομό και δεκαετία ¦ срещания на вълци (и мечки, бобри, рисове от други набори) по департаменти и десетилетия
+départements dont les cahiers de doléances sont en ligne ¦ νομοί, των οποίων τα cahiers de doléances (καταλόγοι παραπόνων) είναι στο διαδίκτυο ¦ департаменти, чиито cahiers de doléances са онлайн
+transcriptions de cahiers de doléances (lien) ¦ μεταγραφές των cahiers de doléances (καταλόγων παραπόνων) (σύνδεσμος) ¦ преписи на cahiers de doléances (връзка)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ παλιές ταινίες στο δημόσιο κτήμα ή με ελεύθερη άδεια (διαδικτυακά) ¦ стари филми в публично достояние или със свободен лиценз (онлайн)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Πληθυσμός του κόσμου, CO₂, θερμοκρασία ¦ Население на света, CO₂, температура
+Wikipédia (listes des novae et des supernovae) ¦ Wikipédia (κατάλογοι novae και supernovae) ¦ Wikipedia (списъци на novae и supernovae)
+Premières ascensions datées ¦ Πρώτες χρονολογημένες αναβάσεις ¦ Датирани първи изкачвания
+Résidences datées des écrivains, artistes, savants ¦ Χρονολογημένες διαμονές συγγραφέων, καλλιτεχνών, επιστημόνων ¦ Датирани местопребиваване на писатели, художници, учени
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipédia (Route Napoléon, φυγή στο Varennes, περιοδεία του Καρόλου Θ' στη Γαλλία…) ¦ Wikipedia (Route Napoléon, бягството до Варен, обиколката на Франция на Шарл IX …)
+Étapes datées des grands voyages ¦ Χρονολογημένα στάδια μεγάλων ταξιδιών ¦ Датирани етапи на големите пътешествия
+Les papes et leurs dates ¦ Οι πάπες και οι χρονολογίες τους ¦ Папите и техните дати
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipédia, Wikisource, Internet Archive (κείμενα δημόσιου κτήματος), άτλαντες Παλαιού Καθεστώτος ¦ Wikipedia, Wikisource, Internet Archive (текстове в публично достояние), атласи от Стария режим
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ Τεχνίτες (compagnons), διακρίσεις, γάμος, πένθος, τροφοί, φόρος αλατιού (gabelle), οκτρουά, φωτισμός ¦ Калфи (compagnons), отличия, брак, траур, дойки, gabelle, градски данък, осветление
+Gravures d’uniformes du domaine public ¦ Χαλκογραφίες στολών στο δημόσιο κτήμα ¦ Гравюри на униформи в публично достояние
+licence de chaque image ¦ άδεια κάθε εικόνας ¦ лиценз на всяко изображение
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (παλιός τοπικός τύπος) ¦ BnF, data.bnf.fr (стар местен печат)
+Les journaux anciens des départements ¦ Οι παλιές εφημερίδες των νομών ¦ Старите вестници на департаментите
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Ιστορικές χιονοστιβάδες, χρονολογημένες και εντοπισμένες ¦ Исторически лавини, датирани и локализирани
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipédia (ακριβείς φράσεις) και NOAA NCEI ¦ Wikipedia (точни изречения) и NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Οι εκρήξεις που κατέστρεψαν τις σοδειές ¦ Изригвания, които са съсипали реколтите
+Épaves et naufrages des côtes d’Europe ¦ Ναυάγια και ναυτικές συμφορές στις ακτές της Ευρώπης ¦ Корабокрушения и потънали кораби по европейските брегове
+Relais de poste aux chevaux (incomplet) ¦ Σταθμοί ταχυδρομείου με άλογα (ελλιπές) ¦ Конни пощенски станции (непълно)
+Biens patrimoniaux du Québec : nom, position, date ¦ Πολιτιστική κληρονομιά του Κεμπέκ: όνομα, θέση, ημερομηνία ¦ Културно наследство на Квебек: име, местоположение, дата
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, υπόγεια κοιλώματα), διαδικτυακά ¦ BRGM, Géorisques (BDMvt, подземни кухини), онлайн
+Mouvements de terrain et cavités d’une commune ¦ Κινήσεις εδάφους και κοιλώματα ενός δήμου ¦ Свлачища и кухини в една община
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (υψόμετρα RGE ALTI®, τοπωνύμια BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (RGE ALTI® надморски височини, BD TOPO® местности, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Ανάγλυφο για τον χρόνο πορείας· το τοπωνύμιο και το αντίστοιχο αγροτεμάχιο ¦ Релефът за времето на ходене; местността и нейният парцел
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, αρχείο θανόντων (ήδη εισαχθέν στην εφαρμογή) ¦ INSEE, файл на починалите лица (вече внесен в приложението)
+La carte de son nom ¦ Ο χάρτης του επωνύμου ¦ Картата на фамилното им име
+Tous les relais de chaque route (lien) ¦ Όλοι οι σταθμοί κάθε δρόμου (σύνδεσμος) ¦ Всички станции по всеки път (връзка)
+Enquête permanente sur les avalanches (INRAE) ¦ Μόνιμη έρευνα για χιονοστιβάδες (INRAE) ¦ Постоянно проучване на лавините (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Ο ιστότοπος δεν είναι προσβάσιμος από το εργαστήριο κατασκευής (δίκτυο απορρίφθηκε): η άδεια δεν ελέγχθηκε, τίποτα δεν αντιγράφεται· μόνο σύνδεσμος. ¦ Сайтът е недостъпен от работилницата (мрежата е отказана): лицензът не е проверен, нищо не се копира; само връзка.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Ο ιστότοπος και τα ανοιχτά δεδομένα (donneesquebec.ca) δεν είναι προσβάσιμα: η άδεια δεν ελέγχθηκε· οι καρτέλες δεν αντιγράφονται, κάθε περιουσία παραπέμπει στη δική της καρτέλα. ¦ Сайтът и отворените данни (donneesquebec.ca) са недостъпни: лицензът не е проверен; картоните не се копират, всяко имущество води към своя картон.
+Dictionnaire historique de la Suisse (DHS) ¦ Ιστορικό λεξικό της Ελβετίας (DHS) ¦ Исторически речник на Швейцария (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Ο ιστότοπος δεν είναι προσβάσιμος: η άδεια δεν ελέγχθηκε· μόνο σύνδεσμος. ¦ Сайтът е недостъпен: лицензът не е проверен; само връзка.
+Recensement des États-Unis de 1950 (NARA) ¦ Απογραφή πληθυσμού ΗΠΑ του 1950 (NARA) ¦ Преброяване в САЩ от 1950 г. (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Δημόσιο κτήμα, αλλά τίποτα δεν αντιγράφεται: σύνδεσμος αναζήτησης στο «Πού να ψάξεις». ¦ Публично достояние, но нищо не се копира: търсеща връзка в „Къде да търсиш“.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (υποβρύχια αρχαιολογία) ¦ DRASSM (подводна археология)
+Pas de données ouvertes trouvées : non utilisé. ¦ Δεν βρέθηκαν ανοιχτά δεδομένα: δεν χρησιμοποιείται. ¦ Не са намерени отворени данни: не се използва.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Ο ιστότοπος είναι μη προσβάσιμος: η άδεια δεν ελέγχθηκε· χρησιμοποιείται αντί αυτού η βάση της NOAA (δημόσιος τομέας). ¦ Сайтът е недостъпен: лицензът не е проверен; вместо това се използва базата данни на NOAA (публичен домейн).
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Έθιμα, περίοδοι απαγόρευσης, αλάτι, άνεμοι, χώρες, πρότυπα γραφής ¦ Обичаи, затворени сезони, сол, ветрове, земи, модели на писане
+Wikipédia, les 366 pages des jours ¦ Wikipedia, οι 366 σελίδες των ημερών ¦ Уикипедия, 366-те страници за дните
+Dictons et saints du jour ¦ Παροιμίες και άγιοι της ημέρας ¦ Поговорки и светци на деня
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Λειψία, 1901), αρχείο PDF από το Wikimedia Commons (κείμενο από το Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Лайпциг, 1901), PDF файл от Wikimedia Commons (текстът е прочетен от Internet Archive)
+Abréviations latines et leur page ¦ Λατινικές συντομογραφίες και η σελίδα τους ¦ Латински съкращения и тяхната страница
+domaine public (PD-old-70, marque du domaine public) ¦ δημόσιος τομέας (PD-old-70, σήμα δημόσιου τομέα) ¦ публичен домейн (PD-old-70, знак за публичен домейн)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Σχολικά βιβλία ¦ 📚 Училищни книги
+🧸 Jouets ¦ 🧸 Παιχνίδια ¦ 🧸 Играчки
+🍬🚗 Marques et voitures ¦ 🍬🚗 Μάρκες και αυτοκίνητα ¦ 🍬🚗 Марки и автомобили
+🔊 Les sons de son époque ¦ 🔊 Οι ήχοι της εποχής τους ¦ 🔊 Звуците от онова време
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Τι ακουγόταν στο φωνόγραφο τη χρονιά των 20 χρόνων (δωρεάν δίσκοι 78 στροφών και κύλινδροι από το Internet Archive· Europeana με το κλειδί σου). ¦ Какво се е чувало на фонографа през годината на 20-ия рожден ден (свободни плочи 78 об/мин и цилиндри от Internet Archive; Europeana с твоя ключ).
+🎼 Les chansons de son enfance ¦ 🎼 Τα τραγούδια της παιδικής ηλικίας ¦ 🎼 Песните от детството
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Τραγούδια που κυκλοφόρησαν όταν το άτομο ήταν παιδί, με τη δωρεάν παρτιτούρα του IMSLP όταν υπάρχει. ¦ Песните, издадени в детските години, със свободната партитура от IMSLP, когато има такава.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Γράμματα και αναμνήσεις του 14-18 ¦ 💌 Писма и спомени от 14-18
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Γράμματα, φωτογραφίες και αντικείμενα του 14-18 από τον δήμο στο Europeana 1914-1918 (δωρεάν κλειδί Europeana). ¦ Писмата, снимките и предметите от 1914-1918 от общината на Europeana 1914-1918 (безплатен ключ за Europeana).
+📷 Photos anciennes sur Europeana ¦ 📷 Παλιές φωτογραφίες στο Europeana ¦ 📷 Стари снимки в Europeana
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Οι παλιές φωτογραφίες του δήμου με ελεύθερη άδεια, για αποθήκευση στα πολυμέσα (δωρεάν κλειδί Europeana). ¦ Старите снимки на общината със свободен лиценз, за съхранение в медиите (безплатен ключ за Europeana).
+🐦 Les oiseaux de son village ¦ 🐦 Τα πουλιά του χωριού ¦ 🐦 Птиците от селото
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Κοινά πουλιά που παρατηρήθηκαν κοντά στον δήμο (GBIF) και το τραγούδι τους (xeno-canto, δωρεάν κλειδί). ¦ Обикновени птици, видени близо до общината (GBIF), и тяхното пеене (xeno-canto, безплатен ключ).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Τα αγριολούλουδα της περιοχής ¦ 🌼 Дивите цветя от края
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Κοινά αγριολούλουδα που παρατηρήθηκαν κοντά στον δήμο (GBIF), με εικόνα. ¦ Обикновени диви цветя, видени близо до общината (GBIF), със снимка.
+📚 Les livres d’école de son enfance ¦ 📚 Τα σχολικά βιβλία της παιδικής ηλικίας ¦ 📚 Училищните книги от детството
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ Τα σχολικά βιβλία για την ηλικία των 7 έως 13 ετών, για ανάγνωση στο Wikisource ή στο Internet Archive. ¦ Учебниците за възраст от 7 до 13 години, за четене в Wikisource или Internet Archive.
+🧸 Les jouets de son enfance ¦ 🧸 Τα παιχνίδια της παιδικής ηλικίας ¦ 🧸 Играчките от детството
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ Παιχνίδια της δεκαετίας που το άτομο ήταν 6 ετών (εικόνες από το Wikimedia Commons). ¦ Играчките от десетилетието на 6-годишна възраст (снимки от Wikimedia Commons).
+🍬 Les marques nées de son vivant ¦ 🍬 Μάρκες που γεννήθηκαν στη διάρκεια της ζωής τους ¦ 🍬 Марки, появили се приживе
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, La Vache qui rit, Ripolin… και πόσων ετών ήταν το άτομο όταν γεννήθηκαν. ¦ Banania, Смеещата се крава, Ripolin… и каква е била възрастта при появата им.
+🚗 Les voitures de ses 30 ans ¦ 🚗 Τα αυτοκίνητα των 30 χρόνων ¦ 🚗 Автомобилите от 30-годишната възраст
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ Αυτοκίνητα και δίκυκλα που κυκλοφόρησαν γύρω στα 30 χρόνια. ¦ Автомобили и мотопеди, излезли около 30-годишна възраст.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Το βιβλίο μαγειρικής της εποχής τους ¦ 🍰 Готварската книга от онова време
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Συνταγές από ένα βιβλίο μαγειρικής της εποχής (δημόσιος τομέας), για να προστεθούν στο οικογενειακό βιβλίο συνταγών. ¦ Рецепти от готварска книга от онова време (публичен домейн), за добавяне към семейната книга с рецепти.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Καμπάνες ¦ 🔔 Камбани
+🌿 Herbiers ¦ 🌿 Herbaria ¦ 🌿 Хербарии
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Καλβάρια και σταυροί δρόμου (Wikidata) ¦ ✝️ Разпятия и пътни кръстове (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Καλβάρια και σταυροί δρόμου (OpenStreetMap) ¦ ✝️ Разпятия и пътни кръстове (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Πλυσταριά, πηγάδια και σιντριβάνια (Wikidata) ¦ ⛲ Перални, кладенци и фонтани (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Πλυσταριά, πηγάδια και σιντριβάνια (OpenStreetMap) ¦ ⛲ Перални, кладенци и фонтани (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Φούρνοι ψωμιού και περιστερώνες (Wikidata) ¦ 🍞 Хлебни пещи и гулъбарници (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Φούρνοι ψωμιού και περιστερώνες (OpenStreetMap) ¦ 🍞 Хлебни пещи и гулъбарници (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Οριοσημάδες, τελωνειακοί σταθμοί και τελωνεία (Wikidata) ¦ 🪨 Гранични камъни, градски мита и митници (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Οριοσημάδες, τελωνειακοί σταθμοί και τελωνεία (OpenStreetMap) ¦ 🪨 Гранични камъни, градски мита и митници (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Transhumance και καλύβες βοσκών (Wikidata) ¦ 🐑 Сезонни придвижвания на овце и овчарски колиби (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Transhumance και καλύβες βοσκών (OpenStreetMap) ¦ 🐑 Сезонни придвижвания на овце и овчарски колиби (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Προτεστάντικοι ναοί και συναγωγές (Wikidata) ¦ 🕍 Протестантски храмове и синагоги (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Προτεστάντικοι ναοί και συναγωγές (OpenStreetMap) ¦ 🕍 Протестантски храмове и синагоги (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Παραδοσιακά παιχνίδια ¦ 🎲 Традиционни игри
+📜 Latin (Wiktionnaire) ¦ 📜 Λατινικά (Wiktionary) ¦ 📜 Латински (Wiktionary)
+📅 Almanachs ¦ 📅 Ημερολόγια ¦ 📅 Алманаси
+# oublie-telech_k
+Lien. ¦ Σύνδεσμος. ¦ Връзка.
+# oublie-telech_l
+Liens. ¦ Σύνδεσμοι. ¦ Връзки.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Μπορεί να είδαν… — μεγάλους κομήτες και σέλας ¦ Може да са виждали … — големи комети и големи полярни сияния.
+Intitulés de métiers historiques et leur code HISCO ¦ Ονομασίες ιστορικών επαγγελμάτων και ο κωδικός HISCO τους ¦ Исторически професионални названия и техният код HISCO.
+Décès, mortalité et espérance de vie à la naissance par département ¦ Θάνατοι, θνησιμότητα και προσδόκιμο ζωής κατά τη γέννηση ανά διαμέρισμα ¦ Смъртни случаи, смъртност и очаквана продължителност на живота при раждане по департаменти.
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Γεννήσεις και θάνατοι κατά δήμο κατοικίας, 2008 → 2025 ¦ Раждания и смъртни случаи по община на местожителство, 2008 → 2025.
+Métiers et lieux de travail ¦ Επαγγέλματα και τόποι εργασίας ¦ Професии и места на работа.
+Le monde autour — grands événements de France et du monde ¦ Ο κόσμος γύρω — μεγάλα γεγονότα της Γαλλίας και του κόσμου ¦ Светът около нас — големи събития във Франция и по света.
+Prix et salaires de référence ¦ Τιμές και μισθοί αναφοράς ¦ Референтни цени и заплати.
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Δήμοι της Γαλλίας: θέση και έδρα του καντονιού πριν από το 2015 ¦ Общини във Франция: местоположение и административен център на кантона преди 2015 г.
+Liste des inventaires d’archives ¦ Λίστα αρχειακών καταλόγων ¦ Списък на архивните описи.
+Fours à pain communaux et pigeonniers ¦ Κοινοτικοί φούρνοι ψωμιού και περιστεριώνες ¦ Общински фурни за хляб и гълъбарници.
+Clarté artificielle du ciel la nuit ¦ Τεχνητή φωτεινότητα του νυχτερινού ουρανού ¦ Изкуствена яркост на нощното небе.
+Température de chaque hiver ¦ Θερμοκρασία κάθε χειμώνα ¦ Температура на всяка зима.
+Sécheresse ou humidité de chaque été ¦ Ξηρασία ή υγρασία κάθε καλοκαιριού ¦ Суша или влажност на всяко лято.
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Αυτά που ακούγονταν στο χωριό: προτάσεις από τη Wikipedia, αντιγραμμένες … ¦ Какво се чуваше в селото: изречения от Уикипедия, преписани …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Η πρώτη πρόταση των άρθρων της Wikipedia για κάθε θέμα του συνόλου… ¦ Първото изречение от статиите в Уикипедия за всяка тема от набора …
+Suisse : le lieu d'origine ¦ Ελβετία: ο τόπος καταγωγής ¦ Швейцария: място на произход.
+Ce que disaient les tables de mortalité anciennes ¦ Τι έλεγαν οι παλιοί πίνακες θνησιμότητας ¦ Какво са казвали старите таблици за смъртност.
+Noms de lieux du Québec, avec leur statut ¦ Τοπωνύμια του Κεμπέκ, με το καθεστώς τους ¦ Географски имена в Квебек, със статута им.
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Νικητές σταδίων του Tour de France και η κίτρινη φανέλα στο τέλος του … ¦ Победители в етапи от Обиколката на Франция и жълтата фланелка в края на …
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Το μπλοκ «🤝 Το δίκτυό του/της» στην καρτέλα ¦ 👤 Блокът „🤝 Мрежата му/ѝ“ в картона
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Φίλοι, γείτονες, συνεργάτες, δάσκαλοι, κηδεμόνες… του ατόμου, με ημερομηνίες, τόπο και πηγή. ¦ Приятели, съседи, съдружници, учители, настойници … на човека, с дати, място и източник.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Η λίστα στις Λίστες → 🧰 Δεδομένα ¦ 📋 Списъкът в Списъци → 🧰 Данни
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Όλες οι σχέσεις εκτός οικογένειας, για ταξινόμηση, φιλτράρισμα, εξαγωγή. ¦ Всички извънсемейни връзки, за подреждане, филтриране и експортиране.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 Στο διάγραμμα «Κοινωνικό δίκτυο» ¦ 🕸 В диаграмата „Социална мрежа“
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Σχέσεις που προστέθηκαν σε μάρτυρες, νονούς και γείτονες απογραφής. ¦ Връзките, добавени към свидетели, кръстници и съседи от преброяването.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Συναισθηματικοί δεσμοί στο γενεόγραμμα ¦ 💞 Емоционалните връзки в генограмата
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Πολύ κοντά, σε σύγκρουση, απομακρυσμένοι, σε κόντρα, φίλοι: μια γραμμή ανάμεσα στα δύο κουτάκια. ¦ Много близки, в конфликт, отдалечени, скарани, приятели: линия между двете квадратчета.
+# oublie--dashboard
+Écrire aux archives ¦ Γράψε στα αρχεία ¦ Пиши до архивите
+# oublie--agenda
+Anniversaires des animaux ¦ Γενέθλια των ζώων ¦ Рождени дни на домашните любимци
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (τοπογραφία και σύγχρονες εικόνες) ¦ USGS — The National Map (топография и актуални изображения)
+# oublie-viewer_prefs
+Note sur le média ¦ Σημείωση για το πολυμέσο ¦ Бележка за медията
+# oublie-montage_prefs
+Modifier le son ¦ Επεξεργασία ήχου ¦ Редактирай звука
+Traitement de texte (à la Word) ¦ Επεξεργαστής κειμένου (όπως το Word) ¦ Текстообработка (като Word)
+Tableur (à la Excel) ¦ Λογιστικό φύλλο (όπως το Excel) ¦ Електронна таблица (като Excel)
+Bâtiments et symboles ¦ Κτίρια και σύμβολα ¦ Сгради и символи
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Τσεκάρε ό,τι θες να δείχνεις, τακτοποίησε με ↑ ↓ (ή σέρνοντας το ⠿). Υπάρχει επίσης σε κάθε επεξεργαστή: «⚙️ Προσαρμογή». Τα σύνολα παραπάνω είναι αυτά του «🎬 Μοντάζ βίντεο». ¦ Отметни какво да се показва, подреди с ↑ ↓ (или с плъзгане ⠿). Също е във всеки редактор: „⚙️ Персонализирай“. Наборите по-горе са тези от „🎬 Видеомонтаж“.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Καταγραφές βάρους και ύψους ¦ Записи на тегло и ръст
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Εγκατάσταση της μηχανής και του συνιστώμενου μοντέλου ¦ Инсталирай двигателя и препоръчания модел
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — γραφές από τον 16ο έως τον 21ο αιώνα ¦ McCATMuS — ръкописи от 16. до 21. век
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Γαλλικά ενοριακά και ληξιαρχικά βιβλία (XVIIᵉ – XIXᵉ), επιστολές, σημειωματάρια, καρτ ποστάλ· λειτουργεί και σε σύγχρονη γραφή και σε έντυπο κείμενο. ¦ Френски енорийски и граждански регистри (XVII–XIX в.), писма, тефтери, пощенски картички; работи и с съвременен ръкопис, и с печатен текст.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Κυρίως γαλλικά, και άλλες γλώσσες με λατινική γραφή (αγγλικά, ισπανικά…) ¦ Основно френски, и други езици с латиница (английски, испански …)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Τα λατινικά των βιβλίων και των παλαιών πράξεων, τα διπλώματα (chartes). Για ένα λατινικό βιβλίο του XVIIᵉ ή του XVIIIᵉ αιώνα, δοκίμασε επίσης το McCATMuS. ¦ Латинският на регистрите и старите актове, грамотите. За регистър на латински от XVII или XVIII в. пробвай и McCATMuS.
+Latin, ancien et moyen français, espagnol, italien… ¦ Λατινικά, παλαιά και μέση γαλλικά, ισπανικά, ιταλικά… ¦ Латински, старофренски и средновековен френски, испански, италиански …
+Registres germanophones du XIXᵉ siècle. ¦ Γερμανόφωνα βιβλία του XIXᵉ αιώνα. ¦ Германоезични регистри от XIX в.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Φτιάξε τα δικά σου widgets για τον Πίνακα ελέγχου, χωρίς να προγραμματίσεις τίποτα: από το μηδέν, από ένα widget της εφαρμογής, από ένα δικό σου ή από ένα παράδειγμα. Εμφανίζονται έπειτα στην αριστερή στήλη του Πίνακα ελέγχου. Για ένα μεγάλο γράφημα στην καρτέλα Γραφήματα: Επεξεργαστής γραφημάτων. ¦ Създай собствени уиджети за таблото, без програмиране: от нулата, от уиджет на приложението, от твой или от пример. После се появяват в лявата колона на таблото. За голяма графика в раздела Графики: Редактор на графики.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Φτιάξε τις δικές σου καρτέλες στην επάνω μπάρα, χωρίς προγραμματισμό: μια σελίδα με widgets όπως ο Πίνακας ελέγχου (widgets της εφαρμογής, τα δικά σου widgets, οι λίστες σου, τα γραφήματά σου), ή μια συντόμευση προς μια οθόνη της εφαρμογής. Ξεκίνα από το μηδέν, από μια υπάρχουσα καρτέλα ή από ένα πρότυπο. ¦ Създай собствени раздели в горната лента, без програмиране: страница с уиджети като таблото (уиджети на приложението, твоите уиджети, твоите списъци, твоите графики), или пряк път към екран на приложението. Започни от нищо, от съществуващ раздел или от шаблон.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Τόποι και 👥 Διπλότυπα ¦ Места и 👥 Дубликати
+# oublie-export
+Agenda des anniversaires ¦ Ημερολόγιο γενεθλίων ¦ Календар на рождените дни
+le titre, le sous-titre, l’auteur ¦ ο τίτλος, ο υπότιτλος, ο συγγραφέας ¦ заглавието, подзаглавието, авторът
+une par personne ¦ ένα ανά άτομο ¦ по една на човек
+toutes les dates de la branche ¦ όλες οι ημερομηνίες του κλάδου ¦ всички дати от клона
+ton texte d’introduction ¦ το εισαγωγικό σου κείμενο ¦ твоя увод
+personnes, périodes, noms les plus portés ¦ άτομα, περίοδοι, πιο συχνά επώνυμα ¦ хора, периоди, най-често срещаните фамилни имена
+ton texte de conclusion ¦ το επιλογικό σου κείμενο ¦ твоето заключение
+écrite d’après les événements ¦ γραμμένη με βάση τα γεγονότα ¦ написано по събитията
+les événements datés ¦ τα χρονολογημένα γεγονότα ¦ датираните събития
+portrait et photos liées ¦ πορτρέτο και συνδεδεμένες φωτογραφίες ¦ портрет и свързаните снимки
+les notes de la fiche ¦ οι σημειώσεις της καρτέλας ¦ бележките от картона
+Ouvrir pour imprimer ou PDF ¦ Άνοιγμα για εκτύπωση ή ως PDF ¦ Отвори за печат или PDF
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Σταθμοί στη Γερμανία, την Ολλανδία, τη Δανία, το Ηνωμένο Βασίλειο, την Ισπανία, την Πολωνία, την Τσεχία, την Ιταλία, την Πορτογαλία και τη Σλοβακία + ανασύσταση 20CR (1836–1939) και ERA5 σε όλη την Ευρώπη ¦ Станции в Германия, Нидерландия, Дания, Обединеното кралство, Испания, Полша, Чехия, Италия, Португалия и Словакия + реконструкция 20CR (1836–1939) и ERA5 за цяла Европа
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 σταθμοί (με τη Ρωσία ανατολικά των Ουραλίων, την Τουρκία και τον Καύκασο) ¦ ≈ 1 800 станции (с Русия на изток от Урал, Турция и Кавказ)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 σταθμοί (Αυστραλία, Νέα Ζηλανδία, νησιά του Ειρηνικού) ¦ ≈ 1 000 станции (Австралия, Нова Зеландия, тихоокеански острови)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 σταθμοί των χωρών που δεν περιλαμβάνει το πακέτο Ευρώπη (Αυστρία, Σκανδιναβία, Ανατολική Ευρώπη, Ρωσία μέχρι τα Ουράλια…) ¦ ≈ 1 200 станции в страните, които пакетът Европа няма (Австрия, Скандинавия, Източна Европа, Русия до Урал …)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Παλιά τοπωνύμια: χρονολογημένες παλιές μορφές, με την πηγή τους, για τα διαμερίσματα των οποίων το λεξικό έχει εκδοθεί ¦ Стари имена на местата: датирани стари форми с източник, за департаментите, чийто речник е публикуван
+Livré avec l’app ¦ Περιλαμβάνεται στην εφαρμογή ¦ Включено в приложението
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Κατοικημένα τοπωνύμια (χωριά, φάρμες, μύλοι…) και μη κατοικημένα, με τη θέση τους ¦ Населени места (засели, ферми, мелници …) и ненаселени, с тяхното местоположение
+Pack « Lieux-dits » de chaque département ¦ Πακέτο «Τοπωνύμια» για κάθε διαμέρισμα ¦ Пакет „Местности“ за всеки департамент
+Noms et codes des communes ¦ Ονόματα και κωδικοί των δήμων ¦ Имена и кодове на общините
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Κτίρια προστατευόμενα ως ιστορικά μνημεία (Monuments historiques): εκκλησίες, κάστρα, σταυροί… ¦ Сгради, защитени като исторически паметници (църкви, замъци, кръстове …)
+Pack « Patrimoine » de chaque département ¦ Πακέτο «Κληρονομιά» για κάθε διαμέρισμα ¦ Пакет „Наследство“ за всеки департамент
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Αντικείμενα προστατευόμενα ως ιστορικά μνημεία (Monuments historiques): καμπάνες, βαπτιστήρια, πίνακες, αγάλματα… ¦ Предмети, защитени като исторически паметници (камбани, кръщелни купели, картини, статуи …)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (από 22 Σεπτ. έως 21 Οκτ.) ¦ (от 22 септ. до 21 окт.)
+(du 22 oct. au 20 nov.) ¦ (από 22 Οκτ. έως 20 Νοέμ.) ¦ (от 22 окт. до 20 ноем.)
+(du 21 nov. au 20 déc.) ¦ (από 21 Νοέμ. έως 20 Δεκ.) ¦ (от 21 ноем. до 20 дек.)
+(du 21 déc. au 19 janv.) ¦ (από 21 Δεκ. έως 19 Ιαν.) ¦ (от 21 дек. до 19 ян.)
+(du 20 janv. au 18 févr.) ¦ (από 20 Ιαν. έως 18 Φεβρ.) ¦ (от 20 ян. до 18 февр.)
+(du 19 févr. au 20 mars) ¦ (από 19 Φεβρ. έως 20 Μαρ.) ¦ (от 19 февр. до 20 март)
+(du 21 mars au 19 avr.) ¦ (από 21 Μαρ. έως 19 Απρ.) ¦ (от 21 март до 19 апр.)
+(du 20 avr. au 19 mai) ¦ (από 20 Απρ. έως 19 Μαΐ.) ¦ (от 20 апр. до 19 май)
+(du 20 mai au 18 juin) ¦ (από 20 Μαΐ. έως 18 Ιουν.) ¦ (от 20 май до 18 юни)
+(du 19 juin au 18 juil.) ¦ (από 19 Ιουν. έως 18 Ιουλ.) ¦ (от 19 юни до 18 юли)
+(du 19 juil. au 17 août) ¦ (από 19 Ιουλ. έως 17 Αυγ.) ¦ (от 19 юли до 17 авг.)
+(du 18 août au 16 sept.) ¦ (από 18 Αυγ. έως 16 Σεπτ.) ¦ (от 18 авг. до 16 септ.)
+(du 17 sept. au 21 sept.) ¦ (από 17 Σεπτ. έως 21 Σεπτ.) ¦ (от 17 септ. до 21 септ.)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ μακρύ s (στην αρχή ή στη μέση της λέξης), μέχρι περίπου το 1800 ¦ дълго s (в началото или в средата на думата), до около 1800
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ και (αμπερσάντ· «&c.» = et cetera) ¦ и (амперсанд; „&c.“ = и така нататък)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Μικρές λέξεις: «le, la, les, de, du, des, et, ledit, ladite». ¦ Малки думи: „le, la, les, de, du, des, et, ledit, ladite“.
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ Στις πράξεις: «baptisé, fils de, épouse de, parrain, marraine, inhumé» (βαπτίστηκε, γιος του, σύζυγος της, νονός, νονά, ετάφη). ¦ В актовете: „кръстен, син на, съпруга на, кръстник, кръстница, погребан“.
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Πριν από το 1800: μακρύ s (ſ) και ελεύθερη ορθογραφία («nay» αντί για né, «batizé»). ¦ Преди 1800: дълго s (ſ) и свободен правопис („nay“ вместо né; „batizé“).
+pied du roi ¦ πόδι του βασιλιά ¦ кралски фут
+perche des eaux et forêts (22 pieds) ¦ κοντάρι των Υδάτων και Δασών (22 πόδια) ¦ прът на „Водите и горите“ (22 фута)
+Dimanche de la Passion ¦ Κυριακή των Παθών ¦ Неделя на страстите
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ γρήγορη εξαγωγή του μοντάζ) ¦ — MIT · MP4 (⚡ бърз експорт на монтажа)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ γρήγορη εξαγωγή του μοντάζ) ¦ — MIT · WebM (⚡ бърз експорт на монтажа)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 δέντρο σε 3D, 🌐 περιήγηση 360°, 🏛️ αίθουσα αρχείων) ¦ — MIT · 3D (🌳 дърво в 3D, 🌐 обиколка на 360°, 🏛️ архивна стая)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Οι ενημερώσεις αναζητούνται και λαμβάνονται στην εφαρμογή επιφάνειας εργασίας LCNDA (Mac, Windows, Linux). ¦ Актуализациите се търсят и изтеглят в настолното приложение LCNDA (Mac, Windows, Linux).
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Δημόσιος τομέας (δεδομένα της κυβέρνησης των Ηνωμένων Πολιτειών) ¦ Публично достояние (данни на правителството на Съединените щати)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Ελεύθερα δεδομένα της NOAA NCEI / WDS Paleoclimatology (να αναφέρονται)· δημόσιος τομέας (NOAA) ¦ Свободни данни от NOAA NCEI / WDS Paleoclimatology (за цитиране); публично достояние (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Ελεύθερα δεδομένα, να αναφέρονται (όροι του PSMSL) ¦ Свободни данни, за цитиране (условия на PSMSL)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ ελεύθερο και δωρεάν, να αναφέρεται (NOAA/NCEI WDS Paleoclimatology) ¦ свободно и безплатно, за цитиране (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Δημόσια δεδομένα (NOAA, κυβέρνηση των Ηνωμένων Πολιτειών)· ζητείται αναφορά ¦ Публични данни (NOAA, правителство на САЩ); желано е цитиране
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ κάθε φωτογραφία έχει τη δική της άδεια (Wikimedia Commons)· CC0 1.0 (Wikidata) ¦ собствен лиценз за всяка снимка (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ σύνδεσμοι προς κάθε σελίδα πηγής ¦ връзки към всяка изходна страница
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Άδεια κάθε συνόλου δεδομένων (Licence Ouverte, ODbL), διαβάζεται από το data.gouv.fr ¦ Лиценз на всеки набор от данни (Licence Ouverte, ODbL), прочетен от data.gouv.fr
+voir Prénoms d’ici et d’ailleurs ¦ βλ. Ονόματα από εδώ και αλλού ¦ вижте Имена оттук и оттам
+Copernicus, accès libre et gratuit ¦ Copernicus, ελεύθερη και δωρεάν πρόσβαση ¦ Copernicus, свободен и безплатен достъп
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ σύνδεσμοι και χρονολογίες (τίποτα δεν αντιγράφεται)· δήλωση δικαιωμάτων κάθε τόμου ¦ връзки и години (нищо не е копирано); уведомление за права за всеки том
+une source par mot ¦ μία πηγή ανά λέξη ¦ един източник за дума
+Licence Ouverte et licences des offices ¦ Licence Ouverte και άδειες των υπηρεσιών ¦ Licence Ouverte и лицензите на ведомствата
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Χάρτες φόντου των διαγραμμάτων «Χάρτες» (χάρτης χρωματισμένος ανά περιοχές, χάρτης μεταναστεύσεων) ¦ Фонове на картите за диаграмите „Карти“ (карта, оцветена по области, карта на миграциите)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Δεδομένα των «🗺 Χώρες της εποχής», «🌍 Οι χώρες σε αριθμούς» και «💶 Αλλού στην Ευρώπη» ¦ Данни за „🗺 Държави по онова време“, „🌍 Държавите в цифри“ и „💶 Другаде в Европа“
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Σχήματα των πινάκων — assets/data/shapes-lib.json και assets/data/shapes-more/ (index.json + τμήματα c-….json) ¦ Форми на таблиците — assets/data/shapes-lib.json и assets/data/shapes-more/ (index.json + части c-….json)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Εδάφη του παρελθόντος και κάστρα της Ευρώπης (LCNDA) — πηγές και άδειες ¦ Територии от миналото и замъците на Европа (LCNDA) — източници и лицензи
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Δεδομένα του «🧺 Καθημερινή ζωή» (assets/js/heritage-terre-quotidien.js) ¦ Данни за „🧺 Ежедневие“ (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Πληθυσμός των γαλλικών δήμων που συνοδεύει την εφαρμογή (διάγραμμα «Η Γαλλία τη νύχτα, τότε») ¦ Население на френските общини, доставено с приложението (диаграма „Франция нощем, някога“)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Ελαφριές εικόνες της Γης που συνοδεύουν την εφαρμογή (διαγράμματα «από ψηλά») ¦ Леки изображения на Земята, доставени с приложението (диаграми „видяно отгоре“)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ Ιστορικά σύνορα του LCNDA — αρχεία του INSEE που συνοδεύουν την εφαρμογή ¦ Старите граници на LCNDA — файлове на INSEE, доставени с приложението
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Ώρες σε παγκόσμιο χρόνο· η εφαρμογή τις δίνει σε ηλιακή ώρα του τόπου. Εκτίμηση με υπολογισμό (ο καιρός, ο άνεμος και η πίεση αλλάζουν την πραγματική παλίρροια). ¦ Часове по универсално време; приложението ги показва по местното слънчево време. Изчислена оценка (времето, вятърът и налягането променят действителния прилив).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Επαγγέλματα της εφαρμογής συνδεδεμένα με το Wikidata με το γαλλικό τους όνομα (ετικέτα ή ψευδώνυμο). Έργα: P180 «απεικονίζει», φτιαγμένα πριν από το 1926 ή από δημιουργό που πέθανε πριν από το 1956, ελεύθερη άδεια στο Commons. ¦ Професиите в приложението, свързани с Wikidata по френското им име (етикет или псевдоним). Творби: P180 „изобразява“, създадени преди 1926 г. или от автор, починал преди 1956 г., свободен лиценз на Commons.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Γνωστοί κίνδυνοι ορισμένων επαγγελμάτων, σύμφωνα με το αναφερόμενο άρθρο· jobs = τα σχετικά επαγγέλματα (χωρίς τόνους). Δεν είναι ποτέ διάγνωση. ¦ Известни рискове за някои професии, според цитираната статия; jobs = съответните професии (без диакритични знаци). Това никога не е диагноза.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Προτάσεις αντιγραμμένες λέξη προς λέξη από σελίδες της Βικιπαίδειας (και από τις πηγές τους). Η εφαρμογή διαβάζει τους νομούς κάθε περιοχής από τους τόπους που αναφέρει η πρόταση. ¦ Изречения, копирани дума по дума от страници в Wikipedia (и от цитираните им източници). Департаментите на всяка зона се четат от приложението според местата, които изречението посочва.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Γέφυρες, κανάλια, υδατοφράκτες, τούνελ και υδραγωγεία της Γαλλίας, του Βελγίου, της Ελβετίας, του Λουξεμβούργου και του Μονακό, χρονολογημένα (ίδρυση P571 ή θέση σε λειτουργία P1619) και τοποθετημένα (P625). ¦ Мостове, канали, шлюзове, тунели и акведукти във Франция, Белгия, Швейцария, Люксембург и Монако, датирани (създаване P571 или въвеждане в експлоатация P1619) и поставени на карта (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Χαρακτικά μόδας και φωτογραφίες από το Wikimedia Commons, ταξινομημένα ανά δεκαετία (κατηγορίες «1860s fashion plates», «Male fashion in the 1860s»). Οι εικόνες δεν είναι στην εφαρμογή: εμφανίζονται από το Commons όταν υπάρχει internet. ¦ Модни гравюри и снимки от Wikimedia Commons, подредени по десетилетия (категориите „1860s fashion plates“, „Male fashion in the 1860s“). Изображенията не са в приложението: те се показват от Commons, когато има интернет.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Λογοτεχνικά έργα (μυθιστόρημα, θεατρικό, ποίημα, συλλογή, διήγημα, δοκίμιο…) από το Wikidata με ημερομηνία έκδοσης (P577) και τουλάχιστον 20 άρθρα στις Βικιπαίδειες του κόσμου· το πολύ 15 ανά έτος, τα πιο γνωστά. ¦ Литературни творби (роман, пиеса, поема, сборник, новела, есе …) от Wikidata с дата на публикуване (P577) и поне 20 статии в Wikipedia по света; най-много 15 на година, най-известните.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Πρεμιέρες όπερας, οπερέτας, μπαλέτου και θεατρικών έργων στην Ευρώπη (Wikidata: «ημερομηνία πρώτης παράστασης» P1191 και «τόπος πρώτης παράστασης» P4647· έργα σε τουλάχιστον 4 Βικιπαίδειες) ¦ Създаване на опери, оперети, балети и театрални пиеси в Европа (Wikidata: „дата на първото представление“ P1191 и „място на първото представление“ P4647; творби, присъстващи в поне 4 Wikipedia)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Αθλητικοί σύλλογοι της Γαλλίας με ημερομηνία ίδρυσης (Wikidata: φύση = αθλητικός σύλλογος Q847017 ή υποκατηγορία· P571· έδρα P159 ή δήμος P131) ¦ Спортни клубове във Франция с дата на основаване (Wikidata: характер = спортен клуб Q847017 или подклас; P571; седалище P159 или община P131).
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Σταδία του Tour de France 1903–2025 (Wikidata: διοργανώσεις Q33881, P527 «περιλαμβάνει», αφετηρία P1427, τερματισμός P1444, ημερομηνία P585) ¦ Етапи на Обиколката на Франция 1903–2025 (Wikidata: издания Q33881, P527 „включва“, старт P1427, финал P1444, дата P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Παγκόσμιες, διεθνείς και αποικιακές εκθέσεις (λίστα επιλεγμένη για το LCNDA)· ο αριθμός επισκεπτών και όσα είδαν εκεί αντιγράφονται από την πρόταση του άρθρου της γαλλικής Βικιπαίδειας (η πρόταση επιλέγεται με το χέρι, ο αριθμός διαβάζεται μέσα στην πρόταση) ¦ Световни, международни и колониални изложения (списък, избран за LCNDA); броят на посетителите и какво се е виждало там са копирани от изречението в статията във френската Wikipedia (изречението е избрано ръчно, числото е прочетено от изречението)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ Η ακριβής ημέρα των γεγονότων του «Ο κόσμος γύρω» (assets/data/monde-autour.json): άρθρο Βικιπαίδειας → στοιχείο Wikidata → ημερομηνία με ακρίβεια ημέρας (P585 ημερομηνία, P580 έναρξη, P582 λήξη, P571 ίδρυση, P1619 εγκαίνια). Μόνο γρηγοριανό ημερολόγιο. ¦ Точният ден на събитията от „Светът наоколо“ (assets/data/monde-autour.json): статия в Wikipedia → елемент в Wikidata → дата с точност до деня (P585 дата, P580 начало, P582 край, P571 създаване, P1619 откриване). Само григорианският календар.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Άρχοντες, βαρόνοι, κόμητες… ενός τόπου της Γαλλίας πριν από το 1800 (Wikidata: τίτλος ευγενείας P97 με τον τόπο του τίτλου P1001 / P276, ή P1001 του τίτλου· ημερομηνίες P580 / P582, αλλιώς γέννηση και θάνατος) ¦ Господари, барони, графове … на място във Франция преди 1800 г. (Wikidata: благородническа титла P97 с мястото на титлата P1001 / P276, или P1001 на титлата; дати P580 / P582, иначе раждане и смърт)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Πανηγύρια της Γαλλίας: στοιχεία Wikidata «πανηγύρι» (Q288514 και υποκατηγορίες) με τόπο, και τα άρθρα της κατηγορίας της Βικιπαίδειας «Πανηγύρια στη Γαλλία» (πρώτη πρόταση του άρθρου) ¦ Панаири във Франция: елементи в Wikidata „foire“ (Q288514 и подкласовете) с местоположение и статиите от категорията „Foire en France“ на Wikipedia (първото изречение на статията)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Ο ήχος παραμένει στο archive.org: η εφαρμογή τον παίζει online. Η χρονιά είναι αυτή που αναγράφεται στο δελτίο καταλόγου (συχνά το έτος της ηχογράφησης ή της έκδοσης του δίσκου). ¦ Звукът остава на archive.org: приложението го пуска онлайн. Годината е тази, написана в описанието (често годината на записа или на плочата).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Η ημερομηνία θανάτου της συγγραφέως δεν βρέθηκε στο Wikidata ούτε στη Βικιπαίδεια: παραλείφθηκε για λόγους προσοχής (ένα βιβλίο του 1927 μπορεί να προστατεύεται ακόμη) ¦ Датата на смъртта на авторката не е намерена в Wikidata и Wikipedia: пропусната от предпазливост (книга от 1927 г. може още да е защитена).
+livre québécois : pas un livre de France ¦ Βιβλίο από το Κεμπέκ του Καναδά: όχι βιβλίο από τη Γαλλία ¦ Квебекска книга: не е книга от Франция.
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Ο τόπος προέρχεται από την πρόταση του κειμένου («Αφηγείται ο …, από το …»)· όταν δεν υπάρχει, είναι γνωστά μόνο η συλλογή και η περιοχή της. ¦ Мястото идва от изречението в текста („Разказва …, от …“); когато такова няма, са известни само сборникът и регионът му.
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Εθνικά νεκροταφεία και πολεμικά κοιμητήρια της Γαλλίας και του Βελγίου με θέση (Wikidata) και σύνδεσμος προς τον κατάλογο των στρατιωτών που ετάφησαν εκεί (MémorialGenWeb) ¦ Национални некрополи и военни гробища във Франция и Белгия с местоположение (Wikidata) и връзка към списъка на погребаните там войници (MémorialGenWeb).
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Στρατόπεδα εγκλεισμού και διέλευσης στη Γαλλία (και στην Αλγερία, στο Μαρόκο) που λειτούργησαν μεταξύ 1939 και 1946, και μερικά παιδικά σπίτια που έκρυψαν εβραιόπαιδα (Wikidata) ¦ Лагери за интерниране и транзит във Франция (и в Алжир, Мароко), отворени между 1939 и 1946 г., и някои детски домове, които са укривали еврейски деца (Wikidata).
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Παραδοσιακά και τοπικά παιχνίδια (κορύνες, μπουλ, ρίψη δίσκων, πελότα…): όνομα, πρώτη πρόταση του άρθρου της Βικιπαίδειας, περιοχή καταγωγής (Wikidata) ¦ Традиционни и регионални игри (кегли, петанк, хвърляне на плочки, пелота …): име, първо изречение от статията в Wikipedia, регион на произход (Wikidata).
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Λατινικό λεξιλόγιο των ενοριακών βιβλίων (βάπτιση, γάμος, ταφή, συγγένεια, ημερομηνίες, αριθμοί, επαγγέλματα): ορισμοί από το Wiktionary ¦ Латинският речник на енорийските регистри (кръщение, брак, погребение, родство, дати, числа, професии): дефиниции от Wiktionary.
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Ψηφιοποιημένα παλιά ημερολόγια και κατάλογοι (έως το 1925), χρονιά προς χρονιά: σύνδεσμοι προς το Internet Archive και αναζητήσεις στο Gallica ανά έτος ¦ Дигитализирани стари алманаси и указатели (до 1925 г.), година по година: връзки към Internet Archive и търсения в Gallica по години.
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Φωτογραφίες με σήμανση «No known restrictions on publication» και χρονολογία το αργότερο 1925· τα δικαιώματα ελέγχονται ξανά σε κάθε δελτίο ¦ Снимки, маркирани „No known restrictions on publication“ и датирани най-късно 1925 г.; правата се проверяват отново при всеки запис.
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ Τα 67 μπαλόνια που απογειώθηκαν από το πολιορκημένο Παρίσι (Σεπτέμβριος 1870 – Ιανουάριος 1871): ημερομηνία, τόπος προσγείωσης στον χάρτη, τι μετέφεραν ¦ 67-те балона, излетели от обкръжения Париж (септември 1870 – януари 1871): дата, място на кацане, показано на картата, какво са носили.
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Οι κρεμαστές γέφυρες της Γαλλίας (μεταξύ αυτών οι γέφυρες Seguin, από το 1823): έτος κατασκευής, ποταμός, μηχανικός, τι αντικαθιστούν, όταν αναφέρεται ¦ Висящите мостове във Франция (включително мостовете на Сеген, от 1823 г.): година на строеж, река, инженер, какво заменят, когато е посочено.
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Παλιά σιδηρουργεία, υψικάμινοι, σφυριά και χυτήρια γνωστά από το Wikidata ¦ Стари ковачници, доменни пещи, чукове и леярни, известни от Wikidata.
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Παλιά σιδηρουργεία και υψικάμινοι (OpenStreetMap) ¦ Стари ковачници и доменни пещи (OpenStreetMap).
+Salines et marais salants connus de Wikidata ¦ Αλυκές και αλμυρόβαλτοι γνωστά από το Wikidata ¦ Солници и солени блата, известни от Wikidata.
+Salines et marais salants (OpenStreetMap) ¦ Αλυκές και αλμυρόβαλτοι (OpenStreetMap) ¦ Солници и солени блата (OpenStreetMap).
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Πινακίδες αμαξηλατών και σήματα Michelin (OpenStreetMap) ¦ Табели за кочияши и пътни стълбове Michelin (OpenStreetMap).
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Τα λαχανικά και οι ποικιλίες που περιέγραψε ο Vilmorin το 1883· όσες φέρουν το όνομα μιας κοινότητας τοποθετούνται στον χάρτη ¦ Зеленчуците и сортовете, описани от Vilmorin през 1883 г.; тези, които носят името на община, са поставени на картата.
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Οι κοινότητες που έστεψαν ή εξακολουθούν να στέφουν μια rosière (βασίλισσα της αρετής), με την πρόταση της Βικιπαίδειας που το αναφέρει (μη εξαντλητικός κατάλογος) ¦ Общините, които са коронясали или още коронясват „розиера“ (девойка-роза), с изречението от Wikipedia, което го казва (списъкът не е изчерпателен).
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Τι λεγόταν στο χωριό: προτάσεις από τη Βικιπαίδεια, αντιγραμμένες όπως είναι και ελεγμένες σε κάθε δημιουργία ¦ Какво се чуваше в селото: изречения от Wikipedia, преписани такива, каквито са, и проверени при всяко изграждане.
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Τα έτη όπου η στάχτη από μακρινά ηφαίστεια σκέπασε τον ουρανό του βορείου ημισφαιρίου (1600-2000): πάχος αερολυμάτων και το ηφαίστειο που ευθύνεται, όταν είναι γνωστό ¦ Годините, когато пепел от далечни вулкани е забулила небето на северното полукълбо (1600–2000): дебелина на аерозолите и отговорният вулкан, когато е известен.
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Ναυπηγεία, σχοινοποιεία και ναυστάθμοι γνωστά από το Wikidata ¦ Корабостроителници, въжарници и арсенали, известни от Wikidata.
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Αυτοκινητοβιομηχανίες που ιδρύθηκαν πριν από το 1914 και η πόλη τους (Wikidata) ¦ Автомобилни производители, основани преди 1914 г., и техният град (Wikidata).
+Sucreries et raffineries de sucre connues de Wikidata ¦ Ζαχαροποιεία και ζαχαροβιομηχανίες γνωστές από το Wikidata ¦ Захарни заводи и рафинерии за захар, известни от Wikidata.
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Μέση ετήσια στάθμη της θάλασσας στη Brest και στη Marseille (mm, αναθεωρημένη τοπική αναφορά) ¦ Средното годишно морско равнище в Брест и Марсилия (mm, преработена местна отправна точка).
+Ponts et aqueducs romains connus de Wikidata ¦ Ρωμαϊκές γέφυρες και υδραγωγεία γνωστά από το Wikidata ¦ Римски мостове и акведукти, известни от Wikidata.
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ Οι πόλεις από τις οποίες περνούν ο André και ο Julien, με την πρόταση του κεφαλαίου που τις ονομάζει ¦ Градовете, през които минават Андре и Жулиен, с изречението от главата, което ги споменава.
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Ο ορισμός του 1860 των επαγγελμάτων του λεξικού της εφαρμογής· το Petit Larousse (1911, σκαναρισμένο από το Internet Archive) μόνο ως σύνδεσμος ¦ Определението от 1860 г. на професиите от речника на приложението; Petit Larousse (1911, сканиране от Internet Archive) само като връзка.
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Μια μικρή επιλογή υπαγορεύσεων και κειμένων για το certificat d'études (απολυτήριο δημοτικού), αντιγραμμένων όπως είναι, με την πηγή τους ¦ Малка подборка от диктовки и текстове за свидетелството за основно образование (certificat d'études), преписани такива, каквито са, с източника си.
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Η πρώτη πρόταση των άρθρων της Βικιπαίδειας για κάθε θέμα της ομάδας, αντιγραμμένη όπως είναι ¦ Първото изречение от статиите в Wikipedia за всяка тема от набора, преписано такова, каквото е.
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Οι διοργανώσεις των μεγάλων αθλητικών διαγωνισμών: ημερομηνίες, τόπος, νικητής (Wikidata P1346· «μη απονεμημένο» = τίτλος αφαιρεμένος) ¦ Издания на големите спортни състезания: дати, място, победител (Wikidata P1346; „не е присъдено“ = титлата е отнета).
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Νικητές σταδίων του Tour de France και η κίτρινη φανέλα στο τέλος του σταδίου (P1346 των σταδίων, προσδιοριστής P2501)· τα ίδια τα στάδια βρίσκονται στο l8c-tour ¦ Победители на етапи от Тур дьо Франс и жълтата фланелка в края на етапа (P1346 на етапите, квалификатор P2501); самите етапи са в l8c-tour.
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Διεθνείς αγώνες ποδοσφαίρου (άνδρες, εθνικές ομάδες Α) από το 1872: ημερομηνία, σκορ, διοργάνωση, πόλη· γαλλικές πόλεις τοποθετημένες στην κοινότητά τους ¦ Международни футболни мачове (мъже, А отбори) от 1872 г.: дата, резултат, турнир, град; френските градове, поставени на общината си.
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Ολυμπιακά μετάλλια αθλητών γαλλικής υπηκοότητας (Wikidata: P1344 αγώνισμα + προσδιοριστής P166 μετάλλιο)· η κοινότητα γέννησής τους ¦ Олимпийски медали на спортисти с френско гражданство (Wikidata: P1344 състезание + квалификатор P166 медал); общината на раждане.
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Αθλητές γεννημένοι σε γαλλική κοινότητα (Wikidata: P19 τόπος γέννησης με κωδικό INSEE, P641 άθλημα· τουλάχιστον 5 sitelinks) ¦ Спортисти, родени във френска община (Wikidata: P19 място на раждане с код INSEE, P641 спорт; поне 5 уебсайт връзки).
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Παγκόσμιες, διεθνείς, αποικιακές, εθνικές και περιφερειακές εκθέσεις· εκθέσεις γαλλικών βιομηχανικών προϊόντων (1798-1849)· κατάλογοι εκθετών (σύνδεσμοι) ¦ Световни, международни, колониални, национални и регионални изложби; изложби на френски промишлени продукти (1798–1849); каталози на изложителите (връзки).
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Παλιές ονομασίες τόπων εκτός Γαλλίας (Wikidata): χρονολογημένες επίσημες ονομασίες (P1448 + P580/P582)· για πόλεις με πάνω από 30.000 κατοίκους, οι άλλες ονομασίες τους στα γαλλικά, γερμανικά, πολωνικά και λατινικά (ετικέτες και ψευδώνυμα, χωρίς ημερομηνία) ¦ Стари географски имена извън Франция (Wikidata): датирани официални имена (P1448 + P580/P582); за градове с над 30 000 жители – другите им имена на френски, немски, полски и латински (етикети и псевдоними, без дати).
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Κοινότητες (και άλλοι τόποι) που εξαφανίστηκαν σε συνένωση, με την κοινότητα που τις ανέλαβε (Wikidata: P576 λήξη, P1366 αντικαταστάθηκε από) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Общини (и други места), изчезнали при сливане, с общината, която ги е поела (Wikidata: P576 край, P1366 заменено от) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI.
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Αρχαίες ονομασίες (λατινοποιημένη μορφή) τόπων του Pleiades, με τα έτη μεταξύ των οποίων μαρτυρείται η ονομασία, και η θέση του τόπου ¦ Антични имена (романизирана форма) на места от Pleiades, с годините, между които името е засвидетелствано, и местоположението на мястото.
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Κυκλώνες και τροπικές καταιγίδες που πέρασαν κοντά από τις Αντίλλες, τη Λουιζιάνα, τη Ρεϊνιόν, το Μαυρίκιο, τη Μαδαγασκάρη, τη Μαγιότ, τη Νέα Καληδονία, την Πολυνησία, τη Γαλλική Γουιάνα και το Σεν-Πιερ και Μικελόν (λεκάνες NA, SI, SP), από το 1842· σημεία ανά 6 ώρες (ημερομηνία ΕΕΕΕΜΜΗΗΩΩ UTC, γεωγραφικό πλάτος, γεωγραφικό μήκος, μέγιστος άνεμος σε κόμβους) ¦ Циклони и тропически бури, минали близо до Антилите, Луизиана, Реюнион, Мавриций, Мадагаскар, Майот, Нова Каледония, Полинезия, Френска Гвиана и Сен-Пиер и Микелон (басейни NA, SI, SP), от 1842 г.; точки на всеки 6 часа (дата ГГГГММДДЧЧ UTC, ширина, дължина, максимален вятър във възли).
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Χωριά και πόλεις που ιδρύθηκαν εκτός Γαλλίας από Γάλλους μετανάστες, πρόσφυγες ή αποίκους (κατάλογος επιλεγμένος με το χέρι)· η πρώτη πρόταση του άρθρου ¦ Села и градове, основани извън Франция от френски емигранти, бежанци или колонисти (списък, избран ръчно); първото изречение от статията.
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ Οι 64 ενορίες της Λουιζιάνας (θέση του κέντρου, έτος ίδρυσης, έδρα)· οι 22 ενορίες της Ακαδιανής, η χώρα των Cajun ¦ 64-те енории на Луизиана (местоположение на центъра, година на създаване, административен център); 22-те енории на Акадиана, кайунската страна.
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Μέλη των αποστολών του Jean-Baptiste Charcot (1903-1905, 1908-1910) και του πληρώματος του «Pourquoi-Pas?» γνωστά από το Wikidata ¦ Членове на експедициите на Жан-Батист Шарко (1903–1905, 1908–1910) и на екипажа на „Pourquoi-Pas?“, известни от Wikidata.
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Τα Oberämter του Βασιλείου του Βυρτεμβέργης (Wikidata) και ο σύνδεσμος προς το «Beschreibung des Oberamts» τους (1824-1886, δημόσιος τομέας) στη γερμανική Wikisource· αναζήτηση στη Wikisource όταν το Wikidata δεν γνωρίζει τη σελίδα ¦ Oberämter на Кралство Вюртемберг (Wikidata) и връзка към техния „Beschreibung des Oberamts“ (1824–1886, публично достояние) в немския Wikisource; търсене в Wikisource, когато Wikidata не познава страницата.
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Καθεστώτα της Γαλλίας· παλιά κράτη και οι κυβερνήτες τους από το 1500 (για το «Ποιος κυβερνούσε;») ¦ Режими във Франция; бивши държави и техните владетели от 1500 г. (за „Кой управляваше?“).
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Μεγάλες θύελλες στην Ευρώπη και τη Βόρεια Αφρική από το 1500 (εκτός των τροπικών κυκλώνων, που υπάρχουν ήδη στην εφαρμογή) ¦ Големи бури в Европа и Северна Африка от 1500 г. (без тропическите циклони, които вече са в приложението).

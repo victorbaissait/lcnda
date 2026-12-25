@@ -43,7 +43,7 @@ Aide ¦ Ndihmë ¦ Għajnuna
 Aide : ¦ Ndihmë: ¦ Għajnuna:
 En savoir plus (FAQ) → ¦ Më shumë (FAQ) → ¦ Kun af aktar (FAQ) →
 Clique pour lire la suite ¦ Kliko për të lexuar vazhdimin ¦ Ikklikkja biex taqra aktar
-Retour ¦ Kthehu ¦ Lura
+Retour ¦ Mbrapa ¦ Lura
 ← Retour ¦ ← Kthehu ¦ ← Lura
 Oui ¦ Po ¦ Iva
 Non ¦ Jo ¦ Le
@@ -61,7 +61,7 @@ Rien ¦ Asgjë ¦ Xejn
 Sans titre ¦ Pa titull ¦ Mingħajr titlu
 Échap ¦ Esc ¦ Esc
 Entrée ¦ Enter ¦ Enter
-Début ¦ Home ¦ Home
+Début ¦ Fillimi ¦ Bidu
 retour arrière ¦ backspace ¦ backspace
 ⚠️ ATTENTION ¦ ⚠️ KUJDES ¦ ⚠️ ATTENZJONI
 CONFIRMER ¦ KONFIRMO ¦ IKKONFERMA
@@ -326,7 +326,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ Ky skedar .json ësht
 Ajuster à la fenêtre ¦ Përshtate me dritaren ¦ Daħħal fit-tieqa
 Zoom arrière ¦ Zvogëlo ¦ Żgħar
 Zoom avant ¦ Zmadho ¦ Kabbar
-Règles ¦ Vizoret ¦ Rigi
+Règles ¦ Rregullat ¦ Regoli
 Règles : montrer ou cacher ¦ Vizoret: shfaq ose fshih ¦ Rigi: uri jew aħbi
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Magnetizo: objektet ngjiten me të tjerët dhe me rrjetën (Alt për ta shmangur gjatë tërheqjes) ¦ Manjetizza: l-oġġetti jeħlu ma’ xulxin u mal-grilja (Alt biex tevitah waqt li tkaxkar)
 Les autres façons d’enregistrer ¦ Mënyrat e tjera të ruajtjes ¦ Modi oħra kif tissejvja

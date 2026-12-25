@@ -2,7 +2,7 @@ fr ¦ ru ¦ uk
 Génération {g} ¦ Поколение {g} ¦ Покоління {g}
 ★ ancêtre commun ¦ ★ общий предок ¦ ★ спільний предок
 Comment sont-ils parents ? ¦ Как они связаны родством? ¦ Як вони пов’язані спорідненістю?
-cousins issus de germains aussi par {name} (implexe) ¦ троюродные также через {name} (импликс) ¦ троюрідні також через {name} (імплекс)
+cousins issus de germains aussi par {name} (implexe) ¦ троюродные также через {name} (имплекс) ¦ троюрідні також через {name} (імплекс)
 ⚠ Lieux sans position : {list} — écris « Nom 48.11, -1.68 » ¦ ⚠ Места без координат: {list} — напиши «Название 48.11, -1.68» ¦ ⚠ Місця без координат: {list} — напиши «Назва 48.11, -1.68»
 De la génération {a} à la génération {b}, le centre de la famille s’est déplacé de {km} km. ¦ С поколения {a} по поколение {b} центр семьи сместился на {km} км. ¦ Від покоління {a} до покоління {b} центр родини змістився на {km} км.
 Centre de gravité de {n} générations, {km} km parcourus. ¦ Центр тяжести поколений ({n}), пройдено {km} км. ¦ Центр ваги поколінь ({n}), пройдено {km} км.
@@ -41,7 +41,7 @@ Filles ¦ Девочки ¦ Дівчата
 Garçons ¦ Мальчики ¦ Хлопці
 {n} noms sur {p} périodes. ¦ Фамилий: {n}, периодов: {p}. ¦ Прізвищ: {n}, періодів: {p}.
 {n} personnes comptées, {y} années. ¦ Учтено людей: {n}, лет: {y}. ¦ Враховано людей: {n}, років: {y}.
-Arrière-arrière-grands-parents ¦ Прапрадедушки и прапрабабушки ¦ Прапрадідусі та прапрабабусі
+Arrière-arrière-grands-parents ¦ Прапрадеды и прапрабабушки ¦ Прапрадідусі та прапрабабусі
 Arrière-arrière-arrière-grands-parents ¦ Прапрапрадедушки и прапрапрабабушки ¦ Прапрапрадідусі та прапрапрабабусі
 Les cartes ne sont pas chargées. ¦ Карты не загружены. ¦ Мапи не завантажено.
 Ancêtres connus ¦ Известные предки ¦ Відомі предки
@@ -101,12 +101,12 @@ Opacité des lignes ¦ Непрозрачность линий ¦ Непрозо
 La marche ¦ Ступенька ¦ Сходинка
 Carte des générations : {n} lieux de naissance. ¦ Карта поколений: мест рождения {n}. ¦ Мапа поколінь: місць народження {n}.
 Génération {g} ({name}) : {found} sur {max} possibles ¦ Поколение {g} ({name}): {found} из {max} возможных ¦ Покоління {g} ({name}): {found} з {max} можливих
-{n} personnes différentes (implexe) ¦ Разных людей: {n} (импликс) ¦ Різних людей: {n} (імплекс)
+{n} personnes différentes (implexe) ¦ Разных людей: {n} (имплекс) ¦ Різних людей: {n} (імплекс)
 Méthode de Leeds : {n} groupes de couleur. ¦ Метод Лидса: цветных групп {n}. ¦ Метод Лідса: кольорових груп {n}.
 {name} : {n} en tout, le plus en {peak} ({v}) ¦ {name}: всего {n}, больше всего в {peak} ({v}) ¦ {name}: усього {n}, найбільше в {peak} ({v})
 Courbe en escalier : {n} points. ¦ Ступенчатая линия: точек {n}. ¦ Ступінчаста лінія: точок {n}.
 n° de fiche ¦ № карточки ¦ № картки
-liens de sang par {n} branches (implexe) ¦ кровное родство через ветви: {n} (импликс) ¦ кровна спорідненість через гілки: {n} (імплекс)
+liens de sang par {n} branches (implexe) ¦ кровное родство через ветви: {n} (имплекс) ¦ кровна спорідненість через гілки: {n} (імплекс)
 {n} générations prises dans ta base. ¦ Поколений из твоей базы: {n}. ¦ Поколінь із твоєї бази: {n}.
 {n} correspondances prises dans l’onglet ADN. ¦ Совпадений из вкладки ДНК: {n}. ¦ Збігів із вкладки ДНК: {n}.
 {n} dates prises dans ta base. ¦ Дат из твоей базы: {n}. ¦ Дат із твоєї бази: {n}.
@@ -119,7 +119,7 @@ Choisis deux personnes (« Depuis l’app ») ou écris le chemin, une personne 
 Ajoute des lieux de naissance avec leur génération (ou « Depuis l’app »). ¦ Добавь места рождения с их поколением (или «Из приложения»). ¦ Додай місця народження з їхнім поколінням (або «Із застосунку»).
 Ajoute des générations : la génération et le nombre d’ancêtres trouvés. ¦ Добавь поколения: поколение и число найденных предков. ¦ Додай покоління: покоління та кількість знайдених предків.
 Encore à trouver ¦ Ещё не найдены ¦ Ще не знайдені
-Personnes différentes (implexe) ¦ Разные люди (импликс) ¦ Різні люди (імплекс)
+Personnes différentes (implexe) ¦ Разные люди (имплекс) ¦ Різні люди (імплекс)
 Ajoute des ancêtres : leur numéro Sosa et leur nom (ou « Depuis l’app »). ¦ Добавь предков: их номер Sosa и имя (или «Из приложения»). ¦ Додай предків: їхній номер Sosa та ім’я (або «Із застосунку»).
 Ajoute des dates (« 14/07 » ou « 07-14 »), une sorte et un nom (ou « Depuis l’app »). ¦ Добавь даты («14/07» или «07-14»), вид и имя (или «Из приложения»). ¦ Додай дати («14/07» або «07-14»), вид та ім’я (або «Із застосунку»).
 Il faut au moins deux colonnes de chiffres : des barres à gauche, une courbe à droite. ¦ Нужно не менее двух столбцов чисел: столбцы слева, линия справа. ¦ Потрібно щонайменше два стовпці чисел: стовпці ліворуч, лінія праворуч.
@@ -190,7 +190,7 @@ Le chemin (une personne par ligne, de la première à la seconde) ¦ Путь (�
 son père / sa mère (on monte) ¦ его отец / его мать (вверх) ¦ її батько / її мати (вгору)
 son enfant (on descend) ¦ его ребёнок (вниз) ¦ її дитина (вниз)
 En V (montée puis descente) ¦ V-образно (вверх, затем вниз) ¦ V-подібно (вгору, потім вниз)
-Les autres liens (implexe) ¦ Другие связи (импликс) ¦ Інші зв’язки (імплекс)
+Les autres liens (implexe) ¦ Другие связи (имплекс) ¦ Інші зв’язки (імплекс)
 Couleur des cases ¦ Цвет ячеек ¦ Колір клітинок
 Cadrer tout seul sur les lieux ¦ Автоматически кадрировать по местам ¦ Автоматично кадрувати за місцями
 Montrer chaque lieu (pâle) ¦ Показывать каждое место (бледно) ¦ Показувати кожне місце (блідо)
@@ -203,11 +203,11 @@ Les générations (1 = la personne) ¦ Поколения (1 = сам челов
 Éventail : générations ¦ Веер: поколения ¦ Віяло: покоління
 Toutes pareilles (en %) ¦ Все одинаковые (в %) ¦ Усі однакові (у %)
 Selon le nombre possible ¦ По возможному числу ¦ За можливою кількістю
-Montrer les personnes différentes (implexe) ¦ Показывать разных людей (импликс) ¦ Показувати різних людей (імплекс)
+Montrer les personnes différentes (implexe) ¦ Показывать разных людей (имплекс) ¦ Показувати різних людей (імплекс)
 Phrase de résumé ¦ Итоговая фраза ¦ Підсумкове речення
 Couleur des connus ¦ Цвет известных ¦ Колір відомих
 Couleur des manquants ¦ Цвет недостающих ¦ Колір відсутніх
-Couleur de l’implexe ¦ Цвет импликса ¦ Колір імплексу
+Couleur de l’implexe ¦ Цвет имплекса ¦ Колір імплексу
 Ce que je connais de mon arbre ¦ Что я знаю о своём древе ¦ Що я знаю про своє дерево
 Correspondances en commun (séparées par ;) ¦ Общие совпадения (через ;) ¦ Спільні збіги (через ;)
 Groupes de couleur au plus ¦ Не более цветных групп ¦ Не більше кольорових груп
@@ -384,7 +384,7 @@ Par 10 ans ¦ По 10 лет ¦ По 10 років
 Naissances et décès ¦ Рождения и смерти ¦ Народження та смерті
 👨‍👩‍👧 Une fratrie de ma base ¦ 👨‍👩‍👧 Братья и сёстры из моей базы ¦ 👨‍👩‍👧 Брати й сестри з моєї бази
 Choisis une personne : ses frères et sœurs (ou ses enfants) deviennent des barres sur le même axe des âges, avec leurs mariages et la naissance de leurs enfants. ¦ Выбери человека: его братья и сёстры (или дети) становятся полосами на одной оси возраста, с их браками и рождением их детей. ¦ Вибери людину: її брати й сестри (або діти) стають смугами на одній осі віку, з їхніми шлюбами та народженням їхніх дітей.
-Sa fratrie (elle comprise) ¦ Братья и сёстры (включая его самого) ¦ Брати й сестри (включно з нею самою)
+Sa fratrie (elle comprise) ¦ Братья и сёстры (включая самого человека) ¦ Брати й сестри (включно з нею самою)
 Personne : aucun enfant trouvé. ¦ Человек: детей не найдено. ¦ Людина: дітей не знайдено.
 🔺 Toutes les personnes de ma base ¦ 🔺 Все люди моей базы ¦ 🔺 Усі люди моєї бази
 Chaque personne née, et pas encore morte, l’année choisie compte dans sa tranche d’âge. Ensuite : le curseur sous le dessin change l’année, ▶ fait défiler le temps. ¦ Каждый человек, родившийся и ещё не умерший в выбранном году, учитывается в своей возрастной группе. Затем: ползунок под рисунком меняет год, ▶ прокручивает время. ¦ Кожна людина, що народилася й ще не померла у вибраному році, враховується у своїй віковій групі. Потім: повзунок під малюнком змінює рік, ▶ прокручує час.
@@ -801,10 +801,10 @@ le village de l’époux ¦ деревня мужа ¦ село чоловіка
 {c} : la moitié des mariages à moins de {km} km ¦ {c}: половина браков ближе {km} км ¦ {c}: половина шлюбів ближче {km} км
 Rayon des mariages : {n}, médiane {km} km. ¦ Радиус браков: {n}, медиана {km} км. ¦ Радіус шлюбів: {n}, медіана {km} км.
 Génération {g} : {t} ancêtres possibles, {f} places trouvées ({p} %), {d} personnes différentes ¦ Поколение {g}: возможных предков {t}, найдено мест {f} ({p} %), разных людей {d} ¦ Покоління {g}: можливих предків {t}, знайдено місць {f} ({p} %), різних людей {d}
-implexe {p} % ¦ импликс {p} % ¦ імплекс {p} %
+implexe {p} % ¦ имплекс {p} % ¦ імплекс {p} %
 Ancêtres présents plusieurs fois à la génération {g} ¦ Предки, встречающиеся несколько раз в поколении {g} ¦ Предки, що трапляються кілька разів у поколінні {g}
 Sur {n} générations : {t} ancêtres possibles, {f} places trouvées ({p} %), {d} personnes différentes (génération par génération) — implexe {i} %. ¦ Поколений ({n}): возможных предков {t}, найдено мест {f} ({p} %), разных людей {d} (поколение за поколением) — импликс {i} %. ¦ Поколінь ({n}): можливих предків {t}, знайдено місць {f} ({p} %), різних людей {d} (покоління за поколінням) — імплекс {i} %.
-Implexe sur {n} générations : {p} %. ¦ Импликс по поколениям ({n}): {p} %. ¦ Імплекс за поколіннями ({n}): {p} %.
+Implexe sur {n} générations : {p} %. ¦ Имплекс по поколениям ({n}): {p} %. ¦ Імплекс за поколіннями ({n}): {p} %.
 Mariages datés au jour près : {l} pendant le Carême et {a} pendant l’Avent, sur {t} ({p} %). ¦ Браки с точностью до дня: в Великий пост {l}, в Адвент {a}, из {t} ({p} %). ¦ Шлюби з точністю до дня: у Великий піст {l}, в Адвент {a}, з {t} ({p} %).
 Conceptions pendant le Carême : {n} sur {t} ({p} % ; {e} % si tout était égal). ¦ Зачатия в Великий пост: {n} из {t} ({p} %; {e} %, если бы всё было равномерно). ¦ Зачаття у Великий піст: {n} з {t} ({p} %; {e} %, якби все було рівномірно).
 En mars (Carême) : {a} % des {what} ; en décembre (Avent) : {b} % ; {e} % si tout était égal. ¦ В марте (Великий пост): {a} % от {what}; в декабре (Адвент): {b} %; {e} %, если бы всё было равномерно. ¦ У березні (Великий піст): {a} % від {what}; у грудні (Адвент): {b} %; {e} %, якби все було рівномірно.
@@ -951,7 +951,7 @@ Tableau par siècle ¦ Таблица по векам ¦ Таблиця за с�
 Nom du centre ¦ Название центра ¦ Назва центру
 Les générations ¦ Поколения ¦ Покоління
 Génération (1 = la personne) ¦ Поколение (1 = сам человек) ¦ Покоління (1 = сама людина)
-Taux d’implexe à droite ¦ Доля импликса справа ¦ Частка імплексу праворуч
+Taux d’implexe à droite ¦ Доля имплекса справа ¦ Частка імплексу праворуч
 Couleur des possibles ¦ Цвет возможных ¦ Колір можливих
 Couleur des places trouvées ¦ Цвет найденных мест ¦ Колір знайдених місць
 Couleur des personnes différentes ¦ Цвет разных людей ¦ Колір різних людей

@@ -1,0 +1,540 @@
+fr ¦ sq ¦ mt
+# oublie-option
+📍 Zoomer sur une province… ¦ 📍 Zmadho një provincë… ¦ 📍 Ikkabbar fuq provinċja…
+Suisse entière ¦ Gjithë Zvicra ¦ L-Iswizzera kollha
+📍 Zoomer sur un canton… ¦ 📍 Zmadho një kanton… ¦ 📍 Ikkabbar fuq kanton…
+Luxembourg entier ¦ Gjithë Luksemburgu ¦ Il-Lussemburgu kollu
+Europe entière ¦ Gjithë Evropa ¦ L-Ewropa kollha
+Scandinavie ¦ Skandinavia ¦ Skandinavja
+Europe centrale ¦ Evropa qendrore ¦ Ewropa Ċentrali
+Balkans ¦ Ballkani ¦ Il-Balkani
+Limites des départements par-dessus les communes ¦ Kufijtë e departamenteve mbi komunat ¦ Limiti tad-dipartimenti fuq il-komuni
+Limites des provinces par-dessus les communes ¦ Kufijtë e provincave mbi komunat ¦ Limiti tal-provinċji fuq il-komuni
+Limites des cantons par-dessus les communes ¦ Kufijtë e kantoneve mbi komunat ¦ Limiti tal-kantuni fuq il-komuni
+Mes deux couleurs… ¦ Dy ngjyrat e mia… ¦ Iż-żewġ kuluri tiegħi…
+Couleur de la classe 1 ¦ Ngjyra e klasës 1 ¦ Kulur tal-klassi 1
+Couleur de la classe 2 ¦ Ngjyra e klasës 2 ¦ Kulur tal-klassi 2
+Couleur de la classe 3 ¦ Ngjyra e klasës 3 ¦ Kulur tal-klassi 3
+Couleur de la classe 4 ¦ Ngjyra e klasës 4 ¦ Kulur tal-klassi 4
+Couleur de la classe 5 ¦ Ngjyra e klasës 5 ¦ Kulur tal-klassi 5
+Couleur de la classe 6 ¦ Ngjyra e klasës 6 ¦ Kulur tal-klassi 6
+Couleur de la classe 7 ¦ Ngjyra e klasës 7 ¦ Kulur tal-klassi 7
+Couleur de la classe 8 ¦ Ngjyra e klasës 8 ¦ Kulur tal-klassi 8
+Couleur de la classe 9 ¦ Ngjyra e klasës 9 ¦ Kulur tal-klassi 9
+Mes seuils… ¦ Pragjet e mia… ¦ Il-livelli tiegħi…
+Mes seuils (ex. 5; 10; 50) ¦ Pragjet e mia (p.sh. 5; 10; 50) ¦ Il-livelli tiegħi (eż. 5; 10; 50)
+Groupe (couleur, facultatif) ¦ Grupi (ngjyra, opsionale) ¦ Grupp (kulur, fakultattiv)
+Lien (cousins germains…) ¦ Lidhja (kushërinj të parë…) ¦ Rabta (kuġini ta’ l-ewwel grad…)
+A (ligne) ¦ A (rreshti) ¦ A (ringiela)
+B (colonne) ¦ B (kolona) ¦ B (kolonna)
+Couleur de A ¦ Ngjyra e A ¦ Kulur ta’ A
+Lissage (vide = automatique) ¦ Butësimi (bosh = automatik) ¦ Tlaqqiq (vojt = awtomatiku)
+Cercles (km, ex. 5, 10, 20, 50) ¦ Rrathë (km, p.sh. 5, 10, 20, 50) ¦ Ċrieki (km, eż. 5, 10, 20, 50)
+Possibles (vide = 2, 4, 8…) ¦ Të mundshme (bosh = 2, 4, 8…) ¦ Possibbli (vojt = 2, 4, 8…)
+Doublement (1, 4, 16, 64…) ¦ Dyfishimi (1, 4, 16, 64…) ¦ Id-doppjar (1, 4, 16, 64…)
+Mort jeune : avant … ans ¦ Vdekje e re: para … vjeç ¦ Mewt żgħira: qabel … snin
+Morts avant 1 an ¦ Vdekje para 1 viti ¦ Mewt qabel sena
+Morts jeunes ¦ Vdekje të reja ¦ Mwiet żgħar
+Tranches de ¦ Intervale prej ¦ Intervalli ta’
+Distance moyenne ¦ Distanca mesatare ¦ Distanza medja
+Naissance : sourcée ¦ Lindja: me burim ¦ Twelid: b’sors
+Naissance : sans source ¦ Lindja: pa burim ¦ Twelid: mingħajr sors
+Naissance : manquante ¦ Lindja: mungon ¦ Twelid: nieqes
+Mariage : sourcée ¦ Martesa: me burim ¦ Żwieġ: b’sors
+Mariage : sans source ¦ Martesa: pa burim ¦ Żwieġ: mingħajr sors
+Mariage : manquante ¦ Martesa: mungon ¦ Żwieġ: nieqes
+Décès : sourcée ¦ Vdekja: me burim ¦ Mewt: b’sors
+Décès : sans source ¦ Vdekja: pa burim ¦ Mewt: mingħajr sors
+Décès : manquante ¦ Vdekja: mungon ¦ Mewt: nieqes
+# oublie-option
+Couleur « Dépouillé » ¦ Ngjyra «I zbërthyer» ¦ Kulur “Indiċjat”
+Couleur « Vu, rien trouvé » ¦ Ngjyra «Parë, asgjë e gjetur» ¦ Kulur “Muri, ma nstab xejn”
+Couleur « À faire » ¦ Ngjyra «Për t’u bërë» ¦ Kulur “Biex issir”
+Couleur « Acte trouvé (source) » ¦ Ngjyra «Akt i gjetur (burim)» ¦ Kulur “Att misjub (sors)”
+Correspondance (cousin) ¦ Korrelacion (kushëri) ¦ Korrispondenza (kuġin)
+Logarithmique (petits cM lisibles) ¦ Logaritmik (cM të vegjël të lexueshëm) ¦ Logaritmiku (cM żgħar leġġibbli)
+Lissage (0 = automatique) ¦ Lëmim (0 = automatik) ¦ Lixxar (0 = awtomatiku)
+Trait de chaque ligne ¦ Vija e çdo rreshti ¦ Linja ta’ kull ringiela
+Chiffre (facultatif) ¦ Shifra (opsionale) ¦ Figura (fakultattiv)
+Toujours (sans se chevaucher) ¦ Gjithmonë (pa u mbivendosur) ¦ Dejjem (mingħajr ma jaqbżu)
+Chaque image montre ¦ Çdo imazh tregon ¦ Kull stampa turi
+Grand secteur (12) ¦ Sektori i madh (12) ¦ Settur kbir (12)
+Nombre de mentions ¦ Numri i përmendjeve ¦ Għadd ta’ menzjonijiet
+Elles se rencontrent ¦ Takohen ¦ Jiltaqgħu
+Curseur ▶ ¦ Rrëshqitësi ▶ ¦ Kursur ▶
+Bleu / rose ¦ E kaltër / rozë ¦ Blu / roża
+Premier chiffre (↑) ¦ Shifra e parë (↑) ¦ L-ewwel figura (↑)
+Commune (sans regrouper) ¦ Komuna (pa grupuar) ¦ Komun (mingħajr ma tgħaqqad)
+Dates de vie ¦ Datat e jetës ¦ Dati tal-ħajja
+Quartier (0, 1, 2…) ¦ Kuartier (0, 1, 2…) ¦ Kwartier (0, 1, 2…)
+Combien de quartiers ¦ Sa kuartierë ¦ Kemm kwartieri
+Ancienne commune ¦ Komuna e dikurshme ¦ Komun preċedenti
+Disparue (fusion) ¦ Zhdukur (bashkim) ¦ Mitlufa (fużjoni)
+Autre valeur ¦ Vlerë tjetër ¦ Valur ieħor
+Couleurs bien distinctes ¦ Ngjyra qartësisht të dallueshme ¦ Kuluri ċar differenti
+Archives municipales ¦ Arkivat komunale ¦ Arkivji muniċipali
+De face ¦ Nga përpara ¦ Mill-quddiem
+Nombre de billes ¦ Numri i topave ¦ Għadd ta’ ballun
+pers. ¦ pers. ¦ pers.
+Égale ¦ E barabartë ¦ Ugwali
+Rail gris sous chaque barre ¦ Shina gri nën çdo shirit ¦ Linja griża taħt kull barra
+Proportion (courbes comparables) ¦ Proporcion (kurba të krahasueshme) ¦ Proporzjon (kurvi komparabbli)
+Tige ¦ Trung ¦ Qasba
+Bien droit ¦ Krejt drejt ¦ Dritt sew
+Nom (mois, heure…) ¦ Emri (muaji, ora…) ¦ Isem (xahar, siegħa…)
+Autres liens (implexe : doubles cousins…) ¦ Lidhje të tjera (implekst: kushërinj të dyfishtë…) ¦ Rabtiet oħra (impless: kuġini doppji…)
+Possibles (vide = 1, 2, 4…) ¦ Të mundshme (bosh = 1, 2, 4…) ¦ Possibbli (vojt = 1, 2, 4…)
+Vient de (vide = deviné) ¦ Vjen nga (bosh = e supozuar) ¦ Ġej minn (vojt = immaġinat)
+Hauteur du dessin (vide = toute seule) ¦ Lartësia e vizatimit (bosh = automatike) ¦ Għoli tad-disinn (vojt = awtomatiku)
+Testeur ¦ Testuesi ¦ Ittestjatur
+Des ronds (taille = valeur) ¦ Rrathë (madhësia = vlera) ¦ Ċrieki (daqs = valur)
+Légende : case normale ¦ Legjenda: qelizë normale ¦ Leġġenda: ċellula normali
+Légende : bleu clair ¦ Legjenda: e kaltër e çelët ¦ Leġġenda: blu ċar
+Légende : bleu ¦ Legjenda: e kaltër ¦ Leġġenda: blu
+# oublie-option
+Légende : noir ¦ Legjenda: e zezë ¦ Leġġenda: iswed
+Légende : pointillé ¦ Legjenda: me pika ¦ Leġġenda: bin-nuqtiet
+Légende : rayé ¦ Legjenda: me vija ¦ Leġġenda: bil-strixxi
+# oublie-app-js-211
+Archive papier ¦ Arkivi në letër ¦ Arkivju tal-karta
+Archive bleu ¦ Arkivi blu ¦ Arkivju blu
+Archive vert ¦ Arkivi jeshil ¦ Arkivju aħdar
+Archive rouge ¦ Arkivi i kuq ¦ Arkivju aħmar
+Archive violet ¦ Arkivi vjollcë ¦ Arkivju vjola
+Archive orange ¦ Arkivi portokalli ¦ Arkivju oranġjo
+Saumon clair ¦ Salmon i çelët ¦ Salmon ċar
+Jaune doux ¦ Verdhë e butë ¦ Isfar ħafif
+# oublie-heritage-profils-cho
+Acteur, actrice, performeur ¦ Aktor, performues ¦ Attur, performer
+Architecte ¦ Arkitekt ¦ Arkitett
+Écrivain · journaliste ¦ Shkrimtar · gazetar ¦ Kittieb · ġurnalist
+Alpiniste ¦ Alpinist ¦ Alpinista
+Explorateur ¦ Eksplorues ¦ Esploratur
+Savoir ¦ Dija ¦ Studjużi
+Inventeur ¦ Shpikës ¦ Inventur
+Vie publique ¦ Jeta publike ¦ Ħajja pubblika
+Homme / femme politique ¦ Politikan ¦ Politiku / politika
+# oublie-app-apparence-js-26
+Signet (favori) ¦ Shenjues (i preferuar) ¦ Sinjalibru (favorit)
+Pastilles de statut (Sosa, vivant, suivi…) ¦ Pikat e statusit (Sosa, i gjallë, i ndjekur…) ¦ Punti tal-istatus (Sosa, ħaj, segwit…)
+# oublie-app-look-nav-js-26
+TEXTE ¦ TEKST ¦ TESTU
+# oublie-app-colonne-js-19
+Boutons sans ombre ¦ Butona pa hije ¦ Buttuni mingħajr dell
+Onglets de classeur ¦ Skedat e dosjes ¦ Tabs tal-klassifikatur
+# oublie-app-recherche-js-7
+🧾 Recensements SocFace (FranceArchives) ¦ 🧾 Regjistrimet SocFace (FranceArchives) ¦ 🧾 Ċensimenti SocFace (FranceArchives)
+# oublie-heritage-horloges-js
+jeu. ¦ Enj. ¦ Ħam.
+ven. ¦ Pre. ¦ Ġim.
+# oublie-app-inattendues3-js-
+📊 Mes chiffres de recherche ¦ 📊 Shifrat e kërkimit tim ¦ 📊 Iċ-ċifri tar-riċerka tiegħi
+# oublie-heritage-suivi-audit
+📊 Retours (recapture) ¦ 📊 Kthimet (recapture) ¦ 📊 Ritorni (recapture)
+# oublie-heritage-tresors-cie
+Scorpion ¦ Akrepi ¦ Skorpjun
+Lyre ¦ Lira ¦ Lira
+# oublie-app-carte-js-6
+Centre de gravité par génération ¦ Qendra e gravitetit sipas brezit ¦ Ċentru tal-gravità skont il-ġenerazzjoni
+# oublie-app-donnees-onglet-j
+Sanatoriums ¦ Sanatoriume ¦ Sanatorji
+Hippodromes ¦ Hipodrome ¦ Ippodromi
+# oublie-app-grands-packs-js-
+🚩 Galerie : drapeaux d’Europe de l’Ouest ¦ 🚩 Galeria: flamuj të Evropës Perëndimore ¦ 🚩 Galerija: bnadar tal-Ewropa tal-Punent
+🚩 Galerie : drapeaux d’Europe du Nord ¦ 🚩 Galeria: flamuj të Evropës Veriore ¦ 🚩 Galerija: bnadar tal-Ewropa tat-Tramuntana
+🚩 Galerie : drapeaux d’Europe centrale ¦ 🚩 Galeria: flamuj të Evropës Qendrore ¦ 🚩 Galerija: bnadar tal-Ewropa Ċentrali
+🚩 Galerie : drapeaux d’Europe du Sud et des Balkans ¦ 🚩 Galeria: flamuj të Evropës Jugore dhe Ballkanit ¦ 🚩 Galerija: bnadar tal-Ewropa tan-Nofsinhar u tal-Balkani
+🚩 Galerie : drapeaux d’Europe de l’Est ¦ 🚩 Galeria: flamuj të Evropës Lindore ¦ 🚩 Galerija: bnadar tal-Ewropa tal-Lvant
+🚩 Galerie : drapeaux des Amériques ¦ 🚩 Galeria: flamuj të Amerikës ¦ 🚩 Galerija: bnadar tal-Amerika
+🚩 Galerie : drapeaux d’Asie ¦ 🚩 Galeria: flamuj të Azisë ¦ 🚩 Galerija: bnadar tal-Asja
+🚩 Galerie : drapeaux d’Afrique ¦ 🚩 Galeria: flamuj të Afrikës ¦ 🚩 Galerija: bnadar tal-Afrika
+🚩 Galerie : drapeaux d’Océanie ¦ 🚩 Galeria: flamuj të Oqeanisë ¦ 🚩 Galerija: bnadar tal-Oċeanija
+# oublie-heritage-lot8-ciel-m
+thermes ¦ Banjat termale ¦ Bani termali
+# oublie-heritage-telech-b-vi
+fontaine ¦ Shatërvan ¦ Fontana
+# oublie-heritage-telech-b-vi
+lavoir ¦ Lavanderi publike ¦ Lavatur
+puits ¦ Pus ¦ Bir
+# oublie-app-ui-js-8
+recueils ¦ Përmbledhje ¦ Ġabriet
+# oublie-heritage-telech-b-vi
+calvaire ¦ Kryq rrugor ¦ Kalvarju
+oratoire ¦ Kapelë rrugore ¦ Kappella żgħira
+pigeonnier ¦ Kullë pëllumbash ¦ Kenn tal-ħamiem
+borne ¦ Gur kilometrik ¦ Ġebla tal-mili
+douane ¦ Doganë ¦ Dwana
+octroi ¦ Oktrua ¦ Oktroj
+# oublie-heritage-dna-js-10
+Chromosomes ¦ Kromozomet ¦ Kromosomi
+# oublie-heritage-tresors-js-
+Mes chiffres de recherche ¦ Shifrat e kërkimit të mi ¦ Iċ-ċifri tar-riċerka tiegħi
+# oublie-look_formes
+Pleins ¦ Të mbushura ¦ Mimlijin
+# oublie-raccourcis
+clic ¦ Klikim ¦ Klikk
+# oublie-design_sheets
+Bandeau photo large ¦ Shirit i gjerë me foto ¦ Banda kbira tar-ritratt
+# oublie-viewer_prefs
+L’ordre des rubriques à droite de l’image ouverte. Une rubrique cachée garde ce qui y est écrit : elle n’est simplement plus montrée. ¦ Renditja e seksioneve në të djathtë të imazhit të hapur. Një seksion i fshehur e ruan atë që është shkruar në të: thjesht nuk shfaqet më. ¦ L-ordni tas-sezzjonijiet fuq il-lemin tal-immaġni miftuħa. Sezzjoni moħbija żżomm dak li hemm miktub fiha: hija sempliċement ma tintwerax aktar.
+# oublie-controle
+alertes ¦ Alarme ¦ Allarmijiet
+# oublie-export
+Le GEDCOM (.ged) est le format que tous les logiciels de généalogie savent lire : c’est lui qu’il faut pour envoyer ton arbre à un cousin ou le mettre sur Geneanet. ¦ GEDCOM (.ged) është formati që të gjithë programet e gjenealogjisë e lexojnë: është ai që të duhet për t’ia dërguar pemën tënde një kushëriri ose për ta vendosur në Geneanet. ¦ Il-GEDCOM (.ged) huwa l-format li kull software tal-ġenealoġija jaqra: dak hu li tuża biex tibgħat is-siġra tiegħek lil kuġin jew tpoġġiha fuq Geneanet.
+Une copie de l’arbre à ouvrir d’un double-clic, sans l’app ni internet. Rien ne peut y être modifié ; les vivants et les fiches confidentielles n’y sont pas. ¦ Një kopje e pemës për ta hapur me dy klikime, pa aplikacionin dhe pa internet. Asgjë brenda saj nuk mund të ndryshohet; personat e gjallë dhe kartelat konfidenciale nuk janë aty. ¦ Kopja tas-siġra biex tinfetaħ b’kklikk doppju, mingħajr l-app u mingħajr internet. Xejn minnha ma jista’ jinbidel; il-persuni ħajjin u l-iskedi kunfidenzjali mhumiex fiha.
+D’autres logiciels et sites lisent ta généalogie : Geneanet, Gramps, FamilySearch, ton agenda, tes contacts, Google Earth, Obsidian, Gephi. Pour un fichier à partager, les vivants et les fiches confidentielles sont cachés comme dans le GEDCOM « pour partager ». ¦ Programe dhe faqe të tjera e lexojnë gjenealogjinë tënde: Geneanet, Gramps, FamilySearch, kalendarin, kontaktet, Google Earth, Obsidian, Gephi. Për një skedar për ta ndarë, personat e gjallë dhe kartelat konfidenciale fshihen si në GEDCOM-in «për ndarje». ¦ Software u websajts oħra jaqraw il-ġenealoġija tiegħek: Geneanet, Gramps, FamilySearch, l-aġenda tiegħek, il-kuntatti tiegħek, Google Earth, Obsidian, Gephi. Għal fajl biex taqsmu, il-persuni ħajjin u l-iskedi kunfidenzjali jinħbew bħal fil-GEDCOM “għall-qsim”.
+Toutes les sources de ta base, pour Zotero, EndNote, JabRef ou un traitement de texte : titre, auteurs, éditeur ou service d’archives, date, adresse, cote, notes. Les accents restent des accents. ¦ Të gjitha burimet e bazës sate, për Zotero, EndNote, JabRef ose një përpunues teksti: titulli, autorët, botuesi ose shërbimi i arkivit, data, adresa, shenja arkivore, shënimet. Shkronjat me theks mbeten me theks. ¦ Is-sorsi kollha tad-database tiegħek, għal Zotero, EndNote, JabRef jew processur tat-test: titlu, awturi, pubblikatur jew servizz tal-arkivji, data, indirizz, referenza, noti. L-aċċenti jibqgħu aċċenti.
+L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents… ¦ Renditja e pemës ndjek numrat Sosa (paraardhësit) ose d’Aboville (pasardhësit): personi, prindërit, gjyshërit… ¦ L-ordni tas-siġra tisegwi n-numri Sosa (antenati) jew d’Aboville (dixxendenti): il-persuna, il-ġenituri tagħha, in-nanniet tagħha…
+Une fiche par page : chaque personne commence en haut d’une page. À la suite : les fiches s’enchaînent, le livre a moins de pages. ¦ Një kartelë për faqe: çdo person fillon në krye të një faqeje. Njëra pas tjetrës: kartelat vazhdojnë njëra pas tjetrës dhe libri ka më pak faqe. ¦ Skeda waħda għal kull paġna: kull persuna tibda fuq il-quċċata ta’ paġna. Wara xulxin: l-iskedi jsegwu lil xulxin, il-ktieb ikollu inqas paġni.
+# oublie-import
+Le fichier est d’abord lu : tu vois combien de personnes, familles, lieux et sources il va ajouter, et d’où il vient (Gramps, Ancestry, MyHeritage…). Tout est ajouté à côté de ta base ; juste après, « ↶ Annuler » retire tout. Pour l’arbre d’un cousin, « Fusionner un arbre » compare d’abord fiche par fiche. ¦ Skedari lexohet së pari: sheh sa persona, familje, vende dhe burime do të shtojë dhe nga vjen (Gramps, Ancestry, MyHeritage…). Gjithçka shtohet pranë bazës sate; menjëherë pas, «↶ Zhbëj» heq gjithçka. Për pemën e një kushëriri, «Bashko një pemë» krahason fillimisht kartelë për kartelë. ¦ Il-fajl jinqara l-ewwel: tara kemm persuni, familji, postijiet u sorsi se jiżdied, u minn fejn ġej (Gramps, Ancestry, MyHeritage…). Kollox jiżdied ma’ database tiegħek; immedjatament wara, “↶ Erġa’ lura” jneħħi kollox. Għas-siġra ta’ kuġin, “Għaqqad siġra” l-ewwel iqabbel skeda b’skeda.
+Des fichiers qui ne sont pas des arbres : les relevés d’un cercle, un tableau Excel de ta famille, des références de bibliographie, des lieux de Google Earth. Chacun est lu d’abord : tu vois ce qui va entrer, tu corriges les colonnes, et juste après, « ↶ Annuler » retire tout. ¦ Skedarë që nuk janë pemë: indekse regjistrash të një shoqate, një tabelë Excel e familjes sate, referenca bibliografike, vende nga Google Earth. Secili lexohet së pari: sheh çfarë do të hyjë, korrigjon kolonat, dhe menjëherë pas, «↶ Zhbëj» heq gjithçka. ¦ Fajls li mhumiex siġar: indiċijiet ta’ registri ta’ ċirku, tabella Excel tal-familja tiegħek, referenzi bibljografiċi, postijiet minn Google Earth. Kull wieħed jinqara l-ewwel: tara x’se jidħol, tikkoreġi l-kolonni, u immedjatament wara, “↶ Erġa’ lura” jneħħi kollox.
+Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé. ¦ «Bazë» është një skedar që përmban një gjenealogji të tërë. Mund të kesh disa (tënden, atë të një miku) dhe të kalosh nga njëra te tjetra; asgjë nuk përzihet. ¦ “Database” hija fajl li fih ġenealoġija sħiħa. Tista’ jkollok diversi (tiegħek, dik ta’ ħabib) u taqleb minn waħda għall-oħra; xejn ma jitħallat.
+Lit le fichier sans rien importer et liste ce qui cloche (liens cassés, encodage, version) : utile quand un import échoue ou paraît incomplet. ¦ Lexon skedarin pa importuar asgjë dhe liston çfarë nuk shkon (lidhje të prishura, kodimi, versioni): e dobishme kur një importim dështon ose duket i paplotë. ¦ Jaqra l-fajl mingħajr ma jiddaħħal xejn, u jelenka dak li mhux tajjeb (links maqtugħa, kodifikazzjoni, verżjoni): utli meta importazzjoni tfalli jew tidher mhux kompluta.
+Le fichier est d’abord analysé : tu vois combien de personnes, familles et sources il contient avant de confirmer. Pour ajouter l’arbre d’un cousin à ta base sans doublons, utilise plutôt « Fusionner un arbre ». ¦ Skedari analizohet së pari: sheh sa persona, familje dhe burime përmban përpara se të konfirmosh. Për ta shtuar pemën e një kushëriri te baza jote pa dublikata, përdor më mirë «Bashko një pemë». ¦ Il-fajl jiġi analizzat l-ewwel: tara kemm persuni, familji u sorsi fih qabel ma tikkonferma. Biex iż-żid is-siġra ta’ kuġin mad-database tiegħek mingħajr duplikati, uża “Għaqqad siġra” minflok.
+# oublie-fusion
+Le fichier .ged exporté depuis le logiciel du cousin (Geneanet, Heredis, Ancestry…). Il est seulement comparé : rien n’entre dans ta base avant que tu aies tout vérifié et confirmé. ¦ Skedari .ged i eksportuar nga programi i kushëririt (Geneanet, Heredis, Ancestry…). Krahasohet vetëm: asgjë nuk hyn në bazën tënde përpara se ta kontrollosh dhe konfirmosh gjithçka. ¦ Il-fajl .ged esportat mis-software tal-kuġin (Geneanet, Heredis, Ancestry…). Jitqabbel biss: xejn ma jidħol fid-database tiegħek qabel ma tkun iċċekkjajt u kkonfermajt kollox.
+# oublie-calendar_measures
+Convertisseurs de recherche ¦ Konvertuesit e kërkimit ¦ Konvertituri tar-riċerka
+# oublie-commune_histoire
+✅ Dans le contrôle de la base ¦ ✅ Në kontrollin e bazës ¦ ✅ Fil-kontroll tad-database
+Les lieux d’événements qui n’étaient pas (ou plus) une commune à cette date, dans 📍 Lieux. ¦ Vendet e ngjarjeve që atëherë nuk ishin (ose nuk ishin më) komunë, te 📍 Vendet. ¦ Postijiet ta’ avvenimenti li f’dak id-data ma kinux (jew ma baqgħux) komun, fi 📍 Postijiet.
+📅 Dans la fenêtre d’un événement ¦ 📅 Te dritarja e një ngjarjeje ¦ 📅 Fit-tieqa ta’ avveniment
+Un petit avertissement sous la case « Lieu », avec la commune de l’époque. ¦ Një paralajmërim i vogël nën kutinë «Vend», me komunën e kohës. ¦ Twissija żgħira taħt il-kaxxa “Post”, bil-komun ta’ dak iż-żmien.
+🔎 Dans « Ce qui le concerne » ¦ 🔎 Te «Çfarë e prek atë» ¦ 🔎 Fi “Dak li jikkonċernah”
+Les communes de l’époque des actes de la personne. ¦ Komunat e kohës së akteve të personit. ¦ Il-komuni taż-żmien tal-atti tal-persuna.
+# oublie-arbres_en_ligne
+Pas de rappel ¦ Pa kujtesë ¦ Ebda tfakkira
+Tous les mois ¦ Çdo muaj ¦ Kull xahar
+Tous les 3 mois ¦ Çdo 3 muaj ¦ Kull 3 xhur
+Tous les 6 mois ¦ Çdo 6 muaj ¦ Kull 6 xhur
+Tous les ans ¦ Çdo vit ¦ Kull sena
+Sur Geneanet, ouvre « Mon arbre » puis « Importer un fichier GEDCOM » (mise à jour Gedcom). ¦ Në Geneanet, hap «Pema ime», pastaj «Importo një skedar GEDCOM» (përditësim GEDCOM). ¦ Fuq Geneanet, iftaħ “Is-siġra tiegħi”, imbagħad “Importa fajl GEDCOM” (aġġornament GEDCOM).
+Choisis le fichier que l’app vient de préparer. ¦ Zgjidh skedarin që aplikacioni sapo e përgatiti. ¦ Agħżel il-fajl li l-app għadha kif ħejjiet.
+Attention au choix proposé par Geneanet : « Remplacer l’arbre » efface ce qui y est ; « Ajouter une branche » le garde. En cas de doute, demande l’aide de Geneanet. ¦ Kujdes me zgjedhjen që ofron Geneanet: «Zëvendëso pemën» fshin atë që është aty; «Shto një degë» e ruan. Nëse ke dyshime, kërko ndihmë nga Geneanet. ¦ Oqgħod attent għall-għażla li Geneanet joffri: “Ibdel is-siġra” titħassar dak li hemm; “Żid fergħa” iżżomm. Jekk tkun f’dubju, staqsi lil Geneanet għall-għajnuna.
+Les vivants et les fiches confidentielles restent cachés (« Personne vivante »). ¦ Personat e gjallë dhe kartelat konfidenciale mbeten të fshehura («Person i gjallë»). ¦ Il-persuni ħajjin u l-iskedi kunfidenzjali jibqgħu moħbija (“Persuna ħajja”).
+Sur Geneanet, ouvre « Mon arbre », puis « Exporter mon arbre » au format GEDCOM. ¦ Në Geneanet, hap «Pema ime», pastaj «Eksporto pemën time» në formatin GEDCOM. ¦ Fuq Geneanet, iftaħ “Is-siġra tiegħi”, imbagħad “Esporta s-siġra tiegħi” fil-format GEDCOM.
+Télécharge le fichier quand il est prêt (Geneanet peut l’envoyer par courriel). ¦ Shkarkoje skedarin kur të jetë gati (Geneanet mund ta dërgojë me email). ¦ Niżżel il-fajl meta jkun lest (Geneanet jista’ jibagħtulek bl-email).
+# oublie-arbres_en_ligne
+Reviens ici et choisis ce fichier : l’app le compare à ta base, rien n’est ajouté sans ton accord. ¦ Kthehu këtu dhe zgjidh këtë skedar: aplikacioni e krahason me bazën tënde të të dhënave, dhe asgjë nuk shtohet pa pëlqimin tënd. ¦ Erġa’ ġi hawnhekk u agħżel dan il-fajl: l-app iqabblu mad-database tiegħek, u xejn ma jiżdied mingħajr il-kunsens tiegħek.
+# oublie-terre_quotidien
+☄️ Météorites ¦ ☄️ Meteoritët ¦ ☄️ Meteoriti
+🌡️ Climat ¦ 🌡️ Klima ¦ 🌡️ Klima
+🏔️ Glaciers ¦ 🏔️ Akullnajat ¦ 🏔️ Glaċieri
+🏺 Sites anciens ¦ 🏺 Vendet e lashta ¦ 🏺 Siti antiki
+# oublie-fiches_edifices
+Fiche d’une personne : seigneur, curé, pasteur… d’un édifice qui a une fiche (seulement s’il y en a). ¦ Kartelë e një personi: zot feudal, prift, pastor… i një ndërtese që ka kartelë (vetëm nëse ka). ¦ Skeda ta’ persuna: sinjur, kappillan, pastur… ta’ bini li għandu skeda (biss jekk hemm waħda).
+# oublie-pays_memoire
+danses, instruments, chants ; fontaines et saints ; monuments aux morts ; anciens élèves des grandes écoles ¦ vallëzime, instrumente, këngë; burime dhe shenjtorë; përmendore të të rënëve; ish-nxënës të Grandes Écoles ¦ żfin, strumenti, kanzunetti; għejun u qaddisin; monumenti għall-mejtin; alumni tal-Grandes Écoles
+sons, vidéos et photos (montrés depuis Commons) ; vieux films de la commune (en ligne) ¦ zëra, video dhe foto (të shfaqura nga Commons); filma të vjetër të komunës (online) ¦ ħsejjes, vidjows u ritratti (murija minn Commons); films antiki tal-Komun (online)
+points d’enregistrement de « La bise et le soleil » (nom, position, fichier son) ¦ pika regjistrimi të «Era dhe dielli» (emri, pozicioni, skedari zanor) ¦ punti ta’ reġistrazzjoni ta’ “Ir-Riħ u x-Xemx” (isem, pożizzjoni, fajl awdjo)
+mentions de loups (et ours, castors, lynx d’autres jeux) par département et décennie ¦ përmendje për ujqër (dhe arinj, kastorë, rrëqebulla nga të dhëna të tjera) sipas departamentit dhe dekadës ¦ ċitazzjonijiet tal-lupi (u l-orsi, il-qunduż, il-linċi minn settijiet oħra) skont id-dipartiment u d-deċennju
+départements dont les cahiers de doléances sont en ligne ¦ departamentet që kanë cahiers de doléances online ¦ dipartimenti li l-kwaderni tal-ilmenti tagħhom huma online
+transcriptions de cahiers de doléances (lien) ¦ transkriptime të cahiers de doléances (lidhje) ¦ traskrizzjonijiet ta’ kwaderni tal-ilmenti (link)
+vieux films du domaine public ou sous licence libre (en ligne) ¦ filma të vjetër të domenit publik ose me licencë të lirë (në internet) ¦ films antiki tad-dominju pubbliku jew taħt liċenzja ħielsa (online)
+# oublie-monde_coutumes
+Population du monde, CO₂, température ¦ Popullsia e botës, CO₂, temperatura ¦ Popolazzjoni tad-dinja, CO₂, temperatura
+Wikipédia (listes des novae et des supernovae) ¦ Wikipedia (listat e novave dhe supernovave) ¦ Wikipedia (listi ta’ novae u supernovae)
+Premières ascensions datées ¦ Ngjitjet e para të datuara ¦ L-ewwel tlugħiet datati
+Résidences datées des écrivains, artistes, savants ¦ Rezidencat e datuara të shkrimtarëve, artistëve, shkencëtarëve ¦ Residenzi datati ta’ kittieba, artisti, xjentisti
+Wikipédia (Route Napoléon, fuite à Varennes, tour de France de Charles IX…) ¦ Wikipedia (Route Napoléon, arratisja në Varennes, udhëtimi i Charles IX nëpër Francë…) ¦ Wikipedia (Route Napoléon, il-ħarba lejn Varennes, il-vjaġġ ta’ Charles IX madwar Franza…)
+Étapes datées des grands voyages ¦ Etapat e datuara të udhëtimeve të mëdha ¦ Stadji datati ta’ vjaġġi kbar
+Les papes et leurs dates ¦ Papët dhe datat e tyre ¦ Il-papi u d-dati tagħhom
+Wikipédia, Wikisource, Internet Archive (textes du domaine public), atlas d’Ancien Régime ¦ Wikipedia, Wikisource, Internet Archive (tekste të domenit publik), atlase të Regjimit të Vjetër ¦ Wikipedia, Wikisource, Internet Archive (testi tad-dominju pubbliku), atlanti tal-Antik Reġim
+Compagnons, décorations, mariage, deuil, nourrices, gabelle, octroi, éclairage ¦ compagnons, dekorata, martesa, zi, dadot e qumështit, gabelle, octroi, ndriçimi ¦ compagnons, dekorazzjonijiet, żwieġ, lutt, balji, gabelle, oktroj, dawl
+Gravures d’uniformes du domaine public ¦ Gdhendje uniformash të domenit publik ¦ Inċiżjonijiet ta’ uniformijiet tad-dominju pubbliku
+licence de chaque image ¦ licenca e çdo imazhi ¦ liċenzja ta’ kull immaġni
+BnF, data.bnf.fr (Presse locale ancienne) ¦ BnF, data.bnf.fr (shtypi vendor i vjetër) ¦ BnF, data.bnf.fr (stampa lokali antika)
+Les journaux anciens des départements ¦ Gazetat e vjetra të departamenteve ¦ Il-gazzetti antiki tad-dipartimenti
+# oublie-terre_gens
+Avalanches historiques datées et placées ¦ Ortekë historike të datuara dhe të vendosura ¦ Valanghi storiċi datati u lokalizzati
+Wikipédia (phrases exactes) et NOAA NCEI ¦ Wikipedia (fjali të sakta) dhe NOAA NCEI ¦ Wikipedia (sentenzi eżatti) u NOAA NCEI
+Les éruptions qui ont gâché les récoltes ¦ Shpërthimet që shkatërruan të korrat ¦ L-eruzzjonijiet li ħarbu l-ħsad
+Épaves et naufrages des côtes d’Europe ¦ Mbetje anijesh dhe shkatërrime në bregdetin e Evropës ¦ Relitti u naufragi tal-kosta tal-Ewropa
+Relais de poste aux chevaux (incomplet) ¦ Stacionet postare me kuaj (jo të plota) ¦ Stazzjonijiet tal-posta bil-żwiemel (mhux kompluti)
+Biens patrimoniaux du Québec : nom, position, date ¦ Pasuritë trashëgimore të Québec-ut: emri, pozicioni, data ¦ Proprjetajiet tal-wirt ta’ Québec: isem, pożizzjoni, data
+BRGM, Géorisques (BDMvt, cavités souterraines), en ligne ¦ BRGM, Géorisques (BDMvt, zbrazëtira nëntokësore), online ¦ BRGM, Géorisques (BDMvt, kavitajiet taħt l-art), online
+Mouvements de terrain et cavités d’une commune ¦ Lëvizjet e tokës dhe zbrazëtirat e një komune ¦ Movimenti tal-art u kavitajiet ta’ komun
+IGN, Géoplateforme (altitudes RGE ALTI®, lieux-dits BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (lartësitë RGE ALTI®, vendet me emër BD TOPO®, Parcellaire Express) ¦ IGN, Géoplateforme (għoljiet RGE ALTI®, postijiet BD TOPO®, Parcellaire Express)
+Le relief pour le temps de marche ; le lieu-dit et sa parcelle ¦ Reliefi për kohën e ecjes; vendi me emër dhe parcela e tij ¦ Il-kurrat għall-ħin tal-mixi; il-lieu-dit u l-parċella tiegħu
+INSEE, fichier des personnes décédées (déjà importé dans l’app) ¦ INSEE, skedari i personave të vdekur (tashmë i importuar në aplikacion) ¦ INSEE, fajl tal-persuni mejta (diġà importat fl-app)
+La carte de son nom ¦ Harta e mbiemrit ¦ Il-mappa tal-kunjom
+Tous les relais de chaque route (lien) ¦ Të gjitha stacionet e çdo rruge (lidhje) ¦ Ir-relais kollha ta’ kull triq (link)
+Enquête permanente sur les avalanches (INRAE) ¦ Vëzhgimi i përhershëm i ortekëve (INRAE) ¦ Stħarriġ permanenti dwar il-valanghi (INRAE)
+Site injoignable depuis l’atelier de construction (réseau refusé) : licence non vérifiée, rien n’est copié ; lien seulement. ¦ Sajti nuk arrihet nga punishtja e ndërtimit (rrjeti refuzuar): licenca nuk u verifikua, asgjë nuk kopjohet; vetëm lidhja. ¦ Is-sit mhux aċċessibbli mill-workshop tal-kostruzzjoni (in-netwerk miċħud): liċenzja mhix ivverifikata, xejn ma jiġi kkopjat; link biss.
+Site et données ouvertes (donneesquebec.ca) injoignables : licence non vérifiée ; les fiches ne sont pas copiées, chaque bien renvoie à sa fiche. ¦ Sajti dhe të dhënat e hapura (donneesquebec.ca) nuk arrihen: licenca nuk u verifikua; kartelat nuk kopjohen, çdo pasuri lidhet me kartelën e vet. ¦ Is-sit u d-dejta miftuħa (donneesquebec.ca) mhux aċċessibbli: liċenzja mhix ivverifikata; l-iskedi ma jiġux ikkopjati, kull proprjetà tirreferi għall-iskeda tagħha.
+Dictionnaire historique de la Suisse (DHS) ¦ Fjalori Historik i Zvicrës (DHS) ¦ Dizzjunarju Storiku tal-Isvizzera (DHS)
+Site injoignable : licence non vérifiée ; lien seulement. ¦ Sajti nuk arrihet: licenca nuk u verifikua; vetëm lidhja. ¦ Sit mhux aċċessibbli: liċenzja mhix ivverifikata; link biss.
+Recensement des États-Unis de 1950 (NARA) ¦ Regjistrimi i popullsisë i Shteteve të Bashkuara 1950 (NARA) ¦ Ċensiment tal-Istati Uniti tal-1950 (NARA)
+Domaine public, mais rien n’est copié : lien de recherche dans « Où chercher ». ¦ Domen publik, por asgjë nuk kopjohet: lidhje kërkimi në «Ku të kërkosh». ¦ Dominju pubbliku, imma xejn ma jiġi kkopjat: link ta’ tfittxija f’ “Fejn tfittex”.
+# oublie-terre_gens
+DRASSM (archéologie sous-marine) ¦ DRASSM (arkeologjia nënujore) ¦ DRASSM (arkeoloġija taħt l-ilma)
+Pas de données ouvertes trouvées : non utilisé. ¦ Nuk u gjetën të dhëna të hapura: nuk përdoret. ¦ Ma nstabux dejta miftuħa: mhux użata.
+Site injoignable : licence non vérifiée ; la base de la NOAA (domaine public) est utilisée à la place. ¦ Faqja nuk arrihet: licenca nuk u verifikua; në vend të saj përdoret baza e të dhënave e NOAA (domen publik). ¦ Is-sit ma jintlaħaqx: il-liċenzja ma ġietx ivverifikata; minflok tintuża l-bażi tad-dejta tan-NOAA (dominju pubbliku).
+# oublie-regles_actes
+Coutumes, temps clos, sel, vents, pays, modèles d’écriture ¦ Zakone, periudha të ndaluara, kripë, erëra, vende, modele shkrimi ¦ Drawwiet, perjodi magħluqa, melħ, rjieħ, reġjuni, mudelli tal-kitba
+Wikipédia, les 366 pages des jours ¦ Wikipedia, 366 faqet e ditëve ¦ Wikipedija, il-366 paġna tal-ġranet
+Dictons et saints du jour ¦ Fjalë të urta dhe shenjtorë të ditës ¦ Proverbji u qaddisin tal-ġurnata
+Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fichier PDF de Wikimedia Commons (texte lu par Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), skedar PDF nga Wikimedia Commons (teksti i lexuar nga Internet Archive) ¦ Adriano Cappelli, Lexicon abbreviaturarum (Leipzig, 1901), fajl PDF minn Wikimedia Commons (test maqra minn Internet Archive)
+Abréviations latines et leur page ¦ Shkurtesat latine dhe faqja e tyre ¦ Abbrevjazzjonijiet Latini u l-paġna tagħhom
+domaine public (PD-old-70, marque du domaine public) ¦ domen publik (PD-old-70, shenja e domenit publik) ¦ dominju pubbliku (PD-old-70, marka tad-dominju pubbliku)
+# oublie-lot9_sons_enfance
+📚 Livres d’école ¦ 📚 Librat e shkollës ¦ 📚 Kotba tal-iskola
+🧸 Jouets ¦ 🧸 Lodra ¦ 🧸 Ġugarelli
+🍬🚗 Marques et voitures ¦ 🍬🚗 Markat dhe makinat ¦ 🍬🚗 Marki u karozzi
+🔊 Les sons de son époque ¦ 🔊 Tingujt e epokës ¦ 🔊 Il-ħsejjes ta’ żmienu
+Ce qu’on entendait au phonographe l’année de ses 20 ans (78 tours et cylindres libres d’Internet Archive ; Europeana avec ta clé). ¦ Ç’dëgjohej në fonograf vitin kur mbushe 20 vjeç (78 rpm dhe cilindra falas nga Internet Archive; Europeana me çelësin tënd). ¦ Dak li kien jinstema’ fuq il-fonografu fis-sena meta l-persuna kellha 20 sena (78 rpm u ċilindri ħielsa minn Internet Archive; Europeana bil-ċavetta tiegħek).
+🎼 Les chansons de son enfance ¦ 🎼 Këngët e fëmijërisë ¦ 🎼 Il-kanzunetti tat-tfulija
+Les chansons parues quand il était enfant, avec la partition libre d’IMSLP quand elle existe. ¦ Këngët që dolën kur ishe fëmijë, me partiturën e lirë të IMSLP kur ekziston. ¦ Il-kanzunetti li ħarġu fi żmien it-tfulija, mal-partitura ħielsa ta’ IMSLP meta teżisti.
+💌 Lettres et souvenirs de 14-18 ¦ 💌 Letra dhe kujtime nga 14-18 ¦ 💌 Ittri u tifkiriet mill-1914-18
+Les lettres, photos et objets de 14-18 de sa commune sur Europeana 1914-1918 (clé Europeana gratuite). ¦ Letrat, fotot dhe objektet e 14-18 të komunës në Europeana 1914-1918 (çelës falas Europeana). ¦ Il-bsaten, ir-ritratti u l-oġġetti tal-1914-18 mill-komun tagħhom fuq Europeana 1914-1918 (ċavetta Europeana b’xejn).
+📷 Photos anciennes sur Europeana ¦ 📷 Foto të vjetra në Europeana ¦ 📷 Ritratti antiki fuq Europeana
+Les photos anciennes de la commune sous licence libre, à garder dans les médias (clé Europeana gratuite). ¦ Fotot e vjetra të komunës me licencë të lirë, për t’i ruajtur te mediat (çelës falas Europeana). ¦ Ir-ritratti antiki tal-komun taħt liċenzja ħielsa, biex tinżammu fil-midja (ċavetta Europeana b’xejn).
+🐦 Les oiseaux de son village ¦ 🐦 Zogjtë e fshatit ¦ 🐦 L-għasafar tar-raħal tagħhom
+Les oiseaux communs vus près de la commune (GBIF) et leur chant (xeno-canto, clé gratuite). ¦ Zogjtë e zakonshëm të parë pranë komunës (GBIF) dhe këngët e tyre (xeno-canto, çelës falas). ¦ L-għasafar komuni li nraw qrib il-komun (GBIF) u l-kant tagħhom (xeno-canto, ċavetta b’xejn).
+🌼 Les fleurs sauvages de son pays ¦ 🌼 Lulet e egra të vendit ¦ 🌼 Il-fjuri selvaġġi tal-pajjiż tagħhom
+Les fleurs sauvages communes vues près de la commune (GBIF), avec une image. ¦ Lulet e egra të zakonshme të parë pranë komunës (GBIF), me një imazh. ¦ Il-fjuri selvaġġi komuni li nraw qrib il-komun (GBIF), b’stampa.
+📚 Les livres d’école de son enfance ¦ 📚 Librat e shkollës së fëmijërisë ¦ 📚 Il-kotba tal-iskola tat-tfulija
+Les livres de classe de ses 7 à 13 ans, à lire sur Wikisource ou Internet Archive. ¦ Librat e klasës nga mosha 7 deri 13 vjeç, për t’i lexuar në Wikisource ose Internet Archive. ¦ Il-kotba tal-klassi mill-età ta’ 7 sa 13-il sena, biex tinqara fuq Wikisource jew Internet Archive.
+🧸 Les jouets de son enfance ¦ 🧸 Lodrat e fëmijërisë ¦ 🧸 Il-ġugarelli tat-tfulija
+Les jouets de la décennie de ses 6 ans (images de Wikimedia Commons). ¦ Lodrat e dekadës kur mbushe 6 vjeç (imazhe nga Wikimedia Commons). ¦ Il-ġugarelli tad-deċennju meta l-persuna kellha 6 snin (stampi minn Wikimedia Commons).
+🍬 Les marques nées de son vivant ¦ 🍬 Markat e lindura gjatë jetës ¦ 🍬 Il-marki mwielda matul il-ħajja
+Banania, la Vache qui rit, Ripolin… et l’âge qu’il avait à leur naissance. ¦ Banania, La Vache qui rit, Ripolin… dhe mosha e personit kur u lindën. ¦ Banania, La Vache qui rit, Ripolin… u l-età tal-persuna meta twieldu.
+🚗 Les voitures de ses 30 ans ¦ 🚗 Makinat e 30 vjetëve ¦ 🚗 Il-karozzi tal-età ta’ 30 sena
+Les voitures et les deux-roues sortis autour de ses 30 ans. ¦ Makinat dhe motorët e dalë rreth moshës 30 vjeç. ¦ Il-karozzi u l-vetturi bi tnejn roti maħruġa madwar l-età ta’ 30 sena.
+🍰 Le livre de cuisine de son époque ¦ 🍰 Libri i gatimit i epokës ¦ 🍰 Il-ktieb tat-tisjir ta’ dak iż-żmien
+Les recettes d’un livre de cuisine de son temps (domaine public), à ajouter au livre de recettes de la famille. ¦ Recetat nga një libër gatimi i kohës (domen publik), për t’i shtuar te libri i recetave të familjes. ¦ Ir-ricetti minn ktieb tat-tisjir ta’ dak iż-żmien (dominju pubbliku), biex jiżdiedu mal-ktieb tar-ricetti tal-familja.
+# oublie-lot10_objets_traces
+🔔 Cloches ¦ 🔔 Kambanat ¦ 🔔 Qniepen
+🌿 Herbiers ¦ 🌿 Herbarët ¦ 🌿 Erbarji
+# oublie-telech_b
+✝️ Calvaires et croix de chemin (Wikidata) ¦ ✝️ Kalvaret dhe kryqet rrugore (Wikidata) ¦ ✝️ Kalvarji u salib tat-triq (Wikidata)
+✝️ Calvaires et croix de chemin (OpenStreetMap) ¦ ✝️ Kalvaret dhe kryqet rrugore (OpenStreetMap) ¦ ✝️ Kalvarji u salib tat-triq (OpenStreetMap)
+⛲ Lavoirs, puits et fontaines (Wikidata) ¦ ⛲ Lavanderitë, puset dhe çeshmet (Wikidata) ¦ ⛲ Lavaturi, bjar u fontijiet (Wikidata)
+⛲ Lavoirs, puits et fontaines (OpenStreetMap) ¦ ⛲ Lavanderitë, puset dhe çeshmet (OpenStreetMap) ¦ ⛲ Lavaturi, bjar u fontijiet (OpenStreetMap)
+🍞 Fours à pain et pigeonniers (Wikidata) ¦ 🍞 Furrat e bukës dhe kolombajat (Wikidata) ¦ 🍞 Forn tal-ħobż u kolombai (Wikidata)
+🍞 Fours à pain et pigeonniers (OpenStreetMap) ¦ 🍞 Furrat e bukës dhe kolombajat (OpenStreetMap) ¦ 🍞 Forn tal-ħobż u kolombai (OpenStreetMap)
+🪨 Bornes, octrois et douanes (Wikidata) ¦ 🪨 Gurët kufitare, taksat dhe doganat (Wikidata) ¦ 🪨 Ġebel tal-konfini, oktroj u dwana (Wikidata)
+🪨 Bornes, octrois et douanes (OpenStreetMap) ¦ 🪨 Gurët kufitare, taksat dhe doganat (OpenStreetMap) ¦ 🪨 Ġebel tal-konfini, oktroj u dwana (OpenStreetMap)
+🐑 Transhumance et cabanes de berger (Wikidata) ¦ 🐑 Transhumanca dhe kasollet e barinjve (Wikidata) ¦ 🐑 Transumanza u kabini tar-ragħajja (Wikidata)
+🐑 Transhumance et cabanes de berger (OpenStreetMap) ¦ 🐑 Transhumanca dhe kasollet e barinjve (OpenStreetMap) ¦ 🐑 Transumanza u kabini tar-ragħajja (OpenStreetMap)
+# oublie-telech_b
+🕍 Temples protestants et synagogues (Wikidata) ¦ 🕍 Tempujt protestantë dhe sinagogat (Wikidata) ¦ 🕍 Knejjes protestanti u sinagogi (Wikidata)
+🕍 Temples protestants et synagogues (OpenStreetMap) ¦ 🕍 Tempujt protestantë dhe sinagogat (OpenStreetMap) ¦ 🕍 Knejjes protestanti u sinagogi (OpenStreetMap)
+# oublie-telech_d
+🎲 Jeux traditionnels ¦ 🎲 Lojërat tradicionale ¦ 🎲 Logħbiet tradizzjonali
+📜 Latin (Wiktionnaire) ¦ 📜 Latinishtja (Wiktionnaire) ¦ 📜 Latin (Wiktionnaire)
+📅 Almanachs ¦ 📅 Almanakët ¦ 📅 Almanakki
+# oublie-telech_k
+Lien. ¦ Lidhje. ¦ Link.
+# oublie-telech_l
+Liens. ¦ Lidhje. ¦ Links.
+# oublie-donnees_installees
+Il a pu voir… — grandes comètes et grandes aurores ¦ Mund të ketë parë… — kometa të mëdha dhe aurora të mëdha ¦ Setgħa’ jkun ra… — kometi kbar u aurori kbar
+Intitulés de métiers historiques et leur code HISCO ¦ Titujt historikë të profesioneve dhe kodi i tyre HISCO ¦ Titli storiċi ta’ xogħlijiet u l-kodiċi HISCO tagħhom
+Décès, mortalité et espérance de vie à la naissance par département ¦ Vdekjet, vdekshmëria dhe jetëgjatësia në lindje sipas departamentit ¦ Mwiet, mortalità u tama’ ta’ ħajja mit-twelid skont id-dipartiment
+Naissances et décès domiciliés par commune, 2008 → 2025 ¦ Lindjet dhe vdekjet e regjistruara sipas komunës së banimit, 2008 → 2025 ¦ Twelid u mwiet irreġistrati skont il-komun ta’ residenza, 2008 → 2025
+Métiers et lieux de travail ¦ Profesionet dhe vendet e punës ¦ Xogħlijiet u postijiet tax-xogħol
+Le monde autour — grands événements de France et du monde ¦ Bota përreth — ngjarjet e mëdha në Francë dhe në botë ¦ Id-dinja madwarna — avvenimenti kbar f’Franza u fid-dinja
+Prix et salaires de référence ¦ Çmimet dhe pagat e referencës ¦ Prezzijiet u pagi ta’ referenza
+Communes de France : position et chef-lieu du canton d’avant 2015 ¦ Komunat e Francës: pozicioni dhe qendra e kantonit para vitit 2015 ¦ Komuni ta’ Franza: pożizzjoni u kapitali tal-kanton qabel l-2015
+Liste des inventaires d’archives ¦ Lista e inventarëve të arkivave ¦ Lista tal-inventarji tal-arkivji
+Fours à pain communaux et pigeonniers ¦ Furrat e bukës së komunës dhe kolombaritë ¦ Forn tal-ħobż tal-komun u kolombiera
+Clarté artificielle du ciel la nuit ¦ Ndriçimi artificial i qiellit të natës ¦ Dawl artifiċjali taċ-ċiel bil-lejl
+Température de chaque hiver ¦ Temperatura e çdo dimri ¦ Temperatura ta’ kull xitwa
+Sécheresse ou humidité de chaque été ¦ Thatësia ose lagështia e çdo vere ¦ Nixfa jew umdità ta’ kull sajf
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées … ¦ Ajo që dëgjohej në fshat: fjali nga Wikipedia, të kopjuara … ¦ Dak li kien jinstema’ fir-raħal: sentenzi minn Wikipedija, ikkupjati …
+La première phrase des articles de Wikipédia sur chaque sujet du lot… ¦ Fjalia e parë e artikujve të Wikipedias për çdo temë të grupit… ¦ L-ewwel sentenza tal-artikli ta’ Wikipedija dwar kull suġġett tal-grupp…
+Suisse : le lieu d'origine ¦ Zvicra: vendi i origjinës ¦ Svizzera: il-post ta’ oriġini
+Ce que disaient les tables de mortalité anciennes ¦ Ç’thoshin tabelat e vjetra të vdekshmërisë ¦ Dak li kienu jgħidu t-tabelli tal-mortalità tal-qedem
+Noms de lieux du Québec, avec leur statut ¦ Emrat e vendeve të Kuebekut, me statusin e tyre ¦ Ismijiet ta’ postijiet tal-Quebec, bl-istatus tagħhom
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l… ¦ Fituesit e etapave të Tour de France dhe triko e verdhë në fund të … ¦ Rebbieħa ta’ tappa tat-Tour de France u l-ġakketta safra fl-aħħar tal-…
+# oublie-reseau
+👤 Le bloc « 🤝 Son réseau » sur la fiche ¦ 👤 Blloku «🤝 Rrjeti i tij» në kartelë ¦ 👤 Il-blokk “🤝 In-network tiegħu” fuq is-skeda
+Les amis, voisins, associés, maîtres, tuteurs… de la personne, avec dates, lieu et source. ¦ Miqtë, fqinjët, partnerët, mësuesit, tutorët… e personit, me datat, vendin dhe burimin. ¦ Ħbieb, ġirien, sħab, mgħallmin, kuraturi… tal-persuna, bid-dati, il-post u s-sors.
+📋 La liste dans Listes → 🧰 Données ¦ 📋 Lista te Listat → 🧰 Të dhënat ¦ 📋 Il-lista f’Listi → 🧰 Dejta
+Toutes les relations hors famille, à trier, filtrer, exporter. ¦ Të gjitha marrëdhëniet jashtë familjes, për t’u renditur, filtruar, eksportuar. ¦ Ir-relazzjonijiet kollha barra mill-familja, biex titħaffer, tiffiltra, tesporta.
+🕸 Dans le diagramme « Réseau social » ¦ 🕸 Në diagramin «Rrjet shoqëror» ¦ 🕸 Fid-dijagramma “Netwerk soċjali”
+Les relations ajoutées aux témoins, parrains et voisins de recensement. ¦ Marrëdhëniet e shtuara te dëshmitarët, kumbarët dhe fqinjët e regjistrimit. ¦ Ir-relazzjonijiet miżjuda max-xhieda, mal-parrini u mal-ġirien taċ-ċensiment.
+💞 Les liens affectifs sur le génogramme ¦ 💞 Lidhjet emocionale në gjenogram ¦ 💞 Ir-rabtiet affettivi fuq il-ġenogramma
+Très proches, en conflit, éloignés, brouillés, amis : un trait entre les deux cases. ¦ Shumë të afërt, në konflikt, të larguar, të ndarë, miq: një vijë midis dy kutive. ¦ Qrib ħafna, f’kunflitt, imbiegħda, mitlufa, ħbieb: linja bejn iż-żewġ kaxxi.
+# oublie--dashboard
+Écrire aux archives ¦ Shkruaj arkivave ¦ Ikteb lill-arkivji
+# oublie--agenda
+Anniversaires des animaux ¦ Ditëlindjet e kafshëve ¦ Għeluq is-snin tal-annimali
+# oublie-design_maps
+USGS — The National Map (topographie et images actuelles) ¦ USGS — The National Map (topografia dhe imazhet aktuale) ¦ USGS — The National Map (topografija u immaġini attwali)
+# oublie-viewer_prefs
+Note sur le média ¦ Shënim mbi mediumin ¦ Nota dwar il-midja
+# oublie-montage_prefs
+Modifier le son ¦ Ndrysho zërin ¦ Editja l-ħoss
+Traitement de texte (à la Word) ¦ Përpunues teksti (si Word) ¦ Editur tat-test (bħal Word)
+Tableur (à la Excel) ¦ Fletëllogaritës (si Excel) ¦ Folja tal-kalkolu (bħal Excel)
+Bâtiments et symboles ¦ Ndërtesa dhe simbole ¦ Bini u simboli
+Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « 🎬 Montage vidéo ». ¦ Zgjidh atë që do të shfaqet, rendit me ↑ ↓ (ose duke tërhequr ⠿). Është edhe në çdo redaktues: «⚙️ Përshtat». Grupet më sipër janë ato të «🎬 Montazh video». ¦ Iċċekkja dak li trid turi, irranġa b’↑ ↓ (jew billi tiġbed ⠿). Hija wkoll f’kull editur: “⚙️ Personalizza”. Is-settijiet ta’ hawn fuq huma dawk ta’ “🎬 Immuntar tal-vidjo”.
+# oublie-pet_prefs
+Relevés de poids et taille ¦ Regjistrimet e peshës dhe të gjatësisë ¦ Qari tal-piż u tat-tul
+# oublie-htr
+Installer le moteur et le modèle conseillé ¦ Instalo motorin dhe modelin e rekomanduar ¦ Installa l-magna u l-mudell irrakkomandat
+McCATMuS — écritures du XVIᵉ au XXIᵉ siècle ¦ McCATMuS — shkrime nga shekulli XVI deri në shekullin XXI ¦ McCATMuS — kitba mis-seklu 16 sas-seklu 21
+# oublie-htr
+Registres paroissiaux et d’état civil français (XVIIᵉ – XIXᵉ), lettres, carnets, cartes postales ; marche aussi sur l’écriture d’aujourd’hui et le texte imprimé. ¦ Regjistra parrokiale dhe të gjendjes civile franceze (shekujt XVII–XIX), letra, fletore, kartolina postare; funksionon edhe me shkrimin e sotëm dhe me tekstin e shtypur. ¦ Reġistri parrokkjali u tal-istat ċivili Franċiż (XVIIᵉ – XIXᵉ), ittri, kotba tan-noti, kartolini postali; jaħdem ukoll fuq il-kitba tal-lum u fuq it-test stampat.
+Français surtout, et d’autres langues en écriture latine (anglais, espagnol…) ¦ Kryesisht frëngjisht, dhe gjuhë të tjera me alfabet latin (anglisht, spanjisht…) ¦ Prinċipalment Franċiż, u lingwi oħra bl-alfabett Latin (Ingliż, Spanjol…)
+Le latin des registres et des actes anciens, les chartes. Pour un registre en latin du XVIIᵉ ou du XVIIIᵉ, essaie aussi McCATMuS. ¦ Latinishtja e regjistrave dhe e akteve të vjetra, kartularët. Për një regjistër në latinisht të shekullit XVII ose XVIII, provo gjithashtu McCATMuS. ¦ Il-Latin tar-reġistri u tal-atti antiki, iċ-ċartolarji. Għal reġistru bil-Latin tas-seklu XVII jew XVIII, prova wkoll McCATMuS.
+Latin, ancien et moyen français, espagnol, italien… ¦ Latinisht, frëngjisht e vjetër dhe e mesme, spanjisht, italisht… ¦ Latin, Franċiż Qadim u Nofsani, Spanjol, Taljan…
+Registres germanophones du XIXᵉ siècle. ¦ Regjistra në gjermanisht të shekullit XIX. ¦ Reġistri bil-Ġermaniż tas-seklu XIX.
+# oublie-widget_editor
+Crée tes propres widgets pour le tableau de bord, sans rien programmer : de zéro, à partir d’un widget de l’app, d’un des tiens ou d’un exemple. Ils apparaissent ensuite dans la colonne de gauche du tableau de bord. Pour un graphique en grand dans l’onglet Graphiques : Éditeur de graphiques. ¦ Krijo widget-et e tua për panelin, pa programuar asgjë: nga e para, nga një widget i aplikacionit, nga një nga të tutë ose nga një shembull. Ato shfaqen më pas në kolonën e majtë të panelit. Për një grafik të madh në skedën Grafikët: Redaktuesi i grafikëve. ¦ Oħloq il-widgets tiegħek stess għall-Pannell, mingħajr ma tipprogramma: mill-bidu, minn widget tal-app, minn wieħed mill-tiegħek jew minn eżempju. Imbagħad jidhru fil-kolonna tax-xellug tal-Pannell. Għal grafika kbira fit-tab Grafiċi: Editur tal-Grafiċi.
+# oublie-tabs_editor
+Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle. ¦ Krijo skedat e tua në shiritin e sipërm, pa programuar asgjë: një faqe widget-esh si paneli (widget-et e aplikacionit, të tutë, listat e tua, grafikët e tu), ose një shkurtore për një ekran të aplikacionit. Nis nga zero, nga një skedë ekzistuese ose nga një model. ¦ Oħloq it-tabs tiegħek stess fil-barra ta’ fuq, mingħajr ma tipprogramma: paġna ta’ widgets bħall-Pannell (widgets tal-app, tiegħek, il-listi tiegħek, il-grafiċi tiegħek), jew shortcut lejn skrin tal-app. Ibda minn xejn, minn tab eżistenti jew minn mudell.
+# oublie-controle_seuils
+Lieux et 👥 Doublons ¦ Vendet dhe 👥 Dublikatet ¦ Postijiet u 👥 Duplikati
+# oublie-export
+Agenda des anniversaires ¦ Kalendari i ditëlindjeve ¦ Kalendarju tat-twelid
+le titre, le sous-titre, l’auteur ¦ titullin, nëntitullin, autorin ¦ it-titlu, is-sottotitlu, l-awtur
+une par personne ¦ një për person ¦ wieħed għal kull persuna
+toutes les dates de la branche ¦ të gjitha datat e degës ¦ id-dati kollha tal-fergħa
+ton texte d’introduction ¦ tekstin tënd hyrës ¦ it-test introduttiv tiegħek
+personnes, périodes, noms les plus portés ¦ personat, periudhat, mbiemrat më të shpeshtë ¦ persuni, perjodi, l-aktar kunjomijiet komuni
+ton texte de conclusion ¦ tekstin tënd përmbyllës ¦ it-test ta’ konklużjoni tiegħek
+écrite d’après les événements ¦ shkruar sipas ngjarjeve ¦ miktub skont l-avvenimenti
+les événements datés ¦ ngjarjet e datuara ¦ l-avvenimenti datati
+portrait et photos liées ¦ portretin dhe fotot e lidhura ¦ ritratt u ritratti marbutin
+les notes de la fiche ¦ shënimet e kartelës ¦ in-noti tal-Skeda
+Ouvrir pour imprimer ou PDF ¦ Hap për ta printuar ose si PDF ¦ Iftaħ biex tistampa jew PDF
+# oublie-meteo
+Stations d’Allemagne, des Pays-Bas, du Danemark, du Royaume-Uni, d’Espagne, de Pologne, de Tchéquie, d’Italie, du Portugal et de Slovaquie + reconstitution 20CR (1836–1939) et ERA5 sur toute l’Europe ¦ Stacione në Gjermani, Holandë, Danimarkë, Mbretërinë e Bashkuar, Spanjë, Poloni, Çeki, Itali, Portugali dhe Sllovaki + rindërtimi 20CR (1836–1939) dhe ERA5 në gjithë Evropën ¦ Stazzjonijiet fil-Ġermanja, fl-Olanda, fid-Danimarka, fir-Renju Unit, fi Spanja, fil-Polonja, fir-Repubblika Ċeka, fl-Italja, fil-Portugall u fis-Slovakkja + ir-rikostruzzjoni 20CR (1836–1939) u ERA5 madwar l-Ewropa kollha
+≈ 1 800 stations (avec la Russie à l’est de l’Oural, la Turquie et le Caucase) ¦ ≈ 1 800 stacione (me Rusinë lindore të Uralit, Turqinë dhe Kaukazin) ¦ ≈ 1 800 stazzjon (bir-Russja fil-Lvant tal-Urali, it-Turkija u l-Kawkasu)
+≈ 1 000 stations (Australie, Nouvelle-Zélande, îles du Pacifique) ¦ ≈ 1 000 stacione (Australi, Zelanda e Re, ishujt e Paqësorit) ¦ ≈ 1 000 stazzjon (l-Awstralja, New Zealand, il-gżejjer tal-Paċifiku)
+≈ 1 200 stations des pays que le pack Europe n’a pas (Autriche, Scandinavie, Europe de l’Est, Russie jusqu’à l’Oural…) ¦ ≈ 1 200 stacione të vendeve që paketa Evropë nuk i ka (Austri, Skandinavi, Evropa Lindore, Rusi deri në Ural…) ¦ ≈ 1 200 stazzjon minn pajjiżi li l-pakkett Ewropa ma għandux (l-Awstrija, l-Iskandinavja, l-Ewropa tal-Lvant, ir-Russja sal-Urali…)
+# oublie-lieux_patrimoine
+Anciens noms des lieux : formes anciennes datées, avec leur source, pour les départements dont le dictionnaire est publié ¦ Emrat e vjetër të vendeve: forma të vjetra të datuara, me burimin e tyre, për departamentet ku fjalori është botuar ¦ Ismijiet antiki tal-postijiet: forom antiki datati, bis-sors tagħhom, għad-dipartimenti li d-dizzjunarju tagħhom huwa ppubblikat
+Livré avec l’app ¦ Vjen bashkë me aplikacionin ¦ Ġej mal-app
+Lieux-dits habités (hameaux, fermes, moulins…) et non habités, avec leur position ¦ Emra vendesh të banuara (fshatra të vegjël, ferma, mullinj…) dhe të pabanuara, me pozicionin e tyre ¦ Lieux-dits abitati (raħħalijiet, bwiet, tħin…) u mhux abitati, bil-pożizzjoni tagħhom
+Pack « Lieux-dits » de chaque département ¦ Paketa «Emra vendesh» e çdo departamenti ¦ Pakkett “Lieux-dits” ta’ kull dipartiment
+Noms et codes des communes ¦ Emrat dhe kodet e komunave ¦ Ismijiet u kodiċi tal-komuni
+Immeubles protégés au titre des Monuments historiques (églises, châteaux, croix…) ¦ Ndërtesa të mbrojtura si Monument historik (kisha, kështjella, kryqe…) ¦ Bini protett bħala Monument Historique (knejjes, kastelli, salib…)
+Pack « Patrimoine » de chaque département ¦ Paketa «Trashëgimia» e çdo departamenti ¦ Pakkett “Wirt” ta’ kull dipartiment
+Objets protégés au titre des Monuments historiques (cloches, fonts baptismaux, tableaux, statues…) ¦ Objekte të mbrojtura si Monument historik (zile, fonte pagëzimi, piktura, statuja…) ¦ Oġġetti protetti bħala Monument Historique (kampaniet, fonti battesimali, pitturi, statwi…)
+# oublie-calendar_measures
+(du 22 sept. au 21 oct.) ¦ (nga 22 shtatori deri më 21 tetori) ¦ (mit-22 ta’ Settembru sal-21 ta’ Ottubru)
+(du 22 oct. au 20 nov.) ¦ (nga 22 tetori deri më 20 nëntori) ¦ (mit-22 ta’ Ottubru sal-20 ta’ Novembru)
+(du 21 nov. au 20 déc.) ¦ (nga 21 nëntori deri më 20 dhjetori) ¦ (mill-21 ta’ Novembru sal-20 ta’ Diċembru)
+(du 21 déc. au 19 janv.) ¦ (nga 21 dhjetori deri më 19 janari) ¦ (mill-21 ta’ Diċembru sat-19 ta’ Jannar)
+(du 20 janv. au 18 févr.) ¦ (nga 20 janari deri më 18 shkurti) ¦ (mill-20 ta’ Jannar sal-18 ta’ Frar)
+(du 19 févr. au 20 mars) ¦ (nga 19 shkurti deri më 20 marsi) ¦ (mid-19 ta’ Frar sal-20 ta’ Marzu)
+(du 21 mars au 19 avr.) ¦ (nga 21 marsi deri më 19 prilli) ¦ (mill-21 ta’ Marzu sad-19 ta’ April)
+(du 20 avr. au 19 mai) ¦ (nga 20 prilli deri më 19 maji) ¦ (mill-20 ta’ April sal-19 ta’ Mejju)
+(du 20 mai au 18 juin) ¦ (nga 20 maji deri më 18 qershori) ¦ (mill-20 ta’ Mejju sat-18 ta’ Ġunju)
+(du 19 juin au 18 juil.) ¦ (nga 19 qershori deri më 18 korriku) ¦ (mid-19 ta’ Ġunju sat-18 ta’ Lulju)
+(du 19 juil. au 17 août) ¦ (nga 19 korriku deri më 17 gushti) ¦ (mid-19 ta’ Lulju sas-17 ta’ Awwissu)
+(du 18 août au 16 sept.) ¦ (nga 18 gushti deri më 16 shtatori) ¦ (mit-18 ta’ Awwissu sas-16 ta’ Settembru)
+(du 17 sept. au 21 sept.) ¦ (nga 17 shtatori deri më 21 shtatori) ¦ (mis-17 ta’ Settembru sal-21 ta’ Settembru)
+s long (au début ou au milieu du mot), jusque vers 1800 ¦ s i gjatë (në fillim ose në mes të fjalës), deri rreth vitit 1800 ¦ s twil (fil-bidu jew f’nofs il-kelma), sa madwar l-1800
+# oublie-calendar_measures
+et (esperluette ; « &c. » = et cetera) ¦ dhe (ampersand; «&c.» = et cetera) ¦ u (ampersand; “&c.” = et cetera)
+Petits mots : « le, la, les, de, du, des, et, ledit, ladite ». ¦ Fjalë të vogla: «le, la, les, de, du, des, et, ledit, ladite» ¦ Kliem żgħir: “le, la, les, de, du, des, et, ledit, ladite”
+Dans les actes : « baptisé, fils de, épouse de, parrain, marraine, inhumé ». ¦ Në aktet: «u pagëzua, bir i, grua e, kumbar, kumbarë, u varros» ¦ Fl-atti: “mgħammed, iben ta’, mart ta’, parrinu, parrina, midfun”
+Avant 1800 : s long (ſ) et orthographe libre (« nay » pour né, « batizé »). ¦ Para vitit 1800: s i gjatë (ſ) dhe drejtshkrim i lirë («nay» për «né», «batizé») ¦ Qabel l-1800: s twil (ſ) u ortografija ħielsa (“nay” għal “né”, “batizé”)
+pied du roi ¦ Pied du roi (këmba e mbretit) ¦ Pied du roi
+perche des eaux et forêts (22 pieds) ¦ Perche e ujërave dhe pyjeve (22 pied) ¦ Perche des eaux et forêts (22 pied)
+Dimanche de la Passion ¦ E diela e Pasionit ¦ Ħadd il-Passjoni
+# oublie-infos
+— MIT · MP4 (⚡ export rapide du montage) ¦ — MIT · MP4 (⚡ eksportim i shpejtë i montazhit) ¦ — MIT · MP4 (⚡ esportazzjoni rapida tal-immuntaġġ)
+— MIT · WebM (⚡ export rapide du montage) ¦ — MIT · WebM (⚡ eksportim i shpejtë i montazhit) ¦ — MIT · WebM (⚡ esportazzjoni rapida tal-immuntaġġ)
+— MIT · 3D (🌳 arbre en 3D, 🌐 visite à 360°, 🏛️ pièce des archives) ¦ — MIT · 3D (🌳 pema në 3D, 🌐 vizitë 360°, 🏛️ dhoma e arkivit) ¦ — MIT · 3D (🌳 siġra 3D, 🌐 viżta b’360°, 🏛️ kamra tal-arkivji)
+# oublie-mises_a_jour
+Les mises à jour se cherchent et se téléchargent dans l’application de bureau LCNDA (Mac, Windows, Linux). ¦ Përditësimet kërkohen dhe shkarkohen në aplikacionin desktop LCNDA (Mac, Windows, Linux). ¦ L-aġġornamenti jitfittxew u jitniżżlu fl-applikazzjoni tal-kompjuter LCNDA (Mac, Windows, Linux).
+# oublie-credits
+Domaine public (données du gouvernement des États-Unis) ¦ Domen publik (të dhëna të qeverisë së Shteteve të Bashkuara) ¦ Dominju pubbliku (dejta tal-gvern tal-Istati Uniti)
+Données libres de la NOAA NCEI / WDS Paleoclimatology (à citer) ; domaine public (NOAA) ¦ Të dhëna të lira nga NOAA NCEI / WDS Paleoclimatology (për t’u cituar); domen publik (NOAA) ¦ Dejta ħielsa tan-NOAA NCEI / WDS Paleoclimatology (għandha tiġi ċitata); dominju pubbliku (NOAA)
+Données libres, à citer (conditions du PSMSL) ¦ Të dhëna të lira, për t’u cituar (kushtet e PSMSL) ¦ Dejta ħielsa, li għandha tiġi ċitata (kundizzjonijiet tal-PSMSL)
+libre et gratuit, à citer (NOAA/NCEI WDS Paleoclimatology) ¦ i lirë dhe falas, për t’u cituar (NOAA/NCEI WDS Paleoclimatology) ¦ ħieles u b’xejn, li għandu jiġi ċitat (NOAA/NCEI WDS Paleoclimatology)
+Données publiques (NOAA, gouvernement des États-Unis) ; citation demandée ¦ Të dhëna publike (NOAA, qeveria e Shteteve të Bashkuara); kërkohet citimi ¦ Dejta pubblika (NOAA, gvern tal-Istati Uniti); ċitazzjoni mitluba
+licence propre à chaque photo (Wikimedia Commons) ; CC0 1.0 (Wikidata) ¦ licencë e veçantë për çdo foto (Wikimedia Commons); CC0 1.0 (Wikidata) ¦ liċenzja proprja għal kull ritratt (Wikimedia Commons); CC0 1.0 (Wikidata)
+liens vers chaque page source ¦ lidhje për çdo faqe burimi ¦ links għal kull paġna tas-sors
+Licence de chaque jeu (Licence Ouverte, ODbL), lue dans data.gouv.fr ¦ Licenca e çdo grupi të dhënash (Licence Ouverte, ODbL), e lexuar nga data.gouv.fr ¦ Liċenzja ta’ kull sett ta’ dejta (Licence Ouverte, ODbL), mqarrija minn data.gouv.fr
+voir Prénoms d’ici et d’ailleurs ¦ shih Emrat e këtu dhe gjetkë ¦ ara Ismijiet ta’ hawn u ta’ hinn
+Copernicus, accès libre et gratuit ¦ Copernicus, qasje e lirë dhe falas ¦ Copernicus, aċċess ħieles u b’xejn
+liens et années (rien de copié) ; mention de droits de chaque volume ¦ lidhje dhe vite (asgjë e kopjuar); deklarata e të drejtave të çdo vëllimi ¦ links u snin (xejn ma nkopja); dikjarazzjoni tad-drittijiet ta’ kull volum
+une source par mot ¦ një burim për fjalë ¦ sors wieħed għal kull kelma
+Licence Ouverte et licences des offices ¦ Licenca Ouverte dhe licencat e zyrave ¦ Licence Ouverte u l-liċenzji tal-uffiċċji
+Fonds de carte des diagrammes « Cartes » (carte colorée par zones, carte des migrations) ¦ Sfondet e hartave të diagrameve «Harta» (hartë e ngjyrosur sipas zonave, hartë e migrimeve) ¦ Sfond tal-mappa tad-dijagrammi “Mapep” (mappa mlewna skont iż-żoni, mappa tal-migrazzjonijiet)
+Données « 🗺 Pays à l'époque », « 🌍 Les pays en chiffres » et « 💶 Ailleurs en Europe » ¦ Të dhënat e «🗺 Shtetet e kohës», «🌍 Shtetet në shifra» dhe «💶 Diku tjetër në Evropë» ¦ Dejta ta’ “🗺 Pajjiżi fiż-żmien”, “🌍 Il-pajjiżi f’ċifri” u “💶 Hemm barra fl-Ewropa”
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json) ¦ Format e tabelave — assets/data/shapes-lib.json dhe assets/data/shapes-more/ (index.json + pjesët c-….json) ¦ Forom tat-tabelli — assets/data/shapes-lib.json u assets/data/shapes-more/ (index.json + biċċiet c-….json)
+Territoires d'autrefois et châteaux d'Europe (LCNDA) — sources et licences ¦ Territoret e dikurshme dhe kështjellat e Evropës (LCNDA) — burimet dhe licencat ¦ Territorji ta’ qabel u kastelli ta’ l-Ewropa (LCNDA) — sorsi u liċenzji
+Données « 🧺 Vie de tous les jours » (assets/js/heritage-terre-quotidien.js) ¦ Të dhënat e «🧺 Jeta e përditshme» (assets/js/heritage-terre-quotidien.js) ¦ Dejta ta’ “🧺 Ħajja ta’ kuljum” (assets/js/heritage-terre-quotidien.js)
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque ») ¦ Popullsia e komunave franceze e dorëzuar me aplikacionin (diagrami «Franca natën, atëherë») ¦ Popolazzjoni tal-komuni ta’ Franza mgħoddija mal-app (dijagramma “Franza bil-lejl, f’dak iż-żmien”)
+Images légères de la Terre livrées avec l'app (diagrammes « vus d'en haut ») ¦ Imazhe të lehta të Tokës të dorëzuara me aplikacionin (diagramet «të parë nga lart») ¦ Stampi ħfief tad-Dinja mgħoddija mal-app (dijagrammi “maħsuba minn fuq”)
+Frontières anciennes de LCNDA — fichiers de l'INSEE livrés avec l'application ¦ Kufijtë e vjetër të LCNDA — skedarët e INSEE të dorëzuar me aplikacionin ¦ Fruntieri antiki ta’ LCNDA — fajls tal-INSEE mgħoddija mal-applikazzjoni
+# oublie-lot8_ciel_metier
+Heures en temps universel ; l’app les donne en heure solaire du lieu. Estimation par le calcul (la météo, le vent et la pression changent la marée réelle). ¦ Orët në kohë universale; aplikacioni i jep në orën diellore të vendit. Vlerësim me llogaritje (moti, era dhe presioni ndryshojnë baticën reale). ¦ Ħinijiet fil-ħin universali; l-app tagħtihom fil-ħin solari tal-post. Stima bil-kalkolu (it-temp, ir-riħ u l-pressjoni jbiddlu l-marea reali).
+Métiers de l’app reliés à Wikidata par leur nom français (libellé ou alias). Œuvres : P180 « dépeint », faites avant 1926 ou d’un auteur mort avant 1956, licence libre sur Commons. ¦ Profesionet e aplikacionit të lidhura me Wikidata sipas emrit të tyre frëngjisht (etiketë ose alias). Veprat: P180 «përshkruan», të bëra para vitit 1926 ose nga autor i vdekur para vitit 1956, licencë e lirë në Commons. ¦ Impjiegi tal-app marbuta ma’ Wikidata permezz tal-isem tagħhom bil-Franċiż (tikketta jew alias). Xogħlijiet: P180 “juri”, magħmula qabel l-1926 jew minn awtur li miet qabel l-1956, liċenzja ħielsa fuq Commons.
+Risques connus de certains métiers, d’après l’article cité ; jobs = les métiers concernés (sans accents). Ce n’est jamais un diagnostic. ¦ Rreziqet e njohura të disa profesioneve, sipas artikullit të cituar; jobs = profesionet e prekura (pa theks). Kurrë nuk është diagnozë. ¦ Riskji magħrufa ta’ xi impjiegi, skont l-artikolu msemmi; jobs = l-impjiegi kkonċernati (mingħajr aċċenti). Qatt mhi dijanjosi.
+# oublie-epoque_travail
+Phrases recopiées mot pour mot des pages Wikipédia (et de leurs sources citées). Les départements de chaque zone sont lus par l’app d’après les lieux que la phrase nomme. ¦ Fjali të kopjuara fjalë për fjalë nga faqet e Wikipedias (dhe nga burimet e tyre të cituara). Departamentet e çdo zone lexohen nga aplikacioni sipas vendeve që përmend fjalia. ¦ Sentenzi kkopjati kelma b’kelma minn paġni ta’ Wikipedia (u mis-sorsi msemmija tagħhom). Id-dipartimenti ta’ kull żona jinqraw mill-app skont il-postijiet li s-sentenza ssemmi.
+Ponts, canaux, écluses, tunnels et aqueducs de France, Belgique, Suisse, Luxembourg et Monaco, datés (création P571 ou mise en service P1619) et placés (P625). ¦ Ura, kanale, shluzë, tunele dhe akuedukte të Francës, Belgjikës, Zvicrës, Luksemburgut dhe Monakos, të datuara (krijim P571 ose vënie në shërbim P1619) dhe të vendosura (P625). ¦ Pontijiet, kanali, kisrat, mini u akwedotti ta’ Franza, il-Belġju, l-Isvizzera, il-Lussemburgu u Monaco, datati (ħolqien P571 jew dħul fis-servizz P1619) u ppożizzjonati (P625).
+Gravures de mode et photos de Wikimedia Commons, rangées par décennie (catégories « 1860s fashion plates », « Male fashion in the 1860s »). Les images ne sont pas dans l’app : elles s’affichent depuis Commons quand Internet est là. ¦ Gravura mode dhe foto nga Wikimedia Commons, të renditura sipas dekadës (kategoritë «1860s fashion plates», «Male fashion in the 1860s»). Imazhet nuk janë në aplikacion: shfaqen nga Commons kur ka internet. ¦ Stampi tal-moda u ritratti minn Wikimedia Commons, imqassma skont id-deċennju (kategoriji “1860s fashion plates”, “Male fashion in the 1860s”). L-immaġini mhumiex fl-app: jidhru minn Commons meta jkun hemm internet.
+Œuvres littéraires (roman, pièce, poème, recueil, nouvelle, essai…) de Wikidata avec une date de parution (P577) et au moins 20 articles dans les Wikipédias du monde ; au plus 15 par année, les plus connues. ¦ Vepra letrare (roman, dramë, poezi, përmbledhje, novelë, esè…) nga Wikidata me datë botimi (P577) dhe të paktën 20 artikuj në Wikipedia të botës; të shumtën 15 për vit, më të njohurat. ¦ Xogħlijiet letterarji (rumanz, dramm, poeżija, ġabra, novella, esej…) minn Wikidata b’data ta’ pubblikazzjoni (P577) u mill-inqas 20 artikolu fil-Wikipedias tad-dinja; mhux aktar minn 15 kull sena, dawk l-aktar magħrufa.
+# oublie-lot8_monde_village
+Créations d’opéras, d’opérettes, de ballets et de pièces de théâtre en Europe (Wikidata : « date de première représentation » P1191 et « lieu de la première » P4647 ; œuvres présentes dans au moins 4 Wikipédias) ¦ Premierat e operave, operetave, baletëve dhe dramave në Evropë (Wikidata: «data e shfaqjes së parë» P1191 dhe «vendi i premierës» P4647; vepra të pranishme në të paktën 4 Wikipedia) ¦ Premieri ta’ opri, opereti, balletti u drammi fl-Ewropa (Wikidata: “data tal-ewwel rappreżentazzjoni” P1191 u “post tal-ewwel” P4647; xogħlijiet preżenti f’mill-inqas 4 Wikipedias)
+Clubs sportifs de France avec leur date de fondation (Wikidata : nature = club sportif Q847017 ou sous-classe ; P571 ; siège P159 ou commune P131) ¦ Klube sportive të Francës me datën e themelimit (Wikidata: natyra = klub sportiv Q847017 ose nënklasë; P571; seli P159 ose komunë P131) ¦ Klabbs sportivi ta’ Franza bid-data tal-fondazzjoni tagħhom (Wikidata: natura = klabb sportiv Q847017 jew sottoklassi; P571; sede P159 jew komun P131)
+Étapes du Tour de France 1903–2025 (Wikidata : éditions Q33881, P527 « comprend », départ P1427, arrivée P1444, date P585) ¦ Etapat e Tour de France 1903–2025 (Wikidata: edicionet Q33881, P527 «përfshin», nisja P1427, arritja P1444, data P585) ¦ Stadji tat-Tour de France 1903–2025 (Wikidata: edizzjonijiet Q33881, P527 “jinkludi”, tluq P1427, wasla P1444, data P585)
+Expositions universelles, internationales et coloniales (liste choisie pour LCNDA) ; le nombre de visiteurs et ce qu’on y a vu sont copiés de la phrase de l’article de Wikipédia en français (la phrase est choisie à la main, le chiffre est lu dans la phrase) ¦ Ekspozitat universale, ndërkombëtare dhe koloniale (listë e zgjedhur për LCNDA); numri i vizitorëve dhe ajo që u pa atje janë kopjuar nga fjalia e artikullit të Wikipedias frëngjisht (fjalia zgjidhet me dorë, shifra lexohet nga fjalia) ¦ Esponimenti universali, internazzjonali u kolonjali (lista magħżula għal LCNDA); in-numru ta’ viżitaturi u dak li rah hemm jinkopjaw mill-kliem tal-artikolu tal-Wikipedia bil-Franċiż (il-kliem jinħtar b’idejn, in-numru jinqara mill-kliem)
+Le jour exact des événements de « Le monde autour » (assets/data/monde-autour.json) : article de Wikipédia → élément Wikidata → date à la précision du jour (P585 date, P580 début, P582 fin, P571 création, P1619 ouverture). Calendrier grégorien seulement. ¦ Dita e saktë e ngjarjeve të «Bota përreth» (assets/data/monde-autour.json): artikull i Wikipedias → element i Wikidata → data në saktësi ditore (P585 data, P580 fillimi, P582 fundi, P571 krijimi, P1619 hapja). Vetëm kalendari gregorian. ¦ Il-jum eżatt tal-avvenimenti ta’ “Id-dinja madwar” (assets/data/monde-autour.json): artikolu ta’ Wikipedia → element ta’ Wikidata → data sal-jum (P585 data, P580 bidu, P582 tmiem, P571 ħolqien, P1619 ftuħ). Kalendarju gregorjan biss.
+Seigneurs, barons, comtes… d’un lieu de France avant 1800 (Wikidata : titre de noblesse P97 avec le lieu du titre P1001 / P276, ou P1001 du titre ; dates P580 / P582, sinon naissance et mort) ¦ Zotërinj, baronë, konte… të një vendi në Francë para vitit 1800 (Wikidata: titull fisnikërie P97 me vendin e titullit P1001 / P276, ose P1001 i titullit; datat P580 / P582, ndryshe lindja dhe vdekja) ¦ Sinjuri, baruni, konti… ta’ post fi Franza qabel l-1800 (Wikidata: titolu ta’ nobbiltà P97 bil-post tat-titolu P1001 / P276, jew P1001 tat-titolu; dati P580 / P582, inkella twelid u mewt)
+Foires de France : éléments Wikidata « foire » (Q288514 et sous-classes) avec un lieu, et les articles de la catégorie « Foire en France » de Wikipédia (première phrase de l’article) ¦ Panairet e Francës: elemente Wikidata «panair» (Q288514 dhe nënklasët) me vend, dhe artikujt e kategorisë «Foire en France» të Wikipedias (fjalia e parë e artikullit) ¦ Fieri ta’ Franza: elementi ta’ Wikidata “fiera” (Q288514 u sottoklassijiet) b’post, u l-artikoli tal-kategorija “Foire en France” tal-Wikipedia (l-ewwel sentenza tal-artikolu)
+# oublie-lot9_sons_enfance
+Le son reste sur archive.org : l’app le lit en ligne. L’année est celle écrite sur la notice (souvent l’année de l’enregistrement ou du disque). ¦ Zëri mbetet në archive.org: aplikacioni e luan në internet. Viti është ai i shkruar te shënimi (shpesh viti i regjistrimit ose i diskut). ¦ Il-leħen jibqa’ fuq archive.org: l-app ttella’ online. Is-sena hija dik miktuba fuq l-entrata tal-katalgu (ta’ spiss is-sena tar-reġistrazzjoni jew tad-diska).
+date de décès de l’autrice introuvable dans Wikidata et Wikipédia : écartée par prudence (un livre de 1927 peut encore être protégé) ¦ Data e vdekjes së autores nuk u gjet në Wikidata dhe Wikipedia: u hoq për kujdes (një libër i vitit 1927 mund të jetë ende i mbrojtur). ¦ Id-data tal-mewt tal-awtriċi ma nstabitx f’Wikidata u Wikipedia: tneħħiet b’preċawzjoni (ktieb tal-1927 jista’ għadu protett).
+livre québécois : pas un livre de France ¦ Libër kebekas: jo libër nga Franca. ¦ Ktieb Kebekkiż: mhux ktieb minn Franza.
+# oublie-lot10_objets_traces
+Le lieu vient de la phrase du texte (« Conté par …, de … ») ; quand il n’y en a pas, seul le recueil et sa région sont connus. ¦ Vendi vjen nga fjalia e tekstit («Conté par …, de …»); kur nuk ka, njihen vetëm përmbledhja dhe rajoni i saj. ¦ Il-post ġej mill-frażi tat-test (“Conté par …, de …”); meta ma jkunx hemm waħda, jkunu magħrufa biss il-ġabra u r-reġjun tagħha.
+# oublie-telech_d
+Nécropoles nationales et cimetières de guerre de France et de Belgique avec une position (Wikidata), et le lien vers la liste des soldats inhumés (MémorialGenWeb) ¦ Nekropolet kombëtare dhe varrezat e luftës në Francë dhe Belgjikë me një pozicion (Wikidata), dhe lidhja me listën e ushtarëve të varrosur (MémorialGenWeb). ¦ Nekropoli nazzjonali u msaraf tal-gwerra f’Franza u fil-Belġju b’pożizzjoni (Wikidata), u l-link għal-lista tas-suldati midfuna (MémorialGenWeb).
+Camps d’internement et de transit en France (et en Algérie, au Maroc) ouverts entre 1939 et 1946, et quelques maisons d’enfants qui ont caché des enfants juifs (Wikidata) ¦ Kampe internimi dhe tranziti në Francë (dhe në Algjeri, në Marok) të hapura midis 1939 dhe 1946, dhe disa shtëpi fëmijësh që kanë fshehur fëmijë hebrenj (Wikidata). ¦ Kampi ta’ internament u tranżitu f’Franza (u fl-Alġerija, fil-Marokk) miftuħa bejn l-1939 u l-1946, u xi djar tat-tfal li aħbew tfal Lhud (Wikidata).
+Jeux traditionnels et régionaux (quilles, boules, palets, pelote…) : nom, première phrase de l’article de Wikipédia, région d’origine (Wikidata) ¦ Lojëra tradicionale dhe rajonale (quilles, boules, palets, pelote…): emri, fjalia e parë e artikullit të Wikipedisë, rajoni i origjinës (Wikidata). ¦ Logħob tradizzjonali u reġjonali (quilles, boules, palets, pelote…): isem, l-ewwel frażi tal-artiklu ta’ Wikipedija, reġjun ta’ oriġini (Wikidata).
+Vocabulaire latin des registres paroissiaux (baptême, mariage, sépulture, parenté, dates, nombres, métiers) : définitions du Wiktionnaire ¦ Fjalor latin i regjistrave famullorë (pagëzimi, martesa, varrimi, farefisnia, datat, numrat, zanatet): përkufizimet nga Wiktionnaire. ¦ Vokabularju Latin tar-reġistri parrokkjali (magħmudija, żwieġ, qabar, qrabat, dati, numri, xogħlijiet): definizzjonijiet mill-Wiktionary.
+Almanachs et annuaires anciens numérisés (jusqu’en 1925), année par année : liens vers Internet Archive, et recherches Gallica par année ¦ Almanake dhe drejtori të vjetra të digjitalizuara (deri në 1925), vit për vit: lidhje me Internet Archive, dhe kërkime Gallica sipas vitit. ¦ Almanakki u diretturi antiki diġitizzati (sa l-1925), sena b’sena: links għal Internet Archive, u tfittxijiet Gallica skont is-sena.
+Photos marquées « No known restrictions on publication » et datées de 1925 au plus tard ; droits relus sur chaque notice ¦ Foto të shënuara «No known restrictions on publication» dhe të datuara jo më vonë se 1925; të drejtat e rishikuara te çdo shënim. ¦ Ritratti mmarkati “No known restrictions on publication” u datati sa l-1925; id-drittijiet ġew rivisti fuq kull entrata.
+# oublie-telech_f
+Les 67 ballons partis de Paris assiégé (septembre 1870 – janvier 1871) : date, lieu d’arrivée placé sur la carte, ce qu’ils emportaient ¦ 67 balonat që u nisën nga Parisi i rrethuar (shtator 1870 – janar 1871): data, vendi i uljes i vendosur në hartë, ajo që mbanin. ¦ Il-67 balal li telqu minn Pariġi taħt assedju (Settembru 1870 – Jannar 1871): id-data, il-post tal-wasla fuq il-mappa, x’kienu jġorru.
+Les ponts suspendus de France (dont les ponts Seguin, à partir de 1823) : date de construction, rivière, ingénieur, ce qu’ils remplacent quand c’est écrit ¦ Urat e varura të Francës (përfshirë urat Seguin, nga viti 1823): data e ndërtimit, lumi, inxhinieri, ato që zëvendësojnë kur shkruhet kjo. ¦ Il-pontijiet sospiżi ta’ Franza (fosthom il-pontijiet Seguin, mill-1823 ’il quddiem): data tal-kostruzzjoni, xmara, inġinier, x’jieħdu post, meta jkun miktub.
+Forges, hauts fourneaux, martinets et fonderies anciens connus de Wikidata ¦ Forxha, furra të larta, çekiçë dhe fonderi të vjetra të njohura nga Wikidata. ¦ Forġi, fran għoljin, martinetti u fonderiji antiki magħrufa minn Wikidata.
+Forges et hauts fourneaux anciens (OpenStreetMap) ¦ Forxha dhe furra të larta të vjetra (OpenStreetMap). ¦ Forġi u fran għoljin antiki (OpenStreetMap).
+Salines et marais salants connus de Wikidata ¦ Salina dhe kënetat e kripës të njohura nga Wikidata. ¦ Salini u paluds tal-melħ magħrufa minn Wikidata.
+Salines et marais salants (OpenStreetMap) ¦ Salina dhe kënetat e kripës (OpenStreetMap). ¦ Salini u paluds tal-melħ (OpenStreetMap).
+Plaques de cocher et bornes Michelin (OpenStreetMap) ¦ Pllakat e karrocierëve dhe shtyllat kilometrike Michelin (OpenStreetMap). ¦ Plakek tas-sewwieqa tal-karrozzi u ġebel tal-mili Michelin (OpenStreetMap).
+Les légumes et les variétés décrits par Vilmorin en 1883 ; celles qui portent le nom d’une commune sont placées sur la carte ¦ Perimet dhe varietetet e përshkruara nga Vilmorin në 1883; ato që mbajnë emrin e një komune vendosen në hartë. ¦ Il-ħxejjex u l-varjetajiet deskritti minn Vilmorin fl-1883; dawk li jġorru isem ta’ komun jitpoġġew fuq il-mappa.
+Les communes qui ont couronné ou couronnent encore une rosière, avec la phrase de Wikipédia qui le dit (liste non exhaustive) ¦ Komunat që kanë kurorëzuar ose ende kurorëzojnë një rosière, me fjalinë e Wikipedisë që e thotë këtë (listë jo e plotë). ¦ Il-komuni li kkurunaw jew għadhom ikkurunaw rosière, bil-frażi ta’ Wikipedija li tgħid dan (lista mhux kompluta).
+Ce qu’on entendait au village : des phrases de Wikipédia, recopiées telles quelles et relues à chaque fabrication ¦ Ajo që dëgjohej në fshat: fjali nga Wikipedia, të kopjuara ashtu si janë dhe të rilexuara në çdo ndërtim. ¦ Dak li kien jinsema’ fil-villaġġ: frażijiet minn Wikipedija, mkopjati kif inhuma u rivisti f’kull kostruzzjoni.
+Les années où les cendres de volcans lointains ont voilé le ciel de l’hémisphère nord (1600-2000) : épaisseur des aérosols et volcan responsable quand il est connu ¦ Vitet kur hiri i vullkaneve të largëta e mbuloi qiellin e hemisferës veriore (1600-2000): trashësia e aerosoleve dhe vullkani përgjegjës kur njihet. ¦ Is-snin li fihom ir-rmied ta’ vulkani ’l bogħod għamel is-sema tal-emisfero ta’ fuq imsaddam (1600-2000): ħxuna tal-aerosol u l-vulkan responsabbli meta jkun magħruf.
+# oublie-telech_i
+Chantiers navals, corderies et arsenaux connus de Wikidata ¦ Kantiere detare, litarëri dhe arsenale të njohura nga Wikidata. ¦ Ġrajjiet tal-bini tad-dgħajsa, mħazen tal-ħbula u arsenali magħrufa minn Wikidata.
+Constructeurs automobiles fondés avant 1914 et leur ville (Wikidata) ¦ Prodhuesit e automjeteve të themeluar para vitit 1914 dhe qyteti i tyre (Wikidata). ¦ Kostruttur tal-karozzi mwaqqfa qabel l-1914 u l-belt tagħhom (Wikidata).
+Sucreries et raffineries de sucre connues de Wikidata ¦ Fabrika sheqeri dhe rafineri sheqeri të njohura nga Wikidata. ¦ Fabbriki taż-zokkor u rafineriji taż-zokkor magħrufa minn Wikidata.
+Niveau moyen annuel de la mer à Brest et à Marseille (mm, référence locale révisée) ¦ Niveli mesatar vjetor i detit në Brest dhe Marseje (mm, referencë lokale e rishikuar). ¦ Il-livell medju annwali tal-baħar f’Brest u f’Marsilja (mm, referenza lokali rivista).
+Ponts et aqueducs romains connus de Wikidata ¦ Ura dhe akuedukte romake të njohura nga Wikidata. ¦ Pontijiet u akwedotti Rumani magħrufa minn Wikidata.
+Les villes où passent André et Julien, avec la phrase du chapitre qui les nomme ¦ Qytetet ku kalojnë André dhe Julien, me fjalinë e kapitullit që i emëron. ¦ Il-bliet li minnhom jgħaddu André u Julien, bil-frażi tal-kapitlu li jsemmihom.
+La définition de 1860 des métiers du dictionnaire de l’app ; le Petit Larousse (1911, scan Internet Archive) en lien seulement ¦ Përkufizimi i vitit 1860 i zanateve nga fjalori i aplikacionit; Petit Larousse (1911, skanim i Internet Archive) vetëm si lidhje. ¦ Id-definizzjoni tal-1860 tax-xogħlijiet mid-dizzjunarju tal-app; il-Petit Larousse (1911, skanjar ta’ Internet Archive) bħala link biss.
+Une petite sélection de dictées et de textes sur le certificat d’études, recopiés tels quels avec leur source ¦ Një përzgjedhje e vogël diktimesh dhe tekstesh mbi certificat d'études (diplomën e shkollës fillore), të kopjuara ashtu si janë, me burimin e tyre. ¦ Għażla żgħira ta’ dettati u testi dwar iċ-ċertifikat d’études (iċ-ċertifikat tal-iskola primarja), mkopjati kif inhuma flimkien mas-sors tagħhom.
+La première phrase des articles de Wikipédia sur chaque sujet du lot, recopiée telle quelle ¦ Fjalia e parë e artikujve të Wikipedisë për çdo temë të grupit, e kopjuar ashtu si është. ¦ L-ewwel frażi tal-artikli ta’ Wikipedija dwar kull suġġett tal-lott, mkopjata kif inhi.
+# oublie-telech_m
+Les éditions des grandes compétitions sportives : dates, lieu, vainqueur (Wikidata P1346 ; « non attribué » = titre retiré) ¦ Edicionet e garave të mëdha sportive: datat, vendi, fituesi (Wikidata P1346; «jo e caktuar» = titulli u hoq). ¦ L-edizzjonijiet tal-kompetizzjonijiet sportivi kbar: dati, post, rebbieħ (Wikidata P1346; “mhux assenjat” = titlu mneħħi).
+Vainqueurs d’étape du Tour de France et maillot jaune à l’issue de l’étape (P1346 des étapes, qualificatif P2501) ; les étapes elles-mêmes sont dans l8c-tour ¦ Fituesit e etapave të Tour de France dhe xhaketa e verdhë në fund të etapës (P1346 e etapave, kualifikuesi P2501); vetë etapat janë te l8c-tour. ¦ Rebbiegħa tal-etapi tat-Tour de France u l-ġakketta safra fi tmiem l-etappa (P1346 tal-etapi, qualifikatur P2501); l-etapi infushom jinsabu f’l8c-tour.
+Les matchs internationaux de football (hommes, équipes A) depuis 1872 : date, score, tournoi, ville ; les villes de France placées sur leur commune ¦ Ndeshjet ndërkombëtare të futbollit (burra, ekipet A) që nga viti 1872: data, rezultati, turneu, qyteti; qytetet e Francës të vendosura në komunën e tyre. ¦ Logħbiet internazzjonali tal-futbol (irġiel, tawwali A) mill-1872: data, riżultat, torneo, belt; il-bliet ta’ Franza mpoġġija fuq il-komun tagħhom.
+Médailles olympiques des sportifs de nationalité française (Wikidata : P1344 épreuve + qualificatif P166 médaille) ; leur commune de naissance ¦ Medaljet olimpike të sportistëve me shtetësi franceze (Wikidata: P1344 ngjarja + kualifikuesi P166 medalja); komuna e tyre e lindjes. ¦ Midalji olimpiċi ta’ atleti tan-nazzjonalità Franċiża (Wikidata: P1344 avveniment + qualifikatur P166 midalja); il-komun tat-twelid tagħhom.
+Sportifs nés dans une commune de France (Wikidata : P19 lieu de naissance avec un code INSEE, P641 sport ; au moins 5 liens de site) ¦ Sportistë të lindur në një komunë të Francës (Wikidata: P19 vendi i lindjes me kod INSEE, P641 sporti; të paktën 5 lidhje faqesh). ¦ Atleti imwielda f’komun ta’ Franza (Wikidata: P19 post tat-twelid b’kodiċi INSEE, P641 sport; mill-inqas 5 sitelinks).
+Expositions universelles, internationales, coloniales, nationales et régionales ; Expositions des produits de l’industrie française (1798-1849) ; catalogues d’exposants (liens) ¦ Ekspozitat universale, ndërkombëtare, koloniale, kombëtare dhe rajonale; ekspozitat e produkteve të industrisë franceze (1798-1849); katalogë të ekspozuesve (lidhje). ¦ Esibizzjonijiet universali, internazzjonali, kolonjali, nazzjonali u reġjonali; Esibizzjonijiet tal-prodotti tal-industrija Franċiża (1798-1849); katalogi tal-esebituri (links).
+# oublie-telech_j
+Noms de lieux d’autrefois hors de France (Wikidata) : noms officiels datés (P1448 + P580/P582) ; pour les villes de plus de 30 000 habitants, leurs autres noms en français, allemand, polonais et latin (libellés et alias, sans date) ¦ Emra të vjetër vendesh jashtë Francës (Wikidata): emrat zyrtarë të datuar (P1448 + P580/P582); për qytetet me mbi 30 000 banorë, emrat e tjerë në frëngjisht, gjermanisht, polonisht dhe latinisht (etiketa dhe aliase, pa datë). ¦ Ismijiet antiki ta’ postijiet barra minn Franza (Wikidata): ismijiet uffiċjali datati (P1448 + P580/P582); għall-bliet b’aktar minn 30,000 abitant, ismijiet oħra tagħhom bil-Franċiż, bil-Ġermaniż, bil-Pollakk u bil-Latin (tikketti u aliases, mingħajr data).
+Communes (et autres lieux) disparues dans une fusion, avec la commune qui les a reprises (Wikidata : P576 fin, P1366 remplacé par) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Komunat (dhe vende të tjera) të zhdukura në një bashkim, me komunën që i ka marrë (Wikidata: P576 fundi, P1366 zëvendësuar nga) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI ¦ Komuni (u postijiet oħra) li spiċċaw f’għaqda, bil-komun li ħadhom (Wikidata: P576 tmiem, P1366 sostitwit minn) — CH, ES, NL, BE, DE, IT, AT, LU, PT, DK, CZ, SK, PL, HU, SE, NO, FI, SI
+Noms antiques (forme romanisée) des lieux de Pleiades, avec les années entre lesquelles le nom est attesté et la position du lieu ¦ Emrat e lashtë (forma e romanizuar) të vendeve të Pleiades, me vitet ndërmjet të cilave emri vërtetohet, dhe pozicioni i vendit. ¦ Ismijiet antiki (forma rromanizzata) tal-postijiet ta’ Pleiades, bis-snin li bihom jidher l-isem, u l-pożizzjoni tal-post.
+Cyclones et tempêtes tropicales passés près des Antilles, de la Louisiane, de la Réunion, de Maurice, de Madagascar, de Mayotte, de la Nouvelle-Calédonie, de la Polynésie, de la Guyane et de Saint-Pierre-et-Miquelon (bassins NA, SI, SP), depuis 1842 ; points toutes les 6 heures (date AAAAMMJJHH UTC, lat, lon, vent max en nœuds) ¦ Ciklone dhe stuhi tropikale që kaluan afër Antileve, Luizianës, Réunion, Maurici, Madagaskarit, Majotës, Kaledonisë së Re, Polinezisë, Guajanës dhe Saint-Pierre-et-Miquelon (bazinet NA, SI, SP), që nga 1842; pika çdo 6 orë (data VVVVMMDDOO UTC, lat, lon, era maksimale në nyje). ¦ Ċikloni u maltempati tropikali li għaddew qrib l-Antilli, il-Luiżjana, ir-Réunion, Mauritius, Madagaskar, Mayotte, Kaledonja l-Ġdida, il-Polinesja, il-Guyana u Saint-Pierre-et-Miquelon (bażini NA, SI, SP), mill-1842; punti kull 6 sigħat (data SSSSXXĠGHH UTC, lat, lon, l-aktar riħ f’għoqdiet).
+Villages et villes fondés hors de France par des émigrés, des réfugiés ou des colons français (liste choisie à la main) ; la première phrase de l’article ¦ Fshatra dhe qytete të themeluara jashtë Francës nga emigrantë, refugjatë ose kolonë francezë (listë e zgjedhur me dorë); fjalia e parë e artikullit. ¦ Rħula u bliet imwaqqfa barra minn Franza minn emigranti, refuġjati jew kolonisti Franċiżi (lista magħżula bl-idejn); l-ewwel frażi tal-artiklu.
+Les 64 paroisses de Louisiane (position du centre, date de création, chef-lieu) ; les 22 paroisses de l’Acadiane, le pays cadien ¦ 64 famullitë e Luizianës (pozicioni i qendrës, data e krijimit, qyteti kryesor); 22 famullitë e Akadianës, vendi Cajun. ¦ Il-64 parroċċa ta’ Louisiana (pożizzjoni taċ-ċentru, data tal-ħolqien, belt kapitali); il-22 parroċċa ta’ Acadiana, il-pajjiż Cajun.
+Membres des expéditions de Jean-Baptiste Charcot (1903-1905, 1908-1910) et de l’équipage du « Pourquoi-Pas ? » connus de Wikidata ¦ Anëtarët e ekspeditave të Jean-Baptiste Charcot (1903-1905, 1908-1910) dhe të ekuipazhit të «Pourquoi-Pas?» të njohur nga Wikidata. ¦ Membri tal-ispedizzjonijiet ta’ Jean-Baptiste Charcot (1903-1905, 1908-1910) u tal-ekwipaġġ tal-“Pourquoi-Pas?” magħrufa minn Wikidata.
+Les Oberämter du royaume de Wurtemberg (Wikidata) et le lien vers leur « Beschreibung des Oberamts » (1824-1886, domaine public) sur Wikisource en allemand ; une recherche sur Wikisource quand Wikidata ne connaît pas la page ¦ Oberämterët e mbretërisë së Württembergut (Wikidata) dhe lidhja me «Beschreibung des Oberamts» të tyre (1824-1886, domen publik) në Wikisource gjermanisht; një kërkim në Wikisource kur Wikidata nuk e njeh faqen. ¦ L-Oberämter tar-renju ta’ Württemberg (Wikidata) u l-link għall-“Beschreibung des Oberamts” tagħhom (1824-1886, dominju pubbliku) fuq Wikisource bil-Ġermaniż; tfittxija fuq Wikisource meta Wikidata ma tkunx taf bil-paġna.
+# oublie-donnees_ouvertes_plu
+Régimes de la France ; États anciens et leurs souverains depuis 1500 (pour « Qui gouvernait ? ») ¦ Regjimet e Francës; shtetet e vjetra dhe sovranët e tyre që nga viti 1500 (për «Kush qeveriste?»). ¦ Ir-reġimi ta’ Franza; stati antiki u s-sovrani tagħhom mill-1500 (għal “Min kien jiggverna?”).
+Grandes tempêtes en Europe et en Afrique du Nord depuis 1500 (hors cyclones tropicaux, déjà dans l’app) ¦ Stuhi të mëdha në Evropë dhe Afrikën e Veriut që nga viti 1500 (përveç cikloneve tropikale, që janë tashmë në aplikacion). ¦ Maltempati kbar fl-Ewropa u fl-Afrika ta’ Fuq mill-1500 (ħlief iċ-ċikloni tropikali, li diġà jinsabu fl-app).

@@ -3,10 +3,10 @@ fr ¦ el ¦ bg
 (deviné) ¦ (εικασία) ¦ (предположено)
 1 (enfants) ¦ 1 (παιδιά) ¦ 1 (деца)
 1 (parents) ¦ 1 (γονείς) ¦ 1 (родители)
-16 quartiers ¦ 16 προγονικά οικόσημα ¦ 16 родови герба
+16 quartiers ¦ 16 πρόγονοι ¦ 16 четвъртини
 20 ans ¦ 20 έτη ¦ 20 години
-32 quartiers ¦ 32 προγονικά οικόσημα ¦ 32 родови герба
-8 quartiers (arrière-grands-parents) ¦ 8 οικόσημα (προπάπποι) ¦ 8 герба (прадядовци)
+32 quartiers ¦ 32 πρόγονοι ¦ 32 четвъртини
+8 quartiers (arrière-grands-parents) ¦ 8 οικόσημα (προπάπποι) ¦ 8 четвъртини (прадядовци и прабаби)
 Actes comptés ¦ Πράξεις που μετρώνται ¦ Отчетени записи
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Πρόσθεσε τους προγόνους (αρ. Sosa, όνομα) και τα οικόσημά τους. ¦ Добави предците (№ Соса, име) и гербовете им.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Πρόσθεσε τις μορφές του ονόματος: μορφή, έτη, αριθμός πράξεων. ¦ Добави формите на името: форма, години, брой записи.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Διασταυρωμένες ράβδοι (UpSet) ¦
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Διασταυρωμένες ράβδοι (σύνολα: {n}, συνδυασμοί: {k}). ¦ Кръстосани стълбове (множества: {n}, показани комбинации: {k}).
 Blason absent ¦ Χωρίς οικόσημο ¦ Липсващ герб
 Blasonnement en note (en bas) ¦ Περιγραφή οικοσήμου σε σημείωση (κάτω) ¦ Описание на герба в бележка (долу)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Βρόχοι γενεαλογικής σύμπτωσης (διαδρομές: {n}), F = {f}. ¦ Примки на импликса (пътища: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Βρόχοι επανάληψης προγόνων (διαδρομές: {n}), F = {f}. ¦ Примки на имплекса (пътища: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Πιο μακρινοί βρόχοι δεν σχεδιάστηκαν: {n} (μετρούν στο F). ¦ По-далечни примки не са начертани: {n} (включени във F).
 Branche (paternelle, maternelle) ¦ Κλάδος (πατρικός, μητρικός) ¦ Клон (бащин, майчин)
 Branche maternelle ¦ Μητρικός κλάδος ¦ Майчин клон
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Μόνο ο πλησιέστερος ¦ Само н�
 Le prénom (2 lettres) ¦ Το όνομα (2 γράμματα) ¦ Името (2 букви)
 Le recensement de {place} ¦ Η απογραφή του {place} ¦ Преброяването в {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ Οι 8, 16 ή 32 πρόγονοι μιας γενιάς, ο καθένας με το οικόσημό του· κενή ασπίδα: οικόσημο προς εύρεση. ¦ 8, 16 или 32 предци от едно поколение, всеки с герба си; празен щит: герб за намиране.
-Les boucles d’implexe (entre les deux parents) ¦ Βρόχοι γενεαλογικής σύμπτωσης (ανάμεσα στους γονείς) ¦ Примки на импликса (между родителите)
-Les boucles d’implexe de {name} ¦ Βρόχοι γενεαλογικής σύμπτωσης: {name} ¦ Примките на импликса на {name}
+Les boucles d’implexe (entre les deux parents) ¦ Βρόχοι επανάληψης προγόνων (ανάμεσα στους γονείς) ¦ Примки на имплекса (между родителите)
+Les boucles d’implexe de {name} ¦ Βρόχοι επανάληψης προγόνων: {name} ¦ Примките на имплекса на {name}
 Les deux parents de cette personne ne sont pas connus. ¦ Δεν είναι γνωστοί και οι δύο γονείς αυτού του προσώπου. ¦ Двамата родители на този човек не са известни.
 Les ensembles (2 à 8) : A, B, C… H ¦ Τα σύνολα (2 έως 8): A, B, C… H ¦ Множествата (2 до 8): A, B, C… H
 Les formes du nom ¦ Οι μορφές του ονόματος ¦ Формите на името
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ Κατά αιώνα (του γάμου) ¦ По ве
 Un point par couple ¦ Ένα σημείο ανά ζευγάρι ¦ По една точка на двойка
 Un point par personne ¦ Ένα σημείο ανά πρόσωπο ¦ По една точка на човек
 🕸 Les liens de ma base ¦ 🕸 Οι συνδέσεις της βάσης μου ¦ 🕸 Връзките от моята база
-Quartiers ¦ Προγονικά οικόσημα ¦ Родови гербове
+Quartiers ¦ Γειτονιές ¦ Квартали
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ Οι δύο γονείς δεν έχουν κοινό πρόγονο: καμία γνωστή ενδογαμία (F = 0). ¦ Двамата родители нямат общ предшественик: не е известен инбридинг (F = 0).

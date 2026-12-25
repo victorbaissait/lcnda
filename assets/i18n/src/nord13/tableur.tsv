@@ -105,7 +105,7 @@ choisis ▾ ¦ διάλεξε ▾ ¦ избери ▾
 Relier à {name} ({meta}) ¦ Σύνδεση με {name} ({meta}) ¦ Свържи с {name} ({meta})
 Laisser de côté ¦ Άφησέ το στην άκρη ¦ Остави настрана
 Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté). ¦ Κάποιες γραμμές μοιάζουν με πολλές καρτέλες: διάλεξε τη σωστή (αλλιώς μένουν στην άκρη). ¦ Някои редове приличат на няколко картона: избери правилния (иначе остават настрана).
-Ligne ¦ Γραμμή ¦ Ред
+Ligne ¦ Γραμμή ¦ Линия
 Ce qui va se passer ¦ Τι θα συμβεί ¦ Какво ще стане
 Impossible d’envoyer : {error} ¦ Δεν ήταν δυνατή η αποστολή: {error} ¦ Не може да се изпрати: {error}
 contient « {text} » : compté comme {n} ¦ περιέχει «{text}»: μετράει ως {n} ¦ съдържа „{text}“: брои се като {n}
@@ -166,8 +166,8 @@ Les figer ¦ Πάγωμά τους ¦ Замрази ги
 TABLEUR ¦ ΥΠΟΛΟΓΙΣΤΙΚΟ ΦΥΛΛΟ ¦ ЕЛЕКТРОННА ТАБЛИЦА
 Nom du classeur… ¦ Όνομα του βιβλίου εργασίας… ¦ Име на работната книга…
 Plage illisible : écris par exemple A1:C12. ¦ Μη αναγνώσιμη περιοχή: γράψε για παράδειγμα A1:C12. ¦ Неразбираем диапазон: напиши например A1:C12.
-Feuille ¦ Φύλλο ¦ Лист
-Plage ¦ Περιοχή ¦ Диапазон
+Feuille ¦ Φύλλο ¦ Листо
+Plage ¦ Εύρος ¦ Диапазон
 Copier une fois (les chiffres ne bougent plus) ¦ Αντιγραφή μία φορά (οι αριθμοί δεν αλλάζουν πια) ¦ Копирай веднъж (числата повече не се променят)
 Garder le lien : le diagramme suit le classeur (tenu à jour) ¦ Διατήρηση της σύνδεσης: το διάγραμμα ακολουθεί το βιβλίο εργασίας (ενημερώνεται) ¦ Запази връзката: диаграмата следва работната книга (поддържа се актуална)
 Lecture du classeur… ¦ Ανάγνωση του βιβλίου εργασίας… ¦ Четене на работната книга…
@@ -310,7 +310,7 @@ Sans bordure ¦ Χωρίς περίγραμμα ¦ Без рамка
 Graphique ¦ Γράφημα ¦ Графика
 Un diagramme avec les chiffres de la sélection : les types conseillés pour cette plage ¦ Ένα διάγραμμα με τους αριθμούς της επιλογής: οι προτεινόμενοι τύποι για αυτή την περιοχή ¦ Диаграма с числата от избора: препоръчаните видове за този диапазон
 Choisir une fonction ¦ Επιλογή συνάρτησης ¦ Избери функция
-Fonction ¦ Συνάρτηση ¦ Функция
+Fonction ¦ Θέση ¦ Длъжност
 XLSX, ODS, CSV, TSV, JSON, PDF, impression ¦ XLSX, ODS, CSV, TSV, JSON, PDF, εκτύπωση ¦ XLSX, ODS, CSV, TSV, JSON, PDF, печат
 ✓ Enregistrer et revenir ¦ ✓ Αποθήκευση και επιστροφή ¦ ✓ Запази и се върни
 Plein écran (⛶) ¦ Πλήρης οθόνη (⛶) ¦ Цял екран (⛶)
@@ -322,7 +322,7 @@ Feuille de calcul ¦ Φύλλο εργασίας ¦ Работен лист
 Feuille de calcul : tape pour écrire dans la cellule choisie ¦ Φύλλο εργασίας: πληκτρολόγησε για να γράψεις στο επιλεγμένο κελί ¦ Работен лист: пиши, за да въведеш в избраната клетка
 Écrire dans la cellule ¦ Γράψιμο στο κελί ¦ Пиши в клетката
 Panneau de droite ¦ Δεξί πλαίσιο ¦ Десен панел
-Feuilles ¦ Φύλλα ¦ Листове
+Feuilles ¦ Φύλλα ¦ Листа
 Clique pour choisir ce qu’on y voit (somme, moyenne…) ¦ Κάνε κλικ για να διαλέξεις τι εμφανίζεται εδώ (άθροισμα, μέσος όρος…) ¦ Щракни, за да избереш какво се показва тук (сума, средно…)
 Enregistrer une copie dans le Tableur… ¦ Αποθήκευση αντιγράφου στο Υπολογιστικό φύλλο… ¦ Запази копие в Електронната таблица…
 Enregistrer une copie… ¦ Αποθήκευση αντιγράφου… ¦ Запази копие…
@@ -678,7 +678,7 @@ Graphique avec les chiffres de la sélection ¦ Γράφημα με τους α�
 Tape pour écrire · = pour calculer · double-clic pour modifier · clic droit pour les actions · glisse le petit carré pour recopier ¦ Πληκτρολόγησε για να γράψεις · = για υπολογισμό · διπλό κλικ για επεξεργασία · δεξί κλικ για ενέργειες · σύρε το μικρό τετράγωνο για αντιγραφή ¦ Пиши, за да въведеш · = за изчисление · двойно щракване за редактиране · десен бутон за действия · плъзни малкото квадратче, за да копираш
 Entrée valide · Tab : case à droite · Échap annule · pendant une formule, clique ou glisse sur des cellules pour les y mettre ¦ Enter επιβεβαιώνει · Tab: κελί στα δεξιά · Esc ακυρώνει · ενώ γράφεις τύπο, κάνε κλικ ή σύρε πάνω σε κελιά για να τα βάλεις ¦ Enter потвърждава · Tab: клетката вдясно · Esc отказва · докато пишеш формула, щракни или плъзни върху клетки, за да ги вмъкнеш
 Σ Somme ¦ Σ Άθροισμα ¦ Σ Сума
-Nombre ¦ Πλήθος ¦ Брой
+Nombre ¦ Αριθμός ¦ Число
 Minimum ¦ Ελάχιστο ¦ Минимум
 Maximum ¦ Μέγιστο ¦ Максимум
 Somme ¦ Άθροισμα ¦ Сума
@@ -774,7 +774,7 @@ Ce que le graphique attend ¦ Τι περιμένει το γράφημα ¦ К�
 Ce que le tableau attend ¦ Τι περιμένει ο πίνακας ιδεών ¦ Какво очаква дъската
 Ce que le recueil attend ¦ Τι περιμένει η συλλογή ¦ Какво очаква сборникът
 Pyramide des âges ¦ Πυραμίδα ηλικιών ¦ Възрастова пирамида
-Courbes ¦ Καμπύλες ¦ Линии
+Courbes ¦ Καμπύλες ¦ Криви
 Radar ¦ Ραντάρ ¦ Радар
 Barres groupées ¦ Ομαδοποιημένες μπάρες ¦ Групирани ленти
 Camembert (une seule série) ¦ Πίτα (μία μόνο σειρά) ¦ Кръгова (само една серия)
@@ -783,7 +783,7 @@ Rectangles proportionnels ¦ Αναλογικά ορθογώνια ¦ Пропо
 initiale ¦ αρχικό ¦ инициал
 MAJUSCULES ¦ ΚΕΦΑΛΑΙΑ ¦ ГЛАВНИ БУКВИ
 minuscules ¦ πεζά ¦ малки букви
-Capitale ¦ Πρώτο κεφαλαίο ¦ С главна буква
+Capitale ¦ Πρωτεύουσα ¦ Столица
 Plus petit ¦ Μικρότερο ¦ Най-малко
 Plus grand ¦ Μεγαλύτερο ¦ Най-голямо
 ✨ Remplissage instantané ¦ ✨ Άμεση συμπλήρωση ¦ ✨ Бързо попълване

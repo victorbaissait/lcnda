@@ -6,7 +6,7 @@ fr ¦ ru ¦ uk
 16 quartiers ¦ 16 гербов предков ¦ 16 гербів предків
 20 ans ¦ 20 лет ¦ 20 років
 32 quartiers ¦ 32 герба предков ¦ 32 герби предків
-8 quartiers (arrière-grands-parents) ¦ 8 гербов (прадеды и прабабушки) ¦ 8 гербів (прадіди і прабабусі)
+8 quartiers (arrière-grands-parents) ¦ 8 четвертей (прадеды и прабабушки) ¦ 8 четвертин (прадіди і прабабусі)
 Actes comptés ¦ Учитываемые записи ¦ Враховані записи
 Ajoute les ancêtres (n° Sosa, nom) et leurs armoiries. ¦ Добавь предков (№ Соса, имя) и их гербы. ¦ Додай предків (№ Соса, ім’я) та їхні герби.
 Ajoute les formes du nom : la forme, ses années, le nombre d’actes. ¦ Добавь формы фамилии: форма, годы, число записей. ¦ Додай форми прізвища: форма, роки, кількість записів.
@@ -28,7 +28,7 @@ Barres croisées (UpSet) ¦ Перекрёстные столбцы (UpSet) ¦ �
 Barres croisées (ensembles : {n}, combinaisons montrées : {k}). ¦ Перекрёстные столбцы (множеств: {n}, показано сочетаний: {k}). ¦ Перехресні стовпці (множин: {n}, показано поєднань: {k}).
 Blason absent ¦ Герба нет ¦ Герба немає
 Blasonnement en note (en bas) ¦ Описание герба в примечании (внизу) ¦ Опис герба в примітці (унизу)
-Boucles d’implexe (chemins : {n}), F = {f}. ¦ Петли импликса (путей: {n}), F = {f}. ¦ Петлі імплексу (шляхів: {n}), F = {f}.
+Boucles d’implexe (chemins : {n}), F = {f}. ¦ Петли имплекса (путей: {n}), F = {f}. ¦ Петлі імплексу (шляхів: {n}), F = {f}.
 Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Дальние петли не нарисованы: {n} (учтены в F). ¦ Дальші петлі не намальовано: {n} (враховано в F).
 Branche (paternelle, maternelle) ¦ Ветвь (отцовская, материнская) ¦ Гілка (батькова, материна)
 Branche maternelle ¦ Материнская ветвь ¦ Материна гілка
@@ -52,7 +52,7 @@ Combinaisons montrées (les plus grandes) ¦ Показанные сочетан
 Combinaisons pas montrées : {n} ¦ Не показано сочетаний: {n} ¦ Не показано поєднань: {n}
 Commune (titre) ¦ Населённый пункт (заголовок) ¦ Населений пункт (заголовок)
 Comparer avec le recensement de ¦ Сравнить с переписью ¦ Порівняти з переписом
-Consanguinité de l’ancêtre ¦ Инбридинг предка ¦ Інбридинг предка
+Consanguinité de l’ancêtre ¦ Кровное родство предка ¦ Кровна спорідненість предка
 Couleur de l’écu (sans image) ¦ Цвет щита (без изображения) ¦ Колір щита (без зображення)
 Couleur des parts ¦ Цвет частей ¦ Колір частин
 Couleur du côté maternel ¦ Цвет материнской стороны ¦ Колір материнської сторони
@@ -98,8 +98,8 @@ Le plus proche seulement ¦ Только ближайший ¦ Лише найб
 Le prénom (2 lettres) ¦ Имя (2 буквы) ¦ Ім’я (2 літери)
 Le recensement de {place} ¦ Перепись: {place} ¦ Перепис: {place}
 Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver. ¦ 8, 16 или 32 предка одного поколения, каждый со своим гербом; пустой щит — герб ещё не найден. ¦ 8, 16 або 32 предки одного покоління, кожен зі своїм гербом; порожній щит — герб ще не знайдено.
-Les boucles d’implexe (entre les deux parents) ¦ Петли импликса (между родителями) ¦ Петлі імплексу (між батьками)
-Les boucles d’implexe de {name} ¦ Петли импликса: {name} ¦ Петлі імплексу: {name}
+Les boucles d’implexe (entre les deux parents) ¦ Петли имплекса (между родителями) ¦ Петлі імплексу (між батьками)
+Les boucles d’implexe de {name} ¦ Петли имплекса: {name} ¦ Петлі імплексу: {name}
 Les deux parents de cette personne ne sont pas connus. ¦ Оба родителя этого человека неизвестны. ¦ Обоє батьків цієї особи невідомі.
 Les ensembles (2 à 8) : A, B, C… H ¦ Множества (от 2 до 8): A, B, C… H ¦ Множини (від 2 до 8): A, B, C… H
 Les formes du nom ¦ Формы фамилии ¦ Форми прізвища
@@ -189,5 +189,5 @@ Par siècle (du mariage) ¦ По веку (брака) ¦ За століття�
 Un point par couple ¦ Одна точка на пару ¦ Одна точка на пару
 Un point par personne ¦ Одна точка на человека ¦ Одна точка на особу
 🕸 Les liens de ma base ¦ 🕸 Связи из моей базы ¦ 🕸 Зв’язки з моєї бази
-Quartiers ¦ Гербы предков ¦ Герби предків
+Quartiers ¦ Кварталы ¦ Квартали
 Pas d’ancêtre commun aux deux parents : pas de consanguinité connue (F = 0). ¦ У родителей нет общего предка: инбридинг не выявлен (F = 0). ¦ Батьки не мають спільного предка: інбридинг не виявлено (F = 0).
