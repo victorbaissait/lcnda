@@ -1,0 +1,26 @@
+# 🌊 Fleuves OpenStreetMap, le reste du monde : un lot par ligne (à coller dans le champ « pays » du travail « Fleuves et bassins »,
+# quoi : osm). Les lots 1 à 10 (Europe, et 14 pays ailleurs) sont déjà faits : voir l'aide en tête du workflow.
+# Dans l'ordre d'utilité pour des familles de France. Chaque lot reste sous ≈ 6 Go d'extraits (estimations : osm.py, EXTRAIT_MO) ;
+# un extrait à la fois sur le disque. Le travail ne commence plus de pays après 5 h et liste ceux « pas commencés » : les relancer.
+# lot 11 : Maghreb restant et Proche-Orient
+eg,ly,mr,sy,jo,il,iq,sa,ye,ir
+# lot 12 : Afrique de l’Ouest
+ml,bf,ne,ci,gn,bj,tg,gw,sl,lr,cv,gh,ng
+# lot 13 : Afrique centrale
+td,cm,cf,ga,cg,cd,gq,st,rw,bi,dj
+# lot 14 : Madagascar étant fait : Comores, Maurice, océan Indien, Antilles, Guyane, outre-mer
+km,mu,sc,re,yt,gp,mq,gf,ht,cu,jm,bs
+# lot 15 : Asie du Sud-Est
+kh,la,th,mm,my,id,ph,tl
+# lot 16 : Amérique latine (centrale et du Sud)
+co,ve,pe,ec,bo,py,uy,gy,sr,fk,pa,cr,ni,hn,sv,gt,bz
+# lot 17 : Reste de l’Afrique
+et,er,so,sd,ss,ke,ug,tz,mz,mw,zm,zw,bw,na,za,sz,ao,sh,ic
+# lot 18 : Asie du Sud et centrale
+in,pk,af,bd,np,bt,lk,mv,kz,kg,uz,tj,tm,mn
+# lot 19 : Asie de l’Est
+cn,jp,kr,kp,tw
+# lot 20 : Océanie, Groenland, Jersey et Guernesey
+nz,pg,nc,pf,wf,fj,sb,vu,ws,as,to,ki,ck,nu,tk,tv,nr,pw,fm,mh,pn,gl,gg
+# lot 21 : Canada refait (le Yukon manquait)
+ca

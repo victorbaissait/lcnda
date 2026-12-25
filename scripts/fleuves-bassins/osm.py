@@ -62,7 +62,7 @@ def _ipv4_first(*args, **kw):
 
 socket.getaddrinfo = _ipv4_first
 
-UA = 'LCNDA-fleuves-bassins/1.0 (+https://github.com/victorbaissait/lcnda ; logiciel libre de généalogie)'
+UA = 'LCNDA-fleuves-bassins/1.0 (open-source genealogy app)'
 GEOFABRIK = 'https://download.geofabrik.de/'
 GWDG = 'https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/'  # copie complète de Geofabrik (mêmes fichiers, même .md5)
 INDEX = GEOFABRIK + 'index-v1-nogeom.json'
@@ -87,8 +87,52 @@ PREFERRED = {'gb': ['europe/united-kingdom', 'europe/great-britain'], 'ie': ['eu
              'li': ['europe/liechtenstein'], 'lt': ['europe/lithuania'], 'mt': ['europe/malta'], 'md': ['europe/moldova'], 'mc': ['europe/monaco'],
              'me': ['europe/montenegro'], 'mk': ['europe/macedonia'], 'no': ['europe/norway'], 'rs': ['europe/serbia'], 'sk': ['europe/slovakia'],
              'si': ['europe/slovenia'], 'se': ['europe/sweden'], 'ge': ['europe/georgia'], 'az': ['asia/azerbaijan']}
-# des pays sans extrait à eux chez Geofabrik : leurs rivières sont dans le pack d'un voisin
-INCLUDED = {'sm': 'it', 'va': 'it'}
+# 🌍 Le reste du monde (lots 11 et suivants, lots.txt). Chemins écrits d’après les pages de Geofabrik, pas vérifiés sur son
+# index (injoignable depuis la machine où ce fut écrit) : l’index du jour décide, par le code ISO si un chemin n’y est pas ;
+# « build.py osm-verifie --index … » liste les codes sans extrait et les extraits dont aucun pays ne veut.
+MONDE = {'eg': ['africa/egypt'], 'ly': ['africa/libya'], 'mr': ['africa/mauritania'], 'ml': ['africa/mali'], 'bf': ['africa/burkina-faso'], 'ne': ['africa/niger'],
+    'td': ['africa/chad'], 'ci': ['africa/ivory-coast'], 'gn': ['africa/guinea'], 'bj': ['africa/benin'], 'tg': ['africa/togo'], 'gw': ['africa/guinea-bissau'],
+    'sl': ['africa/sierra-leone'], 'lr': ['africa/liberia'], 'cv': ['africa/cape-verde'], 'gh': ['africa/ghana'], 'ng': ['africa/nigeria'], 'cm': ['africa/cameroon'],
+    'cf': ['africa/central-african-republic'], 'ga': ['africa/gabon'], 'cg': ['africa/congo-brazzaville'], 'cd': ['africa/congo-democratic-republic'],
+    'gq': ['africa/equatorial-guinea'], 'st': ['africa/sao-tome-and-principe'], 'rw': ['africa/rwanda'], 'bi': ['africa/burundi'], 'dj': ['africa/djibouti'],
+    'km': ['africa/comores'], 'mu': ['africa/mauritius'], 'sc': ['africa/seychelles'], 're': ['europe/france/reunion'], 'yt': ['europe/france/mayotte'],
+    'et': ['africa/ethiopia'], 'er': ['africa/eritrea'], 'so': ['africa/somalia'], 'sd': ['africa/sudan'], 'ss': ['africa/south-sudan'], 'ke': ['africa/kenya'],
+    'ug': ['africa/uganda'], 'tz': ['africa/tanzania'], 'mz': ['africa/mozambique'], 'mw': ['africa/malawi'], 'zm': ['africa/zambia'], 'zw': ['africa/zimbabwe'],
+    'bw': ['africa/botswana'], 'na': ['africa/namibia'], 'sz': ['africa/swaziland'], 'ao': ['africa/angola'], 'sh': ['africa/saint-helena-ascension-and-tristan-da-cunha'],
+    'ic': ['africa/canary-islands'], 'sy': ['asia/syria'], 'jo': ['asia/jordan'], 'il': ['asia/israel-and-palestine'], 'iq': ['asia/iraq'], 'sa': ['asia/gcc-states'],
+    'ye': ['asia/yemen'], 'ir': ['asia/iran'], 'kh': ['asia/cambodia'], 'la': ['asia/laos'], 'th': ['asia/thailand'], 'mm': ['asia/myanmar'],
+    'my': ['asia/malaysia-singapore-brunei'], 'id': ['asia/indonesia'], 'ph': ['asia/philippines'], 'tl': ['asia/east-timor'], 'in': ['asia/india'], 'pk': ['asia/pakistan'],
+    'af': ['asia/afghanistan'], 'bd': ['asia/bangladesh'], 'np': ['asia/nepal'], 'bt': ['asia/bhutan'], 'lk': ['asia/sri-lanka'], 'mv': ['asia/maldives'],
+    'kz': ['asia/kazakhstan'], 'kg': ['asia/kyrgyzstan'], 'uz': ['asia/uzbekistan'], 'tj': ['asia/tajikistan'], 'tm': ['asia/turkmenistan'], 'mn': ['asia/mongolia'],
+    'cn': ['asia/china'], 'jp': ['asia/japan'], 'kr': ['asia/south-korea'], 'kp': ['asia/north-korea'], 'tw': ['asia/taiwan'], 'gg': ['europe/guernsey-jersey'],
+    'gp': ['europe/france/guadeloupe'], 'mq': ['europe/france/martinique'], 'ht': ['central-america/haiti-and-domrep'], 'cu': ['central-america/cuba'],
+    'jm': ['central-america/jamaica'], 'bs': ['central-america/bahamas'], 'bz': ['central-america/belize'], 'gt': ['central-america/guatemala'],
+    'hn': ['central-america/honduras'], 'sv': ['central-america/el-salvador'], 'ni': ['central-america/nicaragua'], 'cr': ['central-america/costa-rica'],
+    'pa': ['central-america/panama'], 'gl': ['north-america/greenland'], 'gf': ['europe/france/guyane'], 'co': ['south-america/colombia'], 've': ['south-america/venezuela'],
+    'pe': ['south-america/peru'], 'ec': ['south-america/ecuador'], 'bo': ['south-america/bolivia'], 'py': ['south-america/paraguay'], 'uy': ['south-america/uruguay'],
+    'gy': ['south-america/guyana'], 'sr': ['south-america/suriname'], 'fk': ['south-america/falklands'], 'nz': ['australia-oceania/new-zealand'],
+    'pg': ['australia-oceania/papua-new-guinea'], 'nc': ['australia-oceania/new-caledonia'], 'pf': ['australia-oceania/polynesie-francaise'],
+    'wf': ['australia-oceania/wallis-et-futuna'], 'fj': ['australia-oceania/fiji'], 'sb': ['australia-oceania/solomon-islands'], 'vu': ['australia-oceania/vanuatu'],
+    'ws': ['australia-oceania/samoa'], 'as': ['australia-oceania/american-oceania'], 'to': ['australia-oceania/tonga'], 'ki': ['australia-oceania/kiribati'],
+    'ck': ['australia-oceania/cook-islands'], 'nu': ['australia-oceania/niue'], 'tk': ['australia-oceania/tokelau'], 'tv': ['australia-oceania/tuvalu'],
+    'nr': ['australia-oceania/nauru'], 'pw': ['australia-oceania/palau'], 'fm': ['australia-oceania/micronesia'], 'mh': ['australia-oceania/marshall-islands'],
+    'pn': ['australia-oceania/pitcairn-islands']}
+PREFERRED.update(MONDE)
+# un pack fait de plusieurs extraits (les cours d’eau communs ne comptent qu’une fois)
+GROUPES = {'za': ['africa/south-africa', 'africa/lesotho']}
+# des codes sans pack à eux : leurs rivières sont dans le pack d’un voisin ou d’un groupe
+INCLUDED = {'sm': 'it', 'va': 'it', 'gm': 'sn', 'do': 'ht', 'sg': 'my', 'bn': 'my', 'ps': 'il', 'ae': 'sa', 'bh': 'sa', 'kw': 'sa', 'om': 'sa', 'qa': 'sa', 'ls': 'za',
+    'je': 'gg', 'eh': 'ma', 'hk': 'cn', 'mo': 'cn', 'gu': 'as', 'mp': 'as'}
+# taille estimée des extraits (Mo), pour faire les lots (estimations, pas lues chez Geofabrik)
+EXTRAIT_MO = {'eg': 150, 'ly': 40, 'mr': 25, 'ml': 90, 'bf': 90, 'ne': 80, 'td': 90, 'ci': 100, 'gn': 90, 'bj': 70, 'tg': 60, 'gw': 15, 'sl': 60, 'lr': 50, 'cv': 10, 'gh': 100,
+    'ng': 600, 'cm': 200, 'cf': 70, 'ga': 25, 'cg': 40, 'cd': 400, 'gq': 8, 'st': 3, 'rw': 80, 'bi': 60, 'dj': 8, 'km': 8, 'mu': 15, 'sc': 3, 're': 35, 'yt': 10, 'et': 150,
+    'er': 12, 'so': 120, 'sd': 150, 'ss': 100, 'ke': 300, 'ug': 350, 'tz': 650, 'mz': 250, 'mw': 170, 'zm': 280, 'zw': 100, 'bw': 70, 'na': 50, 'za': 450, 'sz': 15, 'ao': 100,
+    'sh': 1, 'ic': 50, 'sy': 90, 'jo': 40, 'il': 130, 'iq': 120, 'sa': 260, 'ye': 50, 'ir': 250, 'kh': 50, 'la': 50, 'th': 350, 'mm': 150, 'my': 300, 'id': 1600, 'ph': 500,
+    'tl': 15, 'in': 1500, 'pk': 150, 'af': 150, 'bd': 350, 'np': 150, 'bt': 20, 'lk': 100, 'mv': 3, 'kz': 200, 'kg': 50, 'uz': 150, 'tj': 40, 'tm': 25, 'mn': 50, 'cn': 1400,
+    'jp': 2300, 'kr': 250, 'kp': 50, 'tw': 300, 'gg': 6, 'gp': 25, 'mq': 20, 'ht': 90, 'cu': 50, 'jm': 10, 'bs': 10, 'bz': 10, 'gt': 40, 'hn': 40, 'sv': 20, 'ni': 40, 'cr': 40,
+    'pa': 30, 'gl': 40, 'gf': 10, 'co': 300, 've': 100, 'pe': 200, 'ec': 120, 'bo': 150, 'py': 50, 'uy': 40, 'gy': 10, 'sr': 12, 'fk': 3, 'nz': 350, 'pg': 40, 'nc': 20,
+    'pf': 10, 'wf': 2, 'fj': 15, 'sb': 8, 'vu': 6, 'ws': 3, 'as': 3, 'to': 2, 'ki': 3, 'ck': 2, 'nu': 1, 'tk': 1, 'tv': 1, 'nr': 1, 'pw': 2, 'fm': 3, 'mh': 2, 'pn': 1,
+    'ca': 7200}
 # la Russie d'Europe : les districts fédéraux à l'ouest de l'Oural (et l'Oural, à cheval), plus Kaliningrad ; pas la Sibérie ni l'Extrême-Orient
 RU_EUROPE = ['central-fed-district', 'northwestern-fed-district', 'volga-fed-district', 'south-fed-district', 'north-caucasus-fed-district',
              'ural-fed-district', 'kaliningrad']
@@ -174,6 +218,8 @@ def extracts_for(cc, index=None):
     if index is None:
         if cc in INCLUDED:
             raise ValueError('%s : dans le pack %s (pas d’extrait à part chez Geofabrik)' % (cc, INCLUDED[cc]))
+        if cc in GROUPES:
+            return GROUPES[cc]
         if cc in FALLBACK_SPLIT:
             return FALLBACK_SPLIT[cc]
         if cc in PREFERRED:
@@ -183,6 +229,10 @@ def extracts_for(cc, index=None):
     paths = {v[0] for v in ix.values()}
     if cc in INCLUDED:
         raise ValueError('%s : dans le pack %s (pas d’extrait à part chez Geofabrik)' % (cc, INCLUDED[cc]))
+    if cc in GROUPES:
+        ici = [p for p in GROUPES[cc] if p in paths]
+        if ici:
+            return ici
     if cc == 'ru':  # seulement la Russie d'Europe (et l'Oural)
         kids = sorted(v[0] for i, v in ix.items() if str(i).split('/')[-1] in RU_EUROPE)
         return kids or FALLBACK_SPLIT['ru']
@@ -205,6 +255,22 @@ def extracts_for(cc, index=None):
         near = sorted(v[0] for v in ix.values() if any(n[:4] in v[0] for n in [p.split('/')[-1] for p in PREFERRED.get(cc, [])]))
         raise ValueError('aucun extrait Geofabrik pour %s (proches : %s)' % (cc, ', '.join(near[:8]) or 'aucun'))
     return pick[:1]
+
+
+def verify(index, codes):
+    """(codes sans extrait dans l'index, extraits « pays » de l'index qu'aucun code ne prend)"""
+    pris, sans = set(), []
+    for cc in codes:
+        try:
+            got = extracts_for(cc, index)
+        except ValueError:
+            sans.append(cc)
+            continue
+        pris.update(got)
+    ix = index_paths(index)
+    autres = sorted({p for p, isos, _ in ix.values() if isos and p not in pris and not p.startswith(('north-america/us/', 'russia/'))
+                     and not any(q.startswith(p + '/') or p.startswith(q + '/') for q in pris)})
+    return sans, autres
 
 
 def download(path, dest):

@@ -12,7 +12,10 @@
 #      5. es,pt,ad,dk,se,fi,ee,lv,lt             6. ru (Russie d'Europe : districts fédéraux d'Europe, Oural, Kaliningrad)
 #      7. gr,cy,bg,al,ba,me,rs,mk,xk,tr,ge,am,az 8. us
 #      9. ca,mx,ar,cl                           10. br,au,dz,ma,tn,sn,mg,vn,lb
-#    (Saint-Marin, le Vatican : dans le pack de l'Italie ; la France : BD TOPAGE, « quoi : fr ».)
+#    Les lots 1 à 10 sont faits. Le Yukon du Canada manquait : si son extrait est introuvable (404), il est désormais découpé
+#    dans l'extrait du Canada entier. Le reste du monde : scripts/fleuves-bassins/lots.txt, lots 11 et suivants.
+#    (Saint-Marin, le Vatican : dans le pack de l'Italie ; la Gambie avec le Sénégal, etc. : osm.py, INCLUDED ;
+#    la France : BD TOPAGE, « quoi : fr » ; l'outre-mer (gp, mq, gf, re, yt…) : OpenStreetMap, lot 14.)
 # Script : scripts/fleuves-bassins/build.py ; le sommaire de la version : scripts/fleuves-bassins/manifest.js.
 # Les packs vont dans la version GitHub « telech-l-donnees » (avec telech-l-manifest.json, complété) : l'app les propose
 # avec « 📦 Installer » (Diagrammes → 🗺 Cartes → 🌊 Fleuves et bassins, Réglages → 🗂 Données).
@@ -90,17 +93,28 @@ jobs:
         run: |
           set -euo pipefail
           R=telech-l-donnees; T0=$(date +%s); W="$RUNNER_TEMP/osm"; mkdir -p "$W/un" gp-sortie
-          UA='LCNDA-fleuves-bassins/1.0 (+https://github.com/victorbaissait/lcnda)'
+          UA='LCNDA-fleuves-bassins/1.0 (open-source genealogy app)'
           [[ "$MAX_MO" =~ ^[0-9]+([.][0-9]+)?$ ]] || MAX_MO=50
           # l'index officiel des extraits (sans les contours) ; s'il manque : la liste écrite dans osm.py
           curl -fsSL --retry 4 --retry-delay 20 -A "$UA" -o "$W/index.json" https://download.geofabrik.de/index-v1-nogeom.json || echo "::warning::index Geofabrik injoignable : liste écrite dans osm.py"
           # les bassins Natural Earth (déjà en ligne) pour les petits réseaux isolés
           gh release download $R --repo "$GITHUB_REPOSITORY" --dir "$W" --pattern 'tl-fleuves_monde.json.gz' 2>/dev/null || echo "pas de tl-fleuves_monde : les petits réseaux isolés iront dans « autre »"
           FAITS=(); RATES=(); PASSES=(); MANQUE=()
+          # à lire dans le résumé : les codes demandés sans extrait, les extraits que personne ne prend
+          if [ -s "$W/index.json" ]; then
+            { echo "### Index Geofabrik et codes demandés"; python3 scripts/fleuves-bassins/build.py osm-verifie "$(echo "$PAYS" | tr 'A-Z ' 'a-z,')" --index "$W/index.json"; } >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+          # un extrait → le texte lu par osm.py ($1 : le nom du texte ; l'extrait « $P » est effacé au passage)
+          en_texte() {
+            osmium tags-filter --overwrite "$P" "$FILT" r/type=waterway -o "$W/f.osm.pbf" && rm -f "$P" \
+              && osmium add-locations-to-ways --overwrite "$W/f.osm.pbf" -o "$W/l.osm.pbf" \
+              && osmium cat --overwrite "$W/l.osm.pbf" -f opl,add_metadata=false,locations_on_ways=true -o "$1"
+          }
           for c in $(echo "$PAYS" | tr 'A-Z,' 'a-z '); do
             [[ "$c" =~ ^[a-z]{2}$ ]] || { echo "::warning::code refusé : $c"; continue; }
             if [ "$c" = fr ]; then echo "France : BD TOPAGE (quoi : fr), pas OpenStreetMap"; continue; fi
-            if [ "$c" = sm ] || [ "$c" = va ]; then echo "$c : dans le pack de l'Italie (it)"; continue; fi
+            IN="$(python3 scripts/fleuves-bassins/build.py osm-inclus "$c")"
+            if [ -n "$IN" ]; then echo "$c : dans le pack « $IN »"; continue; fi
             if [ $(( $(date +%s) - T0 )) -gt 18000 ]; then PASSES+=("$c"); continue; fi
             echo "::group::$c"
             OK=1; OPLS=(); EXTS=(); D=""; GS=()
@@ -121,14 +135,27 @@ jobs:
               fi
               [ -n "$D" ] || D="$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$P" 2>/dev/null || true)"
               # un raté d'osmium ne fait rater que ce pays (les suivants continuent)
-              if ! { osmium tags-filter --overwrite "$P" "$FILT" r/type=waterway -o "$W/f.osm.pbf" && rm -f "$P" \
-                  && osmium add-locations-to-ways --overwrite "$W/f.osm.pbf" -o "$W/l.osm.pbf" \
-                  && osmium cat --overwrite "$W/l.osm.pbf" -f opl,add_metadata=false,locations_on_ways=true -o "$W/$c-$i.opl"; }; then OK=0; fi
+              if ! en_texte "$W/$c-$i.opl"; then OK=0; fi
               rm -f "$P" "$W/f.osm.pbf" "$W/l.osm.pbf"
               [ "$OK" = 1 ] || break
               OPLS+=(--opl "$W/$c-$i.opl"); EXTS+=("$g")
               echo "  $g : $(du -h "$W/$c-$i.opl" | cut -f1) · disque libre $(df -h "$W" | awk 'NR==2{print $4}')"
             done
+            # le Yukon sans extrait à lui : découpé dans l'extrait du Canada entier (≈ 3,5 Go, effacé aussitôt filtré)
+            Y=north-america/canada/yukon
+            if [ "$OK" = 1 ] && [ "$c" = ca ] && [[ " ${MANQUE[*]:-} " == *" ca:$Y "* ]]; then
+              P="$W/x.osm.pbf"
+              if python3 scripts/fleuves-bassins/build.py osm-telecharger north-america/canada "$P" \
+                  && osmium tags-filter --overwrite "$P" "$FILT" r/type=waterway -o "$W/ca.osm.pbf" && rm -f "$P" \
+                  && osmium extract --overwrite -b -141.1,59.9,-123.7,69.7 "$W/ca.osm.pbf" -o "$P" \
+                  && en_texte "$W/$c-yukon.opl"; then
+                OPLS+=(--opl "$W/$c-yukon.opl"); EXTS+=("$Y (découpé dans north-america/canada)")
+                RESTE=(); for m in "${MANQUE[@]}"; do [ "$m" = "ca:$Y" ] || RESTE+=("$m"); done; MANQUE=("${RESTE[@]}")
+              else
+                echo "::warning::Yukon : pas pu être découpé"
+              fi
+              rm -f "$P" "$W/ca.osm.pbf" "$W/f.osm.pbf" "$W/l.osm.pbf"
+            fi
             [ "${#OPLS[@]}" -gt 0 ] || OK=0
             OUT="$W/un/tl-fleuves_osm_$c.json.gz"
             rm -f "$W/un/telech-l-manifest.json" "$W"/un/tl-fleuves_osm_*.json.gz

@@ -288,7 +288,7 @@ def build_monde(out, cache=None):
 
 def main():
     # 🗺 OpenStreetMap, un pack par pays (ODbL 1.0) : scripts/fleuves-bassins/osm.py (le détail y est écrit)
-    if len(sys.argv) > 1 and sys.argv[1] in ('osm', 'osm-extraits', 'osm-telecharger'):
+    if len(sys.argv) > 1 and sys.argv[1] in ('osm', 'osm-extraits', 'osm-telecharger', 'osm-inclus', 'osm-verifie'):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import osm as O
         ap = argparse.ArgumentParser()
@@ -307,6 +307,12 @@ def main():
         if a.quoi == 'osm-extraits':
             idx = json.load(open(a.index, encoding='utf-8')) if a.index and os.path.exists(a.index) else None
             print('\n'.join(O.extracts_for(a.pays, idx)))
+        elif a.quoi == 'osm-inclus':  # le pack d'un voisin contient ce code ? (sinon une ligne vide)
+            print(O.INCLUDED.get(a.pays.lower(), ''))
+        elif a.quoi == 'osm-verifie':  # « pays » : des codes séparés par des virgules ; à lire dans le résumé du travail
+            sans, autres = O.verify(json.load(open(a.index, encoding='utf-8')), [c for c in a.pays.lower().split(',') if c and c not in O.INCLUDED])
+            print('codes sans extrait :', ', '.join(sans) or 'aucun')
+            print('extraits de l’index qu’aucun code demandé ne prend :', ', '.join(autres) or 'aucun')
         elif a.quoi == 'osm-telecharger':
             try:
                 O.download(a.pays, a.dest)  # ici « pays » est le chemin de l'extrait (europe/belgium)

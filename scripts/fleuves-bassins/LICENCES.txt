@@ -13,6 +13,7 @@ Fabriqués par .github/workflows/fleuves-bassins.yml (build.py, osm.py, manifest
    Source : extraits officiels de Geofabrik (https://download.geofabrik.de/<chemin>-latest.osm.pbf, empreinte .md5 vérifiée,
    User-Agent qui dit qui télécharge ; en secours la copie complète de Geofabrik au GWDG, mêmes fichiers et même .md5).
    Ni Overpass, ni serveur de tuiles, ni page lue. États-Unis et Canada : un extrait par État ou province, réunis.
+   Le reste du monde : mêmes conditions (lots.txt) ; un groupe de pays = un seul pack.
    Licence : Open Data Commons Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/ ;
    conditions d'OpenStreetMap : https://www.openstreetmap.org/copyright.
    (Ces deux pages n'étaient pas joignables depuis la machine où ce travail a été écrit, en décembre 2026 : les conditions
