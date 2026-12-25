@@ -1620,6 +1620,7 @@ ERA5_VARS = {'t2m': ('2m_temperature', ('t2m',)), 'fg': ('10m_wind_gust_since_pr
              'tp': ('total_precipitation', ('tp',)), 'tcc': ('total_cloud_cover', ('tcc',)), 'sf': ('snowfall', ('sf',))}
 ERA5_DAILY = (('TN', 't2m', 'min'), ('TX', 't2m', 'max'), ('FX', 'fg', 'max'), ('RR', 'tp', 'mean'), ('SN', 'sf', 'mean'), ('NN', 'tcc', 'mean'))
 ERA5_HOURLY = (('T', 't2m'), ('RR', 'tp'), ('FX', 'fg'), ('NN', 'tcc'))
+ERA5_TEMOIN = {'TN': 2, 'TX': 2, 'RR': 3, 'SN': 2, 'FX': 3, 'NN': 2}  # l'écart toléré (arrondis) entre Copernicus et la copie du NCAR, dans les unités du pack
 ERA5_STATE = 'era5-demandes.json'
 # Si Copernicus refuse deux fois la demande des 5 variables ensemble, elles sont demandées par « type de pas » de la GRIB
 # d'origine (instantané, cumul, maximum) : chez Copernicus, la conversion en NetCDF traite chaque type à part, et c'est
@@ -1988,6 +1989,52 @@ def era5_reduce(nc, raws, y, ms, pts, nlat, nlon, hours_step, out):
         os.remove(raw)
 
 
+def era5_entiers(daily, hourly, hours_step):
+    """les valeurs réduites (kelvins, mètres, m/s, 0 à 1) → les entiers du pack : ({colonne: jours × carreaux}, {colonne: heures × carreaux})"""
+    import numpy as np
+    conv_d = {'TN': lambda v: (v - 273.15) * 10, 'TX': lambda v: (v - 273.15) * 10, 'FX': lambda v: v * 10,
+              'RR': lambda v: v * 24 * 1000 * 10, 'SN': lambda v: v * 24 * 1000 / 10, 'NN': lambda v: v * 100}
+    conv_h = {'T': lambda v: (v - 273.15) * 10, 'RR': lambda v: v * 1000 * 10 * hours_step, 'FX': lambda v: v * 10, 'NN': lambda v: v * 100}
+    return ({c: np.rint(conv_d[c](daily[i].astype('f8'))) for i, (c, _, _) in enumerate(ERA5_DAILY)},
+            {c: np.rint(conv_h[c](hourly[i].astype('f8'))) for i, (c, _) in enumerate(ERA5_HOURLY)})
+
+
+def era5_temoin(db, M, miroir, faites, lats, lons, ids, hours_step, cache):
+    """avant de mélanger les deux sources : un mois d'hiver et un mois d'été d'une année déjà rangée avec Copernicus sont relus dans la copie du
+    NCAR. Chaque jour de chaque carreau doit donner la même valeur (à l'arrondi près) ; sinon on s'arrête, sans rien écrire"""
+    import numpy as np
+    if not faites:
+        say('   ERA5 : aucune année de Copernicus à comparer avec la copie du NCAR')
+        return
+    y = faites[len(faites) // 2]
+    ranges = [F.decode(r[0])[1] if (r := db.execute('SELECT blob FROM grid_daily WHERE grid_id=? AND annee=?', (g, y)).fetchone()) else {} for g in ids]
+    ici, tout, pires, faux = os.path.join(cache, 'era5-temoin.npz'), 0, {}, []
+    for _, m, got, raison in M.mois_par_mois(miroir, [(y, 1), (y, 7)], lats, lons):
+        if raison:
+            say(f'     témoin {y}-{m:02d} : {raison}')
+            continue
+        era5_shrink(got, [m], hours_step, ici)
+        with np.load(ici) as z:
+            D = era5_entiers(z['daily'], z['hourly'], hours_step)[0]
+        os.remove(ici)
+        j0 = (datetime.date(y, m, 1) - datetime.date(y, 1, 1)).days
+        for c, a in D.items():
+            nd = a.shape[0]
+            b = np.array([[np.nan if v is None else v for v in ((r.get(c) or [])[j0:j0 + nd] + [None] * nd)[:nd]] for r in ranges], dtype='f8').T
+            e = np.where(np.isnan(a) & np.isnan(b), 0, np.where(np.isnan(a) | np.isnan(b), 9999, np.abs(a - b)))
+            tout += e.size
+            pires[c] = max(pires.get(c, 0), int(e.max()))
+            loin = int((e > ERA5_TEMOIN[c]).sum())
+            if loin > e.size / 1000:
+                faux.append(f'{c} {y}-{m:02d} : {loin} valeurs sur {e.size}, jusqu’à {int(e.max())}')
+    if faux or not tout:
+        raise Stop('ERA5 : la copie du NCAR ne donne pas les mêmes valeurs que Copernicus (' + (' ; '.join(faux) or 'aucun mois à comparer') + ') : rien n’a été écrit.')
+    dit = f'{y} : {tout} valeurs comparées, écart le plus grand ' + ', '.join(f'{c} {v}' for c, v in pires.items())
+    say(f'   • ERA5 : la copie du NCAR donne les mêmes valeurs que Copernicus — {dit}')
+    F.set_meta(db, **{'era5-copie-verifiee': dit})
+    db.commit()
+
+
 def era5_write_year(db, y, ids, parts, hours_step, test):
     """les morceaux réduits d'une année (dans l'ordre des mois) → les blocs du jour et des heures de chaque carreau"""
     import numpy as np
@@ -1996,11 +2043,7 @@ def era5_write_year(db, y, ids, parts, hours_step, test):
     nd = daily.shape[1]
     nrows = F.days_in_year(y) if not test else nd
     hrows = nrows * (24 // hours_step)
-    conv_d = {'TN': lambda v: (v - 273.15) * 10, 'TX': lambda v: (v - 273.15) * 10, 'FX': lambda v: v * 10,
-              'RR': lambda v: v * 24 * 1000 * 10, 'SN': lambda v: v * 24 * 1000 / 10, 'NN': lambda v: v * 100}
-    conv_h = {'T': lambda v: (v - 273.15) * 10, 'RR': lambda v: v * 1000 * 10 * hours_step, 'FX': lambda v: v * 10, 'NN': lambda v: v * 100}
-    D = {c: np.rint(conv_d[c](daily[i].astype('f8'))) for i, (c, _, _) in enumerate(ERA5_DAILY)}
-    H = {c: np.rint(conv_h[c](hourly[i].astype('f8'))) for i, (c, _) in enumerate(ERA5_HOURLY)}
+    D, H = era5_entiers(daily, hourly, hours_step)
     order = {'TN': 0, 'TX': 1, 'RR': 2, 'SN': 3, 'FX': 4, 'NN': 5}  # l'ordre des colonnes d'avant
     col = lambda arr, j, n: ([None if x != x else int(x) for x in arr[:, j].tolist()] + [None] * n)[:n]
     for j, gid in enumerate(ids):
@@ -2120,9 +2163,15 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
             say(f'   • ERA5 {y} ({plural(len(todo), "année")} encore)')
 
     if miroir:
+        ou = [lats[a] for a, _ in keep], [lons[b] for _, b in keep]
+        if not db.execute("SELECT 1 FROM meta WHERE key IN ('era5-copie', 'era5-copie-verifiee')").fetchone():
+            era5_temoin(db, M, miroir, [y for y in range(first, last + 1) if db.execute('SELECT 1 FROM meta WHERE key=?', (f'era5-{y}',)).fetchone()], *ou, ids, hours_step, cache)
         voulus = [(y, m) for y in todo for m in all_months if m not in {x for ms, _ in reduced(y).values() for x in ms}]
+        if voulus:  # (dès maintenant : une fabrication coupée en route a déjà rangé des années de la copie)
+            F.set_meta(db, **{'era5-copie': M.mention()})
+            db.commit()
         trous = {}
-        for y, m, got, raison in M.mois_par_mois(miroir, voulus, [lats[a] for a, _ in keep], [lons[b] for _, b in keep]):
+        for y, m, got, raison in M.mois_par_mois(miroir, voulus, *ou):
             if raison:
                 trous.setdefault(y, []).append(f'{m:02d} : {raison}')
                 continue
@@ -2131,8 +2180,6 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
         finish_years()
         for y, L in sorted(trous.items()):
             say(f'     ERA5 {y} : pas complète dans la copie du NCAR ({" · ".join(L[:3])}{" …" if len(L) > 3 else ""}) — à refaire')
-        F.set_meta(db, **{'era5-copie': M.MENTION})
-        db.commit()
         if todo:
             raise Stop(f'ERA5 : {plural(len(todo), "année")} à refaire (la copie du NCAR n’a pas répondu ou n’a pas encore ces mois) : relance, ce qui est fait est gardé.')
         return

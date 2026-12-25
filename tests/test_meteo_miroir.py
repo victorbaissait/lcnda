@@ -164,7 +164,8 @@ class Miroir(unittest.TestCase):
             self.lance(tmp)
             db = sqlite3.connect(os.path.join(tmp, 'rea.sqlite'))
             self.assertEqual(db.execute("SELECT value FROM meta WHERE key='era5-2001'").fetchone()[0], 'ok')
-            self.assertIn('NCAR', db.execute("SELECT value FROM meta WHERE key='era5-copie'").fetchone()[0])
+            self.assertRegex(db.execute("SELECT value FROM meta WHERE key='era5-copie'").fetchone()[0],
+                             r'^NSF NCAR Curated .* was accessed on 20\d\d-\d\d-\d\d from https://registry\.opendata\.aws/nsf-ncar-era5\. .*https://doi\.org/10\.5065/BH6N-5N20 \(CC BY 4\.0\)$')
             pack = sqlite3.connect(':memory:')
             pack.executescript(F.SCHEMA)
             F.add_sources(pack, ['era5'], 2025, db)
@@ -187,6 +188,35 @@ class Miroir(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(os.path.join(tmp, 'era5'))), ['era5-lsm.nc'], 'les fichiers d’une année rangée sont effacés')
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_temoin(self):
+        """la première fois, une année de Copernicus est relue dans la copie : pareille → on continue ; différente → on s'arrête, rien n'est écrit"""
+        import numpy as np
+        for ecart in (0, 1, 40):
+            tmp = tempfile.mkdtemp(prefix='meteo-miroir-db-')
+            try:
+                self.lance(tmp)
+                db = sqlite3.connect(os.path.join(tmp, 'rea.sqlite'))
+                db.execute("DELETE FROM meta WHERE key='era5-copie'")  # comme si 2001 venait de Copernicus
+                for g, blob in db.execute('SELECT grid_id, blob FROM grid_daily').fetchall():
+                    c = F.decode(blob)[1]
+                    c['TX'] = [None if v is None else v + ecart for v in c['TX']]
+                    db.execute('UPDATE grid_daily SET blob=? WHERE grid_id=?', (F.encode(list(c.items())), g))
+                db.commit()
+                with self.assertRaises(B.Stop) as e:
+                    self.lance(tmp, (2001, 2002))
+                dit = (db.execute("SELECT value FROM meta WHERE key='era5-copie-verifiee'").fetchone() or [''])[0]
+                if ecart < 2:  # (un arrondi) : la comparaison est gardée, et 2002, absente de la copie, reste à faire
+                    self.assertIn('à refaire', str(e.exception))
+                    self.assertRegex(dit, rf'^2001 : {31 * 13 * 6} valeurs comparées, .*TX {ecart}\b')
+                else:
+                    self.assertRegex(str(e.exception), r'pas les mêmes valeurs que Copernicus \(TX 2001-01 : 403 valeurs sur 403, jusqu’à 40\)')
+                    self.assertEqual(dit, '')
+                    self.assertIsNone(db.execute("SELECT 1 FROM meta WHERE key='era5-copie'").fetchone())
+                self.assertEqual([x for x in os.listdir(os.path.join(tmp, 'era5')) if 'temoin' in x], [])
+                db.close()
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
 
     def test_mois_absent(self):
         """une année que la copie n'a pas : rien n'est inventé, l'année reste à faire"""

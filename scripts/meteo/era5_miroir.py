@@ -5,8 +5,9 @@ Ce sont les mêmes heures d'ERA5 qu'au « Climate Data Store » de Copernicus (0
 NetCDF (un par variable et par mois ou demi-mois) sur un serveur ouvert, sans compte. Un fichier entier pèse environ 1 Go : on ne le
 télécharge pas. HDF5 range chaque champ en petits carreaux comprimés, et seuls ceux qui couvrent la zone sont demandés (requêtes « Range »).
 
-Éteint au départ : build-meteo.py … --era5-miroir. Source à citer : « NSF NCAR Curated ECMWF Reanalysis 5 (ERA5) »,
-https://registry.opendata.aws/nsf-ncar-era5 , doi:10.5065/BH6N-5N20 , en plus de la mention de Copernicus.
+Éteint au départ : build-meteo.py … --era5-miroir. Conditions relues le 25 décembre 2026 (https://www.ucar.edu/terms-of-use/data) : licence
+Creative Commons Attribution 4.0, avec la citation demandée par le NCAR (CITATION), en plus de la mention de Copernicus. La première fois,
+deux mois d'une année de Copernicus sont relus ici et comparés (build-meteo.py, era5_temoin).
 
 Dans la copie du NCAR :
 - e5.oper.an.sfc (analyses) : VAR_2T, TCC (time, latitude, longitude), un fichier par mois ;
@@ -29,13 +30,20 @@ import urllib.request
 from html import unescape
 
 BASE = 'https://nsf-ncar-era5.s3.amazonaws.com'
-MENTION = 'NSF NCAR Curated ECMWF Reanalysis 5 (ERA5), https://registry.opendata.aws/nsf-ncar-era5 , doi:10.5065/BH6N-5N20'
+CITATION = ('NSF NCAR Curated ECMWF Reanalysis 5 (ERA5) was accessed on {date} from https://registry.opendata.aws/nsf-ncar-era5. European Centre for Medium-Range '
+            'Weather Forecasts. 2019, updated monthly. ERA5 Reanalysis (0.25 Degree Latitude-Longitude Grid). Research Data Archive at the National Center for '
+            'Atmospheric Research, Computational and Information Systems Laboratory. https://doi.org/10.5065/BH6N-5N20')
 UA = 'LCNDA-meteo/1.0 (open-source genealogy app; meteo data builder)'
 AN, CUMUL, RAFALES, FIXE = 'e5.oper.an.sfc', 'e5.oper.fc.sfc.accumu', 'e5.oper.fc.sfc.minmax', 'e5.oper.invariant'
 CHAMPS = {'t2m': [(AN, '128_167_2t')], 'fg': [(RAFALES, '128_049_10fg')], 'tp': [(CUMUL, '128_142_lsp'), (CUMUL, '128_143_cp')],
           'tcc': [(AN, '128_164_tcc')], 'sf': [(CUMUL, '128_144_sf')]}
 PAS = 0.25
 PETIT = 1 << 16  # les petites lectures (l'en-tête et les index du fichier) vont par blocs de 64 Ko gardés en mémoire
+
+
+def mention():
+    """la citation demandée par le NCAR, avec la date du jour, et la licence"""
+    return CITATION.replace('{date}', datetime.date.today().isoformat()) + ' (CC BY 4.0)'
 
 
 class Manque(Exception):
