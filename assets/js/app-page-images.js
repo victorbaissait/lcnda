@@ -174,6 +174,14 @@
             onSubmit: () => { if (!result) return false; give(new Blob([result.html], {type: 'text/html;charset=utf-8'}), name); return true; }});
     }
 
+    /** l'outil a déjà mis ses images dans le fichier (l'atelier de mise en page) et les autres n'existent plus : rien à demander */
+    async function absentes(found) {
+        for (const x of new Map([...found.values()].map(v => [v.url, v])).values()) {
+            try { const r = await fetch(x.url); if (r.ok && /^image\//.test(r.headers.get('content-type') || '')) return false; } catch (_) { /* introuvable */ }
+        }
+        return true;
+    }
+
     /* ═════ rattraper le lien « télécharger » ═════ */
     function install() {
         if (root.URL.createObjectURL.__lcndaPage) return;
@@ -191,7 +199,8 @@
             const name = a.download;
             const base = root.location.href.replace(/[#?].*$/, '');
             blob.text().then(async html => {
-                if (refs(html, base).size) return propose(html, name);
+                const reste = refs(html, base);
+                if (reste.size && !(/data:image\//.test(html) && await absentes(reste))) return propose(html, name);
                 // aucune image : rien à demander, seule la mise en forme entre dans le fichier
                 give(sheets(html).length ? new Blob([(await build(html, {base})).html], {type: 'text/html;charset=utf-8'}) : blob, name);
             }).catch(() => give(blob, name));

@@ -1440,7 +1440,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-media-limits.js?v=4" defer></script>
 <script src="assets/js/app-heic.js?v=1" defer></script>
 <script src="assets/js/app-originaux.js?v=1" defer></script>
-<script src="assets/js/app-page-images.js?v=1" defer></script>
+<script src="assets/js/app-page-images.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=18" defer></script>
 <script src="assets/js/app-visibilite.js?v=4" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
 <script src="assets/js/app-etiquettes-partout.js?v=8" defer></script><!-- 🏷 « Étiquettes… » sur tout, comme le panier (lib/etiquettes_partout.php) -->
