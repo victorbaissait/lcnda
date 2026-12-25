@@ -141,16 +141,16 @@ jobs:
               OPLS+=(--opl "$W/$c-$i.opl"); EXTS+=("$g")
               echo "  $g : $(du -h "$W/$c-$i.opl" | cut -f1) · disque libre $(df -h "$W" | awk 'NR==2{print $4}')"
             done
-            # le Yukon sans extrait à lui : découpé dans l'extrait du Canada entier (≈ 3,5 Go, effacé aussitôt filtré)
+            # le Yukon sans extrait à lui (l'index l'appelle « …/yukon » ou « …/yukon/yukon ») : découpé dans l'extrait du Canada entier (≈ 3,5 Go, effacé aussitôt filtré)
             Y=north-america/canada/yukon
-            if [ "$OK" = 1 ] && [ "$c" = ca ] && [[ " ${MANQUE[*]:-} " == *" ca:$Y "* ]]; then
+            if [ "$OK" = 1 ] && [ "$c" = ca ] && [[ " ${MANQUE[*]:-} " == *" ca:$Y "* || " ${MANQUE[*]:-} " == *" ca:$Y/yukon "* ]]; then
               P="$W/x.osm.pbf"
               if python3 scripts/fleuves-bassins/build.py osm-telecharger north-america/canada "$P" \
                   && osmium tags-filter --overwrite "$P" "$FILT" r/type=waterway -o "$W/ca.osm.pbf" && rm -f "$P" \
                   && osmium extract --overwrite -b -141.1,59.9,-123.7,69.7 "$W/ca.osm.pbf" -o "$P" \
                   && en_texte "$W/$c-yukon.opl"; then
                 OPLS+=(--opl "$W/$c-yukon.opl"); EXTS+=("$Y (découpé dans north-america/canada)")
-                RESTE=(); for m in "${MANQUE[@]}"; do [ "$m" = "ca:$Y" ] || RESTE+=("$m"); done; MANQUE=("${RESTE[@]}")
+                RESTE=(); for m in "${MANQUE[@]}"; do [ "$m" = "ca:$Y" ] || [ "$m" = "ca:$Y/yukon" ] || RESTE+=("$m"); done; MANQUE=("${RESTE[@]}")
               else
                 echo "::warning::Yukon : pas pu être découpé"
               fi

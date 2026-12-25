@@ -76,7 +76,7 @@ const GROUPES = {sn: /Sénégal et Gambie/, ht: /Haïti et République dominicai
     });
     await t('⚙️ le travail GitHub : codes inclus sautés, index vérifié, Yukon découpé dans le Canada, renvoi à lots.txt', () => {
         const y = read('.github/workflows/fleuves-bassins.yml');
-        for (const re of [/osm-inclus/, /osm-verifie/, /osmium extract .*-141\.1,59\.9,-123\.7,69\.7/, /scripts\/fleuves-bassins\/lots\.txt/]) assert.match(y, re);
+        for (const re of [/osm-inclus/, /osm-verifie/, /osmium extract .*-141\.1,59\.9,-123\.7,69\.7/, /ca:\$Y "\* \|\| .*ca:\$Y\/yukon "\*/, /"ca:\$Y\/yukon" \] \|\| RESTE/, /scripts\/fleuves-bassins\/lots\.txt/]) assert.match(y, re);
     });
 
     const php = spawnSync('php', ['-v'], {encoding: 'utf8'}).status === 0 ? 'php' : null;
