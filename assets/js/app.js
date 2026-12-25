@@ -2012,7 +2012,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
      *  undo / redo peuvent être async (attendus). Renvoie l'élément du message. */
     function undoToast(message, {undo=null, redo=null, icon=null, undoneText=''}={}){
         const msg=String(message??''),from=state.hasRendered?scrollPage():'';
-        const ic=icon??(/supprim|retir|effac|vid|détach/i.test(msg)&&!/^\s*[^\p{L}\p{N}\s«"'(]/u.test(msg)?'🗑':'');
+        const deja=/^\s*(?:⤓|🗑|↶|↷)/u.test(msg); // le message dit déjà ce qu'il fait (« 🗑 … retiré ») : pas un deuxième pictogramme devant
+        const ic=deja?'':icon??(/supprim|retir|effac|vid|détach/i.test(msg)&&!/^\s*[^\p{L}\p{N}\s«"'(]/u.test(msg)?'🗑':'');
         const doUndo=async()=>{
             let r;try{r=await stayOnPage(from,undo);}
             catch(error){toast(i18n('Impossible d’annuler : {err}',{err:error.message||error}),'error',{retry:doUndo});return;}

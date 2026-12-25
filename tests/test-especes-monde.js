@@ -100,7 +100,7 @@ const find = (fn) => rows.find(fn);
     });
     await t('générateur et workflow : Wikidata (service officiel) seulement, User-Agent descriptif, enregistré dans la branche, pack dans telech-v-donnees', async () => {
         const py = fs.readFileSync(path.join(root, 'scripts/especes/catalogue-monde.py'), 'utf8');
-        assert.match(py, /https:\/\/query\.wikidata\.org\/sparql/); assert.match(py, /LCNDA-genealogie\/1\.0 \(catalogue especes; https:\/\/github\.com\/victorbaissait\/lcnda\)/);
+        assert.match(py, /https:\/\/query\.wikidata\.org\/sparql/); assert.match(py, /LCNDA-genealogie\/1\.0 \(catalogue especes; open-source genealogy app\)/);
         assert.doesNotMatch(py, /qlever|wikipedia\.org\/w\/api|requests\.get\(/i);
         const c = spawnSync('python3', ['-I', '-m', 'py_compile', 'scripts/especes/catalogue-monde.py'], {cwd: root, encoding: 'utf8'}); assert.strictEqual(c.status, 0, c.stderr);
         const wf = spawnSync('python3', ['-I', '-c', 'import yaml,json; d=yaml.safe_load(open(".github/workflows/especes-catalogue.yml")); print(json.dumps({"on": list(d[True]), "jobs": d["jobs"], "c": d["concurrency"], "p": d["permissions"]}, ensure_ascii=False))'], {cwd: root, encoding: 'utf8'});

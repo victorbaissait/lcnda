@@ -283,6 +283,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.equal(vis.length, 1, JSON.stringify(vis)); assert.match(vis[0], /Royaume-Uni/); assert.match(vis[0], /licence à vérifier/); assert.ok(await p.$('dialog[open] [data-cmw-cat-row]:not([hidden]) a[href^="https://"][target="_blank"]'), 'le lien vers la source');
             assert.equal(await p.$('dialog[open] [data-cmw-cat-row]:not([hidden]) [data-cmw-install]'), null, 'pas de bouton pour le Royaume-Uni');
             await p.fill('dialog[open] [data-cmw-cat-search]', 'etats-unis');
+            await p.evaluate(() => document.querySelectorAll('.ui-toast [data-toast-x]').forEach(b => b.click())); // « installé / retiré ↶ Annuler » : la souris posée dessus les garde à l’écran, sur ce bouton
             if (process.env.CMW_SHOTS) await p.screenshot({path: path.join(process.env.CMW_SHOTS, 'tous-les-pays-390-sombre.png')});
             await p.click('dialog[open] [data-cmw-cat-row]:not([hidden]) [data-cmw-choose="US"]');
             await p.waitForSelector('dialog[open] [data-cmw-part-search]', {timeout: 10000});

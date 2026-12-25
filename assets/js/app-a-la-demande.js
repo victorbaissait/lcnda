@@ -109,7 +109,7 @@
         carnetsSecours: ['heritage-carnets-secours.js?v=1'],
         regardeLa: ['app-inventaires-core.js?v=3', 'app-cotes-core.js?v=2', 'heritage-regarde-la-ui.js?v=9', 'heritage-regarde-la-b.js?v=7'],
         archivesParlent: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'app-archives-feu.js?v=1', 'app-archives-fisc.js?v=2', 'app-archives-famille.js?v=2', 'app-archives-terre.js?v=1', 'heritage-archives-parlent.js?v=2', 'heritage-archives-parlent-b.js?v=1'],
-        archivesDessin: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'heritage-diagram-archives.js?v=1'],
+        archivesDessin: ['app-archives-parlent-core.js?v=1', 'app-archives-parlent-dessin.js?v=1', 'heritage-diagram-archives.js?v=2'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
         bureaux: ['app-bureaux-core.js?v=2', 'heritage-bureaux.js?v=1'], // 🏛 Quel bureau pour quelle commune ? (heritage-greffes.js : ensureBur())
         musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=3', 'heritage-musique-b.js?v=4'],

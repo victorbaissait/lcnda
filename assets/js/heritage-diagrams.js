@@ -695,8 +695,9 @@
             };
             // la phrase dit aussi combien de personnes sont comptées (« — 3 personnes trouvées »), relue un peu après chaque changement
             let foundT = 0;
+            const parti = () => shost && shost.isConnected === false; // panneau refait entre-temps (autre onglet, « Prendre ces chiffres ») : une réponse en retard n'écrase pas la phrase en cours
             const found = (q, cfg) => { clearTimeout(foundT); if (cfg.locked) return;
-                foundT = setTimeout(() => O.count(q).then(res => { if (draft !== q && JSON.stringify(O.params(draft)) !== JSON.stringify(O.params(q))) return; if (Number.isFinite(res?.people)) setSum(O.summary(draft || q, {...cfg, found: res.people})); }).catch(() => {}), 450); };
+                foundT = setTimeout(() => parti() || O.count(q).then(res => { if (parti() || draft !== q && JSON.stringify(O.params(draft)) !== JSON.stringify(O.params(q))) return; if (Number.isFinite(res?.people)) setSum(O.summary(draft || q, {...cfg, found: res.people})); }).catch(() => {}), 450); };
             // « 🧮 Compter dans ma base » rangé par rubrique ; ce qui n'a pas de sens pour ce diagramme est grisé (« pas pour ce diagramme »)
             const fillSel = src => { const g = {};
                 (O ? O.PRESETS : []).forEach(([id, l, , rub, shape]) => { const fit = O.fits(k, shape) || srcKey === 'q:' + id; (g['🧮 Compter dans ma base' + (rub ? ' · ' + rub : '')] ||= []).push(['q:' + id, fit ? l : i18n('{name} — pas pour ce diagramme', {name: i18n(l)}), !fit]); });

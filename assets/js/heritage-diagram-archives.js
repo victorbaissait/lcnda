@@ -94,7 +94,50 @@
         const pc = TD?.pc || ((a, b, s) => (s ? `<g data-pc="${esc(a)}" data-pn="${esc(b)}">${s}</g>` : '')), vus = new Map(), cle = c => { const n = (vus.get(c) || 0) + 1; vus.set(c, n); return n > 1 ? `${c}-${n}` : c; };
         return {h: Math.ceil((N(o.lh) || 300) * k), svg: `<g transform="scale(${Math.round(k * 1000) / 1000})">${G.map(g => pc(cle(g.cle), g.n, g.s)).join('')}</g>`, legend: [], desc: S(o.title) || T('Petit dessin')};
     }
+    /* ═════════ « 📊 Partir des données » : ni fiche confidentielle, ni vivant nommé (les outils communs de heritage-diagram-lot17.js) ═════════ */
+    const vide = () => new Error(T('Rien à dessiner pour ce choix.')), court = s => S(s).split(',')[0].trim(), maj = w => { const s = T(w); return s.charAt(0).toUpperCase() + s.slice(1); };
+    const FAITS = [[/^(birth|birt|naiss)/, 'naissance'], [/^(bapt|chr)/, 'baptême'], [/^(occu|profess|metier|métier)/, 'métier'], [/^resi/, 'résidence'], [/^(cens|recens)/, 'recensement'], [/^mili/, 'service militaire'], [/^(death|deat|deces|décès)/, 'décès'], [/^(buri|crem|inhum|sepult)/, 'sépulture']];
+    const H = () => { const h = ext?.diagramLot17?.H; if (!h?.base) throw new Error(T('Les données de l’arbre ne sont pas chargées ici.')); return h; }, bon = Number.isFinite, vies = (D, p) => (p && !D.isLiving(p) && (bon(p.by) || bon(p.dy)) ? `${bon(p.by) ? p.by : '?'} – ${bon(p.dy) ? p.dy : '?'}` : '');
+    const gens = (D, p, plus = {}) => nu({...plus, t: D.nameOf(p), p: vies(D, p)}), cote = s => { while (s > 3) s >>= 1; return s; }, avec = (spec, title, rows, o = {}) => { if (!rows.length) throw vide(); return {...spec, rows, o: {...obj(spec.o), title, ...o}}; };
+    /** la vie datée d'une personne : [{y, w (le mot), p (où, avec qui)}], dans l'ordre */
+    function etapes(D, p) {
+        const l = [], lieu = id => court(D.placeName(id)), met = (y, w, ou) => { if (bon(y) && w && !l.some(x => x.y === y && x.w === w)) l.push({y, w, p: ou}); }, rang = w => (w === 'mariage' ? 3.5 : FAITS.findIndex(x => x[1] === w));
+        H().eventsOf(D, p.id).forEach(([, y, k, id]) => { if (!/^(marr|mari|marc|marb|enga)/.test(k)) met(y, FAITS.find(([r]) => r.test(k))?.[1], lieu(id)); }); met(p.by, l.some(x => x.w === 'naissance') ? '' : 'naissance', lieu(p.bp)); met(p.dy, l.some(x => x.w === 'décès') ? '' : 'décès', lieu(p.dp));
+        H().couplesOf(D, p.id).forEach(([a, b, y, id]) => { const c = D.byId.get(a === p.id ? b : a); met(y, 'mariage', [c && !D.isLiving(c) ? D.nameOf(c) : '', lieu(id)].filter(Boolean).join(' · ')); });
+        return l.sort((a, b) => a.y - b.y || rang(a.w) - rang(b.w));
+    }
+    /** la personne de départ ; vivante, ou sans rien à montrer : l'ancêtre le plus proche qui a de quoi (d'un côté, si on le demande) */
+    function choisir(D, key, assez) { const h = H(); for (const [s, p] of [...h.sosaOf(D, h.rootOf(D), 10)].sort((a, b) => a[0] - b[0])) if (!D.isLiving(p) && (key === 'moi' || cote(s) === (key === 'pere' ? 2 : 3)) && assez(p)) return p; throw vide(); }
+    const enfants = (D, id) => arr(D.kids.get(id)).map(i => D.byId.get(i)).filter(Boolean).sort((a, b) => (a.by ?? 9999) - (b.by ?? 9999));
+    const DE = {
+        arfrise: async (spec, key) => {
+            const D = await H().base(), p = choisir(D, key, x => etapes(D, x).length > 1), l = etapes(D, p), fin = l.find(x => x.w === 'décès' || x.w === 'sépulture')?.y, n = l[0].y, der = l[l.length - 1].y, a = fin === undefined ? Math.max(der + 5, n + 90) : fin + 4;
+            return avec(spec, T('La vie de {name}', {name: D.nameOf(p)}), [...(fin === undefined ? [{y: n, j: der, s: 'sur'}, {y: der + 1, j: a, s: 'prob'}] : [...(fin > n ? [{y: n, j: fin - 1, s: 'sur'}] : []), {y: fin, j: a, s: 'mort'}]), ...l.slice(0, 12).map(x => ({y: x.y, t: maj(x.w)}))],
+                {de: n, a, l_rien: '', l_sur: T('vivant'), l_prob: fin === undefined ? T('possible') : '', l_mort: fin === undefined ? '' : T('déjà mort'), l_voir: '', l_exclu: ''});
+        },
+        archemin: async (spec, key) => { const D = await H().base(), p = choisir(D, key, x => etapes(D, x).length > 1); return avec(spec, T('La vie de {name}', {name: D.nameOf(p)}), etapes(D, p).slice(0, 16).map(x => nu({y: x.y, t: maj(x.w), p: x.p}))); },
+        ararbre: async (spec, key) => { const D = await H().base(), p = choisir(D, key, x => enfants(D, x.id).length), t = D.nameOf(p); return avec(spec, T('Descendance de {name}', {name: t}), enfants(D, p.id).slice(0, 12).flatMap(e => [gens(D, e), ...enfants(D, e.id).slice(0, 12).map(x => gens(D, x, {sous: D.nameOf(e)}))]), {haut: t, hautp: vies(D, p), hauts: ''}); },
+        arechelle: async (spec, key) => {
+            const D = await H().base(), ligne = (e, n) => [e, ...(n > 1 ? enfants(D, e.id).map(x => ligne(x, n - 1)).sort((a, b) => b.length - a.length)[0] || [] : [])], p = choisir(D, key, x => enfants(D, x.id).length > 1), L = enfants(D, p.id).map(e => ligne(e, 4)).sort((a, b) => b.length - a.length).slice(0, 2);
+            const autre = D.byId.get(L[0][0].fa === p.id ? L[0][0].mo : L[0][0].fa); return avec(spec, T('Descendance de {name}', {name: D.nameOf(p)}), [{ou: 'c', t: [D.nameOf(p), D.nameOf(autre)].filter(Boolean).join(' × ')}, ...L.flatMap((l, i) => l.map((x, k) => gens(D, x, nu({ou: i ? 'd' : 'g', s: k === l.length - 1 ? 'moi' : ''}))))]);
+        },
+        arcotes: async (spec, key) => { const h = H(), D = await h.base(), n = Number(key.split(':')[1]) || 3, A = [...h.sosaOf(D, h.rootOf(D), n)].sort((a, b) => a[0] - b[0]); if (A.length < 2) throw vide(); return avec(spec, T('Mes ancêtres ({n} générations)', {n: String(n)}), A.map(([s, p]) => gens(D, p, nu({ou: s === 1 ? 'c' : cote(s) === 2 ? 'g' : 'd', s: s === 1 ? 'moi' : ''}))), {tg: T('Côté du père'), td: T('Côté de la mère')}); },
+        /** le lieu de naissance au milieu ; dans chaque direction, le lieu de la famille le plus proche (jamais celui d'un vivant) */
+        arplan: async (spec, key) => {
+            const h = H(), D = await h.base(), permis = new Set(), ok = i => { const p = D.byId.get(i); return !!p && !D.isLiving(p); }; D.people.forEach(p => { if (!D.isLiving(p)) [p.bp, p.dp].forEach(x => x && permis.add(x)); }); D.events.forEach(([i, , , id]) => { if (id && ok(i)) permis.add(id); }); D.couples.forEach(([a, b, , id]) => { if (id && ok(a) && ok(b)) permis.add(id); });
+            const autour = p => { const c = D.ll(p.bp), nom = court(D.placeName(p.bp)), pres = {}; if (!c || !nom) return null; permis.forEach(id => { const g = D.ll(id), n = court(D.placeName(id)), d = g ? h.km(c, g) : 0; if (!n || n === nom || d < .3) return; const y = g[0] - c[0], x = (g[1] - c[1]) * Math.cos(c[0] * Math.PI / 180), ou = Math.abs(y) >= Math.abs(x) ? (y > 0 ? 'n' : 's') : x > 0 ? 'e' : 'o'; if (!pres[ou] || d < pres[ou].d) pres[ou] = {n, d}; }); return Object.keys(pres).length ? {nom, pres} : null; };
+            const p = choisir(D, key, x => autour(x)), {nom, pres} = autour(p); return avec(spec, nom, [{ou: 'c', t: nom, p: `${maj('naissance')} · ${D.nameOf(p)}`, s: 'moi'}, ...['n', 'o', 'e', 's'].filter(k => pres[k]).map(k => ({ou: k, t: pres[k].n, p: T('à {n} km', {n: Math.max(1, Math.round(pres[k].d))})}))]);
+        },
+        arbarres: async (spec, key) => { const [q, R] = await compte(key); return avec(spec, T(q[1]), R.filter(x => Number(x.value) > 0).map(x => ({t: S(x.label), v: Number(x.value)}))); },
+        arcourbe: async (spec, key) => { // une décennie sans acte compte pour 0 : la courbe ne saute pas par-dessus
+            const [q, R] = await compte(key), n = new Map(); R.forEach(x => { const y = Number(/\d{3,4}/.exec(S(x.label))?.[0]); if (y && bon(Number(x.value))) n.set(y, (n.get(y) || 0) + Number(x.value)); }); if (!n.size) throw vide();
+            const Y = [...n.keys()], rows = []; for (let y = Math.min(...Y); y <= Math.max(...Y); y += 10) rows.push({y, v: n.get(y) || 0}); return avec(spec, T(q[1]), rows);
+        },
+        arlibre: async (spec, key) => { const k = /^anc/.test(key) ? 'arcotes' : 'ararbre', s = await DE[k]({}, key), r = libre(modeleDe({...s, kind: k}), {title: s.o.title}); if (!r) throw vide(); return avec(spec, r.o.title, r.rows, r.o); },
+    };
+    /** une des questions de « 🧮 Compter dans ma base » → [la question, les lignes] */
+    async function compte(id) { const O = ext?.diagramAppOpts, q = O?.PRESETS?.find(x => x[0] === id); if (!q || !O.count) throw new Error(T('Les chiffres ne sont pas encore prêts.')); return [q, arr((await O.count({limit: 12, ...q[2]}))?.rows)]; }
     Object.assign(K, {specDe, modeleDe, dessinDe: spec => (spec?.kind === 'arlibre' ? rendreLibre : rendre)(spec, 520, 14)});
-    TD?.fill?.('archivesDessin', {...Object.fromEntries(Object.values(KIND).filter(k => k !== 'arlibre').map(k => [k, {render: rendre}])), arlibre: {render: rendreLibre}});
+    TD?.fill?.('archivesDessin', {...Object.fromEntries(Object.values(KIND).filter(k => k !== 'arlibre').map(k => [k, {render: rendre, from: DE[k]}])), arlibre: {render: rendreLibre, from: DE.arlibre}});
     if (typeof module === 'object' && module.exports) module.exports = K;
 })(typeof window !== 'undefined' ? window : globalThis);
