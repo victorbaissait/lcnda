@@ -84,6 +84,28 @@ const gz = j => zlib.gzipSync(Buffer.from(JSON.stringify(j)));
     });
 
     /* ═════ 2. Navigateur ═════ */
+    await t('Geofabrik ne répond pas du tout : un seul pays essaie, les suivants s’arrêtent aussitôt ; un extrait absent (404) reste « absent »', () => {
+        const py = String.raw`
+import importlib.util, os, sys, io, urllib.error
+spec = importlib.util.spec_from_file_location('osm', sys.argv[1]); O = importlib.util.module_from_spec(spec); spec.loader.exec_module(O)
+O.log = lambda *a: None; O.time.sleep = lambda s: None
+vus = []
+def muet(req, timeout=0): vus.append(req.full_url); raise urllib.error.URLError(OSError(101, 'Network is unreachable'))
+def absent(req, timeout=0): vus.append(req.full_url); raise urllib.error.HTTPError(req.full_url, 404, 'Not Found', {}, io.BytesIO())
+def geo_muet(req, timeout=0): return (muet if 'ftp5' not in req.full_url else absent)(req)
+def essai(ouvre, dossier, pays):
+    os.makedirs(dossier, exist_ok=True); vus.clear(); O.urllib.request.urlopen = ouvre
+    try: O.download(pays, os.path.join(dossier, 'x.osm.pbf')); return 'fait'
+    except Exception as e: return '%s %d' % (type(e).__name__, len(vus))
+d = sys.argv[2]
+print(essai(geo_muet, d + '/a', 'africa/mali'), '|', essai(geo_muet, d + '/a', 'africa/niger'), '|', essai(absent, d + '/b', 'africa/mali'), '|', essai(absent, d + '/b', 'africa/niger'))
+`;
+        const dossier = fs.mkdtempSync(path.join(tmp, 'geo-'));
+        const r = spawnSync('python3', ['-I', '-c', py, path.join(appRoot, 'scripts/fleuves-bassins/osm.py'), dossier], {encoding: 'utf8'});
+        assert.equal(r.status, 0, r.stderr.slice(-400));
+        assert.equal(r.stdout.trim(), 'RuntimeError 11 | Injoignable 0 | Absent 12 | Absent 12'); // 5 essais chez Geofabrik + 6 adresses de la copie
+    });
+
     const php = spawnSync('php', ['-v'], {encoding: 'utf8'}).status === 0 ? 'php' : null;
     let chromium = null; try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (_) {} }
     if (!php || !chromium || process.argv.includes('--sans-navigateur')) { console.log('— navigateur sauté'); return finish(tmp); }
