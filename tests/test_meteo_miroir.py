@@ -169,7 +169,9 @@ class Miroir(unittest.TestCase):
             pack = sqlite3.connect(':memory:')
             pack.executescript(F.SCHEMA)
             F.add_sources(pack, ['era5'], 2025, db)
-            self.assertRegex(pack.execute("SELECT mention FROM sources WHERE id='era5'").fetchone()[0], r'Copernicus.*\[2025\].*NCAR')
+            court, entier = pack.execute("SELECT mention, licence FROM sources WHERE id='era5'").fetchone()
+            self.assertRegex(court, r'Copernicus.*\[2025\] — copie du NCAR \(doi:10\.5065/BH6N-5N20\)$')
+            self.assertRegex(entier, r'^CC BY 4\.0 \(licence Copernicus\) ; lu en partie dans la copie du NCAR : NSF NCAR Curated .*BH6N-5N20 \(CC BY 4\.0\)$')
             pack.close()
             G = {(la, lo): i for i, la, lo in db.execute("SELECT id, lat, lon FROM grid WHERE source='era5'")}
             self.assertEqual(len(G), 13, 'les 15 carreaux moins les 2 en mer')

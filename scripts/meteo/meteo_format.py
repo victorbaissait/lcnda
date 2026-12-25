@@ -189,8 +189,9 @@ def add_sources(db, ids, year=None, travail=None):
         s = dict(SOURCES[sid])
         s['mention'] = s['mention'].replace('{year}', str(year or ''))
         copie = travail.execute("SELECT value FROM meta WHERE key='era5-copie'").fetchone() if sid == 'era5' and travail else None
-        if copie:  # des années lues dans la copie du NCAR : elle est citée aussi
-            s['mention'] += ' — ' + copie[0]
+        if copie:  # des années lues dans la copie du NCAR : citée en court sous chaque évènement, en entier (comme il le demande) dans « À propos des données »
+            s['mention'] += ' — copie du NCAR (doi:10.5065/BH6N-5N20)'
+            s['licence'] += ' ; lu en partie dans la copie du NCAR : ' + copie[0]
         db.execute('INSERT OR REPLACE INTO sources(id, nom, licence, mention, url, mise_a_jour, sorte, annees, contenu) VALUES(?,?,?,?,?,?,?,?,?)',
                    (sid, s['nom'], s['licence'], s['mention'], s['url'], str(year or ''), s['sorte'], s['annees'], s['contenu']))
 
