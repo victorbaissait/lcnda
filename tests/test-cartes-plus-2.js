@@ -227,11 +227,13 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) });
                     if (!(await p.$('#cpo-panel:not([hidden])'))) await p.click('[data-cpo-layers]');
                     const z0 = await p.$$eval('#cpo-layers .cpo-f.is-zone', l => l.length);
                     await p.click('#cpo-panel [data-cpo-tool="zone"]'); await p.waitForTimeout(300);
+                    // au téléphone la carte est plus bas dans la page : on y descend, comme avec le doigt (toucher hors de l'écran ne fait rien)
+                    if (vp.width <= 850) { await p.$eval('#map-stage', s => s.scrollIntoView({ block: 'start' })); await p.waitForTimeout(400); }
                     const box = await p.$eval('#map-stage', s => { const r = s.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
                     const at = (fx, fy) => p.mouse.click(box.x + box.w * fx, box.y + box.h * fy);
                     // trois points sur la carte elle-même (pas sur la légende repliable, en bas à gauche, qui garde ses clics)
                     const pts = [[.2, .55], [.3, .7], [.4, .62]];
-                    for (const [fx, fy] of pts) assert.ok(await p.evaluate(([x, y]) => !document.elementFromPoint(x, y)?.closest('#map-legend, .cpo-panel, .map-caption'), [box.x + box.w * fx, box.y + box.h * fy]), `point ${fx},${fy} sur la carte`);
+                    for (const [fx, fy] of pts) assert.ok(await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && !e.closest('#map-legend, .cpo-panel, .map-caption'); }, [box.x + box.w * fx, box.y + box.h * fy]), `point ${fx},${fy} sur la carte`);
                     for (const [fx, fy] of pts) await at(fx, fy);
                     await p.waitForFunction(() => !document.querySelector('#cpo-panel [data-cpo-finish]')?.disabled, null, {timeout: 5000});
                     await p.click('#cpo-panel [data-cpo-finish]'); await p.waitForSelector('dialog.ask-text-dialog input');

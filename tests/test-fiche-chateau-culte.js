@@ -139,7 +139,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.click('[data-test-place="1"] li:has-text("Sédières") [data-fe-make]');
             await p.waitForSelector('dialog.fe-dlg[open] .fe-sheet', {timeout: 15000});
             const txt = await p.textContent('dialog.fe-dlg .fe-sheet');
-            assert.match(txt, /Château fort/i); assert.match(txt, /monument historique classé/); assert.match(txt, /Wikidata ↗/); assert.match(txt, /Mérimée ↗/);
+            assert.match(txt, /Château fort/i); assert.match(txt, /monument historique classé/); assert.match(txt, /↗ Wikidata|Wikidata ↗/); assert.match(txt, /↗ Mérimée|Mérimée ↗/); /* (la flèche est remise devant par app-liens-style-core.js, un instant après) */
             assert.match(txt, /Seigneurs et propriétaires/); assert.match(txt, /Archives du château/);
             assert.strictEqual((await api('ed_list')).sites.length, 1);
             await toastUndo();

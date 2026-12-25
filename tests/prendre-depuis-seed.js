@@ -98,7 +98,7 @@ echo json_encode(['ok' => 1, 'treignac' => $treignac, 'wedding' => $wedding]);`]
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
     const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
     // l'essai s'arrête (erreur, délai dépassé, Ctrl+C) : son serveur s'arrête avec lui
-    process.on('exit', () => { try { proc.kill(); } catch (_) {} try { fs.rmSync(tmp, {recursive: true, force: true}); } catch (_) {} }); // aussi quand le navigateur manque ou que l’essai s’arrête en route ['SIGTERM', 'SIGINT', 'SIGHUP'].forEach(s => process.once(s, () => process.exit(143)));
+    process.on('exit', () => { try { proc.kill(); } catch (_) {} try { fs.rmSync(tmp, {recursive: true, force: true}); } catch (_) {} }); ['SIGTERM', 'SIGINT', 'SIGHUP'].forEach(s => process.once(s, () => process.exit(143))); // aussi quand le navigateur manque ou que l’essai s’arrête en route
     const base = `http://127.0.0.1:${port}/`;
     for (let i = 0; i < 150; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
     const browser = await chromium.launch();

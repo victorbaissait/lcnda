@@ -187,7 +187,8 @@ echo json_encode(['o' => array_diff_key($o, ['snap' => 1]), 'n' => count($o['sna
             // Entrée au clavier, sur une liste pas encore installée
             await p.click('[data-fi-dbox] [data-fi-dchange]'); await p.waitForSelector('[data-fi-dbox] [data-fi-dpicker] [data-ld-ov-q]');
             await p.fill('[data-fi-dbox] [data-fi-dpicker] [data-ld-ov-q]', 'pack moulins');
-            await p.waitForFunction(() => { const c = [...document.querySelectorAll('[data-fi-dpicker] [data-ld-pick]')]; return c.length === 1 && c[0].dataset.ldPick === 'test_pack'; }, null, {timeout: 5000});
+            // la liste dont le nom répond est la première ; les autres ne sont là que parce que le mot est dans leurs valeurs (« 🔎 le mot est dans ses valeurs »)
+            await p.waitForFunction(() => { const c = [...document.querySelectorAll('[data-fi-dpicker] [data-ld-pick]')]; return c[0]?.dataset.ldPick === 'test_pack' && c.slice(1).every(x => x.querySelector('.ldt-inval')); }, null, {timeout: 5000});
             assert.match(await p.textContent('[data-fi-dpicker] [data-ld-pick="test_pack"]'), /à télécharger/);
             await p.press('[data-fi-dbox] [data-fi-dpicker] [data-ld-ov-q]', 'Enter');
             await p.waitForSelector('[data-fi-dbox] [data-fi-dchosen-line="test_pack"] .h-fi-dwarn', {timeout: 5000});

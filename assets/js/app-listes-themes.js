@@ -214,9 +214,12 @@
             const nHits = shownT.reduce((a, t) => a + hits.get(t.id).length, 0), nThemes = shownT.filter(t => hits.get(t.id).length).length;
             found.textContent = searching || compact ? (nHits ? T('{n} listes trouvées, dans {t} thèmes.', {n: nf(nHits), t: nf(nThemes)}) : T('Aucune liste ne correspond.')) : '';
             found.hidden = !(searching || compact);
-            const sorted = id => hits.get(id).sort((a, b) => (b.merged ? 1 : 0) - (a.merged ? 1 : 0) || (byVal.has(a.id) ? 1 : 0) - (byVal.has(b.id) ? 1 : 0));
+            // une liste dont le nom répond passe devant celles où le mot n'est que dans les valeurs (dans son thème, et son thème devant les autres) : Entrée choisit la première
+            const sorted = id => hits.get(id).sort((a, b) => (byVal.has(a.id) ? 1 : 0) - (byVal.has(b.id) ? 1 : 0) || (b.merged ? 1 : 0) - (a.merged ? 1 : 0));
+            const named = t => (hits.get(t.id).some(d => !byVal.has(d.id)) ? 0 : 1), groups = shownT.filter(t => hits.get(t.id).length);
+            if (byVal.size) groups.sort((a, b) => named(a) - named(b));
             const valTag = (d, html) => (byVal.has(d.id) ? html.replace('</b>', `</b><small class="ldt-inval">🔎 ${esc(T('le mot est dans ses valeurs'))}</small>`) : html);
-            res.innerHTML = searching || compact ? shownT.filter(t => hits.get(t.id).length).map(t => `<section class="ld-group ldt-group" data-ldt-group="${esc(t.id)}"><h3>${esc(t.icon)} ${esc(T(t.label))}</h3><div class="ld-cards">${sorted(t.id).map(d => valTag(d, compact ? pickCard(d, d.id === sel, checked) : cardOf(d))).join('')}</div></section>`).join('') : '';
+            res.innerHTML = searching || compact ? groups.map(t => `<section class="ld-group ldt-group" data-ldt-group="${esc(t.id)}"><h3>${esc(t.icon)} ${esc(T(t.label))}</h3><div class="ld-cards">${sorted(t.id).map(d => valTag(d, compact ? pickCard(d, d.id === sel, checked) : cardOf(d))).join('')}</div></section>`).join('') : '';
             if (grid) grid.innerHTML = tl.map(t => { const n = (by.get(t.id) || []).length, h = hits.get(t.id).length, mg = mergedOf(t.id);
                 return `<button type="button" class="ldt-theme${searching && !h ? ' is-dim' : ''}" data-ldt-theme="${esc(t.id)}"><span class="ldt-ic" aria-hidden="true">${esc(t.icon)}</span><span class="ldt-txt"><b>${esc(T(t.label))} <i>${nf(searching ? h : n)}</i></b><small class="muted">${esc(T(t.hint || ''))}</small>${mg.length ? `<span class="ldt-mg">🔀 ${esc(mg.map(m => T(m.label)).join(' · '))}</span>` : ''}</span></button>`; }).join('');
             const pt = page.querySelector('[data-ldt-pthemes]');

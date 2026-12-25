@@ -621,8 +621,10 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 assert.equal(sql("SELECT e.date_text FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=3 AND t.gedcom_tag='BURI'")[0]?.date_text, '1951');
                 const undo = page.locator('.toast button', { hasText: 'Annuler' }).first();
                 await undo.click();
-                await sleep(800);
-                assert.equal(sql("SELECT count(*) AS n FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=3 AND t.gedcom_tag='BURI'")[0].n, 0, '↶ : l’inhumation ajoutée est retirée');
+                const buri = () => sql("SELECT count(*) AS n FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=3 AND t.gedcom_tag='BURI'")[0].n;
+                for (let i = 0; i < 50 && buri(); i++) await sleep(200); // (on attend que le serveur ait fini : un ordinateur chargé met plus de 0,8 s)
+                await sleep(300);
+                assert.equal(buri(), 0, '↶ : l’inhumation ajoutée est retirée');
                 assert.deepEqual(errors, []);
             });
         } else console.log('— navigateur : Playwright absent, partie J sautée');

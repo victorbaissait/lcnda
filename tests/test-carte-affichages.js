@@ -45,7 +45,10 @@ async function run(viewport) {
     const ev = (fn, arg) => p.evaluate(fn, arg);
     const OK = 'genealogie-map-options';
     const settle = () => p.waitForFunction(() => { const s = window.LCNDA_EXT.carteAffichages.state(); return !!s; }, null, {timeout: 5000}).catch(() => {});
+    // la carte se recadre toute seule sur la famille à chaque affichage : ici on garde l'endroit choisi par center(), quelles que soient les données
+    const keep = () => ev(() => { window.LCNDA_APP.state.mapKeepCenter = true; });
     const disp = async v => {
+        await keep();
         if (narrow) await ev(v => { const A = window.LCNDA_APP; A.state.mapDisplay = v; A.renderSidebar(); A.setModule('carte'); }, v);
         else await p.click(`[data-side-value="${v}"]`);
         await p.waitForSelector('#map-stage'); await sleep(900); await settle();
@@ -53,6 +56,7 @@ async function run(viewport) {
     const opt = async (k, wanted = true) => {
         const now = await ev(([k, OK]) => !!JSON.parse(localStorage.getItem(OK) || '{}')[k], [k, OK]);
         if (now === wanted) return;
+        await keep();
         if (narrow) await ev(([k, v, OK]) => { const o = JSON.parse(localStorage.getItem(OK) || '{}'); o[k] = v; localStorage.setItem(OK, JSON.stringify(o)); window.LCNDA_APP.renderSidebar(); window.LCNDA_PARTS.renderMap(); }, [k, wanted, OK]);
         else await p.click(`[data-map-opt="${k}"]`);
         await sleep(900);
