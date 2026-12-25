@@ -25,6 +25,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
@@ -125,7 +126,7 @@
     };
     const NOTE_BLOCS = 'Décorations, prix, concours : bloc commun « 🏆 Concours et récompenses ». Diplômes : « 🎓 Diplômes et formation ».';
     const generic = (key, label, icon, group, desc, what = 'Fonction, poste', ph = '') => PF.lite({key, label, icon, group, desc, ph, sections: [
-        {key: 'career', label: 'Parcours', icon: '🧭', w: 'ligne', fields: [rowsF('career', 'Parcours', [C_('what', what, 'l'), C_('org', 'Où, chez qui', 'm'), C_('place', 'Lieu', 'm', {type: 'place'}), ...FROMTO, C_('note', 'Note', 'm')], 'Une étape')]},
+        {key: 'career', label: SENS('Parcours', 'career'), icon: '🧭', w: 'ligne', fields: [rowsF('career', SENS('Parcours', 'career'), [C_('what', what, 'l'), C_('org', 'Où, chez qui', 'm'), C_('place', 'Lieu', 'm', {type: 'place'}), ...FROMTO, C_('note', 'Note', 'm')], 'Une étape')]},
         {key: 'people', label: 'Personnes liées', icon: '👥', w: '⅓', fields: [{key: 'people', label: 'Personnes liées', type: 'people', star: true, rolePh: 'rôle (associé, maître, élève…)'}]},
         {key: 'docs', label: 'Documents et photos', icon: '🖼', w: '⅓', fields: [{key: 'photos', label: 'Documents et photos', type: 'photos', star: true, labels: [['doc', 'Document'], ['photo', 'Photo'], ['autre', 'Autre']]}]}]});
 
@@ -135,7 +136,7 @@
             {key: 'matricule', label: 'Matricule, classe, bureau de recrutement', type: 'text', star: true, ph: 'n° 1234 · classe 1912 · Tulle'},
             rowsF('units', 'Unités et grades', [C_('unit', 'Unité', 'l'), C_('grade', 'Grade', 'm'), ...FROMTO, C_('place', 'Garnison, lieu', 'm', {type: 'place'})], 'Une unité')]},
         {key: 'campaigns', label: 'Campagnes', icon: '🗺', w: '½', fields: [rowsF('campaigns', 'Campagnes', [C_('campaign', 'Campagne, front', 'l'), ...FROMTO, C_('note', 'Note', 'm')], 'Une campagne')]},
-        {key: 'wounds', label: 'Blessures, citations', icon: '🩹', w: '½', fields: [rowsF('wounds', 'Blessures', [C_('date', 'Date', 's'), C_('what', 'Blessure, maladie', 'l'), C_('place', 'Où', 'm', {type: 'place'})], 'Une blessure'), {key: 'citations', label: 'Citations', type: 'longtext', star: true}]},
+        {key: 'wounds', label: 'Blessures, citations', icon: '🩹', w: '½', fields: [rowsF('wounds', 'Blessures', [C_('date', 'Date', 's'), C_('what', 'Blessure, maladie', 'l'), C_('place', 'Où', 'm', {type: 'place'})], 'Une blessure'), {key: 'citations', label: SENS('Citations', 'commendations'), type: 'longtext', star: true}]},
         {key: 'letters', label: 'Lettres du front', icon: '✉️', w: '⅓', note: NOTE_BLOCS, fields: [{key: 'letters', label: 'Lettres du front', type: 'photos', star: true, labels: [['lettre', 'Lettre'], ['carte', 'Carte postale'], ['photo', 'Photo']]}]}]});
     PF.lite({key: 'resistant', label: 'Résistant', icon: '✊', group: 'armes', color: '#d0182f', desc: 'réseaux, pseudonymes, actions, arrestation, homologation', sections: [
         {key: 'networks', label: 'Réseaux et mouvements', icon: '✊', w: '½', note: 'Le bloc « ✊ Résistant » de la fiche garde ses propres données.', person: true, fields: [rowsF('networks', 'Réseaux, mouvements', [C_('net', 'Réseau, mouvement', 'l'), C_('role', 'Rôle', 'm'), ...FROMTO], 'Un réseau'), {key: 'aliases', label: 'Pseudonymes', type: 'text', star: true}]},
@@ -162,7 +163,7 @@
         {key: 'practice', label: 'Installations et hôpitaux', icon: '🏥', w: 'ligne', note: 'Diplômes : bloc commun « 🎓 Diplômes et formation ».', fields: [rowsF('practice', 'Installations', [C_('what', 'Cabinet, hôpital, service', 'l'), C_('role', 'Poste', 'm'), C_('place', 'Lieu', 'm', {type: 'place'}), ...FROMTO], 'Une installation'), {key: 'specialties', label: 'Spécialités', type: 'text', star: true}]},
         {key: 'epidemics', label: 'Épidémies, patientèle', icon: '🦠', w: '½', fields: [rowsF('epidemics', 'Épidémies', [C_('year', 'Année', 's'), C_('what', 'Épidémie, campagne', 'l'), C_('place', 'Lieu', 'm', {type: 'place'})], 'Une ligne'), {key: 'patients', label: 'Patientèle', type: 'longtext', star: true}]}]});
     PF.lite({key: 'teacher', label: 'Enseignant', icon: '👩‍🏫', group: 'savoir', desc: 'postes, classes, matières, élèves, inspections', sections: [
-        {key: 'posts', label: 'Postes', icon: '🏫', w: 'ligne', fields: [rowsF('posts', 'Postes', [C_('school', 'École, collège', 'l'), C_('place', 'Lieu', 'm', {type: 'place'}), C_('class', 'Classe, matière', 'm'), ...FROMTO], 'Un poste')]},
+        {key: 'posts', label: 'Postes occupés', icon: '🏫', w: 'ligne', fields: [rowsF('posts', 'Postes occupés', [C_('school', 'École, collège', 'l'), C_('place', 'Lieu', 'm', {type: 'place'}), C_('class', 'Classe, matière', 'm'), ...FROMTO], 'Un poste')]},
         {key: 'pupils', label: 'Élèves', icon: '🧒', w: '½', fields: [{key: 'pupils', label: 'Élèves', type: 'people', star: true, rolePh: 'élève (1932)'}, {key: 'class_photos', label: 'Photos de classe', type: 'photos', star: true}]},
         {key: 'inspections', label: 'Inspections', icon: '📋', w: '½', fields: [rowsF('inspections', 'Inspections', [C_('date', 'Date', 's'), C_('who', 'Inspecteur', 'm', {type: 'person'}), C_('note', 'Appréciation', 'l')], 'Une inspection')]}]});
     generic('jurist', 'Juriste · magistrat', '⚖️', 'savoir', 'tribunaux, études, charges', 'Charge, tribunal, étude');

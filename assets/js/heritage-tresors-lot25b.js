@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -87,7 +88,7 @@
             if (phase === 'pass') { host.innerHTML = `<div class="h-l25-pass"><p class="h-l21-big">${esc(i18n('Passe l’écran à {p}', {p: who(cur)}))}</p><p>${esc(i18n('L’autre joueur ne regarde pas !'))}</p><button type="button" class="btn primary" data-nv-go>${esc(i18n('Je suis {p} : jouer', {p: who(cur)}))}</button></div>`; return; }
             if (phase === 'place') { host.innerHTML = `<p class="h-l21-note">${esc(i18n('À deux sur le même écran : chacun place sa flotte en secret sur la carte des villages, puis on tire à tour de rôle (« B4 »). Un village dans la case touchée ? On le crie !'))}</p>
                 <div class="h-l24-card"><h3>${esc(i18n('{p} : ta flotte', {p: who(cur)}))}</h3><p>${esc(FLEET.map((s, i) => `${shipName(i)} (${s})`).join(' · '))}</p>
-                <div class="h-l21-acts"><button type="button" class="btn" data-nv-shuffle>🎲 ${esc(i18n('Autre placement'))}</button><button type="button" class="btn primary" data-nv-ready>✓ ${esc(i18n('Prêt'))}</button></div></div><div class="h-l24-svg">${grid(cur, 'fleet')}</div>`; return; }
+                <div class="h-l21-acts"><button type="button" class="btn" data-nv-shuffle>🎲 ${esc(i18n('Autre placement'))}</button><button type="button" class="btn primary" data-nv-ready>✓ ${esc(SENS('Prêt', 'ready'))}</button></div></div><div class="h-l24-svg">${grid(cur, 'fleet')}</div>`; return; }
             const left = pl[other].fleet.filter(sp => !sunk(sp, pl[cur].shots)).length;
             host.innerHTML = `<div class="h-l24-card"><h3>${esc(phase === 'end' ? i18n('{p} a gagné !', {p: who(cur)}) : i18n('{p} : à toi de tirer', {p: who(cur)}))}</h3><p data-nv-msg>${esc(msg || i18n('Touche une case de la carte de l’adversaire.'))}</p>
                 <p class="h-l25-score">${esc(i18n('Navires adverses encore à flot : {n}', {n: String(left)}))}</p>${shot && phase !== 'end' ? `<button type="button" class="btn primary" data-nv-pass>${esc(i18n('Passer à {p} →', {p: who(other)}))}</button>` : ''}</div>

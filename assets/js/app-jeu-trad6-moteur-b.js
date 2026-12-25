@@ -15,6 +15,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const node = typeof module !== 'undefined' && module.exports;
     const API = root.LCNDA_JEUX_TRAD6 = root.LCNDA_JEUX_TRAD6 || {};
     const hyp = Math.hypot, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), copy = v => JSON.parse(JSON.stringify(v));
@@ -391,7 +392,7 @@
             // à gauche : le rang de chaque barreau, sur le pion de celui qui l'a posé
             for (const r of R) { if (!r.i) continue; const p = r.i < L.length && r.i !== gone && s.duo ? s.by[r.i] : -1, x = f === 'echelle' ? r.x - ex - 66 : f === 'branche' ? 500 : r.x - hw - 42, q = Math.min(27, z * .32); if (p >= 0) D.pawn(g, x, r.y, q, {color: v.colors[p], text: v.sign ? '' : String(r.i), sign: v.sign ? p + 1 : 0}); else if (f === 'branche') D.box(g, x - q, r.y - q, 2 * q, 2 * q, {lw: 4}); if (p < 0) D.txt(g, String(r.i), x, r.y + 1, Math.min(v.size(28), q * 1.25), {c: f === 'branche' ? C.ink : C.grey}); }
             // d'où l'on part, où l'on va : le portrait de l'ancêtre qui donne le mot, ou un mot bleu
-            [[low, 0, v.T('Départ')], [top, 1, v.T('Arrivée')]].forEach(([r, j, t]) => {
+            [[low, 0, v.T(SENS('Départ', 'start'))], [top, 1, v.T(SENS('Arrivée', 'finish'))]].forEach(([r, j, t]) => {
                 if (r.i && !j) return; const who = s.kin?.[j] ? v.people[j] : null, right = f === 'echelle' || (f === 'escalier' ? !j : r.x < 500), q = Math.min(z * (f === 'branche' ? .4 : .46), 56), b = f === 'echelle' ? r.x + ex + 24 : f === 'branche' ? 500 + (right ? 14 : -14) : r.x + (right ? hw : -hw - 84), x = b + (right ? 34 + q : -26 - q), y = r.y + (f === 'branche' ? (j ? -.2 : .2) * z : 0);
                 if (who) { D.face(g, x, y, q, who, {sq: true, ring: true, rw: 4}); if (f === 'echelle') { const m = 2 * Math.min(990 - x, x - b - 14), nm = s.kin[j].split(' '); nm.slice(0, 2).forEach((w, i) => D.txt(g, w, x, y + q + 20 + i * 24, fit(g, D, w, 22, m))); } }
                 else { const a = right ? 'left' : 'right', m = right ? 988 - b - 36 : b - 40, w = t.toLocaleUpperCase('fr-FR'); D.eyebrow(g, w, b + (right ? 36 : -24), r.y, fit(g, D, w, v.size(26), m * .93), {a}); }

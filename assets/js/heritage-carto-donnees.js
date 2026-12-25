@@ -403,9 +403,9 @@
         const legendY = doc.h - fsz * 1.2;
         const grp = {id: uid(), type: 'group', name: `🗺 ${String(L.label || '').slice(0, 50)}`, carto: {src: L.src, f: L.f, st: L.st}, children: [...kids, ...labs,
             {id: uid(), type: 'group', name: T('Légende et source'), children: [
-                st.sym === 'circle' || res.features[0].type === 'area' ? {id: uid(), type: res.features[0].type === 'area' ? 'rect' : 'ellipse', name: T('Légende'), x: fsz, y: legendY - fsz * 2.1, w: fsz * .9, h: fsz * .9, fill: res.features[0].type === 'area' ? color + '66' : color, stroke: color, sw: 1}
-                    : {id: uid(), type: 'svgpath', name: T('Légende'), d: symbolSvg(st.sym, fsz * 1.45, legendY - fsz * 1.65, fsz * .45, color).match(/ d="([^"]+)"/)?.[1] || '', fill: color, sw: 0},
-                {id: uid(), type: 'text', name: T('Légende'), text: `${L.label} (${n})`, x: r1(fsz * 2.3), y: r1(legendY - fsz * 1.3), size: r1(fsz), font: 'Helvetica, Arial, sans-serif', fill: '#222222', sw: 0},
+                st.sym === 'circle' || res.features[0].type === 'area' ? {id: uid(), type: res.features[0].type === 'area' ? 'rect' : 'ellipse', name: T('Légende', {ctx: 'legend'}), x: fsz, y: legendY - fsz * 2.1, w: fsz * .9, h: fsz * .9, fill: res.features[0].type === 'area' ? color + '66' : color, stroke: color, sw: 1}
+                    : {id: uid(), type: 'svgpath', name: T('Légende', {ctx: 'legend'}), d: symbolSvg(st.sym, fsz * 1.45, legendY - fsz * 1.65, fsz * .45, color).match(/ d="([^"]+)"/)?.[1] || '', fill: color, sw: 0},
+                {id: uid(), type: 'text', name: T('Légende', {ctx: 'legend'}), text: `${L.label} (${n})`, x: r1(fsz * 2.3), y: r1(legendY - fsz * 1.3), size: r1(fsz), font: 'Helvetica, Arial, sans-serif', fill: '#222222', sw: 0},
                 {id: uid(), type: 'text', name: T('Source'), text: T('Données : {s}', {s: res.source || L.label}), x: r1(fsz), y: r1(legendY), size: r1(fsz * .75), font: 'Helvetica, Arial, sans-serif', fill: '#555555', sw: 0}]}]};
         ed.cur().push(grp); ed.commit(T('Couche « {n} » ajoutée', {n: L.label}));
         return true;

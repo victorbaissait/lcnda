@@ -25,6 +25,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
 
     /* ═════════════ le calcul (sans écran : aussi pour Node) ═════════════ */
@@ -298,7 +299,7 @@
     }
 
     /* ─────────── 🏰 les lieux ─────────── */
-    const KIND_WORD = {sdr: 'fort Séré de Rivières', maginot: 'ligne Maginot', vauban: 'Vauban', fort: 'fort', poudriere: 'poudrière', poudrerie: 'poudrerie', semaphore: 'sémaphore', lazaret: 'lazaret', wallace: 'fontaine Wallace'};
+    const KIND_WORD = {sdr: 'fort Séré de Rivières', maginot: 'ligne Maginot', vauban: 'Vauban', fort: SENS('fort', 'fort'), poudriere: 'poudrière', poudrerie: 'poudrerie', semaphore: 'sémaphore', lazaret: 'lazaret', wallace: 'fontaine Wallace'};
     const PLACES = {
         forts: {icon: '🏰', job: ARMY_JOB, r: [10, 30], jobLead: 'Il était militaire : {l} près de ses lieux.', note: 'Vauban fortifie les frontières sous Louis XIV ; après 1870, le général Séré de Rivières fait construire une ceinture de forts ; la ligne Maginot est bâtie de 1929 à 1938. Les forteresses plus anciennes sont dans le module Châteaux.'},
         poudres: {icon: '💥', job: POWDER_JOB, r: [8, 25], jobLead: 'Son métier touchait à la poudre : {l} près de ses lieux.', note: 'La poudre noire (salpêtre, soufre, charbon) se fabriquait dans les poudreries royales puis nationales, et se gardait dans des poudrières à l’écart des villes.'},

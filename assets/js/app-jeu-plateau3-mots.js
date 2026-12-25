@@ -196,7 +196,7 @@
                         <button type="button" class="button small secondary" data-jmg-back ${tray.length ? '' : 'disabled'}>↩ ${esc(i18n('Reprendre'))}</button>
                         <button type="button" class="button small secondary" data-jmg-mix>🔀 ${esc(i18n('Mélanger'))}</button>
                         <button type="button" class="button small secondary" data-jmg-swap ${s.bag.length >= E.RACK ? '' : 'disabled'} title="${esc(i18n('Il faut au moins 7 lettres dans le sac'))}">⇄ ${esc(i18n('Échanger'))}</button>
-                        <button type="button" class="button small secondary" data-jmg-pass>${esc(i18n('Passer'))}</button>`}</div>` : ''}
+                        <button type="button" class="button small secondary" data-jmg-pass>${esc(i18n('Passer', {ctx: 'pass'}))}</button>`}</div>` : ''}
                       ${errTxt && playable ? `<p class="jf-small jmg-err">${esc(errTxt)}</p>` : ''}
                       ${swapMode && playable ? `<p class="jf-small muted">${esc(i18n('Touche les lettres à remettre dans le sac.'))}</p>` : ''}
                     </div></div>

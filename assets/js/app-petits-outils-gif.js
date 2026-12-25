@@ -194,7 +194,7 @@
                     <label class="po-f"><span class="po-lab">${esc(T('Images par seconde'))} <output data-gf-fpsv></output></span><input type="range" name="fps" min="4" max="25" step="1"></label>
                     <p class="po-hint">${esc(T('✓ plus d’images par seconde : fondus et zooms plus doux · ✗ plus lourd'))}</p>
                     <div class="po-f"><span class="po-lab">${esc(T('Recadrage'))}</span>${segH('crop', CROPS, G.crop)}</div>
-                    <div class="po-f"><span class="po-lab">${esc(T('Sortie'))}</span><div data-gf-outs>${segH('out', OUTS, G.out)}</div></div>
+                    <div class="po-f"><span class="po-lab">${esc(T('Sortie', {ctx: 'output'}))}</span><div data-gf-outs>${segH('out', OUTS, G.out)}</div></div>
                 </details>
             </form></div></div>`;
         document.body.appendChild(dlg);

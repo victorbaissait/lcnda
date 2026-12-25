@@ -9,6 +9,7 @@
  */
 (function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -40,7 +41,7 @@
         const t = it.title || (it.text ? String(it.text).replace(/<[^>]*>/g, ' ') : '') || it.label || el?.textContent || '';
         return t.replace(/\s+/g, ' ').trim().slice(0, 80) || i18n('(élément sans texte)');
     }
-    const typeName = t => i18n({person: 'Fiches', note: 'Notes', text: 'Textes', media: 'Images et médias', webimage: 'Images et médias', card: 'Cartes d’info', shape: 'Formes', table: 'Tableurs', checklist: 'Listes à cocher'}[t] || 'Autres');
+    const typeName = t => i18n({person: SENS('Fiches', 'records'), note: 'Notes', text: 'Textes', media: 'Images et médias', webimage: 'Images et médias', card: 'Cartes d’info', shape: 'Formes', table: 'Tableurs', checklist: 'Listes à cocher'}[t] || 'Autres');
 
     /* ═════ 57 🔗 relier les fiches posées ═════ */
     async function linkKin(c, o = {}) {
@@ -127,7 +128,7 @@
     function arrangeDialog(c) {
         if (!canWrite(c)) return;
         const p = pref(), n = c.v4a.sel().length, how = ['grid', 'type', 'gen', ...(ext.idees36b?.boardFrise ? ['frise'] : [])].includes(p.arrange) ? p.arrange : 'grid';
-        ext.openDialog({eyebrow: i18n('TABLEAU'), title: i18n('🧮 Ranger automatiquement'), submitLabel: i18n('Ranger'),
+        ext.openDialog({eyebrow: i18n('TABLEAU'), title: i18n('🧮 Ranger automatiquement'), submitLabel: i18n('Ranger', {ctx: 'tidy-up'}),
             body: `<div class="bv4-form"><p class="muted">${esc(n > 1 ? i18n('Les {n} éléments choisis.', {n}) : i18n('Tout le tableau (les traits suivent ; colonnes, cadres et éléments verrouillés ne bougent pas).'))}</p>
                 ${[['grid', 'En grille, dans l’ordre de lecture'], ['type', 'Par sorte (fiches, notes, images…), en colonnes'], ['gen', 'Les fiches par génération (parents au-dessus)'], ...(ext.idees36b?.boardFrise ? [['frise', '⏳ En frise : les éléments datés, dans l’ordre des années']] : [])].map(([k, l]) => `<label class="radio-line"><input type="radio" name="how" value="${k}"${how === k ? ' checked' : ''}> ${esc(i18n(l))}</label>`).join('')}
                 <label class="bv4-lab">${esc(i18n('Espace entre les éléments'))} <input type="number" name="gap" min="0" max="200" value="${esc(p.gap ?? 30)}"></label></div>`,

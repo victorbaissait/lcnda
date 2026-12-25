@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI, P = () => window.LCNDA_PICKER || window.LCNDA_APP, C = () => window.LCNDA_COMPL_CORE;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.lists = ext.lists || {};
@@ -92,7 +93,7 @@
         let shown = 60;
         const bar = UI().listBar({key: 'listes:etudes', search: {placeholder: i18n('Chercher une étude, un notaire, une ville…')},
             filters: depts.length ? [{id: 'dept', label: i18n('Département'), type: 'select', dflt: '', options: [['', i18n('Tous')], ...depts.map(x => [x, x, i18n('Département : {d}', {d: x})])]}] : [],
-            view: {dflt: 'list', what: 'études'}, sort: {options: [['az', 'A → Z'], ['za', 'Z → A'], ['fast', i18n('Répond le plus vite')], ['cases', i18n('Le plus de dossiers')]], value: 'az'}, onChange: () => { shown = 60; paint(); }});
+            view: {dflt: 'list', what: SENS('études', 'offices')}, sort: {options: [['az', 'A → Z'], ['za', 'Z → A'], ['fast', i18n('Répond le plus vite')], ['cases', i18n('Le plus de dossiers')]], value: 'az'}, onChange: () => { shown = 60; paint(); }});
         ws.querySelector('[data-ce-bar]').replaceWith(bar);
         const box = ws.querySelector('[data-ce-list]');
         const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -152,7 +153,7 @@
                 ? UI().notice('info', i18n(cfg().delay_stat === 'median' ? '⏳ Délai de réponse constaté : {days} j en médiane (de {min} à {max} j). Réponses comptées : {n}, celles de ce registre dont la date est notée. C’est ce que tu as observé, rien d’autre : ce n’est ni un délai légal, ni une promesse de l’étude.' : '⏳ Délai de réponse constaté : {days} j en moyenne (de {min} à {max} j). Réponses comptées : {n}, celles de ce registre dont la date est notée. C’est ce que tu as observé, rien d’autre : ce n’est ni un délai légal, ni une promesse de l’étude.', {days: dl.days, min: dl.min, max: dl.max, n: dl.n}))
                 : UI().notice('info', i18n('⏳ Pas assez de réponses datées pour un délai constaté ({n} sur {m} nécessaires).', {n: dl.n || 0, m: dl.min_needed || cfg().delay_min}));
             html += `<section class="card h-asv-card compl-ce-cour"><header class="card-head"><div class="card-title"><h3>📮 ${esc(i18n('Ses courriers'))}</h3></div><button type="button" class="button small secondary" data-ce-cnew>${esc(i18n('＋ Courrier à l’étude'))}</button></header><div class="card-body">
-                ${cour.length ? `<div class="h-asv-tablewrap"><table class="data-table compl-ce-ctable"><thead><tr><th>${esc(i18n('Envoyé'))}</th><th>${esc(i18n('Objet'))}</th><th>${esc(i18n('Réponse'))}</th><th>${esc(i18n('Délai'))}</th></tr></thead><tbody>${cour.slice(0, 6).map(row).join('')}</tbody></table></div>
+                ${cour.length ? `<div class="h-asv-tablewrap"><table class="data-table compl-ce-ctable"><thead><tr><th>${esc(i18n('Envoyé'))}</th><th>${esc(i18n('Objet', {ctx: 'subject'}))}</th><th>${esc(i18n('Réponse'))}</th><th>${esc(i18n('Délai'))}</th></tr></thead><tbody>${cour.slice(0, 6).map(row).join('')}</tbody></table></div>
                 ${cour.length > 6 ? `<p><button type="button" class="link-button" data-ce-registre>${esc(i18n('＋ {n} courriers plus anciens · tout voir dans le Registre', {n: cour.length - 6}))}</button></p>` : ''}` : A().empty(i18n('Aucun courrier relié à cette étude.'), {icon: '📮'})}${delayTxt}</div></section>`;
         }
         ws.querySelector('.compl-ce-sheet')?.remove();
@@ -202,7 +203,7 @@
     }
     function courrierDialog(s, cases, after) {
         ext.openDialog({eyebrow: `🏛 ${s.name}`, title: i18n('Courrier à l’étude'), submitLabel: i18n('📮 Ranger dans le Registre de courriers'),
-            body: `<div class="form-grid"><label class="span-2">${esc(i18n('Objet'))}<input name="objet" maxlength="300" required placeholder="${esc(i18n('état des recherches'))}"></label>
+            body: `<div class="form-grid"><label class="span-2">${esc(i18n('Objet', {ctx: 'subject'}))}<input name="objet" maxlength="300" required placeholder="${esc(i18n('état des recherches'))}"></label>
                 <label>${esc(i18n('Envoyé le'))}<input type="date" name="date_envoi" value="${today()}"></label><label>${esc(i18n('Relance dans (jours)'))}<input type="number" name="relance" min="0" max="365" value="30"></label>
                 ${cases.length ? `<label class="span-2">${esc(i18n('Dossier', {ctx: 'affaire'}))}<select name="case_id"><option value="">—</option>${cases.filter(c => !c.closed).map(c => `<option value="${c.id}">${esc(`${c.number} · ${c.title}`)}</option>`).join('')}</select></label>` : ''}</div>`,
             onSubmit: async f => {

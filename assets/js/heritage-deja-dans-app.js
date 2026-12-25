@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {}, UI = () => window.LCNDA_UI || {}, CORE = () => window.LCNDA_EPV_CORE, P = () => window.LCNDA_IMGPRINT, IP = () => ext.imagePrints;
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
@@ -28,7 +29,7 @@
     const KEY = 'genealogie-deja-dans-app';
     const FIND = [['meme', '＝', 'La même'], ['recadree', '⬚', 'Recadrée ou zoomée'], ['tournee', '↻', 'Tournée ou retournée'], ['ton', '◐', 'Noir et blanc ou jaunie'], ['ressemblante', '～', 'Seulement ressemblante']];
     const KLAB = {meme: 'La même', recadree: 'Recadrée / zoomée', tournee: 'Tournée / retournée', ton: 'Noir et blanc / jaunie', ressemblante: 'Ressemblante'};
-    const SUBLAB = {zoom: 'zoomée', recadre: 'recadrée', tournee: 'tournée', retournee: 'retournée (miroir)', nb: 'en noir et blanc', jaunie: 'jaunie ou sépia', format: 'autre format', taille: 'redimensionnée', retouche: 'retouchée', recompresse: 'ré-enregistrée', parfait: 'même fichier', partiel: 'en partie la même', prise: 'autre prise', couleurs: 'autres couleurs'};
+    const SUBLAB = {zoom: 'zoomée', recadre: 'recadrée', tournee: SENS('tournée', 'rotated'), retournee: 'retournée (miroir)', nb: 'en noir et blanc', jaunie: 'jaunie ou sépia', format: 'autre format', taille: 'redimensionnée', retouche: 'retouchée', recompresse: 'ré-enregistrée', parfait: 'même fichier', partiel: 'en partie la même', prise: 'autre prise', couleurs: 'autres couleurs'};
     const BADGE = {meme: 'green', recadree: 'yellow', tournee: 'blue', ton: 'blue', ressemblante: 'grey'};
     const prefs = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
     const setPrefs = p => { try { localStorage.setItem(KEY, JSON.stringify({...prefs(), ...p})); } catch (_) {} };

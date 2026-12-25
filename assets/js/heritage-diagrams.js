@@ -301,7 +301,7 @@
     function diagramContent(name, getSpec) {
         const DOCS = ['html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub'];
         return {key: 'diagramme', rows: true, ownFirst: true, skip: ['csv'],
-            parts: [{key: 'title', label: i18n('Titre')}, {key: 'chart', label: i18n('Diagramme')}, {key: 'legend', label: i18n('Légende')}, {key: 'table', label: i18n('Tableau des données')}, {key: 'notes', label: i18n('Notes et sources')}],
+            parts: [{key: 'title', label: i18n('Titre')}, {key: 'chart', label: i18n('Diagramme')}, {key: 'legend', label: i18n('Légende', {ctx: 'legend'})}, {key: 'table', label: i18n('Tableau des données')}, {key: 'notes', label: i18n('Notes et sources')}],
             scope: id => (DOCS.includes(id) ? {parts: true, order: id !== 'json'} : null),
             image: async mime => { const c = await svgToCanvas(drawSpec(await resolveLive(getSpec(), {share: true}), {exp: true}), 2, mime === 'image/png' ? '' : '#ffffff'); return new Promise(r => c.toBlob(r, mime, .92)); },
             get: async sel => {

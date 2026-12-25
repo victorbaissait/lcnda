@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART, PF = ART?.PF; if (!ART?.define || !PF) return;
     const A = () => window.LCNDA_APP;
@@ -34,9 +35,9 @@
         combat: {label: '🥊 Combat', fields: [t('opponent', 'Adversaire', 'person'), t('weight_cat', 'Catégorie de poids'), t('method', 'Issue', 'select', {choices: opt(['', 'KO', 'KO technique', 'aux points', 'décision', 'soumission', 'abandon', 'disqualification'])}), t('rounds', 'Reprises, rounds'), t('belt', 'Ceinture de titre')],
             stats: [['fights', 'Combats'], ['wins', 'V'], ['losses', 'D'], ['draws', 'N'], ['ko', 'KO']]},
         echecs: {label: '♟ Échecs · jeux', fields: [t('opponent', 'Adversaire', 'person'), t('color', 'Couleur', 'select', {choices: opt(['', 'blancs', 'noirs'])}), t('elo_opp', 'Elo de l’adversaire'), t('opening', 'Ouverture'), t('pgn', 'Partie (PGN)', 'longtext')],
-            stats: [['games', 'Parties'], ['wins', 'Gains'], ['draws', 'Nulles'], ['losses', 'Pertes'], ['elo', 'Elo (fin)']]},
-        meca: {label: '🏎 Mécaniques', fields: [t('vehicle', 'Véhicule'), t('number', 'N°'), t('team', 'Écurie'), t('copilot', 'Copilote', 'person'), t('circuit', 'Circuit'), t('fastest_lap', 'Tour le plus rapide'), t('grid', 'Position de départ')],
-            stats: [['races', 'Courses'], ['wins', 'Victoires'], ['podiums', 'Podiums'], ['poles', 'Poles'], ['fastest', 'Meilleurs tours'], ['points', 'Points']]},
+            stats: [['games', SENS('Parties', 'games')], ['wins', 'Gains'], ['draws', 'Nulles'], ['losses', 'Pertes'], ['elo', 'Elo (fin)']]},
+        meca: {label: '🏎 Mécaniques', fields: [t('vehicle', 'Véhicule'), t('number', 'N°'), t('team', SENS('Écurie', 'team')), t('copilot', 'Copilote', 'person'), t('circuit', SENS('Circuit', 'circuit')), t('fastest_lap', 'Tour le plus rapide'), t('grid', 'Position de départ')],
+            stats: [['races', 'Courses'], ['wins', 'Victoires'], ['podiums', 'Podiums'], ['poles', 'Poles'], ['fastest', 'Meilleurs tours'], ['points', SENS('Points', 'points')]]},
         nautique: {label: '⛵ Nautiques', fields: [t('boat', 'Bateau'), {key: 'class', get label() { return i18n('Classe', {ctx: 'sorte'}); }, type: 'text'}, t('crew', 'Équipage', 'people'), t('corrected', 'Temps compensé')],
             stats: [['regattas', 'Régates'], ['wins', 'Victoires'], ['podiums', 'Podiums']]},
         alpin: {label: '🏔 Montagne', fields: [t('summit', 'Sommet'), t('route', 'Voie'), t('grade', 'Cotation'), t('rope', 'Cordée', 'people'), t('first', 'Première', 'bool')],
@@ -46,12 +47,12 @@
         precision: {label: '🎯 Précision', fields: [t('score', 'Score'), t('catch', 'Prises (poids)'), t('partners_p', 'Doublette, triplette', 'people')],
             stats: [['comps', 'Concours'], ['wins', 'Victoires'], ['best', 'Meilleur score']]},
     };
-    const RUGBY = [['matches', 'Matchs'], ['starts', 'Titul.'], ['minutes', 'Minutes'], ['tries', 'Essais'], ['points', 'Points'], ['pens', 'Pénalités'], ['convs', 'Transformations'], ['drops', 'Drops'], ['yellow', '🟨'], ['red', '🟥']];
+    const RUGBY = [['matches', 'Matchs'], ['starts', 'Titul.'], ['minutes', 'Minutes'], ['tries', 'Essais'], ['points', SENS('Points', 'points')], ['pens', 'Pénalités'], ['convs', 'Transformations'], ['drops', 'Drops'], ['yellow', '🟨'], ['red', '🟥']];
     const STATS_OF = {rugby_xv: RUGBY, rugby_7: RUGBY, rugby_xiii: RUGBY,
         football: [['matches', 'Matchs'], ['starts', 'Titul.'], ['minutes', 'Minutes'], ['goals', 'Buts'], ['assists', 'Passes déc.'], ['clean', 'Clean sheets'], ['yellow', '🟨'], ['red', '🟥']],
-        basket: [['matches', 'Matchs'], ['minutes', 'Minutes'], ['points', 'Points'], ['rebounds', 'Rebonds'], ['assists', 'Passes'], ['steals', 'Interceptions'], ['blocks', 'Contres']],
-        handball: [['matches', 'Matchs'], ['goals', 'Buts'], ['saves', 'Arrêts'], ['susp', '2 min']], volley: [['matches', 'Matchs'], ['sets', 'Sets'], ['points', 'Points'], ['aces', 'Aces'], ['blocks', 'Contres']],
-        hockey_glace: [['matches', 'Matchs'], ['goals', 'Buts'], ['assists', 'Assistances'], ['points', 'Points'], ['plusminus', '+/-'], ['pim', 'Pénalités (min)']]};
+        basket: [['matches', 'Matchs'], ['minutes', 'Minutes'], ['points', SENS('Points', 'points')], ['rebounds', 'Rebonds'], ['assists', SENS('Passes', 'assists')], ['steals', 'Interceptions'], ['blocks', 'Contres']],
+        handball: [['matches', 'Matchs'], ['goals', 'Buts'], ['saves', SENS('Arrêts', 'saves')], ['susp', '2 min']], volley: [['matches', 'Matchs'], ['sets', 'Sets'], ['points', SENS('Points', 'points')], ['aces', 'Aces'], ['blocks', 'Contres']],
+        hockey_glace: [['matches', 'Matchs'], ['goals', 'Buts'], ['assists', 'Assistances'], ['points', SENS('Points', 'points')], ['plusminus', '+/-'], ['pim', 'Pénalités (min)']]};
     const OFF_OF = {rugby_xv: ['pens', 'convs', 'drops'], rugby_7: ['pens', 'convs', 'drops', 'minutes'], rugby_xiii: ['pens', 'convs', 'drops']};
     // [clé, nom, famille, icône]
     const SP = (fam, icon, list) => list.map(([k, l, i]) => [k, l, fam, i || icon]);
@@ -134,11 +135,11 @@
 
     /* ═════════ Les sortes ═════════ */
     const common = {domain: 'sport', profile: 'sport', sorts: [['year', 'Par date'], ['az', 'A → Z']]};
-    const CKIND = opt([['club', 'Club'], ['selection', 'Sélection nationale'], ['selection_r', 'Sélection régionale'], ['universite', 'Université, école'], ['franchise', 'Franchise, équipe pro'], ['ecurie', 'Écurie'], ['autre', 'Autre']]);
+    const CKIND = opt([['club', 'Club'], ['selection', 'Sélection nationale'], ['selection_r', 'Sélection régionale'], ['universite', 'Université, école'], ['franchise', 'Franchise, équipe pro'], ['ecurie', SENS('Écurie', 'team')], ['autre', 'Autre']]);
     const ARRIVAL = opt([['', '—'], ['formation', 'formé au club'], ['jeune', 'licence jeune'], ['transfert', 'transfert'], ['pret', 'prêt'], ['libre', 'libre'], ['retour', 'retour'], ['autre', 'autre']]);
     const isSel = c => /^selection/.test(c.data.ckind || '');
     ART.define({...common, key: 'sp_club', icon: '🏟', label: 'Club, équipe', many: 'Clubs et équipes', tab: 'Clubs',
-        eyebrow: it => isSel(it) ? 'Sélection' : 'Club, équipe', newData: st => ({ckind: 'club', sport: PF.mainSport?.(st) || ''}),
+        eyebrow: it => isSel(it) ? SENS('Sélection', 'national-team') : 'Club, équipe', newData: st => ({ckind: 'club', sport: PF.mainSport?.(st) || ''}),
         groups: [{key: 'main', label: 'Le club', icon: '🏟', zone: 'main', fields: [{key: 'title', label: 'Club, équipe', type: 'text', star: true, head: true, ph: 'CA Brive, Équipe de France XV…'},
             {key: 'ckind', label: 'Sorte', type: 'select', star: true, choices: CKIND}, {key: 'sport', label: 'Sport', type: 'sport', star: true}, {key: 'org', label: 'Organisation (fiche)', type: 'item', kinds: ['org'], star: false}, {key: 'place', label: 'Ville', type: 'place', star: true},
             {key: 'date', label: 'De', type: 'date', star: true}, {key: 'end', label: 'À', type: 'date', star: true, ph: 'vide ou « en cours »'},
@@ -161,7 +162,7 @@
             {key: 'honours', label: 'Médaille, titre, record', icon: '🥇', zone: 'main', fields: [{key: 'medal', label: 'Médaille', type: 'select', star: true, choices: MEDAL}, {key: 'title_won', label: 'Titre gagné', type: 'text', star: true, ph: 'Championne de France Élite 1, Grand Chelem'}, {key: 'record', label: 'Record battu', type: 'select', star: true, choices: RECK}]},
             {key: 'sport_f', label: 'Les champs de ce sport', icon: '🏅', zone: 'main', fields: [{key: 'sf', label: 'Champs du sport', type: 'sportfields', star: true}]},
             {key: 'photos', label: 'Photos, vidéo', zone: 'left', fields: [{key: 'photos', label: 'Photos', type: 'photos', star: true, labels: [['podium', 'Podium'], ['action', 'Action'], ['diplome', 'Diplôme'], ['autre', 'Autre']]}, {key: 'video', label: 'Vidéo', type: 'media', star: false, media: ['video']}]},
-            {key: 'press', label: 'Presse', icon: '📰', zone: 'right', fields: [{key: 'press', label: 'Presse', type: 'rows', star: false, addLabel: 'Un article', cols: [{key: 'paper', label: 'Journal', w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'title', label: 'Titre', w: 'l'}]}]}, NOTES],
+            {key: 'press', label: 'Presse', icon: '📰', zone: 'right', fields: [{key: 'press', label: 'Presse', type: 'rows', star: false, addLabel: 'Un article', cols: [{key: 'paper', label: SENS('Journal', 'newspaper'), w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'title', label: 'Titre', w: 'l'}]}]}, NOTES],
         list: ['title', 'date', 'event', 'rank', 'perf', 'medal'], card: ['date', 'medal'], cardLine: it => [it.data.date, it.data.rank ? `${it.data.rank}e${it.data.of ? ` sur ${it.data.of}` : ''}` : '', lab(MEDAL, it.data.medal).replace('—', '')].filter(Boolean).join(' · '),
         filters: () => [{id: 'md', label: 'Médaille', type: 'check', options: MEDAL.slice(1), test: (it, v) => !v.length || v.includes(it.data.medal)}, {id: 'oc', label: 'Issue', type: 'check', options: OUTC.slice(1), test: (it, v) => !v.length || v.includes(it.data.outcome)}]});
     ART.define({...common, key: 'sp_record', icon: '⏱', label: 'Record', many: 'Records',
@@ -175,7 +176,7 @@
         newData: st => ({sport: PF.mainSport?.(st) || '', scope: 'club'}),
         beforeSave: d => { const y = PF.year(d.season || d.title); if (Number.isFinite(y)) d.year = String(y); },
         groups: [{key: 'main', label: 'La saison', icon: '📊', zone: 'main', fields: [{key: 'title', get label() { return i18n('Saison', {ctx: 'sport'}); }, type: 'text', star: true, head: true, ph: '2018-19'},
-            {key: 'team', label: 'Équipe', type: 'item', kinds: ['sp_club'], star: true}, {key: 'scope', label: 'Club ou sélection', type: 'select', star: true, choices: [['club', 'Club'], ['selection', 'Sélection']]},
+            {key: 'team', label: 'Équipe', type: 'item', kinds: ['sp_club'], star: true}, {key: 'scope', label: 'Club ou sélection', type: 'select', star: true, choices: [['club', 'Club'], ['selection', SENS('Sélection', 'national-team')]]},
             {key: 'competition', label: 'Compétition', type: 'text', star: false, ph: 'Élite 1, toutes compétitions'}, {key: 'sport', label: 'Sport', type: 'sport', star: true}]},
             {key: 'stats', label: 'Les chiffres', icon: '🔢', zone: 'main', fields: [{key: 'stats', label: 'Statistiques', type: 'sportstats', star: true}]}, NOTES],
         list: ['title', 'team', 'scope', 'stats'], cardLine: it => U.refTitle(it.data.team)});
@@ -229,10 +230,10 @@
         const l = [...all.filter(s => !sport || !s.data.sport || s.data.sport === sport)].sort((a, b) => String(a.data.title || a.title).localeCompare(String(b.data.title || b.title), 'fr', {numeric: true}));
         const cols = PF.statCols(st, sport).filter(c => c.on); COLS = PF.statCols(st, sport);
         const sum = list => { const o = {}; cols.filter(c => !c.calc).forEach(c => { const xs = list.map(s => num(s.data.stats?.[c.key])).filter(Number.isFinite); if (xs.length) o[c.key] = /elo|ranking|best|grade/.test(c.key) ? Math.max(...xs) : Math.round(xs.reduce((a, b) => a + b, 0) * 100) / 100; }); return o; };
-        const rowsOf = tab === 'total' ? [['Club', sum(l.filter(s => s.data.scope !== 'selection'))], ['Sélection', sum(l.filter(s => s.data.scope === 'selection'))], ['Total', sum(l)]].filter(([, o]) => Object.keys(o).length).map(([n, o]) => ({label: n, team: '', stats: o}))
+        const rowsOf = tab === 'total' ? [['Club', sum(l.filter(s => s.data.scope !== 'selection'))], [SENS('Sélection', 'national-team'), sum(l.filter(s => s.data.scope === 'selection'))], ['Total', sum(l)]].filter(([, o]) => Object.keys(o).length).map(([n, o]) => ({label: n, team: '', stats: o}))
             : l.filter(s => (tab === 'selection') === (s.data.scope === 'selection')).map(s => ({it: s, label: s.data.title || s.title, team: U.refTitle(s.data.team) || s.data.competition || '', stats: s.data.stats || {}}));
         const max = {}; cols.forEach(c => { const xs = rowsOf.map(r => num(cellVal(c, r.stats))).filter(Number.isFinite); if (xs.length > 1 && tab !== 'total') max[c.key] = Math.max(...xs); });
-        const head = `<span class="ui-filters pf-filt">${[['club', 'Club'], ['selection', 'Sélection'], ['total', 'Total']].map(([k, n]) => `<button type="button" class="${tab === k ? 'is-active' : ''}" data-pf-state="sp_stats:${k}">${n}</button>`).join('')}</span>${sports.length > 1 ? `<span class="ui-filters pf-filt">${sports.map(s => `<button type="button" class="${s === sport ? 'is-active' : ''}" data-pf-state="sp_sport:${esc(s)}">${esc(sportIcon(s))} ${esc(sportLabel(s))}</button>`).join('')}</span>` : ''}`;
+        const head = `<span class="ui-filters pf-filt">${[['club', 'Club'], ['selection', SENS('Sélection', 'national-team')], ['total', 'Total']].map(([k, n]) => `<button type="button" class="${tab === k ? 'is-active' : ''}" data-pf-state="sp_stats:${k}">${n}</button>`).join('')}</span>${sports.length > 1 ? `<span class="ui-filters pf-filt">${sports.map(s => `<button type="button" class="${s === sport ? 'is-active' : ''}" data-pf-state="sp_sport:${esc(s)}">${esc(sportIcon(s))} ${esc(sportLabel(s))}</button>`).join('')}</span>` : ''}`;
         const body = rowsOf.length ? `<div class="ar-scroll"><table class="ar-t pf-t pf-stats"><thead><tr><th>${esc(i18n('Saison', {ctx: 'sport'}))}</th>${tab === 'total' ? '' : '<th>Équipe</th>'}${cols.map(c => `<th>${esc(c.label)}${c.calc ? ' <small>🧮</small>' : ''}</th>`).join('')}</tr></thead><tbody>${rowsOf.map(r => `<tr><td>${r.it ? open(r.it, esc(r.label)) : `<b>${esc(r.label)}</b>`}</td>${tab === 'total' ? '' : `<td>${esc(r.team)}</td>`}${cols.map(c => { const v = cellVal(c, r.stats); return `<td>${num(v) === max[c.key] ? `<b>${esc(fmt(v))}</b>` : esc(fmt(v))}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`
             : PF.muted(all.length ? 'Rien pour ce choix (club, sélection).' : 'Aucune saison : une fiche par saison, avec les colonnes de son sport.');
         return {body, count: all.length || '', empty: !all.length, head: `<small class="ar-g">colonnes selon le sport</small>${head}`, actions: `<button type="button" class="button small secondary" data-pf-cols="${esc(sport || '')}" title="Les colonnes de ce sport : afficher, ranger, ajouter, calculer">⚙️ Colonnes</button>${PF.newBtn('sp_season', '＋')}`};

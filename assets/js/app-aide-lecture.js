@@ -204,7 +204,7 @@
             ['livret ouvrier', 'carnet obligatoire de l’ouvrier, visé par ses patrons'], ['sieur', 'monsieur']
         ]),
     ];
-    const KINDS = {mot: `📖 ${i18n('Mots des actes')}`, formule: `📜 ${i18n('Formules')}`, abrev: `✂️ ${i18n('Abréviations')}`, mois: `📅 ${i18n('Mois')}`, nombre: `🔢 ${i18n('Nombres et âges')}`, parente: `👪 ${i18n('Parenté')}`, metier: `🔨 ${i18n('Métiers')}`, vieux: `📖 ${i18n('Vieux mots')}`};
+    const KINDS = {mot: `📖 ${i18n('Mots des actes')}`, formule: `📜 ${i18n('Formules')}`, abrev: `✂️ ${i18n('Abréviations')}`, mois: `📅 ${i18n('Mois', {ctx: 'months'})}`, nombre: `🔢 ${i18n('Nombres et âges')}`, parente: `👪 ${i18n('Parenté')}`, metier: `🔨 ${i18n('Métiers')}`, vieux: `📖 ${i18n('Vieux mots')}`};
     const ACTES = {bapteme: `👶 ${i18n('Baptême')}`, mariage: `💍 ${i18n('Mariage')}`, sepulture: `⚱️ ${i18n('Décès, sépulture')}`, recensement: `🏠 ${i18n('Recensement')}`, general: i18n('Tous les actes'), notaire: `🖋 ${i18n('Notaire')}`};
     const FR = {code: 'fr', name: 'Français', script: 'latine', dir: 'ltr', ocr: ['fra'], builtin: true};
 

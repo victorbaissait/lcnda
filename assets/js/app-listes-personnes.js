@@ -340,7 +340,7 @@
         dlg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">＋ ${esc(T('NOUVELLE FICHE'))}</span><h2>${esc(T('Créer une fiche depuis la liste'))}</h2></div><button type="button" class="icon-button" data-lp-x aria-label="${esc(T('Fermer'))}">×</button></div>
             <div class="modal-body lp-create-body">
               <label>${esc(T('Prénom'))}<input name="first_name" value="${esc(first)}" autocomplete="off"></label>
-              <label>${esc(T('Nom'))}<input name="last_name" value="${esc(lastUp)}" autocomplete="off"></label>
+              <label>${esc(T('Nom', {ctx: 'surname'}))}<input name="last_name" value="${esc(lastUp)}" autocomplete="off"></label>
               ${ev ? `<label class="lp-create-ev"><input type="checkbox" name="with_event" checked> ${esc(T('Ajouter aussi : {r}', {r: ev.title}))}${ev.date_text ? ` <span class="muted">(${esc(ev.date_text)})</span>` : ''}</label>` : ''}
               <p class="muted lp-create-src"><small>${esc(T('Source citée :'))} ${esc(T(d.label))} — ${esc(d.source || '')}${url ? ` · <a href="${esc(A().safeUrl ? A().safeUrl(url) : url)}" target="_blank" rel="noopener">↗ ${esc(T('la ligne'))}</a>` : ''}</small></p>
             </div>

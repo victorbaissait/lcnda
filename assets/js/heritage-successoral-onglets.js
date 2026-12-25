@@ -16,6 +16,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI;
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
@@ -24,7 +25,7 @@
     const KEY = 'genealogie-succ-onglets';
     const ro = () => document.body?.classList.contains('is-kiosk') || !!window.LCNDA_GUEST || document.documentElement.classList.contains('ms-open');
     /** les listes qu'un onglet à moi peut montrer (📈 Activité n'est pas une liste : pas de filtres à retenir) */
-    const BASES = [['cases', 'Dossiers', '📁'], ['heirs', 'Héritiers à contacter', '👥'], ['mail', 'Courriers', '📮']];
+    const BASES = [['cases', SENS('Dossiers', 'files'), '📁'], ['heirs', 'Héritiers à contacter', '👥'], ['mail', 'Courriers', '📮']];
     const KINDS = [['list', 'Liste'], ['cards', 'Fiches']];
     const MAX_CUSTOM = 30;
 

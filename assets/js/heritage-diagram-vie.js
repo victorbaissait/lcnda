@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender; if (!R?.KINDS) return;
@@ -302,7 +303,7 @@
         ACTS.forEach(([, n], i) => { s += T(lw + fw + i * cw + cw / 2, fs * .6, n, {size: fs * .85, anchor: 'middle', weight: 700}); });
         list.forEach((r, j) => {
             const y = fs * 1.4 + j * (rowH + 3);
-            s += T(lw - 6, y + rowH / 2, r.gen === 1 ? 'Départ' : `Génération ${r.gen}`, {size: fs * .85, anchor: 'end'}) + T(lw + fw / 2, y + rowH / 2, `${fmt(r.found, 0)} / ${fmt(r.expected, 0)}`, {size: fs * .78, anchor: 'middle', op: .85});
+            s += T(lw - 6, y + rowH / 2, r.gen === 1 ? SENS('Départ', 'start') : `Génération ${r.gen}`, {size: fs * .85, anchor: 'end'}) + T(lw + fw / 2, y + rowH / 2, `${fmt(r.found, 0)} / ${fmt(r.expected, 0)}`, {size: fs * .78, anchor: 'middle', op: .85});
             ACTS.forEach(([k, n], i) => {
                 const tot = r[k + 's'] + r[k + 'e'] + r[k + 'x'], x0 = lw + fw + i * cw + 3, w0 = cw - 8; let x = x0;
                 if (!tot) { s += T(x0 + w0 / 2, y + rowH / 2, '—', {size: fs * .8, anchor: 'middle', op: .5}); return; }

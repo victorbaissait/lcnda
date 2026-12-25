@@ -18,7 +18,7 @@
 
     /** ce que compte un rond : [au singulier, au pluriel] */
     function mots(o) {
-        const M = {personnes: [T('personne'), T('personnes')], voix: [T('voix'), T('voix')], actes: [T('acte'), T('actes')], maisons: [T('maison'), T('maisons')]};
+        const M = {personnes: [T('personne'), T('personnes')], voix: [T('voix', {ctx: 'votes'}), T('voix', {ctx: 'votes'})], actes: [T('acte'), T('actes')], maisons: [T('maison'), T('maisons')]};
         const libre = String(o.motLibre || '').trim().slice(0, 30);
         return M[o.mot] || (o.mot === 'autre' && libre ? [libre.replace(/(?<=..)s$/, ''), libre] : [T('unité'), T('unités')]);
     }

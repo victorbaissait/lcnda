@@ -170,14 +170,14 @@
         const tr = r => { const ty = DEP_TY.find(x => x[0] === r.ty) || DEP_TY[0];
             return `<tr><td>${ty[1]} ${esc(T(ty[2]))}</td><td>${esc(r.d)}</td><td>${Number(r.pid) > 0 ? personBtn({id: r.pid, n: `${r.pre} ${r.nom}`.trim()}, o) : `<b>${esc(r.nom)}</b> ${esc(r.pre)}`}</td><td>${esc(r.par)}${r.note ? `<br><small>${esc(r.note)}</small>` : ''}</td><td>${esc(r.vue)}</td>
                 <td>${Number(r.pid) > 0 ? `<span class="enq-k-st is-found">✅ ${esc(T('dans la base'))}</span>` : `<span class="enq-k-st is-todo">⬜ ${esc(T('à ajouter'))}</span>`}${o.ro || o.plain || Number(r.pid) ? '' : ` ${mini(`data-enq-k-dep-edit="${esc(r.id)}"`, '✎', T('Modifier'))}${mini(`data-enq-k-dep-del="${esc(r.id)}"`, '×', T('Retirer'))}`}</td></tr>`; };
-        return `${head}<div class="enq-k-scroll"><table class="enq-k-table enq-k-dep"><thead><tr><th>${esc(T('Acte'))}</th><th>${esc(T('Date'))}</th><th>${esc(T('Nom'))}</th><th>${esc(T('Parents, témoins'))}</th><th>${esc(T('Vue'))}</th><th></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${t}`;
+        return `${head}<div class="enq-k-scroll"><table class="enq-k-table enq-k-dep"><thead><tr><th>${esc(T('Acte'))}</th><th>${esc(T('Date'))}</th><th>${esc(T('Nom', {ctx: 'surname'}))}</th><th>${esc(T('Parents, témoins'))}</th><th>${esc(T('Vue'))}</th><th></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${t}`;
     }
     function depRowDialog(H, ref, rid) {
         const c = H.getC(ref), r = arr(c?.rows).find(x => x.id === rid) || {ty: arr(c?.rows).slice(-1)[0]?.ty || 'bapteme', sx: 'unknown'};
         const dlg = H.dialog('enq-k-dep-dlg', T('DÉPOUILLEMENT'), `📖 ${T(rid ? 'Modifier l’acte' : 'Un acte')}`, `<div class="form-grid enq-k-form">
             <label>${esc(T('Acte'))}<select name="ty">${DEP_TY.map(x => `<option value="${x[0]}"${x[0] === r.ty ? ' selected' : ''}>${x[1]} ${esc(T(x[2]))}</option>`).join('')}</select></label>
             <label>${esc(T('Date'))}<input name="d" maxlength="80" value="${esc(r.d || '')}" placeholder="12 mars 1784"></label>
-            <label>${esc(T('Nom'))}<input name="nom" maxlength="80" value="${esc(r.nom || '')}" required></label><label>${esc(T('Prénom'))}<input name="pre" maxlength="80" value="${esc(r.pre || '')}"></label>
+            <label>${esc(T('Nom', {ctx: 'surname'}))}<input name="nom" maxlength="80" value="${esc(r.nom || '')}" required></label><label>${esc(T('Prénom'))}<input name="pre" maxlength="80" value="${esc(r.pre || '')}"></label>
             <label>${esc(T('Sexe'))}<select name="sx"><option value="unknown">?</option><option value="male"${r.sx === 'male' ? ' selected' : ''}>${esc(T('Homme'))}</option><option value="female"${r.sx === 'female' ? ' selected' : ''}>${esc(T('Femme'))}</option></select></label>
             <label>${esc(T('Vue (page)'))}<input name="vue" maxlength="40" value="${esc(r.vue || '')}"></label>
             <label class="span-2">${esc(T('Parents, témoins'))}<input name="par" maxlength="200" value="${esc(r.par || '')}"></label><label class="span-2">${esc(T('Note'))}<input name="note" maxlength="400" value="${esc(r.note || '')}"></label></div>`);
@@ -280,7 +280,7 @@
         const a = arr(H.getC(ref)?.arts).find(x => x.id === aid) || {};
         const dlg = H.dialog('enq-k-pr-dlg', T('REVUE DE PRESSE'), `📰 ${T(aid ? 'Modifier l’article' : 'Un article')}`, `<div class="form-grid enq-k-form">
             <label class="span-2">${esc(T('Titre'))}<input name="t" maxlength="200" value="${esc(a.t || '')}" required></label>
-            <label>${esc(T('Journal'))}<input name="j" maxlength="120" value="${esc(a.j || '')}"></label><label>${esc(T('Date'))}<input name="d" maxlength="80" value="${esc(a.d || '')}" placeholder="14 juillet 1902"></label>
+            <label>${esc(T('Journal', {ctx: 'newspaper'}))}<input name="j" maxlength="120" value="${esc(a.j || '')}"></label><label>${esc(T('Date'))}<input name="d" maxlength="80" value="${esc(a.d || '')}" placeholder="14 juillet 1902"></label>
             <label>${esc(T('Page'))}<input name="p" maxlength="40" value="${esc(a.p || '')}"></label><label>${esc(T('Adresse (lien)'))}<input name="url" type="url" maxlength="2000" value="${esc(a.url || '')}" placeholder="https://"></label>
             <label class="span-2">${esc(T('Extrait'))}<textarea name="x" rows="4" maxlength="3000">${esc(a.x || '')}</textarea></label></div>`);
         dlg.querySelector('form').addEventListener('submit', ev => {

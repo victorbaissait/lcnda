@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -29,7 +30,7 @@
 
     const KINDS = [['naissance', 'Naissances', 'Naissance'], ['mariage', 'Mariages', 'Mariage'], ['deces', 'Décès', 'Décès'], ['mixte', 'Plusieurs sortes (colonne « sorte d’acte »)', '']];
     const ACT = {naissance: 'Naissance', mariage: 'Mariage', deces: 'Décès', autre: 'Autre'};
-    const ROLES = [['nom', 'Nom'], ['prenoms', 'Prénoms'], ['date', 'Date'], ['sorte', 'Sorte d’acte'], ['annee', 'Année'], ['notes', 'N° / notes'], ['ignore', 'À ignorer']];
+    const ROLES = [['nom', SENS('Nom', 'surname')], ['prenoms', 'Prénoms'], ['date', 'Date'], ['sorte', 'Sorte d’acte'], ['annee', 'Année'], ['notes', 'N° / notes'], ['ignore', 'À ignorer']];
     const roleLabel = r => (ROLES.find(x => x[0] === r) || ['', r])[1];
     /** gabarits de tables connus : colonnes (début, fin en fraction de la largeur, rôle) */
     const TEMPLATES = [
@@ -373,7 +374,7 @@
                 <div class="h-td-s4-grid">
                     <div class="h-td-strip-wrap"><span class="pk-lab" data-td-strip-lab>${i18n('La ligne sur l’image')}</span><canvas class="h-td-strip" data-td-strip height="60"></canvas></div>
                     <p class="muted small">${td.read === 'manual' ? i18n('Saisis chaque ligne en regardant la bande au-dessus.') : i18n('Ce que l’app a lu : corrige ce qui est faux (les cases peu sûres sont en jaune).')} ${period() ? i18n('Entrée ou ↓ : ligne suivante ; ↑ : ligne d’avant. Les dates sans année prennent l’année de la ligne d’avant (table de {a} à {b}).', {a: String(period().y1), b: String(period().y2)}) : i18n('Entrée ou ↓ : ligne suivante ; ↑ : ligne d’avant. Les dates sans année prennent l’année de la ligne d’avant.')}</p>
-                    <div class="h-td-gridwrap"><table class="data-table h-td-grid"><thead><tr><th>${i18n('N°')}</th><th>${i18n('Nom')}</th><th>${i18n('Prénoms')}</th>${hasAnnee ? `<th>${i18n('Année')}</th>` : ''}<th>${i18n('Date')}</th><th>${i18n('Sorte')}</th>${hasNotes ? `<th>${i18n('N° / notes')}</th>` : ''}<th></th></tr></thead><tbody data-td-tbody></tbody></table></div>
+                    <div class="h-td-gridwrap"><table class="data-table h-td-grid"><thead><tr><th>${i18n('N°')}</th><th>${i18n('Nom', {ctx: 'surname'})}</th><th>${i18n('Prénoms')}</th>${hasAnnee ? `<th>${i18n('Année')}</th>` : ''}<th>${i18n('Date')}</th><th>${i18n('Sorte')}</th>${hasNotes ? `<th>${i18n('N° / notes')}</th>` : ''}<th></th></tr></thead><tbody data-td-tbody></tbody></table></div>
                     <div class="h-td-row-actions"><button type="button" class="button small secondary" data-td-addrow>＋ ${i18n('Ajouter une ligne')}</button><span class="muted small" data-td-count></span></div>
                 </div></div>`;
             const tb = body.querySelector('[data-td-tbody]');

@@ -760,7 +760,7 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
         $v = fc_fact_value($pdo, $id, $f, $priv);
         if ($v === null) { continue; }
         if ($f === 'occupation') { $v = fc_redact((string) $v, $names); }
-        $facts[] = ['field' => $f, 'label' => i18n_t(FC_FIELD_LABELS[$f]), 'type' => $type, 'value' => $v];
+        $facts[] = ['field' => $f, 'label' => i18n_t(FC_FIELD_LABELS[$f], [], $f === 'last_name' ? 'surname' : ''), 'type' => $type, 'value' => $v];
     }
     // les autres événements (pas les quatre ci-dessus) : sorte, date, lieu — jamais leur description
     $ev = $pdo->prepare("SELECT t.label, e.date_text, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE e.person_id=? AND COALESCE(t.gedcom_tag,'') NOT IN ('BIRT','CHR','BAPM','DEAT','BURI') ORDER BY COALESCE(e.year,9999), e.id LIMIT 60");
@@ -1025,7 +1025,7 @@ function fc_prop(PDO $pdo, int $id): ?array
 function fc_prop_summary(string $kind, string $field, mixed $old, mixed $new): string
 {
     return match ($kind) {
-        'fait' => i18n_t(FC_FIELD_LABELS[$field] ?? $field) . ' : ' . (fc_value_text($old) !== '' ? fc_value_text($old) . ' → ' : '') . fc_value_text($new),
+        'fait' => i18n_t(FC_FIELD_LABELS[$field] ?? $field, [], $field === 'last_name' ? 'surname' : '') . ' : ' . (fc_value_text($old) !== '' ? fc_value_text($old) . ' → ' : '') . fc_value_text($new),
         'note' => i18n_t('souvenir') . ' : « ' . mb_substr((string) ($new['text'] ?? ''), 0, 80) . ' »',
         'photo' => i18n_t('nouvelle photo') . ((string) ($new['caption'] ?? '') !== '' ? ' « ' . $new['caption'] . ' »' : ''),
         'personne' => i18n_t(['enfant' => 'nouvel enfant', 'conjoint' => 'nouveau conjoint', 'parent' => 'nouveau parent'][$field] ?? 'nouvelle personne') . ' : ' . trim(($new['first_name'] ?? '') . ' ' . mb_strtoupper((string) ($new['last_name'] ?? ''))),

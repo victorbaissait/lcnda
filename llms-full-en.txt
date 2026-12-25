@@ -26,7 +26,7 @@ Click the ❓ Help button at the top, then “▶ Guided tour” at the bottom o
 
 ### What is the first-launch screen for (“I want to do something else”, sample database)?
 
-The very first time an empty database is opened, under “Create and open the database”, the link “I want to do something else ▾” offers 9 uses (🌳 genealogy, 🐾 animal lineage, 🔭 counting animals, 🏠 house or village, 🎨 artist, 📚 archives, 🔤 surname, 🏭 company, ✨ memories): the app then only shows the useful tabs, without deleting anything. You can also import (Hérédis, MacFamilyTree, GEDCOM), “Start with an empty database” or “🧪 Try with a sample database”: an imaginary family (5 generations, nobody born after 1950, nobody living) kept separately in “My genealogies”, with a “🧪 Sample database” banner to go back to your genealogy. To change later: Settings → “Menus and column” → “Screens shown” tab (🧭 How you use the app, several uses at once); the first screen and “🧭 See the first launch again” are in the “Opening” tab.
+The very first time an empty database is opened, under “Create and open the database”, the link “I want to do something else ▾” offers 9 uses (🌳 genealogy, 🐾 animal lineage, 🔭 counting animals, 🏠 house or village, 🎨 artist, 📚 archives, 🔤 surname, 🏭 company, ✨ memories): the app then only shows the useful tabs, without deleting anything. You can also import (Hérédis, MacFamilyTree, GEDCOM), “Start with an empty database” or “🧪 Try with a sample database”: an imaginary family (5 generations, nobody born after 1950, nobody living) kept separately in “My genealogies”, with a “🧪 Sample database” banner to go back to your genealogy. To change later: Settings → “Menus and column” → “Screens shown” tab (🧭 How you use the app, several uses at once); the first screen and “🧭 See the first launch again” are in the “Startup” tab.
 
 ### What was the weather on the day of a birth, a marriage or a death (weather of the past)?
 
@@ -722,7 +722,7 @@ In the ⋯ of a list’s toolbar, “🔗 Go to…” opens your shortcuts: at f
 
 ### How do I add a tab to the menu?
 
-Le petit « ＋ » gris au bout du menu (ou Réglages → Menus et colonne → onglet « Menu » → « ＋ Ajouter un onglet… ») : coche une carte, l’onglet arrive à la fin du menu, avant Réglages (« ↶ Annuler » dans le message). Les cartes « conseillé pour toi » suivent ton usage de l’app. Décocher cache l’onglet ; un raccourci se « Retire » dans « Ordre et noms du menu principal ». Un onglet ajouté à la main n’est jamais caché par un changement d’usage. La case « Montrer le ＋ au bout du menu » l’enlève ; pas de ＋ en mode consultation ni en mode simple. Il y a 71 onglets possibles : Battues, Tableaux, Cousinades, Sources, Lieux, Doutes et preuves… La fenêtre peut aussi se ranger par thèmes (« ⇄ Passer à la nouvelle fenêtre » en haut de la fenêtre, « ⇄ Revenir à l’ancienne fenêtre » pour revenir, ou Réglages → Menus → ⚙️ Réglages avancés) : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, et 👁 « Ne plus me le proposer » (« ↶ Annuler » ; « Montrer aussi ceux que j’ai masqués » les fait revenir).
+The small grey “＋” at the end of the menu (or Settings → Menus and column → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or simple mode. There are 71 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“⇄ Switch to the new window” at the top of the window, “⇄ Back to the old window” to go back, or Settings → Menus → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
 
 ### Can I have the collections or a village record in the top menu?
 
@@ -3856,7 +3856,7 @@ It is kept encrypted: in the desktop app, with the system keychain; in the brows
 
 ### 🔎 How do I search for free images (Openverse, Smithsonian, Rijksmuseum…) and keep them?
 
-First set up the service in “🔑 Even more services” (a key for Smithsonian, DPLA and BHL; “Switch on” for Openverse, DigitalNZ, the Deutsche Digitale Bibliothek and the Rijksmuseum). Then ⌘K → “Openverse” (or “🔎 Online collections” in “Date by fashion”): choose where to search, type words. Each result keeps its source and licence ↗. “＋ Keep” exists only for an image free for any use (Smithsonian CC0, Openverse free licences): it goes into the media with its source, licence and author, with “↶ Undo”. The others: the record and its link only. What is sent: the search words; the name of a living or confidential person is refused.
+First set up the service in “🔑 Even more services” (a key for Smithsonian, DPLA and BHL; “Turn on” for Openverse, DigitalNZ, the Deutsche Digitale Bibliothek and the Rijksmuseum). Then ⌘K → “Openverse” (or “🔎 Online collections” in “Date by fashion”): choose where to search, type words. Each result keeps its source and licence ↗. “＋ Keep” exists only for an image free for any use (Smithsonian CC0, Openverse free licences): it goes into the media with its source, licence and author, with “↶ Undo”. The others: the record and its link only. What is sent: the search words; the name of a living or confidential person is refused.
 
 ### 🇺🇸 How do I search American libraries (DPLA)?
 
@@ -3872,7 +3872,7 @@ Old books on botany, horticulture and farming. Create an account on biodiversity
 
 ### 🌦 Can I get past weather outside France (NOAA)?
 
-Yes, where a station existed. “🔑 Even more services” → NOAA: tick “Switch on” (the service’s new address needs no key). Then open the weather of an event dated to the day whose place is on the map: “🌦 NOAA: the nearest station that day” gives the minimum, maximum, rain and snow from a station within 60 km, with its source ↗. What is sent: the rounded position and the date; nothing for a living or confidential person. Public-domain data in the United States, CC0 elsewhere.
+Yes, where a station existed. “🔑 Even more services” → NOAA: tick “Turn on” (the service’s new address needs no key). Then open the weather of an event dated to the day whose place is on the map: “🌦 NOAA: the nearest station that day” gives the minimum, maximum, rain and snow from a station within 60 km, with its source ↗. What is sent: the rounded position and the date; nothing for a living or confidential person. Public-domain data in the United States, CC0 elsewhere.
 
 ### 🚗 How do I work out household trips for a family reunion?
 

@@ -13,10 +13,11 @@
     if (typeof module === 'object' && module.exports) module.exports = M; else root.LCNDA_INVENTAIRES = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     /** les sortes : [pictogramme, nom, nom court] */
     const KINDS = {
         ec: ['📖', 'Registres paroissiaux et d’état civil', 'Registres'], td: ['📇', 'Tables décennales', 'Tables'], not: ['✒️', 'Notaires', 'Notaires'],
-        enr: ['🧾', 'Enregistrement, contrôle des actes', 'Enregistrement'], hyp: ['🏦', 'Hypothèques', 'Hypothèques'], cad: ['🗺', 'Cadastre, compoix, terriers', 'Cadastre'],
+        enr: ['🧾', 'Enregistrement, contrôle des actes', SENS('Enregistrement', 'registration')], hyp: ['🏦', 'Hypothèques', 'Hypothèques'], cad: ['🗺', 'Cadastre, compoix, terriers', 'Cadastre'],
         rec: ['🏠', 'Recensements', 'Recensements'], mil: ['🎖️', 'Armée, recrutement', 'Armée'], jp: ['⚖️', 'Justices de paix', 'Justice de paix'],
         jus: ['🏛', 'Tribunaux et justices d’autrefois', 'Tribunaux'], pri: ['⛓', 'Prisons', 'Prisons'], hop: ['🏥', 'Hôpitaux, hospices, enfants assistés', 'Hôpitaux'],
         com: ['🏘', 'Archives de la commune', 'Commune'], eco: ['🎒', 'Écoles', 'Écoles'], fam: ['👪', 'Familles et seigneuries', 'Familles'],

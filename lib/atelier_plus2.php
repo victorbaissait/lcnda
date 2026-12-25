@@ -241,7 +241,7 @@ function txp2_releve(PDO $pdo, string $scope, int $actId, bool $private, array $
         }
     }
     if ($keys) { array_multisort($keys, $rows); }
-    $cols = [['date', 'Date'], ['type', 'Type d’acte'], ['nom', 'Nom'], ['prenom', 'Prénom'], ['pere', 'Père'], ['mere', 'Mère'], ['conjoint', 'Conjoint'], ['parrain', 'Parrain'], ['marraine', 'Marraine'],
+    $cols = [['date', 'Date'], ['type', 'Type d’acte'], ['nom', i18n_t('Nom', [], 'surname')], ['prenom', 'Prénom'], ['pere', 'Père'], ['mere', 'Mère'], ['conjoint', 'Conjoint'], ['parrain', 'Parrain'], ['marraine', 'Marraine'],
         ['temoins', 'Témoins'], ['lieu', 'Lieu'], ['cote', 'Cote'], ['vue', 'Vue'], ['notes', 'Notes']];
     if ($relu) { $cols[] = ['relu', 'Relu']; }
     return ['columns' => array_map(static fn($c) => [$c[0], i18n_t($c[1])], $cols), 'rows' => $rows, 'hidden' => ['private' => $nPriv, 'recent' => $nRecent] + ($skipUnrev ? ['unreviewed' => $nUnrev] : []), 'total' => count($ids)];

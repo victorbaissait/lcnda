@@ -16,6 +16,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -67,7 +68,7 @@
     const fld = (name, label, value = '', a = '') => `<label>${esc(label)}<input name="${esc(name)}" value="${esc(value ?? '')}" autocomplete="off" ${a}></label>`;
     const readText = f => f.arrayBuffer().then(b => window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(new Uint8Array(b)).text : new TextDecoder().decode(b));
     function fieldsHtml(kind, v) {
-        if (kind === 'auteur') return `${fld('last', 'Nom', v.last)}${fld('first', 'Prénoms', v.first)}
+        if (kind === 'auteur') return `${fld('last', SENS('Nom', 'surname'), v.last)}${fld('first', 'Prénoms', v.first)}
             ${fld('birth_date', 'Naissance (date)', v.birth_date, 'data-ui-date placeholder="26 février 1802"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
             ${fld('death_date', 'Mort (date)', v.death_date, 'data-ui-date')}${fld('death_place', 'Lieu de la mort', v.death_place)}
             ${fld('idref', 'Identifiant IdRef (PPN)', v.idref, 'placeholder="026927608"')}${fld('ark', 'Identifiant BnF (ark)', v.ark, 'placeholder="cb119079302"')}${fld('isni', 'ISNI', v.isni)}

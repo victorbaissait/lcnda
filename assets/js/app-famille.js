@@ -7,13 +7,14 @@
  * l'invitation (#inv=…) est lue puis retirée de l'adresse : elle ne part jamais dans une adresse demandée au serveur. */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const I = window.LCNDA_I18N;
     const t = (s, v) => (I ? I.t(s, v) : String(s).replace(/\{(\w+)\}/g, (_, k) => (v && k in v ? v[k] : `{${k}}`)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const root = document.getElementById('fam');
     if (!root) return;
     const S = {csrf: '', g: '', state: null, person: null, invite: '', code: '', busy: false};
-    const LABELS = {first_name: 'Prénom', last_name: 'Nom', occupation: 'Métier', BIRT: 'Naissance', BAPM: 'Baptême', DEAT: 'Décès', BURI: 'Inhumation'};
+    const LABELS = {first_name: 'Prénom', last_name: SENS('Nom', 'surname'), occupation: 'Métier', BIRT: 'Naissance', BAPM: 'Baptême', DEAT: 'Décès', BURI: 'Inhumation'};
     const ROLE = {lire: '👁 lire', proposer: '✎ proposer', branche: '🌿 modifier une branche', gerer: '⚙ gérer'};
 
     // l'invitation venue du lien ou du QR code : lue une fois, puis retirée de l'adresse
@@ -218,7 +219,7 @@
             ${kind === 'photo' ? `<label>${esc(t('La photo'))}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
                 <label>${esc(t('Ce qu’on y voit'))}<input name="caption" placeholder="${esc(t('ex. Antoine et Marie devant la ferme, vers 1925'))}"></label>
                 <label>${esc(t('D’où ça vient ?'))}<input name="origin" placeholder="${esc(t('ex. album de ma grand-mère'))}"></label>` : ''}
-            ${pers ? `<div class="fam-two"><label>${esc(t('Prénom'))}<input name="first_name" data-fam-sim></label><label>${esc(t('Nom'))}<input name="last_name" data-fam-sim value="${kind === 'enfant' ? esc(d.person.last_name) : ''}"></label></div>
+            ${pers ? `<div class="fam-two"><label>${esc(t('Prénom'))}<input name="first_name" data-fam-sim></label><label>${esc(t('Nom', {ctx: 'surname'}))}<input name="last_name" data-fam-sim value="${kind === 'enfant' ? esc(d.person.last_name) : ''}"></label></div>
                 <label>${esc(t('Sexe'))}<select name="gender"><option value="unknown">${esc(t('je ne sais pas'))}</option><option value="female">${esc(t('femme'))}</option><option value="male">${esc(t('homme'))}</option></select></label>
                 <div class="fam-two"><label>${esc(t('Naissance : date'))}<input name="birth_date" data-fam-sim></label><label>${esc(t('Naissance : lieu'))}<input name="birth_place"></label></div>
                 <div class="fam-two"><label>${esc(t('Décès : date'))}<input name="death_date"></label><label>${esc(t('Décès : lieu'))}<input name="death_place"></label></div>

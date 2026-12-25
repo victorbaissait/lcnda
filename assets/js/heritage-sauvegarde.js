@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI || {};
@@ -280,8 +281,8 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 3000), {once: true}); else setTimeout(start, 3000);
 
     /* ═══════════ 🔄 Deux ordinateurs (section de « Travail à deux ») ═══════════ */
-    const FIELD = {first_name: 'Prénom', last_name: 'Nom', middle_name: 'Autres prénoms', gender: 'Sexe', occupation: 'Métier', nickname: 'Surnom', title: 'Titre', body: 'Texte', date_text: 'Date', year: 'Année',
-        place_id: 'Lieu', place_text: 'Lieu (texte)', description: 'Description', name: 'Nom', county: 'Département', country: 'Pays', author: 'Auteur', publication: 'Publication', url: 'Adresse',
+    const FIELD = {first_name: 'Prénom', last_name: SENS('Nom', 'surname'), middle_name: 'Autres prénoms', gender: 'Sexe', occupation: 'Métier', nickname: 'Surnom', title: 'Titre', body: 'Texte', date_text: 'Date', year: 'Année',
+        place_id: 'Lieu', place_text: 'Lieu (texte)', description: 'Description', name: SENS('Nom', 'surname'), county: 'Département', country: 'Pays', author: 'Auteur', publication: 'Publication', url: 'Adresse',
         text: 'Texte', filename: 'Fichier', transcription: 'Transcription', note: 'Note', page: 'Page', quality: 'Qualité', notes: 'Notes', event_type_id: 'Sorte d’événement', is_living: 'Vivant',
         partner1_id: 'Partenaire 1', partner2_id: 'Partenaire 2', child_id: 'Enfant', entity_type: 'Posée sur', entity_id: 'Fiche', sex: 'Sexe', age: 'Âge', cause: 'Cause'};
     const shown = v => v === null || v === undefined || v === '' ? '<span class="muted">—</span>' : esc(typeof v === 'object' ? JSON.stringify(v) : v);

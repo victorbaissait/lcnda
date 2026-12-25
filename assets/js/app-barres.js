@@ -474,5 +474,14 @@
         else { menu.classList.remove('bar-menu-open'); menu.style.cssText = ''; } }, true);
     window.addEventListener('scroll', e => document.querySelectorAll('[data-bar-key] > details.ui-ph-more[open]').forEach(d => { if (!(e.target instanceof Node && d.contains(e.target))) placeMenu(d); }), true); // (pas quand on fait défiler le menu lui-même)
 
+    /* 📱 sur un téléphone, la page entière défile sous la barre du haut (collée) : « aller à un bloc », Tab, un lien vers une section
+     * s'arrêtent juste sous elle, pas derrière (scroll-padding ne se transmet pas aux enfants : aucun style à recalculer) */
+    const tb = document.querySelector('.topbar');
+    if (tb && typeof ResizeObserver === 'function') {
+        let was = '';
+        const pad = () => { const h = /sticky|fixed/.test(getComputedStyle(tb).position) ? tb.offsetHeight : 0, v = h && h < innerHeight / 2 ? `${h + 8}px` : ''; if (v !== was) document.documentElement.style.scrollPaddingTop = was = v; };
+        new ResizeObserver(pad).observe(tb); window.addEventListener('resize', pad);
+    }
+
     UI.bars = {KEY, STATES, prefsOf, savePrefs, prepare, plan, arrange, fit, open, autoKey, readOnly, schedule, nameOf, display, tool, rich, holds, menuOrder};
 })();

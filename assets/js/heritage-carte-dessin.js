@@ -13,6 +13,7 @@
  *  Textes : assets/i18n/src/carte-donnees-dessin.tsv. Essai : tests/test-carte-donnees-dessin.js. */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m)));
@@ -83,7 +84,7 @@
     const feats = (tool, st) => tool.dataOf(st.lid)?.features || [];
     const isPt = g => /Point$/.test(g?.type || ''), isPoly = g => /Polygon$/.test(g?.type || '');
 
-    const TOOLS = [['pts', '↖', 'Points', 'Glisse un point ; le petit rond au milieu d’un bord en ajoute un.'], ['edge', '⟷', 'Bouger un bord', 'Glisse un bord : les deux bouts suivent, et la voisine aussi.'], ['move', '✥', 'Déplacer la forme', 'Glisse la forme entière.'],
+    const TOOLS = [['pts', '↖', SENS('Points', 'points'), 'Glisse un point ; le petit rond au milieu d’un bord en ajoute un.'], ['edge', '⟷', 'Bouger un bord', 'Glisse un bord : les deux bouts suivent, et la voisine aussi.'], ['move', '✥', 'Déplacer la forme', 'Glisse la forme entière.'],
         ['add', '✎', 'Nouvelle forme', 'Pose les points, puis « Finir ».'], ['split', '✂', 'Couper', 'Trace une ligne qui traverse la forme de part en part.'], ['hole', '◎', 'Trou', 'Trace le contour du trou dans la forme choisie.'], ['part', '⊕', 'Île', 'Trace un morceau de plus pour la forme choisie.'], ['reshape', '〰', 'Remodeler un bord', 'Trace le nouveau bord : il doit traverser l’ancien deux fois.']];
     const DRAWS = ['add', 'split', 'hole', 'part', 'reshape'];
 

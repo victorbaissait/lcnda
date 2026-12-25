@@ -995,7 +995,7 @@ function meteo_about_data(): array
     foreach (meteo_files() as $f) { $pdo = meteo_pdo($f['path']); if ($pdo) { $v = $pdo->query("SELECT value FROM meta WHERE key='relief_countries'")->fetchColumn(); foreach (array_filter(explode(',', (string) $v)) as $c) { $rc[$c] = METEO_COUNTRY_NAMES[$c] ?? $c; } } }
     foreach ($rows as &$row) { if ($row['id'] === 'copdem' && $rc) { $row['in'] = 'Socle : ' . implode(', ', $rc); $row['countries'] = array_keys($rc); } }
     unset($row);
-    $rows[] = ['id' => 'normals', 'nom' => 'Normales', 'what' => 'Moyennes sur 30 ans par station et par mois', 'years' => '1901–1930 → 1991–2020', 'in' => 'Socle', 'licence' => 'Calculées par l’app depuis les sources ci-dessus', 'mention' => '', 'url' => '', 'installed' => []];
+    $rows[] = ['id' => 'normals', 'nom' => i18n_t('Normales', [], 'normals'), 'what' => 'Moyennes sur 30 ans par station et par mois', 'years' => '1901–1930 → 1991–2020', 'in' => 'Socle', 'licence' => 'Calculées par l’app depuis les sources ci-dessus', 'mention' => '', 'url' => '', 'installed' => []];
     return ['sources' => $rows];
 }
 

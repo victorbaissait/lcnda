@@ -201,7 +201,7 @@ function cp_fold(string $s): string { return function_exists('picker_fold') ? pi
 /** sens des codes « MOD » de l'INSEE */
 function cp_mod_label(int $mod): string
 {
-    return [10 => 'changement de nom', 20 => 'création', 21 => 'rétablissement', 30 => 'suppression', 31 => 'fusion simple', 32 => 'création de commune nouvelle', 33 => 'fusion-association',
+    return [10 => 'changement de nom', 20 => 'création', 21 => 'rétablissement', 30 => i18n_t('suppression', [], 'abolition'), 31 => 'fusion simple', 32 => 'création de commune nouvelle', 33 => 'fusion-association',
         34 => 'fusion-association devenue fusion simple', 35 => 'suppression de commune déléguée', 41 => 'changement de code (département)', 50 => 'changement de code (chef-lieu)', 70 => 'commune associée devenue déléguée'][$mod] ?? 'changement';
 }
 

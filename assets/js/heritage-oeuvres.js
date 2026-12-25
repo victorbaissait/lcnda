@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const A = () => window.LCNDA_APP, X = () => window.LCNDA_EXT || {}, P = () => window.LCNDA_PICKER || window.LCNDA_APP;
@@ -24,7 +25,7 @@
         {key: 'visual', icon: '🖼️', label: 'Arts visuels', domain: 'art', chain: 'Chaînes : Gravure → états → tirages · Sculpture → modèle → fontes · Photo → négatif → tirages → éditions · Installation → lieux successifs'},
         {key: 'music', icon: '🎵', label: 'Musique', domain: 'music', chain: 'Chaîne : Œuvre → mouvements → interprétations → enregistrements → parutions'},
         {key: 'stage', icon: '🎭', label: 'Scène', domain: 'film', chain: 'Chaîne : Œuvre → mise en scène / production → représentations (setlist, distribution du soir) → tournée'},
-        {key: 'writing', icon: '✍️', label: 'Écrit', domain: 'books', chain: 'Chaînes : Texte → éditions → exemplaires · BD : série → albums → planches originales'},
+        {key: 'writing', icon: '✍️', label: SENS('Écrit', 'writing'), domain: 'books', chain: 'Chaînes : Texte → éditions → exemplaires · BD : série → albums → planches originales'},
         {key: 'screen', icon: '🎬', label: 'Image animée et son', domain: 'film', chain: 'Chaîne : Série → saisons → épisodes → diffusions'},
         {key: 'design', icon: '🔨', label: 'Design et métiers d’art', domain: 'art', chain: 'Fiches détaillées : affiche, ferronnerie ; chaque métier de la liste officielle propose son type d’œuvre (bouton ci-dessus)'},
         {key: 'space', icon: '🏛', label: 'Espace et paysage', domain: 'art', chain: 'Chaîne : Projet → plans → chantier → états successifs (transformations, démolition)'},
@@ -122,7 +123,7 @@
     OE.F = F;
     const fromWork = k => { const f = ART.fieldsOf(ART.defs.work || {groups: []}).find(x => x.key === k); return f ? clone(f) : null; };
     const PHOTO = [['face', 'Face'], ['dos', 'Dos'], ['detail', 'Détail'], ['signature', 'Signature, marque'], ['ancienne', 'Photo ancienne'], ['autre', 'Autre']];
-    OE.PRIZE_STATUS = [['laureat', 'lauréat'], ['nomme', 'nommé'], ['or', 'médaille d’or'], ['argent', 'médaille d’argent'], ['bronze', 'médaille de bronze'], ['mention', 'mention']];
+    OE.PRIZE_STATUS = [['laureat', 'lauréat'], ['nomme', SENS('nommé', 'nominated')], ['or', 'médaille d’or'], ['argent', 'médaille d’argent'], ['bronze', 'médaille de bronze'], ['mention', 'mention']];
     /** les groupes communs, à prendre à la carte */
     const G = OE.G = {
         photos: (labels = PHOTO, label = 'Photos') => ({key: 'photos', label, zone: 'left', fields: [{key: 'photos', label, type: 'photos', star: true, labels}]}),

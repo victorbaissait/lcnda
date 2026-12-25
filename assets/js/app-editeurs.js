@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const UI = window.LCNDA_UI = window.LCNDA_UI || {};
     const A = () => window.LCNDA_APP || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -59,7 +60,7 @@
             b._paint = paint; paint(); R.appendChild(b); return b;
         };
         if (magnet) bar.magnetBtn = tog('ed-magnet', '🧲', magnetTitle, 'Aimanter', magnet);
-        if (rulers) bar.rulersBtn = tog('ed-rulers', '📏', rulersTitle, 'Règles', rulers);
+        if (rulers) bar.rulersBtn = tog('ed-rulers', '📏', rulersTitle, SENS('Règles', 'rulers'), rulers);
         if (zoom) { const zc = UI.zoomControl(zoom); R.appendChild(zc); bar.zoom = zc._edZoom; if (wheel) UI.bindZoomWheel(wheel, bar.zoom); }
         bar.setWhere = v => { if (v instanceof Node) { W.textContent = ''; W.appendChild(v); } else if (W.textContent !== String(v ?? '')) W.textContent = String(v ?? ''); };
         const paintHelp = t => { if (Hp.textContent !== t) { Hp.textContent = t; Hp.title = t; } };

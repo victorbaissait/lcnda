@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ART = window.LCNDA_ART, SC = ART?.scene; if (!ART?.define || !SC) return;
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI || {}, P = () => window.LCNDA_PICKER || window.LCNDA_APP, ext = () => window.LCNDA_EXT || {};
@@ -96,7 +97,7 @@
         const decades = [...new Set(all.map(c => Math.floor((SC.dayOf(c.data?.date)?.y || Number(c.year) || 0) / 10) * 10).filter(Boolean))].sort();
         const hasWho = (c, v) => { const id = v && typeof v === 'object' ? Number(v.id) : 0, t = !id ? fold(String(v || '').replace(/^txt:/, '')) : ''; return SC.peopleOf(c).some(p => (id && p.ref.pid === id) || (t && fold(p.name).includes(t))); };
         const hasWork = (c, v) => { const id = v && typeof v === 'object' ? Number(v.id) : 0, t = !id ? fold(String(v || '').replace(/^txt:/, '')) : ''; return SC.rowsOf(c).some(r => (id && SC.rowKey(r, idx) === `i${id}`) || (t && fold(U.refTitle(r.work)).includes(t))); };
-        const FLAGS = [['setlist', 'Avec une setlist'], ['nosetlist', 'Sans setlist'], ['capt', 'Avec une captation'], ['first', 'Avec une 1re fois'], ['subst', 'Avec un remplacement'], ['sold', 'Complet']];
+        const FLAGS = [['setlist', 'Avec une setlist'], ['nosetlist', 'Sans setlist'], ['capt', 'Avec une captation'], ['first', 'Avec une 1re fois'], ['subst', 'Avec un remplacement'], ['sold', SENS('Complet', 'sold-out')]];
         const flagTest = (c, k) => ({setlist: () => SC.rowsOf(c).length > 0, nosetlist: () => !SC.rowsOf(c).length, capt: () => !!(ART.mediaOf(c.data?.sound) || ART.mediaOf(c.data?.video) || c.data?.capt_note), first: () => SC.rowsOf(c).some(r => r.first),
             subst: () => ART.arr(c.data?.cast_night).some(r => r.status === 'remplacant' || r.status === 'doublure'), sold: () => !!c.data?.sold_out}[k] || (() => true))();
         const filters = [

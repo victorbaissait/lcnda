@@ -22,6 +22,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
 
     /* ═════════════ le calcul (sans écran : aussi pour Node) ═════════════ */
@@ -379,7 +380,7 @@
     (ext.dataLists = ext.dataLists || []).push(
         L('tf_ballons', 'tf-ballons', '🎈', 'Ballons montés du siège de Paris (1870-1871)', 'Le monde', 'Wikipédia (CC BY-SA 4.0) ; Wikidata (CC0)', 'https://fr.wikipedia.org/wiki/Ballon_mont%C3%A9', 'ballons',
             async () => (await rowsOf('ballons')).rows.map(r => ({num: r.num, date: r.date, name: r.n, from: r.from, to: r.to, km: r.km, fret: r.fret, lat: r.lat, lon: r.lon, src: wp(r.to_wp) || 'https://fr.wikipedia.org/wiki/Ballon_mont%C3%A9'})),
-            [F('num', 'N°', 'number'), F('date', 'Départ', 'date'), F('name', 'Ballon'), F('from', 'Parti de'), F('to', 'Arrivé à', 'place'), F('km', 'Distance (km)', 'number'), F('fret', 'Il emportait'), F('src', 'Source', 'url')],
+            [F('num', 'N°', 'number'), F('date', 'Départ', 'date'), F('name', SENS('Ballon', 'balloon')), F('from', 'Parti de'), F('to', 'Arrivé à', 'place'), F('km', 'Distance (km)', 'number'), F('fret', 'Il emportait'), F('src', 'Source', 'url')],
             {period: r => [Number(String(r.date).slice(0, 4)) || 1870, Number(String(r.date).slice(0, 4)) || 1871], geo: r => (r.lat !== null && r.lat !== undefined ? [r.lat, r.lon] : null)}),
         L('tf_ponts', 'tf-ponts', '🌉', 'Ponts suspendus de France', 'Le lieu', 'Wikidata (CC0) ; Wikipédia (CC BY-SA 4.0)', 'https://www.wikidata.org/wiki/Q12570', 'ponts',
             async () => (await rowsOf('ponts')).rows.map(r => ({name: r.n, from: r.from, to: r.to, river: r.river, by: r.by, seguin: r.seguin ? T('oui') : '', replaces: r.replaces, commune: r.commune, lat: r.lat, lon: r.lon, src: wd(r.q) || wp(r.frwiki)})),

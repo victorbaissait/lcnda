@@ -13,6 +13,7 @@
     if (typeof window !== 'undefined') window.LCNDA_IMPORTS = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
 
     const LIMITS = {rows: 50000, people: 10000, cell: 2000, bytes: 40 * 1024 * 1024};
     const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/ß/g, 'ss').toLowerCase().replace(/[’'`´]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -247,7 +248,7 @@
         ['id', 'N° de la ligne (pour les liens)', ['n', 'no', 'num', 'numero', 'id', 'ref', 'reference', 'cle', 'identifiant', 'n fiche', 'numero fiche']],
         ['sosa', 'N° Sosa', ['sosa', 'n sosa', 'numero sosa', 'sosa n', 'kekule']],
         ['first', 'Prénom', ['prenom', 'prenoms', 'first name', 'given name', 'givenname', 'pre']],
-        ['last', 'Nom', ['nom', 'nom de famille', 'patronyme', 'last name', 'surname', 'family name']],
+        ['last', SENS('Nom', 'surname'), ['nom', 'nom de famille', 'patronyme', 'last name', 'surname', 'family name']],
         ['full', 'Prénom et nom ensemble', ['nom complet', 'nom et prenom', 'prenom et nom', 'personne', 'name', 'full name', 'identite']],
         ['sex', 'Sexe', ['sexe', 'sex', 'genre', 's', 'gender']],
         ['birth_date', 'Date de naissance', ['naissance', 'date naissance', 'date de naissance', 'ne le', 'nee le', 'birth', 'birth date', 'date naiss', 'n le']],

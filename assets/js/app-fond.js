@@ -34,6 +34,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const PHOTO_KEY = 'genealogie-bg-photo';
@@ -56,7 +57,7 @@
         ['herbier', 'Herbier', 'feuilles séchées en filigrane'], ['boussole', 'Rose des vents', 'une boussole en filigrane'], ['constellation', 'Constellation', 'étoiles reliées par des traits fins'],
         // un seul catalogue pour les pages et les tableaux (heritage-boards-fonds.js) : les fonds des tableaux, et d'autres en plus
         ['papier', 'Papier', 'crème doux, comme une feuille ancienne'], ['calque', 'Papier calque', 'voile bleuté, fibres légères'], ['pastel', 'Pastel doux', 'rose, vert d’eau et bleu, en fondu'],
-        ['traits', 'Lignes', 'de simples lignes horizontales'], ['seyes', 'Cahier d’écolier', 'grands carreaux et marge rouge (Seyès)'], ['croix', 'Petites croix', 'des petits + bien alignés'],
+        ['traits', SENS('Lignes', 'lines'), 'de simples lignes horizontales'], ['seyes', 'Cahier d’écolier', 'grands carreaux et marge rouge (Seyès)'], ['croix', 'Petites croix', 'des petits + bien alignés'],
         ['hachures', 'Hachures', 'fines diagonales'],
         ['vichy', 'Vichy', 'carreaux de nappe, croisés'], ['abeille', 'Nid d’abeille', 'petites alvéoles régulières'], ['mosaique', 'Mosaïque', 'petits carreaux posés à la main'],
         ['pointcroix', 'Point de croix', 'une broderie de petits x'], ['rayfleurs', 'Rayures fleuries', 'papier peint à fleurettes'],

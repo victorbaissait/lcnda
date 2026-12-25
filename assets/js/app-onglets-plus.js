@@ -380,7 +380,7 @@
             const chips = `<div class="tp-themes" role="group" aria-label="${esc(i18n('Thèmes'))}">${[['', '', 'Tous'], ...THEMES].map(t => `<button type="button" class="tp-chip" data-tp-th="${t[0]}" aria-pressed="${R.th === t[0]}">${esc(t[0] ? themeLabel(t) : i18n('Tous'))}</button>`).join('')}</div>`;
             const now = `${i18n((SORTS.find(x => x[0] === R.sort) || SORTS[0])[1])} · ${i18n(R.view === 'compact' ? 'En liste serrée' : 'En cartes')}`;
             const arrange = `<details class="tp-arrange"${dlgState.arrOpen ? ' open' : ''} data-tp-arrange><summary>${esc(i18n('⚙️ Ranger et afficher'))} <small class="muted">— ${esc(now)}</small></summary>
-                <fieldset><legend>${esc(i18n('Ranger'))}</legend>${radios('tp-sort', SORTS, R.sort)}</fieldset>
+                <fieldset><legend>${esc(i18n('Ranger', {ctx: 'sort'}))}</legend>${radios('tp-sort', SORTS, R.sort)}</fieldset>
                 <fieldset><legend>${esc(i18n('Afficher'))}</legend>${radios('tp-view', VIEWS, R.view)}</fieldset>
                 <label class="checkbox-line"><input type="checkbox" data-tp-showhid ${R.showHidden ? 'checked' : ''}> ${esc(i18n('Montrer aussi ceux que j’ai masqués'))}${nHid ? ` (${nHid})` : ''}</label></details>`;
             let body;

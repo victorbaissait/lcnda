@@ -24,6 +24,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     // 🌐 la traduction (docs/I18N.md) : dans Node (tests), le français, variables remplacées ; les nombres d’une phrase passent par String()
     const i18n = (s, v) => { const I = root.LCNDA_I18N; if (I && I.t) return I.t(s, v); return v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s; };
@@ -248,7 +249,7 @@
         gourmand: ['🍰', 'Gourmand·e', 'a faim plus vite, mais un repas lui remonte le moral'], bricoleur: ['🔧', 'Bricoleur·se', 'construit et répare plus vite'],
         optimiste: ['🌞', 'Optimiste', 'le moral baisse deux fois moins vite'], ronchon: ['😤', 'Ronchon·ne', 'le moral baisse plus vite, se fâche facilement'],
         dormeur: ['😴', 'Gros·se dormeur·se', 'a besoin de plus de sommeil'], sociable: ['🤝', 'Sociable', 'se fait vite des amis'],
-        solitaire: ['🌲', 'Solitaire', 'la foule lui pèse ; dehors, se débrouille mieux'], propre: ['🧽', 'Maniaque', 'être sale lui mine le moral']};
+        solitaire: ['🌲', SENS('Solitaire', 'loner'), 'la foule lui pèse ; dehors, se débrouille mieux'], propre: ['🧽', 'Maniaque', 'être sale lui mine le moral']};
     const TRAIT_KEYS = Object.keys(TRAITS);
     const TRAIT_OPP = {courageux: ['peureux'], peureux: ['courageux'], optimiste: ['ronchon'], ronchon: ['optimiste'], sociable: ['solitaire'], solitaire: ['sociable']};
     /** 🎚️ les niveaux de difficulté : usure des besoins, réserves de départ, force des pillards, pannes, ce qui revient en ville */
@@ -380,7 +381,7 @@
         gateau: {ico: '🎂', name: 'Gâteau', in: {farine: 2, nourriture: 1}, faim: 60, mood: 15, cook: true, chain: true},
         famille: {ico: '👵', name: 'La recette de famille', in: {nourriture: 1.5, plantes: 1}, faim: 80, mood: 12, cook: true, lore: true}};
     /** 🎨 la décoration (4 par étage) : [icône, nom, coût, moral par heure] */
-    const DECOS = {papier: ['🧻', 'Papier peint', {tissu: 2, colle: 2}, 0.04], tableau: ['🖼️', 'Tableau', {bois: 1, tissu: 1}, 0.04], tapis: ['🟫', 'Tapis', {tissu: 3}, 0.04],
+    const DECOS = {papier: ['🧻', 'Papier peint', {tissu: 2, colle: 2}, 0.04], tableau: ['🖼️', SENS('Tableau', 'painting'), {bois: 1, tissu: 1}, 0.04], tapis: ['🟫', 'Tapis', {tissu: 3}, 0.04],
         plante: ['🪴', 'Plante verte', {plantes: 2, plastique: 1}, 0.05], guirlande: ['✨', 'Guirlande lumineuse', {cuivre: 1, electro: 1, piles: 1}, 0.06], portrait: ['🧑‍🦳', 'Portrait de famille', {bois: 1, verre: 1}, 0.08]};
     const DECO_MAX = 4;
     /** 🏚️ les pièces d'un lieu : [icône, nom, ce qu'on y trouve (vide = tout), {risque, plans, outils, lettres, documents}] */
@@ -397,7 +398,7 @@
         photo: ['📷', 'une photo', ['maison', 'maisonfam', 'ecole']], lettre: ['✉️', 'une lettre', ['maison', 'maisonfam', 'bibliotheque']], livret: ['🎖️', 'le livret militaire', ['mairie', 'gare', 'bibliotheque']],
         recensement: ['📋', 'la feuille de recensement', ['mairie', 'ecole', 'bibliotheque']]};
     /** les tailles de carte : [côté, nombre de lieux, nom] (les deux dernières : plus loin, plus de lieux, toutes les sortes) */
-    const SIZES = {petite: [9, 6, 'Petite'], moyenne: [13, 10, 'Moyenne'], grande: [17, 16, 'Grande'], tresgrande: [23, 26, 'Très grande'], immense: [31, 40, 'Immense (une région)']};
+    const SIZES = {petite: [9, 6, 'Petite'], moyenne: [13, 10, SENS('Moyenne', 'medium')], grande: [17, 16, 'Grande'], tresgrande: [23, 26, 'Très grande'], immense: [31, 40, 'Immense (une région)']};
     const SLOTS = 6, MAX_FLOORS = 6, DIG_HOURS = 30, STEP = 10;
     const STREETS = ['rue de l’Église', 'place du Marché', 'rue Haute', 'chemin du Moulin', 'avenue de la Gare', 'rue des Écoles', 'route nationale', 'quai du Canal', 'rue Neuve', 'impasse des Tilleuls', 'boulevard du Nord', 'rue du Four', 'rue de la Poste', 'chemin des Vignes', 'rue du Lavoir', 'place de la Mairie', 'rue des Forges', 'allée des Peupliers', 'rue Saint-Martin', 'chemin de Halage', 'rue du Château', 'faubourg Saint-Jean', 'rue des Remparts', 'route de la Côte', 'rue de la Fontaine', 'place du Champ de Foire', 'rue du Pont', 'rue des Tanneurs', 'chemin des Carrières', 'rue de la Mine', 'avenue du Port', 'rue des Jardins', 'rue Pasteur', 'rue Victor-Hugo', 'rue Jean-Jaurès', 'chemin de la Croix', 'route des Étangs', 'rue des Lilas', 'rue du Marché aux Grains', 'impasse du Puits'];
 

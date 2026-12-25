@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const k of ['dashboard', 'dashboardConfig', 'lists']) ext[k] = ext[k] || {};
@@ -155,7 +156,7 @@
     function mapView(host, o = {}) {
         const app = A();
         host.innerHTML = `<div class="sv-map" style="height:${Number(o.height) || 300}px" data-ctx-off><div class="sv-map-tiles"></div><svg class="sv-map-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="sv-map-zoom"><button type="button" class="icon-button small" data-z="1" aria-label="Rapprocher">＋</button><button type="button" class="icon-button small" data-z="-1" aria-label="Éloigner">−</button><button type="button" class="icon-button small" data-z="0" aria-label="Tout voir">⤢</button>${ext.mapPlanche && o.compare !== false ? `<button type="button" class="icon-button small" data-sv-planche aria-label="${esc(i18n('Comparer'))}" title="${esc(i18n('Plusieurs cartes côte à côte, qui bougent ensemble : une période, un fond, une branche ou ce qu’on montre par case'))}">⊞</button>` : ''}</div>
+            <div class="sv-map-zoom"><button type="button" class="icon-button small" data-z="1" aria-label="${SENS('Rapprocher', 'zoom-in')}">＋</button><button type="button" class="icon-button small" data-z="-1" aria-label="Éloigner">−</button><button type="button" class="icon-button small" data-z="0" aria-label="Tout voir">⤢</button>${ext.mapPlanche && o.compare !== false ? `<button type="button" class="icon-button small" data-sv-planche aria-label="${esc(i18n('Comparer'))}" title="${esc(i18n('Plusieurs cartes côte à côte, qui bougent ensemble : une période, un fond, une branche ou ce qu’on montre par case'))}">⊞</button>` : ''}</div>
             ${o.bgPicker !== false && app.mapBackgroundSelectHtml ? `<label class="sv-map-bgsel" title="Fond de la carte">🗺 <select data-sv-mapbg aria-label="Fond de la carte">${app.mapBackgroundSelectHtml(o.bg || defaultBg())}</select></label>` : ''}
             <div class="sv-map-pop" hidden></div></div>`;
         const root = host.firstElementChild, tilesEl = root.querySelector('.sv-map-tiles'), svg = root.querySelector('svg'), pop = root.querySelector('.sv-map-pop');
@@ -366,7 +367,7 @@
         const bars = per.map((x, i) => `<span class="sv-bar${i === m ? ' is-now' : ''}" title="${esc(MONTHS_L[i])} : ${x.size}"><i style="height:${Math.round(4 + 56 * x.size / max)}px"></i><small>${MONTHS[i][0].toUpperCase()}</small></span>`).join('');
         const most = s.animals.slice().sort((p, q) => (q.obs_count + (q.gps?.n ? 1 : 0)) - (p.obs_count + (p.gps?.n ? 1 : 0)))[0];
         return card(index, widget, 'Chiffres', '', `<p class="muted sv-small">${esc(MONTHS[0])} → ${esc(MONTHS[m])} ${y} · animaux vus par mois</p><div class="sv-bars">${bars}</div>
-            <div class="sv-kpis"><div><small>Ce mois</small><b>${esc(plural(per[m].size, 'animal', 'animaux'))}</b></div><div><small>Observations</small><b>${fmtN(s.obs.length)}</b></div>${most ? `<div><small>Le plus suivi</small><b>${esc(most.title)}</b></div>` : ''}</div>`, span, `<button type="button" class="icon-action" data-sv-big="${esc(widget.id)}" title="Voir en grand" aria-label="Voir en grand">⛶</button>`);
+            <div class="sv-kpis"><div><small>Ce mois</small><b>${esc(plural(per[m].size, 'animal', 'animaux'))}</b></div><div><small>${SENS('Observations', 'sightings')}</small><b>${fmtN(s.obs.length)}</b></div>${most ? `<div><small>Le plus suivi</small><b>${esc(most.title)}</b></div>` : ''}</div>`, span, `<button type="button" class="icon-action" data-sv-big="${esc(widget.id)}" title="Voir en grand" aria-label="Voir en grand">⛶</button>`);
     }};
     ext.dashboard.sv_find = {load, render: (index, widget, span, D) => card(index, widget, 'Retrouver par bague ou puce', '', `<div data-sv-find="${esc(widget.id)}"><input type="search" placeholder="Chercher… (« 7K », « vert rouge », n° de puce)" data-sv-find-q aria-label="Code, couleurs ou numéro"><div class="sv-find-res" aria-live="polite"></div><p class="muted sv-small">Couleurs (« vert rouge »), code gravé, bague métal, puce, tatouage, boucle. « ? » = pas lu, [K|X] = j’hésite.</p></div>`, span)};
     ext.dashboard.sv_gps_day = {load, render: (index, widget, span, D) => {
@@ -691,7 +692,7 @@
             if (!view) view = mapView(host, {series, polygons: polys, height: Math.max(320, Math.min(620, innerHeight - 300)), wheel: true, bgPicker: false}); else view.setSeries(series, polys);
             const ts = series.flatMap(x => x.points.map(p => p.t)).filter(Number.isFinite);
             rep?.stop(); rep = replayBar(dlg.querySelector('[data-replay]'), Math.min(...ts), Math.max(...ts), t => view.setTime(t));
-            dlg.querySelector('[data-legend]').innerHTML = `<b>Légende</b> ${series.map(x => `<span class="sv-leg"><i style="background:${x.color}"></i>${esc(x.name)}${x.gps ? '' : ' · observations (n° = ordre)'}</span>`).join('')}${link ? ' · - - - relié dans l’ordre' : ''}`
+            dlg.querySelector('[data-legend]').innerHTML = `<b>${SENS('Légende', 'legend')}</b> ${series.map(x => `<span class="sv-leg"><i style="background:${x.color}"></i>${esc(x.name)}${x.gps ? '' : ' · observations (n° = ordre)'}</span>`).join('')}${link ? ' · - - - relié dans l’ordre' : ''}`
                 + (range ? `<div class="sv-ranges" data-sv-ranges><b>${esc(i18n('Domaine vital'))}</b> ${ranges.length ? ranges.map(r => `<span class="sv-leg"><i style="background:${r.x.color}"></i>${esc(r.x.name)} : <b>${esc(haText(r.h.km2))} ha</b></span>`).join(' ') : `<span class="muted">${esc(by === 'animal' ? i18n('Il faut au moins 3 points situés pour un animal.') : i18n('Le domaine vital se montre « Par animal ».'))}</span>`}</div>` : '');
         };
         dlg.addEventListener('click', e => {

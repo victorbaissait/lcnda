@@ -401,7 +401,7 @@
         const one = facts.filter(f => Number(f.n) === 1).length, none = facts.filter(f => !Number(f.n)).length;
         const lvl = n => (n >= 2 ? ['ok', '🟢', T('{n} sources', {n})] : n === 1 ? ['one', '🔴', T('une seule source')] : ['zero', '⚪', T('aucune source')]);
         return `<p class="enq-k-qhead">${personBtn({id: r.person.id, n: r.person.name}, o)} <small class="muted">${esc(T('{n} fait(s) · {a} avec une seule source · {z} sans source', {n: facts.length, a: one, z: none}))}</small></p>
-            ${facts.length ? `<div class="enq-k-scroll"><table class="enq-k-table enq-k-conf"><thead><tr><th>${esc(T('Fait'))}</th><th>${esc(T('Date'))}</th><th>${esc(T('Lieu'))}</th><th>${esc(T('Sources'))}</th></tr></thead><tbody>${facts.map(f => { const l = lvl(Number(f.n));
+            ${facts.length ? `<div class="enq-k-scroll"><table class="enq-k-table enq-k-conf"><thead><tr><th>${esc(T('Fait', {ctx: 'fact'}))}</th><th>${esc(T('Date'))}</th><th>${esc(T('Lieu'))}</th><th>${esc(T('Sources'))}</th></tr></thead><tbody>${facts.map(f => { const l = lvl(Number(f.n));
                 return `<tr class="is-${l[0]}"><td>${esc(T(f.label))}</td><td>${esc(f.date)}</td><td>${esc(f.place)}</td><td><span class="enq-k-conf-b is-${l[0]}">${l[1]} ${esc(l[2])}</span>${arr(f.srcs).length ? `<br><small>${arr(f.srcs).map(s => (o.plain ? esc(s.title) : `<button type="button" class="enq-link-btn" data-enq-k-open="source:${Number(s.id)}">📚 ${esc(s.title)}</button>`)).join(' · ')}</small>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : empty('📊', T('Aucun fait noté.'))}${t}`;
     }
 

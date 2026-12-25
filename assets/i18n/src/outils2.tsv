@@ -267,14 +267,14 @@ calc|Étendue ¦ Range ¦ Rango ¦ Spannweite ¦ Campo di variazione ¦ Amplitud
 Quartile ¦ Quartile ¦ Cuartil ¦ Quartil ¦ Quartile ¦ Quartil ¦ Kwartyl ¦ Kwartiel
 3e quartile ¦ 3rd quartile ¦ 3.er cuartil ¦ 3. Quartil ¦ 3° quartile ¦ 3.º quartil ¦ 3. kwartyl ¦ 3e kwartiel
 Combien de nombres dans la liste ¦ How many numbers in the list ¦ Cuántos números hay en la lista ¦ Wie viele Zahlen in der Liste ¦ Quanti numeri nella lista ¦ Quantos números há na lista ¦ Ile liczb jest na liście ¦ Hoeveel getallen in de lijst
-Effectif ¦ Count ¦ Recuento ¦ Anzahl ¦ Numerosità ¦ Contagem ¦ Liczebność ¦ Aantal
+Effectif ¦ Headcount ¦ Recuento ¦ Personalstärke ¦ Effettivo ¦ Efetivo ¦ Liczba pracowników ¦ Personeelsbestand
 Range la liste du plus petit au plus grand ¦ Sorts the list from smallest to largest ¦ Ordena la lista de menor a mayor ¦ Sortiert die Liste vom Kleinsten zum Größten ¦ Ordina la lista dal più piccolo al più grande ¦ Ordena a lista do mais pequeno ao maior ¦ Sortuje listę od najmniejszej do największej ¦ Sorteert de lijst van klein naar groot
 Tri ¦ Sort ¦ Orden ¦ Sortieren ¦ Ordinamento ¦ Ordenação ¦ Sortowanie ¦ Sorteren
 Déterminant d’une matrice carrée ¦ Determinant of a square matrix ¦ Determinante de una matriz cuadrada ¦ Determinante einer quadratischen Matrix ¦ Determinante di una matrice quadrata ¦ Determinante de uma matriz quadrada ¦ Wyznacznik macierzy kwadratowej ¦ Determinant van een vierkante matrix
 Matrice inverse ¦ Inverse matrix ¦ Matriz inversa ¦ Inverse Matrix ¦ Matrice inversa ¦ Matriz inversa ¦ Macierz odwrotna ¦ Inverse matrix
 Transposée (lignes ↔ colonnes) ¦ Transpose (rows ↔ columns) ¦ Traspuesta (filas ↔ columnas) ¦ Transponierte (Zeilen ↔ Spalten) ¦ Trasposta (righe ↔ colonne) ¦ Transposta (linhas ↔ colunas) ¦ Transpozycja (wiersze ↔ kolumny) ¦ Getransponeerde (rijen ↔ kolommen)
 Trace : somme de la diagonale ¦ Trace: sum of the diagonal ¦ Traza: suma de la diagonal ¦ Spur: Summe der Diagonale ¦ Traccia: somma della diagonale ¦ Traço: soma da diagonal ¦ Ślad: suma przekątnej ¦ Spoor: som van de diagonaal
-Trace ¦ Trace ¦ Traza ¦ Spur ¦ Traccia ¦ Traço ¦ Ślad ¦ Spoor
+Trace ¦ Track ¦ Trayecto ¦ Spur ¦ Traccia ¦ Trilho ¦ Ślad ¦ Spoor
 La trace demande une matrice carrée. ¦ The trace needs a square matrix. ¦ La traza necesita una matriz cuadrada. ¦ Die Spur braucht eine quadratische Matrix. ¦ La traccia richiede una matrice quadrata. ¦ O traço exige uma matriz quadrada. ¦ Ślad wymaga macierzy kwadratowej. ¦ Het spoor vraagt een vierkante matrix.
 Matrice identité n × n ¦ n × n identity matrix ¦ Matriz identidad n × n ¦ n × n-Einheitsmatrix ¦ Matrice identità n × n ¦ Matriz identidade n × n ¦ Macierz jednostkowa n × n ¦ n × n-eenheidsmatrix
 La taille va de 1 à {mat}. ¦ The size goes from 1 to {mat}. ¦ El tamaño va de 1 a {mat}. ¦ Die Größe geht von 1 bis {mat}. ¦ La dimensione va da 1 a {mat}. ¦ O tamanho vai de 1 a {mat}. ¦ Rozmiar wynosi od 1 do {mat}. ¦ De grootte gaat van 1 tot {mat}.
@@ -296,7 +296,7 @@ Valeur approchée de la limite en a ¦ Approximate value of the limit at a ¦ Va
 Je ne trouve pas de limite (à gauche et à droite ce n’est pas pareil, ou ça part à l’infini). ¦ I can’t find a limit (left and right aren’t the same, or it goes to infinity). ¦ No encuentro límite (a la izquierda y a la derecha no es igual, o tiende a infinito). ¦ Ich finde keinen Grenzwert (links und rechts ist es nicht gleich, oder es geht gegen unendlich). ¦ Non trovo un limite (a sinistra e a destra non è uguale, o tende all’infinito). ¦ Não encontro limite (à esquerda e à direita não é igual, ou tende para o infinito). ¦ Nie znajduję granicy (z lewej i z prawej jest inaczej albo dąży do nieskończoności). ¦ Ik vind geen limiet (links en rechts is het niet gelijk, of het gaat naar oneindig).
 pas un nombre ¦ not a number ¦ no es un número ¦ keine Zahl ¦ non è un numero ¦ não é um número ¦ to nie liczba ¦ geen getal
 longueur ¦ length ¦ longitud ¦ Länge ¦ lunghezza ¦ comprimento ¦ długość ¦ lengte
-surface ¦ area ¦ superficie ¦ Fläche ¦ superficie ¦ superfície ¦ powierzchnia ¦ oppervlakte
+surface ¦ area ¦ superficie ¦ Fläche ¦ superficie ¦ área ¦ powierzchnia ¦ oppervlakte
 volume ¦ volume ¦ volumen ¦ Volumen ¦ volume ¦ volume ¦ objętość ¦ volume
 poids ¦ weight ¦ peso ¦ Gewicht ¦ peso ¦ peso ¦ waga ¦ gewicht
 monnaie ¦ currency ¦ moneda ¦ Währung ¦ moneta ¦ moeda ¦ waluta ¦ munt
@@ -327,7 +327,7 @@ On ne peut pas convertir une {x} en {x2} ({right}). ¦ You can’t convert a {x}
 Je ne connais pas l’unité de « {left} ». ¦ I don’t know the unit of “{left}”. ¦ No conozco la unidad de «{left}». ¦ Die Einheit von „{left}“ kenne ich nicht. ¦ Non conosco l’unità di «{left}». ¦ Não conheço a unidade de «{left}». ¦ Nie znam jednostki „{left}”. ¦ Ik ken de eenheid van ‘{left}’ niet.
 angle en {x} : passe en RAD pour calculer avec π ¦ angle in {x}: switch to RAD to calculate with π ¦ ángulo en {x}: pasa a RAD para calcular con π ¦ Winkel in {x}: Wechsle zu RAD, um mit π zu rechnen ¦ angolo in {x}: passa a RAD per calcolare con π ¦ ângulo em {x}: passa para RAD para calcular com π ¦ kąt w {x}: przełącz na RAD, aby liczyć z π ¦ hoek in {x}: schakel naar RAD om met π te rekenen
 degrés ¦ degrees ¦ grados ¦ Grad ¦ gradi ¦ graus ¦ stopniach ¦ graden
-grades ¦ grads ¦ gradianes ¦ Gon ¦ gradi centesimali ¦ grados ¦ gradach ¦ gon
+grades ¦ grades ¦ grados ¦ Grade ¦ gradi ¦ graus ¦ stopnie ¦ graden
 Ce calcul est trop gros pour être fait. ¦ This calculation is too big to be done. ¦ Este cálculo es demasiado grande para hacerlo. ¦ Diese Rechnung ist zu groß. ¦ Questo calcolo è troppo grande per essere fatto. ¦ Este cálculo é demasiado grande para ser feito. ¦ To obliczenie jest za duże. ¦ Deze berekening is te groot om uit te voeren.
 La lettre « {x} » n’a pas de valeur : une courbe s’écrit avec x seulement, par exemple sin(x). ¦ The letter “{x}” has no value: a graph is written with x only, for example sin(x). ¦ La letra «{x}» no tiene valor: una curva se escribe solo con x, por ejemplo sin(x). ¦ Der Buchstabe „{x}“ hat keinen Wert: Eine Kurve schreibt man nur mit x, zum Beispiel sin(x). ¦ La lettera «{x}» non ha valore: una curva si scrive solo con x, per esempio sin(x). ¦ A letra «{x}» não tem valor: uma curva escreve-se só com x, por exemplo sin(x). ¦ Litera „{x}” nie ma wartości: wykres zapisuje się tylko z x, na przykład sin(x). ¦ De letter ‘{x}’ heeft geen waarde: een grafiek schrijf je alleen met x, bijvoorbeeld sin(x).
 Écris seulement la formule de y, par exemple x^2 − 1 (sans « = »). ¦ Write only the formula for y, for example x^2 − 1 (without “=”). ¦ Escribe solo la fórmula de y, por ejemplo x^2 − 1 (sin «=»). ¦ Schreib nur die Formel für y, zum Beispiel x^2 − 1 (ohne „=“). ¦ Scrivi solo la formula di y, per esempio x^2 − 1 (senza «=»). ¦ Escreve só a fórmula de y, por exemplo x^2 − 1 (sem «=»). ¦ Wpisz tylko wzór na y, na przykład x^2 − 1 (bez „=”). ¦ Schrijf alleen de formule van y, bijvoorbeeld x^2 − 1 (zonder ‘=’).
@@ -1075,12 +1075,12 @@ en vigueur ¦ in force ¦ en vigor ¦ in Kraft ¦ in vigore ¦ em vigor ¦ obowi
 tombé (domaine public) ¦ lapsed (public domain) ¦ caducada (dominio público) ¦ erloschen (gemeinfrei) ¦ decaduto (pubblico dominio) ¦ caducada (domínio público) ¦ wygasły (domena publiczna) ¦ vervallen (publiek domein)
 expiré ¦ expired ¦ expirada ¦ abgelaufen ¦ scaduto ¦ expirada ¦ wygasły ¦ verlopen
 abandonné ¦ abandoned ¦ abandonada ¦ aufgegeben ¦ abbandonato ¦ abandonada ¦ porzucony ¦ opgegeven
-annulé ¦ revoked ¦ anulada ¦ widerrufen ¦ annullato ¦ anulada ¦ unieważniony ¦ nietig verklaard
+annulé ¦ cancelled ¦ anulada ¦ abgebrochen ¦ annullato ¦ anulada ¦ unieważniony ¦ geannuleerd
 idée, croquis ¦ idea, sketch ¦ idea, boceto ¦ Idee, Skizze ¦ idea, schizzo ¦ ideia, esboço ¦ pomysł, szkic ¦ idee, schets
 breveté ¦ patented ¦ patentado ¦ patentiert ¦ brevettato ¦ patenteado ¦ opatentowany ¦ geoctrooieerd
 fabriqué, vendu ¦ made, sold ¦ fabricado, vendido ¦ hergestellt, verkauft ¦ fabbricato, venduto ¦ fabricado, vendido ¦ wyprodukowany, sprzedany ¦ gemaakt, verkocht
 on ne sait pas ¦ unknown ¦ no se sabe ¦ unbekannt ¦ non si sa ¦ não se sabe ¦ nie wiadomo ¦ onbekend
-donné ¦ given away ¦ regalado ¦ verschenkt ¦ regalato ¦ dado ¦ podarowany ¦ weggegeven
+donné ¦ given ¦ dado ¦ vorgegeben ¦ dato ¦ dado ¦ podana ¦ gegeven
 cassé ¦ broken ¦ roto ¦ kaputt ¦ rotto ¦ partido ¦ zepsuty ¦ kapot
 détruit ¦ destroyed ¦ destruido ¦ zerstört ¦ distrutto ¦ destruído ¦ zniszczony ¦ vernietigd
 antériorité opposée ¦ prior art raised ¦ anterioridad opuesta ¦ Stand der Technik entgegengehalten ¦ anteriorità opposta ¦ anterioridade oposta ¦ zgłoszony stan techniki ¦ eerdere stand van de techniek tegengeworpen
@@ -1609,7 +1609,7 @@ La lecture d’une écriture à la main (HTR), sur cet ordinateur : le texte est
 Cherche dans le texte les noms (avec leur rôle : parrain, témoin…), les dates (même en toutes lettres ou au calendrier républicain), les lieux et les métiers, pour les relier aux fiches. ¦ Looks in the text for names (with their role: godfather, witness…), dates (even written in words or in the Republican calendar), places and occupations, to link them to records. ¦ Busca en el texto los nombres (con su papel: padrino, testigo…), las fechas (incluso en letras o en calendario republicano), los lugares y los oficios, para vincularlos a las fichas. ¦ Sucht im Text Namen (mit ihrer Rolle: Pate, Zeuge…), Daten (auch ausgeschrieben oder im Revolutionskalender), Orte und Berufe, um sie mit Einträgen zu verknüpfen. ¦ Cerca nel testo i nomi (col loro ruolo: padrino, testimone…), le date (anche in lettere o nel calendario repubblicano), i luoghi e i mestieri, per collegarli alle schede. ¦ Procura no texto os nomes (com o seu papel: padrinho, testemunha…), as datas (mesmo por extenso ou no calendário republicano), os lugares e as profissões, para os ligar às fichas. ¦ Szuka w tekście imion (z ich rolą: ojciec chrzestny, świadek…), dat (także słownie lub w kalendarzu republikańskim), miejsc i zawodów, aby połączyć je z kartami. ¦ Zoekt in de tekst naar namen (met hun rol: peetvader, getuige…), datums (ook voluit of in de republikeinse kalender), plaatsen en beroepen, om ze aan profielen te koppelen.
 Mots des actes ¦ Words in records ¦ Palabras de las actas ¦ Wörter der Urkunden ¦ Parole degli atti ¦ Palavras dos atos ¦ Słowa z aktów ¦ Woorden uit akten
 Abréviations ¦ Abbreviations ¦ Abreviaturas ¦ Abkürzungen ¦ Abbreviazioni ¦ Abreviaturas ¦ Skróty ¦ Afkortingen
-Mois ¦ Months ¦ Meses ¦ Monate ¦ Mesi ¦ Meses ¦ Miesiące ¦ Maanden
+Mois ¦ Month ¦ Mes ¦ Monat ¦ Mese ¦ Mês ¦ Miesiąc ¦ Maand
 Nombres et âges ¦ Numbers and ages ¦ Números y edades ¦ Zahlen und Alter ¦ Numeri ed età ¦ Números e idades ¦ Liczby i wiek ¦ Getallen en leeftijden
 Parenté ¦ Kinship ¦ Parentesco ¦ Verwandtschaft ¦ Parentela ¦ Parentesco ¦ Pokrewieństwo ¦ Verwantschap
 Vieux mots ¦ Old words ¦ Palabras antiguas ¦ Alte Wörter ¦ Parole antiche ¦ Palavras antigas ¦ Dawne słowa ¦ Oude woorden

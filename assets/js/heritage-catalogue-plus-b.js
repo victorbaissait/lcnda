@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI || {}, ART = () => window.LCNDA_ART;
     const T = (k, v) => (window.LCNDA_I18N?.t ? window.LCNDA_I18N.t(k, v) : String(k).replace(/\{(\w+)\}/g, (_, x) => v?.[x] ?? ''));
@@ -162,7 +163,7 @@
     };
 
     /* ═════════ 6 📄 Prêts à une exposition ═════════ */
-    const STEPS = [['prepared', '📋', 'Préparée'], ['left', '🚚', 'Partie'], ['away', '🖼', 'Accrochée'], ['back', '↩️', 'Revenue'], ['checked', '✅', 'Vérifiée']];
+    const STEPS = [['prepared', '📋', 'Préparée'], ['left', '🚚', SENS('Partie', 'left')], ['away', '🖼', 'Accrochée'], ['back', '↩️', 'Revenue'], ['checked', '✅', 'Vérifiée']];
     const loansOf = it => arr(it?.data?.loans);
     const stepIdx = s => Math.max(0, STEPS.findIndex(x => x[0] === s));
     const loanHtml = (st, it, r, i) => { const k = stepIdx(r.step), ex = st.get(U()?.ref?.(r.expo)?.iid);
@@ -319,7 +320,7 @@
         cropDialog(it, p, {title: T('La signature de « {t} »', {t: it.title}), kind: 'signature', onDone: ph => CP.change(it, d => { d.photos = [...arr(d.photos), ph]; }, T('Signature ajoutée aux photos (une copie).'))}); };
 
     /* ═════════ 17 🔖 Le dos : étiquettes, cachets, inscriptions ═════════ */
-    const MARKS = [['marchand', 'Marchand'], ['collection', 'Collection'], ['exposition', 'Exposition'], ['douane', 'Douane'], ['encadreur', 'Encadreur'], ['fournisseur', 'Fournisseur de toiles'], ['inscription', 'Inscription']];
+    const MARKS = [['marchand', SENS('Marchand', 'dealer')], ['collection', 'Collection'], ['exposition', 'Exposition'], ['douane', 'Douane'], ['encadreur', 'Encadreur'], ['fournisseur', 'Fournisseur de toiles'], ['inscription', 'Inscription']];
     const dosPhoto = it => photos(it).find(p => p.k === 'dos');
     const marksOf = it => arr(it?.data?.back_marks);
     CP.cmd.back = b => {

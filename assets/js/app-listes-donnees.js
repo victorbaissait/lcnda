@@ -42,6 +42,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -958,13 +959,13 @@
         /* 🎖️ 🏅 Bases officielles (lib/bases_officielles.php) : la page « Chercher dans la base » reste là, la liste la complète */
         ...['mpf', 'leonore'].map(k => pack('bo_' + k, {id: 'bo_' + k, icon: k === 'mpf' ? '🎖️' : '🏅', label: k === 'mpf' ? 'Morts pour la France 1914–1918' : 'Légion d’honneur (base Léonore)', group: 'Chercher',
             source: k === 'mpf' ? 'Mémoire des hommes (ministère des Armées)' : 'Base Léonore (Archives nationales)', sourceUrl: k === 'mpf' ? 'https://www.memoiredeshommes.defense.gouv.fr/' : 'https://www.leonore.archives-nationales.culture.gouv.fr/',
-            fields: [{key: 'nom', label: 'Nom', type: 'text'}, {key: 'prenoms', label: 'Prénoms', type: 'text'}, {key: 'year', label: 'Né(e) en', type: 'year'}, {key: 'naiss', label: 'Naissance', type: 'text'}, {key: 'lieu', label: 'Lieu de naissance', type: 'place'}, {key: 'dep', label: 'Département', type: 'enum'},
+            fields: [{key: 'nom', label: SENS('Nom', 'surname'), type: 'text'}, {key: 'prenoms', label: 'Prénoms', type: 'text'}, {key: 'year', label: 'Né(e) en', type: 'year'}, {key: 'naiss', label: 'Naissance', type: 'text'}, {key: 'lieu', label: 'Lieu de naissance', type: 'place'}, {key: 'dep', label: 'Département', type: 'enum'},
                 ...(k === 'mpf' ? [{key: 'deces', label: 'Décès', type: 'text'}, {key: 'lieu_deces', label: 'Lieu de décès', type: 'text'}, {key: 'unite', label: 'Unité', type: 'text'}, {key: 'grade', label: 'Grade', type: 'text'}] : [{key: 'cote', label: 'Cote', type: 'text'}]),
                 {key: 'sexe', label: 'Sexe', type: 'enum'}, ...(k === 'mpf' ? [] : [{key: 'url', label: 'La fiche en ligne', type: 'url'}])], // Mémoire des hommes a changé d'adresse : plus de lien direct vers une fiche (lib/bases_officielles.php), l'accueil du site
             period: r => [r.year, r.year], install: () => (ext.officialBases?.openSettings ? ext.officialBases.openSettings() : goSettings('bases_officielles')), open: r => openUrl(r.url || (k === 'mpf' ? 'https://www.memoiredeshommes.defense.gouv.fr/' : ''))})),
         /* 🏰 GOV (lib/gov.php) */
         pack('gov_noms', {id: 'gov_noms', icon: '🏰', label: 'Noms des lieux anciens (GOV)', group: 'Le lieu', source: 'GOV, gov.genealogy.net (CC BY-SA 3.0)', sourceUrl: 'https://gov.genealogy.net/',
-            fields: [{key: 'name', label: 'Nom', type: 'text'}, {key: 'lang', label: 'Langue', type: 'enum'}, {key: 'kind', label: 'Sorte', type: 'enum'}, {key: 'from', label: 'Depuis', type: 'year'}, {key: 'to', label: 'Jusqu’à', type: 'year'}, {key: 'gov', label: 'Identifiant GOV', type: 'text'}],
+            fields: [{key: 'name', label: SENS('Nom', 'surname'), type: 'text'}, {key: 'lang', label: 'Langue', type: 'enum'}, {key: 'kind', label: 'Sorte', type: 'enum'}, {key: 'from', label: 'Depuis', type: 'year'}, {key: 'to', label: 'Jusqu’à', type: 'year'}, {key: 'gov', label: 'Identifiant GOV', type: 'text'}],
             period: r => [r.from ?? r.to, r.to ?? r.from], geo: geoLL, install: () => (ext.gov?.openSettings ? ext.gov.openSettings() : goSettings('gov')), open: r => ext.gov?.openObject?.(r.gov, r.from || '')}),
         /* 🗳 Élections d'autrefois (seulement si l'interrupteur est mis) */
         pack('elections', {id: 'elections', icon: '🗳', label: 'Élections, commune par commune', group: 'Le lieu', source: 'Élections d’autrefois (voir Réglages)', enabled: () => !!ext.elections?.isOn?.(),
@@ -995,7 +996,7 @@
                 return out; }},
         /* ☄️ Comètes et aurores (heritage-ciel-heure.js) */
         {id: 'ciel_cometes', icon: '☄️', label: 'Grandes comètes et aurores', group: 'Le monde', source: 'Wikipédia (CC BY-SA 4.0), Wikidata (CC0)', enabled: () => !!ext.cielHeure?.loadSkyEvents,
-            fields: [{key: 'name', label: 'Nom', type: 'text'}, {key: 'kind', label: 'Sorte', type: 'enum', values: [T('comète'), T('aurore')]}, {key: 'from', label: 'Visible du', type: 'date'}, {key: 'to', label: 'au', type: 'date'}, {key: 'year', label: 'Année', type: 'year'}, {key: 'desc', label: 'En bref', type: 'text'}, {key: 'url', label: 'Wikipédia', type: 'url'}],
+            fields: [{key: 'name', label: SENS('Nom', 'surname'), type: 'text'}, {key: 'kind', label: 'Sorte', type: 'enum', values: [T('comète'), T('aurore')]}, {key: 'from', label: 'Visible du', type: 'date'}, {key: 'to', label: 'au', type: 'date'}, {key: 'year', label: 'Année', type: 'year'}, {key: 'desc', label: 'En bref', type: 'text'}, {key: 'url', label: 'Wikipédia', type: 'url'}],
             period: r => [yr(r.from), yr(r.to) ?? yr(r.from)],
             load: async () => ((await ext.cielHeure.loadSkyEvents()).events || []).map(e => ({name: e.name, kind: e.kind === 'comete' ? T('comète') : T('aurore'), from: e.from, to: e.to, year: yr(e.peak || e.from), desc: e.desc, url: e.url})),
             open: r => openUrl(r.url)},
@@ -1015,7 +1016,7 @@
         {id: 'insee_deces', icon: '⚰️', label: 'Décès INSEE (fichier installé)', group: 'La personne', source: 'Insee, fichier des personnes décédées (Licence Ouverte 2.0)', sourceUrl: 'https://www.data.gouv.fr/fr/datasets/fichier-des-personnes-decedees/',
             installed: async () => { const r = await api('insee_stats'); return Number(r.count ?? r.total ?? 0) > 0; }, // une erreur remonte (pas « pas installé »)
             install: () => { const st = A().state; if (!st) return; st.researchKind = 'insee'; A().persistUiState?.(); A().setModule?.('recherche'); },
-            fields: [{key: 'nom', label: 'Nom', type: 'text'}, {key: 'prenoms', label: 'Prénoms', type: 'text'}, {key: 'sexe', label: 'Sexe', type: 'enum', values: ['M', 'F']}, {key: 'naissance', label: 'Naissance', type: 'date'}, {key: 'commune_naissance', label: 'Lieu de naissance', type: 'place'},
+            fields: [{key: 'nom', label: SENS('Nom', 'surname'), type: 'text'}, {key: 'prenoms', label: 'Prénoms', type: 'text'}, {key: 'sexe', label: 'Sexe', type: 'enum', values: ['M', 'F']}, {key: 'naissance', label: 'Naissance', type: 'date'}, {key: 'commune_naissance', label: 'Lieu de naissance', type: 'place'},
                 {key: 'deces', label: 'Décès', type: 'date'}, {key: 'annee', label: 'Année du décès', type: 'year'}, {key: 'commune_deces', label: 'Commune du décès', type: 'place'}, {key: 'code_deces', label: 'Code INSEE du lieu', type: 'text'}, {key: 'acte', label: 'N° d’acte', type: 'text'}],
             period: r => [r.annee, r.annee],
             query: async query => {

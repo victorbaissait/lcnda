@@ -164,7 +164,7 @@ force {f} : à un centimètre du but ¦ power {f}: one centimetre from the targe
 force {f} : tout contre le but ¦ power {f}: right against the target ¦ fuerza {f}: pegado al objetivo ¦ Kraft {f}: direkt am Ziel ¦ forza {f}: attaccato al bersaglio ¦ força {f}: colado ao alvo ¦ siła {f}: tuż przy celu ¦ kracht {f}: vlak tegen het doel
 ↻ Nouvelle mène ¦ ↻ New end ¦ ↻ Nueva tanda ¦ ↻ Neuer Durchgang ¦ ↻ Nuovo tempo ¦ ↻ Novo parcial ¦ ↻ Nowa seria ¦ ↻ Nieuwe ronde
 Viser le petit palet ¦ Aim at the small puck ¦ Apuntar al disco pequeño ¦ Auf die kleine Scheibe zielen ¦ Mira il piccolo disco ¦ Visar o disco pequeno ¦ Celuj w mały krążek ¦ Mik op de kleine schijf
-Viser le but ¦ Aim at the target ¦ Apuntar al objetivo ¦ Auf das Ziel zielen ¦ Mira il bersaglio ¦ Visar o alvo ¦ Celuj w cel ¦ Mik op het doel
+Viser le but ¦ Aim at the jack ¦ Apuntar al boliche ¦ Auf die Zielkugel zielen ¦ Mira al boccino ¦ Visar o bolim ¦ Celuj w świnkę ¦ Mik op het but
 Viser la bille {n} ¦ Aim at ball {n} ¦ Apuntar a la bola {n} ¦ Auf Kugel {n} zielen ¦ Mira la biglia {n} ¦ Visar a bola {n} ¦ Celuj w kulę {n} ¦ Mik op bal {n}
 Viser le palet {n} de {name} ¦ Aim at {name}’s puck {n} ¦ Apuntar al disco {n} de {name} ¦ Auf Scheibe {n} von {name} zielen ¦ Mira il disco {n} di {name} ¦ Visar o disco {n} de {name} ¦ Celuj w krążek {n} gracza {name} ¦ Mik op schijf {n} van {name}
 Viser la boule {n} de {name} ¦ Aim at {name}’s bowl {n} ¦ Apuntar a la bola {n} de {name} ¦ Auf Kugel {n} von {name} zielen ¦ Mira la boccia {n} di {name} ¦ Visar a bola {n} de {name} ¦ Celuj w kulę {n} gracza {name} ¦ Mik op bal {n} van {name}
@@ -206,7 +206,7 @@ Viser la deuxième bille ¦ Aim at the second ball ¦ Apuntar a la segunda bola 
 La direction est réglée. Choisis la force, puis « Jouer ». ¦ The direction is set. Choose the power, then “Play”. ¦ La dirección está ajustada. Elige la fuerza y luego «Jugar». ¦ Die Richtung ist eingestellt. Wähle die Kraft und dann „Spielen“. ¦ La direzione è regolata. Scegli la forza, poi «Gioca». ¦ A direção está ajustada. Escolhe a força e depois «Jogar». ¦ Kierunek jest ustawiony. Wybierz siłę i potem „Zagraj”. ¦ De richting is ingesteld. Kies de kracht en kies dan ‘Spelen’.
 Lâche ici : rien ne part ¦ Release here: nothing goes ¦ Suelta aquí: nada sale ¦ Hier loslassen: nichts fliegt los ¦ Lascia qui: non parte nulla ¦ Larga aqui: nada parte ¦ Puść tutaj: nic nie leci ¦ Laat hier los: niets gaat weg
 {n} cm ¦ {n} cm ¦ {n} cm ¦ {n} cm ¦ {n} cm ¦ {n} cm ¦ {n} cm ¦ {n} cm
-au but ¦ at the target ¦ en el objetivo ¦ am Ziel ¦ al bersaglio ¦ no alvo ¦ przy celu ¦ bij het doel
+au but ¦ at the jack ¦ al boliche ¦ an der Zielkugel ¦ al boccino ¦ no bolim ¦ przy śwince ¦ bij het but
 Le billard ¦ Billiards ¦ El billar ¦ Billard ¦ Il biliardo ¦ O bilhar ¦ Bilard ¦ Het biljart
 {cafe} · {town} ¦ {cafe} · {town} ¦ {cafe} · {town} ¦ {cafe} · {town} ¦ {cafe} · {town} ¦ {cafe} · {town} ¦ {cafe} · {town} ¦ {cafe} · {town}
 Café de {town} ¦ Café de {town} ¦ Café de {town} ¦ Café in {town} ¦ Caffè di {town} ¦ Café de {town} ¦ Kawiarnia w {town} ¦ Café in {town}

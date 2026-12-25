@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
@@ -62,7 +63,7 @@
         if (kind === 'memorial') {
             return `${siteSelect('memorial', v)}
                 <label>${i18n('Guerre')}<select name="conflict">${['1914-1918', '1870-1871', '1939-1945', 'Autre'].map(c => `<option ${v.conflict === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-                ${fld('last', 'Nom', v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
+                ${fld('last', SENS('Nom', 'surname'), v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
                 ${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date placeholder="12 mars 1890"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
                 ${fld('rank', 'Grade', v.rank, 'placeholder="soldat de 2e classe"')}${fld('unit', 'Unité', v.unit, 'placeholder="152e régiment d’infanterie"')}
                 ${fld('death_date', 'Date du décès', v.death_date, 'data-ui-date placeholder="20 août 1914"')}
@@ -71,7 +72,7 @@
                 ${area('bio', 'Biographie (gardée dans la source)', v.bio, 3)}`;
         }
         if (kind === 'sepulture') {
-            return `${siteSelect('sepulture', v)}${fld('last', 'Nom', v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
+            return `${siteSelect('sepulture', v)}${fld('last', SENS('Nom', 'surname'), v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
                 ${fld('cemetery', 'Cimetière', v.cemetery ?? ctx?.grave?.cemetery_name, 'placeholder="cimetière du Puy-Saint-Clair"')}${fld('city', 'Commune', v.city ?? ctx?.grave?.city)}${fld('country', 'Pays', v.country ?? (ctx?.grave?.country || 'France'))}
                 ${fld('plot', 'Emplacement (carré, allée…)', v.plot)}${fld('gps_lat', 'Latitude', v.gps_lat, 'inputmode="decimal" placeholder="45.2671"')}${fld('gps_lon', 'Longitude', v.gps_lon, 'inputmode="decimal" placeholder="1.7702"')}
                 ${fld('death_date', 'Date de décès (sur la tombe)', v.death_date, 'data-ui-date')}${area('inscription', 'Inscription de la tombe', v.inscription, 2)}`;
@@ -79,14 +80,14 @@
         if (kind === 'acte') {
             const tag = v.tag || 'CHR';
             return `${siteSelect('acte', v)}<label>Sorte d’acte<select name="tag">${ACT_TAGS.map(t => `<option value="${t}" ${t === tag ? 'selected' : ''}>${esc(S4().EVENT_LABELS[t] || t)}</option>`).join('')}</select></label>
-                ${fld('last', 'Nom', v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
+                ${fld('last', SENS('Nom', 'surname'), v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
                 ${fld('date', 'Date', v.date, 'data-ui-date placeholder="12 mars 1850"')}
                 <div class="so-pk"><span class="pk-lab">Lieu (paroisse, commune)</span>${pickerField({name: 'place_id', kind: 'place', value: null})}${v.place ? `<small class="ui-hint">${i18n('Lu : « {nm} » — choisis le lieu (ou crée-le).', {nm: esc(v.place)})}</small>` : ''}</div>
                 ${fld('father', 'Père', v.father)}${fld('mother', 'Mère', v.mother)}${fld('occupation', 'Profession, rôle', v.occupation, 'placeholder="matelot, mousse…"')}${fld('ship', 'Navire (rôle d’équipage)', v.ship)}
                 ${fld('register', 'Registre', v.register, 'placeholder="Taufbuch 1845-1860"')}${fld('cote', 'Cote', v.cote)}${fld('page', 'Page, image', v.page)}`;
         }
         return `<label>Site<select name="site">${S4().SITES.filter(s => s.kind === 'presse').map(s => `<option value="${esc(s.key)}" ${v.site === s.key ? 'selected' : ''}>${esc(s.icon)} ${esc(s.label)}</option>`).join('')}</select></label>
-            ${fld('journal', 'Journal', v.journal, 'placeholder="The Evening Star"')}${fld('date', 'Date', v.date, 'data-ui-date placeholder="2 mars 1905"')}${fld('page', 'Page', v.page, 'placeholder="3"')}
+            ${fld('journal', SENS('Journal', 'newspaper'), v.journal, 'placeholder="The Evening Star"')}${fld('date', 'Date', v.date, 'data-ui-date placeholder="2 mars 1905"')}${fld('page', 'Page', v.page, 'placeholder="3"')}
             ${fld('title', 'Titre de l’article', v.title)}<label>Sorte<select name="ptype">${PTYPES.map(([k, l]) => `<option value="${k}" ${v.ptype === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
     }
     function proposalsHtml(kind, ctx, v) {

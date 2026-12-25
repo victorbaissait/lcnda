@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
@@ -68,7 +69,7 @@
     const KIND_SITE = {acte: 'fs_records', wikitree: 'wikitree', origine: 'fichier_origine', passager: 'castle_garden', medaille_sh: 'sainte_helene', personnel: 'anmt', mort_service: 'memorial_cheminots',
         biographie: 'maitron', fonds: 'ccfr', pamyat: 'pamyat_naroda', repression: 'memorial_urss'};
     const SITES_OF = {acte: ['fs_records', 'fs_tree', 'cea_acadie', 'consulaire_nantes'], mort_service: ['memorial_cheminots', 'memorial_gendarmes', 'memorial_policiers'], fonds: ['ccfr', 'calames', 'fs_catalog']};
-    const FIELD_LABEL = {last: 'Nom', first: 'Prénoms', name: 'Nom', type: 'Type d’acte', date: 'Date', place: 'Lieu', birth_date: 'Date de naissance (ou baptême)', birth_place: 'Lieu de naissance',
+    const FIELD_LABEL = {last: SENS('Nom', 'surname'), first: 'Prénoms', name: SENS('Nom', 'surname'), type: 'Type d’acte', date: 'Date', place: 'Lieu', birth_date: 'Date de naissance (ou baptême)', birth_place: 'Lieu de naissance',
         death_date: 'Date du décès', death_place: 'Lieu du décès', father: 'Père (ou parents)', mother: 'Mère', spouse: 'Conjoint', cote: 'Cote, n° de film', archive: 'Archives, collection',
         wikitree_id: 'Identifiant WikiTree', numero: 'N° de la fiche', job: 'Profession', marriage_date: 'Mariage au Canada (date)', marriage_place: 'Mariage au Canada (lieu)', arrival: 'Arrivée, première mention au Canada', ref: 'Références',
         age: 'Âge', sex: 'Sexe', origin: 'Origine déclarée', ship: 'Navire', departure_port: 'Port de départ', arrival_date: 'Date d’arrivée', arrival_port: 'Port d’arrivée', destination: 'Destination',

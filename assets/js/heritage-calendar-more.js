@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -196,7 +197,7 @@
     const HOURS = [
         ['matines', 'Matines', 'office de la nuit (dans les paroisses, souvent chanté la veille au soir ou au petit matin)'],
         ['laudes', 'Laudes', 'à l’aube, avant le lever du soleil'],
-        ['prime', 'Prime', '1re heure du jour, au lever du soleil'],
+        ['prime', SENS('Prime', 'prime'), '1re heure du jour, au lever du soleil'],
         ['tierce', 'Tierce', '3e heure, milieu de la matinée (heure de la grand-messe)'],
         ['sexte', 'Sexte', '6e heure, midi'],
         ['none', 'None', '9e heure, milieu de l’après-midi'],
@@ -367,7 +368,7 @@
     function agePanel() {
         return panel('h-cm-age', 'Âge ↔ date de naissance', 'Les actes donnent souvent l’âge plutôt que la date de naissance. « 32 ans au décès le 12/03/1790 » → né entre deux dates. Ou l’inverse : l’âge exact à une date.',
             `<form class="form-grid" style="padding:0" id="h-cm-age-form"><label>${i18n('Âge')}<input data-unit="${esc(i18n('ans'))}" name="age" type="number" min="0" max="130" step="1" placeholder="32"></label>
-            <label>${i18n('Précision')}<select name="margin"><option value="0">${i18n('exact (ans révolus)')}</option><option value="2">${i18n('« environ » (± 2 ans)')}</option><option value="5">${i18n('arrondi (± 5 ans)')}</option><option value="10">${i18n('très vague (± 10 ans)')}</option></select></label>
+            <label>${i18n('Précision', {ctx: 'precision'})}<select name="margin"><option value="0">${i18n('exact (ans révolus)')}</option><option value="2">${i18n('« environ » (± 2 ans)')}</option><option value="5">${i18n('arrondi (± 5 ans)')}</option><option value="10">${i18n('très vague (± 10 ans)')}</option></select></label>
             <label class="span-2">${i18n('À la date de')}<input name="date" placeholder="${esc(i18n('12/03/1790, mars 1790 ou 1790'))}" autocomplete="off"></label></form>${out('h-cm-age-out', i18n('Entre un âge et la date de l’acte.'))}
             <form class="form-grid h-cm-sub" style="padding:0" id="h-cm-ageat-form"><label>${i18n('Date de naissance')}<input name="birth" placeholder="13/03/1757" autocomplete="off"></label><label>${i18n('Âge le')}<input name="date" placeholder="12/03/1790" autocomplete="off"></label></form>${out('h-cm-ageat-out', i18n('Entre une date de naissance et une autre date.'))}`,
             'Dates du calendrier grégorien. Les âges des actes anciens sont souvent approximatifs : « environ 40 ans » peut cacher 35 ou 45 ans.');
@@ -488,7 +489,7 @@
         return panel('h-cm-coins', 'Monnaies étrangères anciennes', 'Dans les contrats et inventaires, on trouve des pistoles, ducats, florins ou piastres. Leur valeur en livres tournois, monnaie de compte du royaume, selon l’époque.',
             `<form class="form-grid" style="padding:0" id="h-cm-coins-form"><label>${i18n('Nombre')}<input name="qty" type="number" min="0" step="any" value="1"></label>
             <label>${i18n('Époque')}<select name="period"><option value="17">${i18n('XVIIe siècle (1640-1700)')}</option><option value="18" selected>${i18n('XVIIIe siècle (1726-1789)')}</option></select></label>
-            <label class="span-2">${i18n('Monnaie')}<select name="coin">${COINS.map(c => `<option value="${c[0]}">${esc(i18n(c[1]))}</option>`).join('')}</select></label></form>${out('h-cm-coins-out')}
+            <label class="span-2">${i18n('Monnaie', {ctx: 'coin'})}<select name="coin">${COINS.map(c => `<option value="${c[0]}">${esc(i18n(c[1]))}</option>`).join('')}</select></label></form>${out('h-cm-coins-out')}
             <details class="h-cm-details"><summary>${i18n('Toutes les monnaies à cette époque')}</summary><div id="h-cm-coins-table" class="h-cm-table"></div></details>`,
             'Valeurs approchées (≈), d’après les ordonnances monétaires de Louis XIII à Louis XVI, le poids d’or ou d’argent fin des pièces et le cours du change à Paris (Savary, « Dictionnaire universel de commerce »). Les cours bougeaient souvent, surtout de 1689 à 1726 : c’est un ordre de grandeur.');
     }

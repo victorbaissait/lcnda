@@ -11,6 +11,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const MAX_TEXT = 40 * 1024 * 1024, MAX_POINTS = 500000;
 
     /* ═════ Couleurs des bagues (couleurs standard d'office ; toute autre couleur par l'outil commun C2) ═════ */
@@ -43,7 +44,7 @@
         chip: {icon: '💉', label: 'Puce électronique', num: 'N° de puce (15 chiffres)'},
         tattoo: {icon: '✒️', label: 'Tatouage', num: 'Tatouage'},
         collar: {icon: '⭕', label: 'Collier', num: 'Inscription', color: true},
-        medal: {icon: '🏅', label: 'Médaille', num: 'Inscription'},
+        medal: {icon: '🏅', label: SENS('Médaille', 'tag'), num: 'Inscription'},
         gps_collar: {icon: '📡', label: 'Collier GPS', num: 'N° du collier', model: 'Modèle (Tractive, Weenect, Invoxia, Kippy…)', interval: true},
         sire: {icon: '🪪', label: 'N° SIRE / UELN', num: 'UELN'},
         signalement: {icon: '🐴', label: 'Signalement', num: 'Marques blanches, épis…'},
@@ -51,11 +52,11 @@
         pit: {icon: '🔹', label: 'Transpondeur PIT', num: 'Code'},
         scute: {icon: '🐢', label: 'Marque d’écaille', num: 'Code'},
         forearm_ring: {icon: '🦇', label: 'Bague d’avant-bras', num: 'Code'},
-        transmitter: {icon: '📻', label: 'Émetteur', num: 'Fréquence ou n°', model: 'Modèle'},
+        transmitter: {icon: '📻', label: 'Émetteur', num: 'Fréquence ou n°', model: SENS('Modèle', 'model')},
         photo_id: {icon: '📸', label: 'Photo-identification', num: 'N° au catalogue', photo: true, hint: 'nageoire dorsale, caudale, cicatrices, motifs du pelage ou du visage'},
-        satellite: {icon: '🛰️', label: 'Balise satellite (Argos)', num: 'PTT / n° Argos', model: 'Modèle', interval: true},
+        satellite: {icon: '🛰️', label: 'Balise satellite (Argos)', num: 'PTT / n° Argos', model: SENS('Modèle', 'model'), interval: true},
         fin_tag: {icon: '🏷️', label: 'Marque de nageoire', num: 'Code', color: true},
-        vhf_collar: {icon: '📻', label: 'Collier GPS / VHF', num: 'Fréquence ou n°', model: 'Modèle', interval: true},
+        vhf_collar: {icon: '📻', label: 'Collier GPS / VHF', num: 'Fréquence ou n°', model: SENS('Modèle', 'model'), interval: true},
         ear_notch: {icon: '✂️', label: 'Encoche d’oreille', num: 'Code des encoches'},
         other: {icon: '✎', label: 'Autre marque', num: 'Texte de la marque'},
     };

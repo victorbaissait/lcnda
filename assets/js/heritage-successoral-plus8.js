@@ -119,7 +119,7 @@
         const cards = Rd.rows.map(r => { const bad = C().CELLS.filter(([k]) => ['warn', 'miss'].includes(r.cells[k].lvl));
             return `<li class="sp8-rcard${r.gone ? ' is-gone' : ''}"><div class="sp8-rcard-h"><b>${esc(r.name)}</b>${dot(r.light, r.label)}</div><div class="sp8-squares" aria-hidden="true">${C().CELLS.map(([k]) => `<i class="is-${r.cells[k].lvl}"></i>`).join('')}</div>
                 ${!r.gone && bad.length ? `<ul>${bad.map(([k, ic, l]) => `<li>${ICON[r.cells[k].lvl]} ${esc(i18n(l))}${r.cells[k].txt ? ` : ${esc(r.cells[k].txt)}` : ''} ${shut(D) ? '' : `<button type="button" class="link-button" ${goAttr(k, r)}>${ic} →</button>`}</li>`).join('')}</ul>` : ''}</li>`; }).join('');
-        return `<div class="succ-scroll sp8-rtable"><table class="succ-table sp8-ready-t"><thead><tr><th>${esc(i18n('Héritier'))}</th>${head}<th>${esc(i18n('Feu'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        return `<div class="succ-scroll sp8-rtable"><table class="succ-table sp8-ready-t"><thead><tr><th>${esc(i18n('Héritier'))}</th>${head}<th>${esc(i18n('Feu', {ctx: 'status-light'}))}</th></tr></thead><tbody>${rows}</tbody></table></div>
             <p class="ui-hint succ-swipe sp8-rtable">${esc(i18n('↔ Faire glisser le tableau.'))}</p><ul class="sp8-rcards">${cards}</ul>
             <p class="ui-hint">${esc(i18n('Clic sur une case : l’onglet qui la règle. Les 7 carrés : 🔗 📑 ⏳ 🪪 📝 📇 ✍️, dans cet ordre ; un carré en pointillés = facultatif.'))}</p>`;
     }
@@ -140,7 +140,7 @@
     function readyPrint(D, R, P_) {
         const Rd = readyOf(D, R, P_);
         const html = `<h1 style="font-size:15pt">${esc(i18n('🚦 Prêt pour le notaire'))} — ${esc(D.number)}</h1><p>${esc(i18n('{n} prêts sur {m}', {n: Rd.ready, m: Rd.total}))}</p>
-            <table style="border-collapse:collapse;width:100%;font-size:9.5pt" border="1" cellpadding="4"><thead><tr><th>${esc(i18n('Héritier'))}</th>${C().CELLS.map(([, ic, l]) => `<th>${ic} ${esc(i18n(l))}</th>`).join('')}<th>${esc(i18n('Feu'))}</th></tr></thead>
+            <table style="border-collapse:collapse;width:100%;font-size:9.5pt" border="1" cellpadding="4"><thead><tr><th>${esc(i18n('Héritier'))}</th>${C().CELLS.map(([, ic, l]) => `<th>${ic} ${esc(i18n(l))}</th>`).join('')}<th>${esc(i18n('Feu', {ctx: 'status-light'}))}</th></tr></thead>
             <tbody>${Rd.rows.map(r => `<tr${r.gone ? ' style="color:#777"' : ''}><td>${esc(r.name)}<br><small>${esc(r.kin)} · ${esc(r.share)}</small></td>${C().CELLS.map(([k]) => `<td>${ICON[r.cells[k].lvl]} ${esc(r.cells[k].txt)}</td>`).join('')}<td>${esc(r.label)}</td></tr>`).join('')}</tbody></table>`;
         UI().openPrintDialog({title: i18n('Prêt pour le notaire — {n}', {n: D.number}), key: 'succ-p8-ready', paper: 'A4', photos: false, html: `<section data-k-page style="font:10pt/1.4 Georgia,serif">${html}</section>`});
         post({op: 'journal', case_id: D.id, kind: 'pdf', text: i18n('Imprimé : {t}', {t: i18n('🚦 Prêt pour le notaire')})}).catch(() => {});
@@ -214,7 +214,7 @@
         return `<fieldset class="sp8-relform" data-sp8-relform><legend>${esc(i18n('Ce que dit la pièce'))}</legend>
             <div class="sp8-grid"><label>${esc(i18n('Pièce'))}<select data-sp8-rf="kind">${C().REL_KINDS.map(([k, l]) => `<option value="${k}">${esc(i18n(l))}</option>`).join('')}</select></label>${f('label', i18n('Précision (service, date de la copie)'), '', i18n('ex. SCEC Nantes, 15 août 2026'))}</div>
             ${scans.length ? `<p class="sp8-acts"><select data-sp8-scan aria-label="${esc(i18n('Pièce scannée'))}">${scans.map(it => `<option value="${esc(it.key)}">${esc(it.what)}</option>`).join('')}</select><button type="button" class="button small secondary" data-sp8-ocr>🔎 ${esc(i18n('Lire la pièce'))}</button><small class="muted">${esc(i18n('Pré-rempli par la lecture automatique, à vérifier : corrige ce qui est faux.'))}</small></p>` : ''}
-            <div class="sp8-grid">${f('last', i18n('Nom'), '', fiche.last)}${f('first', i18n('Prénoms'), '', fiche.first)}${f('birth', i18n('Né le'), '', i18n('ex. 3 juin 1972'))}${f('place', i18n('Né à'))}${f('father', i18n('Père'))}${f('mother', i18n('Mère'))}</div>
+            <div class="sp8-grid">${f('last', i18n('Nom', {ctx: 'surname'}), '', fiche.last)}${f('first', i18n('Prénoms'), '', fiche.first)}${f('birth', i18n('Né le'), '', i18n('ex. 3 juin 1972'))}${f('place', i18n('Né à'))}${f('father', i18n('Père'))}${f('mother', i18n('Mère'))}</div>
             <p class="sp8-parsed" data-sp8-parsed aria-live="polite"></p>
             <div class="sp8-acts"><button type="button" class="button small" data-sp8-relsave>${esc(i18n('Enregistrer le relevé'))}</button><button type="button" class="button small secondary" data-sp8-relcancel>${esc(i18n('Annuler'))}</button></div></fieldset>`;
     }

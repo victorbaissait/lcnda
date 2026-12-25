@@ -56,7 +56,7 @@
                 {key: 'funders', label: 'Financeurs', type: 'text', star: true, ph: 'Muséum · Conseil général de la Corrèze · souscription'},
                 {key: 'budget', label: 'Budget', type: 'money', star: false},
                 {key: 'result', label: i18n('Résultat'), type: 'text', star: false, ph: 'réussie, interrompue…'}]},
-            {key: 'route', label: i18n('Itinéraire'), zone: 'main', fields: [{key: 'route', label: `🗺 ${i18n('Itinéraire')}`, type: 'rows', view: 'sc_route', star: true, addLabel: i18n('Une étape'), focus: 'date', unitWord: i18n('étape'),
+            {key: 'route', label: i18n('Itinéraire'), zone: 'main', fields: [{key: 'route', label: `🗺 ${i18n('Itinéraire')}`, type: 'rows', view: 'sc_route', star: true, addLabel: i18n('Une étape'), focus: 'date', unitWord: i18n('étape', {ctx: 'stop'}),
                 cols: [{key: 'n', label: i18n('Étape'), w: 's', ph: '1, 2–4'}, {key: 'place', label: i18n('Lieu'), type: 'place', w: 'l'}, {key: 'label', label: 'Nom (pic, col, oasis…)', w: 'm', ph: 'pic sans nom de l’Atakor'}, {key: 'date', label: 'Dates', w: 's', ph: '18 févr.'},
                     {key: 'means', label: 'Moyen', w: 'm', ph: 'méharis, 2 camions Latil, cordée'}, {key: 'alt', label: 'Altitude', w: 's', ph: '2 780 m'}, {key: 'summit', label: '▲ Sommet', type: 'bool', w: 's'}],
                 more: [{key: 'coords', label: i18n('Coordonnées (si le lieu n’en a pas)'), type: 'text'}, {key: 'note', label: 'Note', type: 'text'}]}]},

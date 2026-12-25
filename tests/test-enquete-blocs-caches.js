@@ -36,12 +36,12 @@ require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; require_once 'lib/enquetes_plus.php'; $pdo = db();
 $per = function ($f, $l, $g) use ($pdo) { $pdo->prepare("INSERT INTO persons(first_name,last_name,gender,living_status) VALUES(?,?,?,'deceased')")->execute([$f, $l, $g]); return (int) $pdo->lastInsertId(); };
-$ids = ['gaspard' => $per('Gaspard', 'MAZAUD', 'male'), 'marie' => $per('Marie', 'LACOMBE', 'female'), 'louise' => $per('Louise', 'DURAND', 'female'), 'anne' => $per('Anne', 'VALOMBRE', 'female')];
+$ids = ['bernard' => $per('Bernard', 'MAZAUD', 'male'), 'marie' => $per('Marie', 'LACOMBE', 'female'), 'louise' => $per('Louise', 'DURAND', 'female'), 'anne' => $per('Anne', 'VALOMBRE', 'female')];
 $inv = function ($pid, $title) use ($pdo) { $pdo->prepare("INSERT INTO investigations(person_id,title,status,question) VALUES(?,?,'open','Qui sont ses parents ?')")->execute([$pid, $title]); return (int) $pdo->lastInsertId(); };
-foreach (['old' => ['gaspard', 'Gaspard MAZAUD, ses parents'], 'broken' => ['marie', 'Marie LACOMBE, déjà abîmée'], 'half' => ['louise', 'Louise DURAND, à moitié abîmée'],
-    'long' => ['anne', 'Anne VALOMBRE, longue page'], 'noorder' => ['gaspard', 'Gaspard MAZAUD, sans ordre'], 'reset' => ['marie', 'Marie LACOMBE, départ']] as $k => [$p, $t]) { $ids[$k] = $inv($ids[$p], $t); }
+foreach (['old' => ['bernard', 'Bernard MAZAUD, ses parents'], 'broken' => ['marie', 'Marie LACOMBE, déjà abîmée'], 'half' => ['louise', 'Louise DURAND, à moitié abîmée'],
+    'long' => ['anne', 'Anne VALOMBRE, longue page'], 'noorder' => ['bernard', 'Bernard MAZAUD, sans ordre'], 'reset' => ['marie', 'Marie LACOMBE, départ']] as $k => [$p, $t]) { $ids[$k] = $inv($ids[$p], $t); }
 echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
-    if (seed.status !== 0 || !/gaspard/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
+    if (seed.status !== 0 || !/bernard/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
     const b64 = x => Buffer.from(JSON.stringify(x)).toString('base64');
     const store = (id, perso) => php(`enqp_perso_store($pdo, ${id}, json_decode(base64_decode('${b64(perso)}'), true)); echo 'ok';`);

@@ -239,9 +239,9 @@ function pp_list(PDO $pdo, array $f = []): array
         $year = pp_year((string) $r['date_text']);
         $kind = (string) ($r['kind'] ?? '') ?: ($r['pc_id'] ? 'postcard' : 'photo');
         $items[] = [
-            'media_id' => $id, 'title' => trim((string) $r['title']) ?: (PP_KINDS[$kind] ?? 'Image'),
+            'media_id' => $id, 'title' => trim((string) $r['title']) ?: (i18n_sens(PP_KINDS, ['painting' => 'painting'])[$kind] ?? 'Image'),
             'filename' => (string) $r['filename'], 'thumb' => pp_img($r['filename'], $r['thumbnail']), 'src' => $r['filename'] ? 'media/' . rawurlencode((string) $r['filename']) : '',
-            'kind' => $kind, 'kind_label' => PP_KINDS[$kind] ?? 'Image', 'date_text' => (string) $r['date_text'], 'year' => $year, 'decade' => $year ? intdiv($year, 10) * 10 : null,
+            'kind' => $kind, 'kind_label' => i18n_sens(PP_KINDS, ['painting' => 'painting'])[$kind] ?? 'Image', 'date_text' => (string) $r['date_text'], 'year' => $year, 'decade' => $year ? intdiv($year, 10) * 10 : null,
             'author' => (string) ($r['author'] ?? '') ?: (string) ($r['pc_publisher'] ?? ''), 'notes' => (string) ($r['notes'] ?? ''),
             'postcard_id' => $r['pc_id'] ? (int) $r['pc_id'] : null,
             'today' => $r['today_media_id'] ? ($today[(int) $r['today_media_id']] ?? null) : null, 'comparison_id' => $r['comparison_id'] ? (int) $r['comparison_id'] : null,
@@ -283,7 +283,7 @@ function pp_filter(array $items, array $f): array
     }
     $limit = max(1, min(20000, safe_int($f['limit'] ?? 20000) ?: 20000));
     natcasesort($streets);
-    return ['items' => array_slice($out, 0, $limit), 'total' => count($out), 'streets' => array_values($streets), 'kinds' => PP_KINDS, 'certainty' => PP_CERTAINTY, 'origins' => PP_ORIGINS];
+    return ['items' => array_slice($out, 0, $limit), 'total' => count($out), 'streets' => array_values($streets), 'kinds' => i18n_sens(PP_KINDS, ['painting' => 'painting']), 'certainty' => PP_CERTAINTY, 'origins' => PP_ORIGINS];
 }
 
 /** Une image, avec ses demandes d'aide (entraide, annonces) déjà faites. */
@@ -297,7 +297,7 @@ function pp_get(PDO $pdo, int $mediaId): array
     $item = $items[0] ?? ['media_id' => $mediaId, 'title' => (string) $m['title'] ?: 'Image', 'filename' => (string) $m['filename'], 'thumb' => pp_img($m['filename'], $m['thumbnail']),
         'src' => $m['filename'] ? 'media/' . rawurlencode((string) $m['filename']) : '', 'kind' => 'photo', 'kind_label' => PP_KINDS['photo'], 'date_text' => (string) $m['date_text'], 'year' => pp_year((string) $m['date_text']),
         'decade' => null, 'author' => '', 'notes' => '', 'postcard_id' => null, 'today' => null, 'comparison_id' => null, 'guesses' => [], 'retained' => null, 'placed' => false, 'n_guesses' => 0, 'street' => '', 'updated_at' => ''];
-    return ['item' => $item, 'asks' => pp_asks($pdo, $mediaId), 'kinds' => PP_KINDS, 'certainty' => PP_CERTAINTY, 'origins' => PP_ORIGINS,
+    return ['item' => $item, 'asks' => pp_asks($pdo, $mediaId), 'kinds' => i18n_sens(PP_KINDS, ['painting' => 'painting']), 'certainty' => PP_CERTAINTY, 'origins' => PP_ORIGINS,
         'streets' => pp_list($pdo, [])['streets']];
 }
 

@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART) return;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -48,7 +49,7 @@
         });
         // un disque : les pistes, les crédits, les éditions
         if (it.kind === 'release') {
-            if (use.some(f => f.key === 'tracks') && ART.arr(it.data.tracks).length) { out.push(p('ps-head', 'Pistes')); it.data.tracks.forEach(t => out.push(t.heading ? p('ps-head', esc(t.title)) : p('ps-list', `<b>${esc(t.pos || '')}</b> ${esc(t.title)}${t.dur ? ` (${esc(t.dur)})` : ''}`))); }
+            if (use.some(f => f.key === 'tracks') && ART.arr(it.data.tracks).length) { out.push(p('ps-head', SENS('Pistes', 'tracks'))); it.data.tracks.forEach(t => out.push(t.heading ? p('ps-head', esc(t.title)) : p('ps-list', `<b>${esc(t.pos || '')}</b> ${esc(t.title)}${t.dur ? ` (${esc(t.dur)})` : ''}`))); }
             if (use.some(f => f.key === 'credits')) sec('Crédits', esc(ART.normPeople(it.data.credits).map(c => `${c.role ? `${c.role} : ` : ''}${c.title || c.txt}`).join(' ; ')));
             if (use.some(f => f.key === 'versions')) sec('Éditions', esc(ART.arr(it.data.versions).map(v => [v.year, v.country, v.label, v.catno, v.format].filter(Boolean).join(' ')).join(' ; ')));
         }

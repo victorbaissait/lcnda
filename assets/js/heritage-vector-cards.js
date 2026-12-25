@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
@@ -341,7 +342,7 @@
             for (let i = 0; i < n; i++) { const dx = i * W;
                 if (mode === 'duplex' || i === n - 1) add(await facePanel(o, W, H, mode === 'duplex' ? front : front, dx, 0, {photo: true}));
                 else add(await facePanel(o, W, H, [], dx, 0, {orn: i === n - 2 ? 1 : 2})); }
-            pages.push({name: mode === 'duplex' ? 'Recto' : 'Extérieur', x: 0, y: 0, w: FW, h: H, panels: names[0].map((nm, i) => ({name: nm, x: i * W, w: W}))});
+            pages.push({name: mode === 'duplex' ? 'Recto' : SENS('Extérieur', 'outside'), x: 0, y: 0, w: FW, h: H, panels: names[0].map((nm, i) => ({name: nm, x: i * W, w: W}))});
             // dedans : les autres champs, un par volet (le dernier prend ce qui reste)
             const per = Array.from({length: n}, () => []); rest.filter(f => !f.hidden && String(f.value || '').trim()).forEach((f, i) => per[Math.min(i, n - 1)].push(f));
             if (n === 2 && per[0].length && !per[1].length) { per[1] = per[0]; per[0] = []; } // une carte pliée : le texte à droite, l'ornement à gauche

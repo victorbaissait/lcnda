@@ -22,6 +22,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2, LD = ext.diagramLoinDe; if (!P2 || !LD?.kit) return;
     const {T, esc, num, clamp, r1, r2, fold, str, C, pl, yearOf, bindGo, val, startId, personField, pickedId, REC, i18n, A, DR, GC, color} = P2.H;
@@ -32,7 +33,7 @@
     let seq = 0;
 
     /* ═════════ Les sortes d'étapes ═════════ */
-    const TYPES = {depart: ['⚓\uFE0E', 'Départ'], escale: ['★', 'Escale'], passage: ['▲', 'Passage'], deces: ['✝', 'Décès'], install: ['⌂', 'Installation'], way: ['', 'Point de passage sans arrêt']};
+    const TYPES = {depart: ['⚓\uFE0E', 'Départ'], escale: ['★', 'Escale'], passage: ['▲', 'Passage'], deces: ['✝', 'Décès'], install: ['⌂', SENS('Installation', 'settlement')], way: ['', 'Point de passage sans arrêt']};
     const TYPE_KEYS = Object.keys(TYPES);
     /** la sorte d'une ligne : la clé, le symbole, ou un mot (« départ », « embarquement », « mort », « sans arrêt »…) ; vide = escale */
     function typeOf(v) {
@@ -57,7 +58,7 @@
     const SEAS = [
         ['Océan Atlantique Nord', -40, 33, 'o'], ['Océan Atlantique Sud', -18, -28, 'o'], ['Océan Pacifique Nord', -150, 28, 'o'], ['Océan Pacifique Sud', -125, -28, 'o'],
         ['Océan Pacifique', 165, 12, 'o'], ['Océan Indien', 78, -22, 'o'], ['Océan Arctique', -20, 80, 'o'], ['Océan Austral', 60, -60, 'o'],
-        ['Mer Méditerranée', 17.5, 34.5, 's'], ['Mer du Nord', 3, 56, 's'], ['Manche', -2.6, 50.0, 's'], ['Golfe de Gascogne', -5, 45.6, 's'], ['Mer Baltique', 19.5, 56.6, 's'],
+        ['Mer Méditerranée', 17.5, 34.5, 's'], ['Mer du Nord', 3, 56, 's'], [SENS('Manche', 'english-channel'), -2.6, 50.0, 's'], ['Golfe de Gascogne', -5, 45.6, 's'], ['Mer Baltique', 19.5, 56.6, 's'],
         ['Mer Noire', 34, 43.3, 's'], ['Mer des Caraïbes', -75, 15, 's'], ['Golfe du Mexique', -90, 25, 's'], ['Mer Rouge', 38, 20.5, 's'], ['Mer d’Arabie', 64, 15, 's'],
         ['Golfe de Guinée', 3, 1.5, 's'], ['Mer de Chine méridionale', 114, 13, 's'], ['Mer du Japon', 135, 40, 's'], ['Mer de Tasman', 160, -38, 's'], ['Mer de Norvège', 3, 68, 's'],
         ['Mer Tyrrhénienne', 12, 39.7, 's'], ['Mer Adriatique', 15.8, 42.8, 's'], ['Mer Égée', 25, 38.6, 's'], ['Mer Celtique', -7.5, 50.6, 's'], ['Mer d’Irlande', -5, 53.8, 's'],

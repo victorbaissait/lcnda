@@ -18,6 +18,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const I = () => root.LCNDA_I18N;
     const i18n = (s, v) => (I() ? I().t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
@@ -334,7 +335,7 @@
             ${VERT.has(k) ? row('Étiquettes du bas', sel(`data-dgp2="ax.rot"${ro()}`, [['', 'Penchées si besoin'], ['0', 'Droites (0°)'], ['45', 'Penchées (45°)'], ['90', 'Debout (90°)']], ax.rot)) : ''}
             ${CART.has(k) && k !== 'stacked' && k !== 'stacked100' ? `${tog('data-dgp2="ax.brk"', !!ax.brk, 'Axe coupé (ne commence pas à 0)')}<p class="ui-hint">${esc(i18n('Pour des valeurs toutes assez grandes : l’axe commence près de la plus petite, un signe ≈ le dit.'))}</p>` : ''}
             ${grp('Quadrillage', `${tog('data-dgp2="ax.gdash"', !!ax.gdash, 'En pointillés')}${rowDiv('Couleur du quadrillage', cf('ax.gcol', ax.gcol, 'Couleur du quadrillage'))}
-              ${row('Lignes', sel(`data-dgp2="ax.gonly"${ro()}`, [['', 'Toutes'], ['h', 'Seulement horizontales'], ['v', 'Seulement verticales']], ax.gonly))}
+              ${row(SENS('Lignes', 'lines'), sel(`data-dgp2="ax.gonly"${ro()}`, [['', 'Toutes'], ['h', 'Seulement horizontales'], ['v', 'Seulement verticales']], ax.gonly))}
               <p class="ui-hint">${esc(i18n('Le quadrillage léger ou marqué : « 🎨 Style ».'))}</p>`)}</div>`;
     }
     function imageHtml(s) {

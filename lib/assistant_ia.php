@@ -267,7 +267,7 @@ function aia_tool(PDO $pdo, string $name, array $a, array &$conv, ?array &$step 
         case 'lire_fiche': {
             $id = $int($a['fiche'] ?? 0);
             // (dans les étapes montrées : le nom de la fiche, jamais « fiche n° N » ; une fiche cachée n'est pas nommée)
-            if (!$id || !person_exists($pdo, $id)) { $step['icon'] = '✗'; $step['label'] = i18n_t('Lire une fiche'); $step['detail'] = i18n_t('introuvable'); return ['erreur' => 'fiche introuvable']; }
+            if (!$id || !person_exists($pdo, $id)) { $step['icon'] = '✗'; $step['label'] = i18n_t('Lire une fiche'); $step['detail'] = i18n_t('introuvable', [], 'not-found'); return ['erreur' => 'fiche introuvable']; }
             $step['label'] = i18n_t('Lire une fiche');
             if (aia_is_hidden($pdo, $id)) { $step['detail'] = i18n_t('personne vivante ou confidentielle : rien n’est transmis'); return ['personne' => i18n_t('personne vivante'), 'note' => 'Cette fiche n’est pas transmise.']; }
             $out = aia_person_card($pdo, $id, $conv);
@@ -280,7 +280,7 @@ function aia_tool(PDO $pdo, string $name, array $a, array &$conv, ?array &$step 
             $step['label'] = i18n_t('Lire la source n° {n}', ['n' => $id]);
             if (empty($conv['seen']['s'][(string) $id])) { $step['icon'] = '✗'; $step['detail'] = i18n_t('pas encore vue dans une fiche'); return ['erreur' => 'source inconnue : lis d’abord la fiche qui la cite']; }
             $s = $pdo->prepare('SELECT id, title, author, agency, publication, url, text FROM sources WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
-            if (!$r) { $step['icon'] = '✗'; $step['detail'] = i18n_t('introuvable'); return ['erreur' => 'source introuvable']; }
+            if (!$r) { $step['icon'] = '✗'; $step['detail'] = i18n_t('introuvable', [], 'not-found'); return ['erreur' => 'source introuvable']; }
             $step['detail'] = mb_substr((string) $r['title'], 0, 80);
             return ['source' => $id, 'titre' => aia_scrub($pdo, (string) $r['title']), 'auteur' => aia_scrub($pdo, (string) $r['author']), 'depot' => (string) $r['agency'], 'adresse' => (string) $r['url'],
                 'texte' => aia_scrub($pdo, mb_substr((string) $r['text'], 0, 1200))];

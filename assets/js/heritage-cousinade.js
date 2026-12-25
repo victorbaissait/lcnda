@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI, P = () => window.LCNDA_PICKER || window.LCNDA_APP, C = () => window.LCNDA_COUSINADE;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -219,7 +220,7 @@
                     badges: [{text: answerOf(g.answer)[1], kind: answerOf(g.answer)[2]}, g.invited ? null : {text: 'Pas invité', kind: 'grey'}, g.doubt ? {text: 'Vivant ?', kind: 'yellow'} : null].filter(Boolean), menu: guestMenuHtml(g)})));
                 return;
             }
-            out.innerHTML = `<div class="cous-tablewrap"><table class="data-table cous-table" data-cols-off><thead><tr><th scope="col" title="Invité (coché)">✓</th><th scope="col">Personne</th><th scope="col">Coordonnées</th><th scope="col">Réponse</th><th scope="col">Nb</th><th scope="col">Régime</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+            out.innerHTML = `<div class="cous-tablewrap"><table class="data-table cous-table" data-cols-off><thead><tr><th scope="col" title="Invité (coché)">✓</th><th scope="col">Personne</th><th scope="col">Coordonnées</th><th scope="col">Réponse</th><th scope="col">Nb</th><th scope="col">${SENS('Régime', 'diet')}</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
                 ${shown.map(g => { const k = kinLines(d, g), dis = ro ? ' disabled' : '';
                     return `<tr data-cous-grow="${g.id}" data-ctx-menu class="${g.invited ? '' : 'is-off'}"><td><input type="checkbox" data-cous-inv="${g.id}" aria-label="Inviter ${esc(C().fullName(g))}"${g.invited ? ' checked' : ''}${dis}></td>
                     <td><div class="cous-who">${avatar(g, 34)}<div><button type="button" class="table-link cous-name" data-cous-gedit="${g.id}">${dot(d, g.branch_id)}${esc(C().fullName(g))}</button>${g.doubt ? ' ' + UI().badge('Vivant ?', 'yellow', {title: 'Rien de noté sur son décès, née il y a moins de 100 ans : vérifie avant d’inviter'}) : ''}
@@ -227,7 +228,7 @@
                     <td class="cous-contact"><small>${[esc(g.address), esc([g.postal_code, g.city].filter(Boolean).join(' '))].filter(Boolean).join('<br>') || '<span class="muted">Pas d’adresse</span>'}${g.email ? `<br>✉️ ${esc(g.email)}` : ''}${g.phone ? `<br>☎ ${esc(g.phone)}` : ''}</small></td>
                     <td><select data-cous-ans="${g.id}" aria-label="Réponse"${dis}>${ANSWERS.map(([v, l]) => `<option value="${v}"${(g.answer || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
                     <td><input type="number" class="cous-num" min="0" max="99" step="1" data-cous-nb="${g.id}" value="${g.people_count ?? ''}" placeholder="1" aria-label="Nombre de personnes"${dis}></td>
-                    <td><input type="text" class="cous-diet" maxlength="200" data-cous-diet="${g.id}" value="${esc(g.diet)}" placeholder="—" aria-label="Régime"${dis}></td>
+                    <td><input type="text" class="cous-diet" maxlength="200" data-cous-diet="${g.id}" value="${esc(g.diet)}" placeholder="—" aria-label="${SENS('Régime', 'diet')}"${dis}></td>
                     <td>${ro ? '' : `<button type="button" class="icon-button small" data-cous-gmenu="${g.id}" title="Plus d’actions" aria-label="Plus d’actions">⋯</button>`}</td></tr>`; }).join('')}</tbody></table></div>`;
         }
         draw();
@@ -284,7 +285,7 @@
         ext.openDialog({eyebrow: '🎉 COUSINADE · INVITÉ', title: isNew ? 'Nouvel invité' : i18n('Modifier : {nm}', {nm: C().fullName(row)}), submitLabel: isNew ? 'Ajouter' : 'Enregistrer',
             body: `<div class="cous-form">
                 ${isNew ? `<div><span class="pk-lab">Une fiche de ta généalogie (facultatif)</span>${P().pickerField({name: 'person_id', kind: 'person', animals: false})}<p class="ui-hint">Sinon, écris le prénom et le nom ci-dessous.</p></div>` : ''}
-                ${free ? `<div class="cous-2"><label>Prénom<input name="first_name" maxlength="80" value="${esc(row.first_name || '')}"></label><label>Nom<input name="last_name" maxlength="80" value="${esc(row.last_name || '')}"></label></div>
+                ${free ? `<div class="cous-2"><label>Prénom<input name="first_name" maxlength="80" value="${esc(row.first_name || '')}"></label><label>${SENS('Nom', 'surname')}<input name="last_name" maxlength="80" value="${esc(row.last_name || '')}"></label></div>
                     <label>Branche<select name="branch_id"><option value="">Sans branche</option>${branchesOf(d).map(b => `<option value="${b.id}"${b.id === row.branch_id ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>` : `<p class="cous-kin">${kinLines(d, row).map(esc).join(' · ')}</p>`}
                 <label>Foyer (une invitation par foyer)<select name="foyer">${foyerOpts}</select></label>
                 <label>Adresse<input name="address" maxlength="300" value="${esc(row.address || '')}" placeholder="12 rue des Écoles"></label>
@@ -294,7 +295,7 @@
                     <label>Nombre de personnes<input name="people_count" type="number" min="0" max="99" step="1" value="${row.people_count ?? ''}" placeholder="1"></label><label>${i18n('Table')}<input name="table_no" type="number" min="1" max="500" step="1" value="${row.table_no ?? ''}"></label></div>
                 <label>Régime, allergies<input name="diet" maxlength="200" value="${esc(row.diet || '')}" placeholder="végétarien, sans gluten…"></label>
                 <label>${i18n('Note')}<textarea name="note" rows="2" maxlength="2000">${esc(row.note || '')}</textarea></label>
-                ${UI().checkHtml('Invité', {checked: isNew || !!row.invited, attrs: 'name="invited"'})}
+                ${UI().checkHtml(SENS('Invité', 'invited'), {checked: isNew || !!row.invited, attrs: 'name="invited"'})}
                 ${row.person_id || isNew ? UI().checkHtml('Mettre aussi l’adresse, le courriel et le téléphone dans le répertoire des vivants (sa fiche)', {checked: false, attrs: 'name="to_contacts"', sub: 'Décoché : seulement dans cette cousinade.'}) : ''}</div>`,
             onDelete: isNew ? null : async () => { await removeGuests([row.id], i18n(row.gender === 'female' ? '{name} retirée de la liste.' : '{name} retiré de la liste.', {name: C().fullName(row)})); },
             onSubmit: async form => {
@@ -330,7 +331,7 @@
                 const upd = res.guests.filter(g => have.has(C().fold(`${g.first_name || ''} ${g.last_name || ''}`))).length;
                 return {count: res.guests.length, summaryHtml: `<b>${esc(plural(res.guests.length - upd, 'nouvel invité', 'nouveaux invités'))}</b>${upd ? ', ' + esc(i18n('{n} (coordonnées et réponse complétées)', {n: plural(upd, 'invité déjà là', 'invités déjà là')})) : ''}`,
                     notices: res.unknown ? [{kind: 'info', text: i18n(res.unknown > 1 ? '{n} non reconnues : laissées de côté.' : '{n} non reconnue : laissée de côté.', {n: plural(res.unknown, 'colonne')})}] : [],
-                    preview: `<table class="data-table"><thead><tr><th>Prénom</th><th>Nom</th><th>Ville</th><th>Réponse</th></tr></thead><tbody>${res.guests.slice(0, 8).map(g => `<tr><td>${esc(g.first_name || '')}</td><td>${esc(g.last_name || '')}</td><td>${esc(g.city || '')}</td><td>${esc(answerOf(g.answer)[1])}</td></tr>`).join('')}</tbody></table>`, data: res.guests};
+                    preview: `<table class="data-table"><thead><tr><th>Prénom</th><th>${SENS('Nom', 'surname')}</th><th>Ville</th><th>Réponse</th></tr></thead><tbody>${res.guests.slice(0, 8).map(g => `<tr><td>${esc(g.first_name || '')}</td><td>${esc(g.last_name || '')}</td><td>${esc(g.city || '')}</td><td>${esc(answerOf(g.answer)[1])}</td></tr>`).join('')}</tbody></table>`, data: res.guests};
             },
             run: async an => {
                 const r = await post({op: 'import', cousinade_id: d.id, rows: an.data}), res = r.result || r;
@@ -371,7 +372,7 @@
             options: [{key: 'who', type: 'radio', value: 'inv', choices: [['inv', 'Les invités cochés'], ['yes', 'Ceux qui viennent'], ['all', 'Tout le monde']]}, {key: 'contacts', label: 'Avec les coordonnées', checked: false}],
             html: c => { const list = bySort(d, d.guests.filter(g => c.who === 'all' || (c.who === 'yes' ? g.invited && g.answer === 'yes' : g.invited)), 'branch');
                 return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>${printCss}</style></head><body><h1>🎉 ${esc(d.title)}</h1><p class="sub">${esc([d.ancestor_name && 'Descendants ' + deNom(d.ancestor_name), d.date_text, d.place_text].filter(Boolean).join(' · '))} · ${esc(plural(list.length, 'personne'))}</p>
-                    <table><thead><tr><th>Personne</th><th>Branche</th><th>Lien</th>${c.contacts ? '<th>Coordonnées</th>' : ''}<th>Réponse</th><th>Nb</th><th>Régime</th></tr></thead><tbody>${list.map(g => { const b = branchOf(d, g.branch_id); return `<tr><td>${esc(C().fullName(g))}</td><td>${b ? `<span class="dot" style="background:${esc(b.color)}"></span>${esc(b.first || b.name)}` : ''}</td><td>${esc(kinLines(d, g).join(' ; '))}</td>${c.contacts ? `<td>${esc([g.address, [g.postal_code, g.city].filter(Boolean).join(' '), g.email, g.phone].filter(Boolean).join(', '))}</td>` : ''}<td>${esc(answerOf(g.answer)[1])}</td><td>${g.people_count ?? ''}</td><td>${esc(g.diet)}</td></tr>`; }).join('')}</tbody></table></body></html>`; }});
+                    <table><thead><tr><th>Personne</th><th>Branche</th><th>Lien</th>${c.contacts ? '<th>Coordonnées</th>' : ''}<th>Réponse</th><th>Nb</th><th>${SENS('Régime', 'diet')}</th></tr></thead><tbody>${list.map(g => { const b = branchOf(d, g.branch_id); return `<tr><td>${esc(C().fullName(g))}</td><td>${b ? `<span class="dot" style="background:${esc(b.color)}"></span>${esc(b.first || b.name)}` : ''}</td><td>${esc(kinLines(d, g).join(' ; '))}</td>${c.contacts ? `<td>${esc([g.address, [g.postal_code, g.city].filter(Boolean).join(' '), g.email, g.phone].filter(Boolean).join(', '))}</td>` : ''}<td>${esc(answerOf(g.answer)[1])}</td><td>${g.people_count ?? ''}</td><td>${esc(g.diet)}</td></tr>`; }).join('')}</tbody></table></body></html>`; }});
     }
 
     /* ── ✉️ Invitations ── */

@@ -4,8 +4,9 @@
  * Rien n'entre dans la base sans un clic sur « C'est juste, je l'ajoute » ; tout se reprend (« ✕ Retirer », « ↶ Annuler »). */
 (function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT, X = ext.documentLu, {A, UI, M, T, esc, RO, nb, pl, court, D, ORD, sx, B, wh, num, p1, $, toast} = X;
-    const DEG = X.DEG = {etabli: 'Établi', probable: 'Probable', hypothese: 'Hypothèse', inconnu: 'Inconnu'};
+    const DEG = X.DEG = {etabli: SENS('Établi', 'established'), probable: 'Probable', hypothese: 'Hypothèse', inconnu: 'Inconnu'};
     const DEST = X.DEST = {info: ['👤', 'Une info'], evt: ['📅', 'Un événement'], acte: ['📜', 'Un acte, avec sa source'], nom: ['✍️', 'Une façon d’écrire son nom'], piste: ['🧭', 'Une piste'], question: ['❓', 'Une question'], hypo: ['💭', 'Une hypothèse'], doc: ['📄', 'Un document'], note: ['📝', 'Une note'], rien: ['🚫', 'Une recherche sans résultat'], dossier: ['📁', 'Un dossier de personnes'], courrier: ['✉️', 'Mes courriers, en brouillon'], livre: ['📚', 'L’Atelier de recherche, une référence'], recueil: ['📚', 'Tout un registre'], lieu: ['🏘', 'L’histoire de la commune'], cite: ['🗣', 'Juste son nom']};
     const GRP = [['Sa fiche', ['info', 'evt', 'acte', 'nom']], ['L’enquête', ['piste', 'question', 'hypo', 'doc', 'note', 'rien']], ['Ailleurs', ['dossier', 'lieu', 'courrier', 'livre', 'recueil']]], grp = X.grp = k => GRP.find(g => g[1].includes(k))?.[0] || '';
     const ETAT = X.ETAT = {'': 'À faire', dem: 'Demandé', oui: 'Trouvé', non: 'Rien trouvé'};

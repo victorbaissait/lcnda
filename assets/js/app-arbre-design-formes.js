@@ -64,6 +64,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const W = window;
     const ext = W.LCNDA_EXT = W.LCNDA_EXT || {};
     const t = (s, v) => (W.LCNDA_I18N ? W.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 docs/I18N.md
@@ -119,7 +120,7 @@
     }
     const BAND_DRAW = [...cat([['band', N('Bande')], ['stripes', N('Rayures alternées')], ['label', N('Étiquette seule')], ['ruler', N('Règle avec années')]], true),
         ...cat([['pleine', N('Bande pleine')], ['alternee', N('Alternée')], ['degrade', N('Dégradé')], ['filet', N('Filet')], ['ruban', N('Ruban')], ['cartouche', N('Cartouche')],
-            ['frise', N('Frise')], ['pointilles', N('Pointillés')], ['regle', N('Règle + années')], ['etiquette', N('Étiquette')], ['onglet', N('Onglet vertical')], ['encadre', N('Encadrée')]])];
+            ['frise', N(SENS('Frise', 'frieze'))], ['pointilles', N('Pointillés')], ['regle', N('Règle + années')], ['etiquette', N('Étiquette')], ['onglet', N('Onglet vertical')], ['encadre', N('Encadrée')]])];
     const PATTERNS = ['none', 'rayures', 'points', 'quadrillage', 'lignes', 'toile', 'losanges'];
     const PATTERN_CSS = (m, c, s = 12) => ({rayures: `repeating-linear-gradient(45deg,${c} 0 1px,transparent 1px ${Math.round(s / 2)}px)`, points: `radial-gradient(${c} 1.1px,transparent 1.5px) 0 0/${s}px ${s}px`,
         quadrillage: `linear-gradient(${c} 1px,transparent 1px) 0 0/${s}px ${s}px,linear-gradient(90deg,${c} 1px,transparent 1px) 0 0/${s}px ${s}px`, lignes: `repeating-linear-gradient(0deg,${c} 0 1px,transparent 1px ${s}px)`,
@@ -166,7 +167,7 @@
     }
 
     /* ═════════════ 2. Liens ═════════════ */
-    const LINK_SHAPES = [...cat([['elbow', N('Coudés (équerre)')], ['straight', N('Droits')], ['curve', N('Courbes')], ['bracket', N('Accolade')], ['none', N('Aucun lien')]], true),
+    const LINK_SHAPES = [...cat([['elbow', N('Coudés (équerre)')], ['straight', N(SENS('Droits', 'straight'))], ['curve', N('Courbes')], ['bracket', N('Accolade')], ['none', N('Aucun lien')]], true),
         ...cat([['organic', N('Organique')], ['arc', N('Arc')], ['steps', N('Escalier')], ['star', N('En étoile')], ['fork', N('Fourche (Y)')], ['rail', N('Rail')], ['branches', N('Branches d’arbre')], ['chamfer', N('Coins coupés')]])];
     const LINK_STYLES = [...cat([['solid', N('Plein')], ['dashed', N('Tirets')], ['dotted', N('Pointillé')]], true),
         ...cat([['double', N('Double')], ['traitpoint', N('Trait-point')], ['ombre', N('Ombre')], ['degrade', N('Dégradé')], ['epaisfin', N('Épais-fin')], ['longs', N('Tirets longs')], ['main', N('À la main')], ['lueur', N('Lueur')]])];
@@ -300,7 +301,7 @@
     }
 
     /* ═════════════ 3. Cases ═════════════ */
-    const BOX_SHAPES = [...cat([['rect', N('Rectangle')], ['round', N('Arrondi')], ['pill', N('Pilule')], ['cut', N('Coins coupés')], ['oval', N('Médaillon ovale')]], true),
+    const BOX_SHAPES = [...cat([['rect', N('Rectangle')], ['round', N(SENS('Arrondi', 'rounded'))], ['pill', N('Pilule')], ['cut', N('Coins coupés')], ['oval', N('Médaillon ovale')]], true),
         ...cat([['hex', N('Hexagone')], ['octo', N('Octogone')], ['diamond', N('Losange')], ['ecusson', N('Écusson')], ['blason', N('Blason')], ['cartouche', N('Cartouche')], ['etiquette', N('Étiquette')],
             ['parchemin', N('Parchemin')], ['bulle', N('Bulle')], ['medaillon2', N('Médaillon double')], ['photo', N('Cadre photo')], ['onglet', N('Onglet')], ['ticket', N('Ticket')], ['timbre', N('Timbre')], ['chevron', N('Chevron')]])];
     const CORNER_T = ['droit', 'rond', 'coupe', 'creux', 'encoche'];
@@ -836,7 +837,7 @@
             + row(N('Épaisseur'), rg('width', 0, 6, 1, 'px', N('Épaisseur'))) + row(N('Opacité du fond'), rg('opacity', 0, 100, 5, '%', N('Opacité du fond')))
             + row(N('Texte'), cf('text')) + row(N('Place du texte'), segH('pos', m.pos, [['left', N('Gauche')], ['top', N('En haut')], ['center', N('Centre')], ['right', N('Droite')], ['vertical', N('Vertical')]]))
             + row(N('Arrondi des coins'), rg('radius', 0, 20, 1, 'px', N('Arrondi des coins')))
-            + row(N('Motif'), segH('pattern', m.pattern, [['none', N('Aucun')], ['rayures', N('Rayures')], ['points', N('Points')], ['quadrillage', N('Quadrillage')], ['lignes', N('Lignes')]]))),
+            + row(N('Motif'), segH('pattern', m.pattern, [['none', N('Aucun')], ['rayures', N('Rayures')], ['points', N('Points')], ['quadrillage', N('Quadrillage')], ['lignes', N(SENS('Lignes', 'lines'))]]))),
 
         link: (root, mk, onChange, ctx) => {
             const C = () => linkCtx(ctx);
@@ -883,7 +884,7 @@
 
         linkShape: (root, mk, onChange, ctx) => {
             const C = () => linkCtx(ctx);
-            const SIDE = up => [['droit', N('Tout droit'), icoSide('droit', up)], ['courbe', N('Arrondi'), icoSide('courbe', up)], ['diag', N('En biais'), icoSide('diag', up)]];
+            const SIDE = up => [['droit', N('Tout droit'), icoSide('droit', up)], ['courbe', N(SENS('Arrondi', 'rounded')), icoSide('courbe', up)], ['diag', N('En biais'), icoSide('diag', up)]];
             return mountMaker('linkShape', root, mk, onChange, m => `<h4 class="tds-h">${esc(t('✎ Ma forme de lien'))}</h4>`
                 + `<p class="tds-help">${esc(t('Le lien part des parents, passe par une barre, puis arrive à l’enfant. Règle chaque morceau : l’aperçu change tout de suite.'))}</p>`
                 + `<div class="tds-big tds-big2" data-tds-big>${bigShape(m, C())}</div>`
@@ -970,7 +971,7 @@
                 + (l.t === 'color' ? row(N('Couleur'), cf(`layers.${i}.c`)) : '')
                 + (l.t === 'grad' ? row(N('Sorte'), segH(`layers.${i}.type`, l.type, [['linear', N('Droit')], ['radial', N('Rond')], ['conic', N('Conique')]])) + (l.type !== 'radial' ? row(N('Angle'), rg(`layers.${i}.angle`, 0, 360, 15, '°', N('Angle'))) : '')
                     + `<div class="tds-stops">${l.stops.map((s, j) => `<span class="tds-stop">${cf(`layers.${i}.stops.${j}.0`, true)}<input type="number" min="0" max="100" step="1" value="${s[1]}" data-unit="%" data-tds-txt="stop:${i}:${j}" aria-label="${esc(t('Position en %'))}"></span>`).join('')}${l.stops.length < 8 ? `<button type="button" class="button small" data-tds-layer="stop:${i}">${esc(t('＋ Couleur'))}</button>` : ''}</div>` : '')
-                + (l.t === 'pattern' ? row(N('Motif'), segH(`layers.${i}.m`, l.m, [['points', N('Points')], ['quadrillage', N('Carreaux')], ['lignes', N('Lignes')], ['rayures', N('Rayures')], ['toile', N('Toile')], ['losanges', N('Losanges')]])) + row(N('Couleur'), cf(`layers.${i}.c`)) + row(N('Taille'), rg(`layers.${i}.size`, 6, 40, 1, 'px', N('Taille'))) : '')
+                + (l.t === 'pattern' ? row(N('Motif'), segH(`layers.${i}.m`, l.m, [['points', N('Points')], ['quadrillage', N('Carreaux')], ['lignes', N(SENS('Lignes', 'lines'))], ['rayures', N('Rayures')], ['toile', N('Toile')], ['losanges', N('Losanges')]])) + row(N('Couleur'), cf(`layers.${i}.c`)) + row(N('Taille'), rg(`layers.${i}.size`, 6, 40, 1, 'px', N('Taille'))) : '')
                 + row(N('Opacité'), rg(`layers.${i}.op`, 0, 100, 5, '%', N('Opacité'))) + '</li>';
             return mountMaker('bg', root, mk, onChange, m => `<h4 class="tds-h">${esc(t('✎ Mon fond'))} <small>${esc(t('en couches, la première est au-dessus'))}</small></h4>`
                 + `<ul class="tds-layers">${m.layers.map((l, i) => layer(l, i, m.layers.length)).join('')}</ul>`

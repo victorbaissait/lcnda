@@ -52,7 +52,7 @@ $I['julie'] = $per('Julie', 'LACOMBE', 'female', [['BIRT', '1954', $paris]]);
 $I['albert'] = $per('Albert', 'LACOMBE', 'male', [['BIRT', '1801', $paris]]);
 $I['felix'] = $per('Félix', 'MAZAUD', 'male', [], 'animal');
 // 🧭 une lignée profonde (pas encore reliée à Louis : les filtres ci-dessous comptent les ancêtres de Jean) ; le test « lien très long » la relie
-$I['g3'] = $per('Petrus', 'VALOMBRE', 'male'); $I['g4'] = $per('Barthélemy', 'VALOMBRE', 'male'); $I['g5'] = $per('Gaspard-Hippolyte', 'VALOMBRE', 'male');
+$I['g3'] = $per('Petrus', 'VALOMBRE', 'male'); $I['g4'] = $per('Barthélemy', 'VALOMBRE', 'male'); $I['g5'] = $per('Bernard-Hippolyte', 'VALOMBRE', 'male');
 $fam($I['g5'], null, [$I['g4']]); $fam($I['g4'], null, [$I['g3']]);
 $pdo->exec('UPDATE persons SET is_start=1 WHERE id=' . $I['jean']);
 $fam($I['louis'], $I['anne'], [$I['pierre'], $I['paul']]);

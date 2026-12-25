@@ -6,13 +6,14 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const J = () => window.LCNDA_JEUX_FAMILLE, M = () => window.LCNDA_MAHJONG, P = () => window.LCNDA_JEUX_PLATEAU;
     if (!J() || !P()) return;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
     const LAYOUTS = [['tortue', '🐢 La tortue'], ['pyramide', '🔺 La pyramide'], ['pont', '🌉 Le pont']];
     const KINDS = [['famille', '👪 Personnes et lieux'], ['personnes', '🖼 Personnes'], ['lieux', '📍 Lieux'], ['dessins', '🌳 Dessins seulement']];
     const GENERIC = [['🌳', 'Arbre'], ['📜', 'Parchemin'], ['🏠', 'Maison'], ['🗝', 'Clé'], ['🕰', 'Horloge'], ['✒️', 'Plume'], ['📷', 'Photo'], ['✉️', 'Lettre'], ['🧭', 'Boussole'], ['⚓', 'Ancre'],
-        ['🌾', 'Blé'], ['🧵', 'Fil'], ['🍞', 'Pain'], ['🐎', 'Cheval'], ['🌹', 'Rose'], ['🎻', 'Violon'], ['⛵', 'Bateau'], ['🔔', 'Cloche'], ['🌙', 'Lune'], ['☀️', 'Soleil'], ['⭐', 'Étoile'], ['🍎', 'Pomme'],
+        ['🌾', 'Blé'], ['🧵', 'Fil'], ['🍞', 'Pain'], ['🐎', 'Cheval'], ['🌹', SENS('Rose', 'rose')], ['🎻', 'Violon'], ['⛵', 'Bateau'], ['🔔', 'Cloche'], ['🌙', 'Lune'], ['☀️', 'Soleil'], ['⭐', 'Étoile'], ['🍎', 'Pomme'],
         ['🐓', 'Coq'], ['🚂', 'Train'], ['🎩', 'Chapeau'], ['🧺', 'Panier'], ['🕯', 'Bougie'], ['🪑', 'Chaise']];
     const RULES = () => `<p>${i18n('Retire toutes les tuiles, deux par deux. Deux tuiles vont ensemble quand elles montrent <b>la même personne, le même lieu ou le même dessin</b>.')}</p>
         <ul><li>${i18n('On ne peut prendre qu’une tuile <b>libre</b> : rien n’est posé dessus, et elle a au moins un côté libre (à gauche ou à droite). Les tuiles bloquées sont grisées.')}</li>

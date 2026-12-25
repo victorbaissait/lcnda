@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {}, UI = () => window.LCNDA_UI || {}, P = () => window.LCNDA_PARTS || {};
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
@@ -114,13 +115,13 @@
         const items = rows.map(x => ({thumb: x.thumb && x.kind !== 'video' && x.kind !== 'son' ? `<img src="media/${encodeURIComponent(x.thumb)}" alt="" loading="lazy">` : `<span class="ui-card-ico">${KIND_ICO[x.kind] || '📷'}</span>`, name: x.title || (x.kind === 'video' ? T('Enquête vidéo') : T('Enquête photo')),
             open: `data-eps-open="${x.id}"`, attrs: `data-eps-row="${x.id}"`,
             lines: [[x.place?.name ? `🗺 ${x.place.name}` : '', x.date?.text ? `📅 ${x.date.text}` : ''].filter(Boolean).join(' · '), `${plural(Number(x.n_images || 0), 'image', 'images')} · ${plural(Number(x.n_clues || 0), 'indice', 'indices')}`],
-            badges: [...(x.kind === 'video' ? [{text: `📹 ${T('Vidéo')}`, kind: 'blue'}] : x.kind === 'journal' ? [{text: `📰 ${T('Journal')}`, kind: 'blue'}] : []), {text: photoStatus(x)[0], kind: photoStatus(x)[1]}, ...((x.reopen || []).length ? [{text: `🔔 ${T('Du nouveau')}`, kind: 'green', title: x.reopen[0].label || ''}] : []), ...(Number(x.is_private) ? [{text: `🔒 ${T('Confidentielle')}`, kind: 'grey'}] : [])],
+            badges: [...(x.kind === 'video' ? [{text: `📹 ${T('Vidéo')}`, kind: 'blue'}] : x.kind === 'journal' ? [{text: `📰 ${T('Journal', {ctx: 'newspaper'})}`, kind: 'blue'}] : []), {text: photoStatus(x)[0], kind: photoStatus(x)[1]}, ...((x.reopen || []).length ? [{text: `🔔 ${T('Du nouveau')}`, kind: 'green', title: x.reopen[0].label || ''}] : []), ...(Number(x.is_private) ? [{text: `🔒 ${T('Confidentielle')}`, kind: 'grey'}] : [])],
             when: x.updated_at, whenLabel: 'Modifiée',
             menu: ro ? [] : [`<button type="button" data-eps-rename="${x.id}">✎ ${esc(T('Renommer'))}</button>`, `<button type="button" data-eps-del="${x.id}">🗑 ${esc(T('Supprimer'))}</button>`],
             actions: ''}));
         const view = st.view === 'list' ? 'list' : 'cards';
         const AID = ext.enquetePhotoAides?.openGlobal;
-        const more = AID ? [['wall', '🧱', 'Mur des photos sans nom'], ['exercice', '🎓', 'Exercice'], ['photographes', '📮', 'Photographes'], ['reperes', '📒', 'Repères']].map(([k, i, l]) => `<button type="button" data-eps-x="${k}">${i} ${esc(T(l))}</button>`) : [];
+        const more = AID ? [['wall', '🧱', 'Mur des photos sans nom'], ['exercice', '🎓', 'Exercice'], ['photographes', '📮', 'Photographes'], ['reperes', '📒', SENS('Repères', 'landmarks')]].map(([k, i, l]) => `<button type="button" data-eps-x="${k}">${i} ${esc(T(l))}</button>`) : [];
         ws().innerHTML = `<section class="page enq-six-page enq-photo-page">${UI().pageHeader({title: T('Enquêtes photo'), help: esc(T('Toutes tes enquêtes photo : ouvre-en une pour reprendre ses indices, ou commence-en une sur d’autres images.')),
             primary: ro ? '' : `<button type="button" class="button" data-eps-new>＋ ${esc(T('Nouvelle enquête photo'))}</button>${ext.enqueteVideo ? ` <button type="button" class="button secondary" data-eps-new-video>🎞 ${esc(T('Nouvelle enquête vidéo'))}</button>` : ''}`, more})}
             <div class="inv-countbar"><span class="muted">${esc(plural(rows.length, 'enquête photo', 'enquêtes photo'))}</span></div>

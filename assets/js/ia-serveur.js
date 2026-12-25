@@ -40,7 +40,7 @@
                 <li>ℹ️ ${esc(T('Unsloth Studio demande en général une clé d’API locale (« sk-unsloth-… », créée dans ses réglages) : colle-la dans LCNDA, elle reste sur cet ordinateur.'))}</li></ul>
             <div class="cplus-scroll"><table class="data-table"><thead><tr><th></th><th>Ollama</th><th>Unsloth</th></tr></thead><tbody>
                 ${row(T('Installation'), T('une commande ou un installateur'), T('une commande ou une application (plus lourde)'))}
-                ${row(T('Modèles'), T('catalogue Ollama, téléchargé par LCNDA'), T('GGUF (dont « Dynamic »), MLX sur Mac, choisis dans Unsloth'))}
+                ${row(T('Modèles', {ctx: 'models'}), T('catalogue Ollama, téléchargé par LCNDA'), T('GGUF (dont « Dynamic »), MLX sur Mac, choisis dans Unsloth'))}
                 ${row(T('Entraîner sur mes données'), T('non'), T('oui (surtout avec une carte NVIDIA ou AMD)'))}
                 ${row(T('Licence'), 'MIT', T('Apache 2.0 (cœur) et AGPL-3.0 (Studio)'))}
                 ${row(T('Prix, vie privée'), T('gratuit, 100 % local'), T('gratuit, 100 % local'))}</tbody></table></div>

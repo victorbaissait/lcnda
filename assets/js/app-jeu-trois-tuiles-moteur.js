@@ -12,6 +12,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     /** un hasard qui redonne toujours la même suite pour la même graine (texte) */
     function rng(seed) {
         let h = 1779033703 ^ String(seed).length;
@@ -25,7 +26,7 @@
     /** des objets d’autrefois (dessins génériques, sans marque) : [emoji, nom] */
     const OBJECTS = [['🕰', 'Horloge'], ['🗝', 'Clé'], ['📜', 'Parchemin'], ['✉️', 'Lettre'], ['🧵', 'Bobine'], ['⚓', 'Ancre'], ['🌾', 'Blé'], ['🎻', 'Violon'],
         ['🏠', 'Maison'], ['🐓', 'Coq'], ['🕯', 'Bougie'], ['🧺', 'Panier'], ['🪑', 'Chaise'], ['🧭', 'Boussole'], ['✒️', 'Plume'], ['📷', 'Appareil photo'],
-        ['🔔', 'Cloche'], ['🍞', 'Pain'], ['🐎', 'Cheval'], ['🌹', 'Rose'], ['⛵', 'Voilier'], ['🎩', 'Chapeau'], ['🚂', 'Locomotive'], ['🪡', 'Aiguille'],
+        ['🔔', 'Cloche'], ['🍞', 'Pain'], ['🐎', 'Cheval'], ['🌹', SENS('Rose', 'rose')], ['⛵', 'Voilier'], ['🎩', 'Chapeau'], ['🚂', 'Locomotive'], ['🪡', 'Aiguille'],
         ['🧶', 'Pelote'], ['🪣', 'Seau'], ['🫖', 'Théière'], ['📻', 'Poste de radio'], ['🧸', 'Ours en peluche'], ['⌛', 'Sablier'], ['📯', 'Cor'], ['🪕', 'Banjo']];
     const MAX_KINDS = OBJECTS.length;
     const SHAPES = ['tas', 'pyramide', 'arbre', 'maison', 'coeur', 'famille'];

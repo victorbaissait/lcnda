@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -560,7 +561,7 @@
                 C('sort', 'Ordre des catégories', 'select', {choices: [['', 'Du plus grand au plus petit'], ['alpha', 'Alphabétique']]}), C('opacity', 'Opacité des bandes', 'range', {unit: '%', min: 10, max: 100, def: 55}), C('gap', 'Écart entre catégories', 'range', {unit: 'px', min: 0, max: 30, def: 6}), C('barWidth', 'Largeur des colonnes', 'range', {unit: 'px', min: 4, max: 40, def: 12}), C('values', 'Écrire les chiffres', 'check', {def: true}), H_OPT],
             sample: sampleParsets},
         uncertain: {icon: '⏳', label: 'Dates incertaines (avec leur marge : vers, avant, entre…)', group: 'Frises', render: uncertain, legend: 'bottom', help: 'Les dates comme elles sont écrites : « vers 1750 » devient une marge, « avant 1802 » une flèche vers le passé.',
-            grids: [{key: 'rows', label: 'Les faits', cols: [C('label', 'Fait'), C('date', 'Date (comme écrite)'), C('end', 'Fin (facultatif)'), C('note', 'Note')]}],
+            grids: [{key: 'rows', label: 'Les faits', cols: [C('label', SENS('Fait', 'fact')), C('date', 'Date (comme écrite)'), C('end', 'Fin (facultatif)'), C('note', 'Note')]}],
             options: [C('style', 'Dessin de la marge', 'select', {choices: [['bar', 'Barre pâle'], ['fade', 'Flou (de plus en plus clair)'], ['whisker', 'Trait avec des bords']], def: 'bar'}), C('margin', 'Marge de « vers »', 'range', {unit: 'ans', min: 1, max: 30, def: 5}), C('span', 'Portée de « avant » / « après »', 'range', {unit: 'ans', min: 1, max: 100, def: 20}),
                 C('sureColor', 'Couleur des dates sûres', 'color', {def: '#2f6db5'}), C('fuzzyColor', 'Couleur des dates approchées', 'color', {def: '#e15759'}), C('sort', 'Ordre', 'select', {choices: [['', 'Comme dans le tableau'], ['date', 'Par date']]}), C('labels', 'Écrire la date telle quelle', 'check', {def: true}), C('stripes', 'Une ligne sur deux grisée', 'check', {def: true}), C('rowHeight', 'Hauteur d’une ligne', 'range', {unit: 'px', min: 12, max: 60, def: 24}), H_OPT],
             sample: sampleUncertain},

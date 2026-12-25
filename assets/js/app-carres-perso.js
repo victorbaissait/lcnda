@@ -7,6 +7,7 @@
  *  En consultation 🔒 et sur un appareil invité : les carrés marchent, mais on ne crée, ne modifie ni n'importe rien. */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const C = ext.carres; if (!C) return;
     const A = () => window.LCNDA_APP || {};
@@ -109,7 +110,7 @@
                 <label>${esc(T('Pastille'))} <select name="badge">${opt(BADGES, o.badge)}</select></label></fieldset>
             <fieldset><legend>${esc(T('Un clic sur le carré'))}</legend><label>${esc(T('Action'))} <select name="kind">${opt(KINDS, o.action.kind)}</select></label>
                 <label data-k="screen">${esc(T('Écran'))} <select name="v_screen">${opt(SCREENS, o.action.kind === 'screen' ? o.action.v : 'dashboard')}</select></label>
-                <label data-k="cmd">${esc(T('Commande'))} <select name="v_cmd">${cmdOpt(o.action.kind === 'cmd' ? o.action.v : '')}</select></label>
+                <label data-k="cmd">${esc(SENS('Commande', 'command'))} <select name="v_cmd">${cmdOpt(o.action.kind === 'cmd' ? o.action.v : '')}</select></label>
                 <label data-k="square">${esc(T('Carré'))} <select name="v_square">${squares.map(s => `<option value="${esc(s.id)}" ${o.action.kind === 'square' && o.action.v === s.id ? 'selected' : ''}>${esc(s.icon)} ${esc(T(s.label))}</option>`).join('')}</select></label>
                 <label data-k="panel">${esc(T('Texte'))} <textarea name="v_panel" rows="3" maxlength="1000">${esc(o.action.kind === 'panel' ? o.action.v : '')}</textarea></label>
                 <div data-k="seq">${[0, 1, 2, 3, 4].map(i => `<label>${i + 1}. <select name="v_seq${i}">${cmdOpt(o.action.kind === 'seq' ? (o.action.v[i] || '') : '')}</select></label>`).join('')}</div>

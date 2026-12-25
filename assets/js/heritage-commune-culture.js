@@ -332,7 +332,7 @@
             geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => openUrl(r.image_page || r.blazon_url)},
         {id: 'cc_plats', icon: '🍲', label: T('Plats des régions'), group: 'Le lieu', source: 'Wikidata (CC0)', sourceUrl: 'https://www.wikidata.org/', enabled: () => on('dish'),
             load: () => loadList('plats'),
-            fields: [{key: 'name', label: T('Plat ou produit'), type: 'text'}, {key: 'origin', label: T('Origine'), type: 'text'}, {key: 'cuisine', label: T('Cuisine'), type: 'enum'}, {key: 'dep_names', label: T('Départements'), type: 'text'},
+            fields: [{key: 'name', label: T('Plat ou produit'), type: 'text'}, {key: 'origin', label: T('Origine'), type: 'text'}, {key: 'cuisine', label: T('Cuisine', {ctx: 'cuisine'}), type: 'enum'}, {key: 'dep_names', label: T('Départements'), type: 'text'},
                 {key: 'desc', label: T('Description'), type: 'text'}, {key: 'url', label: 'Wikidata', type: 'url'}],
             geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => openUrl(r.wp || r.url)},
         {id: 'cc_rues', icon: '🏷️', label: T('Rues à tes noms de famille (en ligne)'), group: 'Chercher', source: T('Base Adresse Nationale (Licence Ouverte 2.0)'), sourceUrl: 'https://adresse.data.gouv.fr/', enabled: () => on('rues'),

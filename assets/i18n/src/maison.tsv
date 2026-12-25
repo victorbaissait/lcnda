@@ -183,7 +183,7 @@ Métal, acier ¦ Metal, steel ¦ Metal, acero ¦ Metall, Stahl ¦ Metallo, accia
 Fonte, fer forgé ¦ Cast iron, wrought iron ¦ Hierro fundido, hierro forjado ¦ Gusseisen, Schmiedeeisen ¦ Ghisa, ferro battuto ¦ Ferro fundido, ferro forjado ¦ Żeliwo, kute żelazo ¦ Gietijzer, smeedijzer
 Laiton, bronze, doré ¦ Brass, bronze, gilt ¦ Latón, bronce, dorado ¦ Messing, Bronze, vergoldet ¦ Ottone, bronzo, dorato ¦ Latão, bronze, dourado ¦ Mosiądz, brąz, złocenie ¦ Messing, brons, verguld
 Zinc, fer-blanc ¦ Zinc, tinplate ¦ Zinc, hojalata ¦ Zink, Blech ¦ Zinco, latta ¦ Zinco, folha-de-flandres ¦ Cynk, blacha ¦ Zink, blik
-Pierre ¦ Stone ¦ Piedra ¦ Stein ¦ Pietra ¦ Pedra ¦ Kamień ¦ Steen
+Pierre ¦ Pierre ¦ Pierre ¦ Pierre ¦ Pierre ¦ Pierre ¦ Pierre ¦ Pierre
 Marbre ¦ Marble ¦ Mármol ¦ Marmor ¦ Marmo ¦ Mármore ¦ Marmur ¦ Marmer
 Grès, terre cuite ¦ Stoneware, terracotta ¦ Gres, terracota ¦ Steinzeug, Terrakotta ¦ Gres, terracotta ¦ Grés, terracota ¦ Kamionka, terakota ¦ Steengoed, terracotta
 Faïence, porcelaine, émail ¦ Earthenware, porcelain, enamel ¦ Loza, porcelana, esmalte ¦ Steingut, Porzellan, Emaille ¦ Maiolica, porcellana, smalto ¦ Faiança, porcelana, esmalte ¦ Fajans, porcelana, emalia ¦ Aardewerk, porselein, email
@@ -203,7 +203,7 @@ Barreaux de bois ¦ Wooden balusters ¦ Barrotes de madera ¦ Holzstäbe ¦ Bacc
 Métal (barreaux fins) ¦ Metal (thin bars) ¦ Metal (barrotes finos) ¦ Metall (dünne Stäbe) ¦ Metallo (bacchette sottili) ¦ Metal (barras finas) ¦ Metal (cienkie pręty) ¦ Metaal (dunne spijlen)
 Muret plein ¦ Solid low wall ¦ Murete macizo ¦ Volle Brüstung ¦ Muretto pieno ¦ Murete maciço ¦ Pełny murek ¦ Dichte borstwering
 Métiers, ferme ¦ Trades, farm ¦ Oficios, granja ¦ Handwerk, Hof ¦ Mestieri, fattoria ¦ Ofícios, quinta ¦ Rzemiosła, gospodarstwo ¦ Ambachten, boerderij
-Extérieur ¦ Outdoors ¦ Exterior ¦ Draußen ¦ Esterno ¦ Exterior ¦ Na zewnątrz ¦ Buiten
+Extérieur ¦ Outdoors ¦ Al aire libre ¦ Draußen ¦ All'aperto ¦ Ar livre ¦ Na świeżym powietrzu ¦ Buiten
 # ── Rôles des personnes d’une pièce (mot libre possible) ──
 sa chambre ¦ their bedroom ¦ su habitación ¦ ihr Zimmer ¦ la sua camera ¦ o seu quarto ¦ jego/jej pokój ¦ zijn/haar kamer
 né ici ¦ born here ¦ nacido aquí ¦ hier geboren ¦ nato qui ¦ nascido aqui ¦ urodzony tutaj ¦ hier geboren
@@ -251,7 +251,7 @@ Murs coupés ¦ Cut walls ¦ Muros cortados ¦ Geschnittene Wände ¦ Muri tagli
 Vue de dessus ¦ Top view ¦ Vista superior ¦ Draufsicht ¦ Vista dall’alto ¦ Vista de cima ¦ Widok z góry ¦ Bovenaanzicht
 Vue de face ¦ Front view ¦ Vista frontal ¦ Vorderansicht ¦ Vista frontale ¦ Vista de frente ¦ Widok z przodu ¦ Vooraanzicht
 Vue de côté ¦ Side view ¦ Vista lateral ¦ Seitenansicht ¦ Vista laterale ¦ Vista lateral ¦ Widok z boku ¦ Zijaanzicht
-Dessus ¦ Top ¦ Arriba ¦ Oben ¦ Sopra ¦ Cima ¦ Góra ¦ Boven
+Dessus ¦ Above ¦ Arriba ¦ Oben ¦ Sopra ¦ Acima ¦ Góra ¦ Boven
 Face ¦ Front ¦ Frente ¦ Vorn ¦ Fronte ¦ Frente ¦ Przód ¦ Voor
 Le soleil selon l’heure, la date et le lieu ; la nuit, les lampes ¦ The sun by time, date and place; at night, the lamps ¦ El sol según la hora, la fecha y el lugar; de noche, las lámparas ¦ Die Sonne nach Uhrzeit, Datum und Ort; nachts die Lampen ¦ Il sole secondo l’ora, la data e il luogo; di notte, le lampade ¦ O sol conforme a hora, a data e o lugar; à noite, os candeeiros ¦ Słońce według godziny, daty i miejsca; w nocy lampy ¦ De zon volgens tijd, datum en plaats; ’s nachts de lampen
 Visiter la maison à hauteur d’yeux ¦ Visit the house at eye level ¦ Visitar la casa a la altura de los ojos ¦ Das Haus auf Augenhöhe besuchen ¦ Visita la casa all’altezza degli occhi ¦ Visitar a casa à altura dos olhos ¦ Zwiedzaj dom na wysokości oczu ¦ Het huis op ooghoogte bezoeken
@@ -346,7 +346,7 @@ Dans la largeur ¦ Widthwise ¦ A lo ancho ¦ Der Breite nach ¦ Nel senso della
 Est – ouest ¦ East – west ¦ Este – oeste ¦ Ost – West ¦ Est – ovest ¦ Este – oeste ¦ Wschód – zachód ¦ Oost – west
 Nord – sud ¦ North – south ¦ Norte – sur ¦ Nord – Süd ¦ Nord – sud ¦ Norte – sul ¦ Północ – południe ¦ Noord – zuid
 Débord ¦ Overhang ¦ Alero ¦ Dachüberstand ¦ Sporgenza ¦ Beiral ¦ Okap ¦ Overstek
-Couverture ¦ Roofing ¦ Cubierta ¦ Dachdeckung ¦ Copertura ¦ Cobertura ¦ Pokrycie ¦ Dakbedekking
+Couverture ¦ Cover ¦ Cubierta ¦ Cover ¦ Copertina ¦ Capa ¦ Okładka ¦ Omslag
 Tuiles canal ¦ Barrel tiles ¦ Tejas árabes ¦ Mönch-Nonne-Ziegel ¦ Coppi ¦ Telha de canudo ¦ Dachówka mnich-mniszka ¦ Monnik-en-nonpannen
 Tuiles plates ¦ Flat tiles ¦ Tejas planas ¦ Biberschwanzziegel ¦ Tegole piane ¦ Telhas planas ¦ Dachówka karpiówka ¦ Platte pannen
 Tuiles vernissées ¦ Glazed tiles ¦ Tejas vidriadas ¦ Glasierte Ziegel ¦ Tegole smaltate ¦ Telhas vidradas ¦ Dachówka glazurowana ¦ Geglazuurde pannen
@@ -890,7 +890,7 @@ Montrer, cacher, ranger les catégories et les objets ¦ Show, hide, sort catego
 Ne montrer que le mobilier et les objets d’autrefois ¦ Show only furniture and objects from the past ¦ Mostrar solo el mobiliario y los objetos de antaño ¦ Nur Möbel und Objekte von früher zeigen ¦ Mostra solo i mobili e gli oggetti d’un tempo ¦ Mostrar só o mobiliário e os objetos de antigamente ¦ Pokaż tylko dawne meble i przedmioty ¦ Alleen meubels en objecten van vroeger tonen
 ＋ Créer un objet ¦ ＋ Create an object ¦ ＋ Crear un objeto ¦ ＋ Objekt erstellen ¦ ＋ Crea un oggetto ¦ ＋ Criar um objeto ¦ ＋ Utwórz obiekt ¦ ＋ Een object maken
 📦 Bibliothèque en ligne ¦ 📦 Online library ¦ 📦 Biblioteca en línea ¦ 📦 Online-Bibliothek ¦ 📦 Libreria online ¦ 📦 Biblioteca online ¦ 📦 Biblioteka online ¦ 📦 Online bibliotheek
-⚙️ Ranger ¦ ⚙️ Sort ¦ ⚙️ Ordenar ¦ ⚙️ Ordnen ¦ ⚙️ Riordina ¦ ⚙️ Arrumar ¦ ⚙️ Uporządkuj ¦ ⚙️ Ordenen
+⚙️ Ranger ¦ ⚙️ Arrange ¦ ⚙️ Ordenar ¦ ⚙️ Ordnen ¦ ⚙️ Riordina ¦ ⚙️ Organizar ¦ ⚙️ Uporządkuj ¦ ⚙️ Ordenen
 🕰 Ancien seulement ¦ 🕰 Old only ¦ 🕰 Solo antiguo ¦ 🕰 Nur Altes ¦ 🕰 Solo antico ¦ 🕰 Só antigo ¦ 🕰 Tylko dawne ¦ 🕰 Alleen oud
 # ── Formes (créer un objet) ──
 Ovale ¦ Oval ¦ Óvalo ¦ Oval ¦ Ovale ¦ Oval ¦ Owal ¦ Ovaal
@@ -1178,7 +1178,7 @@ Z Q S D, W A S D ou flèches : marcher · Maj : courir · la souris regarde · �
 Le rond en bas à gauche : marcher · glisser sur la vue : regarder · ✦ : toucher pour voir le souvenir ¦ The circle at the bottom left: walk · drag on the view: look · ✦: tap to see the memory ¦ El círculo abajo a la izquierda: caminar · deslizar en la vista: mirar · ✦: tocar para ver el recuerdo ¦ Der Kreis unten links: gehen · über die Ansicht wischen: schauen · ✦: antippen für die Erinnerung ¦ Il cerchio in basso a sinistra: cammina · trascina sulla vista: guarda · ✦: tocca per vedere il ricordo ¦ O círculo em baixo à esquerda: andar · deslizar na vista: olhar · ✦: tocar para ver a memória ¦ Kółko w lewym dolnym rogu: chodzenie · przesuń po widoku: rozglądanie · ✦: dotknij, by zobaczyć wspomnienie ¦ Het rondje linksonder: lopen · over de weergave vegen: kijken · ✦: tik om de herinnering te zien
 Z Q S D, W A S D ou flèches : marcher · clic sur la vue : regarder avec la souris · ✦ : clic pour voir le souvenir · Échap : sortir ¦ W A S D or arrows: walk · click on the view: look with the mouse · ✦: click to see the memory · Esc: exit ¦ W A S D o flechas: caminar · clic en la vista: mirar con el ratón · ✦: clic para ver el recuerdo · Esc: salir ¦ W A S D oder Pfeile: gehen · Klick in die Ansicht: mit der Maus schauen · ✦: Klick für die Erinnerung · Esc: beenden ¦ W A S D o frecce: cammina · clic sulla vista: guarda col mouse · ✦: clic per vedere il ricordo · Esc: esci ¦ W A S D ou setas: andar · clique na vista: olhar com o rato · ✦: clique para ver a memória · Esc: sair ¦ W A S D lub strzałki: chodzenie · klik w widok: rozglądanie myszką · ✦: kliknij, by zobaczyć wspomnienie · Esc: wyjście ¦ W A S D of pijlen: lopen · klik op de weergave: kijken met de muis · ✦: klik om de herinnering te zien · Esc: stoppen
 ✋ Arrêter la visite ¦ ✋ Stop the tour ¦ ✋ Detener la visita ¦ ✋ Besuch beenden ¦ ✋ Ferma la visita ¦ ✋ Parar a visita ¦ ✋ Zakończ zwiedzanie ¦ ✋ Bezoek stoppen
-Autrefois ¦ Then ¦ Antes ¦ Früher ¦ Un tempo ¦ Antigamente ¦ Dawniej ¦ Vroeger
+Autrefois ¦ In the past ¦ Antes ¦ Früher ¦ Un tempo ¦ Antigamente ¦ Dawniej ¦ Vroeger
 Autrefois ou aujourd’hui ¦ Then or now ¦ Antes u hoy ¦ Früher oder heute ¦ Un tempo o oggi ¦ Antigamente ou hoje ¦ Dawniej czy dziś ¦ Vroeger of nu
 Arrêt suivant ¦ Next stop ¦ Parada siguiente ¦ Nächste Station ¦ Tappa successiva ¦ Paragem seguinte ¦ Następny przystanek ¦ Volgende halte
 Arrêter la visite guidée ¦ Stop the guided tour ¦ Detener la visita guiada ¦ Führung beenden ¦ Ferma la visita guidata ¦ Parar a visita guiada ¦ Zakończ zwiedzanie z przewodnikiem ¦ Rondleiding stoppen
@@ -1255,7 +1255,7 @@ Buffet ¦ Sideboard ¦ Aparador ¦ Anrichte ¦ Credenza ¦ Aparador ¦ Kredens �
 Vaisselier ¦ Dresser ¦ Alacena ¦ Geschirrschrank ¦ Piattaia ¦ Louceiro ¦ Kredens z półkami ¦ Servieskast
 Horloge comtoise ¦ Comtoise clock ¦ Reloj de pie ¦ Comtoise-Standuhr ¦ Orologio a pendolo ¦ Relógio de pé ¦ Zegar stojący ¦ Staande klok
 Piano droit ¦ Upright piano ¦ Piano vertical ¦ Klavier ¦ Pianoforte verticale ¦ Piano vertical ¦ Pianino ¦ Piano
-Bibliothèque ¦ Bookcase ¦ Librería ¦ Bücherregal ¦ Libreria ¦ Estante de livros ¦ Regał na książki ¦ Boekenkast
+Bibliothèque ¦ Library ¦ Biblioteca ¦ Bibliothek ¦ Biblioteca ¦ Biblioteca ¦ Biblioteka ¦ Bibliotheek
 Cheminée ¦ Fireplace ¦ Chimenea ¦ Kamin ¦ Camino ¦ Lareira ¦ Kominek ¦ Schouw
 Poêle à bois ¦ Wood stove ¦ Estufa de leña ¦ Holzofen ¦ Stufa a legna ¦ Salamandra a lenha ¦ Piec na drewno ¦ Houtkachel
 Tapis ¦ Rug ¦ Alfombra ¦ Teppich ¦ Tappeto ¦ Tapete ¦ Dywan ¦ Tapijt
@@ -1343,10 +1343,10 @@ Lustre ¦ Chandelier ¦ Lámpara de araña ¦ Kronleuchter ¦ Lampadario ¦ Lust
 Tapis rond ¦ Round rug ¦ Alfombra redonda ¦ Runder Teppich ¦ Tappeto rotondo ¦ Tapete redondo ¦ Okrągły dywan ¦ Rond tapijt
 Bibliothèque vitrée ¦ Glazed bookcase ¦ Librería con vitrina ¦ Bücherschrank mit Glastüren ¦ Libreria a vetri ¦ Estante envidraçada ¦ Biblioteczka przeszklona ¦ Boekenkast met glas
 Chaise cannée ¦ Cane chair ¦ Silla de rejilla ¦ Wiener Geflechtstuhl ¦ Sedia in paglia di Vienna ¦ Cadeira de palhinha ¦ Krzesło wiedeńskie z plecionką ¦ Stoel met rieten zitting
-Jardinière ¦ Plant stand ¦ Jardinera ¦ Blumenkasten ¦ Fioriera ¦ Floreira ¦ Kwietnik ¦ Plantenbak
+Jardinière ¦ Planter ¦ Jardinera ¦ Blumenkasten ¦ Fioriera ¦ Floreira ¦ Kwietnik ¦ Plantenbak
 Cage à oiseaux ¦ Birdcage ¦ Jaula de pájaros ¦ Vogelkäfig ¦ Gabbia per uccelli ¦ Gaiola ¦ Klatka dla ptaków ¦ Vogelkooi
 Aquarium ¦ Aquarium ¦ Acuario ¦ Aquarium ¦ Acquario ¦ Aquário ¦ Akwarium ¦ Aquarium
-Console ¦ Console table ¦ Consola ¦ Konsole ¦ Consolle ¦ Consola ¦ Konsola ¦ Wandtafel
+Console ¦ Console table ¦ Consola ¦ Konsolentisch ¦ Consolle ¦ Consola ¦ Konsola ¦ Wandtafel
 Bonheur-du-jour ¦ Bonheur-du-jour desk ¦ Escritorio bonheur-du-jour ¦ Damensekretär ¦ Scrittoio bonheur-du-jour ¦ Secretária bonheur-du-jour ¦ Sekretarzyk damski ¦ Damessecretaire
 Canapé-lit, clic-clac ¦ Sofa bed ¦ Sofá cama ¦ Schlafsofa ¦ Divano letto ¦ Sofá-cama ¦ Kanapa rozkładana ¦ Slaapbank
 Potager (fourneau maçonné) ¦ Masonry cooking range ¦ Fogón de obra ¦ Gemauerter Herd ¦ Fornello in muratura ¦ Fogão de alvenaria ¦ Murowana kuchnia ¦ Gemetseld fornuis
@@ -1701,7 +1701,7 @@ Cheminée moderne à insert ¦ Modern insert fireplace ¦ Chimenea moderna con i
 Poêle à granulés ¦ Pellet stove ¦ Estufa de pellets ¦ Pelletofen ¦ Stufa a pellet ¦ Salamandra a pellets ¦ Piec na pellet ¦ Pelletkachel
 Porte-revues ¦ Magazine rack ¦ Revistero ¦ Zeitungsständer ¦ Portariviste ¦ Revisteiro ¦ Gazetnik ¦ Lectuurbak
 Table d’échecs ¦ Chess table ¦ Mesa de ajedrez ¦ Schachtisch ¦ Tavolo da scacchi ¦ Mesa de xadrez ¦ Stolik szachowy ¦ Schaaktafel
-Billard ¦ Billiard table ¦ Billar ¦ Billardtisch ¦ Biliardo ¦ Bilhar ¦ Stół bilardowy ¦ Biljart
+Billard ¦ Billiards ¦ Billar ¦ Billard ¦ Biliardo ¦ Bilhar ¦ Bilard ¦ Biljart
 Pare-feu de cheminée ¦ Fire screen ¦ Pantalla de chimenea ¦ Kaminschirm ¦ Parafuoco ¦ Guarda-fogo ¦ Osłona kominkowa ¦ Haardscherm
 Panier à bûches ¦ Log basket ¦ Cesta de leña ¦ Holzkorb ¦ Cesto per la legna ¦ Cesto de lenha ¦ Kosz na drewno ¦ Houtmand
 Table de salle à manger (8 couverts) ¦ Dining table (seats 8) ¦ Mesa de comedor (8 cubiertos) ¦ Esstisch (8 Personen) ¦ Tavolo da pranzo (8 coperti) ¦ Mesa de jantar (8 lugares) ¦ Stół jadalny (8 osób) ¦ Eettafel (8 personen)

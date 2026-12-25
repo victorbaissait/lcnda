@@ -71,11 +71,11 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 320; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 322; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
-    let lang = 'fr', dict = Object.create(null), patterns = [], patternsEl = [], patternCache = new Map();
+    let lang = 'fr', dict = Object.create(null), patterns = 0, byWord = new Map(), anyText = [], patternCache = new Map();
     const data = Object.create(null); // code → dictionnaire chargé
 
     /* ═════ Lire la langue ═════ */
@@ -113,31 +113,64 @@
     /* ═════ Charger un dictionnaire ═════ */
     function compile(d) {
         dict = d || Object.create(null);
-        patterns = []; patternsEl = []; patternCache = new Map();
-        Object.keys(dict).forEach(k => {
-            if (k === '_meta' || !/\{[a-z_][a-z0-9_]*\}/i.test(k) || typeof dict[k] !== 'string') return;
-            const raw = k.replace(/^[a-z0-9-]+\|/, '');
-            const names = []; let elided = false;
-            const parts = raw.split(/(\{[a-z_][a-z0-9_]*\})/i);
-            let lit = '';
-            const re = parts.map((p, i) => {
-                const m = p.match(/^\{([a-z_][a-z0-9_]*)\}$/i);
-                if (m) { names.push(m[1]); return /^(n|count|nb|total|i|max|min)$/i.test(m[1]) ? '([\\d\\s  .,]+)' : '(.+?)'; }
-                const el = i < parts.length - 1 && /(?:^|[^\p{L}\d’'-])(?:d|qu|lorsqu|puisqu)e $/iu.test(p); if (el) { p = p.slice(0, -2); elided = true; } // « la fiche de {nm} » : aussi « la fiche d’Anne »
-                p.split(/\((?:s|x|es|aux)\)/).forEach(x => { if (x.length > lit.length) lit = x; });
-                return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\((s|x|es)\\\)/g, '(?:\\($1\\)|$1)?') + (el ? '(?:e |’)' : ''); // « {n} photo(s) » : aussi « 3 photos », « 1 photo »
-            }).join('');
-            if (lit.trim().length < 2) return; // « {n} » tout seul : trop large
-            // deux mots libres (ou plus) autour d'un petit mot (« {a} de {b} », « {what} le {date} ») : trop large pour le filet,
-            // il déformerait d'autres phrases ; ces textes-là passent par t() dans le code
-            const letters = parts.filter(p => !/^\{[a-z_][a-z0-9_]*\}$/i.test(p)).join('').replace(/[^\p{L}]/gu, '').length;
-            const wide = names.filter(n => !/^(n|count|nb|total|i|max|min)$/i.test(n)).length;
-            if (wide >= 2 && letters < 6) return;
-            const quoted = names.filter(n => new RegExp(`[«“"„‘][\\s\\u00a0\\u202f]*\\{${n}\\}`, 'u').test(raw)); // « {name} » : ce qui est entre guillemets est toujours un nom, un titre, un texte tapé
-            patterns.push({re: new RegExp(`^${re}$`, 'u'), names, lit, quoted, open: /^\{/.test(raw) && !raw.includes(' : '), elided, poids: letters - (raw.match(/\((?:s|x|es|aux)\)/g) || []).reduce((t, x) => t + x.length - 2 + 0.01, 0), out: dict[k]});
+        patterns = 0; byWord = new Map(); anyText = []; patternCache = new Map();
+        // ⏱ 22 000 phrases à trous : les préparer toutes prenait une demi-seconde au démarrage, et chaque texte inconnu les parcourait toutes.
+        // Chacune est rangée sous UN de ses mots entiers (le plus long) et n'est préparée (prepare) que le jour où un texte contient ce mot.
+        for (const k of Object.keys(dict)) {
+            if (k.indexOf('{') < 0 || k === '_meta' || typeof dict[k] !== 'string' || !HOLE.test(k)) continue;
+            const raw = k.replace(/^[a-z0-9-]+\|/, ''), w = keyWord(raw), p = {k, raw}; patterns++;
+            if (!w) { anyText.push(p); continue; }
+            const list = byWord.get(w); if (list) list.push(p); else byWord.set(w, [p]);
+        }
+    }
+    const HOLE = /\{[a-z_][a-z0-9_]*\}/i;
+    const isLetter = c => (c > 96 && c < 123) || (c > 64 && c < 91) || (c > 191 && c < 0x2000 && c !== 215 && c !== 247);
+    /** les mots d'un texte (la même découpe pour le modèle et pour le texte de l'écran) : f(début, fin) */
+    function eachWord(t, f) { for (let a = 0, n = t.length; a < n; a++) { if (!isLetter(t.charCodeAt(a))) continue; let b = a + 1; while (b < n && isLetter(t.charCodeAt(b))) b++; f(a, b); a = b; } }
+    /** le plus long mot qu'un texte contient forcément, tel quel, quand il suit ce modèle : pas le nom d'un trou, ni un mot collé à un trou (« {n}e »),
+     *  ni « photo(s) », ni le « que » élidé devant un trou (« qu’Anne ») ; '' : aucun */
+    function keyWord(raw) {
+        let best = '';
+        eachWord(raw, (a, b) => {
+            if (b - a <= best.length || b - a < 2 || raw[a - 1] === '}' || raw[a - 1] === '{' || raw[a - 1] === '_' || raw[b] === '{' || raw[b] === '}' || raw[b] === '_') return;
+            if (raw[b] === '(' && /^\((?:s|x|es|aux)\)/.test(raw.slice(b, b + 5))) return;
+            const w = raw.slice(a, b); if (raw[b] === ' ' && raw[b + 1] === '{' && /^(?:de|que|lorsque|puisque)$/i.test(w)) return;
+            if (raw[a - 1] === '(' && raw[b] === ')' && /^(?:s|x|es|aux)$/.test(w)) return;
+            best = w;
         });
-        patterns.sort((a, b) => b.poids - a.poids); // la phrase la plus précise d'abord : « L’arbre de {name} » avant « L’arbre {name} », « Tout cocher ({n}) » avant « Tout {x} »
-        patternsEl = patterns.filter(p => p.elided).concat(patterns.filter(p => !p.elided)); // « L’arbre d’Anne » : « L’arbre de {name} » avant « L’arbre {name} »
+        return best;
+    }
+    /** un modèle prêt à servir (null dans p.re : trop large pour le filet) */
+    function prepare(p) {
+        const {raw} = p, names = []; let elided = false;
+        const parts = raw.split(/(\{[a-z_][a-z0-9_]*\})/i);
+        let lit = '';
+        const re = parts.map((t, i) => {
+            const m = t.match(/^\{([a-z_][a-z0-9_]*)\}$/i);
+            if (m) { names.push(m[1]); return /^(n|count|nb|total|i|max|min)$/i.test(m[1]) ? '([\\d\\s  .,]+)' : '(.+?)'; }
+            const el = i < parts.length - 1 && /(?:^|[^\p{L}\d’'-])(?:d|qu|lorsqu|puisqu)e $/iu.test(t); if (el) { t = t.slice(0, -2); elided = true; } // « la fiche de {nm} » : aussi « la fiche d’Anne »
+            t.split(/\((?:s|x|es|aux)\)/).forEach(x => { if (x.length > lit.length) lit = x; });
+            return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\((s|x|es)\\\)/g, '(?:\\($1\\)|$1)?') + (el ? '(?:e |’)' : ''); // « {n} photo(s) » : aussi « 3 photos », « 1 photo »
+        }).join('');
+        p.names = names; p.lit = lit; p.elided = elided; p.re = null; p.poids = 0;
+        if (lit.trim().length < 2) return; // « {n} » tout seul : trop large
+        // deux mots libres (ou plus) autour d'un petit mot (« {a} de {b} », « {what} le {date} ») : trop large pour le filet,
+        // il déformerait d'autres phrases ; ces textes-là passent par t() dans le code
+        const letters = parts.filter(t => !/^\{[a-z_][a-z0-9_]*\}$/i.test(t)).join('').replace(/[^\p{L}]/gu, '').length;
+        const wide = names.filter(n => !/^(n|count|nb|total|i|max|min)$/i.test(n)).length;
+        if (wide >= 2 && letters < 6) return;
+        p.quoted = names.filter(n => new RegExp(`[«“"„‘][\\s\\u00a0\\u202f]*\\{${n}\\}`, 'u').test(raw)); // « {name} » : ce qui est entre guillemets est toujours un nom, un titre, un texte tapé
+        p.open = /^\{/.test(raw) && !raw.includes(' : ');
+        p.poids = letters - (raw.match(/\((?:s|x|es|aux)\)/g) || []).reduce((t, x) => t + x.length - 2 + 0.01, 0);
+        p.out = dict[p.k]; p.re = new RegExp(`^${re}$`, 'u');
+    }
+    /** les modèles que ce texte peut suivre, la phrase la plus précise d'abord : « L’arbre de {name} » avant « L’arbre {name} », « Tout cocher ({n}) » avant « Tout {x} » */
+    function patternsFor(s) {
+        const list = [], take = p => { if (p.re === undefined) prepare(p); if (p.re && s.indexOf(p.lit) >= 0) list.push(p); };
+        const words = new Set(); eachWord(s, (a, b) => { if (b - a > 1) words.add(s.slice(a, b)); }); words.forEach(w => byWord.get(w)?.forEach(take));
+        anyText.forEach(take);
+        const el = /(?:^|[^\p{L}])(?:d|qu|lorsqu|puisqu)’/iu.test(s); // « L’arbre d’Anne » : « L’arbre de {name} » avant « L’arbre {name} »
+        return list.sort((a, b) => (el ? b.elided - a.elided : 0) || b.poids - a.poids || a.k.localeCompare(b.k, 'fr'));
     }
     function load(code) {
         if (!isCode(code) || code === 'fr') return Object.create(null);
@@ -463,12 +496,25 @@
     }
     /** t('texte français', {vars, ctx}) : le texte dans la langue choisie, sinon le français */
     function t(text, vars) {
-        const s = String(text ?? ''); vars = asYears(s, vars);
+        const s = String(text ?? ''), d = dits.size ? dits.get(s) : null;
+        if (d) return d.lang === lang ? s : lang === 'fr' ? d.fr : sens(d.fr, d.ctx); // un mot rendu par sens() : déjà dit
+        vars = asYears(s, vars);
         if (lang === 'fr') return frSay(s, vars);
         const v = pick(lookup(s, vars && vars.ctx), vars);
         if (v == null) return frSay(s, vars);
         const out = interpolate(v, vars);
         return made(out, out === v);
+    }
+    /** sens('Taille', 'height') : un mot à plusieurs sens écrit dans une liste de définitions (colonne, champ, option) ; le 2e mot dit
+     *  lequel (clé « height|Taille »). Rend tout de suite le mot dans la langue de l'écran ; t() et le filet le laissent ensuite tel
+     *  quel, même s'il ressemble à un mot français (« Bordeaux », la ville, ne devient pas « Burgundy », la couleur). En français : le
+     *  mot, inchangé. Dans un appel direct on écrit plutôt t('Taille', {ctx: 'height'}). */
+    const dits = new Map(); // mot rendu → {fr, ctx, lang}
+    function sens(text, ctx) {
+        const s = String(text ?? ''); if (lang === 'fr') return s;
+        const v = lookup(s, ctx); let r = v == null ? s : pick(v); if (dict[r] != null && pick(dict[r]) !== r) r += '\u2060'; // un mot français s'écrit pareil : marque invisible
+        dits.set(r, {fr: s, ctx, lang});
+        return made(r, true);
     }
     /** ce que fn compose, en français quelle que soit la langue de l'écran : un courrier pour une mairie ou des archives de France */
     function enFrancais(fn) { const l = lang; lang = 'fr'; try { return fn(); } finally { lang = l; } }
@@ -492,7 +538,7 @@
     }
 
     /* ═════ Le filet : relire la page ═════ */
-    const LEAD = /^[\s\p{Extended_Pictographic}\p{So}\p{Sm}️‍⃣·•]+/u;
+    const LEAD = /^[\s\p{Extended_Pictographic}\p{So}\p{Sm}️‍⃣·•†]+/u;
     const TRAIL = /[\s…:▾▸→↗↑↓]+$/u;
     const FREE = /^(name|nom|q|who|file|err|n|count|nb|total|h|day|date|year|num)$/i; // variables qui restent telles quelles
     /* Une variable « libre » ou avec un nombre ne doit pas avaler une phrase française sans traduction : « Le {date} » prenait
@@ -507,11 +553,10 @@
         return low.length > 1 || PHRASE.test(v) || (low.length === 1 && (!/^[^\p{L}]*\p{Lu}/u.test(v) || /[;:!?…](\s|$)|\.\s+\p{L}/u.test(v)));
     }
     function matchPattern(s) {
-        if (!patterns.length || s.length > 160) return null;
+        if (!patterns || s.length > 160) return null;
         if (patternCache.has(s)) return patternCache.get(s);
         let out = null;
-        for (const p of /(?:^|[^\p{L}])(?:d|qu|lorsqu|puisqu)’/iu.test(s) ? patternsEl : patterns) {
-            if (s.indexOf(p.lit) < 0) continue;
+        for (const p of patternsFor(s)) {
             const m = s.match(p.re); if (!m) continue;
             const vars = {}; p.names.forEach((k, i) => { vars[k] = m[i + 1]; });
             if (p.open && m[1].includes(' : ')) continue; // « Style : Barre de côté » n'est pas « {km} de côté » : l'étiquette et sa valeur se traduisent à part (translateText)
@@ -536,19 +581,76 @@
         patternCache.set(s, out);
         return out;
     }
+    /* 📅 « avant 1900 », « vers 12/03/1850 », « entre 1850 et 1855 », « 22.10.1825 — avant 1900 » : les petits mots d'une date écrite en français
+     * se lisent dans la langue de l'app. Seul l'affichage change ; la date elle-même est mise en forme par app-noms-dates.js. */
+    const JOUR = String.raw`(\d{1,4}(?:[\/.\-]\s?\d{1,4}){0,2}\.?|\d{1,2}(?:er|\.|º)?\s(?:de\s)?\p{L}{3,12}\.?\s(?:de\s)?\d{3,4}|\p{L}{3,12}\.?\s\d{3,4})`;
+    const AUTOUR = [['avant|av\\.', 'avant {d}'], ['après|ap\\.', 'après {d}'], ['vers|env\\.|environ|ca\\.?', 'vers {d}']].map(([mots, k]) => [new RegExp(`^(?:${mots}) ${JOUR}$`, 'iu'), k])
+        .concat([[new RegExp(`^entre ${JOUR} et ${JOUR}$`, 'iu'), 'entre {d} et {f}']]);
+    function dateFr(s) {
+        if (s.length > 120 || !/\d/.test(s)) return null;
+        const un = x => {
+            if (!/\p{L}/u.test(x)) return x;
+            for (const [re, k] of AUTOUR) {
+                const m = re.exec(x); if (!m) continue;
+                // une année seule se dit autrement dans bien des langues (« před rokem 1900 », « prije 1900. »)
+                const an = m.slice(1).every(d => d === undefined || /^\d{3,4}$/.test(d)), out = dict['date|' + (an ? k.replace('{d}', '{a}').replace('{f}', '{b}') : k)];
+                return typeof out === 'string' ? out.replace(/\{[da]\}/, m[1]).replace(/\{[fb]\}/, m[2]) : null;
+            }
+            return /^aujourd[’']hui$/.test(x) && typeof dict['aujourd’hui'] === 'string' ? dict['aujourd’hui'] : null;
+        };
+        const r = /^(\(?)([^—]{1,44}) — ([^—(]{1,44}?)( \([^()]{1,40}\))?(\)?)$/.exec(s);
+        if (!r) return un(s);
+        const a = un(r[2]), b = un(r[3]);
+        return a != null && b != null ? `${r[1]}${a} — ${b}${r[4] || ''}${r[5]}` : null;
+    }
     /** le texte est-il une clé connue (même si sa traduction est identique : « Sources », « Notes ») ? */
     function known(v) { const f = String(v).trim().replace(/\s+/g, ' '), lead = (f.match(LEAD) || [''])[0], rest = f.slice(lead.length), core = rest.replace(TRAIL, ''); return dict[f] != null || dict[rest] != null || dict[core] != null; }
     /** traduire un texte entier tel qu'il est écrit dans la page (null = rien à changer) */
     /* 👤 les noms des gens ne se traduisent pas : « Berger », « Petit », « Noël » restent tels quels quand quelqu’un s’appelle ainsi dans la base.
+     * 📍 les noms des lieux non plus : « Grasse », « Sens », « Moulins » (le nom entier, ou ce qui est avant la virgule ; pas ses mots un par un).
      * Les noms sont lus dans les données qui arrivent du serveur, donc avant d’être à l’écran ; on ne garde que ceux qui sont aussi des mots du dictionnaire. */
     const NOMS = new Set(), CLE_NOM = /^(?:(?:birth_|married_|maiden_|usual_|call_|spouse_|mother_|father_|person_)?(?:last_name|first_name|surname|given_name|family_name|nickname)|middle_name)$/;
-    function garder(v) { for (const x of new Set([v, ...v.split(/[\s,/()-]+/)])) if (x.length > 1 && dict[x] != null && !NOMS.has(x) && x[0] !== x[0].toLowerCase()) { NOMS.add(x); memo.clear(); } }
+    const ETIQUETTE = /^(?:autres? )?(?:pr[ée]noms?|noms?|surnoms?)(?: |$)/i; // {first_name: 'Prénom'} : une liste d’étiquettes, pas quelqu’un
+    function garder(v) { if (ETIQUETTE.test(v)) return; for (const x of new Set([v, ...v.split(/[\s,/()-]+/)])) if (x.length > 1 && dict[x] != null && !NOMS.has(x) && x[0] !== x[0].toLowerCase()) { NOMS.add(x); memo.clear(); } }
+    const CLE_LIEU = /^(?:\w+_)?(?:place|place_name|place_county|county|city|commune)$/, ETIQUETTE_LIEU = /^(?:autres? )?(?:lieux?|communes?|villes?|villages?|paroisses?|pays|hameaux?|adresses?|localités?|endroits?|départements?|régions?|provinces?|comtés?|inconnue?s?|aucune?|né|née|naissances?|baptêmes?|mariages?|décès|sépultures?|inhumations?|enterrements?|résidences?|domiciles?|origines?|naturalisations?)(?:[ -]|$)/i, SUITE_LIEU = / [a-zà-ÿœ]{4,}/;
+    function garderLieu(v) { const x = v.split(/\s*[,(]/)[0]; if (x.length > 1 && dict[x] != null && !NOMS.has(x) && x[0] !== x[0].toLowerCase() && !ETIQUETTE_LIEU.test(x) && !SUITE_LIEU.test(x)) { NOMS.add(x); memo.clear(); } }
     function apprendre(o, prof = 0) {
         if (lang === 'fr' || !o || typeof o !== 'object' || prof > 8) return;
         if (Array.isArray(o)) { for (const x of o) if (x && typeof x === 'object') apprendre(x, prof + 1); return; }
-        for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (v && v.length < 60 && CLE_NOM.test(k)) garder(v.trim()); } else if (v && typeof v === 'object') apprendre(v, prof + 1); }
+        for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (!v || v.length > 90) continue; if (CLE_NOM.test(k)) { if (v.length < 60) garder(v.trim()); } else if (CLE_LIEU.test(k) || (k === 'name' && ('latitude' in o || 'county' in o))) garderLieu(v.trim()); } else if (v && typeof v === 'object') apprendre(v, prof + 1); }
+        const f = o.first_name, n = o.last_name; if (f && n && typeof f === 'string' && typeof n === 'string') for (const x of [n, n.toUpperCase()]) { garder(`${f} ${x}`); garder(`${x} ${f}`); } // « Jean MAZAUD », le nom entier
     }
+    /* 🧭 Un lien de parenté composé par l’app (« arrière-arrière-arrière-arrière-grand-père », « demi-oncle », « cousin issu de germains avec 2 générations d’écart »,
+     * « grand-père ou la grand-mère ») : chaque morceau par ses mots du dictionnaire. null = ce n’est pas un lien, ou un morceau n’a pas de traduction. */
+    const LIEN = /^(?:conjoint\(e\) de : )?(?:demi-|(?:arrière-)*(?:grand-(?:père|mère|oncle|tante)|petite?-(?:fils|fille|neveu|nièce))|cousine? |(?:père|mère|fils|fille|frère|sœur|oncle|tante|neveu|nièce)(?= |$))/;
+    function parente(s) {
+        if (!LIEN.test(s)) return null;
+        const mot = x => { const v = dict['parente|' + x] ?? dict['lien|' + x] ?? dict[x]; return v == null ? null : pick(v); };
+        let m, a, b;
+        if ((a = mot(s)) != null) return a;
+        if ((m = s.match(/^conjoint\(e\) de : (.+)$/))) return (a = mot('conjoint(e) de')) != null && (b = parente(m[1])) != null ? `${a}: ${b}` : null;
+        if ((m = s.match(/^(.+) \(belle-famille\)$/))) return (a = mot('belle-famille')) != null && (b = parente(m[1])) != null ? `${b} (${a})` : null;
+        if ((m = s.match(/^(.+?) ou (?:la |le |l’)(.+)$/))) return (a = parente(m[1])) != null && (b = parente(m[2])) != null ? (a === b ? a : `${a} / ${b}`) : null; // sexe inconnu : les deux mots
+        if ((m = s.match(/^(.+) avec (\d+) générations? d’écart$/))) return dict['génération d’écart'] != null && (a = parente(m[1])) != null ? `${a}, ${plural(Number(m[2]), 'génération d’écart', 'générations d’écart')}` : null;
+        if ((m = s.match(/^\S+ à la mode de Bretagne \((.+)\)$/))) return mot(m[1].replace(/ d’un cousin/, ' de cousin')); // « neveu à la mode de Bretagne » ne se dit qu’en français : son explication, elle, se traduit
+        if ((m = s.match(/^demi-(.+)$/))) return (b = mot('un seul ancêtre commun')) != null && (a = parente(m[1])) != null ? `${a} (${b})` : null;
+        if (/ d’issus de germains$/.test(s)) return mot(s.replace('issus de germains', 'issu de germain'));
+        // « cousin au 5e degré » : les pays ne comptent pas ces degrés pareil (en anglais, c’est le « 4th cousin ») → « cousin éloigné (5 générations) », juste partout
+        if ((m = s.match(/^cousin(e?) au (\d+)e degré$/))) return dict['génération'] != null && (a = mot(m[1] ? 'cousine éloignée' : 'cousin éloigné')) != null ? `${a} (${plural(Number(m[2]), 'génération', 'générations')})` : null;
+        if (!(m = s.match(/^((?:arrière-)+)(.+)$/))) return null;
+        // « arrière- » répété : le plus long que le dictionnaire connaît, puis la même marche si la langue en a une (great-, Ur-, pra-…)
+        const n = m[1].length / 8, base = m[2], at = k => (k < 0 ? null : mot('arrière-'.repeat(k) + base)), bas = x => x.toLowerCase();
+        let k = n - 1; while (k > 0 && at(k) == null) k--;
+        const L = at(k), L1 = at(k - 1), L2 = at(k - 2); if (L == null) return null;
+        const pas = L1 != null && bas(L).endsWith(bas(L1)) ? L.slice(0, L.length - L1.length) : '';
+        if (pas && k > 1 && ((L2 != null && bas(L1) === bas(pas) + bas(L2)) || bas(L1).startsWith(bas(pas)))) { let out = L; for (let i = k; i < n; i++) out = pas + (L[0] === L[0].toLowerCase() ? out : out[0].toLowerCase() + out.slice(1)); return out; }
+        const loin = /^grand-(père|mère)$/.test(base) ? 'ancêtre ({k} générations)' : base === 'petit-fils' ? 'descendant ({k} générations)' : base === 'petite-fille' ? 'descendante ({k} générations)' : '';
+        return loin && (a = mot(loin)) != null ? a.replace('{k}', String(n + 2)) : `${L} (+${n - k})`;
+    }
+    /** un mot rendu par sens() au chargement d’un écran, puis la langue a changé en direct : le redire dans la langue d’aujourd’hui */
+    function redire(raw) { const p = raw.trim(), mot = p.slice((p.match(LEAD) || [''])[0].length), d = dits.get(mot); return d && d.lang !== lang ? raw.replace(mot, () => (lang === 'fr' ? d.fr : sens(d.fr, d.ctx))) : null; }
     function translateText(raw) {
+        const dit = raw && dits.size ? redire(raw) : null; if (dit) return dit;
         if (lang === 'fr' || !raw || isMade(raw)) return null;
         if (memo.has(raw)) return memo.get(raw);
         let res = null;
@@ -566,6 +668,8 @@
                     else if (trail && dict[lead + core] != null) v = pick(dict[lead + core]) + trail;
                     else if (dict[core] != null) v = lead + pick(dict[core]) + trail;
                 }
+                if (v == null) { const p = parente(core); if (p != null) v = lead + p + trail; }
+                if (v == null) v = dateFr(flat);
                 if (v == null) v = matchPattern(flat);
                 if (v == null && core && core !== flat) { const c2 = matchPattern(core); if (c2 != null) v = lead + c2 + trail; }
                 // « Listes · Personnes et familles », « 43 personnes · 1 animal » : chaque morceau à part (un nom reste tel quel)
@@ -611,7 +715,7 @@
         }
     }
     function walk(rootNode) {
-        if (!rootNode || lang === 'fr') return;
+        if (!rootNode || (lang === 'fr' && !dits.size)) return;
         if (rootNode.nodeType === 3) { if (!skipped(rootNode.parentElement)) doText(rootNode); return; }
         if (rootNode.nodeType !== 1 && rootNode.nodeType !== 9 && rootNode.nodeType !== 11) return;
         if (rootNode.nodeType === 1 && skipped(rootNode)) return;
@@ -634,7 +738,7 @@
     }
     let observer = null;
     function observe() {
-        if (!hasDom || observer || lang === 'fr' || typeof MutationObserver === 'undefined') return;
+        if (!hasDom || observer || (lang === 'fr' && !dits.size) || typeof MutationObserver === 'undefined') return;
         observer = new MutationObserver(list => {
             for (const m of list) {
                 if (m.type === 'childList') m.addedNodes.forEach(walk);
@@ -669,7 +773,7 @@
         applyHtml();
         if (hasDom) {
             if (next !== 'fr') { walk(document.documentElement); observe(); try { document.title = t('Carnet numérique des ancêtres'); } catch (_) {} }
-            else { try { document.title = 'Carnet numérique des ancêtres'; } catch (_) {} }
+            else { if (dits.size) { walk(document.documentElement); observe(); } try { document.title = 'Carnet numérique des ancêtres'; } catch (_) {} }
             banner();
             if (!silent) window.dispatchEvent(new CustomEvent('lcnda:lang', {detail: {lang: next, before}}));
         }
@@ -745,7 +849,7 @@
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
         t, has, enFrancais, plural, frPlural, frAgree, frElide, de, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
-        setLang, provide, load, translateText, translate: walk, revert, compose, apprendre,
+        setLang, provide, load, translateText, sens, _mots: {keyWord, eachWord, HOLE}, translate: walk, revert, compose, apprendre, parente: x => (lang === 'fr' ? null : parente(String(x ?? ''))),
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,
     };

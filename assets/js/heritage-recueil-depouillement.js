@@ -370,7 +370,7 @@
         ext.openDialog({eyebrow: T('📑 RELEVER'), title: T('Relever une personne sur cette page'), submitLabel: T('Ajouter'),
             body: `<div class="rcdp-dlg">${es.length > 1 ? `<label>${esc(T('Dans le dépouillement'))}<select name="entry">${es.map((e, i) => `<option value="${i}">${esc(T('{d} · page {p}', {d: e.title, p: String(e.digest_page)}))}</option>`).join('')}</select></label>`
                 : `<p class="muted">${esc(T('Dans {d} · page {p}', {d: es[0].title, p: String(es[0].digest_page)}))}</p>`}
-                <div class="rcdp-two"><label>${esc(T('Prénom'))}<input name="first_name" maxlength="120" autocomplete="off"></label><label>${esc(T('Nom'))}<input name="last_name" maxlength="120" autocomplete="off"></label></div>
+                <div class="rcdp-two"><label>${esc(T('Prénom'))}<input name="first_name" maxlength="120" autocomplete="off"></label><label>${esc(T('Nom', {ctx: 'surname'}))}<input name="last_name" maxlength="120" autocomplete="off"></label></div>
                 <div class="rcdp-two"><label>${esc(T('Âge'))}<input name="age_text" maxlength="40"></label><label>${esc(T('Métier'))}<input name="occupation" maxlength="160"></label></div>
                 <label>${esc(T('N° du foyer (facultatif)'))}<input name="household_key" maxlength="40"></label>
                 <div data-rcdp-suite></div></div>`,
@@ -521,7 +521,7 @@
                     <b>${esc(T('Relevés sur cette page'))}</b>
                     ${d.people.length ? `<ul class="rcdp-ul">${d.people.map(x => personLine(x).replace('</li>', () => `${x.household_key ? ` <small class="muted">🏠 ${esc(T('Foyer n° {k}', {k: x.household_key}))}</small>${hhPages(did, x.household_pages)}` : ''}</li>`)).join('')}</ul>` : `<p class="muted">${esc(T('Personne relevée sur cette page pour l’instant.'))}</p>`}
                     ${ro() ? '' : `<form class="rcdp-dlg" data-rcdp-sbsadd>
-                        <div class="rcdp-two"><label>${esc(T('Prénom'))}<input name="first_name" maxlength="120" autocomplete="off"></label><label>${esc(T('Nom'))}<input name="last_name" maxlength="120" autocomplete="off"></label></div>
+                        <div class="rcdp-two"><label>${esc(T('Prénom'))}<input name="first_name" maxlength="120" autocomplete="off"></label><label>${esc(T('Nom', {ctx: 'surname'}))}<input name="last_name" maxlength="120" autocomplete="off"></label></div>
                         <div class="rcdp-two"><label>${esc(T('Âge'))}<input name="age_text" maxlength="40"></label><label>${esc(T('Métier'))}<input name="occupation" maxlength="160"></label></div>
                         <label>${esc(T('N° du foyer (facultatif)'))}<input name="household_key" maxlength="40"></label>${suiteHtml(d.prev_household)}
                         <p class="rcdp-actions"><button type="submit" class="button small">＋ ${esc(T('Ajouter'))}</button></p></form>`}
@@ -658,7 +658,7 @@
         let r; try { r = await get('rcdp_sheet', {id: did}); } catch (e) { return toast(e.message, 'error'); }
         const page = p => `<section class="pg"><h2>${esc(T('{d} · page {p}', {d: r.title, p: p.page}))}${p.recueil ? ` — ${esc(`${p.recueil.title}, ${vueName(p.recueil.num, p.recueil.label)}`)}` : ''}</h2><div class="two">
             <div class="ph">${p.recueil?.image ? `<img src="media/${encodeURIComponent(p.recueil.image.filename)}" alt="">` : `<em>${esc(T('pas de photo'))}</em>`}</div>
-            <table><thead><tr><th>${esc(T('Foyer'))}</th><th>${esc(T('Nom'))}</th><th>${esc(T('Âge'))}</th><th>${esc(T('Métier'))}</th></tr></thead><tbody>${p.people.map(x => `<tr><td>${esc(x.household_key)}</td><td>${esc(x.hidden ? T('Personne confidentielle') : x.name)}</td><td>${esc(x.age)}</td><td>${esc(x.occupation)}</td></tr>`).join('') || `<tr><td colspan="4"><em>${esc(T('Personne relevée sur cette page pour l’instant.'))}</em></td></tr>`}</tbody></table></div></section>`;
+            <table><thead><tr><th>${esc(T('Foyer'))}</th><th>${esc(T('Nom', {ctx: 'surname'}))}</th><th>${esc(T('Âge'))}</th><th>${esc(T('Métier'))}</th></tr></thead><tbody>${p.people.map(x => `<tr><td>${esc(x.household_key)}</td><td>${esc(x.hidden ? T('Personne confidentielle') : x.name)}</td><td>${esc(x.age)}</td><td>${esc(x.occupation)}</td></tr>`).join('') || `<tr><td colspan="4"><em>${esc(T('Personne relevée sur cette page pour l’instant.'))}</em></td></tr>`}</tbody></table></div></section>`;
         printOpen(r.title, printDoc(r.title, '.two{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.ph img{width:100%;max-height:250mm;object-fit:contain;border:1px solid #000}',
             `<section class="pg"><h1>📑 ${esc(r.title)}</h1><p>${esc([r.place, r.reference].filter(Boolean).join(' · '))}</p><p>${esc(plural(r.pages.length, 'page', 'pages'))}</p></section>${r.pages.map(page).join('')}`), 'rcdp-releve');
     }
@@ -670,7 +670,7 @@
         const title = T('Feuille de relevé : {t}', {t: D.recueil.title});
         printOpen(title, printDoc(title, 'td{height:9mm}.meta{display:flex;gap:10mm;margin:0 0 6px}',
             list.map(p => `<section class="pg"><h2>${esc(`${D.recueil.title} — ${vueName(p.num, p.label)}`)}</h2><p class="meta"><span>${esc(T('Cote'))} : ${esc(D.recueil.reference || '……………')}</span><span>${esc(T('Date'))} : ……………</span><span>${esc(T('Lignes sur la photo'))} : ……</span></p>
-                <table><thead><tr><th style="width:12%">${esc(T('Foyer'))}</th><th style="width:24%">${esc(T('Nom'))}</th><th style="width:20%">${esc(T('Prénom'))}</th><th style="width:8%">${esc(T('Âge'))}</th><th style="width:18%">${esc(T('Métier'))}</th><th>${esc(T('Note'))}</th></tr></thead><tbody>${rows}</tbody></table></section>`).join('')), 'rcdp-vierge');
+                <table><thead><tr><th style="width:12%">${esc(T('Foyer'))}</th><th style="width:24%">${esc(T('Nom', {ctx: 'surname'}))}</th><th style="width:20%">${esc(T('Prénom'))}</th><th style="width:8%">${esc(T('Âge'))}</th><th style="width:18%">${esc(T('Métier'))}</th><th>${esc(T('Note'))}</th></tr></thead><tbody>${rows}</tbody></table></section>`).join('')), 'rcdp-vierge');
     }
 
     /* ════════════ Listes › Recueils : « 📑 n % dépouillé » et la mini-bande ════════════ */

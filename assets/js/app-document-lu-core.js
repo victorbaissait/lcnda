@@ -8,6 +8,7 @@
     if (typeof module === 'object' && module.exports) module.exports = M; else root.LCNDA_DOC_LU = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const fold = s => String(s ?? '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const med = l => { const a = [...l].sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
 
@@ -357,14 +358,14 @@
         for (const tb of merged) {
             const h = tb.head, c = {q: hd(h, /^(question|champ|info|quoi|sujet)/), v: hd(h, /ce qu on peut dire|valeur|reponse|ce qu on sait/), d: hd(h, /degre|certitude|fiabilite/), p: hd(h, /preuve|source|reference/), date: hd(h, /^(date|dates|annee|quand)/), ev: hd(h, /evenement|fait|ce qui se passe|quoi/), g: hd(h, /graphie|^formes?$|orthographe|nom ecrit|ecrit ainsi/), age: hd(h, /^age/), doc: hd(h, /document|acte|registre/), cote: hd(h, /^cotes?\b/), act: hd(h, /action|demarche|a faire|que faire/), att: hd(h, /attend|ce qu elle peut donner|resultat|ce que je regarde/), pri: hd(h, /priorite|ordre/), faux: hd(h, /disait|affirmation|faux|erreur/), vrai: hd(h, /^c est|ce que disent|corrig/), nom: hd(h, /^(nom|noms|personne|homme|prenom)/), concl: hd(h, /conclusion|qui c est/)};
             const R = tb.rows, cx = (b, k) => k >= 0 && b.cells[k] ? b.cells[k].text : '';
-            if (R.length > (o.grand || 80)) { add({s: 'releve', ico: '🗂', titre: under(R[0], /./) ? Bk[R[0].sect.at(-1)].text : h.join(' · '), F: [f('col', 'Colonnes', R[0], 0, 0, 0, h.filter(Boolean).join(' · ')), f('n', 'Lignes', R[0], 0, 0, 0, String(R.length))], ou: [whole(R[0])], n0: R.length, refs: []}); R.forEach(b => use.add(b.i)); continue; }
+            if (R.length > (o.grand || 80)) { add({s: 'releve', ico: '🗂', titre: under(R[0], /./) ? Bk[R[0].sect.at(-1)].text : h.join(' · '), F: [f('col', 'Colonnes', R[0], 0, 0, 0, h.filter(Boolean).join(' · ')), f('n', SENS('Lignes', 'lines'), R[0], 0, 0, 0, String(R.length))], ou: [whole(R[0])], n0: R.length, refs: []}); R.forEach(b => use.add(b.i)); continue; }
             const lire = (s, mk) => { for (const b of R) { const x = mk(b); if (x) { use.add(b.i); add({s, ...x, refs: x.refs || []}); } } };
             if (c.faux >= 0 && c.vrai >= 0) lire('corr', b => ({ico: '🩹', titre: cx(b, c.faux), F: [f('faux', 'Il disait', b, 0, cx(b, c.faux).length, c.faux), f('vrai', 'Il corrige', b, 0, cx(b, c.vrai).length, c.vrai)], ou: [whole(b, c.vrai), whole(b, c.faux)]}));
             else if (c.d >= 0 && (c.v >= 0 || c.q >= 0 || c.nom >= 0)) lire('fait', b => {
                 const qk = c.q >= 0 ? c.q : c.nom >= 0 ? c.nom : 0, dg = degre(cx(b, c.d)), rf = ref(cx(b, c.p)), F = [], v = c.v >= 0 ? [c.v] : h.map((_, k) => k).filter(k => k !== qk && k !== c.d && k !== c.p); if (!cx(b, qk)) return null;
                 for (const k of v) if (cx(b, k)) F.push(f(c.v >= 0 ? 'valeur' : 'val' + k, c.v >= 0 ? cx(b, qk) : h[k], b, 0, cx(b, k).length, k)); const D = c.v >= 0 ? dates(cx(b, c.v)) : []; const ty = typeOf(cx(b, qk)); if (ty && /mort|naissance|mariage/.test(ty[0]) && D.length) F.push(f('date', 'Date', b, D[0].i, D[0].j, c.v));
                 if (c.p >= 0 && cx(b, c.p)) F.push(f('preuve', 'Preuve citée', b, 0, cx(b, c.p).length, c.p));
-                const pers = c.nom >= 0 && c.q < 0 ? cx(b, c.nom) : ''; if (pers) { const n = names(pers)[0]; F.unshift(f('qui', 'Nom', b, 0, pers.length, c.nom)); return {s: 'gens', cle: n?.nom ? cleNom(n) : fold(pers), ico: '👤', titre: pers, pers, deg: dg, degTxt: cx(b, c.d), F, ou: [whole(b, c.nom), ...v.filter(k => cx(b, k)).map(k => whole(b, k))], refs: rf}; }
+                const pers = c.nom >= 0 && c.q < 0 ? cx(b, c.nom) : ''; if (pers) { const n = names(pers)[0]; F.unshift(f('qui', SENS('Nom', 'surname'), b, 0, pers.length, c.nom)); return {s: 'gens', cle: n?.nom ? cleNom(n) : fold(pers), ico: '👤', titre: pers, pers, deg: dg, degTxt: cx(b, c.d), F, ou: [whole(b, c.nom), ...v.filter(k => cx(b, k)).map(k => whole(b, k))], refs: rf}; }
                 return {ico: ty?.[1] || '👤', ty: ty?.[0] || '', titre: cx(b, qk), pers: '', deg: dg, degTxt: cx(b, c.d), F, ou: [...v.filter(k => cx(b, k)).map(k => whole(b, k)), whole(b, qk)], refs: rf, sous: Bk[b.sect.at(-1)]?.text || ''}; });
             else if (c.date >= 0 && c.g >= 0) lire('nom', b => cx(b, c.g) && ({ico: '✍️', titre: cx(b, c.g), F: [f('nom', 'Écrit ainsi', b, 0, cx(b, c.g).length, c.g), f('date', 'Date', b, 0, cx(b, c.date).length, c.date), ...(c.doc >= 0 && c.doc !== c.g ? [f('doc', 'Dans', b, 0, cx(b, c.doc).length, c.doc)] : [])], ou: [whole(b, c.g), whole(b, c.date)], refs: ref(b.text)}));
             else if (c.date >= 0 && (c.ev >= 0 || c.doc >= 0 || c.age >= 0)) lire('date', b => {
@@ -402,7 +403,7 @@
             for (const [c, t] of b.t === 'tr' ? b.cells.map((x, k) => [k, x.text]) : [[-1, b.text]]) for (const n of names(t)) {
                 if (!n.nom || /^(roi|empereur|ier|ii|iii|iv|vi|xv|xvi|xviii)$/i.test(n.nom)) continue; const k = cleNom(n); if (k === moi || autres.has(k)) continue; const z = P.get(k);
                 if (z) { z.fois = (z.fois || 0) + 1; if (z.ou.length < 40 && !z.ou.some(p => p.b === b.i && p.c === c && p.i <= n.i && p.j >= n.j)) z.ou.push(at(b, n.i, n.j, c)); continue; }
-                const x = add({s: 'gens', cle: k, ico: '👤', titre: n.raw, pers: n.raw, F: [f('prenom', 'Prénom', b, n.i, n.i + n.prenom.length, c), f('nom', 'Nom', b, n.j - n.nom.length, n.j, c)], ou: [at(b, n.i, n.j, c)], refs: [], fois: 1}); P.set(k, x);
+                const x = add({s: 'gens', cle: k, ico: '👤', titre: n.raw, pers: n.raw, F: [f('prenom', 'Prénom', b, n.i, n.i + n.prenom.length, c), f('nom', SENS('Nom', 'surname'), b, n.j - n.nom.length, n.j, c)], ou: [at(b, n.i, n.j, c)], refs: [], fois: 1}); P.set(k, x);
             }
         }
         /* ── deux dates différentes pour la même chose ── */

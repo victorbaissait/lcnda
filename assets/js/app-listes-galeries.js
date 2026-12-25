@@ -21,6 +21,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -43,7 +44,7 @@
     // le thème de chaque famille (les 20 thèmes de app-listes-themes.js : aucun n'est ajouté)
     const THEME = {flags: 'pouvoirs', decorations: 'guerres', processes: 'images', vehicles: 'routes', coiffes: 'images', uniforms: 'guerres', churches: 'croire',
         buildings: 'village', tools: 'metiers', household: 'fetes', signs: 'village', stamps: 'prix', arms: 'noms', houses: 'village'};
-    const FLAG_CAT = {pays: 'Pays', region: 'Région', ville: 'Ville', historique: 'Ancien', autre: 'Autre'};
+    const FLAG_CAT = {pays: 'Pays', region: 'Région', ville: 'Ville', historique: SENS('Ancien', 'former'), autre: 'Autre'};
     const idOf = k => `epg_${k}`;
     const isFlags = k => k === 'flags';
     const wd = q => (/^Q\d+$/.test(String(q || '')) ? `https://www.wikidata.org/wiki/${q}` : '');
@@ -205,7 +206,7 @@
             painted: res => guidePainted(res)},
         {id: 'tx_mots_latin', icon: '📜', label: 'Mots anciens et latin des actes', group: 'Chercher', theme: 'livres', source: 'CNRTL, Wikipédia, FamilySearch, GenWiki (une source par mot)', sourceUrl: 'https://www.familysearch.org/en/wiki/Latin_Genealogical_Word_List',
             keywords: ['latin', 'vieux mots', 'glossaire', 'atelier'], load: async () => motsRows(), rowKey: r => r.key, cards: true, hideCols: ['forms'],
-            fields: [F('word', 'Mot'), F('meaning', 'Sens'), F('lang', 'Langue', 'enum'), F('kind', 'Sorte', 'enum'), F('act', 'Acte', 'enum'), F('forms', 'Formes'), F('example', 'Exemple'), F('srcName', 'Source', 'enum'), F('src', 'La source', 'url')],
+            fields: [F('word', 'Mot'), F('meaning', SENS('Sens', 'meaning')), F('lang', 'Langue', 'enum'), F('kind', 'Sorte', 'enum'), F('act', 'Acte', 'enum'), F('forms', SENS('Formes', 'forms')), F('example', 'Exemple'), F('srcName', 'Source', 'enum'), F('src', 'La source', 'url')],
             open: r => openUrl(r.src),
             itemOf: (r, it) => ({...it, title: r.word, value: `${r.meaning}${r.srcName ? ` (${r.srcName})` : ''}`.slice(0, 2000), origin: {...(it.origin || {}), url: r.src}})},
         {id: 'epg_tenues', icon: '👔', label: 'Tenues de métier et occasions de photo', group: 'Chercher', theme: 'images', source: 'Wikipédia (une page par repère)', sourceUrl: 'https://fr.wikipedia.org/',

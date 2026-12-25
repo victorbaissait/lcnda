@@ -341,11 +341,11 @@
         pups.filter(r => !r.data.kid_id || !kids.some(k => Number(k.id) === Number(r.data.kid_id))).forEach(r => (out[r.iso] = out[r.iso] || []).push({kid: null, row: r}));
         return Object.entries(out).sort((a, b) => b[0].localeCompare(a[0]));
     }
-    const pupName = p => p.row?.data?.name || p.kid?.title || T('Petit');
+    const pupName = p => p.row?.data?.name || p.kid?.title || T('Petit', {ctx: 'young-one'});
     DRAW.litter = c => {
         const L = litters(c);
         const body = L.map(([iso, ps]) => `<div class="ss-litter"><h5>${esc(T('Portée du {dt}', {dt: dFr(iso)}))} <small class="muted">${esc(T('{n} petit(s)', {n: ps.length}))} · ${esc(T('{n} jours', {n: diffDays(iso, c.tdy)}))}</small></h5>
-            <div class="data-table-wrap"><table class="data-table ss-table"><thead><tr><th>${esc(T('Petit'))}</th><th>${esc(T('Poids'))}</th><th>${esc(T('Yeux'))}</th><th>${esc(T('Sevrage'))}</th><th>${esc(T('Vaccins'))}</th><th>${esc(T('Départ'))}</th>${ro() ? '' : '<th></th>'}</tr></thead><tbody>
+            <div class="data-table-wrap"><table class="data-table ss-table"><thead><tr><th>${esc(T('Petit', {ctx: 'young-one'}))}</th><th>${esc(T('Poids'))}</th><th>${esc(T('Yeux'))}</th><th>${esc(T('Sevrage'))}</th><th>${esc(T('Vaccins'))}</th><th>${esc(T('Départ'))}</th>${ro() ? '' : '<th></th>'}</tr></thead><tbody>
             ${ps.map(p => { const x = p.row?.data || {}, w = (x.weights || []).slice(-2), last = w[w.length - 1], prev = w.length > 1 ? w[0] : null;
                 return `<tr><td><b>${esc(pupName(p))}</b>${p.kid ? ' 🔗' : ''}${x.color ? ` <small class="muted">${esc(x.color)}</small>` : ''}</td><td>${last ? `${esc(last[1])} g${prev ? ` <small class="${last[1] >= prev[1] ? 'ss-up' : 'ss-down'}">${last[1] >= prev[1] ? '▲' : '▼'} ${esc(Math.abs(last[1] - prev[1]))}</small>` : ''}` : '—'}</td><td>${esc(x.eyes ? dFr(x.eyes, false) : '—')}</td><td>${esc(x.weaned ? dFr(x.weaned, false) : '—')}</td><td>${esc((x.vac || []).length || '—')}</td>
                     <td>${esc(x.left ? dFr(x.left, false) : '—')}${p.row?.adopter ? ` <span class="ss-priv" title="${esc(T('Privé : jamais exporté, caché aux invités et en consultation'))}">🔒 ${esc(p.row.adopter)}</span>` : ''}</td>${ro() ? '' : `<td>${btn('✎', `data-ss-pup="${p.row ? p.row.id : 0}" data-ss-kid="${p.kid ? p.kid.id : 0}" data-ss-litter="${iso}" data-ss-pet="${c.id}" aria-label="${esc(T('Modifier'))}"`)}</td>`}</tr>`; }).join('')}</tbody></table></div>
@@ -421,7 +421,7 @@
         const done = async (date, data, extra = {}) => { const r = await save(kind, id, date, data, {id: row?.id || 0, ...extra}); refresh(id); return r; };
         if (kind === 'worm') {
             const last = c.R.rows.filter(r => r.kind === 'worm').sort((a, b) => b.iso.localeCompare(a.iso))[0];
-            return formDialog({title: T('🪱 Dose donnée'), fields: [{k: 'type', label: T('Sorte'), type: 'select', opts: WTYPE(), value: x.type || last?.data.type || 'v'}, {k: 'product', label: T('Produit'), value: x.product || last?.data.product || '', max0: 120},
+            return formDialog({title: T('🪱 Dose donnée'), fields: [{k: 'type', label: T('Sorte'), type: 'select', opts: WTYPE(), value: x.type || last?.data.type || 'v'}, {k: 'product', label: T('Produit', {ctx: 'product'}), value: x.product || last?.data.product || '', max0: 120},
                 {k: 'date', label: T('Date'), type: 'date', value: row?.iso || today(), req: true}, {k: 'weight', label: T('Poids du jour'), type: 'number', unit: 'kg', value: x.weight ?? lastWeight(c.d) ?? ''},
                 {k: 'every', label: T('Rythme'), type: 'select', opts: EVERY(), value: x.every || last?.data.every || prefs().wormDays}, {k: 'note', label: T('Note'), wide: true, value: x.note || ''}, {k: 'media', label: T('📎 Ordonnance, photo'), type: 'media', value: x.media || []}],
             onSubmit: async v => {

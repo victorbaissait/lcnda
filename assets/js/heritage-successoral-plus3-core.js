@@ -12,6 +12,7 @@
     if (root) root.LCNDA_SUCC_P3 = m;
 })(typeof window !== 'undefined' ? window : null, () => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
     /* ═════ Les dix outils (l'ordre de la boîte) ═════ */
@@ -32,7 +33,7 @@
         ['retraite', 'Caisses de retraite et retraites complémentaires'],
         ['coffre', 'Coffre-fort à la banque'],
     ];
-    const ACC_KINDS = [['banque', 'Compte bancaire'], ['assurance_vie', 'Assurance-vie'], ['livret', 'Livret d’épargne'], ['epargne_salariale', 'Épargne salariale'], ['retraite', 'Retraite'], ['coffre', 'Coffre-fort'], ['titres', 'Titres, actions'], ['autre', 'Autre']];
+    const ACC_KINDS = [['banque', 'Compte bancaire'], ['assurance_vie', 'Assurance-vie'], ['livret', 'Livret d’épargne'], ['epargne_salariale', 'Épargne salariale'], ['retraite', SENS('Retraite', 'pension')], ['coffre', 'Coffre-fort'], ['titres', 'Titres, actions'], ['autre', 'Autre']];
     const ACC_STATUS = [['a_chercher', 'À chercher'], ['demande', 'Demande envoyée'], ['attente', 'En attente de réponse'], ['trouve', 'Trouvé'], ['rien', 'Rien trouvé']];
     /** 🌍 les pièces qu'un héritier à l'étranger doit souvent fournir (l'app ne dit pas laquelle est obligatoire : cela dépend du pays) */
     const ABROAD_PIECES = [['apostille', 'Apostille'], ['traduction', 'Traduction assermentée'], ['consulat', 'Passage au consulat'], ['legalisation', 'Légalisation'], ['procuration', 'Procuration signée'], ['acte_local', 'Acte d’état civil du pays']];

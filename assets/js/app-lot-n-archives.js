@@ -20,6 +20,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
 
     /* ═════════════ le calcul (sans écran : aussi pour Node) ═════════════ */
@@ -408,10 +409,10 @@
             {period: r => [r.from, r.to]}),
         L('tn_inv_communes', 'inv-communes', '📚', 'Inventaires des archives communales (FranceArchives)', 'personnes', 'FranceArchives (Licence Ouverte 2.0)', `https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-communales-sur-francearchives`, 'inventaires',
             D => D.rows.map(r => ({commune: r.commune, dep: r.dep, titre: r.titre, dates: r.dates, from: r.from, to: r.to, cotes: r.cotes, theme: r.theme, url: faSearch(r.titre)})),
-            [F('commune', 'Commune', 'place'), F('dep', 'Département', 'enum'), F('titre', 'Inventaire'), F('dates', 'Dates'), F('cotes', 'Cotes'), F('theme', 'Thème', 'enum')], {period: r => [r.from, r.to ?? r.from]}),
+            [F('commune', 'Commune', 'place'), F('dep', 'Département', 'enum'), F('titre', SENS('Inventaire', 'finding-aid')), F('dates', 'Dates'), F('cotes', 'Cotes'), F('theme', 'Thème', 'enum')], {period: r => [r.from, r.to ?? r.from]}),
         L('tn_inv_dep', 'inv-dep', '📚', 'Inventaires des Archives départementales (FranceArchives)', 'personnes', 'FranceArchives (Licence Ouverte 2.0)', `https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-departementales-sur-francearchives`, 'inventaires',
             D => D.rows.map(r => ({dep: r.dep, serie: r.serie, titre: r.titre, commune: r.commune, dates: r.dates, from: r.from, to: r.to, cotes: r.cotes, theme: r.theme, url: faSearch(r.titre)})),
-            [F('dep', 'Département', 'enum'), F('serie', 'Série', 'enum'), F('titre', 'Inventaire'), F('commune', 'Commune', 'place'), F('dates', 'Dates'), F('cotes', 'Cotes'), F('theme', 'Thème', 'enum')], {period: r => [r.from, r.to ?? r.from]}),
+            [F('dep', 'Département', 'enum'), F('serie', 'Série', 'enum'), F('titre', SENS('Inventaire', 'finding-aid')), F('commune', 'Commune', 'place'), F('dates', 'Dates'), F('cotes', 'Cotes'), F('theme', 'Thème', 'enum')], {period: r => [r.from, r.to ?? r.from]}),
         L('tn_lieux', 'lieux', '📍', 'Communes indexées par FranceArchives', 'personnes', 'FranceArchives (Licence Ouverte 2.0)', 'https://www.data.gouv.fr/datasets/portail-francearchives-les-lieux-des-archives', 'lieux',
             D => D.rows.map(r => ({commune: r.nom, insee: r.insee, dep: depOf(r.insee), lat: r.lat, lon: r.lon, url: faLocation(r.id)})),
             [F('commune', 'Commune', 'place'), F('dep', 'Département', 'enum'), F('insee', 'Code INSEE')], {geo: r => [r.lat, r.lon]}),

@@ -23,7 +23,7 @@ const t = async (name, fn) => { try { await fn(); count++; console.log('✓', na
 (async () => {
     await t('commandes du montage connues d’avance (page Raccourcis) : petits / grands boutons, sections du panneau', () => {
         const keys = fs.readFileSync(path.join(appRoot, 'assets/js/heritage-editorkeys.js'), 'utf8');
-        const i = keys.indexOf('/*DEFAULT_CMDS*/') + 16, d = JSON.parse(keys.slice(i, keys.indexOf('/*/DEFAULT_CMDS*/'))), ids = d.montage.map(r => r[0]);
+        const i = keys.indexOf('/*DEFAULT_CMDS*/') + 16, d = JSON.parse(keys.slice(i, keys.indexOf('/*/DEFAULT_CMDS*/')).replace(/SENS\('([^'\\]*)', '[^']*'\)/g, '"$1"')), ids = d.montage.map(r => r[0]);
         for (const id of ['tbtn:s', 'tbtn:l', 'tbtn:0', 'secreset', 'op:split', 'export', 'proj']) assert.ok(ids.includes('data-mt-cmd=' + id), id);
         assert.equal(new Set(ids).size, ids.length);
         assert.match(keys, /B: 'Couper ici'/);

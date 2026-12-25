@@ -20,6 +20,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2, HB = ext.mapHabillage, LD = ext.diagramLoinDe, CXM = ext.diagramCartesComplexes;
     if (!P2 || !HB || !LD?.kit || !CXM?.kit) return;
@@ -126,7 +127,7 @@
     const PART_DEF = ['#2f6fed', '#e8590c', '#7048e8', '#2b8a3e'];
     const partCols = (o, K) => Array.from({length: K}, (_, i) => color(o['pc' + (i + 1)], PART_DEF[i]));
     /** 🧭 les lignes de repère : [clé, axe, valeur, nom] (le méridien de Paris : 2° 20′ 14″ E, la référence de la France jusqu'en 1911) */
-    const REFS = [['refEq', 'lat', 0, 'Équateur'], ['refTrop', 'lat', 23.4362, 'Tropique du Cancer'], ['refTrop', 'lat', -23.4362, 'Tropique du Capricorne'], ['refPol', 'lat', 66.5638, 'Cercle polaire arctique'], ['refPol', 'lat', -66.5638, 'Cercle polaire antarctique'],
+    const REFS = [['refEq', 'lat', 0, SENS('Équateur', 'equator')], ['refTrop', 'lat', 23.4362, 'Tropique du Cancer'], ['refTrop', 'lat', -23.4362, 'Tropique du Capricorne'], ['refPol', 'lat', 66.5638, 'Cercle polaire arctique'], ['refPol', 'lat', -66.5638, 'Cercle polaire antarctique'],
         ['refGreen', 'lon', 0, 'Méridien de Greenwich'], ['refParis', 'lon', 2.3372, 'Méridien de Paris (avant 1911)']];
     /** les repères qui tombent dans la boîte, avec leur nom (fins, en pointillés) */
     function refLines(o, pr, box, F, fs, night) {
@@ -368,7 +369,7 @@
     const LOOK_OPTS = [C('twoCol', '🎨 Deux couleurs selon le côté', 'check', {def: false}), PC('twoCol', {0: ['une seule couleur, sobre', 'on ne voit pas qui est de quel côté'], 1: ['on voit tout de suite qui est de quel côté', 'une couleur de plus à lire']}, false),
         C('pctEnds', '🔢 Les pourcentages au bout de chaque ligne', 'check', {def: false}), PC('pctEnds', {0: ['la carte reste dégagée', 'il faut lire la légende'], 1: ['« 50 % au nord / 50 % au sud » sans lire la légende', 'un peu de place prise']}, false),
         C('refs', '🧭 Lignes de repère (équateur, tropiques, méridiens…)', 'check', {def: false}), PC('refs', {0: ['rien que la famille', 'difficile de situer la ligne'], 1: ['situe la ligne de la famille', 'une ligne de plus']}, false),
-        C('refEq', 'Équateur', 'check', {def: true, when: s => !!s.o?.refs}), C('refTrop', 'Tropiques', 'check', {def: true, when: s => !!s.o?.refs}), C('refPol', 'Cercles polaires', 'check', {def: true, when: s => !!s.o?.refs}),
+        C('refEq', SENS('Équateur', 'equator'), 'check', {def: true, when: s => !!s.o?.refs}), C('refTrop', 'Tropiques', 'check', {def: true, when: s => !!s.o?.refs}), C('refPol', 'Cercles polaires', 'check', {def: true, when: s => !!s.o?.refs}),
         C('refGreen', 'Méridien de Greenwich', 'check', {def: true, when: s => !!s.o?.refs}), C('refParis', 'Méridien de Paris (avant 1911)', 'check', {def: true, when: s => !!s.o?.refs}),
         C('night', '🌃 Allure « lumières de nuit »', 'check', {def: false}), PC('night', {0: ['se lit bien sur papier blanc', 'moins spectaculaire'], 1: ['très beau à imprimer ou en fond d’écran', 'moins lisible sur papier blanc']}, false)];
     const LOOK_ADV = [C('colAxis', 'Les deux couleurs suivent', 'select', {choices: [['lat', 'Le nord et le sud'], ['lon', 'L’ouest et l’est']], when: s => !!s.o?.twoCol}),

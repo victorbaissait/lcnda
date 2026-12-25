@@ -34,6 +34,7 @@
     if (root) root.LCNDA_SOURCES_OUVERTES_7 = api;
 })(typeof window !== 'undefined' ? window : null, function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js (dans Node : le français)
     const CHECKED = '2026-11-09';
@@ -253,7 +254,7 @@
         carte: {icon: '🗺', label: 'Plan de cadastre ou carte ancienne', person: false, place: true,
             fields: [['territory', 'Commune cadastrale (nom ancien)', 'text'], ['date', 'Année du plan', 'date'], ['sheet', 'Feuille, section', 'text'], ['parcel', 'Parcelle(s)', 'text']]},
         presse: {icon: '📰', label: 'Article de presse', person: true, common: true,
-            fields: [['journal', 'Journal', 'text'], ['date', 'Date', 'date'], ['page', 'Page', 'text'], ['title', 'Titre de l’article', 'text']]},
+            fields: [['journal', SENS('Journal', 'newspaper'), 'text'], ['date', 'Date', 'date'], ['page', 'Page', 'text'], ['title', 'Titre de l’article', 'text']]},
     };
     const KIND_ORDER = ['acte', 'juste', 'enfant', 'monument', 'carte', 'presse'];
     /** Justes parmi les nations : une fiche qui porte cette distinction n'entre dans aucun jeu (même règle que les déportés) */

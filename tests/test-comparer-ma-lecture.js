@@ -28,9 +28,9 @@ let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const L1 = 'Aujourd hui vingt-huit octobre mil huit cent treize';
-const HTR = `${L1}\npardevant nous Begnin juge de paix\n— page 2 —\nde Strasbourg est comparu Gaspard Baitser`;
-const DEEP1 = 'Aujourd hui Vingt hui octobre mil huit cent huit\npar devant nous M. Beguin juge de paix\nde Strasbourg est comparu Gaspard Bäiller';
-const FLAT = 'Aujourd hui vingt huit octobre mil huit cent treize par devant nous Beguin juge de paix de Strasbourg est comparu Gaspard Baillet';
+const HTR = `${L1}\npardevant nous Begnin juge de paix\n— page 2 —\nde Strasbourg est comparu Bernard Baitser`;
+const DEEP1 = 'Aujourd hui Vingt hui octobre mil huit cent huit\npar devant nous M. Beguin juge de paix\nde Strasbourg est comparu Bernard Bäiller';
+const FLAT = 'Aujourd hui vingt huit octobre mil huit cent treize par devant nous Beguin juge de paix de Strasbourg est comparu Bernard Baillet';
 const ZONES = [{id: 'z1', x: 10, y: 10, w: 300, h: 30, s: 0, e: L1.length, note: '', c: '#7cc4f0'}];
 
 (async () => {
@@ -59,11 +59,11 @@ const ZONES = [{id: 'z1', x: 10, y: 10, w: 300, h: 30, s: 0, e: L1.length, note:
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
-$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Gaspard','MAZAUD','male','deceased',1)");
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Bernard','MAZAUD','male','deceased',1)");
 $im = imagecreatetruecolor(600, 300); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . '/acte.png');
 $pdo->exec("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(1,'Mariage','acte.png','acte.png','image')");
 act_transcriptions_ensure($pdo);
-$pdo->prepare("INSERT INTO act_transcriptions(id,title,kind,media_id,body,data_json,updated_at) VALUES(1,'Mariage de Gaspard','mariage',1,?,?,'2026-01-01')")->execute([getenv('TX_BODY'), json_encode(['zones' => json_decode(getenv('TX_ZONES'), true), 'people' => []])]);
+$pdo->prepare("INSERT INTO act_transcriptions(id,title,kind,media_id,body,data_json,updated_at) VALUES(1,'Mariage de Bernard','mariage',1,?,?,'2026-01-01')")->execute([getenv('TX_BODY'), json_encode(['zones' => json_decode(getenv('TX_ZONES'), true), 'people' => []])]);
 echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX_BODY: HTR, TX_ZONES: JSON.stringify(ZONES)}});
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -132,7 +132,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX
             const v = (await api('act_transcription_versions', {act_id: 1})).items.filter(x => x.source === 'mine');
             assert.strictEqual(v.length, 1); assert.strictEqual(v[0].label, '✍ Ma lecture (Comparer)');
             const one = await api('act_transcription_version', {id: v[0].id});
-            assert.strictEqual(one.body, 'Aujourd hui vingt-neuf octobre mil huit cent treize\npar devant nous Beguin juge de paix\n— page 2 —\nde Strasbourg est comparu Gaspard Baitser');
+            assert.strictEqual(one.body, 'Aujourd hui vingt-neuf octobre mil huit cent treize\npar devant nous Beguin juge de paix\n— page 2 —\nde Strasbourg est comparu Bernard Baitser');
             assert.ok(await p.evaluate(() => !!localStorage.getItem('genealogie-tx-cmp-draft-1')));
             await openCmp(p); await p.waitForSelector('.h-txc [data-txc-me]');
             assert.strictEqual(await val(0), 'Aujourd hui vingt-neuf octobre mil huit cent treize'); assert.strictEqual(await val(1), 'par devant nous Beguin juge de paix');
@@ -142,9 +142,9 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX
         });
         await t('« Mettre dans le texte » prend ma lecture là où elle est choisie ; le brouillon s’efface ; ↶ Annuler', async () => {
             await openCmp(p); await p.waitForSelector('.h-txc [data-txc-me]');
-            await p.click('.h-txc [data-txc-me="3"]'); await p.keyboard.type('de Strasbourg est comparu Gaspard Baillet');
+            await p.click('.h-txc [data-txc-me="3"]'); await p.keyboard.type('de Strasbourg est comparu Bernard Baillet');
             await p.click('.h-txc [data-txc-apply]'); await sleep(700);
-            assert.strictEqual((await body()).trim(), 'Aujourd hui vingt-neuf octobre mil huit cent treize\npar devant nous Beguin juge de paix\n— page 2 —\nde Strasbourg est comparu Gaspard Baillet');
+            assert.strictEqual((await body()).trim(), 'Aujourd hui vingt-neuf octobre mil huit cent treize\npar devant nous Beguin juge de paix\n— page 2 —\nde Strasbourg est comparu Bernard Baillet');
             assert.strictEqual(await p.evaluate(() => localStorage.getItem('genealogie-tx-cmp-draft-1')), null);
             assert.strictEqual((await api('act_transcription_versions', {act_id: 1})).items.filter(x => x.source === 'mine').length, 2, 'la nouvelle lecture gardée');
             await p.evaluate(() => [...[...document.querySelectorAll('.ui-toast')].filter(x => /Lectures fusionnées/.test(x.textContent)).at(-1).querySelectorAll('button')].find(x => /Annuler/.test(x.textContent)).click()); await sleep(200);

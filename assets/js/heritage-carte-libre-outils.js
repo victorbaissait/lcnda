@@ -27,6 +27,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m)));
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
@@ -757,7 +758,7 @@
                 <label>${esc(T('Type d’acte'))}<select name="tag">${optH('', T('Tous'), '')}${tags.map(([v, l]) => optH(v, T(l), '')).join('')}</select></label>
                 <label>${esc(T('Métier'))}<input type="text" name="occupation" list="clo-occ" placeholder="${esc(T('Tous (ou : tisserand)'))}"><datalist id="clo-occ">${(BS.occupations || []).slice(0, 400).map(o => `<option value="${esc(o.name)}">`).join('')}</datalist></label>
                 <label>${esc(T('Période'))}<span class="clo-two"><input type="number" name="yearFrom" inputmode="numeric" placeholder="${esc(T('de'))}" aria-label="${esc(T('Depuis l’année'))}"><input type="number" name="yearTo" inputmode="numeric" placeholder="${esc(T('à'))}" aria-label="${esc(T('Jusqu’à l’année'))}"></span></label>
-                <label>${esc(T('Représentation'))}<select name="repr">${optH('points', T('Points proportionnels'), 'points')}${optH('cat', T('Couleurs par sorte d’acte'), '')}${optH('heat', T('Carte de chaleur'), '')}${optH('hex', T('Hexagones'), '')}</select></label>
+                <label>${esc(T('Représentation', {ctx: 'representation'}))}<select name="repr">${optH('points', T('Points proportionnels'), 'points')}${optH('cat', T('Couleurs par sorte d’acte'), '')}${optH('heat', T('Carte de chaleur'), '')}${optH('hex', T('Hexagones'), '')}</select></label>
               </div>
               <label class="cl-chk"><input type="checkbox" name="hideLiving" checked> ${esc(T('Masquer les personnes vivantes, peut-être vivantes ou confidentielles'))}</label>
               <p class="cl-mini">${esc(T('Les points viennent de ta base : rien ne part sur Internet.'))}</p>
@@ -822,7 +823,7 @@
                 <div class="clo-grid"><label>${esc(T('Recherche'))}<input type="search" name="lq"></label>
                 <label>${esc(T('Période'))}<span class="clo-two"><input type="number" name="lyFrom" placeholder="${esc(T('de'))}" aria-label="${esc(T('Depuis l’année'))}"><input type="number" name="lyTo" placeholder="${esc(T('à'))}" aria-label="${esc(T('Jusqu’à l’année'))}"></span></label>
                 <label>${esc(T('Autour de'))}${placePicker('lnear', '')}</label><label>${esc(T('À moins de (km)'))}<input type="number" name="lkm" min="0" step="1" placeholder="${esc(T('partout'))}"></label>
-                <label>${esc(T('Représentation'))}<select name="lrepr">${optH('source', T('Symboles'), 'source')}${optH('points', T('Points proportionnels'), '')}${optH('heat', T('Carte de chaleur'), '')}${optH('hex', T('Hexagones'), '')}</select></label></div>`;
+                <label>${esc(T('Représentation', {ctx: 'representation'}))}<select name="lrepr">${optH('source', T('Symboles'), 'source')}${optH('points', T('Points proportionnels'), '')}${optH('heat', T('Carte de chaleur'), '')}${optH('hex', T('Hexagones'), '')}</select></label></div>`;
             fillPlaces(el);
             const s = await E().installState(d).catch(e2 => ({ok: false, err: e2.message})); const p = box.querySelector('[data-clo-inst]'); if (!p || listSel !== d.id) return;
             if (s.ok) p.textContent = T('✓ Installée — {s}', {s: d.source ? T(d.source) : ''});
@@ -1033,7 +1034,7 @@
     const ringsMem = new WeakMap();
     const ringsBad = L => { const d = L?.data; if (!/Shapefile/.test(L?.meta?.format || '') || !Array.isArray(d?.features)) return 0; if (!ringsMem.has(d)) { let n = 0; try { n = repairRings(d).n; } catch (_) {} ringsMem.set(d, n); } return ringsMem.get(d); };
     /* ── le panneau de style : données, représentation, filtres, calendrier ── */
-    const REPRS = [['source', '◆', 'Symboles'], ['zones', '▦', 'Zones colorées'], ['points', '●', 'Points'], Object.defineProperty(['heat', '🔥', 'Chaleur'], 2, {get: () => T('Chaleur', {ctx: 'carto'})}), ['hex', '⬡', 'Hexagones']];
+    const REPRS = [['source', '◆', 'Symboles'], ['zones', '▦', 'Zones colorées'], ['points', '●', SENS('Points', 'points')], Object.defineProperty(['heat', '🔥', 'Chaleur'], 2, {get: () => T('Chaleur', {ctx: 'carto'})}), ['hex', '⬡', 'Hexagones']];
     function panel(c) {
         const {L, spec, sel, sec, opt, seg, range, check, esc: e} = c; let h = '';
         const cals = calendars(), calSel = (k, cur, first) => `<select data-cl-k="${k}">${first ? `<option value="">${e(first)}</option>` : ''}${cals.map(([v, l]) => opt(v, l, cur)).join('')}</select>`;

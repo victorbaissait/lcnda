@@ -392,7 +392,7 @@
             ${m.owners.length || m.hiddenOwners ? `<h2>${esc(i18n('Ses maîtres'))}</h2>${m.owners.length ? `<table>${m.owners.map(o => `<tr><td>${esc(o.name)}</td><td>${esc(o.role)}</td><td>${esc([o.from, o.to].filter(Boolean).join(' – '))}</td></tr>`).join('')}</table>` : ''}${m.hiddenOwners ? `<p class="muted">${esc(i18n('{n} personne(s) vivante(s) non montrée(s).', {n: m.hiddenOwners}))}</p>` : ''}` : ''}
             <h2>${esc(i18n('Santé'))}</h2><table>${row(i18n('Allergies'), H.allergies)}${row(i18n('Santé'), H.medical)}</table>${vacc ? `<table><tr><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Vaccin'))}</th><th>${esc(i18n('Rappel'))}</th></tr>${vacc}</table>` : ''}${ev ? `<table><tr><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Soin'))}</th><th>${esc(i18n('Poids'))}</th></tr>${ev}</table>` : ''}${care ? `<table>${care}</table>` : ''}
             <h2>${esc(i18n('Pedigree'))}</h2><table>${row(i18n('Père'), m.pedigree.sire)}${row(i18n('Mère'), m.pedigree.dam)}</table>${anc ? `<table>${anc}</table>` : ''}
-            <h2>${esc(i18n('Ses habitudes'))}</h2><table>${row(i18n('Alimentation'), m.habits.food)}${row(i18n('Habitudes, jeux'), m.habits.habits)}${row(i18n('Caractère'), m.habits.character)}</table>
+            <h2>${esc(i18n('Ses habitudes'))}</h2><table>${row(i18n('Alimentation'), m.habits.food)}${row(i18n('Habitudes, jeux'), m.habits.habits)}${row(i18n('Caractère', {ctx: 'temperament'}), m.habits.character)}</table>
             ${ph ? `<h2>${esc(i18n('Photos'))}</h2><div class="ph">${ph}</div>` : ''}<p class="muted">${esc(i18n('Livret fait avec LCNDA le {d}.', {d: frOf(today())}))}</p>`);
     }
 
@@ -883,7 +883,7 @@
             const col = pet => { const d = pet.data || {}, a = (sv.animals || []).find(x => x.id === pet.id) || {}, w = (a.weights || []).slice(-1)[0];
                 return `<section class="sp2-cmp-col"><h3>${esc(pet.title)}</h3><dl class="data-list">${[[i18n('Espèce'), ext.speciesLabel?.(d.species) || d.species], [i18n('Race'), d.breed], [i18n('Sexe'), d.sex === 'M' ? '♂' : d.sex === 'F' ? '♀' : ''], [i18n('Naissance'), d.birth_date],
                     [i18n('Poids'), w ? `${kg(w.g)} (${frOf(w.iso)})` : d.weight], [i18n('Santé'), a.health ? `${a.health.state || ''} ${a.health.what_text || ''}`.trim() : ''], [i18n('Soins notés'), a.health_count ?? ''], [i18n('Père'), d.sire_name || pet.ancestors?.[d.sire_id]?.title], [i18n('Mère'), d.dam_name || pet.ancestors?.[d.dam_id]?.title],
-                    [i18n('Petits'), (pet.offspring || []).length], [i18n('Observations'), a.obs_count ?? 0], [i18n('Vu la dernière fois'), a.last_obs?.iso ? frOf(a.last_obs.iso) : '']].map(([k, v]) => `<div class="data-row"><dt>${esc(k)}</dt><dd>${esc(v ?? '') || '—'}</dd></div>`).join('')}</dl></section>`; };
+                    [i18n('Petits', {ctx: 'offspring'}), (pet.offspring || []).length], [i18n('Observations', {ctx: 'sightings'}), a.obs_count ?? 0], [i18n('Vu la dernière fois'), a.last_obs?.iso ? frOf(a.last_obs.iso) : '']].map(([k, v]) => `<div class="data-row"><dt>${esc(k)}</dt><dd>${esc(v ?? '') || '—'}</dd></div>`).join('')}</dl></section>`; };
             box.innerHTML = `<div class="sp2-cmp">${col(p1)}${col(p2)}</div>`;
         };
         dlg.addEventListener('picker-change', () => run(draw())); dlg.addEventListener('change', () => run(draw())); run(draw());

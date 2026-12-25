@@ -404,7 +404,7 @@ Piste de l’IA, pas encore vérifiée ¦ AI lead, not yet checked ¦ Pista de l
 proche des personnes de la photo ¦ close to the people on the photo ¦ cercano a las personas de la foto ¦ nahe bei den Personen auf dem Foto ¦ vicino alle persone della foto ¦ próximo das pessoas da foto ¦ bliski osobom ze zdjęcia ¦ verwant aan de mensen op de foto
 Personne de cet âge dans l’arbre à cette date. ¦ Nobody of that age in the tree at that date. ¦ Nadie de esa edad en el árbol en esa fecha. ¦ Niemand in diesem Alter im Stammbaum zu diesem Datum. ¦ Nessuno di quell’età nell’albero a quella data. ¦ Ninguém com essa idade na árvore nessa data. ¦ Nikt w tym wieku w drzewie w tym czasie. ¦ Niemand van die leeftijd in de stamboom op die datum.
 👥 Qui manque ? (vers {y}) ¦ 👥 Who is missing? (around {y}) ¦ 👥 ¿Quién falta? (hacia {y}) ¦ 👥 Wer fehlt? (um {y}) ¦ 👥 Chi manca? (verso il {y}) ¦ 👥 Quem falta? (por volta de {y}) ¦ 👥 Kogo brakuje? (około {y}) ¦ 👥 Wie ontbreekt er? (rond {y})
-Sur la photo : ¦ On the photo: ¦ En la foto: ¦ Auf dem Foto: ¦ Sulla foto: ¦ Na foto: ¦ Na zdjęciu: ¦ Op de foto:
+Sur la photo : ¦ In the photo: ¦ En la foto: ¦ Auf dem Foto: ¦ Nella foto: ¦ Na foto: ¦ Na zdjęciu: ¦ Op de foto:
 Relie d’abord les personnes de la photo (identifiées sur l’image, ou « 🔗 Relier… »). ¦ First link the people on the photo (identified on the image, or “🔗 Link…”). ¦ Vincula primero a las personas de la foto (identificadas en la imagen, o «🔗 Vincular…»). ¦ Verknüpfe zuerst die Personen auf dem Foto (auf dem Bild markiert oder „🔗 Verknüpfen…“). ¦ Collega prima le persone della foto (identificate sull’immagine, o «🔗 Collega…»). ¦ Liga primeiro as pessoas da foto (identificadas na imagem, ou «🔗 Ligar…»). ¦ Najpierw powiąż osoby ze zdjęcia (oznaczone na obrazie lub „🔗 Powiąż…”). ¦ Koppel eerst de mensen op de foto (aangeduid op de afbeelding, of ‘🔗 Koppelen…’).
 Proches vivants à cette date, pas sur la photo : ¦ Close relatives alive at that date, not on the photo: ¦ Parientes vivos en esa fecha, que no están en la foto: ¦ Zu diesem Zeitpunkt lebende Angehörige, nicht auf dem Foto: ¦ Parenti in vita a quella data, non sulla foto: ¦ Familiares vivos nessa data, que não estão na foto: ¦ Bliscy żyjący w tym czasie, nieobecni na zdjęciu: ¦ Naasten die op die datum leefden, niet op de foto:
 Personne ne manque d’après l’arbre. ¦ Nobody is missing according to the tree. ¦ No falta nadie según el árbol. ¦ Laut Stammbaum fehlt niemand. ¦ Non manca nessuno secondo l’albero. ¦ Não falta ninguém segundo a árvore. ¦ Według drzewa nikogo nie brakuje. ¦ Volgens de stamboom ontbreekt er niemand.
@@ -759,7 +759,7 @@ Rien au dos ¦ Nothing on the back ¦ Nada en el reverso ¦ Nichts auf der Rück
 Clocher ¦ Bell tower ¦ Campanario ¦ Kirchturm ¦ Campanile ¦ Campanário ¦ Dzwonnica ¦ Klokkentoren
 Montagne ¦ Mountain ¦ Montaña ¦ Berg ¦ Montagna ¦ Montanha ¦ Góra ¦ Berg
 Usine ¦ Factory ¦ Fábrica ¦ Fabrik ¦ Fabbrica ¦ Fábrica ¦ Fabryka ¦ Fabriek
-Place ¦ Square ¦ Plaza ¦ Platz ¦ Piazza ¦ Praça ¦ Plac ¦ Plein
+photo|Place ¦ Square ¦ Plaza ¦ Platz ¦ Piazza ¦ Praça ¦ Plac ¦ Plein
 Studio de photographe ¦ Photographer’s studio ¦ Estudio de fotógrafo ¦ Fotoatelier ¦ Studio fotografico ¦ Estúdio de fotógrafo ¦ Atelier fotograficzne ¦ Fotostudio
 à bulbe ¦ onion-dome ¦ bulboso ¦ Zwiebelhaube ¦ a bulbo ¦ bolboso ¦ cebulasty ¦ uivormig
 toit d’ardoise ¦ slate roof ¦ tejado de pizarra ¦ Schieferdach ¦ tetto d’ardesia ¦ telhado de ardósia ¦ dach z łupka ¦ leien dak
@@ -1406,7 +1406,7 @@ silhouette ¦ silhouette ¦ silueta ¦ Silhouette ¦ sagoma ¦ silhueta ¦ sylwe
 🔢 Numéroter ¦ 🔢 Number ¦ 🔢 Numerar ¦ 🔢 Nummerieren ¦ 🔢 Numerare ¦ 🔢 Numerar ¦ 🔢 Numeruj ¦ 🔢 Nummeren
 🔢 Numéroter les personnes ¦ 🔢 Number the people ¦ 🔢 Numerar a las personas ¦ 🔢 Personen nummerieren ¦ 🔢 Numerare le persone ¦ 🔢 Numerar as pessoas ¦ 🔢 Ponumeruj osoby ¦ 🔢 De personen nummeren
 🔢 Regarder, nommer, raconter ¦ 🔢 Look, name, tell ¦ 🔢 Mirar, nombrar, contar ¦ 🔢 Schauen, benennen, erzählen ¦ 🔢 Guardare, nominare, raccontare ¦ 🔢 Olhar, nomear, contar ¦ 🔢 Patrzeć, nazywać, opowiadać ¦ 🔢 Kijken, benoemen, vertellen
-🗺 TOURNÉE ¦ 🗺 ROUND ¦ 🗺 GIRA ¦ 🗺 RUNDREISE ¦ 🗺 GIRO ¦ 🗺 DIGRESSÃO ¦ 🗺 OBJAZD ¦ 🗺 RONDREIS
+🗺 TOURNÉE ¦ 🗺 TOUR ¦ 🗺 GIRA ¦ 🗺 TOURNEE ¦ 🗺 TOURNÉE ¦ 🗺 DIGRESSÃO ¦ 🗺 OBJAZD ¦ 🗺 TOURNEE
 🗺 Tournée du photographe ¦ 🗺 Photographer’s round ¦ 🗺 Gira del fotógrafo ¦ 🗺 Rundreise des Fotografen ¦ 🗺 Giro del fotografo ¦ 🗺 Digressão do fotógrafo ¦ 🗺 Objazd fotografa ¦ 🗺 Rondreis van de fotograaf
 # la suite, 2ᵉ partie (heritage-enquete-photo-classement.js) : 📒 classement d'un album, 🏘 même lieu, 📝 cette photo m'apprend, 🎓 groupe, 🔄 dos, 🕳 années
 =contradiction ¦ contradiction|contradictions ¦ contradicción|contradicciones ¦ Widerspruch|Widersprüche ¦ contraddizione|contraddizioni ¦ contradição|contradições ¦ sprzeczność|sprzeczności|sprzeczności ¦ tegenstrijdigheid|tegenstrijdigheden

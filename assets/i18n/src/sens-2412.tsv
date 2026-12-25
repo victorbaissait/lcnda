@@ -1,0 +1,372 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# mots à plusieurs sens : contexte|mot (docs/I18N.md) ; employés par SENS(mot, contexte), T(mot, {ctx}) et i18n_t(mot, [], contexte)
+abolished|supprimée ¦ abolished ¦ suprimida ¦ aufgelöst ¦ soppresso ¦ extinto ¦ zniesiona ¦ opgeheven
+abolition|suppression ¦ abolition ¦ supresión ¦ Auflösung ¦ soppressione ¦ extinção ¦ zniesienie ¦ opheffing
+advertised|Annonce ¦ Advertised ¦ Anunciado ¦ Angekündigt ¦ Annunciato ¦ Anunciado ¦ Zapowiadane ¦ Aangekondigd
+alterations|Transformations ¦ Alterations ¦ Modificaciones ¦ Änderungen ¦ Modifiche ¦ Alterações ¦ Zmiany ¦ Wijzigingen
+aperture|Ouverture ¦ Aperture ¦ Apertura ¦ Blende ¦ Apertura ¦ Abertura ¦ Przysłona ¦ Diafragma
+appearance|Participation ¦ Appearance ¦ Participación ¦ Mitwirkung ¦ Partecipazione ¦ Participação ¦ Udział ¦ Medewerking
+around|Vers ¦ Around ¦ Hacia ¦ Um ¦ Verso ¦ Por volta de ¦ Około ¦ Rond
+arrested|Arrêté ¦ Arrested ¦ Arrestado ¦ Verhaftet ¦ Arrestato ¦ Detido ¦ Aresztowany ¦ Gearresteerd
+assists|Passes ¦ Assists ¦ Asistencias ¦ Vorlagen ¦ Assist ¦ Assistências ¦ Asysty ¦ Assists
+audience|Devant ¦ Audience ¦ Público ¦ Publikum ¦ Pubblico ¦ Público ¦ Publiczność ¦ Publiek
+auriga|Cocher ¦ Auriga ¦ Auriga ¦ Fuhrmann ¦ Auriga ¦ Cocheiro ¦ Woźnica ¦ Voerman
+a|La ¦ A ¦ La ¦ A ¦ La ¦ Lá ¦ A ¦ A
+backgrounds|Fonds ¦ Backgrounds ¦ Fondos ¦ Hintergründe ¦ Sfondi ¦ Fundos ¦ Tła ¦ Achtergronden
+balloon|Ballon ¦ Balloon ¦ Globo ¦ Ballon ¦ Mongolfiera ¦ Balão ¦ Balon ¦ Luchtballon
+banns|Publications ¦ Banns ¦ Amonestaciones ¦ Aufgebote ¦ Pubblicazioni di matrimonio ¦ Proclamas ¦ Zapowiedzi ¦ Afkondigingen
+bass|basse ¦ bass ¦ bajo ¦ Bass ¦ basso ¦ baixo ¦ bas ¦ bas
+baton|Bâton ¦ Baton ¦ Testigo ¦ Staffelstab ¦ Testimone ¦ Testemunho ¦ Pałeczka sztafetowa ¦ Estafettestok
+before|Devant ¦ Before ¦ Antes ¦ Davor ¦ Prima ¦ Antes ¦ Przed ¦ Ervoor
+bend-sinister|Barre ¦ Bend sinister ¦ Barra ¦ Schräglinksbalken ¦ Sbarra ¦ Barra sinistra ¦ Lewy skos ¦ Linkerschuinbalk
+bend|Bande ¦ Bend ¦ Banda ¦ Schrägbalken ¦ Banda ¦ Banda ¦ Skos ¦ Schuinbalk
+billiard-table|Billard ¦ Billiard table ¦ Mesa de billar ¦ Billardtisch ¦ Tavolo da biliardo ¦ Mesa de bilhar ¦ Stół bilardowy ¦ Biljarttafel
+blend|Mélanger ¦ Blend ¦ Mezclar ¦ Überblenden ¦ Fondi ¦ Misturar ¦ Zmieszaj ¦ Mengen
+board|Tableau ¦ Board ¦ Tablero ¦ Tafel ¦ Lavagna ¦ Quadro ¦ Tablica ¦ Bord
+bookcase|Bibliothèque ¦ Bookcase ¦ Estantería ¦ Bücherregal ¦ Libreria ¦ Estante ¦ Regał na książki ¦ Boekenkast
+bordeaux|Bordeaux ¦ Bordeaux ¦ Burdeos ¦ Bordeaux ¦ Bordeaux ¦ Bordéus ¦ Bordeaux ¦ Bordeaux
+bring-forward|Avancer ¦ Bring forward ¦ Adelantar ¦ Vorziehen ¦ Anticipa ¦ Adiantar ¦ Wysuń do przodu ¦ Naar voren halen
+bullet|puce ¦ bullet ¦ viñeta ¦ Aufzählungspunkt ¦ punto elenco ¦ marcador ¦ punktor ¦ opsommingsteken
+burgundy|Bordeaux ¦ Burgundy ¦ Burdeos ¦ Bordeauxrot ¦ Bordeaux ¦ Bordô ¦ Bordowy ¦ Bordeauxrood
+burst|Éclat ¦ Burst ¦ Destello ¦ Strahlenstern ¦ Scoppio ¦ Estrela ¦ Rozbłysk ¦ Uitbarsting
+callback|rappel ¦ callback ¦ segunda audición ¦ Zweitvorsprechen ¦ richiamo ¦ segunda audição ¦ drugie przesłuchanie ¦ callback
+camera|Appareil ¦ Camera ¦ Cámara ¦ Kamera ¦ Fotocamera ¦ Máquina fotográfica ¦ Aparat fotograficzny ¦ Camera
+canal|Canal ¦ Canal ¦ Canal ¦ Kanal ¦ Canale ¦ Canal ¦ Kanał ¦ Kanaal
+cancelled|supprimé ¦ cancelled ¦ cancelado ¦ ausgefallen ¦ cancellato ¦ cancelado ¦ odwołany ¦ geannuleerd
+capitalised|Capitale ¦ Capitalised ¦ En mayúscula ¦ Großgeschrieben ¦ Con la maiuscola ¦ Com maiúscula ¦ Wielką literą ¦ Met hoofdletter
+career|Parcours ¦ Career ¦ Trayectoria ¦ Laufbahn ¦ Carriera ¦ Carreira ¦ Kariera ¦ Loopbaan
+cart|Écarté ¦ Écarté ¦ Écarté ¦ Écarté ¦ Écarté ¦ Écarté ¦ Écarté ¦ Écarté
+casting|fonte ¦ casting ¦ fundición ¦ Guss ¦ fusione ¦ fundição ¦ odlewanie ¦ gietwerk
+cent|cent ¦ cent ¦ centavo ¦ Cent ¦ centesimo ¦ cêntimo ¦ cent ¦ cent
+chamber|Chambre ¦ Chamber ¦ Cámara ¦ Kammer ¦ Camera ¦ Câmara ¦ Izba ¦ Kamer
+charges|Meubles ¦ Charges ¦ Muebles ¦ Wappenfiguren ¦ Figure ¦ Peças ¦ Godła ¦ Wapenfiguren
+chess-clock|Pendule ¦ Chess clock ¦ Reloj de ajedrez ¦ Schachuhr ¦ Orologio da scacchi ¦ Relógio de xadrez ¦ Zegar szachowy ¦ Schaakklok
+chips|Jetons ¦ Chips ¦ Fichas ¦ Chips ¦ Fiches ¦ Fichas ¦ Żetony ¦ Fiches
+circuit|Circuit ¦ Circuit ¦ Circuito ¦ Rennstrecke ¦ Circuito ¦ Circuito ¦ Trasa ¦ Circuit
+citation|Citation ¦ Citation ¦ Cita ¦ Quellenangabe ¦ Citazione ¦ Citação ¦ Odnośnik ¦ Bronvermelding
+close|clôture ¦ close ¦ cierre ¦ Schlusskurs ¦ chiusura ¦ fecho ¦ zamknięcie ¦ slotkoers
+coins|deniers ¦ coins ¦ oros ¦ Münzen ¦ denari ¦ ouros ¦ monety ¦ munten
+coin|Monnaie ¦ Coin ¦ Moneda ¦ Münze ¦ Moneta ¦ Moeda ¦ Moneta ¦ Munt
+command|Commande ¦ Command ¦ Comando ¦ Befehl ¦ Comando ¦ Comando ¦ Polecenie ¦ Commando
+commendations|Citations ¦ Commendations ¦ Menciones ¦ Belobigungen ¦ Encomi ¦ Louvores ¦ Wyróżnienia w rozkazach ¦ Eervolle vermeldingen
+commendation|Citation ¦ Commendation ¦ Mención ¦ Belobigung ¦ Encomio ¦ Louvor ¦ Wyróżnienie w rozkazie ¦ Eervolle vermelding
+committee|Commission ¦ Committee ¦ Comisión ¦ Ausschuss ¦ Commissione ¦ Comissão ¦ Komisja ¦ Commissie
+console|Console ¦ Console ¦ Consola ¦ Konsole ¦ Consolle ¦ Consola ¦ Konsola ¦ Console
+contours|Courbes ¦ Contours ¦ Curvas de nivel ¦ Höhenlinien ¦ Curve di livello ¦ Curvas de nível ¦ Poziomice ¦ Hoogtelijnen
+control|Commande ¦ Control ¦ Control ¦ Steuerung ¦ Controllo ¦ Controlo ¦ Sterowanie ¦ Besturing
+cool|frais ¦ cool ¦ fresco ¦ kühl ¦ fresco ¦ fresco ¦ chłodno ¦ fris
+correspondence|Correspondances ¦ Correspondence ¦ Correspondencia ¦ Briefwechsel ¦ Corrispondenze ¦ Correspondências ¦ Korespondencja ¦ Briefwisseling
+correspondence|correspondance ¦ correspondence ¦ correspondencia ¦ Briefwechsel ¦ corrispondenza ¦ correspondência ¦ korespondencja ¦ correspondentie
+corsican|Corse ¦ Corsican ¦ Corso ¦ Korsisch ¦ Corso ¦ Corso ¦ Korsykański ¦ Corsicaans
+counter|Compteur ¦ Counter ¦ Contador ¦ Zähler ¦ Contatore ¦ Contador ¦ Licznik ¦ Teller
+countryside|Campagne ¦ Countryside ¦ Campo ¦ Land ¦ Campagna ¦ Campo ¦ Wieś ¦ Platteland
+count|Effectif ¦ Count ¦ Recuento ¦ Anzahl ¦ Numerosità ¦ Contagem ¦ Liczba ¦ Aantal
+cover-versions|Reprises ¦ Cover versions ¦ Versiones ¦ Coverversionen ¦ Cover ¦ Versões ¦ Covery ¦ Covers
+coverage|Couverture ¦ Coverage ¦ Cobertura ¦ Abdeckung ¦ Copertura ¦ Cobertura ¦ Pokrycie ¦ Dekking
+crotchet|noire ¦ crotchet ¦ negra ¦ Viertelnote ¦ semiminima ¦ semínima ¦ ćwierćnuta ¦ kwartnoot
+cuisine|Cuisine ¦ Cuisine ¦ Cocina ¦ Küche ¦ Cucina ¦ Cozinha ¦ Kuchnia ¦ Keuken
+curve|Courbe ¦ Curve ¦ Curva ¦ Kurve ¦ Curva ¦ Curva ¦ Krzywa ¦ Curve
+dealer|Marchand ¦ Dealer ¦ Marchante ¦ Kunsthändler ¦ Mercante ¦ Negociante de arte ¦ Marszand ¦ Kunsthandelaar
+departure|DÉPART ¦ DEPARTURE ¦ SALIDA ¦ ABREISE ¦ PARTENZA ¦ PARTIDA ¦ WYJAZD ¦ VERTREK
+desk|Bureau ¦ Desk ¦ Escritorio ¦ Schreibtisch ¦ Scrivania ¦ Secretária ¦ Biurko ¦ Bureau
+diet|Régime ¦ Diet ¦ Dieta ¦ Ernährung ¦ Dieta ¦ Dieta ¦ Dieta ¦ Dieet
+diffuse|Diffusion ¦ Diffuse ¦ Difuminado ¦ Weichzeichner ¦ Diffusione ¦ Difusão ¦ Dyfuzja ¦ Diffusie
+disc|Plateau ¦ Disc ¦ Plato ¦ Scheibe ¦ Piatto ¦ Prato ¦ Krążek ¦ Schijf
+dissertation|Mémoire ¦ Dissertation ¦ Trabajo de fin de estudios ¦ Abschlussarbeit ¦ Tesina ¦ Dissertação ¦ Praca dyplomowa ¦ Scriptie
+dissertation|mémoire ¦ dissertation ¦ trabajo de fin de estudios ¦ Abschlussarbeit ¦ tesina ¦ dissertação ¦ praca dyplomowa ¦ scriptie
+distribution|Distribution ¦ Distribution ¦ Distribución ¦ Vertrieb ¦ Distribuzione ¦ Distribuição ¦ Dystrybucja ¦ Distributie
+domestic|Intérieur ¦ Domestic ¦ Nacional ¦ Inland ¦ Nazionale ¦ Nacional ¦ Krajowy ¦ Binnenland
+dots|points ¦ dots ¦ puntos ¦ Punkte ¦ punti ¦ pontos ¦ kropki ¦ stippen
+dress|Robe ¦ Dress ¦ Vestido ¦ Kleid ¦ Vestito ¦ Vestido ¦ Suknia ¦ Jurk
+duty|Droit ¦ Duty ¦ Derecho ¦ Abgabe ¦ Dazio ¦ Taxa ¦ Cło ¦ Heffing
+echo-delay|Délai ¦ Delay ¦ Delay ¦ Delay ¦ Delay ¦ Delay ¦ Delay ¦ Delay
+encore|rappel ¦ encore ¦ bis ¦ Zugabe ¦ bis ¦ encore ¦ bis ¦ toegift
+english-channel|Manche ¦ English Channel ¦ Canal de la Mancha ¦ Ärmelkanal ¦ Manica ¦ Canal da Mancha ¦ Kanał La Manche ¦ Het Kanaal
+entrance|entrée ¦ entrance ¦ entrada ¦ Eingang ¦ entrata ¦ entrada ¦ wejście ¦ ingang
+equator|Équateur ¦ Equator ¦ Línea ecuatorial ¦ Äquator ¦ Equatore ¦ Equador ¦ Równik ¦ Evenaar
+established|Établi ¦ Established ¦ Establecido ¦ Erwiesen ¦ Accertato ¦ Estabelecido ¦ Ustalony ¦ Vastgesteld
+e|Mi ¦ E ¦ Mi ¦ E ¦ Mi ¦ Mi ¦ E ¦ E
+fact|Fait ¦ Fact ¦ Hecho ¦ Tatsache ¦ Fatto ¦ Facto ¦ Fakt ¦ Feit
+fact|fait ¦ fact ¦ hecho ¦ Tatsache ¦ fatto ¦ facto ¦ fakt ¦ feit
+fee|Cachet ¦ Fee ¦ Honorario ¦ Gage ¦ Compenso ¦ Cachê ¦ Honorarium ¦ Gage
+fence|Clôture ¦ Fence ¦ Valla ¦ Zaun ¦ Recinzione ¦ Vedação ¦ Płot ¦ Hek
+festival|Fête ¦ Festival ¦ Fiesta ¦ Fest ¦ Festa ¦ Festa ¦ Festyn ¦ Feest
+fieldwork|Terrain ¦ Fieldwork ¦ Trabajo de campo ¦ Feldforschung ¦ Sul campo ¦ Trabalho de campo ¦ Praca w terenie ¦ Veldwerk
+files|Dossiers ¦ Files ¦ Expedientes ¦ Akten ¦ Pratiche ¦ Processos ¦ Akta ¦ Dossiers
+filmed|Tourné ¦ Filmed ¦ Rodado ¦ Gedreht ¦ Girato ¦ Filmado ¦ Nakręcony ¦ Gefilmd
+finding-aids|Inventaires ¦ Finding aids ¦ Instrumentos de descripción ¦ Findbücher ¦ Strumenti di corredo ¦ Instrumentos de descrição ¦ Pomoce archiwalne ¦ Toegangen
+finding-aid|Inventaire ¦ Finding aid ¦ Instrumento de descripción ¦ Findbuch ¦ Strumento di corredo ¦ Instrumento de descrição ¦ Pomoc archiwalna ¦ Toegang
+finish|Arrivée ¦ Finish ¦ Meta ¦ Ziel ¦ Arrivo ¦ Meta ¦ Meta ¦ Finish
+food-trades|Alimentation ¦ Food trades ¦ Oficios de la alimentación ¦ Lebensmittelhandwerk ¦ Mestieri alimentari ¦ Ofícios alimentares ¦ Branża spożywcza ¦ Voedingsambachten
+former|Ancien ¦ Former ¦ Antiguo ¦ Ehemalig ¦ Ex ¦ Antigo ¦ Dawna ¦ Voormalig
+forms|Formes ¦ Forms ¦ Formas ¦ Schreibweisen ¦ Forme ¦ Formas ¦ Formy ¦ Schrijfwijzen
+fort|fort ¦ fort ¦ fuerte ¦ Fort ¦ forte ¦ forte ¦ fort ¦ fort
+founded|Création ¦ Founded ¦ Fundación ¦ Gegründet ¦ Fondazione ¦ Fundação ¦ Założenie ¦ Opgericht
+four-of-a-kind|Carré ¦ Four of a kind ¦ Póker ¦ Vierling ¦ Poker ¦ Póquer ¦ Kareta ¦ Carré
+fours|Les 4 ¦ Fours ¦ Cuatros ¦ Vieren ¦ Quattro ¦ Quatros ¦ Czwórki ¦ Vieren
+frieze|Frise ¦ Frieze ¦ Friso ¦ Fries ¦ Fregio ¦ Friso ¦ Fryz ¦ Fries
+function|Fonction ¦ Function ¦ Función ¦ Funktion ¦ Funzione ¦ Função ¦ Funkcja ¦ Functie
+games|Parties ¦ Games ¦ Partidas ¦ Spiele ¦ Partite ¦ Partidas ¦ Partie ¦ Partijen
+game|Partie ¦ Game ¦ Partida ¦ Spiel ¦ Partita ¦ Partida ¦ Partia ¦ Partij
+gate|grille ¦ gate ¦ reja ¦ Fallgitter ¦ grata ¦ grade ¦ krata ¦ valhek
+girls|filles ¦ girls ¦ niñas ¦ Mädchen ¦ femmine ¦ raparigas ¦ dziewczynki ¦ meisjes
+girl|Fille ¦ Girl ¦ Niña ¦ Mädchen ¦ Femmina ¦ Menina ¦ Dziewczynka ¦ Meisje
+girl|fille ¦ girl ¦ niña ¦ Mädchen ¦ femmina ¦ rapariga ¦ dziewczynka ¦ meisje
+grads|grades ¦ grads ¦ gradianes ¦ Gon ¦ gradi centesimali ¦ grados ¦ grady ¦ gon
+grand|Grand ¦ Grand ¦ Grand ¦ Grand ¦ Grand ¦ Grand ¦ Grand ¦ Grand
+grille|grille ¦ grille ¦ reja ¦ Gitter ¦ inferriata ¦ gradeamento ¦ krata ¦ hekwerk
+ground|Terrain ¦ Ground ¦ Suelo ¦ Gelände ¦ Terreno ¦ Piso ¦ Podłoże ¦ Terrein
+habitat|Milieu ¦ Habitat ¦ Hábitat ¦ Lebensraum ¦ Habitat ¦ Habitat ¦ Siedlisko ¦ Leefgebied
+half-note|blanche ¦ half note ¦ blanca ¦ halbe Note ¦ minima ¦ mínima ¦ półnuta ¦ halve noot
+height|Taille ¦ Height ¦ Estatura ¦ Größe ¦ Statura ¦ Altura ¦ Wzrost ¦ Lengte
+hold|Réserve ¦ Hold ¦ Reserva ¦ Reserve ¦ Riserva ¦ Reserva ¦ Rezerwa ¦ Reserve
+home|Début ¦ Home ¦ Inicio ¦ Pos1 ¦ Home ¦ Início ¦ Home ¦ Home
+honours|Mention ¦ Honours ¦ Mención ¦ Auszeichnung ¦ Menzione ¦ Menção ¦ Wyróżnienie ¦ Onderscheiding
+identifier|Identifiant ¦ Identifier ¦ Identificador ¦ Kennung ¦ Identificativo ¦ Identificador ¦ Identyfikator ¦ Identificatienummer
+income|Recette ¦ Income ¦ Ingreso ¦ Einnahme ¦ Entrata ¦ Receita ¦ Dochód ¦ Inkomsten
+income|Recettes ¦ Income ¦ Ingresos ¦ Einnahmen ¦ Entrate ¦ Receitas ¦ Dochody ¦ Inkomsten
+instrumentation|Effectif ¦ Instrumentation ¦ Instrumentación ¦ Besetzung ¦ Organico ¦ Instrumentação ¦ Instrumentacja ¦ Bezetting
+invited|Invité ¦ Invited ¦ Invitado ¦ Eingeladen ¦ Invitato ¦ Convidado ¦ Zaproszony ¦ Uitgenodigd
+in|Entre ¦ In ¦ En ¦ In ¦ In ¦ Em ¦ Wchodzi ¦ In
+journey|Parcours ¦ Journey ¦ Trayectoria ¦ Lebensweg ¦ Percorso ¦ Trajetória ¦ Droga ¦ Levensloop
+jurisdiction|Rattachement ¦ Jurisdiction ¦ Jurisdicción ¦ Zugehörigkeit ¦ Giurisdizione ¦ Jurisdição ¦ Przynależność ¦ Ressort
+king|dame ¦ king ¦ dama ¦ König ¦ dama ¦ dama ¦ damka ¦ koning
+ladder|Échelle ¦ Ladder ¦ Escala ¦ Leiter ¦ Scala a pioli ¦ Escadote ¦ Drabina ¦ Ladder
+landmarks|Repères ¦ Landmarks ¦ Puntos de referencia ¦ Orientierungspunkte ¦ Punti di riferimento ¦ Pontos de referência ¦ Punkty orientacyjne ¦ Herkenningspunten
+lane|Couloir ¦ Lane ¦ Carril ¦ Bahn ¦ Corsia ¦ Raia ¦ Tor ¦ Baan
+lead-role|principal ¦ lead role ¦ protagonista ¦ Hauptrolle ¦ protagonista ¦ protagonista ¦ główna rola ¦ hoofdrol
+left|Partie ¦ Left ¦ Salió ¦ Fort ¦ Partita ¦ Saiu ¦ Wyjechało ¦ Vertrokken
+legend|Légende ¦ Legend ¦ Leyenda ¦ Legende ¦ Legenda ¦ Legenda ¦ Legenda ¦ Legenda
+lens|Objectif ¦ Lens ¦ Objetivo ¦ Objektiv ¦ Obiettivo ¦ Objetivo ¦ Obiektyw ¦ Objectief
+libretto|Livret ¦ Libretto ¦ Libreto ¦ Libretto ¦ Libretto ¦ Libreto ¦ Libretto ¦ Libretto
+licences|Permis ¦ Licences ¦ Permisos ¦ Führerscheine ¦ Patenti ¦ Cartas de condução ¦ Prawa jazdy ¦ Rijbewijzen
+light-up|Allumer ¦ Light up ¦ Iluminar ¦ Beleuchten ¦ Illumina ¦ Iluminar ¦ Podświetl ¦ Oplichten
+lines|Courbes ¦ Lines ¦ Curvas ¦ Linien ¦ Linee ¦ Curvas ¦ Wykresy liniowe ¦ Lijnen
+lines|Lignes ¦ Lines ¦ Líneas ¦ Linien ¦ Linee ¦ Linhas ¦ Linie ¦ Lijnen
+litter|Portée ¦ Litter ¦ Camada ¦ Wurf ¦ Cucciolata ¦ Ninhada ¦ Miot ¦ Nest
+living-room|salon ¦ living room ¦ salón ¦ Wohnzimmer ¦ soggiorno ¦ sala de estar ¦ salon ¦ woonkamer
+loan|PRÊT ¦ LOAN ¦ PRÉSTAMO ¦ LEIHGABE ¦ PRESTITO ¦ EMPRÉSTIMO ¦ WYPOŻYCZENIE ¦ UITLENING
+logs|Journaux ¦ Logs ¦ Registros ¦ Protokolle ¦ Registri ¦ Registos ¦ Dzienniki ¦ Logboeken
+loner|Solitaire ¦ Loner ¦ Solitario/a ¦ Einzelgänger ¦ Solitario/a ¦ Solitário/a ¦ Samotnik ¦ Eenling
+luminosity|Luminosité ¦ Luminosity ¦ Luminosidad ¦ Luminanz ¦ Luminosità ¦ Luminosidade ¦ Jasność ¦ Lichtsterkte
+manila|Manille ¦ Manila ¦ Manila ¦ Manila ¦ Manila ¦ Manila ¦ Manila ¦ Manilla
+markers|Repères ¦ Markers ¦ Marcas ¦ Markierungen ¦ Segnalini ¦ Marcadores ¦ Znaczniki ¦ Markeringen
+married|Marié ¦ Married ¦ Casado ¦ Verheiratet ¦ Sposato ¦ Casado ¦ Żonaty ¦ Getrouwd
+marr|mar. ¦ marr. ¦ matr. ¦ Heirat. ¦ matr. ¦ cas. ¦ śl. ¦ huw.
+match|Correspondance ¦ Match ¦ Coincidencia ¦ Übereinstimmung ¦ Corrispondenza ¦ Correspondência ¦ Zgodność ¦ Match
+meaning|Sens ¦ Meaning ¦ Significado ¦ Bedeutung ¦ Significato ¦ Significado ¦ Znaczenie ¦ Betekenis
+medium|Moyenne ¦ Medium ¦ Mediano ¦ Mittel ¦ Medio ¦ Médio ¦ Średnia ¦ Gemiddeld
+mention|Mention ¦ Mention ¦ Mención ¦ Vermerk ¦ Menzione ¦ Menção ¦ Wzmianka ¦ Vermelding
+merge|Fusion ¦ Merge ¦ Combinación ¦ Zusammenführen ¦ Unione ¦ Fusão ¦ Scalanie ¦ Samenvoegen
+mild|doux ¦ mild ¦ suave ¦ mild ¦ mite ¦ ameno ¦ łagodna ¦ zacht
+minor|Mineur ¦ Minor ¦ Menor ¦ Minderjähriger ¦ Minorenne ¦ Menor ¦ Nieletni ¦ Minderjarige
+minus|Moins ¦ Minus ¦ Signo menos ¦ Minus ¦ Meno ¦ Menos ¦ Minus ¦ Min
+mock-up|Maquette ¦ Mock-up ¦ Boceto ¦ Entwurf ¦ Bozzetto ¦ Esboço ¦ Makieta ¦ Maquette
+models|Modèles ¦ Models ¦ Modelos ¦ Modelle ¦ Modelli ¦ Modelos ¦ Modele ¦ Modellen
+model|Modèle ¦ Model ¦ Modelo ¦ Modell ¦ Modello ¦ Modelo ¦ Model ¦ Model
+monsieur|Monsieur ¦ Monsieur ¦ Monsieur ¦ Monsieur ¦ Monsieur ¦ Monsieur ¦ Monsieur ¦ Monsieur
+months|Mois ¦ Months ¦ Meses ¦ Monate ¦ Mesi ¦ Meses ¦ Miesiące ¦ Maanden
+morris|Moulin ¦ Morris ¦ Molino ¦ Mühle ¦ Mulino ¦ Moinho ¦ Młynek ¦ Molenspel
+moved-away|Parti ¦ Moved away ¦ Se marchó ¦ Weggezogen ¦ Partito ¦ Partiu ¦ Wyprowadził się ¦ Vertrokken
+movement|Déplacement ¦ Movement ¦ Movimiento ¦ Ziehen ¦ Movimento ¦ Movimento ¦ Ruch ¦ Verplaatsen
+movement|Mouvement ¦ Movement ¦ Movimiento ¦ Bewegung ¦ Movimento ¦ Movimento ¦ Ruch ¦ Beweging
+national-team|Sélection ¦ National team ¦ Selección ¦ Nationalmannschaft ¦ Nazionale ¦ Seleção ¦ Reprezentacja ¦ Nationale ploeg
+nature|Nature ¦ Nature ¦ Naturaleza ¦ Natur ¦ Natura ¦ Natureza ¦ Przyroda ¦ Natuur
+necklace|Collier ¦ Necklace ¦ Collar ¦ Halskette ¦ Collana ¦ Colar ¦ Naszyjnik ¦ Ketting
+newspaper|Journal ¦ Newspaper ¦ Periódico ¦ Zeitung ¦ Giornale ¦ Jornal ¦ Gazeta ¦ Krant
+next|Suite ¦ Next ¦ Siguiente ¦ Weiter ¦ Avanti ¦ Seguinte ¦ Dalej ¦ Volgende
+nominated|nommé ¦ nominated ¦ nominado ¦ nominiert ¦ candidato ¦ nomeado ¦ nominowany ¦ genomineerd
+normals|Normales ¦ Normals ¦ Normales ¦ Normalwerte ¦ Normali ¦ Normais ¦ Normy klimatyczne ¦ Normalen
+not-found|introuvable ¦ not found ¦ no encontrado ¦ nicht gefunden ¦ non trovato ¦ não encontrado ¦ nie znaleziono ¦ niet gevonden
+notebook|Carnet ¦ Notebook ¦ Cuaderno ¦ Notizbuch ¦ Taccuino ¦ Caderno ¦ Notatnik ¦ Notitieboek
+number-plate|Plaque ¦ Number plate ¦ Matrícula ¦ Kennzeichen ¦ Targa ¦ Matrícula ¦ Tablica rejestracyjna ¦ Kentekenplaat
+offices|études ¦ offices ¦ notarías ¦ Notariate ¦ studi notarili ¦ cartórios ¦ kancelarie ¦ kantoren
+offspring|Petits ¦ Offspring ¦ Crías ¦ Junge ¦ Cuccioli ¦ Crias ¦ Młode ¦ Jongen
+opened|Ouverte ¦ Opened ¦ Abierta ¦ Eröffnet ¦ Aperta ¦ Aberta ¦ Otwarto ¦ Geopend
+order|Arrêté ¦ Order ¦ Decreto ¦ Erlass ¦ Decreto ¦ Despacho ¦ Rozporządzenie ¦ Besluit
+ordinaries|Pièces ¦ Ordinaries ¦ Piezas ¦ Heroldsbilder ¦ Pezze ¦ Peças ¦ Figury zaszczytne ¦ Herautstukken
+original|création ¦ original ¦ original ¦ Original ¦ originale ¦ original ¦ oryginał ¦ origineel
+outings|Sorties ¦ Outings ¦ Salidas ¦ Ausflüge ¦ Uscite ¦ Passeios ¦ Wycieczki ¦ Uitstappen
+outing|Sortie ¦ Outing ¦ Salida ¦ Ausflug ¦ Uscita ¦ Passeio ¦ Wycieczka ¦ Uitstap
+output|Sortie ¦ Output ¦ Salida ¦ Ausgabe ¦ Output ¦ Saída ¦ Wyjście ¦ Uitvoer
+outside|Extérieur ¦ Outside ¦ Exterior ¦ Außenseite ¦ Esterno ¦ Exterior ¦ Na zewnątrz ¦ Buitenkant
+over|sur ¦ over ¦ a lo largo de ¦ über ¦ su ¦ ao longo de ¦ na przestrzeni ¦ over
+owner|maître ¦ owner ¦ dueño ¦ Halter ¦ padrone ¦ dono ¦ właściciel ¦ baasje
+painting|Tableau ¦ Painting ¦ Cuadro ¦ Gemälde ¦ Dipinto ¦ Quadro ¦ Obraz ¦ Schilderij
+paint|Peinture ¦ Paint ¦ Pintura ¦ Farbe ¦ Pittura ¦ Tinta ¦ Farba ¦ Verf
+parts|Parties ¦ Parts ¦ Partes ¦ Teile ¦ Parti ¦ Partes ¦ Części ¦ Delen
+pass|Passer ¦ Pass ¦ Pasar ¦ Passen ¦ Passa ¦ Passar ¦ Pasuj ¦ Passen
+pawn|pion ¦ pawn ¦ peón ¦ Bauer ¦ pedina ¦ peão ¦ pion ¦ pion
+peach|Pêche ¦ Peach ¦ Melocotón ¦ Pfirsich ¦ Pesca ¦ Pêssego ¦ Brzoskwiniowy ¦ Perzik
+pedestal|Socle ¦ Pedestal ¦ Peana ¦ Sockel ¦ Piedistallo ¦ Pedestal ¦ Postument ¦ Sokkel
+pension|Retraite ¦ Pension ¦ Pensión ¦ Rente ¦ Pensione ¦ Reforma ¦ Świadczenie emerytalne ¦ Pensioen
+per-pale|Parti ¦ Per pale ¦ Partido ¦ Gespalten ¦ Partito ¦ Partido ¦ Dzielony w słup ¦ Gedeeld
+pers-e|Persée ¦ Persée ¦ Persée ¦ Persée ¦ Persée ¦ Persée ¦ Persée ¦ Persée
+pieces|Morceaux ¦ Pieces ¦ Piezas ¦ Stücke ¦ Pezzi ¦ Peças ¦ Kawałki ¦ Stukken
+pieces|Pièces ¦ Pieces ¦ Piezas ¦ Teile ¦ Pezzi ¦ Peças ¦ Elementy ¦ Stukken
+play|Lire ¦ Play ¦ Reproducir ¦ Abspielen ¦ Riproduci ¦ Reproduzir ¦ Odtwórz ¦ Afspelen
+plot|Emplacement ¦ Plot ¦ Concesión ¦ Grabstelle ¦ Concessione ¦ Talhão ¦ Kwatera ¦ Grafplaats
+plus|Plus ¦ Plus ¦ Signo más ¦ Plus ¦ Più ¦ Sinal de mais ¦ Plus ¦ Plus
+points|Points ¦ Points ¦ Puntos ¦ Punkte ¦ Punti ¦ Pontos ¦ Punkty ¦ Punten
+police|Police ¦ Police ¦ Policía ¦ Polizei ¦ Polizia ¦ Polícia ¦ Policja ¦ Politie
+posted|Affichée ¦ Posted ¦ Fijada ¦ Ausgehängt ¦ Affissa ¦ Afixada ¦ Rozplakatowany ¦ Aangeplakt
+posted|Publiée ¦ Posted ¦ Publicada ¦ Eingestellt ¦ Pubblicata ¦ Publicada ¦ Opublikowana ¦ Geplaatst
+precision|Précision ¦ Precision ¦ Precisión ¦ Genauigkeit ¦ Precisione ¦ Precisão ¦ Precyzja ¦ Precisie
+premiere|Création ¦ Premiere ¦ Estreno ¦ Uraufführung ¦ Prima ¦ Estreia ¦ Prapremiera ¦ Première
+premiere|Première ¦ Premiere ¦ Estreno ¦ Premiere ¦ Prima ¦ Estreia ¦ Premiera ¦ Première
+preprint|Prépublication ¦ Preprint ¦ Prepublicación ¦ Preprint ¦ Preprint ¦ Pré-publicação ¦ Preprint ¦ Preprint
+presentation|Présentation ¦ Presentation ¦ Presentación ¦ Präsentation ¦ Presentazione ¦ Apresentação ¦ Prezentacja ¦ Presentatie
+presenter|Présentation ¦ Presenter ¦ Presentador ¦ Moderator ¦ Presentatore ¦ Apresentador ¦ Prezenter ¦ Presentator
+prime|Prime ¦ Prime ¦ Prima ¦ Prim ¦ Prima ¦ Prima ¦ Pryma ¦ Priem
+print|Tirage ¦ Print ¦ Copia ¦ Abzug ¦ Stampa ¦ Prova ¦ Odbitka ¦ Afdruk
+processing-activity|Traitement ¦ Processing activity ¦ Tratamiento ¦ Verarbeitung ¦ Trattamento ¦ Tratamento ¦ Czynność przetwarzania ¦ Verwerking
+product|Produit ¦ Product ¦ Producto ¦ Produkt ¦ Prodotto ¦ Produto ¦ Iloczyn ¦ Product
+proofs|Épreuves ¦ Proofs ¦ Pruebas ¦ Probedrucke ¦ Prove ¦ Provas ¦ Odbitki próbne ¦ Proefdrukken
+public|Public ¦ Public ¦ Público ¦ Öffentlich ¦ Pubblico ¦ Público ¦ Publiczny ¦ Openbaar
+push-in|Avancée ¦ Push-in ¦ Acercamiento ¦ Heranfahrt ¦ Carrellata in avanti ¦ Aproximação ¦ Najazd ¦ Inzoomen
+quantity|Grandeur ¦ Quantity ¦ Magnitud ¦ Größe ¦ Grandezza ¦ Grandeza ¦ Wielkość ¦ Grootheid
+quarters|Quartiers ¦ Quarters ¦ Cuarteles ¦ Ahnenwappen ¦ Quarti ¦ Ascendências ¦ Kwatery ¦ Kwartieren
+quebec-city|Québec ¦ Quebec City ¦ Ciudad de Quebec ¦ Québec ¦ Città di Québec ¦ Cidade do Quebeque ¦ Québec ¦ Quebec-Stad
+quotes|Citations ¦ Quotes ¦ Citas ¦ Zitate ¦ Citazioni ¦ Citações ¦ Cytaty ¦ Citaties
+random-seed|Tirage ¦ Random seed ¦ Semilla aleatoria ¦ Zufallswert ¦ Seme casuale ¦ Sorteio aleatório ¦ Ziarno losowe ¦ Willekeurige seed
+range|Portée ¦ Range ¦ Alcance ¦ Reichweite ¦ Portata ¦ Alcance ¦ Zasięg ¦ Bereik
+ratio|Rapport ¦ Ratio ¦ Ratio ¦ Verhältnis ¦ Rapporto ¦ Rácio ¦ Stosunek ¦ Verhouding
+reading|Lecture ¦ Reading ¦ Lectura ¦ Lesen ¦ Lettura ¦ Leitura ¦ Czytanie ¦ Lezen
+reading|Relevé ¦ Reading ¦ Lectura ¦ Ablesung ¦ Lettura ¦ Leitura ¦ Odczyt ¦ Meterstand
+reads|Lit ¦ Reads ¦ Lee ¦ Liest ¦ Legge ¦ Lê ¦ Czyta ¦ Leest
+ready|Prêt ¦ Ready ¦ Listo ¦ Bereit ¦ Pronto ¦ Pronto ¦ Gotowe ¦ Klaar
+ready|prêt ¦ ready ¦ listo ¦ bereit ¦ pronto ¦ pronto ¦ gotowy ¦ klaar
+reason|Motif ¦ Reason ¦ Motivo ¦ Grund ¦ Motivo ¦ Motivo ¦ Powód ¦ Reden
+recognition|Reconnaissance ¦ Recognition ¦ Reconocimiento ¦ Auszeichnung ¦ Riconoscimento ¦ Reconhecimento ¦ Uznanie ¦ Erkenning
+records|Fiches ¦ Records ¦ Fichas ¦ Einträge ¦ Schede ¦ Fichas ¦ Karty ¦ Profielen
+record|FICHE ¦ RECORD ¦ FICHA ¦ EINTRAG ¦ SCHEDA ¦ FICHA ¦ KARTA ¦ PROFIEL
+registrar|Officier ¦ Registrar ¦ Oficial del registro civil ¦ Standesbeamter ¦ Ufficiale di stato civile ¦ Conservador do registo civil ¦ Urzędnik stanu cywilnego ¦ Ambtenaar van de burgerlijke stand
+registration|Enregistrement ¦ Registration ¦ Registro ¦ Registeramt ¦ Registro ¦ Registo ¦ Rejestracja ¦ Registratie
+registration|Inscription ¦ Registration ¦ Inscripción ¦ Anmeldung ¦ Iscrizione ¦ Inscrição ¦ Rejestracja ¦ Inschrijving
+relationship|lien ¦ relationship ¦ parentesco ¦ Verwandtschaft ¦ parentela ¦ parentesco ¦ pokrewieństwo ¦ verwantschap
+releases|Sorties ¦ Releases ¦ Estrenos ¦ Veröffentlichungen ¦ Uscite ¦ Lançamentos ¦ Premiery ¦ Releases
+release|Sortie ¦ Release ¦ Estreno ¦ Erscheinung ¦ Uscita ¦ Lançamento ¦ Premiera ¦ Release
+representation|Représentation ¦ Representation ¦ Representación ¦ Darstellung ¦ Rappresentazione ¦ Representação ¦ Sposób przedstawienia ¦ Weergave
+reroll|Relancer ¦ Reroll ¦ Volver a tirar ¦ Neu würfeln ¦ Rilancia ¦ Relançar ¦ Rzuć ponownie ¦ Opnieuw gooien
+return|Retour ¦ Return ¦ Regreso ¦ Rückkehr ¦ Ritorno ¦ Regresso ¦ Powrót ¦ Terugkeer
+rock-n-roll|Rock ¦ Rock ’n’ roll ¦ Rock ¦ Rock ’n’ Roll ¦ Rock 'n' roll ¦ Rock ¦ Rock and roll ¦ Rock-’n-roll
+roll|Lancer ¦ Roll ¦ Tirar ¦ Würfeln ¦ Tira ¦ Lançar ¦ Rzuć ¦ Gooien
+roofing|Couverture ¦ Roofing ¦ Cubierta ¦ Dachdeckung ¦ Copertura ¦ Telhado ¦ Dach ¦ Dakbedekking
+rook|Tour ¦ Rook ¦ Torre ¦ Turm ¦ Torre ¦ Torre ¦ Wieża ¦ Toren
+rooms|Pièces ¦ Rooms ¦ Habitaciones ¦ Zimmer ¦ Stanze ¦ Divisões ¦ Pokoje ¦ Kamers
+room|Salle ¦ Room ¦ Sala ¦ Saal ¦ Sala ¦ Sala ¦ Sala ¦ Zaal
+rose|Rose ¦ Rose ¦ Rosa ¦ Rose ¦ Rosa ¦ Rosa ¦ Róża ¦ Roos
+rotated|tournée ¦ rotated ¦ girada ¦ gedreht ¦ ruotata ¦ rodada ¦ obrócony ¦ gedraaid
+rounded|Arrondi ¦ Rounded ¦ Redondeado ¦ Abgerundet ¦ Arrotondato ¦ Arredondado ¦ Zaokrąglony ¦ Afgerond
+rounded|Ronde ¦ Rounded ¦ Redonda ¦ Rundschrift ¦ Rotonda ¦ Redonda ¦ Zaokrąglona ¦ Afgerond
+row|Ligne ¦ Row ¦ Fila ¦ Zeile ¦ Riga ¦ Linha ¦ Wiersz ¦ Rij
+rulers|Règles ¦ Rulers ¦ Reglas ¦ Lineale ¦ Righelli ¦ Réguas ¦ Linijki ¦ Linialen
+run-again|Relancer ¦ Run again ¦ Relanzar ¦ Erneut ausführen ¦ Riesegui ¦ Relançar ¦ Uruchom ponownie ¦ Opnieuw uitvoeren
+run|Suite ¦ Run ¦ Escalera ¦ Folge ¦ Scala ¦ Sequência ¦ Sekwens ¦ Reeks
+sable|Sable ¦ Sable ¦ Sable ¦ Schwarz ¦ Nero ¦ Negro ¦ Czerń ¦ Sabel
+saves|Arrêts ¦ Saves ¦ Paradas ¦ Paraden ¦ Parate ¦ Defesas ¦ Obrony ¦ Reddingen
+scenario|scénario ¦ scenario ¦ escenario ¦ Szenario ¦ scenario ¦ cenário ¦ scenariusz ¦ scenario
+scene|Tableau ¦ Scene ¦ Cuadro ¦ Bild ¦ Quadro ¦ Quadro ¦ Obraz ¦ Tafereel
+scorpius|Scorpion ¦ Scorpius ¦ Escorpio ¦ Skorpion ¦ Scorpione ¦ Escorpião ¦ Skorpion ¦ Schorpioen
+seen|Vue ¦ Seen ¦ Visto ¦ Gesehen ¦ Già vista ¦ Vista ¦ Obejrzane ¦ Bekeken
+settlement|Installation ¦ Settlement ¦ Asentamiento ¦ Niederlassung ¦ Insediamento ¦ Fixação ¦ Osiedlenie ¦ Vestiging
+sharing|Partage ¦ Sharing ¦ Compartir ¦ Teilen ¦ Condivisione ¦ Partilha ¦ Udostępnianie ¦ Delen
+sheets|Feuilles ¦ Sheets ¦ Hojas ¦ Blätter ¦ Fogli ¦ Folhas ¦ Arkusze ¦ Vellen
+sheet|Feuille ¦ Sheet ¦ Hoja ¦ Blatt ¦ Foglio ¦ Folha ¦ Arkusz ¦ Vel
+short-story|Nouvelle ¦ Short story ¦ Cuento ¦ Kurzgeschichte ¦ Novella ¦ Conto ¦ Nowela ¦ Kort verhaal
+sightings|Observations ¦ Sightings ¦ Avistamientos ¦ Sichtungen ¦ Avvistamenti ¦ Avistamentos ¦ Obserwacje ¦ Waarnemingen
+sold-out|Complet ¦ Sold out ¦ Agotado ¦ Ausverkauft ¦ Esaurito ¦ Esgotado ¦ Wyprzedane ¦ Uitverkocht
+sort|Ranger ¦ Sort ¦ Ordenar ¦ Sortieren ¦ Ordina ¦ Ordenar ¦ Sortuj ¦ Sorteren
+sous|sous ¦ sous ¦ sous ¦ Sous ¦ soldi ¦ soldos ¦ su ¦ sous
+span|Portée ¦ Span ¦ Luz ¦ Spannweite ¦ Luce ¦ Vão ¦ Rozpiętość ¦ Overspanning
+spot|Coin ¦ Spot ¦ Rincón ¦ Plätzchen ¦ Angolino ¦ Recanto ¦ Róg ¦ Plekje
+square|Case ¦ Square ¦ Casilla ¦ Feld ¦ Casella ¦ Casa ¦ Pole ¦ Vak
+stage|scène ¦ stage ¦ escena ¦ Bühne ¦ palcoscenico ¦ palco ¦ scena ¦ podium
+standardise|Harmoniser ¦ Standardise ¦ Uniformizar ¦ Vereinheitlichen ¦ Uniforma ¦ Uniformizar ¦ Ujednolić ¦ Standaardiseren
+starter|entrée ¦ starter ¦ entrada ¦ Vorspeise ¦ antipasto ¦ entrada ¦ przystawka ¦ voorgerecht
+start|Départ ¦ Start ¦ Salida ¦ Start ¦ Partenza ¦ Partida ¦ Start ¦ Start
+start|Lancer ¦ Start ¦ Iniciar ¦ Starten ¦ Avvia ¦ Iniciar ¦ Uruchom ¦ Starten
+start|lancer ¦ start ¦ iniciar ¦ starten ¦ avviare ¦ iniciar ¦ uruchom ¦ starten
+status-light|Feu ¦ Status light ¦ Semáforo ¦ Ampel ¦ Semaforo ¦ Semáforo ¦ Kontrolka ¦ Licht
+stone|Pierre ¦ Stone ¦ Piedra ¦ Stein ¦ Pietra ¦ Pedra ¦ Kamień ¦ Steen
+stop|étape ¦ stop ¦ parada ¦ Etappe ¦ tappa ¦ paragem ¦ przystanek ¦ etappe
+stored-at|Rangé ¦ Stored at ¦ Guardado en ¦ Aufbewahrt in ¦ Conservato in ¦ Guardado em ¦ Przechowywane w ¦ Opgeborgen in
+straight|Droite ¦ Straight ¦ Recta ¦ Gerade ¦ Retta ¦ Reta ¦ Prosta ¦ Recht
+straight|Droits ¦ Straight ¦ Rectos ¦ Gerade ¦ Dritti ¦ Retos ¦ Proste ¦ Recht
+strength|Degré ¦ Strength ¦ Graduación ¦ Alkoholgehalt ¦ Gradazione ¦ Teor ¦ Moc ¦ Alcoholgehalte
+subject|Objet ¦ Subject ¦ Asunto ¦ Betreff ¦ Oggetto ¦ Assunto ¦ Temat ¦ Onderwerp
+subscript|Indice ¦ Subscript ¦ Subíndice ¦ Tiefgestellt ¦ Pedice ¦ Inferior à linha ¦ Indeks dolny ¦ Subscript
+surname|Nom ¦ Surname ¦ Apellido ¦ Nachname ¦ Cognome ¦ Apelido ¦ Nazwisko ¦ Achternaam
+surname|Nom : ¦ Surname: ¦ Apellido: ¦ Nachname: ¦ Cognome: ¦ Apelido: ¦ Nazwisko: ¦ Achternaam:
+table|TABLEAU ¦ TABLE ¦ TABLA ¦ TABELLE ¦ TABELLA ¦ TABELA ¦ TABELA ¦ TABEL
+table|tableau ¦ table ¦ tabla ¦ Tabelle ¦ tabella ¦ tabela ¦ tabela ¦ tabel
+tag|Médaille ¦ Tag ¦ Chapa ¦ Hundemarke ¦ Medaglietta ¦ Chapa ¦ Adresówka ¦ Penning
+takings|Recette ¦ Takings ¦ Recaudación ¦ Einnahmen ¦ Incasso ¦ Receita ¦ Utarg ¦ Opbrengst
+tape|Ruban ¦ Tape ¦ Cinta ¦ Papierstreifen ¦ Nastro ¦ Fita ¦ Taśma ¦ Rol
+teacher|Maître ¦ Teacher ¦ Maestro ¦ Lehrer ¦ Maestro ¦ Professor ¦ Nauczyciel ¦ Onderwijzer
+team|Écurie ¦ Team ¦ Escudería ¦ Rennstall ¦ Scuderia ¦ Equipa ¦ Zespół ¦ Raceteam
+temperament|Caractère ¦ Temperament ¦ Carácter ¦ Temperament ¦ Carattere ¦ Temperamento ¦ Temperament ¦ Temperament
+test|Essai ¦ Test ¦ Prueba ¦ Test ¦ Prova ¦ Teste ¦ Próba ¦ Test
+tidy-up|Ranger ¦ Tidy up ¦ Ordenar ¦ Aufräumen ¦ Riordina ¦ Arrumar ¦ Uporządkuj ¦ Opruimen
+tile|carreau ¦ tile ¦ baldosa ¦ Fliese ¦ piastrella ¦ azulejo ¦ płytka ¦ tegel
+tower|Tour ¦ Tower ¦ Torre ¦ Turm ¦ Torre ¦ Torre ¦ Wieża ¦ Toren
+trace|Trace ¦ Trace ¦ Traza ¦ Spur ¦ Traccia ¦ Traço ¦ Ślad ¦ Spoor
+tracks|Pistes ¦ Tracks ¦ Pistas ¦ Spuren ¦ Tracce ¦ Faixas ¦ Ścieżki ¦ Tracks
+track|Piste ¦ Track ¦ Pista ¦ Spur ¦ Pista ¦ Pista ¦ Ścieżka ¦ Track
+try-it|Essai ¦ Try it ¦ Pruébalo ¦ Ausprobieren ¦ Provalo ¦ Experimentar ¦ Wypróbuj ¦ Uitproberen
+union|Réunion ¦ Union ¦ Unión ¦ Vereinigung ¦ Unione ¦ União ¦ Suma ¦ Vereniging
+untraceable|Introuvable ¦ Untraceable ¦ Ilocalizable ¦ Unauffindbar ¦ Irreperibile ¦ Não localizado ¦ Nie do odnalezienia ¦ Onvindbaar
+upright|Droite ¦ Upright ¦ Vertical ¦ Aufrecht ¦ Diritta ¦ Vertical ¦ Prosta ¦ Rechtop
+use|Exploitation ¦ Use ¦ Explotación ¦ Nutzung ¦ Sfruttamento ¦ Exploração ¦ Wykorzystanie ¦ Benutting
+views|Vues ¦ Views ¦ Visualizaciones ¦ Aufrufe ¦ Visualizzazioni ¦ Visualizações ¦ Wyświetlenia ¦ Weergaven
+view|Vue ¦ View ¦ Vista ¦ Ansicht ¦ Vista ¦ Vista ¦ Widok ¦ Weergave
+virgo|Vierge ¦ Virgo ¦ Virgo ¦ Jungfrau ¦ Vergine ¦ Virgem ¦ Panna ¦ Maagd
+votes|voix ¦ votes ¦ votos ¦ Stimmen ¦ voti ¦ votos ¦ głosy ¦ stemmen
+warmth|Chaleur ¦ Warmth ¦ Calidez ¦ Wärme ¦ Calore ¦ Calor ¦ Ciepłe tony ¦ Warmte
+watch|Regarder ¦ Watch ¦ Ver ¦ Ansehen ¦ Guarda ¦ Ver ¦ Obejrzyj ¦ Kijken
+weak|fragile ¦ weak ¦ débil ¦ schwach ¦ debole ¦ fraca ¦ słabe ¦ zwak
+white|Blanche ¦ White ¦ Blanca ¦ Weiß ¦ Bianca ¦ Branca ¦ Biała ¦ Wit
+woods|Bois ¦ Woods ¦ Bosque ¦ Wald ¦ Bosco ¦ Bosque ¦ Lasy ¦ Bos
+woods|bois ¦ woods ¦ bosques ¦ Wälder ¦ boschi ¦ bosques ¦ lasy ¦ bossen
+writes|Écrit ¦ Writes ¦ Escribe ¦ Schreibt ¦ Scrive ¦ Escreve ¦ Pisze ¦ Schrijft
+writing|Écrit ¦ Writing ¦ Escritura ¦ Schreiben ¦ Scrittura ¦ Escrita ¦ Pisanie ¦ Schrijven
+written-to|Écrit ¦ Written to ¦ Destinatario ¦ Angeschrieben ¦ Destinatario ¦ Destinatário ¦ Adresat listów ¦ Aangeschreven
+young-one|Petit ¦ Young one ¦ Cría ¦ Junges ¦ Cucciolo ¦ Cria ¦ Młode ¦ Jong
+zoom-in|Rapprocher ¦ Zoom in ¦ Ampliar ¦ Vergrößern ¦ Ingrandisci ¦ Ampliar ¦ Powiększ ¦ Inzoomen
+arrivée ¦ arrival ¦ llegada ¦ Ankunft ¦ arrivo ¦ chegada ¦ przybycie ¦ aankomst
+association ¦ association ¦ asociación ¦ Verein ¦ associazione ¦ associação ¦ stowarzyszenie ¦ vereniging
+bien ¦ asset ¦ bien ¦ Gut ¦ bene ¦ bem ¦ dobro ¦ goed
+blanche ¦ blank ¦ en blanco ¦ leer ¦ bianca ¦ em branco ¦ pusta ¦ leeg
+bout ¦ oudler ¦ bout ¦ Oudler ¦ bout ¦ bout ¦ honor ¦ oudler
+circuit ¦ tour ¦ recorrido ¦ Rundweg ¦ percorso ¦ percurso ¦ trasa ¦ route
+commande ¦ command ¦ orden ¦ Befehl ¦ comando ¦ comando ¦ polecenie ¦ opdracht
+correspondance ¦ match ¦ coincidencia ¦ Treffer ¦ corrispondenza ¦ correspondência ¦ zgodność ¦ match
+disque ¦ record ¦ disco ¦ Platte ¦ disco ¦ disco ¦ płyta ¦ plaat
+entrée ¦ entry ¦ entrada ¦ Eintrag ¦ voce ¦ entrada ¦ wpis ¦ vermelding
+feuille ¦ sheet ¦ hoja ¦ Blatt ¦ foglio ¦ folha ¦ karta ¦ blad
+fonction ¦ position ¦ cargo ¦ Amt ¦ carica ¦ cargo ¦ stanowisko ¦ functie
+fonte ¦ cast iron ¦ hierro fundido ¦ Gusseisen ¦ ghisa ¦ ferro fundido ¦ żeliwo ¦ gietijzer
+lignée ¦ line ¦ linaje ¦ Linie ¦ discendenza ¦ linhagem ¦ linia ¦ lijn
+livre ¦ book ¦ libro ¦ Buch ¦ libro ¦ livro ¦ książka ¦ boek
+mesure prise ¦ measurement ¦ medida ¦ Messung ¦ misura ¦ medição ¦ pomiar ¦ meting
+métier ¦ occupation ¦ oficio ¦ Beruf ¦ mestiere ¦ profissão ¦ zawód ¦ beroep
+nouvelle ¦ new ¦ nueva ¦ neu ¦ nuova ¦ nova ¦ nowa ¦ nieuw
+papier ¦ paper ¦ papel ¦ Papier ¦ carta ¦ papel ¦ papier ¦ papier
+passage ajouté ¦ passage added ¦ pasaje añadido ¦ hinzugefügte Stelle ¦ passaggio aggiunto ¦ passagem adicionada ¦ dodany fragment ¦ toegevoegde passage
+petit ¦ young one ¦ cría ¦ Junges ¦ cucciolo ¦ cria ¦ młode ¦ jong
+pion ¦ man ¦ ficha ¦ Stein ¦ pedina ¦ peça ¦ pionek ¦ schijf
+pièce ¦ piece ¦ pieza ¦ Stück ¦ pezzo ¦ peça ¦ wyrób ¦ stuk
+planche ¦ page ¦ plancha ¦ Seite ¦ tavola ¦ prancha ¦ plansza ¦ plaat
+police ¦ font ¦ fuente ¦ Schrift ¦ carattere ¦ tipo de letra ¦ czcionka ¦ lettertype
+rappel ¦ reminder ¦ recordatorio ¦ Erinnerung ¦ promemoria ¦ lembrete ¦ przypomnienie ¦ herinnering
+rush ¦ clip ¦ clip ¦ Clip ¦ clip ¦ clip ¦ klip ¦ clip
+salon ¦ fair ¦ feria ¦ Messe ¦ fiera ¦ feira ¦ targi ¦ beurs
+sortie ¦ outing ¦ salida ¦ Ausflug ¦ uscita ¦ saída ¦ wyjście ¦ uitstapje
+sélection ¦ cap ¦ convocatoria ¦ Länderspiel ¦ convocazione ¦ internacionalização ¦ występ w kadrze ¦ selectie
+tirage ¦ print ¦ copia ¦ Abzug ¦ stampa ¦ tiragem ¦ odbitka ¦ afdruk
+tournée ¦ tour ¦ gira ¦ Tournee ¦ tournée ¦ digressão ¦ trasa ¦ tournee
+étape ¦ step ¦ etapa ¦ Schritt ¦ tappa ¦ etapa ¦ etap ¦ stap
+étude ¦ office ¦ notaría ¦ Notariat ¦ studio ¦ cartório ¦ kancelaria ¦ kantoor
+top-view|Dessus ¦ Top ¦ Arriba ¦ Oben ¦ Sopra ¦ Cima ¦ Góra ¦ Boven
+street-map|Plan ¦ Plan ¦ Plano ¦ Plan ¦ Pianta ¦ Plano ¦ Plan ¦ Plan
+startup|Ouverture ¦ Startup ¦ Inicio ¦ Start ¦ Avvio ¦ Arranque ¦ Start ¦ Opstarten

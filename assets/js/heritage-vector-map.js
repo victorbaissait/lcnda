@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -57,7 +58,7 @@
     // traits (tracés ouverts) : [clé, nom, largeur par défaut, groupe, calque]
     const LINES = [['highway', 'Grande route (nationale)', 11, 'Voies', 'routes'], ['road', 'Route', 8, 'Voies', 'routes'], ['street', 'Rue', 6, 'Voies', 'routes'], ['track', 'Chemin', 3, 'Voies', 'routes'], ['footpath', 'Sentier', 1.6, 'Voies', 'routes'],
         ['rail', 'Voie ferrée', 4, 'Voies', 'routes'], ['bridge', 'Pont', 9, 'Voies', 'routes'],
-        ['river', 'Rivière (s’élargit vers l’aval)', 14, 'Eau', 'eau'], ['stream', 'Ruisseau', 2.2, 'Eau', 'eau'], ['canal', 'Canal', 9, 'Eau', 'eau'], ['coast', 'Côte, rivage', 2, 'Eau', 'eau'],
+        ['river', 'Rivière (s’élargit vers l’aval)', 14, 'Eau', 'eau'], ['stream', 'Ruisseau', 2.2, 'Eau', 'eau'], ['canal', SENS('Canal', 'canal'), 9, 'Eau', 'eau'], ['coast', 'Côte, rivage', 2, 'Eau', 'eau'],
         ['wall', 'Mur, enceinte, rempart', 4, 'Bâti', 'bati'], ['hedge', 'Haie', 3, 'Végétation', 'vegetation'], ['contour', 'Courbe de niveau', 1, 'Relief', 'relief'], ['cliff', 'Talus, falaise', 3, 'Relief', 'relief'],
         ['b_country', 'Frontière', 3, 'Limites', 'limites'], ['b_region', 'Limite de province, de région', 2.6, 'Limites', 'limites'], ['b_dept', 'Limite de département', 2.2, 'Limites', 'limites'],
         ['b_canton', 'Limite de canton', 1.6, 'Limites', 'limites'], ['b_commune', 'Limite de commune', 1.4, 'Limites', 'limites'], ['b_parish', 'Limite de paroisse', 1.2, 'Limites', 'limites'], ['b_estate', 'Limite de domaine, de seigneurie', 1.2, 'Limites', 'limites']];
@@ -429,7 +430,7 @@
             if (date) body += `<text x="${n2(x + w / 2)}" y="${n2(y + h * .82)}" ${F} font-size="${n2(ts * .42)}" fill="${st.ink}" text-anchor="middle" letter-spacing="1">${esc(date)}</text>`;
         } else if (k === 'legend') {
             const used = legendKinds(), rowH = Math.max(14, Math.min(26, (h - 30) / Math.max(1, used.length))), fs = rowH * .52, bh = Math.min(h, 38 + Math.max(1, used.length) * rowH); // le cadre suit le nombre de lignes
-            body += `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="none"/><rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(bh)}" fill="${st.paper}" stroke="${st.ink}" stroke-width="1"/><text x="${n2(x + 10)}" y="${n2(y + 20)}" ${F} font-size="${n2(Math.min(16, rowH * .7))}" font-weight="700" fill="${st.ink}">${esc(o.map.title || 'Légende')}</text>`;
+            body += `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="none"/><rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(bh)}" fill="${st.paper}" stroke="${st.ink}" stroke-width="1"/><text x="${n2(x + 10)}" y="${n2(y + 20)}" ${F} font-size="${n2(Math.min(16, rowH * .7))}" font-weight="700" fill="${st.ink}">${esc(o.map.title || SENS('Légende', 'legend'))}</text>`;
             used.forEach(([type, k2, label], i) => { const ry = y + 30 + i * rowH, sx = x + 10, sw2 = 34, cy = ry + rowH / 2, fake = {id: `lg${i}`, map: {k: k2, label: false}, op: 1};
                 if (type === 'line') body += lineSvg({...fake, type: 'path', pts: [P(sx, cy), P(sx + sw2, cy)]}, defs, pre + 'lg', '', 'all');
                 else if (type === 'zone') body += zoneSvg({...fake, type: 'path', closed: true, pts: [P(sx, ry + 3), P(sx + sw2, ry + 3), P(sx + sw2, ry + rowH - 3), P(sx, ry + rowH - 3)]}, defs, pre + 'lg', '');
@@ -530,7 +531,7 @@
             if (o.type === 'msym') h += `<div class="vx-grid2"><label>Nom placé<select data-vmp="lpos">${[['right', 'à droite'], ['left', 'à gauche'], ['above', 'au-dessus'], ['below', 'en dessous']].map(([k, l]) => `<option value="${k}" ${(m.lpos || 'right') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>Taille du nom<input type="number" data-vmp="ls" min="5" max="80" value="${esc(m.ls || 11)}"></label></div>
                 <div class="vx-row"><label>Couleur<input type="color" data-vmp="fill" value="${esc(/^#[0-9a-f]{6}$/i.test(m.fill || '') ? m.fill : (m.k === 'building' ? S().building : S().symFill))}"></label><button type="button" class="button small secondary" data-vmp-reset title="Reprendre les couleurs du style">Couleur du style</button></div>`;
             if (o.type === 'mdeco' && m.k === 'cartouche') h += `<label>Titre<input data-vmp="title" value="${esc(m.title || '')}" maxlength="120"></label><label>Sous-titre<input data-vmp="sub" value="${esc(m.sub || '')}" maxlength="160"></label><label>Date, auteur<input data-vmp="date" value="${esc(m.date || '')}" maxlength="120"></label>`;
-            if (o.type === 'mdeco' && m.k === 'legend') h += `<label>Titre<input data-vmp="title" value="${esc(m.title || 'Légende')}" maxlength="60"></label><p class="muted vx-mhelp">Elle montre tout seul ce qui est dessiné.</p>`;
+            if (o.type === 'mdeco' && m.k === 'legend') h += `<label>Titre<input data-vmp="title" value="${esc(m.title || SENS('Légende', 'legend'))}" maxlength="60"></label><p class="muted vx-mhelp">Elle montre tout seul ce qui est dessiné.</p>`;
             if (o.type === 'text' && m.k) h += `<label class="ui-toggle"><input type="checkbox" data-vmp="custom" ${m.custom ? 'checked' : ''}><i></i>Garder ma police et ma couleur (ne pas suivre le style)</label>`;
             // pour tous les objets : époque, lien, note
             h += `<div class="vx-grid2"><label>Existe depuis (année)<input type="number" data-vmp="yf" value="${esc(m.yf ?? o.yf ?? '')}" placeholder="—"></label><label>Jusqu’à (année)<input type="number" data-vmp="yt" value="${esc(m.yt ?? o.yt ?? '')}" placeholder="—"></label></div>

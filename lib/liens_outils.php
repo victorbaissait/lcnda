@@ -479,7 +479,7 @@ function lio_hypo_places(PDO $pdo, int $pid, array $titles, array $skip = [], bo
         if (lio_table($pdo, 'boards')) {
             $s = $pdo->prepare("SELECT id, title FROM boards WHERE (data_json LIKE '%\"hyp\":%'" . ($pour ? " OR data_json LIKE '%\"side\":\"pour\"%'" : '') . ") AND ((owner_type='person' AND owner_id=?) OR (owner_type='investigation' AND owner_id IN (SELECT id FROM investigations WHERE person_id=?))) ORDER BY updated_at DESC LIMIT 5");
             $s->execute([$pid, $pid]);
-            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $add('board', (int) $r['id'], (string) $r['title'] ?: 'Tableau'); }
+            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $add('board', (int) $r['id'], (string) $r['title'] ?: i18n_t('Tableau', [], 'board')); }
             $s->closeCursor();
         }
         // 👤 la fiche : un bloc personnalisé « Hypothèses » rempli

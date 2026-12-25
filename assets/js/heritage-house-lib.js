@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -117,7 +118,7 @@
             ['cloture', 'Clôture, barrière', 300, 10, 110, '#8a6a4a', 'fence'], ['portail', 'Portail', 350, 10, 160, '#3a3a3a', 'gate'], ['muret', 'Muret de pierre', 300, 40, 90, '#a9a296', 'box', 'wallstone'],
             ['velo', 'Bicyclette', 180, 60, 105, '#2a4a6a', 'bike'], ['cabane', 'Cabane de jardin', 250, 200, 230, '#8a6a4a', 'hut'], ['serre', 'Serre', 300, 200, 230, '#cfe6f3', 'greenhouse'],
             ['tasbois', 'Tas de bois', 200, 60, 120, '#8a5a32', 'woodpile'], ['bouleau', 'Bouleau, arbre fin', 200, 200, 700, '#7aa35a', 'tree'], ['banc_pierre', 'Banc de pierre', 160, 45, 45, '#a9a296', 'bench', 'legsbox']],
-        'Structure': [['colimacon', 'Escalier en colimaçon', 160, 160, 280, '#9a7a5a', 'spiral'], ['meunier', 'Échelle de meunier', 70, 150, 280, '#9a7a5a', 'stairs'], ['echelle', 'Échelle', 50, 10, 300, '#9a7a5a', 'ladder'],
+        'Structure': [['colimacon', 'Escalier en colimaçon', 160, 160, 280, '#9a7a5a', 'spiral'], ['meunier', 'Échelle de meunier', 70, 150, 280, '#9a7a5a', 'stairs'], ['echelle', SENS('Échelle', 'ladder'), 50, 10, 300, '#9a7a5a', 'ladder'],
             ['colonne', 'Colonne ronde', 40, 40, 280, '#d9d2c4', 'round', 'cyl'], ['poutre', 'Poutre apparente', 400, 20, 25, '#6a4a2a', 'box', 'box', {elev: 245}], ['trappe', 'Trappe de cave', 80, 80, 2, '#7a4f2a', 'hatch'],
             ['marche', 'Marche, seuil', 100, 30, 17, '#a9a296', 'box'], ['gardecorps', 'Garde-corps, rampe', 200, 5, 100, '#5a3b22', 'fence'], ['conduit', 'Conduit de cheminée', 60, 50, 280, '#bfb4a3', 'box'],
             ['verriere', 'Verrière, cloison vitrée', 200, 8, 240, '#2b2b2b', 'glasswall'], ['radiateurfonte', 'Radiateur en fonte', 90, 20, 70, '#c9c9c9', 'radiator', 'radiator', {elev: 10}], ['chaudiere', 'Chaudière', 60, 50, 90, '#efefef', 'appliance'],

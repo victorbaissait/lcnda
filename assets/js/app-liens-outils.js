@@ -16,6 +16,7 @@
  */
 (function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -33,7 +34,7 @@
 
     /* ═════ ↗ ouvrir ce qu'une chose est devenue ═════ */
     const KIND = {journal: ['📒', 'Journal'], reminder: ['⏰', 'Rappel'], lead: ['📌', 'Piste'], investigation: ['🔎', 'Enquête'], budget: ['💶', 'Budget'], proof: ['🔬', 'Dossier de preuve'],
-        field_trip: ['🚗', 'Circuit'], archive_visit: ['🏛', 'Visite aux archives'], person: ['👤', 'Fiche'], hypothesis: ['🤔', 'Hypothèse'], board: Object.defineProperty(['🗂', 'Tableau'], 1, {get: () => T('Tableau', {ctx: 'enquete'})}), photo: ['📷', 'Enquête photo'],
+        field_trip: ['🚗', 'Circuit'], archive_visit: ['🏛', 'Visite aux archives'], person: ['👤', 'Fiche'], hypothesis: ['🤔', 'Hypothèse'], board: Object.defineProperty(['🗂', SENS('Tableau', 'board')], 1, {get: () => T('Tableau', {ctx: 'enquete'})}), photo: ['📷', 'Enquête photo'],
         succ_act: ['📜', 'Acte ancien'], succ_case: ['⚖️', 'Dossier d’héritiers']};
     function go(set, mod) { Object.assign(S(), set); A().persistUiState?.(); return A().setModule?.(mod); }
     function openTarget(kind, id, more = {}) {

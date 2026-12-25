@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const k of ['dashboard', 'dashboardConfig']) ext[k] = ext[k] || {};
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI || {}, ART = () => window.LCNDA_ART;
@@ -41,7 +42,7 @@
 
     /* ═════════ 📝 n° 6 La feuille pour qui garde l'animal ═════════ */
     let bypass = false;
-    const SECS = [['food', '🍽', 'Repas'], ['allergies', '⚠️', 'Allergies, intolérances'], ['care', '💊', 'Soins en cours'], ['habits', '🎾', 'Habitudes'], ['fears', '⚡', 'Peurs'], ['character', '🐾', 'Caractère'], ['vet', '🩺', 'Vétérinaire']];
+    const SECS = [['food', '🍽', 'Repas'], ['allergies', '⚠️', 'Allergies, intolérances'], ['care', '💊', 'Soins en cours'], ['habits', '🎾', 'Habitudes'], ['fears', '⚡', 'Peurs'], ['character', '🐾', SENS('Caractère', 'temperament')], ['vet', '🩺', 'Vétérinaire']];
     I36.careData = detail => {
         const a = detail?.heritage?.animal || {}, d = a.data || {};
         const soon = (d.vaccines || []).filter(v => v.next && /^\d{4}-\d{2}-\d{2}/.test(String(v.next)) && String(v.next) >= today()).map(v => i18n('{what} : prochain le {date}', {what: v.vaccine || i18n('Traitement'), date: new Date(String(v.next).slice(0, 10) + 'T12:00:00').toLocaleDateString(window.LCNDA_I18N?.locale?.() || 'fr-FR')}));

@@ -89,7 +89,7 @@
                     <label class="checkbox-line"><input type="checkbox" data-tx-loose> ${esc(T('Sans tenir compte des majuscules, accents et ponctuation'))}</label></div>
                 <p class="po-hint">${esc(T('✓ coché : « Maître, » = « maitre » (on voit les vraies différences) · ✗ décoché : chaque virgule compte'))}</p>
                 <div class="po-row"><button type="button" class="button small" data-tx="run">↔ ${esc(T('Comparer'))}</button><span class="muted small" data-tx-sum aria-live="polite"></span></div>
-                <div data-tx-res hidden><div class="po-row">${UI().segmented({label: T('Vue'), items: [['merge', '🧩 Fusion mot par mot'], ['side', '⇄ Côte à côte (2 textes)']].map(([k, l]) => ({on: k === S.view, attrs: `data-tx-view="${k}"`, html: esc(T(l))}))})}
+                <div data-tx-res hidden><div class="po-row">${UI().segmented({label: T('Vue', {ctx: 'view'}), items: [['merge', '🧩 Fusion mot par mot'], ['side', '⇄ Côte à côte (2 textes)']].map(([k, l]) => ({on: k === S.view, attrs: `data-tx-view="${k}"`, html: esc(T(l))}))})}
                     <button type="button" class="button small secondary" data-tx="major" title="${esc(T('Dans chaque différence, ce que disent le plus de textes'))}">🗳 ${esc(T('La majorité'))}</button></div>
                     <div class="po-legend" data-tx-legend></div><div class="po-cmp" data-tx-cmp></div>
                     <h3 class="po-h3">${esc(T('Le texte gardé'))}</h3><textarea class="po-ta" data-tx-merged rows="6" aria-label="${esc(T('Le texte gardé'))}"></textarea>

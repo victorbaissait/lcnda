@@ -14,6 +14,7 @@
  *  Essai : tests/test-carres-barre.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -263,7 +264,7 @@
     const LOCAL = [['Paris', 'Europe/Paris', 'France'], ['Lyon', 'Europe/Paris', 'France'], ['Bruxelles', 'Europe/Brussels', 'Belgique'], ['Genève', 'Europe/Zurich', 'Suisse'],
         ['Luxembourg', 'Europe/Luxembourg', 'Luxembourg'], ['Londres', 'Europe/London', 'Royaume-Uni'], ['Madrid', 'Europe/Madrid', 'Espagne'], ['Lisbonne', 'Europe/Lisbon', 'Portugal'],
         ['Rome', 'Europe/Rome', 'Italie'], ['Berlin', 'Europe/Berlin', 'Allemagne'], ['Varsovie', 'Europe/Warsaw', 'Pologne'], ['Athènes', 'Europe/Athens', 'Grèce'],
-        ['Montréal', 'America/Toronto', 'Canada'], ['Québec', 'America/Toronto', 'Canada'], ['New York', 'America/New_York', 'États-Unis'], ['La Nouvelle-Orléans', 'America/Chicago', 'États-Unis'],
+        ['Montréal', 'America/Toronto', 'Canada'], [SENS('Québec', 'quebec-city'), 'America/Toronto', 'Canada'], ['New York', 'America/New_York', 'États-Unis'], ['La Nouvelle-Orléans', 'America/Chicago', 'États-Unis'],
         ['Los Angeles', 'America/Los_Angeles', 'États-Unis'], ['Buenos Aires', 'America/Argentina/Buenos_Aires', 'Argentine'], ['São Paulo', 'America/Sao_Paulo', 'Brésil'],
         ['Fort-de-France', 'America/Martinique', 'Martinique'], ['Pointe-à-Pitre', 'America/Guadeloupe', 'Guadeloupe'], ['Cayenne', 'America/Cayenne', 'Guyane'],
         ['Saint-Pierre', 'America/Miquelon', 'Saint-Pierre-et-Miquelon'], ['Alger', 'Africa/Algiers', 'Algérie'], ['Tunis', 'Africa/Tunis', 'Tunisie'], ['Casablanca', 'Africa/Casablanca', 'Maroc'],

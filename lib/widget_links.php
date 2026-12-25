@@ -52,7 +52,7 @@ function picker_wl_atelier(PDO $pdo, string $q, int $offset, int $limit): array
     $params = [];
     $where = picker_text_where(['a.title', 'a.subtitle', 'a.description'], $q, $params);
     [$total, $rows] = picker_page($pdo, 'SELECT a.id, a.title, a.subtitle, a.icon, a.status, a.kind', "FROM atelier_projects a WHERE {$where}", "CASE a.status WHEN 'active' THEN 0 ELSE 1 END, a.updated_at DESC, a.id DESC", $params, $offset, $limit);
-    $kinds = ['these' => 'Thèse', 'livre' => 'Livre', 'article' => 'Article', 'memoire' => 'Mémoire', 'exposition' => 'Exposition', 'enquete' => 'Enquête', 'autre' => 'Autre'];
+    $kinds = ['these' => 'Thèse', 'livre' => 'Livre', 'article' => 'Article', 'memoire' => i18n_t('Mémoire', [], 'dissertation'), 'exposition' => 'Exposition', 'enquete' => 'Enquête', 'autre' => 'Autre'];
     return ['total' => $total, 'items' => array_map(static fn($r) => [
         'kind' => 'atelier', 'id' => (int) $r['id'], 'title' => wl_line($r['title']) ?: 'Projet #' . $r['id'],
         'meta' => implode(' · ', array_filter(['Atelier', $kinds[(string) $r['kind']] ?? '', wl_line($r['subtitle'])])),

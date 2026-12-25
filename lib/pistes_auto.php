@@ -371,7 +371,7 @@ function pst_oa_query(array $f): ?array
 }
 function pst_oa_title(array $row): string
 {
-    $type = OUC_OA_EVENT_FR[mb_strtolower((string) $row['type_nl'])] ?? ($row['type'] ?: i18n_t('Acte'));
+    $type = i18n_sens(OUC_OA_EVENT_FR, ['registratie' => 'registration', 'inschrijving' => 'registration'])[mb_strtolower((string) $row['type_nl'])] ?? ($row['type'] ?: i18n_t('Acte'));
     return trim($type . ' — ' . $row['name'] . ($row['role'] !== '' ? ' (' . $row['role'] . ')' : '') . ($row['year'] ? ', ' . $row['year'] : '') . ($row['place'] !== '' ? ', ' . $row['place'] : ''));
 }
 

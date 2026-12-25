@@ -96,7 +96,7 @@
         const opt = (v, l, cur) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(l)}</option>`;
         return `<form class="ouc-oa-form" data-oa-form>
             <label><span>${esc(i18n('Prénom'))}</span><input name="first" value="${esc(f.first)}" autocomplete="off"></label>
-            <label><span>${esc(i18n('Nom'))}</span><input name="last" value="${esc(f.last)}" autocomplete="off" required></label>
+            <label><span>${esc(i18n('Nom', {ctx: 'surname'}))}</span><input name="last" value="${esc(f.last)}" autocomplete="off" required></label>
             <label class="ouc-oa-y"><span>${esc(i18n('Années des actes'))}</span><span class="ouc-oa-yy"><input name="y1" type="number" min="1400" max="2030" value="${esc(f.y1)}" aria-label="${esc(i18n('De'))}"> – <input name="y2" type="number" min="1400" max="2030" value="${esc(f.y2)}" aria-label="${esc(i18n('À'))}"></span></label>
             <label><span>${esc(i18n('Sorte d’acte'))}</span><select name="type">${TYPES.map(([v, l]) => opt(v, i18n(l), f.type)).join('')}</select></label>
             <label><span>${esc(i18n('Lieu'))}</span><select name="place">${opt('', i18n('Partout'), f.place)}${places.map(p => opt(p, p, f.place)).join('')}</select></label>

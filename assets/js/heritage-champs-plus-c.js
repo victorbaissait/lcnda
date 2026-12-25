@@ -15,6 +15,7 @@
  * Essais : tests/test-champs-plus-c.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const F = window.LCNDA_FIELDS, K = window.LCNDA_EXT?.champsKit; if (!F || !K) return;
     const {esc, T, arr, obj, fold} = F;
     const {mediaSrc, undo, pickMedia, upload, json, nl, btn} = K;
@@ -217,7 +218,7 @@ abbr.h-fx-txabbr { text-decoration: underline dotted var(--blue); cursor: help; 
     const CERT = () => { const c = ext.preuve?.CERT; return c && typeof c === 'object' && Object.keys(CERT0).every(k => c[k]) ? c : CERT0; };
     const hypsOf = v => arr(v).map(h => obj(h)).map(h => ({h: String(h.h || ''), cert: CERT0[h.cert] ? h.cert : 'tocheck', pro: arr(h.pro).map(String).filter(x => x.trim()), con: arr(h.con).map(String).filter(x => x.trim())})).filter(h => h.h.trim() || h.pro.length || h.con.length);
     /** la solidité : comme le « Pour et contre » des enquêtes, sans le poids de chaque indice (chacun compte pour un) */
-    const solid = h => { const p = h.pro.length, n = h.con.length; if (!p && !n) return null; return n >= p ? ['weak', T('fragile : les indices contre pèsent autant')] : p - n >= 3 && !n ? ['strong', T('solide')] : p - n >= 2 ? ['mid', T('assez solide')] : ['weak', T('fragile')]; };
+    const solid = h => { const p = h.pro.length, n = h.con.length; if (!p && !n) return null; return n >= p ? ['weak', T('fragile : les indices contre pèsent autant')] : p - n >= 3 && !n ? ['strong', T('solide')] : p - n >= 2 ? ['mid', T('assez solide')] : ['weak', SENS('fragile', 'weak')]; };
     const hypCard = (h = {h: '', cert: 'tocheck', pro: [], con: []}) => `<li class="h-fx-hyp" data-fx-hyp><div class="h-fx-hyphead"><input data-fx-hh maxlength="200" value="${esc(h.h)}" placeholder="${esc(T('Une hypothèse… (ex. Pierre est le fils de Jean)'))}" aria-label="${esc(T('Hypothèse'))}">
         <select data-fx-hcert aria-label="${esc(T('Où en est cette hypothèse'))}">${Object.entries(CERT()).map(([k, x]) => `<option value="${k}" ${k === h.cert ? 'selected' : ''}>${esc(x[2] || '')} ${esc(T(x[0]))}</option>`).join('')}</select>${btn('data-fx-hdel', '✕', T('Retirer l’hypothèse'))}</div>
         <div class="h-fx-c2">${lab('👍 Pour (un indice par ligne)', `<textarea data-fx-hpro rows="3">${esc(h.pro.join('\n'))}</textarea>`)}${lab('👎 Contre (un indice par ligne)', `<textarea data-fx-hcon rows="3">${esc(h.con.join('\n'))}</textarea>`)}</div></li>`;

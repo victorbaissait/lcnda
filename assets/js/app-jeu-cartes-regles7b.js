@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const C = () => root.LCNDA_CARTES, S7 = C() && C().serie7;
     if (!S7) return;
@@ -42,7 +43,7 @@
         const mult = mat.n + 1 + (o.main ? 1 : 0) + (o.schneider || an >= 1 ? 1 : 0) + (an >= 1 ? 1 : 0) + (o.schwarz || an >= 2 ? 1 : 0) + (an >= 2 ? 1 : 0) + (an === 3 ? 1 : 0);
         return {val: BASE[g] * mult, mult, mat, base: BASE[g]};
     }
-    const nomJeu = (st, g) => (g === GRAND ? i18n('Grand') : g === NUL ? i18n('Null') : g === RAMSCH ? i18n('Ramsch') : i18n('Atout {suit}', {suit: couleur(st, g)}));
+    const nomJeu = (st, g) => (g === GRAND ? SENS('Grand', 'grand') : g === NUL ? i18n('Null') : g === RAMSCH ? i18n('Ramsch') : i18n('Atout {suit}', {suit: couleur(st, g)}));
 
     /** un bon joueur ordinaire de skat : G = {g, decl, reste (atouts pas encore joués)} */
     function pose(h, L, pli, p, G, Rr, bruit) {
@@ -275,7 +276,7 @@
         cardName: carteNom,
         label(st, a) {
             const E = st.ench;
-            if (a.t === 'bid') return i18n('Dire {n}', {n: String(a.v)}); if (a.t === 'oui') return i18n('Oui, je tiens {n}', {n: String(E.val)}); if (a.t === 'pass') return i18n('Passer');
+            if (a.t === 'bid') return i18n('Dire {n}', {n: String(a.v)}); if (a.t === 'oui') return i18n('Oui, je tiens {n}', {n: String(E.val)}); if (a.t === 'pass') return SENS('Passer', 'pass');
             if (a.t === 'prendre') return i18n('Prendre les deux cartes cachées'); if (a.t === 'main') return i18n('Jouer à la main, sans les regarder');
             if (a.t === 'discard') return i18n('Mettre de côté : {list}', {list: a.cards.map(i => carteNom(st, DECK32[i])).join(', ')});
             if (a.t === 'jeu') { const n = nomJeu(st, a.g); return a.an === 3 ? i18n('{jeu}, cartes sur table', {jeu: n}) : a.an === 2 ? i18n('{jeu}, tous les plis annoncés', {jeu: n}) : a.an === 1 ? i18n('{jeu}, 90 points annoncés', {jeu: n}) : n; }
@@ -435,7 +436,7 @@
         badges: (st, p) => (st.dealer === p ? [{text: i18n('Donne, et a le crib'), kind: 'grey'}] : []),
         scoreRows: lignes, score: st => st.total,
         goal: st => i18n('Donne {n}. Premier à {target} points.', {n: String(st.manche), target: String(cribbage.target(st))}),
-        LIGNES: {quinze: 'Quinze', paire: 'Paire', suite: 'Suite', couleur: 'Même couleur', valet: 'Valet de la bonne couleur'},
+        LIGNES: {quinze: 'Quinze', paire: 'Paire', suite: SENS('Suite', 'run'), couleur: 'Même couleur', valet: 'Valet de la bonne couleur'},
         endLines(st) {
             const d = st.detail; if (!d) return [];
             return d.mains.map(m => this.nomMain(st, m));

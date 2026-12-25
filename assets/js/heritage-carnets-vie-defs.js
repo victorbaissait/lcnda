@@ -9,6 +9,7 @@
  * Chargé à la demande (app-a-la-demande.js, groupe « carnets »). */
 (function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = (k, t, l, x = {}) => ({k, t, l, ...x});
     const T1 = (l, ph) => F('title', 'text', l, {ph, req: true});
@@ -29,7 +30,7 @@
             types: [{k: 'equip', icon: '🔥', label: 'Équipement', fields: [T1('Nom', 'chaudière, ramonage, toiture, gouttières'), F('room', 'text', 'Pièce ou endroit'), F('installed', 'date', 'Installé le'), F('warranty', 'date', 'Garantie jusqu’au'), F('pro', 'text', 'Intervenant', {adv: true}), F('house', 'house', 'Maison de famille', {adv: true}), NOTE], ents: ['entretien'], rems: true},
                 {k: 'travaux', icon: '🧱', label: 'Travaux', fields: [T1('Travaux', 'isolation du grenier'), F('done_on', 'date', 'Fait le'), F('by', 'text', 'Par qui'), COST, F('house', 'house', 'Maison de famille', {adv: true}), NOTE], ents: ['note']},
                 {k: 'compteur', icon: '🔢', label: 'Compteur', fields: [T1('Compteur', 'eau, électricité, gaz, fioul'), F('unit', 'text', 'Unité', {ph: 'm³, kWh, litres'}), NOTE], ents: ['releve']}],
-            ents: {entretien: MAINT, note: NOTE_E, releve: {label: 'Relevé', icon: '🔢', fields: [F('value', 'num', 'Index relevé', {req: true}), NOTE]}},
+            ents: {entretien: MAINT, note: NOTE_E, releve: {label: SENS('Relevé', 'reading'), icon: '🔢', fields: [F('value', 'num', 'Index relevé', {req: true}), NOTE]}},
             views: ['conso'], links: [['🏠 Le plan de la maison (Maisons de famille)', 'list:houses']]},
         vehicules: {icon: '🚗', title: 'Le carnet des véhicules', group: 'maison', help: 'L’entretien des véhicules (vidange, pneus, contrôle technique, assurance) avec rappels, et l’histoire des voitures, motos, tracteurs de la famille avec leurs photos. Aucune recherche de propriétaire, aucune plaque.',
             pro: 'plus de contrôle technique oublié', con: 'une appli de plus à tenir pour les rappels',
@@ -85,7 +86,7 @@
         jeux: {icon: '🎲', title: 'Jeux de société : règles maison et scores', group: 'famille', help: 'Les règles maison de la belote ou du tarot de la famille, et les scores au fil des années, avec le champion de chaque Noël.',
             pro: 'une tradition qu’on garde', con: 'anecdotique pour certains',
             types: [{k: 'jeu', icon: '🎲', label: 'Jeu', fields: [T1('Jeu', 'belote, tarot, petits chevaux'), F('rules', 'long', 'Règles maison'), F('low_wins', 'check', 'Le moins de points gagne', {adv: true}), NOTE], ents: ['partie']}],
-            ents: {partie: {label: 'Partie', icon: '🃏', fields: [F('occasion', 'text', 'Occasion', {ph: 'Noël, vacances'}), F('scores', 'long', 'Scores (Nom : points, un par ligne ou séparés par ;)', {ph: 'Anne : 12 ; Paul : 9', req: true}), NOTE]}},
+            ents: {partie: {label: SENS('Partie', 'game'), icon: '🃏', fields: [F('occasion', 'text', 'Occasion', {ph: 'Noël, vacances'}), F('scores', 'long', 'Scores (Nom : points, un par ligne ou séparés par ;)', {ph: 'Anne : 12 ; Paul : 9', req: true}), NOTE]}},
             views: ['champions'], links: []},
         palmares: {icon: '🏅', title: 'Les palmarès des vivants', group: 'famille', help: 'Courses, matchs, concours de pétanque : les résultats et records des cousins d’aujourd’hui, à côté des profils sportifs des ancêtres.',
             pro: 'la fierté de la famille au présent', con: 'seulement pour les familles sportives',
@@ -95,7 +96,7 @@
         scolaire: {icon: '🎓', title: 'Le parcours scolaire des enfants', group: 'famille', conf: true, help: 'Bulletins, diplômes, écoles, enseignants, photos de classe, année par année, pour chaque enfant. Le bloc « Diplômes » existe pour les ancêtres : on le prolonge. Confidentiel.',
             pro: 'le dossier est prêt pour l’adulte plus tard', con: 'confidentiel : jamais montré aux invités',
             types: [{k: 'annee', icon: '🏫', label: 'Année scolaire', fields: [T1('Année', '2025-2026'), F('child', 'persons', 'Enfant'), F('child_text', 'text', 'Prénom (sans fiche)', {adv: true}), F('school', 'text', 'École'), {k: 'grade', t: 'text', get l() { return typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t('Classe', {ctx: 'ecole'}) : 'Classe'; }}, F('teacher', 'text', 'Enseignant'), NOTE], ents: ['bulletin', 'diplome', 'souvenir']}],
-            ents: {bulletin: {label: 'Bulletin', icon: '📄', fields: [T1('Période', '1er trimestre'), F('text', 'long', 'Appréciation')]}, diplome: {label: 'Diplôme', icon: '🎓', fields: [T1('Diplôme'), F('mention', 'text', 'Mention')]}, souvenir: PHOTO_E},
+            ents: {bulletin: {label: 'Bulletin', icon: '📄', fields: [T1('Période', '1er trimestre'), F('text', 'long', 'Appréciation')]}, diplome: {label: 'Diplôme', icon: '🎓', fields: [T1('Diplôme'), F('mention', 'text', SENS('Mention', 'honours'))]}, souvenir: PHOTO_E},
             views: ['annees'], links: []},
         /* ═════════ 🌿 Passions et nature ═════════ */
         potager: {icon: '🥕', title: 'Le potager, le verger et le pluviomètre', group: 'passions', help: 'Le plan du jardin avec qui a planté quoi, les semis et récoltes de l’année, les rendements, et les relevés du pluviomètre et du thermomètre, comparés à la météo d’autrefois déjà dans l’app.',
@@ -111,8 +112,8 @@
             ents: {soin: {label: 'Soin', icon: '💧', fields: [T1('Quoi', 'rempotage, engrais'), NOTE]}}, views: ['arroser'], links: [['🌱 Semences et plantes transmises', 'vf:vf_semences']]},
         peche: {icon: '🎣', title: 'Pêche et cueillette', group: 'passions', secret: true, help: 'Les sorties de pêche et de champignons, les prises, la saison, et les coins secrets : leurs positions sont cachées par défaut et jamais montrées ni exportées.',
             pro: 'le carnet de grand-père, enfin gardé', con: 'intéresse les passionnés seulement',
-            types: [{k: 'coin', icon: '📍', label: 'Coin', fields: [T1('Nom de code', 'le coin aux cèpes'), F('sort', 'sel', 'Sorte', {o: [['peche', 'Pêche'], ['champignons', 'Champignons'], ['baies', 'Baies et fruits'], ['autre', 'Autre']]}), F('spot', 'spot', 'Position secrète'), F('season', 'text', 'Saison', {ph: 'septembre, octobre'}), NOTE], ents: ['sortie']}],
-            ents: {sortie: {label: 'Sortie', icon: '🧺', fields: [T1('Prises', 'truites, cèpes'), F('count', 'num', 'Nombre'), F('kg', 'num', 'Poids', {u: 'kg', adv: true}), F('weather', 'text', 'Temps qu’il faisait', {adv: true}), WHO('Avec qui'), NOTE]}},
+            types: [{k: 'coin', icon: '📍', label: SENS('Coin', 'spot'), fields: [T1('Nom de code', 'le coin aux cèpes'), F('sort', 'sel', 'Sorte', {o: [['peche', 'Pêche'], ['champignons', 'Champignons'], ['baies', 'Baies et fruits'], ['autre', 'Autre']]}), F('spot', 'spot', 'Position secrète'), F('season', 'text', 'Saison', {ph: 'septembre, octobre'}), NOTE], ents: ['sortie']}],
+            ents: {sortie: {label: SENS('Sortie', 'outing'), icon: '🧺', fields: [T1('Prises', 'truites, cèpes'), F('count', 'num', 'Nombre'), F('kg', 'num', 'Poids', {u: 'kg', adv: true}), F('weather', 'text', 'Temps qu’il faisait', {adv: true}), WHO('Avec qui'), NOTE]}},
             views: ['saison', 'coins'], links: []},
         rando: {icon: '🥾', title: 'Le carnet de randonnées', group: 'passions', help: 'Les randonnées de la famille : trace GPX lue sur cet ordinateur, dénivelé, photos, qui était là, sur la carte.',
             pro: 'les souvenirs de marche réunis', con: 'il faut importer la trace',
@@ -121,7 +122,7 @@
         bateau: {icon: '⛵', title: 'Le journal de bord', group: 'passions', help: 'Pour un bateau de la famille : sorties, escales, météo, entretien, équipage. Rien n’est recherché en ligne, aucune immatriculation.',
             pro: 'la mémoire des navigations', con: 'pour peu de familles',
             types: [{k: 'bateau', icon: '⛵', label: 'Bateau', fields: [T1('Nom du bateau'), F('sort', 'sel', 'Sorte', {o: [['voilier', 'Voilier'], ['moteur', 'Bateau à moteur'], ['barque', 'Barque'], ['canoe', 'Canoë ou kayak'], ['autre', 'Autre']]}), F('year', 'num', 'Année'), F('port', 'text', 'Port d’attache'), F('story', 'long', 'Son histoire', {adv: true}), NOTE], ents: ['sortie', 'entretien'], rems: true}],
-            ents: {sortie: {label: 'Sortie', icon: '🧭', fields: [T1('De … à …', 'du port à l’île'), F('miles', 'num', 'Distance', {u: 'milles'}), F('weather', 'text', 'Météo et vent'), F('crew', 'text', 'Équipage'), NOTE]}, entretien: MAINT},
+            ents: {sortie: {label: SENS('Sortie', 'outing'), icon: '🧭', fields: [T1('De … à …', 'du port à l’île'), F('miles', 'num', 'Distance', {u: 'milles'}), F('weather', 'text', 'Météo et vent'), F('crew', 'text', 'Équipage'), NOTE]}, entretien: MAINT},
             views: ['milles'], links: []},
         bois: {icon: '🪵', title: 'Bois et forêt', group: 'passions', help: 'Les parcelles de bois de la famille (reliées au cadastre), les coupes, le bois de chauffage en stères, qui l’a fendu, ce qui sèche.',
             pro: 'un patrimoine qu’on oublie de noter', con: 'surtout à la campagne',
@@ -150,7 +151,7 @@
         associations: {icon: '🎪', title: 'Associations, clubs et fêtes du village', group: 'passions', help: 'Les associations, fanfares, comités des fêtes dont la famille faisait partie, avec photos, rôles et années, et la liste des fêtes du village.',
             pro: 'une vie sociale qu’on raconte rarement', con: 'recoupe un peu les profils « bénévole »',
             types: [{k: 'asso', icon: '🎺', label: 'Association', fields: [T1('Nom', 'la fanfare de Valombre'), F('sort', 'sel', 'Sorte', {o: [['fanfare', 'Fanfare ou chorale'], ['comite', 'Comité des fêtes'], ['club', 'Club de sport'], ['entraide', 'Entraide'], ['autre', 'Autre']]}), F('place', 'place', 'Commune'), NOTE], ents: ['membre', 'souvenir']},
-                {k: 'fete', icon: '🎪', label: 'Fête du village', fields: [T1('Fête', 'la fête des moissons'), F('when', 'text', 'Quand', {ph: 'fin juin'}), F('place', 'place', 'Commune'), NOTE], ents: ['souvenir']}],
+                {k: 'fete', icon: '🎪', label: 'Fête du village', fields: [T1(SENS('Fête', 'festival'), 'la fête des moissons'), F('when', 'text', 'Quand', {ph: 'fin juin'}), F('place', 'place', 'Commune'), NOTE], ents: ['souvenir']}],
             ents: {membre: {label: 'Membre', icon: '🙋', fields: [WHO('Qui'), F('role', 'text', 'Rôle', {ph: 'trompette, trésorier'}), F('from_y', 'num', 'De (année)'), F('to_y', 'num', 'À (année)')]}, souvenir: PHOTO_E},
             views: ['membres'], links: [['🙋 Les profils « bénévole »', 'list:profiles_list']]},
         /* ═════════ 📔 Pour soi ═════════ */

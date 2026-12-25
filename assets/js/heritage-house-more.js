@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
 
     /* ═════════ Le catalogue ═════════
@@ -32,7 +33,7 @@
             ['n_pellet', 'Poêle à granulés', 50, 55, 100, '#3a3a3a', 'xpellet', O('poêle pellets chauffage feu')],
             ['n_magrack', 'Porte-revues', 40, 30, 45, '#9a6a3a', 'xmagrack', O('journaux magazines revues')],
             ['n_chess', 'Table d’échecs', 60, 60, 72, '#6a4026', 'xchess', O('jeu échiquier dames table de jeu')],
-            ['n_billard', 'Billard', 250, 140, 80, '#2a6a3a', 'xbillard', O('jeu salle de jeux queue boules', {color2: '#5a3b22'})],
+            ['n_billard', SENS('Billard', 'billiard-table'), 250, 140, 80, '#2a6a3a', 'xbillard', O('jeu salle de jeux queue boules', {color2: '#5a3b22'})],
             ['n_fireguard', 'Pare-feu de cheminée', 100, 25, 70, '#2b2b2b', 'xfireguard', OLD('pare-étincelles cheminée feu grille')],
             ['n_logbasket', 'Panier à bûches', 55, 40, 45, '#c9a77a', 'xlogbasket', OLD('bois bûches cheminée osier', {matl: 'osier'})]],
         'Salle à manger': [

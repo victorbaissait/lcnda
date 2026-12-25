@@ -4,6 +4,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const esc = value => A().escapeHtml(value ?? '');
@@ -21,7 +22,7 @@
     const layoutBtn = attr => `<button type="button" class="button small secondary" ${attr} title="${esc(i18n('Améliorer dans l’atelier de mise en page'))}">📐 ${esc(i18n('Améliorer dans l’atelier de mise en page'))}</button>`;
     const isHommage = it => it?.kind === 'decor' && it?.settings?.model === 'hommage';
     const WALLS = {back: 'Mur du fond', left: 'Mur de gauche', right: 'Mur de droite', front: 'Mur d’entrée', center: 'Au milieu de la salle'};
-    const MODELS = {bench: 'Banc', chair: 'Chaise', sofa: 'Canapé', plant: 'Plante', column: 'Colonne', pedestal: 'Socle', rope: 'Cordon', rug: 'Tapis', lamp: 'Lampadaire', vase: 'Vase sur socle', piano: 'Piano', table: 'Table', screen: 'Paravent', hommage: '🕯 Coin hommage'};
+    const MODELS = {bench: 'Banc', chair: 'Chaise', sofa: 'Canapé', plant: 'Plante', column: 'Colonne', pedestal: SENS('Socle', 'pedestal'), rope: 'Cordon', rug: 'Tapis', lamp: 'Lampadaire', vase: 'Vase sur socle', piano: 'Piano', table: 'Table', screen: 'Paravent', hommage: '🕯 Coin hommage'};
     const SEATS = ['bench', 'chair', 'sofa'];
     let threePromise = null;
     const loadThree = () => (threePromise ??= import('../vendor/three.module.js'));
@@ -108,7 +109,7 @@
                     <label class="span-2">Texte d’accueil de la salle <small>(lu au début de la visite guidée)</small><textarea name="intro" rows="2">${esc(room.intro)}</textarea></label>
                     <label>Taille<select name="size">${[['small', 'Petite (10 × 8 m)'], ['medium', 'Moyenne (14 × 10 m)'], ['large', 'Grande (18 × 12 m)'], ['custom', 'Sur mesure…']].map(([v, l]) => `<option value="${v}" ${(room.settings.size || 'medium') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                     <span class="h-me-size-custom" data-me-size-custom ${room.settings.size === 'custom' ? '' : 'hidden'}><label>Largeur<input data-unit="m" type="number" name="width" min="2" max="40" step="0.1" value="${esc(room.settings.width ?? 14)}"></label><label>Profondeur<input data-unit="m" type="number" name="depth" min="2" max="40" step="0.1" value="${esc(room.settings.depth ?? 10)}"></label></span>
-                    <label>${i18n('Sol')}<select name="floor">${[['light', 'Clair'], ['wood', 'Parquet'], ['stone', 'Pierre'], ['dark', 'Sombre'], ['grass', i18n('Herbe')]].map(([v, l]) => `<option value="${v}" ${(room.settings.floor || 'light') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                    <label>${i18n('Sol')}<select name="floor">${[['light', 'Clair'], ['wood', 'Parquet'], ['stone', SENS('Pierre', 'stone')], ['dark', 'Sombre'], ['grass', i18n('Herbe')]].map(([v, l]) => `<option value="${v}" ${(room.settings.floor || 'light') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                     <label>Couleur des murs<input type="color" name="wall" value="${esc(room.settings.wall || '#ffffff')}"></label>
                     <div class="h-me-audio">${audioField('room', room)}</div>
                     ${roomExtras(room, data)}
@@ -229,8 +230,8 @@
             rects.forEach((r, i) => {
                 if (!shown(i)) return;
                 h += `<g class="mp-room${i === current ? ' is-cur' : ''}" data-mp="${i}"><rect x="${r.x}" y="${r.z}" width="${r.W}" height="${r.D}" class="mp-rect"/>
-                    <text x="${r.x + r.W / 2}" y="${r.z + r.D / 2 - 0.2}" class="mp-name">${i + 1}. ${esc(rooms[i].name || 'Salle')}</text><text x="${r.x + r.W / 2}" y="${r.z + r.D / 2 + 1}" class="mp-size${drag?.handle && drag.i === i ? ' is-live' : ''}">${String(r.W).replace('.', ',')} × ${String(r.D).replace('.', ',')} m${drag?.ratio && drag.i === i ? ' 🔗' : ''}</text>
-                    <text x="${r.x + r.W / 2}" y="${r.z + 0.9}" class="mp-wall">fond</text><text x="${r.x + r.W / 2}" y="${r.z + r.D - 0.45}" class="${i === 0 ? 'mp-in' : 'mp-wall'}">${i === 0 ? '▲ entrée du musée' : 'entrée'}</text>
+                    <text x="${r.x + r.W / 2}" y="${r.z + r.D / 2 - 0.2}" class="mp-name">${i + 1}. ${esc(rooms[i].name || SENS('Salle', 'room'))}</text><text x="${r.x + r.W / 2}" y="${r.z + r.D / 2 + 1}" class="mp-size${drag?.handle && drag.i === i ? ' is-live' : ''}">${String(r.W).replace('.', ',')} × ${String(r.D).replace('.', ',')} m${drag?.ratio && drag.i === i ? ' 🔗' : ''}</text>
+                    <text x="${r.x + r.W / 2}" y="${r.z + 0.9}" class="mp-wall">fond</text><text x="${r.x + r.W / 2}" y="${r.z + r.D - 0.45}" class="${i === 0 ? 'mp-in' : 'mp-wall'}">${i === 0 ? '▲ entrée du musée' : SENS('entrée', 'entrance')}</text>
                     ${readOnly ? '' : handles(r)}</g>`;
             });
             const shut = closed();

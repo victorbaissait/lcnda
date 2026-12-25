@@ -259,7 +259,7 @@
             search: {placeholder: i18n('Chercher… (nom, cimetière, commune)'), text: o => [who(o), o.where, o.plan, o.v.note].join(' ')},
             filters: [{id: 'photo', label: i18n('Photo'), type: 'check', options: [['yes', i18n('📷 Photo prise')], ['no', i18n('Photo à prendre')]], test: (o, v) => v.some(k => (k === 'yes') === !!(o.photo || o.v.photo))}],
             sorts: [['az', i18n('A → Z'), (x, y) => cmp(who(x), who(y))], ['place', i18n('Par cimetière'), (x, y) => cmp(x.where, y.where)]],
-            cols: [{label: i18n('Qui'), key: 'who', val: who, sort: ['az', 'az']}, {label: i18n('Où'), key: 'where', val: o => o.where}, {label: i18n('Emplacement'), key: 'plan', val: o => o.plan || ''}, {label: i18n('État'), key: 'state', val: o => o.state || ''},
+            cols: [{label: i18n('Qui'), key: 'who', val: who, sort: ['az', 'az']}, {label: i18n('Où'), key: 'where', val: o => o.where}, {label: i18n('Emplacement', {ctx: 'plot'}), key: 'plan', val: o => o.plan || ''}, {label: i18n('État'), key: 'state', val: o => o.state || ''},
                 {label: i18n('Photo'), key: 'photo', val: o => (o.photo || o.v.photo ? 1 : 0)}, {label: i18n('Fleuri le'), key: 'fl', val: o => o.v.flowered || ''}],
             row: o => `<tr><td>${o.who.map(p => `<button type="button" class="table-link" data-h-person="${p.id}">${esc(Tr.name(p))}</button>`).join(', ')}</td><td>${esc(o.where || '')}</td><td>${esc(o.plan || '')}</td><td>${esc(o.state || '')}</td>
                 <td>${o.photo || o.v.photo ? '📷' : '—'}</td><td>${o.v.flowered ? esc(Tr.dateFr(o.v.flowered)) : ''}</td><td><button type="button" class="button small secondary" data-tl-tr="carnet-cimetiere">${esc(i18n('Ouvrir'))}</button></td></tr>`,

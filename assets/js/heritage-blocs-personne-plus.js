@@ -22,6 +22,7 @@
  * Essais : tests/test-blocs-personne-plus.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -55,7 +56,7 @@
             ['text', 'Nom'], ['person', 'Qui la faisait'], ['longtext', 'Ingrédients, matériel'], ['longtext', 'Étapes, gestes'], ['text', 'Pour combien, durée'], ['text', 'Occasion, saison'],
             ['person', 'Transmis par'], ['person', 'Transmis à'], ['text', 'Région, terroir'], ['media', 'Photos, carnet, film'], ...SRC]},
         {key: 'apparence', icon: '👕', name: 'Apparence au fil du temps', desc: 'Photos datées et signalements : taille, cheveux, yeux, signes.', repeatable: 1, fields: [
-            ['date', 'Date'], ['text', 'Âge à ce moment'], ['text', 'Taille'], ['text', 'Cheveux'], ['text', 'Yeux'], ['text', 'Visage, teint'], ['text', 'Signes particuliers'],
+            ['date', 'Date'], ['text', 'Âge à ce moment'], ['text', SENS('Taille', 'height')], ['text', 'Cheveux'], ['text', 'Yeux'], ['text', 'Visage, teint'], ['text', 'Signes particuliers'],
             ['text', 'Vêtements, uniforme'], ['select', 'D’après', ['photo', 'registre matricule', 'passeport', 'signalement', 'portrait peint', 'souvenir']],
             ['media', 'Photo datée'], ...SRC]},
         {key: 'papiers', icon: '🧾', name: 'Papiers d’identité', desc: 'Livret de famille, passeport, cartes, numéros. Jamais pour une personne vivante ni une fiche confidentielle.', repeatable: 1, privacy: 'living', fields: [
@@ -81,7 +82,7 @@
         {key: 'justice', icon: '⚖️', name: 'Justice', desc: 'Procès, jugements, registres d’écrou. Seulement pour une personne décédée, jamais en consultation.', repeatable: 1, privacy: 'deceased', fields: [
             ['select', 'Sorte', ['procès', 'jugement', 'registre d’écrou', 'plainte', 'témoignage', 'amende', 'prison', 'bagne', 'grâce, amnistie', 'autre']],
             ['select', 'Rôle', ['accusé', 'plaignant', 'témoin', 'juré', 'victime', 'autre']], ['text', 'Juridiction'], ['date', 'Date'], ['place', 'Lieu'],
-            ['longtext', 'Motif'], ['longtext', 'Décision'], ['media', 'Documents'], ...SRC]},
+            ['longtext', SENS('Motif', 'reason')], ['longtext', 'Décision'], ['media', 'Documents'], ...SRC]},
         {key: 'a_verifier', icon: '❓', name: 'À vérifier', desc: 'Contradictions entre sources, doutes, pistes.', repeatable: 1, fields: [
             ['select', 'Sorte', ['contradiction entre sources', 'doute', 'piste', 'hypothèse', 'erreur possible']], ['text', 'Ce qui est en question'],
             ['text', 'Une source dit'], ['text', 'Une autre source dit'], ['select', 'État', ['à vérifier', 'en cours', 'vérifié', 'abandonné']],

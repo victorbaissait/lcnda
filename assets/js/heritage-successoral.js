@@ -19,6 +19,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI, P = () => window.LCNDA_PICKER || window.LCNDA_APP, S = () => window.LCNDA_SUCC_CORE;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const k of ['lists', 'dashboard']) ext[k] = ext[k] || {};
@@ -56,7 +57,7 @@
     const badge = (t, k = 'grey') => (UI()?.badge ? UI().badge(t, k) : `<span class="ui-badge is-${k}">${esc(t)}</span>`);
     const nameOf = (D, id) => S().name(D.graph.persons[id]);
     /* ── 🔎 Introuvable / 🔇 Ne répond pas : l'état de contact d'un héritier dans un dossier ── */
-    const CONTACT = {introuvable: ['🔎', 'Introuvable', 'introuvable', 'yellow'], silence: ['🔇', 'Ne répond pas', 'ne répond pas', 'grey']};
+    const CONTACT = {introuvable: ['🔎', SENS('Introuvable', 'untraceable'), 'introuvable', 'yellow'], silence: ['🔇', 'Ne répond pas', 'ne répond pas', 'grey']};
     const contactWord = st => (CONTACT[st] ? i18n(CONTACT[st][2]) : i18n('rien de noté'));
     /** le badge (« 🔎 introuvable », depuis le …) ; '' sans état */
     const contactBadge = c => { const x = CONTACT[c?.state]; if (!x) return ''; const title = c.at ? i18n('depuis le {d}', {d: fmtDate(c.at)}) : ''; return UI()?.badge ? UI().badge(`${x[0]} ${i18n(x[2])}`, x[3], {title}) : `<span class="ui-badge is-${x[3]}" title="${esc(title)}">${esc(`${x[0]} ${i18n(x[2])}`)}</span>`; };
@@ -76,7 +77,7 @@
     const prevShown = ext.listShown;
     ext.listShown = k => (k === LIST ? !hidden() : prevShown ? prevShown(k) : true);
 
-    const VIEWS0 = [['cases', 'Dossiers'], ['heirs', 'Héritiers à contacter'], ['mail', 'Courriers']]; // le sélecteur en haut de la liste (retenu : « lcnda-succ-view »)
+    const VIEWS0 = [['cases', SENS('Dossiers', 'files')], ['heirs', 'Héritiers à contacter'], ['mail', 'Courriers']]; // le sélecteur en haut de la liste (retenu : « lcnda-succ-view »)
     const ON = () => ext.succOnglets || {}; // 🗂 Organiser les onglets, onglets à moi, Liste | Fiches (heritage-successoral-onglets.js)
     const viewsOf = () => { const V = P2().views ? P2().views(VIEWS0) : VIEWS0; return ON().views ? ON().views(V) : V; }; // + 📈 Activité ; dans l'ordre choisi, les onglets à moi
     const allViewsOf = () => (P2().views ? P2().views(VIEWS0) : VIEWS0);

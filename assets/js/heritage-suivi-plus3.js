@@ -456,7 +456,7 @@
     }
     function trainingDialog(pet) {
         formDialog({title: T('🏃 Séance d’entraînement'), fields: [{k: 'date', label: T('Date'), type: 'date', value: today(), req: true}, {k: 'minutes', label: T('Durée'), type: 'number', unit: 'min', min: 1, value: '30', req: true},
-            {k: 'intensity', label: T('Intensité'), type: 'radios', opts: [['1', T('1 · très douce')], ['2', T('2 · douce')], ['3', T('3 · moyenne')], ['4', T('4 · forte')], ['5', T('5 · très forte')]], value: '3'}, {k: 'ground', label: T('Terrain'), value: '', hint: T('carrière, herbe, forêt…')}, {k: 'note', label: T('Une note'), value: ''}],
+            {k: 'intensity', label: T('Intensité'), type: 'radios', opts: [['1', T('1 · très douce')], ['2', T('2 · douce')], ['3', T('3 · moyenne')], ['4', T('4 · forte')], ['5', T('5 · très forte')]], value: '3'}, {k: 'ground', label: T('Terrain', {ctx: 'ground'}), value: '', hint: T('carrière, herbe, forêt…')}, {k: 'note', label: T('Une note'), value: ''}],
             onSubmit: async v => { const m = Math.round(K.num(v.minutes) || 0); if (m <= 0) { toast(T('Donne la durée de la séance (en minutes).'), 'error'); return false; } await saveLog(pet, 'training', v.date, {minutes: m, intensity: Number(v.intensity) || 1, ground: v.ground, note: v.note}); toast(T('Séance notée.'), 'success'); }});
     }
     function contestDialog(pet, disc0 = '', typed = {}) { // typed : ce qui était déjà tapé quand la discipline change (la fenêtre se rouvre avec ses colonnes)
@@ -536,13 +536,13 @@
     /* ═════════ 🐶 15 · le dossier du petit (bouton sur chaque petit de la portée) ═════════ */
     async function pupKitDialog(mother, careId, kidId) {
         const S = await get('pupkit', {id: mother, care_id: careId, kid_id: kidId}), m = K.pupKitModel(S, S.kit || {});
-        formDialog({title: T('🐶 Dossier de {n}', {n: m.name || T('Petit')}), wide: true, submitLabel: T('🖨 Imprimer le dossier'),
+        formDialog({title: T('🐶 Dossier de {n}', {n: m.name || T('Petit', {ctx: 'young-one'})}), wide: true, submitLabel: T('🖨 Imprimer le dossier'),
             intro: `${esc(T('Prêt à remettre : identification, vaccins, alimentation, conseils, pedigree. Relis-le avant de le donner.'))} <b>${esc(T('Le nom de la nouvelle famille n’y est jamais.'))}</b>`,
             fields: [{k: 'food', label: T('🍽 Alimentation'), type: 'textarea', rows: 3, value: m.food}, {k: 'advice', label: T('💡 Conseils'), type: 'textarea', rows: 4, value: m.advice, hint: T('les premiers jours, la propreté, les jeux…')}, {k: 'next', label: T('📅 À faire ensuite'), type: 'textarea', rows: 2, value: m.next, hint: T('rappel de vaccin, vermifuge…')}],
             onSubmit: async v => {
                 await post('doc_save', {pet_id: mother, kind: S.key, data: {food: v.food, advice: v.advice, next: v.next}});
                 const md = K.pupKitModel(S, v), row = (k, x) => (x ? `<tr><th>${esc(k)}</th><td>${esc(x)}</td></tr>` : '');
-                printDoc(T('Dossier de {n}', {n: md.name || T('Petit')}), `<h1>🐶 ${esc(md.name || T('Petit'))}</h1><p class="muted">${esc([md.species && (ext.speciesLabel?.(md.species) || md.species), md.breed, md.sex === 'M' ? '♂' : md.sex === 'F' ? '♀' : '', md.color, md.birth && T('né(e) le {d}', {d: md.birth})].filter(Boolean).join(' · '))}</p>
+                printDoc(T('Dossier de {n}', {n: md.name || T('Petit', {ctx: 'young-one'})}), `<h1>🐶 ${esc(md.name || T('Petit', {ctx: 'young-one'}))}</h1><p class="muted">${esc([md.species && (ext.speciesLabel?.(md.species) || md.species), md.breed, md.sex === 'M' ? '♂' : md.sex === 'F' ? '♀' : '', md.color, md.birth && T('né(e) le {d}', {d: md.birth})].filter(Boolean).join(' · '))}</p>
                     <h2>${esc(T('Identification'))}</h2><table>${row(T('Puce'), md.ident.microchip)}${row(T('Tatouage'), md.ident.tattoo)}${row(T('Passeport'), md.ident.passport)}${row(T('Livre des origines'), md.ident.registry)}</table>${!md.ident.microchip && !md.ident.tattoo ? `<p class="muted">${esc(T('À compléter : l’identification.'))}</p>` : ''}
                     <h2>${esc(T('Vaccins et soins'))}</h2>${md.vaccines.length ? `<ul>${md.vaccines.map(x => `<li>${esc(x.date)} : ${esc(x.what)}${x.next ? ` · ${esc(T('rappel le {d}', {d: x.next}))}` : ''}</li>`).join('')}</ul>` : `<p>${esc(T('Aucun vaccin noté.'))}</p>`}${md.weight ? `<p>${esc(T('Dernier poids : {w} le {d}', {w: kgText(md.weight.g), d: md.weight.date}))}</p>` : ''}${md.weaned ? `<p>${esc(T('Sevré le {d}', {d: md.weaned}))}</p>` : ''}
                     <h2>${esc(T('Alimentation'))}</h2><p>${esc(md.food).replace(/\n/g, '<br>')}</p><h2>${esc(T('Conseils'))}</h2><p>${esc(md.advice).replace(/\n/g, '<br>')}</p>${md.next ? `<h2>${esc(T('À faire ensuite'))}</h2><p>${esc(md.next).replace(/\n/g, '<br>')}</p>` : ''}

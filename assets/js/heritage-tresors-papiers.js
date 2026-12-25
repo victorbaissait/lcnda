@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     const A = () => window.LCNDA_APP;
@@ -22,7 +23,7 @@
     const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
     /* ── 🛂 Les passeports intérieurs ── */
-    const SIG = [['age', 'Âge'], ['taille', 'Taille'], ['cheveux', 'Cheveux'], ['sourcils', 'Sourcils'], ['front', 'Front'], ['yeux', 'Yeux'], ['nez', 'Nez'], ['bouche', 'Bouche'], ['barbe', 'Barbe'], ['menton', 'Menton'], ['visage', 'Visage'], ['teint', 'Teint'], ['signes', 'Signes particuliers']];
+    const SIG = [['age', 'Âge'], ['taille', SENS('Taille', 'height')], ['cheveux', 'Cheveux'], ['sourcils', 'Sourcils'], ['front', 'Front'], ['yeux', 'Yeux'], ['nez', 'Nez'], ['bouche', 'Bouche'], ['barbe', 'Barbe'], ['menton', 'Menton'], ['visage', 'Visage'], ['teint', 'Teint'], ['signes', 'Signes particuliers']];
     /** la sorte : le passeport intérieur (voyager en France, avant 1860) ou le passeport pour l'étranger ; un passeport sans sorte est intérieur */
     const SORTES = [['interieur', 'Passeport intérieur', 'pour voyager d’un département à l’autre'], ['etranger', 'Passeport', 'pour aller à l’étranger']];
     const sorteOf = d => (d?.sorte === 'etranger' ? 'etranger' : 'interieur');
@@ -166,7 +167,7 @@
             rows = sort === 'issued' ? [...rows].sort((a, b) => (LM.year(a.data?.date) || 9999) - (LM.year(b.data?.date) || 9999)) : U.sortItems(rows, sort, {name: who, date: x => x.updated_at || x.created_at || ''});
             bar.setCount(rows.length === list.length ? A().plural(list.length, 'passeport') : `${A().plural(rows.length, 'passeport')} sur ${list.length}`);
             const nb = ws.querySelector('[data-pp-new]'); if (nb) nb.textContent = chosenSorte() === 'interieur' ? i18n('＋ Nouveau passeport intérieur') : i18n('＋ Nouveau passeport');
-            box.innerHTML = rows.length ? `<div class="data-table-wrap"><table class="data-table"><thead><tr>${['Voyageur', 'Sorte', 'Délivré', 'Destination', 'Motif', 'Profession', 'Taille', 'Source'].map((h, i) => `<th><button data-sort-column="${i}" data-sort-key="${['who', '', 'issued'][i] || ''}">${i18n(h)}</button></th>`).join('')}<th><span class="visually-hidden">${i18n('Modifier')}</span></th></tr></thead><tbody>
+            box.innerHTML = rows.length ? `<div class="data-table-wrap"><table class="data-table"><thead><tr>${['Voyageur', 'Sorte', 'Délivré', 'Destination', SENS('Motif', 'reason'), 'Profession', SENS('Taille', 'height'), 'Source'].map((h, i) => `<th><button data-sort-column="${i}" data-sort-key="${['who', '', 'issued'][i] || ''}">${i18n(h)}</button></th>`).join('')}<th><span class="visually-hidden">${i18n('Modifier')}</span></th></tr></thead><tbody>
                     ${rows.map(x => { const d = x.data || {}, p = tr.byId.get(x.person_id), cm = heightCm(d.taille); return `<tr><td data-sort-value="${T.esc((p ? T.name(p) : x.title).toLowerCase())}">${p ? `<button type="button" class="table-link" data-h-person="${p.id}">${T.esc(T.name(p))}</button>` : T.esc(x.title)}</td><td>${T.esc(sorteLabel(d))}</td><td data-sort-value="${LM.year(d.date) || 9999}">${T.esc([d.commune, d.date].filter(Boolean).join(', '))}</td><td>${T.esc(d.destination || '')}</td><td>${T.esc(d.motif || '')}</td><td>${T.esc(d.profession || '')}</td><td data-sort-value="${cm || 0}">${cm ? `${cm} cm` : T.esc(d.taille || '')}</td><td><small>${T.esc(d.cote || '')}</small></td><td><button type="button" class="button small secondary" data-pp-edit="${x.id}" title="${i18n('Modifier ce passeport')}">✎</button></td></tr>`; }).join('')}</tbody></table></div>`
                 : A().emptyState({icon: '🔍', text: i18n('Aucun passeport ne correspond'), hint: i18n('Change les mots cherchés ou retire un filtre (« Tout effacer »).')});
             bar.sortColumns(box.querySelector('table'), {who: ['az', 'za'], issued: ['issued']});
@@ -181,7 +182,7 @@
             if (slot) {
                 const n = k => list.filter(x => sorteOf(x.data) === k).length;
                 bar = U.listBar({key: KEY, search: {placeholder: i18n('Chercher… (voyageur, destination, motif, profession)')},
-                    filters: [{id: 'sorte', label: i18n('Sorte'), type: 'check', value: ppFilter !== 'tous' ? [ppFilter] : [], options: SORTES.map(([k]) => [k, `${k === 'etranger' ? i18n('Passeport pour l’étranger') : i18n('Passeport intérieur')} (${n(k)})`, k === 'etranger' ? i18n('Pour l’étranger') : i18n('Intérieur')])},
+                    filters: [{id: 'sorte', label: i18n('Sorte'), type: 'check', value: ppFilter !== 'tous' ? [ppFilter] : [], options: SORTES.map(([k]) => [k, `${k === 'etranger' ? i18n('Passeport pour l’étranger') : i18n('Passeport intérieur')} (${n(k)})`, k === 'etranger' ? i18n('Pour l’étranger') : i18n('Intérieur', {ctx: 'domestic'})])},
                         {id: 'person', label: i18n('Voyageur'), type: 'person', chipPrefix: '👤', allowFree: false},
                         {id: 'place', label: i18n('Délivré à'), type: 'place', chipPrefix: i18n('📍 Délivré à')},
                         {id: 'from', group: i18n('Période'), label: i18n('À partir de'), type: 'date', placeholder: '« 1820 »', chipPrefix: i18n('Depuis')}, {id: 'to', group: i18n('Période'), label: i18n('Jusqu’à'), type: 'date', placeholder: '« 1860 »', chipPrefix: i18n('Jusqu’à')}],

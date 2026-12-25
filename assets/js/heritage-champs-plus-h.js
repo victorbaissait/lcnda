@@ -19,6 +19,7 @@
  * 🔒 Consultation : jamais un vivant ni une fiche confidentielle (calculs vides pour eux, noms masqués par le serveur). */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const F = window.LCNDA_FIELDS; if (!F) return;
     const {esc, T, obj, arr, parseDate} = F;
@@ -461,7 +462,7 @@
         {id: 'maritime', icon: '⚓', name: 'Inscription maritime', help: 'Quartier, folio, navires, embarquements (le modèle « Marin ou pêcheur »)', from: 'model:marin', row: 'Embarquement',
             add: [['select', 'Inscrit comme', ['mousse', 'novice', 'matelot', 'inscrit provisoire', 'inscrit définitif', 'hors service']], ['text', 'Matricule']]},
         {id: 'career', icon: '📈', name: 'Carrière, postes successifs', help: 'Une ligne par poste : employeur, grade, lieu, du… au…', from: 'app:Métiers', row: 'Poste',
-            add: [['text', 'Grade, qualification'], ['select', 'Mouvement', ['entrée', 'promotion', 'mutation', 'sanction', 'congé', 'retraite', 'autre']], ['text', 'Salaire (tel qu’écrit)'], SRC]},
+            add: [['text', 'Grade, qualification'], ['select', SENS('Mouvement', 'movement'), ['entrée', 'promotion', 'mutation', 'sanction', 'congé', 'retraite', 'autre']], ['text', 'Salaire (tel qu’écrit)'], SRC]},
     ];
     function addTf() { const TF = ext().toutFaits?.TF; if (!Array.isArray(TF)) return; MORE_TF.forEach(x => { if (!TF.some(y => y.id === x.id)) TF.push(x); }); }
     addTf(); document.addEventListener('DOMContentLoaded', addTf);

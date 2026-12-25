@@ -13,6 +13,7 @@
     if (root) root.LCNDA_SUCC_P4 = m;
 })(typeof window !== 'undefined' ? window : null, (O, C3) => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const T0 = (s, v) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m));
 
@@ -34,7 +35,7 @@
         civ507: LF('Code civil article 507-1'),
     };
     const INV_KINDS = [['bien', 'Bien (meubles, véhicule, objets)'], ['compte', 'Compte, livret, titres'], ['dette', 'Dette'], ['funeraire', 'Frais funéraires']];
-    const IMMO_NATURE = [['maison', 'Maison'], ['appartement', 'Appartement'], ['terrain', 'Terrain'], ['bois', 'Bois'], ['agricole', 'Terre agricole'], ['autre', 'Autre']];
+    const IMMO_NATURE = [['maison', 'Maison'], ['appartement', 'Appartement'], ['terrain', 'Terrain'], ['bois', SENS('Bois', 'woods')], ['agricole', 'Terre agricole'], ['autre', 'Autre']];
     const AV_STATUS = [['a_verifier', 'À vérifier'], ['declare', 'Déclaré par l’assureur'], ['verse', 'Versé aux bénéficiaires']];
     const DON_KINDS = [['don_manuel', 'Don manuel'], ['donation_notariee', 'Donation chez le notaire'], ['donation_partage', 'Donation-partage'], ['present_usage', 'Présent d’usage'], ['autre', 'Autre']];
     const DON_RAPPORT = [['a_verifier', 'À vérifier'], ['oui', 'Rapportable'], ['non', 'Hors part (non rapportable)']];

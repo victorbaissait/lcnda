@@ -36,6 +36,7 @@
 })(typeof window !== 'undefined' ? window : null);
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     if (typeof document === 'undefined') return; // Node : seulement les noms des formes (plus haut)
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.maintenance = ext.maintenance || {};
@@ -52,7 +53,7 @@
     const CLOUD = 'M25 85 C2 85 0 50 20 45 C15 15 50 5 55 30 C65 10 95 20 85 50 C100 55 100 85 78 85Z';
     const CATS = [['elem', 'Élémentaire', '◻️'], ['geo', 'Géométrie', '🔷'], ['arrows', 'Flèches', '➡️'], ['bubbles', 'Bulles', '💬'], ['stars', 'Étoiles et badges', '⭐'], ['symbols', 'Symboles', '❤️'],
         ['genea', 'Généalogie', '🌳'], ['people', 'Personnes', '👪'], ['faith', 'Croyances et mémoire', '🕯️'], ['docs', 'Écrits et documents', '📜'], ['places', 'Lieux et bâtiments', '⛪'], ['house', 'Maison et objets', '🏠'],
-        ['clothes', 'Vêtements et parures', '👔'], ['jobs', 'Métiers et outils', '🔨'], ['transport', 'Transports et voyages', '🚂'], ['animals', 'Animaux', '🐾'], ['nature', 'Nature', '🍃'], ['weather', 'Météo et ciel', '🌦️'],
+        ['clothes', 'Vêtements et parures', '👔'], ['jobs', 'Métiers et outils', '🔨'], ['transport', 'Transports et voyages', '🚂'], ['animals', 'Animaux', '🐾'], ['nature', SENS('Nature', 'nature'), '🍃'], ['weather', 'Météo et ciel', '🌦️'],
         ['food', 'Cuisine et repas', '🍞'], ['leisure', 'Musique, jeux et sport', '🎻'], ['health', 'Santé et corps', '🩺'], ['objects', 'Objets', '🔑'], ['mine', 'Mes formes', '✏️']].map(([k, n, i]) => [k, i18n(n), i]);
     // [clé, nom, catégorie, chemin, evenodd?, mots pour la recherche]
     const RAW = [
@@ -82,13 +83,13 @@
         ['bubble_l', 'Bulle (gauche)', 'bubbles', 'M92 0H8Q0 0 0 10V70Q0 80 8 80H65L82 100L78 80H92Q100 80 100 70V10Q100 0 92 0Z'], ['speech_rect', 'Bulle carrée', 'bubbles', 'M0 0H100V76H30L10 100V76H0Z'],
         // étoiles et badges
         ['star4', 'Étoile à 4 branches', 'stars', star(4, 50, 16)], ['star6', 'Étoile à 6 branches', 'stars', star(6, 50, 26)], ['star8', 'Étoile à 8 branches', 'stars', star(8, 50, 30)],
-        ['burst', 'Éclat', 'stars', star(12, 50, 38)], ['seal', 'Sceau', 'stars', star(24, 50, 43)], ['compass', 'Rose des vents', 'stars', star(8, 50, 12)],
+        ['burst', SENS('Éclat', 'burst'), 'stars', star(12, 50, 38)], ['seal', 'Sceau', 'stars', star(24, 50, 43)], ['compass', 'Rose des vents', 'stars', star(8, 50, 12)],
         ['ribbon', 'Ruban', 'stars', 'M0 30H100L88 50L100 70H0L12 50Z'], ['badge', 'Médaille', 'stars', circ(50, 62, 32) + 'M28 0H46L56 34H38Z M54 0H72L62 34H44Z'], ['shield', 'Écu', 'stars', 'M50 2L92 14V46C92 72 74 88 50 98C26 88 8 72 8 46V14Z', 0, 'blason armoiries'],
         ['banner', 'Bannière', 'stars', 'M0 10H100V90L50 70L0 90Z'], ['rosette', 'Cocarde', 'stars', star(16, 44, 36) + 'M34 76L22 100L34 94L42 100L46 80Z M66 76L78 100L66 94L58 100L54 80Z'],
         // symboles
         ['heart', 'Cœur', 'symbols', 'M50 90C20 68 2 52 2 32C2 15 15 4 29 4C39 4 46 10 50 18C54 10 61 4 71 4C85 4 98 15 98 32C98 52 80 68 50 90Z', 0, 'amour'],
         ['check', 'Coche', 'symbols', 'M4 52L20 36L40 56L80 12L96 28L40 88Z', 0, 'ok valide'], ['xmark', 'Croix (X)', 'symbols', 'M18 4L50 36L82 4L96 18L64 50L96 82L82 96L50 64L18 96L4 82L36 50L4 18Z', 0, 'non faux'],
-        ['plus', 'Plus', 'symbols', 'M36 0H64V36H100V64H64V100H36V64H0V36H36Z'], ['minus', 'Moins', 'symbols', 'M0 36H100V64H0Z'], ['moon', 'Lune', 'symbols', 'M62 4A46 46 0 1 0 98 72A38 38 0 1 1 62 4Z', 0, 'croissant nuit'],
+        ['plus', SENS('Plus', 'plus'), 'symbols', 'M36 0H64V36H100V64H64V100H36V64H0V36H36Z'], ['minus', SENS('Moins', 'minus'), 'symbols', 'M0 36H100V64H0Z'], ['moon', 'Lune', 'symbols', 'M62 4A46 46 0 1 0 98 72A38 38 0 1 1 62 4Z', 0, 'croissant nuit'],
         ['lightning', 'Éclair', 'symbols', 'M58 0L14 56H44L36 100L86 40H56Z'], ['drop', 'Goutte', 'symbols', 'M50 2C50 2 14 46 14 66A36 36 0 0 0 86 66C86 46 50 2 50 2Z'], ['pin', 'Repère', 'symbols', 'M50 100C50 100 12 58 12 36A38 38 0 0 1 88 36C88 58 50 100 50 100Z' + circ(50, 36, 14), 1, 'carte lieu'],
         ['flag', 'Drapeau', 'symbols', 'M10 0H20V100H10Z M20 6C40 -2 58 18 92 6V54C58 66 40 46 20 54Z'], ['question', 'Point d’interrogation', 'symbols', 'M32 32C32 14 44 4 52 4C68 4 78 14 78 28C78 46 58 48 58 66H42C42 40 62 40 62 28C62 22 58 18 52 18C46 18 46 24 46 32Z' + circ(50, 86, 10)],
         ['exclam', 'Point d’exclamation', 'symbols', 'M40 2H60L56 68H44Z' + circ(50, 86, 10)], ['info', 'Information', 'symbols', circ(50, 50, 48) + 'M44 42H56V78H44Z' + circ(50, 28, 7), 1],

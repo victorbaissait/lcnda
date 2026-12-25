@@ -21,6 +21,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS, A = () => window.LCNDA_APP;
@@ -419,7 +420,7 @@
     }
 
     /* ═════════ 🚢 Les départs à l'étranger en frise ═════════ */
-    const EMI = () => ({depart: ['⬈', '#2f6db5', i18n('Départ')], arrivee: ['⬊', '#2e7d4f', i18n('Arrivée')], retour: ['↩', '#d9480f', i18n('Retour')], naturalisation: ['⚐', '#6a4c93', i18n('Naturalisation')], other: ['◆', '#5f6670', i18n('Autre étape')]});
+    const EMI = () => ({depart: ['⬈', '#2f6db5', i18n('Départ')], arrivee: ['⬊', '#2e7d4f', i18n('Arrivée')], retour: ['↩', '#d9480f', SENS('Retour', 'return')], naturalisation: ['⚐', '#6a4c93', i18n('Naturalisation')], other: ['◆', '#5f6670', i18n('Autre étape')]});
     const emiKind = (tag, t) => { t = fold(t); return tag === 'NATU' || /naturalis/.test(t) ? 'naturalisation' : /retour/.test(t) ? 'retour' : tag === 'IMMI' || /immigr|arriv|debarqu/.test(t) ? 'arrivee' : tag === 'EMIG' || /emigr|depart|embarqu|passeport/.test(t) ? 'depart' : 'other'; };
     const PORT_RX = /(?:[Pp]ort (?:de |du |d['’])|[Ee]mbarqu\p{L}*\s+(?:à|au|a|de|du)\s+)([A-ZÉÈ][\p{L}'’ -]{1,30}?)(?=[,.;)]|\s+(?:sur|à bord|le|la|pour|vers|en)\b|$)/u, SHIP_RX = /(?:[Nn]avire|[Bb]ateau|[Pp]aquebot|[Vv]apeur|trois-mâts|[Vv]oilier|[Àà] bord (?:du|de la|de l['’]|de))\s+(?:«\s*)?([A-ZÉÈ][\p{L}'’ -]{1,30}?)(?=\s*»|[,.;)]|\s+(?:pour|vers|à|au|le|en)\b|$)/u;
     function emigrun(spec, W, fs) {

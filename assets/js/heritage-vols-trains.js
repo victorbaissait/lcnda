@@ -14,9 +14,10 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     /* ═════ calculs sans écran ═════ */
     const STATES = {wait: ['⏳', 'pas encore parti', 'grey'], air: ['✈️', 'en vol', 'blue'], ontime: ['✓', 'à l’heure', 'green'], late: ['⚠️', 'retard', 'yellow'],
-        arrived: ['🏁', 'arrivé', 'green'], unknown: ['📡', 'pas de signal', 'grey'], link: ['↗', 'voir la page du train', 'grey'], canceled: ['⛔', 'supprimé', 'red']};
+        arrived: ['🏁', 'arrivé', 'green'], unknown: ['📡', 'pas de signal', 'grey'], link: ['↗', 'voir la page du train', 'grey'], canceled: ['⛔', SENS('supprimé', 'cancelled'), 'red']};
     const AIRLINES = {AF: 'AFR', KL: 'KLM', LH: 'DLH', BA: 'BAW', AC: 'ACA', TS: 'TSC', U2: 'EZY', FR: 'RYR', IB: 'IBE', VY: 'VLG', LX: 'SWR', SN: 'BEL', TO: 'TVF', AT: 'RAM', TU: 'TAR', AH: 'DAH', DL: 'DAL', UA: 'UAL', AA: 'AAL', EK: 'UAE', QR: 'QTR', TK: 'THY', AZ: 'ITY', SK: 'SAS', OS: 'AUA', TP: 'TAP', LO: 'LOT', EI: 'EIN', W6: 'WZZ', AR: 'ARG', LA: 'LAN', JJ: 'TAM', BF: 'FBU', SS: 'CRL', XK: 'CCM', HV: 'TRA', V7: 'VOE', WS: 'WJA', TX: 'FWI', UX: 'AEA', A3: 'AEE', SU: 'AFL', ET: 'ETH', KQ: 'KQA', SV: 'SVA', EY: 'ETD', MS: 'MSR', SQ: 'SIA', CX: 'CPA', JL: 'JAL', NH: 'ANA', QF: 'QFA', NZ: 'ANZ', HF: 'VRE'};
     /** « AF 347 » → « AFR347 » (le même calcul que vt_callsign, lib/vols_trains.php) */
     function callsign(num) {

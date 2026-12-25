@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART) return;
     const A = () => window.LCNDA_APP, P = () => window.LCNDA_PICKER || window.LCNDA_APP, ext = window.LCNDA_EXT || {};
@@ -32,7 +33,7 @@
     T.url = {label: 'Lien', badge: '🔗', tile: '🔗 Lien', edit: (f, v) => inp(v, 'placeholder="https://…" inputmode="url"'), get: el => val(el).trim(),
         read: (f, v) => { const u = safeUrl(v); return u ? `${extLink(u, '')}` : esc(v); }, text: (f, v) => String(v)};
     /** un identifiant (Discogs r4012233, MusicBrainz…) : l'adresse est fabriquée par la définition (f.href) */
-    T.ident = {label: 'Identifiant', badge: 'n°', edit: (f, v) => inp(v, f.ph ? `placeholder="${esc(f.ph)}"` : ''), get: el => val(el).trim(),
+    T.ident = {label: SENS('Identifiant', 'identifier'), badge: 'n°', edit: (f, v) => inp(v, f.ph ? `placeholder="${esc(f.ph)}"` : ''), get: el => val(el).trim(),
         read: (f, v) => { const u = safeUrl(f.href ? f.href(String(v).trim()) : v); return u ? `${extLink(u, String(v).length > 14 ? `${String(v).slice(0, 12)}…` : v, {cls: 'ar-ident'})}` : esc(v); }, text: (f, v) => String(v)};
     T.select = {label: 'Choix fixe', badge: 'choix', edit: (f, v) => `<select class="ar-in" data-v>${ch(f).map(([k, l]) => `<option value="${esc(k)}" ${String(v ?? ch(f)[0]?.[0]) === String(k) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`, get: val,
         read: (f, v) => esc(lab(f, v)), text: (f, v) => String(lab(f, v)), empty: v => v == null || v === ''};
@@ -129,7 +130,7 @@
     const rowHtml = (f, r, i) => `<div class="ar-row-e" data-i="${i}"><span class="ar-grip" title="Glisser pour ranger" draggable="true">⠿</span><div class="ar-cells">${(f.cols || []).map(c => `<span class="ar-cell ${c.w ? `w-${esc(c.w)}` : ''}" title="${esc(c.label)}">${cellEdit(c, r[c.key])}</span>`).join('')}</div>
         <span class="ar-ract">${f.more ? `<button type="button" class="icon-button small ${f.more.some(m => r[m.key]) ? 'is-on' : ''}" data-r-more title="${esc(f.moreLabel || 'Plus')}">📝</button>` : ''}<button type="button" class="icon-button small" data-r-up title="Monter">↑</button><button type="button" class="icon-button small" data-r-down title="Descendre">↓</button><button type="button" class="icon-button small" data-r-del title="Retirer">✕</button></span>
         ${f.more ? `<div class="ar-more" hidden>${f.more.map(c => `<label class="ar-mlab"><span>${esc(c.label)}</span>${c.type === 'people' ? `<div data-more-people="${esc(c.key)}">${T.people.edit({...c, addLabel: 'Une personne'}, r[c.key])}</div>` : cellEdit({...c, type: c.type || 'longtext'}, r[c.key])}</label>`).join('')}</div>` : ''}</div>`;
-    T.rows = {label: 'Tableau', badge: 'tableau', wide: true, block: true,
+    T.rows = {label: 'Tableau', badge: SENS('tableau', 'table'), wide: true, block: true,
         edit: (f, v) => `<div class="ar-rows" data-ar-rows="rows">${(Array.isArray(v) ? v : []).map((r, i) => rowHtml(f, r || {}, i)).join('')}</div><div class="ar-row"><button type="button" class="button small secondary" data-r-add="rows">＋ ${esc(f.addLabel || 'Une ligne')}</button>${f.paste ? `<button type="button" class="button small secondary" data-r-paste>📋 ${esc(f.paste)}</button>` : ''}</div>`,
         get: (el, f) => [...el.querySelectorAll(':scope .ar-rows > .ar-row-e')].map(row => { const o = {}; (f.cols || []).forEach(c => { const cell = row.querySelector(`:scope > .ar-cells [data-c="${CSS.escape(c.key)}"]`); if (cell) o[c.key] = cellGet(cell, c); });
             (f.more || []).forEach(c => { if (c.type === 'people') { const box = row.querySelector(`[data-more-people="${CSS.escape(c.key)}"]`); o[c.key] = box ? T.people.get(box) : []; } else { const cell = row.querySelector(`:scope > .ar-more [data-c="${CSS.escape(c.key)}"]`); if (cell) o[c.key] = cellGet(cell, c); } });

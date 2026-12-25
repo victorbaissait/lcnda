@@ -22,6 +22,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS, A = () => window.LCNDA_APP;
@@ -404,7 +405,7 @@
                 C('shape', 'Forme', 'select', {choices: [['sapin', 'Sapin'], ['arbre', 'Arbre'], ['coeur', 'Cœur'], ['maison', 'Maison'], ['silhouette', 'Silhouette'], ['custom', 'Mon tracé (chemin SVG)']], def: 'sapin', when: s => s.o?.panels !== 'fall'}),
                 PC('shape', {sapin: ['Parfait pour Noël et les arbres', 'Pointe étroite en haut'], arbre: ['Un arbre de famille', 'Tronc étroit'], coeur: ['Pour les mariages', 'Creux en haut'], maison: ['Pour un foyer, une ferme', 'Toit pointu'], silhouette: ['Une personne : parlant', 'Bras et jambes étroits'], custom: ['N’importe quelle forme', 'Il faut un chemin SVG']}, 'sapin', s => s.o?.panels !== 'fall'),
                 C('path', 'Mon tracé (chemin SVG : M … Z)', 'text', {when: s => s.o?.shape === 'custom' && s.o?.panels !== 'fall'}),
-                C('bright', 'Allumer', 'select', {choices: [['', 'Toutes les unités'], ['hit', 'Celles marquées « oui »'], ['cat', 'Une case'], ['after', 'À partir d’une année']], when: s => s.o?.panels !== 'fall'}),
+                C('bright', SENS('Allumer', 'light-up'), 'select', {choices: [['', 'Toutes les unités'], ['hit', 'Celles marquées « oui »'], ['cat', 'Une case'], ['after', 'À partir d’une année']], when: s => s.o?.panels !== 'fall'}),
                 PC('bright', {'': ['Toutes en couleur', 'Rien ne ressort'], hit: ['Tu choisis ligne par ligne', 'Il faut remplir la colonne'], cat: ['Une case ressort dans la forme', 'Une seule case à la fois'], after: ['Montre une époque', 'Les sans-année restent pâles']}, '', s => s.o?.panels !== 'fall'),
                 C('brightCat', 'La case à allumer', 'text', {when: s => s.o?.bright === 'cat'}), C('brightYear', 'À partir de l’année', 'number', {when: s => s.o?.bright === 'after'}),
                 ADV, ...advd([C('cats', 'Noms des cases, dans l’ordre (séparés par |)'), PC('cats', {'*': ['Tu fixes l’ordre et les noms', 'Une case absente du tableau reste vide']}),

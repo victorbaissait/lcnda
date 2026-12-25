@@ -12,6 +12,7 @@
  * Les sites officiels sont nommés, jamais d'adresse web : « à vérifier sur le site officiel ↗ ». Essais : tests/test-enquete-modeles.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -71,7 +72,7 @@
         srcser: {head: [['dep', 'Le département ou le service d’archives', 'text']], rows: [['s', 'Série ou cote', 'text'], ['what', 'Ce qu’on y cherche', 'text'], ['y', 'Années', 'text'], ['st', 'Où on en est', 'sel', [['todo', 'À voir'], ['done', 'Vu']]], ['res', 'Le résultat', 'text'], ['d', 'Vu le', 'date']], add: 'Une série'},
         involved: {rows: [['p', 'La personne (de la base)', 'person'], ['n', 'Ou son nom, tel qu’écrit dans l’acte', 'text'], ['role', 'À quel titre', 'role'], ['nb', 'Combien de fois', 'num'], ['note', 'Note', 'text']], add: 'Une personne'},
         fmatri: {head: [['classe', 'Classe', 'text'], ['num', 'Numéro matricule', 'text'], ['bureau', 'Bureau de recrutement', 'text'], ['nais', 'Naissance (date et lieu)', 'text'], ['parents', 'Parents', 'text'], ['metier', 'Profession', 'text'], ['sig', 'Signalement (cheveux, yeux, taille…)', 'area'], ['instr', 'Degré d’instruction', 'text'], ['aff', 'Affectations', 'area'], ['bles', 'Blessures', 'area'], ['camp', 'Campagnes', 'area'], ['deco', 'Décorations', 'area'], ['adr', 'Adresses successives', 'area'], ['cote', 'Cote (registre, page)', 'text'], ['img', 'L’image de la fiche (de la base)', 'img']]},
-        crew: {head: [['ship', 'Le navire', 'text'], ['port', 'Le port', 'text'], ['from', 'Départ', 'dtxt'], ['to', 'Retour', 'dtxt'], ['cote', 'Cote du rôle', 'text']], rows: [['n', 'Nom', 'text'], ['age', 'Âge', 'text'], ['fn', 'Fonction', 'text'], ['orig', 'Origine', 'text'], ['me', 'C’est l’ancêtre', 'check']], add: 'Un marin'},
+        crew: {head: [['ship', 'Le navire', 'text'], ['port', 'Le port', 'text'], ['from', 'Départ', 'dtxt'], ['to', SENS('Retour', 'return'), 'dtxt'], ['cote', 'Cote du rôle', 'text']], rows: [['n', 'Nom', 'text'], ['age', 'Âge', 'text'], ['fn', 'Fonction', 'text'], ['orig', 'Origine', 'text'], ['me', 'C’est l’ancêtre', 'check']], add: 'Un marin'},
         services: {rows: [['d', 'Date ou année', 'dtxt'], ['u', 'Affectation, unité', 'text'], ['g', 'Grade', 'text'], ['pl', 'Lieu', 'text'], ['note', 'Note', 'text']], add: 'Une ligne', sort: 'd'},
         medals: {rows: [['n', 'La décoration', 'text'], ['d', 'Date', 'dtxt'], ['why', 'Motif (citation)', 'area'], ['src', 'Source (cote, journal officiel…)', 'text'], ['img', 'Photo de l’objet (de la base)', 'img']], add: 'Une décoration', sort: 'd'},
         pension: {head: [['pk', 'La pension', 'sel', PEN_K], ['who', 'Pour qui', 'text'], ['rate', 'Taux', 'text'], ['amount', 'Montant', 'text'], ['since', 'Depuis', 'dtxt'], ['cote', 'Cote du dossier', 'text'], ['note', 'Note', 'area']], rows: [['t', 'La pièce', 'text'], ['done', 'Reçue', 'check']], add: 'Une pièce du dossier'},

@@ -273,7 +273,7 @@ function carte_vie_data(PDO $pdo, array $get): array
     // 🎖 service militaire, guerre (faits notés dans « Poilus »)
     if (carte_vie_has($pdo, 'poilu_events')) {
         $mq = $pdo->prepare("SELECT event_date, kind, place_text, note FROM poilu_events WHERE person_id=? AND TRIM(place_text)<>'' ORDER BY event_date, id LIMIT 60"); $mq->execute([$pid]);
-        $K = ['incorporation' => 'Incorporation', 'blessure' => 'Blessure', 'citation' => 'Citation', 'hopital' => 'Hôpital', 'prisonnier' => 'Prisonnier', 'deces' => 'Mort au combat', 'demobilisation' => 'Démobilisation'];
+        $K = ['incorporation' => 'Incorporation', 'blessure' => 'Blessure', 'citation' => i18n_t('Citation', [], 'commendation'), 'hopital' => 'Hôpital', 'prisonnier' => 'Prisonnier', 'deces' => 'Mort au combat', 'demobilisation' => 'Démobilisation'];
         foreach ($mq->fetchAll(PDO::FETCH_ASSOC) as $m) {
             $extra[] = carte_vie_step((string) $m['event_date'], carte_vie_year((string) $m['event_date']), 'Service militaire' . (isset($K[$m['kind']]) ? ' : ' . $K[$m['kind']] : ''), mb_substr((string) $m['note'], 0, 100), null, null, null, 'military', (string) $m['place_text']);
         }

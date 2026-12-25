@@ -24,6 +24,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender; if (!R?.KINDS) return;
@@ -437,7 +438,7 @@
         const o = spec.o || {}, lanes = rowsOf(spec, 'lanes').map((r, i) => ({name: str(r.name, 60), color: pick(spec, i, r.color)})).filter(l => l.name);
         const list = uniq(nodeRows(spec)), ids = new Set(list.map(x => x.id));
         list.forEach(({row}) => { const ln = str(row.lane, 60); if (ln && !lanes.some(l => l.name === ln)) lanes.push({name: ln, color: pick(spec, lanes.length)}); });
-        if (!lanes.length) lanes.push({name: i18n('Couloir'), color: pick(spec, 0)});
+        if (!lanes.length) lanes.push({name: i18n('Couloir', {ctx: 'lane'}), color: pick(spec, 0)});
         const nodes = list.map(({row, id}) => { const sort = SHAPES[row.sort] ? row.sort : 'case', li = Math.max(0, lanes.findIndex(l => l.name === str(row.lane, 60)));
             return {id, lane: li, label: str(row.text, 300) || id, shape: SHAPES[sort], sort, color: color(row.color, sort === 'case' ? mix(lanes[li].color, '#ffffff', .72) : SORT_COLORS[sort]), img: imgOf(row.img), tip: `${lanes[li].name} — ${str(row.text, 300) || id}`}; });
         const {edges, bad} = edgesOf(spec, ids);
@@ -493,7 +494,7 @@
         return by;
     }
     function probtree(spec, W, fs) {
-        const o = spec.o || {}, root = str(o.root, 80) || i18n('Départ'), rows = rowsOf(spec, 'rows');
+        const o = spec.o || {}, root = str(o.root, 80) || i18n('Départ', {ctx: 'start'}), rows = rowsOf(spec, 'rows');
         if (!rows.some(r => str(r.name))) return empty(W, fs, 'Ajoute des branches : d’où elle part, son nom et sa chance en %.');
         const P = probs(rows, root), d = clamp(Math.round(n0(o.decimals, 1)), 0, 2), show = o.cum || 'leaves', colorOf = new Map(), nodes = [], edges = [];
         let li = 0; const warn = [];
@@ -865,7 +866,7 @@
         critpath: () => ({o: {title: ''}, rows: [{name: 'A', duration: '1', after: ''}]}),
         wall: () => ({o: {title: ''}, nodes: [{name: 'A', sort: 'note', text: tr('Une piste')}], edges: []}),
         matrix2x2: () => ({o: {title: ''}, rows: [{name: 'A', x: '50', y: '50'}]}),
-        metro: () => ({o: {title: ''}, lines: [{name: 'A'}], rows: [{line: 'A', stop: tr('Départ'), date: ''}]}),
+        metro: () => ({o: {title: ''}, lines: [{name: 'A'}], rows: [{line: 'A', stop: SENS('Départ', 'start'), date: ''}]}),
         fishbone: () => ({o: {title: ''}, rows: [{category: tr('Lieu'), cause: '', detail: ''}]}),
         cycle: () => ({o: {title: ''}, rows: [{name: '1'}, {name: '2'}]}),
         splitline: () => ({o: {title: ''}, rows: [{name: 'A', start: '1800', end: '1900'}], events: []}),
@@ -901,7 +902,7 @@
             sample: sampleKey},
         swimlane: {icon: '🏊', label: 'Logigramme à couloirs (qui fait quoi)', group: 'Liens', render: swimlane, noLegend: true, vector: true, noCrit: true,
             help: 'Un logigramme rangé en couloirs : un couloir par personne ou service (moi, la mairie, les archives), chaque étape dans le couloir de qui la fait. On voit tout de suite qui attend qui.',
-            grids: [{key: 'lanes', label: 'Les couloirs', cols: [C('name', 'Nom'), C('color', 'Couleur', 'color')]}, NODES_GRID('Les étapes', [C('lane', 'Couloir')]), EDGES_GRID()],
+            grids: [{key: 'lanes', label: 'Les couloirs', cols: [C('name', SENS('Nom', 'surname')), C('color', 'Couleur', 'color')]}, NODES_GRID('Les étapes', [C('lane', SENS('Couloir', 'lane'))]), EDGES_GRID()],
             options: [C('lanesDir', 'Couloirs', 'select', {choices: [['h', 'Couchés (le temps va vers la droite)'], ['v', 'Debout (le temps descend)']], def: 'h'}), BRIDGES, GAP, BOXW, EDGEW, EDGEC],
             sample: sampleLanes},
         metro: {icon: '🚇', label: 'Plan de métro (lignes et arrêts)', group: 'Liens', render: metro, noLegend: true, vector: true, noCrit: true,
@@ -940,7 +941,7 @@
             sample: sampleWall},
         matrix2x2: {icon: '⊞', label: 'Tableau 2 × 2 (deux critères)', group: 'Liens', render: matrix2x2, noLegend: true, vector: true, noCrit: true,
             help: 'Chaque élément placé selon deux critères (facile à faire, intéressant) : quatre cases, « à faire d’abord » en haut à droite. Glisse les points dans l’aperçu, ou écris leurs notes de 0 à 100.',
-            grids: [{key: 'rows', label: 'Les éléments', cols: [C('name', 'Nom'), C('x', 'Critère →  (0 à 100)', 'number'), C('y', 'Critère ↑  (0 à 100)', 'number'), C('color', 'Couleur', 'color')]}],
+            grids: [{key: 'rows', label: 'Les éléments', cols: [C('name', SENS('Nom', 'surname')), C('x', 'Critère →  (0 à 100)', 'number'), C('y', 'Critère ↑  (0 à 100)', 'number'), C('color', 'Couleur', 'color')]}],
             options: [C('xLabel', 'Critère → (en bas)'), C('yLabel', 'Critère ↑ (à gauche)'), C('q1', 'Case en haut à droite'), C('q2', 'Case en haut à gauche'), C('q3', 'Case en bas à droite'), C('q4', 'Case en bas à gauche'),
                 C('q1Color', 'Couleur en haut à droite', 'color', {def: '#d9f2d0'}), C('q2Color', 'Couleur en haut à gauche', 'color', {def: '#fff1b8'}), C('q3Color', 'Couleur en bas à droite', 'color', {def: '#ffe0d6'}), C('q4Color', 'Couleur en bas à gauche', 'color', {def: '#e6e9ef'}),
                 C('height', 'Taille du carré (0 = automatique)', 'range', {unit: 'px', min: 0, max: 1600, step: 10, def: 0})],

@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {}, Tard = ext.diagramTard, V = ext.vuHaut, D = V?.dessin, E = V?.terre, Pl = V?.plan;
     if (!Tard || !D || !E || !Pl) return;
@@ -631,7 +632,7 @@
     }
     const hectares = m2 => (m2 >= 1000 ? T('{n} ha', {n: nbf(m2 / 1e4, m2 >= 1e6 ? 0 : m2 >= 1e5 ? 1 : 2)}) : T('{n} m²', {n: nbf(m2)}));
     /** les natures d'une terre : leur habit, et leur nom dans la clé */
-    const NATURE = {pre: 'pre', champ: 'ble', vigne: 'vigne', bois: 'bois', jardin: 'jardin', verger: 'verger', lande: 'lande', eau: 'eau', bati: 'bati'}, NOMS_N = {pre: 'Pré', champ: 'Champ', vigne: 'Vigne', bois: 'Bois', jardin: 'Jardin', verger: 'Verger', lande: 'Lande', eau: 'Étang', bati: 'Maison et cour'};
+    const NATURE = {pre: 'pre', champ: 'ble', vigne: 'vigne', bois: 'bois', jardin: 'jardin', verger: 'verger', lande: 'lande', eau: 'eau', bati: 'bati'}, NOMS_N = {pre: 'Pré', champ: 'Champ', vigne: 'Vigne', bois: SENS('Bois', 'woods'), jardin: 'Jardin', verger: 'Verger', lande: 'Lande', eau: 'Étang', bati: 'Maison et cour'};
     /** les terres du tableau : leur forme en mètres (le milieu à zéro), leur surface, ce qu'on en sait */
     function terresDe(spec, o) {
         const region = String(o.unite || 'paris:arpent').split(':')[0], out = [], vus = new Set(); let sans = 0;
@@ -826,7 +827,7 @@
         vhterres: async (spec, source) => {
             const {B} = await faitsDe(1), o = {...vierge(spec.o), title: T('Les terres de la famille, à la même échelle')};
             if (source === 'parcelles') { const L = await parcellesDe(B); if (!L.length) throw new Error(T('Aucune parcelle n’est posée sur tes fiches : ajoute le bloc « Parcelle » à une fiche, ou passe par l’onglet Cadastre.')); return {...spec, o, rows: L.slice(0, 200).map(p => ({name: p.nom, who: p.qui, place: p.lieu, area: p.m2 ? `${p.m2} m²` : '', acte: p.role, year: p.an === null ? '' : String(p.an), prix: '', nature: p.nature, forme: ecrire(p.P)}))}; }
-            const r = await appel('diagram_lot17', {what: 'deeds'}), lit = root.LCNDA_MONTANTS?.scan, NOMS = {pre: T('Pré'), champ: T('Terre labourable'), vigne: T('Vigne'), bois: T('Bois'), jardin: T('Jardin'), verger: T('Verger'), lande: T('Lande'), eau: T('Étang'), bati: T('Maison et cour')}, out = []; if (!lit) throw new Error(T('Les mesures anciennes ne sont pas chargées ici.'));
+            const r = await appel('diagram_lot17', {what: 'deeds'}), lit = root.LCNDA_MONTANTS?.scan, NOMS = {pre: T('Pré'), champ: T('Terre labourable'), vigne: T('Vigne'), bois: T('Bois', {ctx: 'woods'}), jardin: T('Jardin'), verger: T('Verger'), lande: T('Lande'), eau: T('Étang'), bati: T('Maison et cour')}, out = []; if (!lit) throw new Error(T('Les mesures anciennes ne sont pas chargées ici.'));
             (r.rows || []).forEach(x => { const t = String(x.text || ''), H1 = lit(t), S = H1.filter(h => h.type === 'measure' && surfaceDe(h.norm, 'paris')), prix = S.length === 1 ? H1.find(h => h.type === 'money') : null; S.slice(0, 6).forEach((h, i) => { const n = natureDe(t.slice(i ? S[i - 1].e : 0, h.s), 'champ', t.slice(h.e, S[i + 1]?.s ?? h.e + 40)); out.push({name: NOMS[n], who: txt(x.who, 60), place: court(x.place), area: h.norm, acte: txt(x.what, 40), year: Number.isFinite(x.year) ? String(x.year) : '', prix: prix ? txt(prix.norm, 40) : '', nature: n, forme: ''}); }); });
             if (!out.length) throw new Error(T('Aucun acte de ta base ne dit une surface (« 3 arpents », « 2 ha 40 a »…) : écris les terres dans le tableau.')); return {...spec, o, rows: out.slice(0, 200)};
         },

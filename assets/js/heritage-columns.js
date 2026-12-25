@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const esc = v => A().escapeHtml(v ?? '');
@@ -19,10 +20,10 @@
 
     const LABELS = {id: 'N°', created_at: 'Créé', updated_at: 'Modifié', date_text: 'Date', year: 'Année', place: 'Lieu', title: 'Titre', description: 'Description', notes: 'Notes', note: 'Note',
         filename: 'Fichier', media_type: 'Sorte', document_reference: 'Cote', document_title: 'Document', document_url: 'Lien du document', document_pages: 'Pages', transcription: 'Transcription', first_name: 'Prénom',
-        last_name: 'Nom', middle_name: 'Deuxième prénom', gender: 'Sexe', birth_year: 'Année de naissance', death_year: 'Année de décès', birth_date: 'Naissance', death_date: 'Décès', marr_date: 'Mariage', birth_place: 'Lieu de naissance',
+        last_name: SENS('Nom', 'surname'), middle_name: 'Deuxième prénom', gender: 'Sexe', birth_year: 'Année de naissance', death_year: 'Année de décès', birth_date: 'Naissance', death_date: 'Décès', marr_date: 'Mariage', birth_place: 'Lieu de naissance',
         death_place: 'Lieu de décès', county: 'Département', country: 'Pays', state: 'Région', latitude: 'Latitude', longitude: 'Longitude', occupation: 'Métier', reference_number: 'Référence', familysearch_id: 'FamilySearch',
         duration_seconds: 'Durée (s)', format: 'Format', date_calendar: 'Calendrier', type: 'Type', person: 'Personne', people: 'Personnes', address: 'Adresse', postal_code: 'Code postal', city: 'Ville', email: 'Courriel', phone: 'Téléphone',
-        sosa_number: 'N° SOSA', status: 'Statut', category: 'Catégorie', amount: 'Montant', vendor: 'Fournisseur', destinataire: 'Destinataire', organisme: 'Organisme', objet: 'Objet', statut: 'Statut', event_count: 'Événements', surname_group: 'Groupe', reliability: '🛡 Fiabilité'};
+        sosa_number: 'N° SOSA', status: 'Statut', category: 'Catégorie', amount: 'Montant', vendor: 'Fournisseur', destinataire: 'Destinataire', organisme: 'Organisme', objet: SENS('Objet', 'subject'), statut: 'Statut', event_count: 'Événements', surname_group: 'Groupe', reliability: '🛡 Fiabilité'};
     const label = k => LABELS[k] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
     /** Colonnes calculées, en plus des champs des lignes. */
     const VIRTUAL = {media: {format: row => String(row.filename || '').split('.').pop().toUpperCase()}, signatures: {format: row => String(row.filename || '').split('.').pop().toUpperCase()}};

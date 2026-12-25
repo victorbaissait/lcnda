@@ -86,7 +86,7 @@
             <div class="sacte-add"><button type="button" class="button small secondary" data-sacte-add>＋ ${esc(T('une personne'))}</button>
                 <div class="sacte-add-form" hidden><div class="sacte-add-pick"><button type="button" class="button small secondary" data-sacte-pick>🔍 ${esc(T('Choisir une fiche'))}</button></div>
                 <p class="sacte-or">${esc(T('ou une nouvelle fiche :'))}</p>
-                <div class="sacte-add-new"><label>${esc(T('Prénom'))}<input type="text" data-sacte-new-first maxlength="120"></label><label>${esc(T('Nom'))}<input type="text" data-sacte-new-last maxlength="120"></label>
+                <div class="sacte-add-new"><label>${esc(T('Prénom'))}<input type="text" data-sacte-new-first maxlength="120"></label><label>${esc(T('Nom', {ctx: 'surname'}))}<input type="text" data-sacte-new-last maxlength="120"></label>
                 <label>${esc(T('Sexe'))}<select data-sacte-new-gender><option value="">—</option><option value="male">${esc(T('Homme'))}</option><option value="female">${esc(T('Femme'))}</option></select></label>
                 <label>${esc(T('Dans l’acte'))}<select data-sacte-new-role>${roles.map(([k, l]) => `<option value="${esc(k)}">${esc(T(l))}</option>`).join('')}<option value="other">${esc(T('non relié à l’acte'))}</option></select></label>
                 <button type="button" class="button small" data-sacte-new-ok>＋ ${esc(T('Ajouter cette personne'))}</button></div></div></div>

@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART, OE = ART?.oeuvres; if (!OE?.make) return;
     const A = () => window.LCNDA_APP, X = () => window.LCNDA_EXT || {};
@@ -92,12 +93,12 @@
     OE.make({key: 'o_affiche', icon: '🪧', label: 'Affiche', many: 'Affiches', fem: true, fam: 'design', chain: 'Œuvre → états → exemplaires',
         eyebrow: it => ['Affiche', lab(PROC, it.data?.process)].filter(Boolean).join(' · '),
         heading: (ctx, it) => `<h2 class="ar-h2">${esc(it.title)}${[it.data?.date, lab(PROC, it.data?.process)].filter(Boolean).length ? ` <small>· ${esc([it.data.date, lab(PROC, it.data.process)].filter(Boolean).join(' · '))}</small>` : ''}</h2>`,
-        main: [['sponsor', 'Commanditaire', 'employer', {icon: '🏛'}], ['subject', 'Elle annonçait', 'select', {choices: SUBJ}], ['announces', 'Annonce', 'item', {kinds: ['o_son_lumiere', 'o_festival', 'concert', 'exhibition', 'o_representation', 'film']}], ['event_dates', 'Dates annoncées', 'text', {ph: '23-24 juin 1952'}],
+        main: [['sponsor', 'Commanditaire', 'employer', {icon: '🏛'}], ['subject', 'Elle annonçait', 'select', {choices: SUBJ}], ['announces', SENS('Annonce', 'advertised'), 'item', {kinds: ['o_son_lumiere', 'o_festival', 'concert', 'exhibition', 'o_representation', 'film']}], ['event_dates', 'Dates annoncées', 'text', {ph: '23-24 juin 1952'}],
             ['election', 'Élection', 'text', {h: 1, ph: 'législatives 1958 · Henri BORIE'}], ['printer', 'Imprimeur', 'employer', {icon: '🏭'}], ['process', 'Procédé', 'select', {choices: PROC}], ['colors', 'Couleurs', 'text', {ph: '4 couleurs'}],
             ['format', 'Format', 'text', {ph: '120 × 160 cm (double grand aigle)'}], ['other_formats', 'Autres formats', 'text', {ph: 'existe aussi en 40 × 60 cm'}], ['print_run', 'Tirage', 'text', {ph: '500 ex. + 50 petit format'}],
-            ['posted', 'Affichée', 'text', {ph: 'du 1er au 24 juin 1952'}], ['posted_where', 'Où', 'text', {ph: 'Tulle, Brive, Uzerche'}], ['text', 'Texte', 'longtext', {rows: 2}], ['mentions', 'Mentions', 'text', {ph: '« Imp. Mazeyrie » · timbre fiscal · visa n° 52-118'}],
+            ['posted', SENS('Affichée', 'posted'), 'text', {ph: 'du 1er au 24 juin 1952'}], ['posted_where', 'Où', 'text', {ph: 'Tulle, Brive, Uzerche'}], ['text', 'Texte', 'longtext', {rows: 2}], ['mentions', 'Mentions', 'text', {ph: '« Imp. Mazeyrie » · timbre fiscal · visa n° 52-118'}],
             ['designer', 'Graphiste, dessinateur', 'people', {rolePh: 'dessin, maquette…'}]],
-        photos: [['affiche', 'Affiche'], ['etat', 'État 1'], ['avant', 'Avant la lettre'], ['maquette', 'Maquette'], ['mur', 'Au mur'], ['autre', 'Autre']],
+        photos: [['affiche', 'Affiche'], ['etat', 'État 1'], ['avant', 'Avant la lettre'], ['maquette', SENS('Maquette', 'mock-up')], ['mur', 'Au mur'], ['autre', 'Autre']],
         groups: [G.rows('states', 'États', [['state', 'État', 'text', {w: 'm', ph: 'état 1, avant la lettre, maquette'}], ['date', 'Date', 'text', {w: 's'}], ['note', 'Différences', 'text', {w: 'l'}]], {add: 'Un état', h: 1}),
             G.rows('copies', 'Exemplaires connus', [['where', 'Où (archives, musée, chez nous…)', 'text', {w: 'l'}], ['cote', 'Cote', 'text', {w: 's', ph: '6 Fi 1952/4'}], ['state', 'État', 'text', {w: 's', ph: 'plié, bon état'}], ['ours', 'Le nôtre', 'bool', {w: 's'}]], {add: 'Un exemplaire', zone: 'right', icon: '📍', view: 'o_copies'}),
             G.side('elec', 'Aussi pour les élections', '🗳', [['_elec', 'Élection', 'computed', {view: 'o_elec'}]]), G.expos(), G.biblio()],
@@ -107,7 +108,7 @@
 
     /* ═════════ K. 🎻 Concerto (et toute la musique savante : OE.savante) ═════════ */
     const CATSYS = [['op', 'op.'], ['bwv', 'BWV'], ['k', 'K.'], ['d', 'D.'], ['hob', 'Hob.'], ['rv', 'RV'], ['s', 'S.'], ['l', 'L.'], ['hwv', 'HWV'], ['woo', 'WoO'], ['autre', 'autre']];
-    const IKIND = [['creation', 'Création'], ['studio', 'Studio'], ['concert', 'Concert'], ['radio', 'Radio'], ['tv', 'Télévision'], ['autre', 'Autre']];
+    const IKIND = [['creation', SENS('Création', 'premiere')], ['studio', 'Studio'], ['concert', 'Concert'], ['radio', 'Radio'], ['tv', 'Télévision'], ['autre', 'Autre']];
     const ROMAN = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
     const catno = d => d?.catno ? `${lab(CATSYS, d.catsys || 'op') === 'autre' ? '' : lab(CATSYS, d.catsys || 'op')} ${d.catno}`.trim() : '';
     /** une œuvre de musique savante : forme, n° de catalogue, tonalité, effectif, mouvements, création, interprétations… */
@@ -117,13 +118,13 @@
         dateLabel: 'Composé', dateShown: true, mainLabel: 'L’œuvre',
         main: [['composer', 'Compositeur', 'person', {roleWord: 'compositeur'}], ['catsys', 'Catalogue', 'select', {choices: CATSYS, short: 'Système', join: {key: 'catno', sep: ' '}}], ['catno', 'N°', 'text', {ph: '12'}], ['thematic', 'Catalogue thématique', 'text', {ph: 'JM 34', h: 1}],
             ['form', 'Forme', 'text', {ph: spec.formPh || 'concerto'}], ['tonality', 'Tonalité', 'text', {ph: 'ré mineur'}], ['nmov', 'Mouvements', 'o_inline', {view: 'o_nmov'}], ['duration', 'Durée', 'duration', {ph: '≈ 24 min'}],
-            ['scoring', 'Effectif', 'text', {ph: spec.scoringPh || 'accordéon solo · 2.2.2.2 – 2.2.0.0 – timbales – cordes'}], ['composed_place', 'Lieu de composition', 'place'],
+            ['scoring', SENS('Effectif', 'instrumentation'), 'text', {ph: spec.scoringPh || 'accordéon solo · 2.2.2.2 – 2.2.0.0 – timbales – cordes'}], ['composed_place', 'Lieu de composition', 'place'],
             ['dedicatee', 'Dédicataire', 'person', {roleWord: 'dédicataire', join: {key: 'dedication'}}], ['dedication', 'Dédicace', 'text', {ph: 'à mon frère'}], ['commission', 'Commande', 'text', {ph: 'Radio-Limoges (ORTF) · lettre du 3 fév. 1961'}],
             ...(spec.extra || []),
             ['publisher', 'Édition', 'text', {ph: 'Éd. Choudens, 1964'}], ['cotage', 'Cotage', 'text', {ph: 'A.C. 21.034', h: 1}]],
         photos: [['manuscrit', 'Manuscrit'], ['page', 'Page'], ['edition', 'Édition'], ['programme', 'Programme'], ['autre', 'Autre']], photosLabel: 'Partition, manuscrit',
         groups: [
-            G.sec('premiere', 'Création', [['prem_date', 'Date', 'date'], ['prem_place', 'Lieu', 'place'], ['prem_venue', 'Salle', 'text', {ph: 'Grand-Théâtre'}], ['prem_soloists', 'Solistes', 'o_ppl', {rolePh: 'accordéon, soprano…'}], ['prem_ensemble', 'Orchestre, ensemble', 'text'], ['prem_conductor', 'Direction', 'person', {roleWord: 'chef'}]]),
+            G.sec('premiere', SENS('Création', 'premiere'), [['prem_date', 'Date', 'date'], ['prem_place', 'Lieu', 'place'], ['prem_venue', 'Salle', 'text', {ph: 'Grand-Théâtre'}], ['prem_soloists', 'Solistes', 'o_ppl', {rolePh: 'accordéon, soprano…'}], ['prem_ensemble', 'Orchestre, ensemble', 'text'], ['prem_conductor', 'Direction', 'person', {roleWord: 'chef'}]]),
             {key: 'movements', label: 'Mouvements', zone: 'main', fields: [{key: 'movements', label: spec.movLabel || 'Mouvements', secLabel: `🎼 ${spec.movLabel || 'Mouvements'}`, type: 'rows', view: 'o_movements', star: true, section: true, addLabel: spec.movAdd || 'Un mouvement',
                 cols: [{key: 'no', label: 'N°', w: 's', ph: 'I'}, {key: 'title', label: 'Titre, tempo', w: 'm', ph: 'Allegro moderato'}, {key: 'sub', label: 'Sous-titre', w: 'm', ph: '« La Montagne »'}, {key: 'key', label: 'Tonalité · mesure', w: 's', ph: 'ré mineur · 4/4'}, {key: 'dur', label: 'Durée', w: 's', ph: '9:40'}, {key: 'rec', label: 'Enregistrement', type: 'item', kinds: ['recording'], w: 'm'}]}]},
             {key: 'interp', label: 'Interprétations', icon: '🎤', zone: 'right', fields: [{key: 'interpretations', label: 'Interprétations', type: 'rows', view: 'o_interp', star: true, bare: true, addLabel: 'Une interprétation',
@@ -141,7 +142,7 @@
     /* ═════════ K. 🎭 Pièce de théâtre → mises en scène → représentations → tournées ═════════ */
     const REP = () => OE.kindOf('o_representation'), TOUR = () => OE.kindOf('o_tournee');
     const repsOf = (st, mes) => OE.childrenOf(st, mes, REP(), 'staging');
-    const MESK = [['creation', 'Création'], ['reprise', 'Reprise'], ['adaptation', 'Adaptation'], Object.defineProperty(['lecture', 'Lecture'], 1, {get: () => i18n('Lecture', {ctx: 'theatre'})}), ['captation', 'Captation'], ['autre', 'Autre']];
+    const MESK = [['creation', SENS('Création', 'premiere')], ['reprise', 'Reprise'], ['adaptation', 'Adaptation'], Object.defineProperty(['lecture', SENS('Lecture', 'reading')], 1, {get: () => i18n('Lecture', {ctx: 'theatre'})}), ['captation', 'Captation'], ['autre', 'Autre']];
     OE.make({key: 'o_piece', icon: '🎭', label: 'Pièce de théâtre', many: 'Pièces de théâtre', fem: true, fam: 'stage', chain: 'Pièce → mises en scène → représentations → tournées', dateLabel: 'Écrite',
         eyebrow: it => ['Pièce de théâtre', it.data?.genre].filter(Boolean).join(' · '),
         main: [['author', 'Auteur', 'person', {roleWord: 'auteur'}], ['coauthors', 'Coauteurs, adaptateurs', 'people', {h: 1, rolePh: 'adaptation, d’après…'}], ['genre', 'Genre', 'text', {ph: 'comédie dramatique', ctx: 'oeuvre'}], ['acts', 'Actes', 'number'],
@@ -154,7 +155,7 @@
         list: ['photos', 'title', 'date', 'author', 'genre', 'acts', '_nmes'], card: ['date', 'genre'], listExtra: [{key: '_nmes', label: 'Mises en scène', type: 'computed', view: 'o_nmes'}]});
     ART.views.o_nchar = {read: (ctx, it) => { const l = it.data?.characters || []; if (!l.length) return ''; const f = l.filter(c => c.sex === 'f').length, h = l.filter(c => c.sex === 'h').length; return esc(`${l.length}${f || h ? ` (${[f && `${f} F`, h && `${h} H`].filter(Boolean).join(', ')})` : ''}`); }, text: (ctx, it) => String(ART.arr(it.data?.characters).length || '')};
     ART.views.o_nmes = {read: (ctx, it) => String(OE.childrenOf(ctx.store, it, 'o_mes', 'play').length || ''), text: (ctx, it) => String(OE.childrenOf(ctx.store, it, 'o_mes', 'play').length || '')};
-    OE.childPreset.o_mes = (p, n) => ({title: `${p.title} — ${n ? i18n('mise en scène {nm}', {nm: n + 1}) : i18n('création')}`, mkind: n ? 'reprise' : 'creation'});
+    OE.childPreset.o_mes = (p, n) => ({title: `${p.title} — ${n ? i18n('mise en scène {nm}', {nm: n + 1}) : i18n('création', {ctx: 'original'})}`, mkind: n ? 'reprise' : 'creation'});
     OE.childPreset[REP()] = OE.childPreset.o_representation = p => ({title: U.refTitle(p.data?.play) || p.title});
     OE.childPreset[TOUR()] = OE.childPreset.o_tournee = (p, n) => ({title: i18n('{nm} — tournée {x2}', {nm: U.refTitle(p.data?.play) || p.title, x2: n + 1})});
     const MODE = {};
@@ -224,7 +225,7 @@
         eyebrow: it => ['Représentation', U.refTitle(it.data?.staging)].filter(Boolean).join(' · '),
         crumbExtra: (ctx, it) => { const s = U.ref(it.data?.staging); return s?.iid ? ' · ' + i18n('de la mise en scène « {nm} »', {nm: `<button type="button" class="ar-linkbtn u" data-ar-open="${s.iid}">${esc(s.title)}</button>`}) : ''; },
         main: [['staging', 'Mise en scène, spectacle', 'item', {kinds: ['o_mes', 'o_opera_prod', 'o_ballet', 'o_comedie_musicale', 'o_seul_en_scene', 'o_cirque', 'o_marionnettes', 'o_cabaret', 'o_magie', 'o_conte', 'o_lecture', 'o_rue']}], ['tour', 'Tournée', 'item', {kinds: ['o_tournee']}], ['place', 'Ville', 'place'], ['venue', 'Salle', 'text', {ph: 'Théâtre municipal'}],
-            ['spectators', 'Spectateurs', 'number'], ['tag', 'Note', 'select', {choices: REPTAG}], ['note', 'Précision', 'text', {ph: 'joué en plein air'}], ['night_cast', 'Distribution du soir', 'people', {h: 1, rolePh: 'rôle'}], ['takings', 'Recette', 'money', {h: 1}]],
+            ['spectators', 'Spectateurs', 'number'], ['tag', 'Note', 'select', {choices: REPTAG}], ['note', 'Précision', 'text', {ph: 'joué en plein air'}], ['night_cast', 'Distribution du soir', 'people', {h: 1, rolePh: 'rôle'}], ['takings', SENS('Recette', 'takings'), 'money', {h: 1}]],
         groups: [G.side('setlist', 'Setlist', '📋', [['_sl', 'Setlist', 'computed', {view: 'o_setlist_hint'}]])], prizes: false,
         list: ['date', 'title', 'place', 'venue', 'spectators', 'tag'], card: ['date', 'place'], sorts: [['year', 'Par date'], ['recent', 'Les plus récentes'], ['az', 'A → Z']]});
     ART.views.o_setlist_hint = {read: () => '<p class="ar-note" style="margin:0">La setlist du soir (titres, rappels, invités) se note dans la fiche « Concert, représentation » quand elle est là.</p>', text: () => ''};
@@ -262,7 +263,7 @@
                 cols: [{key: 'who', label: 'Personne', type: 'person', w: 'm'}, {key: 'role', label: 'Rôle', w: 's', ph: 'maître, compagnon, apprenti'}, {key: 'work', label: 'Travail', w: 'l', ph: 'dessin, volutes, montage'}]}]},
             {key: 'states', label: 'États et restaurations', zone: 'main', fields: [{key: 'states', label: 'États et restaurations', secLabel: '🩺 États et restaurations', type: 'rows', view: 'states', star: true, section: true, addLabel: 'Un constat',
                 cols: [{key: 'date', label: 'Date', w: 's'}, {key: 'state', label: 'Constat, intervention', w: 'l'}, {key: 'by', label: 'Par', type: 'person', w: 'm'}, {key: 'doc', label: 'Rapport', w: 's'}]}]},
-            G.side('protection', 'Protection', '🏛', [['protection', 'Statut', 'select', {choices: PROT}], ['prot_date', 'Arrêté', 'date'], ['merimee', 'Base Mérimée', 'ident', {ph: 'PA19000…', href: v => /^(PA|IA|EA)\w+$/i.test(v) ? `https://pop.culture.gouv.fr/notice/merimee/${encodeURIComponent(v)}` : ''}],
+            G.side('protection', 'Protection', '🏛', [['protection', 'Statut', 'select', {choices: PROT}], ['prot_date', SENS('Arrêté', 'order'), 'date'], ['merimee', 'Base Mérimée', 'ident', {ph: 'PA19000…', href: v => /^(PA|IA|EA)\w+$/i.test(v) ? `https://pop.culture.gouv.fr/notice/merimee/${encodeURIComponent(v)}` : ''}],
                 ['palissy', 'Base Palissy (objet)', 'ident', {ph: 'PM19000…', h: 1, href: v => /^(PM|IM)\w+$/i.test(v) ? `https://pop.culture.gouv.fr/notice/palissy/${encodeURIComponent(v)}` : ''}], ['inventory', 'Inventaire', 'ident', {ph: 'IA19…', href: v => /^(IA|IM)\w+$/i.test(v) ? `https://pop.culture.gouv.fr/notice/merimee/${encodeURIComponent(v)}` : ''}]]),
             G.side('order', 'Commande', '💶', [['estimate', 'Devis', 'money'], ['paid', 'Payé', 'money'], ['paid_doc', 'Pièce', 'text', {ph: 'mandat'}], ['delay', 'Délais', 'text', {ph: '14 mois'}]]),
             ...(spec.groups || []), G.where(), G.prov(), G.expos(), G.biblio(), G.value()],
@@ -271,7 +272,7 @@
         filters: [store => [{id: 'mh', label: 'Protégée (MH)', group: 'Protection', type: 'check', test: (it, v) => !v || ['inscrit', 'classe'].includes(it.data.protection)}]]});
     ART.views.o_drawings = {read: (ctx, it, f, v) => (v || []).map(r => `<div><span class="ar-ochip"><i>📄</i>${esc([r.what, r.date].filter(Boolean).join(' · '))}</span>${r.where ? ` <small class="ar-g">${esc(r.where)}</small>` : ''}</div>`).join('')};
     OE.craft({key: 'o_ferronnerie', icon: '⚒️', label: 'Ferronnerie d’art', many: 'Pièces de ferronnerie', showMetier: true, sponsorPeople: true, metierPh: 'Ferronnier d’art',
-        kinds: [['grille', 'grille'], ['portail', 'portail'], ['rampe', 'rampe d’escalier'], ['balcon', 'balcon, garde-corps'], ['enseigne', 'enseigne'], ['marquise', 'marquise'], ['lustre', 'lustre, lanterne'], ['croix', 'croix, calvaire'], ['girouette', 'girouette'], ['penture', 'pentures, serrurerie'], ['mobilier', 'mobilier'], ['autre', 'autre']],
+        kinds: [['grille', SENS('grille', 'grille')], ['portail', 'portail'], ['rampe', 'rampe d’escalier'], ['balcon', 'balcon, garde-corps'], ['enseigne', 'enseigne'], ['marquise', 'marquise'], ['lustre', 'lustre, lanterne'], ['croix', 'croix, calvaire'], ['girouette', 'girouette'], ['penture', 'pentures, serrurerie'], ['mobilier', 'mobilier'], ['autre', 'autre']],
         matPh: 'fer puddlé, tôle repoussée, rehauts de feuille d’or', matLabel: 'Métal', partsPh: '2 vantaux + imposte', decorPh: 'volutes en C et S, armes de la ville, monogramme « RF »', unit: 'm',
         techniques: [['forge', 'forgé'], ['rive', 'rivé'], ['embreve', 'embrevé'], ['repousse', 'repoussé'], ['dore', 'doré'], ['soude', 'soudé'], ['cisele', 'ciselé'], ['estampe', 'estampé'], ['tordu', 'tordu, torsadé'], ['peint', 'peint'], ['galva', 'galvanisé, métallisé']],
         newData: () => ({metier: 'Ferronnier d’art', metier_domain: 'Métal', situation: 'place'})});

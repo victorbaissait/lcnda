@@ -3,6 +3,7 @@
  * Les faits : la page validée, le Code civil de 1804 (articles 37, 70 à 76, 166, 167, 388, 395, 407 à 410, 476 à 478) et le décret du 21 pluviôse an II. */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const K = root.LCNDA_ARCHIVES_PARLENT || (typeof require === 'function' ? require('./app-archives-parlent-core.js') : null); if (!K) return;
     const {T, C, plural, plat, cle, et, date, dit, an, selon, nf, court, arr} = K;
     const ARGENT = () => root.LCNDA_AUTREFOIS || (typeof require === 'function' ? require('./app-autrefois-engine.js') : null);
@@ -37,7 +38,7 @@
         exemple: () => ({motif: 'veuve', classe: 1832, numero: 87}),
         exempleCtx: () => ({personne: {id: 0, first: 'Pierre', last: 'DURAND', gender: 'male', naissance: {y: 1812}}, lieu: {id: 0, n: 'Villeneuve'}}),
         remplir: ctx => { const y = ctx.personne?.naissance.y, c = y ? y + 20 : 0; return c >= 1805 && c <= 1904 ? {classe: c} : {}; },
-        registre: (v, ctx) => { const c = v.classe; return {titre: c ? T('Tirage au sort, classe {c}', {c: String(c)}) : T('Tirage au sort'), cols: [[T('N°'), 62], [T('Nom'), 190], [T('Motif'), 270]], lignes: [[v.numero === '' || v.numero == null ? '…' : String(v.numero), ctx.nom, `[[${motifEcrit(v, ctx.R) || '…'}]]`]], hl: 0}; },
+        registre: (v, ctx) => { const c = v.classe; return {titre: c ? T('Tirage au sort, classe {c}', {c: String(c)}) : T('Tirage au sort'), cols: [[T('N°'), 62], [T('Nom'), 190], [SENS('Motif', 'reason'), 270]], lignes: [[v.numero === '' || v.numero == null ? '…' : String(v.numero), ctx.nom, `[[${motifEcrit(v, ctx.R) || '…'}]]`]], hl: 0}; },
         dessin: (v, ctx) => {
             const c = v.classe, P = ctx.personne; if (!c || c < 1805 || c > 1904) return null; const q = v.motif;
             const moi = {t: ctx.nom, p: T('né en {y}', {y: String(c - 20)}), s: 'moi'};
@@ -138,7 +139,7 @@
             {t: '🧍 Silhouettes des conscrits', p: 'le dessin des tailles', aller: {outil: 'silhouettes'}},
         ],
         reglages: [
-            {k: 'motifs', t: 'lignes', l: 'Tes motifs et leur conclusion', def: [], max: 12, ajout: '＋ Un motif', cols: [{k: 'm', t: 'texte', l: 'Motif', max: 80}, {k: 'c', t: 'texte', l: 'Ce qu’il prouve', max: 240}]},
+            {k: 'motifs', t: 'lignes', l: 'Tes motifs et leur conclusion', def: [], max: 12, ajout: '＋ Un motif', cols: [{k: 'm', t: 'texte', l: SENS('Motif', 'reason'), max: 80}, {k: 'c', t: 'texte', l: 'Ce qu’il prouve', max: 240}]},
             {k: 'marge', t: 'nombre', l: 'Marge des années de naissance du frère', def: 8, min: 0, max: 20, unite: 'ans'},
             {k: 'ajouter', t: 'cases', l: 'Ce que l’app propose d’ajouter à l’arbre', def: ['naissance', 'pere', 'frere', 'service'], choix: [['naissance', 'la naissance', '✓ une année d’un coup · ✗ approchée'], ['pere', 'le décès ou la naissance des parents', '✓ encadre une date · ✗ le motif peut être faux'], ['frere', 'le frère soldat', '✓ un enfant retrouvé · ✗ son prénom reste à chercher'], ['service', 'le numéro tiré et la taille', '✓ gardés avec le motif · ✗ une ligne de plus sur la fiche']]},
             {k: 'sante', t: 'choix', l: 'Les motifs de santé', def: 'prive', choix: [['prive', 'gardés pour toi', '✓ rien n’est proposé sur la fiche · ✗ tu l’écris toi-même si tu veux'], ['montre', 'comme les autres', '✓ tout est gardé · ✗ les invités peuvent le lire sur la fiche']]},

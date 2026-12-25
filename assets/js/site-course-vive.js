@@ -6,6 +6,7 @@
  * Entre deux images du même type, les nombres glissent. Les textes sont toujours échappés ; une image n'est acceptée qu'en data:image. */
 (function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     var STR = '\uE001', ID = '\uE002', IMG = '\uE003', seq = 0, PIC = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
     function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
     /** le dessin à la seconde sec */
@@ -30,7 +31,7 @@
         var view = el('div', 'lcc-view'), bar = el('div', 'lcc-bar'), play = el('button', 'lcc-play', '▶'), range = el('input', 'lcc-range'), out = el('output', 'lcc-year'), tip = el('div', 'lcc-tip');
         play.type = 'button'; range.type = 'range'; range.min = 0; range.max = c.dur; range.step = 'any'; range.setAttribute('aria-label', L.year || 'Année'); tip.hidden = true; tip.setAttribute('role', 'tooltip');
         bar.appendChild(play); bar.appendChild(range); bar.appendChild(out); box.textContent = ''; box.appendChild(view); box.appendChild(bar); box.appendChild(tip);
-        function label() { var on = !!(raf || timer); play.textContent = on ? '⏸' : '▶'; play.setAttribute('aria-label', on ? (L.pause || 'Mettre en pause') : (L.play || 'Lire')); play.title = play.getAttribute('aria-label'); }
+        function label() { var on = !!(raf || timer); play.textContent = on ? '⏸' : '▶'; play.setAttribute('aria-label', on ? (L.pause || 'Mettre en pause') : (L.play || SENS('Lire', 'play'))); play.title = play.getAttribute('aria-label'); }
         function show(s) { sec = Math.max(0, Math.min(c.dur, s)); view.innerHTML = svgAt(c, sec, uid); var y = yearAt(c, sec); range.value = sec; range.setAttribute('aria-valuetext', String(y)); out.textContent = y;
             marks().forEach(function (m) { if (!raf && !timer) m.setAttribute('tabindex', '0'); });
             if (px) { var e = document.elementFromPoint(px[0], px[1]); hover(e && view.contains(e) ? e : null); } }

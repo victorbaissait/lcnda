@@ -7,13 +7,14 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI, B = () => ext.cadastreBloc, C = () => ext.cadastre, esc = v => A().escapeHtml(v ?? '');
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const LAYS = [['com', 'Une carte par commune', '✓ toujours lisible, se fait tout seul · ✗ plusieurs cartes si tu as beaucoup de communes'], ['one', 'Toutes sur une seule carte', '✓ vue d’ensemble · ✗ des parcelles éloignées deviennent de simples points'],
         ['each', 'Une carte par parcelle', '✓ chaque terre en grand · ✗ plus de place'], ['mine', 'Je choisis : chaque parcelle va sur la carte que je veux', '✓ par exemple « Les terres » et « Les maisons » · ✗ à régler soi-même'], ['none', 'Sans carte, juste la liste', '✓ très court · ✗ on ne voit pas où c’est']];
     const LISTS = {by: [['own', 'la couleur de chaque parcelle'], ['role', 'le rôle'], ['nat', 'la nature (pré, vigne…)'], ['same', 'une seule couleur']],
-        fill: [['full', 'couleur pleine'], ['hatch', 'hachures'], ['dots', 'points'], ['none', 'contour seul']], dash: [['', 'continu'], ['8 5', 'tirets'], ['2 5', 'pointillé']],
+        fill: [['full', 'couleur pleine'], ['hatch', 'hachures'], ['dots', SENS('points', 'dots')], ['none', 'contour seul']], dash: [['', 'continu'], ['8 5', 'tirets'], ['2 5', 'pointillé']],
         lab: [['num', 'le numéro'], ['lieu', 'le lieu-dit'], ['surf', 'la surface'], ['date', 'les années'], ['', 'rien']],
         font: [['', 'celle de l’app'], ['Georgia, serif', 'à empattements'], ['Arial, sans-serif', 'sans empattements'], ['monospace', 'machine à écrire'], ['cursive', 'manuscrite']],
         side: [[1, '1'], [2, '2'], [3, '3']], ord: [['me', 'mon ordre (↑ ↓)'], ['date', 'par année'], ['surf', 'de la plus grande à la plus petite']],

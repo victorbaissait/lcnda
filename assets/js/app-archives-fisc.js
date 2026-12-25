@@ -4,6 +4,7 @@
  * Lois relues : 22 frimaire an VII, articles 14, 15, 21 (testaments), 24 (délais des déclarations), 57 (quittance), 69 (taux). */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const node = typeof module === 'object' && typeof require === 'function';
     const K = root.LCNDA_ARCHIVES_PARLENT || (typeof require === 'function' ? require('./app-archives-parlent-core.js') : null); if (!K) return;
     const {T, C, plural, date, dit, nf, et, an, arr, plat} = K;
@@ -98,7 +99,7 @@
             {k: 'her', t: 'lignes', l: 'Les héritiers nommés', ajout: '＋ Un héritier', max: 30, large: true, def: [], neuf: () => ({}), cols: [
                 {k: 'nom', t: 'texte', l: 'Nom', ph: 'Ex. Jean Durand', max: 120}, {k: 'part', t: 'texte', l: 'Sa part', ph: 'Ex. 1/3', max: 12},
                 {k: 'lien', t: 'choix', l: 'Son lien avec le mort', vide: true, choix: PART},
-                {k: 'mineur', t: 'case', l: 'Mineur'}, {k: 'metier', t: 'texte', l: 'Métier', max: 80, plus: true}, {k: 'adresse', t: 'texte', l: 'Demeure', max: 120, plus: true}, {k: 'qui', t: 'personne', l: 'Sa fiche', plus: true},
+                {k: 'mineur', t: 'case', l: SENS('Mineur', 'minor')}, {k: 'metier', t: 'texte', l: 'Métier', max: 80, plus: true}, {k: 'adresse', t: 'texte', l: 'Demeure', max: 120, plus: true}, {k: 'qui', t: 'personne', l: 'Sa fiche', plus: true},
             ]},
             {k: 'rev', t: 'nombre', l: 'Revenu par an, en francs', min: 0, max: 1e7},
             {k: 'usuf', t: 'choix', l: 'Usufruit du mari ou de la femme', vide: true, choix: [['', 'pas écrit'], ['quart', 'un quart'], ['moitie', 'la moitié'], ['tout', 'la totalité']]},
@@ -672,7 +673,7 @@
             const y = num(v.an), q = REG[v.q] ? v.q : 'controle', ok = y >= REG[q][1] && y <= REG[q][2], page = arr(ctx.R.page).filter(c => txt(c.col));
             const d = [txt(v.date), y || ''].filter(Boolean).join(' '), n1 = txt(v.nom1) || '…', n2 = txt(v.nom2), bien = [txt(v.bien), n2 ? T('de {n}', {n: n2}) : ''].filter(Boolean).join(', ');
             const line = q === 'controle' ? [[n1, n2].filter(Boolean).join(' · '), txt(v.notaire), d] : q === 'insinuation' ? [n1, n2, d] : [`${n1}, ${T(PAIE[v.qui || 'neveu'][0])}`, bien, livres(v) ? somme8(livres(v)) : ''];
-            const cols = page.length ? page.map(c => [txt(c.col), 1]) : {controle: [[T('Acte'), 215], [T('Notaire'), 150], [T('Date'), 170]], insinuation: [[T('Acte'), 215], [T('Pour qui'), 150], [T('Date'), 170]], centieme: [[T('Qui paie'), 170], [T('Bien'), 215], [T('Droit'), 110]]}[q];
+            const cols = page.length ? page.map(c => [txt(c.col), 1]) : {controle: [[T('Acte'), 215], [T('Notaire'), 150], [T('Date'), 170]], insinuation: [[T('Acte'), 215], [T('Pour qui'), 150], [T('Date'), 170]], centieme: [[T('Qui paie'), 170], [T('Bien'), 215], [SENS('Droit', 'duty'), 110]]}[q];
             const exist = {titre: y ? T('Ce qui existe en {y}', {y: String(y)}) : T('Les registres'), cols: [[T('Registre'), 150], [y ? T('En {y}', {y: String(y)}) : '', 330]], lignes: Object.entries(REG).filter(([k]) => !arr(ctx.R.regs).length || ctx.R.regs.includes(k)).map(([, x]) => [T(x[0]), !y ? '' : y >= x[1] && y <= x[2] ? `[[${T('✓ oui')}]] · ${T(x[3])}` : y < x[1] ? T('pas avant {y}', {y: String(x[1])}) : T('plus après 1791')])};
             return ok ? [{titre: T(REG[q][0]), cols, lignes: [line], hl: 0}, exist] : exist;
         },

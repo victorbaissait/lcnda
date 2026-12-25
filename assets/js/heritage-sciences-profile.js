@@ -6,6 +6,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => { const I = (typeof window !== 'undefined' ? window : globalThis).LCNDA_I18N; if (v) v = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x])); return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s); }; // 🌐 textes traduits (docs/I18N.md) ; nombres gardés tels quels
     const ART = window.LCNDA_ART; if (!ART?.define || !ART.sci) return;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -20,7 +21,7 @@
     const MROLE = [['directeur', i18n('directeur de thèse')], ['maitre', i18n('maître, patron')], ['postdoc', 'post-doc chez'], ['stage', 'stage chez'], ['autre', 'autre']];
     const MKIND = [['mission', '🧭 mission'], ['terrain', '🥾 terrain'], ['conference', `🎤 ${i18n('conférence invitée')}`], ['congres', `🏛 ${i18n('congrès')}`], ['cours', '🎓 cours, enseignement'], ['sejour', `✈️ ${i18n('séjour de recherche')}`], ['autre', '📎 autre']];
     const NAMED = [['espece', `🌿 ${i18n('espèce')}`], ['asteroide', `🪨 ${i18n('astéroïde')}`], ['mineral', `💎 ${i18n('minéral')}`], ['rue', '🛣 rue, place'], ['ecole', `🏫 ${i18n('école, lycée')}`], ['labo', `🏛 ${i18n('laboratoire, bâtiment')}`], ['prix', '🏆 prix'], ['lieu', `📍 ${i18n('lieu')}`], ['autre', '🏷 autre']];
-    const NOTEK = [['labo', i18n('carnets de laboratoire')], ['terrain', i18n('carnets de terrain')], ['correspondance', 'correspondance'], ['cours', i18n('notes de cours')], ['autre', 'autre']];
+    const NOTEK = [['labo', i18n('carnets de laboratoire')], ['terrain', i18n('carnets de terrain')], ['correspondance', SENS('correspondance', 'correspondence')], ['cours', i18n('notes de cours')], ['autre', 'autre']];
     SC.MKIND = MKIND; SC.NAMED = NAMED;
     ART.define({key: 'profile_scientist', icon: '🔬', label: i18n('Profil de scientifique'), many: i18n('Profils de scientifique'), domain: 'profile', hidden: true, linked: false, profile: 'scientist',
         groups: [
@@ -46,7 +47,7 @@
                 {key: 'thesis_director', label: i18n('Directeur de thèse'), type: 'person', star: true, roleWord: i18n('directeur de thèse')},
                 {key: 'thesis_codirector', label: 'Codirecteur', type: 'person', star: false, roleWord: i18n('codirecteur de thèse')},
                 {key: 'thesis_jury', label: 'Jury', type: 'people', star: true, addLabel: i18n('Un membre du jury'), rolePh: i18n('président, rapporteur…'), roleWord: i18n('jury de thèse')},
-                {key: 'thesis_mention', label: 'Mention', type: 'text', star: true, ph: 'très honorable'},
+                {key: 'thesis_mention', label: SENS('Mention', 'honours'), type: 'text', star: true, ph: 'très honorable'},
                 {key: 'thesis_doc', label: i18n('Le texte'), type: 'document', star: true},
                 {key: 'thesis_nnt', label: 'theses.fr', type: 'ident', star: true, ph: '1962TOU30012', href: v => /^[0-9A-Z]{8,16}$/.test(v) ? `https://theses.fr/${v}` : ''}]},
             {key: 'career', label: i18n('Laboratoires et postes'), zone: 'main', fields: [{key: 'positions', label: `🏛 ${i18n('Laboratoires et postes')}`, type: 'rows', star: true, addLabel: i18n('Un poste'), focus: 'from',

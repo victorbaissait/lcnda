@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
@@ -166,7 +167,7 @@
                             setSummary(body, `Voilà ce qui va entrer : <b>${esc(plural(p.persons.length, 'fiche'))}</b>, ${esc(plural(events, 'événement'))}, ${esc(plural(couples, 'couple'))}, ${esc(plural(kids, 'lien parent → enfant', 'liens parent → enfant'))}${p.stats.formulas ? ` — ${esc(plural(p.stats.formulas, 'formule ignorée', 'formules ignorées'))}` : ''}.`);
                             const name = k => { const x = byK.get(k); return x ? IM().personText(x) : '?'; };
                             const readD = d => { const r = d && UI().readDate ? UI().readDate(d) : null; return r && !r.ok ? ` <span class="ip-warn" title="${esc(r.label || '')}">⚠️</span>` : ''; };
-                            body.querySelector('[data-ip-prev]').innerHTML = `<table><thead><tr><th>Ligne</th><th>Personne</th><th>Naissance</th><th>Décès</th><th>Famille</th></tr></thead><tbody>${p.persons.slice(0, 12).map(x => {
+                            body.querySelector('[data-ip-prev]').innerHTML = `<table><thead><tr><th>${SENS('Ligne', 'row')}</th><th>Personne</th><th>Naissance</th><th>Décès</th><th>Famille</th></tr></thead><tbody>${p.persons.slice(0, 12).map(x => {
                                 const par = p.families.find(f => f.children.includes(x.k)), sp = p.families.filter(f => f.a === x.k || f.b === x.k).map(f => name(f.a === x.k ? f.b : f.a)).filter(n => n !== '?');
                                 const b = x.events.BIRT || x.events.CHR, d = x.events.DEAT || x.events.BURI;
                                 return `<tr><td>${x.row}</td><td><b>${esc(IM().personText(x))}</b>${x.sosa ? ` <span class="ui-badge is-sosa">${x.sosa}</span>` : ''}</td><td>${esc([b?.date, b?.place].filter(Boolean).join(', '))}${readD(b?.date)}</td><td>${esc([d?.date, d?.place].filter(Boolean).join(', '))}${readD(d?.date)}</td><td>${par ? `enfant ${deNom(esc([par.a, par.b].filter(Boolean).map(name).join(' et ')))}` : ''}${sp.length ? `${par ? ' · ' : ''}conjoint ${deNom(esc(sp.join(', ')))}` : ''}</td></tr>`;

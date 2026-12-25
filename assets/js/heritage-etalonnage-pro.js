@@ -346,7 +346,7 @@
             ${fd ? `${rangeF('fade.amt', 'Force', 0, 1, 0.02, fd.amt)}${adv(`<p class="etp-note">${esc(T('Retouche à la main, couche par couche :'))}</p><div class="etp-grid">${rangeF('fade.bal.0', 'Rouge', -1, 1, 0.02, fd.bal[0])}${rangeF('fade.bal.1', 'Vert', -1, 1, 0.02, fd.bal[1])}${rangeF('fade.bal.2', 'Bleu', -1, 1, 0.02, fd.bal[2])}</div>`, 'fade')}` : ''}
             <p class="etp-pc">✓ ${esc(T('grand-mère retrouve ses vraies couleurs'))} · ✗ ${esc(T('ne recrée pas une couleur complètement disparue'))}</p>`, !!fd));
         const fl = g.film || {};
-        out.push(sec('film', '🌫️ Rendu film', `<div class="etp-grid"><label class="etp-f"><span>${esc(T('Tirage'))}</span>${sel('film.look', E().PRINTS, fl.look || '')}</label>${fl.look ? rangeF('film.amt', 'Force du tirage', 0, 1, 0.02, fl.amt ?? 1) : ''}
+        out.push(sec('film', '🌫️ Rendu film', `<div class="etp-grid"><label class="etp-f"><span>${esc(T('Tirage', {ctx: 'print'}))}</span>${sel('film.look', E().PRINTS, fl.look || '')}</label>${fl.look ? rangeF('film.amt', 'Force du tirage', 0, 1, 0.02, fl.amt ?? 1) : ''}
             <label class="etp-f"><span>${esc(T('Grain (sensibilité)'))}</span>${sel('film.iso', E().ISOS.map(v => [v, v ? `${v} ISO` : T('Aucun')]), fl.iso || 0)}</label>${rangeF('film.hal', 'Halo autour des lumières', 0, 1, 0.02, fl.hal || 0)}${rangeF('film.bloom', 'Flou des hautes lumières', 0, 1, 0.02, fl.bloom || 0)}</div>
             <p class="etp-pc">✓ ${esc(T('un film de famille homogène'))} · ✗ ${esc(T('à doser'))}</p>`, !!g.film));
         const pf = prefs(), ver = c.gradeVer || 'A', still = (P.gradeStills || []).length;

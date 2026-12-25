@@ -318,7 +318,7 @@ function picker_graphs(PDO $pdo, string $q, int $offset, int $limit, array $opts
     $places = graphs_places($pdo, $rows);
     return ['total' => $total, 'items' => array_map(static function ($r) use ($places) {
         $n = $places[(string) $r['uid']]['n'] ?? 0;
-        $what = GRAPH_KIND_LABELS[(string) $r['kind']] ?? 'Graphique';
+        $what = i18n_sens(GRAPH_KIND_LABELS, ['journey' => 'journey'])[(string) $r['kind']] ?? 'Graphique';
         $meta = implode(' · ', array_filter([trim($what . ((string) $r['draw_label'] !== '' ? ' · ' . $r['draw_label'] : '')), (string) $r['data_label'],
             $n ? 'posé à ' . picker_plural($n, 'endroit') : 'posé nulle part']));
         return ['kind' => 'graph', 'id' => (int) $r['id'], 'uid' => (string) $r['uid'], 'title' => trim((string) $r['name']) ?: 'Mon graphique',

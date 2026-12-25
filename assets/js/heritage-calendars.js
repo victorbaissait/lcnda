@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -324,7 +325,7 @@
                 <label data-k="reminder">Catégorie<input name="category" placeholder="Archives, Famille…"></label>
                 <label data-k="atelier_task">Projet<select name="project">${projects.map(pr => `<option value="${pr.id}">${esc(pr.title)}</option>`).join('') || '<option value="">(aucun projet)</option>'}</select></label>
                 <label class="span-2" data-k="archive_visit reminder courrier">${i18n('Notes')}<textarea name="notes" rows="3"></textarea></label></div>`,
-            onOpen: d => { const sync = () => { const k = d.querySelector('[name=kind]').value; d.querySelectorAll('[data-k]').forEach(el => { el.hidden = !(el.dataset.k === 'all' || el.dataset.k.split(' ').includes(k)); }); d.querySelector('[name=title]').closest('label').firstChild.textContent = k === 'courrier' ? 'Objet' : 'Titre'; };
+            onOpen: d => { const sync = () => { const k = d.querySelector('[name=kind]').value; d.querySelectorAll('[data-k]').forEach(el => { el.hidden = !(el.dataset.k === 'all' || el.dataset.k.split(' ').includes(k)); }); d.querySelector('[name=title]').closest('label').firstChild.textContent = k === 'courrier' ? SENS('Objet', 'subject') : 'Titre'; };
                 d.querySelector('[name=kind]').addEventListener('change', sync); sync(); },
             onSubmit: async form => {
                 const f = Object.fromEntries(new FormData(form)), k = f.kind, def = KINDS.find(x => x[0] === k);

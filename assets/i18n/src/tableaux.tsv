@@ -248,10 +248,10 @@ Dans l’Atelier ¦ In the Workshop ¦ En el Taller ¦ In der Werkstatt ¦ Nel L
 ＋ Nouveau tableau ici ¦ ＋ New board here ¦ ＋ Nuevo tablero aquí ¦ ＋ Neues Board hier ¦ ＋ Nuova lavagna qui ¦ ＋ Novo quadro aqui ¦ ＋ Nowa tablica tutaj ¦ ＋ Nieuw bord hier
 Un tableau libre pour cette recherche : notes, flèches, photos, fiches… Tu peux en faire plusieurs (une « partie » chacun). ¦ A free board for this research: notes, arrows, photos, records… You can make several (one “part” each). ¦ Un tablero libre para esta investigación: notas, flechas, fotos, fichas… Puedes hacer varios (una «parte» cada uno). ¦ Ein freies Board für diese Recherche: Notizen, Pfeile, Fotos, Einträge… Du kannst mehrere anlegen (je ein „Teil“). ¦ Una lavagna libera per questa ricerca: note, frecce, foto, schede… Puoi farne diverse (una «parte» ciascuna). ¦ Um quadro livre para esta pesquisa: notas, setas, fotos, fichas… Podes fazer vários (uma «parte» cada). ¦ Wolna tablica do tego poszukiwania: notatki, strzałki, zdjęcia, karty… Możesz zrobić kilka (każda to „część”). ¦ Een vrij bord voor dit onderzoek: notities, pijlen, foto’s, profielen… Je kunt er meerdere maken (elk een ‘deel’).
 enquêtes ¦ investigations ¦ investigaciones ¦ Recherchen ¦ indagini ¦ investigações ¦ śledztwa ¦ onderzoeken
-TABLEAU ¦ BOARD ¦ TABLERO ¦ BOARD ¦ LAVAGNA ¦ QUADRO ¦ TABLICA ¦ BORD
+TABLEAU ¦ BOARD ¦ TABLERO ¦ PINNWAND ¦ TABELLONE ¦ QUADRO ¦ TABLICA ¦ BORD
 TABLEAUX ¦ BOARDS ¦ TABLEROS ¦ BOARDS ¦ LAVAGNE ¦ QUADROS ¦ TABLICE ¦ BORDEN
 Ranger le tableau ¦ Store the board ¦ Guardar el tablero ¦ Board ablegen ¦ Colloca la lavagna ¦ Arrumar o quadro ¦ Umieść tablicę ¦ Bord opbergen
-Ranger ¦ Store ¦ Guardar ¦ Ablegen ¦ Colloca ¦ Arrumar ¦ Umieść ¦ Opbergen
+Ranger ¦ File ¦ Archivar ¦ Ablegen ¦ Archivia ¦ Arquivar ¦ Umieść ¦ Opbergen
 Laquelle ¦ Which one ¦ Cuál ¦ Welche ¦ Quale ¦ Qual ¦ Które ¦ Welke
 (facultatif : pour avoir plusieurs tableaux, « Piste 1 », « Les témoins »…) ¦ (optional: to have several boards, “Lead 1”, “The witnesses”…) ¦ (opcional: para tener varios tableros, «Pista 1», «Los testigos»…) ¦ (optional: für mehrere Boards, „Spur 1“, „Die Zeugen“…) ¦ (facoltativo: per avere più lavagne, «Pista 1», «I testimoni»…) ¦ (opcional: para ter vários quadros, «Pista 1», «As testemunhas»…) ¦ (opcjonalnie: aby mieć kilka tablic, „Trop 1”, „Świadkowie”…) ¦ (optioneel: om meerdere borden te hebben, ‘Spoor 1’, ‘De getuigen’…)
 (facultatif : piste 1, les témoins, la branche paternelle…) ¦ (optional: lead 1, the witnesses, the paternal branch…) ¦ (opcional: pista 1, los testigos, la rama paterna…) ¦ (optional: Spur 1, die Zeugen, der väterliche Zweig…) ¦ (facoltativo: pista 1, i testimoni, il ramo paterno…) ¦ (opcional: pista 1, as testemunhas, o ramo paterno…) ¦ (opcjonalnie: trop 1, świadkowie, gałąź ojca…) ¦ (optioneel: spoor 1, de getuigen, de vaderlijke tak…)
@@ -440,7 +440,7 @@ Répartir ¦ Distribute ¦ Repartir ¦ Verteilen ¦ Distribuisci ¦ Distribuir �
 Dégrouper ¦ Ungroup ¦ Desagrupar ¦ Gruppierung aufheben ¦ Separa ¦ Desagrupar ¦ Rozgrupuj ¦ Degroeperen
 Faire de ce dessin une forme à toi (réutilisable) ¦ Turn this drawing into your own shape (reusable) ¦ Convertir este dibujo en una forma tuya (reutilizable) ¦ Aus dieser Zeichnung eine eigene Form machen (wiederverwendbar) ¦ Trasforma questo disegno in una tua forma (riutilizzabile) ¦ Fazer deste desenho uma forma tua (reutilizável) ¦ Zrób z tego rysunku własny kształt (wielokrotnego użytku) ¦ Van deze tekening een eigen vorm maken (herbruikbaar)
 ✏️ En faire une forme ¦ ✏️ Make it a shape ¦ ✏️ Convertirlo en forma ¦ ✏️ Eine Form daraus machen ¦ ✏️ Farne una forma ¦ ✏️ Fazer dele uma forma ¦ ✏️ Zrób z tego kształt ¦ ✏️ Er een vorm van maken
-Devant ¦ Front ¦ Delante ¦ Vorne ¦ Davanti ¦ À frente ¦ Na wierzch ¦ Voor
+Devant ¦ Front ¦ Delante ¦ Vorne ¦ Davanti ¦ À frente ¦ Przód ¦ Voorkant
 Derrière ¦ Back ¦ Detrás ¦ Hinten ¦ Dietro ¦ Atrás ¦ Pod spód ¦ Achter
 Image du web ¦ Web image ¦ Imagen de la web ¦ Bild aus dem Web ¦ Immagine dal web ¦ Imagem da web ¦ Obraz z sieci ¦ Afbeelding van het web
 Lien web ¦ Web link ¦ Vínculo web ¦ Weblink ¦ Link web ¦ Ligação web ¦ Link www ¦ Weblink
@@ -635,7 +635,7 @@ Maison et objets ¦ Home and objects ¦ Casa y objetos ¦ Haus und Gegenstände 
 Vêtements et parures ¦ Clothing and adornments ¦ Ropa y adornos ¦ Kleidung und Schmuck ¦ Abiti e ornamenti ¦ Roupa e adornos ¦ Ubrania i ozdoby ¦ Kleding en sieraden
 Métiers et outils ¦ Trades and tools ¦ Oficios y herramientas ¦ Berufe und Werkzeuge ¦ Mestieri e attrezzi ¦ Ofícios e ferramentas ¦ Zawody i narzędzia ¦ Beroepen en gereedschap
 Transports et voyages ¦ Transport and travel ¦ Transportes y viajes ¦ Verkehr und Reisen ¦ Trasporti e viaggi ¦ Transportes e viagens ¦ Transport i podróże ¦ Vervoer en reizen
-Nature ¦ Nature ¦ Naturaleza ¦ Natur ¦ Natura ¦ Natureza ¦ Przyroda ¦ Natuur
+Nature ¦ Type ¦ Tipo ¦ Art ¦ Tipo ¦ Tipo ¦ Rodzaj ¦ Aard
 Météo et ciel ¦ Weather and sky ¦ Tiempo y cielo ¦ Wetter und Himmel ¦ Meteo e cielo ¦ Meteorologia e céu ¦ Pogoda i niebo ¦ Weer en lucht
 Cuisine et repas ¦ Cooking and meals ¦ Cocina y comidas ¦ Küche und Mahlzeiten ¦ Cucina e pasti ¦ Cozinha e refeições ¦ Kuchnia i posiłki ¦ Koken en maaltijden
 Musique, jeux et sport ¦ Music, games and sport ¦ Música, juegos y deporte ¦ Musik, Spiele und Sport ¦ Musica, giochi e sport ¦ Música, jogos e desporto ¦ Muzyka, gry i sport ¦ Muziek, spelletjes en sport
@@ -740,7 +740,7 @@ Chercher une forme (flèche, cœur, étoile…) ¦ Search for a shape (arrow, he
 ⬠ À partir d’une forme ¦ ⬠ From a shape ¦ ⬠ A partir de una forma ¦ ⬠ Aus einer Form ¦ ⬠ Da una forma ¦ ⬠ A partir de uma forma ¦ ⬠ Z kształtu ¦ ⬠ Vanuit een vorm
 ✒️ Tracée à la plume ¦ ✒️ Drawn with the pen ¦ ✒️ Trazada con la pluma ¦ ✒️ Mit der Feder gezeichnet ¦ ✒️ Tracciata con la penna ¦ ✒️ Traçada com a caneta ¦ ✒️ Narysowany piórem ¦ ✒️ Getekend met de pen
 Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer. ¦ Draw the arrowhead pointing right (→): click for a corner, click and drag for a curve, click the first point to close. ¦ Traza la punta mirando a la derecha (→): clic para una esquina, clic y arrastrar para una curva, clic en el primer punto para cerrar. ¦ Zeichne die Spitze nach rechts zeigend (→): Klick für eine Ecke, Klicken und Ziehen für eine Rundung, Klick auf den ersten Punkt zum Schließen. ¦ Traccia la punta rivolta a destra (→): clic per un angolo, clic e trascina per una curva, clic sul primo punto per chiudere. ¦ Traça a ponta virada para a direita (→): clique para um canto, clicar e arrastar para uma curva, clique no primeiro ponto para fechar. ¦ Narysuj grot skierowany w prawo (→): klik – narożnik, kliknij i przeciągnij – łuk, klik w pierwszy punkt – zamknięcie. ¦ Teken de pijlpunt naar rechts (→): klik voor een hoek, klik en sleep voor een bocht, klik op het eerste punt om te sluiten.
-Accrochée ¦ Attached ¦ Enganchada ¦ Befestigt ¦ Agganciata ¦ Presa ¦ Zaczepiony ¦ Vastgemaakt
+Accrochée ¦ Hung ¦ Colgada ¦ Aufgehängt ¦ Appesa ¦ Pendurada ¦ Zawieszona ¦ Opgehangen
 par la pointe (au bout du trait) ¦ by the tip (at the end of the line) ¦ por la punta (al final de la línea) ¦ an der Spitze (am Ende der Linie) ¦ per la punta (in fondo alla linea) ¦ pela ponta (no fim da linha) ¦ za czubek (na końcu linii) ¦ aan de punt (aan het eind van de lijn)
 presque au bout ¦ almost at the end ¦ casi al final ¦ fast am Ende ¦ quasi in fondo ¦ quase no fim ¦ prawie na końcu ¦ bijna aan het eind
 par le milieu ¦ by the middle ¦ por el centro ¦ in der Mitte ¦ dal centro ¦ pelo meio ¦ za środek ¦ in het midden
@@ -794,7 +794,7 @@ Imposer une couleur ¦ Force a colour ¦ Imponer un color ¦ Farbe festlegen ¦ 
 plein ¦ solid ¦ continuo ¦ durchgezogen ¦ continuo ¦ contínuo ¦ ciągła ¦ doorgetrokken
 tirets ¦ dashes ¦ guiones ¦ Striche ¦ trattini ¦ tracejado ¦ kreski ¦ streepjes
 longs tirets ¦ long dashes ¦ guiones largos ¦ lange Striche ¦ trattini lunghi ¦ tracejado longo ¦ długie kreski ¦ lange streepjes
-points ¦ dots ¦ puntos ¦ Punkte ¦ punti ¦ pontos ¦ kropki ¦ stippen
+points ¦ points ¦ puntos ¦ Punkte ¦ punti ¦ pontos ¦ punkty ¦ punten
 tiret-point ¦ dash-dot ¦ guion-punto ¦ Strich-Punkt ¦ tratto-punto ¦ traço-ponto ¦ kreska-kropka ¦ streep-punt
 ＋ Nouveau pinceau ¦ ＋ New brush ¦ ＋ Nuevo pincel ¦ ＋ Neuer Pinsel ¦ ＋ Nuovo pennello ¦ ＋ Novo pincel ¦ ＋ Nowy pędzel ¦ ＋ Nieuw penseel
 La place de chaque partie, puis l’ordre de tout ce qu’on voit dans un tableau ; décoche pour cacher. Glisse les lignes, ou ↑ ↓. ¦ The position of each part, then the order of everything you see in a board; untick to hide. Drag the rows, or ↑ ↓. ¦ El lugar de cada parte y luego el orden de todo lo que se ve en un tablero; desmarca para ocultar. Arrastra las filas, o ↑ ↓. ¦ Der Platz jedes Teils, dann die Reihenfolge von allem, was man in einem Board sieht; Häkchen weg zum Ausblenden. Zieh die Zeilen oder ↑ ↓. ¦ Il posto di ogni parte, poi l’ordine di tutto ciò che si vede in una lavagna; togli la spunta per nascondere. Trascina le righe, o ↑ ↓. ¦ O lugar de cada parte e depois a ordem de tudo o que se vê num quadro; desmarca para ocultar. Arrasta as linhas, ou ↑ ↓. ¦ Miejsce każdej części, a potem kolejność wszystkiego, co widać na tablicy; odznacz, aby ukryć. Przeciągaj wiersze lub ↑ ↓. ¦ De plaats van elk deel, dan de volgorde van alles wat je in een bord ziet; vink uit om te verbergen. Sleep de rijen, of ↑ ↓.
@@ -1612,7 +1612,7 @@ forme|Relation un à un ¦ One-to-one relation ¦ Relación uno a uno ¦ 1:1-Bez
 forme|Couronne ronde ¦ Round crown ¦ Corona redonda ¦ Runde Krone ¦ Corona rotonda ¦ Coroa redonda ¦ Okrągła korona ¦ Ronde kroon
 forme|Blason à l’épée ¦ Coat of arms with sword ¦ Escudo con espada ¦ Wappen mit Schwert ¦ Stemma con spada ¦ Brasão com espada ¦ Herb z mieczem ¦ Wapen met zwaard
 forme|Blason à la croix ¦ Coat of arms with cross ¦ Escudo con cruz ¦ Wappen mit Kreuz ¦ Stemma con croce ¦ Brasão com cruz ¦ Herb z krzyżem ¦ Wapen met kruis
-forme|Écu parti ¦ Party shield ¦ Escudo partido ¦ Gespaltener Schild ¦ Scudo partito ¦ Escudo partido ¦ Tarcza dzielona w słup ¦ Gedeeld schild
+forme|Écu parti ¦ Party per pale shield ¦ Escudo partido ¦ Gespaltener Schild ¦ Scudo partito ¦ Escudo partido ¦ Tarcza dzielona w słup ¦ Gedeeld schild
 forme|Croix de Bolnissi ¦ Bolnisi cross ¦ Cruz de Bolnisi ¦ Bolnisi-Kreuz ¦ Croce di Bolnisi ¦ Cruz de Bolnisi ¦ Krzyż z Bolnisi ¦ Bolnisi-kruis
 forme|Crâne ¦ Skull ¦ Calavera ¦ Totenkopf ¦ Teschio ¦ Caveira ¦ Czaszka ¦ Schedel
 forme|Parchemin et clé ¦ Scroll and key ¦ Pergamino y llave ¦ Schriftrolle und Schlüssel ¦ Pergamena e chiave ¦ Pergaminho e chave ¦ Zwój i klucz ¦ Perkament en sleutel
@@ -3829,7 +3829,7 @@ Ajouter un tableau existant ¦ Add an existing board ¦ Añadir un tablero exist
 Tableau « {t} » ajouté ici. ¦ Board “{t}” added here. ¦ Tablero «{t}» añadido aquí. ¦ Tafel „{t}“ hier hinzugefügt. ¦ Lavagna «{t}» aggiunta qui. ¦ Quadro «{t}» adicionado aqui. ¦ Tablica „{t}” dodana tutaj. ¦ Bord ‘{t}’ hier toegevoegd.
 # 🧵 fil rouge, 🏷 tampons de solidité, 🔎 ce qui manque, 🧮 calculette d'âge, ☐ liste à cocher (heritage-boards.js)
 même témoin ¦ same witness ¦ mismo testigo ¦ gleicher Zeuge ¦ stesso testimone ¦ mesma testemunha ¦ ten sam świadek ¦ zelfde getuige
-même parrain ¦ same godfather ¦ mismo padrino ¦ gleicher Pate ¦ stesso padrino ¦ mesmo padrinho ¦ ten sam ojciec chrzestny ¦ zelfde peetoom
+même parrain ¦ same godfather ¦ mismo padrino ¦ gleicher Pate ¦ stesso padrino ¦ mesmo padrinho ¦ ten sam ojciec chrzestny ¦ zelfde peetvader
 même maison ¦ same house ¦ misma casa ¦ gleiches Haus ¦ stessa casa ¦ mesma casa ¦ ten sam dom ¦ zelfde huis
 ({n} si son anniversaire n’était pas encore passé) ¦ ({n} if the birthday had not yet passed) ¦ ({n} si aún no había pasado su cumpleaños) ¦ ({n}, falls der Geburtstag noch nicht war) ¦ ({n} se il compleanno non era ancora passato) ¦ ({n} se o aniversário ainda não tinha passado) ¦ ({n}, jeśli urodziny jeszcze nie minęły) ¦ ({n} als de verjaardag nog niet voorbij was)
 Calculette d’âge ¦ Age calculator ¦ Calculadora de edad ¦ Altersrechner ¦ Calcolatore d’età ¦ Calculadora de idade ¦ Kalkulator wieku ¦ Leeftijdscalculator

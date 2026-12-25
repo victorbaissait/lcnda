@@ -90,7 +90,7 @@ Téléphone portable ¦ Mobile phone ¦ Teléfono móvil ¦ Handy ¦ Cellulare �
 Téléphone fixe ¦ Landline ¦ Teléfono fijo ¦ Festnetz ¦ Telefono fisso ¦ Telefone fixo ¦ Telefon stacjonarny ¦ Vaste telefoon
 Réunion de famille ¦ Family reunion ¦ Reunión familiar ¦ Familientreffen ¦ Raduno di famiglia ¦ Encontro de família ¦ Zjazd rodzinny ¦ Familiereünie
 Pas encore contacté ¦ Not contacted yet ¦ Aún no contactado ¦ Noch nicht kontaktiert ¦ Non ancora contattato ¦ Ainda não contactado ¦ Jeszcze bez kontaktu ¦ Nog niet benaderd
-Invité ¦ Invited ¦ Invitado ¦ Eingeladen ¦ Invitato ¦ Convidado ¦ Zaproszony ¦ Uitgenodigd
+Invité ¦ Guest ¦ Invitado ¦ Gast ¦ Invitato ¦ Convidado ¦ Gość ¦ Gast
 Présence confirmée ¦ Attendance confirmed ¦ Asistencia confirmada ¦ Teilnahme bestätigt ¦ Presenza confermata ¦ Presença confirmada ¦ Obecność potwierdzona ¦ Aanwezigheid bevestigd
 Ne participe pas ¦ Not attending ¦ No participa ¦ Nimmt nicht teil ¦ Non partecipa ¦ Não participa ¦ Nie bierze udziału ¦ Doet niet mee
 À contacter ¦ To contact ¦ Por contactar ¦ Zu kontaktieren ¦ Da contattare ¦ A contactar ¦ Do skontaktowania ¦ Te benaderen
@@ -240,7 +240,7 @@ Les changements remplacent ce lien. ¦ The changes replace this link. ¦ Los cam
 Pays lié, si utile ¦ Related country, if useful ¦ País vinculado, si sirve ¦ Zugehöriges Land, falls nützlich ¦ Paese collegato, se utile ¦ País ligado, se útil ¦ Powiązany kraj, jeśli przydatny ¦ Bijbehorend land, indien nuttig
 France, Belgique… ¦ France, Belgium… ¦ Francia, Bélgica… ¦ Frankreich, Belgien… ¦ Francia, Belgio… ¦ França, Bélgica… ¦ Francja, Belgia… ¦ Frankrijk, België…
 Accès ¦ Access ¦ Acceso ¦ Zugang ¦ Accesso ¦ Acesso ¦ Dostęp ¦ Toegang
-Public ¦ Public ¦ Público ¦ Öffentlich ¦ Pubblico ¦ Público ¦ Publiczny ¦ Openbaar
+Public ¦ Audience ¦ Público ¦ Publikum ¦ Pubblico ¦ Público ¦ Publiczność ¦ Publiek
 privé ¦ private ¦ privado ¦ privat ¦ privato ¦ privado ¦ prywatny ¦ privé
 Privé ¦ Private ¦ Privado ¦ Privat ¦ Privato ¦ Privado ¦ Prywatny ¦ Privé
 Coût ¦ Cost ¦ Coste ¦ Kosten ¦ Costo ¦ Custo ¦ Koszt ¦ Kosten
@@ -267,7 +267,7 @@ Piste, lien ou source ¦ Lead, link or source ¦ Pista, enlace o fuente ¦ Spur,
 Envoyé le ¦ Sent on ¦ Enviado el ¦ Gesendet am ¦ Inviato il ¦ Enviado em ¦ Wysłano ¦ Verzonden op
 Envoyé le {date} ¦ Sent on {date} ¦ Enviado el {date} ¦ Gesendet am {date} ¦ Inviato il {date} ¦ Enviado em {date} ¦ Wysłano {date} ¦ Verzonden op {date}
 Coordonnées ¦ Contact details ¦ Datos de contacto ¦ Kontaktdaten ¦ Recapiti ¦ Contactos ¦ Dane kontaktowe ¦ Contactgegevens
-Réunion ¦ Reunion ¦ Reunión ¦ Treffen ¦ Raduno ¦ Encontro ¦ Zjazd ¦ Reünie
+Réunion ¦ Reunion ¦ Reunión ¦ Treffen ¦ Raduno ¦ Reunião ¦ Zjazd ¦ Reünie
 N° d’Aboville ¦ d’Aboville no. ¦ N.º d’Aboville ¦ d’Aboville-Nr. ¦ N. d’Aboville ¦ N.º d’Aboville ¦ Nr d’Aboville ¦ d’Aboville-nr.
 Résumé ¦ Summary ¦ Resumen ¦ Zusammenfassung ¦ Riepilogo ¦ Resumo ¦ Podsumowanie ¦ Samenvatting
 Personne non rattachée ¦ Unlinked person ¦ Persona no vinculada ¦ Nicht verknüpfte Person ¦ Persona non collegata ¦ Pessoa não ligada ¦ Osoba niepowiązana ¦ Niet-gekoppelde persoon
@@ -696,7 +696,7 @@ Document d’archives ¦ Archive document ¦ Documento de archivo ¦ Archivdokum
 📖 en cours de lecture ¦ 📖 currently reading ¦ 📖 leyendo ¦ 📖 wird gelesen ¦ 📖 in lettura ¦ 📖 a ler ¦ 📖 w trakcie czytania ¦ 📖 aan het lezen
 ✅ exploité ¦ ✅ used ¦ ✅ aprovechado ¦ ✅ ausgewertet ¦ ✅ sfruttato ¦ ✅ aproveitado ¦ ✅ wykorzystane ¦ ✅ verwerkt
 idée ¦ idea ¦ idea ¦ Idee ¦ idea ¦ ideia ¦ pomysł ¦ idee
-plan ¦ outline ¦ esquema ¦ Gliederung ¦ schema ¦ plano ¦ plan ¦ opzet
+plan ¦ plan ¦ plano ¦ Plan ¦ piano ¦ plano ¦ plan ¦ plan
 premier jet ¦ first draft ¦ primer borrador ¦ erster Entwurf ¦ prima stesura ¦ primeira versão ¦ pierwsza wersja ¦ eerste versie
 relu ¦ proofread ¦ revisado ¦ gegengelesen ¦ riletto ¦ revisto ¦ przeczytane ¦ nagelezen
 fini ¦ finished ¦ terminado ¦ fertig ¦ finito ¦ terminado ¦ gotowe ¦ klaar
@@ -738,7 +738,7 @@ Réglages → Atelier de recherche ¦ Settings → Research workshop ¦ Ajustes 
 ENQUÊTES ¦ INVESTIGATIONS ¦ INVESTIGACIONES ¦ RECHERCHEN ¦ INDAGINI ¦ INVESTIGAÇÕES ¦ ŚLEDZTWA ¦ ONDERZOEKEN
 Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte. ¦ To write a thesis, a book, an article or prepare an exhibition: a project, its folders and subfolders without limit (parts, chapters, sources…), and everything you put in them — references, archives, engravings, quotes, notes, people from your database, places, dates, tasks, drafts. Ready-made bibliography, timeline, map. ¦ Para escribir una tesis, un libro, un artículo o preparar una exposición: un proyecto, sus carpetas y subcarpetas sin límite (partes, capítulos, fuentes…) y todo lo que guardes en ellas — referencias, archivos, grabados, citas, notas, personas de tu base, lugares, fechas, tareas, borradores. Bibliografía lista, cronología, mapa. ¦ Um eine Dissertation, ein Buch, einen Artikel zu schreiben oder eine Ausstellung vorzubereiten: ein Projekt, seine Ordner und Unterordner ohne Grenze (Teile, Kapitel, Quellen…) und alles, was du hineinlegst — Referenzen, Archive, Stiche, Zitate, Notizen, Personen aus deiner Datenbank, Orte, Daten, Aufgaben, Entwürfe. Fertige Bibliografie, Zeitleiste, Karte. ¦ Per scrivere una tesi, un libro, un articolo o preparare una mostra: un progetto, le sue cartelle e sottocartelle senza limiti (parti, capitoli, fonti…) e tutto ciò che vi metti — riferimenti, archivi, incisioni, citazioni, note, persone della tua base, luoghi, date, attività, bozze. Bibliografia pronta, cronologia, mappa. ¦ Para escrever uma tese, um livro, um artigo ou preparar uma exposição: um projeto, as suas pastas e subpastas sem limite (partes, capítulos, fontes…) e tudo o que lá guardas — referências, arquivos, gravuras, citações, notas, pessoas da tua base, lugares, datas, tarefas, rascunhos. Bibliografia pronta, cronologia, mapa. ¦ Aby napisać pracę, książkę, artykuł lub przygotować wystawę: projekt, jego foldery i podfoldery bez ograniczeń (części, rozdziały, źródła…) i wszystko, co w nich umieścisz — odnośniki, archiwa, ryciny, cytaty, notatki, osoby z twojej bazy, miejsca, daty, zadania, szkice. Gotowa bibliografia, chronologia, mapa. ¦ Om een proefschrift, boek of artikel te schrijven of een tentoonstelling voor te bereiden: een project, zijn mappen en submappen zonder limiet (delen, hoofdstukken, bronnen…) en alles wat je erin zet — verwijzingen, archieven, gravures, citaten, notities, personen uit je database, plaatsen, data, taken, concepten. Kant-en-klare bibliografie, tijdlijn, kaart.
 Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ». ¦ For example “The peep-show showmen, 18th–19th centuries”. ¦ Por ejemplo «Los mostradores de vistas ópticas, siglos XVIII-XIX». ¦ Zum Beispiel „Die Guckkastenmänner, 18.–19. Jahrhundert“. ¦ Per esempio «I mostratori di vedute ottiche, secoli XVIII-XIX». ¦ Por exemplo «Os mostradores de vistas óticas, séculos XVIII-XIX». ¦ Na przykład „Pokazywacze widoków optycznych, XVIII–XIX wiek”. ¦ Bijvoorbeeld ‘De kijkkastvertoners, 18e-19e eeuw’.
-Mémoire ¦ Dissertation ¦ Trabajo de fin de estudios ¦ Abschlussarbeit ¦ Tesina ¦ Dissertação ¦ Praca dyplomowa ¦ Scriptie
+Mémoire ¦ Memory ¦ Memoria ¦ Erinnerung ¦ Memoria ¦ Memória ¦ Pamięć ¦ Geheugen
 Exposition ¦ Exhibition ¦ Exposición ¦ Ausstellung ¦ Mostra ¦ Exposição ¦ Wystawa ¦ Tentoonstelling
 Nouveau projet ¦ New project ¦ Nuevo proyecto ¦ Neues Projekt ¦ Nuovo progetto ¦ Novo projeto ¦ Nowy projekt ¦ Nieuw project
 Modifier le projet ¦ Edit the project ¦ Editar el proyecto ¦ Projekt bearbeiten ¦ Modifica il progetto ¦ Editar o projeto ¦ Edytuj projekt ¦ Project bewerken
@@ -1019,7 +1019,7 @@ un mot, un nom… ¦ a word, a name… ¦ una palabra, un nombre… ¦ ein Wort,
 Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset… ¦ Le Goff, Basset…
 nom du dossier (avec ses sous-dossiers) ¦ folder name (with its subfolders) ¦ nombre de la carpeta (con sus subcarpetas) ¦ Ordnername (mit Unterordnern) ¦ nome della cartella (con le sottocartelle) ¦ nome da pasta (com as subpastas) ¦ nazwa folderu (z podfolderami) ¦ mapnaam (met submappen)
 Inverser : tout sauf ça ¦ Invert: everything except this ¦ Invertir: todo menos esto ¦ Umkehren: alles außer dem ¦ Inverti: tutto tranne questo ¦ Inverter: tudo menos isto ¦ Odwróć: wszystko oprócz tego ¦ Omkeren: alles behalve dit
-pas ¦ not ¦ no ¦ nicht ¦ non ¦ não ¦ nie ¦ niet
+pas ¦ paces ¦ pasos ¦ Schritte ¦ passi ¦ passos ¦ kroki ¦ passen
 Nouvelle vue ¦ New view ¦ Nueva vista ¦ Neue Ansicht ¦ Nuova vista ¦ Nova vista ¦ Nowy widok ¦ Nieuwe weergave
 Une vue est un filtre ¦ A view is a filter ¦ Una vista es un filtro ¦ Eine Ansicht ist ein Filter ¦ Una vista è un filtro ¦ Uma vista é um filtro ¦ Widok to filtr ¦ Een weergave is een filter
 Tu veux plutôt ¦ Would you rather have ¦ ¿Prefieres ¦ Möchtest du lieber ¦ Preferisci ¦ Preferes ¦ Wolisz raczej ¦ Wil je liever
@@ -1160,7 +1160,7 @@ Battue supprimée. ¦ Search sweep deleted. ¦ Batida eliminada. ¦ Suchaktion g
 Retirer ce média de la piste ¦ Remove this media file from the lead ¦ Quitar este archivo de la pista ¦ Dieses Medium von der Spur entfernen ¦ Togli questo media dalla pista ¦ Retirar este média da pista ¦ Odłącz ten plik od tropu ¦ Dit mediabestand van het spoor weghalen
 Aucun média lié ¦ No linked media ¦ Ningún archivo vinculado ¦ Kein verknüpftes Medium ¦ Nessun media collegato ¦ Nenhum média ligado ¦ Brak powiązanych plików ¦ Geen gekoppelde media
 Renommer le dossier ¦ Rename the folder ¦ Renombrar la carpeta ¦ Ordner umbenennen ¦ Rinomina la cartella ¦ Mudar o nome da pasta ¦ Zmień nazwę folderu ¦ Map hernoemen
-Pièces ¦ Documents ¦ Piezas ¦ Belege ¦ Documenti ¦ Peças ¦ Dokumenty ¦ Stukken
+Pièces ¦ Documents ¦ Documentos ¦ Belege ¦ Documenti ¦ Documentos ¦ Dokumenty ¦ Stukken
 au total ¦ in total ¦ en total ¦ insgesamt ¦ in totale ¦ no total ¦ łącznie ¦ in totaal
 Voir l’arborescence complète des dossiers ¦ View the full folder tree ¦ Ver el árbol completo de carpetas ¦ Vollständige Ordnerstruktur ansehen ¦ Vedi l’albero completo delle cartelle ¦ Ver a árvore completa das pastas ¦ Zobacz pełne drzewo folderów ¦ Volledige mappenstructuur bekijken
 Racine des pièces ¦ Documents root ¦ Raíz de las piezas ¦ Wurzel der Belege ¦ Radice dei documenti ¦ Raiz das peças ¦ Katalog główny dokumentów ¦ Hoofdmap van de stukken
@@ -1554,7 +1554,7 @@ cote {c} ¦ shelfmark {c} ¦ signatura {c} ¦ Signatur {c} ¦ segnatura {c} ¦ c
 prévue le {date} ¦ planned for {date} ¦ prevista el {date} ¦ geplant am {date} ¦ prevista il {date} ¦ prevista para {date} ¦ zaplanowana na {date} ¦ gepland op {date}
 Rien de consulté chez eux pour l’instant. Les dépouillements, visites faites et demandes dont le service est « {name} » (ou un de ses autres noms) s’affichent ici. ¦ Nothing consulted there yet. Indexes, visits done and requests whose service is “{name}” (or one of its other names) show up here. ¦ Nada consultado allí por ahora. Los vaciados, visitas hechas y solicitudes cuyo servicio es «{name}» (o uno de sus otros nombres) aparecen aquí. ¦ Dort noch nichts eingesehen. Auszüge, erledigte Besuche und Anfragen mit dem Dienst „{name}“ (oder einem seiner anderen Namen) erscheinen hier. ¦ Niente consultato da loro per ora. Gli spogli, le visite fatte e le richieste il cui servizio è «{name}» (o uno dei suoi altri nomi) appaiono qui. ¦ Nada consultado lá por agora. Os levantamentos, visitas feitas e pedidos cujo serviço é «{name}» (ou um dos seus outros nomes) aparecem aqui. ¦ Na razie nic u nich nie przejrzano. Wypisy, odbyte wizyty i prośby, w których archiwum to „{name}” (lub jedna z jego innych nazw), pojawią się tutaj. ¦ Daar nog niets geraadpleegd. Indexeringen, gedane bezoeken en aanvragen met als dienst ‘{name}’ (of een van zijn andere namen) verschijnen hier.
 Résolu ¦ Resolved ¦ Resuelto ¦ Gelöst ¦ Risolto ¦ Resolvido ¦ Rozwiązane ¦ Opgelost
-Abandonné ¦ Dropped ¦ Abandonado ¦ Aufgegeben ¦ Abbandonato ¦ Abandonado ¦ Porzucone ¦ Opgegeven
+Abandonné ¦ Abandoned ¦ Abandonado ¦ Ausgesetzt ¦ Abbandonato ¦ Abandonado ¦ Porzucone ¦ Te vondeling gelegd
 # ═════ Où chercher ? et murs de brique (heritage-ou-chercher.js, app-ou-chercher-core.js) ═════
 ses deux parents ¦ both parents ¦ sus dos padres ¦ beide Eltern ¦ entrambi i genitori ¦ os dois pais ¦ oboje rodzice ¦ beide ouders
 rien (marqué à la main) ¦ nothing (marked by hand) ¦ nada (marcado a mano) ¦ nichts (von Hand markiert) ¦ niente (segnato a mano) ¦ nada (marcado à mão) ¦ nic (zaznaczone ręcznie) ¦ niets (met de hand gemarkeerd)

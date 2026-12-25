@@ -18,6 +18,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI, P = () => window.LCNDA_PICKER || window.LCNDA_APP, S = () => window.LCNDA_SUCC_CORE;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -61,7 +62,7 @@
     }
     const cfg = () => SET?.settings || {outside: 'grey', weights: S()?.WEIGHTS || [10, 15, 20, 10, 15, 20, 10], refuse_done: true, nodossier: 'fold', archive_addresses: 'remove', move_shared: 'copy', store: '', private_heirs: true};
     /** 🔎 / 🔇 : l'état de contact (badge de la fiche, fenêtre « ⚖️ Dossiers… ») */
-    const CONTACT = {introuvable: ['🔎', 'Introuvable', 'introuvable'], silence: ['🔇', 'Ne répond pas', 'ne répond pas']};
+    const CONTACT = {introuvable: ['🔎', SENS('Introuvable', 'untraceable'), 'introuvable'], silence: ['🔇', 'Ne répond pas', 'ne répond pas']};
     const contactShort = st => (CONTACT[st] ? `${CONTACT[st][0]} ${i18n(CONTACT[st][2])}` : '');
     async function index(force = false) {
         if (!force && IDX.data && Date.now() - IDX.at < 60000) return IDX.data;

@@ -542,7 +542,7 @@
     L.push(
         {id: 'l8c_spectacles', icon: '🎭', label: T('Créations d’opéras, ballets et pièces en Europe'), group: 'Le monde', source: SRC_TXT.spectacles, sourceUrl: SRC_URL.spectacles, enabled: () => on('spectacles'),
             load: async () => (await rowsOf('spectacles')).map(r => ({...r, title: r.n, kind: T(KIND_N[r.k] || r.k), year: r.y, date: r.d || '', fame: r.sl, src: srcOf(r)})),
-            fields: [{key: 'title', label: T('Œuvre'), type: 'text'}, {key: 'by', label: T('Auteur'), type: 'text'}, {key: 'kind', label: T('Genre', {ctx: 'sorte'}), type: 'enum', values: Object.values(KIND_N).map(x => T(x))}, {key: 'date', label: T('Première'), type: 'date'},
+            fields: [{key: 'title', label: T('Œuvre'), type: 'text'}, {key: 'by', label: T('Auteur'), type: 'text'}, {key: 'kind', label: T('Genre', {ctx: 'sorte'}), type: 'enum', values: Object.values(KIND_N).map(x => T(x))}, {key: 'date', label: T('Première', {ctx: 'premiere'}), type: 'date'},
                 {key: 'year', label: T('Année'), type: 'year'}, {key: 'venue', label: T('Salle'), type: 'text'}, {key: 'city', label: T('Ville'), type: 'text'}, {key: 'country', label: T('Pays'), type: 'enum'}, {key: 'fame', label: T('Wikipédias (renommée)'), type: 'number'}, {key: 'src', label: T('Source'), type: 'url'}],
             period: r => [r.y, r.y], geo: r => (r.lat !== null ? [r.lat, r.lon] : null)},
         {id: 'l8c_clubs', icon: '⚽', label: T('Clubs sportifs de France et leur fondation'), group: 'Le lieu', theme: 'sport', source: SRC_TXT.clubs, sourceUrl: SRC_URL.clubs, enabled: () => on('clubs'),

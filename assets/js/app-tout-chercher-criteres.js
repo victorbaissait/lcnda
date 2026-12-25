@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -44,7 +45,7 @@
             {id: 'w-cousins', type: 'text', bar: 'cousins', kind: 'person', label: 'Cousins de…'}, {id: 'w-line', type: 'text', bar: 'ligneepere', kind: 'person', label: 'Lignée de père en fils de…'},
             {id: 'w-line2', type: 'text', bar: 'ligneemere', kind: 'person', label: 'Lignée de mère en fille de…'}, {id: 'w-contemp', type: 'text', bar: 'contemporains', kind: 'person', label: 'Contemporains de…'},
             {id: 'w-same', type: 'text', bar: 'memelieu', kind: 'person', label: 'Même lieu que…'}]},
-        ident: {icon: '👤', t: 'Identité', rows: [{id: 'i-nom', type: 'text', bar: 'nom', label: 'Nom'}, {id: 'i-prenom', type: 'text', bar: 'prenom', label: 'Prénom'},
+        ident: {icon: '👤', t: 'Identité', rows: [{id: 'i-nom', type: 'text', bar: 'nom', label: SENS('Nom', 'surname')}, {id: 'i-prenom', type: 'text', bar: 'prenom', label: 'Prénom'},
             SEL('i-sexe', 'Sexe', 'sexe', [['', 'tous'], ['femme', 'femmes'], ['homme', 'hommes']]), SEL('i-statut', 'Statut', 'statut', [['', 'tous'], ['décédé', 'décédés'], ['vivant', 'vivants'], ['à-vérifier', 'à vérifier']])]},
         when: {icon: '📅', t: 'Quand', rows: [{id: 'd-years', type: 'years', label: 'Années'}, SEL('d-century', 'ou siècle', 'siecle', [['', '—'], ...[12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map(n => [String(n), '{n}e siècle'])], {group: ['annee', 'avant', 'apres', 'siecle', 'decennie']}),
             {id: 'd-on', type: 'on', label: 'Porte sur'}, {id: 'd-days', type: 'days', label: 'Ces derniers jours'}, {id: 'd-type', type: 'evtype', label: 'Événement'},
@@ -319,7 +320,7 @@
                 const t = B().tokens(q).filter(x => W.some(w => w[0] === x.canon)).pop(), mode = ctx.whoMode() || t?.canon || 'all';
                 let ctl = '';
                 if (mode === 'sosa') { const [a, b] = rangeOf(t?.canon === 'sosa' ? t.value : ''); ctl = `${numIn('data-tc-sosa="a" min="1"', a, 'Sosa de')}<span class="u">${esc(T('à'))}</span>${numIn('data-tc-sosa="b" min="1"', b, 'Sosa jusqu’à')}`; }
-                else if (mode !== 'all') ctl = `<input type="text" data-tc-who-val${mode === 'ascendants' || mode === 'descendants' ? ' data-tc-kind="person"' : ''} value="${esc(t?.canon === mode ? t.value : '')}" autocomplete="off" spellcheck="false" aria-label="${esc(T('Nom'))}">`;
+                else if (mode !== 'all') ctl = `<input type="text" data-tc-who-val${mode === 'ascendants' || mode === 'descendants' ? ' data-tc-kind="person"' : ''} value="${esc(t?.canon === mode ? t.value : '')}" autocomplete="off" spellcheck="false" aria-label="${esc(T('Nom', {ctx: 'surname'}))}">`;
                 return `<div class="tc-fr" data-tc-row="${esc(r.id)}">${lab}<span class="ctl"><select data-tc-who-mode aria-label="${esc(T(r.label))}">${W.map(([k, l]) => opt(k, l, mode)).join('')}</select>${ctl}</span></div>`;
             }
             case 'gens': return fr(`${numIn('data-tc-gens min="1" max="40"', o.who?.gens || 30, r.label)}<span class="u">${esc(T('pour les ascendants et descendants'))}</span>`);

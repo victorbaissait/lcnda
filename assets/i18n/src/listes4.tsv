@@ -13,7 +13,7 @@ fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
 =modèle ¦ model|models ¦ modelo|modelos ¦ Modell|Modelle ¦ modello|modelli ¦ modelo|modelos ¦ model|modele|modeli ¦ model|modellen
 =millésime ¦ vintage|vintages ¦ añada|añadas ¦ Jahrgang|Jahrgänge ¦ annata|annate ¦ colheita|colheitas ¦ rocznik|roczniki|roczników ¦ jaargang|jaargangen
 =lauréat ¦ winner|winners ¦ galardonado|galardonados ¦ Preisträger|Preisträger ¦ vincitore|vincitori ¦ laureado|laureados ¦ laureat|laureaci|laureatów ¦ laureaat|laureaten
-Création ¦ Premiere ¦ Estreno ¦ Uraufführung ¦ Prima ¦ Estreia ¦ Prapremiera ¦ Première
+Création ¦ Creation ¦ Creación ¦ Erschaffung ¦ Creazione ¦ Criação ¦ Tworzenie ¦ Creatie
 Représentations ¦ Performances ¦ Representaciones ¦ Aufführungen ¦ Rappresentazioni ¦ Representações ¦ Przedstawienia ¦ Voorstellingen
 🎟 Représentations ¦ 🎟 Performances ¦ 🎟 Representaciones ¦ 🎟 Aufführungen ¦ 🎟 Rappresentazioni ¦ 🎟 Representações ¦ 🎟 Przedstawienia ¦ 🎟 Voorstellingen
 Ajouter une représentation ¦ Add a performance ¦ Añadir una representación ¦ Aufführung hinzufügen ¦ Aggiungi una rappresentazione ¦ Adicionar uma representação ¦ Dodaj przedstawienie ¦ Voorstelling toevoegen
@@ -35,7 +35,7 @@ Où est la matrice ¦ Where the plate is ¦ Dónde está la matriz ¦ Wo die Dru
 chez l’imprimeur, rayée en 1950… ¦ at the printer’s, cancelled in 1950… ¦ en la imprenta, anulada en 1950… ¦ beim Drucker, 1950 entwertet… ¦ dallo stampatore, biffata nel 1950… ¦ na tipografia, riscada em 1950… ¦ u drukarza, skasowana w 1950… ¦ bij de drukker, doorgehaald in 1950…
 vélin d’Arches, Japon… ¦ Arches vellum, Japan paper… ¦ vitela de Arches, Japón… ¦ Arches-Velin, Japanpapier… ¦ velina d’Arches, Giappone… ¦ velino de Arches, Japão… ¦ welin Arches, japoński… ¦ Arches-velijn, Japans papier…
 1er état ¦ 1st state ¦ 1.er estado ¦ 1. Zustand ¦ 1° stato ¦ 1.º estado ¦ 1. stan ¦ 1e staat
-Épreuves ¦ Proofs ¦ Pruebas ¦ Abzüge ¦ Prove ¦ Provas ¦ Odbitki próbne ¦ Proeven
+Épreuves ¦ Events ¦ Pruebas ¦ Wettbewerbe ¦ Prove ¦ Provas ¦ Konkurencje ¦ Onderdelen
 Un état ¦ A state ¦ Un estado ¦ Ein Zustand ¦ Uno stato ¦ Um estado ¦ Stan ¦ Een staat
 Signé ¦ Signed ¦ Firmado ¦ Signiert ¦ Firmato ¦ Assinado ¦ Podpisane ¦ Gesigneerd
 Œuvre → présentations successives ¦ Work → successive showings ¦ Obra → presentaciones sucesivas ¦ Werk → aufeinanderfolgende Präsentationen ¦ Opera → presentazioni successive ¦ Obra → apresentações sucessivas ¦ Dzieło → kolejne prezentacje ¦ Werk → opeenvolgende presentaties
@@ -167,7 +167,7 @@ Album de la troupe ¦ Cast album ¦ Álbum de la compañía ¦ Album der Truppe 
 Numéros musicaux ¦ Musical numbers ¦ Números musicales ¦ Musiknummern ¦ Numeri musicali ¦ Números musicais ¦ Numery muzyczne ¦ Muzieknummers
 Chanté par ¦ Sung by ¦ Cantado por ¦ Gesungen von ¦ Cantato da ¦ Cantado por ¦ Śpiewa ¦ Gezongen door
 Spectacles d’humour ¦ Comedy shows ¦ Espectáculos de humor ¦ Comedyshows ¦ Spettacoli comici ¦ Espetáculos de humor ¦ Występy kabaretowe ¦ Comedyshows
-Première ¦ Premiere ¦ Estreno ¦ Premiere ¦ Prima ¦ Estreia ¦ Premiera ¦ Première
+Première ¦ First ¦ Primera ¦ Erste ¦ Prima ¦ Primeira ¦ Pierwsza ¦ Eerste
 Un sketch ¦ A sketch ¦ Un sketch ¦ Ein Sketch ¦ Uno sketch ¦ Um sketch ¦ Skecz ¦ Een sketch
 Numéro de cirque ¦ Circus act ¦ Número de circo ¦ Zirkusnummer ¦ Numero di circo ¦ Número de circo ¦ Numer cyrkowy ¦ Circusact
 Numéro → spectacles → dates ¦ Act → shows → dates ¦ Número → espectáculos → fechas ¦ Nummer → Vorstellungen → Termine ¦ Numero → spettacoli → date ¦ Número → espetáculos → datas ¦ Numer → spektakle → daty ¦ Act → voorstellingen → data
@@ -181,17 +181,17 @@ Fabriquée par ¦ Made by ¦ Fabricada por ¦ Hergestellt von ¦ Fabbricata da �
 Matière ¦ Material ¦ Material ¦ Material ¦ Materiale ¦ Material ¦ Materiał ¦ Materiaal
 Une marionnette ¦ A puppet ¦ Una marioneta ¦ Eine Puppe ¦ Una marionetta ¦ Uma marioneta ¦ Lalka ¦ Een pop
 Cabarets et revues ¦ Cabarets and revues ¦ Cabarets y revistas ¦ Kabaretts und Revuen ¦ Cabaret e riviste ¦ Cabarés e revistas ¦ Kabarety i rewie ¦ Cabarets en revues
-Établissement ¦ Venue ¦ Establecimiento ¦ Etablissement ¦ Locale ¦ Estabelecimento ¦ Lokal ¦ Etablissement
+Établissement ¦ Establishment ¦ Establecimiento ¦ Einrichtung ¦ Stabilimento ¦ Estabelecimento ¦ Placówka ¦ Instelling
 À l’affiche ¦ On the bill ¦ En cartel ¦ Auf dem Programm ¦ In cartellone ¦ Em cartaz ¦ Na afiszu ¦ Op het affiche
 Costumes, plumes, décors ¦ Costumes, feathers, sets ¦ Vestuario, plumas, decorados ¦ Kostüme, Federn, Bühnenbild ¦ Costumi, piume, scene ¦ Figurinos, plumas, cenários ¦ Kostiumy, pióra, dekoracje ¦ Kostuums, veren, decors
 Tableaux, numéros ¦ Scenes, numbers ¦ Cuadros, números ¦ Bilder, Nummern ¦ Quadri, numeri ¦ Quadros, números ¦ Obrazy, numery ¦ Taferelen, nummers
 Contes et récits ¦ Tales and stories ¦ Cuentos y relatos ¦ Märchen und Erzählungen ¦ Fiabe e racconti ¦ Contos e narrativas ¦ Baśnie i opowieści ¦ Sprookjes en verhalen
 collecté ¦ collected ¦ recopilado ¦ gesammelt ¦ raccolto ¦ recolhido ¦ zebrane ¦ verzameld
-création ¦ original ¦ creación ¦ Eigenschöpfung ¦ creazione ¦ criação ¦ utwór własny ¦ eigen werk
+création ¦ creation ¦ creación ¦ Schöpfung ¦ creazione ¦ criação ¦ tworzenie ¦ creatie
 Recueilli auprès de ¦ Collected from ¦ Recogido de ¦ Aufgezeichnet bei ¦ Raccolto presso ¦ Recolhido junto de ¦ Zapisane od ¦ Opgetekend bij
 Numéro de magie ¦ Magic act ¦ Número de magia ¦ Zaubernummer ¦ Numero di magia ¦ Número de magia ¦ Numer magiczny ¦ Goocheltruc
 Magie et illusion ¦ Magic and illusion ¦ Magia e ilusionismo ¦ Zauberei und Illusion ¦ Magia e illusionismo ¦ Magia e ilusionismo ¦ Magia i iluzja ¦ Goochelen en illusie
-scène ¦ stage ¦ escena ¦ Bühne ¦ scena ¦ palco ¦ scena ¦ podium
+scène ¦ scene ¦ escena ¦ Szene ¦ scena ¦ cena ¦ scena ¦ scène
 Note (le secret reste dans la famille) ¦ Note (the secret stays in the family) ¦ Nota (el secreto queda en la familia) ¦ Notiz (das Geheimnis bleibt in der Familie) ¦ Nota (il segreto resta in famiglia) ¦ Nota (o segredo fica na família) ¦ Notatka (sekret zostaje w rodzinie) ¦ Notitie (het geheim blijft in de familie)
 Un effet ¦ An effect ¦ Un efecto ¦ Ein Effekt ¦ Un effetto ¦ Um efeito ¦ Efekt ¦ Een effect
 déambulation, théâtre, échasses ¦ street parade, theatre, stilts ¦ pasacalles, teatro, zancos ¦ Umzug, Theater, Stelzen ¦ parata, teatro, trampoli ¦ deambulação, teatro, andas ¦ parada, teatr, szczudła ¦ straatparade, theater, steltlopen
@@ -220,7 +220,7 @@ nécrologie ¦ obituary ¦ necrológica ¦ Nachruf ¦ necrologio ¦ necrologia �
 courrier des lecteurs ¦ letters to the editor ¦ cartas al director ¦ Leserbriefe ¦ lettere dei lettori ¦ cartas dos leitores ¦ listy czytelników ¦ ingezonden brieven
 Essais, thèses, mémoires ¦ Essays, theses, dissertations ¦ Ensayos, tesis, memorias ¦ Essays, Dissertationen, Abschlussarbeiten ¦ Saggi, tesi, memorie ¦ Ensaios, teses, dissertações ¦ Eseje, doktoraty, prace dyplomowe ¦ Essays, proefschriften, scripties
 thèse ¦ thesis ¦ tesis ¦ Dissertation ¦ tesi ¦ tese ¦ doktorat ¦ proefschrift
-mémoire ¦ dissertation ¦ memoria ¦ Abschlussarbeit ¦ tesina ¦ dissertação ¦ praca dyplomowa ¦ scriptie
+mémoire ¦ memory ¦ memoria ¦ Gedächtnis ¦ memoria ¦ memória ¦ pamięć ¦ geheugen
 conférence publiée ¦ published lecture ¦ conferencia publicada ¦ veröffentlichter Vortrag ¦ conferenza pubblicata ¦ conferência publicada ¦ opublikowany wykład ¦ gepubliceerde lezing
 Université, école, éditeur ¦ University, school, publisher ¦ Universidad, escuela, editor ¦ Universität, Schule, Verlag ¦ Università, scuola, editore ¦ Universidade, escola, editora ¦ Uczelnia, szkoła, wydawca ¦ Universiteit, school, uitgever
 directeur de thèse ¦ thesis supervisor ¦ director de tesis ¦ Doktorvater ¦ relatore ¦ orientador ¦ promotor ¦ promotor
@@ -230,11 +230,11 @@ Dépôt (SACEM…) ¦ Registration (collecting society…) ¦ Registro (SGAE…)
 Scénarios ¦ Screenplays ¦ Guiones ¦ Drehbücher ¦ Sceneggiature ¦ Argumentos ¦ Scenariusze ¦ Scenario’s
 Coscénaristes ¦ Co-writers ¦ Coguionistas ¦ Ko-Drehbuchautoren ¦ Cosceneggiatori ¦ Coargumentistas ¦ Współscenarzyści ¦ Co-scenaristen
 Dépôt (SACD…) ¦ Registration (authors’ society…) ¦ Registro (SGAE…) ¦ Anmeldung (Verwertungsgesellschaft…) ¦ Deposito (SIAE…) ¦ Registo (SPA…) ¦ Rejestracja (ZAiKS…) ¦ Registratie (auteursorganisatie…)
-Tourné ¦ Filmed ¦ Rodado ¦ Gedreht ¦ Girato ¦ Filmado ¦ Nakręcony ¦ Gefilmd
+Tourné ¦ Rotated ¦ Girado ¦ Gedreht ¦ Ruotato ¦ Rodado ¦ Obrócony ¦ Gedraaid
 tourné ¦ filmed ¦ rodado ¦ gedreht ¦ girato ¦ filmado ¦ nakręcony ¦ gefilmd
 Bandes dessinées ¦ Comics ¦ Cómics ¦ Comics ¦ Fumetti ¦ Banda desenhada ¦ Komiksy ¦ Strips
 Série → albums → planches ¦ Series → albums → pages ¦ Serie → álbumes → planchas ¦ Reihe → Alben → Seiten ¦ Serie → albi → tavole ¦ Série → álbuns → pranchas ¦ Seria → albumy → plansze ¦ Reeks → albums → platen
-Prépublication ¦ Serialisation ¦ Prepublicación ¦ Vorabdruck ¦ Prepubblicazione ¦ Pré-publicação ¦ Przedpublikacja ¦ Voorpublicatie
+Prépublication ¦ Serialisation ¦ Prepublicación ¦ Vorabdruck ¦ Prepubblicazione ¦ Pré-publicação ¦ Publikacja w odcinkach ¦ Voorpublicatie
 Tirage de tête ¦ Deluxe edition ¦ Tirada de lujo ¦ Vorzugsausgabe ¦ Tiratura di testa ¦ Tiragem de luxo ¦ Nakład bibliofilski ¦ Luxe-editie
 Albums de la série ¦ Albums in the series ¦ Álbumes de la serie ¦ Alben der Reihe ¦ Albi della serie ¦ Álbuns da série ¦ Albumy serii ¦ Albums van de reeks
 Une planche ¦ A page ¦ Una plancha ¦ Eine Seite ¦ Una tavola ¦ Uma prancha ¦ Plansza ¦ Een plaat
@@ -460,7 +460,7 @@ pose d’ouvriers, enchères ¦ worker placement, auctions ¦ colocación de tra
 Une extension ¦ An expansion ¦ Una expansión ¦ Eine Erweiterung ¦ Un’espansione ¦ Uma expansão ¦ Dodatek ¦ Een uitbreiding
 Jeux de rôle ¦ Role-playing games ¦ Juegos de rol ¦ Rollenspiele ¦ Giochi di ruolo ¦ Jogos de interpretação ¦ Gry fabularne ¦ Rollenspellen
 Jeu, système ¦ Game, system ¦ Juego, sistema ¦ Spiel, System ¦ Gioco, sistema ¦ Jogo, sistema ¦ Gra, system ¦ Spel, systeem
-scénario ¦ scenario ¦ escenario ¦ Szenario ¦ scenario ¦ cenário ¦ scenariusz ¦ scenario
+scénario ¦ screenplay ¦ guion ¦ Drehbuch ¦ sceneggiatura ¦ guião ¦ scenariusz ¦ scenario
 supplément ¦ supplement ¦ suplemento ¦ Ergänzungsband ¦ supplemento ¦ suplemento ¦ dodatek ¦ supplement
 jeu de rôle grandeur nature ¦ live-action role-play ¦ rol en vivo ¦ Live-Rollenspiel ¦ gioco di ruolo dal vivo ¦ role-play ao vivo ¦ gra terenowa LARP ¦ live-rollenspel
 écriture, illustration ¦ writing, illustration ¦ escritura, ilustración ¦ Text, Illustration ¦ scrittura, illustrazione ¦ escrita, ilustração ¦ tekst, ilustracje ¦ tekst, illustratie
@@ -509,7 +509,7 @@ poiré ¦ perry ¦ sidra de pera ¦ Birnenmost ¦ sidro di pere ¦ perada ¦ per
 bière ¦ beer ¦ cerveza ¦ Bier ¦ birra ¦ cerveja ¦ piwo ¦ bier
 apéritif ¦ aperitif ¦ aperitivo ¦ Aperitif ¦ aperitivo ¦ aperitivo ¦ aperitif ¦ aperitief
 Cépages, fruits ¦ Grape varieties, fruit ¦ Variedades, frutas ¦ Rebsorten, Früchte ¦ Vitigni, frutti ¦ Castas, frutos ¦ Szczepy, owoce ¦ Druivenrassen, vruchten
-Degré ¦ Strength ¦ Graduación ¦ Alkoholgehalt ¦ Gradazione ¦ Teor ¦ Moc ¦ Alcoholgehalte
+Degré ¦ Degree ¦ Grado ¦ Grad ¦ Grado ¦ Grau ¦ Stopień ¦ Graad
 Millésimes ¦ Vintages ¦ Añadas ¦ Jahrgänge ¦ Annate ¦ Colheitas ¦ Roczniki ¦ Jaargangen
 Millésime ¦ Vintage ¦ Añada ¦ Jahrgang ¦ Annata ¦ Colheita ¦ Rocznik ¦ Jaargang
 Médailles ¦ Medals ¦ Medallas ¦ Medaillen ¦ Medaglie ¦ Medalhas ¦ Medale ¦ Medailles
@@ -620,7 +620,7 @@ Elle annonçait ¦ It advertised ¦ Anunciaba ¦ Sie kündigte an ¦ Annunciava 
 Dates annoncées ¦ Dates announced ¦ Fechas anunciadas ¦ Angekündigte Termine ¦ Date annunciate ¦ Datas anunciadas ¦ Zapowiadane daty ¦ Aangekondigde data
 législatives 1958 · Henri BORIE ¦ 1958 parliamentary election · Henri BORIE ¦ legislativas 1958 · Henri BORIE ¦ Parlamentswahl 1958 · Henri BORIE ¦ legislative 1958 · Henri BORIE ¦ legislativas 1958 · Henri BORIE ¦ wybory parlamentarne 1958 · Henri BORIE ¦ parlementsverkiezing 1958 · Henri BORIE
 existe aussi en 40 × 60 cm ¦ also exists in 40 × 60 cm ¦ también existe en 40 × 60 cm ¦ gibt es auch in 40 × 60 cm ¦ esiste anche in 40 × 60 cm ¦ também existe em 40 × 60 cm ¦ istnieje też w formacie 40 × 60 cm ¦ bestaat ook in 40 × 60 cm
-Affichée ¦ Posted ¦ Fijada ¦ Ausgehängt ¦ Affissa ¦ Afixada ¦ Wywieszony ¦ Opgehangen
+Affichée ¦ Shown ¦ Mostrada ¦ Angezeigt ¦ Mostrata ¦ Apresentada ¦ Wyświetlana ¦ Weergegeven
 du 1er au 24 juin 1952 ¦ from 1 to 24 June 1952 ¦ del 1 al 24 de junio de 1952 ¦ vom 1. bis 24. Juni 1952 ¦ dal 1° al 24 giugno 1952 ¦ de 1 a 24 de junho de 1952 ¦ od 1 do 24 czerwca 1952 ¦ van 1 tot 24 juni 1952
 « Imp. Mazeyrie » · timbre fiscal · visa n° 52-118 ¦ “Imp. Mazeyrie” · tax stamp · approval no. 52-118 ¦ «Imp. Mazeyrie» · timbre fiscal · visado n.º 52-118 ¦ „Imp. Mazeyrie“ · Steuermarke · Genehmigung Nr. 52-118 ¦ «Imp. Mazeyrie» · marca da bollo · visto n. 52-118 ¦ «Imp. Mazeyrie» · selo fiscal · visto n.º 52-118 ¦ „Imp. Mazeyrie” · znaczek skarbowy · zezwolenie nr 52-118 ¦ ‘Imp. Mazeyrie’ · fiscale zegel · visum nr. 52-118
 État 1 ¦ State 1 ¦ Estado 1 ¦ Zustand 1 ¦ Stato 1 ¦ Estado 1 ¦ Stan 1 ¦ Staat 1
@@ -648,7 +648,7 @@ Radio-Limoges (ORTF) · lettre du 3 fév. 1961 ¦ Radio-Limoges (ORTF) · letter
 Grand-Théâtre ¦ Grand Theatre ¦ Gran Teatro ¦ Großes Theater ¦ Gran Teatro ¦ Grande Teatro ¦ Teatr Wielki ¦ Grote Schouwburg
 accordéon, soprano… ¦ accordion, soprano… ¦ acordeón, soprano… ¦ Akkordeon, Sopran… ¦ fisarmonica, soprano… ¦ acordeão, soprano… ¦ akordeon, sopran… ¦ accordeon, sopraan…
 « La Montagne » ¦ “La Montagne” ¦ «La Montagne» ¦ „La Montagne“ ¦ «La Montagne» ¦ «La Montagne» ¦ „La Montagne” ¦ ‘La Montagne’
-mesure ¦ bar ¦ compás ¦ Takt ¦ battuta ¦ compasso ¦ takt ¦ maat
+mesure ¦ measure ¦ medida ¦ Maß ¦ misura ¦ medida ¦ miara ¦ maat
 Interprétations ¦ Performances ¦ Interpretaciones ¦ Interpretationen ¦ Interpretazioni ¦ Interpretações ¦ Wykonania ¦ Uitvoeringen
 Une interprétation ¦ A performance ¦ Una interpretación ¦ Eine Interpretation ¦ Un’interpretazione ¦ Uma interpretação ¦ Wykonanie ¦ Een uitvoering
 Interprétation → enregistrement → parution : la même chaîne que le morceau. ¦ Performance → recording → release: the same chain as for a song. ¦ Interpretación → grabación → publicación: la misma cadena que el tema. ¦ Interpretation → Aufnahme → Veröffentlichung: dieselbe Kette wie beim Stück. ¦ Interpretazione → registrazione → uscita: la stessa catena del brano. ¦ Interpretação → gravação → edição: a mesma cadeia da faixa. ¦ Wykonanie → nagranie → wydanie: ten sam łańcuch co przy utworze. ¦ Uitvoering → opname → uitgave: dezelfde keten als bij een nummer.
@@ -690,11 +690,11 @@ metteur en scène ¦ director ¦ director de escena ¦ Regisseur ¦ regista ¦ e
 décors, costumes, lumières, musique… ¦ sets, costumes, lighting, music… ¦ decorados, vestuario, luces, música… ¦ Bühnenbild, Kostüme, Licht, Musik… ¦ scene, costumi, luci, musica… ¦ cenários, figurinos, luzes, música… ¦ scenografia, kostiumy, światło, muzyka… ¦ decors, kostuums, licht, muziek…
 Maquette du décor ¦ Set model ¦ Maqueta del decorado ¦ Bühnenbildmodell ¦ Bozzetto della scena ¦ Maqueta do cenário ¦ Makieta scenografii ¦ Decormaquette
 Dates du remplaçant ¦ Understudy’s dates ¦ Fechas del sustituto ¦ Termine der Zweitbesetzung ¦ Date del sostituto ¦ Datas do substituto ¦ Daty zastępstwa ¦ Data van de vervanger
-première ¦ premiere ¦ estreno ¦ Premiere ¦ prima ¦ estreia ¦ premiera ¦ première
+première ¦ first ¦ primera ¦ Erste ¦ prima ¦ primeira ¦ pierwsza ¦ eerste
 dernière ¦ last night ¦ última ¦ Dernière ¦ ultima ¦ última ¦ ostatnie ¦ laatste
 captée ¦ recorded ¦ grabada ¦ aufgezeichnet ¦ registrata ¦ gravada ¦ nagrane ¦ opgenomen
 annulée ¦ cancelled ¦ cancelada ¦ abgesagt ¦ annullata ¦ cancelada ¦ odwołane ¦ geannuleerd
-Représentation ¦ Performance ¦ Representación ¦ Aufführung ¦ Rappresentazione ¦ Representação ¦ Przedstawienie ¦ Voorstelling
+Représentation ¦ Performance ¦ Representación ¦ Aufführung ¦ Rappresentazione ¦ Representação ¦ Występ ¦ Voorstelling
 La Veillée, Tulle ¦ La Veillée, Tulle ¦ La Veillée, Tulle ¦ La Veillée, Tulle ¦ La Veillée, Tulle ¦ La Veillée, Tulle ¦ La Veillée, Tulle ¦ La Veillée, Tulle
 Mise en scène, spectacle ¦ Staging, show ¦ Puesta en escena, espectáculo ¦ Inszenierung, Vorstellung ¦ Messa in scena, spettacolo ¦ Encenação, espetáculo ¦ Inscenizacja, spektakl ¦ Enscenering, voorstelling
 Théâtre municipal ¦ Municipal theatre ¦ Teatro municipal ¦ Stadttheater ¦ Teatro comunale ¦ Teatro municipal ¦ Teatr miejski ¦ Stadsschouwburg
@@ -711,7 +711,7 @@ Label (Patrimoine du XXe s.…) ¦ Label (20th-century heritage…) ¦ Sello (Pa
 en place ¦ in place ¦ en su sitio ¦ an Ort und Stelle ¦ in loco ¦ no local ¦ na miejscu ¦ ter plaatse
 en réserve ¦ in storage ¦ en reserva ¦ im Depot ¦ in deposito ¦ em reserva ¦ w magazynie ¦ in depot
 au musée ¦ at the museum ¦ en el museo ¦ im Museum ¦ al museo ¦ no museu ¦ w muzeum ¦ in het museum
-Classée ¦ Classified ¦ Declarada ¦ Geschützt ¦ Classificata ¦ Classificada ¦ Zabytek ¦ Beschermd
+Classée ¦ Listed ¦ Declarada ¦ Denkmalgeschützt ¦ Vincolato ¦ Classificada ¦ Zabytek ¦ Beschermd
 État : {nm} ¦ Condition: {nm} ¦ Estado: {nm} ¦ Zustand: {nm} ¦ Stato: {nm} ¦ Estado: {nm} ¦ Stan: {nm} ¦ Staat: {nm}
 Sorte de pièce ¦ Kind of piece ¦ Tipo de pieza ¦ Art des Stücks ¦ Tipo di pezzo ¦ Tipo de peça ¦ Rodzaj wyrobu ¦ Soort stuk
 Ferronnier d’art ¦ Art metalworker ¦ Herrero artístico ¦ Kunstschmied ¦ Fabbro artistico ¦ Serralheiro artístico ¦ Kowal artystyczny ¦ Kunstsmid
@@ -735,8 +735,8 @@ Un dessin ¦ A drawing ¦ Un dibujo ¦ Eine Zeichnung ¦ Un disegno ¦ Um desenh
 Atelier et compagnons ¦ Workshop and journeymen ¦ Taller y oficiales ¦ Werkstatt und Gesellen ¦ Bottega e compagni ¦ Oficina e companheiros ¦ Warsztat i czeladnicy ¦ Werkplaats en gezellen
 👥 Atelier et compagnons ¦ 👥 Workshop and journeymen ¦ 👥 Taller y oficiales ¦ 👥 Werkstatt und Gesellen ¦ 👥 Bottega e compagni ¦ 👥 Oficina e companheiros ¦ 👥 Warsztat i czeladnicy ¦ 👥 Werkplaats en gezellen
 maître, compagnon, apprenti ¦ master, journeyman, apprentice ¦ maestro, oficial, aprendiz ¦ Meister, Geselle, Lehrling ¦ maestro, compagno, apprendista ¦ mestre, oficial, aprendiz ¦ mistrz, czeladnik, uczeń ¦ meester, gezel, leerling
-Arrêté ¦ Order ¦ Decreto ¦ Erlass ¦ Decreto ¦ Despacho ¦ Rozporządzenie ¦ Besluit
-Délais ¦ Deadlines ¦ Plazos ¦ Fristen ¦ Tempi ¦ Prazos ¦ Terminy ¦ Termijnen
+Arrêté ¦ Stopped ¦ Detenido ¦ Gestoppt ¦ Fermato ¦ Parado ¦ Zatrzymany ¦ Gestopt
+Délais ¦ Time frame ¦ Plazos ¦ Zeitrahmen ¦ Tempi ¦ Prazos ¦ Termin płatności ¦ Looptijd
 Protégée (MH) ¦ Protected (HM) ¦ Protegida (MH) ¦ Denkmalgeschützt ¦ Tutelata (MS) ¦ Protegida (MH) ¦ Chroniona (zabytek) ¦ Beschermd (monument)
 Pièces de ferronnerie ¦ Ironwork pieces ¦ Piezas de forja ¦ Schmiedearbeiten ¦ Pezzi in ferro battuto ¦ Peças de serralharia ¦ Wyroby kowalskie ¦ Smeedijzeren stukken
 rampe d’escalier ¦ stair railing ¦ barandilla de escalera ¦ Treppengeländer ¦ ringhiera di scala ¦ corrimão de escada ¦ balustrada schodów ¦ trapleuning
@@ -910,7 +910,7 @@ clients : {nm} ¦ clients: {nm} ¦ clientes: {nm} ¦ Kunden: {nm} ¦ clienti: {n
 # ═════ Importer dans le catalogue (heritage-artist-import.js) ═════
 =importé ¦ imported|imported ¦ importado|importados ¦ importiert|importiert ¦ importato|importati ¦ importado|importados ¦ zaimportowany|zaimportowane|zaimportowanych ¦ geïmporteerd|geïmporteerd
 =déjà présent ¦ already there|already there ¦ ya presente|ya presentes ¦ bereits vorhanden|bereits vorhanden ¦ già presente|già presenti ¦ já presente|já presentes ¦ już jest|już są|już jest ¦ al aanwezig|al aanwezig
-Chœurs ¦ Choir ¦ Coros ¦ Chöre ¦ Cori ¦ Coros ¦ Chóry ¦ Koren
+Chœurs ¦ Backing vocals ¦ Coros ¦ Backgroundgesang ¦ Cori ¦ Coros ¦ Chórki ¦ Achtergrondzang
 Guitare électrique ¦ Electric guitar ¦ Guitarra eléctrica ¦ E-Gitarre ¦ Chitarra elettrica ¦ Guitarra elétrica ¦ Gitara elektryczna ¦ Elektrische gitaar
 Accordéon ¦ Accordion ¦ Acordeón ¦ Akkordeon ¦ Fisarmonica ¦ Acordeão ¦ Akordeon ¦ Accordeon
 Flûte ¦ Flute ¦ Flauta ¦ Flöte ¦ Flauto ¦ Flauta ¦ Flet ¦ Fluit
@@ -1226,15 +1226,15 @@ décision ¦ decision ¦ decisión ¦ Entscheidung ¦ decisione ¦ decisão ¦ d
 Échecs · jeux ¦ Chess · games ¦ Ajedrez · juegos ¦ Schach · Spiele ¦ Scacchi · giochi ¦ Xadrez · jogos ¦ Szachy · gry ¦ Schaken · spellen
 Elo de l’adversaire ¦ Opponent’s Elo ¦ Elo del rival ¦ Elo des Gegners ¦ Elo dell’avversario ¦ Elo do adversário ¦ Elo przeciwnika ¦ Elo van de tegenstander
 Véhicule ¦ Vehicle ¦ Vehículo ¦ Fahrzeug ¦ Veicolo ¦ Veículo ¦ Pojazd ¦ Voertuig
-Écurie ¦ Team ¦ Escudería ¦ Rennstall ¦ Scuderia ¦ Equipa ¦ Zespół ¦ Raceteam
+Écurie ¦ Stable ¦ Cuadra ¦ Stall ¦ Scuderia ¦ Estábulo ¦ Stajnia ¦ Stal
 Tour le plus rapide ¦ Fastest lap ¦ Vuelta rápida ¦ Schnellste Runde ¦ Giro più veloce ¦ Volta mais rápida ¦ Najszybsze okrążenie ¦ Snelste ronde
 Position de départ ¦ Starting position ¦ Posición de salida ¦ Startposition ¦ Posizione di partenza ¦ Posição de partida ¦ Pozycja startowa ¦ Startpositie
 Équipage ¦ Crew ¦ Tripulación ¦ Besatzung ¦ Equipaggio ¦ Tripulação ¦ Załoga ¦ Bemanning
 Temps compensé ¦ Corrected time ¦ Tiempo compensado ¦ Berechnete Zeit ¦ Tempo compensato ¦ Tempo compensado ¦ Czas skorygowany ¦ Gecorrigeerde tijd
 Régates ¦ Regattas ¦ Regatas ¦ Regatten ¦ Regate ¦ Regatas ¦ Regaty ¦ Regatta’s
-Premières ¦ First ascents ¦ Primeras ¦ Erstbegehungen ¦ Prime salite ¦ Primeiras ¦ Pierwsze przejścia ¦ Eerste beklimmingen
+Premières ¦ Firsts ¦ Primeras ¦ Erstleistungen ¦ Prime volte ¦ Primeiras ¦ Pierwsze przejścia ¦ Primeurs
 Pénalités ¦ Penalties ¦ Penalizaciones ¦ Strafen ¦ Penalità ¦ Penalizações ¦ Kary ¦ Straffen
-Arrêts ¦ Saves ¦ Paradas ¦ Paraden ¦ Parate ¦ Defesas ¦ Obrony ¦ Reddingen
+Arrêts ¦ Stops ¦ Paradas ¦ Stopps ¦ Fermate ¦ Paragens ¦ Przystanki ¦ Stops
 Pénalités (min) ¦ Penalty minutes ¦ Minutos de penalización ¦ Strafminuten ¦ Minuti di penalità ¦ Minutos de penalização ¦ Minuty kar ¦ Strafminuten
 Football américain ¦ American football ¦ Fútbol americano ¦ American Football ¦ Football americano ¦ Futebol americano ¦ Futbol amerykański ¦ American football
 Rugby à XV ¦ Rugby union ¦ Rugby a XV ¦ Rugby Union ¦ Rugby a 15 ¦ Râguebi de XV ¦ Rugby XV ¦ Rugby union
@@ -1280,10 +1280,10 @@ Sélection régionale ¦ Regional team ¦ Selección regional ¦ Regionalauswahl
 Université, école ¦ University, school ¦ Universidad, escuela ¦ Universität, Schule ¦ Università, scuola ¦ Universidade, escola ¦ Uczelnia, szkoła ¦ Universiteit, school
 Franchise, équipe pro ¦ Franchise, pro team ¦ Franquicia, equipo profesional ¦ Franchise, Profiteam ¦ Franchigia, squadra pro ¦ Franquia, equipa profissional ¦ Franczyza, drużyna zawodowa ¦ Franchise, profploeg
 formé au club ¦ youth academy product ¦ formado en el club ¦ im Verein ausgebildet ¦ cresciuto nel club ¦ formado no clube ¦ wychowanek klubu ¦ jeugdproduct van de club
-prêt ¦ loan ¦ cesión ¦ Leihe ¦ prestito ¦ empréstimo ¦ wypożyczenie ¦ uitlening
+prêt ¦ loan ¦ préstamo ¦ Leihe ¦ prestito ¦ empréstimo ¦ wypożyczenie ¦ uitlening
 Club, équipe ¦ Club, team ¦ Club, equipo ¦ Verein, Mannschaft ¦ Club, squadra ¦ Clube, equipa ¦ Klub, drużyna ¦ Club, ploeg
 Clubs et équipes ¦ Clubs and teams ¦ Clubes y equipos ¦ Vereine und Mannschaften ¦ Club e squadre ¦ Clubes e equipas ¦ Kluby i drużyny ¦ Clubs en ploegen
-Sélection ¦ National team ¦ Selección ¦ Auswahl ¦ Nazionale ¦ Seleção ¦ Reprezentacja ¦ Selectie
+Sélection ¦ Selection ¦ Selección ¦ Auswahl ¦ Selezione ¦ Seleção ¦ Wybór ¦ Selectie
 Le club ¦ The club ¦ El club ¦ Der Verein ¦ Il club ¦ O clube ¦ Klub ¦ De club
 CA Brive, Équipe de France XV… ¦ CA Brive, France XV… ¦ CA Brive, Selección de Francia XV… ¦ CA Brive, französische XV… ¦ CA Brive, Nazionale francese XV… ¦ CA Brive, Seleção de França XV… ¦ CA Brive, reprezentacja Francji XV… ¦ CA Brive, Frans XV…
 Organisation (fiche) ¦ Organisation (record) ¦ Organización (ficha) ¦ Organisation (Eintrag) ¦ Organizzazione (scheda) ¦ Organização (ficha) ¦ Organizacja (karta) ¦ Organisatie (profiel)
@@ -1407,11 +1407,11 @@ Sénatoriales ¦ Senate election ¦ Senatoriales ¦ Senatswahl ¦ Senatoriali ¦
 Élection partielle ¦ By-election ¦ Elección parcial ¦ Nachwahl ¦ Elezione suppletiva ¦ Eleição intercalar ¦ Wybory uzupełniające ¦ Tussentijdse verkiezing
 Interne au parti ¦ Internal party vote ¦ Interna del partido ¦ Parteiintern ¦ Interna al partito ¦ Interna do partido ¦ Wewnątrzpartyjne ¦ Binnen de partij
 en tête ¦ in the lead ¦ en cabeza ¦ vorn ¦ in testa ¦ à frente ¦ na prowadzeniu ¦ op kop
-retiré ¦ withdrew ¦ retirado ¦ zurückgezogen ¦ ritirato ¦ retirado ¦ wycofany ¦ teruggetrokken
+retiré ¦ removed ¦ retirado ¦ entfernt ¦ rimosso ¦ removido ¦ usunięty ¦ verwijderd
 Question écrite ou orale ¦ Written or oral question ¦ Pregunta escrita u oral ¦ Schriftliche oder mündliche Anfrage ¦ Interrogazione scritta o orale ¦ Pergunta escrita ou oral ¦ Interpelacja pisemna lub ustna ¦ Schriftelijke of mondelinge vraag
 Décret ¦ Decree ¦ Decreto ¦ Dekret ¦ Decreto ¦ Decreto ¦ Dekret ¦ Decreet
 Délibération municipale ¦ Council resolution ¦ Acuerdo municipal ¦ Gemeinderatsbeschluss ¦ Delibera comunale ¦ Deliberação municipal ¦ Uchwała rady gminy ¦ Gemeenteraadsbesluit
-adopté ¦ adopted ¦ aprobado ¦ angenommen ¦ approvato ¦ aprovado ¦ przyjęty ¦ aangenomen
+adopté ¦ adopted ¦ adoptado ¦ adoptiert ¦ adottato ¦ adotado ¦ adoptowany ¦ geadopteerd
 rejeté ¦ rejected ¦ rechazado ¦ abgelehnt ¦ respinto ¦ rejeitado ¦ odrzucony ¦ verworpen
 Mandats et fonctions ¦ Offices and posts ¦ Mandatos y cargos ¦ Mandate und Ämter ¦ Mandati e funzioni ¦ Mandatos e funções ¦ Mandaty i funkcje ¦ Mandaten en functies
 La fonction ¦ The post ¦ El cargo ¦ Das Amt ¦ La funzione ¦ A função ¦ Funkcja ¦ De functie
@@ -1710,7 +1710,7 @@ Ses {n} personnes relevées ¦ Its {n} people noted ¦ Sus {n} personas anotadas
 Sa personne relevée ¦ Its person noted ¦ Su persona anotada ¦ Ihre erfasste Person ¦ La sua persona rilevata ¦ A sua pessoa registada ¦ Odnotowana osoba ¦ De genoteerde persoon
 ses {n} lignes de transcription ¦ its {n} transcription lines ¦ sus {n} líneas de transcripción ¦ ihre {n} Transkriptionszeilen ¦ le sue {n} righe di trascrizione ¦ as suas {n} linhas de transcrição ¦ wiersze transkrypcji ({n}) ¦ de {n} transcriptieregels
 sa ligne de transcription ¦ its transcription line ¦ su línea de transcripción ¦ ihre Transkriptionszeile ¦ la sua riga di trascrizione ¦ a sua linha de transcrição ¦ wiersz transkrypcji ¦ de transcriptieregel
-Relevé ¦ Noted ¦ Anotado ¦ Erfasst ¦ Rilevato ¦ Registado ¦ Odnotowano ¦ Genoteerd
+Relevé ¦ Index ¦ Índice de registros ¦ Verzeichnis ¦ Spoglio ¦ Índice ¦ Indeks ¦ Index
 Rue non précisée ¦ Street not given ¦ Calle no indicada ¦ Straße nicht angegeben ¦ Via non precisata ¦ Rua não indicada ¦ Ulica nieokreślona ¦ Straat niet vermeld
 Ajouter une personne à ce foyer ¦ Add a person to this household ¦ Añadir una persona a este hogar ¦ Person zu diesem Haushalt hinzufügen ¦ Aggiungi una persona a questo nucleo ¦ Adicionar uma pessoa a este agregado ¦ Dodaj osobę do tego gospodarstwa ¦ Persoon aan dit huishouden toevoegen
 Changer le numéro de CE foyer ¦ Change THIS household’s number ¦ Cambiar el número de ESTE hogar ¦ Nummer DIESES Haushalts ändern ¦ Cambia il numero di QUESTO nucleo ¦ Mudar o número DESTE agregado ¦ Zmień numer TEGO gospodarstwa ¦ Het nummer van DIT huishouden wijzigen
@@ -2140,7 +2140,7 @@ années pas encore notées ¦ years not noted yet ¦ años aún sin anotar ¦ Ja
 Aucune école, aucun diplôme pour l’instant ¦ No school or diploma yet ¦ Ninguna escuela ni diploma por ahora ¦ Noch keine Schule und kein Abschluss ¦ Ancora nessuna scuola né diploma ¦ Ainda sem escola nem diploma ¦ Na razie brak szkół i dyplomów ¦ Nog geen school of diploma
 L’école du village, le certificat d’études, l’apprentissage, le service militaire, les photos de classe et les camarades… ¦ The village school, the school certificate, the apprenticeship, military service, class photos and classmates… ¦ La escuela del pueblo, el certificado de estudios, el aprendizaje, el servicio militar, las fotos de clase y los compañeros… ¦ Die Dorfschule, der Schulabschluss, die Lehre, der Wehrdienst, Klassenfotos und Mitschüler… ¦ La scuola del paese, il certificato di studi, l’apprendistato, il servizio militare, le foto di classe e i compagni… ¦ A escola da aldeia, o certificado de estudos, a aprendizagem, o serviço militar, as fotos de turma e os colegas… ¦ Szkoła wiejska, świadectwo, nauka zawodu, służba wojskowa, zdjęcia klasowe i koledzy… ¦ De dorpsschool, het schooldiploma, de leertijd, de legerdienst, klassenfoto’s en klasgenoten…
 ＋ Une étape de scolarité ¦ ＋ A schooling stage ¦ ＋ Una etapa escolar ¦ ＋ Eine schulische Etappe ¦ ＋ Una tappa scolastica ¦ ＋ Uma etapa escolar ¦ ＋ Etap nauki ¦ ＋ Een schoolfase
-Maître ¦ Teacher ¦ Maestro ¦ Lehrer ¦ Maestro ¦ Mestre ¦ Nauczyciel ¦ Onderwijzer
+Maître ¦ Master ¦ Maestro ¦ Meister ¦ Maestro ¦ Mestre ¦ Mistrz ¦ Meester
 📒 Livrets et bulletins ¦ 📒 School reports ¦ 📒 Libretas y boletines ¦ 📒 Zeugnisse und Hefte ¦ 📒 Pagelle e libretti ¦ 📒 Cadernetas e boletins ¦ 📒 Dzienniczki i świadectwa ¦ 📒 Rapporten en schoolboekjes
 👥 Camarade, maître… chez d’autres ¦ 👥 Classmate, teacher… of others ¦ 👥 Compañero, maestro… de otros ¦ 👥 Mitschüler, Lehrer… bei anderen ¦ 👥 Compagno, maestro… di altri ¦ 👥 Colega, mestre… de outros ¦ 👥 Kolega, nauczyciel… u innych ¦ 👥 Klasgenoot, onderwijzer… bij anderen
 Parcours scolaire et formation ¦ Schooling and training path ¦ Recorrido escolar y formación ¦ Schulischer Werdegang und Ausbildung ¦ Percorso scolastico e formazione ¦ Percurso escolar e formação ¦ Ścieżka szkolna i wykształcenie ¦ Schooltraject en opleiding

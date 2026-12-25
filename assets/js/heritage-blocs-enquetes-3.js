@@ -14,6 +14,7 @@
  *  Serveur : lib/blocs_enquetes3.php. Essais : tests/test-blocs-enquetes-3.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -46,7 +47,7 @@
     /* ═════════ les lignes à remplir : champs, une fenêtre ＋ / ✎, ×, ↑ ↓ ═════════ */
     // [clé, libellé, type (text, long, ymd, year, dec, min, sel, url), choix, aide]
     const RES = [['found', '✅', 'Trouvé'], ['part', '◐', 'En partie'], ['none', '∅', 'Rien trouvé'], ['', '·', 'Pas encore dit']];
-    const SEEN = [['seen', '✅', 'Vue'], ['part', '◐', 'Vue en partie'], ['todo', '☐', 'À voir']];
+    const SEEN = [['seen', '✅', SENS('Vue', 'seen')], ['part', '◐', 'Vue en partie'], ['todo', '☐', 'À voir']];
     const CAT = [['time', '⏱', 'Temps'], ['act', '📜', 'Actes et copies'], ['travel', '🚗', 'Déplacements'], ['other', '•', 'Autres frais']];
     const FST = [['todo', '☐', 'À vérifier'], ['none', '✓', 'Cherchée : rien de tel'], ['found', '⚠️', 'Trouvée : l’hypothèse tombe']];
     const opts = L => L.map(([k, ic, l]) => [k, `${ic} ${l}`]);
@@ -130,7 +131,7 @@
         const E = E2(), pid = samePid(c, H), nm = String(c.nm || ''), pl = Number(c.pl) || 0;
         const L = E.got && (pid || (nm && pl)) ? E.got(sameKey(c, H), () => get('k8same', {pid, nm, pl})) : {r: {rows: []}};
         const r = obj(L.r), shownNm = nm || r.nm || '', shownPn = pl ? c.pn : r.pn || '';
-        const head = `<p class="enq-k7-head enq-k8-samehead"><span>${esc(T('Nom :'))} <b>${esc(shownNm ? shownNm.toUpperCase() : '—')}</b></span><span>📍 ${esc(T('Lieu :'))} <b>${esc(shownPn || '—')}</b></span>${!nm && !pl && (r.nm || r.pn) ? `<small class="muted">${esc(T('(d’après la personne de l’enquête)'))}</small>` : ''}</p>`;
+        const head = `<p class="enq-k7-head enq-k8-samehead"><span>${esc(T('Nom :', {ctx: 'surname'}))} <b>${esc(shownNm ? shownNm.toUpperCase() : '—')}</b></span><span>📍 ${esc(T('Lieu :'))} <b>${esc(shownPn || '—')}</b></span>${!nm && !pl && (r.nm || r.pn) ? `<small class="muted">${esc(T('(d’après la personne de l’enquête)'))}</small>` : ''}</p>`;
         const t = tools(o, `${btn('data-k8-same-p', `👤 ${esc(T('Partir d’une personne…'))}`)}${btn('data-k8-same-pl', `📍 ${esc(T('Choisir le lieu…'))}`)}${btn('data-k8-same-nm', `✎ ${esc(T('Changer le nom…'))}`)}${nm || pl || Number(obj(c.p).id) ? btn('data-k8-same-reset', `↺ ${esc(T('La personne de l’enquête'))}`) : ''}`);
         if (L.wait) return head + E.wait(L.wait) + t;
         if (L.err) return head + (E.failed ? E.failed(L.err) : empty('⚠️', L.err)) + t;

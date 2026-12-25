@@ -5,10 +5,11 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const U = ART.util, esc = U.esc;
-    const REL_TYPES = [['album', 'Album'], ['ep', 'EP, maxi'], ['single', 'Single, 45 tours'], ['compil', 'Compilation'], ['live', 'En public (live)'], ['bo', 'Bande originale'], ['coffret', 'Coffret'], ['reedition', 'Réédition'], ['participation', 'Participation'], ['autre', 'Autre']];
+    const REL_TYPES = [['album', 'Album'], ['ep', 'EP, maxi'], ['single', 'Single, 45 tours'], ['compil', 'Compilation'], ['live', 'En public (live)'], ['bo', 'Bande originale'], ['coffret', 'Coffret'], ['reedition', 'Réédition'], ['participation', SENS('Participation', 'appearance')], ['autre', 'Autre']];
     const GOLDMINE = [['', '—'], ['M', 'Neuf (M)'], ['NM', 'Presque neuf (NM)'], ['VG+', 'Très bon (VG+)'], ['VG', 'Bon (VG)'], ['G+', 'Assez bon (G+)'], ['G', 'Moyen (G)'], ['F', 'Passable (F)'], ['P', 'Mauvais (P)']];
     const PHOTO_KINDS = [['recto', 'Recto'], ['verso', 'Verso'], ['disque', 'Rond central'], ['face_a', 'Face A'], ['face_b', 'Face B'], ['livret', 'Livret'], ['matrice', 'Matrice'], ['interieur', 'Intérieur'], ['autre', 'Autre']];
     const REC_KINDS = [['prise', 'Prise'], ['mixage', 'Mixage'], ['remaster', 'Remaster'], ['version', 'Version'], ['public', 'En public']];
@@ -33,7 +34,7 @@
                 {key: 'catno', label: 'N° de catalogue', type: 'text', star: true},
                 {key: 'format', label: 'Format et détails', short: 'Format', type: 'text', star: true, ph: 'Vinyle · 7″ · 45 tours · EP · Mono'},
                 {key: 'country', label: 'Pays', type: 'text', star: true},
-                {key: 'released', label: 'Sortie', type: 'date', star: true},
+                {key: 'released', label: SENS('Sortie', 'release'), type: 'date', star: true},
                 {key: 'genre', get label() { return i18n('Genre', {ctx: 'oeuvre'}); }, type: 'text', star: true, join: {key: 'styles', sep: ' · ', lab: 'Style :'}},
                 {key: 'styles', label: 'Style', type: 'text', star: true},
                 {key: 'rtype', label: 'Sorte de parution', type: 'select', choices: REL_TYPES, star: false},
@@ -41,7 +42,7 @@
                 {key: 'master', label: 'Album (toutes éditions)', short: 'Album', type: 'item', kinds: ['master'], star: false},
                 {key: 'year', label: 'Année', type: 'number', star: false}]},
             {key: 'tracks', label: 'Pistes et crédits', zone: 'main', fields: [
-                {key: 'tracks', label: 'Pistes (avec durées)', secLabel: 'Pistes', type: 'rows', view: 'tracks', star: true, addLabel: 'Une piste', focus: 'title', paste: 'Coller une liste de titres…', unitWord: 'titre',
+                {key: 'tracks', label: 'Pistes (avec durées)', secLabel: SENS('Pistes', 'tracks'), type: 'rows', view: 'tracks', star: true, addLabel: 'Une piste', focus: 'title', paste: 'Coller une liste de titres…', unitWord: 'titre',
                     cols: [{key: 'pos', label: 'N°', w: 's', ph: 'A1'}, {key: 'title', label: 'Titre', w: 'l'}, {key: 'dur', label: 'Durée', w: 's', ph: '3:45'}, {key: 'rec', label: 'Enregistrement (prise, mixage…)', type: 'item', kinds: ['recording'], w: 'm'}, {key: 'heading', label: 'Intertitre', type: 'bool', w: 's'}],
                     more: [{key: 'credits', label: 'Crédits de la piste', type: 'people'}, {key: 'lyrics', label: 'Paroles'}, {key: 'notes', label: 'Notes, annotations'}], moreLabel: 'Crédits, paroles, notes de la piste',
                     blank: n => ({pos: String(n + 1)}), onPaste: (C, fld, f) => pasteTracks(C, fld, f)},
@@ -54,7 +55,7 @@
             {key: 'copy', label: 'Mon exemplaire (collection)', icon: '📦', zone: 'left', fields: [
                 {key: 'cond_disc', label: 'Disque', type: 'select', choices: GOLDMINE, star: true, help: '(échelle Goldmine)'},
                 {key: 'cond_sleeve', label: 'Pochette', type: 'text', star: true, ph: 'Bon (G+) · coin corné'},
-                {key: 'shelf', label: 'Rangé', type: 'text', star: true, ph: 'Grenier, caisse n° 3'},
+                {key: 'shelf', label: SENS('Rangé', 'stored-at'), type: 'text', star: true, ph: 'Grenier, caisse n° 3'},
                 {key: 'paid', label: 'Payé', type: 'text', star: true, ph: '12 € · brocante 2019'},
                 {key: 'value', label: 'Valeur', type: 'money', star: true, join: {key: 'value_date', sep: ' ', small: ''}},
                 {key: 'value_date', label: 'Valeur estimée le', type: 'date', star: true},
@@ -62,7 +63,7 @@
                 {key: 'dedicatee', label: 'Dédicacé à', type: 'person', star: true, roleWord: 'dédicace'},
                 // en double, en triple… : les autres exemplaires, chacun avec son état, sa place, son prix
                 {key: 'copies', label: 'Autres exemplaires (double, triple…)', type: 'rows', star: true, addLabel: 'Un exemplaire de plus',
-                    cols: [{key: 'cond_disc', label: 'Disque', type: 'select', choices: GOLDMINE, w: 's'}, {key: 'cond_sleeve', label: 'Pochette', w: 'm'}, {key: 'edition', label: 'Édition / pressage', w: 'm'}, {key: 'shelf', label: 'Rangé', w: 'm'}, {key: 'paid', label: 'Payé', w: 's'}, {key: 'value', label: 'Valeur', type: 'money', w: 's'}, {key: 'dedication', label: 'Dédicace', w: 'm'}, {key: 'note', label: 'Note', w: 'm'}]}]},
+                    cols: [{key: 'cond_disc', label: 'Disque', type: 'select', choices: GOLDMINE, w: 's'}, {key: 'cond_sleeve', label: 'Pochette', w: 'm'}, {key: 'edition', label: 'Édition / pressage', w: 'm'}, {key: 'shelf', label: SENS('Rangé', 'stored-at'), w: 'm'}, {key: 'paid', label: 'Payé', w: 's'}, {key: 'value', label: 'Valeur', type: 'money', w: 's'}, {key: 'dedication', label: 'Dédicace', w: 'm'}, {key: 'note', label: 'Note', w: 'm'}]}]},
             {key: 'ids', label: 'Identifiants et liens', icon: '🔢', zone: 'right', fields: [
                 {key: 'barcode', label: 'Code-barres', type: 'text', star: false},
                 {key: 'matrix_a', label: 'Matrice face A', type: 'text', star: false},
@@ -181,7 +182,7 @@
             {key: 'scores', label: 'Partitions et paroles', icon: '📄', zone: 'left', fields: [
                 {key: 'scores', label: 'Partitions', type: 'rows', star: false, addLabel: 'Une partition', cols: [{key: 'title', label: 'Partition', w: 'l'}, {key: 'year', label: 'Année', w: 's'}, {key: 'where', label: 'Où'}], view: 'docs'},
                 {key: 'lyrics', label: 'Paroles (couplets annotés)', type: 'longtext', star: false, rows: 8}]},
-            {key: 'covers', label: 'Reprises par d’autres', icon: '🎤', zone: 'left', fields: [{key: 'covers', label: 'Reprises', type: 'rows', star: false, bare: true, view: 'covers', addLabel: 'Une reprise', cols: [{key: 'who', label: 'Interprète', type: 'person', w: 'm'}, {key: 'year', label: 'Année', w: 's'}, {key: 'note', label: 'Précision (instrumental…)'}]}]},
+            {key: 'covers', label: 'Reprises par d’autres', icon: '🎤', zone: 'left', fields: [{key: 'covers', label: SENS('Reprises', 'cover-versions'), type: 'rows', star: false, bare: true, view: 'covers', addLabel: 'Une reprise', cols: [{key: 'who', label: 'Interprète', type: 'person', w: 'm'}, {key: 'year', label: 'Année', w: 's'}, {key: 'note', label: 'Précision (instrumental…)'}]}]},
             {key: 'recs', label: 'Enregistrements', zone: 'main', fields: [{key: '_recordings', label: 'Enregistrements (prises, mixages, versions)', secLabel: 'Enregistrements', type: 'computed', view: 'recordings', star: true}]},
             {key: 'notes', label: 'Notes', icon: '📝', zone: 'left', fields: [{key: 'notes', label: 'Notes', type: 'longtext', star: true, bare: true}]}],
         list: ['title', 'lyricist', 'composer', 'written', '_recordings'], card: ['written'], export: ['title', 'lyricist', 'composer', 'written', 'publisher', 'lyrics', 'notes'],
@@ -192,7 +193,7 @@
     const recsOf = (st, workId) => st.linksTo(workId, 'work').map(l => st.get(l.from)).filter(Boolean).filter(r => r.kind === 'recording');
     const onReleases = (st, recId) => st.linksTo(recId, 'tracks').map(l => ({l, rel: st.get(l.from) || {...l.other, data: {}}})).filter(x => x.rel.kind === 'release');
     const relTable = (st, rec) => { const l = onReleases(st, rec.id); if (!l.length) return '';
-        return `<table class="ar-t ar-relt"><thead><tr><th>Parution</th><th>${i18n('Piste')}</th><th>${i18n('Format')}</th><th>Année</th><th class="d">Durée</th></tr></thead><tbody>${l.map(({l: k, rel}) => `<tr><td><button type="button" class="ar-ochip is-link" data-ar-open="${rel.id}"><i>💿</i>${esc(rel.title)}${rel.data?.country && rel.data.country !== 'France' ? ` (${esc(rel.data.country)})` : ''}</button></td><td>${esc(k.data?.pos || '')}</td><td>${esc(rel.data?.format || '')}</td><td>${esc(rel.year || '')}</td><td class="d">${esc(k.data?.dur || '')}</td></tr>`).join('')}</tbody></table>`; };
+        return `<table class="ar-t ar-relt"><thead><tr><th>Parution</th><th>${i18n('Piste', {ctx: 'track'})}</th><th>${i18n('Format')}</th><th>Année</th><th class="d">Durée</th></tr></thead><tbody>${l.map(({l: k, rel}) => `<tr><td><button type="button" class="ar-ochip is-link" data-ar-open="${rel.id}"><i>💿</i>${esc(rel.title)}${rel.data?.country && rel.data.country !== 'France' ? ` (${esc(rel.data.country)})` : ''}</button></td><td>${esc(k.data?.pos || '')}</td><td>${esc(rel.data?.format || '')}</td><td>${esc(rel.year || '')}</td><td class="d">${esc(k.data?.dur || '')}</td></tr>`).join('')}</tbody></table>`; };
     ART.views.recordings = {
         meta: (ctx, it) => { const l = recsOf(ctx.store, it.id); return l.length ? esc(REC_KINDS.map(([k, x]) => { const n = l.filter(r => (r.data.rkind || 'prise') === k).length; return n ? `${n} ${k === 'public' ? 'public' : U.plural(n, x.toLowerCase()).replace(/^\d+ /, '')}` : ''; }).filter(Boolean).join(' · ')) : ''; },
         text: (ctx, it) => { const n = recsOf(ctx.store, it.id).length; return n ? U.plural(n, 'enregistrement') : ''; },

@@ -88,7 +88,7 @@
             <div class="dp-row al-opts">
                 <span class="dp-o"><span class="lbl">${esc(T('Quoi'))}</span>${seg('data-al-quoi', T('Quoi'), [['donnees', 'Les données'], ['famille', 'Ma famille'], ['both', 'Les deux']], S.quoi)}</span>
                 <span class="dp-o al-period"><span class="lbl">${esc(T('Période'))}</span><input type="number" min="1" max="2200" step="1" data-al-y0 placeholder="${esc(T('de'))}" aria-label="${esc(T('Période : de l’année'))}"><span>–</span><input type="number" min="1" max="2200" step="1" data-al-y1 placeholder="${esc(T('à'))}" aria-label="${esc(T('Période : à l’année'))}"></span>
-                <span class="dp-o">${seg('data-al-view', T('Vue'), VIEWS, S.view)}</span>
+                <span class="dp-o">${seg('data-al-view', T('Vue', {ctx: 'view'}), VIEWS, S.view)}</span>
                 <span class="al-acts"><button type="button" class="button small secondary" data-al-export>⤓ ${esc(T('Exporter'))}</button><button type="button" class="button small secondary" data-al-print aria-haspopup="true">🖨 ${esc(T('Fiche imprimable'))}</button><button type="button" class="button small secondary" data-al-custom aria-haspopup="true">⚙️ ${esc(T('Personnaliser'))}</button></span></div>
             <div class="dp-lyr" data-dp-lyr role="group" aria-label="${esc(T('Couches'))}"></div>
             <p class="al-note" data-al-note aria-live="polite" hidden></p>

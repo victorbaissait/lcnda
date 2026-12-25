@@ -280,7 +280,7 @@ function wn2_site(PDO $pdo, array $q): array
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $a) { $acts[] = ['tag' => (string) $a['tag'], 'label' => (string) $a['label'], 'n' => (int) $a['n']]; $nActs += (int) $a['n']; }
     }
     if ($hasPe) { $s = $pdo->prepare('SELECT count(*) FROM site_people WHERE site_id=?'); $s->execute([$id]); $people = (int) $s->fetchColumn(); }
-    return ['total' => count($rows), 'site' => ['id' => $id, 'kind' => (string) $r['kind'], 'kind_label' => WN2_SITE_KIND[(string) $r['kind']] ?? 'Édifice', 'name' => (string) $r['name'],
+    return ['total' => count($rows), 'site' => ['id' => $id, 'kind' => (string) $r['kind'], 'kind_label' => i18n_sens(WN2_SITE_KIND, ['tour' => 'tower'])[(string) $r['kind']] ?? 'Édifice', 'name' => (string) $r['name'],
         'commune' => trim((string) ($r['commune'] ?: $r['place_name'])), 'county' => (string) $r['county'], 'built_from' => $r['built_from'] === null ? null : (int) $r['built_from'],
         'built_to' => $r['built_to'] === null ? null : (int) $r['built_to'], 'state' => (string) $r['state'], 'patron_saint' => (string) $r['patron_saint'],
         'acts' => array_slice($acts, 0, 5), 'acts_total' => $nActs, 'people' => $people]];

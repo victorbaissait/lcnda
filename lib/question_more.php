@@ -389,7 +389,7 @@ function qm_ask_which(PDO $pdo, array $who, string $what): array
 {
     $hom = array_map(static fn($id) => ['id' => (int) $id, 'name' => question_person_name($pdo, (int) $id), 'life' => person_life_years($pdo, (int) $id), 'chosen' => false], $who['ask']);
     return qm_answer([i18n_t('{what} de « {name} »', ['what' => i18n_t($what), 'name' => $who['word']]), 'plusieurs fiches'], i18n_t('Plusieurs fiches ont le prénom « {word} » : laquelle ? Choisis-la ci-dessus (« Répondre pour celle-ci »), ou écris aussi le nom de famille.', ['word' => $who['word']]),
-        ['homonyms' => $hom, 'facts' => [['Prénom', $who['word']], ['Fiches', (string) count($hom)]]]);
+        ['homonyms' => $hom, 'facts' => [['Prénom', $who['word']], [i18n_t('Fiches', [], 'records'), (string) count($hom)]]]);
 }
 
 function qm_answer(array $understood, string $answer, array $extra = []): array

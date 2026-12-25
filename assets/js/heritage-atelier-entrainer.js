@@ -52,7 +52,7 @@
         };
         const handRow = h => {
             const n = h.lines, w = Math.min(100, Math.round(100 * n / st.advised)), regs = (h.registers || []).map(r => r.label).filter(Boolean).join(' · ');
-            const state = !h.hand ? `<span class="ui-badge is-grey">${esc(i18n('« Main » à remplir'))}</span>` : h.ready ? `<span class="ui-badge is-green">✓ ${esc(i18n('prêt'))}</span>` : `<span class="ui-badge is-yellow">${esc(i18n('encore {n}', {n: st.advised - n}))}</span>`;
+            const state = !h.hand ? `<span class="ui-badge is-grey">${esc(i18n('« Main » à remplir'))}</span>` : h.ready ? `<span class="ui-badge is-green">✓ ${esc(i18n('prêt', {ctx: 'ready'}))}</span>` : `<span class="ui-badge is-yellow">${esc(i18n('encore {n}', {n: st.advised - n}))}</span>`;
             return `<tr class="${h.hand === sel ? 'is-sel' : ''}${h.hand ? '' : ' is-unknown'}" data-ait-hand="${esc(h.hand)}" tabindex="0"><td data-i18n-off>${h.hand ? esc(h.hand) : `<i>${esc(i18n('Main inconnue'))}</i>`}</td><td class="muted" data-i18n-off>${esc(regs)}</td>
                 <td><span class="ait-bar"><b style="width:${w}%"></b></span> <small>${esc(i18n('{n} / {m} conseillées', {n, m: st.advised}))}</small></td><td>${state}</td></tr>`;
         };

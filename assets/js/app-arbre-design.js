@@ -46,6 +46,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const W = window;
     const ext = W.LCNDA_EXT = W.LCNDA_EXT || {};
@@ -100,7 +101,7 @@
 
     /* ── les données possibles d'une case (ordre de départ, libellé, groupe) ── */
     const FIELD_DEFS = [
-        ['first', N('Prénom(s)')], ['last', N('Nom')], ['custom', N('Surnom (champ à moi)')], ['sexSym', N('Sexe (♂ ♀)')], ['photo', N('Photo')], ['sosa', N('Numéro Sosa')],
+        ['first', N('Prénom(s)')], ['last', N(SENS('Nom', 'surname'))], ['custom', N('Surnom (champ à moi)')], ['sexSym', N('Sexe (♂ ♀)')], ['photo', N('Photo')], ['sosa', N('Numéro Sosa')],
         ['years', N('Années (1901–1975)')], ['birth', N('Naissance')], ['bplace', N('Lieu de naissance')], ['bapt', N('Baptême')], ['death', N('Décès')], ['dplace', N('Lieu de décès')],
         ['buri', N('Sépulture')], ['age', N('Âge au décès')], ['marr', N('Mariage')], ['partners', N('Conjoints')], ['job', N('Métier')], ['kids', N('Nombre d’enfants')],
         ['status', N('Statut (vivant, défunt, à vérifier)')], ['tags', N('Étiquettes')], ['src', N('Nombre de sources')],
@@ -834,9 +835,9 @@
     const TILES = {
         names: {path: 'layout.band.names', old: o2(['num', N('Génération 1, 2, 3…')], ['word', N('Parents, Grands-parents…')], ['sosa', N('Sosa 2–3, 4–7…')]), make: N('✎ Mes propres noms')},
         band: {path: 'layout.band.kind', old: o2(['band', N('Bande')], ['stripes', N('Rayures alternées')], ['label', N('Étiquette seule')], ['ruler', N('Règle avec années')]), make: N('✎ Créer la mienne')},
-        linkShape: {path: 'link.shape', old: o2(['elbow', N('Coudés (équerre)')], ['straight', N('Droits')], ['curve', N('Courbes')], ['bracket', N('Accolade')], ['none', N('Aucun lien')]), make: N('✎ Créer la mienne')},
+        linkShape: {path: 'link.shape', old: o2(['elbow', N('Coudés (équerre)')], ['straight', N(SENS('Droits', 'straight'))], ['curve', N('Courbes')], ['bracket', N('Accolade')], ['none', N('Aucun lien')]), make: N('✎ Créer la mienne')},
         linkStyle: {path: 'link.style', old: o2(['solid', N('Plein')], ['dashed', N('Tirets')], ['dotted', N('Pointillé')]), cur: d => d.link.style || d.link.dash, make: N('✎ Créer le mien')},
-        box: {path: 'box.shape', old: o2(['rect', N('Rectangle')], ['round', N('Arrondi')], ['pill', N('Pilule')], ['cut', N('Coins coupés')], ['oval', N('Médaillon ovale')]), make: N('✎ Créer la mienne')},
+        box: {path: 'box.shape', old: o2(['rect', N('Rectangle')], ['round', N(SENS('Arrondi', 'rounded'))], ['pill', N('Pilule')], ['cut', N('Coins coupés')], ['oval', N('Médaillon ovale')]), make: N('✎ Créer la mienne')},
         ns: {path: 'ns.kind', old: NS_STYLES, cur: d => d.ns.kind || d.ns.style, make: N('✎ Créer le mien')},
         bg: {path: 'bg.kind', old: o2(['plain', N('Uni')], ['grad', N('Dégradé')], ['paper', N('Papier ancien')], ['grid', N('Quadrillage')]), make: N('✎ Créer le mien')},
     };
@@ -870,7 +871,7 @@
         boxes: [
             {type: 'head', label: N('Forme')},
             {type: 'tiles', cat: 'box'},
-            {k: 'box.radius', type: 'range', label: N('Arrondi'), min: 0, max: 40, step: 1, unit: 'px', show: d => d.box.shape === 'round' && !d.box.radiusExact},
+            {k: 'box.radius', type: 'range', label: N(SENS('Arrondi', 'rounded')), min: 0, max: 40, step: 1, unit: 'px', show: d => d.box.shape === 'round' && !d.box.radiusExact},
             {k: 'box.radiusExact', type: 'toggle', label: N('Régler les coins en pixels'), show: d => OLD.box.includes(d.box.shape)},
             {k: 'box.radiusAll', type: 'range', label: N('Arrondi des coins'), min: 0, max: 60, step: 1, unit: 'px', show: d => OLD.box.includes(d.box.shape) && d.box.radiusExact && !d.box.radiusEach},
             {k: 'box.radiusEach', type: 'toggle', label: N('Coin par coin'), show: d => OLD.box.includes(d.box.shape) && d.box.radiusExact},
@@ -1095,7 +1096,7 @@
                 }).join('')}</div>`;
             }
             if (cur === 'custom' && mc && A2?.makers?.[mc]) {
-                h += `<div class="td-maker" data-td-maker="${cat}"></div><div class="td-keep"><input type="text" maxlength="40" data-td-keepname="${cat}" placeholder="${esc(t('Nom (facultatif)'))}" aria-label="${esc(t('Nom'))}"><button type="button" class="button small" data-td-keep="${cat}">${esc(t('💾 Garder dans « {what} »', {what: t(MINE_LABEL[mc])}))}</button></div>`;
+                h += `<div class="td-maker" data-td-maker="${cat}"></div><div class="td-keep"><input type="text" maxlength="40" data-td-keepname="${cat}" placeholder="${esc(t('Nom (facultatif)'))}" aria-label="${esc(t('Nom', {ctx: 'surname'}))}"><button type="button" class="button small" data-td-keep="${cat}">${esc(t('💾 Garder dans « {what} »', {what: t(MINE_LABEL[mc])}))}</button></div>`;
             }
             return `<div class="td-row td-row-wide">${h}</div>`;
         }

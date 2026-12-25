@@ -19,13 +19,14 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const C = () => ext.cadres;
     const TR = () => ext.cadres.traits;
     const uid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 20);
-    const TOOLS = [['rect', '▭', 'Rectangle'], ['circle', '◯', 'Cercle'], ['ellipse', '⬭', 'Ellipse'], ['line', '╱', 'Ligne'], ['curve', '◠', 'Courbe'], ['path', '✎', 'Tracé'],
+    const TOOLS = [['rect', '▭', 'Rectangle'], ['circle', '◯', 'Cercle'], ['ellipse', '⬭', 'Ellipse'], ['line', '╱', 'Ligne'], ['curve', '◠', SENS('Courbe', 'curve')], ['path', '✎', 'Tracé'],
         ['polygon', '⬠', 'Polygone'], ['dot', '●', 'Pinceau rond'], ['bucket', '🪣', 'Remplir'], ['eraser', '⌫', 'Gomme']];
     /** l'aide de chaque outil (sous la tuile) */
     const TOOL_HELP = {rect: 'Glisse d’un coin à l’autre.', circle: 'Glisse du centre vers le bord.', ellipse: 'Glisse d’un coin à l’autre de la boîte de l’ellipse.', line: 'Glisse d’un bout à l’autre.',

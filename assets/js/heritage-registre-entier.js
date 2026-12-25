@@ -203,7 +203,7 @@
     /** 📋 un tableau copié depuis un tableur (ou un message) */
     function colle() {
         ext.openDialog({eyebrow: '📚 ' + T('Tout un registre'), title: T('Coller un tableau'), wide: true, submitLabel: T('Prendre ce tableau'),
-            body: `<p>${esc(T('Copie les lignes dans ton tableur (avec la ligne des titres), puis colle-les ici.'))}</p><label class="rgt-l"><span class="sr-only">${esc(T('Le tableau'))}</span><textarea name="t" rows="12" spellcheck="false" placeholder="${esc(T('Nom'))}&#9;${esc(T('Prénom'))}&#9;${esc(T('Photo'))}"></textarea></label>`,
+            body: `<p>${esc(T('Copie les lignes dans ton tableur (avec la ligne des titres), puis colle-les ici.'))}</p><label class="rgt-l"><span class="sr-only">${esc(T('Le tableau'))}</span><textarea name="t" rows="12" spellcheck="false" placeholder="${esc(T('Nom', {ctx: 'surname'}))}&#9;${esc(T('Prénom'))}&#9;${esc(T('Photo'))}"></textarea></label>`,
             onSubmit: async form => {
                 const t = form.elements.t.value; let rows = SH().parseClipboard ? SH().parseClipboard(t) : null; if (!Array.isArray(rows) || rows.length < 2 || !rows.some(r => (r || []).filter(Boolean).length > 1)) rows = SH().parseCSV(t, SH().sniffSep(t));
                 rows = (rows || []).filter(r => (r || []).some(c => String(c ?? '').trim() !== '')); if (rows.length < 2) { A().toast(T('Il me faut la ligne des titres et au moins une ligne.'), 'error'); return false; }
@@ -232,7 +232,7 @@
         const R = X.R; if (!X.box?.isConnected || !R) return; pret(); const s = X.step, E = ETAPES(), base = R.src === 'base';
         const et = $('et'); if (et) et.innerHTML = E.map((e, i) => `<button type="button" data-et="${i + 1}"${s === i + 1 ? ' aria-current="step"' : ''}><b>${i + 1}</b><span>${esc(e[0])}</span></button>`).join('');
         $('titre').textContent = RO() ? R.titre : E[s - 1][1]; $('sorte').hidden = RO() || (R.src === 'mine' && !R.rec); $('sorte').innerHTML = R.src === 'demo' ? H('{ex} : un registre inventé, pour essayer. Rien n’est rangé dans l’app.', {ex: `<b>🧪 ${esc(T('L’exemple'))}</b>`}) : base ? H('{titre} est dans l’app. Tout ce que tu fais ici est gardé tout de suite.', {titre: `<b>« ${esc(R.titre)} »</b>`}) : R.rec ? H('Tu ajoutes un relevé des noms au recueil {titre}.', {titre: `<b>« ${esc(R.rec.titre)} »</b>`}) : '';
-        const p = $('prec'), n = $('suiv'); if (p) { p.hidden = s === 1; n.hidden = s === 5; n.textContent = s === 3 && !R.fait ? '📚 ' + T('Fabriquer le recueil') : T('Suite') + ' →'; n.disabled = !R.L.length || X.occupe; p.disabled = X.occupe; }
+        const p = $('prec'), n = $('suiv'); if (p) { p.hidden = s === 1; n.hidden = s === 5; n.textContent = s === 3 && !R.fait ? '📚 ' + T('Fabriquer le recueil') : T('Suite', {ctx: 'next'}) + ' →'; n.disabled = !R.L.length || X.occupe; p.disabled = X.occupe; }
         qa('[data-pan]').forEach(e => { e.hidden = Number(e.dataset.pan) !== s; });
         [donner, colonnes, recueil, () => X.verifier(), () => X.jour()][s - 1](); $('regl').hidden = X.occupe || RO();
     }
@@ -556,7 +556,7 @@
     const GESTES = {
         prec: () => go(X.step - 1), suiv: () => (X.step === 3 && !X.R.fait ? fabrique() : go(X.step + 1)), fic: () => $('in').click(), dos: () => $('ind').click(), app: deApp, colle, demo: exemple,
         raz: () => { X.brouillon = X.attente = null; vide(); X.step = 1; draw(); $('lu').textContent = ''; sansBarre(); accueil(); }, toutes: () => { X.toutes = true; recueil(); }, defaire: () => defaire(false), arret: () => { arret.on = true; $('envoi-t').textContent = T('Je finis la photo en cours…'); }, relance: () => reprend(), sans: () => reprend(true),
-        titres: () => X.copie([T('Photo'), T('N° de page'), T('Rang sur la photo'), T('Nom'), T('Prénom'), T('Âge'), T('Lieu'), T('Métier'), T('Lecture (sûre ou douteuse)'), T('Note')].join('\t'), T('Les titres sont copiés : colle-les dans un tableur, une ligne par nom.')),
+        titres: () => X.copie([T('Photo'), T('N° de page'), T('Rang sur la photo'), T('Nom', {ctx: 'surname'}), T('Prénom'), T('Âge'), T('Lieu'), T('Métier'), T('Lecture (sûre ou douteuse)'), T('Note')].join('\t'), T('Les titres sont copiés : colle-les dans un tableur, une ligne par nom.')),
         consigne: () => X.copie(X.consigne(), T('La consigne est copiée : colle-la dans ta conversation avec l’IA, avec tes photos.')),
         'ouvre-recueil': () => ext.openRecueil?.(X.R.reg.recueil_id), 'ouvre-digest': () => ext.openDepouillement?.(X.R.reg.archive_digest_id),
         continue: async b => { await ouvre({id: b.dataset.id}, 4); $('outil').hidden = false; $('outil').scrollIntoView({block: 'start'}); accueil(); }, maj: async b => { await ouvre({id: b.dataset.id}, 5); $('outil').scrollIntoView({block: 'start'}); accueil(); },

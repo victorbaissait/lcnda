@@ -14,6 +14,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
@@ -210,7 +211,7 @@
                 ${help()}
                 <div class="ael-fields">
                 <div class="form-grid so-grid">
-                    <label>Nom<input name="last" value="${esc(p.last)}" autocomplete="off"></label>
+                    <label>${SENS('Nom', 'surname')}<input name="last" value="${esc(p.last)}" autocomplete="off"></label>
                     <label>Prénom<input name="first" value="${esc(p.first)}" autocomplete="off"></label>
                     <label>Lieu<input name="place" value="${esc(p.place)}" autocomplete="off" placeholder="Tulle, Napoli, Bergen…"></label>
                     <label>De l’année<input name="y1" type="number" min="1500" max="2100" value="${esc(p.y1)}"></label>

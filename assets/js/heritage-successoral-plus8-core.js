@@ -14,6 +14,7 @@
     if (root) root.LCNDA_SUCC_P8 = m;
 })(typeof window !== 'undefined' ? window : null, K => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T0 = (s, v) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const okDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !Number.isNaN(Date.parse(String(s) + 'T12:00:00Z'));
@@ -84,7 +85,7 @@
     }
 
     /* ═════ 🪪 2. Contrôle d'identité ═════ */
-    const FIELDS = [['last', 'Nom'], ['first', 'Prénoms'], ['birth', 'Né le'], ['place', 'Né à'], ['father', 'Père'], ['mother', 'Mère']];
+    const FIELDS = [['last', SENS('Nom', 'surname')], ['first', 'Prénoms'], ['birth', 'Né le'], ['place', 'Né à'], ['father', 'Père'], ['mother', 'Mère']];
     const REL_KINDS = [['naissance', 'Acte de naissance'], ['mariage', 'Acte de mariage'], ['cni', 'Carte d’identité'], ['passeport', 'Passeport'], ['livret', 'Livret de famille'], ['autre', 'Autre pièce']];
     const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     /** au plus une lettre de différence (ajoutée, retirée ou changée) */

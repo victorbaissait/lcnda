@@ -10,6 +10,7 @@
     if (typeof module === 'object' && module.exports) module.exports = M; else root.LCNDA_COTES = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     /** n° → [titre, qui et quand, licence, adresse, ce qui en vient] */
     const SOURCES = {
         1: ['Lois, instructions et règlements relatifs aux archives départementales, communales et hospitalières', 'Paris, 1884', 'domaine public', 'https://archive.org/details/loisinstruction00frangoog', 'La façon de fabriquer une cote (circulaire du 24 avril 1841), les lettres des communes (1857 et 1879) et des hôpitaux (1854).'],
@@ -46,7 +47,7 @@
     /** le numéro devant la lettre, dans un département : [sens le plus courant, mots cherchés dans les titres de la liste] → le nombre de départements d'accord est compté sur la liste (compte()) */
     const SOUS = {
         '2 C': ['Contrôle des actes, insinuation, centième denier', 'controle des actes|insinuation|centieme denier'], '1 M': ['Administration générale du département', 'administration generale'], '2 M': ['Personnel de l’administration', 'personnel'],
-        '3 M': ['Élections, plébiscites', 'election|plebiscite'], '4 M': ['Police', 'police|surete'], '5 M': ['Santé publique et hygiène', 'sante|hygiene'], '6 M': ['Population : recensements, statistiques', 'population|denombrement|recensement|statistique'],
+        '3 M': ['Élections, plébiscites', 'election|plebiscite'], '4 M': [SENS('Police', 'police'), 'police|surete'], '5 M': ['Santé publique et hygiène', 'sante|hygiene'], '6 M': ['Population : recensements, statistiques', 'population|denombrement|recensement|statistique'],
         '7 M': ['Agriculture, eaux et forêts', 'agriculture|eaux et forets'], '8 M': ['Commerce et tourisme', 'commerce|tourisme'], '10 M': ['Travail et main-d’œuvre', 'travail'], '1 N': ['Conseil général', 'conseil general'], '2 O': ['Dossiers de chaque commune', 'administration communale|commune'],
         '2 P': ['Contributions directes (impôts)', 'contributions directes'], '3 P': ['Cadastre', 'cadastr'], '4 P': ['Contributions indirectes', 'contributions indirectes'], '1 Q': ['Domaines, biens nationaux', 'domaine|biens nationaux'],
         '3 Q': ['Enregistrement : actes, successions, table des décès', 'enregistrement'], '4 Q': ['Hypothèques', 'hypothe'], '1 R': ['Recrutement : tirage au sort, registres matricules', 'recrutement|preparation militaire|matricule|conscription'], '2 R': ['Organisation de l’armée', 'organisation de l armee|armee'],
@@ -66,7 +67,7 @@
     };
     const COMS = {'1 D': 'Conseil municipal', '2 D': 'Arrêtés et lettres de la mairie', '3 D': 'Administration de la commune', '4 D': 'Procès de la commune', '1 F': 'Population : les recensements', '2 F': 'Commerce et industrie', '3 F': 'Agriculture', '4 F': 'Subsistances', '5 F': 'Statistiques', '6 F': 'Mesures d’exception', '7 F': 'Travail',
         '1 G': 'Impôts directs : le cadastre', '2 G': 'Impôts extraordinaires', '3 G': 'Poste, poids et mesures', '1 H': 'Recrutement', '2 H': 'Administration militaire', '3 H': 'Garde nationale et pompiers', '4 H': 'Faits de guerre', '1 I': 'Police locale', '2 I': 'Police urbaine', '3 I': 'Justice', '4 I': 'Prison', '5 I': 'Hygiène',
-        '1 K': 'Élections', '2 K': 'Personnel de la mairie', '3 K': 'Fêtes et décorations', '1 L': 'Comptes', '2 L': 'Emprunts, dons, octroi', '1 M': 'Bâtiments publics', '2 M': 'Églises et cimetières', '3 M': 'Bâtiments d’assistance', '4 M': 'Écoles, bâtiments', '1 N': 'Biens de la commune', '2 N': 'Bois', '3 N': 'Eaux', '4 N': 'Propriétés et droits', '5 N': 'Biens nationaux',
+        '1 K': 'Élections', '2 K': 'Personnel de la mairie', '3 K': 'Fêtes et décorations', '1 L': 'Comptes', '2 L': 'Emprunts, dons, octroi', '1 M': 'Bâtiments publics', '2 M': 'Églises et cimetières', '3 M': 'Bâtiments d’assistance', '4 M': 'Écoles, bâtiments', '1 N': 'Biens de la commune', '2 N': SENS('Bois', 'woods'), '3 N': 'Eaux', '4 N': 'Propriétés et droits', '5 N': 'Biens nationaux',
         '1 O': 'Travaux et chemins', '2 O': 'Transports', '3 O': 'Rivières et navigation', '1 P': 'Culte catholique', '2 P': 'Culte protestant', '3 P': 'Culte israélite', '4 P': 'Autres cultes', '5 P': 'Cultes sous la Révolution', '6 P': 'Police des cultes', '1 Q': 'Bienfaisance, secours', '2 Q': 'Œuvres charitables', '3 Q': 'Hôpital', '4 Q': 'Autres institutions', '5 Q': 'Lois d’assistance', '1 R': 'Écoles', '2 R': 'Sciences, lettres et arts', '3 R': 'Sport et tourisme'};
     /** les hôpitaux (cadre de 1854) */
     const HOP = {A: ['Actes de fondation', '', [1], 0], B: ['Titres de propriété', '', [1], 0], C: ['Affaires religieuses', '', [1], 0], D: ['Inventaires', '', [1], 0], E: ['Administration et comptes', '', [1], 0], F: ['Registres d’entrée et de sortie des malades', '', [1], 1], G: ['Bureau des pauvres, enfants trouvés, orphelins', '', [1], 1], H: ['Papiers divers', '', [1], 0]};

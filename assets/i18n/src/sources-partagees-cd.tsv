@@ -39,8 +39,8 @@ Chef de ménage ¦ Head of household ¦ Cabeza de familia ¦ Haushaltsvorstand �
 Épouse/Époux ¦ Wife/Husband ¦ Esposa/Esposo ¦ Ehefrau/Ehemann ¦ Moglie/Marito ¦ Esposa/Esposo ¦ Żona/Mąż ¦ Echtgenote/Echtgenoot
 Gendre ¦ Son-in-law ¦ Yerno ¦ Schwiegersohn ¦ Genero ¦ Genro ¦ Zięć ¦ Schoonzoon
 Belle-fille ¦ Daughter-in-law ¦ Nuera ¦ Schwiegertochter ¦ Nuora ¦ Nora ¦ Synowa ¦ Schoondochter
-Petit-fils ¦ Grandson ¦ Nieto ¦ Enkel ¦ Nipote (maschio) ¦ Neto ¦ Wnuk ¦ Kleinzoon
-Petite-fille ¦ Granddaughter ¦ Nieta ¦ Enkelin ¦ Nipote (femmina) ¦ Neta ¦ Wnuczka ¦ Kleindochter
+Petit-fils ¦ Grandson ¦ Nieto ¦ Enkel ¦ Nipote (maschio, di nonni) ¦ Neto ¦ Wnuk ¦ Kleinzoon
+Petite-fille ¦ Granddaughter ¦ Nieta ¦ Enkelin ¦ Nipote (femmina, di nonni) ¦ Neta ¦ Wnuczka ¦ Kleindochter
 Pensionnaire ¦ Lodger ¦ Huésped ¦ Kostgänger ¦ Pensionante ¦ Hóspede ¦ Lokator ¦ Kostganger
 Principal ¦ Main ¦ Principal ¦ Hauptperson ¦ Principale ¦ Principal ¦ Główna osoba ¦ Hoofdpersoon
 # ── D. 👥 Événements partagés ──
@@ -65,6 +65,6 @@ Une naissance, un baptême ou un décès est propre à une personne : ajoute plu
 Réutiliser une source existante ¦ Reuse an existing source ¦ Reutilizar una fuente existente ¦ Eine vorhandene Quelle wiederverwenden ¦ Riutilizza una fonte esistente ¦ Reutilizar uma fonte existente ¦ Użyj istniejącego źródła ¦ Een bestaande bron hergebruiken
 Participants ¦ Participants ¦ Participantes ¦ Beteiligte ¦ Partecipanti ¦ Participantes ¦ Uczestnicy ¦ Deelnemers
 Neveu ¦ Nephew ¦ Sobrino ¦ Neffe ¦ Nipote (di zio) ¦ Sobrinho ¦ Bratanek ¦ Neef
-Nièce ¦ Niece ¦ Sobrina ¦ Nichte ¦ Nipote (di zia) ¦ Sobrinha ¦ Bratanica ¦ Nicht
+Nièce ¦ Niece ¦ Sobrina ¦ Nichte ¦ Nipote (femmina, di zii) ¦ Sobrinha ¦ Bratanica ¦ Nicht
 Frère ¦ Brother ¦ Hermano ¦ Bruder ¦ Fratello ¦ Irmão ¦ Brat ¦ Broer
 Sœur ¦ Sister ¦ Hermana ¦ Schwester ¦ Sorella ¦ Irmã ¦ Siostra ¦ Zus

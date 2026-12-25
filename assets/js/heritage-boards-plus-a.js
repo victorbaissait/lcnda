@@ -671,7 +671,7 @@
             {id: 'pp_by', label: i18n('Une page par'), value: frames || !steps ? 'frame' : 'step', options: [['frame', i18n('▭ cadre ({n})', {n: frames})], ['step', i18n('▶ étape ({n})', {n: steps})]], show: show('pdfpages')},
             {id: 'pp_paper', label: i18n('Papier'), value: 'A4', options: [['A4', 'A4'], ['A3', 'A3']], show: show('pdfpages')},
             {id: 'pp_orient', label: i18n('Sens'), value: 'landscape', options: [['landscape', i18n('↔ paysage')], ['portrait', i18n('↕ portrait')]], show: show('pdfpages')},
-            {id: 'po_grid', label: i18n('Feuilles'), value: '3', options: [2, 3, 4, 5, 6].map(n => [String(n), `${n} × ${n}`]), show: show('poster')},
+            {id: 'po_grid', label: i18n('Feuilles', {ctx: 'sheets'}), value: '3', options: [2, 3, 4, 5, 6].map(n => [String(n), `${n} × ${n}`]), show: show('poster')},
             {id: 'po_overlap', label: i18n('Recouvrement'), value: '10', options: [0, 5, 10, 15, 20].map(n => [String(n), `${n} mm`]), show: show('poster')},
             {id: 'svg_photos', label: i18n('Les photos'), value: 'in', options: [['in', i18n('dedans')], ['none', i18n('sans (cadre gris)')]], show: show('svg')}];
         const checks = [

@@ -8,6 +8,7 @@
  *  - Sur un appareil invité ou en mode consultation : rien ne s'affiche ici (le serveur refuse aussi). */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     // chargé une seule fois : une 2e copie du script (index.php + injection) doublait les écouteurs → deux fenêtres l'une sur l'autre
     if (window.__lcndaComptesFamille) return;
     window.__lcndaComptesFamille = true;
@@ -26,7 +27,7 @@
     const ROLES = [['lire', '👁 Lire', 'voir seulement'], ['proposer', '✎ Proposer', 'lire + proposer, tu valides'], ['branche', '🌿 Modifier une branche', 'écrit directement dans une branche'], ['gerer', '⚙ Gérer', 'voit tout, écrit partout (déconseillé)']];
     const ROLE_TXT = Object.fromEntries(ROLES.map(r => [r[0], r[1]]));
     const LIVING = {caches: 'cachés', prenom: 'prénom seulement', visibles: 'visibles'};
-    const FIELD = {first_name: 'Prénom', last_name: 'Nom', occupation: 'Métier', BIRT: 'Naissance', BAPM: 'Baptême', DEAT: 'Décès', BURI: 'Inhumation'};
+    const FIELD = {first_name: 'Prénom', last_name: SENS('Nom', 'surname'), occupation: 'Métier', BIRT: 'Naissance', BAPM: 'Baptême', DEAT: 'Décès', BURI: 'Inhumation'};
     const KIND_ICON = {fait: '📅', note: '💬', photo: '🖼', personne: '👶'};
     let view = 'comptes', DATA = null;
     function cfg() { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { s = {}; } return {cloche: true, ...s}; }

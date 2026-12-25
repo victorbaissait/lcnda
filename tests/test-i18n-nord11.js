@@ -105,18 +105,20 @@ const BASE_ZONES = ['cadre', 'composants', 'colonnes', 'premier', 'touches', 're
                 if (rest.length) bad.push(`${f}:${i + 2} colonnes en trop`);
                 const vars = s => (s.match(/\{[a-z_]+\}/gi) || []).sort().join(' ');
                 const tags = s => (s.match(/<\/?[a-z]+>/gi) || []).sort().join(' ');
+                const droit = (k.match(/«/g) || []).length === (k.match(/»/g) || []).length; // un morceau de phrase (« · fait partie de l’album « ») garde son guillemet seul
+                const lettres = /^(lecture|alphabet)\|/.test(k) || /[а-яёђ-џѐ-ӿăđơư]/i.test(k); // le texte parle des lettres elles-mêmes (« ы », « đ »…)
                 const plural = k.startsWith('=');
                 for (const [c, v] of cols.map((c, j) => [c, vals[j] || ''])) {
                     if (!v.trim()) { bad.push(`${f}:${i + 2} [${c}] vide`); continue; }
                     if (!plural && vars(k) !== vars(v)) bad.push(`${f}:${i + 2} [${c}] variables : ${v}`);
                     if (tags(k) !== tags(v)) bad.push(`${f}:${i + 2} [${c}] balises : ${v}`);
                     if (!/[«»]/.test(k) && /[«»„]/.test(v)) bad.push(`${f}:${i + 2} [${c}] « » „ : ${v}`);
-                    if ((v.match(/“/g) || []).length !== (v.match(/”/g) || []).length) bad.push(`${f}:${i + 2} [${c}] “ sans ” : ${v}`);
+                    if (droit && (v.match(/“/g) || []).length !== (v.match(/”/g) || []).length) bad.push(`${f}:${i + 2} [${c}] “ sans ” : ${v}`);
                     if (!/ [:?!;]( |$)/.test(k) && / [:?!;]( |$)/.test(v)) bad.push(`${f}:${i + 2} [${c}] espace avant : ? ! ; : ${v}`);
                     if (plural && v.includes('|')) bad.push(`${f}:${i + 2} [${c}] pluriel en plusieurs formes : ${v}`);
                 }
-                if (/[ăđơư\u1EA0-\u1EF9]/i.test(id)) bad.push(`${f}:${i + 2} [id] lettre vietnamienne : ${id}`);
-                if (/\bAnda\b/.test(id)) bad.push(`${f}:${i + 2} [id] « Anda » (on dit « kamu ») : ${id}`);
+                if (!lettres && /[ăđơư\u1EA0-\u1EF9]/i.test(id)) bad.push(`${f}:${i + 2} [id] lettre vietnamienne : ${id}`);
+                if (!/(^|[^\p{L}])(vous|votre|vos)(?=[^\p{L}]|$)/iu.test(k) && /\bAnda\b/.test(id)) bad.push(`${f}:${i + 2} [id] « Anda » (on dit « kamu ») : ${id}`);
             });
         }
         assert.deepEqual(bad, []);

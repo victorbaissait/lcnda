@@ -25,6 +25,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS, A = () => window.LCNDA_APP;
@@ -887,13 +888,13 @@
             options: [COLOR('color1', 'Couleur du premier', ''), COLOR('color2', 'Couleur du deuxième', ''), COLOR('color3', 'Couleur du troisième', ''), PALETTE_OPT]},
         clusterheat: {icon: '🧬', label: 'Carte de chaleur triée (lignes et colonnes regroupées)', group: 'Chiffres', render: clusterheat, legend: 'bottom', sample: sampleHeat,
             help: 'Un tableau coloré dont les lignes et les colonnes sont rangées pour mettre côte à côte celles qui se ressemblent (classification hiérarchique), avec les arbres des ressemblances sur le côté et en haut. Les blocs apparaissent.',
-            grids: [{key: 'rows', label: 'Les cases', cols: [C('row', 'Ligne'), C('col', 'Colonne'), C('value', 'Valeur', 'number')]}],
+            grids: [{key: 'rows', label: 'Les cases', cols: [C('row', SENS('Ligne', 'row')), C('col', 'Colonne'), C('value', 'Valeur', 'number')]}],
             options: [C('norm', 'Comparer', 'select', {choices: [['', 'Les valeurs telles quelles'], ['row', 'Chaque ligne à sa moyenne'], ['col', 'Chaque colonne à sa moyenne']]}), C('linkage', 'Regroupement', 'select', {choices: [['', 'Moyen'], ['complete', 'Complet'], ['single', 'Simple']]}),
                 C('sortRows', 'Ranger les lignes', 'check', {def: true}), C('sortCols', 'Ranger les colonnes', 'check', {def: true}), C('dendro', 'Arbres des ressemblances', 'check', {def: true}), C('numbers', 'Écrire les nombres (quand il y a la place)', 'check'), COLOR('lowColor', 'Couleur des petites valeurs', '#f7fbff'), COLOR('highColor', 'Couleur des grandes valeurs', '#08306b')]},
         kdecontour: {icon: '⛰', label: 'Courbes de niveau de densité (nuage de points)', group: 'Chiffres', render: kdecontour, noLegend: true, sample: sampleKde,
             help: 'Pour un nuage de points trop serré : la densité est lissée (noyau gaussien) et tracée en courbes de niveau, comme le relief d’une carte ; chaque courbe entoure une part des points. Pour la carte, voir « Courbes de niveau (où les événements se serrent) ».',
             grids: [{key: 'rows', label: 'Les points', cols: [C('x', 'X', 'number'), C('y', 'Y', 'number')]}],
-            options: [C('levels', 'Courbes', 'range', {min: 2, max: 10, def: 5}), C('bw', 'Lissage', 'range', {min: .2, max: 4, step: .1, def: 1}), C('fill', 'Remplir entre les courbes', 'check', {def: true}), C('points', 'Montrer les points', 'check', {def: true}), C('xLabel', 'Nom de X'), C('yLabel', 'Nom de Y'), COLOR('color', 'Couleur', '#6a4c93')]},
+            options: [C('levels', SENS('Courbes', 'contours'), 'range', {min: 2, max: 10, def: 5}), C('bw', 'Lissage', 'range', {min: .2, max: 4, step: .1, def: 1}), C('fill', 'Remplir entre les courbes', 'check', {def: true}), C('points', 'Montrer les points', 'check', {def: true}), C('xLabel', 'Nom de X'), C('yLabel', 'Nom de Y'), COLOR('color', 'Couleur', '#6a4c93')]},
         fanchart: {icon: '🌫', label: 'Incertitude en dégradé (estimation et ses intervalles)', group: 'Chiffres', render: fanchart, legend: 'bottom', sample: sampleFan,
             help: 'Une estimation avec son incertitude : les intervalles à 50, 80 et 95 % en bandes de plus en plus pâles (éventail), ou en dégradé continu. Les valeurs connues en trait plein. Pour une population estimée, une date incertaine, une projection.',
             grids: [{key: 'rows', label: 'Les points', cols: [C('x', 'X (année)'), C('actual', 'Valeur connue', 'number'), C('value', 'Estimation', 'number'), C('lo50', '50 % : bas', 'number'), C('hi50', '50 % : haut', 'number'), C('lo80', '80 % : bas', 'number'), C('hi80', '80 % : haut', 'number'), C('lo95', '95 % : bas', 'number'), C('hi95', '95 % : haut', 'number')]}],

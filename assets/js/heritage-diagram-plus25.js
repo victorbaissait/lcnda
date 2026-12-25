@@ -21,6 +21,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS;
@@ -1044,7 +1045,7 @@
         p25quality: {icon: '✅', label: 'Qualité des fiches (personne × champ, rempli ou manquant)', group: GE, render: quality, legend: 'bottom', sample: sampleQuality,
             help: 'Une ligne par fiche, une colonne par champ (dates et lieux de naissance et de décès, père, mère, source, photo) : rempli ou manquant. Un clic sur un titre range les fiches ; un clic sur une ligne ouvre la fiche (pas en mode consultation).',
             grids: [{key: 'rows', label: 'Les fiches (1 : rempli, 0 : manquant)', cols: [C('person', 'Personne'), C('born', 'Année de naissance', 'number'), ...FIELDS.map(([k, l]) => C(k, l))]}],
-            options: [C('sort', 'Ranger', 'select', {choices: [['', 'Dans l’ordre du tableau'], ['score', 'Les moins remplies d’abord'], ['name', 'Par nom'], ['born', 'Par année de naissance'], ...FIELDS.map(([k, l]) => [k, i18n('Sans « {f} » d’abord', {f: i18n(l)})])], noKeep: true}), MAXO(60, 500), COLOR('fullColor', 'Couleur : rempli', '#2e7d32'), COLOR('emptyColor', 'Couleur : manquant', '#f4d6d2')]},
+            options: [C('sort', SENS('Ranger', 'sort'), 'select', {choices: [['', 'Dans l’ordre du tableau'], ['score', 'Les moins remplies d’abord'], ['name', 'Par nom'], ['born', 'Par année de naissance'], ...FIELDS.map(([k, l]) => [k, i18n('Sans « {f} » d’abord', {f: i18n(l)})])], noKeep: true}), MAXO(60, 500), COLOR('fullColor', 'Couleur : rempli', '#2e7d32'), COLOR('emptyColor', 'Couleur : manquant', '#f4d6d2')]},
         p25srctree: {icon: '📚', label: 'Arbre des sources (original, copie, dérivé, arbre)', group: GE, render: srctree, noLegend: true, sample: sampleSrc,
             help: 'D’où vient chaque source : l’original, ses copies (double, microfilm, numérisation), ce qui en est tiré (relevé, index, transcription), puis les arbres d’autres chercheurs. Plus on s’éloigne de l’original, plus il faut vérifier.',
             grids: [{key: 'rows', label: 'Les sources', cols: [C('name', 'Source'), C('parent', 'Tirée de'), C('level', 'Niveau', 'select', {choices: LEVELS.map(([k, l]) => [k, l])}), C('note', 'Note')]}],
@@ -1091,12 +1092,12 @@
             options: [C('xLabel', 'Nom de la première valeur'), C('yLabel', 'Nom de la seconde valeur'), COLOR('lineColor', 'Couleur du trajet', '#1f4e79'), COLOR('dotColor', 'Couleur du dernier point', '#b03a2e')]},
         p25circos: {icon: '⭕', label: 'Circos (pistes autour d’un cercle et liens)', group: RF, render: circos, legend: 'bottom', sample: sampleCircos,
             help: 'Des segments autour d’un cercle (des familles, des lieux), des pistes en anneaux avec leurs barres (naissances, décès par siècle), et des liens qui traversent (les mariages). Beaucoup de choses sur une seule figure.',
-            grids: [{key: 'segs', label: 'Les segments', cols: [C('name', 'Nom'), C('value', 'Taille', 'number')]}, {key: 'tracks', label: 'Les pistes', cols: [C('segment', 'Segment'), C('track', 'Piste'), C('bin', 'Case (siècle…)'), C('value', 'Valeur', 'number')]}, {key: 'links', label: 'Les liens', cols: [C('from', 'De'), C('to', 'Vers'), C('value', 'Valeur', 'number')]}],
+            grids: [{key: 'segs', label: 'Les segments', cols: [C('name', 'Nom'), C('value', 'Taille', 'number')]}, {key: 'tracks', label: 'Les pistes', cols: [C('segment', 'Segment'), C('track', SENS('Piste', 'track')), C('bin', 'Case (siècle…)'), C('value', 'Valeur', 'number')]}, {key: 'links', label: 'Les liens', cols: [C('from', 'De'), C('to', 'Vers'), C('value', 'Valeur', 'number')]}],
             options: [PALETTE_OPT, COLOR('ringColor', 'Couleur du fond des pistes', '#f1f2f4')]},
         p25adjmatrix: {icon: '🔳', label: 'Réseau en matrice (à réordonner : nom, degré, grappes)', group: RF, render: adjmatrix, legend: 'bottom', sample: sampleAdj,
             help: 'Un réseau en tableau : une ligne et une colonne par élément, une case foncée quand ils sont liés. Rangé par nom, par nombre de liens, ou en grappes : les groupes apparaissent en blocs le long de la diagonale.',
             grids: [{key: 'rows', label: 'Les liens', cols: [C('from', 'De'), C('to', 'Vers'), C('value', 'Poids', 'number')]}],
-            options: [C('order', 'Ranger', 'select', {choices: [['', 'Par nom'], ['degree', 'Par nombre de liens'], ['cluster', 'En grappes']]}), C('directed', 'Liens orientés (de → vers)', 'check'), MAXO(40, 120), COLOR('cellColor', 'Couleur des cases', '#1f4e79')]},
+            options: [C('order', SENS('Ranger', 'sort'), 'select', {choices: [['', 'Par nom'], ['degree', 'Par nombre de liens'], ['cluster', 'En grappes']]}), C('directed', 'Liens orientés (de → vers)', 'check'), MAXO(40, 120), COLOR('cellColor', 'Couleur des cases', '#1f4e79')]},
         p25bricks: {icon: '🧱', label: 'Mur de briques des ancêtres (une rangée par génération)', group: RF, render: bricks, legend: 'bottom', sample: sampleBricks,
             help: 'Une brique par ancêtre, une rangée par génération, la personne de départ en bas : le côté du père à gauche, celui de la mère à droite. Les trous du mur sont les ancêtres encore inconnus.',
             grids: [SOSA], options: [C('gens', 'Générations', 'range', {min: 1, max: 10, def: 6}), C('gaps', 'Dessiner les trous', 'check', {def: true}), COLOR('paterColor', 'Côté du père', '#8c3b2a'), COLOR('materColor', 'Côté de la mère', '#c9813b'), COLOR('rootColor', 'La personne de départ', '#5a4632')]},

@@ -16,6 +16,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.lists = ext.lists || {};
@@ -336,7 +337,7 @@
         /* ── demandes d'aide et réponses ── */
         function drawAsks() {
             const asks = D.asks || [], box = $('[data-pp-asks]');
-            const st = {draft: 'Brouillon', posted: 'Publiée', answered: 'Réponse reçue', solved: 'Résolue', abandoned: 'Abandonnée', ready: 'Prête à envoyer', sent: 'Envoyée', published: 'Publiée', closed: 'Terminée', refused: 'Refusée'};
+            const st = {draft: 'Brouillon', posted: SENS('Publiée', 'posted'), answered: 'Réponse reçue', solved: 'Résolue', abandoned: 'Abandonnée', ready: 'Prête à envoyer', sent: 'Envoyée', published: SENS('Publiée', 'posted'), closed: 'Terminée', refused: 'Refusée'};
             box.innerHTML = `<h4>🙋 Demandes d’aide</h4>${asks.length ? `<ul class="pp-asklist">${asks.map(a => `<li><span>${a.type === 'press_ad' ? '✉️' : '🤝'} ${esc(a.label)}${a.where ? ` <small class="muted">· ${esc(a.where)}</small>` : ''} ${UI().badge ? UI().badge(st[a.status] || a.status, a.status) : ''}</span>
                     <span class="pp-askact"><button type="button" class="button small secondary" data-pp-answer="${a.type}:${a.id}" title="Une réponse reçue devient une nouvelle hypothèse, avec son auteur">📨 Noter une réponse</button><button type="button" class="icon-button small" data-pp-askopen="${a.type}:${a.id}" title="${a.type === 'press_ad' ? i18n('Ouvrir dans Petites annonces') : i18n('Ouvrir dans Demandes d’entraide')}" aria-label="Ouvrir">↗</button></span></li>`).join('')}</ul>`
                 : (A().empty ? A().empty('Aucune demande pour cette image.', {icon: '🙋'}) : '')}

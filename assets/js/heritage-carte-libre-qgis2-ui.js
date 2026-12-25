@@ -322,7 +322,7 @@
         const S2 = st2(tool), d = dock(tool, T('👁 Ce qu’on voyait depuis un point'), `${reliefHtml(tool)}
             <div class="clo-row"><label class="sig-inl">${esc(T('Hauteur de l’œil'))} <select data-q2-vh><option value="1.6">${esc(T('1,6 m (à pied)'))}</option><option value="18" selected>${esc(T('18 m (clocher)'))}</option><option value="30">${esc(T('30 m (tour, château)'))}</option><option value="perso">${esc(T('Je choisis…'))}</option></select></label>
               <input type="number" data-q2-vhp min="0" max="500" step="0.5" value="10" hidden aria-label="${esc(T('Hauteur en mètres'))}">
-              <label class="sig-inl">${esc(T('Portée'))} <select data-q2-vr>${[5, 10, 20, 30].map(k => `<option value="${k}"${k === 10 ? ' selected' : ''}>${k} km</option>`).join('')}</select></label></div>
+              <label class="sig-inl">${esc(T('Portée', {ctx: 'range'}))} <select data-q2-vr>${[5, 10, 20, 30].map(k => `<option value="${k}"${k === 10 ? ' selected' : ''}>${k} km</option>`).join('')}</select></label></div>
             <p class="cl-mini">${esc(T('Clique le point de vue sur la carte (un clocher, une colline).'))}</p>
             <p class="sig-big" data-q2-vres aria-live="polite"></p>
             ${adv(`<label class="cl-chk"><input type="checkbox" data-q2-vrefr checked> ${esc(T('Rotondité de la Terre et réfraction de l’air'))}</label>${pc('plus juste au loin', 'presque rien à moins de 5 km')}

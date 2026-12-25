@@ -122,7 +122,7 @@
         // 74 ▦ QR code
         if (o.qr && urlOk(o.qrUrl)) { const size = Math.min(doc.w, doc.h) * .11, m = Math.min(doc.w, doc.h) * .04, q = qrObj(String(o.qrUrl).trim(), doc.w - size - m, doc.h - size - m - 14 * u, size, ink === '#e9d9a6' || ink === '#eef3ff' ? '#111111' : ink);
             if (q) { q.children.push({id: uid(), type: 'text', name: T('Légende du QR code'), text: T('L’arbre en ligne'), x: n2(doc.w - m - size / 2), y: n2(doc.h - m - 2 * u), size: n2(11 * u * 1.2), font: Th?.font || 'Georgia', align: 'middle', fill: ink, sw: 0}); extra.push(q); } }
-        if (extra.length) doc.objs.push(layer(T('Repères'), extra));
+        if (extra.length) doc.objs.push(layer(T('Repères', {ctx: 'markers'}), extra));
         return doc;
     }
 

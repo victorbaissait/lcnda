@@ -11,6 +11,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s));
     const A = () => root.LCNDA_APP || {}, UI = () => root.LCNDA_UI;
@@ -272,7 +273,7 @@
             ${video ? `<div class="v3m-row"><button type="button" class="button small secondary" data-v3m-do="masktrack">🎯 ${esc(T('Le masque suit ce qui bouge'))}</button>${m.track?.length ? `<button type="button" class="button small secondary" data-v3m-do="maskuntrack">✕ ${esc(T('Ne plus suivre'))}</button><span class="v3m-tag">${esc(T('Suivi sur {n} positions.', {n: m.track.length}))}</span>` : ''}</div>` : ''}` : ''}`, !!c.mask?.on));
         if (img) { const r = RL()?.clean(c.relief) || {move: 'right', amt: 0.5, zoom: 0.12};
             out.push(sec('relief', '🌄 Relief (2,5D)', `<label class="ui-toggle"><input type="checkbox" data-v3m-k="relief.on" ${c.relief?.on ? 'checked' : ''}><i></i>${esc(T('Photo animée en relief'))}</label>
-                ${c.relief?.on ? `<div class="v3m-grid"><label class="v3m-f"><span>${esc(T('Mouvement'))}</span><select data-v3m-k="relief.move">${opts(RL().MOVES, r.move)}</select></label>${rangeF('relief.amt', 'Amplitude', 0.05, 1, 0.05, r.amt)}${rangeF('relief.zoom', 'Avancée', 0, 0.5, 0.01, r.zoom)}</div>` : ''}
+                ${c.relief?.on ? `<div class="v3m-grid"><label class="v3m-f"><span>${esc(T('Mouvement'))}</span><select data-v3m-k="relief.move">${opts(RL().MOVES, r.move)}</select></label>${rangeF('relief.amt', 'Amplitude', 0.05, 1, 0.05, r.amt)}${rangeF('relief.zoom', SENS('Avancée', 'push-in'), 0, 0.5, 0.01, r.zoom)}</div>` : ''}
                 <div class="v3m-row"><button type="button" class="button small secondary" data-v3m-do="relief">🌄 ${esc(T('Régler le relief (sujet, aperçu)…'))}</button></div>`, !!c.relief?.on)); }
         return out.join('');
     };
@@ -372,7 +373,7 @@
         const st = {...r0, dur: clip ? Math.max(1, (clip.to - clip.from)) : pf.reliefDur, depth: false};
         const w = dialog(T('🌄 Photo animée en relief (2,5D)'), `<p class="v3m-note">${esc(T('La profondeur est devinée sur cet ordinateur (sol devant, ciel au loin, détails nets devant) ; clique sur le sujet pour le mettre en avant.'))}</p>
             <div class="v3m-stage"><canvas data-v3m-cv width="480" height="270"></canvas></div>
-            <div class="v3m-grid"><label class="v3m-f"><span>${esc(T('Mouvement'))}</span><select name="move">${opts(RL().MOVES, st.move)}</select></label>${rangeF('amt', 'Amplitude', 0.05, 1, 0.05, st.amt)}${rangeF('zoom', 'Avancée', 0, 0.5, 0.01, st.zoom)}${rangeF('sr', 'Taille du sujet (0 : aucun)', 0, 0.6, 0.01, st.sr)}${rangeF('dur', 'Durée', 2, 30, 0.5, st.dur, ' s')}</div>
+            <div class="v3m-grid"><label class="v3m-f"><span>${esc(T('Mouvement'))}</span><select name="move">${opts(RL().MOVES, st.move)}</select></label>${rangeF('amt', 'Amplitude', 0.05, 1, 0.05, st.amt)}${rangeF('zoom', SENS('Avancée', 'push-in'), 0, 0.5, 0.01, st.zoom)}${rangeF('sr', 'Taille du sujet (0 : aucun)', 0, 0.6, 0.01, st.sr)}${rangeF('dur', 'Durée', 2, 30, 0.5, st.dur, ' s')}</div>
             <label class="ui-toggle"><input type="checkbox" name="depth"><i></i>${esc(T('👁 Voir la profondeur (clair : devant)'))}</label>
             <div class="v3m-actions"><button type="button" class="button small secondary" data-v3m-png>⤓ ${esc(T('Image (PNG)'))}</button><button type="button" class="button small secondary" data-v3m-layout>📐 ${esc(T('Améliorer dans l’atelier de mise en page'))}</button><button type="button" class="button secondary" data-v3m-x2>${esc(T('Annuler'))}</button><button type="button" class="button" data-v3m-ok>${clip ? `✓ ${esc(T('Appliquer au morceau'))}` : `＋ ${esc(T('Mettre dans le montage'))}`}</button></div>`);
         const $ = w.$, cv = $('[data-v3m-cv]'), g = cv.getContext('2d'); w.d.querySelectorAll('input[type=range]').forEach(i => { i.name = i.dataset.v3mK; i.removeAttribute('data-v3m-k'); });

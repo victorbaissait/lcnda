@@ -10,6 +10,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const A = () => root.LCNDA_APP || {};
@@ -44,7 +45,7 @@
         {key: 'archives', icon: '📜', name: 'Archives', hint: 'Papier ancien, petites capitales, photos sépia', t: {primary: '#5a3e1b', accent: '#a8834a', bg: '#f6f0e1', text: '#2e2413', font: 'Georgia', headFont: 'Georgia', radius: 2, size: 17}},
         {key: 'carnet', icon: '📓', name: 'Carnet ancien', hint: 'Lignes de cahier, photos collées', t: {primary: '#2b4a7a', accent: '#c0603a', bg: '#fbfaf4', text: '#25262b', font: 'Georgia', headFont: 'Georgia', radius: 4, size: 17}},
         {key: 'moderne', icon: '◼️', name: 'Moderne', hint: 'Net, bords francs, beaucoup d’air', t: {primary: '#111111', accent: '#055dff', bg: '#ffffff', text: '#111111', font: 'Helvetica Neue', headFont: 'Helvetica Neue', radius: 0, size: 17}},
-        {key: 'campagne', icon: '🌾', name: 'Campagne', hint: 'Vert doux, coins ronds', t: {primary: '#3d5a2a', accent: '#c9a227', bg: '#f8f7f1', text: '#28301f', font: 'Georgia', headFont: 'Georgia', radius: 14, size: 17}},
+        {key: 'campagne', icon: '🌾', name: SENS('Campagne', 'countryside'), hint: 'Vert doux, coins ronds', t: {primary: '#3d5a2a', accent: '#c9a227', bg: '#f8f7f1', text: '#28301f', font: 'Georgia', headFont: 'Georgia', radius: 14, size: 17}},
         {key: 'nuit', icon: '🌙', name: 'Nuit', hint: 'Fond sombre, texte clair', t: {primary: '#9db7ff', accent: '#e0b35a', bg: '#15171c', text: '#ecedf0', font: 'Verdana', headFont: 'Georgia', radius: 6, size: 17}},
         {key: 'contraste', icon: '◐', name: 'Grand contraste', hint: 'Très lisible : gros texte, liens soulignés', t: {primary: '#000000', accent: '#b00020', bg: '#ffffff', text: '#000000', font: 'Verdana', headFont: 'Verdana', radius: 0, size: 20}},
     ];

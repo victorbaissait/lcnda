@@ -475,7 +475,7 @@
     const SECTIONS = [
         {id: 'pp-colors', title: '🎨 ' + i18n('Couleurs fixes, hachures, mise en avant'), hint: i18n('Les couleurs par défaut, une couleur par nom pour tous tes diagrammes, des hachures pour l’imprimante, un élément mis en avant.'), html: colorsHtml},
         {id: 'pp-num', title: '🔢 ' + i18n('Nombres'), html: numHtml},
-        {id: 'pp-legend', title: '🏷 ' + i18n('Légende'), when: s => !kindOf(s.kind)?.noLegend || isMap(s.kind), html: legendHtml},
+        {id: 'pp-legend', title: '🏷 ' + i18n('Légende', {ctx: 'legend'}), when: s => !kindOf(s.kind)?.noLegend || isMap(s.kind), html: legendHtml},
         {id: 'pp-sig', title: '✍️ ' + i18n('Signature, image, filigrane'), html: sigHtml},
         {id: 'pp-fx', title: '✨ ' + i18n('Effets'), html: fxHtml},
         {id: 'pp-map', title: '🧭 ' + i18n('Nord et échelle de la carte'), when: s => isMap(s.kind), html: mapHtml},

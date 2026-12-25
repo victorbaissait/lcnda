@@ -13,6 +13,7 @@
     if (typeof window !== 'undefined') window.LCNDA_CALC = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
 
     const i18n = (s, v) => { const I = (typeof window !== 'undefined' ? window : globalThis).LCNDA_I18N; if (v) v = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x])); return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s); }; // 🌐 textes traduits (docs/I18N.md) ; nombres gardés tels quels
     const PL = (n, one, many) => { const I = (typeof window !== 'undefined' ? window : G).LCNDA_I18N, v = Number(n); if (!I || I.lang === 'fr' || !I.t) return `${v.toLocaleString('fr-FR')} ${Math.abs(v) < 2 ? one : (many || (/[sxz]$/.test(one) ? one : one + 's'))}`; return `${I.fmtNumber(v)} ${I.t(one, {ctx: 'nb', n: v})}`; }; // 🌐 « 3 colonnes » : le mot accordé (clés « =nb|mot »)
@@ -339,7 +340,7 @@
     const casin = z => mul(neg(I), clog(add(mul(I, z), sqrt(sub(ONE, mul(z, z)))))); // −i ln(iz + √(1−z²))
     const cacos = z => sub(Math.PI / 2, casin(z));
     const catan = z => mul(new Cx(0, 0.5), sub(clog(sub(ONE, mul(I, z))), clog(add(ONE, mul(I, z)))));
-    const mapNum = (x, f) => (isList(x) ? new List(x.items.map(y => mapNum(y, f))) : isMat(x) ? new Mat(x.a.map(r => r.map(y => mapNum(y, f)))) : isNum(x) ? f(x) : NEED_NUM('Fonction', x));
+    const mapNum = (x, f) => (isList(x) ? new List(x.items.map(y => mapNum(y, f))) : isMat(x) ? new Mat(x.a.map(r => r.map(y => mapNum(y, f)))) : isNum(x) ? f(x) : NEED_NUM(SENS('Fonction', 'function'), x));
     /** f réel (si x réel et dans le domaine), sinon cf complexe */
     const rc = (x, rf, cf, inDom = () => true) => mapNum(x, v => { if (!isC(v) && inDom(toF(v))) { const r = rf(toF(v)); if (Number.isFinite(r)) return fracOfFloat(r); fail(i18n('Ce calcul n’a pas de résultat fini.')); } return cf(v); });
     function roundTo(x, n, mode = 'round') {
@@ -933,20 +934,20 @@
     });
     def('produit product', {group: 'stat', min: 1, max: Infinity, lazy: true, binds: a => (a.length === 4 && a[1].k === 'id' ? a[1].name : null), varArg: 1, desc: i18n('Produit d’une liste ; produit(k ; k ; 1 ; 5)'), ex: 'produit([2 ; 3 ; 4])'}, (args, env) => {
         if (args.length === 4 && args[1].k === 'id') return seriesSum(args[0], env, args[1].name, evaluateNode(args[2], env), evaluateNode(args[3], env), true);
-        return flatNums(args.map(a => evaluateNode(a, env)), 'Produit').reduce((s, x) => mul(s, x), ONE);
+        return flatNums(args.map(a => evaluateNode(a, env)), SENS('Produit', 'product')).reduce((s, x) => mul(s, x), ONE);
     });
     def('min', {...many, desc: i18n('Le plus petit'), ex: 'min(4 ; 2 ; 8)'}, v => sortReal(flatNums(v, 'min'), 'min')[0]);
     def('max', {...many, desc: i18n('Le plus grand'), ex: 'max(4 ; 2 ; 8)'}, v => sortReal(flatNums(v, 'max'), 'max').at(-1));
     def('etendue range', {...many, desc: i18n('Étendue : max − min'), ex: 'etendue([4 ; 2 ; 8])'}, v => { const s = sortReal(flatNums(v, i18n('Étendue', {ctx: 'calc'})), i18n('Étendue', {ctx: 'calc'})); return sub(s.at(-1), s[0]); });
     def('q1 quartile1', {...many, desc: i18n('1er quartile'), ex: 'q1([1 ; 2 ; 3 ; 4 ; 5 ; 6 ; 7 ; 8])'}, v => quart(flatNums(v, i18n('Quartile')), 0.25));
     def('q3 quartile3', {...many, desc: i18n('3e quartile'), ex: 'q3([1 ; 2 ; 3 ; 4 ; 5 ; 6 ; 7 ; 8])'}, v => quart(flatNums(v, i18n('Quartile')), 0.75));
-    def('effectif count nombre', {...many, desc: i18n('Combien de nombres dans la liste'), ex: 'effectif([4 ; 2 ; 8])'}, v => fr(flatNums(v, i18n('Effectif')).length));
+    def('effectif count nombre', {...many, desc: i18n('Combien de nombres dans la liste'), ex: 'effectif([4 ; 2 ; 8])'}, v => fr(flatNums(v, i18n('Effectif', {ctx: 'count'})).length));
     def('tri sort', {...many, desc: i18n('Range la liste du plus petit au plus grand'), ex: 'tri([3 ; 1 ; 2])'}, v => new List(sortReal(flatNums(v, i18n('Tri')), 'Tri')));
     // matrices
     def('det determinant', {group: 'mat', desc: i18n('Déterminant d’une matrice carrée'), ex: 'det([[1 ; 2] ; [3 ; 4]])'}, one(matDet));
     def('inv inverse', {group: 'mat', desc: i18n('Matrice inverse'), ex: 'inverse([[1 ; 2] ; [3 ; 4]])'}, one(x => (isNum(x) ? inv1(x) : matInverse(x))));
     def('transp transpose transposee', {group: 'mat', desc: i18n('Transposée (lignes ↔ colonnes)'), ex: 'transp([[1 ; 2 ; 3]])'}, one(transpose));
-    def('trace', {group: 'mat', desc: i18n('Trace : somme de la diagonale'), ex: 'trace([[1 ; 2] ; [3 ; 4]])'}, one(x => { const A = matOf(x, i18n('Trace')); if (A.r !== A.c) fail(i18n('La trace demande une matrice carrée.')); return A.a.reduce((s, r, i) => add(s, r[i]), ZERO); }));
+    def('trace', {group: 'mat', desc: i18n('Trace : somme de la diagonale'), ex: 'trace([[1 ; 2] ; [3 ; 4]])'}, one(x => { const A = matOf(x, i18n('Trace', {ctx: 'trace'})); if (A.r !== A.c) fail(i18n('La trace demande une matrice carrée.')); return A.a.reduce((s, r, i) => add(s, r[i]), ZERO); }));
     def('identite id eye', {group: 'mat', desc: i18n('Matrice identité n × n'), ex: 'identite(3)'}, one(x => { const n = Number(intOf(x, 'identite')); if (n < 1 || n > LIMITS.mat) fail(i18n('La taille va de 1 à {mat}.', {mat: LIMITS.mat})); return new Mat(Array.from({length: n}, (_, i) => Array.from({length: n}, (__, j) => (i === j ? ONE : ZERO)))); }));
     def('rang rank', {group: 'mat', desc: i18n('Rang d’une matrice'), ex: 'rang([[1 ; 2] ; [2 ; 4]])'}, one(x => fr(gauss(matOf(x, i18n('Rang', {ctx: 'maths'}))).rank)));
     def('systeme linsolve', {group: 'eq', min: 2, max: 2, desc: i18n('Résout A·X = B (matrice A, liste B)'), ex: 'systeme([[2 ; 1] ; [1 ; -1]] ; [3 ; 0])'}, v => { const A = matOf(v[0], i18n('Système')), b = vecOf(v[1]); if (A.r !== b.length) fail(i18n('La matrice a {r} lignes et la liste {n} nombres : il en faut autant.', {r: A.r, n: b.length})); if (A.r !== A.c) fail(i18n('Le système doit avoir autant d’équations que d’inconnues.')); return new List(solveLinear(A, b)); });
@@ -1313,7 +1314,7 @@
         const done = (v, kind, inputHtml) => {
             if (isNum(v) && !isFinite(toF(isC(v) ? v.re : v)) && !isC(v)) fail(i18n('Nombre trop grand pour être calculé.'));
             const f = formatValue(v, decOnly(v) ? {...fmt, frac: false} : fmt);
-            if (o.angle !== 'rad' && /(sin|cos|tan)\s*\(?[^)]*(pi|π)/i.test(src)) f.alt = [f.alt, i18n('angle en {x} : passe en RAD pour calculer avec π', {x: o.angle === 'deg' ? i18n('degrés') : 'grades'})].filter(Boolean).join(' · ');
+            if (o.angle !== 'rad' && /(sin|cos|tan)\s*\(?[^)]*(pi|π)/i.test(src)) f.alt = [f.alt, i18n('angle en {x} : passe en RAD pour calculer avec π', {x: o.angle === 'deg' ? i18n('degrés') : SENS('grades', 'grads')})].filter(Boolean).join(' · ');
             return {ok: true, value: v, kind: kind || (isTxt(v) ? (v.solve ? 'solve' : v.convert ? 'convert' : v.date || v.age ? 'date' : v.bool !== undefined ? 'bool' : 'text') : isMat(v) ? 'matrix' : isList(v) ? 'list' : isC(v) ? 'complex' : 'number'), text: f.text, html: f.html, alt: f.alt || '', approx: !!f.approx, exact: isF(v), inputHtml: inputHtml ?? esc(src), canReuse: isNum(v) || isList(v) || isMat(v) || (isTxt(v) && isNum(v.value))};
         };
         try {

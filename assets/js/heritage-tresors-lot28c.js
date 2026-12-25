@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -239,7 +240,7 @@
         return out.filter(q => q.opts && q.opts.length >= 2); };
     /** les cases du plateau : une par décennie (ou par 20 ans quand la frise est longue), de la plus vieille naissance à aujourd'hui */
     C.board = (T, tr, qs) => { const ys = tr.people.filter(p => H().play(p) && p.by).map(p => p.by); if (!ys.length) return []; const y0 = Math.floor(Math.min(...ys) / 10) * 10, now = yearNow();
-        const step = (now - y0) / 10 > 36 ? 20 : 10, out = [{y: y0, label: i18n('Départ'), start: true}];
+        const step = (now - y0) / 10 > 36 ? 20 : 10, out = [{y: y0, label: SENS('Départ', 'start'), start: true}];
         for (let y = y0; y <= now; y += step) out.push({y, label: String(y), q: qs.some(q => q.y >= y && q.y < y + step)});
         out.push({y: now, label: i18n('Aujourd’hui'), end: true}); return out; };
     C.boardSvg = (cells, teams, pos, cols = 8, ink = '#1f2a44') => { const cw = 36, ch = 28, rows = Math.ceil(cells.length / cols), W = cols * cw + 8, Hh = rows * ch + 8, x = H().x; let s = '';
@@ -362,7 +363,7 @@
                     <text x="52.5" y="44" text-anchor="middle" font-size="5" fill="#fff">${x(i18n('de la cousinade'))}</text><circle cx="52.5" cy="78" r="17" fill="none" stroke="#fff" stroke-width="1"/><path d="M52.5 92 V70 M52.5 78 L44 70 M52.5 75 L61 67 M52.5 84 L45 79 M52.5 82 L60 77" stroke="#fff" stroke-width="1.4" fill="none"/>
                     ${H().lines(52.5, 110, H().wrap(title, 24).slice(0, 2), 6, 1.2, 'text-anchor="middle" fill="#fff" font-weight="700"')}<text x="52.5" y="130" text-anchor="middle" font-size="6" fill="#fff">${x(year)}</text>`;
                 const ident = `<text x="52.5" y="16" text-anchor="middle" font-size="6" font-weight="700" fill="${ink}">${x(i18n('Identité du voyageur'))}</text><rect x="10" y="22" width="30" height="38" fill="none" stroke="#111" stroke-width="0.4"/><text x="25" y="43" text-anchor="middle" font-size="3.2" fill="#777">${x(i18n('Ma photo'))}</text>
-                    ${[i18n('Prénom'), i18n('Nom'), i18n('Âge'), i18n('Mon ancêtre préféré')].map((l, k) => `<text x="${k < 3 ? 44 : 10}" y="${k < 3 ? 30 + k * 12 : 72}" font-size="3.6">${x(l)} :</text><line x1="${k < 3 ? 44 : 10}" y1="${k < 3 ? 35 + k * 12 : 80}" x2="97" y2="${k < 3 ? 35 + k * 12 : 80}" stroke="#111" stroke-width="0.3"/>`).join('')}
+                    ${[i18n('Prénom'), SENS('Nom', 'surname'), i18n('Âge'), i18n('Mon ancêtre préféré')].map((l, k) => `<text x="${k < 3 ? 44 : 10}" y="${k < 3 ? 30 + k * 12 : 72}" font-size="3.6">${x(l)} :</text><line x1="${k < 3 ? 44 : 10}" y1="${k < 3 ? 35 + k * 12 : 80}" x2="97" y2="${k < 3 ? 35 + k * 12 : 80}" stroke="#111" stroke-width="0.3"/>`).join('')}
                     ${br.length ? `<text x="10" y="92" font-size="3.6">${x(i18n('Ma branche :'))}</text>${br.slice(0, 6).map((b, k) => `<rect x="${10 + (k % 2) * 44}" y="${96 + Math.floor(k / 2) * 9}" width="5" height="5" fill="${b.color}" stroke="#111" stroke-width="0.3"/><text x="${17 + (k % 2) * 44}" y="${100 + Math.floor(k / 2) * 9}" font-size="3.4">${x(H().wrap(b.label, 22)[0])}</text>`).join('')}` : ''}`;
                 const stamps = list => `<text x="52.5" y="14" text-anchor="middle" font-size="5.6" font-weight="700" fill="${ink}">${x(i18n('Mes tampons'))}</text>${list.map((a, k) => { const cx = 28 + (k % 2) * 49, cy = 34 + Math.floor(k / 2) * 37;
                     return `<circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="#111" stroke-width="0.4" stroke-dasharray="1.5 1"/>${H().lines(cx, cy + 18, H().wrap(a, 26).slice(0, 2), 2.8, 1.15, 'text-anchor="middle"')}`; }).join('')}`;

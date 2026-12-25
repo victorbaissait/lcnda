@@ -17,6 +17,7 @@
  */
 (function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {}, UI = () => window.LCNDA_UI || {};
     const D = () => ext.plaquesData || {};
@@ -246,7 +247,7 @@
     /* ═════ l'écran ═════ */
     const AIDES = [['🚘 Plaques, coques et avions', [['plaque', '🚘', 'Lire une plaque'], ['coque', '⚓', 'Lire une coque'], ['avion', '✈', 'Lire une immatriculation d’avion']]]];
     const has = k => ['plaque', 'coque', 'avion'].includes(k);
-    const TABS = [['plaque', '🚘', 'Plaque'], ['dessin', '🇺🇸', 'Dessin d’un État'], ['coque', '⚓', 'Coque'], ['avion', '✈', 'Avion'], ['tous', '📚', 'Tous les systèmes']];
+    const TABS = [['plaque', '🚘', SENS('Plaque', 'number-plate')], ['dessin', '🇺🇸', 'Dessin d’un État'], ['coque', '⚓', 'Coque'], ['avion', '✈', 'Avion'], ['tous', '📚', 'Tous les systèmes']];
     const badge = (f, t) => `<span class="ui-badge is-date">${esc(period(f, t))}</span>`;
     const certNote = o => (o?.cert === 'supposed' ? ` <span class="pq-sup" title="${esc(T('À confirmer : la source ne le dit pas assez clairement'))}">⚠️ ${esc(T('à confirmer'))}</span>` : '');
 

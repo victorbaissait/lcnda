@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP, UI = () => window.LCNDA_UI, P = () => window.LCNDA_PICKER || window.LCNDA_APP, S = () => window.LCNDA_SUCC_CORE, OC = () => window.LCNDA_SUCC_OUTILS, C = () => window.LCNDA_SUCC_P2;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const SP = ext.succPlus2 = ext.succPlus2 || {};
@@ -649,7 +650,7 @@
                         ${row('Pièces', p.pieces.into, `+${p.pieces.added}`, i18n('{d} en double gardée(s) une fois', {d: p.pieces.double}))}
                         ${row('Courriers, échanges, fonds', '', `+${p.rows.courriers + p.rows.calls + p.rows.funds}`, i18n('rattachés, chacun garde son dossier d’origine en étiquette'))}
                         ${row('Temps et frais, échéances', '', `+${p.rows.fees + p.rows.deadlines}`, i18n('rattachés ; les factures émises ne changent pas'))}
-                        ${row('Journaux', '', '', i18n('mis bout à bout, chaque ligne marquée de son dossier'))}</tbody></table>
+                        ${row(SENS('Journaux', 'logs'), '', '', i18n('mis bout à bout, chaque ligne marquée de son dossier'))}</tbody></table>
                         ${p.two_notaries ? `<label>${esc(i18n('Deux notaires différents : lequel garder ?'))}<select name="keep_notary"><option value="into">${esc(p.into.notary)}</option><option value="from">${esc(p.from.notary)}</option></select></label>` : ''}`;
                 };
                 f.from.addEventListener('change', paint); paint();

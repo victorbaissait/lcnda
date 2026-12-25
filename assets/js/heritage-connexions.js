@@ -37,6 +37,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -65,7 +66,7 @@
     /* ═════════════ les sortes ═════════════ */
     const KIND = {person: ['👤', 'Fiche'], event: ['📅', 'Événement'], act: ['📜', 'Acte'], source: ['🔖', 'Source'], media: ['🖼', 'Média'], note: ['📝', 'Note'], place: ['📍', 'Lieu'],
         investigation: ['🕵️', 'Enquête'], datum: ['✳️', 'Info précise'], text: ['❝', 'Passage'], row: ['📋', 'Ligne de liste'], data: ['🧰', 'Donnée'], set: ['▦', 'Ensemble'],
-        citation: ['🔖', 'Citation'], digest: ['📜', 'Dépouillement'], courrier: ['📮', 'Courrier'], reminder: ['⏰', 'Rappel'], atelier: ['📚', 'Élément de l’Atelier']};
+        citation: ['🔖', SENS('Citation', 'citation')], digest: ['📜', 'Dépouillement'], courrier: ['📮', 'Courrier'], reminder: ['⏰', 'Rappel'], atelier: ['📚', 'Élément de l’Atelier']};
     const icon = it => (it.kind === 'set' && it.data?.icon) || KIND[it.kind]?.[0] || '•';
     const setCount = it => (it.kind === 'set' ? (it.data?.rows || []).length : 0);
     const itemLine = it => `${it.title || ''}${it.value && it.value !== it.title ? ` — ${it.value}` : ''}`.trim();
@@ -1052,7 +1053,7 @@
      * Une colonne : en-tête (où ça va), corps (rubriques à gauche · recherche + lignes · poignée · aperçu), pied (combien, ce que fait
      * « Prendre »). Seule la liste défile. Clic sur une ligne = la montrer à droite ; la case, un double-clic ou Espace = la cocher. */
     const RAIL = [['Mis de côté', [['basket', '🧺', 'Panier'], ['recent', '🕘', 'Récents']]],
-        ['Dans ma base', [['person', '👤', 'Fiches'], ['event', '📅', 'Événements'], ['act', '📜', 'Actes'], ['source', '🔖', 'Sources'], ['media', '🖼', 'Médias'], ['note', '📝', 'Notes'], ['place', '📍', 'Lieux']]],
+        ['Dans ma base', [['person', '👤', SENS('Fiches', 'records')], ['event', '📅', 'Événements'], ['act', '📜', 'Actes'], ['source', '🔖', 'Sources'], ['media', '🖼', 'Médias'], ['note', '📝', 'Notes'], ['place', '📍', 'Lieux']]],
         ['Ailleurs', [['data', '🧰', 'Données'], ['lists', '📋', 'Listes'], ['outside', '📂', 'De l’extérieur']]]];
     const TABS = RAIL.flatMap(([, a]) => a);
     const HINT = {basket: 'Ce que tu as mis de côté, d’un écran à l’autre.', recent: 'Ce que tu as pris ces derniers jours.', person: 'Un nom, un prénom, une année…', event: 'Un nom, une commune, une année ou une période (1780-1800)…',

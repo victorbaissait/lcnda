@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ART = window.LCNDA_ART, SC = ART?.scene; if (!ART?.define || !SC) return;
@@ -26,7 +27,7 @@
     const DOMS = [['cinema', '🎬', 'Cinéma'], ['tv', '📺', 'Télévision'], ['theatre', '🎭', 'Théâtre'], ['voice', '🗣', 'Voix'], ['ad', '📢', 'Publicité'], ['clip', '🎞', 'Clip'],
         ['radio', '📻', 'Radio'], ['game', '🎮', 'Jeu vidéo'], ['audiobook', '🎧', 'Livre audio'], ['scene', '🎤', 'Spectacle, cabaret'], ['other', '✦', 'Autre']];
     const DOM = k => DOMS.find(d => d[0] === k) || DOMS[DOMS.length - 1];
-    const RKINDS = [['principal', 'principal'], ['secondaire', 'secondaire'], ['recurrent', 'récurrent'], ['invite', 'invité'], ['figuration', 'figuration'], ['silhouette', 'silhouette'], ['cameo', 'caméo'],
+    const RKINDS = [['principal', SENS('principal', 'lead-role')], ['secondaire', 'secondaire'], ['recurrent', 'récurrent'], ['invite', 'invité'], ['figuration', 'figuration'], ['silhouette', 'silhouette'], ['cameo', 'caméo'],
         ['voix', 'voix'], ['doublage', 'doublage'], ['narration', 'narration'], ['cascade', 'cascade'], ['choeur', 'chœur'], ['mannequin', 'mannequin'], ['presentation', 'présentation'], ['autre', 'autre']];
     const rk = k => (RKINDS.find(r => r[0] === k) || [, k || ''])[1];
     SC.ROLE_DOMS = DOMS; SC.RKINDS = RKINDS;
@@ -75,7 +76,7 @@
             {key: 'story', label: 'Anecdote', zone: 'main', fields: [{key: 'anecdote', label: 'Anecdote, souvenirs', type: 'longtext', star: true, section: true}]},
             {key: 'photos', label: 'Photos', zone: 'left', fields: [{key: 'photos', label: 'Photos', type: 'photos', star: true, labels: [['plateau', 'Plateau'], ['photo', 'Photo'], ['script', 'Script'], ['affiche', 'Affiche'], ['autre', 'Autre']]}]},
             {key: 'media', label: 'Extrait', icon: '🎞', zone: 'left', fields: [{key: 'extract', label: 'Extrait (vidéo, son)', type: 'media', media: ['video', 'audio'], star: true}]},
-            {key: 'money', label: 'Contrat', icon: '💶', zone: 'right', fields: [{key: 'fee', label: 'Cachet', type: 'money', star: true}, {key: 'contract', label: 'Contrat', type: 'document', star: true}]},
+            {key: 'money', label: 'Contrat', icon: '💶', zone: 'right', fields: [{key: 'fee', label: SENS('Cachet', 'fee'), type: 'money', star: true}, {key: 'contract', label: 'Contrat', type: 'document', star: true}]},
             {key: 'notes', label: 'Notes', icon: '📝', zone: 'right', fields: [{key: 'notes', label: 'Notes', type: 'longtext', star: true, bare: true}]}],
         list: ['year', 'work', 'character', 'rkind', 'director', 'credit'], card: ['year', 'work'], export: ['domain', 'year', 'work', 'character', 'rkind', 'director', 'credit', 'period', 'anecdote'],
         sorts: [['old', 'Plus anciens'], ['recent', 'Plus récents'], ['work', 'Œuvre A → Z'], ['char', 'Personnage A → Z'], ['kind', 'Sorte de rôle']],
@@ -116,7 +117,7 @@
         return out;
     };
     const perfOf = e => (e.perfs || 0) + (e.counted || 0);
-    const typeText = e => [e.job || rk(e.rkind), e.eps, perfOf(e) && `${plural(perfOf(e), 'représ.', 'représ.')}`, e.subst && plural(e.subst, 'remplacement'), e.creation && 'création'].filter(Boolean).join(' · ');
+    const typeText = e => [e.job || rk(e.rkind), e.eps, perfOf(e) && `${plural(perfOf(e), 'représ.', 'représ.')}`, e.subst && plural(e.subst, 'remplacement'), e.creation && SENS('création', 'original')].filter(Boolean).join(' · ');
     const directorOf = (e, ctx) => e.director ? U.personChip(e.director, '', ctx) : '';
     const SRC = [['role', 'Fiches « Rôle »'], ['film', 'Films du catalogue'], ['series', 'Séries'], ['stage', 'Rôles du soir (représentations)'], ['cited', 'Cités dans d’autres catalogues']];
     SC.sortEntries = (l, how) => { const t = s => String(s || ''); const c = {old: (a, b) => (a.year || 9999) - (b.year || 9999) || t(U.refTitle(a.work)).localeCompare(t(U.refTitle(b.work)), 'fr'), recent: (a, b) => (b.year || 0) - (a.year || 0),
@@ -216,12 +217,12 @@
                 {key: 'troupes', label: 'Troupes, compagnies', type: 'rows', star: true, addLabel: 'Une troupe', cols: [{key: 'troupe', label: 'Troupe, théâtre', type: 'item', kinds: ['org'], w: 'm'}, {key: 'from', label: 'De', w: 's'}, {key: 'to', label: 'À', w: 's'}, {key: 'status', label: 'Statut (pensionnaire, sociétaire…)', w: 'm'}]},
                 {key: 'union', label: 'Syndicat', type: 'text', star: true}]},
             {key: 'castings', label: 'Castings', icon: '🎬', zone: 'main', fields: [{key: 'castings', label: 'Castings, auditions', type: 'rows', star: true, addLabel: 'Un casting',
-                cols: [{key: 'date', label: 'Date', w: 's'}, {key: 'project', label: 'Projet', w: 'm'}, {key: 'role', label: 'Rôle visé', w: 'm'}, {key: 'result', label: 'Résultat', type: 'select', choices: [['', '—'], ['obtenu', 'obtenu'], ['rappel', 'rappel'], ['non', 'pas obtenu'], ['attente', 'en attente']], w: 's'}, {key: 'note', label: 'Note', w: 'm'}]}]},
+                cols: [{key: 'date', label: 'Date', w: 's'}, {key: 'project', label: 'Projet', w: 'm'}, {key: 'role', label: 'Rôle visé', w: 'm'}, {key: 'result', label: 'Résultat', type: 'select', choices: [['', '—'], ['obtenu', 'obtenu'], ['rappel', SENS('rappel', 'callback')], ['non', 'pas obtenu'], ['attente', 'en attente']], w: 's'}, {key: 'note', label: 'Note', w: 'm'}]}]},
             {key: 'skills', label: 'Compétences, physique, voix', icon: '🗣', zone: 'main', fields: [
                 {key: 'languages', label: 'Langues', type: 'text', star: true}, {key: 'accents', label: 'Accents', type: 'text', star: true}, {key: 'singing', label: 'Chant', type: 'text', star: true},
                 {key: 'dance', label: 'Danse', type: 'text', star: true}, {key: 'instruments', label: 'Instruments', type: 'text', star: false}, {key: 'sports', label: 'Sports, cascades, équitation, escrime…', type: 'text', star: true},
-                {key: 'licences', label: 'Permis', type: 'text', star: false}, {key: 'voice', label: 'Voix (tessiture, timbre)', type: 'text', star: true},
-                {key: 'height', label: 'Taille', type: 'text', star: false}, {key: 'eyes', label: 'Yeux', type: 'text', star: false}, {key: 'hair', label: 'Cheveux', type: 'text', star: false}]},
+                {key: 'licences', label: SENS('Permis', 'licences'), type: 'text', star: false}, {key: 'voice', label: 'Voix (tessiture, timbre)', type: 'text', star: true},
+                {key: 'height', label: SENS('Taille', 'height'), type: 'text', star: false}, {key: 'eyes', label: 'Yeux', type: 'text', star: false}, {key: 'hair', label: 'Cheveux', type: 'text', star: false}]},
             {key: 'prizes', label: 'Prix et nominations', icon: '🏆', zone: 'main', fields: [{key: 'prizes', label: 'Prix et nominations', type: 'rows', star: true, addLabel: 'Un prix', cols: [{key: 'year', label: 'Année', w: 's'}, {key: 'prize', label: 'Prix', w: 'l'}, {key: 'work', label: 'Pour', type: 'item', kinds: ['role', 'film', 'series'], w: 'm'}, {key: 'status', label: 'Lauréat ou nommé', type: 'select', choices: [['laureat', 'prix reçu'], ['nomme', 'nomination']], w: 's'}]}]},
             {key: 'bio', label: 'Biographie', icon: '📝', zone: 'main', fields: [{key: 'bio', label: 'Biographie', type: 'longtext', star: true, rows: 8}]},
             {key: 'notes', label: 'Notes', icon: '📝', zone: 'right', fields: [{key: 'notes', label: 'Notes', type: 'longtext', star: true, bare: true}]}],
@@ -264,7 +265,7 @@
     PS.actor_agents = {icon: '💼', label: 'Agents, troupes', w: '⅓', profile: 'actor', render: C => { const d = prof(C)?.data || {}, l = [...(d.agents || []).map(r => `${U.refChip(r.agent, '💼')} ${span(r.from, r.to)}`), ...(d.troupes || []).map(r => `${U.refChip(r.troupe, '🎭')} ${span(r.from, r.to)}${r.status ? ` · ${esc(r.status)}` : ''}`)];
         return {count: l.length || '', body: (l.length ? l.map(x => `<div class="sc-mline">${x}</div>`).join('') : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📭</span><span class="empty-line-text">Rien de noté : « … » pour l’écrire.</span></p>') + (d.union ? `<p class="ar-g">Syndicat : ${esc(d.union)}</p>` : ''), actions: editBtn}; }};
     PS.actor_castings = {icon: '🎬', label: 'Castings', w: '⅓', profile: 'actor', render: C => { const l = prof(C)?.data?.castings || [], ok = l.filter(r => r.result === 'obtenu').length;
-        return {count: l.length || '', body: l.length ? `<p><b>${esc(plural(l.length, 'casting noté', 'castings notés'))}</b> · ${esc(plural(ok, 'obtenu'))}</p>${l.slice(-5).reverse().map(r => `<div class="sc-mline">${esc([r.date, r.project, r.role].filter(Boolean).join(' · '))} ${r.result ? `<span class="ar-badge ${r.result === 'obtenu' ? 'ok' : ''}">${esc({obtenu: 'obtenu', rappel: accord(C.store.person, 'rappelé(e)', {x: 'rappel'}), non: accord(C.store.person, 'pas retenu(e)', {x: 'pas obtenu'}), attente: 'en attente'}[r.result] || r.result)}</span>` : ''}</div>`).join('')}` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">👤</span><span class="empty-line-text">Aucun casting noté.</span></p>', actions: editBtn}; }};
+        return {count: l.length || '', body: l.length ? `<p><b>${esc(plural(l.length, 'casting noté', 'castings notés'))}</b> · ${esc(plural(ok, 'obtenu'))}</p>${l.slice(-5).reverse().map(r => `<div class="sc-mline">${esc([r.date, r.project, r.role].filter(Boolean).join(' · '))} ${r.result ? `<span class="ar-badge ${r.result === 'obtenu' ? 'ok' : ''}">${esc({obtenu: 'obtenu', rappel: accord(C.store.person, 'rappelé(e)', {x: SENS('rappel', 'callback')}), non: accord(C.store.person, 'pas retenu(e)', {x: 'pas obtenu'}), attente: 'en attente'}[r.result] || r.result)}</span>` : ''}</div>`).join('')}` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">👤</span><span class="empty-line-text">Aucun casting noté.</span></p>', actions: editBtn}; }};
     PS.actor_prizes = {icon: '🏆', label: 'Prix et nominations', w: '⅓', profile: 'actor', render: C => { const p = prof(C), l = [...ART.arr(p?.data?.prizes), ...C.store.of('role').flatMap(r => ART.arr(r.data?.prizes).map(x => ({...x, work: {iid: r.id, title: r.title, kind: 'role'}})))].sort((a, b) => (Number(U.yearOf(a.year)) || 0) - (Number(U.yearOf(b.year)) || 0));
         return {count: l.length || '', body: l.length ? l.map(r => `<div class="sc-mline">${esc(r.year || '')} · ${esc(r.prize || '')}${r.work ? ` — ${U.refChip(r.work)}` : ''} <span class="sc-res ${r.status === 'nomme' ? '' : 'w'}">${esc(r.status === 'nomme' ? accord(C.store.person, 'nommé(e)', {x: 'nomination'}) : accord(C.store.person, 'lauréat(e)', {x: 'prix reçu'}))}</span></div>`).join('') : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🏆</span><span class="empty-line-text">Aucun prix noté.</span></p>', actions: editBtn}; }};
     PS.actor_skills = {icon: '🗣', label: 'Compétences, physique, voix', w: '⅓', profile: 'actor', render: C => { const d = prof(C)?.data || {}, f = ART.fieldsOf(ART.defs.profile_actor).filter(x => ['skills', 'identity'].includes(ART.defs.profile_actor.groups.find(g => g.fields.includes(x))?.key) && !['title', 'stage_names'].includes(x.key));

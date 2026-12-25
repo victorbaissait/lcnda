@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
     const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -444,7 +445,7 @@
         const s = Math.min((W - pad * 2) / Math.max(1e-6, x1 - x0), (H - pad * 2) / Math.max(1e-6, y1 - y0)), X = i => W / 2 + (L.x[i] - (x0 + x1) / 2) * s, Y = i => H / 2 + (L.y[i] - (y0 + y1) / 2) * s;
         const showEdge = o.edgeLabels === 'none' ? false : o.edgeLabels === 'all' || links.length <= 60;
         let edges = '', labs = '', pts = ''; const placedL = [];
-        links.forEach(l => { const c = kc.get(l.kind); edges += `<line x1="${r2(X(l.i))}" y1="${r2(Y(l.i))}" x2="${r2(X(l.j))}" y2="${r2(Y(l.j))}" stroke="${c}" stroke-width="2.2" stroke-opacity=".75" data-dmo-edge="">${tip(`${nodes[l.i].name} — ${nodes[l.j].name} : ${l.kind || 'lien'}`)}</line>`;
+        links.forEach(l => { const c = kc.get(l.kind); edges += `<line x1="${r2(X(l.i))}" y1="${r2(Y(l.i))}" x2="${r2(X(l.j))}" y2="${r2(Y(l.j))}" stroke="${c}" stroke-width="2.2" stroke-opacity=".75" data-dmo-edge="">${tip(`${nodes[l.i].name} — ${nodes[l.j].name} : ${l.kind || SENS('lien', 'relationship')}`)}</line>`;
             const mx = (X(l.i) + X(l.j)) / 2, my = (Y(l.i) + Y(l.j)) / 2, lw = textW(cut(l.kind, fs * 10, fs * .7), fs * .7) / 2 + 2, bx0 = [mx - lw, my - fs * .45, mx + lw, my + fs * .45];
             if (showEdge && l.kind && !placedL.some(b => !(bx0[2] < b[0] || bx0[0] > b[2] || bx0[3] < b[1] || bx0[1] > b[3]))) placedL.push(bx0); else return;
             labs += T((X(l.i) + X(l.j)) / 2, (Y(l.i) + Y(l.j)) / 2, cut(l.kind, fs * 10, fs * .7), {size: fs * .7, anchor: 'middle', fill: mix(c, '#000000', .35), halo: '#ffffffd9'}); });

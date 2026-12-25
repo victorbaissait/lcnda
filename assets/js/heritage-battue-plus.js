@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -204,7 +205,7 @@
     const liveSec = t => t.elapsed + (t.running ? (Date.now() - T0.at) / 1000 : 0);
     function chronoBtn(insee) {
         const t = timeOf(insee), lab = insee ? i18n('Temps passé sur cette commune') : i18n('Temps passé sur la battue (communes comprises)');
-        return `<button type="button" class="button small secondary bp-chrono${t.running ? ' is-running' : ''}" data-bp-chrono="${esc(insee)}" title="${esc(ro() ? lab : `${lab} · ${i18n(t.running ? 'arrêter' : 'lancer')}`)}"${ro() ? ' disabled' : ''}>${t.running ? '⏸' : '⏱'} <span data-bp-chrono-t>${esc(hm(liveSec(t)))}</span></button>`;
+        return `<button type="button" class="button small secondary bp-chrono${t.running ? ' is-running' : ''}" data-bp-chrono="${esc(insee)}" title="${esc(ro() ? lab : `${lab} · ${i18n(t.running ? 'arrêter' : SENS('lancer', 'start'))}`)}"${ro() ? ' disabled' : ''}>${t.running ? '⏸' : '⏱'} <span data-bp-chrono-t>${esc(hm(liveSec(t)))}</span></button>`;
     }
     function paintChronos() {
         document.querySelectorAll('[data-bp-chrono]').forEach(b => { const t = b.dataset.bpChrono ? timeOf(b.dataset.bpChrono) : timeOf(''); const x = b.querySelector('[data-bp-chrono-t]'); if (x) x.textContent = hm(liveSec(t)); b.classList.toggle('is-running', !!t.running); b.firstChild.textContent = t.running ? '⏸' : '⏱'; });

@@ -10,10 +10,11 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const UPPER = ['un', 'deux', 'trois', 'quatre', 'cinq', 'six'];
     const LOWER = ['brelan', 'carre', 'full', 'psuite', 'gsuite', 'yams', 'chance'];
     const BOXES = [...UPPER, ...LOWER];
-    const LABELS = {un: 'As (les 1)', deux: 'Les 2', trois: 'Les 3', quatre: 'Les 4', cinq: 'Les 5', six: 'Les 6', brelan: 'Brelan', carre: 'Carré', full: 'Full', psuite: 'Petite suite', gsuite: 'Grande suite', yams: 'Yams', chance: 'Chance'};
+    const LABELS = {un: 'As (les 1)', deux: 'Les 2', trois: 'Les 3', quatre: SENS('Les 4', 'fours'), cinq: 'Les 5', six: 'Les 6', brelan: 'Brelan', carre: SENS('Carré', 'four-of-a-kind'), full: 'Full', psuite: 'Petite suite', gsuite: 'Grande suite', yams: 'Yams', chance: 'Chance'};
     const HELP = {
         fr: {un: 'La somme des 1', deux: 'La somme des 2', trois: 'La somme des 3', quatre: 'La somme des 4', cinq: 'La somme des 5', six: 'La somme des 6', brelan: '3 dés pareils : 3 × leur valeur', carre: '4 dés pareils : 4 × leur valeur', full: '3 pareils + 2 pareils : 25', psuite: '4 dés qui se suivent : 30', gsuite: '5 dés qui se suivent : 40', yams: '5 dés pareils : 50', chance: 'La somme des 5 dés'},
         us: {un: 'La somme des 1', deux: 'La somme des 2', trois: 'La somme des 3', quatre: 'La somme des 4', cinq: 'La somme des 5', six: 'La somme des 6', brelan: '3 dés pareils : la somme des 5 dés', carre: '4 dés pareils : la somme des 5 dés', full: '3 pareils + 2 pareils : 25', psuite: '4 dés qui se suivent : 30', gsuite: '5 dés qui se suivent : 40', yams: '5 dés pareils : 50 (un autre : 100 de prime)', chance: 'La somme des 5 dés'},

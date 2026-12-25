@@ -104,6 +104,7 @@ const slavic = n => { n = Math.abs(n); if (Math.floor(n) !== n) return 'other'; 
                 if (rest.length) bad.push(`${f}:${i + 2} colonnes en trop`);
                 const vars = s => (s.match(/\{[a-z_]+\}/gi) || []).sort().join(' ');
                 const tags = s => (s.match(/<\/?[a-z]+>/gi) || []).sort().join(' ');
+                const lettres = /^(lecture|alphabet)\|/.test(k) || /[а-яёђ-џѐ-ӿăđơư]/i.test(k); // le texte parle des lettres elles-mêmes (« ы », « đ »…)
                 const plural = k.startsWith('=');
                 if (frTu.test(k)) frTuCount++;
                 for (const [c, v] of cols.map((c, j) => [c, vals[j] || ''])) {
@@ -114,11 +115,11 @@ const slavic = n => { n = Math.abs(n); if (Math.floor(n) !== n) return 'other'; 
                     if ((k.match(/«/g) || []).length === (k.match(/»/g) || []).length && (v.match(/«/g) || []).length !== (v.match(/»/g) || []).length) bad.push(`${f}:${i + 2} [${c}] « sans » : ${v}`);
                     if (!/ [:?!;]( |$)/.test(k) && /\p{L} [:?!;](\s|$)/u.test(v)) bad.push(`${f}:${i + 2} [${c}] espace avant : ? ! ; : ${v}`);
                     if (plural && v.split('|').length !== 3) bad.push(`${f}:${i + 2} [${c}] pluriel : trois formes one|few|many : ${v}`);
-                    if (!/(^|[^\p{L}])(vous|votre|vos)(?=[^\p{L}]|$)/iu.test(k) && polite[c].test(v.replace(/Яд Вашем|«[^»]*»/g, '')) ) bad.push(`${f}:${i + 2} [${c}] vouvoiement (on tutoie) : ${v}`);
+                    if (!/(^|[^\p{L}])(vous|votre|vos)(?=[^\p{L}]|$)/iu.test(k) && polite[c].test(v.replace(/Яд Вашем|Вашингтон\p{L}*|«[^»]*»/gu, '')) ) bad.push(`${f}:${i + 2} [${c}] vouvoiement (on tutoie) : ${v}`);
                     if (familiar[c].test(v)) tu[c]++;
                 }
-                if (/[іїєґ]/i.test(ru)) bad.push(`${f}:${i + 2} [ru] lettre ukrainienne : ${ru}`);
-                if (/[ыэъё]/i.test(uk.replace(/урожденный/g, ''))) bad.push(`${f}:${i + 2} [uk] lettre russe : ${uk}`);
+                if (!lettres && /[іїєґ]/i.test(ru)) bad.push(`${f}:${i + 2} [ru] lettre ukrainienne : ${ru}`);
+                if (!lettres && /[ыэъё]/i.test(uk.replace(/урожденный/g, ''))) bad.push(`${f}:${i + 2} [uk] lettre russe : ${uk}`);
             });
         }
         assert.deepEqual(bad, []);

@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -423,7 +424,7 @@
         const photos = media.filter(m => !['passagers', 'papiers', 'naturalisation'].includes(m.role || ''));
         const row = (label, value) => value ? `<div class="data-row"><dt>${esc(label)}</dt><dd>${nl(value)}</dd></div>` : '';
         return `<article class="h-record h-voyage"><header><div>${withPerson ? `<div>${personLink(v.person_id, v.person_name)}</div>` : ''}<strong>🚢 ${esc(voyageTitle(v))}</strong>${LC(v.labels)}${v.ship_name ? `<span class="h-ship">${i18n('à bord du navire <em>{name}</em>',{name:esc(v.ship_name)})}</span>` : ''}</div>${editable ? tools(`data-h-voyage-edit="${v.id}" data-h-voyage-person="${v.person_id}"`, `data-h-voyage-delete="${v.id}"`, 'ce voyage') : ''}</header>
-            <dl class="data-list">${row('Départ', [v.departure_date, v.departure_port].filter(Boolean).join(' · '))}${row('Escales', v.stopovers)}${row('Arrivée', [v.arrival_date, v.arrival_port].filter(Boolean).join(' · '))}${row('Destination', v.destination)}${row('Motif', v.reason)}
+            <dl class="data-list">${row('Départ', [v.departure_date, v.departure_port].filter(Boolean).join(' · '))}${row('Escales', v.stopovers)}${row('Arrivée', [v.arrival_date, v.arrival_port].filter(Boolean).join(' · '))}${row('Destination', v.destination)}${row(SENS('Motif', 'reason'), v.reason)}
             ${v.companion_people?.length || v.companions ? `<div class="data-row"><dt>Partis ensemble</dt><dd>${[personLink(v.person_id, v.person_name), ...(v.companion_people || []).map(c => personLink(c.person.id, A().personName(c.person), c.relation))].join(', ')}${v.companions ? `<br><small>${nl(v.companions)}</small>` : ''}</dd></div>` : ''}</dl>
             ${v.passenger_list_ref || v.passenger_list_url || v.passenger_list_text || byRole('passagers').length ? `<details class="h-section" open><summary>Liste de passagers</summary>${v.passenger_list_ref ? `<p><strong>Référence :</strong> ${esc(v.passenger_list_ref)}</p>` : ''}${v.passenger_list_url ? `<p><a href="${esc(v.passenger_list_url)}" target="_blank" rel="noopener noreferrer">Voir la liste en ligne ↗</a></p>` : ''}${thumbs('voyage-pass-' + v.id, byRole('passagers'))}${v.passenger_list_text ? `<p class="h-transcription">${nl(v.passenger_list_text)}</p>` : ''}</details>` : ''}
             ${(() => { const naturalized = [{name: v.person_name, id: v.person_id, date: v.naturalization_date, place: v.naturalization_place, text: v.naturalization_text}, ...(v.companion_people || []).map(c => ({name: A().personName(c.person), id: c.person.id, date: c.naturalization_date, place: c.naturalization_place, text: c.naturalization_text}))].filter(n => n.date || n.place || n.text);
@@ -450,12 +451,12 @@
         if (id) { const data = await api('voyages', {person_id: personId}); v = (data.voyages || []).find(r => Number(r.id) === Number(id)) || v; }
         const f = k => esc(v[k] || '');
         openDialog({
-            eyebrow: 'DÉPART', title: id ? 'Modifier le voyage' : 'Nouveau voyage', wide: true, labels: ['voyage', v.labels],
+            eyebrow: SENS('DÉPART', 'departure'), title: id ? 'Modifier le voyage' : 'Nouveau voyage', wide: true, labels: ['voyage', v.labels],
             body: `<div class="form-grid">${!id && !personId ? `<div class="span-2"><span class="pk-lab">Pour qui ?</span>${personPick('h_for_person', null, {placeholder: 'Qui part ? Nom, prénom…'})}</div>` : ''}
                 <label>Date de départ<input name="departure_date" data-ui-date value="${f('departure_date')}" placeholder="12 mai 1885"></label>
                 <label>Port de départ${placeField('departure_port', v.departure_port, v.dep_lat, v.dep_lon, 'Le Havre, Bordeaux, Marseille…')}</label>
                 <label>Nom du navire<input name="ship_name" value="${f('ship_name')}" placeholder="La Bretagne"></label>
-                <label>Motif<input name="reason" value="${f('reason')}" placeholder="Travail, famille, service militaire…"></label>
+                <label>${SENS('Motif', 'reason')}<input name="reason" value="${f('reason')}" placeholder="Travail, famille, service militaire…"></label>
                 <label>Escales <small>(une par ligne)</small><textarea name="stopovers" rows="2" placeholder="Liverpool">${f('stopovers')}</textarea></label>
                 <label>Partis avec (texte libre, si pas de fiche)<textarea name="companions" rows="2" placeholder="Deux cousins du village">${f('companions')}</textarea></label>
                 <label>Date d’arrivée<input name="arrival_date" data-ui-date value="${f('arrival_date')}" placeholder="24 mai 1885"></label>
@@ -592,7 +593,7 @@
 
     /* ═══════════════════════ 🛡️ ARMOIRIES ═══════════════════════ */
 
-    const blazonWords = [['Émaux', ['d’or', 'd’argent', 'de gueules', 'd’azur', 'de sinople', 'de sable', 'de pourpre', 'd’hermine', 'de vair']], ['Pièces', ['à la fasce', 'au chef', 'à la bande', 'au pal', 'à la croix', 'au chevron', 'à la bordure', 'au sautoir']], ['Meubles', ['au lion', 'à l’aigle', 'à trois fleurs de lys', 'à l’étoile', 'à la tour', 'au croissant', 'à la coquille', 'à la merlette', 'au besant']], ['Mots', ['chargé de', 'accompagné de', 'posés deux et un', 'armé et lampassé', 'issant', 'en chef', 'en pointe', 'brochant sur le tout']]];
+    const blazonWords = [['Émaux', ['d’or', 'd’argent', 'de gueules', 'd’azur', 'de sinople', 'de sable', 'de pourpre', 'd’hermine', 'de vair']], [SENS('Pièces', 'ordinaries'), ['à la fasce', 'au chef', 'à la bande', 'au pal', 'à la croix', 'au chevron', 'à la bordure', 'au sautoir']], [SENS('Meubles', 'charges'), ['au lion', 'à l’aigle', 'à trois fleurs de lys', 'à l’étoile', 'à la tour', 'au croissant', 'à la coquille', 'à la merlette', 'au besant']], ['Mots', ['chargé de', 'accompagné de', 'posés deux et un', 'armé et lampassé', 'issant', 'en chef', 'en pointe', 'brochant sur le tout']]];
     function coatImage(c) { return (c.media || []).find(m => m.media_type === 'image'); }
     function coatCardHtml(c, {compact = false, currentPersonId = 0} = {}) {
         const img = coatImage(c);
@@ -622,7 +623,7 @@
         openDialog({
             eyebrow: 'ARMOIRIES', title: id ? 'Modifier les armoiries' : 'Nouvelles armoiries', wide: true, labels: ['coat_of_arms', c.labels],
             body: `<div class="form-grid">
-                <label>Nom<input name="title" required value="${f('title')}" placeholder="Armes de la famille de Montferrand"></label>
+                <label>${SENS('Nom', 'surname')}<input name="title" required value="${f('title')}" placeholder="Armes de la famille de Montferrand"></label>
                 <label>Titre de noblesse<input name="title_of_nobility" value="${f('title_of_nobility')}" placeholder="Écuyer, seigneur de…, comte…"></label>
                 <label class="span-2">Blasonnement <small>(la description en langue héraldique)</small><textarea name="blazon" rows="3" placeholder="D’azur à trois fleurs de lys d’or, posées deux et un">${f('blazon')}</textarea></label>
                 <div class="span-2 h-blazon-words">${blazonWords.map(([group, words]) => `<div><small>${esc(group)}</small>${words.map(w => `<button type="button" class="h-word" data-h-blazon-word="${esc(w)}">${esc(w)}</button>`).join('')}</div>`).join('')}</div>
@@ -1246,9 +1247,9 @@
     };
     function tripFormHtml(t) {
         const people = t.people || [], rowsById = Object.fromEntries((t.people_rows || []).map(p => [p.id, p]));
-        const row = (p = {}) => `<div class="transfer-row h-trip-person">${personPick('person_id', p.id || null)}<select name="mode"><option value="person" ${p.mode === 'person' ? 'selected' : ''}>cette personne seulement</option><option value="ascendants" ${p.mode === 'ascendants' || !p.mode ? 'selected' : ''}>et ses ascendants</option><option value="descendants" ${p.mode === 'descendants' ? 'selected' : ''}>et ses descendants</option></select><label class="h-inline">${i18n('sur')} <input type="number" name="generations" min="1" max="12" value="${Number(p.generations) || 4}" class="h-narrow"> ${i18n('générations')}</label><button type="button" class="button small secondary" data-h-row-remove aria-label="Retirer">✕</button></div>`;
+        const row = (p = {}) => `<div class="transfer-row h-trip-person">${personPick('person_id', p.id || null)}<select name="mode"><option value="person" ${p.mode === 'person' ? 'selected' : ''}>cette personne seulement</option><option value="ascendants" ${p.mode === 'ascendants' || !p.mode ? 'selected' : ''}>et ses ascendants</option><option value="descendants" ${p.mode === 'descendants' ? 'selected' : ''}>et ses descendants</option></select><label class="h-inline">${i18n('sur', {ctx: 'over'})} <input type="number" name="generations" min="1" max="12" value="${Number(p.generations) || 4}" class="h-narrow"> ${i18n('générations')}</label><button type="button" class="button small secondary" data-h-row-remove aria-label="Retirer">✕</button></div>`;
         return `<form class="maintenance-panel collection-form" id="h-trip-form"><h3>${t.id ? 'Modifier le circuit' : 'Nouveau circuit'}</h3>
-            <div class="form-grid"><label>Nom<input name="title" required value="${esc(t.title || '')}" placeholder="Sur les traces des Dupont en Corrèze"></label><label>Point de départ<input name="start_place" value="${esc(t.start_place || '')}" placeholder="Brive-la-Gaillarde (hôtel, gîte…)"></label>
+            <div class="form-grid"><label>${SENS('Nom', 'surname')}<input name="title" required value="${esc(t.title || '')}" placeholder="Sur les traces des Dupont en Corrèze"></label><label>Point de départ<input name="start_place" value="${esc(t.start_place || '')}" placeholder="Brive-la-Gaillarde (hôtel, gîte…)"></label>
             <label>${i18n('Du')}<input type="date" name="date_start" value="${esc(t.date_start || '')}"></label><label>Au<input type="date" name="date_end" value="${esc(t.date_end || '')}"></label>
             <label>Étapes par jour, au plus<input type="number" name="stops_per_day" min="1" max="20" value="${Number(t.stops_per_day) || 6}"></label></div>
             <h4>Pour qui ?</h4><div class="h-rows" data-h-rows="trip-people">${(people.length ? people : [{}]).map(row).join('')}</div><button type="button" class="button small secondary" data-h-row-add="trip-people">＋ Personne ou branche</button><template data-h-template="trip-people">${row()}</template>
@@ -1570,7 +1571,7 @@
         const pre = !m ? S().hOldMapPrefill || null : null; // 🗺 Cadastre (heritage-cadastre.js) : nom et centre venus d'une parcelle
         const ed = m ? {...m, control_points: [...m.control_points], markers: [...m.markers]} : {id: 0, title: pre?.title || '', year_text: pre?.year || '', notes: '', control_points: [], markers: [], opacity: 70};
         A().$('#workspace').innerHTML = `<section class="page collection-page h-oldmap-page">${pageHeader('CARTE ANCIENNE', ed.id ? ed.title : 'Nouvelle carte ancienne', '', '<button type="button" class="button secondary" data-h-oldmap-back>← Toutes les cartes</button>')}
-            <form class="maintenance-panel collection-form" id="h-oldmap-form"><div class="form-grid"><label>Nom<input name="title" required value="${esc(ed.title)}" placeholder="Cadastre napoléonien de Saint-Yrieix, section B"></label><label>${i18n('Date')}<input name="year_text" value="${esc(ed.year_text)}" placeholder="1834"></label>
+            <form class="maintenance-panel collection-form" id="h-oldmap-form"><div class="form-grid"><label>${SENS('Nom', 'surname')}<input name="title" required value="${esc(ed.title)}" placeholder="Cadastre napoléonien de Saint-Yrieix, section B"></label><label>${i18n('Date')}<input name="year_text" value="${esc(ed.year_text)}" placeholder="1834"></label>
             <label>Image (photo ou scan du plan)<input type="file" name="image" accept="image/*"></label><label>Transparence sur la carte<input type="range" name="opacity" min="10" max="100" value="${Number(ed.opacity) || 70}"></label>
             <label class="span-2">Notes, cote<input name="notes" value="${esc(ed.notes)}" placeholder="AD87, 3 P 1234"></label></div>
             ${ed.id ? `<div class="lio2-host" data-lio2-host="old_map:${Number(ed.id)}"></div>` : ''}
@@ -1704,7 +1705,7 @@
         // mariage, âge au mariage, enfants (venus d'une question) : gardés tels quels quand on relance ou réenregistre
         const fam = ['married', 'marr_age_min', 'marr_age_max', 'marriages_min', 'children_min', 'children_max'].filter(k => c[k] !== null && c[k] !== undefined && c[k] !== '');
         return `<form id="h-search-form" class="maintenance-panel"><h3>Recherche multicritère</h3><div class="form-grid h-search-grid">
-            <label>Nom<input name="last_name" value="${v('last_name')}" placeholder="Dupont"></label>
+            <label>${SENS('Nom', 'surname')}<input name="last_name" value="${v('last_name')}" placeholder="Dupont"></label>
             <label>Le nom<select name="name_mode"><option value="exact" ${c.name_mode !== 'contains' && c.name_mode !== 'starts' ? 'selected' : ''}>est exactement</option><option value="starts" ${c.name_mode === 'starts' ? 'selected' : ''}>commence par</option><option value="contains" ${c.name_mode === 'contains' ? 'selected' : ''}>contient</option></select></label>
             <label>Prénom<input name="first_name" value="${v('first_name')}"></label>
             <label>${i18n('Sexe')}<select name="gender"><option value="">Tous</option><option value="male" ${c.gender === 'male' ? 'selected' : ''}>Hommes</option><option value="female" ${c.gender === 'female' ? 'selected' : ''}>Femmes</option><option value="unknown" ${c.gender === 'unknown' ? 'selected' : ''}>Inconnu</option></select></label>

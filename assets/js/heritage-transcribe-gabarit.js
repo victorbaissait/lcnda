@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => { const I = window.LCNDA_I18N; if (v) v = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x])); return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s); };
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -43,7 +44,7 @@
         mariage: [['date', 'Date du mariage', ex => date(ex)], ['epoux', 'Époux', ex => pv(one(ex, 'epoux'), {home: true})], ['parents_epoux', 'Parents de l’époux', ex => parents(ex, one(ex, 'epoux'))],
             ['epouse', 'Épouse', ex => pv(one(ex, 'epouse'), {home: true})], ['parents_epouse', 'Parents de l’épouse', ex => parents(ex, one(ex, 'epouse'))],
             ['contrat', 'Contrat de mariage', (ex, s) => rx(s, /\bcontrat de mariage\b[^.;\n]{0,80}/i)], ['temoins', 'Témoins', ex => many(who(ex, 'temoin'))],
-            ['publications', 'Publications', (ex, s) => rx(s, /\b(?:publications?|bans)\b[^.;\n]{0,80}/i)], ['sign', 'Signatures', ex => sig(ex)]],
+            ['publications', SENS('Publications', 'banns'), (ex, s) => rx(s, /\b(?:publications?|bans)\b[^.;\n]{0,80}/i)], ['sign', 'Signatures', ex => sig(ex)]],
         deces: [['date', 'Date de l’acte', ex => date(ex)], ['defunt', 'Défunt', ex => pv(one(ex, 'defunt'), {age: false})], ['age', 'Âge', ex => { const p = one(ex, 'defunt'); return p?.age != null ? {v: yrs(p.age), s: p.s, e: p.e} : null; }],
             ['decede', 'Décédé le', (ex, s) => rx(s, DIED, 1)], ['lieu', 'Lieu', ex => placeOf(ex)], ['domicile', 'Domicile', ex => { const p = one(ex, 'defunt'); return p?.residence ? {v: p.residence, s: p.s, e: p.e} : null; }],
             ['conjoint', 'Conjoint', ex => pv(one(ex, 'conjoint'), {age: false})], ['parents', 'Parents', ex => parents(ex, one(ex, 'defunt'))], ['declarants', 'Déclarants', ex => many([...who(ex, 'declarant'), ...who(ex, 'temoin')])]],
@@ -52,7 +53,7 @@
             ['cure', 'Curé', (ex, s) => rx(s, /(?:[A-ZÀ-Ý][\wÀ-ÿ'’-]+\s+)?\b(?:cur[ée]|vicaire|pr[êe]tre|desservant)(?![a-zà-ÿ])[^,.;\n]{0,50}/i)]],
         notarial: [['date', 'Date', ex => date(ex)], ['notaire', 'Notaire', (ex, s) => rx(s, /\b(?:par-?devant|devant)\s+(?:ma[iî]tre|Me|M\.?e)\s+([^,.;\n]{3,60})/i, 1) || rx(s, /\bnotaire\b[^,.;\n]{0,60}/i)], ['lieu', 'Lieu', ex => placeOf(ex)],
             ['sorte', 'Sorte d’acte', (ex, s) => rx(s, /\b(vente|contrat de mariage|testament|bail(?: à ferme)?|partage|inventaire|quittance|obligation|donation|procuration|cession|échange|transaction)\b/i, 1)],
-            ['parties', 'Parties', ex => many((ex?.people || []).filter(p => !['temoin', 'officier'].includes(p.role)).slice(0, 6), {home: true})], ['objet', 'Objet', () => null],
+            ['parties', 'Parties', ex => many((ex?.people || []).filter(p => !['temoin', 'officier'].includes(p.role)).slice(0, 6), {home: true})], ['objet', SENS('Objet', 'subject'), () => null],
             ['prix', 'Prix', (ex, s) => rx(s, /\b(?:moyennant|pour le prix de|au prix de)\s+(?:la somme de\s+)?([^,.;\n]{3,80})/i, 1)], ['temoins', 'Témoins', ex => many(who(ex, 'temoin'))]],
         notoriete: [['date', 'Date', ex => date(ex)], ['juge', 'Juge ou notaire', (ex, s) => rx(s, /\b(?:juge de paix|notaire|greffier)\b[^,.;\n]{0,60}/i)],
             ['personne', 'Personne concernée', ex => pv((ex?.people || []).find(p => !['temoin', 'officier', 'declarant'].includes(p.role)) || null, {home: true})],

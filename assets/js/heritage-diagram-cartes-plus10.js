@@ -31,6 +31,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2, HB = ext.mapHabillage, LD = ext.diagramLoinDe; if (!P2 || !HB || !LD?.kit) return;
     const {T, esc, num, clamp, r1, r2, fmt, str, C, pl, yearOf, emptyMsg, bindGo, sel, val, startId, personField, pickedId, mapOpts, REC, i18n, A, DR, GC, color, pane} = P2.H;
@@ -687,7 +688,7 @@
         sidesdiff: ['⚖️', 'Côté père contre côté mère (où chacun est plus présent)', sidesdiff, [{key: 'rows', label: 'Les événements (un par ligne)', cols: [C('name', 'Lieu'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('side', 'Côté', 'select', {choices: [['p', 'Côté père'], ['m', 'Côté mère'], ['b', 'Les deux']]})]}]],
         outliermap: ['⚑', 'Zones qui sortent de l’ordinaire (points chauds)', outliermap, [{key: 'rows', label: 'Les valeurs (une par ligne)', cols: [C('name', 'Lieu'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('v', 'Valeur', 'number')]}]],
         viewshed: ['🔭', 'Ce que l’on voyait depuis la maison', viewshedmap, [{key: 'marks', label: 'Les repères (un par ligne)', cols: [C('name', 'Repère'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number')]}]],
-        dnaorigin: ['🧬', 'Cousins ADN : où vivait l’ancêtre commun', dnaorigin, [{key: 'rows', label: 'Les lieux des ancêtres communs (un par ligne)', cols: [C('name', 'Lieu'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('cm', 'cM partagés', 'number'), C('match', 'Correspondance')]}]],
+        dnaorigin: ['🧬', 'Cousins ADN : où vivait l’ancêtre commun', dnaorigin, [{key: 'rows', label: 'Les lieux des ancêtres communs (un par ligne)', cols: [C('name', 'Lieu'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('cm', 'cM partagés', 'number'), C('match', SENS('Correspondance', 'match'))]}]],
         spreadanim: ['🌱', 'La famille qui se répand (animation)', spreadanim, null],
     };
     const EVGRID = [{key: 'rows', label: 'Les événements (un par ligne)', cols: [C('name', 'Lieu'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('year', 'Année')]}];

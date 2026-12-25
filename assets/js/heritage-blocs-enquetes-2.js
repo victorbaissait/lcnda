@@ -11,6 +11,7 @@
  *  Serveur : lib/blocs_enquetes2.php. Essais : tests/test-blocs-enquetes-2.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -64,7 +65,7 @@
     // [clé, libellé, type (text, long, url, date, ymd, num, year, check, sel), choix]
     const ROWS = {
         rplan: {f: [['src', 'Source à consulter', 'text'], ['proves', 'Ce qu’elle peut prouver', 'long'], ['done', 'Fait', 'check']], add: 'Une source', check: 'done'},
-        census: {f: [['house', 'Maison', 'text'], ['fam', 'Ménage', 'text'], ['nom', 'Nom', 'text'], ['pre', 'Prénom', 'text'], ['age', 'Âge', 'text'], ['job', 'Métier', 'text'], ['role', 'Place dans le ménage', 'text'], ['note', 'Note', 'long']], add: 'Une personne', need: ['nom', 'pre']},
+        census: {f: [['house', 'Maison', 'text'], ['fam', 'Ménage', 'text'], ['nom', SENS('Nom', 'surname'), 'text'], ['pre', 'Prénom', 'text'], ['age', 'Âge', 'text'], ['job', 'Métier', 'text'], ['role', 'Place dans le ménage', 'text'], ['note', 'Note', 'long']], add: 'Une personne', need: ['nom', 'pre']},
         matri: {f: [['classe', 'Classe', 'year'], ['bureau', 'Bureau de recrutement', 'text'], ['mat', 'Numéro matricule', 'text'], ['url', 'Lien vers le registre', 'url'], ['note', 'Notes', 'long']], add: 'Un registre', need: ['classe', 'bureau', 'mat']},
         notar: {f: [['who', 'Notaire (étude)', 'text'], ['per', 'Période', 'text'], ['cote', 'Cote', 'text'], ['exp', 'Ce que l’acte devrait contenir', 'long'], ['st', 'État', 'sel', [['todo', 'À chercher'], ['asked', 'Demandé'], ['seen', 'Trouvé'], ['none', 'Rien trouvé']]]], add: 'Un acte', need: ['who', 'cote']},
         askweb: {f: [['q', 'Ma demande', 'long'], ['where', 'Où (forum, groupe, site)', 'text'], ['url', 'Lien vers la demande', 'url'], ['d', 'Posée le', 'ymd'], ['ans', 'Réponse reçue', 'long'], ['st', 'État', 'sel', [['open', 'En attente'], ['answered', 'Réponse reçue'], ['closed', 'Close']]]], add: 'Une demande'},
@@ -197,7 +198,7 @@
     }
 
     /* ═════════ 📅 3. Table décennale ═════════ */
-    const DEC_ST = [['seen', '✓', 'Vue'], ['missing', '✗', 'Manquante'], ['', '·', 'Pas encore vue']];
+    const DEC_ST = [['seen', '✓', SENS('Vue', 'seen')], ['missing', '✗', 'Manquante'], ['', '·', 'Pas encore vue']];
     /** les années de la grille : {y, s, cote} pour chaque année de from à to */
     function decYears(c) { const from = Number(c.from) || 0, to = Number(c.to) || 0; if (!from || !to || to < from) return []; const by = new Map(arr(c.ys).map(x => [Number(x.y), x])); const out = []; for (let y = from; y <= to && out.length <= 151; y++) out.push({y, s: by.get(y)?.s || '', cote: by.get(y)?.cote || ''}); return out; }
     function decenHtml(c, o) {

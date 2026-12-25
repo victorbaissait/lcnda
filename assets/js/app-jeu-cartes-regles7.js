@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const C = () => root.LCNDA_CARTES, P = () => root.LCNDA_PATIENCES;
     if (!C() || !P()) return;
@@ -47,7 +48,7 @@
     const parJoueur = st => Array.from({length: st.n}, (_, p) => st.marque[camp(st, p)]);
 
     /* ── les noms : enseignes et figures de chaque pays ── */
-    const ENSEIGNES = {es: ['deniers', 'coupes', 'épées', 'bâtons'], de: ['cœurs', 'grelots', 'feuilles', 'glands'], fr: ['cœur', 'carreau', 'pique', 'trèfle']};
+    const ENSEIGNES = {es: [SENS('deniers', 'coins'), 'coupes', 'épées', 'bâtons'], de: ['cœurs', 'grelots', 'feuilles', 'glands'], fr: ['cœur', 'carreau', 'pique', 'trèfle']};
     const FIGURES = {10: {V: 'Valet'}, 11: {C: 'Cavalier', V: 'Valet'}, 12: {R: 'Roi', D: 'Dame', O: 'Dame'}, 13: {R: 'Roi'}, 1: {A: 'As'}};
     /** dans la langue du pays, avec ses cartes à lui, puis avec des cartes françaises (des noms propres : jamais traduits) */
     const LANGUE = {
@@ -611,7 +612,7 @@
         label(st, a) {
             const m = st.mise;
             if (a.t === 'mus') return i18n('« Mus » : changer des cartes'); if (a.t === 'cut') return i18n('« On joue » avec ces cartes');
-            if (a.t === 'pass') return i18n('Passer'); if (a.t === 'ordago') return i18n('Hordago : toute la partie !');
+            if (a.t === 'pass') return i18n('Passer', {ctx: 'pass'}); if (a.t === 'ordago') return i18n('Hordago : toute la partie !');
             if (a.t === 'bet') return m?.prop ? i18n('Relancer à {n}', {n: String(a.v)}) : i18n('Miser {n}', {n: String(a.v)});
             if (a.t === 'yes') return m?.ord ? i18n('Tenir l’hordago') : i18n('Tenir ({n} points)', {n: String(m?.prop || 2)}); if (a.t === 'no') return i18n('Refuser');
             if (a.t === 'sign') return `${SIGNES[a.k][0]} ${i18n(SIGNES[a.k][1])}`;

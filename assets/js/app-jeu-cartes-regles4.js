@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const C = () => root.LCNDA_CARTES, P = () => root.LCNDA_PATIENCES;
     if (!C() || !P()) return;
@@ -508,7 +509,7 @@
             'Brelan et quatorze : 3 ou 4 As, Rois, Dames, Valets ou 10. Brelan 3, quatorze 14 ; le quatorze bat le brelan, puis le plus haut gagne. Les annonces se comptent toutes seules.',
             'Le jeu : 12 levées, sans atout, il faut fournir. 1 point pour chaque carte qu’on entame, 1 pour une levée prise sur l’entame de l’autre, 1 de plus pour la dernière levée. Plus de 6 levées : 10 points ; les 12 (capot) : 40.',
             'Repic : 30 points avec ses seules annonces avant que l’autre marque : +60. Pic : le premier arrive à 30 avant que l’autre marque : +30. Partie en 6 donnes (le « rubicon » : si le perdant n’a pas 100 points, le gagnant prend les deux totaux) ou en 2 donnes.']});
-    add({k: 'ecarte', name: 'Écarté', icon: '👑', E: ecarte, players: [2], def: 2, deck: 32,
+    add({k: 'ecarte', name: SENS('Écarté', 'cart'), icon: '👑', E: ecarte, players: [2], def: 2, deck: 32,
         desc: 'Le vieux jeu à deux des salons : cinq cartes, le Roi est le plus fort, on propose d’échanger ses cartes, trois levées font le point.',
         rules: ['À deux, 32 cartes. L’ordre : Roi, Dame, Valet, As, 10, 9, 8, 7. Cinq cartes chacun ; la onzième est retournée : sa couleur est l’atout. Un Roi retourné : 1 point au donneur.',
             'Celui qui ne donne pas peut proposer d’échanger des cartes, ou jouer tout de suite. Le donneur accepte ou refuse. Si l’on accepte, chacun écarte de 1 à 5 cartes et en reprend autant au talon ; on peut proposer encore.',

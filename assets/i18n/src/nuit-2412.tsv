@@ -84,3 +84,21 @@ Non, si elles ont gardé leur nom de fichier. Donne seulement le tableau : l’a
 Mode consultation : le journal des recherches n’est pas montré. ¦ View-only mode: the research log is not shown. ¦ Modo consulta: el diario de investigación no se muestra. ¦ Ansichtsmodus: Das Forschungstagebuch wird nicht angezeigt. ¦ Modalità consultazione: il diario delle ricerche non viene mostrato. ¦ Modo de consulta: o diário de pesquisa não é mostrado. ¦ Tryb podglądu: dziennik poszukiwań nie jest pokazywany. ¦ Raadpleegmodus: het onderzoekslogboek wordt niet getoond.
 # « Des trouvailles » : phrase sans nom clair
 On ne sait pas bien de qui parle cette phrase : vérifie à qui va cette ligne. ¦ It is not clear who this sentence is about: check whose record this line goes to. ¦ No queda claro de quién habla esta frase: comprueba a quién corresponde esta línea. ¦ Es ist nicht klar, von wem dieser Satz spricht: Prüfe, zu wem diese Zeile gehört. ¦ Non è chiaro di chi parla questa frase: controlla a chi va questa riga. ¦ Não se percebe bem de quem fala esta frase: verifica a quem pertence esta linha. ¦ Nie wiadomo dokładnie, o kim mówi to zdanie: sprawdź, do kogo należy ten wiersz. ¦ Het is niet duidelijk over wie deze zin gaat: controleer bij wie deze regel hoort.
+# Fiche d’un instituteur : les postes où il a enseigné (assets/js/heritage-profils.js) ; « Postes » tout court = l’administration
+Postes occupés ¦ Posts held ¦ Puestos ocupados ¦ Innegehabte Stellen ¦ Incarichi ricoperti ¦ Cargos ocupados ¦ Zajmowane stanowiska ¦ Vervulde posten
+# Liens de parenté composés par l’app (assets/js/app-i18n.js, parente) : écart de générations, demi-, belle-famille, conjoint(e) de
+=génération d’écart ¦ generation apart|generations apart ¦ generación de diferencia|generaciones de diferencia ¦ Generation Unterschied|Generationen Unterschied ¦ generazione di differenza|generazioni di differenza ¦ geração de diferença|gerações de diferença ¦ pokolenie różnicy|pokolenia różnicy|pokoleń różnicy ¦ generatie verschil|generaties verschil
+parente|un seul ancêtre commun ¦ half: one shared ancestor ¦ un solo antepasado común ¦ nur ein gemeinsamer Vorfahre ¦ un solo antenato in comune ¦ um só antepassado comum ¦ tylko jeden wspólny przodek ¦ maar één gemeenschappelijke voorouder
+belle-famille ¦ in-laws ¦ familia política ¦ Schwiegerfamilie ¦ famiglia acquisita ¦ família por afinidade ¦ rodzina małżonka ¦ schoonfamilie
+conjoint(e) de ¦ spouse of ¦ cónyuge de ¦ verheiratet mit ¦ coniuge di ¦ cônjuge de ¦ mąż/żona osoby ¦ partner van
+# « Place » d’un élément (en haut, en bas, à droite) ; la place d’un village sur une photo = « photo|Place »
+Place ¦ Position ¦ Posición ¦ Position ¦ Posizione ¦ Posição ¦ Miejsce ¦ Positie
+# app-i18n.js : les petits mots d’une date écrite en français (« avant 1900 »)
+date|avant {d} ¦ before {d} ¦ antes de {d} ¦ vor {d} ¦ prima del {d} ¦ antes de {d} ¦ przed {d} ¦ vóór {d}
+date|après {d} ¦ after {d} ¦ después de {d} ¦ nach {d} ¦ dopo il {d} ¦ depois de {d} ¦ po {d} ¦ na {d}
+date|vers {d} ¦ about {d} ¦ hacia {d} ¦ um {d} ¦ verso il {d} ¦ por volta de {d} ¦ około {d} ¦ rond {d}
+date|entre {d} et {f} ¦ between {d} and {f} ¦ entre {d} y {f} ¦ zwischen {d} und {f} ¦ tra il {d} e il {f} ¦ entre {d} e {f} ¦ między {d} a {f} ¦ tussen {d} en {f}
+date|avant {a} ¦ before {a} ¦ antes de {a} ¦ vor {a} ¦ prima del {a} ¦ antes de {a} ¦ przed {a} r. ¦ vóór {a}
+date|après {a} ¦ after {a} ¦ después de {a} ¦ nach {a} ¦ dopo il {a} ¦ depois de {a} ¦ po {a} r. ¦ na {a}
+date|vers {a} ¦ about {a} ¦ hacia {a} ¦ um {a} ¦ verso il {a} ¦ por volta de {a} ¦ około {a} r. ¦ rond {a}
+date|entre {a} et {b} ¦ between {a} and {b} ¦ entre {a} y {b} ¦ zwischen {a} und {b} ¦ tra il {a} e il {b} ¦ entre {a} e {b} ¦ między {a} a {b} r. ¦ tussen {a} en {b}

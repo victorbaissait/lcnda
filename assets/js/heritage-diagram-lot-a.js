@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender; if (!R?.KINDS) return;
@@ -140,7 +141,7 @@
     };
     const quartersApp = {
         html: () => panel('🛡 Les quartiers d’une personne de ma base', 'Ses ancêtres de la génération choisie (ordre Sosa) et les armoiries reliées à chacun (Listes → Armoiries).',
-            `<span class="pk-lab">${esc(i18n('La personne'))}</span>${PKF('dla_root', {value: startId()})}<label>${esc(i18n('Quartiers'))}${sel('gens', [[3, '8 quartiers (arrière-grands-parents)'], [4, '16 quartiers'], [5, '32 quartiers']], 4)}</label>`),
+            `<span class="pk-lab">${esc(i18n('La personne'))}</span>${PKF('dla_root', {value: startId()})}<label>${esc(i18n('Quartiers', {ctx: 'quarters'}))}${sel('gens', [[3, '8 quartiers (arrière-grands-parents)'], [4, '16 quartiers'], [5, '32 quartiers']], 4)}</label>`),
         bind: (pane, io) => bindGo(pane, async () => {
             const root = Number(pane.querySelector('[name="dla_root"]')?.value) || startId() || 0, g = Number(v(pane, 'gens')?.value) || 4;
             const r = await api({what: 'quarters', root, gens: g}); if (!r.found) throw new Error(i18n('Aucun ancêtre connu à cette génération.'));
@@ -233,7 +234,7 @@
         quarters: {icon: '🛡️', label: 'Tableau de quartiers (armoiries des ancêtres)', group: 'Généalogie', render: quarters, noLegend: true, fromApp: quartersApp,
             help: 'Les 8, 16 ou 32 ancêtres d’une génération, chacun avec son blason ; un écu vide : armoiries à trouver.',
             grids: [{key: 'rows', label: 'Les quartiers (n° Sosa ; 1 = la personne, en bas)', cols: [C('sosa', 'N° Sosa', 'number'), C('name', 'Nom'), C('dates', 'Dates'), C('coat', 'Armoiries (nom)'), C('blazon', 'Blasonnement'), C('img', 'Image (media/…)'), C('color', 'Couleur de l’écu (sans image)', 'color')]}],
-            options: [C('count', 'Quartiers', 'select', {choices: [['', 'Selon le tableau'], ['8', '8'], ['16', '16'], ['32', '32']]}), C('missing', 'Blason absent', 'select', {choices: [['', 'Écu vide'], ['hide', 'Masqué']]}),
+            options: [C('count', SENS('Quartiers', 'quarters'), 'select', {choices: [['', 'Selon le tableau'], ['8', '8'], ['16', '16'], ['32', '32']]}), C('missing', 'Blason absent', 'select', {choices: [['', 'Écu vide'], ['hide', 'Masqué']]}),
                 C('names', 'Nom sous l’écu', 'check', {def: true}), C('dates', 'Dates', 'check', {def: true}), C('sosa', 'N° Sosa', 'check', {def: true}), C('notes', 'Blasonnement en note (en bas)', 'check', {def: true}),
                 C('paper', 'Fond', 'select', {choices: [['', 'Sobre'], ['parchment', 'Parchemin']]}), PALETTE, H_OPT],
             sample: sampleQuarters},

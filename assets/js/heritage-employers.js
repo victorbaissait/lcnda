@@ -6,6 +6,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -24,7 +25,7 @@
         products: {title: 'Ce qu’on y faisait', icon: '⚙️', cols: [['text', 'Produit, service, savoir-faire', 'Tissage de lin, briques, transport…']]},
     };
     const IDENT = [['legal_name', 'Raison sociale complète'], ['aliases', 'Autres noms, enseigne'], ['legal_form', 'Forme juridique'], ['siren', 'SIREN'], ['siret', 'SIRET du siège'],
-        ['naf', 'Code NAF / APE'], ['activity', 'Activité'], ['founded', 'Création'], ['closed', 'Fermeture'], ['capital', 'Capital'], ['workforce', 'Effectif']];
+        ['naf', 'Code NAF / APE'], ['activity', 'Activité'], ['founded', SENS('Création', 'founded')], ['closed', 'Fermeture'], ['capital', 'Capital'], ['workforce', 'Effectif']];
     const CONTACT = [['address', 'Adresse'], ['postcode', 'Code postal'], ['city', 'Ville'], ['country', 'Pays'], ['phone', 'Téléphone'], ['email', 'Courriel'], ['website', 'Site internet'], ['logo_url', 'Logo (adresse d’une image)']];
 
     /* ─── La fiche ─── */
@@ -39,7 +40,7 @@
         const estab = list('establishments', xs => `<ul class="h-emp-estab">${xs.map(x => `<li><strong>${esc(x.name || x.kind || 'Établissement')}</strong>${x.kind && x.name ? ` <span class="h-emp-tag">${esc(x.kind)}</span>` : ''}<small>${esc([x.address, x.city].filter(Boolean).join(', '))}</small>${period(x.from, x.to)}</li>`).join('')}</ul>`);
         // chronologie : création, événements à soi, passages de la famille, fermeture
         const timeline = [...(d.history || []).map(h => ({y: yearOf(h.date), date: h.date, text: h.text}))];
-        if (d.founded) timeline.push({y: yearOf(d.founded), date: dateFr(d.founded), text: 'Création'});
+        if (d.founded) timeline.push({y: yearOf(d.founded), date: dateFr(d.founded), text: SENS('Création', 'founded')});
         if (d.closed) timeline.push({y: yearOf(d.closed), date: dateFr(d.closed), text: 'Fermeture'});
         timeline.sort((a, b) => (a.y ?? 9999) - (b.y ?? 9999));
         const chrono = timeline.length ? `<section class="h-emp-card"><h3>🗓️ Chronologie</h3><ol class="h-emp-timeline">${timeline.map(t => `<li><b>${esc(t.date || '?')}</b><span>${esc(t.text)}</span></li>`).join('')}</ol></section>` : '';

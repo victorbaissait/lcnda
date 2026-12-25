@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
@@ -54,7 +55,7 @@
         if (kind === 'mdh') {
             const bases = SO().SITES.filter(s => s.group === 'mdh' && s.key !== 'mdh_jmo');
             return `<label>${i18n('Base')}<select name="base">${bases.map(s => `<option ${v.base === s.label ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>
-                ${fld('last', 'Nom', v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
+                ${fld('last', SENS('Nom', 'surname'), v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
                 ${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date placeholder="12 mars 1890"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
                 ${fld('rank', 'Grade', v.rank, 'placeholder="soldat de 2e classe"')}${fld('unit', 'Unité', v.unit, 'placeholder="152e régiment d’infanterie"')}
                 ${fld('matricule', 'Matricule au corps · classe · recrutement', v.matricule)}
@@ -63,7 +64,7 @@
                 ${fld('cause', 'Genre de mort', v.cause, 'placeholder="tué à l’ennemi, des suites de blessures…"')}`;
         }
         if (kind === 'leonore') {
-            return `${fld('last', 'Nom', v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date')}
+            return `${fld('last', SENS('Nom', 'surname'), v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date')}
                 <label>${i18n('Grade')}<input name="grade" value="${esc(v.grade || '')}" list="so-grades" autocomplete="off" placeholder="chevalier"><datalist id="so-grades">${GRADES.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
                 ${fld('date', 'Date de nomination', v.date, 'data-ui-date placeholder="14 juillet 1920"')}${fld('decree', 'Décret · promotion', v.decree, 'placeholder="décret du 12 juillet 1920"')}
                 ${fld('cote', 'N° de dossier (cote)', v.cote, 'placeholder="LH/2154/34, 19800035/…"')}`;
@@ -72,14 +73,14 @@
             const c = SO().classOf(p.birth_year);
             return `${fld('matricule', 'N° matricule', v.matricule, had('matricule'))}${fld('classe_mobilisation', 'Classe', v.classe_mobilisation ?? (mil.classe_mobilisation ? '' : c.classe || ''), had('classe_mobilisation'))}
                 ${fld('bureau_recrutement', 'Bureau de recrutement', v.bureau_recrutement, had('bureau_recrutement') || 'placeholder="Tulle"')}${fld('service', 'Service d’archives', v.service ?? (ctx?.dept?.service || ''))}
-                ${fld('cheveux', 'Cheveux', v.cheveux, had('cheveux'))}${fld('yeux', 'Yeux', v.yeux, had('yeux'))}${fld('taille', 'Taille', v.taille, had('taille') || 'placeholder="1 m 68"')}
+                ${fld('cheveux', 'Cheveux', v.cheveux, had('cheveux'))}${fld('yeux', 'Yeux', v.yeux, had('yeux'))}${fld('taille', SENS('Taille', 'height'), v.taille, had('taille') || 'placeholder="1 m 68"')}
                 ${fld('degre_instruction_gen', 'Degré d’instruction', v.degre_instruction_gen, had('degre_instruction_gen') || 'placeholder="3"')}
                 ${area('campagnes', 'Campagnes', v.campagnes, 2, 'placeholder="contre l’Allemagne du 2 août 1914 au…"')}${area('blessures', 'Blessures, citations, décorations', v.blessures, 2)}
                 ${area('localites_successives', 'Adresses successives', v.localites_successives, 2, had('localites_successives'))}
                 ${c.classe ? `<p class="ui-hint so-span-2">${esc(c.text)}</p>` : ''}`;
         }
         return `<label>Site<select name="site">${[['gallica', 'Gallica (BnF)'], ['retronews', 'RetroNews (BnF)'], ['europeana', 'Europeana'], ['', 'Autre']].map(([k, l]) => `<option value="${k}" ${v.site === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-            ${fld('journal', 'Journal', v.journal, 'placeholder="Le Petit Journal"')}${fld('date', 'Date', v.date, 'data-ui-date placeholder="12 mai 1905"')}${fld('page', 'Page', v.page, 'placeholder="3"')}
+            ${fld('journal', SENS('Journal', 'newspaper'), v.journal, 'placeholder="Le Petit Journal"')}${fld('date', 'Date', v.date, 'data-ui-date placeholder="12 mai 1905"')}${fld('page', 'Page', v.page, 'placeholder="3"')}
             ${fld('title', 'Titre de l’article', v.title, 'placeholder="Un drame à Tulle"')}
             <label>Sorte<select name="ptype">${PTYPES.map(([k, l]) => `<option value="${k}" ${v.ptype === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
     }

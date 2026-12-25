@@ -16,6 +16,7 @@
  *  Essais : tests/test-inserer.js, tests/test-prendre-depuis-usage.js (G4). */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -90,7 +91,7 @@
     const CATS = () => {
         const lists = (K().listsAll?.() || []), groups = [...new Set(lists.map(d => d.group || 'Autres'))];
         return [{id: 'recent', icon: '🕘', label: T('Récents')}, {id: 'basket', icon: '🧺', label: T('Panier')},
-            {id: 'base', icon: '🗂', label: T('Ma base'), kids: [['person', '👤', 'Fiches'], ['event', '📅', 'Événements'], ['act', '📜', 'Actes'], ['source', '🔖', 'Sources'], ['place', '📍', 'Lieux'], ['media', '🖼', 'Médias'], ['note', '📝', 'Notes']].map(([k, i, l]) => ({id: `kind:${k}`, icon: i, label: T(l), kind: k}))},
+            {id: 'base', icon: '🗂', label: T('Ma base'), kids: [['person', '👤', SENS('Fiches', 'records')], ['event', '📅', 'Événements'], ['act', '📜', 'Actes'], ['source', '🔖', 'Sources'], ['place', '📍', 'Lieux'], ['media', '🖼', 'Médias'], ['note', '📝', 'Notes']].map(([k, i, l]) => ({id: `kind:${k}`, icon: i, label: T(l), kind: k}))},
             ...groups.map(g => ({id: `group:${g}`, icon: '📁', label: T(g), kids: lists.filter(d => (d.group || 'Autres') === g).map(d => ({id: `list:${d.id}`, icon: d.icon || '📋', label: T(d.label), list: d}))}))];
     };
     const findCat = id => { for (const c of CATS()) { if (c.id === id) return c; for (const k of c.kids || []) if (k.id === id) return k; } return null; };

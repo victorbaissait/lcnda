@@ -23,6 +23,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2; if (!P2) return;
     const {T, esc, num, clamp, r1, r2, fmt, fold, rows, str, C, pl, yearOf, tip, opt, optN, siecle, bases, frame, missing, emptyMsg, title, atOf, timeOf, slice, keepDetail,
@@ -167,7 +168,7 @@
         ['Nouvelle-Aquitaine', 'region', 3, {state: 'Nouvelle-Aquitaine'}], ['Auvergne-Rhône-Alpes', 'region', 1, {state: 'Auvergne-Rhône-Alpes'}], ['France', 'country', 2, {country: 'France'}]]
         .map(([label, level, n, x = {}]) => ({label, level, n: String(n), ...x}));
     add('precisionmap', {icon: '🎯', label: 'Précision des lieux (où tes lieux sont flous)', render: GC.remember(precisionmap), legend: 'bottom', resolve: resolveWith(['label']),
-        grids: [{key: 'rows', label: 'Les lieux (un par ligne)', cols: [C('label', 'Lieu (« Tulle », « Tulle 45.27, 1.77 »)'), C('level', 'Précision', 'select', {choices: LV.map(l => [l[0], l[1]])}), C('n', 'Nombre d’événements', 'number'),
+        grids: [{key: 'rows', label: 'Les lieux (un par ligne)', cols: [C('label', 'Lieu (« Tulle », « Tulle 45.27, 1.77 »)'), C('level', SENS('Précision', 'precision'), 'select', {choices: LV.map(l => [l[0], l[1]])}), C('n', 'Nombre d’événements', 'number'),
             C('dep', 'N° du département', 'text', {ph: '19'}), C('county', 'Département'), C('state', 'Région'), C('country', 'Pays')]}],
         options: [REC, C('show', 'Lieux montrés', 'select', {choices: [['', 'Tous'], ['fuzzy', 'Les lieux flous en avant (les exacts pâlis)']]}),
             C('list', 'Liste « à préciser »', 'select', {choices: [['', 'Les 8 premiers'], ['15', 'Les 15 premiers'], ['30', 'Les 30 premiers'], ['none', 'Pas de liste']]}),
@@ -501,7 +502,7 @@
     add('map3d', {icon: '🧊', label: 'Carte en 3D (des blocs dont la hauteur suit le nombre)', render: GC.remember(map3d), legend: 'bottom', resolve: resolveWith(['label']),
         grids: [{key: 'rows', label: 'Les nombres (une ligne par zone ou par lieu)', cols: [C('zone', 'Zone (nom ou numéro : « 19 », « Corrèze »)'), C('label', 'Ou un lieu (« Tulle 45.27, 1.77 »)'), C('n', 'Nombre', 'number')]}],
         options: [REC, C('level', 'Zones', 'select', {choices: [['dep', 'Départements'], ['reg', 'Régions'], ['pays', 'Pays']]}),
-            C('tilt', 'Angle de vue (degrés au-dessus de l’horizon)', 'range', {min: 15, max: 80, step: 5, def: 50}), C('view', 'Vue', 'select', {choices: [['', 'De biais (par la droite)'], ['left', 'De biais (par la gauche)'], ['front', 'De face']]}),
+            C('tilt', 'Angle de vue (degrés au-dessus de l’horizon)', 'range', {min: 15, max: 80, step: 5, def: 50}), C('view', SENS('Vue', 'view'), 'select', {choices: [['', 'De biais (par la droite)'], ['left', 'De biais (par la gauche)'], ['front', 'De face']]}),
             C('hScale', 'Hauteur des blocs', 'range', {min: .2, max: 3, step: .1, def: 1}), C('ramp', 'Couleurs', 'select', {choices: [['', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['rouges', 'Rouges']]}),
             C('values', 'Les nombres sur les blocs', 'check', {def: true}), C('placeLabels', 'Nombres écrits', 'select', {choices: [['', 'Les 10 plus hauts'], ['all', 'Tous']]}), ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('La famille en relief'), map: 'fr', level: 'dep', source: DEMO()}, rows: z3Sample()}),

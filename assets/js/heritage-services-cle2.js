@@ -62,7 +62,7 @@
         return `<details class="sc2-lic"><summary>📜 ${esc(i18n(s.licence))} ▸</summary><p class="sc2-q">« ${esc(s.read?.quote || '')} »</p><p class="sc2-muted">${esc(how)} · ${ext_a(s.licence_url, i18n('Licence ↗'))}</p></details>`;
     }
     function cardHtml(s) {
-        const st = s.ready ? `<span class="sc2-badge is-on">✓ ${esc(i18n('Prêt'))}</span>` : `<span class="sc2-badge">${esc(i18n(WHY[s.why] || 'Éteint'))}</span>`;
+        const st = s.ready ? `<span class="sc2-badge is-on">✓ ${esc(i18n('Prêt', {ctx: 'ready'}))}</span>` : `<span class="sc2-badge">${esc(i18n(WHY[s.why] || 'Éteint'))}</span>`;
         const c = s.conf || {}, o = c.opts || {};
         const own = s.own ? `<label class="sc2-field">${esc(i18n('Adresse de ton serveur'))}<input type="url" name="base_url" value="${esc(c.base_url || '')}" placeholder="https://…" autocomplete="off" spellcheck="false"></label>
             ${s.id === 'languagetool' ? `<label class="checkbox-line"><input type="checkbox" name="premium"${o.premium ? ' checked' : ''}> ${esc(i18n('Utiliser le service payant de LanguageTool à la place'))}</label>${pc('aucun serveur à installer', 'le texte part chez eux ; refusé s’il parle d’une personne vivante')}` : ''}

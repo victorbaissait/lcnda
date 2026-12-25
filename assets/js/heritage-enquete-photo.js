@@ -685,7 +685,7 @@
             if ((this.inq.settings?.marks || {})[k] && !cs.length) return T('passée');
             return cs.slice(0, 2).map(c => c.text).join(' · ');
         }
-        chips(group, list) { return `<div class="ep-chipset" data-ep-chips="${group}">${list.map(c => `<button type="button" class="ep-tag" data-ep-chip="${esc(c)}" ${this.ro ? 'disabled' : ''}>${esc(T(c, c === 'Diapositive' ? {ctx: 'photo'} : undefined))}</button>`).join('')}</div>`; }
+        chips(group, list) { return `<div class="ep-chipset" data-ep-chips="${group}">${list.map(c => `<button type="button" class="ep-tag" data-ep-chip="${esc(c)}" ${this.ro ? 'disabled' : ''}>${esc(T(c, c === 'Diapositive' || c === 'Place' ? {ctx: 'photo'} : undefined))}</button>`).join('')}</div>`; }
         qBody(k) {
             const X = ext.enquetePhotoAides, XP = ext.enquetePhotoPlus, roOk = ['frise', 'missing', 'journal', 'nearby', 'sisters', 'plaque', 'coque', 'avion', ...(XP?.READONLY || [])]; // 🚘 ⚓ ✈ : on lit aussi en consultation (rien ne s'écrit)
             const mk = (attrs, label, cls = 'button small secondary') => `<button type="button" class="${cls}" ${attrs} ${this.ro && !(/data-ep-guide/.test(attrs) || roOk.some(k => attrs.includes(`data-ep-aide="${k}"`))) ? 'disabled' : ''}>${esc(label)}</button>`;
@@ -1033,7 +1033,7 @@
         rename: (id, name) => post('update', {id, title: name}),
         remove: async id => { await post('delete', {id}); return {undo: () => A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'photo_inquiry', entity_id: id}})}; }, undo: true,
         createLabel: '＋ Nouvelle enquête photo',
-        get extra() { return `<button type="button" class="button secondary" data-et-x="wall">🧱 ${esc(T('Mur des photos sans nom'))}</button><button type="button" class="button secondary" data-et-x="exercice">🎓 ${esc(T('Exercice'))}</button><button type="button" class="button secondary" data-et-x="photographes">📮 ${esc(T('Photographes'))}</button><button type="button" class="button secondary" data-et-x="reperes">📒 ${esc(T('Repères'))}</button>`; },
+        get extra() { return `<button type="button" class="button secondary" data-et-x="wall">🧱 ${esc(T('Mur des photos sans nom'))}</button><button type="button" class="button secondary" data-et-x="exercice">🎓 ${esc(T('Exercice'))}</button><button type="button" class="button secondary" data-et-x="photographes">📮 ${esc(T('Photographes'))}</button><button type="button" class="button secondary" data-et-x="reperes">📒 ${esc(T('Repères', {ctx: 'landmarks'}))}</button>`; },
         onExtra: (k, again) => { listeners.add(again); return ext.enquetePhotoAides?.openGlobal(k, {open, create, again}); }});
     /** 🔎 « Ce qui le concerne » : sur la fiche d'une personne et la page d'un lieu */
     const summaryLine = q => `<li><button type="button" class="link-button" data-ep-open="${q.id}">🔎 ${esc(q.title)}</button> <small class="muted">${esc([plural(q.n_clues, 'indice'), q.place?.name ? T('lieu {c} : {name}', {c: T(CERT[q.place.certainty]?.[0] || '').toLowerCase(), name: q.place.name}) : '', q.date?.text || ''].filter(Boolean).join(' · '))}</small></li>`;

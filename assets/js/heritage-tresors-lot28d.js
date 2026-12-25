@@ -14,6 +14,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -157,7 +158,7 @@
     const BOX = {
         15: {w: 41, notes: [72, 74, 76, 77, 79, 81, 83, 84, 86, 88, 89, 91, 93, 95, 96], penta: [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96], chord: [72, 76, 79, 84]},
         30: {w: 70, notes: [48, 50, 55, 57, 59, 60, 62, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 86, 88], penta: [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84], chord: [48, 55, 60, 64, 67]}};
-    const SOLF = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'], LETTERS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    const SOLF = ['Do', 'Do♯', 'Ré', 'Ré♯', SENS('Mi', 'e'), 'Fa', 'Fa♯', 'Sol', 'Sol♯', SENS('La', 'a'), 'La♯', 'Si'], LETTERS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
     Z.noteName = m => `${(['fr', 'es', 'it', 'pt'].includes(LNG()) ? SOLF : LETTERS)[m % 12]}${Math.floor(m / 12) - 1}`;
     /** des prénoms → une mélodie (gamme pentatonique : ça sonne toujours juste) : chaque lettre une note, les voyelles tenues deux temps */
     Z.melody = (names, kind = 15) => { const B = BOX[kind] || BOX[15], ev = []; let t = 0;

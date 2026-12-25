@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     // ⚠ la vérification « installé ? » a échoué (serveur) : on le DIT (pas « pas installé » en silence), une fois toutes les 30 s au plus
@@ -27,7 +28,7 @@
 
     /* ═════════ la phrase de la fiche ═════════ */
     function phrase(l) {
-        const who = l.sex === 2 ? ['fille'] : ['garçon'];
+        const who = l.sex === 2 ? [SENS('fille', 'girl')] : ['garçon'];
         const name = `<b>${esc(l.name)}</b>`, rank = l.rank ? ` ${i18n('(rang {n})', {n: String(l.rank)})}` : '';
         if (l.living_pop) { // Suisse : les personnes vivant en Suisse fin 2025, pas les naissances
             const f = l.sex === 2;
@@ -91,7 +92,7 @@
         const legend = series.map((s, i) => { const hit = s.points.find(p => p.y === year);
             return `<li><span class="ppx-key" style="background:${COLORS[i]}"></span><b>${esc(s.zone.name)}</b>${hit ? ` — ${esc(i18n('en {year} : {n} sur {t} ({p} pour mille)', {year: String(year), n: nf(hit.n), t: nf(hit.total), p: nf(Math.round(hit.per1000 * 10) / 10)}))}${hit.rank ? ` · ${esc(i18n('rang {n}', {n: String(hit.rank)}))}` : ''}` : ''}</li>`; }).join('');
         const srcs = [...new Map(series.filter(s => s.source).map(s => [s.source.nom, s.source])).values()];
-        const body = series.length ? `<p class="ppx-sub">${esc(i18n('Combien d’enfants sur mille ({sex}) recevaient ce prénom chaque année.', {sex: sex === 2 ? i18n('filles') : i18n('garçons')}))}</p>${chart(series, year)}<ul class="ppx-legend">${legend}</ul>
+        const body = series.length ? `<p class="ppx-sub">${esc(i18n('Combien d’enfants sur mille ({sex}) recevaient ce prénom chaque année.', {sex: sex === 2 ? i18n('filles', {ctx: 'girls'}) : i18n('garçons')}))}</p>${chart(series, year)}<ul class="ppx-legend">${legend}</ul>
             <div class="ppx-src">${srcs.map(s => `<p><small>${esc(s.mention)} ${esc(s.licence)}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(i18n('la source en ligne'))} ↗</a>` : ''}<br>${esc(s.quoi || '')}</small></p>`).join('')}</div>`
             : (A().empty ? A().empty(i18n('Pas de chiffres pour ce prénom.'), {icon: '📊'}) : '');
         const title = i18n('{name} au fil des années', {name});

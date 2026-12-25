@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -765,7 +766,7 @@
             options: [...mapOpts, C('fit', 'Cadrer tout seul sur les points', 'check', {def: true, when: s => !s.o?.frame}), ...PERIOD,
                 C('hexSize', 'Taille des alvéoles (% de la largeur)', 'range', {min: 1, max: 15, step: .5, def: 4}), RAMP, C('lowColor', 'Couleur de « peu »', 'color', {def: '#fff3e6', when: s => s.o?.ramp === 'perso'}), C('highColor', 'Couleur de « beaucoup »', 'color', {def: '#7f2704', when: s => s.o?.ramp === 'perso'}),
                 C('logScale', 'Échelle douce (très grands écarts)', 'check', {def: true}), C('opacity', 'Opacité des alvéoles', 'range', {unit: '%', min: 10, max: 100, def: 85}), C('values', 'Écrire le nombre dans les alvéoles', 'check', {def: true}), C('outline', 'Traits blancs entre les alvéoles', 'check', {def: true}),
-                C('legend', 'Légende', 'select', {choices: [['', 'En dessous'], ['none', 'Aucune']]}), C('unit', 'Mot pour un point (ex. : naissance)'), ...COMMON_MAP],
+                C('legend', SENS('Légende', 'legend'), 'select', {choices: [['', 'En dessous'], ['none', 'Aucune']]}), C('unit', 'Mot pour un point (ex. : naissance)'), ...COMMON_MAP],
             sample: HEX_SAMPLE, resolve: resolvePts, afterDraw: mapAfterDraw, fromApp: pointsApp,
             describe: spec => i18n('Carte en hexagones : {n} événements.', {n: rows(spec).length})},
         cartogram: {icon: '🫧', label: 'Carte déformée (zones grossies selon leur chiffre)', group: 'Cartes', render: GC.remember(cartogram), noLegend: true,

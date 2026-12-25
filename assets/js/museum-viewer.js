@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const SIZES = {small: [10, 8], medium: [14, 10], large: [18, 12]};
     // Taille d'une salle : petite, moyenne, grande, ou sur mesure (largeur × profondeur en mètres)
     const clampM = (v, def) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.max(2, Math.min(40, n)) : def; }; // 🏠 2 m au moins : une pièce d'une maison
@@ -42,7 +43,7 @@
     const roomOpen = (room, today) => !(expoState(room, today) === 'ended' && (room.settings.expo.after || 'reserve') === 'reserve');
     /** couleurs d'un décor tirées de la couleur des murs : plus foncée, plus claire, et une pointe d'accent */
     function shade(hex, f) { const n = parseInt(String(hex || '#ffffff').slice(1), 16) || 0xffffff; const c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)); return '#' + c.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); }
-    const MODELS = {bench: 'Banc', chair: 'Chaise', sofa: 'Canapé', plant: 'Plante', column: 'Colonne', pedestal: 'Socle', rope: 'Cordon', rug: 'Tapis', lamp: 'Lampadaire', vase: 'Vase', piano: 'Piano', table: 'Table', screen: 'Paravent'};
+    const MODELS = {bench: 'Banc', chair: 'Chaise', sofa: 'Canapé', plant: 'Plante', column: 'Colonne', pedestal: SENS('Socle', 'pedestal'), rope: 'Cordon', rug: 'Tapis', lamp: 'Lampadaire', vase: 'Vase', piano: 'Piano', table: 'Table', screen: 'Paravent'};
     const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[c]));
     const isWallKind = k => !['decor', 'seat', 'stairs'].includes(k);
     const tourKinds = k => !['decor', 'seat', 'stairs'].includes(k);
@@ -326,7 +327,7 @@
         container.classList.add('lcnda-museum');
         container.innerHTML = `<div class="lm-canvas"></div>
             <header class="lm-top"><div class="lm-title"><strong>${esc(data.title || 'Musée de famille')}</strong><span data-lm-room></span></div>
-                <div class="lm-actions"><select data-lm-rooms aria-label="Aller dans une salle">${rooms.map((r, i) => `<option value="${i}">${i + 1}. ${esc(r.name || 'Salle')}</option>`).join('')}</select>
+                <div class="lm-actions"><select data-lm-rooms aria-label="Aller dans une salle">${rooms.map((r, i) => `<option value="${i}">${i + 1}. ${esc(r.name || SENS('Salle', 'room'))}</option>`).join('')}</select>
                 <button type="button" data-lm-tour>▶ Visite guidée</button>${data.settings?.guestbook === false ? '' : '<button type="button" data-lm-book>📖 Livre d’or</button>'}<button type="button" data-lm-catalog>🗂 Catalogue</button>
                 <button type="button" data-lm-voice title="Lire à voix haute les cartels sans enregistrement">${opts.voice === false ? '🔇' : '🔊'}</button><select data-lm-rate title="Vitesse de la voix de synthèse (pas des enregistrements)" aria-label="Vitesse de la voix">${[0.75, 1, 1.25, 1.5, 1.75, 2].map(r => `<option value="${r}" ${r === voiceRate ? 'selected' : ''}>×${String(r).replace('.', ',')}</option>`).join('')}</select>${opts.canEdit ? '<button type="button" data-lm-edit>✎ Aménager</button>' : ''}${opts.onExit ? '<button type="button" data-lm-exit title="Retour" aria-label="Retour">×</button>' : ''}</div>
                 <div class="lm-tools" data-lm-tools>${[['search', '🔎', T('Chercher')], ['easy', '🔠', T('Lecture facile')], ['life', '👣', T('Suivre une vie')], ...(hasMusic ? [['music', '🎵', T('Musique')]] : []), ['photo', '📸', T('Photo souvenir')], ...(hunt.length >= 3 ? [['hunt', '🧒', T('Jouer')]] : []), ['ticket', '🎟', T('Billet et plan')], ['cards', '💌', T('Cartes postales')]]

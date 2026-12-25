@@ -20,6 +20,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const E = () => window.LCNDA_CARTONS2, P = () => window.LCNDA_JEUX_PLATEAU;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -54,7 +55,7 @@
             rule: 'L’archiviste <b>ramasse une clé</b> en marchant dessus : la porte du même numéro s’ouvre pour toujours. Une porte fermée est un mur. Les cartons ne ramassent pas les clés et ne vont pas dessus.',
             tip: 'Marche sur la clé : la porte du même numéro s’ouvre.'},
         dalle: {icon: '⚖️', name: 'Dalle à bascule',
-            rule: 'La <b>grille</b> est ouverte tant qu’un carton ou un archiviste est sur une <b>dalle</b>. On n’entre dans la grille que si elle est ouverte à ce moment : l’archiviste qui quitte la dalle la referme derrière lui. Elle ne se referme jamais sur ce qui est dedans.',
+            rule: 'La <b>' + SENS('grille', 'gate') + '</b> est ouverte tant qu’un carton ou un archiviste est sur une <b>dalle</b>. On n’entre dans la grille que si elle est ouverte à ce moment : l’archiviste qui quitte la dalle la referme derrière lui. Elle ne se referme jamais sur ce qui est dedans.',
             tip: 'Pose un carton sur la dalle : la grille reste ouverte.'},
         monte: {icon: '🛗', name: 'Monte-charge',
             rule: 'Les deux <b>monte-charge</b> sont reliés. Un carton poussé dans l’un ressort tout de suite par l’autre, dans le même sens, si la case de sortie est libre. L’archiviste peut aussi le prendre. Le carton lourd et le grand carton ne le prennent pas.',

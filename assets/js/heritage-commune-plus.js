@@ -394,7 +394,7 @@
             period: row => (row.year ? [row.year, null] : null), geo, open: openUrl},
         {id: 'cplus_newspapers', icon: '📰', label: T('Journaux anciens à l’étranger (pages trouvées)'), group: 'Chercher', source: 'Chronicling America — Library of Congress', sourceUrl: 'https://www.loc.gov/collections/chronicling-america/',
             load: async () => listRows('newspapers'),
-            fields: [{key: 'name', label: T('Nom cherché'), type: 'text'}, {key: 'title', label: T('Journal'), type: 'text'}, {key: 'date', label: T('Date'), type: 'text'}, {key: 'year', label: T('Année'), type: 'year'},
+            fields: [{key: 'name', label: T('Nom cherché'), type: 'text'}, {key: 'title', label: T('Journal', {ctx: 'newspaper'}), type: 'text'}, {key: 'date', label: T('Date'), type: 'text'}, {key: 'year', label: T('Année'), type: 'year'},
                 {key: 'place', label: T('Ville'), type: 'text'}, {key: 'language', label: T('Langue'), type: 'enum'}],
             period: row => (row.year ? [row.year, row.year] : null), open: openUrl});
 

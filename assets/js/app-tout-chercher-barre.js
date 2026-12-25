@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -175,7 +176,7 @@
         ['clerge', 'clergé'], ['elu', 'élu'], ['sait-lire', 'sait lire']);
     Object.assign(FIXED, {rang: [['aîné', 'l’aîné(e)'], ['cadet', 'ni l’aîné ni le dernier'], ['benjamin', 'le benjamin, la benjamine'], ['unique', 'enfant unique']],
         acte: [['naissance', 'naissance'], ['baptême', 'baptême'], ['mariage', 'mariage'], ['décès', 'décès'], ['sépulture', 'sépulture'], ['notarial', 'acte notarié'], ['notoriété', 'acte de notoriété'], ['recensement', 'recensement'], ['militaire', 'militaire'], ['lettre', 'lettre'], ['autre', 'autre']],
-        registre: [['paroissial', 'registre paroissial'], ['état-civil', 'état civil'], ['notarial', 'notarié'], ['recensement', 'recensement'], ['militaire', 'militaire'], ['cadastre', 'cadastre'], ['judiciaire', 'judiciaire'], ['hospitalier', 'hospitalier'], ['presse', 'presse'], ['correspondance', 'correspondance'], ['autre', 'autre']],
+        registre: [['paroissial', 'registre paroissial'], ['état-civil', 'état civil'], ['notarial', 'notarié'], ['recensement', 'recensement'], ['militaire', 'militaire'], ['cadastre', 'cadastre'], ['judiciaire', 'judiciaire'], ['hospitalier', 'hospitalier'], ['presse', 'presse'], ['correspondance', SENS('correspondance', 'correspondence')], ['autre', 'autre']],
         'cité': [['parrain', 'parrain ou marraine'], ['témoin', 'témoin'], ['déclarant', 'déclarant'], ['tout', 'parrain, témoin ou déclarant']],
         preuve: [['prouvée', 'prouvé'], ['probable', 'probable'], ['possible', 'possible'], ['réfutée', 'réfuté'], ['à-vérifier', 'à vérifier']], 'signé': [['oui', 'a signé'], ['non', 'ne sait signer']],
         'famille-métier': [['agriculture', 'agriculture et forêt'], ['artisanat', 'artisanat'], ['industrie', 'industrie, mines'], ['commerce', 'commerce'], ['transports', 'transports et mer'], ['services', 'services, domestiques'], ['armée', 'armée et police'], ['clergé', 'clergé'], ['libérales', 'professions libérales, école, administration'], ['rentiers', 'rentiers, rangs et statuts'], ['foyer', 'au foyer, sans profession']]});

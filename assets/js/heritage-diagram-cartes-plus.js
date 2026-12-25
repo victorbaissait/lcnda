@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const DR = ext.diagramRender, GC = ext.diagramCartes; if (!DR?.KINDS || !GC) return;
@@ -337,18 +338,18 @@
             grids: [{key: 'rows', label: 'Les mentions du nom (une par ligne)', cols: [C('label', 'Lieu (« Auch », « Auch 43.65, 0.59 »)'), C('date', 'Date ou année', 'text', {ph: '1745'}), C('name', 'Personne'), C('zone', 'N° du département'), C('surname', 'Nom')]}],
             options: [C('surname', 'Nom montré (vide = toutes les lignes)'), C('geopat', '🔤 Ce nom sur Géopatronyme (1891-1990) ↗', 'link', {href: s => s.o?.surname && window.LCNDA_SO4 ? window.LCNDA_SO4.url('geopatronyme', {last: s.o.surname}, (() => { try { return JSON.parse(localStorage.getItem('genealogie-sources-ouvertes-4-sites') || '{}'); } catch (_) { return {}; } })()) : '', hint: 'Choisis un nom : un lien ouvrira sa répartition en France de 1891 à 1990 (Géopatronyme).'}), C('show', 'Dessin', 'select', {choices: [['', 'Départements colorés'], ['dots', 'Des ronds par lieu']]}), C('at', 'Siècle montré (une année ; vide = tous)', 'text', {ph: '1700'}),
                 C('values', 'Écrire le nombre sur les départements', 'check', {def: true, when: s => s.o?.show !== 'dots'}), C('dotSize', 'Taille des ronds', 'range', {min: .3, max: 3, step: .1, def: 1, when: s => s.o?.show === 'dots'}),
-                RAMP, ...PERSO, C('legend', 'Légende', 'select', {choices: [['', 'En dessous'], ['none', 'Aucune']]}), ...mapOpts, ...COMMON],
+                RAMP, ...PERSO, C('legend', SENS('Légende', 'legend'), 'select', {choices: [['', 'En dessous'], ['none', 'Aucune']]}), ...mapOpts, ...COMMON],
             sample: () => ({o: {title: i18n('Le nom {name}, siècle par siècle', {name: 'DUPOUY'}), surname: 'DUPOUY', map: 'fr', time: {show: true, step: 100}}, rows: sampleSurname()}),
             resolve, afterDraw, fromApp: surnameApp, describe: spec => i18n('Carte des patronymes : {n} mentions.', {n: rows(spec).length})},
         heatdecades: {icon: '🔥', label: 'Carte de chaleur dans le temps (décennie par décennie)', group: 'Cartes', render: GC.remember(heatdecades), noLegend: true, time: timeOf(10),
             grids: [{key: 'rows', label: 'Les événements (un par ligne)', cols: [C('label', 'Lieu (« Auch », « Auch 43.65, 0.59 »)'), C('date', 'Date ou année', 'text', {ph: '1745'}), C('name', 'Personne')]}],
             options: [C('at', 'Décennie montrée (une année ; vide = toutes)', 'text', {ph: '1780'}), C('window', 'Chaque image montre', 'select', {choices: [['', 'La décennie seule'], ['cumul', 'Tout jusqu’à cette décennie']]}),
                 C('scale', 'Échelle', 'select', {choices: [['', 'La même pour toutes les décennies'], ['each', 'Propre à chaque décennie']]}), C('cells', 'Finesse (cases sur la largeur)', 'range', {min: 20, max: 160, def: 70}),
-                C('radius', 'Étalement', 'range', {min: 1, max: 6, def: 2}), C('opacity', 'Opacité', 'range', {unit: '%', min: 10, max: 100, def: 85}), RAMP, ...PERSO, C('legend', 'Légende', 'select', {choices: [['', 'En dessous'], ['none', 'Aucune']]}), ...mapOpts, ...COMMON],
+                C('radius', 'Étalement', 'range', {min: 1, max: 6, def: 2}), C('opacity', 'Opacité', 'range', {unit: '%', min: 10, max: 100, def: 85}), RAMP, ...PERSO, C('legend', SENS('Légende', 'legend'), 'select', {choices: [['', 'En dessous'], ['none', 'Aucune']]}), ...mapOpts, ...COMMON],
             sample: () => ({o: {title: i18n('Où vivait la famille, décennie par décennie'), map: 'fr', time: {show: true, step: 10}}, rows: sampleHeat()}),
             resolve, afterDraw, fromApp: heatApp, describe: spec => i18n('Carte de chaleur : {n} événements.', {n: rows(spec).length})},
         dnamap: {icon: '🧬', label: 'Carte des cousins ADN (lieux des ancêtres communs)', group: 'Cartes', render: GC.remember(dnamap), legend: 'bottom',
-            grids: [{key: 'rows', label: 'Les lieux des ancêtres communs', cols: [C('label', 'Lieu'), C('ancestor', 'Ancêtre commun'), C('match', 'Correspondance'), C('group', 'Groupe'), C('color', 'Couleur du groupe', 'color'), C('cm', 'cM partagés', 'number'), C('date', 'Année')]}],
+            grids: [{key: 'rows', label: 'Les lieux des ancêtres communs', cols: [C('label', 'Lieu'), C('ancestor', 'Ancêtre commun'), C('match', SENS('Correspondance', 'match')), C('group', 'Groupe'), C('color', 'Couleur du groupe', 'color'), C('cm', 'cM partagés', 'number'), C('date', 'Année')]}],
             options: [C('colorBy', 'Couleur', 'select', {choices: [['', 'Selon le groupe'], ['cm', 'Selon les cM partagés']]}), C('dotSize', 'Taille des ronds', 'range', {min: .4, max: 3, step: .1, def: 1}),
                 C('placeLabels', 'Noms des lieux', 'select', {choices: [['', 'Là où plusieurs correspondances'], ['all', 'Tous'], ['none', 'Aucun']]}), RAMP, ...PERSO, ...mapOpts, ...COMMON],
             sample: () => ({o: {title: i18n('Mes cousins ADN : où vivaient nos ancêtres communs'), map: 'fr'}, rows: sampleDna()}),

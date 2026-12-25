@@ -19,6 +19,7 @@
  * ext.photoCompareWith (Comparer), ext.openActTranscriber (Atelier), ext.retouchMedia (Retouche), ext.openVectorEditor (Dessin). */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {}, A = () => window.LCNDA_APP;
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -58,10 +59,10 @@
             run: (k, d) => ext.openAnimStudio(k === 'audio' ? {id: 0, audio: {id: d.media.id, filename: d.media.filename, title: d.media.title}} : {id: 0, image: {id: d.media.id, filename: d.media.filename, title: d.media.title}})},
         {key: 'anim', icon: '🎞', label: 'Dans un film existant du Studio…', group: 'Studio d’animation', kinds: ['image', 'audio'], ready: () => !!ext.openAnimStudio,
             run: async (k, d) => { const id = await pickAnimProject(); return ext.openAnimStudio(k === 'audio' ? {id, audio: {id: d.media.id, filename: d.media.filename, title: d.media.title}} : {id, image: {id: d.media.id, filename: d.media.filename, title: d.media.title}}); }},
-        {key: 'keynote', icon: '🎞️', label: 'Dans une nouvelle présentation', group: 'Présentation', kinds: ['image', 'text', 'rows'], ready: () => !!ext.keynoteWithObject,
+        {key: 'keynote', icon: '🎞️', label: 'Dans une nouvelle présentation', group: SENS('Présentation', 'presentation'), kinds: ['image', 'text', 'rows'], ready: () => !!ext.keynoteWithObject,
             run: (k, d, o) => (k === 'image' ? ext.keynoteWithObject({t: 'image', media: d.media}, o.title) : k === 'rows' ? ext.keynoteWithObject({t: 'table', rows: d.rows}, d.name || o.title)
                 : ext.keynoteFromText ? ext.keynoteFromText(d.html, d.name || o.title) : ext.keynoteWithObject({t: 'text', html: d.html}, d.name || o.title))},
-        {key: 'slideshow', icon: '🎞️', label: 'Dans un nouveau diaporama', group: 'Présentation', kinds: ['images'], ready: () => !!ext.openSlideshow,
+        {key: 'slideshow', icon: '🎞️', label: 'Dans un nouveau diaporama', group: SENS('Présentation', 'presentation'), kinds: ['images'], ready: () => !!ext.openSlideshow,
             run: (k, d, o) => ext.openSlideshow({preset: {name: o.title || T('Diaporama'), show: {slides: d.medias.map(m => ({media_id: m.id, filename: m.filename, title: m.title}))}}})},
         {key: 'layout', icon: '📐', label: 'Dans un livre de la Mise en page…', group: 'Mise en page', kinds: ['image', 'svg'], ready: () => !!ext.layoutWithMedia,
             run: (k, d, o) => ext.layoutWithMedia(k === 'svg' ? {svg: d.svg, name: d.name || o.title} : {media: d.media}, {anchor: o.anchor})},

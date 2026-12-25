@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const J = () => window.LCNDA_JEUX_FAMILLE, P = () => window.LCNDA_JEUX_PLATEAU, E = () => window.LCNDA_DEFIS, Lg = () => window.LCNDA_JEUX_LOGIQUE;
     if (!J() || !P() || !E()) return;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
@@ -323,7 +324,7 @@
         return [...out.values()];
     }
     const genericWords = () => E().grille.GENERIC.map(([w, k]) => ({w, k, gen: 1}));
-    const SIZES = {8: 'Petite', 12: 'Moyenne', 16: 'Grande'};
+    const SIZES = {8: 'Petite', 12: SENS('Moyenne', 'medium'), 16: 'Grande'};
     J().register({
         key: 'grillemots', short: 'Mots en grille', icon: '✏️', label: '✏️ Mots en grille', title: 'Mots en grille', eyebrow: 'MOTS EN GRILLE',
         desc: 'Une grille de mots croisés faite avec les prénoms, les villages, les métiers et les noms de la famille, et des définitions simples. Ou avec des mots de tous les jours.',

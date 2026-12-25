@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP || {};
     const IS_MAC = A().shortcutKit?.IS_MAC ?? /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -25,8 +26,8 @@
         backspace: 'BACK', '⌫': 'BACK', 'retour arrière': 'BACK', delete: 'DEL', del: 'DEL', suppr: 'DEL', '⌦': 'DEL', tab: 'TAB', '⇥': 'TAB',
         pageup: 'PGUP', 'pg↑': 'PGUP', 'page↑': 'PGUP', pagedown: 'PGDN', 'pg↓': 'PGDN', 'page↓': 'PGDN', home: 'HOME', début: 'HOME', end: 'END', fin: 'END'};
     const SHOW = IS_MAC
-        ? {MOD: '⌘', CTRL: '⌃', ALT: '⌥', SHIFT: '⇧', META: '⌘', ENTER: '↩', ESC: 'Échap', SPACE: 'Espace', BACK: '⌫', DEL: 'Suppr', TAB: 'Tab', PGUP: 'Page↑', PGDN: 'Page↓', HOME: 'Début', END: 'Fin'}
-        : {MOD: 'Ctrl', CTRL: 'Ctrl', ALT: 'Alt', SHIFT: 'Maj', META: 'Win', ENTER: 'Entrée', ESC: 'Échap', SPACE: 'Espace', BACK: '⌫', DEL: 'Suppr', TAB: 'Tab', PGUP: 'Page↑', PGDN: 'Page↓', HOME: 'Début', END: 'Fin'};
+        ? {MOD: '⌘', CTRL: '⌃', ALT: '⌥', SHIFT: '⇧', META: '⌘', ENTER: '↩', ESC: 'Échap', SPACE: 'Espace', BACK: '⌫', DEL: 'Suppr', TAB: 'Tab', PGUP: 'Page↑', PGDN: 'Page↓', HOME: SENS('Début', 'home'), END: 'Fin'}
+        : {MOD: 'Ctrl', CTRL: 'Ctrl', ALT: 'Alt', SHIFT: 'Maj', META: 'Win', ENTER: 'Entrée', ESC: 'Échap', SPACE: 'Espace', BACK: '⌫', DEL: 'Suppr', TAB: 'Tab', PGUP: 'Page↑', PGDN: 'Page↓', HOME: SENS('Début', 'home'), END: 'Fin'};
     // 🌐 noms des touches dans la langue de l'app (Maj → Shift, Entrée → Enter…) ; en français rien ne change
     if (window.LCNDA_I18N && window.LCNDA_I18N.getLang() !== 'fr') Object.keys(SHOW).forEach(k => { if (/\p{L}{2}/u.test(SHOW[k])) SHOW[k] = window.LCNDA_I18N.t(SHOW[k], {ctx: 'touche'}); });
     const ORDER = IS_MAC ? ['CTRL', 'ALT', 'SHIFT', 'MOD', 'META'] : ['MOD', 'CTRL', 'META', 'ALT', 'SHIFT'];

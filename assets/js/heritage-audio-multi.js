@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const A = () => window.LCNDA_APP;
@@ -63,7 +64,7 @@
             const opts = M.tracks.map(t => `<option value="${esc(t.id)}">${esc(t.icon + ' ' + t.name)}</option>`).join('');
             box.innerHTML = `<div class="h-am-duck"><label class="ui-toggle"><input type="checkbox" data-am-duck ${M.duck.on ? 'checked' : ''}><i></i>🔉 <b>Baisser la musique sous la voix</b></label>
                     <span>${i18n('piste', {ctx: 'son'})} <select data-am-dfrom aria-label="${i18n('Piste de la voix')}">${opts}</select> → ${i18n('piste', {ctx: 'son'})} <select data-am-dto aria-label="${i18n('Piste qui baisse')}">${opts}</select> · ${i18n('de', {ctx: 'baisse'})} <input type="number" data-am-ddb min="-40" max="0" step="1" value="${M.duck.db}" data-unit="dB" aria-label="${i18n('Baisse en dB')}"> · ${i18n('retour en')} <input type="number" data-am-dret min="0.1" max="5" step="0.1" value="${M.duck.ret}" data-unit="s" aria-label="Retour en secondes"></span></div>
-                <div class="h-am-grid"><div class="h-am-corner">Pistes</div><canvas class="h-am-ruler" data-am-ruler></canvas>
+                <div class="h-am-grid"><div class="h-am-corner">${SENS('Pistes', 'tracks')}</div><canvas class="h-am-ruler" data-am-ruler></canvas>
                 ${M.tracks.map(t => `<div class="h-am-th" data-am-track="${esc(t.id)}"><div class="h-am-thtop"><b>${esc(t.icon)} <input class="h-am-tname" data-am-tname value="${esc(t.name)}" maxlength="40" aria-label="Nom de la piste"></b><span class="h-am-msr"><button type="button" class="${t.mute ? 'is-on' : ''}" data-am-m title="Muet" aria-label="Muet" aria-pressed="${t.mute}">M</button><button type="button" class="${t.solo ? 'is-on' : ''}" data-am-s title="Solo" aria-label="Solo" aria-pressed="${t.solo}">S</button><button type="button" class="h-am-arm${t.arm ? ' is-on' : ''}" data-am-arm title="Armer : la piste qui enregistre au micro" aria-label="Armer pour le micro" aria-pressed="${t.arm}">●</button></span></div>
                     <label class="h-am-sl">Vol.<input type="range" min="0" max="1.5" step="0.01" value="${t.vol}" data-am-vol aria-label="${i18n('Volume de {nom}', {nom: esc(t.name)})}"></label><label class="h-am-sl">Pan.<input type="range" min="-1" max="1" step="0.05" value="${t.pan}" data-am-pan aria-label="${i18n('Panoramique de {nom}', {nom: esc(t.name)})}"></label>
                     <label class="h-am-sl h-am-show">Courbe <select data-am-show><option value="vol"${t.show === 'vol' ? ' selected' : ''}>volume</option><option value="pan"${t.show === 'pan' ? ' selected' : ''}>panoramique</option></select></label></div>

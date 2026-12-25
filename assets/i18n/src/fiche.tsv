@@ -420,7 +420,7 @@ Nouvel événement de santé ¦ New health event ¦ Nuevo evento de salud ¦ Neu
 quitte ¦ leaves ¦ deja ¦ verlässt ¦ lascia ¦ deixa ¦ opuszcza ¦ verlaat
 quitte « {nm} » ¦ leaves “{nm}” ¦ deja «{nm}» ¦ verlässt „{nm}“ ¦ lascia «{nm}» ¦ deixa «{nm}» ¦ opuszcza „{nm}” ¦ verlaat ‘{nm}’
 👥 Groupe de {nm} ¦ 👥 {nm}’s group ¦ 👥 Grupo de {nm} ¦ 👥 Gruppe von {nm} ¦ 👥 Gruppo di {nm} ¦ 👥 Grupo de {nm} ¦ 👥 Grupa: {nm} ¦ 👥 Groep van {nm}
-Sortie ¦ Exit ¦ Salida ¦ Austritt ¦ Uscita ¦ Saída ¦ Wyjście ¦ Vertrek
+Sortie ¦ Exit ¦ Salida ¦ Ausgang ¦ Uscita ¦ Saída ¦ Wyjście ¦ Uitgang
 Sortie (facultatif) ¦ Exit (optional) ¦ Salida (opcional) ¦ Austritt (freiwillig) ¦ Uscita (facoltativo) ¦ Saída (opcional) ¦ Wyjście (opcjonalnie) ¦ Vertrek (optioneel)
 {what} (une sortie = un trajet) ¦ {what} (one outing = one track) ¦ {what} (una salida = un trayecto) ¦ {what} (ein Ausflug = ein Weg) ¦ {what} (un’uscita = un tragitto) ¦ {what} (uma saída = um trajeto) ¦ {what} (jedno wyjście = jedna trasa) ¦ {what} (één uitstapje = één route)
 plus loin {x} ¦ farthest {x} ¦ lo más lejos {x} ¦ am weitesten {x} ¦ più lontano {x} ¦ mais longe {x} ¦ najdalej {x} ¦ verst {x}
@@ -680,7 +680,7 @@ Source indirecte ¦ Indirect source ¦ Fuente indirecta ¦ Indirekte Quelle ¦ F
 Source directe ¦ Direct source ¦ Fuente directa ¦ Direkte Quelle ¦ Fonte diretta ¦ Fonte direta ¦ Źródło bezpośrednie ¦ Directe bron
 Sources concordantes ¦ Matching sources ¦ Fuentes concordantes ¦ Übereinstimmende Quellen ¦ Fonti concordanti ¦ Fontes concordantes ¦ Zgodne źródła ¦ Overeenstemmende bronnen
 Faible ¦ Low ¦ Baja ¦ Gering ¦ Bassa ¦ Baixa ¦ Niska ¦ Laag
-Moyenne ¦ Medium ¦ Media ¦ Mittel ¦ Media ¦ Média ¦ Średnia ¦ Gemiddeld
+Moyenne ¦ Average ¦ Media ¦ Durchschnitt ¦ Media ¦ Média ¦ Średnia ¦ Gemiddelde
 Forte ¦ High ¦ Alta ¦ Hoch ¦ Alta ¦ Alta ¦ Wysoka ¦ Hoog
 Ce qui est complet ¦ What is complete ¦ Lo que está completo ¦ Was vollständig ist ¦ Ciò che è completo ¦ O que está completo ¦ Co jest kompletne ¦ Wat compleet is
 Ce qui est incomplet ¦ What is incomplete ¦ Lo que está incompleto ¦ Was unvollständig ist ¦ Ciò che è incompleto ¦ O que está incompleto ¦ Co jest niepełne ¦ Wat onvolledig is
@@ -770,7 +770,7 @@ Aucun parrain ou marraine ajouté. ¦ No godparent added. ¦ Ningún padrino ni 
 Retirer ce parrain ou cette marraine ¦ Remove this godparent ¦ Quitar este padrino o madrina ¦ Diesen Paten oder diese Patin entfernen ¦ Togli questo padrino o madrina ¦ Retirar este padrinho ou madrinha ¦ Odłącz tego rodzica chrzestnego ¦ Deze peetouder weghalen
 Parrain ¦ Godfather ¦ Padrino ¦ Pate ¦ Padrino ¦ Padrinho ¦ Ojciec chrzestny ¦ Peetvader
 Marraine ¦ Godmother ¦ Madrina ¦ Patin ¦ Madrina ¦ Madrinha ¦ Matka chrzestna ¦ Peetmoeder
-Précision ¦ Detail ¦ Precisión ¦ Angabe ¦ Precisazione ¦ Precisão ¦ Szczegół ¦ Toelichting
+Précision ¦ Detail ¦ Detalle ¦ Detail ¦ Precisazione ¦ Pormenor ¦ Szczegół ¦ Detail
 Précision éventuelle ¦ Optional detail ¦ Precisión opcional ¦ Optionale Angabe ¦ Precisazione facoltativa ¦ Precisão opcional ¦ Ewentualny szczegół ¦ Eventuele toelichting
 Cette personne est déjà témoin. ¦ This person is already a witness. ¦ Esta persona ya es testigo. ¦ Diese Person ist schon Zeuge. ¦ Questa persona è già testimone. ¦ Esta pessoa já é testemunha. ¦ Ta osoba jest już świadkiem. ¦ Deze persoon is al getuige.
 Rôle ¦ Role ¦ Papel ¦ Rolle ¦ Ruolo ¦ Papel ¦ Rola ¦ Rol
@@ -982,7 +982,7 @@ Famille ¦ Family ¦ Familia ¦ Familie ¦ Famiglia ¦ Família ¦ Rodzina ¦ Fa
 Vie ¦ Life ¦ Vida ¦ Leben ¦ Vita ¦ Vida ¦ Życie ¦ Leven
 Documents ¦ Documents ¦ Documentos ¦ Dokumente ¦ Documenti ¦ Documentos ¦ Dokumenty ¦ Documenten
 Bagues et marques ¦ Rings and marks ¦ Anillas y marcas ¦ Ringe und Markierungen ¦ Anelli e marcature ¦ Anilhas e marcas ¦ Obrączki i oznaczenia ¦ Ringen en merktekens
-Observations ¦ Sightings ¦ Observaciones ¦ Beobachtungen ¦ Osservazioni ¦ Observações ¦ Obserwacje ¦ Waarnemingen
+Observations ¦ Remarks ¦ Observaciones ¦ Bemerkungen ¦ Osservazioni ¦ Observações ¦ Uwagi ¦ Opmerkingen
 Santé ¦ Health ¦ Salud ¦ Gesundheit ¦ Salute ¦ Saúde ¦ Zdrowie ¦ Gezondheid
 Groupe ¦ Group ¦ Grupo ¦ Gruppe ¦ Gruppo ¦ Grupo ¦ Grupa ¦ Groep
 Sans section ¦ No section ¦ Sin sección ¦ Ohne Abschnitt ¦ Senza sezione ¦ Sem secção ¦ Bez sekcji ¦ Zonder sectie
@@ -1122,7 +1122,7 @@ Vétérinaire ¦ Vet ¦ Veterinario ¦ Tierarzt ¦ Veterinario ¦ Veterinário �
 Santé (texte) ¦ Health (text) ¦ Salud (texto) ¦ Gesundheit (Text) ¦ Salute (testo) ¦ Saúde (texto) ¦ Zdrowie (tekst) ¦ Gezondheid (tekst)
 Vaccins et traitements ¦ Vaccines and treatments ¦ Vacunas y tratamientos ¦ Impfungen und Behandlungen ¦ Vaccini e trattamenti ¦ Vacinas e tratamentos ¦ Szczepienia i leczenie ¦ Vaccinaties en behandelingen
 Les moments de sa vie ¦ The moments of its life ¦ Los momentos de su vida ¦ Die Momente seines Lebens ¦ I momenti della sua vita ¦ Os momentos da sua vida ¦ Chwile jego życia ¦ De momenten van zijn leven
-Caractère ¦ Temperament ¦ Carácter ¦ Wesen ¦ Carattere ¦ Feitio ¦ Charakter ¦ Karakter
+Caractère ¦ Character ¦ Fuente ¦ Schriftart ¦ Carattere ¦ Tipo de letra ¦ Czcionka ¦ Letterstijl
 Son histoire ¦ Its story ¦ Su historia ¦ Seine Geschichte ¦ La sua storia ¦ A sua história ¦ Jego historia ¦ Zijn verhaal
 Photos et documents ¦ Photos and documents ¦ Fotos y documentos ¦ Fotos und Dokumente ¦ Foto e documenti ¦ Fotos e documentos ¦ Zdjęcia i dokumenty ¦ Foto’s en documenten
 Case oui / non ¦ Yes / no box ¦ Casilla sí / no ¦ Kästchen ja / nein ¦ Casella sì / no ¦ Caixa sim / não ¦ Pole tak / nie ¦ Vakje ja / nee
@@ -1157,8 +1157,8 @@ Stérilisé(e) ¦ Neutered ¦ Esterilizado/a ¦ Kastriert ¦ Sterilizzato/a ¦ E
 Cause du décès ¦ Cause of death ¦ Causa de la muerte ¦ Todesursache ¦ Causa della morte ¦ Causa da morte ¦ Przyczyna śmierci ¦ Doodsoorzaak
 À compléter avec « ✎ Modifier ». ¦ To fill in with “✎ Edit”. ¦ Por completar con «✎ Editar». ¦ Mit „✎ Bearbeiten“ ergänzen. ¦ Da completare con «✎ Modifica». ¦ A completar com «✎ Editar». ¦ Do uzupełnienia przez „✎ Edytuj”. ¦ Aan te vullen met ‘✎ Bewerken’.
 Coefficient de Wright, d’après les ancêtres connus ¦ Wright’s coefficient, from the known ancestors ¦ Coeficiente de Wright, según los antepasados conocidos ¦ Wright-Koeffizient, nach den bekannten Vorfahren ¦ Coefficiente di Wright, in base agli antenati noti ¦ Coeficiente de Wright, segundo os antepassados conhecidos ¦ Współczynnik Wrighta, według znanych przodków ¦ Wright-coëfficiënt, op basis van bekende voorouders
-consanguinité : ¦ inbreeding: ¦ consanguinidad: ¦ Inzucht: ¦ consanguineità: ¦ consanguinidade: ¦ pokrewieństwo: ¦ inteelt:
-Consanguinité ¦ Inbreeding ¦ Consanguinidad ¦ Inzucht ¦ Consanguineità ¦ Consanguinidade ¦ Pokrewieństwo ¦ Inteelt
+consanguinité : ¦ inbreeding: ¦ consanguinidad: ¦ Blutsverwandtschaft: ¦ consanguineità: ¦ consanguinidade: ¦ pokrewieństwo: ¦ inteelt:
+Consanguinité ¦ Inbreeding ¦ Consanguinidad ¦ Blutsverwandtschaft ¦ Consanguineità ¦ Consanguinidade ¦ Pokrewieństwo ¦ Inteelt
 son père ¦ its father ¦ su padre ¦ sein Vater ¦ suo padre ¦ o pai ¦ jego ojciec ¦ zijn vader
 sa mère ¦ its mother ¦ su madre ¦ seine Mutter ¦ sua madre ¦ a mãe ¦ jego matka ¦ zijn moeder
 Aucun petit dans la base ¦ No young in the database ¦ Ninguna cría en la base ¦ Keine Jungen in der Datenbank ¦ Nessun cucciolo nella base ¦ Nenhuma cria na base ¦ Brak młodych w bazie ¦ Geen jongen in de database
@@ -1177,7 +1177,7 @@ Générations ¦ Generations ¦ Generaciones ¦ Generationen ¦ Generazioni ¦ G
 Haut de chaque bloc : côté père ; bas : côté mère. Une couleur = un ancêtre qui revient plusieurs fois. Clique un nom pour ouvrir sa fiche. ¦ Top of each block: father’s side; bottom: mother’s side. One colour = an ancestor who appears several times. Click a name to open its record. ¦ Arriba de cada bloque: lado del padre; abajo: lado de la madre. Un color = un antepasado que aparece varias veces. Haz clic en un nombre para abrir su ficha. ¦ Oben in jedem Block: Vaterseite; unten: Mutterseite. Eine Farbe = ein Vorfahr, der mehrmals vorkommt. Klicke auf einen Namen, um seinen Eintrag zu öffnen. ¦ In alto in ogni blocco: lato del padre; in basso: lato della madre. Un colore = un antenato che ricorre più volte. Clicca un nome per aprire la sua scheda. ¦ Topo de cada bloco: lado do pai; baixo: lado da mãe. Uma cor = um antepassado que aparece várias vezes. Clica num nome para abrir a ficha. ¦ Góra każdego bloku: strona ojca; dół: strona matki. Jeden kolor = przodek występujący kilka razy. Kliknij imię, aby otworzyć kartę. ¦ Boven in elk blok: vaderskant; onder: moederskant. Eén kleur = een voorouder die meerdere keren voorkomt. Klik op een naam om het profiel te openen.
 Génération ¦ Generation ¦ Generación ¦ Generation ¦ Generazione ¦ Geração ¦ Pokolenie ¦ Generatie
 Position (P = père, M = mère) ¦ Position (F = father, M = mother) ¦ Posición (P = padre, M = madre) ¦ Position (V = Vater, M = Mutter) ¦ Posizione (P = padre, M = madre) ¦ Posição (P = pai, M = mãe) ¦ Pozycja (O = ojciec, M = matka) ¦ Positie (V = vader, M = moeder)
-maître ¦ owner ¦ dueño ¦ Halter ¦ padrone ¦ dono ¦ właściciel ¦ baasje
+maître ¦ master ¦ maestro ¦ Meister ¦ maestro ¦ mestre ¦ mistrz ¦ meester
 Fiche (ou nom) ¦ Record (or name) ¦ Ficha (o nombre) ¦ Eintrag (oder Name) ¦ Scheda (o nome) ¦ Ficha (ou nome) ¦ Karta (lub imię) ¦ Profiel (of naam)
 Jusqu’à ¦ Until ¦ Hasta ¦ Bis ¦ Fino a ¦ Até ¦ Do ¦ Tot
 vaccin ou traitement ¦ vaccine or treatment ¦ vacuna o tratamiento ¦ Impfung oder Behandlung ¦ vaccino o trattamento ¦ vacina ou tratamento ¦ szczepienie lub leczenie ¦ vaccinatie of behandeling
@@ -1420,7 +1420,7 @@ Nez ¦ Nose ¦ Nariz ¦ Nase ¦ Naso ¦ Nariz ¦ Nos ¦ Neus
 Bouche ¦ Mouth ¦ Boca ¦ Mund ¦ Bocca ¦ Boca ¦ Usta ¦ Mond
 Menton ¦ Chin ¦ Mentón ¦ Kinn ¦ Mento ¦ Queixo ¦ Podbródek ¦ Kin
 Visage ¦ Face ¦ Cara ¦ Gesicht ¦ Viso ¦ Rosto ¦ Twarz ¦ Gezicht
-Taille ¦ Height ¦ Estatura ¦ Größe ¦ Statura ¦ Altura ¦ Wzrost ¦ Lengte
+Taille ¦ Size ¦ Tamaño ¦ Größe ¦ Dimensione ¦ Tamanho ¦ Rozmiar ¦ Grootte
 châtain, brun… ¦ chestnut, brown… ¦ castaño, moreno… ¦ kastanienbraun, braun … ¦ castano, bruno… ¦ castanho, moreno… ¦ kasztanowe, brązowe… ¦ kastanjebruin, bruin…
 châtain clair… ¦ light chestnut… ¦ castaño claro… ¦ hellbraun … ¦ castano chiaro… ¦ castanho-claro… ¦ jasnokasztanowe… ¦ lichtbruin…
 rond, carré… ¦ round, square… ¦ redondo, cuadrado… ¦ rund, eckig … ¦ rotondo, quadrato… ¦ redondo, quadrado… ¦ okrągła, kwadratowa… ¦ rond, vierkant…
@@ -2564,8 +2564,8 @@ Bagues de couleur ¦ Colour rings ¦ Anillas de color ¦ Farbringe ¦ Anelli col
 Marque d’aile ¦ Wing tag ¦ Marca alar ¦ Flügelmarke ¦ Marcatura alare ¦ Marca de asa ¦ Znaczek skrzydłowy ¦ Vleugelmerk
 Balise GPS ¦ GPS tag ¦ Baliza GPS ¦ GPS-Sender ¦ Trasmettitore GPS ¦ Emissor GPS ¦ Nadajnik GPS ¦ Gps-zender
 Tatouage ¦ Tattoo ¦ Tatuaje ¦ Tätowierung ¦ Tatuaggio ¦ Tatuagem ¦ Tatuaż ¦ Tatoeage
-Collier ¦ Collar ¦ Collar ¦ Halsband ¦ Collare ¦ Coleira ¦ Obroża ¦ Halsband
-Médaille ¦ Tag ¦ Medalla ¦ Marke ¦ Medaglietta ¦ Medalha ¦ Medalik ¦ Penning
+Collier ¦ Collar ¦ Collar ¦ Halsband ¦ Collare ¦ Colar ¦ Obroża ¦ Halsband
+Médaille ¦ Medal ¦ Medalla ¦ Medaille ¦ Medaglia ¦ Medalha ¦ Medal ¦ Medaille
 Collier GPS ¦ GPS collar ¦ Collar GPS ¦ GPS-Halsband ¦ Collare GPS ¦ Coleira GPS ¦ Obroża GPS ¦ Gps-halsband
 Signalement ¦ Description ¦ Señas ¦ Beschreibung ¦ Connotati ¦ Sinais ¦ Rysopis ¦ Signalement
 Boucle d’oreille ¦ Ear tag ¦ Crotal ¦ Ohrmarke ¦ Marca auricolare ¦ Brinco ¦ Kolczyk uszny ¦ Oormerk
@@ -2672,5 +2672,5 @@ Fructidor ¦ Fructidor ¦ Fructidor ¦ Fructidor ¦ Fruttidoro ¦ Frutidor ¦ Fr
 # ═════ Fiches : dossiers en liste et dans la colonne de gauche (heritage-fiches.js)
 Affichage du dossier ¦ Folder display ¦ Vista de la carpeta ¦ Ordneransicht ¦ Visualizzazione della cartella ¦ Exibição da pasta ¦ Widok folderu ¦ Mapweergave
 ☰ Liste ¦ ☰ List ¦ ☰ Lista ¦ ☰ Liste ¦ ☰ Elenco ¦ ☰ Lista ¦ ☰ Lista ¦ ☰ Lijst
-▦ Fiches ¦ ▦ Sheets ¦ ▦ Fichas ¦ ▦ Blätter ¦ ▦ Schede ¦ ▦ Fichas ¦ ▦ Karty ¦ ▦ Fiches
+▦ Fiches ¦ ▦ Cards ¦ ▦ Fichas ¦ ▦ Karten ¦ ▦ Schede ¦ ▦ Fichas ¦ ▦ Karty ¦ ▦ Kaarten
 Voir ce dossier ¦ View this folder ¦ Ver esta carpeta ¦ Diesen Ordner anzeigen ¦ Vedi questa cartella ¦ Ver esta pasta ¦ Zobacz ten folder ¦ Deze map bekijken

@@ -238,7 +238,7 @@ Lumière Y ¦ Light Y ¦ Luz Y ¦ Licht Y ¦ Luce Y ¦ Luz Y ¦ Światło Y ¦ L
 Lumière ambiante ¦ Ambient light ¦ Luz ambiente ¦ Umgebungslicht ¦ Luce ambiente ¦ Luz ambiente ¦ Światło otoczenia ¦ Omgevingslicht
 Halo de lumière (flare) ¦ Lens flare ¦ Destello de lente (flare) ¦ Blendenfleck (Flare) ¦ Riflesso lente (flare) ¦ Reflexo de lente (flare) ¦ Flara obiektywu ¦ Lensflare
 À partir de (luminosité) ¦ Starting from (brightness) ¦ A partir de (luminosidad) ¦ Ab (Helligkeit) ¦ A partire da (luminosità) ¦ A partir de (luminosidade) ¦ Od (jasność) ¦ Vanaf (helderheid)
-Déformation ¦ Distort ¦ Distorsionar ¦ Verzerren ¦ Distorsione ¦ Distorcer ¦ Zniekształcenie ¦ Vervormen
+Déformation ¦ Distortion ¦ Distorsión ¦ Verzerrung ¦ Distorsione ¦ Distorção ¦ Zniekształcenie ¦ Vervorming
 Pincement / sphérisation ¦ Pinch / spherize ¦ Pellizcar / esferizar ¦ Wölben / Kugel ¦ Pizzica / sferizza ¦ Apertar / esferizar ¦ Ściśnięcie / sferyzacja ¦ Knijpen / bol maken
 Force (− sphère, + pincement) ¦ Strength (− sphere, + pinch) ¦ Fuerza (− esfera, + pellizco) ¦ Stärke (− Kugel, + Wölben) ¦ Forza (− sfera, + pizzico) ¦ Força (− esfera, + aperto) ¦ Siła (− sfera, + ściśnięcie) ¦ Kracht (− bol, + knijpen)
 Longueur d’onde ¦ Wavelength ¦ Longitud de onda ¦ Wellenlänge ¦ Lunghezza d’onda ¦ Comprimento de onda ¦ Długość fali ¦ Golflengte
@@ -822,7 +822,7 @@ Dégradé : sans tramage ¦ Gradient: no dither ¦ Degradado: sin tramado ¦ Ver
 ▦ Dégradé ¦ ▦ Gradient ¦ ▦ Degradado ¦ ▦ Verlauf ¦ ▦ Sfumatura ¦ ▦ Gradiente ¦ ▦ Gradient ¦ ▦ Verloop
 Clic : ajouter un arrêt de couleur à cet endroit ¦ Click: add a colour stop here ¦ Clic: añadir una parada de color aquí ¦ Klick: hier einen Farbpunkt hinzufügen ¦ Clic: aggiungi qui un punto di colore ¦ Clique: adicionar uma paragem de cor aqui ¦ Klik: dodaj tu punkt koloru ¦ Klik: hier een kleurpunt toevoegen
 Clic sur la barre : un arrêt de plus · glisse un arrêt pour le déplacer, vers le bas pour l’enlever ¦ Click the bar: one more stop · drag a stop to move it, downwards to remove it ¦ Clic en la barra: una parada más · arrastra una parada para moverla, hacia abajo para quitarla ¦ Klick auf die Leiste: ein Farbpunkt mehr · ziehe einen Punkt, um ihn zu verschieben, nach unten, um ihn zu entfernen ¦ Clic sulla barra: un punto in più · trascina un punto per spostarlo, verso il basso per toglierlo ¦ Clique na barra: mais uma paragem · arrasta uma paragem para a mover, para baixo para a retirar ¦ Klik w pasek: kolejny punkt · przeciągnij punkt, aby go przesunąć, w dół, aby usunąć ¦ Klik op de balk: een punt erbij · sleep een punt om hem te verplaatsen, naar beneden om hem weg te halen
-Mélange ¦ Blending ¦ Mezcla ¦ Mischung ¦ Miscela ¦ Mistura ¦ Mieszanie ¦ Menging
+Mélange ¦ Blend ¦ Mezcla ¦ Mischung ¦ Miscela ¦ Mistura ¦ Mieszanie ¦ Menging
 Classique (RVB) ¦ Classic (RGB) ¦ Clásico (RGB) ¦ Klassisch (RGB) ¦ Classico (RGB) ¦ Clássico (RGB) ¦ Klasyczne (RGB) ¦ Klassiek (RGB)
 Perceptuel (plus doux) ¦ Perceptual (smoother) ¦ Perceptual (más suave) ¦ Wahrnehmungsbasiert (weicher) ¦ Percettivo (più morbido) ¦ Percetual (mais suave) ¦ Percepcyjne (łagodniejsze) ¦ Perceptueel (zachter)
 Par les teintes ¦ Through the hues ¦ Por los tonos ¦ Über die Farbtöne ¦ Attraverso le tinte ¦ Pelos matizes ¦ Przez odcienie ¦ Via de tinten
@@ -868,7 +868,7 @@ Chevrons ¦ Chevrons ¦ Espigas ¦ Fischgrät ¦ Spina di pesce ¦ Espinha ¦ Jo
 Losanges ¦ Diamonds ¦ Rombos ¦ Rauten ¦ Rombi ¦ Losangos ¦ Romby ¦ Ruiten
 Vagues ¦ Waves ¦ Olas ¦ Wellen ¦ Onde ¦ Ondas ¦ Fale ¦ Golven
 Toile ¦ Canvas ¦ Lienzo ¦ Leinwand ¦ Tela ¦ Tela ¦ Płótno ¦ Doek
-Croix ¦ Crosses ¦ Cruces ¦ Kreuze ¦ Croci ¦ Cruzes ¦ Krzyżyki ¦ Kruisjes
+Croix ¦ Cross ¦ Cruz ¦ Kreuz ¦ Croce ¦ Cruz ¦ Krzyżyk ¦ Kruis
 Fleurs de lys ¦ Fleurs-de-lis ¦ Flores de lis ¦ Lilien ¦ Gigli ¦ Flores-de-lis ¦ Lilie ¦ Leliën
 # ── Messages des outils ──
 Clique maintenant à l’endroit à recopier. ¦ Now click the spot to copy. ¦ Haz clic ahora en el punto a copiar. ¦ Klicke jetzt auf die zu kopierende Stelle. ¦ Ora clicca sul punto da ricopiare. ¦ Clica agora no ponto a copiar. ¦ Teraz kliknij miejsce do skopiowania. ¦ Klik nu op de plek die je wilt kopiëren.
@@ -1260,7 +1260,7 @@ Flou rotatif ¦ Spin blur ¦ Desenfoque giratorio ¦ Kreisförmiger Weichzeichne
 Accentuation (masque flou) ¦ Unsharp mask ¦ Máscara de enfoque ¦ Unscharf maskieren ¦ Maschera di contrasto ¦ Máscara de nitidez ¦ Maska wyostrzająca ¦ Onscherp masker
 Estampage (relief) ¦ Emboss (relief) ¦ Relieve ¦ Relief ¦ Rilievo ¦ Relevo ¦ Płaskorzeźba ¦ Reliëf
 Solarisation ¦ Solarise ¦ Solarizar ¦ Solarisation ¦ Solarizzazione ¦ Solarizar ¦ Solaryzacja ¦ Solariseren
-Diffusion ¦ Diffuse ¦ Difusión ¦ Diffusion ¦ Diffusione ¦ Difusão ¦ Dyfuzja ¦ Diffusie
+Diffusion ¦ Broadcast ¦ Emisión ¦ Ausstrahlung ¦ Trasmissione ¦ Transmissão ¦ Transmisja ¦ Uitzending
 Vent ¦ Wind ¦ Viento ¦ Wind ¦ Vento ¦ Vento ¦ Wiatr ¦ Wind
 Aquarelle ¦ Watercolour ¦ Acuarela ¦ Aquarell ¦ Acquerello ¦ Aguarela ¦ Akwarela ¦ Waterverf
 Vieux film ¦ Old film ¦ Película antigua ¦ Alter Film ¦ Vecchia pellicola ¦ Filme antigo ¦ Stary film ¦ Oude film
@@ -1277,11 +1277,11 @@ Seuil ¦ Threshold ¦ Umbral ¦ Schwellenwert ¦ Soglia ¦ Limiar ¦ Próg ¦ Dr
 Bande nette, hauteur ¦ Sharp band, height ¦ Franja nítida, altura ¦ Scharfer Streifen, Höhe ¦ Banda nitida, altezza ¦ Faixa nítida, altura ¦ Ostry pas, wysokość ¦ Scherpe band, hoogte
 Points lumineux ¦ Highlights (bright points) ¦ Puntos luminosos ¦ Lichtpunkte ¦ Punti luminosi ¦ Pontos luminosos ¦ Jasne punkty ¦ Lichtpunten
 Monochrome (0 / 1) ¦ Monochrome (0 / 1) ¦ Monocromo (0 / 1) ¦ Monochrom (0 / 1) ¦ Monocromatico (0 / 1) ¦ Monocromático (0 / 1) ¦ Monochromatyczny (0 / 1) ¦ Monochroom (0 / 1)
-Gain ¦ Amount ¦ Cantidad ¦ Stärke ¦ Fattore ¦ Quantidade ¦ Wartość ¦ Hoeveelheid
+Gain ¦ Gain ¦ Ganancia ¦ Verstärkung ¦ Guadagno ¦ Ganho ¦ Wzmocnienie ¦ Versterking
 Niveaux ¦ Levels ¦ Niveles ¦ Tonwerte ¦ Livelli ¦ Níveis ¦ Poziomy ¦ Niveaus
 Longueur ¦ Length ¦ Longitud ¦ Länge ¦ Lunghezza ¦ Comprimento ¦ Długość ¦ Lengte
 Contours ¦ Edges ¦ Contornos ¦ Konturen ¦ Contorni ¦ Contornos ¦ Kontury ¦ Contouren
-Trait ¦ Stroke ¦ Trazo ¦ Strich ¦ Tratto ¦ Traço ¦ Kreska ¦ Lijn
+Trait ¦ Line ¦ Trazo ¦ Strich ¦ Linea ¦ Traço ¦ Kreska ¦ Lijn
 Traits noirs ¦ Black lines ¦ Trazos negros ¦ Schwarze Striche ¦ Tratti neri ¦ Traços pretos ¦ Czarne kreski ¦ Zwarte lijnen
 Usure ¦ Wear ¦ Desgaste ¦ Abnutzung ¦ Usura ¦ Desgaste ¦ Zużycie ¦ Slijtage
 Position X ¦ Position X ¦ Posición X ¦ Position X ¦ Posizione X ¦ Posição X ¦ Położenie X ¦ Positie X
@@ -1292,7 +1292,7 @@ Horizontal ¦ Horizontal ¦ Horizontal ¦ Horizontal ¦ Orizzontale ¦ Horizonta
 # ── Réglages de la photo (panneau Réglages) ──
 Contraste ¦ Contrast ¦ Contraste ¦ Kontrast ¦ Contrasto ¦ Contraste ¦ Kontrast ¦ Contrast
 Ombres ¦ Shadows ¦ Sombras ¦ Schatten ¦ Ombre ¦ Sombras ¦ Cienie ¦ Schaduwen
-Chaleur ¦ Warmth ¦ Calidez ¦ Wärme ¦ Calore ¦ Calor ¦ Ciepło ¦ Warmte
+Chaleur ¦ Warmth ¦ Calor ¦ Wärme ¦ Calore ¦ Calor ¦ Ciepło ¦ Warmte
 Rouge ¦ Red ¦ Rojo ¦ Rot ¦ Rosso ¦ Vermelho ¦ Czerwony ¦ Rood
 Vert ¦ Green ¦ Verde ¦ Grün ¦ Verde ¦ Verde ¦ Zielony ¦ Groen
 Bleu ¦ Blue ¦ Azul ¦ Blau ¦ Blu ¦ Azul ¦ Niebieski ¦ Blauw

@@ -202,7 +202,7 @@
                       <canvas class="jrx-cv" data-jrx-cv role="img" aria-label="${esc(i18n('La réserve où tombent les cartons'))}"></canvas>
                       <div class="jrx-side">
                         <div class="jrx-box"><small>${esc(i18n('Suivant'))}</small><canvas data-jrx-next aria-hidden="true"></canvas></div>
-                        ${c.hold ? `<div class="jrx-box"><small>${esc(i18n('Réserve'))}</small><canvas data-jrx-hold aria-hidden="true"></canvas></div>` : ''}
+                        ${c.hold ? `<div class="jrx-box"><small>${esc(i18n('Réserve', {ctx: 'hold'}))}</small><canvas data-jrx-hold aria-hidden="true"></canvas></div>` : ''}
                         <dl class="jrx-stats"><dt>${esc(i18n('Points marqués'))}</dt><dd data-jrx-score>${s.score}</dd><dt>${esc(i18n('Lignes faites'))}</dt><dd data-jrx-lines>${s.lines}</dd><dt>${esc(i18n('Niveau'))}</dt><dd data-jrx-level>${s.level}</dd></dl>
                       </div></div>${pad}</div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status" data-jrx-msg>${esc(msg)}</p>
@@ -502,7 +502,7 @@
                 host.innerHTML = `${sh.bar([{name: i18n('Score'), score: s.score, color: '#b5523a', on: !over(), extra: `<small>${esc(i18n('{n} vie(s)', {n: s.lives}))}</small>`}])}
                   <div class="goose-game-layout jrx jrx-briques"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
                     <div class="jrx-stage is-col ${sh.paused ? 'jp-hide' : ''}"><canvas class="jrx-cv" data-jrx-cv role="img" aria-label="${esc(i18n('Le terrain : la balle, la raquette et le mur de briques'))}"></canvas></div>
-                    ${over() ? '' : `<div class="jrx-pad jrx-pad-b" role="group" aria-label="${esc(i18n('Les commandes'))}"><button type="button" class="jrx-b" data-k="l" aria-label="${esc(i18n('À gauche'))}">◀</button><button type="button" class="jrx-b is-wide" data-k="go">🚀 ${esc(i18n('Lancer'))}</button><button type="button" class="jrx-b" data-k="r" aria-label="${esc(i18n('À droite'))}">▶</button></div>`}</div>
+                    ${over() ? '' : `<div class="jrx-pad jrx-pad-b" role="group" aria-label="${esc(i18n('Les commandes'))}"><button type="button" class="jrx-b" data-k="l" aria-label="${esc(i18n('À gauche'))}">◀</button><button type="button" class="jrx-b is-wide" data-k="go">🚀 ${esc(i18n('Lancer', {ctx: 'start'}))}</button><button type="button" class="jrx-b" data-k="r" aria-label="${esc(i18n('À droite'))}">▶</button></div>`}</div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status" data-jrx-msg>${esc(msg)}</p>
                       <p class="jrx-live" aria-live="polite" data-jrx-live></p>
                       <p class="jf-small">${esc(i18n('Briques restantes :'))} <b data-jrx-left>${s.left}</b> / ${s.total}</p>

@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -169,7 +170,7 @@
     F.push({key: 'carte-recettes', group: 'decouvrir', icon: '🗺️', title: 'La carte des recettes', desc: 'Les recettes de la famille posées sur la carte, au village de celle ou celui qui les faisait : la tarte d’ici, la soupe de là-bas.', render: renderRecipeMap});
 
     /* ═════════ 📰 34. Le journal du village (une année) ═════════ */
-    const TAGS = {BIRT: N('Naissance'), BAPM: N('Baptême'), MARR: N('Mariage'), DEAT: N('Décès'), BURI: N('Inhumation'), RESI: N('Installation'), OCCU: N('Métier'), CENS: N('Recensement'), EMIG: N('Départ'), IMMI: N('Arrivée')};
+    const TAGS = {BIRT: N('Naissance'), BAPM: N('Baptême'), MARR: N('Mariage'), DEAT: N('Décès'), BURI: N('Inhumation'), RESI: N(SENS('Installation', 'settlement')), OCCU: N('Métier'), CENS: N('Recensement'), EMIG: N('Départ'), IMMI: N('Arrivée')};
     C.villageNews = (T, tr, place, year) => tr.events.filter(e => e.place === place && e.y === year && TAGS[e.tag]).map(e => { const who = e.p ? [tr.byId.get(e.p)] : (() => { const f = tr.families.find(x => x.id === e.f); return f ? [f.a, f.b].filter(Boolean).map(id => tr.byId.get(id)) : []; })();
         return who.length && who.every(H().safe) ? {e, who} : null; }).filter(Boolean).sort((a, b) => String(a.e.d || '').localeCompare(String(b.e.d || '')));
     async function renderVillage(host, T) {

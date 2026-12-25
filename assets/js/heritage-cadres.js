@@ -50,6 +50,7 @@
  */
 (() => {
     'use strict';
+    const SENSX = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -59,7 +60,7 @@
     /** la palette : [nom gardé, couleur à l'écran, libellé, couleur pour un export sans la feuille de l'app] */
     const PALETTE = [
         ['encre', 'var(--ink)', 'Noir', '#080808'], ['bleu', 'var(--blue)', 'Bleu de l’app', '#0066cc'], ['gris', 'var(--muted)', 'Gris', '#6d6d6d'],
-        ['bordeaux', '#7a2a2a', 'Bordeaux'], ['or', '#a88a4a', 'Or vieilli'], ['sapin', '#2f6b3a', 'Vert sapin'], ['rose', '#d9488f', 'Rose'],
+        ['bordeaux', '#7a2a2a', SENSX('Bordeaux', 'burgundy')], ['or', '#a88a4a', 'Or vieilli'], ['sapin', '#2f6b3a', 'Vert sapin'], ['rose', '#d9488f', 'Rose'],
         ['bleuclair', '#3c78d8', 'Bleu clair'], ['rouge', '#d0182f', 'Rouge'], ['orange', '#e9a23b', 'Orange'], ['jaune', '#e1a500', 'Jaune d’or'],
         ['vert', '#1aa34a', 'Vert'], ['sepia', '#c9a25a', 'Sépia'], ['brun', '#5b3a29', 'Brun'], ['parchemin', '#e8dcc4', 'Parchemin'], ['blanc', '#ffffff', 'Blanc'],
     ];
@@ -77,7 +78,7 @@
         ['dashdot', 'Tiret-point', 'l', 48, '<rect x="4" width="24" height="12" fill="{c}"/><circle cx="38" cy="6" r="5" fill="{c}"/>', SQ],
         ['dashdotdot', 'Tiret-point-point', 'l', 60, '<rect x="4" width="24" height="12" fill="{c}"/><circle cx="38" cy="6" r="5" fill="{c}"/><circle cx="51" cy="6" r="5" fill="{c}"/>', SQ],
         ['dots', 'Points ronds', 'm', 24, '<circle cx="12" cy="6" r="6" fill="{c}"/>', '<circle cx="6" cy="6" r="6" fill="{c}"/>'],
-        ['stitch', 'Couture', 'm', 20, '<rect x="3" y="4" width="12" height="4" rx="2" fill="{c}"/>', '<rect x="4" y="4" width="8" height="4" rx="2" fill="{c}"/><rect x="4" y="4" width="4" height="8" rx="2" fill="{c}"/>'],
+        ['stitch', SENSX('Couture', 'stitching'), 'm', 20, '<rect x="3" y="4" width="12" height="4" rx="2" fill="{c}"/>', '<rect x="4" y="4" width="8" height="4" rx="2" fill="{c}"/><rect x="4" y="4" width="4" height="8" rx="2" fill="{c}"/>'],
         ['wave', 'Vague', 'l', 48, '<path d="M0 6 Q12 -1 24 6 T48 6" fill="none" stroke="{c}" stroke-width="4"/>', DOT],
         ['zigzag', 'Zigzag', 'l', 24, '<polyline points="0,10 6,2 12,10 18,2 24,10" fill="none" stroke="{c}" stroke-width="3"/>', DOT],
         ['saw', 'Dents de scie', 'm', 24, '<path d="M0 12 L12 0 V12 L24 0 V12 Z" fill="{c}"/>', SQ],
@@ -119,7 +120,7 @@
         ['ribbon', 'Ruban', 'n', 24, '<rect y="2" width="24" height="8" fill="{c}"/><path d="M8 2 L13 10 H16 L11 2 Z" fill="#ffffff" fill-opacity=".35"/>', '<rect x="2" y="2" width="10" height="8" fill="{c}"/><rect x="2" y="2" width="8" height="10" fill="{c}"/>'],
     ];
     /** les groupes repliables des traits dessinés (fermés au départ ; ouvert d'office celui du style choisi) */
-    const DRAWN_GROUPS = [['l', 'Lignes'], ['m', 'Motifs'], ['n', 'Ornements']];
+    const DRAWN_GROUPS = [['l', SENSX('Lignes', 'lines')], ['m', 'Motifs'], ['n', 'Ornements']];
     const DRAWN_KEYS = DRAWN.map(x => x[0]);
 
     /* ── ✏️ Mes traits : un motif à soi, une tuile SVG carrée découpée en 9 comme border-image (les coins : « tranche » de côté),

@@ -40,7 +40,7 @@ const idx = fs.readFileSync(path.join(appRoot, 'index.php'), 'utf8');
         assert.match(studio, /ext\.editorKeyOwn\?\.\('montage'/, 'les touches de départ se libèrent');
         assert.match(studio, /if \('font' in x && !FONT_OK\(x\.font\)\)/, 'la police d’un projet est relue');
         assert.match(keys, /const MOVES = \{montage:/);
-        const i = keys.indexOf('/*DEFAULT_CMDS*/') + 16, d = JSON.parse(keys.slice(i, keys.indexOf('/*/DEFAULT_CMDS*/')));
+        const i = keys.indexOf('/*DEFAULT_CMDS*/') + 16, d = JSON.parse(keys.slice(i, keys.indexOf('/*/DEFAULT_CMDS*/')).replace(/SENS\('([^'\\]*)', '[^']*'\)/g, '"$1"'));
         const ids = d.montage.map(r => r[0]);
         for (const id of ['op:split', 'op:voice', 'op:sub', 'op:chapter', 'multicam', 'subexport', 'snap', 'scope', 'keys', 'tbtn:up', 'export', 'proj']) assert.ok(ids.includes('data-mt-cmd=' + id), `commande connue d’avance : ${id}`);
         assert.equal(new Set(ids).size, ids.length, 'pas de doublon');

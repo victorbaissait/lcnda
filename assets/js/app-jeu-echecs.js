@@ -5,6 +5,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const J = () => window.LCNDA_JEUX_FAMILLE, E = () => window.LCNDA_ECHECS, P = () => window.LCNDA_JEUX_PLATEAU;
     if (!J() || !P()) return;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
@@ -194,7 +195,7 @@
                     <div class="jpe-caps" aria-label="${esc(i18n('Pièces prises'))}">${capsBy(fl ? 'b' : 'w')}</div></div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${msg}</p>
                       ${lastMsg && over() ? `<p class="jp-newrec">${esc(lastMsg)}</p>` : ''}
-                      ${promo ? `<div class="jpe-promo" role="group" aria-label="${esc(i18n('Promotion'))}"><p class="jf-small">${i18n('<b>Ton pion arrive au bout :</b> choisis ce qu’il devient.')}</p>${[['q', 'Dame'], ['r', 'Tour'], ['b', 'Fou'], ['n', 'Cavalier']].map(([k, t], n) => `<button type="button" class="button small secondary" data-jpe-promo="${k}" ${n ? '' : 'autofocus'}><span class="jpe-pc ${s.turn === 'w' ? 'is-w' : 'is-b'}">${GLYPH[k]}</span> ${esc(i18n(t, {ctx: 'echecs'}))}</button>`).join('')}<button type="button" class="button small secondary" data-jpe-promo="">${esc(i18n('Annuler'))}</button></div>` : ''}
+                      ${promo ? `<div class="jpe-promo" role="group" aria-label="${esc(i18n('Promotion'))}"><p class="jf-small">${i18n('<b>Ton pion arrive au bout :</b> choisis ce qu’il devient.')}</p>${[['q', 'Dame'], ['r', SENS('Tour', 'rook')], ['b', 'Fou'], ['n', 'Cavalier']].map(([k, t], n) => `<button type="button" class="button small secondary" data-jpe-promo="${k}" ${n ? '' : 'autofocus'}><span class="jpe-pc ${s.turn === 'w' ? 'is-w' : 'is-b'}">${GLYPH[k]}</span> ${esc(i18n(t, {ctx: 'echecs'}))}</button>`).join('')}<button type="button" class="button small secondary" data-jpe-promo="">${esc(i18n('Annuler'))}</button></div>` : ''}
                       ${lastCap && g.names?.[lastCap.id] ? `<p class="jf-small jpe-news">⚔️ ${esc(i18n('{a} prend {b}.', {a: pieceLabel(lastCap.byP, lastCap.by).replace(/^./, x => x.toUpperCase()), b: pieceLabel(lastCap.p, lastCap.id)}))}</p>` : ''}
                       <ol class="jpe-moves" aria-label="${esc(i18n('Les coups joués'))}">${R.sans.reduce((a, m, i) => { if (i % 2 === 0) a.push(`<li><b>${i / 2 + 1}.</b> ${esc(m)}`); else a[a.length - 1] += ` <span>${esc(m)}</span></li>`; return a; }, []).join('')}</ol>
                       ${over() ? `<p class="muted jf-small">${esc(i18n('« ↻ Rejouer » en haut : une revanche, les couleurs changent.'))}</p>` : ''}

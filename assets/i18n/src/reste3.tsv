@@ -879,7 +879,7 @@ Circuit remis à faire. ¦ Trip set back to to-do. ¦ Circuito devuelto a pendie
 cette personne seulement ¦ this person only ¦ solo esta persona ¦ nur diese Person ¦ solo questa persona ¦ só esta pessoa ¦ tylko ta osoba ¦ alleen deze persoon
 et ses ascendants ¦ and their ancestors ¦ y sus ascendientes ¦ und ihre Vorfahren ¦ e i suoi ascendenti ¦ e os seus ascendentes ¦ i jej przodkowie ¦ en de voorouders
 et ses descendants ¦ and their descendants ¦ y sus descendientes ¦ und ihre Nachkommen ¦ e i suoi discendenti ¦ e os seus descendentes ¦ i jej potomkowie ¦ en de nakomelingen
-sur ¦ over ¦ en ¦ über ¦ su ¦ em ¦ przez ¦ over
+sur ¦ of ¦ de ¦ von ¦ di ¦ de ¦ z ¦ van
 Modifier le circuit ¦ Edit the trip ¦ Modificar el circuito ¦ Rundreise bearbeiten ¦ Modifica il circuito ¦ Alterar o circuito ¦ Edytuj wycieczkę ¦ Tocht wijzigen
 Nouveau circuit ¦ New trip ¦ Nuevo circuito ¦ Neue Rundreise ¦ Nuovo circuito ¦ Novo circuito ¦ Nowa wycieczka ¦ Nieuwe tocht
 Brive-la-Gaillarde (hôtel, gîte…) ¦ Brive-la-Gaillarde (hotel, guesthouse…) ¦ Brive-la-Gaillarde (hotel, casa rural…) ¦ Brive-la-Gaillarde (Hotel, Ferienhaus…) ¦ Brive-la-Gaillarde (hotel, agriturismo…) ¦ Brive-la-Gaillarde (hotel, casa de campo…) ¦ Brive-la-Gaillarde (hotel, kwatera…) ¦ Brive-la-Gaillarde (hotel, gîte…)
@@ -1153,7 +1153,7 @@ Chercher… (nom, nom de guerre, réseau, mouvement) ¦ Search… (name, nom de 
 Déporté ¦ Deported ¦ Deportado ¦ Deportiert ¦ Deportato ¦ Deportado ¦ Deportowany ¦ Gedeporteerd
 Date d’entrée en résistance ¦ Date joined the Resistance ¦ Fecha de entrada en la resistencia ¦ Datum des Eintritts in den Widerstand ¦ Data di ingresso nella resistenza ¦ Data de entrada na resistência ¦ Data wstąpienia do ruchu oporu ¦ Datum van toetreding tot het verzet
 =résistant ¦ Resistance member|Resistance members ¦ resistente|resistentes ¦ Widerstandskämpfer|Widerstandskämpfer ¦ resistente|resistenti ¦ resistente|resistentes ¦ członek ruchu oporu|członkowie ruchu oporu|członków ruchu oporu ¦ verzetsstrijder|verzetsstrijders
-arrêté ¦ arrested ¦ detenido ¦ verhaftet ¦ arrestato ¦ detido ¦ aresztowany ¦ gearresteerd
+arrêté ¦ stopped ¦ detenido ¦ angehalten ¦ interrotto ¦ interrompido ¦ przerwano ¦ gestopt
 Aucun résistant ne correspond ¦ No Resistance member matches ¦ Ningún resistente coincide ¦ Kein Widerstandskämpfer passt ¦ Nessun resistente corrisponde ¦ Nenhum resistente corresponde ¦ Żaden członek ruchu oporu nie pasuje ¦ Geen verzetsstrijder komt overeen
 Un nom, une cote, un titre ¦ A name, a shelfmark, a title ¦ Un nombre, una signatura, un título ¦ Ein Name, eine Signatur, ein Titel ¦ Un nome, una segnatura, un titolo ¦ Um nome, uma cota, um título ¦ Nazwa, sygnatura, tytuł ¦ Een naam, een signatuur, een titel
 Un récit, une transcription, des souvenirs ¦ A story, a transcription, memories ¦ Un relato, una transcripción, recuerdos ¦ Eine Erzählung, eine Transkription, Erinnerungen ¦ Un racconto, una trascrizione, ricordi ¦ Um relato, uma transcrição, recordações ¦ Opowieść, transkrypcja, wspomnienia ¦ Een verhaal, een transcriptie, herinneringen
@@ -1233,7 +1233,7 @@ résolue ¦ solved ¦ resuelta ¦ gelöst ¦ risolta ¦ resolvida ¦ rozwiązany
 Les signatures relevées. ¦ The signatures found. ¦ Las firmas registradas. ¦ Die erfassten Unterschriften. ¦ Le firme rilevate. ¦ As assinaturas registadas. ¦ Odnotowane podpisy. ¦ De opgetekende handtekeningen.
 Ce que la personne a créé. ¦ What the person created. ¦ Lo que la persona creó. ¦ Was die Person geschaffen hat. ¦ Ciò che la persona ha creato. ¦ O que a pessoa criou. ¦ Co osoba stworzyła. ¦ Wat de persoon heeft gemaakt.
 Où elle se trouve ¦ Where it is ¦ Dónde está ¦ Wo es sich befindet ¦ Dove si trova ¦ Onde está ¦ Gdzie się znajduje ¦ Waar het zich bevindt
-écrit ¦ written ¦ escrito ¦ geschrieben ¦ scritto ¦ escrito ¦ napisane ¦ geschreven
+écrit ¦ writing ¦ escrito ¦ Schriften ¦ scritto ¦ escrita ¦ pisarstwo ¦ geschrift
 Les biens inventoriés. ¦ The property inventoried. ¦ Los bienes inventariados. ¦ Der inventarisierte Besitz. ¦ I beni inventariati. ¦ Os bens inventariados. ¦ Zinwentaryzowany majątek. ¦ De geïnventariseerde bezittingen.
 Le garde ¦ Kept by ¦ Lo guarda ¦ Aufbewahrt von ¦ Lo conserva ¦ Guardado por ¦ Przechowuje ¦ Bewaard door
 Les originaux gardés dans la famille. ¦ The originals kept in the family. ¦ Los originales guardados en la familia. ¦ Die in der Familie aufbewahrten Originale. ¦ Gli originali conservati in famiglia. ¦ Os originais guardados na família. ¦ Oryginały przechowywane w rodzinie. ¦ De originelen die in de familie worden bewaard.

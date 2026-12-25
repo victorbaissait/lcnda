@@ -6,6 +6,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis, ext = root.LCNDA_EXT, TD = ext?.diagramTard, V = ext?.vuHaut; if (!TD || !V) return;
     const F = V.champs, T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])), C = (k, label, type = 'text', x = {}) => ({k, label, type, ...x});
@@ -20,7 +21,7 @@
     const AVANCE = label => [{key: 'avance', label, min: 0, max: 1, step: .01, default: 1}];
     /** les anciennes mesures de surface : région:unité (le convertisseur de l'app, app-autrefois-engine.js, en donne la valeur) */
     const UNITES = [['paris:arpent', 'Arpent de Paris'], ['paris:arpent_c', 'Arpent commun'], ['paris:arpent_ef', 'Arpent des eaux et forêts'], ['provence:seteree', 'Sétérée (très variable)'], ['bretagne:journal', 'Journal de Bretagne'], ['bourgogne:journal', 'Journal de Bourgogne'], ['bourgogne:ouvree', 'Ouvrée de vigne'], ['lorraine:jour', 'Jour de Lorraine'], ['normandie:acre', 'Acre de Normandie'], ['normandie:vergee', 'Vergée de Normandie'], ['lyon:bicheree', 'Bicherée de Lyon'], ['alsace:arpent', 'Arpent d’Alsace'], ['flandre:mesure', 'Mesure de Flandre']];
-    const NATURES = [['pre', 'Pré'], ['champ', 'Champ'], ['vigne', 'Vigne'], ['bois', 'Bois'], ['jardin', 'Jardin'], ['verger', 'Verger'], ['lande', 'Lande'], ['eau', 'Étang'], ['bati', 'Maison et cour']];
+    const NATURES = [['pre', 'Pré'], ['champ', 'Champ'], ['vigne', 'Vigne'], ['bois', SENS('Bois', 'woods')], ['jardin', 'Jardin'], ['verger', 'Verger'], ['lande', 'Lande'], ['eau', 'Étang'], ['bati', 'Maison et cour']];
     const POLICES = [['', 'Comme les autres'], ['fin', 'Fine'], ['gras', 'Très grasse'], ['serif', 'Comme un livre'], ['machine', 'Machine à écrire']];
 
     /** le contour de la commune de l'exemple, tel qu'il est livré avec l'app (IGN Admin Express, simplifié) */

@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.lists = ext.lists || {};
@@ -34,7 +35,7 @@
         task: ['✅', 'Tâche', 'À faire, avec une échéance'], draft: ['✍️', 'Brouillon', 'Un texte en cours, avec ses mots comptés'],
         app: ['🔗', 'Venant du logiciel', 'Une fiche, un bloc d’une fiche, la fiche d’un village, une liste, un recueil, une enquête…'],
     };
-    const TYPE_PLURALS = {reference: 'Références', note: 'Notes', quote: 'Citations', media: 'Images et documents', person: 'Personnes', place: 'Lieux', event: 'Dates, événements', link: 'Liens internet', task: 'Tâches', draft: 'Brouillons', app: 'Venant du logiciel'};
+    const TYPE_PLURALS = {reference: 'Références', note: 'Notes', quote: SENS('Citations', 'quotes'), media: 'Images et documents', person: 'Personnes', place: 'Lieux', event: 'Dates, événements', link: 'Liens internet', task: 'Tâches', draft: 'Brouillons', app: 'Venant du logiciel'};
     const REF_KINDS = {livre: 'Livre', article: 'Article de revue', chapitre: 'Chapitre d’ouvrage', these: 'Thèse, mémoire', archive: 'Document d’archives', image: 'Image, gravure, estampe', presse: 'Article de presse', web: 'Page internet', objet: 'Objet', autre: 'Autre'};
     const ROLES = {auteur: 'auteur', dir: 'directeur (dir.)', trad: 'traducteur', graveur: 'graveur', editeur: 'éditeur', illustrateur: 'illustrateur', photographe: 'photographe', autre: 'autre'};
     const READ = {'': '—', a_lire: '📕 à lire', en_cours: '📖 en cours de lecture', lu: '📗 lu', exploite: '✅ exploité'};
@@ -251,7 +252,7 @@
         });
         if (asList) UI.listTableSort?.(ws, {key: 'atelier-projets'});
     };
-    let lastKinds = {these: 'Thèse', livre: 'Livre', article: 'Article', memoire: 'Mémoire', exposition: 'Exposition', enquete: 'Enquête', autre: 'Autre'};
+    let lastKinds = {these: 'Thèse', livre: 'Livre', article: 'Article', memoire: SENS('Mémoire', 'dissertation'), exposition: 'Exposition', enquete: 'Enquête', autre: 'Autre'};
     ext.atelierNewProject = () => projectDialog(null, P?.kinds || lastKinds);
     function projectDialog(p, kinds) {
         const isNew = !p; p = p || {kind: 'these', icon: '', color: '#0066cc', target_words: 0};
@@ -295,7 +296,7 @@
     const reload = async (keepScroll = true) => { const v = st(), pid = v.project; await load(pid); if (S().module !== 'enquetes' || S().enquetesTab !== 'atelier' || st().project !== pid) return; renderProject(S().workspaceToken, keepScroll); };
     /* Vue à soi (Réglages → Atelier) : des critères ajoutés un par un, dans l'ordre voulu, chacun inversable (« pas »), ET / OU */
     const VIEW_RULES = {
-        type: ['🧩', 'Sorte d’élément'], kind: ['📚', 'Sorte de référence'], tags: ['🏷️', 'Étiquettes'], starred: ['⭐', 'En favori'], read: ['📖', 'Lecture'],
+        type: ['🧩', 'Sorte d’élément'], kind: ['📚', 'Sorte de référence'], tags: ['🏷️', 'Étiquettes'], starred: ['⭐', 'En favori'], read: ['📖', SENS('Lecture', 'reading')],
         todo: ['✅', 'Tâche pas encore faite'], late: ['⏰', 'Tâche en retard'], priority: ['🔴', 'Priorité de tâche'], stage: ['✍️', 'Avancement du brouillon'],
         text: ['🔤', 'Texte contenu'], author: ['✒️', 'Auteur, créateur'], years: ['📅', 'Années'], folder: ['📁', 'Dans un dossier'], unfiled: ['📥', 'Rangé nulle part'],
         files: ['📎', 'Avec fichiers joints'], notes: ['📝', 'Avec des notes'], related: ['🔗', 'Relié à d’autres éléments'], recent: ['🕘', 'Ajouté ces derniers jours'],
@@ -733,7 +734,7 @@
         const people = P.people || {};
         const inp = (name, label, val, attrs = '', cls = '') => `<label${cls ? ` class="${cls}"` : ''}>${label}<input name="${name}" value="${esc(val ?? '')}" ${attrs}></label>`;
         const area = (name, label, val, rows = 4, cls = 'span-2', ph = '') => `<label class="${cls}">${label}<textarea name="${name}" rows="${rows}" placeholder="${esc(ph)}">${esc(val ?? '')}</textarea></label>`;
-        const creatorRow = (c = {}) => `<div class="h-at-creator"><input data-c="last" value="${esc(c.last || '')}" placeholder="Nom"><input data-c="first" value="${esc(c.first || '')}" placeholder="Prénom"><select data-c="role">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${(c.role || 'auteur') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><button type="button" class="icon-button" data-c-del title="Retirer">✕</button></div>`;
+        const creatorRow = (c = {}) => `<div class="h-at-creator"><input data-c="last" value="${esc(c.last || '')}" placeholder="${SENS('Nom', 'surname')}"><input data-c="first" value="${esc(c.first || '')}" placeholder="Prénom"><select data-c="role">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${(c.role || 'auteur') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><button type="button" class="icon-button" data-c-del title="Retirer">✕</button></div>`;
         let fields = '';
         const title = item?.title ?? preset.title ?? '';
         switch (type) {
@@ -821,7 +822,7 @@
     function folderDialog(folder, parentId = 0) {
         const isNew = !folder;
         dialog({eyebrow: 'DOSSIER', title: isNew ? (parentId ? i18n('Sous-dossier de « {name} »', {name: P.fById.get(parentId)?.name}) : 'Nouveau dossier') : 'Modifier le dossier', submitLabel: isNew ? 'Créer' : 'Enregistrer',
-            body: `<div class="form-grid"><label class="span-2">Nom<input name="name" required value="${esc(folder?.name || '')}" placeholder="Chapitre 3 : les images montrées"></label>
+            body: `<div class="form-grid"><label class="span-2">${SENS('Nom', 'surname')}<input name="name" required value="${esc(folder?.name || '')}" placeholder="Chapitre 3 : les images montrées"></label>
                 <label>Icône <small>(facultatif)</small><input name="icon" value="${esc(folder?.icon || '')}" maxlength="16" placeholder="📁" class="h-be-icon"></label><label>Couleur<input type="color" name="color" value="${esc(folder?.color || '#0066cc')}"></label>
                 <label class="span-2">Dans<select name="parent_id"><option value="0">— à la racine du projet —</option>${(() => { const ban = folder ? new Set(descendants(Number(folder.id))) : new Set(); const out = []; const walk = (p, depth) => kids(p).forEach(f => { if (!ban.has(Number(f.id))) { out.push(`<option value="${f.id}" ${Number(folder ? folder.parent_id || 0 : parentId) === Number(f.id) ? 'selected' : ''}>${'  '.repeat(depth)}${esc(f.name)}</option>`); walk(Number(f.id), depth + 1); } }); walk(0, 0); return out.join(''); })()}</select></label>
                 ${isNew ? '' : `<div class="span-2 h-at-forder"><button type="button" class="button small secondary" data-at-fmove="-1">↑ Monter</button><button type="button" class="button small secondary" data-at-fmove="1">↓ Descendre</button></div>`}</div>`,
@@ -1176,7 +1177,7 @@
         const f = (label, type = 'text', more = {}) => ({key: uid('f'), type, label, width: 'full', ...more});
         const half = (label, type = 'text', more = {}) => f(label, type, {width: 'half', ...more});
         const FIELDS = {
-            reference: [half('Sorte de référence', 'select', {options: Object.values(REF_KINDS)}), half('Auteur(s)'), half('Date'), half('Éditeur, revue'), half('Lieu d’édition'), half('Pages'), f('Lien internet', 'url'), half('Lecture', 'select', {options: Object.values(READ).filter(x => x !== '—')}), f('Notes', 'longtext')],
+            reference: [half('Sorte de référence', 'select', {options: Object.values(REF_KINDS)}), half('Auteur(s)'), half('Date'), half('Éditeur, revue'), half('Lieu d’édition'), half('Pages'), f('Lien internet', 'url'), half(SENS('Lecture', 'reading'), 'select', {options: Object.values(READ).filter(x => x !== '—')}), f('Notes', 'longtext')],
             note: [f('Texte', 'longtext')],
             quote: [f('Citation', 'longtext', {required: true}), half('Source'), half('Page')],
             media: [f('Description', 'longtext'), half('Date', 'date'), half('Cote, référence')],
@@ -1196,7 +1197,7 @@
         const iconInput = (attr, value) => `<span class="h-at-iconfield"><input ${attr} value="${esc(value || '')}" maxlength="16" class="h-be-icon" aria-label="Émoji"><button type="button" class="icon-button" data-cfg-emoji title="Choisir un émoji">😀</button></span>`;
         const moveBtns = (list, i) => `<span class="h-rb-tools"><button type="button" class="icon-button" data-cfg-move="-1" ${i === 0 ? 'disabled' : ''} title="Monter">↑</button><button type="button" class="icon-button" data-cfg-move="1" ${i === list.length - 1 ? 'disabled' : ''} title="Descendre">↓</button></span>`;
         const row = (sec, x, i, list, extra = '') => `<div class="h-cfg-row ${x.hidden ? 'is-hidden' : ''}" data-cfg-sec="${sec}" data-cfg-i="${i}">${moveBtns(list, i)}
-            ${sec === 'plans' ? '' : iconInput('data-cfg="icon"', x.icon)}<input data-cfg="label" value="${esc(x.label)}" class="h-cfg-label" aria-label="Nom">
+            ${sec === 'plans' ? '' : iconInput('data-cfg="icon"', x.icon)}<input data-cfg="label" value="${esc(x.label)}" class="h-cfg-label" aria-label="${SENS('Nom', 'surname')}">
             ${x.key === 'trash' ? '<small class="muted">toujours visible</small>' : `<label class="checkbox-line"><input type="checkbox" data-cfg="hidden" ${x.hidden ? 'checked' : ''}> masquer</label>`}
             ${x.builtin ? '<small class="muted h-cfg-tag">de l’app</small>' : '<small class="h-cfg-tag is-mine">à moi</small>'}${extra}</div>`;
         const copyBtn = (attr, what) => `<button type="button" class="button small secondary h-cfg-copy" ${attr} title="${i18n('Faire {what} à moi à partir de celle-ci, pour la modifier (l’originale ne change pas)', {what: i18n(what)})}"><span aria-hidden="true">⧉</span><span class="h-cfg-copy-text"> Copier pour le modifier</span></button>`;
@@ -1326,7 +1327,7 @@
             dialog({eyebrow: 'MA PROPRE VUE', title: copy ? 'Copie à modifier' : isNew ? 'Nouvelle vue' : view.label, wide: true, submitLabel: 'Enregistrer',
                 body: `<div class="h-cfg-explain">${i18n('<b>Une vue est un filtre</b> : une entrée du menu de gauche qui montre les éléments du projet répondant à tes critères (ex. « 📕 À lire »). Elle n’a pas de champs à remplir.')}
                     ${isNew && !copy ? '<br>' + i18n('Tu veux plutôt <b>une nouvelle sorte d’élément</b>, avec tes champs à remplir (texte libre, lien internet, date, personne, lieu…) ?') + ' <button type="button" class="link-button" data-vr-totype>' + i18n('Créer une sorte d’élément à la place →') + '</button>' : ''}</div>
-                    <div class="form-grid"><label>Nom<input name="label" required value="${esc(view?.label || '')}" placeholder="À lire"></label><label>Émoji${iconInput('name="icon"', view?.icon || '🔎')}</label></div>
+                    <div class="form-grid"><label>${SENS('Nom', 'surname')}<input name="label" required value="${esc(view?.label || '')}" placeholder="À lire"></label><label>Émoji${iconInput('name="icon"', view?.icon || '🔎')}</label></div>
                     <h4>Les critères</h4><p class="muted">${i18n('Clique sur un critère pour l’ajouter, puis règle-le. Range-les avec ↑ ↓ ; « pas » garde tout <i>sauf</i> ce critère. Sans critère : tout le projet.')}</p>
                     <div class="h-be-palette">${Object.entries(VIEW_RULES).map(([k, [icon, label]]) => `<button type="button" class="button small secondary" data-vr-add="${k}">${icon} ${esc(k === 'read' ? i18n(label, {ctx: 'texte'}) : label)}</button>`).join('')}</div>
                     <div class="h-tabs h-vr-match"><label class="checkbox-line"><input type="radio" name="match" value="all" ${f.match !== 'any' ? 'checked' : ''}> tous les critères (ET)</label><label class="checkbox-line"><input type="radio" name="match" value="any" ${f.match === 'any' ? 'checked' : ''}> au moins un (OU)</label></div>
@@ -1369,7 +1370,7 @@
                 <span class="h-rb-tools"><button type="button" class="icon-button" data-cf-move="-1">↑</button><button type="button" class="icon-button" data-cf-move="1">↓</button><button type="button" class="icon-button danger" data-cf-del>🗑</button></span></div>`;
             dialog({eyebrow: 'MA PROPRE SORTE D’ÉLÉMENT', title: copy ? 'Copie à modifier' : isNew ? 'Nouvelle sorte' : type.label, wide: true, submitLabel: 'Enregistrer',
                 body: `<div class="h-cfg-explain">${i18n('<b>Une sorte d’élément</b> s’ajoute dans un projet avec « ＋ Ajouter », comme une référence ou une note, avec <b>tes champs</b> : texte court ou long, lien internet, date, nombre, liste de choix, case à cocher, personne de ta base, lieu sur la carte. Elle apparaît aussi dans « Toutes les sortes ».')}</div>
-                    <div class="form-grid"><label>Nom<input name="label" required value="${esc(def.label)}" placeholder="Plaque de lanterne magique"></label><label>Émoji${iconInput('name="icon"', def.icon)}</label>
+                    <div class="form-grid"><label>${SENS('Nom', 'surname')}<input name="label" required value="${esc(def.label)}" placeholder="Plaque de lanterne magique"></label><label>Émoji${iconInput('name="icon"', def.icon)}</label>
                     <label>Nom du champ titre<input name="titleLabel" value="${esc(def.titleLabel || 'Titre')}" placeholder="Titre, Sujet, Nom…"></label><label>Aide dans le menu <small>(facultatif)</small><input name="help" value="${esc(def.help || '')}" placeholder="Une plaque vue ou achetée"></label></div>
                     <h4>Les champs</h4><div data-cf-list>${def.fields.map(fieldRow).join('')}</div><button type="button" class="button small secondary" data-cf-add>＋ Champ</button>`,
                 onOpen: dl => {

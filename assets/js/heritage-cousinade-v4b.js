@@ -17,6 +17,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     /* ═════════ calculs sans écran ═════════ */
     const num = v => { const f = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return Number.isFinite(f) ? f : 0; };
     /** le budget : {inc, out, rest (à partager), units, share, byCat: [[cat, montant]]} — units : foyers ou personnes qui viennent */
@@ -166,14 +167,14 @@
     }
 
     /* 💶 98. Budget */
-    const BUDGET_F = [{k: 'label', label: 'Quoi', required: true, ph: 'Location de la salle'}, {k: 'dir', label: 'Sorte', type: 'select', opts: [['out', 'Dépense'], ['in', 'Recette']]}, {k: 'amount', label: 'Montant', type: 'number', step: '0.01', unit: '€'},
+    const BUDGET_F = [{k: 'label', label: 'Quoi', required: true, ph: 'Location de la salle'}, {k: 'dir', label: 'Sorte', type: 'select', opts: [['out', 'Dépense'], ['in', SENS('Recette', 'income')]]}, {k: 'amount', label: 'Montant', type: 'number', step: '0.01', unit: '€'},
         {k: 'cat', label: 'Catégorie', ph: 'Repas, salle, décoration…'}, {k: 'who', label: 'Payé ou reçu par', ph: 'Paul MAZAUD'}, {k: 'paid', label: 'Déjà payé', type: 'check'}];
     function vBudget(sb, d) {
         const items = of('budget'), p = pref(), mode = p.share === 'person' ? 'person' : 'foyer';
         const u = comingUnits(d.guests, list => C().foyers(list, {all: true}).length), B = budget(items, mode === 'person' ? u.persons : u.foyers);
         sb.innerHTML = `<div class="cv4-cards">
                 <div class="cv4-card"><small>${esc(i18n('Dépenses'))}</small><b>${esc(money(B.out))}</b></div>
-                <div class="cv4-card"><small>${esc(i18n('Recettes'))}</small><b>${esc(money(B.inc))}</b></div>
+                <div class="cv4-card"><small>${esc(i18n('Recettes', {ctx: 'income'}))}</small><b>${esc(money(B.inc))}</b></div>
                 <div class="cv4-card"><small>${esc(i18n('Reste à partager'))}</small><b>${esc(money(Math.max(0, B.rest)))}</b></div>
                 <div class="cv4-card is-main"><small>${esc(mode === 'person' ? i18n('Part par personne') : i18n('Part par foyer'))}</small><b data-cv4-share>${esc(money(B.share))}</b><small class="muted">${esc(i18n('{n} qui viennent', {n: B.units}))}${u.answered ? '' : ' · ' + esc(i18n('pas encore de réponse : les invités'))}</small></div></div>
             <div class="cv4-bar"><div class="segmented" role="group" aria-label="${esc(i18n('Partager'))}"><button type="button" class="${mode === 'foyer' ? 'is-active' : ''}" data-cv4-share-mode="foyer">${esc(i18n('par foyer'))}</button><button type="button" class="${mode === 'person' ? 'is-active' : ''}" data-cv4-share-mode="person">${esc(i18n('par personne'))}</button></div>
@@ -359,7 +360,7 @@
             d.date_text = it.data.label; A().undoToast(i18n('Date de la cousinade : {d}', {d: it.data.label}), {undo: async () => { await I().post({op: 'save', id: d.id, date_text: prev}); d.date_text = prev; I().reload?.(); }}); I().reload?.(); return; }
         const cp = t.closest('[data-cv4-copy]'); if (cp) { const k = cp.dataset.cv4Copy; if (k === 'ride') return rideCopy(d); copy(k === 'prog' ? progText(d) : k === 'task' ? taskText(d) : k === 'poll' ? pollText(d) : mqText(d)); return; }
         const pr = t.closest('[data-cv4-print]'); if (pr) { printOf(d, pr.dataset.cv4Print); return; }
-        const csv = t.closest('[data-cv4-csv]'); if (csv) { download(`${fileBase(d)}-budget.csv`, csvOf([[i18n('Quoi'), i18n('Sorte'), i18n('Catégorie'), i18n('Montant'), i18n('Payé ou reçu par'), i18n('Payé')], ...of('budget').map(it => [it.data.label, it.data.dir === 'in' ? i18n('Recette') : i18n('Dépense'), it.data.cat, String(it.data.amount).replace('.', ','), it.data.who, it.data.paid ? i18n('oui') : i18n('non')])])); toast(i18n('Budget exporté.'), 'success'); return; }
+        const csv = t.closest('[data-cv4-csv]'); if (csv) { download(`${fileBase(d)}-budget.csv`, csvOf([[i18n('Quoi'), i18n('Sorte'), i18n('Catégorie'), i18n('Montant'), i18n('Payé ou reçu par'), i18n('Payé')], ...of('budget').map(it => [it.data.label, it.data.dir === 'in' ? i18n('Recette', {ctx: 'income'}) : i18n('Dépense'), it.data.cat, String(it.data.amount).replace('.', ','), it.data.who, it.data.paid ? i18n('oui') : i18n('non')])])); toast(i18n('Budget exporté.'), 'success'); return; }
         if (t.closest('[data-cv4-mqdef]')) { const ids = []; for (const q of DEFAULT_QUESTIONS) { const r = await post({op: 'item_save', cousinade_id: d.id, kind: 'mq', data: {text: i18n(q)}}).catch(er => { toast(er.message, 'error'); return null; }); if (r) ids.push(r.id); } await load(d, true); redraw();
             A().undoToast(i18n('Questions ajoutées.'), {undo: async () => { await post({op: 'item_delete', cousinade_id: d.id, ids}); await load(d, true); redraw(); }}); return; }
         const bp = t.closest('[data-cv4-bookpart]'); if (bp) { setPref({book: {...bookOpt(), [bp.dataset.cv4Bookpart]: bp.checked}}); draw(host, d); return; }

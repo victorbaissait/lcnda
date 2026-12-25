@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
@@ -38,10 +39,10 @@
         ['Orion', [['Bételgeuse', 'Bellatrix'], ['Bellatrix', 'Mintaka'], ['Mintaka', 'Alnilam'], ['Alnilam', 'Alnitak'], ['Alnitak', 'Saïph'], ['Mintaka', 'Rigel'], ['Bételgeuse', 'Alnitak'], ['Saïph', 'Rigel']]],
         ['Cassiopée', [['Caph', 'Schedar'], ['Schedar', 'Navi'], ['Navi', 'Ruchbah'], ['Ruchbah', 'Segin']]], ['Cygne', [['Deneb', 'Sadr'], ['Sadr', 'Albireo'], ['Fawaris', 'Sadr'], ['Sadr', 'Gienah']]],
         ['Lion', [['Régulus', 'Algieba'], ['Algieba', 'Zosma'], ['Zosma', 'Denebola'], ['Denebola', 'Chertan'], ['Chertan', 'Régulus'], ['Algieba', 'Ras Elased']]], ['Pégase', [['Markab', 'Scheat'], ['Scheat', 'Alphératz'], ['Alphératz', 'Algenib'], ['Algenib', 'Markab'], ['Markab', 'Enif']]],
-        ['Andromède', [['Alphératz', 'Mirach'], ['Mirach', 'Almach']]], ['Scorpion', [['Acrab', 'Dschubba'], ['Dschubba', 'Antarès'], ['Antarès', 'Shaula'], ['Shaula', 'Sargas']]], ['Croix du Sud', [['Acrux', 'Gacrux'], ['Mimosa', 'Acrux']]],
+        ['Andromède', [['Alphératz', 'Mirach'], ['Mirach', 'Almach']]], [SENS('Scorpion', 'scorpius'), [['Acrab', 'Dschubba'], ['Dschubba', 'Antarès'], ['Antarès', 'Shaula'], ['Shaula', 'Sargas']]], ['Croix du Sud', [['Acrux', 'Gacrux'], ['Mimosa', 'Acrux']]],
         ['Gémeaux', [['Castor', 'Pollux'], ['Pollux', 'Alhena']]], ['Bouvier', [['Arcturus', 'Izar'], ['Izar', 'Seginus'], ['Arcturus', 'Muphrid']]], ['Taureau', [['Aldébaran', 'Elnath'], ['Aldébaran', 'Alcyone']]], ['Persée', [['Mirfak', 'Algol']]],
-        ['Petite Ourse', [['Polaris', 'Kochab'], ['Kochab', 'Pherkad']]], ['Lyre', [['Véga', 'Sheliak'], ['Sheliak', 'Sulafat'], ['Sulafat', 'Véga']]], ['Aigle', [['Altaïr', 'Tarazed']]], ['Cocher', [['Capella', 'Menkalinan'], ['Capella', 'Elnath']]],
-        ['Grand Chien', [['Sirius', 'Mirzam'], ['Sirius', 'Wezen'], ['Wezen', 'Adhara']]], ['Vierge', [['Spica', 'Porrima'], ['Porrima', 'Vindemiatrix']]], ['Balance', [['Zubenelgenubi', 'Zubeneschamali']]], ['Sagittaire', [['Kaus Australis', 'Nunki']]]];
+        ['Petite Ourse', [['Polaris', 'Kochab'], ['Kochab', 'Pherkad']]], ['Lyre', [['Véga', 'Sheliak'], ['Sheliak', 'Sulafat'], ['Sulafat', 'Véga']]], ['Aigle', [['Altaïr', 'Tarazed']]], [SENS('Cocher', 'auriga'), [['Capella', 'Menkalinan'], ['Capella', 'Elnath']]],
+        ['Grand Chien', [['Sirius', 'Mirzam'], ['Sirius', 'Wezen'], ['Wezen', 'Adhara']]], [SENS('Vierge', 'virgo'), [['Spica', 'Porrima'], ['Porrima', 'Vindemiatrix']]], ['Balance', [['Zubenelgenubi', 'Zubeneschamali']]], ['Sagittaire', [['Kaus Australis', 'Nunki']]]];
     // éléments orbitaux moyens (Standish, JPL) : a, e, I, L, ϖ, Ω à J2000 et leur variation par siècle
     const PLANETS = {Vénus: [[0.72333566, 0.00677672, 3.39467605, 181.9790995, 131.60246718, 76.67984255], [0.0000039, -0.00004107, -0.0007889, 58517.81538729, 0.00268329, -0.27769418], '#fff6d0', -4],
         Mars: [[1.52371034, 0.0933941, 1.84969142, -4.55343205, -23.94362959, 49.55953891], [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343], '#ff9a6a', 0.5],

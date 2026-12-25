@@ -127,7 +127,7 @@ Ouvrir la fiche de {nom} ¦ Open the record of {nom} ¦ Abrir la ficha de {nom} 
 # heritage-diagram-cartes2.js
 Descendance de {nom} ¦ Descendants of {nom} ¦ Descendencia de {nom} ¦ Nachkommen von {nom} ¦ Discendenza di {nom} ¦ Descendência de {nom} ¦ Potomkowie: {nom} ¦ Nakomelingen van {nom}
 # heritage-diagram-famille.js
-Implexe de {name} ¦ Pedigree collapse of {name} ¦ Implexo de {name} ¦ Ahnenschwund von {name} ¦ Implesso di {name} ¦ Implexo de {name} ¦ Implikacja: {name} ¦ Kwartierverlies van {name}
+Implexe de {name} ¦ Pedigree collapse of {name} ¦ Implexo de {name} ¦ Ahnenschwund von {name} ¦ Implesso di {name} ¦ Implexo de {name} ¦ Implex: {name} ¦ Kwartierverlies van {name}
 # heritage-diagram-genea.js
 Ascendance de {nom} — {critere} ¦ Ancestors of {nom} — {critere} ¦ Ascendencia de {nom} — {critere} ¦ Vorfahren von {nom} — {critere} ¦ Ascendenza di {nom} — {critere} ¦ Ascendência de {nom} — {critere} ¦ Przodkowie: {nom} — {critere} ¦ Voorouders van {nom} — {critere}
 # heritage-genealogies.js
@@ -156,8 +156,8 @@ se lit {son} ¦ reads as {son} ¦ se lee {son} ¦ liest sich wie {son} ¦ si leg
 variable ¦ changeable ¦ variable ¦ wechselhaft ¦ variabile ¦ variável ¦ zmienna ¦ wisselend
 très froid ¦ very cold ¦ muy frío ¦ sehr kalt ¦ molto freddo ¦ muito frio ¦ bardzo zimno ¦ heel koud
 froid ¦ cold ¦ frío ¦ kalt ¦ freddo ¦ frio ¦ zimno ¦ koud
-frais ¦ cool ¦ fresco ¦ kühl ¦ fresco ¦ fresco ¦ chłodno ¦ fris
-doux ¦ mild ¦ suave ¦ mild ¦ mite ¦ ameno ¦ łagodnie ¦ zacht
+frais ¦ expenses ¦ gastos ¦ Kosten ¦ spese ¦ despesas ¦ wydatki ¦ kosten
+doux ¦ soft ¦ suave ¦ sanft ¦ tenue ¦ suave ¦ łagodny ¦ zacht
 chaud ¦ warm ¦ cálido ¦ warm ¦ caldo ¦ quente ¦ ciepło ¦ warm
 très chaud ¦ very hot ¦ muy cálido ¦ sehr heiß ¦ molto caldo ¦ muito quente ¦ bardzo ciepło ¦ heel warm
 Sans doute {temps} ¦ Probably {temps} ¦ Probablemente {temps} ¦ Wahrscheinlich {temps} ¦ Probabilmente {temps} ¦ Sem dúvida {temps} ¦ Prawdopodobnie {temps} ¦ Waarschijnlijk {temps}
@@ -316,10 +316,12 @@ Outil de modification ¦ Editing tool ¦ Herramienta de edición ¦ Bearbeitungs
 {nom} (ma version) ¦ {nom} (my version) ¦ {nom} (mi versión) ¦ {nom} (meine Version) ¦ {nom} (la mia versione) ¦ {nom} (a minha versão) ¦ {nom} (moja wersja) ¦ {nom} (mijn versie)
 # arbre design
 Institutrice ¦ Schoolteacher ¦ Maestra ¦ Lehrerin ¦ Maestra ¦ Professora primária ¦ Nauczycielka ¦ Onderwijzeres
+Menuisier ¦ Joiner ¦ Carpintero ¦ Tischler ¦ Falegname ¦ Marceneiro ¦ Stolarz ¦ Timmerman
 # archives en ligne core
 Marins ¦ Sailors ¦ Marinos ¦ Seeleute ¦ Marinai ¦ Marinheiros ¦ Marynarze ¦ Zeelieden
 Mes sites ¦ My sites ¦ Mis sitios ¦ Meine Websites ¦ I miei siti ¦ Os meus sites ¦ Moje witryny ¦ Mijn sites
 # autrefois engine
+Grains ¦ Grain measures ¦ Medidas de grano ¦ Getreide ¦ Cereali ¦ Medidas de grão ¦ Miary zboża ¦ Graanmaten
 des nouveaux francs en {x} : ils n’existent qu’à partir de 1960 ¦ new francs in {x}: they only exist from 1960 ¦ nuevos francos en {x}: solo existen desde 1960 ¦ neue Franc in {x}: sie gibt es erst ab 1960 ¦ nuovi franchi in {x}: esistono solo dal 1960 ¦ em novos francos de {x}: só existem a partir de 1960 ¦ nowych franków w {x}: istnieją tylko od 1960 roku ¦ nieuwe franken in {x}: ze bestaan pas vanaf 1960
 des euros en {x} : l’euro n’existe qu’à partir de 2002 (1999 pour les banques) ¦ euros in {x}: the euro only exists from 2002 (1999 for banks) ¦ euros en {x}: el euro solo existe desde 2002 (1999 para los bancos) ¦ Euro in {x}: Der Euro gibt es erst ab 2002 (1999 für Banken) ¦ euro in {x}: l’euro esiste solo dal 2002 (1999 per le banche) ¦ em euros de {x}: o euro só existe a partir de 2002 (1999 para os bancos) ¦ euro w {x}: euro istnieje tylko od 2002 roku (dla banków od 1999) ¦ euro’s in {x}: de euro bestaat pas vanaf 2002 (1999 voor banken)
 # barre infos
@@ -353,6 +355,7 @@ Menu de choix · 34 px ¦ Selection menu · 34 px ¦ Menú de elección · 34 px
 Arbre · 48 px ¦ Tree · 48 px ¦ Árbol · 48 px ¦ Baum · 48 px ¦ Albero · 48 px ¦ Árvore · 48 px ¦ Drzewo · 48 px ¦ Boom · 48 px
 Pastille · 22 px ¦ Chip · 22 px ¦ Pastilla · 22 px ¦ Plättchen · 22 px ¦ Pastiglia · 22 px ¦ Pastilha · 22 px ¦ Pastylka · 22 px ¦ Stip · 22 px
 Rond unique ¦ Single circle ¦ Círculo único ¦ Einzelner Kreis ¦ Cerchio unico ¦ Círculo único ¦ Pojedyncze kółko ¦ Enkele cirkel
+Bord ¦ Border ¦ Borde ¦ Rand ¦ Bordo ¦ Contorno ¦ Obramowanie ¦ Rand
 Où en est l’enquête ¦ Where the investigation stands ¦ En qué punto está la investigación ¦ Stand der Recherche ¦ A che punto è l’indagine ¦ Em que pé está a investigação ¦ Na jakim etapie jest śledztwo ¦ Waar het onderzoek staat
 2 px : comme avant. ¦ 2 px: as before. ¦ 2 px: como antes. ¦ 2 px: wie bisher. ¦ 2 px: come prima. ¦ 2 px: como antes. ¦ 2 px: jak dotąd. ¦ 2 px: zoals voorheen.
 # convertir
@@ -527,7 +530,7 @@ Longitude de la cible ¦ Target longitude ¦ Longitud del destino ¦ Länge des 
 Latitude (degrés) ¦ Latitude (degrees) ¦ Latitud (grados) ¦ Breite (Grad) ¦ Latitudine (gradi) ¦ Latitude (graus) ¦ Szerokość geograficzna (stopnie) ¦ Breedtegraad (graden)
 Longitude (degrés) ¦ Longitude (degrees) ¦ Longitud (grados) ¦ Länge (Grad) ¦ Longitudine (gradi) ¦ Longitude (graus) ¦ Długość geograficzna (stopnie) ¦ Lengtegraad (graden)
 Fonction de l’auteur ¦ Author's job title ¦ Cargo del autor ¦ Funktion des Urhebers ¦ Qualifica dell’autore ¦ Função do autor ¦ Funkcja autora ¦ Functie van de auteur
-Titre court ¦ Headline ¦ Título corto ¦ Kurztitel ¦ Titolo breve ¦ Título curto ¦ Krótki tytuł ¦ Korte titel
+Titre court ¦ Short title ¦ Título corto ¦ Kurztitel ¦ Titolo breve ¦ Título curto ¦ Krótki tytuł ¦ Korte titel
 Code du pays ¦ Country code ¦ Código del país ¦ Ländercode ¦ Codice del paese ¦ Código do país ¦ Kod kraju ¦ Landcode
 Heure de création ¦ Time created ¦ Hora de creación ¦ Erstellungszeit ¦ Ora di creazione ¦ Hora de criação ¦ Czas utworzenia ¦ Aanmaaktijd
 Heure de numérisation ¦ Time digitised ¦ Hora de digitalización ¦ Digitalisierungszeit ¦ Ora di digitalizzazione ¦ Hora de digitalização ¦ Czas digitalizacji ¦ Digitalisatietijd
@@ -601,6 +604,7 @@ Nombre de manches ¦ Number of rounds ¦ Número de manos ¦ Anzahl der Runden �
 # jeu famille logique
 Personne ↔ lieu de vie ¦ Person ↔ place lived ¦ Persona ↔ lugar de residencia ¦ Person ↔ Wohnort ¦ Persona ↔ luogo di residenza ¦ Pessoa ↔ local de vida ¦ Osoba ↔ miejsce zamieszkania ¦ Persoon ↔ woonplaats
 # jeu rebus moteur
+Poteau ¦ Post ¦ Poste ¦ Pfosten ¦ Palo ¦ Poste ¦ Słup ¦ Paal
 Foulard ¦ Scarf ¦ Pañuelo ¦ Halstuch ¦ Sciarpa ¦ Lenço ¦ Szalik ¦ Sjaal
 # jeu timeline
 Photos datées (devine l’année) ¦ Dated photos (guess the year) ¦ Fotos fechadas (adivina el año) ¦ Datierte Fotos (errate das Jahr) ¦ Foto datate (indovina l’anno) ¦ Fotos datadas (adivinha o ano) ¦ Datowane zdjęcia (zgadnij rok) ¦ Gedateerde foto’s (raad het jaar)
@@ -609,7 +613,7 @@ Où est né papi ? Comment s’appelait le chien de mamie ? ¦ Where was Grandpa
 # labyrinthe
 Joueur 1 ¦ Player 1 ¦ Jugador 1 ¦ Spieler 1 ¦ Giocatore 1 ¦ Jogador 1 ¦ Gracz 1 ¦ Speler 1
 # liens outils
-Circuit ¦ Tour ¦ Circuito ¦ Rundweg ¦ Itinerario ¦ Circuito ¦ Trasa ¦ Route
+Circuit ¦ Tour ¦ Recorrido ¦ Rundgang ¦ Itinerario ¦ Circuito ¦ Trasa ¦ Rondrit
 Acte ancien ¦ Old record ¦ Acta antigua ¦ Alte Urkunde ¦ Atto antico ¦ Ato antigo ¦ Dawny akt ¦ Oude akte
 Dossier d’héritiers ¦ Heirs' file ¦ Expediente de herederos ¦ Erbenakte ¦ Fascicolo degli eredi ¦ Processo de herdeiros ¦ Akta spadkobierców ¦ Dossier van erfgenamen
 # listes donnees
@@ -676,6 +680,8 @@ Dictionnaire personnel indisponible ¦ Personal dictionary unavailable ¦ Diccio
 Filiation ¦ Filiation ¦ Filiación ¦ Abstammung ¦ Filiazione ¦ Filiação ¦ Filiacja ¦ Afstamming
 Parrain / Marraine ¦ Godfather / Godmother ¦ Padrino / madrina ¦ Pate / Patin ¦ Padrino / Madrina ¦ Padrinho / Madrinha ¦ Ojciec chrzestny / matka chrzestna ¦ Peetvader / peetmoeder
 Variante de nom ¦ Name variant ¦ Variante del nombre ¦ Namensvariante ¦ Variante del nome ¦ Variante do nome ¦ Wariant nazwiska ¦ Naamvariant
+Aubergiste ¦ Innkeeper ¦ Posadero ¦ Gastwirt ¦ Oste ¦ Estalajadeiro ¦ Karczmarz ¦ Herbergier
+Cordonnier ¦ Shoemaker ¦ Zapatero ¦ Schuster ¦ Calzolaio ¦ Sapateiro ¦ Szewc ¦ Schoenmaker
 Fileuse ¦ Spinner (woman) ¦ Hilandera ¦ Spinnerin ¦ Filatrice ¦ Fiandeira ¦ Przędzarka ¦ Spinster
 Sage-femme ¦ Midwife ¦ Comadrona ¦ Hebamme ¦ Levatrice ¦ Parteira ¦ Położna ¦ Vroedvrouw
 Terme ¦ Term ¦ Término ¦ Begriff ¦ Termine ¦ Termo ¦ Termin ¦ Term
@@ -841,6 +847,7 @@ Groupe vide ¦ Empty group ¦ Grupo vacío ¦ Leere Gruppe ¦ Gruppo vuoto ¦ Gr
 Écran : {x} × {y} (×{z}) · fenêtre {v} × {w} ¦ Screen: {x} × {y} (×{z}) · window {v} × {w} ¦ Pantalla: {x} × {y} (×{z}) · ventana {v} × {w} ¦ Bildschirm: {x} × {y} (×{z}) · Fenster {v} × {w} ¦ Schermo: {x} × {y} (×{z}) · finestra {v} × {w} ¦ Ecrã: {x} × {y} (×{z}) · janela {v} × {w} ¦ Ekran: {x} × {y} (×{z}) · okno {v} × {w} ¦ Scherm: {x} × {y} (×{z}) · venster {v} × {w}
 Erreurs captées ({x}, la plus récente en bas) ¦ Errors caught ({x}, most recent at the bottom) ¦ Errores capturados ({x}, el más reciente abajo) ¦ Erfasste Fehler ({x}, der neueste unten) ¦ Errori rilevati ({x}, il più recente in basso) ¦ Erros captados ({x}, o mais recente em baixo) ¦ Przechwycone błędy ({x}, najnowszy na dole) ¦ Opgevangen fouten ({x}, de laatste onderaan)
 # sources ouvertes 2 core
+Peine ¦ Sentence ¦ Pena ¦ Strafe ¦ Pena ¦ Pena ¦ Wyrok ¦ Straf
 Tribunal, cour ¦ Court, tribunal ¦ Tribunal, corte ¦ Gericht, Gerichtshof ¦ Tribunale, corte ¦ Tribunal, corte ¦ Sąd, trybunał ¦ Rechtbank, hof
 Cote (H …) ¦ Shelfmark (H …) ¦ Signatura (H …) ¦ Signatur (H …) ¦ Segnatura (H …) ¦ Cota (H …) ¦ Sygnatura (H …) ¦ Signatuur (H …)
 Navires, campagnes ¦ Ships, voyages ¦ Buques, campañas ¦ Schiffe, Einsätze ¦ Navi, campagne ¦ Navios, campanhas ¦ Okręty, rejsy ¦ Schepen, campagnes
@@ -901,9 +908,14 @@ Texte de la marque ¦ Text of the mark ¦ Texto de la marca ¦ Text der Markieru
 Chat, chien ¦ Cat, dog ¦ Gato, perro ¦ Katze, Hund ¦ Gatto, cane ¦ Gato, cão ¦ Kot, pies ¦ Kat, hond
 Poisson, tortue, chauve-souris ¦ Fish, turtle, bat ¦ Pez, tortuga, murciélago ¦ Fisch, Schildkröte, Fledermaus ¦ Pesce, tartaruga, pipistrello ¦ Peixe, tartaruga, morcego ¦ Ryba, żółw, nietoperz ¦ Vis, schildpad, vleermuis
 Toilette ¦ Grooming ¦ Aseo ¦ Fellpflege ¦ Toelettatura ¦ Higiene ¦ Pielęgnacja ¦ Verzorging
+Chasse ¦ Hunting ¦ Caza ¦ Jagd ¦ Caccia ¦ Caça ¦ Polowanie ¦ Jagen
+Dort ¦ Sleeping ¦ Duerme ¦ Schläft ¦ Dorme ¦ Dorme ¦ Śpi ¦ Slaapt
 Mise bas ¦ Giving birth ¦ Parto ¦ Wirft ¦ Parto ¦ Parto ¦ Poród ¦ Werpen
+Ponte ¦ Egg laying ¦ Puesta ¦ Eiablage ¦ Deposizione delle uova ¦ Postura ¦ Składanie jaj ¦ Eieren leggen
 Saute ¦ Leaping ¦ Salta ¦ Springt ¦ Salta ¦ Salta ¦ Skok ¦ Springen
+Vitre ¦ Window pane ¦ Cristal ¦ Fensterscheibe ¦ Vetrata ¦ Vidro ¦ Szyba ¦ Ruit
 Fil de pêche ¦ Fishing line ¦ Sedal ¦ Angelschnur ¦ Filo da pesca ¦ Linha de pesca ¦ Żyłka wędkarska ¦ Vislijn
+Coup ¦ Kick ¦ Patada ¦ Tritt ¦ Calcio ¦ Coice ¦ Kopnięcie ¦ Schop
 Filet de pêche ¦ Fishing net ¦ Red de pesca ¦ Fischernetz ¦ Rete da pesca ¦ Rede de pesca ¦ Sieć rybacka ¦ Visnet
 Colonnes latitude et longitude introuvables. ¦ Latitude and longitude columns not found. ¦ No se encuentran las columnas de latitud y longitud. ¦ Spalten für Breite und Länge nicht gefunden. ¦ Colonne di latitudine e longitudine non trovate. ¦ Colunas de latitude e longitude não encontradas. ¦ Nie znaleziono kolumn szerokości i długości geograficznej. ¦ Kolommen breedtegraad en lengtegraad niet gevonden.
 Trop de points ({x} au plus). ¦ Too many points ({x} at most). ¦ Demasiados puntos ({x} como máximo). ¦ Zu viele Punkte (höchstens {x}). ¦ Troppi punti ({x} al massimo). ¦ Demasiados pontos ({x} no máximo). ¦ Za dużo punktów (najwyżej {x}). ¦ Te veel punten (maximaal {x}).
@@ -911,6 +923,7 @@ Trop de points ({x} au plus). ¦ Too many points ({x} at most). ¦ Demasiados pu
 En mosaïque ¦ Patchy ¦ A parches ¦ Gesprenkelt ¦ A chiazze ¦ Em mosaico ¦ Mozaikowo ¦ Vlekkerig
 Faibles ¦ Low ¦ Bajas ¦ Schwach ¦ Deboli ¦ Fracos ¦ Słabe ¦ Zwak
 Bonnes ¦ Good ¦ Buenas ¦ Gut ¦ Buone ¦ Boas ¦ Dobre ¦ Goed
+Calme ¦ Calm ¦ Calma ¦ Ruhig ¦ Calmo ¦ Calmo ¦ Spokojny ¦ Rustig
 # tableau de bord
 Nombre de propositions ¦ Number of choices ¦ Número de propuestas ¦ Anzahl der Vorschläge ¦ Numero di proposte ¦ Número de propostas ¦ Liczba propozycji ¦ Aantal voorstellen
 Conjoints connus ¦ Known spouses ¦ Cónyuges conocidos ¦ Bekannte Ehepartner ¦ Coniugi noti ¦ Cônjuges conhecidos ¦ Znani małżonkowie ¦ Bekende echtgenoten
@@ -992,7 +1005,7 @@ Reculer de 10 secondes ¦ Back 10 seconds ¦ Retroceder 10 segundos ¦ 10 Sekund
 Avancer de 10 secondes ¦ Forward 10 seconds ¦ Avanzar 10 segundos ¦ 10 Sekunden vor ¦ Avanti di 10 secondi ¦ Avançar 10 segundos ¦ Przewiń do przodu o 10 sekund ¦ 10 seconden vooruit
 Changer de bureau ¦ Switch desktop ¦ Cambiar de escritorio ¦ Schreibtisch wechseln ¦ Cambia desktop ¦ Mudar de secretária ¦ Zmień biurko ¦ Bureau wisselen
 [illisible] ¦ [illegible] ¦ [ilegible] ¦ [unleserlich] ¦ [illeggibile] ¦ [ilegível] ¦ [nieczytelne] ¦ [onleesbaar]
-Chez ¦ With ¦ Con ¦ Bei ¦ Presso ¦ Em casa de ¦ U ¦ Bij
+Chez ¦ At ¦ En casa de ¦ Bei ¦ Presso ¦ Em casa de ¦ U ¦ Bij
 Quand (ex. 1923) ¦ When (e.g. 1923) ¦ Cuándo (p. ej. 1923) ¦ Wann (z. B. 1923) ¦ Quando (es. 1923) ¦ Quando (ex.: 1923) ¦ Kiedy (np. 1923) ¦ Wanneer (bijv. 1923)
 Bijou, meuble, livre ¦ Jewel, piece of furniture, book ¦ Joya, mueble, libro ¦ Schmuck, Möbelstück, Buch ¦ Gioiello, mobile, libro ¦ Joia, móvel, livro ¦ Klejnot, mebel, książka ¦ Sieraad, meubel, boek
 Photos, enregistrements ¦ Photos, recordings ¦ Fotos, grabaciones ¦ Fotos, Aufnahmen ¦ Foto, registrazioni ¦ Fotos, gravações ¦ Zdjęcia, nagrania ¦ Foto’s, opnames
@@ -1000,7 +1013,9 @@ Commune : A → Z ¦ Commune: A → Z ¦ Municipio: A → Z ¦ Gemeinde: A → Z
 Commune : Z → A ¦ Commune: Z → A ¦ Municipio: Z → A ¦ Gemeinde: Z → A ¦ Comune: Z → A ¦ Concelho: Z → A ¦ Gmina: Z → A ¦ Gemeente: Z → A
 Adresse locale ¦ Local address ¦ Dirección local ¦ Lokale Adresse ¦ Indirizzo locale ¦ Morada local ¦ Adres lokalny ¦ Lokaal adres
 Proposition ¦ Suggestion ¦ Propuesta ¦ Vorschlag ¦ Proposta ¦ Sugestão ¦ Propozycja ¦ Voorstel
+Tarif ¦ Price ¦ Tarifa ¦ Tarif ¦ Tariffa ¦ Tarifa ¦ Cennik ¦ Tarief
 Fusionner maintenant ? ¦ Merge now? ¦ ¿Fusionar ahora? ¦ Jetzt zusammenführen? ¦ Unire ora? ¦ Fundir agora? ¦ Scalić teraz? ¦ Nu samenvoegen?
+Tigre ¦ Tiger ¦ Tigre ¦ Tiger ¦ Tigre ¦ Tigre ¦ Tygrys ¦ Tijger
 Erreur inconnue ¦ Unknown error ¦ Error desconocido ¦ Unbekannter Fehler ¦ Errore sconosciuto ¦ Erro desconhecido ¦ Nieznany błąd ¦ Onbekende fout
 Dossier de sauvegarde ¦ Backup folder ¦ Carpeta de copia de seguridad ¦ Sicherungsordner ¦ Cartella di backup ¦ Pasta de cópia de segurança ¦ Folder kopii zapasowej ¦ Back-upmap
 Graphiques — Diagrammes ¦ Charts — Diagrams ¦ Gráficos — Diagramas ¦ Grafiken — Diagramme ¦ Grafici — Diagrammi ¦ Gráficos — Diagramas ¦ Wykresy — Diagramy ¦ Grafieken — Diagrammen
@@ -1018,6 +1033,7 @@ Artiste texte ¦ Artist text ¦ Texto de artista ¦ Text Künstler ¦ Testo dell
 (commune actuelle) ¦ (present-day commune) ¦ (municipio actual) ¦ (heutige Gemeinde) ¦ (comune attuale) ¦ (concelho atual) ¦ (obecna gmina) ¦ (huidige gemeente)
 Anniversaire de mariage ¦ Wedding anniversary ¦ Aniversario de boda ¦ Hochzeitstag ¦ Anniversario di matrimonio ¦ Aniversário de casamento ¦ Rocznica ślubu ¦ Huwelijksverjaardag
 Anniversaire de naissance ¦ Birth anniversary ¦ Cumpleaños ¦ Geburtstag ¦ Anniversario di nascita ¦ Aniversário de nascimento ¦ Rocznica urodzin ¦ Geboortedag
+Permis ¦ Permit ¦ Permiso ¦ Genehmigung ¦ Permesso ¦ Licença ¦ Zezwolenie ¦ Vergunning
 Recherche de doublons ¦ Duplicate search ¦ Búsqueda de duplicados ¦ Dublettensuche ¦ Ricerca di doppioni ¦ Pesquisa de duplicados ¦ Wyszukiwanie duplikatów ¦ Zoeken naar dubbele profielen
 Lecture manuscrite locale ¦ Reading handwriting locally ¦ Lectura local de manuscritos ¦ Lokale Handschrifterkennung ¦ Lettura locale di manoscritti ¦ Leitura local de manuscritos ¦ Lokalne odczytywanie pisma ręcznego ¦ Lokaal handschrift lezen
 Identifier ¦ Identify ¦ Identificar ¦ Identifizieren ¦ Identifica ¦ Identificar ¦ Rozpoznaj ¦ Identificeren
@@ -1124,6 +1140,7 @@ Inventaire famille ¦ Family inventory ¦ Inventario de familia ¦ Familieninven
 Ancien n° ¦ Old no. ¦ N.º antiguo ¦ Alte Nr. ¦ Vecchio n° ¦ N.º antigo ¦ Dawny nr ¦ Oud nr.
 Titre A → Z ¦ Title A → Z ¦ Título A → Z ¦ Titel A → Z ¦ Titolo A → Z ¦ Título A → Z ¦ Tytuł A → Z ¦ Titel A → Z
 Titre Z → A ¦ Title Z → A ¦ Título Z → A ¦ Titel Z → A ¦ Titolo Z → A ¦ Título Z → A ¦ Tytuł Z → A ¦ Titel Z → A
+Commissaire ¦ Curator ¦ Comisario ¦ Kurator ¦ Curatore ¦ Comissário ¦ Kurator ¦ Commissaris
 Affiche, photos ¦ Poster, photos ¦ Cartel, fotos ¦ Plakat, Fotos ¦ Manifesto, foto ¦ Cartaz, fotos ¦ Plakat, zdjęcia ¦ Affiche, foto’s
 Vue de salle ¦ Exhibition room view ¦ Vista de sala ¦ Ansicht des Saals ¦ Vista della sala ¦ Vista da sala ¦ Widok sali ¦ Zaalbeeld
 # artist books
@@ -1134,9 +1151,11 @@ Critiques, articles ¦ Reviews, articles ¦ Críticas, artículos ¦ Rezensionen
 Mon exemplaire ¦ My copy ¦ Mi ejemplar ¦ Mein Exemplar ¦ La mia copia ¦ O meu exemplar ¦ Mój egzemplarz ¦ Mijn exemplaar
 Autres exemplaires (double, triple…) ¦ Other copies (second, third…) ¦ Otros ejemplares (doble, triple…) ¦ Weitere Exemplare (zweites, drittes …) ¦ Altre copie (seconda, terza…) ¦ Outros exemplares (segundo, terceiro…) ¦ Inne egzemplarze (druga, trzecia…) ¦ Andere exemplaren (tweede, derde…)
 Exemplaire de ¦ Copy of ¦ Ejemplar de ¦ Exemplar von ¦ Copia di ¦ Exemplar de ¦ Egzemplarz z ¦ Exemplaar van
+Agent ¦ Agent ¦ Agente ¦ Agent ¦ Agente ¦ Agente ¦ Agent ¦ Agent
 Logo, photos ¦ Logo, photos ¦ Logo, fotos ¦ Logo, Fotos ¦ Logo, foto ¦ Logótipo, fotos ¦ Logo, zdjęcia ¦ Logo, foto’s
 # artist catalogue
 Mon ordre ¦ My order ¦ Mi orden ¦ Meine Reihenfolge ¦ Il mio ordine ¦ A minha ordem ¦ Mój porządek ¦ Mijn volgorde
+Notices ¦ Catalogue entries ¦ Fichas ¦ Katalogeinträge ¦ Schede ¦ Notas ¦ Opisy ¦ Vermeldingen (catalogus)
 Discographie ¦ Discography ¦ Discografía ¦ Diskografie ¦ Discografia ¦ Discografia ¦ Dyskografia ¦ Discografie
 {x} · environ {y} pages ¦ {x} · about {y} pages ¦ {x} · unas {y} páginas ¦ {x} · etwa {y} Seiten ¦ {x} · circa {y} pagine ¦ {x} · cerca de {y} páginas ¦ {x} · ok. {y} stron ¦ {x} · ongeveer {y} pagina’s
 (≈ {x} pages) ¦ (≈ {x} pages) ¦ (≈ {x} páginas) ¦ (≈ {x} Seiten) ¦ (≈ {x} pagine) ¦ (≈ {x} páginas) ¦ (≈ {x} stron) ¦ (≈ {x} pagina’s)
@@ -1177,7 +1196,7 @@ Grenier, caisse n° 3 ¦ Attic, box no. 3 ¦ Desván, caja n.º 3 ¦ Dachboden, 
 (celle-ci) ¦ (this one) ¦ (esta) ¦ (diese hier) ¦ (questa) ¦ (esta) ¦ (ta) ¦ (deze)
 Mesure, rythme ¦ Time signature, rhythm ¦ Compás, ritmo ¦ Takt, Rhythmus ¦ Misura, ritmo ¦ Compasso, ritmo ¦ Takt, rytm ¦ Maatsoort, ritme
 Partitions ¦ Sheet music ¦ Partituras ¦ Noten ¦ Spartiti ¦ Partituras ¦ Nuty ¦ Bladmuziek
-Reprises ¦ Cover versions ¦ Versiones ¦ Coverversionen ¦ Cover ¦ Regravações ¦ Covery ¦ Covers
+Reprises ¦ Revivals ¦ Reposiciones ¦ Wiederaufnahmen ¦ Riprese ¦ Reposições ¦ Wznowienia ¦ Hernemingen
 Prise retenue ¦ Chosen take ¦ Toma elegida ¦ Ausgewählte Aufnahme ¦ Versione scelta ¦ Take escolhido ¦ Wybrane ujęcie ¦ Gekozen take
 Concert ¦ Concert ¦ Concierto ¦ Konzert ¦ Concerto ¦ Concerto ¦ Koncert ¦ Concert
 # artist music
@@ -1286,7 +1305,7 @@ Où et quand es-tu né(e) ? ¦ Where and when were you born? ¦ ¿Dónde y cuán
 Comment s’appelaient tes parents et tes grands-parents ? ¦ What were your parents’ and grandparents’ names? ¦ ¿Cómo se llamaban tus padres y tus abuelos? ¦ Wie hießen deine Eltern und Großeltern? ¦ Come si chiamavano i tuoi genitori e i tuoi nonni? ¦ Como se chamavam os teus pais e avós? ¦ Jak nazywali się rodzice i dziadkowie? ¦ Hoe heetten je ouders en grootouders?
 Quel métier faisaient-ils ? ¦ What work did they do? ¦ ¿A qué se dedicaban? ¦ Welchen Beruf hatten sie? ¦ Che lavoro facevano? ¦ Que profissão tinham? ¦ Jaki zawód wykonywali? ¦ Welk beroep oefenden ze uit?
 Quelles photos ou quels papiers as-tu gardés ? ¦ Which photos or papers have you kept? ¦ ¿Qué fotos o papeles has conservado? ¦ Welche Fotos oder Papiere hast du aufbewahrt? ¦ Quali foto o quali carte hai conservato? ¦ Que fotos ou papéis guardaste? ¦ Jakie zdjęcia lub papiery zachowano? ¦ Welke foto’s of papieren heb je bewaard?
-vers 1850 ¦ around 1850 ¦ hacia 1850 ¦ um 1850 ¦ verso il 1850 ¦ por volta de 1850 ¦ około 1850 ¦ rond 1850
+vers 1850 ¦ about 1850 ¦ hacia 1850 ¦ um 1850 ¦ verso il 1850 ¦ por volta de 1850 ¦ około 1850 r. ¦ rond 1850
 # blocs communs5
 C’est sûr ¦ Certain ¦ Seguro ¦ Sicher ¦ È sicuro ¦ É certo ¦ Pewne ¦ Zeker
 Une idée ¦ An idea ¦ Una idea ¦ Eine Idee ¦ Un’idea ¦ Uma ideia ¦ Pomysł ¦ Een idee
@@ -1300,6 +1319,8 @@ Titre, couleur, image ¦ Title, colour, image ¦ Título, color, imagen ¦ Titel
 Affectations ¦ Postings ¦ Destinos ¦ Dienststellen ¦ Incarichi ¦ Colocações ¦ Przydziały ¦ Opdrachten
 12 mars 1979 ¦ 12 March 1979 ¦ 12 de marzo de 1979 ¦ 12. März 1979 ¦ 12 marzo 1979 ¦ 12 de março de 1979 ¦ 12 marca 1979 ¦ 12 maart 1979
 Patente ¦ Trading licence ¦ Licencia de comercio ¦ Gewerbeschein ¦ Licenza commerciale ¦ Licença ¦ Licencja handlowa ¦ Patent
+# blocs enquetes 2b
+Greffier ¦ Court clerk ¦ Secretario judicial ¦ Gerichtsschreiber ¦ Cancelliere ¦ Escrivão ¦ Sekretarz sądowy ¦ Griffier
 # blocs modeles 3
 Âges et durées calculés ¦ Calculated ages and durations ¦ Edades y duraciones calculadas ¦ Berechnete Alter und Dauern ¦ Età e durate calcolate ¦ Idades e durações calculadas ¦ Obliczone wieki i czasy trwania ¦ Berekende leeftijden en duren
 # blocs personne plus
@@ -1645,6 +1666,7 @@ Format de page {x} ¦ Page size {x} ¦ Tamaño de página {x} ¦ Seitenformat {x
 Sans-nom ¦ Nameless ¦ Sin nombre ¦ Namenlos ¦ Senza nome ¦ Sem nome ¦ Bez nazwy ¦ Naamloos
 Les environs ¦ The surroundings ¦ Los alrededores ¦ Die Umgebung ¦ I dintorni ¦ Os arredores ¦ Okolice ¦ De omgeving
 # bunker
+Moral ¦ Morale ¦ Moral ¦ Moral ¦ Morale ¦ Moral ¦ Morale ¦ Moraal
 Pièges posés. ¦ Traps set. ¦ Trampas puestas. ¦ Fallen gestellt. ¦ Trappole piazzate. ¦ Armadilhas montadas. ¦ Pułapki założone. ¦ Valstrikken geplaatst.
 Jours tenus ¦ Days survived ¦ Días aguantados ¦ Überlebte Tage ¦ Giorni resistiti ¦ Dias resistidos ¦ Dni przetrwane ¦ Dagen overleefd
 # cadastre
@@ -1660,6 +1682,8 @@ Rubriques ¦ Sections ¦ Apartados ¦ Rubriken ¦ Voci ¦ Rubricas ¦ Rubryki ¦
 Calculer cet exemple ¦ Calculate this example ¦ Calcular este ejemplo ¦ Dieses Beispiel berechnen ¦ Calcola questo esempio ¦ Calcular este exemplo ¦ Oblicz ten przykład ¦ Dit voorbeeld berekenen
 # calendar more
 Samedi saint ¦ Holy Saturday ¦ Sábado santo ¦ Karsamstag ¦ Sabato santo ¦ Sábado de Aleluia ¦ Wielka Sobota ¦ Stille Zaterdag
+Prime ¦ Bonus ¦ Prima ¦ Prämie ¦ Bonus ¦ Bónus ¦ Premia ¦ Bonus
+Tierce ¦ Terce ¦ Tercia ¦ Terz ¦ Terza ¦ Tércia ¦ Tercja ¦ Terts
 Vêpres ¦ Vespers ¦ Vísperas ¦ Vesper ¦ Vespri ¦ Vésperas ¦ Nieszpory ¦ Vespers
 Complies ¦ Compline ¦ Completas ¦ Komplet ¦ Compieta ¦ Completas ¦ Kompleta ¦ Completen
 tournois ¦ tournois ¦ tornés ¦ tournois ¦ tornesi ¦ tornesas ¦ tournois ¦ tournois
@@ -1718,6 +1742,7 @@ Ligne de liste ¦ List row ¦ Fila de lista ¦ Listenzeile ¦ Riga di elenco ¦ 
 Élément de l’Atelier ¦ Workshop item ¦ Elemento del Taller ¦ Element der Werkstatt ¦ Elemento del Laboratorio ¦ Item do Atelier ¦ Element warsztatu ¦ Item van de Werkplaats
 Le Tableur ¦ The Spreadsheet ¦ La Hoja de cálculo ¦ Die Tabelle ¦ Il Foglio di calcolo ¦ A folha de cálculo ¦ Arkusz kalkulacyjny ¦ Het rekenblad
 # controle
+Curieux ¦ Curious ¦ Curioso ¦ Neugierig ¦ Curioso ¦ Curioso ¦ Ciekawy ¦ Nieuwsgierig
 Impossible ¦ Impossible ¦ Imposible ¦ Unmöglich ¦ Impossibile ¦ Impossível ¦ Niemożliwe ¦ Onmogelijk
 Voyages impossibles ¦ Impossible journeys ¦ Viajes imposibles ¦ Unmögliche Reisen ¦ Viaggi impossibili ¦ Viagens impossíveis ¦ Niemożliwe podróże ¦ Onmogelijke reizen
 Commune pas encore ou plus là ¦ Commune not yet or no longer there ¦ Municipio que todavía no existe o que ya no existe ¦ Gemeinde noch nicht oder nicht mehr da ¦ Comune non ancora o non più presente ¦ Concelho ainda não ou já não existe ¦ Gmina jeszcze lub już nie istnieje ¦ Gemeente nog niet of niet meer aanwezig
@@ -1751,6 +1776,7 @@ Inviter {nom} ¦ Invite {nom} ¦ Invitar a {nom} ¦ {nom} einladen ¦ Invita {no
 # creations
 Livres, articles ¦ Books, articles ¦ Libros, artículos ¦ Bücher, Artikel ¦ Libri, articoli ¦ Livros, artigos ¦ Książki, artykuły ¦ Boeken, artikelen
 Peintures, sculptures, photos ¦ Paintings, sculptures, photos ¦ Pinturas, esculturas, fotos ¦ Gemälde, Skulpturen, Fotos ¦ Dipinti, sculture, foto ¦ Pinturas, esculturas, fotos ¦ Obrazy, rzeźby, zdjęcia ¦ Schilderijen, beelden, foto’s
+Domaine ¦ Field ¦ Ámbito ¦ Bereich ¦ Campo ¦ Domínio ¦ Dziedzina ¦ Vakgebied
 Niveau, mention ¦ Level, honours ¦ Nivel, mención ¦ Stufe, Auszeichnung ¦ Livello, menzione ¦ Nível, menção ¦ Poziom, wyróżnienie ¦ Niveau, vermelding
 # dates feter
 Anniversaire rond ¦ Milestone birthday ¦ Cumpleaños redondo ¦ Runder Geburtstag ¦ Compleanno tondo ¦ Aniversário redondo ¦ Okrągła rocznica urodzin ¦ Ronde verjaardag
@@ -1770,6 +1796,7 @@ Ne plus rattacher ¦ Unlink ¦ Desvincular ¦ Nicht mehr verknüpfen ¦ Non coll
 Garder ce numéro ¦ Keep this number ¦ Mantener este número ¦ Diese Nummer behalten ¦ Tieni questo numero ¦ Manter este número ¦ Zachowaj ten numer ¦ Dit nummer behouden
 actes {x}{y} ¦ records {x}{y} ¦ actas {x}{y} ¦ Urkunden {x}{y} ¦ atti {x}{y} ¦ atos {x}{y} ¦ aktów {x}{y} ¦ akten {x}{y}
 # diagram adn chiffres
+Artisan ¦ Craftsman ¦ Artesano ¦ Handwerker ¦ Artigiano ¦ Artesão ¦ Rzemieślnik ¦ Ambachtsman
 Père {x} → {y} {z} ¦ Father {x} → {y} {z} ¦ Padre {x} → {y} {z} ¦ Vater {x} → {y} {z} ¦ Padre {x} → {y} {z} ¦ Pai {x} → {y} {z} ¦ Ojciec {x} → {y} {z} ¦ Vader {x} → {y} {z}
 Mes correspondances ADN — {x} ¦ My DNA matches — {x} ¦ Mis coincidencias de ADN — {x} ¦ Meine DNA-Übereinstimmungen — {x} ¦ Le mie corrispondenze DNA — {x} ¦ As minhas correspondências de ADN — {x} ¦ Moje dopasowania DNA — {x} ¦ Mijn DNA-matches — {x}
 # diagram cartes mots a def
@@ -1778,6 +1805,7 @@ Mes correspondances ADN — {x} ¦ My DNA matches — {x} ¦ Mis coincidencias d
 Grand hiver de 1709 ¦ Great winter of 1709 ¦ Gran invierno de 1709 ¦ Großer Winter von 1709 ¦ Grande inverno del 1709 ¦ Grande inverno de 1709 ¦ Wielka zima 1709 ¦ De Grote Winter van 1709
 # diagram cartes plus5
 Classe 1912 ¦ Class of 1912 ¦ Quinta de 1912 ¦ Jahrgang 1912 ¦ Classe 1912 ¦ Classe de 1912 ¦ Rocznik 1912 ¦ Klas 1912
+Volontaire ¦ Volunteer ¦ Voluntario ¦ Freiwilliger ¦ Volontario ¦ Voluntário ¦ Ochotnik ¦ Vrijwilliger
 # diagram cartes plus8
 Atelier de porcelaine ¦ Porcelain workshop ¦ Taller de porcelana ¦ Porzellanwerkstatt ¦ Laboratorio di porcellana ¦ Oficina de porcelana ¦ Warsztat porcelany ¦ Porseleinwerkplaats
 # diagram cartes
@@ -1799,6 +1827,7 @@ Suites de couches ¦ Complications of childbirth ¦ Complicaciones del parto ¦ 
 # diagram etonnants c def
 Guerres traversées ¦ Wars lived through ¦ Guerras vividas ¦ Durchlebte Kriege ¦ Guerre attraversate ¦ Guerras atravessadas ¦ Przeżyte wojny ¦ Oorlogen die werden meegemaakt
 Valet de ferme ¦ Farm hand ¦ Mozo de labranza ¦ Knecht ¦ Garzone di fattoria ¦ Moço de lavoura ¦ Parobek ¦ Knecht op een boerderij
+Labours ¦ Ploughing ¦ Labores ¦ Feldarbeit ¦ Arature ¦ Lavouras ¦ Orka ¦ Ploegen
 Au coin du feu ¦ By the fireside ¦ Junto a la lumbre ¦ Am Kaminfeuer ¦ Accanto al focolare ¦ À lareira ¦ Przy kominku ¦ Bij het haardvuur
 Peut contenir des traces de Normands. ¦ May contain traces of Normans. ¦ Puede contener rastros de normandos. ¦ Kann Spuren von Normannen enthalten. ¦ Può contenere tracce di Normanni. ¦ Pode conter vestígios de normandos. ¦ Może zawierać ślady Normanów. ¦ Kan sporen van Noormannen bevatten.
 # diagram etonnants d def
@@ -1814,6 +1843,8 @@ Mort avant {x} ans (rond vide ✝) ¦ Died before age {x} (empty circle ✝) ¦ 
 Colorer selon ¦ Colour by ¦ Colorear según ¦ Färben nach ¦ Colora per ¦ Colorir segundo ¦ Kolorowanie według ¦ Kleuren op basis van
 Mariages entre familles (noms de famille) ¦ Marriages between families (surnames) ¦ Matrimonios entre familias (apellidos) ¦ Heiraten zwischen Familien (Familiennamen) ¦ Matrimoni tra famiglie (cognomi) ¦ Casamentos entre famílias (apelidos) ¦ Małżeństwa między rodzinami (nazwiska) ¦ Huwelijken tussen families (familienamen)
 Autres ensembles ¦ Other sets ¦ Otros conjuntos ¦ Weitere Mengen ¦ Altri insiemi ¦ Outros conjuntos ¦ Inne zbiory ¦ Andere sets
+Janvier ¦ January ¦ Enero ¦ Januar ¦ Gennaio ¦ Janeiro ¦ Styczeń ¦ Januari
+Juillet ¦ July ¦ Julio ¦ Juli ¦ Luglio ¦ Julho ¦ Lipiec ¦ Juli
 Septembre ¦ September ¦ Septiembre ¦ September ¦ Settembre ¦ Setembro ¦ Wrzesień ¦ September
 Octobre ¦ October ¦ Octubre ¦ Oktober ¦ Ottobre ¦ Outubro ¦ Październik ¦ Oktober
 Novembre ¦ November ¦ Noviembre ¦ November ¦ Novembre ¦ Novembro ¦ Listopad ¦ November
@@ -1903,7 +1934,7 @@ Naissance datée+Décès daté+Lieu de naissance ¦ Dated birth+Dated death+Plac
 # diagram source
 Une image annotée : pas de chiffres. ¦ An annotated image: no figures. ¦ Una imagen anotada: sin cifras. ¦ Ein kommentiertes Bild: keine Zahlen. ¦ Un’immagine annotata: niente cifre. ¦ Uma imagem anotada: sem números. ¦ Obraz z adnotacjami: bez liczb. ¦ Een geannoteerde afbeelding: geen cijfers.
 # diagram vie
-Fratries ¦ Sibling groups ¦ Grupos de hermanos ¦ Geschwistergruppen ¦ Gruppi di fratelli ¦ Grupos de irmãos ¦ Rodzeństwo ¦ Broersgroepen
+Fratries ¦ Sibling groups ¦ Grupos de hermanos ¦ Geschwistergruppen ¦ Gruppi di fratelli ¦ Grupos de irmãos ¦ Rodzeństwo ¦ Broers en zussen
 Veufs (hommes) ¦ Widowers (men) ¦ Viudos (hombres) ¦ Witwer (Männer) ¦ Vedovi (uomini) ¦ Viúvos (homens) ¦ Wdowcy (mężczyźni) ¦ Weduwnaars (mannen)
 Veuves (femmes) ¦ Widows (women) ¦ Viudas (mujeres) ¦ Witwen (Frauen) ¦ Vedove (donne) ¦ Viúvas (mulheres) ¦ Wdowy (kobiety) ¦ Weduwen (vrouwen)
 # diagrams render
@@ -1926,6 +1957,8 @@ Sosa {x}-{y} : {z} & {v} ¦ Sosa {x}-{y}: {z} & {v} ¦ Sosa {x}-{y}: {z} & {v} �
 Grappe {x} ({nom}) ¦ Cluster {x} ({nom}) ¦ Racimo {x} ({nom}) ¦ Gruppe {x} ({nom}) ¦ Gruppo {x} ({nom}) ¦ Grupo {x} ({nom}) ¦ Skupisko {x} ({nom}) ¦ Cluster {x} ({nom})
 # document lu c
 Ses témoins sont du même métier ¦ Their witnesses are in the same trade ¦ Sus testigos son del mismo oficio ¦ Die Zeugen sind vom selben Beruf. ¦ I suoi testimoni fanno lo stesso mestiere ¦ As testemunhas são do mesmo ofício ¦ Świadkowie są z tego samego zawodu. ¦ Zijn of haar getuigen hebben hetzelfde beroep
+# donnees ouvertes plus
+Romans ¦ Novels ¦ Novelas ¦ Romane ¦ Romanzi ¦ Romances ¦ Powieści ¦ Romans
 # echanges
 Correspondants (registre de courriers) ¦ Correspondents (letter register) ¦ Corresponsales (registro de cartas) ¦ Korrespondenten (Briefregister) ¦ Corrispondenti (registro delle lettere) ¦ Correspondentes (registo de correio) ¦ Korespondenci (rejestr listów) ¦ Correspondenten (brievenregister)
 Trop gros ¦ Too large ¦ Demasiado grande ¦ Zu groß ¦ Troppo grande ¦ Demasiado grande ¦ Za duże ¦ Te groot
@@ -2006,6 +2039,8 @@ Exercices ¦ Exercises ¦ Ejercicios ¦ Übungen ¦ Esercizi ¦ Exercícios ¦ �
 Cerceau ¦ Hoop ¦ Aro ¦ Reifen ¦ Cerchio ¦ Aro ¦ Obręcz ¦ Hoepel
 # enquete photo plaques data
 Je me souviens ¦ Je me souviens ¦ Je me souviens ¦ Je me souviens ¦ Je me souviens ¦ Je me souviens ¦ Pamiętam ¦ Je me souviens
+# enquete photo plaques
+Coque ¦ Hull ¦ Casco ¦ Rumpf ¦ Scafo ¦ Casco ¦ Kadłub ¦ Romp
 # enquete photo
 Visages (sur l’ordinateur) ¦ Faces (on the computer) ¦ Caras (en el ordenador) ¦ Gesichter (auf dem Computer) ¦ Volti (sul computer) ¦ Rostos (no computador) ¦ Twarze (na komputerze) ¦ Gezichten (op de computer)
 Essai de police ¦ Font tester ¦ Prueba de fuente ¦ Schriftprobe ¦ Prova di carattere ¦ Teste de tipo de letra ¦ Test czcionki ¦ Lettertype-test
@@ -2039,6 +2074,7 @@ Aucune bataille connue à moins de 15 km de ce lieu. ¦ No known battle within 1
 Aucune voie romaine connue à moins de 2 km. ¦ No known Roman road within 2 km. ¦ Ninguna vía romana conocida a menos de 2 km. ¦ Keine bekannte Römerstraße innerhalb von 2 km. ¦ Nessuna via romana nota entro 2 km. ¦ Nenhuma via romana conhecida a menos de 2 km. ¦ Brak znanej drogi rzymskiej w promieniu 2 km. ¦ Geen bekende Romeinse weg binnen 2 km.
 Aucun phare dont la lumière arrivait jusqu’ici. ¦ No lighthouse whose light reached this far. ¦ Ningún faro cuya luz llegara hasta aquí. ¦ Kein Leuchtturm, dessen Licht bis hierher reichte. ¦ Nessun faro la cui luce arrivasse fin qui. ¦ Nenhum farol cuja luz chegasse até aqui. ¦ Brak latarni, której światło docierało tak daleko. ¦ Geen vuurtoren wiens licht tot hier reikte.
 # house lib
+Portes ¦ Doors ¦ Puertas ¦ Türen ¦ Porte ¦ Portas ¦ Drzwi ¦ Deuren
 Tiroirs ¦ Drawers ¦ Cajones ¦ Schubladen ¦ Cassetti ¦ Gavetas ¦ Szuflady ¦ Lades
 ex. vers 1880 ¦ e.g. about 1880 ¦ p. ej. hacia 1880 ¦ z. B. um 1880 ¦ es. verso il 1880 ¦ ex.: por volta de 1880 ¦ np. około 1880 ¦ bijv. rond 1880
 Quaternius — packs 3D (meubles, ferme, nature…) ¦ Quaternius — 3D packs (furniture, farm, nature…) ¦ Quaternius — paquetes 3D (muebles, granja, naturaleza…) ¦ Quaternius — 3D-Pakete (Möbel, Bauernhof, Natur …) ¦ Quaternius — pacchetti 3D (mobili, fattoria, natura…) ¦ Quaternius — pacotes 3D (mobiliário, quinta, natureza…) ¦ Quaternius — zestawy 3D (meble, gospodarstwo, natura…) ¦ Quaternius — 3D-pakketten (meubels, boerderij, natuur…)
@@ -2147,6 +2183,7 @@ Le récit s’écrit ¦ Writing the story ¦ El relato se escribe ¦ Die Geschic
 {x} est peut-être encore en vie : ce récit parle d’une personne vivante. Demande-lui son accord avant de le partager. ¦ {x} may still be alive: this account is about a living person. Ask their permission before sharing it. ¦ {x} quizá siga con vida: este relato habla de una persona viva. Pídele su permiso antes de compartirlo. ¦ {x} lebt vielleicht noch: Diese Geschichte handelt von einer lebenden Person. Frag sie um Erlaubnis, bevor du sie teilst. ¦ {x} potrebbe essere ancora in vita: questo racconto parla di una persona viva. Chiedi il suo consenso prima di condividerlo. ¦ {x} pode ainda estar vivo(a): esta narrativa fala de uma pessoa viva. Pede-lhe autorização antes de a partilhar. ¦ {x} może być jeszcze żywy: ta historia dotyczy żyjącej osoby. Poproś o zgodę przed udostępnieniem. ¦ {x} leeft misschien nog: dit verhaal gaat over een levend persoon. Vraag die persoon om toestemming voordat je het deelt.
 # keynote
 Ligne droite ¦ Straight line ¦ Línea recta ¦ Gerade Linie ¦ Linea retta ¦ Linha reta ¦ Linia prosta ¦ Rechte lijn
+Voile ¦ Sailing ¦ Velo ¦ Segeln ¦ Vela ¦ Vela ¦ Żeglarstwo ¦ Zeilen
 {x} · {y} × {z} points ¦ {x} · {y} × {z} points ¦ {x} · {y} × {z} puntos ¦ {x} · {y} × {z} Punkte ¦ {x} · {y} × {z} punti ¦ {x} · {y} × {z} pontos ¦ {x} · {y} × {z} punktów ¦ {x} · {y} × {z} punten
 {nom} — diapositive {x} ¦ {nom} — slide {x} ¦ {nom} — diapositiva {x} ¦ {nom} — Folie {x} ¦ {nom} — diapositiva {x} ¦ {nom} — diapositivo {x} ¦ {nom} — slajd {x} ¦ {nom} — dia {x}
 # layout
@@ -2285,6 +2322,7 @@ Transcription sur mon serveur ¦ Transcription on my server ¦ Transcripción en
 Clé de secours de la copie en ligne ¦ Recovery key for the online copy ¦ Clave de recuperación de la copia en línea ¦ Wiederherstellungsschlüssel der Online-Kopie ¦ Chiave di recupero della copia online ¦ Chave de recuperação da cópia em linha ¦ Klucz awaryjny kopii online ¦ Herstelsleutel van de online kopie
 # meteo
 Gris, de la pluie dans la région ¦ Grey, with rain in the region ¦ Gris, con lluvia en la región ¦ Grau, Regen in der Region ¦ Grigio, con pioggia nella zona ¦ Cinzento, com chuva na região ¦ Szaro, w regionie pada deszcz ¦ Grijs, met regen in de streek
+Matin ¦ Morning ¦ Mañana ¦ Morgen ¦ Mattina ¦ Manhã ¦ Rano ¦ Ochtend
 vent ¦ wind ¦ viento ¦ Wind ¦ vento ¦ vento ¦ wiatr ¦ wind
 Entre −450 et 8 900 m. ¦ Between −450 and 8,900 m. ¦ Entre −450 y 8 900 m. ¦ Zwischen −450 und 8.900 m. ¦ Tra −450 e 8 900 m. ¦ Entre −450 e 8 900 m. ¦ Od −450 do 8 900 m. ¦ Tussen −450 en 8.900 m.
 Altitude impossible. ¦ Impossible altitude. ¦ Altitud imposible. ¦ Unmögliche Höhe. ¦ Altitudine impossibile. ¦ Altitude impossível. ¦ Niemożliwa wysokość. ¦ Hoogte onmogelijk.
@@ -2372,8 +2410,10 @@ Enseigne, raison sociale ¦ Shop sign, business name ¦ Rótulo, razón social �
 Adresse de la boutique ou de l’atelier ¦ Address of the shop or workshop ¦ Dirección de la tienda o del taller ¦ Adresse des Geschäfts oder der Werkstatt ¦ Indirizzo del negozio o del laboratorio ¦ Morada da loja ou da oficina ¦ Adres sklepu lub warsztatu ¦ Adres van de winkel of werkplaats
 Patente (classe, montant) ¦ Business licence tax (class, amount) ¦ Patente (clase, importe) ¦ Gewerbesteuer (Klasse, Betrag) ¦ Patente (classe, importo) ¦ Patente (classe, montante) ¦ Patent (klasa, kwota) ¦ Patentbelasting (klasse, bedrag)
 Registre du commerce (numéro, greffe) ¦ Trade register (number, registry) ¦ Registro mercantil (número, secretaría) ¦ Handelsregister (Nummer, Gerichtsschreiberei) ¦ Registro delle imprese (numero, cancelleria) ¦ Registo comercial (número, cartório) ¦ Rejestr handlowy (numer, kancelaria) ¦ Handelsregister (nummer, griffie)
+Apprenti ¦ Apprentice ¦ Aprendiz ¦ Lehrling ¦ Apprendista ¦ Aprendiz ¦ Praktykant ¦ Leerling
 Clients, produits, souvenirs ¦ Customers, products, memories ¦ Clientes, productos, recuerdos ¦ Kunden, Produkte, Erinnerungen ¦ Clienti, prodotti, ricordi ¦ Clientes, produtos, lembranças ¦ Klienci, produkty, wspomnienia ¦ Klanten, producten, herinneringen
 Photos, factures, en-têtes ¦ Photos, invoices, letterheads ¦ Fotos, facturas, membretes ¦ Fotos, Rechnungen, Briefköpfe ¦ Foto, fatture, intestazioni ¦ Fotos, faturas, cabeçalhos ¦ Zdjęcia, faktury, nagłówki ¦ Foto’s, facturen, briefhoofden
+Postes ¦ Postal service ¦ Correos ¦ Post ¦ Poste ¦ Correios ¦ Poczta ¦ Post
 Instruction publique ¦ State education ¦ Enseñanza pública ¦ Öffentlicher Unterricht ¦ Istruzione pubblica ¦ Instrução pública ¦ Oświata publiczna ¦ Openbaar onderwijs
 Gendarmerie ¦ Gendarmerie ¦ Gendarmería ¦ Gendarmerie ¦ Gendarmeria ¦ Gendarmaria ¦ Żandarmeria ¦ Gendarmerie
 Douanes ¦ Customs ¦ Aduanas ¦ Zoll ¦ Dogane ¦ Alfândegas ¦ Cło ¦ Douane
@@ -2453,6 +2493,8 @@ Dossier, photos ¦ File, photos ¦ Expediente, fotos ¦ Akte, Fotos ¦ Fascicolo
 Armoiries, devise, titre. ¦ Coat of arms, motto, title. ¦ Escudo, lema, título. ¦ Wappen, Devise, Titel. ¦ Stemma, motto, titolo. ¦ Armas, divisa, título. ¦ Herb, dewiza, tytuł. ¦ Wapen, devies, titel.
 Photos, lettres ¦ Photos, letters ¦ Fotos, cartas ¦ Fotos, Briefe ¦ Foto, lettere ¦ Fotos, cartas ¦ Zdjęcia, listy ¦ Foto’s, brieven
 Sorti ¦ Date left ¦ Fecha de salida ¦ Ausgetreten ¦ Data di uscita ¦ Saída ¦ Data wyjścia ¦ Vertrokken
+Compagnon ¦ Comrade ¦ Compañero ¦ Kamerad ¦ Compagno ¦ Companheiro ¦ Towarzysz ¦ Kameraad
+Cache ¦ Hideout ¦ Escondite ¦ Versteck ¦ Nascondiglio ¦ Esconderijo ¦ Kryjówka ¦ Schuilplaats
 Cheveux, yeux ¦ Hair, eyes ¦ Pelo, ojos ¦ Haare, Augen ¦ Capelli, occhi ¦ Cabelo, olhos ¦ Włosy, oczy ¦ Haar, ogen
 Recettes, expressions, chansons, surnoms. ¦ Recipes, sayings, songs, nicknames. ¦ Recetas, expresiones, canciones, apodos. ¦ Rezepte, Redewendungen, Lieder, Spitznamen. ¦ Ricette, modi di dire, canzoni, soprannomi. ¦ Receitas, expressões, canções, alcunhas. ¦ Przepisy, powiedzenia, piosenki, przezwiska. ¦ Recepten, uitdrukkingen, liedjes, bijnamen.
 Adresse, quartier ¦ Address, district ¦ Dirección, barrio ¦ Adresse, Viertel ¦ Indirizzo, quartiere ¦ Morada, bairro ¦ Adres, dzielnica ¦ Adres, buurt
@@ -2464,6 +2506,7 @@ recensement particulier ¦ special census ¦ censo particular ¦ besondere Volks
 Recensement particulier ¦ Special census ¦ Censo particular ¦ Besondere Volkszählung ¦ Censimento particolare ¦ Recenseamento particular ¦ Spis szczególny ¦ Bijzondere volkstelling
 Commune A → Z ¦ Town A → Z ¦ Municipio A → Z ¦ Gemeinde A → Z ¦ Comune A → Z ¦ Concelho A → Z ¦ Gmina A → Z ¦ Gemeente A → Z
 Autres fonds ¦ Other base maps ¦ Otros fondos cartográficos ¦ Andere Hintergrundkarten ¦ Altri fondi ¦ Outros fundos ¦ Inne podkłady mapowe ¦ Andere achtergronden
+Foyers ¦ Households ¦ Hogares ¦ Haushalte ¦ Nuclei ¦ Agregados ¦ Gospodarstwa ¦ Huishoudens
 Quel Python utiliser ? ¦ Which Python should I use? ¦ ¿Qué Python usar? ¦ Welches Python verwenden? ¦ Quale Python usare? ¦ Que Python usar? ¦ Którego Pythona użyć? ¦ Welke Python gebruiken?
 Nom contient ¦ Name contains ¦ El nombre contiene ¦ Name enthält ¦ Il nome contiene ¦ O nome contém ¦ Nazwisko zawiera ¦ Naam bevat
 Divorces 1850–1920 ¦ Divorces 1850–1920 ¦ Divorcios 1850–1920 ¦ Scheidungen 1850–1920 ¦ Divorzi 1850–1920 ¦ Divórcios 1850–1920 ¦ Rozwody 1850–1920 ¦ Scheidingen 1850–1920
@@ -2496,6 +2539,7 @@ Son ajouté. ¦ Sound added. ¦ Sonido añadido. ¦ Ton hinzugefügt. ¦ Suono a
 Choisir un objet de famille ¦ Choose a family object ¦ Elegir un objeto de familia ¦ Ein Familienstück wählen ¦ Scegli un oggetto di famiglia ¦ Escolher um objeto de família ¦ Wybierz przedmiot rodzinny ¦ Kies een familievoorwerp
 Ajouter du décor ¦ Add decoration ¦ Añadir decoración ¦ Dekoration hinzufügen ¦ Aggiungi decorazioni ¦ Acrescentar decoração ¦ Dodaj dekorację ¦ Decor toevoegen
 Ajouter une image ¦ Add an image ¦ Añadir una imagen ¦ Bild hinzufügen ¦ Aggiungi un’immagine ¦ Acrescentar uma imagem ¦ Dodaj obraz ¦ Een afbeelding toevoegen
+Cartel ¦ Exhibit label ¦ Cartela ¦ Beschriftung (Schild) ¦ Cartellino ¦ Legenda (cartela) ¦ Podpis wystawowy ¦ Museumbordje
 # musique b
 Artiste de l’album ¦ Album artist ¦ Artista del álbum ¦ Künstler des Albums ¦ Artista dell’album ¦ Artista do álbum ¦ Wykonawca albumu ¦ Artiest van het album
 Numéro de piste ¦ Track number ¦ Número de pista ¦ Titelnummer ¦ Numero di traccia ¦ Número da faixa ¦ Numer utworu ¦ Tracknummer
@@ -2505,13 +2549,15 @@ Sculptures ¦ Sculptures ¦ Esculturas ¦ Skulpturen ¦ Sculture ¦ Esculturas �
 Marbre vert de mer, H. 8 cm ¦ Sea-green marble, H. 8 cm ¦ Mármol verde mar, H. 8 cm ¦ Meergrüner Marmor, H. 8 cm ¦ Marmo verde mare, H. 8 cm ¦ Mármore verde-mar, A. 8 cm ¦ Marmur w kolorze morskiej zieleni, wys. 8 cm ¦ Zeegroene marmer, H. 8 cm
 Cachet ¦ Stamp ¦ Sello ¦ Stempel ¦ Timbro ¦ Carimbo ¦ Pieczęć ¦ Stempel
 Esquisse ¦ Sketch ¦ Boceto ¦ Skizze ¦ Schizzo ¦ Esboço ¦ Szkic ¦ Schets
+Fondeur ¦ Founder (foundry) ¦ Fundidor ¦ Gießer ¦ Fonditore ¦ Fundidor ¦ Odlewnik ¦ Gieter (gieterij)
 Fontes ¦ Casts ¦ Fundiciones ¦ Güsse ¦ Fusioni ¦ Fundições ¦ Odlewy ¦ Gietsels
 Fondue ¦ Cast ¦ Fundida ¦ Gegossen ¦ Fusa ¦ Fundido ¦ Odlany ¦ Gegoten
 Fonte, tirage ¦ Cast, edition ¦ Fundición, tirada ¦ Guss, Auflage ¦ Fusione, tiratura ¦ Fundição, tiragem ¦ Odlew, nakład ¦ Gietsel, oplage
 Fonte ¦ Cast ¦ Fundición ¦ Guss ¦ Fusione ¦ Fundição ¦ Odlew ¦ Gietsel
 Fonte posthume ¦ Posthumous cast ¦ Fundición póstuma ¦ Postumer Guss ¦ Fusione postuma ¦ Fundição póstuma ¦ Odlew pośmiertny ¦ Postuum gietsel
 Affiches ¦ Posters ¦ Carteles ¦ Plakate ¦ Manifesti ¦ Cartazes ¦ Plakaty ¦ Affiches
-Annonce ¦ Advertised ¦ Anunciado ¦ Anzeige ¦ Annuncio ¦ Anúncio ¦ Ogłoszenie ¦ Aankondiging
+Annonce ¦ Announcement ¦ Anuncio ¦ Ankündigung ¦ Annuncio ¦ Anúncio ¦ Ogłoszenie ¦ Aankondiging
+Imprimeur ¦ Printer ¦ Impresor ¦ Drucker ¦ Tipografo ¦ Impressor ¦ Drukarz ¦ Drukker
 Autres formats ¦ Other sizes ¦ Otros formatos ¦ Andere Formate ¦ Altri formati ¦ Outros formatos ¦ Inne formaty ¦ Andere formaten
 Exemplaires connus ¦ Known copies ¦ Ejemplares conocidos ¦ Bekannte Exemplare ¦ Esemplari noti ¦ Exemplares conhecidos ¦ Znane egzemplarze ¦ Bekende exemplaren
 Affiche de campagne · ¦ Campaign poster · ¦ Cartel de campaña · ¦ Wahlplakat · ¦ Manifesto elettorale · ¦ Cartaz de campanha · ¦ Plakat wyborczy · ¦ Verkiezingsaffiche ·
@@ -2523,7 +2569,7 @@ Titre, tempo ¦ Title, tempo ¦ Título, tempo ¦ Titel, Tempo ¦ Titolo, tempo 
 Captation ¦ Stage recording ¦ Grabación de escena ¦ Bühnenaufzeichnung ¦ Registrazione dal vivo ¦ Gravação de espetáculo ¦ Nagranie ze sceny ¦ Opname van een voorstelling
 Reprise ¦ Revival ¦ Reposición ¦ Wiederaufnahme ¦ Riallestimento ¦ Reposição ¦ Wznowienie ¦ Herneming
 Setlist ¦ Set list ¦ Lista de canciones ¦ Setlist ¦ Scaletta ¦ Alinhamento (setlist) ¦ Lista utworów ¦ Setlist
-Inscrite ¦ Registered ¦ Inscrita ¦ Eingetragen ¦ Iscritta ¦ Inscrita ¦ Zarejestrowana ¦ Ingeschreven
+Inscrite ¦ Listed ¦ Inscrita ¦ Eingetragen ¦ Iscritta ¦ Inscrita ¦ Zabytkowa ¦ Ingeschreven
 Techniques ¦ Techniques ¦ Técnicas ¦ Techniken ¦ Tecniche ¦ Técnicas ¦ Techniki ¦ Technieken
 Dessin, gabarit, devis ¦ Drawing, template, estimate ¦ Dibujo, plantilla, presupuesto ¦ Zeichnung, Schablone, Kostenvoranschlag ¦ Disegno, sagoma, preventivo ¦ Desenho, molde, orçamento ¦ Rysunek, szablon, kosztorys ¦ Tekening, sjabloon, kostenraming
 Affiche de campagne · {x} ¦ Campaign poster · {x} ¦ Cartel de campaña · {x} ¦ Wahlplakat · {x} ¦ Manifesto elettorale · {x} ¦ Cartaz de campanha · {x} ¦ Plakat wyborczy · {x} ¦ Verkiezingsaffiche · {x}
@@ -2552,6 +2598,7 @@ Salle, galerie ¦ Room, gallery ¦ Sala, galería ¦ Saal, Galerie ¦ Sala, gall
 Bande originale (disque) ¦ Soundtrack (record) ¦ Banda sonora (disco) ¦ Filmmusik (Schallplatte) ¦ Colonna sonora (disco) ¦ Banda sonora (disco) ¦ Ścieżka dźwiękowa (płyta) ¦ Soundtrack (plaat)
 Ballets ¦ Ballets ¦ Ballets ¦ Ballette ¦ Balletti ¦ Bailados ¦ Balety ¦ Balletten
 Notation ¦ Notation ¦ Notación ¦ Notation ¦ Notazione ¦ Notação ¦ Zapis nutowy ¦ Notatie
+Salles ¦ Venues ¦ Salas ¦ Spielstätten ¦ Sale ¦ Salas (de espetáculos) ¦ Obiekty ¦ Zalen
 Partenaires ¦ Partners ¦ Socios ¦ Partner ¦ Partner ¦ Parceiros ¦ Partnerzy ¦ Partners
 Cirque, compagnie ¦ Circus, company ¦ Circo, compañía ¦ Zirkus, Kompanie ¦ Circo, compagnia ¦ Circo, companhia ¦ Cyrk, trupa ¦ Circus, gezelschap
 Marionnettes ¦ Puppetry ¦ Marionetas ¦ Marionetten ¦ Marionette ¦ Marionetas ¦ Lalkarstwo ¦ Poppenspel
@@ -2582,14 +2629,17 @@ Cuisson ¦ Firing ¦ Cocción ¦ Brennen ¦ Cottura ¦ Cozedura ¦ Wypał ¦ Bak
 Broderie · dentelle ¦ Embroidery · lace ¦ Bordado · encaje ¦ Stickerei · Spitze ¦ Ricamo · pizzo ¦ Bordado · renda ¦ Haft · koronka ¦ Borduurwerk · kant
 Fils, support ¦ Threads, backing ¦ Hilos, soporte ¦ Fäden, Träger ¦ Fili, supporto ¦ Fios, suporte ¦ Nici, podłoże ¦ Draden, drager
 Reliure ¦ Bookbinding ¦ Encuadernación ¦ Buchbinderei ¦ Rilegatura ¦ Encadernação ¦ Introligatorstwo ¦ Boekbinderij
+Relieur ¦ Bookbinder ¦ Encuadernador ¦ Buchbinder ¦ Rilegatore ¦ Encadernador ¦ Introligator ¦ Boekbinder
 Instruments ¦ Instruments ¦ Instrumentos ¦ Instrumente ¦ Strumenti ¦ Instrumentos ¦ Instrumenty ¦ Instrumenten
+Horloger ¦ Clockmaker ¦ Relojero ¦ Uhrmacher ¦ Orologiaio ¦ Relojoeiro ¦ Zegarmistrz ¦ Horlogemaker
 Médaille · sceau ¦ Medal · seal ¦ Medalla · sello ¦ Medaille · Siegel ¦ Medaglia · sigillo ¦ Medalha · selo ¦ Medal · pieczęć ¦ Medaille · zegel
+Graveur ¦ Engraver ¦ Grabador ¦ Graveur ¦ Incisore ¦ Gravador ¦ Grawer ¦ Graveur
 Empreinte ¦ Impression ¦ Huella ¦ Abdruck ¦ Impronta ¦ Impressão (marca) ¦ Odcisk ¦ Afdruk
 Module ¦ Diameter ¦ Diámetro ¦ Durchmesser ¦ Diametro ¦ Módulo (diâmetro) ¦ Średnica ¦ Diameter
 Frappe ¦ Striking ¦ Acuñación ¦ Prägung ¦ Conio ¦ Cunhagem ¦ Bicie ¦ Slag (munt)
 # oeuvres types
 Tranche ¦ Edge ¦ Canto ¦ Schnittkante ¦ Bordo ¦ Corte ¦ Brzeg ¦ Snede (rand)
-Transformations ¦ Alterations ¦ Transformaciones ¦ Umgestaltungen ¦ Trasformazioni ¦ Transformações ¦ Przekształcenia ¦ Verbouwingen
+Transformations ¦ Conversions ¦ Transformaciones ¦ Erhöhungen ¦ Trasformazioni ¦ Conversões ¦ Podwyższenia ¦ Conversies
 Jardin · paysage ¦ Garden · landscape ¦ Jardín · paisaje ¦ Garten · Landschaft ¦ Giardino · paesaggio ¦ Jardim · paisagem ¦ Ogród · krajobraz ¦ Tuin · landschap
 Jardins ¦ Gardens ¦ Jardines ¦ Gärten ¦ Giardini ¦ Jardins ¦ Ogrody ¦ Tuinen
 Jardin remarquable ¦ Remarkable Garden ¦ Jardín notable ¦ Bemerkenswerter Garten ¦ Giardino notevole ¦ Jardim notável ¦ Godny uwagi ogród ¦ Opmerkelijke tuin
@@ -2736,7 +2786,9 @@ Sorte de question ¦ Question type ¦ Tipo de pregunta ¦ Art der Frage ¦ Tipo 
 Nombre de profils ¦ Number of profiles ¦ Número de perfiles ¦ Anzahl der Profile ¦ Numero di profili ¦ Número de perfis ¦ Liczba profili ¦ Aantal profielen
 Profils (ordre, couleur, visibles) ¦ Profiles (order, colour, visible) ¦ Perfiles (orden, color, visibles) ¦ Profile (Reihenfolge, Farbe, sichtbar) ¦ Profili (ordine, colore, visibili) ¦ Perfis (ordem, cor, visíveis) ¦ Profile (kolejność, kolor, widoczność) ¦ Profielen (volgorde, kleur, zichtbaar)
 # profils politique
+Ministre ¦ Government minister ¦ Ministro ¦ Minister ¦ Ministro ¦ Ministro ¦ Minister ¦ Minister
 Autre fonction ¦ Other office ¦ Otro cargo ¦ Anderes Amt ¦ Altra carica ¦ Outro cargo ¦ Inna funkcja ¦ Andere functie
+Maire ¦ Mayor ¦ Alcalde ¦ Bürgermeister ¦ Sindaco ¦ Presidente da câmara ¦ Burmistrz ¦ Burgemeester
 Premier ministre ¦ Prime Minister ¦ Primer ministro ¦ Premierminister ¦ Primo ministro ¦ Primeiro-ministro ¦ Premier ¦ Premier
 Municipales ¦ Municipal elections ¦ Elecciones municipales ¦ Gemeindewahlen ¦ Elezioni comunali ¦ Eleições municipais ¦ Wybory samorządowe ¦ Gemeenteraadsverkiezingen
 Syndicat ¦ Trade union ¦ Sindicato ¦ Gewerkschaft ¦ Sindacato ¦ Sindicato ¦ Związek zawodowy ¦ Vakbond
@@ -2790,6 +2842,7 @@ Quilles ¦ Skittles ¦ Bolos ¦ Kegeln ¦ Birilli ¦ Jogo dos paulitos ¦ Kręgl
 — Sport — ¦ — Sport — ¦ — Deporte — ¦ — Sport — ¦ — Sport — ¦ — Desporto — ¦ — Sport — ¦ — Sport —
 Maillot ¦ Shirt ¦ Camiseta ¦ Trikot ¦ Maglia ¦ Camisola ¦ Koszulka ¦ Shirt
 Buts, essais, points ¦ Goals, tries, points ¦ Goles, ensayos, puntos ¦ Tore, Versuche, Punkte ¦ Gol, mete, punti ¦ Golos, ensaios, pontos ¦ Bramki, przyłożenia, punkty ¦ Doelpunten, tries, punten
+Capitaine ¦ Captain ¦ Capitán ¦ Kapitän ¦ Capitano ¦ Capitão ¦ Kapitan ¦ Aanvoerder
 Tour, phase ¦ Round, stage ¦ Vuelta, fase ¦ Runde, Phase ¦ Turno, fase ¦ Volta, fase ¦ Runda, etap ¦ Ronde, fase
 Profil sportif ¦ Sports profile ¦ Perfil deportivo ¦ Sportprofil ¦ Profilo sportivo ¦ Perfil desportivo ¦ Profil sportowy ¦ Sportprofiel
 Sportif ¦ Sportsperson ¦ Deportista ¦ Sportler/in ¦ Sportivo ¦ Desportista ¦ Sportowiec ¦ Sporter
@@ -2805,7 +2858,7 @@ Matricule, classe, bureau de recrutement ¦ Service number, class year, recruiti
 Blessures, citations ¦ Wounds, citations ¦ Heridas, citaciones ¦ Verwundungen, Zitate ¦ Ferite, citazioni ¦ Feridas, citações ¦ Rany, cytaty ¦ Verwondingen, citaten
 Blessure, maladie ¦ Wound, illness ¦ Herida, enfermedad ¦ Verwundung, Krankheit ¦ Ferita, malattia ¦ Ferimento, doença ¦ Rana, choroba ¦ Verwonding, ziekte
 Corps, centre ¦ Corps, station ¦ Cuerpo, destino ¦ Truppenteil, Standort ¦ Corpo, centro ¦ Corpo, unidade ¦ Korpus, ośrodek ¦ Korps, centrum
-Exploitation ¦ Farm ¦ Explotación ¦ Hof (Landwirtschaft) ¦ Azienda agricola ¦ Exploração ¦ Gospodarstwo ¦ Landbouwbedrijf
+Exploitation ¦ Farm ¦ Explotación ¦ Bauernhof ¦ Azienda agricola ¦ Exploração ¦ Gospodarstwo ¦ Boerderij
 Exploitation, ferme ¦ Holding, farm ¦ Explotación, granja ¦ Betrieb, Bauernhof ¦ Azienda, fattoria ¦ Exploração agrícola, quinta ¦ Gospodarstwo rolne, farma ¦ Bedrijf, boerderij
 Produits, marques ¦ Products, brands ¦ Productos, marcas ¦ Produkte, Marken ¦ Prodotti, marchi ¦ Produtos, marcas ¦ Produkty, marki ¦ Producten, merken
 Syndicat, mouvement, mandat ¦ Union, movement, mandate ¦ Sindicato, movimiento, mandato ¦ Gewerkschaft, Bewegung, Mandat ¦ Sindacato, movimento, mandato ¦ Sindicato, movimento, mandato ¦ Związek, ruch, mandat ¦ Vakbond, beweging, mandaat
@@ -2929,11 +2982,12 @@ Campagne, produit ¦ Campaign, product ¦ Campaña, producto ¦ Kampagne, Produk
 Anecdote, souvenirs ¦ Anecdote, memories ¦ Anécdota, recuerdos ¦ Anekdote, Erinnerungen ¦ Aneddoto, ricordi ¦ Anedota, lembranças ¦ Anegdota, wspomnienia ¦ Anekdote, herinneringen
 Personnage A → Z ¦ Character A → Z ¦ Personaje A → Z ¦ Figur A → Z ¦ Personaggio A → Z ¦ Personagem A → Z ¦ Postać A → Z ¦ Personage A → Z
 Rôles du soir (représentations) ¦ Evening roles (performances) ¦ Papeles de la noche (funciones) ¦ Abendrollen (Aufführungen) ¦ Ruoli della sera (rappresentazioni) ¦ Papéis da noite (representações) ¦ Role wieczorne (przedstawienia) ¦ Rollen van de avond (voorstellingen)
-cachet ¦ fee ¦ cachet ¦ Gage ¦ compenso ¦ cachê ¦ honorarium ¦ honorarium
+cachet ¦ postmark ¦ sello ¦ Stempel ¦ timbro ¦ carimbo ¦ stempel ¦ stempel
 Tournage ¦ Filming ¦ Rodaje ¦ Dreharbeiten ¦ Riprese ¦ Filmagem ¦ Zdjęcia filmowe ¦ Opnames
 Voix de ¦ Voice of ¦ Voz de ¦ Stimme von ¦ Voce di ¦ Voz de ¦ Głos: ¦ Stem van
 Venu de ¦ Came from ¦ Procedente de ¦ Stammt aus ¦ Proveniente da ¦ Vindo de ¦ Pochodzi z ¦ Afkomstig uit
 Aucun rôle pour l’instant ¦ No roles yet ¦ Ningún papel por ahora ¦ Noch keine Rollen ¦ Nessun ruolo per ora ¦ Ainda sem papéis ¦ Na razie brak ról ¦ Nog geen rollen
+Professeur ¦ Teacher ¦ Profesor ¦ Lehrkraft ¦ Insegnante ¦ Professor ¦ Nauczyciel ¦ Leraar
 Troupes, compagnies ¦ Troupes, companies ¦ Compañías, grupos ¦ Truppen, Kompanien ¦ Compagnie, troupe ¦ Trupes, companhias ¦ Trupy, kompanie ¦ Troepen, gezelschappen
 # scene actor
 Accents ¦ Accents ¦ Acentos ¦ Akzente ¦ Accenti ¦ Acentos ¦ Akcenty ¦ Accenten
@@ -2964,10 +3018,11 @@ Spectacle de danse ¦ Dance show ¦ Espectáculo de danza ¦ Tanzvorstellung ¦ 
 Spectacle de cirque ¦ Circus show ¦ Espectáculo de circo ¦ Zirkusvorstellung ¦ Spettacolo di circo ¦ Espetáculo de circo ¦ Przedstawienie cyrkowe ¦ Circusvoorstelling
 Ajouter un numéro ¦ Add an act ¦ Añadir un número ¦ Nummer hinzufügen ¦ Aggiungi un numero ¦ Acrescentar um número ¦ Dodaj numer ¦ Een nummer toevoegen
 Orchestre (programme) ¦ Orchestra (programme) ¦ Orquesta (programa) ¦ Orchester (Programm) ¦ Orchestra (programma) ¦ Orquestra (programa) ¦ Orkiestra (program) ¦ Orkest (programma)
+Conte ¦ Storytelling ¦ Cuento ¦ Märchen (Erzählung) ¦ Racconto ¦ Conto ¦ Opowieść ¦ Verhaal
 Soirée de contes ¦ Storytelling evening ¦ Velada de cuentos ¦ Märchenabend ¦ Serata di racconti ¦ Serão de contos ¦ Wieczór opowieści ¦ Vertelavond
 Contes dits ¦ Tales told ¦ Cuentos narrados ¦ Erzählte Märchen ¦ Racconti narrati ¦ Contos narrados ¦ Opowiedziane baśnie ¦ Verhalen verteld
 Autre spectacle ¦ Other show ¦ Otro espectáculo ¦ Andere Aufführung ¦ Altro spettacolo ¦ Outro espetáculo ¦ Inne przedstawienie ¦ Andere voorstelling
-reprise ¦ cover ¦ reposición ¦ Coverversion ¦ cover ¦ versão ¦ wznowienie ¦ herneming
+reprise ¦ cover ¦ versión ¦ Coverversion ¦ cover ¦ versão ¦ cover ¦ cover
 de plus (tout voir) ¦ more (show all) ¦ más (ver todo) ¦ weitere (alle anzeigen) ¦ in più (vedi tutto) ¦ mais (ver tudo) ¦ więcej (zobacz wszystko) ¦ meer (alles bekijken)
 début : 20 h 45 ¦ start: 20:45 ¦ inicio: 20 h 45 ¦ Beginn: 20:45 Uhr ¦ inizio: 20:45 ¦ início: 20 h 45 ¦ początek: 20:45 ¦ begin: 20.45 u
 fin : 22 h 17 ¦ end: 22:17 ¦ fin: 22 h 17 ¦ Ende: 22:17 Uhr ¦ fine: 22:17 ¦ fim: 22 h 17 ¦ koniec: 22:17 ¦ einde: 22.17 u
@@ -3007,6 +3062,7 @@ mention {x} ¦ honours {x} ¦ mención {x} ¦ Auszeichnung {x} ¦ menzione {x} �
 Autre pays ¦ Other country ¦ Otro país ¦ Anderes Land ¦ Altro paese ¦ Outro país ¦ Inny kraj ¦ Ander land
 Prototype ¦ Prototype ¦ Prototipo ¦ Prototyp ¦ Prototipo ¦ Protótipo ¦ Prototyp ¦ Prototype
 Dessin, croquis ¦ Drawing, sketch ¦ Dibujo, boceto ¦ Zeichnung, Skizze ¦ Disegno, schizzo ¦ Desenho, esboço ¦ Rysunek, szkic ¦ Tekening, schets
+Principe ¦ Principle ¦ Principio ¦ Prinzip ¦ Principio ¦ Princípio ¦ Zasada ¦ Principe
 Atelier (nom) ¦ Workshop (name) ¦ Taller (nombre) ¦ Werkstatt (Name) ¦ Laboratorio (nome) ¦ Oficina (nome) ¦ Warsztat (nazwa) ¦ Werkplaats (naam)
 Inventeurs ¦ Inventors ¦ Inventores ¦ Erfinder ¦ Inventori ¦ Inventores ¦ Wynalazcy ¦ Uitvinders
 Concours, prix ¦ Competition, prize ¦ Concursos, premios ¦ Wettbewerb, Preis ¦ Concorso, premio ¦ Concurso, prémio ¦ Konkurs, nagroda ¦ Wedstrijden, prijzen
@@ -3060,6 +3116,8 @@ Le mariage de 1912 ¦ The 1912 wedding ¦ La boda de 1912 ¦ Die Hochzeit von 19
 14 mai 1912 · ¦ 14 May 1912 · ¦ 14 de mayo de 1912 · ¦ 14. Mai 1912 · ¦ 14 maggio 1912 · ¦ 14 de maio de 1912 · ¦ 14 maja 1912 · ¦ 14 mei 1912 ·
 vers 1880 ¦ c. 1880 ¦ hacia 1880 ¦ um 1880 ¦ verso il 1880 ¦ por volta de 1880 ¦ około 1880 ¦ rond 1880
 bois, laiton ¦ wood, brass ¦ madera, latón ¦ Holz, Messing ¦ legno, ottone ¦ madeira, latão ¦ drewno, mosiądz ¦ hout, messing
+Samedi ¦ Saturday ¦ Sábado ¦ Samstag ¦ Sabato ¦ Sábado ¦ Sobota ¦ Zaterdag
+Dimanche ¦ Sunday ¦ Domingo ¦ Sonntag ¦ Domenica ¦ Domingo ¦ Niedziela ¦ Zondag
 Dis-nous combien vous serez ¦ Tell us how many of you are coming ¦ Avísanos cuántos vienen ¦ Sagt uns, wie viele ihr sein werdet ¦ Dicci quanti sarete ¦ Diz-nos quantos vão ser ¦ Napisz nam, ile osób przyjdzie ¦ Laat ons weten hoeveel jullie komen
 {nom} et les siens dans l’histoire ¦ {nom} and their family in history ¦ {nom} y los suyos en la historia ¦ {nom} und die Familie in der Geschichte ¦ {nom} e i suoi nella storia ¦ {nom} e os seus na história ¦ Rodzina {nom} w historii ¦ {nom} en de hunnen in de geschiedenis
 Les nôtres à {x} ¦ Our people in {x} ¦ Los nuestros en {x} ¦ Die Unseren in {x} ¦ I nostri a {x} ¦ Os nossos em {x} ¦ Nasi w {x} ¦ Onze mensen in {x}
@@ -3103,6 +3161,7 @@ Tablette paysage ¦ Tablet landscape ¦ Tableta horizontal ¦ Tablet quer ¦ Tab
 Chercher : clic, cacher, charger, liste ¦ Search: click, hide, load, list ¦ Buscar: clic, ocultar, cargar, lista ¦ Suchen: klicken, ausblenden, laden, Liste ¦ Cerca: clic, nascondi, carica, elenco ¦ Pesquisar: clique, ocultar, carregar, lista ¦ Szukaj: kliknij, ukryj, wczytaj, lista ¦ Zoeken: klik, verbergen, laden, lijst
 Attributs ¦ Attributes ¦ Atributos ¦ Attribute ¦ Attributi ¦ Atributos ¦ Atrybuty ¦ Attributen
 / Écrire dans le code ¦ / Write into the code ¦ / Escribir en el código ¦ / In den Code schreiben ¦ / Scrivi nel codice ¦ / Escrever no código ¦ / Pisz w kodzie ¦ / Schrijven in de code
+Norme ¦ Standard ¦ Norma ¦ Norm ¦ Norma ¦ Norma ¦ Standard ¦ Standaard
 / Écrire dans le JS ¦ / Write into the JS ¦ / Escribir en el JS ¦ / In das JS schreiben ¦ / Scrivi nel JS ¦ / Escrever no JS ¦ / Pisz w JS ¦ / Schrijven in de JS
 Sans fond (dessin simple) ¦ No background (simple drawing) ¦ Sin fondo (dibujo simple) ¦ Ohne Hintergrund (einfache Zeichnung) ¦ Senza sfondo (disegno semplice) ¦ Sem fundo (desenho simples) ¦ Bez tła (prosty rysunek) ¦ Zonder achtergrond (eenvoudige tekening)
 Droite ⟹ ¦ Right ⟹ ¦ Derecha ⟹ ¦ Rechts ⟹ ¦ Destra ⟹ ¦ Direita ⟹ ¦ Prawo ⟹ ¦ Rechts ⟹
@@ -3180,6 +3239,7 @@ Part en tournant ¦ Leaves spinning ¦ Sale girando ¦ Verlässt drehend ¦ Se n
 Devient flou ¦ Goes blurry ¦ Se vuelve borroso ¦ Wird unscharf ¦ Diventa sfocato ¦ Fica desfocado ¦ Rozmywa się ¦ Wordt wazig
 S’efface de gauche à droite ¦ Wipes away from left to right ¦ Se borra de izquierda a derecha ¦ Verschwindet von links nach rechts ¦ Si cancella da sinistra a destra ¦ Apaga-se da esquerda para a direita ¦ Zanika od lewej do prawej ¦ Verdwijnt van links naar rechts
 Bat doucement ¦ Pulses gently ¦ Late suavemente ¦ Pulsiert sanft ¦ Pulsa dolcemente ¦ Pulsa suavemente ¦ Delikatnie pulsuje ¦ Pulseert zachtjes
+Flotte ¦ Floats ¦ Flota ¦ Schwebt ¦ Galleggia ¦ Flutua ¦ Unosi się ¦ Zweeft
 Grossit lentement ¦ Grows slowly ¦ Crece lentamente ¦ Wächst langsam ¦ Cresce lentamente ¦ Cresce lentamente ¦ Powoli rośnie ¦ Groeit langzaam
 Défile de droite à gauche (bandeau) ¦ Scrolls from right to left (ticker) ¦ Se desliza de derecha a izquierda (cintillo) ¦ Läuft von rechts nach links (Laufband) ¦ Scorre da destra a sinistra (fascia) ¦ Passa da direita para a esquerda (rodapé) ¦ Przesuwa się z prawej do lewej (pasek) ¦ Scrolt van rechts naar links (band)
 Défile vers le haut (générique) ¦ Scrolls upwards (credits) ¦ Se desliza hacia arriba (créditos) ¦ Läuft nach oben (Abspann) ¦ Scorre verso l’alto (titoli di coda) ¦ Sobe (genérico) ¦ Przesuwa się w górę (napisy końcowe) ¦ Scrolt omhoog (aftiteling)
@@ -3352,6 +3412,7 @@ Tous les points ({x}) ¦ All points ({x}) ¦ Todos los puntos ({x}) ¦ Alle Punk
 Ne plus tenir à jour ¦ Stop keeping up to date ¦ Dejar de mantener al día ¦ Nicht mehr aktuell halten ¦ Smetti di tenere aggiornato ¦ Deixar de manter atualizado ¦ Przestań aktualizować ¦ Niet meer bijhouden
 N° maison ¦ House no. ¦ N.º de casa ¦ Hausnr. ¦ N° casa ¦ N.º da casa ¦ Nr domu ¦ Huisnummer
 N° ménage ¦ Household no. ¦ N.º de hogar ¦ Haushaltsnr. ¦ N° nucleo ¦ N.º do agregado ¦ Nr gospodarstwa ¦ Huishoudnummer
+Patron ¦ Employer ¦ Patrón ¦ Arbeitgeber ¦ Datore di lavoro ¦ Patrão ¦ Pracodawca ¦ Werkgever
 # tableur cibles
 Fiche (se relie dans la page) ¦ Record (linked on the page) ¦ Ficha (se vincula en la página) ¦ Eintrag (wird auf der Seite verknüpft) ¦ Scheda (collegata nella pagina) ¦ Ficha (liga-se na página) ¦ Karta (łączy się na stronie) ¦ Profiel (koppelt op de pagina)
 # tableur outils
@@ -3459,7 +3520,7 @@ Cuisine française ¦ French cuisine ¦ Cocina francesa ¦ Französische Küche 
 Je suis né il y a bien longtemps ¦ I was born a long time ago ¦ Nací hace mucho tiempo ¦ Ich bin vor sehr langer Zeit geboren ¦ Sono al mondo da tanto tempo ¦ Nasci há muito, muito tempo ¦ Przyszło się na świat bardzo dawno temu. ¦ Ik ben al heel lang geleden geboren
 Je suis née il y a bien longtemps ¦ I was born a long time ago ¦ Nací hace mucho tiempo ¦ Ich bin vor sehr langer Zeit geboren ¦ Sono al mondo da tanto tempo ¦ Nasci há muito, muito tempo ¦ Przyszło się na świat bardzo dawno temu. ¦ Ik ben al heel lang geleden geboren
 # tresors lot28d
-Sol♯ ¦ Soh♯ ¦ Sol♯ ¦ Gis ¦ Sol♯ ¦ Sol♯ ¦ Sol♯ ¦ Sol♯
+Sol♯ ¦ G♯ ¦ Sol♯ ¦ Gis ¦ Sol♯ ¦ Sol♯ ¦ Sol♯ ¦ Gis
 # tresors memoire
 Où es-tu né·e, et dans quelle maison as-tu grandi ? ¦ Where were you born, and in which house did you grow up? ¦ ¿Dónde naciste y en qué casa creciste? ¦ Wo bist du geboren, und in welchem Haus bist du aufgewachsen? ¦ In quale luogo è avvenuta la tua nascita, e in quale casa hai passato l’infanzia? ¦ Onde nasceste e em que casa cresceste? ¦ Gdzie urodzono i w jakim domu dorastano? ¦ Waar ben je geboren, en in welk huis ben je opgegroeid?
 Qui était la personne la plus importante pour toi, petit·e ? ¦ Who was the most important person to you when you were little? ¦ ¿Quién era la persona más importante para ti en tu infancia? ¦ Wer war als Kind der wichtigste Mensch für dich? ¦ Chi era la persona più importante per te nell’infanzia? ¦ Quem era a pessoa mais importante para ti quando eras criança? ¦ Kto był najważniejszą osobą w dzieciństwie? ¦ Wie was het belangrijkste voor jou toen je klein was?
@@ -3513,7 +3574,7 @@ De la part de la famille. ¦ From the family. ¦ De parte de la familia. ¦ Von 
 Pliage ¦ Folding ¦ Plegado ¦ Falzung ¦ Piegatura ¦ Dobragem ¦ Składanie ¦ Vouwen
 # vector map
 Plan ancien (parchemin) ¦ Old map (parchment) ¦ Plano antiguo (pergamino) ¦ Alte Karte (Pergament) ¦ Mappa antica (pergamena) ¦ Mapa antigo (pergaminho) ¦ Stara mapa (pergamin) ¦ Oude kaart (perkament)
-Voies ¦ Ways ¦ Vías ¦ Wege ¦ Vie ¦ Vias ¦ Drogi ¦ Wegen
+Voies ¦ Roads ¦ Vías ¦ Straßen ¦ Vie ¦ Vias ¦ Drogi ¦ Wegen
 Grande route (nationale) ¦ Main road (trunk road) ¦ Carretera nacional ¦ Hauptstraße (Nationalstraße) ¦ Strada principale (statale) ¦ Estrada nacional ¦ Droga główna (krajowa) ¦ Hoofdweg (nationaal)
 Courbe de niveau ¦ Contour line ¦ Curva de nivel ¦ Höhenlinie ¦ Curva di livello ¦ Curva de nível ¦ Poziomica ¦ Hoogtelijn
 Limite de province, de région ¦ Province or region boundary ¦ Límite de provincia, de región ¦ Grenze von Provinz, Region ¦ Confine di provincia, di regione ¦ Limite de província, de região ¦ Granica prowincji, regionu ¦ Grens van provincie, regio
@@ -3580,6 +3641,7 @@ Capitales romaines ¦ Roman capitals ¦ Mayúsculas romanas ¦ Römische Großbu
 Cire rouge ¦ Red wax ¦ Lacre rojo ¦ Roter Siegellack ¦ Ceralacca rossa ¦ Lacre vermelho ¦ Czerwony wosk ¦ Rode lak
 Cire verte ¦ Green wax ¦ Lacre verde ¦ Grüner Siegellack ¦ Ceralacca verde ¦ Lacre verde ¦ Zielony wosk ¦ Groene lak
 Cire noire (deuil) ¦ Black wax (mourning) ¦ Lacre negro (luto) ¦ Schwarzer Siegellack (Trauer) ¦ Ceralacca nera (lutto) ¦ Lacre preto (luto) ¦ Czarny wosk (żałoba) ¦ Zwarte lak (rouw)
+Cire ¦ Wax ¦ Lacre ¦ Siegellack ¦ Ceralacca ¦ Lacre ¦ Wosk ¦ Lak
 Reflet de l’empreinte ¦ Highlight of the impression ¦ Reflejo de la impresión ¦ Glanz des Abdrucks ¦ Riflesso dell’impronta ¦ Reflexo da impressão ¦ Połysk odcisku ¦ Glans van de afdruk
 Filet intérieur ¦ Inner rule ¦ Filete interior ¦ Innere Linie ¦ Filetto interno ¦ Filete interior ¦ Wewnętrzna linia ¦ Binnenlijn
 Bout du ruban ¦ Ribbon end ¦ Extremo de la cinta ¦ Bandende ¦ Estremità del nastro ¦ Ponta da fita ¦ Koniec wstążki ¦ Uiteinde van het lint
@@ -3602,6 +3664,7 @@ Affiche 70 × 100 ¦ Poster 70 × 100 ¦ Cartel 70 × 100 ¦ Plakat 70 × 100 ¦
 Grande affiche 100 × 140 ¦ Large poster 100 × 140 ¦ Gran cartel 100 × 140 ¦ Großes Plakat 100 × 140 ¦ Grande manifesto 100 × 140 ¦ Cartaz grande 100 × 140 ¦ Duży plakat 100 × 140 ¦ Grote affiche 100 × 140
 Rouleau 90 × 200 ¦ Roll 90 × 200 ¦ Rollo 90 × 200 ¦ Rolle 90 × 200 ¦ Rotolo 90 × 200 ¦ Rolo 90 × 200 ¦ Zwój 90 × 200 ¦ Rol 90 × 200
 Roue (cercle complet) ¦ Wheel (full circle) ¦ Rueda (círculo completo) ¦ Rad (voller Kreis) ¦ Ruota (cerchio completo) ¦ Roda (círculo completo) ¦ Koło (pełny okrąg) ¦ Wiel (volledige cirkel)
+Tronc ¦ Trunk ¦ Tronco ¦ Stamm ¦ Tronco ¦ Tronco ¦ Pień ¦ Stam
 Tronc et branches ¦ Trunk and branches ¦ Tronco y ramas ¦ Stamm und Äste ¦ Tronco e rami ¦ Tronco e ramos ¦ Pień i gałęzie ¦ Stam en takken
 Papier (fond) ¦ Paper (background) ¦ Papel (fondo) ¦ Papier (Hintergrund) ¦ Carta (sfondo) ¦ Papel (fundo) ¦ Papier (tło) ¦ Papier (achtergrond)
 Encre (textes, traits) ¦ Ink (text, lines) ¦ Tinta (textos, trazos) ¦ Tinte (Texte, Linien) ¦ Inchiostro (testi, linee) ¦ Tinta (textos, traços) ¦ Tusz (teksty, linie) ¦ Inkt (teksten, lijnen)
@@ -3717,6 +3780,9 @@ Linge ¦ Linen ¦ Ropa blanca ¦ Wäsche ¦ Biancheria ¦ Roupa de cama ¦ Bieli
 Vaisselle, cuisine ¦ Crockery, kitchen ¦ Vajilla, cocina ¦ Geschirr, Küche ¦ Stoviglie, cucina ¦ Louça, cozinha ¦ Naczynia, kuchnia ¦ Servies, keuken
 Maisons, terres ¦ Houses, land ¦ Casas, tierras ¦ Häuser, Ländereien ¦ Case, terre ¦ Casas, terras ¦ Domy, ziemia ¦ Huizen, grond
 Livres, papiers ¦ Books, papers ¦ Libros, papeles ¦ Bücher, Papiere ¦ Libri, carte ¦ Livros, papéis ¦ Książki, papiery ¦ Boeken, papieren
+Porteur ¦ Bearer ¦ Portador ¦ Träger ¦ Portatore ¦ Portador ¦ Nosiciel ¦ Drager
+Prisonnier ¦ Prisoner ¦ Prisionero ¦ Gefangener ¦ Prigioniero ¦ Prisioneiro ¦ Jeniec ¦ Gevangene
+Francs ¦ Francs ¦ Francos ¦ Franc ¦ Franchi ¦ Francos ¦ Franki ¦ Francs
 Livres tournois ¦ Livres tournois ¦ Libras tornesas ¦ Livres tournois ¦ Lire tornesi ¦ Libras tornesas ¦ Liwry tournois ¦ Livres tournois
 Nouveaux francs ¦ New francs ¦ Nuevos francos ¦ Neue Franc ¦ Nuovi franchi ¦ Novos francos ¦ Nowe franki ¦ Nieuwe franken
 Livres tournois (l, s, d) ¦ Livres tournois (l, s, d) ¦ Libras tornesas (l, s, d) ¦ Livres tournois (l, s, d) ¦ Lire tornesi (l, s, d) ¦ Libras tornesas (l, s, d) ¦ Liwry tournois (l, s, d) ¦ Livres tournois (l, s, d)

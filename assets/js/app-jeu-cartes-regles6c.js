@@ -24,6 +24,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const C = () => root.LCNDA_CARTES, P = () => root.LCNDA_PATIENCES;
     if (!C() || !P()) return;
@@ -43,7 +44,7 @@
     const winLog = (st, t) => log(st, st.n === 4 ? i18n('L’équipe de {a} et {b} gagne la partie.', t === 0 ? {a: nm(st, 0), b: nm(st, 2)} : {a: nm(st, 1), b: nm(st, 3)}) : i18n('{name} gagne la partie.', {name: nm(st, t)}));
 
     /* ═════ Les jeux de cartes ═════ */
-    const LATIN = ['deniers', 'coupes', 'épées', 'bâtons'];
+    const LATIN = [SENS('deniers', 'coins'), 'coupes', 'épées', 'bâtons'];
     const latinSuit = s => i18n(LATIN[s], {ctx: 'carte'});
     const ES_RANK = {1: 'As', 10: 'Valet', 11: 'Cavalier', 12: 'Roi'}, IT_RANK = {1: 'As', 8: 'Valet', 9: 'Cavalier', 10: 'Roi'};
     const deckEs = () => { const d = []; for (let s = 0; s < 4; s++) for (let r = 1; r <= 12; r++) d.push({r, s, i: d.length}); return d; };
@@ -55,7 +56,7 @@
     const esFig = c => ({10: 11, 11: 12, 12: 14})[c.r] || 0, itFig = c => ({8: 11, 9: 12, 10: 14})[c.r] || 0;
 
     /* ═══════════ 🟡 Aluette ═══════════ */
-    const LUETTES = [[3, 0, 'Monsieur'], [3, 1, 'Madame'], [2, 0, 'le Borgne'], [2, 1, 'la Vache'], [9, 1, 'le Grand neuf'], [9, 0, 'le Petit neuf'], [2, 3, 'le Deux de chêne'], [2, 2, 'le Deux d’écrit']];
+    const LUETTES = [[3, 0, SENS('Monsieur', 'monsieur')], [3, 1, 'Madame'], [2, 0, 'le Borgne'], [2, 1, 'la Vache'], [9, 1, 'le Grand neuf'], [9, 0, 'le Petit neuf'], [2, 3, 'le Deux de chêne'], [2, 2, 'le Deux d’écrit']];
     const SIGNS = {0: ['🙄', 'lever les yeux'], 1: ['🙂', 'pencher la tête'], 2: ['😉', 'cligner de l’œil'], 3: ['😗', 'faire la moue'], 4: ['👍', 'montrer le pouce'], 5: ['🤙', 'montrer le petit doigt'], 6: ['☝️', 'montrer l’index'], 7: ['✌️', 'montrer deux doigts'], 8: ['😮', 'ouvrir la bouche']};
     /** la force d'une carte à l'Aluette (les As sont égaux entre eux, comme les Rois…) */
     const luette = c => LUETTES.findIndex(([r, s]) => c.r === r && c.s === s);

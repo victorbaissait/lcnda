@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const KEY = 'genealogie-formats';
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const r2 = v => Math.round(Number(v) * 100) / 100;
@@ -167,7 +168,7 @@
         return el._fmt;
     }
     /* ── ℹ️ Informations du document : les mêmes champs dans les trois outils (chacun prend ceux qui lui servent) ── */
-    const LANGS = [['fr', 'Français'], ['en', 'Anglais'], ['de', 'Allemand'], ['es', 'Espagnol'], ['it', 'Italien'], ['pt', 'Portugais'], ['nl', 'Néerlandais'], ['oc', 'Occitan'], ['br', 'Breton'], ['eu', 'Basque'], ['ca', 'Catalan'], ['co', 'Corse'], ['la', 'Latin'], ['pl', 'Polonais'], ['ar', 'Arabe']];
+    const LANGS = [['fr', 'Français'], ['en', 'Anglais'], ['de', 'Allemand'], ['es', 'Espagnol'], ['it', 'Italien'], ['pt', 'Portugais'], ['nl', 'Néerlandais'], ['oc', 'Occitan'], ['br', 'Breton'], ['eu', 'Basque'], ['ca', 'Catalan'], ['co', SENS('Corse', 'corsican')], ['la', 'Latin'], ['pl', 'Polonais'], ['ar', 'Arabe']];
     const INFO = {title: ['Titre', 200], author: ['Auteur', 200], subject: ['Sujet', 300], desc: ['Description', 2000], keywords: ['Mots-clés', 400], rights: ['Droits (copyright)', 300], lang: ['Langue', 12], date: ['Date', 40], isbn: ['ISBN (facultatif)', 20], people: ['Personnes reliées', 0]};
     const ctrl = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g;
     /** des informations reçues remises d'aplomb (textes bornés, personnes = numéros) */

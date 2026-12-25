@@ -20,6 +20,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const clone = s => JSON.parse(JSON.stringify(s));
     const die = rand => 1 + Math.floor(rand() * 6);
     const fact = n => (n <= 1 ? 1 : n * fact(n - 1));
@@ -124,7 +125,7 @@
 
     /* ═════════ 🃏 POKER D'AS ═════════ */
     // les faces : 1 = 9, 2 = 10, 3 = valet, 4 = dame, 5 = roi, 6 = as
-    const PK_CATS = ['Rien', 'Paire', 'Deux paires', 'Brelan', 'Petite suite', 'Grande suite', 'Full', 'Carré', 'Cinq pareils'];
+    const PK_CATS = ['Rien', 'Paire', 'Deux paires', 'Brelan', 'Petite suite', 'Grande suite', 'Full', SENS('Carré', 'four-of-a-kind'), 'Cinq pareils'];
     /** une main de poker d'as : {cat (0 à 8), name, strength, groups} */
     function pkRank(dice) {
         const c = [0, 0, 0, 0, 0, 0, 0]; dice.forEach(v => { c[v]++; });

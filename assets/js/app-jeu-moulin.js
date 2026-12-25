@@ -4,6 +4,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const J = () => window.LCNDA_JEUX_FAMILLE, M = () => window.LCNDA_MOULIN, P = () => window.LCNDA_JEUX_PLATEAU, P2 = () => window.LCNDA_JEUX_PLATEAU2;
     if (!J() || !P()) return;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
@@ -17,7 +18,7 @@
         <li>${i18n('<b>On perd</b> avec moins de 3 pions, ou quand on ne peut plus bouger. <b>Nulle</b> : la même position trois fois, ou 50 coups chacun sans prise.')}</li></ul>
         <p>${i18n('<b>Jouer</b> : touche un point pour poser ; pour bouger, touche un pion puis sa place (ou glisse-le). Après un moulin, touche le pion à retirer. Clavier : flèches, Entrée. ↶ (⌘Z) défait, 💡 (H) un conseil, Échap pause.')}</p>`;
     J().register({
-        key: 'moulin', short: 'Moulin', icon: '🔳', label: '🔳 Jeu du moulin', title: 'Jeu du moulin', eyebrow: 'JEU DU MOULIN',
+        key: 'moulin', short: SENS('Moulin', 'morris'), icon: '🔳', label: '🔳 Jeu du moulin', title: 'Jeu du moulin', eyebrow: 'JEU DU MOULIN',
         desc: 'Les mérelles : pose tes pions, fais glisser, aligne-en trois (un moulin) pour retirer un pion à l’autre. À deux ou contre l’ordinateur.',
         rulesHint: 'Trois pions alignés : un moulin, on retire un pion à l’autre. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Le moulin de grand-père', fieldsTitle: 'Le plateau et les règles',

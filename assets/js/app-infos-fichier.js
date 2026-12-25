@@ -17,6 +17,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -83,7 +84,7 @@
     async function load(ctx) { const res = await readCtx(ctx); return privacy(res, await hideGps(ctx)); }
 
     /* ═════ libellés ═════ */
-    const LINES = [['date', '📅', 'Prise le'], ['camera', '📷', 'Appareil'], ['settings', '⚙️', 'Réglages'], ['place', '📍', 'Lieu'], ['author', '✍️', 'Auteur'], ['keywords', '🏷', 'Mots-clés'], ['image', '🖼', 'Image']];
+    const LINES = [['date', '📅', 'Prise le'], ['camera', '📷', SENS('Appareil', 'camera')], ['settings', '⚙️', 'Réglages'], ['place', '📍', 'Lieu'], ['author', '✍️', 'Auteur'], ['keywords', '🏷', 'Mots-clés'], ['image', '🖼', 'Image']];
     /** le nom en clair d'une information (traduit s'il l'est ; sinon, hors français, le nom technique) */
     const labelOf = f => {
         const l = f.label || '';

@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI || {};
     const P = () => window.LCNDA_PICKER;
@@ -980,7 +981,7 @@
         return `<p class="muted">${esc(i18n('{a} sur {b} succès gagnés. Gardé sur cet ordinateur seulement.', {a: got.length, b: list.length}))}</p>
             <h3>Gagnés</h3>${got.length ? `<div class="bk-badges">${got.sort((a, b) => String(r.ach[b[0]].at).localeCompare(String(r.ach[a[0]].at))).map(badge).join('')}</div>` : A().emptyState({size: 'small', icon: '🏆', text: i18n('Pas encore de succès : tiens une semaine, construis, repousse les pillards…')})}
             <h3>À gagner</h3><div class="bk-badges">${list.filter(a => !r.ach[a[0]]).map(badge).join('')}</div>
-            <h3>Les meilleures parties</h3>${best.length ? `<div class="bk-rec-wrap"><table class="data-table bk-rec-table"><thead><tr><th>Jours tenus</th><th>Habitants</th><th>Scénario</th><th>Difficulté</th><th>Partie</th><th>${i18n('Date')}</th></tr></thead><tbody>${best.map(x => `<tr><td><b>${x.days}</b>${x.won ? ' 🏆' : ''}</td><td>${x.pop} / ${x.tot}</td><td>${S[x.scen] ? `${S[x.scen][0]} ${esc(S[x.scen][1])}` : '—'}</td><td>${esc(D[x.diff]?.l || '—')}</td><td>${esc(x.name || '')}<small class="muted"> · ${esc(x.city || '')}${x.over ? ' · ☠️' : ''}</small></td><td>${when(x.at)}</td></tr>`).join('')}</tbody></table></div>`
+            <h3>Les meilleures parties</h3>${best.length ? `<div class="bk-rec-wrap"><table class="data-table bk-rec-table"><thead><tr><th>Jours tenus</th><th>Habitants</th><th>Scénario</th><th>Difficulté</th><th>${SENS('Partie', 'game')}</th><th>${i18n('Date')}</th></tr></thead><tbody>${best.map(x => `<tr><td><b>${x.days}</b>${x.won ? ' 🏆' : ''}</td><td>${x.pop} / ${x.tot}</td><td>${S[x.scen] ? `${S[x.scen][0]} ${esc(S[x.scen][1])}` : '—'}</td><td>${esc(D[x.diff]?.l || '—')}</td><td>${esc(x.name || '')}<small class="muted"> · ${esc(x.city || '')}${x.over ? ' · ☠️' : ''}</small></td><td>${when(x.at)}</td></tr>`).join('')}</tbody></table></div>`
                 : A().emptyState({size: 'small', icon: '📊', text: i18n('Pas encore de partie : descends dans le bunker !')})}`;
     }
     function recordsHtml() { return `<div class="bk-gz-paper bk-panel"><button type="button" class="icon-button bk-gz-close" data-bk="gzclose" aria-label="Fermer">×</button><h2>🏆 Succès et records</h2>${recordsBody()}<footer class="bk-gz-foot"><button type="button" class="button secondary" data-bk="gzclose">Fermer</button></footer></div>`; }

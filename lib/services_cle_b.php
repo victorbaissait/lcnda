@@ -437,7 +437,7 @@ function svk_smtp_send(PDO $pdo, array $d): array
     $subject = svk_txt($d['subject'] ?? '', 200); $body = mb_substr(str_replace("\0", '', (string) ($d['body'] ?? '')), 0, 20000);
     if ($subject === '' || trim($body) === '') { throw new LcndaBadInput(i18n_t('Il manque l’objet ou le texte.')); }
     $test = !empty($d['test']); $cid = (int) ($d['cousinade_id'] ?? 0); $foyer = svk_txt($d['foyer'] ?? '', 120);
-    if ($test) { $to = [$s['from']]; $subject = '[' . i18n_t('Essai') . '] ' . $subject; }
+    if ($test) { $to = [$s['from']]; $subject = '[' . i18n_t('Essai', [], 'test') . '] ' . $subject; }
     else {
         if (empty($d['living_ok'])) { throw new LcndaBadInput(i18n_t('Coche d’abord « J’envoie à des personnes vivantes ».')); }
         $to = svk_smtp_check_to($pdo, $cid, array_slice((array) ($d['to'] ?? []), 0, 10));

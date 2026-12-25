@@ -5,12 +5,13 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const U = ART.util, esc = U.esc;
     const BOOK_ROLES = [['auteur', 'De lui / d’elle (auteur)'], ['sur', 'Sur lui / sur elle'], ['illustrateur', 'Illustrations'], ['traducteur', 'Traduction'], ['prefacier', 'Préface'], ['contribution', 'Contribution'], ['catalogue', 'Catalogue d’exposition']];
     const BOOK_KINDS = [['livre', 'Livre'], ['article', 'Article'], ['revue', 'Revue, numéro spécial'], ['these', 'Thèse, mémoire'], ['catalogue', 'Catalogue'], ['partition', 'Partition'], ['autre', 'Autre']];
-    const TEXT_KINDS = [['roman', 'Roman'], ['poeme', 'Poème'], ['nouvelle', 'Nouvelle'], ['essai', 'Essai'], ['article', 'Article'], ['these', 'Thèse'], ['memoires', 'Mémoires'], ['chanson', 'Chanson'], ['piece', 'Pièce de théâtre'], ['autre', 'Autre']];
+    const TEXT_KINDS = [['roman', 'Roman'], ['poeme', 'Poème'], ['nouvelle', SENS('Nouvelle', 'short-story')], ['essai', 'Essai'], ['article', 'Article'], ['these', 'Thèse'], ['memoires', 'Mémoires'], ['chanson', 'Chanson'], ['piece', 'Pièce de théâtre'], ['autre', 'Autre']];
     const lab = (l, k) => (l.find(x => x[0] === k) || [, k || ''])[1];
 
     /* ═════════ 📜 Texte (l'œuvre écrite) ═════════ */
@@ -48,8 +49,8 @@
             {key: 'photos', label: 'Couverture', zone: 'left', fields: [{key: 'photos', label: 'Couverture, pages', type: 'photos', star: true, labels: [['recto', 'Couverture'], ['verso', 'Quatrième'], ['page', 'Page'], ['dedicace', 'Dédicace'], ['autre', 'Autre']]}]},
             {key: 'critics', label: 'Critiques', zone: 'main', fields: [{key: 'critics', label: 'Critiques, articles', type: 'rows', star: true, addLabel: 'Une critique', cols: [{key: 'title', label: 'Revue, journal', w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'extract', label: 'Extrait', w: 'l'}]}]},
             {key: 'cites', label: 'Cite', zone: 'main', fields: [{key: 'cites', label: 'Œuvres citées', type: 'rows', star: false, addLabel: 'Une œuvre citée', cols: [{key: 'w', label: 'Œuvre, disque, film', type: 'item', kinds: ['work', 'release', 'film', 'track_work'], w: 'l'}, {key: 'page', label: 'Page, fig.', w: 's'}]}]},
-            {key: 'copy', label: 'Mon exemplaire', icon: '📦', zone: 'left', fields: [{key: 'copy_state', label: 'État', type: 'text', star: true}, {key: 'copy_where', label: 'Rangé', type: 'text', star: true}, {key: 'dedication', label: 'Dédicace', type: 'text', star: true, join: {key: 'dedicatee', sep: ' · '}}, {key: 'dedicatee', label: 'Dédicacé à', type: 'person', star: true, roleWord: 'dédicace'},
-                {key: 'copies', label: 'Autres exemplaires (double, triple…)', type: 'rows', star: true, addLabel: 'Un exemplaire de plus', cols: [{key: 'copy_state', label: 'État', w: 'm'}, {key: 'edition', label: 'Édition', w: 'm'}, {key: 'copy_where', label: 'Rangé', w: 'm'}, {key: 'paid', label: 'Payé', w: 's'}, {key: 'dedication', label: 'Dédicace', w: 'm'}, {key: 'note', label: 'Note', w: 'm'}]}]},
+            {key: 'copy', label: 'Mon exemplaire', icon: '📦', zone: 'left', fields: [{key: 'copy_state', label: 'État', type: 'text', star: true}, {key: 'copy_where', label: SENS('Rangé', 'stored-at'), type: 'text', star: true}, {key: 'dedication', label: 'Dédicace', type: 'text', star: true, join: {key: 'dedicatee', sep: ' · '}}, {key: 'dedicatee', label: 'Dédicacé à', type: 'person', star: true, roleWord: 'dédicace'},
+                {key: 'copies', label: 'Autres exemplaires (double, triple…)', type: 'rows', star: true, addLabel: 'Un exemplaire de plus', cols: [{key: 'copy_state', label: 'État', w: 'm'}, {key: 'edition', label: 'Édition', w: 'm'}, {key: 'copy_where', label: SENS('Rangé', 'stored-at'), w: 'm'}, {key: 'paid', label: 'Payé', w: 's'}, {key: 'dedication', label: 'Dédicace', w: 'm'}, {key: 'note', label: 'Note', w: 'm'}]}]},
             {key: 'notes', label: 'Résumé, notes', icon: '📝', zone: 'right', fields: [{key: 'note', label: 'Résumé, notes', type: 'longtext', star: true, bare: true}]}],
         list: ['photos', 'year', 'title', 'role', 'authors', 'publisher', 'isbn'], card: ['year', 'publisher'], export: ['title', 'subtitle', 'authors', 'year', 'publisher', 'place', 'collection', 'isbn', 'pages', 'note'],
         filters: () => [{id: 'role', label: 'Lien avec l’artiste', type: 'check', options: BOOK_ROLES, test: (it, v) => !v.length || v.includes(it.data.role || 'auteur')}],
@@ -58,7 +59,7 @@
     /* ═════════ 📦 Exemplaire (un objet que tu possèdes) ═════════ */
     ART.define({key: 'copy', icon: '📦', label: 'Exemplaire', many: 'Exemplaires', domain: 'autre', parentField: 'of',
         groups: [{key: 'main', label: 'Exemplaire', zone: 'main', fields: [{key: 'title', label: 'Nom', type: 'text', star: true, head: true}, {key: 'of', label: 'Exemplaire de', type: 'item', kinds: ['release', 'book', 'work'], star: true},
-                {key: 'state', label: 'État', type: 'text', star: true}, {key: 'where', label: 'Rangé', type: 'text', star: true}, {key: 'paid', label: 'Payé', type: 'money', star: true}, {key: 'value', label: 'Valeur', type: 'money', star: true},
+                {key: 'state', label: 'État', type: 'text', star: true}, {key: 'where', label: SENS('Rangé', 'stored-at'), type: 'text', star: true}, {key: 'paid', label: 'Payé', type: 'money', star: true}, {key: 'value', label: 'Valeur', type: 'money', star: true},
                 {key: 'dedication', label: 'Dédicace', type: 'text', star: true}, {key: 'dedicatee', label: 'Dédicacé à', type: 'person', star: true, roleWord: 'dédicace'}, {key: 'owner', label: 'À qui', type: 'person', star: true, roleWord: 'propriétaire'}]},
             {key: 'photos', label: 'Photos', zone: 'left', fields: [{key: 'photos', label: 'Photos', type: 'photos', star: true}]},
             {key: 'notes', label: 'Notes', icon: '📝', zone: 'right', fields: [{key: 'notes', label: 'Notes', type: 'longtext', star: true, bare: true}]}],

@@ -16,6 +16,7 @@
     if (root) root.LCNDA_SUCC_P7 = m;
 })(typeof window !== 'undefined' ? window : null, (O, K) => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T0 = (s, v) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const okDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !Number.isNaN(Date.parse(String(s) + 'T12:00:00Z'));
@@ -405,7 +406,7 @@
     }
 
     /* ═════ 🛡 Registre RGPD des traitements (un modèle à remplir) ═════ */
-    const RGPD_FIELDS = [['name', 'Traitement'], ['purpose', 'Finalité (à quoi ça sert)'], ['basis', 'Base légale'], ['people', 'Personnes concernées'], ['data', 'Données traitées'], ['recipients', 'Destinataires'],
+    const RGPD_FIELDS = [['name', SENS('Traitement', 'processing-activity')], ['purpose', 'Finalité (à quoi ça sert)'], ['basis', 'Base légale'], ['people', 'Personnes concernées'], ['data', 'Données traitées'], ['recipients', 'Destinataires'],
         ['transfer', 'Transfert hors Union européenne'], ['keep', 'Durée de conservation'], ['security', 'Mesures de sécurité']];
     const RGPD_BASES = [['contrat', 'Exécution d’un contrat'], ['legal', 'Obligation légale'], ['interet', 'Intérêt légitime'], ['consent', 'Consentement'], ['mission', 'Mission d’intérêt public']];
     function rgpdDefault({t = T0, keepYears = ''} = {}) {

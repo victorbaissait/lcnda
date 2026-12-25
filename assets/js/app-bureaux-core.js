@@ -12,11 +12,12 @@
     if (typeof window !== 'undefined') window.LCNDA_BUREAUX_CORE = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     /* ═════════ les quatre sortes ═════════
      * inv : la sorte dans la liste officielle ; y : les années où ses registres servent d’ordinaire ; serie : sa série habituelle ;
      * how : comment on trouve le bon, avec sa source (law, url) */
     const KINDS = {
-        enr: {ico: '🧾', name: 'Enregistrement', one: 'Bureau de l’enregistrement', inv: 'enr', y: [1791, 1960], serie: '3 Q',
+        enr: {ico: '🧾', name: SENS('Enregistrement', 'registration'), one: 'Bureau de l’enregistrement', inv: 'enr', y: [1791, 1960], serie: '3 Q',
             how: 'Avant 1901, une succession se déclarait au bureau de l’endroit où se trouvaient les biens ; les meubles, là où ils étaient.', puis: 'Depuis 1901, tout se déclare au bureau du domicile.', law: 'loi du 22 frimaire an VII, articles 24 et 27', url: 'https://archive.org/details/collectioncompl07unkngoog', gives: 'tables des décès et des successions, déclarations, actes enregistrés'},
         jp: {ico: '⚖️', name: 'Justice de paix', one: 'Justice de paix', inv: 'jp', y: [1790, 1958], serie: '4 U',
             how: 'Une justice de paix par canton. Pour des scellés ou un conseil de famille : celle du domicile.', law: 'Série U des archives départementales', url: 'https://fr.wikipedia.org/wiki/S%C3%A9rie_U_des_archives_d%C3%A9partementales', gives: 'scellés, conseils de famille, tutelles, actes de notoriété'},

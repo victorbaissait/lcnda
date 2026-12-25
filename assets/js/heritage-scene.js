@@ -16,6 +16,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ART = window.LCNDA_ART; if (!ART?.define) return;
@@ -187,7 +188,7 @@
         read: (ctx, it) => { const g = SC.genreOf(it), rows = SC.rowsOf(it), mine = it.id && (!it.person_id || it.person_id === ctx.store.pid);
             if (!rows.length) return `<div class="sc-sl-empty">${A().emptyState ? A().emptyState({icon: '📋', text: i18n('Pas encore de {what} pour ce soir', {what: i18n(g.list).toLowerCase()}), hint: i18n('Note les titres dans l’ordre, avec les rappels, les reprises, les invités… ou copie la setlist d’un autre soir.'), ...(mine ? {action: {label: `＋ ${i18n(g.add)}`, attrs: 'data-sl-addread'}} : {})}) : ''}</div>`;
             return `${setlistHtml(ctx, it)}<p class="ar-note">Survole un titre : combien de fois il a été joué, la 1re et la dernière fois (d’après tes fiches). Un titre sans fiche : « ＋ fiche » la crée.</p>`; },
-        meta: (ctx, it) => { const c = slCount(it), g = SC.genreOf(it); return c.songs || c.enc ? esc([plural(c.songs + c.enc, g.item, g.items), c.enc && plural(c.enc, 'rappel')].filter(Boolean).join(' · ')) : ''; },
+        meta: (ctx, it) => { const c = slCount(it), g = SC.genreOf(it); return c.songs || c.enc ? esc([plural(c.songs + c.enc, g.item, g.items), c.enc && ((window.LCNDA_I18N?.lang || 'fr') === 'fr' ? plural(c.enc, 'rappel') : `${SENS('rappel', 'encore')} × ${c.enc}`)].filter(Boolean).join(' · ')) : ''; },
         actions: (ctx, it) => it.id && (!it.person_id || it.person_id === ctx.store.pid) ? `<button type="button" class="button small secondary" data-sl-addread>＋ ${esc(SC.genreOf(it).add)}</button><button type="button" class="button small secondary" data-sl-copy>📋 Copier la setlist d’un autre soir</button>` : '',
         text: (ctx, it) => SC.rowsOf(it).map(r => U.refTitle(r.work)).filter(Boolean).join(' · ')};
     ART.views.sc_count = {read: () => '', text: (ctx, it) => { const c = slCount(it), g = SC.genreOf(it); return c.songs + c.enc ? plural(c.songs + c.enc, g.item, g.items) : ''; }};
@@ -253,7 +254,7 @@
                     cols: [{key: 'role', label: 'Rôle', w: 'm'}, {key: 'who', label: 'Joué par', type: 'person', w: 'm'}, {key: 'status', label: 'Titulaire ou remplaçant', type: 'select', choices: [['', '—'], ...CAST_STATUS], w: 's'}, {key: 'note', label: 'Note', w: 'm'}]},
                 {key: 'incidents', label: 'Incidents', type: SC.gated('longtext'), gate: gate(['theatre', 'danse', 'cirque', 'humour', 'conte', 'autre', 'orchestre']), star: true, ph: 'trou de mémoire, panne de lumière, orage…'},
                 {key: 'curtain_calls', label: 'Rappels (saluts)', type: SC.gated('number'), gate: gate(['theatre', 'danse', 'cirque', 'orchestre']), star: true},
-                {key: 'takings', label: 'Recette', type: 'money', star: false}]},
+                {key: 'takings', label: SENS('Recette', 'takings'), type: 'money', star: false}]},
             {key: 'evening', label: 'La soirée', icon: '🎟', zone: 'left', fields: [
                 {key: 'place', label: 'Lieu', type: 'place', star: true}, {key: 'venue', label: 'Salle', type: 'text', star: true, ph: 'Bobino, place de la Cathédrale…'},
                 {key: 'venue_kind', label: 'Sorte de salle', type: 'select', choices: VENUES, star: false},
@@ -261,7 +262,7 @@
                 {key: 'festival', label: 'Festival, fête', type: 'text', star: true},
                 {key: 'opening', label: '1re partie', type: 'items', kinds: ['org', 'concert'], star: true},
                 {key: 'times', label: 'Horaires', type: 'sc_times', star: true},
-                {key: 'audience', label: 'Spectateurs', type: 'number', star: true, ph: '≈ 3 000'}, {key: 'sold_out', label: 'Complet', type: 'sc_flag', on: 'Complet', star: false},
+                {key: 'audience', label: 'Spectateurs', type: 'number', star: true, ph: '≈ 3 000'}, {key: 'sold_out', label: SENS('Complet', 'sold-out'), type: 'sc_flag', on: SENS('Complet', 'sold-out'), star: false},
                 {key: 'ticket', label: 'Billet', type: 'money', star: true, ph: '200 F'}, {key: 'ticket_doc', label: 'Billet (scan)', type: 'document', star: false},
                 {key: 'poster', label: 'Affiche', type: 'item', kinds: POSTER_KINDS, star: true}]},
             {key: 'photos', label: 'Affiche, photos', zone: 'left', fields: [{key: 'photos', label: 'Affiche, photos', type: 'photos', star: true, labels: [['affiche', 'Affiche'], ['billet', 'Billet'], ['scene', 'Scène'], ['public', 'Public'], ['loges', 'Loges'], ['autre', 'Autre']]}]},

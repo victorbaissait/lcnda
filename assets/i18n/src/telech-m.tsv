@@ -160,7 +160,7 @@ course en ligne messieurs ¦ men’s road race ¦ ruta masculina ¦ Straßenrenn
 finale ¦ final ¦ final ¦ Finale ¦ finale ¦ final ¦ finał ¦ finale
 simple messieurs ¦ men’s singles ¦ individual masculino ¦ Herreneinzel ¦ singolare maschile ¦ singulares masculinos ¦ gra pojedyncza mężczyzn ¦ enkelspel heren
 simple dames ¦ women’s singles ¦ individual femenino ¦ Dameneinzel ¦ singolare femminile ¦ singulares femininos ¦ gra pojedyncza kobiet ¦ enkelspel dames
-pilote ¦ driver ¦ piloto ¦ Fahrer ¦ pilota ¦ piloto ¦ kierowca ¦ coureur
+pilote ¦ pilot ¦ piloto ¦ Pilot ¦ pilota ¦ piloto ¦ pilot ¦ piloot
 vainqueur ¦ winner ¦ ganador ¦ Sieger ¦ vincitore ¦ vencedor ¦ zwycięzca ¦ winnaar
 cheval ¦ horse ¦ caballo ¦ Pferd ¦ cavallo ¦ cavalo ¦ koń ¦ paard
 or ¦ gold ¦ oro ¦ Gold ¦ oro ¦ ouro ¦ złoto ¦ goud
@@ -171,7 +171,7 @@ Beaucoup d’expositions coloniales montraient au public, dans des « villages �
 ↗ d’autres catalogues de {y} ¦ ↗ other catalogues from {y} ¦ ↗ otros catálogos de {y} ¦ ↗ weitere Kataloge von {y} ¦ ↗ altri cataloghi del {y} ¦ ↗ outros catálogos de {y} ¦ ↗ inne katalogi z {y} ¦ ↗ andere catalogi uit {y}
 Tour de France {y} ¦ Tour de France {y} ¦ Tour de Francia {y} ¦ Tour de France {y} ¦ Tour de France {y} ¦ Volta a França {y} ¦ Tour de France {y} ¦ Tour de France {y}
 Maillot jaune ¦ Yellow jersey ¦ Maillot amarillo ¦ Gelbes Trikot ¦ Maglia gialla ¦ Camisola amarela ¦ Żółta koszulka ¦ Gele trui
-Parcours ¦ Route ¦ Recorrido ¦ Strecke ¦ Percorso ¦ Percurso ¦ Trasa ¦ Parcours
+Parcours ¦ Route ¦ Recorrido ¦ Strecke ¦ Percorso ¦ Percurso ¦ Trasa ¦ Route
 éditions ¦ editions ¦ ediciones ¦ Austragungen ¦ edizioni ¦ edições ¦ edycje ¦ edities
 Tour de France : éditions, étapes et vainqueurs ¦ Tour de France: editions, stages and winners ¦ Tour de Francia: ediciones, etapas y ganadores ¦ Tour de France: Austragungen, Etappen und Sieger ¦ Tour de France: edizioni, tappe e vincitori ¦ Volta a França: edições, etapas e vencedores ¦ Tour de France: edycje, etapy i zwycięzcy ¦ Tour de France: edities, etappes en winnaars
 {n} étapes + prologue ¦ {n} stages + prologue ¦ {n} etapas + prólogo ¦ {n} Etappen + Prolog ¦ {n} tappe + prologo ¦ {n} etapas + prólogo ¦ {n} etapów + prolog ¦ {n} etappes + proloog
@@ -182,7 +182,7 @@ Le Tour de France est parti de {t}, à {k} km de {p}, en {y} (étape {s}) ¦ The
 Le jour de sa mort ({d}) ¦ On the day of their death ({d}) ¦ El día de su muerte ({d}) ¦ Am Tag seines Todes ({d}) ¦ Il giorno della sua morte ({d}) ¦ No dia da sua morte ({d}) ¦ W dniu jego śmierci ({d}) ¦ Op de dag van zijn overlijden ({d})
 Match amical ¦ Friendly ¦ Amistoso ¦ Freundschaftsspiel ¦ Amichevole ¦ Jogo amigável ¦ Mecz towarzyski ¦ Vriendschappelijke wedstrijd
 Éliminatoires de la Coupe du monde ¦ World Cup qualifying ¦ Clasificación para el Mundial ¦ WM-Qualifikation ¦ Qualificazioni ai Mondiali ¦ Qualificação para o Mundial ¦ Eliminacje mistrzostw świata ¦ WK-kwalificatie
-Euro ¦ Euro ¦ Eurocopa ¦ EM ¦ Europei ¦ Euro ¦ Euro ¦ EK
+Euro ¦ Euro ¦ Euro ¦ Euro ¦ Euro ¦ Euro ¦ Euro ¦ Euro
 Éliminatoires de l’Euro ¦ Euro qualifying ¦ Clasificación para la Eurocopa ¦ EM-Qualifikation ¦ Qualificazioni agli Europei ¦ Qualificação para o Euro ¦ Eliminacje Euro ¦ EK-kwalificatie
 Ligue des nations ¦ Nations League ¦ Liga de Naciones ¦ Nations League ¦ Nations League ¦ Liga das Nações ¦ Liga Narodów ¦ Nations League
 Championnat britannique ¦ British Home Championship ¦ Campeonato Británico ¦ British Home Championship ¦ Torneo Interbritannico ¦ Campeonato Britânico ¦ Mistrzostwa Wysp Brytyjskich ¦ Brits Kampioenschap

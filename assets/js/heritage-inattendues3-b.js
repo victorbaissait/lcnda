@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const I3 = ext.I3; if (!I3?.H) return;
     const {i18n, esc, get, post, toast, undo, ro, notice, spin, today, frDate, slug, prefs, setPrefs, radios, locked, toLayout} = I3.H;
@@ -30,7 +31,7 @@
         (tx?.months || []).forEach(x => { if (months[x.month]) months[x.month].unsure = x.words ? Math.round(100 * n0(x.unsure) / Math.max(1, n0(x.words))) : null; });
         return {...d, months, days, hours: Object.values(sec).reduce((a, b) => a + b, 0) / 3600};
     }
-    const METRICS = [['minutes', '⏱', 'Temps (minutes)'], ['acts', '📜', 'Actes'], ['persons', '👤', 'Fiches'], ['sources', '📚', 'Sources'], ['events', '📅', 'Événements'], ['media', '🖼', 'Médias'], ['visits', '🏛', 'Visites aux archives']];
+    const METRICS = [['minutes', '⏱', 'Temps (minutes)'], ['acts', '📜', 'Actes'], ['persons', '👤', SENS('Fiches', 'records')], ['sources', '📚', 'Sources'], ['events', '📅', 'Événements'], ['media', '🖼', 'Médias'], ['visits', '🏛', 'Visites aux archives']];
     const val = (row, k) => (k === 'minutes' ? Math.round(n0(row.seconds) / 60) : n0(row[k]));
     function bars(list, k) {
         const max = Math.max(1, ...list.map(r => val(r, k))), w = 100 / list.length;
@@ -181,7 +182,7 @@
                         <label class="i3-f">${esc(i18n('Son fichier (GEDCOM, branche .zip, colis)'))}<input type="file" name="file" accept=".ged,.gedcom,.zip,.lcnda-colis"></label>
                         <button type="submit" class="button">${esc(i18n('Compter ses trouvailles'))}</button></form>
                     <p class="i3-small">${esc(i18n('Le fichier est comparé à ta base dans une copie temporaire, puis effacé : seuls les nombres sont gardés, rien n’est ajouté à ta généalogie. Pour garder ses trouvailles : 🔀 Fusionner.'))}</p></section>
-                    <section class="i3-panel" data-i3-board><h3>${esc(i18n('Le classement'))}</h3>${board.length ? `<table class="i3-table"><thead><tr><th scope="col">#</th><th scope="col">${esc(i18n('Cousin'))}</th><th scope="col">📜</th><th scope="col">👤</th><th scope="col">📷</th><th scope="col">✚</th><th scope="col">${esc(i18n('Points'))}</th></tr></thead>
+                    <section class="i3-panel" data-i3-board><h3>${esc(i18n('Le classement'))}</h3>${board.length ? `<table class="i3-table"><thead><tr><th scope="col">#</th><th scope="col">${esc(i18n('Cousin'))}</th><th scope="col">📜</th><th scope="col">👤</th><th scope="col">📷</th><th scope="col">✚</th><th scope="col">${esc(SENS('Points', 'points'))}</th></tr></thead>
                         <tbody>${board.map(b => `<tr${b.rank === 1 ? ' class="is-first"' : ''}><td>${b.rank === 1 ? '🥇' : b.rank === 2 ? '🥈' : b.rank === 3 ? '🥉' : b.rank}</td><th scope="row">${esc(b.cousin)}</th><td>${nf(b.acts)}</td><td>${nf(b.ancestors)}</td><td>${nf(b.photos)}</td><td>${nf(b.facts)}</td><td><b>${nf(b.points)}</b></td></tr>`).join('')}</tbody></table>`
                         : `<p class="i3-small">${esc(i18n('Personne n’a encore envoyé ses trouvailles.'))}</p>`}
                         ${entries.length ? `<details class="i3-more"><summary>${esc(i18n('Les envois ({n})', {n: entries.length}))}</summary><ul class="i3-wlist">${entries.map(e => `<li>${esc(e.cousin)} · ${esc(e.file || i18n('à la main'))} <small class="muted">${esc(frDate(String(e.created_at).slice(0, 10)))}</small> <button type="button" class="icon-button small" data-i3-edel="${e.id}" aria-label="${esc(i18n('Retirer cet envoi'))}" title="${esc(i18n('Retirer cet envoi'))}">×</button></li>`).join('')}</ul></details>` : ''}</section>`

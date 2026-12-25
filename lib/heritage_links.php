@@ -660,7 +660,7 @@ function ask_question_base(PDO $pdo, string $question, int $personId = 0, string
         $a = $r['ask'];
         $hom = array_map(static fn($id) => ['id' => (int) $id, 'name' => question_person_name($pdo, (int) $id), 'life' => person_life_years($pdo, (int) $id), 'chosen' => false], $a['ask']);
         return ['understood' => $r['understood'], 'answer' => i18n_t('Plusieurs fiches ont le prénom « {word} » : laquelle ? Choisis-la ci-dessus (« Répondre pour celle-ci »), ou écris aussi le nom de famille.', ['word' => $a['word']]),
-            'criteria' => null, 'homonyms' => $hom, 'count' => 0, 'people' => [], 'rows' => [], 'facts' => [[i18n_t('Prénom'), $a['word']], [i18n_t('Fiches'), (string) count($hom)]]];
+            'criteria' => null, 'homonyms' => $hom, 'count' => 0, 'people' => [], 'rows' => [], 'facts' => [[i18n_t('Prénom'), $a['word']], [i18n_t('Fiches', [], 'records'), (string) count($hom)]]];
     }
     $crit = $r['criteria'];
     if (!empty($crit['same_birthday'])) { $ids = same_birthday_ids($pdo, (int) $crit['same_birthday']); }
@@ -1061,7 +1061,7 @@ function help_requests_data(PDO $pdo, string $status = 'open'): array
     $media = heritage_media($pdo, 'help_request', array_column($rows, 'id')); // 📍 la photo d'une demande « où a été prise cette image ? » (lib/place_photos.php)
     foreach ($rows as &$r) { $r['media'] = $media[(int) $r['id']] ?? []; }
     unset($r);
-    return ['requests' => $rows, 'counts' => ['open' => (int) ($counts['open'] ?? 0), 'closed' => (int) ($counts['closed'] ?? 0)], 'targets' => HELP_TARGETS, 'statuses' => HELP_STATUSES];
+    return ['requests' => $rows, 'counts' => ['open' => (int) ($counts['open'] ?? 0), 'closed' => (int) ($counts['closed'] ?? 0)], 'targets' => HELP_TARGETS, 'statuses' => i18n_sens(HELP_STATUSES, ['posted' => 'posted'])];
 }
 
 function save_help_request(PDO $pdo, array $data): array

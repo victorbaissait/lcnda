@@ -143,7 +143,7 @@ ou une autre ¦ or another ¦ u otro ¦ oder ein anderes ¦ o un’altra ¦ ou o
 pas encore dans ta base ¦ not yet in your database ¦ aún no está en tu base ¦ noch nicht in deiner Datenbank ¦ non ancora nella tua base ¦ ainda não está na tua base ¦ jeszcze nie ma w twojej bazie ¦ nog niet in je databank
 piste ¦ lead ¦ pista ¦ Spur ¦ pista ¦ pista ¦ trop ¦ spoor
 réponse attendue le {d} ¦ answer expected on {d} ¦ respuesta esperada el {d} ¦ Antwort erwartet am {d} ¦ risposta attesa il {d} ¦ resposta esperada em {d} ¦ odpowiedź oczekiwana {d} ¦ antwoord verwacht op {d}
-sans ¦ none ¦ sin ¦ ohne ¦ senza ¦ sem ¦ bez ¦ geen
+sans ¦ without ¦ sin ¦ ohne ¦ senza ¦ sem ¦ bez ¦ zonder
 {a} explorées, {b} impasses, {c} à explorer ¦ {a} explored, {b} dead ends, {c} to explore ¦ {a} exploradas, {b} sin salida, {c} por explorar ¦ {a} erkundet, {b} Sackgassen, {c} offen ¦ {a} esplorate, {b} vicoli ciechi, {c} da esplorare ¦ {a} exploradas, {b} becos sem saída, {c} a explorar ¦ {a} zbadane, {b} ślepe zaułki, {c} do zbadania ¦ {a} verkend, {b} doodlopend, {c} te verkennen
 {n} blocs ¦ {n} blocks ¦ {n} bloques ¦ {n} Blöcke ¦ {n} blocchi ¦ {n} blocos ¦ bloki: {n} ¦ {n} blokken
 « {b} » enregistré ¦ “{b}” saved ¦ «{b}» guardado ¦ „{b}“ gespeichert ¦ «{b}» salvato ¦ «{b}» guardado ¦ Zapisano „{b}” ¦ „{b}” opgeslagen
@@ -219,7 +219,7 @@ Aucun lien gardé. ¦ No link kept. ¦ Ningún enlace guardado. ¦ Kein Link ges
 Couleur du post-it ¦ Sticky note colour ¦ Color del pósit ¦ Farbe des Haftzettels ¦ Colore del post-it ¦ Cor do post-it ¦ Kolor karteczki ¦ Kleur van het briefje
 fragile : les indices contre pèsent autant ¦ weak: the evidence against weighs as much ¦ frágil: los indicios en contra pesan lo mismo ¦ schwach: die Gegenindizien wiegen genauso ¦ fragile: gli indizi contro pesano altrettanto ¦ frágil: os indícios contra pesam o mesmo ¦ słabe: dowody przeciw ważą tyle samo ¦ zwak: de aanwijzingen tegen wegen even zwaar
 assez solide ¦ fairly strong ¦ bastante sólida ¦ ziemlich solide ¦ abbastanza solida ¦ bastante sólida ¦ dość mocne ¦ vrij sterk
-fragile ¦ weak ¦ frágil ¦ schwach ¦ fragile ¦ frágil ¦ słabe ¦ zwak
+fragile ¦ fragile ¦ frágil ¦ zerbrechlich ¦ fragile ¦ frágil ¦ kruche ¦ breekbaar
 Où en est cette hypothèse ¦ Where this hypothesis stands ¦ En qué punto está esta hipótesis ¦ Stand dieser Hypothese ¦ A che punto è questa ipotesi ¦ Em que ponto está esta hipótese ¦ Stan tej hipotezy ¦ Stand van deze hypothese
 Solidité de la preuve : {s} ¦ Strength of the proof: {s} ¦ Solidez de la prueba: {s} ¦ Stärke des Beweises: {s} ¦ Solidità della prova: {s} ¦ Solidez da prova: {s} ¦ Siła dowodu: {s} ¦ Sterkte van het bewijs: {s}
 Un indice… ¦ A piece of evidence… ¦ Un indicio… ¦ Ein Indiz… ¦ Un indizio… ¦ Um indício… ¦ Poszlaka… ¦ Een aanwijzing…

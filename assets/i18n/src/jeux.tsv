@@ -37,7 +37,7 @@ cet événement ¦ this event ¦ este evento ¦ dieses Ereignis ¦ questo evento
 Jaune ¦ Yellow ¦ Amarillo ¦ Gelb ¦ Giallo ¦ Amarelo ¦ Żółty ¦ Geel
 Violet ¦ Purple ¦ Violeta ¦ Violett ¦ Viola ¦ Violeta ¦ Fioletowy ¦ Paars
 Orange ¦ Orange ¦ Naranja ¦ Orange ¦ Arancione ¦ Laranja ¦ Pomarańczowy ¦ Oranje
-Rose ¦ Pink ¦ Rosa ¦ Rosa ¦ Rosa ¦ Rosa ¦ Różowy ¦ Roze
+Rose ¦ Pink ¦ Rosa ¦ Rosa ¦ Rosa ¦ Cor-de-rosa ¦ Różowy ¦ Roze
 Turquoise ¦ Turquoise ¦ Turquesa ¦ Türkis ¦ Turchese ¦ Turquesa ¦ Turkusowy ¦ Turkoois
 Marron ¦ Brown ¦ Marrón ¦ Braun ¦ Marrone ¦ Castanho ¦ Brązowy ¦ Bruin
 réponse avant le lancer ¦ answer before rolling ¦ respuesta antes de tirar ¦ Antwort vor dem Wurf ¦ risposta prima del lancio ¦ resposta antes do lançamento ¦ odpowiedź przed rzutem ¦ antwoord vóór het gooien
@@ -79,7 +79,7 @@ Tour de {name} ¦ {name}’s turn ¦ Turno de {name} ¦ {name} ist dran ¦ Turno
 Partie terminée ¦ Game over ¦ Partida terminada ¦ Spiel beendet ¦ Partita finita ¦ Jogo terminado ¦ Gra zakończona ¦ Spel afgelopen
 Cases choisies ¦ Chosen squares ¦ Casillas elegidas ¦ Gewählte Felder ¦ Caselle scelte ¦ Casas escolhidas ¦ Wybrane pola ¦ Gekozen vakken
 Avancer, reculer ou retour au départ. ¦ Move forward, back, or back to start. ¦ Avanzar, retroceder o volver a la salida. ¦ Vor, zurück oder zurück zum Start. ¦ Avanzare, indietreggiare o tornare alla partenza. ¦ Avançar, recuar ou voltar à partida. ¦ Do przodu, do tyłu albo na start. ¦ Vooruit, achteruit of terug naar start.
-Case ¦ Square ¦ Casilla ¦ Feld ¦ Casella ¦ Casa ¦ Pole ¦ Vak
+Case ¦ Box ¦ Casilla ¦ Kästchen ¦ Casella ¦ Caixa ¦ Kratka ¦ Vak
 Effet ¦ Effect ¦ Efecto ¦ Wirkung ¦ Effetto ¦ Efeito ¦ Efekt ¦ Effect
 Avancer vers… ¦ Move forward to… ¦ Avanzar hasta… ¦ Vorrücken zu… ¦ Avanzare fino a… ¦ Avançar até… ¦ Idź do przodu na… ¦ Vooruit naar…
 Revenir à… ¦ Go back to… ¦ Volver a… ¦ Zurück zu… ¦ Tornare a… ¦ Voltar a… ¦ Wróć na… ¦ Terug naar…
@@ -883,8 +883,8 @@ gardé ¦ kept ¦ guardado ¦ behalten ¦ tenuto ¦ guardado ¦ zatrzymana ¦ ge
 À {name} : lance les dés. ¦ {name}: roll the dice. ¦ {name}: tira los dados. ¦ {name}: würfle. ¦ {name}: lancia i dadi. ¦ {name}: lança os dados. ¦ {name}: rzuć kośćmi. ¦ {name}: gooi de dobbelstenen.
 {name} joue… ¦ {name} is playing… ¦ {name} está jugando… ¦ {name} spielt… ¦ {name} sta giocando… ¦ {name} está a jogar… ¦ {name} gra… ¦ {name} speelt…
 Les dés ¦ The dice ¦ Los dados ¦ Die Würfel ¦ I dadi ¦ Os dados ¦ Kości ¦ De dobbelstenen
-Relancer ¦ Reroll ¦ Volver a tirar ¦ Neu würfeln ¦ Rilancia ¦ Relançar ¦ Rzuć ponownie ¦ Opnieuw gooien
-Lancer ¦ Roll ¦ Tirar ¦ Würfeln ¦ Lancia ¦ Lançar ¦ Rzuć ¦ Gooien
+Relancer ¦ Follow up ¦ Hacer seguimiento ¦ Nachfassen ¦ Sollecita ¦ Insistir ¦ Przypomnij się ¦ Opvolgen
+Lancer ¦ Throw ¦ Tirar ¦ Werfen ¦ Lancia ¦ Lançar ¦ Rzuć ¦ Gooien
 =lancer ¦ roll|rolls ¦ tirada|tiradas ¦ Wurf|Würfe ¦ lancio|lanci ¦ lançamento|lançamentos ¦ rzut|rzuty|rzutów ¦ worp|worpen
 =lancer restant ¦ roll left|rolls left ¦ tirada restante|tiradas restantes ¦ Wurf übrig|Würfe übrig ¦ lancio rimasto|lanci rimasti ¦ lançamento restante|lançamentos restantes ¦ pozostały rzut|pozostałe rzuty|pozostałych rzutów ¦ worp over|worpen over
 =partie gagnée ¦ game won|games won ¦ partida ganada|partidas ganadas ¦ gewonnenes Spiel|gewonnene Spiele ¦ partita vinta|partite vinte ¦ jogo ganho|jogos ganhos ¦ wygrana gra|wygrane gry|wygranych gier ¦ gewonnen spel|gewonnen spellen
@@ -1211,7 +1211,7 @@ Gros·se dormeur·se ¦ Heavy sleeper ¦ Dormilón/a ¦ Langschläfer ¦ Dormigl
 a besoin de plus de sommeil ¦ needs more sleep ¦ necesita dormir más ¦ braucht mehr Schlaf ¦ ha bisogno di più sonno ¦ precisa de mais sono ¦ potrzebuje więcej snu ¦ heeft meer slaap nodig
 Sociable ¦ Sociable ¦ Sociable ¦ Gesellig ¦ Socievole ¦ Sociável ¦ Towarzyski/a ¦ Sociaal
 se fait vite des amis ¦ makes friends quickly ¦ hace amigos rápido ¦ findet schnell Freunde ¦ si fa presto degli amici ¦ faz amigos depressa ¦ szybko zdobywa przyjaciół ¦ maakt snel vrienden
-Solitaire ¦ Loner ¦ Solitario/a ¦ Einzelgänger ¦ Solitario/a ¦ Solitário/a ¦ Samotnik ¦ Eenling
+Solitaire ¦ Solitaire ¦ Solitario/a ¦ Solitär ¦ Solitario/a ¦ Solitário/a ¦ Pasjans ¦ Solitaire
 la foule lui pèse ; dehors, se débrouille mieux ¦ crowds weigh on them; outside, copes better ¦ la multitud le pesa; fuera se las arregla mejor ¦ Menschenmengen belasten; draußen kommt er besser zurecht ¦ la folla gli pesa; fuori se la cava meglio ¦ a multidão pesa-lhe; lá fora desenrasca-se melhor ¦ tłum mu ciąży; na zewnątrz radzi sobie lepiej ¦ drukte weegt zwaar; buiten redt die zich beter
 Maniaque ¦ Fussy ¦ Maniático/a ¦ Pingelig ¦ Maniaco/a ¦ Maníaco/a ¦ Pedant ¦ Pietje-precies
 être sale lui mine le moral ¦ being dirty gets them down ¦ estar sucio le baja la moral ¦ schmutzig sein drückt die Stimmung ¦ essere sporco gli abbatte il morale ¦ estar sujo deita-lhe o moral abaixo ¦ brud psuje mu humor ¦ vies zijn drukt het moreel
@@ -1459,7 +1459,7 @@ Aider ¦ Help ¦ Ayudar ¦ Helfen ¦ Aiutare ¦ Ajudar ¦ Pomóc ¦ Helpen
 Attaquer ¦ Attack ¦ Atacar ¦ Angreifen ¦ Attaccare ¦ Atacar ¦ Zaatakować ¦ Aanvallen
 RUINE ¦ RUIN ¦ RUINA ¦ RUINE ¦ ROVINA ¦ RUÍNA ¦ RUINA ¦ RUÏNE
 CHANTIER ¦ WORKS ¦ OBRAS ¦ BAUSTELLE ¦ CANTIERE ¦ OBRAS ¦ BUDOWA ¦ BOUW
-PRODUIT ¦ PRODUCING ¦ PRODUCE ¦ PRODUZIERT ¦ PRODUCE ¦ PRODUZ ¦ PRODUKUJE ¦ PRODUCEERT
+PRODUIT ¦ PRODUCES ¦ PRODUCIENDO ¦ PRODUZIERT ¦ PRODUZIONE ¦ A PRODUZIR ¦ PRODUKUJE ¦ PRODUCEERT
 ABÎMÉ ¦ DAMAGED ¦ DAÑADO ¦ BESCHÄDIGT ¦ DANNEGGIATO ¦ DANIFICADO ¦ USZKODZONE ¦ BESCHADIGD
 La ferme maraîchère ¦ The market garden farm ¦ La granja hortícola ¦ Die Gemüsegärtnerei ¦ La fattoria orticola ¦ A quinta hortícola ¦ Gospodarstwo warzywne ¦ De tuinderij
 La minoterie ¦ The flour mill ¦ La harinera ¦ Die Großmühle ¦ Il mulino industriale ¦ A moagem ¦ Młyn zbożowy ¦ De meelfabriek
@@ -1543,7 +1543,7 @@ Montre quelques cases du bon chemin (H) ¦ Shows a few squares of the right path
 Flèches ou Z Q S D · glisse le pion · Espace : pause ¦ Arrows or W A S D · drag the piece · Space: pause ¦ Flechas o W A S D · arrastra la ficha · Espacio: pausa ¦ Pfeile oder W A S D · Figur ziehen · Leertaste: Pause ¦ Frecce o W A S D · trascina la pedina · Spazio: pausa ¦ Setas ou W A S D · arrasta a peça · Espaço: pausa ¦ Strzałki lub W A S D · przeciągnij pionek · Spacja: pauza ¦ Pijlen of W A S D · sleep de pion · Spatie: pauze
 H : un indice ¦ H: a hint ¦ H: una pista ¦ H: ein Tipp ¦ H: un indizio ¦ H: uma pista ¦ H: podpowiedź ¦ H: een hint
 Labyrinthe « {name} » ¦ Maze “{name}” ¦ Laberinto «{name}» ¦ Labyrinth „{name}“ ¦ Labirinto «{name}» ¦ Labirinto «{name}» ¦ Labirynt „{name}” ¦ Doolhof „{name}”
-arrivé ¦ finished ¦ llegó ¦ im Ziel ¦ arrivato ¦ chegou ¦ na mecie ¦ binnen
+arrivé ¦ arrived ¦ aterrizado ¦ angekommen ¦ arrivato ¦ chegou ¦ przyleciał ¦ aangekomen
 D’abord l’étape {a}, puis celle-ci (la {b}). ¦ First stage {a}, then this one (number {b}). ¦ Primero la etapa {a}, luego esta (la {b}). ¦ Erst Etappe {a}, dann diese (die {b}.). ¦ Prima la tappa {a}, poi questa (la {b}). ¦ Primeiro a etapa {a}, depois esta (a {b}). ¦ Najpierw etap {a}, potem ten (nr {b}). ¦ Eerst etappe {a}, dan deze (nummer {b}).
 {name} a trouvé ¦ {name} found ¦ {name} ha encontrado ¦ {name} hat gefunden ¦ {name} ha trovato ¦ {name} encontrou ¦ {name} znajduje ¦ {name} heeft gevonden
 Trouvé ! ¦ Found! ¦ ¡Encontrado! ¦ Gefunden! ¦ Trovato! ¦ Encontrado! ¦ Znaleziono! ¦ Gevonden!

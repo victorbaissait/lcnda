@@ -79,7 +79,7 @@
 <p class="mute">${esc(T('Aucune personne vivante ou confidentielle. Ce fichier se suffit : aucun lien vers Internet, aucun suivi.'))}</p></main>
 <script>${String(js).replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
     }
-    const playerJs = async () => { const r = await fetch(root.document.querySelector('script[data-course-player]')?.dataset.coursePlayer || 'assets/js/site-course-vive.js?v=1'); if (!r.ok) throw new Error(T('Le lecteur de la page n’a pas pu être lu.')); return r.text(); };
+    const playerJs = async () => { const r = await fetch(root.document.querySelector('script[data-course-player]')?.dataset.coursePlayer || 'assets/js/site-course-vive.js?v=2'); if (!r.ok) throw new Error(T('Le lecteur de la page n’a pas pu être lu.')); return r.text(); };
 
     /** les chiffres, en lignes : [[Nom, Année, Valeur]…] */
     const rowsOf = spec => [[T('Nom'), T('Année'), T('Valeur')], ...(spec.rows || []).filter(r => r && (r.name || r.label)).map(r => [r.name ?? r.label, r.year ?? '', r.value ?? r.size ?? ''])];

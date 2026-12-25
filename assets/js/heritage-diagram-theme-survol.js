@@ -24,6 +24,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     if (ext.diagramTheme) return;
@@ -184,7 +185,7 @@
     }
 
     /* ═════════ 2. 🎨 Un style de départ pour chaque sorte ═════════ */
-    const FAMS = [['bars', '📊', 'Colonnes et barres'], ['parts', '🥧', 'Camemberts et anneaux'], ['maps', '🗺', 'Cartes'], ['trees', '🌳', 'Arbres et éventails'], ['lines', '📈', 'Courbes']];
+    const FAMS = [['bars', '📊', 'Colonnes et barres'], ['parts', '🥧', 'Camemberts et anneaux'], ['maps', '🗺', 'Cartes'], ['trees', '🌳', 'Arbres et éventails'], ['lines', '📈', SENS('Courbes', 'lines')]];
     const LINE_IDS = /^(line|area|dplstep|dplhills|slope|spark|streamgraph|bump)/i, PART_IDS = new Set(['pie', 'donut', 'halfdonut', 'waffle', 'causesun', 'sunburst']);
     const BAR_IDS = new Set(['columns', 'bars', 'stacked', 'stacked100', 'pyramid', 'histogram', 'dplbarline', 'dpldiv']);
     /** la sorte d’un type de diagramme : 'bars' | 'parts' | 'maps' | 'trees' | 'lines' | '' (les autres : le style de tous) */

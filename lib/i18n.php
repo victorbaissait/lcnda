@@ -42,12 +42,63 @@ function i18n_dict(?string $lang = null): array
     return $cache[$lang];
 }
 
+/**
+ * ⏱ Un texte du dictionnaire sans lire les 150 000 autres (tout lire : 0,1 s et 36 Mo à chaque demande au serveur). Dans le fichier, une clé
+ * par ligne, dans l'ordre de leurs octets (scripts/i18n-build.js) : on cherche par moitiés jusqu'à un morceau de 64 Ko, puis dedans.
+ * Rend la traduction (texte, ou formes comptées), ou null. Au-delà de 400 textes différents dans la même demande : tout le dictionnaire.
+ */
+function i18n_find(string $key, ?string $lang = null)
+{
+    static $memo = [], $files = [], $asked = 0;
+    $lang = $lang ?? i18n_lang();
+    if ($lang === 'fr' || $key === '' || $key === '_meta' || ctype_digit($key) || !in_array($lang, I18N_LANGS, true)) { return null; }
+    if (array_key_exists($lang . '|' . $key, $memo)) { return $memo[$lang . '|' . $key]; }
+    if (++$asked > 400) { return i18n_dict($lang)[$key] ?? null; }
+    if (!isset($files[$lang])) {
+        $path = dirname(__DIR__) . '/assets/i18n/' . $lang . '.json';
+        $files[$lang] = is_file($path) ? [fopen($path, 'rb'), (int) filesize($path)] : [null, 0];
+    }
+    [$f, $size] = $files[$lang];
+    if (!$f) { return null; }
+    $read = static function (int $at, int $len) use ($f): string { return (string) stream_get_contents($f, $len, $at); };
+    // le début des clés rangées : après « _meta » (et les rares clés qui ne sont qu'un nombre)
+    static $starts = [];
+    if (!isset($starts[$lang])) { $head = $read(0, 8192); $p = strpos($head, '"_meta": {'); $e = $p === false ? false : strpos($head, "\n }", $p); $starts[$lang] = $e === false ? 0 : $e; }
+    $lo = $starts[$lang]; $hi = $size;
+    while ($hi - $lo > 65536) {
+        $mid = intdiv($lo + $hi, 2); $len = 8192; $m = null;
+        do { // la première clé qui commence après le milieu (une ligne peut être longue)
+            $part = $read($mid, $len);
+            if (preg_match('/\n ("(?:[^"\\\\]|\\\\.)*+"): /', $part, $m, PREG_OFFSET_CAPTURE)) { break; }
+            $len *= 4;
+        } while ($mid + $len / 4 < $hi);
+        if (!$m || $mid + $m[0][1] >= $hi) { $hi = $mid; continue; }
+        $k = (string) json_decode($m[1][0]);
+        if (strcmp($k, $key) <= 0) { $lo = $mid + $m[0][1]; } else { $hi = $mid + $m[0][1]; }
+    }
+    $part = $read($lo, $hi - $lo + 65536); $v = null;
+    $needle = "\n " . json_encode($key, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS) . ': ';
+    $p = strpos($part, $needle);
+    if ($p !== false) {
+        $from = $p + strlen($needle); $end = strpos($part, "\n \"", $from); if ($end === false) { $end = strpos($part, "\n}", $from); }
+        if ($end === false) { return $memo[$lang . '|' . $key] = i18n_dict($lang)[$key] ?? null; } // (une traduction plus longue que le morceau lu)
+        $v = json_decode(rtrim(substr($part, $from, $end - $from), ", \n"), true);
+    }
+    return $memo[$lang . '|' . $key] = $v;
+}
+
+/** une liste de libellés dont certains mots ont plusieurs sens : i18n_sens(PP_KINDS, ['painting' => 'painting']) dit « Tableau » = une peinture (docs/I18N.md) ; en français, rien ne change */
+function i18n_sens(array $labels, array $ctx): array
+{
+    if (i18n_lang() !== 'fr') { foreach ($ctx as $k => $c) { if (is_string($labels[$k] ?? null)) { $labels[$k] = i18n_t($labels[$k], [], $c); } } }
+    return $labels;
+}
+
 function i18n_t(string $text, array $vars = [], string $ctx = ''): string
 {
     $out = $text;
-    $d = i18n_dict();
-    if ($d) {
-        $v = ($ctx !== '' && isset($d[$ctx . '|' . $text])) ? $d[$ctx . '|' . $text] : ($d[$text] ?? null);
+    if (i18n_lang() !== 'fr') {
+        $v = $ctx !== '' ? (i18n_find($ctx . '|' . $text) ?? i18n_find($text)) : i18n_find($text);
         if (is_array($v) && isset($v['word']) && !isset($vars['n'])) { $v = $v['word']; } // le mot seul, quand il se dit autrement que compté (scripts/i18n-build.js)
         if (is_array($v)) {
             $n = isset($vars['n']) && is_numeric($vars['n']) ? (float) $vars['n'] : 1.0;

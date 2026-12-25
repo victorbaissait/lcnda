@@ -546,7 +546,7 @@
         const kit = own.H || ext.enqPerso?.hostKit?.(); if (!kit?.dialog || kiosk()) return null;
         const D = {...JSON.parse(JSON.stringify(own.c)), title: own.title || TITLE()};
         const st = {who: own.who, rg: {}, n: own.num || (own.page ? nextNum(own.P) : 0), nst: own.P?.st || 'P', fix: Number(own.P?.fix ?? 1) ? 1 : 0};
-        const dlg = kit.dialog('fisc-dlg', own.kind === 'row' ? T('FICHE') : T('ENQUÊTE'), `🧾 ${TITLE()}`, '<div data-fd-ed></div>'), form = dlg.querySelector('form'), box = dlg.querySelector('[data-fd-ed]');
+        const dlg = kit.dialog('fisc-dlg', own.kind === 'row' ? T('FICHE', {ctx: 'record'}) : T('ENQUÊTE'), `🧾 ${TITLE()}`, '<div data-fd-ed></div>'), form = dlg.querySelector('form'), box = dlg.querySelector('[data-fd-ed]');
         const field = (k, label, o = {}) => `<label${o.wide ? ' class="span-2"' : ''}>${esc(label)}<input name="${k}" maxlength="${MAX[k]}" value="${esc(D[k])}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.date ? ' data-ui-date="nocal"' : ''} autocomplete="off"></label>`;
         const area = (k, label, rows = 3) => `<div class="fisc-auto span-2"><label>${esc(label)}${k === 'ptitre' ? `<input name="${k}" maxlength="${MAX[k]}" autocomplete="off">` : `<textarea name="${k}" rows="${rows}" maxlength="${MAX[k]}"></textarea>`}</label>${btn(`data-fd-auto="${k}" hidden`, `↺ ${esc(T('Remettre le texte automatique'))}`)}</div>`;
         const AUTO = {dit: () => cap(autoDit(D, st.who)), concl: () => autoConcl(D, st.who), ptitre: () => String(D.title || TITLE())};
@@ -883,7 +883,7 @@
     function placeDialog(o) {
         const kit = ext.enqPerso?.hostKit?.(); if (!kit?.dialog || kiosk()) return null;
         const folk = arr(o.folk).slice(0, 8), st = {pid: Number(o.pid) || folk[0]?.id || 0, n: o.name || folk[0]?.n || '', list: null, end: o.base.st, inv: ''};
-        const dlg = kit.dialog('fisc-dlg fisc-place', o.row ? T('FICHE') : T('DÉPOUILLEMENT'), `🧾 ${o.row ? T('Mettre dans une enquête') : T('En faire une pièce')}`, '<div data-fd-pl></div>', {okLabel: T('Ajouter')}), form = dlg.querySelector('form'), box = dlg.querySelector('[data-fd-pl]');
+        const dlg = kit.dialog('fisc-dlg fisc-place', o.row ? T('FICHE', {ctx: 'record'}) : T('DÉPOUILLEMENT'), `🧾 ${o.row ? T('Mettre dans une enquête') : T('En faire une pièce')}`, '<div data-fd-pl></div>', {okLabel: T('Ajouter')}), form = dlg.querySelector('form'), box = dlg.querySelector('[data-fd-pl]');
         const newName = () => (st.n ? T('Que laissait {n} ?', {n: st.n}) : T('Que dit le fisc ?')).slice(0, 200);
         const draw = () => {
             const mine = arr(st.list).filter(i => Number(i.person_id) === st.pid), rest = arr(st.list).filter(i => Number(i.person_id) !== st.pid), opt = i => `<option value="${Number(i.id)}"${String(st.inv) === String(i.id) ? ' selected' : ''}>🕵️ ${esc(i.title)}</option>`;

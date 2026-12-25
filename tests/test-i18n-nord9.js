@@ -75,7 +75,8 @@ const BASE_ZONES = ['cadre', 'composants', 'colonnes', 'premier', 'touches', 're
                 const tags = s => (s.match(/<\/?[a-z]+>/gi) || []).sort().join(' ');
                 if (/[«»]/.test(v) && !/« »|\|»|\? »\)/.test(k)) bad.push(`${f}:${i + 2} « » : ${v}`);
                 if (/”/.test(v)) bad.push(`${f}:${i + 2} ” : ${v}`);
-                if ((v.match(/„/g) || []).length !== (v.match(/“/g) || []).length) bad.push(`${f}:${i + 2} „ sans “ : ${v}`);
+                const droit = (k.match(/«/g) || []).length === (k.match(/»/g) || []).length; // un morceau de phrase (« · fait partie de l’album « ») garde son guillemet seul
+                if (droit && (v.match(/„/g) || []).length !== (v.match(/“/g) || []).length) bad.push(`${f}:${i + 2} „ sans “ : ${v}`);
                 if (vars(k) !== vars(v)) bad.push(`${f}:${i + 2} variables : ${v}`);
                 if (tags(k) !== tags(v)) bad.push(`${f}:${i + 2} balises : ${v}`);
                 if (!v.trim()) bad.push(`${f}:${i + 2} vide`);

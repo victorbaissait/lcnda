@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI || {};
@@ -434,7 +435,7 @@
         function paintSide() {
             const side = $('[data-pm=side]'); if (!side) return;
             const base = visibleItems(), todo = base.filter(it => it.lat == null), list = sideTab === 'todo' ? todo : shownList;
-            const legend = data.all ? `<div class="pm-legend"><b>Légende</b>${data.maps.length ? data.maps.map(m2 => `<label class="checkbox-line"><input type="checkbox" data-pm-leg="${m2.id}" ${V.hidden.has(m2.id) ? '' : 'checked'}><span class="pm-legdot" style="background:${esc(mapColor.get(m2.id))}"></span><span class="pm-legname">${esc(m2.name)}</span><small>${(m2.photos || 0) + (m2.videos || 0)}</small></label>`).join('') : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📍</span><span class="empty-line-text">Aucune carte encore.</span></p>'}<span class="pm-legall"><button type="button" class="link-button" data-pm="legall">Tout cocher</button> · <button type="button" class="link-button" data-pm="legnone">Tout décocher</button></span></div>` : '';
+            const legend = data.all ? `<div class="pm-legend"><b>${SENS('Légende', 'legend')}</b>${data.maps.length ? data.maps.map(m2 => `<label class="checkbox-line"><input type="checkbox" data-pm-leg="${m2.id}" ${V.hidden.has(m2.id) ? '' : 'checked'}><span class="pm-legdot" style="background:${esc(mapColor.get(m2.id))}"></span><span class="pm-legname">${esc(m2.name)}</span><small>${(m2.photos || 0) + (m2.videos || 0)}</small></label>`).join('') : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📍</span><span class="empty-line-text">Aucune carte encore.</span></p>'}<span class="pm-legall"><button type="button" class="link-button" data-pm="legall">Tout cocher</button> · <button type="button" class="link-button" data-pm="legnone">Tout décocher</button></span></div>` : '';
             side.innerHTML = `${legend}<div class="segmented pm-sidetabs"><button type="button" data-pm-tab="todo" class="${sideTab === 'todo' ? 'is-active' : ''}">${i18n('À placer ({n})', {n: todo.length})}</button><button type="button" data-pm-tab="all" class="${sideTab === 'all' ? 'is-active' : ''}">${i18n('Affichés ({n})', {n: shownList.length})}</button></div>
                 ${sideTab === 'todo' && todo.length && editable ? '<p class="pm-hint">Glisse une vignette sur la carte, ou 📍 pour choisir un lieu de ta base.</p>' : ''}
                 <ol class="pm-drawer">${list.slice(0, 300).map(it => `<li class="pm-row" data-pm-item="${it.id}">

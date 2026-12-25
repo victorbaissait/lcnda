@@ -22,6 +22,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
 
     /* ═════════════ le calcul (sans écran : aussi pour Node) ═════════════ */
@@ -320,14 +321,14 @@
             {onlyIf: 'tl-villages', period: r => [r.year ?? r.end, r.end], geo: r => [r.lat, r.lon], familyColumn: true, open: r => { const u = safeUrl(r.official || r.src); if (u) window.open(u, '_blank', 'noopener'); }}),
         L('tl_elus', 'tl-elus', '🗳', 'Membres du Congrès des États-Unis (depuis 1789)', 'pouvoirs', 'Biographical Directory of the U.S. Congress (CC0)', 'https://github.com/unitedstates/congress-legislators', 'elus',
             async () => (await rowsOf('elus')).rows.map(r => ({name: r.name, born: r.born, year: r.year, state: r.state, chamber: [r.chamber.includes('S') ? T('Sénat') : '', r.chamber.includes('R') ? T('Chambre des représentants') : ''].filter(Boolean), from: r.from, to: r.to, party: r.party, src: bioUrl(r.bio)})),
-            [F('name', 'Nom', 'text', {person: true}), F('born', 'Naissance', 'date'), F('state', 'État', 'enum'), F('chamber', 'Chambre', 'enum'), F('from', 'Premier mandat', 'year'), F('to', 'Dernier mandat', 'year'), F('party', 'Parti', 'enum'), F('src', 'Fiche officielle (bioguide)', 'url')],
+            [F('name', 'Nom', 'text', {person: true}), F('born', 'Naissance', 'date'), F('state', 'État', 'enum'), F('chamber', SENS('Chambre', 'chamber'), 'enum'), F('from', 'Premier mandat', 'year'), F('to', 'Dernier mandat', 'year'), F('party', 'Parti', 'enum'), F('src', 'Fiche officielle (bioguide)', 'url')],
             {period: r => [r.from, r.to], group: 'Chercher', personMatch: {born: r => r.year, died: () => null, historic: true}}),
         L('tl_prix', 'tl-prix', '💵', 'Prix aux États-Unis depuis 1913 (indice CPI-U)', 'prix', 'U.S. Bureau of Labor Statistics (domaine public)', 'https://www.bls.gov/cpi/', 'prix',
             async () => { const R = (await rowsOf('prix')).rows, last = R.length ? R[R.length - 1].year : null; return R.map(r => ({year: r.year, cpi: r.cpi, worth: last ? dollarWorth(R, 1, r.year, last) : null, src: 'https://www.bls.gov/cpi/'})); },
             [F('year', 'Année', 'year'), F('cpi', 'Indice (1982-84 = 100)', 'number'), F('worth', '1 $ de cette année en $ d’aujourd’hui', 'number'), F('src', 'Source', 'url')], {period: r => [r.year, r.year], defaultSort: ['year', 'asc']}),
         L('tl_mesures', 'tl-mesures', '📏', 'Mesures anciennes et locales du monde', 'prix', 'Wikidata (CC0)', 'https://www.wikidata.org/wiki/Property:P2370', 'mesures',
             async () => (await rowsOf('mesures')).rows.map(r => ({name: r.n, country: r.cy, kind: r.k, value: r.v, unit: r.u, src: wd(r.q)})),
-            [F('name', 'Mesure'), F('country', 'Pays', 'enum'), F('kind', 'Grandeur', 'enum'), F('value', 'Vaut', 'number'), F('unit', 'Unité', 'enum'), F('src', 'Source (Wikidata)', 'url')], {group: 'La personne'}),
+            [F('name', 'Mesure'), F('country', 'Pays', 'enum'), F('kind', SENS('Grandeur', 'quantity'), 'enum'), F('value', 'Vaut', 'number'), F('unit', 'Unité', 'enum'), F('src', 'Source (Wikidata)', 'url')], {group: 'La personne'}),
         // fabriqués seulement sur GitHub (.github/workflows/telech-l.yml) : visibles seulement quand le pack est là
         L('tl_mines', 'tl-mines', '⛏', 'Mines et gisements du monde (USGS MRDS)', 'metiers', 'USGS, Mineral Resources Data System (domaine public)', 'https://mrdata.usgs.gov/mrds/', 'mines',
             async () => (await rowsOf('mines')).rows.map(r => ({name: r.n, commodity: r.c, country: r.cy, state: r.st, from: r.y1, to: r.y2, status: r.s, lat: r.lat, lon: r.lon, src: safeUrl(r.u)})),

@@ -8,6 +8,7 @@
  * Essai : tests/test-diagrammes-cartes-mots-a.js. */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const TD = ext.diagramTard, H = ext.diagramLot17?.H, GC = ext.diagramCartes, K = root.LCNDA_CARTES_MOTS, DEF = ext.cartesMotsA;
@@ -535,7 +536,7 @@
         const noces = new Map(); (D.couples || []).forEach(([a, c, y, pl]) => { const p = D.byId.get(a), q = D.byId.get(c); if (!p || !q || D.isLiving(p) || D.isLiving(q) || !F(y)) return;
             [p, q].forEach(x => { if (moi && !moi.has(x.id)) return; noces.set(x, [...(noces.get(x) || []), y]); const a2 = F(x.by) ? y - x.by : NaN; if (a2 >= 45 && a2 <= 95) pose(zo(pl) || zo(x.bp), 'noce', a2, {titre: g3(x, i18n('Marié à'), i18n('Mariée à'), i18n('Des noces à')), chiffre: '≈ ' + i18n('{n} ans', {n: String(a2)}), detail: D.nameOf(x), acte: `${D.nameOf(p)} × ${D.nameOf(q)}, ${y}`}); });
             const fin = F(p.dy) && F(q.dy) ? Math.min(p.dy, q.dy) : NaN, n = fin - y; if (n >= 40 && n <= 85 && [p, q].every(x => !F(x.by) || y - x.by >= 12) && (!moi || moi.has(p.id) || moi.has(q.id))) pose(zo(pl) || zo(p.bp), 'duree', n, {titre: i18n('Mariés'), chiffre: i18n('{n} ans', {n: String(n)}), detail: nomDe(p) ? i18n('les {nom}', {nom: nomDe(p)}) : '', acte: `${D.nameOf(p)} × ${D.nameOf(q)}, ${y} – ${fin}`}); });
-        noces.forEach((l, p) => { if (l.length >= 3) pose(zo(p.bp) || zo(p.dp), 'fois', l.length, {titre: g3(p, i18n('Marié'), i18n('Mariée'), i18n('Des noces')), chiffre: i18n('{n} fois', {n: String(l.length)}), detail: D.nameOf(p), acte: `${D.nameOf(p)}, ${l.sort((x, y) => x - y).join(', ')}`}); });
+        noces.forEach((l, p) => { if (l.length >= 3) pose(zo(p.bp) || zo(p.dp), 'fois', l.length, {titre: g3(p, SENS('Marié', 'married'), i18n('Mariée'), i18n('Des noces')), chiffre: i18n('{n} fois', {n: String(l.length)}), detail: D.nameOf(p), acte: `${D.nameOf(p)}, ${l.sort((x, y) => x - y).join(', ')}`}); });
         par.forEach((l, z) => { const G = [...l.values()], top = de => compte(G.map(p => ({r: {m: de(p)}, n: 1})), 'm')[0], p1 = top(prenomDe), n1 = top(nomDe), t = i18n('sur {n} personnes', {n: String(G.length)}); if (p1 && p1[1] >= 3) pose(z, 'prenom', p1[1], {titre: i18n('Le plus de {prenom}', {prenom: p1[0]}), chiffre: i18n('{n} fois', {n: String(p1[1])}), detail: t, acte: ''}); if (n1 && n1[1] >= 3) pose(z, 'nom', n1[1], {titre: i18n('Le nom d’ici'), chiffre: n1[0], detail: i18n('{a} sur {b}', {a: String(n1[1]), b: String(G.length)}), acte: ''}); });
         if (!C.size) throw new Error(i18n('Pas encore de record : il faut des personnes décédées, avec des dates et des lieux.'));
         // d'abord, dans chaque zone, ce qu'elle a de plus fort ; et pas le même record partout

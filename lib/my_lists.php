@@ -76,6 +76,7 @@ function my_list_columns(): array
 {
     $out = ['events' => LIST_EVENT_COLUMNS, 'persons' => LIST_PERSON_COLUMNS];
     foreach (LIST_TABLE_SOURCES as $k => $t) { $out[$k] = $t['columns']; }
+    foreach (['courriers' => ['objet' => 'subject'], 'graves' => ['plan' => 'plot']] as $k => $sens) { $out[$k] = i18n_sens($out[$k], $sens); }
     return $out;
 }
 function my_list_source_labels(): array

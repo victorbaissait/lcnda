@@ -115,7 +115,7 @@ interactif ¦ interactive ¦ interactivo ¦ interaktiv ¦ interattivo ¦ interat
 palpable ¦ palpable ¦ palpable ¦ greifbar ¦ palpabile ¦ palpável ¦ namacalny ¦ tastbaar
 transparent ¦ transparent ¦ transparente ¦ transparent ¦ trasparente ¦ transparente ¦ przezroczysty ¦ transparant
 vide ¦ empty ¦ vacío ¦ leer ¦ vuoto ¦ vazio ¦ pusty ¦ leeg
-intégré ¦ embedded ¦ integrado ¦ eingebettet ¦ integrato ¦ integrado ¦ osadzony ¦ ingesloten
+intégré ¦ built-in ¦ integrado ¦ integriert ¦ integrato ¦ integrado ¦ wbudowane ¦ ingebouwd
 métadonnées ¦ metadata ¦ metadatos ¦ Metadaten ¦ metadati ¦ metadados ¦ metadane ¦ metadata
 listé ¦ listed ¦ listado ¦ aufgelistet ¦ elencato ¦ listado ¦ wymieniony ¦ vermeld
 avec libellé ¦ labelable ¦ con etiqueta ¦ beschriftbar ¦ con etichetta ¦ com rótulo ¦ z etykietą ¦ met label
@@ -130,7 +130,7 @@ un img ¦ one img ¦ un img ¦ ein img ¦ un img ¦ um img ¦ jeden img ¦ één
 soutien aux scripts ¦ script-supporting ¦ apoyo a scripts ¦ skriptunterstützend ¦ supporto agli script ¦ apoio a scripts ¦ wspierające skrypty ¦ scriptondersteunend
 script, data, ou documentation du script ¦ script, data, or script documentation ¦ script, datos o documentación del script ¦ Skript, Daten oder Skriptdokumentation ¦ script, dati o documentazione dello script ¦ script, dados ou documentação do script ¦ skrypt, dane lub dokumentacja skryptu ¦ script, data of documentatie van het script
 selon SVG ¦ per SVG ¦ según SVG ¦ laut SVG ¦ secondo SVG ¦ segundo SVG ¦ według SVG ¦ volgens SVG
-flux ¦ flow content ¦ flujo ¦ Fluss ¦ flusso ¦ fluxo ¦ przepływ ¦ stroom
+flux ¦ flow ¦ flujo ¦ Fluss ¦ flusso ¦ fluxo ¦ przepływ ¦ stroom
 tous les éléments ¦ all elements ¦ todos los elementos ¦ alle Elemente ¦ tutti gli elementi ¦ todos os elementos ¦ wszystkie elementy ¦ alle elementen
 voir chaque propriété ¦ see each property ¦ ver cada propiedad ¦ siehe jede Eigenschaft ¦ vedi ogni proprietà ¦ ver cada propriedade ¦ zob. każdą właściwość ¦ zie elke eigenschap
 éléments positionnés ¦ positioned elements ¦ elementos posicionados ¦ positionierte Elemente ¦ elementi posizionati ¦ elementos posicionados ¦ elementy pozycjonowane ¦ gepositioneerde elementen
@@ -1189,7 +1189,7 @@ Montrer ou cacher le panneau des réglages ¦ Show or hide the settings panel ¦
 Montrer ou cacher le panneau « Ceci est… » ¦ Show or hide the “This is…” panel ¦ Mostrar u ocultar el panel «Esto es…» ¦ Bereich „Das ist…“ zeigen oder ausblenden ¦ Mostra o nascondi il pannello «Questo è…» ¦ Mostrar ou esconder o painel «Isto é…» ¦ Pokaż lub ukryj panel „To jest…” ¦ Paneel ‘Dit is…’ tonen of verbergen
 Monument aux morts, obélisque ¦ War memorial, obelisk ¦ Monumento a los caídos, obelisco ¦ Kriegerdenkmal, Obelisk ¦ Monumento ai caduti, obelisco ¦ Monumento aos mortos, obelisco ¦ Pomnik poległych, obelisk ¦ Oorlogsmonument, obelisk
 Médaillon perlé ¦ Beaded medallion ¦ Medallón perlado ¦ Perlenmedaillon ¦ Medaglione perlato ¦ Medalhão perolado ¦ Medalion perełkowy ¦ Parelmedaillon
-Mélanger ¦ Blend ¦ Mezclar ¦ Überblenden ¦ Fondi ¦ Misturar ¦ Zmieszaj ¦ Mengen
+Mélanger ¦ Shuffle ¦ Mezclar ¦ Mischen ¦ Mescola ¦ Baralhar ¦ Wymieszaj ¦ Schudden
 Naissance, décès, parents, événements ¦ Birth, death, parents, events ¦ Nacimiento, defunción, padres, eventos ¦ Geburt, Tod, Eltern, Ereignisse ¦ Nascita, morte, genitori, eventi ¦ Nascimento, óbito, pais, eventos ¦ Urodzenie, zgon, rodzice, wydarzenia ¦ Geboorte, overlijden, ouders, gebeurtenissen
 Naissances par décennie, prénoms les plus portés ¦ Births per decade, most common first names ¦ Nacimientos por década, nombres más frecuentes ¦ Geburten pro Jahrzehnt, häufigste Vornamen ¦ Nascite per decennio, nomi più diffusi ¦ Nascimentos por década, nomes próprios mais usados ¦ Urodzenia na dekadę, najczęstsze imiona ¦ Geboorten per decennium, meest gegeven voornamen
 Navigateur par défaut ¦ Default browser ¦ Navegador predeterminado ¦ Standardbrowser ¦ Browser predefinito ¦ Navegador predefinido ¦ Domyślna przeglądarka ¦ Standaardbrowser

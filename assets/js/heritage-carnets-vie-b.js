@@ -12,6 +12,7 @@
  * Chaque dessin imprimable propose « 📐 Améliorer dans l'atelier de mise en page ». */
 (function () {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const K = window.LCNDA_CARNETS_CORE; if (!K) return;
     const V = ext.carnetsVieViews = ext.carnetsVieViews || {};
@@ -78,7 +79,7 @@
     }};
     V.rec_materiel = {button: (r, c) => (c.ro ? '' : c.U.btn(`🔁 ${c.U.T('Prêter')}`, `data-cvb-lend="${r.id}"`))};
     function lendDialog(c, r) {
-        return ext.openDialog?.({eyebrow: '🔁 ' + c.U.T('PRÊT'), title: c.U.T('Prêter « {t} »', {t: r.title}),
+        return ext.openDialog?.({eyebrow: '🔁 ' + c.U.T(SENS('PRÊT', 'loan')), title: c.U.T('Prêter « {t} »', {t: r.title}),
             body: `<div class="cv-form"><div class="cv-field"><span class="pk-lab">${c.U.esc(c.U.T('Prêté à'))}</span>${P().pickerField ? P().pickerField({name: 'to', kind: 'person', multiple: true, animals: false, allowCreate: false}) : ''}</div><label>${c.U.esc(c.U.T('Ou son nom (sans fiche)'))}<input name="to_text" maxlength="200"></label><label>${c.U.esc(c.U.T('Le'))}<input type="date" name="on" value="${c.today}"></label></div>`,
             onSubmit: async form => {
                 const to = c.U.ids(form.querySelector('[name=to]')?.value), txt = form.querySelector('[name=to_text]').value.trim();
@@ -272,7 +273,7 @@
     V.milles = {icon: '🧭', label: 'Navigations', render(host, c) {
         const by = {}; ents(c, 'sortie').forEach(e => { const y = e.date.slice(0, 4); by[y] = by[y] || {n: 0, m: 0}; by[y].n++; by[y].m += K.num(e.data?.miles); });
         const ys = Object.keys(by).sort();
-        host.innerHTML = ys.length ? `${drawn(c, c.U.chart([{label: c.U.T('milles'), bar: true, points: ys.map((y, i) => [i, by[y].m])}], {xLabels: ys, title: c.U.T('Les milles par année')}), c.U.T('Les milles par année'))}${table(c, ['Année', 'Sorties', 'Distance'], ys.slice().reverse().map(y => row([y, String(by[y].n), c.U.esc(`${Math.round(by[y].m)} ${c.U.T('milles')}`)])))}` : c.U.empty('Ouvre le bateau, ＋ Sortie.', '⛵');
+        host.innerHTML = ys.length ? `${drawn(c, c.U.chart([{label: c.U.T('milles'), bar: true, points: ys.map((y, i) => [i, by[y].m])}], {xLabels: ys, title: c.U.T('Les milles par année')}), c.U.T('Les milles par année'))}${table(c, ['Année', SENS('Sorties', 'outings'), 'Distance'], ys.slice().reverse().map(y => row([y, String(by[y].n), c.U.esc(`${Math.round(by[y].m)} ${c.U.T('milles')}`)])))}` : c.U.empty('Ouvre le bateau, ＋ Sortie.', '⛵');
     }};
     /* ═════════ 🪵 le bois qui sèche ═════════ */
     V.stock = {icon: '🪵', label: 'Bois de chauffage', render(host, c) {
@@ -282,7 +283,7 @@
     }};
     /* ═════════ 🪙 ce qui manque ═════════ */
     V.manque = {icon: '🧩', label: 'Ce qui manque', render(host, c) {
-        host.innerHTML = c.recs.length ? table(c, ['Collection', 'Pièces', 'Commencée par', 'Ce qui manque'], c.recs.map(r => row([open(c, r), String(c.entsOf(r.id).length), c.U.esc(names(c, r.data?.started_by)), `<span class="cv-text">${c.U.esc(r.data?.missing || '')}</span>`]))) : c.U.empty('＋ Collection, puis ses pièces.', '🪙');
+        host.innerHTML = c.recs.length ? table(c, ['Collection', SENS('Pièces', 'pieces'), 'Commencée par', 'Ce qui manque'], c.recs.map(r => row([open(c, r), String(c.entsOf(r.id).length), c.U.esc(names(c, r.data?.started_by)), `<span class="cv-text">${c.U.esc(r.data?.missing || '')}</span>`]))) : c.U.empty('＋ Collection, puis ses pièces.', '🪙');
     }};
     /* ═════════ 🧶 par auteur ═════════ */
     V.auteurs = {icon: '🧑‍🎨', label: 'Par auteur', render(host, c) {

@@ -144,7 +144,7 @@
             return svg ? `<div class="ap3-sk-w" data-ap3-skw>${svg}</div><p class="ui-hint">${esc(i18n('Seulement ce que dit l’acte : rien n’est encore changé dans l’arbre. Un clic sur une personne la montre dans le texte.'))}</p>
                 ${ro() ? '' : `<button type="button" class="button small" data-ap3-found>✓ ${esc(i18n('Ajouter à la généalogie…'))}</button>`}` : emptyLine(i18n('Aucun lien repéré dans le texte.'), '🕸'); };
         const dg = ext.openDialog({eyebrow: i18n('L’ACTE'), title: `👥 ${i18n('Personnes et liens de l’acte')}`, wide: true, submitLabel: 'Fermer', onSubmit: () => true,
-            body: `<div data-ap3-pseg>${seg(i18n('Vue'), [['table', `📋 ${i18n('Tableau')}`], ['sketch', `🕸 ${i18n('Croquis')}`]], cur, 'data-ap3-ptab')}</div><div data-ap3-pbody></div>`,
+            body: `<div data-ap3-pseg>${seg(i18n('Vue', {ctx: 'view'}), [['table', `📋 ${i18n('Tableau')}`], ['sketch', `🕸 ${i18n('Croquis')}`]], cur, 'data-ap3-ptab')}</div><div data-ap3-pbody></div>`,
             onOpen: d => d.classList.add('ap3-pdlg')});
         const body = dg.querySelector('[data-ap3-pbody]');
         const paint = () => { body.innerHTML = cur === 'sketch' ? sketchHtml() : tableHtml(); };

@@ -1,7 +1,7 @@
 /* LCNDA — 🧭 « Ce que l'app a trouvé dans l'acte », plus riche (Atelier de transcription, panneau de droite) :
  *  - une carte par personne, avec ce que le texte dit d'elle (âge → naissance estimée, métier, origine, lieu de naissance,
  *    domicile, lien, rôle, état), chaque champ à cocher ; les variantes du même nom regroupées ; les faux noms écartés
- *    (montrés à part) ; les fiches de la base qui ressemblent (« Gaspard Lacomber » ↔ « Gaspard LACOMBAIT ») ;
+ *    (montrés à part) ; les fiches de la base qui ressemblent (« Bernard Lacomber » ↔ « Bernard LACOMBAIT ») ;
  *  - des rubriques : 📍 Lieux, 📅 Dates, 🎂 Âges, ⚔️ Événements et contexte (relié au « 🌍 Monde autour »), 📜 Sorte d'acte
  *    (proposée), 🔢 Nombres — chacune avec son compte et « tout garder » ;
  *  - ＋ Ajouter à une fiche… sur chaque élément (aussi « ⋯ » et clic droit) : la fiche au choix, comme événement, note,

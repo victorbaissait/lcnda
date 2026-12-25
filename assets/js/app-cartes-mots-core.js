@@ -52,6 +52,7 @@
  */
 (root => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : a));
     const r1 = v => Math.round((Number.isFinite(v) ? v : 0) * 10) / 10;
     const plat = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').toLowerCase().replace(/[’'`]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -81,7 +82,7 @@
         gras: {nom: 'Grasse', css: 'Inter,"Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif', poids: 900, k: 1.14},
         affiche: {nom: 'Affiche', css: 'Impact,Haettenschweiler,"Franklin Gothic Bold","Avenir Next Condensed","Roboto Condensed",Inter,Arial,sans-serif', poids: 800, k: 1.05, h: 1.06},
         etroite: {nom: 'Étroite', css: '"Arial Narrow","Avenir Next Condensed","Roboto Condensed","Liberation Sans Narrow",Calibri,Carlito,sans-serif-condensed,sans-serif', poids: 700, k: .92},
-        ronde: {nom: 'Ronde', css: '"Arial Rounded MT Bold","Trebuchet MS",Nunito,ui-rounded,Carlito,sans-serif', poids: 700, k: 1.08},
+        ronde: {nom: SENS('Ronde', 'rounded'), css: '"Arial Rounded MT Bold","Trebuchet MS",Nunito,ui-rounded,Carlito,sans-serif', poids: 700, k: 1.08},
         livre: {nom: 'Livre', css: 'Georgia,"Bitstream Charter","DejaVu Serif",serif', poids: 700, k: 1.17},
         italique: {nom: 'Livre penché', css: 'Georgia,"Bitstream Charter","DejaVu Serif",serif', poids: 700, k: 1.17, penche: true},
         machine: {nom: 'Machine à écrire', css: '"Courier New","Courier 10 Pitch","Liberation Mono",monospace', poids: 700, k: 1, mono: .61},

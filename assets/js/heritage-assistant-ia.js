@@ -358,7 +358,7 @@
             <div class="maintenance-panel ias-panel" data-ias-host></div>
             <div class="maintenance-panel"><h3>🖥 ${esc(compat ? T('Sur cet ordinateur ({s})', {s: srv.label}) : T('Sur cet ordinateur (Ollama)'))}</h3>${state}
                 <div class="aia-row"><button type="button" class="button small secondary" data-aia-test>↻ ${esc(T('Tester la connexion'))}</button>${compat ? '' : `<button type="button" class="button small secondary" data-aia-setup>🧭 ${esc(T('Installation guidée'))}</button>`}${!compat && !o.installed ? link(st.setup_url || 'https://ollama.com/download', '↗ ollama.com') : ''}</div>
-                <div class="cplus-scroll"><table class="data-table aia-models"><thead><tr><th>${esc(T('Modèle'))}</th><th>${esc(T('Mémoire'))}</th><th>${esc(T('Taille'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+                <div class="cplus-scroll"><table class="data-table aia-models"><thead><tr><th>${esc(T('Modèle', {ctx: 'model'}))}</th><th>${esc(T('Mémoire'))}</th><th>${esc(T('Taille'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
                 <p class="ui-hint">${esc(T('Par défaut, le modèle déjà installé pour la lecture des actes (Qwen3-VL 8B) : rien à télécharger, il sait aussi converser.'))}</p>
                 ${sw('openarch', T('Le généalogiste peut interroger Open Archives'), T('nom, prénoms, années partent vers openarch.nl, comme dans « Où chercher » ; jamais pour une personne vivante ou une fiche 🔒'))}
                 ${sw('history', T('Garder les conversations'), T('dans le dossier des données de cet ordinateur, jamais dans la base ni dans les sauvegardes'))}</div>

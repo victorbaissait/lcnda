@@ -120,7 +120,7 @@
         };
         const DD = D?.openDash ? D : null;
         const prefs = {refresh: '1h', opacity: 0, cadreMode: 'same', cadre: {}, ...(state.prefs || {})};
-        const SIZES = [['small', i18n('Petite')], ['medium', i18n('Moyenne')], ['large', i18n('Grande')]];
+        const SIZES = [['small', i18n('Petite')], ['medium', i18n('Moyenne', {ctx: 'medium'})], ['large', i18n('Grande')]];
         const dashRow = w => `<div class="dw-dash${w.open ? ' is-open' : ''}" data-dw-dash="${esc(w.id)}"><b>${esc(w.title || typeLabel(w.type))}</b><small>${esc(w.open ? i18n('Sur le bureau') : i18n('Pas sur le bureau'))}</small>
             <div class="dw-acts">${w.open ? `<button type="button" class="button small secondary" data-dw-dclose="${esc(w.id)}">${esc(i18n('✕ Retirer du bureau'))}</button>` : `<button type="button" class="button small" data-dw-dopen="${esc(w.id)}">🪟 ${esc(i18n('Remettre sur le bureau'))}</button>`}
             <label class="ui-toggle"><input type="checkbox" data-dw-dtop="${esc(w.id)}"${w.onTop ? ' checked' : ''}><i></i>${esc(i18n('📌 Toujours au-dessus'))}</label>

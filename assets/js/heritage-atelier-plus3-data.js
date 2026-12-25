@@ -17,6 +17,7 @@
     if (root) { root.LCNDA_EXT = root.LCNDA_EXT || {}; root.LCNDA_EXT.txPlus3Data = api; }
 })(typeof window !== 'undefined' ? window : null, function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => { const I = root?.LCNDA_I18N; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s); };
     const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ſ/g, 's').replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/[’`]/g, "'");
     const lineStart = (text, i) => { const k = String(text).lastIndexOf('\n', Math.max(0, i - 1)); return i <= 0 ? 0 : k + 1; };
@@ -246,7 +247,7 @@
 
     /* ═════════ 🆚 13. Comparer avec un relevé trouvé ailleurs ═════════ */
     const FIELDS = [['date', 'Date', ['date', 'date acte', 'jour', 'date de l acte', 'date evenement']], ['type', 'Type d’acte', ['type', 'type d acte', 'nature', 'acte', 'evenement']],
-        ['nom', 'Nom', ['nom', 'patronyme', 'nom de famille', 'nom du sujet', 'nom epoux', 'nom du defunt']], ['prenom', 'Prénom', ['prenom', 'prenoms', 'prenom epoux', 'prenom du sujet']],
+        ['nom', SENS('Nom', 'surname'), ['nom', 'patronyme', 'nom de famille', 'nom du sujet', 'nom epoux', 'nom du defunt']], ['prenom', 'Prénom', ['prenom', 'prenoms', 'prenom epoux', 'prenom du sujet']],
         ['pere', 'Père', ['pere', 'nom du pere', 'pere epoux', 'prenom pere']], ['mere', 'Mère', ['mere', 'nom de la mere', 'mere epoux', 'prenom mere']],
         ['conjoint', 'Conjoint', ['conjoint', 'epouse', 'epoux', 'conjointe', 'nom epouse']], ['parrain', 'Parrain', ['parrain']], ['marraine', 'Marraine', ['marraine']],
         ['temoins', 'Témoins', ['temoins', 'temoin', 'temoin 1', 'temoin 2']], ['lieu', 'Lieu', ['lieu', 'commune', 'paroisse', 'ville', 'localite']],

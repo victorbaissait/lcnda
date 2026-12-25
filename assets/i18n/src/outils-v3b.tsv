@@ -197,7 +197,7 @@ Netteté simple ¦ Simple sharpening ¦ Nitidez simple ¦ Einfaches Schärfen ¦
 Taille du flou ¦ Blur size ¦ Tamaño del desenfoque ¦ Unschärfegröße ¦ Dimensione della sfocatura ¦ Tamanho do desfoque ¦ Wielkość rozmycia ¦ Grootte van de onscherpte
 Longueur du bougé ¦ Motion length ¦ Longitud del movimiento ¦ Länge der Verwacklung ¦ Lunghezza del mosso ¦ Comprimento do tremido ¦ Długość poruszenia ¦ Lengte van de beweging
 Direction du bougé ¦ Motion direction ¦ Dirección del movimiento ¦ Richtung der Verwacklung ¦ Direzione del mosso ¦ Direção do tremido ¦ Kierunek poruszenia ¦ Richting van de beweging
-Passes ¦ Passes ¦ Pasadas ¦ Durchgänge ¦ Passate ¦ Passagens ¦ Przebiegi ¦ Doorgangen
+Passes ¦ Passes ¦ Pases ¦ Durchgänge ¦ Passaggi ¦ Passes ¦ Przebiegi ¦ Passes
 Déflouter ¦ Deblur ¦ Quitar desenfoque ¦ Unschärfe entfernen ¦ Togli sfocatura ¦ Tirar desfoque ¦ Usuń rozmycie ¦ Ontwazigen
 L’agrandissement ×2 / ×4 est celui de la Retouche (Lanczos, sans invention). ¦ The ×2 / ×4 enlargement is the one from Retouch (Lanczos, nothing invented). ¦ La ampliación ×2 / ×4 es la del Retoque (Lanczos, sin invención). ¦ Die ×2 / ×4-Vergrößerung ist die der Retusche (Lanczos, ohne Erfindung). ¦ L’ingrandimento ×2 / ×4 è quello del Ritocco (Lanczos, senza invenzioni). ¦ A ampliação ×2 / ×4 é a do Retoque (Lanczos, sem invenção). ¦ Powiększenie ×2 / ×4 pochodzi z Retuszu (Lanczos, bez wymyślania). ¦ De vergroting ×2 / ×4 is die van Retoucheren (Lanczos, zonder verzinsels).
 Agrandissement simple (lissé). ¦ Simple enlargement (smoothed). ¦ Ampliación simple (suavizada). ¦ Einfache Vergrößerung (geglättet). ¦ Ingrandimento semplice (levigato). ¦ Ampliação simples (suavizada). ¦ Zwykłe powiększenie (wygładzone). ¦ Eenvoudige vergroting (gladgemaakt).
@@ -294,7 +294,7 @@ bande passante ¦ bandwidth ¦ ancho de banda ¦ Bandbreite ¦ banda passante ¦
 coupure nette ¦ sharp cutoff ¦ corte neto ¦ scharfes Abschneiden ¦ taglio netto ¦ corte nítido ¦ ostre odcięcie ¦ scherpe afsnijding
 graves coupés ¦ low frequencies cut ¦ graves cortados ¦ Tiefen abgeschnitten ¦ bassi tagliati ¦ graves cortados ¦ obcięte niskie tony ¦ lage tonen afgesneden
 silence numérique ¦ digital silence ¦ silencio digital ¦ digitale Stille ¦ silenzio digitale ¦ silêncio digital ¦ cyfrowa cisza ¦ digitale stilte
-souffle ¦ hiss ¦ soplido ¦ Rauschen ¦ fruscio ¦ sopro ¦ szum ¦ ruis
+souffle ¦ hiss ¦ soplido ¦ Rauschen ¦ fruscio ¦ chiado ¦ szum ¦ ruis
 craquements ¦ crackles ¦ crujidos ¦ Knackser ¦ crepitii ¦ estalidos ¦ trzaski ¦ kraakjes
 Tous les supports et leurs années ¦ All media and their years ¦ Todos los soportes y sus años ¦ Alle Träger und ihre Jahre ¦ Tutti i supporti e i loro anni ¦ Todos os suportes e os seus anos ¦ Wszystkie nośniki i ich lata ¦ Alle dragers en hun jaren
 Aigus jusqu’à ¦ High frequencies up to ¦ Agudos hasta ¦ Höhen bis ¦ Acuti fino a ¦ Agudos até ¦ Wysokie tony do ¦ Hoge tonen tot

@@ -19,6 +19,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2; if (!P2) return;
     const {T, esc, num, clamp, r1, r2, fmt, fold, rows, str, C, pl, tip, opt, optN, yearOf, KM, frame, emptyMsg, pane: pane0, bindGo, sel, val, startId, personField, pickedId,
@@ -784,7 +785,7 @@
         },
     };
     P2.add('gpstrack', {icon: '🥾', label: 'Parcours GPS (traces, repères, profil d’altitude)', render: GC.remember(gpstrack), noLegend: true, resolve: resolveGps,
-        grids: [{key: 'tracks', label: 'Les parcours (importés : « Depuis l’app »)', cols: [C('name', 'Nom'), C('color', 'Couleur', 'color'), C('info', 'Points', 'readonly')]},
+        grids: [{key: 'tracks', label: 'Les parcours (importés : « Depuis l’app »)', cols: [C('name', 'Nom'), C('color', 'Couleur', 'color'), C('info', SENS('Points', 'points'), 'readonly')]},
             {key: 'rows', label: 'Les repères (un par ligne)', cols: [C('name', 'Nom'), C('lat', 'Latitude', 'number', {ph: '45.2694'}), C('lon', 'Longitude', 'number', {ph: '1.7680'}), C('ele', 'Altitude', 'number', {unit: 'm'}), C('date', 'Date ou heure'), C('who', 'Relié à (personne ou lieu de ta base)', 'readonly')]}],
         options: [REC, C('colorBy', 'Couleur du tracé', 'select', {choices: [['', 'Une couleur par parcours'], ['speed', 'Selon la vitesse'], ['ele', 'Selon l’altitude'], ['time', 'Selon l’heure (ou la date)']]}),
             C('kmStep', 'Bornes kilométriques', 'select', {choices: [['', 'Automatique'], ['1', 'Tous les 1 km'], ['2', 'Tous les 2 km'], ['5', 'Tous les 5 km'], ['10', 'Tous les 10 km'], ['50', 'Tous les 50 km'], ['none', 'Aucune']]}),

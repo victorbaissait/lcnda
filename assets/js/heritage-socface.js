@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
@@ -25,7 +26,7 @@
     const plural = (n, one, many) => A().plural ? A().plural(n, one, many) : `${n} ${n > 1 ? many || one + 's' : one}`;
     const post = (action, body) => api(action, {}, {method: 'POST', body}).then(r => r?.result ?? r);
     const LEVEL = {orange: ['🟠', 'À vérifier'], yellow: ['🟡', 'Curieux']};
-    const FIELD = {last: 'Nom', first: 'Prénom', age: 'Âge', birth_year: 'Année de naissance', birth_place: 'Lieu de naissance', role: 'Lien avec le chef', gender: 'Genre', occupation: 'Profession', nationality: 'Nationalité', civil_status: 'État civil', employer: 'Employeur'};
+    const FIELD = {last: SENS('Nom', 'surname'), first: 'Prénom', age: 'Âge', birth_year: 'Année de naissance', birth_place: 'Lieu de naissance', role: 'Lien avec le chef', gender: 'Genre', occupation: 'Profession', nationality: 'Nationalité', civil_status: 'État civil', employer: 'Employeur'};
     const ORDER = ['last', 'first', 'gender', 'age', 'birth_year', 'birth_place', 'role', 'civil_status', 'occupation', 'employer', 'nationality'];
     const genderTxt = g => g === 'f' ? 'femme' : g === 'h' ? 'homme' : '';
     const mention = () => SF()?.MENTION || 'Transcription automatique SocFace (FranceArchives) — peut contenir des erreurs : à vérifier sur l’image';

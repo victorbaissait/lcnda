@@ -5,6 +5,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const U = ART.util, esc = U.esc;
@@ -56,7 +57,7 @@
                 {key: 'holder', label: 'Collection', type: 'text', star: true, ph: 'Collection privée, musée…', bare: false},
                 {key: 'owner', label: 'Propriétaire', type: 'person', star: true, roleWord: 'propriétaire'},
                 {key: 'location', label: 'Lieu', short: 'Où', type: 'place', star: true},
-                {key: 'location_detail', label: 'Pièce, réserve', type: 'text', star: true, ph: 'salon'}]},
+                {key: 'location_detail', label: 'Pièce, réserve', type: 'text', star: true, ph: SENS('salon', 'living-room')}]},
             {key: 'states', label: 'États et restaurations', icon: '🩺', zone: 'right', fields: [{key: 'states', label: 'États et restaurations', type: 'rows', view: 'states', star: true, bare: true, addLabel: 'Un constat',
                 cols: [{key: 'date', label: 'Date', w: 's'}, {key: 'state', label: 'Constat, intervention', w: 'l'}, {key: 'by', label: 'Par', type: 'person', w: 'm'}, {key: 'doc', label: 'Rapport', w: 's'}]}]},
             {key: 'value', label: 'Valeur et assurance', icon: '💶', zone: 'right', fields: [

@@ -184,7 +184,7 @@
         host.innerHTML = `<h3>${esc(T('🌐 Traduction hors ligne'))}</h3>
             <p class="muted">${esc(T('Traduire un acte ou une note en français sans Internet : le texte ne quitte jamais l’ordinateur. Moteur : Argos Translate (≈ 450 Mo une fois), puis ≈ 100 Mo par modèle ; les langues passent par l’anglais.'))}</p>
             ${s.install?.state === 'error' ? `<p class="ui-hint is-warn">${esc(s.install.step || '')}</p>` : ''}${s.install?.state === 'running' ? `<p class="muted">${esc(s.install.step || '')} (${esc(String(s.install.pct || 0))} %)</p>` : ''}
-            <div class="cplus-scroll"><table class="data-table"><thead><tr><th>${esc(T('Langue'))}</th><th>${esc(T('Modèles'))}</th><th>${esc(T('Installé'))}</th><th></th></tr></thead><tbody>${Object.entries(LANGS).map(rowL).join('')}
+            <div class="cplus-scroll"><table class="data-table"><thead><tr><th>${esc(T('Langue'))}</th><th>${esc(T('Modèles', {ctx: 'models'}))}</th><th>${esc(T('Installé'))}</th><th></th></tr></thead><tbody>${Object.entries(LANGS).map(rowL).join('')}
                 <tr><td>Latin → ${esc(T('français'))}</td><td colspan="3" class="muted">${esc(T('Pas de modèle latin dans Argos Translate (vérifié le 25 novembre 2026) : le mot à mot latin et l’IA locale de la lecture approfondie le font.'))}</td></tr></tbody></table></div>
             <p class="muted" data-tdt-set-progress></p>
             ${models.length ? `<details class="td-more"><summary>${esc(T('▸ Licence de chaque modèle (lue dans le paquet)'))}</summary><ul class="hist-ul td-ul">${models.map(([k, m]) => `<li><b>${esc(k)}</b> ${esc(m.version || '')} — ${esc(m.licence || T('pas de licence écrite dans le paquet'))}</li>`).join('')}</ul></details>` : ''}

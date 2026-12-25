@@ -16,6 +16,7 @@
  * jamais dans la page. Essais : tests/test-champs-plus-b.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const F = window.LCNDA_FIELDS; if (!F) return;
     const {esc, T, obj, arr} = F;
@@ -198,7 +199,7 @@
     const okPt = (lat, lon) => crd(lat) !== null && crd(lon) !== null && Math.abs(crd(lat)) <= 90 && Math.abs(crd(lon)) <= 180;
     const placeIn = (name, o) => (ext().placeField ? ext().placeField(name, o.place || '', crd(o.lat) ?? '', crd(o.lon) ?? '', T('Ville, village, paroisse…'))
         : `<input name="${esc(name)}" value="${esc(o.place || '')}"><input type="hidden" name="${esc(name)}_lat" value="${esc(crd(o.lat) ?? '')}"><input type="hidden" name="${esc(name)}_lon" value="${esc(crd(o.lon) ?? '')}">`);
-    const rowHtml = (c, x = {}) => `<span class="h-fxb-row" data-fxb-xrow><input data-fxb-xk value="${esc(x.k || '')}" placeholder="${esc(T('Paroisse, seigneurie…'))}" aria-label="${esc(T('Rattachement'))}" maxlength="40"><input data-fxb-xv value="${esc(x.v || '')}" placeholder="Saint-Pierre" aria-label="${esc(T('Valeur'))}" maxlength="120"><button type="button" class="icon-button" data-fxb-xdel title="${esc(T('Retirer'))}" aria-label="${esc(T('Retirer'))}">✕</button></span>`;
+    const rowHtml = (c, x = {}) => `<span class="h-fxb-row" data-fxb-xrow><input data-fxb-xk value="${esc(x.k || '')}" placeholder="${esc(T('Paroisse, seigneurie…'))}" aria-label="${esc(SENS('Rattachement', 'jurisdiction'))}" maxlength="40"><input data-fxb-xv value="${esc(x.v || '')}" placeholder="Saint-Pierre" aria-label="${esc(T('Valeur'))}" maxlength="120"><button type="button" class="icon-button" data-fxb-xdel title="${esc(T('Retirer'))}" aria-label="${esc(T('Retirer'))}">✕</button></span>`;
     const lineLab = (l, y) => T(l[0], {year: y || ''});
     F.register({type: 'placeat', icon: '🏛', label: 'Lieu ancien et rattachements', help: 'Un lieu et une date : la commune d’alors et d’aujourd’hui (communes fusionnées), le département, et avant 1790 la province, la généralité, le diocèse…', cat: 'places', full: true,
         valueEditorHtml: (f, v, c) => {
@@ -228,7 +229,7 @@
         renderHtml: (f, v) => {
             const o = obj(v); if (!o.place && !arr(o.extra).length) return '';
             const cl = obj(o.calc), lines = arr(cl.lines), srcs = arr(cl.srcs), sup = i => (srcs.length > 1 ? `<sup>${i + 1}</sup>` : '');
-            const dl = [...lines.map(l => `<dt>${esc(lineLab(l, cl.y))}</dt><dd>${esc(l[1])}${sup(l[2])}</dd>`), ...arr(o.extra).map(x => `<dt>${esc(x.k || T('Rattachement'))}</dt><dd>${esc(x.v)}</dd>`)].join('');
+            const dl = [...lines.map(l => `<dt>${esc(lineLab(l, cl.y))}</dt><dd>${esc(l[1])}${sup(l[2])}</dd>`), ...arr(o.extra).map(x => `<dt>${esc(x.k || SENS('Rattachement', 'jurisdiction'))}</dt><dd>${esc(x.v)}</dd>`)].join('');
             const none = o.calc && !lines.length ? `<small class="muted">${esc(T('Commune pas trouvée dans l’historique de l’INSEE : écris son nom avec le département, « Brivezac (19) ».'))}</small>` : '';
             const src = srcs.length ? `<div class="h-fxb-src muted">${srcs.map((s, i) => `${srcs.length > 1 ? `${i + 1}. ` : ''}${httpOk(s.u) ? `<a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.l)} ↗</a>` : esc(s.l)}${s.lic ? ` (${esc(s.lic)})` : ''}`).join(' · ')}${httpOk(cl.insee) ? ` · <a href="${esc(cl.insee)}" target="_blank" rel="noopener noreferrer">${esc(T('La commune à l’INSEE'))} ↗</a>` : ''}</div>` : '';
             return `<div class="h-fxb-v h-fxb-placeat"><span>🏛 <strong>${esc(o.place || '')}</strong>${o.date ? ` — ${esc(o.date)}` : ''}</span>${dl ? `<dl class="h-fxb-dl">${dl}</dl>` : ''}${none}${src}</div>`;

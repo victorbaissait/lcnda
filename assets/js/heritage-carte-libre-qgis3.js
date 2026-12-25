@@ -121,7 +121,7 @@
             if (op === 'union') {
                 const all = [...As, ...zones].flatMap(z => z.polys.map(p => [p])); let res = null;
                 for (let i = 0; i < all.length; i += 40) { const ch = all.slice(i, i + 40); res = res ? safe('union', res, ...ch) : safe('union', ch[0], ...ch.slice(1)); await step(i, all.length); }
-                if (res?.length) addPoly(res, {name: T('Réunion')});
+                if (res?.length) addPoly(res, {name: T('Réunion', {ctx: 'union'})});
             } else {
                 const diffOf = async (list, others, side) => {
                     for (let i = 0; i < list.length; i++) { const a = list[i], cand = others.filter(z => boxHit(a.box, z.box)).map(z => z.polys); t0.n += cand.length; if (t0.n > maxPairs) throw new Error(T('Trop de croisements ({n}) : prends moins d’éléments.', {n: fr(t0.n)}));
@@ -773,7 +773,7 @@
             try {
                 const r = await makeGrid({bbox, shape, km, zone, clip, PC: clip && zone ? await loadPC() : null, points, tick: P.tick}); if (!r.cells) throw new Error(T('Aucune case.'));
                 const nmP = pid ? lname(tool.spec().layers.find(L => L.id === pid)) : '';
-                const fields = [{key: 'id', label: T('Case'), type: 'text'}, {key: 'surface_ha', label: T('Surface (ha)'), type: 'number'}, ...(points ? [{key: 'n', label: T('Points'), type: 'number'}] : [])];
+                const fields = [{key: 'id', label: T('Case'), type: 'text'}, {key: 'surface_ha', label: T('Surface (ha)'), type: 'number'}, ...(points ? [{key: 'n', label: T('Points', {ctx: 'points'}), type: 'number'}] : [])];
                 const L = layer('source', {name: `${shape === 'hex' ? '⬡' : '▦'} ${T('Grille de {k} km', {k: fr(km, 1)})}${nmP ? ` — ${nmP}` : ''}`, source: null, data: r.fc, meta: {kind: 'polygons', origin: 'q3-grid', fields},
                     style: points ? {role: 'land', valueBy: 'n', ramp: 'bleus', fillOpacity: .75, strokeWidth: .4, stroke: '#555555'} : {role: 'none', strokeWidth: .6, stroke: '#2f6bff', fillOpacity: 0}});
                 const tot = points ? r.fc.features.reduce((t, f) => t + f.properties.n, 0) : 0;

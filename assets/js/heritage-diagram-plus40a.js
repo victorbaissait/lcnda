@@ -20,6 +20,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS;
@@ -825,7 +826,7 @@
         qqplot: {icon: '🔔', label: 'Comparer à la courbe en cloche (diagramme quantile-quantile)', group: ST, render: qqplot, legend: 'bottom', sample: sampleQq,
             help: 'Les valeurs rangées face à ce qu’elles seraient si elles suivaient une courbe en cloche (loi normale). Sur la droite : une répartition « normale » ; une courbe en S ou des bouts qui s’écartent : des extrêmes trop fréquents ou une répartition penchée.',
             grids: [{key: 'rows', label: 'Les valeurs', cols: [C('value', 'Valeur', 'number')]}],
-            options: [C('line', 'Droite', 'select', {choices: [['', 'Moyenne et écart type'], ['quart', 'Par les quartiles (résiste aux extrêmes)']]}), C('unit', 'Unité'), COLOR('color', 'Couleur des points', '#4e79a7'), COLOR('lineColor', 'Couleur de la droite', '#d62728')]},
+            options: [C('line', SENS('Droite', 'straight'), 'select', {choices: [['', 'Moyenne et écart type'], ['quart', 'Par les quartiles (résiste aux extrêmes)']]}), C('unit', 'Unité'), COLOR('color', 'Couleur des points', '#4e79a7'), COLOR('lineColor', 'Couleur de la droite', '#d62728')]},
         bullseye: {icon: '🎯', label: 'Cible (anneaux : une note, une catégorie)', group: ST, render: bullseye, legend: 'bottom', sample: sampleBull,
             help: 'Chaque élément est placé sur une cible : plus sa note est haute, plus il est près du centre (ou l’inverse) ; une part de cible par catégorie, une couleur par catégorie. Pour voir d’un coup ce qui est presque fini et ce qui reste à faire.',
             grids: [{key: 'rows', label: 'Les éléments', cols: [C('name', 'Nom'), C('score', 'Note', 'number'), C('category', 'Catégorie')]}],
@@ -856,11 +857,11 @@
             options: [C('widths', 'Largeur', 'select', {choices: [['', 'Marches régulières'], ['value', 'Selon la valeur']]}), C('order', 'Le premier étage', 'select', {choices: [['', 'En haut'], ['bottom', 'En bas']]}), COLOR('topColor', 'Couleur du haut', '#f28e2b'), COLOR('baseColor', 'Couleur de la base', '#1f4e79')]},
         periodicany: {icon: '⚛', label: 'Tableau périodique pour n’importe quelles données', group: FO, render: periodicany, legend: 'bottom', sample: samplePerAny,
             help: 'La mise en page du tableau périodique des éléments pour tes propres données : une case par élément (numéro, symbole, nom, une valeur), colorée par catégorie, rangée à la ligne et à la colonne choisies ou simplement à la suite.',
-            grids: [{key: 'rows', label: 'Les cases', cols: [C('symbol', 'Symbole (2 lettres)'), C('name', 'Nom'), C('number', 'Numéro'), C('row', 'Ligne', 'number'), C('col', 'Colonne', 'number'), C('category', 'Catégorie'), C('sub', 'Valeur (petit texte)')]}],
+            grids: [{key: 'rows', label: 'Les cases', cols: [C('symbol', 'Symbole (2 lettres)'), C('name', 'Nom'), C('number', 'Numéro'), C('row', SENS('Ligne', 'row'), 'number'), C('col', 'Colonne', 'number'), C('category', 'Catégorie'), C('sub', 'Valeur (petit texte)')]}],
             options: [C('cols', 'Cases par ligne (sans ligne ni colonne)', 'number', {min: 3, max: 20}), COLOR('emptyColor', 'Couleur des cases sans catégorie', '#f1f2f4'), PALETTE_OPT]},
         isobars: {icon: '🧊', label: 'Barres en 3D isométriques (une grille de colonnes)', group: FO, render: isobars, legend: 'bottom', sample: sampleIso,
             help: 'Un tableau à deux entrées posé en perspective isométrique : une colonne par case, d’autant plus haute que la valeur est grande. Spectaculaire pour une affiche ; pour lire les nombres exacts, survole les colonnes.',
-            grids: [{key: 'rows', label: 'Les cases', cols: [C('row', 'Ligne'), C('col', 'Colonne'), C('value', 'Valeur', 'number')]}],
+            grids: [{key: 'rows', label: 'Les cases', cols: [C('row', SENS('Ligne', 'row')), C('col', 'Colonne'), C('value', 'Valeur', 'number')]}],
             options: [C('colorBy', 'Couleur des colonnes', 'select', {choices: [['', 'Selon la hauteur'], ['one', 'Une seule']]}), COLOR('color', 'Couleur', '#4e79a7'), COLOR('highColor', 'Couleur des plus hautes', '#d62728')]},
         isolinemap: {icon: '〰', label: 'Lignes d’égale valeur (isolignes d’une mesure sur la carte)', group: CA, render: isolinemap, legend: 'bottom', sample: sampleIsoline,
             help: 'Comme les lignes de niveau d’une carte de randonnée, mais pour une mesure (l’âge au mariage, l’âge au décès) : la valeur est devinée entre les lieux (moyenne pondérée par la distance), puis une ligne relie les endroits de même valeur. Une estimation, dite comme telle.',

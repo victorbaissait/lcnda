@@ -293,11 +293,11 @@
             res = null; $('[data-cc-add]').hidden = true; say(''); const J = job($('[data-cc-job]'), $('[data-cc-go]'));
             try { const box = viewBox(tool), key = box.join(); if (!F0.F || F0.key !== key) { const R = await reliefR(tool, box); F0.F = await RA().flow(R, {fill: true, ...J, progress: p => J.progress(p * .8)}); F0.key = key; }
                 const w = await RA().watershed(F0.F, at, {snapKm: num($('[data-cc-snap]').value, .5), ...J, progress: p => J.progress(.8 + p * .2)}); if (J.cancel()) throw stopErr(); if (!w.geometry) throw new Error(w.warn || T('Rien ne coule vers ce point.'));
-                res = w; marks(tool, [[w.outlet, T('Sortie')]]); Q2U().state(tool).polys = [w.geometry]; tool.drawMap(); say(T('Le bassin couvre {k} km² : toute la pluie qui y tombe passe par ce point.', {k: fr(w.km2, 1)}) + (w.warn ? ' ⚠ ' + w.warn : '')); $('[data-cc-add]').hidden = false;
+                res = w; marks(tool, [[w.outlet, T('Sortie', {ctx: 'output'})]]); Q2U().state(tool).polys = [w.geometry]; tool.drawMap(); say(T('Le bassin couvre {k} km² : toute la pluie qui y tombe passe par ce point.', {k: fr(w.km2, 1)}) + (w.warn ? ' ⚠ ' + w.warn : '')); $('[data-cc-add]').hidden = false;
             } catch (e) { say((e.stopped ? '' : '⚠ ') + (e.message || String(e)), !e.stopped); } finally { J.done(); }
         }
         $('[data-cc-go]').addEventListener('click', go); $('[data-cc-ll]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-        $('[data-cc-add]').addEventListener('click', () => { if (!res) return; const add = [dataLayer(T('Bassin versant'), FC([poly(res.geometry, {name: T('Bassin versant'), km2: Math.round(res.km2 * 10) / 10}), pt({lon: res.outlet[0], lat: res.outlet[1], name: T('Sortie')}, {})]), {role: 'land', fill: '#1d6fb8', stroke: '#1d6fb8', fillOpacity: .22, strokeWidth: 1.8})];
+        $('[data-cc-add]').addEventListener('click', () => { if (!res) return; const add = [dataLayer(T('Bassin versant'), FC([poly(res.geometry, {name: T('Bassin versant'), km2: Math.round(res.km2 * 10) / 10}), pt({lon: res.outlet[0], lat: res.outlet[1], name: T('Sortie', {ctx: 'output'})}, {})]), {role: 'land', fill: '#1d6fb8', stroke: '#1d6fb8', fillOpacity: .22, strokeWidth: 1.8})];
             if ($('[data-cc-riv]').checked) { const s = RA().streams(F0.F, {minKm2: Math.max(.5, res.km2 / 60)}); if (s.features.length) add.push(dataLayer(T('Ruisseaux calculés'), s, {role: 'line', stroke: '#1d6fb8', strokeWidth: 1.1}, {meta: {kind: 'lines'}})); }
             const text = $('[data-cc-say]').textContent; U().closeDock(tool); addResult(tool, add, {tool: 'bassin', label: T('💧 Bassin versant'), sentence: text, params: {point: at}}); });
         return d;

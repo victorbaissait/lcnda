@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => { const I = (typeof window !== 'undefined' ? window : globalThis).LCNDA_I18N; if (v) v = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x])); return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s); }; // 🌐 textes traduits (docs/I18N.md) ; nombres gardés tels quels
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
@@ -112,7 +113,7 @@
             <div class="cm-body">
                 <section class="cm-calc" data-cm-calc>
                     <div class="cm-tape-wrap">
-                        <div class="cm-tape-bar"><span class="cm-tape-t">Ruban</span><span class="cm-tape-n" data-cm-tape-n></span><span class="cm-head-sp"></span><button type="button" class="button small secondary cm-tape-clear" data-cm-tape-clear title="${esc(i18n('Vider le ruban (on peut l’annuler juste après)'))}">🗑 Vider</button></div>
+                        <div class="cm-tape-bar"><span class="cm-tape-t">${SENS('Ruban', 'tape')}</span><span class="cm-tape-n" data-cm-tape-n></span><span class="cm-head-sp"></span><button type="button" class="button small secondary cm-tape-clear" data-cm-tape-clear title="${esc(i18n('Vider le ruban (on peut l’annuler juste après)'))}">🗑 Vider</button></div>
                         <ol class="cm-tape" data-cm-tape aria-label="${esc(i18n('Calculs déjà faits : un clic reprend le résultat'))}"></ol>
                     </div>
                     <div class="cm-screen">

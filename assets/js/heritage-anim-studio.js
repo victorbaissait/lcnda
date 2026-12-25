@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI || {};
@@ -618,7 +619,7 @@
         const markers = () => (Array.isArray(D().markers) ? D().markers : []);
         function markersHtml() {
             const tot = total() || 1, beats = Array.isArray(D().beats) ? D().beats : [], on = D().snapBeats !== false;
-            return `<div class="an-trk-row an-mkrow"><b>🔖 ${esc(T('Repères'))}</b><div class="an-trk an-mktrk" data-an-mktrk>${beats.filter(b => b <= tot).slice(0, 3000).map(b => `<i class="an-beat" style="left:${b / tot * 100}%"></i>`).join('')}${markers().map(m => `<span class="an-mk" style="left:${clamp(Number(m.t) || 0, 0, tot) / tot * 100}%;--mk:${esc(/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '#e8590c')}" data-an-mk="${esc(m.id)}" title="${esc(`${m.name || T('Repère')} · ${fmtT(Number(m.t) || 0)} — ${T('glisser : déplacer · clic : menu · double-clic : renommer')}`)}"><em>${esc(m.name || '')}</em></span>`).join('')}<span class="an-head" data-an-head></span></div>${ro ? '' : `<span class="an-tact"><button type="button" class="link-button" data-an="mkadd">＋ ${esc(T('Repère ici'))}</button><button type="button" class="link-button" data-an="beats" title="${esc(T('Trouver les temps forts de la musique : les éléments glissés s’y collent'))}">🥁 ${esc(beats.length ? T('Temps : {n}', {n: String(beats.length)}) : T('Temps de la musique'))}</button>${beats.length ? `<label class="an-snapb"><input type="checkbox" data-an-snapbeats ${on ? 'checked' : ''}> 🧲</label>` : ''}</span>`}</div>`;
+            return `<div class="an-trk-row an-mkrow"><b>🔖 ${esc(T('Repères', {ctx: 'markers'}))}</b><div class="an-trk an-mktrk" data-an-mktrk>${beats.filter(b => b <= tot).slice(0, 3000).map(b => `<i class="an-beat" style="left:${b / tot * 100}%"></i>`).join('')}${markers().map(m => `<span class="an-mk" style="left:${clamp(Number(m.t) || 0, 0, tot) / tot * 100}%;--mk:${esc(/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '#e8590c')}" data-an-mk="${esc(m.id)}" title="${esc(`${m.name || T('Repère')} · ${fmtT(Number(m.t) || 0)} — ${T('glisser : déplacer · clic : menu · double-clic : renommer')}`)}"><em>${esc(m.name || '')}</em></span>`).join('')}<span class="an-head" data-an-head></span></div>${ro ? '' : `<span class="an-tact"><button type="button" class="link-button" data-an="mkadd">＋ ${esc(T('Repère ici'))}</button><button type="button" class="link-button" data-an="beats" title="${esc(T('Trouver les temps forts de la musique : les éléments glissés s’y collent'))}">🥁 ${esc(beats.length ? T('Temps : {n}', {n: String(beats.length)}) : T('Temps de la musique'))}</button>${beats.length ? `<label class="an-snapb"><input type="checkbox" data-an-snapbeats ${on ? 'checked' : ''}> 🧲</label>` : ''}</span>`}</div>`;
         }
         /** 🧲 un moment du film (s) collé au repère, au temps fort, à la tête de lecture ou au début de scène le plus proche (à 8 pixels près) ; Alt : sans aimant */
         function snapT(tt, pxPerSec, ev = null) {
@@ -1083,7 +1084,7 @@
             const s = S(), pc = s.pics[i];
             UI().menuAt?.(btn, [
                 ...[['tl', 'En haut à gauche'], ['tr', 'En haut à droite'], ['bl', 'En bas à gauche'], ['br', 'En bas à droite'], ['center', 'Au milieu']].map(([k, l]) => ({icon: (pc.pos || 'tr') === k ? '✓' : '', label: T(l), run: () => { pc.pos = k; changed(); }})),
-                '-', ...[[.2, 'Petite'], [.3, 'Moyenne'], [.45, 'Grande']].map(([k, l]) => ({icon: Math.abs((pc.size || .28) - k) < .06 ? '✓' : '', label: T(l), run: () => { pc.size = k; changed(); }})),
+                '-', ...[[.2, 'Petite'], [.3, SENS('Moyenne', 'medium')], [.45, 'Grande']].map(([k, l]) => ({icon: Math.abs((pc.size || .28) - k) < .06 ? '✓' : '', label: T(l), run: () => { pc.size = k; changed(); }})),
                 '-', ...[[2, '2 s'], [3, '3 s'], [5, '5 s'], [8, '8 s']].map(([k, l]) => ({icon: (pc.dur || 3) === k ? '✓' : '', label: l, run: () => { pc.dur = k; changed(); }})),
                 '-', {icon: '🗑', label: T('Enlever l’image'), danger: true, run: () => { s.pics.splice(i, 1); changed(); }},
             ], {title: pc.media?.title || T('Image')});

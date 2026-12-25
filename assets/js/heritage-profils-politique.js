@@ -6,6 +6,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART, PF = ART?.PF; if (!ART?.define || !PF) return;
     const A = () => window.LCNDA_APP;
@@ -14,7 +15,7 @@
     const opt = l => l.map(x => Array.isArray(x) ? x : [x, x]);
     const lab = (l, v) => (l.find(x => x[0] === v) || [, v || ''])[1];
     const NOTES = {key: 'notes', label: 'Notes', icon: '📝', zone: 'right', fields: [{key: 'notes', label: 'Notes', type: 'longtext', star: true, bare: true}]};
-    const PRESS = {key: 'press', label: 'Presse', type: 'rows', star: false, addLabel: 'Un article', cols: [{key: 'paper', label: 'Journal', w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'title', label: 'Titre', w: 'l'}]};
+    const PRESS = {key: 'press', label: 'Presse', type: 'rows', star: false, addLabel: 'Un article', cols: [{key: 'paper', label: SENS('Journal', 'newspaper'), w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'title', label: 'Titre', w: 'l'}]};
     const SRC = {key: 'sources', label: 'Sources', icon: '📚', zone: 'right', fields: [{key: 'sources', label: 'Sources', type: 'longtext', star: false}, PRESS]};
 
     const FN = opt([['maire', 'Maire'], ['adjoint', 'Adjoint au maire'], ['conseiller_m', 'Conseiller municipal'], ['conseiller_c', 'Conseiller communautaire'], ['pres_epci', 'Président d’intercommunalité'], ['conseiller_g', 'Conseiller général / départemental'], ['pres_dep', 'Président du conseil départemental'], ['conseiller_r', 'Conseiller régional'], ['pres_reg', 'Président de région'], ['depute', 'Député'], ['senateur', 'Sénateur'], ['depute_eu', 'Député européen'], ['ministre', 'Ministre'], ['ministre_d', 'Ministre délégué'], ['secretaire_e', 'Secrétaire d’État'], ['premier', 'Premier ministre'], ['president', 'Président de la République'], ['commission', 'Président, membre d’une commission'], ['parti', 'Responsable de parti'], ['prefet', 'Préfet, sous-préfet'], ['ambassadeur', 'Ambassadeur, consul'], ['autre', 'Autre fonction']]);
@@ -25,8 +26,8 @@
     const ROUND = opt([['unique', 'unique'], ['1', '1er'], ['2', '2e'], ['3', '3e']]);
     const RESULT = opt([['', '—'], ['elu', 'élu'], ['reelu', 'réélu'], ['tete', 'en tête'], ['2tour', '2e tour'], ['battu', 'battu'], ['retire', 'retiré']]);
     const WON = new Set(['elu', 'reelu']);
-    const PARTYK = opt([['parti', 'Parti'], ['groupe', 'Groupe parlementaire'], ['commission', 'Commission'], ['courant', 'Courant, tendance'], ['syndicat', 'Syndicat'], ['association', 'Association, club'], ['autre', 'Autre']]);
-    const TEXTK = opt([['ppl', 'Proposition de loi'], ['pjl', 'Projet de loi'], ['amendement', 'Amendement'], ['rapport', 'Rapport'], ['question', 'Question écrite ou orale'], ['decret', 'Décret'], ['arrete', 'Arrêté'], ['deliberation', 'Délibération municipale'], ['vote', 'Vote (scrutin public)'], ['motion', 'Motion'], ['autre', 'Autre']]);
+    const PARTYK = opt([['parti', 'Parti'], ['groupe', 'Groupe parlementaire'], ['commission', SENS('Commission', 'committee')], ['courant', 'Courant, tendance'], ['syndicat', 'Syndicat'], ['association', 'Association, club'], ['autre', 'Autre']]);
+    const TEXTK = opt([['ppl', 'Proposition de loi'], ['pjl', 'Projet de loi'], ['amendement', 'Amendement'], ['rapport', 'Rapport'], ['question', 'Question écrite ou orale'], ['decret', 'Décret'], ['arrete', SENS('Arrêté', 'order')], ['deliberation', 'Délibération municipale'], ['vote', 'Vote (scrutin public)'], ['motion', 'Motion'], ['autre', 'Autre']]);
     const ROLE = opt([['', '—'], ['auteur', 'auteur'], ['rapporteur', 'rapporteur'], ['signataire', 'signataire'], ['cosignataire', 'cosignataire'], ['votant', 'votant']]);
     const VOTE = opt([['', '—'], ['pour', 'pour'], ['contre', 'contre'], ['abstention', 'abstention'], ['absent', 'absent'], ['nv', 'non-votant']]);
     const OUTCOME = opt([['', '—'], ['adopte', 'adopté'], ['rejete', 'rejeté'], ['retire', 'retiré'], ['cours', 'en cours']]);

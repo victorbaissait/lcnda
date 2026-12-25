@@ -6,6 +6,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART?.define) return;
@@ -24,7 +25,7 @@
                 org('Labels', 'labels'), org('Éditeurs', 'publishers'), org('Galeries', 'galleries'), org('Agents, producteurs', 'agents'),
                 {key: 'training', label: 'Formation', type: 'rows', star: true, addLabel: 'Une école, un maître', cols: [{key: 'school', label: 'École, atelier', w: 'm'}, {key: 'master', label: 'Élève de', type: 'person', w: 'm'}, {key: 'from', label: 'De', w: 's'}, {key: 'to', label: 'À', w: 's'}]},
                 {key: 'influences', label: 'Influences', type: 'text', star: true}]},
-            {key: 'prizes', label: 'Prix et distinctions', icon: '🏆', zone: 'main', fields: [{key: 'prizes', label: 'Prix et distinctions', type: 'rows', star: true, addLabel: 'Un prix', cols: [{key: 'year', label: 'Année', w: 's'}, {key: 'prize', label: 'Prix', w: 'l'}, {key: 'work', label: 'Pour l’œuvre', type: 'item', kinds: ['release', 'work', 'book', 'film', 'track_work'], w: 'm'}, {key: 'status', label: 'Lauréat ou nommé', type: 'select', choices: [['laureat', 'lauréat'], ['nomme', 'nommé']], w: 's'}]}]},
+            {key: 'prizes', label: 'Prix et distinctions', icon: '🏆', zone: 'main', fields: [{key: 'prizes', label: 'Prix et distinctions', type: 'rows', star: true, addLabel: 'Un prix', cols: [{key: 'year', label: 'Année', w: 's'}, {key: 'prize', label: 'Prix', w: 'l'}, {key: 'work', label: 'Pour l’œuvre', type: 'item', kinds: ['release', 'work', 'book', 'film', 'track_work'], w: 'm'}, {key: 'status', label: 'Lauréat ou nommé', type: 'select', choices: [['laureat', 'lauréat'], ['nomme', SENS('nommé', 'nominated')]], w: 's'}]}]},
             {key: 'bio', label: 'Biographie', icon: '📝', zone: 'main', fields: [{key: 'bio', label: 'Biographie', type: 'longtext', star: true, rows: 8}]},
             {key: 'links', label: 'Liens officiels', icon: '🔗', zone: 'main', fields: [{key: 'links', label: 'Liens officiels', type: 'rows', star: true, addLabel: 'Un lien', cols: [{key: 'label', label: 'Nom (Site officiel, Discogs, IMDb…)', w: 'm'}, {key: 'url', label: 'Adresse', type: 'url', w: 'l'}]}]},
             {key: 'press', label: 'Presse et critiques', icon: '📰', zone: 'main', fields: [{key: 'press', label: 'Presse et critiques', type: 'rows', star: true, addLabel: 'Un article', cols: [{key: 'paper', label: 'Journal, revue', w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'title', label: 'Titre', w: 'm'}, {key: 'extract', label: 'Extrait', w: 'l'}]}]}],

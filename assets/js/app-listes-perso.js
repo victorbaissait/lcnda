@@ -104,7 +104,7 @@
     const isZip = u8 => u8[0] === 0x50 && u8[1] === 0x4b;
     async function readInput(input) {
         const core = C(), L = core.LIMITS;
-        if (input.rows) return {rows: input.rows, header: input.header ?? null, info: {kind: T('tableau')}};
+        if (input.rows) return {rows: input.rows, header: input.header ?? null, info: {kind: T('tableau', {ctx: 'table'})}};
         if (input.text != null) {
             const h = input.html ? core.fromHtml(input.html) : null;
             if (h && h.rows.length) return {rows: h.rows, header: h.header, info: {kind: T('page web')}};

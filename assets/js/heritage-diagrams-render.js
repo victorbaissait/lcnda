@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -848,7 +849,7 @@
     const sampleParts = () => ({o: {title: 'Femmes et hommes'}, series: [{name: 'Personnes'}], rows: [['Femmes', 512, '#e15759'], ['Hommes', 498, '#4e79a7'], ['Inconnu', 23, '#bab0ac']].map(([label, s0, color]) => ({label, s0, color}))});
     // réglages communs à tous
     const COMMON = [C('title', 'Titre'), C('subtitle', 'Sous-titre'), C('source', 'Source / note en bas'), C('titleAlign', 'Alignement du titre', 'select', {choices: [['', 'Centré'], ['left', 'À gauche'], ['right', 'À droite']]}),
-        C('legend', 'Légende', 'select', {choices: [['', 'Selon le type'], ['bottom', 'En bas'], ['top', 'En haut'], ['right', 'À droite'], ['none', 'Aucune']]}), C('palette', 'Couleurs par défaut', 'select', {choices: [['', 'Vives'], ['pastel', 'Pastel'], ['terre', 'Terre'], ['mer', 'Mer'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris']]}),
+        C('legend', SENS('Légende', 'legend'), 'select', {choices: [['', 'Selon le type'], ['bottom', 'En bas'], ['top', 'En haut'], ['right', 'À droite'], ['none', 'Aucune']]}), C('palette', 'Couleurs par défaut', 'select', {choices: [['', 'Vives'], ['pastel', 'Pastel'], ['terre', 'Terre'], ['mer', 'Mer'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris']]}),
         C('width', 'Largeur de l’image', 'number', {unit: 'px', min: 300, max: 4000, def: 900}), C('scale', 'Taille des textes', 'range', {min: .6, max: 2.5, step: .1, def: 1}),
         C('bg', 'Fond', 'select', {choices: [['', 'Blanc'], ['transparent', 'Transparent'], ['custom', 'Couleur…']]}), C('bgColor', 'Couleur du fond', 'color', {def: '#fdf8ee', when: s => s.o?.bg === 'custom'}), C('fg', 'Couleur des textes', 'color', {def: '#1d1d1f'})];
 

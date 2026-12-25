@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -514,7 +515,7 @@
         let h = H0 + fs * 2;
         const med = median(gaps);
         if (o.summary !== false) wrap(`${i18n('{k} chez {m}', {k: plural(kids, 'naissance'), m: plural(list.length, 'mère')})}${med !== null ? ' · ' + i18n('écart médian entre deux naissances : {n} mois', {n: fmt(med, 0)}) : ''} · ${i18n('{p} % morts avant {n} ans.', {p: fmt(kids ? 100 * died / kids : 0, 0), n: young})}`, W - 4, fs * .85).forEach(l => { svg += T(0, h + fs * .5, l, {size: fs * .85, fill: '#444'}); h += fs * 1.3; });
-        const legend = [{label: 'Garçon', color: SEX.h[1]}, {label: 'Fille', color: SEX.f[1]}, {label: `Mort avant ${young} ans (rond vide ✝)`, color: '#d9dde3'}, {label: 'Mariage', color: '#f2c94c'}, {label: 'Moins de 15 mois d’écart', color: '#e15759', type: 'line', width: 3}];
+        const legend = [{label: 'Garçon', color: SEX.h[1]}, {label: SENS('Fille', 'girl'), color: SEX.f[1]}, {label: `Mort avant ${young} ans (rond vide ✝)`, color: '#d9dde3'}, {label: 'Mariage', color: '#f2c94c'}, {label: 'Moins de 15 mois d’écart', color: '#e15759', type: 'line', width: 3}];
         return {h, svg, legend, desc: (med !== null ? i18n('Espacement des naissances : {m}, {k}, écart médian {n} mois.', {m: plural(list.length, 'mère'), k: plural(kids, 'enfant'), n: fmt(med, 0)}) : i18n('Espacement des naissances : {m}, {k}.', {m: plural(list.length, 'mère'), k: plural(kids, 'enfant')}))};
     }
     function sampleSpacing() {
@@ -773,7 +774,7 @@
             sample: () => ({o: {title: i18n('Mariages et conceptions par mois (Bretagne, XVIIIe s.)')}, ...sampleMonths()})},
         fanaiss: {icon: '👶', label: 'Espacement des naissances (les enfants de chaque mère)', group: 'Frises', render: spacing, legend: 'bottom', fromApp: spacingApp,
             help: 'Une ligne par mère : ses enfants à l’âge qu’elle avait, l’écart entre deux naissances et les enfants morts jeunes.',
-            grids: [{key: 'rows', label: 'Les enfants (une ligne par enfant)', cols: [C('mother', 'Mère'), C('mbirth', 'Naissance de la mère'), C('mdeath', 'Décès de la mère'), C('marriage', 'Mariage'), C('child', 'Enfant'), C('sex', 'Sexe', 'select', {choices: [['', '?'], ['h', 'Garçon'], ['f', 'Fille']]}), C('birth', 'Naissance de l’enfant'), C('death', 'Décès de l’enfant')]}],
+            grids: [{key: 'rows', label: 'Les enfants (une ligne par enfant)', cols: [C('mother', 'Mère'), C('mbirth', 'Naissance de la mère'), C('mdeath', 'Décès de la mère'), C('marriage', 'Mariage'), C('child', 'Enfant'), C('sex', 'Sexe', 'select', {choices: [['', '?'], ['h', 'Garçon'], ['f', SENS('Fille', 'girl')]]}), C('birth', 'Naissance de l’enfant'), C('death', 'Décès de l’enfant')]}],
             options: [C('axis', 'Axe', 'select', {choices: [['', 'L’âge de la mère'], ['year', 'Les années']]}), C('young', 'Mort jeune : avant … ans', 'range', {min: 1, max: 15, def: 5}), C('gaps', 'Écarts en mois entre deux naissances', 'check', {def: true}),
                 C('sort', 'Ordre des mères', 'select', {choices: [['', 'Comme dans le tableau'], ['kids', 'Le plus d’enfants d’abord'], ['birth', 'Par date de naissance']]}), C('lanes', 'Mères au plus', 'range', {min: 1, max: 60, def: 15}), C('summary', 'Phrase de résumé', 'check', {def: true}),
                 C('laneH', 'Hauteur des lignes', 'range', {min: 18, max: 80, def: 31}), C('dot', 'Taille des points', 'range', {min: 2, max: 14, step: .5, def: 5})],

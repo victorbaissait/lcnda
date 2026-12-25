@@ -14,6 +14,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     let vichyN = 0; // 🏷️ étiquettes « Vichy » : un id de motif par dessin
@@ -608,7 +609,7 @@
                 let s = `<text x="148" y="11" text-anchor="middle" font-size="7" font-weight="700">${H.x(form.elements.title.value)}</text>`;
                 sp.forEach(c => { const x = ox + c.x * cw, y = oy + c.y * ch, sp2 = H.GOOSE[c.n], e = evAt.get(c.n), fill = sp2 === 'oie' ? '#fff2b3' : sp2 ? '#f6d2b0' : c.n === 0 || c.n === 63 ? '#c9ecc9' : '#fff';
                     s += `<g data-sq="${c.n}"><rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${fill}" stroke="#111" stroke-width="0.5"/><text x="${x + 1.5}" y="${y + 5}" font-size="4.5" font-weight="900">${c.n}</text>`;
-                    if (c.n === 0) s += H.lines(x + cw / 2, y + 13, [i18n('Départ')], 4, 1.2, 'text-anchor="middle" font-weight="700"');
+                    if (c.n === 0) s += H.lines(x + cw / 2, y + 13, [i18n('Départ', {ctx: 'start'})], 4, 1.2, 'text-anchor="middle" font-weight="700"');
                     else if (c.n === 63) s += H.lines(x + cw / 2, y + 13, [i18n('Arrivée !')], 4, 1.2, 'text-anchor="middle" font-weight="700"');
                     else if (sp2) s += H.lines(x + cw / 2, y + 11, H.wrap(i18n(GOOSE_TXT[sp2]).split(':')[0], 12).slice(0, 2), 3.2, 1.2, 'text-anchor="middle" font-weight="700"');
                     else if (e) s += `<text x="${x + cw - 1.5}" y="${y + 5}" text-anchor="end" font-size="3.4" fill="#9b1c1c" font-weight="700">${e.y}</text>${H.lines(x + 1.5, y + 9.5, H.wrap(e.text, 15).slice(0, 3), 2.5, 1.2)}${e.place ? `<text x="${x + 1.5}" y="${y + ch - 1.8}" font-size="2.2" fill="#555">📍 ${H.x(e.place.slice(0, 16))}</text>` : ''}`;
@@ -670,7 +671,7 @@
     H.clothes = (female, era) => {
         const long = era === '1800' || era === '1850' ? 92 : era === '1900' ? 82 : 62;
         if (female) return [
-            {name: 'Robe', d: `M18 34 L42 34 L46 60 L${52 + (long > 80 ? 8 : 2)} ${34 + long} L${8 - (long > 80 ? 8 : 2)} ${34 + long} L14 60 Z M18 34 L10 58 L16 60 L22 40 M42 34 L50 58 L44 60 L38 40`},
+            {name: SENS('Robe', 'dress'), d: `M18 34 L42 34 L46 60 L${52 + (long > 80 ? 8 : 2)} ${34 + long} L${8 - (long > 80 ? 8 : 2)} ${34 + long} L14 60 Z M18 34 L10 58 L16 60 L22 40 M42 34 L50 58 L44 60 L38 40`},
             {name: 'Tablier', d: `M17 58 L43 58 L46 ${34 + long - 6} L14 ${34 + long - 6} Z M17 58 L10 56 M43 58 L50 56`},
             ...(era !== '1930' ? [{name: 'Châle', d: 'M8 34 L52 34 L30 66 Z'}] : [{name: 'Gilet', d: 'M16 34 L44 34 L46 70 L32 70 L30 40 L28 70 L14 70 Z'}]),
             {name: era === '1930' ? 'Chapeau' : 'Coiffe', d: era === '1930' ? 'M14 12 Q30 -2 46 12 L50 14 L10 14 Z' : 'M16 16 Q30 -4 44 16 L46 24 Q30 18 14 24 Z M14 24 L10 34 M46 24 L50 34'},

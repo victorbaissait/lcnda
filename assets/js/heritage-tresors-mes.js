@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const T = () => ext.tresors?.T;
@@ -51,7 +52,7 @@
         places: {fam: 'lieux', icon: '📍', label: 'Liste de lieux', src: true},
         lifepath: {fam: 'lieux', icon: '🧭', label: 'Chemin de vie'},
         place: {fam: 'lieux', icon: '🏛️', label: 'Fiche d’un lieu'},
-        counter: {fam: 'chiffres', icon: '🔢', label: 'Compteur', src: true},
+        counter: {fam: 'chiffres', icon: '🔢', label: SENS('Compteur', 'counter'), src: true},
         chart: {fam: 'chiffres', icon: '📊', label: 'Graphique', src: true},
         record: {fam: 'chiffres', icon: '🏆', label: 'Record', src: true},
         words: {fam: 'chiffres', icon: '☁️', label: 'Nuage de mots', src: true},
@@ -82,7 +83,7 @@
     const CHART_DIMS = [['century', 'Naissances par siècle'], ['decade', 'Naissances par décennie'], ['gender', 'Hommes et femmes'], ['occ', 'Les métiers'], ['place', 'Les lieux de naissance'], ['surname', 'Les noms de famille'], ['first', 'Les prénoms'], ['month', 'Le mois de naissance'], ['agedeath', 'L’âge au décès']];
     const METRICS = [['people', 'personnes'], ['desc', 'descendants'], ['anc', 'ancêtres'], ['gens', 'générations'], ['occ', 'métiers différents'], ['places', 'lieux'], ['surnames', 'noms de famille'], ['births', 'naissances'], ['marriages', 'mariages'], ['avgage', 'ans en moyenne (âge au décès)']];
     const RECORDS = [['oldest', 'Le plus âgé'], ['kids', 'La plus grande fratrie'], ['earliest', 'Le plus ancien'], ['first', 'Le prénom le plus donné'], ['surname', 'Le nom le plus porté']];
-    const COLORS = [['', 'Comme le trésor'], ['bleu', 'Bleu de l’app'], ['or', 'Brun'], ['sapin', 'Vert'], ['bordeaux', 'Bordeaux']];
+    const COLORS = [['', 'Comme le trésor'], ['bleu', 'Bleu de l’app'], ['or', 'Brun'], ['sapin', 'Vert'], ['bordeaux', SENS('Bordeaux', 'burgundy')]];
 
     function newPiece(kind, extra = {}) {
         const K = KINDS[kind]; if (!K) return null;

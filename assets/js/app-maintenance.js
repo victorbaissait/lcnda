@@ -3,6 +3,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
     const {$, $$, actionButton, api, confirmBox, emptyState, plural, bengaliMonthDays, bengaliMonths, bengaliToJdn, bindLabelListToggles, bindReadingAids, bindTableLinks, burmeseYear, byzantineYear, calendarLabel, calendarYmdToJdn, confidenceText, converterCalendarOptions, copticMonths, copticToJdn, defaultCalendarValue, defaultMaintenanceTabs, easterStyle, empty, englishOldStyle, escapeHtml, ethiopicMonths, ethiopicToJdn, EVENT_ICON_GLYPHS, eventIconOptionsHtml, formatCalendarDate, formatChineseLunar, formatFileSize, formatKoreanLunar, formatRepublicanDate, formatUmmAlQura, formObject, frenchMonthNames, hebrewDateFromJdn, hebrewLeap, hebrewMonthName, hebrewMonthNames, htrLanguageForModel, hypothesisStatus, importUpload, indianMonthDays, indianMonths, indianToJdn, japaneseEras, jdnToBengali, jdnToCoptic, jdnToEthiopic, jdnToGregorian, jdnToHebrew, jdnToIndian, jdnToIslamic, jdnToJapanese, jdnToJulian, jdnToPersian, jdnToRepublican, journalierWageSols, koreanLunarParts, labelChip, labelEntityTypesText, loadOcrEngine, mayaLongCount, moduleHash, normalizedMediaType, openArchiveRoom, openSideReorderDialog, orderedMaintenanceTabs, persianMonthDays, persianMonths, persianToJdn, persistUiState, readDesignSettings, readingAidsHtml, reloadBootstrap, renderDesignTools, renderExportTools, renderMergeTool, renderShortcutSettings, renderSidebar, renderUpkeep, republicanLeap, republicanMonths, republicanToJdn, restoreDoneText, romanDate, saveLastRoute, setModule, sexagenaryName, sidebarSignal, sideButton, state, thaiMonths, thaiYear, toast, typeGlyph, updateBrowserRoute} = window.LCNDA_APP;
     /* 🔎 « Ce que j'ai changé » et 🗄 « Santé de la base » : deux pages en plus (audit des onglets §17, plus bas) */
@@ -789,7 +790,7 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
             {term:'Baptême',definition:'Acte religieux souvent utilisé avant l’état civil pour approcher une naissance. Il mentionne souvent les parents, le parrain et la marraine.'},
             {term:'Branche',definition:'Partie de l’arbre issue d’un couple, d’une lignée ou d’un patronyme.'},
             {term:'Cadastre',definition:'Ensemble de plans et matrices décrivant les propriétés. Utile pour situer une famille, une maison ou une parcelle.'},
-            {term:'Citation',definition:'Référence précise à l’endroit où une information a été trouvée : registre, vue, page, cote, URL, date de consultation.'},
+            {term:SENS('Citation', 'citation'),definition:'Référence précise à l’endroit où une information a été trouvée : registre, vue, page, cote, URL, date de consultation.'},
             {term:'Collatéral',definition:'Parent qui ne descend pas directement de soi : frère, sœur, oncle, tante, cousin, cousine.'},
             {term:'Commune',definition:'Unité administrative locale. Une commune peut changer de nom, fusionner ou être rattachée à une autre commune.'},
             {term:'Conjoint',definition:'Époux, épouse ou partenaire lié à une union. Dans l’outil, les conjoints servent aussi à construire les familles.'},
@@ -945,7 +946,7 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
     const MC_GROUPS=[['g_look','🎨','Apparence',/design|theme|font|avatar|portrait|toast|look|colou?r|couleur|accessib|contrast|anim|fond|bg-|preset|style/],
         ['g_menus','🧭','Menus, colonne et listes',/menu|order|sidegroup|groups|column|colonne|list|side|tabs|onglet|maintenance|topbar|buttons|bouton|barre/],
         ['g_search','🔎','Recherche',/research|search|recherche|web-site|websearch/],['g_maps','🗺','Cartes',/map|carte|tile|frontier|fonds/],
-        ['g_sheets','👤','Fiches',/sheet|person|block|fiche|bloc|pet|animal/],['g_graphs','📊','Graphiques et tableau de bord',/graph|stat|diagram|dashboard|widget|board|chart/],['g_other','⚙️','Autres',/./]];
+        ['g_sheets','👤',SENS('Fiches', 'records'),/sheet|person|block|fiche|bloc|pet|animal/],['g_graphs','📊','Graphiques et tableau de bord',/graph|stat|diagram|dashboard|widget|board|chart/],['g_other','⚙️','Autres',/./]];
     const MC_SKIP=/^genealogie-(auto-backup-lock|baissait-ui-v2|last-route|settings-unsent|bg-photo|research-history|je-veux-hist|editor-shortcuts-tab)$|history|recent|seen|draft|cache|tour-done/;
     const MC_NAMES={'genealogie-design':'Apparence (thème, couleurs, police)','genealogie-menu-hidden':'Onglets cachés du menu','genealogie-menu-added':'Onglets ajoutés au menu','genealogie-menu-order':'Ordre du menu',
         'genealogie-research-kind-order':'Ordre des types de recherche','genealogie-research-kind-hidden':'Types de recherche cachés','genealogie-maintenance-groups':'Rangement des pages des Réglages','genealogie-maintenance-order':'Ordre des pages des Réglages',

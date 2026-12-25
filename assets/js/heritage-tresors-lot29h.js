@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -111,7 +112,7 @@
 
     /* ── 🪙 l'argent d'autrefois → euros d'aujourd'hui (le 🪙 Convertisseur d'autrefois, comme 🏠 Héritages et successions) ── */
     const UNIT_WORD = {livre: 'livres', sou: 'sous', denier: 'deniers', ecu: 'écus', franc: 'francs', ancien: 'anciens francs', euro: '€'};
-    const UNIT_LABEL = {livre: N('livres'), sou: N('sous'), denier: N('deniers'), ecu: N('écus'), franc: N('francs'), ancien: N('anciens francs'), centime: N('centimes'), euro: '€'};
+    const UNIT_LABEL = {livre: N('livres'), sou: N(SENS('sous', 'sous')), denier: N('deniers'), ecu: N('écus'), franc: N('francs'), ancien: N('anciens francs'), centime: N('centimes'), euro: '€'};
     Z.sum = g => { const n = Number(g.value_amount); if (n > 0 && g.value_unit === 'centime') return `${n / 100} francs`; if (n > 0 && UNIT_WORD[g.value_unit]) return `${n} ${UNIT_WORD[g.value_unit]}`; return String(g.value_text || '').trim(); };
     Z.euros = (g, year) => { const y = Number(year), AU = window.LCNDA_AUTREFOIS; if (!(y >= 1600 && y <= 2030) || !AU?.readSum || !AU.worth) return null;
         try { const s = AU.readSum(Z.sum(g)); if (!s?.ok) return null; const w = AU.worth(s, y); return w && Number.isFinite(w.euros) && w.euros > 0 ? w.euros : null; } catch (_) { return null; } };

@@ -150,7 +150,7 @@
                 const picked = sel.rows().filter(r => !window.LCNDA_VIS?.rowHidden?.(r)); /* 🔒 ni confidentiel ni image masquée (app-visibilite.js) */ const table = picked[0]?.closest('table');
                 const head = table?.tHead ? [...table.tHead.rows[0].cells].map(text) : [];
                 const keep = head.map((h, i) => i).filter(i => head[i] !== '' || picked.some(r => text(r.cells?.[i] || {}) !== ''));
-                m = table ? [keep.map(i => head[i] || T('Colonne {n}', {n: i + 1})), ...picked.map(r => keep.map(i => text(r.cells[i] || {})))] : [[T('Ligne')], ...picked.map(r => [text(r)])];
+                m = table ? [keep.map(i => head[i] || T('Colonne {n}', {n: i + 1})), ...picked.map(r => keep.map(i => text(r.cells[i] || {})))] : [[T('Ligne', {ctx: 'row'})], ...picked.map(r => [text(r)])];
             }
             if (UI().exportRows) return UI().exportRows({title: name, name, rows: () => m, info: plural(m.length - 1, T('ligne'))}); // ⤓ la fenêtre d'export commune
             const cell = v => (A().csvCell ? A().csvCell(v, {sep: ';'}) : `"${String(v ?? '').replace(/"/g, '""')}"`);

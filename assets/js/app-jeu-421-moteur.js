@@ -15,6 +15,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const sortD = d => d.slice().sort((a, b) => b - a);
     /** une combinaison : {key, name, value, strength} (plus strength est grand, mieux c'est) */
     function combo(dice) {
@@ -23,7 +24,7 @@
         if (key === '111') return {key, name: 'Trois as', value: 7, strength: 900};
         if (b === 1 && c === 1) return {key, name: 'Deux as et un {n}', n: a, value: a, strength: 700 + a * 10 + 1};
         if (a === b && b === c) return {key, name: 'Brelan de {n}', n: a, value: a, strength: 700 + a * 10};
-        if (a - b === 1 && b - c === 1) return {key, name: 'Suite', value: 2, strength: 600 + a};
+        if (a - b === 1 && b - c === 1) return {key, name: SENS('Suite', 'run'), value: 2, strength: 600 + a};
         if (key === '221') return {key, name: 'Nénette', value: 2, strength: 0, nenette: true};
         return {key, name: 'Sans combinaison', value: 1, strength: 100 + a * 36 + b * 6 + c};
     }

@@ -262,7 +262,7 @@
                     <div data-ecr-varbox hidden><div class="h-ecr-vars" data-ecr-vars></div>
                     <div class="h-ecr-row"><label>${esc(T('Taille'))}<input type="range" data-ecr-size min="50" max="160" step="1"></label><label>${esc(T('Monter / descendre'))}<input type="range" data-ecr-dy min="-300" max="300" step="5"></label></div>
                     <div class="h-ecr-row"><button type="button" class="button small secondary" data-ecr-cmd="first" title="${esc(T('Cette variante va dans la police'))}">★ ${esc(T('Variante principale'))}</button><button type="button" class="button small secondary danger" data-ecr-cmd="delvar">🗑 ${esc(T('Supprimer la variante'))}</button></div></div></div>
-                <div class="h-ecr-boxp"><h4>${esc(T('Essai'))}</h4><input type="text" data-ecr-sample maxlength="80"><canvas class="h-ecr-prev" data-ecr-prev width="640" height="120"></canvas>
+                <div class="h-ecr-boxp"><h4>${esc(T('Essai', {ctx: 'try-it'}))}</h4><input type="text" data-ecr-sample maxlength="80"><canvas class="h-ecr-prev" data-ecr-prev width="640" height="120"></canvas>
                     <p class="muted small" data-ecr-fontinfo></p><div class="h-ecr-installed" data-ecr-installed></div></div>
             </div></div>`;
         document.body.appendChild(dlg); ext.fullInit?.(dlg, 'ecriture', false);

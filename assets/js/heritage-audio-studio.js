@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const UIL = () => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? window.LCNDA_I18N.locale() : 'fr-FR'); // 🌐 nombres selon la langue
     const A = () => window.LCNDA_APP;
@@ -446,7 +447,7 @@
                 body.innerHTML = `<label class="h-as-sel">Courant <select data-as-hz><option value="auto">${found ? i18n('{n} Hz (trouvé)', {n: found}) : i18n('Trouver tout seul')}</option><option value="50">50 Hz (Europe)</option><option value="60">60 Hz (Amérique du Nord)</option></select></label>`;
                 const s0 = body.querySelector('[data-as-hz]'); s0.value = p.freq; s0.addEventListener('change', () => { p.freq = s0.value; changed(); });
             } else if (fx.type === 'fade') {
-                const SH = {lin: ['Droite', 'M2 30 L48 4'], fast: ['Rapide', 'M2 30 Q4 4 48 4'], slow: ['Lente', 'M2 30 Q46 30 48 4'], s: ['En S', 'M2 30 C30 30 20 4 48 4']};
+                const SH = {lin: [SENS('Droite', 'straight'), 'M2 30 L48 4'], fast: ['Rapide', 'M2 30 Q4 4 48 4'], slow: ['Lente', 'M2 30 Q46 30 48 4'], s: ['En S', 'M2 30 C30 30 20 4 48 4']};
                 const row = k => `<div class="h-as-shapes" role="group" aria-label="${k === 'shapeIn' ? i18n('Forme du fondu d’entrée') : i18n('Forme du fondu de sortie')}">${Object.entries(SH).map(([s0, [l, dd]]) => `<button type="button" class="${p[k] === s0 ? 'is-active' : ''}" data-as-shape="${k}:${s0}"><svg viewBox="0 0 50 34" aria-hidden="true"><path d="${k === 'shapeOut' ? dd.replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (m, x, y) => `${50 - x} ${y}`) : dd}"/></svg>${l}</button>`).join('')}</div>`;
                 body.innerHTML = `<b>${i18n('Entrée')}</b>${row('shapeIn')}<b>Sortie</b>${row('shapeOut')}`;
                 body.addEventListener('click', e => { const v = e.target.closest('[data-as-shape]')?.dataset.asShape; if (!v) return; const [k, s0] = v.split(':'); p[k] = s0; body.querySelectorAll(`[data-as-shape^="${k}:"]`).forEach(b => b.classList.toggle('is-active', b.dataset.asShape === v)); changed('Forme du fondu'); });

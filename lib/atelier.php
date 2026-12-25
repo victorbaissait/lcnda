@@ -33,7 +33,7 @@ function atelier_projects(PDO $pdo): array
         FROM atelier_projects p ORDER BY p.status IN ('archived','done'), p.status='paused', p.position, p.id")->fetchAll();
     foreach ($rows as &$r) { $r['words'] = atelier_words($pdo, (int) $r['id']); }
     unset($r);
-    return ['projects' => $rows, 'kinds' => ATELIER_KINDS];
+    return ['projects' => $rows, 'kinds' => i18n_sens(ATELIER_KINDS, ['memoire' => 'dissertation'])];
 }
 
 /** Nombre de mots des brouillons (pour l'avancement vers l'objectif). */
@@ -116,7 +116,7 @@ function atelier_project(PDO $pdo, int $id): array
         foreach ((array) ($r['data']['pkeys'] ?? []) as $k) { foreach ((array) ($r['data']['values'][$k] ?? []) as $pid) { $pids[] = (int) $pid; } }
     }
     unset($r);
-    return ['project' => $p, 'folders' => $folders->fetchAll(), 'items' => $rows, 'people' => (object) collection_people($pdo, $pids), 'kinds' => ATELIER_KINDS];
+    return ['project' => $p, 'folders' => $folders->fetchAll(), 'items' => $rows, 'people' => (object) collection_people($pdo, $pids), 'kinds' => i18n_sens(ATELIER_KINDS, ['memoire' => 'dissertation'])];
 }
 
 /* ─── Dossiers ─── */

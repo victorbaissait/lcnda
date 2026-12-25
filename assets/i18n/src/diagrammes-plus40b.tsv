@@ -187,7 +187,7 @@ Couleur des clés ¦ Key colour ¦ Color de las claves ¦ Farbe der Schlüssel �
 Couleur des relations ¦ Relation colour ¦ Color de las relaciones ¦ Farbe der Beziehungen ¦ Colore delle relazioni ¦ Cor das relações ¦ Kolor relacji ¦ Kleur van de relaties
 Le modèle d’une généalogie (exemple inventé) ¦ The model of a genealogy (invented example) ¦ El modelo de una genealogía (ejemplo inventado) ¦ Das Modell einer Genealogie (erfundenes Beispiel) ¦ Il modello di una genealogia (esempio inventato) ¦ O modelo de uma genealogia (exemplo inventado) ¦ Model genealogii (wymyślony przykład) ¦ Het model van een genealogie (verzonnen voorbeeld)
 numero ¦ number ¦ numero ¦ nummer ¦ numero ¦ numero ¦ numer ¦ nummer
-prenom ¦ first_name ¦ nombre ¦ vorname ¦ nome ¦ nome_proprio ¦ imie ¦ voornaam
+prenom ¦ first name ¦ nombre ¦ Vorname ¦ nome ¦ nome próprio ¦ imię ¦ voornaam
 famille_parents ¦ parent_family ¦ familia_padres ¦ elternfamilie ¦ famiglia_genitori ¦ familia_pais ¦ rodzina_rodzicow ¦ ouderfamilie
 conjoint_1 ¦ spouse_1 ¦ conyuge_1 ¦ ehepartner_1 ¦ coniuge_1 ¦ conjuge_1 ¦ malzonek_1 ¦ echtgenoot_1
 conjoint_2 ¦ spouse_2 ¦ conyuge_2 ¦ ehepartner_2 ¦ coniuge_2 ¦ conjuge_2 ¦ malzonek_2 ¦ echtgenoot_2
@@ -275,7 +275,7 @@ Blues ¦ Blues ¦ Blues ¦ Blues ¦ Blues ¦ Blues ¦ Bluesowa ¦ Blues
 Chromatique ¦ Chromatic ¦ Cromática ¦ Chromatisch ¦ Cromatica ¦ Cromática ¦ Chromatyczna ¦ Chromatisch
 Do ¦ C ¦ Do ¦ C ¦ Do ¦ Dó ¦ C ¦ C
 Ré ¦ D ¦ Re ¦ D ¦ Re ¦ Ré ¦ D ¦ D
-Mi ¦ E ¦ Mi ¦ E ¦ Mi ¦ Mi ¦ E ¦ E
+Mi ¦ Mi ¦ Mi ¦ Mi ¦ Mi ¦ Mi ¦ Mi ¦ Mi
 Fa ¦ F ¦ Fa ¦ F ¦ Fa ¦ Fá ¦ F ¦ F
 La ¦ A ¦ La ¦ A ¦ La ¦ Lá ¦ A ¦ A
 Octaves ¦ Octaves ¦ Octavas ¦ Oktaven ¦ Ottave ¦ Oitavas ¦ Oktawy ¦ Octaven

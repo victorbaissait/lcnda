@@ -21,6 +21,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS;
@@ -477,7 +478,7 @@
         path.forEach(([cx, cy], n) => { const x = m + cx * s, y = m + cy * s, e = used[n], fill = e ? mix(pick(spec, kinds.indexOf(e.kind)), '#ffffff', .45) : n % 2 ? cA : cB;
             svg += `<g data-p4b-sq="${n}"${e ? ' data-ev="1"' : ''}>${e ? tip(`${yw(e.y)} — ${e.label}`) : ''}<rect x="${r1(x)}" y="${r1(y)}" width="${r1(s)}" height="${r1(s)}" fill="${fill}" stroke="${INK}" stroke-width="1.1"/>` + T(x + 3, y + f * .75, String(n + 1), {anchor: 'start', size: f * .9, weight: 800, fill: MUTED});
             if (e) svg += T(x + s - 3, y + f * .75, yw(e.y), {anchor: 'end', size: f * .9, weight: 800}) + lines(x + s / 2, y + s * .58, wrap(e.label, s - 6, f, 3), f, {weight: 600});
-            else if (n === 0) svg += T(x + s / 2, y + s * .58, i18n('Départ'), {size: f, weight: 800}); else if (n === N - 1) svg += T(x + s / 2, y + s * .58, i18n('Arrivée'), {size: f, weight: 800});
+            else if (n === 0) svg += T(x + s / 2, y + s * .58, SENS('Départ', 'start'), {size: f, weight: 800}); else if (n === N - 1) svg += T(x + s / 2, y + s * .58, SENS('Arrivée', 'finish'), {size: f, weight: 800});
             svg += '</g>'; });
         const cell = n => { const [cx, cy] = path[n]; return [m + (cx + .5) * s, m + (cy + .5) * s]; }; let d = ''; for (let n = 0; n < N; n++) { const [x, y] = cell(n); d += (n ? 'L' : 'M') + pt(x, y); }
         svg = `<path d="${d}" fill="none" stroke="${INK}" stroke-opacity=".12" stroke-width="${r1(s * .2)}"/>` + svg;
@@ -685,7 +686,7 @@
         const o = spec.o || {}, I = rowsOf(spec, 'rows', 200).map((r, i) => ({i, name: str(r.name, 80), p: Math.round(num(r.prob)), g: Math.round(num(r.grav)), cat: str(r.category, 30)})).filter(x => x.name && x.p >= 1 && x.p <= 5 && x.g >= 1 && x.g <= 5);
         if (!I.length) return empty(W, fs, 'Ajoute des risques : un nom, la probabilité (1 à 5) et la gravité (1 à 5).');
         const Zc = [color(o.c0, '#7cc47f'), color(o.c1, '#f3d64e'), color(o.c2, '#f39a4a'), color(o.c3, '#d9463b')], PL = str(o.probNames, 200).split(/[,;]/).map(s => s.trim()), GL = str(o.gravNames, 200).split(/[,;]/).map(s => s.trim());
-        const pN = k => PL[k - 1] || i18n(['Rare', 'Peu probable', 'Possible', 'Probable', 'Presque sûr'][k - 1]), gN = k => GL[k - 1] || i18n(['Minime', 'Faible', 'Moyenne', 'Grave', 'Très grave'][k - 1]);
+        const pN = k => PL[k - 1] || i18n(['Rare', 'Peu probable', 'Possible', 'Probable', 'Presque sûr'][k - 1]), gN = k => GL[k - 1] || i18n(['Minime', 'Faible', SENS('Moyenne', 'medium'), 'Grave', 'Très grave'][k - 1]);
         const f = clamp(fs * .7, 7, 12), L = fs * 1.6 + Math.min(W * .22, Math.max(...[1, 2, 3, 4, 5].map(k => textW(gN(k), f)))) + 6, s = Math.min((W - L - fs * .6) / 5, fs * 6), top = fs * .6, X = p => L + (p - 1) * s, Y = g => top + (5 - g) * s;
         let svg = '';
         for (let p = 1; p <= 5; p++) for (let g = 1; g <= 5; g++) svg += `<rect data-p4b-cell="${p},${g}" x="${r1(X(p))}" y="${r1(Y(g))}" width="${r1(s)}" height="${r1(s)}" fill="${Zc[zoneOf(p, g)]}" stroke="${INK}" stroke-width="1.2"/>`;
@@ -962,7 +963,7 @@
             grids: [TEXTS], options: [C('words', 'Les mots à suivre (séparés par des virgules ; vide = les plus fréquents)'), C('step', 'Tranches', 'select', {choices: [['', '10 ans'], ['5', '5 ans'], ['25', '25 ans'], ['50', '50 ans']]}), C('per', 'Compter', 'select', {choices: [['', 'Le nombre de fois'], ['k', 'Pour 1 000 mots lus']]}), PALETTE_OPT, COLOR('axisColor', 'Couleur des repères', '#1d1d1f')]},
         kwic: {icon: '🔎', label: 'Mot en contexte (concordance alignée)', group: TR, render: kwic, noLegend: true, sample: sampleKwic,
             help: 'Chaque fois qu’un mot paraît dans tes textes, une ligne : ce qui le précède à gauche, le mot au milieu, ce qui suit à droite, tous alignés. Un clic ouvre l’acte, le document ou la fiche d’où vient la ligne (pas en mode consultation).',
-            grids: [TEXTS], options: [C('word', 'Le mot (ou les mots) à chercher'), C('sort', 'Ranger', 'select', {choices: [['', 'Dans l’ordre des textes'], ['right', 'Selon ce qui suit'], ['left', 'Selon ce qui précède'], ['year', 'Par année']]}), C('max', 'Au plus (lignes)', 'number', {min: 5, max: 400, def: 60}), COLOR('hitColor', 'Couleur du mot', '#b03a2e')]},
+            grids: [TEXTS], options: [C('word', 'Le mot (ou les mots) à chercher'), C('sort', SENS('Ranger', 'sort'), 'select', {choices: [['', 'Dans l’ordre des textes'], ['right', 'Selon ce qui suit'], ['left', 'Selon ce qui précède'], ['year', 'Par année']]}), C('max', 'Au plus (lignes)', 'number', {min: 5, max: 400, def: 60}), COLOR('hitColor', 'Couleur du mot', '#b03a2e')]},
         gooseboard: {icon: '🎲', label: 'Jeu de l’oie d’une vie (un plateau en spirale, à imprimer)', group: TR, render: gooseboard, legend: 'bottom', sample: sampleGoose,
             help: 'La vie d’une personne en plateau de jeu de l’oie : un parcours de cases en spirale, de la naissance au centre, chaque événement sur la case qui correspond à son moment. À imprimer, avec un dé et des pions, pour raconter la vie d’un ancêtre aux enfants.',
             grids: [{key: 'rows', label: 'Les événements de la vie', cols: [C('year', 'Année', 'number'), C('label', 'Ce qui s’est passé'), C('kind', 'Sorte (pour la couleur)')]}],

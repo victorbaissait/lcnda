@@ -14,6 +14,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
@@ -141,7 +142,7 @@
         const pr = pref('print', {sheet: 'a4', orient: 'port', cols: 2, overlap: 10, marks: true, assembly: true});
         ext.openDialog({eyebrow: T('IMPRESSION'), title: `🧩 ${T('Imprimer en plusieurs feuilles')}`, submitLabel: T('Fabriquer le PDF'), wide: true,
             body: `<div class="v2b-form"><p class="muted">${esc(T('Pour un grand format sans imprimante géante : le dessin est découpé en feuilles A4 ou A3 qui se recouvrent un peu, avec des repères pour les coller bout à bout. Une première page montre l’assemblage.'))}</p>
-                <div class="v2b-grid">${lbl('Feuilles', sel('sheet', [['a4', 'A4'], ['a3', 'A3']], pr.sheet))}${lbl('Sens des feuilles', sel('orient', [['port', 'Portrait'], ['land', 'Paysage']], pr.orient))}
+                <div class="v2b-grid">${lbl(SENS('Feuilles', 'sheets'), sel('sheet', [['a4', 'A4'], ['a3', 'A3']], pr.sheet))}${lbl('Sens des feuilles', sel('orient', [['port', 'Portrait'], ['land', 'Paysage']], pr.orient))}
                 ${lbl('Feuilles en largeur', `<input type="number" name="cols" min="1" max="12" value="${esc(pr.cols)}">`)}${lbl('Recouvrement (mm)', `<input type="number" name="overlap" min="0" max="40" value="${esc(pr.overlap)}">`)}</div>
                 <div class="v2b-row"><label class="checkbox-line"><input type="checkbox" name="marks" ${pr.marks ? 'checked' : ''}> ${esc(T('Repères de coupe et zone de collage'))}</label><label class="checkbox-line"><input type="checkbox" name="assembly" ${pr.assembly ? 'checked' : ''}> ${esc(T('Page du plan d’assemblage'))}</label></div>
                 <div class="v2b-preview" data-v2b-plan></div><p class="muted small" data-v2b-plantxt></p></div>`,

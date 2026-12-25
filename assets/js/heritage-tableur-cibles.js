@@ -14,6 +14,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
     const X = () => window.LCNDA_SHEET;
@@ -428,8 +429,8 @@
         const {n, rows, years, ages} = shape, out = [];
         const add = (kind, label) => { if (kindOf(kind) && !out.some(x => x.kind === kind)) out.push({kind, label: i18n(label), icon: kindOf(kind).icon}); };
         if (ages && n === 2) add('pyramid', 'Pyramide des âges');
-        if (years) { add('line', n > 1 ? 'Courbes' : 'Courbe'); add('columns', n > 1 ? 'Colonnes groupées' : 'Colonnes'); add('area', 'Aire'); }
-        if (n > 1) { add('columns', 'Colonnes groupées'); add('stacked', 'Colonnes empilées'); add('line', 'Courbes'); if (rows >= 3 && rows <= 12) add('radar', 'Radar'); add('bars', 'Barres groupées'); }
+        if (years) { add('line', n > 1 ? SENS('Courbes', 'lines') : 'Courbe'); add('columns', n > 1 ? 'Colonnes groupées' : 'Colonnes'); add('area', 'Aire'); }
+        if (n > 1) { add('columns', 'Colonnes groupées'); add('stacked', 'Colonnes empilées'); add('line', SENS('Courbes', 'lines')); if (rows >= 3 && rows <= 12) add('radar', 'Radar'); add('bars', 'Barres groupées'); }
         else { add('columns', 'Colonnes'); add('bars', 'Barres horizontales'); add('pie', 'Camembert (une seule série)'); add('donut', 'Anneau'); if (rows <= 30) add('treemap', 'Rectangles proportionnels'); add('line', 'Courbe'); }
         return out.slice(0, 6);
     }
@@ -536,7 +537,7 @@
                 const prev = () => { const {si, g} = cur(dlg), out = box.querySelector('[data-xl-takeprev]'); if (!out || !book) return; if (!g) { out.innerHTML = UI().notice('warn', i18n('Plage illisible : écris par exemple A1:C12.')); return; } out.innerHTML = miniTable(S.matrix(book.wb, book.calc, si, {...g, r1: Math.min(g.r1, g.r0 + 8)}, {display: true})) + `<small class="muted">${plural(g.r1 - g.r0 + 1, 'ligne')} · ${plural(g.c1 - g.c0 + 1, 'colonne')}</small>`; };
                 const paintBook = () => {
                     const sh = book.wb.sheets, used = si => { const g = S.usedRange(sh[si]); return g ? S.rangeStr(g) : 'A1'; };
-                    box.innerHTML = `<div class="form-grid"><label>${esc(i18n('Feuille'))}<select name="xl_sheet">${sh.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('')}</select></label><label>${esc(i18n('Plage'))}<input name="xl_range" value="${esc(used(0))}" spellcheck="false" placeholder="A1:C12"></label></div>
+                    box.innerHTML = `<div class="form-grid"><label>${esc(i18n('Feuille', {ctx: 'sheet'}))}<select name="xl_sheet">${sh.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join('')}</select></label><label>${esc(i18n('Plage'))}<input name="xl_range" value="${esc(used(0))}" spellcheck="false" placeholder="A1:C12"></label></div>
                         <div data-xl-takeprev></div>
                         <fieldset class="xl-take-mode"><label class="checkbox-line"><input type="radio" name="xl_mode" value="copy" checked> ${esc(i18n('Copier une fois (les chiffres ne bougent plus)'))}</label>${link ? `<label class="checkbox-line"><input type="radio" name="xl_mode" value="link"> ${esc(i18n('Garder le lien : le diagramme suit le classeur (tenu à jour)'))}</label>` : ''}</fieldset>`;
                     box.querySelector('[name=xl_sheet]').addEventListener('change', e => { box.querySelector('[name=xl_range]').value = used(Number(e.target.value)); prev(); });

@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const C = () => root.LCNDA_CARTES, J = () => root.LCNDA_JEUX_FAMILLE, Pl = () => root.LCNDA_JEUX_PLATEAU;
     if (!C() || !C().serie7) return;
@@ -118,7 +119,7 @@
             <details class="cx6-adv"><summary>${e(i18n('⚙️ Réglages avancés'))} ▸</summary>
             ${k === 'cribbage' ? '' : radios(h, k === 'skat' ? CARTES_DE : CARTES, L.fr ? 'fr' : 'pays')}
             ${groupe('Règles', REGLES[k].map(r => radios(h, r, regle(c, r))).join(''))}
-            ${groupe('Forme', seg('Les cartes sont', 'c7Form', [['hautes', 'Hautes', carte('is-hautes')], ['larges', 'Larges', carte('is-larges')]], L.form) + seg('Leurs coins sont', 'c7Corner', [['ronds', 'Ronds', carte('is-ronds')], ['droits', 'Droits', carte('is-droits')]], L.coin))}
+            ${groupe('Forme', seg('Les cartes sont', 'c7Form', [['hautes', 'Hautes', carte('is-hautes')], ['larges', 'Larges', carte('is-larges')]], L.form) + seg('Leurs coins sont', 'c7Corner', [['ronds', 'Ronds', carte('is-ronds')], ['droits', SENS('Droits', 'straight'), carte('is-droits')]], L.coin))}
             ${groupe('Couleurs', oui('c7Four', c.c7Four !== false, teintes, si('pays', !L.fr), quatuor(k === 'skat' ? 'de' : 'es', true)) + oui('c7FourF', !!c.c7FourF, teintes, si('fr', L.fr), quatuor('fr', true)))}
             ${groupe('Textes', oui('c7Names', L.pays, 'Les figures portent leur nom dans la langue du pays') + `<p class="muted jf-small" data-cx7-ex>${e(i18n('Par exemple : {list}.', {list: exemples(k, L.fr)}))}</p>`)}
             ${groupe('Fond', seg('Le motif du tapis', 'c7Motif', MOTIFS.map(([a, x]) => [a, x, `<i class="cx7-vig" data-cx7-motif="${a}" aria-hidden="true"></i>`]), L.motif, 'cx7-motifs'))}

@@ -239,7 +239,7 @@ Mes ancêtres, 8 générations ¦ My ancestors, 8 generations ¦ Mis antepasados
 Toute ma base, siècle par siècle ¦ My whole tree, century by century ¦ Toda mi base, siglo a siglo ¦ Meine ganze Datenbank, Jahrhundert für Jahrhundert ¦ Tutta la mia base, secolo per secolo ¦ Toda a minha base, século a século ¦ Cała moja baza, wiek po wieku ¦ Mijn hele stamboom, eeuw na eeuw
 =aire ¦ area|areas ¦ área|áreas ¦ Raum|Räume ¦ area|aree ¦ área|áreas ¦ obszar|obszary|obszarów ¦ gebied|gebieden
 # 🕸 Parrains, marraines et témoins sur la carte (partie 2)
-Parrains, marraines et témoins sur la carte ¦ Godparents and witnesses on the map ¦ Padrinos, madrinas y testigos en el mapa ¦ Paten und Trauzeugen auf der Karte ¦ Padrini, madrine e testimoni sulla mappa ¦ Padrinhos, madrinhas e testemunhas no mapa ¦ Rodzice chrzestni i świadkowie na mapie ¦ Peetouders en getuigen op de kaart
+Parrains, marraines et témoins sur la carte ¦ Godparents and witnesses on the map ¦ Padrinos, madrinas y testigos en el mapa ¦ Paten, Patinnen und Zeugen auf der Karte ¦ Padrini, madrine e testimoni sulla mappa ¦ Padrinhos, madrinhas e testemunhas no mapa ¦ Rodzice chrzestni i świadkowie na mapie ¦ Peetouders en getuigen op de kaart
 Les liens (un par ligne) ¦ The links (one per line) ¦ Los vínculos (uno por línea) ¦ Die Verbindungen (eine pro Zeile) ¦ I legami (uno per riga) ¦ As ligações (uma por linha) ¦ Powiązania (jedno w wierszu) ¦ De banden (één per regel)
 D’où vient le témoin ¦ Where the witness comes from ¦ De dónde viene el testigo ¦ Woher der Zeuge kommt ¦ Da dove viene il testimone ¦ De onde vem a testemunha ¦ Skąd pochodzi świadek ¦ Waar de getuige vandaan komt
 D’où vient le parrain ¦ Where the godparent comes from ¦ De dónde viene el padrino ¦ Woher der Pate kommt ¦ Da dove viene il padrino ¦ De onde vem o padrinho ¦ Skąd pochodzi chrzestny ¦ Waar de peetouder vandaan komt
@@ -271,7 +271,7 @@ Parrains et témoins : {n}. ¦ Godparents and witnesses: {n}. ¦ Padrinos y test
 Filleul ou époux ¦ Godchild or spouse ¦ Ahijado o cónyuge ¦ Patenkind oder Ehepartner ¦ Figlioccio o sposo ¦ Afilhado ou cônjuge ¦ Chrześniak lub małżonek ¦ Petekind of echtgenoot
 {n} autres · triés par date ¦ {n} others · sorted by date ¦ {n} más · ordenados por fecha ¦ {n} weitere · nach Datum sortiert ¦ {n} altri · ordinati per data ¦ {n} outros · ordenados por data ¦ Pozostałe: {n} · według daty ¦ {n} andere · op datum
 Ouvrir dans le Réseau ¦ Open in the Network ¦ Abrir en la Red ¦ Im Netz öffnen ¦ Apri nella Rete ¦ Abrir na Rede ¦ Otwórz w Sieci ¦ Openen in het Netwerk
-PARRAINS ET TÉMOINS ¦ GODPARENTS AND WITNESSES ¦ PADRINOS Y TESTIGOS ¦ PATEN UND ZEUGEN ¦ PADRINI E TESTIMONI ¦ PADRINHOS E TESTEMUNHAS ¦ CHRZESTNI I ŚWIADKOWIE ¦ PEETOUDERS EN GETUIGEN
+PARRAINS ET TÉMOINS ¦ GODPARENTS AND WITNESSES ¦ PADRINOS Y TESTIGOS ¦ PATEN UND ZEUGEN ¦ PADRINI E TESTIMONI ¦ PADRINHOS E TESTEMUNHAS ¦ CHRZESTNI I ŚWIADKOWIE ¦ Peetouders en getuigen
 Parrains et marraines ¦ Godparents ¦ Padrinos y madrinas ¦ Paten und Patinnen ¦ Padrini e madrine ¦ Padrinhos e madrinhas ¦ Rodzice chrzestni ¦ Peetvaders en peetmoeders
 Parrains, marraines et témoins ¦ Godparents and witnesses ¦ Padrinos, madrinas y testigos ¦ Paten, Patinnen und Zeugen ¦ Padrini, madrine e testimoni ¦ Padrinhos, madrinhas e testemunhas ¦ Chrzestni i świadkowie ¦ Peetouders en getuigen
 Prends les parrains, marraines et témoins de ta généalogie (« Depuis l’app »). ¦ Take the godparents and witnesses from your family tree (“From the app”). ¦ Toma los padrinos, madrinas y testigos de tu genealogía («Desde la app»). ¦ Übernimm die Paten und Zeugen aus deiner Genealogie („Aus der App“). ¦ Prendi padrini, madrine e testimoni dalla tua genealogia («Dall’app»). ¦ Pega nos padrinhos, madrinhas e testemunhas da tua genealogia («Da app»). ¦ Weź chrzestnych i świadków ze swojej genealogii („Z aplikacji”). ¦ Neem de peetouders en getuigen uit je stamboom (‘Vanuit de app’).
@@ -283,10 +283,10 @@ curé ¦ priest ¦ cura ¦ Pfarrer ¦ parroco ¦ padre ¦ ksiądz ¦ pastoor
 Curé ¦ Priest ¦ Cura ¦ Pfarrer ¦ Parroco ¦ Padre ¦ Ksiądz ¦ Pastoor
 tuteur ¦ guardian ¦ tutor ¦ Vormund ¦ tutore ¦ tutor ¦ opiekun ¦ voogd
 Voisin ¦ Neighbour ¦ Vecino ¦ Nachbar ¦ Vicino ¦ Vizinho ¦ Sąsiad ¦ Buurman
-Officier ¦ Registrar ¦ Oficial ¦ Standesbeamter ¦ Ufficiale ¦ Oficial ¦ Urzędnik ¦ Ambtenaar
+Officier ¦ Officer ¦ Oficial ¦ Offizier ¦ Ufficiale ¦ Oficial ¦ Oficer ¦ Officier
 bapt. ¦ bapt. ¦ baut. ¦ Taufe ¦ batt. ¦ bat. ¦ chrz. ¦ doop
 naiss. ¦ birth ¦ nac. ¦ Geb. ¦ nasc. ¦ nasc. ¦ ur. ¦ geb.
-mar. ¦ marr. ¦ matr. ¦ Heirat ¦ matr. ¦ cas. ¦ ślub ¦ huw.
+mar. ¦ Tue. ¦ mar. ¦ Di. ¦ mar. ¦ ter. ¦ wt. ¦ di.
 inh. ¦ bur. ¦ ent. ¦ Beerd. ¦ sep. ¦ sep. ¦ poch. ¦ begr.
 # ⚰️ Crises et épidémies (partie 3) — et les départs « Graphique » de 🕸
 Crises et épidémies (les années où les décès montent) ¦ Crises and epidemics (the years when deaths rise) ¦ Crisis y epidemias (los años en que suben las defunciones) ¦ Krisen und Epidemien (die Jahre, in denen die Todesfälle steigen) ¦ Crisi ed epidemie (gli anni in cui salgono i decessi) ¦ Crises e epidemias (os anos em que os óbitos sobem) ¦ Kryzysy i epidemie (lata, w których rośnie liczba zgonów) ¦ Crises en epidemieën (de jaren waarin de sterfte stijgt)

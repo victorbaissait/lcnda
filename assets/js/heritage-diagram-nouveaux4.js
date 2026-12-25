@@ -150,7 +150,7 @@
         let svg = bandsSvg(spec, o, list, f, fs) + f.svg;
         const tick = clamp(num(o.tickW) || 40, 10, 100) / 100, lw = clamp(num(o.lineW) || clamp(f.bw * .1, 1, 3), .5, 8), one = o.oneColor ? color(o.lineColor, '#4e79a7') : '';
         list.forEach((r, i) => { const x = f.left + f.bw * (i + .5), c = one || (r.close >= r.open ? up : down), tw = Math.max(2, f.bw * tick / 2);
-            const t = `${r.label} — ${i18n('ouverture')} ${fmt(r.open)}, ${i18n('plus haut')} ${fmt(r.high)}, ${i18n('plus bas')} ${fmt(r.low)}, ${i18n('clôture')} ${fmt(r.close)}${f.unit ? ' ' + f.unit : ''}`;
+            const t = `${r.label} — ${i18n('ouverture')} ${fmt(r.open)}, ${i18n('plus haut')} ${fmt(r.high)}, ${i18n('plus bas')} ${fmt(r.low)}, ${i18n('clôture', {ctx: 'close'})} ${fmt(r.close)}${f.unit ? ' ' + f.unit : ''}`;
             svg += `<g data-n4-ohlc="${i}">${tip(t)}${L(x, f.Y(r.high), x, f.Y(r.low), c, lw, ' class="n4-hl"')}${L(x - tw, f.Y(r.open), x, f.Y(r.open), c, lw, ' class="n4-open"')}${L(x, f.Y(r.close), x + tw, f.Y(r.close), c, lw, ' class="n4-close"')}</g>`; });
         const legend = one ? [] : [{label: i18n('Hausse (clôture plus haute)'), color: up}, {label: i18n('Baisse (clôture plus basse)'), color: down}];
         const n = clamp(Math.round(num(o.ma)), 0, 60);

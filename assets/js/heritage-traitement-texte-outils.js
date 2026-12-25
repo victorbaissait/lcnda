@@ -591,7 +591,7 @@
     }
     function styleForm(s) {
         const a = [['left', 'À gauche'], ['center', 'Centré'], ['right', 'À droite'], ['justify', 'Justifié']];
-        return `<div class="form-grid"><label>${esc(i18n('Nom'))}<input type="text" name="name" maxlength="60" value="${esc(s.name || '')}"></label>
+        return `<div class="form-grid"><label>${esc(i18n('Nom', {ctx: 'surname'}))}<input type="text" name="name" maxlength="60" value="${esc(s.name || '')}"></label>
             <label>${esc(i18n('Police'))}<span class="wp-row"><button type="button" class="button small secondary" data-sfont style="font-family:'${esc(s.font || 'Georgia')}'">${esc(s.font || i18n('(celle de Normal)'))}</button></span><input type="hidden" name="font" value="${esc(s.font || '')}"></label>
             <label>${esc(i18n('Taille'))}<input type="number" name="size" data-unit="pt" min="4" max="144" step="0.5" value="${s.size || ''}"></label>
             <label>${esc(i18n('Couleur'))}<span class="wp-row"><button type="button" class="button small secondary" data-scol>🎨 <span data-scolv>${esc(s.color || i18n('automatique'))}</span></button></span><input type="hidden" name="color" value="${esc(s.color || '')}"></label>

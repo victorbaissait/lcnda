@@ -168,7 +168,7 @@
             }
             const k = kept(), est = R.estimate(k, st.format, st.level), extraN = keptTexts().length + (st.fiche ? 1 : 0) + (st.gedcom ? 1 : 0) + (st.summary ? 1 : 0);
             const size = st.lighten ? est.after * 0.55 : est.after, sp = splitSize(), parts = sp ? Math.max(1, Math.ceil(size / sp)) : 1;
-            $('[data-ar-ba]').innerHTML = `<div><small>${esc(T('Fichiers'))}</small><b>${nf(k.length + extraN)}</b></div><div><small>${esc(T('Avant'))}</small><b>${esc(R.sizeText(est.before))}</b></div><div><small>${esc(T('Archive (environ)'))}</small><b>${esc(R.sizeText(size))}</b></div><div><small>${esc(T('Parties'))}</small><b>${nf(parts)}</b></div>`;
+            $('[data-ar-ba]').innerHTML = `<div><small>${esc(T('Fichiers'))}</small><b>${nf(k.length + extraN)}</b></div><div><small>${esc(T('Avant'))}</small><b>${esc(R.sizeText(est.before))}</b></div><div><small>${esc(T('Archive (environ)'))}</small><b>${esc(R.sizeText(size))}</b></div><div><small>${esc(T('Parties', {ctx: 'parts'}))}</small><b>${nf(parts)}</b></div>`;
             $('[data-ar-packed]').hidden = !(est.alreadyPacked && k.length && !st.lighten);
             const sub = dlg.querySelector('[type=submit]'); if (sub) sub.disabled = !(k.length + keptTexts().length + (st.fiche ? 1 : 0) + (st.gedcom ? 1 : 0)) || (f.single && k.length + keptTexts().length !== 1);
         }

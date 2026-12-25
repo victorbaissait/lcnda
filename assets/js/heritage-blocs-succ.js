@@ -8,6 +8,7 @@
  *  Serveur : lib/blocs_succ.php. Essai : tests/test-successoral-plus4.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -19,7 +20,7 @@
     const fmtDate = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return String(iso || ''); const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)); try { return window.LCNDA_I18N?.fmtDate ? window.LCNDA_I18N.fmtDate(d, {day: 'numeric', month: 'short', year: 'numeric'}) : d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}); } catch (_) { return iso; } };
     const money = c => `${(Number(c) / 100).toLocaleString(document.documentElement.lang || 'fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} €`;
     const kiosk = () => document.body?.classList.contains('is-kiosk') || !!window.LCNDA_GUEST;
-    const ST = {a_contacter: ['⏳', 'À contacter', 'grey'], ecrit: ['✉️', 'Écrit', 'blue'], signe: ['✍️', 'Contrat signé', 'green'], accepte: ['✓', 'A accepté', 'green'], renonce: ['✕', 'Renonce', 'red'], introuvable: ['🔎', 'Introuvable', 'yel']};
+    const ST = {a_contacter: ['⏳', 'À contacter', 'grey'], ecrit: ['✉️', SENS('Écrit', 'written-to'), 'blue'], signe: ['✍️', 'Contrat signé', 'green'], accepte: ['✓', 'A accepté', 'green'], renonce: ['✕', 'Renonce', 'red'], introuvable: ['🔎', SENS('Introuvable', 'untraceable'), 'yel']};
     const STATE = {ouvert: 'Ouvert', recherche: 'En recherche', trouves: 'Héritiers trouvés', remis: 'Remis au notaire', clos: 'Clos', archive: 'Archivé'};
 
     /* ═════ ce qui est lu : gardé le temps d'une ouverture de la page ═════ */

@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const {$, $$, api, dataRow, empty, escapeHtml, fetchMediaCompareInfo, genderText, mediaCompareLinkInfo, normalizedMediaType, persistUiState, personName, placeDisplay, renderSidebar, setModule, sidebarSignal, state, toast, years} = window.LCNDA_APP;
     const A = () => window.LCNDA_APP || {};
@@ -187,7 +188,7 @@
     function compareRelations(rel) { return `<small>${escapeHtml(T('Parents : {x}', {x: (rel.parent || []).join(', ') || '—'}))}</small><br><small>${escapeHtml(T('Conjoints : {x}', {x: (rel.spouse || []).join(', ') || '—'}))}</small><br><small>${escapeHtml(T('Enfants : {x}', {x: (rel.child || []).join(', ') || '—'}))}</small>`; }
 
     /* ═════ 🔀 Fusionner depuis la comparaison (merge_people) ═════ */
-    const FIELDS = [['first_name', 'Prénom'], ['middle_name', 'Autres prénoms'], ['last_name', 'Nom'], ['gender', 'Sexe'], ['occupation', 'Métier']];
+    const FIELDS = [['first_name', 'Prénom'], ['middle_name', 'Autres prénoms'], ['last_name', SENS('Nom', 'surname')], ['gender', 'Sexe'], ['occupation', 'Métier']];
     const showField = (f, v) => (f === 'gender' ? genderText(v) : String(v || '')) || '—';
     function mergePanelHtml(left, right) {
         const pl = left.person, pr = right.person;
@@ -271,7 +272,7 @@
         const ay = (String(act.date_text || '').match(/(1\d{3}|20\d\d)/) || [])[1], actYear = Number(ay) || 0;
         const born = Math.min(...evYears), died = Math.max(...evYears);
         const items = [
-            {label: T('Nom'), w: 40, ok: !!last && has(last), text: last || '—'},
+            {label: T('Nom', {ctx: 'surname'}), w: 40, ok: !!last && has(last), text: last || '—'},
             {label: T('Prénom'), w: 25, ok: firsts.some(has), text: firsts.join(' ') || '—'},
             {label: T('Année de l’acte dans sa vie'), w: 15, ok: !!actYear && evYears.length > 0 && actYear >= born - 1 && actYear <= died + 1, text: actYear ? T('acte de {y}, fiche {a}–{b}', {y: actYear, a: evYears.length ? born : '?', b: evYears.length ? died : '?'}) : T('acte sans année')},
             {label: T('Même année qu’un événement'), w: 10, ok: !!actYear && evYears.includes(actYear), text: actYear ? String(actYear) : '—'},
@@ -429,7 +430,7 @@
     function rowsOf() {
         const items = lastData?.items || [];
         const live = items.map((it, i) => [it, i]).filter(([it]) => it);
-        const head = [T('Ligne'), ...live.map(([it, i]) => `${LETTERS[i]} · ${personName(it.person)}`)];
+        const head = [T('Ligne', {ctx: 'row'}), ...live.map(([it, i]) => `${LETTERS[i]} · ${personName(it.person)}`)];
         const ev = e => (e ? [ndDate(e.date_text) || e.year || '?', placeDisplay(e)].filter(Boolean).join(' · ') : '');
         const rows = [
             [T('Dates'), ...live.map(([it]) => years(it.person))],

@@ -205,7 +205,7 @@
         const actLine = [act.label, act.date, act.place].filter(Boolean).join(' · ');
         let dlg = null;
         const count = () => dlg ? dlg.querySelectorAll('[data-sp-cite]:checked:not(:disabled), [data-sp-create]:checked').length : 0;
-        const refresh = () => { const b = dlg?.querySelector('[type=submit]'); if (b) { const n = count(); b.textContent = n ? T('✓ Citer pour {n}', {n: plural(n, T('fait'))}) : T('✓ Citer'); b.disabled = !n; } };
+        const refresh = () => { const b = dlg?.querySelector('[type=submit]'); if (b) { const n = count(); b.textContent = n ? T('✓ Citer pour {n}', {n: plural(n, T('fait', {ctx: 'fact'}))}) : T('✓ Citer'); b.disabled = !n; } };
         dlg = ext.openDialog?.({eyebrow: T('CITER CET ACTE AUSSI POUR…'), title: d.source.title || T('Source sans titre'), wide: true, submitLabel: T('✓ Citer'),
             body: `<p class="form-help">${esc(ref ? T('Même source, même référence ({ref}).', {ref}) : T('Même source, même référence.'))} ${actLine ? esc(T('La date et le lieu de l’acte sont proposés : {act}.', {act: actLine})) : ''}</p>
                 <div class="sp-also-list">${rows || `<p class="muted">${esc(T('Personne d’autre sur cet acte pour l’instant.'))}</p>`}</div>
@@ -223,7 +223,7 @@
                 const r = await post('citation_copy', {link_id: linkId, cite, create});
                 await reloadPerson();
                 const n = (r.cited || 0) + (r.created || 0);
-                A().undoToast?.(T('{n} cités avec « {t} »', {n: plural(n, T('fait')), t: String(d.source.title || '').slice(0, 50)}), {undo: async () => { await post('citation_copy_undo', {token: r.undo}); await reloadPerson(); }});
+                A().undoToast?.(T('{n} cités avec « {t} »', {n: plural(n, T('fait', {ctx: 'fact'})), t: String(d.source.title || '').slice(0, 50)}), {undo: async () => { await post('citation_copy_undo', {token: r.undo}); await reloadPerson(); }});
             }});
         refresh();
     }

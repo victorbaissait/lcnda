@@ -26,6 +26,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -1079,7 +1080,7 @@
      * Chaque vignette a le fond de la grande carte (drawBase : mer et terres, couleur, dégradé, papier, nuit, tuiles, quadrillage, filtre,
      * opacité) ; son cadre, son titre et ses traits suivent ce fond (ext.diagramFondCarte.chrome). Réglé dans ⚙️ Personnaliser → 🔍 Zooms et îles. */
     const ZOOM_PRESETS = [['pc', 'Paris et petite couronne', [2.06, 48.66, 2.64, 49.02]], ['idf', 'Île-de-France', [1.42, 48.1, 3.58, 49.26]], ['lyon', 'Lyon et sa métropole', [4.68, 45.6, 5.08, 45.94]],
-        ['marseille', 'Marseille', [5.17, 43.16, 5.62, 43.44]], ['lille', 'Lille et sa métropole', [2.82, 50.5, 3.3, 50.8]], ['toulouse', 'Toulouse', [1.24, 43.48, 1.6, 43.72]], ['bordeaux', 'Bordeaux', [-0.78, 44.72, -0.4, 45]],
+        ['marseille', 'Marseille', [5.17, 43.16, 5.62, 43.44]], ['lille', 'Lille et sa métropole', [2.82, 50.5, 3.3, 50.8]], ['toulouse', 'Toulouse', [1.24, 43.48, 1.6, 43.72]], ['bordeaux', SENS('Bordeaux', 'bordeaux'), [-0.78, 44.72, -0.4, 45]],
         ['nantes', 'Nantes', [-1.76, 47.1, -1.38, 47.34]], ['strasbourg', 'Strasbourg', [7.6, 48.45, 7.9, 48.7]], ['nice', 'Nice', [7.1, 43.62, 7.4, 43.82]]];
     const IDF = {pc: ZOOM_PRESETS[0], idf: ZOOM_PRESETS[1]};
     const idfOf = o => { const l = levelOf(o)[0], v = o.idf ?? (l === 'reg' ? 'none' : 'pc'); return mapOf(o) === 'fr' && IDF[v] ? v : ''; };

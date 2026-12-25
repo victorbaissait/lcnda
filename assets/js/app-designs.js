@@ -23,6 +23,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
@@ -586,7 +587,7 @@
             const prenoms = [p.first_name, p.middle_name].filter(Boolean).join(' ') || '—';
             const cell = (k, v, wide) => `<div class="${wide ? 'is-wide' : ''}"><small>${k}</small><b>${v ? esc(v) : '—'}</b></div>`;
             const gender = p.gender === 'female' ? 'F' : p.gender === 'male' ? 'M' : '?';
-            const rows = [cell('Nom', p.last_name || '', true), cell('Prénom(s)', prenoms, true),
+            const rows = [cell(SENS('Nom', 'surname'), p.last_name || '', true), cell('Prénom(s)', prenoms, true),
                 cell(b && b.gedcom_tag !== 'BIRT' ? (f ? 'Baptisée le' : 'Baptisé le') : (f ? 'Née le' : 'Né le'), b?.date_text), d.under === 'dates' ? cell('Sexe', gender) : cell('à', placeLong(b)),
                 cell(dd && dd.gedcom_tag !== 'DEAT' ? (f ? 'Inhumée le' : 'Inhumé le') : (f ? 'Décédée le' : 'Décédé le'), dd?.date_text), d.under === 'dates' ? cell('Groupe', p.surname_group) : cell('à', placeLong(dd))];
             if (d.under === 'tout') rows.push(cell('Métier', occ, true));
@@ -754,7 +755,7 @@
     }
     function listeHtml(people, n = 7) {
         const rows = (people || []).slice(0, n);
-        return `<section class="page lcd-pv-list"><div class="lcd-pv-count">${esc(A().plural ? A().plural((people || []).length, 'personne') : (people || []).length + ' personnes')}</div><div class="data-table-wrap"><table class="data-table"><thead><tr><th><button>Nom</button></th><th><button>Naissance</button></th><th><button>Décès</button></th><th><button>Groupe</button></th></tr></thead><tbody>${rows.map((p, i) => `<tr${i === 3 ? ' class="is-selected"' : ''}><td><button class="table-link" data-open-person="${esc(p.id)}">${pName(p)}</button></td><td>${esc(p.birth_date || '—')}</td><td>${esc(p.death_date || '—')}</td><td>${esc(p.surname_group || p.last_name || '—')}</td></tr>`).join('')}</tbody></table></div></section>`;
+        return `<section class="page lcd-pv-list"><div class="lcd-pv-count">${esc(A().plural ? A().plural((people || []).length, 'personne') : (people || []).length + ' personnes')}</div><div class="data-table-wrap"><table class="data-table"><thead><tr><th><button>${SENS('Nom', 'surname')}</button></th><th><button>Naissance</button></th><th><button>Décès</button></th><th><button>Groupe</button></th></tr></thead><tbody>${rows.map((p, i) => `<tr${i === 3 ? ' class="is-selected"' : ''}><td><button class="table-link" data-open-person="${esc(p.id)}">${pName(p)}</button></td><td>${esc(p.birth_date || '—')}</td><td>${esc(p.death_date || '—')}</td><td>${esc(p.surname_group || p.last_name || '—')}</td></tr>`).join('')}</tbody></table></div></section>`;
     }
     function sideHtml(people, curId) {
         const rows = (people || []).slice(0, 5);

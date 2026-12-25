@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const I = ext.I2B; if (!I) return;
     const {C, t, esc, xesc, RO, GUEST, pref, setPref, radios, radioVal, adv, colorSlot, mountColors, colorOf, toast, undo, svgData, printSvgs, toLayout, textSvg, safe, placeOpts, three, webgl} = I;
@@ -86,7 +87,7 @@
     I.views['arbre-3d'] = viewTree3d;
 
     /* ═════════ 🎼 19. Noter un air fredonné ═════════ */
-    const DUR = [[1, 'double croche'], [2, 'croche'], [3, 'croche pointée'], [4, 'noire'], [6, 'noire pointée'], [8, 'blanche'], [12, 'blanche pointée'], [16, 'ronde']];
+    const DUR = [[1, 'double croche'], [2, 'croche'], [3, 'croche pointée'], [4, SENS('noire', 'crotchet')], [6, 'noire pointée'], [8, SENS('blanche', 'half-note')], [12, 'blanche pointée'], [16, 'ronde']];
     let actx = null;
     const ac = () => (actx ||= new (window.AudioContext || window.webkitAudioContext)());
     async function decode(blobOrBuf) { const buf = blobOrBuf instanceof ArrayBuffer ? blobOrBuf : await blobOrBuf.arrayBuffer(); const a = await ac().decodeAudioData(buf.slice(0)); const ch = a.getChannelData(0); return {data: ch, sr: a.sampleRate}; }

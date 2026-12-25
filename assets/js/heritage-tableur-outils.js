@@ -13,6 +13,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const A = () => root.LCNDA_APP, X = () => root.LCNDA_SHEET;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -84,7 +85,7 @@
         const plan = todo.filter(t => t.r > useEx[0].r - 1 || true).map(t => ({r: t.r, v: applyFill(prog, t.src)})).filter(x => x.v);
         if (!plan.length) return toast(i18n('Rien à remplir : la colonne est déjà pleine.'));
         ed.begin('Remplissage instantané'); plan.forEach(({r, v}) => { const k = S.addr(r, c), old = sh.cells[k]; ed.put(sh, k, {...(old || {}), v}); }); ed.commit(); ed.render();
-        const desc = prog.map(x => { if (x.lit != null) return `« ${x.lit} »`; const tr = i18n(x.tr === 'ini' ? 'initiale' : x.tr === 'up' ? 'MAJUSCULES' : x.tr === 'low' ? 'minuscules' : x.tr === 'cap' ? 'Capitale' : 'mot'), col = S.colName(c0 + x.j);
+        const desc = prog.map(x => { if (x.lit != null) return `« ${x.lit} »`; const tr = i18n(x.tr === 'ini' ? 'initiale' : x.tr === 'up' ? 'MAJUSCULES' : x.tr === 'low' ? 'minuscules' : x.tr === 'cap' ? SENS('Capitale', 'capitalised') : 'mot'), col = S.colName(c0 + x.j);
             return x.t === 'all' ? i18n('{what} de {col}', {what: tr, col}) : x.t >= 0 ? i18n('{what} n°{n} de {col}', {what: tr, n: String(x.t + 1), col}) : i18n('{what} n°{n} depuis la fin de {col}', {what: tr, n: String(-x.t), col}); }).join(' + ');
         toast(i18n('✨ {n} (règle : {rule}). ↶ pour annuler.', {n: plural(plan.length, 'case remplie', 'cases remplies'), rule: desc}), 'success');
     }

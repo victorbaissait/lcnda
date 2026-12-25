@@ -5,6 +5,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const U = ART.util, esc = U.esc;
@@ -25,7 +26,7 @@
             {key: 'cast', label: 'Distribution', zone: 'main', fields: [{key: 'cast', label: 'Distribution', type: 'people', star: false, view: 'credits', section: true, addLabel: 'Un acteur, une actrice', rolePh: 'personnage, métier'}]},
             {key: 'synopsis', label: 'Résumé', zone: 'main', fields: [{key: 'synopsis', label: 'Résumé', type: 'longtext', star: true, section: true}]},
             {key: 'releases', label: 'Sorties, festivals, versions', zone: 'main', fields: [
-                {key: 'releases', label: 'Sorties', type: 'rows', star: false, addLabel: 'Une sortie', cols: [{key: 'country', label: 'Pays', w: 's'}, {key: 'date', label: 'Date', w: 's'}, {key: 'title', label: 'Titre local', w: 'm'}, {key: 'support', label: 'Support (salle, DVD, VHS, TV…)', w: 'm'}]},
+                {key: 'releases', label: SENS('Sorties', 'releases'), type: 'rows', star: false, addLabel: 'Une sortie', cols: [{key: 'country', label: 'Pays', w: 's'}, {key: 'date', label: 'Date', w: 's'}, {key: 'title', label: 'Titre local', w: 'm'}, {key: 'support', label: 'Support (salle, DVD, VHS, TV…)', w: 'm'}]},
                 {key: 'festivals', label: 'Festivals et prix', type: 'rows', star: false, addLabel: 'Un festival, un prix', cols: [{key: 'festival', label: 'Festival', w: 'm'}, {key: 'year', label: 'Année', w: 's'}, {key: 'prize', label: 'Prix', w: 'm'}, {key: 'status', label: 'Lauréat ou nommé', type: 'select', choices: [['laureat', 'Lauréat'], ['nomme', 'Nommé']], w: 's'}]},
                 {key: 'versions', label: 'Versions, supports', type: 'rows', star: false, addLabel: 'Une version', cols: [{key: 'version', label: 'Version', w: 'm'}, {key: 'support', label: 'Support', w: 'm'}, {key: 'note', label: 'Note', w: 'm'}]},
                 {key: 'episodes', label: 'Saisons et épisodes, ou mises en scène et représentations', type: 'rows', star: false, addLabel: 'Un épisode, une représentation', cols: [{key: 'season', get label() { return i18n('Saison', {ctx: 'serie'}); }, w: 's'}, {key: 'no', label: 'N°', w: 's'}, {key: 'title', label: 'Titre', w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'place', label: 'Lieu', type: 'place', w: 'm'}]},

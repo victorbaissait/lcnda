@@ -702,7 +702,7 @@
     // 🔢 le choix libre du nombre de générations et 💬 la bulle des données : deux fichiers chargés après celui-ci
     if (hasDom && document.head && typeof document.createElement === 'function' && !root.__lcndaDgpMore) {
         root.__lcndaDgpMore = 1;
-        try { ['assets/js/heritage-diagram-gens.js?v=1', 'assets/js/heritage-diagram-bulle.js?v=4'].forEach(src => { if (document.querySelector(`script[src^="${src.split('?')[0]}"]`)) return; const sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); }); } catch (_) {}
+        try { ['assets/js/heritage-diagram-gens.js?v=1', 'assets/js/heritage-diagram-bulle.js?v=5'].forEach(src => { if (document.querySelector(`script[src^="${src.split('?')[0]}"]`)) return; const sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); }); } catch (_) {}
     }
     if (!hook() && hasDom) document.addEventListener('DOMContentLoaded', hook);
     ext.diagramPerso = {pane, afterDraw, mount, player, recordSvgs, timeInfo, frameSpec, refValue, median, mean, applyStyle, currentStyle, styles, READY, STYLE_KEYS, cleanStyle, setDefault, getDefault: () => defStyle,

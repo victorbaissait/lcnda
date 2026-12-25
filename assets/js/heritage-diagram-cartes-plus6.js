@@ -20,6 +20,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const P2 = window.LCNDA_EXT?.diagramCartesPlus2; if (!P2) return;
     const {T, esc, num, clamp, r1, r2, rows, str, C, pl, tip, opt, optN, KM, bases, frame, locate, missing, emptyMsg, fold, REC, i18n, ext, GC, DR, color} = P2.H;
     const K = DR.KINDS;
@@ -415,7 +416,7 @@
     const COLOR_OPTS = [C('colorBy', 'Couleur', 'select', {choices: [['', 'Selon le chiffre (dégradé)'], ['one', 'Une seule couleur']]}), C('shapeColor', 'Couleur des zones', 'color', {def: '#e15759', when: s => s.o?.colorBy === 'one'}),
         C('ramp', 'Gamme de couleurs', 'select', {choices: RAMP_CHOICES, when: s => s.o?.colorBy !== 'one'}), C('logScale', 'Échelle douce (très grands écarts)', 'check', {def: true, when: s => s.o?.colorBy !== 'one'})];
     const LABEL_OPTS = [C('labels', 'Étiquettes', 'select', {choices: [['', 'Nom et chiffre (là où il y a la place)'], ['name', 'Noms'], ['value', 'Chiffres'], ['none', 'Aucune']]}), C('labelSize', 'Taille des étiquettes', 'range', {min: .5, max: 2.5, step: .1, def: 1}),
-        C('legend', 'Légende', 'select', {choices: [['', 'En dessous'], ['none', 'Aucune']]}), C('unit', 'Unité (ex. : naissances)'), C('showMissing', 'Signaler les zones pas trouvées', 'check', {def: true})];
+        C('legend', SENS('Légende', 'legend'), 'select', {choices: [['', 'En dessous'], ['none', 'Aucune']]}), C('unit', 'Unité (ex. : naissances)'), C('showMissing', 'Signaler les zones pas trouvées', 'check', {def: true})];
     const describeZones = what => spec => i18n(what, {n: rows(spec).length});
     P2.add('anamorph', {icon: '🌀', label: 'Anamorphose (formes étirées)', render: GC.remember(anamorph), noLegend: true, grids: [ZONE_GRID], resolve: GC.resolve, afterDraw: anaAfterDraw, fromApp: GC.FROM_APP,
         help: i18n('Les zones restent collées et reconnaissables ; leur surface devient proportionnelle au chiffre.'),

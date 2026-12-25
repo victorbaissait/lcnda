@@ -113,7 +113,7 @@
         function seatHtml(p) {
             const S = st(), n = S.hands[p]?.length ?? 0, on = !S.over && S.phase === 'play' && S.turn === p;
             let extra = '', out = false;
-            if (K === 'nainjaune') { extra += `<b class="cx2-chips" title="${esc(i18n('Jetons'))}">🪙 ${S.total[p]}</b>`; out = !!S.outP?.[p]; if (out) extra += badge(i18n('a quitté la table'), 'grey'); if (S.dealer === p) extra += badge(i18n('Donneur'), 'grey'); }
+            if (K === 'nainjaune') { extra += `<b class="cx2-chips" title="${esc(i18n('Jetons', {ctx: 'chips'}))}">🪙 ${S.total[p]}</b>`; out = !!S.outP?.[p]; if (out) extra += badge(i18n('a quitté la table'), 'grey'); if (S.dealer === p) extra += badge(i18n('Donneur'), 'grey'); }
             if (K === 'pouilleux') { extra += `<small>${esc(api.plural(S.pairs?.[p] || 0, 'paire'))}</small>`; if (S.total[p]) extra += `<b class="cx2-chips" title="${esc(i18n('Manches perdues avec le pouilleux'))}">🐛 ${S.total[p]}</b>`; out = S.phase === 'play' && !n; if (out) extra += badge(i18n('✓ sorti'), 'green'); if (S.phase !== 'play' && S.loser === p) extra += badge(i18n('🐛 le pouilleux !'), 'red'); }
             if (K === 'corse') { out = !n; if (S.claimer === p && S.owe > 0) extra += badge(i18n('attend son dû'), 'blue'); if (out && !S.over) extra += badge(i18n('plus de cartes'), 'grey'); }
             const fan = isHuman(p) && K !== 'corse' ? '' : `<span class="cx-mini" aria-hidden="true">${Array.from({length: Math.min(4, n)}, () => '<i></i>').join('')}</span>`;

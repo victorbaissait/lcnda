@@ -18,6 +18,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
     const X = () => window.LCNDA_SHEET;
@@ -381,7 +382,7 @@
     }
 
     /* ═════════ 📤 Envoyer vers la base ═════════ */
-    const FIELDS = [['', '— ne pas envoyer —'], ['name', 'Nom et prénom'], ['last_name', 'Nom'], ['first_name', 'Prénom(s)'], ['gender', 'Sexe'], ['birth', 'Naissance (date ou année)'], ['age', 'Âge'], ['birthplace', 'Lieu de naissance'],
+    const FIELDS = [['', '— ne pas envoyer —'], ['name', 'Nom et prénom'], ['last_name', SENS('Nom', 'surname')], ['first_name', 'Prénom(s)'], ['gender', 'Sexe'], ['birth', 'Naissance (date ou année)'], ['age', 'Âge'], ['birthplace', 'Lieu de naissance'],
         ['death', 'Décès (date)'], ['deathplace', 'Lieu de décès'], ['occupation', 'Métier'], ['nationality', 'Nationalité'], ['household', 'N° de foyer (ménage)'], ['house', 'N° de maison'], ['street', 'Rue, quartier'], ['position', 'Lien avec le chef'],
         ['employer', 'Patron, employeur'], ['status', 'Situation (marié, veuf…)'], ['notes', 'Observations, notes'], ['event_type', 'Sorte d’événement (acte)'], ['event_date', 'Date de l’événement'], ['event_place', 'Lieu de l’événement']];
     const FLABEL = Object.fromEntries(FIELDS);
@@ -501,7 +502,7 @@
             decisions = {};
             const opt = (a) => a.status !== 'check' ? '' : `<select data-pd="${a.i}" aria-label="${esc(i18n('Choisir la fiche de la ligne {row}', {row: String(a.row)}))}"><option value="">${esc(i18n('choisis ▾'))}</option>${a.candidates.map(c => `<option value="link:${c.id}">${esc(i18n('Relier à {name} ({meta})', {name: c.title, meta: c.meta}))}</option>`).join('')}<option value="new">${esc(i18n('＋ Nouvelle fiche'))}</option><option value="skip">${esc(i18n('Laisser de côté'))}</option></select>`;
             body.innerHTML = `${analysis.rows.some(a => a.status === 'check') ? notice('warn', i18n('Des lignes ressemblent à plusieurs fiches : choisis la bonne (sinon elles sont laissées de côté).')) : ''}
-                <div class="xl-push-tablewrap"><table class="xl-prep-map xl-push-res"><thead><tr><th>${esc(i18n('Ligne'))}</th><th>${esc(i18n('Ce qui va se passer'))}</th><th></th></tr></thead><tbody>${analysis.rows.map(a => `<tr data-pr="${a.i}" data-ps="${a.status}"><td><b>${a.row}</b> <small>${esc(a.line)}</small></td><td>${esc(i18n(a.text))}${a.person && a.status === 'linked' ? ` <small class="muted">${esc(a.person.meta)}</small>` : ''} ${opt(a)}</td><td data-pb>${badge(...BADGE[a.status])}</td></tr>`).join('')}</tbody></table></div>`;
+                <div class="xl-push-tablewrap"><table class="xl-prep-map xl-push-res"><thead><tr><th>${esc(i18n('Ligne', {ctx: 'row'}))}</th><th>${esc(i18n('Ce qui va se passer'))}</th><th></th></tr></thead><tbody>${analysis.rows.map(a => `<tr data-pr="${a.i}" data-ps="${a.status}"><td><b>${a.row}</b> <small>${esc(a.line)}</small></td><td>${esc(i18n(a.text))}${a.person && a.status === 'linked' ? ` <small class="muted">${esc(a.person.meta)}</small>` : ''} ${opt(a)}</td><td data-pb>${badge(...BADGE[a.status])}</td></tr>`).join('')}</tbody></table></div>`;
             paintSum();
         }
         async function step3() {

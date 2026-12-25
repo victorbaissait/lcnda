@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -392,7 +393,7 @@
     /* ═══════════════════════ 🤝 DEMANDES D'ENTRAIDE ═══════════════════════ */
 
     const helpTargets = {parents: 'ses parents', birth: 'sa naissance (date et lieu)', baptism: 'son baptême', marriage: 'son mariage', death: 'son décès (date et lieu)', origin: 'son origine (d’où venait la famille)', place_photo: 'où a été prise une image', other: 'autre chose'};
-    const helpStatuses = {draft: 'Brouillon', posted: 'Publiée', answered: 'Réponse reçue', solved: 'Résolue', abandoned: 'Abandonnée'};
+    const helpStatuses = {draft: 'Brouillon', posted: SENS('Publiée', 'posted'), answered: 'Réponse reçue', solved: 'Résolue', abandoned: 'Abandonnée'};
     const helpWhere = [['Geneanet — Entraide', 'https://www.geneanet.org/entraide/'], ['Forum Geneanet', 'https://www.geneanet.org/forum/'], ['Groupes Facebook de généalogie', 'https://www.facebook.com/search/groups/?q=g%C3%A9n%C3%A9alogie'], ['Cercle généalogique du département', 'https://www.google.com/search?q=cercle+g%C3%A9n%C3%A9alogique+entraide']];
     ext.lists.help_requests = async (token, edit = null) => {
         const st = S();

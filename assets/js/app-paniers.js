@@ -251,7 +251,7 @@
             <div class="pn-ltools"><label class="pn-srch"><span class="pn-sr">${esc(T('Chercher dans ce panier'))}</span><input type="search" data-pn-find value="${esc(st.find)}" placeholder="${esc(T('Chercher dans ce panier…'))}"></label>
                 <button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="sort" aria-haspopup="true">↕ ${esc(T('Ranger : {s}', {s: C().sortLabel(sort, T)}))} ▾</button>
                 ${sort.k !== 'main' ? `<button type="button" class="pn-b is-ter is-sm" data-pn-a="sort-main">↶ ${esc(T('Mon ordre à la main'))}</button>` : ''}
-                ${window.LCNDA_UI.segmented({cls: 'pn-seg', label: T('Vue'), items: [['liste', '☰', 'Liste'], ['carte', '🗺', 'Carte'], ['frise', '⏳', 'Frise']].map(([k, ic, l]) => ({on: v === k, attrs: `data-pn-view="${k}"`, html: `${ic} ${esc(T(l))}`}))})}</div>
+                ${window.LCNDA_UI.segmented({cls: 'pn-seg', label: T('Vue', {ctx: 'view'}), items: [['liste', '☰', 'Liste'], ['carte', '🗺', 'Carte'], ['frise', '⏳', 'Frise']].map(([k, ic, l]) => ({on: v === k, attrs: `data-pn-view="${k}"`, html: `${ic} ${esc(T(l))}`}))})}</div>
             ${st.find ? `<p class="pn-mini pn-found">${esc(T('{n} trouvés sur {m}', {n: vis.length, m: all.length}))}</p>` : ''}
             ${v === 'carte' ? `<div class="pn-map" data-pn-map><p class="pn-mini">${esc(T('La carte se prépare…'))}</p></div>` : v === 'frise' ? friseHtml(vis) : vis.length ? `<ul class="pn-items" data-pn-items data-ord-off>${listHtml}</ul>` : `<div class="empty-line pn-empty">${esc(all.length ? T('Rien de trouvé dans ce panier.') : T('Ce panier est vide. Prends des choses avec « Prendre depuis… », la pastille 🧺 ou une recherche.'))}</div>`}`;
         paintFoot(b, vis);

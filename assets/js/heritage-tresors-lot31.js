@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -317,7 +318,7 @@
                 const rowsP = n === 10 ? [4, 3, 2, 1] : [3, 2, 1]; let py = '', i0 = 0;
                 rowsP.forEach((m, r) => { const y = 150 - r * 24; for (let k = 0; k < m; k++) { const p = pick[i0 + k]; if (!p) continue; const cx = 105 + (k - (m - 1) / 2) * 30; py += `<rect x="${cx - 13}" y="${y}" width="26" height="22" fill="#f6efe2" stroke="#111" stroke-width="0.5"/><text x="${cx}" y="${y + 9}" text-anchor="middle" font-size="3.6">${x(Z.first(p))}</text><text x="${cx}" y="${y + 17}" text-anchor="middle" font-size="5" font-weight="800" fill="${ink}">${pts(p)}</text>`; } i0 += m; });
                 const score = H().a4(`${Z.title(i18n('La pyramide'), 20, 8)}${py}<line x1="30" y1="172" x2="180" y2="172" stroke="#111"/>${Z.title(i18n('La feuille des scores'), 190, 7)}${Z.note(i18n('3 balles par joueur, à 3 mètres : on additionne les points des boîtes tombées.'), 198)}
-                    ${Array.from({length: 10}, (_, k) => `<rect x="20" y="${206 + k * 8}" width="110" height="8" fill="none" stroke="#111" stroke-width="0.3"/><rect x="130" y="${206 + k * 8}" width="60" height="8" fill="none" stroke="#111" stroke-width="0.3"/>`).join('')}<text x="22" y="203" font-size="3.4" font-weight="700">${x(i18n('Joueur'))}</text><text x="132" y="203" font-size="3.4" font-weight="700">${x(i18n('Points'))}</text>`);
+                    ${Array.from({length: 10}, (_, k) => `<rect x="20" y="${206 + k * 8}" width="110" height="8" fill="none" stroke="#111" stroke-width="0.3"/><rect x="130" y="${206 + k * 8}" width="60" height="8" fill="none" stroke="#111" stroke-width="0.3"/>`).join('')}<text x="22" y="203" font-size="3.4" font-weight="700">${x(i18n('Joueur'))}</text><text x="132" y="203" font-size="3.4" font-weight="700">${x(SENS('Points', 'points'))}</text>`);
                 return {pages: [...pages, score], printPages: pages, scorePage: score, land: true, title: i18n('Le chamboule-tout des ancêtres'), name: 'chamboule-tout'}; },
             print: [{label: i18n('🖨 Imprimer les bandes'), attrs: 'data-l21-print', run: () => { const r = c?.last; if (r) H().print(r.title, r.printPages, true); }}, {label: i18n('La pyramide et la feuille des scores'), run: () => { const r = c?.last; if (r) H().print(r.title, [r.scorePage]); }}]});
     }

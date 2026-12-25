@@ -9,11 +9,12 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : s);
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     /* [clé, nom affiché dans le document, groupe] */
-    const FIELDS = [['first', 'Prénom', 'La personne'], ['last', 'Nom', 'La personne'], ['name', 'Nom complet', 'La personne'], ['ne', 'né / née', 'La personne'], ['il', 'il / elle', 'La personne'],
+    const FIELDS = [['first', 'Prénom', 'La personne'], ['last', SENS('Nom', 'surname'), 'La personne'], ['name', 'Nom complet', 'La personne'], ['ne', 'né / née', 'La personne'], ['il', 'il / elle', 'La personne'],
         ['birth', 'Date de naissance', 'Naissance et décès'], ['birth_place', 'Lieu de naissance', 'Naissance et décès'], ['death', 'Date du décès', 'Naissance et décès'], ['death_place', 'Lieu du décès', 'Naissance et décès'], ['age', 'Âge au décès', 'Naissance et décès'], ['years', 'Années (1850 – 1920)', 'Naissance et décès'],
         ['occupation', 'Métier', 'Famille et vie'], ['father', 'Père', 'Famille et vie'], ['mother', 'Mère', 'Famille et vie'], ['spouse', 'Conjoint', 'Famille et vie'], ['marriage', 'Date du mariage', 'Famille et vie'], ['marriage_place', 'Lieu du mariage', 'Famille et vie'],
         ['today', 'Date du jour', 'Autre']];

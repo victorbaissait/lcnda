@@ -27,6 +27,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
 
     /* ═════════════ le calcul (sans écran : aussi pour Node) ═════════════ */
@@ -510,7 +511,7 @@
             {period: r => [r.from ?? r.to, r.to], geo: r => [r.lat, r.lon], merge: {into: 'anciens_noms', rank: 5, short: 'Wikidata (fusions)', row: r => ({k: key(r), name: r.name, now: r.now, from: r.from, to: r.to, country: r.country, lat: r.lat, lon: r.lon, url: r.src})}}),
         L('tj_pleiades', 'tj-pleiades', '🏺', 'Noms antiques des lieux (Pleiades)', 'lieux', 'Pleiades (CC BY 3.0)', 'https://pleiades.stoa.org/', 'noms',
             async () => (await rowsOf('pleiades')).rows.map(r => ({name: r.name, place: r.place, kind: r.kind, from: r.from, to: r.to, lat: r.lat, lon: r.lon, rough: r.rough ? T('position approximative') : '', src: `https://pleiades.stoa.org/places/${Number(r.id)}`})),
-            [F('name', 'Nom antique'), F('place', 'Lieu (Pleiades)', 'place'), F('kind', 'Sorte', 'enum'), F('from', 'Attesté après', 'year'), F('to', 'Attesté avant', 'year'), F('rough', 'Précision', 'enum'), F('src', 'Source', 'url')],
+            [F('name', 'Nom antique'), F('place', 'Lieu (Pleiades)', 'place'), F('kind', 'Sorte', 'enum'), F('from', 'Attesté après', 'year'), F('to', 'Attesté avant', 'year'), F('rough', SENS('Précision', 'precision'), 'enum'), F('src', 'Source', 'url')],
             {period: r => [r.from ?? r.to, r.to ?? r.from], geo: r => [r.lat, r.lon], merge: {into: 'anciens_noms', rank: 4, short: 'Pleiades', row: r => ({k: key(r), name: r.name, now: '', from: r.from, to: r.to, country: '', lat: r.lat, lon: r.lon, url: r.src})}}),
         L('tj_cyclones', 'tj-cyclones', '🌀', 'Cyclones près des Antilles, de la Louisiane, de la Réunion… (depuis 1848)', 'ciel', 'NOAA NCEI IBTrACS (données publiques)', URL_.ibtracs, 'cyclones',
             async () => { const D = await rowsOf('cyclones'), Z = Object.fromEntries((D.meta.zones || []).map(z => [z[0], z[1]])); return D.rows.map(s => { const top = s.pts.reduce((a, p) => ((p[3] || 0) > (a[3] || 0) ? p : a), s.pts[0]);

@@ -8,6 +8,7 @@
  *  Rien n'est envoyé en ligne. En consultation 🔒 et sur un appareil invité, ce qui modifie quelque chose ne fait rien. */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const C = ext.carres; if (!C) return;
     const A = () => window.LCNDA_APP || {};
@@ -118,7 +119,7 @@
             const p = pop(a, {title: `🎤 ${esc(T('Dictée'))}`, body: body(), onOpen: el => el.addEventListener('click', e => { if (!e.target.closest('[data-cr-dict]')) return; const was = !!X.get().dictate; X.set('dictate', !was); p.set(body()); undoToast(was ? T('Dictée éteinte.') : T('Dictée allumée.'), () => X.set('dictate', was), '🎤'); })}); }});
     reg({id: 'lire', icon: '🔊', label: 'Lire à voix haute', tip: 'Lire à voix haute la sélection, ou la fiche ouverte (voix de l’ordinateur ; existait déjà)', group: 'Outils', pop: true,
         go: a => { const X = ext.access; const sel = String(getSelection?.() || '').trim();
-            pop(a, {title: `🔊 ${esc(T('Lire à voix haute'))}`, body: `<div class="lc-cr-row"><button type="button" class="button small" data-cr-say>▶ ${esc(T('Lire'))}</button><button type="button" class="button small secondary" data-cr-stop>■ ${esc(T('Arrêter'))}</button></div><p class="lc-cr-note">${esc(sel ? T('La sélection sera lue.') : T('La fiche ouverte sera lue.'))}</p>`,
+            pop(a, {title: `🔊 ${esc(T('Lire à voix haute'))}`, body: `<div class="lc-cr-row"><button type="button" class="button small" data-cr-say>▶ ${esc(SENS('Lire', 'play'))}</button><button type="button" class="button small secondary" data-cr-stop>■ ${esc(T('Arrêter'))}</button></div><p class="lc-cr-note">${esc(sel ? T('La sélection sera lue.') : T('La fiche ouverte sera lue.'))}</p>`,
                 onOpen: el => el.addEventListener('click', e => { if (e.target.closest('[data-cr-say]')) { const t = sel || X?.personPageText?.() || ''; if (!t || !X?.speak?.(t)) toast(T('Rien à lire ici.')); } if (e.target.closest('[data-cr-stop]')) X?.stop?.(); })}); }});
     const calLine = () => { const t = Date.now(), L = locale(); const out = [];
         try { out.push(`${T('hébraïque')} : ${new Intl.DateTimeFormat(L + '-u-ca-hebrew', {day: 'numeric', month: 'long', year: 'numeric'}).format(t)}`); } catch (_) {}

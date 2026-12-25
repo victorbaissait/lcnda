@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const A = () => window.LCNDA_APP;
@@ -65,7 +66,7 @@
         const line = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
         return `<div class="h-bk-slot"><span class="eyebrow">${esc(label)}</span><h4>${esc(s.written_name || p?.name || '')}</h4>
             ${p ? `<p class="h-bk-linked">🔗 ${personLink(p.id, p.name)}${p.birth || p.death ? ` <small class="muted">(${esc(p.birth || '?')} – ${esc(p.death || '')})</small>` : ''}</p>` : '<p class="h-bk-unlinked muted">pas encore relié à une fiche</p>'}
-            <dl class="h-bk-dl">${line('Naissance', [s.birth_date, s.birth_place && 'à ' + s.birth_place].filter(Boolean).join(' '))}${line('Profession', s.occupation)}${line('Domicile', s.residence)}${line('Décès', [s.death_date, s.death_place && 'à ' + s.death_place].filter(Boolean).join(' '))}${line('Mention', s.marriage_note)}${line('Reconnaissance', s.recognition)}${line('Note', s.note)}</dl>${extra}</div>`;
+            <dl class="h-bk-dl">${line('Naissance', [s.birth_date, s.birth_place && 'à ' + s.birth_place].filter(Boolean).join(' '))}${line('Profession', s.occupation)}${line('Domicile', s.residence)}${line('Décès', [s.death_date, s.death_place && 'à ' + s.death_place].filter(Boolean).join(' '))}${line(SENS('Mention', 'mention'), s.marriage_note)}${line('Reconnaissance', s.recognition)}${line('Note', s.note)}</dl>${extra}</div>`;
     }
     async function showBooklet(token, id) {
         const st = S();
@@ -83,10 +84,10 @@
             <div class="h-bk-book">
                 <section class="h-bk-page h-bk-pagecover" data-bks="cover">${coverImg(d.design, b.media)}<span class="h-bk-rf">RÉPUBLIQUE FRANÇAISE</span><strong>LIVRET DE FAMILLE</strong>
                     <dl class="h-bk-dl">${top('Commune', d.commune)}${top('Département', d.department)}${top('Délivré le', d.issued)}${top('Numéro', d.number)}${top('Modèle', model)}${top('Officier d’état civil', d.officer)}${top('Détenteur', d.holder)}${top('Conservé', d.kept_at)}${top('État', d.condition)}</dl></section>
-                <section class="h-bk-page" data-bks="marriage"><h3>💍 Le mariage</h3><dl class="h-bk-dl">${top('Mariage civil', [d.marriage_date, d.marriage_place && 'à ' + d.marriage_place].filter(Boolean).join(' '))}${top('Officier', d.marriage_officer)}${top('Contrat', [d.contract_date, d.contract_notary && 'chez ' + d.contract_notary].filter(Boolean).join(' '))}${top('Mariage religieux', [d.religious_date, d.religious_parish && 'paroisse ' + d.religious_parish].filter(Boolean).join(' '))}${top('Divorce', [d.divorce_date, d.divorce_note].filter(Boolean).join(' — '))}</dl>
+                <section class="h-bk-page" data-bks="marriage"><h3>💍 Le mariage</h3><dl class="h-bk-dl">${top('Mariage civil', [d.marriage_date, d.marriage_place && 'à ' + d.marriage_place].filter(Boolean).join(' '))}${top(SENS('Officier', 'registrar'), d.marriage_officer)}${top('Contrat', [d.contract_date, d.contract_notary && 'chez ' + d.contract_notary].filter(Boolean).join(' '))}${top('Mariage religieux', [d.religious_date, d.religious_parish && 'paroisse ' + d.religious_parish].filter(Boolean).join(' '))}${top('Divorce', [d.divorce_date, d.divorce_note].filter(Boolean).join(' — '))}</dl>
                     ${!d.marriage_date && !d.marriage_place ? '<p class="muted">Date et lieu du mariage à recopier.</p>' : ''}</section>
                 <section class="h-bk-page h-bk-couple" data-bks="couple"><div>${slotHtml(d.husband, people, 'Époux')}<div class="h-bk-parents">${parents('husband')}</div></div><div>${slotHtml(d.wife, people, 'Épouse')}<div class="h-bk-parents">${parents('wife')}</div></div></section>
-                <section class="h-bk-page h-bk-wide" data-bks="children"><h3>${i18n('👶 Les enfants ({n})', {n: d.children.length})}</h3>${d.children.length ? `<div class="h-bk-children">${d.children.map((c, i) => slotHtml(c, people, `Enfant n°${i + 1}${c.sex ? (c.sex === 'F' ? ' · ' + i18n('fille') : ' · ' + i18n('garçon')) : ''}`)).join('')}</div>` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">👶</span><span class="empty-line-text">Aucun enfant recopié.</span></p>'}</section>
+                <section class="h-bk-page h-bk-wide" data-bks="children"><h3>${i18n('👶 Les enfants ({n})', {n: d.children.length})}</h3>${d.children.length ? `<div class="h-bk-children">${d.children.map((c, i) => slotHtml(c, people, `Enfant n°${i + 1}${c.sex ? (c.sex === 'F' ? ' · ' + i18n('fille', {ctx: 'girl'}) : ' · ' + i18n('garçon')) : ''}`)).join('')}</div>` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">👶</span><span class="empty-line-text">Aucun enfant recopié.</span></p>'}</section>
                 ${d.others.length ? `<section class="h-bk-page h-bk-wide" data-bks="others"><h3>👥 Autres personnes citées</h3><div class="h-bk-children">${d.others.map(c => slotHtml(c, people, 'Témoin / autre')).join('')}</div></section>` : ''}
                 ${d.mentions ? `<section class="h-bk-page h-bk-wide" data-bks="mentions"><h3>📝 Mentions</h3><p class="h-transcription">${nl(d.mentions)}</p></section>` : ''}
                 ${d.transcription ? `<section class="h-bk-page h-bk-wide" data-bks="transcription"><h3>✍️ Transcription intégrale</h3><p class="h-transcription">${nl(d.transcription)}</p></section>` : ''}
@@ -256,7 +257,7 @@
             <div class="form-grid">
                 ${field('written_name', 'Nom et prénoms (tels qu’écrits)', s.written_name, 'MARTIN Jean Baptiste')}
                 <div><span class="pk-lab">Fiche reliée</span>${window.LCNDA_PICKER.pickerField({name: 'bk_p_' + prefix.replace(/[^a-z0-9_]/gi, '_'), kind: 'person', value: p ? Number(p.id) : (Number(s.person_id) || null)})}<button type="button" class="link-button" data-bk-create>＋ créer la fiche avec ce qui est écrit</button></div>
-                ${child ? `<label>${i18n('Sexe')} <select name="sex"><option value="">—</option><option value="M" ${s.sex === 'M' ? 'selected' : ''}>garçon</option><option value="F" ${s.sex === 'F' ? 'selected' : ''}>fille</option></select></label>` : ''}
+                ${child ? `<label>${i18n('Sexe')} <select name="sex"><option value="">—</option><option value="M" ${s.sex === 'M' ? 'selected' : ''}>garçon</option><option value="F" ${s.sex === 'F' ? 'selected' : ''}>${SENS('fille', 'girl')}</option></select></label>` : ''}
                 ${field('birth_date', acc('Né(e) le', 'Naissance le'), s.birth_date, '12 mars 1888')}${field('birth_place', 'à', s.birth_place, 'Pernay')}
                 ${field('occupation', 'Profession', s.occupation)}${field('residence', 'Domicile', s.residence)}
                 ${field('death_date', acc('Décédé(e) le', 'Décès le'), s.death_date)}${field('death_place', 'à', s.death_place)}

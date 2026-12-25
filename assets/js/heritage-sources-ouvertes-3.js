@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
@@ -39,11 +40,11 @@
     const KIND_SITE = {cicr: 'cicr_pg', elu: 'sycomore', brevet: 'inpi_brevets19', these: 'biusante_theses', polytechnique: 'polytechnique', cths: 'cths', joconde: 'joconde', findagrave: 'findagrave', freecen: 'freecen', freebmd: 'freebmd', openarchives: 'openarchives', juste: 'yv_justes', arolsen: 'arolsen_fr', acte: 'antenati_nom', electeur: 'paris_electeurs', livre: 'archiveorg_local'};
     const SITE_KIND = {cicr_pg: 'cicr', sycomore: 'elu', senat_anciens: 'elu', inpi_brevets19: 'brevet', biusante_theses: 'these', biusante_bio: 'these', polytechnique: 'polytechnique', cths: 'cths', paris_ec: 'acte', paris_electeurs: 'electeur',
         joconde: 'joconde', archiveorg_local: 'livre', persee: 'livre', antenati_nom: 'acte', pares: 'acte', torre_tombo: 'acte', arolsen_fr: 'arolsen', openarchives: 'openarchives', geneteka: 'acte', freebmd: 'freebmd', freecen: 'freecen', banq: 'acte', bac_lac: 'acte', nara: 'acte', findagrave: 'findagrave', yv_justes: 'juste'};
-    const FIELD_LABEL = {last: 'Nom', first: 'Prénoms', name: 'Nom', birth_date: 'Date de naissance', birth_place: 'Lieu de naissance', death_date: 'Date du décès', death_place: 'Lieu du décès', unit: 'Unité (régiment…)', rank: 'Grade',
+    const FIELD_LABEL = {last: SENS('Nom', 'surname'), first: 'Prénoms', name: SENS('Nom', 'surname'), birth_date: 'Date de naissance', birth_place: 'Lieu de naissance', death_date: 'Date du décès', death_place: 'Lieu du décès', unit: 'Unité (régiment…)', rank: 'Grade',
         matricule: 'Matricule', camp: 'Camp', capture_date: 'Fait prisonnier le', capture_place: 'Fait prisonnier à', nationality: 'Armée', cote: 'Cote', mandates: 'Mandats', dept: 'Département, circonscription', group: 'Groupe', job: 'Profession',
         institution: 'Assemblée', number: 'N° du brevet', title: 'Titre', date: 'Date', inventor: 'Inventeur (déposant)', address: 'Adresse', duration: 'Durée', kind: 'Sorte', author: 'Auteur', year: 'Année', faculty: 'Faculté', note: 'Note',
         promotion: 'Promotion', entry: 'Entrée', exit: 'Sortie, corps', father: 'Père', societies: 'Sociétés savantes', museum: 'Musée', inventory: 'N° d’inventaire', technique: 'Matériaux, techniques', dims: 'Mesures', domain: 'Domaine',
-        birth: 'Naissance', death: 'Décès', burial: 'Inhumation', cemetery: 'Cimetière', plot: 'Emplacement', memorial: 'N° Find a Grave', relation: 'Lien avec le chef', condition: 'État civil', age: 'Âge', birth_county: 'Comté de naissance', piece: 'Pièce',
+        birth: 'Naissance', death: 'Décès', burial: 'Inhumation', cemetery: 'Cimetière', plot: SENS('Emplacement', 'plot'), memorial: 'N° Find a Grave', relation: 'Lien avec le chef', condition: 'État civil', age: 'Âge', birth_county: 'Comté de naissance', piece: 'Pièce',
         place: 'Lieu', country: 'Pays', file: 'N° de dossier', rescued: 'Personnes sauvées', document: 'Document', ref: 'Référence', type: 'Type d’acte', mother: 'Mère', spouse: 'Conjoint', archive: 'Archives', publisher: 'Éditeur', pages: 'Pages'};
     const FIELDS = {cicr: ['last', 'first', 'birth_date', 'birth_place', 'unit', 'rank', 'matricule', 'capture_date', 'capture_place', 'camp', 'nationality', 'cote'],
         elu: ['last', 'first', 'birth_date', 'birth_place', 'death_date', 'death_place', 'institution', 'mandates', 'dept', 'group', 'job'],
@@ -129,7 +130,7 @@
             if (st.rowsError) return `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">⚠️</span><span class="empty-line-text">${esc(st.rowsError)}</span></p>`;
             if (!st.rows.length) return `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📭</span><span class="empty-line-text">Aucune ligne lue.</span></p>`;
             return `<p class="ui-hint">${esc(A().plural ? A().plural(st.rows.length, 'ligne lue') : `${st.rows.length} lignes`)} · coche celles qui parlent de cette personne (le même nom est coché d’office).</p>
-                <div class="data-table-wrap so3-rows"><table class="data-table"><thead><tr><th></th><th>Nom</th><th>Événement</th><th>${i18n('Date')}</th><th>Lieu</th><th>${st.kind === 'freebmd' ? 'Réf.' : 'Rôle'}</th></tr></thead><tbody>
+                <div class="data-table-wrap so3-rows"><table class="data-table"><thead><tr><th></th><th>${SENS('Nom', 'surname')}</th><th>Événement</th><th>${i18n('Date')}</th><th>Lieu</th><th>${st.kind === 'freebmd' ? 'Réf.' : 'Rôle'}</th></tr></thead><tbody>
                 ${st.rows.slice(0, 300).map((x, i) => `<tr><td><label class="checkbox-line"><input type="checkbox" data-so3-row="${i}" ${st.picked.has(i) ? 'checked' : ''} aria-label="Ajouter cette ligne"></label></td><td>${esc(x.first)} <b>${esc(String(x.last).toUpperCase())}</b></td><td>${esc(x.type || TAGNAME[x.tag] || x.tag)}${['MARR', 'MARB'].includes(x.tag) ? ' <small class="muted">(dans la famille)</small>' : ''}</td><td>${esc(x.quarterText || x.date)}</td><td>${esc(x.place || x.district || '')}</td><td>${esc(st.kind === 'freebmd' ? i18n('vol. {nm} p. {x2}', {nm: String(x.vol), x2: String(x.page)}) : x.role)}</td></tr>`).join('')}</tbody></table></div>`;
         };
         const evHtml = () => st.evs.length ? `<fieldset class="so-props"><legend>Ce qui sera proposé sur la fiche (rien n’est remplacé)</legend>${st.evs.map((e, i) => `<label class="checkbox-line"><input type="checkbox" data-so3-ev="${i}" ${st.evOn.has(i) ? 'checked' : ''}><span>${esc(TAGNAME[e.tag] || e.label)}${e.tag === 'EVEN' || e.tag === 'POW' ? ` « ${esc(e.label)} »` : ''} : ${esc([e.date, e.place && `à ${e.place}`, e.note].filter(Boolean).join(' · ') || '—')}</span></label>`).join('')}

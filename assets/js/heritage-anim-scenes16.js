@@ -42,6 +42,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const T = (k, v) => (root.LCNDA_I18N?.t ? root.LCNDA_I18N.t(k, v) : String(k).replace(/\{(\w+)\}/g, (_, x) => v?.[x] ?? ''));
@@ -513,7 +514,7 @@
     /* ── 📮 la carte postale qui se retourne ── */
     SC.postale16 = {icon: '📮', label: 'La carte postale qui se retourne', kind: 'postcard', recipe: ['card'], dur: 22, defaults: {phases: ['recto', 'flip', 'verso', 'map'], title: ''},
         phases: [['recto', 'Le recto'], ['flip', 'Le retournement'], ['verso', 'Le verso et son texte'], ['map', 'La route de l’envoi']],
-        els: [ELT.title, elS('card', '📮', 'La carte', [['rect', 'Droite'], ['rounded', 'Coins ronds'], ['stamp', 'Bord dentelé']]), elT('text', '✍', 'Le texte écrit', {}), elS('route', '〰', 'La route', [['solid', 'Trait plein'], ['dashed', 'Tirets'], ['dotted', 'Pointillés']]), elT('places', '📍', 'Les lieux'), elS('stamp', '🏤', 'Le cachet', [['postmark', 'Cachet rond'], ['stamp', 'Timbre'], ['none', 'Rien']])],
+        els: [ELT.title, elS('card', '📮', 'La carte', [['rect', SENS('Droite', 'straight')], ['rounded', 'Coins ronds'], ['stamp', 'Bord dentelé']]), elT('text', '✍', 'Le texte écrit', {}), elS('route', '〰', 'La route', [['solid', 'Trait plein'], ['dashed', 'Tirets'], ['dotted', 'Pointillés']]), elT('places', '📍', 'Les lieux'), elS('stamp', '🏤', 'Le cachet', [['postmark', 'Cachet rond'], ['stamp', 'Timbre'], ['none', 'Rien']])],
         sample: () => ({card: {title: T('Souvenir de Royan'), date: '12 août 1912', text: T('Ma chère sœur, nous sommes bien arrivés, la mer est belle. Je t’embrasse. Jean'), writer: 'Jean MAZAUD', recipient: 'Louise MAZAUD', recto: null, verso: null, from: {n: 'Royan', lat: 45.62, lon: -1.03}, to: {n: 'Tulle', lat: 45.267, lon: 1.77}}}),
         async prep(s, st, W, H) { const cd = st.d.card; if (!cd) return; st.rec = await imgOf(cd.recto); st.ver = await imgOf(cd.verso); const pts = [cd.from, cd.to].filter(okLL); if (pts.length) { st.view = viewOf(pts, {x: 0, y: H * .15, w: W, h: H * .75}, .6); st.pts = pts.map(q => st.view.proj(q)); st.land = await landOf(st.view); } },
         async over(C) {
@@ -599,7 +600,7 @@
 
     /* ── 🌳 l'arbre en 3D qui tourne ── */
     SC.arbre3d16 = {icon: '🌳', label: 'L’arbre en 3D qui tourne', kind: 'tree3d', recipe: ['pid', 'gens'], dur: 20, defaults: {gens: 5, turns: 1, tilt: .5, title: ''},
-        els: [ELT.title, elS('nodes', '⚪', 'Les personnes', [['sphere', 'Boule'], ['disc', 'Disque'], ['square', 'Carré'], ['star', 'Étoile']]), elS('links', '〰', 'Les liens', [['solid', 'Trait plein'], ['dashed', 'Tirets']]), elT('names', '🏷', 'Les noms'), elS('levels', '⭕', 'Les étages', [['ring', 'Anneau'], ['plate', 'Plateau'], ['none', 'Rien']])],
+        els: [ELT.title, elS('nodes', '⚪', 'Les personnes', [['sphere', 'Boule'], ['disc', 'Disque'], ['square', 'Carré'], ['star', 'Étoile']]), elS('links', '〰', 'Les liens', [['solid', 'Trait plein'], ['dashed', 'Tirets']]), elT('names', '🏷', 'Les noms'), elS('levels', '⭕', 'Les étages', [['ring', 'Anneau'], ['plate', SENS('Plateau', 'disc')], ['none', 'Rien']])],
         sample: () => SC.adn16.sample(),
         async over(C) {
             const {s, st, P, W, H, pal} = C, rows = st.d.rows || []; if (!rows.length) return emptyMsg(C, T('Aucun ancêtre montrable.'));
@@ -839,7 +840,7 @@
 
     /* ── 🎀 le prénom transmis ── */
     SC.parrain16 = {icon: '🎀', label: 'Le prénom transmis', kind: 'prenomtransmis', recipe: ['name'], dur: 18, defaults: {name: '', chain: 0, title: ''},
-        els: [ELT.title, elT('first', '🔤', 'Le prénom'), elS('people', '👤', 'Les personnes', [['circle', 'Rond'], ['person', 'Silhouette'], ['square', 'Carré']]), elT('names', '🏷', 'Les noms'), elS('baton', '🎀', 'Le relais', [['ribbon', 'Ruban'], ['baton', 'Bâton'], ['star', 'Étoile']]), elT('roles', '🔗', 'Parrain, marraine')],
+        els: [ELT.title, elT('first', '🔤', 'Le prénom'), elS('people', '👤', 'Les personnes', [['circle', 'Rond'], ['person', 'Silhouette'], ['square', 'Carré']]), elT('names', '🏷', 'Les noms'), elS('baton', '🎀', 'Le relais', [['ribbon', 'Ruban'], ['baton', SENS('Bâton', 'baton')], ['star', 'Étoile']]), elT('roles', '🔗', 'Parrain, marraine')],
         sample: () => ({chains: [{first: 'Antoine', links: [['Antoine LACOMBE', 1740, ''], ['Antoine MAZAUD', 1765, 'parrain'], ['Antoine DURAND', 1792, 'parrain'], ['Antoine MAZAUD', 1821, 'parrain']].map(([name, by, role]) => ({name, by, role}))}]}),
         async over(C) {
             const {s, st, P, W, H, pal} = C, ch = (st.d.chains || [])[clamp(Math.round(num(s.chain) || 0), 0, Math.max(0, (st.d.chains || []).length - 1))]; if (!ch) return emptyMsg(C, T('Aucun prénom reçu d’un parrain ou d’une marraine (témoins de baptême notés « parrain », « marraine »).'));

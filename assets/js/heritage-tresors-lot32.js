@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -294,7 +295,7 @@
         host.innerHTML = `<p class="h-l21-note">${esc(i18n('Le même budget que celui de la cousinade (liste Cousinades › Budget) : les recettes, les dépenses, ce qui reste, et qui rembourse qui. Les noms de ceux qui ont payé restent à l’écran, jamais sur le papier.'))}</p>
             <form class="h-l21-panel h-l32-form h-tr-noprint" data-bc-pick data-lc-nosubmit><label class="is-wide">${esc(i18n('La cousinade'))}<select name="cid">${list.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.title || i18n('Cousinade'))}</option>`).join('')}</select></label></form>
             ${isRo ? '' : `<form class="h-l21-panel h-l32-form h-tr-noprint" data-bc-form data-lc-nosubmit><label class="is-wide">${esc(i18n('La ligne'))}<input name="label" maxlength="160" placeholder="${esc(i18n('ex. Location de la salle'))}"></label>
-                <div><span class="pk-lab">${esc(i18n('Sens'))}</span>${H().seg('dir', [['out', i18n('Dépense')], ['in', i18n('Recette')]], 'out')}</div><label>${esc(i18n('Montant (€)'))}<input name="amount" type="number" min="0" step="0.01"></label>
+                <div><span class="pk-lab">${esc(i18n('Sens'))}</span>${H().seg('dir', [['out', i18n('Dépense')], ['in', SENS('Recette', 'income')]], 'out')}</div><label>${esc(i18n('Montant (€)'))}<input name="amount" type="number" min="0" step="0.01"></label>
                 <label>${esc(i18n('Catégorie'))}<input name="cat" maxlength="60" placeholder="${esc(i18n('ex. repas'))}"></label><label>${esc(i18n('Qui a payé'))}<input name="who" maxlength="120" data-nosave></label>
                 <button type="submit" class="button">${esc(i18n('＋ Ajouter au budget'))}</button></form>`}
             <div data-bc-out></div><div class="h-l32-row h-tr-noprint"><button type="button" class="button secondary" data-tl-list="cousinades">${esc(i18n('🎉 Ouvrir la cousinade'))}</button></div>`;
@@ -303,7 +304,7 @@
         const sum = d => lines.filter(l => l.data.dir === d).reduce((a, l) => a + Number(l.data.amount || 0), 0);
         const draw = async () => { const r = await W.api('cousinade_v4b', {op: 'plan', id: cid}).catch(err => ({error: err})); if (r.error) { out.innerHTML = T.empty(r.error.message || String(r.error), {icon: '⛔'}); return; }
             lines = (r.items || []).filter(x => x.kind === 'budget'); const inn = sum('in'), outg = sum('out'), st = W.settle(lines.map(l => l.data));
-            out.innerHTML = `<div class="h-l32-row"><b>${esc(i18n('Recettes'))} : ${esc(W.money(inn))}</b><b>${esc(i18n('Dépenses'))} : ${esc(W.money(outg))}</b><b>${esc(i18n('Reste'))} : ${esc(W.money(inn - outg))}</b></div>
+            out.innerHTML = `<div class="h-l32-row"><b>${esc(SENS('Recettes', 'income'))} : ${esc(W.money(inn))}</b><b>${esc(i18n('Dépenses'))} : ${esc(W.money(outg))}</b><b>${esc(i18n('Reste'))} : ${esc(W.money(inn - outg))}</b></div>
                 ${lines.length ? `<div class="h-l32-wrap"><table class="h-l32-table"><thead><tr><th>${esc(i18n('La ligne'))}</th><th>${esc(i18n('Catégorie'))}</th><th>${esc(i18n('Montant (€)'))}</th><th>${esc(i18n('Qui a payé'))}</th><th>${esc(i18n('Payé'))}</th><th></th></tr></thead><tbody>
                 ${lines.map(l => `<tr data-bc="${l.id}"><td>${l.data.dir === 'in' ? '⬆' : '⬇'} ${esc(l.data.label)}</td><td>${esc(l.data.cat || '')}</td><td>${esc(W.money(l.data.amount))}</td><td>${esc(l.data.who || '')}</td>
                     <td><input type="checkbox" data-bc-paid ${l.data.paid ? 'checked' : ''} ${isRo ? 'disabled' : ''} aria-label="${esc(i18n('Payé'))}"></td><td>${isRo ? '' : `<button type="button" class="h-tr-link" data-bc-del>${esc(i18n('Supprimer'))}</button>`}</td></tr>`).join('')}</tbody></table></div>`
@@ -321,7 +322,7 @@
             try { const d = W.res(await W.post('cousinade_v4b_write', {op: 'item_delete', cousinade_id: cid, ids: [l.id]})); await draw();
                 W.undo(i18n('« {title} » supprimé.', {title: l.data.label}), async () => { for (const tok of d.undo || []) await W.post('restore_project', {undo: tok}); await draw(); }); } catch (err) { T.toast(err.message || String(err), 'error'); } });
         const pages = () => { const inn = sum('in'), outg = sum('out'), name = list.find(c => c.id === cid)?.title || '';
-            return W.textPage(i18n('Le budget de la cousinade'), [{t: name}, {h: i18n('Recettes')}, ...lines.filter(l => l.data.dir === 'in').map(l => ({t: `${l.data.label}${l.data.cat ? ' (' + l.data.cat + ')' : ''} : ${W.money(l.data.amount)}`})),
+            return W.textPage(i18n('Le budget de la cousinade'), [{t: name}, {h: SENS('Recettes', 'income')}, ...lines.filter(l => l.data.dir === 'in').map(l => ({t: `${l.data.label}${l.data.cat ? ' (' + l.data.cat + ')' : ''} : ${W.money(l.data.amount)}`})),
                 {h: i18n('Dépenses')}, ...lines.filter(l => l.data.dir === 'out').map(l => ({t: `${l.data.label}${l.data.cat ? ' (' + l.data.cat + ')' : ''} : ${W.money(l.data.amount)}${l.data.paid ? ' ✓' : ''}`})),
                 {h: i18n('Reste')}, {t: `${W.money(inn)} − ${W.money(outg)} = ${W.money(inn - outg)}`}]); };
         T.actions(host, {print: {attrs: 'data-l21-print', title: i18n('Le budget (aperçu, ⤓ PDF)'), run: () => H().print(i18n('Le budget de la cousinade'), pages())}, layout: async () => Z.layout(T, i18n('Le budget de la cousinade'), pages()[0])});

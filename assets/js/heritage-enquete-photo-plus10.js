@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {}, UI = () => window.LCNDA_UI || {}, K = () => window.LCNDA_EP_CORE10, X = () => ext.enquetePhotoAides || {};
     const T = (s, v) => { if (v) v = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Number.isInteger(x) && x >= 1000 && x <= 2200 ? String(x) : x])); return window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)); };
@@ -236,7 +237,7 @@
     }
 
     /* ═════════ 6. 🏷 le nom du lieu a changé ═════════ */
-    const MODS = {10: 'renommée', 20: 'créée', 21: 'rétablie', 30: 'supprimée', 31: 'fusionnée', 32: 'fusionnée (commune nouvelle)', 33: 'associée à une autre', 34: 'fusionnée', 41: 'changement de code', 50: 'changement de code', 70: 'devenue commune déléguée'};
+    const MODS = {10: 'renommée', 20: 'créée', 21: 'rétablie', 30: SENS('supprimée', 'abolished'), 31: 'fusionnée', 32: 'fusionnée (commune nouvelle)', 33: 'associée à une autre', 34: 'fusionnée', 41: 'changement de code', 50: 'changement de code', 70: 'devenue commune déléguée'};
     function placeName(api) {
         const pl = placeOf(api);
         const dg = dlgOpen({eyebrow: T('🏷 NOM DU LIEU'), title: T('Le nom du lieu a changé ?'), submitLabel: T('Fermer'), wide: true,

@@ -67,7 +67,7 @@ pas encore conçu ¦ not yet conceived ¦ aún no concebido ¦ noch nicht gezeug
 écarté ¦ excluded ¦ excluido ¦ ausgeschlossen ¦ escluso ¦ afastado ¦ wyłączony ¦ uitgesloten
 par représentation ¦ by representation ¦ por representación ¦ durch Repräsentation ¦ per rappresentazione ¦ por representação ¦ przez reprezentację ¦ bij plaatsvervulling
 de son chef, s’il vit ¦ in their own right, if alive ¦ por derecho propio, si vive ¦ aus eigenem Recht, falls lebend ¦ per diritto proprio, se vivo ¦ por direito próprio, se vivo ¦ we własnym imieniu, jeśli żyje ¦ uit eigen hoofde, indien in leven
-Retenu ¦ Applies ¦ Retenido ¦ Berufen ¦ Applicato ¦ Aplicado ¦ Powołany ¦ Geroepen
+Retenu ¦ Selected ¦ Seleccionado ¦ Ausgewählt ¦ Selezionato ¦ Selecionado ¦ Wybrane ¦ Gekozen
 Écarté par le conjoint ¦ Excluded by the spouse ¦ Excluido por el cónyuge ¦ Durch den Ehegatten ausgeschlossen ¦ Escluso dal coniuge ¦ Afastado pelo cônjuge ¦ Wyłączony przez małżonka ¦ Uitgesloten door de echtgenoot
 Écarté ¦ Excluded ¦ Excluido ¦ Ausgeschlossen ¦ Escluso ¦ Afastado ¦ Wyłączony ¦ Uitgesloten
 {name} : {share} (art. {art}). ¦ {name}: {share} (art. {art}). ¦ {name}: {share} (art. {art}). ¦ {name}: {share} (Art. {art}). ¦ {name}: {share} (art. {art}). ¦ {name}: {share} (art. {art}). ¦ {name}: {share} (art. {art}). ¦ {name}: {share} (art. {art}).
@@ -99,7 +99,7 @@ Les ordres d’héritiers (art. 734) : le premier qui a quelqu’un prend tout �
 Les héritiers trouvés ¦ Heirs found ¦ Los herederos encontrados ¦ Die gefundenen Erben ¦ Gli eredi trovati ¦ Os herdeiros encontrados ¦ Znalezieni spadkobiercy ¦ De gevonden erfgenamen
 🗂 Tables des successions (AD)… ¦ 🗂 Estate tables (departmental archives)… ¦ 🗂 Tablas de sucesiones (archivos)… ¦ 🗂 Nachlassverzeichnisse (Archive)… ¦ 🗂 Tavole delle successioni (archivi)… ¦ 🗂 Tabelas de sucessões (arquivos)… ¦ 🗂 Spisy spadków (archiwa)… ¦ 🗂 Nalatenschapstafels (archieven)…
 Lien avec le défunt ¦ Relationship to the deceased ¦ Parentesco con el difunto ¦ Verhältnis zum Verstorbenen ¦ Legame con il defunto ¦ Parentesco com o falecido ¦ Pokrewieństwo ze zmarłym ¦ Verwantschap met de overledene
-Vient ¦ Comes ¦ Viene ¦ Kommt ¦ Viene ¦ Vem ¦ Dziedziczy ¦ Komt
+Vient ¦ Inherits ¦ Hereda ¦ Erbt ¦ Eredita ¦ Herda ¦ Dziedziczy ¦ Erft
 Part ¦ Share ¦ Parte ¦ Anteil ¦ Quota ¦ Quota ¦ Udział ¦ Aandeel
 Statut retenu ¦ Status kept ¦ Estado retenido ¦ Festgehaltener Status ¦ Stato tenuto ¦ Estado retido ¦ Przyjęty stan ¦ Vastgehouden status
 ↔ Faire glisser le tableau pour voir les parts. ¦ ↔ Swipe the table to see the shares. ¦ ↔ Desliza la tabla para ver las partes. ¦ ↔ Tabelle verschieben, um die Anteile zu sehen. ¦ ↔ Fai scorrere la tabella per vedere le quote. ¦ ↔ Desliza a tabela para ver as quotas. ¦ ↔ Przesuń tabelę, aby zobaczyć udziały. ¦ ↔ Schuif de tabel om de aandelen te zien.
@@ -372,19 +372,19 @@ ascendante à la {n}e génération ¦ ascendant in the {n}th generation ¦ ascen
 ascendant à la {n}e génération ¦ ascendant in the {n}th generation ¦ ascendiente en la {n}.ª generación ¦ Vorfahre in der {n}. Generation ¦ ascendente alla {n}ª generazione ¦ ascendente na {n}.ª geração ¦ wstępny w {n}. pokoleniu ¦ voorouder in de {n}e generatie
 parente au {n}e degré ¦ relative in the {n}th degree ¦ pariente en {n}.º grado ¦ Verwandte im {n}. Grad ¦ parente di {n}° grado ¦ parente no {n}.º grau ¦ krewna w {n}. stopniu ¦ verwante in de {n}e graad
 parent au {n}e degré ¦ relative in the {n}th degree ¦ pariente en {n}.º grado ¦ Verwandter im {n}. Grad ¦ parente di {n}° grado ¦ parente no {n}.º grau ¦ krewny w {n}. stopniu ¦ verwant in de {n}e graad
-petit-fils ¦ grandson ¦ nieto ¦ Enkel ¦ nipote (di nonno) ¦ neto ¦ wnuk ¦ kleinzoon
-petite-fille ¦ granddaughter ¦ nieta ¦ Enkelin ¦ nipote (di nonna) ¦ neta ¦ wnuczka ¦ kleindochter
+petit-fils ¦ grandson ¦ nieto ¦ Enkel ¦ nipote (maschio, di nonni) ¦ neto ¦ wnuk ¦ kleinzoon
+petite-fille ¦ granddaughter ¦ nieta ¦ Enkelin ¦ nipote (femmina, di nonni) ¦ neta ¦ wnuczka ¦ kleindochter
 arrière-petit-fils ¦ great-grandson ¦ bisnieto ¦ Urenkel ¦ pronipote ¦ bisneto ¦ prawnuk ¦ achterkleinzoon
 arrière-petite-fille ¦ great-granddaughter ¦ bisnieta ¦ Urenkelin ¦ pronipote ¦ bisneta ¦ prawnuczka ¦ achterkleindochter
-arrière-arrière-petit-fils ¦ great-great-grandson ¦ tataranieto ¦ Ururenkel ¦ bis-pronipote ¦ trineto ¦ praprawnuk ¦ achter-achterkleinzoon
-arrière-arrière-petite-fille ¦ great-great-granddaughter ¦ tataranieta ¦ Ururenkelin ¦ bis-pronipote ¦ trineta ¦ praprawnuczka ¦ achter-achterkleindochter
-nièce ¦ niece ¦ sobrina ¦ Nichte ¦ nipote (figlia del fratello) ¦ sobrinha ¦ siostrzenica / bratanica ¦ nicht (dochter van broer of zus)
-petit-neveu ¦ great-nephew ¦ sobrino nieto ¦ Großneffe ¦ pronipote (del fratello) ¦ sobrinho-neto ¦ wnuk rodzeństwa ¦ achterneef (kleinzoon van broer of zus)
-petite-nièce ¦ great-niece ¦ sobrina nieta ¦ Großnichte ¦ pronipote (della sorella) ¦ sobrinha-neta ¦ wnuczka rodzeństwa ¦ achternicht (kleindochter van broer of zus)
-arrière-petit-neveu ¦ great-great-nephew ¦ sobrino bisnieto ¦ Urgroßneffe ¦ bis-pronipote (del fratello) ¦ sobrinho-bisneto ¦ prawnuk rodzeństwa ¦ achter-achterneef
-arrière-petite-nièce ¦ great-great-niece ¦ sobrina bisnieta ¦ Urgroßnichte ¦ bis-pronipote (della sorella) ¦ sobrinha-bisneta ¦ prawnuczka rodzeństwa ¦ achter-achternicht
-arrière-arrière-petit-neveu ¦ great-great-great-nephew ¦ sobrino tataranieto ¦ Ururgroßneffe ¦ tris-pronipote (del fratello) ¦ sobrinho-trineto ¦ praprawnuk rodzeństwa ¦ achter-achter-achterneef
-arrière-arrière-petite-nièce ¦ great-great-great-niece ¦ sobrina tataranieta ¦ Ururgroßnichte ¦ tris-pronipote (della sorella) ¦ sobrinha-trineta ¦ praprawnuczka rodzeństwa ¦ achter-achter-achternicht
+arrière-arrière-petit-fils ¦ great-great-grandson ¦ tataranieto ¦ Ururenkel ¦ trisnipote ¦ trineto ¦ praprawnuk ¦ achter-achterkleinzoon
+arrière-arrière-petite-fille ¦ great-great-granddaughter ¦ tataranieta ¦ Ururenkelin ¦ trisnipote ¦ trineta ¦ praprawnuczka ¦ achter-achterkleindochter
+nièce ¦ niece ¦ sobrina ¦ Nichte ¦ nipote (femmina, di zii) ¦ sobrinha ¦ siostrzenica / bratanica ¦ nicht (dochter van broer of zus)
+petit-neveu ¦ great-nephew ¦ sobrino nieto ¦ Großneffe ¦ pronipote ¦ sobrinho-neto ¦ wnuk rodzeństwa ¦ achterneef (kleinzoon van broer of zus)
+petite-nièce ¦ great-niece ¦ sobrina nieta ¦ Großnichte ¦ pronipote ¦ sobrinha-neta ¦ wnuczka rodzeństwa ¦ achternicht (kleindochter van broer of zus)
+arrière-petit-neveu ¦ great-great-nephew ¦ sobrino bisnieto ¦ Urgroßneffe ¦ bispronipote ¦ sobrinho-bisneto ¦ prawnuk rodzeństwa ¦ achter-achterneef
+arrière-petite-nièce ¦ great-great-niece ¦ sobrina bisnieta ¦ Urgroßnichte ¦ bispronipote ¦ sobrinha-bisneta ¦ prawnuczka rodzeństwa ¦ achter-achternicht
+arrière-arrière-petit-neveu ¦ great-great-great-nephew ¦ sobrino tataranieto ¦ Ururgroßneffe ¦ trispronipote ¦ sobrinho-trineto ¦ praprawnuk rodzeństwa ¦ achterachterachterneef
+arrière-arrière-petite-nièce ¦ great-great-great-niece ¦ sobrina tataranieta ¦ Ururgroßnichte ¦ trispronipote ¦ sobrinha-trineta ¦ praprawnuczka rodzeństwa ¦ achterachterachternicht
 cousin germain ¦ first cousin ¦ primo hermano ¦ Cousin ersten Grades ¦ cugino di primo grado ¦ primo direito ¦ kuzyn pierwszego stopnia ¦ volle neef
 cousine germaine ¦ first cousin ¦ prima hermana ¦ Cousine ersten Grades ¦ cugina di primo grado ¦ prima direita ¦ kuzynka pierwszego stopnia ¦ volle nicht
 fils de cousin germain ¦ son of a first cousin ¦ hijo de un primo hermano ¦ Sohn eines Cousins ersten Grades ¦ figlio di un cugino di primo grado ¦ filho de um primo direito ¦ syn kuzyna pierwszego stopnia ¦ zoon van een volle neef
@@ -401,8 +401,8 @@ arrière-grand-oncle ¦ great-great-uncle ¦ tío bisabuelo ¦ Urgroßonkel ¦ b
 arrière-grand-tante ¦ great-great-aunt ¦ tía bisabuela ¦ Urgroßtante ¦ bisprozia ¦ tia-bisavó ¦ siostra pradziadka ¦ overoudtante
 cousin germain d’un grand-parent ¦ first cousin of a grandparent ¦ primo hermano de un abuelo ¦ Cousin ersten Grades eines Großelternteils ¦ cugino di primo grado di un nonno ¦ primo direito de um avô ¦ kuzyn pierwszego stopnia dziadka ¦ volle neef van een grootouder
 cousine germaine d’un grand-parent ¦ first cousin of a grandparent ¦ prima hermana de un abuelo ¦ Cousine ersten Grades eines Großelternteils ¦ cugina di primo grado di un nonno ¦ prima direita de um avô ¦ kuzynka pierwszego stopnia dziadka ¦ volle nicht van een grootouder
-arrière-arrière-grand-oncle ¦ great-great-great-uncle ¦ tío tatarabuelo ¦ Ururgroßonkel ¦ trisprozio ¦ tio-trisavô ¦ brat prapradziadka ¦ bet-overoudoom
-arrière-arrière-grand-tante ¦ great-great-great-aunt ¦ tía tatarabuela ¦ Ururgroßtante ¦ trisprozia ¦ tia-trisavó ¦ siostra prapradziadka ¦ bet-overoudtante
+arrière-arrière-grand-oncle ¦ great-great-great-uncle ¦ tío tatarabuelo ¦ Ururgroßonkel ¦ trisprozio ¦ tio-trisavô ¦ brat prapradziadka ¦ betoveroudoom
+arrière-arrière-grand-tante ¦ great-great-great-aunt ¦ tía tatarabuela ¦ Ururgroßtante ¦ trisprozia ¦ tia-trisavó ¦ siostra prapradziadka ¦ betoveroudtante
 frère germain ¦ full brother ¦ hermano de doble vínculo ¦ Vollbruder ¦ fratello germano ¦ irmão germano ¦ brat rodzony ¦ volle broer
 sœur germaine ¦ full sister ¦ hermana de doble vínculo ¦ Vollschwester ¦ sorella germana ¦ irmã germana ¦ siostra rodzona ¦ volle zus
 demi-frère (même père) ¦ half-brother (same father) ¦ medio hermano (mismo padre) ¦ Halbbruder (gleicher Vater) ¦ fratellastro (stesso padre) ¦ meio-irmão (mesmo pai) ¦ brat przyrodni (ten sam ojciec) ¦ halfbroer (zelfde vader)
@@ -411,7 +411,7 @@ demi-frère (même mère) ¦ half-brother (same mother) ¦ medio hermano (misma 
 demi-sœur (même mère) ¦ half-sister (same mother) ¦ media hermana (misma madre) ¦ Halbschwester (gleiche Mutter) ¦ sorellastra (stessa madre) ¦ meia-irmã (mesma mãe) ¦ siostra przyrodnia (ta sama matka) ¦ halfzus (zelfde moeder)
 Père, mère, enfant ¦ Father, mother, child ¦ Padre, madre, hijo ¦ Vater, Mutter, Kind ¦ Padre, madre, figlio ¦ Pai, mãe, filho ¦ Ojciec, matka, dziecko ¦ Vader, moeder, kind
 Frère, sœur, grand-parent, petit-enfant ¦ Brother, sister, grandparent, grandchild ¦ Hermano, hermana, abuelo, nieto ¦ Bruder, Schwester, Großelternteil, Enkelkind ¦ Fratello, sorella, nonno, nipote ¦ Irmão, irmã, avô, neto ¦ Brat, siostra, dziadek, wnuk ¦ Broer, zus, grootouder, kleinkind
-Neveu, nièce, oncle, tante ¦ Nephew, niece, uncle, aunt ¦ Sobrino, sobrina, tío, tía ¦ Neffe, Nichte, Onkel, Tante ¦ Nipote, zio, zia ¦ Sobrinho, sobrinha, tio, tia ¦ Bratanek, siostrzenica, wuj, ciotka ¦ Neef, nicht, oom, tante
+Neveu, nièce, oncle, tante ¦ Nephew, niece, uncle, aunt ¦ Sobrino, sobrina, tío, tía ¦ Neffe, Nichte, Onkel, Tante ¦ Nipote, zio, zia ¦ Sobrinho, sobrinha, tio, tia ¦ Bratanek/siostrzeniec, bratanica/siostrzenica, wuj, ciotka ¦ Neef, nicht, oom, tante
 Cousin germain, petit-neveu, grand-oncle ¦ First cousin, great-nephew, great-uncle ¦ Primo hermano, sobrino nieto, tío abuelo ¦ Cousin ersten Grades, Großneffe, Großonkel ¦ Cugino di primo grado, pronipote, prozio ¦ Primo direito, sobrinho-neto, tio-avô ¦ Kuzyn pierwszego stopnia, wnuk rodzeństwa, brat dziadka ¦ Volle neef, achterneef, oudoom
 Enfant de cousin germain ¦ Child of a first cousin ¦ Hijo de primo hermano ¦ Kind eines Cousins ersten Grades ¦ Figlio di cugino di primo grado ¦ Filho de primo direito ¦ Dziecko kuzyna pierwszego stopnia ¦ Kind van een volle neef
 Cousin issu de germains (limite) ¦ Second cousin (limit) ¦ Primo segundo (límite) ¦ Cousin zweiten Grades (Grenze) ¦ Cugino di secondo grado (limite) ¦ Primo em segundo grau (limite) ¦ Kuzyn drugiego stopnia (granica) ¦ Achterneef via overgrootouders (grens)
@@ -488,7 +488,7 @@ Seul un dossier clos peut être archivé. ¦ Only a closed file can be archived.
 Mode consultation : les dossiers de succession ne se montrent pas. ¦ Viewing mode: estate files are not shown. ¦ Modo consulta: los expedientes de sucesión no se muestran. ¦ Ansichtsmodus: Nachlassakten werden nicht angezeigt. ¦ Modalità consultazione: i fascicoli di successione non sono mostrati. ¦ Modo consulta: os processos de sucessão não são mostrados. ¦ Tryb przeglądania: teczki spadkowe nie są pokazywane. ¦ Raadpleegmodus: nalatenschapsdossiers worden niet getoond.
 Rien à noter. ¦ Nothing to note. ¦ Nada que anotar. ¦ Nichts zu notieren. ¦ Niente da annotare. ¦ Nada a anotar. ¦ Nic do zapisania. ¦ Niets te noteren.
 Calcul manquant. ¦ Calculation missing. ¦ Falta el cálculo. ¦ Berechnung fehlt. ¦ Calcolo mancante. ¦ Cálculo em falta. ¦ Brak obliczenia. ¦ Berekening ontbreekt.
-Dossiers ¦ Files ¦ Expedientes ¦ Akten ¦ Pratiche ¦ Processos ¦ Sprawy ¦ Dossiers
+Dossiers ¦ Folders ¦ Carpetas ¦ Ordner ¦ Cartelle ¦ Pastas ¦ Foldery ¦ Mappen
 Héritiers à contacter ¦ Heirs to contact ¦ Herederos por contactar ¦ Zu kontaktierende Erben ¦ Eredi da contattare ¦ Herdeiros a contactar ¦ Spadkobiercy do kontaktu ¦ Te contacteren erfgenamen
 Que montrer ¦ What to show ¦ Qué mostrar ¦ Was zeigen ¦ Cosa mostrare ¦ O que mostrar ¦ Co pokazać ¦ Wat tonen
 Lecture des héritiers… ¦ Reading the heirs… ¦ Leyendo los herederos… ¦ Erben werden gelesen… ¦ Lettura degli eredi… ¦ A ler os herdeiros… ¦ Wczytywanie spadkobierców… ¦ Erfgenamen lezen…
@@ -706,7 +706,7 @@ Le défunt reste dans son dossier. ¦ The deceased stays in their file. ¦ El di
 🧑‍🤝‍🧑 Personnes ¦ 🧑‍🤝‍🧑 People ¦ 🧑‍🤝‍🧑 Personas ¦ 🧑‍🤝‍🧑 Personen ¦ 🧑‍🤝‍🧑 Persone ¦ 🧑‍🤝‍🧑 Pessoas ¦ 🧑‍🤝‍🧑 Osoby ¦ 🧑‍🤝‍🧑 Personen
 Dossiers de succession (usage successoral seulement) ¦ Estate files (probate use only) ¦ Expedientes de sucesión (solo uso sucesorio) ¦ Nachlassakten (nur bei Nutzung als Erbenermittler) ¦ Fascicoli di successione (solo uso successorio) ¦ Processos de sucessão (só uso sucessório) ¦ Teczki spadkowe (tylko w użyciu spadkowym) ¦ Nalatenschapsdossiers (alleen bij gebruik als erfgenamenzoeker)
 # Zone « successoral » : 🔎 introuvable / 🔇 ne répond pas (état de contact d’un héritier, migration 92) ; 🔒 fiches confidentielles non comptées (réglage)
-Introuvable ¦ Untraceable ¦ Ilocalizable ¦ Unauffindbar ¦ Irreperibile ¦ Não localizado ¦ Nie do odnalezienia ¦ Onvindbaar
+Introuvable ¦ Not found ¦ No encontrado ¦ Nicht gefunden ¦ Non trovato ¦ Não encontrado ¦ Nie znaleziono ¦ Niet gevonden
 Ne répond pas ¦ Not responding ¦ No responde ¦ Antwortet nicht ¦ Non risponde ¦ Não responde ¦ Nie odpowiada ¦ Reageert niet
 introuvable ¦ untraceable ¦ ilocalizable ¦ unauffindbar ¦ irreperibile ¦ não localizado ¦ nie do odnalezienia ¦ onvindbaar
 ne répond pas ¦ not responding ¦ no responde ¦ antwortet nicht ¦ non risponde ¦ não responde ¦ nie odpowiada ¦ reageert niet
@@ -798,7 +798,7 @@ Passer à « Remis au notaire » ¦ Switch to “Handed to the notary” ¦ Pasa
 🖨 Imprimer quand même ¦ 🖨 Print anyway ¦ 🖨 Imprimir de todos modos ¦ 🖨 Trotzdem drucken ¦ 🖨 Stampa comunque ¦ 🖨 Imprimir mesmo assim ¦ 🖨 Drukuj mimo to ¦ 🖨 Toch afdrukken
 Montant ¦ Amount ¦ Importe ¦ Betrag ¦ Importo ¦ Montante ¦ Kwota ¦ Bedrag
 non signé ¦ not signed ¦ sin firmar ¦ nicht unterschrieben ¦ non firmato ¦ não assinado ¦ niepodpisana ¦ niet ondertekend
-Commission ¦ Commission ¦ Comisión ¦ Provision ¦ Commissione ¦ Comissão ¦ Prowizja ¦ Commissie
+Commission ¦ Commission ¦ Comisión ¦ Provision ¦ Commissione ¦ Comissão ¦ Prowizja ¦ Provisie
 Reste à l’héritier ¦ Left to the heir ¦ Queda para el heredero ¦ Bleibt dem Erben ¦ Resta all’erede ¦ Fica para o herdeiro ¦ Zostaje dla spadkobiercy ¦ Blijft voor de erfgenaam
 Arrondi au centime : chaque part est arrondie au centime inférieur, puis les centimes qui restent vont aux parts qui en ont perdu le plus. Le total tombe juste. ¦ Rounded to the cent: each share is rounded down to the cent, then the remaining cents go to the shares that lost the most. The total comes out exact. ¦ Redondeo al céntimo: cada parte se redondea al céntimo inferior y los céntimos que sobran van a las partes que más han perdido. El total cuadra. ¦ Auf den Cent gerundet: Jeder Anteil wird auf den Cent abgerundet, die übrigen Cents gehen an die Anteile, die am meisten verloren haben. Die Summe stimmt genau. ¦ Arrotondato al centesimo: ogni quota è arrotondata al centesimo inferiore, poi i centesimi che restano vanno alle quote che ne hanno persi di più. Il totale torna esatto. ¦ Arredondado ao cêntimo: cada quota é arredondada ao cêntimo inferior e os cêntimos que sobram vão para as quotas que mais perderam. O total bate certo. ¦ Zaokrąglenie do grosza: każdy udział jest zaokrąglany w dół do grosza, a pozostałe grosze trafiają do udziałów, które straciły najwięcej. Suma się zgadza. ¦ Afgerond op de cent: elk deel wordt naar beneden afgerond op de cent, de resterende centen gaan naar de delen die het meest verloren. Het totaal klopt precies.
 Tape l’actif net en euros pour voir la part de chacun. ¦ Type the net assets in euros to see each person’s share. ¦ Escribe el activo neto en euros para ver la parte de cada uno. ¦ Gib das Nettovermögen in Euro ein, um den Anteil jedes Einzelnen zu sehen. ¦ Scrivi l’attivo netto in euro per vedere la quota di ciascuno. ¦ Escreve o ativo líquido em euros para ver a quota de cada um. ¦ Wpisz czyste aktywa w euro, aby zobaczyć udział każdego. ¦ Typ het netto-actief in euro om het deel van ieder te zien.
@@ -922,7 +922,7 @@ Les parts ne totalisent pas 1 : à revoir ¦ The shares do not add up to 1: to c
 Aucune échéance en retard ¦ No overdue deadline ¦ Ningún vencimiento atrasado ¦ Keine überfällige Frist ¦ Nessuna scadenza in ritardo ¦ Nenhum prazo em atraso ¦ Brak zaległych terminów ¦ Geen achterstallige termijn
 Remis au notaire avec {miss} manque(s) et {warn} point(s) à revoir ({what}) ¦ Handed to the notary with {miss} missing and {warn} point(s) to check ({what}) ¦ Entregado al notario con {miss} falta(s) y {warn} punto(s) por revisar ({what}) ¦ Dem Notar übergeben mit {miss} Fehlstelle(n) und {warn} zu prüfenden Punkt(en) ({what}) ¦ Consegnato al notaio con {miss} mancanza/e e {warn} punto/i da rivedere ({what}) ¦ Entregue ao notário com {miss} falta(s) e {warn} ponto(s) a rever ({what}) ¦ Przekazano notariuszowi z brakami: {miss} i punktami do sprawdzenia: {warn} ({what}) ¦ Overhandigd aan de notaris met {miss} ontbrekend(e) en {warn} na te kijken punt(en) ({what})
 Madame ¦ Madam ¦ Señora ¦ Frau ¦ Signora ¦ Senhora ¦ Pani ¦ Mevrouw
-Monsieur ¦ Sir ¦ Señor ¦ Herr ¦ Signore ¦ Senhor ¦ Pan ¦ Meneer
+Monsieur ¦ Mr ¦ Señor ¦ Herr ¦ Signore ¦ Senhor ¦ Pan ¦ Meneer
 Tes photos, actes, lettres de A à Z, rangés en dossiers. ¦ Your photos, records, letters from A to Z, filed in folders. ¦ Tus fotos, actas, cartas de la A a la Z, ordenadas en carpetas. ¦ Deine Fotos, Urkunden, Briefe von A bis Z, in Ordnern abgelegt. ¦ Le tue foto, atti, lettere dalla A alla Z, ordinati in cartelle. ¦ As tuas fotos, registos, cartas de A a Z, arrumados em pastas. ¦ Twoje zdjęcia, akty, listy od A do Z, ułożone w folderach. ¦ Je foto’s, akten, brieven van A tot Z, in mappen geordend.
 Lettres à ouvrir plus tard, recettes, musée de famille. ¦ Letters to open later, recipes, family museum. ¦ Cartas para abrir más tarde, recetas, museo familiar. ¦ Briefe zum späteren Öffnen, Rezepte, Familienmuseum. ¦ Lettere da aprire più tardi, ricette, museo di famiglia. ¦ Cartas para abrir mais tarde, receitas, museu de família. ¦ Listy do otwarcia później, przepisy, muzeum rodzinne. ¦ Brieven om later te openen, recepten, familiemuseum.
 Fiches thématiques : un métier, une guerre, un village. ¦ Thematic cards: a trade, a war, a village. ¦ Fichas temáticas: un oficio, una guerra, un pueblo. ¦ Themenblätter: ein Beruf, ein Krieg, ein Dorf. ¦ Schede tematiche: un mestiere, una guerra, un paese. ¦ Fichas temáticas: um ofício, uma guerra, uma aldeia. ¦ Karty tematyczne: zawód, wojna, wieś. ¦ Themafiches: een beroep, een oorlog, een dorp.

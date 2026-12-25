@@ -17,6 +17,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m)));
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
@@ -204,7 +205,7 @@ ${txt(60, 912, T('{n} événement(s) de la famille dans la commune', {n: cnt.n})
                     <span class="clp-ud"><button type="button" class="cl-ib" data-clp-hi="${esc(c.code)}" aria-pressed="${cfg.hi === c.code}" title="${esc(T('Mettre en avant'))}" aria-label="${esc(T('Mettre en avant « {n} »', {n: c.title || c.name}))}">★</button><button type="button" class="cl-ib" data-clp-up="${i}" aria-label="${esc(T('Monter'))}">▲</button><button type="button" class="cl-ib" data-clp-dn="${i}" aria-label="${esc(T('Descendre'))}">▼</button><button type="button" class="cl-ib" data-clp-del="${i}" aria-label="${esc(T('Retirer « {n} »', {n: c.title || c.name}))}">×</button></span></li>`).join('')}</ol></details>
               <details class="cl-sec" open><summary>${esc(T('Échelle et style'))}</summary>
                 ${chk('same', 'Même échelle pour toutes les cases', cfg.same)}<br>${chk('sameStyle', 'Même style pour toutes les cases', cfg.sameStyle)}<br>${chk('only', 'Seulement les événements de cette commune', cfg.only)}
-                <div class="cl-row"><span class="cl-k">${esc(T('Montrer'))}</span>${seg('show', [['carte', 'Comme la carte'], ['points', 'Points'], ['chaleur', T('Chaleur', {ctx: 'carto'})]], cfg.show)}</div></details>
+                <div class="cl-row"><span class="cl-k">${esc(T('Montrer'))}</span>${seg('show', [['carte', 'Comme la carte'], ['points', SENS('Points', 'points')], ['chaleur', T('Chaleur', {ctx: 'carto'})]], cfg.show)}</div></details>
               <details class="cl-sec" open><summary>${esc(T('Grille'))}</summary>
                 <div class="cl-row"><span class="cl-k">${esc(T('Colonnes'))}</span>${seg('cols', [1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), cfg.cols)}</div>
                 <div class="cl-row"><span class="cl-k">${esc(T('Écart'))}</span><input type="range" min="0" max="40" value="${cfg.gap}" data-clp-k="gap" aria-label="${esc(T('Écart entre les cases'))}"><output>${cfg.gap}</output></div>

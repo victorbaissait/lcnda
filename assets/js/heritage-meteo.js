@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -94,7 +95,7 @@
         if (regional && rr >= 0.3 && !(ww & 8)) { title = icon === '🌧️' || icon === '🌦️' ? 'Gris, de la pluie dans la région' : title; verb = 'il a plu dans la région'; }
         if (r?.reliability === 'coarse') {
             const mean = tn != null && tx != null ? (tn + tx) / 2 : tx;
-            const adj = mean == null ? 'variable' : mean < 0 ? 'très froid' : mean < 5 ? 'froid' : mean < 11 ? 'frais' : mean < 19 ? 'doux' : mean < 25 ? 'chaud' : 'très chaud';
+            const adj = mean == null ? 'variable' : mean < 0 ? 'très froid' : mean < 5 ? 'froid' : mean < 11 ? SENS('frais', 'cool') : mean < 19 ? SENS('doux', 'mild') : mean < 25 ? 'chaud' : 'très chaud';
             return {icon, adj, title: i18n('Sans doute {temps}', {temps: i18n(adj)}), desc: tn != null && tx != null ? i18n(rr >= 2 ? 'Entre {a} et {b}, peut-être de la pluie.' : 'Entre {a} et {b}.', {a: T(tn, s, false).replace('°', ''), b: T(tx, s)}) : '', verb: `il faisait sans doute ${adj}`};
         }
         const parts = [];
@@ -468,7 +469,7 @@
     const curiousText = (c, g) => {
         // ✍️ accordé avec la fiche (app-accord.js) ; sans réglage, une fiche ni homme ni femme reste au masculin, comme avant
         const ac = w => window.LCNDA_ACCORD?.accord ? window.LCNDA_ACCORD.accord(g, w + '(e)', {before: w}) : w + (g === 'female' ? 'e' : '');
-        const verb = {BIRT: ac('Né'), BAPM: ac('Baptisé'), CHR: ac('Baptisé'), MARR: ac('Marié'), DEAT: ac('Décédé'), BURI: ac('Inhumé')}[c.tag] || 'Ce jour-là';
+        const verb = {BIRT: ac('Né'), BAPM: ac('Baptisé'), CHR: ac('Baptisé'), MARR: ac(SENS('Marié', 'married')), DEAT: ac('Décédé'), BURI: ac('Inhumé')}[c.tag] || 'Ce jour-là';
         if (c.kind === 'coldest_day') return `🥶 ${verb} le jour le plus froid de l’hiver ${c.season} à ${c.town}.`;
         if (c.kind === 'coldest_week') return `🥶 ${verb} pendant la semaine la plus froide de l’hiver ${c.season} à ${c.town}.`;
         if (c.kind === 'hottest_day') return `🥵 ${verb} le jour le plus chaud de l’été ${c.season} à ${c.town}.`;

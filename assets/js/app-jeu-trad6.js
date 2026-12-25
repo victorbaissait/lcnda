@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const Z = window.LCNDA_JEUX_TRAD; if (!Z) return;
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -120,7 +121,7 @@
         hist: ['Une idée à nous, sur un acte inventé. Les vrais actes de naissance, de mariage et de décès sont tenus par les mairies en France depuis 1792.', {fr: 'État_civil', en: 'Civil_registration'}],
         players: {min: 1, max: 2, def: 1}, marks: false,
         fields: [
-            {k: 'cut', label: 'Morceaux', type: 'select', choices: [['2x3', '6, pour les petits'], ['3x4', '12'], ['4x5', '20'], ['5x7', '35, difficile']], def: '3x4', group: 'forme'},
+            {k: 'cut', label: SENS('Morceaux', 'pieces'), type: 'select', choices: [['2x3', '6, pour les petits'], ['3x4', '12'], ['4x5', '20'], ['5x7', '35, difficile']], def: '3x4', group: 'forme'},
             {k: 'act', label: 'L’acte', type: 'radio', choices: [['n', 'Naissance, 1842', 'un acte inventé'], ['m', 'Mariage, 1868', 'un acte inventé'], ['d', 'Décès, 1884', 'un acte inventé'], ['base', 'Un acte de ma base, au hasard', '✓ tes propres photos d’actes se déchirent toutes seules · ✗ il faut au moins un acte dans ta base'], ['moi', 'L’image que je choisis', '✓ n’importe quel document de la famille · ✗ une vieille écriture peut être dure à lire']], def: 'n', group: 'donnees'},
             {k: 'img', label: 'L’image à déchirer', type: 'media', group: 'donnees', when: c => c.act === 'moi'},
             {k: 'auto', label: 'L’image tirée au sort', type: 'media', group: 'donnees', adv: true, when: () => false},
@@ -134,7 +135,7 @@
             {k: 'worn', label: 'Une page aux bords rongés', type: 'check', def: false, group: 'forme', adv: true, look: true},
             {k: 'gone', label: 'Morceaux perdus', type: 'select', choices: [['0', 'Aucun'], ['1', '1'], ['2', '2'], ['3', '3']], def: '0', group: 'forme', adv: true, when: c => c.cut !== '2x3', help: 'Ils manquent dans le bas de la page : la réponse reste lisible.'},
             {k: 'ink', label: 'L’encre', type: 'select', choices: [['noir', 'Noire'], ['bleu', 'Bleue']], def: 'noir', group: 'couleurs', adv: true, look: true, when: c => ['n', 'm', 'd'].includes(c.act)},
-            {k: 'hand', label: 'L’écriture', type: 'piece', choices: [['droite', 'Droite'], ['italique', 'Penchée']], def: 'droite', group: 'textes', adv: true, look: true, when: c => ['n', 'm', 'd'].includes(c.act),
+            {k: 'hand', label: 'L’écriture', type: 'piece', choices: [['droite', SENS('Droite', 'upright')], ['italique', 'Penchée']], def: 'droite', group: 'textes', adv: true, look: true, when: c => ['n', 'm', 'd'].includes(c.act),
                 sw: (D, g, v, w, h) => { D.txt(g, 'Aa', w / 2, h / 2 + 2, 40, {w: v === 'italique' ? 'italic 600' : '600'}); }},
             {k: 'around', label: 'Autour de la page', type: 'matter', choices: MOTIFS.filter(x => ['uni', 'hachures', 'quadrille'].includes(x[0])).map(x => (x[0] === 'uni' ? ['uni', 'Rien'] : x)), def: 'uni', group: 'fond', adv: true, look: true},
             {k: 'ask', label: 'La question', type: 'select', choices: [['app', 'Celle du programme'], ['moi', 'La mienne'], ['non', 'Pas de question']], def: 'app', group: 'donnees', adv: true},

@@ -10,6 +10,7 @@
  * Vérifié côté serveur par lib/blocs_communs5.php. Chaque geste : ↶ Annuler. Essais : tests/test-blocs-communs56.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -243,7 +244,7 @@
         const L = loaded(c); if (L.wait) return mine.html + wait(L.wait) + t; if (L.err) return mine.html + failed(L.err) + t;
         const AF = window.LCNDA_AUTREFOIS, lines = [];
         if (AF?.worth) {
-            const one = AF.worth({ok: true, kind: 'plain', value: 1}, y), e = one?.era, unit = e === 'livre' ? T('sous') : e === 'franc' ? T('francs') : e === 'nf' ? T('francs') : '€';
+            const one = AF.worth({ok: true, kind: 'plain', value: 1}, y), e = one?.era, unit = e === 'livre' ? T('sous', {ctx: 'sous'}) : e === 'franc' ? T('francs') : e === 'nf' ? T('francs') : '€';
             const per = x => (e === 'livre' ? x * 20 : x); // en sous avant 1795
             if (one?.bread) lines.push(['🥖', `${esc(T('1 kg de pain ordinaire ≈ {p} {u}', {p: nf(per(1 / one.bread), 2), u: unit}))} <small class="muted">${esc(T('(ordre de grandeur, France)'))}</small> ${srcLink(H, AF.SOURCE_URL, 'Insee', o)}`]);
             const sols = A().journalierWageSols ? A().journalierWageSols(Math.min(y, 2001)) : 0;
@@ -338,7 +339,7 @@
         '01': [['Francoprovençal (bressan, bugiste)', 'Francoprovençal']], '02': [['Picard', 'Picard (langue)']], '03': [['Bourbonnais (oïl) et occitan auvergnat au sud', 'Bourbonnais (langue)']], '04': [['Occitan provençal et vivaro-alpin', OC]], '05': [['Occitan vivaro-alpin', 'Vivaro-alpin']], '06': [['Occitan provençal (niçois)', 'Niçois']],
         '07': [['Occitan vivaro-alpin', 'Vivaro-alpin']], '08': [['Champenois et wallon (pointe de Givet)', 'Champenois']], '09': [['Occitan languedocien', 'Languedocien']], '10': [['Champenois', 'Champenois']], '11': [['Occitan languedocien', 'Languedocien']], '12': [['Occitan languedocien (rouergat)', 'Languedocien']],
         '13': [['Occitan provençal', 'Provençal']], '14': [['Normand', 'Normand']], '15': [['Occitan auvergnat et languedocien', 'Auvergnat']], '16': [['Poitevin-saintongeais et occitan limousin à l’est', 'Poitevin-saintongeais']], '17': [['Saintongeais', 'Poitevin-saintongeais']], '18': [['Berrichon (oïl)', 'Berrichon']],
-        '19': [['Occitan limousin', 'Limousin (dialecte)']], '2A': [['Corse', 'Corse (langue)']], '2B': [['Corse', 'Corse (langue)']], '20': [['Corse', 'Corse (langue)']], '21': [['Bourguignon', 'Bourguignon (langue)']], '22': [['Breton à l’ouest, gallo à l’est', 'Breton']], '23': [['Occitan limousin (marchois au nord)', 'Limousin (dialecte)']],
+        '19': [['Occitan limousin', 'Limousin (dialecte)']], '2A': [[SENS('Corse', 'corsican'), 'Corse (langue)']], '2B': [[SENS('Corse', 'corsican'), 'Corse (langue)']], '20': [[SENS('Corse', 'corsican'), 'Corse (langue)']], '21': [['Bourguignon', 'Bourguignon (langue)']], '22': [['Breton à l’ouest, gallo à l’est', 'Breton']], '23': [['Occitan limousin (marchois au nord)', 'Limousin (dialecte)']],
         '24': [['Occitan limousin et languedocien (périgourdin)', OC]], '25': [['Franc-comtois', 'Franc-comtois']], '26': [['Occitan vivaro-alpin, francoprovençal au nord', 'Vivaro-alpin']], '27': [['Normand', 'Normand']], '28': [['Langue d’oïl (beauceron, percheron)', OIL]], '29': [['Breton', 'Breton']],
         '30': [['Occitan languedocien et provençal', 'Languedocien']], '31': [['Occitan languedocien et gascon', 'Languedocien']], '32': [['Occitan gascon', 'Gascon']], '33': [['Occitan gascon, saintongeais au nord', 'Gascon']], '34': [['Occitan languedocien', 'Languedocien']], '35': [['Gallo', 'Gallo']],
         '36': [['Berrichon (oïl)', 'Berrichon']], '37': [['Tourangeau (oïl)', OIL]], '38': [['Francoprovençal (dauphinois), occitan au sud', 'Francoprovençal']], '39': [['Franc-comtois et francoprovençal', 'Franc-comtois']], '40': [['Occitan gascon', 'Gascon']], '41': [['Langue d’oïl (orléanais, solognot)', OIL]],

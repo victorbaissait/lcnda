@@ -17,6 +17,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS, A = () => window.LCNDA_APP;
@@ -449,7 +450,7 @@
             options: [C('barH', 'Hauteur des lignes', 'range', {min: 10, max: 200, def: 34}), C('lineW', 'Épaisseur des traits', 'range', {min: .5, max: 8, step: .5, def: 2})]},
         conscripts: {icon: '🧍', label: 'Silhouettes des conscrits (à leur taille)', group: 'Généalogie', render: conscripts, noLegend: true, vector: true, noCrit: true, sample: sampleConscripts,
             help: 'Les hommes de la famille dessinés à leur taille notée au conseil de révision (registres matricules), sur une toise en centimètres, avec la moyenne.',
-            grids: [{key: 'rows', label: 'Les conscrits', cols: [C('name', 'Nom'), C('height', 'Taille', 'number', {unit: 'cm'}), C('year', 'Classe (année)'), C('note', 'Note')]}],
+            grids: [{key: 'rows', label: 'Les conscrits', cols: [C('name', 'Nom'), C('height', SENS('Taille', 'height'), 'number', {unit: 'cm'}), C('year', 'Classe (année)'), C('note', 'Note')]}],
             options: [C('sort', 'Ordre', 'select', {choices: [['', 'Comme le tableau'], ['height', 'Du plus grand au plus petit'], ['year', 'Par année']]}), C('mean', 'Ligne de la moyenne', 'check', {def: true}), C('scale', 'Échelle', 'range', {min: .5, max: 3, step: .05, def: 1.15}), C('color', 'Couleur', 'color', {def: '#4e79a7'})]},
         directline: {icon: '⇈', label: 'Lignée directe (de père en père, de mère en mère)', group: 'Généalogie', render: directline, noLegend: true, vector: true, noCrit: true, sample: sampleDirect,
             help: 'Deux colonnes qui montent depuis moi : à gauche le père, son père, son père… (le nom de famille qui se transmet) ; à droite la mère, sa mère, sa mère…',

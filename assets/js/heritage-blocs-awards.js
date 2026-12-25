@@ -6,6 +6,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART, ext = window.LCNDA_EXT || {}, BL = ext.blocs; if (!ART?.define || !BL?.open) return;
     const A = () => window.LCNDA_APP, U = ART.util, esc = U.esc;
@@ -69,7 +70,7 @@
                 {key: 'for_items', label: 'Une œuvre, une invention, une équipe… (fiche)', short: 'Pour', type: 'items', star: true},
                 {key: 'for_animal', label: 'Un animal 🐾 (ou une autre personne)', short: 'Avec', type: 'person', star: true, roleWord: 'récompensé'}]},
             {key: 'source', label: 'Source', icon: '📚', zone: 'right', fields: [
-                {key: 'source_per', label: 'Journal', type: 'periodical', star: true},
+                {key: 'source_per', label: SENS('Journal', 'newspaper'), type: 'periodical', star: true},
                 {key: 'source', label: 'Où c’est écrit', short: 'Source', type: 'text', star: true, ph: 'La Montagne, 17 août 1971 · JO n°, page'}]},
             {key: 'notes', label: 'Notes', icon: '📝', zone: 'right', fields: [{key: 'notes', label: 'Notes', type: 'longtext', star: true, bare: true}]}],
         listExtra: [BL.OWNER_COL, {key: 'c_cat', label: 'Catégorie', type: 'computed', view: 'bl_aw_cat'}, {key: 'c_event', label: 'Épreuve · performance', type: 'computed', view: 'bl_aw_event'},

@@ -10,12 +10,13 @@
     if (typeof module === 'object' && module.exports) module.exports = M; else root.LCNDA_REGISTRE = M;
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’`´]/g, "'").replace(/\s+/g, ' ').trim();
     const txt = v => v == null ? '' : typeof v === 'object' ? String(v.v ?? v.text ?? '') : String(v).trim();
 
     /* ═════════ les colonnes : [nom affiché, titres qui la font reconnaître] ═════════ */
     const FIELDS = {
-        nom: ['Nom', /^(nom|noms|nom lu|nom de famille|patronyme|surname|last ?name|nachname|familienname)$|^nom (dans|sur)/],
+        nom: [SENS('Nom', 'surname'), /^(nom|noms|nom lu|nom de famille|patronyme|surname|last ?name|nachname|familienname)$|^nom (dans|sur)/],
         prenom: ['Prénom', /^(prenoms?|first ?names?|given ?names?|vornamen?)\b/],
         photos: ['Photo(s)', /^(photos?|images?|vues?|fichiers?|files?)(\(s\))?( ou .*en entier)?( ou il est)?$/],
         coupe: ['Photos où la ligne est coupée', /coupe|au bord/],

@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ART = window.LCNDA_ART, ext = window.LCNDA_EXT || {}, BL = ext.blocs; if (!ART?.define || !BL?.open) return;
@@ -34,7 +35,7 @@
             return `<div class="ar-scroll"><table class="ar-t"><thead><tr><th>Années</th><th>${i18n('Qui')}</th><th>Étape ou diplôme</th></tr></thead><tbody>${l.map(o => `<tr class="is-click" data-ar-row-open="${o.id}"><td>${esc(o.data?.date || o.year || '')}</td><td>${o.person_id ? BL.chip({pid: o.person_id, title: o.owner || ctx.store.personTitle(o.person_id)}, '', ctx.store) : ''}</td><td>${esc(ART.defs[o.kind]?.icon || '')} ${esc(o.title)}</td></tr>`).join('')}</tbody></table></div>`; },
         meta: (ctx, it) => { const n = linked(ctx, it, 'school').length; return n ? esc(U.plural(n, 'passage')) : ''; }, text: (ctx, it) => U.plural(linked(ctx, it, 'school').length, 'passage')};
 
-    ART.define({key: 'school_step', icon: '🏫', label: 'Étape de scolarité', many: 'Étapes de scolarité', tab: 'Parcours', fem: true, domain: 'blocs', hidden: true,
+    ART.define({key: 'school_step', icon: '🏫', label: 'Étape de scolarité', many: 'Étapes de scolarité', tab: SENS('Parcours', 'journey'), fem: true, domain: 'blocs', hidden: true,
         eyebrow: it => `${i18n('Scolarité et formation')} · ${i18n(BL.bare(lab(STYPES, it.data?.stype)) || 'étape')}`,
         newData: () => ({stype: 'ecole'}),
         titleHint: 'Donne un nom à cette étape, ou choisis l’établissement.',
@@ -157,7 +158,7 @@
         const docs = [...steps, ...dips].flatMap(it => [...BL.mlOf(it.data.docs), ...(ART.mediaOf(it.data.doc) ? [ART.mediaOf(it.data.doc)] : [])].map(m => ({...m, of: it})));
         const side = `${ph ? `<div class="ar-side"><h5>📸 Photo de classe · ${esc([U.placeTitle(withPh.data.place), withPh.data.date].filter(Boolean).join(' · ') || withPh.title)}</h5><button type="button" class="bl-classph" data-bl-item="${withPh.id}" data-bl-kind="school_step" data-pid="${pid}"><img src="${esc(U.photoSrc(ph))}" alt="${esc(ph.c || 'Photo de classe')}" loading="lazy"></button>${ph.c ? `<small class="ar-g">${esc(ph.c)}</small>` : ''}
                 ${mates.length ? `<div class="bl-line"><small class="ar-g">Camarades :</small> ${mates.slice(0, 8).map(r => pchip(r, st)).join('')}${mates.length > 8 ? `<span class="ar-chip">+ ${mates.length - 8}</span>` : ''}</div>` : ''}
-                ${teach.length ? `<div class="bl-line"><small class="ar-g">${teach.length > 1 ? 'Maîtres' : 'Maître'} :</small> ${teach.map(r => pchip(r, st)).join('')}</div>` : ''}</div>` : ''}
+                ${teach.length ? `<div class="bl-line"><small class="ar-g">${teach.length > 1 ? 'Maîtres' : SENS('Maître', 'teacher')} :</small> ${teach.map(r => pchip(r, st)).join('')}</div>` : ''}</div>` : ''}
             ${docs.length ? `<div class="ar-side"><h5>📒 Livrets et bulletins</h5>${docs.slice(0, 12).map(m => `<div><a class="ar-ochip" href="${esc(BL.mediaSrc(m))}" target="_blank" rel="noopener"><i>${BL.isImg(m.f) ? '🖼' : '📄'}</i>${esc(m.title || m.f)}</a></div>`).join('')}</div>` : ''}
             ${cited.length ? `<div class="ar-side"><h5>👥 Camarade, maître… chez d’autres</h5>${cited.slice(0, 12).map(it => `<div><button type="button" class="ar-ochip is-link" data-bl-item="${it.id}" data-bl-kind="${esc(it.kind)}" data-pid="${pid}"><i>${esc(ART.defs[it.kind]?.icon || '🏫')}</i>${esc(it.title)}${it.year ? ` (${esc(it.year)})` : ''}</button> <small class="ar-g">${esc([it.my_roles?.join(', '), it.owner && `avec ${it.owner}`].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>` : ''}`;
         const main = `${steps.length ? `<div class="bl-sec0"><b>🏫 ${i18n('Parcours scolaire et formation')} · ${esc(st.personTitle(pid) || ndName(p, [p.first_name, String(p.last_name || '').toLocaleUpperCase('fr-FR')].filter(Boolean).join(' '), {caps: true}))}</b>${gantt(steps, pid)}</div>` : ''}

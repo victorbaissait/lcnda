@@ -13,6 +13,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const ART = window.LCNDA_ART; if (!ART?.define) return;
@@ -242,7 +243,7 @@
                 const it = current(), def = ART.defs[it.kind] || {}, lock = store.locked(it);
                 const eb = (def.eyebrow ? def.eyebrow(it, store) : def.label || '').toLocaleUpperCase('fr-FR');
                 return `<span class="ar-ticon">${esc(def.icon || '✦')}</span><div class="ar-tname"><span class="eyebrow">${esc(eb)}</span><h2>${esc((S.edit ? S.draft?.title : it.title) || (it.id ? 'Sans titre' : `${def.fem ? 'Nouvelle' : 'Nouveau'} : ${String(def.label || '').toLowerCase()}`))}</h2></div>
-                    ${it.id && !lock ? `<span class="segmented ar-mode"><button type="button" class="${S.edit ? '' : 'is-active'}" data-ar-cmd="read">${esc(window.LCNDA_I18N ? window.LCNDA_I18N.t('Lecture', {ctx: 'texte'}) : 'Lecture')}</button><button type="button" class="${S.edit ? 'is-active' : ''}" data-ar-cmd="edit">✎ Modifier</button></span>` : lock ? `<span class="ar-badge" title="${store.readonly ? 'Mode consultation' : 'La fiche de la personne est verrouillée'}">🔒 ${store.readonly ? 'Consultation' : 'Verrouillée'}</span>` : ''}
+                    ${it.id && !lock ? `<span class="segmented ar-mode"><button type="button" class="${S.edit ? '' : 'is-active'}" data-ar-cmd="read">${esc(window.LCNDA_I18N ? window.LCNDA_I18N.t(SENS('Lecture', 'reading'), {ctx: 'texte'}) : 'Lecture')}</button><button type="button" class="${S.edit ? 'is-active' : ''}" data-ar-cmd="edit">✎ Modifier</button></span>` : lock ? `<span class="ar-badge" title="${store.readonly ? 'Mode consultation' : 'La fiche de la personne est verrouillée'}">🔒 ${store.readonly ? 'Consultation' : 'Verrouillée'}</span>` : ''}
                     <span class="spacer"></span><span class="ar-status" data-ui-status></span>
                     <button type="button" class="button small secondary" data-ar-cmd="fields" title="Afficher, masquer, ranger les champs ; ajouter les tiens">⚙️ Champs affichés</button>
                     ${it.id ? '<button type="button" class="button small secondary" data-ar-cmd="export" title="La fiche en PDF, à imprimer, ou en fichier">⤓ Exporter ▾</button>' : ''}

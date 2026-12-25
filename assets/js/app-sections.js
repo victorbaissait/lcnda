@@ -23,6 +23,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -51,7 +52,7 @@
     /** les sections de départ (personnes : Identité, Famille, Vie, Documents ; animaux : les six onglets de l'ancienne page) */
     const SEC0 = {
         human: [['s_ident', 'Identité', '🪪'], ['s_family', 'Famille', '👪'], ['s_life', 'Vie', '📅'], ['s_docs', 'Documents', '📁']],
-        animal: [['s_fiche', 'Fiche', '🪪'], ['s_marks', 'Bagues et marques', '🔖'], ['s_obs', 'Observations', '👁'], ['s_health', 'Santé', '🩺'], ['s_group', 'Groupe', '👥'], ['s_map', 'Carte', '🗺']],
+        animal: [['s_fiche', 'Fiche', '🪪'], ['s_marks', 'Bagues et marques', '🔖'], ['s_obs', SENS('Observations', 'sightings'), '👁'], ['s_health', 'Santé', '🩺'], ['s_group', 'Groupe', '👥'], ['s_map', 'Carte', '🗺']],
     };
     // personnes : les blocs qui ouvrent une section (les autres restent dans la section en cours : l'ordre ne bouge pas)
     const H_ANCHOR = {identity: 's_ident', ascendants: 's_family', descendants: 's_family', bio: 's_life', event_map: 's_life', media: 's_docs', sources: 's_docs', notes: 's_docs'};
@@ -282,8 +283,22 @@
         if (wrap?.classList.contains('is-tabs') && sec && sec.hidden) showTab(wrap, sec.dataset.fsec);
         if (sec?.classList.contains('is-folded')) fold(sec, false);
         // (la place d'avant que l'app remet en changeant d'onglet, app.js restoreScrollPosition, voit alors qu'on a défilé : elle ne ramène plus en haut)
-        if (scroll) { const ws = document.getElementById('workspace'); if (ws && ws._lcPut === undefined) ws._lcPut = ws.scrollTop; card.scrollIntoView({block: 'start'}); card.classList.add('h-flash'); setTimeout(() => card.classList.remove('h-flash'), 2200); }
+        const lazy = window.LCNDA_SHEET_LAZY; lazy?.show?.(card); // lui d'abord, rempli ; ce qui se remplit au-dessus ne le déplace pas (here)
+        if (scroll) goTo(key);
         return true;
+    }
+    /** aller au bloc ; s'il est encore caché (« montré s'il a quelque chose »), dès qu'il se montre : 5 s au plus, et plus du tout si l'on touche à l'écran */
+    let going = 0;
+    function goTo(key) {
+        const me = ++going, end = performance.now() + 5000, quit = () => { if (going === me) going++; }, evs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+        const look = () => {
+            const card = going === me && document.querySelector(`#workspace [data-pblock="${CSS.escape(key)}"]`);
+            if (card && !card.offsetHeight && performance.now() < end) { setTimeout(look, 100); return; }
+            evs.forEach(ev => window.removeEventListener(ev, quit, true)); if (!card || !card.offsetHeight) return;
+            const ws = document.getElementById('workspace'); if (ws && ws._lcPut === undefined) ws._lcPut = ws.scrollTop;
+            card.scrollIntoView({block: 'start'}); window.LCNDA_SHEET_LAZY?.here?.(); card.classList.add('h-flash'); setTimeout(() => card.classList.remove('h-flash'), 2200);
+        };
+        evs.forEach(ev => window.addEventListener(ev, quit, {capture: true, passive: true})); look();
     }
     function fold(sec, folded) {
         const wrap = wrapOf(sec); if (!wrap) return;

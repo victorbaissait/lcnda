@@ -185,7 +185,7 @@
 
     function priceRow(r, i, s) {
         const opts = Object.entries(s.providers).map(([k, p]) => `<option value="${esc(k)}"${k === r.provider ? ' selected' : ''}>${esc(T(p.label))}</option>`).join('');
-        return `<tr data-iael-prow="${i}"><td><select data-f="provider" aria-label="${esc(T('Fournisseur'))}">${opts}</select></td><td><input data-f="model" value="${esc(r.model)}" aria-label="${esc(T('Modèle'))}" data-i18n-off></td>
+        return `<tr data-iael-prow="${i}"><td><select data-f="provider" aria-label="${esc(T('Fournisseur'))}">${opts}</select></td><td><input data-f="model" value="${esc(r.model)}" aria-label="${esc(T('Modèle', {ctx: 'model'}))}" data-i18n-off></td>
             <td><input data-f="in" type="number" min="0" step="0.01" value="${esc(r.in ?? '')}" aria-label="${esc(T('Prix lu, par million de jetons'))}"></td><td><input data-f="out" type="number" min="0" step="0.01" value="${esc(r.out ?? '')}" aria-label="${esc(T('Prix écrit, par million de jetons'))}"></td>
             <td><input data-f="img" type="number" min="0" step="1" value="${esc(r.img ?? '')}" aria-label="${esc(T('Jetons par image, au plus'))}"></td><td><input data-f="read_on" type="date" value="${esc(r.read_on || '')}" aria-label="${esc(T('Lu le'))}"><input data-f="url" type="hidden" value="${esc(r.url || '')}"></td>
             <td>${link(r.url || s.providers[r.provider]?.pricing, T('à vérifier'))} <button type="button" class="icon-button" data-iael-pdel="${i}" title="${esc(T('Retirer la ligne'))}" aria-label="${esc(T('Retirer la ligne'))}">🗑</button></td></tr>`;
@@ -211,7 +211,7 @@
                 <p class="iael-meta"><b>${esc(T('Clé :'))}</b> ${esc(T('une clé « développeur » payée à l’usage (un abonnement Claude Pro ou ChatGPT Plus ne suffit pas)'))} · <b>${esc(T('Licence :'))}</b> ${esc(T('services propriétaires'))}</p>
                 <p class="iael-meta"><b>${esc(T('Ce qui part :'))}</b> ${esc(T('le texte ou l’image que tu envoies, et rien d’autre'))}</p>
                 <fieldset class="iael-f"><legend>${esc(T('Fournisseur'))}</legend>${provRadios}</fieldset>
-                <div class="iael-f"><label>${esc(T('Modèle'))} <input data-iael="model" list="iael-models" value="${esc(s.model)}" data-i18n-off></label><datalist id="iael-models">${models.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+                <div class="iael-f"><label>${esc(T('Modèle', {ctx: 'model'}))} <input data-iael="model" list="iael-models" value="${esc(s.model)}" data-i18n-off></label><datalist id="iael-models">${models.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
                     <button type="button" class="button small secondary" data-iael-models>↻ ${esc(T('Lister les modèles du service'))}</button><small class="muted">${esc(T('seule ta clé part (aucun document)'))}</small></div>
                 ${s.provider === 'compatible' ? `<div class="iael-f"><label>${esc(T('Adresse de ton serveur'))} <input data-iael="base_url" type="url" placeholder="https://mon-serveur.example" value="${esc(s.base_url)}"></label>
                     <label class="checkbox-line"><input type="checkbox" data-iael="private_net"${s.private_net ? ' checked' : ''}> ${esc(T('Serveur de mon réseau'))} <span class="pc"><span class="ok">✓ ${esc(T('un serveur de la maison (192.168…) est permis'))}</span> · <span class="ko">✗ ${esc(T('à cocher seulement si c’est bien le tien'))}</span></span></label></div>` : ''}
@@ -220,7 +220,7 @@
                 <p class="iael-meta">🔑 ${keyLine} ${ext.mesCles?.open ? `<button type="button" class="button small secondary" data-iael-keys>🔑 ${esc(T('Mes clés'))}</button>` : ''}</p>
                 <div class="iael-f"><b>${esc(T('Ses règles'))}</b>${rulesHtml(p)}${p.links?.length ? `<p class="iael-links">${p.links.map(([l, u]) => link(u, T(l))).join(' · ')}</p>` : ''}</div>
                 <h4>💶 ${esc(T('Tarifs (par million de jetons)'))}</h4><p class="ui-hint">${esc(T('Les prix changent : ce tableau est le tien. Prérempli avec les pages officielles (date de lecture) ; vérifie-les ↗ et corrige-les.'))}</p>
-                <div class="cplus-scroll iael-scroll"><table class="data-table iael-prices"><thead><tr><th>${esc(T('Fournisseur'))}</th><th>${esc(T('Modèle'))}</th><th>${esc(T('Lu'))}</th><th>${esc(T('Écrit'))}</th><th>${esc(T('Jetons par image'))}</th><th>${esc(T('Lu le'))}</th><th></th></tr></thead>
+                <div class="cplus-scroll iael-scroll"><table class="data-table iael-prices"><thead><tr><th>${esc(T('Fournisseur'))}</th><th>${esc(T('Modèle', {ctx: 'model'}))}</th><th>${esc(T('Lu'))}</th><th>${esc(T('Écrit'))}</th><th>${esc(T('Jetons par image'))}</th><th>${esc(T('Lu le'))}</th><th></th></tr></thead>
                     <tbody>${(s.prices || []).map((r, i) => priceRow(r, i, s)).join('')}</tbody></table></div>
                 <div class="iael-row"><button type="button" class="button small secondary" data-iael-padd>＋ ${esc(T('Ajouter une ligne'))}</button><button type="button" class="button small" data-iael-save>${esc(T('Enregistrer'))}</button>
                     ${s.enabled ? '' : `<button type="button" class="button small" data-iael-on>🤖 ${esc(T('Allumer l’IA en ligne…'))}</button>`}</div>

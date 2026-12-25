@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     if (ext.audioEngine) return;
@@ -368,7 +369,7 @@
             render: (b, p) => filterChain(b, (Array.isArray(p.bands) ? p.bands : []).slice(0, 8).map(x => [['lowshelf', 'highshelf', 'peaking', 'highpass', 'lowpass', 'notch'].includes(x.type) ? x.type : 'peaking', clamp(num(x.f, 1000), 20, 20000), clamp(num(x.g, 0), -24, 24), clamp(num(x.q, 0.9), 0.1, 30)]))},
         filter: {icon: '🎛️', label: 'Filtre passe-haut / passe-bas', group: 'Égaliseurs', params: [P('hp', 'Passe-haut', 0, 1000, 5, 'Hz', 80), P('lp', 'Passe-bas', 1000, 20000, 100, 'Hz', 20000)],
             render: (b, p) => filterChain(b, [num(p.hp, 0) > 0 && ['highpass', num(p.hp, 80), 0, 0.7], num(p.lp, 20000) < 19900 && ['lowpass', num(p.lp, 20000), 0, 0.7]].filter(Boolean))},
-        comp: {icon: '🗜', label: 'Compresseur', group: 'Dynamique', params: [P('thr', 'Seuil', -60, 0, 1, 'dB', -24), P('ratio', 'Rapport', 1, 20, 0.5, ':1', 3), P('attack', 'Attaque', 0, 200, 1, 'ms', 10), P('release', 'Relâche', 10, 1000, 10, 'ms', 200), P('makeup', 'Gain de sortie', 0, 24, 0.5, 'dB', 0)],
+        comp: {icon: '🗜', label: 'Compresseur', group: 'Dynamique', params: [P('thr', 'Seuil', -60, 0, 1, 'dB', -24), P('ratio', SENS('Rapport', 'ratio'), 1, 20, 0.5, ':1', 3), P('attack', 'Attaque', 0, 200, 1, 'ms', 10), P('release', 'Relâche', 10, 1000, 10, 'ms', 200), P('makeup', 'Gain de sortie', 0, 24, 0.5, 'dB', 0)],
             render: async (b, p) => { const o = await through(b, (oc, s) => { const c = oc.createDynamicsCompressor(); c.threshold.value = clamp(num(p.thr, -24), -100, 0); c.ratio.value = clamp(num(p.ratio, 3), 1, 20); c.attack.value = clamp(num(p.attack, 10), 0, 1000) / 1000; c.release.value = clamp(num(p.release, 200), 10, 1000) / 1000; c.knee.value = 6; s.connect(c); return c; }); return num(p.makeup, 0) ? scale(o, dbToLin(num(p.makeup, 0))) : o; }},
         limit: {icon: '🧱', label: 'Limiteur', group: 'Dynamique', params: [P('ceil', 'Plafond', -12, 0, 0.1, 'dB', -1), P('release', 'Relâche', 5, 500, 5, 'ms', 50)], help: 'Placé en dernier dans le rack : plus jamais de son qui « crache ».',
             render: async (b, p) => { const o = cloneBuf(b); limitArrays(chans(o), o.sampleRate, num(p.ceil, -1), num(p.release, 50)); return o; }},

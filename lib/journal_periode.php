@@ -72,7 +72,7 @@ function jp_changes(PDO $pdo, array $q): array
     require_once __DIR__ . '/noms_caches.php';
     $forbidden = noms_caches($pdo, $hidden);
     $scrub = static fn(string $t): string => noms_retirer($t, $forbidden, '[' . i18n_t('nom retiré') . ']');
-    $ACT = ['create' => i18n_t('Ajout'), 'update' => i18n_t('Modification'), 'delete' => i18n_t('Suppression'), 'restore' => i18n_t('Restauration'), 'merge' => i18n_t('Fusion'), 'import' => i18n_t('Import')];
+    $ACT = ['create' => i18n_t('Ajout'), 'update' => i18n_t('Modification'), 'delete' => i18n_t('Suppression'), 'restore' => i18n_t('Restauration'), 'merge' => i18n_t('Fusion', [], 'merge'), 'import' => i18n_t('Import')];
     $groups = []; $others = []; $left = 0;
     foreach ($rows as $row) {
         $before = json_decode((string) ($row['before_json'] ?? ''), true) ?: [];

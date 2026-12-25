@@ -77,7 +77,7 @@
             <p class="ouc-intro">${esc(T('Une recherche seulement quand tu cliques ; seuls le prénom, le nom et les années partent. Rien n’est ajouté à la fiche.'))}</p>
             <form class="ouc-oa-form" data-ukus-form>
                 <label><span>${esc(T('Prénom'))}</span><input name="first" value="${esc(f.first)}" autocomplete="off"></label>
-                <label><span>${esc(T('Nom'))}</span><input name="last" value="${esc(f.last)}" autocomplete="off" required></label>
+                <label><span>${esc(T('Nom', {ctx: 'surname'}))}</span><input name="last" value="${esc(f.last)}" autocomplete="off" required></label>
                 <label class="ouc-oa-y"><span>${esc(T('Années des documents'))}</span><span class="ouc-oa-yy"><input name="y1" type="number" min="1000" max="2000" value="${esc(f.y1)}" aria-label="${esc(T('De'))}"> – <input name="y2" type="number" min="1000" max="2000" value="${esc(f.y2)}" aria-label="${esc(T('À'))}"></span></label>
                 <label><span>${esc(T('À Kew'))}</span><select name="kind">${KINDS.map(([v, l]) => opt(v, l)).join('')}</select></label>
                 <div class="ouc-oa-go"><button type="submit" class="button" data-ukus-go="tna" ${st.loading ? 'disabled' : ''}>${esc(st.loading === 'tna' ? T('Je cherche…') : T('🔍 Chercher à Kew (The National Archives)'))}</button>

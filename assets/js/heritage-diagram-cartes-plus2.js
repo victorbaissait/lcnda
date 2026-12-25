@@ -745,6 +745,7 @@
  * Données : op links de lib/cartes_plus2.php (rôle lu par dgn_witness_role, comme le Réseau ; vivants jamais comptés). */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const P2 = window.LCNDA_EXT?.diagramCartesPlus2; if (!P2) return;
     const {T, esc, num, clamp, r1, r2, rows, str, C, pl, tip, opt, optN, curve, bases, frame, emptyMsg, missing, title, periodWord, keepDetail, placeNames, PLACE_LABELS,
         get, placesOf, keepUnplaced, pane, bindGo, sel, val, checks, startId, mapOpts, COMMON, REC, i18n, A, ext, GC, DR, color} = P2.H;
@@ -814,7 +815,7 @@
         const legend = opt(o, 'color', '') === 'role' ? [...new Set(list.map(r => r.role))].filter(r => ROLE_COL[r]).map(r => ({label: i18n(r[0].toUpperCase() + r.slice(1)), color: ROLE_COL[r]})) : opt(o, 'color', '') === 'side' ? [{label: i18n('Côté père'), color: SIDE[0]}, {label: i18n('Côté mère'), color: SIDE[1]}] : [];
         return {h: H, svg, legend, geo: F.geo, desc: i18n('Parrains et témoins : {a} entre {b}.', {a: pl(list.length - noPlace, 'lien'), b: pl(villages.size, 'lieu', 'lieux')})};
     }
-    const EV = {CHR: 'bapt.', BAPM: 'bapt.', BIRT: 'naiss.', MARR: 'mar.', DEAT: 'déc.', BURI: 'inh.'};
+    const EV = {CHR: 'bapt.', BAPM: 'bapt.', BIRT: 'naiss.', MARR: SENS('mar.', 'marr'), DEAT: 'déc.', BURI: 'inh.'};
     function detail(spec, x) {
         if (!x || !ext.openDialog) return;
         const line = r => `<tr><td>${esc(i18n(EV[r.tag] || 'acte'))} ${esc(r.date || '')}, ${esc(r.label)}</td><td>${Number(r.pid) ? `<button type="button" class="link-button" data-cq-person="${Number(r.pid)}">${esc(r.pname || '')}</button>` : esc(r.pname || '')}${r.pname2 ? ' · ' + esc(r.pname2) : ''}</td><td>${Number(r.wid) ? `<button type="button" class="link-button" data-cq-person="${Number(r.wid)}">${esc(r.wname || '')}</button>` : esc(r.wname || '')}${x.from !== x.to ? `, ${esc(i18n('de {place}', {place: x.from}))}` : ''}</td><td>${esc(i18n(r.role))}</td></tr>`;

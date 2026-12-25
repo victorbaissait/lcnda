@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const plural = (n, one, many) => (window.LCNDA_APP?.plural ? window.LCNDA_APP.plural(n, one, many) : `${n} ${n > 1 ? many || one + 's' : one}`);
@@ -355,7 +356,7 @@
             <label>Source<select data-gn="src"><option value="witness">Témoins, parrains, marraines</option><option value="family">Toute la famille, un point par couple</option></select></label>
             <div data-gn-for="witness"><span class="pk-lab">Autour de</span>${PICK_ROOT()}
             <label>Jusqu’où<select data-gn="depth"><option value="1">Ses liens directs</option><option value="2">Et les liens de ses liens</option><option value="all">Toute ma base (les 2 500 premiers liens)</option></select></label></div>
-            <div data-gn-for="family" hidden><label>Points<select data-gn="points"><option value="couples">Un point par couple</option><option value="persons">Un point par personne</option></select></label>
+            <div data-gn-for="family" hidden><label>${SENS('Points', 'points')}<select data-gn="points"><option value="couples">Un point par couple</option><option value="persons">Un point par personne</option></select></label>
             <label>Couleur<select data-gn="fcolor"><option value="surname">Par nom de famille</option><option value="century">Par siècle (du mariage)</option></select></label>
             <label class="ui-toggle"><input type="checkbox" data-gn="childname" checked><i></i>Nom de l’enfant sur le trait</label>${ext.diagramLotA?.criteria?.html('network') || ''}</div>
             <button type="button" class="button small" data-gn-go>Prendre ces liens</button><p class="muted" data-gn-msg aria-live="polite"></p></div>`,

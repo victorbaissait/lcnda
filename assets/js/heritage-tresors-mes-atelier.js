@@ -778,7 +778,7 @@
         ext.openDialog({eyebrow: i18n('TRÉSORS'), title: i18n('🔗 Partager, imprimer — « {name} »', {name: it.name}), wide: true, submitLabel: i18n('Fermer'), body,
             onOpen: d => {
                 d.classList.add('tm-sharedialog');
-                d.addEventListener('change', async e => { const t = e.target; if (!t.matches('[data-tm-shwho], [data-tm-shplay]') || ro) return; const cur = M().byId(id); const data = {...cur.data, share: {...cur.data.share, [t.matches('[data-tm-shwho]') ? 'who' : 'play']: t.checked}}; await M().save({...cur, data}, {label: i18n('Partage'), session: S?.item?.id === id ? S.session : 'sh' + Date.now().toString(36)}); if (S?.item?.id === id) S.item.data.share = data.share; });
+                d.addEventListener('change', async e => { const t = e.target; if (!t.matches('[data-tm-shwho], [data-tm-shplay]') || ro) return; const cur = M().byId(id); const data = {...cur.data, share: {...cur.data.share, [t.matches('[data-tm-shwho]') ? 'who' : 'play']: t.checked}}; await M().save({...cur, data}, {label: i18n('Partage', {ctx: 'sharing'}), session: S?.item?.id === id ? S.session : 'sh' + Date.now().toString(36)}); if (S?.item?.id === id) S.item.data.share = data.share; });
                 d.addEventListener('click', async e => {
                     try {
                         if (e.target.closest('[data-tm-doprint]')) { await doPrint(id, {fmt: d.querySelector('[data-tm-fmt]').value, perPiece: d.querySelector('[data-tm-perpiece]').checked, hideQuiz: d.querySelector('[data-tm-hidequiz]').checked}); return; }

@@ -17,6 +17,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const W = window;
     const T = (s, v) => (W.LCNDA_I18N ? W.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -100,11 +101,11 @@
     /* ═════════ Les modèles tout prêts (doux et lisibles à la force de départ ; noms génériques) ═════════ */
     const P = (n, ...s) => [n, s.map(([c, p]) => [c, p])];
     const PRESETS = [
-        ['doux', 'Doux', [P('Aube', ['#ffd6a5', 0], ['#fdffb6', 45], ['#a0c4ff', 100]), P('Lavande', ['#e0c3fc', 0], ['#8ec5fc', 100]), P('Pêche', ['#ffecd2', 0], ['#fcb69f', 100]), P('Dragée', ['#fbc2eb', 0], ['#a6c1ee', 100])]],
+        ['doux', 'Doux', [P('Aube', ['#ffd6a5', 0], ['#fdffb6', 45], ['#a0c4ff', 100]), P('Lavande', ['#e0c3fc', 0], ['#8ec5fc', 100]), P(SENS('Pêche', 'peach'), ['#ffecd2', 0], ['#fcb69f', 100]), P('Dragée', ['#fbc2eb', 0], ['#a6c1ee', 100])]],
         ['saisons', 'Saisons', [P('Printemps', ['#e2f7c9', 0], ['#fbe3f0', 100]), P('Été', ['#fff1a8', 0], ['#ffd29d', 100]), P('Automne', ['#f6d5a8', 0], ['#e8a87c', 55], ['#d8b4a0', 100]), P('Hiver', ['#e0f2ff', 0], ['#f4f7fb', 50], ['#dfe7f2', 100])]],
         ['papiers', 'Papiers anciens', [P('Parchemin', ['#f5ecd7', 0], ['#e3cfa3', 100]), P('Sépia', ['#f3e7d3', 0], ['#d9c3a5', 100]), P('Vieux registre', ['#efe6d2', 0], ['#d8cbb0', 60], ['#c9b99a', 100]), P('Ivoire', ['#fffaf0', 0], ['#f1e6cc', 100])]],
         ['ciel', 'Ciel', [P('Océan', ['#a1c4fd', 0], ['#c2e9fb', 50], ['#e0f7ff', 100]), P('Crépuscule', ['#cfd9ff', 0], ['#e7c6ff', 50], ['#ffd6e0', 100]), P('Ciel d’été', ['#cfe9ff', 0], ['#ffffff', 100]), P('Nuit douce', ['#c3cfe2', 0], ['#a9b8d8', 100])]],
-        ['nature', 'Nature', [P('Forêt', ['#d4fc79', 0], ['#96e6a1', 100]), P('Prairie', ['#e8f5c8', 0], ['#c8e6c9', 100]), P('Lagon', ['#c9f2ef', 0], ['#a8dfe6', 100]), P('Dune', ['#fdf2d8', 0], ['#ecd9b5', 100])]],
+        ['nature', SENS('Nature', 'nature'), [P('Forêt', ['#d4fc79', 0], ['#96e6a1', 100]), P('Prairie', ['#e8f5c8', 0], ['#c8e6c9', 100]), P('Lagon', ['#c9f2ef', 0], ['#a8dfe6', 100]), P('Dune', ['#fdf2d8', 0], ['#ecd9b5', 100])]],
         ['vif', 'Vif', [P('Coucher de soleil', ['#fa709a', 0], ['#fee140', 100]), P('Agrume', ['#f6d365', 0], ['#fda085', 100]), P('Corail', ['#ff9a8b', 0], ['#ffc3a0', 100]),
             P('Arc-en-ciel', ['#ff9a9e', 0], ['#fad0c4', 20], ['#fbc2eb', 40], ['#a6c1ee', 60], ['#c2e9fb', 80], ['#d4fc79', 100])]]];
 

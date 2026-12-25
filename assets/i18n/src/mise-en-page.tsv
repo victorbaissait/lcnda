@@ -21,7 +21,7 @@ Lumière crue ¦ Hard light ¦ Luz fuerte ¦ Hartes Licht ¦ Luce intensa ¦ Luz
 Densité couleur − ¦ Color burn ¦ Subexponer color ¦ Farbig nachbelichten ¦ Brucia colore ¦ Queimar cor ¦ Ściemnianie kolorów ¦ Kleur doordrukken
 Densité couleur + ¦ Color dodge ¦ Sobreexponer color ¦ Farbig abwedeln ¦ Colore schermo ¦ Subexpor cor ¦ Rozjaśnianie kolorów ¦ Kleur tegenhouden
 Différence ¦ Difference ¦ Diferencia ¦ Differenz ¦ Differenza ¦ Diferença ¦ Różnica ¦ Verschil
-Luminosité ¦ Luminosity ¦ Luminosidad ¦ Luminanz ¦ Luminosità ¦ Luminosidade ¦ Jasność ¦ Helderheid
+Luminosité ¦ Brightness ¦ Luminosidad ¦ Helligkeit ¦ Luminosità ¦ Luminosidade ¦ Jasność ¦ Helderheid
 Pointillés ¦ Dotted ¦ Punteado ¦ Gepunktet ¦ Puntinato ¦ Pontilhado ¦ Kropkowana ¦ Gestippeld
 Aucun habillage ¦ No text wrap ¦ Sin ceñir texto ¦ Kein Textumfluss ¦ Nessun contorno ¦ Sem contorno de texto ¦ Bez oblewania ¦ Geen tekstomloop
 Autour du cadre ¦ Around the frame ¦ Alrededor del marco ¦ Um den Rahmen ¦ Attorno alla cornice ¦ À volta da moldura ¦ Wokół ramki ¦ Rond het kader
@@ -314,7 +314,7 @@ QR code modifié ¦ QR code edited ¦ Código QR modificado ¦ QR-Code geändert
 QR code inséré ¦ QR code inserted ¦ Código QR insertado ¦ QR-Code eingefügt ¦ Codice QR inserito ¦ Código QR inserido ¦ Kod QR wstawiony ¦ QR-code ingevoegd
 ▦ QR code : tire un coin pour la taille (il reste carré) ; double-clic pour le modifier. ¦ ▦ QR code: drag a corner for the size (it stays square); double-click to edit it. ¦ ▦ Código QR: tira de una esquina para el tamaño (sigue cuadrado); doble clic para editarlo. ¦ ▦ QR-Code: Ziehe an einer Ecke für die Größe (er bleibt quadratisch); Doppelklick zum Bearbeiten. ¦ ▦ Codice QR: tira un angolo per la dimensione (resta quadrato); doppio clic per modificarlo. ¦ ▦ Código QR: puxa um canto para o tamanho (fica quadrado); duplo clique para o editar. ¦ ▦ Kod QR: przeciągnij róg, aby zmienić rozmiar (pozostaje kwadratowy); dwuklik, aby edytować. ¦ ▦ QR-code: sleep aan een hoek voor de grootte (hij blijft vierkant); dubbelklik om te bewerken.
 🪪 Son identité en texte : « {x} » ¦ 🪪 Their identity as text: “{x}” ¦ 🪪 Su identidad en texto: «{x}» ¦ 🪪 Identität als Text: „{x}“ ¦ 🪪 La sua identità in testo: «{x}» ¦ 🪪 A sua identidade em texto: «{x}» ¦ 🪪 Dane osoby jako tekst: „{x}” ¦ 🪪 Identiteit als tekst: ‘{x}’
-Repères ¦ Milestones ¦ Hitos ¦ Eckdaten ¦ Tappe ¦ Marcos ¦ Ważne daty ¦ Mijlpalen
+Repères ¦ Milestones ¦ Hitos ¦ Meilensteine ¦ Tappe ¦ Marcos ¦ Ważne daty ¦ Mijlpalen
 Page modèle de publipostage ¦ Mail merge template page ¦ Página modelo de combinación ¦ Vorlageseite für Serienseiten ¦ Pagina modello di stampa unione ¦ Página modelo de mala direta ¦ Strona wzorcowa korespondencji seryjnej ¦ Sjabloonpagina voor samenvoegen
 📨 Page modèle posée : change la mise en forme à ton goût, puis Page → « Publipostage ». ¦ 📨 Template page placed: change the formatting as you like, then Page → “Mail merge”. ¦ 📨 Página modelo colocada: cambia el formato a tu gusto y luego Página → «Combinación». ¦ 📨 Vorlageseite eingefügt: Gestalte sie nach deinem Geschmack, dann Seite → „Serienseiten“. ¦ 📨 Pagina modello inserita: cambia la formattazione a tuo gusto, poi Pagina → «Stampa unione». ¦ 📨 Página modelo colocada: muda a formatação a teu gosto e depois Página → «Mala direta». ¦ 📨 Strona wzorcowa wstawiona: zmień formatowanie według uznania, potem Strona → „Korespondencja seryjna”. ¦ 📨 Sjabloonpagina geplaatst: pas de opmaak naar wens aan, dan Pagina → ‘Samenvoegen’.
 Gabarit « {name} » ¦ Master page “{name}” ¦ Página maestra «{name}» ¦ Musterseite „{name}“ ¦ Pagina mastro «{name}» ¦ Página-mestre «{name}» ¦ Strona wzorcowa „{name}” ¦ Basispagina ‘{name}’
@@ -894,7 +894,7 @@ un baptême ¦ a baptism ¦ un bautizo ¦ eine Taufe ¦ un battesimo ¦ um batis
 un décès ¦ a death ¦ una defunción ¦ einen Tod ¦ una morte ¦ um óbito ¦ zgon ¦ een overlijden
 une inhumation ¦ a burial ¦ una sepultura ¦ eine Beerdigung ¦ una sepoltura ¦ uma sepultura ¦ pochówek ¦ een begrafenis
 un mariage ¦ a marriage ¦ un matrimonio ¦ eine Heirat ¦ un matrimonio ¦ um casamento ¦ ślub ¦ een huwelijk
-Produit ¦ Multiply ¦ Multiplicar ¦ Multiplizieren ¦ Moltiplica ¦ Multiplicar ¦ Mnożenie ¦ Vermenigvuldigen
+Produit ¦ Multiply ¦ Multiplicar ¦ Multiplizieren ¦ Moltiplica ¦ Multiplicar ¦ Pomnóż ¦ Vermenigvuldigen
 Incrustation ¦ Overlay ¦ Superponer ¦ Ineinanderkopieren ¦ Sovrapponi ¦ Sobrepor ¦ Nakładka ¦ Bedekken
 Obscurcir ¦ Darken ¦ Oscurecer ¦ Abdunkeln ¦ Scurisci ¦ Escurecer ¦ Ciemniejsze ¦ Donkerder
 Exclusion ¦ Exclusion ¦ Exclusión ¦ Ausschluss ¦ Esclusione ¦ Exclusão ¦ Wykluczenie ¦ Uitsluiting
@@ -911,7 +911,7 @@ Objet ¦ Object ¦ Objeto ¦ Objekt ¦ Oggetto ¦ Objeto ¦ Obiekt ¦ Object
 Liens ¦ Links ¦ Vínculos ¦ Verknüpfungen ¦ Collegamenti ¦ Ligações ¦ Powiązania ¦ Koppelingen
 Historique ¦ History ¦ Historial ¦ Verlauf ¦ Cronologia ¦ Histórico ¦ Historia ¦ Geschiedenis
 Premier plan ¦ Bring to front ¦ Traer al frente ¦ In den Vordergrund ¦ Porta in primo piano ¦ Trazer para a frente ¦ Na wierzch ¦ Naar voorgrond
-Avancer ¦ Bring forward ¦ Adelantar ¦ Nach vorn ¦ Porta avanti ¦ Avançar ¦ Przesuń do przodu ¦ Naar voren
+Avancer ¦ Move forward ¦ Adelantar ¦ Nach vorn ¦ Porta avanti ¦ Avançar ¦ Przesuń do przodu ¦ Naar voren
 Reculer ¦ Send backward ¦ Retrasar ¦ Nach hinten ¦ Porta indietro ¦ Recuar ¦ Przesuń do tyłu ¦ Naar achteren
 🙈 Masquer ¦ 🙈 Hide ¦ 🙈 Ocultar ¦ 🙈 Ausblenden ¦ 🙈 Nascondi ¦ 🙈 Ocultar ¦ 🙈 Ukryj ¦ 🙈 Verbergen
 Masquer ¦ Hide ¦ Ocultar ¦ Ausblenden ¦ Nascondi ¦ Ocultar ¦ Ukryj ¦ Verbergen
@@ -955,7 +955,7 @@ Pages simples ¦ Single pages ¦ Páginas sueltas ¦ Einzelseiten ¦ Pagine sing
 Traits de coupe ¦ Crop marks ¦ Marcas de corte ¦ Schnittmarken ¦ Segni di taglio ¦ Marcas de corte ¦ Znaczniki cięcia ¦ Snijtekens
 Gabarits ¦ Master pages ¦ Páginas maestras ¦ Musterseiten ¦ Pagine mastro ¦ Páginas-mestre ¦ Strony wzorcowe ¦ Basispagina’s
 Page sans gabarit ¦ Page without master page ¦ Página sin página maestra ¦ Seite ohne Musterseite ¦ Pagina senza pagina mastro ¦ Página sem página-mestre ¦ Strona bez strony wzorcowej ¦ Pagina zonder basispagina
-↑ Avancer ¦ ↑ Forward ¦ ↑ Adelantar ¦ ↑ Nach vorn ¦ ↑ Avanti ¦ ↑ Avançar ¦ ↑ Do przodu ¦ ↑ Naar voren
+↑ Avancer ¦ ↑ Earlier ¦ ↑ Subir ¦ ↑ Früher ¦ ↑ Su ¦ ↑ Subir ¦ ↑ Wcześniej ¦ ↑ Eerder
 ↓ Reculer ¦ ↓ Backward ¦ ↓ Retrasar ¦ ↓ Nach hinten ¦ ↓ Indietro ¦ ↓ Recuar ¦ ↓ Do tyłu ¦ ↓ Naar achteren
 Cacher ¦ Hide ¦ Ocultar ¦ Ausblenden ¦ Nascondi ¦ Ocultar ¦ Ukryj ¦ Verbergen
 Montrer ¦ Show ¦ Mostrar ¦ Zeigen ¦ Mostra ¦ Mostrar ¦ Pokaż ¦ Tonen
@@ -963,7 +963,7 @@ Angle ¦ Angle ¦ Ángulo ¦ Winkel ¦ Angolo ¦ Ângulo ¦ Kąt ¦ Hoek
 ⇋ Miroir H ¦ ⇋ Flip H ¦ ⇋ Espejo H ¦ ⇋ Spiegeln H ¦ ⇋ Specchia O ¦ ⇋ Espelho H ¦ ⇋ Odbij poziomo ¦ ⇋ Spiegelen H
 ⇵ Miroir V ¦ ⇵ Flip V ¦ ⇵ Espejo V ¦ ⇵ Spiegeln V ¦ ⇵ Specchia V ¦ ⇵ Espelho V ¦ ⇵ Odbij pionowo ¦ ⇵ Spiegelen V
 Bouts ¦ Caps ¦ Extremos ¦ Enden ¦ Estremità ¦ Pontas ¦ Zakończenia ¦ Uiteinden
-Droits ¦ Square ¦ Rectos ¦ Gerade ¦ Dritti ¦ Retos ¦ Proste ¦ Recht
+Droits ¦ Rights ¦ Derechos ¦ Rechte ¦ Diritti ¦ Direitos ¦ Prawa ¦ Rechten
 Arrondis ¦ Rounded ¦ Redondeados ¦ Abgerundet ¦ Arrotondati ¦ Arredondados ¦ Zaokrąglone ¦ Afgerond
 Angles ¦ Corners ¦ Esquinas ¦ Ecken ¦ Angoli ¦ Cantos ¦ Narożniki ¦ Hoeken
 Pointus ¦ Pointed ¦ Puntiagudos ¦ Spitz ¦ Appuntiti ¦ Pontiagudos ¦ Ostre ¦ Puntig
@@ -976,7 +976,7 @@ Courbe douce ¦ Soft curve ¦ Curva suave ¦ Weiche Kurve ¦ Curva morbida ¦ Cu
 Distance ¦ Distance ¦ Distancia ¦ Abstand ¦ Distanza ¦ Distância ¦ Odległość ¦ Afstand
 🌳 Arbre (objet dynamique) ¦ 🌳 Tree (live object) ¦ 🌳 Árbol (objeto dinámico) ¦ 🌳 Stammbaum (dynamisches Objekt) ¦ 🌳 Albero (oggetto dinamico) ¦ 🌳 Árvore (objeto dinâmico) ¦ 🌳 Drzewo (obiekt dynamiczny) ¦ 🌳 Stamboom (dynamisch object)
 🔗 Objet dynamique ¦ 🔗 Live object ¦ 🔗 Objeto dinámico ¦ 🔗 Dynamisches Objekt ¦ 🔗 Oggetto dinamico ¦ 🔗 Objeto dinâmico ¦ 🔗 Obiekt dynamiczny ¦ 🔗 Dynamisch object
-Vider ¦ Empty ¦ Vaciar ¦ Leeren ¦ Svuota ¦ Esvaziar ¦ Opróżnij ¦ Leegmaken
+Vider ¦ Clear ¦ Vaciar ¦ Leeren ¦ Svuota ¦ Esvaziar ¦ Opróżnij ¦ Leegmaken
 Ajustement ¦ Fitting ¦ Ajuste ¦ Einpassen ¦ Adattamento ¦ Ajuste ¦ Dopasowanie ¦ Passend maken
 Bloc de texte ¦ Text frame ¦ Bloque de texto ¦ Textrahmen ¦ Blocco di testo ¦ Bloco de texto ¦ Ramka tekstowa ¦ Tekstkader
 Vertical ¦ Vertical ¦ Vertical ¦ Vertikal ¦ Verticale ¦ Vertical ¦ Pionowo ¦ Verticaal

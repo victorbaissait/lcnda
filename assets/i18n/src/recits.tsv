@@ -10,8 +10,8 @@ arrière-grand-père ¦ great-grandfather ¦ bisabuelo ¦ Urgroßvater ¦ bisnon
 arrière-grand-mère ¦ great-grandmother ¦ bisabuela ¦ Urgroßmutter ¦ bisnonna ¦ bisavó ¦ prababcia ¦ overgrootmoeder
 arrière-arrière-grand-père ¦ great-great-grandfather ¦ tatarabuelo ¦ Ururgroßvater ¦ trisavolo ¦ trisavô ¦ prapradziadek ¦ betovergrootvader
 arrière-arrière-grand-mère ¦ great-great-grandmother ¦ tatarabuela ¦ Ururgroßmutter ¦ trisavola ¦ trisavó ¦ praprababcia ¦ betovergrootmoeder
-arrière-arrière-arrière-grand-père ¦ great-great-great-grandfather ¦ trastatarabuelo ¦ Urururgroßvater ¦ quadrisavolo ¦ tetravô ¦ praprapradziadek ¦ oudovergrootvader
-arrière-arrière-arrière-grand-mère ¦ great-great-great-grandmother ¦ trastatarabuela ¦ Urururgroßmutter ¦ quadrisavola ¦ tetravó ¦ prapraprababcia ¦ oudovergrootmoeder
+arrière-arrière-arrière-grand-père ¦ great-great-great-grandfather ¦ trastatarabuelo ¦ Urururgroßvater ¦ quadrisavolo ¦ tetravô ¦ praprapradziadek ¦ oudvader
+arrière-arrière-arrière-grand-mère ¦ great-great-great-grandmother ¦ trastatarabuela ¦ Urururgroßmutter ¦ quadrisavola ¦ tetravó ¦ prapraprababcia ¦ oudmoeder
 ancêtre à la {n}e génération ¦ ancestor in generation {n} ¦ antepasado de la {n}.ª generación ¦ Vorfahr der {n}. Generation ¦ antenato alla {n}ª generazione ¦ antepassado da {n}.ª geração ¦ przodek w {n}. pokoleniu ¦ voorouder in generatie {n}
 {kin} de {name} ¦ {kin} of {name} ¦ {kin} de {name} ¦ {kin} von {name} ¦ {kin} di {name} ¦ {kin} de {name} ¦ {kin} – {name} ¦ {kin} van {name}
 Il est né {when}{where}. ¦ He was born {when}{where}. ¦ Nació {when}{where}. ¦ Er wurde {when}{where} geboren. ¦ È nato {when}{where}. ¦ Nasceu {when}{where}. ¦ Urodził się {when}{where}. ¦ Hij werd geboren {when}{where}.
@@ -660,9 +660,9 @@ Gémeaux ¦ Gemini ¦ Géminis ¦ Zwillinge ¦ Gemelli ¦ Gémeos ¦ Bliźnięta
 Bouvier ¦ Boötes ¦ Boyero ¦ Bärenhüter ¦ Boote ¦ Boieiro ¦ Wolarz ¦ Ossenhoeder
 Taureau ¦ Taurus ¦ Tauro ¦ Stier ¦ Toro ¦ Touro ¦ Byk ¦ Stier
 Petite Ourse ¦ Little Bear ¦ Osa Menor ¦ Kleiner Bär ¦ Orsa Minore ¦ Ursa Menor ¦ Mała Niedźwiedzica ¦ Kleine Beer
-Cocher ¦ Auriga ¦ Auriga ¦ Fuhrmann ¦ Auriga ¦ Cocheiro ¦ Woźnica ¦ Voerman
+Cocher ¦ Tick ¦ Marcar ¦ Ankreuzen ¦ Spunta ¦ Marcar ¦ Zaznacz ¦ Aanvinken
 Grand Chien ¦ Canis Major ¦ Can Mayor ¦ Großer Hund ¦ Cane Maggiore ¦ Cão Maior ¦ Wielki Pies ¦ Grote Hond
-Vierge ¦ Virgo ¦ Virgo ¦ Jungfrau ¦ Vergine ¦ Virgem ¦ Panna ¦ Maagd
+Vierge ¦ Blank ¦ En blanco ¦ Leer ¦ Vuoto ¦ Em branco ¦ Pusty ¦ Blanco
 boussole|N ¦ N ¦ N ¦ N ¦ N ¦ N ¦ N ¦ N
 boussole|E ¦ E ¦ E ¦ O ¦ E ¦ E ¦ E ¦ O
 boussole|S ¦ S ¦ S ¦ S ¦ S ¦ S ¦ S ¦ Z
@@ -941,9 +941,9 @@ Le coin pratique ¦ Practical corner ¦ El rincón práctico ¦ Die Praxisecke �
 5 centimes ¦ 5 centimes ¦ 5 céntimos ¦ 5 Centimes ¦ 5 centesimi ¦ 5 cêntimos ¦ 5 centymów ¦ 5 centimes
 Prix : {price} ¦ Price: {price} ¦ Precio: {price} ¦ Preis: {price} ¦ Prezzo: {price} ¦ Preço: {price} ¦ Cena: {price} ¦ Prijs: {price}
 {n} membres de la famille en vie ¦ {n} family members alive ¦ {n} miembros de la familia vivos ¦ {n} lebende Familienmitglieder ¦ {n} membri della famiglia in vita ¦ {n} membros da família vivos ¦ Żyjący członkowie rodziny: {n} ¦ {n} familieleden in leven
-Carnet ¦ Announcements ¦ Ecos de sociedad ¦ Familienanzeigen ¦ Cronaca familiare ¦ Notícias da família ¦ Kronika rodzinna ¦ Familieberichten
+Carnet ¦ Announcements ¦ Avisos ¦ Familienanzeigen ¦ Cronaca familiare ¦ Participações ¦ Kronika rodzinna ¦ Familieberichten
 Nouvelles des nôtres ¦ News of our own ¦ Noticias de los nuestros ¦ Neues von den Unseren ¦ Notizie dei nostri ¦ Notícias dos nossos ¦ Wieści o naszych ¦ Nieuws over de onzen
-Anniversaires ¦ Birthdays ¦ Cumpleaños ¦ Geburtstage ¦ Compleanni ¦ Aniversários ¦ Urodziny ¦ Verjaardagen
+Anniversaires ¦ Anniversaries ¦ Aniversarios ¦ Jahrestage ¦ Anniversari ¦ Efemérides ¦ Rocznice ¦ Jubilea
 {n} centimes ¦ {n} centimes ¦ {n} céntimos ¦ {n} Centimes ¦ {n} centesimi ¦ {n} cêntimos ¦ centymy: {n} ¦ {n} centimes
 Le kilo de pain : environ {price}. ¦ A kilo of bread: about {price}. ¦ El kilo de pan: unos {price}. ¦ Ein Kilo Brot: etwa {price}. ¦ Il chilo di pane: circa {price}. ¦ O quilo de pão: cerca de {price}. ¦ Kilogram chleba: około {price}. ¦ Een kilo brood: ongeveer {price}.
 Qui fait quoi ¦ Who does what ¦ Quién hace qué ¦ Wer macht was ¦ Chi fa cosa ¦ Quem faz o quê ¦ Kto co robi ¦ Wie doet wat

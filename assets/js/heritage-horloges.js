@@ -10,6 +10,7 @@
  * Essai : tests/test-horloges.js */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     /* ── plus de 200 villes : [nom, fuseau IANA, pays, lat, lon] ── */
     const CITIES = [
         ['Paris', 'Europe/Paris', 'France', 48.86, 2.35], ['Lyon', 'Europe/Paris', 'France', 45.76, 4.84], ['Marseille', 'Europe/Paris', 'France', 43.3, 5.37], ['Bordeaux', 'Europe/Paris', 'France', 44.84, -.58],
@@ -38,7 +39,7 @@
         ['Mumbai', 'Asia/Kolkata', 'Inde', 19.08, 72.88], ['Pondichéry', 'Asia/Kolkata', 'Inde', 11.94, 79.81], ['Katmandou', 'Asia/Kathmandu', 'Népal', 27.72, 85.32], ['Dacca', 'Asia/Dhaka', 'Bangladesh', 23.81, 90.41],
         ['Colombo', 'Asia/Colombo', 'Sri Lanka', 6.93, 79.86], ['Rangoun', 'Asia/Yangon', 'Birmanie', 16.87, 96.2], ['Bangkok', 'Asia/Bangkok', 'Thaïlande', 13.76, 100.5], ['Hanoï', 'Asia/Ho_Chi_Minh', 'Viêt Nam', 21.03, 105.85],
         ['Hô Chi Minh-Ville', 'Asia/Ho_Chi_Minh', 'Viêt Nam', 10.82, 106.63], ['Phnom Penh', 'Asia/Phnom_Penh', 'Cambodge', 11.56, 104.92], ['Vientiane', 'Asia/Vientiane', 'Laos', 17.98, 102.63], ['Kuala Lumpur', 'Asia/Kuala_Lumpur', 'Malaisie', 3.14, 101.69],
-        ['Singapour', 'Asia/Singapore', 'Singapour', 1.35, 103.82], ['Jakarta', 'Asia/Jakarta', 'Indonésie', -6.21, 106.85], ['Bali (Denpasar)', 'Asia/Makassar', 'Indonésie', -8.65, 115.22], ['Manille', 'Asia/Manila', 'Philippines', 14.6, 120.98],
+        ['Singapour', 'Asia/Singapore', 'Singapour', 1.35, 103.82], ['Jakarta', 'Asia/Jakarta', 'Indonésie', -6.21, 106.85], ['Bali (Denpasar)', 'Asia/Makassar', 'Indonésie', -8.65, 115.22], [SENS('Manille', 'manila'), 'Asia/Manila', 'Philippines', 14.6, 120.98],
         ['Hong Kong', 'Asia/Hong_Kong', 'Chine', 22.32, 114.17], ['Shanghai', 'Asia/Shanghai', 'Chine', 31.23, 121.47], ['Pékin', 'Asia/Shanghai', 'Chine', 39.9, 116.4], ['Taipei', 'Asia/Taipei', 'Taïwan', 25.03, 121.57],
         ['Séoul', 'Asia/Seoul', 'Corée du Sud', 37.57, 126.98], ['Tokyo', 'Asia/Tokyo', 'Japon', 35.68, 139.69], ['Osaka', 'Asia/Tokyo', 'Japon', 34.69, 135.5], ['Oulan-Bator', 'Asia/Ulaanbaatar', 'Mongolie', 47.89, 106.91],
         ['Almaty', 'Asia/Almaty', 'Kazakhstan', 43.24, 76.89], ['Tachkent', 'Asia/Tashkent', 'Ouzbékistan', 41.3, 69.24], ['Perth', 'Australia/Perth', 'Australie', -31.95, 115.86], ['Darwin', 'Australia/Darwin', 'Australie', -12.46, 130.84],
@@ -50,7 +51,7 @@
         ['Chicago', 'America/Chicago', 'États-Unis', 41.88, -87.63], ['La Nouvelle-Orléans', 'America/Chicago', 'États-Unis', 29.95, -90.07], ['Houston', 'America/Chicago', 'États-Unis', 29.76, -95.37], ['Saint-Louis (Missouri)', 'America/Chicago', 'États-Unis', 38.63, -90.2],
         ['New York', 'America/New_York', 'États-Unis', 40.71, -74.01], ['Boston', 'America/New_York', 'États-Unis', 42.36, -71.06], ['Washington', 'America/New_York', 'États-Unis', 38.91, -77.04], ['Miami', 'America/New_York', 'États-Unis', 25.76, -80.19],
         ['Détroit', 'America/Detroit', 'États-Unis', 42.33, -83.05], ['Vancouver', 'America/Vancouver', 'Canada', 49.28, -123.12], ['Calgary', 'America/Edmonton', 'Canada', 51.05, -114.07], ['Winnipeg', 'America/Winnipeg', 'Canada', 49.9, -97.14],
-        ['Toronto', 'America/Toronto', 'Canada', 43.65, -79.38], ['Montréal', 'America/Toronto', 'Canada', 45.5, -73.57], ['Québec', 'America/Toronto', 'Canada', 46.81, -71.21], ['Moncton', 'America/Moncton', 'Canada (Acadie)', 46.09, -64.78],
+        ['Toronto', 'America/Toronto', 'Canada', 43.65, -79.38], ['Montréal', 'America/Toronto', 'Canada', 45.5, -73.57], [SENS('Québec', 'quebec-city'), 'America/Toronto', 'Canada', 46.81, -71.21], ['Moncton', 'America/Moncton', 'Canada (Acadie)', 46.09, -64.78],
         ['Halifax', 'America/Halifax', 'Canada', 44.65, -63.58], ['Saint-Jean de Terre-Neuve', 'America/St_Johns', 'Canada', 47.56, -52.71], ['Saint-Pierre', 'America/Miquelon', 'Saint-Pierre-et-Miquelon', 46.78, -56.18], ['Mexico', 'America/Mexico_City', 'Mexique', 19.43, -99.13],
         ['La Havane', 'America/Havana', 'Cuba', 23.11, -82.37], ['Port-au-Prince', 'America/Port-au-Prince', 'Haïti', 18.59, -72.31], ['Pointe-à-Pitre', 'America/Guadeloupe', 'Guadeloupe', 16.24, -61.53], ['Fort-de-France', 'America/Martinique', 'Martinique', 14.6, -61.07],
         ['Cayenne', 'America/Cayenne', 'Guyane', 4.92, -52.31], ['Bogota', 'America/Bogota', 'Colombie', 4.71, -74.07], ['Caracas', 'America/Caracas', 'Venezuela', 10.48, -66.9], ['Lima', 'America/Lima', 'Pérou', -12.05, -77.04],

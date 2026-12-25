@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -428,7 +429,7 @@
         const TOOL_DEFS = {select: ['↖', i18n('Choisir, déplacer'), 'V'], hand: ['✋', i18n('Se déplacer'), i18n('H ou Espace')], text: ['T', i18n('Texte'), 'T'], note: ['🗒', i18n('Note'), 'N'], shape: ['⬠', i18n('Formes'), 'S'], line: ['╱', i18n('Trait'), 'L'], arrow: ['➝', i18n('Flèche'), 'A'], pen: ['✍︎', i18n('Dessin à main levée'), 'P'], eraser: ['⌫', i18n('Gomme'), 'E'], table: ['▦', i18n('Tableur'), 'G']};
         const ordered = (order, hidden, all) => [...(order || []).filter(k => all.includes(k)), ...all.filter(k => !(order || []).includes(k))].filter(k => !(hidden || []).includes(k));
         const toolButtons = () => { const p = P(); return ordered(p.toolsOrder, (p.toolsHidden || []).filter(k => k !== 'select'), Object.keys(TOOL_DEFS)).map(k => `<button type="button" class="h-bt" data-bd-tool="${k}" title="${esc(TOOL_DEFS[k][1])}" data-shortcut="${esc(TOOL_DEFS[k][2])}"><span>${TOOL_DEFS[k][0]}</span></button>`).join(''); };
-        const BG_LIST = [...[['dots', 'Fond à points'], ['grid', 'Quadrillé'], ['lines', 'Lignes'], ['plain', 'Uni'], ['paper', 'Papier'], ['cork', 'Liège'], ['dark', 'Sombre'], ['custom', 'Couleur à choisir…']].map(([k, l]) => [k, i18n(l, {ctx: 'fond'})]),
+        const BG_LIST = [...[['dots', 'Fond à points'], ['grid', 'Quadrillé'], ['lines', SENS('Lignes', 'lines')], ['plain', 'Uni'], ['paper', 'Papier'], ['cork', 'Liège'], ['dark', 'Sombre'], ['custom', 'Couleur à choisir…']].map(([k, l]) => [k, i18n(l, {ctx: 'fond'})]),
             ...(window.LCNDA_FOND?.KINDS || []).filter(k => !ext.boardFonds?.LEGACY || !Object.values(ext.boardFonds.LEGACY).includes(k[0])).map(([k, l]) => [k, i18n(l)])]; // + le catalogue commun (app-fond.js) : la liste cachée suit le fond choisi
         const HEAD_DEFS = {
             undo: () => '<button type="button" class="button small secondary" data-bd-undo title="Annuler" data-shortcut="⌘Z">↶</button>', redo: () => '<button type="button" class="button small secondary" data-bd-redo title="Rétablir" data-shortcut="⇧⌘Z">↷</button>',

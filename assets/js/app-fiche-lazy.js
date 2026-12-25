@@ -13,6 +13,7 @@
  *   showAll()           toute la fiche (⌘F, imprimer, exporter, « Tout sur », aller à une section) — renvoie une promesse
  *   eager(key)          un bloc qui ne doit jamais attendre (un lot le déclare une fois)
  *   pending()           le nombre de blocs en attente
+ *   here()              l'app vient d'aller à un bloc : c'est là qu'on est (rien à rattraper)
  *   holds(el)           el attend avec son bloc (sorti de la page, pas perdu : « if (!box.isConnected) return » le perdrait)
  *   steady(el)          quand ce bloc grandit, l'écran est déjà tenu en place ici : ne pas le compenser une deuxième fois }
  * Sans IntersectionObserver (ancien navigateur) ou dans un aperçu : rien n'est mis en attente.
@@ -31,7 +32,16 @@
     // pendant qu'on défile, on laisse le navigateur défiler (et peindre) : les blocs reviennent dès qu'on s'arrête (120 ms), ou, si l'on
     // défile sans arrêt, ceux qui sont vraiment à l'écran depuis 400 ms. L'avance d'un écran ne compte qu'une fois qu'on a défilé : à
     // l'ouverture, seulement ce qui est à 300 px (autant de demandes au serveur qu'avant).
-    document.addEventListener('scroll', () => { if (!spot || !spot.same()) { lastScroll = performance.now(); scrolled = true; } if (queue.size) pump(); }, {capture: true, passive: true}); // (la fiche remise à sa place : personne n'a défilé)
+    document.addEventListener('scroll', e => {
+        const sc = e.target === document ? document.scrollingElement : e.target, ours = spot ? spot.same() : own !== null && sheet?.isConnected && sc.contains(sheet) && Math.abs(sc.scrollTop - own) < 1;
+        if (!ours) { lastScroll = performance.now(); scrolled = true; } // (la fiche remise à sa place : personne n'a défilé)
+        if (!spot && sheet?.isConnected && sc.contains(sheet)) {
+            own = null;
+            // un grand saut (« aller à », le bas de la page) : on est ailleurs, rien à rattraper ; sinon ce qui a grandi entre deux images ne se voit pas
+            if (!anc || Math.abs(sc.scrollTop - anc.y) > innerHeight * .9) aim(); else if (Math.abs(sc.scrollTop - anc.y) > 60) settle();
+        }
+        if (queue.size) pump();
+    }, {capture: true, passive: true});
     const inView = sec => { const r = sec.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
     const within = (sec, m) => { const r = sec.getBoundingClientRect(); return r.bottom > -m && r.top < innerHeight + m && (r.width > 0 || r.height > 0); };
     /* ⏱ défilement rapide (2026-12-10, soir) : pendant qu'on défile, un bloc à l'écran revient tout de suite (son contenu : poser un
@@ -62,6 +72,7 @@
                 list.sort((a, b) => dist(a) - dist(b));
                 queue.delete(list[0]); restore(list[0]);
                 if (batch?.size) { if (mv) afterLater(); else after(); } // arrêté : ses décorations tout de suite, dans la même image que lui
+                settle(); // tout de suite : à l'image suivante, on aura peut-être défilé
             }
             // encore des blocs : à l'image suivante ; ceux qui attendent la fin du défilement : dans 120 ms ; les autres attendent un défilement
             if ([...queue.keys()].some(x => x.isConnected && held.has(x) && ready(x))) requestAnimationFrame(() => setTimeout(step, 0));
@@ -77,24 +88,62 @@
     const soon = []; // blocs cachés (« montré s'il a quelque chose ») tout près de l'écran : chargés juste après le premier écran // bloc visible → les blocs cachés (« montré s'il a quelque chose ») qui arrivent avec lui
     let io = null, detail = null, batch = null;
 
-    /* ce qui arrive au-dessus de ce qu'on regarde ne doit pas le faire sauter : un bloc rempli (ou qui grandit en se remplissant)
-     * au-dessus du haut de l'écran décale d'autant la colonne qui défile (comme l'« ancrage » du navigateur, qui ne suit pas ici) */
+    /* ⚓ ce qu'on regarde ne bouge pas : un bloc qui se remplit, grandit ou se cache AU-DESSUS de l'écran pousse tout ce qui suit. On note donc ce
+     * qui est en haut de l'écran et sa place dans la page (elle ne dépend pas du défilement) ; dès que la page change de hauteur, on défile
+     * d'autant, avant que l'image soit peinte. L'ancrage du navigateur est éteint sur la fiche (app.css : .person-page) : sur un téléphone
+     * les deux corrigeaient chacun leur tour, et la page partait plusieurs écrans plus loin (2026-12-25). */
     const heights = new WeakMap();
     const scroller = el => { for (let e = el.parentElement; e; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) return e; } return document.scrollingElement; };
-    // un bloc qui vient de se cacher n'a plus de place (0, 0, 0, 0) : on prend le bas du bloc visible d'avant, ou le haut du suivant (sur un téléphone, la page remontait toute seule)
-    const endOf = sec => {
-        const box = e => { const b = e.getBoundingClientRect(); return b.width || b.height ? b : null; }, own = box(sec); if (own) return own.bottom;
-        for (let e = sec.previousElementSibling; e; e = e.previousElementSibling) { const b = box(e); if (b) return b.bottom; }
-        for (let e = sec.nextElementSibling; e; e = e.nextElementSibling) { const b = box(e); if (b) return b.top; }
-        return Infinity;
-    };
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { es.forEach(e => {
-        const sec = e.target, h = sec.getBoundingClientRect().height, old = heights.get(sec); heights.set(sec, h);
-        if (old === undefined || Math.abs(h - old) < 1 || !sec.isConnected || spot) return; // (spot : c'est lui qui tient la place, pour toute la fiche)
-        const sc = scroller(sec); if (!sc) return;
-        const top = sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top;
-        if (endOf(sec) <= top + 1) sc.scrollTop += h - old;
-    }); spot?.hold(); }) : null;
+    const isPage = sc => sc === document.scrollingElement;
+    // téléphone : la page entière défile, sous la barre du haut qui reste collée ; ce qu'on voit commence sous elle
+    const lid = () => { const tb = document.querySelector('.topbar'); return tb && getComputedStyle(tb).position === 'sticky' ? Math.max(0, tb.getBoundingClientRect().bottom) : 0; };
+    let sheet = null, anc = null, own = null, touched = null;
+    ['click', 'input'].forEach(ev => document.addEventListener(ev, e => { const sec = e.target?.closest?.('#workspace [data-pblock]'); if (sec) touched = {sec, t: performance.now()}; }, {capture: true, passive: true}));
+    const posOf = (el, sc) => { const r = el.getBoundingClientRect(); return el.isConnected && (r.width || r.height) ? r.top - (isPage(sc) ? 0 : sc.getBoundingClientRect().top) + sc.scrollTop : null; };
+    /** noter ce qu'on regarde : le premier élément entier en haut de l'écran (au plus profond), son bloc, et le bloc suivant */
+    function aim() {
+        anc = null; if (spot || !sheet?.isConnected) return;
+        const sc = scroller(sheet); if (!sc || sc.scrollTop < 2) return; // tout en haut : ce qui arrive se voit arriver
+        const top = topOf(sc), end = isPage(sc) ? innerHeight : top + sc.clientHeight, seen = el => { const r = el.getBoundingClientRect(); return (r.width || r.height) && r.bottom > top + 1 ? r : null; };
+        let el = sheet, deep = null, sec = null;
+        for (let k = 0; k < 14; k++) {
+            let hit = null, n = 0;
+            for (const c of el.children) {
+                if (++n > (sec ? 80 : 400)) break;
+                const r = seen(c); if (!r) continue; if (r.top >= end) break;
+                if (r.top < top - 1 && c.classList.contains('is-lazy')) continue; // pas encore rempli : il grandira vers le haut, ce qui suit ne bouge pas
+                const cs = getComputedStyle(c); if (cs.position === 'sticky' || cs.position === 'fixed') continue; // (il suit l'écran)
+                if (!/^inline/.test(cs.display) && !(c instanceof SVGElement)) hit = [c, r]; // un mot, un dessin, un rond qui tourne : on s'arrête à ce qui le porte
+                break;
+            }
+            if (!hit) break;
+            [el] = hit; deep = el; if (el.dataset.pblock) sec = el;
+            if (hit[1].top >= top - 1) break; // entier : c'est lui
+        }
+        if (!deep) return;
+        let next = null; // le premier bloc qui commence à l'écran, après celui-là
+        for (let x = (sec || deep).nextElementSibling; x && !next; x = x.nextElementSibling) { const r = seen(x); if (r && r.top >= end) break; if (r && r.top >= top - 1) next = x; }
+        const at = x => x && {el: x, pos: posOf(x, sc)};
+        anc = {sc, y: sc.scrollTop, sec, h: sec ? sec.getBoundingClientRect().height : 0, deep: at(deep), block: at(sec), next: at(next)};
+    }
+    /** la page a changé (ou on défile) : ce qu'on regardait revient à sa place, puis on note ce qu'on regarde maintenant */
+    function settle() {
+        if (spot) return;
+        if (anc && sheet?.isConnected && anc.sc.isConnected) {
+            const {sc, sec, deep, block, next} = anc;
+            // on vient de cliquer ou d'écrire dans ce bloc : il grandit sous le doigt, vers le bas ; sinon ce qu'on lisait reste, à défaut le bloc suivant
+            const mine = sec && touched && touched.sec === sec && performance.now() - touched.t < 3000;
+            const off = a => { const now = a && posOf(a.el, sc); return a && now !== null ? now - a.pos : null; }; // de combien il a bougé (null : il n'est plus là)
+            // un élément qui a changé de place DANS son bloc (liste retriée, colonne refaite) n'est plus un repère : il a bougé plus que son bloc n'a grandi
+            const kept = a => { const d = off(a); if (d === null || !sec) return d; const b = off(block); return b !== null && Math.abs(d - b) > Math.abs(sec.getBoundingClientRect().height - anc.h) + 1 ? null : d; };
+            const d = mine ? off(block) ?? off(next) : kept(deep) ?? off(next) ?? off(block);
+            if (d && Math.abs(d) >= 1) { sc.scrollTop += d; own = sc.scrollTop; }
+        }
+        aim();
+    }
+    /** l'app vient d'aller quelque part : c'est là qu'on est, rien à rattraper */
+    const here = () => { const sc = sheet?.isConnected ? scroller(sheet) : null; if (sc) own = sc.scrollTop; scrolled = true; aim(); };
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { es.forEach(e => { if (heights.has(e.target)) heights.set(e.target, e.target.getBoundingClientRect().height); }); if (spot) spot.hold(); else settle(); }) : null;
     const extra = new Set(); // suivis seulement pendant qu'on tient la place (📌 plus bas)
     const watch = (sec, h, forSpot) => { if (!ro || (forSpot && heights.has(sec))) return; if (forSpot) extra.add(sec); else extra.delete(sec); heights.set(sec, h ?? sec.getBoundingClientRect().height); ro.observe(sec); };
 
@@ -110,14 +159,14 @@
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => leave(), {capture: true, passive: true}));
     const leave = () => {
         if (!spot) return; const {sc, page} = spot; spot = null;
-        extra.forEach(x => { ro?.unobserve(x); heights.delete(x); }); extra.clear(); sc.style.overflowAnchor = ''; page.style.removeProperty('min-height');
+        extra.forEach(x => { ro?.unobserve(x); heights.delete(x); }); extra.clear(); sc.style.overflowAnchor = ''; page.style.removeProperty('min-height'); aim();
     };
-    const topOf = sc => (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top);
+    const topOf = sc => (isPage(sc) ? lid() : sc.getBoundingClientRect().top);
     function place(id) {
         leave();
         const page = document.querySelector('#workspace > .person-page'); if (!page || Number(page.dataset.sheetId) !== Number(id)) return null;
         const sc = scroller(page); if (!sc || sc.scrollTop < 2) return null;
-        const top = topOf(sc), bottom = top + sc.clientHeight, was = new Map(); let first = null, mine = null;
+        const top = topOf(sc), bottom = isPage(sc) ? innerHeight : top + sc.clientHeight, was = new Map(); let first = null, mine = null;
         page.querySelectorAll('[data-pblock]').forEach(sec => {
             const r = sec.getBoundingClientRect(), key = sec.dataset.pblock; if (!r.height) return;
             was.set(key, r.height);
@@ -231,6 +280,7 @@
         held.forEach((_, sec) => { if (!sec.isConnected) { held.delete(sec); io?.unobserve(sec); } });
         rides.forEach((_, sec) => { if (!sec.isConnected) rides.delete(sec); });
         detail = det; scrolled = false;
+        if (page && sheet !== page && !page.closest('.lcd-frame-doc, [data-fsec-live]')) { if (sheet) ro?.unobserve(sheet); sheet = page; anc = null; own = null; ro?.observe(page); } // (jamais un aperçu)
         if (page && where) stay(page, where); // la même fiche : les hauteurs d'avant, et le même bloc sous les yeux
         if (!page || typeof IntersectionObserver !== 'function' || page.closest('.lcd-frame-doc, [data-fsec-live]') || window.LCNDA_SHEET_LAZY_OFF) return;
         if (!io) io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (!queue.has(e.target)) queue.set(e.target, performance.now()); } else queue.delete(e.target); }); if (queue.size) pump(); }, {rootMargin: `${AHEAD()}px 0px`});
@@ -295,6 +345,6 @@
 
     // un élément mis de côté avec son bloc (le temps qu'il arrive à l'écran) est toujours là : ce qui le remplit après une lecture le remplit quand même
     const holds = el => !!el && [...held.values()].some(f => f.contains(el));
-    const steady = el => { const sec = el?.closest?.('[data-pblock]'); return !!spot || (!!ro && !!sec && heights.has(sec)); };
-    window.LCNDA_SHEET_LAZY = {place, veil, capture, show, showAll, holds, steady, eager: key => { EAGER.add(String(key)); }, pending: () => held.size, MARGIN};
+    const steady = el => !!spot || (!!ro && !!sheet && sheet.isConnected && sheet.contains(el));
+    window.LCNDA_SHEET_LAZY = {place, veil, capture, show, showAll, here, holds, steady, eager: key => { EAGER.add(String(key)); }, pending: () => held.size, MARGIN};
 })();

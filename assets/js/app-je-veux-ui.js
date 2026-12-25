@@ -396,7 +396,7 @@
                   ${row('ia', '🤖 Reformuler avec l’IA de l’ordinateur', aiReady ? 'Seulement quand rien ne correspond. L’IA ne choisit pas : elle propose une autre phrase, que tu vois.' : 'Seulement si l’assistant IA est installé (Réglages → 🤖 IA). Ici : pas installé.', '', !aiReady)}
                   ${row('hist', 'Garder « Récemment demandé »', 'Sur cet ordinateur.', ` <button type="button" class="button small secondary" data-jv-clear${ro ? ' disabled' : ''}>🗑 ${esc(T('Vider maintenant'))}</button>`)}
                   ${row('often', 'Montrer « Souvent fait ici »', 'Compté sur cet ordinateur seulement.')}</section>
-                <section class="maintenance-panel"><h3>${esc(T('Couverture'))}</h3><p data-jv-cover>${esc(T('{n} choses de l’app, {m} avec une intention.', {n: things.total, m: things.total - things.missing.length}))} ${things.missing.length ? '' : `<span class="ui-badge is-green">${esc(T('complet'))}</span>`}</p>
+                <section class="maintenance-panel"><h3>${esc(T('Couverture', {ctx: 'coverage'}))}</h3><p data-jv-cover>${esc(T('{n} choses de l’app, {m} avec une intention.', {n: things.total, m: things.total - things.missing.length}))} ${things.missing.length ? '' : `<span class="ui-badge is-green">${esc(T('complet'))}</span>`}</p>
                   <p class="muted small">${esc(T('{n} intentions en tout, dont {m} écrites à la main.', {n: all.length, m: all.filter(i => i.src === 'main').length}))}</p>
                   <div class="jv-chips"><button type="button" class="button small secondary" data-jv-tolist>📑 ${esc(T('Voir la liste'))}</button><button type="button" class="button small secondary" data-jv-tobrowse>🗂 ${esc(T('Tout parcourir'))}</button></div></section></div></section>`;
         };

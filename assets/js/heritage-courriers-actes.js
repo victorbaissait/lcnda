@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
     const P = () => window.LCNDA_PICKER;
@@ -64,7 +65,7 @@
                 <fieldset class="cl-follow"><legend>Suivi du courrier</legend><div class="form-grid"><label>Envoyé le<input type="date" name="date_envoi" value="${today()}"></label><label>Relance dans<input type="number" name="relance_jours" min="0" max="365" value="${conf.delay}" data-unit="jours"></label></div>
                     <label class="checkbox-line" data-cl-remind hidden><input type="checkbox" name="remind_open" checked> <span>Me rappeler quand l’acte sera libre d’accès</span></label></fieldset>
             </div><div class="cl-main">
-                <label>Objet<input name="objet" maxlength="300"></label>
+                <label>${SENS('Objet', 'subject')}<input name="objet" maxlength="300"></label>
                 <label>La lettre (tu peux la retoucher)<textarea name="letter" rows="22" class="cl-letter" maxlength="20000"></textarea></label>
                 <p class="ui-hint" data-cl-edited hidden>Tu as retouché la lettre : elle ne change plus toute seule. <button type="button" class="link-button" data-cl-regen>↺ Remettre la lettre du modèle</button></p>
                 <div class="cl-out"><button type="button" class="button small secondary" data-cl-out="wp">📝 Traitement de texte</button><button type="button" class="button small secondary" data-cl-out="print">🖨 Imprimer ou ⤓ PDF</button><button type="button" class="button small secondary" data-cl-out="mail">✉️ Courriel prêt</button><button type="button" class="button small secondary" data-cl-out="media">📁 Copie dans les médias</button><button type="button" class="button small secondary" data-cl-out="copy">📋 Copier</button></div>

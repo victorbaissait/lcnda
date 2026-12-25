@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -95,7 +96,7 @@
     F.push({key: 'atlas-ecoles', group: 'lieux', icon: '🏫', title: 'L’atlas des écoles', desc: 'Où chacun est allé à l’école, d’après « 🎓 Diplômes et formation » : sur une carte et dans le temps, de l’école du village au diplôme.', render: renderSchools});
 
     /* ═════════ 💃 7. Le carnet de bal ═════════ */
-    const DANCES = [N('Valse'), N('Polka'), N('Java'), N('Bourrée'), N('Mazurka'), N('Quadrille'), N('Scottish'), N('Tango'), N('Paso doble'), N('Charleston'), N('Fox-trot'), N('Rock'), N('Slow'), N('Twist')];
+    const DANCES = [N('Valse'), N('Polka'), N('Java'), N('Bourrée'), N('Mazurka'), N('Quadrille'), N('Scottish'), N('Tango'), N('Paso doble'), N('Charleston'), N('Fox-trot'), N(SENS('Rock', 'rock-n-roll')), N('Slow'), N('Twist')];
     const BAL_STYLE = {noces: N('Bal de noces'), guinguette: N('Guinguette'), salon: N('Bal du samedi soir')};
     async function renderBall(host, T) {
         X().css(); host.classList.add('h-l22'); const tr = await T.tree(), ro = X().ro();

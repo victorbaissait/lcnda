@@ -16,6 +16,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS, A = () => window.LCNDA_APP;
@@ -477,7 +478,7 @@
         srcshelf: {icon: '📚', label: 'La bibliothèque des sources', group: 'Ma recherche', render: srcshelf, sample: sampleShelf,
             help: 'Chaque source est un livre sur une étagère : plus elle appuie de faits, plus le livre est épais ; sa couleur dit sa sorte (état civil, paroisses, notaires, recensements, militaire) ; les livres sont rangés par date. On voit d’un coup d’œil les sources qui portent la recherche et celles qui dorment.',
             grids: [{key: 'rows', label: 'Les sources', cols: [C('title', 'Titre'), C('kind', 'Sorte'), C('year', 'Année'), C('facts', 'Faits cités', 'number')]}],
-            options: [C('sort', 'Ranger', 'select', {choices: [['year', 'Par date'], ['kind', 'Par sorte'], ['facts', 'Les plus épais d’abord'], ['title', 'Par titre']], def: 'year'}), C('thick', 'Épaisseur des livres', 'range', {min: .5, max: 3, step: .1, def: 1}),
+            options: [C('sort', SENS('Ranger', 'sort'), 'select', {choices: [['year', 'Par date'], ['kind', 'Par sorte'], ['facts', 'Les plus épais d’abord'], ['title', 'Par titre']], def: 'year'}), C('thick', 'Épaisseur des livres', 'range', {min: .5, max: 3, step: .1, def: 1}),
                 C('labels', 'Écrire les titres sur les dos', 'check', {def: true}), C('shelfColor', 'Couleur des étagères', 'color', {def: '#8a5a35'}), PALETTE_OPT]},
         webofall: {icon: '🧠', label: 'La toile de tout (personnes, lieux, sources, médias, enquêtes, objets)', group: 'Liens', render: webofall, sample: sampleWeb,
             help: 'Toute la base en un réseau : les personnes, les lieux, les sources, les médias, les enquêtes et les objets de famille, reliés quand ils vont ensemble, une couleur par sorte de fiche. Les fiches les plus reliées sont les plus grosses ; on repère les sources qui portent beaucoup et les fiches isolées.',
@@ -521,7 +522,7 @@
                 C('labels', 'Noms', 'select', {choices: [['', 'Tous'], ['leaves', 'Seulement au bout des branches'], ['none', 'Aucun']]}), C('colorBy', 'Couleurs', 'select', {choices: [['', 'Une par grande branche'], ['one', 'Une seule']]}), C('oneColor', 'Couleur unique', 'color', {def: '#4e79a7'}), PALETTE_OPT]},
         bubblematrix: {icon: '⚪', label: 'Matrice de bulles (tableau à pastilles)', group: 'Chiffres', render: bubblematrix, sample: sampleBubbles,
             help: 'Un tableau croisé où la taille du rond donne le nombre : métiers × siècles, lieux × décennies, prénoms × siècles… Plus lisible qu’une carte de chaleur en noir et blanc et à l’impression.',
-            grids: [{key: 'rows', label: 'Les cases', cols: [C('row', 'Ligne'), C('col', 'Colonne'), C('value', 'Nombre', 'number')]}],
+            grids: [{key: 'rows', label: 'Les cases', cols: [C('row', SENS('Ligne', 'row')), C('col', 'Colonne'), C('value', 'Nombre', 'number')]}],
             options: [C('sort', 'Ordre', 'select', {choices: [['', 'Comme le tableau'], ['total', 'Les plus grands totaux d’abord'], ['alpha', 'Alphabétique']]}), C('numbers', 'Écrire les nombres dans les ronds', 'check', {def: true}), C('totals', 'Totaux des lignes et des colonnes', 'check'),
                 C('colorBy', 'Couleurs', 'select', {choices: [['', 'Une seule'], ['row', 'Une par ligne']]}), C('color', 'Couleur des ronds', 'color', {def: '#4e79a7'}), PALETTE_OPT]},
     };

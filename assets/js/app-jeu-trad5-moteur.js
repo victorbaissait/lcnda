@@ -10,6 +10,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const node = typeof module !== 'undefined' && module.exports, API = {}, hyp = Math.hypot, PI = Math.PI;
     const T = (s, v) => (root.LCNDA_I18N?.t ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const nom = (c, i) => c.players?.[i]?.name || T('Joueur {n}', {n: i + 1});
@@ -727,12 +728,12 @@
             /* qui est dans la barque, et où elle en est ; à la fin du voyage, chacun rejoint sa place */
             const go = v.t < 1 && v.m?.g && v.prev ? v.m.g : null, on = go || (s.over || s.bad ? [] : v.sel?.on || []), from = go ? v.prev.boat : s.boat, k = go ? from + (1 - 2 * from) * D.ease(clamp(v.t / .8, 0, 1)) : from, out = go ? D.ease(clamp((v.t - .8) / .2, 0, 1)) : 0, w = go ? v.prev.w : s.w, boss = s.who ? v.people[0] : null;
             const side = go ? from : s.boat, live = !s.over;
-            v.cache(`riviere:${c.decor}|${S}|${c.water}|${c.eau}|${wood}|${c.board}|${c.boardc}|${live ? side : 2}|${N}|${T('Départ')}`, h => {
+            v.cache(`riviere:${c.decor}|${S}|${c.water}|${c.eau}|${wood}|${c.board}|${c.boardc}|${live ? side : 2}|${N}|${T('Départ', {ctx: 'start'})}`, h => {
                 D.box(h, X0, 14, W, H - 34, {fill: U.face, lw: 12, shadow: 14}); const q = c.eau || C.pale, wave = c.eau ? D.mixColor(q, D.ink(q), .35) : D.mixColor(C.pale, C.blue, .45); D.motif(h, () => { h.beginPath(); h.rect(X0, near, W, far - near); }, c.water || 'ondes', [X0, near, W, far - near], {bg: q, color: wave, step: 30, lw: 4, cx: 493, cy: far + 900, r0: 900});
                 if (pont) { D.box(h, 493 - half - 30, near, 2 * half + 60, far - near, {fill: wood, lw: 0}); for (let y = near + 45; y < far; y += 45) D.line(h, [[493 - half - 30, y], [493 + half + 30, y]], {color: D.mixColor(wood, INK, .3), w: 3, cap: 'butt'}); }
                 if (gue) for (let y = 417; y < far - 20; y += 91) for (let i = 0; i < S; i++) D.box(h, 493 - half + i * pw + 9, y, pw - 18, 44, {fill: wood, lw: 4});
                 for (const y of [near, far]) D.line(h, [[X0, y], [X0 + W, y]], {color: C.line, w: 6, cap: 'butt'}); if (pont) for (const e of [-1, 1]) D.line(h, [[493 + e * (half + 30), near - 12], [493 + e * (half + 30), far + 12]], {color: C.line, w: 14, cap: 'butt'});
-                [[14, 'Arrivée', 1], [low, 'Départ', 0]].forEach(([y, t, b]) => { const col = live && side === b ? C.blue : C.ink; D.box(h, X0, y, W, 46, {fill: col, lw: 0}); D.txt(h, T(t), 493, y + (b ? 27 : 21), v.size(28), {c: D.ink(col), m: 500}); }); D.box(h, X0, 14, W, H - 34, {fill: '', lw: 12});
+                [[14, SENS('Arrivée', 'finish'), 1], [low, SENS('Départ', 'start'), 0]].forEach(([y, t, b]) => { const col = live && side === b ? C.blue : C.ink; D.box(h, X0, y, W, 46, {fill: col, lw: 0}); D.txt(h, T(t), 493, y + (b ? 27 : 21), v.size(28), {c: D.ink(col), m: 500}); }); D.box(h, X0, 14, W, H - 34, {fill: '', lw: 12});
                 F.forEach((_, i) => { for (const b of [0, 1]) { const [x, y, w] = spot(N, b, i), a = Math.min(w - 26, 168) / 2; D.line(h, [[x - a, y], [x + a, y]], {color: U.mid, w: 4, cap: 'butt'}); } }); // la place de chacun, sur les deux rives
             });
             const y = boatY(k), B = aboard(c, k, on, F), z = big(N, true, c), Z0 = big(N), name = i => (i === 0 && s.who ? s.who : F[i].n), show = (i, x, y, z, L) => { if (i === 0 && boss) D.face(g, x, y - 52 * z, 50 * z, boss, {sq: true, rw: 5, bg: cloth(D, c, 0)}); else figure(g, D, c, F[i], x, y, z, L); };

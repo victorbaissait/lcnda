@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => { const I = (typeof window !== 'undefined' ? window : globalThis).LCNDA_I18N; if (v) v = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x])); return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s); }; // 🌐 textes traduits (docs/I18N.md) ; nombres gardés tels quels
     const ART = window.LCNDA_ART; if (!ART?.define) return;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -253,10 +254,10 @@
         ['maladie', '🩺', 'Maladie, traitement', 'maladie'], ['fossile', '🦴', 'Fossile', 'fossile'], ['mineral', '💎', i18n('Minéral'), 'mineral'], ['site', '🏺', i18n('Site archéologique'), 'site'], ['grotte', '🕳', 'Grotte, gouffre', 'grotte'],
         ['epave', '⚓', i18n('Épave'), 'epave'], ['manuscrit', '📜', i18n('Manuscrit, archive, trésor'), 'manuscrit'], ['loi', '∑', i18n('Loi, théorème, méthode'), 'loi'], ['source', '💧', i18n('Source, gisement'), 'source'], ['geo', '🗺', i18n('Lieu (col, lac, île, sommet…)'), 'geo'], ['autre', '🔬', i18n('Autre découverte'), 'autre']];
     const SPEC = {
-        bio: [['taxon', 'Nom scientifique complet', 'Ophrys martinii Garrigues, 1957'], ['rank', 'Rang', i18n('espèce, sous-espèce, variété')], ['family', 'Famille', i18n('Orchidacées')], ['holotype', i18n('Holotype (spécimen type)'), i18n('herbier du Muséum, Paris')], ['collection', i18n('N° de collection'), 'P00412233'], ['habitat', 'Milieu', 'coteau calcaire'], ['protection', 'Protection', i18n('protégée en Limousin')]],
+        bio: [['taxon', 'Nom scientifique complet', 'Ophrys martinii Garrigues, 1957'], ['rank', 'Rang', i18n('espèce, sous-espèce, variété')], ['family', 'Famille', i18n('Orchidacées')], ['holotype', i18n('Holotype (spécimen type)'), i18n('herbier du Muséum, Paris')], ['collection', i18n('N° de collection'), 'P00412233'], ['habitat', SENS('Milieu', 'habitat'), 'coteau calcaire'], ['protection', 'Protection', i18n('protégée en Limousin')]],
         astro: [['designation', i18n('Désignation'), 'C/1956 R1, (31042)'], ['orbit', 'Orbite', i18n('période 6,4 ans, périhélie 1,2 ua')], ['observatory', 'Observatoire', i18n('Pic du Midi')], ['instrument', 'Instrument', i18n('lunette de 60 cm')], ['magnitude', i18n('Éclat (magnitude)'), '9,5']],
         astre: [['designation', i18n('Désignation')], ['constellation', 'Constellation'], ['method', i18n('Méthode'), 'transit, vitesse radiale…'], ['instrument', 'Instrument'], ['distance', 'Distance']],
-        gene: [['organism', 'Organisme', i18n('blé tendre')], ['chromosome', 'Chromosome'], ['function', 'Fonction'], ['genbank', 'N° GenBank']],
+        gene: [['organism', 'Organisme', i18n('blé tendre')], ['chromosome', 'Chromosome'], ['function', SENS('Fonction', 'function')], ['genbank', 'N° GenBank']],
         molecule: [['formula', 'Formule'], ['cas', 'N° CAS'], ['use', 'Usage'], ['process', i18n('Procédé')]],
         maladie: [['agent', 'Cause, agent'], ['signs', 'Signes'], ['treatment', 'Traitement'], ['patients', 'Premiers malades']],
         fossile: [['age', i18n('Âge'), i18n('Jurassique, 150 millions d’années')], ['layer', 'Couche'], ['deposit', 'Gisement'], ['collection', 'Collection, n°']],
@@ -266,7 +267,7 @@
         epave: [['ship', 'Navire'], ['sunk', 'Naufrage'], ['depth', 'Profondeur'], ['finds', i18n('Objets remontés')]],
         manuscrit: [['fonds', i18n('Fonds, bibliothèque')], ['cote', 'Cote'], ['dating', 'Datation'], ['content', 'Contenu']],
         loi: [['statement', i18n('Énoncé')], ['proof', i18n('Preuve, démonstration')], ['branch', 'Branche']],
-        source: [['resource', 'Ressource'], ['flow', i18n('Débit, réserve')], ['use', 'Exploitation']],
+        source: [['resource', 'Ressource'], ['flow', i18n('Débit, réserve')], ['use', SENS('Exploitation', 'use')]],
         geo: [['feature', i18n('Sorte (col, lac, île…)')], ['height', 'Altitude, taille'], ['old_name', 'Nom local, ancien nom']],
         autre: [['what', i18n('Quoi exactement')], ['detail', i18n('Précisions')]]};
     const dkOf = k => DK.find(x => x[0] === k) || DK[DK.length - 1];
@@ -356,7 +357,7 @@
         searchHint: i18n('ex. ophrys, comète, Laguenne, 1956'),
         filters: store => { const l = store.of('discovery');
             return [{id: 'dk', label: 'Sorte', group: 'Sorte', type: 'check', options: DK.filter(x => l.some(i => i.data.dkind === x[0])).map(x => [x[0], `${x[1]} ${x[2]} (${l.filter(i => i.data.dkind === x[0]).length})`]), test: (it, v) => !v?.length || v.includes(it.data.dkind)},
-                {id: 'rec', label: 'Reconnaissance', group: 'Reconnaissance', type: 'check', options: RECOG.filter(x => x[0]).map(x => [x[0], x[1]]), test: (it, v) => !v?.length || v.includes(it.data.recognition)},
+                {id: 'rec', label: SENS('Reconnaissance', 'recognition'), group: SENS('Reconnaissance', 'recognition'), type: 'check', options: RECOG.filter(x => x[0]).map(x => [x[0], x[1]]), test: (it, v) => !v?.length || v.includes(it.data.recognition)},
                 {id: 'place', label: i18n('Lieu'), type: 'place', chipPrefix: 'À', test: (it, v) => !v || (typeof v === 'object' ? U.place(it.data.place)?.plid === Number(v.id) : U.placeTitle(it.data.place).toLowerCase().includes(String(v).replace(/^txt:/, '').toLowerCase()))},
                 {id: 'from', label: 'De', group: i18n('Période'), type: 'text', placeholder: '1900', test: (it, v) => !v || (Number(it.year) || 0) >= Number(v)},
                 {id: 'to', label: 'À', group: i18n('Période'), type: 'text', placeholder: '1999', test: (it, v) => !v || (Number(it.year) || 9999) <= Number(v)},
@@ -365,7 +366,7 @@
     });
 
     /* ═════════ 📄 PUBLICATION SCIENTIFIQUE (fiche « Écrit · article » de la maquette Y) ═════════ */
-    const PTYPE = [['article', i18n('Article de revue')], ['communication', i18n('Communication, congrès')], ['livre', 'Livre'], ['chapitre', i18n('Chapitre de livre')], ['these', i18n('Thèse')], ['rapport', 'Rapport'], ['note', 'Note, compte rendu'], ['preprint', i18n('Prépublication')], ['vulgarisation', 'Article grand public'], ['autre', 'Autre']];
+    const PTYPE = [['article', i18n('Article de revue')], ['communication', i18n('Communication, congrès')], ['livre', 'Livre'], ['chapitre', i18n('Chapitre de livre')], ['these', i18n('Thèse')], ['rapport', 'Rapport'], ['note', 'Note, compte rendu'], ['preprint', i18n('Prépublication', {ctx: 'preprint'})], ['vulgarisation', 'Article grand public'], ['autre', 'Autre']];
     SC.PTYPE = PTYPE;
     ART.views.sc_authors = {read: (ctx, it, f, v) => { const l = ART.normPeople(v); return l.length ? `<div class="sc-authors">${l.map((r, i) => `<span class="sc-au"><small>${i + 1}.</small>${U.personChip(r, r.role, ctx)}</span>`).join('')}</div>` : ''; }};
     SC.journalOf = it => refTitle(it.data?.journal, 'perid') || it.data?.journal_txt || '';

@@ -106,7 +106,7 @@ Organigramme / arbre ¦ Org chart / tree ¦ Organigrama / árbol ¦ Organigramm 
 Symbole (👤 👶 ⚓ ✝…) ¦ Symbol (👤 👶 ⚓ ✝…) ¦ Símbolo (👤 👶 ⚓ ✝…) ¦ Symbol (👤 👶 ⚓ ✝…) ¦ Simbolo (👤 👶 ⚓ ✝…) ¦ Símbolo (👤 👶 ⚓ ✝…) ¦ Symbol (👤 👶 ⚓ ✝…) ¦ Symbool (👤 👶 ⚓ ✝…)
 Force (nombre) ¦ Strength (number) ¦ Fuerza (número) ¦ Stärke (Zahl) ¦ Forza (numero) ¦ Força (número) ¦ Siła (liczba) ¦ Sterkte (getal)
 Groupe (famille, village…) ¦ Group (family, village…) ¦ Grupo (familia, pueblo…) ¦ Gruppe (Familie, Dorf…) ¦ Gruppo (famiglia, paese…) ¦ Grupo (família, aldeia…) ¦ Grupa (rodzina, wieś…) ¦ Groep (familie, dorp…)
-Arcs de liens (implexe, mariages entre familles) ¦ Link arcs (pedigree collapse, marriages between families) ¦ Arcos de vínculos (implexo, matrimonios entre familias) ¦ Verbindungsbögen (Ahnenschwund, Heiraten zwischen Familien) ¦ Archi di collegamento (implesso, matrimoni tra famiglie) ¦ Arcos de ligações (implexo, casamentos entre famílias) ¦ Łuki powiązań (implikacja, śluby między rodzinami) ¦ Verbindingsbogen (kwartierverlies, huwelijken tussen families)
+Arcs de liens (implexe, mariages entre familles) ¦ Link arcs (pedigree collapse, marriages between families) ¦ Arcos de vínculos (implexo, matrimonios entre familias) ¦ Verbindungsbögen (Ahnenschwund, Heiraten zwischen Familien) ¦ Archi di collegamento (implesso, matrimoni tra famiglie) ¦ Arcos de ligações (implexo, casamentos entre famílias) ¦ Łuki powiązań (implex, śluby między rodzinami) ¦ Verbindingsbogen (kwartierverlies, huwelijken tussen families)
 Arcs ¦ Arcs ¦ Arcos ¦ Bögen ¦ Archi ¦ Arcos ¦ Łuki ¦ Bogen
 Nombre (vide = 1) ¦ Number (blank = 1) ¦ Número (vacío = 1) ¦ Anzahl (leer = 1) ¦ Numero (vuoto = 1) ¦ Número (vazio = 1) ¦ Liczba (puste = 1) ¦ Aantal (leeg = 1)
 Proportionnel ¦ Proportional ¦ Proporcional ¦ Proportional ¦ Proporzionale ¦ Proporcional ¦ Proporcjonalny ¦ Evenredig
@@ -212,7 +212,7 @@ Proportion (courbes comparables) ¦ Proportion (comparable curves) ¦ Proporció
 Tige ¦ Stem ¦ Palo ¦ Stiel ¦ Stelo ¦ Haste ¦ Łodyżka ¦ Steel
 Bien droit ¦ Perfectly straight ¦ Bien recto ¦ Ganz gerade ¦ Ben dritto ¦ Bem direito ¦ Całkiem prosto ¦ Kaarsrecht
 Nom (mois, heure…) ¦ Name (month, hour…) ¦ Nombre (mes, hora…) ¦ Name (Monat, Uhrzeit…) ¦ Nome (mese, ora…) ¦ Nome (mês, hora…) ¦ Nazwa (miesiąc, godzina…) ¦ Naam (maand, uur…)
-Autres liens (implexe : doubles cousins…) ¦ Other links (pedigree collapse: double cousins…) ¦ Otros vínculos (implexo: primos dobles…) ¦ Andere Verbindungen (Ahnenschwund: doppelte Cousins…) ¦ Altri legami (implesso: doppi cugini…) ¦ Outras ligações (implexo: primos duplos…) ¦ Inne powiązania (implikacja: podwójni kuzyni…) ¦ Andere verbanden (kwartierverlies: dubbele neven en nichten…)
+Autres liens (implexe : doubles cousins…) ¦ Other links (pedigree collapse: double cousins…) ¦ Otros vínculos (implexo: primos dobles…) ¦ Andere Verbindungen (Ahnenschwund: doppelte Cousins…) ¦ Altri legami (implesso: doppi cugini…) ¦ Outras ligações (implexo: primos duplos…) ¦ Inne powiązania (implex: podwójni kuzyni…) ¦ Andere verbanden (kwartierverlies: dubbele neven en nichten…)
 Possibles (vide = 1, 2, 4…) ¦ Possible (blank = 1, 2, 4…) ¦ Posibles (vacío = 1, 2, 4…) ¦ Mögliche (leer = 1, 2, 4…) ¦ Possibili (vuoto = 1, 2, 4…) ¦ Possíveis (vazio = 1, 2, 4…) ¦ Możliwi (puste = 1, 2, 4…) ¦ Mogelijke (leeg = 1, 2, 4…)
 Vient de (vide = deviné) ¦ Comes from (blank = guessed) ¦ Viene de (vacío = deducido) ¦ Kommt von (leer = erraten) ¦ Viene da (vuoto = dedotto) ¦ Vem de (vazio = deduzido) ¦ Pochodzi od (puste = zgadywane) ¦ Komt van (leeg = geraden)
 Hauteur du dessin (vide = toute seule) ¦ Drawing height (blank = automatic) ¦ Altura del dibujo (vacío = automática) ¦ Höhe der Zeichnung (leer = von selbst) ¦ Altezza del disegno (vuoto = automatica) ¦ Altura do desenho (vazio = automática) ¦ Wysokość rysunku (puste = sama) ¦ Hoogte van de tekening (leeg = vanzelf)
@@ -236,7 +236,7 @@ Acteur, actrice, performeur ¦ Actor, performer ¦ Actor, actriz, performer ¦ S
 Architecte ¦ Architect ¦ Arquitectura ¦ Architekt ¦ Architetto ¦ Arquitetura ¦ Architekt ¦ Architect
 Écrivain · journaliste ¦ Writer · journalist ¦ Escritura · periodismo ¦ Schriftsteller · Journalist ¦ Scrittore · giornalista ¦ Escrita · jornalismo ¦ Pisarz · dziennikarz ¦ Schrijver · journalist
 Alpiniste ¦ Mountaineer ¦ Alpinismo ¦ Bergsteiger ¦ Alpinista ¦ Alpinismo ¦ Alpinista ¦ Alpinist
-Explorateur ¦ Explorer ¦ Exploración ¦ Entdecker ¦ Esploratore ¦ Exploração ¦ Odkrywca ¦ Ontdekkingsreiziger
+Explorateur ¦ Explorer ¦ Explorador ¦ Entdecker ¦ Esploratore ¦ Explorador ¦ Odkrywca ¦ Ontdekker
 Savoir ¦ Scholarship ¦ Saber ¦ Wissen ¦ Sapere ¦ Saber ¦ Nauka ¦ Kennis
 Inventeur ¦ Inventor ¦ Invención ¦ Erfinder ¦ Inventore ¦ Invenção ¦ Wynalazca ¦ Uitvinder
 Vie publique ¦ Public life ¦ Vida pública ¦ Öffentliches Leben ¦ Vita pubblica ¦ Vida pública ¦ Życie publiczne ¦ Openbaar leven
@@ -251,7 +251,7 @@ jeu. ¦ Thu ¦ jue. ¦ Do. ¦ gio ¦ qui. ¦ czw. ¦ do.
 ven. ¦ Fri ¦ vie. ¦ Fr. ¦ ven ¦ sex. ¦ pt. ¦ vr.
 📊 Mes chiffres de recherche ¦ 📊 My research figures ¦ 📊 Mis cifras de investigación ¦ 📊 Meine Zahlen zur Forschung ¦ 📊 Le mie cifre di ricerca ¦ 📊 Os meus números de pesquisa ¦ 📊 Moje liczby z poszukiwań ¦ 📊 Mijn zoekcijfers
 📊 Retours (recapture) ¦ 📊 Returns (recapture) ¦ 📊 Regresos (recaptura) ¦ 📊 Rückmeldungen (Wiederfang) ¦ 📊 Ritorni (ricattura) ¦ 📊 Regressos (recaptura) ¦ 📊 Powroty (ponowne odłowy) ¦ 📊 Terugmeldingen (terugvangst)
-Scorpion ¦ Scorpius ¦ Escorpio ¦ Skorpion ¦ Scorpione ¦ Escorpião ¦ Skorpion ¦ Schorpioen
+Scorpion ¦ Scorpion ¦ Escorpión ¦ Skorpion ¦ Scorpione ¦ Escorpião ¦ Skorpion ¦ Schorpioen
 Lyre ¦ Lyra ¦ Lira ¦ Leier ¦ Lira ¦ Lira ¦ Lutnia ¦ Lier
 Centre de gravité par génération ¦ Centre of gravity by generation ¦ Centro de gravedad por generación ¦ Schwerpunkt je Generation ¦ Baricentro per generazione ¦ Centro de gravidade por geração ¦ Środek ciężkości każdego pokolenia ¦ Zwaartepunt per generatie
 Sanatoriums ¦ Sanatoriums ¦ Sanatorios ¦ Sanatorien ¦ Sanatori ¦ Sanatórios ¦ Sanatoria ¦ Sanatoria
@@ -271,7 +271,7 @@ lavoir ¦ wash house ¦ lavadero ¦ Waschhaus ¦ lavatoio ¦ lavadouro ¦ pralni
 puits ¦ well ¦ pozo ¦ Ziehbrunnen ¦ pozzo ¦ poço ¦ studnia ¦ waterput
 recueils ¦ collections ¦ recopilaciones ¦ Sammlungen ¦ raccolte ¦ coletâneas ¦ zbiory ¦ verzamelingen
 calvaire ¦ wayside calvary ¦ cruz de camino ¦ Kalvarienberg ¦ calvario ¦ cruzeiro ¦ kalwaria ¦ calvarie
-oratoire ¦ wayside chapel ¦ oratorio ¦ Bildstock ¦ cappelletta votiva ¦ oratório ¦ kapliczka ¦ veldkapel
+oratoire ¦ wayside shrine ¦ oratorio ¦ Bildstock ¦ cappelletta votiva ¦ oratório ¦ kapliczka ¦ veldkapel
 pigeonnier ¦ dovecote ¦ palomar ¦ Taubenhaus ¦ colombaia ¦ pombal ¦ gołębnik ¦ duiventil
 borne ¦ milestone ¦ mojón ¦ Grenzstein ¦ cippo ¦ marco ¦ słupek przydrożny ¦ grenspaal
 douane ¦ customs ¦ aduana ¦ Zoll ¦ dogana ¦ alfândega ¦ urząd celny ¦ douane

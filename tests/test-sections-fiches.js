@@ -186,7 +186,7 @@ echo 'ok';`);
         const TABLES = {pets: 'id', pet_people: 'pet_id', animal_profiles: 'pet_id', animal_marks: 'pet_id', animal_observations: 'pet_id', animal_health: 'pet_id', animal_memberships: 'pet_id', animal_gps: 'pet_id', animal_gps_imports: 'pet_id'};
         const counts = (petId, pid) => JSON.parse(php(String.raw`require 'lib/bootstrap.php'; $p = db(); $o = []; foreach (json_decode('${JSON.stringify(TABLES)}', true) as $t => $c) { $o[$t] = (int) $p->query("SELECT count(*) FROM $t WHERE $c=${petId}")->fetchColumn(); } $o['person'] = (int) $p->query('SELECT count(*) FROM persons WHERE id=${pid || 0}')->fetchColumn(); echo json_encode($o);`).stdout);
         await t('🗑 supprimer la fiche d’un animal : l’animal et tout son suivi partent (rien ne reste dans les tables) ; « Restaurer » rend tout', async () => {
-            const {petId, pid} = await animalWithSuivi('Gaspard'); ids.gaspard = {petId, pid};
+            const {petId, pid} = await animalWithSuivi('Bernard'); ids.bernard = {petId, pid};
             const before = counts(petId, pid);
             Object.entries(before).forEach(([k, n]) => assert.ok(n >= 1, `${k} avant : ${n}`));
             const del = await post('delete_person', {id: pid}); assert.ok(del.ok, JSON.stringify(del));
@@ -201,7 +201,7 @@ echo 'ok';`);
             assert.equal((await get('person', {id: pid})).person.kind, 'animal');
         });
         await t('🗑 liste Animaux (pet_trash) : même chose ; un animal resté seul se supprime aussi, et revient par « Restaurer »', async () => {
-            const {petId, pid} = ids.gaspard, before = counts(petId, pid);
+            const {petId, pid} = ids.bernard, before = counts(petId, pid);
             const r = await post('pet_trash', {id: petId}); assert.ok(r.ok, JSON.stringify(r)); assert.equal(r.result.entity_type, 'person');
             Object.entries(counts(petId, pid)).forEach(([k, n]) => assert.equal(n, 0, k));
             const ch = (await get('changes')).changes.find(c => c.entity_type === 'person' && Number(c.entity_id) === pid && c.action === 'delete');
@@ -622,11 +622,11 @@ echo 'ok';`);
 
             /* ── 7 (navigateur). supprimer un animal ── */
             await t('🗑 fiche d’un animal : la même question (avec « marques, observations… »), l’animal part ; animal resté seul : la question au lieu d’une fiche refaite', async () => {
-                const g = ids.gaspard;
+                const g = ids.bernard;
                 await toPerson(page, g.pid); await page.waitForSelector('.person-page [data-delete-person]');
                 await page.click('.person-page [data-delete-person]');
                 await page.waitForSelector('dialog[open]'); const txt = await page.textContent('dialog[open]');
-                assert.match(txt, /Supprimer Gaspard et tout ce qui s’y rattache \(marques, observations, santé, groupe, trajets\)/);
+                assert.match(txt, /Supprimer Bernard et tout ce qui s’y rattache \(marques, observations, santé, groupe, trajets\)/);
                 await page.fill('dialog[open] input', 'SUPPRIMER'); await page.click('dialog[open] [data-ask-ok]');
                 await page.waitForFunction(i => !document.querySelector(`.person-list-item[data-person-id="${i}"]`) && window.LCNDA_APP.state.currentPersonId !== i, g.pid);
                 Object.entries(counts(g.petId, g.pid)).forEach(([k, n]) => assert.equal(n, 0, k));

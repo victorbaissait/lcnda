@@ -17,6 +17,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 docs/I18N.md
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const E = ext.audioEngine;
@@ -183,15 +184,15 @@
                 const a = clamp(num(p.start, 100), 25, 400) / 100, z = clamp(num(p.end, 100), 25, 400) / 100; if (Math.abs(a - 1) < 1e-4 && Math.abs(z - 1) < 1e-4) return cloneBuf(b);
                 return varispeed(b, q => a + (z - a) * q / n); }},
         riaa: {icon: '💿', label: 'Courbe de lecture des disques', group: 'Égaliseurs', plus: true, params: [P('turn', 'Tournant des graves', 100, 1000, 10, 'Hz', 500), P('roll', 'Baisse des aigus à 10 kHz', 0, 24, 0.5, 'dB', 13.7)],
-            choices: {curve: ['riaa', 'col78', 'hmv78', 'decca78', 'nab', 'perso']}, choiceNames: {curve: 'Courbe'},
+            choices: {curve: ['riaa', 'col78', 'hmv78', 'decca78', 'nab', 'perso']}, choiceNames: {curve: SENS('Courbe', 'curve')},
             choiceLabels: {curve: {riaa: '💿 RIAA (33 et 45 tours, après 1955)', col78: '🎙 78 tours Columbia (≈ 1925-1938)', hmv78: '🐕 78 tours HMV / Gramophone', decca78: '🎵 78 tours Decca (ffrr)', nab: '📼 NAB / ancien américain', perso: '✋ La mienne (les deux réglages)'}},
             help: 'Pour un disque numérisé « à plat » (sans préampli phono) : les graves reviennent, le grésillement des aigus baisse. Pour une courbe ancienne, essaie à l’oreille.',
             render: async (b, p) => { const o = cloneBuf(b), cur = p.curve === 'perso' || !CURVES[p.curve] ? [0, tcOfTurn(num(p.turn, 500)), tcOfRoll(num(p.roll, 13.7))] : CURVES[p.curve];
                 chans(o).forEach(d => curveArray(d, o.sampleRate, cur)); let pk = 0; for (const d of chans(o)) for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); if (pk > 0.99) E.limitArrays(chans(o), o.sampleRate, -1, 50); return o; }},
-        gate: {icon: '🚪', label: 'Porte de bruit / expandeur', group: 'Dynamique', plus: true, params: [P('thr', 'Seuil', -90, 0, 1, 'dB', -45), P('ratio', 'Rapport', 1, 20, 0.5, ':1', 10), P('floor', 'Baisser jusqu’à', -80, 0, 1, 'dB', -40), P('attack', 'Attaque', 0.1, 50, 0.1, 'ms', 2), P('hold', 'Tenue', 0, 500, 5, 'ms', 60), P('release', 'Relâche', 10, 1000, 10, 'ms', 150)],
+        gate: {icon: '🚪', label: 'Porte de bruit / expandeur', group: 'Dynamique', plus: true, params: [P('thr', 'Seuil', -90, 0, 1, 'dB', -45), P('ratio', SENS('Rapport', 'ratio'), 1, 20, 0.5, ':1', 10), P('floor', 'Baisser jusqu’à', -80, 0, 1, 'dB', -40), P('attack', 'Attaque', 0.1, 50, 0.1, 'ms', 2), P('hold', 'Tenue', 0, 500, 5, 'ms', 60), P('release', 'Relâche', 10, 1000, 10, 'ms', 150)],
             help: 'Entre les phrases, le bruit de fond baisse ; quand on parle, rien ne change. Rapport 2 = expandeur doux, 20 = porte.',
             render: async (b, p) => gateBuf(b, {thr: num(p.thr, -45), ratio: num(p.ratio, 10), floor: num(p.floor, -40), attack: num(p.attack, 2), hold: num(p.hold, 60), release: num(p.release, 150)})},
-        echo: {icon: '🔁', label: 'Écho et délai', group: 'Ambiance', plus: true, params: [P('delay', 'Délai', 10, 2000, 5, 'ms', 350), P('fb', 'Répétitions', 0, 90, 1, '%', 35), P('mix', 'Quantité', 0, 100, 1, '%', 30)], bools: {ping: 'Ping-pong (d’une oreille à l’autre)'},
+        echo: {icon: '🔁', label: 'Écho et délai', group: 'Ambiance', plus: true, params: [P('delay', SENS('Délai', 'echo-delay'), 10, 2000, 5, 'ms', 350), P('fb', 'Répétitions', 0, 90, 1, '%', 35), P('mix', 'Quantité', 0, 100, 1, '%', 30)], bools: {ping: 'Ping-pong (d’une oreille à l’autre)'},
             render: async (b, p) => echoBuf(b, {delay: num(p.delay, 350), fb: num(p.fb, 35), mix: num(p.mix, 30), ping: !!p.ping})},
         chorus: {icon: '🌊', label: 'Chorus', group: 'Ambiance', plus: true, params: [P('rate', 'Vitesse', 0.1, 5, 0.1, 'Hz', 0.8), P('depth', 'Profondeur', 0.5, 10, 0.5, 'ms', 3), P('mix', 'Quantité', 0, 100, 1, '%', 40), P('voices', 'Voix', 1, 3, 1, '', 2)],
             render: async (b, p) => chorusBuf(b, {rate: num(p.rate, 0.8), depth: num(p.depth, 3), mix: num(p.mix, 40), voices: num(p.voices, 2)})},

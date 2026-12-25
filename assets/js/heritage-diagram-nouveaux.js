@@ -147,7 +147,7 @@
     }
     const sampleGantt = () => ({o: {title: i18n('Ma recherche sur les {name}', {name: 'Borie'})}, rows: [
         [i18n('Relevés de Naves (1700-1792)'), i18n('Archives'), '2026-01-10', '2026-03-20', 100], [i18n('État civil de Tulle'), i18n('Archives'), '2026-02-15', '2026-06-01', 70], [i18n('Notaires (contrats de mariage)'), i18n('Archives'), '2026-04-01', '2026-09-30', 30],
-        [i18n('Recensements 1836-1936'), i18n('En ligne'), '2026-03-01', '2026-05-15', 90], [i18n('Registres matricules'), i18n('En ligne'), '2026-05-01', '2026-07-20', 50], [i18n('Visite à Arnac-la-Poste'), i18n('Terrain'), '2026-07-01', '2026-07-08', 0], [i18n('Livre de famille'), i18n('Écriture'), '2026-08-01', '2026-12-15', 10]]
+        [i18n('Recensements 1836-1936'), i18n('En ligne'), '2026-03-01', '2026-05-15', 90], [i18n('Registres matricules'), i18n('En ligne'), '2026-05-01', '2026-07-20', 50], [i18n('Visite à Arnac-la-Poste'), i18n('Terrain', {ctx: 'fieldwork'}), '2026-07-01', '2026-07-08', 0], [i18n('Livre de famille'), i18n('Écriture'), '2026-08-01', '2026-12-15', 10]]
         .map(([task, group, start, end, done]) => ({task, group, start, end, done}))});
 
     /* ═════════ 🧠 Carte mentale : une idée au centre, des branches, des feuilles ═════════ */

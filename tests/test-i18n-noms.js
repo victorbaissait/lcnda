@@ -26,12 +26,26 @@ const dict = code => JSON.parse(fs.readFileSync(path.join(root, 'assets/i18n', c
         I.apprendre({ok: true, persons: [{id: 1, first_name: 'Jean Noël', last_name: 'Berger', events: [{spouse_last_name: 'Petit'}]}]});
         for (const w of ['Berger', ' Berger ', 'Noël', 'Petit', 'Berger (3)', 'Berger · Noël', '👤 Berger']) assert.equal(I.translateText(w), null, w);
     });
+    await t('le nom entier « Jean MAZAUD » reste tel quel, même s’il sert d’exemple dans les dictionnaires ; {first_name: \'Prénom\'} n’est pas quelqu’un', () => {
+        use('ru'); const avant = I.translateText('Jean MAZAUD'); assert.ok(avant, 'le nom d’exemple est écrit en russe');
+        I.apprendre({persons: [{first_name: 'Jean', last_name: 'Mazaud'}], labels: {first_name: 'Prénom', last_name: 'Nom'}});
+        assert.equal(I.translateText('Jean MAZAUD'), null); assert.ok(I.translateText('Prénom')); assert.ok(I.translateText('Nom')); assert.ok(I.translateText('† Décédé'));
+        use('en');
+    });
     await t('une étiquette « Berger : » reste une étiquette, et t() traduit toujours', () => {
         assert.match(I.translateText('Berger :') || '', /^Shepherd/); assert.equal(I.t('Petit'), dict('en').Petit);
     });
     await t('un métier, un titre, un libellé ne sont pas des noms de personnes', () => {
         I.apprendre([{occupation: 'Charpentier', title: 'Moulin', label: 'Blanc', name: 'Notaire', nom: 'Rivière'}]);
         for (const w of ['Charpentier', 'Moulin', 'Blanc', 'Notaire', 'Rivière']) assert.ok(I.translateText(w), w);
+    });
+    await t('📍 le nom d’un lieu reste aussi : seul ou avant la virgule ; ses mots, une étiquette et un pays se traduisent toujours', () => {
+        for (const w of ['Grasse', 'Moulins', 'Couches', 'Sens', 'Château']) assert.ok(I.translateText(w), w);
+        I.apprendre({places: [{id: 1, name: 'Grasse', county: 'Alpes-Maritimes', country: 'Suisse'}, {id: 2, name: 'Le Château', latitude: 45}], events: [{place: 'Moulins, Allier, France', place_name: 'Couches'}], person: {birth_place: 'Sens (Yonne)'}});
+        for (const w of ['Grasse', 'Moulins', 'Couches', 'Sens', 'Moulins (3)', '📍 Sens']) assert.equal(I.translateText(w), null, w);
+        I.apprendre({labels: {place: 'Lieu', city: 'Commune', birth_place: 'Lieu de naissance', county: 'Département', death_place: 'Décès', former_place_name: 'Ancien nom du lieu', residence_place: 'Résidence'}});
+        for (const w of ['Château', 'Suisse', 'Lieu', 'Commune', 'Lieu de naissance', 'Département', 'Décès', 'Ancien nom du lieu', 'Résidence']) assert.ok(I.translateText(w), w);
+        assert.equal(I.t('Sens'), I.t('Sens')); assert.notEqual(I.t('Moulins'), 'Moulins');
     });
     await t('le nom reste aussi dans une autre langue', () => { use('de'); assert.equal(I.translateText('Berger'), null); assert.ok(I.translateText('Charpentier')); });
     if (process.env.NO_BROWSER) { console.log(`\n${count} réussi(s), ${failed} échec(s)`); process.exit(failed ? 1 : 0); }

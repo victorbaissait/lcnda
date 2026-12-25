@@ -329,7 +329,7 @@ function ouc_oa_parse_record(array $j, string $arch, string $id): array
     $refText = implode(', ', array_filter([$t($ref['InstitutionName'] ?? ''), $t($ref['Archive'] ?? '') !== '' ? 'archive ' . $t($ref['Archive']) : '', $t($ref['Collection'] ?? ''), $t($ref['Book'] ?? ''),
         $t($ref['Folio'] ?? '') !== '' ? 'folio ' . $t($ref['Folio']) : '', $t($ref['RegistryNumber'] ?? '') !== '' ? 'n° ' . $t($ref['RegistryNumber']) : '', $t($ref['DocumentNumber'] ?? '') !== '' ? 'acte ' . $t($ref['DocumentNumber']) : '']));
     return ['key' => "$arch:$id", 'archive_code' => $arch, 'identifier' => $id, 'url' => 'https://www.openarchieven.nl/' . rawurlencode($arch) . ':' . rawurlencode($id) . '/fr',
-        'event' => ['type' => OUC_OA_EVENT_FR[mb_strtolower($etype)] ?? $etype, 'type_raw' => $etype, 'tag' => ouc_oa_tag($etype), 'date' => $edate['text'], 'year' => $edate['year'], 'place' => $eplace],
+        'event' => ['type' => i18n_sens(OUC_OA_EVENT_FR, ['registratie' => 'registration', 'inschrijving' => 'registration'])[mb_strtolower($etype)] ?? $etype, 'type_raw' => $etype, 'tag' => ouc_oa_tag($etype), 'date' => $edate['text'], 'year' => $edate['year'], 'place' => $eplace],
         'source' => ['type' => $t($src['SourceType'] ?? ''), 'institution' => $t($ref['InstitutionName'] ?? ''), 'reference' => $refText, 'scan' => $scan], 'persons' => $persons];
 }
 

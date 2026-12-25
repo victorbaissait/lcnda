@@ -18,6 +18,7 @@
     if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : null, function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const W = root || {};
     const T = (s, v0) => { const v = v0 && Object.fromEntries(Object.entries(v0).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x])); return W.LCNDA_I18N ? W.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m)); };
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -57,7 +58,7 @@
 
     /** les grands groupes de CORINE (même ordre que le serveur) */
     const GROUPS = {urbain: 'bâti, routes et zones d’activité', carrieres: 'carrières', champs: 'champs', vignes: 'vignes et vergers', pres: 'prés', mosaique: 'petites parcelles mêlées (bocage)',
-        bois: 'bois', landes: 'landes et friches', nu: 'plages, rochers, sols nus', marais: 'marais', marais_mer: 'marais et vasières du bord de mer', eau: 'rivières et étangs', mer: 'mer'};
+        bois: SENS('bois', 'woods'), landes: 'landes et friches', nu: 'plages, rochers, sols nus', marais: 'marais', marais_mer: 'marais et vasières du bord de mer', eau: 'rivières et étangs', mer: 'mer'};
     /**
      * Le récit du paysage : {before: [[groupe, %]], after: [[groupe, %]], changes: [[groupe, avant, après]], stable, marsh: {a, b}|null, coast, quarry}
      * (les groupes de moins de 3 % sont tus ; un changement compte à partir de 3 points)
@@ -144,7 +145,7 @@
                 ${pair === 'clc' ? legendHtml() : ''}</p>
             <small class="hist-src">${esc(T('Source :'))} ${pair === 'clc' ? SRC.clc() : pair === 'etatmajor' ? SRC.etatmajor() : SRC.avion()}</small></div>`;
     }
-    const LEG = [['#e6004d', 'bâti'], ['#ffffa8', 'champs'], ['#e6e64d', 'prés'], ['#ffe64d', 'bocage'], ['#e68000', 'vignes'], ['#00a600', 'bois'], ['#a6f200', 'landes'], ['#a6a6ff', 'marais'], ['#00ccf2', 'eau']];
+    const LEG = [['#e6004d', 'bâti'], ['#ffffa8', 'champs'], ['#e6e64d', 'prés'], ['#ffe64d', 'bocage'], ['#e68000', 'vignes'], ['#00a600', SENS('bois', 'woods')], ['#a6f200', 'landes'], ['#a6a6ff', 'marais'], ['#00ccf2', 'eau']];
     const legendHtml = () => `<span class="ta-legend">${LEG.map(([c, l]) => `<span><i style="background:${c}"></i>${esc(T(l))}</span>`).join('')}</span>`;
     function paintSwipe(box, pair, z) { const ll = {lat: Number(box.dataset.lat), lon: Number(box.dataset.lon)}; const pos = Number(box.querySelector('[data-ta-range]')?.value || 50); box.outerHTML = swipeHtml(ll, pair, z, pos); }
     /** la ligne « ↔ » : une phrase ; le rideau sous « ▸ plus » (rien n'est demandé avant l'ouverture) */

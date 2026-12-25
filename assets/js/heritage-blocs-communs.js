@@ -22,6 +22,7 @@
  *       fresh, skeleton, body, report, bind, prep, reportCss, add}. Essais : tests/test-enquete-perso.js, tests/test-fiches-blocs-communs.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -310,7 +311,7 @@
         const isT = c.kind === 'table', list0 = isT ? arr(c.cols) : arr(c.fields);
         let rows = list0.map(x => ({id: x.id, n: x.n, t: x.t, o: arr(x.o).join(', ')}));
         const rowHtml = (x, i) => `<div class="enq-k-colrow" data-id="${esc(x.id)}"><input name="n" maxlength="60" value="${esc(x.n)}" aria-label="${esc(T('Nom'))}" placeholder="${esc(T('Nom'))}"><select name="t" aria-label="${esc(T('Type'))}">${TYPES.map(([k, l]) => `<option value="${k}"${k === x.t ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select><input name="o" maxlength="400" value="${esc(x.o)}" placeholder="${esc(T('Les choix, séparés par des virgules'))}" aria-label="${esc(T('Les choix, séparés par des virgules'))}"${x.t === 'choice' ? '' : ' hidden'}><span class="enq-st-acts">${mini(`data-k-up="${i}"`, '↑', T('Plus haut'))}${mini(`data-k-down="${i}"`, '↓', T('Plus bas'))}${mini(`data-k-del="${i}"`, '×', T('Retirer'))}</span></div>`;
-        const dlg = H.dialog('enq-k-cols-dlg', T(isT ? 'TABLEAU' : 'FICHE À CHAMPS', {ctx: 'donnees'}), `⚙ ${T(isT ? 'Colonnes' : 'Champs')} — ${c.title || ''}`, `<div class="enq-k-collist"></div><div class="page-actions"><button type="button" class="button small secondary" data-k-add>＋ ${esc(T(isT ? 'Une colonne' : 'Un champ'))}</button></div>`);
+        const dlg = H.dialog('enq-k-cols-dlg', T(isT ? SENS('TABLEAU', 'table') : 'FICHE À CHAMPS', {ctx: 'donnees'}), `⚙ ${T(isT ? 'Colonnes' : 'Champs')} — ${c.title || ''}`, `<div class="enq-k-collist"></div><div class="page-actions"><button type="button" class="button small secondary" data-k-add>＋ ${esc(T(isT ? 'Une colonne' : 'Un champ'))}</button></div>`);
         const list = dlg.querySelector('.enq-k-collist');
         const read = () => [...list.querySelectorAll('.enq-k-colrow')].map(r => ({id: r.dataset.id, n: r.querySelector('[name=n]').value.trim(), t: r.querySelector('[name=t]').value, o: r.querySelector('[name=o]').value}));
         const draw = () => { list.innerHTML = rows.map(rowHtml).join(''); };
@@ -345,7 +346,7 @@
         const isT = c.kind === 'table', cols = isT ? arr(c.cols) : arr(c.fields);
         const row = isT ? arr(c.rows).find(r => r.id === rowId) : null, val = cl => (isT ? row?.v?.[cl.id] : cl.v);
         if (!cols.length) return colsDialog(H, ref);
-        const dlg = H.dialog('enq-k-row-dlg', T(isT ? 'TABLEAU' : 'FICHE À CHAMPS', {ctx: 'donnees'}), isT ? (row ? `✎ ${T('Modifier la ligne')}` : `＋ ${T('Une ligne')}`) : `✎ ${c.title || T('Fiche à champs')}`,
+        const dlg = H.dialog('enq-k-row-dlg', T(isT ? SENS('TABLEAU', 'table') : 'FICHE À CHAMPS', {ctx: 'donnees'}), isT ? (row ? `✎ ${T('Modifier la ligne')}` : `＋ ${T('Une ligne')}`) : `✎ ${c.title || T('Fiche à champs')}`,
             `<div class="form-grid enq-k-form">${cols.map(cl => cl.t === 'person' ? `<div class="span-2"><span class="pk-lab">${esc(cl.n)}</span>${inputHtml(cl, val(cl), 'v_' + cl.id)}</div>` : cl.t === 'check' ? `<label class="checkbox-line span-2">${inputHtml(cl, val(cl), 'v_' + cl.id)} ${esc(cl.n)}</label>` : `<label class="${cl.t === 'date' || cl.t === 'link' ? 'span-2' : ''}">${esc(cl.n)}${inputHtml(cl, val(cl), 'v_' + cl.id)}</label>`).join('')}</div>`);
         const names = {};
         dlg.addEventListener('picker-change', ev => { const d = ev.detail || {}; if (d.name) names[d.name] = d.item ? (d.item.title || d.item.name || '') : ''; });

@@ -11,6 +11,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const deNom = x => globalThis.LCNDA_I18N?.de?.(x) ?? `de ${x}`; // « de Jean », « d’Anne »
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const ART = window.LCNDA_ART, SC = ART?.scene; if (!ART?.define || !SC) return;
@@ -25,7 +26,7 @@
         emission_tv: {s: 'saison', S: 'Saison', ss: 'saisons', e: 'émission', es: 'émissions', E: 'Émission', ab: 'ém.'}, emission_radio: {s: 'saison', S: 'Saison', ss: 'saisons', e: 'émission', es: 'émissions', E: 'Émission', ab: 'ém.'}}[sk] || {s: 'saison', S: 'Saison', ss: 'saisons', e: 'épisode', es: 'épisodes', E: 'Épisode', ab: 'ép.'});
     SC.seriesWords = W;
     const sMot = w => (w.S === 'Saison' ? i18n('Saison', {ctx: 'serie'}) : w.S); // 🌐 la saison d’une série, pas celle de l’année
-    const RKINDS = [['principal', 'principal'], ['recurrent', 'récurrent'], ['invite', 'invité'], ['figuration', 'figuration'], ['cameo', 'caméo'], ['cascade', 'cascade'], ['voix', 'voix'], ['presentation', 'présentation'], ['autre', 'autre']];
+    const RKINDS = [['principal', SENS('principal', 'lead-role')], ['recurrent', 'récurrent'], ['invite', 'invité'], ['figuration', 'figuration'], ['cameo', 'caméo'], ['cascade', 'cascade'], ['voix', 'voix'], ['presentation', 'présentation'], ['autre', 'autre']];
     const JOBS = ['scénariste', 'réalisateur', 'réalisatrice', 'créateur', 'créatrice', 'compositeur', 'compositrice', 'producteur', 'productrice', 'monteur', 'monteuse', 'directeur de la photographie', 'chef décorateur', 'costumière', 'maquilleuse', 'ingénieur du son', 'technicien', 'technicienne', 'cascadeur', 'script', 'assistant réalisateur', 'présentateur', 'présentatrice', 'dessinateur', 'dessinatrice', 'traducteur', 'traductrice'];
 
     /* ═════════ Les liens de la chaîne ═════════ */

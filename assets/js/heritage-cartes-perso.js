@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const key of ['mapSetup', 'mapDraw']) ext[key] = ext[key] || [];
     ext.dashboard = ext.dashboard || {}; ext.dashboardConfig = ext.dashboardConfig || {};
@@ -297,7 +298,7 @@
 
     /* ═════════ Le curseur du temps ▶ ═════════ */
     const span = () => C().yearsSpan(M.map?.def, M.data);
-    function stopPlay() { clearInterval(M.timer); M.timer = 0; const b = document.querySelector('[data-mcp-play]'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Lire'); } }
+    function stopPlay() { clearInterval(M.timer); M.timer = 0; const b = document.querySelector('[data-mcp-play]'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', SENS('Lire', 'play')); } }
     function setT(t) {
         const sp = span(); M.t = t === null || !sp ? null : Math.max(sp[0], Math.min(sp[1], Math.round(t)));
         const r = document.querySelector('[data-mcp-t]'), lab = document.querySelector('[data-mcp-tl]');
@@ -316,7 +317,7 @@
     }
     function timeHtml() {
         const sp = span(); if (!sp) return '<span class="mcp-time muted">Pas de dates sur cette carte</span>';
-        return `<span class="mcp-time" role="group" aria-label="Curseur du temps"><button type="button" class="icon-button small" data-mcp-play aria-label="${i18n('Lire')}" title="Faire défiler le temps">▶</button><input type="range" data-mcp-t min="${sp[0]}" max="${sp[1]}" step="1" value="${M.t ?? sp[1]}" aria-label="Année"><b data-mcp-tl>${M.t === null ? 'Toutes les années' : M.t}</b><button type="button" class="button small secondary" data-mcp-tall title="Toutes les années d’un coup">Tout</button></span>`;
+        return `<span class="mcp-time" role="group" aria-label="Curseur du temps"><button type="button" class="icon-button small" data-mcp-play aria-label="${i18n('Lire', {ctx: 'play'})}" title="Faire défiler le temps">▶</button><input type="range" data-mcp-t min="${sp[0]}" max="${sp[1]}" step="1" value="${M.t ?? sp[1]}" aria-label="Année"><b data-mcp-tl>${M.t === null ? 'Toutes les années' : M.t}</b><button type="button" class="button small secondary" data-mcp-tall title="Toutes les années d’un coup">Tout</button></span>`;
     }
     function syncTime() {
         const box = document.querySelector('.mcp-time'); if (!box) return;
@@ -396,7 +397,7 @@
             <div class="mcp-row"><span class="mcp-lab">Période</span><div class="mcp-val mcp-period"><input type="text" data-ui-date data-mcp-t2="from" value="${esc(def.time.from)}" placeholder="Du… (1800)"><input type="text" data-ui-date data-mcp-t2="to" value="${esc(def.time.to)}" placeholder="Au… (1950)"></div></div>
             <div class="mcp-row"><span class="mcp-lab">Le temps ▶</span><div class="mcp-val">${seg('mode', def.time.mode, [['cumul', 'Tout jusqu’à l’année'], ['window', 'Une fenêtre']], 'data-mcp-tm')}${def.time.mode === 'window' ? `<input type="number" min="1" max="200" data-unit="ans" data-mcp-t2="win" value="${def.time.win}" aria-label="Largeur de la fenêtre">` : ''}<input type="number" min="3" max="120" data-unit="s" data-mcp-t2="secs" value="${def.time.secs}" aria-label="Durée de la lecture"></div></div>
             <div class="mcp-row"><span class="mcp-lab"></span><div class="mcp-val">${tg('Légende sur la carte', def.legend, 'data-mcp-db="legend"')}</div></div>
-            <div class="mcp-row"><span class="mcp-lab">Vue</span><div class="mcp-val"><button type="button" class="button small secondary" data-mcp-view>📌 Garder cette vue</button>${def.view ? '<button type="button" class="button small secondary" data-mcp-noview>↺ Remettre comme au départ</button>' : ''}<small class="ui-hint">${def.view ? 'La carte s’ouvre toujours sur la vue gardée.' : 'Sans vue gardée, la carte se cadre sur ce qu’elle montre.'}</small></div></div>
+            <div class="mcp-row"><span class="mcp-lab">${SENS('Vue', 'view')}</span><div class="mcp-val"><button type="button" class="button small secondary" data-mcp-view>📌 Garder cette vue</button>${def.view ? '<button type="button" class="button small secondary" data-mcp-noview>↺ Remettre comme au départ</button>' : ''}<small class="ui-hint">${def.view ? 'La carte s’ouvre toujours sur la vue gardée.' : 'Sans vue gardée, la carte se cadre sur ce qu’elle montre.'}</small></div></div>
             <div class="mcp-sec">Couches <small class="muted">(la première est dessinée par-dessus)</small></div>
             <ul class="mcp-layers">${def.layers.map((l, i) => { const n = layerCount(l), d = (M.data?.layers || []).find(x => x.id === l.id); return `<li class="mcp-layer${M.openL[l.id] ? ' is-open' : ''}" data-mcp-layer-row="${esc(l.id)}" data-i="${i}">
                 <div class="mcp-lhead"><span class="mcp-grip" draggable="true" tabindex="0" role="button" aria-label="Ranger la couche (Alt + ↑ / ↓)" title="Glisser pour ranger · Alt + ↑ / ↓">⠿</span>

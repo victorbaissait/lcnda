@@ -100,7 +100,7 @@ Relier les points d’un groupe dans l’ordre ¦ Link a group’s points in ord
 Noms des points ¦ Names of the points ¦ Nombres de los puntos ¦ Namen der Punkte ¦ Nomi dei punti ¦ Nomes dos pontos ¦ Nazwy punktów ¦ Namen van de punten
 Ajoute des périodes : la date, le prix d’ouverture, de clôture, le plus bas et le plus haut. ¦ Add periods: the date, the opening, closing, lowest and highest price. ¦ Añade periodos: la fecha, el precio de apertura, de cierre, el más bajo y el más alto. ¦ Füge Zeiträume hinzu: Datum, Eröffnungs-, Schluss-, Tiefst- und Höchstpreis. ¦ Aggiungi periodi: la data, il prezzo di apertura, di chiusura, il minimo e il massimo. ¦ Adiciona períodos: a data, o preço de abertura, de fecho, o mais baixo e o mais alto. ¦ Dodaj okresy: datę, cenę otwarcia, zamknięcia, najniższą i najwyższą. ¦ Voeg periodes toe: de datum, de openings-, slot-, laagste en hoogste prijs.
 ouverture ¦ open ¦ apertura ¦ Eröffnung ¦ apertura ¦ abertura ¦ otwarcie ¦ opening
-clôture ¦ close ¦ cierre ¦ Schluss ¦ chiusura ¦ fecho ¦ zamknięcie ¦ slot
+clôture ¦ fence ¦ valla ¦ Zaun ¦ recinzione ¦ vedação ¦ ogrodzenie ¦ omheining
 plus bas ¦ low ¦ mínimo ¦ Tief ¦ minimo ¦ mínimo ¦ minimum ¦ laagste
 plus haut ¦ high ¦ máximo ¦ Hoch ¦ massimo ¦ máximo ¦ maksimum ¦ hoogste
 Hausse (clôture plus haute) ¦ Rise (higher close) ¦ Subida (cierre más alto) ¦ Anstieg (höherer Schluss) ¦ Rialzo (chiusura più alta) ¦ Subida (fecho mais alto) ¦ Wzrost (wyższe zamknięcie) ¦ Stijging (hoger slot)
@@ -135,7 +135,7 @@ intervalle à 95 % ¦ 95% interval ¦ intervalo al 95 % ¦ 95-%-Intervall ¦ int
 mes ancêtres ¦ my ancestors ¦ mis antepasados ¦ meine Vorfahren ¦ i miei antenati ¦ os meus antepassados ¦ moi przodkowie ¦ mijn voorouders
 📏 Moyenne et marge : {x} ¦ 📏 Average and margin: {x} ¦ 📏 Media y margen: {x} ¦ 📏 Durchschnitt und Spanne: {x} ¦ 📏 Media e margine: {x} ¦ 📏 Média e margem: {x} ¦ 📏 Średnia i margines: {x} ¦ 📏 Gemiddelde en marge: {x}
 Pas assez de personnes datées (au moins 3 par période). ¦ Not enough dated people (at least 3 per period). ¦ No hay suficientes personas con fecha (al menos 3 por periodo). ¦ Nicht genug datierte Personen (mindestens 3 je Zeitraum). ¦ Non abbastanza persone datate (almeno 3 per periodo). ¦ Pessoas com data insuficientes (pelo menos 3 por período). ¦ Za mało osób z datami (co najmniej 3 na okres). ¦ Niet genoeg gedateerde personen (minstens 3 per periode).
-Basse ¦ Low ¦ Baja ¦ Unten ¦ Bassa ¦ Baixa ¦ Dolna ¦ Laag
+Basse ¦ Low ¦ Baja ¦ Niedrig ¦ Bassa ¦ Baixa ¦ Niska ¦ Laag
 Haute ¦ High ¦ Alta ¦ Oben ¦ Alta ¦ Alta ¦ Górna ¦ Hoog
 {x} : moyenne et marge ¦ {x}: average and margin ¦ {x}: media y margen ¦ {x}: Durchschnitt und Spanne ¦ {x}: media e margine ¦ {x}: média e margem ¦ {x}: średnia i margines ¦ {x}: gemiddelde en marge
 Marge : un écart-type de part et d’autre, par quart de siècle de naissance ¦ Margin: one standard deviation either side, by quarter-century of birth ¦ Margen: una desviación típica a cada lado, por cuarto de siglo de nacimiento ¦ Spanne: eine Standardabweichung nach beiden Seiten, je Vierteljahrhundert der Geburt ¦ Margine: una deviazione standard per lato, per quarto di secolo di nascita ¦ Margem: um desvio-padrão de cada lado, por quarto de século de nascimento ¦ Margines: jedno odchylenie standardowe w obie strony, według ćwierćwiecza urodzenia ¦ Marge: één standaardafwijking aan elke kant, per kwarteeuw van geboorte
@@ -154,7 +154,7 @@ Couleur de la marge ¦ Margin colour ¦ Color del margen ¦ Farbe der Spanne ¦ 
 Axe : minimum ¦ Axis: minimum ¦ Eje: mínimo ¦ Achse: Minimum ¦ Asse: minimo ¦ Eixo: mínimo ¦ Oś: minimum ¦ As: minimum
 Axe : maximum ¦ Axis: maximum ¦ Eje: máximo ¦ Achse: Maximum ¦ Asse: massimo ¦ Eixo: máximo ¦ Oś: maksimum ¦ As: maximum
 (axe de droite) ¦ (right axis) ¦ (eje derecho) ¦ (rechte Achse) ¦ (asse destro) ¦ (eixo direito) ¦ (oś prawa) ¦ (rechteras)
-Clôture ¦ Close ¦ Cierre ¦ Schluss ¦ Chiusura ¦ Fecho ¦ Zamknięcie ¦ Slot
+Clôture ¦ Close ¦ Cierre ¦ Abschluss ¦ Chiusura ¦ Fecho ¦ Zamknięcie ¦ Sluiten
 {name} : de {a} à {b}, le plus en {peak} ({v}) ¦ {name}: from {a} to {b}, highest in {peak} ({v}) ¦ {name}: de {a} a {b}, el máximo en {peak} ({v}) ¦ {name}: von {a} bis {b}, am höchsten {peak} ({v}) ¦ {name}: da {a} a {b}, il massimo nel {peak} ({v}) ¦ {name}: de {a} a {b}, o máximo em {peak} ({v}) ¦ {name}: od {a} do {b}, najwięcej w {peak} ({v}) ¦ {name}: van {a} tot {b}, het hoogst in {peak} ({v})
 Le plus bas ¦ Lowest ¦ Lo más bajo ¦ Am niedrigsten ¦ Il più basso ¦ O mais baixo ¦ Najniżej ¦ Het laagst
 Le plus haut ¦ Highest ¦ Lo más alto ¦ Am höchsten ¦ Il più alto ¦ O mais alto ¦ Najwyżej ¦ Het hoogst

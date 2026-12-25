@@ -36,6 +36,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const A = () => root.LCNDA_APP || {};
@@ -285,7 +286,7 @@
             + (img ? `<figure class="mtr-fig"><img src="${esc(img.d)}" alt="${esc(s.name)}" loading="lazy"><figcaption>${esc(T('Photo : {a}', {a: img.a || T('auteur inconnu')}))} — ${img.lu ? link(img.lu, img.l) : esc(img.l)} ${link(img.u, 'Wikimedia Commons')}</figcaption></figure>` : '')
             + `<dl class="mtr-dl"><div><dt>${esc(T('Sorte'))}</dt><dd>${esc(kindLabel(s.kind))} · ${esc(P.n)}</dd></div>`
             + `<div><dt>${esc(T('Ouverture'))}</dt><dd>${esc(open)}</dd></div>${close ? `<div><dt>${esc(s.fut ? T('État') : T('Fermeture'))}</dt><dd>${esc(close)}</dd></div>` : ''}`
-            + (ls.length ? `<div><dt>${esc(T('Lignes'))}</dt><dd class="mtr-lines">${ls.map(chip).join(' ')}</dd></div>` : '')
+            + (ls.length ? `<div><dt>${esc(T('Lignes', {ctx: 'lines'}))}</dt><dd class="mtr-lines">${ls.map(chip).join(' ')}</dd></div>` : '')
             + (s.entrances ? `<div><dt>${esc(T('Sorties'))}</dt><dd>${esc(nf(s.entrances))}</dd></div>` : '')
             + `<div><dt>${esc(T('Position'))}</dt><dd>${esc(`${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`)}</dd></div></dl>`
             + `<p class="mtr-src"><small>${esc(T('Sources :'))} ${src || '—'}<br><span class="muted">${esc(P.licence)}</span></small></p>`
@@ -815,7 +816,7 @@
         if (L.some(d => d && d.id === 'metros_stations')) return;
         L.push({id: 'metros_stations', icon: '🚇', label: 'Stations de métro, arrêts de tram et gares (téléchargés)', group: 'Le monde', theme: 'routes', source: SOURCE, sourceUrl: 'https://www.openstreetmap.org/copyright',
             installed: anyInstalled, install: installHost, painted, paintedOnMap: true, load: stationRows, defaultSort: ['name', 'asc'], cards: true,
-            fields: [{key: 'name', label: 'Station ou gare', type: 'text'}, {key: 'where', label: 'Ville ou pays', type: 'enum'}, {key: 'kind', label: 'Sorte', type: 'enum'}, {key: 'lines', label: 'Lignes', type: 'enum'},
+            fields: [{key: 'name', label: 'Station ou gare', type: 'text'}, {key: 'where', label: 'Ville ou pays', type: 'enum'}, {key: 'kind', label: 'Sorte', type: 'enum'}, {key: 'lines', label: SENS('Lignes', 'lines'), type: 'enum'},
                 {key: 'opened', label: 'Ouverture', type: 'year'}, {key: 'closed', label: 'Fermeture', type: 'year'}, {key: 'state', label: 'Ouverte ou fermée', type: 'enum'}, {key: 'wd', label: 'Wikidata', type: 'url'}, {key: 'osm', label: 'OpenStreetMap', type: 'url'}],
             period: r => [r.opened, r.closed], geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => stationCard(r._p, r._id), cardTitle: r => r.name,
             mapPoint: stationPoint, mapLayer: rows => ({...listLayer(rows), ...(rows.length <= 3000 ? {cluster: false} : {})})});

@@ -10,9 +10,9 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     (dates en toutes lettres et au calendrier républicain, Pologne, bataille d'Ulm) ; les propositions de l'IA fusionnées ;
  *  2. le JSON de l'IA vérifié par le serveur (schéma strict) : un JSON invalide est refusé ;
  *  3. un vrai « php -S » et un faux Ollama local : « 🔍 Repérer avec l'IA » (le texte seul, sans image, think: false, JSON),
- *     une réponse qui n'est pas du JSON refusée, les fiches et lieux qui ressemblent (« Gaspard Lacomber » ↔ « Gaspard LACOMBAIT »),
+ *     une réponse qui n'est pas du JSON refusée, les fiches et lieux qui ressemblent (« Bernard Lacomber » ↔ « Bernard LACOMBAIT »),
  *     ＋ Ajouter à une fiche (événement relié au « Monde autour », profession, note) avec source et citation, puis « ↶ Annuler » ;
- *  4. dans le navigateur : le bloc, les cartes, ⋯ et clic droit, ＋ Ajouter « Bataille d'Ulm » à Gaspard, l'IA, les réglages.
+ *  4. dans le navigateur : le bloc, les cartes, ⋯ et clic droit, ＋ Ajouter « Bataille d'Ulm » à Bernard, l'IA, les réglages.
  * Fiches fictives.
  */
 const assert = require('node:assert/strict');
@@ -57,7 +57,7 @@ de 30 ans, lesquels, Camperans, prénommés, après
 Communication aux dromies d'espérance, puis par
 les garçons Baïff, ont déclaré savoir les prodiges, fest
 Cafins de la ville ont vu Antoine Jemielet et BTIS Afoaut.`;
-const PAGE2 = `Aujourd'hui vingt trois octobre mil huit cent six, par-devant nous maire de la commune de Saint-Amand, est comparu Gaspard Lacomber âgé de vingt-cinq ans, né à Pologne, prisonnier de guerre fait a la bataille d'Ulm, lequel a déclaré vouloir épouser Catherine Lacroix, fileuse, née le 22 nivôse an 13 selon son extrait.`;
+const PAGE2 = `Aujourd'hui vingt trois octobre mil huit cent six, par-devant nous maire de la commune de Saint-Amand, est comparu Bernard Lacomber âgé de vingt-cinq ans, né à Pologne, prisonnier de guerre fait a la bataille d'Ulm, lequel a déclaré vouloir épouser Catherine Lacroix, fileuse, née le 22 nivôse an 13 selon son extrait.`;
 const MARIAGE = 'L’an mil huit cent huit, le douze février, par-devant nous, maire de la commune de Vallon, sont comparus Pierre Mazaud, tailleur, âgé de vingt-sept ans, demeurant en cette commune, et Marie Lacombe, fileuse, âgée de vingt et un ans, lesquels ont été mariés.';
 
 /* ─── le moteur de « 🧭 Repérer » (heritage-transcribe.js), chargé tel quel ─── */
@@ -92,10 +92,10 @@ const php = (code, extra = {}) => { const r = spawnSync(phpPath, [...phpRuntimeA
 
 /* ─── 2. le JSON de l'IA, vérifié ─── */
 const valid = JSON.parse(php(String.raw`if (!class_exists('LcndaBadInput')) { class LcndaBadInput extends RuntimeException {} } require 'lib/transcription_actes.php';
-$cases = ['ok' => json_encode(['personnes' => [['nom' => 'Lacomber', 'prenom' => 'Gaspard', 'age' => 25, 'metier' => '', 'lieu' => 'Pologne', 'lien' => '', 'role' => 'comparant']], 'lieux' => ['Ulm', 'Ulm', 'Pologne'], 'dates' => ['23 octobre 1806'], 'sorte' => 'mariage']),
+$cases = ['ok' => json_encode(['personnes' => [['nom' => 'Lacomber', 'prenom' => 'Bernard', 'age' => 25, 'metier' => '', 'lieu' => 'Pologne', 'lien' => '', 'role' => 'comparant']], 'lieux' => ['Ulm', 'Ulm', 'Pologne'], 'dates' => ['23 octobre 1806'], 'sorte' => 'mariage']),
   'fence' => "` + '```json' + String.raw`\n{\"personnes\":[],\"lieux\":[\"Ulm\"],\"dates\":[],\"sorte\":\"\"}\n` + '```' + String.raw`",
   'age' => json_encode(['personnes' => [['nom' => 'X', 'age' => 'vingt'], ['nom' => 'Y', 'age' => '999']]]),
-  'notjson' => 'Voici les personnes : Gaspard Lacomber, 25 ans.', 'list' => '[1,2,3]', 'extra' => json_encode(['personnes' => [], 'commande' => 'rm -rf /']),
+  'notjson' => 'Voici les personnes : Bernard Lacomber, 25 ans.', 'list' => '[1,2,3]', 'extra' => json_encode(['personnes' => [], 'commande' => 'rm -rf /']),
   'pextra' => json_encode(['personnes' => [['nom' => 'X', 'adresse' => 'y']]]), 'nested' => json_encode(['personnes' => [['nom' => ['a' => 1]]]]), 'plist' => json_encode(['lieux' => ['a' => 'b']]),
   'deep' => str_repeat('[', 50) . str_repeat(']', 50), 'huge' => json_encode(['lieux' => array_fill(0, 300, 'Ulm')]), 'big' => str_repeat(' ', 70000) . '{}', 'empty' => ''];
 $o = []; foreach ($cases as $k => $v) { try { $o[$k] = tx_find_validate($v); } catch (Throwable $e) { $o[$k] = 'refusé : ' . $e->getMessage(); } }
@@ -107,7 +107,7 @@ require 'lib/paths.php';
 $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
 require 'lib/bootstrap.php'; require 'tests/api_functions.php'; require_once 'lib/imports.php'; require_once 'lib/imports_plus.php'; $pdo = db();
 $id = fn($f, $l, $g) => (int) save_person($pdo, ['first_name' => $f, 'last_name' => $l, 'gender' => $g])['id'];
-$g = $id('Gaspard', 'LACOMBAIT', 'male'); $c = $id('Catherine', 'Lacroix', 'female'); $z = $id('Zélie', 'Verrouillée', 'female');
+$g = $id('Bernard', 'LACOMBAIT', 'male'); $c = $id('Catherine', 'Lacroix', 'female'); $z = $id('Zélie', 'Verrouillée', 'female');
 $pdo->exec("UPDATE persons SET is_start=1 WHERE id=$g"); $pdo->exec("UPDATE persons SET is_locked=1 WHERE id=$z");
 add_event($pdo, ['person_id' => $g, 'event_type_id' => ip_event_type($pdo, 'BIRT'), 'date_text' => 'vers 1781', 'place_name' => 'Ulm, Bade-Wurtemberg, Allemagne']);
 $pdo->exec("INSERT INTO media(title, media_type, filename) VALUES('Prisonniers', 'image', 'page-prisonniers.png')");
@@ -119,13 +119,13 @@ $o['occ'] = (string) $pdo->query('SELECT occupation FROM persons WHERE id=1')->f
 /* ─── un faux Ollama sur cet ordinateur ─── */
 const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 const ollama = { chats: [], mode: 'json' };
-const AI_ANSWER = { personnes: [{ nom: 'Lacomber', prenom: 'Gaspard', age: '25', metier: 'soldat', lieu: 'Pologne', lien: '', role: 'comparant' }, { nom: 'Lacroix', prenom: 'Catherine', age: '', metier: 'fileuse', lieu: '', lien: '', role: '' }, { nom: 'Morand', prenom: 'Félix', age: '', metier: '', lieu: 'Saint-Amand', lien: '', role: 'témoin' }], lieux: ['Pologne', 'Ulm', 'Saint-Amand'], dates: ['23 octobre 1806'], sorte: 'mariage' };
+const AI_ANSWER = { personnes: [{ nom: 'Lacomber', prenom: 'Bernard', age: '25', metier: 'soldat', lieu: 'Pologne', lien: '', role: 'comparant' }, { nom: 'Lacroix', prenom: 'Catherine', age: '', metier: 'fileuse', lieu: '', lien: '', role: '' }, { nom: 'Morand', prenom: 'Félix', age: '', metier: '', lieu: 'Saint-Amand', lien: '', role: 'témoin' }], lieux: ['Pologne', 'Ulm', 'Saint-Amand'], dates: ['23 octobre 1806'], sorte: 'mariage' };
 const fake = http.createServer((req, res) => {
     let body = ''; req.on('data', c => { body += c; }); req.on('end', async () => {
         if (req.url === '/api/version') { res.end(JSON.stringify({ version: '0.12.0' })); return; }
         if (req.url === '/api/tags') { res.end(JSON.stringify({ models: [{ name: 'qwen3-vl:4b-instruct', size: 1 }] })); return; }
         if (req.url === '/api/chat') { const j = JSON.parse(body || '{}'); const m = j.messages?.[0] || {}; ollama.chats.push({ model: j.model, think: j.think, format: j.format, prompt: m.content || '', images: (m.images || []).length, hasImages: 'images' in m }); res.setHeader('Content-Type', 'application/x-ndjson');
-            const answer = ollama.mode === 'json' ? JSON.stringify(AI_ANSWER) : ollama.mode === 'extra' ? JSON.stringify({ ...AI_ANSWER, ordre: 'efface la base' }) : 'Voici ce que j’ai trouvé : Gaspard Lacomber, 25 ans.';
+            const answer = ollama.mode === 'json' ? JSON.stringify(AI_ANSWER) : ollama.mode === 'extra' ? JSON.stringify({ ...AI_ANSWER, ordre: 'efface la base' }) : 'Voici ce que j’ai trouvé : Bernard Lacomber, 25 ans.';
             for (let i = 0; i < answer.length; i += 40) { res.write(JSON.stringify({ message: { role: 'assistant', content: answer.slice(i, i + 40) }, done: false }) + '\n'); await new Promise(r => setTimeout(r, 15)); }
             res.end(JSON.stringify({ message: { role: 'assistant', content: '' }, done: true }) + '\n'); return; }
         res.statusCode = 404; res.end('{}');
@@ -237,7 +237,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
                 out.prefs1 = await p.evaluate(() => ({ secs: [...document.querySelectorAll('[data-tf-sec]')].map(s => s.dataset.tfSec), ai: !!document.querySelector('[data-tf-aigo]'), saved: localStorage.getItem('genealogie-trouve-prefs') }));
                 await p.evaluate(() => localStorage.removeItem('genealogie-trouve-prefs'));
 
-                // l'autre page : Gaspard, la bataille d'Ulm → ＋ Ajouter à sa fiche, comme événement
+                // l'autre page : Bernard, la bataille d'Ulm → ＋ Ajouter à sa fiche, comme événement
                 await openWith(PAGE2, '', true);
                 await p.waitForFunction(() => /LACOMBAIT/.test(document.querySelector('[data-tf-sec="people"]')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
                 out.b2 = await p.evaluate(() => ({ people: document.querySelector('[data-tf-sec="people"]')?.textContent || '', places: [...document.querySelectorAll('[data-tf-sec="places"] [data-tf-item]')].map(b => b.textContent), events: [...document.querySelectorAll('[data-tf-sec="events"] [data-tf-item]')].map(b => b.textContent), dates: [...document.querySelectorAll('[data-tf-sec="dates"] [data-tf-item]')].map(b => b.textContent) }));
@@ -319,7 +319,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             const pl = r2.places.map(p => p.name); assert.ok(pl.includes('Pologne') && pl.includes('Ulm'), pl.join());
             const ev = r2.events.find(e => /bataille d'Ulm/i.test(e.label)); assert.ok(ev); assert.equal(ev.place, 'Ulm'); assert.equal(ev.year, null, 'pas de date inventée');
             assert.ok(r2.events.some(e => e.kind === 'prisonniers'));
-            const g = byName(r2, 'Gaspard Lacomber')[0]; assert.deepEqual([fv(g, 'age'), fv(g, 'birth'), fv(g, 'birthplace'), fv(g, 'status')], [25, 1781, 'Pologne', 'prisonnier de guerre']);
+            const g = byName(r2, 'Bernard Lacomber')[0]; assert.deepEqual([fv(g, 'age'), fv(g, 'birth'), fv(g, 'birthplace'), fv(g, 'status')], [25, 1781, 'Pologne', 'prisonnier de guerre']);
             assert.notEqual(fv(g, 'origin'), 'Ulm', 'la bataille n’est pas une origine');
             assert.equal(fv(byName(r2, 'Catherine Lacroix')[0], 'job'), 'fileuse');
         }],
@@ -334,14 +334,14 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             assert.ok(rAi.places.find(p => p.name === 'Moravie')?.ai); assert.equal(rAi.places.filter(p => p.name === 'Bohême').length, 1); assert.equal(rAi.kind.value, 'militaire'); assert.equal(rAi.kind.aiLabel, 'déclaration');
         }],
         ['« ✓ Ajouter à la généalogie » : les âges et lieux du repérage riche complètent l’acte', () => {
-            const g = exm.people.find(p => p.name === 'Gaspard Lacomber'); assert.deepEqual([g.age, g.birthYear], [25, 1781]);
+            const g = exm.people.find(p => p.name === 'Bernard Lacomber'); assert.deepEqual([g.age, g.birthYear], [25, 1781]);
             assert.ok(ex1names.includes('BTIS Afoaut') && ex1names.includes('Antoine Jemielet'), 'avant : ' + ex1names.join());
             const n1 = ex1.people.map(p => p.name); assert.ok(!n1.includes('BTIS Afoaut') && !n1.includes('Antoine Jemielet') && !n1.includes('Sainct Michel'), n1.join());
             const c = ex1.people.find(p => p.name === 'Corby'); assert.deepEqual([c.age, c.job, c.birthYear], [22, 'charpentier', 1786]);
             assert.equal(ex1.people.find(p => p.name === 'Poëtrey').job, '', 'une case décochée n’entre pas');
         }],
         ['JSON de l’IA : un objet valide gardé et borné', () => {
-            assert.deepEqual(valid.ok, { personnes: [{ nom: 'Lacomber', prenom: 'Gaspard', age: '25', metier: '', lieu: 'Pologne', lien: '', role: 'comparant' }], lieux: ['Ulm', 'Pologne'], dates: ['23 octobre 1806'], sorte: 'mariage' });
+            assert.deepEqual(valid.ok, { personnes: [{ nom: 'Lacomber', prenom: 'Bernard', age: '25', metier: '', lieu: 'Pologne', lien: '', role: 'comparant' }], lieux: ['Ulm', 'Pologne'], dates: ['23 octobre 1806'], sorte: 'mariage' });
             assert.deepEqual(valid.fence.lieux, ['Ulm']); assert.deepEqual(valid.age.personnes.map(p => p.age), ['', '']);
             assert.match(valid.prompt, /uniquement par un objet JSON/); assert.match(valid.prompt, /N'invente rien/); assert.match(valid.prompt, /TEXTE-ICI/);
         }],
@@ -352,7 +352,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             assert.equal(out.f1.status, 200, JSON.stringify(out.f1.body)); assert.equal(out.j1.state, 'done', JSON.stringify(out.j1)); assert.equal(out.j1.kind, 'find');
             assert.deepEqual(out.j1.found.lieux, ['Pologne', 'Ulm', 'Saint-Amand']); assert.equal(out.j1.found.personnes[0].nom, 'Lacomber');
             assert.equal(out.chat1.hasImages, false); assert.equal(out.chat1.think, false); assert.equal(out.chat1.format, 'json'); assert.equal(out.chat1.model, 'qwen3-vl:4b-instruct');
-            assert.ok(out.chat1.prompt.includes('Gaspard Lacomber âgé de vingt-cinq ans')); assert.deepEqual(out.left, []);
+            assert.ok(out.chat1.prompt.includes('Bernard Lacomber âgé de vingt-cinq ans')); assert.deepEqual(out.left, []);
         }],
         ['serveur : une réponse qui n’est pas le JSON demandé est refusée, avec un message', () => {
             assert.equal(out.j2.state, 'error'); assert.match(out.j2.error, /JSON demandé/); assert.equal(out.j2.found, undefined);
@@ -360,8 +360,8 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
             assert.equal(out.fEmpty.status, 422); assert.equal(out.fLong.status, 422); assert.notEqual(out.fNoCsrf.status, 200);
         }],
         ['serveur : fiches, lieux et « Monde autour » qui ressemblent (Lacomber ↔ LACOMBAIT)', () => {
-            const g = r2.people.find(p => p.name === 'Gaspard Lacomber'); const c = out.m1.people[g.key];
-            assert.equal(c[0].title, 'Gaspard LACOMBAIT'); assert.equal(c[0].same, false); assert.equal(c[0].years, '1781–');
+            const g = r2.people.find(p => p.name === 'Bernard Lacomber'); const c = out.m1.people[g.key];
+            assert.equal(c[0].title, 'Bernard LACOMBAIT'); assert.equal(c[0].same, false); assert.equal(c[0].years, '1781–');
             assert.equal(out.m1.people[r2.people.find(p => p.name === 'Catherine Lacroix').key][0].same, true);
             assert.match(out.m1.places.Ulm[0].name, /^Ulm/);
             const ev = r2.events.find(e => /Ulm/.test(e.label)); assert.deepEqual(out.m1.events[ev.key], []);
@@ -401,12 +401,12 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
         }],
         ['navigateur : la sorte d’acte est proposée, choisie seulement d’un clic', () => { assert.notEqual(out.kindBefore, 'militaire'); assert.equal(out.kindAfter, 'militaire'); }],
         ['navigateur : réglages (rubriques montrées, IA jamais)', () => { assert.ok(!out.prefs1.secs.includes('numbers')); assert.equal(out.prefs1.ai, false); assert.match(out.prefs1.saved, /"ai":"never"/); }],
-        ['navigateur : la page 2, Gaspard et sa fiche proche, la bataille d’Ulm', () => {
-            assert.match(out.b2.people, /Gaspard Lacomber/); assert.match(out.b2.people, /LACOMBAIT/); assert.match(out.b2.people, /à vérifier/);
+        ['navigateur : la page 2, Bernard et sa fiche proche, la bataille d’Ulm', () => {
+            assert.match(out.b2.people, /Bernard Lacomber/); assert.match(out.b2.people, /LACOMBAIT/); assert.match(out.b2.people, /à vérifier/);
             assert.ok(out.b2.events.some(e => /Bataille d'Ulm/.test(e) && /🌍 Bataille d’Ulm \(1805\)/.test(e)), out.b2.events.join('|'));
             assert.ok(out.b2.places.some(p => /Ulm/.test(p) && /↔/.test(p)), out.b2.places.join('|')); assert.ok(out.b2.dates.some(d => /date de l’acte/.test(d)));
         }],
-        ['navigateur : ＋ Ajouter « Bataille d’Ulm » à Gaspard comme événement (date du monde autour, lieu, source), puis ↶ Annuler', () => {
+        ['navigateur : ＋ Ajouter « Bataille d’Ulm » à Bernard comme événement (date du monde autour, lieu, source), puis ↶ Annuler', () => {
             assert.deepEqual([out.addDlg.as, out.addDlg.place, out.addDlg.date, out.addDlg.world], ['event', 'Ulm', '', true]); assert.match(out.addDlg.title, /Bataille d'Ulm/);
             assert.ok(out.addDlg.sugg.some(s => /LACOMBAIT/.test(s))); assert.match(out.addDlg.prev, /octobre 1805/); assert.match(out.addDlg.prev, /Archives départementales du Cher/);
             assert.equal(out.cAdd.events, out.cBefore.events + 1, JSON.stringify([out.cBefore, out.cAdd])); assert.deepEqual(out.evRow.slice(0, 2), [1, 'octobre 1805']); assert.match(out.evRow[2] || '', /^Ulm/);

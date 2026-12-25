@@ -35,6 +35,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const root = typeof window !== 'undefined' ? window : globalThis;
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m)));
@@ -431,7 +432,7 @@
         const baseKey = base || (sources['fond-ville'] ? 'fond-ville' : fr ? (span < 1.5 ? 'communes-fr' : 'departements-fr') : null);
         const layers = [];
         if (baseKey && sources[baseKey]) layers.push(newLayer('source', {name: T(sources[baseKey].label), source: baseKey, style: {role: 'land', strokeWidth: .8, labels: span < .6, size: 10}}));
-        if (points) layers.push(newLayer('points', {name: T('Points'), source: 'inline', params: {points}, style: {mode: 'prop', size: 4}}));
+        if (points) layers.push(newLayer('points', {name: T('Points', {ctx: 'points'}), source: 'inline', params: {points}, style: {mode: 'prop', size: 4}}));
         else layers.push(newLayer('points', {name: T('Lieux de ma famille'), source: 'famille', params: params || {}, style: {mode: 'cat', size: 4.5}}));
         return normalize({title, preset, view: {bbox: bb, place}, layers});
     }
@@ -1013,7 +1014,7 @@
                 <div class="cl-row"><span class="cl-k">${esc(T('Contour'))}</span>${seg(`${tsrc}halo`, [['aucun', 'Aucun'], ['halo', 'Halo du fond'], ['contour', 'Contour noir']], TS.halo ?? th.halo)}</div>`;
             if (tsrc !== 'style.') tb += `<div class="cl-row"><span class="cl-k">${esc(T('Noms qui se chevauchent'))}</span>${seg('theme.overlap', [['cacher', 'Cacher'], ['montrer', 'Montrer tous']], th.overlap === 'montrer' ? 'montrer' : 'cacher')}</div>`;
             if (L?.type === 'source') tb += `<div class="cl-row"><span class="cl-k">${esc(T('Suit la courbe'))}</span>${check('style.follow', 'le nom suit la ligne (rivière, rue)', S.follow !== false)}</div>`;
-            if (L?.type === 'text') tb += range('style.curve', 'Courbe', num(S.curve, 0), -100, 100, 5) + range('style.rotate', 'Rotation', num(S.rotate, 0), -90, 90, 1, '°');
+            if (L?.type === 'text') tb += range('style.curve', SENS('Courbe', 'curve'), num(S.curve, 0), -100, 100, 5) + range('style.rotate', 'Rotation', num(S.rotate, 0), -90, 90, 1, '°');
             h += sec('texte', 'Texte', tb);
             // fond
             if (sel === '_fond' || !L || ['source', 'image'].includes(L?.type)) h += sec('fond', 'Fond de la carte', `<div class="cl-row">${seg('theme.fond', [['uni', 'Uni'], ['papier', 'Papier'], ['quadrille', 'Quadrillé'], ['image', 'Image…']], th.fond)}</div>${colorIn('theme.bg', th.bg, 'Couleur')}

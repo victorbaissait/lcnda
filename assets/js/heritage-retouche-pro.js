@@ -13,6 +13,7 @@
  */
 (function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     if (typeof document === 'undefined') return;
     const T = (s, v) => { const I = root.LCNDA_I18N; return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s); };
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
@@ -288,7 +289,7 @@
         const p = panel(c, {cls: 'h-rt-pro-guides', dock: true, title: '📏 Repères et grille', ok: 'OK',
             body: colorAt(`${radios('unit', [['px', 'Pixels', 'précis pour l’écran'], ['cm', 'Centimètres', 'pour l’impression (d’après la résolution)'], ['mm', 'Millimètres', 'pour l’impression, au plus près']], unit)}
                 <div class="h-rt-pro-row">${range('step', 'Pas de la grille', 1, 500, num(pref('gridStep'), unit === 'px' ? 100 : unit === 'cm' ? 1 : 10, 0.1, 5000), unit === 'px' ? 10 : 0.5)}${colorSlot('gcol', 'Couleur de la grille')}</div>
-                <div class="h-rt-pro-row">${check('rulers', 'Règles', pref('rulers') === true)}${check('grid', 'Grille', pref('grid') === true)}${check('snap', 'Magnétisme', pref('snap') !== false)}</div>
+                <div class="h-rt-pro-row">${check('rulers', SENS('Règles', 'rulers'), pref('rulers') === true)}${check('grid', 'Grille', pref('grid') === true)}${check('snap', 'Magnétisme', pref('snap') !== false)}</div>
                 <div class="h-rt-pro-row">${btn('data-gd-center', '✛ Repères au centre')}${btn('data-gd-thirds', '⋕ Repères aux tiers')}${btn('data-gd-clear', '🗑 Enlever les repères')}</div>`, 'gcol', pref('gridColor') || '#2a7de1')});
         const before = JSON.stringify(s.guides);
         p.$('[data-gd-center]').addEventListener('click', () => { s.guides.v.push(0.5); s.guides.h.push(0.5); saveGuides(s); paint(s); });
@@ -533,7 +534,7 @@
     ext.rtPlus.bw = c => {
         const M = E(), A0 = proAdjust(c, 'bw', '⚫ Noir et blanc', M.bwClean({})), node = A0.node, o = M.bwClean(node.st.pro.bw), names = {reds: 'Rouges', yellows: 'Jaunes', greens: 'Verts', cyans: 'Cyans', blues: 'Bleus', magentas: 'Magentas'};
         const p = panel(c, {cls: 'h-rt-pro-bw', dock: true, title: '⚫ Noir et blanc réglable', hint: 'Combien chaque couleur pèse dans le gris : un noir et blanc qui a du relief.', onCancel: A0.cancel,
-            body: `<label class="h-rt-pro-f">${esc(T('Départ'))}<select data-pro="preset"><option value="">—</option>${Object.entries(M.BW_PRESETS).map(([k, [l]]) => `<option value="${k}">${esc(T(l))}</option>`).join('')}</select></label>
+            body: `<label class="h-rt-pro-f">${esc(T('Départ', {ctx: 'start'}))}<select data-pro="preset"><option value="">—</option>${Object.entries(M.BW_PRESETS).map(([k, [l]]) => `<option value="${k}">${esc(T(l))}</option>`).join('')}</select></label>
                 <div class="h-rt-pro-row">${M.BW_KEYS.map(k => range(k, names[k], -200, 300, o.w[k], 1, ' %')).join('')}</div>
                 ${adv(`${check('tint', 'Teinter (sépia, bleuté…)', !!o.tint)}<div class="h-rt-pro-row">${range('hue', 'Teinte', 0, 360, o.tint?.hue ?? 35, 1, '°')}${range('sat', 'Saturation', 0, 100, o.tint?.sat ?? 20, 1, ' %')}</div>`)}`});
         const read = () => { node.st.pro = {...node.st.pro, bw: M.bwClean({w: Object.fromEntries(M.BW_KEYS.map(k => [k, p.val(k)])), tint: {on: p.val('tint'), hue: p.val('hue'), sat: p.val('sat')}})}; c.refresh(); };

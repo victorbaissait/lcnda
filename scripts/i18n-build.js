@@ -148,9 +148,11 @@ function build() {
             else out[c][r.key] = v;
         }
     }
+    // les clés dans l'ordre de leurs octets (UTF-8) : lib/i18n.php (i18n_find) y cherche un texte par moitiés, sans lire tout le fichier
+    const bytes = new Map(), inOrder = keys => { for (const k of keys) if (!bytes.has(k)) bytes.set(k, Buffer.from(k, 'utf8')); return keys.sort((a, b) => Buffer.compare(bytes.get(a), bytes.get(b))); };
     for (const c of LANGS) {
         const sorted = {_meta: {lang: c, name: NAMES[c], source: 'fr', ai: true, note: 'Fabriqué par scripts/i18n-build.js depuis assets/i18n/src/*.tsv' + (NEW_LANGS.includes(c) ? ` et assets/i18n/src/${dirOf(c).dir}/*.tsv` : '') + ' : ne pas modifier à la main.'}};
-        Object.keys(out[c]).sort((a, b) => a.localeCompare(b, 'fr')).forEach(k => { sorted[k] = out[c][k]; });
+        inOrder(Object.keys(out[c])).forEach(k => { sorted[k] = out[c][k]; });
         fs.writeFileSync(path.join(ROOT, 'assets/i18n', `${c}.json`), JSON.stringify(sorted, null, 1) + '\n');
     }
     return {rows: rows.length, keys: seen.size};

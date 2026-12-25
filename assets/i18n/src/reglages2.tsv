@@ -207,22 +207,22 @@ lien|sœur ¦ sister ¦ hermana ¦ Schwester ¦ sorella ¦ irmã ¦ siostra ¦ z
 lien|frère ¦ brother ¦ hermano ¦ Bruder ¦ fratello ¦ irmão ¦ brat ¦ broer
 lien|tante ¦ aunt ¦ tía ¦ Tante ¦ zia ¦ tia ¦ ciocia ¦ tante
 lien|oncle ¦ uncle ¦ tío ¦ Onkel ¦ zio ¦ tio ¦ wujek ¦ oom
-lien|grand-tante ¦ great-aunt ¦ tía abuela ¦ Großtante ¦ prozia ¦ tia-avó ¦ ciotka babci ¦ oudtante
-lien|grand-oncle ¦ great-uncle ¦ tío abuelo ¦ Großonkel ¦ prozio ¦ tio-avô ¦ wujek dziadka ¦ oudoom
-lien|arrière-grand-tante ¦ great-great-aunt ¦ tía bisabuela ¦ Urgroßtante ¦ bisprozia ¦ tia-bisavó ¦ prababcina ciotka ¦ overoudtante
-lien|arrière-grand-oncle ¦ great-great-uncle ¦ tío bisabuelo ¦ Urgroßonkel ¦ bisprozio ¦ tio-bisavô ¦ pradziadkowy wujek ¦ overoudoom
-lien|arrière-arrière-grand-tante ¦ great-great-great-aunt ¦ tía tatarabuela ¦ Ururgroßtante ¦ trisprozia ¦ tia-trisavó ¦ praprababcina ciotka ¦ betoveroudtante
-lien|arrière-arrière-grand-oncle ¦ great-great-great-uncle ¦ tío tatarabuelo ¦ Ururgroßonkel ¦ trisprozio ¦ tio-trisavô ¦ prapradziadkowy wujek ¦ betoveroudoom
-lien|nièce ¦ niece ¦ sobrina ¦ Nichte ¦ nipote ¦ sobrinha ¦ siostrzenica ¦ nicht
-lien|neveu ¦ nephew ¦ sobrino ¦ Neffe ¦ nipote ¦ sobrinho ¦ siostrzeniec ¦ neef
+lien|grand-tante ¦ great-aunt ¦ tía abuela ¦ Großtante ¦ prozia ¦ tia-avó ¦ siostra dziadka ¦ oudtante
+lien|grand-oncle ¦ great-uncle ¦ tío abuelo ¦ Großonkel ¦ prozio ¦ tio-avô ¦ brat dziadka ¦ oudoom
+lien|arrière-grand-tante ¦ great-great-aunt ¦ tía bisabuela ¦ Urgroßtante ¦ bisprozia ¦ tia-bisavó ¦ siostra pradziadka ¦ overoudtante
+lien|arrière-grand-oncle ¦ great-great-uncle ¦ tío bisabuelo ¦ Urgroßonkel ¦ bisprozio ¦ tio-bisavô ¦ brat pradziadka ¦ overoudoom
+lien|arrière-arrière-grand-tante ¦ great-great-great-aunt ¦ tía tatarabuela ¦ Ururgroßtante ¦ trisprozia ¦ tia-trisavó ¦ siostra prapradziadka ¦ betoveroudtante
+lien|arrière-arrière-grand-oncle ¦ great-great-great-uncle ¦ tío tatarabuelo ¦ Ururgroßonkel ¦ trisprozio ¦ tio-trisavô ¦ brat prapradziadka ¦ betoveroudoom
+lien|nièce ¦ niece ¦ sobrina ¦ Nichte ¦ nipote ¦ sobrinha ¦ bratanica / siostrzenica ¦ nicht
+lien|neveu ¦ nephew ¦ sobrino ¦ Neffe ¦ nipote ¦ sobrinho ¦ bratanek lub siostrzeniec ¦ neef
 lien|petite-nièce ¦ grandniece ¦ sobrina nieta ¦ Großnichte ¦ pronipote ¦ sobrinha-neta ¦ wnuczka rodzeństwa ¦ achternicht
 lien|petit-neveu ¦ grandnephew ¦ sobrino nieto ¦ Großneffe ¦ pronipote ¦ sobrinho-neto ¦ wnuk rodzeństwa ¦ achterneef
 lien|arrière-petite-nièce ¦ great-grandniece ¦ sobrina bisnieta ¦ Urgroßnichte ¦ bispronipote ¦ sobrinha-bisneta ¦ prawnuczka rodzeństwa ¦ achterachternicht
 lien|arrière-petit-neveu ¦ great-grandnephew ¦ sobrino bisnieto ¦ Urgroßneffe ¦ bispronipote ¦ sobrinho-bisneto ¦ prawnuk rodzeństwa ¦ achterachterneef
-lien|arrière-arrière-petite-nièce ¦ great-great-grandniece ¦ sobrina tataranieta ¦ Ururgroßnichte ¦ trispronipote ¦ sobrinha-trineta ¦ praprawnuczka rodzeństwa ¦ betachternicht
-lien|arrière-arrière-petit-neveu ¦ great-great-grandnephew ¦ sobrino tataranieto ¦ Ururgroßneffe ¦ trispronipote ¦ sobrinho-trineto ¦ praprawnuk rodzeństwa ¦ betachterneef
-lien|cousin germain ¦ first cousin ¦ primo hermano ¦ Cousin ersten Grades ¦ cugino di primo grado ¦ primo direito ¦ brat cioteczny ¦ volle neef
-lien|cousine germaine ¦ first cousin ¦ prima hermana ¦ Cousine ersten Grades ¦ cugina di primo grado ¦ prima direita ¦ siostra cioteczna ¦ volle nicht
+lien|arrière-arrière-petite-nièce ¦ great-great-grandniece ¦ sobrina tataranieta ¦ Ururgroßnichte ¦ trispronipote ¦ sobrinha-trineta ¦ praprawnuczka rodzeństwa ¦ achterachterachternicht
+lien|arrière-arrière-petit-neveu ¦ great-great-grandnephew ¦ sobrino tataranieto ¦ Ururgroßneffe ¦ trispronipote ¦ sobrinho-trineto ¦ praprawnuk rodzeństwa ¦ achterachterachterneef
+lien|cousin germain ¦ first cousin ¦ primo hermano ¦ Cousin ersten Grades ¦ cugino di primo grado ¦ primo direito ¦ kuzyn pierwszego stopnia ¦ volle neef
+lien|cousine germaine ¦ first cousin ¦ prima hermana ¦ Cousine ersten Grades ¦ cugina di primo grado ¦ prima direita ¦ kuzynka pierwszego stopnia ¦ volle nicht
 lien|cousin issu de germains ¦ second cousin ¦ primo segundo ¦ Cousin zweiten Grades ¦ cugino di secondo grado ¦ primo em segundo grau ¦ kuzyn drugiego stopnia ¦ achterneef
 lien|cousine issue de germains ¦ second cousin ¦ prima segunda ¦ Cousine zweiten Grades ¦ cugina di secondo grado ¦ prima em segundo grau ¦ kuzynka drugiego stopnia ¦ achternicht
 lien|cousin éloigné ¦ distant cousin ¦ primo lejano ¦ entfernter Cousin ¦ cugino lontano ¦ primo afastado ¦ daleki kuzyn ¦ verre neef
@@ -1261,7 +1261,7 @@ Formes de la bibliothèque ¦ Library shapes ¦ Formas de la biblioteca ¦ Forme
 Cadre de dessin du polygone ¦ Polygon drawing area ¦ Zona de dibujo del polígono ¦ Zeichenfläche des Polygons ¦ Area di disegno del poligono ¦ Área de desenho do polígono ¦ Obszar rysowania wielokąta ¦ Tekenvlak van de veelhoek
 📚 Bibliothèque ¦ 📚 Library ¦ 📚 Biblioteca ¦ 📚 Bibliothek ¦ 📚 Libreria ¦ 📚 Biblioteca ¦ 📚 Biblioteka ¦ 📚 Bibliotheek
 ✏️ Dessiner un polygone ¦ ✏️ Draw a polygon ¦ ✏️ Dibujar un polígono ¦ ✏️ Polygon zeichnen ¦ ✏️ Disegna un poligono ¦ ✏️ Desenhar um polígono ¦ ✏️ Narysuj wielokąt ¦ ✏️ Veelhoek tekenen
-Modèles ¦ Templates ¦ Modelos ¦ Vorlagen ¦ Modelli ¦ Modelos ¦ Szablony ¦ Sjablonen
+Modèles ¦ Templates ¦ Plantillas ¦ Vorlagen ¦ Modelli ¦ Modelos ¦ Szablony ¦ Sjablonen
 ↶ Enlever le dernier point ¦ ↶ Remove the last point ¦ ↶ Quitar el último punto ¦ ↶ Letzten Punkt entfernen ¦ ↶ Togli l’ultimo punto ¦ ↶ Retirar o último ponto ¦ ↶ Usuń ostatni punkt ¦ ↶ Laatste punt weghalen
 ou colle le code SVG ici ¦ or paste the SVG code here ¦ o pega el código SVG aquí ¦ oder füge den SVG-Code hier ein ¦ o incolla qui il codice SVG ¦ ou cola o código SVG aqui ¦ lub wklej tu kod SVG ¦ of plak de SVG-code hier
 Lire ce SVG ¦ Read this SVG ¦ Leer este SVG ¦ Dieses SVG lesen ¦ Leggi questo SVG ¦ Ler este SVG ¦ Odczytaj ten SVG ¦ Deze SVG lezen

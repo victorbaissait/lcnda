@@ -24,6 +24,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17, LC = ext.diagramLot17c; if (!R?.KINDS || !L17?.H || !LC?.tourSteps) return;
     const K = R.KINDS, A = () => window.LCNDA_APP || {}, UI = () => window.LCNDA_UI || {}, DC = () => ext.diagramCartes, EX = () => ext.animExport;
@@ -317,7 +318,7 @@
         grids: [{key: 'rows', label: 'Les lieux à visiter', cols: [C('name', 'Nom'), C('place', 'Commune ou département'), C('kind', 'Sorte', 'select', {choices: [['', 'Village'], ...Object.entries(LC.VISIT || {}).filter(([k]) => k !== 'eglise').map(([k, v]) => [k, `${v[0]} ${v[2]}`])]}),
             C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('n', 'Ancêtres nés ici', 'number'), C('years', 'Années de présence'), C('gen', 'Génération', 'number'), C('branch', 'Branche'), C('color', 'Couleur de la branche', 'color')]}],
         options: [C('progress', 'Moment montré sur l’image fixe', 'range', {unit: '%', min: 0, max: 100, def: 100}),
-            C('startMode', 'Départ', 'select', {choices: [['first', 'Le premier lieu (ou celui nommé)'], ['home', 'Chez moi'], ['cradle', 'Le berceau de la famille']]}), C('start', 'Départ (nom ; vide = la première ligne)', 'text', {when: s => (s.o?.startMode || 'first') === 'first'}),
+            C('startMode', SENS('Départ', 'start'), 'select', {choices: [['first', 'Le premier lieu (ou celui nommé)'], ['home', 'Chez moi'], ['cradle', 'Le berceau de la famille']]}), C('start', 'Départ (nom ; vide = la première ligne)', 'text', {when: s => (s.o?.startMode || 'first') === 'first'}),
             C('homeName', 'Chez moi : le nom', 'text', {when: s => s.o?.startMode === 'home'}), C('homeLat', 'Chez moi : latitude', 'number', {when: s => s.o?.startMode === 'home'}), C('homeLon', 'Chez moi : longitude', 'number', {when: s => s.o?.startMode === 'home'}),
             C('round', 'Revenir au départ', 'check', {def: true}), C('optimise', 'Chercher l’ordre le plus court', 'check', {def: true}),
             C('speed', 'Vitesse moyenne (km/h)', 'range', {min: 5, max: 130, def: 60}), C('hpd', 'Heures de route par jour', 'range', {min: 1, max: 16, def: 8}), C('stopMin', 'Arrêt à chaque lieu', 'range', {unit: 'min', min: 0, max: 240, def: 20}),
@@ -479,7 +480,7 @@
             ${SETS.map(([k, ic, l, y, n]) => `<label class="tna-opt"><input type="radio" name="ta-set" value="${k}"${!own && p.set === k ? ' checked' : ''}><span>${ic} ${esc(i18n(l))}${pcLine(y, n)}</span></label>`).join('')}</div>
             <label class="tna-f" data-ta-branch-row${p.set === 'branch' && !own ? '' : ' hidden'}><span>${esc(i18n('La branche'))}</span>${sel('branch', BRANCHES, p.branch)}</label>
             <details data-ta-adv><summary>⚙️ ${esc(i18n('Réglages avancés'))} ▸</summary>
-            ${f2('Départ', sel('start', [['first', 'Le premier lieu'], ['home', 'Chez moi'], ['cradle', 'Le berceau de la famille']], p.start))}
+            ${f2(SENS('Départ', 'start'), sel('start', [['first', 'Le premier lieu'], ['home', 'Chez moi'], ['cradle', 'Le berceau de la famille']], p.start))}
             <label class="tna-f" data-ta-home-row${p.start === 'home' ? '' : ' hidden'}><span>${esc(i18n('Chez moi (un lieu de ta base)'))}</span><input type="text" data-ta-o="home" value="${esc(p.home)}" list="ta-places" autocomplete="off"></label><datalist id="ta-places"></datalist>
             ${f2('Revenir au départ', sel('round', [['1', 'Oui'], ['0', 'Non']], p.round === false ? '0' : '1'))}${f2('Vitesse moyenne (km/h)', numIn('speed', p.speed, 5, 130))}${f2('Heures de route par jour', numIn('hpd', p.hpd, 1, 16))}
             ${f2('Arrêt à chaque lieu (min)', numIn('stopMin', p.stopMin, 0, 240))}${f2('Consommation (L/100 km)', numIn('conso', p.conso, 0, 40, .1))}${f2('Prix du litre (€)', numIn('price', p.price, 0, 20, .01))}

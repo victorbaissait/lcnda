@@ -47,7 +47,7 @@
         ${tog('latin', i18n('Latin des registres traduit au survol (conseillé)'))}
         ${tog('glo', i18n('Mes mots (« Mon glossaire ») expliqués au survol, avant tout le reste (conseillé)'))}
         ${tog('vue', i18n('« Acte suivant » reprend les réglages « Mieux voir » (registre entier, conseillé)'))}
-        <div class="ap2-prefs-row">🔍 ${sel('taille', i18n('Loupe : taille'), [['0', i18n('Selon l’image (conseillé)')], ['160', i18n('Petite')], ['240', i18n('Moyenne')], ['340', i18n('Grande')]], ls(P.taille, '0'))}
+        <div class="ap2-prefs-row">🔍 ${sel('taille', i18n('Loupe : taille'), [['0', i18n('Selon l’image (conseillé)')], ['160', i18n('Petite')], ['240', i18n('Moyenne', {ctx: 'medium'})], ['340', i18n('Grande')]], ls(P.taille, '0'))}
         ${sel('zoom', i18n('grossissement'), [['2', '× 2'], ['3', '× 3'], ['4', '× 4'], ['6', '× 6']], [2, 3, 4, 6].reduce((b, x) => (Math.abs(x - Number(ls(P.zoom, '3'))) < Math.abs(b - Number(ls(P.zoom, '3'))) ? x : b), 3))}</div>
         <label class="ui-toggle"><input type="checkbox" data-ap2-pref="seule" ${ls(P.seule) === '1' ? 'checked' : ''}><i></i>${esc(i18n('« Mieux voir » seulement dans la loupe : l’image reste telle quelle'))}</label>
         ${sel('vitesse', `🔊 ${i18n('Lecture à voix haute : vitesse')}`, [['0.7', i18n('Lente')], ['0.9', i18n('Posée (conseillé)')], ['1.1', i18n('Normale')], ['1.3', i18n('Rapide')]], ls(P.vitesse, '0.9'))}</div>`);

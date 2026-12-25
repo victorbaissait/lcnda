@@ -16,6 +16,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS;
@@ -90,7 +91,7 @@
         const msg = flagged.length ? i18n('{k} sur {n} : beaucoup de petits morceaux pour peu de cM. Parenté proposée à prendre avec prudence (ancêtres communs multiples ?).', {k: flagged.length, n: list.length}) : i18n('Aucune correspondance n’a beaucoup de petits morceaux pour peu de cM.');
         svg = `<g data-p7-flagged="${flagged.length}">${lines(W / 2, fs * .9, wrap(msg, W * .96, fs * .8, 2), fs * .8, {fill: flagged.length ? '#8a4b00' : MUTED})}</g>` + svg;
         svg += T(left + plotW / 2, top + plotH + fs * 2.2, i18n('cM partagés'), {size: fs * .85, fill: MUTED}) + T(fs * .7, top + plotH / 2, i18n('segments'), {size: fs * .85, fill: MUTED, rotate: -90});
-        return {h: top + plotH + bottom, svg, legend: [{label: i18n('Correspondance'), color: dotC}, {label: i18n('Beaucoup de petits morceaux'), color: flagC}], desc: i18n('Nuage cM × segments : {n} correspondances, {k} avec beaucoup de petits morceaux.', {n: list.length, k: flagged.length})};
+        return {h: top + plotH + bottom, svg, legend: [{label: SENS('Correspondance', 'match'), color: dotC}, {label: i18n('Beaucoup de petits morceaux'), color: flagC}], desc: i18n('Nuage cM × segments : {n} correspondances, {k} avec beaucoup de petits morceaux.', {n: list.length, k: flagged.length})};
     }
 
     /* ═════════ ▦ Tableau des testeurs de la famille ═════════ */

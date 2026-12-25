@@ -17,6 +17,7 @@
     if (root) root.LCNDA_INFOSF = M;
 })(typeof window !== 'undefined' ? window : null, function (root) {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     const req = n => { try { return typeof require === 'function' ? require(n) : null; } catch (_) { return null; } };
     const METAW = () => (root && root.LCNDA_METAW) || req('./app-meta-ecrire.js');
@@ -36,14 +37,14 @@
     /* ═════ les noms en clair (français) ; sinon le nom technique ═════ */
     const LABELS = {
         // IFD0 / EXIF
-        Make: 'Marque de l’appareil', Model: 'Modèle de l’appareil', LensMake: 'Marque de l’objectif', LensModel: 'Objectif', LensInfo: 'Plage de l’objectif', LensSerialNumber: 'Numéro de série de l’objectif',
+        Make: 'Marque de l’appareil', Model: 'Modèle de l’appareil', LensMake: 'Marque de l’objectif', LensModel: SENS('Objectif', 'lens'), LensInfo: 'Plage de l’objectif', LensSerialNumber: 'Numéro de série de l’objectif',
         BodySerialNumber: 'Numéro de série de l’appareil', SerialNumber: 'Numéro de série', CameraOwnerName: 'Propriétaire de l’appareil', Software: 'Logiciel', HostComputer: 'Ordinateur',
         DateTimeOriginal: 'Date de prise', CreateDate: 'Date de numérisation', DateTimeDigitized: 'Date de numérisation', ModifyDate: 'Date de modification', DateTime: 'Date de modification',
         OffsetTime: 'Fuseau (modification)', OffsetTimeOriginal: 'Fuseau (prise)', OffsetTimeDigitized: 'Fuseau (numérisation)', SubSecTimeOriginal: 'Fraction de seconde (prise)', SubSecTime: 'Fraction de seconde', SubSecTimeDigitized: 'Fraction de seconde (numérisation)',
         ImageDescription: 'Description', Artist: 'Auteur', Copyright: 'Droits', XPTitle: 'Titre (Windows)', XPComment: 'Commentaire (Windows)', XPAuthor: 'Auteur (Windows)', XPKeywords: 'Mots-clés (Windows)', XPSubject: 'Sujet (Windows)', UserComment: 'Commentaire', ImageUniqueID: 'Identifiant de l’image',
         ImageWidth: 'Largeur', ImageHeight: 'Hauteur', ExifImageWidth: 'Largeur (EXIF)', ExifImageHeight: 'Hauteur (EXIF)', Orientation: 'Orientation', XResolution: 'Résolution horizontale', YResolution: 'Résolution verticale', ResolutionUnit: 'Unité de résolution',
         BitsPerSample: 'Bits par couleur', SamplesPerPixel: 'Couleurs par point', PhotometricInterpretation: 'Codage des couleurs', Compression: 'Compression', PlanarConfiguration: 'Rangement des couleurs', YCbCrPositioning: 'Position YCbCr', YCbCrSubSampling: 'Sous-échantillonnage YCbCr',
-        ExposureTime: 'Temps de pose', FNumber: 'Ouverture', ApertureValue: 'Ouverture (APEX)', MaxApertureValue: 'Ouverture la plus grande', ShutterSpeedValue: 'Vitesse (APEX)', ISO: 'Sensibilité ISO', ISOSpeedRatings: 'Sensibilité ISO', RecommendedExposureIndex: 'Indice d’exposition conseillé', SensitivityType: 'Sorte de sensibilité',
+        ExposureTime: 'Temps de pose', FNumber: SENS('Ouverture', 'aperture'), ApertureValue: 'Ouverture (APEX)', MaxApertureValue: 'Ouverture la plus grande', ShutterSpeedValue: 'Vitesse (APEX)', ISO: 'Sensibilité ISO', ISOSpeedRatings: 'Sensibilité ISO', RecommendedExposureIndex: 'Indice d’exposition conseillé', SensitivityType: 'Sorte de sensibilité',
         ExposureProgram: 'Programme d’exposition', ExposureMode: 'Mode d’exposition', ExposureCompensation: 'Correction d’exposition', ExposureBiasValue: 'Correction d’exposition', MeteringMode: 'Mesure de la lumière', LightSource: 'Source de lumière', Flash: 'Flash', FlashEnergy: 'Énergie du flash',
         FocalLength: 'Focale', FocalLengthIn35mmFormat: 'Focale (équivalent 24 × 36)', FocalPlaneXResolution: 'Résolution du capteur (horizontale)', FocalPlaneYResolution: 'Résolution du capteur (verticale)', FocalPlaneResolutionUnit: 'Unité de résolution du capteur', SubjectDistance: 'Distance du sujet', SubjectDistanceRange: 'Distance du sujet (plage)',
         WhiteBalance: 'Balance des blancs', DigitalZoomRatio: 'Zoom numérique', SceneCaptureType: 'Sorte de scène', SceneType: 'Type de scène', GainControl: 'Gain', Contrast: 'Contraste', Saturation: 'Saturation', Sharpness: 'Netteté', BrightnessValue: 'Luminosité', SensingMethod: 'Sorte de capteur', FileSource: 'Origine du fichier', CustomRendered: 'Traitement de l’image', CompositeImage: 'Image composée',

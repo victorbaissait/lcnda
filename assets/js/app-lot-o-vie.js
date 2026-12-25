@@ -13,6 +13,7 @@
  *  Essai : tests/test-lot-o-vie.js */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const T = (s, v0) => { const v = v0 && Object.fromEntries(Object.entries(v0).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x])); return window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m)); };
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
@@ -180,7 +181,7 @@
         {id: 'ages', icon: '🎂', title: 'Son âge à chaque grand événement', render: agesHtml,
             parts: [{icon: '🌍', label: 'Quels événements', s: {k: 'cats', kind: 'multi', choices: CATS.map(c => [c[0], `${c[1]} ${c[2]}`])}}, {icon: '🖨', label: 'Pour imprimer', s: {k: 'with', kind: 'person', label: 'Une colonne par personne (comparer deux vies)'}}]},
         {id: 'bulletin', icon: '📰', title: 'Le bulletin du jour de sa naissance', render: bulletinHtml, print: true,
-            parts: [{icon: '🧩', label: 'Les rubriques', s: {k: 'rub', kind: 'multi', choices: RUB.map(r => [r[0], `${r[1]} ${r[2]}`])}}, {icon: '🎨', label: 'Style', s: {k: 'style', kind: 'seg', choices: [['journal', 'Journal'], ['carte', 'Carte'], ['sobre', 'Sobre']]}}, {icon: '📅', label: 'Calendrier', s: {k: 'rep', kind: 'toggle', label: 'Date républicaine entre 1793 et 1805'}}]}];
+            parts: [{icon: '🧩', label: 'Les rubriques', s: {k: 'rub', kind: 'multi', choices: RUB.map(r => [r[0], `${r[1]} ${r[2]}`])}}, {icon: '🎨', label: 'Style', s: {k: 'style', kind: 'seg', choices: [['journal', SENS('Journal', 'newspaper')], ['carte', 'Carte'], ['sobre', 'Sobre']]}}, {icon: '📅', label: 'Calendrier', s: {k: 'rep', kind: 'toggle', label: 'Date républicaine entre 1793 et 1805'}}]}];
     const OPEN = new Map(), PERSON = new Map(), LEADS = new Map(), TEXTS = new Map();
     function settingHtml(card, s, partLabel) {
         const v = get(card.id, s.k), changed = JSON.stringify(v) !== JSON.stringify(DEF[card.id][s.k]);

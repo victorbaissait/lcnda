@@ -5,12 +5,13 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const J = () => window.LCNDA_JEUX_FAMILLE, X = () => window.LCNDA_SHOGI, P = () => window.LCNDA_JEUX_PLATEAU, P2 = () => window.LCNDA_JEUX_PLATEAU2, P4 = () => window.LCNDA_JEUX_PLATEAU4;
     if (!J() || !P() || !P4() || !X()) return;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
     const KANJI = {R: '飛', B: '角', G: '金', S: '銀', N: '桂', L: '香', P: '歩', '+R': '龍', '+B': '馬', '+S': '全', '+N': '圭', '+L': '杏', '+P': 'と'};
     const LETTER = {K: 'R', R: 'T', B: 'F', G: 'O', S: 'A', N: 'C', L: 'L', P: 'P', '+R': 'T+', '+B': 'F+', '+S': 'A+', '+N': 'C+', '+L': 'L+', '+P': 'P+'};
-    const NAME = {K: 'roi', R: 'tour', B: 'fou', G: 'général d’or', S: 'général d’argent', N: 'cavalier', L: 'lance', P: 'pion', '+R': 'dragon', '+B': 'cheval-dragon', '+S': 'argent promu', '+N': 'cavalier promu', '+L': 'lance promue', '+P': 'pion promu'};
+    const NAME = {K: 'roi', R: 'tour', B: 'fou', G: 'général d’or', S: 'général d’argent', N: 'cavalier', L: 'lance', P: SENS('pion', 'pawn'), '+R': 'dragon', '+B': 'cheval-dragon', '+S': 'argent promu', '+N': 'cavalier promu', '+L': 'lance promue', '+P': 'pion promu'};
     const MOTEUR = (() => { const s = document.querySelector('script[src*="app-jeu-plateau5-shogi-moteur.js"]'); return s ? s.src : ''; })();
     let worker = null, wid = 0;
     /** le coup de l'ordinateur, sans figer la page si possible : Promise<coup | null> */

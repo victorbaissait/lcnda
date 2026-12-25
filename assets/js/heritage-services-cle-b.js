@@ -240,7 +240,7 @@
         const o = S().state?.options?.smtp || {};
         const dg = dialog({eyebrow: '🎉 ' + T('COUSINADE'), title: '✉️ ' + T('Envoyer les invitations par ma boîte'), submitLabel: T('Fermer'), wide: true,
             body: `<p class="muted"><small>${esc(T('Les invitations partent de ta boîte ({f}), comme si tu les écrivais, une par foyer. Au plus {n} par heure.', {f: o.from || '', n: String(o.per_hour || 60)}))}</small></p>
-                <h4>${esc(T('Aperçu (premier foyer)'))}</h4><div class="svk-mail"><p><b>${esc(T('Objet'))} :</b> ${esc(subject)}</p><pre class="svk-pre">${esc(letter(fs[0]))}</pre></div>
+                <h4>${esc(T('Aperçu (premier foyer)'))}</h4><div class="svk-mail"><p><b>${esc(T('Objet', {ctx: 'subject'}))} :</b> ${esc(subject)}</p><pre class="svk-pre">${esc(letter(fs[0]))}</pre></div>
                 <div class="svk-acts"><button type="button" class="button small secondary" data-svk-mtest>🧪 ${esc(T('M’envoyer un test d’abord'))}</button><small data-svk-mtst aria-live="polite"></small></div>
                 <h4>${esc(T('Les foyers'))}</h4><ul class="svk-foyers">${rows()}</ul>
                 <label class="checkbox-line"><input type="checkbox" data-svk-living> ${esc(T('J’envoie à des personnes vivantes : leurs adresses partent par ma boîte'))}</label>

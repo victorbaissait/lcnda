@@ -252,7 +252,7 @@
             <p><button type="button" class="button small secondary" data-bo-back>← ${esc(i18n('Retour aux bases'))}</button></p>
             <section class="card"><form class="bo-form" data-bo-form>
                 <label>${esc(i18n('Base'))} <select name="kind">${KINDS.map(k => `<option value="${k}" ${k === v.kind ? 'selected' : ''}>${NAMES[k][0]} ${esc(i18n(NAMES[k][1]))}</option>`).join('')}</select></label>
-                <label>${esc(i18n('Nom'))} <input name="nom" value="${esc(v.nom || '')}" autocomplete="off" required></label>
+                <label>${esc(i18n('Nom', {ctx: 'surname'}))} <input name="nom" value="${esc(v.nom || '')}" autocomplete="off" required></label>
                 <label>${esc(i18n('Prénom'))} <input name="prenom" value="${esc(v.prenom || '')}" autocomplete="off"></label>
                 <label>${esc(i18n('Né(e) vers'))} <input name="annee" value="${esc(v.annee || '')}" inputmode="numeric" size="5" autocomplete="off"></label>
                 <button type="submit" class="button small">🔍 ${esc(i18n('Chercher'))}</button></form>${body}</section></section>`;

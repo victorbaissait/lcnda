@@ -5,6 +5,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (text, vars) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(text, vars) : String(text ?? '')); // 🌐 app-i18n.js
     const UI = window.LCNDA_UI = window.LCNDA_UI || {};
     const A = () => window.LCNDA_APP || {};
@@ -148,7 +149,7 @@
     });
 
     /* ═════ C2 Couleur ═════ */
-    const APP_COLORS = [['#111111', 'Noir'], ['#ffffff', 'Blanc'], ['#055dff', 'Bleu'], ['#7a2a2a', 'Bordeaux'], ['#a88a4a', 'Or vieilli'], ['#2f6b3a', 'Vert sapin'], ['#d9488f', 'Rose'],
+    const APP_COLORS = [['#111111', 'Noir'], ['#ffffff', 'Blanc'], ['#055dff', 'Bleu'], ['#7a2a2a', SENS('Bordeaux', 'burgundy')], ['#a88a4a', 'Or vieilli'], ['#2f6b3a', 'Vert sapin'], ['#d9488f', 'Rose'],
         ['#3c78d8', 'Bleu clair'], ['#d0182f', 'Rouge'], ['#e9a23b', 'Orange'], ['#e1a500', 'Jaune d’or'], ['#1aa34a', 'Vert'], ['#c9a25a', 'Sépia'], ['#e8dcc4', 'Parchemin'], ['#8a8f99', 'Gris'], ['#5b3a29', 'Brun']];
     UI.APP_COLORS = APP_COLORS;
     const RECENT_C = 'genealogie-recent-colors';
@@ -733,7 +734,7 @@
         'www.geneanet.org': 'Geneanet', 'gw.geneanet.org': 'Geneanet', 'www.wikidata.org': 'Wikidata', 'fr.wikipedia.org': 'Wikipédia', 'en.wikipedia.org': 'Wikipedia', 'commons.wikimedia.org': 'Wikimedia Commons',
         'www.openstreetmap.org': 'OpenStreetMap', 'www.memoiredeshommes.defense.gouv.fr': 'Mémoire des hommes', 'www.memoiredeshommes.sga.defense.gouv.fr': 'Mémoire des hommes', 'www.leonore.archives-nationales.culture.gouv.fr': 'Léonore', 'www.familysearch.org': 'FamilySearch',
         'www.retronews.fr': 'RetroNews', 'www.geoportail.gouv.fr': 'Géoportail', 'remonterletemps.ign.fr': 'Remonter le temps', 'www.insee.fr': 'Insee', 'github.com': 'GitHub', 'archive.org': 'Internet Archive', 'web.archive.org': 'Internet Archive',
-        'www.cadastre.gouv.fr': 'Cadastre', 'www.legifrance.gouv.fr': 'Légifrance', 'pop.culture.gouv.fr': 'POP (Culture)', 'www.persee.fr': 'Persée', 'www.europeana.eu': 'Europeana', 'www.findagrave.com': 'Find a Grave', 'www.geonames.org': 'GeoNames'};
+        'www.cadastre.gouv.fr': 'Cadastre', 'www.legifrance.gouv.fr': 'Légifrance', 'pop.culture.gouv.fr': 'POP (Culture)', 'www.persee.fr': SENS('Persée', 'pers-e'), 'www.europeana.eu': 'Europeana', 'www.findagrave.com': 'Find a Grave', 'www.geonames.org': 'GeoNames'};
     const GENERIC_LINK = /^(ouvrir|source|la source|sources?|lien|le lien|ouvrir le lien|voir|site|le site|ouvrir le site|en ligne)$/i;
     UI.siteName = (url = '') => { let host = ''; try { host = new URL(String(url).trim()).hostname.toLowerCase(); } catch (_) { return ''; } return SITE_NAMES[host] || host.replace(/^www\d?\./, ''); };
     UI.extLink = (url = '', site = '', {cls = '', title = '', attrs = ''} = {}) => {

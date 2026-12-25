@@ -20,6 +20,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
@@ -35,7 +36,7 @@
 
     /* ═════════ Les choix (avec, quand ça compte, « ✓ avantage · ✗ inconvénient ») ═════════ */
     const COLORS = [['#c2255c', 'Framboise'], ['#e03131', 'Rouge'], ['#f08c00', 'Orange'], ['#2f9e44', 'Vert'], ['#1971c2', 'Bleu'], ['#7048e8', 'Violet'], ['#080808', 'Noir'], ['#f8f9fa', 'Blanc']];
-    const SIZES = [['s', 'Petite', '✓ discrète · ✗ moins lisible de loin'], ['m', 'Moyenne', ''], ['l', 'Grande', '✓ se lit de loin · ✗ un texte long est coupé (…)']];
+    const SIZES = [['s', 'Petite', '✓ discrète · ✗ moins lisible de loin'], ['m', SENS('Moyenne', 'medium'), ''], ['l', 'Grande', '✓ se lit de loin · ✗ un texte long est coupé (…)']];
     const POS = [['tl', '↖ En haut à gauche', '✓ se lit en premier · ✗ dépasse un peu au-dessus de la carte'], ['diag', '◢ En coin, en biais', '✓ se voit de loin · ✗ texte court seulement'],
         ['tr', '↗ En haut à droite', '✓ discrète · ✗ dépasse un peu au-dessus de la carte'], ['bl', '↙ En bas à gauche', '✓ ne cache pas le titre · ✗ se remarque moins'],
         ['band', '▬ Bandeau', '✓ toute la largeur · ✗ cache le bas de la description'], ['br', '↘ En bas à droite', '✓ ne cache pas le titre · ✗ se remarque moins']];

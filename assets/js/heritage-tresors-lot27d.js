@@ -10,6 +10,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const F = ext.tresorFeatures = ext.tresorFeatures || [];
     ext.tresorRelated = ext.tresorRelated || {};
@@ -106,7 +107,7 @@
                 s += `<rect x="18" y="${y + 18}" width="3.4" height="3.4" fill="none" stroke="#111" stroke-width="0.4"/><text x="23" y="${y + 21}" font-size="3.4">${x(o.photo ? i18n('Photo déjà prise') : i18n('Photo à prendre'))}</text><text x="18" y="${y + 29}" font-size="3.4">${x(i18n('Fleuri le : ________________'))}</text><text x="18" y="${y + 36}" font-size="3.4">${x(i18n('État de la tombe : ________________'))}</text>`; });
             out.push(H().a4(s)); } return out; };
         T.actions(host, {print: {attrs: 'data-l21-print', title: i18n('Le carnet à emporter (aperçu, ⤓ PDF)'), run: () => H().print(i18n('Le carnet de visite au cimetière'), pages())},
-            exports: [{icon: '📊', label: i18n('Tableau (CSV)'), name: 'carnet-cimetiere.csv', media: false, make: async () => X.csv([[i18n('Qui'), i18n('Où'), i18n('Emplacement'), i18n('État'), ...(ro ? [] : [i18n('Fleuri le')])], ...list.map(o => [o.who.map(p => T.name(p)).join(', '), o.where, o.plan, o.state, ...(ro ? [] : [visits.get(o.key)?.flowered || ''])])])}]});
+            exports: [{icon: '📊', label: i18n('Tableau (CSV)'), name: 'carnet-cimetiere.csv', media: false, make: async () => X.csv([[i18n('Qui'), i18n('Où'), SENS('Emplacement', 'plot'), i18n('État'), ...(ro ? [] : [i18n('Fleuri le')])], ...list.map(o => [o.who.map(p => T.name(p)).join(', '), o.where, o.plan, o.state, ...(ro ? [] : [visits.get(o.key)?.flowered || ''])])])}]});
         await load();
     }
     F.push({key: 'carnet-cimetiere', group: 'lieux', icon: '🪦', title: 'Le carnet de visite au cimetière', desc: 'Les sépultures connues de la famille : le cimetière, l’emplacement, l’état, la photo à prendre, et la date où tu l’as fleurie.', render: renderGraves});

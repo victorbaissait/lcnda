@@ -8,6 +8,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     /* les styles : [nom, couleur] — P époques, I d'ailleurs, R régions (anciens), M modernes */
     const STYLES = {P: [["Louis XIII","#5a3a22"],["Louis XIV","#4a2e1a"],["Régence","#6a4026"],["Louis XV","#7a4f2a"],["Louis XVI","#b9ad95"],["Directoire","#7a4a2a"],["Empire","#5a2a1a"],["Restauration","#8a5a32"],["Charles X","#a87b4d"],["Louis-Philippe","#6a3a22"],["Napoléon III","#2b1d16"],["Art nouveau","#6a4a2a"],["Art déco","#3a2a20"],["Henri II","#4a2a18"],["Renaissance","#3f2616"]],
@@ -26,14 +27,14 @@
         ["Séjour","Canapé","canape3",200,85,95,"PM","salon sofa"],
         ["Séjour","Guéridon","gueridon",60,60,72,"PM","table ronde"],
         ["Séjour","Table basse","tablebasse",110,60,45,"M","salon"],
-        ["Séjour","Bibliothèque","biblivitree",120,40,210,"PRM","livres vitrée"],
+        ["Séjour",SENS('Bibliothèque', 'bookcase'),"biblivitree",120,40,210,"PRM","livres vitrée"],
         ["Séjour","Vitrine","vitrine",90,40,180,"PM","bibelots collection"],
         ["Salle à manger","Table de salle à manger","tablefermette",180,90,76,"PRM","repas table"],
         ["Salle à manger","Chaise","chaisepaille",45,46,92,"PRM","siège"],
         ["Salle à manger","Buffet","a_buffetbas",150,52,100,"PRM","vaisselle"],
         ["Salle à manger","Buffet deux corps","deuxcorps",140,55,220,"PR","vaisselier"],
         ["Salle à manger","Enfilade","a_buffetbas",200,48,85,"PM","buffet bas"],
-        ["Bureau","Bureau","bureauplat",130,70,76,"PRM","travail écriture"],
+        ["Bureau",SENS('Bureau', 'desk'),"bureauplat",130,70,76,"PRM","travail écriture"],
         ["Bureau","Secrétaire","secretaire",90,45,140,"PRM","écriture abattant"],
         ["Entrée","Console","console",110,38,80,"PRM","entrée"],
         ["Entrée","Banc","n_benchd",130,38,46,"RM","banc assise"],

@@ -209,7 +209,7 @@
         const r = await act({op: 'edit', id, basket: 1, basket_follow: 1}, T('🧺 Panier « {n} » créé. Les personnes que tu rangeras dans ce dossier iront aussi dedans.', {n: f.name}));
         if (r) window.dispatchEvent(new CustomEvent('lcnda:data-changed')); return r;
     }
-    const menu = (at, items, o) => (at?.clientX != null ? UI().menuAt({x: at.clientX, y: at.clientY}, items, o) : UI().menuAt(at, items, o));
+    function menu(at, items, o) { return at?.clientX != null ? UI().menuAt({x: at.clientX, y: at.clientY}, items, o) : UI().menuAt(at, items, o); }
     const folderMenu = (id, at) => menu(at, folderItems(id), {title: `📁 ${BY.get(id)?.name || ''}`, id: 'personnes:dossier'});
     function boxMenu(at) {
         const f = A().state?.peopleFilters?.folder;

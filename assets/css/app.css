@@ -1613,6 +1613,9 @@ dialog .h-dk-group header > span { display: inline-flex; flex-wrap: wrap; gap: 4
     .card.span-4, .card.span-5, .card.span-7, .card.span-8 { grid-column: span 6; }
 }
 
+/* la fiche tient elle-même sa place à l'écran (app-fiche-lazy.js, ⚓) : l'ancrage du navigateur la déplacerait une deuxième fois */
+.person-page { overflow-anchor: none; }
+
 @media (max-width: 850px) {
     body { overflow: auto; }
     .app-shell { min-height: 100vh; height: auto; grid-template: auto auto 1fr / 1fr; }

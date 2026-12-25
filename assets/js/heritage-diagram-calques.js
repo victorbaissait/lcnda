@@ -23,6 +23,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const root = typeof window !== 'undefined' ? window : globalThis;
     const i18n = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
@@ -49,7 +50,7 @@
     const shown = (o, k) => (OFF.has(k) ? !!lay(o, k).on : !lay(o, k).h);
     const MOVABLE = new Set(['titre', 'legende', 'echelle', 'nord', 'source']);
     const DATA = k => k === 'carte' || k === 'legende' || k === 'iles' || k === 'etiq' || k.startsWith('zoom:'); // ce qui suit les chiffres
-    const NAMES = {titre: 'Titre', legende: 'Légende', iles: 'Îles et outre-mer', etiq: 'Étiquettes (noms des villes)', echelle: 'Échelle', nord: 'Flèche du nord', source: 'Source', carte: 'Carte', fond: 'Fond'};
+    const NAMES = {titre: 'Titre', legende: SENS('Légende', 'legend'), iles: 'Îles et outre-mer', etiq: 'Étiquettes (noms des villes)', echelle: 'Échelle', nord: 'Flèche du nord', source: 'Source', carte: 'Carte', fond: 'Fond'};
     const ICONS = {titre: '🔤', legende: '🎨', iles: '🏝', etiq: '🏷', echelle: '📏', nord: '🧭', source: '📝', carte: '🗺', fond: '▭'};
     const zoomList = spec => { const GC = ext.diagramCartes; try { return spec?.kind === 'choropleth' && GC?.zoomsOf ? GC.zoomsOf(spec.o || {}) : []; } catch (_) { return []; } };
     const zoomName = (spec, i) => { const z = zoomList(spec)[i]; let t = ''; try { t = z ? ext.diagramCartes.zoomTitle?.(z) || z.t : ''; } catch (_) { t = z?.t || ''; } return i18n('Zoom : {t}', {t: t || i18n('Zoom {n}', {n: i + 1})}); };

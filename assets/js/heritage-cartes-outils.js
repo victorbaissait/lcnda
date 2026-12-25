@@ -15,6 +15,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const key of ['mapSetup', 'mapDraw']) ext[key] = ext[key] || [];
     ext.personBlocks = ext.personBlocks || {};
@@ -403,7 +404,7 @@
         if (o.legend) {
             const rows = [...kinds.map(k => [k, i18n({b: 'Naissances et baptêmes', m: 'Mariages', d: 'Décès et sépultures'}[k]), pts.reduce((s, p) => s + (p[k] || 0), 0)]), ...(o.moves && (data.moves || []).length ? [['mv', i18n('Migrations (naissance → décès)'), (data.moves || []).reduce((s, x) => s + x.n, 0)]] : [])];
             const lh = fs * 1.7, lw = 70 * f, lh0 = lh * (rows.length + 1.3), lx = fw - lw - 4 * f, ly = (photos.length ? bandTop : fh) - lh0 - 4 * f;
-            m += `<g class="cpo-legend"><rect x="${r1(lx)}" y="${r1(ly)}" width="${r1(lw)}" height="${r1(lh0)}" fill="${st.paper}" fill-opacity=".9" stroke="${st.ink}" stroke-width="${r1(.3 * f)}"/><text x="${r1(lx + 3 * f)}" y="${r1(ly + lh)}" font-size="${r1(fs)}" font-weight="700" fill="${st.ink}" ${ff}>${esc(i18n('Légende'))}</text>`
+            m += `<g class="cpo-legend"><rect x="${r1(lx)}" y="${r1(ly)}" width="${r1(lw)}" height="${r1(lh0)}" fill="${st.paper}" fill-opacity=".9" stroke="${st.ink}" stroke-width="${r1(.3 * f)}"/><text x="${r1(lx + 3 * f)}" y="${r1(ly + lh)}" font-size="${r1(fs)}" font-weight="700" fill="${st.ink}" ${ff}>${esc(i18n('Légende', {ctx: 'legend'}))}</text>`
                 + rows.map(([k, t, n], i) => { const yy = ly + lh * (i + 2); return (k === 'mv' ? `<line x1="${r1(lx + 2 * f)}" y1="${r1(yy - fs * .35)}" x2="${r1(lx + 7 * f)}" y2="${r1(yy - fs * .35)}" stroke="${st.move}" stroke-width="${r1(.8 * f)}" marker-end="url(#cpoarr)"/>` : symbol(k, lx + 4.5 * f, yy - fs * .35, 1.6 * f, st)) + `<text x="${r1(lx + 10 * f)}" y="${r1(yy)}" font-size="${r1(fs * .9)}" fill="${st.ink}" ${ff}>${esc(t)} (${n})</text>`; }).join('') + '</g>';
         }
         // cartouche (en haut à gauche) : titre, famille, dates
@@ -466,7 +467,7 @@
                 <h4>Cartouche</h4><label class="cpo-in">Titre <input data-cpo-t="title" value="${esc(o.title)}" placeholder="Les BORIE" maxlength="80"></label><label class="cpo-in">Famille <input data-cpo-t="family" value="${esc(o.family)}" placeholder="Les lieux de la famille" maxlength="120"></label><label class="cpo-in">Dates <input data-cpo-t="dates" value="${esc(o.dates)}" placeholder="1828 – 2010" maxlength="40"></label>
                 <h4>Ce qu’on met dessus</h4>${check('b', '● Lieux de naissance')}${check('m', '◆ Lieux de mariage')}${check('d', '✝ Lieux de décès')}${check('moves', '➜ Migrations (naissance → décès)')}${check('labels', 'Noms des lieux')}${check('photos', '👤 Portraits en médaillon')}
                 <span class="pk-lab">Une branche (ses ancêtres seulement)</span>${P().pickerField({name: 'cp_branch', kind: 'person', placeholder: 'Toute la famille'})}
-                <h4>Habillage</h4>${check('cartouche', 'Cartouche (titre, famille, dates)')}${check('legend', 'Légende')}${check('compass', 'Rose des vents')}${check('scale', 'Échelle')}
+                <h4>Habillage</h4>${check('cartouche', 'Cartouche (titre, famille, dates)')}${check('legend', SENS('Légende', 'legend'))}${check('compass', 'Rose des vents')}${check('scale', 'Échelle')}
                 <p class="ui-hint">Jamais de personne vivante ni de fiche confidentielle sur cette carte. Le fond est dessiné par l’app (Natural Earth, IGN), sans tuiles d’Internet : il reste net à toutes les tailles.</p>
             </div><div class="cpo-poster-prev"><div class="cpo-poster-stage" data-cpo-prev>${UI().spinner(i18n('Je dessine la carte…'))}</div><small class="cpo-poster-info" data-cpo-info></small></div></div>
             <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-cpo-x>Fermer</button><button type="button" class="button secondary" data-cpo-print>🖨 Imprimer</button><button type="submit" class="button" data-cpo-export>⤓ ${i18n('Exporter')}…</button></div></form>`;

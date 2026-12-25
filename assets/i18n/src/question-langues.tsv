@@ -97,11 +97,11 @@ lien|descendant à la {n}e génération ¦ descendant in generation {n} ¦ desce
 lien|frère ou sœur ¦ brother or sister ¦ hermano o hermana ¦ Bruder oder Schwester ¦ fratello o sorella ¦ irmão ou irmã ¦ brat lub siostra ¦ broer of zus
 lien|oncle ou tante ¦ uncle or aunt ¦ tío o tía ¦ Onkel oder Tante ¦ zio o zia ¦ tio ou tia ¦ wujek lub ciotka ¦ oom of tante
 lien|grand-oncle ou grand-tante ¦ great-uncle or great-aunt ¦ tío abuelo o tía abuela ¦ Großonkel oder Großtante ¦ prozio o prozia ¦ tio-avô ou tia-avó ¦ dziadek lub babka stryjeczna ¦ oudoom of oudtante
-lien|neveu ou nièce ¦ nephew or niece ¦ sobrino o sobrina ¦ Neffe oder Nichte ¦ nipote ¦ sobrinho ou sobrinha ¦ bratanek lub bratanica ¦ neef of nicht
+lien|neveu ou nièce ¦ nephew or niece ¦ sobrino o sobrina ¦ Neffe oder Nichte ¦ nipote ¦ sobrinho ou sobrinha ¦ bratanek, siostrzeniec, bratanica lub siostrzenica ¦ neef of nicht
 lien|petit-neveu ou petite-nièce ¦ great-nephew or great-niece ¦ sobrino nieto o sobrina nieta ¦ Großneffe oder Großnichte ¦ pronipote ¦ sobrinho-neto ou sobrinha-neta ¦ wnuk lub wnuczka rodzeństwa ¦ achterneef of achternicht
-lien|cousin germain ou cousine germaine ¦ first cousin ¦ primo hermano o prima hermana ¦ Cousin oder Cousine ersten Grades ¦ cugino o cugina di primo grado ¦ primo direito ou prima direita ¦ kuzyn lub kuzynka w pierwszej linii ¦ volle neef of nicht
-lien|cousin au {n}e degré ¦ cousin of the {n}th degree ¦ primo en {n}.º grado ¦ Cousin {n}. Grades ¦ cugino di {n}° grado ¦ primo em {n}.º grau ¦ kuzyn {n}. stopnia ¦ neef in de {n}e graad
-lien|cousine au {n}e degré ¦ cousin of the {n}th degree ¦ prima en {n}.º grado ¦ Cousine {n}. Grades ¦ cugina di {n}° grado ¦ prima em {n}.º grau ¦ kuzynka {n}. stopnia ¦ nicht in de {n}e graad
+lien|cousin germain ou cousine germaine ¦ first cousin ¦ primo hermano o prima hermana ¦ Cousin oder Cousine ersten Grades ¦ cugino o cugina di primo grado ¦ primo direito ou prima direita ¦ kuzyn lub kuzynka pierwszego stopnia ¦ volle neef of nicht
+lien|cousin au {n}e degré ¦ cousin of the {n}th degree ¦ primo {n}.º ¦ Cousin {n}. Grades ¦ cugino di {n}° grado ¦ primo em {n}.º grau ¦ kuzyn {n}. stopnia ¦ neef in de {n}e graad
+lien|cousine au {n}e degré ¦ cousin of the {n}th degree ¦ prima {n}.ª ¦ Cousine {n}. Grades ¦ cugina di {n}° grado ¦ prima em {n}.º grau ¦ kuzynka {n}. stopnia ¦ nicht in de {n}e graad
 lien|cousin ou cousine au {n}e degré ¦ cousin of the {n}th degree ¦ primo o prima en {n}.º grado ¦ Cousin oder Cousine {n}. Grades ¦ cugino o cugina di {n}° grado ¦ primo ou prima em {n}.º grau ¦ kuzyn lub kuzynka {n}. stopnia ¦ neef of nicht in de {n}e graad
 lien|la même personne ¦ the same person ¦ la misma persona ¦ dieselbe Person ¦ la stessa persona ¦ a mesma pessoa ¦ ta sama osoba ¦ dezelfde persoon
 lien|demi- ¦ half- ¦ medio_ ¦ Halb- ¦ mezzo_ ¦ meio- ¦ przyrodni_ ¦ half

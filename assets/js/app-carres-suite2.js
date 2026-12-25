@@ -6,6 +6,7 @@
  *  🙈 ne change ni les données ni les exports : c'est seulement l'écran (et l'impression) ; l'interrupteur reste sur cet ordinateur. */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const C = ext.carres; if (!C) return;
     const A = () => window.LCNDA_APP || {};
@@ -37,7 +38,7 @@
 
     /* ═══════════════════ ⏮ 11. Où j'en étais ═══════════════════ */
     // le dernier de chaque sorte, dans genealogie-carres-donnees (suit la base, comme le reste des carrés) ; en consultation : à part, et seulement la fiche
-    const OU_KINDS = [['enquete', '🔍', 'Enquête'], ['tableau', '🧩', 'Tableau'], ['piste', '📌', 'Piste'], ['fiche', '👤', 'Fiche'], ['atelier', '📚', 'Projet d’atelier'], ['transcription', '✍', 'Transcription']];
+    const OU_KINDS = [['enquete', '🔍', 'Enquête'], ['tableau', '🧩', SENS('Tableau', 'board')], ['piste', '📌', 'Piste'], ['fiche', '👤', 'Fiche'], ['atelier', '📚', 'Projet d’atelier'], ['transcription', '✍', 'Transcription']];
     const OU_RO_KEY = 'lcnda-carres-ou-consultation';
     // une fiche vivante ou confidentielle : son nom reste sur cet ordinateur (OU_PRIV_KEY) ; le réglage partagé (lu aussi par la page
     // d'un invité du réseau ou en consultation) ne garde que son numéro, sans nom

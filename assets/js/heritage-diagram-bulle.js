@@ -17,6 +17,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     if (ext.diagramBulle) return;
@@ -34,7 +35,7 @@
     const SORTS = [['', 'Dans l’ordre du diagramme'], ['name', 'Par nom (A → Z)'], ['date', 'Par date (les plus anciens d’abord)'], ['date-desc', 'Par date (les plus récents d’abord)']];
     const DATES = [['year', 'L’année (1785)'], ['full', 'La date complète (12 mars 1785)'], ['century', 'Le siècle (XVIIIe s.)']];
     const SPLITS = [['', 'Aucune'], ['decade', 'Par décennie'], ['century', 'Par siècle'], ['sex', 'Par sexe'], ['what', 'Par sorte d’événement']];
-    const SIZES = [['s', 'Petite'], ['m', 'Moyenne'], ['l', 'Grande']];
+    const SIZES = [['s', 'Petite'], ['m', SENS('Moyenne', 'medium')], ['l', 'Grande']];
     const POS = [['near', 'Près de l’élément'], ['right', 'Fixée à droite'], ['bottom', 'Fixée en bas']];
     const OPENS = [['click', 'Au clic'], ['hover', 'Au survol']];
     const DEF = {on: true, open: 'click', fields: ['name', 'dates', 'event', 'place'], max: 8, sort: '', dateFmt: 'year', photo: false, size: 'm', pos: 'near', cadre: null, bg: '', fg: '', accent: '', text: '', split: ''};

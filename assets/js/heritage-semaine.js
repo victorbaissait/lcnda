@@ -9,6 +9,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI || {};
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -133,7 +134,7 @@
             const c = cfgOf(w), uid = `sw_${w.id}`.replace(/[^a-z0-9_]/gi, '_');
             return `<div class="msr-cfg" data-msr-cfg-box>
                 <div class="msr-cfg-row"><span class="msr-cfg-lab">Montrer</span>${seg('horizon', c.horizon, [['today', 'Aujourd’hui'], ['week', 'Cette semaine']], uid)}</div>
-                <div class="msr-cfg-row"><span class="msr-cfg-lab">Ranger</span>${seg('group', c.group, [['urgence', 'Par urgence'], ['sorte', 'Par sorte']], uid)}</div>
+                <div class="msr-cfg-row"><span class="msr-cfg-lab">${SENS('Ranger', 'sort')}</span>${seg('group', c.group, [['urgence', 'Par urgence'], ['sorte', 'Par sorte']], uid)}</div>
                 <fieldset class="msr-cfg-sorts"><legend>Ce qu’on montre, dans cet ordre</legend><div data-msr-sorts>${sortRowsHtml(c)}</div><p class="ui-hint">Décoche ce que tu ne veux pas voir ; ⠿ ou Alt + ↑ / ↓ pour changer l’ordre.</p></fieldset>
                 <div class="msr-cfg-foot"><button type="button" class="button small secondary" data-msr-cfg-reset>↺ Remettre comme au départ</button><button type="button" class="button small" data-msr-cfg-close>Fermer</button></div></div>`;
         },

@@ -81,7 +81,7 @@
         const r = svc(keyId) || {}, r2 = id === 'backup' ? svc('webdav') : r;
         const isReady = ready(id);
         const miss = (r.missing || []).map(m => T(MISS[m] || m)).join(', ');
-        const badge = isReady ? `<span class="svk-badge is-on">✓ ${esc(T('Prêt'))}</span>` : `<span class="svk-badge">${esc(T('Éteint'))}</span>`;
+        const badge = isReady ? `<span class="svk-badge is-on">✓ ${esc(T('Prêt', {ctx: 'ready'}))}</span>` : `<span class="svk-badge">${esc(T('Éteint'))}</span>`;
         const keyBtn = st.mes_cles ? `<button type="button" class="button small secondary" data-mes-cles-open="${esc(keyId)}">🔑 ${esc(T(r.has_key ? 'Changer la clé' : 'Mettre la clé'))}</button>` : `<small class="muted">🔑 ${esc(T('« Mes clés » n’est pas encore là : le service reste éteint.'))}</small>`;
         const field = ([k, label, type, ph, only]) => {
             const v = opt[k] ?? '', hide = only && (opt.kind || 'webdav') !== only ? ' hidden' : '';

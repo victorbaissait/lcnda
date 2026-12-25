@@ -17,6 +17,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
     const P = () => window.LCNDA_PICKER || window.LCNDA_APP;
@@ -438,7 +439,7 @@
             <div class="cad-grid">
                 ${cardSec('🗺 Sur la carte', `<div class="cad-sheet-map" data-cad-sheetmap></div>`, `${p.lat ? '<button type="button" class="button small secondary" data-cad-bigmapone>🗺 Grande carte</button>' : ''}${p.insee && p.section && p.numero ? '<button type="button" class="button small secondary" data-cad-refetch title="Relire le contour et la surface dans le cadastre d’aujourd’hui">↻ Relire en ligne</button>' : ''}`)}
                 ${cardSec('▦ La parcelle', `<dl class="cad-dl">${row('Commune', esc(p.commune || '') + (p.insee ? ` <small class="muted">(INSEE ${esc(p.insee)})</small>` : ''))}${row('Section', esc(secText(p.section)))}${row('Numéro', esc(numText(p.numero)))}${p.prefixe && p.prefixe !== '000' ? row('Préfixe (ancienne commune)', esc(p.prefixe)) : ''}
-                    ${row('Lieu-dit', esc(p.lieu_dit))}${row('Surface', esc(surfaceText(p.surface_m2)))}${row('Nature', esc(p.nature))}${row('Adresse', esc(p.address))}${row('Ancien numéro', esc(p.old_ref))}${row('Identifiant', p.idu ? `<code>${esc(p.idu)}</code>` : '')}</dl>
+                    ${row('Lieu-dit', esc(p.lieu_dit))}${row('Surface', esc(surfaceText(p.surface_m2)))}${row('Nature', esc(p.nature))}${row('Adresse', esc(p.address))}${row('Ancien numéro', esc(p.old_ref))}${row(SENS('Identifiant', 'identifier'), p.idu ? `<code>${esc(p.idu)}</code>` : '')}</dl>
                     ${p.source === 'api' ? `<p class="muted small">${esc(d.attribution || ATTR)}</p>` : ''}
                     ${!p.geometry ? UI().notice('info', 'Pas encore de contour : « ✎ Modifier » → « 🔍 Chercher » (ou un clic sur la carte) pour le récupérer.') : ''}`)}
             </div>

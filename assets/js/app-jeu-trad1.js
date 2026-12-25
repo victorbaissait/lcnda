@@ -7,6 +7,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const Z = window.LCNDA_JEUX_TRAD; if (!Z) return;
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -123,7 +124,7 @@
             ...motif('Le terrain', {def: 'points', adv: false, choices: [['points', 'Un pré, en points'], ['uni', 'Uni'], ['hachures', 'Hachures'], ['croise', 'Hachures croisées'], ['lignes', 'Rayures'], ['quadrille', 'Quadrillage'], ['damier', 'Damier'], ['ondes', 'Ondes']]}),
             ...board,
             {k: 'size', label: 'La taille du terrain', type: 'radio', choices: [['11', '11 clairières', 'la partie habituelle, très courte'], ['17', 'Le long terrain de 17 clairières', 'une poursuite plus longue']], def: '11', group: 'forme', adv: true},
-            {k: 'coat', label: 'La robe des chiens', type: 'piece', choices: [['trois', 'Trois robes différentes'], ['blanc', 'Blanche'], ['moitie', 'Blanche et noire'], ['noir', 'Noire'], ['tache', 'Une tache sur l’œil']], def: 'trois', group: 'couleurs', adv: true, look: true, when: c => !men(c),
+            {k: 'coat', label: 'La robe des chiens', type: 'piece', choices: [['trois', 'Trois robes différentes'], ['blanc', SENS('Blanche', 'white')], ['moitie', 'Blanche et noire'], ['noir', 'Noire'], ['tache', 'Une tache sur l’œil']], def: 'trois', group: 'couleurs', adv: true, look: true, when: c => !men(c),
                 sw: (D, g, v, w, h) => { D.sheet(g, w, h); if (v === 'trois') [0, 1, 2].forEach(i => head(D, g, 20 + i * 34, i, 0, {coat: v}, 15)); else head(D, g, 56, 0, 0, {coat: v}); }},
             {k: 'way', label: 'La couleur des chemins', type: 'color', def: '', group: 'couleurs', look: true, adv: true},
             {k: 'names', label: 'Écrire le nom de chaque pièce', type: 'check', def: false, group: 'textes', adv: true, look: true},

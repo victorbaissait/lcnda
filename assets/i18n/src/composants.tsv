@@ -61,7 +61,7 @@ Rien ¦ Nothing ¦ Nada ¦ Nichts ¦ Niente ¦ Nada ¦ Nic ¦ Niets
 Sans titre ¦ Untitled ¦ Sin título ¦ Ohne Titel ¦ Senza titolo ¦ Sem título ¦ Bez tytułu ¦ Zonder titel
 Échap ¦ Esc ¦ Esc ¦ Esc ¦ Esc ¦ Esc ¦ Esc ¦ Esc
 Entrée ¦ Enter ¦ Intro ¦ Eingabe ¦ Invio ¦ Enter ¦ Enter ¦ Enter
-Début ¦ Home ¦ Inicio ¦ Pos1 ¦ Inizio ¦ Início ¦ Home ¦ Home
+Début ¦ Start ¦ Inicio ¦ Anfang ¦ Inizio ¦ Início ¦ Początek ¦ Begin
 retour arrière ¦ backspace ¦ retroceso ¦ Rücktaste ¦ backspace ¦ retrocesso ¦ backspace ¦ backspace
 # ═════ Confirmer (confirmBox) ═════
 ⚠️ ATTENTION ¦ ⚠️ WARNING ¦ ⚠️ ATENCIÓN ¦ ⚠️ ACHTUNG ¦ ⚠️ ATTENZIONE ¦ ⚠️ ATENÇÃO ¦ ⚠️ UWAGA ¦ ⚠️ LET OP
@@ -214,7 +214,7 @@ parrain ¦ godfather ¦ padrino ¦ Pate ¦ padrino ¦ padrinho ¦ ojciec chrzest
 marraine ¦ godmother ¦ madrina ¦ Patin ¦ madrina ¦ madrinha ¦ matka chrzestna ¦ peetmoeder
 voisin ¦ neighbour ¦ vecino ¦ Nachbar ¦ vicino ¦ vizinho ¦ sąsiad ¦ buurman
 employeur ¦ employer ¦ empleador ¦ Arbeitgeber ¦ datore di lavoro ¦ empregador ¦ pracodawca ¦ werkgever
-officier ¦ registrar ¦ oficial ¦ Standesbeamter ¦ ufficiale ¦ oficial ¦ urzędnik ¦ ambtenaar
+officier ¦ registrar ¦ oficial del registro civil ¦ Standesbeamter ¦ ufficiale di stato civile ¦ conservador do registo civil ¦ urzędnik stanu cywilnego ¦ ambtenaar van de burgerlijke stand
 épouse ¦ wife ¦ esposa ¦ Ehefrau ¦ moglie ¦ esposa ¦ żona ¦ echtgenote
 époux ¦ husband ¦ esposo ¦ Ehemann ¦ marito ¦ esposo ¦ mąż ¦ echtgenoot
 sans fiche ¦ no record ¦ sin ficha ¦ ohne Eintrag ¦ senza scheda ¦ sem ficha ¦ bez karty ¦ zonder profiel
@@ -336,7 +336,7 @@ Ce fichier .json est abîmé : il ne peut pas être lu. ¦ This .json file is da
 Ajuster à la fenêtre ¦ Fit to window ¦ Ajustar a la ventana ¦ An Fenster anpassen ¦ Adatta alla finestra ¦ Ajustar à janela ¦ Dopasuj do okna ¦ Aanpassen aan venster
 Zoom arrière ¦ Zoom out ¦ Alejar ¦ Verkleinern ¦ Riduci ¦ Afastar ¦ Oddal ¦ Uitzoomen
 Zoom avant ¦ Zoom in ¦ Acercar ¦ Vergrößern ¦ Ingrandisci ¦ Aproximar ¦ Przybliż ¦ Inzoomen
-Règles ¦ Rulers ¦ Reglas ¦ Lineale ¦ Righelli ¦ Réguas ¦ Linijki ¦ Linialen
+Règles ¦ Rules ¦ Reglas ¦ Regeln ¦ Regole ¦ Regras ¦ Zasady ¦ Regels
 Règles : montrer ou cacher ¦ Rulers: show or hide ¦ Reglas: mostrar u ocultar ¦ Lineale: zeigen oder ausblenden ¦ Righelli: mostra o nascondi ¦ Réguas: mostrar ou ocultar ¦ Linijki: pokaż lub ukryj ¦ Linialen: tonen of verbergen
 Aimanter : les objets se collent aux autres et à la grille (Alt pour s’en passer en glissant) ¦ Snap: objects stick to each other and to the grid (Alt to skip while dragging) ¦ Imantar: los objetos se pegan a los demás y a la cuadrícula (Alt para evitarlo al arrastrar) ¦ Einrasten: Objekte haften an anderen und am Raster (Alt beim Ziehen zum Abschalten) ¦ Calamita: gli oggetti si attaccano agli altri e alla griglia (Alt per evitarlo trascinando) ¦ Íman: os objetos colam-se aos outros e à grelha (Alt para evitar ao arrastar) ¦ Przyciąganie: obiekty przylegają do innych i do siatki (Alt, aby wyłączyć przy przeciąganiu) ¦ Magnetisch: objecten kleven aan elkaar en aan het raster (Alt om het bij slepen over te slaan)
 Les autres façons d’enregistrer ¦ Other ways to save ¦ Otras formas de guardar ¦ Weitere Speicherarten ¦ Altri modi di salvare ¦ Outras formas de guardar ¦ Inne sposoby zapisu ¦ Andere manieren om op te slaan

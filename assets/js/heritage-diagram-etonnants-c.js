@@ -12,6 +12,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT, TD = ext?.diagramTard, L17 = ext?.diagramLot17; if (!TD || !L17?.H) return;
     const {i18n, esc, num, color, clamp, r1, fmt, textW, wrap: wrapH, rowsOf, str, fold, mix, contrast, rnd, pick, lines, base, rootOf, sosaOf, km, dayMonth} = L17.H;
     const {pc, idOf} = TD, A = () => window.LCNDA_APP, ok = Number.isFinite;
@@ -294,7 +295,7 @@
     const DZ = [...'0123456789'], MONTHS = ['janv.', 'févr.', 'mars', 'avril', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     const JOBS = [['terre', 'terre'], ['fil', 'fil'], ['bois', 'bois'], ['fer', 'fer'], ['pierre', 'pierre'], ['commerce', 'commerce'], ['ecole', 'école'], ['armee', 'armée'], ['maison', 'maison'], ['autre', 'autre']];
     /** les colonnes de la carte : [clé, titre, cases, traduire ?] */
-    const FIELDS = [['sexe', 'Sexe', ['homme', 'femme'], 1], ['cote', 'Côté', ['père', 'mère'], 1], ['signe', 'Signe', ['oui', 'non'], 1], ['parti', 'Parti', ['non', 'près', 'loin'], 1], ['siecle', 'Siècle', ['1500', '1600', '1700', '1800', '1900']], ['mariages', 'Mariages', ['0', '1', '2', '3+']], ['annees', 'Années', DZ.map(d => d + '0')], ['mois', 'Mois', MONTHS, 1], ['dizaines', 'dizaines', DZ], ['unites', 'unités', DZ], ['enfants', 'Enfants', [...DZ, '10', '11', '12+']], ['metier', 'Métier', JOBS.map(j => j[1]), 1]];
+    const FIELDS = [['sexe', 'Sexe', ['homme', 'femme'], 1], ['cote', 'Côté', ['père', 'mère'], 1], ['signe', 'Signe', ['oui', 'non'], 1], ['parti', SENS('Parti', 'moved-away'), ['non', 'près', 'loin'], 1], ['siecle', 'Siècle', ['1500', '1600', '1700', '1800', '1900']], ['mariages', 'Mariages', ['0', '1', '2', '3+']], ['annees', 'Années', DZ.map(d => d + '0')], ['mois', SENS('Mois', 'months'), MONTHS, 1], ['dizaines', 'dizaines', DZ], ['unites', 'unités', DZ], ['enfants', 'Enfants', [...DZ, '10', '11', '12+']], ['metier', 'Métier', JOBS.map(j => j[1]), 1]];
     const pickOf = (v, list) => { const f = fold(str(v, 40)); if (!f) return -1; return list.findIndex(a => a.some(x => (x.endsWith('*') ? f.startsWith(x.slice(0, -1)) : f === x))); };
     /** une ligne du tableau → la case percée de chaque colonne (-1 : pas de trou, le fait n'est pas connu) */
     function holesOf(r) {

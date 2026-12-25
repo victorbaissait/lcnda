@@ -23,6 +23,7 @@
  */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2, DR = ext.diagramRender; if (!P2 || !DR?.KINDS) return;
     const {T, esc, num, clamp, r1, r2, fmt, rows, str, C, pl, tip, pidsAttr, opt, optN, KM, bases, locate, missing, emptyMsg, slice,
@@ -284,7 +285,7 @@
     }
     P2.add('contourmap', {icon: '◎', label: 'Courbes de niveau (où les événements se serrent)', render: GC.remember(contourmap), legend: 'bottom', resolve: resolveWith(['label']),
         grids: EV_GRID, options: [REC, C('ev', 'Quels événements', 'select', {choices: [['', 'Tous'], ['b', 'Les naissances'], ['m', 'Les mariages'], ['d', 'Les décès'], ['r', 'Les résidences']]}),
-            C('levels', 'Courbes', 'select', {choices: [['', '25 %, 50 %, 75 %, 90 %'], ['few', '50 % et 90 %'], ['many', '10 %, 25 %, 50 %, 75 %, 90 %'], ['half', '50 % seulement (le cœur)'], ['quart', '25 %, 50 %, 75 %'], ['dix', 'Tous les 10 % (10 % à 90 %)']]}), C('bw', 'Lissage en km (0 = tout seul)', 'number', {min: 0, max: 300, def: 0, unit: 'km'}),
+            C('levels', SENS('Courbes', 'contours'), 'select', {choices: [['', '25 %, 50 %, 75 %, 90 %'], ['few', '50 % et 90 %'], ['many', '10 %, 25 %, 50 %, 75 %, 90 %'], ['half', '50 % seulement (le cœur)'], ['quart', '25 %, 50 %, 75 %'], ['dix', 'Tous les 10 % (10 % à 90 %)']]}), C('bw', 'Lissage en km (0 = tout seul)', 'number', {min: 0, max: 300, def: 0, unit: 'km'}),
             C('bands', 'Bandes colorées entre les courbes', 'check', {def: true}), C('opacity', 'Force des couleurs', 'range', {min: .05, max: 1, step: .05, def: .35}), C('lineLabels', 'Écrire « 50 % » sur les courbes', 'check', {def: true}),
             C('points', 'Montrer les lieux', 'check', {def: true}), C('clipLand', 'Couper au bord des terres', 'check', {def: true}),
             C('ramp', 'Couleurs', 'select', {choices: [['', 'Oranges'], ['rouges', 'Rouges'], ['bleus', 'Bleus'], ['verts', 'Verts'], ['violets', 'Violets'], ['jaunerouge', 'Jaune → rouge'], ['sepia', 'Sépia (comme une vieille carte)'], ['gris', 'Gris (pour imprimer)']]}), ...mapOpts, ...COMMON],

@@ -11,6 +11,7 @@
  *  Rien n'est envoyé en ligne ; tout ce qui entre (fichier, code) est du texte vérifié, jamais du HTML. */
 (() => {
     'use strict';
+    const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const KEY = 'genealogie-glyphes', CODE = 'LCNDA-GLYPHES-1:', REC_MAX = 12, FAV_MAX = 60, MINE_MAX = 30, ITEMS_MAX = 200, ITEM_LEN = 24, NAME_LEN = 60, IMPORT_MAX = 20000;
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m)) : s));
     const A = () => window.LCNDA_APP || {};
@@ -79,7 +80,7 @@
     const LANG_MORE = {br: ["c'h", "C'h", 'ch'], ca: ['l·l', 'L·L'], oc: ['l·l'], co: ['chj', 'Chj', 'ghj', 'Ghj', 'à', 'è', 'ì', 'ò', 'ù', 'À', 'È', 'Ì', 'Ò', 'Ù'], de: ['ẞ']};
     const langs = () => {
         const l = (alpha().languages || []).filter(x => x.script === 'latin' && x.id !== 'en' && x.id !== 'la' && (x.special || []).length).map(x => ({id: x.id, name: x.name, chars: uniq([...(LANG_MORE[x.id] || []), ...(x.special || []).flatMap(c => (/^\p{Ll}$/u.test(c) && c.toLocaleUpperCase() !== c && len(c.toLocaleUpperCase()) === 1 ? [c, c.toLocaleUpperCase()] : [c]))])}));
-        if (!l.some(x => x.id === 'co')) l.splice(Math.min(4, l.length), 0, {id: 'co', name: 'Corse', chars: LANG_MORE.co});
+        if (!l.some(x => x.id === 'co')) l.splice(Math.min(4, l.length), 0, {id: 'co', name: SENS('Corse', 'corsican'), chars: LANG_MORE.co});
         if (!l.length) l.push({id: 'br', name: 'Breton', chars: ["c'h", "C'h", 'ñ', 'Ñ', 'ù', 'Ù', 'ê', 'Ê', 'ü', 'Ü']});
         return l;
     };
@@ -98,14 +99,14 @@
     /* ═════════ le nom des signes (au survol, pour la recherche) ═════════ */
     const NAMES = {
         '«': 'guillemet ouvrant', '»': 'guillemet fermant', '‹': 'guillemet simple ouvrant', '›': 'guillemet simple fermant', '“': 'guillemet anglais ouvrant', '”': 'guillemet anglais fermant', '‘': 'apostrophe ouvrante', '’': 'apostrophe typographique', '„': 'guillemet allemand bas', '‚': 'guillemet simple bas',
-        '—': 'tiret long (cadratin)', '–': 'tiret moyen (demi-cadratin)', '‑': 'trait d’union insécable', '…': 'points de suspension', '·': 'point médian', '•': 'puce', '‧': 'point de césure', '′': 'prime (minute, pied)', '″': 'double prime (seconde, pouce)', '‰': 'pour mille', '№': 'numéro', '§': 'paragraphe (article)', '¶': 'pied-de-mouche (alinéa)',
+        '—': 'tiret long (cadratin)', '–': 'tiret moyen (demi-cadratin)', '‑': 'trait d’union insécable', '…': 'points de suspension', '·': 'point médian', '•': SENS('puce', 'bullet'), '‧': 'point de césure', '′': 'prime (minute, pied)', '″': 'double prime (seconde, pouce)', '‰': 'pour mille', '№': 'numéro', '§': 'paragraphe (article)', '¶': 'pied-de-mouche (alinéa)',
         '†': 'décédé', '‡': 'double croix (renvoi)', '°': 'né', 'ª': 'a en exposant (ordinal)', 'º': 'o en exposant (ordinal)', '¹': 'un en exposant', '²': 'deux en exposant', '³': 'trois en exposant', '¿': 'point d’interrogation renversé', '¡': 'point d’exclamation renversé', '&': 'et commercial (esperluette)',
         '⚭': 'marié', '∞': 'marié (autre signe)', '⚮': 'divorcé', '⚯': 'union libre (séparés)', '✝': 'décédé (croix)', '✞': 'décédé (croix ombrée)', '⚰': 'inhumé', '⚱': 'incinéré (urne)', '♂': 'homme', '♀': 'femme', '⚥': 'sexe inconnu', '~': 'vers', '≈': 'environ', '?': 'incertain',
         '⁂': 'astérisme (séparation)', '⚔': 'mort au combat', '✠': 'croix de Malte (décoration)', '⚜': 'fleur de lys (noblesse)', '⌂': 'domicile', '✉': 'courrier', '⚓': 'marin', '⚒': 'mineur, ouvrier', '✿': 'fleur', '❀': 'fleur (contour)', '☙': 'fleuron (gauche)', '❧': 'fleuron', '❦': 'feuille fleuronnée',
         'ſ': 's long', 'ꝑ': 'p barré (par)', 'ꝓ': 'p à crosse (pro)', 'ꝗ': 'q barré (quod)', 'ꝯ': 'con (abréviation)', 'ꝰ': 'us (abréviation)', '⁊': 'et (note tironienne)', 'ꞇ': 't insulaire', 'ȝ': 'yogh', 'þ': 'thorn', 'Þ': 'thorn (majuscule)', 'ð': 'eth', 'Ð': 'eth (majuscule)',
         'æ': 'a e liés (ex æquo)', 'Æ': 'A E liés', 'œ': 'o e liés (sœur, cœur)', 'Œ': 'O E liés (Œuvre)', 'ꝛ': 'r rond', 'ꝫ': 'et (abréviation)', 'ꝭ': 'is (abréviation)', 'ꝸ': 'um (abréviation)', 'ß': 'eszett (ss allemand)',
         'ﬀ': 'ligature ff', 'ﬁ': 'ligature fi', 'ﬂ': 'ligature fl', 'ﬃ': 'ligature ffi', 'ﬄ': 'ligature ffl', 'ﬅ': 'ligature st longue', 'ﬆ': 'ligature st',
-        '€': 'euro', '£': 'livre sterling', '$': 'dollar', '¢': 'cent', '¥': 'yen', '₣': 'franc', '₤': 'livre (monnaie)', '₶': 'livre tournois', '₺': 'livre turque', '₹': 'roupie', '₽': 'rouble',
+        '€': 'euro', '£': 'livre sterling', '$': 'dollar', '¢': SENS('cent', 'cent'), '¥': 'yen', '₣': 'franc', '₤': 'livre (monnaie)', '₶': 'livre tournois', '₺': 'livre turque', '₹': 'roupie', '₽': 'rouble',
         '½': 'un demi', '⅓': 'un tiers', '⅔': 'deux tiers', '¼': 'un quart', '¾': 'trois quarts', '⅛': 'un huitième', '⅜': 'trois huitièmes', '⅝': 'cinq huitièmes', '⅞': 'sept huitièmes',
         '©': 'copyright', '®': 'marque déposée', '™': 'marque (trade mark)', '℗': 'droits d’un enregistrement', '℠': 'marque de service', '✓': 'coche', '✔': 'coche épaisse', '✗': 'croix (non)', '✘': 'croix épaisse', '★': 'étoile pleine', '☆': 'étoile vide', '✦': 'étoile à quatre branches',
         '◆': 'losange plein', '◇': 'losange vide', '■': 'carré plein', '□': 'carré vide', '▲': 'triangle plein', '△': 'triangle vide', '●': 'rond plein', '○': 'rond vide', '◉': 'rond pointé', '♠': 'pique', '♣': 'trèfle', '♥': 'cœur', '♦': 'carreau', '♪': 'note de musique', '♫': 'notes de musique',

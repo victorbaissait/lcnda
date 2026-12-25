@@ -94,7 +94,7 @@
             if (over()) msg = `🏁 ${esc(o.endMsg(s, nameOf))}`;
             else if (sh.paused) msg = `⏸ ${esc(i18n('En pause'))}`;
             else msg = `${esc(human(cur) ? i18n('À {name} de lancer', {name: nameOf(cur)}) : i18n('À {name} de lancer (l’ordinateur joue…)', {name: nameOf(cur)}))}${R.barrage ? ` — <b>${esc(i18n('la belle'))}</b>` : ''}`;
-            const btns = mine ? `<button type="button" class="button" data-jdr-roll ${left > 0 ? '' : 'disabled'}>🎲 ${esc(R.thrown ? i18n('Relancer') : i18n('Lancer'))}</button>${R.thrown ? `<button type="button" class="button secondary" data-jdr-stop>✋ ${esc(i18n('Je m’arrête'))}</button>` : ''}<span class="jpy-left">${esc(R.limit === 1 ? i18n('un seul lancer') : i18n('encore {n} lancer(s)', {n: left}))}</span>` : '';
+            const btns = mine ? `<button type="button" class="button" data-jdr-roll ${left > 0 ? '' : 'disabled'}>🎲 ${esc(R.thrown ? i18n('Relancer', {ctx: 'reroll'}) : i18n('Lancer', {ctx: 'roll'}))}</button>${R.thrown ? `<button type="button" class="button secondary" data-jdr-stop>✋ ${esc(i18n('Je m’arrête'))}</button>` : ''}<span class="jpy-left">${esc(R.limit === 1 ? i18n('un seul lancer') : i18n('encore {n} lancer(s)', {n: left}))}</span>` : '';
             const news = o.news(s, nameOf, api);
             host.innerHTML = `${sh.bar(c.players.map((p, i) => ({name: nameOf(i), color: p.color, ai: p.ai, on: !over() && cur === i, out: false, score: o.score(s, i), extra: P2().famBadge(api, fam(i), c.fam)})))}
               <div class="goose-game-layout jpq jdr jdr-${o.key}"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
@@ -128,7 +128,7 @@
     const PK_RULES = c => `<p>${i18n('On joue avec <b>5 dés</b> dont les faces sont des cartes : 9, 10, valet (V), dame (D), roi (R) et as. Le but : faire la <b>meilleure main</b> de la manche ; le premier à gagner <b>{n} manches</b> gagne la partie.', {n: c.target})}</p>
         <table class="jpq-rules"><tbody>
           <tr><th>${i18n('Cinq pareils')}</th><td>${i18n('les cinq dés pareils (cinq as, le mieux)')}</td></tr>
-          <tr><th>${i18n('Carré')}</th><td>${i18n('quatre dés pareils')}</td></tr>
+          <tr><th>${i18n('Carré', {ctx: 'four-of-a-kind'})}</th><td>${i18n('quatre dés pareils')}</td></tr>
           <tr><th>${i18n('Full')}</th><td>${i18n('trois pareils et deux pareils')}</td></tr>
           <tr><th>${i18n('Grande suite')}</th><td>${i18n('10, V, D, R, As')}</td></tr>
           <tr><th>${i18n('Petite suite')}</th><td>${i18n('9, 10, V, D, R')}</td></tr>
@@ -305,7 +305,7 @@
                 if (over()) msg = `🏁 ${esc(i18n('{name} gagne avec {n} points !', {name: nameOf(s.winner), n: s.scores[s.winner]}))}`;
                 else if (sh.paused) msg = `⏸ ${esc(i18n('En pause'))}`;
                 else msg = esc(human(cur) ? i18n('À {name} de lancer', {name: nameOf(cur)}) : i18n('À {name} de lancer (l’ordinateur joue…)', {name: nameOf(cur)}));
-                const btns = mine ? `<button type="button" class="button" data-jdr-roll>🎲 ${esc(s.rolls ? i18n('Relancer') : i18n('Lancer'))}</button>${s.rolls ? `<button type="button" class="button secondary" data-jdr-hold ${E.canHold(s) ? '' : 'disabled'}>✋ ${esc(i18n('Je marque {n}', {n: s.T}))}</button>` : ''}` : '';
+                const btns = mine ? `<button type="button" class="button" data-jdr-roll>🎲 ${esc(s.rolls ? i18n('Relancer', {ctx: 'reroll'}) : i18n('Lancer', {ctx: 'roll'}))}</button>${s.rolls ? `<button type="button" class="button secondary" data-jdr-hold ${E.canHold(s) ? '' : 'disabled'}>✋ ${esc(i18n('Je marque {n}', {n: s.T}))}</button>` : ''}` : '';
                 host.innerHTML = `${sh.bar(c.players.map((p, i) => ({name: nameOf(i), color: p.color, ai: p.ai, on: !over() && cur === i, out: false, score: s.scores[i], extra: P2().famBadge(api, fam(i), c.fam)})))}
                   <div class="goose-game-layout jpq jdr jdr-cochon"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
                     <div class="jpq-table jdr-table ${sh.paused ? 'jp-hide' : ''}">
