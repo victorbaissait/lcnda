@@ -69,10 +69,10 @@ const GROUPES = {sn: /Sénégal et Gambie/, ht: /Haïti et République dominicai
         const r = py(`ix={'features':[{'properties':{'id':'cabo','urls':{'pbf':'https://download.geofabrik.de/africa/cabo-verde-latest.osm.pbf'},'iso3166-1:alpha2':['CV']}},{'properties':{'id':'x','urls':{'pbf':'https://download.geofabrik.de/africa/nouveau-latest.osm.pbf'},'iso3166-1:alpha2':['ZZ']}}]}\nprint(json.dumps([O.extracts_for('cv',ix), O.verify(ix,['cv','ne'])]))`);
         assert.deepEqual(r[0], ['africa/cabo-verde']); assert.deepEqual(r[1], [['ne'], ['africa/nouveau']]);
     });
-    await t('🌐 les pays du monde de l’app : tous couverts, sauf les petites îles sans extrait', () => {
+    await t('🌐 les pays du monde de l’app : tous couverts, sauf les petites îles sans extrait ou sans aucun cours d’eau (Nauru)', () => {
         const EXT = app(), ids = new Set(EXT.grandsPacks.KNOWN.filter(id => /^tl-fleuves_osm_/.test(id)).map(id => id.slice(-2)));
         const manque = JSON.parse(read('assets/data/geo/communes-monde.json')).countries.map(c => c.c.toLowerCase()).filter(cc => cc !== 'fr' && !ids.has(cc) && !EXT.fleuvesMonde.inclus[cc]);
-        assert.deepEqual(manque.sort(), ['ag', 'bb', 'dm', 'gd', 'kn', 'lc', 'tt', 'vc', 'vi'], manque.join(' '));
+        assert.deepEqual(manque.sort(), ['ag', 'bb', 'dm', 'gd', 'kn', 'lc', 'nr', 'tt', 'vc', 'vi'], manque.join(' '));
     });
     await t('⚙️ le travail GitHub : codes inclus sautés, index vérifié, Yukon découpé dans le Canada, renvoi à lots.txt', () => {
         const y = read('.github/workflows/fleuves-bassins.yml');

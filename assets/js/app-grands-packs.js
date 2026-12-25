@@ -82,19 +82,19 @@
         return T(OTHER[id] || id); };
     const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return SIZE[m[1]] || 0; if (osmCc(id)) return FLEUVES_OSM[osmCc(id)]?.[1] || 0; if (/^tw-/.test(String(id))) return CMW()?.approx?.(id) || 0; if (/^tu-/.test(String(id))) return ext.metros?.approx?.(id) || 0; return SIZE[id] || 0; };
     /* 🌊 les rivières d'OpenStreetMap, un pack par pays (tl-fleuves_osm_<pays> ; ODbL 1.0 ; .github/workflows/fleuves-bassins.yml « quoi : osm »,
-     *  scripts/fleuves-bassins/osm.py) : le nom du pays et le poids estimé (décembre 2026, pas encore fabriqués : ≈ 5 octets par point gardé,
-     *  d'après la longueur des cours d'eau d'OSM ; les ruisseaux comptent ; sans eux pour us, ca, br, au, ru) — heritage-diagram-fleuves.js les propose */
-    const FLEUVES_OSM = {be: ['Belgique', 4e6], ch: ['Suisse', 6e6], lu: ['Luxembourg', 6e5], it: ['Italie', 24e6], es: ['Espagne', 24e6], de: ['Allemagne', 45e6],
-        pt: ['Portugal', 7e6], nl: ['Pays-Bas', 9e6], gb: ['Royaume-Uni', 24e6], ie: ['Irlande', 7e6], ca: ['Canada', 40e6], dz: ['Algérie', 5e6], ma: ['Maroc', 6e6],
-        tn: ['Tunisie', 2e6], ar: ['Argentine', 16e6], us: ['États-Unis', 45e6], pl: ['Pologne', 28e6], at: ['Autriche', 12e6], cz: ['Tchéquie', 16e6], hu: ['Hongrie', 7e6],
-        ro: ['Roumanie', 16e6], ua: ['Ukraine', 22e6], gr: ['Grèce', 7e6], tr: ['Turquie', 16e6], am: ['Arménie', 1.5e6], lb: ['Liban', 6e5], vn: ['Viêt Nam', 10e6],
-        sn: ['Sénégal et Gambie', 2e6], mg: ['Madagascar', 7e6], br: ['Brésil', 40e6], cl: ['Chili', 12e6], mx: ['Mexique', 20e6], au: ['Australie', 35e6],
+     *  scripts/fleuves-bassins/osm.py) : le nom du pays et le poids du fichier déposé (25 décembre 2026 ; les ruisseaux comptent, sauf us, ca, br, au, ru)
+     *  — heritage-diagram-fleuves.js les propose */
+    const FLEUVES_OSM = {be: ['Belgique', 750000], ch: ['Suisse', 1300000], lu: ['Luxembourg', 110000], it: ['Italie', 4400000], es: ['Espagne', 4100000], de: ['Allemagne', 6400000],
+        pt: ['Portugal', 1200000], nl: ['Pays-Bas', 570000], gb: ['Royaume-Uni', 4600000], ie: ['Irlande', 760000], ca: ['Canada', 4500000], dz: ['Algérie', 1100000], ma: ['Maroc', 1200000],
+        tn: ['Tunisie', 140000], ar: ['Argentine', 3600000], us: ['États-Unis', 10000000], pl: ['Pologne', 3300000], at: ['Autriche', 2500000], cz: ['Tchéquie', 2200000], hu: ['Hongrie', 430000],
+        ro: ['Roumanie', 990000], ua: ['Ukraine', 2300000], gr: ['Grèce', 590000], tr: ['Turquie', 1600000], am: ['Arménie', 230000], lb: ['Liban', 23000], vn: ['Viêt Nam', 960000],
+        sn: ['Sénégal et Gambie', 400000], mg: ['Madagascar', 2500000], br: ['Brésil', 7200000], cl: ['Chili', 1600000], mx: ['Mexique', 3100000], au: ['Australie', 2300000],
         // toute l'Europe (Saint-Marin et le Vatican : dans le pack de l'Italie ; la Russie : seulement sa partie d'Europe, sans les ruisseaux)
-        al: ['Albanie', 2e6], ad: ['Andorre', 2e5], by: ['Biélorussie', 8e6], ba: ['Bosnie-Herzégovine', 3e6], bg: ['Bulgarie', 5e6], hr: ['Croatie', 4e6],
-        cy: ['Chypre', 1e6], dk: ['Danemark', 6e6], ee: ['Estonie', 3e6], fo: ['Îles Féroé', 3e5], fi: ['Finlande', 15e6], is: ['Islande', 3e6], im: ['Île de Man', 3e5],
-        xk: ['Kosovo', 1e6], lv: ['Lettonie', 4e6], li: ['Liechtenstein', 1e5], lt: ['Lituanie', 5e6], mt: ['Malte', 1e5], md: ['Moldavie', 2e6], mc: ['Monaco', 5e4],
-        me: ['Monténégro', 1.5e6], mk: ['Macédoine du Nord', 2e6], no: ['Norvège', 25e6], rs: ['Serbie', 6e6], sk: ['Slovaquie', 6e6], si: ['Slovénie', 5e6],
-        se: ['Suède', 25e6], ge: ['Géorgie', 3e6], az: ['Azerbaïdjan', 3e6], ru: ['Russie d’Europe', 45e6]};
+        al: ['Albanie', 150000], ad: ['Andorre', 8100], by: ['Biélorussie', 1100000], ba: ['Bosnie-Herzégovine', 190000], bg: ['Bulgarie', 580000], hr: ['Croatie', 240000],
+        cy: ['Chypre', 150000], dk: ['Danemark', 380000], ee: ['Estonie', 190000], fo: ['Îles Féroé', 86000], fi: ['Finlande', 1500000], is: ['Islande', 580000], im: ['Île de Man', 11000],
+        xk: ['Kosovo', 70000], lv: ['Lettonie', 330000], li: ['Liechtenstein', 5500], lt: ['Lituanie', 470000], mt: ['Malte', 1900], md: ['Moldavie', 120000], mc: ['Monaco', 1000],
+        me: ['Monténégro', 80000], mk: ['Macédoine du Nord', 72000], no: ['Norvège', 9200000], rs: ['Serbie', 330000], sk: ['Slovaquie', 1000000], si: ['Slovénie', 230000],
+        se: ['Suède', 1900000], ge: ['Géorgie', 560000], az: ['Azerbaïdjan', 220000], ru: ['Russie d’Europe', 13000000]};
     // 🌍 le reste du monde : la table est dans heritage-diagram-fleuves.js (chargé avant)
     const MONDE = () => ext.fleuvesMonde;
     Object.entries(MONDE()?.neufs || {}).forEach(([cc, n]) => { FLEUVES_OSM[cc] = [n.nom, n.poids]; });
