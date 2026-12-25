@@ -26,7 +26,8 @@
 .dgo-kiosk { display: flex; gap: 8px; align-items: center; font-size: 12.5px; padding: 8px 11px; background: var(--blue-soft, #eaf2ff); border-left: 4px solid var(--blue-bright, #055dff); margin: 0 0 12px; }
 .dgo-bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 0 0 4px; }
 .dgo-sp { flex: 1; }
-.dgo-bar .ui-select { max-width: 100%; }
+.dgo-bar .ui-select { max-width: 100%; min-height: 34px; padding: 5px 9px; font-size: 13px; }
+.dgo-bar .segmented { margin: 0; } /* sur la même ligne que le tri et « Filtrer » */
 .dgo-fpanel { border: 2px solid var(--card-line, var(--ink, #111)); background: var(--card-bg, #fff); box-shadow: var(--shadow-small); padding: 12px 14px; margin: 10px 0 4px; display: grid; gap: 10px; }
 .dgo-fr { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px 10px; align-items: start; }
 .dgo-fr > .lbl { padding-top: 4px; color: var(--muted, #6d6d6d); text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; font-weight: 700; }
@@ -40,6 +41,7 @@
 .dgo-card.is-sel { outline: 3px solid var(--blue-bright, #055dff); outline-offset: -1px; }
 .dgo-card.is-drag { opacity: .5; }
 .dgo-th { position: relative; border-bottom: 1px solid var(--ui-line, #e3e5ea); background: #fff; cursor: pointer; min-height: 64px; display: grid; place-items: center; overflow: hidden; }
+.dgo-card.is-graph .dgo-th { background: var(--card-bg, #fff); } /* une vue de graphique : pas d'image, seulement son icône */
 .dgo-thimg { display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1; overflow: hidden; }
 .dgo-thimg img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .dgo-thimg.is-small { width: 54px; aspect-ratio: 2 / 1; border: 1px solid var(--ui-line, #e3e5ea); background: #fff; }

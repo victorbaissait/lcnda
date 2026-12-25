@@ -214,7 +214,8 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
       const e = await s.get('bootstrap'); assert.ok(e.status >= 400 && !/SQLSTATE/.test(JSON.stringify(e.data)), JSON.stringify(e.data).slice(0, 200));
       const r = await s.post('autobackup_restore', { name }); assert.equal(r.status, 200, JSON.stringify(r.data)); await s.login(); assert.equal((await s.get('bootstrap')).status, 200);
     });
-    assert.equal(q(d, 'SELECT count(*) n FROM persons')[0].n, 3); assert.ok(fs.readdirSync(path.join(d, 'backups')).some(f => fs.statSync(path.join(d, 'backups', f)).size === 8192), 'le fichier abîmé est mis de côté');
+    assert.equal(q(d, 'SELECT count(*) n FROM persons')[0].n, 3);
+    const aside = path.join(d, 'bases-abimees'); assert.ok(fs.readdirSync(aside).some(f => fs.readFileSync(path.join(aside, f, 'genealogy.sqlite')).equals(Buffer.alloc(8192, 0xAB))), 'le fichier abîmé est mis de côté, à l’octet près');
   });
   await step('Mise à jour de la base coupée pendant sa copie de sécurité : la copie gardée est entière', async () => {
     const d = base('maj', `$s=$pdo->prepare("INSERT INTO notes(entity_type,entity_id,title,body) VALUES('person',1,?,?)"); for($i=0;$i<300;$i++)$s->execute(["note $i", str_repeat("texte $i ", 300)]);`), b = path.join(d, 'backups');
@@ -656,8 +657,8 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
       assert.equal(here(n, 'a-trier/' + tel), 'du téléphone', what); assert.equal(here(n, 'famille-propositions/' + prop), 'de la tante', what); assert.equal(here(n, 'house-models/' + glb), 'glTF poêle', what); };
     const n = dir('cle-neuf'); await withServer(n, async s => { const r = await open(s, path.join(cle, copies()[0])); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.stats.media_missing, 0); }, { GENEALOGY_LOCAL_SECRET: secret });
     back(n, 'clé USB'); const inv = p => Number(JSON.parse(php(p, `$c=new PDO('sqlite:'.$argv[1]); echo json_encode($c->query('SELECT count(*) FROM succ_invoices')->fetchColumn());`, [path.join(p, 'factures-cabinet.sqlite')]))); assert.equal(inv(n), 1, 'le registre des factures est remis');
-    // un ordinateur où des factures sont déjà commencées : son registre n'est pas remplacé
-    const m = dir('cle-factures'); await withServer(m, async s => { await s.post('premier_start', { usages: ['genealogie'], settings: {} }); await s.login(); assert.equal((await facture(s)).status, 200); assert.equal((await facture(s)).status, 200); const r = await open(s, path.join(cle, copies()[0])); assert.equal(r.status, 200, JSON.stringify(r.data)); }, { GENEALOGY_LOCAL_SECRET: secret }); assert.equal(inv(m), 2);
+    // un ordinateur où des factures sont déjà commencées : son registre n'est pas remplacé, la pièce de la copie s'ajoute à côté
+    const m = dir('cle-factures'); await withServer(m, async s => { await s.post('premier_start', { usages: ['genealogie'], settings: {} }); await s.login(); assert.equal((await facture(s)).status, 200); assert.equal((await facture(s)).status, 200); const r = await open(s, path.join(cle, copies()[0])); assert.equal(r.status, 200, JSON.stringify(r.data)); }, { GENEALOGY_LOCAL_SECRET: secret }); assert.equal(inv(m), 3);
     // une base reçue de quelqu'un (pas une copie automatique) : le dossier « media » d'à côté n'est pas pris
     const o = dir('cle-autre'); fs.copyFileSync(path.join(cle, copies()[0]), path.join(cle, 'cousins.db')); await withServer(o, async s => { assert.equal((await open(s, path.join(cle, 'cousins.db'))).status, 200); }, { GENEALOGY_LOCAL_SECRET: secret }); assert.equal(here(o, 'media/2026/mariage.jpg'), null);
     const z = dir('cle-zip'); await withServer(z, async s => { const r = await s.upload('import_package', zip, 's.zip'); assert.equal(r.status, 200, JSON.stringify(r.data)); }); back(z, 'sauvegarde complète');

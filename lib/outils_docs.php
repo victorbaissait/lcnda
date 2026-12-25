@@ -102,6 +102,7 @@ function tool_doc_save(PDO $pdo, array $p): array
     $name = tool_doc_name($p['name'] ?? '', ['collage' => 'Collage', 'ecriture' => 'Écriture', 'gif' => 'GIF'][$kind]);
     $thumb = tool_doc_thumb($p['thumb'] ?? '');
     $id = safe_int($p['id'] ?? 0);
+    $kept = vl_check($pdo, 'tool_docs', $id, $p);
     if ($id > 0) {
         $r = tool_doc_row($pdo, $id);
         if (!$r || $r['kind'] !== $kind) { throw new RuntimeException('Projet introuvable.'); }
@@ -112,7 +113,7 @@ function tool_doc_save(PDO $pdo, array $p): array
         $id = (int) $pdo->lastInsertId();
         log_change($pdo, 'tool_doc', $id, 'create', 'Projet créé : ' . $name);
     }
-    return ['id' => $id, 'name' => $name];
+    return ['id' => $id, 'name' => $name, 'rev' => vl_rev($pdo, 'tool_docs', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function tool_doc_rename(PDO $pdo, array $p): array
@@ -120,9 +121,10 @@ function tool_doc_rename(PDO $pdo, array $p): array
     $id = safe_int($p['id'] ?? 0); $r = tool_doc_row($pdo, $id);
     if (!$r) { throw new RuntimeException('Projet introuvable.'); }
     $name = tool_doc_name($p['name'] ?? '', $r['name']);
+    $avant = vl_rev($pdo, 'tool_docs', $id);
     $pdo->prepare('UPDATE tool_docs SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name, $id]);
     log_change($pdo, 'tool_doc', $id, 'update', 'Projet renommé : ' . $name);
-    return ['id' => $id, 'name' => $name];
+    return ['id' => $id, 'name' => $name, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'tool_docs', $id)];
 }
 
 function tool_doc_delete(PDO $pdo, array $p): array
@@ -227,7 +229,7 @@ function tool_docs_dispatch(PDO $pdo, string $action, bool $isWrite, array $payl
                 $r = tool_doc_row($pdo, safe_int($_GET['id'] ?? 0));
                 if (!$r) { json_response(['error' => 'Projet introuvable.'], 404); }
                 $d = json_decode((string) $r['data_json'], true);
-                json_response(['doc' => ['id' => (int) $r['id'], 'kind' => $r['kind'], 'name' => $r['name'], 'data' => is_array($d) ? $d : [], 'thumb' => $r['thumb'], 'updated_at' => $r['updated_at']]]);
+                json_response(['doc' => ['rev' => vl_rev($pdo, 'tool_docs', (int) $r['id']), 'id' => (int) $r['id'], 'kind' => $r['kind'], 'name' => $r['name'], 'data' => is_array($d) ? $d : [], 'thumb' => $r['thumb'], 'updated_at' => $r['updated_at']]]);
             }
             if ($action === 'collage_family') { json_response(collage_family($pdo, $_GET)); }
         }

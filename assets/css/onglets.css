@@ -118,8 +118,8 @@ span.ong-cov.is-empty, .ong-ico { font-size: 20px; }
 .ong-person small, .ong-app2 small { color: var(--muted); font-size: 11px; }
 .ong-go { color: var(--blue); font-weight: 700; }
 .ong-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-family); background: var(--muted); color: var(--white); flex: none; }
-.ong-av.is-m { background: var(--blue); }
-.ong-av.is-f { background: #c2185b; }
+.ong-av.is-m { background: var(--blue); color: var(--on-blue, #fff); }
+.ong-av.is-f { background: #c2185b; color: #fff; }
 .ong-links { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
 .ong-when { color: var(--muted); font-size: 12px; }
 .ong-apps-list { display: grid; gap: 8px; }

@@ -45,7 +45,7 @@ const finish = () => { console.log(`\n${count} réussi(s), ${failed} échec(s)`)
         assert.match(js('heritage-preuve.js'), /function openLink\(childId, parentId\) \{ return once\(/); assert.match(js('heritage-preuve.js'), /function openFor\(q\) \{ return once\(/);
         assert.match(js('heritage-blocs.js'), /BL\.open = \(o = \{\}\) => \{ if \(opening\) return opening;/);
         assert.match(app, /let paKeepBusy=false;\n    async function paKeepEvent\(keepId,others\)\{\n        if\(paKeepBusy\)return;/);
-        assert.match(app, /window\.LCNDA_APP=\{writeSeq:\(\)=>\(\{fail:SUBMIT_GUARD\.failSeq,ok:SUBMIT_GUARD\.okSeq\}\),once:onceAtATime,/);
+        assert.match(app, /window\.LCNDA_APP=\{(?:\w+,)*writeSeq:\(\)=>\(\{fail:SUBMIT_GUARD\.failSeq,ok:SUBMIT_GUARD\.okSeq\}\),once:onceAtATime,/);
         assert.match(js('heritage-traitement-texte-fichiers.js'), /tools\.writeAbout = \(pid, ctx = \{\}\) => A\(\)\.once\(/);
         assert.match(js('heritage-slideshow.js'), /return A\(\)\.once\('ss-story'/);
         assert.match(js('heritage-recueils.js'), /ext\.recueilAttachDialog = \(type, key, after, o = \{\}\) => A\(\)\.once\(/);

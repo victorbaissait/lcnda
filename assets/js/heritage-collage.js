@@ -194,9 +194,10 @@
 
     /** la fenêtre du collage */
     async function openCollage(opts = {}) {
+        const lu = A().versionLue(); // 🔁 le même collage dans deux fenêtres
         ensureCss();
         let C = defaults(), id = 0, name = T('Collage'), dirty = false, sel = 0, rects = [];
-        if (opts.id) { try { const r = (await api('tool_doc', {id: opts.id})).doc; C = {...C, ...(r.data || {})}; id = r.id; name = r.name; } catch (e) { return toast(e.message, 'error'); } }
+        if (opts.id) { try { const r = (await api('tool_doc', {id: opts.id})).doc; C = {...C, ...(r.data || {})}; id = r.id; name = r.name; lu.rev = r.rev || ''; } catch (e) { return toast(e.message, 'error'); } }
         if (Array.isArray(opts.medias) && opts.medias.length) {
             const list = opts.medias.slice(0, 24); C.tpl = 'grid'; C.cols = Math.min(4, Math.ceil(Math.sqrt(list.length))); C.rows = Math.ceil(list.length / C.cols);
             C.slots = list.map(m => ({mediaId: Number(m.id) || 0, filename: m.filename, title: m.title || '', personId: 0, name: '', years: '', hidden: false, caption: '', zoom: 1, ox: 0, oy: 0}));
@@ -302,7 +303,7 @@
         const save = async () => {
             name = ($('[data-cl-name]').value || '').trim() || T('Collage');
             const thumb = await snapshot(), mark = dirty = dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
-            const r = await post('tool_doc_write', {op: 'save', id, kind: 'collage', name, data: C, thumb}); id = (r?.result || r).id; if (dirty === mark) dirty = false; toast(T('Collage enregistré.'));
+            const r = await lu.save({id: () => id, name: () => name, send: (i, n, more) => post('tool_doc_write', {op: 'save', id: i, kind: 'collage', name: n, data: C, thumb, ...more}), adopt: (i, n) => { name = n; $('[data-cl-name]').value = n; }, reopen: () => { dirty = false; const keep = id; dlg.close(); openCollage({...opts, id: keep}); }}); if (!r) { dirty = dirty || mark; return; } id = (r?.result || r).id; if (dirty === mark) dirty = false; toast(T('Collage enregistré.'));
         };
         const close = async () => { if (dirty && !await A().confirmBox(T('Les derniers changements du collage ne sont pas enregistrés.'), {title: T('Fermer sans enregistrer ?'), okLabel: T('Fermer sans enregistrer'), danger: false})) return; dlg.close(); };
         const exportIt = async () => {

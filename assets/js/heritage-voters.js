@@ -35,7 +35,7 @@
 
     /* ─── Données du monde (chargées une fois) ─── */
     let worldData = null, worldReady = null;
-    const loadWorld = () => worldData || (worldData = Promise.all([fetch('assets/data/suffrage.json').then(r => r.json()), fetch('assets/data/world-110m.json').then(r => r.json())])
+    const loadWorld = () => worldData || (worldData = Promise.all([fetch('assets/data/suffrage.json').then(r => r.json()), fetch('assets/data/world-110m.json?v=3').then(r => r.json())])
         .then(([suffrage, map]) => (worldReady = {suffrage, map, byId: Object.fromEntries(suffrage.countries.map(c => [c.id, c]))})).catch(error => { worldData = null; throw error; }));
     const FRANCE = '250';
     const countryOf = name => String(name || '').trim().toLowerCase();

@@ -506,18 +506,23 @@ function atp_zotero_push(PDO $pdo, array $d): array
     if (!$todo) { return ['sent' => 0, 'already' => count($ids), 'failed' => []]; }
     $url = svk_base('https://api.zotero.org/' . ($o['library'] === 'group' ? 'groups' : 'users') . '/' . preg_replace('/\D/', '', (string) $o['lib_id']) . '/items');
     $sent = 0; $failed = [];
+    $pause = '';
     foreach (array_chunk($todo, 50) as $chunk) {
-        $r = svk_http(['method' => 'POST', 'url' => $url, 'hosts' => ['api.zotero.org'], 'max' => 2 * 1024 * 1024, 'timeout' => 30,
+        if (($s = svk_zotero_wait()) > 0) { // jamais de longue attente ici : ce qui est parti est noté, on dit quand relancer
+            if ($s > 5) { $pause = i18n_t('Zotero demande de faire une pause : relance l’envoi dans {s} secondes.', ['s' => (string) $s]); break; }
+            sleep($s);
+        }
+        try { $r = svk_zotero_http(['method' => 'POST', 'url' => $url, 'hosts' => ['api.zotero.org'], 'max' => 2 * 1024 * 1024, 'timeout' => 30,
             'headers' => ['Zotero-API-Version: 3', 'Zotero-API-Key: ' . $key, 'Content-Type: application/json', 'Zotero-Write-Token: ' . bin2hex(random_bytes(16))],
-            'body' => json_encode(array_map('atp_zotero_item', $chunk), JSON_UNESCAPED_UNICODE)]);
-        if ($r['code'] === 429) { throw new RuntimeException('Zotero demande d’attendre avant de renvoyer : réessaie dans une minute.'); }
+            'body' => json_encode(array_map('atp_zotero_item', $chunk), JSON_UNESCAPED_UNICODE)], true); }
+        catch (RuntimeException $e) { if (!$sent && !$failed) { throw $e; } $pause = $e->getMessage(); break; } // ce qui est déjà parti reste noté
         $j = svk_json($r);
         foreach ((array) ($j['success'] ?? []) as $i => $zkey) { $it = $chunk[(int) $i] ?? null; if ($it) { $pushed[(string) $it['id']] = mb_substr((string) $zkey, 0, 20); $sent++; } }
         foreach ((array) ($j['failed'] ?? []) as $i => $f) { $it = $chunk[(int) $i] ?? null; if ($it) { $failed[] = ['id' => (int) $it['id'], 'title' => (string) $it['title'], 'why' => mb_substr((string) (is_array($f) ? ($f['message'] ?? '') : ''), 0, 200)]; } }
     }
     $pushedAll[(string) $pid] = $pushed;
     $pdo->prepare('INSERT INTO app_settings(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP')->execute([ATP_ZOTERO_PUSHED, json_encode($pushedAll)]);
-    return ['sent' => $sent, 'already' => count($ids) - count($todo), 'failed' => $failed,
+    return ['sent' => $sent, 'already' => count($ids) - count($todo), 'failed' => $failed, 'pause_text' => $pause,
         'source' => ['name' => 'Zotero', 'url' => 'https://www.zotero.org/', 'licence' => 'conditions du service', 'licence_url' => 'https://www.zotero.org/support/terms/terms_of_service']];
 }
 

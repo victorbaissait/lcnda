@@ -208,7 +208,7 @@ async function inBrowser() {
             const document = new Target(), window = new Target(), toasts = [], sent = []; Object.assign(document, {body: {classList: {contains: () => false}}, querySelector: () => null}); window.dispatchEvent = () => {};
             const env = {EventTarget: Target, HTMLFormElement: Form, HTMLDialogElement: class extends Target {}, document, window, location: {href: 'http://127.0.0.1/'}, performance, URL, CustomEvent, setTimeout, Promise, Date, state: {csrf: 'x'}, toast: (m, k) => toasts.push([m, k]), schedulePersonCountRefresh() {}, API_INFLIGHT: new Map(), readSlot: async () => () => {},
                 fetch: async (url, init) => { sent.push([new URL(url).searchParams.get('action'), init?.method || 'GET']); return answer(sent.length); }};
-            const body = cut('const SUBMIT_GUARD=(()=>{', 'const NET_ERROR_MSG=') + cut("document.addEventListener('submit',event=>{const d=event.target.closest?.('dialog')", '\n') + '\n' + cut('const NET_ERROR_MSG=', '\n') + '\n' + cut('    async function api(', '\n    }\n') + '\n    }\n';
+            const body = cut('var versionsOuvertes=', ';') + ';\n' + cut('    function versionRenommee(', '\n') + '\n' + cut('const SUBMIT_GUARD=(()=>{', 'const NET_ERROR_MSG=') + cut("document.addEventListener('submit',event=>{const d=event.target.closest?.('dialog')", '\n') + '\n' + cut('const NET_ERROR_MSG=', '\n') + '\n' + cut('    async function api(', '\n    }\n') + '\n    }\n';
             const [api, own] = new Function(...Object.keys(env), body + '; return [api, SUBMIT_GUARD];')(...Object.values(env));
             const submit = form => { const ev = {target: form, preventDefault() {}, stopImmediatePropagation() { this.stop = true; }}; document.fire('submit', ev); form.fire('submit', ev); }; // d'abord la page (capture), puis le formulaire
             return {api, guard: own, Form, Target, submit, toasts, sent, on: e => window.fire('unhandledrejection', {reason: e})};
@@ -271,9 +271,11 @@ async function inBrowser() {
         });
         const fiche = () => { // les blocs d'une fiche : 🗑, ↶ (heritage-fiches.js) ; « refresh » relit la fiche sur le serveur, comme l'écran
             const src = page('heritage-fiches.js'), H = {server: {id: 7, title: 'Le moulin', blocks: ['a', 'b', 'c'].map(id => ({id, type: 'text', title: id, text: 'texte ' + id}))}, undo: [], toasts: [], down: false, say, UI: uiPart()};
-            H.api = async () => J(H.server); H.post = async (action, d) => { if (H.down) throw new Error('Serveur local interrompu'); H.server = {...H.server, title: d.title, blocks: J(d.blocks)}; };
+            H.api = async () => J(H.server); H.post = async (action, d) => { if (H.down) throw new Error('Serveur local interrompu'); H.server = {...H.server, title: d.title, blocks: J(d.blocks)}; return {ok: true, id: H.server.id}; };
             const old = !src.includes('const putSheet = ');
-            Object.assign(H, new Function('H', `let cur = JSON.parse(JSON.stringify(H.server)), editing = true; const window = {LCNDA_UI: H.UI}, i18n = H.say, api = H.api, post = H.post, toast = m => H.toasts.push(m), S = () => ({module: 'fiches'}), A = () => ({undoToast: (m, o) => H.undo.push(o)}), titleOf = b => b.title, typed = new Map(), renderSheet = () => {}, refresh = async () => { cur = await api(); };
+            const app = page('app.js'), at = app.indexOf('    function versionLue(rev){'), lue = app.slice(at, app.indexOf('\n    }\n', at) + 7); // la vraie « version lue » de l’app (la même fiche dans deux fenêtres)
+            Object.assign(H, new Function('H', `let cur = JSON.parse(JSON.stringify(H.server)), editing = true; const window = {LCNDA_UI: H.UI}, i18n = H.say, api = H.api, post = H.post, toast = m => H.toasts.push(m), S = () => ({module: 'fiches'}), versionsOuvertes = new Set(), versionRenommee = () => {}, conflictBox = async () => null, A = () => ({undoToast: (m, o) => H.undo.push(o), versionLue}), titleOf = b => b.title, typed = new Map(), renderSheet = () => {}, refresh = async () => { cur = await api(); };
+                ${lue}
                 ${cutOf(src, old ? '    const save = async (quiet = true' : '    const putSheet = ', '    /* Le contenu d’un bloc'.replace('’', "'"))}
                 ${cutOf(src, '    async function putBlocks(', '    /** un geste dans un bloc riche')}
                 const click = async (d, c = cur, i = Number(d.fiDel)) => { ${cutOf(src, 'if (d.fiDel !== undefined)', 'if (d.fiEdit !== undefined)')} };

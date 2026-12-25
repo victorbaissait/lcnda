@@ -29,7 +29,7 @@
 .pk-head span:last-child { white-space: nowrap; }
 .pk-item { display: flex; align-items: center; gap: 11px; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f1f4; }
 .pk-item.on { background: #eaf1ff; box-shadow: inset 4px 0 0 #055dff; }
-.pk-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 system-ui, sans-serif; color: #fff; flex: none; background-size: cover; background-position: center; background-color: #8a8f99; overflow: hidden; }
+.pk-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 system-ui, sans-serif; color: #000; flex: none; background-size: cover; background-position: center; background-color: #8a8f99; overflow: hidden; }
 .pk-av.m { background-color: #3c78d8; } .pk-av.f { background-color: #d9488f; } .pk-av.u { background-color: #8a8f99; } .pk-av.a { background-color: #e9a23b; }
 .pk-av.photo { color: transparent; border: 1.5px solid #111; }
 .pk-txt { flex: 1; min-width: 0; }
@@ -403,7 +403,7 @@ button.mpk-tile { display: block; width: 100%; padding: 0; margin: 0; text-align
 
 /* La pastille et les ronds d'initiales ne se laissent pas déformer par les règles de l'écran autour (span en bloc, texte gris…) */
 .pk .pk-chip, .pk-chip { display: inline-flex !important; flex-direction: row !important; align-items: center !important; }
-.pk-av { display: grid !important; place-items: center !important; text-align: center !important; margin: 0 !important; padding: 0 !important; line-height: 1 !important; color: #fff !important; letter-spacing: 0 !important; }
+.pk-av { display: grid !important; place-items: center !important; text-align: center !important; margin: 0 !important; padding: 0 !important; line-height: 1 !important; color: #000 !important; letter-spacing: 0 !important; }
 .pk-av.photo { color: transparent !important; }
 .pk-chip > span:not(.pk-av):not(.pk-ic) { display: inline !important; margin: 0 !important; color: inherit; font-size: inherit; font-weight: inherit; }
 .pk-chip b { color: var(--ink, #111); font-weight: 700; }

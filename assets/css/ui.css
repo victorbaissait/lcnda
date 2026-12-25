@@ -176,7 +176,7 @@ details.ui-more.ui-card-more { display: inline-block; width: auto; border: 0 !im
 details.ui-card-more > summary { list-style: none; cursor: pointer; display: inline-grid; place-items: center; }
 details.ui-card-more > summary::-webkit-details-marker { display: none; }
 details.ui-card-more .ui-ph-menu { top: auto; bottom: calc(100% + 6px); right: 0; }
-.ui-card-av { width: 64px; height: 64px; border-radius: 50%; display: inline-grid; place-items: center; font: 800 22px/1 var(--font-family, system-ui); color: #fff; background: #8a8f99; letter-spacing: 0; }
+.ui-card-av { width: 64px; height: 64px; border-radius: 50%; display: inline-grid; place-items: center; font: 800 22px/1 var(--font-family, system-ui); color: #000; background: #8a8f99; letter-spacing: 0; }
 .ui-card-av.is-m { background: #3c78d8; } .ui-card-av.is-f { background: #d9488f; } .ui-card-av.is-a { background: #e9a23b; }
 .ui-card-thumb > .ar-cov { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; border: 0; margin: 0; }
 .ui-cards.is-small { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
@@ -275,6 +275,8 @@ button:disabled, .button:disabled, .is-disabled, .icon-button:disabled { opacity
 .ui-status-txt.is-saving { color: var(--ui-muted); display: inline-flex; align-items: center; }
 .ui-status-txt.is-saving .ui-spin { width: 12px; height: 12px; border-width: 2px; margin-right: 6px; }
 .ui-status-txt.is-error { color: #d0182f; }
+:root[data-theme="dark"] .ui-status-txt.is-dirty { color: var(--yel-ink, #ffd866); }
+:root[data-theme="dark"] .ui-status-txt.is-error { color: var(--red-ink, #ff8a80); }
 
 /* ═════ E2 Sections repliables du panneau de droite ═════ */
 .ui-section { border-bottom: 1px solid var(--ui-line); padding: 8px 12px; }
@@ -574,6 +576,7 @@ button.secondary.is-busy .ui-spin, .button.secondary.is-busy .ui-spin { border-c
 :root[data-theme="dark"] .ui-actmenu-t{background:#1f2226;border-color:#3a3f46}
 /* 💾 Réglages enregistrés (proposition C) : un cadre repliable ; ouvert, une liste « Appliquer · ⋯ » ; en bas, créer ou importer */
 .ui-presets{border:var(--line);margin:6px 0 14px;background:var(--white,#fff)}
+section.page > .ui-presets:not(:first-child){margin-top:20px} /* sous une grille de cartes : décollé des ombres */
 .ui-presets-head{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border:0;background:#fafbfc;font:inherit;font-weight:700;cursor:pointer;color:inherit;text-align:left;border-radius:0;box-shadow:none}
 .ui-presets-head:hover{background:#f3f6ff}
 .ui-presets-n,.ui-presets-car{color:#6b7280;font-weight:400;font-size:13px}
@@ -857,3 +860,7 @@ button.ui-ltab-title:hover, button.ui-ltab-title:focus-visible { color: var(--bl
 :root .ui-listbar-view > .segmented.ui-viewtoggle { flex: 1 1 auto; min-width: 0; max-width: 100%; display: flex; }
 :root .ui-listbar-view > .segmented.ui-viewtoggle > button { flex: 1 1 auto; min-width: 0; padding-inline: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-content .ui-listbar-view { flex: 1 1 100%; }
+
+/* 📅 année à deux chiffres : la question sous le champ de date */
+.ui-year2 { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 4px; padding: 10px 12px; border: 1px solid var(--line-color); background: var(--paper); box-shadow: var(--shadow-small); color: var(--ink); font-weight: 400; text-transform: none; letter-spacing: 0; max-width: 100%; box-sizing: border-box; }
+.ui-year2-row { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -151,7 +151,7 @@
     const iaFile = r => `https://archive.org/download/${encodeURIComponent(r.id)}/${encodeURIComponent(r.file)}`;
     const iaPage = id => `https://archive.org/details/${encodeURIComponent(id)}`;
     const player = (src, label) => `<audio class="l9a-audio" controls preload="none" src="${esc(src)}" aria-label="${esc(label)}"></audio>`;
-    const fig = (g, extra = '') => `<figure class="l9a-fig"><a href="${esc(g.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(g.alt || g.t || '')}" src="${esc(g.thumb)}" data-lc-imgfail="fig-class:l9a-off"></a><figcaption>${esc(g.t || '')}<br><small>${esc([g.artist, g.date].filter(Boolean).join(', '))}${g.lic ? ` · ${esc(g.lic)}` : ''} · ${link(g.page, g.where || '↗ Commons')}</small>${extra}</figcaption></figure>`;
+    const fig = (g, extra = '') => `<figure class="l9a-fig"><a href="${esc(g.page)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="${esc(g.alt || g.t || '')}" ${root.LCNDA_FICHE_NET ? root.LCNDA_FICHE_NET.src(g.thumb, 'lot9_sons_enfance') : `src="${esc(g.thumb)}"`} data-lc-imgfail="fig-class:l9a-off"></a><figcaption>${esc(g.t || '')}<br><small>${esc([g.artist, g.date].filter(Boolean).join(', '))}${g.lic ? ` · ${esc(g.lic)}` : ''} · ${link(g.page, g.where || '↗ Commons')}</small>${extra}</figcaption></figure>`;
 
     /* ─────────── chargement (une fois, à la demande) ─────────── */
     const FILES = {sons: 'l9a-sons', chansons: 'l9a-chansons', livres: 'l9a-livres', jouets: 'l9a-jouets', marques: 'l9a-marques', recettes: 'l9a-recettes', nature: 'l9a-nature'};

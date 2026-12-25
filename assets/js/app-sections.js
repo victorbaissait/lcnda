@@ -43,7 +43,7 @@
     const EDK_KEY = 'lcnda-sheet-edit-tab';
     const PET_LAYOUT_KEY = 'genealogie-pet-sections';
     const STYLES = [['line', 'Trait et titre', 'Un petit titre en capitales posé sur un trait. Sobre, prend peu de place.'], ['box', 'Encadrée', 'Un cadre autour de la section, le titre dans une étiquette sur le bord.'], ['big', 'Grand titre', 'Sans trait ni cadre : juste le nom, en grand, comme un chapitre.'],
-        ['band', 'Bandeau', 'Une bande de la couleur principale (celle de l’Apparence), titre en blanc.'], ['center', 'Centré', 'Le titre au milieu, un trait de chaque côté. Façon livre.'], ['tabs', 'Onglets en haut', 'Une section = un onglet (bleu = ouvert), avec le nombre entre parenthèses.']];
+        ['band', 'Bandeau', 'Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc.'], ['center', 'Centré', 'Le titre au milieu, un trait de chaque côté. Façon livre.'], ['tabs', 'Onglets en haut', 'Une section = un onglet (bleu = ouvert), avec le nombre entre parenthèses.']];
     const PLACES = [['left', 'Gauche', 'collés à gauche'], ['center', 'Centre', 'au milieu de la fiche'], ['right', 'Droite', 'collés à droite'], ['full', 'Toute la largeur', 'ils se partagent la ligne'], ['avant', 'Comme avant', 'à gauche, « ▦ Tout voir » tout à droite']];
     const ALLS = [['left', 'À gauche'], ['right', 'À droite'], ['none', 'Caché']];
     const NUMW = [['1', '1, 2, 3'], ['I', 'I, II, III'], ['A', 'A, B, C']];
@@ -647,7 +647,7 @@
                     ${opt('cadLine', '🗺 Fiches sans parcelle : montrer une petite ligne « ＋ Ajouter une parcelle »', '✓ on la voit tout de suite · ✗ une ligne de plus sur chaque fiche sans parcelle. Éteint : « ＋ Ajouter un bloc », en bas de la fiche.')}
                     <div class="fsec-sub"><span>🛡 Solidité des liens à côté des parents</span>${seg('solidite', [['all', 'Toujours'], ['weak', 'Seulement Supposé et Réfuté'], ['none', 'Jamais']], o.solidite)}</div></div></div>
                 <div class="fsec-row is-top"><span class="fsec-lab">Aperçu</span>${liveHtml(kind)}</div>
-                <p class="muted fsec-note">L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de l’Apparence, qui passe toujours devant.</p>
+                <p class="muted fsec-note">L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant.</p>
             </div></section>`;
     }
     /** le cadre qui remplace « Ordre et visibilité des blocs » (personnes ou animaux, + l'exception de la fiche ouverte) */

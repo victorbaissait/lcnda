@@ -235,9 +235,10 @@
 `; document.head.appendChild(st); };
 
     async function openHandwriting(opts = {}) {
+        const lu = A().versionLue(); // 🔁 la même écriture dans deux fenêtres
         ensureCss();
         let D = {v: 1, sources: [], glyphs: {}, fontId: '', fontName: '', sample: prefs().sample || ''}, id = 0, name = T('Écriture'), dirty = false;
-        if (opts.id) { try { const r = (await api('tool_doc', {id: opts.id})).doc; D = {...D, ...(r.data || {})}; id = r.id; name = r.name; } catch (e) { return toast(e.message, 'error'); } }
+        if (opts.id) { try { const r = (await api('tool_doc', {id: opts.id})).doc; D = {...D, ...(r.data || {})}; id = r.id; name = r.name; lu.rev = r.rev || ''; } catch (e) { return toast(e.message, 'error'); } }
         if (opts.media?.filename && !D.sources.some(s => s.filename === opts.media.filename)) D.sources.push({mediaId: Number(opts.media.id) || 0, filename: opts.media.filename, title: opts.media.title || ''});
         let cur = D.sources.length ? D.sources.length - 1 : -1, img = null, zoom = 1, selCh = '', selVar = 0;
         document.querySelector('dialog.h-ecr-dlg')?.close();
@@ -321,7 +322,7 @@
             if (Math.abs(x - d.x) < 4 || Math.abs(y - d.y) < 4) return;
             try { await cut($('[data-ecr-char]').value, {x: Math.min(x, d.x) * k, y: Math.min(y, d.y) * k, w: Math.abs(x - d.x) * k, h: Math.abs(y - d.y) * k}); } catch (err) { toast(err.message, 'error'); }
         });
-        const save = async () => { name = ($('[data-ecr-name]').value || '').trim() || T('Écriture'); D.sample = $('[data-ecr-sample]').value; const mark = dirty = dirty && {}; /* changé pendant l'envoi : reste à enregistrer */ const r = await post('tool_doc_write', {op: 'save', id, kind: 'ecriture', name, data: D, thumb: Object.keys(D.glyphs).length ? (() => { const c = document.createElement('canvas'); c.width = 240; c.height = 80; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 80); drawText(g, D.sample || name, 8, 56, 40, '#1b1a2e', D); return c.toDataURL('image/png'); })() : ''}); id = (r?.result || r).id; if (dirty === mark) dirty = false; toast(T('Écriture enregistrée.')); };
+        const save = async () => { name = ($('[data-ecr-name]').value || '').trim() || T('Écriture'); D.sample = $('[data-ecr-sample]').value; const mark = dirty = dirty && {}; /* changé pendant l'envoi : reste à enregistrer */ const shot = Object.keys(D.glyphs).length ? (() => { const c = document.createElement('canvas'); c.width = 240; c.height = 80; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 80); drawText(g, D.sample || name, 8, 56, 40, '#1b1a2e', D); return c.toDataURL('image/png'); })() : '', r = await lu.save({id: () => id, name: () => name, send: (i, n, more) => post('tool_doc_write', {op: 'save', id: i, kind: 'ecriture', name: n, data: D, thumb: shot, ...more}), adopt: (i, n) => { name = n; $('[data-ecr-name]').value = n; }, reopen: () => { dirty = false; const keep = id; dlg.close(); openHandwriting({...opts, id: keep}); }}); if (!r) { dirty = dirty || mark; return; } id = (r?.result || r).id; if (dirty === mark) dirty = false; toast(T('Écriture enregistrée.')); };
         const close = async () => { if (dirty && !await A().confirmBox(T('Les dernières lettres découpées ne sont pas enregistrées.'), {title: T('Fermer sans enregistrer ?'), okLabel: T('Fermer sans enregistrer'), danger: false})) return; dlg.close(); };
         dlg.addEventListener('click', async e => {
             const b = e.target.closest('button, [data-ecr-src]'); if (!b) return;

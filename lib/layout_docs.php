@@ -75,6 +75,7 @@ function save_layout_doc(PDO $pdo, array $data): array
     if ($json === false) { throw new RuntimeException('Document illisible.'); }
     if (strlen($json) > LAYOUT_DOC_MAX) { throw new RuntimeException('Document trop lourd (24 Mo au plus) : utilise des photos de la base plutôt que des photos importées, ou des photos plus petites.'); }
     $design = !empty($data['is_design']) ? 1 : 0;
+    $kept = vl_avant($pdo, 'layout_documents', (int) $id, (string) ($data['base_rev'] ?? ''), !empty($data['force']));
     // deux onglets sur le même document : refusé si le contenu a changé ailleurs depuis la dernière lecture (base_rev), sauf « Garder ma version »
     if ($id && (string) ($data['base_rev'] ?? '') !== '' && empty($data['force'])) {
         $cur = $pdo->prepare('SELECT data_json FROM layout_documents WHERE id=?'); $cur->execute([$id]); $now = $cur->fetchColumn();
@@ -91,7 +92,7 @@ function save_layout_doc(PDO $pdo, array $data): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'meta', 0, ($data['id'] ?? 0) ? 'update' : 'create', ($design ? 'Design' : 'Document') . ' de mise en page enregistré : ' . $name);
-    return ['id' => $id, 'name' => $name, 'rev' => content_rev($json)];
+    return ['id' => $id, 'name' => $name, 'rev' => content_rev($json), 'kept' => $kept];
 }
 
 function delete_layout_doc(PDO $pdo, array $data): array

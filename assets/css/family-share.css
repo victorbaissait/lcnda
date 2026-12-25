@@ -32,8 +32,9 @@ a { color: var(--fs-blue); }
 .fs-plink small { color: var(--fs-muted); }
 .fs-plink.is-living { font-style: italic; }
 .fs-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .5rem; }
-.fs-av { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700; font-size: .8rem; overflow: hidden; background: var(--fs-u); }
-.fs-av-m { background: var(--fs-m); } .fs-av-f { background: var(--fs-f); }
+.fs-av { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #000; font-weight: 700; font-size: .8rem; overflow: hidden; background: var(--fs-u); }
+.fs-av-m { background: var(--fs-m); color: #fff; } .fs-av-f { background: var(--fs-f); }
+@media (prefers-color-scheme: dark) { .fs-av-m { color: #000; } }
 .fs-av img { width: 100%; height: 100%; object-fit: cover; }
 .fs-av.is-l { width: 88px; height: 88px; font-size: 1.6rem; border-radius: 16px; }
 .fs-hero { display: flex; gap: 1rem; align-items: center; background: var(--fs-card); border: 1px solid var(--fs-line); border-radius: 14px; padding: 1rem 1.2rem; }

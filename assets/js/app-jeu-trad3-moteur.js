@@ -314,7 +314,7 @@
         function someone(g, D, p, x, wide, who, col, dates) {
             const h = 472, im = who?.img && (who.img.naturalWidth || who.img.width) ? who.img : null;
             if (im) { const w = min(wide - 40, 560), iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = max(w / iw, h / ih); g.save(); g.beginPath(); g.rect(x - w / 2, 0, w, h); g.clip(); g.drawImage(im, x - iw * k / 2, -(ih * k - h) * .22, iw * k, ih * k); g.restore(); D.box(g, x - w / 2, -20, w, h + 40, {lw: 12, line: BK, fill: ''}); }
-            else tight(g, D, D.initials(who), x, h / 2 + 22, 440, {c: D.ink(col), m: min(wide, 900) - 90, ls: -6}); g.fillStyle = col; g.fillRect(x - wide / 2, h, wide, 140); p.line([[x - wide / 2, h], [x + wide / 2, h]]); tight(g, D, D.nameOf(who), x, h + (dates ? 44 : 68), dates ? 58 : 66, {c: D.ink(col), m: min(wide, 900) - 70}); if (dates) tight(g, D, dates, x, h + 94, 36, {c: D.ink(col), w: 600, m: min(wide, 900) - 70});
+            else tight(g, D, D.initials(who), x, h / 2 + 22, 440, {c: D.inkIni ? D.inkIni(col) : D.ink(col), m: min(wide, 900) - 90, ls: -6}); g.fillStyle = col; g.fillRect(x - wide / 2, h, wide, 140); p.line([[x - wide / 2, h], [x + wide / 2, h]]); tight(g, D, D.nameOf(who), x, h + (dates ? 44 : 68), dates ? 58 : 66, {c: D.ink(col), m: min(wide, 900) - 70}); if (dates) tight(g, D, dates, x, h + 94, 36, {c: D.ink(col), w: 600, m: min(wide, 900) - 70});
         }
         /** un portrait par image ; dans la boîte longue, le prénom à gauche, le nom et les dates à droite */
         function portrait(g, D, p, x0, x1, who, k) {

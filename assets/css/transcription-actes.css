@@ -33,7 +33,7 @@
 .h-txa-in{border:var(--line);padding:5px 8px;font:inherit;font-size:13.5px;background:#fff;width:100%;box-sizing:border-box}
 .h-txa-okline{font-size:12px;color:#1a7f37;margin-top:2px}
 .h-txa-pers{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f0f1f4}
-.h-txa-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px system-ui,sans-serif;color:#fff;background:#8a8f99;flex:none}
+.h-txa-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px system-ui,sans-serif;color:#000;background:#8a8f99;flex:none}
 .h-txa-av.is-m{background:#3c78d8}.h-txa-av.is-f{background:#d9488f}
 .h-txa-pers b{font-size:14.5px}
 .h-txa-meta{font-size:12.5px;color:#555;margin-top:2px}

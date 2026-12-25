@@ -189,7 +189,9 @@
     const openExport = ({name = '', getSpec, value = 'dga-mp4'}) => ext.diagramsInternals.exportDialog(name, getSpec, {value});
     /** 📤 le film vers les outils qui prennent une vidéo (le menu commun) */
     async function send({spec, name = '', anchor = null}) {
-        if (ro()) return; const old = anchor?.textContent, title = name || spec.o?.title || T(K()[spec.kind]?.label || 'Diagramme'); if (anchor) anchor.disabled = true;
+        if (ro()) return;
+        if (ext.titreGarde && !await ext.titreGarde([name, spec.o?.title, spec.o?.subtitle])) return; // un nom de vivant dans le titre : on prévient
+        const old = anchor?.textContent, title = name || spec.o?.title || T(K()[spec.kind]?.label || 'Diagramme'); if (anchor) anchor.disabled = true;
         try { const s = await shared(spec), cap = await ext.animExport.capabilities(1280, 720), out = await makeFilm(s, {kind: cap.webcodecs && cap.avc ? 'mp4' : 'webm', onProgress: k => { if (anchor) anchor.textContent = `⏳ ${Math.round(k * 100)} %`; }});
             if (anchor) { anchor.disabled = false; anchor.textContent = old; } await ext.sendTo('video', {blob: out.blob}, {title, anchor}); }
         catch (e) { toast(e.message || String(e), 'error'); } finally { if (anchor) { anchor.disabled = false; anchor.textContent = old; } }

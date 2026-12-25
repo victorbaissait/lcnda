@@ -116,6 +116,7 @@
             transcript: Array.isArray(data.transcript) ? data.transcript : [],
         };
         const srcFile = media.id && !carry?.buf && !proj ? String(media.filename || '') : ''; // les temps valent pour ce fichier tant qu'on n'a rien coupé
+        const lu = A().versionLue(proj?.rev); // 🔁 le même projet son dans deux fenêtres
         let pristine = !!srcFile, projId = proj?.id || 0, projName = proj?.name || '', saved = !carry?.dirty, view = {start: 0, dur: base.duration}, vzoom = 1, sel = null, cursor = 0, mode = 'wave', tool = 'sel', selFx = null, selRegion = null;
         let spectrumOn = ls(SPEC_KEY, '1') !== '0', rendered = null, renderKey = '', rendering = null, peaks = null, rpeaks = null, brush = 16, paintMasks = [], lasso = null, clipboard = null, loop = false;
         const cache = new Map();
@@ -633,7 +634,7 @@
             stopPlay(); let name = nameNow();
             if (asNew) { const n = await A().askText({title: 'Enregistrer le projet son', message: 'Nom du projet (pour le retrouver dans 📂 Projets… ou Listes → Outils de modification → 🎧 Son) :', value: name, okLabel: 'Enregistrer'}); if (n === null) return; name = n.trim().slice(0, 160) || name; }
             status('saving'); const at = hist[hpos]; // un changement fait pendant l'envoi (un long son : des minutes) reste à enregistrer
-            try { const r = await AU().saveProject({media, proj: projId ? {id: projId, source: proj?.source} : null, name, buf: base, asNew, data: projData()}); projId = r.id; projName = r.name; $('[data-as-name]').value = projName; saved = hist[hpos] === at; status(saved ? 'saved' : 'dirty'); }
+            try { const r = await AU().saveProject({media, proj: projId ? {id: projId, source: proj?.source} : null, name, buf: base, asNew, data: projData(), lu, reopen: () => { saved = true; dl.close(); ext.openAudioProject(projId, onDone); }}); if (!r) { saved = false; status('dirty'); return; } projId = r.id; projName = r.name; $('[data-as-name]').value = projName; saved = hist[hpos] === at; status(saved ? 'saved' : 'dirty'); }
             catch (err) { status('error'); toast(err.message, 'error'); }
         }
         const finalBuf = async () => mode === 'multi' && multi ? multi.mix() : renderNow();
@@ -666,7 +667,7 @@
                 return A().confirmBox('Un projet à plusieurs pistes ne s’ouvre pas en Son rapide : c’est le mélange qui s’ouvre (les pistes restent dans ce projet si tu l’enregistres).', {title: 'Ouvrir le mélange en Son rapide ?', okLabel: 'Ouvrir le mélange'}).then(async ok => { if (!ok) return; const mix = await multi.mix(); const w = !saved; saved = true; dl.close(); ext.openSound(media, {onDone, mode: 'quick', carry: {buf: mix, rack: [], regions: [], name: nameNow() + ' (mélange)', dirty: true, from: 'studio'}}); void w; });
             }
             const wasDirty = !saved; saved = true; dl.close();
-            ext.openSound(media, {onDone, mode: 'quick', proj: projId ? {id: projId, name: projName, source: proj?.source || media.filename || ''} : null, carry: {buf: base, rack: st.rack, regions: st.regions, name: nameNow(), dirty: wasDirty, from: 'studio'}});
+            ext.openSound(media, {onDone, mode: 'quick', proj: projId ? {id: projId, rev: lu.rev, name: projName, source: proj?.source || media.filename || ''} : null, carry: {buf: base, rack: st.rack, regions: st.regions, name: nameNow(), dirty: wasDirty, from: 'studio'}});
         }
         async function toMontage() {
             stopPlay(); if (!ext.newMontage) return toast('Le montage n’est pas prêt.', 'error');

@@ -466,6 +466,11 @@ function sd_sync(PDO $pdo): array
     foreach (['', '/paquets', '/medias', '/ordinateurs'] as $sub) { if (!is_dir($root . $sub)) { @mkdir($root . $sub, 0775, true); } }
     $in = sd_pull($pdo);
     $outp = sd_push($pdo);
+    // 📦 polices importées, réglages proposés, registre des factures : par le même dossier (lib/sauvegarde_communs.php)
+    try {
+        require_once __DIR__ . '/sauvegarde_communs.php';
+        $in['notes'] = comm_sync($root, sd_machine()['key'], (string) sync_settings($pdo)['base_uid'], !function_exists('sa_any_locked') || !sa_any_locked());
+    } catch (Throwable $e) { $in['errors'][] = $e->getMessage(); }
     sd_seen($pdo, $root);
     sd_set($pdo, ['last_folder_sync' => date('c')]);
     return ['ok' => true] + $in + ['sent' => $outp['sent'], 'sent_summary' => $outp['summary'] ?? '', 'open_conflicts' => count(sd_conflicts($pdo))];

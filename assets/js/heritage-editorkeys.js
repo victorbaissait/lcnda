@@ -3,7 +3,7 @@
  * Chaque outil a des commandes (ses menus, ses outils, ses boutons) : on peut donner une touche à n'importe laquelle.
  * Les touches sont lues comme dans l'onglet Raccourcis clavier (même forme « Mod+Shift+K »), et refusées si le système
  * (macOS, Windows, Linux) ou le menu de l'application les prend déjà. Une touche à soi passe avant celle de l'outil.
- * Réglages : Réglages → Montage, retouche, mise en page et son, et Réglages → Raccourcis clavier.
+ * Réglages : un seul endroit, Réglages → Raccourcis clavier (la page Montage y renvoie) ; et la fenêtre « Mes raccourcis » des outils.
  * Chargé après app.js et les éditeurs (heritage-studio.js, heritage-studio-av.js, heritage-layout.js).
  */
 (() => {
@@ -76,7 +76,7 @@
         EDITORS.forEach(([k]) => { out[k] = {}; Object.entries(raw[k] || {}).slice(0, 300).forEach(([id, c]) => { if (ID_RX.test(id) && typeof c === 'string' && COMBO_RX.test(c)) out[k][id] = c; }); });
         return out;
     }
-    const savePrefs = p => write(KEY, p);
+    const savePrefs = p => { write(KEY, p); document.dispatchEvent(new CustomEvent('lcnda:editor-keys')); };
     /** Les commandes connues d'un outil : [[commande, nom, groupe, touche de l'outil]] */
     function cmds(kind) {
         const seen = new Map();
@@ -223,7 +223,7 @@
         dlg.showModal();
     }
 
-    /* ── La liste des raccourcis d'un outil (Réglages → Montage, retouche, mise en page et son ; Raccourcis clavier) ── */
+    /* ── La liste des raccourcis d'un outil (Raccourcis clavier ; fenêtres « Mes raccourcis » des outils) ── */
     /** Dessine le réglage dans box (un élément vide) ; garde l'onglet et la recherche */
     ext.editorKeysPanel = box => {
         if (!box) return;

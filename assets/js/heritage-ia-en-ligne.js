@@ -38,13 +38,14 @@
     const usable = s => s && !s.guest && s.enabled;
 
     /** les avertissements de la maquette, mot pour mot (écran d'activation, réglages) */
-    const warningsHtml = (s, pid) => { const p = s?.providers?.[pid || s?.provider] || {};
+    const warningsHtml = (s, pid) => { const id = pid || s?.provider, p = s?.providers?.[id] || {};
         return `<ul class="iael-warn">
             <li>⚠️ <b>${esc(T('Propriétaire :'))}</b> ${esc(T('ce n’est pas un logiciel libre, contrairement au reste de l’app'))}</li>
             <li>⚠️ <b>${esc(T('Tes documents partent chez une entreprise'))}</b>${esc(T(', à l’étranger, et sont gardés selon ses conditions'))}${p.links?.length ? ` : ${p.links.map(([l, u]) => link(u, T(l))).join(' · ')}` : ''}</li>
             <li>⚠️ <b>${esc(T('Ça coûte de l’argent'))}</b> ${esc(T(': prix estimé montré avant chaque envoi, et limite de dépense par mois (éteint quand elle est atteinte)'))}</li>
             <li>⚠️ <b>${esc(T('L’IA peut se tromper'))}</b> ${esc(T(': le résultat est marqué « 🤖 lu par une IA en ligne, à vérifier », jamais rangé comme une source ni comme une preuve'))}</li>
             <li>⚠️ <b>${esc(T('Jamais'))}</b> ${esc(T('une personne vivante ou confidentielle, une adresse, un dossier d’origines ou de succession : refusé, sans case pour forcer'))}</li>
+            ${id === 'chatgpt' || id === 'mistral' ? `<li>⚠️ ${esc(T('Un mineur ne s’en sert qu’avec l’accord d’un parent.'))}</li>` : ''}
             <li>${esc(T('Une fenêtre avant chaque envoi : ce qui part (aperçu), chez qui, combien, avec « Envoyer » et « Annuler » ; « ne plus demander » seulement pour la session'))}</li>
             <li>${esc(T('Éteint au départ ; dans les réglages avancés ; un journal « ce qui est parti, quand, chez qui, combien » ; invités, consultation, kiosque : jamais'))}</li></ul>`; };
     const rulesHtml = p => p ? `<dl class="iael-rules"><dt>${esc(T('Où'))}</dt><dd>${esc(T(p.where))}</dd><dt>${esc(T('Conservation'))}</dt><dd>${esc(T(p.retention))}</dd><dt>${esc(T('Entraînement'))}</dt><dd>${esc(T(p.training))}</dd></dl>` : '';

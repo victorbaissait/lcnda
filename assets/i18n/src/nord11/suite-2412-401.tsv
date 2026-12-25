@@ -1,0 +1,523 @@
+fr ¦ vi ¦ id
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ chưa đến một phút ¦ kurang dari semenit
+moins d’un jour ¦ chưa đến một ngày ¦ kurang dari sehari
+la valeur de {n} ¦ giá trị của {n} ¦ nilai {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Một số mục riêng tư sẽ không mở được trên máy tính khác ¦ Beberapa item rahasia tidak akan bisa dibuka di komputer lain
+Choisir un mot de passe ¦ Chọn mật khẩu ¦ Pilih kata sandi
+Dans ta sauvegarde, mais sous clé : {list}. ¦ Có trong bản sao lưu của bạn, nhưng được khóa: {list}. ¦ Ada di cadanganmu, tetapi terkunci: {list}.
+Pareil pour {list}. ¦ Cũng vậy với: {list}. ¦ Sama halnya untuk {list}.
+Choisir un mot de passe de secours ¦ Chọn mật khẩu khôi phục ¦ Pilih kata sandi pemulihan
+Mot de passe de secours en place ¦ Đã đặt mật khẩu khôi phục ¦ Kata sandi pemulihan sudah terpasang
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Bằng mật khẩu khôi phục của bạn, hoặc bằng tờ của bạn. ¦ Dengan kata sandi pemulihanmu, atau dengan lembarmu.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Các bản sao lưu làm trước đó vẫn bị khóa ở nơi khác. ¦ Cadangan yang dibuat sebelum kata sandi itu tetap terkunci di tempat lain.
+Fermé ailleurs, à ta demande : {list}. ¦ Bị khóa ở nơi khác theo yêu cầu của bạn: {list}. ¦ Terkunci di tempat lain, atas permintaanmu: {list}.
+Feuille de secours : ¦ Tờ khôi phục: ¦ Lembar pemulihan:
+imprimée ¦ đã in ¦ sudah dicetak
+pas encore imprimée ¦ chưa in ¦ belum dicetak
+Te souviens-tu de ton mot de passe de secours ? ¦ Bạn còn nhớ mật khẩu khôi phục của mình không? ¦ Masih ingat kata sandi pemulihanmu?
+Des carnets sont fermés sur cet ordinateur ¦ Có sổ đang bị khóa trên máy tính này ¦ Ada buku catatan yang terkunci di komputer ini
+Ouvrir mes carnets fermés ¦ Mở các sổ đang khóa của tôi ¦ Buka buku catatanku yang terkunci
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Chúng đến từ một máy tính khác, không có mật khẩu khôi phục: chỉ mở được trên máy đó. ¦ Buku-buku itu berasal dari komputer lain, tanpa kata sandi pemulihan: hanya bisa dibuka di sana.
+Quels carnets s’ouvriront ailleurs ? ¦ Những sổ nào sẽ mở được ở nơi khác? ¦ Buku catatan mana yang akan bisa dibuka di tempat lain?
+Au départ, tout est coché. ¦ Ban đầu, mọi thứ đều được đánh dấu. ¦ Pada awalnya, semuanya dicentang.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ Có mật khẩu hoặc tờ khôi phục thì mọi thứ sẽ mở được trên máy tính khác. ¦ Dengan kata sandi atau lembar, semuanya akan bisa dibuka di komputer lain.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ “Chỉ ở đây”: sổ vẫn nằm trong bản sao lưu, nhưng bị khóa ở mọi nơi khác, kể cả khi có mật khẩu. ¦ “Hanya di sini”: buku catatan tetap ada di cadangan, tetapi terkunci di semua tempat lain, bahkan dengan kata sandi.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Sẽ không còn gì mở được ở nơi khác: thà gỡ mật khẩu đi còn hơn. ¦ Tidak ada lagi yang bisa dibuka di tempat lain: lebih baik lepas saja kata sandinya.
+En place depuis le {date}. ¦ Được đặt từ ngày {date}. ¦ Terpasang sejak {date}.
+Le changer ¦ Đổi mật khẩu ¦ Ganti
+Tes anciennes sauvegardes gardent l’ancien. ¦ Các bản sao lưu cũ của bạn vẫn giữ mật khẩu cũ. ¦ Cadangan lamamu tetap memakai yang lama.
+Refaire la feuille ¦ Làm lại tờ khôi phục ¦ Buat ulang lembar
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Một mã mới. Tờ cũ không còn mở được các bản sao lưu sau này. ¦ Kode baru. Lembar lama tidak bisa lagi membuka cadangan berikutnya.
+Vérifier que je m’en souviens ¦ Kiểm tra xem tôi còn nhớ không ¦ Periksa apakah saya masih ingat
+L’app te le demande, sans rien bloquer. ¦ Ứng dụng sẽ hỏi bạn mật khẩu, mà không chặn gì cả. ¦ Aplikasi menanyakannya kepadamu, tanpa memblokir apa pun.
+Une fois par an ¦ Mỗi năm một lần ¦ Setahun sekali
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Các bản sao lưu sau này trở lại như ban đầu: sổ bị khóa ở nơi khác. ¦ Cadangan berikutnya kembali seperti semula: buku catatan terkunci di tempat lain.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Không làm lại được bản sao lưu: hãy làm một bản ngay khi có thể. ¦ Cadangan tidak bisa dibuat ulang: buat cadangan sesegera mungkin.
+Le plus simple : ¦ Cách đơn giản nhất: ¦ Cara paling mudah:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 từ không liên quan đến nhau, hoặc một câu ngắn của riêng bạn. ¦ 5 kata yang tidak saling berkaitan, atau satu kalimat pendek buatanmu sendiri.
+un nom de ton arbre ({n}) ¦ một tên trong cây của bạn ({n}) ¦ nama dari pohonmu ({n})
+une année ({n}) ¦ một năm ({n}) ¦ tahun ({n})
+Trop facile. ¦ Quá dễ. ¦ Terlalu mudah.
+Moyen. ¦ Trung bình. ¦ Sedang.
+Très solide. ¦ Rất mạnh. ¦ Sangat kuat.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Đó là những thứ kẻ trộm thử đầu tiên: {list}. ¦ Inilah yang pertama kali dicoba pencuri: {list}.
+Ajoute un ou deux mots. ¦ Thêm một hoặc hai từ. ¦ Tambahkan satu atau dua kata.
+Pour le deviner : {d} ¦ Để đoán ra: {d} ¦ Untuk menebaknya: {d}
+(estimé, à mille essais par seconde) ¦ (ước tính, với một nghìn lần thử mỗi giây) ¦ (perkiraan, dengan seribu percobaan per detik)
+🔒 Carnets confidentiels ¦ 🔒 Sổ bí mật ¦ 🔒 Buku catatan rahasia
+Un nouveau mot de passe de secours ¦ Một mật khẩu khôi phục mới ¦ Kata sandi pemulihan baru
+Ton mot de passe de secours ¦ Mật khẩu khôi phục của bạn ¦ Kata sandi pemulihanmu
+Garder l’ancien ¦ Giữ mật khẩu cũ ¦ Tetap pakai yang lama
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Hãy chọn mật khẩu mới. Không cần mật khẩu cũ: sổ của bạn đã mở sẵn ở đây. ¦ Pilih yang baru. Yang lama tidak diminta: buku catatanmu sudah terbuka di sini.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Mật khẩu này khóa một bản sao chìa khóa của các sổ, được cất trong bản sao lưu. Ở đây không có gì thay đổi: sổ của bạn mở mà không cần gõ gì. ¦ Kata sandi ini mengunci salinan kunci buku catatanmu, yang disimpan di dalam cadangan. Di sini tidak ada yang berubah: buku catatanmu terbuka tanpa perlu mengetik apa pun.
+Propose-moi 5 mots ¦ Gợi ý cho tôi 5 từ ¦ Sarankan 5 kata untukku
+Écris d’abord ton mot de passe. ¦ Trước tiên hãy gõ mật khẩu của bạn. ¦ Ketik dulu kata sandimu.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Mật khẩu này quá dễ đoán. Thêm một hoặc hai từ. ¦ Terlalu mudah ditebak. Tambahkan satu atau dua kata.
+Coche la case : c’est le point le plus important. ¦ Hãy đánh dấu vào ô: đây là điểm quan trọng nhất. ¦ Centang kotaknya: ini hal yang paling penting.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Đã đổi mật khẩu, đã làm lại bản sao lưu. Các bản sao lưu cũ vẫn giữ mật khẩu cũ. ¦ Kata sandi diganti, cadangan dibuat ulang. Cadangan lama tetap memakai yang lama.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Đã lưu mật khẩu khôi phục, đã làm lại bản sao lưu. ¦ Kata sandi pemulihan disimpan, cadangan dibuat ulang.
+Mot de passe changé. ¦ Đã đổi mật khẩu. ¦ Kata sandi diganti.
+Mot de passe de secours enregistré. ¦ Đã lưu mật khẩu khôi phục. ¦ Kata sandi pemulihan disimpan.
+Feuille de secours ¦ Tờ khôi phục ¦ Lembar pemulihan
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Để mở các sổ bí mật của tôi trên máy tính khác, nếu tôi quên mật khẩu. ¦ Untuk membuka buku catatan rahasiaku di komputer lain, jika aku lupa kata sandiku.
+Installer LCNDA et importer ma sauvegarde. ¦ Cài LCNDA và nhập bản sao lưu của tôi. ¦ Pasang LCNDA dan impor cadanganku.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ Ở “Những sổ này đang bị khóa”, chọn “Quên mật khẩu?”. ¦ Di “Buku catatan ini terkunci”, pilih “Lupa kata sandi?”.
+Taper ce code. ¦ Gõ mã này. ¦ Ketik kode ini.
+À ranger loin de l’ordinateur ¦ Cất xa máy tính ¦ Simpan jauh dari komputer
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , cùng giấy tờ quan trọng hoặc gửi người đáng tin: có tờ này và bản sao lưu của tôi thì đọc được các sổ của tôi. ¦ , bersama dokumen penting atau pada orang yang dipercaya: dengan lembar ini dan cadanganku, buku catatanku bisa dibaca.
+Ta feuille de secours ¦ Tờ khôi phục của bạn ¦ Lembar pemulihanmu
+Ton mot de passe de secours est en place. ¦ Mật khẩu khôi phục của bạn đã được đặt. ¦ Kata sandi pemulihanmu sudah terpasang.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Còn một việc: in tờ khôi phục, phòng khi bạn quên mật khẩu. ¦ Tinggal satu hal: cetak lembarmu, kalau-kalau kamu lupa kata sandinya.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Tờ của bạn được ghi là đã in: hãy cất xa máy tính. ¦ Lembarmu ditandai sudah dicetak: simpan jauh dari komputer.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Tờ đã in sẽ không còn mở được các bản sao lưu sau này: cần in tờ mới và bỏ tờ cũ. ¦ Lembar yang sudah dicetak tidak akan bisa lagi membuka cadangan berikutnya: kamu harus mencetak yang baru dan membuang yang lama.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Tờ mới đã sẵn sàng, đã làm lại bản sao lưu: hãy in tờ mới và bỏ tờ cũ. ¦ Lembar baru siap, cadangan dibuat ulang: cetak lembar itu dan buang yang lama.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Tờ mới đã sẵn sàng: hãy in tờ mới và bỏ tờ cũ. ¦ Lembar baru siap: cetak dan buang yang lama.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Các bản sao lưu sau này trở lại như ban đầu: sổ bị khóa ở nơi khác. Ở đây không có gì thay đổi. ¦ Cadangan berikutnya kembali seperti semula: buku catatan terkunci di tempat lain. Di sini tidak ada yang berubah.
+Retirer le mot de passe de secours ¦ Gỡ mật khẩu khôi phục ¦ Lepas kata sandi pemulihan
+Mot de passe de secours retiré. ¦ Đã gỡ mật khẩu khôi phục. ¦ Kata sandi pemulihan sudah dilepas.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Không có gì bị chặn: chỉ là để bạn yên tâm. ¦ Tidak ada yang diblokir: ini hanya supaya kamu yakin.
+Mot de passe de secours ¦ Mật khẩu khôi phục ¦ Kata sandi pemulihan
+Je l’ai oublié : en choisir un autre ¦ Tôi quên rồi: chọn mật khẩu khác ¦ Aku lupa: pilih yang lain
+Ce n’est pas le bon mot de passe. ¦ Mật khẩu không đúng. ¦ Kata sandinya salah.
+✓ C’est le bon mot de passe. ¦ ✓ Đúng mật khẩu. ¦ ✓ Kata sandinya benar.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Không có sổ nào bị khóa ở đây: mọi thứ đều mở được. ¦ Tidak ada buku catatan terkunci di sini: semuanya bisa dibuka.
+✓ ouvert ¦ ✓ đã mở ¦ ✓ terbuka
+🔒 reste fermé ¦ 🔒 vẫn khóa ¦ 🔒 tetap terkunci
+🔒 fermé ¦ 🔒 đã khóa ¦ 🔒 terkunci
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Những sổ này đang bị khóa: gõ mật khẩu khôi phục của bạn ¦ 🔒 Buku catatan ini terkunci: ketik kata sandi pemulihanmu
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Quên mật khẩu: bạn còn lại gì? ¦ Lupa kata sandi: apa yang masih kamu punya?
+📄 J’ai ma feuille de secours ¦ 📄 Tôi có tờ khôi phục ¦ 📄 Aku punya lembar pemulihanku
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Tôi vẫn còn máy tính cũ và nó vẫn chạy ¦ 💻 Aku masih punya komputer lama, dan masih berfungsi
+← Je m’en souviens, finalement ¦ ← Rốt cuộc tôi nhớ ra rồi ¦ ← Ternyata aku masih ingat
+📄 Tape le code de ta feuille ¦ 📄 Gõ mã trên tờ của bạn ¦ 📄 Ketik kode dari lembarmu
+Les 6 groupes de 4 signes ¦ 6 nhóm, mỗi nhóm 4 ký tự ¦ 6 kelompok berisi 4 karakter
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Không mất gì cả, nếu máy tính cũ vẫn còn chạy ¦ 💻 Tidak ada yang hilang, jika komputer lama masih berfungsi
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Mở LCNDA trên máy tính cũ: sổ của bạn mở được ở đó mà không cần mật khẩu. ¦ Buka LCNDA di komputer lama: buku catatanmu terbuka di sana tanpa kata sandi.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Chọn một mật khẩu khôi phục mới: Cài đặt → Sao lưu tự động. ¦ Pilih kata sandi pemulihan baru: Pengaturan → Cadangan otomatis.
+Refais une sauvegarde, puis importe-la ici. ¦ Làm một bản sao lưu mới, rồi nhập vào đây. ¦ Buat cadangan baru, lalu impor di sini.
+Alors personne ne peut les ouvrir ¦ Vậy thì không ai mở được chúng ¦ Kalau begitu, tidak ada yang bisa membukanya
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Cả ứng dụng lẫn chuyên gia đều không: mật khẩu không được ghi ở đâu cả. Chính điều đó bảo vệ sổ của bạn khỏi kẻ trộm. ¦ Aplikasi tidak bisa, ahli pun tidak: kata sandi itu tidak tertulis di mana pun. Itulah yang melindungi buku catatanmu dari pencuri.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Chúng vẫn được cất ở đây, bị khóa, phòng khi bạn tìm lại được mật khẩu hoặc tờ khôi phục. ¦ Buku-buku itu tetap tersimpan di sini, terkunci, kalau-kalau kamu menemukan kembali kata sandi atau lembarnya.
+Tout le reste de ta généalogie est là. ¦ Toàn bộ phần còn lại của gia phả vẫn còn đây. ¦ Semua bagian lain silsilahmu ada di sini.
+✓ Des carnets sont ouverts ¦ ✓ Có sổ đã được mở ¦ ✓ Ada buku catatan yang sudah terbuka
+✓ Tes carnets sont ouverts ¦ ✓ Sổ của bạn đã mở ¦ ✓ Buku catatanmu sudah terbuka
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Từ giờ chúng sẽ tự mở trên máy tính này. ¦ Mulai sekarang, buku catatan itu akan terbuka sendiri di komputer ini.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Bạn đã dùng tờ khôi phục: hãy chọn một mật khẩu khôi phục mới cho máy tính này. ¦ Kamu sudah memakai lembarmu: pilih kata sandi pemulihan baru untuk komputer ini.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Còn khóa dịch vụ của bạn thì không bao giờ mở được ở nơi khác: hãy gõ lại trong “Khóa của tôi”. ¦ 🔑 Sedangkan kunci layananmu tidak pernah bisa dibuka di tempat lain: ketik ulang di “Kunci saya”.
+Ces carnets sont fermés ¦ Những sổ này đang bị khóa ¦ Buku catatan ini terkunci
+Ouvrir mes carnets ¦ Mở sổ của tôi ¦ Buka buku catatanku
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Sổ của bạn vẫn bị khóa. Để mở bất cứ lúc nào: Cài đặt → Sao lưu tự động → “Mở các sổ đang khóa của tôi”. ¦ 🔒 Buku catatanmu tetap terkunci. Untuk membukanya kapan saja: Pengaturan → Cadangan otomatis → “Buka buku catatanku yang terkunci”.
+Tape le code de ta feuille. ¦ Gõ mã trên tờ của bạn. ¦ Ketik kode dari lembarmu.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Mã này không mở được các sổ này. Hãy so từng ký tự với tờ khôi phục. ¦ Kode ini tidak membuka buku catatan ini. Cocokkan dengan lembarnya, karakter demi karakter.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Mật khẩu không đúng. Chưa có gì thay đổi, bạn có thể thử lại. Bạn đã in tờ khôi phục chưa? Tờ đó cũng mở được sổ của bạn. ¦ Kata sandinya salah. Tidak ada yang berubah, kamu bisa mencoba lagi. Sudah mencetak lembar pemulihan? Lembar itu juga membuka buku catatanmu.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Mật khẩu không đúng. Chưa có gì thay đổi, bạn có thể thử lại. Hãy kiểm tra chữ hoa và dấu. ¦ Kata sandinya salah. Tidak ada yang berubah, kamu bisa mencoba lagi. Periksa huruf besar dan tanda aksen.
+C’est noté. ¦ Đã ghi nhận. ¦ Sudah dicatat.
+L’app ne te le demandera pas. ¦ Ứng dụng sẽ không hỏi bạn mật khẩu nữa. ¦ Aplikasi tidak akan menanyakannya kepadamu.
+« {name} » s’ouvrira aussi ailleurs. ¦ “{name}” cũng sẽ mở được ở nơi khác. ¦ “{name}” akan bisa dibuka di tempat lain juga.
+« {name} » : ici seulement. ¦ “{name}”: chỉ ở đây. ¦ “{name}”: hanya di sini.
+Cette copie du mot de passe de secours est abîmée. ¦ Bản sao này của mật khẩu khôi phục bị hỏng. ¦ Salinan kata sandi pemulihan ini rusak.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Không đủ bộ nhớ trống để kiểm tra mật khẩu: hãy đóng các chương trình khác rồi thử lại. ¦ Memori kosong tidak cukup untuk memeriksa kata sandi: tutup program lain dan coba lagi.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Không đọc lại được dữ liệu mã hóa: chưa có gì thay đổi. ¦ Hasil enkripsi tidak bisa dibaca kembali: tidak ada yang diubah.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Trước tiên hãy chọn một mật khẩu khôi phục mới trên máy tính này. ¦ Pilih dulu kata sandi pemulihan baru di komputer ini.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Máy tính này không có mật khẩu khôi phục. ¦ Tidak ada kata sandi pemulihan di komputer ini.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Mã của tờ này không có trên máy tính này: hãy yêu cầu một tờ mới. ¦ Kode lembar ini tidak ada di komputer ini: minta lembar baru.
+Seulement sur l’ordinateur principal. ¦ Chỉ trên máy tính chính. ¦ Hanya di komputer utama.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Các mục bị khóa (sổ bí mật, nơi kín đáo, “Chuẩn bị cho sau này”): {n}. Mật khẩu khôi phục hoặc tờ của bạn sẽ mở chúng: Cài đặt → Sao lưu tự động. ¦ Item terkunci (buku catatan rahasia, tempat rahasia, “Persiapan untuk setelahnya”): {n}. Kata sandi pemulihanmu, atau lembarmu, bisa membukanya: Pengaturan → Cadangan otomatis.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Không thể đặt lại phiên bản này nữa: chưa có gì thay đổi. ¦ Versi ini tidak bisa lagi dikembalikan: tidak ada yang berubah.
+quelques jours ¦ vài ngày ¦ beberapa hari
+quelques mois ¦ vài tháng ¦ beberapa bulan
+environ un an ¦ khoảng một năm ¦ sekitar setahun
+ailleurs aussi ¦ cả ở nơi khác ¦ di tempat lain juga
+ici seulement ¦ chỉ ở đây ¦ hanya di sini
+un mot trop courant ¦ một từ quá phổ biến ¦ kata yang terlalu umum
+une suite trop simple ¦ một chuỗi quá đơn giản ¦ urutan yang terlalu sederhana
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Tôi đã hiểu: nếu tôi mất cả mật khẩu <b>lẫn</b> tờ khôi phục, sẽ không ai mở được các sổ này ở nơi khác. ¦ Aku mengerti: jika aku kehilangan kata sandi <b>dan</b> lembarnya, tidak ada yang akan bisa membuka buku catatan ini di tempat lain.
+Généalogie <b>{name}</b>, le {date} ¦ Gia phả <b>{name}</b>, ngày {date} ¦ Silsilah <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Bảo vệ sổ bí mật của tôi nếu mất máy tính ¦ Lindungi buku catatan rahasiaku jika komputer hilang
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Một mật khẩu khôi phục và một tờ để in: các sổ sẽ mở được trên máy tính khác. ¦ Kata sandi pemulihan dan selembar kertas untuk dicetak: buku catatan akan bisa dibuka di komputer lain.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Mở lại sổ bí mật của tôi trên máy tính khác ¦ Buka kembali buku catatan rahasiaku di komputer lain
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Bằng mật khẩu khôi phục của bạn, hoặc mã trên tờ của bạn. ¦ Dengan kata sandi pemulihanmu, atau kode dari lembarmu.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Sổ bí mật, nơi kín đáo và “Chuẩn bị cho sau này” của bạn cũng nằm trong đó, nhưng được mã hóa: trên máy tính khác, cần mật khẩu khôi phục hoặc tờ của bạn (Cài đặt → Sao lưu tự động). ¦ 🔒 Buku catatan rahasiamu, tempat rahasiamu, dan “Persiapan untuk setelahnya” juga ada di dalamnya, tetapi terenkripsi: di komputer lain, kamu perlu kata sandi pemulihan atau lembarmu (Pengaturan → Cadangan otomatis).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Sổ bí mật của bạn bị khóa trong đó: mật khẩu khôi phục hoặc tờ của bạn sẽ mở được. ¦ Buku catatan rahasiamu terkunci di dalamnya: kata sandi pemulihanmu, atau lembarmu, akan membukanya.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Không đọc được sổ hóa đơn của bản sao này: sổ ở đây không bị đụng đến. ¦ 🧾 Register faktur di salinan ini tidak bisa dibaca: register yang ada di sini tidak disentuh.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Không đọc được sổ hóa đơn ở đây: sổ không bị đụng đến. ¦ 🧾 Register faktur di sini tidak bisa dibaca: register itu tidak disentuh.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Không gộp được sổ hóa đơn: sổ ở đây không bị đụng đến. ¦ 🧾 Register faktur tidak bisa digabungkan: register yang ada di sini tidak disentuh.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Sổ báo giá và hóa đơn: số chứng từ được khôi phục hoặc cập nhật: {n}. ¦ 🧾 Register penawaran dan faktur: dokumen yang dikembalikan atau diperbarui: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Có số hóa đơn tồn tại ở cả hai bên nhưng nội dung khác nhau: {numbers}. Các hóa đơn ở đây được giữ nguyên. Sổ kia được cất riêng để kiểm tra: {path} ¦ 🧾 Ada nomor faktur yang muncul di kedua sisi dengan isi berbeda: {numbers}. Yang ada di sini dipertahankan apa adanya. Register yang lain disimpan terpisah, untuk diperiksa: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Không sao chép được sổ hóa đơn (không đủ chỗ?). ¦ 🧾 Register faktur tidak bisa disalin (ruang tidak cukup?).
+Polices importées remises : {n}. ¦ Đã khôi phục phông chữ đã nhập: {n}. ¦ Font impor yang dikembalikan: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Các cài đặt đề xuất cho thiết bị khác đã được khôi phục. ¦ Pengaturan yang ditawarkan ke perangkat lain sudah dikembalikan.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Phông chữ đã nhập từ máy tính kia đã đến. ¦ Font impor dari komputer lain sudah masuk.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Không đủ chỗ để đưa cơ sở dữ liệu bị hỏng sang một bên: chưa có gì thay đổi. Hãy giải phóng dung lượng rồi thử lại. ¦ Ruang tidak cukup untuk menyisihkan basis data yang rusak: tidak ada yang diubah. Kosongkan ruang, lalu coba lagi.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Tệp gia phả của bạn bị hỏng (tệp rỗng): database disk image is malformed. ¦ File silsilahmu rusak (kosong): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Không đưa được cơ sở dữ liệu sang một bên (ổ đĩa thiếu chỗ, hoặc tệp đang bị chương trình khác giữ). Nó vẫn ở nguyên chỗ. ¦ Basis data tidak bisa disisihkan (ruang disk kurang, atau file dipegang program lain). Basis data itu tidak dipindahkan.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Không thể đưa cơ sở dữ liệu sang một bên: ổ đĩa không còn chỗ. Nó vẫn ở nguyên chỗ. ¦ Basis data tidak bisa disisihkan: ruang di disk sudah habis. Basis data itu tidak dipindahkan.
+Impossible de supprimer ce fichier. ¦ Không thể xóa tệp này. ¦ File ini tidak bisa dihapus.
+Cette base n’est plus là. ¦ Cơ sở dữ liệu này không còn nữa. ¦ Basis data ini sudah tidak ada.
+La base n’a pas pu être remise : elle reste de côté. ¦ Không đặt lại được cơ sở dữ liệu: nó vẫn nằm riêng một bên. ¦ Basis data tidak bisa dikembalikan: tetap disisihkan.
+Plus de place sur le disque ¦ Ổ đĩa đã hết chỗ ¦ Ruang disk habis
+Effacer pour de bon ¦ Xóa vĩnh viễn ¦ Hapus permanen
+Base effacée pour de bon. ¦ Đã xóa vĩnh viễn cơ sở dữ liệu. ¦ Basis data dihapus permanen.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Ổ đĩa còn ít chỗ ({size}). Bạn có thể xóa các cơ sở dữ liệu đã để riêng. ¦ Ruang disk tinggal sedikit ({size}). Kamu bisa menghapus basis data yang disisihkan.
+Bases mises de côté ¦ Cơ sở dữ liệu đã để riêng ¦ Basis data yang disisihkan
+il reste {n} ¦ còn {n} ¦ tersisa {n}
+sera effacée au prochain démarrage ¦ sẽ bị xóa ở lần khởi động tới ¦ akan dihapus saat aplikasi dijalankan berikutnya
+↶ La remettre ¦ ↶ Đặt lại ¦ ↶ Kembalikan
+🗑 Effacer maintenant ¦ 🗑 Xóa ngay ¦ 🗑 Hapus sekarang
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ Sau 30 ngày, cơ sở dữ liệu đã để riêng sẽ bị xóa ở lần khởi động ứng dụng tiếp theo. ¦ Setelah 30 hari, basis data yang disisihkan dihapus saat aplikasi dijalankan berikutnya.
+Base « {name} » remise. ¦ Đã đặt lại cơ sở dữ liệu “{name}”. ¦ Basis data “{name}” dikembalikan.
+Oui, effacer pour de bon ¦ Có, xóa vĩnh viễn ¦ Ya, hapus permanen
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Dữ liệu và bộ máy đã tải về (ứng dụng có thể tải lại) ¦ Data dan mesin yang diunduh (aplikasi bisa mengunduhnya lagi)
+Conversations avec l’assistant IA ¦ Các cuộc trò chuyện với trợ lý AI ¦ Percakapan dengan asisten AI
+Copies reçues des cousins (coffre) ¦ Bản sao nhận từ họ hàng (két) ¦ Salinan yang diterima dari sepupu (brankas)
+Archives de dossiers de succession ¦ Kho lưu trữ tài liệu thừa kế ¦ Arsip berkas warisan
+Autres bases rangées à côté (bases de test) ¦ Các cơ sở dữ liệu khác cất bên cạnh (dữ liệu thử nghiệm) ¦ Basis data lain yang disimpan di sebelahnya (basis data uji)
+Réglages et mots de passe de publication du site ¦ Cài đặt và mật khẩu đăng trang web ¦ Pengaturan dan kata sandi penerbitan situs
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Tệp đã nhận đang chờ và bản gốc được giữ vài ngày ¦ File diterima yang menunggu dan file asli yang disimpan beberapa hari
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Hóa đơn cần kiểm tra ({numbers}): một sổ khác được cất ở đây: {path} ¦ 🧾 Faktur yang perlu diperiksa ({numbers}): register lain disimpan di sini: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Một sổ hóa đơn cần kiểm tra được cất ở đây: {path} ¦ 🧾 Register faktur yang perlu diperiksa disimpan di sini: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Các bản sao của bạn chứa gì ¦ 📦 Apa isi salinanmu
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Cơ sở dữ liệu, phông chữ đã nhập, cài đặt đề xuất cho thiết bị khác và sổ báo giá và hóa đơn đều đi theo các bản sao. ¦ Basis data, font impor, pengaturan yang ditawarkan ke perangkat lain, serta register penawaran dan faktur ikut dalam salinan.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Ảnh và tài liệu đi theo tệp .zip, và theo các bản sao tự động nếu bật “Kèm tư liệu”. Sổ hóa đơn không bao giờ rời máy tính ở dạng không mã hóa khi có gia phả đặt mật khẩu. ¦ Foto dan dokumen ikut dalam file .zip, juga dalam salinan otomatis jika “Dengan media” aktif. Register faktur tidak pernah keluar dari komputer tanpa enkripsi jika sebuah silsilah memakai kata sandi.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Các mô hình đọc tự động ({size}) không có trong bản sao nào: hãy cài lại những mô hình đã tải trong Cài đặt → Nhận dạng chữ viết tay, và tự sao chép thư mục {dir} nếu bạn đã huấn luyện mô hình nào. ¦ Model pembacaan otomatis ({size}) tidak ada di salinan mana pun: pasang ulang yang pernah diunduh di Pengaturan → Pengenalan tulisan tangan, dan salin sendiri folder {dir} jika kamu pernah melatih model.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Các mô hình đọc tự động không có trong bản sao nào: có thể cài lại trong Cài đặt → Nhận dạng chữ viết tay. ¦ Model pembacaan otomatis tidak ada di salinan mana pun: bisa dipasang ulang di Pengaturan → Pengenalan tulisan tangan.
+Ce qui n’est dans aucune copie non plus ¦ Những thứ cũng không có trong bản sao nào ¦ Yang juga tidak ada di salinan mana pun
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Cơ sở dữ liệu bị hỏng chưa bị xóa. Nó được giữ ở đây: {path} ¦ Basis data yang rusak tidak dihapus. Disimpan di sini: {path}
+Ouverture de la copie… ¦ Đang mở bản sao… ¦ Membuka salinan…
+Date de la copie : <b>{when}</b> ¦ Ngày của bản sao: <b>{when}</b> ¦ Tanggal salinan: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Bản này chứa: {persons}, {events}, {media}. ¦ Isinya: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Sẽ thiếu: mọi thứ bạn đã làm kể từ bản sao này ({when}). ¦ Yang akan hilang: semua yang kamu kerjakan sejak salinan ini ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Lần ghi cuối vào tệp bị hỏng: {when}. ¦ Penulisan terakhir ke file yang rusak: {when}.
+Il comptait {n}. ¦ Tệp đó có {n}. ¦ Isinya dulu {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Bản sao mới hơn nhưng bị hỏng, được bỏ qua: {n}. ¦ Salinan lebih baru tetapi rusak, yang dilewati: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Tệp bị hỏng sẽ không bị xóa: nó sẽ được đưa sang một bên trong thư mục {path} ¦ File yang rusak tidak akan dihapus: akan disisihkan ke folder {path}
+Choisir une autre copie ¦ Chọn bản sao khác ¦ Pilih salinan lain
+Base « {name} » mise de côté pendant 30 jours. ¦ Đã để riêng cơ sở dữ liệu “{name}” trong 30 ngày. ¦ Basis data “{name}” disisihkan selama 30 hari.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Không tìm thấy bản sao nào tốt. Nếu bản sao của bạn nằm trên USB hoặc ổ đĩa, hãy cắm vào rồi tải lại trang. Tệp bị hỏng không bị đụng đến: {path} ¦ Tidak ditemukan salinan yang baik. Jika salinanmu ada di flashdisk atau disk, colokkan, lalu muat ulang halaman. File yang rusak tidak disentuh: {path}
+Ta généalogie n’est pas ouverte. ¦ Gia phả của bạn chưa được mở. ¦ Silsilahmu tidak terbuka.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Để không vượt quá 500 yêu cầu mỗi ngày của adsb.lol (không có khóa), việc theo dõi chuyến bay tạm dừng: sẽ tiếp tục lúc {h}. ¦ Agar tetap di bawah 500 permintaan per hari dari adsb.lol (tanpa kunci), pelacakan penerbangan berhenti: akan dilanjutkan pukul {h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Để không vượt quá 500 yêu cầu mỗi ngày của adsb.lol (không có khóa), việc theo dõi chuyến bay tạm dừng: sẽ tiếp tục vào ngày mai lúc {h}. ¦ Agar tetap di bawah 500 permintaan per hari dari adsb.lol (tanpa kunci), pelacakan penerbangan berhenti: akan dilanjutkan besok pukul {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol yêu cầu chờ (đã đạt giới hạn): việc theo dõi chuyến bay sẽ tiếp tục lúc {h}. ¦ adsb.lol meminta kita menunggu (batas tercapai): pelacakan penerbangan dilanjutkan pukul {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol yêu cầu chờ (đã đạt giới hạn): việc theo dõi chuyến bay sẽ tiếp tục vào ngày mai lúc {h}. ¦ adsb.lol meminta kita menunggu (batas tercapai): pelacakan penerbangan dilanjutkan besok pukul {h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero yêu cầu tạm nghỉ: hãy chạy lại việc đọc sau {s} giây. ¦ Zotero meminta jeda: mulai lagi pembacaan dalam {s} dtk.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero yêu cầu tạm nghỉ: hãy chạy lại việc gửi sau {s} giây. ¦ Zotero meminta jeda: mulai lagi pengiriman dalam {s} dtk.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Các mô hình “labs” của Mistral bị loại (chúng có thể được huấn luyện trên những gì bạn gửi): hãy chọn mô hình khác. ¦ Model “labs” dari Mistral dikecualikan (bisa dilatih dengan kirimanmu): pilih model lain.
+Confidentialité (officiel) ¦ Quyền riêng tư (chính thức) ¦ Privasi (resmi)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Trẻ vị thành niên chỉ được dùng khi có sự đồng ý của cha mẹ. ¦ Anak di bawah umur hanya boleh memakainya dengan persetujuan orang tua.
+regroupée en cases de {r}° ¦ được gộp thành ô {r}° ¦ dikelompokkan dalam kotak {r}°
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Bạn phải từ 16 tuổi trở lên. Mapillary → Developers → đăng ký một ứng dụng: sao chép “Client Token” (MLY|…). ¦ Kamu harus berusia 16 tahun atau lebih. Mapillary → Developers → daftarkan aplikasi: salin “Client Token” (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Máy chủ công cộng: khóa trả phí trên portal.libretranslate.com; máy chủ của bạn: miễn phí, không cần khóa. ¦ Server publik: kunci berbayar di portal.libretranslate.com; servermu sendiri: gratis, tanpa kunci.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Để đăng lại một ảnh lên mạng, Mapillary yêu cầu hiển thị logo của họ và liên kết đến ảnh. ¦ Untuk menayangkan salah satunya secara daring, Mapillary meminta logonya dan tautan ke foto ditampilkan.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ cuốn sổ bí mật sẽ không mở được trên máy tính khác ¦ buku catatan rahasia tidak akan bisa dibuka di komputer lain
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ cuốn sổ bí mật sẽ mở được trên máy tính khác ¦ buku catatan rahasia akan bisa dibuka di komputer lain
+=coin secret ¦ nơi kín đáo ¦ tempat rahasia
+=estimation ¦ ước tính ¦ perkiraan
+=jour écrit ¦ ngày đã viết ¦ hari yang ditulis
+=pièce jointe ¦ tệp đính kèm ¦ lampiran
+=position ¦ vị trí ¦ posisi
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Tự động tìm khi mở một hồ sơ ¦ Cari otomatis saat profil dibuka
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Không có gì được gửi đi khi bạn chưa bấm. Trang web: {s}. ¦ Tidak ada yang dikirim sebelum kamu mengeklik. Situs: {s}.
+Rien n’a été demandé sur Internet. ¦ Chưa có gì được yêu cầu trên Internet. ¦ Belum ada yang diminta dari Internet.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Tìm ở Thư viện Quốc gia Pháp ↗ ¦ 🔍 Cari di Perpustakaan Nasional Prancis ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Tìm các nghĩa trang xung quanh ↗ ¦ 🔍 Cari pemakaman di sekitar ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Tìm trong báo cũ ↗ ¦ 🔍 Cari di koran-koran lama ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Tìm trên Internet ↗ ¦ 🔍 Cari di Internet ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Đang tắt: không có gì được yêu cầu khi bạn chưa muốn, hồ sơ có sẵn một nút. ¦ Nonaktif: tidak ada yang diminta tanpa kamu, profil menampilkan sebuah tombol.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Ảnh chưa được đánh dấu sẵn: ảnh đến từ một thư mục riêng tư. ¦ Foto tidak dicentang dari awal: foto ini berasal dari folder rahasia.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Ảnh chưa được đánh dấu sẵn: ảnh đến từ một hồ sơ riêng tư. ¦ Foto tidak dicentang dari awal: foto ini berasal dari profil rahasia.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Ảnh chưa được đánh dấu sẵn: ảnh đến từ một album riêng tư. ¦ Foto tidak dicentang dari awal: foto ini berasal dari album rahasia.
+Photo décochée au départ : elle est confidentielle. ¦ Ảnh chưa được đánh dấu sẵn: ảnh này là riêng tư. ¦ Foto tidak dicentang dari awal: foto ini rahasia.
+Un nom de personne vivante ou confidentielle ¦ Tên của một người còn sống hoặc riêng tư ¦ Nama orang yang masih hidup atau dirahasiakan
+Continuer quand même ¦ Vẫn tiếp tục ¦ Tetap lanjutkan
+Corriger le titre ¦ Sửa tiêu đề ¦ Perbaiki judul
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Tệp này hiển thị: {noms}. Tệp sẽ được gửi đi y nguyên. ¦ Berkas ini menampilkan: {noms}. Berkas akan dikirim apa adanya.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Hãy sửa chữ trong phần cài đặt của biểu đồ hoặc bản đồ, rồi làm lại. ¦ Perbaiki teks di pengaturan grafik atau peta, lalu ulangi.
+{n} photos au format HEIC (iPhone) ¦ {n} ảnh định dạng HEIC (iPhone) ¦ {n} foto berformat HEIC (iPhone)
+Une photo au format HEIC (iPhone) ¦ Một ảnh định dạng HEIC (iPhone) ¦ Satu foto berformat HEIC (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Ứng dụng không thể hiển thị các ảnh này ở dạng hiện tại. Có thể chuyển chúng thành JPEG ngay tại đây, trên thiết bị này. Ngày và địa điểm được giữ lại. ¦ Aplikasi tidak bisa menampilkannya apa adanya. Foto-foto itu bisa diubah menjadi JPEG, di sini, di perangkat ini. Tanggal dan tempat tetap disimpan.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Tệp HEIC gốc được cất riêng: bạn sẽ thấy nó trong hồ sơ của ảnh. ¦ Berkas HEIC asli disimpan terpisah: kamu bisa menemukannya di profil foto.
+🔄 Convertir en JPEG et importer ¦ 🔄 Chuyển sang JPEG và nhập ¦ 🔄 Ubah ke JPEG dan impor
+PHOTOS HEIC ¦ ẢNH HEIC ¦ FOTO HEIC
+Photos HEIC non converties : rien n’a été ajouté. ¦ Ảnh HEIC chưa được chuyển đổi: không có gì được thêm. ¦ Foto HEIC tidak diubah: tidak ada yang ditambahkan.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ Không thể chuyển đổi “{name}”: không có gì được thêm. ¦ Tidak bisa mengubah “{name}”: tidak ada yang ditambahkan.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Ảnh đã được nhập, nhưng không giữ được tệp HEIC của nó: đừng xóa tệp đó khỏi máy tính của bạn. ¦ Foto sudah diimpor, tetapi berkas HEIC-nya tidak bisa disimpan: jangan hapus dari komputermu.
+↺ Revenir à l’original ¦ ↺ Trở về bản gốc ¦ ↺ Kembali ke versi asli
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Tải về tệp HEIC gốc ¦ ⤓ Unduh HEIC asli
+Nom d’origine : {name} ¦ Tên gốc: {name} ¦ Nama asli: {name}
+Photo revenue à l’original. ¦ Ảnh đã trở về bản gốc. ¦ Foto sudah kembali ke versi asli.
+🗑 Supprimer ces originaux ¦ 🗑 Xoá các bản gốc này ¦ 🗑 Hapus berkas asli ini
+📷 Originaux des photos ¦ 📷 Bản gốc của ảnh ¦ 📷 Foto asli
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Khi bạn xoay một ảnh, hoặc một ảnh HEIC thành JPEG, bản gốc được cất riêng. Bản gốc này có trong các bản sao lưu. ¦ Saat kamu memutar foto, atau saat HEIC menjadi JPEG, versi aslinya disimpan terpisah. Versi asli ini masuk ke dalam cadangan.
+Avant rotation : {n} ({s}) ¦ Trước khi xoay: {n} ({s}) ¦ Sebelum diputar: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ HEIC gốc: {n} ({s}) ¦ HEIC asli: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Ảnh đã đổi sang tên đơn giản: {n} ¦ Foto yang diganti dengan nama sederhana: {n}
+↺ Remettre les anciens noms ¦ ↺ Đặt lại các tên cũ ¦ ↺ Pasang lagi nama lama
+Supprimer les originaux ? ¦ Xoá các bản gốc? ¦ Hapus berkas asli?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ Các ảnh JPEG vẫn còn. Các tệp HEIC gốc bị xóa vĩnh viễn. ¦ Foto JPEG tetap ada. Berkas HEIC asli dihapus secara permanen.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Các ảnh vẫn giữ nguyên như hiện tại. Bạn sẽ không thể trở về bản gốc nữa. ¦ Foto tetap seperti sekarang. Kamu tidak bisa lagi kembali ke versi asli.
+Originaux supprimés. ¦ Đã xoá các bản gốc. ¦ Berkas asli sudah dihapus.
+Les anciens noms sont revenus. ¦ Các tên cũ đã trở lại. ¦ Nama-nama lama sudah kembali.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ {n} ảnh có tên phức tạp đã được đặt tên đơn giản. ¦ {n} foto dengan nama rumit sudah diberi nama sederhana.
+Une photo au nom compliqué a reçu un nom simple. ¦ Một ảnh có tên phức tạp đã được đặt tên đơn giản. ¦ Satu foto dengan nama rumit sudah diberi nama sederhana.
+Les images entrent dans le fichier… ¦ Đang đưa hình ảnh vào tệp… ¦ Gambar sedang dimasukkan ke dalam berkas…
+Poids du fichier : {s} · images dedans : {n} ¦ Dung lượng tệp: {s} · số hình ảnh bên trong: {n} ¦ Ukuran berkas: {s} · gambar di dalamnya: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Hình ảnh bị bỏ ra (riêng tư, bị ẩn hoặc không tìm thấy): {n} ¦ Gambar yang tidak disertakan (rahasia, disembunyikan, atau tidak ditemukan): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Như vậy là quá nặng để gửi thư điện tử. Tệp .zip chứa trang kèm các hình ảnh của trang bên cạnh: phải mở tệp này trước khi đọc trang. ¦ Ini terlalu besar untuk email. Berkas .zip berisi halaman dengan gambar-gambarnya di sampingnya: berkas itu harus diekstrak dulu sebelum halaman dibaca.
+📦 Télécharger en .zip ¦ 📦 Tải về dạng .zip ¦ 📦 Unduh sebagai .zip
+Les images dans le fichier ¦ Hình ảnh nằm trong tệp ¦ Gambar di dalam berkas
+⤓ Télécharger la page ¦ ⤓ Tải về trang ¦ ⤓ Unduh halaman
+Grand côté des images ¦ Cạnh dài của hình ảnh ¦ Sisi panjang gambar
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Không thể giữ bản gốc (đĩa đầy?): không có gì bị thay đổi. ¦ Tidak bisa menyimpan versi asli (disk penuh?): tidak ada yang diubah.
+Aucun original gardé pour cette photo. ¦ Không có bản gốc nào được giữ cho ảnh này. ¦ Tidak ada versi asli yang disimpan untuk foto ini.
+Trop tard : ce retour ne s’annule plus. ¦ Quá muộn: việc trở về này không thể hủy được nữa. ¦ Terlambat: pengembalian ini tidak bisa dibatalkan lagi.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Không thể lưu hình ảnh (đĩa đầy?). ¦ Tidak bisa menyimpan gambar (disk penuh?).
+Ce fichier n’est pas une photo HEIC. ¦ Tệp này không phải là ảnh HEIC. ¦ Berkas ini bukan foto HEIC.
+Ce fichier n’est plus dans le dossier. ¦ Tệp này không còn trong thư mục. ¦ Berkas ini sudah tidak ada di folder.
+Photo revenue à l’original ¦ Ảnh đã trở về bản gốc ¦ Foto dikembalikan ke versi asli
+Retour à l’original annulé ¦ Đã hủy việc trở về bản gốc ¦ Pengembalian ke versi asli dibatalkan
+Fichiers HEIC d’origine effacés ¦ Đã xóa các tệp HEIC gốc ¦ Berkas HEIC asli dihapus
+Originaux des photos tournées effacés ¦ Đã xóa bản gốc của các ảnh đã xoay ¦ Versi asli foto yang diputar dihapus
+Photo HEIC du dossier Scans convertie en JPEG ¦ Ảnh HEIC trong thư mục Scans đã được chuyển sang JPEG ¦ Foto HEIC dari folder Scans diubah ke JPEG
+Une photo au nom compliqué renommée ¦ Đã đổi tên một ảnh có tên phức tạp ¦ Satu foto dengan nama rumit diganti namanya
+{n} photos au nom compliqué renommées ¦ Đã đổi tên {n} ảnh có tên phức tạp ¦ {n} foto dengan nama rumit diganti namanya
+Un ancien nom de photo remis ¦ Đã đặt lại một tên ảnh cũ ¦ Satu nama lama foto dipasang lagi
+{n} anciens noms de photo remis ¦ Đã đặt lại {n} tên ảnh cũ ¦ {n} nama lama foto dipasang lagi
+les deux fiches sont de nouveau là ¦ cả hai hồ sơ đã có lại ¦ kedua profil sudah ada lagi
+Fait depuis la fusion et gardé : {list} ¦ Đã làm từ sau khi gộp và được giữ lại: {list} ¦ Dikerjakan sejak penggabungan dan dipertahankan: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Đã hủy việc gộp. Đã làm từ sau khi gộp và được giữ lại: {list} ¦ Penggabungan dibatalkan. Dikerjakan sejak penggabungan dan dipertahankan: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Đã hủy việc gộp: cả hai hồ sơ đã có lại. ¦ Penggabungan dibatalkan: kedua profil sudah ada lagi.
+↶ Annuler la fusion ¦ ↶ Hủy việc gộp ¦ ↶ Batalkan penggabungan
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Hồ sơ được giữ lại không còn nữa: hãy khôi phục nó trước, rồi hủy việc gộp. ¦ Profil yang dipertahankan sudah tidak ada: kembalikan dulu, lalu batalkan penggabungan.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Số của hồ sơ đã gỡ ra đã được một hồ sơ khác dùng. ¦ Nomor profil yang dilepas sudah dipakai profil lain.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: đã thay đổi từ sau khi gộp, được giữ nguyên như bạn để lại ({n}) ¦ {what}: diubah sejak penggabungan, dipertahankan seperti yang kamu tinggalkan ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: đã bị xóa từ sau khi gộp, không tạo lại ({n}) ¦ {what}: dihapus sejak penggabungan, tidak dibuat ulang ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: không thể khôi phục bên cạnh những gì đang có hôm nay ({n}) ¦ {what}: tidak bisa dikembalikan di samping yang ada saat ini ({n})
+La copie gardée de cette fusion est illisible. ¦ Không đọc được bản sao đã giữ của lần gộp này. ¦ Salinan yang disimpan dari penggabungan ini tidak bisa dibaca.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Đã hủy việc gộp: “{name}” lại có hồ sơ riêng ¦ Penggabungan dibatalkan: “{name}” punya profilnya lagi
+média relié ¦ tư liệu đã liên kết ¦ media terhubung
+source reliée ¦ nguồn đã liên kết ¦ sumber terhubung
+étiquette posée ¦ nhãn đã gắn ¦ label ditambahkan
+dossier de personnes ¦ thư mục người ¦ folder orang
+année à deux chiffres : précise le siècle ¦ năm chỉ có hai chữ số: hãy ghi rõ thế kỷ ¦ tahun dua angka: sebutkan abadnya
+Année à deux chiffres : quel siècle ? ¦ Năm chỉ có hai chữ số: thế kỷ nào? ¦ Tahun dua angka: abad berapa?
+C’est bien l’an {y} ¦ Đúng là năm {y} ¦ Memang tahun {y}
+✓ Compris : an {y} ¦ ✓ Đã hiểu: năm {y} ¦ ✓ Mengerti: tahun {y}
+dates avec une année à deux chiffres ¦ ngày tháng có năm hai chữ số ¦ tanggal dengan tahun dua angka
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Chúng được giữ nguyên. Bạn sẽ thấy chúng trong “✅ Kiểm tra cơ sở dữ liệu”. ¦ Semuanya disimpan apa adanya. Kamu bisa menemukannya di “✅ Pemeriksaan basis data”.
+Les {n} premières sont montrées. ¦ Đang hiển thị {n} mục đầu tiên. ¦ {n} yang pertama ditampilkan.
+Année à deux chiffres : « {date} » ¦ Năm hai chữ số: “{date}” ¦ Tahun dua angka: “{date}”
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: được đọc là năm {y}. Hãy ghi đầy đủ năm (ví dụ 18{yy}). ¦ {event}: dibaca sebagai tahun {y}. Tulis tahunnya lengkap (misalnya 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ năm được gõ tắt, hoặc lấy nguyên từ một tệp: hãy mở sự kiện, ứng dụng sẽ hỏi bạn thế kỷ. ¦ tahun yang diketik singkat, atau diambil apa adanya dari berkas: buka peristiwanya, aplikasi akan menanyakan abadnya.
+Les voir dans « ✅ Contrôle de la base » ¦ Xem chúng trong “✅ Kiểm tra cơ sở dữ liệu” ¦ Lihat di “✅ Pemeriksaan basis data”
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Cần công chứng viên xác nhận: chỉ một nhánh của gia đình có người thừa kế. ¦ Perlu dikonfirmasi notaris: hanya satu garis keluarga yang punya ahli waris.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Cần công chứng viên xác nhận: có một người thừa kế thuộc cả hai bên gia đình. ¦ Perlu dikonfirmasi notaris: ada ahli waris yang berasal dari kedua sisi keluarga.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Cần công chứng viên xác nhận: vợ/chồng cùng chia với cha hoặc mẹ của người đã mất. ¦ Perlu dikonfirmasi notaris: pasangan berbagi dengan ayah atau ibu almarhum.
+À confirmer ¦ Cần xác nhận ¦ Perlu dikonfirmasi
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Dự án này đã được lưu ở một cửa sổ khác: ở đây không ghi gì cả. ¦ Proyek ini sudah disimpan di jendela lain: di sini tidak ada yang ditulis.
+{name} (version remplacée) ¦ {name} (phiên bản đã bị thay thế) ¦ {name} (versi yang digantikan)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Dự án này đã được lưu ở một cửa sổ khác. ¦ Proyek ini sudah disimpan di jendela lain.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Dự án này đã được lưu ở một cửa sổ khác lúc {h} giờ {min}. ¦ Proyek ini sudah disimpan di jendela lain pukul {h}.{min}.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Dự án này đã được lưu ở một cửa sổ khác ngày {date} lúc {h} giờ {min}. ¦ Proyek ini sudah disimpan di jendela lain tanggal {date} pukul {h}.{min}.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Không có gì được lưu khi bạn chưa chọn. ¦ Tidak ada yang disimpan sebelum kamu memilih.
+Garder les deux (enregistrer une copie) ¦ Giữ cả hai (lưu một bản sao) ¦ Pertahankan keduanya (simpan salinan)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Những gì bạn thấy ở đây được đưa vào một bản sao; phiên bản kia không thay đổi. ¦ Yang kamu lihat di sini masuk ke sebuah salinan; versi yang lain tidak berubah.
+Remplacer par ce que je vois ici ¦ Thay bằng những gì tôi thấy ở đây ¦ Ganti dengan yang kulihat di sini
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Phiên bản kia vẫn nằm riêng trong danh sách. ¦ Versi yang lain tetap ada di daftar, terpisah.
+Prendre l’autre version ¦ Lấy phiên bản kia ¦ Ambil versi yang lain
+La tienne reste dans la liste, à part. ¦ Phiên bản của bạn vẫn nằm riêng trong danh sách. ¦ Versimu tetap ada di daftar, terpisah.
+Tes derniers changements d’ici sont abandonnés. ¦ Các thay đổi mới nhất của bạn ở đây bị bỏ đi. ¦ Perubahan terakhirmu di sini dibuang.
+L’autre version est gardée sous « {name} ». ¦ Phiên bản kia được giữ với tên “{name}”. ¦ Versi yang lain disimpan dengan nama “{name}”.
+Tu travailles maintenant sur la copie « {name} ». ¦ Bây giờ bạn đang làm việc trên bản sao “{name}”. ¦ Sekarang kamu bekerja di salinan “{name}”.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Đây là phiên bản kia. Phiên bản của bạn được giữ với tên “{name}”. ¦ Ini versi yang lain. Versimu disimpan dengan nama “{name}”.
+{name} (ma version) ¦ {name} (phiên bản của tôi) ¦ {name} (versiku)
+La tienne reste dans 🕘 Versions. ¦ Phiên bản của bạn vẫn nằm trong 🕘 Các phiên bản. ¦ Versimu tetap ada di 🕘 Versi.
+L’autre version reste dans 🕘 Versions. ¦ Phiên bản kia vẫn nằm trong 🕘 Các phiên bản. ¦ Versi yang lain tetap ada di 🕘 Versi.
+La tienne est gardée comme une carte à part. ¦ Phiên bản của bạn được giữ thành một bản đồ riêng. ¦ Versimu disimpan sebagai peta tersendiri.
+L’autre version est gardée comme une carte à part. ¦ Phiên bản kia được giữ thành một bản đồ riêng. ¦ Versi yang lain disimpan sebagai peta tersendiri.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Các biểu đồ và sơ đồ đã lưu của bạn, ở cùng một chỗ. ¦ Grafik dan diagrammu yang tersimpan, di satu tempat.
+Trier : mon ordre ¦ Sắp xếp: thứ tự của tôi ¦ Urutkan: urutanku
+Aucun graphique enregistré. ¦ Chưa có biểu đồ nào được lưu. ¦ Belum ada grafik yang disimpan.
+Rien d’enregistré pour l’instant. ¦ Hiện chưa lưu gì cả. ¦ Belum ada yang disimpan.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Chỉnh một biểu đồ rồi lưu lại (💾), hoặc tạo một sơ đồ. ¦ Atur sebuah grafik lalu simpan (💾), atau buat diagram.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Đã lưu chế độ xem. Bạn sẽ thấy nó trong “Đã lưu”. ¦ Tampilan disimpan. Kamu bisa menemukannya di “Tersimpan”.
+Sa chaleur : alerte à partir de (°C) ¦ Trời nóng với con vật: cảnh báo từ (°C) ¦ Kepanasan baginya: peringatan mulai (°C)
+Son froid : alerte en dessous de (°C) ¦ Trời lạnh với con vật: cảnh báo khi dưới (°C) ¦ Kedinginan baginya: peringatan di bawah (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Để trống: dùng các ngưỡng trong cài đặt ({h} °C và {f} °C), cần chỉnh theo từng con vật. ¦ Kosong: ambang batas dari pengaturan ({h} °C dan {f} °C), yang perlu disesuaikan dengan hewannya.
+Pas encore de prévisions gardées pour ce lieu. ¦ Chưa có dự báo nào được giữ cho địa điểm này. ¦ Belum ada prakiraan yang disimpan untuk tempat ini.
+Les prévisions gardées sont trop anciennes. ¦ Các dự báo được giữ đã quá cũ. ¦ Prakiraan yang disimpan sudah terlalu lama.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Hôm nay và hai ngày tới không có gì cần lưu ý. ¦ Tidak ada yang perlu diperhatikan hari ini maupun dua hari berikutnya.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Xem thời tiết những ngày tới ↗ ¦ 🌡 Lihat cuaca beberapa hari ke depan ↗
+📍 Changer de lieu ¦ 📍 Đổi địa điểm ¦ 📍 Ganti tempat
+📍 Choisir le lieu ¦ 📍 Chọn địa điểm ¦ 📍 Pilih tempat
+Choisis d’abord le lieu des prévisions. ¦ Trước hết hãy chọn địa điểm dự báo. ¦ Pilih dulu tempat untuk prakiraan cuaca.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Địa điểm này chưa có vị trí trên bản đồ: hãy bổ sung, hoặc chọn địa điểm khác. ¦ Tempat ini belum punya posisi di peta: lengkapi, atau pilih tempat lain.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Dữ liệu gửi đi: chỉ vị trí của địa điểm “{l}”, làm tròn khoảng 1 km, đến MET Norway, khi bạn bấm. ¦ Yang dikirim: hanya posisi tempat “{l}”, dibulatkan sekitar 1 km, ke MET Norway, saat kamu mengeklik.
+Prévisions de MET Norway du {d} à {h}. ¦ Dự báo của MET Norway ngày {d} lúc {h}. ¦ Prakiraan MET Norway tanggal {d} pukul {h}.
+Demandées le {d} à {h}. ¦ Đã yêu cầu ngày {d} lúc {h}. ¦ Diminta tanggal {d} pukul {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway thông báo sẽ ngừng phiên bản dịch vụ này: ứng dụng sẽ cần được cập nhật. ¦ MET Norway mengumumkan bahwa versi layanannya ini akan dihentikan: aplikasi perlu diperbarui.
+D’après les données de MET Norway (CC BY 4.0) ¦ Theo dữ liệu của MET Norway (CC BY 4.0) ¦ Berdasarkan data MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Dự báo này vẫn còn mới: MET Norway sẽ đưa dự báo mới sau {h}. ¦ Prakiraan ini masih berlaku: MET Norway akan memberikan yang baru setelah {h}.
+Le lieu des prévisions ¦ Địa điểm dự báo ¦ Tempat untuk prakiraan cuaca
+Prévisions météo ¦ Dự báo thời tiết ¦ Prakiraan cuaca
+Impossible ici : PHP n’a pas l’extension curl. ¦ Không thể làm ở đây: PHP không có phần mở rộng curl. ¦ Tidak bisa di sini: PHP tidak punya ekstensi curl.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ Không đọc được phản hồi của MET Norway: hãy thử lại sau. ¦ Jawaban dari MET Norway tidak bisa dibaca: coba lagi nanti.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway đang nhận quá nhiều yêu cầu: hãy thử lại sau. ¦ MET Norway menerima terlalu banyak permintaan: coba lagi nanti.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway hiện không cung cấp dự báo: hãy thử lại sau. ¦ MET Norway sedang tidak memberikan prakiraan: coba lagi nanti.
+Liste des thèmes remise comme au départ ¦ Đã đặt lại danh sách chủ đề như ban đầu ¦ Daftar tema dikembalikan seperti semula
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Phím của công cụ này được đặt cùng với mọi phím tắt khác, trong Cài đặt → Phím tắt. ¦ Tombol untuk alat ini diatur bersama semua pintasan lainnya, di Pengaturan → Pintasan papan ketik.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Đặt phím tắt cho “{nom}” ¦ ⌨️ Atur pintasan “{nom}”
+Tout ce que « Je veux… » connaît ¦ Mọi thứ mà “Tôi muốn…” biết ¦ Semua yang dikenal “Aku mau…”
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Ứng dụng có {n} màn hình và công cụ. “Tôi muốn…” mở được {m} trong số đó. ¦ Aplikasi ini menyediakan {n} layar dan alat. “Aku mau…” bisa membuka {m} di antaranya.
+tout y est ¦ đủ cả ¦ semuanya ada
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Nó biết {n} yêu cầu khác nhau, trong đó {m} được viết từng cái một. ¦ Ia mengenal {n} permintaan berbeda, {m} di antaranya ditulis satu per satu.
+ces réglages de « Je veux… » ¦ các cài đặt này của “Tôi muốn…” ¦ pengaturan “Aku mau…” ini
+Réglage de « Je veux… » appliqué ¦ Đã áp dụng cài đặt của “Tôi muốn…” ¦ Pengaturan “Aku mau…” diterapkan
+les réglages de « Je veux… » ¦ các cài đặt của “Tôi muốn…” ¦ pengaturan “Aku mau…”
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Trên bảng điều khiển. Bạn di chuyển nó như các khối khác. ¦ Di dasbor. Kamu bisa memindahkannya seperti blok lainnya.
+Widget posé en haut du tableau de bord ¦ Đã đặt widget lên đầu bảng điều khiển ¦ Widget dipasang di bagian atas dasbor
+Widget retiré du tableau de bord ¦ Đã gỡ widget khỏi bảng điều khiển ¦ Widget dilepas dari dasbor
+{screen} : ses réglages ¦ {screen}: cài đặt của màn hình này ¦ {screen}: pengaturannya
+⚙️ Un autre réglage ¦ ⚙️ Một cài đặt khác ¦ ⚙️ Pengaturan lain
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Các ô vuông phía trên: ẩn người còn sống ¦ ⬛ Kotak di bagian atas: orang hidup disembunyikan
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Nghe: tốc độ đọc ¦ 🎧 Dengarkan: kecepatan baca
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Bản đồ: hiển thị biên giới cũ ¦ 🗺 Peta: batas wilayah lama yang ditampilkan
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Bản đồ: so sánh hai nền ¦ 🗺 Peta: perbandingan dua latar
+🗺 Carte : les cartes postales ¦ 🗺 Bản đồ: bưu thiếp ¦ 🗺 Peta: kartu pos
+🗺 Carte : les photos des lieux ¦ 🗺 Bản đồ: ảnh của các địa điểm ¦ 🗺 Peta: foto tempat
+🏛 Musée : la lumière ¦ 🏛 Bảo tàng: ánh sáng ¦ 🏛 Museum: pencahayaan
+🏛 Musée : la visite facile ¦ 🏛 Bảo tàng: tham quan dễ dàng ¦ 🏛 Museum: kunjungan mudah
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Bảo tàng: cỡ chữ của phần tham quan dễ dàng ¦ 🏛 Museum: ukuran teks kunjungan mudah
+🏛 Musée : la visite facile en sombre ¦ 🏛 Bảo tàng: tham quan dễ dàng ở chế độ tối ¦ 🏛 Museum: kunjungan mudah dalam mode gelap
+🏛 Musée : la musique ¦ 🏛 Bảo tàng: âm nhạc ¦ 🏛 Museum: musik
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Phòng ảnh của danh sách: màu hoặc đen trắng ¦ 🖼 Galeri dalam daftar: berwarna atau hitam putih
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Chia đôi màn hình: cạnh nhau hoặc trên dưới ¦ ◫ Layar terbagi: bersebelahan atau atas-bawah
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Chia đôi màn hình: chiều rộng của nửa thứ hai ¦ ◫ Layar terbagi: lebar bagian kedua
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Chia đôi màn hình: chiều cao của nửa thứ hai ¦ ◫ Layar terbagi: tinggi bagian kedua
+🎲 Jeux de famille : tes choix ¦ 🎲 Trò chơi gia đình: lựa chọn của bạn ¦ 🎲 Permainan keluarga: pilihanmu
+🎲 Labyrinthe : tes choix ¦ 🎲 Mê cung: lựa chọn của bạn ¦ 🎲 Labirin: pilihanmu
+🎲 Puzzle : tes choix ¦ 🎲 Xếp hình: lựa chọn của bạn ¦ 🎲 Puzzle: pilihanmu
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Trò chơi bài: hình của bạn ở mặt sau lá bài ¦ 🎲 Permainan kartu: gambarmu di punggung kartu
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Chế độ ông bà: cài đặt của máy tính này ¦ 🧓 Mode kakek-nenek: pengaturan komputer ini
+📜 Transcription des actes ¦ 📜 Chép lại giấy tờ ¦ 📜 Transkripsi akta
+💎 Trésors ¦ 💎 Kho báu ¦ 💎 Harta karun
+📊 Données et idées ¦ 📊 Dữ liệu và ý tưởng ¦ 📊 Data dan ide
+🧭 Menus, colonne et barres ¦ 🧭 Menu, cột và thanh công cụ ¦ 🧭 Menu, kolom, dan bilah
+🗺 Cartes et lieux ¦ 🗺 Bản đồ và địa điểm ¦ 🗺 Peta dan tempat
+📊 Arbres et diagrammes ¦ 📊 Cây và sơ đồ ¦ 📊 Pohon dan diagram
+🖼 Photos et images ¦ 🖼 Ảnh và hình ảnh ¦ 🖼 Foto dan gambar
+🎬 Son, vidéo et présentations ¦ 🎬 Âm thanh, video và trình chiếu ¦ 🎬 Suara, video, dan presentasi
+📐 Documents et mise en page ¦ 📐 Tài liệu và dàn trang ¦ 📐 Dokumen dan tata letak
+🗂 Sources et archives ¦ 🗂 Nguồn và kho lưu trữ ¦ 🗂 Sumber dan arsip
+⚖️ Dossiers et cousinade ¦ ⚖️ Hồ sơ vụ việc và họp mặt gia đình ¦ ⚖️ Berkas perkara dan reuni keluarga
+👤 Les fiches ¦ 👤 Các hồ sơ ¦ 👤 Profil
+🔎 Recherche et listes ¦ 🔎 Tìm kiếm và danh sách ¦ 🔎 Riset dan daftar
+🎲 Jeux ¦ 🎲 Trò chơi ¦ 🎲 Permainan
+📚 Recueils, artistes et site ¦ 📚 Tuyển tập, nghệ sĩ và trang web ¦ 📚 Kumpulan, seniman, dan situs
+🏠 Tableau de bord et outils ¦ 🏠 Bảng điều khiển và công cụ ¦ 🏠 Dasbor dan alat
+⚙️ Autres écrans ¦ ⚙️ Các màn hình khác ¦ ⚙️ Layar lain
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — hiển thị trên mọi hồ sơ (đặt trong Cài đặt) ¦ — ditampilkan di semua profil (diatur di Pengaturan)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Làm sao cho người cao tuổi xem cây (chế độ ông bà)? ¦ Bagaimana cara menunjukkan pohon kepada orang lanjut usia (mode kakek-nenek)?
+Mode grand-parent : lecture seule ¦ Chế độ ông bà: chỉ đọc ¦ Mode kakek-nenek: hanya baca
+Sénégal et Gambie ¦ Sénégal và Gambia ¦ Senegal dan Gambia
+Haïti et République dominicaine ¦ Haiti và Cộng hòa Dominica ¦ Haiti dan Republik Dominika
+Malaisie, Singapour et Brunei ¦ Malaysia, Singapore và Brunei ¦ Malaysia, Singapura, dan Brunei
+Israël et Palestine ¦ Israel và Palestine ¦ Israel dan Palestina
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Các nước vùng Vịnh (Ả Rập Xê Út, Các Tiểu vương quốc Ả Rập, Kuwait, Bahrain, Qatar, Oman) ¦ Negara-negara Teluk (Arab Saudi, Uni Emirat Arab, Kuwait, Bahrain, Qatar, Oman)
+Afrique du Sud et Lesotho ¦ Nam Phi và Lesotho ¦ Afrika Selatan dan Lesotho
+Jersey et Guernesey ¦ Jersey và Guernsey ¦ Jersey dan Guernsey
+Samoa américaines, Guam et Mariannes ¦ Samoa thuộc Mỹ, Guam và quần đảo Mariana ¦ Samoa Amerika, Guam, dan Kepulauan Mariana
+Voir lesquels sont prêts ¦ Xem nước nào đã sẵn sàng ¦ Lihat mana yang sudah siap
+Tout ce continent (≈ {s}) ¦ Toàn bộ châu lục này (≈ {s}) ¦ Seluruh benua ini (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Chưa có nước nào của châu lục này được đưa lên mạng. ¦ Belum ada negara di benua ini yang tersedia online.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ {n} nước chưa được đưa lên mạng: các nước này được bỏ ra. ¦ {n} negara belum tersedia online: negara-negara itu tidak disertakan.
+=date avec une année à deux chiffres ¦ ngày tháng có năm hai chữ số ¦ tanggal dengan tahun dua angka
+=diagramme ¦ sơ đồ ¦ diagram
+=graphique ¦ biểu đồ ¦ grafik
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Cơ sở dữ liệu được cất riêng trong 30 ngày: bạn có thể khôi phục lại. Quá thời hạn đó, nó bị xoá. Tư liệu không bị động đến. ¦ Basis data disimpan terpisah selama 30 hari: kamu bisa mengembalikannya. Setelah lewat waktu itu, basis data dihapus. Media tidak disentuh.
+Supprimer la base « {name} » ? ¦ Xoá cơ sở dữ liệu “{name}”? ¦ Hapus basis data “{name}”?
+Supprimer la base (gardée 30 jours) ¦ Xoá cơ sở dữ liệu (được giữ 30 ngày) ¦ Hapus basis data (disimpan 30 hari)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Ứng dụng không đọc được tệp này nữa. Đây là bản sao tốt gần nhất của bạn, vừa được kiểm tra xong. ¦ Aplikasi tidak bisa membacanya lagi. Ini salinan bagus terakhirmu, baru saja diperiksa.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ “{b}” sẽ được gộp vào “{a}”: mọi thứ liên quan đến người này chuyển sang “{a}”, rồi hồ sơ của người này biến mất. Bạn sẽ có thể hoàn tác. ¦ “{b}” akan digabungkan ke “{a}”: semua yang terkait dengannya pindah ke “{a}”, lalu profilnya hilang. Kamu bisa membatalkannya.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Động vật: chăm sóc, một phần của “Sức khoẻ” (lời nhắc, tẩy giun, điều trị, xét nghiệm, thức ăn) ¦ 🩺 Hewan: perawatan, bagian dari “Kesehatan” (pengingat, obat cacing, pengobatan, pemeriksaan, makanan)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ được báo trước · ✗ một kết nối khi bạn bấm ¦ ✓ diberi tahu sebelumnya · ✗ koneksi saat kamu mengeklik
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Dành cho động vật sống ngoài trời: thời tiết những ngày tới, chỉ lấy khi bạn bấm, và cảnh báo nắng nóng hoặc sương giá. ¦ Untuk hewan yang tinggal di luar: cuaca beberapa hari ke depan, diminta saat diklik, dan peringatan panas atau embun beku.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : góc gần như vuông, nét mảnh, một lớp vân giấy nhẹ phía sau các trang. Để có nền màu kem, hãy chọn chủ đề “Lưu trữ giấy” (Cài đặt → Chủ đề và màu sắc → Chủ đề). ¦ : sudut hampir siku, garis tipis, sedikit tekstur kertas di belakang halaman. Untuk latar krem, pilih tema “Arsip kertas” (Pengaturan → Tema dan warna → Tema).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Bật ô vuông 🎧 Nghe (Cài đặt → Menu và cột → Các nút phía trên). ¦ Aktifkan kotak 🎧 Dengarkan (Pengaturan → Menu dan kolom → Tombol atas).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Tác động đến lề trong và khoảng cách giữa các khối. 100 % = như trước. “Cỡ chữ” trong “Chủ đề và màu sắc” vẫn là cài đặt riêng và được cộng thêm; cột bên trái đặt là “Gọn” (thẻ Cột) giữ kích thước riêng: Mật độ không tác động đến nó. ¦ Memengaruhi margin dalam dan jarak antarblok. 100% = seperti sebelumnya. “Ukuran teks” di “Tema dan warna” tetap terpisah dan ikut ditambahkan; kolom kiri yang diatur “Ringkas” (tab Kolom) mempertahankan ukurannya sendiri: Kepadatan tidak menyentuhnya.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Bạn chưa có hình nào của riêng mình. Hãy tạo một hình trong Cài đặt → Chân dung và ảnh đại diện → “＋ Hình mới…”, hoặc trong “Hình của tôi” của một bảng. ¦ Belum ada bentuk buatanmu sendiri. Buat satu di Pengaturan → Potret dan avatar → “＋ Bentuk baru…”, atau di “Bentuk saya” pada sebuah papan.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Tua tới {time} (chỉnh được trong Cài đặt → Trình xem và trình phát) ¦ Maju {time} (bisa diatur di Pengaturan → Penampil dan pemutar)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Xanh nhạt = như trước · xám · màu chính (đổi theo nếu bạn thay đổi) · nâu đỏ sepia · màu nét của chủ đề của bạn (✎ Chủ đề của tôi) · một màu của riêng bạn. ¦ Biru pucat = seperti sebelumnya · abu-abu · warna utama (ikut berubah jika kamu menggantinya) · sepia · warna garis temamu (✎ Tema saya) · warna pilihanmu sendiri.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Những gì nhìn thấy phía sau các khối, trên mọi trang. Nền luôn rất nhạt để không bao giờ cản trở việc đọc; màu giấy lấy từ chủ đề. ¦ Yang terlihat di belakang blok, di semua halaman. Latarnya tetap sangat pucat agar tidak pernah mengganggu bacaan; warna kertas mengikuti tema.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Đây cũng là màu của các chân dung tròn (Cài đặt → Chân dung và ảnh đại diện: menu chọn, danh sách). Đổi ở đây là đổi ở mọi nơi. ¦ Ini juga warna potret bulat (Pengaturan → Potret dan avatar: menu pilihan, daftar). Mengubahnya di sini berarti mengubahnya di mana-mana.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Công cụ nâng cao này không có trong chế độ ông bà. ¦ Alat lanjutan ini tidak ada di mode kakek-nenek.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Mật độ: thoáng, bình thường hoặc gọn (cùng cài đặt với Cài đặt → Hình dạng và kích thước → Mật độ; đã có sẵn) ¦ Kepadatan: lega, normal, atau ringkas (pengaturan yang sama dengan Pengaturan → Bentuk dan ukuran → Kepadatan; sudah ada sebelumnya)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Nét dày tách các khối rõ ràng (hữu ích nếu bạn nhìn kém); nét mảnh làm các trang nhiều khung trông nhẹ hơn. Màu nét đi theo các màu của “Chủ đề và màu sắc”; chủ đề của riêng bạn có nét riêng (Cài đặt → Chủ đề và màu sắc → Chủ đề) thì giữ nét của nó. ¦ Garis tebal memisahkan blok dengan jelas (berguna jika penglihatanmu kurang baik); garis tipis membuat halaman yang penuh bingkai terasa lebih ringan. Warnanya mengikuti warna “Tema dan warna”; tema buatanmu yang punya garis sendiri (Pengaturan → Tema dan warna → Tema) tetap memakai garisnya.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Nó lấy màu chính của “Chủ đề và màu sắc” (màu đỏ thành đỏ nhạt). Màu đặc thì không thể không thấy; màu nhạt vẫn để đọc được các chữ xám và huy hiệu. ¦ Ia memakai warna utama dari “Tema dan warna” (merah menjadi merah pucat). Warna penuh tidak mungkin terlewat; warna pucat membuat teks abu-abu dan lencana tetap terbaca.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Nó ở góc trên bên phải, đối với bất kỳ ai mở gia phả này (vị trí của nó: Cài đặt → Menu và cột → Các nút phía trên). ¦ Letaknya di kanan atas, untuk siapa pun yang membuka silsilah ini (tempatnya: Pengaturan → Menu dan kolom → Tombol atas).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Không bao giờ có trên trang web, khi chia sẻ với gia đình, trong các gói, sách, chế độ ông bà hay trò chơi. ¦ Tidak pernah ada di situs web, dalam berbagi dengan keluarga, paket, buku, mode kakek-nenek, maupun permainan.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Máy tính bỏ túi cũng mở được bằng {x} (đổi trong Cài đặt → Lối tắt). Vị trí của nó trong các nút phía trên: Cài đặt → Menu và cột → Các nút phía trên. ¦ Kalkulator juga bisa dibuka dengan {x} (ubah di Pengaturan → Pintasan). Tempatnya di antara tombol atas: Pengaturan → Menu dan kolom → Tombol atas.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Chiều cao và khoảng đệm của nút: nút lớn dễ bấm trúng hơn, nhất là trên máy tính bảng; nút nhỏ chừa nhiều chỗ hơn cho nội dung. Cỡ chữ vẫn theo “Chủ đề và màu sắc”. ¦ Tinggi dan jarak dalam tombol: yang besar lebih mudah ditekan, terutama di tablet; yang kecil menyisakan lebih banyak ruang untuk isi. Ukuran huruf tetap mengikuti “Tema dan warna”.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Cùng một chủ đề cho ngày và đêm: chủ đề được chọn trong danh sách “Chủ đề”. ¦ Tema yang sama siang dan malam: yang dipilih di daftar “Tema”.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Chủ đề: sáng, tối hoặc theo giờ cố định, các chủ đề của bạn, màu chính, văn bản được chọn và thanh cuộn ¦ Tema: terang, gelap, atau pada jam tertentu, tema-temamu, warna utama, teks yang dipilih, dan bilah gulir
+Le thème choisi dans la liste « Thème » ¦ Chủ đề được chọn trong danh sách “Chủ đề” ¦ Tema yang dipilih di daftar “Tema”
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Các nút phụ (Hủy, Sửa, ＋ Thêm…); nút chính luôn được tô đặc bằng màu chính của “Chủ đề và màu sắc”. ¦ Tombol sekunder (Batal, Ubah, ＋ Tambah…); tombol utama selalu terisi penuh dengan warna utama dari “Tema dan warna”.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ Các chủ đề có trong danh sách “Chủ đề”: đánh dấu những chủ đề muốn hiện, sắp xếp bằng cách kéo ⠿ (hoặc ↑ ↓). Chủ đề của ứng dụng không xoá được: bỏ đánh dấu để ẩn chúng. Chủ đề của bạn (★, cất trong “✎ Chủ đề của tôi”) có thể sửa, đổi tên, nhân bản, xuất. ¦ Tema yang ditawarkan di daftar “Tema”: centang yang ingin ditampilkan, atur urutannya dengan menyeret ⠿ (atau ↑ ↓). Tema bawaan aplikasi tidak bisa dihapus: hapus centangnya untuk menyembunyikannya. Tema milikmu (★, disimpan di “✎ Tema saya”) bisa diubah, diganti namanya, digandakan, diekspor.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Nét, bóng và góc của hồ sơ người và động vật: khối, nút, ô nhập. Phần còn lại của ứng dụng không đổi; màu và phông chữ vẫn theo “Chủ đề và màu sắc”. ¦ Garis, bayangan, dan sudut profil orang dan hewan: blok, tombol, kolom isian. Bagian lain aplikasi tidak berubah; warna dan font tetap mengikuti “Tema dan warna”.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Khoảng cách giữa hai mục gấp đôi khoảng cách giữa hai khối: nó đi theo A2 Mật độ. Dải băng lấy màu chính của “Chủ đề và màu sắc”, màu này luôn được ưu tiên. ¦ Jarak antara dua bagian sama dengan dua kali jarak antara dua blok: mengikuti A2 Kepadatan. Spanduk memakai warna utama dari “Tema dan warna”, yang selalu diutamakan.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Dựng phim, âm thanh, chỉnh sửa ảnh, dàn trang, vẽ, trình chiếu, bảng tính, soạn thảo văn bản, trang web…: phím của riêng bạn, theo từng công cụ. ¦ Penyuntingan video, suara, retus foto, tata letak, gambar, presentasi, spreadsheet, pengolah kata, situs web…: tombol pintasmu sendiri, alat demi alat.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ Chế độ ông bà không có tham quan có hướng dẫn: hãy chuyển về chế độ đầy đủ (nút ở phía trên), rồi ❓ Trợ giúp → “▶ Tham quan có hướng dẫn”. ¦ Tidak ada tur berpemandu di mode kakek-nenek: kembali ke mode lengkap (tombol di atas), lalu ❓ Bantuan → “▶ Tur berpemandu”.
+Pas en mode consultation ni en mode grand-parent. ¦ Không có trong chế độ chỉ xem, cũng như chế độ ông bà. ¦ Tidak tersedia di mode lihat saja maupun mode kakek-nenek.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Dành cho người chưa có trong cơ sở dữ liệu, hoặc để bắt đầu từ một hồ sơ rồi đổi một chi tiết. Các trang web mở trong trình duyệt của bạn; chọn trang và thứ tự trong Cài đặt → Hồ sơ người và động vật → Internet. ¦ Untuk orang yang belum ada di basis data, atau untuk berangkat dari sebuah profil lalu mengubah satu detail. Situs-situsnya dibuka di peramban milikmu; pilihan dan urutannya diatur di Pengaturan → Profil orang dan hewan → Internet.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Chiếm thêm chiều cao; không có ảnh thì dải băng lấy màu chính (Cài đặt → Chủ đề và màu sắc). ¦ Memakan tinggi layar; tanpa foto, spanduk memakai warna utama (Pengaturan → Tema dan warna).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Chủ đề, màu, kiểu chữ, thứ tự menu và thứ tự danh sách. Tất cả được giữ trong trình duyệt này. ¦ Tema, warna, tipografi, urutan menu, dan urutan daftar. Semuanya disimpan di peramban ini.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Hãy cài đặt chúng trong Cài đặt → Hồ sơ người và động vật → Internet. ¦ Atur di Pengaturan → Profil orang dan hewan → Internet.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Đã lưu cài đặt cho mọi hồ sơ (có thể đặt ngoại lệ trong Cài đặt → Hồ sơ người và động vật → Internet). ¦ Pengaturan disimpan untuk semua profil (bisa dikecualikan di Pengaturan → Profil orang dan hewan → Internet).
+Selon le thème ¦ Theo chủ đề ¦ Sesuai tema
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Đã tạo chủ đề “{name}”: nó nằm trong danh sách “Chủ đề”, ở “✎ Chủ đề của tôi”. ¦ Tema “{name}” dibuat: ada di daftar “Tema”, di “✎ Tema saya”.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Đã nhập chủ đề “{name}”: hãy chọn nó trong danh sách “Chủ đề”. ¦ Tema “{name}” diimpor: pilih di daftar “Tema”.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Một chủ đề quy định màu của toàn bộ ứng dụng: màu chính, nền của trang, của bảng, của thẻ và đầu thẻ, chữ, và các nét bao quanh (màu và độ dày). Hãy tạo chủ đề của bạn từ một chủ đề có sẵn: nó được thêm vào danh sách “Chủ đề”, ở “✎ Chủ đề của tôi”. ¦ Sebuah tema mengatur warna seluruh aplikasi: warna utama, latar halaman, panel, kartu dan kepalanya, teks, serta garis tepi (warna dan ketebalan). Buat temamu sendiri dari tema yang sudah ada: tema itu ditambahkan ke daftar “Tema”, di “✎ Tema saya”.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Một dải màu chính (màu của “Chủ đề và màu sắc”), tiêu đề màu trắng. ¦ Pita berwarna utama (warna dari “Tema dan warna”), judul berwarna putih.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Một tấm ảnh làm hồ sơ sống động. Không có ảnh thì chữ cái đầu tên thế chỗ (dải băng lấy màu chính của “Chủ đề và màu sắc”). ¦ Foto membuat profil terasa hidup. Tanpa foto, inisial mengambil tempatnya (spanduk memakai warna utama dari “Tema dan warna”).
+le thème, la couleur principale, la police, la taille du texte… ¦ chủ đề, màu chính, phông chữ, cỡ chữ… ¦ tema, warna utama, font, ukuran teks…
+tes thèmes et leur ordre ¦ các chủ đề của bạn và thứ tự của chúng ¦ tema-temamu dan urutannya
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Tệp đã sẵn sàng: {n} mục ({p} từ cây của bạn) ¦ 📤 File siap: {n} item ({p} dari pohonmu)
+📤 Partager « {n} » ¦ 📤 Chia sẻ “{n}” ¦ 📤 Bagikan “{n}”
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Quản lý chủ đề ({n}) ¦ ⚙️ Kelola tema ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Người số 1 (Sosa 1): <b>{name}</b>{why}. Để chọn người khác: Cài đặt → Hồ sơ người và động vật → Số và khoá. ¦ ⭐ Orang no. 1 (Sosa 1): <b>{name}</b>{why}. Untuk memilih yang lain: Pengaturan → Profil orang dan hewan → Nomor dan kunci.
+📤 Partager, imprimer — « {name} » ¦ 📤 Chia sẻ, in — “{name}” ¦ 📤 Bagikan, cetak — “{name}”
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Giỏ → 📤 Chia sẻ → Gửi đến một tài khoản của trang gia đình ¦ 🧺 Keranjang → 📤 Bagikan → Kirim ke akun situs keluarga
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Chưa có người số 1 (Sosa): hãy chọn trong Cài đặt → Hồ sơ người và động vật → Số và khoá. ¦ Tidak ada orang no. 1 (Sosa): pilih di Pengaturan → Profil orang dan hewan → Nomor dan kunci.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Chưa có người số 1 (Sosa): hãy chọn người đó trước (Cài đặt → Hồ sơ người và động vật → Số và khoá). ¦ Tidak ada orang no. 1 (Sosa): pilih dulu (Pengaturan → Profil orang dan hewan → Nomor dan kunci).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Trước hết hãy chọn de cujus của bạn (Sosa số 1): Cài đặt → Hồ sơ người và động vật → Số và khoá. ¦ Pilih dulu de cujus-mu (Sosa no. 1): Pengaturan → Profil orang dan hewan → Nomor dan kunci.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Khối này được sắp xếp như các khối khác: Cài đặt → Hồ sơ người và động vật → Mục và khối. ¦ Blok ini diatur seperti blok lainnya: Pengaturan → Profil orang dan hewan → Bagian dan blok.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Hồ sơ thừa kế không được hiện trong chế độ chỉ xem, cũng như chế độ ông bà. ¦ Berkas warisan tidak ditampilkan di mode lihat saja maupun mode kakek-nenek.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Thẻ “🐾 Theo dõi động vật” đang bị ẩn. Để hiện nó: Cài đặt → Menu và cột → Menu. ¦ Tab “🐾 Pemantauan hewan” disembunyikan. Untuk menampilkannya: Pengaturan → Menu dan kolom → Menu.
+Ouvrir les réglages (Thème et couleurs) ¦ Mở cài đặt (Chủ đề và màu sắc) ¦ Buka pengaturan (Tema dan warna)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Nhiều mục đích sử dụng cùng lúc: Cài đặt → Menu và cột → Các màn hình được hiện. ¦ Beberapa kegunaan sekaligus: Pengaturan → Menu dan kolom → Layar yang ditampilkan.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Bạn có thể đổi ý sau: Cài đặt → Menu và cột → Các màn hình được hiện → “⚖️ Cất hồ sơ ở đâu”. Các hồ sơ đã mở không tự di chuyển. ¦ Kamu bisa berubah pikiran: Pengaturan → Menu dan kolom → Layar yang ditampilkan → “⚖️ Tempat menyimpan berkas”. Berkas yang sudah dibuka tidak berpindah sendiri.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ “Trang web của bạn” trong Tìm trên internet (Cài đặt → Hồ sơ người và động vật → Internet) ¦ “Situs saya” di Cari di internet (Pengaturan → Profil orang dan hewan → Internet)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Không có gì là cố định: Cài đặt → Menu và cột → Các màn hình được hiện. ¦ ℹ️ Tidak ada yang permanen: Pengaturan → Menu dan kolom → Layar yang ditampilkan.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Theo dõi chuyến bay: không có khóa thì được 500 yêu cầu mỗi ngày. Khóa miễn phí cho được nhiều hơn. ¦ Pelacakan penerbangan: tanpa kunci, 500 permintaan per hari. Kunci gratis memberi lebih banyak.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Trên adsb.lol/mmb: tạo khóa của bạn. Tên tiêu đề (header): x-api-key. ¦ Di adsb.lol/mmb: buat kuncimu. Nama header: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Đăng nhập vào Mapillary, mở “Developers”, đăng ký một ứng dụng: sao chép “Client Token” (MLY|…). Phải từ 16 tuổi trở lên. ¦ Masuk ke Mapillary, buka “Developers”, daftarkan sebuah aplikasi: salin “Client Token” (MLY|…). Usiamu harus 16 tahun atau lebih.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ Ảnh CC BY-SA (trừ khi Mapillary ghi khác) ¦ Foto CC BY-SA (kecuali Mapillary menyatakan lain)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Khóa trả phí của máy chủ công cộng, hoặc máy chủ của riêng bạn, miễn phí và không cần khóa ¦ Kunci berbayar dari server publik, atau servermu sendiri, gratis dan tanpa kunci
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Máy chủ công cộng: mua khóa trên portal.libretranslate.com. Máy chủ của bạn: chỉ cần địa chỉ, không cần khóa. ¦ Server publik: beli kunci di portal.libretranslate.com. Servermu: cukup alamatnya, tanpa kunci.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Nội dung gửi đi và câu trả lời được giữ 30 ngày để theo dõi việc lạm dụng (trừ khi “không lưu giữ”, hoặc do luật buộc) ¦ Kiriman dan jawaban disimpan 30 hari untuk memantau penyalahgunaan (kecuali “tanpa retensi”, atau kewajiban hukum)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Tùy gói của bạn, nội dung bạn gửi có thể được dùng để huấn luyện: hãy kiểm tra và từ chối trong tài khoản Mistral của bạn. Các mô hình “labs” luôn có thể dùng nội dung đó: ứng dụng loại chúng ra. ¦ Tergantung paketmu, yang kamu kirim bisa dipakai untuk pelatihan: periksa dan tolak di akun Mistral milikmu. Model “labs” selalu boleh memakainya: aplikasi tidak menyertakannya.
+Remis en place ¦ Đã đặt lại chỗ cũ ¦ Sudah dikembalikan
+📎 Une photo de l’acte (facultatif) ¦ 📎 Một ảnh chụp giấy tờ (không bắt buộc) ¦ 📎 Foto akta (opsional)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Động vật: sinh sản (động dục, lứa đẻ, đẻ trứng, vắt sữa) ¦ 🐣 Hewan: reproduksi (birahi, sekelahiran, bertelur, pemerahan susu)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Động vật: hằng ngày (tuổi, đi dạo, huấn luyện, trông giữ, tờ rơi) ¦ 🏡 Hewan: sehari-hari (umur, jalan-jalan, latihan, penitipan, poster)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Chủ đề tối chuyển cả ứng dụng sang chế độ tối (chữ sáng trên nền sẫm), giống như chủ đề “Tối”. ¦ Tema gelap mengubah seluruh aplikasi ke mode gelap (teks terang di latar gelap), seperti tema “Gelap”.
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Ảnh đường phố gần một địa điểm hoặc một ngôi nhà. Được gửi đi: một vị trí. ¦ Foto jalanan di dekat suatu tempat atau rumah. Yang dikirim: satu posisi.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Tên và biểu tượng xuất hiện ở thanh trên cùng. Để sắp xếp hoặc ẩn thẻ này giữa các thẻ khác: Cài đặt → Menu và cột → Menu. ¦ Nama dan ikonnya muncul di bilah atas. Untuk mengatur atau menyembunyikan tab itu di antara tab lain: Pengaturan → Menu dan kolom → Menu.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Sổ này đang bị khóa: hãy mở bằng mật khẩu khôi phục hoặc tờ khôi phục của bạn (Cài đặt → Sao lưu tự động). Không có gì bị thay đổi. ¦ Buku catatan ini terkunci: buka dengan kata sandi pemulihanmu atau dengan lembarmu (Pengaturan → Cadangan otomatis). Tidak ada yang diubah.
+Le parcours scolaire ¦ Quá trình học tập ¦ Riwayat sekolah
+Valeur des objets ¦ Giá trị đồ vật ¦ Nilai barang

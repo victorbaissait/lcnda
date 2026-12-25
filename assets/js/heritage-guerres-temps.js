@@ -52,7 +52,7 @@
     /* ═════════════ le fond : les contours de l'app (Natural Earth, livré) ═════════════ */
     let baseP = null;
     function base() {
-        if (!baseP) baseP = fetch('assets/data/geo/monde-50m.json', {credentials: 'same-origin'}).then(r => (r.ok ? r.json() : null)).then(j => (j?.topo ? decode(j.topo) : null)).catch(() => null);
+        if (!baseP) baseP = fetch('assets/data/geo/monde-50m.json?v=3', {credentials: 'same-origin'}).then(r => (r.ok ? r.json() : null)).then(j => (j?.topo ? decode(j.topo) : null)).catch(() => null);
         return baseP;
     }
     /** TopoJSON → trois chemins en coordonnées 0..1 : la terre (remplie), les côtes (arcs d'un seul pays), les frontières (arcs partagés) */

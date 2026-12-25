@@ -605,7 +605,8 @@ function ro_db_health(PDO $pdo): array
     usort($tables, static fn($a, $b) => $b['rows'] <=> $a['rows'] ?: strcmp($a['name'], $b['name']));
     $files = 0;
     $media = defined('MEDIA_DIR') ? ro_dir_size(MEDIA_DIR, $files, microtime(true) + 3.0) : 0;
-    return ['db_size' => $dbSize, 'wal_size' => $wal, 'free_size' => $free, 'media_size' => $media, 'media_files' => $files,
+    require_once __DIR__ . '/dates_deux_chiffres.php';
+    return ['two_digit' => dd2_list($pdo, 0, 0)['count'], 'db_size' => $dbSize, 'wal_size' => $wal, 'free_size' => $free, 'media_size' => $media, 'media_files' => $files,
         'tables' => $tables, 'rows_total' => array_sum(array_column($tables, 'rows')), 'path_name' => $path ? basename($path) : ''];
 }
 

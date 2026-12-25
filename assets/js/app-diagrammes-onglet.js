@@ -148,8 +148,9 @@
 
     /* ═════════════ la page ouverte et son adresse ═════════════ */
     let cur = {view: 'home', nav: 'all', id: 0, door: 'ask', model: -1}, lastHash = '', goPending = false, editor = null, pendingNew = null;
-    const S = {q: '', fpanel: false, F: {type: new Set(), src: new Set(), st: new Set(), use: new Set(), who: ''}, multi: false, sel: new Set(), sort: (window.LCNDA_UI?.sortOf ? window.LCNDA_UI.sortOf('diagrammes', 'recent') : 'recent')}; // le tri retenu, comme les listes H10 (« lcnda-sort:diagrammes »)
-    const NAVH = {all: '', fav: 'favoris', rec: 'recents', live: 'a-jour', frozen: 'figes', nofold: 'dossier/aucun'};
+    const S = {q: '', fpanel: false, F: {type: new Set(), src: new Set(), st: new Set(), use: new Set(), who: ''}, multi: false, sel: new Set(), sort: (window.LCNDA_UI?.sortOf ? window.LCNDA_UI.sortOf('diagrammes', 'recent') : 'recent'), // le tri retenu, comme les listes H10 (« lcnda-sort:diagrammes »)
+        kind: 'all', sortG: (window.LCNDA_UI?.sortOf ? window.LCNDA_UI.sortOf('diagrammes-graphiques', 'mine') : 'mine')}; // 💾 Enregistrées : Tout · Graphiques · Diagrammes ; les graphiques seuls : « mon ordre » au départ
+    const NAVH = {all: '', saved: 'enregistrees', fav: 'favoris', rec: 'recents', live: 'a-jour', frozen: 'figes', nofold: 'dossier/aucun'};
     function hashFor(c = cur) {
         if (c.view === 'edit' && c.id) return `#${MOD}/${c.id}`;
         if (c.view === 'create') return `#${MOD}/creer`;
@@ -249,7 +250,41 @@
         const c = await I().svgToCanvas(svg, Math.min(1, 320 / w), '#ffffff');
         const url = c.toDataURL('image/png'); thSave(key, url); return url;
     }
-    const icon = d => (d.graph ? d.icon : followId(d) ? '📈' : kindOf(d)?.icon || '📊');
+    const icon = d => (d.view ? d.vicon : d.graph ? d.icon : followId(d) ? '📈' : kindOf(d)?.icon || '📊');
+
+    /* ═════════════ 💾 « Enregistrées » (#diagrammes/enregistrees) : les vues des Graphiques et les diagrammes, dans la même liste ═════════════ */
+    const viewKind = c => {
+        const stat = c.mode === 'stats' || c.mode === 'distribution';
+        const x = stat ? (A().defaultGraphStatsItems || []).find(i => i[0] === c.statsType) : (A().orderedGraphDiagramItems?.(true) || []).find(i => i[0] === (c.mode || 'ancestors'));
+        return {vicon: stat ? '📊' : '🌳', vlabel: x ? T(stat ? x[1] : x[2]) : T('Graphique')};
+    };
+    const views = () => (A().state?.bootstrap?.savedViews || []).filter(v => v.module === 'graph')
+        .map(v => ({view: true, id: 'v:' + v.id, vid: Number(v.id), name: v.name || '', updated_at: v.updated_at || v.created_at || '', order: Number(v.sort_order) || 0, labels: v.labels || [], config: v.config || {}, ...viewKind(v.config || {})}));
+    const viewById = id => views().find(v => v.vid === Number(id)) || null;
+    const viewPerson = c => (!['stats', 'distribution', 'place_monograph'].includes(c.mode) && Number(c.personId) && A().personNameSlot ? `👤 ${A().personNameSlot(Number(c.personId))}` : '');
+    const sortNow = () => (cur.nav === 'saved' && S.kind === 'graph' ? S.sortG : S.sort);
+    const inMyOrder = () => cur.nav === 'saved' && sortNow() === 'mine' && !kiosk();
+    async function refreshViews() { await A().reloadBootstrap?.(); A().renderSidebar?.(); rerender(); }
+    async function orderViews(ids) { // mon ordre : la même règle qu'avant (10, 20, 30…)
+        for (let i = 0; i < ids.length; i++) await post('set_view_order', {id: ids[i], sort_order: (i + 1) * 10});
+        await refreshViews();
+    }
+    const myOrder = () => views().sort((a, b) => a.order - b.order || a.vid - b.vid).map(v => v.vid);
+    function viewMenu(btn, v) {
+        const ids = myOrder(), i = ids.indexOf(v.vid);
+        const move = d => () => { const x = [...ids]; x.splice(i, 1); x.splice(i + d, 0, v.vid); orderViews(x).catch(e => toast(e.message, 'error')); };
+        const items = [{icon: '↗', label: T('Ouvrir'), run: () => ext.openGraphView?.(v.vid)}];
+        if (!kiosk()) {
+            items.push({icon: '✎', label: T('Modifier'), run: () => A().openViewDialog?.('graph', v.config, v.vid, v.name)});
+            if (inMyOrder() && i > 0) items.push({icon: '↑', label: T('Monter'), run: move(-1)});
+            if (inMyOrder() && i < ids.length - 1) items.push({icon: '↓', label: T('Descendre'), run: move(1)});
+            items.push({icon: '🗑', label: T('Supprimer'), danger: true, run: () => A().deleteWithUndo?.({action: 'delete_view', body: {id: v.vid}, type: 'view', id: v.vid, message: 'Vue enregistrée supprimée', after: refreshViews})});
+        }
+        UI().menuAt?.(btn, items, {title: v.name});
+    }
+    const viewMore = v => `<button type="button" class="ib dgo-more" data-dgo-vmore="${v.vid}" aria-haspopup="menu" aria-label="${esc(T('Plus d’actions pour « {n} »', {n: v.name}))}">⋯</button>`;
+    const viewMeta = v => { const who = viewPerson(v.config); return `${esc(v.vicon)} ${esc(v.vlabel)}${who ? ' · ' + who : ''}`; };
+    const viewLabels = v => (v.labels.length && A().labelsHtml ? A().labelsHtml(v.labels) : '');
     function thumbHtml(d, small = false) {
         if (!prefs().thumbs || d.graph) return `<span class="dgo-ic" aria-hidden="true">${esc(icon(d))}</span>`;
         const url = thGet(d);
@@ -262,8 +297,10 @@
     function shown() {
         const q = fold(S.q.trim()), data = fdata(), nav = cur.nav;
         const inFold = (d, f) => { const x = data.of[String(d.id)]; return x === f || (x && fInside(data, x, f)); };
-        let l = [...dlist, ...graphs()].filter(d => {
-            if (d.graph) return nav === 'all' && !nF() && (!q || fold(d.name).includes(q));
+        const saved = nav === 'saved', only = saved ? S.kind : 'diagram';
+        let l = [...(only === 'graph' ? [] : dlist), ...(saved && only === 'diagram' ? [] : graphs()), ...(saved && only !== 'diagram' ? views() : [])].filter(d => {
+            if (d.view) return (only === 'graph' || !nF()) && (!q || fold(`${d.name} ${d.vlabel} ${d.labels.map(x => x.name).join(' ')}`).includes(q));
+            if (d.graph) return (nav === 'all' || saved) && (only === 'graph' || !nF()) && (!q || fold(d.name).includes(q));
             if (nav === 'fav' && !Number(d.favorite)) return false;
             if (nav === 'rec' && !recents().includes(d)) return false;
             if (nav === 'live' && !isLive(d)) return false; if (nav === 'frozen' && isLive(d)) return false;
@@ -278,8 +315,10 @@
             return true;
         });
         if (nav === 'rec') { const r = recents(); l.sort((a, b) => r.indexOf(a) - r.indexOf(b)); return l; }
-        if (S.sort === 'name') l.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-        else if (S.sort === 'type') l.sort((a, b) => String(kindOf(a)?.label || '').localeCompare(String(kindOf(b)?.label || ''), 'fr') || time(b.updated_at) - time(a.updated_at));
+        const sort = sortNow(), kl = d => String((d.view ? d.vlabel : kindOf(d)?.label) || '');
+        if (sort === 'mine') l.sort((a, b) => (b.view ? 1 : 0) - (a.view ? 1 : 0) || (a.view ? a.order - b.order || a.vid - b.vid : time(b.updated_at) - time(a.updated_at)));
+        else if (sort === 'name') l.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+        else if (sort === 'type') l.sort((a, b) => kl(a).localeCompare(kl(b), 'fr') || time(b.updated_at) - time(a.updated_at));
         else l.sort((a, b) => time(b.updated_at) - time(a.updated_at) || b.id - a.id);
         return l;
     }
@@ -303,10 +342,10 @@
     function shownFolders(stat) {
         const nav = cur.nav, data = fdata(), q = fold(S.q.trim());
         if (nF()) return [];
-        let l = /^f_/.test(nav) ? fChildren(data, nav) : nav === 'all' && prefs().tousFolders === 'first' ? fChildren(data, null) : [];
+        let l = /^f_/.test(nav) ? fChildren(data, nav) : (nav === 'all' || (nav === 'saved' && S.kind !== 'graph')) && prefs().tousFolders === 'first' ? fChildren(data, null) : [];
         if (q) l = l.filter(f => fold(f.name).includes(q));
         const byName = (a, b) => a.name.localeCompare(b.name, 'fr');
-        if (S.sort === 'recent') l = [...l].sort((a, b) => stat(b.id).t - stat(a.id).t || byName(a, b)); else l = [...l].sort(byName);
+        if (sortNow() === 'recent') l = [...l].sort((a, b) => stat(b.id).t - stat(a.id).t || byName(a, b)); else l = [...l].sort(byName);
         return l;
     }
     const fContent = s => `${plural(s.n, 'diagramme', 'diagrammes')}${s.m ? ' · ' + plural(s.m, 'dossier', 'dossiers') : ''}`;
@@ -322,6 +361,7 @@
     const stateBadge = d => (isLive(d) ? `<span class="ui-badge is-green">🔄 ${esc(T('À jour'))}</span>` : `<span class="ui-badge is-grey">📌 ${esc(T('Figé'))}</span>`);
     function cardHtml(d) {
         const ro = kiosk(), sel = S.sel.has(d.id);
+        if (d.view) return `<article class="dgo-card is-graph is-view" data-dgo-card="${esc(d.id)}"${inMyOrder() ? ` draggable="true" data-dgo-vdrag="${d.vid}"` : ''}><div class="dgo-th" data-dgo-vopen="${d.vid}"><span class="dgo-ic" aria-hidden="true">${esc(d.vicon)}</span></div><div class="dgo-b"><button type="button" class="dgo-name" data-dgo-vopen="${d.vid}">${esc(d.name)}</button><span class="dgo-meta">${viewMeta(d)}</span><span class="dgo-meta">📈 ${esc(T('Graphique'))} · ${when(d.updated_at)}</span><span class="dgo-used">${viewLabels(d)}</span>${viewMore(d)}</div></article>`;
         if (d.graph) return `<article class="dgo-card is-graph" data-dgo-card="${esc(d.id)}"><div class="dgo-th" data-dgo-graph="${esc(d.gid)}">${thumbHtml(d)}</div><div class="dgo-b"><button type="button" class="dgo-name" data-dgo-graph="${esc(d.gid)}">${esc(d.icon)} ${esc(d.name)}</button><span class="dgo-meta">📈 ${esc(T('Éditeur de graphiques'))}</span></div></article>`;
         const k = kindOf(d);
         return `<article class="dgo-card${sel ? ' is-sel' : ''}" data-dgo-card="${d.id}" ${ro ? '' : 'draggable="true"'}>
@@ -335,14 +375,15 @@
                 <button type="button" class="ib dgo-more" data-dgo-more="${d.id}" aria-haspopup="menu" aria-label="${esc(T('Plus d’actions pour « {n} »', {n: d.name}))}">⋯</button></div></article>`;
     }
     function listHtml(l, fl = [], stat = null) {
-        const ro = kiosk(), fr = fro(), withF = cur.nav === 'all', withC = fl.length > 0 || /^f_/.test(cur.nav);
-        const fcell = d => { if (!withF) return ''; const f = d.graph ? null : fById(folderOf(d)); return `<td class="dgo-fcol">${f ? `<button type="button" class="dgo-nm dgo-fin" data-dgo-fopen="${esc(f.id)}">${fIcon(f)} ${esc(f.name)}</button>` : '<span class="muted">—</span>'}</td>`; };
+        const ro = kiosk(), fr = fro(), withF = cur.nav === 'all' || cur.nav === 'saved', withC = fl.length > 0 || /^f_/.test(cur.nav);
+        const fcell = d => { if (!withF) return ''; const f = d.graph || d.view ? null : fById(folderOf(d)); return `<td class="dgo-fcol">${f ? `<button type="button" class="dgo-nm dgo-fin" data-dgo-fopen="${esc(f.id)}">${fIcon(f)} ${esc(f.name)}</button>` : '<span class="muted">—</span>'}</td>`; };
         const ccell = () => (withC ? '<td class="muted">—</td>' : '');
         const frow = f => { const s = stat(f.id); return `<tr class="dgo-frow2" data-dgo-frow="${esc(f.id)}" data-dgo-drop="${esc(f.id)}"${fr ? '' : ` draggable="true" data-dgo-fdrag="${esc(f.id)}"`}>${S.multi ? '<td></td>' : ''}<td></td>
                 <td><button type="button" class="dgo-nm" data-dgo-fopen="${esc(f.id)}">${fIcon(f)} ${esc(f.name)}</button></td>${withF ? '<td></td>' : ''}<td>📁 ${esc(T('Dossier'))}</td><td>${esc(fContent(s))}</td><td colspan="3"></td><td>${esc(fWhen(s))}</td>
                 <td>${fr ? '' : `<button type="button" class="ib" data-dgo-fmore="${esc(f.id)}" aria-haspopup="menu" aria-label="${esc(T('Le dossier « {f} »', {f: f.name}))}">⋯</button>`}</td></tr>`; };
         return `<div class="tw"><table class="data-table dgo-lt"><thead><tr>${S.multi ? `<th><span class="sr">${esc(T('Choisir'))}</span></th>` : ''}<th><span class="sr">${esc(T('Favori'))}</span>⭐</th><th>${esc(T('Nom'))}</th>${withF ? `<th>${esc(T('Dossier'))}</th>` : ''}<th>${esc(T('Type'))}</th>${withC ? `<th>${esc(T('Contenu'))}</th>` : ''}<th>${esc(T('Source'))}</th><th>${esc(T('État'))}</th><th>${esc(T('Utilisé dans'))}</th><th>${esc(T('Modifié'))}</th><th><span class="sr">${esc(T('Actions'))}</span></th></tr></thead><tbody>
-            ${fl.map(frow).join('')}${l.map(d => d.graph ? `<tr data-dgo-card="${esc(d.id)}">${S.multi ? '<td></td>' : ''}<td></td><td><button type="button" class="dgo-nm" data-dgo-graph="${esc(d.gid)}">${esc(d.icon)} ${esc(d.name)}</button></td>${fcell(d)}<td>📈 ${esc(T('Graphique'))}</td>${ccell()}<td colspan="5"></td></tr>`
+            ${fl.map(frow).join('')}${l.map(d => d.view ? `<tr data-dgo-card="${esc(d.id)}"${inMyOrder() ? ` draggable="true" data-dgo-vdrag="${d.vid}"` : ''}>${S.multi ? '<td></td>' : ''}<td></td><td><button type="button" class="dgo-nm" data-dgo-vopen="${d.vid}">${esc(d.name)}</button>${viewLabels(d)}</td>${fcell(d)}<td>${viewMeta(d)}</td>${ccell()}<td>📈 ${esc(T('Graphique'))}</td><td></td><td></td><td>${when(d.updated_at)}</td><td>${viewMore(d)}</td></tr>`
+                : d.graph ? `<tr data-dgo-card="${esc(d.id)}">${S.multi ? '<td></td>' : ''}<td></td><td><button type="button" class="dgo-nm" data-dgo-graph="${esc(d.gid)}">${esc(d.icon)} ${esc(d.name)}</button></td>${fcell(d)}<td>📈 ${esc(T('Graphique'))}</td>${ccell()}<td colspan="5"></td></tr>`
                 : `<tr data-dgo-card="${d.id}" class="${S.sel.has(d.id) ? 'is-sel' : ''}" ${ro ? '' : 'draggable="true"'}>${S.multi ? `<td><input type="checkbox" data-dgo-ck="${d.id}" ${S.sel.has(d.id) ? 'checked' : ''} aria-label="${esc(T('Choisir « {n} »', {n: d.name}))}"></td>` : ''}
                 <td><button type="button" class="dgo-st${Number(d.favorite) ? ' on' : ''}" data-dgo-star="${d.id}" ${ro ? 'disabled' : ''} aria-pressed="${!!Number(d.favorite)}" aria-label="${esc(Number(d.favorite) ? T('Retirer des favoris') : T('Mettre dans les favoris'))}">${Number(d.favorite) ? '★' : '☆'}</button></td>
                 <td>${prefs().thumbs ? `<span class="dgo-mini">${thumbHtml(d, true)}</span>` : ''}<button type="button" class="dgo-nm" data-dgo-open="${d.id}">${esc(d.name)}</button></td>${fcell(d)}
@@ -368,30 +409,35 @@
     const crumbHtml = (parts, drop = false) => `<nav class="dgo-crumb eyebrow" aria-label="${esc(T('Fil d’Ariane'))}"><a href="#diagrammes" data-dgo-nav="all"${drop ? ' data-dgo-drop=""' : ''}>${esc(T('Diagrammes'))}</a>${parts.map(([lab, nav]) => ` <i aria-hidden="true">›</i> ${nav ? `<a href="${esc(hashFor({view: 'home', nav}))}" data-dgo-nav="${esc(nav)}"${drop && /^f_/.test(nav) ? ` data-dgo-drop="${esc(nav)}"` : ''}>${esc(lab)}</a>` : `<span aria-current="page">${esc(lab)}</span>`}`).join('')}</nav>`;
     const navTitle = nav => {
         if (/^f_/.test(nav)) return ['📁', fById(nav)?.name || T('Dossier')];
-        return {all: ['🗂', T('Tous mes diagrammes')], fav: ['⭐', T('Favoris')], rec: ['🕘', T('Récents')], live: ['🔄', T('À jour')], frozen: ['📌', T('Figés')], nofold: ['··', T('Sans dossier')]}[nav] || ['🗂', T('Tous mes diagrammes')];
+        return {all: ['🗂', T('Tous mes diagrammes')], saved: ['💾', T('Enregistrées')], fav: ['⭐', T('Favoris')], rec: ['🕘', T('Récents')], live: ['🔄', T('À jour')], frozen: ['📌', T('Figés')], nofold: ['··', T('Sans dossier')]}[nav] || ['🗂', T('Tous mes diagrammes')];
     };
     const kioskLine = () => (kiosk() ? `<p class="dgo-kiosk">👀 ${esc(T('Mode consultation : on voit, on ouvre, on exporte (sans les personnes vivantes). Rien ne se modifie.'))}</p>` : '');
 
     /* ═════════════ l'accueil « Tous mes diagrammes » (et les dossiers, favoris, récents, à jour, figés) ═════════════ */
     function renderHome(ws) {
-        const nav = cur.nav, [ic, title] = navTitle(nav), l = shown(), ro = kiosk(), p = prefs(), isF = /^f_/.test(nav);
+        const nav = cur.nav, [ic, title] = navTitle(nav), l = shown(), ro = kiosk(), p = prefs(), isF = /^f_/.test(nav), saved = nav === 'saved', onlyG = saved && S.kind === 'graph', sort = sortNow();
+        const nG = l.filter(d => d.view || d.graph).length, nD = l.length - nG;
+        const count = !saved ? plural(l.length, 'diagramme', 'diagrammes') : S.kind === 'graph' ? plural(nG, 'graphique', 'graphiques') : S.kind === 'diagram' ? plural(nD, 'diagramme', 'diagrammes') : `${plural(nG, 'graphique', 'graphiques')} · ${plural(nD, 'diagramme', 'diagrammes')}`;
+        const kindBar = nav === 'all' || saved ? window.LCNDA_UI.segmented({cls: 'sm dgo-kind', label: T('Montrer'), items: [['all', 'Tout'], ['graph', 'Graphiques'], ['diagram', 'Diagrammes']].map(([k, lab]) => ({on: k === (saved ? S.kind : 'diagram'), attrs: `data-dgo-kind="${k}"`, html: esc(T(lab))}))}) : '';
+        const opt = (v, lab) => `<option value="${v}"${sort === v ? ' selected' : ''}>${esc(T(lab))}</option>`;
         const crumb = nav === 'all' ? [[T('Tous')]] : isF ? fPath(nav).map((f, i, a) => ['📁 ' + f.name, i < a.length - 1 ? f.id : '']) : [[title]];
         const stat = fStats(), fl = nav === 'rec' ? [] : shownFolders(stat);
-        const intro = {all: T('Tous tes diagrammes, du plus récent au plus ancien. Chacun dit d’où viennent ses chiffres et où il est posé.'), live: T('Ils relisent tes données à chaque affichage.'), frozen: T('Leurs chiffres ne bougent plus : ceux du jour où ils ont été figés.'), fav: T('Ceux que tu ouvres souvent : clique ☆ sur un diagramme.'), rec: T('Les derniers que tu as ouverts.')}[nav] || (isF ? T('Un dossier. Glisse un diagramme ici, ou « 📁 Déplacer » dans son ⋯.') : '');
+        const intro = {saved: T('Tes graphiques et tes diagrammes enregistrés, au même endroit.'), all: T('Tous tes diagrammes, du plus récent au plus ancien. Chacun dit d’où viennent ses chiffres et où il est posé.'), live: T('Ils relisent tes données à chaque affichage.'), frozen: T('Leurs chiffres ne bougent plus : ceux du jour où ils ont été figés.'), fav: T('Ceux que tu ouvres souvent : clique ☆ sur un diagramme.'), rec: T('Les derniers que tu as ouverts.')}[nav] || (isF ? T('Un dossier. Glisse un diagramme ici, ou « 📁 Déplacer » dans son ⋯.') : '');
         const fc = isF && FCOLOR.test(fById(nav)?.color || '') ? fById(nav).color : '';
         const fgrid = fl.length && p.view === 'grid' ? `<h3 class="dgo-sech">${esc(isF ? T('Sous-dossiers') : T('Dossiers'))}</h3><div class="dgo-fgrid" data-dgo-flist>${fl.map(f => folderTile(f, stat)).join('')}</div>${l.length ? `<h3 class="dgo-sech">${esc(T('Diagrammes'))}</h3>` : ''}` : '';
-        ws.innerHTML = `<section class="page dgo-page${isF ? ' dgo-infolder' : ''}" data-dgo-page="home"><header class="page-header"><div>${crumbHtml(crumb, isF && !fro())}<h2>${isF ? `<span class="ph-ico dgo-fh" aria-hidden="true">${fc ? `<span class="dgo-fsm is-big" style="--dgo-fc:${fc}"></span>` : '📁'}</span>` : `<span class="ph-ico" aria-hidden="true">${esc(ic)}</span>`}${esc(title)}</h2>${intro ? `<p>${esc(intro)}</p>` : ''}</div>
+        ws.innerHTML = `<section class="page dgo-page${isF ? ' dgo-infolder' : ''}" data-dgo-page="home"><header class="page-header"><div>${saved ? `<nav class="dgo-crumb eyebrow">${esc(T('Graphiques et diagrammes'))}</nav>` : crumbHtml(crumb, isF && !fro())}<h2>${isF ? `<span class="ui-ph-ico dgo-fh" aria-hidden="true">${fc ? `<span class="dgo-fsm is-big" style="--dgo-fc:${fc}"></span>` : '📁'}</span>` : `<span class="ui-ph-ico" aria-hidden="true">${esc(ic)}</span>`}${esc(title)}</h2>${intro ? `<p>${esc(intro)}</p>` : ''}</div>
             <div class="page-actions">${ro ? '' : isF ? `${fro() ? '' : `<button type="button" class="button secondary" data-dgo-newhere>＋ ${esc(T('Nouveau dossier ici'))}</button>`}<button type="button" class="button" data-dgo-new data-dgo-here>＋ ${esc(T('Nouveau diagramme ici'))}</button>` : `<button type="button" class="button" data-dgo-new>＋ ${esc(T('Nouveau diagramme'))}</button>`}${isF && !fro() ? `<button type="button" class="button secondary icon" data-dgo-fmore="${esc(nav)}" aria-label="${esc(T('Le dossier'))}" aria-haspopup="menu">⋯</button>` : ''}<button type="button" class="button secondary icon" data-dgo-settings aria-label="${esc(T('Réglages de l’onglet'))}" title="${esc(T('Réglages de l’onglet'))}">⚙</button></div></header>
             ${kioskLine()}
-            <div class="dgo-bar"><span class="ld-count" data-dgo-count>${esc(plural(l.length, 'diagramme', 'diagrammes'))}${fl.length ? ` · ${esc(plural(fl.length, 'dossier', 'dossiers'))}` : ''}</span>
+            <div class="dgo-bar">${kindBar}<span class="ld-count" data-dgo-count>${esc(count)}${fl.length ? ` · ${esc(plural(fl.length, 'dossier', 'dossiers'))}` : ''}</span>
                 ${window.LCNDA_UI.segmented({cls: 'sm', label: T('Affichage'), items: [{on: p.view === 'grid', attrs: 'data-dgo-view="grid"', html: `▦ ${esc(T('Vignettes'))}`}, {on: p.view === 'list', attrs: 'data-dgo-view="list"', html: `☰ ${esc(T('Liste'))}`}]})}
                 <span class="dgo-sp"></span>
-                ${nav === 'rec' ? '' : `<label class="sr" for="dgo-sort">${esc(T('Trier'))}</label><select id="dgo-sort" class="ui-select" data-dgo-sort><option value="recent"${S.sort === 'recent' ? ' selected' : ''}>${esc(T('Trier : les plus récents'))}</option><option value="name"${S.sort === 'name' ? ' selected' : ''}>${esc(T('Trier : par nom'))}</option><option value="type"${S.sort === 'type' ? ' selected' : ''}>${esc(T('Trier : par type'))}</option></select>`}
-                <button type="button" class="ui-listbar-btn" data-dgo-fpanel aria-pressed="${S.fpanel || nF() > 0}" aria-expanded="${S.fpanel}">${esc(T('Filtrer'))}${nF() ? ` (${nF()})` : ''} ▾</button>
-                ${ro ? '' : `<button type="button" class="ui-listbar-btn" data-dgo-multi aria-pressed="${S.multi}">☑ ${esc(T('Choisir'))}</button>`}</div>
-            ${S.fpanel ? filterPanel() : activeChips()}
+                ${nav === 'rec' ? '' : `<label class="sr-only" for="dgo-sort">${esc(T('Trier'))}</label><select id="dgo-sort" class="ui-select" data-dgo-sort>${saved && S.kind !== 'diagram' ? opt('mine', 'Trier : mon ordre') : ''}${opt('recent', 'Trier : les plus récents')}${opt('name', 'Trier : par nom')}${opt('type', 'Trier : par type')}</select>`}
+                ${onlyG ? '' : `<button type="button" class="ui-listbar-btn" data-dgo-fpanel aria-pressed="${S.fpanel || nF() > 0}" aria-expanded="${S.fpanel}">${esc(T('Filtrer'))}${nF() ? ` (${nF()})` : ''} ▾</button>`}
+                ${ro || onlyG ? '' : `<button type="button" class="ui-listbar-btn" data-dgo-multi aria-pressed="${S.multi}">☑ ${esc(T('Choisir'))}</button>`}</div>
+            ${onlyG ? '' : S.fpanel ? filterPanel() : activeChips()}
             ${fgrid}${l.length || fl.length ? (p.view === 'grid' ? (l.length ? `<div class="dgo-grid" data-dgo-list>${l.map(cardHtml).join('')}</div>` : `<p class="dgo-hint dgo-nodiag">${esc(T('Aucun diagramme directement dans ce dossier.'))}</p>`) : listHtml(l, fl, stat))
                 // K10 : la grande boîte commune (liste vide : « ＋ Nouveau diagramme » ; filtrée jusqu'à zéro : 🔍 « Tout effacer »)
+                : saved && !S.q && !(nF() && !onlyG) && (onlyG ? true : !dlist.length) ? A().emptyState({icon: '💾', text: onlyG ? T('Aucun graphique enregistré.') : T('Rien d’enregistré pour l’instant.'), hint: T('Règle un graphique puis enregistre-le (💾), ou crée un diagramme.')})
                 : A().emptyState({icon: nF() ? '🔍' : '📈', text: dlist.length ? T('Aucun diagramme ici.') : T('Pas encore de diagramme.'), hint: nF() ? T('Retire un filtre.') : '',
                     action: nF() ? {label: T('Tout effacer'), attrs: 'data-dgo-fclear'} : ro ? null : isF ? {label: `＋ ${T('Nouveau diagramme ici')}`, attrs: 'data-dgo-new data-dgo-here'} : {label: `＋ ${T('Nouveau diagramme')}`, attrs: 'data-dgo-new'}})}
             ${S.multi ? `<div class="dgo-selbar" role="region" aria-label="${esc(T('Diagrammes choisis'))}"><b data-dgo-seln>${esc(plural(S.sel.size, 'choisi', 'choisis'))}</b><button type="button" class="link-button" data-dgo-selall>${esc(T('Tout choisir'))}</button><span class="dgo-sp"></span>
@@ -520,7 +566,7 @@
     const DAY = 864e5;
     async function renderTrash(ws) {
         const l = await loadTrash(true), now = Date.now();
-        ws.innerHTML = `<section class="page dgo-page" data-dgo-page="trash"><header class="page-header"><div>${crumbHtml([[T('Corbeille')]])}<h2><span class="ph-ico" aria-hidden="true">🗑</span>${esc(T('Corbeille'))}</h2><p>${esc(T('Gardés 30 jours, puis effacés. Là où ils étaient posés, on voit « Diagramme à la corbeille — Remettre ».'))}</p></div>
+        ws.innerHTML = `<section class="page dgo-page" data-dgo-page="trash"><header class="page-header"><div>${crumbHtml([[T('Corbeille')]])}<h2><span class="ui-ph-ico" aria-hidden="true">🗑</span>${esc(T('Corbeille'))}</h2><p>${esc(T('Gardés 30 jours, puis effacés. Là où ils étaient posés, on voit « Diagramme à la corbeille — Remettre ».'))}</p></div>
             <div class="page-actions">${l.length ? `<button type="button" class="button secondary" data-dgo-empty>${esc(T('Vider la corbeille'))}</button>` : ''}</div></header>
             ${l.length ? `<div class="tw"><table class="data-table dgo-trash"><thead><tr><th>${esc(T('Nom'))}</th><th>${esc(T('Supprimé'))}</th><th>${esc(T('Effacé dans'))}</th><th><span class="sr">${esc(T('Actions'))}</span></th></tr></thead><tbody>
                 ${l.map(d => { const left = Math.max(0, Math.ceil((time(d.deleted_at) + 30 * DAY - now) / DAY)); return `<tr data-dgo-trow="${d.id}"><td>${esc(icon(d))} ${esc(d.name)}</td><td>${when(d.deleted_at)}</td><td>${esc(plural(left, 'jour', 'jours'))}</td><td><button type="button" class="button small secondary" data-dgo-restore="${d.id}">↺ ${esc(T('Remettre'))}</button></td></tr>`; }).join('')}</tbody></table></div>`
@@ -853,7 +899,7 @@
             st: () => grp('st', '🔄', 'À jour · 📌 Figés', dlist.length, sb('nav:live', '🔄', `<span class="dgo-lb">${esc(T('À jour'))}</span>${cnt(dlist.filter(isLive).length)}`, active) + sb('nav:frozen', '📌', `<span class="dgo-lb">${esc(T('Figés'))}</span>${cnt(dlist.filter(d => !isLive(d)).length)}`, active)),
             mod: () => grp('mod', '🧩', 'Modèles', ms.length, ms.map((m, i) => sb(`model:${i}`, num(i), `<span class="dgo-lb">${esc(R()?.KINDS?.[m.kind]?.icon || '📊')} ${esc(m.name || T('Modèle'))}</span>`, active)).join('') || `<p class="dgo-hint">${esc(T('« ⭐ Enregistrer comme modèle » dans ⚙️ Personnaliser.'))}</p>`),
             tr: () => (ro ? '' : grp('tr', '🗑', 'Corbeille', tlist ? tlist.length : 0, sb('trash', '🗑', `<span class="dgo-lb">${esc(T('Voir la corbeille'))}</span>${tlist ? cnt(tlist.length) : ''}`, active)))};
-        content.innerHTML = `${ext.graphTabs?.html?.('diagrams') || ''}<div class="side-menu mt-groups dgo-side" data-dgo-side>
+        content.innerHTML = `${ext.graphTabs?.html?.(cur.nav === 'saved' && cur.view === 'home' ? 'saved' : 'diagrams') || ''}<div class="side-menu mt-groups dgo-side" data-dgo-side>
             <input type="search" class="mt-search" data-dgo-q value="${esc(S.q)}" placeholder="${esc(T('Chercher un diagramme…'))}" aria-label="${esc(T('Chercher un diagramme'))}">
             <div class="mt-gitems dgo-top">${ro ? '' : sb('new', '＋', esc(T('Nouveau diagramme')), active)}${sb('nav:all', '🗂', `<span class="dgo-lb">${esc(T('Tous mes diagrammes'))}</span>${cnt(dlist.length)}`, active)}</div>
             ${orderedGroups().filter(g => !p.hidden.includes(g[0])).map(g => G[g[0]]()).join('')}</div>`;
@@ -902,6 +948,9 @@
         if (t.closest('[data-dgo-settings]')) return openSettings();
         const dor = t.closest('[data-dgo-doorsorder]'); if (dor && !kiosk()) return openDoorsOrder(dor);
         const gl = t.closest('[data-dgo-golink]'); if (gl) { e.preventDefault(); const [type, id, inv] = gl.dataset.dgoGolink.split(':'); return I().goLink?.(type, Number(id), Number(inv)); }
+        const kd = t.closest('[data-dgo-kind]'); if (kd) { S.kind = kd.dataset.dgoKind; S.multi = false; S.sel.clear(); if (cur.nav === 'saved') return rerender(); if (S.kind !== 'diagram') return go({view: 'home', nav: 'saved'}); return; }
+        const vm = t.closest('[data-dgo-vmore]'); if (vm) { e.stopPropagation(); const v = viewById(vm.dataset.dgoVmore); return v && viewMenu(vm, v); }
+        const vo = t.closest('[data-dgo-vopen]'); if (vo) return ext.openGraphView?.(Number(vo.dataset.dgoVopen));
         const st = t.closest('[data-dgo-star]'); if (st) { e.stopPropagation(); const d = byId(st.dataset.dgoStar); return d && star([d.id], !Number(d.favorite)); }
         const mo = t.closest('[data-dgo-more]'); if (mo) { e.stopPropagation(); const d = byId(mo.dataset.dgoMore); return d && cardMenu(mo, d); }
         const fm = t.closest('[data-dgo-fmore]'); if (fm) { e.stopPropagation(); return folderMenu(fm, fm.dataset.dgoFmore); }
@@ -913,7 +962,7 @@
         if (t.closest('[data-dgo-fclear]')) { Object.values(S.F).forEach(x => x.clear?.()); S.F.who = ''; return rerender(); }
         const f = t.closest('[data-dgo-f]'); if (f) { const k = f.dataset.dgoF, val = f.dataset.v; if (k === 'who') S.F.who = S.F.who === val ? '' : val; else if (S.F[k].has(val)) S.F[k].delete(val); else S.F[k].add(val); return rerender(); }
         if (t.closest('[data-dgo-multi]')) { S.multi = !S.multi; S.sel.clear(); return rerender(); }
-        if (t.closest('[data-dgo-selall]')) { shown().filter(d => !d.graph).forEach(d => S.sel.add(d.id)); return rerender(); }
+        if (t.closest('[data-dgo-selall]')) { shown().filter(d => !d.graph && !d.view).forEach(d => S.sel.add(d.id)); return rerender(); }
         const bk = t.closest('[data-dgo-bulk]'); if (bk) { const ids = [...S.sel]; if (!ids.length) return;
             if (bk.dataset.dgoBulk === 'del') return trash(ids);
             if (bk.dataset.dgoBulk === 'fav') return star(ids, true);
@@ -926,7 +975,7 @@
     });
     document.addEventListener('change', e => {
         if (!inPage(e)) return;
-        if (e.target.matches('[data-dgo-sort]')) { S.sort = e.target.value; window.LCNDA_UI?.setSort?.('diagrammes', S.sort); return rerender(); }
+        if (e.target.matches('[data-dgo-sort]')) { const g = cur.nav === 'saved' && S.kind === 'graph'; S[g ? 'sortG' : 'sort'] = e.target.value; window.LCNDA_UI?.setSort?.(g ? 'diagrammes-graphiques' : 'diagrammes', e.target.value); return rerender(); }
         if (e.target.matches('[data-dgo-ck]')) { const id = Number(e.target.dataset.dgoCk); if (e.target.checked) S.sel.add(id); else S.sel.delete(id); return rerender(); }
     });
     document.addEventListener('dragstart', e => {
@@ -942,6 +991,17 @@
         try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragFolder); } catch (_) {}
         f.classList.add('is-drag');
     });
+    let dragView = 0;
+    document.addEventListener('dragstart', e => { const c = inPage(e) && e.target.closest?.('[data-dgo-vdrag]'); if (!c) return; dragView = Number(c.dataset.dgoVdrag); dragIds = []; dragFolder = '';
+        try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragView)); } catch (_) {} c.classList.add('is-drag'); });
+    document.addEventListener('dragover', e => { if (dragView && inPage(e) && e.target.closest?.('[data-dgo-vdrag]')) e.preventDefault(); });
+    document.addEventListener('drop', e => {
+        const c = dragView && inPage(e) && e.target.closest?.('[data-dgo-vdrag]'); if (!c) return; e.preventDefault();
+        const to = Number(c.dataset.dgoVdrag), ids = myOrder(), from = ids.indexOf(dragView), at = ids.indexOf(to), v = dragView; dragView = 0;
+        if (from < 0 || at < 0 || from === at) return; ids.splice(from, 1); ids.splice(at, 0, v); orderViews(ids).catch(er => toast(er.message, 'error'));
+    });
+    document.addEventListener('dragend', e => { if (!dragView) return; dragView = 0; e.target.closest?.('[data-dgo-vdrag]')?.classList.remove('is-drag'); });
+    // le clic droit d’une carte ou d’une ligne ouvre son « ⋯ » : déjà fait partout par app-actions.js
     const dropTarget = e => (A().state?.module === MOD && (dragIds.length || dragFolder) ? e.target.closest?.('#workspace [data-dgo-drop], #sidebar-content [data-dgo-drop]') : null);
     document.addEventListener('dragover', e => { const r = dropTarget(e); if (!r) return; if (dragFolder && r.dataset.dgoDrop === dragFolder) return; e.preventDefault();
         document.querySelectorAll('.is-drop').forEach(x => x !== r && x.classList.remove('is-drop')); r.classList.add('is-drop'); });
@@ -956,6 +1016,8 @@
     document.addEventListener('dragend', e => { e.target.closest?.('[data-dgo-card], [data-dgo-fdrag]')?.classList.remove('is-drag'); setTimeout(() => { dragIds = []; dragFolder = ''; }, 50); document.querySelectorAll('.is-drop').forEach(x => x.classList.remove('is-drop')); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.multi && A().state?.module === MOD && cur.view === 'home' && !document.querySelector('dialog[open], .ui-actmenu')) { S.multi = false; S.sel.clear(); rerender(); } });
 
-    ext.diagrammesOnglet = {on, shown: topShown, setOn, open, edit, create, trash, restore, emptyTrash, render, sidebar, hash, refresh, saved, prefs, savePrefs, current: () => ({...cur}), go, openSettings, openReorder, commitEmpty, K_SET,
+    /** une vue des Graphiques vient d'être ajoutée ou modifiée (app.js) : la liste ouverte se redessine */
+    const viewsChanged = () => { if (A().state?.module === MOD && cur.view === 'home') rerender(); };
+    ext.diagrammesOnglet = {viewsChanged, on, shown: topShown, setOn, open, edit, create, trash, restore, emptyTrash, render, sidebar, hash, refresh, saved, prefs, savePrefs, current: () => ({...cur}), go, openSettings, openReorder, commitEmpty, K_SET,
         folders: {newFolder, moveFolderTo, deleteFolder, folderColor, folderMovePick, toggleTree}};
 })();

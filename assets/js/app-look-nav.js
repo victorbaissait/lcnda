@@ -205,12 +205,17 @@
     const NAV_KEYS = ['genealogie-menu-order', 'genealogie-menu-hidden', 'genealogie-menu-names', 'genealogie-menu-icons', 'genealogie-menu-added', 'genealogie-menu-plus', 'genealogie-menu-own-last',
         'genealogie-menu-affichage', 'genealogie-left-column', 'genealogie-topbar-buttons', 'genealogie-topbar-infos', 'genealogie-start-screen', 'genealogie-usage'];
     const NAV_DESIGN = ['navPosition', 'brandDisplay', 'sidebarPosition'];
+    // les réglages à part de certains boutons du haut (pour « ↶ Annuler »)
+    const NAV_OWN = ['genealogie-calculette', 'genealogie-verrou-bouton', 'genealogie-je-veux', 'genealogie-mode-simple', 'lcnda-mode-simple-local'];
     function navSets() { try { const a = JSON.parse(localStorage.getItem(NAV_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.name === 'string' && x.data && typeof x.data === 'object').slice(0, 40) : []; } catch (_) { return []; } }
     const writeSets = list => { try { if (list.length) localStorage.setItem(NAV_KEY, JSON.stringify(list)); else localStorage.removeItem(NAV_KEY); } catch (_) { A().toast?.(T('Enregistrement impossible : la place du navigateur est pleine ?'), 'error'); } };
     function navSnapshot() {
         const data = {}; NAV_KEYS.forEach(k => { const v = localStorage.getItem(k); data[k] = v; });
         let d = {}; try { d = JSON.parse(localStorage.getItem('genealogie-design') || '{}') || {}; } catch (_) {}
         data.design = Object.fromEntries(NAV_DESIGN.map(k => [k, d[k] ?? null]));
+        // les boutons du haut montrés : lus dans la vraie liste (🧮 🧓 🔐 🧭 ont leur réglage à eux ; un bouton ajouté plus tard est pris aussi)
+        const ap = window.LCNDA_APPARENCE;
+        if (ap?.topbarCfg) data.shown = Object.fromEntries(ap.topbarCfg().order.map(k => [k, !!ap.topbarShown(k)]));
         return data;
     }
     function navApplyNow() {
@@ -224,12 +229,14 @@
     }
     function navUse(set) {
         if (ro() || !set) return;
-        const keys = [...NAV_KEYS, 'genealogie-design'];
+        const keys = [...NAV_KEYS, 'genealogie-design', ...NAV_OWN];
         const ch = () => {
             NAV_KEYS.forEach(k => { const v = set.data[k]; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (_) {} });
             let d = {}; try { d = JSON.parse(localStorage.getItem('genealogie-design') || '{}') || {}; } catch (_) {}
             NAV_DESIGN.forEach(k => { const v = set.data.design?.[k]; if (v == null) delete d[k]; else d[k] = v; });
             try { localStorage.setItem('genealogie-design', JSON.stringify(d)); } catch (_) {}
+            const ap = window.LCNDA_APPARENCE; // une navigation gardée avant ne connaît pas « shown » : ces boutons-là restent comme ils sont
+            if (ap?.topbarShown) Object.entries(set.data.shown || {}).forEach(([k, on]) => { if (ap.topbarShown(k) !== !!on) ap.topbarSetShown(k, !!on); });
             navApplyNow();
         };
         if (A().undoLocalChange) A().undoLocalChange(T('🧭 Navigation « {name} » utilisée.', {name: set.name}), keys, ch, () => navApplyNow()); else ch();

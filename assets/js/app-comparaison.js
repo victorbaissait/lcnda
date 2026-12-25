@@ -214,7 +214,7 @@
         $('[data-cmp-merge-cancel]', box)?.addEventListener('click', () => { mergeOpen = false; $('#cmp-merge-slot').innerHTML = ''; });
         $('[data-cmp-merge-run]', box)?.addEventListener('click', () => runMerge(left, right, box));
     }
-    /** la fusion : merge_people (tout passe sur la fiche gardée), puis les valeurs choisies sur la fiche gardée, puis les événements en double retirés (↶) */
+    /** la fusion : merge_people (tout passe sur la fiche gardée, avec les valeurs choisies, sans les événements en double) ; « ↶ Annuler » remet tout */
     async function runMerge(left, right, box) {
         if (kiosk()) return;
         const keepA = ($('input[name="merge-keep"]:checked', box)?.value || 'a') === 'a';
@@ -222,29 +222,36 @@
         const choices = {fields: {}, drop: []};
         $$('[data-merge-field]', box).forEach(tr => { const v = $('input:checked', tr)?.value; const f = tr.dataset.mergeField; choices.fields[f] = (v === 'a' ? left : right).person[f] ?? ''; });
         $$('[data-merge-event]', box).forEach(tr => { const v = $('input:checked', tr)?.value; if (v === 'a') choices.drop.push(Number(tr.dataset.evB)); else if (v === 'b') choices.drop.push(Number(tr.dataset.evA)); });
-        const ok = await A().confirmBox?.({title: T('Fusionner les deux fiches ?'), message: T('« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée.', {a: personName(target.person), b: personName(source.person)}), okLabel: T('🔀 Fusionner'), danger: true});
+        const ok = await A().confirmBox?.({title: T('Fusionner les deux fiches ?'), message: T('« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler.', {a: personName(target.person), b: personName(source.person)}), okLabel: T('🔀 Fusionner'), danger: true});
         if (!ok) return;
         const tid = Number(target.person.id), sid = Number(source.person.id);
-        try { await api('merge_people', {}, {method: 'POST', body: {target_id: tid, source_id: sid}}); }
-        catch (error) { toast(error.message, 'error'); return; }
-        // les valeurs choisies (seulement celles qui changent la fiche gardée)
+        // les valeurs choisies (seulement celles qui changent la fiche gardée) et les événements en double partent avec la fusion : « ↶ Annuler » reprend tout
         const patch = {}; Object.entries(choices.fields).forEach(([f, v]) => { if (String(v ?? '') !== String(target.person[f] ?? '')) patch[f] = v; });
-        if (Object.keys(patch).length) {
-            try {
-                const fresh = (await api('comparison', {a: tid, b: 0})).left?.person || target.person;
-                const keep = {}; ['outside_genealogy', 'is_artist', 'artist_discipline', 'artist_events_display', 'show_military_block'].forEach(k => { keep[k] = fresh[k] ?? ''; });
-                await api('save_person', {}, {method: 'POST', body: {id: tid, ...keep, ...patch}});
-            } catch (error) { toast(T('Fusion faite, mais une valeur n’a pas pu être reprise : {err}', {err: error.message}), 'error'); }
-        }
-        const dropped = [];
-        for (const id of choices.drop.filter(Boolean)) { try { await api('delete_event', {}, {method: 'POST', body: {id}}); dropped.push(id); } catch (_) { /* déjà parti avec un couple fusionné */ } }
+        const merge = () => api('merge_people', {}, {method: 'POST', body: {target_id: tid, source_id: sid, fields: patch, drop_events: choices.drop.filter(Boolean)}});
+        let done;
+        try { done = await merge(); }
+        catch (error) { toast(error.message, 'error'); return; }
+        const res = done?.result || done || {};
+        const show = async () => { try { await A().reloadBootstrap?.(); } catch (_) {} renderSidebar(); await renderComparison(); };
         const c = cmp(); c.left = tid; c.leftName = personName(target.person); c.right = 0; c.rightName = ''; mergeOpen = false; persistUiState();
-        try { await A().reloadBootstrap?.(); } catch (_) {}
-        renderSidebar(); await renderComparison();
-        const again = async () => { renderSidebar(); await renderComparison(); };
-        if (dropped.length) A().undoToast?.(T('Fiches fusionnées : {n} événement(s) en double retiré(s)', {n: dropped.length}), {undoneText: T('événements en double remis'), undo: async () => { for (const id of dropped) await api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'event', entity_id: id}}); await again(); }, redo: async () => { for (const id of dropped) await api('delete_event', {}, {method: 'POST', body: {id}}); await again(); }});
-        else toast(T('Fiches fusionnées.'));
+        await show();
+        window.LCNDA_EXT.mergeUndoToast(Number(res.dropped) ? T('Fiches fusionnées : {n} événement(s) en double retiré(s)', {n: Number(res.dropped)}) : T('Fiches fusionnées.'), res.change_id, merge, show);
     }
+
+    /** 🔀 le message « ↶ Annuler » d'une fusion (aussi pour la fusion depuis les doublons, heritage-more.js) ; « ↷ Rétablir » refusionne */
+    (window.LCNDA_EXT = window.LCNDA_EXT || {}).mergeUndoToast = (message, changeId, merge, after) => {
+        let id = changeId;
+        A().undoToast?.(message, {
+            undoneText: T('les deux fiches sont de nouveau là'),
+            undo: async () => {
+                const r = await api('restore_change', {}, {method: 'POST', body: {id}}); await after?.();
+                const kept = (r?.result || r)?.kept || [];
+                if (kept.length) setTimeout(() => toast(T('Fait depuis la fusion et gardé : {list}', {list: kept.join(' · ')}), 'error'), 50);
+                return r;
+            },
+            redo: async () => { const r = await merge(); id = (r?.result || r)?.change_id; await after?.(); },
+        });
+    };
 
     /* ═════ 📜 Comparer une personne avec un acte transcrit ═════ */
     async function renderComparisonAct(token) {

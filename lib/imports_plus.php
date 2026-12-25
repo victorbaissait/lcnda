@@ -223,6 +223,8 @@ function releves_check(PDO $pdo, array $d): array
  */
 function releves_import(PDO $pdo, array $d): array
 {
+    require_once __DIR__ . '/dates_deux_chiffres.php';
+    $lastEvent = (int) $pdo->query('SELECT COALESCE(max(id),0) FROM events')->fetchColumn(); // 📅 années à deux chiffres reçues
     $acts = ip_releves_acts($d['acts'] ?? null);
     $links = is_array($d['links'] ?? null) ? $d['links'] : [];
     $label = ip_txt($d['label'] ?? '', 120) ?: 'relevés';
@@ -319,7 +321,7 @@ function releves_import(PDO $pdo, array $d): array
     $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label, 'links_before' => import_links_changed($pdo, $kin), 'releves' => ['digests' => $newDigests, 'lines' => $range('archive_digest_transcription_lines', $lines0), 'people' => $range('archive_digest_people', $people0)]]);
     log_change($pdo, 'archive_digest', $target ?: ($newDigests[0] ?? 0), 'create', 'Relevés importés depuis « ' . $label . ' » : ' . ip_plural(count($acts), 'acte', 'actes'));
     $people = 0; foreach ($acts as $a) { $people += count($a['people']); }
-    return ['acts' => count($acts), 'people' => $people, 'created' => $created, 'linked' => $linked, 'events' => $eventsAdded, 'families' => $families, 'digests' => $target ? [$target] : $newDigests, 'skipped' => array_slice(array_values(array_unique($skipped)), 0, 50), 'undo' => $undo];
+    return ['acts' => count($acts), 'people' => $people, 'created' => $created, 'linked' => $linked, 'events' => $eventsAdded, 'families' => $families, 'digests' => $target ? [$target] : $newDigests, 'skipped' => array_slice(array_values(array_unique($skipped)), 0, 50), 'undo' => $undo, 'two_digit' => dd2_list($pdo, $lastEvent)];
 }
 
 /** ↶ Annuler un import de relevés : ses lignes, ses personnes relevées, ses dépouillements créés, puis les fiches créées. */
@@ -393,6 +395,8 @@ function people_table_check(PDO $pdo, array $d): array
 /** Étape 3 : les fiches, leurs événements et les familles ; same : {k: id} pour « c'est la même personne » (rien n'est créé pour elle). */
 function people_table_import(PDO $pdo, array $d): array
 {
+    require_once __DIR__ . '/dates_deux_chiffres.php';
+    $lastEvent = (int) $pdo->query('SELECT COALESCE(max(id),0) FROM events')->fetchColumn(); // 📅 années à deux chiffres reçues
     [$persons, $families] = ip_people_plan($d);
     $same = is_array($d['same'] ?? null) ? $d['same'] : [];
     $label = ip_txt($d['label'] ?? '', 120) ?: 'tableau';
@@ -446,7 +450,7 @@ function people_table_import(PDO $pdo, array $d): array
     if (function_exists('gedimport_rebuild_search')) { gedimport_rebuild_search($pdo); }
     $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label, 'links_before' => import_links_changed($pdo, $kin)]);
     log_change($pdo, 'meta', 0, 'create', 'Tableau « ' . $label . ' » importé : ' . ip_plural($created, 'fiche créée', 'fiches créées') . ', ' . ip_plural($fams, 'famille', 'familles'));
-    return ['created' => $created, 'linked' => $linked, 'events' => $events, 'families' => $fams, 'skipped' => array_slice($skipped, 0, 50), 'undo' => $undo];
+    return ['created' => $created, 'linked' => $linked, 'events' => $events, 'families' => $fams, 'skipped' => array_slice($skipped, 0, 50), 'undo' => $undo, 'two_digit' => dd2_list($pdo, $lastEvent)];
 }
 
 // ─── 3. Sources ↔ RIS et BibTeX ────────────────────────────────────────────────────────────────────────────

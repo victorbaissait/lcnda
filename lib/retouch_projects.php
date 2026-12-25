@@ -29,7 +29,7 @@ function retouch_project_get(PDO $pdo, int $id): array
     $s->execute([$id]);
     $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Projet introuvable.'); }
-    return ['id' => (int) $r['id'], 'name' => $r['name'], 'media_id' => (int) $r['media_id'], 'source' => $r['source'], 'media_title' => (string) ($r['media_title'] ?? ''), 'updated_at' => $r['updated_at'], 'project' => json_decode((string) $r['data_json'], true) ?: new stdClass()];
+    return ['id' => (int) $r['id'], 'name' => $r['name'], 'media_id' => (int) $r['media_id'], 'source' => $r['source'], 'media_title' => (string) ($r['media_title'] ?? ''), 'updated_at' => $r['updated_at'], 'rev' => vl_rev($pdo, 'retouch_projects', $id), 'project' => json_decode((string) $r['data_json'], true) ?: new stdClass()];
 }
 
 function save_retouch_project(PDO $pdo, array $data): array
@@ -50,6 +50,7 @@ function save_retouch_project(PDO $pdo, array $data): array
     $json = json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($json === false) { throw new RuntimeException('Projet illisible.'); }
     if (strlen($json) > RETOUCH_PROJECT_MAX) { throw new RuntimeException('Projet trop lourd (40 Mo au plus) : retire des sélections ou des masques.'); }
+    $kept = vl_check($pdo, 'retouch_projects', $id, $data);
     if ($id) {
         $s = $pdo->prepare('UPDATE retouch_projects SET name=?, media_id=?, source=?, thumb=?, data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?');
         $s->execute([$name, $media, $source, $thumb, $json, $id]);
@@ -59,16 +60,17 @@ function save_retouch_project(PDO $pdo, array $data): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'meta', 0, ($data['id'] ?? 0) ? 'update' : 'create', 'Projet de retouche enregistré : ' . $name);
-    return ['id' => $id, 'name' => $name];
+    return ['id' => $id, 'name' => $name, 'rev' => vl_rev($pdo, 'retouch_projects', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function rename_retouch_project(PDO $pdo, array $data): array
 {
     $id = safe_int($data['id'] ?? 0); $name = retouch_project_name($data['name'] ?? '');
     if ($name === '') { throw new RuntimeException('Donne un nom au projet.'); }
+    $avant = vl_rev($pdo, 'retouch_projects', $id);
     $s = $pdo->prepare('UPDATE retouch_projects SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$name, $id]);
     if (!$s->rowCount()) { throw new RuntimeException('Projet introuvable.'); }
-    return ['id' => $id, 'name' => $name];
+    return ['id' => $id, 'name' => $name, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'retouch_projects', $id)];
 }
 
 function delete_retouch_project(PDO $pdo, array $data): array

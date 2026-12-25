@@ -322,6 +322,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         const D = 'dialog.cvr-dlg[open]';
         const openFor = async (ids, o = {}) => { await page.evaluate(async ({ ids, o }) => { const rows = await Promise.all(ids.map(id => window.LCNDA_APP.api('picker_search', { kind: 'media', ids: String(id), limit: 1 }).then(r => (r.groups || []).flatMap(g => g.items || [])[0]))); window.LCNDA_EXT.openConvert(rows, o); }, { ids, o }); await page.waitForSelector(`${D} [data-cv-go]:not([disabled])`, { timeout: 30000 }); };
         const closeD = async () => { await page.evaluate(() => document.querySelectorAll('dialog.cvr-dlg[open]').forEach(d => d.close())); await page.waitForTimeout(150); };
+        const recu = () => page.waitForFunction(() => window.__dl.length > 0, null, { timeout: 60000 }); // le fichier téléchargé est relu en entier avant d'être noté
         const finish = () => page.waitForFunction(() => { const d = document.querySelector('dialog.cvr-dlg[open]'); return d && d._cv && !d._cv.state.running && d._cv.stored !== null; }, null, { timeout: 60000 });
         // une photo, « 🪶 Plus léger » → « 📧 mail », copie à côté
         await openFor([m1]);
@@ -362,7 +363,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         await openFor([m1]); ok(await page.getAttribute(`${D} [data-cv-advbox]`, 'open') !== null, 'réglages avancés : rouverts la fois suivante');
         // juste télécharger
         await page.click(`${D} [data-cv-mode="format"]`); await page.check(`${D} [name=cv-out][value=png]`); await page.check(`${D} [name=cv-orig][value=download]`);
-        before = nMedia(); await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish();
+        before = nMedia(); await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish(); await recu();
         const dl1 = await page.evaluate(() => window.__dl.map(d => [d.name, d.head.slice(1, 4)]));
         ok(nMedia() === before && dl1.length === 1 && /\.png$/.test(dl1[0][0]) && Buffer.from(dl1[0][1]).toString() === 'PNG', 'juste télécharger : un PNG, rien dans la base');
         await page.click(`${D} .cvr-foot [data-cv-close]`);
@@ -370,7 +371,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         await openFor([m1, m2]);
         ok(/Les mêmes réglages pour les 2/.test(await page.textContent(D)) && /Convertir les 2/.test(await page.textContent(`${D} [data-cv-go]`)), 'plusieurs fichiers : la même fenêtre, « ▶ Convertir les 2 »');
         await page.click(`${D} [data-cv-mode="format"]`); await page.check(`${D} [name=cv-out][value=jpg]`); await page.check(`${D} [name=cv-orig][value=download]`);
-        await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish();
+        await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish(); await recu();
         const dl2 = await page.evaluate(() => window.__dl.map(d => [d.name, d.head.slice(0, 2)]));
         ok(dl2.length === 1 && /\.zip$/.test(dl2[0][0]) && Buffer.from(dl2[0][1]).toString() === 'PK', 'plusieurs fichiers téléchargés : un ZIP');
         await page.click(`${D} .cvr-foot [data-cv-close]`);
@@ -416,7 +417,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
         await page.waitForSelector(`${D} [data-cv-go]:not([disabled])`);
         ok(/CONVERTISSEUR/.test(await page.textContent(`${D} .eyebrow`)) && /rien n’entre dans ta base/.test(await page.textContent(D)) && await page.isVisible(`${D} [data-cv-adddocs]`), 'depuis l’outil : rien dans la base, sauf « ＋ Ajouter aussi à mes documents »');
         await page.click(`${D} [data-cv-mode="format"]`); await page.check(`${D} [name=cv-out][value=jpg]`);
-        await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish();
+        await page.evaluate(() => { window.__dl.length = 0; }); await page.click(`${D} [data-cv-go]`); await finish(); await recu();
         ok(nMedia() === before && (await page.evaluate(() => window.__dl.length)) === 1 && /\.zip$/.test(await page.evaluate(() => window.__dl[0].name)), 'l’outil : ⤓ un ZIP pour 2 fichiers, rien dans la base');
         await page.click(`${D} .cvr-foot [data-cv-close]`);
         await page.setInputFiles('dialog.cv-tooldlg[open] [data-cv-input]', [{ name: 'c.png', mimeType: 'image/png', buffer: png }]);

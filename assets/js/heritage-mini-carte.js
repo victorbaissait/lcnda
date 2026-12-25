@@ -117,8 +117,8 @@
         return {arcs, labels};
     }
     const LAYERS = {
-        world110: {url: 'assets/data/geo/monde-110m.json', src: 'ne'},
-        world50: {url: 'assets/data/geo/monde-50m.json', src: 'ne'},
+        world110: {url: 'assets/data/geo/monde-110m.json?v=3', src: 'ne'},
+        world50: {url: 'assets/data/geo/monde-50m.json?v=3', src: 'ne'},
         nuts2: {url: 'assets/data/geo/eu-nuts2.json', src: 'nuts', skip: p => p.p === 'FR' || /^FR/.test(String(p.i || ''))},
         frReg: {url: 'assets/data/geo/fr-regions.json', src: 'ign'},
         frDep: {url: 'assets/data/geo/fr-departements.json', src: 'ign'},

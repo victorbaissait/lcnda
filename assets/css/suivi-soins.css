@@ -92,3 +92,10 @@
 }
 /* ═════ Mode sombre automatique (scripts/build-dark-css.py, ne pas modifier à la main) ═════ */
 /* ═════ fin du mode sombre automatique ═════ */
+
+/* ═════ 🩺 « Soins », une partie du bloc « 🩺 Santé » ═════ */
+.ss-carepart { border-top: 2px solid var(--ink); margin-top: 12px; padding-top: 10px; min-width: 0; }
+.ss-carepart:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.ss-carepart:first-child:not(:last-child) { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 2px solid var(--ink); }
+.ss-carepart-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.ss-carepart-head h4 { margin: 0; font-size: 1.1rem; }

@@ -159,6 +159,7 @@ function adnl_throttle(): void
 /** une requête SPARQL → les lignes (« bindings » aplatis) ; le dossier des essais remplace le réseau */
 function adnl_sparql(string $query, string $testName): array
 {
+    if (function_exists('lcnda_net_guard')) { lcnda_net_guard(); }
     $dir = (string) getenv('LCNDA_TEST_BNF_DIR');
     if (getenv('GENEALOGY_TEST') === '1' && $dir !== '') {
         @file_put_contents($dir . '/calls.log', $testName . "\t" . preg_replace('/\s+/', ' ', $query) . "\n", FILE_APPEND);
@@ -244,7 +245,7 @@ function adnl_lookup(PDO $pdo, int $pid, bool $fresh = false, bool $cachedOnly =
     if ($p['why'] !== '') { return $base; }
     $key = 'a1|' . adnl_fold($p['last']) . '|' . adnl_fold($p['first']) . '|' . $p['birth'];
     $s = $pdo->prepare('SELECT body, fetched_at FROM adn_livres_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
-    if ($r && !$fresh && (int) $r['fetched_at'] > time() - ADNL_TTL) {
+    if ($r && !$fresh && ($cachedOnly || (int) $r['fetched_at'] > time() - ADNL_TTL)) {
         $cands = json_decode((string) $r['body'], true) ?: []; $at = (int) $r['fetched_at']; $base['cached'] = true;
     } elseif ($cachedOnly) {
         return $base;

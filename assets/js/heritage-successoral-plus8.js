@@ -139,7 +139,7 @@
     const readyWhere = () => cfg().ready_where !== 'notary';
     function readyPrint(D, R, P_) {
         const Rd = readyOf(D, R, P_);
-        const html = `<h1 style="font-size:15pt">${esc(i18n('🚦 Prêt pour le notaire'))} — ${esc(D.number)}</h1><p>${esc(i18n('{n} prêts sur {m}', {n: Rd.ready, m: Rd.total}))}</p>
+        const html = `<h1 style="font-size:15pt">${esc(i18n('🚦 Prêt pour le notaire'))} — ${esc(D.number)}</h1><p>${esc(i18n('{n} prêts sur {m}', {n: Rd.ready, m: Rd.total}))}</p>${window.LCNDA_SUCC_CORE.confirmBlock(R)}
             <table style="border-collapse:collapse;width:100%;font-size:9.5pt" border="1" cellpadding="4"><thead><tr><th>${esc(i18n('Héritier'))}</th>${C().CELLS.map(([, ic, l]) => `<th>${ic} ${esc(i18n(l))}</th>`).join('')}<th>${esc(i18n('Feu', {ctx: 'status-light'}))}</th></tr></thead>
             <tbody>${Rd.rows.map(r => `<tr${r.gone ? ' style="color:#777"' : ''}><td>${esc(r.name)}<br><small>${esc(r.kin)} · ${esc(r.share)}</small></td>${C().CELLS.map(([k]) => `<td>${ICON[r.cells[k].lvl]} ${esc(r.cells[k].txt)}</td>`).join('')}<td>${esc(r.label)}</td></tr>`).join('')}</tbody></table>`;
         UI().openPrintDialog({title: i18n('Prêt pour le notaire — {n}', {n: D.number}), key: 'succ-p8-ready', paper: 'A4', photos: false, html: `<section data-k-page style="font:10pt/1.4 Georgia,serif">${html}</section>`});
@@ -466,7 +466,7 @@
     }
     const P = (ps, text) => ({ps, text});
     function anonLayout(M) {
-        toLayout(M.title, [P('ps-chapter', M.title), P('ps-subtitle', M.made), P('ps-head', i18n('Le défunt')), P('ps-body', M.dec), P('ps-head', i18n('Héritiers et parts (indicatif)')),
+        toLayout(M.title, [P('ps-chapter', M.title), P('ps-subtitle', M.made), P('ps-head', i18n('Le défunt')), P('ps-body', M.dec), P('ps-head', i18n('Héritiers et parts (indicatif)')), ...(M.confirm || []).map(c => P('ps-body', `⚖️ ${c}`)),
             ...M.rows.map(r => ({ps: 'ps-list', lead: '•', text: `${r.who} — ${[r.kin, r.line].filter(Boolean).join(', ')} : ${r.share}`})), P('ps-head', i18n('Pièces')), P('ps-body', M.pieces || '—'), ...(M.question ? [P('ps-head', i18n('Ma question')), P('ps-body', M.question)] : [])], {svg: C().anonTreeSvg(M.tree)});
     }
     function idLayout(D, pid, meta) {
@@ -477,7 +477,7 @@
     }
     function readyLayout(D, R, P_) {
         const Rd = readyOf(D, R, P_);
-        toLayout(i18n('Prêt pour le notaire — {n}', {n: D.number}), [P('ps-chapter', i18n('🚦 Prêt pour le notaire')), P('ps-subtitle', i18n('{n} prêts sur {m}', {n: Rd.ready, m: Rd.total})),
+        toLayout(i18n('Prêt pour le notaire — {n}', {n: D.number}), [P('ps-chapter', i18n('🚦 Prêt pour le notaire')), P('ps-subtitle', i18n('{n} prêts sur {m}', {n: Rd.ready, m: Rd.total})), ...(R.confirm || []).map(c => P('ps-body', `⚖️ ${c}`)),
             ...Rd.rows.flatMap(r => [P('ps-head', `${r.name} — ${r.label}`), ...C().CELLS.map(([k, ic, l]) => ({ps: 'ps-list', lead: ICON[r.cells[k].lvl], text: `${ic} ${i18n(l)}${r.cells[k].txt ? ' : ' + r.cells[k].txt : ''}`}))])]);
     }
     function comoLayout(D, same, pick) {

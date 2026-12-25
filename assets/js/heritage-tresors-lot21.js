@@ -118,7 +118,7 @@
     /** un portrait ou les initiales dans un cadre carré */
     H.face = (T, p, x, y, w, h) => { const u = T.portraitUrl(p); const ini = H.x(`${(p.first || '?')[0]}${(p.last || '')[0] || ''}`);
         return u ? `<image href="${esc(u)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#111" stroke-width="0.6"/>`
-            : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f1ece0" stroke="#111" stroke-width="0.6"/><text x="${x + w / 2}" y="${y + h / 2 + h * 0.12}" text-anchor="middle" font-size="${H.r(h * 0.34)}" fill="#8a6b3a">${ini}</text>`; };
+            : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f1ece0" stroke="#111" stroke-width="0.6"/><text x="${x + w / 2}" y="${y + h / 2 + h * 0.12}" text-anchor="middle" font-size="${H.r(h * 0.34)}" fill="#000000">${ini}</text>`; };
     /** une liste de mots tirés de l'arbre (prénoms, noms, lieux, métiers), en capitales sans accents */
     H.words = (T, tr, {min = 3, max = 12} = {}) => {
         const out = new Map(), add = (w, kind) => { const u = H.up(w); if (u.length >= min && u.length <= max && !out.has(u)) out.set(u, kind); };

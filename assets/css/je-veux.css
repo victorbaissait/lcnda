@@ -1,5 +1,8 @@
 /* 🧭 Je veux… (app-je-veux.js, app-je-veux-ui.js ; maquette docs/design/je-veux.html) — mêmes jetons que l'app, clair et sombre. */
 .jv-page, .jv-list, .jv-settings { min-width: 0; }
+/* « ⚙️ Réglages avancés ▸ » : le titre se clique, rien de collé */
+.jv-adv > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.jv-adv > p { margin: 6px 0; }
 .jv-k { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--line-color, #d6d6d6); padding: 3px 10px; font: 600 12px/1.35 var(--font-family, system-ui, sans-serif); background: var(--card-bg, #fff); border-radius: 999px; color: var(--ink, #111); cursor: pointer; white-space: normal; text-align: left; max-width: 100%; min-height: 28px; }
 .jv-k:hover { border-color: var(--blue-bright, #055dff); }
 .jv-k[aria-pressed="true"] { background: var(--blue-soft, #eaf1ff); border-color: var(--blue-bright, #055dff); color: var(--blue, #0066cc); }

@@ -365,7 +365,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         await t('7. défauts du site avec les nouvelles clés : définis, sans secret, puis appliqués d’un clic', async () => {
             await setMany(pa); await pa.waitForTimeout(1300);
             await toApparence(pa); await pa.locator('#save-site-defaults').click();
-            await pa.locator('.toast', {hasText: 'défaut du site'}).last().waitFor();
+            await pa.locator('.toast', {hasText: 'aux autres appareils'}).last().waitFor();
             const cfg = [path.join(A.dir, 'config', 'site-defaults.json'), path.join(A.dir, 'site-defaults.json')].find(f => fs.existsSync(f)) || (() => { const all = []; const walk = d => fs.readdirSync(d, {withFileTypes: true}).forEach(e => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/site.?defaults.*\.json$/.test(e.name)) all.push(p); }); walk(A.dir); return all[0]; })();
             assert.ok(cfg, 'fichier des défauts du site');
             const txt = fs.readFileSync(cfg, 'utf8'), st = JSON.parse(txt).settings;

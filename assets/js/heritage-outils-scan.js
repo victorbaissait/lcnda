@@ -195,9 +195,10 @@
     const segOn = (root, sel, val, attr) => root.querySelectorAll(sel).forEach(b => UI().segMark ? UI().segMark(b, b.dataset[attr] === val) : b.classList.toggle('is-active', b.dataset[attr] === val));
 
     /** enregistrer le projet d'un outil → id */
-    async function saveProject(kind, st, doc, thumb, info) {
+    async function saveProject(kind, st, doc, thumb, info, reopen) {
         const mark = st.dirty = st.dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
-        const r = await post('scan_tool_write', {op: 'save', id: st.id || 0, kind, name: st.name, doc, thumb, info});
+        const r = await st.lu.save({id: () => st.id || 0, name: () => st.name, send: (i, n, more) => post('scan_tool_write', {op: 'save', id: i, kind, name: n, doc, thumb, info, ...more}), adopt: (i, n) => { st.name = n; }, reopen});
+        if (!r) { st.dirty = st.dirty || mark; return 0; } // rien n'est enregistré ici
         st.id = Number((r?.result || r).id) || st.id; if (st.dirty === mark) st.dirty = false; return st.id;
     }
     /** fermer : si rien n'est enregistré, « ↶ Rouvrir » (jamais « Es-tu sûr ? ») */
@@ -216,7 +217,7 @@
     async function openScanner(o = {}) {
         let rec = null;
         if (o.id) { try { rec = (await api('scan_tool_project', {id: o.id})).project; } catch (e) { return toast(e.message, 'error'); } }
-        const st = {id: rec?.id || o.keepId || 0, name: rec?.name || o.name || T('Scan'), pages: (rec?.doc?.pages || []).map(cleanPage).filter(Boolean), cur: 0, view: 'corners', dirty: false, grab: -1};
+        const st = {lu: o.lu || A().versionLue(rec?.rev), id: rec?.id || o.keepId || 0, name: rec?.name || o.name || T('Scan'), pages: (rec?.doc?.pages || []).map(cleanPage).filter(Boolean), cur: 0, view: 'corners', dirty: false, grab: -1};
         const MODES = [['color', T('Couleur')], ['gray', T('Gris')], ['bw', T('Noir et blanc lisible')]];
         const bar = `${seg([{on: true, attrs: 'data-sc-view="corners"', html: `◰ ${esc(T('Les coins'))}`, title: T('Régler les 4 coins sur la photo')}, {attrs: 'data-sc-view="result"', html: `▣ ${esc(T('Le résultat'))}`, title: T('La page remise à plat')}], T('Ce qui est affiché'), 'data-tb="views"')}
             <button type="button" class="button small secondary" data-sc="auto" title="${esc(T('Trouver tout seul les bords du document'))}">🔍 ${esc(T('Trouver les bords'))}</button>
@@ -325,10 +326,10 @@
             async pdfDownload() { if (!needPages()) return; saveBlob(await makePdfBlob(), `${slug(sh.name() || st.name)}.pdf`); },
         };
         const run = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message || String(e), 'error'); sh.busy(''); return null; } };
-        const reopen = () => openScanner({keepId: st.id, name: st.name, pages: st.pages, onClose: o.onClose});
+        const reopen = () => openScanner({lu: st.lu, keepId: st.id, name: st.name, pages: st.pages, onClose: o.onClose});
         async function save() {
             st.name = sh.name() || st.name; sh.status('saving');
-            try { await saveProject('scan', st, {pages: st.pages}, thumbOf(resultCanvas || srcCanvas), A().plural ? A().plural(st.pages.length, 'page') : `${st.pages.length} pages`); sh.status('saved'); o.onSaved?.(st.id); }
+            try { if (!await saveProject('scan', st, {pages: st.pages}, thumbOf(resultCanvas || srcCanvas), A().plural ? A().plural(st.pages.length, 'page') : `${st.pages.length} pages`, () => { st.dirty = false; sh.dlg.close(); openScanner({id: st.id, onClose: o.onClose, onSaved: o.onSaved}); })) return; sh.status('saved'); o.onSaved?.(st.id); }
             catch (e) { sh.status('error'); toast(e.message, 'error'); }
         }
         dlg.addEventListener('click', run(async e => {
@@ -393,7 +394,7 @@
         let rec = null;
         if (o.id) { try { rec = (await api('scan_tool_project', {id: o.id})).project; } catch (e) { return toast(e.message, 'error'); } }
         const pf = prefs().reveal || {}, R = E();
-        const st = {id: rec?.id || o.keepId || 0, name: rec?.name || o.name || T('Acte révélé'), media: cleanMedia(o.media || rec?.doc?.media), verso: cleanMedia(o.verso || rec?.doc?.verso), recipe: R.cleanRecipe(o.recipe || rec?.doc?.recipe || {stains: true, faded: 60}),
+        const st = {lu: o.lu || A().versionLue(rec?.rev), id: rec?.id || o.keepId || 0, name: rec?.name || o.name || T('Acte révélé'), media: cleanMedia(o.media || rec?.doc?.media), verso: cleanMedia(o.verso || rec?.doc?.verso), recipe: R.cleanRecipe(o.recipe || rec?.doc?.recipe || {stains: true, faded: 60}),
             loupe: pf.loupe !== false, lsize: clamp(Number(pf.lsize) || 150, 80, 320), dirty: false, peek: false, saved: null};
         const CH = [['', T('Toutes les couleurs')], ['r', T('Rouge')], ['g', T('Vert')], ['b', T('Bleu')], ['pc1', T('Composante 1 (la lumière)')], ['pc2', T('Composante 2 (souvent l’encre effacée)')], ['pc3', T('Composante 3')]];
         const PAL = [['', T('Aucune')], ['thermal', T('Chaleur (noir → jaune)')], ['rainbow', T('Arc-en-ciel')], ['ink', T('Encre bleue')]];
@@ -474,11 +475,11 @@
         }
         async function save() {
             st.name = sh.name() || st.name; sh.status('saving');
-            try { await saveProject('reveal', st, {media: st.media, verso: st.verso, recipe: st.recipe}, thumbOf(result), st.media?.title || ''); sh.status('saved'); o.onSaved?.(st.id); }
+            try { if (!await saveProject('reveal', st, {media: st.media, verso: st.verso, recipe: st.recipe}, thumbOf(result), st.media?.title || '', () => { st.dirty = false; sh.dlg.close(); openRevealer({id: st.id, onClose: o.onClose, onSaved: o.onSaved}); })) return; sh.status('saved'); o.onSaved?.(st.id); }
             catch (e) { sh.status('error'); toast(e.message, 'error'); }
         }
         const run = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message || String(e), 'error'); sh.busy(''); return null; } };
-        const reopen = () => openRevealer({keepId: st.id, media: st.media, verso: st.verso, recipe: st.recipe, name: st.name, onClose: o.onClose});
+        const reopen = () => openRevealer({lu: st.lu, keepId: st.id, media: st.media, verso: st.verso, recipe: st.recipe, name: st.name, onClose: o.onClose});
         dlg.addEventListener('click', run(async e => {
             const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
             if (d.oscCmd === 'close') return closeWith(sh, st, reopen);
@@ -533,7 +534,7 @@
         if (o.id) { try { rec = (await api('scan_tool_project', {id: o.id})).project; } catch (e) { return toast(e.message, 'error'); } }
         const pf = prefs().measure || {}, D = rec?.doc || {};
         const okPt = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
-        const st = {id: rec?.id || o.keepId || 0, name: rec?.name || o.name || T('Mesures'), media: cleanMedia(o.media || D.media), calib: (c => (c && okPt(c.a) && okPt(c.b) && c.m > 0 ? c : null))(o.calib || D.calib),
+        const st = {lu: o.lu || A().versionLue(rec?.rev), id: rec?.id || o.keepId || 0, name: rec?.name || o.name || T('Mesures'), media: cleanMedia(o.media || D.media), calib: (c => (c && okPt(c.a) && okPt(c.b) && c.m > 0 ? c : null))(o.calib || D.calib),
             shapes: (o.shapes || D.shapes || []).filter(s => SHAPE_ICON[s?.t] && Array.isArray(s.pts) && s.pts.every(okPt)).map(s => ({t: s.t, pts: s.pts, label: String(s.label || '').slice(0, 80)})),
             region: D.region || pf.region || 'paris', ulong: D.ulong || pf.ulong || 'm', usurf: D.usurf || pf.usurf || 'm2', tool: 'line', draft: null, sel: -1, drag: null, dirty: false, nat: 1};
         const bar = `${seg(TOOLS.map(([k, ic, l]) => ({on: k === st.tool, attrs: `data-ms-tool="${k}"`, html: `<span aria-hidden="true">${ic}</span> ${esc(T(l))}`, title: T(l)})), T('Outil'), 'data-tb="tools"')}
@@ -656,12 +657,12 @@
         const rows = () => [[T('Mesure'), T('Sorte'), T('Valeur'), T('En mètres (ou m², degrés)')], ...st.shapes.map((s, i) => { const m = measureOf(s); return [s.label || `${T({line: 'Longueur', poly: 'Ligne brisée', area: 'Surface', angle: 'Angle'}[s.t])} ${i + 1}`, T({line: 'Longueur', poly: 'Ligne brisée', area: 'Surface', angle: 'Angle'}[s.t]), fmt(m), m.kind === 'angle' ? nf(m.base, 1) : mpp() ? nf(m.base, 4) : '']; })];
         async function save() {
             st.name = sh.name() || st.name; sh.status('saving');
-            try { await saveProject('measure', st, {media: st.media, calib: st.calib, shapes: st.shapes, region: st.region, ulong: st.ulong, usurf: st.usurf}, img ? thumbOf(img) : '', [st.media?.title, A().plural ? A().plural(st.shapes.length, 'mesure prise', 'mesures prises') : ''].filter(Boolean).join(' · ')); sh.status('saved'); o.onSaved?.(st.id); }
+            try { if (!await saveProject('measure', st, {media: st.media, calib: st.calib, shapes: st.shapes, region: st.region, ulong: st.ulong, usurf: st.usurf}, img ? thumbOf(img) : '', [st.media?.title, A().plural ? A().plural(st.shapes.length, 'mesure prise', 'mesures prises') : ''].filter(Boolean).join(' · '), () => { st.dirty = false; sh.dlg.close(); openMeasure({id: st.id, onClose: o.onClose, onSaved: o.onSaved}); })) return; sh.status('saved'); o.onSaved?.(st.id); }
             catch (e) { sh.status('error'); toast(e.message, 'error'); }
         }
         const need = () => { if (st.media) return true; toast(T('Choisis d’abord une image.'), 'error'); return false; };
         const run = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message || String(e), 'error'); sh.busy(''); return null; } };
-        const reopen = () => openMeasure({keepId: st.id, media: st.media, shapes: st.shapes, calib: st.calib, name: st.name, onClose: o.onClose});
+        const reopen = () => openMeasure({lu: st.lu, keepId: st.id, media: st.media, shapes: st.shapes, calib: st.calib, name: st.name, onClose: o.onClose});
         const setTool = t => { st.tool = t; st.draft = null; segOn(dlg, '[data-ms-tool]', t, 'msTool'); $('[data-osc-stage]').classList.toggle('is-tool', t !== 'hand'); $('[data-ms="finish"]').hidden = true;
             sh.hint({calib: T('Clique aux deux bouts d’une longueur connue (règle, feuille, porte…).'), line: T('Deux clics : le début et la fin.'), poly: T('Un clic par point ; double-clic ou « ✓ Finir » pour terminer.'), area: T('Un clic par coin ; double-clic ou « ✓ Finir » pour fermer la surface.'), angle: T('Trois clics : un bout, le sommet, l’autre bout.')}[t] || ''); stage.draw(); };
         dlg.addEventListener('click', run(async e => {

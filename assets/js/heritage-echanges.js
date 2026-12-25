@@ -209,7 +209,7 @@
                 const who = form.querySelector('[name=who]:checked').value, groups = ['birth', 'union', 'death', 'feast'].filter(g => form.elements['g_' + g].checked);
                 if (!groups.length) return UI().fail(form.elements.g_birth, 'Coche au moins une sorte d’anniversaire.');
                 let root = 0;
-                if (who === 'sosa') { root = Number(localStorage.getItem('genealogie-sosa-root')) || 0; if (!root) { toast('Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Apparence.', 'error'); return false; } }
+                if (who === 'sosa') { root = Number(localStorage.getItem('genealogie-sosa-root')) || 0; if (!root) { toast('Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou.', 'error'); return false; } }
                 if (who === 'branch') { root = Number(PK?.pickerValue?.(form.querySelector('[data-ics-branch] .pk')) || form.querySelector('[name=ics_root]')?.value || 0); if (!root) return UI().fail(form.querySelector('[data-ics-branch] .pk') || form.querySelector('[name=ics_root]'), 'Choisis la personne en haut de la branche.'); }
                 try {
                     await download('export_plus', {format: 'ics', who, root_id: root || '', living: form.querySelector('[name=living]:checked').value, groups: groups.join(','), alarm: form.elements.alarm.checked ? '1' : '0'},

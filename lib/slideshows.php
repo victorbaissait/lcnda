@@ -48,7 +48,7 @@ function slideshow_get(PDO $pdo, int $id): array
     if (!db_table_exists($pdo, 'slideshows')) { throw new RuntimeException('Diaporama introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM slideshows WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Diaporama introuvable.'); }
-    return ['id' => (int) $r['id'], 'name' => $r['name'], 'show' => json_decode((string) $r['data_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at']];
+    return ['id' => (int) $r['id'], 'name' => $r['name'], 'show' => json_decode((string) $r['data_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at'], 'rev' => vl_rev($pdo, 'slideshows', $id)];
 }
 
 function save_slideshow(PDO $pdo, array $data): array
@@ -73,6 +73,7 @@ function save_slideshow(PDO $pdo, array $data): array
     }
     $json = json_encode($show, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($json === false || strlen($json) > SLIDESHOW_MAX) { throw new RuntimeException('Diaporama trop lourd.'); }
+    $kept = vl_check($pdo, 'slideshows', $id, $data);
     if ($id) {
         $s = $pdo->prepare('UPDATE slideshows SET name=?, data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$name, $json, $id]);
         if (!$s->rowCount()) { throw new RuntimeException('Diaporama introuvable.'); }
@@ -81,7 +82,7 @@ function save_slideshow(PDO $pdo, array $data): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'meta', 0, 'update', 'Diaporama enregistré : ' . $name);
-    return ['id' => $id];
+    return ['id' => $id, 'rev' => vl_rev($pdo, 'slideshows', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function delete_slideshow(PDO $pdo, array $data): array
@@ -98,8 +99,9 @@ function rename_slideshow(PDO $pdo, array $data): array
     slideshows_ensure($pdo);
     $name = mb_substr(safe_text($data['name'] ?? ''), 0, 200);
     if ($name === '') { throw new RuntimeException('Nom manquant.'); }
+    $avant = vl_rev($pdo, 'slideshows', safe_int($data['id'] ?? 0));
     $pdo->prepare('UPDATE slideshows SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name, safe_int($data['id'] ?? 0)]);
-    return ['ok' => true];
+    return ['ok' => true, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'slideshows', safe_int($data['id'] ?? 0))];
 }
 
 /* ═════════ 🎞️ Présentation façon Keynote : le nettoyage ═════════ */

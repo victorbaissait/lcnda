@@ -64,14 +64,16 @@
     const formatFor = media => /\.(wav|flac|aiff?)$/i.test(media?.filename || media?.src || '') ? {fmt: 'flac', ext: 'flac'} : {fmt: 'mp3', ext: 'mp3', kbps: 192};
     async function versionsOf(media) { if (!media?.id) return []; try { return (await A().api('media_versions', {id: media.id})).versions || []; } catch (_) { return []; } }
     /** 💾 Projet son : le son de travail (FLAC sans perte) + le reste (rack, zones, mode…) */
-    async function saveProject({media, proj, name, buf, data, asNew = false, onStep = null}) {
+    async function saveProject({media, proj, name, buf, data, asNew = false, onStep = null, lu = A().versionLue(proj?.rev), reopen = null}) {
         const blob = await AE().encodeFlac(buf, onStep);
-        const send = async id => { const fd = new FormData(); fd.append('file', blob, 'projet.flac'); fd.append('id', String(id)); fd.append('name', name); fd.append('media_id', String(media?.id || 0)); fd.append('source', proj?.source || media?.filename || ''); fd.append('duration', String(buf.duration)); fd.append('data', JSON.stringify({v: 1, ...data})); fd.append('csrf', S().csrf);
+        const send = async (id, nm, more = {}) => { const fd = new FormData(); fd.append('file', blob, 'projet.flac'); fd.append('id', String(id)); fd.append('name', nm); Object.entries(more).forEach(([k, v]) => fd.append(k, String(v))); fd.append('media_id', String(media?.id || 0)); fd.append('source', proj?.source || media?.filename || ''); fd.append('duration', String(buf.duration)); fd.append('data', JSON.stringify({v: 1, ...data})); fd.append('csrf', S().csrf);
             const r = await fetch('api.php?action=save_audio_project', {method: 'POST', body: fd, headers: {'X-CSRF-Token': S().csrf}}); return [r, await r.json().catch(() => ({error: 'Réponse illisible du serveur'}))]; };
-        let [r, j] = await send(asNew ? 0 : (proj?.id || 0));
-        if (!asNew && proj?.id && /introuvable/i.test(j.error || '')) [r, j] = await send(0);
-        if (!r.ok || j.error) throw new Error(j.error || 'Enregistrement impossible.');
-        return j.result;
+        const put = async (i, n, more) => { let [r, j] = await send(i, n, more);
+            if (i && /introuvable/i.test(j.error || '')) [r, j] = await send(0, n);
+            if (!r.ok || j.error) throw Object.assign(new Error(j.error || 'Enregistrement impossible.'), {stale: !!j.conflict, at: j.at || ''});
+            return j; };
+        const j = await lu.save({id: () => asNew ? 0 : (proj?.id || 0), name: () => name, send: put, reopen});
+        return j ? j.result : null;
     }
     /** Enlève des morceaux d'un tampon (temps en secondes), avec un petit fondu à chaque raccord */
     function removeSegments(b, cuts) {
@@ -135,6 +137,7 @@
         let extras = fromRack.extras, regions = carry?.regions || proj?.data?.regions || [];
         const analysis = {hum: E.detectHum(base), edges: E.edgeSilences(base)};
         let trim = fromRack.q.trim || proj?.data?.quick?.trim || {...analysis.edges};
+        const lu = A().versionLue(proj?.rev); // 🔁 le même projet son dans deux fenêtres
         let projId = proj?.id || 0, projName = proj?.name || '', saved = true, ab = 'after', proc = null, procKey = '', busy = 0, versions = await versionsOf(media);
         const steps = [], future = [];
         const snap = () => JSON.stringify({q, trim});
@@ -292,7 +295,7 @@
         async function saveProj(asNew = false) {
             let name = nameNow(); if (asNew) { const n = await A().askText({title: 'Enregistrer le projet son', message: 'Nom du projet :', value: name, okLabel: 'Enregistrer'}); if (n === null) return; name = n.trim().slice(0, 160) || name; }
             setStatus('saving');
-            try { const r = await saveProject({media, proj: projId ? {id: projId, source: proj?.source} : null, name, buf: base, asNew, data: {mode: 'quick', quick: {...cleanQuick(q), trim}, rack: extras, regions}}); projId = r.id; projName = r.name; saved = true; setStatus('saved'); paintProj(); }
+            try { const r = await saveProject({media, proj: projId ? {id: projId, source: proj?.source} : null, name, buf: base, asNew, data: {mode: 'quick', quick: {...cleanQuick(q), trim}, rack: extras, regions}, lu, reopen: () => { saved = true; dl.close(); ext.openAudioProject(projId, onDone); }}); if (!r) { saved = false; setStatus('dirty'); return; } projId = r.id; projName = r.name; saved = true; setStatus('saved'); paintProj(); }
             catch (err) { setStatus('error'); toast(err.message, 'error'); }
         }
         // ── ⤓ Exporter (E3) ──
@@ -304,7 +307,7 @@
             const rack = [...E.quickToRack({...q, trim: null, hum: analysis.hum}).filter(x => x.type !== 'silences'), ...extras];
             const edits = []; if (q.on.trim) { if (trim.b < base.duration - 0.01) edits.push({label: i18n('Couper la fin ({time})', {time: fmt(base.duration - trim.b, false)}), a: trim.b, b: base.duration}); if (trim.a > 0.01) edits.push({label: i18n('Couper le début ({time})', {time: fmt(trim.a, false)}), a: 0, b: trim.a}); }
             if (q.on.silences) { const sil = cuts().filter(c => !(q.on.trim && (c.a < trim.a + 0.01 || c.b > trim.b - 0.01))); if (sil.length) edits.push({label: `Raccourcir ${A().plural(sil.length, 'blanc', 'blancs')}`, cuts: sil}); }
-            ext.openAudioStudio(media, {onDone, proj: projId ? {id: projId, name: projName, source: proj?.source || media.filename || ''} : null, carry: {buf: base, rack, regions, name: nameNow(), dirty: wasDirty, edits, from: 'quick'}});
+            ext.openAudioStudio(media, {onDone, proj: projId ? {id: projId, rev: lu.rev, name: projName, source: proj?.source || media.filename || ''} : null, carry: {buf: base, rack, regions, name: nameNow(), dirty: wasDirty, edits, from: 'quick'}});
         }
         // ── les commandes (barre, menus, raccourcis) ──
         const close = async () => { if (!saved && !await A().confirmBox('Les réglages du son seront perdus.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; stopPlay(); saved = true; dl.close(); };

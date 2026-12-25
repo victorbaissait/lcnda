@@ -10,7 +10,8 @@
  *    vivante ou d'une fiche confidentielle dans Personnes (liste et recherche), la fiche, la recherche rapide, la carte, l'arbre,
  *    la lignée, la fiche familiale, l9b_person et l10t_person ; elles restent à leur place (« Personne vivante », « Fiche confidentielle ») ;
  *  - le propriétaire voit toujours tout ;
- *  - un invité ne peut pas changer le réglage (423), ni par save_settings ; un GET ne l'écrit pas.
+ *  - un invité ne peut pas changer le réglage (423), ni par save_settings ; un GET ne l'écrit pas ;
+ *  - chercher le nom entier d'une personne cachée donne la même réponse que chercher un nom absent.
  * Noms inventés : MAZAUD, LACOMBE, DURAND, VALOMBRE.
  */
 process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
@@ -62,6 +63,9 @@ $pdo->prepare("INSERT INTO events(scope, person_id, event_type_id, year, date_te
 $pdo->prepare("INSERT INTO notes(entity_type, entity_id, title, body) VALUES('person', ?, 'Note', 'Note secrète sur Marie')")->execute([$I['marie']]);
 $pdo->prepare("INSERT INTO notes(entity_type, entity_id, title, body) VALUES('person', ?, 'Note', 'Histoire cachée d’Odile')")->execute([$I['odile']]);
 $pdo->prepare("INSERT INTO name_variants(person_id, type, first_name, last_name) VALUES(?, 'nickname', 'Mimi', 'VALOMBRE')")->execute([$I['marie']]);
+// deux textes qui nomment une personne cachée, sur une fiche montrée et sur une source
+$pdo->prepare("INSERT INTO notes(entity_type, entity_id, title, body) VALUES('person', ?, 'Le mariage de Marie VALOMBRE', 'Fêté à Tulle avec Odile LACOMBE et les voisins')")->execute([$I['paul']]);
+$pdo->exec("INSERT INTO sources(title) VALUES('Carnet de Marie VALOMBRE, Tulle')");
 echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     if (seed.status !== 0 || !/jean/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
@@ -170,6 +174,24 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
                     assert.equal(l10.j.living, true); assert.deepEqual(l10.j.events, []);
                 });
             });
+            await t(`${who} : chercher le nom entier d’une personne cachée répond comme pour un nom absent, et redit ses mots tels quels`, async () => {
+                await wrap(async () => {
+                    const absent = x => x.replace(/marie|mârie/gi, 'Zorgluba').replace(/odile/gi, 'Quilpina').replace(/valombre/gi, 'XYLOPHONE').replace(/lacombe/gi, 'BRINDEZINC');
+                    const nu = x => x.replace(/marie|mârie|Zorgluba|odile|Quilpina/gi, 'P').replace(/valombre|XYLOPHONE|lacombe|BRINDEZINC/gi, 'N')
+                        .replace(/"rx":"([^"]*)"/g, (_, r) => '"rx":' + (/\[[aeiouycn]/.test(r) ? 'accents ouverts' : r)) // les mots à surligner : écrits de la même façon, lettres mises à part
+                        .replace(/"(?:ms|took|time|date|now|generated|at)":[^,}]*/g, '');
+                    const demandes = [['quick_search', 'q'], ['search', 'q'], ['people', 'q'], ['research', 'q'], ['online_registers', 'name'], ['tout_chercher', 'q'], ['list', 'q', { type: 'sources_list' }], ['list', 'q', { type: 'notes' }]];
+                    const mal = []; let lues = 0;
+                    for (const [action, cle, plus] of demandes) for (const mots of ['Marie VALOMBRE', '  valombre   mârie ', 'Odile LACOMBE', 'VALOMBRE Tulle Marie', 'mariage de Marie Valombre']) {
+                        const a = await get({ action, ...plus, [cle]: mots }, headers), b = await get({ action, ...plus, [cle]: absent(mots) }, headers);
+                        if (a.status === 200) lues++;
+                        if (a.status !== b.status || nu(a.body) !== nu(b.body)) { let i = 0; const x = nu(a.body), y = nu(b.body); while (i < x.length && x[i] === y[i]) i++; mal.push(`${action} « ${mots} » : ${a.status}/${b.status} …${x.slice(Math.max(0, i - 60), i + 80)}… / …${y.slice(Math.max(0, i - 60), i + 80)}…`); }
+                        if (/zq[b-x]{4}/i.test(a.body)) mal.push(`${action} « ${mots} » : un mot de remplacement reste`);
+                    }
+                    assert.deepEqual(mal, []); assert.ok(lues >= 20, `seulement ${lues} réponses lues`);
+                    const v = await get({ action: 'quick_search', q: 'Jean MAZAUD' }, headers); assert.match(v.body, /MAZAUD/, 'une personne montrée se trouve toujours');
+                });
+            });
             await t(`${who} : ne peut pas changer le réglage (423), ni par save_settings`, async () => {
                 await wrap(async () => {
                     const s = await session();
@@ -184,7 +206,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
 
         await t('rien n’est écrit dans la base par les lectures d’un invité (fiches et notes intactes)', async () => {
             assert.equal(php(`echo $pdo->query("SELECT first_name || ' ' || last_name FROM persons WHERE id=${ID.marie}")->fetchColumn();`), 'Marie VALOMBRE');
-            assert.equal(php(`echo $pdo->query("SELECT count(*) FROM notes")->fetchColumn();`), '2');
+            assert.equal(php(`echo $pdo->query("SELECT count(*) FROM notes")->fetchColumn();`), '3');
             assert.equal(php(`echo $pdo->query("SELECT count(*) FROM sqlite_temp_master")->fetchColumn();`), '0');
         });
 

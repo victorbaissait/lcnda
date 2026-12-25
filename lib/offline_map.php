@@ -79,7 +79,7 @@ function offline_tile_svg(PDO $pdo, int $z, int $x, int $y): string
     // 🏘 les communes des autres pays installées (lib/offline_world_communes.php) : seulement à partir du zoom 9, où elles se voient
     if (!function_exists('owc_tile_paths')) { require_once __DIR__ . '/offline_world_communes.php'; }
     $owc = $z >= OWC_MIN_ZOOM ? owc_signature() : '';
-    $dir = SHARED_DATA_DIR . '/cache/offline-tiles/w1-' . $count . ($owc !== '' ? '-' . $owc : '') . '/' . $z . '/' . $x;
+    $dir = SHARED_DATA_DIR . '/cache/offline-tiles/w2-' . $count . ($owc !== '' ? '-' . $owc : '') . '/' . $z . '/' . $x;
     $file = $dir . '/' . $y . '.svg';
     if (is_file($file)) { return (string) file_get_contents($file); }
     $b = offline_tile_bounds($z, $x, $y);

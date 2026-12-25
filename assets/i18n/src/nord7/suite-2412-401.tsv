@@ -1,0 +1,523 @@
+fr ¦ is
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ innan við mínúta
+moins d’un jour ¦ innan við dagur
+la valeur de {n} ¦ gildi {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Sum trúnaðaratriði myndu ekki opnast á annarri tölvu
+Choisir un mot de passe ¦ Velja lykilorð
+Dans ta sauvegarde, mais sous clé : {list}. ¦ Í öryggisafritinu þínu, en undir lás: {list}.
+Pareil pour {list}. ¦ Eins með {list}.
+Choisir un mot de passe de secours ¦ Velja endurheimtarlykilorð
+Mot de passe de secours en place ¦ Endurheimtarlykilorð er komið
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Með endurheimtarlykilorðinu þínu eða með blaðinu þínu.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Öryggisafrit sem voru gerð á undan því verða áfram læst annars staðar.
+Fermé ailleurs, à ta demande : {list}. ¦ Læst annars staðar, að þinni ósk: {list}.
+Feuille de secours : ¦ Endurheimtarblað:
+imprimée ¦ prentað
+pas encore imprimée ¦ ekki enn prentað
+Te souviens-tu de ton mot de passe de secours ? ¦ Manstu endurheimtarlykilorðið þitt?
+Des carnets sont fermés sur cet ordinateur ¦ Sumar minnisbækur eru læstar á þessari tölvu
+Ouvrir mes carnets fermés ¦ Opna læstu minnisbækurnar mínar
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Þær koma af annarri tölvu, án endurheimtarlykilorðs: þær opnast aðeins þar.
+Quels carnets s’ouvriront ailleurs ? ¦ Hvaða minnisbækur opnast annars staðar?
+Au départ, tout est coché. ¦ Í upphafi er hakað við allt.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ Með lykilorðinu eða blaðinu opnast allt á annarri tölvu.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ „Aðeins hér“: minnisbókin verður áfram í öryggisafritinu, en læst alls staðar annars staðar, jafnvel með lykilorðinu.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Ekkert myndi lengur opnast annars staðar: þá er eins gott að fjarlægja lykilorðið.
+En place depuis le {date}. ¦ Í gildi frá {date}.
+Le changer ¦ Breyta því
+Tes anciennes sauvegardes gardent l’ancien. ¦ Gömlu öryggisafritin þín halda gamla lykilorðinu.
+Refaire la feuille ¦ Gera blaðið upp á nýtt
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Nýr kóði. Gamla blaðið opnar ekki lengur næstu öryggisafrit.
+Vérifier que je m’en souviens ¦ Athuga hvort ég man það
+L’app te le demande, sans rien bloquer. ¦ Forritið spyr þig um það, án þess að loka á neitt.
+Une fois par an ¦ Einu sinni á ári
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Næstu öryggisafrit verða aftur eins og í upphafi: minnisbækurnar læstar annars staðar.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Ekki tókst að gera öryggisafritið upp á nýtt: gerðu nýtt eins fljótt og hægt er.
+Le plus simple : ¦ Það einfaldasta:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 óskyld orð eða stutt setning frá þér.
+un nom de ton arbre ({n}) ¦ nafn úr trénu þínu ({n})
+une année ({n}) ¦ ártal ({n})
+Trop facile. ¦ Of auðvelt.
+Moyen. ¦ Miðlungs.
+Très solide. ¦ Mjög sterkt.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Þetta er það sem þjófur prófar fyrst: {list}.
+Ajoute un ou deux mots. ¦ Bættu við einu eða tveimur orðum.
+Pour le deviner : {d} ¦ Til að giska á það: {d}
+(estimé, à mille essais par seconde) ¦ (áætlað, miðað við þúsund tilraunir á sekúndu)
+🔒 Carnets confidentiels ¦ 🔒 Trúnaðarminnisbækur
+Un nouveau mot de passe de secours ¦ Nýtt endurheimtarlykilorð
+Ton mot de passe de secours ¦ Endurheimtarlykilorðið þitt
+Garder l’ancien ¦ Halda gamla lykilorðinu
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Veldu nýja lykilorðið. Ekki er beðið um það gamla: minnisbækurnar þínar eru þegar opnar hér.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Það læsir afriti af lyklinum að minnisbókunum þínum, sem er geymt í öryggisafritinu. Hér breytist ekkert: minnisbækurnar opnast án þess að þú þurfir að slá neitt inn.
+Propose-moi 5 mots ¦ Stingdu upp á 5 orðum
+Écris d’abord ton mot de passe. ¦ Skrifaðu fyrst lykilorðið þitt.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Það er of auðvelt að giska á það. Bættu við einu eða tveimur orðum.
+Coche la case : c’est le point le plus important. ¦ Hakaðu í reitinn: þetta er mikilvægasta atriðið.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Lykilorðinu var breytt og öryggisafritið gert upp á nýtt. Gömlu öryggisafritin halda gamla lykilorðinu.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Endurheimtarlykilorðið var vistað og öryggisafritið gert upp á nýtt.
+Mot de passe changé. ¦ Lykilorðinu var breytt.
+Mot de passe de secours enregistré. ¦ Endurheimtarlykilorðið var vistað.
+Feuille de secours ¦ Endurheimtarblað
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Til að opna trúnaðarminnisbækurnar mínar á annarri tölvu, ef ég hef gleymt lykilorðinu.
+Installer LCNDA et importer ma sauvegarde. ¦ Setja upp LCNDA og flytja inn öryggisafritið mitt.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ Við „Þessar minnisbækur eru læstar“ skal velja „Gleymdirðu lykilorðinu?“.
+Taper ce code. ¦ Slá inn þennan kóða.
+À ranger loin de l’ordinateur ¦ Geymist fjarri tölvunni
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , með mikilvægum pappírum eða hjá einhverjum sem ég treysti: með þessu blaði og öryggisafritinu mínu er hægt að lesa minnisbækurnar mínar.
+Ta feuille de secours ¦ Endurheimtarblaðið þitt
+Ton mot de passe de secours est en place. ¦ Endurheimtarlykilorðið þitt er komið.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Eitt er eftir: að prenta blaðið þitt, ef þú skyldir gleyma lykilorðinu.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Blaðið þitt er merkt sem prentað: geymdu það fjarri tölvunni.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Blaðið sem þegar er prentað opnar ekki lengur næstu öryggisafrit: þú þarft að prenta nýja blaðið og henda því gamla.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Nýja blaðið er tilbúið og öryggisafritið gert upp á nýtt: prentaðu það og hentu gamla blaðinu.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Nýja blaðið er tilbúið: prentaðu það og hentu gamla blaðinu.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Næstu öryggisafrit verða aftur eins og í upphafi: minnisbækurnar læstar annars staðar. Hér breytist ekkert.
+Retirer le mot de passe de secours ¦ Fjarlægja endurheimtarlykilorðið
+Mot de passe de secours retiré. ¦ Endurheimtarlykilorðið var fjarlægt.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Ekkert er stöðvað: þetta er aðeins svo þú getir gengið úr skugga um það.
+Mot de passe de secours ¦ Endurheimtarlykilorð
+Je l’ai oublié : en choisir un autre ¦ Ég hef gleymt því: velja annað
+Ce n’est pas le bon mot de passe. ¦ Þetta er ekki rétta lykilorðið.
+✓ C’est le bon mot de passe. ¦ ✓ Þetta er rétta lykilorðið.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Engin læst minnisbók hér: allt opnast.
+✓ ouvert ¦ ✓ opin
+🔒 reste fermé ¦ 🔒 verður áfram læst
+🔒 fermé ¦ 🔒 læst
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Þessar minnisbækur eru læstar: sláðu inn endurheimtarlykilorðið þitt
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Gleymt lykilorð: hvað hefurðu enn?
+📄 J’ai ma feuille de secours ¦ 📄 Ég er með endurheimtarblaðið mitt
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Ég á enn gömlu tölvuna og hún virkar
+← Je m’en souviens, finalement ¦ ← Ég man það reyndar
+📄 Tape le code de ta feuille ¦ 📄 Sláðu inn kóðann af blaðinu þínu
+Les 6 groupes de 4 signes ¦ Hóparnir 6 með 4 táknum
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Ekkert er glatað ef gamla tölvan virkar enn
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Opnaðu LCNDA í gömlu tölvunni: þar opnast minnisbækurnar þínar án lykilorðs.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Veldu nýtt endurheimtarlykilorð: Stillingar → Sjálfvirkt afrit.
+Refais une sauvegarde, puis importe-la ici. ¦ Gerðu nýtt öryggisafrit og flyttu það síðan inn hér.
+Alors personne ne peut les ouvrir ¦ Þá getur enginn opnað þær
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Hvorki forritið né sérfræðingur: lykilorðið er hvergi skrifað. Það er það sem verndar minnisbækurnar þínar fyrir þjófi.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Þær verða áfram geymdar hér, læstar, ef þú skyldir finna lykilorðið eða blaðið.
+Tout le reste de ta généalogie est là. ¦ Öll hin ættfræðin þín er hér.
+✓ Des carnets sont ouverts ¦ ✓ Minnisbækur hafa verið opnaðar
+✓ Tes carnets sont ouverts ¦ ✓ Minnisbækurnar þínar eru opnar
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Héðan í frá opnast þær af sjálfu sér á þessari tölvu.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Þú hefur notað blaðið þitt: veldu nýtt endurheimtarlykilorð fyrir þessa tölvu.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Þjónustulyklarnir þínir opnast hins vegar aldrei annars staðar: sláðu þá aftur inn í „Lyklarnir mínir“.
+Ces carnets sont fermés ¦ Þessar minnisbækur eru læstar
+Ouvrir mes carnets ¦ Opna minnisbækurnar mínar
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Minnisbækurnar þínar verða áfram læstar. Til að opna þær þegar þú vilt: Stillingar → Sjálfvirkt afrit → „Opna læstu minnisbækurnar mínar“.
+Tape le code de ta feuille. ¦ Sláðu inn kóðann af blaðinu þínu.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Þessi kóði opnar ekki þessar minnisbækur. Berðu hann saman við blaðið, tákn fyrir tákn.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Þetta er ekki rétta lykilorðið. Ekkert hefur breyst, þú getur reynt aftur. Prentaðirðu endurheimtarblað? Það opnar líka minnisbækurnar þínar.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Þetta er ekki rétta lykilorðið. Ekkert hefur breyst, þú getur reynt aftur. Athugaðu hástafi og kommur yfir stöfum.
+C’est noté. ¦ Móttekið.
+L’app ne te le demandera pas. ¦ Forritið mun ekki biðja þig um það.
+« {name} » s’ouvrira aussi ailleurs. ¦ „{name}“ mun líka opnast annars staðar.
+« {name} » : ici seulement. ¦ „{name}“: aðeins hér.
+Cette copie du mot de passe de secours est abîmée. ¦ Þetta eintak af endurheimtarlykilorðinu er skemmt.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Ekki er nóg laust minni til að athuga lykilorðið: lokaðu öðrum forritum og reyndu aftur.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Ekki tekst að lesa dulkóðunina aftur: engu var breytt.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Veldu fyrst nýtt endurheimtarlykilorð á þessari tölvu.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Það er ekkert endurheimtarlykilorð á þessari tölvu.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Kóði þessa blaðs er ekki á þessari tölvu: biddu um nýtt blað.
+Seulement sur l’ordinateur principal. ¦ Aðeins á aðaltölvunni.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Læst atriði (trúnaðarminnisbækur, leynistaðir, „Undirbúa það sem kemur á eftir“): {n}. Endurheimtarlykilorðið þitt, eða blaðið þitt, opnar þau: Stillingar → Sjálfvirkt afrit.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Ekki er lengur hægt að endurheimta þessa útgáfu: ekkert hefur breyst.
+quelques jours ¦ nokkrir dagar
+quelques mois ¦ nokkrir mánuðir
+environ un an ¦ um það bil ár
+ailleurs aussi ¦ líka annars staðar
+ici seulement ¦ aðeins hér
+un mot trop courant ¦ of algengt orð
+une suite trop simple ¦ of einföld runa
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Ég skil: ef ég týni bæði lykilorðinu <b>og</b> blaðinu getur enginn opnað þessar minnisbækur annars staðar.
+Généalogie <b>{name}</b>, le {date} ¦ Ættfræði <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Vernda trúnaðarminnisbækurnar mínar ef tölvan týnist
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Endurheimtarlykilorð og blað til að prenta: þá opnast þær á annarri tölvu.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Opna trúnaðarminnisbækurnar mínar aftur á annarri tölvu
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Með endurheimtarlykilorðinu þínu eða kóðanum á blaðinu þínu.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Trúnaðarminnisbækurnar þínar, leynistaðirnir og „Undirbúa það sem kemur á eftir“ eru líka þar, en dulkóðuð: á annarri tölvu þarftu endurheimtarlykilorðið þitt eða blaðið þitt (Stillingar → Sjálfvirkt afrit).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Trúnaðarminnisbækurnar þínar eru læstar þar: endurheimtarlykilorðið þitt, eða blaðið þitt, opnar þær.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Reikningabókin í þessu afriti er ólæsileg: við þeirri sem er hér var ekki hreyft.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Reikningabókin hér er ólæsileg: ekki var hreyft við henni.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Ekki tókst að sameina reikningabækurnar: við þeirri sem er hér var ekki hreyft.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Bók yfir tilboð og reikninga: skjöl sem voru endurheimt eða uppfærð: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Sum reikningsnúmer eru til báðum megin með mismunandi efni: {numbers}. Þeim sem eru hér er haldið óbreyttum. Hin bókin er geymd sér, til yfirferðar: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Ekki tókst að afrita reikningabókina (ekki nóg pláss?).
+Polices importées remises : {n}. ¦ Innfluttar leturgerðir endurheimtar: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Stillingarnar sem hin tækin fá tillögu um hafa verið endurheimtar.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Innfluttar leturgerðir bárust frá hinni tölvunni.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Ekki er nóg pláss til að setja skemmda gagnagrunninn til hliðar: engu var breytt. Losaðu pláss og reyndu svo aftur.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Skráin með ættfræðinni þinni er skemmd (hún er tóm): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Ekki tókst að setja gagnagrunninn til hliðar (pláss vantar á disknum eða annað forrit heldur skránni). Hann var ekki færður.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Ekki er hægt að setja gagnagrunninn til hliðar: ekkert pláss er eftir á disknum. Hann var ekki færður.
+Impossible de supprimer ce fichier. ¦ Ekki er hægt að eyða þessari skrá.
+Cette base n’est plus là. ¦ Þessi gagnagrunnur er ekki lengur til staðar.
+La base n’a pas pu être remise : elle reste de côté. ¦ Ekki tókst að setja gagnagrunninn aftur á sinn stað: hann verður áfram til hliðar.
+Plus de place sur le disque ¦ Ekkert pláss eftir á disknum
+Effacer pour de bon ¦ Eyða endanlega
+Base effacée pour de bon. ¦ Gagnagrunninum var eytt endanlega.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Lítið pláss er eftir á disknum ({size}). Þú getur eytt gagnagrunnum sem settir voru til hliðar.
+Bases mises de côté ¦ Gagnagrunnar til hliðar
+il reste {n} ¦ {n} eftir
+sera effacée au prochain démarrage ¦ verður eytt við næstu ræsingu
+↶ La remettre ¦ ↶ Setja hann aftur
+🗑 Effacer maintenant ¦ 🗑 Eyða núna
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ Eftir 30 daga er gagnagrunni sem settur var til hliðar eytt næst þegar forritið er ræst.
+Base « {name} » remise. ¦ Gagnagrunnurinn „{name}“ var settur aftur.
+Oui, effacer pour de bon ¦ Já, eyða endanlega
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Sótt gögn og vélar (forritið getur sótt þau aftur)
+Conversations avec l’assistant IA ¦ Samtöl við gervigreindaraðstoðina
+Copies reçues des cousins (coffre) ¦ Afrit sem bárust frá frændfólki (hvelfing)
+Archives de dossiers de succession ¦ Skjalasöfn dánarbúsmappna
+Autres bases rangées à côté (bases de test) ¦ Aðrir gagnagrunnar geymdir til hliðar (prófunargrunnar)
+Réglages et mots de passe de publication du site ¦ Stillingar og lykilorð fyrir birtingu vefsíðunnar
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Mótteknar skrár í bið og frumrit sem eru geymd í nokkra daga
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Reikningar til yfirferðar ({numbers}): önnur reikningabók er geymd hér: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Reikningabók til yfirferðar er geymd hér: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Það sem afritin þín innihalda
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Gagnagrunnurinn, innfluttar leturgerðir, stillingarnar sem hin tækin fá tillögu um og bókin yfir tilboð og reikninga fylgja afritunum.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Myndir og skjöl fylgja .zip-skránni, og sjálfvirku afritunum ef kveikt er á „Með miðlum“. Reikningabókin fer aldrei ódulkóðuð út af tölvunni þegar ættfræðigrunnur er með lykilorð.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Líkönin fyrir sjálfvirkan lestur ({size}) eru ekki í neinu afriti: settu þau sóttu upp aftur í Stillingar → Handskriftargreining, og afritaðu möppuna {dir} upp á eigin spýtur ef þú hefur þjálfað einhver.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Líkönin fyrir sjálfvirkan lestur eru ekki í neinu afriti: þau má setja upp aftur í Stillingar → Handskriftargreining.
+Ce qui n’est dans aucune copie non plus ¦ Það sem er ekki heldur í neinu afriti
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Skemmda gagnagrunninum var ekki eytt. Hann er geymdur hér: {path}
+Ouverture de la copie… ¦ Afritið opnast…
+Date de la copie : <b>{when}</b> ¦ Dagsetning afritsins: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Það inniheldur: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Það sem mun vanta: allt sem þú hefur gert frá því að þetta afrit var gert ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Síðast skrifað í skemmdu skrána: {when}.
+Il comptait {n}. ¦ Í henni voru {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Nýrri en skemmd afrit sem voru skilin eftir: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Skemmdu skránni verður ekki eytt: hún verður sett til hliðar í möppuna {path}
+Choisir une autre copie ¦ Velja annað afrit
+Base « {name} » mise de côté pendant 30 jours. ¦ Gagnagrunnurinn „{name}“ var settur til hliðar í 30 daga.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Ekkert heilt afrit fannst. Ef afritin þín eru á minnislykli eða diski skaltu tengja hann og endurhlaða svo síðuna. Ekki er hreyft við skemmdu skránni: {path}
+Ta généalogie n’est pas ouverte. ¦ Ættfræðin þín er ekki opin.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Til að haldast undir 500 beiðnum á dag hjá adsb.lol (án lykils) stöðvast flugrakningin: hún heldur áfram kl. {h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Til að haldast undir 500 beiðnum á dag hjá adsb.lol (án lykils) stöðvast flugrakningin: hún heldur áfram á morgun kl. {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol biður um bið (hámarki náð): flugrakningin heldur áfram kl. {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol biður um bið (hámarki náð): flugrakningin heldur áfram á morgun kl. {h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero biður um hlé: ræstu lesturinn aftur eftir {s} sekúndur.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero biður um hlé: ræstu sendinguna aftur eftir {s} sekúndur.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ „labs“-líkön Mistral eru útilokuð (þau geta þjálfast á því sem þú sendir): veldu annað.
+Confidentialité (officiel) ¦ Persónuvernd (opinbert)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Ólögráða einstaklingur má aðeins nota þetta með samþykki foreldris.
+regroupée en cases de {r}° ¦ flokkuð í {r}° reiti
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Þú þarft að hafa náð 16 ára aldri. Mapillary → Developers → skráðu forrit: afritaðu „Client Token“ (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Opinber þjónn: greiddur lykill á portal.libretranslate.com; þinn eigin þjónn: ókeypis, án lykils.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Til að birta slíka mynd aftur á netinu biður Mapillary um að merki þess og tengill á myndina séu sýnd.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ trúnaðarminnisbók myndi ekki opnast á annarri tölvu|trúnaðarminnisbækur myndu ekki opnast á annarri tölvu
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ trúnaðarminnisbók mun opnast á annarri tölvu|trúnaðarminnisbækur munu opnast á annarri tölvu
+=coin secret ¦ leynistaður|leynistaðir
+=estimation ¦ áætlun|áætlanir
+=jour écrit ¦ skráður dagur|skráðir dagar
+=pièce jointe ¦ viðhengi|viðhengi
+=position ¦ staðsetning|staðsetningar
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Leita sjálfkrafa þegar spjald er opnað
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Ekkert er sent fyrr en þú smellir. Vefsvæði: {s}.
+Rien n’a été demandé sur Internet. ¦ Ekkert hefur verið sótt á netið.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Leita í franska þjóðarbókasafninu ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Leita að kirkjugörðum í nágrenninu ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Leita í gömlum dagblöðum ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Leita á netinu ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Slökkt: ekkert er sótt án þín, spjaldið býður upp á hnapp.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Ekki er hakað við myndina í upphafi: hún kemur úr trúnaðarmöppu.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Ekki er hakað við myndina í upphafi: hún kemur af trúnaðarspjaldi.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Ekki er hakað við myndina í upphafi: hún kemur úr trúnaðaralbúmi.
+Photo décochée au départ : elle est confidentielle. ¦ Ekki er hakað við myndina í upphafi: hún er trúnaðarmál.
+Un nom de personne vivante ou confidentielle ¦ Nafn einstaklings sem er á lífi eða er trúnaðarmál
+Continuer quand même ¦ Halda samt áfram
+Corriger le titre ¦ Leiðrétta titilinn
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Þessi skrá sýnir: {noms}. Hún fer óbreytt.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Leiðréttu textann í stillingum skýringarmyndarinnar eða kortsins og byrjaðu svo aftur.
+{n} photos au format HEIC (iPhone) ¦ {n} myndir á HEIC-sniði (iPhone)
+Une photo au format HEIC (iPhone) ¦ Ein mynd á HEIC-sniði (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Forritið getur ekki sýnt þær eins og þær eru. Þær geta orðið að JPEG, hér í þessu tæki. Dagsetningin og staðurinn haldast.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Upprunalega HEIC-skráin er geymd til hliðar: þú finnur hana á spjaldi myndarinnar.
+🔄 Convertir en JPEG et importer ¦ 🔄 Umbreyta í JPEG og flytja inn
+PHOTOS HEIC ¦ HEIC-MYNDIR
+Photos HEIC non converties : rien n’a été ajouté. ¦ HEIC-myndunum var ekki umbreytt: engu var bætt við.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ Ekki tókst að umbreyta „{name}“: engu var bætt við.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Myndin var flutt inn, en ekki tókst að geyma HEIC-skrána hennar: ekki eyða henni úr tölvunni þinni.
+↺ Revenir à l’original ¦ ↺ Fara aftur í upprunalegu myndina
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Sækja upprunalegu HEIC-skrána
+Nom d’origine : {name} ¦ Upprunalegt heiti: {name}
+Photo revenue à l’original. ¦ Myndin er aftur orðin eins og sú upprunalega.
+🗑 Supprimer ces originaux ¦ 🗑 Eyða þessum frumgerðum
+📷 Originaux des photos ¦ 📷 Frumgerðir mynda
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Þegar þú snýrð mynd, eða HEIC verður að JPEG, er frumgerðin geymd til hliðar. Hún fer með í öryggisafritin.
+Avant rotation : {n} ({s}) ¦ Fyrir snúning: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ Upprunaleg HEIC: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Myndir sem fengu einfalt heiti: {n}
+↺ Remettre les anciens noms ¦ ↺ Setja gömlu heitin aftur
+Supprimer les originaux ? ¦ Eyða frumgerðunum?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ JPEG-myndirnar verða áfram. Upprunalegu HEIC-skránum er eytt fyrir fullt og allt.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Myndirnar haldast eins og þær eru. Þú getur ekki lengur farið aftur í frumgerðina.
+Originaux supprimés. ¦ Frumgerðunum var eytt.
+Les anciens noms sont revenus. ¦ Gömlu heitin eru komin aftur.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ {n} myndir með flókin heiti fengu einfalt heiti.
+Une photo au nom compliqué a reçu un nom simple. ¦ Ein mynd með flókið heiti fékk einfalt heiti.
+Les images entrent dans le fichier… ¦ Myndirnar eru að fara inn í skrána…
+Poids du fichier : {s} · images dedans : {n} ¦ Stærð skrárinnar: {s} · myndir í henni: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Myndir sem var sleppt (trúnaðarmál, faldar eða fundust ekki): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Þetta er þungt fyrir tölvupóst. .zip-skráin geymir síðuna með myndirnar við hliðina: það þarf að opna hana áður en síðan er lesin.
+📦 Télécharger en .zip ¦ 📦 Sækja sem .zip
+Les images dans le fichier ¦ Myndirnar inni í skránni
+⤓ Télécharger la page ¦ ⤓ Sækja síðuna
+Grand côté des images ¦ Lengri hlið myndanna
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Ekki tókst að geyma frumgerðina (er diskurinn fullur?): engu var breytt.
+Aucun original gardé pour cette photo. ¦ Engin frumgerð er geymd fyrir þessa mynd.
+Trop tard : ce retour ne s’annule plus. ¦ Of seint: ekki er lengur hægt að afturkalla þessa endurheimt.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Ekki tókst að vista myndina (er diskurinn fullur?).
+Ce fichier n’est pas une photo HEIC. ¦ Þessi skrá er ekki HEIC-mynd.
+Ce fichier n’est plus dans le dossier. ¦ Þessi skrá er ekki lengur í möppunni.
+Photo revenue à l’original ¦ Mynd færð aftur í upprunalegt horf
+Retour à l’original annulé ¦ Endurheimt upprunalegu myndarinnar afturkölluð
+Fichiers HEIC d’origine effacés ¦ Upprunalegum HEIC-skrám eytt
+Originaux des photos tournées effacés ¦ Frumgerðum snúinna mynda eytt
+Photo HEIC du dossier Scans convertie en JPEG ¦ HEIC-mynd úr Scans-möppunni umbreytt í JPEG
+Une photo au nom compliqué renommée ¦ Ein mynd með flókið heiti endurnefnd
+{n} photos au nom compliqué renommées ¦ {n} myndir með flókin heiti endurnefndar
+Un ancien nom de photo remis ¦ Eitt gamalt myndarheiti sett aftur
+{n} anciens noms de photo remis ¦ {n} gömul myndaheiti sett aftur
+les deux fiches sont de nouveau là ¦ bæði spjöldin eru komin aftur
+Fait depuis la fusion et gardé : {list} ¦ Gert eftir sameininguna og haldið: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Sameiningin var afturkölluð. Gert eftir sameininguna og haldið: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Sameiningin var afturkölluð: bæði spjöldin eru komin aftur.
+↶ Annuler la fusion ¦ ↶ Afturkalla sameininguna
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Spjaldið sem var haldið er ekki lengur til: settu það fyrst aftur og afturkallaðu svo sameininguna.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Númer spjaldsins sem var fjarlægt er þegar notað af öðru spjaldi.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: breytt eftir sameininguna, haldið eins og þú skildir við það ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: eytt eftir sameininguna, ekki búið til aftur ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: ekki hægt að setja aftur við hliðina á því sem er til í dag ({n})
+La copie gardée de cette fusion est illisible. ¦ Ekki er hægt að lesa afritið sem var geymt af þessari sameiningu.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Sameiningin var afturkölluð: „{name}“ er aftur með eigið spjald
+média relié ¦ tengdur miðill
+source reliée ¦ tengd heimild
+étiquette posée ¦ merki sett
+dossier de personnes ¦ mappa einstaklinga
+année à deux chiffres : précise le siècle ¦ tveggja stafa ártal: tilgreindu öldina
+Année à deux chiffres : quel siècle ? ¦ Tveggja stafa ártal: hvaða öld?
+C’est bien l’an {y} ¦ Þetta er örugglega árið {y}
+✓ Compris : an {y} ¦ ✓ Skilið: árið {y}
+dates avec une année à deux chiffres ¦ dagsetningar með tveggja stafa ártali
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Þær eru geymdar óbreyttar. Þú finnur þær í „✅ Eftirlit með gagnagrunninum“.
+Les {n} premières sont montrées. ¦ Fyrstu {n} eru sýndar.
+Année à deux chiffres : « {date} » ¦ Tveggja stafa ártal: „{date}“
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: lesið sem árið {y}. Skrifaðu ártalið að fullu (til dæmis 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ ártalið var slegið inn stytt eða tekið óbreytt úr skrá: opnaðu atburðinn og forritið spyr þig um öldina.
+Les voir dans « ✅ Contrôle de la base » ¦ Skoða þær í „✅ Eftirlit með gagnagrunninum“
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Þarf að fá staðfest hjá lögbókanda: aðeins önnur grein fjölskyldunnar á erfingja.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Þarf að fá staðfest hjá lögbókanda: einn erfinginn kemur úr báðum greinum fjölskyldunnar.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Þarf að fá staðfest hjá lögbókanda: makinn skiptir arfinum með föður eða móður hins látna.
+À confirmer ¦ Óstaðfest
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Þetta verkefni var vistað í öðrum glugga: ekkert er skrifað hér.
+{name} (version remplacée) ¦ {name} (útgáfan sem var skipt út)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Þetta verkefni var vistað í öðrum glugga.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Þetta verkefni var vistað í öðrum glugga kl. {h}:{min}.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Þetta verkefni var vistað í öðrum glugga {date} kl. {h}:{min}.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Ekkert er vistað fyrr en þú hefur valið.
+Garder les deux (enregistrer une copie) ¦ Halda báðum (vista afrit)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Það sem þú sérð hér fer í afrit; hin útgáfan helst óbreytt.
+Remplacer par ce que je vois ici ¦ Skipta út fyrir það sem ég sé hér
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Hin útgáfan verður áfram á listanum, sér.
+Prendre l’autre version ¦ Taka hina útgáfuna
+La tienne reste dans la liste, à part. ¦ Þín útgáfa verður áfram á listanum, sér.
+Tes derniers changements d’ici sont abandonnés. ¦ Nýjustu breytingunum þínum hér er hent.
+L’autre version est gardée sous « {name} ». ¦ Hin útgáfan er geymd undir heitinu „{name}“.
+Tu travailles maintenant sur la copie « {name} ». ¦ Þú vinnur núna í afritinu „{name}“.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Hér er hin útgáfan. Þín er geymd undir heitinu „{name}“.
+{name} (ma version) ¦ {name} (mín útgáfa)
+La tienne reste dans 🕘 Versions. ¦ Þín útgáfa er áfram í 🕘 Útgáfur.
+L’autre version reste dans 🕘 Versions. ¦ Hin útgáfan er áfram í 🕘 Útgáfur.
+La tienne est gardée comme une carte à part. ¦ Þín útgáfa er geymd sem sérstakt kort.
+L’autre version est gardée comme une carte à part. ¦ Hin útgáfan er geymd sem sérstakt kort.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Vistuðu gröfin og skýringarmyndirnar þínar, á einum stað.
+Trier : mon ordre ¦ Raða: mín röð
+Aucun graphique enregistré. ¦ Ekkert vistað graf.
+Rien d’enregistré pour l’instant. ¦ Ekkert vistað enn sem komið er.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Stilltu graf og vistaðu það (💾) eða búðu til skýringarmynd.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Yfirlitið var vistað. Þú finnur það undir „Vistaðar“.
+Sa chaleur : alerte à partir de (°C) ¦ Hiti: viðvörun frá (°C)
+Son froid : alerte en dessous de (°C) ¦ Kuldi: viðvörun undir (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Autt: mörkin úr stillingunum ({h} °C og {f} °C), sem þarf að laga að dýrinu.
+Pas encore de prévisions gardées pour ce lieu. ¦ Engin veðurspá hefur enn verið geymd fyrir þennan stað.
+Les prévisions gardées sont trop anciennes. ¦ Geymda veðurspáin er of gömul.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Ekkert að tilkynna í dag né næstu tvo daga.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Skoða veðrið næstu daga ↗
+📍 Changer de lieu ¦ 📍 Skipta um stað
+📍 Choisir le lieu ¦ 📍 Velja staðinn
+Choisis d’abord le lieu des prévisions. ¦ Veldu fyrst staðinn fyrir veðurspána.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Þessi staður er ekki enn með staðsetningu á kortinu: bættu henni við eða veldu annan.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Það sem er sent: aðeins staðsetning staðarins „{l}“, námunduð að um 1 km, til MET Norway, þegar þú smellir.
+Prévisions de MET Norway du {d} à {h}. ¦ Veðurspá MET Norway frá {d} kl. {h}.
+Demandées le {d} à {h}. ¦ Sótt {d} kl. {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway boðar að þessari útgáfu þjónustunnar verði hætt: uppfæra þarf forritið.
+D’après les données de MET Norway (CC BY 4.0) ¦ Byggt á gögnum frá MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Þessi veðurspá er enn í gildi: MET Norway gefur út nýja eftir kl. {h}.
+Le lieu des prévisions ¦ Staðurinn fyrir veðurspána
+Prévisions météo ¦ Veðurspá
+Impossible ici : PHP n’a pas l’extension curl. ¦ Ekki hægt hér: PHP er ekki með curl-viðbótina.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ Ekki er hægt að lesa svarið frá MET Norway: reyndu aftur síðar.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway fær of margar beiðnir: reyndu aftur síðar.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway gefur ekki veðurspá í augnablikinu: reyndu aftur síðar.
+Liste des thèmes remise comme au départ ¦ Þemalistinn var færður í upphaflegt horf
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Lyklar þessa verkfæris eru stilltir með öllum hinum flýtileiðunum, í Stillingar → Flýtilyklar.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Stilla flýtilykla fyrir „{nom}“
+Tout ce que « Je veux… » connaît ¦ Allt sem „Ég vil…“ þekkir
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Forritið býður upp á {n} skjámyndir og verkfæri. „Ég vil…“ getur opnað {m} af þeim.
+tout y est ¦ allt er með
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Það þekkir {n} mismunandi beiðnir, þar af eru {m} skrifaðar ein í einu.
+ces réglages de « Je veux… » ¦ þessar stillingar fyrir „Ég vil…“
+Réglage de « Je veux… » appliqué ¦ Stilling fyrir „Ég vil…“ virkjuð
+les réglages de « Je veux… » ¦ stillingarnar fyrir „Ég vil…“
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Á stjórnborðinu. Þú færir það til eins og hina kubbana.
+Widget posé en haut du tableau de bord ¦ Græja sett efst á stjórnborðið
+Widget retiré du tableau de bord ¦ Græja fjarlægð af stjórnborðinu
+{screen} : ses réglages ¦ {screen}: stillingarnar
+⚙️ Un autre réglage ¦ ⚙️ Önnur stilling
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Ferningarnir efst: lifandi einstaklingar faldir
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Hlusta: lestrarhraðinn
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Kort: gömlu landamærin sýnd
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Kort: samanburður tveggja bakgrunna
+🗺 Carte : les cartes postales ¦ 🗺 Kort: póstkortin
+🗺 Carte : les photos des lieux ¦ 🗺 Kort: myndirnar af stöðunum
+🏛 Musée : la lumière ¦ 🏛 Safn: lýsingin
+🏛 Musée : la visite facile ¦ 🏛 Safn: auðvelda heimsóknin
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Safn: textastærð auðveldu heimsóknarinnar
+🏛 Musée : la visite facile en sombre ¦ 🏛 Safn: auðvelda heimsóknin í dökku
+🏛 Musée : la musique ¦ 🏛 Safn: tónlistin
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Myndasöfn í listunum: litur eða svarthvítt
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Skiptur skjár: hlið við hlið eða hvor fyrir neðan annan
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Skiptur skjár: breidd seinni helmingsins
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Skiptur skjár: hæð seinni helmingsins
+🎲 Jeux de famille : tes choix ¦ 🎲 Fjölskylduleikir: þínar stillingar
+🎲 Labyrinthe : tes choix ¦ 🎲 Völundarhús: þínar stillingar
+🎲 Puzzle : tes choix ¦ 🎲 Púsluspil: þínar stillingar
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Spil: myndin þín á bakhlið spilanna
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Afa- og ömmuhamur: stillingar þessarar tölvu
+📜 Transcription des actes ¦ 📜 Uppskrift skjala
+💎 Trésors ¦ 💎 Fjársjóðir
+📊 Données et idées ¦ 📊 Gögn og hugmyndir
+🧭 Menus, colonne et barres ¦ 🧭 Valmyndir, dálkur og stikur
+🗺 Cartes et lieux ¦ 🗺 Kort og staðir
+📊 Arbres et diagrammes ¦ 📊 Tré og skýringarmyndir
+🖼 Photos et images ¦ 🖼 Myndir
+🎬 Son, vidéo et présentations ¦ 🎬 Hljóð, myndband og kynningar
+📐 Documents et mise en page ¦ 📐 Skjöl og uppsetning
+🗂 Sources et archives ¦ 🗂 Heimildir og skjalasöfn
+⚖️ Dossiers et cousinade ¦ ⚖️ Málsgögn og ættarmót
+👤 Les fiches ¦ 👤 Spjöldin
+🔎 Recherche et listes ¦ 🔎 Rannsóknir og listar
+🎲 Jeux ¦ 🎲 Leikir
+📚 Recueils, artistes et site ¦ 📚 Safnrit, listamenn og vefsvæði
+🏠 Tableau de bord et outils ¦ 🏠 Stjórnborð og verkfæri
+⚙️ Autres écrans ¦ ⚙️ Aðrar skjámyndir
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — sýnt á öllum spjöldum (stillt í Stillingum)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Hvernig á að sýna eldri manneskju tréð (afa- og ömmuhamur)?
+Mode grand-parent : lecture seule ¦ Afa- og ömmuhamur: aðeins lestur
+Sénégal et Gambie ¦ Senegal og Gambía
+Haïti et République dominicaine ¦ Haítí og Dóminíska lýðveldið
+Malaisie, Singapour et Brunei ¦ Malasía, Singapúr og Brúnei
+Israël et Palestine ¦ Ísrael og Palestína
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Persaflóalöndin (Sádi-Arabía, Furstadæmin, Kúveit, Barein, Katar, Óman)
+Afrique du Sud et Lesotho ¦ Suður-Afríka og Lesótó
+Jersey et Guernesey ¦ Jersey og Guernsey
+Samoa américaines, Guam et Mariannes ¦ Bandaríska Samóa, Gvam og Maríanaeyjar
+Voir lesquels sont prêts ¦ Sjá hver þeirra eru tilbúin
+Tout ce continent (≈ {s}) ¦ Öll þessi heimsálfa (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Ekkert land í þessari heimsálfu er enn komið á netið.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ Lönd sem eru ekki enn komin á netið: {n}. Þeim er sleppt.
+=date avec une année à deux chiffres ¦ dagsetning með tveggja stafa ártali|dagsetningar með tveggja stafa ártali
+=diagramme ¦ skýringarmynd|skýringarmyndir
+=graphique ¦ graf|gröf
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Gagnagrunnurinn er geymdur sér í 30 daga: þú getur sett hann aftur inn. Eftir þann tíma er honum eytt. Miðlarnir eru ekki snertir.
+Supprimer la base « {name} » ? ¦ Eyða gagnagrunninum „{name}“?
+Supprimer la base (gardée 30 jours) ¦ Eyða gagnagrunninum (geymdur í 30 daga)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Appið getur ekki lesið hann lengur. Hér er síðasta góða afritið þitt, sannreynt rétt í þessu.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ „{b}“ verður sameinað við „{a}“: allt sem tengist því færist yfir á „{a}“ og svo hverfur spjald þess. Þú getur afturkallað.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Dýr: umönnun, hluti af „Heilsa“ (áminningar, ormalyf, meðferð, rannsóknir, fóður)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ látið vita fyrir fram · ✗ tenging þegar þú smellir
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Fyrir dýr sem eru úti: veðrið næstu daga, sótt þegar þú smellir, og viðvörun um hita eða frost.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : næstum hvöss horn, fínar línur, létt pappírsáferð bak við síðurnar. Til að fá rjómalitan bakgrunn skaltu velja þemað „Pappírsskjalasafn“ (Stillingar → Þema og litir → Þema).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Virkjaðu reitinn 🎧 Hlusta (Stillingar → Valmyndir og dálkur → Hnappar efst).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Hefur áhrif á innri spássíur og bilið milli kubba. 100 % = eins og áður. „Textastærð“ í „Þema og litir“ er áfram sér og bætist við; vinstri dálkur stilltur á „Þétt“ (flipinn Dálkur) heldur sinni eigin stærð: Þéttleikinn hefur ekki áhrif á hann.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Þú átt engin eigin form enn. Búðu til eitt í Stillingar → Andlitsmyndir og avatarar → „＋ Nýtt form…“, eða í „Formin mín“ á töflu.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Spóla áfram um {time} (stillanlegt í Stillingar → Myndskoðari og spilari)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Ljósblátt = eins og áður · grátt · aðalliturinn (fylgir með ef þú breytir honum) · sepía · línuliturinn í þemanu þínu (✎ Þemun mín) · litur að eigin vali.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Það sem sést á bak við kubbana, á öllum síðum. Bakgrunnurinn er alltaf mjög daufur svo hann trufli aldrei lesturinn; litur pappírsins kemur úr þemanu.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Þetta eru líka litirnir á kringlóttu andlitsmyndunum (Stillingar → Andlitsmyndir og avatarar: valvalmynd, listar). Ef þú breytir þeim hér breytast þeir alls staðar.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Þetta ítarlega verkfæri er ekki í afa- og ömmuham.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Þéttleiki: rúmgóður, venjulegur eða þéttur (sama stillingin og Stillingar → Lögun og stærðir → Þéttleiki; var þegar til)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Þykkar línur aðgreina kubbana skýrt (gagnlegt ef þú sérð illa); fínar línur létta síður sem eru fullar af römmum. Litur þeirra fylgir litunum í „Þema og litir“; eigið þema með eigin línum (Stillingar → Þema og litir → Þema) heldur sínum.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Hún tekur aðallitinn úr „Þema og litir“ (rauður verður fölrauður). Sterka litinn er ekki hægt að missa af; sá föli leyfir gráum textum og merkjum að sjást.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Hann er efst til hægri, fyrir alla sem opna þessa ættfræði (staðsetning hans: Stillingar → Valmyndir og dálkur → Hnappar efst).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Aldrei á vefsíðunni, í deilingu með fjölskyldunni, pökkunum, bókunum, afa- og ömmuhamnum né leikjunum.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Reiknivélin opnast líka með {x} (hægt að breyta í Stillingar → Flýtileiðir). Staðsetning hennar meðal hnappanna efst: Stillingar → Valmyndir og dálkur → Hnappar efst.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Hæð og spássía hnappanna: stóra hnappa er auðveldara að hitta, einkum á spjaldtölvu; litlir skilja eftir meira pláss fyrir efnið. Stafastærðin er áfram sú sem er í „Þema og litir“.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Sama þema dag og nótt: það sem valið er í listanum „Þema“.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Þemað: ljóst, dökkt eða á föstum tímum, þemun þín, aðalliturinn, valinn texti og skrunstikurnar
+Le thème choisi dans la liste « Thème » ¦ Þemað sem valið er í listanum „Þema“
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Aukahnapparnir (Hætta við, Breyta, ＋ Bæta við…); aðalhnappurinn er alltaf heilfylltur, í aðallitnum úr „Þema og litir“.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ Þemun sem eru í boði í listanum „Þema“: hakaðu við þau sem eiga að sjást og raðaðu þeim með því að draga ⠿ (eða ↑ ↓). Þemum appsins er ekki hægt að eyða: taktu hakið af þeim til að fela þau. Þínum eigin (★, geymd í „✎ Þemun mín“) er hægt að breyta, endurnefna, tvítaka og flytja út.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Línur, skuggar og horn á spjöldum einstaklinga og dýra: kubbar, hnappar, reitir. Afgangurinn af appinu breytist ekki; litirnir og leturgerðin eru áfram þau sem eru í „Þema og litir“.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Bilið milli tveggja hluta er tvöfalt bilið milli tveggja kubba: það fylgir A2 Þéttleiki. Borðinn tekur aðallitinn úr „Þema og litir“, sem hefur alltaf forgang.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Klipping, hljóð, lagfæring, umbrot, teikning, kynning, töflureiknir, ritvinnsla, vefsíða…: flýtilyklarnir þínir, verkfæri fyrir verkfæri.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ Engin leiðsögn í afa- og ömmuham: farðu aftur í fullan ham (hnappur efst), svo ❓ Hjálp → „▶ Leiðsögn“.
+Pas en mode consultation ni en mode grand-parent. ¦ Ekki í skoðunarham né í afa- og ömmuham.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Fyrir einstakling sem er ekki enn í gagnagrunninum, eða til að byrja út frá spjaldi og breyta einu atriði. Síðurnar opnast í vafranum þínum; val þeirra og röð er stillt í Stillingar → Spjöld einstaklinga og dýra → Internet.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Tekur meira pláss á hæðina; án myndar tekur borðinn aðallitinn (Stillingar → Þema og litir).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Þemu, litur, leturstillingar, röð valmynda og röð lista. Allt er geymt í þessum vafra.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Stilltu þær í Stillingar → Spjöld einstaklinga og dýra → Internet.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Stillingin vistuð fyrir öll spjöld (hægt að gera undantekningu í Stillingar → Spjöld einstaklinga og dýra → Internet).
+Selon le thème ¦ Eftir þemanu
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Þemað „{name}“ búið til: það er í listanum „Þema“, undir „✎ Þemun mín“.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Þemað „{name}“ flutt inn: veldu það í listanum „Þema“.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Þema ræður litum alls appsins: aðallitnum, bakgrunni síðunnar, spjaldanna, kortanna og fyrirsagna þeirra, textanum og línunum í kring (lit og þykkt). Búðu til þitt eigið út frá þema sem er til: það bætist við listann „Þema“, undir „✎ Þemun mín“.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Rönd í aðallitnum (þeim úr „Þema og litir“), titill í hvítu.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Mynd gerir spjaldið lifandi. Án hennar koma upphafsstafirnir í staðinn (borðinn tekur aðallitinn úr „Þema og litir“).
+le thème, la couleur principale, la police, la taille du texte… ¦ þemað, aðalliturinn, leturgerðin, textastærðin…
+tes thèmes et leur ordre ¦ þemun þín og röð þeirra
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Skrá tilbúin: {n} atriði ({p} úr trénu þínu)
+📤 Partager « {n} » ¦ 📤 Deila „{n}“
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Sýsla með þemu ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Einstaklingur nr. 1 (Sosa 1): <b>{name}</b>{why}. Til að velja annan: Stillingar → Spjöld einstaklinga og dýra → Númer og lás.
+📤 Partager, imprimer — « {name} » ¦ 📤 Deila, prenta — „{name}“
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Körfur → 📤 Deila → Senda á aðgang að fjölskylduvefnum
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Enginn einstaklingur nr. 1 (Sosa): veldu hann í Stillingar → Spjöld einstaklinga og dýra → Númer og lás.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Enginn einstaklingur nr. 1 (Sosa): veldu hann fyrst (Stillingar → Spjöld einstaklinga og dýra → Númer og lás).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Veldu fyrst de cujus þinn (Sosa nr. 1): Stillingar → Spjöld einstaklinga og dýra → Númer og lás.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Kubbnum er raðað eins og hinum: Stillingar → Spjöld einstaklinga og dýra → Hlutar og kubbar.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Dánarbúsmál eru ekki sýnd í skoðunarham né í afa- og ömmuham.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Flipinn „🐾 Eftirfylgni dýra“ er falinn. Til að sýna hann: Stillingar → Valmyndir og dálkur → Valmynd.
+Ouvrir les réglages (Thème et couleurs) ¦ Opna stillingarnar (Þema og litir)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Margs konar notkun í einu: Stillingar → Valmyndir og dálkur → Sýndir skjáir.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Þú getur skipt um skoðun: Stillingar → Valmyndir og dálkur → Sýndir skjáir → „⚖️ Hvar málin eru geymd“. Mál sem þegar eru opnuð færast ekki af sjálfu sér.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ „Síðurnar mínar“ í Leita á netinu (Stillingar → Spjöld einstaklinga og dýra → Internet)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Ekkert er meitlað í stein: Stillingar → Valmyndir og dálkur → Sýndir skjáir.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Eftirfylgni flugferða: án lykils, 500 beiðnir á dag. Ókeypis lykill gefur fleiri.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Á adsb.lol/mmb: búðu til lykilinn þinn. Heiti haussins: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Skráðu þig inn á Mapillary, opnaðu „Developers“, skráðu forrit: afritaðu „Client Token“ (MLY|…). Þú þarft að hafa náð 16 ára aldri.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ Myndir með CC BY-SA leyfi (nema Mapillary taki annað fram)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Greiddi lykillinn að opinbera þjóninum, eða þinn eigin þjónn, ókeypis og án lykils
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Opinber þjónn: kauptu lykil á portal.libretranslate.com. Þjónninn þinn: vistfang hans nægir, án lykils.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Sendingar og svör eru geymd í 30 daga til að fylgjast með misnotkun (nema við „enga varðveislu“ eða lagaskyldu)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Eftir því hvaða áskrift þú ert með getur það sem þú sendir verið notað til þjálfunar: athugaðu það og hafnaðu því í Mistral-aðganginum þínum. „labs“-líkönin mega alltaf nota það: appið sleppir þeim.
+Remis en place ¦ Sett aftur á sinn stað
+📎 Une photo de l’acte (facultatif) ¦ 📎 Mynd af skjalinu (valfrjálst)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Dýr: æxlun (gangmál, got, varp, mjaltir)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Dýr: daglegt líf (aldur, göngutúrar, þjálfun, pössun, auglýsing)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Dökkt þema setur allt appið í dökkan ham (ljós texti á dökkum grunni), eins og þemað „Dökkt“.
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Götumyndir nálægt stað eða húsi. Sent út: staðsetning.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Heitið og táknið birtast á efstu stikunni. Til að raða flipanum eða fela hann meðal hinna: Stillingar → Valmyndir og dálkur → Valmynd.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Þessi minnisbók er læst: opnaðu hana með endurheimtarlykilorðinu þínu eða blaðinu þínu (Stillingar → Sjálfvirkt afrit). Engu var breytt.
+Le parcours scolaire ¦ Skólagangan
+Valeur des objets ¦ Verðmæti hluta

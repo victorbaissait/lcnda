@@ -25,7 +25,7 @@
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
     const KEY = 'genealogie-mode-simple', PKEY = 'genealogie-mode-simple-presets', LOCAL = 'lcnda-mode-simple-local', DEV = 'lcnda-mode-simple-device';
-    const FAQ_Q = 'Comment montrer l’arbre à une personne âgée (mode simple) ?';
+    const FAQ_Q = 'Comment montrer l’arbre à une personne âgée (mode grand-parent) ?';
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const clone = o => JSON.parse(JSON.stringify(o));
@@ -232,15 +232,17 @@
     function apiGet(action) { const u = new URL('api.php', location.href); u.searchParams.set('action', action); return realFetch(u.toString(), {headers: {Accept: 'application/json'}, credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
     const dkey = x => (x ? x.y * 10000 + (x.m || 0) * 100 + (x.d || 0) : 99999999);
     function indexData(r) {
-        const P = new Map(), parentsOf = new Map(), famsOf = new Map(), parentFam = new Map(), M = new Map();
+        const P = new Map(), parentsOf = new Map(), ancOf = new Map(), famsOf = new Map(), parentFam = new Map(), M = new Map();
         (r.persons || []).forEach(p => P.set(p.id, p));
         (r.families || []).forEach(f => {
             [f.a, f.b].filter(Boolean).forEach(x => { if (!famsOf.has(x)) famsOf.set(x, []); famsOf.get(x).push(f); });
             f.c.forEach(c => { if (!parentFam.has(c)) parentFam.set(c, f); const ps = parentsOf.get(c) || []; [f.a, f.b].filter(Boolean).forEach(x => ps.includes(x) || ps.push(x)); parentsOf.set(c, ps); });
+            // les ancêtres : sans le parent par alliance ou d'accueil (f.x, lib/mode_simple.php)
+            f.c.forEach(c => { const as = ancOf.get(c) || []; [f.a, f.b].filter(x => x && !(f.x || []).some(y => y[0] === c && y[1] === x)).forEach(x => as.includes(x) || as.push(x)); ancOf.set(c, as); });
         });
         (r.media || []).forEach(m => M.set(m.id, m));
         const AV = new Map(); (r.av || []).forEach(m => AV.set(m.id, m));
-        return {P, F: r.families || [], M, AV, media: r.media || [], parentsOf, famsOf, parentFam, start: r.start || 0, anc: new Map(), rel: new Map()};
+        return {P, F: r.families || [], M, AV, media: r.media || [], parentsOf, ancOf, famsOf, parentFam, start: r.start || 0, anc: new Map(), rel: new Map()};
     }
     function loadData(force = false) {
         if (D && !force) return Promise.resolve(D);
@@ -255,13 +257,14 @@
     const byBirth = (a, b) => birthKey(a) - birthKey(b);
     const famsOf = id => D.famsOf.get(id) || [];
     const parentsOf = id => (D.parentsOf.get(id) || []).filter(x => P(x)).sort((x, y) => (P(x).g === 'm' ? 0 : P(x).g === 'f' ? 1 : 2) - (P(y).g === 'm' ? 0 : P(y).g === 'f' ? 1 : 2));
+    const forebearsOf = id => parentsOf(id).filter(x => (D.ancOf.get(id) || []).includes(x));
     const spousesOf = id => famsOf(id).map(f => (f.a === id ? f.b : f.a)).filter(x => x && P(x));
     const childrenOf = id => { const c = []; famsOf(id).forEach(f => f.c.forEach(x => c.includes(x) || c.push(x))); return c.filter(x => P(x)).sort(byBirth); };
     const siblingsOf = id => { const f = D.parentFam.get(id); return f ? f.c.filter(x => P(x)).slice().sort(byBirth) : [id]; };
     function ancestors(id) {
         if (D.anc.has(id)) return D.anc.get(id);
         const m = new Map([[id, 0]]), q = [id];
-        while (q.length) { const x = q.shift(), d = m.get(x); if (d >= 30) continue; (D.parentsOf.get(x) || []).forEach(p => { if (!m.has(p)) { m.set(p, d + 1); q.push(p); } }); }
+        while (q.length) { const x = q.shift(), d = m.get(x); if (d >= 30) continue; (D.ancOf.get(x) || []).forEach(p => { if (!m.has(p)) { m.set(p, d + 1); q.push(p); } }); }
         D.anc.set(id, m); return m;
     }
     /** ce que la personne t est pour celle qui regarde v, par le sang : [a, b] = générations de t et de v jusqu'à l'ancêtre commun */
@@ -347,7 +350,7 @@
                     guard.blocked.push(url);
                     // les réglages d'affichage en attente (copie dans la base) partent après la sortie, pas pendant
                     if (/action=save_settings\b/.test(url)) return new Promise(res => guard.deferred.push(() => realFetch(input, init).then(res, () => res(new Response('{}')))));
-                    return Promise.reject(new TypeError('Mode simple : lecture seule'));
+                    return Promise.reject(new TypeError('Mode grand-parent : lecture seule'));
                 }
             }
             return realFetch(input, init);
@@ -562,7 +565,7 @@
         }
         function treeRows() {
             const c = V.center, z = V.zoom, up = z === 3 ? 1 : z === 2 ? 2 : 3, down = z === 3 ? 1 : 2, ups = []; let gen = [c];
-            for (let k = 1; k <= up; k++) { const nx = []; gen.forEach(id => { const ps = id ? parentsOf(id) : []; const fa = ps.find(x => P(x).g !== 'f'), mo = ps.find(x => P(x).g === 'f'); nx.push(fa && vis(fa) ? fa : null, mo && vis(mo) ? mo : null); }); if (nx.every(x => !x)) break; ups.unshift(nx); gen = nx; }
+            for (let k = 1; k <= up; k++) { const nx = []; gen.forEach(id => { const ps = id ? forebearsOf(id) : []; const fa = ps.find(x => P(x).g !== 'f'), mo = ps.find(x => P(x).g === 'f'); nx.push(fa && vis(fa) ? fa : null, mo && vis(mo) ? mo : null); }); if (nx.every(x => !x)) break; ups.unshift(nx); gen = nx; }
             const downs = []; let dg = [c]; for (let k = 1; k <= down; k++) { const nx = []; dg.forEach(id => visA(childrenOf(id)).forEach(x => nx.includes(x) || nx.push(x))); if (!nx.length) break; downs.push(nx); dg = nx; }
             return {ups, downs};
         }
@@ -577,7 +580,7 @@
             if (!V.center || !vis(V.center)) V.center = v && vis(v) ? v : ([...D.P.keys()].find(vis) || 0);
             if (!V.center) { MAIN.innerHTML = `<div class="ms-center"><p class="ms-lead">Il n’y a encore personne à montrer.</p></div>`; return; }
             const c = V.center, p = P(c), {ups, downs} = treeRows(); MAIN.className = 'ms-main flush';
-            const ps = visA(parentsOf(c)), ch = visA(childrenOf(c)), sp = visA(spousesOf(c))[0];
+            const ps = visA(forebearsOf(c)), ch = visA(childrenOf(c)), sp = visA(spousesOf(c))[0];
             const phone = (MAIN.clientWidth || 900) < 600;
             const row = (ids, wrap) => { if (ids.length > 4 || phone) ids = ids.filter(Boolean); if (phone && ids.length > 2) wrap = true; const n = ids.length || 1; const {cw, kind} = cardSizes(V.zoom, phone ? Math.min(n, 2) : wrap ? Math.min(n, V.zoom === 3 ? 3 : 4) : n);
                 return `<div class="ms-trow${wrap ? ' wrap' : ''}" style="--cw:${cw}px">${ids.map(id => (id ? card(id, kind) : '<span class="ms-slot" aria-hidden="true"></span>')).join('')}</div>`; };
@@ -948,7 +951,7 @@
             case 'setviewer': V.viewer = id && P(id) ? id : 0; if (full) setDev({viewer: V.viewer || undefined}); nearCache = null; V.choosing = false; V.stack = []; V.screen = 'home'; V.center = 0; render(true); msg(V.viewer ? i18n('Bonjour {name} ! L’app dira « ta mère », « ton petit-fils »…', {name: P(V.viewer).first}) : 'D’accord. L’app ne dira pas les liens de famille.'); break;
             case 'chooseother': V.choosing = true; go('people', {state: {peopleTab: 'family', letter: null}}); break;
             case 'center': if (id === V.center) return; V.stack.push(snapshot()); V.center = id; rTree(); focusMain(); break;
-            case 'up': { const ps = visA(parentsOf(V.center)); if (ps.length) { V.stack.push(snapshot()); V.center = ps.find(x => P(x).g === 'm') || ps[0]; rTree(); focusMain(); } break; }
+            case 'up': { const ps = visA(forebearsOf(V.center)); if (ps.length) { V.stack.push(snapshot()); V.center = ps.find(x => P(x).g === 'm') || ps[0]; rTree(); focusMain(); } break; }
             case 'down': { const ch = visA(childrenOf(V.center)); if (ch.length) { V.stack.push(snapshot()); V.center = ch[0]; rTree(); focusMain(); } break; }
             case 'zin': if (V.zoom < 3) { V.zoom++; rTree(); } else msg('C’est déjà le plus gros.'); break;
             case 'zout': if (V.zoom > 1) { V.zoom--; rTree(); } else msg('On voit déjà le plus de monde possible.'); break;
@@ -1193,7 +1196,7 @@
         <section class="maintenance-panel ms-intro"><span class="ms-intro-ico" aria-hidden="true">🧓</span><div><h3>${esc(i18n('Le mode grand-parent'))} ${UI().badge ? UI().badge('Nouveau', 'blue') : ''}</h3>
             <p>De très gros boutons pour regarder l’arbre, les photos et les fiches, sans rien pouvoir modifier ni supprimer par erreur — pour une personne âgée, un enfant, ou n’importe qui qui veut juste regarder.</p>
             <div class="ms-intro-acts"><button type="button" class="button" data-ms-open="now">▶ ${esc(i18n('Ouvrir le mode grand-parent'))}</button><button type="button" class="button secondary" data-ms-try>${TRY ? 'Fermer l’essai' : '👁 Essayer ici'}</button></div>
-            <div class="ms-topbtn">${tg('data-ms-bool="forAll"', s.forAll, i18n('Montrer le bouton « 🧓 Mode grand-parent » en haut de l’app'), s.forAll ? (A().reglagesA?.() ? 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → « Boutons du haut »).' : 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Apparence → « Boutons en haut à droite »).') : 'Caché : le mode grand-parent s’ouvre d’ici, ou par le widget du tableau de bord.')}</div>
+            <div class="ms-topbtn">${tg('data-ms-bool="forAll"', s.forAll, i18n('Montrer le bouton « 🧓 Mode grand-parent » en haut de l’app'), s.forAll ? (A().reglagesA?.() ? 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → « Boutons du haut »).' : 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut).') : 'Caché : le mode grand-parent s’ouvre d’ici, ou par le widget du tableau de bord.')}</div>
             <div class="ms-try" data-ms-try-box ${TRY ? '' : 'hidden'}></div></div></section>
 
         <section class="maintenance-panel"><h3><span aria-hidden="true">🔗</span> Tes réglages d’accessibilité valent aussi ici</h3>

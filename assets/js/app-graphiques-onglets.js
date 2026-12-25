@@ -24,7 +24,7 @@
     /* ═════════ les trois onglets de la colonne ═════════ */
     const TABS = [['types', 'Graphiques'], ['diagrams', 'Diagrammes'], ['saved', 'Enregistrées']];
     /** l'onglet de la colonne en cours : 'diagrams' dans l'écran Diagrammes, sinon celui de Graphiques */
-    const activeTab = () => (A().state?.module === 'diagrammes' ? 'diagrams' : A().state?.graphTab === 'types' ? 'types' : 'saved');
+    const activeTab = () => (A().state?.module === 'diagrammes' ? (ext.diagrammesOnglet?.current?.().nav === 'saved' ? 'saved' : 'diagrams') : A().state?.graphTab === 'saved' ? 'saved' : 'types');
     function html(active = activeTab()) {
         return `<div class="segmented gd-tabs" role="tablist" aria-label="${esc(T('Graphiques et diagrammes'))}">${TABS.map(([k, l]) =>
             `<button type="button" role="tab" id="gd-tab-${k}" data-graph-tab="${k}" aria-selected="${k === active}" tabindex="${k === active ? 0 : -1}" class="${k === active ? 'is-active' : ''}">${esc(T(l))}</button>`).join('')}</div>`;
@@ -35,11 +35,13 @@
         const step = () => { const b = document.querySelector(`#sidebar-content [data-graph-tab="${k}"][aria-selected="true"]`); if (b) { if (document.activeElement !== b) b.focus(); return; } if (Date.now() - t0 < 4000) requestAnimationFrame(step); };
         requestAnimationFrame(step);
     }
-    /** choisir un onglet : Diagrammes ouvre l'écran Diagrammes ; Graphiques et Enregistrées reviennent dans Graphiques */
+    /** choisir un onglet : Diagrammes ouvre l'écran Diagrammes ; Enregistrées, sa liste commune (graphiques et diagrammes) ; Graphiques revient dans Graphiques */
     function select(k, {focus = false} = {}) {
         const st = A().state; if (!st || !TABS.some(t => t[0] === k)) return;
         if (focus) focusSoon(k);
-        if (k === 'diagrams') { st.graphTab = 'diagrams'; A().persistUiState?.(); if (st.module !== 'diagrammes') return A().setModule?.('diagrammes'); return; } // retenu : revenir dans Graphiques rouvre Diagrammes (app.js setModuleReal)
+        const D = ext.diagrammesOnglet;
+        if (k === 'diagrams') { st.graphTab = 'diagrams'; A().persistUiState?.(); if (st.module !== 'diagrammes') return A().setModule?.('diagrammes'); if (D?.current?.().nav === 'saved') return D.go({view: 'home', nav: 'all'}); return; } // retenu : revenir dans Graphiques rouvre Diagrammes (app.js setModuleReal)
+        if (k === 'saved' && D?.go) { st.graphTab = 'saved'; A().persistUiState?.(); return D.go({view: 'home', nav: 'saved'}); } // 💾 la liste commune (#diagrammes/enregistrees)
         st.graphTab = k;
         if (st.module === 'graphiques') { A().persistUiState?.(); return A().renderSidebar?.(); }
         return A().setModule?.('graphiques');

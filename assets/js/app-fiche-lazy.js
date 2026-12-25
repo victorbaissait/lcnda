@@ -348,3 +348,122 @@
     const steady = el => !!spot || (!!ro && !!sheet && sheet.isConnected && sheet.contains(el));
     window.LCNDA_SHEET_LAZY = {place, veil, capture, show, showAll, here, holds, steady, eager: key => { EAGER.add(String(key)); }, pending: () => held.size, MARGIN};
 })();
+
+/* LCNDA — 🔌 La fiche d'une personne ne demande rien à Internet toute seule.
+ * Les lectures faites pendant qu'une fiche est à l'écran partent « sur place » (en-tête X-LCNDA-Local : lib/collections.php,
+ * lcnda_net_guard) : ce qui est déjà gardé s'affiche ; sinon le bloc montre « 🔍 Chercher … ↗ », et la case « Chercher tout seul
+ * à l'ouverture d'une fiche », éteinte au départ (réglage « genealogie-fiche-internet »). Essai : tests/test-choix-vie-privee.js */
+(function () {
+    'use strict';
+    const KEY = 'genealogie-fiche-internet', BNF = 'genealogie-adn-livres';
+    const BNF_BLOCK = 'adn_livres';
+    // lecture → bloc de fiche, sites interrogés, mots du bouton
+    const GO = '🔍 Chercher sur Internet ↗';
+    const BLOCKS = {
+        [BNF_BLOCK]: ['data.bnf.fr', '🔍 Chercher à la Bibliothèque nationale ↗'],
+        cplus_cemeteries: ['OpenStreetMap', '🔍 Chercher les cimetières autour ↗'],
+        cplus_newspapers: ['Library of Congress', '🔍 Chercher dans les vieux journaux ↗'],
+        telech_d: ['Library of Congress'], lot10_objets_traces: ['OpenStreetMap, GBIF'], terre_gens: ['Géorisques'],
+        l10v_village: ['POP (ministère de la Culture)'], ta_village: ['Géoplateforme (IGN)'], commune_culture: ['Base Adresse Nationale, Wikimedia Commons'],
+        terroir: ['Wiktionnaire, Wikimedia Commons'], terre_mots: ['Wikidata'], boussole_rues: ['Wikipédia'], mr_metier: ['Sandre (eaufrance)'],
+        l8a_ciel: ['Wikimedia Commons'], terre_quotidien: ['Wikimedia Commons'], l8a_metier: ['Wikidata, Wikimedia Commons'], lot9_sons_enfance: ['GBIF, Wikimedia Commons'],
+    };
+    const ACTIONS = {adn_livres: BNF_BLOCK, cplus_cemeteries: 'cplus_cemeteries', cplus_newspapers: 'cplus_newspapers', td_loc: 'telech_d',
+        l10o_plaques: 'lot10_objets_traces', l10o_herbier: 'lot10_objets_traces', l10t_risques: 'terre_gens', l10v_pop: 'l10v_village',
+        telech_a_clc: 'ta_village', cc_rues: 'commune_culture', cc_credit: 'commune_culture', tr_nom: 'terroir', tr_credit: 'terroir',
+        tm_homonymes: 'terre_mots', br_day: 'boussole_rues', mr_rivers: 'mr_metier', l8a_maps: 'l8a_metier', l9a_gbif: 'lot9_sons_enfance'};
+    const A = () => window.LCNDA_APP || {};
+    const UI = () => window.LCNDA_UI || {};
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (_) { return {}; } };
+    const auto = b => (b === BNF_BLOCK ? read(BNF).auto === true : read(KEY)[b] === true);
+    function setAuto(b, on) {
+        const k = b === BNF_BLOCK ? BNF : KEY, s = read(k);
+        if (b === BNF_BLOCK) s.auto = on; else s[b] = on;
+        try { localStorage.setItem(k, JSON.stringify(s)); } catch (_) { /* rien */ }
+    }
+    const kiosk = () => document.body.classList.contains('is-kiosk') || document.body.classList.contains('ms-on');
+    const sheet = () => document.querySelector('#workspace > .person-page');
+    const section = b => sheet()?.querySelector(`[data-pblock="${b}"]`);
+    let pid = 0, clicked = 0;
+    const allowed = new Set(), waiting = new Map(); // bloc cliqué · bloc → les lectures qui attendent le bouton
+    function follow() {
+        const now = Number(A().state?.currentPersonId) || 0;
+        if (now === pid) return;
+        pid = now; allowed.clear(); clicked = 0;
+        const old = [...waiting.values()].flat(); waiting.clear();
+        old.forEach(w => w.reject(new Error(T('Rien n’a été demandé sur Internet.'))));
+    }
+    /** cette lecture reste-t-elle sur place ? */
+    function local(action) {
+        follow();
+        if (!sheet() || document.querySelector('dialog[open]')) return false;
+        const b = ACTIONS[action];
+        if (b && section(b)) return !(auto(b) || allowed.has(b));
+        return Date.now() - clicked > 1500; // ailleurs sur la fiche : un bouton que l'on vient de toucher vaut demande
+    }
+    /** il faudrait Internet : la lecture attend le bouton de son bloc (rien à faire si ce bloc n'est pas là) */
+    function wait(action, again) {
+        const b = ACTIONS[action];
+        if (!b || !sheet() || !section(b)) return null;
+        return new Promise((resolve, reject) => {
+            if (!waiting.has(b)) waiting.set(b, []);
+            waiting.get(b).push({resolve, reject, again});
+            paint();
+        });
+    }
+    function go(b) {
+        allowed.add(b);
+        const list = waiting.get(b) || []; waiting.delete(b);
+        list.forEach(w => w.again().then(w.resolve, w.reject));
+        paint();
+    }
+    /** une image d'Internet dans un bloc : son adresse attend le même bouton. Rend l'attribut à écrire. */
+    function src(url, b) {
+        follow();
+        const later = !!sheet() && !document.querySelector('dialog[open]') && !auto(b) && !allowed.has(b);
+        if (later) queueMicrotask(() => requestAnimationFrame(paint));
+        return `${later ? 'data-net-src' : 'src'}="${esc(url)}"`;
+    }
+    function paint() {
+        const page = sheet(); if (!page) return;
+        for (const [b, [sites, label]] of Object.entries(BLOCKS)) {
+            const box = page.querySelector(`[data-pblock="${b}"]`); if (!box || box.classList.contains('is-lazy')) continue; // pas encore lu : rien à y ajouter
+            const imgs = box.querySelectorAll('img[data-net-src]');
+            if (allowed.has(b) || auto(b)) imgs.forEach(i => { i.src = i.dataset.netSrc; delete i.dataset.netSrc; });
+            const asked = waiting.has(b), more = !asked && !!box.querySelector('img[data-net-src]');
+            const want = kiosk() ? '' : asked ? 'wait' : more ? 'images' : auto(b) ? 'auto' : '';
+            let bar = box.querySelector(':scope > .fiche-net');
+            if (box.classList.contains('fiche-net-wait') !== (asked && !kiosk())) box.classList.toggle('fiche-net-wait', asked && !kiosk());
+            if (!want) { bar?.remove(); continue; }
+            if (asked && box.hidden) box.hidden = false;
+            if (bar?.dataset.ficheNet === want) continue;
+            bar?.remove();
+            const check = UI().checkHtml ? UI().checkHtml(T('Chercher tout seul à l’ouverture d’une fiche'), {checked: auto(b), attrs: `data-fiche-net-auto="${b}"`})
+                : `<label class="checkbox-line"><input type="checkbox" data-fiche-net-auto="${b}"${auto(b) ? ' checked' : ''}> ${esc(T('Chercher tout seul à l’ouverture d’une fiche'))}</label>`;
+            box.insertAdjacentHTML('beforeend', `<div class="fiche-net" data-fiche-net="${want}">${want === 'auto' ? '' : `<p><button type="button" class="button small" data-fiche-net-go="${b}">${esc(T(label || GO))}</button></p>
+                <p class="muted">${esc(T('Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}.', {s: sites}))}</p>`}${check}</div>`);
+        }
+    }
+    document.addEventListener('click', e => {
+        const go1 = e.target.closest?.('[data-fiche-net-go]');
+        if (go1) { e.preventDefault(); go(go1.dataset.ficheNetGo); return; }
+        const btn = e.target.closest?.('button, summary, [role="button"], input');
+        if (!btn || !sheet() || btn.closest('.fiche-net')) return;
+        clicked = Date.now();
+        const b = btn.closest('[data-pblock]')?.dataset.pblock; if (b) allowed.add(b);
+    }, true);
+    document.addEventListener('change', e => {
+        const c = e.target.closest?.('[data-fiche-net-auto]'); if (!c) return;
+        const b = c.dataset.ficheNetAuto; setAuto(b, c.checked);
+        const bar = c.closest('.fiche-net'); if (bar) bar.dataset.ficheNet = '';
+        if (c.checked) go(b); else paint();
+    });
+    let frame = 0;
+    new MutationObserver(() => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => { frame = 0; follow(); paint(); });
+    }).observe(document.documentElement, {childList: true, subtree: true});
+    window.LCNDA_FICHE_NET = {local, wait, src, paint, auto, setAuto, BLOCKS, ACTIONS};
+})();

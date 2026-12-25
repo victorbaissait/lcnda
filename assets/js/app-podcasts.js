@@ -181,7 +181,7 @@
     async function epAction(b, list) {
         const id = Number(b.dataset.pcPlay || b.dataset.pcQueue || b.dataset.pcDl || b.dataset.pcPlayed || b.dataset.pcStar || b.dataset.pcAttach || b.dataset.pcMore);
         const e = list.find(x => x.id === id); if (!e) return;
-        if (b.dataset.pcPlay) { await loadLib(); return ext.ecouter ? ext.ecouter.play(epItem(e)) : toast(T('Active le carré 🎧 Écouter (Réglages → Apparence → « Boutons en haut à droite »).')); }
+        if (b.dataset.pcPlay) { await loadLib(); return ext.ecouter ? ext.ecouter.play(epItem(e)) : toast(T('Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut).')); }
         if (b.dataset.pcQueue) { await loadLib(); return ext.ecouter?.add(epItem(e)); }
         if (b.dataset.pcMore) {
             const li = b.closest('[data-pc-ep]'), box = li.querySelector('[data-pc-desc]'), open = box.hidden;

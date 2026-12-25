@@ -72,7 +72,7 @@
     /** les initiales sur un fond de couleur (toujours la même pour un même nom) */
     function initials(p) {
         const ini = initialsOf(p).replace(/[&<>"']/g, ''), bg = HUES[hash(`${p?.first || ''}${p?.last || ''}${p?.id || ''}`) % HUES.length];
-        return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Georgia,serif" font-size="${ini.length > 1 ? 40 : 48}" font-weight="700" fill="#fff">${ini}</text></svg>`);
+        return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/><text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Georgia,serif" font-size="${ini.length > 1 ? 40 : 48}" font-weight="700" fill="${(globalThis.LCNDA_UI?.inkOn?.(bg) || '#000000')}">${ini}</text></svg>`);
     }
     /** T.portraitUrl : sans portrait, la silhouette ou les initiales si le trésor le demande (sinon comme avant : '') */
     function wrapPortrait() {

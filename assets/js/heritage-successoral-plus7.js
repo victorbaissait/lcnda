@@ -50,14 +50,14 @@
         const B = draft.pid ? C().branchOf(R, draft.pid) : null;
         const body = !heirs(R).length ? A().empty(i18n('Calcule d’abord la dévolution (👥 Héritiers).'), {icon: '🌿'})
             : !B ? `${heirSel(R)}${UI().notice('info', i18n('Pas de chemin de parenté connu pour cet héritier dans la base.'))}`
-            : `<div class="sp7-form">${heirSel(R)}</div><div class="sp7-svg" data-sp7-branch>${C().pathSvg(B.steps, {t: i18n, share: B.share, others: B.others})}</div>
+            : `<div class="sp7-form">${heirSel(R)}</div>${window.LCNDA_SUCC_CORE.confirmBlock(R)}<div class="sp7-svg" data-sp7-branch>${C().pathSvg(B.steps, {t: i18n, share: B.share, others: B.others})}</div>
                 <p class="sp7-mine"><b>${esc(B.name)}</b> — ${esc(B.kin)} · ${esc(i18n('part indicative : {s}', {s: B.share}))}</p>${INDIC()}`;
         return box('branch', body, B ? `<button type="button" class="button small" data-sp7-print-branch>🖨 ${esc(i18n('Imprimer ou PDF'))}</button>` : '',
             esc(i18n('Seulement la branche de cet héritier : le défunt, les liens jusqu’à lui, et les autres héritiers de la même branche sans leurs montants. À donner à l’héritier.')));
     }
     function printBranch(D, R) {
         const B = C().branchOf(R, draft.pid); if (!B) return;
-        printHtml(D, i18n('Arbre de {n} — dossier {d}', {n: B.name, d: D.number}), `<h1 style="font-size:15pt">${esc(i18n('Votre branche dans la succession'))}</h1><p>${esc(i18n('Dossier {n}', {n: D.number}))} · ${esc(B.name)}</p>
+        printHtml(D, i18n('Arbre de {n} — dossier {d}', {n: B.name, d: D.number}), `<h1 style="font-size:15pt">${esc(i18n('Votre branche dans la succession'))}</h1>${window.LCNDA_SUCC_CORE.confirmBlock(R)}<p>${esc(i18n('Dossier {n}', {n: D.number}))} · ${esc(B.name)}</p>
             <div style="max-width:420px">${C().pathSvg(B.steps, {t: i18n, share: B.share, others: B.others})}</div><p>${esc(i18n('Part indicative : {s} de la succession, à confirmer par le notaire.', {s: B.share}))}</p>`);
     }
 
@@ -66,13 +66,13 @@
         const W = draft.pid ? C().whyText(R, draft.pid, {t: i18n}) : null;
         const body = !heirs(R).length ? A().empty(i18n('Calcule d’abord la dévolution (👥 Héritiers).'), {icon: '💬'})
             : !W ? `${heirSel(R)}${UI().notice('info', i18n('Pas de chemin de parenté connu pour cet héritier dans la base.'))}`
-            : `<div class="sp7-form">${heirSel(R)}</div><div class="sp7-why" data-sp7-why>${W.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="sp7-svg">${C().pathSvg(W.steps, {t: i18n})}</div>${INDIC()}`;
+            : `<div class="sp7-form">${heirSel(R)}</div><div class="sp7-why" data-sp7-why>${window.LCNDA_SUCC_CORE.confirmBlock(R)}${W.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div><div class="sp7-svg">${C().pathSvg(W.steps, {t: i18n})}</div>${INDIC()}`;
         return box('why', body, W ? `<button type="button" class="button small" data-sp7-print-why>🖨 ${esc(i18n('Imprimer ou PDF'))}</button>` : '',
             esc(i18n('Une explication simple, à remettre à l’héritier : des noms, jamais de numéro de fiche.')));
     }
     function printWhy(D, R) {
         const W = C().whyText(R, draft.pid, {t: i18n}); if (!W) return;
-        printHtml(D, i18n('Pourquoi j’hérite — {n}', {n: W.name}), `<h1 style="font-size:15pt">${esc(i18n('Pourquoi vous héritez'))}</h1>${W.lines.map(l => `<p>${esc(l)}</p>`).join('')}<div style="max-width:420px">${C().pathSvg(W.steps, {t: i18n})}</div>`);
+        printHtml(D, i18n('Pourquoi j’hérite — {n}', {n: W.name}), `<h1 style="font-size:15pt">${esc(i18n('Pourquoi vous héritez'))}</h1>${window.LCNDA_SUCC_CORE.confirmBlock(R)}${W.lines.map(l => `<p>${esc(l)}</p>`).join('')}<div style="max-width:420px">${C().pathSvg(W.steps, {t: i18n})}</div>`);
     }
 
     /* ═════ ⏰ Relances prêtes ═════ */

@@ -21,7 +21,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const UA = 'LCNDA-metros-monde/1.0 (+https://github.com/victorbaissait/lcnda; genealogy app, city list of metro and tram systems)';
+const UA = 'LCNDA-metros-monde/1.0 (open-source genealogy app, city list of metro and tram systems)';
 const SPARQL = 'https://query.wikidata.org/sparql';
 const GEOFABRIK = 'https://download.geofabrik.de/index-v1.json';
 const LANGS = ['fr', 'en', 'es', 'de', 'it', 'pt', 'pl', 'nl'];

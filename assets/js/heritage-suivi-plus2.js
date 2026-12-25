@@ -2,8 +2,8 @@
  *  🐴 maréchal-ferrant et parage · ✂️ toilettage et tonte (poids de la laine) · ⚖️ note d'état corporel (à côté de la courbe du poids) ·
  *  🧳 préparer un voyage · 🚑 fiche urgence (A4) · 🥚 couveuse · 🗓 calendrier des travaux · 🏠 plan des lieux (glisser un animal, ↶) ·
  *  🤝 famille d'accueil (adoptant privé) · 📷 photos de piège photo en lot (EXIF, passages) · 🐾 indices de présence · 🎙 le son
- *  (spectrogramme sur l'ordinateur) · ✏️ croquis de terrain · 🌡 alerte chaleur et gel (seulement si la météo de l'app a des
- *  prévisions) · 🕰 les animaux de la famille à travers le temps · 📜 les bêtes des ancêtres · ⇆ comparer deux animaux · 🐄 les lots ·
+ *  (spectrogramme sur l'ordinateur) · ✏️ croquis de terrain · 🌡 alerte chaleur et gel (prévisions MET Norway, demandées au clic
+ *  seulement) · 🕰 les animaux de la famille à travers le temps · 📜 les bêtes des ancêtres · ⇆ comparer deux animaux · 🐄 les lots ·
  *  🔔 l'identification à jour · 📖 le livret de l'animal.
  * Le serveur : lib/suivi_plus2.php (api.php?action=suivi_plus2 / suivi_plus2_write). Style : assets/css/suivi-plus2.css.
  * Réutilise : LCNDA_PHOTOMETA.readEmbedded (EXIF), LCNDA_EPO.spectrogram (son), LCNDA_MEDIA_PICKER.importMediaFile (médias),
@@ -64,7 +64,17 @@
         return '';
     }
 
-    /** 🌡 l'alerte : RIEN sans la météo de l'app ou sans prévisions (aucune requête : la fonction de prévision n'est même pas appelée) */
+    /** les températures prévues ([heure ISO, °C]) → un jour par date (heure de l'ordinateur), à partir d'aujourd'hui */
+    function forecastDays(series, now = new Date()) {
+        const days = new Map(), first = isoOf(now);
+        (Array.isArray(series) ? series : []).forEach(([time, t]) => {
+            const d = new Date(time); if (Number.isNaN(d.getTime()) || !Number.isFinite(t)) return;
+            const k = isoOf(d); if (k < first) return;
+            const x = days.get(k) || {date: k, tmax: t, tmin: t}; x.tmax = Math.max(x.tmax, t); x.tmin = Math.min(x.tmin, t); days.set(k, x);
+        });
+        return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
+    }
+    /** 🌡 l'alerte : RIEN sans prévisions (aucune requête ici : elle lit ce qu'on lui donne) */
     async function weatherAlerts({meteo, on = true, outdoor = [], heat = 30, frost = 0, days = 3} = {}) {
         if (!on || !meteo) return {state: 'off', alerts: []};
         if (typeof meteo.forecast !== 'function') return {state: 'noforecast', alerts: []};
@@ -106,7 +116,7 @@
     /** ⚖️ pesée en série : l'écart avec la dernière pesée, en % ; « big » au-delà du seuil */
     const weighGap = (prev, g, pct = 10) => (Number(prev) > 0 && Number(g) > 0 ? (r => ({pct: Math.round(r * 1000) / 10, big: Math.abs(r * 100) >= pct}))((g - prev) / prev) : null);
 
-    const CORE = {INCUB, hatchPlan, hatchDay, groupPassages, exifTime, bcsScale, bcsWords, bcsZone, nextDue, nextOccurrence, weatherAlerts, livretModel, scrubFoster, TRAVEL, TEMPLATES, weighGap, addDays, diffDays, toIso, frOf, isoOf};
+    const CORE = {INCUB, hatchPlan, hatchDay, groupPassages, exifTime, bcsScale, bcsWords, bcsZone, nextDue, nextOccurrence, weatherAlerts, forecastDays, livretModel, scrubFoster, TRAVEL, TEMPLATES, weighGap, addDays, diffDays, toIso, frOf, isoOf};
     if (typeof module === 'object' && module.exports) module.exports = CORE;
     if (!root || !root.document) return;
     root.LCNDA_SUIVI_PLUS2 = CORE;
@@ -141,18 +151,16 @@
         ['works', '🗓 Calendrier des travaux', '✓ rien n’est oublié d’une année à l’autre · ✗ —'], ['plan', '🏠 Plan des lieux', '✓ qui est où d’un coup d’œil · ✗ —'],
         ['foster', '🤝 Famille d’accueil', '✓ pour les refuges · ✗ —'], ['trap', '📷 Piège photo en lot', '✓ des centaines de photos en quelques minutes · ✗ —'],
         ['signs', '🐾 Indices de présence', '✓ comptés à part · ✗ —'], ['sound', '🎙 Le son d’une observation', '✓ rien n’est envoyé · ✗ —'],
-        ['sketch', '✏️ Croquis de terrain', '✓ comme un carnet de naturaliste · ✗ —'], ['alert', '🌡 Alerte chaleur et gel', '✓ — · ✗ seulement avec des prévisions météo'],
+        ['sketch', '✏️ Croquis de terrain', '✓ comme un carnet de naturaliste · ✗ —'], ['alert', '🌡 Alerte chaleur et gel', '✓ prévenu à l’avance · ✗ une connexion quand tu cliques'],
         ['family', '🕰 Les animaux de la famille à travers le temps', '✓ un lien avec la généalogie · ✗ —'], ['beasts', '📜 Les bêtes des ancêtres', '✓ la ferme d’autrefois · ✗ à saisir à la main'],
         ['compare', '⇆ Comparer deux animaux', '✓ choisir un reproducteur · ✗ —'], ['lots', '🐄 Les lots', '✓ gros gain de temps · ✗ —'],
         ['ident', '🔔 L’identification à jour', '✓ un animal perdu est retrouvé · ✗ —'], ['livret', '📖 Le livret de l’animal', '✓ tout en un document · ✗ —']];
-    /** 🌡 l'alerte ne se montre (outil, widget, seuils, « vit dehors ») que si la météo de l'app sait prévoir : sinon elle ne dirait jamais rien */
-    const canForecast = () => typeof ext.meteo?.forecast === 'function';
     function prefs() {
         let v = {}; try { v = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (_) { v = {}; }
         const num = (x, d, a, b) => { const n = Number(x); return Number.isFinite(n) && n >= a && n <= b ? n : d; };
         const on = {}; FEATURES.forEach(([k]) => { on[k] = v.on?.[k] !== false; });
         const incub = {}; Object.keys(INCUB).forEach(k => { const n = Number(v.incub?.[k]); if (n >= 10 && n <= 60) incub[k] = n; });
-        return {on, hoofWeeks: num(v.hoofWeeks, 8, 1, 52), groomWeeks: num(v.groomWeeks, 8, 1, 52), trapGap: num(v.trapGap, 5, 0, 240), heat: num(v.heat, 30, 15, 50), frost: num(v.frost, 0, -30, 10), gapPct: num(v.gapPct, 10, 1, 100), incub};
+        return {on, hoofWeeks: num(v.hoofWeeks, 8, 1, 52), groomWeeks: num(v.groomWeeks, 8, 1, 52), trapGap: num(v.trapGap, 5, 0, 240), heat: num(v.heat, 30, 15, 50), frost: num(v.frost, 0, -30, 10), gapPct: num(v.gapPct, 10, 1, 100), incub, meteoPlace: num(v.meteoPlace, 0, 1, 1e12)};
     }
     const savePrefs = p => { try { localStorage.setItem(SKEY, JSON.stringify(p)); } catch (_) { toast(i18n('Réglages trop lourds pour être gardés.'), 'error'); } };
     const isOn = k => prefs().on[k] !== false;
@@ -236,11 +244,13 @@
             sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🧳 Préparer un voyage'))}</h4><p>${t.country ? esc(i18n('{c}, départ le {d}', {c: t.country, d: t.go ? dFr(t.go) : '?'})) : esc(i18n('Aucun voyage en préparation.'))} <small class="muted">${esc(i18n('{n} sur {t} cochés', {n: done, t: TRAVEL.length}))}</small></p>
                 <button type="button" class="button small secondary" data-sp2-travel="${id}">${esc(i18n('🧳 La liste du voyage'))}</button></section>`);
         }
-        if (p.on.alert && canForecast() && SHOW.outdoor(d)) {
+        if (p.on.alert && SHOW.outdoor(d)) {
             const on = !!info.docs?.outdoor?.on;
-            sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🌡 Dehors'))}</h4>${ro ? `<p>${esc(on ? i18n('Vit dehors.') : i18n('Vit à l’abri.'))}</p>` : UI().toggleHtml ? UI().toggleHtml(i18n('Vit dehors (pour l’alerte chaleur et gel)'), {checked: on, attrs: `data-sp2-outdoor="${id}"`}) : `<label class="checkbox-line"><input type="checkbox" data-sp2-outdoor="${id}" ${on ? 'checked' : ''}> ${esc(i18n('Vit dehors (pour l’alerte chaleur et gel)'))}</label>`}</section>`);
+            sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🌡 Dehors'))}</h4>${ro ? `<p>${esc(on ? i18n('Vit dehors.') : i18n('Vit à l’abri.'))}</p>` : UI().toggleHtml ? UI().toggleHtml(i18n('Vit dehors (pour l’alerte chaleur et gel)'), {checked: on, attrs: `data-sp2-outdoor="${id}"`}) : `<label class="checkbox-line"><input type="checkbox" data-sp2-outdoor="${id}" ${on ? 'checked' : ''}> ${esc(i18n('Vit dehors (pour l’alerte chaleur et gel)'))}</label>`}${on ? `${ro ? '' : limitsHtml(id, info.docs.outdoor, p)}<div class="sp2-meteo" data-sp2-meteo-box></div>` : ''}</section>`);
         }
         h.innerHTML = sec.length ? `<div class="sp2-care">${sec.join('')}</div>` : empty(i18n('Rien à suivre ici pour cette espèce.'), '🐾');
+        const box = h.querySelector('[data-sp2-meteo-box]');
+        if (box) await meteoFill(box, [{id, name: '', ...info.docs.outdoor}]);
     };
 
     /** une visite des sabots, un toilettage, une tonte : date, ce qui a été fait, qui, rythme ; la prochaine date → ⏰ Rappels */
@@ -402,11 +412,67 @@
         careCache.delete(petId); refill('[data-sp2-fill="care"]');
         undo(i18n('Noté : vérifiée aujourd’hui. 🔔 Rappel dans un an.'), async () => { await post('delete', {type: 'care', id: r.id}); careCache.delete(petId); refill('[data-sp2-fill="care"]'); });
     }
+    /** « vit dehors » et les seuils de cet animal (vide : ceux des réglages) */
+    async function saveOutdoor(id, patch, message) {
+        const info = await careOf(id), before = info.docs?.outdoor || {on: false}, data = {...before, ...patch};
+        Object.keys(data).forEach(k => { if (data[k] === null) delete data[k]; });
+        await post('doc_save', {pet_id: id, kind: 'outdoor', data});
+        careCache.delete(id); refill('[data-sp2-fill="care"]');
+        undo(message, async () => { await post('doc_save', {pet_id: id, kind: 'outdoor', data: before}); careCache.delete(id); refill('[data-sp2-fill="care"]'); });
+    }
     document.addEventListener('change', e => {
-        const t = e.target.closest?.('[data-sp2-outdoor]'); if (!t || RO()) return;
-        const id = Number(t.dataset.sp2Outdoor), on = !!t.checked;
-        run(post('doc_save', {pet_id: id, kind: 'outdoor', data: {on}}).then(() => { careCache.delete(id); undo(on ? i18n('Noté : vit dehors.') : i18n('Noté : vit à l’abri.'), async () => { await post('doc_save', {pet_id: id, kind: 'outdoor', data: {on: !on}}); t.checked = !on; }); }));
+        const t = e.target.closest?.('[data-sp2-outdoor], [data-sp2-limit]'); if (!t || RO()) return;
+        if (t.dataset.sp2Outdoor) { const on = !!t.checked; return run(saveOutdoor(Number(t.dataset.sp2Outdoor), {on}, on ? i18n('Noté : vit dehors.') : i18n('Noté : vit à l’abri.'))); }
+        const n = Number(t.value), ok = t.value.trim() !== '' && Number.isFinite(n) && n >= Number(t.min) && n <= Number(t.max);
+        run(saveOutdoor(Number(t.dataset.sp2Pet), {[t.dataset.sp2Limit]: ok ? n : null}, i18n('Réglage enregistré.')));
     });
+    const limitsHtml = (id, doc, p) => `<div class="sp2-limits">
+        <label>${esc(i18n('Sa chaleur : alerte à partir de (°C)'))}<input type="number" min="15" max="50" data-sp2-limit="heat" data-sp2-pet="${id}" value="${doc?.heat ?? ''}" placeholder="${p.heat}"></label>
+        <label>${esc(i18n('Son froid : alerte en dessous de (°C)'))}<input type="number" min="-30" max="10" data-sp2-limit="frost" data-sp2-pet="${id}" value="${doc?.frost ?? ''}" placeholder="${p.frost}"></label></div>
+        <p class="muted sp2-small">${esc(i18n('Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal.', {h: p.heat, f: p.frost}))}</p>`;
+
+    /* ═════════ 🌡 La météo des prochains jours (MET Norway, seulement au clic : lib/met_previsions.php) ═════════ */
+    const hourOf = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    async function meteoFill(box, pets) {
+        const p = prefs(), ro = RO(), r = await get('meteo', {place_id: p.meteoPlace || 0}), f = r.forecast, place = r.place;
+        const days = f ? forecastDays(f.series) : [], lines = [];
+        for (const pet of pets) {
+            const a = await weatherAlerts({meteo: {forecast: async () => days}, outdoor: [pet.id], heat: pet.heat ?? p.heat, frost: pet.frost ?? p.frost});
+            if (!a.alerts.length) continue;
+            lines.push(`${pet.name ? `<li class="sp2-who"><b>${esc(pet.name)}</b></li>` : ''}${a.alerts.map(x => `<li class="is-${x.kind}">${esc(x.kind === 'heat' ? i18n('🥵 {d} : jusqu’à {t} °C. Eau fraîche, ombre.', {d: dFr(x.date), t: Math.round(x.t)}) : i18n('🥶 {d} : jusqu’à {t} °C. Abri, eau gelée à casser.', {d: dFr(x.date), t: Math.round(x.t)}))}</li>`).join('')}`);
+        }
+        const updated = f && f.updated ? new Date(f.updated) : null, asked = f ? new Date(f.fetched * 1000) : null;
+        const result = !f ? `<p>${esc(i18n('Pas encore de prévisions gardées pour ce lieu.'))}</p>`
+            : !days.length ? `<p>${esc(i18n('Les prévisions gardées sont trop anciennes.'))}</p>`
+            : lines.length ? `<ul class="sp2-list sp2-alerts" role="status">${lines.join('')}</ul>`
+            : `<p role="status">${esc(i18n('Rien à signaler aujourd’hui ni les deux jours suivants.'))}</p>`;
+        box.innerHTML = `${ro ? '' : `<div class="sp2-row">${place?.located ? `<button type="button" class="button small" data-sp2-meteo>${esc(i18n('🌡 Regarder la météo des prochains jours ↗'))}</button>` : ''}<button type="button" class="button small secondary" data-sp2-place>${esc(place ? i18n('📍 Changer de lieu') : i18n('📍 Choisir le lieu'))}</button></div>
+            <p class="muted sp2-small">${esc(!place ? i18n('Choisis d’abord le lieu des prévisions.') : !place.located ? i18n('Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre.') : i18n('Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques.', {l: place.name}))}</p>`}
+            ${result}
+            ${f ? `<p class="muted sp2-small">${updated ? esc(i18n('Prévisions de MET Norway du {d} à {h}.', {d: dFr(isoOf(updated)), h: hourOf(updated)})) : ''} ${esc(i18n('Demandées le {d} à {h}.', {d: dFr(isoOf(asked)), h: hourOf(asked)}))}</p>` : ''}
+            ${f?.old_version ? `<p class="muted sp2-small">⚠️ ${esc(i18n('MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire.'))}</p>` : ''}
+            <p class="muted sp2-small">${esc(i18n('D’après les données de MET Norway (CC BY 4.0)'))} ${UI().extLink ? UI().extLink('https://api.met.no/doc/License', 'api.met.no') : '<a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">↗ api.met.no</a>'}</p>`;
+    }
+    const refillMeteo = () => { refill('[data-sp2-fill="care"]'); refill('[data-sp2-fill="w-sv_alert2"]'); };
+    async function meteoAsk(btn) {
+        btn.disabled = true;
+        try {
+            const r = await post('meteo_refresh', {place_id: prefs().meteoPlace || 0});
+            if (r.asked === false) toast(i18n('Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}.', {h: hourOf(new Date(r.forecast.expires * 1000))}), 'success');
+            refillMeteo();
+        } finally { btn.disabled = false; }
+    }
+    function placeDialog() {
+        ext.openDialog({eyebrow: i18n('🌡 Alerte chaleur et gel'), title: i18n('Le lieu des prévisions'), submitLabel: i18n('Enregistrer'),
+            body: `<div class="sp2-form"><div><span class="pk-lab">${esc(i18n('Lieu'))}</span>${P().pickerField({name: 'place', kind: 'place', value: prefs().meteoPlace || null})}</div></div>`,
+            onSubmit: form => {
+                const id = Number(new FormData(form).get('place')) || 0, before = localStorage.getItem(SKEY);
+                let v = {}; try { v = JSON.parse(before || '{}') || {}; } catch (_) {}
+                savePrefs({...v, meteoPlace: id}); refillMeteo();
+                undo(i18n('Réglage enregistré.'), () => { try { localStorage.setItem(SKEY, before || '{}'); } catch (_) {} refillMeteo(); });
+                return true;
+            }});
+    }
 
     /* ═════════ 🐄 Les lots ═════════ */
     async function lotsDialog() {
@@ -916,10 +982,10 @@
     /* ═════════ Les widgets (Suivi et tableau de bord) ═════════ */
     const WIDGETS = [['sv_hoof2', '🐴 Prochains sabots et toilettages', '🐴', '6', 'Les prochaines visites du maréchal-ferrant, du pareur et du toiletteur, les retards en rouge.', 'hoof'],
         ['sv_hatch2', '🥚 Couveuse en cours', '🥚', '4', 'Les couvées en cours : le jour, le mirage, l’éclosion prévue (indicatif).', 'hatch'],
-        ['sv_alert2', '🌡 Alerte chaleur et gel', '🌡', '4', 'Pour les animaux qui vivent dehors, si la météo de l’app a des prévisions : eau fraîche et ombre, ou abri et eau gelée.', 'alert']];
+        ['sv_alert2', '🌡 Alerte chaleur et gel', '🌡', '4', 'Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel.', 'alert']];
     function registerWidgets() {
         const app = A(); if (!app?.defaultDashboardBlocks) return;
-        WIDGETS.filter(x => x[0] !== 'sv_alert2' || canForecast()).forEach(([k, l, , w, info]) => { if (!app.defaultDashboardBlocks.some(x => x[0] === k)) app.defaultDashboardBlocks.push([k, l]); if (app.defaultDashboardBlockSpans) app.defaultDashboardBlockSpans[k] = w; if (app.dashboardWidgetInfo) app.dashboardWidgetInfo[k] = info; });
+        WIDGETS.forEach(([k, l, , w, info]) => { if (!app.defaultDashboardBlocks.some(x => x[0] === k)) app.defaultDashboardBlocks.push([k, l]); if (app.defaultDashboardBlockSpans) app.defaultDashboardBlockSpans[k] = w; if (app.dashboardWidgetInfo) app.dashboardWidgetInfo[k] = info; });
         ext.widgetFamilies = Object.assign(ext.widgetFamilies || {}, Object.fromEntries(WIDGETS.map(x => [x[0], 'animals'])));
     }
     registerWidgets(); document.addEventListener('DOMContentLoaded', registerWidgets, {once: true});
@@ -939,12 +1005,10 @@
     FILL['w-sv_alert2'] = async h => {
         const p = prefs();
         if (!p.on.alert) { h.innerHTML = empty(i18n('Éteint dans ⚙️ Réglages des animaux.'), '🌡'); return; }
-        if (!ext.meteo || typeof ext.meteo.forecast !== 'function') { h.innerHTML = empty(i18n('Pas de prévisions dans la météo de l’app : rien à surveiller.'), '🌡'); return; } // aucune requête
         const O = await get('overview');
-        const r = await weatherAlerts({meteo: ext.meteo, on: true, outdoor: O.outdoor, heat: p.heat, frost: p.frost});
-        const who = O.outdoor.map(id => O.pets?.[id]?.title).filter(Boolean).join(', ');
-        h.innerHTML = r.state === 'nobody' ? empty(i18n('Aucun animal marqué « vit dehors ».'), '🌡') : r.state !== 'alert' ? empty(i18n('Rien à signaler pour les prochains jours.'), '🌡')
-            : `<ul class="sp2-list">${r.alerts.map(a => `<li class="is-${a.kind}">${a.kind === 'heat' ? esc(i18n('🥵 {d} : jusqu’à {t} °C. Eau fraîche, ombre.', {d: dFr(a.date), t: Math.round(a.t)})) : esc(i18n('🥶 {d} : jusqu’à {t} °C. Abri, eau gelée à casser.', {d: dFr(a.date), t: Math.round(a.t)}))}</li>`).join('')}</ul><p class="muted sp2-small">${esc(who)}</p>`;
+        if (!O.outdoor.length) { h.innerHTML = empty(i18n('Aucun animal marqué « vit dehors ».'), '🌡'); return; }
+        h.innerHTML = '<div class="sp2-meteo"></div>';
+        await meteoFill(h.firstElementChild, O.outdoor.map(id => ({id, name: O.pets?.[id]?.title || '', ...(O.limits?.[id] || {})})));
     };
 
     /* ═════════ ⚙️ Réglages des animaux : ✓/✗ simple, puis ⚙️ Réglages avancés ▸ ═════════ */
@@ -952,14 +1016,14 @@
         const cols = ws?.querySelector?.('.h-pp-cols'); if (!cols || ws.querySelector('[data-sp2-settings]')) return;
         const p = prefs(), tog = (k, l, sub) => (UI().toggleHtml ? UI().toggleHtml(i18n(l), {checked: p.on[k], attrs: `data-sp2-on="${k}"`, sub: i18n(sub)}) : `<label class="checkbox-line"><input type="checkbox" data-sp2-on="${k}" ${p.on[k] ? 'checked' : ''}> ${esc(i18n(l))} <small>${esc(i18n(sub))}</small></label>`);
         const sec = document.createElement('section'); sec.className = 'maintenance-panel sp2-settings'; sec.dataset.sp2Settings = '1';
-        sec.innerHTML = `<h3>${esc(i18n('🧰 D’autres outils du suivi'))}</h3><p class="muted">${esc(i18n('Coche ceux que tu veux voir. Ils s’affichent selon l’espèce (pas de sabots pour un chat).'))}</p><div class="sp2-togs">${FEATURES.filter(([k]) => k !== 'alert' || canForecast()).map(([k, l, s]) => tog(k, l, s)).join('')}</div>
+        sec.innerHTML = `<h3>${esc(i18n('🧰 D’autres outils du suivi'))}</h3><p class="muted">${esc(i18n('Coche ceux que tu veux voir. Ils s’affichent selon l’espèce (pas de sabots pour un chat).'))}</p><div class="sp2-togs">${FEATURES.map(([k, l, s]) => tog(k, l, s)).join('')}</div>
             <details class="sp2-adv"><summary>${esc(i18n('⚙️ Réglages avancés ▸'))}</summary><div class="form-grid">
             <label>${esc(i18n('Sabots : rythme habituel'))}<input type="number" min="1" max="52" data-sp2-n="hoofWeeks" value="${p.hoofWeeks}" data-unit="${esc(i18n('semaines'))}"></label>
             <label>${esc(i18n('Toilettage : rythme habituel'))}<input type="number" min="1" max="52" data-sp2-n="groomWeeks" value="${p.groomWeeks}" data-unit="${esc(i18n('semaines'))}"></label>
             <label>${esc(i18n('Piège photo : écart entre deux passages'))}<input type="number" min="0" max="240" data-sp2-n="trapGap" value="${p.trapGap}" data-unit="min"></label>
             <label>${esc(i18n('Pesée en série : écart mis en avant'))}<input type="number" min="1" max="100" data-sp2-n="gapPct" value="${p.gapPct}" data-unit="%"></label>
-            ${!canForecast() ? '' : `<label>${esc(i18n('Alerte chaleur à partir de'))}<input type="number" min="15" max="50" data-sp2-n="heat" value="${p.heat}" data-unit="°C"></label>
-            <label>${esc(i18n('Alerte gel en dessous de'))}<input type="number" min="-30" max="10" data-sp2-n="frost" value="${p.frost}" data-unit="°C"></label>`}
+            <label>${esc(i18n('Alerte chaleur à partir de'))}<input type="number" min="15" max="50" data-sp2-n="heat" value="${p.heat}" data-unit="°C"></label>
+            <label>${esc(i18n('Alerte gel en dessous de'))}<input type="number" min="-30" max="10" data-sp2-n="frost" value="${p.frost}" data-unit="°C"></label>
             ${Object.entries(INCUB).map(([k, [dd, ic, l]]) => `<label>${ic} ${esc(i18n('Incubation : {sp}', {sp: i18n(l).toLowerCase()}))}<input type="number" min="10" max="60" data-sp2-inc="${k}" value="${p.incub[k] || dd}" data-unit="${esc(i18n('jours'))}"></label>`).join('')}</div></details>`;
         cols.appendChild(sec);
         const collect = () => {
@@ -976,8 +1040,8 @@
 
     /* ═════════ Les clics ═════════ */
     document.addEventListener('click', e => {
-        const t = e.target.closest?.('[data-sp2-care-new], [data-sp2-care-del], [data-sp2-ident], [data-sp2-travel], [data-sp2-urgence], [data-sp2-livret], [data-sp2-compare], [data-sp2-bcs-new], [data-sp2-beast-new], [data-sp2-beast-edit], [data-sp2-beast-del], [data-sp2-open-hatch]');
-        if (!t) return;
+        const t = e.target.closest?.('[data-sp2-care-new], [data-sp2-care-del], [data-sp2-ident], [data-sp2-travel], [data-sp2-urgence], [data-sp2-livret], [data-sp2-compare], [data-sp2-bcs-new], [data-sp2-beast-new], [data-sp2-beast-edit], [data-sp2-beast-del], [data-sp2-open-hatch], [data-sp2-meteo], [data-sp2-place]');
+        if (!t || (t.dataset.sp2Meteo !== undefined && !t.matches('button'))) return;
         e.preventDefault(); e.stopPropagation();
         const d = t.dataset, pet = Number(d.sp2Pet) || 0;
         if (d.sp2CareNew) return run(careDialog(pet, d.sp2CareNew));
@@ -992,6 +1056,8 @@
         if (d.sp2BeastEdit) { const h = t.closest('[data-sp2-fill="beasts"]'); return beastDialog(Number(d.sp2Person), (h?._items || []).find(x => x.id === Number(d.sp2BeastEdit))); }
         if (d.sp2BeastDel) return run(delWithUndo('beast', Number(d.sp2BeastDel), i18n('Relevé supprimé.'), () => refill('[data-sp2-fill="beasts"]')));
         if (d.sp2OpenHatch !== undefined) return run(hatchDialog());
+        if (d.sp2Meteo !== undefined) return run(meteoAsk(t));
+        if (d.sp2Place !== undefined) return placeDialog();
     }, true);
 
     ext.suiviPlus2 = {prefs, savePrefs, hatchDialog, worksDialog, planDialog, lotsDialog, fosterDialog, trapDialog, familyDialog, compareDialog, careDialog, bcsDialog, travelDialog, urgenceDialog, livretDialog, sketchDialog, specOf, queueFill, CORE};

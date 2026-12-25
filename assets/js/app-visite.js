@@ -348,7 +348,7 @@
     /* pourquoi la visite ne démarre pas (au lieu de ne rien faire) */
     function why() {
         if (document.body.classList.contains('is-kiosk')) return 'Pas de visite guidée en mode consultation.';
-        if (document.documentElement.classList.contains('ms-open') || document.querySelector('.ms-root:not([hidden])')) return 'Pas de visite guidée en mode simple : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ».';
+        if (document.documentElement.classList.contains('ms-open') || document.querySelector('.ms-root:not([hidden])')) return 'Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ».';
         if (document.querySelector('#app.is-not-ready')) return 'L’app finit de s’ouvrir : réessaie dans un instant.';
         return 'La visite guidée n’est pas possible ici.';
     }

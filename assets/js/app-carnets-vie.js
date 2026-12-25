@@ -91,11 +91,39 @@
         return hits.slice(0, 8);
     }
     ext.quickSearchProviders = ext.quickSearchProviders || []; if (!ext.quickSearchProviders.includes(provider)) ext.quickSearchProviders.push(provider);
+
+    /* ═════════ 🔒 le mot de passe de secours des carnets confidentiels (heritage-carnets-secours.js, chargé seulement s'il y a quelque chose à dire) ═════════ */
+    const secours = async () => ((window.LCNDA_LAZY?.load ? await window.LCNDA_LAZY.load('carnetsSecours') : false) ? ext.carnetsSecoursUI : null) || null;
+    const SEC_FLAG = 'lcnda-csec-ouvrir', SEC_RAPPEL = 'lcnda-csec-rappel';
+    ext.carnetsSecours = {
+        /** remplit chaque <div data-csec="sauvegarde|export|ligne|ferme"> de l'écran */
+        async place(root) {
+            if (RO() || !root?.querySelector?.('[data-csec]')) return;
+            let e; try { e = await A().api('carnets_secours'); } catch (_) { return; }
+            if (e.actif || e.groupes.some(g => g.n + g.pj)) (await secours())?.place(root);
+        },
+        ouvrir: async () => (await secours())?.ouvrir(),
+        choisir: async () => (await secours())?.choisir(),
+        /** après un import ou une restauration : la page se recharge, puis la fenêtre « Ces carnets sont fermés » s'ouvre */
+        apresImport(stats) { if (stats?.carnets_fermes) { try { sessionStorage.setItem(SEC_FLAG, '1'); } catch (_) { /* sans stockage : Réglages → Sauvegarde automatique le propose */ } } }
+    };
+    const reglerSecours = () => { A().state.maintenanceTab = 'sauvegarde'; A().setModule('maintenance'); };
+    function secoursAuDepart(essai = 0) {
+        if (!A().state?.bootstrap) { if (essai < 60) setTimeout(() => secoursAuDepart(essai + 1), 1000); return; } // la généalogie se charge encore
+        if (RO()) return;
+        let ouvre = false, demande = false;
+        try { ouvre = sessionStorage.getItem(SEC_FLAG) === '1'; sessionStorage.removeItem(SEC_FLAG); const d = Number(localStorage.getItem(SEC_RAPPEL) || 0); demande = d > 0 && Date.now() > d; } catch (_) { return; }
+        if (ouvre) { ext.carnetsSecours.ouvrir(); return; }
+        if (demande) A().api('carnets_secours').then(e => { if (e.a_verifier) A().toast?.(T('Te souviens-tu de ton mot de passe de secours ?'), '', {action: {label: T('Vérifier'), run: async () => (await secours())?.verifier()}}); }).catch(() => {});
+    }
+    document.addEventListener('DOMContentLoaded', () => setTimeout(secoursAuDepart, 1500), {once: true});
     (ext.intentsHand = ext.intentsHand || []).push(H => [
         H('cv_home', 'saisir', '📒', 'Tenir un carnet de la vie de tous les jours', 'La maison, les véhicules, la cave, les prêts, le potager, les randonnées, les comptes partagés, mon journal… 25 carnets avec rappels et photos.', ['Listes', '📒 Carnets de la vie'], {act: ['faire', 'ajouter'], obj: ['maison', 'famille'], ro: false, words: 'carnet carnets vie quotidien entretien rappels', phrases: ['carnets de la vie', 'carnet de la maison', 'tenir un carnet'], go: () => open(''), target: 'list:carnets_vie', module: 'listes'}),
         H('cv_prets', 'saisir', '🔁', 'Noter un prêt (livre, outil)', 'Qui a emprunté quoi, quand, rendu ou pas, avec un rappel doux.', ['Listes', '📒 Carnets de la vie', '🔁 Les prêts'], {act: ['ajouter'], obj: ['objet'], ro: false, words: LITE[3][5], phrases: ['qui a emprunte', 'noter un pret'], go: () => open('prets'), target: 'list:carnets_vie', module: 'listes'}),
         H('cv_comptes', 'saisir', '💶', 'Faire les comptes entre frères et sœurs', 'Qui a avancé quoi, et le moins de remboursements possible pour équilibrer. Aucun virement : un calcul.', ['Listes', '📒 Carnets de la vie', '💶 Les comptes partagés'], {act: ['faire'], obj: ['famille'], ro: false, words: LITE[7][5], phrases: ['qui doit quoi', 'comptes partages'], go: () => open('comptes'), target: 'list:carnets_vie', module: 'listes'}),
-        H('cv_rando', 'saisir', '🥾', 'Importer une randonnée (GPX)', 'La trace GPX lue sur cet ordinateur, le dénivelé, la carte, qui était là.', ['Listes', '📒 Carnets de la vie', '🥾 Le carnet de randonnées'], {act: ['ajouter', 'importer'], obj: ['lieu'], ro: false, words: LITE[16][5], phrases: ['importer un gpx', 'carnet de randonnees'], go: () => open('rando'), target: 'list:carnets_vie', module: 'listes'})]);
+        H('cv_rando', 'saisir', '🥾', 'Importer une randonnée (GPX)', 'La trace GPX lue sur cet ordinateur, le dénivelé, la carte, qui était là.', ['Listes', '📒 Carnets de la vie', '🥾 Le carnet de randonnées'], {act: ['ajouter', 'importer'], obj: ['lieu'], ro: false, words: LITE[16][5], phrases: ['importer un gpx', 'carnet de randonnees'], go: () => open('rando'), target: 'list:carnets_vie', module: 'listes'}),
+        H('csec_mot', 'reglages', '🔒', 'Protéger mes carnets confidentiels si l’ordinateur est perdu', 'Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur.', ['Réglages', '🗓 Sauvegarde automatique'], {act: ['sauvegarder', 'imprimer'], obj: ['sauvegarde'], ro: false, words: 'mot de passe secours carnet confidentiel journal feuille ordinateur perdu vole casse', phrases: ['mot de passe de secours', 'feuille de secours', 'ordinateur perdu'], go: () => reglerSecours()}),
+        H('csec_ouvrir', 'reglages', '🔓', 'Rouvrir mes carnets confidentiels sur un autre ordinateur', 'Avec ton mot de passe de secours, ou le code de ta feuille.', ['Réglages', '🗓 Sauvegarde automatique'], {act: ['voir'], obj: ['sauvegarde'], ro: false, words: 'carnets fermes ouvrir rouvrir code feuille mot de passe secours nouvel ordinateur', phrases: ['carnets fermes', 'ouvrir mes carnets'], go: () => ext.carnetsSecours.ouvrir()})]);
 
     /* ═════════ 📒 le widget du tableau de bord : ce qui arrive ═════════ */
     const DW = 'cv_widget';

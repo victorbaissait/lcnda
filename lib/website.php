@@ -451,10 +451,17 @@ function save_website(PDO $pdo, array $data): array
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($json === false || strlen($json) > SITE_MAX) { throw new LcndaBadInput('Site trop lourd (plus de 20 Mo) : range les images dans les médias plutôt que dans les pages.'); }
     $infoJson = json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}';
+    $kept = '';
     if ($id > 0) {
         if (isset($data['rev']) && is_string($data['rev']) && $data['rev'] !== '') { // un autre onglet a enregistré entre-temps
             $c = $pdo->prepare('SELECT data_json FROM websites WHERE id=?'); $c->execute([$id]); $cur = $c->fetchColumn();
-            if ($cur !== false && content_rev((string) $cur) !== $data['rev'] && empty($data['force'])) { throw new LcndaConflict('Ce site a été modifié ailleurs (autre onglet ou autre fenêtre) depuis que tu l’as ouvert.'); }
+            if ($cur !== false && content_rev((string) $cur) !== $data['rev']) {
+                if (empty($data['force'])) {
+                    $a = $pdo->prepare('SELECT updated_at FROM websites WHERE id=?'); $a->execute([$id]); $GLOBALS['vl_at'] = (string) $a->fetchColumn();
+                    throw new LcndaConflict('Ce site a été modifié ailleurs (autre onglet ou autre fenêtre) depuis que tu l’as ouvert.');
+                }
+                $kept = vl_keep($pdo, 'websites', $id); // « Remplacer » : la version de l'autre fenêtre reste dans la liste
+            }
         }
         $s = $pdo->prepare('UPDATE websites SET name=?, data_json=?, info_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$name, $json, $infoJson, $id]);
         if (!$s->rowCount()) { throw new RuntimeException('Site introuvable.'); }
@@ -464,7 +471,7 @@ function save_website(PDO $pdo, array $data): array
     }
     log_change($pdo, 'meta', 0, 'update', 'Site web enregistré : ' . $name);
     $u = $pdo->prepare('SELECT updated_at FROM websites WHERE id=?'); $u->execute([$id]);
-    return ['id' => $id, 'updated_at' => $u->fetchColumn(), 'rev' => content_rev($json), 'removed' => $removed, 'data' => $clean];
+    return ['id' => $id, 'updated_at' => $u->fetchColumn(), 'rev' => content_rev($json), 'removed' => $removed, 'data' => $clean, 'kept' => $kept];
 }
 
 function rename_website(PDO $pdo, array $data): array

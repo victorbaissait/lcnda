@@ -352,7 +352,7 @@ echo json_encode(compact('gp', 'gm', 'f1', 'f2', 'm1', 'm2', 'c1', 'c2', 'c3', '
             await p.click(`[data-mc-reset-group="${grp}"]`);
             assert.strictEqual(await p.evaluate(() => localStorage.getItem('genealogie-research-kind-hidden')), null);
             assert.ok(await p.evaluate(() => localStorage.getItem('genealogie-menu-order')), 'les autres groupes ne bougent pas');
-            await p.fill('[data-mc-find]', 'map default');
+            await p.fill('[data-mc-find]', 'cartes et lieux'); // le nom affiché : plus de nom technique sur cette page
             assert.strictEqual(await p.$$eval('[data-mc-row]:not([hidden])', r => r.length), 1, 'R13 : chercher dans cette page');
         });
         await t('Réglages → 🗄 Santé de la base : tailles, lignes, compacter', async () => {

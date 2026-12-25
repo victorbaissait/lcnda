@@ -47,6 +47,8 @@
     const ratio = (a, b) => { const x = lum(a) + .05, y = lum(b) + .05; return x > y ? x / y : y / x; };
     /** encre lisible sur ce fond : noire ou blanche */
     D.ink = c => (lum(c) > .3 ? '#080808' : '#ffffff');
+    /** les initiales : noir ou blanc, celui qui contraste le plus (la règle commune, UI.inkOn) */
+    D.inkIni = c => globalThis.LCNDA_UI?.inkOn?.(c) || (lum(c) > .179 ? '#000000' : '#ffffff');
 
     /* ═════ hasard et outils ═════ */
     D.rng = s => { let a = s >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -134,7 +136,7 @@
         if (d) { c.save(); D.shape(c, k, x + d * C.sx, y + d * C.sy, R); c.fillStyle = c.strokeStyle = o.shadow || C.shade; c.lineWidth = lw; c.fill(); c.stroke(); c.restore(); }
         D.shape(c, k, x, y, R); c.fillStyle = col; c.fill(); const pic = photo(o.person);
         if (pic) { c.save(); D.shape(c, k, x, y, R - r * .12); c.clip(); cover(c, pic, x, y, R); c.restore(); D.shape(c, k, x, y, R - r * .12); c.strokeStyle = C.line; c.lineWidth = lw * .6; c.stroke(); }
-        else if (o.person != null) D.txt(c, D.initials(o.person), x, y + r * .04, r * (k === 'rond' || k === 'carre' ? .84 : .7), {c: D.ink(col), w: 800, ls: -r * .02});
+        else if (o.person != null) D.txt(c, D.initials(o.person), x, y + r * .04, r * (k === 'rond' || k === 'carre' ? .84 : .7), {c: D.inkIni(col), w: 800, ls: -r * .02});
         else if (o.text != null && o.text !== '') D.txt(c, o.text, x, y + r * .05, r * (String(o.text).length > 2 ? .72 : 1), {c: D.ink(col), m: r * 1.6});
         else if (o.ring) { c.strokeStyle = D.ink(col); c.lineWidth = Math.max(1.5, r * .09); D.shape(c, k, x, y, r * .56); c.stroke(); }
         if (o.sign) { if (pic || o.person != null || (o.text != null && o.text !== '')) { const a = x + r * .84, b = y + r * .84, q = r * .3; // au coin, hors des initiales et du numéro
@@ -179,7 +181,7 @@
     /** le portrait : sa photo si elle est chargée (personne.img), sinon ses initiales sur un aplat */
     D.face = (c, x, y, r, who, o = {}) => {
         const C = D.C, im = photo(who), bg = o.bg && /^#/.test(o.bg) ? o.bg : C.pale, shape = () => { c.beginPath(); if (o.sq) c.rect(x - r, y - r, 2 * r, 2 * r); else c.arc(x, y, r, 0, TAU); };
-        c.save(); shape(); if (im) { c.clip(); cover(c, im, x, y, r); } else { c.fillStyle = bg; c.fill(); D.txt(c, D.initials(who), x, y + r * .04, r * .84, {c: D.ink(bg)}); } c.restore();
+        c.save(); shape(); if (im) { c.clip(); cover(c, im, x, y, r); } else { c.fillStyle = bg; c.fill(); D.txt(c, D.initials(who), x, y + r * .04, r * .84, {c: D.inkIni(bg)}); } c.restore();
         if (o.ring) { c.save(); shape(); c.strokeStyle = o.ring === true ? C.line : o.ring; c.lineWidth = o.rw || Math.max(2, r * .1); c.stroke(); c.restore(); }
     };
 

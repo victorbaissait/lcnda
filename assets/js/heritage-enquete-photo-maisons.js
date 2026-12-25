@@ -29,7 +29,7 @@
     const guest = () => !!window.LCNDA_GUEST;
     const NEAR_KM = 40;
     const PROP = {P2341: 'endémique de', P276: 'lieu', P131: 'dans', P17: 'pays', P495: 'pays d’origine'};
-    const LAYERS = {world: 'assets/data/geo/monde-110m.json', reg: 'assets/data/geo/fr-regions.json', dep: 'assets/data/geo/fr-departements.json', nuts: 'assets/data/geo/eu-nuts2.json'};
+    const LAYERS = {world: 'assets/data/geo/monde-110m.json?v=3', reg: 'assets/data/geo/fr-regions.json', dep: 'assets/data/geo/fr-departements.json', nuts: 'assets/data/geo/eu-nuts2.json'};
     const SRC = {world: ['Natural Earth (domaine public)', 'https://www.naturalearthdata.com/'], reg: ['IGN Admin Express (Licence Ouverte)', 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/'],
         nuts: ['© EuroGeographics (Eurostat GISCO)', 'https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units']};
     SRC.dep = SRC.reg;

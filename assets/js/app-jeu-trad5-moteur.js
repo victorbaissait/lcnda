@@ -507,7 +507,7 @@
                 const q = o - 1, I = col(q), k = m >= 0 && v.prev && !v.prev.f[i] ? D.ease(late) : 1, on = D.ink(I), mk = c.mark || 'i', hatch = mk === 'h' && !mosaic; if (!k) return; path(i, k); g.fillStyle = hatch ? U.face : I; g.fill();
                 if (hatch) D.motif(g, () => path(i, k), HATCH[q % 4], [f.x - f.R, f.y - f.R, 2 * f.R, 2 * f.R], {color: I, step: q % 4 === 2 ? 22 : 18, lw: q % 4 === 2 ? 7 : q % 4 === 1 ? 5 : 8}); if (k < 1) return;
                 if (mosaic || mk === 'p') { // un ancêtre de la branche du joueur : sa photo, sinon ses initiales
-                    const p = who(q, s.k[i]); if (!pictured(p)) fit(g, D, D.initials(p), f.x, f.y + f.r * .05, f.r * .84 * (v.big ? 1.12 : 1), {c: on, m: f.r * 1.5});
+                    const p = who(q, s.k[i]); if (!pictured(p)) fit(g, D, D.initials(p), f.x, f.y + f.r * .05, f.r * .84 * (v.big ? 1.12 : 1), {c: D.inkIni ? D.inkIni(I) : on, m: f.r * 1.5});
                     else { const e = 1 - (mosaic ? 11 : W / 2 + 14) / f.r; g.save(); path(i, e); g.clip(); D.face(g, f.x, f.y, z.cell === 'c' ? f.r : f.R, p, {sq: true, bg: I}); g.restore(); path(i, e); g.strokeStyle = C.line; g.lineWidth = 2.5 * C.k; g.stroke(); }
                     if (mosaic) { path(i); g.strokeStyle = U.line; g.lineWidth = 3 * C.k; g.stroke(); }
                 } else if (mk === 'i') { const w = c.word || 'ini', t = w === 'nom' ? nom(c, q) : w === 'pre' ? first(who(q, s.k[i])) : [...nom(c, q)][0]?.toLocaleUpperCase('fr-FR') || '?'; if (w === 'ini') D.txt(g, t, f.x, f.y + f.r * .05, f.r * (v.big ? 1.12 : .96), {c: on}); else fit(g, D, t, f.x, f.y, clamp(f.r * .42, 26, 34) * big, {c: on, m: (z.cell === 't' ? 1.5 : 1.62) * f.r}); }

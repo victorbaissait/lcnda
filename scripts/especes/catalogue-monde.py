@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import wm  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-wm.UA = 'LCNDA-genealogie/1.0 (catalogue especes; https://github.com/victorbaissait/lcnda)' + (
+wm.UA = 'LCNDA-genealogie/1.0 (catalogue especes; open-source genealogy app)' + (
     ('; ' + os.environ['TL_UA_CONTACT'].strip()) if (os.environ.get('TL_UA_CONTACT') or '').strip() else '')
 wm.GAP['query.wikidata.org'] = float(os.environ.get('ESP_WDQS_GAP') or 5)
 LANGS = ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']

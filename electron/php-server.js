@@ -727,6 +727,15 @@ class PhpServer extends EventEmitter {
     return { ok: false, error, detail: detail.slice(0, 500), ...(body.busy === true ? { busy: true } : {}) };
   }
 
+  /** La base ne s'ouvre pas : est-elle abîmée, avec une bonne copie à proposer ? (lib/sauvegarde_auto.php) */
+  async rescueAvailable() {
+    try {
+      const r = await this.request('/api.php?action=autobackup_status&check=1', { timeout: 0 });
+      const body = JSON.parse(r.body.toString());
+      return r.status === 200 && body.damaged === true && !!body.best;
+    } catch { return false; }
+  }
+
   async stop() {
     this._stopping = true;
     if (this._world) { try { this._world.kill(); } catch { /* déjà fini */ } this._world = null; } // repris au lancement suivant

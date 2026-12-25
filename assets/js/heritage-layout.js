@@ -1909,15 +1909,20 @@
             try {
                 const own = !asCopy && !asDesign, at = timeline[pos]; // ce qui part : un geste fait pendant l'envoi reste à enregistrer
                 const res = (await post('save_layout_doc', {id: own ? docId : 0, name, is_design: asDesign ? 1 : (asCopy ? 0 : (design ? 1 : 0)), doc: D, ...(own && docId && docRev ? {base_rev: docRev} : {}), ...(force ? {force: 1} : {})})).result;
-                if (own) { docId = res.id; docName = res.name; if (res.rev) docRev = res.rev; setDirty(timeline[pos] !== at); } // « ✓ Enregistré » en haut, sans message
+                if (own) { docId = res.id; docName = res.name; if (res.rev) docRev = res.rev; if (res.kept) toast(i18n('L’autre version est gardée sous « {name} ».', {name: res.kept})); setDirty(timeline[pos] !== at); } // « ✓ Enregistré » en haut, sans message
                 else toast(asDesign ? i18n('Design « {name} » enregistré : il est proposé pour les nouveaux livres.', {name: res.name}) : i18n('Copie « {name} » enregistrée.', {name: res.name}));
                 onSaved?.();
             } catch (err) {
                 if (!asCopy && !asDesign) status('error');
                 if (!err.conflict || asCopy || asDesign) { toast(err.message, 'error'); return; }
-                const choice = await (A().conflictBox?.({what: 'Ce document'}) ?? Promise.resolve(null));
+                const choice = await (A().conflictBox?.({at: err.at}) ?? Promise.resolve(null));
                 if (choice === 'overwrite') return saveNow({force: true});
-                if (choice === 'reload') { const keepId = docId; setDirty(false); keyAc.abort(); dl.close(); ext.openLayoutDoc?.(keepId, onSaved); }
+                if (choice === 'copy' || choice === 'reload') { // 🔁 rien ne se perd : ce qui est ici part d'abord dans une copie
+                    const mine = i18n(choice === 'copy' ? '{name} (copie)' : '{name} (ma version)', {name}); let res;
+                    try { res = (await post('save_layout_doc', {id: 0, name: mine, is_design: design ? 1 : 0, doc: D})).result; } catch (e2) { toast(e2.message, 'error'); return; }
+                    if (choice === 'copy') { docId = res.id; docName = res.name; docRev = res.rev; $('[data-ly-name]').value = res.name; setDirty(false); onSaved?.(); toast(i18n('Tu travailles maintenant sur la copie « {name} ».', {name: res.name})); }
+                    else { const keepId = docId; setDirty(false); keyAc.abort(); dl.close(); toast(i18n('Voici l’autre version. La tienne est gardée sous « {name} ».', {name: res.name})); ext.openLayoutDoc?.(keepId, onSaved); }
+                }
             }
         }
         async function close() { if (editingId) stopEditing(); if (dirty && !await A().confirmBox('Les dernières modifications seront perdues.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; keyAc.abort(); dl.close(); }
@@ -2597,7 +2602,7 @@
             if (cfg.photos) {
                 const cx = x + 8 + 20, cy = y + h / 2, ph = photos.get(p.photo);
                 if (ph) { const id = `tc${++clipN}`; defs.push(`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="20"/></clipPath>`); g += `<image x="${cx - 20}" y="${cy - 20}" width="40" height="40" href="${ph}" xlink:href="${ph}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="20" fill="none" stroke="${stroke}" stroke-width="0.8"/>`; }
-                else { const ini = ((p.first || '').trim()[0] || '') + ((p.last || '').trim()[0] || ''); g += `<circle cx="${cx}" cy="${cy}" r="20" fill="${gf}" stroke="${gs}" stroke-width="0.8"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${gs}">${esc(ini.toUpperCase() || '?')}</text>`; }
+                else { const ini = ((p.first || '').trim()[0] || '') + ((p.last || '').trim()[0] || ''); g += `<circle cx="${cx}" cy="${cy}" r="20" fill="${gf}" stroke="${gs}" stroke-width="0.8"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${(globalThis.LCNDA_UI?.inkOn?.(gf) || '#000000')}">${esc(ini.toUpperCase() || '?')}</text>`; }
                 tx = x + 8 + 40 + 7;
             }
             const maxW = x + w - 7 - tx, lines = [];

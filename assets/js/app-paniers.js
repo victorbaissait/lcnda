@@ -5,7 +5,7 @@
  *  - à gauche l'arbre 📁 / 🧺 (★ épinglés en haut, 🗄 archivés en bas, glisser un panier sur un dossier, un élément sur un panier) ;
  *  - à droite le panier : couverture, ★, résumé, étiquettes, ⏰ échéance (rappel dans ⏰ Rappels), destinations, statuts (6), note,
  *    « ↕ Ranger » (un seul contrôle, retenu par panier, l'ordre à la main jamais perdu), ☰ Liste · 🗺 Carte (ext.miniMap) · ⏳ Frise,
- *    🔎 chercher dedans puis agir sur les trouvés / cochés, ⧉ dupliquer (tout ou les cochés), ⇪ partager / ⇩ récupérer (.lcnda-panier),
+ *    🔎 chercher dedans puis agir sur les trouvés / cochés, ⧉ dupliquer (tout ou les cochés), 📤 partager / ⇩ récupérer (.lcnda-panier),
  *    ⋯ : déplacer, étiquettes, couverture, échéance, archiver, comparer, historique ↶, qu'est-ce qui manque, enquête, 🏛 fiche de sortie,
  *    ✉ lettres de demande (Registre de courriers), ⤓ tableur / PDF / Word ;
  *  - 💡 des idées en haut de l'onglet et dans chaque panier (jamais dans la pastille ; « ✕ Pas utile » ne revient pas ; un réglage les éteint) ;
@@ -246,7 +246,7 @@
             ${liveHtml(b)}
             <div class="pn-acts"><button type="button" class="button small pn-b is-pri is-sm" data-pn-a="putall">📍 ${esc(T('Mettre tout dans…'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="pick" aria-pressed="${st.pick}">☑ ${esc(T('Choisir des lignes'))}</button>${ext.rangerTrouve?.porte?.('button small secondary pn-b is-sec is-sm') || ''}
                 ${ext.paniersLiens ? `<button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="link-add">＋ ${esc(T('Coller un lien'))}</button>${all.some(x => x.kind === 'web') ? `<button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="link-watch">▶ ${esc(T('Regarder à la suite'))}</button>` : ''}` : ''}
-                <button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="rename">✎ ${esc(T('Renommer'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="dup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="share">⇪ ${esc(T('Partager'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="more" aria-label="${esc(T('Toutes les autres actions'))}">⋯</button></div></div>
+                <button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="rename">✎ ${esc(T('Renommer'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="dup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="share">📤 ${esc(T('Partager'))}</button><button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="more" aria-label="${esc(T('Toutes les autres actions'))}">⋯</button></div></div>
             ${sIdeas.length ? `<div class="pn-bs"><h5>💡 ${esc(T('Des idées pour ce panier'))}<span class="pn-sp"></span><button type="button" class="pn-b is-ter is-sm" data-pn-a="ideas-off">${esc(T('Masquer les suggestions'))}</button></h5>${sIdeas.map(s => `<div class="pn-bsr"><span class="pn-ico" aria-hidden="true">${esc(s.icon)}</span><div class="pn-t"><b>${esc(s.t)}</b><small>${esc(s.s)}</small><small class="pn-why">${esc(T('Pourquoi : {w}', {w: s.why}))}</small></div><span class="pn-sga"><button type="button" class="button small pn-b is-pri is-sm" data-pn-sadd="${esc(s.id)}">＋ ${esc(T('Ajouter'))}</button><button type="button" class="pn-b is-ter is-sm" data-pn-sno="${esc(s.id)}">✕ ${esc(T('Pas utile'))}</button></span></div>`).join('')}</div>` : ''}
             <div class="pn-ltools"><label class="pn-srch"><span class="pn-sr">${esc(T('Chercher dans ce panier'))}</span><input type="search" data-pn-find value="${esc(st.find)}" placeholder="${esc(T('Chercher dans ce panier…'))}"></label>
                 <button type="button" class="button small secondary pn-b is-sec is-sm" data-pn-a="sort" aria-haspopup="true">↕ ${esc(T('Ranger : {s}', {s: C().sortLabel(sort, T)}))} ▾</button>
@@ -619,7 +619,7 @@
         UI().menuAt?.(anchor, [{icon: '⧉', label: T('Tout le panier ({n})', {n: itemsOf(b.id).length}), run: () => go(null)}, {icon: '☑', label: T('Les {n} cochés dans un nouveau panier', {n: p.length}), run: () => go(p)}], {title: T('Dupliquer')});
     }
 
-    /* ═════ ⇪ partager ═════ */
+    /* ═════ 📤 partager ═════ */
     async function shareDlg(b) {
         let rows = [], accounts = [];
         try { rows = (await post('pn_share_build', {basket_id: b.id, list: 1})).rows || []; } catch (e) { toast(e.message, 'error'); return; }
@@ -629,7 +629,7 @@
         const sentWord = x => (x.status === 'retire' ? T('retiré par le destinataire') : x.status === 'lu' ? T('lu le {d}', {d: x.read}) : T('envoyé, pas encore lu'));
         const pub = rows.filter(r => !r.personal), per = rows.filter(r => r.personal && !r.blocked), blk = rows.filter(r => r.blocked);
         const line = (r, inp, sub) => `<li class="${r.blocked ? 'is-lock' : ''}">${inp}<span class="pn-t">${esc(r.title)}<small>${esc(sub)}</small></span></li>`;
-        const r = await dlg({title: T('⇪ Partager « {n} »', {n: b.name}), wide: true,
+        const r = await dlg({title: T('📤 Partager « {n} »', {n: b.name}), wide: true,
             body: `<p>${esc(T('Un petit fichier .lcnda-panier : titres, dates, lieux, sources, liens et licences. Ce qui vient de ton arbre n’y va que si tu le coches, un par un ; une personne vivante ou confidentielle, jamais. Les notes ne partent pas.'))}</p>
                 <div class="pn-sum"><span class="pn-pill is-ok">${esc(T('{n} publics', {n: pub.length}))}</span><span class="pn-pill is-q">${esc(T('{n} de ton arbre', {n: per.length}))}</span><span class="pn-pill is-red">${esc(T('{n} bloqués', {n: blk.length}))}</span></div>
                 ${pub.length ? `<div class="pn-lh">${esc(T('Partagés (données publiques)'))}</div><ul class="pn-shl">${pub.map(x => line(x, '<input type="checkbox" checked disabled>', x.source || T('donnée publique'))).join('')}</ul>` : ''}
@@ -645,7 +645,7 @@
             const x = await post('pn_share_build', {basket_id: b.id, include});
             st.lastShare = x.share;
             download(new Blob([JSON.stringify(x.share, null, 1)], {type: 'application/json'}), x.fname);
-            toast(T('⇪ Fichier prêt : {n} éléments ({p} de ton arbre)', {n: x.share.items.length, p: x.counts.personal}));
+            toast(T('📤 Fichier prêt : {n} éléments ({p} de ton arbre)', {n: x.share.items.length, p: x.counts.personal}));
         } catch (e) { toast(e.message, 'error'); }
     }
     /* ═════ ⇩ récupérer : aperçu ✓/✗, doublons, dossier au choix ═════ */

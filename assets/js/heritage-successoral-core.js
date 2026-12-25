@@ -353,11 +353,38 @@
     function finish(C, res, shares, spouse) {
         if (res.spouse) shares.unshift({id: res.spouse.id, share: res.spouse.share, role: 'spouse', via: 'chef', art: res.spouse.art});
         const merged = new Map();
-        for (const s of shares) { const k = s.id; if (merged.has(k)) merged.get(k).share = add(merged.get(k).share, s.share); else merged.set(k, {...s}); }
+        for (const s of shares) { const k = s.id; if (merged.has(k)) res.twice = true; if (merged.has(k)) merged.get(k).share = add(merged.get(k).share, s.share); else merged.set(k, {...s}); }
         res.shares = [...merged.values()];
         res.total = sumAll(res.shares.map(s => s.share));
         return res;
     }
+
+    /**
+     * ⚖️ Les cas où le résultat doit se lire « à confirmer » : une seule branche de la famille a des héritiers, un héritier
+     * vient des deux côtés, le conjoint partage avec un père ou une mère du défunt. Le calcul ne change pas : c'est une mention.
+     */
+    function confirmOf(C, res) {
+        const t = C.t, out = [];
+        const alive = id => res.shares.some(s => s.id === id);
+        const parents = res.shares.filter(s => s.role === 'parent');
+        const lines = (res.branches || []).filter(b => b.ids.length);
+        const oneBranch = (res.order === 3 || res.order === 4) ? lines.length === 1
+            : res.order === 2 && !res.spouse && parents.length === 1 && res.shares.length === 1;
+        if (oneBranch) out.push(t('À faire confirmer par un notaire : une seule branche de la famille a des héritiers.'));
+        // des deux côtés : deux parts réunies, ou un héritier de sang à la fois du côté du père et de la mère (3e et 4e ordres)
+        const side = root => { const s = new Set(), todo = [root]; while (todo.length && s.size < 4000) { const x = todo.pop(); if (s.has(x)) continue; s.add(x); todo.push(...C.legalParents(x)); } return s; };
+        let both = !!res.twice;
+        if (!both && res.order >= 3 && res.branches?.length === 2) {
+            const [a, b] = res.branches.map(br => side(br.root));
+            both = res.shares.some(s => { if (s.role === 'spouse' || !alive(s.id)) return false; const up = side(s.id); return [...up].some(x => a.has(x)) && [...up].some(x => b.has(x)); });
+        }
+        if (both) out.push(t('À faire confirmer par un notaire : un héritier vient des deux côtés de la famille.'));
+        if (res.spouse && parents.length) out.push(t('À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt.'));
+        return out;
+    }
+    const safe = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    /** la même mention pour les pages à imprimer et les fichiers exportés */
+    const confirmBlock = R => (R?.confirm || []).map(x => `<p class="succ-confirm" style="border:1.5px solid currentColor;padding:2mm;font-weight:700">⚖️ ${safe(x)}</p>`).join('');
 
     /* ═════ La parenté avec le défunt : a, b, degré, côté ═════ */
     function relation(C, id) {
@@ -438,7 +465,7 @@
         for (const v of vars.slice(4)) if (hyps.length < 16) tryScen([v]);
         // les lignes du tableau
         const rows = rowsOf(C, main, base);
-        return {deceased: dead, deathDate: C.deathDate, order: main.order, notes: main.notes, spouse: main.spouse ? {...main.spouse, share: str(main.spouse.share)} : null, spouseOption: main.spouseOption,
+        return {deceased: dead, deathDate: C.deathDate, order: main.order, confirm: confirmOf(C, main), notes: main.notes, spouse: main.spouse ? {...main.spouse, share: str(main.spouse.share)} : null, spouseOption: main.spouseOption,
             rows, total: str(main.total), totalOk: str(main.total) === '1' || main.escheat, escheat: main.escheat, branches: main.branches,
             hypotheses: hyps.map(h => ({label: h.label, flips: h.flips, spouseNot: h.spouseNot, shares: h.res.shares.map(s => ({id: s.id, name: nm(s.id), share: str(s.share), pct: pct(s.share)})), total: str(h.res.total), order: h.res.order})),
             search: toSearch(C, main, base, opts), warnings: warningsOf(C, opts), orders: ordersOf(C, main, base), flags: [...C.flags], timings: Object.fromEntries(rows.map(r => [r.id, base(r.id)])),
@@ -803,5 +830,5 @@
         list.splice(j, 0, list.splice(i, 1)[0]); return list;
     }
 
-    return {LAW_HOSTS, lawSearchUrl, officialLink, lawJournalHtml, CONTACT_STATES, contactOf, contactStale, withoutPrivate, STEP_KEYS, STEP_LABELS, WEIGHTS, progress, progressPct, members, orderCases, moveCase, LAW, LAW_ARTICLES, lawUrl, lawVerified, lawCited, lawLinks, F, add, sub, mul, div, str, parse, pct, sumAll, cmpDate, kinLabel, DEGREES, compute, relation, pieces, checklist, snapshot, diffLines, csvCell, journalCsv, fees, ABSENCE, ABROAD, abroadLetter, ABROAD_LETTERS, name, KIN};
+    return {confirmBlock, LAW_HOSTS, lawSearchUrl, officialLink, lawJournalHtml, CONTACT_STATES, contactOf, contactStale, withoutPrivate, STEP_KEYS, STEP_LABELS, WEIGHTS, progress, progressPct, members, orderCases, moveCase, LAW, LAW_ARTICLES, lawUrl, lawVerified, lawCited, lawLinks, F, add, sub, mul, div, str, parse, pct, sumAll, cmpDate, kinLabel, DEGREES, compute, relation, pieces, checklist, snapshot, diffLines, csvCell, journalCsv, fees, ABSENCE, ABROAD, abroadLetter, ABROAD_LETTERS, name, KIN};
 });

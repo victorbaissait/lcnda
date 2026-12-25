@@ -659,6 +659,7 @@
         if (!s) return null;
         // « 12345678901234567890 » : un nombre de plus de 8 chiffres (ou un texte de plus de 80 lettres) n'est pas une date
         if (s.length > 80 || /\d{9,}/.test(s)) return {ok: false, text: 'ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)'};
+        if (UI.twoDigitYear(raw)) return {ok: false, text: 'année à deux chiffres : précise le siècle'};
         let low = 0; // une année avant l'an 1000 : comprise, mais la base ne la range pas encore
         const bad = t => ({ok: false, text: t}), good = (label, extra = '', d = null) => ({ok: true, label, extra, ...(d && Number.isFinite(d.k) ? {k: d.k, y: d.y} : {}), ...(low ? {warn: `année ${low} : l’app ne range pas encore les dates d’avant l’an ${MIN_YEAR} (le texte est gardé tel quel, mais il ne sert ni au tri, ni aux âges, ni aux frises)`} : {})});
         const check = d => { if (!d) return null; if (d.error) return d; if (d.y === 0 || d.y !== undefined && d.y !== null && Number(d.y) === 0) return {error: 'date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1)'}; if (d.y > NOW_Y) return {error: `date dans le futur : ${d.label}`}; if (d.y && d.y < MIN_YEAR) low = d.y; return d; };
@@ -711,6 +712,98 @@
         const inp = document.createElement('input'); inp.type = 'text'; inp.autocomplete = 'off'; if (name) inp.name = name; if (placeholder) inp.placeholder = placeholder; rawSet(inp, value);
         const holder = h('span'); holder.appendChild(inp); const w = buildDate(inp, {calendar}); w.remove(); w.input = inp; return w;
     };
+
+    /* ═════ 📅 Une année à deux chiffres (« 12/05/87 ») : la question sous le champ, jamais devinée ═════
+     * Vaut pour tous les champs de date de l'app (ceux de C4, et les cases « date » tapées à la main) : en quittant le champ, et avant
+     * d'enregistrer, trois siècles au choix et « C’est bien l’an 87 ». Même lecture que lib/dates_deux_chiffres.php. */
+    const Y2_MONTHS = '(?:janv(?:ier)?|fevr?(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|aout|sept?(?:embre)?|oct(?:obre)?|nov(?:embre)?|dec(?:embre)?|january|february|march|april|june|july|august|september|october|november|december)';
+    const Y2_RE = [/(?<![\d\/.\-])(\d{1,2}[\/.\-]\d{1,2}[\/.\-] ?['’]?)(\d{2})(?!\d|[\/.\-]\d|[:h]\d)/, new RegExp(`(?<![\\d])((?:1er|\\d{1,2}) +${Y2_MONTHS}\\.? +['’]?)(\\d{2})(?![\\d:h°])`)];
+    /** « 12/05/87 » → {at, yy: '87', head} (la place de l'année dans le texte) | null */
+    UI.twoDigitYear = raw => {
+        const text = String(raw || ''), low = text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        if (/\ban\s+[ivx\d]/.test(low)) return null; // calendrier républicain
+        for (const re of Y2_RE) {
+            const m = re.exec(low); if (!m) continue;
+            const [, d, mo] = /^(\d+)(?:er)?\D+?(\d+)?/.exec(m[1]) || [];
+            if (Number(d) > 31 || (mo && /^\d+[\/.\-]/.test(m[1]) && Number(mo) > 12) || Number(d) < 1) continue;
+            // la place dans le texte d'origine : autant de lettres avant, sans les accents
+            let at = 0, seen = 0; while (at < text.length && seen < m.index + m[1].length) { seen += text[at].normalize('NFD').replace(/[̀-ͯ]/g, '').length; at++; }
+            return {at, yy: m[2]};
+        }
+        return null;
+    };
+    const Y2_FIELD = 'input[data-ui-date],input.ui-date-input,input[name="date_text"],input[name="create_event_date"],input[name="date_alternative"],input[name="date"],input[name="birth_date"],input[name="death_date"],input[name="c_date"],input[name="cx_date"],input[name="ar_date"],input[name="qf_marr_date"],input[name$="_date"],input[data-p="from"],input[data-p="to"]';
+    const isDateField = el => el instanceof HTMLInputElement && (el.type === 'text' || el.type === 'search') && !el.readOnly && !el.disabled && el.matches(Y2_FIELD);
+    const rawValue = el => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').get.call(el);
+    /** les années connues autour de la fiche ouverte, pour mettre le siècle le plus vraisemblable en premier (sans le choisir) */
+    function y2Window(input) {
+        const d = A().state?.currentPerson, form = input.form;
+        if (!d?.person || !form) return null;
+        const pid = form.elements?.person_id?.value;
+        if (form.id !== 'event-form' && Number(pid) !== Number(d.person.id)) return null;
+        if (form.id === 'event-form' && pid && Number(pid) !== Number(d.person.id)) return null;
+        const n = v => Number(v) || 0, birth = n(d.person.birth_year), death = n(d.person.death_year);
+        const parents = (d.parents || []).map(p => n(p.birth_year)).filter(Boolean), kids = (d.children || []).map(p => n(p.birth_year)).filter(Boolean);
+        const type = (A().state?.bootstrap?.eventTypes || []).find(t => Number(t.id) === Number(form.elements?.event_type_id?.value)), tag = type?.gedcom_tag || (input.name === 'birth_date' ? 'BIRT' : input.name === 'death_date' ? 'DEAT' : '');
+        const born = birth || (parents.length ? Math.max(...parents) + 28 : 0) || (kids.length ? Math.min(...kids) - 28 : 0) || (death ? death - 60 : 0);
+        if (!born) return null;
+        if (tag === 'BIRT' || tag === 'BAPM' || tag === 'CHR') {
+            const lo = Math.max(parents.length ? Math.max(...parents) + 14 : born - 15, 1), hi = Math.min(kids.length ? Math.min(...kids) - 14 : born + 15, parents.length ? Math.min(...parents) + 60 : 9999);
+            return [lo, Math.max(lo, hi)];
+        }
+        if (tag === 'DEAT' || tag === 'BURI') return [Math.max(born, kids.length ? Math.max(...kids) - 1 : 0), born + 105];
+        return [born, death || born + 100];
+    }
+    UI.centuriesFor = (yy, win = null) => {
+        const now = new Date().getFullYear(), all = [1600, 1700, 1800, 1900, 2000].map(c => c + Number(yy)).filter(y => y <= now).slice(-3);
+        if (!win) return all;
+        const far = y => (y < win[0] ? win[0] - y : y > win[1] ? y - win[1] : 0), mid = (win[0] + win[1]) / 2;
+        return all.sort((a, b) => far(a) - far(b) || Math.abs(a - mid) - Math.abs(b - mid));
+    };
+    const y2Box = input => input._y2box?.isConnected ? input._y2box : null;
+    function y2Close(input) { y2Box(input)?.remove(); input._y2box = null; }
+    /** vrai : la question est (maintenant) posée sous ce champ et attend une réponse */
+    function y2Ask(input) {
+        const raw = rawValue(input), found = UI.twoDigitYear(raw), cal = input.form?.elements?.date_calendar?.value || 'gregorian';
+        if (!found || input._y2ok === raw || !['gregorian', 'julian', ''].includes(cal)) { y2Close(input); return false; }
+        const old = y2Box(input);
+        if (old && old.dataset.for === raw) return true;
+        y2Close(input);
+        const box = h('span', 'ui-year2'); box.dataset.for = raw; box.setAttribute('role', 'group');
+        const years = UI.centuriesFor(found.yy, y2Window(input)), short = String(Number(found.yy));
+        box.innerHTML = `<b>${esc(i18n('Année à deux chiffres : quel siècle ?'))}</b><span class="ui-year2-row">${years.map(y => `<button type="button" class="button small secondary" data-y2="${y}">${y}</button>`).join('')}<button type="button" class="button small secondary" data-y2="keep">${esc(i18n('C’est bien l’an {y}', {y: short}))}</button></span>`;
+        box.addEventListener('mousedown', e => e.preventDefault()); // la case garde le curseur
+        box.addEventListener('click', e => {
+            const b = e.target.closest('[data-y2]'); if (!b) return;
+            e.preventDefault(); e.stopPropagation();
+            if (b.dataset.y2 === 'keep') input._y2ok = raw;
+            else { input.value = raw.slice(0, found.at) + b.dataset.y2 + raw.slice(found.at + found.yy.length); }
+            y2Close(input); input.focus({preventScroll: true});
+            input.dispatchEvent(new Event('input', {bubbles: true})); input.dispatchEvent(new Event('change', {bubbles: true}));
+            if (b.dataset.y2 === 'keep') { const help = input.closest('.ui-date')?.querySelector('.ui-date-help'); if (help) { help.className = 'ui-date-help is-ok'; help.textContent = i18n('✓ Compris : an {y}', {y: short}); } }
+        });
+        const anchor = input.closest('.ui-date') || input.closest('.date-text-wrap') || input;
+        anchor.after(box); input._y2box = box;
+        return true;
+    }
+    /** la fin d'un import : combien de dates ont une année à deux chiffres, et lesquelles (gardées telles quelles) ; two = {count, list} */
+    UI.twoDigitNotice = two => {
+        const n = Number(two?.count) || 0;
+        if (!n) return '';
+        const rows = (two.list || []).map(x => `<li><button type="button" class="link-button" data-y2-person="${Number(x.person_id) || 0}">${esc(x.name || i18n('Sans nom'))}</button> · ${esc(i18n(x.label || ''))} · « ${esc(x.date)} »</li>`).join('');
+        return `<div class="ui-year2" data-y2-import><b>⚠️ ${esc(plural(n, 'date avec une année à deux chiffres', 'dates avec une année à deux chiffres'))}</b><span>${esc(i18n('Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ».'))}</span><details><summary>${esc(i18n('Voir la liste'))}</summary><ul>${rows}</ul>${n > (two.list || []).length ? `<p class="muted">${esc(i18n('Les {n} premières sont montrées.', {n: (two.list || []).length}))}</p>` : ''}</details></div>`;
+    };
+    document.addEventListener('click', e => { const b = e.target.closest?.('[data-y2-person]'); if (b && Number(b.dataset.y2Person)) A().openPersonById?.(Number(b.dataset.y2Person)); });
+    document.addEventListener('focusout', e => { if (isDateField(e.target)) setTimeout(() => { if (e.target.isConnected) y2Ask(e.target); }, 0); });
+    document.addEventListener('input', e => { const t = e.target; if (isDateField(t) && y2Box(t) && y2Box(t).dataset.for !== rawValue(t)) y2Close(t); });
+    // avant d'enregistrer (bouton, Entrée, ⌘S) : la fenêtre attend la réponse
+    window.addEventListener('submit', e => {
+        const form = e.target; if (!(form instanceof HTMLFormElement) || e.submitter?.value === 'cancel' || e.submitter?.formMethod === 'dialog') return;
+        const pending = [...form.elements].filter(el => isDateField(el) && rawValue(el).trim() && y2Ask(el));
+        if (!pending.length) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        const box = y2Box(pending[0]); box?.scrollIntoView({block: 'nearest'}); box?.querySelector('button')?.focus();
+    }, true);
 
     /* ═════ C6 Trier et voir la suite ═════ */
     const SORTS = [['recent', 'Les plus récents'], ['old', 'Les plus anciens'], ['az', 'A → Z'], ['za', 'Z → A']];
@@ -1378,7 +1471,7 @@
     /*  content : le contenu exporté ({key, parts, get…}) → les formats d'un document, « ⚙ Choisir ce qu'on prend » et « 📤 Ou l'envoyer dans un outil de l'app »
      *  (app-fiche-exports.js, window.LCNDA_EXPORT_PLUS.augment) */
     UI.openExportDialog = (o = {}) => exportDialog(o?.content && window.LCNDA_EXPORT_PLUS?.augment ? window.LCNDA_EXPORT_PLUS.augment(o) : o);
-    const exportDialog = ({title = 'Exporter', formats = [], defaultName = '', preview = null, info = '', bleed = false, quality = true, saveCopy = false, copyChecked = false, value = '', fields = [], checks = [], onPick = null} = {}) => new Promise(resolve => {
+    const exportDialog = ({title = 'Exporter', formats = [], defaultName = '', preview = null, info = '', bleed = false, quality = true, saveCopy = false, copyChecked = false, value = '', fields = [], checks = [], onPick = null, gate = null} = {}) => new Promise(resolve => {
         const fm = formats.map(f => { const d = FORMATS[f.id] || [f.label || f.id, '', f.ext || '']; return {...f, label: f.label || d[0], hint: f.hint ?? d[1], ext: f.ext ?? d[2]}; });
         if (!fm.length) { resolve(null); return; }
         const safe = n => (A().safeExportFilename ? A().safeExportFilename(n, 'export') : String(n || 'export').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'export');
@@ -1423,7 +1516,8 @@
             const opts = {format: cur.id, quality: q ? Number(q.input.value) : null, bleed: !!$('[data-ui-bleed]')?.checked, saveCopy: cur.copy !== false && !!$('[data-ui-copy]')?.checked, filename: cur.ext ? `${safe(nameIn.value || base)}.${cur.ext}` : '',
                 fields: Object.fromEntries(fields.map(f => [f.id, dlg.querySelector(`[data-ui-fsel="${CSS.escape(f.id)}"]`)?.value ?? ''])), checks: Object.fromEntries(checks.map(c => [c.id, !!dlg.querySelector(`[data-ui-check="${CSS.escape(c.id)}"]`)?.checked])), base: safe(nameIn.value || base)};
             go.disabled = true; go.innerHTML = `<span class="ui-spin" aria-hidden="true"></span>${esc(label)}`; err.innerHTML = '';
-            try { await cur.run?.(opts); result = opts; dlg.close(); }
+            // gate() : une question avant d’enregistrer ou de partager (un nom de vivant dans le titre) ; non : la fenêtre reste
+            try { if (gate && !(await gate(opts))) { go.disabled = false; go.textContent = label; return; } await cur.run?.(opts); result = opts; dlg.close(); }
             catch (x) { err.innerHTML = UI.notice('error', `Impossible d’exporter : ${x?.message || x}`); go.disabled = false; go.textContent = label; }
         });
         dlg.addEventListener('close', () => { dlg.remove(); resolve(result); });
@@ -1465,6 +1559,7 @@
     /* ═════ E4 Déposer un fichier ═════ */
     const accepts = (f, accept) => {
         if (!accept) return true;
+        if (/\.(heic|heif)$/i.test(f.name) && /(^|,)\s*image\/\*/.test(accept)) return true; // 📷 Windows ne donne aucun type à un HEIC : il passe, « 🔄 Convertir » est proposé à l’envoi (app-heic.js)
         return accept.split(',').map(s => s.trim().toLowerCase()).filter(Boolean).some(a => (a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : a.endsWith('/*') ? (f.type || '').startsWith(a.slice(0, -1)) : f.type === a));
     };
     /** E4 — bindFileDrop(el, onFiles, {accept, paste}) : la zone s'allume en bleu au survol d'un fichier ; ⌘V colle un fichier */

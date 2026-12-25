@@ -60,6 +60,7 @@
         'reversed-range': 'les deux années écrites dans le mauvais ordre : « entre 1800 et 1900 ».',
         'long-date': 'une note ou une phrase de l’acte collée dans la case de la date : garde la date seule, mets le reste en note.',
         'negative-date': 'un tiret tapé par erreur devant l’année.',
+        'two-digit-year': 'l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle.',
         'spouse-ancestor': 'un homonyme pris pour le conjoint, ou une fiche rattachée une génération trop haut ou trop bas.',
         'socface-birth': 'un chiffre mal lu par la machine (1/7, 3/8, 5/6), ou un âge déclaré au hasard par la famille : regarde l’image du recensement.',
         'socface-place': 'un nom de commune mal lu ou abrégé (« St » pour Saint) : regarde l’image du recensement.',

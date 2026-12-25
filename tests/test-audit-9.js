@@ -487,7 +487,7 @@ t('17. 📅 « 45 B.C. », « 450 v. Chr. » : pas l’an 45 après ; l’an ré
 t('18. 🇫🇷 une date républicaine garde sa vraie année : champs de date (tri, frises, âges), tableur, feuille reliée', () => {
     const ui = fs.readFileSync(path.join(root, 'assets/js/app-ui.js'), 'utf8'), src = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8'), ligne = n => src.match(new RegExp(`^ {4}function ${n}\\(.*$`, 'm'))[0];
     const lire = vm.runInNewContext(`(() => { const UI = {}; ${['gregorianToJdn', 'jdnToGregorian', 'republicanLeap', 'republicanYearDays', 'republicanToJdn'].map(ligne).join('\n')}; const A = () => ({republicanToJdn, jdnToGregorian});
-        ${ui.match(/^ {4}const fold = .*$/m)[0]}\n${ui.slice(ui.indexOf('    /* ═════ C4 Dates'), ui.indexOf('    const dateHelpHtml = r =>'))}\nreturn UI.readDate; })()`);
+        ${ui.match(/^ {4}const fold = .*$/m)[0]}\n${ui.slice(ui.indexOf('    /* ═════ C4 Dates'), ui.indexOf('    const dateHelpHtml = r =>'))}\n${ui.slice(ui.indexOf('    const Y2_MONTHS ='), ui.indexOf('\n    };', ui.indexOf('    UI.twoDigitYear = raw =>')) + 7)}\nreturn UI.readDate; })()`);
     const v = x => { const r = lire(x); return r.ok ? [r.y, r.k] : r.text; };
     assert.deepEqual(v('15 brumaire an II'), [1793, 17931105], '15 brumaire an II = 5 novembre 1793 (pas 1794)');
     assert.deepEqual(v('9 thermidor an II'), [1794, 17940727], '9 thermidor an II = 27 juillet 1794');

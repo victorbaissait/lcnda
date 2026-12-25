@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/dates_deux_chiffres.php';
 
 /**
  * ✅ Contrôle de la base (F3, design A validé le 21/10/2026) : UNE seule liste qui réunit les anciens écrans
@@ -21,7 +22,7 @@ declare(strict_types=1);
  * 1790 (paroisses), rien d'avant 1943 que le fichier ne connaît pas, marge de 10 ans pour une date approximative.
  */
 
-const CONTROLE_VERSION = 7; // à monter quand un contrôle change : le cache est refait
+const CONTROLE_VERSION = 8; // à monter quand un contrôle change : le cache est refait
 const CONTROLE_SORTS = ['dates', 'ages', 'parents', 'doublons', 'lieux'];
 const CONTROLE_LEVELS = ['red', 'orange', 'yellow'];
 
@@ -236,7 +237,7 @@ function controle_compute(PDO $pdo, array $th): array
         $tag = (string) $r['tag']; $pid = (int) $r['person_id']; $fid = (int) $r['family_id'];
         $text = trim((string) $r['date_text']);
         if (preg_match('/\d/', (string) $r['date_text']) && in_array((string) ($r['date_calendar'] ?? ''), ['', 'gregorian', 'julian'], true) && $mayBeImpossible($r)) { $allDated[] = $r; }
-        if ($text !== '' && (mb_strlen($text) > 80 || preg_match('/\b(?:entre|between|bet\.?)\s/iu', $text) || preg_match('/^[-−–]/u', $text))) { $evRows[] = $r; }
+        if ($text !== '' && (dd2_year($text, (string) ($r['date_calendar'] ?? '')) !== '' || mb_strlen($text) > 80 || preg_match('/\b(?:entre|between|bet\.?)\s/iu', $text) || preg_match('/^[-−–]/u', $text))) { $evRows[] = $r; }
         $d = controle_date($r);
         if ($pid && isset($P[$pid])) {
             if ($tag === 'BIRT') { if ($d) { $P[$pid]['bs'][$d['y']] = $d; } if ($r['place_id']) { $P[$pid]['bpl'][(int) $r['place_id']] = true; } if ($d && (!$P[$pid]['b'] || $d['e'] < $P[$pid]['b']['e'])) { $P[$pid]['b'] = $d; } elseif (!$d && $r['place_id'] && !$P[$pid]['b']) { /* lieu seul */ } }
@@ -293,6 +294,10 @@ function controle_compute(PDO $pdo, array $th): array
         $one = ['label' => (string) $r['label'], 'text' => $text, 'y' => (int) $r['year'], 'j' => null, 'event_id' => (int) $r['id'], 'person_id' => $pid ?: (int) ($people[0] ?? 0)];
         $fix = ['event_id' => (int) $r['id'], 'person_id' => $pid ?: (int) ($people[0] ?? 0)]; $fp = md5($r['id'] . '=' . $text);
         $len = mb_strlen($text);
+        if ($len <= 80 && ($yy = dd2_year($text, (string) ($r['date_calendar'] ?? ''))) !== '') {
+            $add(['key' => "two-digit-year:{$r['id']}", 'check' => 'two-digit-year', 'sort' => 'dates', 'level' => 'orange', 'title' => $T('Année à deux chiffres : « {date} »', ['date' => $text]),
+                'detail' => $T('{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}).', ['event' => $r['label'], 'y' => (int) $yy, 'yy' => $yy]), 'people' => $people, 'dates' => [$one], 'fix' => $fix, 'fp' => $fp]);
+        }
         if ($len > 80) {
             $add(['key' => "long-date:{$r['id']}", 'check' => 'long-date', 'sort' => 'dates', 'level' => 'orange', 'title' => $T('Date trop longue ({n} signes)', ['n' => $len]),
                 'detail' => $T('{event} : « {text}… » — une note a sans doute été collée dans la case de la date.', ['event' => $r['label'], 'text' => mb_substr($text, 0, 60)]), 'people' => $people, 'dates' => [$one], 'fix' => $fix, 'fp' => $fp]);

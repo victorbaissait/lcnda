@@ -57,6 +57,8 @@ const LAN_GUEST_BLOCKED_READS = ['access_log', 'access_log_csv', 'autobackup_clo
     'export_sqlite', 'export_full_backup', 'website_live', 'website_live_rev', 'desk_widget_page', 'desk_widget_file',
     'autobackup_status', 'backup_sqlite_status', 'offsite_status', 'scan_inbox_status', 'sd_status', 'sync_status', 'website_publish_state', // 💾 ses copies, ses dossiers, ses comptes de publication
     'aia_convs', 'aia_conv', 'aia_log', // 🤖 ses conversations avec l'assistant (lib/assistant_ia.php)
+    'carnets_secours', // 🔒 le mot de passe de secours des carnets (lib/carnets_secours.php)
+    'noms_dans_titre', // 🔒 la fenêtre qui prévient le propriétaire avant de partager (lib/vivants.php)
     'inbox_list', 'inbox_count', 'inbox_file', 'inbox_settings', // 📥 À trier : seulement sur l'ordinateur principal (lib/telephone_wifi.php)
     'fc_comments', 'fc_news_sheet', // 💬 🗞️ les commentaires des proches et la feuille « Quoi de neuf » (lib/famille_commente.php)
     'fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_publish_preview', 'fc_publish_export']; // 👪 site familial : comptes, file, journal (lib/comptes_famille.php)

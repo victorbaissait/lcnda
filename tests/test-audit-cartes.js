@@ -276,14 +276,15 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
         await t('Vues enregistrées : ⋯ et clic droit (Ouvrir · Modifier · Supprimer) ; supprimer = tout de suite + ↶ Annuler', async () => {
             const r = await p.evaluate(async () => window.LCNDA_APP.api('save_view', {}, {method: 'POST', body: {module: 'graph', name: 'Arbre MAZAUD', config: {mode: 'ancestors', depth: 3}}}).catch(e => ({error: e.message})));
             assert.ok(!r.error, JSON.stringify(r));
-            await p.evaluate(async () => { const A = window.LCNDA_APP; await A.reloadBootstrap(); A.state.graphTab = 'saved'; A.renderSidebar(); });
-            await p.waitForSelector('#sidebar-content [data-view-more]');
-            await p.click('#sidebar-content [data-view-id]', {button: 'right'}); await p.waitForSelector('.ui-actmenu');
+            // « Enregistrées » est une seule liste (graphiques et diagrammes), dans la page (#diagrammes/enregistrees)
+            await p.evaluate(async () => { const A = window.LCNDA_APP; await A.reloadBootstrap(); window.LCNDA_EXT.graphTabs.select('saved'); });
+            await p.waitForSelector('#workspace [data-dgo-vmore]');
+            await p.click('#workspace [data-dgo-card^="v:"] .dgo-meta', {button: 'right'}); await p.waitForSelector('.ui-actmenu');
             const items = await p.$$eval('.ui-actmenu .ui-actmenu-i', x => x.map(b => b.textContent.trim()));
             assert.ok(items[0].includes('Ouvrir') && items.some(i => i.includes('Modifier')) && items.at(-1).includes('Supprimer'), items.join('|'));
             await p.click('.ui-actmenu .ui-actmenu-i:has-text("Supprimer")');
             await p.waitForFunction(() => /Annuler/.test(document.body.innerText));
-            await p.evaluate(() => { window.LCNDA_APP.state.graphTab = 'types'; window.LCNDA_APP.renderSidebar(); });
+            await p.evaluate(() => { window.LCNDA_APP.state.graphTab = 'types'; window.LCNDA_APP.setModule('graphiques'); }); await sleep(600);
         });
         await t('Mode consultation : pas de « ＋ ? », pas de 💾, menus sans modification', async () => {
             await p.evaluate(([id]) => { document.body.classList.add('is-kiosk'); const A = window.LCNDA_APP; A.state.currentPersonId = id; A.state.graphMode = 'ancestors'; window.LCNDA_PARTS.renderGraph(); }, [ID.jean]);

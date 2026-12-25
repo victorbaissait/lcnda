@@ -160,7 +160,7 @@
             <p class="muted">Les formes proposées dans « Forme des avatars » : coche celles à montrer, range-les en glissant ⠿ (ou ↑ ↓). Celles de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiennes (✎) se modifient, se dupliquent, s’exportent.</p>
             <div class="order-list my-preset-list lc-shp-list" data-shp-list>${list.map((s, i) => `<div class="order-row has-visibility" data-order-key="${esc(s.id)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><label class="order-visible" title="${s.id === 'tilted' ? 'Toujours proposée (la forme de départ)' : 'Proposer dans le menu'}"><input type="checkbox" data-shp-show aria-label="${i18n('Montrer « {name} »', {name: esc(s.name)})}" ${s.hidden ? '' : 'checked'} ${s.id === 'tilted' ? 'disabled' : ''}></label><span class="lc-shp-thumb">${shapeSvg(s.shape, 24)}</span><b>${esc(s.name)}${s.own ? ' <small class="muted">✎</small>' : ''}${s.shape.src ? ` <small class="muted">· ${esc(s.shape.src)}</small>` : ''}</b>
                 <span class="page-actions"><button type="button" class="icon-button small" data-shp-move="-1" title="Monter" aria-label="Monter">↑</button><button type="button" class="icon-button small" data-shp-move="1" title="Descendre" aria-label="Descendre">↓</button>${s.own ? '<button type="button" class="button small secondary" data-shp-edit>Modifier</button>' : ''}<button type="button" class="button small secondary" data-shp-dup title="Créer une forme à partir de celle-ci">Dupliquer</button>${s.own && A().settingExportButton ? A().settingExportButton('data-shp-export') : ''}${s.own ? '<button type="button" class="button small secondary danger" data-shp-del>Supprimer</button>' : ''}</span></div>`).join('')}</div>
-            <div class="page-actions"><button type="button" class="button small" data-shp-saveorder>Enregistrer l’ordre et les formes montrées</button><button type="button" class="button small secondary" data-shp-reset title="La liste de départ : l’ordre de l’app et toutes les formes montrées (tes formes restent, à la fin)">↺ Remettre comme au départ</button></div></details></section>`;
+            <div class="page-actions"><button type="button" class="button small secondary" data-shp-reset title="La liste de départ : l’ordre de l’app et toutes les formes montrées (tes formes restent, à la fin)">↺ Remettre comme au départ</button></div></details></section>`;
     }
     function renumber(list) { [...list.querySelectorAll('.order-row')].forEach((row, i) => { const n = row.querySelector('.order-number'); if (n) n.textContent = String(i + 1).padStart(2, '0'); }); }
     function redrawDesignBits() {
@@ -174,17 +174,20 @@
         const list = box.querySelector('[data-shp-list]');
         if (list && A().setupDragOrder) A().setupDragOrder(list);
         box.querySelector('details')?.addEventListener('toggle', e => { const s = uiSections(); s['avatar-shapes-manage'] = e.target.open; lsSet('genealogie-ui-sections', s); });
+        // l’ordre et les formes montrées s’enregistrent tout seuls (« ↶ Annuler »), comme les autres listes
+        const saveList = () => {
+            const rows = [...list.querySelectorAll('.order-row')], order = rows.map(r => r.dataset.orderKey);
+            const hidden = rows.filter(r => !r.querySelector('[data-shp-show]').checked && r.dataset.orderKey !== 'tilted').map(r => r.dataset.orderKey);
+            const now = orderedShapes(); if (order.join() === now.map(s => s.id).join() && hidden.join() === now.filter(s => s.hidden).map(s => s.id).join()) return;
+            A().undoLocalChange?.(i18n('Liste des formes enregistrée.'), [SHAPES_KEY], () => { const st = shapeStore(); st.order = order; st.hidden = hidden; saveShapeStore(st); refreshAvatarSelect(); document.dispatchEvent(new CustomEvent('lcnda:shapes')); }, () => { injectShapeCss(); redrawDesignBits(); });
+        };
+        list?.addEventListener('dragend', () => saveList());
+        list?.addEventListener('change', e => { if (e.target.matches('[data-shp-show]')) saveList(); });
         box.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b || !box.contains(b)) return;
             if (b.matches('[data-shp-new]')) return openShapeEditor({});
             if (b.matches('[data-shp-import]')) return importShapeFile();
-            if (b.matches('[data-shp-move]')) { const row = b.closest('.order-row'); if (b.dataset.shpMove === '-1' && row.previousElementSibling) row.after(row.previousElementSibling); else if (b.dataset.shpMove === '1' && row.nextElementSibling) row.before(row.nextElementSibling); renumber(list); b.focus(); return; }
-            if (b.matches('[data-shp-saveorder]')) {
-                const st = shapeStore(); st.order = [...list.querySelectorAll('.order-row')].map(r => r.dataset.orderKey);
-                st.hidden = [...list.querySelectorAll('.order-row')].filter(r => !r.querySelector('[data-shp-show]').checked && r.dataset.orderKey !== 'tilted').map(r => r.dataset.orderKey);
-                if (saveShapeStore(st)) { toast('Liste des formes enregistrée.', 'success'); redrawDesignBits(); }
-                return;
-            }
+            if (b.matches('[data-shp-move]')) { const row = b.closest('.order-row'); if (b.dataset.shpMove === '-1' && row.previousElementSibling) row.after(row.previousElementSibling); else if (b.dataset.shpMove === '1' && row.nextElementSibling) row.before(row.nextElementSibling); renumber(list); b.focus(); saveList(); return; }
             if (b.matches('[data-shp-reset]')) {
                 return A().undoLocalChange?.('Liste des formes remise comme au départ', [SHAPES_KEY], () => { const st = shapeStore(); st.order = []; st.hidden = []; saveShapeStore(st); redrawDesignBits(); }, () => { injectShapeCss(); redrawDesignBits(); });
             }

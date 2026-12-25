@@ -528,7 +528,7 @@ function echanges_ics_events(PDO $pdo, array $q): array
     $alarm = ($q['alarm'] ?? '1') !== '0';
     $ids = null;
     if ($who !== 'all') {
-        if ($root <= 0) { throw new RuntimeException($who === 'sosa' ? 'Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Apparence.' : 'Choisis la personne en haut de la branche.'); }
+        if ($root <= 0) { throw new RuntimeException($who === 'sosa' ? 'Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou.' : 'Choisis la personne en haut de la branche.'); }
         $ids = $who === 'sosa' ? h_ancestors($pdo, $root, 60, true) : h_descendants($pdo, [$root], 60, true);
     }
     $people = [];

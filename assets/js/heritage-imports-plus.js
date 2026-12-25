@@ -115,6 +115,7 @@
                 const digest = Number(body.querySelector('[name=ip_digest]')?.value || 0) || 0;
                 const r = await post('releves_import', {acts: st.acts, links, digest_id: digest, label: fs[0].name, format: st.prep.mode === 'csv' ? 'CSV d’un cercle' : 'Nimègue'});
                 undoToken = r.undo; await afterImport();
+                if (r.two_digit?.count) A().toast?.(`⚠️ ${plural(r.two_digit.count, 'date avec une année à deux chiffres', 'dates avec une année à deux chiffres')} : ${r.two_digit.list.slice(0, 5).map(x => `${x.name} « ${x.date} »`).join(', ')}${r.two_digit.count > 5 ? '…' : ''}`, 'error');
                 if (r.skipped?.length) A().toast?.(`⚠️ ${r.skipped[0]}${r.skipped.length > 1 ? ` (${i18n('et {x}', {x: plural(r.skipped.length - 1, 'autre', 'autres')})})` : ''}`, 'error');
                 const bits = [plural(r.acts, 'acte importé', 'actes importés'), r.created ? plural(r.created, 'fiche créée', 'fiches créées') : '', r.linked ? plural(r.linked, 'personne reliée', 'personnes reliées') : ''].filter(Boolean).join(', ');
                 return {message: `${bits}.`, undo: async () => { await post('releves_undo', {token: undoToken}); await afterImport(); }};
@@ -200,6 +201,7 @@
                 const r = await post('people_table_import', {persons: p.persons, families: p.families, same, label: fs[0].name});
                 undoToken = r.undo; await afterImport();
                 if (r.skipped?.length) A().toast?.(`⚠️ ${r.skipped[0]}${r.skipped.length > 1 ? ` (${i18n('et {x}', {x: plural(r.skipped.length - 1, 'autre', 'autres')})})` : ''}`, 'error');
+                if (r.two_digit?.count) A().toast?.(`⚠️ ${plural(r.two_digit.count, 'date avec une année à deux chiffres', 'dates avec une année à deux chiffres')} : ${r.two_digit.list.slice(0, 5).map(x => `${x.name} « ${x.date} »`).join(', ')}${r.two_digit.count > 5 ? '…' : ''}`, 'error');
                 return {message: `${[plural(r.created, 'fiche créée', 'fiches créées'), r.linked ? plural(r.linked, 'déjà dans la base', 'déjà dans la base') : '', plural(r.families, 'famille')].filter(Boolean).join(', ')}.`,
                     undo: async () => { await post('import_undo', {token: undoToken}); await afterImport(); }};
             }});

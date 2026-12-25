@@ -1840,6 +1840,17 @@ Toutes les feuilles de style sont chargées ensemble : deux modules qui se serve
 seule colonne à cause d’un autre jeu). Un nouveau module prend un préfixe que personne n’a (`grep -rhoE "\.monpref-" assets/css | head`), et ne redéfinit jamais la
 classe d’un autre sans le dire dans un commentaire.
 
+## 🔒 Carnets confidentiels : le mot de passe de secours (lib/carnets_secours.php, heritage-carnets-secours.js, carnets-secours.css)
+
+- Un carnet confidentiel est fermé avec une clé qui reste sur l’ordinateur (lib/mes_cles.php). Un mot de passe de secours, ou le code de la feuille à imprimer, permet de
+  l’ouvrir aussi sur un autre. Ici, rien ne change : on ne le tape jamais. Il n’est écrit nulle part, ni dans la base, ni dans le navigateur.
+- Un nouvel élément confidentiel se ferme avec `csec_seal($id, $texte)` et s’ouvre avec `csec_open($id, $ferme)`, jamais avec `mes_cles_seal()` seul ; son carnet a sa ligne
+  dans `CSEC_GROUPS` et sa requête dans `CSEC_SOURCES`. Une ancienne version se remet avec `csec_remettre()`.
+- À l’écran : `<div data-csec="sauvegarde|export|ligne|ferme"></div>`, puis `ext.carnetsSecours.place(racine)`. Rien ne s’affiche s’il n’y a rien à dire, ni pour un invité.
+- Après un import ou une restauration : `ext.carnetsSecours.apresImport(stats)` (`stats.carnets_fermes`) ; la fenêtre « Ces carnets sont fermés » s’ouvre une fois la page rechargée.
+- « 🎲 Propose-moi 5 mots » : tirage au sort sur l’ordinateur, dans assets/data/mots-secours.json (six langues ; ailleurs, des petits mots inventés).
+- Essais : tests/test-choix-carnets.js (deux ordinateurs, sans navigateur) et tests/test-choix-carnets-ecran.js.
+
 ## 🔵 Carte à pastilles (app-pastilles-core.js, heritage-diagram-pastilles*.js, lib/diagram_pastilles.php)
 
 - Une sorte de diagramme (`pastilles`), chargée à la demande : des ronds rangés dans chaque zone, une couleur par catégorie. Les fonds, le cadrage et les

@@ -45,7 +45,7 @@ const LCNDA_CP = (() => {
         const X = l.map(p => p.x), Y = l.map(p => p.y), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
         l.forEach(p => { p.x -= cx; p.y -= cy; }); return {w: x1 - x0 + 2 * r, h: y1 - y0 + 2 * r, l};
     }
-    const ini = (o, z, i, c, x, y, r, P, C) => { if (!o.dedans || !o.initiales) return ''; const t = o.initiales(z, i, c), f = r * 1.02; return `<text x="${N1(x)}" y="${N1(y + f * .36)}" font-size="${N1(f)}" font-weight="700" text-anchor="middle" fill="${lum(C[c].c) > .55 ? '#080808' : '#ffffff'}" pointer-events="none">${esc(t)}</text>`; };
+    const ini = (o, z, i, c, x, y, r, P, C) => { if (!o.dedans || !o.initiales) return ''; const t = o.initiales(z, i, c), f = r * 1.02; return `<text x="${N1(x)}" y="${N1(y + f * .36)}" font-size="${N1(f)}" font-weight="700" text-anchor="middle" fill="${globalThis.LCNDA_UI?.inkOn?.(C[c].c) || (lum(C[c].c) > .179 ? '#000000' : '#ffffff')}" pointer-events="none">${esc(t)}</text>`; };
     const JETONS = [['rond', 'Rond'], ['carre', 'Carré'], ['losange', 'Losange'], ['hexa', 'Hexagone'], ['pion', 'Pion'], ['coeur', 'Cœur'], ['etoile', 'Étoile']];
     function jeton(k, x, y, r, f, fill, tr, lw) {
         const a = `fill="${fill}" stroke="${tr}" stroke-width="${N1(lw)}" stroke-linejoin="round"`, P = l => `<path d="M${l.map(p => `${N1(x + p[0] * r)} ${N1(y + p[1] * r)}`).join('L')}Z" ${a}/>`;

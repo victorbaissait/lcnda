@@ -248,6 +248,7 @@
         const rows = R2 && !R2.error ? R2.rows.filter(r => ['heir', 'parent', 'spouse'].includes(r.role) && r.share !== '0') : [];
         return `<section class="succ-box sp2-second"><h3>👥 ${esc(i18n('Succession de {n}', {n: s.name}))} <small class="muted">${esc(i18n('dossier d’origine {n}', {n: s.number}))}</small></h3>
             ${UI().notice('info', i18n('Deux défunts, deux calculs : les successions restent distinctes.'))}
+            ${S().confirmBlock(R2)}
             ${rows.length ? `<div class="succ-scroll"><table class="succ-table"><thead><tr><th>${esc(i18n('Personne'))}</th><th>${esc(i18n('Lien avec le défunt'))}</th><th>${esc(i18n('Part'))}</th></tr></thead><tbody>${rows.map(r => `<tr><td><button type="button" class="table-link" data-h-person="${r.id}">${esc(r.name)}</button></td><td>${esc(r.kin)}</td><td><b>${esc(r.share)}</b></td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(R2?.error || i18n('Aucun héritier trouvé d’après les fiches.'))}</p>`}</section>`;
     }
 

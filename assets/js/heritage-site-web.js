@@ -1737,11 +1737,28 @@
             const p = this._saveNow(o), done = () => { if (this._saving === p) this._saving = null; };
             this._saving = p; p.then(done, done); return p;
         }
+        /** 🔁 le site a été enregistré dans une autre fenêtre : les trois mêmes choix que pour les autres projets (app.js conflictBox) */
+        async otherWindow(at, {name, quiet}) {
+            const pick = await A().conflictBox({at});
+            if (!pick) { this.askLater = true; return 0; }
+            if (pick === 'overwrite') return this._saveNow({name, quiet, force: true});
+            const copy = pick === 'copy' ? i18n('{name} (copie)', {name}) : i18n('{name} (ma version)', {name});
+            try {
+                const r = await post('save_website', {id: 0, name: copy, data: this.site, rev: ''}), res = r.result || r;
+                if (pick === 'copy') { this.id = Number(res.id); this.name = copy; this.rev = res.rev || ''; this.dirty = false; toast(i18n('Tu travailles maintenant sur la copie « {name} ».', {name: copy})); }
+                else { const cur = await api('website', {id: this.id}); this.site = normalizeSite(cur.data); this.name = cur.name; this.rev = cur.rev; this.afterRestore(); this.dirty = false; toast(i18n('Voici l’autre version. La tienne est gardée sous « {name} ».', {name: copy})); }
+                const n = this.dlg.querySelector('[data-sw-name]'); if (n) n.value = this.name;
+                UI()?.savedStatus?.(this.dlg, 'saved'); this.ctx.onSaved?.(this.id);
+                return this.id;
+            } catch (e) { toast(i18n('Impossible d’enregistrer : {err}', {err: e.message}), 'error'); return 0; }
+        }
         async _saveNow({asNew = false, name = this.name, quiet = false, force = false} = {}) {
+            if (quiet && this.askLater) return 0; // question « autre fenêtre » fermée sans choisir : elle ne revient pas toute seule
             clearTimeout(this.histT); this.pruneFrozen();
             UI()?.savedStatus?.(this.dlg, 'saving'); const was = this.dirty; if (!asNew) this.dirty = false; // un changement fait pendant l'envoi la remet à vrai : il reste à l'écran, et à enregistrer
             try {
                 const r = await post('save_website', {id: asNew ? 0 : this.id, name, data: this.site, rev: asNew ? '' : this.rev, force}), res = r.result || r, id = Number(res.id || 0);
+                this.askLater = false; if (res.kept) toast(i18n('L’autre version est gardée sous « {name} ».', {name: res.kept}));
                 if (!asNew) {
                     const first = !this.id; this.id = id; this.rev = res.rev || ''; UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved');
                     if (!this.dirty && res.data && JSON.stringify(res.data.pages.map(p => p.html)) !== JSON.stringify(this.site.pages.map(p => p.html))) { this.site = normalizeSite({...this.site, ...res.data}); this.afterRestore(); this.dirty = false; UI()?.savedStatus?.(this.dlg, 'saved'); }
@@ -1752,7 +1769,7 @@
                 return id;
             } catch (e) {
                 if (!asNew) this.dirty = this.dirty || was; UI()?.savedStatus?.(this.dlg, 'error');
-                if (/modifié ailleurs/.test(e.message || '')) { if (await A().confirmBox('Une autre fenêtre a enregistré ce site entre-temps. Garder ta version effacera la sienne.', {title: 'Site modifié ailleurs', okLabel: 'Garder ma version', danger: true})) return this._saveNow({asNew, name, quiet, force: true}); return 0; }
+                if (!asNew && e.stale) return this.otherWindow(e.at, {name, quiet});
                 toast(i18n('Impossible d’enregistrer : {err}', {err: e.message}), 'error', {retry: () => this.save({asNew, name})}); return 0;
             }
         }

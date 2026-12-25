@@ -148,6 +148,7 @@ Ces composants gardent leur propre licence :
 | [Vega](https://vega.github.io/vega/) 6.4.3, [Vega-Lite](https://vega.github.io/vega-lite/) 6.5.0 et vega-interpreter 2.3.3 | bloc « 📈 Diagramme en code » : graphiques de chiffres (`assets/vendor/vega`, à la demande, figés en SVG ; dessinés sans eval) | BSD-3-Clause |
 | [Viz.js](https://github.com/mdaines/viz-js) 3.32.0 ([Graphviz](https://graphviz.org) en WebAssembly) | bloc « 📈 Diagramme en code » : langage DOT (`assets/vendor/viz`, à la demande, figé en SVG) | MIT (Graphviz : EPL-2.0 ; Expat : MIT) |
 | [an-array-of-french-words](https://github.com/words/an-array-of-french-words) 2.0.0 (© 2016 Zeke Sikelianos, d'après la liste de mots de Letterpress) | dictionnaire général du français des corrections proposées : un mot juste n'est jamais remplacé (`assets/dico/fr-mots.txt.gz`, fabriqué par `scripts/build-dico-fr.js`, licence recopiée dans le fichier) | MIT |
+| [bip39](https://www.npmjs.com/package/bip39) 3.1.0 (© 2014 Wei Lu et Daniel Cousens) | 🔒 Mot de passe de secours des carnets confidentiels : les mots de « 🎲 Propose-moi 5 mots », tirés au sort sur l’ordinateur (`assets/data/mots-secours.json`) | ISC |
 | Dictionnaires [Hunspell](https://hunspell.github.io) livrés avec Electron (français : Dicollecte / Grammalecte ; anglais : SCOWL ; allemand : igerman98 ; espagnol : RLA-ES ; italien, néerlandais : OpenTaal ; polonais : sjp.pl ; portugais : Projecto Natura) | correcteur d'orthographe de l'app de bureau (`electron/dictionaries`, non modifiés) ; les mots de 3, 4 et 5 lettres des jeux « Échelle de mots » et « Acte déchiré » (`assets/js/app-jeu-trad6-moteur-b.js`, liste tirée de ces dictionnaires, sans noms propres) | une licence libre par langue (MPL 2.0, GPL, LGPL, BSD, SCOWL…) : [electron/dictionaries/LICENCE.txt](electron/dictionaries/LICENCE.txt) |
 | [GeoNames](https://www.geonames.org) (FR.zip, cities1000) | communes, lieux-dits et villes du monde (`data/reference/`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Contours des communes (IGN Admin Express, via [france-geojson](https://github.com/gregoiredavid/france-geojson)) | battues, cartes (`data/reference/geo-fr`) | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
@@ -193,6 +194,9 @@ vous affichez une carte, et restent soumis aux conditions de leurs fournisseurs.
 La fiche d'une espèce animale (🧰 Données → « 🐾 Espèces animales ») est remplie à la demande depuis Wikidata (CC0),
 Wikipédia (CC BY-SA 4.0), Wikimedia Commons (seulement CC0, domaine public, CC BY, CC BY-SA, avec auteur et licence) et GBIF
 (classification CC BY 4.0, observations CC0 et CC BY 4.0 seulement) : voir [docs/especes-animales.md](docs/especes-animales.md).
+
+L’alerte chaleur et gel des animaux demande les prévisions à [MET Norway](https://api.met.no/) (NLOD 2.0 et CC BY 4.0),
+seulement quand vous cliquez : la position du lieu choisi, arrondie à environ 1 km, et rien d’autre.
 
 ## Pour les développeurs
 

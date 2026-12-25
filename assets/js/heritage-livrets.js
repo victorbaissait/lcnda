@@ -280,6 +280,7 @@
         return w.length === 1 ? {first_name: '', last_name: w[0]} : {first_name: w.slice(0, -1).join(' '), last_name: w[w.length - 1]};
     }
     function openEditor(b, done) {
+        const lu = A().versionLue(b?.rev); // 🔁 le même livret dans deux fenêtres
         const d = b?.data || {husband: {}, wife: {}, children: [], others: []}, people = b?.people || {};
         const childrenHtml = list => list.map((c, i) => slotEditor('child_' + i + '_' + Math.random().toString(36).slice(2, 6), c, i18n('Enfant n°{nm}', {nm: i + 1}), people, {child: true, removable: true})).join('');
         const top = (name, label, ph = '') => field(name, label, d[name], ph);
@@ -328,7 +329,9 @@
                 data.children = [...form.querySelectorAll('[data-bk-children] > [data-bk-slot]')].map(readSlot);
                 data.others = [...form.querySelectorAll('[data-bk-others] > [data-bk-slot]')].map(readSlot);
                 data.design = d.design || {}; // l'apparence se règle à part (🎨 Apparence)
-                const saved = await api('save_booklet', {}, {method: 'POST', body: {id: b?.id || 0, data, pending_labels: val.pending_labels}});
+                const saved = await lu.save({id: () => b?.id || 0, name: () => b?.title || data.title || i18n('Livret de famille'), send: (i, n, more) => api('save_booklet', {}, {method: 'POST', body: {id: i, data: !i && b ? {...data, title: n} : data, pending_labels: val.pending_labels, ...more}}),
+                    reopen: () => { form.closest('dialog')?.close(); S().hBooklet = b.id; S().listType = 'family_booklets'; if (done) done(); else ext.lists.family_booklets(++S().workspaceToken); }});
+                if (!saved) return false; // rien n'est enregistré : la fenêtre reste ouverte
                 const id = Number(saved.result?.id || saved.id);
                 if (ext.uploadMediaEditor) await ext.uploadMediaEditor(form, 'family_booklet', id);
                 toast('Livret enregistré.');

@@ -1434,6 +1434,8 @@ function gedimport_real_media_type(string $path): bool
 
 function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = null, bool $fromDisk = false): array
 {
+    require_once __DIR__ . '/dates_deux_chiffres.php';
+    $lastEvent = (int) $pdo->query('SELECT COALESCE(max(id),0) FROM events')->fetchColumn(); // 📅 pour dire à la fin les années à deux chiffres reçues
     $personsBefore = (int) $pdo->query('SELECT COUNT(*) FROM persons')->fetchColumn(); // pour la personne de départ (Sosa 1), à la fin
     $content = file_get_contents($path);
     if ($content === false) { throw new RuntimeException('Lecture du fichier GEDCOM impossible'); }
@@ -2056,6 +2058,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
     // 🔁 ce que l'import ne lit pas, gardé entier pour être rendu à l'export (lib/gedcom_brut.php)
     try { gedraw_collect($pdo, $records, ['I' => $personMap, 'F' => $familyMap, 'S' => $sourceMap, 'M' => $mediaMap], (string) ($stats['producer'] ?? ''), $stats); } catch (Throwable) {}
     try { $stats['report'] = gedcom_import_report($content, $records, $stats); } catch (Throwable) {}
+    $stats['two_digit'] = dd2_list($pdo, $lastEvent);
     return ['format' => 'gedcom'] + $stats;
 }
 

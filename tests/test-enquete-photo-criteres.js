@@ -143,6 +143,8 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         /* 🚗 véhicules */
         const V = sel('vehicles');
         await openGal('vehicles'); await openPanel(V); await waitIdle(V);
+        // la galerie se remplit paquet après paquet : on attend les 8 véhicules et leurs nombres (les vérifications sont plus bas)
+        await p.waitForFunction(s => document.querySelectorAll(`${s} .epg-name`).length >= 8 && /\(4\)/.test(document.querySelector(`${s} [data-epv-fac="sorte"] [data-epv-fv][data-v="auto"]`)?.textContent || ''), V, { timeout: 20000 }).catch(() => {}); await waitIdle(V);
         out.vFacets = await facets(V); out.vSrc = await srcLinks(V); out.vAll = (await names(V)).length;
         await tap(V, fv('sorte', 'auto')); out.vAuto = await names(V); out.vAutoCount = await count(V);
         out.vFacetsAuto = await facets(V);

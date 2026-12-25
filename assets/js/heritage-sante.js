@@ -283,10 +283,10 @@
                     ${UI().toggleHtml('Montrer « 🩺 Santé de la famille »', {checked: on, attrs: 'data-sante-show', disabled: kiosk(), sub: 'Le bloc « 🩺 Santé » des fiches et la liste dans Listes → Personnes et familles.'})}
                     ${UI().toggleHtml('Proposer les épidémies de son vivant sur la fiche', {checked: s.epidemics !== false, attrs: 'data-sante-epi-tg', disabled: !on, sub: 'D’après « 🌍 Le monde autour » : elles ne sont notées que si tu cliques « ＋ Noter ».'})}
                     ${on && st.count ? `<p class="ui-hint">${esc(plural(st.count, 'information notée', 'informations notées'))}. <button type="button" class="table-link" data-h-open-list="health_family">Voir la liste ↗</button></p>` : ''}
-                    <p class="ui-hint">Le bloc se range comme les autres : Réglages → Apparence → Fiches personnes et animaux.</p></section>
+                    <p class="ui-hint">Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs.</p></section>
                 <section class="card h-sante-set-card"><h3>🔒 Ce qui reste privé</h3>
                     ${UI().notice('info', 'C’est de la mémoire familiale, pas un avis médical : l’app ne calcule aucun risque ni aucun pourcentage.')}
-                    <ul class="h-sante-private"><li>Jamais dans le GEDCOM, sauf si tu coches « 🩺 Inclure la santé de la famille » au moment de l’export.</li><li>Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode simple ni les jeux.</li>
+                    <ul class="h-sante-private"><li>Jamais dans le GEDCOM, sauf si tu coches « 🩺 Inclure la santé de la famille » au moment de l’export.</li><li>Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux.</li>
                         <li>Pas imprimée avec la fiche.</li><li>Cachée : ni bloc, ni liste, ni résultat dans la recherche.</li><li>En mode consultation 🔒 : rien ne se montre.</li>
                         <li>Les causes écrites sur les actes de décès restent des événements : elles sont exportées comme avant.</li></ul></section></section>`;
         };

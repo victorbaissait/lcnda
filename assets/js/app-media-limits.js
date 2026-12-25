@@ -104,6 +104,7 @@
                     <p class="ui-hint">${esc(i18n(help))}</p></div>`).join('')}
                     ${UI().notice ? UI().notice('info', esc(i18n('Des fichiers plus gros prennent plus de place sur le disque, rendent les sauvegardes plus lourdes et plus longues, et demandent plus de mémoire pour les ouvrir. Le téléphone par le wifi garde ses propres limites.'))) : ''}
                 </section></section>`;
+            ext.originaux?.settings(ws.querySelector('[data-mf-page]')); // 📷 la place prise par les originaux (app-originaux.js)
         };
         const redraw = async () => { if (document.querySelector('[data-mf-page]')) { draw(); bind(); } };
         const bind = () => {

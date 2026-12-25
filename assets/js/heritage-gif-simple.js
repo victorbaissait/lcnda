@@ -89,9 +89,10 @@
 `; document.head.appendChild(st); };
 
     async function openGifSimple(opts = {}) {
+        const lu = A().versionLue(); // 🔁 le même GIF dans deux fenêtres
         ensureCss();
         let G = defaults(), id = 0, name = T('GIF'), url = '', last = null, dirty = false, tm = 0, run = 0;
-        if (opts.id) { try { const r = (await api('tool_doc', {id: opts.id})).doc; G = {...G, ...(r.data || {})}; id = r.id; name = r.name; } catch (e) { return toast(e.message, 'error'); } }
+        if (opts.id) { try { const r = (await api('tool_doc', {id: opts.id})).doc; G = {...G, ...(r.data || {})}; id = r.id; name = r.name; lu.rev = r.rev || ''; } catch (e) { return toast(e.message, 'error'); } }
         if (Array.isArray(opts.medias)) G.frames = opts.medias.filter(m => m?.filename).slice(0, 40).map(m => ({mediaId: Number(m.id) || 0, filename: m.filename, title: m.title || ''}));
         document.querySelector('dialog.h-gif-dlg')?.close();
         const dlg = document.createElement('dialog'); dlg.className = 'modal h-gif-dlg'; dlg.dataset.noFoot = '1';
@@ -133,7 +134,7 @@
         sync(); drawList(); preview();
         const save = async () => { name = ($('[data-gif-name]').value || '').trim() || T('GIF'); let thumb = ''; try { const im = await loadImg(mediaUrl(G.frames[0].filename)); const c = document.createElement('canvas'); c.width = 160; c.height = 120; paint(c.getContext('2d'), 160, 120, im, G); thumb = c.toDataURL('image/jpeg', 0.7); } catch (_) {}
             const mark = dirty = dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
-            const r = await post('tool_doc_write', {op: 'save', id, kind: 'gif', name, data: G, thumb}); id = (r?.result || r).id; if (dirty === mark) dirty = false; toast(T('GIF enregistré.')); };
+            const r = await lu.save({id: () => id, name: () => name, send: (i, n, more) => post('tool_doc_write', {op: 'save', id: i, kind: 'gif', name: n, data: G, thumb, ...more}), adopt: (i, n) => { name = n; $('[data-gif-name]').value = n; }, reopen: () => { dirty = false; const keep = id; dlg.close(); openGifSimple({...opts, id: keep}); }}); if (!r) return; id = (r?.result || r).id; if (dirty === mark) dirty = false; toast(T('GIF enregistré.')); };
         const mine = async anchor => {
             const docs = (await api('tool_docs', {kind: 'gif'})).docs || [];
             const items = docs.map(d => ({icon: '🎞', label: `${d.name} · ${d.info}`, run: () => openGifSimple({id: d.id, onClose: opts.onClose})}));

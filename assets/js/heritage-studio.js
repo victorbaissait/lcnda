@@ -4266,6 +4266,7 @@
         let saved = false;
         // 💾 Projet : tout le travail (corrections, réglages, calques, groupes, masques, sélection, recadrage) gardé pour continuer plus tard
         let projId = project?.id || 0, projName = project?.name || '', projKey = '';
+        const lu = A().versionLue(project?.rev); // 🔁 le même projet de retouche dans deux fenêtres
         const curKey = () => JSON.stringify(snapshot());
         const statusEl = $('[data-rt-status]'), nameIn = $('[data-rt-name]'); let lastStatus = null;
         const showProj = () => {
@@ -4297,7 +4298,8 @@
             try {
                 const t = document.createElement('canvas'), k = Math.min(1, 320 / Math.max(pw, ph)); t.width = Math.max(1, Math.round(pw * k)); t.height = Math.max(1, Math.round(ph * k)); const tg = t.getContext('2d'); tg.fillStyle = '#fff'; tg.fillRect(0, 0, t.width, t.height); tg.drawImage(canvas, 0, 0, t.width, t.height);
                 const project = await projectData(), key = curKey(); // ce qui part : un geste fait pendant l'envoi reste à enregistrer
-                const r = await A().api('save_retouch_project', {}, {method: 'POST', body: {id: asNew ? 0 : projId, name, media_id: item.id || 0, source: from, thumb: t.toDataURL('image/jpeg', 0.8), project}});
+                const shot = t.toDataURL('image/jpeg', 0.8), r = await lu.save({id: () => asNew ? 0 : projId, name: () => name, send: (i, n, more) => A().api('save_retouch_project', {}, {method: 'POST', body: {id: i, name: n, media_id: item.id || 0, source: from, thumb: shot, project, ...more}}), reopen: () => { saved = true; projKey = curKey(); askClose().then(() => ext.openRetouchProject(projId)); }});
+                if (!r) { window.LCNDA_UI?.savedStatus?.(statusEl, 'dirty'); lastStatus = 'dirty'; return; }
                 projId = r.result.id; projName = r.result.name; nameIn.value = projName; projKey = key; showProj();
             } catch (err) { window.LCNDA_UI?.savedStatus?.(statusEl, 'error'); lastStatus = 'error'; toast(err.message, 'error'); }
             finally { projBusy = false; btn.disabled = false; }

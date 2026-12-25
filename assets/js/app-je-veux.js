@@ -6,9 +6,8 @@
  *
  * Les entrées, allumées au départ : ⌘K (« 🧭 Je veux… » est le premier mode, Tab passe à « 🔎 Trouver ») et
  * 🔍 Recherche → « 🧭 Je veux faire… » (le premier type de la colonne). Là, mais éteintes au départ : le bouton 🧭 de la barre
- * du haut (rangé avec les autres dans « Boutons en haut à droite »), le widget « 🧭 Que veux-tu faire ? » posé en haut du
- * tableau de bord, « 🧭 Ce qu'on fait souvent ici » dans les bulles « ? » des titres. Aussi : Listes → « 🧭 Tout ce que l'app
- * sait faire » (un tableau) ; Réglages → Navigation → « 🧭 Je veux… ».
+ * du haut (rangé avec les autres dans « Boutons en haut à droite »), « 🧭 Ce qu'on fait souvent ici » dans les bulles « ? » des titres. Le widget « 🧭 Que veux-tu faire ? »
+ * est un bloc du tableau de bord comme les autres. Aussi : Listes → « 🧭 Tout ce que l'app
  * Réglages : localStorage['genealogie-je-veux'] ; l'historique (récents, ⭐ Mes buts, souvent fait ici, 👣 déjà montré) :
  * localStorage['genealogie-je-veux-hist'], sur cet ordinateur seulement. Rien ne part sur Internet.
  *
@@ -23,7 +22,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const V = '12'; // le ?v= des deux fichiers chargés à la demande
     const KEY = 'genealogie-je-veux', HKEY = 'genealogie-je-veux-hist';
-    const DEF = {on: true, cmdk: true, recherche: true, top: false, widget: false, bubbles: false, show: 'first', n: 3, ia: false, hist: true, often: true};
+    const DEF = {on: true, cmdk: true, recherche: true, top: false, bubbles: false, show: 'first', n: 3, ia: false, hist: true, often: true};
     const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch (_) { return d; } };
     const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
     function settings() { const s = {...DEF, ...read(KEY, {})}; s.n = [1, 2, 3].includes(Number(s.n)) ? Number(s.n) : 3; if (!['never', 'first', 'always'].includes(s.show)) s.show = 'first'; return s; }
@@ -80,16 +79,15 @@
     ext.dashboard[DW] = {load: () => Promise.resolve(null), render: (index, widget, span) => A().card(index, `🧭 ${T('Que veux-tu faire ?')}`, '', widgetHtml(), span)};
     document.addEventListener('submit', e => { const f = e.target.closest?.('form[data-jv-wform]'); if (!f) return; e.preventDefault(); const q = f.elements.q.value.trim(); if (q) open(q); });
     document.addEventListener('click', e => { const b = e.target.closest?.('[data-jv-wq]'); if (b) { e.preventDefault(); open(b.dataset.jvWq); } });
-    /* « Posé en haut du tableau de bord » (réglage, éteint au départ) : la carte du widget au-dessus des autres */
-    let dashObs = null;
-    function dashTop() {
-        const ws = document.getElementById('workspace'), st = A().state;
-        if (!ws || st?.module !== 'dashboard' || !on() || !settings().widget) { document.querySelectorAll('.jv-dash-top').forEach(x => x.remove()); return; }
-        if (ws.querySelector('.jv-dash-top') || ws.querySelector('[data-block="' + DW + '"]')) return;
-        const head = ws.querySelector('.page-header'); if (!head) return;
-        const box = document.createElement('section'); box.className = 'jv-dash-top card';
-        box.innerHTML = `<div class="card-head"><h3>🧭 ${esc(T('Que veux-tu faire ?'))}</h3></div><div class="card-body">${widgetHtml()}</div>`;
-        head.after(box);
+    /* la place du widget : celle des blocs du tableau de bord, et elle seule. L’ancien réglage « Posé en haut du tableau de bord »
+       (la carte posée en plus, au-dessus) est repris une fois : le bloc passe en haut. */
+    function takeOldPlace() {
+        const raw = read(KEY, {}); if (!('widget' in raw) || !A().dashboardWidgetPlace) return;
+        const wanted = !!raw.widget; delete raw.widget;
+        if (Object.keys(raw).length) write(KEY, raw); else { try { localStorage.removeItem(KEY); } catch (_) {} }
+        if (!wanted) return;
+        A().dashboardWidgetPlace(DW, true);
+        if (A().state?.module === 'dashboard') A().setModule?.('dashboard');
     }
     /* le bouton du haut (réglage, éteint au départ ; rangé dans « Boutons en haut à droite », app-apparence.js) */
     function topButton() {
@@ -106,10 +104,8 @@
         return true;
     }
     function apply() {
+        takeOldPlace();
         topButton();
-        const s = settings();
-        if (on() && s.widget) { if (!dashObs) { const ws = document.getElementById('workspace'); if (ws) { dashObs = new MutationObserver(() => dashTop()); dashObs.observe(ws, {childList: true}); } } dashTop(); }
-        else { dashObs?.disconnect(); dashObs = null; dashTop(); }
         ext.jeVeuxUI?.refresh?.();
     }
     const ready = () => { if (document.querySelector('.topbar .topbar-meta') && A().state) apply(); else setTimeout(ready, 400); };

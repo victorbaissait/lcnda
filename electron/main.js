@@ -1193,7 +1193,10 @@ async function boot() {
     return fatal('La base de données n’a pas pu être ouverte', prepared.error + (prepared.detail ? `\n\n(${prepared.detail})` : ''),
       { action: { label: 'Ouvrir le dossier des données', run: () => shell.openPath(p.dataDir) } });
   }
-  if (!prepared.ok) {
+  // ⛔ base abîmée mais une bonne copie existe : la fenêtre s'ouvre et la propose (assets/js/heritage-sauvegarde.js) ; sinon le message
+  const rescue = !prepared.ok && await server.rescueAvailable();
+  if (rescue) appLog('base abîmée : la dernière bonne copie est proposée dans la fenêtre');
+  if (!prepared.ok && !rescue) {
     return fatal('La base de données n’a pas pu être ouverte', explainDbError(prepared.error, prepared.detail)
       + '\n\nSi une mise à jour de la base a échoué, une copie de sécurité faite juste avant est dans le dossier backups des données.',
       { action: { label: 'Ouvrir le dossier des données', run: () => shell.openPath(p.dataDir) } });

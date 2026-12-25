@@ -201,7 +201,7 @@
             const M = C().missionModel(D, R, P_, {t: i18n, research, today: today()});
             return `<h1 style="font-size:15pt">${esc(M.title)} — ${esc(M.number)}</h1><p>${esc(i18n('Le {d}', {d: fmtDate(M.today)}))}</p>
                 <h2 style="font-size:12pt">${esc(i18n('La question'))}</h2><p>${esc(M.question)}</p>
-                <h2 style="font-size:12pt">${esc(i18n('Les héritiers trouvés'))}</h2><ul>${M.heirs.map(h => `<li>${esc(h.name)} — ${esc(h.kin)} · ${esc(h.share)}${h.lost ? ` · ${esc(i18n('introuvable à ce jour'))}` : ''}</li>`).join('') || `<li>—</li>`}</ul>
+                <h2 style="font-size:12pt">${esc(i18n('Les héritiers trouvés'))}</h2>${window.LCNDA_SUCC_CORE.confirmBlock(R)}<ul>${M.heirs.map(h => `<li>${esc(h.name)} — ${esc(h.kin)} · ${esc(h.share)}${h.lost ? ` · ${esc(i18n('introuvable à ce jour'))}` : ''}</li>`).join('') || `<li>—</li>`}</ul>
                 <h2 style="font-size:12pt">${esc(i18n('Les pièces'))}</h2><p>${esc(i18n('{a} pièce(s) en main sur {b}.', {a: M.pieces.have, b: M.pieces.total}))}</p>
                 <h2 style="font-size:12pt">${esc(i18n('Les recherches sans résultat'))}</h2>${M.neg.length ? `<ul>${M.neg.map(r => `<li>${esc(fmtDate(r.date))} · ${esc(r.who)} · ${esc(r.where)} — ${esc(r.result || r.what)}</li>`).join('')}</ul>` : `<p>—</p>`}
                 ${draft.missionTime === 'show' ? `<h2 style="font-size:12pt">${esc(i18n('Le temps passé'))}</h2><p>${esc(M.time)}</p>` : ''}
@@ -539,7 +539,7 @@
         const M = C().familyModel(D, R, {t: i18n, amounts: draft.famAmounts === 'with', total: Number(String(draft.famTotal).replace(/\s/g, '').replace(',', '.')) || 0});
         const tree = ext.successoral?.treeSvg ? ext.successoral.treeSvg(D, R) : '';
         return {M, tree, html: `<h1 style="font-size:16pt">${esc(i18n('La succession de {d}, expliquée simplement', {d: D.deceased || ''}))}</h1>${M.lines.map(l => `<p>${esc(l)}</p>`).join('')}
-            <h2 style="font-size:12pt">${esc(i18n('Qui hérite'))}</h2><table style="border-collapse:collapse;width:100%" border="1" cellpadding="5"><tbody>${M.rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.kin)}</small></td><td>${esc(r.why)}</td><td style="text-align:right"><b>${esc(r.share)}</b>${r.amount != null ? `<br>${esc(H().money(r.amount * 100))}` : ''}</td></tr>`).join('')}</tbody></table>
+            ${window.LCNDA_SUCC_CORE.confirmBlock(R)}<h2 style="font-size:12pt">${esc(i18n('Qui hérite'))}</h2><table style="border-collapse:collapse;width:100%" border="1" cellpadding="5"><tbody>${M.rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.kin)}</small></td><td>${esc(r.why)}</td><td style="text-align:right"><b>${esc(r.share)}</b>${r.amount != null ? `<br>${esc(H().money(r.amount * 100))}` : ''}</td></tr>`).join('')}</tbody></table>
             ${tree ? `<h2 style="font-size:12pt">${esc(i18n('Le petit arbre'))}</h2><div style="max-width:100%;overflow:hidden">${tree}</div>` : ''}<p style="font-size:9pt;color:#555">${esc(M.note)}</p>`};
     }
     function familyDialog(D, R) {

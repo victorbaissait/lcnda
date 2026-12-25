@@ -49,7 +49,7 @@
 
 /* — la personne : rond d'initiales (bleu homme, rose femme, gris inconnu) — */
 .cr-who { display: inline-flex; align-items: center; gap: 6px; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
-.cr-av { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font: 800 10px/1 system-ui, sans-serif; color: #fff; background: #8a8f99; }
+.cr-av { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font: 800 10px/1 system-ui, sans-serif; color: #000; background: #8a8f99; }
 .cr-av.m { background: #3a7bd5; } .cr-av.f { background: #d6538e; }
 .cr-with { display: block; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
 .cr-with i { font-style: normal; }

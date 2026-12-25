@@ -1,0 +1,523 @@
+fr ¦ lb
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ manner wéi eng Minutt
+moins d’un jour ¦ manner wéi een Dag
+la valeur de {n} ¦ de Wäert vun {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Verschidde vertraulech Elementer géifen op engem anere Computer net opgoen
+Choisir un mot de passe ¦ E Passwuert wielen
+Dans ta sauvegarde, mais sous clé : {list}. ¦ An denger Sécherung, awer ënner Schlass: {list}.
+Pareil pour {list}. ¦ Datselwecht fir {list}.
+Choisir un mot de passe de secours ¦ E Reservepasswuert wielen
+Mot de passe de secours en place ¦ D'Reservepasswuert ass ageriicht
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Mat dengem Reservepasswuert oder mat dengem Blat.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ D'Sécherungen, déi virdru gemaach goufen, bleiwen anzwousch anescht zou.
+Fermé ailleurs, à ta demande : {list}. ¦ Op däi Wonsch anzwousch anescht zou: {list}.
+Feuille de secours : ¦ Reserveblat:
+imprimée ¦ gedréckt
+pas encore imprimée ¦ nach net gedréckt
+Te souviens-tu de ton mot de passe de secours ? ¦ Weess du däi Reservepasswuert nach?
+Des carnets sont fermés sur cet ordinateur ¦ Op dësem Computer si verschidde Hefter zou
+Ouvrir mes carnets fermés ¦ Meng zou Hefter opmaachen
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Si kommen vun engem anere Computer, ouni Reservepasswuert: si ginn nëmmen do op.
+Quels carnets s’ouvriront ailleurs ? ¦ Wéi eng Hefter ginn anzwousch anescht op?
+Au départ, tout est coché. ¦ Am Ufank ass alles ugekräizt.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ Mam Passwuert oder mam Blat geet op engem anere Computer alles op.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ „Nëmmen hei“: D'Heft bleift an der Sécherung, mee et ass soss iwwerall zou, och mam Passwuert.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Et géif néierens anescht méi eppes opgoen: da kanns de d'Passwuert och ewechhuelen.
+En place depuis le {date}. ¦ Ageriicht zanter dem {date}.
+Le changer ¦ Änneren
+Tes anciennes sauvegardes gardent l’ancien. ¦ Deng al Sécherungen behalen dat aalt.
+Refaire la feuille ¦ D'Blat nei maachen
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ En neie Code. Dat aalt Blat mécht déi nächst Sécherungen net méi op.
+Vérifier que je m’en souviens ¦ Préiwen, ob ech et nach weess
+L’app te le demande, sans rien bloquer. ¦ D'App freet dech dono, ouni eppes ze blockéieren.
+Une fois par an ¦ Eemol am Joer
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Déi nächst Sécherunge sinn erëm wéi am Ufank: d'Hefter sinn anzwousch anescht zou.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ D'Sécherung konnt net nei gemaach ginn: maach esou séier wéi méiglech eng.
+Le plus simple : ¦ Am einfachsten:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 Wierder, déi näischt matenee ze dinn hunn, oder e klenge Saz vun dir.
+un nom de ton arbre ({n}) ¦ en Numm aus dengem Bam ({n})
+une année ({n}) ¦ e Joer ({n})
+Trop facile. ¦ Ze einfach.
+Moyen. ¦ Mëttelméisseg.
+Très solide. ¦ Ganz staark.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Dat ass dat, wat en Déif als éischt probéiert: {list}.
+Ajoute un ou deux mots. ¦ Setz nach ee oder zwee Wierder derbäi.
+Pour le deviner : {d} ¦ Fir et ze roden: {d}
+(estimé, à mille essais par seconde) ¦ (geschat, bei dausend Versich pro Sekonn)
+🔒 Carnets confidentiels ¦ 🔒 Vertraulech Hefter
+Un nouveau mot de passe de secours ¦ En neit Reservepasswuert
+Ton mot de passe de secours ¦ Däi Reservepasswuert
+Garder l’ancien ¦ Dat aalt behalen
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Wiel dat neit. No deem alen gëtt net gefrot: deng Hefter sinn hei schonn op.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Et spaart eng Kopie vum Schlëssel vun denge Hefter of, déi an der Sécherung läit. Hei ännert näischt: deng Hefter ginn op, ouni datt s de eppes tippe muss.
+Propose-moi 5 mots ¦ Schlo mer 5 Wierder vir
+Écris d’abord ton mot de passe. ¦ Schreif fir d'éischt däi Passwuert.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Et ass ze einfach ze roden. Setz nach ee oder zwee Wierder derbäi.
+Coche la case : c’est le point le plus important. ¦ Kräiz d'Këschtchen un: dat ass dee wichtegste Punkt.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Passwuert geännert, Sécherung nei gemaach. Déi al Sécherunge behalen dat aalt.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Reservepasswuert gespäichert, Sécherung nei gemaach.
+Mot de passe changé. ¦ Passwuert geännert.
+Mot de passe de secours enregistré. ¦ Reservepasswuert gespäichert.
+Feuille de secours ¦ Reserveblat
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Fir meng vertraulech Hefter op engem anere Computer opzemaachen, wann ech mäi Passwuert vergiess hunn.
+Installer LCNDA et importer ma sauvegarde. ¦ LCNDA installéieren a meng Sécherung importéieren.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ Bei „Dës Hefter sinn zou“ op „Passwuert vergiess?“ klicken.
+Taper ce code. ¦ Dëse Code antippen.
+À ranger loin de l’ordinateur ¦ Wäit ewech vum Computer versuergen
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , bei de wichtege Pabeieren oder bei engem, deem ech vertrauen: mat dësem Blat a menger Sécherung kann een meng Hefter liesen.
+Ta feuille de secours ¦ Däi Reserveblat
+Ton mot de passe de secours est en place. ¦ Däi Reservepasswuert ass ageriicht.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Eng Saach bleift nach: dréck däi Blat, fir de Fall, wou s de d'Passwuert vergëss.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Däi Blat ass als gedréckt markéiert: versuerg et wäit ewech vum Computer.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Dat schonn gedréckt Blat mécht déi nächst Sécherungen net méi op: du muss dat neit drécken an dat aalt ewechgeheien.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Neit Blat fäerdeg, Sécherung nei gemaach: dréck et a gehei dat aalt ewech.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Neit Blat fäerdeg: dréck et a gehei dat aalt ewech.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Déi nächst Sécherunge sinn erëm wéi am Ufank: d'Hefter sinn anzwousch anescht zou. Hei ännert näischt.
+Retirer le mot de passe de secours ¦ D'Reservepasswuert ewechhuelen
+Mot de passe de secours retiré. ¦ Reservepasswuert ewechgeholl.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Näischt ass blockéiert: et ass just, fir datt s de sécher bass.
+Mot de passe de secours ¦ Reservepasswuert
+Je l’ai oublié : en choisir un autre ¦ Ech hunn et vergiess: en anert wielen
+Ce n’est pas le bon mot de passe. ¦ Dat ass net dat richtegt Passwuert.
+✓ C’est le bon mot de passe. ¦ ✓ Dat ass dat richtegt Passwuert.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Kee Heft ass hei zou: alles geet op.
+✓ ouvert ¦ ✓ op
+🔒 reste fermé ¦ 🔒 bleift zou
+🔒 fermé ¦ 🔒 zou
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Dës Hefter sinn zou: tipp däi Reservepasswuert an
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Passwuert vergiess: wat hues de nach?
+📄 J’ai ma feuille de secours ¦ 📄 Ech hu mäi Reserveblat
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Ech hunn nach deen ale Computer, an en funktionéiert
+← Je m’en souviens, finalement ¦ ← Ech weess et dach nach
+📄 Tape le code de ta feuille ¦ 📄 Tipp de Code vun dengem Blat an
+Les 6 groupes de 4 signes ¦ Déi 6 Gruppe mat 4 Zeechen
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Näischt ass verluer, wann deen ale Computer nach funktionéiert
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Maach LCNDA um ale Computer op: do ginn deng Hefter ouni Passwuert op.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Wiel en neit Reservepasswuert: Astellungen → Automatesch Sécherung.
+Refais une sauvegarde, puis importe-la ici. ¦ Maach eng nei Sécherung an importéier se dann hei.
+Alors personne ne peut les ouvrir ¦ Da kann se kee méi opmaachen
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Weder d'App nach e Spezialist: d'Passwuert steet néierens. Dat ass et, wat deng Hefter virun engem Déif schützt.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Si bleiwen hei versuergt an zou, fir de Fall, wou s de d'Passwuert oder d'Blat erëmfënns.
+Tout le reste de ta généalogie est là. ¦ All de Rescht vun denger Genealogie ass do.
+✓ Des carnets sont ouverts ¦ ✓ Verschidde Hefter sinn op
+✓ Tes carnets sont ouverts ¦ ✓ Deng Hefter sinn op
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Vun elo u ginn se op dësem Computer vum selwen op.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Du hues däi Blat benotzt: wiel en neit Reservepasswuert fir dëse Computer.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Deng Schlëssele fir Déngschter ginn awer ni anzwousch anescht op: tipp se nei an „Meng Schlëssel“ an.
+Ces carnets sont fermés ¦ Dës Hefter sinn zou
+Ouvrir mes carnets ¦ Meng Hefter opmaachen
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Deng Hefter bleiwen zou. Fir se opzemaachen, wéini s de wëlls: Astellungen → Automatesch Sécherung → „Meng zou Hefter opmaachen“.
+Tape le code de ta feuille. ¦ Tipp de Code vun dengem Blat an.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Dëse Code mécht dës Hefter net op. Vergläich en Zeeche fir Zeeche mam Blat.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Dat ass net dat richtegt Passwuert. Näischt ass geännert, du kanns nach eng Kéier probéieren. Hues de e Reserveblat gedréckt? Dat mécht deng Hefter och op.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Dat ass net dat richtegt Passwuert. Näischt ass geännert, du kanns nach eng Kéier probéieren. Kuck no de grousse Buschtawen an den Akzenter.
+C’est noté. ¦ Notéiert.
+L’app ne te le demandera pas. ¦ D'App freet dech net dono.
+« {name} » s’ouvrira aussi ailleurs. ¦ „{name}“ geet och anzwousch anescht op.
+« {name} » : ici seulement. ¦ „{name}“: nëmmen hei.
+Cette copie du mot de passe de secours est abîmée. ¦ Dës Kopie vum Reservepasswuert ass beschiedegt.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Net genuch fräie Späicher, fir d'Passwuert ze préiwen: maach aner Programmer zou a probéier nach eng Kéier.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Déi verschlësselt Date loosse sech net méi liesen: näischt gouf geännert.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Wiel fir d'éischt en neit Reservepasswuert op dësem Computer.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Op dësem Computer gëtt et kee Reservepasswuert.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ De Code vun dësem Blat ass net op dësem Computer: fro en neit Blat.
+Seulement sur l’ordinateur principal. ¦ Nëmmen um Haaptcomputer.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Zou Elementer (vertraulech Hefter, geheim Ecken, „Den Duerno virbereeden“): {n}. Däi Reservepasswuert oder däi Blat mécht se op: Astellungen → Automatesch Sécherung.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Dës Versioun kann net méi zréckgesat ginn: näischt ass geännert.
+quelques jours ¦ e puer Deeg
+quelques mois ¦ e puer Méint
+environ un an ¦ ongeféier ee Joer
+ailleurs aussi ¦ och anzwousch anescht
+ici seulement ¦ nëmmen hei
+un mot trop courant ¦ e Wuert, dat ze gewéinlech ass
+une suite trop simple ¦ eng Reiefolleg, déi ze einfach ass
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Ech hu verstanen: wann ech d'Passwuert <b>an</b> d'Blat verléieren, kann dës Hefter kee méi anzwousch anescht opmaachen.
+Généalogie <b>{name}</b>, le {date} ¦ Genealogie <b>{name}</b>, den {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Meng vertraulech Hefter schützen, wann de Computer verluer geet
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ E Reservepasswuert an e Blat fir ze drécken: si ginn op engem anere Computer op.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Meng vertraulech Hefter op engem anere Computer erëm opmaachen
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Mat dengem Reservepasswuert oder mam Code vun dengem Blat.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Deng vertraulech Hefter, deng geheim Ecken an „Den Duerno virbereeden“ sinn och dran, awer verschlësselt: op engem anere Computer brauchs de däi Reservepasswuert oder däi Blat (Astellungen → Automatesch Sécherung).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Deng vertraulech Hefter sinn doran zou: däi Reservepasswuert oder däi Blat mécht se op.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 De Rechnungsregëster vun dëser Kopie ass net liesbar: deen hei gouf net ugepaakt.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 De Rechnungsregëster hei ass net liesbar: en gouf net ugepaakt.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 De Rechnungsregëster konnt net zesummegeluecht ginn: deen hei gouf net ugepaakt.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Regëster vun Devisen a Rechnungen: zréckgesat oder aktualiséiert Dokumenter: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Verschidde Rechnungsnummere gëtt et op béide Säiten mat ënnerschiddlechem Inhalt: {numbers}. Déi hei bleiwen, wéi se sinn. Deen anere Regëster ass getrennt versuergt, fir en ze préiwen: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 De Rechnungsregëster konnt net kopéiert ginn (net genuch Plaz?).
+Polices importées remises : {n}. ¦ Zréckgesat importéiert Schrëften: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ D'Astellungen, déi deenen aneren Apparater ugebuede ginn, goufen zréckgesat.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Importéiert Schrëfte si vum anere Computer ukomm.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Net genuch Plaz, fir déi beschiedegt Datebank op d'Säit ze leeën: näischt gouf geännert. Maach Plaz fräi a probéier nach eng Kéier.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ De Fichier vun denger Genealogie ass beschiedegt (en ass eidel): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ D'Datebank konnt net op d'Säit geluecht ginn (net genuch Plaz op der Disk, oder de Fichier gëtt vun engem anere Programm festgehalen). Si gouf net geréckelt.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ D'Datebank kann net op d'Säit geluecht ginn: et ass keng Plaz méi op der Disk. Si gouf net geréckelt.
+Impossible de supprimer ce fichier. ¦ Dëse Fichier kann net geläscht ginn.
+Cette base n’est plus là. ¦ Dës Datebank ass net méi do.
+La base n’a pas pu être remise : elle reste de côté. ¦ D'Datebank konnt net zréckgesat ginn: si bleift op der Säit.
+Plus de place sur le disque ¦ Keng Plaz méi op der Disk
+Effacer pour de bon ¦ Fir ëmmer läschen
+Base effacée pour de bon. ¦ Datebank fir ëmmer geläscht.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Et bleift wéineg Plaz op der Disk ({size}). Du kanns Datebanke läschen, déi op d'Säit geluecht goufen.
+Bases mises de côté ¦ Datebanken op der Säit
+il reste {n} ¦ et bleiwen {n}
+sera effacée au prochain démarrage ¦ gëtt beim nächste Start geläscht
+↶ La remettre ¦ ↶ Zrécksetzen
+🗑 Effacer maintenant ¦ 🗑 Elo läschen
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ No 30 Deeg gëtt eng Datebank, déi op der Säit läit, beim nächste Start vun der App geläscht.
+Base « {name} » remise. ¦ Datebank „{name}“ zréckgesat.
+Oui, effacer pour de bon ¦ Jo, fir ëmmer läschen
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Erofgeluede Daten a Motoren (d'App kann se nei eroflueden)
+Conversations avec l’assistant IA ¦ Gespréicher mam KI-Assistent
+Copies reçues des cousins (coffre) ¦ Kopië vu Cousinen a Cousinnen (Tresor)
+Archives de dossiers de succession ¦ Archive vun Ierfschaftsdossieren
+Autres bases rangées à côté (bases de test) ¦ Aner Datebanken, déi niewendru leien (Testdatebanken)
+Réglages et mots de passe de publication du site ¦ Astellungen a Passwierder fir d'Publikatioun vum Site
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Empfaange Fichieren, déi waarden, an Originaler, déi e puer Deeg behale ginn
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Rechnungen ze préiwen ({numbers}): en anere Regëster ass hei versuergt: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 E Rechnungsregëster ze préiwen ass hei versuergt: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Wat an denge Kopien dran ass
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ D'Datebank, déi importéiert Schrëften, d'Astellungen, déi deenen aneren Apparater ugebuede ginn, an de Regëster vun Devisen a Rechnunge gi mat an d'Kopien.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ D'Fotoen an d'Dokumenter gi mat an den .zip-Fichier, an an déi automatesch Kopien, wann „Mat de Medien“ ageschalt ass. De Rechnungsregëster verléisst de Computer ni onverschlësselt, wann eng Genealogie e Passwuert huet.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ D'Modeller fir dat automatescht Liesen ({size}) sinn a kenger Kopie: installéier déi erofgeluede nei an Astellungen → Schrëfterkennung, a kopéier den Dossier {dir} selwer, wann s de der trainéiert hues.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ D'Modeller fir dat automatescht Liesen sinn a kenger Kopie: si kënnen an Astellungen → Schrëfterkennung nei installéiert ginn.
+Ce qui n’est dans aucune copie non plus ¦ Wat och a kenger Kopie ass
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Déi beschiedegt Datebank gouf net geläscht. Si gëtt hei versuergt: {path}
+Ouverture de la copie… ¦ D'Kopie gëtt opgemaach…
+Date de la copie : <b>{when}</b> ¦ Datum vun der Kopie: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Dra sinn: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Feele wäert: alles, wat s de zanter dëser Kopie gemaach hues ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Lescht Kéier an de beschiedegte Fichier geschriwwen: {when}.
+Il comptait {n}. ¦ En hat {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Méi rezent, awer beschiedegt Kopien, déi op der Säit gelooss goufen: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ De beschiedegte Fichier gëtt net geläscht: e gëtt an den Dossier {path} op d'Säit geluecht
+Choisir une autre copie ¦ Eng aner Kopie wielen
+Base « {name} » mise de côté pendant 30 jours. ¦ Datebank „{name}“ fir 30 Deeg op d'Säit geluecht.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Keng gutt Kopie fonnt. Wann deng Kopien op engem USB-Stick oder enger Disk sinn, stiech en un a lued d'Säit nei. De beschiedegte Fichier gëtt net ugepaakt: {path}
+Ta généalogie n’est pas ouverte. ¦ Deng Genealogie ass net op.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Fir ënner de 500 Ufroen den Dag vun adsb.lol ze bleiwen (ouni Schlëssel), hält d'Suivéiere vun de Flich op: et geet um {h} weider.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Fir ënner de 500 Ufroen den Dag vun adsb.lol ze bleiwen (ouni Schlëssel), hält d'Suivéiere vun de Flich op: et geet muer um {h} weider.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol freet ze waarden (Limitt erreecht): d'Suivéiere vun de Flich geet um {h} weider.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol freet ze waarden (Limitt erreecht): d'Suivéiere vun de Flich geet muer um {h} weider.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero freet eng Paus: start d'Liesen an {s} Sekonnen nei.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero freet eng Paus: start d'Schécken an {s} Sekonnen nei.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ D'„labs“-Modeller vu Mistral sinn ausgeschloss (si kënne mat deem trainéieren, wat s de schécks): wiel en aneren.
+Confidentialité (officiel) ¦ Vertraulechkeet (offiziell)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ E Mannerjärege benotzt et nëmme mam Accord vun engem Elterendeel.
+regroupée en cases de {r}° ¦ a Felder vu {r}° zesummegefaasst
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Du muss 16 Joer oder méi hunn. Mapillary → Developers → registréier eng Applikatioun: kopéier de „Client Token“ (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Ëffentleche Server: e bezuelte Schlëssel op portal.libretranslate.com; däin eegene Server: gratis, ouni Schlëssel.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Fir eng dovun online ze setzen, verlaangt Mapillary, säi Logo an e Link op d'Foto ze weisen.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ vertraulecht Heft géif op engem anere Computer net opgoen|vertraulech Hefter géifen op engem anere Computer net opgoen
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ vertraulecht Heft geet op engem anere Computer op|vertraulech Hefter ginn op engem anere Computer op
+=coin secret ¦ geheimen Eck|geheim Ecken
+=estimation ¦ Schätzung|Schätzungen
+=jour écrit ¦ opgeschriwwenen Dag|opgeschriwwen Deeg
+=pièce jointe ¦ Unhank|Unhäng
+=position ¦ Positioun|Positiounen
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Automatesch siche beim Opmaache vun enger Fiche
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Näischt gëtt geschéckt, soulaang s du net geklickt hues. Siten: {s}.
+Rien n’a été demandé sur Internet. ¦ Näischt gouf um Internet ugefrot.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 An der franséischer Nationalbibliothéik sichen ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Kierfechter an der Géigend sichen ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 An alen Zeitunge sichen ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Um Internet sichen ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Aus: ouni dech gëtt näischt ugefrot, d'Fiche bitt e Knäppchen un.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ D'Foto ass am Ufank net ugekräizt: si kënnt aus engem vertraulechen Dossier.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ D'Foto ass am Ufank net ugekräizt: si kënnt vun enger vertraulecher Fiche.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ D'Foto ass am Ufank net ugekräizt: si kënnt aus engem vertraulechen Album.
+Photo décochée au départ : elle est confidentielle. ¦ D'Foto ass am Ufank net ugekräizt: si ass vertraulech.
+Un nom de personne vivante ou confidentielle ¦ Den Numm vun enger liewender oder vertraulecher Persoun
+Continuer quand même ¦ Trotzdeem weiderfueren
+Corriger le titre ¦ Den Titel verbesseren
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Dëse Fichier weist: {noms}. E geet sou eraus, wéi en ass.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Verbesser den Text an den Astellunge vum Diagramm oder vun der Kaart, da fänk nees un.
+{n} photos au format HEIC (iPhone) ¦ {n} Fotoen am HEIC-Format (iPhone)
+Une photo au format HEIC (iPhone) ¦ Eng Foto am HEIC-Format (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ D'App kann se net sou weisen, wéi se sinn. Si kënnen hei, op dësem Apparat, JPEGe ginn. Den Datum an d'Plaz bleiwen erhalen.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Den originalen HEIC-Fichier gëtt op der Säit gehalen: du fënns en an der Fiche vun der Foto erëm.
+🔄 Convertir en JPEG et importer ¦ 🔄 A JPEG ëmwandelen an importéieren
+PHOTOS HEIC ¦ HEIC-FOTOEN
+Photos HEIC non converties : rien n’a été ajouté. ¦ D'HEIC-Fotoen goufen net ëmgewandelt: näischt gouf derbäigesat.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ „{name}“ kann net ëmgewandelt ginn: näischt gouf derbäigesat.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ D'Foto ass importéiert, mee hiren HEIC-Fichier konnt net gehale ginn: läsch e net vun dengem Computer.
+↺ Revenir à l’original ¦ ↺ Zréck op den Original
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Den originalen HEIC eroflueden
+Nom d’origine : {name} ¦ Originalen Numm: {name}
+Photo revenue à l’original. ¦ D'Foto ass nees wéi den Original.
+🗑 Supprimer ces originaux ¦ 🗑 Dës Originaler läschen
+📷 Originaux des photos ¦ 📷 Originaler vun de Fotoen
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Wann s du eng Foto dréins oder wann en HEIC e JPEG gëtt, gëtt den Original op der Säit gehalen. E kënnt mat an d'Sécherungen.
+Avant rotation : {n} ({s}) ¦ Virun dem Dréinen: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ Originalen HEIC: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Fotoen, déi en einfachen Numm kritt hunn: {n}
+↺ Remettre les anciens noms ¦ ↺ Déi al Nimm zrécksetzen
+Supprimer les originaux ? ¦ D'Originaler läschen?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ D'JPEG-Fotoe bleiwen. Déi original HEIC-Fichiere ginn endgülteg geläscht.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ D'Fotoe bleiwen esou, wéi se sinn. Du kanns net méi op den Original zréckgoen.
+Originaux supprimés. ¦ D'Originaler si geläscht.
+Les anciens noms sont revenus. ¦ Déi al Nimm sinn nees do.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ {n} Fotoe mat engem komplizéierten Numm hunn en einfachen Numm kritt.
+Une photo au nom compliqué a reçu un nom simple. ¦ Eng Foto mat engem komplizéierten Numm huet en einfachen Numm kritt.
+Les images entrent dans le fichier… ¦ D'Biller ginn an de Fichier gesat…
+Poids du fichier : {s} · images dedans : {n} ¦ Gréisst vum Fichier: {s} · Biller dran: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Biller, déi ewechgelooss goufen (vertraulech, verstoppt oder net fonnt): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Dat ass schwéier fir eng E-Mail. Den .zip enthält d'Säit an d'Biller donieft: du muss en opmaachen, ier s du d'Säit lies.
+📦 Télécharger en .zip ¦ 📦 Als .zip eroflueden
+Les images dans le fichier ¦ D'Biller am Fichier
+⤓ Télécharger la page ¦ ⤓ D'Säit eroflueden
+Grand côté des images ¦ Laang Säit vun de Biller
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Den Original kann net gehale ginn (Disk voll?): näischt gouf geännert.
+Aucun original gardé pour cette photo. ¦ Fir dës Foto gouf keen Original gehalen.
+Trop tard : ce retour ne s’annule plus. ¦ Ze spéit: dëst Zrécksetze kann net méi réckgängeg gemaach ginn.
+Impossible d’enregistrer l’image (disque plein ?). ¦ D'Bild kann net gespäichert ginn (Disk voll?).
+Ce fichier n’est pas une photo HEIC. ¦ Dëse Fichier ass keng HEIC-Foto.
+Ce fichier n’est plus dans le dossier. ¦ Dëse Fichier ass net méi am Dossier.
+Photo revenue à l’original ¦ Foto nees op den Original zréckgesat
+Retour à l’original annulé ¦ D'Zrécksetzen op den Original gouf annuléiert
+Fichiers HEIC d’origine effacés ¦ Original HEIC-Fichiere geläscht
+Originaux des photos tournées effacés ¦ Originaler vun de gedréinte Fotoe geläscht
+Photo HEIC du dossier Scans convertie en JPEG ¦ HEIC-Foto aus dem Dossier Scans an JPEG ëmgewandelt
+Une photo au nom compliqué renommée ¦ Eng Foto mat engem komplizéierten Numm ëmbenannt
+{n} photos au nom compliqué renommées ¦ {n} Fotoe mat engem komplizéierten Numm ëmbenannt
+Un ancien nom de photo remis ¦ En alen Numm vun enger Foto zréckgesat
+{n} anciens noms de photo remis ¦ {n} al Fotonimm zréckgesat
+les deux fiches sont de nouveau là ¦ déi zwou Fiche sinn nees do
+Fait depuis la fusion et gardé : {list} ¦ Zënter der Fusioun gemaach a behalen: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Fusioun annuléiert. Zënter der Fusioun gemaach a behalen: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Fusioun annuléiert: déi zwou Fiche sinn nees do.
+↶ Annuler la fusion ¦ ↶ D'Fusioun annuléieren
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Déi Fiche, déi behale gouf, gëtt et net méi: setz se fir d'éischt zréck, an annuléier dann d'Fusioun.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ D'Nummer vun der ewechgeholler Fiche gëtt scho vun enger anerer Fiche benotzt.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: zënter der Fusioun geännert, sou behale wéi s du et gelooss hues ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: zënter der Fusioun geläscht, net nei ugeluecht ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: kann net nieft dat zréckgesat ginn, wat et haut gëtt ({n})
+La copie gardée de cette fusion est illisible. ¦ Déi Kopie, déi vun dëser Fusioun gehale gouf, kann net gelies ginn.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Fusioun annuléiert: „{name}“ huet nees eng eege Fiche
+média relié ¦ verbonnent Medium
+source reliée ¦ verbonne Quell
+étiquette posée ¦ Etikett derbäigesat
+dossier de personnes ¦ Dossier vu Persounen
+année à deux chiffres : précise le siècle ¦ Joer mat zwou Zifferen: gëff d'Joerhonnert un
+Année à deux chiffres : quel siècle ? ¦ Joer mat zwou Zifferen: wéi ee Joerhonnert?
+C’est bien l’an {y} ¦ Et ass wierklech d'Joer {y}
+✓ Compris : an {y} ¦ ✓ Verstanen: Joer {y}
+dates avec une année à deux chiffres ¦ Datumer mat enger zweezëffreger Joreszuel
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Si ginn esou behalen, wéi se sinn. Du fënns se a „✅ Kontroll vun der Datebank“ erëm.
+Les {n} premières sont montrées. ¦ Déi éischt {n} gi gewisen.
+Année à deux chiffres : « {date} » ¦ Joer mat zwou Zifferen: „{date}“
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: als Joer {y} gelies. Schreif d'Joer ganz (zum Beispill 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ d'Joer gouf ofgekierzt getippt oder onverännert aus engem Fichier iwwerholl: maach d'Evenement op, d'App freet dech nom Joerhonnert.
+Les voir dans « ✅ Contrôle de la base » ¦ Se a „✅ Kontroll vun der Datebank“ kucken
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Vun engem Notaire bestätege loossen: nëmmen een Zweig vun der Famill huet Ierwen.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Vun engem Notaire bestätege loossen: een Ierwe kënnt vu béide Säite vun der Famill.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Vun engem Notaire bestätege loossen: de Partner deelt mam Papp oder der Mamm vun der verstuerwener Persoun.
+À confirmer ¦ Muss nach bestätegt ginn
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Dëse Projet gouf an enger anerer Fënster gespäichert: hei gëtt näischt geschriwwen.
+{name} (version remplacée) ¦ {name} (ersate Versioun)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Dëse Projet gouf an enger anerer Fënster gespäichert.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Dëse Projet gouf an enger anerer Fënster um {h}:{min} Auer gespäichert.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Dëse Projet gouf an enger anerer Fënster den {date} um {h}:{min} Auer gespäichert.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Näischt gëtt gespäichert, soulaang s du net gewielt hues.
+Garder les deux (enregistrer une copie) ¦ Déi zwou behalen (eng Kopie späicheren)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Wat s du hei gesäis, geet an eng Kopie; déi aner Versioun bleift onverännert.
+Remplacer par ce que je vois ici ¦ Duerch dat ersetzen, wat ech hei gesinn
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Déi aner Versioun bleift separat an der Lëscht.
+Prendre l’autre version ¦ Déi aner Versioun huelen
+La tienne reste dans la liste, à part. ¦ Deng bleift separat an der Lëscht.
+Tes derniers changements d’ici sont abandonnés. ¦ Deng lescht Ännerungen vun hei ginn opginn.
+L’autre version est gardée sous « {name} ». ¦ Déi aner Versioun ass ënner „{name}“ gehalen.
+Tu travailles maintenant sur la copie « {name} ». ¦ Du schaffs elo un der Kopie „{name}“.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Hei ass déi aner Versioun. Deng ass ënner „{name}“ gehalen.
+{name} (ma version) ¦ {name} (meng Versioun)
+La tienne reste dans 🕘 Versions. ¦ Deng bleift an 🕘 Versiounen.
+L’autre version reste dans 🕘 Versions. ¦ Déi aner Versioun bleift an 🕘 Versiounen.
+La tienne est gardée comme une carte à part. ¦ Deng ass als separat Kaart gehalen.
+L’autre version est gardée comme une carte à part. ¦ Déi aner Versioun ass als separat Kaart gehalen.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Deng gespäichert Grafiken an Diagrammer op enger Plaz.
+Trier : mon ordre ¦ Zortéieren: meng Reiefolleg
+Aucun graphique enregistré. ¦ Keng Grafik gespäichert.
+Rien d’enregistré pour l’instant. ¦ Fir de Moment ass näischt gespäichert.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Stell eng Grafik an a späicher se dann (💾), oder maach en Diagramm.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Usiicht gespäichert. Du fënns se ënner „Gespäichert“ erëm.
+Sa chaleur : alerte à partir de (°C) ¦ Hëtzt fir dëst Déier: Warnung ab (°C)
+Son froid : alerte en dessous de (°C) ¦ Keelt fir dëst Déier: Warnung ënner (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Eidel: et gëllen d'Schwellen aus den Astellungen ({h} °C an {f} °C), jee no Déier unzepassen.
+Pas encore de prévisions gardées pour ce lieu. ¦ Nach keng Previsioune fir dës Plaz gehalen.
+Les prévisions gardées sont trop anciennes. ¦ Déi gehale Previsioune sinn ze al.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Haut an déi zwee nächst Deeg gëtt et näischt ze mellen.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 D'Wieder vun den nächsten Deeg kucken ↗
+📍 Changer de lieu ¦ 📍 Plaz wiesselen
+📍 Choisir le lieu ¦ 📍 Plaz wielen
+Choisis d’abord le lieu des prévisions. ¦ Wiel fir d'éischt d'Plaz fir d'Previsiounen.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Dës Plaz huet nach keng Positioun op der Kaart: vervollstänneg se oder wiel eng aner.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Wat erausgeet: nëmmen d'Positioun vun der Plaz „{l}“, op ongeféier 1 km gerënnt, un MET Norway, wann s du klicks.
+Prévisions de MET Norway du {d} à {h}. ¦ Previsioune vu MET Norway vum {d} um {h}.
+Demandées le {d} à {h}. ¦ Ugefrot den {d} um {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway kënnegt d'Enn vun dëser Versioun vu sengem Service un: d'App muss aktualiséiert ginn.
+D’après les données de MET Norway (CC BY 4.0) ¦ No den Donnéeë vu MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Dës Previsioune sinn nach aktuell: MET Norway gëtt no {h} neier.
+Le lieu des prévisions ¦ D'Plaz fir d'Previsiounen
+Prévisions météo ¦ Wiederprevisioun
+Impossible ici : PHP n’a pas l’extension curl. ¦ Hei net méiglech: PHP huet d'curl-Erweiderung net.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ D'Äntwert vu MET Norway kann net gelies ginn: probéier méi spéit nach eng Kéier.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway kritt ze vill Ufroen: probéier méi spéit nach eng Kéier.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway gëtt de Moment keng Previsiounen: probéier méi spéit nach eng Kéier.
+Liste des thèmes remise comme au départ ¦ D'Lëscht vun den Theme gouf zréckgesat wéi am Ufank
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ D'Taste vun dësem Geschier ginn zesumme mat all den aneren Tastekombinatiounen agestallt, ënner Astellungen → Tastekombinatiounen.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ D'Tastekombinatioune vun „{nom}“ astellen
+Tout ce que « Je veux… » connaît ¦ Alles, wat „Ech wëll…“ kennt
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ D'App bitt {n} Ecranen a Geschir un. „Ech wëll…“ kann der {m} opmaachen.
+tout y est ¦ alles ass dran
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Et kennt {n} verschidden Ufroen, dovu goufen der {m} eenzel geschriwwen.
+ces réglages de « Je veux… » ¦ dës Astellunge vun „Ech wëll…“
+Réglage de « Je veux… » appliqué ¦ D'Astellung vun „Ech wëll…“ gouf applizéiert
+les réglages de « Je veux… » ¦ d'Astellunge vun „Ech wëll…“
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Um Dashboard. Du réckels en wéi déi aner Blocs.
+Widget posé en haut du tableau de bord ¦ Widget uewen um Dashboard gesat
+Widget retiré du tableau de bord ¦ Widget vum Dashboard ewechgeholl
+{screen} : ses réglages ¦ {screen}: seng Astellungen
+⚙️ Un autre réglage ¦ ⚙️ Eng aner Astellung
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Quadrater uewen: lieweg Persoune verstoppt
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Lauschteren: d'Liesvitess
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Kaart: déi al Grenzen, déi gewise ginn
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Kaart: de Verglach vun zwee Hannergrënn
+🗺 Carte : les cartes postales ¦ 🗺 Kaart: d'Postkaarten
+🗺 Carte : les photos des lieux ¦ 🗺 Kaart: d'Fotoe vun de Plazen
+🏛 Musée : la lumière ¦ 🏛 Musée: d'Liicht
+🏛 Musée : la visite facile ¦ 🏛 Musée: déi einfach Visitt
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Musée: d'Textgréisst vun der einfacher Visitt
+🏛 Musée : la visite facile en sombre ¦ 🏛 Musée: déi einfach Visitt an donkel
+🏛 Musée : la musique ¦ 🏛 Musée: d'Musek
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Galerien an de Lëschten: a Faarf oder schwaarz-wäiss
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Gedeelten Ecran: niefteneen oder ënnerenee
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Gedeelten Ecran: d'Breet vun der zweeter Hallschent
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Gedeelten Ecran: d'Héicht vun der zweeter Hallschent
+🎲 Jeux de famille : tes choix ¦ 🎲 Familljespiller: deng Choixen
+🎲 Labyrinthe : tes choix ¦ 🎲 Labyrinth: deng Choixen
+🎲 Puzzle : tes choix ¦ 🎲 Puzzle: deng Choixen
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Kaartespiller: däi Bild op der Récksäit vun de Kaarten
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Grousselteremodus: d'Astellunge vun dësem Computer
+📜 Transcription des actes ¦ 📜 Transkriptioun vun Akten
+💎 Trésors ¦ 💎 Schätz
+📊 Données et idées ¦ 📊 Donnéeën an Iddien
+🧭 Menus, colonne et barres ¦ 🧭 Menüen, Säitekolonn a Leeschten
+🗺 Cartes et lieux ¦ 🗺 Kaarten a Plazen
+📊 Arbres et diagrammes ¦ 📊 Beem an Diagrammer
+🖼 Photos et images ¦ 🖼 Fotoen a Biller
+🎬 Son, vidéo et présentations ¦ 🎬 Toun, Video a Presentatiounen
+📐 Documents et mise en page ¦ 📐 Dokumenter a Säitelayout
+🗂 Sources et archives ¦ 🗂 Quellen an Archiven
+⚖️ Dossiers et cousinade ¦ ⚖️ Dossieren a Familljefest
+👤 Les fiches ¦ 👤 D'Fichen
+🔎 Recherche et listes ¦ 🔎 Recherche a Lëschten
+🎲 Jeux ¦ 🎲 Spiller
+📚 Recueils, artistes et site ¦ 📚 Sammlungen, Kënschtler a Websäit
+🏠 Tableau de bord et outils ¦ 🏠 Dashboard a Geschir
+⚙️ Autres écrans ¦ ⚙️ Aner Ecranen
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — op alle Fiche gewisen (an den Astellungen agestallt)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Wéi weisen ech enger eelerer Persoun de Bam (Grousselteremodus)?
+Mode grand-parent : lecture seule ¦ Grousselteremodus: nëmme liesen
+Sénégal et Gambie ¦ Senegal a Gambia
+Haïti et République dominicaine ¦ Haiti an Dominikanesch Republik
+Malaisie, Singapour et Brunei ¦ Malaysia, Singapur a Brunei
+Israël et Palestine ¦ Israel a Palestina
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Golfstaaten (Saudi-Arabien, Emiraten, Kuwait, Bahrain, Katar, Oman)
+Afrique du Sud et Lesotho ¦ Südafrika a Lesotho
+Jersey et Guernesey ¦ Jersey a Guernsey
+Samoa américaines, Guam et Mariannes ¦ Amerikanesch Samoa, Guam a Marianen
+Voir lesquels sont prêts ¦ Kucken, wéi eng prett sinn
+Tout ce continent (≈ {s}) ¦ Dëse ganze Kontinent (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Nach kee Land vun dësem Kontinent ass online.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ {n} Länner sinn nach net online: si ginn ewechgelooss.
+=date avec une année à deux chiffres ¦ Datum mat enger zweezëffreger Joreszuel|Datumer mat enger zweezëffreger Joreszuel
+=diagramme ¦ Diagramm|Diagrammer
+=graphique ¦ Grafik|Grafiken
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ D’Datebank gëtt 30 Deeg op d’Säit geluecht: du kanns se zrécksetzen. Duerno gëtt se geläscht. D’Medie ginn net ugepaakt.
+Supprimer la base « {name} » ? ¦ D’Datebank „{name}“ läschen?
+Supprimer la base (gardée 30 jours) ¦ D’Datebank läschen (30 Deeg gehalen)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ D’App kann se net méi liesen. Hei ass deng lescht gutt Kopie, grad elo iwwerpréift.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ „{b}“ gëtt mat „{a}“ zesummegeluecht: alles, wat dës Persoun ugeet, geet op „{a}“ iwwer, duerno verschwënnt hir Fiche. Du kanns et réckgängeg maachen.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Déier: Fleeg, en Deel vu „Gesondheet“ (Erënnerungen, Wuermkuren, Behandlung, Analysen, Iessen)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ am Viraus gewarnt · ✗ eng Verbindung, wann s de klicks
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Fir Déieren, déi dobausse liewen: d’Wieder vun den nächsten Deeg, per Klick ugefrot, an eng Warnung bei Hëtzt oder Frascht.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : bal riicht Ecker, dënn Linnen, eng liicht Pabeierstruktur hannert de Säiten. Fir de cremefaarwegen Hannergrond wiel d’Thema „Pabeier-Archiv“ (Astellungen → Thema a Faarwen → Thema).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Aktivéier de Carré 🎧 Nolauschteren (Astellungen → Menüen a Kolonn → Knäppercher uewen).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Wierkt op déi bannescht Ränner an den Ofstand tëscht de Bléck. 100 % = wéi virdrun. D’„Schrëftgréisst“ vun „Thema a Faarwen“ bleift getrennt a kënnt dobäi; eng lénks Kolonn, déi op „Kompakt“ gestallt ass (Reiter Kolonn), hält hir eege Gréisst: d’Dicht beréiert se net.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Du hues nach keng eege Form. Erstell eng an Astellungen → Portraite an Avataren → „＋ Nei Form…“, oder a „Meng Formen“ op engem Tableau.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ {time} no vir sprangen (astellbar an Astellungen → Viewer a Player)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Hellblo = wéi virdrun · gro · d’Haaptfaarf (se geet mat, wann s de se änners) · Sepia · d’Faarf vun de Linne vun dengem Thema (✎ Meng Themen) · eng eege Faarf.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Dat, wat een hannert de Bléck gesäit, op alle Säiten. Den Hannergrond bleift ganz blass, fir d’Liesen ni ze stéieren; d’Faarf vum Pabeier kënnt vum Thema.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Dat sinn och d’Faarwe vun de ronne Portraiten (Astellungen → Portraite an Avataren: Auswielmenü, Lëschten). Wann s de se hei änners, änneren se iwwerall.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Dëst fortgeschratt Geschier gëtt et net am Grousselteremodus.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Dicht: loftég, normal oder kompakt (déi selwecht Astellung wéi Astellungen → Formen a Gréissten → Dicht; gouf et schonn)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Déck Linnen trennen d’Bléck däitlech (nëtzlech, wann s de schlecht gesäis); dënn Linne maachen d’Säite mat ville Rummen méi liicht. Hir Faarf follegt de Faarwe vun „Thema a Faarwen“; en eegent Thema mat eegene Linnen (Astellungen → Thema a Faarwen → Thema) hält seng.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Et iwwerhëlt d’Haaptfaarf vun „Thema a Faarwen“ (e Rout gëtt blassrout). Déi voll Faarf kann een net iwwersinn; déi blass Faarf léisst d’Groténg an d’Badge liesbar.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ En ass uewe riets, fir jiddereen, deen dës Genealogie opmécht (seng Plaz: Astellungen → Menüen a Kolonn → Knäppercher uewen).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Ni op der Websäit, beim Deele mat der Famill, an de Päck, de Bicher, am Grousselteremodus oder an de Spiller.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ De Rechner geet och mat {x} op (änneren an Astellungen → Ofkierzungen). Seng Plaz bei de Knäppercher uewen: Astellungen → Menüen a Kolonn → Knäppercher uewen.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ D’Héicht an de bannesche Rand vun de Knäpp: déi grouss si méi einfach ze treffen, virun allem op engem Tablet; déi kleng loosse méi Plaz fir den Inhalt. D’Gréisst vun de Buschtawe bleift déi vun „Thema a Faarwen“.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Datselwecht Thema Dag an Nuecht: dat, wat an der Lëscht „Thema“ gewielt ass.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ D’Thema: hell, däischter oder zu feste Stonnen, deng Themen, d’Haaptfaarf, de markéierten Text an d’Scrollbarren
+Le thème choisi dans la liste « Thème » ¦ D’Thema, dat an der Lëscht „Thema“ gewielt ass
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Déi sekundär Knäpp (Ofbriechen, Änneren, ＋ Derbäisetzen…); den Haaptknapp bleift ëmmer gefëllt, an der Haaptfaarf vun „Thema a Faarwen“.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ D’Themen, déi an der Lëscht „Thema“ ugebuede ginn: kräiz déi un, déi ze weise sinn, an uerdne se andeems s de ⠿ zitts (oder ↑ ↓). D’Theme vun der App kënnen net geläscht ginn: huel d’Kräizchen ewech, fir se ze verstoppen. Deng (★, ënner „✎ Meng Themen“) kënnen geännert, ëmbenannt, duplizéiert an exportéiert ginn.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ D’Linnen, d’Schatten an d’Ecker vun de Fiche vu Persounen an Déieren: Bléck, Knäpp, Felder. De Rescht vun der App ännert sech net; d’Faarwen an d’Schrëft bleiwen déi vun „Thema a Faarwen“.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Den Ofstand tëscht zwou Sektiounen ass duebel sou grouss wéi deen tëscht zwee Bléck: e follegt A2 Dicht. De Banner iwwerhëlt d’Haaptfaarf vun „Thema a Faarwen“, déi ëmmer Virrang huet.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Montage, Toun, Retusch, Layout, Zeechnen, Presentatioun, Tabellekalkulatioun, Textveraarbechtung, Websäit…: deng eege Tasten, Geschier fir Geschier.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ Keng Féierung am Grousselteremodus: schalt zréck an de komplette Modus (Knäppchen uewen), dann ❓ Hëllef → „▶ Féierung“.
+Pas en mode consultation ni en mode grand-parent. ¦ Net am Liesmodus an net am Grousselteremodus.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Fir eng Persoun, déi nach net an der Datebank ass, oder fir vun enger Fiche auszegoen an en Detail ze änneren. D’Säite ginn an dengem Browser op; hir Auswiel an Reiefolleg stells de an Astellungen → Fiche vu Persounen an Déieren → Internet an.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Brauch méi Héicht; ouni Foto iwwerhëlt de Banner d’Haaptfaarf (Astellungen → Thema a Faarwen).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Themen, Faarf, Typografie, Reiefolleg vun de Menüen a Reiefolleg vun de Lëschten. Alles gëtt an dësem Browser gehalen.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Stell se an Astellungen → Fiche vu Persounen an Déieren → Internet an.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Astellung fir all Fiche gespäichert (Ausnam méiglech an Astellungen → Fiche vu Persounen an Déieren → Internet).
+Selon le thème ¦ Jee nom Thema
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Thema „{name}“ erstallt: et ass an der Lëscht „Thema“, ënner „✎ Meng Themen“.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Thema „{name}“ importéiert: wiel et an der Lëscht „Thema“.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ En Thema leet d’Faarwe vun der ganzer App fest: d’Haaptfaarf, den Hannergrond vun der Säit, de Panneauen, de Kaarten an hire Käpp, den Text an d’Linne ronderëm (Faarf an Déckt). Erstell däin eegent aus engem Thema, dat et scho gëtt: et kënnt an d’Lëscht „Thema“, ënner „✎ Meng Themen“.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ E Sträif an der Haaptfaarf (déi vun „Thema a Faarwen“), Titel a wäiss.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Eng Foto mécht d’Fiche lieweg. Ouni si huelen d’Initialen hir Plaz (de Banner iwwerhëlt d’Haaptfaarf vun „Thema a Faarwen“).
+le thème, la couleur principale, la police, la taille du texte… ¦ d’Thema, d’Haaptfaarf, d’Schrëft, d’Gréisst vum Text…
+tes thèmes et leur ordre ¦ deng Themen an hir Reiefolleg
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Fichier prett: {n} Elementer ({p} aus dengem Bam)
+📤 Partager « {n} » ¦ 📤 „{n}“ deelen
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Theme geréieren ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Persoun Nr. 1 (Sosa 1): <b>{name}</b>{why}. Fir eng aner ze wielen: Astellungen → Fiche vu Persounen an Déieren → Nummeren a Spär.
+📤 Partager, imprimer — « {name} » ¦ 📤 Deelen, drécken — „{name}“
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Kuerf → 📤 Deelen → Un e Kont vun der Familljesäit schécken
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Keng Persoun Nr. 1 (Sosa): wiel se an Astellungen → Fiche vu Persounen an Déieren → Nummeren a Spär.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Keng Persoun Nr. 1 (Sosa): wiel se fir d’éischt (Astellungen → Fiche vu Persounen an Déieren → Nummeren a Spär).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Wiel fir d’éischt däin de cujus (Sosa Nr. 1): Astellungen → Fiche vu Persounen an Déieren → Nummeren a Spär.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ De Block léisst sech uerdne wéi déi aner: Astellungen → Fiche vu Persounen an Déieren → Sektiounen a Bléck.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ D’Ierfschaftsdossiere ginn net am Liesmodus an net am Grousselteremodus gewisen.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ De Reiter „🐾 Déiere verfollegen“ ass verstoppt. Fir en ze weisen: Astellungen → Menüen a Kolonn → Menü.
+Ouvrir les réglages (Thème et couleurs) ¦ D’Astellungen opmaachen (Thema a Faarwen)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Méi Notzungen gläichzäiteg: Astellungen → Menüen a Kolonn → Gewisen Ecranen.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Du kanns deng Meenung änneren: Astellungen → Menüen a Kolonn → Gewisen Ecranen → „⚖️ Wou d’Dossiere leien“. Déi scho opgemaachen Dossiere réckele net vum selwen.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ „Meng Säiten“ vun Um Internet sichen (Astellungen → Fiche vu Persounen an Déieren → Internet)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Näischt ass fest: Astellungen → Menüen a Kolonn → Gewisen Ecranen.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Flich verfollegen: ouni Schlëssel 500 Ufroen den Dag. E gratis Schlëssel gëtt méi.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Op adsb.lol/mmb: erstell däi Schlëssel. Numm vum Header: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Logg dech bei Mapillary an, maach „Developers“ op, registréier eng Applikatioun: kopéier den „Client Token“ (MLY|…). Du muss 16 Joer oder méi al sinn.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ CC BY-SA Fotoen (ausser wann Mapillary eppes anescht uginn huet)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ De bezuelte Schlëssel vum ëffentleche Server, oder däin eegene Server, gratis an ouni Schlëssel
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Ëffentleche Server: kaf e Schlëssel op portal.libretranslate.com. Däi Server: seng Adress geet duer, ouni Schlëssel.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Dat Geschéckt an d’Äntwerte ginn 30 Deeg gehalen, fir Mëssbrauch ze iwwerwaachen (ausser bei „Null-Späicherung“ oder enger gesetzlecher Flicht)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Jee no dengem Abonnement kann dat, wat s de schécks, fir den Training benotzt ginn: kontrolléier dat a refuséier et an dengem Mistral-Kont. D’„labs“-Modeller kënnen et ëmmer benotzen: d’App léisst se ewech.
+Remis en place ¦ Zréckgesat
+📎 Une photo de l’acte (facultatif) ¦ 📎 Eng Foto vum Akt (fakultativ)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Déier: Nozucht (Hëtzt, Worf, Eeërleeën, Mëllechen)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Déier: all Dag (Alter, Spadséiergäng, Erzéiung, Oppassen, Plakat)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ En däischtert Thema stellt déi ganz App op den däischtere Modus (hellen Text op däischterem Hannergrond), wéi d’Thema „Däischter“.
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Stroossefotoen no bei enger Plaz oder engem Haus. Geet eraus: eng Positioun.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Den Numm an d’Ikon erschéngen an der ieweschter Leescht. Fir de Reiter tëscht déi aner ze setzen oder ze verstoppen: Astellungen → Menüen a Kolonn → Menü.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Dëst Heft ass zou: maach et mat dengem Reservepasswuert oder mat dengem Blat op (Astellungen → Automatesche Backup). Näischt gouf geännert.
+Le parcours scolaire ¦ De Schoulparcours
+Valeur des objets ¦ Wäert vun de Géigestänn

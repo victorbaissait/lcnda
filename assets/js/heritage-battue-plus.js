@@ -253,7 +253,7 @@
             ${btn('data-bp-homs', `👥 ${esc(i18n('Homonymes'))}${homs ? ` (${homs})` : ''}`, i18n('Les autres personnes du même nom trouvées en chemin'))}
             ${btn('data-bp-visit', `🏛 ${esc(i18n('Préparer la visite aux archives'))}`, i18n('Les registres à voir sur place, par dépôt et par cote'))}
             ${can ? btn('data-bp-annonce', `📣 ${esc(i18n('Préparer une annonce'))}`, i18n('Une annonce à poster toi-même, avec la carte des communes faites')) : ''}
-            ${can ? btn('data-bp-share', `🤝 ${esc(i18n('Partager des communes'))}`, i18n('Confier des communes à un cousin, par un colis')) : ''}</div></section>`;
+            ${can ? btn('data-bp-share', `📤 ${esc(i18n('Partager des communes'))}`, i18n('Confier des communes à un cousin, par un colis')) : ''}</div></section>`;
     }
     function communeHtml(c) {
         const s = st() || {}, lost = s.lost?.[c.insee_code], homs = (s.homonyms || []).filter(h => h.insee_code === c.insee_code).length, can = !ro();

@@ -1136,7 +1136,7 @@
         if (!host || !tabHidden() || host.querySelector('.sv-hint')) return;
         try { if (localStorage.getItem(HINT_KEY)) return; } catch (_) { return; }
         const box = document.createElement('div'); box.className = 'sv-hint ui-notice ui-notice-info'; box.setAttribute('role', 'status');
-        box.innerHTML = `<span class="ui-notice-ico" aria-hidden="true">ℹ️</span><span><b>Tu suis des animaux sauvages ou un chat avec un collier GPS ?</b> L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Apparence → Onglets du haut. <button type="button" class="link-button" data-sv-show-tab>↗ Afficher l’onglet</button></span><button type="button" class="icon-button small" data-sv-hint-x aria-label="Fermer">×</button>`;
+        box.innerHTML = `<span class="ui-notice-ico" aria-hidden="true">ℹ️</span><span><b>Tu suis des animaux sauvages ou un chat avec un collier GPS ?</b> L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. <button type="button" class="link-button" data-sv-show-tab>↗ Afficher l’onglet</button></span><button type="button" class="icon-button small" data-sv-hint-x aria-label="Fermer">×</button>`;
         const head = host.querySelector('.page-header'); head ? head.after(box) : host.prepend(box);
         box.querySelector('[data-sv-hint-x]').addEventListener('click', () => { try { localStorage.setItem(HINT_KEY, '1'); } catch (_) {} box.remove(); });
         box.querySelector('[data-sv-show-tab]').addEventListener('click', () => { showTab(); try { localStorage.setItem(HINT_KEY, '1'); } catch (_) {} box.remove(); });

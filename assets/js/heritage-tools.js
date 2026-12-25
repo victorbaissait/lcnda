@@ -252,7 +252,9 @@
                 toast(`📥 ${i18n('{x} par le dossier Scans : à identifier dans les médias.', {x: plural(r.imported.length, 'fichier arrivé', 'fichiers arrivés')})}`);
                 if (S().module === 'maintenance' && S().maintenanceTab === 'scan_inbox') rerender();
             }
-            (r.skipped || []).slice(0, 3).forEach(s => toast(`${s.name} : ${s.reason}`, 'error'));
+            (r.skipped || []).filter(s => !s.heic || !window.LCNDA_HEIC).slice(0, 3).forEach(s => toast(`${s.name} : ${s.reason}`, 'error'));
+            const heic = (r.skipped || []).filter(s => s.heic).map(s => s.name); // 📷 « 🔄 Convertir en JPEG et importer » (app-heic.js)
+            if (heic.length && window.LCNDA_HEIC && await window.LCNDA_HEIC.scan(heic, {again: !!scanState.asked})) { if (S().module === 'maintenance' && S().maintenanceTab === 'scan_inbox') rerender(); }
         } catch (_) {} finally { scanBusy = false; }
     }
     async function loadScanState() {
@@ -280,7 +282,7 @@
             try { await api('save_scan_inbox_settings', {}, {method: 'POST', body: {dir: form.dir.value, enabled: form.enabled.checked, move_imported: form.move_imported.checked}}); toast(form.enabled.checked ? i18n('Dossier surveillé.') : i18n('Réglages enregistrés.')); await loadScanState(); rerender(); }
             catch (error) { toast(error.message, 'error'); }
         });
-        A().$('[data-h-scan-now]')?.addEventListener('click', async () => { const before = scanState?.enabled; scanState = {...scanState, enabled: true}; await scanTick(); scanState.enabled = before; rerender(); });
+        A().$('[data-h-scan-now]')?.addEventListener('click', async () => { const before = scanState?.enabled; scanState = {...scanState, enabled: true, asked: true}; await scanTick(); scanState.asked = false; scanState.enabled = before; rerender(); });
         A().$('[data-h-scan-identify]')?.addEventListener('click', () => { S().listType = 'media'; A().setModule('listes'); });
     };
     ext.dashboard.scan_inbox_widget = {load: () => api('scan_inbox_status'), render: (index, widget, span, s) => card(index, 'Dossier Scans', s?.total || '', !s?.dir ? `${empty(i18n('Aucun dossier surveillé pour l’instant'), {icon: '📂'})}<div class="page-actions"><button type="button" class="button small secondary" data-h-open-maint="scan_inbox">${i18n('Choisir un dossier')}</button></div>`

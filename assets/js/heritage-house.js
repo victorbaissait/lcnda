@@ -250,8 +250,9 @@
     /* ═════════ L'éditeur ═════════ */
     async function open(ctx = {}) {
         injectCss();
+        const lu = A().versionLue(); // 🔁 le même plan dans deux fenêtres
         let id = 0, name = ctx.preset?.name || i18n('Maison de famille'), placeId = 0, placeText = ctx.preset?.placeText || '', period = ctx.preset?.period || '', H = newHouse(), geo = null; // geo : les coordonnées du lieu (☀️ lumière du jour)
-        if (ctx.id) { try { const r = await api('house', {id: ctx.id}); id = r.id; name = r.name; placeId = r.place_id; placeText = r.place_text; period = r.period; if (r.place_lat != null && r.place_lon != null) geo = {lat: Number(r.place_lat), lon: Number(r.place_lon)}; H = {...newHouse(), ...cleanHouse(r.house || {})}; if (!Array.isArray(H.floors) || !H.floors.length) H.floors = [newFloor(0)]; } catch (e) { return toast(e.message, 'error'); } }
+        if (ctx.id) { try { const r = await api('house', {id: ctx.id}); id = r.id; lu.rev = r.rev || ''; name = r.name; placeId = r.place_id; placeText = r.place_text; period = r.period; if (r.place_lat != null && r.place_lon != null) geo = {lat: Number(r.place_lat), lon: Number(r.place_lon)}; H = {...newHouse(), ...cleanHouse(r.house || {})}; if (!Array.isArray(H.floors) || !H.floors.length) H.floors = [newFloor(0)]; } catch (e) { return toast(e.message, 'error'); } }
         if (Array.isArray(H.versions) && H.versions.length && !H.versions.some(v => v.id === H.ver)) { const v0 = {id: uid('v'), label: i18n('Époque sans nom'), date: ''}; H.versions.push(v0); H.ver = v0.id; } // une époque perdue : le plan dessiné en devient une
         if (!H.meta || typeof H.meta !== 'object') H.meta = {people: [], note: ''};
         if (ctx.preset?.census && !ctx.id) H.meta.census = [ctx.preset.census]; // une nouvelle maison, depuis un recensement : déjà rattachée
@@ -1252,7 +1253,7 @@
         function save() { if (savingP) return savingP; savingP = saveNow().finally(() => { savingP = null; }); return savingP; }
         async function saveNow() {
             name = $('[data-hs-name]').value.trim() || i18n('Maison de famille'); saving = true; savedSt('saving');
-            try { const img = await thumb(); dirty = false; /* un changement fait pendant l'envoi la remet à vrai */ const r = await post('save_house', {id, name, place_id: placeId, place_text: placeText, period, house: H, thumb: img}).catch(e => { dirty = true; throw e; }); id = r.result.id; saving = false; savedSt(dirty ? 'dirty' : 'saved'); status(''); ctx.onSaved?.(id); } catch (e) { saving = false; savedSt('error'); toast(e.message, 'error'); }
+            try { const img = await thumb(); dirty = false; /* un changement fait pendant l'envoi la remet à vrai */ const r = await lu.save({id: () => id, name: () => name, send: (i, n, more) => post('save_house', {id: i, name: n, place_id: placeId, place_text: placeText, period, house: H, thumb: img, ...more}), adopt: (i, n) => { $('[data-hs-name]').value = n; }, reopen: () => { dirty = false; dlg.close(); dlg.remove(); open({...ctx, id, preset: null}); }}).catch(e => { dirty = true; throw e; }); if (!r) { dirty = true; saving = false; savedSt('dirty'); return; } id = r.result.id; name = r.result.id && $('[data-hs-name]').value.trim() || name; saving = false; savedSt(dirty ? 'dirty' : 'saved'); status(''); ctx.onSaved?.(id); } catch (e) { saving = false; savedSt('error'); toast(e.message, 'error'); }
         }
         async function toggle3d(on) {
             dlg.querySelectorAll('[data-hs-mode]').forEach(b => b.classList.toggle('is-active', b.dataset.hsMode === (on ? '3d' : '2d'))); $('[data-hs-pbar]').hidden = !!on;

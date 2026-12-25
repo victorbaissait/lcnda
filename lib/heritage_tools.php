@@ -297,17 +297,18 @@ function scan_inbox_run(PDO $pdo): never
             $stored = bin2hex(random_bytes(16));
             if ($kind === 'convert') {
                 $bin = scan_inbox_converter();
-                if (!$bin) { $skipped[] = ['name' => $f['name'], 'reason' => 'format HEIC/TIFF : à convertir en JPEG (aucun outil de conversion trouvé)']; continue; }
+                if (!$bin) { $skipped[] = ['name' => $f['name'], 'reason' => 'format HEIC/TIFF : à convertir en JPEG (aucun outil de conversion trouvé)', 'heic' => in_array($f['ext'], ['heic', 'heif'], true)]; continue; }
                 $target = MEDIA_DIR . '/' . $stored . '.jpg';
                 $cmd = str_ends_with($bin, 'sips') ? escapeshellarg($bin) . ' -s format jpeg ' . escapeshellarg($f['path']) . ' --out ' . escapeshellarg($target)
                     : escapeshellarg($bin) . ' ' . escapeshellarg($f['path'] . '[0]') . ' ' . escapeshellarg($target);
                 exec($cmd . ' 2>&1', $output, $code);
-                if ($code !== 0 || !is_file($target)) { $skipped[] = ['name' => $f['name'], 'reason' => 'conversion impossible']; continue; }
+                if ($code !== 0 || !is_file($target)) { $skipped[] = ['name' => $f['name'], 'reason' => 'conversion impossible', 'heic' => in_array($f['ext'], ['heic', 'heif'], true)]; @unlink($target); continue; }
                 $file = $stored . '.jpg'; $type = 'image';
             } else {
                 $file = $stored . '.' . $ext; $type = $kind;
                 if (!@copy($f['path'], MEDIA_DIR . '/' . $file)) { $skipped[] = ['name' => $f['name'], 'reason' => 'copie impossible']; continue; }
             }
+            if (in_array($f['ext'], ['heic', 'heif'], true)) { require_once __DIR__ . '/photo_originaux.php'; po_keep($pdo, $f['path'], $file, 'heic', $f['name'], 'heic'); }
             $title = pathinfo($f['name'], PATHINFO_FILENAME);
             $pdo->prepare('INSERT INTO media(title, media_type, filename, thumbnail, description) VALUES(?,?,?,?,?)')
                 ->execute([$title, $type, $file, $type === 'image' ? $file : '', 'Arrivé par le dossier Scans le ' . date('d/m/Y à H:i') . ' (' . $f['name'] . ')']);

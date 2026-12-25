@@ -650,6 +650,7 @@
                 const ids = [...form.querySelectorAll('[data-atp-z]:checked')].map(c => Number(c.dataset.atpZ)); if (!ids.length) { toast(T('Aucune référence choisie.'), 'error'); return false; }
                 const r = await spost('zotero_push', {project_id: pid(), ids});
                 toast(T('Zotero : {a} envoyées, {b} refusées.', {a: String(r.sent), b: String(r.failed?.length || 0)}) + (r.failed?.length ? ' ' + r.failed.map(f => `« ${f.title} » : ${f.why}`).join(' ; ') : ''), r.failed?.length ? 'error' : 'success');
+                if (r.pause_text) toast(r.pause_text, 'error');
             }});
     }
 

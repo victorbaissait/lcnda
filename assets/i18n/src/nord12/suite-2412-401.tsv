@@ -1,0 +1,523 @@
+fr ¦ ru ¦ uk
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ меньше минуты ¦ менше хвилини
+moins d’un jour ¦ меньше суток ¦ менше дня
+la valeur de {n} ¦ значение {n} ¦ значення {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Некоторые конфиденциальные данные не открылись бы на другом компьютере ¦ Деякі конфіденційні елементи не відкрилися б на іншому комп’ютері
+Choisir un mot de passe ¦ Выбрать пароль ¦ Вибрати пароль
+Dans ta sauvegarde, mais sous clé : {list}. ¦ В твоей резервной копии, но под замком: {list}. ¦ У твоїй резервній копії, але під замком: {list}.
+Pareil pour {list}. ¦ То же самое для: {list}. ¦ Так само: {list}.
+Choisir un mot de passe de secours ¦ Выбрать пароль восстановления ¦ Вибрати резервний пароль
+Mot de passe de secours en place ¦ Пароль восстановления задан ¦ Резервний пароль установлено
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ С паролем восстановления или с твоим листом. ¦ Твоїм резервним паролем або твоїм аркушем.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Резервные копии, сделанные до него, остаются закрытыми на других компьютерах. ¦ Резервні копії, зроблені до нього, в інших місцях залишаються замкненими.
+Fermé ailleurs, à ta demande : {list}. ¦ Закрыто на других компьютерах по твоему желанию: {list}. ¦ Замкнено в інших місцях на твоє прохання: {list}.
+Feuille de secours : ¦ Лист восстановления: ¦ Резервний аркуш:
+imprimée ¦ напечатан ¦ надрукований
+pas encore imprimée ¦ ещё не напечатан ¦ ще не надрукований
+Te souviens-tu de ton mot de passe de secours ? ¦ Помнишь свой пароль восстановления? ¦ Чи пам’ятаєш ти свій резервний пароль?
+Des carnets sont fermés sur cet ordinateur ¦ Некоторые блокноты на этом компьютере закрыты ¦ На цьому комп’ютері є замкнені блокноти
+Ouvrir mes carnets fermés ¦ Открыть свои закрытые блокноты ¦ Відкрити мої замкнені блокноти
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Они с другого компьютера, без пароля восстановления: открываются только там. ¦ Вони з іншого комп’ютера, без резервного пароля: відкриваються лише там.
+Quels carnets s’ouvriront ailleurs ? ¦ Какие блокноты будут открываться на других компьютерах? ¦ Які блокноти відкриватимуться в інших місцях?
+Au départ, tout est coché. ¦ Сначала отмечено всё. ¦ Спочатку позначено все.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ С паролем или листом всё откроется на другом компьютере. ¦ З паролем або аркушем усе відкриється на іншому комп’ютері.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ «Только здесь»: блокнот остаётся в резервной копии, но закрыт везде в других местах, даже с паролем. ¦ «Лише тут»: блокнот залишається в резервній копії, але замкнений усюди в інших місцях, навіть із паролем.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Тогда на других компьютерах не откроется уже ничего: проще убрать пароль. ¦ В інших місцях уже нічого б не відкрилося: тоді краще прибрати пароль.
+En place depuis le {date}. ¦ Задан с {date}. ¦ Установлено з {date}.
+Le changer ¦ Сменить его ¦ Змінити його
+Tes anciennes sauvegardes gardent l’ancien. ¦ В старых резервных копиях остаётся прежний пароль. ¦ Твої старі резервні копії зберігають старий пароль.
+Refaire la feuille ¦ Сделать лист заново ¦ Зробити новий аркуш
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Новый код. Старый лист не откроет следующие резервные копии. ¦ Новий код. Старий аркуш не відкриє наступних резервних копій.
+Vérifier que je m’en souviens ¦ Проверить, что я его помню ¦ Перевірити, чи я його пам’ятаю
+L’app te le demande, sans rien bloquer. ¦ Приложение спрашивает его у тебя, ничего не блокируя. ¦ Застосунок запитує тебе про нього, нічого не блокуючи.
+Une fois par an ¦ Раз в год ¦ Раз на рік
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Следующие резервные копии снова будут как вначале: блокноты закрыты на других компьютерах. ¦ Наступні резервні копії знову будуть як спочатку: блокноти замкнені в інших місцях.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Резервную копию не удалось сделать заново: сделай новую как можно скорее. ¦ Резервну копію не вдалося зробити заново: зроби її якнайшвидше.
+Le plus simple : ¦ Самое простое: ¦ Найпростіше:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 не связанных между собой слов или короткая своя фраза. ¦ 5 не пов’язаних між собою слів або коротке власне речення.
+un nom de ton arbre ({n}) ¦ имя из твоего дерева ({n}) ¦ ім’я з твого дерева ({n})
+une année ({n}) ¦ год ({n}) ¦ рік ({n})
+Trop facile. ¦ Слишком просто. ¦ Занадто легкий.
+Moyen. ¦ Средне. ¦ Середній.
+Très solide. ¦ Очень надёжно. ¦ Дуже надійний.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Именно это вор пробует в первую очередь: {list}. ¦ Саме це злодій пробує насамперед: {list}.
+Ajoute un ou deux mots. ¦ Добавь одно-два слова. ¦ Додай одне-два слова.
+Pour le deviner : {d} ¦ Чтобы угадать его: {d} ¦ Щоб його вгадати: {d}
+(estimé, à mille essais par seconde) ¦ (примерная оценка при тысяче попыток в секунду) ¦ (оцінка за тисячі спроб на секунду)
+🔒 Carnets confidentiels ¦ 🔒 Конфиденциальные блокноты ¦ 🔒 Конфіденційні блокноти
+Un nouveau mot de passe de secours ¦ Новый пароль восстановления ¦ Новий резервний пароль
+Ton mot de passe de secours ¦ Твой пароль восстановления ¦ Твій резервний пароль
+Garder l’ancien ¦ Оставить старый ¦ Залишити старий
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Выбери новый. Старый не нужен: твои блокноты здесь уже открыты. ¦ Вибери новий. Старий не потрібен: твої блокноти тут уже відкриті.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Он запирает копию ключа от твоих блокнотов, которая хранится в резервной копии. Здесь ничего не меняется: блокноты открываются без ввода чего-либо. ¦ Він замикає копію ключа від твоїх блокнотів, яка зберігається в резервній копії. Тут нічого не змінюється: твої блокноти відкриваються без жодного введення.
+Propose-moi 5 mots ¦ Предложи мне 5 слов ¦ Запропонуй мені 5 слів
+Écris d’abord ton mot de passe. ¦ Сначала напиши свой пароль. ¦ Спочатку введи свій пароль.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Его слишком легко угадать. Добавь одно-два слова. ¦ Його занадто легко вгадати. Додай одне-два слова.
+Coche la case : c’est le point le plus important. ¦ Поставь галочку: это самое важное. ¦ Постав позначку: це найважливіший пункт.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Пароль изменён, резервная копия сделана заново. В старых копиях остаётся прежний пароль. ¦ Пароль змінено, резервну копію зроблено заново. Старі резервні копії зберігають старий пароль.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Пароль восстановления сохранён, резервная копия сделана заново. ¦ Резервний пароль збережено, резервну копію зроблено заново.
+Mot de passe changé. ¦ Пароль изменён. ¦ Пароль змінено.
+Mot de passe de secours enregistré. ¦ Пароль восстановления сохранён. ¦ Резервний пароль збережено.
+Feuille de secours ¦ Лист восстановления ¦ Резервний аркуш
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Чтобы открыть мои конфиденциальные блокноты на другом компьютере, если пароль забыт. ¦ Щоб відкрити мої конфіденційні блокноти на іншому комп’ютері, якщо пароль забуто.
+Installer LCNDA et importer ma sauvegarde. ¦ Установить LCNDA и импортировать мою резервную копию. ¦ Установити LCNDA та імпортувати мою резервну копію.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ В окне «Эти блокноты закрыты» выбрать «Забыл пароль?». ¦ На екрані «Ці блокноти замкнені» вибрати «Забув пароль?».
+Taper ce code. ¦ Ввести этот код. ¦ Ввести цей код.
+À ranger loin de l’ordinateur ¦ Хранить подальше от компьютера ¦ Зберігати подалі від комп’ютера
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , вместе с важными бумагами или у доверенного человека: с этим листом и моей резервной копией мои блокноты можно прочитать. ¦ , разом із важливими документами або в людини, якій довіряєш: з цим аркушем і моєю резервною копією можна прочитати мої блокноти.
+Ta feuille de secours ¦ Твой лист восстановления ¦ Твій резервний аркуш
+Ton mot de passe de secours est en place. ¦ Твой пароль восстановления задан. ¦ Твій резервний пароль установлено.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Осталось одно: напечатать лист на случай, если пароль забудется. ¦ Залишилося одне: надрукувати твій аркуш на випадок, якщо забудеш пароль.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Твой лист отмечен как напечатанный: храни его подальше от компьютера. ¦ Твій аркуш позначено як надрукований: зберігай його подалі від комп’ютера.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Уже напечатанный лист не откроет следующие резервные копии: нужно напечатать новый и выбросить старый. ¦ Уже надрукований аркуш більше не відкриє наступних резервних копій: треба буде надрукувати новий і викинути старий.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Новый лист готов, резервная копия сделана заново: напечатай его и выброси старый. ¦ Новий аркуш готовий, резервну копію зроблено заново: надрукуй його й викинь старий.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Новый лист готов: напечатай его и выброси старый. ¦ Новий аркуш готовий: надрукуй його й викинь старий.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Следующие резервные копии снова будут как вначале: блокноты закрыты на других компьютерах. Здесь ничего не меняется. ¦ Наступні резервні копії знову будуть як спочатку: блокноти замкнені в інших місцях. Тут нічого не змінюється.
+Retirer le mot de passe de secours ¦ Убрать пароль восстановления ¦ Прибрати резервний пароль
+Mot de passe de secours retiré. ¦ Пароль восстановления убран. ¦ Резервний пароль прибрано.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Ничего не заблокировано: это только для твоей уверенности. ¦ Нічого не заблоковано: це лише для твоєї впевненості.
+Mot de passe de secours ¦ Пароль восстановления ¦ Резервний пароль
+Je l’ai oublié : en choisir un autre ¦ Пароль забыт: выбрать другой ¦ Не пам’ятаю його: вибрати інший
+Ce n’est pas le bon mot de passe. ¦ Это неверный пароль. ¦ Це неправильний пароль.
+✓ C’est le bon mot de passe. ¦ ✓ Это верный пароль. ¦ ✓ Це правильний пароль.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Здесь нет закрытых блокнотов: всё открывается. ¦ Замкнених блокнотів тут немає: усе відкривається.
+✓ ouvert ¦ ✓ открыт ¦ ✓ відкритий
+🔒 reste fermé ¦ 🔒 остаётся закрытым ¦ 🔒 залишається замкненим
+🔒 fermé ¦ 🔒 закрыт ¦ 🔒 замкнений
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Эти блокноты закрыты: введи свой пароль восстановления ¦ 🔒 Ці блокноти замкнені: введи свій резервний пароль
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Пароль забыт: что у тебя осталось? ¦ Пароль забуто: що в тебе залишилося?
+📄 J’ai ma feuille de secours ¦ 📄 У меня есть лист восстановления ¦ 📄 Маю свій резервний аркуш
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 У меня ещё есть старый компьютер, и он работает ¦ 💻 Старий комп’ютер ще в мене, і він працює
+← Je m’en souviens, finalement ¦ ← Всё-таки вспомнилось ¦ ← Все-таки пам’ятаю його
+📄 Tape le code de ta feuille ¦ 📄 Введи код с листа ¦ 📄 Введи код зі свого аркуша
+Les 6 groupes de 4 signes ¦ 6 групп по 4 знака ¦ 6 груп по 4 знаки
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Ничего не потеряно, если старый компьютер ещё работает ¦ 💻 Нічого не втрачено, якщо старий комп’ютер ще працює
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Открой LCNDA на старом компьютере: там твои блокноты открываются без пароля. ¦ Відкрий LCNDA на старому комп’ютері: там твої блокноти відкриваються без пароля.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Выбери новый пароль восстановления: Настройки → Автоматическое резервное копирование. ¦ Вибери новий резервний пароль: Налаштування → Автоматична резервна копія.
+Refais une sauvegarde, puis importe-la ici. ¦ Сделай новую резервную копию, затем импортируй её здесь. ¦ Зроби нову резервну копію, а потім імпортуй її сюди.
+Alors personne ne peut les ouvrir ¦ Тогда их никто не сможет открыть ¦ Тоді їх ніхто не зможе відкрити
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Ни приложение, ни специалист: пароль нигде не записан. Именно это защищает твои блокноты от вора. ¦ Ні застосунок, ні фахівець: пароль ніде не записаний. Саме це захищає твої блокноти від злодія.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Они остаются здесь, закрытыми, на случай, если найдётся пароль или лист. ¦ Вони залишаються тут, замкнені, на випадок, якщо ти знайдеш пароль або аркуш.
+Tout le reste de ta généalogie est là. ¦ Вся остальная твоя генеалогия на месте. ¦ Уся решта твоєї генеалогії на місці.
+✓ Des carnets sont ouverts ¦ ✓ Некоторые блокноты открыты ¦ ✓ Деякі блокноти відкрито
+✓ Tes carnets sont ouverts ¦ ✓ Твои блокноты открыты ¦ ✓ Твої блокноти відкрито
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Теперь на этом компьютере они будут открываться сами. ¦ Тепер на цьому комп’ютері вони відкриватимуться самі.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Использован твой лист: выбери новый пароль восстановления для этого компьютера. ¦ Використано твій аркуш: вибери новий резервний пароль для цього комп’ютера.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 А вот твои ключи сервисов никогда не открываются на других компьютерах: введи их заново в «Мои ключи». ¦ 🔑 А твої ключі сервісів ніколи не відкриваються в інших місцях: введи їх знову в «Мої ключі».
+Ces carnets sont fermés ¦ Эти блокноты закрыты ¦ Ці блокноти замкнені
+Ouvrir mes carnets ¦ Открыть свои блокноты ¦ Відкрити мої блокноти
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Твои блокноты остаются закрытыми. Чтобы открыть их, когда захочешь: Настройки → Автоматическое резервное копирование → «Открыть свои закрытые блокноты». ¦ 🔒 Твої блокноти залишаються замкненими. Щоб відкрити їх, коли захочеш: Налаштування → Автоматична резервна копія → «Відкрити мої замкнені блокноти».
+Tape le code de ta feuille. ¦ Введи код с листа. ¦ Введи код зі свого аркуша.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Этот код не открывает эти блокноты. Сверь его с листом знак за знаком. ¦ Цей код не відкриває ці блокноти. Порівняй його з аркушем знак за знаком.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Это неверный пароль. Ничего не изменилось, можно попробовать ещё раз. У тебя есть напечатанный лист восстановления? Он тоже открывает твои блокноты. ¦ Це неправильний пароль. Нічого не змінено, можеш спробувати ще раз. Маєш надрукований резервний аркуш? Він теж відкриває твої блокноти.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Это неверный пароль. Ничего не изменилось, можно попробовать ещё раз. Проверь заглавные буквы и диакритические знаки. ¦ Це неправильний пароль. Нічого не змінено, можеш спробувати ще раз. Перевір великі літери та діакритичні знаки.
+C’est noté. ¦ Принято. ¦ Занотовано.
+L’app ne te le demandera pas. ¦ Приложение не будет его у тебя спрашивать. ¦ Застосунок не запитуватиме тебе про нього.
+« {name} » s’ouvrira aussi ailleurs. ¦ «{name}» будет открываться и на других компьютерах. ¦ «{name}» відкриватиметься і в інших місцях.
+« {name} » : ici seulement. ¦ «{name}»: только здесь. ¦ «{name}»: лише тут.
+Cette copie du mot de passe de secours est abîmée. ¦ Эта копия пароля восстановления повреждена. ¦ Ця копія резервного пароля пошкоджена.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Не хватает свободной памяти, чтобы проверить пароль: закрой другие программы и повтори. ¦ Недостатньо вільної пам’яті, щоб перевірити пароль: закрий інші програми й спробуй знову.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Зашифрованное не удаётся прочитать обратно: ничего не изменено. ¦ Зашифроване не читається назад: нічого не змінено.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Сначала выбери новый пароль восстановления на этом компьютере. ¦ Спочатку вибери новий резервний пароль на цьому комп’ютері.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ На этом компьютере нет пароля восстановления. ¦ На цьому комп’ютері немає резервного пароля.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Кода этого листа нет на этом компьютере: запроси новый лист. ¦ Коду цього аркуша немає на цьому комп’ютері: попроси новий аркуш.
+Seulement sur l’ordinateur principal. ¦ Только на основном компьютере. ¦ Лише на головному комп’ютері.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Закрытые элементы (конфиденциальные блокноты, тайные места, «Подготовиться к будущему»): {n}. Их открывает твой пароль восстановления или твой лист: Настройки → Автоматическое резервное копирование. ¦ Замкнених елементів (конфіденційні блокноти, таємні місця, «Підготуватися до наступного»): {n}. Їх відкриває твій резервний пароль або твій аркуш: Налаштування → Автоматична резервна копія.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Эту версию уже нельзя восстановить: ничего не изменено. ¦ Цю версію вже не можна повернути: нічого не змінено.
+quelques jours ¦ несколько дней ¦ кілька днів
+quelques mois ¦ несколько месяцев ¦ кілька місяців
+environ un an ¦ около года ¦ близько року
+ailleurs aussi ¦ и на других компьютерах ¦ також в інших місцях
+ici seulement ¦ только здесь ¦ лише тут
+un mot trop courant ¦ слишком распространённое слово ¦ занадто поширене слово
+une suite trop simple ¦ слишком простая последовательность ¦ занадто проста послідовність
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Мне понятно: если потерять и пароль, <b>и</b> лист, никто не сможет открыть эти блокноты на другом компьютере. ¦ Мені зрозуміло: якщо я втрачу пароль <b>і</b> аркуш, ніхто не зможе відкрити ці блокноти в інших місцях.
+Généalogie <b>{name}</b>, le {date} ¦ Генеалогия <b>{name}</b>, {date} ¦ Генеалогія <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Защитить мои конфиденциальные блокноты на случай потери компьютера ¦ Захистити мої конфіденційні блокноти на випадок втрати комп’ютера
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Пароль восстановления и лист для печати: с ними блокноты откроются на другом компьютере. ¦ Резервний пароль і аркуш для друку: вони відкриються на іншому комп’ютері.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Снова открыть свои конфиденциальные блокноты на другом компьютере ¦ Знову відкрити мої конфіденційні блокноти на іншому комп’ютері
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ С паролем восстановления или с кодом с твоего листа. ¦ Твоїм резервним паролем або кодом з твого аркуша.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Твои конфиденциальные блокноты, тайные места и «Подготовиться к будущему» тоже там, но зашифрованы: на другом компьютере нужен твой пароль восстановления или твой лист (Настройки → Автоматическое резервное копирование). ¦ 🔒 Твої конфіденційні блокноти, таємні місця та «Підготуватися до наступного» теж там, але зашифровані: на іншому комп’ютері потрібен твій резервний пароль або аркуш (Налаштування → Автоматична резервна копія).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Твои конфиденциальные блокноты в ней закрыты: их откроет твой пароль восстановления или твой лист. ¦ Твої конфіденційні блокноти в ній замкнені: їх відкриє твій резервний пароль або твій аркуш.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Книгу счетов из этой копии не удаётся прочитать: здешняя книга не тронута. ¦ 🧾 Реєстр рахунків із цієї копії не читається: тутешній реєстр не змінено.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Здешнюю книгу счетов не удаётся прочитать: она не тронута. ¦ 🧾 Тутешній реєстр рахунків не читається: його не змінено.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Книгу счетов не удалось объединить: здешняя книга не тронута. ¦ 🧾 Реєстр рахунків не вдалося об’єднати: тутешній реєстр не змінено.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Книга смет и счетов: восстановленных или обновлённых документов — {n}. ¦ 🧾 Реєстр кошторисів і рахунків: повернено або оновлено документів: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Некоторые номера счетов есть с обеих сторон, но с разным содержимым: {numbers}. Здешние оставлены без изменений. Другая книга сохранена отдельно для проверки: {path} ¦ 🧾 Деякі номери рахунків є з обох боків із різним вмістом: {numbers}. Тутешні збережено без змін. Інший реєстр відкладено окремо для перевірки: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Книгу счетов не удалось скопировать (не хватает места?). ¦ 🧾 Реєстр рахунків не вдалося скопіювати (замало місця?).
+Polices importées remises : {n}. ¦ Восстановлено импортированных шрифтов: {n}. ¦ Повернено імпортованих шрифтів: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Настройки, предлагаемые другим устройствам, восстановлены. ¦ Налаштування, пропоновані іншим пристроям, повернено.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ С другого компьютера пришли импортированные шрифты. ¦ З іншого комп’ютера надійшли імпортовані шрифти.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Не хватает места, чтобы отложить повреждённую базу: ничего не изменено. Освободи место и повтори. ¦ Замало місця, щоб відкласти пошкоджену базу: нічого не змінено. Звільни місце, а потім спробуй знову.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Файл твоей генеалогии повреждён (он пустой): database disk image is malformed. ¦ Файл твоєї генеалогії пошкоджений (він порожній): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Базу не удалось отложить (не хватает места на диске или файл занят другой программой). Она осталась на месте. ¦ Базу не вдалося відкласти (бракує місця на диску або файл зайнятий іншою програмою). Вона залишилася на місці.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Базу нельзя отложить: на диске больше нет места. Она осталась на месте. ¦ Базу не можна відкласти: на диску більше немає місця. Вона залишилася на місці.
+Impossible de supprimer ce fichier. ¦ Этот файл нельзя удалить. ¦ Не вдається видалити цей файл.
+Cette base n’est plus là. ¦ Этой базы больше нет. ¦ Цієї бази вже немає.
+La base n’a pas pu être remise : elle reste de côté. ¦ Базу не удалось вернуть: она остаётся отложенной. ¦ Базу не вдалося повернути: вона залишається відкладеною.
+Plus de place sur le disque ¦ На диске больше нет места ¦ На диску більше немає місця
+Effacer pour de bon ¦ Стереть окончательно ¦ Стерти назавжди
+Base effacée pour de bon. ¦ База окончательно стёрта. ¦ Базу стерто назавжди.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ На диске осталось мало места ({size}). Можно стереть отложенные базы. ¦ На диску залишилося мало місця ({size}). Можеш стерти відкладені бази.
+Bases mises de côté ¦ Отложенные базы ¦ Відкладені бази
+il reste {n} ¦ осталось {n} ¦ залишилося {n}
+sera effacée au prochain démarrage ¦ будет стёрта при следующем запуске ¦ буде стерта під час наступного запуску
+↶ La remettre ¦ ↶ Вернуть её ¦ ↶ Повернути її
+🗑 Effacer maintenant ¦ 🗑 Стереть сейчас ¦ 🗑 Стерти зараз
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ Через 30 дней отложенная база стирается при следующем запуске приложения. ¦ Через 30 днів відкладена база стирається під час наступного запуску застосунку.
+Base « {name} » remise. ¦ База «{name}» возвращена. ¦ Базу «{name}» повернено.
+Oui, effacer pour de bon ¦ Да, стереть окончательно ¦ Так, стерти назавжди
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Скачанные данные и движки (приложение может скачать их снова) ¦ Завантажені дані та рушії (застосунок може завантажити їх знову)
+Conversations avec l’assistant IA ¦ Беседы с ИИ-помощником ¦ Розмови з ШІ-помічником
+Copies reçues des cousins (coffre) ¦ Копии, полученные от родственников (хранилище) ¦ Копії, отримані від родичів (скриня)
+Archives de dossiers de succession ¦ Архивы наследственных дел ¦ Архіви спадкових справ
+Autres bases rangées à côté (bases de test) ¦ Другие базы, хранящиеся рядом (тестовые) ¦ Інші бази, що зберігаються поруч (тестові бази)
+Réglages et mots de passe de publication du site ¦ Настройки и пароли публикации сайта ¦ Налаштування та паролі публікації сайту
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Полученные файлы в очереди и оригиналы, хранимые несколько дней ¦ Отримані файли в очікуванні та оригінали, що зберігаються кілька днів
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Счета для проверки ({numbers}): другая книга сохранена здесь: {path} ¦ 🧾 Рахунки для перевірки ({numbers}): тут відкладено інший реєстр: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Книга счетов для проверки сохранена здесь: {path} ¦ 🧾 Тут відкладено реєстр рахунків для перевірки: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Что содержат твои копии ¦ 📦 Що містять твої копії
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ База, импортированные шрифты, настройки, предлагаемые другим устройствам, и книга смет и счетов переносятся вместе с копиями. ¦ База, імпортовані шрифти, налаштування, пропоновані іншим пристроям, і реєстр кошторисів і рахунків потрапляють у копії.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Фото и документы переносятся с файлом .zip, а с автоматическими копиями — если включено «С медиафайлами». Книга счетов никогда не покидает компьютер в незашифрованном виде, если у генеалогии есть пароль. ¦ Фото й документи потрапляють у файл .zip, а в автоматичні копії — якщо увімкнено «З медіафайлами». Реєстр рахунків ніколи не залишає комп’ютер незашифрованим, коли генеалогія має пароль.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Модели автоматического чтения ({size}) не входят ни в одну копию: установи скачанные заново в Настройки → Распознавание рукописи, а если у тебя есть обученные тобой, скопируй папку {dir} вручную. ¦ Моделей автоматичного читання ({size}) немає в жодній копії: перевстанови завантажені в Налаштування → Розпізнавання почерку і сам скопіюй теку {dir}, якщо є натреновані тобою.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Модели автоматического чтения не входят ни в одну копию: их можно установить заново в Настройки → Распознавание рукописи. ¦ Моделей автоматичного читання немає в жодній копії: їх можна перевстановити в Налаштування → Розпізнавання почерку.
+Ce qui n’est dans aucune copie non plus ¦ Что ещё не входит ни в одну копию ¦ Чого також немає в жодній копії
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Повреждённая база не стёрта. Она хранится здесь: {path} ¦ Пошкоджену базу не стерто. Вона зберігається тут: {path}
+Ouverture de la copie… ¦ Открывается копия… ¦ Відкриття копії…
+Date de la copie : <b>{when}</b> ¦ Дата копии: <b>{when}</b> ¦ Дата копії: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ В ней есть: {persons}, {events}, {media}. ¦ Вона містить: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Чего не будет хватать: всего, что сделано после этой копии ({when}). ¦ Бракуватиме: всього, що зроблено після цієї копії ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Последняя запись в повреждённый файл: {when}. ¦ Останній запис у пошкоджений файл: {when}.
+Il comptait {n}. ¦ В нём было: {n}. ¦ У ньому було: {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Более новых, но повреждённых копий, оставленных в стороне: {n}. ¦ Новіших, але пошкоджених копій, залишених осторонь: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Повреждённый файл не будет стёрт: он будет отложен в папку {path} ¦ Пошкоджений файл не буде стерто: його буде відкладено в теку {path}
+Choisir une autre copie ¦ Выбрать другую копию ¦ Вибрати іншу копію
+Base « {name} » mise de côté pendant 30 jours. ¦ База «{name}» отложена на 30 дней. ¦ Базу «{name}» відкладено на 30 днів.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Исправных копий не найдено. Если твои копии на флешке или диске, подключи его и перезагрузи страницу. Повреждённый файл не тронут: {path} ¦ Жодної справної копії не знайдено. Якщо твої копії на флешці чи диску, під’єднай його, а потім перезавантаж сторінку. Пошкоджений файл не змінюється: {path}
+Ta généalogie n’est pas ouverte. ¦ Твоя генеалогия не открыта. ¦ Твою генеалогію не відкрито.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Чтобы не превысить 500 запросов в день к adsb.lol (без ключа), отслеживание рейсов останавливается: оно возобновится в {h}. ¦ Щоб не перевищити 500 запитів на день до adsb.lol (без ключа), відстеження рейсів зупиняється: воно відновиться о {h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Чтобы не превысить 500 запросов в день к adsb.lol (без ключа), отслеживание рейсов останавливается: оно возобновится завтра в {h}. ¦ Щоб не перевищити 500 запитів на день до adsb.lol (без ключа), відстеження рейсів зупиняється: воно відновиться завтра о {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol просит подождать (достигнут лимит): отслеживание рейсов возобновится в {h}. ¦ adsb.lol просить зачекати (досягнуто ліміту): відстеження рейсів відновиться о {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol просит подождать (достигнут лимит): отслеживание рейсов возобновится завтра в {h}. ¦ adsb.lol просить зачекати (досягнуто ліміту): відстеження рейсів відновиться завтра о {h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero просит сделать паузу: запусти чтение снова через {s} с. ¦ Zotero просить зробити паузу: запусти повторне читання через {s} с.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero просит сделать паузу: запусти отправку снова через {s} с. ¦ Zotero просить зробити паузу: запусти надсилання знову через {s} с.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Модели «labs» от Mistral исключены (они могут обучаться на том, что ты отправляешь): выбери другую. ¦ Моделі «labs» від Mistral виключено (вони можуть навчатися на тому, що ти надсилаєш): вибери іншу.
+Confidentialité (officiel) ¦ Конфиденциальность (официально) ¦ Конфіденційність (офіційно)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Несовершеннолетний может пользоваться этим только с согласия одного из родителей. ¦ Неповнолітній може користуватися цим лише за згодою когось із батьків.
+regroupée en cases de {r}° ¦ сгруппировано в ячейки по {r}° ¦ згруповано в клітинки по {r}°
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Нужно, чтобы тебе было не меньше 16 лет. Mapillary → Developers → зарегистрируй приложение: скопируй «Client Token» (MLY|…). ¦ Тобі має бути 16 років або більше. Mapillary → Developers → зареєструй застосунок: скопіюй «Client Token» (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Публичный сервер: платный ключ на portal.libretranslate.com; свой сервер: бесплатно, без ключа. ¦ Публічний сервер: платний ключ на portal.libretranslate.com; твій власний сервер: безкоштовно, без ключа.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Чтобы снова опубликовать такое фото в интернете, Mapillary просит показывать его логотип и ссылку на фото. ¦ Щоб знову опублікувати таке фото в інтернеті, Mapillary вимагає показати її логотип і посилання на фото.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ конфиденциальный блокнот не открылся бы на другом компьютере|конфиденциальных блокнота не открылись бы на другом компьютере|конфиденциальных блокнотов не открылись бы на другом компьютере ¦ конфіденційний блокнот не відкрився б на іншому комп’ютері|конфіденційні блокноти не відкрилися б на іншому комп’ютері|конфіденційних блокнотів не відкрилося б на іншому комп’ютері
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ конфиденциальный блокнот откроется на другом компьютере|конфиденциальных блокнота откроются на другом компьютере|конфиденциальных блокнотов откроются на другом компьютере ¦ конфіденційний блокнот відкриється на іншому комп’ютері|конфіденційні блокноти відкриються на іншому комп’ютері|конфіденційних блокнотів відкриється на іншому комп’ютері
+=coin secret ¦ тайное место|тайных места|тайных мест ¦ таємне місце|таємні місця|таємних місць
+=estimation ¦ оценка|оценки|оценок ¦ оцінка|оцінки|оцінок
+=jour écrit ¦ записанный день|записанных дня|записанных дней ¦ записаний день|записані дні|записаних днів
+=pièce jointe ¦ вложение|вложения|вложений ¦ вкладення|вкладення|вкладень
+=position ¦ местоположение|местоположения|местоположений ¦ позиція|позиції|позицій
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Искать автоматически при открытии карточки ¦ Шукати самостійно під час відкриття картки
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Ничего не отправляется, пока ты не нажмёшь. Сайты: {s}. ¦ Нічого не надсилається, доки не натиснеш. Сайти: {s}.
+Rien n’a été demandé sur Internet. ¦ В интернете ничего не запрашивалось. ¦ В інтернеті нічого не запитувалося.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Искать в Национальной библиотеке Франции ↗ ¦ 🔍 Шукати в Національній бібліотеці Франції ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Искать кладбища поблизости ↗ ¦ 🔍 Шукати кладовища поблизу ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Искать в старых газетах ↗ ¦ 🔍 Шукати в старих газетах ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Искать в интернете ↗ ¦ 🔍 Шукати в інтернеті ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Выключено: без тебя ничего не запрашивается, карточка предлагает кнопку. ¦ Вимкнено: без тебе нічого не запитується, картка пропонує кнопку.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Фото изначально не отмечено: оно из конфиденциальной папки. ¦ Фото спочатку не позначене: воно з конфіденційної теки.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Фото изначально не отмечено: оно из конфиденциальной карточки. ¦ Фото спочатку не позначене: воно з конфіденційної картки.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Фото изначально не отмечено: оно из конфиденциального альбома. ¦ Фото спочатку не позначене: воно з конфіденційного альбому.
+Photo décochée au départ : elle est confidentielle. ¦ Фото изначально не отмечено: оно конфиденциальное. ¦ Фото спочатку не позначене: воно конфіденційне.
+Un nom de personne vivante ou confidentielle ¦ Имя живущего или конфиденциального человека ¦ Ім’я живої або конфіденційної людини
+Continuer quand même ¦ Всё равно продолжить ¦ Усе одно продовжити
+Corriger le titre ¦ Исправить заголовок ¦ Виправити назву
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ В этом файле есть: {noms}. Он будет отправлен как есть. ¦ У цьому файлі видно: {noms}. Його буде передано таким, як він є.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Исправь текст в настройках диаграммы или карты, затем начни заново. ¦ Виправ текст у налаштуваннях діаграми або мапи, потім почни знову.
+{n} photos au format HEIC (iPhone) ¦ Фото в формате HEIC (iPhone): {n} ¦ Фото у форматі HEIC (iPhone): {n}
+Une photo au format HEIC (iPhone) ¦ Одно фото в формате HEIC (iPhone) ¦ Одне фото у форматі HEIC (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Приложение не может показать их в таком виде. Их можно превратить в JPEG здесь, на этом устройстве. Дата и место сохранятся. ¦ Застосунок не може показати їх у такому вигляді. Їх можна перетворити на JPEG тут, на цьому пристрої. Дата й місце зберігаються.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Исходный файл HEIC сохраняется отдельно: он есть в карточке фото. ¦ Оригінальний файл HEIC зберігається окремо: його можна знайти в картці фото.
+🔄 Convertir en JPEG et importer ¦ 🔄 Преобразовать в JPEG и импортировать ¦ 🔄 Перетворити на JPEG та імпортувати
+PHOTOS HEIC ¦ ФОТО HEIC ¦ ФОТО HEIC
+Photos HEIC non converties : rien n’a été ajouté. ¦ Фото HEIC не преобразованы: ничего не добавлено. ¦ Фото HEIC не перетворено: нічого не додано.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ Не удалось преобразовать «{name}»: ничего не добавлено. ¦ Не вдалося перетворити «{name}»: нічого не додано.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Фото импортировано, но его файл HEIC сохранить не удалось: не удаляй его со своего компьютера. ¦ Фото імпортовано, але його файл HEIC зберегти не вдалося: не видаляй його зі свого комп’ютера.
+↺ Revenir à l’original ¦ ↺ Вернуться к оригиналу ¦ ↺ Повернутися до оригіналу
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Скачать исходный HEIC ¦ ⤓ Завантажити оригінальний HEIC
+Nom d’origine : {name} ¦ Исходное имя: {name} ¦ Початкова назва: {name}
+Photo revenue à l’original. ¦ Фото возвращено к оригиналу. ¦ Фото повернуто до оригіналу.
+🗑 Supprimer ces originaux ¦ 🗑 Удалить эти оригиналы ¦ 🗑 Видалити ці оригінали
+📷 Originaux des photos ¦ 📷 Оригиналы фото ¦ 📷 Оригінали фото
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Когда ты поворачиваешь фото или HEIC превращается в JPEG, оригинал сохраняется отдельно. Он входит в резервные копии. ¦ Коли ти повертаєш фото або HEIC стає JPEG, оригінал зберігається окремо. Він входить до резервних копій.
+Avant rotation : {n} ({s}) ¦ До поворота: {n} ({s}) ¦ До повороту: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ Исходные HEIC: {n} ({s}) ¦ Оригінальні HEIC: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Фото, переименованные в простое имя: {n} ¦ Фото, перейменованих на просту назву: {n}
+↺ Remettre les anciens noms ¦ ↺ Вернуть старые имена ¦ ↺ Повернути старі назви
+Supprimer les originaux ? ¦ Удалить оригиналы? ¦ Видалити оригінали?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ Фото в JPEG останутся. Исходные файлы HEIC будут стёрты безвозвратно. ¦ Фото JPEG залишаються. Оригінальні файли HEIC буде стерто назавжди.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Фото останутся такими, какие они есть. Вернуться к оригиналу больше не получится. ¦ Фото залишаються такими, як є. Повернутися до оригіналу вже не вийде.
+Originaux supprimés. ¦ Оригиналы удалены. ¦ Оригінали видалено.
+Les anciens noms sont revenus. ¦ Старые имена возвращены. ¦ Старі назви повернуто.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ Фото со сложным именем, получившие простое имя: {n}. ¦ Фото зі складними назвами, яким дано прості назви: {n}.
+Une photo au nom compliqué a reçu un nom simple. ¦ Одно фото со сложным именем получило простое имя. ¦ Одному фото зі складною назвою дано просту назву.
+Les images entrent dans le fichier… ¦ Изображения добавляются в файл… ¦ Зображення додаються у файл…
+Poids du fichier : {s} · images dedans : {n} ¦ Размер файла: {s} · изображений внутри: {n} ¦ Розмір файлу: {s} · зображень усередині: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Пропущенные изображения (конфиденциальные, скрытые или не найденные): {n} ¦ Пропущені зображення (конфіденційні, приховані або не знайдені): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Это слишком тяжело для письма. В архиве .zip лежит страница, а рядом с ней её изображения: перед чтением страницы его нужно открыть. ¦ Це завеликий обсяг для листа електронної пошти. Архів .zip містить сторінку й зображення поруч: його треба розпакувати, перш ніж читати сторінку.
+📦 Télécharger en .zip ¦ 📦 Скачать в .zip ¦ 📦 Завантажити як .zip
+Les images dans le fichier ¦ Изображения внутри файла ¦ Зображення всередині файлу
+⤓ Télécharger la page ¦ ⤓ Скачать страницу ¦ ⤓ Завантажити сторінку
+Grand côté des images ¦ Длинная сторона изображений ¦ Довша сторона зображень
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Не удалось сохранить оригинал (диск переполнен?): ничего не изменено. ¦ Не вдалося зберегти оригінал (диск заповнений?): нічого не змінено.
+Aucun original gardé pour cette photo. ¦ Для этого фото оригинал не сохранён. ¦ Для цього фото не збережено жодного оригіналу.
+Trop tard : ce retour ne s’annule plus. ¦ Слишком поздно: этот возврат уже нельзя отменить. ¦ Запізно: це повернення вже не можна скасувати.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Не удалось сохранить изображение (диск переполнен?). ¦ Не вдалося зберегти зображення (диск заповнений?).
+Ce fichier n’est pas une photo HEIC. ¦ Этот файл не является фото HEIC. ¦ Цей файл не є фото HEIC.
+Ce fichier n’est plus dans le dossier. ¦ Этого файла больше нет в папке. ¦ Цього файлу вже немає в теці.
+Photo revenue à l’original ¦ Фото возвращено к оригиналу ¦ Фото повернуто до оригіналу
+Retour à l’original annulé ¦ Возврат к оригиналу отменён ¦ Повернення до оригіналу скасовано
+Fichiers HEIC d’origine effacés ¦ Исходные файлы HEIC стёрты ¦ Оригінальні файли HEIC стерто
+Originaux des photos tournées effacés ¦ Оригиналы повёрнутых фото стёрты ¦ Оригінали повернутих фото стерто
+Photo HEIC du dossier Scans convertie en JPEG ¦ Фото HEIC из папки Scans преобразовано в JPEG ¦ Фото HEIC з теки Scans перетворено на JPEG
+Une photo au nom compliqué renommée ¦ Переименовано одно фото со сложным именем ¦ Одне фото зі складною назвою перейменовано
+{n} photos au nom compliqué renommées ¦ Переименовано фото со сложным именем: {n} ¦ Фото зі складними назвами перейменовано: {n}
+Un ancien nom de photo remis ¦ Возвращено одно старое имя фото ¦ Одну стару назву фото повернуто
+{n} anciens noms de photo remis ¦ Возвращено старых имён фото: {n} ¦ Старих назв фото повернуто: {n}
+les deux fiches sont de nouveau là ¦ обе карточки снова на месте ¦ обидві картки знову на місці
+Fait depuis la fusion et gardé : {list} ¦ Сделано после объединения и сохранено: {list} ¦ Зроблено після об’єднання і збережено: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Объединение отменено. Сделано после объединения и сохранено: {list} ¦ Об’єднання скасовано. Зроблено після об’єднання і збережено: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Объединение отменено: обе карточки снова на месте. ¦ Об’єднання скасовано: обидві картки знову на місці.
+↶ Annuler la fusion ¦ ↶ Отменить объединение ¦ ↶ Скасувати об’єднання
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Оставленной карточки больше не существует: сначала верни её, затем отмени объединение. ¦ Збереженої картки вже не існує: спочатку поверни її, потім скасуй об’єднання.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Номер убранной карточки уже занят другой карточкой. ¦ Номер прибраної картки вже зайнятий іншою карткою.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: изменено после объединения, оставлено в твоём варианте ({n}) ¦ {what}: змінено після об’єднання, залишено у твоєму вигляді ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: удалено после объединения, не восстановлено ({n}) ¦ {what}: видалено після об’єднання, не створено заново ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: невозможно вернуть рядом с тем, что есть сегодня ({n}) ¦ {what}: неможливо повернути поруч із тим, що є сьогодні ({n})
+La copie gardée de cette fusion est illisible. ¦ Сохранённая копия этого объединения не читается. ¦ Копію, збережену під час цього об’єднання, неможливо прочитати.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Объединение отменено: у «{name}» снова своя карточка ¦ Об’єднання скасовано: «{name}» знову має свою картку
+média relié ¦ привязанный медиафайл ¦ пов’язаний медіафайл
+source reliée ¦ привязанный источник ¦ пов’язане джерело
+étiquette posée ¦ добавленная метка ¦ додана мітка
+dossier de personnes ¦ папка людей ¦ тека людей
+année à deux chiffres : précise le siècle ¦ год из двух цифр: уточни век ¦ рік із двох цифр: уточни століття
+Année à deux chiffres : quel siècle ? ¦ Год из двух цифр: какой век? ¦ Рік із двох цифр: яке століття?
+C’est bien l’an {y} ¦ Это действительно {y} год ¦ Це справді {y} рік
+✓ Compris : an {y} ¦ ✓ Понятно: {y} год ¦ ✓ Зрозуміло: {y} рік
+dates avec une année à deux chiffres ¦ даты с двузначным годом ¦ дати з роком із двох цифр
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Они сохранены как есть. Их можно найти в «✅ Проверка базы». ¦ Вони зберігаються як є. Їх можна знайти в «✅ Перевірка бази».
+Les {n} premières sont montrées. ¦ Показаны первые {n}. ¦ Показано перші {n}.
+Année à deux chiffres : « {date} » ¦ Год из двух цифр: «{date}» ¦ Рік із двох цифр: «{date}»
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: прочитано как {y} год. Напиши год полностью (например, 18{yy}). ¦ {event}: прочитано як {y} рік. Напиши рік повністю (наприклад, 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ год набран сокращённо или взят из файла как есть: открой событие, и приложение спросит у тебя век. ¦ рік введено скорочено або перенесено з файлу без змін: відкрий подію, і застосунок запитає тебе про століття.
+Les voir dans « ✅ Contrôle de la base » ¦ Посмотреть их в «✅ Проверка базы» ¦ Переглянути їх у «✅ Перевірка бази»
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Нужно подтверждение нотариуса: наследники есть только в одной ветви семьи. ¦ Треба підтвердити в нотаріуса: спадкоємців має лише одна гілка родини.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Нужно подтверждение нотариуса: один из наследников относится к обеим сторонам семьи. ¦ Треба підтвердити в нотаріуса: один спадкоємець походить з обох боків родини.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Нужно подтверждение нотариуса: супруг(а) делит наследство с отцом или матерью умершего. ¦ Треба підтвердити в нотаріуса: чоловік або дружина ділить спадщину з батьком або матір’ю померлої людини.
+À confirmer ¦ Требует подтверждения ¦ Потребує підтвердження
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Этот проект был сохранён в другом окне: здесь ничего не записывается. ¦ Цей проєкт збережено в іншому вікні: тут нічого не записується.
+{name} (version remplacée) ¦ {name} (заменённая версия) ¦ {name} (замінена версія)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Этот проект был сохранён в другом окне. ¦ Цей проєкт збережено в іншому вікні.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Этот проект был сохранён в другом окне в {h}:{min}. ¦ Цей проєкт збережено в іншому вікні о {h}:{min}.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Этот проект был сохранён в другом окне {date} в {h}:{min}. ¦ Цей проєкт збережено в іншому вікні {date} о {h}:{min}.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Ничего не сохраняется, пока ты не сделаешь выбор. ¦ Нічого не зберігається, доки не зробиш вибір.
+Garder les deux (enregistrer une copie) ¦ Оставить обе (сохранить копию) ¦ Залишити обидві (зберегти копію)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ То, что ты видишь здесь, уйдёт в копию; другая версия не изменится. ¦ Те, що ти бачиш тут, піде в копію; інша версія не зміниться.
+Remplacer par ce que je vois ici ¦ Заменить тем, что я вижу здесь ¦ Замінити тим, що я бачу тут
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Другая версия остаётся в списке отдельно. ¦ Інша версія залишається у списку окремо.
+Prendre l’autre version ¦ Взять другую версию ¦ Взяти іншу версію
+La tienne reste dans la liste, à part. ¦ Твоя остаётся в списке отдельно. ¦ Твоя залишається у списку окремо.
+Tes derniers changements d’ici sont abandonnés. ¦ Твои последние изменения здесь отбрасываются. ¦ Твої останні зміни тут відкидаються.
+L’autre version est gardée sous « {name} ». ¦ Другая версия сохранена под именем «{name}». ¦ Іншу версію збережено під назвою «{name}».
+Tu travailles maintenant sur la copie « {name} ». ¦ Теперь ты работаешь с копией «{name}». ¦ Тепер ти працюєш із копією «{name}».
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Вот другая версия. Твоя сохранена под именем «{name}». ¦ Ось інша версія. Твою збережено під назвою «{name}».
+{name} (ma version) ¦ {name} (моя версия) ¦ {name} (моя версія)
+La tienne reste dans 🕘 Versions. ¦ Твоя остаётся в разделе 🕘 Версии. ¦ Твоя залишається в 🕘 Версії.
+L’autre version reste dans 🕘 Versions. ¦ Другая версия остаётся в разделе 🕘 Версии. ¦ Інша версія залишається в 🕘 Версії.
+La tienne est gardée comme une carte à part. ¦ Твоя сохранена как отдельная карта. ¦ Твою збережено як окрему мапу.
+L’autre version est gardée comme une carte à part. ¦ Другая версия сохранена как отдельная карта. ¦ Іншу версію збережено як окрему мапу.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Твои сохранённые графики и диаграммы в одном месте. ¦ Твої збережені графіки та діаграми в одному місці.
+Trier : mon ordre ¦ Сортировать: мой порядок ¦ Сортувати: мій порядок
+Aucun graphique enregistré. ¦ Сохранённых графиков нет. ¦ Немає збережених графіків.
+Rien d’enregistré pour l’instant. ¦ Пока ничего не сохранено. ¦ Поки що нічого не збережено.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Настрой график и сохрани его (💾) или создай диаграмму. ¦ Налаштуй графік і збережи його (💾) або створи діаграму.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Вид сохранён. Он есть в разделе «Сохранённые». ¦ Вигляд збережено. Його можна знайти в «Збережені».
+Sa chaleur : alerte à partir de (°C) ¦ Жара: предупреждать начиная с (°C) ¦ Спека для тварини: попереджати від (°C)
+Son froid : alerte en dessous de (°C) ¦ Холод: предупреждать ниже (°C) ¦ Холод для тварини: попереджати нижче (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Пусто: пороги из настроек ({h} °C и {f} °C), их нужно подобрать под животное. ¦ Порожньо: діють пороги з налаштувань ({h} °C і {f} °C), їх варто підібрати під тварину.
+Pas encore de prévisions gardées pour ce lieu. ¦ Для этого места ещё нет сохранённого прогноза. ¦ Для цього місця ще немає збережених прогнозів.
+Les prévisions gardées sont trop anciennes. ¦ Сохранённый прогноз слишком старый. ¦ Збережені прогнози застаріли.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Ни сегодня, ни в следующие два дня ничего особенного. ¦ Ні сьогодні, ні в наступні два дні немає про що попереджати.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Посмотреть погоду на ближайшие дни ↗ ¦ 🌡 Переглянути погоду на найближчі дні ↗
+📍 Changer de lieu ¦ 📍 Сменить место ¦ 📍 Змінити місце
+📍 Choisir le lieu ¦ 📍 Выбрать место ¦ 📍 Вибрати місце
+Choisis d’abord le lieu des prévisions. ¦ Сначала выбери место для прогноза. ¦ Спочатку вибери місце для прогнозу.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ У этого места ещё нет положения на карте: дополни его или выбери другое. ¦ Це місце ще не має позначки на мапі: доповни його або вибери інше.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Что отправляется: только положение места «{l}», округлённое примерно до 1 км, в MET Norway, когда ты нажимаешь. ¦ Що надсилається: лише розташування місця «{l}», округлене приблизно до 1 км, до MET Norway, коли ти натискаєш.
+Prévisions de MET Norway du {d} à {h}. ¦ Прогноз MET Norway от {d}, {h}. ¦ Прогноз MET Norway від {d}, {h}.
+Demandées le {d} à {h}. ¦ Запрошено {d} в {h}. ¦ Запитано {d} о {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway объявляет о прекращении работы этой версии своей службы: понадобится обновление приложения. ¦ MET Norway повідомляє про припинення цієї версії своєї служби: знадобиться оновлення застосунку.
+D’après les données de MET Norway (CC BY 4.0) ¦ По данным MET Norway (CC BY 4.0) ¦ За даними MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Этот прогноз ещё актуален: новый MET Norway выдаст после {h}. ¦ Цей прогноз ще актуальний: новий MET Norway надасть після {h}.
+Le lieu des prévisions ¦ Место для прогноза ¦ Місце для прогнозу
+Prévisions météo ¦ Прогноз погоды ¦ Прогноз погоди
+Impossible ici : PHP n’a pas l’extension curl. ¦ Здесь это невозможно: в PHP нет расширения curl. ¦ Тут неможливо: у PHP немає розширення curl.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ Ответ MET Norway не читается: попробуй позже. ¦ Відповідь MET Norway неможливо прочитати: спробуй пізніше.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway получает слишком много запросов: попробуй позже. ¦ MET Norway отримує забагато запитів: спробуй пізніше.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway сейчас не выдаёт прогноз: попробуй позже. ¦ MET Norway зараз не надає прогнозів: спробуй пізніше.
+Liste des thèmes remise comme au départ ¦ Список тем возвращён к исходному ¦ Список тем повернуто як було
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Клавиши этого инструмента настраиваются вместе со всеми остальными сочетаниями в разделе Настройки → Горячие клавиши. ¦ Клавіші цього інструмента налаштовуються разом з усіма іншими скороченнями в Налаштування → Комбінації клавіш.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Настроить сочетания клавиш для «{nom}» ¦ ⌨️ Налаштувати скорочення для «{nom}»
+Tout ce que « Je veux… » connaît ¦ Всё, что знает «Я хочу…» ¦ Усе, що знає «Я хочу…»
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Приложение предлагает экранов и инструментов: {n}. «Я хочу…» умеет открывать из них: {m}. ¦ Екранів та інструментів у застосунку: {n}. «Я хочу…» вміє відкрити з них: {m}.
+tout y est ¦ всё на месте ¦ тут є все
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Различных запросов, которые он знает: {n}, из них записанных по одному: {m}. ¦ Різних запитів, які тут відомі: {n}, з них записаних по одному: {m}.
+ces réglages de « Je veux… » ¦ эти настройки «Я хочу…» ¦ ці налаштування «Я хочу…»
+Réglage de « Je veux… » appliqué ¦ Настройка «Я хочу…» применена ¦ Налаштування «Я хочу…» застосовано
+les réglages de « Je veux… » ¦ настройки «Я хочу…» ¦ налаштування «Я хочу…»
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ На панели управления. Его можно перемещать, как другие блоки. ¦ На панелі керування. Його можна переміщати так само, як інші блоки.
+Widget posé en haut du tableau de bord ¦ Виджет помещён вверху панели управления ¦ Віджет розміщено вгорі панелі керування
+Widget retiré du tableau de bord ¦ Виджет убран с панели управления ¦ Віджет прибрано з панелі керування
+{screen} : ses réglages ¦ {screen}: настройки ¦ {screen}: налаштування цього екрана
+⚙️ Un autre réglage ¦ ⚙️ Другая настройка ¦ ⚙️ Інше налаштування
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Квадраты вверху: живые люди скрыты ¦ ⬛ Квадратики вгорі: живих людей приховано
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Слушать: скорость чтения ¦ 🎧 Слухати: швидкість читання
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Карта: показ старых границ ¦ 🗺 Мапа: показані старі кордони
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Карта: сравнение двух подложек ¦ 🗺 Мапа: порівняння двох фонів
+🗺 Carte : les cartes postales ¦ 🗺 Карта: почтовые открытки ¦ 🗺 Мапа: листівки
+🗺 Carte : les photos des lieux ¦ 🗺 Карта: фото мест ¦ 🗺 Мапа: фото місць
+🏛 Musée : la lumière ¦ 🏛 Музей: освещение ¦ 🏛 Музей: освітлення
+🏛 Musée : la visite facile ¦ 🏛 Музей: простое посещение ¦ 🏛 Музей: спрощений огляд
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Музей: размер текста в простом посещении ¦ 🏛 Музей: розмір тексту спрощеного огляду
+🏛 Musée : la visite facile en sombre ¦ 🏛 Музей: простое посещение в тёмном оформлении ¦ 🏛 Музей: спрощений огляд у темних кольорах
+🏛 Musée : la musique ¦ 🏛 Музей: музыка ¦ 🏛 Музей: музика
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Галереи в списках: цветные или чёрно-белые ¦ 🖼 Галереї у списках: кольорові чи чорно-білі
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Разделённый экран: рядом или друг под другом ¦ ◫ Розділений екран: поруч або одна під одною
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Разделённый экран: ширина второй половины ¦ ◫ Розділений екран: ширина другої половини
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Разделённый экран: высота второй половины ¦ ◫ Розділений екран: висота другої половини
+🎲 Jeux de famille : tes choix ¦ 🎲 Семейные игры: твои настройки ¦ 🎲 Родинні ігри: твій вибір
+🎲 Labyrinthe : tes choix ¦ 🎲 Лабиринт: твои настройки ¦ 🎲 Лабіринт: твій вибір
+🎲 Puzzle : tes choix ¦ 🎲 Пазл: твои настройки ¦ 🎲 Пазл: твій вибір
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Карточные игры: твоя картинка на рубашке карт ¦ 🎲 Карткові ігри: твоя картинка на звороті карт
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Режим для бабушек и дедушек: настройки этого компьютера ¦ 🧓 Режим для дідуся й бабусі: налаштування цього комп’ютера
+📜 Transcription des actes ¦ 📜 Расшифровка записей актов ¦ 📜 Транскрипція актів
+💎 Trésors ¦ 💎 Сокровища ¦ 💎 Скарби
+📊 Données et idées ¦ 📊 Данные и идеи ¦ 📊 Дані та ідеї
+🧭 Menus, colonne et barres ¦ 🧭 Меню, боковая колонка и панели ¦ 🧭 Меню, колонка та панелі
+🗺 Cartes et lieux ¦ 🗺 Карты и места ¦ 🗺 Мапи та місця
+📊 Arbres et diagrammes ¦ 📊 Деревья и диаграммы ¦ 📊 Дерева та діаграми
+🖼 Photos et images ¦ 🖼 Фото и изображения ¦ 🖼 Фото та зображення
+🎬 Son, vidéo et présentations ¦ 🎬 Звук, видео и презентации ¦ 🎬 Звук, відео та презентації
+📐 Documents et mise en page ¦ 📐 Документы и вёрстка ¦ 📐 Документи та макет сторінки
+🗂 Sources et archives ¦ 🗂 Источники и архивы ¦ 🗂 Джерела та архіви
+⚖️ Dossiers et cousinade ¦ ⚖️ Досье и семейная встреча ¦ ⚖️ Теки та родинна зустріч
+👤 Les fiches ¦ 👤 Карточки ¦ 👤 Картки
+🔎 Recherche et listes ¦ 🔎 Исследования и списки ¦ 🔎 Дослідження та списки
+🎲 Jeux ¦ 🎲 Игры ¦ 🎲 Ігри
+📚 Recueils, artistes et site ¦ 📚 Сборники, артисты и сайт ¦ 📚 Збірники, митці та сайт
+🏠 Tableau de bord et outils ¦ 🏠 Панель управления и инструменты ¦ 🏠 Панель керування та інструменти
+⚙️ Autres écrans ¦ ⚙️ Другие экраны ¦ ⚙️ Інші екрани
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — показывается на всех карточках (задано в Настройках) ¦ — показано на всіх картках (задано в Налаштуваннях)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Как показать дерево пожилому человеку (режим для бабушек и дедушек)? ¦ Як показати дерево літній людині (режим для дідуся й бабусі)?
+Mode grand-parent : lecture seule ¦ Режим для бабушек и дедушек: только чтение ¦ Режим для дідуся й бабусі: лише читання
+Sénégal et Gambie ¦ Сенегал и Гамбия ¦ Сенегал і Гамбія
+Haïti et République dominicaine ¦ Гаити и Доминиканская Республика ¦ Гаїті та Домініканська Республіка
+Malaisie, Singapour et Brunei ¦ Малайзия, Сингапур и Бруней ¦ Малайзія, Сінгапур і Бруней
+Israël et Palestine ¦ Израиль и Палестина ¦ Ізраїль і Палестина
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Страны Персидского залива (Саудовская Аравия, Эмираты, Кувейт, Бахрейн, Катар, Оман) ¦ Країни Перської затоки (Саудівська Аравія, Емірати, Кувейт, Бахрейн, Катар, Оман)
+Afrique du Sud et Lesotho ¦ Южная Африка и Лесото ¦ Південно-Африканська Республіка та Лесото
+Jersey et Guernesey ¦ Джерси и Гернси ¦ Джерсі та Гернсі
+Samoa américaines, Guam et Mariannes ¦ Американское Самоа, Гуам и Марианские острова ¦ Американське Самоа, Гуам і Маріанські острови
+Voir lesquels sont prêts ¦ Посмотреть, какие готовы ¦ Подивитися, які готові
+Tout ce continent (≈ {s}) ¦ Весь этот континент (≈ {s}) ¦ Увесь цей континент (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Ни одной страны этого континента пока нет в сети. ¦ Жодна країна цього континенту ще не доступна онлайн.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ Стран пока нет в сети: {n}. Они пропущены. ¦ Країн, яких ще немає онлайн: {n}. Їх пропущено.
+=date avec une année à deux chiffres ¦ дата с двузначным годом|даты с двузначным годом|дат с двузначным годом ¦ дата з роком із двох цифр|дати з роком із двох цифр|дат із роком із двох цифр
+=diagramme ¦ диаграмма|диаграммы|диаграмм ¦ діаграма|діаграми|діаграм
+=graphique ¦ график|графика|графиков ¦ графік|графіки|графіків
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ База откладывается в сторону на 30 дней: ты можешь вернуть её. По истечении этого срока она стирается. Медиафайлы не затрагиваются. ¦ Базу відкладено окремо на 30 днів: ти можеш її повернути. Після цього строку її буде стерто. Медіафайли не зачіпаються.
+Supprimer la base « {name} » ? ¦ Удалить базу «{name}»? ¦ Видалити базу «{name}»?
+Supprimer la base (gardée 30 jours) ¦ Удалить базу (хранится 30 дней) ¦ Видалити базу (зберігається 30 днів)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Приложение больше не может её прочитать. Вот твоя последняя исправная копия, только что проверенная. ¦ Застосунок більше не може її прочитати. Ось твоя остання справна копія, щойно перевірена.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ Карточка «{b}» будет объединена с «{a}»: всё, что с ней связано, перейдёт к «{a}», затем эта карточка исчезнет. Это можно будет отменить. ¦ «{b}» буде об’єднано з «{a}»: усе пов’язане перейде до «{a}», а потім приєднана картка зникне. Це можна буде скасувати.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Животное: уход, часть раздела «Здоровье» (напоминания, глистогонные, лечение, анализы, корм) ¦ 🩺 Тварина: догляд, частина розділу «Здоров’я» (нагадування, дегельмінтизація, лікування, аналізи, харчування)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ предупреждение заранее · ✗ подключение, когда ты нажимаешь ¦ ✓ попереджено заздалегідь · ✗ з’єднання, коли ти натискаєш
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Для животных, живущих на улице: погода на ближайшие дни, по запросу при нажатии, и предупреждение о жаре или заморозках. ¦ Для тварин, які живуть надворі: погода на найближчі дні, запитується натисканням, і попередження про спеку чи мороз.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : почти прямые углы, тонкие линии, лёгкая бумажная фактура за страницами. Для кремового фона выбери тему «Бумажный архив» (Настройки → Тема и цвета → Тема). ¦ : майже прямі кути, тонкі лінії, легка зернистість паперу за сторінками. Щоб мати кремовий фон, вибери тему «Паперовий архів» (Налаштування → Тема та кольори → Тема).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Включи квадрат 🎧 Слушать (Настройки → Меню и колонка → Кнопки сверху). ¦ Увімкни квадрат 🎧 Слухати (Налаштування → Меню та колонка → Кнопки вгорі).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Влияет на внутренние отступы и промежутки между блоками. 100 % = как раньше. «Размер текста» из «Тема и цвета» остаётся отдельной настройкой и добавляется к этому; левая колонка с настройкой «Компактно» (вкладка «Столбец») сохраняет свой размер: Плотность на неё не влияет. ¦ Впливає на внутрішні поля та відстань між блоками. 100 % = як раніше. «Розмір тексту» з «Тема та кольори» — окреме налаштування, яке додається; ліва колонка з параметром «Компактно» (вкладка «Стовпець») зберігає власний розмір: «Щільність» її не зачіпає.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Своих фигур пока нет. Создай фигуру в разделе Настройки → Портреты и аватары → «＋ Новая форма…» или в «Мои фигуры» на доске. ¦ Поки що власних фігур немає. Створи її в Налаштування → Портрети та аватари → «＋ Нова форма…» або в «Мої фігури» на дошці.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Перемотать вперёд на {time} (настраивается в разделе Настройки → Просмотрщик и плеер) ¦ Перемотати вперед на {time} (налаштовується в Налаштування → Переглядач і програвач)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Бледно-голубой = как раньше · серый · основной цвет (меняется вместе с ним) · сепия · цвет линий твоей темы (✎ Мои темы) · свой цвет. ¦ Блідо-блакитний = як раніше · сірий · основний колір (змінюється разом із ним) · сепія · колір ліній твоєї теми (✎ Мої теми) · власний колір.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ То, что видно за блоками, на всех страницах. Фон остаётся очень бледным, чтобы не мешать чтению; цвет бумаги берётся из темы. ¦ Те, що видно за блоками, на всіх сторінках. Фон лишається дуже блідим, щоб ніколи не заважати читанню; колір паперу береться з теми.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Это также цвета круглых портретов (Настройки → Портреты и аватары: меню выбора, списки). Если изменить их здесь, они изменятся везде. ¦ Це також кольори круглих портретів (Налаштування → Портрети та аватари: меню вибору, списки). Зміна тут змінює їх усюди.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Этого расширенного инструмента нет в режиме для бабушек и дедушек. ¦ Цього додаткового інструмента немає в режимі для дідуся й бабусі.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Плотность: просторная, обычная или компактная (та же настройка, что Настройки → Формы и размеры → Плотность; уже существовала) ¦ Щільність: простора, звичайна або компактна (те саме налаштування, що й Налаштування → Форми та розміри → Щільність; уже було)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Толстые линии чётко разделяют блоки (полезно, если ты плохо видишь); тонкие линии облегчают страницы со множеством рамок. Их цвет следует цветам из «Тема и цвета»; своя тема с собственными линиями (Настройки → Тема и цвета → Тема) сохраняет свои. ¦ Товсті лінії чітко розділяють блоки (корисно, якщо ти погано бачиш); тонкі лінії полегшують сторінки, повні рамок. Їхній колір відповідає кольорам із «Тема та кольори»; твоя власна тема зі своїми лініями (Налаштування → Тема та кольори → Тема) зберігає їх.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Она берёт основной цвет из «Тема и цвета» (красный становится бледно-красным). Насыщенный цвет невозможно не заметить; бледный позволяет читать серый текст и значки. ¦ Вона бере основний колір із «Тема та кольори» (червоний стає блідо-червоним). Насичений колір неможливо не помітити; блідий дає змогу читати сірий текст і значки.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Находится вверху справа, для всех, кто открывает эту генеалогию (место: Настройки → Меню и колонка → Кнопки сверху). ¦ Вона вгорі праворуч для кожного, хто відкриває цю генеалогію (де її місце: Налаштування → Меню та колонка → Кнопки вгорі).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Никогда на веб-сайте, при обмене с семьёй, в пакетах, книгах, режиме для бабушек и дедушек и в играх. ¦ Ніколи на вебсайті, у спільному доступі для родини, у пакетах, у книгах, у режимі для дідуся й бабусі чи в іграх.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Калькулятор открывается также клавишами {x} (изменить: Настройки → Ярлыки). Его место среди кнопок сверху: Настройки → Меню и колонка → Кнопки сверху. ¦ Калькулятор також відкривається через {x} (змінити можна в Налаштування → Ярлики). Його місце серед кнопок угорі: Налаштування → Меню та колонка → Кнопки вгорі.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Высота и поля кнопок: в большие легче попасть, особенно на планшете; маленькие оставляют больше места для содержимого. Размер букв остаётся тем, что задан в «Тема и цвета». ¦ Висота й внутрішні відступи кнопок: у великі легше влучити, особливо на планшеті; малі залишають більше місця для вмісту. Розмір літер лишається таким, як у «Тема та кольори».
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Одна тема днём и ночью: та, что выбрана в списке «Тема». ¦ Та сама тема вдень і вночі: вибрана у списку «Тема».
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Тема: светлая, тёмная или по расписанию, твои темы, основной цвет, выделенный текст и полосы прокрутки ¦ Тема: світла, темна або за розкладом, твої теми, основний колір, виділений текст і смуги прокручування
+Le thème choisi dans la liste « Thème » ¦ Тема, выбранная в списке «Тема» ¦ Тема, вибрана у списку «Тема»
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Второстепенные кнопки (Отмена, Изменить, ＋ Добавить…); главная кнопка всегда остаётся залитой основным цветом из «Тема и цвета». ¦ Другорядні кнопки (Скасувати, Змінити, ＋ Додати…); головна кнопка завжди залита основним кольором із «Тема та кольори».
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ Темы, предлагаемые в списке «Тема»: отметь те, что нужно показывать, и расставь их, перетаскивая ⠿ (или ↑ ↓). Темы приложения нельзя удалить: сними отметку, чтобы скрыть их. Твои темы (★, лежат в «✎ Мои темы») можно изменять, переименовывать, дублировать и экспортировать. ¦ Теми, запропоновані у списку «Тема»: познач ті, які треба показувати, і впорядкуй їх, перетягуючи ⠿ (або ↑ ↓). Теми застосунку не видаляються: зніми позначку, щоб приховати їх. Твої (★, зібрані в «✎ Мої теми») можна змінювати, перейменовувати, дублювати, експортувати.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Линии, тени и углы карточек людей и животных: блоки, кнопки, поля. Остальное приложение не меняется; цвета и шрифт остаются такими, как в «Тема и цвета». ¦ Лінії, тіні та кути карток людей і тварин: блоки, кнопки, поля. Решта застосунку не змінюється; кольори та шрифт лишаються такими, як у «Тема та кольори».
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Промежуток между двумя разделами вдвое больше промежутка между двумя блоками: он следует за A2 Плотность. Полоса берёт основной цвет из «Тема и цвета», который всегда имеет приоритет. ¦ Відстань між двома розділами дорівнює двом проміжкам між блоками: вона залежить від A2 «Щільність». Смуга бере основний колір із «Тема та кольори», який завжди має перевагу.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Монтаж, звук, ретушь, вёрстка, рисование, презентация, таблицы, текстовый редактор, веб-сайт…: твои клавиши, инструмент за инструментом. ¦ Монтаж, звук, ретуш, верстка, малювання, презентація, електронні таблиці, текстовий редактор, вебсайт…: твої власні клавіші, інструмент за інструментом.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ В режиме для бабушек и дедушек нет экскурсии: вернись в полный режим (кнопка сверху), затем ❓ Помощь → «▶ Экскурсия». ¦ У режимі для дідуся й бабусі немає екскурсії: повернися до повного режиму (кнопка вгорі), потім ❓ Довідка → «▶ Екскурсія».
+Pas en mode consultation ni en mode grand-parent. ¦ Недоступно в режиме просмотра и в режиме для бабушек и дедушек. ¦ Недоступно в режимі перегляду та в режимі для дідуся й бабусі.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Для человека, которого ещё нет в базе, или чтобы начать с карточки и изменить какую-то деталь. Сайты открываются в твоём браузере; их выбор и порядок настраиваются в разделе Настройки → Карточки людей и животных → Интернет. ¦ Для людини, якої ще немає в базі, або щоб почати з картки й змінити якусь деталь. Сайти відкриваються у твоєму браузері; їх вибір і порядок налаштовуються в Налаштування → Картки людей і тварин → Інтернет.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Занимает больше места по высоте; без фото полоса берёт основной цвет (Настройки → Тема и цвета). ¦ Займає більше місця по висоті; без фото смуга бере основний колір (Налаштування → Тема та кольори).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Темы, цвет, типографика, порядок меню и порядок списков. Всё хранится в этом браузере. ¦ Теми, колір, типографіка, порядок меню та порядок списків. Усе зберігається в цьому браузері.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Настрой их в разделе Настройки → Карточки людей и животных → Интернет. ¦ Налаштуй їх у Налаштування → Картки людей і тварин → Інтернет.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Настройка сохранена для всех карточек (исключение можно задать в разделе Настройки → Карточки людей и животных → Интернет). ¦ Налаштування збережено для всіх карток (виняток можна зробити в Налаштування → Картки людей і тварин → Інтернет).
+Selon le thème ¦ По теме ¦ Відповідно до теми
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Тема «{name}» создана: она в списке «Тема», в «✎ Мои темы». ¦ Тему «{name}» створено: вона у списку «Тема», у «✎ Мої теми».
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Тема «{name}» импортирована: выбери её в списке «Тема». ¦ Тему «{name}» імпортовано: вибери її у списку «Тема».
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Тема задаёт цвета всего приложения: основной цвет, фон страницы, панелей, карт и их заголовков, текст и окружающие линии (цвет и толщину). Создай свою на основе существующей темы: она добавится в список «Тема», в «✎ Мои темы». ¦ Тема задає кольори всього застосунку: основний колір, фон сторінки, панелей, плиток та їхніх заголовків, текст і лінії навколо (колір і товщину). Створи свою на основі наявної теми: вона додасться до списку «Тема», у «✎ Мої теми».
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Полоса основного цвета (из «Тема и цвета»), заголовок белым. ¦ Смуга основного кольору (з «Тема та кольори») з білим заголовком.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Фото оживляет карточку. Без него его место занимают инициалы (полоса берёт основной цвет из «Тема и цвета»). ¦ Фото оживляє картку. Без нього його місце займають ініціали (смуга бере основний колір із «Тема та кольори»).
+le thème, la couleur principale, la police, la taille du texte… ¦ тема, основной цвет, шрифт, размер текста… ¦ тему, основний колір, шрифт, розмір тексту…
+tes thèmes et leur ordre ¦ твои темы и их порядок ¦ твої теми та їхній порядок
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Файл готов: элементов — {n} (из твоего дерева: {p}) ¦ 📤 Файл готовий: елементів — {n} (із твого дерева: {p})
+📤 Partager « {n} » ¦ 📤 Поделиться «{n}» ¦ 📤 Поділитися «{n}»
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Управление темами ({n}) ¦ ⚙️ Керувати темами ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Человек № 1 (Sosa 1): <b>{name}</b>{why}. Чтобы выбрать другого: Настройки → Карточки людей и животных → Номера и замок. ¦ ⭐ Людина №1 (Sosa 1): <b>{name}</b>{why}. Щоб вибрати іншу: Налаштування → Картки людей і тварин → Номери й замок.
+📤 Partager, imprimer — « {name} » ¦ 📤 Поделиться, напечатать — «{name}» ¦ 📤 Поділитися, надрукувати — «{name}»
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Корзины → 📤 Поделиться → Отправить на аккаунт семейного сайта ¦ 🧺 Кошики → 📤 Поділитися → Надіслати на обліковий запис родинного сайту
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Нет человека № 1 (Sosa): выбери его в разделе Настройки → Карточки людей и животных → Номера и замок. ¦ Немає людини №1 (Sosa): вибери її в Налаштування → Картки людей і тварин → Номери й замок.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Нет человека № 1 (Sosa): сначала выбери его (Настройки → Карточки людей и животных → Номера и замок). ¦ Немає людини №1 (Sosa): спершу вибери її (Налаштування → Картки людей і тварин → Номери й замок).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Сначала выбери свой de cujus (Sosa № 1): Настройки → Карточки людей и животных → Номера и замок. ¦ Спершу вибери свого пробанда (Sosa №1): Налаштування → Картки людей і тварин → Номери й замок.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Блок располагается так же, как остальные: Настройки → Карточки людей и животных → Разделы и блоки. ¦ Блок розміщується так само, як інші: Налаштування → Картки людей і тварин → Розділи й блоки.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Наследственные дела не показываются в режиме просмотра и в режиме для бабушек и дедушек. ¦ Спадкові справи не показуються в режимі перегляду та в режимі для дідуся й бабусі.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Вкладка «🐾 Наблюдение за животными» скрыта. Чтобы показать её: Настройки → Меню и колонка → Меню. ¦ Вкладку «🐾 Спостереження за тваринами» приховано. Щоб показати її: Налаштування → Меню та колонка → Меню.
+Ouvrir les réglages (Thème et couleurs) ¦ Открыть настройки (Тема и цвета) ¦ Відкрити налаштування (Тема та кольори)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Несколько применений сразу: Настройки → Меню и колонка → Показанные экраны. ¦ Кілька способів використання одразу: Налаштування → Меню та колонка → Показані екрани.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Можно будет передумать: Настройки → Меню и колонка → Показанные экраны → «⚖️ Где хранить дела». Уже открытые дела сами никуда не переместятся. ¦ Можна передумати: Налаштування → Меню та колонка → Показані екрани → «⚖️ Де зберігати справи». Уже відкриті справи самі не переміщуються.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ «Мои сайты» в «Искать в интернете» (Настройки → Карточки людей и животных → Интернет) ¦ «Мої сайти» в «Шукати в інтернеті» (Налаштування → Картки людей і тварин → Інтернет)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Всё можно изменить: Настройки → Меню и колонка → Показанные экраны. ¦ ℹ️ Нічого не зафіксовано назавжди: Налаштування → Меню та колонка → Показані екрани.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Отслеживание рейсов: без ключа — 500 запросов в день. Бесплатный ключ даёт больше. ¦ Відстеження рейсів: без ключа — 500 запитів на день. Безкоштовний ключ дає більше.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ На adsb.lol/mmb: создай свой ключ. Имя заголовка: x-api-key. ¦ На adsb.lol/mmb: створи свій ключ. Назва заголовка: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Войди в Mapillary, открой «Developers», зарегистрируй приложение: скопируй «Client Token» (MLY|…). Нужно быть не моложе 16 лет. ¦ Увійди в Mapillary, відкрий «Developers», зареєструй застосунок: скопіюй «Client Token» (MLY|…). Тобі має бути щонайменше 16 років.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ Фото CC BY-SA (если Mapillary не указывает иное) ¦ Фото CC BY-SA (якщо Mapillary не вказує інше)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Платный ключ публичного сервера или свой сервер, бесплатный и без ключа ¦ Платний ключ публічного сервера або власний сервер, безкоштовний і без ключа
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Публичный сервер: купи ключ на portal.libretranslate.com. Свой сервер: достаточно его адреса, без ключа. ¦ Публічний сервер: купи ключ на portal.libretranslate.com. Твій сервер: достатньо його адреси, без ключа.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Отправленное и ответы хранятся 30 дней для контроля злоупотреблений (кроме режима «нулевого хранения» или требования закона) ¦ Надіслане та відповіді зберігаються 30 днів для виявлення зловживань (крім «нульового зберігання» або вимоги закону)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ В зависимости от твоего тарифа отправляемые данные могут использоваться для обучения: проверь это и откажись в своём аккаунте Mistral. Модели «labs» могут использовать их всегда: приложение их исключает. ¦ Залежно від твого тарифу надіслане тобою може використовуватися для навчання моделей: перевір і відмовся у своєму обліковому записі Mistral. Моделі «labs» можуть використовувати його завжди: застосунок їх не пропонує.
+Remis en place ¦ Возвращено на место ¦ Повернуто на місце
+📎 Une photo de l’acte (facultatif) ¦ 📎 Фото записи акта (необязательно) ¦ 📎 Фото актового запису (необов’язково)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Животное: разведение (течка, помёт, кладка яиц, дойка) ¦ 🐣 Тварина: розмноження (тічка, приплід, відкладання яєць, доїння)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Животное: повседневное (возраст, прогулки, дрессировка, присмотр, объявление) ¦ 🏡 Тварина: щоденне (вік, прогулянки, дресирування, перетримка, плакат)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Тёмная тема переводит всё приложение в тёмный режим (светлый текст на тёмном фоне), как тема «Тёмный». ¦ Темна тема переводить увесь застосунок у темний режим (світлий текст на темному тлі), як тема «Темний».
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Фото улицы рядом с местом или домом. Отправляется: местоположение. ¦ Фото вулиці поблизу місця чи будинку. Надсилається: координати.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Название и значок появляются на верхней панели. Чтобы переставить или скрыть эту вкладку среди других: Настройки → Меню и колонка → Меню. ¦ Назва та значок з’являються у верхній панелі. Щоб перемістити або приховати вкладку серед інших: Налаштування → Меню та колонка → Меню.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Этот блокнот закрыт: открой его своим паролем восстановления или своим листом (Настройки → Автоматическая резервная копия). Ничего не изменено. ¦ Цей блокнот замкнений: відкрий його своїм резервним паролем або своїм аркушем (Налаштування → Автоматична резервна копія). Нічого не змінено.
+Le parcours scolaire ¦ Школьный путь ¦ Шкільні роки
+Valeur des objets ¦ Стоимость вещей ¦ Вартість речей

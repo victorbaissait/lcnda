@@ -1,0 +1,523 @@
+fr ¦ ro
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ mai puțin de un minut
+moins d’un jour ¦ mai puțin de o zi
+la valeur de {n} ¦ valoarea lui {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Unele elemente confidențiale nu s-ar deschide pe alt calculator
+Choisir un mot de passe ¦ Alege o parolă
+Dans ta sauvegarde, mais sous clé : {list}. ¦ În copia ta de rezervă, dar sub cheie: {list}.
+Pareil pour {list}. ¦ La fel pentru {list}.
+Choisir un mot de passe de secours ¦ Alege o parolă de recuperare
+Mot de passe de secours en place ¦ Parola de recuperare este stabilită
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Cu parola ta de recuperare sau cu foaia ta.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Copiile de rezervă făcute înainte de ea rămân încuiate în altă parte.
+Fermé ailleurs, à ta demande : {list}. ¦ Încuiate în altă parte, la cererea ta: {list}.
+Feuille de secours : ¦ Foaia de recuperare:
+imprimée ¦ tipărită
+pas encore imprimée ¦ încă netipărită
+Te souviens-tu de ton mot de passe de secours ? ¦ Îți mai amintești parola de recuperare?
+Des carnets sont fermés sur cet ordinateur ¦ Unele carnete sunt încuiate pe acest calculator
+Ouvrir mes carnets fermés ¦ Deschide carnetele mele încuiate
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Vin de pe alt calculator, fără parolă de recuperare: se deschid doar acolo.
+Quels carnets s’ouvriront ailleurs ? ¦ Ce carnete se vor deschide în altă parte?
+Au départ, tout est coché. ¦ La început, totul este bifat.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ Cu parola sau cu foaia, totul se va deschide pe alt calculator.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ „Doar aici”: carnetul rămâne în copia de rezervă, dar încuiat oriunde altundeva, chiar și cu parola.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Nu s-ar mai deschide nimic în altă parte: mai bine scoți parola.
+En place depuis le {date}. ¦ Stabilită din {date}.
+Le changer ¦ Schimb-o
+Tes anciennes sauvegardes gardent l’ancien. ¦ Copiile tale de rezervă vechi o păstrează pe cea veche.
+Refaire la feuille ¦ Refă foaia
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Un cod nou. Foaia veche nu mai deschide copiile de rezervă viitoare.
+Vérifier que je m’en souviens ¦ Verifică dacă mi-o amintesc
+L’app te le demande, sans rien bloquer. ¦ Aplicația ți-o cere, fără să blocheze nimic.
+Une fois par an ¦ O dată pe an
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Copiile de rezervă viitoare revin la starea inițială: carnete încuiate în altă parte.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Copia de rezervă nu a putut fi refăcută: fă una cât mai curând.
+Le plus simple : ¦ Cel mai simplu:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 cuvinte fără legătură între ele sau o propoziție scurtă, a ta.
+un nom de ton arbre ({n}) ¦ un nume din arborele tău ({n})
+une année ({n}) ¦ un an ({n})
+Trop facile. ¦ Prea ușoară.
+Moyen. ¦ Medie.
+Très solide. ¦ Foarte puternică.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Asta încearcă un hoț mai întâi: {list}.
+Ajoute un ou deux mots. ¦ Adaugă unul sau două cuvinte.
+Pour le deviner : {d} ¦ Ca să fie ghicită: {d}
+(estimé, à mille essais par seconde) ¦ (estimare, la o mie de încercări pe secundă)
+🔒 Carnets confidentiels ¦ 🔒 Carnete confidențiale
+Un nouveau mot de passe de secours ¦ O parolă de recuperare nouă
+Ton mot de passe de secours ¦ Parola ta de recuperare
+Garder l’ancien ¦ Păstrează-o pe cea veche
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Alege-o pe cea nouă. Cea veche nu ți se cere: carnetele tale sunt deja deschise aici.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Ea încuie o copie a cheii carnetelor tale, păstrată în copia de rezervă. Aici nu se schimbă nimic: carnetele tale se deschid fără să tastezi nimic.
+Propose-moi 5 mots ¦ Propune-mi 5 cuvinte
+Écris d’abord ton mot de passe. ¦ Scrie mai întâi parola.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ E prea ușor de ghicit. Adaugă unul sau două cuvinte.
+Coche la case : c’est le point le plus important. ¦ Bifează căsuța: e punctul cel mai important.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Parola a fost schimbată, copia de rezervă refăcută. Copiile de rezervă vechi o păstrează pe cea veche.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Parola de recuperare a fost salvată, copia de rezervă refăcută.
+Mot de passe changé. ¦ Parola a fost schimbată.
+Mot de passe de secours enregistré. ¦ Parola de recuperare a fost salvată.
+Feuille de secours ¦ Foaie de recuperare
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Ca să-mi deschid carnetele confidențiale pe alt calculator, dacă mi-am uitat parola.
+Installer LCNDA et importer ma sauvegarde. ¦ Instalează LCNDA și importă copia mea de rezervă.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ La „Aceste carnete sunt încuiate”, alege „Ai uitat parola?”.
+Taper ce code. ¦ Scrie acest cod.
+À ranger loin de l’ordinateur ¦ De păstrat departe de calculator
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , cu actele importante sau la cineva de încredere: cu această foaie și cu copia mea de rezervă, carnetele mele pot fi citite.
+Ta feuille de secours ¦ Foaia ta de recuperare
+Ton mot de passe de secours est en place. ¦ Parola ta de recuperare este stabilită.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Mai e un lucru: tipărește-ți foaia, în caz că uiți parola.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Foaia ta este notată ca tipărită: păstreaz-o departe de calculator.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Foaia deja tipărită nu va mai deschide copiile de rezervă viitoare: va trebui să o tipărești pe cea nouă și să o arunci pe cea veche.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Foaia nouă e gata, copia de rezervă refăcută: tipărește-o și aruncă foaia veche.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Foaia nouă e gata: tipărește-o și aruncă foaia veche.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Copiile de rezervă viitoare revin la starea inițială: carnete încuiate în altă parte. Aici nu se schimbă nimic.
+Retirer le mot de passe de secours ¦ Scoate parola de recuperare
+Mot de passe de secours retiré. ¦ Parola de recuperare a fost scoasă.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Nimic nu este blocat: e doar ca să verifici.
+Mot de passe de secours ¦ Parola de recuperare
+Je l’ai oublié : en choisir un autre ¦ Am uitat-o: aleg alta
+Ce n’est pas le bon mot de passe. ¦ Nu e parola bună.
+✓ C’est le bon mot de passe. ¦ ✓ E parola bună.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Niciun carnet încuiat aici: totul se deschide.
+✓ ouvert ¦ ✓ deschis
+🔒 reste fermé ¦ 🔒 rămâne încuiat
+🔒 fermé ¦ 🔒 încuiat
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Aceste carnete sunt încuiate: scrie parola ta de recuperare
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Parolă uitată: ce ți-a mai rămas?
+📄 J’ai ma feuille de secours ¦ 📄 Am foaia mea de recuperare
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Mai am calculatorul vechi și funcționează
+← Je m’en souviens, finalement ¦ ← De fapt, mi-o amintesc
+📄 Tape le code de ta feuille ¦ 📄 Scrie codul de pe foaia ta
+Les 6 groupes de 4 signes ¦ Cele 6 grupe de câte 4 semne
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Nimic nu e pierdut, dacă vechiul calculator încă funcționează
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Deschide LCNDA pe calculatorul vechi: carnetele tale se deschid acolo fără parolă.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Alege o parolă de recuperare nouă: Setări → Copie de siguranță automată.
+Refais une sauvegarde, puis importe-la ici. ¦ Fă o nouă copie de rezervă, apoi importă-o aici.
+Alors personne ne peut les ouvrir ¦ Atunci nimeni nu le poate deschide
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Nici aplicația, nici un specialist: parola nu este scrisă nicăieri. Asta îți protejează carnetele de un hoț.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Rămân păstrate aici, încuiate, în caz că regăsești parola sau foaia.
+Tout le reste de ta généalogie est là. ¦ Tot restul genealogiei tale este aici.
+✓ Des carnets sont ouverts ¦ ✓ Unele carnete sunt deschise
+✓ Tes carnets sont ouverts ¦ ✓ Carnetele tale sunt deschise
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ De acum se vor deschide singure pe acest calculator.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Ți-ai folosit foaia: alege o parolă de recuperare nouă pentru acest calculator.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Cheile tale de servicii, în schimb, nu se deschid niciodată în altă parte: scrie-le din nou în „Cheile mele”.
+Ces carnets sont fermés ¦ Aceste carnete sunt încuiate
+Ouvrir mes carnets ¦ Deschide carnetele mele
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Carnetele tale rămân încuiate. Ca să le deschizi când vrei: Setări → Copie de siguranță automată → „Deschide carnetele mele încuiate”.
+Tape le code de ta feuille. ¦ Scrie codul de pe foaia ta.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Acest cod nu deschide aceste carnete. Compară-l semn cu semn cu foaia.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Nu e parola bună. Nimic nu s-a schimbat, poți încerca din nou. Ai tipărit o foaie de recuperare? Și ea îți deschide carnetele.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Nu e parola bună. Nimic nu s-a schimbat, poți încerca din nou. Verifică majusculele și diacriticele.
+C’est noté. ¦ Am notat.
+L’app ne te le demandera pas. ¦ Aplicația nu ți-o va cere.
+« {name} » s’ouvrira aussi ailleurs. ¦ „{name}” se va deschide și în altă parte.
+« {name} » : ici seulement. ¦ „{name}”: doar aici.
+Cette copie du mot de passe de secours est abîmée. ¦ Această copie a parolei de recuperare este deteriorată.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Nu e destulă memorie liberă ca să verific parola: închide alte programe și încearcă din nou.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Criptarea nu poate fi citită înapoi: nu s-a schimbat nimic.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Alege mai întâi o parolă de recuperare nouă pe acest calculator.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Pe acest calculator nu există parolă de recuperare.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Codul acestei foi nu este pe acest calculator: cere o foaie nouă.
+Seulement sur l’ordinateur principal. ¦ Doar pe calculatorul principal.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Elemente încuiate (carnete confidențiale, locuri secrete, „Pregătește după”): {n}. Parola ta de recuperare sau foaia ta le deschide: Setări → Copie de siguranță automată.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Această versiune nu mai poate fi pusă la loc: nu s-a schimbat nimic.
+quelques jours ¦ câteva zile
+quelques mois ¦ câteva luni
+environ un an ¦ circa un an
+ailleurs aussi ¦ și în altă parte
+ici seulement ¦ doar aici
+un mot trop courant ¦ un cuvânt prea des folosit
+une suite trop simple ¦ un șir prea simplu
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Am înțeles: dacă pierd parola <b>și</b> foaia, nimeni nu va putea deschide aceste carnete în altă parte.
+Généalogie <b>{name}</b>, le {date} ¦ Genealogia <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Protejează carnetele mele confidențiale dacă se pierde calculatorul
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ O parolă de recuperare și o foaie de tipărit: se vor deschide pe alt calculator.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Redeschide carnetele mele confidențiale pe alt calculator
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Cu parola ta de recuperare sau cu codul de pe foaia ta.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Carnetele tale confidențiale, locurile tale secrete și „Pregătește după” sunt și ele acolo, dar criptate: pe alt calculator ai nevoie de parola de recuperare sau de foaia ta (Setări → Copie de siguranță automată).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Carnetele tale confidențiale sunt încuiate în ea: parola ta de recuperare sau foaia ta le va deschide.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Registrul facturilor din această copie nu poate fi citit: cel de aici nu a fost atins.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Registrul facturilor de aici nu poate fi citit: nu a fost atins.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Registrul facturilor nu a putut fi contopit: cel de aici nu a fost atins.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Registrul ofertelor și facturilor: documente puse la loc sau actualizate: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Unele numere de factură există în ambele părți, cu conținut diferit: {numbers}. Cele de aici sunt păstrate așa cum sunt. Celălalt registru este pus separat, de verificat: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Registrul facturilor nu a putut fi copiat (spațiu insuficient?).
+Polices importées remises : {n}. ¦ Fonturi importate puse la loc: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Setările propuse celorlalte dispozitive au fost puse la loc.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Au sosit fonturi importate de pe celălalt calculator.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Nu e destul spațiu ca să pun deoparte baza de date deteriorată: nu s-a schimbat nimic. Eliberează spațiu, apoi încearcă din nou.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Fișierul genealogiei tale este deteriorat (e gol): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Baza de date nu a putut fi pusă deoparte (spațiu insuficient pe disc sau fișier ținut de alt program). Nu a fost mutată.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Baza de date nu poate fi pusă deoparte: nu mai e spațiu pe disc. Nu a fost mutată.
+Impossible de supprimer ce fichier. ¦ Acest fișier nu poate fi șters.
+Cette base n’est plus là. ¦ Această bază de date nu mai este aici.
+La base n’a pas pu être remise : elle reste de côté. ¦ Baza de date nu a putut fi pusă la loc: rămâne deoparte.
+Plus de place sur le disque ¦ Nu mai e spațiu pe disc
+Effacer pour de bon ¦ Șterge definitiv
+Base effacée pour de bon. ¦ Baza de date a fost ștearsă definitiv.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Mai e puțin spațiu pe disc ({size}). Poți șterge baze de date puse deoparte.
+Bases mises de côté ¦ Baze de date puse deoparte
+il reste {n} ¦ rămas: {n}
+sera effacée au prochain démarrage ¦ va fi ștearsă la următoarea pornire
+↶ La remettre ¦ ↶ Pune-o la loc
+🗑 Effacer maintenant ¦ 🗑 Șterge acum
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ După 30 de zile, o bază de date pusă deoparte este ștearsă la următoarea pornire a aplicației.
+Base « {name} » remise. ¦ Baza de date „{name}” a fost pusă la loc.
+Oui, effacer pour de bon ¦ Da, șterge definitiv
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Date și motoare descărcate (aplicația le poate descărca din nou)
+Conversations avec l’assistant IA ¦ Conversații cu asistentul IA
+Copies reçues des cousins (coffre) ¦ Copii primite de la veri (seif)
+Archives de dossiers de succession ¦ Arhive ale dosarelor de succesiune
+Autres bases rangées à côté (bases de test) ¦ Alte baze de date păstrate alături (baze de test)
+Réglages et mots de passe de publication du site ¦ Setări și parole pentru publicarea site-ului
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Fișiere primite în așteptare și originale păstrate câteva zile
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Facturi de verificat ({numbers}): un alt registru este păstrat aici: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Un registru de facturi de verificat este păstrat aici: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Ce conțin copiile tale
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Baza de date, fonturile importate, setările propuse celorlalte dispozitive și registrul ofertelor și facturilor merg odată cu copiile.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Fotografiile și documentele merg cu fișierul .zip, și cu copiile automate dacă „Cu fișierele media” este activat. Registrul facturilor nu iese niciodată necriptat din calculator când o genealogie are parolă.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Modelele de citire automată ({size}) nu sunt în nicio copie: reinstalează-le pe cele descărcate din Setări → Recunoașterea scrisului și copiază tu dosarul {dir}, dacă ai antrenat unele.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Modelele de citire automată nu sunt în nicio copie: se reinstalează din Setări → Recunoașterea scrisului.
+Ce qui n’est dans aucune copie non plus ¦ Ce nu se află nici în vreo copie
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Baza de date deteriorată nu a fost ștearsă. Este păstrată aici: {path}
+Ouverture de la copie… ¦ Se deschide copia…
+Date de la copie : <b>{when}</b> ¦ Data copiei: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Conține: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Va lipsi: tot ce ai făcut după această copie ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Ultima scriere în fișierul deteriorat: {when}.
+Il comptait {n}. ¦ Conținea {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Copii mai recente, dar deteriorate, lăsate deoparte: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Fișierul deteriorat nu va fi șters: va fi pus deoparte în dosarul {path}
+Choisir une autre copie ¦ Alege altă copie
+Base « {name} » mise de côté pendant 30 jours. ¦ Baza de date „{name}” a fost pusă deoparte pentru 30 de zile.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Nu s-a găsit nicio copie bună. Dacă copiile tale sunt pe un stick sau pe un disc, conectează-l, apoi reîncarcă pagina. Fișierul deteriorat nu este atins: {path}
+Ta généalogie n’est pas ouverte. ¦ Genealogia ta nu este deschisă.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Ca să rămână sub cele 500 de cereri pe zi ale adsb.lol (fără cheie), urmărirea zborurilor se oprește: se reia la {h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Ca să rămână sub cele 500 de cereri pe zi ale adsb.lol (fără cheie), urmărirea zborurilor se oprește: se reia mâine la {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol cere să așteptăm (limită atinsă): urmărirea zborurilor se reia la {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol cere să așteptăm (limită atinsă): urmărirea zborurilor se reia mâine la {h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero cere o pauză: repornește recitirea în {s} secunde.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero cere o pauză: repornește trimiterea în {s} secunde.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Modelele „labs” de la Mistral sunt excluse (se pot antrena pe ce trimiți): alege altul.
+Confidentialité (officiel) ¦ Confidențialitate (oficial)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Un minor îl poate folosi doar cu acordul unui părinte.
+regroupée en cases de {r}° ¦ grupată în celule de {r}°
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Trebuie să ai cel puțin 16 ani. Mapillary → Developers → înregistrează o aplicație: copiază „Client Token” (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Server public: o cheie plătită de pe portal.libretranslate.com; serverul tău: gratuit, fără cheie.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Ca să publici una online, Mapillary cere să îi afișezi logoul și un link către fotografie.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ carnet confidențial nu s-ar deschide pe alt calculator|carnete confidențiale nu s-ar deschide pe alt calculator|de carnete confidențiale nu s-ar deschide pe alt calculator
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ carnet confidențial se va deschide pe alt calculator|carnete confidențiale se vor deschide pe alt calculator|de carnete confidențiale se vor deschide pe alt calculator
+=coin secret ¦ loc secret|locuri secrete|de locuri secrete
+=estimation ¦ estimare|estimări|de estimări
+=jour écrit ¦ zi scrisă|zile scrise|de zile scrise
+=pièce jointe ¦ fișier atașat|fișiere atașate|de fișiere atașate
+=position ¦ poziție|poziții|de poziții
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Caută singur la deschiderea unei fișe
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Nimic nu se trimite până nu dai clic. Site-uri: {s}.
+Rien n’a été demandé sur Internet. ¦ Nu s-a cerut nimic pe Internet.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Caută la Biblioteca Națională a Franței ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Caută cimitirele din jur ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Caută în ziarele vechi ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Caută pe Internet ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Oprit: nu se cere nimic fără tine, fișa îți propune un buton.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Fotografie nebifată de la început: provine dintr-un dosar confidențial.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Fotografie nebifată de la început: provine dintr-o fișă confidențială.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Fotografie nebifată de la început: provine dintr-un album confidențial.
+Photo décochée au départ : elle est confidentielle. ¦ Fotografie nebifată de la început: este confidențială.
+Un nom de personne vivante ou confidentielle ¦ Numele unei persoane în viață sau confidențiale
+Continuer quand même ¦ Continuă oricum
+Corriger le titre ¦ Corectează titlul
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Acest fișier afișează: {noms}. Va pleca așa cum este.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Corectează textul în setările diagramei sau ale hărții, apoi încearcă din nou.
+{n} photos au format HEIC (iPhone) ¦ Fotografii în format HEIC (iPhone): {n}
+Une photo au format HEIC (iPhone) ¦ O fotografie în format HEIC (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Aplicația nu le poate arăta așa cum sunt. Ele pot deveni JPEG, aici, pe acest dispozitiv. Data și locul se păstrează.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Fișierul HEIC original este păstrat separat: îl găsești în fișa fotografiei.
+🔄 Convertir en JPEG et importer ¦ 🔄 Convertește în JPEG și importă
+PHOTOS HEIC ¦ FOTOGRAFII HEIC
+Photos HEIC non converties : rien n’a été ajouté. ¦ Fotografiile HEIC nu au fost convertite: nu s-a adăugat nimic.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ Nu se poate converti „{name}”: nu s-a adăugat nimic.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Fotografia a fost importată, dar fișierul ei HEIC nu a putut fi păstrat: nu-l șterge de pe calculator.
+↺ Revenir à l’original ¦ ↺ Revino la original
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Descarcă HEIC-ul original
+Nom d’origine : {name} ¦ Nume original: {name}
+Photo revenue à l’original. ¦ Fotografia a revenit la original.
+🗑 Supprimer ces originaux ¦ 🗑 Șterge aceste originale
+📷 Originaux des photos ¦ 📷 Originalele fotografiilor
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Când rotești o fotografie sau când un HEIC devine JPEG, originalul este păstrat separat. El intră în copiile de rezervă.
+Avant rotation : {n} ({s}) ¦ Înainte de rotire: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ HEIC original: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Fotografii redenumite cu un nume simplu: {n}
+↺ Remettre les anciens noms ¦ ↺ Pune la loc numele vechi
+Supprimer les originaux ? ¦ Ștergi originalele?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ Fotografiile JPEG rămân. Fișierele HEIC originale sunt șterse definitiv.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Fotografiile rămân așa cum sunt. Nu vei mai putea reveni la original.
+Originaux supprimés. ¦ Originalele au fost șterse.
+Les anciens noms sont revenus. ¦ Numele vechi au revenit.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ Fotografii cu nume complicat care au primit un nume simplu: {n}.
+Une photo au nom compliqué a reçu un nom simple. ¦ O fotografie cu nume complicat a primit un nume simplu.
+Les images entrent dans le fichier… ¦ Imaginile intră în fișier…
+Poids du fichier : {s} · images dedans : {n} ¦ Dimensiunea fișierului: {s} · imagini în el: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Imagini lăsate deoparte (confidențiale, ascunse sau negăsite): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Este prea mare pentru un e-mail. Fișierul .zip conține pagina și imaginile alături: trebuie dezarhivat înainte de a citi pagina.
+📦 Télécharger en .zip ¦ 📦 Descarcă în format .zip
+Les images dans le fichier ¦ Imaginile în fișier
+⤓ Télécharger la page ¦ ⤓ Descarcă pagina
+Grand côté des images ¦ Latura mare a imaginilor
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Originalul nu poate fi păstrat (disc plin?): nu s-a schimbat nimic.
+Aucun original gardé pour cette photo. ¦ Niciun original păstrat pentru această fotografie.
+Trop tard : ce retour ne s’annule plus. ¦ Prea târziu: această revenire nu mai poate fi anulată.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Imaginea nu poate fi salvată (disc plin?).
+Ce fichier n’est pas une photo HEIC. ¦ Acest fișier nu este o fotografie HEIC.
+Ce fichier n’est plus dans le dossier. ¦ Acest fișier nu mai este în dosar.
+Photo revenue à l’original ¦ Fotografie revenită la original
+Retour à l’original annulé ¦ Revenirea la original a fost anulată
+Fichiers HEIC d’origine effacés ¦ Fișierele HEIC originale au fost șterse
+Originaux des photos tournées effacés ¦ Originalele fotografiilor rotite au fost șterse
+Photo HEIC du dossier Scans convertie en JPEG ¦ Fotografie HEIC din dosarul Scans convertită în JPEG
+Une photo au nom compliqué renommée ¦ O fotografie cu nume complicat redenumită
+{n} photos au nom compliqué renommées ¦ Fotografii cu nume complicat redenumite: {n}
+Un ancien nom de photo remis ¦ Un nume vechi de fotografie pus la loc
+{n} anciens noms de photo remis ¦ Nume vechi de fotografii puse la loc: {n}
+les deux fiches sont de nouveau là ¦ ambele fișe sunt din nou aici
+Fait depuis la fusion et gardé : {list} ¦ Făcut după fuziune și păstrat: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Fuziune anulată. Făcut după fuziune și păstrat: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Fuziune anulată: ambele fișe sunt din nou aici.
+↶ Annuler la fusion ¦ ↶ Anulează fuziunea
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Fișa păstrată nu mai există: pune-o mai întâi la loc, apoi anulează fuziunea.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Numărul fișei scoase este deja folosit de altă fișă.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: modificări făcute după fuziune, păstrate așa cum le-ai lăsat ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: ștergeri făcute după fuziune, nerecreate ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: imposibil de pus la loc alături de ce există astăzi ({n})
+La copie gardée de cette fusion est illisible. ¦ Copia păstrată a acestei fuziuni nu poate fi citită.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Fuziune anulată: „{name}” are din nou fișa sa
+média relié ¦ fișier media legat
+source reliée ¦ sursă legată
+étiquette posée ¦ etichetă pusă
+dossier de personnes ¦ dosar de persoane
+année à deux chiffres : précise le siècle ¦ an cu două cifre: precizează secolul
+Année à deux chiffres : quel siècle ? ¦ An cu două cifre: ce secol?
+C’est bien l’an {y} ¦ Este chiar anul {y}
+✓ Compris : an {y} ¦ ✓ Am înțeles: anul {y}
+dates avec une année à deux chiffres ¦ date cu un an din două cifre
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Sunt păstrate așa cum sunt. Le găsești în „✅ Verificarea bazei”.
+Les {n} premières sont montrées. ¦ Sunt afișate primele {n}.
+Année à deux chiffres : « {date} » ¦ An cu două cifre: „{date}”
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: citit ca anul {y}. Scrie anul întreg (de exemplu 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ anul tastat prescurtat sau preluat ca atare dintr-un fișier: deschide evenimentul, iar aplicația te întreabă secolul.
+Les voir dans « ✅ Contrôle de la base » ¦ Vezi-le în „✅ Verificarea bazei”
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ De confirmat de un notar: o singură ramură a familiei are moștenitori.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ De confirmat de un notar: un moștenitor vine din ambele părți ale familiei.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ De confirmat de un notar: soțul/soția împarte cu tatăl sau mama defunctului.
+À confirmer ¦ De confirmat
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Acest proiect a fost salvat în altă fereastră: aici nu se scrie nimic.
+{name} (version remplacée) ¦ {name} (versiune înlocuită)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Acest proiect a fost salvat în altă fereastră.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Acest proiect a fost salvat în altă fereastră la {h}:{min}.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Acest proiect a fost salvat în altă fereastră pe {date} la {h}:{min}.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Nimic nu se salvează până nu alegi.
+Garder les deux (enregistrer une copie) ¦ Păstrează-le pe amândouă (salvează o copie)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Ce vezi aici merge într-o copie; cealaltă versiune rămâne neschimbată.
+Remplacer par ce que je vois ici ¦ Înlocuiește cu ce văd aici
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Cealaltă versiune rămâne în listă, separat.
+Prendre l’autre version ¦ Ia cealaltă versiune
+La tienne reste dans la liste, à part. ¦ A ta rămâne în listă, separat.
+Tes derniers changements d’ici sont abandonnés. ¦ Ultimele tale modificări de aici sunt abandonate.
+L’autre version est gardée sous « {name} ». ¦ Cealaltă versiune este păstrată sub numele „{name}”.
+Tu travailles maintenant sur la copie « {name} ». ¦ Acum lucrezi pe copia „{name}”.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Iată cealaltă versiune. A ta este păstrată sub numele „{name}”.
+{name} (ma version) ¦ {name} (versiunea mea)
+La tienne reste dans 🕘 Versions. ¦ A ta rămâne în 🕘 Versiuni.
+L’autre version reste dans 🕘 Versions. ¦ Cealaltă versiune rămâne în 🕘 Versiuni.
+La tienne est gardée comme une carte à part. ¦ A ta este păstrată ca hartă separată.
+L’autre version est gardée comme une carte à part. ¦ Cealaltă versiune este păstrată ca hartă separată.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Graficele și diagramele tale salvate, în același loc.
+Trier : mon ordre ¦ Sortare: ordinea mea
+Aucun graphique enregistré. ¦ Niciun grafic salvat.
+Rien d’enregistré pour l’instant. ¦ Deocamdată nu e nimic salvat.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Configurează un grafic și apoi salvează-l (💾) sau creează o diagramă.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Vizualizare salvată. O găsești în „Salvate”.
+Sa chaleur : alerte à partir de (°C) ¦ Căldura pentru el: alertă de la (°C)
+Son froid : alerte en dessous de (°C) ¦ Frigul pentru el: alertă sub (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Gol: pragurile din setări ({h} °C și {f} °C), de reglat în funcție de animal.
+Pas encore de prévisions gardées pour ce lieu. ¦ Încă nu există prognoze păstrate pentru acest loc.
+Les prévisions gardées sont trop anciennes. ¦ Prognozele păstrate sunt prea vechi.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Nimic de semnalat azi și nici în următoarele două zile.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Vezi vremea din zilele următoare ↗
+📍 Changer de lieu ¦ 📍 Schimbă locul
+📍 Choisir le lieu ¦ 📍 Alege locul
+Choisis d’abord le lieu des prévisions. ¦ Alege mai întâi locul pentru prognoză.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Acest loc nu are încă o poziție pe hartă: completează-l sau alege altul.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Ce se trimite: doar poziția locului „{l}”, rotunjită la circa 1 km, către MET Norway, când dai clic.
+Prévisions de MET Norway du {d} à {h}. ¦ Prognoza MET Norway din {d} la {h}.
+Demandées le {d} à {h}. ¦ Cerută pe {d} la {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway anunță încheierea acestei versiuni a serviciului său: va fi necesară o actualizare a aplicației.
+D’après les données de MET Norway (CC BY 4.0) ¦ Pe baza datelor MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Această prognoză este încă actuală: MET Norway va da una nouă după {h}.
+Le lieu des prévisions ¦ Locul pentru prognoză
+Prévisions météo ¦ Prognoză meteo
+Impossible ici : PHP n’a pas l’extension curl. ¦ Imposibil aici: PHP nu are extensia curl.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ Răspunsul MET Norway nu poate fi citit: încearcă din nou mai târziu.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway primește prea multe cereri: încearcă din nou mai târziu.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway nu oferă prognoza în acest moment: încearcă din nou mai târziu.
+Liste des thèmes remise comme au départ ¦ Lista temelor readusă la starea inițială
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Tastele acestui instrument se configurează împreună cu toate celelalte scurtături, în Setări → Scurtături de tastatură.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Configurează scurtăturile pentru „{nom}”
+Tout ce que « Je veux… » connaît ¦ Tot ce știe „Vreau…”
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Număr de ecrane și instrumente oferite de aplicație: {n}. „Vreau…” poate deschide {m} dintre ele.
+tout y est ¦ totul este acolo
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Cereri diferite cunoscute: {n}, dintre care scrise una câte una: {m}.
+ces réglages de « Je veux… » ¦ aceste setări „Vreau…”
+Réglage de « Je veux… » appliqué ¦ Setare „Vreau…” aplicată
+les réglages de « Je veux… » ¦ setările „Vreau…”
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Pe tabloul de bord. Îl muți ca pe celelalte blocuri.
+Widget posé en haut du tableau de bord ¦ Widget pus în partea de sus a tabloului de bord
+Widget retiré du tableau de bord ¦ Widget scos de pe tabloul de bord
+{screen} : ses réglages ¦ {screen}: setările sale
+⚙️ Un autre réglage ¦ ⚙️ Altă setare
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Pătratele de sus: persoanele în viață ascunse
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Ascultă: viteza de citire
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Hartă: vechile frontiere afișate
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Hartă: compararea a două fundaluri
+🗺 Carte : les cartes postales ¦ 🗺 Hartă: cărțile poștale
+🗺 Carte : les photos des lieux ¦ 🗺 Hartă: fotografiile locurilor
+🏛 Musée : la lumière ¦ 🏛 Muzeu: lumina
+🏛 Musée : la visite facile ¦ 🏛 Muzeu: vizita ușoară
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Muzeu: mărimea textului din vizita ușoară
+🏛 Musée : la visite facile en sombre ¦ 🏛 Muzeu: vizita ușoară pe fundal întunecat
+🏛 Musée : la musique ¦ 🏛 Muzeu: muzica
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Galeriile din liste: color sau alb-negru
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Ecran împărțit: alături sau unul sub altul
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Ecran împărțit: lățimea celei de-a doua jumătăți
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Ecran împărțit: înălțimea celei de-a doua jumătăți
+🎲 Jeux de famille : tes choix ¦ 🎲 Jocuri de familie: alegerile tale
+🎲 Labyrinthe : tes choix ¦ 🎲 Labirint: alegerile tale
+🎲 Puzzle : tes choix ¦ 🎲 Puzzle: alegerile tale
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Jocuri de cărți: imaginea ta pe spatele cărților
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Modul bunici: setările acestui calculator
+📜 Transcription des actes ¦ 📜 Transcrierea actelor
+💎 Trésors ¦ 💎 Comori
+📊 Données et idées ¦ 📊 Date și idei
+🧭 Menus, colonne et barres ¦ 🧭 Meniuri, coloană și bare
+🗺 Cartes et lieux ¦ 🗺 Hărți și locuri
+📊 Arbres et diagrammes ¦ 📊 Copaci și diagrame
+🖼 Photos et images ¦ 🖼 Fotografii și imagini
+🎬 Son, vidéo et présentations ¦ 🎬 Sunet, video și prezentări
+📐 Documents et mise en page ¦ 📐 Documente și aranjare în pagină
+🗂 Sources et archives ¦ 🗂 Surse și arhive
+⚖️ Dossiers et cousinade ¦ ⚖️ Dosare și întâlnirea de familie
+👤 Les fiches ¦ 👤 Fișele
+🔎 Recherche et listes ¦ 🔎 Cercetare și liste
+🎲 Jeux ¦ 🎲 Jocuri
+📚 Recueils, artistes et site ¦ 📚 Culegeri, artiști și site
+🏠 Tableau de bord et outils ¦ 🏠 Tablou de bord și instrumente
+⚙️ Autres écrans ¦ ⚙️ Alte ecrane
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — afișat pe toate fișele (configurat în Setări)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Cum arăți copacul unei persoane în vârstă (modul bunici)?
+Mode grand-parent : lecture seule ¦ Modul bunici: doar citire
+Sénégal et Gambie ¦ Senegal și Gambia
+Haïti et République dominicaine ¦ Haiti și Republica Dominicană
+Malaisie, Singapour et Brunei ¦ Malaezia, Singapore și Brunei
+Israël et Palestine ¦ Israel și Palestina
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Țările din Golf (Arabia Saudită, Emiratele, Kuweit, Bahrain, Qatar, Oman)
+Afrique du Sud et Lesotho ¦ Africa de Sud și Lesotho
+Jersey et Guernesey ¦ Jersey și Guernsey
+Samoa américaines, Guam et Mariannes ¦ Samoa Americană, Guam și Insulele Mariane
+Voir lesquels sont prêts ¦ Vezi care sunt gata
+Tout ce continent (≈ {s}) ¦ Tot acest continent (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Nicio țară de pe acest continent nu este încă online.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ Țări care nu sunt încă online: {n}. Sunt lăsate deoparte.
+=date avec une année à deux chiffres ¦ dată cu an din două cifre|date cu an din două cifre|de date cu an din două cifre
+=diagramme ¦ diagramă|diagrame|de diagrame
+=graphique ¦ grafic|grafice|de grafice
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Baza de date este pusă deoparte timp de 30 de zile: o poți pune la loc. După acest termen, este ștearsă. Fișierele media nu sunt atinse.
+Supprimer la base « {name} » ? ¦ Ștergi baza de date „{name}”?
+Supprimer la base (gardée 30 jours) ¦ Șterge baza de date (păstrată 30 de zile)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Aplicația nu-l mai poate citi. Iată ultima ta copie bună, verificată chiar acum.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ „{b}” va fi contopită cu „{a}”: tot ce o privește trece la „{a}”, apoi fișa ei dispare. Vei putea anula.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Animal: îngrijiri, o parte din „Sănătate” (mementouri, deparazitare, tratament, analize, hrană)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ cu anunț prealabil · ✗ o conexiune când dai clic
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Pentru animalele care trăiesc afară: vremea din zilele următoare, cerută printr-un clic, și o alertă de caniculă sau îngheț.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : colțuri aproape drepte, linii subțiri, o ușoară textură de hârtie în spatele paginilor. Pentru fundalul crem, alege tema „Arhivă pe hârtie” (Setări → Temă și culori → Temă).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Activează pătratul 🎧 Ascultă (Setări → Meniuri și coloană → Butoanele de sus).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Acționează asupra marginilor interioare și a spațiului dintre blocuri. 100 % = ca înainte. „Mărimea textului” din „Temă și culori” rămâne separată și se adaugă; o coloană din stânga setată pe „Compact” (fila Coloană) își păstrează propria mărime: Densitatea nu o atinge.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Deocamdată nu ai nicio formă proprie. Creează una în Setări → Portrete și avatare → „＋ Formă nouă…” sau în „Formele mele” dintr-un panou.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Derulează înainte {time} (se reglează în Setări → Vizualizator și player)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Albastru pal = ca înainte · gri · culoarea principală (se schimbă odată cu ea) · sepia · culoarea liniilor temei tale (✎ Temele mele) · o culoare aleasă de tine.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Ce se vede în spatele blocurilor, pe toate paginile. Fundalul rămâne foarte pal, ca să nu îngreuneze niciodată cititul; culoarea hârtiei vine din temă.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Sunt și culorile portretelor rotunde (Setări → Portrete și avatare: meniul de alegere, liste). Dacă le schimbi aici, se schimbă peste tot.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Acest instrument avansat nu există în modul bunici.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Densitate: aerisită, normală sau compactă (aceeași setare ca în Setări → Forme și mărimi → Densitate; exista deja)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Liniile groase separă clar blocurile (utile dacă nu vezi bine); liniile subțiri fac mai ușoare paginile pline de cadre. Culoarea lor urmează culorile din „Temă și culori”; o temă a ta care are propriile linii (Setări → Temă și culori → Temă) și le păstrează.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Ia culoarea principală din „Temă și culori” (un roșu devine roșu pal). Culoarea plină nu poate fi trecută cu vederea; culoarea pală lasă să se citească griurile și insignele.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Se află în dreapta sus, pentru oricine deschide această genealogie (locul lui: Setări → Meniuri și coloană → Butoanele de sus).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Niciodată pe site-ul web, în partajarea cu familia, în pachete, în cărți, în modul bunici sau în jocuri.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Calculatorul se deschide și cu {x} (se schimbă în Setări → Scurtături). Locul lui printre butoanele de sus: Setări → Meniuri și coloană → Butoanele de sus.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Înălțimea și marginea butoanelor: cele mari sunt mai ușor de nimerit, mai ales pe o tabletă; cele mici lasă mai mult loc conținutului. Mărimea literelor rămâne cea din „Temă și culori”.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Aceeași temă zi și noapte: cea aleasă în lista „Temă”.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Tema: luminoasă, întunecată sau la ore fixe, temele tale, culoarea principală, textul selectat și barele de derulare
+Le thème choisi dans la liste « Thème » ¦ Tema aleasă în lista „Temă”
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Butoanele secundare (Anulează, Modifică, ＋ Adaugă…); butonul principal rămâne mereu plin, în culoarea principală din „Temă și culori”.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ Temele propuse în lista „Temă”: bifează-le pe cele de afișat și aranjează-le trăgând de ⠿ (sau ↑ ↓). Cele ale aplicației nu se pot șterge: debifează-le ca să le ascunzi. Ale tale (★, păstrate în „✎ Temele mele”) se pot modifica, redenumi, duplica și exporta.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Liniile, umbrele și colțurile fișelor de persoane și animale: blocuri, butoane, câmpuri. Restul aplicației nu se schimbă; culorile și fontul rămân cele din „Temă și culori”.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Spațiul dintre două secțiuni este de două ori distanța dintre două blocuri: urmează A2 Densitate. Banda de sus ia culoarea principală din „Temă și culori”, care are mereu prioritate.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Montaj, sunet, retușare, paginare, desen, prezentare, foaie de calcul, procesare de text, site web…: tastele tale, instrument cu instrument.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ Nu există tur ghidat în modul bunici: revino la modul complet (butonul de sus), apoi ❓ Ajutor → „▶ Tur ghidat”.
+Pas en mode consultation ni en mode grand-parent. ¦ Nu în modul consultare și nici în modul bunici.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Pentru o persoană care nu este încă în baza de date sau ca să pornești de la o fișă și să schimbi un detaliu. Site-urile se deschid în browserul tău; alegerea și ordinea lor se reglează în Setări → Fișe de persoane și animale → Internet.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Ocupă din înălțime; fără fotografie, banda de sus ia culoarea principală (Setări → Temă și culori).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Teme, culoare, tipografie, ordinea meniurilor și ordinea listelor. Totul este păstrat în acest browser.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Reglează-le în Setări → Fișe de persoane și animale → Internet.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Setare salvată pentru toate fișele (se poate face o excepție în Setări → Fișe de persoane și animale → Internet).
+Selon le thème ¦ După temă
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Tema „{name}” a fost creată: se află în lista „Temă”, la „✎ Temele mele”.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Tema „{name}” a fost importată: alege-o în lista „Temă”.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ O temă stabilește culorile întregii aplicații: culoarea principală, fundalul paginii, al panourilor, al cardurilor și al antetelor lor, textul și liniile din jur (culoare și grosime). Creează tema ta pornind de la una existentă: se adaugă în lista „Temă”, la „✎ Temele mele”.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ O bandă în culoarea principală (cea din „Temă și culori”), cu titlul în alb.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ O fotografie dă viață fișei. Fără ea, inițialele îi iau locul (banda de sus ia culoarea principală din „Temă și culori”).
+le thème, la couleur principale, la police, la taille du texte… ¦ tema, culoarea principală, fontul, mărimea textului…
+tes thèmes et leur ordre ¦ temele tale și ordinea lor
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Fișier gata. Număr de elemente: {n} (din copacul tău: {p})
+📤 Partager « {n} » ¦ 📤 Partajează „{n}”
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Gestionează temele ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Persoana nr. 1 (Sosa 1): <b>{name}</b>{why}. Ca să alegi alta: Setări → Fișe de persoane și animale → Numere și lacăt.
+📤 Partager, imprimer — « {name} » ¦ 📤 Partajează, tipărește — „{name}”
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Coșuri → 📤 Partajează → Trimite unui cont al site-ului familial
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Nu există nicio persoană nr. 1 (Sosa): alege-o în Setări → Fișe de persoane și animale → Numere și lacăt.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Nu există nicio persoană nr. 1 (Sosa): alege-o mai întâi (Setări → Fișe de persoane și animale → Numere și lacăt).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Alege mai întâi persoana ta de cujus (Sosa nr. 1): Setări → Fișe de persoane și animale → Numere și lacăt.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Blocul se aranjează ca și celelalte: Setări → Fișe de persoane și animale → Secțiuni și blocuri.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Dosarele de succesiune nu se afișează în modul consultare și nici în modul bunici.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Fila „🐾 Urmărirea animalelor” este ascunsă. Ca să o afișezi: Setări → Meniuri și coloană → Meniu.
+Ouvrir les réglages (Thème et couleurs) ¦ Deschide setările (Temă și culori)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Mai multe utilizări deodată: Setări → Meniuri și coloană → Ecrane afișate.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Te poți răzgândi: Setări → Meniuri și coloană → Ecrane afișate → „⚖️ Unde se păstrează dosarele”. Dosarele deja deschise nu se mută singure.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ „Site-urile mele” din Caută pe internet (Setări → Fișe de persoane și animale → Internet)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Nimic nu e bătut în cuie: Setări → Meniuri și coloană → Ecrane afișate.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Urmărirea zborurilor: fără cheie, 500 de cereri pe zi. O cheie gratuită oferă mai multe.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Pe adsb.lol/mmb: creează-ți cheia. Numele antetului: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Conectează-te la Mapillary, deschide „Developers”, înregistrează o aplicație: copiază „Client Token” (MLY|…). Trebuie să ai 16 ani sau mai mult.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ Fotografii CC BY-SA (dacă Mapillary nu menționează altceva)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Cheia cu plată a serverului public sau propriul tău server, gratuit și fără cheie
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Server public: cumpără o cheie de pe portal.libretranslate.com. Serverul tău: adresa lui e suficientă, fără cheie.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Trimiterile și răspunsurile sunt păstrate 30 de zile pentru a supraveghea abuzurile (cu excepția „zero păstrare” sau a unei obligații legale)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ În funcție de abonamentul tău, ce trimiți poate fi folosit pentru antrenare: verifică și refuză în contul tău Mistral. Modelele „labs” îl pot folosi oricând: aplicația le exclude.
+Remis en place ¦ Pus la loc
+📎 Une photo de l’acte (facultatif) ¦ 📎 O fotografie a actului (opțional)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Animal: reproducere (călduri, fătare, ouat, muls)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Animal: în fiecare zi (vârstă, plimbări, dresaj, pet-sitting, afiș)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ O temă întunecată trece toată aplicația în modul întunecat (text deschis pe fundal închis), la fel ca tema „Întunecat”.
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Fotografiile de stradă din apropierea unui loc sau a unei case. Se trimite: o poziție.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Numele și pictograma apar în bara de sus. Ca să aranjezi sau să ascunzi fila printre celelalte: Setări → Meniuri și coloană → Meniu.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Acest carnet este încuiat: deschide-l cu parola ta de recuperare sau cu foaia ta (Setări → Copie de siguranță automată). Nu s-a schimbat nimic.
+Le parcours scolaire ¦ Parcursul școlar
+Valeur des objets ¦ Valoarea obiectelor

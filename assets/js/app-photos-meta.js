@@ -17,7 +17,7 @@
 })(typeof window !== 'undefined' ? window : null, function (S) {
     'use strict';
     const LIMITS = {zipBytes: 1024 * 1048576, zipTotal: 4096 * 1048576, zipEntry: 1024 * 1048576, zipEntries: 60000, files: 2000, sidecar: 2 * 1048576};
-    const MEDIA = /\.(jpe?g|png|webp|gif|avif|mp4|mov)$/i, SKIP = /\.(heic|heif|dng|cr2|nef|arw|raf|orf|rw2|tiff?|3gp|mkv|avi|mts|m2ts|wmv)$/i;
+    const MEDIA = /\.(jpe?g|png|webp|gif|avif|mp4|mov|heic|heif)$/i, SKIP = /\.(dng|cr2|nef|arw|raf|orf|rw2|tiff?|3gp|mkv|avi|mts|m2ts|wmv)$/i;
     const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     const JUNK_DESC = /^(sony dsc|olympus digital camera|default|image|photo|picture|digital camera|samsung|lg electronics|exif_jpeg_picture|exif jpeg picture|ricoh|minolta dsc|kodak.*|corel.*)$/i;
     const clean = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim();
@@ -321,7 +321,7 @@
         }
         const paths = entries.map(e => e.path), byPath = new Map(entries.map(e => [e.path, e]));
         const pairs = pairSidecars(paths), skipped = [], items = [];
-        entries.filter(e => isSkipped(e.path)).forEach(e => skipped.push({name: baseName(e.path), why: /\.(heic|heif)$/i.test(e.path) ? 'HEIC : à convertir en JPEG' : 'format non pris'}));
+        entries.filter(e => isSkipped(e.path)).forEach(e => skipped.push({name: baseName(e.path), why: 'format non pris'}));
         const albums = new Map();
         const readText = async p => { const e = byPath.get(p); if (!e) return ''; const b = await e.read(); if (!b || b.length > LIMITS.sidecar) return ''; return new TextDecoder('utf-8').decode(b); };
         let done = 0; const total = pairs.size;
@@ -334,7 +334,14 @@
             if (side.album) { if (!albums.has(side.album)) albums.set(side.album, parseAlbumJson(await readText(side.album))); album = albums.get(side.album) || ''; }
             const bytes = await e.read();
             if (!bytes || !bytes.length) { skipped.push({name: baseName(path), why: 'fichier vide'}); continue; }
-            const embedded = /\.(jpe?g|png|webp)$/i.test(path) ? readEmbedded(bytes.subarray(0, Math.min(bytes.length, 4 * 1048576))) : {};
+            let head = bytes.subarray(0, Math.min(bytes.length, 4 * 1048576)), readable = /\.(jpe?g|png|webp)$/i.test(path);
+            if (/\.(heic|heif)$/i.test(path)) { // 📷 un HEIC entre aussi : converti à l’envoi (app-heic.js), sa date et son lieu lus ici
+                const H = typeof require === 'function' ? require('./app-heic.js') : window.LCNDA_HEIC;
+                const inside = H?.isHead(bytes.subarray(0, 64)) ? H.info(bytes) : null;
+                if (!inside?.items) { skipped.push({name: baseName(path), why: 'HEIC : à convertir en JPEG'}); continue; } // abîmé ou vide : rien à convertir
+                head = H.withInfo(Uint8Array.of(0xff, 0xd8, 0xff, 0xd9), inside); readable = true;
+            }
+            const embedded = readable ? readEmbedded(head) : {};
             if (embedded.xmp?.refused) embedded.xmp = {};
             items.push({path, name: baseName(path), size: bytes.length, bytes, meta: merge({name: path, embedded, xmpSide, takeout, album})});
             onProgress?.(++done, total);

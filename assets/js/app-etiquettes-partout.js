@@ -32,7 +32,7 @@
         place: ['📍', 'Lieux', it => go('graphiques', {graphPlaceMonograph: {...(S().graphPlaceMonograph || {}), id: it.id, name: it.name || it.title, county: it.county || '', country: it.country || ''}, graphMode: 'place_monograph'})],
         media: ['🖼', 'Photos et documents', it => (ext.openDocMedia ? ext.openDocMedia(it.id) : A().openMedia?.(it.id))],
         investigation: ['🔎', 'Enquêtes', it => go('enquetes', {enquetesTab: 'enquetes', currentBattueId: 0, currentInvestigationId: it.id, investigationFolderId: 0})],
-        view: ['👁', 'Vues enregistrées', it => (it.module ? A().setModule?.(it.module) : null)],
+        view: ['👁', 'Vues enregistrées', it => (it.module === 'graph' && ext.openGraphView ? ext.openGraphView(it.id) : it.module ? A().setModule?.(it.module) : null)],
         archive_visit: ['🏛', 'Visites d’archives', it => list('archive_visits', {archiveVisitFocus: it.id})],
         family_object: ['🏺', 'Objets de famille', () => list('family_objects')],
         family_memory: ['💭', 'Mémoire familiale', () => list('family_memories')],

@@ -196,7 +196,28 @@
             return dated(new Blob([u8], {type: B().MIME[row.after.ext] || blob.type}));
         }
         const c = await imageCanvas(blob, chain, row.part ?? null);
-        return dated(await encodeCanvas(c, row.after.ext, (q?.p.q ?? 92) / 100, q?.p.maxKb || 0, notes));
+        let out = await encodeCanvas(c, row.after.ext, (q?.p.q ?? 92) / 100, q?.p.maxKb || 0, notes);
+        // une photo tournée garde sa date et son lieu (sauf « retirer les informations » ou un masquage)
+        if (!strip && row.after.ext === 'jpg' && chain.some(x => x.on && Number(x.p?.rotate)) && !chain.some(x => x.on && x.type === 'redact')) out = await keepExif(blob, out);
+        return dated(out);
+    }
+    async function keepExif(src, out) {
+        const C = window.LCNDA_CONVERT; if (!C?.jpegCopyExif) return out;
+        const u = C.jpegCopyExif(new Uint8Array(await src.arrayBuffer()), new Uint8Array(await out.arrayBuffer()));
+        // la petite vignette cachée dans le bloc Exif montre encore l'image d'avant (avant recadrage) : retirée
+        for (let i = 2; i + 18 < u.length && u[i] === 0xff && u[i + 1] !== 0xda; i += 2 + ((u[i + 2] << 8) | u[i + 3])) {
+            if (u[i + 1] !== 0xe1 || String.fromCharCode(...u.subarray(i + 4, i + 8)) !== 'Exif') continue;
+            const t = u.subarray(i + 10, i + 2 + ((u[i + 2] << 8) | u[i + 3])), le = t[0] === 0x49, d = new DataView(t.buffer, t.byteOffset, t.length);
+            try {
+                const ifd0 = d.getUint32(4, le), at = ifd0 + 2 + d.getUint16(ifd0, le) * 12, ifd1 = d.getUint32(at, le);
+                if (!ifd1) continue;
+                let off = 0, len = 0;
+                for (let k = 0, n = d.getUint16(ifd1, le); k < n; k++) { const e = ifd1 + 2 + k * 12, tag = d.getUint16(e, le); if (tag === 0x201) off = d.getUint32(e + 8, le); if (tag === 0x202) len = d.getUint32(e + 8, le); }
+                if (off && len) t.fill(0, off, Math.min(t.length, off + len));
+                d.setUint32(at, 0, le);
+            } catch (_) { return out; }
+        }
+        return new Blob([u], {type: 'image/jpeg'});
     }
     /** une page de PDF : l'image en JPEG, sur une page A4 (avec marge) ou à sa taille */
     async function pdfPage(it, chain, p, part = null) {

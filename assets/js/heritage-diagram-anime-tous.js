@@ -563,7 +563,9 @@
     const video = (spec, getSpec = () => spec) => (canOut() ? ext.diagramsInternals.exportDialog(spec.o?.title || '', getSpec, {value: 'dga-mp4'}) : toast(T('Ce navigateur ne sait pas enregistrer de vidéo.'), 'error'));
     /** 📤 le film vers les outils qui prennent une vidéo (le menu commun) */
     async function send(spec, anchor) {
-        if (kiosk()) return; const old = anchor?.textContent, back = () => { if (anchor) { anchor.disabled = false; anchor.textContent = old; } }; if (anchor) anchor.disabled = true;
+        if (kiosk()) return;
+        if (ext.titreGarde && !await ext.titreGarde([spec.title, spec.o?.title, spec.o?.subtitle])) return; // un nom de vivant dans le titre : on prévient
+        const old = anchor?.textContent, back = () => { if (anchor) { anchor.disabled = false; anchor.textContent = old; } }; if (anchor) anchor.disabled = true;
         try { const s = await shared(spec), cap = await ext.animExport.capabilities(1280, 720), out = await makeFilm(s, {kind: cap.webcodecs && cap.avc ? 'mp4' : 'webm', onProgress: k => { if (anchor) anchor.textContent = `⏳ ${Math.round(k * 100)} %`; }}); back();
             await ext.sendTo('video', {blob: out.blob}, {title: s.o?.title || T(R().KINDS[s.kind]?.label || 'Diagramme'), anchor}); }
         catch (e) { toast(e.message || String(e), 'error'); } finally { back(); }

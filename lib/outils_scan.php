@@ -46,7 +46,7 @@ function scan_tool_get(PDO $pdo, int $id): array
     if (!db_table_exists($pdo, 'scan_tool_projects')) { throw new RuntimeException('Projet introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM scan_tool_projects WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException('Projet introuvable.'); }
-    return ['project' => ['id' => (int) $r['id'], 'kind' => $r['kind'], 'name' => $r['name'], 'doc' => json_decode((string) $r['doc_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at']]];
+    return ['project' => ['rev' => vl_rev($pdo, 'scan_tool_projects', $id), 'id' => (int) $r['id'], 'kind' => $r['kind'], 'name' => $r['name'], 'doc' => json_decode((string) $r['doc_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at']]];
 }
 
 function scan_tool_save(PDO $pdo, array $d): array
@@ -60,6 +60,7 @@ function scan_tool_save(PDO $pdo, array $d): array
     $thumb = (string) ($d['thumb'] ?? '');
     if (strlen($thumb) > 300000 || !preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', $thumb)) { $thumb = ''; }
     $info = mb_substr(safe_text($d['info'] ?? ''), 0, 300);
+    $kept = vl_check($pdo, 'scan_tool_projects', $id, $d);
     if ($id > 0) {
         $s = $pdo->prepare('UPDATE scan_tool_projects SET name=?, doc_json=?, thumb=?, info=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind=?');
         $s->execute([$name, $json, $thumb, $info, $id, $kind]);
@@ -69,7 +70,7 @@ function scan_tool_save(PDO $pdo, array $d): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'meta', 0, 'update', 'Projet enregistré : ' . $name);
-    return ['id' => $id];
+    return ['id' => $id, 'rev' => vl_rev($pdo, 'scan_tool_projects', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function scan_tool_rename(PDO $pdo, array $d): array
@@ -77,9 +78,10 @@ function scan_tool_rename(PDO $pdo, array $d): array
     scan_tool_ensure($pdo);
     $id = safe_int($d['id'] ?? 0); $name = mb_substr(safe_text($d['name'] ?? ''), 0, 160);
     if ($id <= 0 || $name === '') { throw new LcndaBadInput('Nom manquant.'); }
+    $avant = vl_rev($pdo, 'scan_tool_projects', $id);
     $s = $pdo->prepare('UPDATE scan_tool_projects SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$name, $id]);
     if (!$s->rowCount()) { throw new RuntimeException('Projet introuvable.'); }
-    return ['id' => $id];
+    return ['id' => $id, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'scan_tool_projects', $id)];
 }
 
 function scan_tool_delete(PDO $pdo, array $d): array

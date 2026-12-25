@@ -470,7 +470,7 @@ function topic_sheet_detail(PDO $pdo, int $id): array
             FROM persons p WHERE p.id IN ($in)") as $p) { $people[(int) $p['id']] = $p; }
     }
     if (!function_exists('fp_print_clean')) { require_once __DIR__ . '/enquetes_plus.php'; } // 🖨 📕 lib/fiches_plus.php
-    return ['id' => (int) $r['id'], 'title' => $r['title'], 'subtitle' => $r['subtitle'], 'icon' => $r['icon'], 'color' => $r['color'],
+    return ['rev' => vl_rev($pdo, 'topic_sheets', (int) $r['id']), 'id' => (int) $r['id'], 'title' => $r['title'], 'subtitle' => $r['subtitle'], 'icon' => $r['icon'], 'color' => $r['color'],
         'template' => !empty($d['template']), 'blocks' => $blocks, 'cadre' => function_exists('cadre_clean') ? (object) cadre_clean($d['cadre'] ?? null) : new stdClass(), 'people' => $people, 'media' => heritage_media($pdo, 'topic_sheet', [$id])[$id] ?? [],
         'labels' => function_exists('collection_labels') ? (collection_labels($pdo, 'topic_sheet', [$id])[$id] ?? []) : [], 'created_at' => $r['created_at'], 'updated_at' => $r['updated_at'],
         'cited_in' => topic_cited_in($pdo, $id, (string) $r['title']), 'versions' => count(topic_versions_list($pdo, $id)),
@@ -521,9 +521,10 @@ function save_topic_sheet(PDO $pdo, array $data): array
         unset($back['detached']); if ($detached) { $back['detached'] = $detached; }
         $pdo->prepare('UPDATE topic_sheets SET title=?, subtitle=?, icon=?, color=?, data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$vr['title'], $vr['subtitle'], $vr['icon'], $vr['color'], json_encode($back, JSON_UNESCAPED_UNICODE), $sid]);
         log_change($pdo, 'meta', 0, 'update', 'Fiche remise à une version précédente : ' . $vr['title']);
-        return ['id' => $sid, 'snapshot' => $snap];
+        return ['id' => $sid, 'snapshot' => $snap, 'rev' => vl_rev($pdo, 'topic_sheets', $sid)];
     }
     $id = safe_int($data['id'] ?? 0);
+    $kept = vl_check($pdo, 'topic_sheets', $id, $data);
     $title = topic_text($data['title'] ?? '', 200);
     if ($title === '') { throw new RuntimeException('Donne un titre à la fiche.'); }
     $icon = topic_text($data['icon'] ?? '📒', 16) ?: '📒';
@@ -558,7 +559,7 @@ function save_topic_sheet(PDO $pdo, array $data): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'meta', 0, ($data['id'] ?? 0) ? 'update' : 'create', ($template ? 'Modèle de fiche enregistré : ' : 'Fiche enregistrée : ') . $title);
-    return ['id' => $id, 'title' => $title];
+    return ['id' => $id, 'title' => $title, 'rev' => vl_rev($pdo, 'topic_sheets', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function delete_topic_sheet(PDO $pdo, array $data): array

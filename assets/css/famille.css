@@ -136,3 +136,7 @@ html.fam-hc .fc-react button.is-on { background: #ffe14d; color: #000; border-co
   .fc-news a { color: #000; text-decoration: none; }
   .fc-news li { break-inside: avoid; }
 }
+/* 📷 « Convertir en JPEG ? » (app-heic.js) */
+dialog.heic-ask{border:2px solid #000;border-radius:0;padding:16px;max-width:min(92vw,420px)}
+dialog.heic-ask h2{margin:0 0 8px;font-size:1.1rem}
+dialog.heic-ask button{margin:4px 0}

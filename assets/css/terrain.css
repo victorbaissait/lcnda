@@ -58,3 +58,8 @@ input:not([type=file]), .tw-q { font: inherit; padding: 12px; border: 1px solid 
 .tw-mapz { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px; }
 .tw-mapz button { width: 48px; height: 48px; font-size: 24px; border: 2px solid #111; border-radius: 10px; background: #fff; color: #111; }
 .tw-field select { font: inherit; padding: 12px; min-height: 52px; border: 1px solid var(--tw-line); border-radius: 10px; background: var(--tw-card); color: var(--tw-ink); width: 100%; }
+
+/* 📷 « Convertir en JPEG ? » (app-heic.js) */
+dialog.heic-ask{border:2px solid var(--tw-ink);border-radius:0;padding:16px;max-width:min(92vw,420px);box-shadow:6px 6px 0 var(--tw-blue);background:var(--tw-card);color:var(--tw-ink)}
+dialog.heic-ask h2{margin:0 0 8px;font-size:1.1rem}
+dialog.heic-ask .tw-big{margin:4px 0}

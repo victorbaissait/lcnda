@@ -28,7 +28,7 @@ function ech_net_scope(PDO $pdo): array
     if ($root) { $s = $pdo->prepare('SELECT 1 FROM persons WHERE id=?'); $s->execute([$root]); if (!$s->fetchColumn()) { $root = 0; } }
     if (!$root && function_exists('dashboard_sosa_root')) { $r = dashboard_sosa_root($pdo); $root = $r ? (int) $r['id'] : 0; }
     if ($scope === 'sosa') {
-        if (!$root) { throw new RuntimeException('Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Apparence).'); }
+        if (!$root) { throw new RuntimeException('Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou).'); }
         $_GET['branch_mode'] = 'ascendants'; $_GET['branch_person'] = (string) $root; unset($_GET['branch_generations']);
     } elseif ($scope === 'branch') {
         if (!in_array($_GET['branch_mode'] ?? '', ['ascendants', 'descendants'], true) || (int) ($_GET['branch_person'] ?? 0) <= 0) {

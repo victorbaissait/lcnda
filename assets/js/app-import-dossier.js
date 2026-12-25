@@ -24,10 +24,10 @@
     const plural = (n, a, b) => (A().plural ? A().plural(n, a, b) : `${n} ${n > 1 ? (b || a + 's') : a}`);
 
     /** extension → [sorte, Mo au plus] : les médias que lib/lots.php accepte (LOT_TYPES), sans les documents de bureau */
-    const TYPES = {jpg: ['image', 60], jpeg: ['image', 60], png: ['image', 60], webp: ['image', 60], gif: ['image', 60], avif: ['image', 60], pdf: ['pdf', 120],
+    const TYPES = {heic: ['image', 60], heif: ['image', 60], jpg: ['image', 60], jpeg: ['image', 60], /* HEIC : converti à l’envoi (app-heic.js) */ png: ['image', 60], webp: ['image', 60], gif: ['image', 60], avif: ['image', 60], pdf: ['pdf', 120],
         mp3: ['audio', 400], wav: ['audio', 400], ogg: ['audio', 400], flac: ['audio', 400], m4a: ['audio', 400], aiff: ['audio', 400], mp4: ['video', 1024], mov: ['video', 1024]};
     const MAX_FILES = 2000, MAX_DEPTH = 3, MAX_FOLDERS = 200;
-    const WHY_FORMAT = {tif: 'TIFF', tiff: 'TIFF', heic: 'HEIC', heif: 'HEIC', bmp: 'BMP', psd: 'Photoshop', raw: 'RAW', cr2: 'RAW', nef: 'RAW', dng: 'RAW', doc: 'Word', docx: 'Word', odt: 'LibreOffice', xls: 'Excel', xlsx: 'Excel', txt: 'texte', zip: 'ZIP'};
+    const WHY_FORMAT = {tif: 'TIFF', tiff: 'TIFF', bmp: 'BMP', psd: 'Photoshop', raw: 'RAW', cr2: 'RAW', nef: 'RAW', dng: 'RAW', doc: 'Word', docx: 'Word', odt: 'LibreOffice', xls: 'Excel', xlsx: 'Excel', txt: 'texte', zip: 'ZIP'};
 
     /** un chemin relatif sûr (« Mariage/photo 1.jpg ») → ses morceaux, ou null (« .. », chemin absolu, caractère nul…) */
     function cleanRel(rel) {
@@ -71,6 +71,7 @@
         const s = (a, o = 0) => a.every((x, k) => u8[o + k] === (typeof x === 'string' ? x.charCodeAt(0) : x));
         const str = (t, o = 0) => s([...t], o);
         switch (ext === 'jpeg' ? 'jpg' : ext) {
+            case 'heic': case 'heif': return str('ftyp', 4) && ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'].some(t => str(t, 8));
             case 'jpg': return s([0xFF, 0xD8, 0xFF]);
             case 'png': return s([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
             case 'gif': return str('GIF87a') || str('GIF89a');

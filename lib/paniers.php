@@ -195,7 +195,7 @@ function pn_to_investigation(PDO $pdo, array $d): array
     return ['investigation_id' => $inv, 'pistes' => count($out['item_ids'])];
 }
 
-/* ═════════════ ⇪ partager / ⇩ récupérer (fichier .lcnda-panier) ═════════════ */
+/* ═════════════ 📤 partager / ⇩ récupérer (fichier .lcnda-panier) ═════════════ */
 
 /** du texte, rien d'autre : pas de balise, pas de caractère de contrôle */
 function pn_txt(mixed $v, int $max): string

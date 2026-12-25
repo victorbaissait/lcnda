@@ -248,12 +248,30 @@
     /* ═════════ Les trois blocs de la fiche ═════════ */
     const BLOCKS = {care: ['🩺', 'Soins', ['care', 'worm', 'course', 'docs', 'food']], repro: ['🐣', 'Reproduction', ['heat', 'litter', 'eggs', 'milk']], daily: ['🏡', 'Tous les jours', ['bday', 'walk', 'edu', 'sitter', 'lost']]};
     const petOf = a => ({...(a.data || {}), taxon_label: a.suivi?.taxon || a.data?.taxon_label || ''});
-    Object.entries(BLOCKS).forEach(([b, [icon, label, keys]]) => {
+    /** la place d'une partie : null si elle n'a rien à montrer pour cette espèce, sinon son contenu (rempli ensuite) */
+    function holderOf(b, detail) {
+        const a = detail.heritage?.animal; if (detail.person?.kind !== 'animal' || !a) return null;
+        const pt = parts(petOf(a)); if (!BLOCKS[b][2].some(k => on(pt, k))) return null;
+        PETS.set(Number(a.id), a);
+        return `<div class="ss-holder" data-ss-fill="${b}" data-ss-id="${Number(a.id)}"><p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p></div>`;
+    }
+    /* 🩺 « Soins » est une partie du bloc « 🩺 Santé » ; l'ordre et les blocs cachés choisis sont gardés (clé « animal_care ») */
+    const layoutOf = detail => A().personBlockSettings?.(Number(detail.person?.id) || 0, 'animal') || {hidden: [], order: []};
+    ext.suiviSoins = ext.suiviSoins || {};
+    ext.suiviSoins.carePart = detail => {
+        const s = layoutOf(detail), body = s.hidden.includes('animal_care') ? null : holderOf('care', detail);
+        if (!body) return {html: '', first: false};
+        const at = s.order.indexOf('animal_care');
+        return {first: at >= 0 && at < s.order.indexOf('animal_health'),
+            html: `<div class="ss-carepart" data-ss-part="animal_care"><div class="ss-carepart-head"><h4>🩺 ${esc(T('Soins'))}</h4>${ro() || !ext.ficheBlocs ? '' : `<button type="button" class="link-button" data-ss-hide-part>👁 ${esc(T('Ne plus l’afficher'))}</button>`}</div>${body}</div>`};
+    };
+    document.addEventListener('click', e => { if (!e.target.closest?.('[data-ss-hide-part]')) return; e.preventDefault(); ext.ficheBlocs?.askHide('animal_care'); });
+    Object.entries(BLOCKS).forEach(([b, [icon, label]]) => {
         ext.personBlocks['animal_' + b] = (index, detail) => {
-            const a = detail.heritage?.animal; if (detail.person?.kind !== 'animal' || !a) return '';
-            const pt = parts(petOf(a)); if (!keys.some(k => on(pt, k))) return '';
-            PETS.set(Number(a.id), a);
-            return A().card(index, `${icon} ${T(label)}`, '', `<div class="ss-holder" data-ss-fill="${b}" data-ss-id="${Number(a.id)}"><p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p></div>`, 'span-12');
+            // « Soins » seul seulement si le bloc « Santé » est caché : rien ne disparaît
+            if (b === 'care' && !layoutOf(detail).hidden.includes('animal_health')) return '';
+            const body = holderOf(b, detail);
+            return body ? A().card(index, `${icon} ${T(label)}`, '', body, 'span-12') : '';
         };
     });
     const FILL = {};

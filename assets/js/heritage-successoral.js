@@ -102,7 +102,7 @@
 
     async function render(token) {
         const w = ws(); if (!w) return;
-        if (hidden()) { w.innerHTML = `<section class="page">${UI().notice('info', i18n('Les dossiers de succession ne se montrent pas en mode consultation ni en mode simple.'))}<p>${LAW_BTN()}</p></section>`; return; } // ⚖️ la recherche reste : ce n'est qu'un lien
+        if (hidden()) { w.innerHTML = `<section class="page">${UI().notice('info', i18n('Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent.'))}<p>${LAW_BTN()}</p></section>`; return; } // ⚖️ la recherche reste : ce n'est qu'un lien
         if (cur.id) return renderCase(w, token);
         const where = cur.where === 'tab' ? i18n('Recherche d’héritiers') : i18n('Listes · Recherche et organisation');
         if (!cur.started && ON().def) { cur.started = true; const d0 = ON().def?.(); if (d0) cur.view = d0; } // ★ l'onglet ouvert au départ
@@ -173,7 +173,7 @@
                 if (!['surv', 'unknown', 'abs'].includes(t)) continue; // vivants, ou statut inconnu (pas les morts après le défunt : leur part va à leurs propres héritiers)
                 const a = D.addresses?.[r.id] || null, st = contactState(D, r.id);
                 rows.push({key: `${D.id}:${r.id}`, caseId: D.id, number: D.number, deceased: D.deceased || '', pid: r.id, name: r.name, kin: r.kin, share: r.share, unknown: !!r.unknown,
-                    address: a ? (a.lines || []).join(', ') : '', email: a?.email || '', phone: a?.phone || '', contactId: a?.contact_id || 0, state: st.k, stateText: st.text, contact: S().contactOf(D, r.id)});
+                    address: a ? (a.lines || []).join(', ') : '', email: a?.email || '', phone: a?.phone || '', contactId: a?.contact_id || 0, state: st.k, stateText: st.text, contact: S().contactOf(D, r.id), confirm: (R.confirm || []).join(' ')});
             }
         }
         if (!rows.length) { body.innerHTML = A().emptyState({icon: '👥', text: i18n('Aucun héritier à contacter dans les dossiers en cours.'), hint: i18n('Les héritiers vivants (ou au statut inconnu) des dossiers ouverts viennent ici, avec leur adresse et l’état du contact.')}) + fullLink('living_contacts'); return; }
@@ -206,10 +206,10 @@
         draw();
         body.querySelector('[data-succ-hcsv]').addEventListener('click', () => {
             const cell = v => (A().csvCell ? A().csvCell(v, {sep: ';'}) : `"${String(v ?? '').replace(/"/g, '""')}"`);
-            const line = r => [r.name, r.number, r.deceased, r.kin, r.share, r.address || i18n('adresse à trouver'), r.email, r.phone, r.stateText + (r.contact.state ? ' · ' + contactWord(r.contact.state) : '')];
-            if (window.LCNDA_UI?.exportRows) return window.LCNDA_UI.exportRows({title: i18n('Héritiers à contacter'), name: 'heritiers-a-contacter', rows: () => [['Héritier', 'Dossier', 'Défunt', 'Lien avec le défunt', 'Part', 'Adresse', 'Courriel', 'Téléphone', 'État du contact'].map(h => i18n(h)), ...shown.map(line)]}); // ⤓ la fenêtre d'export commune
-            const head = ['Héritier', 'Dossier', 'Défunt', 'Lien avec le défunt', 'Part', 'Adresse', 'Courriel', 'Téléphone', 'État du contact'].map(h => cell(i18n(h)));
-            const csv = '﻿' + [head.join(';'), ...shown.map(r => [r.name, r.number, r.deceased, r.kin, r.share, r.address || i18n('adresse à trouver'), r.email, r.phone, r.stateText + (r.contact.state ? ' · ' + contactWord(r.contact.state) : '')].map(cell).join(';'))].join('\r\n');
+            const line = r => [r.name, r.number, r.deceased, r.kin, r.share, r.address || i18n('adresse à trouver'), r.email, r.phone, r.stateText + (r.contact.state ? ' · ' + contactWord(r.contact.state) : ''), ...(shown.some(x => x.confirm) ? [r.confirm] : [])];
+            if (window.LCNDA_UI?.exportRows) return window.LCNDA_UI.exportRows({title: i18n('Héritiers à contacter'), name: 'heritiers-a-contacter', rows: () => [['Héritier', 'Dossier', 'Défunt', 'Lien avec le défunt', 'Part', 'Adresse', 'Courriel', 'Téléphone', 'État du contact', ...(shown.some(x => x.confirm) ? ['À confirmer'] : [])].map(h => i18n(h)), ...shown.map(line)]}); // ⤓ la fenêtre d'export commune
+            const head = ['Héritier', 'Dossier', 'Défunt', 'Lien avec le défunt', 'Part', 'Adresse', 'Courriel', 'Téléphone', 'État du contact', ...(shown.some(x => x.confirm) ? ['À confirmer'] : [])].map(h => cell(i18n(h)));
+            const csv = '﻿' + [head.join(';'), ...shown.map(r => [r.name, r.number, r.deceased, r.kin, r.share, r.address || i18n('adresse à trouver'), r.email, r.phone, r.stateText + (r.contact.state ? ' · ' + contactWord(r.contact.state) : ''), ...(shown.some(x => x.confirm) ? [r.confirm] : [])].map(cell).join(';'))].join('\r\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})); a.download = 'heritiers-a-contacter.csv'; document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 4000);
             toast(i18n('Héritiers à contacter exportés (CSV)'));
@@ -286,7 +286,7 @@
 
     /* ═════ ＋ Ouvrir un dossier / ✎ Modifier (fenêtre K6) ═════ */
     function caseDialog(data = null, deceased = 0) {
-        if (hidden()) return toast(i18n('Pas en mode consultation ni en mode simple.'));
+        if (hidden()) return toast(i18n('Pas en mode consultation ni en mode grand-parent.'));
         const d = data || {};
         const notaryVal = d.notary_person_id ? d.notary_person_id : d.notary_text ? `txt:${d.notary_text}` : null;
         return ext.openDialog({eyebrow: i18n('⚖️ DOSSIER DE SUCCESSION'), title: data ? i18n('Modifier le dossier') : i18n('Ouvrir un dossier'), wide: true, submitLabel: data ? i18n('Enregistrer') : i18n('Ouvrir le dossier'),
@@ -496,6 +496,7 @@
             <section class="succ-box" data-bloc-key="mandat"><h3>${esc(i18n('Le mandat'))}</h3><table class="succ-kv">
                 ${row('Notaire mandant', D.notary_person_id ? `<button type="button" class="table-link" data-h-person="${D.notary_person_id}">${esc(D.notary)}</button>` : esc(D.notary || '—'))}
                 ${row('Réf. du notaire', esc(D.notary_ref || '—'))}${row('N° de dossier', esc(D.number))}${row('Ouvert le', esc(fmtDate(D.opened_at) || '—'))}
+                ${R.confirm?.length ? row('À confirmer', R.confirm.map(c => `<span class="succ-warn-inline">⚖️ ${esc(c)}</span>`).join('<br>')) : ''}
                 ${row('Dévolution', R.warnings.length ? R.warnings.map(w => `<span class="succ-warn-inline">⚠️ ${tx(w.kind === 'old' ? 'Droit actuel (le décès est ancien : voir l’avertissement)' : w.kind === 'mid' ? 'Droit actuel (décès avant 2007 : voir l’avertissement)' : 'Date du décès à préciser')}</span>`).join('') : `${esc(i18n('Droit actuel (décès après le 1er janvier 2007)'))} ${badge('OK', 'green')}`)}</table></section></div>
             <section class="succ-box" data-bloc-key="echeances"><div class="succ-box-head"><h3>${esc(i18n('Échéances'))}</h3>${D.archived ? '' : `<button type="button" class="button small secondary" data-succ-dl-add>${esc(i18n('＋ Échéance'))}</button>`}</div>
             ${dl.length ? `<ul class="succ-deadlines">${dl.map(x => { const n = daysTo(x.due); const k = x.done ? 'grey' : n < 0 ? 'red' : n <= 14 ? 'yellow' : 'blue';
@@ -542,6 +543,7 @@
         const branchHtml = R.branches && (R.order === 3 || R.order === 4 || R.escheat) ? `<p class="succ-fente">${R.branches.map(b => esc(i18n(b.line === 'p' ? 'Branche paternelle : {who}' : 'Branche maternelle : {who}', {who: b.ids.length ? b.ids.map(id => nameOf(D, id)).join(', ') + ` (${i18n('{n}e degré', {n: b.deg})})` : i18n('personne')}))).join(' · ')}</p>` : '';
         body.innerHTML = `${privHtml}${noticeHtml('warn', `⚖️ ${tx('Calcul indicatif, à faire vérifier par le notaire. Il suit le Code civil en vigueur (art. 731 et suivants), sans testament, sans donation, sans renonciation connue. Il ne tient pas compte du droit de retour légal (art. 738-2, 757-3), des biens à l’étranger ni d’un régime matrimonial.')}`)}
             ${R.warnings.map(w => `<div class="succ-oldlaw" role="note">🕰 ${tx(w.text)}</div>`).join('')}
+            ${(R.confirm || []).map(c => `<div class="succ-oldlaw succ-confirm" role="note">⚖️ ${esc(c)}</div>`).join('')}
             <section class="succ-box" data-bloc-key="conjoint"><h3>${esc(i18n('Le conjoint survivant'))}</h3>${spouseHtml}</section>
             <section class="succ-box" data-bloc-key="ordres"><h3>${tx('Les ordres d’héritiers (art. 734) : le premier qui a quelqu’un prend tout')}</h3>${ordersHtml}<ul class="succ-notes">${R.notes.map(n => `<li>${tx(n)}</li>`).join('')}</ul>${branchHtml}</section>
             <section class="succ-box" data-bloc-key="heritiers"><div class="succ-box-head"><h3>${esc(i18n('Les héritiers trouvés'))}</h3><div class="succ-acts"><label class="succ-cfilt">${esc(i18n('Montrer'))} <select data-succ-cfilt><option value="">${esc(i18n('Tous les héritiers'))}</option>${Object.entries(CONTACT).map(([k, x]) => `<option value="${k}"${cfilt === k ? ' selected' : ''}>${x[0]} ${esc(i18n(x[1]))}</option>`).join('')}</select></label>${ro ? '' : `<button type="button" class="button small secondary" data-succ-tables>${esc(i18n('🗂 Tables des successions (AD)…'))}</button>`}</div></div>
@@ -611,7 +613,10 @@
                 ${share ? `<g class="succ-t-share${r.role === 'souche' || r.role === 'out' ? ' is-souche' : ''}"><rect x="${x + W - 50}" y="${y + H - 12}" width="46" height="20" rx="10"/><text x="${x + W - 27}" y="${y + H + 2}" text-anchor="middle">${esc(share)}</text></g>` : ''}</g>`;
         };
         const legend = `<g class="succ-t-legend" transform="translate(${GX},${h - 14})"><rect width="12" height="12" class="lg-heir"/><text x="16" y="10">${esc(i18n('Héritier vivant, sa part'))}</text><rect x="190" width="12" height="12" class="lg-pre"/><text x="206" y="10">${esc(i18n('Prédécédé, sa souche'))}</text><rect x="370" width="12" height="12" class="lg-unknown"/><text x="386" y="10">${esc(i18n('Branche à chercher'))}</text></g>`;
-        return `<svg xmlns="http://www.w3.org/2000/svg" class="succ-tree${print ? ' is-print' : ''}" viewBox="0 0 ${Math.max(w, 560)} ${h}" width="${Math.max(w, 560)}" height="${h}" role="img" aria-label="${esc(i18n('Arbre de dévolution'))}"><style>${TREE_CSS}</style>${lines.join('')}${[...pos.keys()].map(box).join('')}${legend}</svg>`;
+        // ⚖️ la mention « à confirmer » fait partie du dessin : il s'imprime et se télécharge seul
+        const said = R.confirm || [], H2 = h + said.length * 18 + (said.length ? 6 : 0);
+        const warn = said.map((c, i) => `<text x="${GX}" y="${h + 14 + i * 18}" class="succ-t-confirm" fill="currentColor" font-size="11" font-weight="700">⚖️ ${esc(c)}</text>`).join('');
+        return `<svg xmlns="http://www.w3.org/2000/svg" class="succ-tree${print ? ' is-print' : ''}" viewBox="0 0 ${Math.max(w, 560)} ${H2}" width="${Math.max(w, 560)}" height="${H2}" role="img" aria-label="${esc(i18n('Arbre de dévolution'))}"><style>${TREE_CSS}</style>${lines.join('')}${[...pos.keys()].map(box).join('')}${legend}${warn}</svg>`;
     }
     const TREE_CSS = '.succ-t-line{fill:none;stroke:#8a93a3;stroke-width:1.4}.succ-t-union{stroke:#8a93a3;stroke-width:2;stroke-dasharray:4 3}.succ-t-box rect{fill:#fff;stroke:#b7bfcc;stroke-width:1.3}.succ-t-box.is-heir>rect{fill:#e8f1ff;stroke:#2563eb;stroke-width:2}.succ-t-box.is-dead>rect{fill:#1f2937;stroke:#111}.succ-t-box.is-dead text{fill:#fff}.succ-t-box.is-pre>rect{fill:#f1f2f4;stroke:#9aa1ad}.succ-t-box.is-unknown>rect{fill:#fff7ed;stroke:#ea8a1f;stroke-width:2;stroke-dasharray:5 4}.succ-t-name{font:600 12px system-ui,sans-serif;fill:#111827}.succ-t-sub{font:11px system-ui,sans-serif;fill:#4b5563}.succ-t-strike{stroke:#6b7280;stroke-width:1.2}.succ-t-share rect{fill:#2563eb}.succ-t-share.is-souche rect{fill:#9aa1ad}.succ-t-share text{font:700 11px system-ui,sans-serif;fill:#fff}.succ-t-legend text{font:11px system-ui,sans-serif;fill:#374151}.lg-heir{fill:#e8f1ff;stroke:#2563eb}.lg-pre{fill:#f1f2f4;stroke:#9aa1ad}.lg-unknown{fill:#fff7ed;stroke:#ea8a1f;stroke-dasharray:3 2}';
     function tabTree(body, D, R) {
@@ -826,7 +831,7 @@
         const head = `<h1 style="font:700 15pt Georgia,serif;text-align:center;margin:0 0 3mm">${esc(i18n('CHAÎNE DE FILIATION'))}</h1><p style="text-align:center;margin:0 0 5mm">${esc(i18n('Succession de {name}, décédé(e) à {place} le {date}', {name: D.deceased, place: D.death_place_text || '…', date: D.death_date_text || '…'}))}<br>${esc(i18n('Dossier {n} · Réf. notaire {ref}', {n: D.number, ref: D.notary_ref || '—'}))}</p>`;
         const heirs = ch.map(h => { const r = R.rows.find(x => x.id === h.id) || h; return `<h2 style="font:700 11.5pt Georgia,serif;margin:4mm 0 1mm">${esc(`${h.n}. ${h.name} — ${qualityOf(R, r)} — ${h.share}`)}</h2><table class="succ-chain" style="width:100%;border-collapse:collapse;font:10pt Georgia,serif"><tbody>${h.steps.map(line).join('') || `<tr><td style="${cell}">—</td></tr>`}</tbody></table>`; }).join('');
         const foot = `<p style="font:9pt Georgia,serif;margin-top:5mm">${esc(i18n('Calcul établi d’après les actes cités, sous réserve de vérification par le notaire.'))}${arts.length ? ' ' + law(esc(i18n('Code civil, articles cités pour ce dossier : art. {list}.', {list: arts.join(', ')}))) : ''} ${esc(i18n('N. = naissance, M. = mariage, D. = décès.'))}</p>`;
-        return head + heirs + foot;
+        return head + S().confirmBlock(R) + heirs + foot;
     }
     function notaryHtml(D, R, P_, {addresses = false, pages = null} = {}) {
         const pg = {table: true, tree: true, chain: true, pieces: true, ...(pages || {})};
@@ -839,7 +844,7 @@
         const table = `<table style="width:100%;border-collapse:collapse;font:10pt Georgia,serif" class="succ-ntable"><thead><tr>${['Héritier', 'Qualité', 'Part', 'Sources du lien'].map(h => `<th style="border-bottom:1.5px solid #000;text-align:left;padding:2mm">${esc(i18n(h))}</th>`).join('')}${addresses ? `<th style="border-bottom:1.5px solid #000;text-align:left;padding:2mm">${esc(i18n('Adresse'))}</th>` : ''}</tr></thead><tbody>${heirs.map(r => `<tr><td style="padding:2mm;border-bottom:.5px solid #999">${esc(r.name)}</td><td style="padding:2mm;border-bottom:.5px solid #999">${esc(quality(r))}</td><td style="padding:2mm;border-bottom:.5px solid #999"><b>${esc(r.share)}</b></td><td style="padding:2mm;border-bottom:.5px solid #999">${esc(srcs(r))}</td>${addresses ? `<td style="padding:2mm;border-bottom:.5px solid #999">${esc((D.addresses?.[r.id]?.lines || []).join(', '))}</td>` : ''}</tr>`).join('')}</tbody></table>`;
         const foot = `<p style="font:9pt Georgia,serif;margin-top:6mm">${law(esc(i18n('Calcul établi d’après les actes cités, art. 731 et suiv. du Code civil, sous réserve de vérification par le notaire. N. = naissance, M. = mariage, D. = décès.')))} ${common ? esc(i18n('Communs à tous : {list}.', {list: common.items.map(i => abbr(D, i.key)).join(' ; ')})) : ''}</p>${R.hypotheses.length ? `<p style="font:9pt Georgia,serif">${esc(i18n('Hypothèse retenue : {h}', {h: D.hypothesis_note || i18n('à préciser')}))}</p>` : ''}${R.warnings.map(w => `<p style="font:9pt Georgia,serif">⚠ ${esc(w.text)}</p>`).join('')}`;
         const p3 = `<h2 style="font:700 13pt Georgia,serif">${esc(i18n('Liste des pièces'))}</h2><table style="width:100%;border-collapse:collapse;font:9.5pt Georgia,serif"><tbody>${P_.list.filter(i => i.state !== 'na').map(i => `<tr><td style="padding:1.5mm;border-bottom:.5px solid #bbb">${esc(i.what)}</td><td style="padding:1.5mm;border-bottom:.5px solid #bbb">${esc(i.act)}</td><td style="padding:1.5mm;border-bottom:.5px solid #bbb">${esc((D.acts?.[i.key]?.sources || []).join(' ; ') || '—')}</td><td style="padding:1.5mm;border-bottom:.5px solid #bbb">${esc(i18n(STATE_P[i.state][0]))}</td></tr>`).join('')}</tbody></table>`;
-        const parts = [pg.table && head + table + foot, pg.tree && `<h2 style="font:700 13pt Georgia,serif">${esc(i18n('Arbre de dévolution'))}</h2><div style="max-width:100%">${treeSvg(D, R, {print: true}).replace('<svg ', '<svg style="max-width:100%;height:auto" ')}</div>`, pg.chain && chainHtml(D, R, P_), pg.pieces && p3].filter(Boolean);
+        const parts = [pg.table && head + S().confirmBlock(R) + table + foot, pg.tree && `<h2 style="font:700 13pt Georgia,serif">${esc(i18n('Arbre de dévolution'))}</h2><div style="max-width:100%">${treeSvg(D, R, {print: true}).replace('<svg ', '<svg style="max-width:100%;height:auto" ')}</div>`, pg.chain && chainHtml(D, R, P_), pg.pieces && p3].filter(Boolean);
         const total = parts.length;
         const page = (inner, n) => `<section data-k-page class="succ-npage" style="page-break-after:always;padding:2mm">${inner}<p style="font:8pt Georgia,serif;text-align:right;color:#555">${esc(i18n('Page {n} / {t}', {n, t: total}))}</p></section>`;
         return parts.map((x, i) => page(x, i + 1)).join('') || `<p class="muted">${esc(i18n('Coche au moins une page.'))}</p>`;

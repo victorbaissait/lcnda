@@ -465,8 +465,9 @@
     /* ═════════ L'éditeur ═════════ */
     async function open(ctx = {}) {
         injectCss();
+        const lu = A().versionLue(); // 🔁 le même diaporama dans deux fenêtres
         let id = 0, name = 'Mon diaporama', show = newShow();
-        if (ctx.id) { try { const r = await api('slideshow', {id: ctx.id}); if (r.show?.mode === 'keynote') return ext.openKeynote ? ext.openKeynote({...ctx, preload: r}) : toast('L’éditeur de présentation n’est pas chargé.', 'error'); id = r.id; name = r.name; show = {...newShow(), ...(r.show || {})}; show.slides = (Array.isArray(show.slides) ? show.slides : []).filter(x => x && typeof x === 'object').map(x => ({...x, dur: Math.min(600, Math.max(1, Number(x.dur) || 5))})); } catch (e) { return toast(e.message, 'error'); } }
+        if (ctx.id) { try { const r = await api('slideshow', {id: ctx.id}); if (r.show?.mode === 'keynote') return ext.openKeynote ? ext.openKeynote({...ctx, preload: r}) : toast('L’éditeur de présentation n’est pas chargé.', 'error'); id = r.id; lu.rev = r.rev || ''; name = r.name; show = {...newShow(), ...(r.show || {})}; show.slides = (Array.isArray(show.slides) ? show.slides : []).filter(x => x && typeof x === 'object').map(x => ({...x, dur: Math.min(600, Math.max(1, Number(x.dur) || 5))})); } catch (e) { return toast(e.message, 'error'); } }
         if (ctx.preset?.show) { show = {...newShow(), ...ctx.preset.show}; show.slides = (Array.isArray(show.slides) ? show.slides : []).filter(x => x && typeof x === 'object').map(presetSlide).filter(Boolean).map(x => ({...x, dur: Math.min(600, Math.max(1, Number(x.dur) || 5))})); name = ctx.preset.name || name; }
         let cur = 0, dirty = !!ctx.preset, t = 0, playing = false, raf = 0, t0 = 0, p0 = 0, recording = null, hist = [], hi = -1, histT = 0;
         const dlg = document.createElement('dialog'); dlg.className = 'modal h-ss-dlg';
@@ -737,7 +738,7 @@
         async function saveNow() {
             name = curName() || 'Mon diaporama'; state('saving');
             const mark = dirty = dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
-            try { const r = await post('save_slideshow', {id, name, show}); id = r.result.id; if (dirty === mark) dirty = false; state(dirty ? 'dirty' : 'saved'); ctx.onSaved?.(id); } catch (e) { state('error'); toast(e.message, 'error'); }
+            try { const r = await lu.save({id: () => id, name: () => name, send: (i, n, more) => post('save_slideshow', {id: i, name: n, show, ...more}), adopt: (i, n) => { name = n; const el = dlg.querySelector('[data-ss-name]'); if (el) el.value = n; }, reopen: () => { dirty = false; const keep = id; close(); open({id: keep, onClose: ctx.onClose, onSaved: ctx.onSaved}); }}); if (!r) { dirty = dirty || mark; state('dirty'); return; } id = r.result.id; if (dirty === mark) dirty = false; state(dirty ? 'dirty' : 'saved'); ctx.onSaved?.(id); } catch (e) { state('error'); toast(e.message, 'error'); }
         }
         async function close() { if (dirty && !await A().confirmBox('Les dernières modifications du diaporama seront perdues.', {title: 'Fermer sans enregistrer le diaporama ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; playing = false; cancelAnimationFrame(raf); stopAudio(); recording?.stop(); dlg.close(); dlg.remove(); ctx.onClose?.(); }
         /* ─── événements ─── */

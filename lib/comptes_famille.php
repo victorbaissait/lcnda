@@ -635,6 +635,7 @@ function fc_page(): never
         . '<link rel="stylesheet" href="assets/css/famille.css?v=' . $v('assets/css/famille.css') . '">'
         . '<script src="assets/js/app-i18n.js?v=' . $v('assets/js/app-i18n.js') . '"></script></head>'
         . '<body class="fam-body"><main id="fam" class="fam" aria-live="polite"></main>'
+        . '<script src="assets/js/app-heic.js?v=' . $v('assets/js/app-heic.js') . '"></script>' // 📷 HEIC : « Convertir en JPEG »
         . '<script src="assets/js/app-famille-commente.js?v=' . $v('assets/js/app-famille-commente.js') . '"></script>'
         . '<script src="assets/js/app-famille.js?v=' . $v('assets/js/app-famille.js') . '"></script></body></html>';
     exit;

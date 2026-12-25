@@ -1,0 +1,523 @@
+fr ¦ hr ¦ sl
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ manje od minute ¦ manj kot minuta
+moins d’un jour ¦ manje od jednog dana ¦ manj kot dan
+la valeur de {n} ¦ vrijednost od {n} ¦ vrednost {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Neke povjerljive stavke ne bi se otvorile na drugom računalu ¦ Nekateri zaupni elementi se na drugem računalniku ne bi odprli
+Choisir un mot de passe ¦ Odaberi lozinku ¦ Izberi geslo
+Dans ta sauvegarde, mais sous clé : {list}. ¦ U tvojoj sigurnosnoj kopiji, ali pod ključem: {list}. ¦ V tvoji varnostni kopiji, a pod ključem: {list}.
+Pareil pour {list}. ¦ Isto vrijedi za: {list}. ¦ Enako velja za: {list}.
+Choisir un mot de passe de secours ¦ Odaberi rezervnu lozinku ¦ Izberi obnovitveno geslo
+Mot de passe de secours en place ¦ Rezervna lozinka je postavljena ¦ Obnovitveno geslo je nastavljeno
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Svojom rezervnom lozinkom ili svojim rezervnim listom. ¦ S svojim obnovitvenim geslom ali s svojim listom.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Sigurnosne kopije napravljene prije nje drugdje ostaju zaključane. ¦ Varnostne kopije, narejene pred njim, drugje ostanejo zaklenjene.
+Fermé ailleurs, à ta demande : {list}. ¦ Zaključano drugdje, na tvoj zahtjev: {list}. ¦ Drugje zaklenjeno na tvojo željo: {list}.
+Feuille de secours : ¦ Rezervni list: ¦ Obnovitveni list:
+imprimée ¦ ispisan ¦ natisnjen
+pas encore imprimée ¦ još nije ispisan ¦ še ni natisnjen
+Te souviens-tu de ton mot de passe de secours ? ¦ Sjećaš li se svoje rezervne lozinke? ¦ Se spomniš svojega obnovitvenega gesla?
+Des carnets sont fermés sur cet ordinateur ¦ Na ovom su računalu neke bilježnice zaključane ¦ Na tem računalniku so zaklenjeni zvezki
+Ouvrir mes carnets fermés ¦ Otvori moje zaključane bilježnice ¦ Odpri svoje zaklenjene zvezke
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Dolaze s drugog računala, bez rezervne lozinke: otvaraju se samo tamo. ¦ Prihajajo z drugega računalnika, brez obnovitvenega gesla: odprejo se samo tam.
+Quels carnets s’ouvriront ailleurs ? ¦ Koje će se bilježnice otvarati drugdje? ¦ Kateri zvezki se bodo odprli drugje?
+Au départ, tout est coché. ¦ Na početku je sve označeno. ¦ Na začetku je vse označeno.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ S lozinkom ili listom sve će se otvoriti na drugom računalu. ¦ Z geslom ali listom se bo na drugem računalniku odprlo vse.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ „Samo ovdje”: bilježnica ostaje u sigurnosnoj kopiji, ali zaključana svugdje drugdje, čak i uz lozinku. ¦ »Samo tukaj«: zvezek ostane v varnostni kopiji, a povsod drugje zaklenjen, tudi z geslom.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Više se ništa ne bi otvaralo drugdje: možeš slobodno ukloniti lozinku. ¦ Drugje se ne bi odprlo nič več: potem lahko geslo kar odstraniš.
+En place depuis le {date}. ¦ Postavljena od {date}. ¦ Nastavljeno od {date}.
+Le changer ¦ Promijeni je ¦ Spremeni ga
+Tes anciennes sauvegardes gardent l’ancien. ¦ Tvoje stare sigurnosne kopije zadržavaju staru. ¦ Tvoje stare varnostne kopije obdržijo staro.
+Refaire la feuille ¦ Izradi novi list ¦ Naredi nov list
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Novi kod. Stari list više ne otvara buduće sigurnosne kopije. ¦ Nova koda. Stari list ne bo več odpiral prihodnjih varnostnih kopij.
+Vérifier que je m’en souviens ¦ Provjeri sjećam li je se ¦ Preveri, ali se ga spomnim
+L’app te le demande, sans rien bloquer. ¦ Aplikacija te pita za nju, bez ikakvog blokiranja. ¦ Aplikacija te vpraša zanj, ne da bi karkoli blokirala.
+Une fois par an ¦ Jednom godišnje ¦ Enkrat na leto
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Sljedeće sigurnosne kopije vraćaju se na početno: bilježnice zaključane drugdje. ¦ Prihodnje varnostne kopije bodo spet kot na začetku: zvezki drugje zaklenjeni.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Sigurnosnu kopiju nije bilo moguće ponovno izraditi: napravi je što prije. ¦ Varnostne kopije ni bilo mogoče narediti znova: naredi jo čim prej.
+Le plus simple : ¦ Najjednostavnije: ¦ Najpreprosteje:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 nepovezanih riječi ili neka tvoja kratka rečenica. ¦ 5 besed, ki med seboj niso povezane, ali kratek tvoj stavek.
+un nom de ton arbre ({n}) ¦ ime iz tvog stabla ({n}) ¦ ime iz tvojega drevesa ({n})
+une année ({n}) ¦ godina ({n}) ¦ leto ({n})
+Trop facile. ¦ Prelagano. ¦ Prelahko.
+Moyen. ¦ Srednje. ¦ Srednje.
+Très solide. ¦ Vrlo čvrsto. ¦ Zelo močno.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ To lopov prvo isproba: {list}. ¦ To tat poskusi najprej: {list}.
+Ajoute un ou deux mots. ¦ Dodaj još koju riječ. ¦ Dodaj še eno ali dve besedi.
+Pour le deviner : {d} ¦ Za pogađanje: {d} ¦ Čas za ugibanje: {d}
+(estimé, à mille essais par seconde) ¦ (procjena, uz tisuću pokušaja u sekundi) ¦ (ocena pri tisoč poskusih na sekundo)
+🔒 Carnets confidentiels ¦ 🔒 Povjerljive bilježnice ¦ 🔒 Zaupni zvezki
+Un nouveau mot de passe de secours ¦ Nova rezervna lozinka ¦ Novo obnovitveno geslo
+Ton mot de passe de secours ¦ Tvoja rezervna lozinka ¦ Tvoje obnovitveno geslo
+Garder l’ancien ¦ Zadrži staru ¦ Obdrži staro
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Odaberi novu. Stara se ne traži: tvoje su bilježnice ovdje već otvorene. ¦ Izberi novo. Starega ni treba vnesti: tvoji zvezki so tukaj že odprti.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Ona zaključava kopiju ključa tvojih bilježnica, spremljenu u sigurnosnoj kopiji. Ovdje se ništa ne mijenja: tvoje se bilježnice otvaraju bez upisivanja ičega. ¦ Zaklene kopijo ključa tvojih zvezkov, shranjeno v varnostni kopiji. Tukaj se nič ne spremeni: tvoji zvezki se odprejo brez tipkanja.
+Propose-moi 5 mots ¦ Predloži mi 5 riječi ¦ Predlagaj mi 5 besed
+Écris d’abord ton mot de passe. ¦ Najprije upiši svoju lozinku. ¦ Najprej vpiši svoje geslo.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Prelako ju je pogoditi. Dodaj još koju riječ. ¦ Prelahko ga je uganiti. Dodaj eno ali dve besedi.
+Coche la case : c’est le point le plus important. ¦ Označi kućicu: to je najvažnija stvar. ¦ Označi polje: to je najpomembnejše.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Lozinka je promijenjena, sigurnosna kopija ponovno izrađena. Stare sigurnosne kopije zadržavaju staru. ¦ Geslo je spremenjeno, varnostna kopija narejena znova. Stare varnostne kopije obdržijo staro geslo.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Rezervna lozinka je spremljena, sigurnosna kopija ponovno izrađena. ¦ Obnovitveno geslo je shranjeno, varnostna kopija narejena znova.
+Mot de passe changé. ¦ Lozinka je promijenjena. ¦ Geslo je spremenjeno.
+Mot de passe de secours enregistré. ¦ Rezervna lozinka je spremljena. ¦ Obnovitveno geslo je shranjeno.
+Feuille de secours ¦ Rezervni list ¦ Obnovitveni list
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Za otvaranje mojih povjerljivih bilježnica na drugom računalu ako zaboravim lozinku. ¦ Za odpiranje mojih zaupnih zvezkov na drugem računalniku, če ne vem več gesla.
+Installer LCNDA et importer ma sauvegarde. ¦ Instaliraj LCNDA i uvezi moju sigurnosnu kopiju. ¦ Namestiti LCNDA in uvoziti mojo varnostno kopijo.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ Kod „Te su bilježnice zaključane” odaberi „Zaboravio si lozinku?”. ¦ Pri »Ti zvezki so zaklenjeni« izbrati »Si pozabil geslo?«.
+Taper ce code. ¦ Upiši ovaj kod. ¦ Vpisati to kodo.
+À ranger loin de l’ordinateur ¦ Čuvati daleko od računala ¦ Hraniti daleč od računalnika
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , s važnim papirima ili kod osobe od povjerenja: s ovim listom i mojom sigurnosnom kopijom moje se bilježnice mogu pročitati. ¦ , skupaj s pomembnimi dokumenti ali pri nekom, ki mu zaupam: s tem listom in mojo varnostno kopijo je mogoče prebrati moje zvezke.
+Ta feuille de secours ¦ Tvoj rezervni list ¦ Tvoj obnovitveni list
+Ton mot de passe de secours est en place. ¦ Tvoja rezervna lozinka je postavljena. ¦ Tvoje obnovitveno geslo je nastavljeno.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Ostaje još jedno: ispiši svoj list, za slučaj da zaboraviš lozinku. ¦ Ostane še nekaj: natisni svoj list za primer, da geslo pozabiš.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Tvoj je list označen kao ispisan: spremi ga daleko od računala. ¦ Tvoj list je označen kot natisnjen: shrani ga daleč od računalnika.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Već ispisani list više neće otvarati buduće sigurnosne kopije: trebat će ispisati novi i baciti stari. ¦ Že natisnjeni list ne bo več odpiral prihodnjih varnostnih kopij: treba bo natisniti novega in starega zavreči.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Novi list je spreman, sigurnosna kopija ponovno izrađena: ispiši ga i baci stari. ¦ Nov list je pripravljen, varnostna kopija narejena znova: natisni ga in starega zavrzi.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Novi list je spreman: ispiši ga i baci stari. ¦ Nov list je pripravljen: natisni ga in starega zavrzi.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Sljedeće sigurnosne kopije vraćaju se na početno: bilježnice zaključane drugdje. Ovdje se ništa ne mijenja. ¦ Prihodnje varnostne kopije bodo spet kot na začetku: zvezki drugje zaklenjeni. Tukaj se nič ne spremeni.
+Retirer le mot de passe de secours ¦ Ukloni rezervnu lozinku ¦ Odstrani obnovitveno geslo
+Mot de passe de secours retiré. ¦ Rezervna lozinka je uklonjena. ¦ Obnovitveno geslo je odstranjeno.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Ništa nije blokirano: ovo je samo da se uvjeriš. ¦ Nič ni blokirano: to je le zato, da se prepričaš.
+Mot de passe de secours ¦ Rezervna lozinka ¦ Obnovitveno geslo
+Je l’ai oublié : en choisir un autre ¦ Ne sjećam je se: odaberi drugu ¦ Ne spomnim se ga več: izberi drugo
+Ce n’est pas le bon mot de passe. ¦ To nije točna lozinka. ¦ To ni pravo geslo.
+✓ C’est le bon mot de passe. ¦ ✓ To je točna lozinka. ¦ ✓ To je pravo geslo.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Ovdje nema zaključanih bilježnica: sve se otvara. ¦ Tu ni zaklenjenih zvezkov: vse se odpre.
+✓ ouvert ¦ ✓ otvoreno ¦ ✓ odprt
+🔒 reste fermé ¦ 🔒 ostaje zaključano ¦ 🔒 ostane zaklenjen
+🔒 fermé ¦ 🔒 zaključano ¦ 🔒 zaklenjen
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Te su bilježnice zaključane: upiši svoju rezervnu lozinku ¦ 🔒 Ti zvezki so zaklenjeni: vpiši svoje obnovitveno geslo
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Zaboravljena lozinka: što ti je još ostalo? ¦ Pozabljeno geslo: kaj ti še ostane?
+📄 J’ai ma feuille de secours ¦ 📄 Imam svoj rezervni list ¦ 📄 Imam svoj obnovitveni list
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Još imam staro računalo i ono radi ¦ 💻 Še imam stari računalnik in ta deluje
+← Je m’en souviens, finalement ¦ ← Ipak je se sjećam ¦ ← Vseeno se ga spomnim
+📄 Tape le code de ta feuille ¦ 📄 Upiši kod sa svog lista ¦ 📄 Vpiši kodo s svojega lista
+Les 6 groupes de 4 signes ¦ 6 skupina po 4 znaka ¦ 6 skupin po 4 znake
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Ništa nije izgubljeno ako staro računalo još radi ¦ 💻 Nič ni izgubljeno, če stari računalnik še deluje
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Otvori LCNDA na starom računalu: tamo se tvoje bilježnice otvaraju bez lozinke. ¦ Odpri LCNDA na starem računalniku: tam se tvoji zvezki odprejo brez gesla.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Odaberi novu rezervnu lozinku: Postavke → Automatska sigurnosna kopija. ¦ Izberi novo obnovitveno geslo: Nastavitve → Samodejna varnostna kopija.
+Refais une sauvegarde, puis importe-la ici. ¦ Napravi novu sigurnosnu kopiju, zatim je uvezi ovdje. ¦ Naredi novo varnostno kopijo in jo nato uvozi tukaj.
+Alors personne ne peut les ouvrir ¦ Onda ih nitko ne može otvoriti ¦ Potem jih ne more odpreti nihče
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Ni aplikacija ni stručnjak: lozinka nigdje nije zapisana. Upravo to štiti tvoje bilježnice od lopova. ¦ Niti aplikacija niti strokovnjak: geslo ni nikjer zapisano. Prav to varuje tvoje zvezke pred tatom.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Ostaju spremljene ovdje, zaključane, za slučaj da pronađeš lozinku ili list. ¦ Ostanejo shranjeni tukaj, zaklenjeni, za primer, da še najdeš geslo ali list.
+Tout le reste de ta généalogie est là. ¦ Sve ostalo iz tvog rodoslovlja je tu. ¦ Vse drugo iz tvojega rodoslovja je tukaj.
+✓ Des carnets sont ouverts ¦ ✓ Neke su bilježnice otvorene ¦ ✓ Nekateri zvezki so odprti
+✓ Tes carnets sont ouverts ¦ ✓ Tvoje su bilježnice otvorene ¦ ✓ Tvoji zvezki so odprti
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Odsad će se na ovom računalu otvarati same. ¦ Odslej se bodo na tem računalniku odpirali sami.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Tvoj je list upotrijebljen: odaberi novu rezervnu lozinku za ovo računalo. ¦ Uporabljen je bil tvoj list: izberi novo obnovitveno geslo za ta računalnik.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Tvoji ključevi za usluge, međutim, nikad se ne otvaraju drugdje: ponovno ih upiši u „Moji ključevi”. ¦ 🔑 Tvoji ključi storitev pa se drugje nikoli ne odprejo: znova jih vpiši v »Moji ključi«.
+Ces carnets sont fermés ¦ Te su bilježnice zaključane ¦ Ti zvezki so zaklenjeni
+Ouvrir mes carnets ¦ Otvori moje bilježnice ¦ Odpri svoje zvezke
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Tvoje bilježnice ostaju zaključane. Da ih otvoriš kad god želiš: Postavke → Automatska sigurnosna kopija → „Otvori moje zaključane bilježnice”. ¦ 🔒 Tvoji zvezki ostanejo zaklenjeni. Če jih želiš kadarkoli odpreti: Nastavitve → Samodejna varnostna kopija → »Odpri svoje zaklenjene zvezke«.
+Tape le code de ta feuille. ¦ Upiši kod sa svog lista. ¦ Vpiši kodo s svojega lista.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Ovaj kod ne otvara te bilježnice. Usporedi ga s listom znak po znak. ¦ Ta koda ne odpre teh zvezkov. Primerjaj jo z listom znak za znakom.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ To nije točna lozinka. Ništa nije promijenjeno, možeš pokušati ponovno. Imaš li ispisan rezervni list? I on otvara tvoje bilježnice. ¦ To ni pravo geslo. Nič se ni spremenilo, lahko poskusiš znova. Imaš natisnjen obnovitveni list? Tudi ta odpre tvoje zvezke.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ To nije točna lozinka. Ništa nije promijenjeno, možeš pokušati ponovno. Provjeri velika slova i naglaske. ¦ To ni pravo geslo. Nič se ni spremenilo, lahko poskusiš znova. Preveri velike črke in naglasne znake.
+C’est noté. ¦ Zabilježeno. ¦ Zabeleženo.
+L’app ne te le demandera pas. ¦ Aplikacija te neće pitati za nju. ¦ Aplikacija te ne bo spraševala po njem.
+« {name} » s’ouvrira aussi ailleurs. ¦ „{name}” otvarat će se i drugdje. ¦ »{name}« se bo odprl tudi drugje.
+« {name} » : ici seulement. ¦ „{name}”: samo ovdje. ¦ »{name}«: samo tukaj.
+Cette copie du mot de passe de secours est abîmée. ¦ Ova je kopija rezervne lozinke oštećena. ¦ Ta kopija obnovitvenega gesla je poškodovana.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Nema dovoljno slobodne memorije za provjeru lozinke: zatvori druge programe i pokušaj ponovno. ¦ Ni dovolj prostega pomnilnika za preverjanje gesla: zapri druge programe in poskusi znova.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Šifrirani zapis ne može se ponovno pročitati: ništa nije promijenjeno. ¦ Šifriranja ni mogoče znova prebrati: nič ni bilo spremenjeno.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Najprije odaberi novu rezervnu lozinku na ovom računalu. ¦ Najprej izberi novo obnovitveno geslo na tem računalniku.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Na ovom računalu nema rezervne lozinke. ¦ Na tem računalniku ni obnovitvenega gesla.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Kod ovog lista nije na ovom računalu: zatraži novi list. ¦ Kode tega lista na tem računalniku ni: zahtevaj nov list.
+Seulement sur l’ordinateur principal. ¦ Samo na glavnom računalu. ¦ Samo na glavnem računalniku.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Zaključane stavke (povjerljive bilježnice, tajna mjesta, „Pripremi za poslije”): {n}. Otvara ih tvoja rezervna lozinka ili tvoj rezervni list: Postavke → Automatska sigurnosna kopija. ¦ Zaklenjeni elementi (zaupni zvezki, skrita mesta, »Pripravi se na poznejše«): {n}. Odpre jih tvoje obnovitveno geslo ali tvoj list: Nastavitve → Samodejna varnostna kopija.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Ovu verziju više nije moguće vratiti: ništa nije promijenjeno. ¦ Te različice ni več mogoče povrniti: nič ni spremenjeno.
+quelques jours ¦ nekoliko dana ¦ nekaj dni
+quelques mois ¦ nekoliko mjeseci ¦ nekaj mesecev
+environ un an ¦ oko godinu dana ¦ približno leto
+ailleurs aussi ¦ i drugdje ¦ tudi drugje
+ici seulement ¦ samo ovdje ¦ samo tukaj
+un mot trop courant ¦ prečesta riječ ¦ preveč pogosta beseda
+une suite trop simple ¦ prejednostavan niz ¦ preveč preprosto zaporedje
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Razumijem: ako izgubim lozinku <b>i</b> list, nitko neće moći otvoriti te bilježnice drugdje. ¦ Razumem: če izgubim geslo <b>in</b> list, teh zvezkov drugje ne bo mogel odpreti nihče.
+Généalogie <b>{name}</b>, le {date} ¦ Rodoslovlje <b>{name}</b>, {date} ¦ Rodoslovje <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Zaštiti moje povjerljive bilježnice ako se računalo izgubi ¦ Zaščiti moje zaupne zvezke, če se računalnik izgubi
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Rezervna lozinka i list za ispis: s njima će se bilježnice otvoriti na drugom računalu. ¦ Obnovitveno geslo in list za tiskanje: odprli se bodo na drugem računalniku.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Ponovno otvori moje povjerljive bilježnice na drugom računalu ¦ Znova odpri moje zaupne zvezke na drugem računalniku
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Svojom rezervnom lozinkom ili kodom sa svog lista. ¦ S svojim obnovitvenim geslom ali kodo s svojega lista.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 U njoj su i tvoje povjerljive bilježnice, tajna mjesta i „Pripremi za poslije”, ali šifrirani: na drugom računalu treba ti rezervna lozinka ili rezervni list (Postavke → Automatska sigurnosna kopija). ¦ 🔒 Tvoji zaupni zvezki, skrita mesta in »Pripravi se na poznejše« so tudi tam, vendar šifrirani: na drugem računalniku potrebuješ obnovitveno geslo ali list (Nastavitve → Samodejna varnostna kopija).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Tvoje povjerljive bilježnice u njoj su zaključane: otvorit će ih tvoja rezervna lozinka ili tvoj rezervni list. ¦ Tvoji zaupni zvezki so v njej zaklenjeni: odprlo jih bo tvoje obnovitveno geslo ali tvoj list.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Registar računa iz ove kopije nije moguće pročitati: onaj ovdje nije diran. ¦ 🧾 Registra računov te kopije ni mogoče prebrati: tukajšnji je ostal nedotaknjen.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Registar računa ovdje nije moguće pročitati: nije diran. ¦ 🧾 Tukajšnjega registra računov ni mogoče prebrati: ostal je nedotaknjen.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Registar računa nije bilo moguće spojiti: onaj ovdje nije diran. ¦ 🧾 Registra računov ni bilo mogoče združiti: tukajšnji je ostal nedotaknjen.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Registar ponuda i računa: vraćeni ili ažurirani dokumenti: {n}. ¦ 🧾 Register ponudb in računov: število vrnjenih ali posodobljenih dokumentov: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Neki brojevi računa postoje na obje strane s različitim sadržajem: {numbers}. Oni ovdje ostaju kakvi jesu. Drugi je registar spremljen zasebno, za provjeru: {path} ¦ 🧾 Nekatere številke računov obstajajo na obeh straneh z različno vsebino: {numbers}. Tukajšnji ostanejo takšni, kot so. Drugi register je shranjen posebej, za preverjanje: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Registar računa nije bilo moguće kopirati (nema dovoljno mjesta?). ¦ 🧾 Registra računov ni bilo mogoče kopirati (premalo prostora?).
+Polices importées remises : {n}. ¦ Vraćeni uvezeni fontovi: {n}. ¦ Vrnjene uvožene pisave: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Postavke ponuđene drugim uređajima vraćene su. ¦ Nastavitve, ponujene drugim napravam, so bile vrnjene.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ S drugog su računala stigli uvezeni fontovi. ¦ Z drugega računalnika so prišle uvožene pisave.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Nema dovoljno mjesta za odlaganje oštećene baze: ništa nije promijenjeno. Oslobodi prostor, zatim pokušaj ponovno. ¦ Ni dovolj prostora, da bi poškodovano zbirko podatkov odložili na stran: nič ni bilo spremenjeno. Sprosti prostor in poskusi znova.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Datoteka tvog rodoslovlja je oštećena (prazna je): database disk image is malformed. ¦ Datoteka tvojega rodoslovja je poškodovana (prazna je): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Bazu nije bilo moguće odložiti (nema dovoljno mjesta na disku ili datoteku drži drugi program). Nije pomaknuta. ¦ Zbirke podatkov ni bilo mogoče odložiti na stran (na disku ni dovolj prostora ali datoteko uporablja drug program). Ni bila premaknjena.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Bazu nije moguće odložiti: na disku više nema mjesta. Nije pomaknuta. ¦ Zbirke podatkov ni mogoče odložiti na stran: na disku ni več prostora. Ni bila premaknjena.
+Impossible de supprimer ce fichier. ¦ Ovu datoteku nije moguće izbrisati. ¦ Te datoteke ni mogoče izbrisati.
+Cette base n’est plus là. ¦ Te baze više nema. ¦ Te zbirke podatkov ni več.
+La base n’a pas pu être remise : elle reste de côté. ¦ Bazu nije bilo moguće vratiti: ostaje odložena. ¦ Zbirke podatkov ni bilo mogoče vrniti: ostaja odložena na stran.
+Plus de place sur le disque ¦ Nema više mjesta na disku ¦ Na disku ni več prostora
+Effacer pour de bon ¦ Obriši zauvijek ¦ Izbriši za vedno
+Base effacée pour de bon. ¦ Baza je zauvijek obrisana. ¦ Zbirka podatkov je izbrisana za vedno.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Na disku je ostalo malo mjesta ({size}). Možeš obrisati odložene baze. ¦ Na disku je malo prostora ({size}). Lahko izbrišeš zbirke podatkov, odložene na stran.
+Bases mises de côté ¦ Odložene baze ¦ Na stran odložene zbirke podatkov
+il reste {n} ¦ preostalo: {n} ¦ preostane še {n}
+sera effacée au prochain démarrage ¦ bit će obrisana pri sljedećem pokretanju ¦ izbrisana bo ob naslednjem zagonu
+↶ La remettre ¦ ↶ Vrati je ¦ ↶ Vrni jo
+🗑 Effacer maintenant ¦ 🗑 Obriši sada ¦ 🗑 Izbriši zdaj
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ Nakon 30 dana odložena se baza briše pri sljedećem pokretanju aplikacije. ¦ Po 30 dneh se na stran odložena zbirka podatkov izbriše ob naslednjem zagonu aplikacije.
+Base « {name} » remise. ¦ Baza „{name}” je vraćena. ¦ Zbirka podatkov »{name}« je vrnjena.
+Oui, effacer pour de bon ¦ Da, obriši zauvijek ¦ Da, izbriši za vedno
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Preuzeti podaci i pogoni (aplikacija ih može ponovno preuzeti) ¦ Preneseni podatki in pogoni (aplikacija jih zna znova prenesti)
+Conversations avec l’assistant IA ¦ Razgovori s AI asistentom ¦ Pogovori s pomočnikom UI
+Copies reçues des cousins (coffre) ¦ Kopije primljene od rođaka (škrinja) ¦ Kopije, prejete od sorodnikov (trezor)
+Archives de dossiers de succession ¦ Arhive ostavinskih spisa ¦ Arhivi zapuščinskih zadev
+Autres bases rangées à côté (bases de test) ¦ Ostale baze spremljene uz nju (probne baze) ¦ Druge zbirke podatkov, shranjene zraven (preskusne)
+Réglages et mots de passe de publication du site ¦ Postavke i lozinke za objavu web-mjesta ¦ Nastavitve in gesla za objavo spletnega mesta
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Primljene datoteke na čekanju i izvornici koji se čuvaju nekoliko dana ¦ Prejete datoteke v čakanju in izvirniki, shranjeni nekaj dni
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Računi za provjeru ({numbers}): drugi je registar spremljen ovdje: {path} ¦ 🧾 Računi za preverjanje ({numbers}): tukaj je shranjen še en register: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Registar računa za provjeru spremljen je ovdje: {path} ¦ 🧾 Register računov za preverjanje je shranjen tukaj: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Što sadrže tvoje kopije ¦ 📦 Kaj vsebujejo tvoje kopije
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Baza, uvezeni fontovi, postavke ponuđene drugim uređajima i registar ponuda i računa idu uz kopije. ¦ Zbirka podatkov, uvožene pisave, nastavitve, ponujene drugim napravam, ter register ponudb in računov gredo v kopije.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Fotografije i dokumenti idu uz .zip datoteku, a uz automatske kopije ako je uključeno „S medijima”. Registar računa nikad ne napušta računalo nešifriran kada neko rodoslovlje ima lozinku. ¦ Fotografije in dokumenti gredo v datoteko .zip in v samodejne kopije, če je vklopljeno »Z mediji«. Register računov nikoli ne zapusti računalnika nešifriran, če ima katero od rodoslovij geslo.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Modeli za automatsko čitanje ({size}) nisu ni u jednoj kopiji: ponovno instaliraj preuzete u Postavke → Prepoznavanje rukopisa i sam kopiraj mapu {dir} ako imaš vlastite uvježbane modele. ¦ Modelov za samodejno branje ({size}) ni v nobeni kopiji: prenesene znova namesti v Nastavitve → Prepoznavanje rokopisa, in če imaš kakšnega urjenega, mapo {dir} kopiraj ročno.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Modeli za automatsko čitanje nisu ni u jednoj kopiji: ponovno se instaliraju u Postavke → Prepoznavanje rukopisa. ¦ Modelov za samodejno branje ni v nobeni kopiji: znova jih namestiš v Nastavitve → Prepoznavanje rokopisa.
+Ce qui n’est dans aucune copie non plus ¦ Što također nije ni u jednoj kopiji ¦ Česa prav tako ni v nobeni kopiji
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Oštećena baza nije obrisana. Čuva se ovdje: {path} ¦ Poškodovana zbirka podatkov ni bila izbrisana. Shranjena je tukaj: {path}
+Ouverture de la copie… ¦ Otvaranje kopije… ¦ Odpiranje kopije …
+Date de la copie : <b>{when}</b> ¦ Datum kopije: <b>{when}</b> ¦ Datum kopije: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Sadrži: {persons}, {events}, {media}. ¦ Vsebuje: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Nedostajat će: sve što je napravljeno od ove kopije ({when}). ¦ Manjkalo bo: vse, kar je bilo narejeno od te kopije ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Zadnji zapis u oštećenu datoteku: {when}. ¦ Zadnji zapis v poškodovano datoteko: {when}.
+Il comptait {n}. ¦ Sadržavala je: {n}. ¦ Vsebovala je: {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Novije, ali oštećene kopije ostavljene po strani: {n}. ¦ Novejše, a poškodovane kopije, puščene ob strani: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Oštećena datoteka neće biti obrisana: bit će odložena u mapu {path} ¦ Poškodovana datoteka ne bo izbrisana: odložena bo na stran v mapo {path}
+Choisir une autre copie ¦ Odaberi drugu kopiju ¦ Izberi drugo kopijo
+Base « {name} » mise de côté pendant 30 jours. ¦ Baza „{name}” odložena je na 30 dana. ¦ Zbirka podatkov »{name}« je za 30 dni odložena na stran.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Nije pronađena nijedna ispravna kopija. Ako su tvoje kopije na USB sticku ili disku, priključi ga, zatim ponovno učitaj stranicu. Oštećena datoteka nije dirana: {path} ¦ Nobene dobre kopije ni bilo mogoče najti. Če so tvoje kopije na ključku USB ali disku, ga priključi in znova naloži stran. Poškodovana datoteka je nedotaknjena: {path}
+Ta généalogie n’est pas ouverte. ¦ Tvoje rodoslovlje nije otvoreno. ¦ Tvoje rodoslovje ni odprto.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Da se ostane ispod 500 zahtjeva dnevno prema adsb.lol (bez ključa), praćenje letova se zaustavlja: nastavlja se u {h}. ¦ Da ne bi presegli 500 zahtevkov na dan pri adsb.lol (brez ključa), se spremljanje letov ustavi: nadaljuje se ob {h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Da se ostane ispod 500 zahtjeva dnevno prema adsb.lol (bez ključa), praćenje letova se zaustavlja: nastavlja se sutra u {h}. ¦ Da ne bi presegli 500 zahtevkov na dan pri adsb.lol (brez ključa), se spremljanje letov ustavi: nadaljuje se jutri ob {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol traži da se pričeka (dosegnuto je ograničenje): praćenje letova nastavlja se u {h}. ¦ adsb.lol prosi za počakanje (dosežena omejitev): spremljanje letov se nadaljuje ob {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol traži da se pričeka (dosegnuto je ograničenje): praćenje letova nastavlja se sutra u {h}. ¦ adsb.lol prosi za počakanje (dosežena omejitev): spremljanje letov se nadaljuje jutri ob {h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero traži stanku: ponovno pokreni čitanje za {s} s. ¦ Zotero prosi za premor: znova zaženi branje čez {s} s.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero traži stanku: ponovno pokreni slanje za {s} s. ¦ Zotero prosi za premor: znova zaženi pošiljanje čez {s} s.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Mistralovi modeli „labs” isključeni su (mogu se uvježbavati na onome što šalješ): odaberi drugi. ¦ Modeli »labs« podjetja Mistral so izločeni (lahko se urijo na tem, kar pošlješ): izberi drugega.
+Confidentialité (officiel) ¦ Povjerljivost (službeno) ¦ Zasebnost (uradno)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Maloljetna osoba smije ga koristiti samo uz pristanak roditelja. ¦ Mladoletna oseba ga lahko uporablja samo s soglasjem starša.
+regroupée en cases de {r}° ¦ grupirano u polja od {r}° ¦ združeno v celice po {r}°
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Moraš imati najmanje 16 godina. Mapillary → Developers → registriraj aplikaciju: kopiraj „Client Token” (MLY|…). ¦ Imeti moraš vsaj 16 let. Mapillary → Developers → registriraj aplikacijo: kopiraj »Client Token« (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Javni poslužitelj: ključ koji se plaća na portal.libretranslate.com; tvoj poslužitelj: besplatno, bez ključa. ¦ Javni strežnik: plačljiv ključ na portal.libretranslate.com; tvoj strežnik: brezplačno, brez ključa.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Za ponovnu objavu neke od njih na internetu Mapillary traži prikaz svog logotipa i poveznice na fotografiju. ¦ Za ponovno spletno objavo katere od njih Mapillary zahteva prikaz svojega logotipa in povezave do fotografije.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ povjerljiva bilježnica ne bi se otvorila na drugom računalu|povjerljive bilježnice ne bi se otvorile na drugom računalu|povjerljivih bilježnica ne bi se otvorilo na drugom računalu ¦ zaupni zvezek se na drugem računalniku ne bi odprl|zaupna zvezka se na drugem računalniku ne bi odprla|zaupni zvezki se na drugem računalniku ne bi odprli|zaupnih zvezkov se na drugem računalniku ne bi odprlo
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ povjerljiva bilježnica otvorit će se na drugom računalu|povjerljive bilježnice otvorit će se na drugom računalu|povjerljivih bilježnica otvorit će se na drugom računalu ¦ zaupni zvezek se bo odprl na drugem računalniku|zaupna zvezka se bosta odprla na drugem računalniku|zaupni zvezki se bodo odprli na drugem računalniku|zaupnih zvezkov se bo odprlo na drugem računalniku
+=coin secret ¦ tajno mjesto|tajna mjesta|tajnih mjesta ¦ skrito mesto|skriti mesti|skrita mesta|skritih mest
+=estimation ¦ procjena|procjene|procjena ¦ ocena|oceni|ocene|ocen
+=jour écrit ¦ zapisani dan|zapisana dana|zapisanih dana ¦ zapisan dan|zapisana dneva|zapisani dnevi|zapisanih dni
+=pièce jointe ¦ privitak|privitka|privitaka ¦ priponka|priponki|priponke|priponk
+=position ¦ pozicija|pozicije|pozicija ¦ položaj|položaja|položaji|položajev
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Traži automatski pri otvaranju zapisa ¦ Išči samodejno ob odprtju zapisa
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Ništa se ne šalje dok ne klikneš. Stranice: {s}. ¦ Dokler ne klikneš, se nič ne pošlje. Spletna mesta: {s}.
+Rien n’a été demandé sur Internet. ¦ S interneta nije ništa zatraženo. ¦ Na internetu ni bilo zahtevano nič.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Traži u Francuskoj nacionalnoj knjižnici ↗ ¦ 🔍 Išči v francoski nacionalni knjižnici ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Traži groblja u blizini ↗ ¦ 🔍 Išči pokopališča v okolici ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Traži u starim novinama ↗ ¦ 🔍 Išči v starih časopisih ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Traži na internetu ↗ ¦ 🔍 Išči na internetu ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Isključeno: ništa se ne traži bez tebe, zapis nudi gumb. ¦ Izklopljeno: brez tebe se nič ne zahteva, v zapisu je na voljo gumb.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Fotografija na početku nije označena: dolazi iz povjerljive mape. ¦ Fotografija na začetku ni obkljukana: prihaja iz zaupne mape.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Fotografija na početku nije označena: dolazi iz povjerljivog zapisa. ¦ Fotografija na začetku ni obkljukana: prihaja iz zaupnega zapisa.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Fotografija na početku nije označena: dolazi iz povjerljivog albuma. ¦ Fotografija na začetku ni obkljukana: prihaja iz zaupnega albuma.
+Photo décochée au départ : elle est confidentielle. ¦ Fotografija na početku nije označena: povjerljiva je. ¦ Fotografija na začetku ni obkljukana: je zaupna.
+Un nom de personne vivante ou confidentielle ¦ Ime žive ili povjerljive osobe ¦ Ime žive ali zaupne osebe
+Continuer quand même ¦ Ipak nastavi ¦ Vseeno nadaljuj
+Corriger le titre ¦ Ispravi naslov ¦ Popravi naslov
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Ova datoteka prikazuje: {noms}. Poslat će se takva kakva jest. ¦ Ta datoteka prikazuje: {noms}. Poslana bo takšna, kot je.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Ispravi tekst u postavkama dijagrama ili karte pa počni ponovno. ¦ Popravi besedilo v nastavitvah diagrama ali zemljevida in nato začni znova.
+{n} photos au format HEIC (iPhone) ¦ Fotografije u formatu HEIC (iPhone): {n} ¦ Število fotografij v formatu HEIC (iPhone): {n}
+Une photo au format HEIC (iPhone) ¦ Jedna fotografija u formatu HEIC (iPhone) ¦ Ena fotografija v formatu HEIC (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Aplikacija ih ne može prikazati takve kakve jesu. Mogu se pretvoriti u JPEG, ovdje, na ovom uređaju. Datum i mjesto ostaju sačuvani. ¦ Aplikacija jih ne more prikazati takšnih, kot so. Lahko se spremenijo v JPEG, tukaj, na tej napravi. Datum in kraj se ohranita.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Izvorna HEIC datoteka čuva se sa strane: naći ćeš je u zapisu fotografije. ¦ Izvirna datoteka HEIC se shrani posebej: najdeš jo v zapisu fotografije.
+🔄 Convertir en JPEG et importer ¦ 🔄 Pretvori u JPEG i uvezi ¦ 🔄 Pretvori v JPEG in uvozi
+PHOTOS HEIC ¦ HEIC FOTOGRAFIJE ¦ FOTOGRAFIJE HEIC
+Photos HEIC non converties : rien n’a été ajouté. ¦ HEIC fotografije nisu pretvorene: ništa nije dodano. ¦ Fotografije HEIC niso bile pretvorjene: nič ni bilo dodano.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ Nije moguće pretvoriti „{name}”: ništa nije dodano. ¦ Ni mogoče pretvoriti »{name}«: nič ni bilo dodano.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Fotografija je uvezena, ali njezina HEIC datoteka nije mogla biti sačuvana: nemoj je izbrisati sa svog računala. ¦ Fotografija je uvožena, vendar njene datoteke HEIC ni bilo mogoče shraniti: ne izbriši je iz svojega računalnika.
+↺ Revenir à l’original ¦ ↺ Vrati se na izvornik ¦ ↺ Vrni se na izvirnik
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Preuzmi izvorni HEIC ¦ ⤓ Prenesi izvirni HEIC
+Nom d’origine : {name} ¦ Izvorni naziv: {name} ¦ Izvirno ime: {name}
+Photo revenue à l’original. ¦ Fotografija je vraćena na izvornik. ¦ Fotografija je vrnjena na izvirnik.
+🗑 Supprimer ces originaux ¦ 🗑 Izbriši ove izvornike ¦ 🗑 Izbriši te izvirnike
+📷 Originaux des photos ¦ 📷 Izvornici fotografija ¦ 📷 Izvirniki fotografij
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Kad zarotiraš fotografiju ili kad HEIC postane JPEG, izvornik se čuva sa strane. Ulazi u sigurnosne kopije. ¦ Ko zavrtiš fotografijo ali ko HEIC postane JPEG, se izvirnik shrani posebej. Vključen je v varnostne kopije.
+Avant rotation : {n} ({s}) ¦ Prije rotacije: {n} ({s}) ¦ Pred vrtenjem: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ Izvorni HEIC: {n} ({s}) ¦ Izvirni HEIC: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Fotografije preimenovane jednostavnim nazivom: {n} ¦ Fotografije, preimenovane s preprostim imenom: {n}
+↺ Remettre les anciens noms ¦ ↺ Vrati stare nazive ¦ ↺ Povrni stara imena
+Supprimer les originaux ? ¦ Izbrisati izvornike? ¦ Želiš izbrisati izvirnike?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ JPEG fotografije ostaju. Izvorne HEIC datoteke trajno se brišu. ¦ Fotografije JPEG ostanejo. Izvirne datoteke HEIC bodo trajno izbrisane.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Fotografije ostaju takve kakve jesu. Više se nećeš moći vratiti na izvornik. ¦ Fotografije ostanejo takšne, kot so. Vrnitev na izvirnik ne bo več mogoča.
+Originaux supprimés. ¦ Izvornici su izbrisani. ¦ Izvirniki so izbrisani.
+Les anciens noms sont revenus. ¦ Stari su nazivi vraćeni. ¦ Stara imena so povrnjena.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ Fotografije sa složenim nazivom koje su dobile jednostavan naziv: {n}. ¦ Število fotografij z zapletenim imenom, ki so dobile preprosto ime: {n}
+Une photo au nom compliqué a reçu un nom simple. ¦ Jedna fotografija sa složenim nazivom dobila je jednostavan naziv. ¦ Ena fotografija z zapletenim imenom je dobila preprosto ime.
+Les images entrent dans le fichier… ¦ Slike ulaze u datoteku… ¦ Slike se dodajajo v datoteko…
+Poids du fichier : {s} · images dedans : {n} ¦ Veličina datoteke: {s} · slike u njoj: {n} ¦ Velikost datoteke: {s} · slik v njej: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Izostavljene slike (povjerljive, skrivene ili nepronađene): {n} ¦ Izpuščene slike (zaupne, skrite ali nenajdene): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ To je preveliko za e-poštu. .zip sadrži stranicu i njezine slike uz nju: treba ga raspakirati prije čitanja stranice. ¦ Za e-pošto je to preveliko. Datoteka .zip vsebuje stran in ob njej njene slike: pred branjem strani jo je treba odpreti.
+📦 Télécharger en .zip ¦ 📦 Preuzmi kao .zip ¦ 📦 Prenesi kot .zip
+Les images dans le fichier ¦ Slike unutar datoteke ¦ Slike v datoteki
+⤓ Télécharger la page ¦ ⤓ Preuzmi stranicu ¦ ⤓ Prenesi stran
+Grand côté des images ¦ Dulja stranica slika ¦ Daljša stranica slik
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Nije moguće sačuvati izvornik (disk pun?): ništa nije promijenjeno. ¦ Izvirnika ni mogoče shraniti (poln disk?): nič ni bilo spremenjeno.
+Aucun original gardé pour cette photo. ¦ Za ovu fotografiju nije sačuvan izvornik. ¦ Za to fotografijo ni shranjen noben izvirnik.
+Trop tard : ce retour ne s’annule plus. ¦ Prekasno: ovo se vraćanje više ne može poništiti. ¦ Prepozno: te vrnitve ni več mogoče razveljaviti.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Nije moguće spremiti sliku (disk pun?). ¦ Slike ni mogoče shraniti (poln disk?).
+Ce fichier n’est pas une photo HEIC. ¦ Ova datoteka nije HEIC fotografija. ¦ Ta datoteka ni fotografija HEIC.
+Ce fichier n’est plus dans le dossier. ¦ Ove datoteke više nema u mapi. ¦ Te datoteke ni več v mapi.
+Photo revenue à l’original ¦ Fotografija vraćena na izvornik ¦ Fotografija je vrnjena na izvirnik
+Retour à l’original annulé ¦ Poništeno vraćanje na izvornik ¦ Vrnitev na izvirnik je razveljavljena
+Fichiers HEIC d’origine effacés ¦ Izvorne HEIC datoteke izbrisane ¦ Izvirne datoteke HEIC so izbrisane
+Originaux des photos tournées effacés ¦ Izvornici zarotiranih fotografija izbrisani ¦ Izvirniki zavrtenih fotografij so izbrisani
+Photo HEIC du dossier Scans convertie en JPEG ¦ HEIC fotografija iz mape Scans pretvorena u JPEG ¦ Fotografija HEIC iz mape Scans je pretvorjena v JPEG
+Une photo au nom compliqué renommée ¦ Preimenovana jedna fotografija sa složenim nazivom ¦ Preimenovana ena fotografija z zapletenim imenom
+{n} photos au nom compliqué renommées ¦ Preimenovane fotografije sa složenim nazivom: {n} ¦ Število preimenovanih fotografij z zapletenim imenom: {n}
+Un ancien nom de photo remis ¦ Vraćen jedan stari naziv fotografije ¦ Povrnjeno eno staro ime fotografije
+{n} anciens noms de photo remis ¦ Vraćeni stari nazivi fotografija: {n} ¦ Število povrnjenih starih imen fotografij: {n}
+les deux fiches sont de nouveau là ¦ oba su zapisa ponovno tu ¦ oba zapisa sta spet tu
+Fait depuis la fusion et gardé : {list} ¦ Napravljeno nakon spajanja i zadržano: {list} ¦ Narejeno po združitvi in ohranjeno: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Spajanje poništeno. Napravljeno nakon spajanja i zadržano: {list} ¦ Združitev je razveljavljena. Narejeno po združitvi in ohranjeno: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Spajanje poništeno: oba su zapisa ponovno tu. ¦ Združitev je razveljavljena: oba zapisa sta spet tu.
+↶ Annuler la fusion ¦ ↶ Poništi spajanje ¦ ↶ Razveljavi združitev
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Zadržani zapis više ne postoji: najprije ga vrati, a zatim poništi spajanje. ¦ Ohranjeni zapis ne obstaja več: najprej ga obnovi, nato razveljavi združitev.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Broj uklonjenog zapisa već koristi drugi zapis. ¦ Številko odstranjenega zapisa že uporablja drug zapis.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: promijenjeno nakon spajanja, zadržano u stanju u kojem je ostalo nakon tvojih izmjena ({n}) ¦ {what}: spremenjeno po združitvi, ohranjena je tvoja zadnja različica ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: izbrisano nakon spajanja, nije ponovno stvoreno ({n}) ¦ {what}: izbrisano po združitvi, ni ponovno ustvarjeno ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: nije moguće vratiti uz ono što danas postoji ({n}) ¦ {what}: ni mogoče obnoviti poleg tega, kar obstaja danes ({n})
+La copie gardée de cette fusion est illisible. ¦ Kopija sačuvana od ovog spajanja nečitljiva je. ¦ Shranjene kopije te združitve ni mogoče prebrati.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Spajanje poništeno: osoba „{name}” ponovno ima svoj zapis ¦ Združitev je razveljavljena: »{name}« ima spet svoj zapis
+média relié ¦ povezan medij ¦ povezan medij
+source reliée ¦ povezan izvor ¦ povezan vir
+étiquette posée ¦ dodana oznaka ¦ dodana oznaka
+dossier de personnes ¦ mapa osoba ¦ mapa oseb
+année à deux chiffres : précise le siècle ¦ godina s dvije znamenke: navedi stoljeće ¦ dvomestna letnica: navedi stoletje
+Année à deux chiffres : quel siècle ? ¦ Godina s dvije znamenke: koje stoljeće? ¦ Dvomestna letnica: katero stoletje?
+C’est bien l’an {y} ¦ To je doista godina {y} ¦ To je res leto {y}
+✓ Compris : an {y} ¦ ✓ Jasno: godina {y} ¦ ✓ Razumem: leto {y}
+dates avec une année à deux chiffres ¦ datumi s dvoznamenkastom godinom ¦ datumi z dvomestno letnico
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Ostaju takvi kakvi jesu. Naći ćeš ih u „✅ Provjera baze”. ¦ Ohranjeni so takšni, kot so. Najdeš jih v »✅ Preverjanje baze«.
+Les {n} premières sont montrées. ¦ Prikazano je prvih: {n}. ¦ Prikazani so samo prvi (število: {n}).
+Année à deux chiffres : « {date} » ¦ Godina s dvije znamenke: „{date}” ¦ Dvomestna letnica: »{date}«
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: pročitano kao godina {y}. Upiši cijelu godinu (na primjer 18{yy}). ¦ {event}: prebrano kot leto {y}. Napiši celo letnico (na primer 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ godina upisana skraćeno ili preuzeta iz datoteke takva kakva jest: otvori događaj i aplikacija će te pitati za stoljeće. ¦ letnica je vpisana skrajšano ali nespremenjena prevzeta iz datoteke: odpri dogodek in aplikacija te bo vprašala za stoletje.
+Les voir dans « ✅ Contrôle de la base » ¦ Pogledaj ih u „✅ Provjera baze” ¦ Poglej jih v »✅ Preverjanje baze«
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Treba potvrditi javni bilježnik: nasljednike ima samo jedna grana obitelji. ¦ Potrditi mora notar: dediče ima samo ena veja družine.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Treba potvrditi javni bilježnik: jedan nasljednik potječe s obiju strana obitelji. ¦ Potrditi mora notar: eden od dedičev izhaja z obeh strani družine.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Treba potvrditi javni bilježnik: bračni drug dijeli nasljedstvo s ocem ili majkom preminule osobe. ¦ Potrditi mora notar: zakonec si deli dediščino z očetom ali materjo pokojnika.
+À confirmer ¦ Treba potvrditi ¦ Treba potrditi
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Ovaj je projekt spremljen u drugom prozoru: ovdje se ništa ne zapisuje. ¦ Ta projekt je bil shranjen v drugem oknu: tukaj se nič ne zapiše.
+{name} (version remplacée) ¦ {name} (zamijenjena verzija) ¦ {name} (zamenjana različica)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Ovaj je projekt spremljen u drugom prozoru. ¦ Ta projekt je bil shranjen v drugem oknu.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Ovaj je projekt spremljen u drugom prozoru u {h}:{min}. ¦ Ta projekt je bil shranjen v drugem oknu ob {h}.{min}.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Ovaj je projekt spremljen u drugom prozoru {date} u {h}:{min}. ¦ Ta projekt je bil shranjen v drugem oknu dne {date} ob {h}.{min}.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Ništa se ne sprema dok ne odabereš. ¦ Dokler ne izbereš, se nič ne shrani.
+Garder les deux (enregistrer une copie) ¦ Zadrži obje (spremi kopiju) ¦ Obdrži obe (shrani kopijo)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Ono što vidiš ovdje ide u kopiju; druga verzija ostaje netaknuta. ¦ To, kar vidiš tukaj, gre v kopijo; druga različica ostane nespremenjena.
+Remplacer par ce que je vois ici ¦ Zamijeni onim što vidim ovdje ¦ Zamenjaj s tem, kar vidim tukaj
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Druga verzija ostaje na popisu, zasebno. ¦ Druga različica ostane na seznamu, posebej.
+Prendre l’autre version ¦ Uzmi drugu verziju ¦ Vzemi drugo različico
+La tienne reste dans la liste, à part. ¦ Tvoja verzija ostaje na popisu, zasebno. ¦ Tvoja ostane na seznamu, posebej.
+Tes derniers changements d’ici sont abandonnés. ¦ Tvoje posljednje izmjene odavde se odbacuju. ¦ Tvoje zadnje spremembe od tukaj bodo zavržene.
+L’autre version est gardée sous « {name} ». ¦ Druga verzija sačuvana je pod nazivom „{name}”. ¦ Druga različica je shranjena pod imenom »{name}«.
+Tu travailles maintenant sur la copie « {name} ». ¦ Sada radiš na kopiji „{name}”. ¦ Zdaj delaš na kopiji »{name}«.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Evo druge verzije. Tvoja je sačuvana pod nazivom „{name}”. ¦ Tukaj je druga različica. Tvoja je shranjena pod imenom »{name}«.
+{name} (ma version) ¦ {name} (moja verzija) ¦ {name} (moja različica)
+La tienne reste dans 🕘 Versions. ¦ Tvoja verzija ostaje u 🕘 Verzije. ¦ Tvoja ostane v 🕘 Različice.
+L’autre version reste dans 🕘 Versions. ¦ Druga verzija ostaje u 🕘 Verzije. ¦ Druga različica ostane v 🕘 Različice.
+La tienne est gardée comme une carte à part. ¦ Tvoja se verzija čuva kao zasebna karta. ¦ Tvoja je shranjena kot ločen zemljevid.
+L’autre version est gardée comme une carte à part. ¦ Druga se verzija čuva kao zasebna karta. ¦ Druga različica je shranjena kot ločen zemljevid.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Tvoji spremljeni grafikoni i dijagrami na istom mjestu. ¦ Tvoji shranjeni grafi in diagrami na enem mestu.
+Trier : mon ordre ¦ Poredaj: moj redoslijed ¦ Razvrsti: moj vrstni red
+Aucun graphique enregistré. ¦ Nema spremljenih grafikona. ¦ Ni shranjenih grafov.
+Rien d’enregistré pour l’instant. ¦ Zasad nema ničega spremljenog. ¦ Za zdaj ni nič shranjenega.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Namjesti grafikon pa ga spremi (💾) ili izradi dijagram. ¦ Nastavi graf in ga shrani (💾) ali ustvari diagram.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Prikaz je spremljen. Naći ćeš ga u „Spremljene”. ¦ Pogled je shranjen. Najdeš ga v »Shranjene«.
+Sa chaleur : alerte à partir de (°C) ¦ Vrućina za ovu životinju: upozorenje od (°C) ¦ Vročina za to žival: opozorilo od (°C)
+Son froid : alerte en dessous de (°C) ¦ Hladnoća za ovu životinju: upozorenje ispod (°C) ¦ Mraz za to žival: opozorilo pod (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Prazno: vrijede pragovi iz postavki ({h} °C i {f} °C), koje treba prilagoditi životinji. ¦ Prazno: veljajo pragovi iz nastavitev ({h} °C in {f} °C); prilagodi jih živali.
+Pas encore de prévisions gardées pour ce lieu. ¦ Za ovo mjesto još nema sačuvanih prognoza. ¦ Za ta kraj še ni shranjenih napovedi.
+Les prévisions gardées sont trop anciennes. ¦ Sačuvane prognoze prestare su. ¦ Shranjene napovedi so prestare.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Nema ničega za upozorenje ni danas ni sljedeća dva dana. ¦ Danes in v naslednjih dveh dneh ni nič posebnega.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Pogledaj vrijeme za sljedeće dane ↗ ¦ 🌡 Poglej vreme za prihodnje dni ↗
+📍 Changer de lieu ¦ 📍 Promijeni mjesto ¦ 📍 Spremeni kraj
+📍 Choisir le lieu ¦ 📍 Odaberi mjesto ¦ 📍 Izberi kraj
+Choisis d’abord le lieu des prévisions. ¦ Najprije odaberi mjesto za prognozu. ¦ Najprej izberi kraj za napoved.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Ovo mjesto još nema položaj na karti: dopuni ga ili odaberi drugo. ¦ Ta kraj še nima položaja na zemljevidu: dopolni ga ali izberi drugega.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Što se šalje: samo položaj mjesta „{l}”, zaokružen na otprilike 1 km, servisu MET Norway, kad klikneš. ¦ Kaj se pošlje: samo položaj kraja »{l}«, zaokrožen na približno 1 km, k MET Norway, ko klikneš.
+Prévisions de MET Norway du {d} à {h}. ¦ Prognoze servisa MET Norway od {d} u {h}. ¦ Napoved MET Norway z dne {d} ob {h}.
+Demandées le {d} à {h}. ¦ Zatraženo {d} u {h}. ¦ Zahtevana {d} ob {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway najavljuje ukidanje ove verzije svoje usluge: bit će potrebno ažurirati aplikaciju. ¦ MET Norway napoveduje konec te različice svoje storitve: potrebna bo posodobitev aplikacije.
+D’après les données de MET Norway (CC BY 4.0) ¦ Prema podacima MET Norway (CC BY 4.0) ¦ Po podatkih MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Ove su prognoze još aktualne: MET Norway objavit će nove nakon {h}. ¦ Ta napoved je še aktualna: novo bo MET Norway objavil po {h}.
+Le lieu des prévisions ¦ Mjesto za prognozu ¦ Kraj za napoved
+Prévisions météo ¦ Vremenska prognoza ¦ Vremenska napoved
+Impossible ici : PHP n’a pas l’extension curl. ¦ Ovdje nije moguće: PHP nema proširenje curl. ¦ Tukaj ni mogoče: PHP nima razširitve curl.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ Odgovor servisa MET Norway nečitljiv je: pokušaj ponovno kasnije. ¦ Odgovora MET Norway ni mogoče prebrati: poskusi znova pozneje.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway prima previše zahtjeva: pokušaj ponovno kasnije. ¦ MET Norway prejema preveč zahtev: poskusi znova pozneje.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway trenutačno ne daje prognoze: pokušaj ponovno kasnije. ¦ MET Norway trenutno ne daje napovedi: poskusi znova pozneje.
+Liste des thèmes remise comme au départ ¦ Popis tema vraćen na početno ¦ Seznam tem je ponastavljen na začetno
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Tipke ovog alata namještaju se zajedno sa svim ostalim prečacima, u Postavke → Tipkovni prečaci. ¦ Tipke tega orodja nastaviš skupaj z vsemi drugimi bližnjicami v Nastavitve → Bližnjice na tipkovnici.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Namjesti prečace za „{nom}” ¦ ⌨️ Nastavi bližnjice za »{nom}«
+Tout ce que « Je veux… » connaît ¦ Sve što „Želim…” poznaje ¦ Vse, kar pozna »Želim…«
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Ukupno zaslona i alata u aplikaciji: {n}. Od toga „Želim…” zna otvoriti: {m}. ¦ Število zaslonov in orodij v aplikaciji: {n}. Od teh jih »Želim…« zna odpreti: {m}.
+tout y est ¦ sve je tu ¦ vse je tu
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Različiti zahtjevi koje poznaje: {n}, od toga napisani jedan po jedan: {m}. ¦ Število različnih zahtev, ki jih pozna: {n}, od teh napisanih ena po ena: {m}.
+ces réglages de « Je veux… » ¦ ove postavke za „Želim…” ¦ te nastavitve za »Želim…«
+Réglage de « Je veux… » appliqué ¦ Postavka za „Želim…” primijenjena ¦ Nastavitev za »Želim…« je uporabljena
+les réglages de « Je veux… » ¦ postavke za „Želim…” ¦ nastavitve za »Želim…«
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Na nadzornoj ploči. Premještaš ga kao i ostale blokove. ¦ Na nadzorni plošči. Premikaš ga kot druge bloke.
+Widget posé en haut du tableau de bord ¦ Widget postavljen na vrh nadzorne ploče ¦ Gradnik je postavljen na vrh nadzorne plošče
+Widget retiré du tableau de bord ¦ Widget uklonjen s nadzorne ploče ¦ Gradnik je odstranjen z nadzorne plošče
+{screen} : ses réglages ¦ {screen}: postavke tog zaslona ¦ {screen}: nastavitve tega zaslona
+⚙️ Un autre réglage ¦ ⚙️ Druga postavka ¦ ⚙️ Druga nastavitev
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Kvadratići na vrhu: žive osobe skrivene ¦ ⬛ Kvadratki na vrhu: žive osebe skrite
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Slušanje: brzina čitanja ¦ 🎧 Poslušanje: hitrost branja
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Karta: prikazane stare granice ¦ 🗺 Zemljevid: prikaz starih meja
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Karta: usporedba dviju podloga ¦ 🗺 Zemljevid: primerjava dveh podlag
+🗺 Carte : les cartes postales ¦ 🗺 Karta: razglednice ¦ 🗺 Zemljevid: razglednice
+🗺 Carte : les photos des lieux ¦ 🗺 Karta: fotografije mjesta ¦ 🗺 Zemljevid: fotografije krajev
+🏛 Musée : la lumière ¦ 🏛 Muzej: svjetlo ¦ 🏛 Muzej: svetloba
+🏛 Musée : la visite facile ¦ 🏛 Muzej: jednostavan obilazak ¦ 🏛 Muzej: preprost ogled
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Muzej: veličina teksta u jednostavnom obilasku ¦ 🏛 Muzej: velikost besedila pri preprostem ogledu
+🏛 Musée : la visite facile en sombre ¦ 🏛 Muzej: jednostavan obilazak u tamnom prikazu ¦ 🏛 Muzej: preprost ogled v temnem načinu
+🏛 Musée : la musique ¦ 🏛 Muzej: glazba ¦ 🏛 Muzej: glasba
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Galerije na popisima: u boji ili crno-bijelo ¦ 🖼 Galerije na seznamih: barvno ali črno-belo
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Podijeljeni zaslon: jedno uz drugo ili jedno ispod drugog ¦ ◫ Razdeljen zaslon: drug ob drugem ali drug pod drugim
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Podijeljeni zaslon: širina druge polovice ¦ ◫ Razdeljen zaslon: širina druge polovice
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Podijeljeni zaslon: visina druge polovice ¦ ◫ Razdeljen zaslon: višina druge polovice
+🎲 Jeux de famille : tes choix ¦ 🎲 Obiteljske igre: tvoji odabiri ¦ 🎲 Družinske igre: tvoje izbire
+🎲 Labyrinthe : tes choix ¦ 🎲 Labirint: tvoji odabiri ¦ 🎲 Labirint: tvoje izbire
+🎲 Puzzle : tes choix ¦ 🎲 Slagalica: tvoji odabiri ¦ 🎲 Sestavljanka: tvoje izbire
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Kartaške igre: tvoja slika na poleđini karata ¦ 🎲 Igre s kartami: tvoja slika na hrbtni strani kart
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Način za bake i djedove: postavke ovog računala ¦ 🧓 Način za stare starše: nastavitve tega računalnika
+📜 Transcription des actes ¦ 📜 Prijepis akata ¦ 📜 Prepisovanje listin
+💎 Trésors ¦ 💎 Blago ¦ 💎 Zakladi
+📊 Données et idées ¦ 📊 Podaci i ideje ¦ 📊 Podatki in ideje
+🧭 Menus, colonne et barres ¦ 🧭 Izbornici, stupac i trake ¦ 🧭 Meniji, stolpec in vrstice
+🗺 Cartes et lieux ¦ 🗺 Karte i mjesta ¦ 🗺 Zemljevidi in kraji
+📊 Arbres et diagrammes ¦ 📊 Stabla i dijagrami ¦ 📊 Drevesa in diagrami
+🖼 Photos et images ¦ 🖼 Fotografije i slike ¦ 🖼 Fotografije in slike
+🎬 Son, vidéo et présentations ¦ 🎬 Zvuk, video i prezentacije ¦ 🎬 Zvok, video in predstavitve
+📐 Documents et mise en page ¦ 📐 Dokumenti i prijelom stranice ¦ 📐 Dokumenti in postavitev strani
+🗂 Sources et archives ¦ 🗂 Izvori i arhivi ¦ 🗂 Viri in arhivi
+⚖️ Dossiers et cousinade ¦ ⚖️ Mape i obiteljski susret ¦ ⚖️ Zadeve in srečanje sorodnikov
+👤 Les fiches ¦ 👤 Zapisi ¦ 👤 Zapisi
+🔎 Recherche et listes ¦ 🔎 Istraživanje i popisi ¦ 🔎 Raziskovanje in seznami
+🎲 Jeux ¦ 🎲 Igre ¦ 🎲 Igre
+📚 Recueils, artistes et site ¦ 📚 Zbirke, umjetnici i web-mjesto ¦ 📚 Zbirke, umetniki in spletno mesto
+🏠 Tableau de bord et outils ¦ 🏠 Nadzorna ploča i alati ¦ 🏠 Nadzorna plošča in orodja
+⚙️ Autres écrans ¦ ⚙️ Ostali zasloni ¦ ⚙️ Drugi zasloni
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — prikazano na svim zapisima (namješteno u Postavkama) ¦ — prikazano na vseh zapisih (nastavljeno v Nastavitvah)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Kako pokazati stablo starijoj osobi (način za bake i djedove)? ¦ Kako pokazati drevo starejši osebi (način za stare starše)?
+Mode grand-parent : lecture seule ¦ Način za bake i djedove: samo čitanje ¦ Način za stare starše: samo za branje
+Sénégal et Gambie ¦ Senegal i Gambija ¦ Senegal in Gambija
+Haïti et République dominicaine ¦ Haiti i Dominikanska Republika ¦ Haiti in Dominikanska republika
+Malaisie, Singapour et Brunei ¦ Malezija, Singapur i Brunej ¦ Malezija, Singapur in Brunej
+Israël et Palestine ¦ Izrael i Palestina ¦ Izrael in Palestina
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Zaljevske zemlje (Saudijska Arabija, Emirati, Kuvajt, Bahrein, Katar, Oman) ¦ Zalivske države (Saudova Arabija, Emirati, Kuvajt, Bahrajn, Katar, Oman)
+Afrique du Sud et Lesotho ¦ Južnoafrička Republika i Lesoto ¦ Južna Afrika in Lesoto
+Jersey et Guernesey ¦ Jersey i Guernsey ¦ Jersey in Guernsey
+Samoa américaines, Guam et Mariannes ¦ Američka Samoa, Guam i Marijanski otoci ¦ Ameriška Samoa, Guam in Marianski otoki
+Voir lesquels sont prêts ¦ Pogledaj koje su spremne ¦ Poglej, katere so pripravljene
+Tout ce continent (≈ {s}) ¦ Cijeli ovaj kontinent (≈ {s}) ¦ Vsa ta celina (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Nijedna zemlja ovog kontinenta još nije dostupna na internetu. ¦ Nobena država s te celine še ni na spletu.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ Zemlje koje još nisu dostupne na internetu: {n}. One se izostavljaju. ¦ Države, ki še niso na spletu: {n}. Izpuščene so.
+=date avec une année à deux chiffres ¦ datum s dvoznamenkastom godinom|datuma s dvoznamenkastom godinom|datuma s dvoznamenkastom godinom ¦ datum z dvomestno letnico|datuma z dvomestno letnico|datumi z dvomestno letnico|datumov z dvomestno letnico
+=diagramme ¦ dijagram|dijagrama|dijagrama ¦ diagram|diagrama|diagrami|diagramov
+=graphique ¦ grafikon|grafikona|grafikona ¦ graf|grafa|grafi|grafov
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Baza se sklanja na stranu na 30 dana: možeš je vratiti. Nakon tog roka se briše. Mediji ostaju netaknuti. ¦ Baza je 30 dni shranjena ob strani: lahko jo povrneš. Po tem roku se izbriše. Medijev se to ne dotakne.
+Supprimer la base « {name} » ? ¦ Izbrisati bazu „{name}”? ¦ Izbrišem bazo »{name}«?
+Supprimer la base (gardée 30 jours) ¦ Izbriši bazu (čuva se 30 dana) ¦ Izbriši bazo (hrani se 30 dni)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Aplikacija je više ne može pročitati. Ovo je tvoja posljednja ispravna kopija, upravo provjerena. ¦ Aplikacija je ne more več prebrati. Tu je tvoja zadnja dobra kopija, pravkar preverjena.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ Osoba „{b}” spojit će se s osobom „{a}”: sve što se na nju odnosi prelazi na osobu „{a}”, a zatim njezin zapis nestaje. Moći ćeš to poništiti. ¦ Oseba »{b}« bo združena z osebo »{a}«: vse, kar jo zadeva, se prenese na »{a}«, nato njen zapis izgine. To bo mogoče razveljaviti.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Životinja: njega, dio odjeljka „Zdravlje” (podsjetnici, odčervljivanja, liječenje, pretrage, hrana) ¦ 🩺 Žival: oskrba, del razdelka »Zdravje« (opomniki, razglistenje, zdravljenje, preiskave, hrana)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ upozorenje unaprijed · ✗ povezivanje kad klikneš ¦ ✓ opozorilo vnaprej · ✗ povezava, ko klikneš
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Za životinje koje žive vani: vrijeme za sljedećih nekoliko dana, zatraženo na klik, i upozorenje na vrućinu ili mraz. ¦ Za živali, ki živijo zunaj: vreme za naslednje dni, pridobljeno ob kliku, in opozorilo pred vročino ali zmrzaljo.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : gotovo ravni kutovi, tanke crte, blaga zrnatost papira iza stranica. Za krem pozadinu odaberi temu „Papirni arhiv” (Postavke → Tema i boje → Tema). ¦ : skoraj pravi koti, tanke črte, rahla zrnatost papirja za stranmi. Za kremno ozadje izberi temo »Papirni arhiv« (Nastavitve → Tema in barve → Tema).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Uključi kvadratić 🎧 Slušaj (Postavke → Izbornici i stupac → Gumbi na vrhu). ¦ Vklopi kvadratek 🎧 Poslušaj (Nastavitve → Meniji in stolpec → Gumbi na vrhu).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Utječe na unutarnje margine i razmak između blokova. 100 % = kao prije. „Veličina teksta” iz odjeljka „Tema i boje” ostaje zasebna i dodaje se; lijevi stupac postavljen na „Kompaktno” (kartica Stupac) zadržava svoju veličinu: Gustoća ne utječe na njega. ¦ Vpliva na notranje robove in razmik med bloki. 100 % = kot prej. »Velikost besedila« v razdelku »Tema in barve« ostane ločena in se prišteje; levi stolpec, nastavljen na »Kompaktno« (zavihek Stolpec), ohrani svojo velikost: Gostota se ga ne dotakne.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Zasad nemaš vlastitih oblika. Izradi jedan u Postavke → Portreti i avatari → „＋ Novi oblik…” ili u „Moji oblici” na ploči. ¦ Zaenkrat nimaš nobene svoje oblike. Ustvari jo v Nastavitve → Portreti in avatarji → »＋ Nova oblika …« ali v »Moje oblike« na tabli.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Pomakni naprijed za {time} (može se podesiti u Postavke → Preglednik i player) ¦ Previj naprej za {time} (nastavljivo v Nastavitve → Pregledovalnik in predvajalnik)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Blijedoplava = kao prije · siva · glavna boja (prati je ako je promijeniš) · sepija · boja crta tvoje teme (✎ Moje teme) · tvoja vlastita boja. ¦ Bledo modra = kot prej · siva · glavna barva (sledi, če jo spremeniš) · sepija · barva črt tvoje teme (✎ Moje teme) · tvoja lastna barva.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Ono što se vidi iza blokova, na svim stranicama. Pozadina ostaje vrlo blijeda kako nikad ne bi smetala čitanju; boja papira dolazi iz teme. ¦ To, kar se vidi za bloki, na vseh straneh. Ozadje ostane zelo bledo, da nikoli ne moti branja; barva papirja izhaja iz teme.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ To su i boje okruglih portreta (Postavke → Portreti i avatari: izbornik za odabir, popisi). Ako ih promijeniš ovdje, mijenjaju se posvuda. ¦ To so tudi barve okroglih portretov (Nastavitve → Portreti in avatarji: izbirni meni, seznami). Če jih spremeniš tukaj, se spremenijo povsod.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Ovaj napredni alat nije dostupan u načinu za baku i djeda. ¦ To napredno orodje ni na voljo v načinu za stare starše.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Gustoća: prozračna, normalna ili zbijena (ista postavka kao Postavke → Oblici i veličine → Gustoća; već je postojala) ¦ Gostota: zračna, običajna ali kompaktna (ista nastavitev kot Nastavitve → Oblike in velikosti → Gostota; že je obstajala)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Debele crte jasno odvajaju blokove (korisno ako slabije vidiš); tanke crte rasterećuju stranice pune okvira. Njihova boja prati boje iz odjeljka „Tema i boje”; tvoja vlastita tema sa svojim crtama (Postavke → Tema i boje → Tema) zadržava svoje. ¦ Debele črte jasno ločijo bloke (koristno, če slabo vidiš); tanke črte razbremenijo strani, polne okvirjev. Njihova barva sledi barvam razdelka »Tema in barve«; tvoja tema z lastnimi črtami (Nastavitve → Tema in barve → Tema) ohrani svoje.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Preuzima glavnu boju iz odjeljka „Tema i boje” (crvena postaje blijedocrvena). Puna boja ne može promaknuti; uz blijedu boju sivi tekstovi i značke ostaju čitljivi. ¦ Prevzame glavno barvo iz »Tema in barve« (rdeča postane bledo rdeča). Polne barve ni mogoče spregledati; bleda barva pusti, da se sive in značke berejo.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Nalazi se gore desno, za svakoga tko otvori ovo rodoslovlje (mjesto: Postavke → Izbornici i stupac → Gumbi na vrhu). ¦ Je zgoraj desno za vsakogar, ki odpre to rodoslovje (njegovo mesto: Nastavitve → Meniji in stolpec → Gumbi na vrhu).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Nikad na web-mjestu, u dijeljenju s obitelji, u paketima, knjigama, načinu za baku i djeda ni u igrama. ¦ Nikoli na spletnem mestu, pri deljenju z družino, v paketih, knjigah, načinu za stare starše ali igrah.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Kalkulator se otvara i s {x} (promijeni u Postavke → Prečaci). Njegovo mjesto među gornjim gumbima: Postavke → Izbornici i stupac → Gumbi na vrhu. ¦ Kalkulator se odpre tudi z {x} (spremeniš v Nastavitve → Bližnjice). Njegovo mesto med gumbi na vrhu: Nastavitve → Meniji in stolpec → Gumbi na vrhu.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Visina i margina gumba: velike je lakše pogoditi, osobito na tabletu; mali ostavljaju više mjesta za sadržaj. Veličina slova ostaje ona iz odjeljka „Tema i boje”. ¦ Višina in odmik gumbov: velike je lažje zadeti, predvsem na tablici; majhni pustijo več prostora vsebini. Velikost črk ostane tista iz »Tema in barve«.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Ista tema danju i noću: ona odabrana na popisu „Tema”. ¦ Ista tema podnevi in ponoči: tista, izbrana na seznamu »Tema«.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Tema: svijetla, tamna ili u određene sate, tvoje teme, glavna boja, odabrani tekst i klizne trake ¦ Tema: svetla, temna ali ob določenih urah, tvoje teme, glavna barva, izbrano besedilo in drsniki
+Le thème choisi dans la liste « Thème » ¦ Tema odabrana na popisu „Tema” ¦ Tema, izbrana na seznamu »Tema«
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Sporedni gumbi (Odustani, Uredi, ＋ Dodaj…); glavni gumb uvijek ostaje ispunjen, glavnom bojom iz odjeljka „Tema i boje”. ¦ Sekundarni gumbi (Prekliči, Uredi, ＋ Dodaj …); glavni gumb vedno ostane zapolnjen z glavno barvo iz »Tema in barve«.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ Teme ponuđene na popisu „Tema”: označi one koje želiš prikazati i poredaj ih povlačenjem ⠿ (ili ↑ ↓). Teme aplikacije ne mogu se izbrisati: odznači ih da ih sakriješ. Tvoje (★, spremljene u „✎ Moje teme”) mogu se uređivati, preimenovati, duplicirati i izvesti. ¦ Teme, ponujene na seznamu »Tema«: obkljukaj tiste, ki naj se prikažejo, in jih razvrsti z vlečenjem ⠿ (ali ↑ ↓). Tem aplikacije ni mogoče izbrisati: odkljukaj jih, da jih skriješ. Svoje (★, shranjene v »✎ Moje teme«) lahko urejaš, preimenuješ, podvojiš in izvoziš.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Crte, sjene i kutovi zapisa osoba i životinja: blokovi, gumbi, polja. Ostatak aplikacije se ne mijenja; boje i font ostaju oni iz odjeljka „Tema i boje”. ¦ Črte, sence in koti zapisov oseb in živali: bloki, gumbi, polja. Preostanek aplikacije se ne spremeni; barve in pisava ostanejo tiste iz »Tema in barve«.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Razmak između dvaju odjeljaka dvostruko je veći od razmaka između dvaju blokova: prati A2 Gustoća. Traka preuzima glavnu boju iz odjeljka „Tema i boje”, koja uvijek ima prednost. ¦ Razmik med dvema razdelkoma je dvakrat večji od razmika med dvema blokoma: sledi nastavitvi A2 Gostota. Pasica prevzame glavno barvo iz »Tema in barve«, ki ima vedno prednost.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Montaža, zvuk, retuširanje, prijelom, crtanje, prezentacija, proračunska tablica, obrada teksta, web-mjesto…: tvoje vlastite tipke, alat po alat. ¦ Montaža, zvok, retuširanje, prelom strani, risanje, predstavitev, preglednica, urejevalnik besedil, spletno mesto …: tvoje lastne tipke, orodje za orodjem.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ U načinu za baku i djeda nema vođenog obilaska: vrati se na potpuni način (gumb na vrhu), zatim ❓ Pomoć → „▶ Vođeni obilazak”. ¦ V načinu za stare starše ni vodenega ogleda: preklopi nazaj na polni način (gumb zgoraj), nato ❓ Pomoč → »▶ Voden ogled«.
+Pas en mode consultation ni en mode grand-parent. ¦ Ne u načinu pregledavanja ni u načinu za baku i djeda. ¦ Ni na voljo v načinu ogleda niti v načinu za stare starše.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Za osobu koja još nije u bazi ili za polazak od zapisa uz izmjenu neke pojedinosti. Stranice se otvaraju u tvom pregledniku; njihov odabir i redoslijed podešavaju se u Postavke → Zapisi osoba i životinja → Internet. ¦ Za osebo, ki še ni v bazi, ali za začetek iz zapisa in spremembo kakšne podrobnosti. Spletna mesta se odprejo v tvojem brskalniku; njihovo izbiro in vrstni red nastaviš v Nastavitve → Zapisi oseb in živali → Internet.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Zauzima visinu; bez fotografije traka preuzima glavnu boju (Postavke → Tema i boje). ¦ Zavzame več višine; brez fotografije pasica prevzame glavno barvo (Nastavitve → Tema in barve).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Teme, boja, tipografija, redoslijed izbornika i redoslijed popisa. Sve se čuva u ovom pregledniku. ¦ Teme, barva, tipografija, vrstni red menijev in vrstni red seznamov. Vse se hrani v tem brskalniku.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Podesi ih u Postavke → Zapisi osoba i životinja → Internet. ¦ Nastavi jih v Nastavitve → Zapisi oseb in živali → Internet.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Postavka spremljena za sve zapise (iznimka je moguća u Postavke → Zapisi osoba i životinja → Internet). ¦ Nastavitev je shranjena za vse zapise (izjema je mogoča v Nastavitve → Zapisi oseb in živali → Internet).
+Selon le thème ¦ Prema temi ¦ Glede na temo
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Tema „{name}” izrađena: nalazi se na popisu „Tema”, u „✎ Moje teme”. ¦ Tema »{name}« je ustvarjena: je na seznamu »Tema«, v »✎ Moje teme«.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Tema „{name}” uvezena: odaberi je na popisu „Tema”. ¦ Tema »{name}« je uvožena: izberi jo na seznamu »Tema«.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Tema određuje boje cijele aplikacije: glavnu boju, pozadinu stranice, ploča, kartica i njihovih zaglavlja, tekst te crte koje uokviruju (boju i debljinu). Izradi svoju na temelju postojeće teme: dodaje se na popis „Tema”, u „✎ Moje teme”. ¦ Tema določa barve celotne aplikacije: glavno barvo, ozadje strani, plošč, kartic in njihovih glav, besedilo in obrobne črte (barvo in debelino). Ustvari svojo na podlagi obstoječe teme: doda se na seznam »Tema«, v »✎ Moje teme«.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Traka u glavnoj boji (onoj iz odjeljka „Tema i boje”), naslov bijelim slovima. ¦ Trak v glavni barvi (tisti iz »Tema in barve«), naslov v beli.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Fotografija oživljava zapis. Bez nje njezino mjesto zauzimaju inicijali (traka preuzima glavnu boju iz odjeljka „Tema i boje”). ¦ Fotografija oživi zapis. Brez nje njeno mesto zavzamejo začetnice (pasica prevzame glavno barvo iz »Tema in barve«).
+le thème, la couleur principale, la police, la taille du texte… ¦ tema, glavna boja, font, veličina teksta… ¦ tema, glavna barva, pisava, velikost besedila …
+tes thèmes et leur ordre ¦ tvoje teme i njihov redoslijed ¦ tvoje teme in njihov vrstni red
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Datoteka spremna: broj stavki: {n} (iz tvog stabla: {p}) ¦ 📤 Datoteka je pripravljena: število elementov: {n} (iz tvojega drevesa: {p})
+📤 Partager « {n} » ¦ 📤 Podijeli „{n}” ¦ 📤 Deli »{n}«
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Upravljaj temama ({n}) ¦ ⚙️ Upravljaj teme ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Osoba br. 1 (Sosa 1): <b>{name}</b>{why}. Za odabir druge: Postavke → Zapisi osoba i životinja → Brojevi i zaključavanje. ¦ ⭐ Oseba št. 1 (Sosa 1): <b>{name}</b>{why}. Za izbiro druge: Nastavitve → Zapisi oseb in živali → Številke in zaklepanje.
+📤 Partager, imprimer — « {name} » ¦ 📤 Podijeli, ispiši — „{name}” ¦ 📤 Deli, natisni — »{name}«
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Košarice → 📤 Podijeli → Pošalji na račun obiteljskog web-mjesta ¦ 🧺 Košarice → 📤 Deli → Pošlji na račun družinskega spletnega mesta
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Nema osobe br. 1 (Sosa): odaberi je u Postavke → Zapisi osoba i životinja → Brojevi i zaključavanje. ¦ Ni osebe št. 1 (Sosa): izberi jo v Nastavitve → Zapisi oseb in živali → Številke in zaklepanje.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Nema osobe br. 1 (Sosa): najprije je odaberi (Postavke → Zapisi osoba i životinja → Brojevi i zaključavanje). ¦ Ni osebe št. 1 (Sosa): najprej jo izberi (Nastavitve → Zapisi oseb in živali → Številke in zaklepanje).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Najprije odaberi svoj de cujus (Sosa br. 1): Postavke → Zapisi osoba i životinja → Brojevi i zaključavanje. ¦ Najprej izberi svojega de cujus (Sosa št. 1): Nastavitve → Zapisi oseb in živali → Številke in zaklepanje.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Blok se raspoređuje kao i ostali: Postavke → Zapisi osoba i životinja → Odjeljci i blokovi. ¦ Blok se razvršča kot drugi: Nastavitve → Zapisi oseb in živali → Razdelki in bloki.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Ostavinski spisi ne prikazuju se u načinu pregledavanja ni u načinu za baku i djeda. ¦ Zapuščinski spisi se ne prikažejo v načinu ogleda niti v načinu za stare starše.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Kartica „🐾 Praćenje životinja” je skrivena. Za prikaz: Postavke → Izbornici i stupac → Izbornik. ¦ Zavihek »🐾 Spremljanje živali« je skrit. Za prikaz: Nastavitve → Meniji in stolpec → Meni.
+Ouvrir les réglages (Thème et couleurs) ¦ Otvori postavke (Tema i boje) ¦ Odpri nastavitve (Tema in barve)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Više namjena odjednom: Postavke → Izbornici i stupac → Prikazani zasloni. ¦ Več načinov uporabe hkrati: Nastavitve → Meniji in stolpec → Prikazani zasloni.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Možeš se predomisliti: Postavke → Izbornici i stupac → Prikazani zasloni → „⚖️ Gdje spremati spise”. Već otvoreni spisi ne premještaju se sami. ¦ Lahko si premisliš: Nastavitve → Meniji in stolpec → Prikazani zasloni → »⚖️ Kam shranjevati spise«. Že odprti spisi se ne premaknejo sami.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ „Moje stranice” u Traži na internetu (Postavke → Zapisi osoba i životinja → Internet) ¦ »Moja spletna mesta« v Išči na internetu (Nastavitve → Zapisi oseb in živali → Internet)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Ništa nije uklesano u kamen: Postavke → Izbornici i stupac → Prikazani zasloni. ¦ ℹ️ Nič ni dokončno: Nastavitve → Meniji in stolpec → Prikazani zasloni.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Praćenje letova: bez ključa 500 zahtjeva dnevno. Besplatan ključ daje više. ¦ Spremljanje letov: brez ključa 500 zahtev na dan. Z brezplačnim ključem jih je več.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Na adsb.lol/mmb: izradi svoj ključ. Naziv zaglavlja: x-api-key. ¦ Na adsb.lol/mmb: ustvari svoj ključ. Ime glave: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Prijavi se na Mapillary, otvori „Developers”, registriraj aplikaciju: kopiraj „Client Token” (MLY|…). Moraš imati najmanje 16 godina. ¦ Prijavi se v Mapillary, odpri »Developers«, registriraj aplikacijo: kopiraj »Client Token« (MLY|…). Imeti moraš vsaj 16 let.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ Fotografije CC BY-SA (osim ako Mapillary ne navede drukčije) ¦ Fotografije CC BY-SA (razen če Mapillary navaja drugače)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Plaćeni ključ javnog poslužitelja ili vlastiti poslužitelj, besplatan i bez ključa ¦ Plačljivi ključ javnega strežnika ali tvoj lastni strežnik, brezplačen in brez ključa
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Javni poslužitelj: kupi ključ na portal.libretranslate.com. Tvoj poslužitelj: dovoljna je njegova adresa, bez ključa. ¦ Javni strežnik: kupi ključ na portal.libretranslate.com. Tvoj strežnik: dovolj je njegov naslov, brez ključa.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Poslani podaci i odgovori čuvaju se 30 dana radi nadzora zlouporabe (osim uz „nulto zadržavanje” ili zakonsku obvezu) ¦ Poslano in odgovori se hranijo 30 dni za nadzor zlorab (razen pri »ničelni hrambi« ali zakonski obveznosti)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Ovisno o tvom paketu, ono što šalješ može se koristiti za treniranje: provjeri i odbij to u svom Mistral računu. Modeli „labs” mogu to uvijek koristiti: aplikacija ih izostavlja. ¦ Glede na tvoj paket se lahko to, kar pošlješ, uporabi za urjenje: preveri in to zavrni v svojem računu Mistral. Modeli »labs« to lahko vedno uporabijo: aplikacija jih izpusti.
+Remis en place ¦ Vraćeno na mjesto ¦ Vrnjeno na mesto
+📎 Une photo de l’acte (facultatif) ¦ 📎 Fotografija zapisa (neobavezno) ¦ 📎 Fotografija listine (neobvezno)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Životinja: razmnožavanje (tjeranje, leglo, nesenje, mužnja) ¦ 🐣 Žival: razmnoževanje (gonitev, leglo, nesenje jajc, molža)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Životinja: svaki dan (dob, šetnje, odgoj, čuvanje, plakat) ¦ 🏡 Žival: vsak dan (starost, sprehodi, vzgoja, varstvo, plakat)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Tamna tema prebacuje cijelu aplikaciju u tamni način (svijetli tekst na tamnoj pozadini), kao tema „Tamno”. ¦ Temna tema preklopi celotno aplikacijo v temni način (svetlo besedilo na temnem ozadju), tako kot tema »Temno«.
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Fotografije ulice u blizini mjesta ili kuće. Šalje se: položaj. ¦ Fotografije ulice v bližini kraja ali hiše. Pošlje se: lokacija.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Naziv i ikona prikazuju se u gornjoj traci. Za razvrstavanje ili skrivanje kartice među ostalima: Postavke → Izbornici i stupac → Izbornik. ¦ Ime in ikona se prikažeta v zgornji vrstici. Da zavihek razvrstiš ali skriješ med drugimi: Nastavitve → Meniji in stolpec → Meni.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Ova je bilježnica zaključana: otvori je svojom rezervnom lozinkom ili svojim rezervnim listom (Postavke → Automatska sigurnosna kopija). Ništa nije promijenjeno. ¦ Ta zvezek je zaklenjen: odpri ga s svojim obnovitvenim geslom ali s svojim listom (Nastavitve → Samodejna varnostna kopija). Nič ni bilo spremenjeno.
+Le parcours scolaire ¦ Školovanje ¦ Šolska pot
+Valeur des objets ¦ Vrijednost predmeta ¦ Vrednost predmetov

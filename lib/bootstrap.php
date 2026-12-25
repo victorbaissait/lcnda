@@ -27,6 +27,7 @@ require_once __DIR__ . '/reseau_local.php'; // 🖧 appareil invité (porte du w
 require_once __DIR__ . '/text.php';    // ascii_fold()
 require_once __DIR__ . '/recherche_fr.php'; // 🔎 recherche « à la française » (noms, prénoms, lieux, dates)
 require_once __DIR__ . '/i18n.php';    // 🌐 i18n_t() : messages d'erreur dans la langue de la page
+require_once __DIR__ . '/versions_lues.php'; // 🔁 un même projet dans deux fenêtres : version lue, version écrasée gardée
 require_once __DIR__ . '/migrations.php'; // migrate_database(), SCHEMA_VERSION
 require_once __DIR__ . '/calc_cache.php'; // 🐘 calculs lourds gardés tant que la généalogie ne change pas (data_gen, migration 100)
 require_once __DIR__ . '/reference.php';
@@ -395,6 +396,11 @@ function db(): PDO
 
     if (!is_file(DB_PATH)) {
         throw new RuntimeException('La base locale n\'a pas encore été importée.');
+    }
+    // ⛔ un fichier devenu vide alors que de bonnes copies existent : jamais rempli par une base neuve (lib/sauvegarde_auto.php)
+    clearstatcache(true, DB_PATH);
+    if (filesize(DB_PATH) === 0 && function_exists('sa_best_copy') && sa_best_copy() !== null) {
+        throw new RuntimeException('Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed.');
     }
 
     $c = new LcndaDb('sqlite:' . DB_PATH, null, null, [
@@ -1663,6 +1669,8 @@ function json_response(mixed $data, int $status = 200): never
     header('Cache-Control: no-store, private');
     header('X-Content-Type-Options: nosniff');
     if (is_array($data) && is_string($data['error'] ?? null) && str_contains($data['error'], 'SQLSTATE[')) { $data['error'] = db_error_text($data['error']); }
+    // 🔌 une lecture de fiche qui aurait eu besoin d'Internet le dit (lcnda_net_guard, lib/collections.php)
+    if (!empty($GLOBALS['LCNDA_NET_WAIT']) && is_array($data) && $data && !array_is_list($data)) { $data['_need_net'] = true; $status = 200; http_response_code(200); }
     // 🌐 un message d'erreur connu part dans la langue de la page (lib/i18n.php) ; en français rien ne change
     if (is_array($data) && isset($data['error']) && is_string($data['error']) && function_exists('i18n_t') && i18n_lang() !== 'fr') { $data['error'] = i18n_t($data['error']); }
     // « ＋ Ajouter un critère » : la réponse dit si les critères ont vraiment servi (lib/diagram_options.php : dgo_people) — la page ne l'annonce qu'alors

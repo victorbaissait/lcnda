@@ -176,6 +176,26 @@ function ann_prefill(PDO $pdo, string $scope, int $ref): array
     ann_need_ref($pdo, $scope, $ref);
     return $scope === 'inv' ? ann_prefill_inv($pdo, $ref) : ann_prefill_ep($pdo, $ref);
 }
+/**
+ * L’annonce part d’un dossier, d’une fiche ou d’un album confidentiel : la photo est décochée au départ, et la page dit pourquoi.
+ * $why : la raison qui vaut pour tout le dossier (« dossier », « fiche » ou ''). Chaque photo reçoit la sienne (why).
+ */
+function ann_reasons(PDO $pdo, array $photos, string $why): array
+{
+    require_once __DIR__ . '/visibilite.php';
+    $never = vis_never_media($pdo); $album = []; $private = [];
+    if (db_table_exists($pdo, 'photo_album_items') && vis_has_col($pdo, 'photo_albums', 'is_private')) {
+        foreach ($pdo->query('SELECT i.media_id FROM photo_album_items i JOIN photo_albums a ON a.id=i.album_id WHERE a.is_private=1')->fetchAll(PDO::FETCH_COLUMN) as $m) { $album[(int) $m] = true; }
+    }
+    foreach ($pdo->query("SELECT l.media_id FROM media_links l JOIN persons p ON p.id=l.entity_id WHERE l.entity_type='person' AND p.is_private=1")->fetchAll(PDO::FETCH_COLUMN) as $m) { $private[(int) $m] = true; }
+    foreach ($photos as &$ph) {
+        $m = (int) $ph['media_id'];
+        $ph['why'] = $why !== '' ? $why : (isset($album[$m]) ? 'album' : (isset($never[$m]) ? 'dossier' : (isset($private[$m]) ? 'fiche' : (vis_item_blocked($pdo, 'media', $m) ? 'photo' : ''))));
+        if ($ph['why'] !== '') { $ph['on'] = false; }
+    }
+    unset($ph);
+    return $photos;
+}
 function ann_prefill_inv(PDO $pdo, int $id): array
 {
     $s = $pdo->prepare('SELECT * FROM investigations WHERE id=?'); $s->execute([$id]); $inv = $s->fetch(PDO::FETCH_ASSOC);
@@ -195,6 +215,10 @@ function ann_prefill_inv(PDO $pdo, int $id): array
     $s = $pdo->prepare("SELECT m.id, m.title, m.filename, m.media_type FROM investigation_media im JOIN media m ON m.id=im.media_id WHERE im.investigation_id=? AND im.verdict<>'rejected' AND m.media_type='image' AND COALESCE(m.filename,'')<>'' ORDER BY im.id LIMIT 12"); $s->execute([$id]);
     $rows = $s->fetchAll(PDO::FETCH_ASSOC); $faces = ann_faces($pdo, array_column($rows, 'id'));
     $photos = []; foreach ($rows as $i => $m) { $photos[] = ['media_id' => (int) $m['id'], 'title' => (string) $m['title'], 'filename' => (string) $m['filename'], 'faces' => $faces[(int) $m['id']] ?? [], 'on' => $i === 0]; }
+    require_once __DIR__ . '/visibilite.php';
+    $conf = db_table_exists($pdo, 'investigation_conf');
+    if ($conf) { $s = $pdo->prepare("SELECT 1 FROM investigation_conf WHERE investigation_id=? AND (conf=1 OR COALESCE(lock_hash,'')<>'')"); $s->execute([$id]); $conf = (bool) $s->fetchColumn(); }
+    $photos = ann_reasons($pdo, $photos, $conf || vis_item_blocked($pdo, 'investigation', $id) ? 'dossier' : ($main && $main['confidential'] ? 'fiche' : ''));
     return ['prefill' => ['title' => $sc((string) $inv['title']), 'text' => $who !== '' ? i18n_t('Je recherche tout renseignement sur {name}.', ['name' => $who]) : ($question !== '' ? $question : i18n_t('Je recherche tout renseignement sur cette personne.')),
         'known' => $known, 'sought' => $sought, 'photos' => $photos],
         'private_names' => array_map(static fn($p) => ['name' => $p['name'], 'first' => $p['first'], 'last' => $p['last'], 'confidential' => $p['confidential']], $priv), 'ro' => false];
@@ -223,6 +247,7 @@ function ann_prefill_ep(PDO $pdo, int $id): array
     $imgs = array_values(array_filter($g['images'], static fn($im) => ($im['media']['media_type'] ?? '') === 'image' && !empty($im['media']['filename'])));
     $faces = ann_faces($pdo, array_column($imgs, 'media_id'));
     $photos = []; foreach ($imgs as $i => $im) { $photos[] = ['media_id' => (int) $im['media_id'], 'title' => (string) ($im['label'] ?: ($im['media']['title'] ?? '')), 'filename' => (string) $im['media']['filename'], 'faces' => $faces[(int) $im['media_id']] ?? [], 'on' => $i === 0]; }
+    $photos = ann_reasons($pdo, $photos, !empty($g['is_private']) ? 'dossier' : '');
     return ['prefill' => ['title' => i18n_t('Qui reconnaît cette photo ?') . ((string) $g['title'] !== '' && !$hide((string) $g['title']) ? ' ' . (string) $g['title'] : ''),
         'text' => i18n_t('Je cherche à identifier les personnes et le lieu de cette photo de famille.'), 'known' => $known, 'sought' => $sought, 'photos' => $photos],
         'private_names' => array_map(static fn($p) => ['name' => $p['name'], 'first' => $p['first'], 'last' => $p['last'], 'confidential' => $p['confidential']], $priv), 'ro' => false];

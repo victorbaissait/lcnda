@@ -456,9 +456,9 @@ function lineage_data(PDO $pdo, int $id, int $ascDepth, int $descDepth): array
         }
     }
     $famKids = [];
-    foreach ($pdo->query('SELECT fc.family_id, fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.position, fc.id') as $r) {
+    foreach ($pdo->query('SELECT fc.family_id, fc.child_id, f.partner1_id, f.partner2_id, fc.relation_to_partner1 AS r1, fc.relation_to_partner2 AS r2 FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.position, fc.id') as $r) {
         $famKids[(int) $r['family_id']][] = (int) $r['child_id'];
-        foreach (['partner1_id', 'partner2_id'] as $c) { if ($r[$c]) { $parents[(int) $r['child_id']][] = (int) $r[$c]; $childrenOf[(int) $r[$c]][(int) $r['child_id']] = true; } }
+        foreach (['partner1_id' => 'r1', 'partner2_id' => 'r2'] as $c => $rel) { if ($r[$c]) { if (!in_array((string) $r[$rel], ['step', 'foster'], true)) { $parents[(int) $r['child_id']][] = (int) $r[$c]; } $childrenOf[(int) $r[$c]][(int) $r['child_id']] = true; } }
     }
     $closed = [];
     try {

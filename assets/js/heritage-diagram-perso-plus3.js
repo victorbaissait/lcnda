@@ -251,7 +251,7 @@
                 const inside = len > s * 1.3, cx = c.horiz ? (inside ? b.end[0] - s / 2 - 2 : b.end[0] + s / 2 + 2) : b.end[0], cy = c.horiz ? b.end[1] : (inside ? b.end[1] + s / 2 + 2 : b.end[1] - s / 2 - c.fs * 1.3);
                 const id = 'dgp3p' + (++seq), tip = `<title>${esc(P.name)}</title>`;
                 if (P.data && exportable(P)) out += `<g class="dgp3-por">${tip}<clipPath id="${id}"><circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(s / 2)}"/></clipPath><image href="${P.data}" x="${r2(cx - s / 2)}" y="${r2(cy - s / 2)}" width="${r2(s)}" height="${r2(s)}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/><circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(s / 2)}" fill="none" stroke="#ffffff" stroke-width="1.5"/></g>`;
-                else out += `<g class="dgp3-ini" data-dgp3-pid="${pid}">${tip}<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(s / 2)}" fill="#e8eaed" stroke="#ffffff" stroke-width="1.5"/><text x="${r2(cx)}" y="${r2(cy)}" font-size="${r2(s * .38)}" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="#555">${esc(initials(P.name))}</text></g>`;
+                else out += `<g class="dgp3-ini" data-dgp3-pid="${pid}">${tip}<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(s / 2)}" fill="#e8eaed" stroke="#ffffff" stroke-width="1.5"/><text x="${r2(cx)}" y="${r2(cy)}" font-size="${r2(s * .38)}" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="#000000">${esc(initials(P.name))}</text></g>`;
             });
         }
         if (p.placeIc && c.cats?.length) {

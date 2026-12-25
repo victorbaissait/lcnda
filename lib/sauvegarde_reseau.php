@@ -317,6 +317,7 @@ function sr_job_cleanup(?array $u): void
 {
     if (!$u || !preg_match(SR_NAME_RE, (string) ($u['name'] ?? ''))) { return; }
     foreach (['.plan.json', '.db', '.manifest'] as $x) { @unlink(i3_lan_dir() . '/' . $u['name'] . $x); }
+    if (is_dir($c = i3_lan_dir() . '/' . $u['name'] . '.communs')) { require_once __DIR__ . '/sauvegarde_communs.php'; comm_tmp_drop($c); }
 }
 /** ③ un pas d'envoi (≈ 12 s) : instantané de la base, empreintes, « lesquels as-tu ? », envoi des nouveaux, manifeste, copie */
 function sr_push(bool $fresh): array
@@ -345,12 +346,16 @@ function sr_push(bool $fresh): array
             foreach ($files as $rel => $abs) { $entries[] = ['p' => (string) $rel, 'k' => 'media', 's' => (int) @filesize($abs), 'm' => (int) @filemtime($abs)]; }
             foreach ($side as $rel => $abs) { $entries[] = ['p' => 'annexes/' . $rel, 'k' => 'side', 's' => (int) @filesize($abs), 'm' => (int) @filemtime($abs)]; }
         }
+        // 📦 polices importées, réglages proposés, registre des factures : toujours joints (petits, et chiffrés comme le reste)
+        require_once __DIR__ . '/sauvegarde_communs.php';
+        comm_write($dir . '/' . $name . '.communs', true);
+        foreach (comm_list($dir . '/' . $name . '.communs') as $rel => $abs) { $entries[] = ['p' => 'communs/' . $rel, 'k' => 'common', 's' => (int) filesize($abs), 'm' => 0]; }
         $plan = ['name' => $name, 'scope' => $s['scope'], 'schema' => $schema, 'created' => date('c'), 'entries' => $entries, 'phase' => 'scan', 'ci' => 0, 'ai' => 0, 'si' => 0, 'retry' => 0, 'changed' => []];
         i3_json_write(sr_plan_path($name), $plan);
         $u = ['name' => $name, 'kf' => $K['kf'], 'g' => GENEALOGY_ID, 'size' => 0, 'sent' => 0, 'at' => date('c')]; $s['upload'] = $u; i3_json_write(i3_lan_path(), $s);
     }
     $plan = i3_json_read(sr_plan_path($u['name'])); $E = &$plan['entries'];
-    $abs = static fn(array $e): string => $e['k'] === 'db' ? $dir . '/' . $u['name'] . '.db' : ($e['k'] === 'manifest' ? $dir . '/' . $u['name'] . '.manifest' : ($e['k'] === 'side' ? backup_side_target($e['p']) : rtrim(MEDIA_DIR, '/') . '/' . $e['p']));
+    $abs = static fn(array $e): string => $e['k'] === 'db' ? $dir . '/' . $u['name'] . '.db' : ($e['k'] === 'manifest' ? $dir . '/' . $u['name'] . '.manifest' : ($e['k'] === 'common' ? $dir . '/' . $u['name'] . '.communs/' . substr($e['p'], 8) : ($e['k'] === 'side' ? backup_side_target($e['p']) : rtrim(MEDIA_DIR, '/') . '/' . $e['p'])));
     // un pas dure ≈ 12 s ; il fait toujours au moins une chose (une lecture, un envoi). Essais seulement : un pas = une chose (reprise après coupure)
     $budget = getenv('GENEALOGY_TEST') === '1' && isset($s['test_step']) ? (float) $s['test_step'] : SR_STEP;
     $t0 = microtime(true); $worked = false; $left = static function () use ($t0, $budget, &$worked): bool { return !$worked || microtime(true) - $t0 < $budget; };
@@ -437,7 +442,7 @@ function sr_push(bool $fresh): array
         // ④ le manifeste (chiffré comme le reste), puis ⑤ la copie
         if ($plan['phase'] === 'manifest' && $left()) {
             $files = []; $db = null;
-            foreach ($E as $e) { if (($e['st'] ?? '') === 'gone' || $e['k'] === 'manifest') { continue; } $row = ['p' => $e['p'], 's' => $e['s'], 'h' => $e['h'], 'i' => $e['i']] + ($e['k'] === 'side' ? ['k' => 'side'] : []); if ($e['k'] === 'db') { $db = $row; } else { $files[] = $row; } }
+            foreach ($E as $e) { if (($e['st'] ?? '') === 'gone' || $e['k'] === 'manifest') { continue; } $row = ['p' => $e['p'], 's' => $e['s'], 'h' => $e['h'], 'i' => $e['i']] + ($e['k'] === 'side' || $e['k'] === 'common' ? ['k' => $e['k']] : []); if ($e['k'] === 'db') { $db = $row; } else { $files[] = $row; } }
             if (!$db) { $fail(i18n_t('La copie de la base a changé pendant l’envoi : recommence.')); }
             $man = (string) json_encode(['format' => 'lcnda-sauvegarde-reseau', 'v' => 1, 'name' => $u['name'], 'created' => $plan['created'], 'scope' => $plan['scope'], 'schema' => $plan['schema'],
                 'genealogy' => function_exists('glock_genealogy_name') ? (string) glock_genealogy_name() : '', 'db' => $db, 'files' => $files], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -581,21 +586,21 @@ function sr_restore_start(array $d): array
         if (!$r || $r['sha'] !== (string) $m['db']['h'] || $r['size'] !== (int) $m['db']['s']) { throw new LcndaBadInput(i18n_t('La base de cette copie est abîmée : elle ne peut pas être ouverte.')); }
         try { $v = validate_restore_database($tmp); } catch (RuntimeException $e) { throw new LcndaBadInput(i18n_t($e->getMessage())); }
         require_once __DIR__ . '/mes_cles.php'; // 🔒 carnets confidentiels, coins secrets… : gardés, mais leur clé reste sur l'ordinateur qui les a écrits (dit à la fin, comme lib/backup.php)
-        try { $sealed = mes_cles_sealed_counts(new PDO('sqlite:' . $tmp, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]))['unreadable']; } catch (Throwable) { $sealed = 0; }
+        try { $pc = new PDO('sqlite:' . $tmp, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]); $sealed = mes_cles_sealed_counts($pc)['unreadable']; $f = csec_etat($pc)['fermes']; $fermes = $f['mot'] || $f['feuille']; $pc = null; } catch (Throwable) { $sealed = 0; $fermes = false; }
         $date = substr((string) ($m['created'] ?? ''), 0, 10);
         $gname = mb_substr(trim((string) ($m['genealogy'] ?? '')) ?: i18n_t('Ma généalogie'), 0, 50) . ' — ' . i18n_t('copie du {d}', ['d' => $date]);
         $g = genealogy_action('genealogy_create', ['name' => $gname]); $gid = (string) $g['id']; $gdir = genealogy_dir($gid);
         if (is_file($gdir . '/genealogy.sqlite') || !@rename($tmp, $gdir . '/genealogy.sqlite')) { throw new RuntimeException('Impossible de ranger la base de la nouvelle généalogie.'); }
     } finally { if (is_file($tmp)) { @unlink($tmp); } }
     i3_json_write($gdir . '/.retour-liste.json', ['files' => array_values((array) ($m['files'] ?? []))]);
-    $job = ['src' => sr_src_public($src), 'name' => $name, 'gid' => $gid, 'gname' => $gname, 'i' => 0, 'n' => count((array) ($m['files'] ?? [])), 'ok' => 0, 'missing' => [], 'damaged' => [], 'skipped' => [], 'nm' => 0, 'nd' => 0, 'ns' => 0, 'persons' => (int) $v['persons'], 'sealed' => $sealed];
+    $job = ['src' => sr_src_public($src), 'name' => $name, 'gid' => $gid, 'gname' => $gname, 'i' => 0, 'n' => count((array) ($m['files'] ?? [])), 'ok' => 0, 'missing' => [], 'damaged' => [], 'skipped' => [], 'nm' => 0, 'nd' => 0, 'ns' => 0, 'persons' => (int) $v['persons'], 'sealed' => $sealed, 'fermes' => $fermes];
     i3_json_write(sr_restore_path(), $job);
     return sr_restore_public($job, false);
 }
 function sr_restore_public(array $j, bool $done): array
 {
     return ['done' => $done, 'gid' => $j['gid'], 'gname' => $j['gname'], 'i' => $j['i'], 'n' => $j['n'], 'restored' => $j['ok'], 'persons' => $j['persons'],
-        'missing' => $j['missing'], 'damaged' => $j['damaged'], 'skipped' => $j['skipped'], 'n_missing' => $j['nm'], 'n_damaged' => $j['nd'], 'n_skipped' => $j['ns'], 'sealed_unreadable' => (int) ($j['sealed'] ?? 0)];
+        'missing' => $j['missing'], 'damaged' => $j['damaged'], 'skipped' => $j['skipped'], 'n_missing' => $j['nm'], 'n_damaged' => $j['nd'], 'n_skipped' => $j['ns'], 'notes' => (array) ($j['notes'] ?? []), 'sealed_unreadable' => (int) ($j['sealed'] ?? 0), 'carnets_fermes' => !empty($j['fermes'])];
 }
 /** ② les photos et documents, un par un (chaque empreinte vérifiée) ; ce qui manque ou est abîmé est listé, jamais inventé */
 function sr_restore_step(array $d): array
@@ -609,6 +614,18 @@ function sr_restore_step(array $d): array
     $note = static function (string $k, string $p) use (&$job): void { $c = ['missing' => 'nm', 'damaged' => 'nd', 'skipped' => 'ns'][$k]; $job[$c]++; if (count($job[$k]) < 300) { $job[$k][] = $p; } };
     for (; $job['i'] < count($files) && microtime(true) - $t0 < SR_STEP; $job['i']++) {
         $f = $files[$job['i']]; $p = (string) ($f['p'] ?? '');
+        if (($f['k'] ?? '') === 'common') { // 📦 mis de côté, repris à la fin (lib/sauvegarde_communs.php)
+            require_once __DIR__ . '/sauvegarde_communs.php';
+            $rel = str_starts_with($p, 'communs/') ? substr($p, 8) : '';
+            $b = comm_name_ok($rel) ? sr_src_blob($src, (string) ($f['i'] ?? '')) : null;
+            if (!$b) { $note('missing', $p); continue; }
+            $dest = $gdir . '/.communs-retour/' . $rel; if (!is_dir(dirname($dest))) { @mkdir(dirname($dest), 0700, true); }
+            $fh = @fopen($dest, 'wb'); if (!$fh) { $note('damaged', $p); continue; }
+            try { $r = sr_decrypt($K, (string) $f['i'], $b, $fh); } catch (LcndaBadInput $e) { fclose($fh); @unlink($dest); i3_json_write(sr_restore_path(), $job); throw $e; }
+            fclose($fh);
+            if (!$r || $r['sha'] !== (string) ($f['h'] ?? '') || $r['size'] !== (int) ($f['s'] ?? -1)) { @unlink($dest); $note('damaged', $p); }
+            continue;
+        }
         $side = ($f['k'] ?? '') === 'side'; $dest = $side ? backup_side_target($p, $gdir) : $media . '/' . $p; // 📦 les annexes vont dans la nouvelle généalogie, jamais dans celle qui est ouverte
         if (!sr_rel_ok($p) || $dest === '') { $note('skipped', $p); continue; }
         if ($side && is_file($dest) && hash_file('sha256', $dest) === (string) ($f['h'] ?? '')) { $job['ok']++; continue; } // un objet 3D (commun à toutes les généalogies) déjà là
@@ -622,6 +639,11 @@ function sr_restore_step(array $d): array
         rename($part, $dest); $job['ok']++;
     }
     $done = $job['i'] >= count($files);
+    if ($done && is_dir($gdir . '/.communs-retour')) {
+        require_once __DIR__ . '/sauvegarde_communs.php';
+        try { $job['notes'] = comm_restore($gdir . '/.communs-retour', $gdir); } catch (Throwable $e) { $job['notes'] = [$e->getMessage()]; }
+        comm_tmp_drop($gdir . '/.communs-retour');
+    }
     if ($done) { @unlink($gdir . '/.retour-liste.json'); @unlink(sr_restore_path()); } else { i3_json_write(sr_restore_path(), $job); }
     return sr_restore_public($job, $done);
 }

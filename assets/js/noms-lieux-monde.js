@@ -214,7 +214,7 @@
             a.forEach((p, i) => { let lon, lat; if (tr) { x += p[0]; y += p[1]; lon = x * sx + tx; lat = y * sy + ty; } else { lon = p[0]; lat = p[1]; } c[2 * i] = lon; c[2 * i + 1] = lat; if (lon < w) w = lon; if (lon > e) e = lon; if (lat < s) s = lat; if (lat > n) n = lat; });
             return {c, b: [w, s, e, n]}; });
     }
-    const world = () => (worldP ||= fetch('assets/data/geo/monde-110m.json', {credentials: 'same-origin'}).then(r => (r.ok ? r.json() : null)).then(f => (WORLD = decodeTopo(f))).catch(() => (WORLD = [])));
+    const world = () => (worldP ||= fetch('assets/data/geo/monde-110m.json?v=3', {credentials: 'same-origin'}).then(r => (r.ok ? r.json() : null)).then(f => (WORLD = decodeTopo(f))).catch(() => (WORLD = [])));
     function miniSvg(lat, lon) {
         const W = 200, H = 120, k = 7, cl = Math.max(0.2, Math.cos(lat * RAD));
         const X = x => (W / 2 + (x - lon) * cl * k), Y = y => (H / 2 - (y - lat) * k);

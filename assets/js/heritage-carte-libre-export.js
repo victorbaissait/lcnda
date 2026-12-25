@@ -283,6 +283,7 @@ ${body}
     /** envoyer pour de bon (choix = ce qui est coché dans la fenêtre) */
     async function send(spec0, o, ch) {
         if (!canSend()) return null;
+        if (!await titreOk(spec0, o.name)) return null;
         const C = CL(), name = String(o.name || spec0.title || T('Carte')).slice(0, 160), tool = o.tool || null;
         setPref({to: ch.to, hide: ch.hide, sources: ch.sources, link: ch.link, vector: ch.vector, vbase: ch.vbase, fmt: ch.fmt, time: ch.time, file: ch.file});
         const linked = LINKABLE.has(ch.to) && ch.link === 'liee';
@@ -378,6 +379,13 @@ ${body}
         dlgOpen = api; return api;
     }
 
+    /** le titre, le sous-titre et les textes tapés d'une carte : un nom de vivant ou de fiche confidentielle, on prévient (heritage.js) */
+    async function titreOk(spec, name = '') {
+        if (!ext.titreGarde) return true;
+        const texts = [name, spec?.title, spec?.subtitle, spec?.deco?.title, spec?.deco?.legend?.title, ...(spec?.layers || []).flatMap(l => [l.style?.text, l.type === 'text' || l.type === 'annotation' ? l.name : ''])];
+        return ext.titreGarde(texts.map(v => (typeof v === 'string' ? v : '')));
+    }
+
     /* ═════════ Branchement sur le moteur ═════════ */
     let wired = false;
     function wire() {
@@ -385,7 +393,7 @@ ${body}
         // les exports du menu ⤓ Exporter : vivants masqués par défaut (E2) ; rien en consultation
         ['png', 'svg', 'pdf'].forEach(fmt => { const def = C.exporters[fmt]; if (!def) return;
             C.registerExporter(fmt, {label: def.label, icon: def.icon, hint: def.hint, run: async (spec, o = {}) => {
-                if (!canSend()) return null; const hide = pref().hide !== false, P = await prepare(spec, {hideLiving: hide, sources: pref().sources !== false});
+                if (!canSend() || !await titreOk(spec, o.filename)) return null; const hide = pref().hide !== false, P = await prepare(spec, {hideLiving: hide, sources: pref().sources !== false});
                 if (hide && P.removed) toast(summary(P));
                 return C.exportAs(fmt, P.spec, o); }}); });
         C.registerExporter('envoyer', {label: 'Envoyer vers…', icon: '📤', hint: 'dessin, retouche, mise en page, montage, Studio, site', run: (spec, o = {}) => openSend(spec, o)});

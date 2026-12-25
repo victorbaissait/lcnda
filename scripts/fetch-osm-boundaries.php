@@ -28,7 +28,7 @@ function overpass(string $query, int $timeout = 900): ?string
     for ($try = 1; $try <= 6; $try++) {
         $ch = curl_init('https://overpass-api.de/api/interpreter');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['data' => $query]), CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $timeout, CURLOPT_USERAGENT => 'LCNDA-build/0.2 (genealogy app; github.com/victorbaissait/lcnda)',
+            CURLOPT_TIMEOUT => $timeout, CURLOPT_USERAGENT => 'LCNDA-build/0.2 (open-source genealogy app)',
             CURLOPT_HTTPHEADER => ['Accept: application/json']]);
         $body = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);

@@ -278,7 +278,7 @@
         const body = `<p>${esc(i18n('Où ranger tes dossiers ?'))}</p><div class="succ-store" role="radiogroup">${STORE.map(([k, t, h]) => `<label class="succ-store-opt"><input type="radio" name="succ-store" value="${k}"${k === choice ? ' checked' : ''}> <span><b>${esc(i18n(t))}</b>${k === advise ? ' ' + badge(i18n('conseillé ici'), 'green') : ''}<small>${esc(i18n(h))}</small></span></label>`).join('')}</div>
             <label class="succ-store-name" data-succ-each hidden>${esc(i18n('Nom de la nouvelle généalogie'))}<input name="each_name" maxlength="70" value="${esc(i18n('⚖️ Dossier de succession'))}"></label>
             ${advise ? `<p class="ui-hint">💡 ${esc(i18n('Ta généalogie ouverte a {n} : la ranger à part évite de mélanger les héritiers de tes clients avec ta propre famille. Ce n’est qu’un conseil.', {n: plural(n, 'fiche')}))}</p>` : ''}
-            <p class="ui-hint">${esc(i18n('Tu pourras changer d’avis : Réglages → Apparence → 🧭 Usage de l’app → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls.'))}</p>`;
+            <p class="ui-hint">${esc(i18n('Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls.'))}</p>`;
         const label = k => (k === 'here' ? i18n('Ouvrir le dossier') : k === 'apart' ? i18n('Créer « ⚖️ Dossiers de succession » et ouvrir le dossier') : i18n('Créer la généalogie et ouvrir le dossier'));
         ext.openDialog({eyebrow: i18n('⚖️ DOSSIER DE SUCCESSION'), title: i18n('Où ranger tes dossiers ?'), wide: true, submitLabel: label(choice), body,
             onOpen: d => {

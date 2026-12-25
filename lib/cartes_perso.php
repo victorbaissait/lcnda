@@ -126,7 +126,8 @@ function mcp_row(array $r): array
     $d = json_decode((string) $r['def_json'], true);
     $def = mcp_clean_def(is_array($d) ? $d : []);
     return ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'description' => (string) $r['description'], 'def' => $def,
-        'layers' => count($def['layers']), 'sort_order' => (int) $r['sort_order'], 'created_at' => (string) $r['created_at'], 'updated_at' => (string) $r['updated_at']];
+        'layers' => count($def['layers']), 'sort_order' => (int) $r['sort_order'], 'created_at' => (string) $r['created_at'], 'updated_at' => (string) $r['updated_at'],
+        'rev' => content_rev(implode("\x1f", [(string) $r['name'], (string) $r['description'], (string) $r['def_json']]))]; // 🔁 la version lue (lib/versions_lues.php)
 }
 
 function mcp_list(PDO $pdo): array
@@ -267,6 +268,7 @@ function mcp_save(PDO $pdo, array $p): array
     $def = mcp_clean_def(is_array($p['def'] ?? null) ? $p['def'] : []);
     $json = json_encode($def, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     if (strlen($json) > MCP_MAX_DEF) { throw new RuntimeException('Carte trop longue à décrire.'); }
+    $kept = vl_check($pdo, 'custom_maps', $id, $p);
     if ($id > 0) {
         $s = $pdo->prepare('SELECT id FROM custom_maps WHERE id=?'); $s->execute([$id]);
         if (!$s->fetchColumn()) { throw new RuntimeException('Carte introuvable.'); }
@@ -276,7 +278,7 @@ function mcp_save(PDO $pdo, array $p): array
         $pdo->prepare('INSERT INTO custom_maps(name, description, def_json, sort_order) VALUES(?,?,?,?)')->execute([$name, $desc, $json, $order]);
         $id = (int) $pdo->lastInsertId();
     }
-    return ['ok' => true, 'map' => mcp_get($pdo, $id)];
+    return ['ok' => true, 'map' => mcp_get($pdo, $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function mcp_delete(PDO $pdo, array $p, bool $delete): array

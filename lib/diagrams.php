@@ -194,6 +194,7 @@ function diagrams_all(PDO $pdo, array $q = []): array
         $s = $pdo->query("SELECT d.* FROM diagrams d WHERE $live ORDER BY " . ($trash && $hasTrash ? 'd.deleted_at DESC' : 'd.position, d.name COLLATE NOCASE'));
     }
     $rows = $s->fetchAll();
+    $revs = []; foreach ($rows as $r) { $revs[(int) $r['id']] = vl_rev($pdo, 'diagrams', (int) $r['id']); } // 🔁 la version lue, avant tout masquage
     if (function_exists('csep_guest_specs')) { $rows = csep_guest_specs($pdo, $rows); } // 🔒 consultation : lignes de vivants et de fiches confidentielles ôtées des Cartes à dessiner
     require_once __DIR__ . '/diagram_bulle.php';
     if ($rows && !dbl_viewer_is_owner()) { // 🔒 … et leurs noms, dans tous les autres diagrammes
@@ -205,7 +206,7 @@ function diagrams_all(PDO $pdo, array $q = []): array
     $links = diagram_links_map($pdo, array_map(static fn($r) => (int) $r['id'], $rows));
     $labels = labels_for_entities($pdo, 'diagram', array_map(static fn($r) => (int) $r['id'], $rows));
     return ['diagrams' => array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'kind' => $r['kind'], 'spec' => json_decode((string) $r['spec_json'], true) ?: new stdClass(),
-        'updated_at' => $r['updated_at'], 'created_at' => $r['created_at'] ?? '', 'favorite' => (int) ($r['favorite'] ?? 0), 'opened_at' => $r['opened_at'] ?? null, 'deleted_at' => $r['deleted_at'] ?? null,
+        'updated_at' => $r['updated_at'], 'rev' => $revs[(int) $r['id']] ?? '', 'created_at' => $r['created_at'] ?? '', 'favorite' => (int) ($r['favorite'] ?? 0), 'opened_at' => $r['opened_at'] ?? null, 'deleted_at' => $r['deleted_at'] ?? null,
         'links' => $links[(int) $r['id']] ?? [], 'labels' => $labels[(int) $r['id']] ?? []], $rows)];
 }
 
@@ -219,6 +220,7 @@ function save_diagram(PDO $pdo, array $data): array
     $spec = is_array($data['spec'] ?? null) ? $data['spec'] : [];
     $json = json_encode($spec, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($json === false || strlen($json) > DIAGRAM_SPEC_MAX) { throw new RuntimeException('Diagramme trop gros (plus de 1,5 Mo de données).'); }
+    $kept = vl_check($pdo, 'diagrams', $id, $data);
     if ($id > 0) {
         $s = $pdo->prepare('UPDATE diagrams SET name=?, kind=?, spec_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$name, $kind, $json, $id]);
         if (!$s->rowCount()) { throw new RuntimeException('Diagramme introuvable.'); }
@@ -231,7 +233,7 @@ function save_diagram(PDO $pdo, array $data): array
     if (is_array($data['add_link'] ?? null)) { diagram_add_link($pdo, $id, $data['add_link']); }
     if (array_key_exists('label_ids', $data) && function_exists('set_label_links')) { set_label_links($pdo, ['entity_type' => 'diagram', 'entity_id' => $id, 'label_ids' => is_array($data['label_ids']) ? $data['label_ids'] : []]); }
     log_change($pdo, 'meta', 0, 'update', 'Diagramme enregistré : ' . $name);
-    return ['id' => $id];
+    return ['id' => $id, 'rev' => vl_rev($pdo, 'diagrams', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function diagram_add_link(PDO $pdo, int $id, array $l): void

@@ -50,7 +50,7 @@
     const hex6 = c => /^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : '';
 
     /* ═════════ Les fonds de carte ═════════ */
-    const GEO_DIR = 'assets/data/geo/', GEO_V = 2;
+    const GEO_DIR = 'assets/data/geo/', GEO_V = 3;
     const ATTR = {ne: 'Fond : Natural Earth', ign: 'Fond : IGN Admin Express (Licence Ouverte)', nuts: 'Fond : © EuroGeographics (Eurostat GISCO)', osm: 'Fond : © contributeurs OpenStreetMap (ODbL)',
         ne1: 'Fond : Natural Earth (domaine public)', usc: 'Fond : U.S. Census Bureau (domaine public)', frc: 'Fond : IGN Admin Express, INSEE COG 2025 (Licence Ouverte)', bec: 'Fond : IGN-NGI, Statbel (CC BY 4.0)', chc: 'Fond : © swisstopo (Opendata BY)', luc: 'Fond : ACT Luxembourg (CC0)',
         // 🗳 circonscriptions législatives et anciens découpages (scripts/build-geo-decoupages.js, LICENCES.txt point 7)

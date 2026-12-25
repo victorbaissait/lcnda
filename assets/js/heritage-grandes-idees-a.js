@@ -114,7 +114,8 @@
             <div class="gia-acts"><button type="submit" class="button">${esc(i18n('Enregistrer'))}</button><button type="button" class="button secondary" data-gia-cancel>${esc(i18n('Fermer'))}</button></div></form>`; };
         const draw = () => {
             const list = o.sort ? o.sort(items.filter(i => !i.unreadable)) : items.filter(i => !i.unreadable);
-            body.innerHTML = `${o.intro}${unread ? notice('warn', i18n('{n} élément(s) chiffré(s) sur un autre ordinateur ne peuvent pas être lus ici. La feuille imprimée là-bas en garde la copie.', {n: unread})) : ''}
+            if (unread) setTimeout(() => ext.carnetsSecours?.place(body), 0); // 🔒 « Ouvrir mes carnets fermés » (app-carnets-vie.js)
+            body.innerHTML = `${o.intro}${unread ? notice('warn', i18n('{n} élément(s) chiffré(s) sur un autre ordinateur ne peuvent pas être lus ici. La feuille imprimée là-bas en garde la copie.', {n: unread})) + '<div data-csec="ferme" data-csec-g="apres" hidden></div>' : ''}
                 <div class="gia-acts gia-noprint"><button type="button" class="button" data-gia-add>${esc(i18n(o.addLabel))}</button>${o.extraActs ? o.extraActs() : ''}</div><div data-gia-formhost></div>
                 <div class="gia-cards" data-gia-list>${list.length ? list.map(it => `<article class="gia-card" data-gia-item="${it.id}">${o.card(it)}<div class="gia-acts gia-noprint"><button type="button" class="button small secondary" data-gia-edit="${it.id}">✎ ${esc(i18n('Modifier'))}</button><button type="button" class="button small secondary" data-gia-del="${it.id}">🗑 ${esc(i18n('Retirer'))}</button></div></article>`).join('')
                     : `<p class="gia-empty">${esc(i18n(o.empty))}</p>`}</div>${printBar(kind, o.printLabel)}${o.after ? o.after() : ''}`;
@@ -163,7 +164,8 @@
     /* ── une page chiffrée unique (volontés, directives) ── */
     async function onePage(body, kind, o) {
         const r = await get('page', {kind}); let data = r.data || {};
-        body.innerHTML = `${o.intro}${r.unreadable ? notice('warn', i18n('Cette page a été chiffrée sur un autre ordinateur et ne peut pas être lue ici.')) : ''}
+        if (r.unreadable) setTimeout(() => ext.carnetsSecours?.place(body), 0);
+        body.innerHTML = `${o.intro}${r.unreadable ? notice('warn', i18n('Cette page a été chiffrée sur un autre ordinateur et ne peut pas être lue ici.')) + '<div data-csec="ferme" data-csec-g="apres" hidden></div>' : ''}
             <form class="gia-panel gia-form" data-gia-form data-lc-nosubmit>${o.form(data)}<div class="gia-acts"><button type="submit" class="button">${esc(i18n('Enregistrer'))}</button><span class="gia-saved" data-gia-saved role="status">${r.updated_at ? esc(i18n('Enregistré le {d}', {d: frDate(r.updated_at.slice(0, 10))})) : ''}</span></div></form>
             ${printBar(kind, o.printLabel)}${o.after || ''}`;
         const f = body.querySelector('form'), bad = guard(f); o.wire?.(f);

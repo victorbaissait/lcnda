@@ -77,7 +77,7 @@ jobs:
           # index-v1.json (avec les contours) ; si Geofabrik refuse la connexion : la copie de cet index livrée avec le paquet Python
           # pyrosm (PyPI) ; sinon rien (les chemins du catalogue sont gardés)
           GF="$RUNNER_TEMP/gf/index-v1.json"
-          if ! curl -fsSL --retry 3 --retry-delay 20 -A 'LCNDA-metros-monde/1.0 (+https://github.com/victorbaissait/lcnda)' -o "$GF" https://download.geofabrik.de/index-v1.json; then
+          if ! curl -fsSL --retry 3 --retry-delay 20 -A 'LCNDA-metros-monde/1.0 (open-source genealogy app)' -o "$GF" https://download.geofabrik.de/index-v1.json; then
             echo "::warning::index de Geofabrik injoignable : copie du paquet pyrosm"
             pip download -q --no-deps --only-binary=:all: --python-version 3.12 --platform manylinux2014_x86_64 -d "$RUNNER_TEMP/gf/whl" pyrosm \
               && unzip -o -q "$RUNNER_TEMP"/gf/whl/pyrosm-*.whl 'pyrosm/data/geofabrik_index.geojson.gz' -d "$RUNNER_TEMP/gf" \

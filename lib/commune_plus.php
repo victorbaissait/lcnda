@@ -79,6 +79,7 @@ function cplus_test_dir(): string
 /** GET (ou POST si $post) → corps brut ; $step nomme le fichier d'essai */
 function cplus_http(string $step, string $url, ?array $post = null, int $max = 6_000_000, string $accept = 'application/json'): string
 {
+    if (function_exists('lcnda_net_guard')) { lcnda_net_guard(); }
     if (($dir = cplus_test_dir()) !== '') {
         @file_put_contents($dir . '/calls.log', $step . ' ' . $url . ($post ? ' ' . http_build_query($post) : '') . "\n", FILE_APPEND);
         $f = $dir . '/' . preg_replace('/[^A-Za-z0-9_.-]/', '', $step);

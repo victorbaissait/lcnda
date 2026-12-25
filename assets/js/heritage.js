@@ -335,7 +335,7 @@
             const input = label.querySelector('input');
             input.style.display = s.always.includes(key) ? 'none' : '';
             let note = label.querySelector('.h-flag-always');
-            if (s.always.includes(key) && !note) { note = document.createElement('em'); note.className = 'h-flag-always'; note.textContent = ' — affiché sur toutes les fiches (Apparence)'; label.insertBefore(note, label.querySelector('small')); }
+            if (s.always.includes(key) && !note) { note = document.createElement('em'); note.className = 'h-flag-always'; note.textContent = ' — affiché sur toutes les fiches (réglé dans les Réglages)'; label.insertBefore(note, label.querySelector('small')); }
             if (!s.always.includes(key)) note?.remove();
         });
         box.hidden = false; // « Hors de ma généalogie » et le bloc militaire y sont toujours
@@ -2005,4 +2005,67 @@
             location.assign(url.toString());
         });
     });
+})();
+
+/* LCNDA — une carte ou un diagramme qui nomme une personne vivante ou confidentielle dans son titre, son sous-titre ou un texte
+ * tapé à la main : avant d'enregistrer un fichier ou de partager, une fenêtre prévient (une seule fois par titre).
+ * LCNDA_EXT.titreGarde(textes, svg) → true : on continue. La comparaison des noms se fait côté propriétaire (lib/vivants.php). */
+(function () {
+    'use strict';
+    const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const passed = new Set(); // les titres pour lesquels on a déjà répondu « Continuer quand même »
+    /** les textes d'un dessin : chaque <text> en une ligne (un titre coupé en deux reste lisible) */
+    function svgTexts(svg) {
+        if (!svg) return [];
+        try {
+            const doc = new DOMParser().parseFromString(String(svg), 'image/svg+xml');
+            return [...doc.getElementsByTagName('text')].map(t => (t.children.length ? [...t.childNodes].map(n => n.textContent).join(' ') : t.textContent));
+        } catch (_) { return []; }
+    }
+    async function names(list) {
+        const found = new Set(); let part = '';
+        const send = async () => { if (!part.trim()) return; const r = await window.LCNDA_APP.api('noms_dans_titre', {t: part}, {lcExplicit: true}); (r.names || []).forEach(n => found.add(n)); part = ''; };
+        for (const t of list) { if ((part + t).length > 1500) await send(); part += String(t).slice(0, 1500) + '\n. '; }
+        await send();
+        return [...found];
+    }
+    function ask(found, fix) {
+        return new Promise(resolve => {
+            let go = false, fixing = false;
+            const open = ext.openDialog;
+            if (!open) return resolve(true);
+            open({eyebrow: '🔒', title: T('Un nom de personne vivante ou confidentielle'), submitLabel: T('Continuer quand même'), closeLabel: T('Annuler'),
+                body: `<p>${esc(T('Ce fichier affiche : {noms}. Il partira tel quel.', {noms: found.join(', ')}))}</p><p><button type="button" class="button secondary" data-titre-fix>✎ ${esc(T('Corriger le titre'))}</button></p>`,
+                onSubmit: () => { go = true; },
+                onOpen: d => {
+                    d.classList.add('titre-garde');
+                    d.querySelector('[data-titre-fix]').addEventListener('click', () => { fixing = true; d.close(); });
+                    d.addEventListener('close', () => { resolve(go); if (fixing) setTimeout(() => corriger(found, fix), 60); });
+                }});
+        });
+    }
+    /** « ✎ Corriger le titre » : les fenêtres se ferment, le champ qui contient le nom est choisi */
+    function corriger(found, fix) {
+        document.querySelectorAll('dialog[open].ui-export, dialog[open].clx-dlg').forEach(d => d.close());
+        if (fix && fix(found) !== false) return;
+        const wanted = found.map(fold);
+        const field = [...document.querySelectorAll('input[type="text"], input:not([type]), textarea')].find(e => e.getClientRects().length && wanted.some(n => fold(e.value).includes(n)));
+        if (field) { field.scrollIntoView({block: 'center'}); field.focus(); field.select(); }
+        else window.LCNDA_APP?.toast?.(T('Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence.'), 'info');
+    }
+    ext.titreGarde = async function titreGarde(textes = [], svg = '', {fix = null} = {}) {
+        if (document.body.classList.contains('is-kiosk') || document.body.classList.contains('ms-on')) return true;
+        const list = [...new Set([...textes, ...svgTexts(svg)].map(t => String(t || '').trim()).filter(t => /\S\s+\S/.test(t)))];
+        if (!list.length) return true;
+        let found = []; try { found = await names(list); } catch (_) { return true; }
+        if (!found.length) return true;
+        const key = list.filter(t => found.some(n => fold(t).includes(fold(n)))).join('|') || found.join('|');
+        if (passed.has(key)) return true;
+        const ok = await ask(found, fix);
+        if (ok) passed.add(key);
+        return ok;
+    };
 })();

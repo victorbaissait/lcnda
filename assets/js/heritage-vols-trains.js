@@ -87,7 +87,7 @@
         if (!ids.length) { if (manual) toast(tr('Rien à suivre aujourd’hui : le suivi ne se fait que le jour du voyage.')); return; }
         busy = true; hosts.forEach(h => h.el.querySelector('[data-vt-refresh]')?.setAttribute('aria-busy', 'true'));
         let r; try { r = await post({op: 'refresh', ids, every: pref().every * 60, sncf: pref().sncf}); } catch (e) { busy = false; if (manual) toast(e.message, 'error'); schedule(); return; }
-        busy = false;
+        busy = false; data.adsb_stop = r.adsb_stop || '';
         (r.items || []).forEach(u => { const it = data.items.find(x => x.id === u.id); if (!it) return; it.status = u.status; it.arrived_at = u.arrived_at; if (u.arrived_now) arrived(it, u.arrived_at); });
         if (manual && r.errors?.length) toast(r.errors[0].message, 'error');
         paintAll();
@@ -134,6 +134,7 @@
             ${compact ? '' : `<p class="muted vt-lead">${esc(tr('Seul le numéro du vol ou du train part vers la source, jamais un nom. Mise à jour seulement le jour du voyage.'))}</p>`}
             <div class="vt-bar">${r ? '' : `<button type="button" class="button small" data-vt-add>＋ ${esc(tr('Ajouter un vol ou un train'))}</button><button type="button" class="button small secondary" data-vt-refresh title="${esc(tr('Mettre à jour maintenant'))}">↻ ${esc(tr('Mettre à jour'))}</button>`}
                 <span class="spacer"></span>${list.length ? `<button type="button" class="button small secondary" data-vt-print>🖨 ${esc(tr('Qui aller chercher, et quand'))}</button>` : ''}${!compact && list.length && ext.carres?.toLayout ? `<button type="button" class="button small secondary" data-vt-layout>📐 ${esc(tr('Améliorer dans l’atelier de mise en page'))}</button>` : ''}</div>
+            ${!r && data.adsb_stop && list.some(x => x.kind === 'vol') ? `<p class="vt-stop" role="status">⏳ ${esc(data.adsb_stop)}</p>` : ''}
             ${list.length ? `<div class="vt-tablewrap"><table class="data-table vt-table"><thead><tr><th scope="col">${esc(tr('Qui'))}</th><th scope="col">${esc(tr('Voyage'))}</th><th scope="col">${esc(tr('Trajet'))}</th><th scope="col">${esc(tr('Arrivée'))}</th><th scope="col">${esc(tr('État'))}</th><th scope="col"><span class="sr-only">${esc(tr('Actions'))}</span></th></tr></thead>
                 <tbody>${pickupList(list).map(it => rowHtml(it, h)).join('')}</tbody></table></div>
                 <div class="vt-map">${mapHtml(list, h)}</div>${att ? `<p class="vt-attr muted">${att}</p>` : ''}`
@@ -199,20 +200,22 @@
         if (op === 'install') toast(tr('Horaires SNCF prêts.'), 'success');
         await reload();
     }
+    /** « Source : … (ODbL) » sur ce qui sort de l'écran (feuille imprimée, mise en page), selon les voyages */
+    const sourcesOf = list => [list.some(x => x.kind === 'vol') && (data.attribution?.adsb || 'Source : adsb.lol (ODbL)'), list.some(x => x.kind === 'train') && (data.attribution?.sncf || 'Source : SNCF Voyageurs, Horaires SNCF (ODbL), transport.data.gouv.fr')].filter(Boolean).join(' · ');
     function printPickup(h) {
         const list = pickupList(trips(h)), r = h.ro;
         const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(tr('Qui aller chercher, et quand'))}</title><style>body{font-family:Georgia,serif;color:#111}table{border-collapse:collapse;width:100%;font-size:11pt}th,td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef2f8}h1{font-size:17pt;margin:0 0 4px}.box{display:inline-block;width:14px;height:14px;border:1.5px solid #333}</style></head><body>
             <h1>🚉 ${esc(tr('Qui aller chercher, et quand'))}</h1><p>${esc(tr('État au {d}', {d: new Date().toLocaleString('fr-FR')}))}</p>
             <table><thead><tr><th>✓</th><th>${esc(tr('Jour'))}</th><th>${esc(tr('Arrivée'))}</th><th>${esc(tr('Où'))}</th><th>${esc(tr('Qui'))}</th><th>${esc(tr('Voyage'))}</th><th>${esc(tr('État'))}</th><th>${esc(tr('Note'))}</th></tr></thead><tbody>
-            ${list.map(it => { const s = stateOf(it); return `<tr><td><span class="box"></span></td><td>${esc(it.day.split('-').reverse().join('/'))}</td><td><b>${esc(arrivalOf(it))}</b></td><td>${esc(it.status?.to || it.arr_name)}</td><td>${r ? '' : esc(it.who)}${it.people ? ` (${it.people})` : ''}</td><td>${it.kind === 'vol' ? '✈️' : '🚆'} ${esc(it.num)}</td><td>${esc(s.key === 'late' ? `+${s.delay} min` : tr(s.label, {ctx: 'voyage'}))}</td><td>${r ? '' : esc(it.note)}</td></tr>`; }).join('')}</tbody></table></body></html>`;
+            ${list.map(it => { const s = stateOf(it); return `<tr><td><span class="box"></span></td><td>${esc(it.day.split('-').reverse().join('/'))}</td><td><b>${esc(arrivalOf(it))}</b></td><td>${esc(it.status?.to || it.arr_name)}</td><td>${r ? '' : esc(it.who)}${it.people ? ` (${it.people})` : ''}</td><td>${it.kind === 'vol' ? '✈️' : '🚆'} ${esc(it.num)}</td><td>${esc(s.key === 'late' ? `+${s.delay} min` : tr(s.label, {ctx: 'voyage'}))}</td><td>${r ? '' : esc(it.note)}</td></tr>`; }).join('')}</tbody></table><p style="font-size:9pt">${esc(sourcesOf(list))}</p></body></html>`;
         if (UI().openPrintDialog) UI().openPrintDialog({title: tr('Qui aller chercher, et quand'), key: 'vols-trains-accueil', zone: tr('Accueil des invités'), photos: false, margin: 12, html: () => html});
         else { const w = root.open('', '_blank'); if (w) { w.document.write(html); w.document.close(); w.print(); } } // secours
     }
     function layout(h) {
         const list = pickupList(trips(h));
-        const W = 600, H = 70 + list.length * 28;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/><text x="20" y="36" font-family="Georgia" font-size="22" font-weight="700">${esc(tr('Qui arrive quand ?'))}</text>${list.map((it, i) => `<text x="20" y="${72 + i * 28}" font-family="Georgia" font-size="16">${esc(`${arrivalOf(it)}  ${it.kind === 'vol' ? '✈' : '🚆'} ${it.num}  ${it.status?.to || it.arr_name || ''}  ${h.ro ? '' : it.who || ''}`)}</text>`).join('')}</svg>`;
-        ext.carres?.toLayout?.(tr('Qui arrive quand ?'), svg, list.map(it => `${it.day} ${arrivalOf(it)} · ${it.num} · ${it.status?.to || it.arr_name || ''}`));
+        const W = 600, H = 98 + list.length * 28;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/><text x="20" y="36" font-family="Georgia" font-size="22" font-weight="700">${esc(tr('Qui arrive quand ?'))}</text>${list.map((it, i) => `<text x="20" y="${72 + i * 28}" font-family="Georgia" font-size="16">${esc(`${arrivalOf(it)}  ${it.kind === 'vol' ? '✈' : '🚆'} ${it.num}  ${it.status?.to || it.arr_name || ''}  ${h.ro ? '' : it.who || ''}`)}</text>`).join('')}<text x="20" y="${H - 14}" font-family="Georgia" font-size="10">${esc(sourcesOf(list))}</text></svg>`;
+        ext.carres?.toLayout?.(tr('Qui arrive quand ?'), svg, list.map(it => `${it.day} ${arrivalOf(it)} · ${it.num} · ${it.status?.to || it.arr_name || ''}`).concat(sourcesOf(list)));
     }
 
     /** monter le suivi dans un élément : {cousinade: id|null, guests, compact} */
@@ -281,7 +284,7 @@
     ext.volsTrains = {mount, open, refresh, reload, CORE};
     if (!document.getElementById('vt-css')) { const st = document.createElement('style'); st.id = 'vt-css'; st.textContent = `
 .vt{display:grid;gap:10px}.vt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vt-bar .spacer{flex:1}.vt-tablewrap{overflow-x:auto;max-width:100%}
-.vt-table td,.vt-table th{vertical-align:top}.vt-acts{white-space:nowrap}.vt-attr{font-size:.85em}.vt-when{border:2px solid var(--ink,#111);padding:8px;display:grid;gap:6px;min-width:0}
+.vt-table td,.vt-table th{vertical-align:top}.vt-acts{white-space:nowrap}.vt-attr{font-size:.85em}.vt-stop{margin:0;border:2px solid var(--ink,#111);box-shadow:4px 4px 0 var(--blue,#2f5dff);padding:8px 12px}.vt-when{border:2px solid var(--ink,#111);padding:8px;display:grid;gap:6px;min-width:0}
 .vt-form{display:grid;gap:8px}.vt-form label{display:grid;gap:4px}.vt-form .segmented label{display:inline-flex;gap:4px;align-items:center}.vt-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vt-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 10px;max-height:180px;overflow:auto}.vt-guests{border:1px solid var(--line,#c9ced8);padding:6px}
 @media (max-width:560px){.vt-2{grid-template-columns:1fr}.vt-table{font-size:.9em}}

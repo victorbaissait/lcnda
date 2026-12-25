@@ -85,12 +85,29 @@
     const hx = h => [0, 2, 4].map(i => parseInt(h.slice(1 + i, 3 + i), 16));
     const toHex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
     const mix = (a, b, t) => { const x = hx(a), y = hx(b); return toHex(x.map((v, i) => v * (1 - t) + y[i] * t)); };
+    /** luminance relative (WCAG) d'une couleur #rgb, #rrggbb ou rgb(…) ; null si on ne sait pas la lire */
+    const lumOf = c => {
+        const s = String(c || '').trim();
+        let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s), v = null;
+        if (m) v = hx('#' + (m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]));
+        else if ((m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(s))) v = [+m[1], +m[2], +m[3]];
+        if (!v) return null;
+        const [r, g, b] = v.map(x => { const n = x / 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; });
+        return .2126 * r + .7152 * g + .0722 * b;
+    };
+    const ratioOf = (a, b) => { const x = lumOf(a) + .05, y = lumOf(b) + .05; return x > y ? x / y : y / x; };
+    /** LA fonction des initiales sur une couleur : noir ou blanc, celui qui contraste le plus (toujours 4,5 : 1 au moins) */
+    const inkOn = bg => { const l = lumOf(bg); return l === null || (l + .05) / .05 >= 1.05 / (l + .05) ? '#000000' : '#ffffff'; };
     /** fond et lettres d'un genre, d'après le réglage (même calcul que la maquette validée) */
     function colorsOf(S, g) {
         const base = S.cmode === 'unique' ? S.one : S[g];
         if (S.cmode === 'unique' && S.bwphoto) return ['#f1f1f1', '#555555'];
-        if (S.cmode === 'plein') return [base, '#ffffff'];
-        return [mix(base, '#ffffff', S.cmode === 'unique' ? .9 : .84), mix(base, '#000000', .12)];
+        if (S.cmode === 'plein') return [base, inkOn(base)];
+        // « pâle » : les lettres gardent la couleur choisie, foncée juste ce qu'il faut pour se lire
+        const bg = mix(base, '#ffffff', S.cmode === 'unique' ? .9 : .84);
+        let t = .12, fg = mix(base, '#000000', t);
+        while (ratioOf(fg, bg) < 4.5 && t < 1) { t += .04; fg = mix(base, '#000000', Math.min(1, t)); }
+        return [bg, fg];
     }
     /** les variables CSS d'un réglage (sur :root, ou sur un aperçu) */
     function varsOf(S) {
@@ -161,6 +178,7 @@
     UI.avatarOn = avatarOn;
     UI.avatarOr = (p, size, legacy) => (avatarOn() ? avatar(p, size) : legacy);
     UI.avatarInitials = initialsOf;
+    UI.inkOn = inkOn;
     window.LCNDA_PORTRAITS = {KEY, PRESETS, TO_AV, FROM_AV, setShape, designShape, DEF_COLORS, SIZES, read, write, clean, apply, avatar, varsOf, styleOf, colorsOf, initialsOf, on: avatarOn};
     apply();
 })();

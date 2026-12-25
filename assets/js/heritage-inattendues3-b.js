@@ -235,13 +235,14 @@
             if (!alive()) return; if (d.locked) return locked(body);
             last = d; const s = d.send, rx = d.receive, est = d.estimate || {db: 0, media: 0, files: 0};
             const all = est.db + est.media;
+            setTimeout(() => ext.carnetsSecours?.place(body), 0); // 🔒 carnets confidentiels (app-carnets-vie.js)
             body.innerHTML = `<section class="i3-panel"><h3>⤴ ${esc(i18n('Envoyer ma sauvegarde à un autre ordinateur'))}</h3>
                 ${s.target ? `<p>✓ ${esc(i18n('Relié à « {n} » ({h})', {n: s.target.name, h: `${s.target.host}:${s.target.port}`}))}</p>
                     <p class="i3-small">${esc(i18n('Que mettre dans la copie ?'))}</p>
                     ${radios('i3-scope', [['all', 'Tout (généalogie, photos, documents)', i18n('tout revient d’un coup, environ {n}', {n: mb(all)}), 'la première copie est longue et prend de la place là-bas'], ['db', 'La généalogie seule', i18n('rapide et petite, environ {n}', {n: mb(est.db)}), 'sans les photos ni les documents']], s.scope)}
                     ${s.scope === 'db' ? notice('warn', i18n('Cette copie contient toute ta généalogie, mais pas les photos ni les documents : garde aussi une sauvegarde complète.'))
                         : notice('info', i18n('Chaque copie contient la généalogie, les photos et les documents ({n} fichiers). Seuls les fichiers nouveaux ou modifiés partent ; chacun est chiffré ici avant de partir : l’autre ordinateur ne voit ni leurs noms ni leur contenu.', {n: nf(est.files)}))}
-                    ${d.sealed ? notice('info', '🔒 ' + i18n('Tes carnets confidentiels, tes coins secrets et « Préparer l’après » sont chiffrés avec une clé qui reste sur cet ordinateur : les sauvegardes les gardent, mais ils ne se relisent qu’ici. Imprime ceux que tu veux garder ailleurs.')) : ''}
+                    <div data-csec="ligne" hidden></div>
                     <p class="i3-small">${esc(s.last_ok ? i18n('Dernière copie envoyée : {d}.', {d: frDate(s.last_ok.slice(0, 10))}) : i18n('Aucune copie envoyée pour l’instant.'))}</p>
                     ${s.last_error ? notice('warn', s.last_error) : ''}
                     <div class="i3-prog" data-i3-prog hidden><div class="i3-progbar"><i data-i3-progi></i></div><small data-i3-progt></small></div>
@@ -331,9 +332,10 @@
                 if (r?.done && box) {
                     const list = (k, title, n) => (n ? `<details class="i3-more"${k === 'damaged' ? ' open' : ''}><summary>${esc(title)} (${nf(n)})</summary><ul class="i3-wlist">${r[k].map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>` : '');
                     box.innerHTML = `${notice(r.n_missing || r.n_damaged ? 'warn' : 'success', i18n('✓ Nouvelle généalogie « {g} » : {p} personnes, {n} fichiers remis.', {g: r.gname, p: nf(r.persons), n: nf(r.restored)}))}
-                        ${r.sealed_unreadable ? notice('info', '🔒 ' + i18n('Éléments chiffrés sur un autre ordinateur (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ils sont gardés tels quels, mais ne se lisent que là-bas : leur clé n’est jamais dans une sauvegarde.', {n: nf(r.sealed_unreadable)})) : ''}
+                        ${r.carnets_fermes ? notice('info', '🔒 ' + i18n('Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira.')) : r.sealed_unreadable ? notice('info', '🔒 ' + i18n('Éléments chiffrés sur un autre ordinateur (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ils sont gardés tels quels, mais ne se lisent que là-bas : leur clé n’est jamais dans une sauvegarde.', {n: nf(r.sealed_unreadable)})) : ''}
+                        ${(r.notes || []).map(n => notice('info', String(n).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`))).join('')}
                         ${list('missing', i18n('Fichiers absents de la copie'), r.n_missing)}${list('damaged', i18n('Fichiers abîmés (non remis)'), r.n_damaged)}${list('skipped', i18n('Fichiers laissés de côté'), r.n_skipped)}
-                        <p class="i3-acts"><button type="button" class="button" data-i3-open="${esc(r.gid)}">🌳 ${esc(i18n('Ouvrir la nouvelle généalogie'))}</button></p>`;
+                        <p class="i3-acts"><button type="button" class="button" data-i3-open="${esc(r.gid)}"${r.carnets_fermes ? ' data-i3-fermes' : ''}>🌳 ${esc(i18n('Ouvrir la nouvelle généalogie'))}</button></p>`;
                 }
             } catch (e) { toast(e.message, 'error'); }
             restoring = false;
@@ -375,6 +377,7 @@
             if (b.matches('[data-i3-usb]')) { const dir = await chooseDir(i18n('💾 Copier sur une clé USB')); if (dir) exportUsb({start: true, device: b.dataset.i3Dev, name: b.dataset.i3Usb, dir}); return; }
             if (b.matches('[data-i3-xgo]')) return exportUsb(null);
             if (b.matches('[data-i3-open]')) {
+                if (b.matches('[data-i3-fermes]')) ext.carnetsSecours?.apresImport({carnets_fermes: true});
                 const id = b.dataset.i3Open; if (ext.switchGenealogy) return ext.switchGenealogy(id);
                 try { await window.LCNDA_SETTINGS_DETACH?.(); await A().api('genealogy_switch', {}, {method: 'POST', body: {id}}); location.href = location.pathname; } catch (err) { toast(err.message, 'error'); }
             }

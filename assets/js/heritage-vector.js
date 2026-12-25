@@ -670,8 +670,9 @@
      * {coat: {id, title, media}} des armoiries à dessiner (onBlazon(texte), onCoatSaved()), {svg}/{imageSrc} à importer.
      */
     async function openEditor(ctx = {}) {
+        const lu = A().versionLue(); // 🔁 le même dessin dans deux fenêtres
         let docId = 0, name = 'Mon dessin', doc = newDoc();
-        if (ctx.id) { try { const r = await api('vector_doc', {id: ctx.id}); docId = r.id; name = r.name; doc = cleanDoc(r.doc); } catch (e) { return toast(e.message, 'error'); } }
+        if (ctx.id) { try { const r = await api('vector_doc', {id: ctx.id}); docId = r.id; lu.rev = r.rev || ''; name = r.name; doc = cleanDoc(r.doc); } catch (e) { return toast(e.message, 'error'); } }
         else if (ctx.doc) { doc = cleanDoc(ctx.doc); name = String(ctx.name || name).slice(0, 200); } // un dessin tout fait (arbre décoratif, faire-part…)
         let MP = null; const isPen = t => t === 'pen' || t === 'mline' || t === 'mzone';
         let V1B = null; (ext.vectorV1b?.TOOLS || []).forEach(t => { if (!TOOLS.some(x => x[0] === t[0])) TOOLS.push(t); }); // ✂️ 🔪 🧽 ◒ (heritage-vector-v1b.js)
@@ -1503,7 +1504,7 @@
             new: async () => { if (dirty && !await A().confirmBox('Ce qui n’est pas enregistré sera perdu.', {title: 'Commencer un nouveau dessin ?', okLabel: 'Nouveau sans enregistrer', danger: true})) return; docId = 0; name = 'Mon dessin'; $('[data-vx-name]').value = name; doc = newDoc(); sel = []; scope = []; newLayer(); hist = []; hi = -1; commit(); dirty = false; saved(''); fit(); },
             open: async () => { if (dirty && !await A().confirmBox('Ce qui n’est pas enregistré sera perdu.', {title: 'Ouvrir un autre dessin ?', okLabel: 'Ouvrir sans enregistrer', danger: true})) return; const docs = (await api('vector_docs').catch(() => ({docs: []}))).docs || []; if (!docs.length) return toast('Aucun dessin enregistré.', 'error');
                 ext.openDialog({eyebrow: 'DESSIN VECTORIEL', title: 'Ouvrir un dessin', body: `<div class="vx-open">${docs.map(d => `<label class="vx-openitem"><input type="radio" name="pick" value="${d.id}">${d.thumb ? `<img src="${esc(d.thumb)}" alt="">` : '<span>✒️</span>'}<span>${esc(d.name)}</span></label>`).join('')}</div>`, submitLabel: 'Ouvrir',
-                    onSubmit: async f => { const id = Number(f.querySelector('[name=pick]:checked')?.value); if (!id) return false; const r = await api('vector_doc', {id}); docId = r.id; name = r.name; $('[data-vx-name]').value = name; doc = cleanDoc(r.doc); sel = []; scope = []; hist = []; hi = -1; commit(); dirty = false; saved('saved'); fit(); }}); },
+                    onSubmit: async f => { const id = Number(f.querySelector('[name=pick]:checked')?.value); if (!id) return false; const r = await api('vector_doc', {id}); docId = r.id; lu.rev = r.rev || ''; lu.muted = false; name = r.name; $('[data-vx-name]').value = name; doc = cleanDoc(r.doc); sel = []; scope = []; hist = []; hi = -1; commit(); dirty = false; saved('saved'); fit(); }}); },
             save: () => saveDoc(),
             import: () => $('[data-vx-file]').click(),
             exp_svg: () => exportDialog('svg'),
@@ -1849,7 +1850,7 @@
             if (saving) return saving;
             saving = (async () => {
                 name = $('[data-vx-name]').value.trim() || 'Mon dessin'; saved('saving');
-                try { const first = !docId, img = await thumb(), at = hist[hi], r = await post('save_vector_doc', {id: docId, name, doc, thumb: img}); docId = Number(r.result?.id || docId); dirty = hist[hi] !== at; saved(dirty ? 'dirty' : 'saved'); if (first) note('Rangé dans Listes → Outils de modification'); ctx.onSaved?.(docId); }
+                try { const first = !docId, img = await thumb(), at = hist[hi], r = await lu.save({id: () => docId, name: () => name, send: (i, n, more) => post('save_vector_doc', {id: i, name: n, doc, thumb: img, ...more}), adopt: (i, n) => { docId = i; name = n; $('[data-vx-name]').value = n; }, reopen: () => { dirty = false; const keep = docId; close(); openEditor({id: keep, onClose: ctx.onClose, onSaved: ctx.onSaved}); }}); if (!r) { dirty = true; saved('dirty'); return; } docId = Number(r.result?.id || docId); dirty = hist[hi] !== at; saved(dirty ? 'dirty' : 'saved'); if (first) note('Rangé dans Listes → Outils de modification'); ctx.onSaved?.(docId); }
                 catch (e) { saved('error'); toast(e.message, 'error'); }
             })().finally(() => { saving = null; });
             return saving;

@@ -120,7 +120,7 @@ function booklet_detail(PDO $pdo, int $id): array
     $people = $ids ? collection_people($pdo, $ids) : [];
     $brief = static fn($p) => $p ? ['id' => (int) $p['id'], 'name' => full_name($p), 'birth' => (string) (($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? '')), 'death' => (string) (($p['death_date'] ?? '') ?: ($p['death_year'] ?? '')), 'gender' => (string) $p['gender']] : null;
     return ['id' => $id, 'title' => booklet_title($d), 'data' => $d, 'people' => array_map($brief, $people), 'media' => heritage_media($pdo, 'family_booklet', [$id])[$id] ?? [],
-        'labels' => function_exists('collection_labels') ? (collection_labels($pdo, 'family_booklet', [$id])[$id] ?? []) : [], 'roles' => BOOKLET_ROLES, 'updated_at' => $r['updated_at'],
+        'labels' => function_exists('collection_labels') ? (collection_labels($pdo, 'family_booklet', [$id])[$id] ?? []) : [], 'roles' => BOOKLET_ROLES, 'updated_at' => $r['updated_at'], 'rev' => vl_rev($pdo, 'family_booklets', $id), 
         'checks' => booklet_checks($d, array_map($brief, $people))]; // 38 ⚠ les dates qui ne vont pas ensemble (lib/liens_outils4.php)
 }
 
@@ -139,6 +139,7 @@ function save_booklet(PDO $pdo, array $data): array
     $d = booklet_clean(is_array($data['data'] ?? null) ? $data['data'] : $data);
     foreach (booklet_slots($d) as [, , $slot]) { if ($slot['person_id']) { h_person_exists($pdo, $slot['person_id']); } }
     $json = json_encode($d, JSON_UNESCAPED_UNICODE);
+    $kept = vl_check($pdo, 'family_booklets', $id, $data);
     if ($id) {
         $s = $pdo->prepare('UPDATE family_booklets SET data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$json, $id]);
         if (!$s->rowCount()) { throw new RuntimeException('Livret introuvable.'); }
@@ -150,7 +151,7 @@ function save_booklet(PDO $pdo, array $data): array
     $ins = $pdo->prepare('INSERT INTO family_booklet_people(booklet_id, role, position, person_id, written_name) VALUES(?,?,?,?,?)');
     foreach (booklet_slots($d) as [$role, $pos, $slot]) { $ins->execute([$id, $role, $pos, $slot['person_id'] ?: null, $slot['written_name']]); }
     log_change($pdo, 'meta', 0, $data['id'] ?? 0 ? 'update' : 'create', 'Livret de famille enregistré : ' . booklet_title($d));
-    return ['id' => $id, 'title' => booklet_title($d)];
+    return ['id' => $id, 'title' => booklet_title($d), 'rev' => vl_rev($pdo, 'family_booklets', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function delete_booklet(PDO $pdo, array $data): array

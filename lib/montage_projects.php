@@ -33,7 +33,7 @@ function montage_project_get(PDO $pdo, int $id): array
     $s->execute([$id]);
     $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Projet introuvable.'); }
-    return ['id' => (int) $r['id'], 'name' => $r['name'], 'updated_at' => $r['updated_at'], 'project' => json_decode((string) $r['data_json'], true) ?: new stdClass()];
+    return ['id' => (int) $r['id'], 'name' => $r['name'], 'updated_at' => $r['updated_at'], 'rev' => vl_rev($pdo, 'montage_projects', $id), 'project' => json_decode((string) $r['data_json'], true) ?: new stdClass()];
 }
 
 function save_montage_project(PDO $pdo, array $data): array
@@ -52,6 +52,7 @@ function save_montage_project(PDO $pdo, array $data): array
     $json = json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($json === false) { throw new RuntimeException('Projet illisible.'); }
     if (strlen($json) > MONTAGE_PROJECT_MAX) { throw new RuntimeException('Projet trop lourd (4 Mo au plus).'); }
+    $kept = vl_check($pdo, 'montage_projects', $id, $data);
     if ($id) {
         $s = $pdo->prepare('UPDATE montage_projects SET name=?, data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?');
         $s->execute([$name, $json, $id]);
@@ -61,7 +62,7 @@ function save_montage_project(PDO $pdo, array $data): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'meta', 0, ($data['id'] ?? 0) ? 'update' : 'create', 'Projet de montage enregistré : ' . $name);
-    return ['id' => $id, 'name' => $name];
+    return ['id' => $id, 'name' => $name, 'rev' => vl_rev($pdo, 'montage_projects', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function delete_montage_project(PDO $pdo, array $data): array

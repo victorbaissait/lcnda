@@ -150,6 +150,11 @@ function sp2_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): 
 {
     try {
         if ($action === 'suivi_plus2' && !$isWrite) { json_response(sp2_get($pdo, $_GET)); }
+        // 🌡 la météo : une connexion, donc hors de toute transaction (lib/met_previsions.php)
+        if ($action === 'suivi_plus2_write' && $isWrite && ($payload['op'] ?? '') === 'meteo_refresh') {
+            require_once __DIR__ . '/met_previsions.php';
+            json_response(['ok' => true, 'result' => met_refresh($pdo, safe_int($payload['place_id'] ?? 0), sp2_ro())]);
+        }
         if ($action === 'suivi_plus2_write' && $isWrite) {
             $pdo->beginTransaction();
             try { $r = sp2_write($pdo, $payload); $pdo->commit(); }
@@ -163,6 +168,7 @@ function sp2_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): 
 function sp2_get(PDO $pdo, array $get): array
 {
     $op = (string) ($get['op'] ?? '');
+    if ($op === 'meteo') { require_once __DIR__ . '/met_previsions.php'; return met_get($pdo, safe_int($get['place_id'] ?? 0), sp2_ro()); }
     return match ($op) {
         'animal' => sp2_animal($pdo, safe_int($get['id'] ?? 0)),
         'overview' => sp2_overview($pdo),
@@ -197,16 +203,16 @@ function sp2_animal(PDO $pdo, int $id): array
 /** pour les widgets et l'alerte : la dernière visite par animal et par sorte, les couvées en cours, les animaux « dehors » */
 function sp2_overview(PDO $pdo): array
 {
-    $last = []; $outdoor = []; $hatch = [];
+    $last = []; $outdoor = []; $hatch = []; $limits = [];
     if (sp2_has($pdo, 'sp2_care')) {
         foreach ($pdo->query("SELECT c.* FROM sp2_care c JOIN (SELECT pet_id, kind, max(d_iso) AS m FROM sp2_care WHERE deleted=0 AND kind IN ('hoof','groom','shear','idcheck') GROUP BY pet_id, kind) x ON x.pet_id=c.pet_id AND x.kind=c.kind AND x.m=c.d_iso WHERE c.deleted=0 ORDER BY c.id") as $r) {
             $last[] = sp2_care_out($r);
         }
     }
-    if (sp2_has($pdo, 'sp2_docs')) { foreach ($pdo->query("SELECT pet_id, data_json FROM sp2_docs WHERE kind='outdoor'") as $r) { $d = json_decode((string) $r['data_json'], true) ?: []; if (!empty($d['on'])) { $outdoor[] = (int) $r['pet_id']; } } }
+    if (sp2_has($pdo, 'sp2_docs')) { foreach ($pdo->query("SELECT pet_id, data_json FROM sp2_docs WHERE kind='outdoor'") as $r) { $d = json_decode((string) $r['data_json'], true) ?: []; if (!empty($d['on'])) { $outdoor[] = (int) $r['pet_id']; $limits[(int) $r['pet_id']] = array_filter(['heat' => $d['heat'] ?? null, 'frost' => $d['frost'] ?? null], 'is_numeric'); } } }
     if (sp2_has($pdo, 'sp2_hatch')) { $hatch = array_map('sp2_hatch_out', $pdo->query("SELECT * FROM sp2_hatch WHERE deleted=0 AND hatched IS NULL ORDER BY start_iso DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC)); }
     $ids = array_merge(array_column($last, 'pet_id'), $outdoor);
-    return ['last' => $last, 'outdoor' => $outdoor, 'hatch' => $hatch, 'pets' => (object) sp2_titles($pdo, $ids)];
+    return ['last' => $last, 'outdoor' => $outdoor, 'limits' => (object) $limits, 'hatch' => $hatch, 'pets' => (object) sp2_titles($pdo, $ids)];
 }
 
 function sp2_plans(PDO $pdo): array

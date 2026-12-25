@@ -85,7 +85,7 @@ const NF = ".toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').in
     });
 
     await step('8 · les tris retenus (onglet Diagrammes, journal des modifications, saints du jour)', () => {
-        assert.match(read('assets/js/app-diagrammes-onglet.js'), /sortOf\('diagrammes', 'recent'\)[\s\S]*setSort\?\.\('diagrammes', S\.sort\)/);
+        assert.match(read('assets/js/app-diagrammes-onglet.js'), /sortOf\('diagrammes', 'recent'\)[\s\S]*sortOf\('diagrammes-graphiques', 'mine'\)[\s\S]*setSort\?\.\(g \? 'diagrammes-graphiques' : 'diagrammes', e\.target\.value\)/, 'les deux tris de 💾 Enregistrées sont retenus');
         assert.match(read('assets/js/app-maintenance.js'), /sortOf\('reglages-journal','recent'\)[\s\S]*setSort\?\.\('reglages-journal',v\)/);
         assert.match(read('assets/js/app.js'), /sortOf\('saints-personnes','date_asc'\)[\s\S]*setSort\?\.\('saints-personnes',v\)/);
         assert.match(read('assets/js/app-jeu.js'), /TRI_KEY='genealogie-jeux-tri'/, 'le Jeu retient déjà son tri');

@@ -237,9 +237,9 @@
             return;
         }
         if (x.key) {
-            const shownAfter = () => !!document.querySelector(`#workspace .person-page [data-pblock="${CSS.escape(x.key)}"]:not([hidden])`);
+            const shownAfter = () => !!document.querySelector(`#workspace .person-page [data-pblock="${CSS.escape(x.key)}"]:not([hidden]), #workspace .person-page [data-ss-part="${CSS.escape(x.key)}"]`); // 🩺 Soins : une partie de « Santé »
             undoable(c, () => change(c, x.key, false, scope, x.group === 'unused'), () => {
-                const ok = shownAfter(); if (ok) window.LCNDA_SECTIONS?.revealBlock?.(x.key);
+                const ok = shownAfter(); if (ok) window.LCNDA_SECTIONS?.revealBlock?.(x.key === 'animal_care' && !blockEl(x.key) ? 'animal_health' : x.key);
                 const where = scope === 'here' ? T('sur la fiche de {name}', {name: c.name}) : T('sur toutes les fiches');
                 return ok ? T('« {b} » ajouté {where}.', {b: x.name, where}) : T('« {b} » ajouté {where} : il apparaîtra dès qu’il aura quelque chose à montrer.', {b: x.name, where});
             });

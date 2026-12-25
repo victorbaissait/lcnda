@@ -1,0 +1,523 @@
+fr ¦ el ¦ bg
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ λιγότερο από ένα λεπτό ¦ по-малко от минута
+moins d’un jour ¦ λιγότερο από μία ημέρα ¦ по-малко от ден
+la valeur de {n} ¦ η τιμή του {n} ¦ стойността на {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Κάποια εμπιστευτικά στοιχεία δεν θα άνοιγαν σε άλλον υπολογιστή ¦ Някои поверителни елементи не биха се отворили на друг компютър
+Choisir un mot de passe ¦ Επιλογή κωδικού ¦ Избери парола
+Dans ta sauvegarde, mais sous clé : {list}. ¦ Στο αντίγραφο ασφαλείας σου, αλλά κλειδωμένα: {list}. ¦ В резервното ти копие, но под ключ: {list}.
+Pareil pour {list}. ¦ Το ίδιο ισχύει για: {list}. ¦ Същото важи и за: {list}.
+Choisir un mot de passe de secours ¦ Επιλογή κωδικού ανάκτησης ¦ Избери резервна парола
+Mot de passe de secours en place ¦ Ο κωδικός ανάκτησης έχει οριστεί ¦ Резервната парола е зададена
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Με τον κωδικό ανάκτησης ή με το φύλλο σου. ¦ С резервната си парола или с листа си.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Τα αντίγραφα ασφαλείας που έγιναν πριν από αυτόν μένουν κλειδωμένα αλλού. ¦ Резервните копия, направени преди нея, остават заключени другаде.
+Fermé ailleurs, à ta demande : {list}. ¦ Κλειδωμένα αλλού, όπως ζήτησες: {list}. ¦ Заключени другаде по твое желание: {list}.
+Feuille de secours : ¦ Φύλλο ανάκτησης: ¦ Резервен лист:
+imprimée ¦ εκτυπωμένο ¦ отпечатан
+pas encore imprimée ¦ δεν έχει εκτυπωθεί ακόμη ¦ още не е отпечатан
+Te souviens-tu de ton mot de passe de secours ? ¦ Θυμάσαι τον κωδικό ανάκτησής σου; ¦ Помниш ли резервната си парола?
+Des carnets sont fermés sur cet ordinateur ¦ Κάποια σημειωματάρια είναι κλειδωμένα σε αυτόν τον υπολογιστή ¦ На този компютър има заключени тетрадки
+Ouvrir mes carnets fermés ¦ Άνοιγμα των κλειδωμένων σημειωματαρίων μου ¦ Отвори заключените ми тетрадки
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Προέρχονται από άλλον υπολογιστή, χωρίς κωδικό ανάκτησης: ανοίγουν μόνο εκεί. ¦ Те идват от друг компютър, без резервна парола: отварят се само там.
+Quels carnets s’ouvriront ailleurs ? ¦ Ποια σημειωματάρια θα ανοίγουν αλλού; ¦ Кои тетрадки ще се отварят другаде?
+Au départ, tout est coché. ¦ Στην αρχή, όλα είναι τσεκαρισμένα. ¦ В началото всичко е отметнато.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ Με τον κωδικό ή το φύλλο, όλα θα ανοίγουν σε άλλον υπολογιστή. ¦ С паролата или с листа всичко ще се отвори на друг компютър.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ «Μόνο εδώ»: το σημειωματάριο μένει στο αντίγραφο ασφαλείας, αλλά κλειδωμένο παντού αλλού, ακόμη και με τον κωδικό. ¦ „Само тук“: тетрадката остава в резервното копие, но е заключена навсякъде другаде, дори с паролата.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Τίποτα πια δεν θα άνοιγε αλλού: καλύτερα να αφαιρέσεις τον κωδικό. ¦ Вече нищо не би се отворило другаде: спокойно можеш да премахнеш паролата.
+En place depuis le {date}. ¦ Σε ισχύ από {date}. ¦ Зададена от {date}.
+Le changer ¦ Αλλαγή του ¦ Смени я
+Tes anciennes sauvegardes gardent l’ancien. ¦ Τα παλιά αντίγραφα ασφαλείας σου κρατούν τον παλιό. ¦ Старите ти резервни копия запазват старата.
+Refaire la feuille ¦ Νέο φύλλο ¦ Направи нов лист
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Ένας νέος κωδικός φύλλου. Το παλιό φύλλο δεν ανοίγει πια τα επόμενα αντίγραφα ασφαλείας. ¦ Нов код. Старият лист вече няма да отваря следващите резервни копия.
+Vérifier que je m’en souviens ¦ Έλεγχος ότι τον θυμάμαι ¦ Провери дали я помня
+L’app te le demande, sans rien bloquer. ¦ Η εφαρμογή σου τον ζητάει, χωρίς να μπλοκάρει τίποτα. ¦ Приложението те пита за нея, без да блокира нищо.
+Une fois par an ¦ Μία φορά τον χρόνο ¦ Веднъж годишно
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Τα επόμενα αντίγραφα ασφαλείας γίνονται ξανά όπως στην αρχή: σημειωματάρια κλειδωμένα αλλού. ¦ Следващите резервни копия стават отново както в началото: тетрадките са заключени другаде.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Το αντίγραφο ασφαλείας δεν μπόρεσε να ξαναγίνει: κάνε ένα το συντομότερο δυνατόν. ¦ Резервното копие не можа да бъде направено отново: направи ново възможно най-скоро.
+Le plus simple : ¦ Ο πιο απλός τρόπος: ¦ Най-лесното:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 λέξεις άσχετες μεταξύ τους ή μια μικρή δική σου φράση. ¦ 5 несвързани помежду си думи или кратко твое изречение.
+un nom de ton arbre ({n}) ¦ ένα όνομα από το δέντρο σου ({n}) ¦ име от твоето дърво ({n})
+une année ({n}) ¦ μια χρονιά ({n}) ¦ година ({n})
+Trop facile. ¦ Πολύ εύκολος. ¦ Твърде лесна.
+Moyen. ¦ Μέτριος. ¦ Средна.
+Très solide. ¦ Πολύ ισχυρός. ¦ Много силна.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Αυτό δοκιμάζει πρώτα ένας κλέφτης: {list}. ¦ Това крадецът опитва първо: {list}.
+Ajoute un ou deux mots. ¦ Πρόσθεσε μία ή δύο λέξεις. ¦ Добави една-две думи.
+Pour le deviner : {d} ¦ Χρόνος για να τον μαντέψει κανείς: {d} ¦ За отгатването ѝ: {d}
+(estimé, à mille essais par seconde) ¦ (κατ’ εκτίμηση, με χίλιες δοκιμές το δευτερόλεπτο) ¦ (приблизително, при хиляда опита в секунда)
+🔒 Carnets confidentiels ¦ 🔒 Εμπιστευτικά σημειωματάρια ¦ 🔒 Поверителни тетрадки
+Un nouveau mot de passe de secours ¦ Νέος κωδικός ανάκτησης ¦ Нова резервна парола
+Ton mot de passe de secours ¦ Ο κωδικός ανάκτησής σου ¦ Твоята резервна парола
+Garder l’ancien ¦ Διατήρηση του παλιού ¦ Запази старата
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Διάλεξε τον νέο. Ο παλιός δεν ζητείται: τα σημειωματάριά σου είναι ήδη ανοιχτά εδώ. ¦ Избери новата. Старата не се иска: тетрадките ти вече са отворени тук.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Κλειδώνει ένα αντίγραφο του κλειδιού των σημειωματαρίων σου, φυλαγμένο στο αντίγραφο ασφαλείας. Εδώ δεν αλλάζει τίποτα: τα σημειωματάριά σου ανοίγουν χωρίς να πληκτρολογήσεις τίποτα. ¦ Тя заключва копие от ключа за тетрадките ти, което се пази в резервното копие. Тук нищо не се променя: тетрадките ти се отварят, без да въвеждаш нищо.
+Propose-moi 5 mots ¦ Πρόταση 5 λέξεων ¦ Предложи ми 5 думи
+Écris d’abord ton mot de passe. ¦ Γράψε πρώτα τον κωδικό σου. ¦ Първо напиши паролата си.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Μαντεύεται πολύ εύκολα. Πρόσθεσε μία ή δύο λέξεις. ¦ Твърде лесна е за отгатване. Добави една-две думи.
+Coche la case : c’est le point le plus important. ¦ Τσέκαρε το κουτάκι: είναι το πιο σημαντικό σημείο. ¦ Отметни квадратчето: това е най-важното.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Ο κωδικός άλλαξε και το αντίγραφο ασφαλείας ξαναέγινε. Τα παλιά αντίγραφα ασφαλείας κρατούν τον παλιό. ¦ Паролата е сменена, резервното копие е направено отново. Старите резервни копия запазват старата.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Ο κωδικός ανάκτησης αποθηκεύτηκε και το αντίγραφο ασφαλείας ξαναέγινε. ¦ Резервната парола е записана, резервното копие е направено отново.
+Mot de passe changé. ¦ Ο κωδικός άλλαξε. ¦ Паролата е сменена.
+Mot de passe de secours enregistré. ¦ Ο κωδικός ανάκτησης αποθηκεύτηκε. ¦ Резервната парола е записана.
+Feuille de secours ¦ Φύλλο ανάκτησης ¦ Резервен лист
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Για να ανοίξω τα εμπιστευτικά σημειωματάριά μου σε άλλον υπολογιστή, αν έχω ξεχάσει τον κωδικό μου. ¦ За да отворя поверителните си тетрадки на друг компютър, ако не помня паролата си.
+Installer LCNDA et importer ma sauvegarde. ¦ Εγκατάσταση του LCNDA και εισαγωγή του αντιγράφου ασφαλείας μου. ¦ Да инсталирам LCNDA и да импортирам резервното си копие.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ Στο «Αυτά τα σημειωματάρια είναι κλειδωμένα», επιλογή «Ξέχασες τον κωδικό;». ¦ При „Тези тетрадки са заключени“ да избера „Забрави паролата?“.
+Taper ce code. ¦ Γράψε αυτόν τον κωδικό. ¦ Да въведа този код.
+À ranger loin de l’ordinateur ¦ Να φυλαχτεί μακριά από τον υπολογιστή ¦ Да се пази далеч от компютъра
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , μαζί με τα σημαντικά χαρτιά ή σε κάποιον που εμπιστεύομαι: με αυτό το φύλλο και το αντίγραφο ασφαλείας μου, τα σημειωματάριά μου μπορούν να διαβαστούν. ¦ , при важните документи или у човек, на когото имам доверие: с този лист и с резервното ми копие тетрадките ми могат да бъдат прочетени.
+Ta feuille de secours ¦ Το φύλλο ανάκτησής σου ¦ Твоят резервен лист
+Ton mot de passe de secours est en place. ¦ Ο κωδικός ανάκτησής σου έχει οριστεί. ¦ Резервната ти парола е зададена.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Μένει ένα πράγμα: να εκτυπώσεις το φύλλο σου, σε περίπτωση που ξεχάσεις τον κωδικό. ¦ Остава още нещо: отпечатай листа си, в случай че забравиш паролата.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Το φύλλο σου έχει σημειωθεί ως εκτυπωμένο: φύλαξέ το μακριά από τον υπολογιστή. ¦ Листът ти е отбелязан като отпечатан: прибери го далеч от компютъра.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Το φύλλο που έχει ήδη εκτυπωθεί δεν θα ανοίγει πια τα επόμενα αντίγραφα ασφαλείας: θα χρειαστεί να εκτυπώσεις το νέο και να πετάξεις το παλιό. ¦ Вече отпечатаният лист няма да отваря следващите резервни копия: ще трябва да отпечаташ новия и да изхвърлиш стария.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Το νέο φύλλο είναι έτοιμο και το αντίγραφο ασφαλείας ξαναέγινε: εκτύπωσέ το και πέταξε το παλιό. ¦ Новият лист е готов, резервното копие е направено отново: отпечатай го и изхвърли стария.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Το νέο φύλλο είναι έτοιμο: εκτύπωσέ το και πέταξε το παλιό. ¦ Новият лист е готов: отпечатай го и изхвърли стария.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Τα επόμενα αντίγραφα ασφαλείας γίνονται ξανά όπως στην αρχή: σημειωματάρια κλειδωμένα αλλού. Εδώ δεν αλλάζει τίποτα. ¦ Следващите резервни копия стават отново както в началото: тетрадките са заключени другаде. Тук нищо не се променя.
+Retirer le mot de passe de secours ¦ Αφαίρεση του κωδικού ανάκτησης ¦ Премахни резервната парола
+Mot de passe de secours retiré. ¦ Ο κωδικός ανάκτησης αφαιρέθηκε. ¦ Резервната парола е премахната.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Τίποτα δεν είναι μπλοκαρισμένο: είναι μόνο για να βεβαιωθείς. ¦ Нищо не се блокира: това е само за да провериш, че я помниш.
+Mot de passe de secours ¦ Κωδικός ανάκτησης ¦ Резервна парола
+Je l’ai oublié : en choisir un autre ¦ Τον ξέχασα: επιλογή άλλου ¦ Не я помня: избери друга
+Ce n’est pas le bon mot de passe. ¦ Δεν είναι ο σωστός κωδικός. ¦ Това не е правилната парола.
+✓ C’est le bon mot de passe. ¦ ✓ Είναι ο σωστός κωδικός. ¦ ✓ Това е правилната парола.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Κανένα κλειδωμένο σημειωματάριο εδώ: όλα ανοίγουν. ¦ Тук няма заключени тетрадки: всичко се отваря.
+✓ ouvert ¦ ✓ ανοιχτό ¦ ✓ отворена
+🔒 reste fermé ¦ 🔒 μένει κλειδωμένο ¦ 🔒 остава заключена
+🔒 fermé ¦ 🔒 κλειδωμένο ¦ 🔒 заключена
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Αυτά τα σημειωματάρια είναι κλειδωμένα: γράψε τον κωδικό ανάκτησής σου ¦ 🔒 Тези тетрадки са заключени: въведи резервната си парола
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Ξεχασμένος κωδικός: τι σου έχει μείνει; ¦ Забравена парола: какво ти остава?
+📄 J’ai ma feuille de secours ¦ 📄 Έχω το φύλλο ανάκτησής μου ¦ 📄 Имам резервния си лист
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Έχω ακόμη τον παλιό υπολογιστή και λειτουργεί ¦ 💻 Старият компютър още е у мен и работи
+← Je m’en souviens, finalement ¦ ← Τελικά τον θυμάμαι ¦ ← Всъщност я помня
+📄 Tape le code de ta feuille ¦ 📄 Γράψε τον κωδικό του φύλλου σου ¦ 📄 Въведи кода от листа си
+Les 6 groupes de 4 signes ¦ Οι 6 ομάδες των 4 χαρακτήρων ¦ 6-те групи по 4 знака
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Τίποτα δεν χάθηκε, αν ο παλιός υπολογιστής λειτουργεί ακόμη ¦ 💻 Нищо не е загубено, ако старият компютър още работи
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Άνοιξε το LCNDA στον παλιό υπολογιστή: εκεί τα σημειωματάριά σου ανοίγουν χωρίς κωδικό. ¦ Отвори LCNDA на стария компютър: там тетрадките ти се отварят без парола.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Διάλεξε νέο κωδικό ανάκτησης: Ρυθμίσεις → Αυτόματο αντίγραφο ασφαλείας. ¦ Избери нова резервна парола: Настройки → Автоматично резервно копие.
+Refais une sauvegarde, puis importe-la ici. ¦ Κάνε ξανά ένα αντίγραφο ασφαλείας και μετά εισήγαγέ το εδώ. ¦ Направи ново резервно копие и после го импортирай тук.
+Alors personne ne peut les ouvrir ¦ Τότε κανείς δεν μπορεί να τα ανοίξει ¦ Тогава никой не може да ги отвори
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Ούτε η εφαρμογή ούτε κάποιος ειδικός: ο κωδικός δεν είναι γραμμένος πουθενά. Αυτό προστατεύει τα σημειωματάριά σου από έναν κλέφτη. ¦ Нито приложението, нито специалист: паролата не е записана никъде. Точно това пази тетрадките ти от крадец.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Μένουν φυλαγμένα εδώ, κλειδωμένα, σε περίπτωση που βρεις τον κωδικό ή το φύλλο. ¦ Те остават тук, заключени, в случай че намериш паролата или листа.
+Tout le reste de ta généalogie est là. ¦ Όλη η υπόλοιπη γενεαλογία σου είναι εδώ. ¦ Всичко останало от генеалогията ти е тук.
+✓ Des carnets sont ouverts ¦ ✓ Κάποια σημειωματάρια είναι ανοιχτά ¦ ✓ Има отворени тетрадки
+✓ Tes carnets sont ouverts ¦ ✓ Τα σημειωματάριά σου είναι ανοιχτά ¦ ✓ Тетрадките ти са отворени
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Από τώρα θα ανοίγουν μόνα τους σε αυτόν τον υπολογιστή. ¦ Вече ще се отварят сами на този компютър.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Χρησιμοποίησες το φύλλο σου: διάλεξε νέο κωδικό ανάκτησης για αυτόν τον υπολογιστή. ¦ Използва листа си: избери нова резервна парола за този компютър.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Τα κλειδιά υπηρεσιών σου, όμως, δεν ανοίγουν ποτέ αλλού: ξαναγράψε τα στο «Τα κλειδιά μου». ¦ 🔑 Ключовете ти за услуги обаче никога не се отварят другаде: въведи ги отново в „Моите ключове“.
+Ces carnets sont fermés ¦ Αυτά τα σημειωματάρια είναι κλειδωμένα ¦ Тези тетрадки са заключени
+Ouvrir mes carnets ¦ Άνοιγμα των σημειωματαρίων μου ¦ Отвори тетрадките ми
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Τα σημειωματάριά σου μένουν κλειδωμένα. Για να τα ανοίξεις όποτε θέλεις: Ρυθμίσεις → Αυτόματο αντίγραφο ασφαλείας → «Άνοιγμα των κλειδωμένων σημειωματαρίων μου». ¦ 🔒 Тетрадките ти остават заключени. За да ги отвориш, когато поискаш: Настройки → Автоматично резервно копие → „Отвори заключените ми тетрадки“.
+Tape le code de ta feuille. ¦ Γράψε τον κωδικό του φύλλου σου. ¦ Въведи кода от листа си.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Αυτός ο κωδικός φύλλου δεν ανοίγει αυτά τα σημειωματάρια. Σύγκρινέ τον χαρακτήρα προς χαρακτήρα με το φύλλο. ¦ Този код не отваря тези тетрадки. Сравни го знак по знак с листа.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Δεν είναι ο σωστός κωδικός. Δεν άλλαξε τίποτα, μπορείς να ξαναδοκιμάσεις. Έχεις εκτυπώσει φύλλο ανάκτησης; Ανοίγει κι αυτό τα σημειωματάριά σου. ¦ Това не е правилната парола. Нищо не е променено, можеш да опиташ пак. Имаш ли отпечатан резервен лист? Той също отваря тетрадките ти.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Δεν είναι ο σωστός κωδικός. Δεν άλλαξε τίποτα, μπορείς να ξαναδοκιμάσεις. Έλεγξε τα κεφαλαία και τους τόνους. ¦ Това не е правилната парола. Нищо не е променено, можеш да опиташ пак. Провери главните букви и специалните знаци.
+C’est noté. ¦ Σημειώθηκε. ¦ Отбелязано.
+L’app ne te le demandera pas. ¦ Η εφαρμογή δεν θα σου τον ζητήσει. ¦ Приложението няма да те пита за нея.
+« {name} » s’ouvrira aussi ailleurs. ¦ Το «{name}» θα ανοίγει και αλλού. ¦ „{name}“ ще се отваря и другаде.
+« {name} » : ici seulement. ¦ «{name}»: μόνο εδώ. ¦ „{name}“: само тук.
+Cette copie du mot de passe de secours est abîmée. ¦ Αυτό το αντίγραφο του κωδικού ανάκτησης είναι κατεστραμμένο. ¦ Това копие на резервната парола е повредено.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Δεν υπάρχει αρκετή ελεύθερη μνήμη για τον έλεγχο του κωδικού: κλείσε άλλα προγράμματα και δοκίμασε ξανά. ¦ Няма достатъчно свободна памет, за да се провери паролата: затвори други програми и опитай отново.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Η κρυπτογράφηση δεν διαβάζεται ξανά: δεν άλλαξε τίποτα. ¦ Шифрованите данни не могат да бъдат прочетени обратно: нищо не е променено.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Διάλεξε πρώτα νέο κωδικό ανάκτησης σε αυτόν τον υπολογιστή. ¦ Първо избери нова резервна парола на този компютър.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Δεν υπάρχει κωδικός ανάκτησης σε αυτόν τον υπολογιστή. ¦ На този компютър няма резервна парола.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Ο κωδικός αυτού του φύλλου δεν υπάρχει σε αυτόν τον υπολογιστή: ζήτησε νέο φύλλο. ¦ Кодът от този лист не е на този компютър: поискай нов лист.
+Seulement sur l’ordinateur principal. ¦ Μόνο στον κύριο υπολογιστή. ¦ Само на основния компютър.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Κλειδωμένα στοιχεία (εμπιστευτικά σημειωματάρια, μυστικά σημεία, «Προετοιμασία για μετά»): {n}. Τα ανοίγει ο κωδικός ανάκτησής σου ή το φύλλο σου: Ρυθμίσεις → Αυτόματο αντίγραφο ασφαλείας. ¦ Заключени елементи (поверителни тетрадки, тайни кътчета, „Подготовка за после“): {n}. Резервната ти парола или листът ти ги отваря: Настройки → Автоматично резервно копие.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Αυτή η έκδοση δεν μπορεί πια να επαναφερθεί: δεν άλλαξε τίποτα. ¦ Тази версия вече не може да бъде върната: нищо не е променено.
+quelques jours ¦ λίγες ημέρες ¦ няколко дни
+quelques mois ¦ λίγοι μήνες ¦ няколко месеца
+environ un an ¦ περίπου ένας χρόνος ¦ около година
+ailleurs aussi ¦ και αλλού ¦ и другаде
+ici seulement ¦ μόνο εδώ ¦ само тук
+un mot trop courant ¦ πολύ συνηθισμένη λέξη ¦ твърде често срещана дума
+une suite trop simple ¦ πολύ απλή ακολουθία ¦ твърде проста поредица
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Κατάλαβα: αν χάσω τον κωδικό <b>και</b> το φύλλο, κανείς δεν θα μπορεί να ανοίξει αυτά τα σημειωματάρια αλλού. ¦ Разбрах: ако загубя паролата <b>и</b> листа, никой няма да може да отвори тези тетрадки другаде.
+Généalogie <b>{name}</b>, le {date} ¦ Γενεαλογία <b>{name}</b>, {date} ¦ Генеалогия <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Προστασία των εμπιστευτικών σημειωματαρίων μου αν χαθεί ο υπολογιστής ¦ Защити поверителните ми тетрадки, ако компютърът се загуби
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Ένας κωδικός ανάκτησης και ένα φύλλο για εκτύπωση: θα ανοίγουν σε άλλον υπολογιστή. ¦ Резервна парола и лист за отпечатване: с тях тетрадките ще се отварят на друг компютър.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Άνοιγμα ξανά των εμπιστευτικών σημειωματαρίων μου σε άλλον υπολογιστή ¦ Отвори отново поверителните ми тетрадки на друг компютър
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Με τον κωδικό ανάκτησής σου ή τον κωδικό του φύλλου σου. ¦ С резервната си парола или с кода от листа си.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Τα εμπιστευτικά σημειωματάριά σου, τα μυστικά σημεία σου και το «Προετοιμασία για μετά» είναι επίσης μέσα, αλλά κρυπτογραφημένα: σε άλλον υπολογιστή χρειάζεται ο κωδικός ανάκτησής σου ή το φύλλο σου (Ρυθμίσεις → Αυτόματο αντίγραφο ασφαλείας). ¦ 🔒 Поверителните ти тетрадки, тайните ти кътчета и „Подготовка за после“ също са вътре, но шифровани: на друг компютър ти трябва резервната парола или листът (Настройки → Автоматично резервно копие).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Τα εμπιστευτικά σημειωματάριά σου είναι κλειδωμένα μέσα του: θα τα ανοίξει ο κωδικός ανάκτησής σου ή το φύλλο σου. ¦ Поверителните ти тетрадки са заключени вътре: резервната ти парола или листът ти ще ги отвори.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Το μητρώο τιμολογίων αυτού του αντιγράφου δεν διαβάζεται: το εδώ μητρώο δεν πειράχτηκε. ¦ 🧾 Регистърът на фактурите в това копие е нечетим: тукашният не е пипан.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Το εδώ μητρώο τιμολογίων δεν διαβάζεται: δεν πειράχτηκε. ¦ 🧾 Тукашният регистър на фактурите е нечетим: не е пипан.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Το μητρώο τιμολογίων δεν μπόρεσε να συγχωνευτεί: το εδώ μητρώο δεν πειράχτηκε. ¦ 🧾 Регистърът на фактурите не можа да бъде обединен: тукашният не е пипан.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Μητρώο προσφορών και τιμολογίων: παραστατικά που επανήλθαν ή ενημερώθηκαν: {n}. ¦ 🧾 Регистър на офертите и фактурите: върнати или обновени документи: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Κάποιοι αριθμοί τιμολογίων υπάρχουν και στις δύο πλευρές με διαφορετικό περιεχόμενο: {numbers}. Οι εδώ διατηρούνται όπως είναι. Το άλλο μητρώο φυλάχτηκε χωριστά, για έλεγχο: {path} ¦ 🧾 Някои номера на фактури съществуват и от двете страни с различно съдържание: {numbers}. Тукашните се запазват без промяна. Другият регистър е прибран отделно за проверка: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Το μητρώο τιμολογίων δεν μπόρεσε να αντιγραφεί (δεν φτάνει ο χώρος;). ¦ 🧾 Регистърът на фактурите не можа да бъде копиран (няма достатъчно място?).
+Polices importées remises : {n}. ¦ Εισαγόμενες γραμματοσειρές που επανήλθαν: {n}. ¦ Върнати импортирани шрифтове: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Οι ρυθμίσεις που προτείνονται στις άλλες συσκευές επανήλθαν. ¦ Настройките, предлагани на другите устройства, са върнати.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Έφτασαν εισαγόμενες γραμματοσειρές από τον άλλο υπολογιστή. ¦ Пристигнаха импортирани шрифтове от другия компютър.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Δεν υπάρχει αρκετός χώρος για να μπει στην άκρη η κατεστραμμένη βάση δεδομένων: δεν άλλαξε τίποτα. Ελευθέρωσε χώρο και δοκίμασε ξανά. ¦ Няма достатъчно място, за да се отдели настрана повредената база: нищо не е променено. Освободи място и опитай отново.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Το αρχείο της γενεαλογίας σου είναι κατεστραμμένο (είναι άδειο): database disk image is malformed. ¦ Файлът на генеалогията ти е повреден (празен е): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Η βάση δεδομένων δεν μπόρεσε να μπει στην άκρη (λείπει χώρος στον δίσκο ή το αρχείο κρατιέται από άλλο πρόγραμμα). Δεν μετακινήθηκε. ¦ Базата не можа да бъде отделена настрана (няма място на диска или файлът се държи от друга програма). Тя не е преместена.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Η βάση δεδομένων δεν μπορεί να μπει στην άκρη: δεν υπάρχει πια χώρος στον δίσκο. Δεν μετακινήθηκε. ¦ Базата не може да бъде отделена настрана: на диска няма повече място. Тя не е преместена.
+Impossible de supprimer ce fichier. ¦ Δεν είναι δυνατή η διαγραφή αυτού του αρχείου. ¦ Този файл не може да бъде изтрит.
+Cette base n’est plus là. ¦ Αυτή η βάση δεδομένων δεν υπάρχει πια. ¦ Тази база вече я няма.
+La base n’a pas pu être remise : elle reste de côté. ¦ Η βάση δεδομένων δεν μπόρεσε να επαναφερθεί: μένει στην άκρη. ¦ Базата не можа да бъде върната: остава настрана.
+Plus de place sur le disque ¦ Δεν υπάρχει άλλος χώρος στον δίσκο ¦ Няма повече място на диска
+Effacer pour de bon ¦ Οριστική διαγραφή ¦ Изтрий окончателно
+Base effacée pour de bon. ¦ Η βάση δεδομένων διαγράφηκε οριστικά. ¦ Базата е изтрита окончателно.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Μένει λίγος χώρος στον δίσκο ({size}). Μπορείς να διαγράψεις βάσεις δεδομένων που έχουν μπει στην άκρη. ¦ На диска остава малко място ({size}). Можеш да изтриеш отделени настрана бази.
+Bases mises de côté ¦ Βάσεις δεδομένων στην άκρη ¦ Отделени настрана бази
+il reste {n} ¦ απομένει: {n} ¦ остават {n}
+sera effacée au prochain démarrage ¦ θα διαγραφεί στην επόμενη εκκίνηση ¦ ще бъде изтрита при следващото стартиране
+↶ La remettre ¦ ↶ Επαναφορά της ¦ ↶ Върни я
+🗑 Effacer maintenant ¦ 🗑 Διαγραφή τώρα ¦ 🗑 Изтрий сега
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ Μετά από 30 ημέρες, μια βάση δεδομένων που έχει μπει στην άκρη διαγράφεται στην επόμενη εκκίνηση της εφαρμογής. ¦ След 30 дни отделената настрана база се изтрива при следващото стартиране на приложението.
+Base « {name} » remise. ¦ Η βάση δεδομένων «{name}» επανήλθε. ¦ Базата „{name}“ е върната.
+Oui, effacer pour de bon ¦ Ναι, οριστική διαγραφή ¦ Да, изтрий окончателно
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Δεδομένα και μηχανές που έχουν ληφθεί (η εφαρμογή μπορεί να τα κατεβάσει ξανά) ¦ Изтеглени данни и модули (приложението може да ги изтегли отново)
+Conversations avec l’assistant IA ¦ Συνομιλίες με τον βοηθό AI ¦ Разговори с AI асистента
+Copies reçues des cousins (coffre) ¦ Αντίγραφα που λήφθηκαν από ξαδέλφια (μπαούλο) ¦ Копия, получени от братовчеди (сейф)
+Archives de dossiers de succession ¦ Αρχεία φακέλων κληρονομιάς ¦ Архиви на наследствени дела
+Autres bases rangées à côté (bases de test) ¦ Άλλες βάσεις δεδομένων φυλαγμένες δίπλα (δοκιμαστικές βάσεις) ¦ Други бази, съхранявани отстрани (тестови бази)
+Réglages et mots de passe de publication du site ¦ Ρυθμίσεις και κωδικοί δημοσίευσης του ιστότοπου ¦ Настройки и пароли за публикуване на сайта
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Ληφθέντα αρχεία σε αναμονή και πρωτότυπα που κρατούνται λίγες ημέρες ¦ Получени файлове в изчакване и оригинали, пазени няколко дни
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Τιμολόγια για έλεγχο ({numbers}): ένα άλλο μητρώο φυλάσσεται εδώ: {path} ¦ 🧾 Фактури за проверка ({numbers}): друг регистър е прибран тук: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Ένα μητρώο τιμολογίων για έλεγχο φυλάσσεται εδώ: {path} ¦ 🧾 Регистър на фактури за проверка е прибран тук: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Τι περιέχουν τα αντίγραφά σου ¦ 📦 Какво съдържат копията ти
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Η βάση δεδομένων, οι εισαγόμενες γραμματοσειρές, οι ρυθμίσεις που προτείνονται στις άλλες συσκευές και το μητρώο προσφορών και τιμολογίων περιλαμβάνονται στα αντίγραφα. ¦ Базата, импортираните шрифтове, настройките, предлагани на другите устройства, и регистърът на офертите и фактурите влизат в копията.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Οι φωτογραφίες και τα έγγραφα περιλαμβάνονται στο αρχείο .zip, και στα αυτόματα αντίγραφα αν το «Με τα πολυμέσα» είναι ενεργοποιημένο. Το μητρώο τιμολογίων δεν βγαίνει ποτέ από τον υπολογιστή χωρίς κρυπτογράφηση όταν μια γενεαλογία έχει κωδικό. ¦ Снимките и документите влизат в .zip файла, а също и в автоматичните копия, ако „С медиите“ е включено. Регистърът на фактурите никога не напуска компютъра нешифрован, когато някоя генеалогия е с парола.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Τα μοντέλα αυτόματης ανάγνωσης ({size}) δεν υπάρχουν σε κανένα αντίγραφο: εγκατάστησε ξανά όσα είχες κατεβάσει από Ρυθμίσεις → Αναγνώριση χειρογράφου και αντίγραψε χειροκίνητα τον φάκελο {dir} αν έχεις εκπαιδεύσει δικά σου. ¦ Моделите за автоматично разчитане ({size}) не са в нито едно копие: инсталирай отново изтеглените от Настройки → Разпознаване на почерк и копирай самостоятелно папката {dir}, ако имаш обучени модели.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Τα μοντέλα αυτόματης ανάγνωσης δεν υπάρχουν σε κανένα αντίγραφο: εγκαθίστανται ξανά από Ρυθμίσεις → Αναγνώριση χειρογράφου. ¦ Моделите за автоматично разчитане не са в нито едно копие: инсталират се отново от Настройки → Разпознаване на почерк.
+Ce qui n’est dans aucune copie non plus ¦ Ούτε αυτά υπάρχουν σε κάποιο αντίγραφο ¦ Какво друго не е в нито едно копие
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Η κατεστραμμένη βάση δεδομένων δεν διαγράφηκε. Φυλάσσεται εδώ: {path} ¦ Повредената база не е изтрита. Пази се тук: {path}
+Ouverture de la copie… ¦ Άνοιγμα του αντιγράφου… ¦ Отваряне на копието…
+Date de la copie : <b>{when}</b> ¦ Ημερομηνία του αντιγράφου: <b>{when}</b> ¦ Дата на копието: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Περιέχει: {persons}, {events}, {media}. ¦ То съдържа: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Θα λείπουν: όλα όσα έκανες μετά από αυτό το αντίγραφο ({when}). ¦ Ще липсва всичко, направено от теб след това копие ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Τελευταία εγγραφή στο κατεστραμμένο αρχείο: {when}. ¦ Последен запис в повредения файл: {when}.
+Il comptait {n}. ¦ Περιείχε: {n}. ¦ В него имаше {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Πιο πρόσφατα αλλά κατεστραμμένα αντίγραφα, που αφέθηκαν στην άκρη: {n}. ¦ По-нови, но повредени копия, оставени настрана: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Το κατεστραμμένο αρχείο δεν θα διαγραφεί: θα μπει στην άκρη στον φάκελο {path} ¦ Повреденият файл няма да бъде изтрит: ще бъде отделен настрана в папката {path}
+Choisir une autre copie ¦ Επιλογή άλλου αντιγράφου ¦ Избери друго копие
+Base « {name} » mise de côté pendant 30 jours. ¦ Η βάση δεδομένων «{name}» μπήκε στην άκρη για 30 ημέρες. ¦ Базата „{name}“ е отделена настрана за 30 дни.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Δεν βρέθηκε κανένα καλό αντίγραφο. Αν τα αντίγραφά σου είναι σε στικάκι ή σε δίσκο, σύνδεσέ το και μετά φόρτωσε ξανά τη σελίδα. Το κατεστραμμένο αρχείο δεν πειράζεται: {path} ¦ Не е намерено здраво копие. Ако копията ти са на флашка или диск, свържи го и презареди страницата. Повреденият файл не се пипа: {path}
+Ta généalogie n’est pas ouverte. ¦ Η γενεαλογία σου δεν είναι ανοιχτή. ¦ Генеалогията ти не е отворена.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Για να μην ξεπεραστούν τα 500 αιτήματα την ημέρα του adsb.lol (χωρίς κλειδί), η παρακολούθηση πτήσεων σταματά: συνεχίζεται στις {h}. ¦ За да не се надхвърлят 500-те заявки на ден към adsb.lol (без ключ), проследяването на полети спира: ще продължи в {h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Για να μην ξεπεραστούν τα 500 αιτήματα την ημέρα του adsb.lol (χωρίς κλειδί), η παρακολούθηση πτήσεων σταματά: συνεχίζεται αύριο στις {h}. ¦ За да не се надхвърлят 500-те заявки на ден към adsb.lol (без ключ), проследяването на полети спира: ще продължи утре в {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ Το adsb.lol ζητάει αναμονή (συμπληρώθηκε το όριο): η παρακολούθηση πτήσεων συνεχίζεται στις {h}. ¦ adsb.lol иска да изчакаме (достигнат лимит): проследяването на полети продължава в {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ Το adsb.lol ζητάει αναμονή (συμπληρώθηκε το όριο): η παρακολούθηση πτήσεων συνεχίζεται αύριο στις {h}. ¦ adsb.lol иска да изчакаме (достигнат лимит): проследяването на полети продължава утре в {h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Το Zotero ζητάει παύση: ξεκίνα ξανά την ανάγνωση σε {s} δευτερόλεπτα. ¦ Zotero иска пауза: пусни отново прочитането след {s} секунди.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Το Zotero ζητάει παύση: ξεκίνα ξανά την αποστολή σε {s} δευτερόλεπτα. ¦ Zotero иска пауза: пусни отново изпращането след {s} секунди.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Τα μοντέλα «labs» της Mistral αποκλείονται (μπορεί να εκπαιδεύονται με όσα στέλνεις): διάλεξε άλλο. ¦ Моделите „labs“ на Mistral са изключени (могат да се обучават с това, което изпращаш): избери друг.
+Confidentialité (officiel) ¦ Απόρρητο (επίσημο) ¦ Поверителност (официално)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Ένας ανήλικος το χρησιμοποιεί μόνο με τη συγκατάθεση γονέα. ¦ Непълнолетен може да го използва само със съгласието на родител.
+regroupée en cases de {r}° ¦ ομαδοποιημένη σε τετράγωνα των {r}° ¦ групирана в клетки по {r}°
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Πρέπει να είσαι τουλάχιστον 16 ετών. Mapillary → Developers → καταχώρισε μια εφαρμογή: αντίγραψε το «Client Token» (MLY|…). ¦ Трябва да имаш поне 16 години. Mapillary → Developers → регистрирай приложение: копирай „Client Token“ (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Δημόσιος διακομιστής: κλειδί επί πληρωμή στο portal.libretranslate.com· δικός σου διακομιστής: δωρεάν, χωρίς κλειδί. ¦ Обществен сървър: платен ключ от portal.libretranslate.com; твой сървър: безплатно, без ключ.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Για να αναρτήσεις ξανά μία στο διαδίκτυο, το Mapillary ζητάει να εμφανίζεται το λογότυπό του και ένας σύνδεσμος προς τη φωτογραφία. ¦ За да публикуваш някоя от тях онлайн, Mapillary изисква да се покажат логото му и връзка към снимката.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ εμπιστευτικό σημειωματάριο δεν θα άνοιγε σε άλλον υπολογιστή|εμπιστευτικά σημειωματάρια δεν θα άνοιγαν σε άλλον υπολογιστή ¦ поверителна тетрадка не би се отворила на друг компютър|поверителни тетрадки не биха се отворили на друг компютър
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ εμπιστευτικό σημειωματάριο θα ανοίγει σε άλλον υπολογιστή|εμπιστευτικά σημειωματάρια θα ανοίγουν σε άλλον υπολογιστή ¦ поверителна тетрадка ще се отвори на друг компютър|поверителни тетрадки ще се отворят на друг компютър
+=coin secret ¦ μυστικό σημείο|μυστικά σημεία ¦ тайно кътче|тайни кътчета
+=estimation ¦ εκτίμηση|εκτιμήσεις ¦ оценка|оценки
+=jour écrit ¦ γραμμένη ημέρα|γραμμένες ημέρες ¦ записан ден|записани дни
+=pièce jointe ¦ συνημμένο|συνημμένα ¦ прикачен файл|прикачени файла
+=position ¦ θέση|θέσεις ¦ позиция|позиции
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Αυτόματη αναζήτηση όταν ανοίγει μια καρτέλα ¦ Търси автоматично при отваряне на картон
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Τίποτα δεν στέλνεται αν δεν κάνεις κλικ. Ιστότοποι: {s}. ¦ Нищо не се изпраща, докато не щракнеш. Сайтове: {s}.
+Rien n’a été demandé sur Internet. ¦ Δεν ζητήθηκε τίποτα από το διαδίκτυο. ¦ Нищо не е поискано от интернет.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Αναζήτηση στην Εθνική Βιβλιοθήκη της Γαλλίας ↗ ¦ 🔍 Търси във Френската национална библиотека ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Αναζήτηση νεκροταφείων στη γύρω περιοχή ↗ ¦ 🔍 Търси гробища наоколо ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Αναζήτηση σε παλιές εφημερίδες ↗ ¦ 🔍 Търси в старите вестници ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Αναζήτηση στο διαδίκτυο ↗ ¦ 🔍 Търси в интернет ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Ανενεργό: τίποτα δεν ζητείται χωρίς εσένα, η καρτέλα προτείνει ένα κουμπί. ¦ Изключено: нищо не се иска без теб, картонът предлага бутон.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Η φωτογραφία είναι αρχικά μη επιλεγμένη: προέρχεται από εμπιστευτικό φάκελο. ¦ Снимката първоначално не е отметната: идва от поверителна папка.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Η φωτογραφία είναι αρχικά μη επιλεγμένη: προέρχεται από εμπιστευτική καρτέλα. ¦ Снимката първоначално не е отметната: идва от поверителен картон.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Η φωτογραφία είναι αρχικά μη επιλεγμένη: προέρχεται από εμπιστευτικό άλμπουμ. ¦ Снимката първоначално не е отметната: идва от поверителен албум.
+Photo décochée au départ : elle est confidentielle. ¦ Η φωτογραφία είναι αρχικά μη επιλεγμένη: είναι εμπιστευτική. ¦ Снимката първоначално не е отметната: тя е поверителна.
+Un nom de personne vivante ou confidentielle ¦ Όνομα ζώντος ή εμπιστευτικού ατόμου ¦ Име на жив човек или на поверителен човек
+Continuer quand même ¦ Συνέχεια παρ' όλα αυτά ¦ Продължи въпреки това
+Corriger le titre ¦ Διόρθωση του τίτλου ¦ Поправи заглавието
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Αυτό το αρχείο δείχνει: {noms}. Θα φύγει όπως είναι. ¦ Този файл показва: {noms}. Ще замине такъв, какъвто е.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Διόρθωσε το κείμενο στις ρυθμίσεις του διαγράμματος ή του χάρτη και μετά ξεκίνα ξανά. ¦ Поправи текста в настройките на диаграмата или картата, после опитай отново.
+{n} photos au format HEIC (iPhone) ¦ {n} φωτογραφίες σε μορφή HEIC (iPhone) ¦ {n} снимки във формат HEIC (iPhone)
+Une photo au format HEIC (iPhone) ¦ Μία φωτογραφία σε μορφή HEIC (iPhone) ¦ Една снимка във формат HEIC (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Η εφαρμογή δεν μπορεί να τις δείξει όπως είναι. Μπορούν να γίνουν JPEG, εδώ, σε αυτή τη συσκευή. Η ημερομηνία και ο τόπος διατηρούνται. ¦ Приложението не може да ги покаже в този вид. Могат да станат JPEG тук, на това устройство. Датата и мястото се запазват.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Το αρχικό αρχείο HEIC φυλάσσεται στην άκρη: θα το βρεις στην καρτέλα της φωτογραφίας. ¦ Оригиналният HEIC файл се пази отделно: ще го намериш в картона на снимката.
+🔄 Convertir en JPEG et importer ¦ 🔄 Μετατροπή σε JPEG και εισαγωγή ¦ 🔄 Преобразувай в JPEG и импортирай
+PHOTOS HEIC ¦ ΦΩΤΟΓΡΑΦΙΕΣ HEIC ¦ HEIC СНИМКИ
+Photos HEIC non converties : rien n’a été ajouté. ¦ Οι φωτογραφίες HEIC δεν μετατράπηκαν: δεν προστέθηκε τίποτα. ¦ HEIC снимките не са преобразувани: нищо не е добавено.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ Δεν είναι δυνατή η μετατροπή του «{name}»: δεν προστέθηκε τίποτα. ¦ „{name}“ не може да се преобразува: нищо не е добавено.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Η φωτογραφία εισήχθη, αλλά το αρχείο HEIC της δεν μπόρεσε να φυλαχτεί: μην το σβήσεις από τον υπολογιστή σου. ¦ Снимката е импортирана, но нейният HEIC файл не можа да бъде запазен: не го изтривай от компютъра си.
+↺ Revenir à l’original ¦ ↺ Επιστροφή στο πρωτότυπο ¦ ↺ Върни оригинала
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Λήψη του αρχικού HEIC ¦ ⤓ Изтегли оригиналния HEIC
+Nom d’origine : {name} ¦ Αρχικό όνομα: {name} ¦ Оригинално име: {name}
+Photo revenue à l’original. ¦ Η φωτογραφία επέστρεψε στο πρωτότυπο. ¦ Снимката е върната към оригинала.
+🗑 Supprimer ces originaux ¦ 🗑 Διαγραφή αυτών των πρωτοτύπων ¦ 🗑 Изтрий тези оригинали
+📷 Originaux des photos ¦ 📷 Πρωτότυπα των φωτογραφιών ¦ 📷 Оригинали на снимките
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Όταν περιστρέφεις μια φωτογραφία ή ένα HEIC γίνεται JPEG, το πρωτότυπο φυλάσσεται στην άκρη. Περιλαμβάνεται στα αντίγραφα ασφαλείας. ¦ Когато завъртиш снимка или когато HEIC стане JPEG, оригиналът се пази отделно. Той влиза в резервните копия.
+Avant rotation : {n} ({s}) ¦ Πριν από την περιστροφή: {n} ({s}) ¦ Преди завъртане: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ Αρχικά HEIC: {n} ({s}) ¦ Оригинални HEIC: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Φωτογραφίες που μετονομάστηκαν με απλό όνομα: {n} ¦ Снимки, преименувани с просто име: {n}
+↺ Remettre les anciens noms ¦ ↺ Επαναφορά των παλιών ονομάτων ¦ ↺ Върни старите имена
+Supprimer les originaux ? ¦ Διαγραφή των πρωτοτύπων; ¦ Да се изтрият ли оригиналите?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ Οι φωτογραφίες JPEG μένουν. Τα αρχικά αρχεία HEIC σβήνονται οριστικά. ¦ Снимките в JPEG остават. Оригиналните HEIC файлове се изтриват завинаги.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Οι φωτογραφίες μένουν όπως είναι. Δεν θα μπορείς πια να επιστρέψεις στο πρωτότυπο. ¦ Снимките остават такива, каквито са. Вече няма да можеш да се върнеш към оригинала.
+Originaux supprimés. ¦ Τα πρωτότυπα διαγράφηκαν. ¦ Оригиналите са изтрити.
+Les anciens noms sont revenus. ¦ Τα παλιά ονόματα επανήλθαν. ¦ Старите имена са върнати.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ {n} φωτογραφίες με περίπλοκο όνομα πήραν απλό όνομα. ¦ {n} снимки със сложни имена получиха просто име.
+Une photo au nom compliqué a reçu un nom simple. ¦ Μία φωτογραφία με περίπλοκο όνομα πήρε απλό όνομα. ¦ Една снимка със сложно име получи просто име.
+Les images entrent dans le fichier… ¦ Οι εικόνες μπαίνουν στο αρχείο… ¦ Изображенията се добавят във файла…
+Poids du fichier : {s} · images dedans : {n} ¦ Μέγεθος αρχείου: {s} · εικόνες μέσα: {n} ¦ Размер на файла: {s} · изображения в него: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Εικόνες που έμειναν έξω (εμπιστευτικές, κρυμμένες ή που δεν βρέθηκαν): {n} ¦ Пропуснати изображения (поверителни, скрити или ненамерени): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Είναι βαρύ για email. Το .zip περιέχει τη σελίδα και δίπλα τις εικόνες της: πρέπει να το ανοίξεις πριν διαβάσεις τη σελίδα. ¦ Това е тежко за имейл. .zip файлът съдържа страницата и изображенията до нея: трябва да се разархивира, преди да се чете страницата.
+📦 Télécharger en .zip ¦ 📦 Λήψη ως .zip ¦ 📦 Изтегли като .zip
+Les images dans le fichier ¦ Οι εικόνες μέσα στο αρχείο ¦ Изображенията във файла
+⤓ Télécharger la page ¦ ⤓ Λήψη της σελίδας ¦ ⤓ Изтегли страницата
+Grand côté des images ¦ Μεγάλη πλευρά των εικόνων ¦ Дълга страна на изображенията
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Δεν είναι δυνατή η φύλαξη του πρωτοτύπου (γεμάτος δίσκος;): δεν άλλαξε τίποτα. ¦ Оригиналът не може да бъде запазен (пълен диск?): нищо не е променено.
+Aucun original gardé pour cette photo. ¦ Δεν έχει φυλαχτεί πρωτότυπο για αυτή τη φωτογραφία. ¦ За тази снимка няма запазен оригинал.
+Trop tard : ce retour ne s’annule plus. ¦ Πολύ αργά: αυτή η επιστροφή δεν αναιρείται πια. ¦ Твърде късно: това връщане вече не може да се отмени.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Δεν είναι δυνατή η αποθήκευση της εικόνας (γεμάτος δίσκος;). ¦ Изображението не може да бъде запазено (пълен диск?).
+Ce fichier n’est pas une photo HEIC. ¦ Αυτό το αρχείο δεν είναι φωτογραφία HEIC. ¦ Този файл не е HEIC снимка.
+Ce fichier n’est plus dans le dossier. ¦ Αυτό το αρχείο δεν υπάρχει πια στον φάκελο. ¦ Този файл вече не е в папката.
+Photo revenue à l’original ¦ Η φωτογραφία επέστρεψε στο πρωτότυπο ¦ Снимката е върната към оригинала
+Retour à l’original annulé ¦ Η επιστροφή στο πρωτότυπο αναιρέθηκε ¦ Връщането към оригинала е отменено
+Fichiers HEIC d’origine effacés ¦ Τα αρχικά αρχεία HEIC σβήστηκαν ¦ Оригиналните HEIC файлове са изтрити
+Originaux des photos tournées effacés ¦ Τα πρωτότυπα των περιστραμμένων φωτογραφιών σβήστηκαν ¦ Оригиналите на завъртените снимки са изтрити
+Photo HEIC du dossier Scans convertie en JPEG ¦ Φωτογραφία HEIC του φακέλου Scans μετατράπηκε σε JPEG ¦ HEIC снимка от папката Scans е преобразувана в JPEG
+Une photo au nom compliqué renommée ¦ Μία φωτογραφία με περίπλοκο όνομα μετονομάστηκε ¦ Преименувана е една снимка със сложно име
+{n} photos au nom compliqué renommées ¦ {n} φωτογραφίες με περίπλοκο όνομα μετονομάστηκαν ¦ Преименувани снимки със сложни имена: {n}
+Un ancien nom de photo remis ¦ Επανήλθε ένα παλιό όνομα φωτογραφίας ¦ Върнато е едно старо име на снимка
+{n} anciens noms de photo remis ¦ Επανήλθαν {n} παλιά ονόματα φωτογραφιών ¦ Върнати стари имена на снимки: {n}
+les deux fiches sont de nouveau là ¦ οι δύο καρτέλες υπάρχουν ξανά ¦ двата картона отново са налице
+Fait depuis la fusion et gardé : {list} ¦ Έγινε μετά τη συγχώνευση και διατηρήθηκε: {list} ¦ Направено след сливането и запазено: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Η συγχώνευση αναιρέθηκε. Έγινε μετά τη συγχώνευση και διατηρήθηκε: {list} ¦ Сливането е отменено. Направено след сливането и запазено: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Η συγχώνευση αναιρέθηκε: οι δύο καρτέλες υπάρχουν ξανά. ¦ Сливането е отменено: двата картона отново са налице.
+↶ Annuler la fusion ¦ ↶ Αναίρεση της συγχώνευσης ¦ ↶ Отмени сливането
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Η καρτέλα που κρατήθηκε δεν υπάρχει πια: πρώτα επανάφερέ την και μετά αναίρεσε τη συγχώνευση. ¦ Запазеният картон вече не съществува: първо го върни, после отмени сливането.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Ο αριθμός της καρτέλας που αφαιρέθηκε χρησιμοποιείται ήδη από άλλη καρτέλα. ¦ Номерът на премахнатия картон вече е зает от друг картон.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: άλλαξε μετά τη συγχώνευση, διατηρήθηκε όπως το άφησες ({n}) ¦ {what}: променено след сливането, запазено така, както е сега при теб ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: διαγράφηκε μετά τη συγχώνευση, δεν ξαναδημιουργήθηκε ({n}) ¦ {what}: изтрито след сливането, не се създава отново ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: δεν μπορεί να επανέλθει δίπλα σε ό,τι υπάρχει σήμερα ({n}) ¦ {what}: не може да се върне до това, което съществува днес ({n})
+La copie gardée de cette fusion est illisible. ¦ Το αντίγραφο που φυλάχτηκε από αυτή τη συγχώνευση δεν διαβάζεται. ¦ Запазеното копие от това сливане не може да се прочете.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Η συγχώνευση αναιρέθηκε: «{name}» έχει ξανά τη δική του καρτέλα ¦ Сливането е отменено: „{name}“ отново има свой картон
+média relié ¦ συνδεδεμένο αρχείο πολυμέσων ¦ свързана медия
+source reliée ¦ συνδεδεμένη πηγή ¦ свързан източник
+étiquette posée ¦ ετικέτα που προστέθηκε ¦ добавен етикет
+dossier de personnes ¦ φάκελος ατόμων ¦ папка с хора
+année à deux chiffres : précise le siècle ¦ διψήφιο έτος: διευκρίνισε τον αιώνα ¦ година с две цифри: уточни века
+Année à deux chiffres : quel siècle ? ¦ Διψήφιο έτος: ποιος αιώνας; ¦ Година с две цифри: кой век?
+C’est bien l’an {y} ¦ Είναι πράγματι το έτος {y} ¦ Наистина е година {y}
+✓ Compris : an {y} ¦ ✓ Κατανοητό: έτος {y} ¦ ✓ Разбрано: година {y}
+dates avec une année à deux chiffres ¦ ημερομηνίες με διψήφιο έτος ¦ дати с двуцифрена година
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Διατηρούνται όπως είναι. Θα τις βρεις στο «✅ Έλεγχος της βάσης». ¦ Запазват се такива, каквито са. Ще ги намериш в „✅ Проверка на базата“.
+Les {n} premières sont montrées. ¦ Εμφανίζονται οι πρώτες {n}. ¦ Показани са първите {n}.
+Année à deux chiffres : « {date} » ¦ Διψήφιο έτος: «{date}» ¦ Година с две цифри: „{date}“
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: διαβάζεται ως το έτος {y}. Γράψε ολόκληρο το έτος (για παράδειγμα 18{yy}). ¦ {event}: разчетена като година {y}. Напиши годината изцяло (например 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ το έτος γράφτηκε συντομευμένα ή πάρθηκε αυτούσιο από ένα αρχείο: άνοιξε το γεγονός, η εφαρμογή σού ζητά τον αιώνα. ¦ годината е въведена съкратено или е взета без промяна от файл: отвори събитието и приложението ще те попита за века.
+Les voir dans « ✅ Contrôle de la base » ¦ Δες τις στο «✅ Έλεγχος της βάσης» ¦ Виж ги в „✅ Проверка на базата“
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Να επιβεβαιωθεί από συμβολαιογράφο: μόνο ένας κλάδος της οικογένειας έχει κληρονόμους. ¦ Да се потвърди от нотариус: само единият клон на семейството има наследници.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Να επιβεβαιωθεί από συμβολαιογράφο: ένας κληρονόμος προέρχεται και από τις δύο πλευρές της οικογένειας. ¦ Да се потвърди от нотариус: един наследник идва и от двете страни на семейството.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Να επιβεβαιωθεί από συμβολαιογράφο: ο σύζυγος μοιράζεται με τον πατέρα ή τη μητέρα του θανόντος. ¦ Да се потвърди от нотариус: съпругът/ата дели с бащата или майката на починалия човек.
+À confirmer ¦ Προς επιβεβαίωση ¦ Предстои потвърждение
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Αυτό το έργο αποθηκεύτηκε σε άλλο παράθυρο: εδώ δεν γράφεται τίποτα. ¦ Този проект е запазен в друг прозорец: тук нищо не се записва.
+{name} (version remplacée) ¦ {name} (έκδοση που αντικαταστάθηκε) ¦ {name} (заменена версия)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Αυτό το έργο αποθηκεύτηκε σε άλλο παράθυρο. ¦ Този проект е запазен в друг прозорец.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Αυτό το έργο αποθηκεύτηκε σε άλλο παράθυρο στις {h}:{min}. ¦ Този проект е запазен в друг прозорец в {h}:{min} ч.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Αυτό το έργο αποθηκεύτηκε σε άλλο παράθυρο στις {date}, ώρα {h}:{min}. ¦ Този проект е запазен в друг прозорец на {date} в {h}:{min} ч.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Τίποτα δεν αποθηκεύεται όσο δεν έχεις επιλέξει. ¦ Нищо не се запазва, докато не избереш.
+Garder les deux (enregistrer une copie) ¦ Διατήρηση και των δύο (αποθήκευση αντιγράφου) ¦ Запази и двете (запиши копие)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Αυτό που βλέπεις εδώ πηγαίνει σε αντίγραφο· η άλλη έκδοση δεν αλλάζει. ¦ Това, което виждаш тук, отива в копие; другата версия не се променя.
+Remplacer par ce que je vois ici ¦ Αντικατάσταση με αυτό που βλέπω εδώ ¦ Замени с това, което виждам тук
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Η άλλη έκδοση μένει στη λίστα, ξεχωριστά. ¦ Другата версия остава в списъка отделно.
+Prendre l’autre version ¦ Λήψη της άλλης έκδοσης ¦ Вземи другата версия
+La tienne reste dans la liste, à part. ¦ Η δική σου μένει στη λίστα, ξεχωριστά. ¦ Твоята остава в списъка отделно.
+Tes derniers changements d’ici sont abandonnés. ¦ Οι τελευταίες σου αλλαγές από εδώ εγκαταλείπονται. ¦ Последните ти промени тук се изоставят.
+L’autre version est gardée sous « {name} ». ¦ Η άλλη έκδοση φυλάσσεται ως «{name}». ¦ Другата версия е запазена като „{name}“.
+Tu travailles maintenant sur la copie « {name} ». ¦ Τώρα δουλεύεις στο αντίγραφο «{name}». ¦ Сега работиш върху копието „{name}“.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Αυτή είναι η άλλη έκδοση. Η δική σου φυλάσσεται ως «{name}». ¦ Ето другата версия. Твоята е запазена като „{name}“.
+{name} (ma version) ¦ {name} (η έκδοσή μου) ¦ {name} (моята версия)
+La tienne reste dans 🕘 Versions. ¦ Η δική σου μένει στο 🕘 Εκδόσεις. ¦ Твоята остава в 🕘 Версии.
+L’autre version reste dans 🕘 Versions. ¦ Η άλλη έκδοση μένει στο 🕘 Εκδόσεις. ¦ Другата версия остава в 🕘 Версии.
+La tienne est gardée comme une carte à part. ¦ Η δική σου φυλάσσεται ως ξεχωριστός χάρτης. ¦ Твоята е запазена като отделна карта.
+L’autre version est gardée comme une carte à part. ¦ Η άλλη έκδοση φυλάσσεται ως ξεχωριστός χάρτης. ¦ Другата версия е запазена като отделна карта.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Τα αποθηκευμένα γραφήματα και διαγράμματά σου, στο ίδιο μέρος. ¦ Запазените ти графики и диаграми на едно място.
+Trier : mon ordre ¦ Ταξινόμηση: η σειρά μου ¦ Подреди: моят ред
+Aucun graphique enregistré. ¦ Κανένα αποθηκευμένο γράφημα. ¦ Няма запазена графика.
+Rien d’enregistré pour l’instant. ¦ Τίποτα αποθηκευμένο προς το παρόν. ¦ Засега няма нищо запазено.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Ρύθμισε ένα γράφημα και μετά αποθήκευσέ το (💾) ή δημιούργησε ένα διάγραμμα. ¦ Настрой графика и после я запази (💾) или създай диаграма.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Η προβολή αποθηκεύτηκε. Θα τη βρεις στο «Αποθηκευμένες». ¦ Изгледът е запазен. Ще го намериш в „Запазени“.
+Sa chaleur : alerte à partir de (°C) ¦ Ζέστη: ειδοποίηση από (°C) ¦ Жега за животното: предупреждение от (°C)
+Son froid : alerte en dessous de (°C) ¦ Κρύο: ειδοποίηση κάτω από (°C) ¦ Студ за животното: предупреждение под (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Κενό: τα όρια από τις ρυθμίσεις ({h} °C και {f} °C), προς προσαρμογή ανάλογα με το ζώο. ¦ Празно: важат праговете от настройките ({h} °C и {f} °C); нагласи ги според животното.
+Pas encore de prévisions gardées pour ce lieu. ¦ Δεν υπάρχουν ακόμη φυλαγμένες προγνώσεις για αυτόν τον τόπο. ¦ Още няма запазени прогнози за това място.
+Les prévisions gardées sont trop anciennes. ¦ Οι φυλαγμένες προγνώσεις είναι πολύ παλιές. ¦ Запазените прогнози са твърде стари.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Τίποτα να αναφερθεί σήμερα ούτε τις δύο επόμενες ημέρες. ¦ Няма нищо за отбелязване днес и в следващите два дни.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Δες τον καιρό των επόμενων ημερών ↗ ¦ 🌡 Виж времето за следващите дни ↗
+📍 Changer de lieu ¦ 📍 Αλλαγή τόπου ¦ 📍 Смени мястото
+📍 Choisir le lieu ¦ 📍 Επιλογή τόπου ¦ 📍 Избери мястото
+Choisis d’abord le lieu des prévisions. ¦ Διάλεξε πρώτα τον τόπο των προγνώσεων. ¦ Първо избери мястото за прогнозата.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Αυτός ο τόπος δεν έχει ακόμη θέση στον χάρτη: συμπλήρωσέ τον ή διάλεξε άλλον. ¦ Това място още няма позиция на картата: допълни го или избери друго.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Τι φεύγει: μόνο η θέση του τόπου «{l}», στρογγυλεμένη σε περίπου 1 km, προς το MET Norway, όταν κάνεις κλικ. ¦ Какво се изпраща: само позицията на мястото „{l}“, закръглена до около 1 км, към MET Norway, когато щракнеш.
+Prévisions de MET Norway du {d} à {h}. ¦ Προγνώσεις του MET Norway της {d} στις {h}. ¦ Прогноза на MET Norway от {d} в {h}.
+Demandées le {d} à {h}. ¦ Ζητήθηκαν στις {d}, ώρα {h}. ¦ Поискана на {d} в {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ Το MET Norway ανακοινώνει το τέλος αυτής της έκδοσης της υπηρεσίας του: θα χρειαστεί ενημέρωση της εφαρμογής. ¦ MET Norway обявява края на тази версия на услугата си: ще е нужна актуализация на приложението.
+D’après les données de MET Norway (CC BY 4.0) ¦ Με βάση τα δεδομένα του MET Norway (CC BY 4.0) ¦ По данни на MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Αυτές οι προγνώσεις ισχύουν ακόμη: το MET Norway θα δώσει νέες μετά τις {h}. ¦ Тази прогноза още е актуална: MET Norway ще даде нова след {h}.
+Le lieu des prévisions ¦ Ο τόπος των προγνώσεων ¦ Мястото за прогнозата
+Prévisions météo ¦ Πρόγνωση καιρού ¦ Прогноза за времето
+Impossible ici : PHP n’a pas l’extension curl. ¦ Δεν γίνεται εδώ: η PHP δεν έχει την επέκταση curl. ¦ Тук не е възможно: PHP няма разширението curl.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ Η απάντηση του MET Norway δεν διαβάζεται: δοκίμασε ξανά αργότερα. ¦ Отговорът на MET Norway не може да се прочете: опитай пак по-късно.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ Το MET Norway δέχεται πάρα πολλά αιτήματα: δοκίμασε ξανά αργότερα. ¦ MET Norway получава твърде много заявки: опитай пак по-късно.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ Το MET Norway δεν δίνει προγνώσεις αυτή τη στιγμή: δοκίμασε ξανά αργότερα. ¦ MET Norway не дава прогнози в момента: опитай пак по-късно.
+Liste des thèmes remise comme au départ ¦ Η λίστα των θεμάτων επανήλθε στην αρχική κατάσταση ¦ Списъкът с теми е върнат както в началото
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Τα πλήκτρα αυτού του εργαλείου ρυθμίζονται μαζί με όλες τις άλλες συντομεύσεις, στις Ρυθμίσεις → Συντομεύσεις πληκτρολογίου. ¦ Клавишите на този инструмент се настройват заедно с всички други клавишни комбинации в Настройки → Клавишни комбинации.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Ρύθμιση των συντομεύσεων του «{nom}» ¦ ⌨️ Настрой клавишните комбинации на „{nom}“
+Tout ce que « Je veux… » connaît ¦ Όλα όσα ξέρει το «Θέλω…» ¦ Всичко, което „Искам…“ познава
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Η εφαρμογή προσφέρει {n} οθόνες και εργαλεία. Το «Θέλω…» μπορεί να ανοίξει {m} από αυτά. ¦ Приложението предлага {n} екрана и инструмента. „Искам…“ може да отвори {m} от тях.
+tout y est ¦ υπάρχουν όλα ¦ всичко е там
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Γνωρίζει {n} διαφορετικά αιτήματα, από τα οποία {m} γραμμένα ένα ένα. ¦ Познава {n} различни заявки, от които {m} са написани една по една.
+ces réglages de « Je veux… » ¦ αυτές οι ρυθμίσεις του «Θέλω…» ¦ тези настройки на „Искам…“
+Réglage de « Je veux… » appliqué ¦ Η ρύθμιση του «Θέλω…» εφαρμόστηκε ¦ Настройката на „Искам…“ е приложена
+les réglages de « Je veux… » ¦ οι ρυθμίσεις του «Θέλω…» ¦ настройките на „Искам…“
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Στον πίνακα ελέγχου. Το μετακινείς όπως τα άλλα μπλοκ. ¦ На таблото. Местиш го като другите блокове.
+Widget posé en haut du tableau de bord ¦ Το widget τοποθετήθηκε στην κορυφή του πίνακα ελέγχου ¦ Уиджетът е поставен най-горе в таблото
+Widget retiré du tableau de bord ¦ Το widget αφαιρέθηκε από τον πίνακα ελέγχου ¦ Уиджетът е премахнат от таблото
+{screen} : ses réglages ¦ {screen}: οι ρυθμίσεις ¦ {screen}: неговите настройки
+⚙️ Un autre réglage ¦ ⚙️ Μια άλλη ρύθμιση ¦ ⚙️ Друга настройка
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Τετράγωνα στο πάνω μέρος: κρυμμένα τα ζώντα άτομα ¦ ⬛ Квадратчетата горе: живите хора са скрити
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Ακρόαση: η ταχύτητα ανάγνωσης ¦ 🎧 Слушане: скорост на четене
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Χάρτης: εμφάνιση των παλιών συνόρων ¦ 🗺 Карта: показваните стари граници
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Χάρτης: η σύγκριση δύο υποβάθρων ¦ 🗺 Карта: сравнение на два фона
+🗺 Carte : les cartes postales ¦ 🗺 Χάρτης: οι καρτ ποστάλ ¦ 🗺 Карта: пощенските картички
+🗺 Carte : les photos des lieux ¦ 🗺 Χάρτης: οι φωτογραφίες των τόπων ¦ 🗺 Карта: снимките на местата
+🏛 Musée : la lumière ¦ 🏛 Μουσείο: το φως ¦ 🏛 Музей: осветлението
+🏛 Musée : la visite facile ¦ 🏛 Μουσείο: η εύκολη ξενάγηση ¦ 🏛 Музей: лесната обиколка
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Μουσείο: το μέγεθος του κειμένου στην εύκολη ξενάγηση ¦ 🏛 Музей: размер на текста в лесната обиколка
+🏛 Musée : la visite facile en sombre ¦ 🏛 Μουσείο: η εύκολη ξενάγηση σε σκούρο ¦ 🏛 Музей: лесната обиколка в тъмен вид
+🏛 Musée : la musique ¦ 🏛 Μουσείο: η μουσική ¦ 🏛 Музей: музиката
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Συλλογές εικόνων στις λίστες: έγχρωμες ή ασπρόμαυρες ¦ 🖼 Галерии в списъците: цветно или черно-бяло
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Διαιρεμένη οθόνη: δίπλα δίπλα ή το ένα κάτω από το άλλο ¦ ◫ Разделен екран: един до друг или един под друг
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Διαιρεμένη οθόνη: το πλάτος του δεύτερου μισού ¦ ◫ Разделен екран: ширина на втората половина
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Διαιρεμένη οθόνη: το ύψος του δεύτερου μισού ¦ ◫ Разделен екран: височина на втората половина
+🎲 Jeux de famille : tes choix ¦ 🎲 Οικογενειακά παιχνίδια: οι επιλογές σου ¦ 🎲 Семейни игри: твоите избори
+🎲 Labyrinthe : tes choix ¦ 🎲 Λαβύρινθος: οι επιλογές σου ¦ 🎲 Лабиринт: твоите избори
+🎲 Puzzle : tes choix ¦ 🎲 Παζλ: οι επιλογές σου ¦ 🎲 Пъзел: твоите избори
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Παιχνίδια με κάρτες: η εικόνα σου στην πίσω όψη των καρτών ¦ 🎲 Игри с карти: твоето изображение на гърба на картите
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Λειτουργία για παππούδες: οι ρυθμίσεις αυτού του υπολογιστή ¦ 🧓 Режим за баба и дядо: настройките на този компютър
+📜 Transcription des actes ¦ 📜 Μεταγραφή των πράξεων ¦ 📜 Препис на актове
+💎 Trésors ¦ 💎 Θησαυροί ¦ 💎 Съкровища
+📊 Données et idées ¦ 📊 Δεδομένα και ιδέες ¦ 📊 Данни и идеи
+🧭 Menus, colonne et barres ¦ 🧭 Μενού, στήλη και γραμμές εργαλείων ¦ 🧭 Менюта, странична колона и ленти
+🗺 Cartes et lieux ¦ 🗺 Χάρτες και τόποι ¦ 🗺 Карти и места
+📊 Arbres et diagrammes ¦ 📊 Δέντρα και διαγράμματα ¦ 📊 Дървета и диаграми
+🖼 Photos et images ¦ 🖼 Φωτογραφίες και εικόνες ¦ 🖼 Снимки и изображения
+🎬 Son, vidéo et présentations ¦ 🎬 Ήχος, βίντεο και παρουσιάσεις ¦ 🎬 Звук, видео и презентации
+📐 Documents et mise en page ¦ 📐 Έγγραφα και διάταξη σελίδας ¦ 📐 Документи и оформление на страницата
+🗂 Sources et archives ¦ 🗂 Πηγές και αρχεία ¦ 🗂 Източници и архиви
+⚖️ Dossiers et cousinade ¦ ⚖️ Φάκελοι και οικογενειακή συνάντηση ¦ ⚖️ Досиета и семейно събиране
+👤 Les fiches ¦ 👤 Οι καρτέλες ¦ 👤 Картоните
+🔎 Recherche et listes ¦ 🔎 Έρευνα και λίστες ¦ 🔎 Проучване и списъци
+🎲 Jeux ¦ 🎲 Παιχνίδια ¦ 🎲 Игри
+📚 Recueils, artistes et site ¦ 📚 Συλλογές, καλλιτέχνες και ιστότοπος ¦ 📚 Сборници, художници и сайт
+🏠 Tableau de bord et outils ¦ 🏠 Πίνακας ελέγχου και εργαλεία ¦ 🏠 Табло и инструменти
+⚙️ Autres écrans ¦ ⚙️ Άλλες οθόνες ¦ ⚙️ Други екрани
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — εμφανίζεται σε όλες τις καρτέλες (ρυθμισμένο στις Ρυθμίσεις) ¦ — показва се на всички картони (зададено в Настройки)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Πώς να δείξω το δέντρο σε έναν ηλικιωμένο (λειτουργία για παππούδες); ¦ Как да покажа дървото на възрастен човек (режим за баба и дядо)?
+Mode grand-parent : lecture seule ¦ Λειτουργία για παππούδες: μόνο ανάγνωση ¦ Режим за баба и дядо: само за четене
+Sénégal et Gambie ¦ Σενεγάλη και Γκάμπια ¦ Сенегал и Гамбия
+Haïti et République dominicaine ¦ Αϊτή και Δομινικανή Δημοκρατία ¦ Хаити и Доминиканска република
+Malaisie, Singapour et Brunei ¦ Μαλαισία, Σιγκαπούρη και Μπρουνέι ¦ Малайзия, Сингапур и Бруней
+Israël et Palestine ¦ Ισραήλ και Παλαιστίνη ¦ Израел и Палестина
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Χώρες του Κόλπου (Σαουδική Αραβία, Εμιράτα, Κουβέιτ, Μπαχρέιν, Κατάρ, Ομάν) ¦ Страни от Персийския залив (Саудитска Арабия, ОАЕ, Кувейт, Бахрейн, Катар, Оман)
+Afrique du Sud et Lesotho ¦ Νότια Αφρική και Λεσότο ¦ Южна Африка и Лесото
+Jersey et Guernesey ¦ Τζέρσεϊ και Γκέρνζι ¦ Джърси и Гърнзи
+Samoa américaines, Guam et Mariannes ¦ Αμερικανική Σαμόα, Γκουάμ και Μαριάνες ¦ Американска Самоа, Гуам и Марианските острови
+Voir lesquels sont prêts ¦ Δες ποια είναι έτοιμα ¦ Виж кои са готови
+Tout ce continent (≈ {s}) ¦ Όλη αυτή η ήπειρος (≈ {s}) ¦ Целият този континент (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Καμία χώρα αυτής της ηπείρου δεν είναι ακόμη διαθέσιμη στο διαδίκτυο. ¦ Още няма нито една държава от този континент онлайн.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ {n} χώρες δεν είναι ακόμη διαθέσιμες στο διαδίκτυο: μένουν έξω. ¦ Държави, които още не са онлайн: {n}. Те се пропускат.
+=date avec une année à deux chiffres ¦ ημερομηνία με διψήφιο έτος|ημερομηνίες με διψήφιο έτος ¦ дата с двуцифрена година|дати с двуцифрена година
+=diagramme ¦ διάγραμμα|διαγράμματα ¦ диаграма|диаграми
+=graphique ¦ γράφημα|γραφήματα ¦ графика|графики
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Η βάση μπαίνει στην άκρη για 30 ημέρες: μπορείς να την επαναφέρεις. Μετά από αυτό το διάστημα σβήνεται. Τα πολυμέσα δεν επηρεάζονται. ¦ Базата се пази отделно 30 дни: можеш да я върнеш. След този срок тя се изтрива. Медиите не се засягат.
+Supprimer la base « {name} » ? ¦ Διαγραφή της βάσης «{name}»; ¦ Да се изтрие ли базата „{name}“?
+Supprimer la base (gardée 30 jours) ¦ Διαγραφή της βάσης (διατηρείται 30 ημέρες) ¦ Изтрий базата (пази се 30 дни)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Η εφαρμογή δεν μπορεί πια να το διαβάσει. Να το τελευταίο σου καλό αντίγραφο, που ελέγχθηκε μόλις τώρα. ¦ Приложението вече не може да я прочете. Ето последното ти изправно копие, проверено току-що.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ Το άτομο «{b}» θα συγχωνευτεί με το «{a}»: ό,τι το αφορά περνά στο «{a}» και μετά η καρτέλα του εξαφανίζεται. Θα μπορείς να το αναιρέσεις. ¦ „{b}“ ще бъде обединен с „{a}“: всичко, свързано с този картон, преминава към „{a}“, след което самият картон изчезва. Ще можеш да отмениш.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Ζώο: φροντίδα, μέρος της «Υγείας» (υπενθυμίσεις, αποπαρασιτώσεις, θεραπεία, εξετάσεις, τροφή) ¦ 🩺 Животно: грижи, част от „Здраве“ (напомняния, обезпаразитяване, лечение, изследвания, храна)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ ειδοποίηση από πριν · ✗ σύνδεση όταν κάνεις κλικ ¦ ✓ предупреждение предварително · ✗ връзка, когато щракнеш
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Για τα ζώα που ζουν έξω: ο καιρός των επόμενων ημερών, που ζητείται με ένα κλικ, και ειδοποίηση για ζέστη ή παγετό. ¦ За животните, които живеят навън: времето за следващите дни, поискано с щракване, и сигнал за жега или мраз.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : γωνίες σχεδόν ορθές, λεπτές γραμμές, ελαφριά υφή χαρτιού πίσω από τις σελίδες. Για το κρεμ φόντο, διάλεξε το θέμα «Χάρτινο αρχείο» (Ρυθμίσεις → Θέμα και χρώματα → Θέμα). ¦ : почти прави ъгли, тънки линии, лека зърнистост на хартия зад страниците. За кремав фон избери темата „Хартиен архив“ (Настройки → Тема и цветове → Тема).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Ενεργοποίησε το τετραγωνάκι 🎧 Άκου (Ρυθμίσεις → Μενού και στήλη → Κουμπιά στο πάνω μέρος). ¦ Включи квадратчето 🎧 Слушай (Настройки → Менюта и колона → Бутони горе).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Επηρεάζει τα εσωτερικά περιθώρια και την απόσταση ανάμεσα στα μπλοκ. 100 % = όπως πριν. Το «Μέγεθος γραμμάτων» στο «Θέμα και χρώματα» μένει ξεχωριστό και προστίθεται· μια αριστερή στήλη ρυθμισμένη σε «Συμπαγής» (καρτέλα Στήλη) κρατά το δικό της μέγεθος: η Πυκνότητα δεν την αγγίζει. ¦ Действа върху вътрешните полета и разстоянието между блоковете. 100 % = както преди. „Размер на шрифта“ от „Тема и цветове“ остава отделно и се добавя; лява колона, настроена на „Компактно“ (раздел Колона), запазва собствения си размер: Плътност не я засяга.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Δεν έχεις ακόμα δικά σου σχήματα. Δημιούργησε ένα στις Ρυθμίσεις → Πορτρέτα και άβαταρ → «＋ Νέο σχήμα…», ή στα «Τα σχήματά μου» ενός πίνακα. ¦ Засега нямаш собствени фигури. Създай фигура в Настройки → Портрети и аватари → „＋ Нова фигура…“ или в „Моите фигури“ на някое табло.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Μπροστά κατά {time} (ρυθμίζεται στις Ρυθμίσεις → Προβολή και αναπαραγωγή) ¦ Напред с {time} (настройва се в Настройки → Визуализатор и плейър)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Απαλό μπλε = όπως πριν · γκρι · το κύριο χρώμα (ακολουθεί αν το αλλάξεις) · σέπια · το χρώμα των γραμμών του θέματός σου (✎ Τα θέματά μου) · ένα δικό σου χρώμα. ¦ Бледосиньо = както преди · сиво · основният цвят (следва го, ако го смениш) · сепия · цветът на линиите в твоята тема (✎ Моите теми) · твой собствен цвят.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Αυτό που φαίνεται πίσω από τα μπλοκ, σε όλες τις σελίδες. Το φόντο μένει πολύ απαλό για να μην ενοχλεί ποτέ την ανάγνωση· το χρώμα του χαρτιού προέρχεται από το θέμα. ¦ Това, което се вижда зад блоковете на всички страници. Фонът остава много блед, за да не пречи никога на четенето; цветът на хартията идва от темата.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Είναι επίσης τα χρώματα των στρογγυλών πορτρέτων (Ρυθμίσεις → Πορτρέτα και άβαταρ: μενού επιλογής, λίστες). Αν τα αλλάξεις εδώ, αλλάζουν παντού. ¦ Това са и цветовете на кръглите портрети (Настройки → Портрети и аватари: меню за избор, списъци). Ако ги промениш тук, те се променят навсякъде.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Αυτό το προχωρημένο εργαλείο δεν υπάρχει στη λειτουργία παππού και γιαγιάς. ¦ Този инструмент за напреднали го няма в режима за баба и дядо.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Πυκνότητα: αραιή, κανονική ή συμπαγής (η ίδια ρύθμιση με τις Ρυθμίσεις → Σχήματα και μεγέθη → Πυκνότητα· υπήρχε ήδη) ¦ Плътност: разредена, нормална или компактна (същата настройка като Настройки → Форми и размери → Плътност; вече съществуваше)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Οι χοντρές γραμμές χωρίζουν καθαρά τα μπλοκ (χρήσιμο αν δεν βλέπεις καλά)· οι λεπτές ελαφραίνουν τις σελίδες που είναι γεμάτες πλαίσια. Το χρώμα τους ακολουθεί τα χρώματα του «Θέμα και χρώματα»· ένα δικό σου θέμα με δικές του γραμμές (Ρυθμίσεις → Θέμα και χρώματα → Θέμα) κρατά τις δικές του. ¦ Дебелите линии ясно разделят блоковете (полезно, ако виждаш зле); тънките линии правят по-леки страниците с много рамки. Цветът им следва цветовете от „Тема и цветове“; твоя тема със собствени линии (Настройки → Тема и цветове → Тема) запазва своите.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Παίρνει το κύριο χρώμα του «Θέμα και χρώματα» (το κόκκινο γίνεται απαλό κόκκινο). Το έντονο χρώμα δεν γίνεται να σου ξεφύγει· το απαλό αφήνει να διαβάζονται τα γκρίζα και τα σήματα. ¦ Взема основния цвят от „Тема и цветове“ (червеното става бледочервено). Плътният цвят няма как да се пропусне; бледият цвят оставя сивите тонове и значките да се четат.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Βρίσκεται πάνω δεξιά, για όποιο άτομο ανοίγει αυτή τη γενεαλογία (η θέση του: Ρυθμίσεις → Μενού και στήλη → Κουμπιά στο πάνω μέρος). ¦ Намира се горе вдясно за всеки, който отвори тази генеалогия (мястото му: Настройки → Менюта и колона → Бутони горе).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Ποτέ στον ιστότοπο, στην κοινοποίηση με την οικογένεια, στα πακέτα, στα βιβλία, στη λειτουργία παππού και γιαγιάς ούτε στα παιχνίδια. ¦ Никога в уебсайта, при споделяне със семейството, в пакетите, книгите, режима за баба и дядо или игрите.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Η αριθμομηχανή ανοίγει και με {x} (αλλάζει στις Ρυθμίσεις → Συντομεύσεις). Η θέση της ανάμεσα στα πάνω κουμπιά: Ρυθμίσεις → Μενού και στήλη → Κουμπιά στο πάνω μέρος. ¦ Калкулаторът се отваря и с {x} (сменя се в Настройки → Преки пътища). Мястото му сред бутоните горе: Настройки → Менюта и колона → Бутони горе.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Το ύψος και το περιθώριο των κουμπιών: τα μεγάλα πατιούνται πιο εύκολα, ιδίως σε tablet· τα μικρά αφήνουν περισσότερο χώρο στο περιεχόμενο. Το μέγεθος των γραμμάτων παραμένει αυτό του «Θέμα και χρώματα». ¦ Височината и отстъпът на бутоните: големите се уцелват по-лесно, особено на таблет; малките оставят повече място за съдържанието. Размерът на буквите остава този от „Тема и цветове“.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Το ίδιο θέμα μέρα και νύχτα: αυτό που έχει επιλεγεί στη λίστα «Θέμα». ¦ Една и съща тема денем и нощем: избраната в списъка „Тема“.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Το θέμα: ανοιχτό, σκούρο ή σε καθορισμένες ώρες, τα θέματά σου, το κύριο χρώμα, το επιλεγμένο κείμενο και οι γραμμές κύλισης ¦ Темата: светла, тъмна или по зададен час, твоите теми, основният цвят, избраният текст и лентите за превъртане
+Le thème choisi dans la liste « Thème » ¦ Το θέμα που έχει επιλεγεί στη λίστα «Θέμα» ¦ Темата, избрана в списъка „Тема“
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Τα δευτερεύοντα κουμπιά (Ακύρωση, Επεξεργασία, ＋ Προσθήκη…)· το κύριο κουμπί μένει πάντα γεμάτο, στο κύριο χρώμα του «Θέμα και χρώματα». ¦ Второстепенните бутони (Отказ, Редактирай, ＋ Добави…); основният бутон винаги остава запълнен с основния цвят от „Тема и цветове“.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ Τα θέματα που προτείνονται στη λίστα «Θέμα»: τσέκαρε αυτά που θα εμφανίζονται και βάλ' τα σε σειρά σύροντας το ⠿ (ή ↑ ↓). Τα θέματα της εφαρμογής δεν διαγράφονται: ξετσέκαρέ τα για να τα κρύψεις. Τα δικά σου (★, στα «✎ Τα θέματά μου») μπορούν να τροποποιηθούν, να μετονομαστούν, να αντιγραφούν και να εξαχθούν. ¦ Темите, предлагани в списъка „Тема“: отметни тези, които да се показват, и ги подреди с влачене на ⠿ (или ↑ ↓). Темите на приложението не се изтриват: махни отметката, за да ги скриеш. Твоите (★, събрани в „✎ Моите теми“) могат да се редактират, преименуват, дублират и експортират.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Οι γραμμές, οι σκιές και οι γωνίες στις καρτέλες των ατόμων και των ζώων: μπλοκ, κουμπιά, πεδία. Η υπόλοιπη εφαρμογή δεν αλλάζει· τα χρώματα και η γραμματοσειρά παραμένουν αυτά του «Θέμα και χρώματα». ¦ Линиите, сенките и ъглите на картоните на хора и животни: блокове, бутони, полета. Останалата част от приложението не се променя; цветовете и шрифтът остават тези от „Тема и цветове“.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Η απόσταση ανάμεσα σε δύο τμήματα είναι διπλάσια από την απόσταση ανάμεσα σε δύο μπλοκ: ακολουθεί το A2 Πυκνότητα. Η λωρίδα παίρνει το κύριο χρώμα του «Θέμα και χρώματα», που έχει πάντα προτεραιότητα. ¦ Разстоянието между два раздела е два пъти по-голямо от разстоянието между два блока: то следва A2 Плътност. Лентата взема основния цвят от „Тема и цветове“, който винаги е с предимство.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Μοντάζ, ήχος, ρετούς, σελιδοποίηση, σχέδιο, παρουσίαση, υπολογιστικά φύλλα, επεξεργασία κειμένου, ιστότοπος…: τα δικά σου πλήκτρα, εργαλείο προς εργαλείο. ¦ Монтаж, звук, ретуш, оформление на страници, рисуване, презентация, електронни таблици, текстообработка, уебсайт…: твоите собствени клавиши, инструмент по инструмент.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ Δεν υπάρχει ξενάγηση στη λειτουργία παππού και γιαγιάς: γύρνα στην πλήρη λειτουργία (κουμπί πάνω) και μετά ❓ Βοήθεια → «▶ Ξενάγηση». ¦ Няма обиколка с екскурзовод в режима за баба и дядо: върни се в пълния режим (бутонът горе), после ❓ Помощ → „▶ Обиколка с екскурзовод“.
+Pas en mode consultation ni en mode grand-parent. ¦ Όχι στη λειτουργία προβολής ούτε στη λειτουργία παππού και γιαγιάς. ¦ Не и в режим на разглеждане, нито в режима за баба и дядо.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Για ένα άτομο που δεν είναι ακόμα στη βάση, ή για να ξεκινήσεις από μια καρτέλα και να αλλάξεις μια λεπτομέρεια. Οι ιστότοποι ανοίγουν στο πρόγραμμα περιήγησής σου· ποιοι είναι και με ποια σειρά ρυθμίζεται στις Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Διαδίκτυο. ¦ За човек, който още не е в базата, или за да тръгнеш от картон и да промениш някоя подробност. Сайтовете се отварят в твоя браузър; кои са и в какъв ред се настройва в Настройки → Картони на хора и животни → Интернет.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Πιάνει ύψος· χωρίς φωτογραφία, η λωρίδα παίρνει το κύριο χρώμα (Ρυθμίσεις → Θέμα και χρώματα). ¦ Заема повече височина; без снимка лентата взема основния цвят (Настройки → Тема и цветове).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Θέματα, χρώμα, τυπογραφία, σειρά των μενού και σειρά των λιστών. Όλα φυλάγονται σε αυτό το πρόγραμμα περιήγησης. ¦ Теми, цвят, типография, ред на менютата и ред на списъците. Всичко се пази в този браузър.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Ρύθμισέ τους στις Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Διαδίκτυο. ¦ Настрой ги в Настройки → Картони на хора и животни → Интернет.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Η ρύθμιση αποθηκεύτηκε για όλες τις καρτέλες (εξαίρεση γίνεται στις Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Διαδίκτυο). ¦ Настройката е запазена за всички картони (възможно е изключение в Настройки → Картони на хора и животни → Интернет).
+Selon le thème ¦ Ανάλογα με το θέμα ¦ Според темата
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Το θέμα «{name}» δημιουργήθηκε: βρίσκεται στη λίστα «Θέμα», στα «✎ Τα θέματά μου». ¦ Темата „{name}“ е създадена: тя е в списъка „Тема“, в „✎ Моите теми“.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Το θέμα «{name}» εισήχθη: διάλεξέ το στη λίστα «Θέμα». ¦ Темата „{name}“ е импортирана: избери я в списъка „Тема“.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Ένα θέμα ορίζει τα χρώματα όλης της εφαρμογής: το κύριο χρώμα, το φόντο της σελίδας, των πάνελ, των καρτών και των κεφαλίδων τους, το κείμενο και τις γραμμές που τα περιβάλλουν (χρώμα και πάχος). Δημιούργησε το δικό σου από ένα υπάρχον θέμα: προστίθεται στη λίστα «Θέμα», στα «✎ Τα θέματά μου». ¦ Темата определя цветовете на цялото приложение: основния цвят, фона на страницата, панелите, картите и техните заглавни части, текста и ограждащите линии (цвят и дебелина). Създай своя тема от съществуваща: тя се добавя в списъка „Тема“, в „✎ Моите теми“.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Μια λωρίδα στο κύριο χρώμα (αυτό του «Θέμα και χρώματα»), με τον τίτλο στα λευκά. ¦ Лента в основния цвят (този от „Тема и цветове“), заглавие в бяло.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Μια φωτογραφία ζωντανεύει την καρτέλα. Χωρίς αυτήν, τη θέση της παίρνουν τα αρχικά (η λωρίδα παίρνει το κύριο χρώμα του «Θέμα και χρώματα»). ¦ Снимката прави картона жив. Без нея мястото ѝ се заема от инициалите (лентата взема основния цвят от „Тема и цветове“).
+le thème, la couleur principale, la police, la taille du texte… ¦ το θέμα, το κύριο χρώμα, η γραμματοσειρά, το μέγεθος του κειμένου… ¦ темата, основният цвят, шрифтът, размерът на текста…
+tes thèmes et leur ordre ¦ τα θέματά σου και η σειρά τους ¦ твоите теми и техният ред
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Το αρχείο είναι έτοιμο: στοιχεία: {n} ({p} από το δέντρο σου) ¦ 📤 Файлът е готов: {n} елемента ({p} от твоето дърво)
+📤 Partager « {n} » ¦ 📤 Κοινοποίηση «{n}» ¦ 📤 Сподели „{n}“
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Διαχείριση θεμάτων ({n}) ¦ ⚙️ Управление на темите ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Άτομο αρ. 1 (Sosa 1): <b>{name}</b>{why}. Για να διαλέξεις άλλο: Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Αριθμοί και κλείδωμα. ¦ ⭐ Човек № 1 (Sosa 1): <b>{name}</b>{why}. За да избереш друг: Настройки → Картони на хора и животни → Номера и заключване.
+📤 Partager, imprimer — « {name} » ¦ 📤 Κοινοποίηση, εκτύπωση — «{name}» ¦ 📤 Сподели, отпечатай — „{name}“
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Καλάθια → 📤 Κοινοποίηση → Αποστολή σε λογαριασμό του οικογενειακού ιστότοπου ¦ 🧺 Кошници → 📤 Сподели → Изпрати на профил на семейния сайт
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Δεν υπάρχει άτομο αρ. 1 (Sosa): διάλεξέ το στις Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Αριθμοί και κλείδωμα. ¦ Няма човек № 1 (Sosa): избери го в Настройки → Картони на хора и животни → Номера и заключване.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Δεν υπάρχει άτομο αρ. 1 (Sosa): διάλεξέ το πρώτα (Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Αριθμοί και κλείδωμα). ¦ Няма човек № 1 (Sosa): първо го избери (Настройки → Картони на хора и животни → Номера и заключване).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Διάλεξε πρώτα τον de cujus σου (Sosa αρ. 1): Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Αριθμοί και κλείδωμα. ¦ Първо избери своя de cujus (Sosa № 1): Настройки → Картони на хора и животни → Номера и заключване.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Το μπλοκ τακτοποιείται όπως τα υπόλοιπα: Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Τμήματα και ενότητες. ¦ Блокът се подрежда като останалите: Настройки → Картони на хора и животни → Раздели и блокове.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Οι φάκελοι κληρονομιάς δεν εμφανίζονται στη λειτουργία προβολής ούτε στη λειτουργία παππού και γιαγιάς. ¦ Наследствените преписки не се показват в режим на разглеждане, нито в режима за баба и дядо.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Η καρτέλα «🐾 Παρακολούθηση ζώων» είναι κρυμμένη. Για να την εμφανίσεις: Ρυθμίσεις → Μενού και στήλη → Μενού. ¦ Разделът „🐾 Проследяване на животни“ е скрит. За да го покажеш: Настройки → Менюта и колона → Меню.
+Ouvrir les réglages (Thème et couleurs) ¦ Άνοιγμα των ρυθμίσεων (Θέμα και χρώματα) ¦ Отвори настройките (Тема и цветове)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Πολλές χρήσεις μαζί: Ρυθμίσεις → Μενού και στήλη → Οθόνες που εμφανίζονται. ¦ Няколко употреби едновременно: Настройки → Менюта и колона → Показвани екрани.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Μπορείς να αλλάξεις γνώμη: Ρυθμίσεις → Μενού και στήλη → Οθόνες που εμφανίζονται → «⚖️ Πού φυλάγονται οι φάκελοι». Οι φάκελοι που έχουν ήδη ανοιχτεί δεν μετακινούνται από μόνοι τους. ¦ Ще можеш да промениш решението си: Настройки → Менюта и колона → Показвани екрани → „⚖️ Къде се пазят преписките“. Вече отворените преписки не се преместват сами.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ «Οι ιστότοποι μου» στην Αναζήτηση στο διαδίκτυο (Ρυθμίσεις → Καρτέλες ατόμων και ζώων → Διαδίκτυο) ¦ „Моите сайтове“ в Търси в интернет (Настройки → Картони на хора и животни → Интернет)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Τίποτα δεν είναι οριστικό: Ρυθμίσεις → Μενού και στήλη → Οθόνες που εμφανίζονται. ¦ ℹ️ Нищо не е окончателно: Настройки → Менюта и колона → Показвани екрани.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Παρακολούθηση πτήσεων: χωρίς κλειδί, 500 αιτήματα την ημέρα. Ένα δωρεάν κλειδί δίνει περισσότερα. ¦ Проследяване на полети: без ключ – 500 заявки на ден. Безплатен ключ дава повече.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Στο adsb.lol/mmb: δημιούργησε το κλειδί σου. Όνομα της κεφαλίδας: x-api-key. ¦ В adsb.lol/mmb: създай своя ключ. Име на заглавката: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Συνδέσου στο Mapillary, άνοιξε το «Developers», καταχώρισε μια εφαρμογή και αντίγραψε το «Client Token» (MLY|…). Πρέπει να έχεις συμπληρώσει τα 16 χρόνια. ¦ Влез в Mapillary, отвори „Developers“, регистрирай приложение: копирай „Client Token“ (MLY|…). Трябва да имаш навършени 16 години.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ Φωτογραφίες CC BY-SA (εκτός αν το Mapillary αναφέρει κάτι άλλο) ¦ Снимки CC BY-SA (освен ако Mapillary не посочи друго)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Το επί πληρωμή κλειδί του δημόσιου διακομιστή, ή ο δικός σου διακομιστής, δωρεάν και χωρίς κλειδί ¦ Платеният ключ за публичния сървър или твой собствен сървър, безплатен и без ключ
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Δημόσιος διακομιστής: αγόρασε ένα κλειδί στο portal.libretranslate.com. Ο διακομιστής σου: αρκεί η διεύθυνσή του, χωρίς κλειδί. ¦ Публичен сървър: купи ключ от portal.libretranslate.com. Твой сървър: достатъчен е адресът му, без ключ.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Όσα στέλνονται και οι απαντήσεις διατηρούνται 30 ημέρες για τον έλεγχο καταχρήσεων (εκτός από «μηδενική διατήρηση» ή νομική υποχρέωση) ¦ Изпратеното и отговорите се пазят 30 дни за следене за злоупотреби (освен при „нулево съхранение“ или задължение по закон)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Ανάλογα με το πακέτο σου, όσα στέλνεις μπορεί να χρησιμοποιηθούν για εκπαίδευση: έλεγξέ το και αρνήσου το στον λογαριασμό σου στο Mistral. Τα μοντέλα «labs» μπορούν πάντα να τα χρησιμοποιούν: η εφαρμογή τα αποκλείει. ¦ Според твоя план изпратеното от теб може да се използва за обучение: провери и откажи в профила си в Mistral. Моделите „labs“ винаги могат да го използват: приложението ги изключва.
+Remis en place ¦ Επανήλθε στη θέση του ¦ Върнато на място
+📎 Une photo de l’acte (facultatif) ¦ 📎 Μια φωτογραφία της πράξης (προαιρετικό) ¦ 📎 Снимка на акта (по желание)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Ζώο: αναπαραγωγή (οίστρος, γέννα, ωοτοκία, άρμεγμα) ¦ 🐣 Животно: размножаване (разгонване, котило, снасяне, доене)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Ζώο: κάθε μέρα (ηλικία, βόλτες, εκπαίδευση, φύλαξη, αφίσα) ¦ 🏡 Животно: всекидневие (възраст, разходки, дресировка, гледане, обява)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Ένα σκούρο θέμα βάζει όλη την εφαρμογή σε σκοτεινή λειτουργία (ανοιχτόχρωμο κείμενο σε σκούρο φόντο), όπως το θέμα «Σκούρο». ¦ Тъмната тема превключва цялото приложение в тъмен режим (светъл текст на тъмен фон), както темата „Тъмен“.
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Φωτογραφίες του δρόμου κοντά σε έναν τόπο ή ένα σπίτι. Στέλνεται: μια θέση. ¦ Улични снимки близо до дадено място или къща. Изпраща се: местоположение.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Το όνομα και το εικονίδιο εμφανίζονται στην επάνω γραμμή. Για να τακτοποιήσεις ή να κρύψεις την καρτέλα ανάμεσα στις άλλες: Ρυθμίσεις → Μενού και στήλη → Μενού. ¦ Името и иконата се показват в горната лента. За да подредиш или скриеш раздела сред останалите: Настройки → Менюта и колона → Меню.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Αυτό το σημειωματάριο είναι κλειδωμένο: άνοιξέ το με τον κωδικό ανάκτησής σου ή με το φύλλο σου (Ρυθμίσεις → Αυτόματο αντίγραφο ασφαλείας). Τίποτα δεν άλλαξε. ¦ Тази тетрадка е заключена: отвори я с резервната си парола или с листа си (Настройки → Автоматично резервно копие). Нищо не е променено.
+Le parcours scolaire ¦ Η σχολική πορεία ¦ Училищният път
+Valeur des objets ¦ Η αξία των αντικειμένων ¦ Стойност на вещите

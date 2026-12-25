@@ -74,8 +74,8 @@
 .pv-w-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--line, #eceff2); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .pv-w-row span { display: grid; min-width: 0; }
 .pv-w-row b, .pv-w-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pv-av { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 12px; font-weight: 700; color: #fff; background: #8a919c; }
-.pv-av.is-m { background: #3b74c9; }
+.pv-av { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 12px; font-weight: 700; color: #000; background: #8a919c; }
+.pv-av.is-m { background: #3b74c9; color: #fff; }
 .pv-av.is-f { background: #d1528d; }
 /* 🛡 Vue solidité des arbres : couleur, épaisseur et style des traits (la forme reste celle du design) */
 .lc-sol-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 12px; font-size: 12.5px; border-bottom: 1px solid var(--line, #e3e6ea); background: var(--card-bg, #fff); }
@@ -109,8 +109,8 @@
     .pv-cert-seg button { flex: 1 1 auto; }
 }
 :root[data-theme="dark"] { --pv-proved: #4cc27d; --pv-probable: #6ea8ff; --pv-supposed: #e2b33c; --pv-unsourced: #8c95a3; --pv-refuted: #ff7a7a; }
-:root[data-theme="dark"] .pv-av { color: #0f1218; background: #a7b0bf; }
-:root[data-theme="dark"] .pv-av.is-m { background: #7fa6f5; }
+:root[data-theme="dark"] .pv-av { color: #000; background: #a7b0bf; }
+:root[data-theme="dark"] .pv-av.is-m { background: #7fa6f5; color: #000; }
 :root[data-theme="dark"] .pv-av.is-f { background: #f08bbb; }
 /* ═════ Mode sombre automatique (scripts/build-dark-css.py, ne pas modifier à la main) ═════ */
 /* ═════ fin du mode sombre automatique ═════ */

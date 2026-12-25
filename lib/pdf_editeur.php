@@ -66,7 +66,7 @@ function pdf_project_get(PDO $pdo, int $id): array
         $q = $pdo->prepare("SELECT id, title, filename, media_type FROM media WHERE id IN ($in)"); $q->execute($ids);
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $m) { $media[(string) $m['id']] = ['id' => (int) $m['id'], 'title' => (string) $m['title'], 'filename' => (string) $m['filename'], 'media_type' => (string) $m['media_type'], 'exists' => $m['filename'] !== '' && is_file(MEDIA_DIR . '/' . basename((string) $m['filename']))]; }
     }
-    return ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'updated_at' => (string) $r['updated_at'], 'project' => $d, 'media' => (object) $media];
+    return ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'updated_at' => (string) $r['updated_at'], 'rev' => vl_rev($pdo, 'pdf_projects', $id), 'project' => $d, 'media' => (object) $media];
 }
 
 /** une annotation : sorte connue, nombres bornés, couleur #rrggbb, texte borné, image (signature) en PNG intégré */
@@ -134,6 +134,7 @@ function pdf_project_save(PDO $pdo, array $d): array
     $thumb = (string) ($d['thumb'] ?? '');
     if ($thumb !== '' && (strlen($thumb) > 300000 || !preg_match('#^data:image/(jpeg|png);base64,[A-Za-z0-9+/=]+$#', $thumb))) { $thumb = ''; }
     $media = (int) ($p['sources'][0]['media_id'] ?? 0);
+    $kept = vl_check($pdo, 'pdf_projects', $id, $d);
     if ($id) {
         $s = $pdo->prepare('UPDATE pdf_projects SET name=?, media_id=?, thumb=?, pages=?, data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?');
         $s->execute([$name, $media, $thumb, count($p['pages']), $json, $id]);
@@ -143,7 +144,7 @@ function pdf_project_save(PDO $pdo, array $d): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'pdf_project', $id, 'update', 'Éditeur de PDF : projet « ' . $name . ' » enregistré');
-    return ['id' => $id, 'name' => $name];
+    return ['id' => $id, 'name' => $name, 'rev' => vl_rev($pdo, 'pdf_projects', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function pdf_project_rename(PDO $pdo, array $d): array
@@ -151,9 +152,10 @@ function pdf_project_rename(PDO $pdo, array $d): array
     pdf_projects_ensure($pdo);
     $id = safe_int($d['id'] ?? 0); $name = pdf_project_name($d['name'] ?? '');
     if ($name === '') { throw new LcndaBadInput('Donne un nom au projet.'); }
+    $avant = vl_rev($pdo, 'pdf_projects', $id);
     $s = $pdo->prepare('UPDATE pdf_projects SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$name, $id]);
     if (!$s->rowCount()) { throw new RuntimeException('Projet introuvable.'); }
-    return ['id' => $id, 'name' => $name];
+    return ['id' => $id, 'name' => $name, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'pdf_projects', $id)];
 }
 
 function pdf_project_delete(PDO $pdo, array $d): array

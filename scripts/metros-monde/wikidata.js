@@ -18,7 +18,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const UA = 'LCNDA-metros-monde/1.0 (+https://github.com/victorbaissait/lcnda; genealogy app, one request at a time)';
+const UA = 'LCNDA-metros-monde/1.0 (open-source genealogy app, one request at a time)';
 const SPARQL = 'https://query.wikidata.org/sparql';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const STATION_CLASSES = {Q55488: 'gare', Q55678: 'halte', Q4663385: 'gare', Q928830: 'metro', Q1793804: 'gare', Q22808403: 'metro', Q2175765: 'tram'};

@@ -308,25 +308,52 @@ function svk_translate(PDO $pdo, array $d): array
 
 /* ═════════ 📚 Zotero ═════════ */
 
+/* Zotero peut demander une pause (« Backoff » ou « Retry-After ») : rien ne repart avant, même après avoir fermé l'app. */
+function svk_zotero_file(): string { return SHARED_DATA_DIR . '/zotero-pause.json'; }
+function svk_zotero_memo(): array { $j = json_decode((string) @file_get_contents(svk_zotero_file()), true); return is_array($j) ? $j : []; }
+function svk_zotero_memo_save(array $m): void
+{
+    if (!is_dir(SHARED_DATA_DIR)) { @mkdir(SHARED_DATA_DIR, 0700, true); }
+    @file_put_contents(svk_zotero_file(), (string) json_encode($m), LOCK_EX);
+}
+/** combien de secondes de pause il reste */
+function svk_zotero_wait(): int { return max(0, (int) (svk_zotero_memo()['until'] ?? 0) - time()); }
+/** une demande à Zotero : jamais pendant une pause ; la pause demandée par la réponse est retenue en entier */
+function svk_zotero_http(array $o, bool $sending = false): array
+{
+    $say = static fn(int $s): string => $sending ? i18n_t('Zotero demande de faire une pause : relance l’envoi dans {s} secondes.', ['s' => (string) $s]) : i18n_t('Zotero demande de faire une pause : relance la relecture dans {s} secondes.', ['s' => (string) $s]);
+    if (($left = svk_zotero_wait()) > 0) { throw new RuntimeException($say($left)); }
+    $r = svk_http($o);
+    $s = max((int) ($r['headers']['backoff'] ?? 0), $r['code'] === 429 || $r['code'] === 503 ? (int) ($r['headers']['retry-after'] ?? 0) : 0);
+    if ($r['code'] === 429 && $s < 1) { $s = 60; } // « trop de demandes » sans durée : une minute
+    if ($s > 0) { svk_zotero_memo_save(['until' => time() + min($s, 86400)] + svk_zotero_memo()); }
+    if ($r['code'] === 429) { throw new RuntimeException($say($s)); }
+    return $r;
+}
+
 function svk_zotero_pull(PDO $pdo, array $d): array
 {
     $key = svk_get_key($pdo, 'zotero'); $o = svk_options($pdo)['zotero'];
     if ($key === null || $o['lib_id'] === '') { throw new LcndaBadInput(i18n_t('Zotero est éteint : mets ta clé dans « 🔑 Mes clés » et ton numéro d’utilisateur dans les réglages du service.')); }
     $project = (int) ($d['project_id'] ?? 0); if ($project <= 0) { throw new LcndaBadInput(i18n_t('Ouvre d’abord un projet de l’Atelier de recherche.')); }
     require_once __DIR__ . '/atelier.php';
-    $all = []; $start = 0; $total = null;
+    // après une pause, la relecture reprend où elle s'était arrêtée (les plus anciennes références d'abord : l'ordre ne bouge pas)
+    $where = $o['library'] . '/' . $o['lib_id'] . '/' . $project;
+    $all = []; $start = (int) (svk_zotero_memo()['resume'][$where] ?? 0); $total = null; $pause = 0;
     for ($page = 0; $page < 50; $page++) {
-        $url = svk_base('https://api.zotero.org/' . ($o['library'] === 'group' ? 'groups' : 'users') . '/' . $o['lib_id'] . '/items/top') . '?' . http_build_query(['format' => 'csljson', 'limit' => 100, 'start' => $start]);
-        $r = svk_http(['url' => $url, 'hosts' => ['api.zotero.org'], 'max' => 8 * 1024 * 1024, 'timeout' => 30, 'headers' => ['Zotero-API-Version: 3', 'Zotero-API-Key: ' . $key, 'Accept: application/json']]);
-        if ($r['code'] === 429) { throw new RuntimeException(i18n_t('Zotero demande d’attendre {s} secondes avant de relire.', ['s' => (string) max(1, (int) ($r['headers']['retry-after'] ?? $r['headers']['backoff'] ?? 60))])); }
+        $url = svk_base('https://api.zotero.org/' . ($o['library'] === 'group' ? 'groups' : 'users') . '/' . $o['lib_id'] . '/items/top') . '?' . http_build_query(['format' => 'csljson', 'limit' => 100, 'start' => $start, 'sort' => 'dateAdded', 'direction' => 'asc']);
+        $r = svk_zotero_http(['url' => $url, 'hosts' => ['api.zotero.org'], 'max' => 8 * 1024 * 1024, 'timeout' => 30, 'headers' => ['Zotero-API-Version: 3', 'Zotero-API-Key: ' . $key, 'Accept: application/json']]);
         $j = svk_json($r);
         $items = isset($j['items']) && is_array($j['items']) ? $j['items'] : (array_is_list($j) ? $j : []);
         $total ??= (int) ($r['headers']['total-results'] ?? count($items));
         foreach ($items as $it) { if (is_array($it)) { $all[] = $it; } }
         $start += 100;
         if (!$items || $start >= $total || count($all) >= 5000) { break; }
-        if (!empty($r['headers']['backoff'])) { sleep(min(5, (int) $r['headers']['backoff'])); }
+        if (($s = svk_zotero_wait()) > 5) { $pause = $s; break; } // jamais de longue attente ici : on s'arrête et on dit quand relancer
+        if ($s > 0) { sleep($s); } // courte : attendue en entier
     }
+    $memo = svk_zotero_memo(); unset($memo['resume'][$where]); if ($pause) { $memo['resume'][$where] = $start; }
+    svk_zotero_memo_save($memo);
     $seenAll = json_decode((string) ($pdo->query("SELECT value FROM app_settings WHERE key='" . SVK_ZOTERO_KEY . "'")->fetchColumn() ?: ''), true);
     $seenAll = is_array($seenAll) ? $seenAll : [];
     $seen = array_flip((array) ($seenAll[(string) $project] ?? []));
@@ -340,6 +367,7 @@ function svk_zotero_pull(PDO $pdo, array $d): array
     $seenAll[(string) $project] = array_values(array_slice(array_merge(array_keys($seen), $newIds), -20000));
     $pdo->prepare('INSERT INTO app_settings(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP')->execute([SVK_ZOTERO_KEY, json_encode($seenAll)]);
     return ['read' => count($all), 'added' => (int) ($res['count'] ?? 0), 'already' => count($all) - count($new),
+        'pause' => $pause, 'pause_text' => $pause ? i18n_t('Zotero demande de faire une pause : relance la relecture dans {s} secondes.', ['s' => (string) $pause]) : '',
         'source' => ['name' => 'Zotero', 'url' => 'https://www.zotero.org/', 'licence' => 'conditions du service', 'licence_url' => 'https://www.zotero.org/support/terms/terms_of_service']];
 }
 
@@ -459,7 +487,7 @@ function svk_test(PDO $pdo, string $id): array
             case 'libretranslate': $r = svk_translate($pdo, ['what' => 'languages']); return ['ok' => (bool) $r['languages'], 'message' => i18n_t('{n} langues proposées.', ['n' => (string) count($r['languages'])])];
             case 'zotero':
                 $url = svk_base('https://api.zotero.org/keys/current');
-                $r = svk_http(['url' => $url, 'hosts' => ['api.zotero.org'], 'headers' => ['Zotero-API-Version: 3', 'Zotero-API-Key: ' . (string) svk_get_key($pdo, 'zotero')], 'max' => 64 * 1024]);
+                $r = svk_zotero_http(['url' => $url, 'hosts' => ['api.zotero.org'], 'headers' => ['Zotero-API-Version: 3', 'Zotero-API-Key: ' . (string) svk_get_key($pdo, 'zotero')], 'max' => 64 * 1024]);
                 svk_json($r); return ['ok' => true, 'message' => i18n_t('Zotero accepte la clé.')];
             case 'escriptorium': $c = svk_escr_cfg($pdo); $m = svk_escr_list($c, 'models/', 3);
                 return ['ok' => true, 'message' => i18n_t('Serveur joint : {n} modèles visibles.', ['n' => (string) count($m)]), 'models' => array_map(static fn($x) => ['pk' => (int) ($x['pk'] ?? 0), 'name' => svk_txt($x['name'] ?? '', 120), 'job' => svk_txt($x['job'] ?? '', 40)], $m)];

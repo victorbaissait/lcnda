@@ -158,7 +158,9 @@
 
     /* ═════════ 18. 📤 Vers tous les outils ═════════ */
     async function send({spec, name = '', id = 0, year = null, anchor = null}) {
-        if (kiosk()) return; const U = root.LCNDA_UI, title = name || spec.o?.title || T('Course animée'), y = Math.floor((year ?? filmOf(spec).to) + 1e-6);
+        if (kiosk()) return;
+        if (ext.titreGarde && !await ext.titreGarde([name, spec.o?.title, spec.o?.subtitle])) return; // un nom de vivant dans le titre : on prévient
+        const U = root.LCNDA_UI, title = name || spec.o?.title || T('Course animée'), y = Math.floor((year ?? filmOf(spec).to) + 1e-6);
         const busy = async (label, fn) => { const old = anchor?.textContent; if (anchor) anchor.disabled = true; const prog = k => { if (anchor) anchor.textContent = `⏳ ${label} ${Math.round(k * 100)} %`; }; prog(0); try { return await fn(prog); } catch (e) { toast(e.message || String(e), 'error'); } finally { if (anchor) { anchor.disabled = false; anchor.textContent = old; } } };
         const run = ({t, kind}) => busy(kind === 'video' ? T('Le film') : T('L’image'), async prog => {
             const s = await share(spec), to = {to: t.key, title: kind === 'video' ? title : `${title} — ${y}`, anchor};

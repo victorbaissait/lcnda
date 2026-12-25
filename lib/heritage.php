@@ -598,8 +598,9 @@ function h_children(PDO $pdo, array $parentIds, bool $blood = false): array
     return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
 }
 
-/** Une personne et ses ascendants (jusqu'à $generations générations au-dessus). $blood : sans le beau-parent ni ses parents (comme h_parents). */
-function h_ancestors(PDO $pdo, int $id, int $generations = 30, bool $blood = false): array
+/** Une personne et ses ascendants (jusqu'à $generations générations au-dessus) : un beau-parent ou un parent d'accueil n'est pas un ancêtre (comme lib/filiation.php).
+ *  L'adoption compte. $blood : false seulement pour qui voudrait aussi les familles par alliance. */
+function h_ancestors(PDO $pdo, int $id, int $generations = 30, bool $blood = true): array
 {
     $seen = [$id => 1]; $level = [$id];
     for ($g = 0; $g < $generations && $level; $g++) {
@@ -1867,6 +1868,9 @@ function offsite_copy_now(PDO $pdo, array $data): never
             [$copied, $failed] = $withMedia ? sa_mirror_media(MEDIA_DIR, $dir . '/media') : [0, []];
             if ($withMedia && function_exists('backup_side_files')) { [$n2, $f2] = sa_mirror_files(backup_side_files($pdo), $dir . '/annexes'); $copied += $n2; $failed = array_merge($failed, $f2); } // photos à trier, objets 3D
             if (!sa_any_locked()) { sa_register_copy(offsite_expand((string) $d['path']), 5); } // 🧾 le registre des factures du cabinet
+            require_once __DIR__ . '/sauvegarde_communs.php'; // 📦 polices importées, réglages proposés, « Mon cabinet »
+            comm_write($dir . '/communs', false);
+            if (!sa_any_locked() && is_file($cab = SHARED_DATA_DIR . '/successoral.json')) { comm_put($dir . '/communs/' . COMM_CABINET, (string) file_get_contents($cab)); }
             if ($failed) {
                 $errors[] = ['dir' => $dir, 'error' => i18n_t('la base est copiée, mais pas tous les médias (place insuffisante ou nom refusé dans ce dossier) : {n} — {names}', ['n' => count($failed), 'names' => implode(', ', array_slice($failed, 0, 5))])];
             }

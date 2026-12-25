@@ -146,7 +146,7 @@
             cols: [{label: 'Branche', key: 'title', val: s => s.title, sort: ['az', 'za']}, {label: 'Partagée le', key: 'at', val: s => s.created_at, sort: ['old', 'recent']}, {label: 'Jusqu’au', key: 'until', val: s => s.open_at || '', sort: ['until', null]},
                 {label: 'Personnes', key: 'people', val: s => Number(s.data?.people) || 0, num: true}, {label: 'Mot de passe', key: 'pw', val: s => (s.data?.locked ? 0 : 1)}, {label: 'État', key: 'state', val: s => (live(s) ? 0 : 1)}],
             row: s => `<tr><td>${s.person_id ? personLink(tr, s.person_id, s.title) : esc(s.title)}</td><td>${when(s.created_at)}</td><td>${esc(dateFr(s.open_at))}</td><td>${Number(s.data?.people) || ''}</td><td>${s.data?.locked ? '🔒 oui' : '— non'}</td><td>${live(s) ? '✅ en cours' : '⌛ expiré'}</td><td>${openBtn('partage')}</td></tr>`,
-            empty: {icon: '🔗', text: 'Aucun partage pour l’instant', hint: 'Partage une branche dans ✨ Trésors → Partager une branche (pour un temps).', action: {label: '🔗 Partager une branche', attrs: 'data-trl-open="partage"'}}});
+            empty: {icon: '🔗', text: 'Aucun partage pour l’instant', hint: 'Partage une branche dans ✨ Trésors → Partager une branche (pour un temps).', action: {label: '📤 Partager une branche', attrs: 'data-trl-open="partage"'}}});
         r.ws.onclick = e => clicks(e, r.ws, '.h-trl');
     };
 

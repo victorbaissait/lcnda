@@ -460,12 +460,14 @@
 
         /* enregistrer le projet */
         const projectData = () => ({v: 1, sources: st.sources.map(s => ({media_id: s.media_id, kind: s.kind})), pages: st.pages.map(({s, p, rot, split, marks, redact}) => ({s, p, rot, split, marks, redact})), form: st.form, opts: {strip: st.strip}});
+        const lu = A().versionLue(rec?.rev); // 🔁 le même projet PDF dans deux fenêtres
         async function saveProject() {
             if (!st.sources.length) return toast(i18n('Ajoute d’abord un PDF ou une image.'), 'error');
             st.name = nameIn.value.trim() || st.name || 'PDF';
             let thumb = ''; try { if (st.pages[0]) thumb = (await thumbOf(st.pages[0])).toDataURL('image/jpeg', .7); } catch (_) {}
             const mark = st.dirty = st.dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
-            const r = await post('pdf_project_write', {op: 'save', id: st.id || 0, name: st.name, project: projectData(), thumb});
+            const r = await lu.save({id: () => st.id || 0, name: () => st.name, send: (i, n, more) => post('pdf_project_write', {op: 'save', id: i, name: n, project: projectData(), thumb, ...more}), adopt: (i, n) => { st.name = n; nameIn.value = n; }, reopen: () => { st.dirty = false; const keep = st.id; dlg.close(); openPdfEditor({id: keep, onClose}); }});
+            if (!r) { st.dirty = st.dirty || mark; return; }
             st.id = (r.result || r).id; if (st.dirty === mark) { st.dirty = false; nameIn.value = st.name; }
             window.LCNDA_UI?.savedStatus ? toast(`💾 ${i18n('Projet « {name} » enregistré.', {name: st.name})}`, 'success') : toast(i18n('Projet enregistré.'), 'success');
         }

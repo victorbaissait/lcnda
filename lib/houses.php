@@ -193,7 +193,7 @@ function house_get(PDO $pdo, int $id): array
     }
     return ['id' => (int) $r['id'], 'name' => $r['name'], 'place_id' => (int) $r['place_id'], 'place_text' => $r['place_text'], 'period' => $r['period'],
         'place_lat' => $lat, 'place_lon' => $lon,
-        'house' => json_decode((string) $r['data_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at']];
+        'house' => json_decode((string) $r['data_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at'], 'rev' => vl_rev($pdo, 'houses', $id)];
 }
 
 function save_house(PDO $pdo, array $data): array
@@ -211,6 +211,7 @@ function save_house(PDO $pdo, array $data): array
     $thumb = (string) ($data['thumb'] ?? '');
     if (strlen($thumb) > 400000 || !preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', $thumb)) { $thumb = ''; }
     $vals = [$name, $placeId ?: null, mb_substr(safe_text($data['place_text'] ?? ''), 0, 200), mb_substr(safe_text($data['period'] ?? ''), 0, 120), $json, $thumb];
+    $kept = vl_check($pdo, 'houses', $id, $data);
     if ($id) {
         $s = $pdo->prepare('UPDATE houses SET name=?, place_id=?, place_text=?, period=?, data_json=?, thumb=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([...$vals, $id]);
         if (!$s->rowCount()) { throw new RuntimeException('Maison introuvable.'); }
@@ -219,7 +220,7 @@ function save_house(PDO $pdo, array $data): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'meta', 0, 'update', 'Plan de maison enregistré : ' . $name);
-    return ['id' => $id];
+    return ['id' => $id, 'rev' => vl_rev($pdo, 'houses', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function delete_house(PDO $pdo, array $data): array
@@ -236,8 +237,9 @@ function rename_house(PDO $pdo, array $data): array
     houses_ensure($pdo);
     $name = mb_substr(safe_text($data['name'] ?? ''), 0, 200);
     if ($name === '') { throw new RuntimeException('Nom manquant.'); }
+    $avant = vl_rev($pdo, 'houses', safe_int($data['id'] ?? 0));
     $pdo->prepare('UPDATE houses SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name, safe_int($data['id'] ?? 0)]);
-    return ['ok' => true];
+    return ['ok' => true, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'houses', safe_int($data['id'] ?? 0))];
 }
 
 /* ─── objets 3D importés ─── */

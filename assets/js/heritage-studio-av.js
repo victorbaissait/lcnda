@@ -152,6 +152,7 @@
     async function openAudio(media, onDone, proj = null, carry = null) {
         const ctx = audioCtx();
         let projId = proj?.id || 0, projName = proj?.name || '';
+        const lu = A().versionLue(proj?.rev); // 🔁 le même projet son dans deux fenêtres
         let buf;
         const loading = toast('Ouverture du son…');
         try { if (carry?.buf) buf = carry.buf; else { const res = await fetch(media.src || url(media.filename)); if (!res.ok) throw new Error('Fichier introuvable.'); buf = await decodeSon(ctx, await res.arrayBuffer()); } }
@@ -205,12 +206,12 @@
         dl.addEventListener('click', e => {
             const sm = e.target.closest('[data-oe-sonmode]')?.dataset.oeSonmode; // 🎧 Son : Rapide / Simple / Studio (heritage-outils-ecran.js)
             if (sm === 'rapide') { stop(); ext.soundModes?.set('rapide'); const wasDirty = dirty; dirty = false; dl.close();
-                return ext.openSound?.(media, {onDone, mode: 'quick', proj: projId ? {id: projId, name: projName, source: proj?.source || media.filename || ''} : null, carry: {buf, rack, regions: carryRegions, name: ($('[data-avx-name]')?.value || '').trim(), dirty: wasDirty, from: 'classic'}}); }
+                return ext.openSound?.(media, {onDone, mode: 'quick', proj: projId ? {id: projId, rev: lu.rev, name: projName, source: proj?.source || media.filename || ''} : null, carry: {buf, rack, regions: carryRegions, name: ($('[data-avx-name]')?.value || '').trim(), dirty: wasDirty, from: 'classic'}}); }
             if (sm !== 'studio' && !e.target.closest('[data-au-studio]')) return; stop();
             if (!ext.openAudioStudio) return toast('Le Studio son n’est pas encore prêt. Réessaie dans un instant.', 'error');
             try { localStorage.setItem('genealogie-audio-mode', 'studio'); } catch (_) {}
             const wasDirty = dirty; dirty = false; dl.close();
-            ext.openAudioStudio(media, {onDone, proj: projId ? {id: projId, name: projName, source: proj?.source || media.filename || ''} : null, carry: {buf, rack, regions: carryRegions, name: ($('[data-avx-name]')?.value || '').trim(), dirty: wasDirty, from: 'classic'}});
+            ext.openAudioStudio(media, {onDone, proj: projId ? {id: projId, rev: lu.rev, name: projName, source: proj?.source || media.filename || ''} : null, carry: {buf, rack, regions: carryRegions, name: ($('[data-avx-name]')?.value || '').trim(), dirty: wasDirty, from: 'classic'}});
         });
         if (carry?.dirty) dirty = true;
         bindVersions(dl, media, 'audio', () => { onDone?.(); if (dirty) return toast('Tes modifications en cours restent ouvertes ici.'); dl.close(); }); // une version montrée ou supprimée : le travail en cours n'est pas perdu
@@ -224,11 +225,14 @@
             projBusy = true; const btn = $('[data-au-saveproj]'), l0 = btn.textContent; btn.disabled = true; UIx().savedStatus?.(dl, 'saving');
             try {
                 const sent = buf, blob = await encodeFlac(buf, x => { btn.textContent = `Préparation… ${Math.round(x * 100)} %`; }); btn.textContent = `Envoi (${(blob.size / 1048576).toFixed(1)} Mo)…`;
-                const send = async id => { const fd = new FormData(); fd.append('file', blob, 'projet.flac'); fd.append('id', String(id)); fd.append('name', name); fd.append('media_id', String(media.id || 0)); fd.append('source', proj?.source || media.filename || ''); fd.append('duration', String(buf.duration)); fd.append('data', JSON.stringify({v: 1, mode: 'classic', rack, regions: carryRegions})); fd.append('csrf', S().csrf);
+                const send = async (id, nm, more = {}) => { const fd = new FormData(); fd.append('file', blob, 'projet.flac'); fd.append('id', String(id)); fd.append('name', nm); Object.entries(more).forEach(([k, v]) => fd.append(k, String(v))); fd.append('media_id', String(media.id || 0)); fd.append('source', proj?.source || media.filename || ''); fd.append('duration', String(buf.duration)); fd.append('data', JSON.stringify({v: 1, mode: 'classic', rack, regions: carryRegions})); fd.append('csrf', S().csrf);
                     const r = await fetch('api.php?action=save_audio_project', {method: 'POST', body: fd, headers: {'X-CSRF-Token': S().csrf}}); return [r, await r.json().catch(() => ({error: 'Réponse illisible du serveur'}))]; };
-                let [r, j] = await send(asNew ? 0 : projId);
-                if (!asNew && projId && /introuvable/i.test(j.error || '')) { [r, j] = await send(0); if (r.ok && !j.error) toast('Ce projet avait été supprimé entre-temps : il est enregistré de nouveau.'); } // supprimé ailleurs (liste, autre fenêtre)
-                if (!r.ok || j.error) throw new Error(j.error || 'Enregistrement impossible.');
+                const put = async (i, n, more) => { let [r, j] = await send(i, n, more);
+                    if (i && /introuvable/i.test(j.error || '')) { [r, j] = await send(0, n); if (r.ok && !j.error) toast('Ce projet avait été supprimé entre-temps : il est enregistré de nouveau.'); } // supprimé ailleurs (liste, autre fenêtre)
+                    if (!r.ok || j.error) throw Object.assign(new Error(j.error || 'Enregistrement impossible.'), {stale: !!j.conflict, at: j.at || ''});
+                    return j; };
+                const j = await lu.save({id: () => asNew ? 0 : projId, name: () => name, send: put, reopen: () => { dirty = false; dl.close(); ext.openAudioProject(projId, onDone); }});
+                if (!j) { dirty = true; UIx().savedStatus?.(dl, 'dirty'); return; }
                 projId = j.result.id; projName = j.result.name; dirty = buf !== sent; const ni = $('[data-avx-name]'); if (ni) ni.value = projName; showProj(); // changé pendant l'envoi : pas encore enregistré
             } catch (err) { UIx().savedStatus?.(dl, 'error'); toast(err.message, 'error'); }
             finally { projBusy = false; btn.disabled = false; btn.textContent = l0; }
@@ -1100,6 +1104,7 @@
         }
         const P = proj ? projectModel(proj.project) : montageModel(sources);
         let projId = proj?.id || 0, projName = proj?.name || '';
+        const lu = A().versionLue(proj?.rev); // 🔁 le même montage dans deux fenêtres
         if (!proj && sources.length) P.v1.push({id: nid('v'), s: 0, from: 0, to: sources[0].dur, tr: {type: 'none', d: 1}, look: {}, vol: 1});
         let sel = P.v1[0] ? {track: 'v1', id: P.v1[0].id} : null, dirty = false, savingProj = false, pxs = 40; // pixels par seconde sur la frise
         let OFF = 150; // largeur des noms de pistes, à gauche de la frise (plus large si les boutons des pistes sont grands : applyTbtn)
@@ -2063,10 +2068,12 @@
                     x.src = url(j.result.filename); x.mediaId = j.result.media_id; // le moteur garde son fichier en cours ; la prochaine fois, celui de la base
                 }
                 btn.textContent = 'Enregistrement…';
-                const send = id => A().api('save_montage_project', {}, {method: 'POST', body: {id, name, project: {...JSON.parse(JSON.stringify(P)), duration: montageEnd(P)}}});
+                const send = (id, nm = name, more = {}) => A().api('save_montage_project', {}, {method: 'POST', body: {id, name: nm, project: {...JSON.parse(JSON.stringify(P)), duration: montageEnd(P)}, ...more}});
+                const put = () => lu.save({id: () => asNew ? 0 : projId, name: () => name, send, reopen: () => { dirty = false; dl.close(); openProject(projId, onDone); }});
                 const was = dirty; dirty = false; // un changement fait pendant l'envoi la remet à vrai
-                let res; try { res = await send(asNew ? 0 : projId).catch(err => { dirty = dirty || was; throw err; }); }
+                let res; try { res = await put().catch(err => { dirty = dirty || was; throw err; }); }
                 catch (err) { if (asNew || !projId || !/introuvable/i.test(err.message || '')) throw err; dirty = false; res = await send(0).catch(e => { dirty = true; throw e; }); toast('Ce projet avait été supprimé entre-temps : il est enregistré de nouveau.'); } // supprimé ailleurs (liste, autre fenêtre)
+                if (!res) { dirty = true; UIx().savedStatus?.(dl, 'dirty'); return; }
                 projId = res.result.id; projName = res.result.name; const ni = $('[data-avx-name]'); if (ni) ni.value = projName; showProjName();
                 if (local.length) toast(local.length > 1 ? i18n('Les {n} fichiers importés sont maintenant dans les Médias.', {n: local.length}) : i18n('Le fichier importé est maintenant dans les Médias.'));
             } catch (err) { UIx().savedStatus?.(dl, 'error'); toast(err.message, 'error'); }
@@ -2388,16 +2395,12 @@
                     <div data-presets-slot="toolbar"></div>
                     <p class="muted">${i18n('Coche ce qu’on montre, range avec ↑ ↓ (ou en glissant ⠿). C’est aussi dans chaque éditeur : « ⚙️ Personnaliser ». Les ensembles ci-dessus sont ceux de « {nom} ».', {nom: esc(i18n(edName))})}</p>
                     ${groups ? `<div class="h-tbcfg-body" data-mtp-groups>${groups}</div><button type="button" class="button small secondary" data-mtp-reset>↺ Remettre comme au départ</button>` : `<p class="muted">${i18n('Ouvre une fois {what} : ses boutons apparaîtront ici.', {what: i18n(which === 'video' ? 'le montage vidéo (Listes → Vidéos → « 🎬 Montage »)' : which === 'retouch' ? 'la retouche d’une photo (visionneuse → « Retoucher »)' : which === 'layout' ? 'l’atelier de mise en page (Listes → 📐 Livres de famille, ou Export propre → Livre de famille)' : which === 'vector' ? 'le dessin vectoriel (Listes → Outils de modification → ✒️ Dessin vectoriel)' : which === 'house' ? 'le plan d’une maison (Listes → 🏠 Maisons de famille)' : which === 'decortree' ? 'l’arbre décoratif (Listes → Outils de modification → 🌳 Arbre décoratif → ＋)' : which === 'keynote' ? 'une présentation (Listes → Outils de modification → 🎞️ Présentation et diaporama → ＋ Nouveau → Présentation)' : which === 'textdoc' ? 'le traitement de texte (Listes → Outils de modification → 📝 Traitement de texte)' : which === 'sheet' ? 'le tableur (Listes → Outils de modification → 🧾 Tableur)' : 'la modification d’un son (Listes → Audios → ✏️)')})}</p>`}
-                <div class="h-ek-panel h-mtp-keys"><h4>${i18n('⌨️ Raccourcis de « {nom} »', {nom: esc(i18n(edName))})}</h4><div data-ek-box></div><p class="muted"><button type="button" class="button small secondary" data-mtp-allkeys>⌨️ Tous les raccourcis de l’app (Réglages → Raccourcis clavier)</button></p></div>
+                <div class="h-ek-panel h-mtp-keys"><h4>${i18n('⌨️ Raccourcis de « {nom} »', {nom: esc(i18n(edName))})}</h4><p class="muted">${i18n('Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier.')}</p><p><button type="button" class="button small secondary" data-mtp-allkeys>${i18n('⌨️ Régler les raccourcis de « {nom} »', {nom: esc(i18n(edName))})}</button></p></div>
                 </section></div></section>`;
-            // les raccourcis suivent l'éditeur choisi (même liste que Réglages → Raccourcis clavier)
-            try { localStorage.setItem('genealogie-editor-shortcuts-tab', which === 'video' ? 'montage' : which); } catch (_) {}
-            ext.editorKeysPanel?.(ws.querySelector('[data-ek-box]'));
             { const box = ws.querySelector('[data-dtp-box]'); if (box) ext.decorTreePrefs.bind(box, () => { box.innerHTML = ext.decorTreePrefs.html(); }); } // 🌳 arbre décoratif
             { const box = ws.querySelector('[data-knp-box]'); if (box) ext.keynotePrefs.bind(box, () => { box.innerHTML = ext.keynotePrefs.html(); }); } // 🎤 présentation
             { const box = ws.querySelector('[data-txp-box]'); if (box) ext.transcribePrefs.bind(box, () => { box.innerHTML = ext.transcribePrefs.html(); }); } // 📜 transcription d'actes
             { const box = ws.querySelector('[data-vmp-box]'); if (box) ext.vectorMapPalette.bind(box, () => { box.innerHTML = ext.vectorMapPalette.html(); }); } // 🗺️ éléments du mode Plan
-            ws.querySelectorAll('[data-ek-tab]').forEach(b => { b.hidden = true; }); // l'éditeur se choisit plus haut
             // les grands blocs : deux colonnes, chacune dans son ordre (↑ ↓, ⇄ pour changer de colonne), gardé pour la prochaine fois
             { const cols = ws.querySelector('.h-mtp-cols'), left = ws.querySelector('.h-mtp-stack'), right = document.createElement('div'); right.className = 'h-mtp-stack'; right.dataset.col = 'right'; left.dataset.col = 'left'; cols.appendChild(right);
               const saved = lsJson(BLK_KEY, null), def = {left: ['layout', 'export', 'retouch', 'full'], right: ['tools']}, lay = saved && Array.isArray(saved.left) && Array.isArray(saved.right) ? saved : def;
@@ -2466,7 +2469,9 @@
                 if (mv.matches('[data-blk-side]')) { list.splice(i, 1); lay[side === 'left' ? 'right' : 'left'].push(blk.dataset.mtpBlk); }
                 else { const j = i + (mv.matches('[data-blk-up]') ? -1 : 1); if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; }
                 writeJson(BLK_KEY, lay); draw(); return; }
-            if (e.target.closest('[data-mtp-allkeys]')) { st.maintenanceTab = 'raccourcis'; A().setModule('maintenance'); return; }
+            if (e.target.closest('[data-mtp-allkeys]')) { // le seul endroit pour régler les touches : la page Raccourcis clavier, ouverte sur l'éditeur choisi
+                try { localStorage.setItem('genealogie-editor-shortcuts-tab', which === 'video' ? 'montage' : which); } catch (_) {}
+                st.maintenanceTab = 'raccourcis'; Promise.resolve(A().setModule('maintenance')).then(() => setTimeout(() => document.getElementById('editor-keys-box')?.scrollIntoView({block: 'start'}), 120)); return; }
             const li = e.target.closest('li');
             if (e.target.closest('[data-up]') && li?.previousElementSibling) li.parentNode.insertBefore(li, li.previousElementSibling);
             if (e.target.closest('[data-down]') && li?.nextElementSibling) li.parentNode.insertBefore(li.nextElementSibling, li);

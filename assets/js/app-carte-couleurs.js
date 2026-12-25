@@ -332,7 +332,7 @@
         el.className = 'modal kc-dlg'; el.setAttribute('aria-labelledby', 'kc-dlg-title'); el.setAttribute('data-ui-off', '1');
         const cur = read().shape[k] || '', mine = persoList();
         const mineHtml = mine.length ? `<div class="sp-grid kc-mine-grid" role="listbox" aria-label="${esc(T('Mes formes'))}">${mine.map(x => `<button type="button" class="sp-tile${x.id === cur ? ' is-active' : ''}" role="option" aria-selected="${x.id === cur}" data-kc-mine="${esc(x.id)}" title="${esc(x.name)}">${shapeSvgOf(x.g, 'currentColor', 40)}<span data-i18n-off>${esc(x.name)}</span></button>`).join('')}</div>`
-            : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">✏️</span><span class="empty-line-text">${esc(T('Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Apparence → « Nouvelle forme d’avatar », ou dans « Mes formes » d’un tableau.'))}</span></p>`;
+            : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">✏️</span><span class="empty-line-text">${esc(T('Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau.'))}</span></p>`;
         const tab = mine.length && PERSO_RX.test(cur) ? 'mine' : 'lib';
         el.innerHTML = `<div class="modal-head"><div><span class="eyebrow">${esc(T('Couleurs de la carte'))}</span><h2 id="kc-dlg-title">${esc(T('Forme des « {k} »', {k: kindName(k)}))}</h2></div><button type="button" class="icon-button" data-kc-x aria-label="${esc(T('Fermer'))}">×</button></div>
             <div class="modal-body kc-dlg-body">

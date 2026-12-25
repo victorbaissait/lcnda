@@ -353,7 +353,7 @@
         const usu = R.spouseOption === 'usufruit' ? (ext.succPlus6?.usuEuros?.(D, R, p.cents) || `<p class="ui-hint">${esc(i18n('Si le conjoint choisit l’usufruit de la totalité : pas de montant en euros (sa valeur dépend de son âge, c’est un barème fiscal) ; demande la valeur au notaire, pour lui et pour les nus-propriétaires.'))}</p>`) : ''; // 👵 la valeur selon le barème (heritage-successoral-plus6.js), sinon le conseil d'avant
         const rows = R.rows.filter(r => ['heir', 'parent', 'spouse'].includes(r.role));
         const hyp = (R.hypotheses || []).map(h => euroTableHtml(D, h.shares.map(s => ({...s, role: 'heir', kin: (R.rows.find(r => r.id === s.id) || {}).kin || ''})), p.cents, i18n('Autre hypothèse, {h}', {h: h.label}))).join('');
-        return euroTableHtml(D, rows, p.cents) + usu + hyp;
+        return S().confirmBlock(R) + euroTableHtml(D, rows, p.cents) + usu + hyp;
     }
     /** 👥 Héritiers : la bascule « Fractions | 💶 En euros » ; en euros, le champ et le tableau */
     outils.heirsSwitch = () => `<div class="segmented succ-eur-switch" role="tablist" aria-label="${esc(i18n('📊 Part de chacun en euros'))}"><button type="button" role="tab" data-succ-eur-mode="frac" class="${euro.mode !== 'eur' ? 'is-active' : ''}" aria-selected="${euro.mode !== 'eur'}">${esc(i18n('Fractions'))}</button><button type="button" role="tab" data-succ-eur-mode="eur" class="${euro.mode === 'eur' ? 'is-active' : ''}" aria-selected="${euro.mode === 'eur'}">${esc(i18n('💶 En euros'))}</button></div>`;
@@ -373,7 +373,7 @@
             if (e.target.closest('[data-succ-eur-copy]')) {
                 const tables = [...body.querySelectorAll('table')]; if (!tables.length) return toast(i18n('Tape un montant en euros (ex. 187 450,00).'), 'error');
                 const tsv = tables.map(t => [...t.rows].map(r => [...r.cells].map(c => c.innerText.replace(/\s*¹/, '').trim()).join('\t')).join('\n')).join('\n\n');
-                try { await navigator.clipboard.writeText(`${i18n('Hors droits de succession et frais : l’app ne calcule pas l’impôt. Ces montants sont un ordre d’idée, à faire vérifier par le notaire.')}\n${tsv}`); toast(i18n('Tableau copié.'), 'success'); } catch (_) { toast(i18n('Copie impossible dans ce navigateur.'), 'error'); }
+                try { await navigator.clipboard.writeText(`${i18n('Hors droits de succession et frais : l’app ne calcule pas l’impôt. Ces montants sont un ordre d’idée, à faire vérifier par le notaire.')}\n${(R.confirm || []).map(c => `${c}\n`).join('')}${tsv}`); toast(i18n('Tableau copié.'), 'success'); } catch (_) { toast(i18n('Copie impossible dans ce navigateur.'), 'error'); }
                 return;
             }
             if (e.target.closest('[data-succ-eur-print]')) {

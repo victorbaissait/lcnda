@@ -27,13 +27,15 @@ const SHOTS = process.env.SITE_SHOTS || '';
 const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 const hasPy = spawnSync('python3', ['-c', 'import zipfile'], { encoding: 'utf8' }).status === 0;
 const results = [];
-let group = '';
+let group = '', range = null; // range : ferme la fenêtre qu'une commande ratée a laissée ouverte (sinon toutes les suivantes ratent à cause d'elle)
+const SEUL = process.env.SITE_SEUL ? new RegExp(process.env.SITE_SEUL, 'i') : null; // SITE_SEUL='Blocs' : ce groupe seulement (« Liste et modèles » ouvre le site)
 /** une commande : son essai ; une erreur est notée (et l'essai continue, pour voir toutes les commandes) */
 async function cmd(name, fn) {
+    if (SEUL && group !== 'Liste et modèles' && !SEUL.test(group)) return;
     if (process.env.SITE_LOG) console.log('…', name);
     let t; const limit = new Promise((_, no) => { t = setTimeout(() => no(new Error('trop long (45 s)')), 45000); });
     try { await Promise.race([fn(), limit]); results.push([group, name, 'OK']); }
-    catch (e) { results.push([group, name, `ÉCHEC : ${String(e.message || e).split('\n')[0].slice(0, 200)}`]); if (process.env.SITE_LOG) console.log('   ✗', results.at(-1)[2], String(e.message || e).split('\n').slice(1, 12).join(' | ')); }
+    catch (e) { results.push([group, name, `ÉCHEC : ${String(e.message || e).split('\n')[0].slice(0, 200)}`]); if (process.env.SITE_LOG) console.log('   ✗', results.at(-1)[2], String(e.message || e).split('\n').slice(1, 12).join(' | ')); const vu = await range?.().catch(() => ''); if (process.env.SITE_LOG && vu) console.log('     ', vu); }
     finally { clearTimeout(t); }
 }
 const must = (c, m) => { if (!c) throw new Error(m || 'résultat inattendu'); };
@@ -110,6 +112,11 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         page.on('dialog', d => { errors.push('alert ' + d.message()); d.dismiss(); });
         await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.siteWeb && window.LCNDA_EXT?.openDiagramEditor, null, { timeout: 30000 });
         const wait = ms => page.waitForTimeout(ms);
+        range = () => page.evaluate(() => {
+            const open = [...document.querySelectorAll('dialog[open]:not(.sw-dlg)')], names = open.map(d => (d.querySelector('h2, h3')?.textContent || d.className).trim().slice(0, 40));
+            open.forEach(d => d.close());
+            return `fenêtres : ${names.join(' / ') || 'aucune'} ; panneau : ${(document.querySelector('[data-sw-panel]')?.innerText || 'absent').replace(/\s+/g, ' ').slice(0, 120)}`;
+        });
         const api = (action, body, get = false) => page.evaluate(async ({ action, body, get }) => { try { const r = get ? await window.LCNDA_APP.api(action, body || {}) : await window.LCNDA_APP.api(action, {}, { method: 'POST', body }); return { ok: true, r }; } catch (e) { return { ok: false, e: e.message }; } }, { action, body, get });
         const dgId = (await api('save_diagram', { name: 'Âges au décès', kind: 'columns', spec: { kind: 'columns', o: { title: 'Âges' } } })).r.result.id;
         await api('save_textdoc', { name: 'Lettre de Jean', data: { sections: [{ html: '<p>Bonjour de Tulle.</p>' }] } }); // pour le bloc 📝 Document
@@ -161,7 +168,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         }
         await cmd('＋ Nouveau site → Page vide', async () => {
             await page.click('.h-et-bar [data-et-new]'); await page.waitForSelector('dialog[open] .sw-tpl');
-            must(await page.locator('dialog[open] .sw-tpl').count() === 5, 'les 5 modèles');
+            must(await page.locator('dialog[open] .sw-tpl').count() === 6, 'les 6 modèles (la 🎪 Cousinade comprise)');
             await page.click('dialog[open] [data-tpl="blank"]'); await page.waitForSelector('dialog.sw-dlg[open] [data-sw-frame]'); await fr.locator('header.site-entete').waitFor();
         });
         await wait(500);
@@ -199,6 +206,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         const BLOCKS = await page.evaluate(() => window.LCNDA_EXT.siteKit.BLOCKS.map(b => [b.key, b.label, b.group]));
         const GROUPS = Object.fromEntries(await page.evaluate(() => window.LCNDA_EXT.siteKit.GROUPS));
         for (const [key, label, g] of BLOCKS) {
+            if (key === 'pdf') continue; // 📄 il lui faut un vrai PDF dans les médias : dessiné et posé dans test-site-avance-a.js
             await cmd(`${label} (${key})`, async () => {
                 await page.click('[data-sw-view="visual"]');
                 const n0 = await count('[data-lc-name], [data-lc-block]');
@@ -212,6 +220,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 if (key === 'drawing') { await page.click('dialog.h-modal[open] [data-lc-way="paste"]'); await page.waitForSelector('dialog.h-modal[open] textarea[name="lc-long"]'); await page.fill('dialog.h-modal[open] textarea[name="lc-long"]', '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>'); await page.click('dialog.h-modal[open] [type=submit]'); }
                 if (key === 'document') { await page.waitForSelector('dialog.h-modal[open] [name="lc-pick"]'); await page.click('dialog.h-modal[open] [type=submit]'); }
                 if (key === 'codediagram') { await page.waitForSelector('dialog.h-modal[open] .sw-cdg-out svg', { timeout: 30000 }); await page.click('dialog.h-modal[open] .modal-actions [type=submit]'); } // 📈 l'exemple Mermaid, dessiné puis mis dans la page
+                // les blocs avancés qui posent une question (🧱 combien de colonnes, ⏳ quel jour, 📜 la case des droits et la transcription) : on répond, on valide
+                if (['grille', 'rebours', 'acte'].includes(key)) { await page.waitForSelector('dialog.h-modal[open] [type=submit]'); if (key === 'acte') await page.check('dialog.h-modal[open] [name="rights"]', { force: true }); await page.click('dialog.h-modal[open] [type=submit]'); }
                 await until(() => count('[data-lc-name], [data-lc-block]'), n => n > n0, 4000);
                 must(await count('[data-lc-name], [data-lc-block]') > n0, 'rien de posé');
                 if (g === 'genea') { await until(() => frame().evaluate(() => document.body.textContent), t => !/⏳/.test(t), 15000); must(!/⏳|Bloc inconnu|impossible/.test(await frame().evaluate(() => document.body.textContent)), 'bloc pas rempli'); }
@@ -344,7 +354,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await cmd('Tab / Maj + Tab (retrait)', async () => { const v0 = await codeVal(); const i = v0.indexOf('\n<footer') + 1; await typeCode(i, ''); await page.keyboard.press('Tab'); must((await codeVal()).slice(i, i + 9) === '  <footer', 'Tab'); await page.keyboard.press('Shift+Tab'); must(await codeVal() === v0, 'Maj + Tab'); await restoreCode(v0); });
         await cmd('Clic dans le code → l’élément est choisi', async () => { await codeClick((await codeVal()).indexOf('Par le code') + 2); await wait(400); must((await C()).sel?.cls === 'ajout'); });
         await cmd('Choisi dans l’aperçu → surligné dans le code', async () => { await pick('footer'); must(await page.locator('.swc-mark:not([hidden])').count() === 1); });
-        await cmd('CSS : Emmet (m10) et complétion', async () => { await codeTab('css'); await typeCode('end', '\n.ajout { m10'); await page.keyboard.press('Tab'); await page.keyboard.type(' colo'); must(await page.locator(POP, { hasText: 'color' }).first().waitFor({ timeout: 3000 }).then(() => true, () => false), 'pas de liste'); await page.keyboard.press('Enter'); await page.keyboard.type('rgb(9, 8, 7); }'); await wait(500); const v = await codeVal(); must(/margin: 10px;/.test(v) && /color: rgb\(9, 8, 7\)/.test(v), JSON.stringify(v.slice(-90))); must(await until(() => fr.locator('p.ajout').evaluate(e => getComputedStyle(e).color), c => c === 'rgb(9, 8, 7)') === 'rgb(9, 8, 7)', 'aperçu'); });
+        await cmd('CSS : Emmet (m10) et complétion', async () => { await codeTab('css'); await typeCode('end', '\n.ajout { m10'); await page.keyboard.press('Tab'); await page.keyboard.type(' colo'); must(await page.locator(POP, { hasText: 'color' }).first().waitFor({ timeout: 3000 }).then(() => true, () => false), 'pas de liste'); await page.keyboard.press('Enter'); await page.keyboard.type('rgb(9, 8, 7); }'); const v = await until(codeVal, v => /margin: 10px;/.test(v) && /color: rgb\(9, 8, 7\)/.test(v)); must(/margin: 10px;/.test(v) && /color: rgb\(9, 8, 7\)/.test(v), JSON.stringify(v.slice(-90))); must(await until(() => fr.locator('p.ajout').evaluate(e => getComputedStyle(e).color), c => c === 'rgb(9, 8, 7)') === 'rgb(9, 8, 7)', 'aperçu'); });
         await cmd('JS : complétion', async () => { await codeTab('js'); await typeCode('end', '\ndocu'); must(await page.locator(POP, { hasText: 'document' }).first().waitFor({ timeout: 3000 }).then(() => true, () => false)); await page.keyboard.press('Escape'); await page.keyboard.type('ment.title = "x";'); await codeTab('html'); });
 
         /* ═════ Menu Fichier, versions, export, aperçu, publier ═════ */
@@ -369,7 +379,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await cmd('📤 Publier → GitHub Pages (réponses simulées)', async () => { await page.click('dialog[open] [data-pub-tab="github"]'); await page.fill('dialog[open] input[name="token_github"]', mock.ghToken); await page.fill('dialog[open] input[name="repo"]', 'notre-site'); await page.click('dialog[open] .modal-actions button[type="submit"]'); await page.waitForSelector('dialog[open] [data-pub-out] a[href="https://victor.github.io/notre-site/"]', { timeout: 20000 }); });
         await cmd('📤 Publier → FTP sécurisé (serveur introuvable : message clair)', async () => { if (!await page.locator('dialog[open] [data-pub-tab="ftps"]').count()) return; await page.click('dialog[open] [data-pub-tab="ftps"]'); await page.fill('dialog[open] input[name="host"]', 'ftp.exemple.invalid'); await page.fill('dialog[open] input[name="user"]', 'moi'); await page.fill('dialog[open] input[name="pass"]', 'secret'); await page.click('dialog[open] .modal-actions button[type="submit"]'); await page.waitForSelector('dialog[open] [data-pub-out] .ui-notice-error', { timeout: 40000 }); must(/ne répond pas|FTP/.test(await page.textContent('dialog[open] [data-pub-out]'))); });
         await cmd('📤 × Oublier les jetons', async () => { await page.click('dialog[open] .modal-actions [data-h-close]'); await wait(300); await page.click('.sw-bar [data-sw-cmd="publish"]'); await page.waitForSelector('dialog[open] [data-pub-pane]:not([hidden])', { timeout: 20000 }); for (const p of ['netlify', 'github', 'ftps']) { if (await page.locator(`dialog[open] [data-pub-tab="${p}"]`).count()) await page.click(`dialog[open] [data-pub-tab="${p}"]`); const b = page.locator(`dialog[open] [data-pub-forget="${p}"]`); if (await b.count()) { await b.click(); await wait(400); } } const st = (await api('website_publish_state', { id: (await C()).id }, true)).r; must(!st.netlify.has_token && !st.github.has_token && !st.ftps.has); await page.click('dialog[open] .modal-actions [data-h-close]'); });
-        await cmd('Fichier → Fermer (avec des changements : on demande)', async () => { await pick('h2'); await page.click('[data-sw-role="5"]'); await wait(200); await menu('Fichier', 'Fermer'); await page.waitForSelector('.confirm-box-dialog[open]'); await page.locator('.confirm-box-dialog[open] .modal-actions button').last().click(); await wait(400); must(!await page.locator('dialog.sw-dlg[open]').count()); });
+        await cmd('Fichier → Fermer (avec des changements : on demande)', async () => { await pick('h2'); await page.click('[data-sw-role="5"]'); await wait(200); await until(() => page.textContent('.sw-dlg [data-ui-status]'), t => !/^\W*Enregistré/.test(t)); await menu('Fichier', 'Fermer'); await page.waitForSelector('.confirm-box-dialog[open]'); await page.locator('.confirm-box-dialog[open] .modal-actions button').last().click(); must(await until(() => page.locator('dialog.sw-dlg[open]').count(), n => n === 0) === 0, 'pas fermé'); });
 
         /* ═════ Le .zip exporté, ouvert et vérifié ═════ */
         group = 'Le site exporté (.zip)';
@@ -397,7 +407,7 @@ for n in names:
     p = P(); p.feed(t); p.close()
     left = [x for x in stack if x not in OPT]
     if left: errs.append('balises pas fermées : %s' % left)
-    out['pages'][n] = {'errs': errs, 'refs': refs, 'doctype': t.lower().startswith('<!doctype html>'), 'csp': "script-src 'self'" in t, 'lang': bool(re.search(r'<html lang="[a-z]{2}', t)), 'charset': '<meta charset="utf-8">' in t, 'title': bool(re.search(r'<title>[^<]+</title>', t)), 'text': t}
+    out['pages'][n] = {'errs': errs, 'refs': refs, 'doctype': t.lower().startswith('<!doctype html>'), 'csp': "script-src 'self'" in t, 'lang': bool(re.search(r'<html\b[^>]*\slang="[a-z]{2}', t)), 'charset': '<meta charset="utf-8">' in t, 'title': bool(re.search(r'<title>[^<]+</title>', t)), 'text': t}
 out['js'] = z.read('js/script.js').decode('utf-8') if 'js/script.js' in names else ''
 css = z.read('css/style.css').decode('utf-8'); out['cssurls'] = re.findall(r'url\(["\']?([^"\')]+)', css); out['css'] = css
 print(json.dumps(out))`, zipPath], { encoding: 'utf8' });
@@ -408,7 +418,7 @@ print(json.dumps(out))`, zipPath], { encoding: 'utf8' });
             for (const [n, p] of Object.entries(Z.pages || {})) {
                 if (/^LISEZ-MOI/.test(n)) continue;
                 await cmd(`${n} : HTML bien formé`, async () => { must(!p.errs.length, p.errs.join(' ; ')); });
-                await cmd(`${n} : doctype, langue, charset, titre, CSP`, async () => { must(p.doctype && p.lang && p.charset && p.title && p.csp); });
+                await cmd(`${n} : doctype, langue, charset, titre, CSP`, async () => { must(p.doctype && p.lang && p.charset && p.title && p.csp, JSON.stringify({ doctype: p.doctype, lang: p.lang, charset: p.charset, title: p.title, csp: p.csp }) + ' ' + p.text.slice(0, 160)); });
                 await cmd(`${n} : liens entre pages et images présents`, async () => { const bad = p.refs.filter(r => !/^(https?:|mailto:|tel:|#|data:)/.test(r)).map(r => r.split('#')[0]).filter(r => r && !Z.files.includes(r)); must(!bad.length, `introuvables : ${bad.join(', ')}`); must(!p.refs.some(r => /^media\//.test(r)), 'adresse media/ de l’app'); });
                 await cmd(`${n} : aucune personne vivante ni confidentielle`, async () => { must(!/Lucie|SECRET|Secret/.test(p.text), 'nom caché présent'); must(!/nfp_|github_pat|Bearer/.test(p.text), 'jeton'); must(!/contenteditable|data-lcb|lcb-ov/.test(p.text), 'restes de l’éditeur'); });
             }

@@ -29,10 +29,19 @@ function audio_project_get(PDO $pdo, int $id): array
     $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Projet introuvable.'); }
     $data = json_decode((string) ($r['data_json'] ?? '{}'), true);
-    return ['id' => (int) $r['id'], 'name' => $r['name'], 'media_id' => (int) $r['media_id'], 'source' => $r['source'], 'work_file' => $r['work_file'], 'duration' => (float) $r['duration'], 'media_title' => (string) ($r['media_title'] ?? ''), 'updated_at' => $r['updated_at'], 'data' => is_array($data) ? $data : new stdClass()];
+    return ['id' => (int) $r['id'], 'name' => $r['name'], 'media_id' => (int) $r['media_id'], 'source' => $r['source'], 'work_file' => $r['work_file'], 'rev' => vl_rev($pdo, 'audio_projects', $id), 'duration' => (float) $r['duration'], 'media_title' => (string) ($r['media_title'] ?? ''), 'updated_at' => $r['updated_at'], 'data' => is_array($data) ? $data : new stdClass()];
 }
 
 /** Envoi multipart : file (le son de travail), id (0 = nouveau), name, media_id, source, duration */
+/** Ce son sert encore : un média, une version de photo, ou un autre projet son (la version gardée quand deux fenêtres l'ont changé). */
+function audio_work_used(PDO $pdo, string $file): bool
+{
+    if (retouch_file_used($pdo, $file)) { return true; }
+    $s = $pdo->prepare('SELECT 1 FROM audio_projects WHERE work_file=? LIMIT 1');
+    $s->execute([$file]);
+    return (bool) $s->fetchColumn();
+}
+
 function save_audio_project(PDO $pdo, ?array $file, array $post): never
 {
     try {
@@ -43,19 +52,20 @@ function save_audio_project(PDO $pdo, ?array $file, array $post): never
         if ($source !== '' && !preg_match('/^[A-Za-z0-9._-]{1,200}$/', $source)) { $source = ''; }
         $old = $id ? audio_project_get($pdo, $id) : null;
         $data = audio_project_clean_data($pdo, $post['data'] ?? null);
+        $kept = vl_check($pdo, 'audio_projects', $id, $post);
         $work = retouch_store_upload($file, 'audio');
         $dur = max(0.0, min(86400.0, (float) ($post['duration'] ?? 0)));
         if ($old) {
             $pdo->prepare('UPDATE audio_projects SET name=?, work_file=?, duration=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name, $work, $dur, $id]);
             if ($data !== null) { $pdo->prepare('UPDATE audio_projects SET data_json=? WHERE id=?')->execute([$data, $id]); }
-            if ($old['work_file'] !== '' && $old['work_file'] !== $work && !retouch_file_used($pdo, (string) $old['work_file'])) { @unlink(MEDIA_DIR . '/' . basename((string) $old['work_file'])); }
+            if ($old['work_file'] !== '' && $old['work_file'] !== $work && !audio_work_used($pdo, (string) $old['work_file'])) { @unlink(MEDIA_DIR . '/' . basename((string) $old['work_file'])); }
         } else {
             $pdo->prepare('INSERT INTO audio_projects(name, media_id, source, work_file, duration) VALUES(?,?,?,?,?)')->execute([$name, safe_int($post['media_id'] ?? 0), $source, $work, $dur]);
             $id = (int) $pdo->lastInsertId();
             if ($data !== null) { $pdo->prepare('UPDATE audio_projects SET data_json=? WHERE id=?')->execute([$data, $id]); }
         }
         log_change($pdo, 'meta', 0, $old ? 'update' : 'create', 'Projet audio enregistré : ' . $name);
-        json_response(['ok' => true, 'result' => ['id' => $id, 'name' => $name, 'work_file' => $work]]);
+        json_response(['ok' => true, 'result' => ['id' => $id, 'name' => $name, 'work_file' => $work, 'rev' => vl_rev($pdo, 'audio_projects', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? '']]);
     } catch (RuntimeException $e) {
         json_response(['error' => $e->getMessage()], 422);
     }
@@ -65,19 +75,20 @@ function rename_audio_project(PDO $pdo, array $data): array
 {
     $id = safe_int($data['id'] ?? 0); $name = audio_project_name($data['name'] ?? '');
     if ($name === '') { throw new RuntimeException('Donne un nom au projet.'); }
+    $avant = vl_rev($pdo, 'audio_projects', $id);
     $s = $pdo->prepare('UPDATE audio_projects SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$name, $id]);
     if (!$s->rowCount()) { throw new RuntimeException('Projet introuvable.'); }
-    return ['id' => $id, 'name' => $name];
+    return ['id' => $id, 'name' => $name, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'audio_projects', $id)];
 }
 
 function delete_audio_project(PDO $pdo, array $data): array
 {
     $p = audio_project_get($pdo, safe_int($data['id'] ?? 0));
     // ↶ Annuler : la ligne est gardée un jour, et son fichier de travail aussi (parti avec elle ensuite)
-    project_undo_purge_audio($pdo, static fn(string $f) => retouch_file_used($pdo, $f));
+    project_undo_purge_audio($pdo, static fn(string $f) => audio_work_used($pdo, $f));
     $undo = project_undo_keep($pdo, 'audio_projects', (int) $p['id']);
     $pdo->prepare('DELETE FROM audio_projects WHERE id=?')->execute([$p['id']]);
-    if ($undo === '' && $p['work_file'] !== '' && !retouch_file_used($pdo, (string) $p['work_file'])) { @unlink(MEDIA_DIR . '/' . basename((string) $p['work_file'])); }
+    if ($undo === '' && $p['work_file'] !== '' && !audio_work_used($pdo, (string) $p['work_file'])) { @unlink(MEDIA_DIR . '/' . basename((string) $p['work_file'])); }
     log_change($pdo, 'meta', 0, 'delete', 'Projet audio supprimé : ' . $p['name']);
     return ['ok' => true, 'undo' => $undo];
 }

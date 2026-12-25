@@ -31,7 +31,7 @@ function vector_doc_get(PDO $pdo, int $id): array
     if (!db_table_exists($pdo, 'vector_docs')) { throw new RuntimeException('Dessin introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM vector_docs WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Dessin introuvable.'); }
-    return ['id' => (int) $r['id'], 'name' => $r['name'], 'doc' => json_decode((string) $r['doc_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at']];
+    return ['id' => (int) $r['id'], 'name' => $r['name'], 'doc' => json_decode((string) $r['doc_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at'], 'rev' => vl_rev($pdo, 'vector_docs', $id)];
 }
 
 function save_vector_doc(PDO $pdo, array $data): array
@@ -43,6 +43,7 @@ function save_vector_doc(PDO $pdo, array $data): array
     if ($json === false || strlen($json) > VECTOR_DOC_MAX) { throw new RuntimeException('Dessin trop lourd (plus de 8 Mo) : retire des images importées.'); }
     $thumb = (string) ($data['thumb'] ?? '');
     if (strlen($thumb) > 400000 || !preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', $thumb)) { $thumb = ''; }
+    $kept = vl_check($pdo, 'vector_docs', $id, $data);
     if ($id > 0) {
         $s = $pdo->prepare('UPDATE vector_docs SET name=?, doc_json=?, thumb=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$name, $json, $thumb, $id]);
         if (!$s->rowCount()) { throw new RuntimeException('Dessin introuvable.'); }
@@ -51,7 +52,7 @@ function save_vector_doc(PDO $pdo, array $data): array
         $id = (int) $pdo->lastInsertId();
     }
     log_change($pdo, 'meta', 0, 'update', 'Dessin enregistré : ' . $name);
-    return ['id' => $id];
+    return ['id' => $id, 'rev' => vl_rev($pdo, 'vector_docs', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 function rename_vector_doc(PDO $pdo, array $data): array
@@ -59,8 +60,9 @@ function rename_vector_doc(PDO $pdo, array $data): array
     vector_ensure($pdo);
     $id = safe_int($data['id'] ?? 0); $name = mb_substr(safe_text($data['name'] ?? ''), 0, 200);
     if ($id <= 0 || $name === '') { throw new RuntimeException('Nom manquant.'); }
+    $avant = vl_rev($pdo, 'vector_docs', $id);
     $pdo->prepare('UPDATE vector_docs SET name=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$name, $id]);
-    return ['id' => $id];
+    return ['id' => $id, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'vector_docs', $id)];
 }
 
 function delete_vector_doc(PDO $pdo, array $data): array

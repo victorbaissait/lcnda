@@ -226,7 +226,7 @@
                 const h2 = K === 2 ? L0.lon[0] : humanLines(D, year, 2).lon[0], dd = Math.round(Math.abs(FL.lon[0] - h2) * 10) / 10; if (!axes.includes('lat')) famTxt = dd < .1 ? i18n('Ta famille vivait à la même longitude que l’humanité.') : i18n(FL.lon[0] >= h2 ? 'Ta famille vivait {d}° plus à l’est que l’humanité.' : 'Ta famille vivait {d}° plus à l’ouest que l’humanité.', {d: fmt(dd)}); } }
         svg += F.close + credit(F);
         // la source, écrite sous la carte (↗ : le lien est dans la barre sous l'aperçu)
-        const sz = clamp(fs * .7, 8, 11), srcL = HB.wrapText(`${i18n('Source :')} ${D.attr} — ${D.licence}${D.demo ? ' — ' + i18n('fichier de démonstration') : ''} ↗`, Math.max(60, F.w - 12), sz), extraH = srcL.length * sz * 1.35 + 8;
+        const sz = clamp(fs * .7, 8, 11), srcL = HB.wrapText(`${i18n('Source :')} ${D.attr} — ${D.licence}${D.demo ? ' — ' + i18n('fichier de démonstration') : ' — ' + i18n('regroupée en cases de {r}°', {r: fmt(D.res)})} ↗`, Math.max(60, F.w - 12), sz), extraH = srcL.length * sz * 1.35 + 8;
         const extra = `<g class="cx12-src" transform="translate(0 ${r1(F.h)})">${srcL.map((l, i) => T(6, sz * 1.25 + i * sz * 1.35, l, {size: sz, fill: '#555555'})).join('')}</g>`;
         const h2 = humanLines(D, year, 2), atLat = h2.lat[0];
         let phrase = axes.includes('lat') ? i18n('En {y}, la moitié de l’humanité vivait au nord de {lat} de latitude.', {y: String(year), lat: deg(atLat)}) : i18n('En {y}, la moitié de l’humanité vivait à l’est de {lon} de longitude.', {y: String(year), lon: deg(h2.lon[0])});

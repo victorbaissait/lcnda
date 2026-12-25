@@ -108,3 +108,20 @@ function vivants_export_hidden(PDO $pdo): array
     $k = spl_object_id($pdo) . '|' . (int) $privacy . '|' . $cutoff;
     return $memo[$k] ??= vivants_hidden($pdo, $pdo->query('SELECT id, living_status, ' . ($privacy ? 'is_private' : '0 AS is_private') . ' FROM main.persons')->fetchAll(PDO::FETCH_ASSOC), $privacy && $cutoff > 0 ? $cutoff : null);
 }
+
+/**
+ * Les personnes vivantes ou confidentielles nommées dans ces textes (titre, sous-titre, texte tapé d'une carte ou d'un diagramme) :
+ * prénom et nom, dans les deux sens, sans les accents ni les majuscules (lib/noms_caches.php) ; un nom de famille seul ne compte pas.
+ * Rend les noms tels qu'ils sont écrits dans le texte.
+ */
+function noms_dans_textes(PDO $pdo, string $text): array
+{
+    require_once __DIR__ . '/visibilite.php'; require_once __DIR__ . '/noms_caches.php';
+    $text = mb_substr(trim($text), 0, 20000);
+    if ($text === '') { return []; }
+    $found = [];
+    foreach (noms_presents($text, noms_caches($pdo, vis_guest_hidden_ids($pdo))) as $name) {
+        if (preg_match(noms_re((string) $name, true), $text, $m)) { $found[noms_plier($m[0])] = trim($m[0]); }
+    }
+    return array_values($found);
+}

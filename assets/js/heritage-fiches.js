@@ -467,9 +467,12 @@
                 S().ficheId = Number(r.result?.id || r.id); A().setModule('fiches');
             }});
     }
-    const putSheet = (c, extra = {}) => post('save_topic_sheet', {id: c.id, title: c.title, subtitle: c.subtitle, icon: c.icon, color: c.color, blocks: c.blocks, cadre: c.cadre || {}, print: c.print || {}, garde: c.garde || {}, ...extra}); /* 🖨 📕 heritage-fiches-plus2.js */
+    /* 🔁 la même fiche dans deux fenêtres : un envoi à la fois, avec la version lue (A().versionLue) */
+    const putSheet = (c, extra = {}) => { c._lu = c._lu || A().versionLue(c.rev);
+        return c._lu.save({id: () => c.id, name: () => c.title, send: (i, n, more) => post('save_topic_sheet', {id: i, title: n, subtitle: c.subtitle, icon: c.icon, color: c.color, blocks: c.blocks, cadre: c.cadre || {}, print: c.print || {}, garde: c.garde || {}, ...extra, ...more}),
+            adopt: (i, n) => { c.id = Number(i); c.title = n; S().ficheId = Number(i); setTimeout(() => refresh(), 0); }, reopen: () => { if (S().module === 'fiches') { S().ficheId = c.id; refresh(); } }}); }; /* 🖨 📕 heritage-fiches-plus2.js */
     const save = async (quiet = true, extra = {}) => {
-        try { await putSheet(cur, extra); if (!quiet) toast('Fiche enregistrée.'); return true; }
+        try { if (!await putSheet(cur, extra)) return false; if (!quiet) toast('Fiche enregistrée.'); return true; }
         catch (e) { toast(e.message, 'error'); return false; }
     };
 

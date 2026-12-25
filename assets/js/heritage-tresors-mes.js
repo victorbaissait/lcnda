@@ -644,7 +644,7 @@
             print: M ? {run: () => M.share(id, 'print'), attrs: 'data-tm-print'} : null,
             exports: M ? [{icon: '🌐', label: i18n('Une page web toute seule (HTML)'), run: () => M.exportHtml(id)}, {icon: '🖼', label: i18n('Une image (PNG)'), run: () => M.exportPng(id)}, ...(RO() ? [] : [{icon: '🪄', label: i18n('Le fichier trésor, pour un cousin (.lcnda-tresor.json)'), run: () => M.exportFile(id)}])] : [],
             layout: M && !RO() ? () => M.toLayout(id) : null,
-            more: M ? [{label: i18n('🔗 Partager…'), run: () => M.share(id), attrs: 'data-tm-share'}] : []});
+            more: M ? [{label: i18n('📤 Partager…'), run: () => M.share(id), attrs: 'data-tm-share'}] : []});
     }
 
     /* ═════════ Où le voir : widget, fiche, onglet ═════════ */

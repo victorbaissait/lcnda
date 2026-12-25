@@ -2306,7 +2306,7 @@
          *  ou garder le mien (l'autre reste dans 🕘 Versions) ; fermé sans choisir : rien n'est enregistré tout seul jusqu'au prochain 💾 */
         async function askConflict() {
             if (!dlg.isConnected || !A().conflictBox) return;
-            const ans = await A().conflictBox({what: i18n('Cet acte')});
+            const ans = await A().conflictBox({copy: false, hints: [i18n('L’autre version reste dans 🕘 Versions.'), i18n('La tienne reste dans 🕘 Versions.')]});
             if (!dlg.isConnected) return;
             if (ans === 'overwrite') { await save({force: true}); if (!dirty) toast(i18n('Ta version est enregistrée ; l’autre reste dans 🕘 Versions.')); return; }
             if (ans !== 'reload') { saveState('held'); return; }

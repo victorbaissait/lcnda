@@ -277,7 +277,7 @@ const qs = o => Object.entries(o).map(([k, v]) => `${encodeURIComponent(k)}=${en
             await m.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, { kind: 'columns' })); await m.waitForSelector('.h-dg-dlg [data-dg-preview] svg');
             await m.click('.h-dg-dlg [data-dg-tab="app"]'); await m.waitForSelector('.h-dg-dlg [data-dg-src] option[value="q:custom"]', { state: 'attached' });
             await m.selectOption('.h-dg-dlg [data-dg-src]', 'q:custom');
-            for (const f of ['occupation', 'children_count', 'age_at']) { await m.selectOption('.h-dg-dlg [data-dgo-addrule]', f); await m.waitForTimeout(150); }
+            for (const [i, f] of ['occupation', 'children_count', 'age_at'].entries()) { await m.waitForSelector('.h-dg-dlg [data-dgo-addrule]'); await m.selectOption('.h-dg-dlg [data-dgo-addrule]', f); await m.waitForFunction(n => document.querySelectorAll('.h-dg-dlg .h-lr-row').length >= n, i + 1, { timeout: 8000 }).catch(() => {}); } // chaque critère s’affiche un instant après : on l’attend
             const w = await m.evaluate(() => ({ doc: document.documentElement.scrollWidth, rows: [...document.querySelectorAll('.h-dg-dlg .h-lr-row')].map(r => Math.round(r.getBoundingClientRect().right)) }));
             assert.ok(w.doc <= 391 && w.rows.length === 3 && w.rows.every(x => x <= 391), JSON.stringify(w));
             if (SHOTS) await m.screenshot({ path: path.join(SHOTS, 'mobile-criteres.png'), fullPage: false });

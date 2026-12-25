@@ -197,7 +197,7 @@
                 <label>${esc(t('Lieu'))}<input name="place" value="${esc(f.value.place)}" placeholder="${esc(t('ex. Naves'))}"></label>`
                 : `<label>${esc(f.label)}<input name="value" value="${esc(f.value)}"></label>`}
             <label>${esc(t('D’où ça vient ? (facultatif)'))}<textarea name="comment" rows="2" placeholder="${esc(t('ex. C’est écrit sur le livret de famille de ma grand-mère.'))}"></textarea></label>
-            ${d.can.attach ? `<label>${esc(t('📎 Une photo de l’acte (facultatif)'))}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>` : ''}
+            ${d.can.attach ? `<label>${esc(t('📎 Une photo de l’acte (facultatif)'))}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,.heic,.heif"></label>` : ''}
             ${direct ? '' : `<p class="fam-hint">${esc(t('Ta proposition est envoyée à la personne qui tient l’arbre. Tu verras ici si elle l’accepte.'))}</p>`}
             <div class="fam-actions"><button type="button" class="fam-link" data-fam-cancel>${esc(t('Annuler'))}</button><button type="submit" class="fam-button">${esc(direct ? t('Enregistrer') : t('Envoyer la proposition'))}</button></div>
             <p class="fam-msg" data-fam-msg role="alert"></p></form>`;
@@ -216,7 +216,7 @@
             <h3>${esc(direct ? t('＋ Ajouter à {name}', {name: d.person.name}) : t('✎ Proposer un ajout à {name}', {name: d.person.name}))}</h3>
             <div class="fam-choices" role="radiogroup" aria-label="${esc(t('Qu’est-ce que tu veux ajouter ?'))}">${choices.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === kind}" class="${k === kind ? 'is-on' : ''}" data-fam-kind="${k}">${esc(l)}</button>`).join('')}</div>
             ${kind === 'note' ? `<label>${esc(t('Ton souvenir'))}<textarea name="text" rows="5" required></textarea></label>` : ''}
-            ${kind === 'photo' ? `<label>${esc(t('La photo'))}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+            ${kind === 'photo' ? `<label>${esc(t('La photo'))}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,.heic,.heif" required></label>
                 <label>${esc(t('Ce qu’on y voit'))}<input name="caption" placeholder="${esc(t('ex. Antoine et Marie devant la ferme, vers 1925'))}"></label>
                 <label>${esc(t('D’où ça vient ?'))}<input name="origin" placeholder="${esc(t('ex. album de ma grand-mère'))}"></label>` : ''}
             ${pers ? `<div class="fam-two"><label>${esc(t('Prénom'))}<input name="first_name" data-fam-sim></label><label>${esc(t('Nom', {ctx: 'surname'}))}<input name="last_name" data-fam-sim value="${kind === 'enfant' ? esc(d.person.last_name) : ''}"></label></div>
@@ -224,7 +224,7 @@
                 <div class="fam-two"><label>${esc(t('Naissance : date'))}<input name="birth_date" data-fam-sim></label><label>${esc(t('Naissance : lieu'))}<input name="birth_place"></label></div>
                 <div class="fam-two"><label>${esc(t('Décès : date'))}<input name="death_date"></label><label>${esc(t('Décès : lieu'))}<input name="death_place"></label></div>
                 <div data-fam-similar></div>` : ''}
-            ${kind && kind !== 'photo' && kind !== 'note' && d.can.attach ? `<label>${esc(t('📎 Une photo (facultatif)'))}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>` : ''}
+            ${kind && kind !== 'photo' && kind !== 'note' && d.can.attach ? `<label>${esc(t('📎 Une photo (facultatif)'))}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,.heic,.heif"></label>` : ''}
             ${kind && kind !== 'note' ? `<label>${esc(t('D’où ça vient ? (facultatif)'))}<textarea name="comment" rows="2"></textarea></label>` : ''}
             ${kind && !direct ? `<p class="fam-hint">${esc(t('La personne qui tient l’arbre verra ta proposition avant qu’elle n’entre dans l’arbre.'))}</p>` : ''}
             <div class="fam-actions"><button type="button" class="fam-link" data-fam-cancel>${esc(t('Annuler'))}</button>${kind ? `<button type="submit" class="fam-button">${esc(direct ? t('Enregistrer') : t('Envoyer'))}</button>` : ''}</div>

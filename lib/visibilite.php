@@ -21,7 +21,7 @@ declare(strict_types=1);
  *    page, et toute lecture en consultation (kiosque) ou par un appareil invité : vis_shadow() pose, le temps de la requête, des vues
  *    temporaires du même nom (media, media_links, notes, sources, source_links, places, custom_lists, boards, investigations) sans les
  *    éléments confidentiels ni les images masquées ; elles se posent PAR-DESSUS celles de private_events_shadow(). Rien n'est écrit.
- *  - une photo ou un document rangé dans un dossier confidentiel ou protégé, ou joint à une lettre encore scellée : partout pareil, même
+ *  - une photo ou un document rangé dans un dossier confidentiel ou protégé, dans un album confidentiel, ou joint à une lettre encore scellée : partout pareil, même
  *    relié à une personne visible ou rangé aussi dans un dossier ordinaire (vis_never_media) ; un export « tout, pour moi » le garde.
  *  - diaporamas, économiseur, photo du jour, jeux, puzzle, collages, trésors : sans les images masquées (VIS_NO_MASKED_PREFIXES).
  *  - le site de la famille (famille.php) : vis_shadow() aussi (lib/comptes_famille.php).
@@ -180,6 +180,8 @@ function vis_never_media(PDO $pdo): array
     $in = '(' . implode(' UNION ALL ', $in) . ')'; $sql = [];
     if ($in !== '()' && vis_table_exists($pdo, 'investigation_media')) { $sql[] = "SELECT media_id FROM main.investigation_media WHERE investigation_id IN $in"; }
     if ($in !== '()' && vis_table_exists($pdo, 'investigation_item_links')) { $sql[] = "SELECT l.entity_id FROM main.investigation_item_links l JOIN main.investigation_items i ON i.id=l.investigation_item_id WHERE l.entity_type='media' AND i.investigation_id IN $in"; }
+    // 📒 les photos d'un album confidentiel : même règle que celles d'un dossier confidentiel
+    if (vis_table_exists($pdo, 'photo_album_items') && vis_has_col($pdo, 'photo_albums', 'is_private')) { $sql[] = 'SELECT i.media_id FROM main.photo_album_items i JOIN main.photo_albums a ON a.id=i.album_id WHERE a.is_private=1'; }
     foreach ($sql as $q) { foreach ($pdo->query($q)->fetchAll(PDO::FETCH_COLUMN) as $id) { $never[(int) $id] = true; } }
     return $memo[$k] = $never;
 }
@@ -258,7 +260,7 @@ function vis_shadow_for(PDO $pdo, string $action, bool $isWrite): bool
     if ($out) { $ok = vis_shadow_elements($pdo, true, true); }
     elseif (!$isWrite && vis_no_masked_action($action)) { $ok = vis_shadow_elements($pdo, false, true); }
     // 👀 réglage du propriétaire « Masquer les personnes vivantes et confidentielles » : toute lecture d'un invité (consultation, réseau)
-    if ($ok && !$isWrite && vis_kiosk() && vis_guests_hide($pdo)) { $ok = vis_guests_shadow($pdo); $GLOBALS['LCNDA_VIS_NOMS'] = $pdo; }
+    if ($ok && !$isWrite && vis_kiosk() && vis_guests_hide($pdo)) { $ok = vis_guests_shadow($pdo); $GLOBALS['LCNDA_VIS_NOMS'] = $pdo; if ($ok) { vis_guests_typed($pdo); } }
     // ⤓ un export « Mode confidentialité » (ou sans les vivants) : ce qui est joint à une fiche laissée de côté part avec elle. Le GEDCOM
     // et ses cousins (export_plus) font eux-mêmes ce tri, et comptent ce qu'ils retirent (gedcom_share_hidden).
     elseif ($ok && in_array($action, VIS_PRIVACY_EXPORTS, true)) {
@@ -499,6 +501,7 @@ function vis_unmask_payload(mixed $v, array $back): mixed
 function vis_json_filter(string $json): string
 {
     if (($GLOBALS['LCNDA_VIS_NOMS'] ?? null) instanceof PDO) { $json = vis_guests_texts($GLOBALS['LCNDA_VIS_NOMS'], $json); }
+    $json = vis_guest_words($json);
     $pairs = $GLOBALS['LCNDA_VIS_PAIRS'] ?? null;
     if (!$pairs || !empty($GLOBALS['LCNDA_VIS_OFF'])) { return $json; }
     return strtr($json, $pairs);
@@ -528,20 +531,58 @@ function vis_guest_names(PDO $pdo): array
     return $memo[$k] = $r['noms'];
 }
 
+/** Ceux de ces noms dont tous les mots sont quelque part dans ce texte (souvent aucun) : « Personne vivante » => [nom…] */
+function vis_guest_names_in(PDO $pdo, string $text): array
+{
+    $lists = vis_guest_names($pdo); $some = [];
+    $here = array_fill_keys(explode(' ', noms_plier($text)), true);
+    foreach ($lists as $label => $names) { foreach ($names as $n => $key) { foreach (explode(' ', trim($key)) as $w) { if (!isset($here[$w])) { continue 2; } } $some[$label][] = (string) $n; } }
+    return $some;
+}
+
+/**
+ * 👀 « Masquer » allumé, un invité cherche le nom entier d'une personne cachée : la lecture se fait avec des mots qui ne sont nulle part,
+ * et la réponse redit les siens (vis_json_filter). C'est exactement la réponse faite à un nom absent de cette généalogie.
+ */
+function vis_guests_typed(PDO $pdo): void
+{
+    $typed = []; array_walk_recursive($_GET, static function ($v, $k) use (&$typed): void { if ($k !== 'action' && is_string($v) && preg_match('/\pL[^\pL]+\pL/u', $v = mb_scrub($v, 'UTF-8'))) { $typed[] = $v; } });
+    $names = $typed ? array_merge(...array_values(vis_guest_names_in($pdo, implode(' ', $typed)) ?: [[]])) : [];
+    if (!$names) { return; }
+    $GLOBALS['LCNDA_VIS_TAPES'] = [];
+    $autre = static function (string $mot): string { $x = 'zq' . strtr(bin2hex(random_bytes(3)), '0123456789abcdef', 'bdfghjklmpqrtvwx'); $GLOBALS['LCNDA_VIS_TAPES'][$x] = $mot; return $x; };
+    array_walk_recursive($_GET, static function (&$v, $k) use ($names, $autre): void {
+        if (!is_string($v) || $k === 'action') { return; }
+        $text = mb_scrub($v, 'UTF-8');
+        foreach (noms_presents($text, $names) as $n) {
+            $new = preg_replace_callback(noms_re($n, true), static fn(array $m): string => (string) preg_replace_callback('/[\pL\p{Mn}]+/u', static fn(array $w): string => $autre($w[0]), $m[0]), $text, -1, $fait);
+            $key = noms_plier($n); $mots = explode(' ', trim($key));
+            if (!$fait && !noms_entiers($key) && count(explode(' ', trim(noms_plier($text)))) <= count($mots) + 2) { // les mêmes mots, dans un autre ordre ou séparés par une année, une commune
+                $new = preg_replace_callback('/[\pL\p{Mn}]+/u', static fn(array $w): string => in_array(trim(noms_plier($w[0])), $mots, true) ? $autre($w[0]) : $w[0], $text);
+            }
+            if (is_string($new)) { $v = $text = $new; }
+        }
+    });
+}
+
+/** Les mots tapés par l'invité, redits tels quels (vis_guests_typed en a pris d'autres pour lire) */
+function vis_guest_words(string $s): string
+{
+    $typed = $GLOBALS['LCNDA_VIS_TAPES'] ?? [];
+    return $typed ? str_ireplace(array_keys($typed), array_values($typed), $s) : $s;
+}
+
 /** 👀 « Masquer » allumé : la réponse à un invité ne dit pas non plus leur nom dans un texte écrit à la main (note, légende, titre, source…) */
 function vis_guests_texts(PDO $pdo, string $json): string
 {
-    $lists = vis_guest_names($pdo);
-    $here = array_fill_keys(explode(' ', noms_plier((string) preg_replace('/\\\\(?:u[0-9a-f]{4}|.)/i', ' ', $json))), true);
-    $some = []; // ceux dont tous les mots sont quelque part dans la réponse : souvent aucun
-    foreach ($lists as $label => $names) { foreach ($names as $n => $key) { foreach (explode(' ', trim($key)) as $w) { if (!isset($here[$w])) { continue 2; } } $some[$label][] = (string) $n; } }
+    $some = vis_guest_names_in($pdo, (string) preg_replace('/\\\\(?:u[0-9a-f]{4}|.)/i', ' ', $json));
     if (!$some) { return $json; }
-    $out = preg_replace_callback('/"(?:filename|thumbnail|img)":"(?:[^"\\\\]++|\\\\.)*+"(*SKIP)(*F)|("(?:q|query|raw)":)?"((?:[^"\\\\]++|\\\\.)*+)"(:?)/s', static function (array $m) use ($some): string {
-        if (strlen($m[2]) < 5 || str_starts_with($m[2], 'data:')) { return $m[0]; } // un mot trop court, une image
-        $t = str_contains($m[2], '\\') ? json_decode('"' . $m[2] . '"') : $m[2];
-        if (!is_string($t) || ($m[1] !== '' && in_array($t, $_GET, true))) { return $m[0]; } // (ou la recherche de l'invité, redite telle quelle sous q, query, raw : jamais un titre, un nom, une note)
+    $out = preg_replace_callback('/"(?:filename|thumbnail|img)":"(?:[^"\\\\]++|\\\\.)*+"(*SKIP)(*F)|"((?:[^"\\\\]++|\\\\.)*+)"(:?)/s', static function (array $m) use ($some): string {
+        if (strlen($m[1]) < 5 || str_starts_with($m[1], 'data:')) { return $m[0]; } // un mot trop court, une image
+        $t = str_contains($m[1], '\\') ? json_decode('"' . $m[1] . '"') : $m[1];
+        if (!is_string($t)) { return $m[0]; }
         $o = $t; foreach ($some as $label => $names) { $o = noms_retirer($o, $names, $label); }
-        return $o === $t ? $m[0] : $m[1] . json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . $m[3]; // une clé (« nom »: …) suit la même règle
+        return $o === $t ? $m[0] : json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . $m[2]; // une clé (« nom »: …) suit la même règle
     }, $json);
     return is_string($out) ? $out : (string) json_encode(['error' => i18n_t('Lecture impossible.')], JSON_UNESCAPED_UNICODE); // jamais la réponse avec les noms
 }

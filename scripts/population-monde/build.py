@@ -34,7 +34,7 @@ import urllib.request
 BASE = 'https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/'
 NAME = 'GHS_POP_E{y}_GLOBE_R2023A_4326_30ss'
 EPOCHS = list(range(1975, 2031, 5))
-UA = 'LCNDA-population-monde/1.0 (+https://github.com/victorbaissait/lcnda)'
+UA = 'LCNDA-genealogie-build/1.0 (open-source genealogy app; data build script)'
 ATTR = 'GHS-POP R2023A, Commission européenne, Centre commun de recherche (JRC) — Global Human Settlement Layer'
 CITATION = ('Schiavina M., Freire S., Carioli A., MacManus K. (2023) : GHS-POP R2023A — GHS population grid multitemporal (1975-2030). '
             'European Commission, Joint Research Centre (JRC). doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE')

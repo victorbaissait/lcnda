@@ -75,7 +75,7 @@
     // 🏘 lot W : les communes d'un pays (tw-communes_<pays>) — nom et poids lus dans le petit index livré (heritage-communes-monde.js)
     const CMW = () => ext.communesMonde || null;
     const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}`;
-        const cc = osmCc(id); if (cc) return `🌊 ${T('Rivières')} · ${T(FLEUVES_OSM[cc]?.[0] || cc.toUpperCase())} (OpenStreetMap)`; // 🌊 ODbL 1.0
+        const cc = osmCc(id); if (cc) return `🌊 ${T('Rivières')} · ${MONDE() ? MONDE().nom(cc, FLEUVES_OSM[cc]?.[0]) : T(FLEUVES_OSM[cc]?.[0] || cc.toUpperCase())} (OpenStreetMap)`; // 🌊 ODbL 1.0
         if (/^tu-/.test(String(id))) return `🚇 ${ext.metros?.packName?.(id) || String(id).slice(3)}`; // 🚇 lot U : le nom et le poids lus dans le petit index livré (heritage-metros.js)
         const w = String(id).match(/^tw-communes_([a-z]{2})(?:_([a-z]{2,8}))?$/); if (w) return `🏘 ${T('Communes')} · ${CMW()?.packName?.(id) || [w[1].toUpperCase(), w[2] ? w[2].toUpperCase() : ''].filter(Boolean).join(' · ')}`;
         const y = String(id).match(/^ty-bdnb_d([a-jxy]{2,3})$/); if (y) return `🏠 ${T('Âge des maisons')} · ${T('département {d}', {d: y[1].replace(/[a-jxy]/g, c => (c === 'x' ? 'A' : c === 'y' ? 'B' : String(c.charCodeAt(0) - 97)))})} (BDNB)`; // 🏠 lot Y : heritage-donnees-ouvertes-plus.js
@@ -88,20 +88,25 @@
         pt: ['Portugal', 7e6], nl: ['Pays-Bas', 9e6], gb: ['Royaume-Uni', 24e6], ie: ['Irlande', 7e6], ca: ['Canada', 40e6], dz: ['Algérie', 5e6], ma: ['Maroc', 6e6],
         tn: ['Tunisie', 2e6], ar: ['Argentine', 16e6], us: ['États-Unis', 45e6], pl: ['Pologne', 28e6], at: ['Autriche', 12e6], cz: ['Tchéquie', 16e6], hu: ['Hongrie', 7e6],
         ro: ['Roumanie', 16e6], ua: ['Ukraine', 22e6], gr: ['Grèce', 7e6], tr: ['Turquie', 16e6], am: ['Arménie', 1.5e6], lb: ['Liban', 6e5], vn: ['Viêt Nam', 10e6],
-        sn: ['Sénégal', 2e6], mg: ['Madagascar', 7e6], br: ['Brésil', 40e6], cl: ['Chili', 12e6], mx: ['Mexique', 20e6], au: ['Australie', 35e6],
+        sn: ['Sénégal et Gambie', 2e6], mg: ['Madagascar', 7e6], br: ['Brésil', 40e6], cl: ['Chili', 12e6], mx: ['Mexique', 20e6], au: ['Australie', 35e6],
         // toute l'Europe (Saint-Marin et le Vatican : dans le pack de l'Italie ; la Russie : seulement sa partie d'Europe, sans les ruisseaux)
         al: ['Albanie', 2e6], ad: ['Andorre', 2e5], by: ['Biélorussie', 8e6], ba: ['Bosnie-Herzégovine', 3e6], bg: ['Bulgarie', 5e6], hr: ['Croatie', 4e6],
         cy: ['Chypre', 1e6], dk: ['Danemark', 6e6], ee: ['Estonie', 3e6], fo: ['Îles Féroé', 3e5], fi: ['Finlande', 15e6], is: ['Islande', 3e6], im: ['Île de Man', 3e5],
         xk: ['Kosovo', 1e6], lv: ['Lettonie', 4e6], li: ['Liechtenstein', 1e5], lt: ['Lituanie', 5e6], mt: ['Malte', 1e5], md: ['Moldavie', 2e6], mc: ['Monaco', 5e4],
         me: ['Monténégro', 1.5e6], mk: ['Macédoine du Nord', 2e6], no: ['Norvège', 25e6], rs: ['Serbie', 6e6], sk: ['Slovaquie', 6e6], si: ['Slovénie', 5e6],
         se: ['Suède', 25e6], ge: ['Géorgie', 3e6], az: ['Azerbaïdjan', 3e6], ru: ['Russie d’Europe', 45e6]};
+    // 🌍 le reste du monde : la table est dans heritage-diagram-fleuves.js (chargé avant)
+    const MONDE = () => ext.fleuvesMonde;
+    Object.entries(MONDE()?.neufs || {}).forEach(([cc, n]) => { FLEUVES_OSM[cc] = [n.nom, n.poids]; });
     const osmCc = id => (String(id).match(/^tl-fleuves_osm_([a-z]{2})$/) || [])[1] || '';
     const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER), ...Object.keys(FLEUVES_OSM).map(c => `tl-fleuves_osm_${c}`)];
 
     /* ─────────── l'état (local) et le sommaire en ligne (au clic seulement) ─────────── */
-    let statusP = null, infoP = null;
+    let statusP = null, infoP = null, infoLu = null;
     const status = (fresh = false) => { if (fresh || !statusP) statusP = api('gp_status').catch(e => { statusP = null; throw e; }); return statusP; };
-    const info = (fresh = false) => { if (fresh || !infoP) infoP = api('gp_dl_info').catch(() => ({packs: {}, offline: true})); return infoP; };
+    const info = (fresh = false) => { if (fresh || !infoP) infoP = api('gp_dl_info').catch(() => ({packs: {}, offline: true})).then(r => (infoLu = r)); return infoP; };
+    /** le sommaire déjà lu (au clic), sans rien demander à Internet ; null sinon */
+    const known = () => (infoLu && !infoLu.offline ? infoLu : null);
     /** les packs installés (re : seulement ceux-là) */
     const installed = async (re = null) => Object.keys((await status().catch(() => null))?.packs || {}).filter(id => ID_RE.test(id) && (!re || re.test(id)));
     const changed = () => { statusP = null; try { root.dispatchEvent?.(new Event('lcnda:installs-changed')); } catch (_) {} redraw(); };
@@ -121,6 +126,8 @@
         running = list;
         try {
             const on = await info(true);
+            // 🌊 un pays pas encore fabriqué : on le dit, ce n’est pas une panne
+            if (on && !on.offline && list.length && list.every(id => osmCc(id) && !on.packs?.[id])) { toast(T('« {name} » n’est pas encore en ligne.', {name: nameOf(list[0])})); return false; }
             for (const id of list) {
                 if (!on?.packs?.[id]) throw new Error(on?.offline ? (on.error || T('Pas de connexion aux données en ligne.')) : T('« {name} » n’est pas encore en ligne.', {name: nameOf(id)}));
                 if (grand && !on.packs[id].variants?.grand) throw new Error(T('Les grandes images de ce pack ne sont pas encore en ligne : réessaie plus tard.'));
@@ -141,6 +148,22 @@
             A().undoToast ? A().undoToast(msg, {undo, icon: '📦'}) : toast(msg, 'success');
         }
         return done.length === list.length;
+    }
+    /** « 🔎 Voir lesquels sont prêts » : lire le sommaire en ligne (au clic) */
+    async function check() {
+        const on = await info(true);
+        if (on?.offline) toast(on.error || T('Pas de connexion aux données en ligne.'), 'error');
+    }
+    /** « 📦 Tout ce continent » : seulement les packs déjà en ligne et pas encore installés */
+    async function installReady(ids) {
+        if (kiosk()) { toast(T('Mode consultation : rien ne se télécharge.'), 'error'); return false; }
+        const [on, have] = await Promise.all([info(true), installed()]);
+        if (on?.offline) { toast(on.error || T('Pas de connexion aux données en ligne.'), 'error'); return false; }
+        const want = ids.filter(id => ID_RE.test(id) && !have.includes(id)), ready = want.filter(id => on?.packs?.[id]);
+        if (!ready.length) { toast(T('Aucun pays de ce continent n’est encore en ligne.')); return false; }
+        const ok = await install(ready);
+        if (ok && want.length > ready.length) toast(T('{n} pays pas encore en ligne : ils sont laissés de côté.', {n: want.length - ready.length}));
+        return ok;
     }
     async function remove(id) {
         if (kiosk()) return;
@@ -198,7 +221,7 @@
     /** le bouton « 📦 Installer (≈ N Mo) » d'un ou de plusieurs packs ; rien en mode consultation */
     function offerHtml(ids, {label = ''} = {}) {
         const list = [].concat(ids).filter(id => ID_RE.test(id)); if (!list.length || kiosk()) return '';
-        const size = list.reduce((n, id) => n + approx(id), 0);
+        const size = list.reduce((n, id) => n + ((osmCc(id) && known()?.packs?.[id]?.size) || approx(id)), 0);
         const txt = label || (size ? T('Installer (≈ {s})', {s: fmtSize(size)}) : T('Installer'));
         return `<button type="button" class="button small secondary" data-gp-install="${esc(list.join(','))}">📦 ${esc(txt)}</button> <span class="muted" data-gp-progress="${esc(list[0])}"></span>`;
     }
@@ -216,10 +239,12 @@
         source: 'Wikidata ; USGS ; BD TOPAGE (IGN, OFB) ; Natural Earth ; © les contributeurs d’OpenStreetMap (voir chaque pack)', licence: 'CC0 1.0, domaine public, Licence Ouverte 2.0, ODbL 1.0', url: 'https://github.com/victorbaissait/lcnda/releases',
         installed: (s, k) => !!s?.packs?.[k], built: (s, k) => s?.packs?.[k]?.built || '', size: (s, k) => s?.packs?.[k]?.size || 0, online: (i, k) => i?.packs?.[k],
         // 🏘 les communes du monde (des centaines de packs) : seulement celles qui sont installées ; les autres se choisissent dans « 🌍 Tous les pays… »
-        itemsOf: (s, i) => [...new Set([...KNOWN, ...Object.keys(s?.packs || {}), ...Object.keys(i?.packs || {})])].filter(id => ID_RE.test(id) && (!/^tw-/.test(id) || !!s?.packs?.[id]))
+        itemsOf: (s, i) => [...new Set([...KNOWN, ...Object.keys(s?.packs || {}), ...Object.keys(i?.packs || {})])].filter(id => ID_RE.test(id) && (!/^tw-/.test(id) || !!s?.packs?.[id])
+            // 🌍 les rivières du reste du monde (≈ 130 packs) : seulement celles installées ou déjà en ligne
+            && (!MONDE()?.neufs?.[osmCc(id)] || !!s?.packs?.[id] || !!i?.packs?.[id]))
             .map(k => ({k, name: nameOf(k), what: [i?.packs?.[k]?.rows ? T('{n} lignes', {n: Number(i.packs[k].rows).toLocaleString('fr-FR')}) : '', s?.packs?.[k]?.taille ? T(TAILLE_LABEL[s.packs[k].taille] || TAILLE_LABEL.petit) : ''].filter(Boolean).join(' · '), approx: approx(k), licence: s?.packs?.[k]?.licence || i?.packs?.[k]?.licence || ''}))};
     function addFamily() { const M = ext.listesMaj; if (!M?.families || M.families.some(f => f.id === FAMILY.id)) return !!M?.families; M.families.push(FAMILY); return true; }
     if (root.document && !addFamily()) root.document.addEventListener('DOMContentLoaded', () => { if (!addFamily()) setTimeout(addFamily, 500); }, {once: true});
 
-    ext.grandsPacks = {status, info, installed, install, choose, remove, offerHtml, removeHtml, sizeHtml, nameOf, approx, approxRows, fmtSize, FAMILY, KNOWN, ID_RE, FLEUVES_OSM};
+    ext.grandsPacks = {status, info, known, check, installReady, installed, install, choose, remove, offerHtml, removeHtml, sizeHtml, nameOf, approx, approxRows, fmtSize, FAMILY, KNOWN, ID_RE, FLEUVES_OSM};
 })(typeof window !== 'undefined' ? window : globalThis);

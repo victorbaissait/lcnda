@@ -7,8 +7,9 @@ declare(strict_types=1);
  *
  * Sources (licences vues le 2026-12-21, d'après les phrases citées ci-dessous ; voir la FAQ) :
  *  ✈️ adsb.lol (réseau de passionnés qui captent les avions) : « The license for the API as well as all data ADSB.lol makes
- *     public is ODbL. » — attribution « Source : adsb.lol (ODbL) » sous la carte ; sans clé aujourd'hui (une clé pourra être
- *     demandée : 🔑 Mes clés, service « adsblol », est prêt). On demande UN indicatif (ex. AFR347), jamais un nom ; on ne garde
+ *     public is ODbL. » — attribution « Source : adsb.lol (ODbL) » sous la carte et sur la feuille imprimée ; sans clé,
+ *     500 demandes par jour (fenêtre fixe de 24 h) puis « 429 » avec « Retry-After » (vus le 2026-12-25) ; une clé se range dans
+ *     🔑 Mes clés (service « adsblol », en-tête x-api-key). On demande UN indicatif (ex. AFR347), jamais un nom ; on ne garde
  *     que la position, l'altitude, la vitesse et le cap : ni immatriculation, ni code de l'avion, ni propriétaire.
  *  🚆 SNCF Voyageurs, « Horaires SNCF » (data.gouv.fr / transport.data.gouv.fr, licence affichée : ODbL) : temps réel
  *     GTFS-RT Trip Updates (mis à jour toutes les 2 minutes, trains des 60 prochaines minutes) et horaires théoriques GTFS
@@ -175,14 +176,73 @@ function vt_cache_put(string $name, array $data): void
     @file_put_contents($d . '/' . $name . '.json', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
     @touch($d . '/' . $name . '.json', vt_now());
 }
+/* ═════════ adsb.lol : rester sous la limite du jour et respecter « Retry-After » ═════════ */
+
+const VT_ADSB_MAX = 490;          // sans clé : on s'arrête avant les 500 (la même adresse Internet peut servir à autre chose)
+const VT_ADSB_SPREAD = 6 * 3600;  // l'espacement : ce qui reste du jour est étalé sur 6 heures au plus
+
+function vt_quota_file(): string { return vt_dir() . '/adsb-quota.json'; }
+/** le compteur gardé sur l'ordinateur → {window, count, until (pas avant), keyed (la demande refusée avait une clé)} */
+function vt_quota_read(string $raw): array
+{
+    $j = json_decode($raw, true); $j = is_array($j) ? $j : [];
+    $w = intdiv(vt_now(), 86400); // « a fixed 24-hour bucket aligned to the Unix epoch »
+    return ['window' => $w, 'count' => ($j['window'] ?? null) === $w ? (int) ($j['count'] ?? 0) : 0, 'until' => (int) ($j['until'] ?? 0), 'keyed' => !empty($j['keyed'])];
+}
+function vt_quota(): array { return vt_quota_read((string) @file_get_contents(vt_quota_file())); }
+/** faut-il se retenir ? → {until, why: 'source' | 'day'} ou null */
+function vt_adsb_stop(array $q, bool $keyed): ?array
+{
+    if ($q['until'] > vt_now() && (!$keyed || $q['keyed'])) { return ['until' => $q['until'], 'why' => 'source']; } // une clé ajoutée depuis a sa propre limite
+    if (!$keyed && $q['count'] >= VT_ADSB_MAX) { return ['until' => ($q['window'] + 1) * 86400, 'why' => 'day']; }
+    return null;
+}
+/** la phrase à l'écran ('' : rien à dire) */
+function vt_adsb_stop_text(?array $stop): string
+{
+    if (!$stop) { return ''; }
+    $h = vt_hm($stop['until']); $tomorrow = date('Y-m-d', $stop['until']) !== date('Y-m-d', vt_now());
+    if ($stop['why'] === 'day') { return $tomorrow ? i18n_t('Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}.', ['h' => $h]) : i18n_t('Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}.', ['h' => $h]); }
+    return $tomorrow ? i18n_t('adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}.', ['h' => $h]) : i18n_t('adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}.', ['h' => $h]);
+}
+/** lire et changer le compteur, un seul à la fois */
+function vt_quota_update(callable $change): void
+{
+    if (!is_dir(vt_dir())) { @mkdir(vt_dir(), 0700, true); }
+    $h = @fopen(vt_quota_file(), 'c+');
+    if (!$h) { throw new RuntimeException(i18n_t('Écriture impossible dans le dossier des données.')); }
+    try {
+        flock($h, LOCK_EX);
+        $q = $change(vt_quota_read((string) stream_get_contents($h)));
+        ftruncate($h, 0); rewind($h); fwrite($h, (string) json_encode($q));
+    } finally { fclose($h); }
+}
+/** le temps à laisser entre deux positions d'un même vol, quand $flights vols sont suivis */
+function vt_adsb_gap(int $flights): int
+{
+    if (mes_cles_get('adsblol') !== '') { return 0; }
+    $q = vt_quota(); $left = ($q['window'] + 1) * 86400 - vt_now();
+    return min(900, (int) ceil(min($left, VT_ADSB_SPREAD) * max(1, $flights) / max(1, VT_ADSB_MAX - $q['count']))); // 15 min au plus : le plafond fait le reste
+}
+
 /** ✈️ la position d'un indicatif chez adsb.lol (rien d'autre n'est gardé) → {found, lat, lon, alt, ground, gs, track, seen} */
 function vt_adsb(string $cs, int $ttl): array
 {
     $name = 'adsb-' . strtolower($cs);
     if (($c = vt_cache_get($name, $ttl)) !== null) { return $c + ['cached' => true]; }
     $url = vt_source('adsb') . rawurlencode($cs);
-    $res = mes_cles_http($url, [mes_cles_host_of($url)], array_merge(['Accept: application/json'], mes_cles_headers('adsblol')), ['max' => 512 * 1024, 'timeout' => 6, 'connect' => 3]);
-    if ($res['code'] === 429) { throw new RuntimeException(i18n_t('La source demande de patienter : réessaie dans une minute.')); }
+    $key = mes_cles_headers('adsblol'); $keyed = $key !== [];
+    $stop = null;
+    vt_quota_update(static function (array $q) use ($keyed, &$stop): array { $stop = vt_adsb_stop($q, $keyed); if (!$stop) { $q['count']++; } return $q; });
+    if ($stop) { throw new RuntimeException(vt_adsb_stop_text($stop)); } // rien ne part
+    $res = mes_cles_http($url, [mes_cles_host_of($url)], array_merge(['Accept: application/json'], $key), ['max' => 512 * 1024, 'timeout' => 6, 'connect' => 3]);
+    if ($res['code'] === 429) {
+        $a = (string) ($res['retry_after'] ?? '');
+        $wait = ctype_digit($a) ? (int) $a : (($t = strtotime($a)) !== false ? $t - time() : 300); // des secondes ou une date
+        $until = vt_now() + max(1, min(86400, $wait));
+        vt_quota_update(static function (array $q) use ($until, $keyed): array { $q['until'] = $until; $q['keyed'] = $keyed; return $q; });
+        throw new RuntimeException(vt_adsb_stop_text(['until' => $until, 'why' => 'source']));
+    }
     if ($res['code'] !== 200) { throw new RuntimeException(i18n_t('La source des vols a répondu par une erreur ({c}).', ['c' => (string) $res['code']])); }
     $j = json_decode($res['body'], true);
     if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible de la source.')); }
@@ -380,6 +440,7 @@ function vt_list(PDO $pdo, array $q): array
     $ro = vt_ro();
     $out = ['ro' => $ro, 'items' => [], 'sncf' => vt_sncf_info(), 'today' => date('Y-m-d', vt_now()), 'attribution' => ['adsb' => VT_ATTR_ADSB, 'sncf' => VT_ATTR_SNCF]];
     if (!db_table_exists($pdo, 'voyages_suivis')) { return $out; }
+    if (!$ro) { $out['adsb_stop'] = vt_adsb_stop_text(vt_adsb_stop(vt_quota(), mes_cles_get('adsblol', $pdo) !== '')); } // lecture seule : rien n'est écrit
     $c = isset($q['cousinade']) ? safe_int($q['cousinade']) : -1;
     $sql = 'SELECT * FROM voyages_suivis WHERE deleted_at IS NULL' . ($c >= 0 ? ' AND cousinade_id=?' : '') . ' ORDER BY day, arr_time, id LIMIT 500';
     $st = $pdo->prepare($sql); $st->execute($c >= 0 ? [$c] : []);
@@ -431,6 +492,7 @@ function vt_refresh(PDO $pdo, array $d): array
     $now = vt_now(); $today = date('Y-m-d', $now); $yest = date('Y-m-d', $now - 86400);
     $st = $pdo->query("SELECT * FROM voyages_suivis WHERE deleted_at IS NULL AND day IN ('$today', '$yest') ORDER BY id LIMIT 60");
     $rows = $st->fetchAll(PDO::FETCH_ASSOC); $st->closeCursor();
+    $flights = count(array_filter($rows, static fn($r) => $r['kind'] === 'vol' && $r['day'] === $today));
     if ($ids) { $rows = array_values(array_filter($rows, static fn($r) => in_array((int) $r['id'], $ids, true))); }
     $out = []; $errors = []; $rt = null; $rtTried = false;
     $upd = $pdo->prepare('UPDATE voyages_suivis SET status_json=?, arrived_at=? WHERE id=?');
@@ -440,7 +502,7 @@ function vt_refresh(PDO $pdo, array $d): array
         try {
             if ($r['kind'] === 'vol') {
                 $cs = vt_callsign((string) $r['num']);
-                $s = vt_flight_status($r, vt_adsb($cs, $ttl), $now);
+                $s = vt_flight_status($r, vt_adsb($cs, max($ttl, vt_adsb_gap($flights))), $now);
             } else {
                 $no = vt_train_no((string) $r['num']);
                 if (!$sncfOn) { $s = ['kind' => 'train', 'state' => 'link', 'link' => VT_SNCF_PAGE, 'note' => 'off', 'fetched_at' => $now]; }
@@ -456,7 +518,7 @@ function vt_refresh(PDO $pdo, array $d): array
         $upd->execute([json_encode($s, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $arrivedAt, (int) $r['id']]);
         $out[] = ['id' => (int) $r['id'], 'status' => $s, 'arrived_now' => $arrivedNow && !empty($prev), 'arrived_at' => $arrivedAt];
     }
-    return ['ok' => true, 'items' => $out, 'errors' => $errors];
+    return ['ok' => true, 'items' => $out, 'errors' => $errors, 'adsb_stop' => vt_adsb_stop_text(vt_adsb_stop(vt_quota(), mes_cles_get('adsblol', $pdo) !== ''))];
 }
 
 function vt_sncf_install(): array

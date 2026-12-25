@@ -1876,7 +1876,8 @@ dialog .h-dk-group header > span { display: inline-flex; flex-wrap: wrap; gap: 4
 }
 :root[data-theme="dark"] .button:hover { background: #3a3a3a; }
 :root[data-theme="dark"] .button.secondary { background: transparent; color: #bbb; border-color: #555; }
-:root[data-theme="dark"] .button:not(.secondary) { background: var(--blue); color: var(--on-blue, #fff); border-color: var(--blue); }
+:root[data-theme="dark"] .button:not(.secondary):not(.danger) { background: var(--blue); color: var(--on-blue, #fff); border-color: var(--blue); }
+:root[data-theme="dark"] .button.danger:not(.secondary) { background: #d0182f; color: #fff; border-color: #d0182f; } /* supprimer : rouge, comme en clair */
 :root[data-theme="dark"] .button:not(.secondary):hover { filter: brightness(1.15); }
 @supports (color: oklch(from red l c h)) { :root[data-theme="dark"] .button:not(.secondary):not(.danger) { color: oklch(from var(--blue) clamp(0, (.62 - l) * 1000, 1) 0 0); } } /* bleu clair (preset Sombre) → texte noir ; bleu foncé → blanc */
 
@@ -4393,11 +4394,11 @@ dialog .modal-actions > :is(.danger:not([type=submit]), [data-h-delete]) { margi
    Les variables --lc-av-* sont posées sur :root seulement quand le réglage n'est pas « Comme avant » ; un aperçu les porte sur le portrait. */
 .lc-av { --av: 34px; position: relative; flex: none; box-sizing: border-box; display: inline-grid; place-items: center; width: var(--av); height: var(--av); min-width: var(--av); margin: 0; padding: 0; overflow: hidden;
     border-radius: var(--lc-av-radius, 50%); transform: var(--lc-av-rot, none); border: var(--lc-av-bw, 0px) solid var(--lc-av-bc, #080808);
-    background: var(--lc-av-bg-u, #8a8f99) center / cover no-repeat; color: var(--lc-av-fg-u, #fff);
+    background: var(--lc-av-bg-u, #8a8f99) center / cover no-repeat; color: var(--lc-av-fg-u, #000);
     font: 800 calc(var(--av) * var(--lc-av-init, .4)) / 1 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; letter-spacing: -.02em; text-align: center; text-transform: none; white-space: nowrap; vertical-align: middle; }
-.lc-av.is-m { background-color: var(--lc-av-bg-m, #3c78d8); color: var(--lc-av-fg-m, #fff); }
-.lc-av.is-f { background-color: var(--lc-av-bg-f, #d9488f); color: var(--lc-av-fg-f, #fff); }
-.lc-av.is-a { background-color: var(--lc-av-bg-a, #e9a23b); color: var(--lc-av-fg-a, #fff); font-size: calc(var(--av) * var(--lc-av-init, .4) * .9); }
+.lc-av.is-m { background-color: var(--lc-av-bg-m, #3c78d8); color: var(--lc-av-fg-m, #000); }
+.lc-av.is-f { background-color: var(--lc-av-bg-f, #d9488f); color: var(--lc-av-fg-f, #000); }
+.lc-av.is-a { background-color: var(--lc-av-bg-a, #e9a23b); color: var(--lc-av-fg-a, #000); font-size: calc(var(--av) * var(--lc-av-init, .4) * .9); }
 .lc-av.is-one { font-size: calc(var(--av) * var(--lc-av-init, .4) * 1.15); }
 .lc-av.has-photo { color: transparent; filter: var(--lc-av-photo-filter, none); }
 .lc-av-22 { border-width: min(var(--lc-av-bw, 0px), 1px); }
@@ -4934,8 +4935,8 @@ html:not(.show-event-ics) .event-ics-btn { display: none; }
 .lca-preview li { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 8px; align-items: start; }
 .lca-preview li > span:last-child { display: grid; gap: 2px; min-width: 0; }
 .lca-preview small { font-size: 12.5px; overflow-wrap: anywhere; }
-.lca-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: #8a8a8a; }
-.lca-av.is-m { background: #2f6fd6; } .lca-av.is-f { background: #d6457a; } .lca-av.is-x { background: #7a5bc4; }
+.lca-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #000; background: #8a8a8a; }
+.lca-av.is-m { background: #2f6fd6; color: #fff; } .lca-av.is-f { background: #d6457a; } .lca-av.is-x { background: #7a5bc4; color: #fff; }
 @media (max-width: 1100px) { .lca-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .lca-preview { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .lca-grid { grid-template-columns: 1fr; } }
 
@@ -5459,3 +5460,27 @@ button.ia-mate.ia-mate-tool{width:22px!important;height:22px!important;min-width
 .error-state-details{margin-top:16px;max-width:min(720px,100%);text-align:left;border:2px solid var(--ink,#000);padding:12px;background:var(--paper,#fff)}
 .error-state-details summary{cursor:pointer;font-weight:700}
 .error-state-details pre{margin:12px 0;max-height:280px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.45}
+
+/* 🔁 le même projet dans deux fenêtres : trois choix l’un sous l’autre */
+.lc-conflict-dialog .modal-head + .confirm-box-text{padding-top:14px}
+.lc-cf-choices{display:grid;gap:16px;padding:12px 20px 20px}
+.lc-cf-choice{display:grid;gap:8px}
+.lc-cf-choice .button{width:100%;justify-content:center;white-space:normal}
+.lc-cf-choice small{color:var(--muted)}
+
+/* 🔌 la fiche ne demande rien à Internet toute seule (app-fiche-lazy.js) */
+.fiche-net { padding: 10px 16px 14px; }
+.fiche-net p { margin: 0 0 8px; }
+.fiche-net[data-fiche-net="auto"] { padding-top: 4px; }
+#workspace [data-pblock].fiche-net-wait > :not(.card-head):not(.fiche-net) { display: none; }
+#workspace [data-pblock].fiche-net-wait::after { content: none; }
+img[data-net-src] { display: none; }
+@media print { .fiche-net { display: none; } }
+
+/* 📷 originaux des photos (app-originaux.js) */
+.orig-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.orig-box[hidden]{display:none}
+.orig-box .orig-name{flex-basis:100%;margin:0;overflow-wrap:anywhere}
+.orig-settings{margin-top:16px}
+.orig-line{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:8px 0}
+.orig-line span{min-width:0;overflow-wrap:anywhere}

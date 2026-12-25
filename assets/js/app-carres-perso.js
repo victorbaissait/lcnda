@@ -175,7 +175,7 @@
     }
     function openShare(o) {
         let code = codeOf(o), svg = ''; try { svg = ext.qr?.svg ? ext.qr.svg(code, {quiet: 4}).svg : ''; } catch (_) { svg = ''; }
-        ext.openDialog({eyebrow: T('MES CARRÉS'), title: `⇪ ${T('Partager « {n} »', {n: o.label})}`, wide: true, submitLabel: T('Fermer'), onSubmit: () => true,
+        ext.openDialog({eyebrow: T('MES CARRÉS'), title: `📤 ${T('Partager « {n} »', {n: o.label})}`, wide: true, submitLabel: T('Fermer'), onSubmit: () => true,
             body: `<div class="lc-cr-share"><div>${svg ? `<div class="lc-cr-qr" role="img" aria-label="${esc(T('Code QR du carré'))}">${svg}</div>` : `<p class="lc-cr-note">${esc(T('Trop long pour un code QR : passe par le fichier.'))}</p>`}</div>
                 <div><p>${esc(T('Un fichier à envoyer, ou ce code à copier. Le carré seul : aucune donnée de l’arbre.'))}</p><textarea readonly rows="4" data-cr-code>${esc(code)}</textarea>
                 <div class="lc-cr-row"><button type="button" class="button small" data-cr-file>⤓ ${esc(T('Fichier .lcnda-carre'))}</button><button type="button" class="button small secondary" data-cr-copy>⧉ ${esc(T('Copier le code'))}</button></div></div></div>`,
@@ -215,7 +215,7 @@
                 <div class="lc-cr-row"><button type="button" class="button small" data-cr-new ${ro ? 'disabled' : ''}>＋ ${esc(T('Créer un carré'))}</button><button type="button" class="button small secondary" data-cr-imp ${ro ? 'disabled' : ''}>⇣ ${esc(T('Importer un carré…'))}</button></div>
                 ${ro ? `<p class="lc-cr-note">🔒 ${esc(RO_MSG())}</p>` : ''}
                 ${l.length ? `<ul class="lc-cr-mylist">${l.map(o => `<li data-cr-my="${esc(o.id)}"><span class="screen-tool lc-cr-sq" data-cr-myprev="${esc(o.id)}"></span><b>${esc(o.label)}</b><small>${esc(T(KINDS.find(k => k[0] === o.action.kind)[1]))}</small>
-                    <span class="lc-cr-mini"><button type="button" data-cr-myed aria-label="${esc(T('Modifier'))}" title="${esc(T('Modifier'))}" ${ro ? 'disabled' : ''}>✎</button><button type="button" data-cr-mydup aria-label="${esc(T('Dupliquer'))}" title="${esc(T('Dupliquer'))}" ${ro ? 'disabled' : ''}>⧉</button><button type="button" data-cr-mysh aria-label="${esc(T('Partager'))}" title="${esc(T('Partager'))}">⇪</button><button type="button" data-cr-myrm aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}" ${ro ? 'disabled' : ''}>×</button></span></li>`).join('')}</ul>`
+                    <span class="lc-cr-mini"><button type="button" data-cr-myed aria-label="${esc(T('Modifier'))}" title="${esc(T('Modifier'))}" ${ro ? 'disabled' : ''}>✎</button><button type="button" data-cr-mydup aria-label="${esc(T('Dupliquer'))}" title="${esc(T('Dupliquer'))}" ${ro ? 'disabled' : ''}>⧉</button><button type="button" data-cr-mysh aria-label="${esc(T('Partager'))}" title="${esc(T('Partager'))}">📤</button><button type="button" data-cr-myrm aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}" ${ro ? 'disabled' : ''}>×</button></span></li>`).join('')}</ul>`
                     : `<p class="lc-cr-note">${esc(T('Aucun carré fait maison pour l’instant.'))}</p>`}`;
             l.forEach(o => { const el = sec.querySelector(`[data-cr-myprev="${o.id}"]`); paint(el, o); el.removeAttribute('title'); el.setAttribute('aria-hidden', 'true'); }); };
         draw(); rows.after(sec);

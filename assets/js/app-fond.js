@@ -480,7 +480,7 @@
     function panelHtml(design) {
         const F = read(design), V = valuesOf(F);
         return `<section class="maintenance-panel lcf" id="lc-fond" data-lcf><h3>🧩 Fond des pages</h3>
-            <p class="muted">Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du Preset (ou de ton thème).</p>
+            <p class="muted">Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème.</p>
             ${FIELDS.map(n => `<input type="hidden" name="${n}" value="${esc(V[n])}" form="design-form" data-lcf-f="${n}">`).join('')}
             <p class="ui-notice ui-notice-info lcf-prio" data-lcf-prio hidden></p>
             <div class="lcf-lab"><span>1</span> Le fond</div><p class="muted lcf-gintro">Une soixantaine de fonds très pâles, rangés en groupes : clique un groupe (▸/▾) pour l’ouvrir.</p>
@@ -491,7 +491,7 @@
                 <div class="lcf-set" data-lcf-set="size"><div class="lcf-k">Taille du motif</div><div class="segmented lcf-seg" data-lcf-seg="size">${[['s', 'Petit'], ['m', 'Moyen'], ['l', 'Grand']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><p class="muted">Les carreaux, points ou lignes plus serrés ou plus espacés.</p></div>
                 <div class="lcf-set" data-lcf-set="int"><div class="lcf-k"><label for="lcf-int">Intensité</label><output data-lcf-intout></output></div><input type="range" id="lcf-int" min="1" max="10" step="1" data-lcf-int><p class="muted">De « à peine visible » à « bien marqué ». Au départ : comme aujourd’hui.</p></div>
                 <div class="lcf-set" data-lcf-set="color"><div class="lcf-k">Couleur du motif</div><div class="lcf-colors">${COLORS.map(([k, hex, t]) => `<button type="button" class="lcf-sw is-${k}" data-lcf-color="${k}" title="${esc(t)}" aria-label="${esc(t)}"${hex ? ` style="background:${hex}"` : ''}></button>`).join('')}<label class="lcf-own"><input type="color" data-lcf-own aria-label="Une couleur à moi"> à moi</label></div>
-                    <p class="muted">Bleu pâle = comme avant · gris · la couleur principale de l’Apparence (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi.</p></div>
+                    <p class="muted">Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi.</p></div>
                 <div class="lcf-set" data-lcf-set="photo" hidden><div class="lcf-k">Ta photo</div><div class="lcf-row"><label class="button small secondary">Choisir une photo…<input type="file" accept="image/*" data-lcf-file hidden></label><button type="button" class="button small secondary" data-lcf-nophoto>Retirer la photo</button><span class="muted" data-lcf-pname></span></div>
                     <div class="lcf-k" style="margin-top:10px"><label for="lcf-blur">Flou</label><output data-lcf-blurout></output></div><input type="range" id="lcf-blur" min="0" max="20" step="1" data-lcf-blur>
                     <p class="muted">Pâlie par l’intensité et floutée, pour rester derrière sans gêner. Elle reste sur cet ordinateur : elle n’est pas proposée aux autres appareils (chez eux, fond uni).</p></div>
@@ -593,7 +593,7 @@
             ws.style.backgroundImage = b.img; ws.style.backgroundSize = b.size; ws.style.backgroundPosition = b.photo ? 'center' : '0 0';
             box.querySelectorAll('.lcf-top span').forEach(s => s.classList.toggle('on', s.dataset.p === pv.page));
             $('[data-lcf-title]').textContent = {fiche: 'Louise BORIE', dash: 'Vue d’ensemble', reg: 'Thème et couleurs'}[pv.page];
-            $('[data-lcf-pvnote]').textContent = !on ? 'Cette page est décochée dans « Sur quelles pages » : fond uni ici.' : F.kind === 'uni' ? 'Fond uni : rien derrière les blocs.' : F.kind === 'photo' && !photo() ? 'Choisis une photo : en attendant, la maison de l’exemple.' : `${F.kind.startsWith('perso:') ? persoGet(F.kind)?.nom : KINDS.find(k => k[0] === F.kind)[1]} — ${pv.dark ? 'en mode sombre, le motif s’éclaircit tout seul' : 'la couleur du papier vient du Preset'}.`;
+            $('[data-lcf-pvnote]').textContent = !on ? 'Cette page est décochée dans « Sur quelles pages » : fond uni ici.' : F.kind === 'uni' ? 'Fond uni : rien derrière les blocs.' : F.kind === 'photo' && !photo() ? 'Choisis une photo : en attendant, la maison de l’exemple.' : T(pv.dark ? '{name} — en thème sombre, le motif s’éclaircit tout seul.' : '{name} — la couleur du papier vient du thème.', {name: F.kind.startsWith('perso:') ? persoGet(F.kind)?.nom || '' : T(KINDS.find(k => k[0] === F.kind)[1])});
             // ce qui passe devant (validé) : on le dit au lieu de laisser croire que le choix ne marche pas
             const root = document.documentElement, prio = [];
             if (root.classList.contains('a11y-contrast')) prio.push('Accessibilité → « Contraste élevé » est activé : il met un fond uni partout, il passe devant ce réglage.');

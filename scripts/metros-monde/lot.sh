@@ -13,7 +13,7 @@
 set -uo pipefail
 LOTS="${1:?lots.json}"; N="${2:?numéro du lot}"; MAN="${3:?sommaire}"; SRC="${4:?dossier des sources}"; OUT="${5:?sortie}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-UA='LCNDA-metros-monde/1.0 (+https://github.com/victorbaissait/lcnda)'
+UA='LCNDA-metros-monde/1.0 (open-source genealogy app)'
 MAX_S="${LCNDA_METROS_MAX_S:-17400}"; T0="$(date +%s)"
 mkdir -p "$SRC" "$OUT"; : > "$OUT/lot.txt"
 note() { echo "$1" >> "$OUT/lot.txt"; echo "$1"; }

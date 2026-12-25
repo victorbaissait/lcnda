@@ -46,7 +46,7 @@ const MESCLES_SERVICES = [
     'europeana' => ['name' => 'Europeana', 'how' => 'query', 'param' => 'wskey', 'hosts' => ['api.europeana.eu'], 're' => '/^[A-Za-z0-9_-]{4,80}$/'],
     'xenocanto' => ['name' => 'xeno-canto', 'how' => 'query', 'param' => 'key', 'hosts' => ['xeno-canto.org'], 're' => '/^[A-Za-z0-9_-]{4,80}$/'],
     'nara' => ['name' => 'NARA', 'how' => 'header', 'header' => 'x-api-key', 'prefix' => '', 'hosts' => ['catalog.archives.gov'], 're' => '/^[A-Za-z0-9._-]{16,200}$/'],
-    'adsblol' => ['name' => 'adsb.lol', 'how' => 'header', 'header' => '', 'prefix' => '', 'hosts' => ['api.adsb.lol'], 're' => '/^[A-Za-z0-9._~+\/=-]{8,200}$/', 'free_header' => true],
+    'adsblol' => ['name' => 'adsb.lol', 'how' => 'header', 'header' => 'x-api-key', 'prefix' => '', 'hosts' => ['api.adsb.lol'], 're' => '/^[A-Za-z0-9._~+\/=-]{8,200}$/', 'free_header' => true],
     // 🔑 Services avec ma clé (lib/services_cle.php ; registre complet : svk_registry() dans lib/services_cle_cles.php) ; hosts [] : l'hôte est celui que le propriétaire a saisi (WebDAV, CalDAV…), vérifié là-bas (anti-SSRF)
     'geonames' => ['name' => 'GeoNames', 'how' => 'query', 'param' => 'username', 'hosts' => ['secure.geonames.org'], 're' => '/^[A-Za-z0-9_.-]{2,80}$/'],
     'mapillary' => ['name' => 'Mapillary', 'how' => 'header', 'header' => 'Authorization', 'prefix' => 'OAuth ', 'hosts' => ['graph.mapillary.com'], 're' => '/^[A-Za-z0-9|_.-]{10,300}$/'],
@@ -154,32 +154,15 @@ function mes_cles_open(string $id, string $sealed): ?string
 }
 
 /**
- * 🔒 Les éléments chiffrés avec la clé de l'ordinateur (carnets confidentiels et coins secrets : lib/carnets_vie.php ; « Préparer l'après » et valeurs des
- * objets : lib/grandes_idees_a.php). Une sauvegarde les contient, mais jamais leur clé : ailleurs, ils ne se relisent pas, et l'app le dit.
- * → ['sealed' => combien il y en a, 'unreadable' => combien ne se lisent pas sur cet ordinateur]
+ * 🔒 Ce qui est chiffré dans la base (carnets confidentiels et coins secrets : lib/carnets_vie.php ; « Préparer l'après » et valeurs des
+ * objets : lib/grandes_idees_a.php). Une sauvegarde les contient, mais jamais la clé de l'ordinateur : ailleurs, ils ne se relisent
+ * qu'avec le mot de passe de secours ou la feuille (lib/carnets_secours.php).
+ * → ['sealed' => combien il y en a, 'unreadable' => combien ne s'ouvrent pas sur cet ordinateur, 'ailleurs' => combien s'ouvriront aussi sur un autre]
  */
 function mes_cles_sealed_counts(PDO $pdo): array
 {
-    $out = ['sealed' => 0, 'unreadable' => 0];
-    foreach ([
-        'cv_items' => ["SELECT 'carnets-vie:' || carnet AS ad, sealed AS s FROM cv_items WHERE deleted=0 AND sealed<>''", "SELECT 'carnets-vie:spot:' || carnet AS ad, spot AS s FROM cv_items WHERE deleted=0 AND spot<>''"],
-        // les pièces jointes : comptées une par une, lues d'après leur page (même clé ; ouvrir chaque photo serait long)
-        'cv_files' => ["SELECT 'carnets-vie:' || f.carnet AS ad, i.sealed AS s FROM cv_files f JOIN cv_items i ON i.id=f.item_id WHERE f.deleted=0 AND i.deleted=0 AND i.sealed<>''"],
-        'gia_items' => ["SELECT 'gia:' || kind AS ad, sealed AS s FROM gia_items WHERE deleted=0 AND sealed<>''"],
-        'gia_pages' => ["SELECT 'gia:page:' || kind AS ad, sealed AS s FROM gia_pages WHERE sealed<>'' AND kind NOT LIKE 'garde:%'"],
-        'gia_values' => ["SELECT 'gia:value' AS ad, sealed AS s FROM gia_values WHERE sealed<>''"],
-    ] as $table => $queries) {
-        if (!db_table_exists($pdo, $table)) { continue; }
-        foreach ($queries as $sql) {
-            $st = $pdo->query($sql);
-            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
-                $out['sealed']++;
-                if (mes_cles_open((string) $r['ad'], (string) $r['s']) === null) { $out['unreadable']++; }
-            }
-            $st->closeCursor();
-        }
-    }
-    return $out;
+    require_once __DIR__ . '/carnets_secours.php';
+    return csec_totaux($pdo);
 }
 
 function mes_cles_hint(string $k): string { return '•••• ' . (strlen($k) > 8 ? substr($k, -4) : ''); }
@@ -210,7 +193,7 @@ function mes_cles_headers(string $service, ?PDO $pdo = null): array
     if ($k === '') { return []; }
     $name = (string) ($s['header'] ?? '');
     if (!empty($s['free_header'])) {
-        try { $pdo = $pdo ?? db(); $st = $pdo->prepare('SELECT header_name FROM mes_cles WHERE id=? AND deleted_at IS NULL'); $st->execute(['s_' . $service]); $name = (string) ($st->fetchColumn() ?: ''); $st->closeCursor(); } catch (Throwable) { $name = ''; }
+        try { $pdo = $pdo ?? db(); $st = $pdo->prepare('SELECT header_name FROM mes_cles WHERE id=? AND deleted_at IS NULL'); $st->execute(['s_' . $service]); $name = (string) ($st->fetchColumn() ?: $name); $st->closeCursor(); } catch (Throwable) { $name = ''; }
     }
     if (!preg_match('/^[A-Za-z][A-Za-z0-9-]{1,40}$/', $name)) { return []; }
     return [$name . ': ' . ($s['prefix'] ?? '') . $k];
@@ -257,7 +240,7 @@ function mes_cles_resolve(string $host, ?bool &$known = null): array
 
 /**
  * Une demande sûre (relais) : seulement l'hôte permis, IP publique imposée à curl (pas de seconde résolution), pas de
- * redirection, délai et taille bornés. Le secret n'apparaît dans aucun message. → {code, body, type}
+ * redirection, délai et taille bornés. Le secret n'apparaît dans aucun message. → {code, body, type, retry_after}
  */
 function mes_cles_http(string $url, array $allowHosts, array $headers = [], array $o = []): array
 {
@@ -275,6 +258,7 @@ function mes_cles_http(string $url, array $allowHosts, array $headers = [], arra
     $fh = isset($o['to']) ? @fopen((string) $o['to'], 'wb') : null; // un gros fichier (horaires) : écrit au fil de l'eau
     if (isset($o['to']) && !$fh) { throw new RuntimeException(i18n_t('Écriture impossible dans le dossier des données.')); }
     $ch = curl_init($url);
+    $after = ''; curl_setopt($ch, CURLOPT_HEADERFUNCTION, static function ($c, $line) use (&$after) { if (stripos($line, 'retry-after:') === 0) { $after = trim(substr($line, 12)); } return strlen($line); });
     $ip = $ips[0]; $pin = str_contains($ip, ':') ? '[' . $ip . ']' : $ip;
     curl_setopt_array($ch, [
         CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $pin], CURLOPT_FOLLOWLOCATION => false, CURLOPT_MAXREDIRS => 0,
@@ -290,7 +274,7 @@ function mes_cles_http(string $url, array $allowHosts, array $headers = [], arra
     if ($fh) { fclose($fh); if ($over || $ok === false) { @unlink((string) $o['to']); } } // un gros fichier à moitié reçu ne reste pas sur le disque
     if ($over) { throw new RuntimeException(i18n_t('Réponse trop grosse.')); }
     if ($ok === false) { throw new RuntimeException($clean(i18n_t('Le site ne répond pas : {e}', ['e' => $err]))); }
-    return ['code' => $code, 'body' => $body, 'type' => $type];
+    return ['code' => $code, 'body' => $body, 'type' => $type, 'retry_after' => $after];
 }
 
 /** l'adresse d'une tuile, clé comprise (jamais renvoyée au navigateur) */
@@ -437,6 +421,7 @@ function mes_cles_save(PDO $pdo, array $d): array
     } else {
         $id = 's_' . $service;
         $host = $s['hosts'][0] ?? '';
+        if (!empty($s['free_header']) && $hdr === '') { $hdr = (string) ($s['header'] ?? ''); } // le nom que le service annonce
         if (!empty($s['free_header']) && $hdr === '') { throw new LcndaBadInput(i18n_t('Indique le nom de l’en-tête où va la clé (voir la page du fournisseur).')); }
         if (empty($s['free_header'])) { $hdr = ''; }
         $label = $s['name'];

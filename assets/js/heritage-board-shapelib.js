@@ -25,7 +25,7 @@
     const fmtN = n => (window.LCNDA_I18N?.fmtNumber ? window.LCNDA_I18N.fmtNumber(n) : Number(n).toLocaleString('fr-FR'));
     const esc = v => (A().escapeHtml ? A().escapeHtml(v ?? '') : String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[c])));
     const DATA_URL = 'assets/data/shapes-lib.json?v=1';
-    const MORE_DIR = 'assets/data/shapes-more/', MORE_URL = MORE_DIR + 'index.json?v=2';
+    const MORE_DIR = 'assets/data/shapes-more/', MORE_URL = MORE_DIR + 'index.json?v=3';
     // les nouvelles catégories (avant « Mes formes », qui reste la dernière)
     const NEW_CATS = [['letters', 'Lettres et chiffres', '🔤'], ['heraldry', 'Armoiries et héraldique', '🛡️'], ['frames', 'Cadres et bordures', '🖼️'], ['labels', 'Étiquettes', '🏷️'],
         ['emotions', 'Émotions', '😊'], ['flags', 'Drapeaux', '🚩'], ['tech', 'Écrans et appareils', '💻'], ['money', 'Argent et commerce', '💶'],

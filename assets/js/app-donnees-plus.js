@@ -369,7 +369,7 @@
         if (!page.querySelector('[data-dp-foot]')) {
             const f = document.createElement('p'); f.className = 'dp-listfoot muted'; f.dataset.dpFoot = '';
             f.innerHTML = [`<button type="button" class="dr-link" data-dp-credits>📜 ${esc(T('Crédits et licences'))}</button>`,
-                on(18) && !ro() && !window.LCNDA_GUEST ? `<button type="button" class="dr-link" data-dp-share>🔗 ${esc(T('Partager sur le site familial'))}</button>` : '',
+                on(18) && !ro() && !window.LCNDA_GUEST ? `<button type="button" class="dr-link" data-dp-share>📤 ${esc(T('Partager sur le site familial'))}</button>` : '',
                 on(8) && d.geo ? `<button type="button" class="dr-link" data-dp-around-list>🗺 ${esc(T('Tout autour d’un lieu'))}</button>` : ''].filter(Boolean).join(' · ');
             page.appendChild(f);
             f.addEventListener('click', e => {

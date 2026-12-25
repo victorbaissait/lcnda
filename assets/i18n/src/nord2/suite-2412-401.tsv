@@ -1,0 +1,523 @@
+fr ¦ sk ¦ nb
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ menej ako minúta ¦ under et minutt
+moins d’un jour ¦ menej ako deň ¦ under en dag
+la valeur de {n} ¦ hodnota {n} ¦ verdien av {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Niektoré dôverné položky by sa na inom počítači neotvorili ¦ Noen konfidensielle elementer ville ikke kunne åpnes på en annen datamaskin
+Choisir un mot de passe ¦ Vybrať heslo ¦ Velg et passord
+Dans ta sauvegarde, mais sous clé : {list}. ¦ V tvojej zálohe, ale pod zámkom: {list}. ¦ I sikkerhetskopien din, men bak lås: {list}.
+Pareil pour {list}. ¦ To isté platí pre: {list}. ¦ Det samme gjelder {list}.
+Choisir un mot de passe de secours ¦ Vybrať záchranné heslo ¦ Velg et gjenopprettingspassord
+Mot de passe de secours en place ¦ Záchranné heslo je nastavené ¦ Gjenopprettingspassord er på plass
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Pomocou záchranného hesla alebo záchranného listu. ¦ Med gjenopprettingspassordet ditt, eller med arket ditt.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Zálohy vytvorené pred jeho nastavením zostanú inde zamknuté. ¦ Sikkerhetskopier laget før det forblir låst andre steder.
+Fermé ailleurs, à ta demande : {list}. ¦ Inde zamknuté na tvoju žiadosť: {list}. ¦ Låst andre steder, slik du ba om: {list}.
+Feuille de secours : ¦ Záchranný list: ¦ Gjenopprettingsark:
+imprimée ¦ vytlačený ¦ skrevet ut
+pas encore imprimée ¦ ešte nevytlačený ¦ ikke skrevet ut ennå
+Te souviens-tu de ton mot de passe de secours ? ¦ Pamätáš si svoje záchranné heslo? ¦ Husker du gjenopprettingspassordet ditt?
+Des carnets sont fermés sur cet ordinateur ¦ Na tomto počítači sú zamknuté denníky ¦ Noen notatbøker er låst på denne datamaskinen
+Ouvrir mes carnets fermés ¦ Otvoriť moje zamknuté denníky ¦ Åpne mine låste notatbøker
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Pochádzajú z iného počítača a nemajú záchranné heslo: otvoria sa iba tam. ¦ De kommer fra en annen datamaskin, uten gjenopprettingspassord: de kan bare åpnes der.
+Quels carnets s’ouvriront ailleurs ? ¦ Ktoré denníky sa otvoria inde? ¦ Hvilke notatbøker skal kunne åpnes andre steder?
+Au départ, tout est coché. ¦ Na začiatku je všetko zaškrtnuté. ¦ I utgangspunktet er alt krysset av.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ S heslom alebo listom sa na inom počítači otvorí všetko. ¦ Med passordet eller arket kan alt åpnes på en annen datamaskin.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ „Iba tu“: denník zostane v zálohe, ale všade inde bude zamknutý, aj keď zadáš heslo. ¦ «Bare her»: notatboken blir med i sikkerhetskopien, men er låst alle andre steder, selv med passordet.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Inde by sa už neotvorilo nič: to môžeš heslo rovno odstrániť. ¦ Ingenting ville kunne åpnes andre steder lenger: da kan du like gjerne fjerne passordet.
+En place depuis le {date}. ¦ Nastavené od {date}. ¦ På plass siden {date}.
+Le changer ¦ Zmeniť ho ¦ Bytt det
+Tes anciennes sauvegardes gardent l’ancien. ¦ V tvojich starších zálohách platí naďalej staré heslo. ¦ De gamle sikkerhetskopiene dine beholder det gamle.
+Refaire la feuille ¦ Vytvoriť nový list ¦ Lag arket på nytt
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Nový kód. Starý list už budúce zálohy neotvorí. ¦ En ny kode. Det gamle arket åpner ikke de neste sikkerhetskopiene.
+Vérifier que je m’en souviens ¦ Overiť, že si ho pamätám ¦ Sjekk at jeg husker det
+L’app te le demande, sans rien bloquer. ¦ Aplikácia sa ťa naň opýta a nič pritom neblokuje. ¦ Appen spør deg om det, uten å sperre noe.
+Une fois par an ¦ Raz za rok ¦ En gang i året
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Ďalšie zálohy budú opäť ako na začiatku: denníky inde zamknuté. ¦ De neste sikkerhetskopiene blir igjen som fra start: notatbøkene er låst andre steder.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Zálohu sa nepodarilo vytvoriť znova: urob ju čo najskôr. ¦ Sikkerhetskopien kunne ikke lages på nytt: lag en så snart som mulig.
+Le plus simple : ¦ Najjednoduchšie: ¦ Det enkleste:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 slov, ktoré spolu nesúvisia, alebo tvoja vlastná krátka veta. ¦ 5 ord uten sammenheng med hverandre, eller en liten setning du finner på selv.
+un nom de ton arbre ({n}) ¦ meno z tvojho stromu ({n}) ¦ et navn fra treet ditt ({n})
+une année ({n}) ¦ rok ({n}) ¦ et årstall ({n})
+Trop facile. ¦ Príliš ľahké. ¦ For lett.
+Moyen. ¦ Priemerné. ¦ Middels.
+Très solide. ¦ Veľmi silné. ¦ Svært sterkt.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Toto skúša zlodej ako prvé: {list}. ¦ Det er det en tyv prøver først: {list}.
+Ajoute un ou deux mots. ¦ Pridaj jedno alebo dve slová. ¦ Legg til ett eller to ord.
+Pour le deviner : {d} ¦ Na uhádnutie: {d} ¦ For å gjette det: {d}
+(estimé, à mille essais par seconde) ¦ (odhad pri tisíc pokusoch za sekundu) ¦ (anslått, med tusen forsøk i sekundet)
+🔒 Carnets confidentiels ¦ 🔒 Dôverné denníky ¦ 🔒 Konfidensielle notatbøker
+Un nouveau mot de passe de secours ¦ Nové záchranné heslo ¦ Et nytt gjenopprettingspassord
+Ton mot de passe de secours ¦ Tvoje záchranné heslo ¦ Gjenopprettingspassordet ditt
+Garder l’ancien ¦ Ponechať staré ¦ Behold det gamle
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Vyber si nové. Staré netreba zadávať: tvoje denníky sú tu už otvorené. ¦ Velg det nye. Du blir ikke spurt om det gamle: notatbøkene dine er allerede åpne her.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Zamyká kópiu kľúča k tvojim denníkom, uloženú v zálohe. Tu sa nič nemení: tvoje denníky sa otvárajú bez toho, aby bolo treba niečo písať. ¦ Det låser en kopi av nøkkelen til notatbøkene dine, lagret i sikkerhetskopien. Her endres ingenting: notatbøkene dine åpnes uten at du skriver noe.
+Propose-moi 5 mots ¦ Navrhni mi 5 slov ¦ Foreslå 5 ord for meg
+Écris d’abord ton mot de passe. ¦ Najprv napíš svoje heslo. ¦ Skriv passordet ditt først.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Dá sa príliš ľahko uhádnuť. Pridaj jedno alebo dve slová. ¦ Det er for lett å gjette. Legg til ett eller to ord.
+Coche la case : c’est le point le plus important. ¦ Zaškrtni políčko: toto je najdôležitejší bod. ¦ Kryss av i ruten: det er det viktigste punktet.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Heslo je zmenené a záloha vytvorená znova. V starších zálohách platí naďalej staré heslo. ¦ Passordet er byttet og sikkerhetskopien laget på nytt. De gamle sikkerhetskopiene beholder det gamle.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Záchranné heslo je uložené a záloha vytvorená znova. ¦ Gjenopprettingspassordet er lagret og sikkerhetskopien laget på nytt.
+Mot de passe changé. ¦ Heslo je zmenené. ¦ Passordet er byttet.
+Mot de passe de secours enregistré. ¦ Záchranné heslo je uložené. ¦ Gjenopprettingspassordet er lagret.
+Feuille de secours ¦ Záchranný list ¦ Gjenopprettingsark
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Na otvorenie mojich dôverných denníkov na inom počítači, ak si nepamätám heslo. ¦ For å åpne mine konfidensielle notatbøker på en annen datamaskin, hvis jeg har glemt passordet mitt.
+Installer LCNDA et importer ma sauvegarde. ¦ Nainštalovať LCNDA a importovať moju zálohu. ¦ Installer LCNDA og importer sikkerhetskopien min.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ Na obrazovke „Tieto denníky sú zamknuté“ vybrať „Zabudol si heslo?“. ¦ Ved «Disse notatbøkene er låst», velg «Glemt passordet?».
+Taper ce code. ¦ Napísať tento kód. ¦ Skriv inn denne koden.
+À ranger loin de l’ordinateur ¦ Uložiť ďaleko od počítača ¦ Oppbevares langt unna datamaskinen
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , medzi dôležité doklady alebo u niekoho dôveryhodného: s týmto listom a mojou zálohou sa dajú prečítať moje denníky. ¦ , sammen med viktige papirer eller hos noen du stoler på: med dette arket og sikkerhetskopien min kan man lese notatbøkene mine.
+Ta feuille de secours ¦ Tvoj záchranný list ¦ Gjenopprettingsarket ditt
+Ton mot de passe de secours est en place. ¦ Tvoje záchranné heslo je nastavené. ¦ Gjenopprettingspassordet ditt er på plass.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Zostáva jedna vec: vytlačiť si list pre prípad, že heslo zabudneš. ¦ Én ting gjenstår: skriv ut arket ditt, i tilfelle du glemmer passordet.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Tvoj list je označený ako vytlačený: ulož ho ďaleko od počítača. ¦ Arket ditt er merket som skrevet ut: oppbevar det langt unna datamaskinen.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Už vytlačený list budúce zálohy neotvorí: bude treba vytlačiť nový a starý vyhodiť. ¦ Arket som allerede er skrevet ut, vil ikke åpne de neste sikkerhetskopiene: du må skrive ut det nye og kaste det gamle.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Nový list je pripravený a záloha vytvorená znova: vytlač ho a starý vyhoď. ¦ Nytt ark klart og sikkerhetskopien laget på nytt: skriv det ut og kast det gamle.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Nový list je pripravený: vytlač ho a starý vyhoď. ¦ Nytt ark klart: skriv det ut og kast det gamle.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Ďalšie zálohy budú opäť ako na začiatku: denníky inde zamknuté. Tu sa nič nemení. ¦ De neste sikkerhetskopiene blir igjen som fra start: notatbøkene er låst andre steder. Her endres ingenting.
+Retirer le mot de passe de secours ¦ Odstrániť záchranné heslo ¦ Fjern gjenopprettingspassordet
+Mot de passe de secours retiré. ¦ Záchranné heslo je odstránené. ¦ Gjenopprettingspassordet er fjernet.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Nič nie je zablokované: je to len pre tvoju istotu. ¦ Ingenting er sperret: det er bare så du kan være sikker.
+Mot de passe de secours ¦ Záchranné heslo ¦ Gjenopprettingspassord
+Je l’ai oublié : en choisir un autre ¦ Nepamätám si ho: vybrať iné ¦ Jeg har glemt det: velg et annet
+Ce n’est pas le bon mot de passe. ¦ To nie je správne heslo. ¦ Det er ikke riktig passord.
+✓ C’est le bon mot de passe. ¦ ✓ To je správne heslo. ¦ ✓ Det er riktig passord.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Tu nie je žiadny zamknutý denník: všetko sa otvorí. ¦ Ingen låste notatbøker her: alt kan åpnes.
+✓ ouvert ¦ ✓ otvorený ¦ ✓ åpen
+🔒 reste fermé ¦ 🔒 zostáva zamknutý ¦ 🔒 forblir låst
+🔒 fermé ¦ 🔒 zamknutý ¦ 🔒 låst
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Tieto denníky sú zamknuté: napíš svoje záchranné heslo ¦ 🔒 Disse notatbøkene er låst: skriv inn gjenopprettingspassordet ditt
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Zabudnuté heslo: čo ti ešte zostalo? ¦ Glemt passord: hva har du igjen?
+📄 J’ai ma feuille de secours ¦ 📄 Mám svoj záchranný list ¦ 📄 Jeg har gjenopprettingsarket mitt
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Ešte mám starý počítač a funguje ¦ 💻 Jeg har fortsatt den gamle datamaskinen, og den virker
+← Je m’en souviens, finalement ¦ ← Nakoniec si ho pamätám ¦ ← Jeg husker det likevel
+📄 Tape le code de ta feuille ¦ 📄 Napíš kód zo svojho listu ¦ 📄 Skriv inn koden fra arket ditt
+Les 6 groupes de 4 signes ¦ 6 skupín po 4 znaky ¦ De 6 gruppene med 4 tegn
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Nič nie je stratené, ak starý počítač ešte funguje ¦ 💻 Ingenting er tapt hvis den gamle datamaskinen fortsatt virker
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Otvor LCNDA na starom počítači: tvoje denníky sa tam otvoria bez hesla. ¦ Åpne LCNDA på den gamle datamaskinen: der åpnes notatbøkene dine uten passord.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Vyber nové záchranné heslo: Nastavenia → Automatická záloha. ¦ Velg et nytt gjenopprettingspassord: Innstillinger → Automatisk sikkerhetskopi.
+Refais une sauvegarde, puis importe-la ici. ¦ Vytvor novú zálohu a potom ju sem importuj. ¦ Lag en ny sikkerhetskopi, og importer den her.
+Alors personne ne peut les ouvrir ¦ Potom ich nemôže otvoriť nikto ¦ Da kan ingen åpne dem
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Ani aplikácia, ani odborník: heslo nie je nikde zapísané. Práve to chráni tvoje denníky pred zlodejom. ¦ Verken appen eller en spesialist: passordet er ikke skrevet ned noe sted. Det er dette som beskytter notatbøkene dine mot en tyv.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Zostanú tu uložené a zamknuté pre prípad, že sa heslo alebo list ešte nájde. ¦ De blir liggende her, låst, i tilfelle du finner igjen passordet eller arket.
+Tout le reste de ta généalogie est là. ¦ Celý zvyšok tvojej genealógie je tu. ¦ Hele resten av slektsforskningen din er der.
+✓ Des carnets sont ouverts ¦ ✓ Niektoré denníky sú otvorené ¦ ✓ Noen notatbøker er åpne
+✓ Tes carnets sont ouverts ¦ ✓ Tvoje denníky sú otvorené ¦ ✓ Notatbøkene dine er åpne
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Odteraz sa na tomto počítači budú otvárať samy. ¦ Nå åpnes de av seg selv på denne datamaskinen.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Na otvorenie poslúžil tvoj list: vyber pre tento počítač nové záchranné heslo. ¦ Du har brukt arket ditt: velg et nytt gjenopprettingspassord for denne datamaskinen.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Tvoje kľúče k službám sa však inde neotvoria nikdy: napíš ich znova v časti „Moje kľúče“. ¦ 🔑 Tjenestenøklene dine åpnes derimot aldri andre steder: skriv dem inn på nytt i «Mine nøkler».
+Ces carnets sont fermés ¦ Tieto denníky sú zamknuté ¦ Disse notatbøkene er låst
+Ouvrir mes carnets ¦ Otvoriť moje denníky ¦ Åpne notatbøkene mine
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Tvoje denníky zostávajú zamknuté. Otvoriť ich môžeš kedykoľvek: Nastavenia → Automatická záloha → „Otvoriť moje zamknuté denníky“. ¦ 🔒 Notatbøkene dine forblir låst. For å åpne dem når du vil: Innstillinger → Automatisk sikkerhetskopi → «Åpne mine låste notatbøker».
+Tape le code de ta feuille. ¦ Napíš kód zo svojho listu. ¦ Skriv inn koden fra arket ditt.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Tento kód tieto denníky neotvára. Porovnaj ho s listom znak po znaku. ¦ Denne koden åpner ikke disse notatbøkene. Sammenlign den med arket, tegn for tegn.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ To nie je správne heslo. Nič sa nezmenilo, môžeš to skúsiť znova. Máš vytlačený záchranný list? Aj ten otvorí tvoje denníky. ¦ Det er ikke riktig passord. Ingenting er endret, du kan prøve igjen. Har du skrevet ut et gjenopprettingsark? Det åpner også notatbøkene dine.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ To nie je správne heslo. Nič sa nezmenilo, môžeš to skúsiť znova. Skontroluj veľké písmená a diakritiku. ¦ Det er ikke riktig passord. Ingenting er endret, du kan prøve igjen. Sjekk store bokstaver og aksenter.
+C’est noté. ¦ Zaznamenané. ¦ Notert.
+L’app ne te le demandera pas. ¦ Aplikácia sa ťa naň nebude pýtať. ¦ Appen kommer ikke til å spørre deg om det.
+« {name} » s’ouvrira aussi ailleurs. ¦ „{name}“ sa otvorí aj inde. ¦ «{name}» vil også kunne åpnes andre steder.
+« {name} » : ici seulement. ¦ „{name}“: iba tu. ¦ «{name}»: bare her.
+Cette copie du mot de passe de secours est abîmée. ¦ Táto kópia záchranného hesla je poškodená. ¦ Denne kopien av gjenopprettingspassordet er skadet.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Nie je dosť voľnej pamäte na overenie hesla: zavri iné programy a skús to znova. ¦ Ikke nok ledig minne til å kontrollere passordet: lukk andre programmer og prøv igjen.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Zašifrované údaje sa nedajú spätne prečítať: nič sa nezmenilo. ¦ Krypteringen kan ikke leses tilbake: ingenting er endret.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Najprv na tomto počítači vyber nové záchranné heslo. ¦ Velg først et nytt gjenopprettingspassord på denne datamaskinen.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Na tomto počítači nie je nastavené záchranné heslo. ¦ Det finnes ikke noe gjenopprettingspassord på denne datamaskinen.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Kód tohto listu nie je na tomto počítači: vyžiadaj si nový list. ¦ Koden til dette arket finnes ikke på denne datamaskinen: be om et nytt ark.
+Seulement sur l’ordinateur principal. ¦ Iba na hlavnom počítači. ¦ Bare på hoveddatamaskinen.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Zamknuté položky (dôverné denníky, tajné miesta, „Pripraviť to na neskôr“): {n}. Otvorí ich tvoje záchranné heslo alebo záchranný list: Nastavenia → Automatická záloha. ¦ Låste elementer (konfidensielle notatbøker, hemmelige steder, «Forbered etterpå»): {n}. Gjenopprettingspassordet ditt, eller arket ditt, åpner dem: Innstillinger → Automatisk sikkerhetskopi.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Túto verziu už nemožno vrátiť: nič sa nezmenilo. ¦ Denne versjonen kan ikke lenger legges tilbake: ingenting er endret.
+quelques jours ¦ niekoľko dní ¦ noen dager
+quelques mois ¦ niekoľko mesiacov ¦ noen måneder
+environ un an ¦ asi rok ¦ omtrent ett år
+ailleurs aussi ¦ aj inde ¦ andre steder også
+ici seulement ¦ iba tu ¦ bare her
+un mot trop courant ¦ príliš bežné slovo ¦ et altfor vanlig ord
+une suite trop simple ¦ príliš jednoduchá postupnosť ¦ en for enkel rekkefølge
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Chápem: ak stratím heslo <b>aj</b> list, tieto denníky už nikto inde neotvorí. ¦ Jeg har forstått: hvis jeg mister passordet <b>og</b> arket, kan ingen åpne disse notatbøkene andre steder.
+Généalogie <b>{name}</b>, le {date} ¦ Genealógia <b>{name}</b>, {date} ¦ Slektsforskning <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Chrániť moje dôverné denníky pre prípad straty počítača ¦ Beskytt mine konfidensielle notatbøker hvis datamaskinen blir borte
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Záchranné heslo a list na vytlačenie: denníky sa otvoria na inom počítači. ¦ Et gjenopprettingspassord og et ark til utskrift: da kan de åpnes på en annen datamaskin.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Znova otvoriť moje dôverné denníky na inom počítači ¦ Åpne mine konfidensielle notatbøker igjen på en annen datamaskin
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Pomocou záchranného hesla alebo kódu z tvojho listu. ¦ Med gjenopprettingspassordet ditt, eller koden på arket ditt.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Sú v nej aj tvoje dôverné denníky, tajné miesta a „Pripraviť to na neskôr“, ale zašifrované: na inom počítači potrebuješ záchranné heslo alebo záchranný list (Nastavenia → Automatická záloha). ¦ 🔒 De konfidensielle notatbøkene dine, de hemmelige stedene dine og «Forbered etterpå» er også med, men kryptert: på en annen datamaskin trenger du gjenopprettingspassordet eller arket ditt (Innstillinger → Automatisk sikkerhetskopi).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Tvoje dôverné denníky sú v nej zamknuté: otvorí ich tvoje záchranné heslo alebo záchranný list. ¦ De konfidensielle notatbøkene dine er låst der: gjenopprettingspassordet ditt, eller arket ditt, åpner dem.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Register faktúr v tejto kópii sa nedá prečítať: ten tunajší zostal nedotknutý. ¦ 🧾 Fakturaregisteret i denne kopien kan ikke leses: registeret her er ikke rørt.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Tunajší register faktúr sa nedá prečítať: zostal nedotknutý. ¦ 🧾 Fakturaregisteret her kan ikke leses: det er ikke rørt.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Register faktúr sa nepodarilo zlúčiť: ten tunajší zostal nedotknutý. ¦ 🧾 Fakturaregisteret kunne ikke slås sammen: registeret her er ikke rørt.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Register cenových ponúk a faktúr: vrátené alebo aktualizované doklady: {n}. ¦ 🧾 Register over tilbud og fakturaer: dokumenter lagt tilbake eller oppdatert: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Niektoré čísla faktúr existujú na oboch stranách s rôznym obsahom: {numbers}. Tunajšie faktúry zostávajú tak, ako sú. Druhý register je uložený bokom na kontrolu: {path} ¦ 🧾 Noen fakturanumre finnes på begge sider med ulikt innhold: {numbers}. De som er her, beholdes uendret. Det andre registeret er lagret for seg, til kontroll: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Register faktúr sa nepodarilo skopírovať (nedostatok miesta?). ¦ 🧾 Fakturaregisteret kunne ikke kopieres (ikke nok plass?).
+Polices importées remises : {n}. ¦ Vrátené importované písma: {n}. ¦ Importerte skrifttyper lagt tilbake: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Nastavenia ponúknuté ostatným zariadeniam boli vrátené. ¦ Innstillingene som tilbys de andre enhetene, er lagt tilbake.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Z druhého počítača prišli importované písma. ¦ Importerte skrifttyper har kommet fra den andre datamaskinen.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Nie je dosť miesta na odloženie poškodenej databázy bokom: nič sa nezmenilo. Uvoľni miesto a potom to skús znova. ¦ Ikke nok plass til å legge den skadede databasen til side: ingenting er endret. Frigjør plass, og prøv igjen.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Súbor tvojej genealógie je poškodený (je prázdny): database disk image is malformed. ¦ Filen med slektsforskningen din er skadet (den er tom): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Databázu sa nepodarilo odložiť bokom (chýba miesto na disku alebo súbor drží iný program). Zostala na svojom mieste. ¦ Databasen kunne ikke legges til side (for lite plass på disken, eller filen holdes av et annet program). Den er ikke flyttet.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Databázu nemožno odložiť bokom: na disku už nie je miesto. Zostala na svojom mieste. ¦ Databasen kan ikke legges til side: det er ikke mer plass på disken. Den er ikke flyttet.
+Impossible de supprimer ce fichier. ¦ Tento súbor sa nedá vymazať. ¦ Kan ikke slette denne filen.
+Cette base n’est plus là. ¦ Táto databáza tu už nie je. ¦ Denne databasen finnes ikke lenger.
+La base n’a pas pu être remise : elle reste de côté. ¦ Databázu sa nepodarilo vrátiť: zostáva odložená bokom. ¦ Databasen kunne ikke legges tilbake: den blir liggende til side.
+Plus de place sur le disque ¦ Na disku už nie je miesto ¦ Ikke mer plass på disken
+Effacer pour de bon ¦ Vymazať natrvalo ¦ Slett for godt
+Base effacée pour de bon. ¦ Databáza je vymazaná natrvalo. ¦ Databasen er slettet for godt.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Na disku zostáva málo miesta ({size}). Môžeš vymazať databázy odložené bokom. ¦ Det er lite plass igjen på disken ({size}). Du kan slette databaser som er lagt til side.
+Bases mises de côté ¦ Databázy odložené bokom ¦ Databaser lagt til side
+il reste {n} ¦ zostáva: {n} ¦ {n} igjen
+sera effacée au prochain démarrage ¦ vymaže sa pri najbližšom spustení ¦ slettes ved neste oppstart
+↶ La remettre ¦ ↶ Vrátiť ju ¦ ↶ Legg den tilbake
+🗑 Effacer maintenant ¦ 🗑 Vymazať teraz ¦ 🗑 Slett nå
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ Po 30 dňoch sa databáza odložená bokom vymaže pri najbližšom spustení aplikácie. ¦ Etter 30 dager slettes en database som er lagt til side, neste gang appen starter.
+Base « {name} » remise. ¦ Databáza „{name}“ je vrátená. ¦ Databasen «{name}» er lagt tilbake.
+Oui, effacer pour de bon ¦ Áno, vymazať natrvalo ¦ Ja, slett for godt
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Stiahnuté údaje a moduly (aplikácia si ich vie stiahnuť znova) ¦ Nedlastede data og motorer (appen kan laste dem ned på nytt)
+Conversations avec l’assistant IA ¦ Konverzácie s AI asistentom ¦ Samtaler med KI-assistenten
+Copies reçues des cousins (coffre) ¦ Kópie prijaté od bratrancov a sesterníc (trezor) ¦ Kopier mottatt fra slektninger (kiste)
+Archives de dossiers de succession ¦ Archívy spisov o dedičstve ¦ Arkiver for arvesaker
+Autres bases rangées à côté (bases de test) ¦ Ďalšie databázy uložené vedľa (testovacie databázy) ¦ Andre databaser lagret ved siden av (testdatabaser)
+Réglages et mots de passe de publication du site ¦ Nastavenia a heslá na zverejňovanie webu ¦ Innstillinger og passord for publisering av nettstedet
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Čakajúce prijaté súbory a originály uchovávané niekoľko dní ¦ Mottatte filer som venter, og originaler som beholdes noen dager
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Faktúry na kontrolu ({numbers}): druhý register je uložený tu: {path} ¦ 🧾 Fakturaer som må kontrolleres ({numbers}): et annet register er lagret her: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Register faktúr na kontrolu je uložený tu: {path} ¦ 🧾 Et fakturaregister som må kontrolleres, er lagret her: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Čo obsahujú tvoje kópie ¦ 📦 Dette inneholder kopiene dine
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Databáza, importované písma, nastavenia ponúknuté ostatným zariadeniam a register cenových ponúk a faktúr sú súčasťou kópií. ¦ Databasen, de importerte skrifttypene, innstillingene som tilbys de andre enhetene, og registeret over tilbud og fakturaer blir med i kopiene.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Fotografie a dokumenty sú súčasťou súboru .zip a tiež automatických kópií, ak je zapnuté „S médiami“. Register faktúr nikdy neopustí počítač nezašifrovaný, ak má niektorá genealógia heslo. ¦ Bilder og dokumenter blir med i .zip-filen, og i de automatiske kopiene hvis «Med medier» er slått på. Fakturaregisteret forlater aldri datamaskinen ukryptert når et slektstre har passord.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Modely automatického čítania ({size}) nie sú v žiadnej kópii: tie stiahnuté znova nainštaluj v časti Nastavenia → Rozpoznávanie rukopisu, a ak máš aj vlastné natrénované, priečinok {dir} si skopíruj ručne. ¦ Modellene for automatisk lesing ({size}) er ikke med i noen kopi: installer de nedlastede på nytt i Innstillinger → Håndskriftgjenkjenning, og kopier selv mappen {dir} hvis du har trent noen.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Modely automatického čítania nie sú v žiadnej kópii: znova sa inštalujú v časti Nastavenia → Rozpoznávanie rukopisu. ¦ Modellene for automatisk lesing er ikke med i noen kopi: de kan installeres på nytt i Innstillinger → Håndskriftgjenkjenning.
+Ce qui n’est dans aucune copie non plus ¦ Čo tiež nie je v žiadnej kópii ¦ Dette er heller ikke med i noen kopi
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Poškodená databáza nebola vymazaná. Je uchovaná tu: {path} ¦ Den skadede databasen er ikke slettet. Den oppbevares her: {path}
+Ouverture de la copie… ¦ Otvára sa kópia… ¦ Åpner kopien…
+Date de la copie : <b>{when}</b> ¦ Dátum kópie: <b>{when}</b> ¦ Kopiens dato: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Obsahuje: {persons}, {events}, {media}. ¦ Den inneholder: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Bude chýbať: všetko, čo pribudlo od tejto kópie ({when}). ¦ Dette vil mangle: alt du har gjort siden denne kopien ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Posledný zápis do poškodeného súboru: {when}. ¦ Siste skriving til den skadede filen: {when}.
+Il comptait {n}. ¦ Obsahoval {n}. ¦ Den inneholdt {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Novšie, ale poškodené kópie, ktoré boli vynechané: {n}. ¦ Nyere, men skadede kopier som er utelatt: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Poškodený súbor sa nevymaže: odloží sa bokom do priečinka {path} ¦ Den skadede filen blir ikke slettet: den legges til side i mappen {path}
+Choisir une autre copie ¦ Vybrať inú kópiu ¦ Velg en annen kopi
+Base « {name} » mise de côté pendant 30 jours. ¦ Databáza „{name}“ je odložená bokom na 30 dní. ¦ Databasen «{name}» er lagt til side i 30 dager.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Nenašla sa žiadna dobrá kópia. Ak máš kópie na USB kľúči alebo na disku, pripoj ho a potom načítaj stránku znova. Poškodený súbor zostáva nedotknutý: {path} ¦ Ingen god kopi funnet. Hvis kopiene dine er på en minnepinne eller en disk, koble den til og last siden på nytt. Den skadede filen blir ikke rørt: {path}
+Ta généalogie n’est pas ouverte. ¦ Tvoja genealógia nie je otvorená. ¦ Slektstreet ditt er ikke åpnet.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Aby sa neprekročilo 500 požiadaviek denne na adsb.lol (bez kľúča), sledovanie letov sa zastaví: pokračovať bude o {h}. ¦ For å holde seg under adsb.lols 500 forespørsler per dag (uten nøkkel) stanser flysporingen: den fortsetter kl. {h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Aby sa neprekročilo 500 požiadaviek denne na adsb.lol (bez kľúča), sledovanie letov sa zastaví: pokračovať bude zajtra o {h}. ¦ For å holde seg under adsb.lols 500 forespørsler per dag (uten nøkkel) stanser flysporingen: den fortsetter i morgen kl. {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol žiada počkať (limit je dosiahnutý): sledovanie letov bude pokračovať o {h}. ¦ adsb.lol ber oss vente (grensen er nådd): flysporingen fortsetter kl. {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol žiada počkať (limit je dosiahnutý): sledovanie letov bude pokračovať zajtra o {h}. ¦ adsb.lol ber oss vente (grensen er nådd): flysporingen fortsetter i morgen kl. {h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero žiada prestávku: spusti čítanie znova o {s} sekúnd. ¦ Zotero ber om en pause: start innlesingen på nytt om {s} sekunder.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero žiada prestávku: spusti odosielanie znova o {s} sekúnd. ¦ Zotero ber om en pause: start sendingen på nytt om {s} sekunder.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Modely „labs“ od Mistralu sú vylúčené (môžu sa trénovať na tom, čo odošleš): vyber iný. ¦ Mistrals «labs»-modeller er utelukket (de kan trene på det du sender): velg en annen.
+Confidentialité (officiel) ¦ Ochrana súkromia (oficiálne) ¦ Personvern (offisielt)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Neplnoletá osoba to môže používať len so súhlasom rodiča. ¦ En mindreårig kan bare bruke det med samtykke fra en forelder.
+regroupée en cases de {r}° ¦ zoskupená do políčok po {r}° ¦ samlet i ruter på {r}°
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Treba mať aspoň 16 rokov. Mapillary → Developers → zaregistruj aplikáciu: skopíruj „Client Token“ (MLY|…). ¦ Du må være minst 16 år. Mapillary → Developers → registrer en applikasjon: kopier «Client Token» (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Verejný server: platený kľúč na portal.libretranslate.com; vlastný server: zadarmo, bez kľúča. ¦ Offentlig server: en betalt nøkkel på portal.libretranslate.com; din egen server: gratis, uten nøkkel.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Na zverejnenie fotky online Mapillary vyžaduje zobraziť jeho logo a odkaz na fotku. ¦ For å legge ut et slikt bilde på nettet igjen krever Mapillary at du viser logoen deres og en lenke til bildet.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ dôverný denník by sa na inom počítači neotvoril|dôverné denníky by sa na inom počítači neotvorili|dôverných denníkov by sa na inom počítači neotvorilo ¦ konfidensiell notatbok ville ikke kunne åpnes på en annen datamaskin|konfidensielle notatbøker ville ikke kunne åpnes på en annen datamaskin
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ dôverný denník sa otvorí na inom počítači|dôverné denníky sa otvoria na inom počítači|dôverných denníkov sa otvorí na inom počítači ¦ konfidensiell notatbok vil kunne åpnes på en annen datamaskin|konfidensielle notatbøker vil kunne åpnes på en annen datamaskin
+=coin secret ¦ tajné miesto|tajné miesta|tajných miest ¦ hemmelig sted|hemmelige steder
+=estimation ¦ odhad|odhady|odhadov ¦ anslag|anslag
+=jour écrit ¦ zapísaný deň|zapísané dni|zapísaných dní ¦ dag skrevet|dager skrevet
+=pièce jointe ¦ príloha|prílohy|príloh ¦ vedlegg|vedlegg
+=position ¦ poloha|polohy|polôh ¦ posisjon|posisjoner
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Hľadať automaticky pri otvorení karty ¦ Søk automatisk når en oppføring åpnes
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Nič sa neodošle, kým neklikneš. Stránky: {s}. ¦ Ingenting sendes før du har klikket. Nettsteder: {s}.
+Rien n’a été demandé sur Internet. ¦ Na internete sa nič nevyžiadalo. ¦ Ingenting er hentet fra Internett.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Hľadať vo Francúzskej národnej knižnici ↗ ¦ 🔍 Søk i det franske nasjonalbiblioteket ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Hľadať cintoríny v okolí ↗ ¦ 🔍 Søk etter gravplasser i nærheten ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Hľadať v starých novinách ↗ ¦ 🔍 Søk i gamle aviser ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Hľadať na internete ↗ ¦ 🔍 Søk på Internett ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Vypnuté: bez teba sa nič nevyžiada, karta ponúka tlačidlo. ¦ Av: ingenting hentes uten deg, oppføringen har en knapp.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Fotka je na začiatku neoznačená: pochádza z dôverného priečinka. ¦ Bildet er ikke avkrysset fra start: det kommer fra en konfidensiell mappe.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Fotka je na začiatku neoznačená: pochádza z dôvernej karty. ¦ Bildet er ikke avkrysset fra start: det kommer fra en konfidensiell oppføring.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Fotka je na začiatku neoznačená: pochádza z dôverného albumu. ¦ Bildet er ikke avkrysset fra start: det kommer fra et konfidensielt album.
+Photo décochée au départ : elle est confidentielle. ¦ Fotka je na začiatku neoznačená: je dôverná. ¦ Bildet er ikke avkrysset fra start: det er konfidensielt.
+Un nom de personne vivante ou confidentielle ¦ Meno žijúcej alebo dôvernej osoby ¦ Navnet på en levende eller konfidensiell person
+Continuer quand même ¦ Aj tak pokračovať ¦ Fortsett likevel
+Corriger le titre ¦ Opraviť názov ¦ Rett tittelen
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Tento súbor zobrazuje: {noms}. Odíde taký, aký je. ¦ Denne filen viser: {noms}. Den sendes ut slik den er.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Oprav text v nastaveniach diagramu alebo mapy a potom to skús znova. ¦ Rett teksten i innstillingene for diagrammet eller kartet, og start på nytt.
+{n} photos au format HEIC (iPhone) ¦ Fotografie vo formáte HEIC (iPhone): {n} ¦ {n} bilder i HEIC-format (iPhone)
+Une photo au format HEIC (iPhone) ¦ Jedna fotka vo formáte HEIC (iPhone) ¦ Ett bilde i HEIC-format (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Aplikácia ich nedokáže zobraziť tak, ako sú. Môžu sa z nich stať JPEG, tu, na tomto zariadení. Dátum a miesto zostanú zachované. ¦ Appen kan ikke vise dem slik de er. De kan gjøres om til JPEG, her, på denne enheten. Dato og sted beholdes.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Pôvodný súbor HEIC sa odloží bokom: nájdeš ho v karte fotky. ¦ Den opprinnelige HEIC-filen tas vare på for seg: du finner den igjen i oppføringen til bildet.
+🔄 Convertir en JPEG et importer ¦ 🔄 Previesť na JPEG a importovať ¦ 🔄 Konverter til JPEG og importer
+PHOTOS HEIC ¦ FOTOGRAFIE HEIC ¦ HEIC-BILDER
+Photos HEIC non converties : rien n’a été ajouté. ¦ Fotografie HEIC neboli prevedené: nič sa nepridalo. ¦ HEIC-bildene ble ikke konvertert: ingenting ble lagt til.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ „{name}“ sa nedá previesť: nič sa nepridalo. ¦ Kan ikke konvertere «{name}»: ingenting ble lagt til.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Fotka je naimportovaná, ale jej súbor HEIC sa nepodarilo ponechať: nevymazávaj ho zo svojho počítača. ¦ Bildet er importert, men HEIC-filen kunne ikke tas vare på: ikke slett den fra datamaskinen din.
+↺ Revenir à l’original ¦ ↺ Vrátiť sa k originálu ¦ ↺ Gå tilbake til originalen
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Stiahnuť pôvodný HEIC ¦ ⤓ Last ned den opprinnelige HEIC-filen
+Nom d’origine : {name} ¦ Pôvodný názov: {name} ¦ Opprinnelig navn: {name}
+Photo revenue à l’original. ¦ Fotka je opäť v pôvodnej podobe. ¦ Bildet er tilbake til originalen.
+🗑 Supprimer ces originaux ¦ 🗑 Vymazať tieto originály ¦ 🗑 Slett disse originalene
+📷 Originaux des photos ¦ 📷 Originály fotografií ¦ 📷 Originalbilder
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Keď otočíš fotku alebo sa z HEIC stane JPEG, originál sa odloží bokom. Je súčasťou záloh. ¦ Når du roterer et bilde, eller en HEIC-fil blir til en JPEG, tas originalen vare på for seg. Den blir med i sikkerhetskopiene.
+Avant rotation : {n} ({s}) ¦ Pred otočením: {n} ({s}) ¦ Før rotering: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ Pôvodné HEIC: {n} ({s}) ¦ Opprinnelige HEIC-filer: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Fotografie premenované na jednoduchý názov: {n} ¦ Bilder som har fått et enkelt navn: {n}
+↺ Remettre les anciens noms ¦ ↺ Vrátiť staré názvy ¦ ↺ Sett tilbake de gamle navnene
+Supprimer les originaux ? ¦ Vymazať originály? ¦ Slette originalene?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ Fotografie JPEG zostanú. Pôvodné súbory HEIC sa vymažú natrvalo. ¦ JPEG-bildene blir værende. De opprinnelige HEIC-filene slettes for godt.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Fotografie zostanú také, aké sú. K originálu sa už nebudeš môcť vrátiť. ¦ Bildene blir værende slik de er. Du vil ikke lenger kunne gå tilbake til originalen.
+Originaux supprimés. ¦ Originály boli vymazané. ¦ Originalene er slettet.
+Les anciens noms sont revenus. ¦ Staré názvy sú späť. ¦ De gamle navnene er tilbake.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ Fotografie so zložitým názvom dostali jednoduchý názov: {n} ¦ {n} bilder med innviklet navn har fått et enkelt navn.
+Une photo au nom compliqué a reçu un nom simple. ¦ Jedna fotka so zložitým názvom dostala jednoduchý názov. ¦ Ett bilde med innviklet navn har fått et enkelt navn.
+Les images entrent dans le fichier… ¦ Obrázky sa vkladajú do súboru… ¦ Bildene legges inn i filen…
+Poids du fichier : {s} · images dedans : {n} ¦ Veľkosť súboru: {s} · obrázky v ňom: {n} ¦ Filstørrelse: {s} · bilder i filen: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Vynechané obrázky (dôverné, skryté alebo nenájdené): {n} ¦ Bilder som er utelatt (konfidensielle, skjulte eller ikke funnet): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ To je veľa na e-mail. Súbor .zip obsahuje stránku a vedľa nej jej obrázky: pred čítaním stránky ho treba rozbaliť. ¦ Det er tungt for en e-post. .zip-filen inneholder siden med bildene ved siden av: den må pakkes ut før man kan lese siden.
+📦 Télécharger en .zip ¦ 📦 Stiahnuť ako .zip ¦ 📦 Last ned som .zip
+Les images dans le fichier ¦ Obrázky priamo v súbore ¦ Bildene inne i filen
+⤓ Télécharger la page ¦ ⤓ Stiahnuť stránku ¦ ⤓ Last ned siden
+Grand côté des images ¦ Dlhšia strana obrázkov ¦ Lengste side på bildene
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Originál sa nedá ponechať (plný disk?): nič sa nezmenilo. ¦ Kan ikke ta vare på originalen (full disk?): ingenting ble endret.
+Aucun original gardé pour cette photo. ¦ Pre túto fotku nie je uložený žiadny originál. ¦ Ingen original er tatt vare på for dette bildet.
+Trop tard : ce retour ne s’annule plus. ¦ Neskoro: tento návrat sa už nedá zrušiť. ¦ For sent: denne tilbakestillingen kan ikke angres lenger.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Obrázok sa nedá uložiť (plný disk?). ¦ Kan ikke lagre bildet (full disk?).
+Ce fichier n’est pas une photo HEIC. ¦ Tento súbor nie je fotka HEIC. ¦ Denne filen er ikke et HEIC-bilde.
+Ce fichier n’est plus dans le dossier. ¦ Tento súbor už nie je v priečinku. ¦ Denne filen ligger ikke lenger i mappen.
+Photo revenue à l’original ¦ Fotka opäť v pôvodnej podobe ¦ Bildet er tilbake til originalen
+Retour à l’original annulé ¦ Návrat k originálu zrušený ¦ Tilbakegangen til originalen er angret
+Fichiers HEIC d’origine effacés ¦ Pôvodné súbory HEIC vymazané ¦ Opprinnelige HEIC-filer slettet
+Originaux des photos tournées effacés ¦ Originály otočených fotografií vymazané ¦ Originalene til roterte bilder slettet
+Photo HEIC du dossier Scans convertie en JPEG ¦ Fotka HEIC z priečinka Skeny prevedená na JPEG ¦ HEIC-bilde fra mappen Scans konvertert til JPEG
+Une photo au nom compliqué renommée ¦ Premenovaná jedna fotka so zložitým názvom ¦ Ett bilde med innviklet navn har fått nytt navn
+{n} photos au nom compliqué renommées ¦ Premenované fotografie so zložitým názvom: {n} ¦ {n} bilder med innviklet navn har fått nytt navn
+Un ancien nom de photo remis ¦ Vrátený jeden starý názov fotky ¦ Ett gammelt bildenavn satt tilbake
+{n} anciens noms de photo remis ¦ Vrátené staré názvy fotografií: {n} ¦ {n} gamle bildenavn satt tilbake
+les deux fiches sont de nouveau là ¦ obe karty sú opäť tu ¦ begge oppføringene er der igjen
+Fait depuis la fusion et gardé : {list} ¦ Urobené od zlúčenia a zachované: {list} ¦ Gjort etter sammenslåingen og beholdt: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Zlúčenie zrušené. Urobené od zlúčenia a zachované: {list} ¦ Sammenslåingen er angret. Gjort etter sammenslåingen og beholdt: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Zlúčenie zrušené: obe karty sú opäť tu. ¦ Sammenslåingen er angret: begge oppføringene er der igjen.
+↶ Annuler la fusion ¦ ↶ Zrušiť zlúčenie ¦ ↶ Angre sammenslåingen
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Ponechaná karta už neexistuje: najprv ju obnov a potom zruš zlúčenie. ¦ Oppføringen som ble beholdt, finnes ikke lenger: legg den tilbake først, og angre deretter sammenslåingen.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Číslo odobratej karty už používa iná karta. ¦ Nummeret til den fjernede oppføringen er allerede tatt av en annen oppføring.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: zmenené od zlúčenia, ponechané tak, ako to máš teraz ({n}) ¦ {what}: endret etter sammenslåingen, beholdt slik du lot det være ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: vymazané od zlúčenia, nevytvorené znova ({n}) ¦ {what}: slettet etter sammenslåingen, ikke opprettet på nytt ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: nedá sa vrátiť popri tom, čo existuje dnes ({n}) ¦ {what}: kan ikke settes tilbake ved siden av det som finnes i dag ({n})
+La copie gardée de cette fusion est illisible. ¦ Uložená kópia tohto zlúčenia sa nedá prečítať. ¦ Kopien som er tatt vare på fra denne sammenslåingen, kan ikke leses.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Zlúčenie zrušené: „{name}“ má opäť svoju kartu ¦ Sammenslåingen er angret: «{name}» har sin egen oppføring igjen
+média relié ¦ prepojené médium ¦ medium koblet til
+source reliée ¦ prepojený prameň ¦ kilde koblet til
+étiquette posée ¦ pridaný štítok ¦ etikett satt på
+dossier de personnes ¦ priečinok osôb ¦ personmappe
+année à deux chiffres : précise le siècle ¦ dvojciferný rok: upresni storočie ¦ tosifret årstall: angi århundret
+Année à deux chiffres : quel siècle ? ¦ Dvojciferný rok: ktoré storočie? ¦ Tosifret årstall: hvilket århundre?
+C’est bien l’an {y} ¦ Je to naozaj rok {y} ¦ Det er virkelig år {y}
+✓ Compris : an {y} ¦ ✓ Rozumiem: rok {y} ¦ ✓ Forstått: år {y}
+dates avec une année à deux chiffres ¦ dátumy s dvojciferným rokom ¦ datoer med tosifret årstall
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Zostávajú tak, ako sú. Nájdeš ich v „✅ Kontrola databázy“. ¦ De beholdes slik de er. Du finner dem igjen i «✅ Databasekontroll».
+Les {n} premières sont montrées. ¦ Zobrazené sú prvé v počte {n}. ¦ De første {n} vises.
+Année à deux chiffres : « {date} » ¦ Dvojciferný rok: „{date}“ ¦ Tosifret årstall: «{date}»
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: čítané ako rok {y}. Napíš celý rok (napríklad 18{yy}). ¦ {event}: lest som år {y}. Skriv hele årstallet (for eksempel 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ rok napísaný skratkou alebo prevzatý tak, ako je, zo súboru: otvor udalosť, aplikácia sa ťa opýta na storočie. ¦ årstallet er skrevet forkortet, eller hentet uendret fra en fil: åpne hendelsen, så spør appen deg om århundret.
+Les voir dans « ✅ Contrôle de la base » ¦ Zobraziť ich v „✅ Kontrola databázy“ ¦ Se dem i «✅ Databasekontroll»
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Treba dať potvrdiť notárom: dedičov má len jedna vetva rodiny. ¦ Bør bekreftes av en notar: bare én gren av familien har arvinger.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Treba dať potvrdiť notárom: jeden dedič pochádza z oboch strán rodiny. ¦ Bør bekreftes av en notar: én arving kommer fra begge sider av familien.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Treba dať potvrdiť notárom: manžel/manželka sa delí s otcom alebo matkou zosnulej osoby. ¦ Bør bekreftes av en notar: ektefellen deler med avdødes far eller mor.
+À confirmer ¦ Na potvrdenie ¦ Må bekreftes
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Tento projekt bol uložený v inom okne: tu sa nič nezapisuje. ¦ Dette prosjektet er lagret i et annet vindu: ingenting skrives her.
+{name} (version remplacée) ¦ {name} (nahradená verzia) ¦ {name} (erstattet versjon)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Tento projekt bol uložený v inom okne. ¦ Dette prosjektet er lagret i et annet vindu.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Tento projekt bol uložený v inom okne o {h}:{min}. ¦ Dette prosjektet ble lagret i et annet vindu kl. {h}.{min}.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Tento projekt bol uložený v inom okne dňa {date} o {h}:{min}. ¦ Dette prosjektet ble lagret i et annet vindu {date} kl. {h}.{min}.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Kým si nevyberieš, nič sa neukladá. ¦ Ingenting lagres før du har valgt.
+Garder les deux (enregistrer une copie) ¦ Ponechať obe (uložiť kópiu) ¦ Behold begge (lagre en kopi)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ To, čo vidíš tu, pôjde do kópie; druhá verzia sa nezmení. ¦ Det du ser her, går inn i en kopi; den andre versjonen blir ikke endret.
+Remplacer par ce que je vois ici ¦ Nahradiť tým, čo vidím tu ¦ Erstatt med det jeg ser her
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Druhá verzia zostane v zozname samostatne. ¦ Den andre versjonen blir stående i listen, for seg.
+Prendre l’autre version ¦ Prevziať druhú verziu ¦ Ta den andre versjonen
+La tienne reste dans la liste, à part. ¦ Tvoja zostane v zozname samostatne. ¦ Din blir stående i listen, for seg.
+Tes derniers changements d’ici sont abandonnés. ¦ Tvoje posledné zmeny odtiaľto sa zahodia. ¦ De siste endringene dine her forkastes.
+L’autre version est gardée sous « {name} ». ¦ Druhá verzia je uložená pod názvom „{name}“. ¦ Den andre versjonen er tatt vare på som «{name}».
+Tu travailles maintenant sur la copie « {name} ». ¦ Teraz pracuješ na kópii „{name}“. ¦ Nå jobber du på kopien «{name}».
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Toto je druhá verzia. Tvoja je uložená pod názvom „{name}“. ¦ Her er den andre versjonen. Din er tatt vare på som «{name}».
+{name} (ma version) ¦ {name} (moja verzia) ¦ {name} (min versjon)
+La tienne reste dans 🕘 Versions. ¦ Tvoja zostane v 🕘 Verzie. ¦ Din blir stående i 🕘 Versjoner.
+L’autre version reste dans 🕘 Versions. ¦ Druhá verzia zostane v 🕘 Verzie. ¦ Den andre versjonen blir stående i 🕘 Versjoner.
+La tienne est gardée comme une carte à part. ¦ Tvoja je uložená ako samostatná mapa. ¦ Din er tatt vare på som et eget kart.
+L’autre version est gardée comme une carte à part. ¦ Druhá verzia je uložená ako samostatná mapa. ¦ Den andre versjonen er tatt vare på som et eget kart.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Tvoje uložené grafy a diagramy na jednom mieste. ¦ De lagrede diagrammene og skjemaene dine, på ett sted.
+Trier : mon ordre ¦ Zoradiť: moje poradie ¦ Sorter: min rekkefølge
+Aucun graphique enregistré. ¦ Žiadny uložený graf. ¦ Ingen lagrede diagrammer.
+Rien d’enregistré pour l’instant. ¦ Zatiaľ nie je nič uložené. ¦ Ingenting er lagret ennå.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Nastav graf a potom ho ulož (💾), alebo vytvor diagram. ¦ Still inn et diagram og lagre det (💾), eller lag et skjema.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Zobrazenie uložené. Nájdeš ho v „Uložené“. ¦ Visningen er lagret. Du finner den igjen under «Lagrede».
+Sa chaleur : alerte à partir de (°C) ¦ Teplo: upozorniť od (°C) ¦ Varme for dyret: varsle fra (°C)
+Son froid : alerte en dessous de (°C) ¦ Chlad: upozorniť pod (°C) ¦ Kulde for dyret: varsle under (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Prázdne: platia hranice z nastavení ({h} °C a {f} °C), uprav ich podľa zvieraťa. ¦ Tomt: grensene fra innstillingene ({h} °C og {f} °C) brukes, tilpass dem etter dyret.
+Pas encore de prévisions gardées pour ce lieu. ¦ Pre toto miesto zatiaľ nie je uložená žiadna predpoveď. ¦ Ingen lagret værmelding for dette stedet ennå.
+Les prévisions gardées sont trop anciennes. ¦ Uložená predpoveď je príliš stará. ¦ Den lagrede værmeldingen er for gammel.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Dnes ani v nasledujúcich dvoch dňoch nie je na čo upozorniť. ¦ Ingenting å melde i dag eller de to neste dagene.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Pozrieť počasie na najbližšie dni ↗ ¦ 🌡 Se været de neste dagene ↗
+📍 Changer de lieu ¦ 📍 Zmeniť miesto ¦ 📍 Bytt sted
+📍 Choisir le lieu ¦ 📍 Vybrať miesto ¦ 📍 Velg sted
+Choisis d’abord le lieu des prévisions. ¦ Najprv vyber miesto pre predpoveď. ¦ Velg først stedet for værmeldingen.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Toto miesto ešte nemá polohu na mape: doplň ju alebo vyber iné. ¦ Dette stedet har ingen posisjon på kartet ennå: fullfør det, eller velg et annet.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Čo sa odošle: iba poloha miesta „{l}“, zaokrúhlená približne na 1 km, do služby MET Norway, keď klikneš. ¦ Dette sendes: bare posisjonen til stedet «{l}», avrundet til omtrent 1 km, til MET Norway, når du klikker.
+Prévisions de MET Norway du {d} à {h}. ¦ Predpoveď MET Norway zo dňa {d} o {h}. ¦ Værmelding fra MET Norway av {d} kl. {h}.
+Demandées le {d} à {h}. ¦ Vyžiadané {d} o {h}. ¦ Hentet {d} kl. {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway oznamuje koniec tejto verzie svojej služby: bude potrebná aktualizácia aplikácie. ¦ MET Norway varsler at denne versjonen av tjenesten snart avvikles: appen må oppdateres.
+D’après les données de MET Norway (CC BY 4.0) ¦ Podľa údajov MET Norway (CC BY 4.0) ¦ Basert på data fra MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Táto predpoveď je ešte aktuálna: MET Norway vydá novú po {h}. ¦ Denne værmeldingen er fortsatt gjeldende: MET Norway kommer med en ny etter {h}.
+Le lieu des prévisions ¦ Miesto predpovede ¦ Stedet for værmeldingen
+Prévisions météo ¦ Predpoveď počasia ¦ Værmelding
+Impossible ici : PHP n’a pas l’extension curl. ¦ Tu to nejde: PHP nemá rozšírenie curl. ¦ Ikke mulig her: PHP mangler curl-utvidelsen.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ Odpoveď od MET Norway sa nedá prečítať: skús to neskôr. ¦ Svaret fra MET Norway kan ikke leses: prøv igjen senere.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway dostáva príliš veľa požiadaviek: skús to neskôr. ¦ MET Norway får for mange forespørsler: prøv igjen senere.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway momentálne neposkytuje predpoveď: skús to neskôr. ¦ MET Norway gir ikke værmeldinger akkurat nå: prøv igjen senere.
+Liste des thèmes remise comme au départ ¦ Zoznam tém obnovený do východiskového stavu ¦ Temalisten er tilbakestilt som fra start
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Klávesy tohto nástroja sa nastavujú spolu so všetkými ostatnými skratkami v Nastavenia → Klávesové skratky. ¦ Tastene for dette verktøyet stilles inn sammen med alle de andre snarveiene, under Innstillinger → Hurtigtaster.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Nastaviť skratky pre „{nom}“ ¦ ⌨️ Still inn snarveiene for «{nom}»
+Tout ce que « Je veux… » connaît ¦ Všetko, čo pozná „Chcem…“ ¦ Alt «Jeg vil…» kjenner til
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Aplikácia ponúka obrazovky a nástroje v počte {n}. „Chcem…“ z nich dokáže otvoriť {m}. ¦ Appen har {n} skjermer og verktøy. «Jeg vil…» kan åpne {m} av dem.
+tout y est ¦ je tam všetko ¦ alt er med
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Počet rôznych požiadaviek, ktoré pozná: {n}, z toho napísaných po jednej: {m}. ¦ Den kjenner {n} forskjellige forespørsler, hvorav {m} er skrevet én for én.
+ces réglages de « Je veux… » ¦ tieto nastavenia „Chcem…“ ¦ disse innstillingene for «Jeg vil…»
+Réglage de « Je veux… » appliqué ¦ Nastavenie „Chcem…“ použité ¦ Innstilling for «Jeg vil…» tatt i bruk
+les réglages de « Je veux… » ¦ nastavenia „Chcem…“ ¦ innstillingene for «Jeg vil…»
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ V Prehľade. Presúvaš ho ako ostatné bloky. ¦ På oversikten. Du flytter den på samme måte som de andre blokkene.
+Widget posé en haut du tableau de bord ¦ Widget umiestnený navrchu Prehľadu ¦ Widgeten er plassert øverst på oversikten
+Widget retiré du tableau de bord ¦ Widget odobratý z Prehľadu ¦ Widgeten er fjernet fra oversikten
+{screen} : ses réglages ¦ {screen}: nastavenia tejto obrazovky ¦ {screen}: innstillingene
+⚙️ Un autre réglage ¦ ⚙️ Iné nastavenie ¦ ⚙️ En annen innstilling
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Štvorčeky hore: žijúce osoby skryté ¦ ⬛ Ruter øverst: levende personer skjult
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Počúvať: rýchlosť čítania ¦ 🎧 Lytt: lesehastigheten
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Mapa: zobrazené staré hranice ¦ 🗺 Kart: de gamle grensene vist
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Mapa: porovnanie dvoch podkladov ¦ 🗺 Kart: sammenligningen av to bakgrunner
+🗺 Carte : les cartes postales ¦ 🗺 Mapa: pohľadnice ¦ 🗺 Kart: postkortene
+🗺 Carte : les photos des lieux ¦ 🗺 Mapa: fotografie miest ¦ 🗺 Kart: bildene av stedene
+🏛 Musée : la lumière ¦ 🏛 Múzeum: svetlo ¦ 🏛 Museum: lyset
+🏛 Musée : la visite facile ¦ 🏛 Múzeum: jednoduchá prehliadka ¦ 🏛 Museum: den enkle omvisningen
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Múzeum: veľkosť textu jednoduchej prehliadky ¦ 🏛 Museum: tekststørrelsen i den enkle omvisningen
+🏛 Musée : la visite facile en sombre ¦ 🏛 Múzeum: jednoduchá prehliadka v tmavom režime ¦ 🏛 Museum: den enkle omvisningen i mørk visning
+🏛 Musée : la musique ¦ 🏛 Múzeum: hudba ¦ 🏛 Museum: musikken
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Galérie v zoznamoch: farebne alebo čiernobielo ¦ 🖼 Gallerier i listene: farger eller svart-hvitt
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Rozdelená obrazovka: vedľa seba alebo pod sebou ¦ ◫ Delt skjerm: side om side eller over hverandre
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Rozdelená obrazovka: šírka druhej polovice ¦ ◫ Delt skjerm: bredden på den andre halvdelen
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Rozdelená obrazovka: výška druhej polovice ¦ ◫ Delt skjerm: høyden på den andre halvdelen
+🎲 Jeux de famille : tes choix ¦ 🎲 Rodinné hry: tvoje voľby ¦ 🎲 Familiespill: valgene dine
+🎲 Labyrinthe : tes choix ¦ 🎲 Bludisko: tvoje voľby ¦ 🎲 Labyrint: valgene dine
+🎲 Puzzle : tes choix ¦ 🎲 Puzzle: tvoje voľby ¦ 🎲 Puslespill: valgene dine
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Kartové hry: tvoj obrázok na rube kariet ¦ 🎲 Kortspill: bildet ditt på baksiden av kortene
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Režim pre starých rodičov: nastavenia tohto počítača ¦ 🧓 Besteforeldremodus: innstillingene på denne datamaskinen
+📜 Transcription des actes ¦ 📜 Prepis záznamov ¦ 📜 Transkripsjon av dokumenter
+💎 Trésors ¦ 💎 Poklady ¦ 💎 Skatter
+📊 Données et idées ¦ 📊 Údaje a nápady ¦ 📊 Data og ideer
+🧭 Menus, colonne et barres ¦ 🧭 Ponuky, stĺpec a lišty ¦ 🧭 Menyer, kolonne og verktøylinjer
+🗺 Cartes et lieux ¦ 🗺 Mapy a miesta ¦ 🗺 Kart og steder
+📊 Arbres et diagrammes ¦ 📊 Stromy a diagramy ¦ 📊 Trær og diagrammer
+🖼 Photos et images ¦ 🖼 Fotografie a obrázky ¦ 🖼 Bilder og illustrasjoner
+🎬 Son, vidéo et présentations ¦ 🎬 Zvuk, video a prezentácie ¦ 🎬 Lyd, video og presentasjoner
+📐 Documents et mise en page ¦ 📐 Dokumenty a úprava strany ¦ 📐 Dokumenter og sideoppsett
+🗂 Sources et archives ¦ 🗂 Pramene a archívy ¦ 🗂 Kilder og arkiver
+⚖️ Dossiers et cousinade ¦ ⚖️ Spisy a rodinné stretnutie ¦ ⚖️ Mapper og slektstreff
+👤 Les fiches ¦ 👤 Karty ¦ 👤 Oppføringene
+🔎 Recherche et listes ¦ 🔎 Výskum a zoznamy ¦ 🔎 Forskning og lister
+🎲 Jeux ¦ 🎲 Hry ¦ 🎲 Spill
+📚 Recueils, artistes et site ¦ 📚 Zborníky, umelci a stránka ¦ 📚 Samlinger, kunstnere og nettsted
+🏠 Tableau de bord et outils ¦ 🏠 Prehľad a nástroje ¦ 🏠 Oversikt og verktøy
+⚙️ Autres écrans ¦ ⚙️ Ostatné obrazovky ¦ ⚙️ Andre skjermer
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — zobrazené na všetkých kartách (nastavuje sa v Nastaveniach) ¦ — vises på alle oppføringer (stilt inn i Innstillinger)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Ako ukázať strom staršej osobe (režim pre starých rodičov)? ¦ Hvordan vise treet til en eldre person (besteforeldremodus)?
+Mode grand-parent : lecture seule ¦ Režim pre starých rodičov: iba na čítanie ¦ Besteforeldremodus: skrivebeskyttet
+Sénégal et Gambie ¦ Senegal a Gambia ¦ Senegal og Gambia
+Haïti et République dominicaine ¦ Haiti a Dominikánska republika ¦ Haiti og Den dominikanske republikk
+Malaisie, Singapour et Brunei ¦ Malajzia, Singapur a Brunej ¦ Malaysia, Singapore og Brunei
+Israël et Palestine ¦ Izrael a Palestína ¦ Israel og Palestina
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Krajiny Perzského zálivu (Saudská Arábia, Emiráty, Kuvajt, Bahrajn, Katar, Omán) ¦ Gulfstatene (Saudi-Arabia, Emiratene, Kuwait, Bahrain, Qatar, Oman)
+Afrique du Sud et Lesotho ¦ Južná Afrika a Lesotho ¦ Sør-Afrika og Lesotho
+Jersey et Guernesey ¦ Jersey a Guernsey ¦ Jersey og Guernsey
+Samoa américaines, Guam et Mariannes ¦ Americká Samoa, Guam a Mariány ¦ Amerikansk Samoa, Guam og Marianene
+Voir lesquels sont prêts ¦ Pozrieť, ktoré sú pripravené ¦ Se hvilke som er klare
+Tout ce continent (≈ {s}) ¦ Celý tento svetadiel (≈ {s}) ¦ Hele dette kontinentet (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Žiadna krajina tohto svetadielu ešte nie je online. ¦ Ingen land på dette kontinentet er tilgjengelige på nett ennå.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ Krajiny, ktoré ešte nie sú online ({n}), sa vynechajú. ¦ {n} land er ikke på nett ennå: de utelates.
+=date avec une année à deux chiffres ¦ dátum s dvojciferným rokom|dátumy s dvojciferným rokom|dátumov s dvojciferným rokom ¦ dato med tosifret årstall|datoer med tosifret årstall
+=diagramme ¦ diagram|diagramy|diagramov ¦ skjema|skjemaer
+=graphique ¦ graf|grafy|grafov ¦ diagram|diagrammer
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Databáza sa na 30 dní odloží nabok: môžeš ju obnoviť. Po uplynutí tejto lehoty sa vymaže. Médií sa to nedotkne. ¦ Databasen legges til side i 30 dager: du kan sette den tilbake. Etter denne fristen slettes den. Mediene blir ikke berørt.
+Supprimer la base « {name} » ? ¦ Vymazať databázu „{name}“? ¦ Slette databasen «{name}»?
+Supprimer la base (gardée 30 jours) ¦ Vymazať databázu (uchová sa 30 dní) ¦ Slett databasen (beholdes i 30 dager)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Aplikácia ju už nedokáže prečítať. Toto je tvoja posledná dobrá kópia, práve overená. ¦ Appen klarer ikke lenger å lese den. Her er den siste gode kopien din, kontrollert akkurat nå.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ „{b}“ sa zlúči do „{a}“: všetko, čo sa tejto osoby týka, sa presunie na „{a}“ a potom jej karta zmizne. Bude sa to dať vrátiť späť. ¦ «{b}» slås sammen med «{a}»: alt som gjelder den, flyttes til «{a}», og deretter forsvinner oppføringen. Du kan angre.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Zviera: starostlivosť, časť sekcie „Zdravie“ (pripomienky, odčervovanie, liečba, vyšetrenia, krmivo) ¦ 🩺 Dyr: stell, en del av «Helse» (påminnelser, ormekurer, behandling, prøver, fôr)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ upozornenie vopred · ✗ pripojenie, keď klikneš ¦ ✓ varslet på forhånd · ✗ en tilkobling når du klikker
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Pre zvieratá, ktoré žijú vonku: počasie na najbližšie dni, vyžiadané po kliknutí, a upozornenie na horúčavu alebo mráz. ¦ For dyr som lever ute: været de neste dagene, hentet når du klikker, og et varsel om hete eller frost.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : takmer ostré rohy, tenké čiary, jemné zrno papiera za stránkami. Pre krémové pozadie si vyber motív „Papierový archív“ (Nastavenia → Motív a farby → Motív). ¦ : nesten rette hjørner, tynne streker, et lett papirkorn bak sidene. For kremfarget bakgrunn velger du temaet «Papirarkiv» (Innstillinger → Tema og farger → Tema).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Zapni štvorec 🎧 Vypočuť (Nastavenia → Ponuky a stĺpec → Horné tlačidlá). ¦ Slå på firkanten 🎧 Lytt (Innstillinger → Menyer og kolonne → Knapper øverst).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Mení vnútorné okraje a medzery medzi blokmi. 100 % = ako predtým. „Veľkosť textu“ v časti „Motív a farby“ je samostatná a pripočítava sa; ľavý stĺpec nastavený na „Kompaktná“ (záložka Stĺpec) si zachová vlastnú veľkosť: Hustota sa ho netýka. ¦ Virker på de indre margene og avstanden mellom blokkene. 100 % = som før. «Tekststørrelse» under «Tema og farger» er en egen innstilling og kommer i tillegg; en venstre kolonne satt til «Kompakt» (fanen Kolonne) beholder sin egen størrelse: Tetthet påvirker den ikke.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Zatiaľ nemáš žiadny vlastný tvar. Vytvor si ho v Nastavenia → Portréty a avatary → „＋ Nový tvar…“ alebo v časti „Moje tvary“ na tabuli. ¦ Du har ingen egne former ennå. Lag en i Innstillinger → Portretter og avatarer → «＋ Ny form…», eller i «Mine former» på en tavle.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Posunúť dopredu o {time} (dá sa upraviť v Nastavenia → Prehliadač a prehrávač) ¦ Spol {time} fram (kan justeres i Innstillinger → Bildeviser og spiller)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Bledomodrá = ako predtým · sivá · hlavná farba (mení sa spolu s ňou, ak ju zmeníš) · sépiová · farba čiar tvojho motívu (✎ Moje motívy) · tvoja vlastná farba. ¦ Lyseblå = som før · grå · hovedfargen (den følger med hvis du endrer den) · sepia · strekfargen i temaet ditt (✎ Mine temaer) · en egen farge.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ To, čo vidno za blokmi na všetkých stránkach. Pozadie zostáva veľmi bledé, aby nikdy nerušilo čítanie; farba papiera pochádza z motívu. ¦ Det man ser bak blokkene, på alle sidene. Bakgrunnen holdes svært lys, så den aldri forstyrrer lesingen; papirfargen kommer fra temaet.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Sú to aj farby okrúhlych portrétov (Nastavenia → Portréty a avatary: ponuka výberu, zoznamy). Ak ich zmeníš tu, zmenia sa všade. ¦ Dette er også fargene på de runde portrettene (Innstillinger → Portretter og avatarer: valgmeny, lister). Endrer du dem her, endres de overalt.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Tento pokročilý nástroj nie je v režime pre starých rodičov. ¦ Dette avanserte verktøyet finnes ikke i besteforeldremodus.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Hustota: vzdušná, normálna alebo kompaktná (to isté nastavenie ako Nastavenia → Tvary a veľkosti → Hustota; už existovalo) ¦ Tetthet: luftig, normal eller kompakt (samme innstilling som Innstillinger → Former og størrelser → Tetthet; fantes allerede)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Hrubé čiary zreteľne oddeľujú bloky (užitočné, ak zle vidíš); tenké čiary odľahčujú stránky plné rámcov. Ich farba sa riadi farbami z časti „Motív a farby“; tvoj vlastný motív s vlastnými čiarami (Nastavenia → Motív a farby → Motív) si ponechá svoje. ¦ Tykke streker skiller blokkene tydelig (nyttig hvis du ser dårlig); tynne streker gjør sider fulle av rammer lettere. Fargen deres følger fargene i «Tema og farger»; et eget tema med egne streker (Innstillinger → Tema og farger → Tema) beholder sine.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Preberá hlavnú farbu z časti „Motív a farby“ (z červenej bude bledočervená). Plnú farbu nemožno prehliadnuť; pri bledej farbe zostávajú čitateľné sivé prvky a odznaky. ¦ Den får hovedfargen fra «Tema og farger» (en rødfarge blir lys rød). Den fulle fargen kan ikke overses; den lyse fargen lar de grå tekstene og merkene være lesbare.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Je vpravo hore pre každého, kto otvorí túto genealógiu (miesto sa určuje tu: Nastavenia → Ponuky a stĺpec → Horné tlačidlá). ¦ Den er øverst til høyre, for alle som åpner dette slektstreet (plasseringen: Innstillinger → Menyer og kolonne → Knapper øverst).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Nikdy na webovej stránke, pri zdieľaní s rodinou, v balíkoch, knihách, v režime pre starých rodičov ani v hrách. ¦ Aldri på nettstedet, i delingen med familien, i pakkene, i bøkene, i besteforeldremodus eller i spillene.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Kalkulačka sa otvára aj klávesmi {x} (zmeníš to v Nastavenia → Skratky). Jej miesto medzi hornými tlačidlami: Nastavenia → Ponuky a stĺpec → Horné tlačidlá. ¦ Kalkulatoren kan også åpnes med {x} (endres i Innstillinger → Snarveier). Plasseringen blant knappene øverst: Innstillinger → Menyer og kolonne → Knapper øverst.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Výška a vnútorný okraj tlačidiel: veľké sa ľahšie trafia, najmä na tablete; malé nechávajú viac miesta pre obsah. Veľkosť písmen zostáva podľa časti „Motív a farby“. ¦ Høyden og luften i knappene: store knapper er lettere å treffe, særlig på et nettbrett; små gir mer plass til innholdet. Bokstavstørrelsen er fortsatt den fra «Tema og farger».
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Rovnaký motív vo dne aj v noci: ten, ktorý je vybratý v zozname „Motív“. ¦ Samme tema dag og natt: det som er valgt i listen «Tema».
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Motív: svetlý, tmavý alebo podľa nastavených hodín, tvoje motívy, hlavná farba, označený text a posuvníky ¦ Temaet: lyst, mørkt eller til faste tider, temaene dine, hovedfargen, markert tekst og rullefeltene
+Le thème choisi dans la liste « Thème » ¦ Motív vybratý v zozname „Motív“ ¦ Temaet som er valgt i listen «Tema»
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Vedľajšie tlačidlá (Zrušiť, Upraviť, ＋ Pridať…); hlavné tlačidlo zostáva vždy plné, v hlavnej farbe z časti „Motív a farby“. ¦ De sekundære knappene (Avbryt, Rediger, ＋ Legg til…); hovedknappen er alltid fylt, med hovedfargen fra «Tema og farger».
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ Motívy ponúkané v zozname „Motív“: zaškrtni tie, ktoré sa majú zobrazovať, a zoraď ich ťahaním za ⠿ (alebo ↑ ↓). Motívy aplikácie sa nedajú vymazať: ak ich chceš skryť, zruš ich zaškrtnutie. Tvoje motívy (★, uložené v „✎ Moje motívy“) sa dajú upraviť, premenovať, duplikovať aj exportovať. ¦ Temaene som tilbys i listen «Tema»: huk av dem som skal vises, og ordne dem ved å dra ⠿ (eller ↑ ↓). Appens temaer kan ikke slettes: fjern haken for å skjule dem. Dine egne (★, samlet i «✎ Mine temaer») kan redigeres, få nytt navn, dupliseres og eksporteres.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Čiary, tiene a rohy na kartách osôb a zvierat: bloky, tlačidlá, polia. Zvyšok aplikácie sa nemení; farby a písmo zostávajú podľa časti „Motív a farby“. ¦ Strekene, skyggene og hjørnene i oppføringene for personer og dyr: blokker, knapper, felt. Resten av appen endres ikke; fargene og skrifttypen er fortsatt de fra «Tema og farger».
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Priestor medzi dvoma oddielmi je dvojnásobkom medzery medzi dvoma blokmi: riadi sa nastavením A2 Hustota. Pruh preberá hlavnú farbu z časti „Motív a farby“, ktorá má vždy prednosť. ¦ Avstanden mellom to seksjoner er dobbelt så stor som mellom to blokker: den følger A2 Tetthet. Båndet får hovedfargen fra «Tema og farger», som alltid går foran.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Strih, zvuk, retuš, sadzba, kreslenie, prezentácia, tabuľkový procesor, textový procesor, webová stránka…: tvoje vlastné klávesy, nástroj po nástroji. ¦ Klipping, lyd, retusjering, layout, tegning, presentasjon, regneark, tekstbehandling, nettsted…: dine egne taster, verktøy for verktøy.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ V režime pre starých rodičov nie je prehliadka so sprievodcom: prepni späť na úplný režim (tlačidlo hore), potom ❓ Pomocník → „▶ Prehliadka so sprievodcom“. ¦ Ingen omvisning i besteforeldremodus: bytt tilbake til full modus (knappen øverst), deretter ❓ Hjelp → «▶ Omvisning».
+Pas en mode consultation ni en mode grand-parent. ¦ Nie je dostupné v režime prehliadania ani v režime pre starých rodičov. ¦ Ikke i visningsmodus eller i besteforeldremodus.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Pre osobu, ktorá ešte nie je v databáze, alebo ak chceš vyjsť z karty a zmeniť nejaký detail. Stránky sa otvoria v tvojom prehliadači; ich výber a poradie sa nastavujú v Nastavenia → Karty osôb a zvierat → Internet. ¦ For en person som ikke er i databasen ennå, eller for å ta utgangspunkt i en oppføring og endre en detalj. Nettstedene åpnes i nettleseren din; utvalget og rekkefølgen stilles inn i Innstillinger → Oppføringer for personer og dyr → Internett.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Zaberá viac výšky; bez fotky preberá pruh hlavnú farbu (Nastavenia → Motív a farby). ¦ Tar mer plass i høyden; uten bilde får båndet hovedfargen (Innstillinger → Tema og farger).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Motívy, farba, typografia, poradie ponúk a poradie zoznamov. Všetko sa uchováva v tomto prehliadači. ¦ Temaer, farge, typografi, rekkefølgen i menyene og i listene. Alt lagres i denne nettleseren.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Nastav ich v Nastavenia → Karty osôb a zvierat → Internet. ¦ Still dem inn i Innstillinger → Oppføringer for personer og dyr → Internett.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Nastavenie je uložené pre všetky karty (výnimka je možná v Nastavenia → Karty osôb a zvierat → Internet). ¦ Innstillingen er lagret for alle oppføringer (unntak mulig i Innstillinger → Oppføringer for personer og dyr → Internett).
+Selon le thème ¦ Podľa motívu ¦ Etter temaet
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Motív „{name}“ je vytvorený: nájdeš ho v zozname „Motív“, v časti „✎ Moje motívy“. ¦ Temaet «{name}» er laget: det ligger i listen «Tema», under «✎ Mine temaer».
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Motív „{name}“ je importovaný: vyber si ho v zozname „Motív“. ¦ Temaet «{name}» er importert: velg det i listen «Tema».
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Motív určuje farby celej aplikácie: hlavnú farbu, pozadie stránky, panelov, kariet a ich záhlaví, text a orámovanie (farbu a hrúbku). Vytvor si vlastný z existujúceho motívu: pridá sa do zoznamu „Motív“, do časti „✎ Moje motívy“. ¦ Et tema bestemmer fargene i hele appen: hovedfargen, bakgrunnen på siden, panelene, kortene og kortoverskriftene, teksten og strekene rundt (farge og tykkelse). Lag ditt eget ut fra et eksisterende tema: det legges til i listen «Tema», under «✎ Mine temaer».
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Pás v hlavnej farbe (tej z časti „Motív a farby“), nadpis bielym písmom. ¦ Et bånd i hovedfargen (den fra «Tema og farger»), med hvit tittel.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Fotka kartu oživí. Bez nej ju nahradia iniciály (pruh preberá hlavnú farbu z časti „Motív a farby“). ¦ Et bilde gjør oppføringen levende. Uten bilde vises initialene i stedet (båndet får hovedfargen fra «Tema og farger»).
+le thème, la couleur principale, la police, la taille du texte… ¦ motív, hlavná farba, písmo, veľkosť textu… ¦ temaet, hovedfargen, skrifttypen, tekststørrelsen…
+tes thèmes et leur ordre ¦ tvoje motívy a ich poradie ¦ temaene dine og rekkefølgen på dem
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Súbor je pripravený. Počet položiek: {n} (z tvojho stromu: {p}) ¦ 📤 Filen er klar: antall elementer: {n} ({p} fra treet ditt)
+📤 Partager « {n} » ¦ 📤 Zdieľať „{n}“ ¦ 📤 Del «{n}»
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Spravovať motívy ({n}) ¦ ⚙️ Administrer temaer ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Osoba č. 1 (Sosa 1): <b>{name}</b>{why}. Ak chceš vybrať inú: Nastavenia → Karty osôb a zvierat → Čísla a zámok. ¦ ⭐ Person nr. 1 (Sosa 1): <b>{name}</b>{why}. For å velge en annen: Innstillinger → Oppføringer for personer og dyr → Numre og lås.
+📤 Partager, imprimer — « {name} » ¦ 📤 Zdieľať, tlačiť — „{name}“ ¦ 📤 Del, skriv ut — «{name}»
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Košíky → 📤 Zdieľať → Poslať na účet rodinného webu ¦ 🧺 Kurver → 📤 Del → Send til en konto på familiesiden
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Nie je určená žiadna osoba č. 1 (Sosa): vyber ju v Nastavenia → Karty osôb a zvierat → Čísla a zámok. ¦ Ingen person nr. 1 (Sosa): velg den i Innstillinger → Oppføringer for personer og dyr → Numre og lås.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Nie je určená žiadna osoba č. 1 (Sosa): najprv ju vyber (Nastavenia → Karty osôb a zvierat → Čísla a zámok). ¦ Ingen person nr. 1 (Sosa): velg den først (Innstillinger → Oppføringer for personer og dyr → Numre og lås).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Najprv si vyber svoj de cujus (Sosa č. 1): Nastavenia → Karty osôb a zvierat → Čísla a zámok. ¦ Velg først din proband (Sosa nr. 1): Innstillinger → Oppføringer for personer og dyr → Numre og lås.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Blok sa zaraďuje ako ostatné: Nastavenia → Karty osôb a zvierat → Oddiely a bloky. ¦ Blokken ordnes som de andre: Innstillinger → Oppføringer for personer og dyr → Seksjoner og blokker.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Dedičské spisy sa nezobrazujú v režime prehliadania ani v režime pre starých rodičov. ¦ Arvemappene vises ikke i visningsmodus eller i besteforeldremodus.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Záložka „🐾 Sledovanie zvierat“ je skrytá. Ak ju chceš zobraziť: Nastavenia → Ponuky a stĺpec → Ponuka. ¦ Fanen «🐾 Dyreoppfølging» er skjult. For å vise den: Innstillinger → Menyer og kolonne → Meny.
+Ouvrir les réglages (Thème et couleurs) ¦ Otvoriť nastavenia (Motív a farby) ¦ Åpne innstillingene (Tema og farger)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Viacero využití naraz: Nastavenia → Ponuky a stĺpec → Zobrazené obrazovky. ¦ Flere bruksområder samtidig: Innstillinger → Menyer og kolonne → Skjermer som vises.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Svoj názor budeš môcť zmeniť: Nastavenia → Ponuky a stĺpec → Zobrazené obrazovky → „⚖️ Kam ukladať spisy“. Už otvorené spisy sa samy nepresunú. ¦ Du kan ombestemme deg: Innstillinger → Menyer og kolonne → Skjermer som vises → «⚖️ Hvor sakene skal ligge». Saker som allerede er åpnet, flyttes ikke av seg selv.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ „Moje weby“ v časti Hľadať na internete (Nastavenia → Karty osôb a zvierat → Internet) ¦ «Mine nettsteder» i Søk på internett (Innstillinger → Oppføringer for personer og dyr → Internett)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Nič nie je nemenné: Nastavenia → Ponuky a stĺpec → Zobrazené obrazovky. ¦ ℹ️ Ingenting er låst: Innstillinger → Menyer og kolonne → Skjermer som vises.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Sledovanie letov: bez kľúča 500 požiadaviek denne. Bezplatný kľúč ich dáva viac. ¦ Flysporing: uten nøkkel, 500 forespørsler per dag. En gratis nøkkel gir flere.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Na adsb.lol/mmb: vytvor si kľúč. Názov hlavičky: x-api-key. ¦ På adsb.lol/mmb: lag nøkkelen din. Navn på headeren: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Prihlás sa do Mapillary, otvor „Developers“, zaregistruj aplikáciu: skopíruj „Client Token“ (MLY|…). Musíš mať aspoň 16 rokov. ¦ Logg inn på Mapillary, åpne «Developers», registrer en applikasjon: kopier «Client Token» (MLY|…). Du må ha fylt 16 år.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ Fotografie CC BY-SA (ak Mapillary neuvádza inak) ¦ CC BY-SA-bilder (med mindre Mapillary oppgir noe annet)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Platený kľúč verejného servera alebo tvoj vlastný server, zadarmo a bez kľúča ¦ Den betalte nøkkelen til den offentlige serveren, eller din egen server, gratis og uten nøkkel
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Verejný server: kúp si kľúč na portal.libretranslate.com. Tvoj server: stačí jeho adresa, bez kľúča. ¦ Offentlig server: kjøp en nøkkel på portal.libretranslate.com. Din egen server: adressen er nok, uten nøkkel.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Odoslané údaje a odpovede sa uchovávajú 30 dní na sledovanie zneužitia (okrem „nulového uchovávania“ alebo zákonnej povinnosti) ¦ Det som sendes, og svarene lagres i 30 dager for å overvåke misbruk (unntatt ved «null lagring» eller lovpålagt plikt)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Podľa tvojho balíka sa to, čo odošleš, môže použiť na trénovanie: skontroluj to a odmietni vo svojom účte Mistral. Modely „labs“ to môžu použiť vždy: aplikácia ich vynecháva. ¦ Avhengig av abonnementet ditt kan det du sender, brukes til trening: sjekk og avslå det i Mistral-kontoen din. «labs»-modellene kan alltid bruke det: appen utelater dem.
+Remis en place ¦ Vrátené na miesto ¦ Satt tilbake
+📎 Une photo de l’acte (facultatif) ¦ 📎 Fotka záznamu (nepovinné) ¦ 📎 Et bilde av dokumentet (valgfritt)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Zviera: rozmnožovanie (ruja, vrh, znáška, dojenie) ¦ 🐣 Dyr: avl (løpetid, kull, egglegging, melking)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Zviera: každý deň (vek, prechádzky, výcvik, stráženie, plagát) ¦ 🏡 Dyr: hverdagen (alder, turer, dressur, pass, plakat)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Tmavý motív prepne celú aplikáciu do tmavého režimu (svetlý text na tmavom pozadí), tak ako motív „Tmavý“. ¦ Et mørkt tema setter hele appen i mørk modus (lys tekst på mørk bakgrunn), som temaet «Mørk».
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Fotografie ulice v blízkosti miesta alebo domu. Odosiela sa: poloha. ¦ Gatebilder nær et sted eller et hus. Sendes: en posisjon.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Názov a ikona sa zobrazujú na hornej lište. Ak chceš záložku presunúť alebo skryť medzi ostatnými: Nastavenia → Ponuky a stĺpec → Ponuka. ¦ Navnet og ikonet vises i topplinjen. For å plassere eller skjule fanen blant de andre: Innstillinger → Menyer og kolonne → Meny.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Tento denník je zamknutý: otvor ho svojím záchranným heslom alebo záchranným listom (Nastavenia → Automatická záloha). Nič sa nezmenilo. ¦ Denne notatboken er låst: åpne den med gjenopprettingspassordet ditt eller arket ditt (Innstillinger → Automatisk sikkerhetskopi). Ingenting er endret.
+Le parcours scolaire ¦ Školská dráha ¦ Skolegang
+Valeur des objets ¦ Hodnota predmetov ¦ Verdien av gjenstander

@@ -74,9 +74,9 @@ function dashplus_sosa_root(PDO $pdo): int
 function dashplus_links(PDO $pdo): array
 {
     $parents = []; $children = [];
-    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) {
-        foreach (['partner1_id', 'partner2_id'] as $c) {
-            if ($r[$c]) { $parents[(int) $r['child_id']][] = (int) $r[$c]; $children[(int) $r[$c]][] = (int) $r['child_id']; }
+    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id, fc.relation_to_partner1 AS r1, fc.relation_to_partner2 AS r2 FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) {
+        foreach (['partner1_id' => 'r1', 'partner2_id' => 'r2'] as $c => $rel) {
+            if ($r[$c]) { if (!in_array((string) $r[$rel], ['step', 'foster'], true)) { $parents[(int) $r['child_id']][] = (int) $r[$c]; } $children[(int) $r[$c]][] = (int) $r['child_id']; }
         }
     }
     return [$parents, $children];

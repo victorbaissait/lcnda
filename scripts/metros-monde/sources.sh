@@ -25,7 +25,7 @@ set -euo pipefail
 KIND="${1:?ville, pays, extrait ou decoupe}"; ID="${2:?la ville (p), le pays (CC) ou le chemin d’extrait}"; OUT="${3:?dossier des sources}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CAT="${LCNDA_METROS_CATALOGUE:-$HERE/villes.json}"
-UA='LCNDA-metros-monde/1.0 (+https://github.com/victorbaissait/lcnda)'
+UA='LCNDA-metros-monde/1.0 (open-source genealogy app)'
 get() { curl -fL --retry 4 --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "$1"; }
 # un extrait OpenStreetMap (ODbL) : Geofabrik d'abord ; s'il refuse la connexion (vu depuis les machines GitHub en déc. 2026),
 # le miroir de Geofabrik au GWDG, puis celui des extraits d'OpenStreetMap France (mêmes données OSM, ODbL ; chemins avec « _ » au lieu de « - »)

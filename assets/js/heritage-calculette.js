@@ -653,7 +653,7 @@
             <label>${i18n('Séparateur décimal')}${sel('dec', [[',', i18n('Virgule : 2,5 (et « ; » entre les nombres)')], ['.', i18n('Point : 2.5 (et « , » ou « ; » entre les nombres)')]], s.dec)}</label>
             <label class="span-2">${i18n('Mesures anciennes')}${sel('region', (cm?.REGIONS || [{id: 'paris', label: 'Paris, Île-de-France (mesures du roi)'}]).map(r => [r.id, r.label]), s.region)}</label>
             <div class="span-2">${T ? T(i18n('Fractions exactes quand c’est possible (1/3 au lieu de 0,333…)'), {checked: s.frac, attrs: 'name="frac"'}) : `<label class="ui-toggle"><input type="checkbox" name="frac"${s.frac ? ' checked' : ''}><i></i>${i18n('Fractions exactes')}</label>`}</div>
-            <div class="span-2">${T ? T(i18n('Bouton 🧮 dans la barre du haut'), {checked: s.topButton, attrs: 'name="topButton"', sub: i18n('La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Apparence → « Boutons en haut à droite ».', {x: kbd('⇧⌘Y')}), html: true}) : ''}</div>
+            <div class="span-2">${T ? T(i18n('Bouton 🧮 dans la barre du haut'), {checked: s.topButton, attrs: 'name="topButton"', sub: i18n('La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut.', {x: kbd('⇧⌘Y')}), html: true}) : ''}</div>
             </div>
             <div class="cm-set-foot"><button type="button" class="button small secondary" data-ui-reset>↺ ${i18n('Remettre comme au départ')}</button></div>
             <div data-cm-presets></div>`;

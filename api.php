@@ -16,6 +16,7 @@ require_once __DIR__ . '/lib/transcription_actes.php'; // 📜 Transcription d'a
 require_once __DIR__ . '/lib/imports_plus.php'; // ⤒ relevés Nimègue / cercles, tableau de personnes, références RIS / BibTeX ↔ sources, lieux KML / GeoJSON
 require_once __DIR__ . '/lib/releves_nimegue.php'; // 📤 rendre ses relevés au cercle au format Nimègue v3 (releve_act_meta, GET releves_nimegue)
 require_once __DIR__ . '/lib/manques_livres.php'; // 🔢 numérotations Henry, Meurgey de Tupigny, Pélissier, Register (liste d'Aboville, livre) ; 📑 tableaux d'ascendance chaînés (livre)
+require_once __DIR__ . '/lib/bases_de_cote.php';
 require __DIR__ . '/lib/backup.php';   // sauvegarde complète (base + médias), ouverture d'une base .db
 require_once __DIR__ . '/lib/picker.php'; // 🔍 menu de choix unique (assets/js/app-picker.js, docs/PICKER.md)
 require_once __DIR__ . '/lib/suivi.php'; // 🐾 Suivi des animaux : marques, observations, GPS, santé, sites, groupes (sortes « pet », « tsite », « agroup » du menu de choix)
@@ -123,7 +124,7 @@ try {
         json_response(premier_dispatch((string) $action, $payload));
     }
     if (!$isWrite && $action === 'database_profiles') {
-        json_response(['current' => active_database_key(), 'databases' => available_database_profiles()]);
+        json_response(['current' => active_database_key(), 'databases' => available_database_profiles(), 'aside' => bdc_list(), 'free' => (int) @disk_free_space(DATA_DIR)]);
     }
     if ($isWrite && $action === 'switch_database') {
         $key = safe_text($payload['key'] ?? '');
@@ -146,13 +147,12 @@ try {
         if ($key === active_database_key()) {
             throw new RuntimeException('Impossible de supprimer la base active.');
         }
-        foreach ([$path, $path . '-wal', $path . '-shm', $path . '-journal'] as $file) {
-            if (is_file($file) && !unlink($file)) {
-                throw new RuntimeException('Impossible de supprimer '.$file);
-            }
-        }
-        json_response(['ok' => true, 'deleted' => $key]);
+        json_response(!empty($payload['forever']) ? bdc_delete_now($key, $path) : bdc_move_aside($key, $path));
     }
+    // 🗑 Bases mises de côté (lib/bases_de_cote.php) : remettre, effacer ; au démarrage de l'app, celles de plus de 30 jours
+    if ($isWrite && $action === 'database_put_back') { json_response(bdc_put_back(safe_text($payload['id'] ?? ''))); }
+    if ($isWrite && $action === 'database_erase') { json_response(bdc_erase(safe_text($payload['id'] ?? ''))); }
+    if ($isWrite && $action === 'databases_purge') { json_response(bdc_purge()); }
 
     // Actions de type upload : elles construisent elles-mêmes leur réponse JSON
     // (json_response + exit) plutôt que de passer par le journal avant/après de handle_write.
@@ -499,6 +499,10 @@ try {
         require_once __DIR__ . '/lib/carnets_vie.php';
         cv_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
+    if ($action === 'carnets_secours' || $action === 'carnets_secours_write') { // 🔒 Le mot de passe de secours des carnets confidentiels et sa feuille à imprimer (lib/carnets_secours.php)
+        require_once __DIR__ . '/lib/carnets_secours.php';
+        csec_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if ($action === 'vie_famille' || $action === 'vie_famille_write') { // 🏡 Vie de famille : fêtes, carnet de deuil, journal de grossesse, toise des enfants, semences transmises ; rien en consultation, rien en ligne (lib/vie_famille.php)
         require_once __DIR__ . '/lib/vie_famille.php';
         vf_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
@@ -526,6 +530,10 @@ try {
     if ($action === 'ep' || $action === 'ep_write') { // 🔎 Enquête photo : enquêtes, images et calques, indices, conclusion, aides (lib/enquete_photo.php)
         require_once __DIR__ . '/lib/enquete_photo.php';
         ep_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'noms_dans_titre' && !$isWrite) { // un titre tapé qui nomme une personne vivante ou confidentielle : la page prévient avant d’enregistrer (lib/vivants.php)
+        require_once __DIR__ . '/lib/vivants.php';
+        json_response(['names' => function_exists('kiosk_state') && !empty(kiosk_state()['on']) ? [] : noms_dans_textes($pdo, (string) scalar_text($_GET['t'] ?? ''))]);
     }
     if ($action === 'annonce' || $action === 'annonce_write') { // 📣 Préparer une annonce, depuis toute enquête et l'enquête photo ; rien n'est publié par l'app (lib/annonces.php)
         require_once __DIR__ . '/lib/annonces.php';
@@ -629,6 +637,10 @@ try {
     if (in_array($action, ['sheet_sources', 'sheet_fill', 'sheet_refs', 'sheet_push', 'sheet_push_undo'], true)) { // 🧾 Tableur : remplir depuis l'app, envoyer vers la base, ↶ Annuler (lib/sheet_link.php)
         require_once __DIR__ . '/lib/sheet_link.php';
         sheet_link_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if (str_starts_with((string) $action, 'photo_orig_') || str_starts_with((string) $action, 'media_names_')) { // 📷 originaux des photos, noms simples (lib/photo_originaux.php)
+        require_once __DIR__ . '/lib/photo_originaux.php';
+        po_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
     if (in_array($action, ['lot_begin', 'lot_item', 'lot_undo', 'lot_dup_check'], true)) { // ⚙️ Traitements par lot : ranger les fichiers traités, ↶ Annuler (lib/lots.php)
         require_once __DIR__ . '/lib/lots.php';
@@ -1466,6 +1478,9 @@ function site_defaults_allowed_keys(): array
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
         'genealogie-person-folders', // 📁 dossiers de personnes
+        'genealogie-fiche-internet', // 🔌 les blocs de fiche qui cherchent tout seuls (app-fiche-lazy.js)
+        'genealogie-shortcuts', 'genealogie-shortcut-presets', 'genealogie-editor-shortcuts', // ⌨️ Raccourcis (et ceux des outils de modification)
+        'genealogie-je-veux', 'genealogie-je-veux-presets', // 🧭 Je veux… (l’historique reste sur chaque ordinateur)
         'genealogie-fisc-cases', 'genealogie-fisc-neant', 'genealogie-bureaux', // 🗓 🪙 la mort vue par le fisc ; 🏛 quel bureau
         'genealogie-trouvailles', // 🧩 Des trouvailles : où ranger, ce qui est coché, la marque, la consigne (assets/js/heritage-trouvailles.js ; aucun nom de personne)
         'genealogie-donnees-ouvertes-plus', // 🧭 Données ouvertes en plus : sections montrées, langues des noms régionaux, rayons (assets/js/heritage-donnees-ouvertes-plus.js ; rien de confidentiel)
@@ -3727,8 +3742,10 @@ function tree_data(PDO $pdo, int $id): never
     $ns = ($_GET['ns'] ?? '') === '1';
     $nsCrit = $ns ? tree_nosource_criteria($_GET['ns_crit'] ?? '') : [];
     $relations=[];
-    $rows=$pdo->query('SELECT fc.child_id,f.partner1_id,f.partner2_id,fc.position FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.position')->fetchAll();
-    foreach($rows as $row){$child=(int)$row['child_id'];$parents=array_values(array_filter([(int)($row['partner1_id']??0),(int)($row['partner2_id']??0)]));if($mode==='ancestors'){$relations[$child]=array_values(array_unique(array_merge($relations[$child]??[],$parents)));}else{foreach($parents as $parent)if(!in_array($child,$relations[$parent]??[],true))$relations[$parent][]=$child;}}
+    $rows=$pdo->query('SELECT fc.child_id,f.partner1_id,f.partner2_id,fc.position,fc.relation_to_partner1,fc.relation_to_partner2 FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.position')->fetchAll();
+    foreach($rows as $row){$child=(int)$row['child_id'];$parents=array_values(array_filter([(int)($row['partner1_id']??0),(int)($row['partner2_id']??0)]));
+        // en ascendance, ni le beau-parent ni le parent d'accueil : ce ne sont pas des ancêtres (même règle que lib/filiation.php)
+        if($mode==='ancestors')$parents=array_values(array_filter([in_array((string)$row['relation_to_partner1'],['step','foster'],true)?0:(int)($row['partner1_id']??0),in_array((string)$row['relation_to_partner2'],['step','foster'],true)?0:(int)($row['partner2_id']??0)]));if($mode==='ancestors'){$relations[$child]=array_values(array_unique(array_merge($relations[$child]??[],$parents)));}else{foreach($parents as $parent)if(!in_array($child,$relations[$parent]??[],true))$relations[$parent][]=$child;}}
     unset($rows);
     // toutes les personnes à portée (des entiers : rapide même sur 100 générations), mais seules les $maxNodes premières
     // (les plus proches de la racine) sont lues ; les autres font couper l'arbre
@@ -7353,8 +7370,9 @@ function decorate_change_rows(PDO $pdo,array $rows): array
         $row['entity_label']=change_entity_label($pdo,$row,$before,$after);
         $restore=restore_change_state($pdo,$row,$before);
         $row['can_restore']=$restore['state']==='available';
-        $row['restore_available']=$row['can_restore']&&isset($recentDeleteIds[(int)$row['id']]);
-        $row['restore_blocked']=$restore['state']==='blocked'&&isset($recentDeleteIds[(int)$row['id']]);
+        $reachable=($row['action']??'')==='merge'||isset($recentDeleteIds[(int)$row['id']]);
+        $row['restore_available']=$row['can_restore']&&$reachable;
+        $row['restore_blocked']=$restore['state']==='blocked'&&$reachable;
         $row['restore_block_reason']=$restore['reason']??'';
     }
     unset($row);
@@ -7461,6 +7479,7 @@ function change_entity_label(PDO $pdo,array $row,array $before=[],array $after=[
 
 function restore_change_state(PDO $pdo,array $row,array $before=[]): array
 {
+    if(($row['action']??'')==='merge'&&!empty($before['_merge'])){require_once APP_ROOT.'/lib/fusion_annuler.php';return fa_state($pdo,safe_int($before['_merge']));}
     if(($row['action']??'')!=='delete')return ['state'=>'none','reason'=>''];
     $type=(string)($row['entity_type']??'');
     $kind=(string)($before['_restore_kind']??'');
@@ -7561,6 +7580,8 @@ function restore_change(PDO $pdo,array $data): array
 {
     $changeId=safe_int($data['id']??0);
     if(!$changeId)throw new RuntimeException('Modification introuvable.');
+    $s=$pdo->prepare("SELECT * FROM change_log WHERE id=? AND action='merge'");$s->execute([$changeId]);$merge=$s->fetch();$s->closeCursor();
+    if($merge)return undo_merge_change($pdo,$merge,json_decode((string)($merge['before_json']??''),true)?:[]); // une fusion s'annule à tout moment
     $recent=recent_restore_candidate_ids($pdo,15);
     if(!in_array($changeId,$recent,true))throw new RuntimeException('Seules les quinze dernières suppressions sont restaurables.');
     $stmt=$pdo->prepare('SELECT * FROM change_log WHERE id=?');
@@ -11709,7 +11730,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
         json_response(['ok'=>true,'result'=>$result]);
     } catch(Throwable $e){
         if($pdo->inTransaction())$pdo->rollBack();
-        if($e instanceof LcndaConflict)json_response(['error'=>$e->getMessage(),'conflict'=>true],409);
+        if($e instanceof LcndaConflict)json_response(['error'=>$e->getMessage(),'conflict'=>true,'at'=>(string)($GLOBALS['vl_at']??'')],409);
         json_response(['error'=>readable_error_message($e)],422);
     }
 }
@@ -12894,6 +12915,7 @@ function merge_people(PDO $pdo,array $data): array
         [$anc,$desc]=person_is_ancestor_of($pdo,$target,$source)?[$na,$nb]:[$nb,$na];
         throw new RuntimeException(i18n_t('Fusion impossible : {a} est un ancêtre de {b}. Un ancêtre et son descendant ne sont pas la même personne.',['a'=>$anc,'b'=>$desc]));
     }
+    require_once APP_ROOT.'/lib/fusion_annuler.php';$capture=fa_capture_start($pdo); // ↶ tout ce que la fusion change est noté (lib/fusion_annuler.php)
     $pdo->prepare("INSERT INTO name_variants(person_id,type,first_name,middle_name,last_name,source_note,position) VALUES(?,'merged',?,?,?,'Nom conservé avant la fusion des deux fiches',(SELECT COALESCE(max(position),0)+1 FROM name_variants WHERE person_id=?))")->execute([$target,$b['first_name']??'',$b['middle_name']??'',$b['last_name']??'',$target]);
     // rien ne se perd : tous les liens d'abord, doublons compris (courriers, santé, trésors, biographie…) ; les catalogues d'art et les dossiers de succession ont leur propre reprise plus bas
     require_once APP_ROOT.'/lib/fusion_fiches.php';
@@ -12916,8 +12938,29 @@ function merge_people(PDO $pdo,array $data): array
     $pdo->prepare('DELETE FROM persons WHERE id=?')->execute([$source]);
     $pdo->prepare('DELETE FROM person_search WHERE person_id=CAST(? AS INTEGER)')->execute([$source]);
     rebuild_search($pdo,$target);
-    log_change($pdo,'person',$target,'merge','Fusion de la fiche « '.$nb.' » dans « '.$na.' »',['target'=>$a,'source'=>$b,'source_row'=>$row],summary_person($pdo,$target));
-    return ['target_id'=>$target,'source_id'=>$source];
+    // les valeurs choisies à l'écran et les événements en double retirés font partie de la fusion : « ↶ Annuler » les reprend aussi
+    $fields=array_intersect_key(is_array($data['fields']??null)?$data['fields']:[],array_flip(['first_name','middle_name','last_name','gender','occupation']));
+    if($fields)save_person($pdo,['id'=>$target]+$fields);
+    $dropped=0;
+    foreach(is_array($data['drop_events']??null)?$data['drop_events']:[] as $eid){
+        $s=$pdo->prepare('SELECT 1 FROM events WHERE id=? AND (person_id=? OR family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?))');$s->execute([safe_int($eid),$target,$target,$target]);
+        if($s->fetchColumn()){delete_event($pdo,['id'=>safe_int($eid)]);$dropped++;}
+    }
+    $mergeId=fa_save($pdo,$target,$source,fa_capture_end($pdo,$capture));
+    log_change($pdo,'person',$target,'merge','Fusion de la fiche « '.$nb.' » dans « '.$na.' »',['target'=>$a,'source'=>$b,'source_row'=>$row,'_merge'=>$mergeId],summary_person($pdo,$target));
+    return ['target_id'=>$target,'source_id'=>$source,'change_id'=>(int)$pdo->lastInsertId(),'dropped'=>$dropped];
+}
+
+/** ↶ Annuler une fusion (depuis le message ou 🕘 Historique) */
+function undo_merge_change(PDO $pdo,array $change,array $before): array
+{
+    require_once APP_ROOT.'/lib/fusion_annuler.php';
+    assert_person_unlocked($pdo,safe_int($change['entity_id']??0));
+    $done=fa_undo($pdo,safe_int($before['_merge']??0));
+    rebuild_search($pdo,$done['target_id']);rebuild_search($pdo,$done['source_id']);
+    $name=full_name((array)($before['source']??[]))?:i18n_t('Personne sans nom');
+    log_change($pdo,'person',$done['target_id'],'restore','Fusion annulée : « '.$name.' » a de nouveau sa fiche',null,['restored_from_change_id'=>(int)$change['id']]);
+    return ['entity_type'=>'person','entity_id'=>$done['source_id'],'merge_undone'=>true,'kept'=>$done['kept']];
 }
 
 /**
@@ -15145,40 +15188,10 @@ function rotate_media_image(PDO $pdo,array $data): array
     if($type!=='image'&&!in_array($ext,['jpg','jpeg','png','webp','gif'],true))throw new RuntimeException('Rotation disponible uniquement pour les images.');
     if(!extension_loaded('gd'))throw new RuntimeException('Rotation impossible : l’extension PHP GD n’est pas disponible.');
     $path=media_file_path($filename);
-    $loader=match($ext){
-        'jpg','jpeg'=>'imagecreatefromjpeg',
-        'png'=>'imagecreatefrompng',
-        'webp'=>'imagecreatefromwebp',
-        'gif'=>'imagecreatefromgif',
-        default=>null,
-    };
-    if(!$loader||!function_exists($loader))throw new RuntimeException('Format image non pris en charge pour la rotation.');
+    if(!in_array($ext,['jpg','jpeg','png','webp','gif'],true))throw new RuntimeException('Format image non pris en charge pour la rotation.');
     media_image_guard($path,$pdo); // 📎 une image immense n'est pas décodée (lib/media_limits.php)
-    $image=@$loader($path);
-    if(!$image)throw new RuntimeException('Impossible de lire l’image.');
-    if($ext==='png'){
-        imagealphablending($image,false);
-        imagesavealpha($image,true);
-    }
-    $angle=$direction==='left'?90:-90;
-    $rotated=imagerotate($image,$angle,0);
-    if(PHP_VERSION_ID<80000)imagedestroy($image); // sans effet depuis PHP 8.0, obsolète en 8.5
-    if(!$rotated)throw new RuntimeException('Rotation impossible.');
-    imagealphablending($rotated,false);
-    imagesavealpha($rotated,true);
-    ob_start(); // jamais écrite par-dessus la photo : GD dit « vrai » même quand le disque est plein
-    $saved=match($ext){
-        'jpg','jpeg'=>imagejpeg($rotated,null,92),
-        'png'=>imagepng($rotated,null,6),
-        'webp'=>function_exists('imagewebp')?imagewebp($rotated,null,90):false,
-        'gif'=>imagegif($rotated),
-        default=>false,
-    };
-    $bytes=(string)ob_get_clean();
-    if(PHP_VERSION_ID<80000)imagedestroy($rotated);
-    require_once APP_ROOT.'/lib/fichier_recu.php';
-    if(!$saved||!file_replace_bytes($path,$bytes))throw new RuntimeException('Impossible d’enregistrer l’image tournée.');
-    @touch($path);
+    require_once APP_ROOT.'/lib/photo_originaux.php'; // 📷 l'original gardé, la date et le lieu recopiés
+    po_turn($pdo,$path,$filename,$direction==='left'?-1:1);
     $after=$before;
     $after['_rotated_at']=date('c');
     log_change($pdo,'media',$mediaId,'rotate','Rotation du média « '.($before['title']?:$before['filename']?:'sans titre').' »',['filename'=>$before['filename'],'direction'=>$direction],['filename'=>$before['filename'],'rotated_at'=>$after['_rotated_at']]);

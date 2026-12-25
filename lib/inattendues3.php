@@ -422,7 +422,7 @@ function i3_lan_get(PDO $pdo): array
     require_once __DIR__ . '/sauvegarde_reseau.php'; require_once __DIR__ . '/mes_cles.php';
     $rx = i3_rx_state(); $job = i3_json_read(sr_restore_path()); $ex = i3_json_read(sr_export_path());
     $seal = mes_cles_sealed_counts($pdo); // ceux qui se relisent ici (pas ceux d'une sauvegarde venue d'un autre ordinateur)
-    return ['send' => i3_lan_public(i3_lan_state()), 'estimate' => sr_estimate($pdo), 'sealed' => $seal['sealed'] - $seal['unreadable'], 'receive' => $rx + ['used' => sr_rx_used()], 'received' => i3_rx_list(),
+    return ['send' => i3_lan_public(i3_lan_state()), 'estimate' => sr_estimate($pdo), 'sealed' => $seal['sealed'] - $seal['unreadable'] - $seal['ailleurs'], 'receive' => $rx + ['used' => sr_rx_used()], 'received' => i3_rx_list(),
         'restore' => $job ? sr_restore_public($job, false) + ['src' => $job['src'], 'name' => $job['name']] : null, 'export' => $ex ? ['name' => $ex['name'], 'i' => $ex['i'], 'n' => $ex['n'], 'dest' => $ex['dest']] : null];
 }
 function i3_write(PDO $pdo, array $d): array

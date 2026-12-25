@@ -65,7 +65,7 @@ const BACKUP_BODY = { have: 256 * 1024, bundle: BACKUP_MAX_BODY, part: BACKUP_MA
 const BACKUP_RATE = { n: 240, ms: 60000 };      // 240 demandes par minute au plus (les petites photos partent par paquets de 4 Mo)
 /** 📱 Les seules actions qu'un téléphone de terrain peut demander à PHP (/terrain.php?action=…), avec leur méthode. Liste blanche. */
 const TERRAIN_ACTIONS = { state: 'GET', list: 'GET', unlock: 'POST', lock: 'POST', deposit: 'POST', undo: 'POST' };
-const TERRAIN_FILES = ['terrain.js', 'terrain.css', 'i18n.js'];
+const TERRAIN_FILES = ['terrain.js', 'terrain.css', 'i18n.js', 'heic.js', 'libheif.js'];
 const TERRAIN_MAX_BODY = 101 * 1024 * 1024;   // une photo (100 Mo au plus, réglage) et ses champs ; PHP vérifie la taille réglée
 const TERRAIN_SMALL_BODY = 16 * 1024;         // les autres écritures (mot de passe, ↶ Annuler)
 const TERRAIN_RATE = { n: 60, ms: 10000 };    // 60 demandes en 10 s par téléphone, au plus (inondation : 429)
@@ -756,6 +756,8 @@ class LanGate extends EventEmitter {
             'i18n.js': ['assets/js/app-i18n.js', 'text/javascript; charset=utf-8'],
             'terrain.js': ['assets/js/app-terrain.js', 'text/javascript; charset=utf-8'],     // 📱 la page du téléphone de terrain
             'terrain.css': ['assets/css/terrain.css', 'text/css; charset=utf-8'],
+            'heic.js': ['assets/js/app-heic.js', 'text/javascript; charset=utf-8'],             // 📷 HEIC → JPEG sur le téléphone
+            'libheif.js': ['assets/vendor/libheif/libheif.js', 'text/javascript; charset=utf-8'],
         };
         let file = allowed[name];
         const m = String(name).match(/^i18n-([a-z]{2})\.json$/);
@@ -784,7 +786,7 @@ class LanGate extends EventEmitter {
         const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2f5d8a"><title>📱 LCNDA</title>
 <link rel="stylesheet" href="/__lan/f/terrain.css"><script>window.LCNDA_I18N_FIRST=${JSON.stringify(lang)};</script>
-<script src="/__lan/f/i18n.js"></script></head><body class="tw-body"><main id="tw" class="tw"></main><script src="/__lan/f/terrain.js"></script></body></html>`;
+<script src="/__lan/f/i18n.js"></script></head><body class="tw-body"><main id="tw" class="tw"></main><script>window.LCNDA_HEIF_SRC='/__lan/f/libheif.js';window.LCNDA_HEIC_NOTE=false;</script><script src="/__lan/f/heic.js"></script><script src="/__lan/f/terrain.js"></script></body></html>`;
         this._send(res, 200, html, 'text/html; charset=utf-8', { 'Content-Security-Policy': "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" });
     }
     _lang(accept) {

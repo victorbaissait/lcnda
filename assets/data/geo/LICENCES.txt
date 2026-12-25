@@ -32,7 +32,9 @@ including without limitation the rights to use, copy, modify, merge, publish, di
 copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following
 conditions: The above copyright notice and this permission notice shall be included in all copies or substantial
 portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. »
-Remarque : comme dans Natural Earth, la Russie entière compte dans l'Europe, la Turquie dans l'Asie.
+Remarque : comme dans Natural Earth, la Russie entière compte dans l'Asie, la Turquie aussi.
+Fond Natural Earth, retouché : la Crimée est dessinée avec l'Ukraine (frontières reconnues par l'ONU).
+Même retouche dans les régions par pays (section « Admin 1 »), ne-monde-50m et world-110m (scripts/crimee-ukraine.py).
 
 
 2. fr-departements.json, fr-regions.json — France (départements et régions, outre-mer compris)

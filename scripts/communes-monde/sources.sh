@@ -16,7 +16,7 @@ CC="${1:?code du pays (DE, IT…)}"; OUT="${2:?dossier des sources}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CONF="$(jq -c --arg c "$CC" '.countries[] | select(.c == $c)' "$HERE/pays.json")"
 [ -n "$CONF" ] || { echo "pays inconnu dans pays.json : $CC" >&2; exit 2; }
-UA='LCNDA-communes-monde/1.0 (+https://github.com/victorbaissait/lcnda)'
+UA='LCNDA-communes-monde/1.0 (open-source genealogy app)'
 DIR="$OUT/$CC"; mkdir -p "$DIR"
 get() { curl -fL --retry 4 --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "$1"; }
 # un extrait OpenStreetMap (ODbL) : Geofabrik d'abord ; s'il refuse la connexion (vu depuis les machines GitHub en déc. 2026),

@@ -1,0 +1,523 @@
+fr ¦ tr
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ bir dakikadan az
+moins d’un jour ¦ bir günden az
+la valeur de {n} ¦ {n} değeri
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Bazı gizli öğeler başka bir bilgisayarda açılmaz
+Choisir un mot de passe ¦ Bir parola seç
+Dans ta sauvegarde, mais sous clé : {list}. ¦ Yedeğinde, ama kilit altında: {list}.
+Pareil pour {list}. ¦ Aynısı şunlar için de geçerli: {list}.
+Choisir un mot de passe de secours ¦ Bir kurtarma parolası seç
+Mot de passe de secours en place ¦ Kurtarma parolası hazır
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Kurtarma parolanla ya da kurtarma kâğıdınla.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Ondan önce alınan yedekler başka yerde kilitli kalır.
+Fermé ailleurs, à ta demande : {list}. ¦ İsteğin üzerine başka yerde kilitli: {list}.
+Feuille de secours : ¦ Kurtarma kâğıdı:
+imprimée ¦ yazdırıldı
+pas encore imprimée ¦ henüz yazdırılmadı
+Te souviens-tu de ton mot de passe de secours ? ¦ Kurtarma parolanı hatırlıyor musun?
+Des carnets sont fermés sur cet ordinateur ¦ Bu bilgisayarda kilitli günlükler var
+Ouvrir mes carnets fermés ¦ Kilitli günlüklerimi aç
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Başka bir bilgisayardan geliyorlar ve kurtarma parolaları yok: yalnızca orada açılırlar.
+Quels carnets s’ouvriront ailleurs ? ¦ Hangi günlükler başka yerde açılsın?
+Au départ, tout est coché. ¦ Başlangıçta hepsi işaretli.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ Parola ya da kâğıt ile her şey başka bir bilgisayarda açılır.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ “Yalnızca burada”: günlük yedekte kalır, ama başka her yerde parolayla bile kilitli olur.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Artık başka yerde hiçbir şey açılmayacaksa parolayı kaldırman daha iyi.
+En place depuis le {date}. ¦ {date} tarihinden beri geçerli.
+Le changer ¦ Değiştir
+Tes anciennes sauvegardes gardent l’ancien. ¦ Eski yedeklerin eski parolayı korur.
+Refaire la feuille ¦ Kâğıdı yeniden oluştur
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Yeni bir kod. Eski kâğıt bundan sonraki yedekleri açmaz.
+Vérifier que je m’en souviens ¦ Hatırladığımı kontrol et
+L’app te le demande, sans rien bloquer. ¦ Uygulama hiçbir şeyi engellemeden onu sana sorar.
+Une fois par an ¦ Yılda bir kez
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Sonraki yedekler yine başlangıçtaki gibi olur: günlükler başka yerde kilitli.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Yedek yeniden alınamadı: en kısa sürede bir yedek al.
+Le plus simple : ¦ En kolayı:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ Birbiriyle ilgisiz 5 sözcük ya da sana ait kısa bir cümle.
+un nom de ton arbre ({n}) ¦ ağacından bir ad ({n})
+une année ({n}) ¦ bir yıl sayısı ({n})
+Trop facile. ¦ Çok kolay.
+Moyen. ¦ Orta.
+Très solide. ¦ Çok güçlü.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Bir hırsızın ilk denediği şey budur: {list}.
+Ajoute un ou deux mots. ¦ Bir iki sözcük ekle.
+Pour le deviner : {d} ¦ Tahmin edilme süresi: {d}
+(estimé, à mille essais par seconde) ¦ (saniyede bin denemeyle, tahmini)
+🔒 Carnets confidentiels ¦ 🔒 Gizli günlükler
+Un nouveau mot de passe de secours ¦ Yeni bir kurtarma parolası
+Ton mot de passe de secours ¦ Kurtarma parolan
+Garder l’ancien ¦ Eskisini koru
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Yenisini seç. Eskisi sorulmaz: günlüklerin burada zaten açık.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Günlüklerinin anahtarının yedekte saklanan bir kopyasını kilitler. Burada hiçbir şey değişmez: günlüklerin bir şey yazmadan açılır.
+Propose-moi 5 mots ¦ Bana 5 sözcük öner
+Écris d’abord ton mot de passe. ¦ Önce parolanı yaz.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Tahmin etmesi çok kolay. Bir iki sözcük ekle.
+Coche la case : c’est le point le plus important. ¦ Kutuyu işaretle: en önemli nokta bu.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Parola değiştirildi, yedek yeniden alındı. Eski yedekler eski parolayı korur.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Kurtarma parolası kaydedildi, yedek yeniden alındı.
+Mot de passe changé. ¦ Parola değiştirildi.
+Mot de passe de secours enregistré. ¦ Kurtarma parolası kaydedildi.
+Feuille de secours ¦ Kurtarma kâğıdı
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Parolamı unuttuysam gizli günlüklerimi başka bir bilgisayarda açmak için.
+Installer LCNDA et importer ma sauvegarde. ¦ LCNDA’yı kur ve yedeğimi içe aktar.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ “Bu günlükler kilitli” ekranında “Parolanı mı unuttun?” seçeneğini seç.
+Taper ce code. ¦ Bu kodu yaz.
+À ranger loin de l’ordinateur ¦ Bilgisayardan uzakta sakla
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , önemli evrakların yanında ya da güvendiğim birinde: bu kâğıt ve yedeğimle günlüklerim okunabilir.
+Ta feuille de secours ¦ Kurtarma kâğıdın
+Ton mot de passe de secours est en place. ¦ Kurtarma parolan hazır.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Geriye tek bir şey kaldı: parolayı unutursan diye kâğıdını yazdır.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Kâğıdın yazdırıldı olarak işaretli: bilgisayardan uzakta sakla.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Daha önce yazdırılan kâğıt bundan sonraki yedekleri açmayacak: yenisini yazdırıp eskisini atman gerekecek.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Yeni kâğıt hazır, yedek yeniden alındı: onu yazdır ve eskisini at.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Yeni kâğıt hazır: onu yazdır ve eskisini at.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Sonraki yedekler yine başlangıçtaki gibi olur: günlükler başka yerde kilitli. Burada hiçbir şey değişmez.
+Retirer le mot de passe de secours ¦ Kurtarma parolasını kaldır
+Mot de passe de secours retiré. ¦ Kurtarma parolası kaldırıldı.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Hiçbir şey engellenmiyor: yalnızca emin olman için.
+Mot de passe de secours ¦ Kurtarma parolası
+Je l’ai oublié : en choisir un autre ¦ Unuttum: başka bir tane seç
+Ce n’est pas le bon mot de passe. ¦ Bu doğru parola değil.
+✓ C’est le bon mot de passe. ¦ ✓ Bu doğru parola.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Burada kilitli günlük yok: her şey açılıyor.
+✓ ouvert ¦ ✓ açık
+🔒 reste fermé ¦ 🔒 kilitli kalır
+🔒 fermé ¦ 🔒 kilitli
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Bu günlükler kilitli: kurtarma parolanı yaz
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Parola unutuldu: elinde ne kaldı?
+📄 J’ai ma feuille de secours ¦ 📄 Kurtarma kâğıdım var
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Eski bilgisayar hâlâ bende ve çalışıyor
+← Je m’en souviens, finalement ¦ ← Aslında hatırlıyorum
+📄 Tape le code de ta feuille ¦ 📄 Kâğıdındaki kodu yaz
+Les 6 groupes de 4 signes ¦ 4 karakterlik 6 grup
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Eski bilgisayar hâlâ çalışıyorsa hiçbir şey kaybolmadı
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Eski bilgisayarda LCNDA’yı aç: günlüklerin orada parolasız açılır.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Yeni bir kurtarma parolası seç: Ayarlar → Otomatik yedekleme.
+Refais une sauvegarde, puis importe-la ici. ¦ Yeni bir yedek al, sonra onu burada içe aktar.
+Alors personne ne peut les ouvrir ¦ O zaman onları kimse açamaz
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Ne uygulama ne de bir uzman: parola hiçbir yerde yazılı değil. Günlüklerini hırsızdan koruyan da budur.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Parolayı ya da kâğıdı bulursan diye burada kilitli olarak saklanmaya devam ederler.
+Tout le reste de ta généalogie est là. ¦ Soy ağacının geri kalan her şeyi burada.
+✓ Des carnets sont ouverts ¦ ✓ Bazı günlükler açıldı
+✓ Tes carnets sont ouverts ¦ ✓ Günlüklerin açıldı
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Artık bu bilgisayarda kendiliğinden açılacaklar.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Kâğıdını kullandın: bu bilgisayar için yeni bir kurtarma parolası seç.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Hizmet anahtarların ise başka yerde asla açılmaz: onları “Anahtarlarım” bölümüne yeniden yaz.
+Ces carnets sont fermés ¦ Bu günlükler kilitli
+Ouvrir mes carnets ¦ Günlüklerimi aç
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Günlüklerin kilitli kalıyor. İstediğin zaman açmak için: Ayarlar → Otomatik yedekleme → “Kilitli günlüklerimi aç”.
+Tape le code de ta feuille. ¦ Kâğıdındaki kodu yaz.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Bu kod bu günlükleri açmıyor. Kâğıttakiyle karakter karakter karşılaştır.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Bu doğru parola değil. Hiçbir şey değişmedi, yeniden deneyebilirsin. Bir kurtarma kâğıdı yazdırdın mı? O da günlüklerini açar.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Bu doğru parola değil. Hiçbir şey değişmedi, yeniden deneyebilirsin. Büyük harfleri ve aksanlı harfleri kontrol et.
+C’est noté. ¦ Not edildi.
+L’app ne te le demandera pas. ¦ Uygulama onu sana sormayacak.
+« {name} » s’ouvrira aussi ailleurs. ¦ “{name}” başka yerde de açılacak.
+« {name} » : ici seulement. ¦ “{name}”: yalnızca burada.
+Cette copie du mot de passe de secours est abîmée. ¦ Kurtarma parolasının bu kopyası bozulmuş.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Parolayı kontrol etmek için yeterli boş bellek yok: diğer programları kapat ve yeniden dene.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Şifrelenen veri geri okunamıyor: hiçbir şey değiştirilmedi.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Önce bu bilgisayarda yeni bir kurtarma parolası seç.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Bu bilgisayarda kurtarma parolası yok.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Bu kâğıdın kodu bu bilgisayarda yok: yeni bir kâğıt iste.
+Seulement sur l’ordinateur principal. ¦ Yalnızca ana bilgisayarda.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Kilitli öğeler (gizli günlükler, gizli yerler, “Sonrası için hazırlan”): {n}. Kurtarma parolan ya da kâğıdın onları açar: Ayarlar → Otomatik yedekleme.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Bu sürüm artık geri getirilemez: hiçbir şey değişmedi.
+quelques jours ¦ birkaç gün
+quelques mois ¦ birkaç ay
+environ un an ¦ yaklaşık bir yıl
+ailleurs aussi ¦ başka yerde de
+ici seulement ¦ yalnızca burada
+un mot trop courant ¦ çok yaygın bir sözcük
+une suite trop simple ¦ çok basit bir dizi
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Anladım: parolayı <b>ve</b> kâğıdı kaybedersem bu günlükleri başka yerde kimse açamaz.
+Généalogie <b>{name}</b>, le {date} ¦ Soy ağacı <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Bilgisayar kaybolursa diye gizli günlüklerimi koru
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Bir kurtarma parolası ve yazdırılacak bir kâğıt: günlükler başka bir bilgisayarda açılır.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Gizli günlüklerimi başka bir bilgisayarda yeniden aç
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Kurtarma parolanla ya da kâğıdındaki kodla.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Gizli günlüklerin, gizli yerlerin ve “Sonrası için hazırlan” da içinde, ama şifreli: başka bir bilgisayarda kurtarma parolan ya da kâğıdın gerekir (Ayarlar → Otomatik yedekleme).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Gizli günlüklerin içinde kilitli: onları kurtarma parolan ya da kâğıdın açar.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Bu kopyadaki fatura defteri okunamıyor: buradakine dokunulmadı.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Buradaki fatura defteri okunamıyor: ona dokunulmadı.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Fatura defteri birleştirilemedi: buradakine dokunulmadı.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Teklif ve fatura defteri: geri konan veya güncellenen belgeler: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Bazı fatura numaraları iki tarafta da farklı içerikle var: {numbers}. Buradakiler olduğu gibi korunuyor. Diğer defter kontrol için ayrı bir yere kondu: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Fatura defteri kopyalanamadı (yer yetersiz olabilir mi?).
+Polices importées remises : {n}. ¦ Geri konan içe aktarılmış yazı tipleri: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Diğer cihazlara önerilen ayarlar geri kondu.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Diğer bilgisayardan içe aktarılmış yazı tipleri geldi.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Bozuk veritabanını kenara ayırmak için yeterli yer yok: hiçbir şey değiştirilmedi. Yer aç, sonra yeniden dene.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Soy ağacının dosyası bozulmuş (boş): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Veritabanı kenara ayrılamadı (diskte yer yok ya da dosyayı başka bir program tutuyor). Yerinden oynamadı.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Veritabanı kenara ayrılamıyor: diskte yer kalmadı. Yerinden oynamadı.
+Impossible de supprimer ce fichier. ¦ Bu dosya silinemiyor.
+Cette base n’est plus là. ¦ Bu veritabanı artık yok.
+La base n’a pas pu être remise : elle reste de côté. ¦ Veritabanı geri konamadı: kenarda ayrılmış olarak kalıyor.
+Plus de place sur le disque ¦ Diskte yer kalmadı
+Effacer pour de bon ¦ Kalıcı olarak sil
+Base effacée pour de bon. ¦ Veritabanı kalıcı olarak silindi.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Diskte az yer kaldı ({size}). Kenara ayrılmış veritabanlarını silebilirsin.
+Bases mises de côté ¦ Kenara ayrılmış veritabanları
+il reste {n} ¦ kalan: {n}
+sera effacée au prochain démarrage ¦ bir sonraki açılışta silinecek
+↶ La remettre ¦ ↶ Geri koy
+🗑 Effacer maintenant ¦ 🗑 Şimdi sil
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ 30 gün sonra, kenara ayrılan bir veritabanı uygulamanın bir sonraki açılışında silinir.
+Base « {name} » remise. ¦ “{name}” veritabanı geri kondu.
+Oui, effacer pour de bon ¦ Evet, kalıcı olarak sil
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ İndirilen veriler ve motorlar (uygulama onları yeniden indirebilir)
+Conversations avec l’assistant IA ¦ Yapay zekâ asistanıyla konuşmalar
+Copies reçues des cousins (coffre) ¦ Kuzenlerden alınan kopyalar (kasa)
+Archives de dossiers de succession ¦ Miras dosyalarının arşivleri
+Autres bases rangées à côté (bases de test) ¦ Yanında saklanan diğer veritabanları (deneme veritabanları)
+Réglages et mots de passe de publication du site ¦ Site yayımlama ayarları ve parolaları
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Bekleyen alınan dosyalar ve birkaç gün saklanan asıllar
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Kontrol edilecek faturalar ({numbers}): başka bir defter burada saklanıyor: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Kontrol edilecek bir fatura defteri burada saklanıyor: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Kopyalarının içinde neler var
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Veritabanı, içe aktarılan yazı tipleri, diğer cihazlara önerilen ayarlar ve teklif ve fatura defteri kopyalara dahildir.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Fotoğraflar ve belgeler .zip dosyasına, “Medyayla birlikte” açıksa otomatik kopyalara da dahildir. Bir soy ağacının parolası varsa fatura defteri bilgisayardan asla şifresiz çıkmaz.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Otomatik okuma modelleri ({size}) hiçbir kopyada yoktur: indirdiklerini Ayarlar → El yazısı tanıma bölümünden yeniden kur; kendin model eğittiysen {dir} klasörünü kendin kopyala.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Otomatik okuma modelleri hiçbir kopyada yoktur: Ayarlar → El yazısı tanıma bölümünden yeniden kurulur.
+Ce qui n’est dans aucune copie non plus ¦ Yine hiçbir kopyada bulunmayanlar
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Bozuk veritabanı silinmedi. Burada saklanıyor: {path}
+Ouverture de la copie… ¦ Kopya açılıyor…
+Date de la copie : <b>{when}</b> ¦ Kopyanın tarihi: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ İçindekiler: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Eksik olacaklar: bu kopyadan ({when}) beri yaptığın her şey.
+Dernière écriture dans le fichier abîmé : {when}. ¦ Bozuk dosyaya son yazma: {when}.
+Il comptait {n}. ¦ İçindeki sayı: {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Daha yeni ama bozuk olduğu için bir kenara bırakılan kopyalar: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Bozuk dosya silinmeyecek: {path} klasöründe kenara ayrılacak
+Choisir une autre copie ¦ Başka bir kopya seç
+Base « {name} » mise de côté pendant 30 jours. ¦ “{name}” veritabanı 30 gün için kenara ayrıldı.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Sağlam bir kopya bulunamadı. Kopyaların bir USB bellekte veya diskteyse onu tak, sonra sayfayı yeniden yükle. Bozuk dosyaya dokunulmuyor: {path}
+Ta généalogie n’est pas ouverte. ¦ Soy ağacın açık değil.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ adsb.lol’un (anahtarsız) günlük 500 istek sınırının altında kalmak için uçuş takibi duruyor: saat {h} itibarıyla devam edecek.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ adsb.lol’un (anahtarsız) günlük 500 istek sınırının altında kalmak için uçuş takibi duruyor: yarın saat {h} itibarıyla devam edecek.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol beklememizi istiyor (sınıra ulaşıldı): uçuş takibi saat {h} itibarıyla devam edecek.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol beklememizi istiyor (sınıra ulaşıldı): uçuş takibi yarın saat {h} itibarıyla devam edecek.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero ara verilmesini istiyor: yeniden okumayı {s} saniye sonra tekrar başlat.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero ara verilmesini istiyor: göndermeyi {s} saniye sonra yeniden başlat.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Mistral’in “labs” modelleri kapsam dışı bırakıldı (gönderdiklerinle eğitilebilirler): başka bir model seç.
+Confidentialité (officiel) ¦ Gizlilik (resmî)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Reşit olmayan biri bunu yalnızca anne veya babasının onayıyla kullanabilir.
+regroupée en cases de {r}° ¦ {r}° boyutunda hücreler hâlinde gruplandı
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ 16 yaşında veya daha büyük olman gerekir. Mapillary → Developers → bir uygulama kaydet: “Client Token” değerini kopyala (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Herkese açık sunucu: portal.libretranslate.com adresinden ücretli bir anahtar; kendi sunucun: ücretsiz, anahtarsız.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Bir fotoğrafı çevrimiçi yayımlamak için Mapillary, logosunun ve fotoğrafa giden bir bağlantının gösterilmesini ister.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ gizli günlük başka bir bilgisayarda açılmaz|gizli günlük başka bir bilgisayarda açılmaz
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ gizli günlük başka bir bilgisayarda açılacak|gizli günlük başka bir bilgisayarda açılacak
+=coin secret ¦ gizli yer|gizli yer
+=estimation ¦ tahmin|tahmin
+=jour écrit ¦ yazılmış gün|yazılmış gün
+=pièce jointe ¦ ek|ek
+=position ¦ konum|konum
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Kart açılınca kendiliğinden ara
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Sen tıklamadıkça hiçbir şey gönderilmez. Siteler: {s}.
+Rien n’a été demandé sur Internet. ¦ İnternetten hiçbir şey istenmedi.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Fransa Millî Kütüphanesi'nde ara ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Çevredeki mezarlıkları ara ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Eski gazetelerde ara ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 İnternette ara ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Kapalı: sen istemeden hiçbir şey istenmez, kart bir düğme sunar.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Fotoğraf başlangıçta işaretsiz: gizli bir klasörden geliyor.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Fotoğraf başlangıçta işaretsiz: gizli bir karttan geliyor.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Fotoğraf başlangıçta işaretsiz: gizli bir albümden geliyor.
+Photo décochée au départ : elle est confidentielle. ¦ Fotoğraf başlangıçta işaretsiz: fotoğraf gizli.
+Un nom de personne vivante ou confidentielle ¦ Yaşayan ya da gizli bir kişinin adı
+Continuer quand même ¦ Yine de devam et
+Corriger le titre ¦ Başlığı düzelt
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Bu dosyada şunlar görünüyor: {noms}. Olduğu gibi gidecek.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Metni diyagramın ya da haritanın ayarlarında düzelt, sonra yeniden başla.
+{n} photos au format HEIC (iPhone) ¦ HEIC biçiminde {n} fotoğraf (iPhone)
+Une photo au format HEIC (iPhone) ¦ HEIC biçiminde bir fotoğraf (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Uygulama bunları oldukları gibi gösteremiyor. Burada, bu cihazda JPEG'e dönüştürülebilirler. Tarih ve yer korunur.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Özgün HEIC dosyası bir kenarda saklanır: onu fotoğrafın kartında bulursun.
+🔄 Convertir en JPEG et importer ¦ 🔄 JPEG'e dönüştür ve içe aktar
+PHOTOS HEIC ¦ HEIC FOTOĞRAFLAR
+Photos HEIC non converties : rien n’a été ajouté. ¦ HEIC fotoğraflar dönüştürülmedi: hiçbir şey eklenmedi.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ “{name}” dönüştürülemiyor: hiçbir şey eklenmedi.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Fotoğraf içe aktarıldı ama HEIC dosyası saklanamadı: onu bilgisayarından silme.
+↺ Revenir à l’original ¦ ↺ Özgün hâline dön
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Özgün HEIC dosyasını indir
+Nom d’origine : {name} ¦ Özgün ad: {name}
+Photo revenue à l’original. ¦ Fotoğraf özgün hâline döndü.
+🗑 Supprimer ces originaux ¦ 🗑 Bu özgün dosyaları sil
+📷 Originaux des photos ¦ 📷 Fotoğrafların özgün dosyaları
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Bir fotoğrafı döndürdüğünde ya da bir HEIC JPEG olduğunda özgün dosya bir kenarda saklanır. Yedeklemelere dahil edilir.
+Avant rotation : {n} ({s}) ¦ Döndürmeden önce: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ Özgün HEIC: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Basit bir adla yeniden adlandırılan fotoğraflar: {n}
+↺ Remettre les anciens noms ¦ ↺ Eski adları geri getir
+Supprimer les originaux ? ¦ Özgün dosyalar silinsin mi?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ JPEG fotoğraflar kalır. Özgün HEIC dosyaları kalıcı olarak silinir.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Fotoğraflar oldukları gibi kalır. Artık özgün hâline dönemeyeceksin.
+Originaux supprimés. ¦ Özgün dosyalar silindi.
+Les anciens noms sont revenus. ¦ Eski adlar geri geldi.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ Karmaşık adlı {n} fotoğrafa basit bir ad verildi.
+Une photo au nom compliqué a reçu un nom simple. ¦ Karmaşık adlı bir fotoğrafa basit bir ad verildi.
+Les images entrent dans le fichier… ¦ Resimler dosyaya ekleniyor…
+Poids du fichier : {s} · images dedans : {n} ¦ Dosya boyutu: {s} · içindeki resim sayısı: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Dışarıda bırakılan resimler (gizli, saklanmış ya da bulunamayan): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Bu, bir e-posta için ağır. .zip dosyasında sayfa ve yanında resimleri bulunur: sayfayı okumadan önce dosyayı açmak gerekir.
+📦 Télécharger en .zip ¦ 📦 .zip olarak indir
+Les images dans le fichier ¦ Resimler dosyanın içinde
+⤓ Télécharger la page ¦ ⤓ Sayfayı indir
+Grand côté des images ¦ Resimlerin uzun kenarı
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Özgün dosya saklanamıyor (disk dolu mu?): hiçbir şey değiştirilmedi.
+Aucun original gardé pour cette photo. ¦ Bu fotoğraf için saklanan özgün dosya yok.
+Trop tard : ce retour ne s’annule plus. ¦ Çok geç: bu geri dönüş artık iptal edilemez.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Resim kaydedilemiyor (disk dolu mu?).
+Ce fichier n’est pas une photo HEIC. ¦ Bu dosya bir HEIC fotoğraf değil.
+Ce fichier n’est plus dans le dossier. ¦ Bu dosya artık klasörde değil.
+Photo revenue à l’original ¦ Fotoğraf özgün hâline döndü
+Retour à l’original annulé ¦ Özgün hâline dönüş iptal edildi
+Fichiers HEIC d’origine effacés ¦ Özgün HEIC dosyaları silindi
+Originaux des photos tournées effacés ¦ Döndürülen fotoğrafların özgün dosyaları silindi
+Photo HEIC du dossier Scans convertie en JPEG ¦ Taramalar klasöründeki HEIC fotoğraf JPEG'e dönüştürüldü
+Une photo au nom compliqué renommée ¦ Karmaşık adlı bir fotoğraf yeniden adlandırıldı
+{n} photos au nom compliqué renommées ¦ Karmaşık adlı {n} fotoğraf yeniden adlandırıldı
+Un ancien nom de photo remis ¦ Bir eski fotoğraf adı geri getirildi
+{n} anciens noms de photo remis ¦ {n} eski fotoğraf adı geri getirildi
+les deux fiches sont de nouveau là ¦ iki kart da yeniden burada
+Fait depuis la fusion et gardé : {list} ¦ Birleştirmeden sonra yapılan ve korunanlar: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Birleştirme geri alındı. Birleştirmeden sonra yapılan ve korunanlar: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Birleştirme geri alındı: iki kart da yeniden burada.
+↶ Annuler la fusion ¦ ↶ Birleştirmeyi geri al
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Korunan kart artık yok: önce onu geri getir, sonra birleştirmeyi geri al.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Çıkarılan kartın numarasını zaten başka bir kart kullanıyor.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: birleştirmeden sonra değiştirildi, bıraktığın gibi korundu ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: birleştirmeden sonra silindi, yeniden oluşturulmadı ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: bugün var olanların yanına geri konamıyor ({n})
+La copie gardée de cette fusion est illisible. ¦ Bu birleştirmenin saklanan kopyası okunamıyor.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Birleştirme geri alındı: “{name}” yeniden kendi kartına kavuştu
+média relié ¦ bağlanan medya
+source reliée ¦ bağlanan kaynak
+étiquette posée ¦ eklenen etiket
+dossier de personnes ¦ kişi klasörü
+année à deux chiffres : précise le siècle ¦ iki haneli yıl: yüzyılı belirt
+Année à deux chiffres : quel siècle ? ¦ İki haneli yıl: hangi yüzyıl?
+C’est bien l’an {y} ¦ Gerçekten {y} yılı
+✓ Compris : an {y} ¦ ✓ Anlaşıldı: yıl {y}
+dates avec une année à deux chiffres ¦ iki haneli yıl içeren tarihler
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Oldukları gibi korunuyorlar. Onları “✅ Veritabanının denetimi” bölümünde bulursun.
+Les {n} premières sont montrées. ¦ İlk {n} tanesi gösteriliyor.
+Année à deux chiffres : « {date} » ¦ İki haneli yıl: “{date}”
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: {y} yılı olarak okundu. Yılı tam yaz (örneğin 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ yıl kısaltılarak yazılmış ya da bir dosyadan olduğu gibi alınmış: olayı aç, uygulama sana yüzyılı sorar.
+Les voir dans « ✅ Contrôle de la base » ¦ Onları “✅ Veritabanının denetimi” bölümünde gör
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Bir notere onaylatılmalı: ailenin yalnızca bir kolunda mirasçı var.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Bir notere onaylatılmalı: bir mirasçı ailenin iki tarafından da geliyor.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Bir notere onaylatılmalı: eş, ölenin babası ya da annesiyle paylaşıyor.
+À confirmer ¦ Onaylanacak
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Bu proje başka bir pencerede kaydedildi: burada hiçbir şey yazılmıyor.
+{name} (version remplacée) ¦ {name} (değiştirilen eski sürüm)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Bu proje başka bir pencerede kaydedildi.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Bu proje başka bir pencerede saat {h}:{min} itibarıyla kaydedildi.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Bu proje başka bir pencerede {date} tarihinde saat {h}:{min} itibarıyla kaydedildi.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Sen seçim yapmadıkça hiçbir şey kaydedilmez.
+Garder les deux (enregistrer une copie) ¦ İkisini de tut (bir kopya kaydet)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Burada gördüğün bir kopyaya gider; diğer sürüm değişmez.
+Remplacer par ce que je vois ici ¦ Burada gördüğümle değiştir
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Diğer sürüm listede ayrı olarak kalır.
+Prendre l’autre version ¦ Diğer sürümü al
+La tienne reste dans la liste, à part. ¦ Seninki listede ayrı olarak kalır.
+Tes derniers changements d’ici sont abandonnés. ¦ Buradaki son değişikliklerin atılır.
+L’autre version est gardée sous « {name} ». ¦ Diğer sürüm “{name}” adıyla saklandı.
+Tu travailles maintenant sur la copie « {name} ». ¦ Artık “{name}” adlı kopya üzerinde çalışıyorsun.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ İşte diğer sürüm. Seninki “{name}” adıyla saklandı.
+{name} (ma version) ¦ {name} (benim sürümüm)
+La tienne reste dans 🕘 Versions. ¦ Seninki 🕘 Sürümler içinde kalır.
+L’autre version reste dans 🕘 Versions. ¦ Diğer sürüm 🕘 Sürümler içinde kalır.
+La tienne est gardée comme une carte à part. ¦ Seninki ayrı bir harita olarak saklandı.
+L’autre version est gardée comme une carte à part. ¦ Diğer sürüm ayrı bir harita olarak saklandı.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Kaydettiğin grafikler ve diyagramlar tek bir yerde.
+Trier : mon ordre ¦ Sırala: benim sıram
+Aucun graphique enregistré. ¦ Kayıtlı grafik yok.
+Rien d’enregistré pour l’instant. ¦ Şimdilik kayıtlı bir şey yok.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Bir grafik ayarlayıp kaydet (💾) ya da bir diyagram oluştur.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Görünüm kaydedildi. Onu “Kaydedilenler” içinde bulursun.
+Sa chaleur : alerte à partir de (°C) ¦ Sıcak: uyarı başlangıcı (°C)
+Son froid : alerte en dessous de (°C) ¦ Soğuk: şunun altında uyar (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Boş: ayarlardaki eşikler ({h} °C ve {f} °C) geçerli olur; hayvana göre ayarlanmalı.
+Pas encore de prévisions gardées pour ce lieu. ¦ Bu yer için henüz saklanan bir tahmin yok.
+Les prévisions gardées sont trop anciennes. ¦ Saklanan tahminler çok eski.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Bugün ve sonraki iki gün bildirilecek bir şey yok.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Önümüzdeki günlerin hava durumuna bak ↗
+📍 Changer de lieu ¦ 📍 Yeri değiştir
+📍 Choisir le lieu ¦ 📍 Yeri seç
+Choisis d’abord le lieu des prévisions. ¦ Önce tahminin yapılacağı yeri seç.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Bu yerin haritada henüz bir konumu yok: onu tamamla ya da başka bir yer seç.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Gönderilen: tıkladığında yalnızca “{l}” yerinin yaklaşık 1 km'ye yuvarlanmış konumu, MET Norway'e.
+Prévisions de MET Norway du {d} à {h}. ¦ MET Norway tahmini: {d}, saat {h}.
+Demandées le {d} à {h}. ¦ İstenme zamanı: {d}, saat {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway, hizmetinin bu sürümünün sona ereceğini duyuruyor: uygulamayı güncellemek gerekecek.
+D’après les données de MET Norway (CC BY 4.0) ¦ MET Norway verilerine göre (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Bu tahmin hâlâ güncel: MET Norway yenisini saat {h} sonrasında verecek.
+Le lieu des prévisions ¦ Tahminin yeri
+Prévisions météo ¦ Hava tahmini
+Impossible ici : PHP n’a pas l’extension curl. ¦ Burada mümkün değil: PHP'de curl uzantısı yok.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ MET Norway'den gelen yanıt okunamıyor: sonra yeniden dene.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway'e çok fazla istek geliyor: sonra yeniden dene.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway şu anda tahmin vermiyor: sonra yeniden dene.
+Liste des thèmes remise comme au départ ¦ Tema listesi başlangıçtaki gibi yapıldı
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Bu aracın tuşları, diğer tüm kısayollarla birlikte Ayarlar → Klavye kısayolları bölümünden ayarlanır.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ “{nom}” kısayollarını ayarla
+Tout ce que « Je veux… » connaît ¦ “Şunu istiyorum…” ekranının bildiği her şey
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Uygulama {n} ekran ve araç sunuyor. “Şunu istiyorum…” bunların {m} tanesini açabiliyor.
+tout y est ¦ hepsi var
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ {n} farklı istek biliyor; bunların {m} tanesi tek tek yazılmış.
+ces réglages de « Je veux… » ¦ “Şunu istiyorum…” için bu ayarlar
+Réglage de « Je veux… » appliqué ¦ “Şunu istiyorum…” ayarı uygulandı
+les réglages de « Je veux… » ¦ “Şunu istiyorum…” ayarları
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Gösterge panelinde. Onu diğer bloklar gibi taşıyabilirsin.
+Widget posé en haut du tableau de bord ¦ Widget gösterge panelinin en üstüne yerleştirildi
+Widget retiré du tableau de bord ¦ Widget gösterge panelinden çıkarıldı
+{screen} : ses réglages ¦ {screen}: bu ekranın ayarları
+⚙️ Un autre réglage ¦ ⚙️ Başka bir ayar
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Üstteki kareler: yaşayan kişiler gizli
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Dinle: okuma hızı
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Harita: eski sınırların gösterilmesi
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Harita: iki arka planın karşılaştırılması
+🗺 Carte : les cartes postales ¦ 🗺 Harita: kartpostallar
+🗺 Carte : les photos des lieux ¦ 🗺 Harita: yerlerin fotoğrafları
+🏛 Musée : la lumière ¦ 🏛 Müze: ışık
+🏛 Musée : la visite facile ¦ 🏛 Müze: kolay gezi
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Müze: kolay gezinin yazı boyutu
+🏛 Musée : la visite facile en sombre ¦ 🏛 Müze: koyu görünümde kolay gezi
+🏛 Musée : la musique ¦ 🏛 Müze: müzik
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Listelerdeki galeriler: renkli ya da siyah beyaz
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Bölünmüş ekran: yan yana ya da alt alta
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Bölünmüş ekran: ikinci yarının genişliği
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Bölünmüş ekran: ikinci yarının yüksekliği
+🎲 Jeux de famille : tes choix ¦ 🎲 Aile oyunları: senin seçimlerin
+🎲 Labyrinthe : tes choix ¦ 🎲 Labirent: senin seçimlerin
+🎲 Puzzle : tes choix ¦ 🎲 Yapboz: senin seçimlerin
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Kart oyunları: kartların arkasında senin resmin
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Büyükanne-büyükbaba modu: bu bilgisayarın ayarları
+📜 Transcription des actes ¦ 📜 Belgelerin transkripsiyonu
+💎 Trésors ¦ 💎 Hazineler
+📊 Données et idées ¦ 📊 Veriler ve fikirler
+🧭 Menus, colonne et barres ¦ 🧭 Menüler, sütun ve çubuklar
+🗺 Cartes et lieux ¦ 🗺 Haritalar ve yerler
+📊 Arbres et diagrammes ¦ 📊 Ağaçlar ve diyagramlar
+🖼 Photos et images ¦ 🖼 Fotoğraflar ve görüntüler
+🎬 Son, vidéo et présentations ¦ 🎬 Ses, video ve sunumlar
+📐 Documents et mise en page ¦ 📐 Belgeler ve sayfa düzeni
+🗂 Sources et archives ¦ 🗂 Kaynaklar ve arşivler
+⚖️ Dossiers et cousinade ¦ ⚖️ Dava dosyaları ve aile buluşması
+👤 Les fiches ¦ 👤 Kartlar
+🔎 Recherche et listes ¦ 🔎 Araştırma ve listeler
+🎲 Jeux ¦ 🎲 Oyunlar
+📚 Recueils, artistes et site ¦ 📚 Derlemeler, sanatçılar ve site
+🏠 Tableau de bord et outils ¦ 🏠 Gösterge paneli ve araçlar
+⚙️ Autres écrans ¦ ⚙️ Diğer ekranlar
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — tüm kartlarda gösteriliyor (Ayarlar bölümünden ayarlanır)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Ağaç yaşlı bir kişiye nasıl gösterilir (büyükanne-büyükbaba modu)?
+Mode grand-parent : lecture seule ¦ Büyükanne-büyükbaba modu: salt okunur
+Sénégal et Gambie ¦ Senegal ve Gambiya
+Haïti et République dominicaine ¦ Haiti ve Dominik Cumhuriyeti
+Malaisie, Singapour et Brunei ¦ Malezya, Singapur ve Brunei
+Israël et Palestine ¦ İsrail ve Filistin
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Körfez ülkeleri (Suudi Arabistan, BAE, Kuveyt, Bahreyn, Katar, Umman)
+Afrique du Sud et Lesotho ¦ Güney Afrika ve Lesotho
+Jersey et Guernesey ¦ Jersey ve Guernsey
+Samoa américaines, Guam et Mariannes ¦ Amerikan Samoası, Guam ve Mariana Adaları
+Voir lesquels sont prêts ¦ Hangilerinin hazır olduğunu gör
+Tout ce continent (≈ {s}) ¦ Bu kıtanın tamamı (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Bu kıtadan henüz hiçbir ülke çevrimiçi değil.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ {n} ülke henüz çevrimiçi değil: bunlar dışarıda bırakılıyor.
+=date avec une année à deux chiffres ¦ iki haneli yıl içeren tarih|iki haneli yıl içeren tarih
+=diagramme ¦ diyagram|diyagram
+=graphique ¦ grafik|grafik
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Veritabanı 30 gün boyunca ayrı bir yerde tutulur: onu geri getirebilirsin. Bu süre dolunca silinir. Medyaya dokunulmaz.
+Supprimer la base « {name} » ? ¦ “{name}” veritabanı silinsin mi?
+Supprimer la base (gardée 30 jours) ¦ Veritabanını sil (30 gün saklanır)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Uygulama onu artık okuyamıyor. İşte az önce doğrulanan son sağlam kopyan.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ “{b}”, “{a}” ile birleştirilecek: onunla ilgili her şey “{a}” üzerine geçer, ardından kartı kaybolur. Geri alabileceksin.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Hayvan: bakım, “Sağlık” bölümünün bir parçası (hatırlatmalar, parazit ilaçları, tedavi, tahliller, mama)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ önceden haber verilir · ✗ tıkladığında bir bağlantı
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Dışarıda yaşayan hayvanlar için: önümüzdeki günlerin hava durumu (tıklayınca istenir) ve sıcak ya da don uyarısı.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : neredeyse dik köşeler, ince çizgiler, sayfaların arkasında hafif bir kağıt dokusu. Krem rengi arka plan için “Kağıt arşiv” temasını seç (Ayarlar → Tema ve renkler → Tema).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ 🎧 Dinle karesini etkinleştir (Ayarlar → Menüler ve sütun → Üstteki düğmeler).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ İç kenar boşluklarını ve bloklar arasındaki mesafeyi etkiler. %100 = eskisi gibi. “Tema ve renkler” içindeki “Metin boyutu” ayrıdır ve buna eklenir; “Kompakt” olarak ayarlanmış sol sütun (Sütun sekmesi) kendi boyutunu korur: Yoğunluk ona dokunmaz.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Henüz kendine ait bir şeklin yok. Ayarlar → Portreler ve avatarlar → “＋ Yeni şekil…” yoluyla ya da bir panonun “Şekillerim” bölümünden bir tane oluştur.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ {time} ileri sar (Ayarlar → Görüntüleyici ve oynatıcı bölümünden ayarlanabilir)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Soluk mavi = eskisi gibi · gri · ana renk (onu değiştirirsen bu da değişir) · sepya · temanın çizgi rengi (✎ Temalarım) · kendi seçtiğin bir renk.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Tüm sayfalarda blokların arkasında görünen şey. Okumayı hiç zorlaştırmasın diye arka plan çok soluk kalır; kağıdın rengi temadan gelir.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Bunlar aynı zamanda yuvarlak portrelerin renkleridir (Ayarlar → Portreler ve avatarlar: seçim menüsü, listeler). Burada değiştirirsen her yerde değişir.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Bu gelişmiş araç büyükanne-büyükbaba modunda yok.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Yoğunluk: ferah, normal ya da kompakt (Ayarlar → Şekiller ve boyutlar → Yoğunluk ile aynı ayar; zaten vardı)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Kalın çizgiler blokları belirgin biçimde ayırır (iyi göremiyorsan işe yarar); ince çizgiler çerçevelerle dolu sayfaları hafifletir. Renkleri “Tema ve renkler” renklerine uyar; kendi çizgileri olan sana ait bir tema (Ayarlar → Tema ve renkler → Tema) kendi çizgilerini korur.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ “Tema ve renkler” içindeki ana rengi alır (kırmızı, soluk kırmızı olur). Dolu renk gözden kaçmaz; soluk renk griler ile rozetlerin okunmasını sağlar.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Bu soy ağacını açan herkes için sağ üstte bulunur (yeri: Ayarlar → Menüler ve sütun → Üstteki düğmeler).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Web sitesinde, aileyle paylaşımda, paketlerde, kitaplarda, büyükanne-büyükbaba modunda ve oyunlarda asla yer almaz.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Hesap makinesi {x} ile de açılır (Ayarlar → Kısayollar bölümünden değiştirilir). Üstteki düğmeler arasındaki yeri: Ayarlar → Menüler ve sütun → Üstteki düğmeler.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Düğmelerin yüksekliği ve iç boşluğu: büyük olanlara, özellikle tablette, dokunmak daha kolaydır; küçük olanlar içeriğe daha çok yer bırakır. Harflerin boyutu “Tema ve renkler” ayarındaki gibi kalır.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Gece gündüz aynı tema: “Tema” listesinde seçilen.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Tema: açık, koyu ya da belirli saatlerde, temaların, ana renk, seçili metin ve kaydırma çubukları
+Le thème choisi dans la liste « Thème » ¦ “Tema” listesinde seçilen tema
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ İkincil düğmeler (İptal, Düzenle, ＋ Ekle…); ana düğme her zaman “Tema ve renkler” içindeki ana renkle dolu kalır.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ “Tema” listesinde sunulan temalar: gösterilecek olanları işaretle, ⠿ simgesinden sürükleyerek (ya da ↑ ↓ ile) sırala. Uygulamanın temaları silinemez: gizlemek için işaretlerini kaldır. Senin temaların (★, “✎ Temalarım” içinde) düzenlenebilir, yeniden adlandırılabilir, çoğaltılabilir, dışa aktarılabilir.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Kişi ve hayvan kartlarının çizgileri, gölgeleri ve köşeleri: bloklar, düğmeler, alanlar. Uygulamanın geri kalanı değişmez; renkler ve yazı tipi “Tema ve renkler” ayarındaki gibi kalır.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ İki bölüm arasındaki boşluk, iki blok arasındaki mesafenin iki katıdır: A2 Yoğunluk ayarına uyar. Şerit, “Tema ve renkler” içindeki ana rengi alır; bu renk her zaman önceliklidir.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Kurgu, ses, rötuş, sayfa düzeni, çizim, sunum, hesap tablosu, kelime işlemci, web sitesi…: araç araç, sana özel tuşlar.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ Büyükanne-büyükbaba modunda rehberli gezi yok: tam moda dön (üstteki düğme), ardından ❓ Yardım → “▶ Rehberli gezi”.
+Pas en mode consultation ni en mode grand-parent. ¦ Görüntüleme modunda ve büyükanne-büyükbaba modunda kullanılamaz.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Henüz veritabanında olmayan bir kişi için ya da bir karttan yola çıkıp bir ayrıntıyı değiştirmek için. Siteler tarayıcında açılır; hangilerinin, hangi sırayla görüneceği Ayarlar → Kişi ve hayvan kartları → İnternet bölümünden ayarlanır.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Daha fazla yükseklik kaplar; fotoğraf yoksa şerit ana rengi alır (Ayarlar → Tema ve renkler).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Temalar, renk, tipografi, menü sırası ve liste sırası. Her şey bu tarayıcıda saklanır.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Bunları Ayarlar → Kişi ve hayvan kartları → İnternet bölümünden ayarla.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Ayar tüm kartlar için kaydedildi (Ayarlar → Kişi ve hayvan kartları → İnternet bölümünden istisna yapılabilir).
+Selon le thème ¦ Temaya göre
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ “{name}” teması oluşturuldu: “Tema” listesinde, “✎ Temalarım” içinde.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ “{name}” teması içe aktarıldı: onu “Tema” listesinden seç.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Bir tema tüm uygulamanın renklerini belirler: ana renk, sayfanın, panellerin, kartların ve başlıklarının arka planı, metin ve çevreleyen çizgiler (renk ve kalınlık). Var olan bir temadan kendininkini oluştur: “Tema” listesine, “✎ Temalarım” içine eklenir.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Ana renkte (“Tema ve renkler” içindeki) bir şerit, başlık beyaz.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Fotoğraf kartı canlandırır. Fotoğraf yoksa yerini baş harfler alır (şerit, “Tema ve renkler” içindeki ana rengi alır).
+le thème, la couleur principale, la police, la taille du texte… ¦ tema, ana renk, yazı tipi, metin boyutu…
+tes thèmes et leur ordre ¦ temaların ve sıraları
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Dosya hazır: {n} öğe (ağacından {p})
+📤 Partager « {n} » ¦ 📤 “{n}” öğesini paylaş
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Temaları yönet ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ 1 numaralı kişi (Sosa 1): <b>{name}</b>{why}. Başka birini seçmek için: Ayarlar → Kişi ve hayvan kartları → Numaralar ve kilit.
+📤 Partager, imprimer — « {name} » ¦ 📤 Paylaş, yazdır — “{name}”
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Sepetler → 📤 Paylaş → Aile sitesinin bir hesabına gönder
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ 1 numaralı kişi (Sosa) yok: onu Ayarlar → Kişi ve hayvan kartları → Numaralar ve kilit bölümünden seç.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ 1 numaralı kişi (Sosa) yok: önce onu seç (Ayarlar → Kişi ve hayvan kartları → Numaralar ve kilit).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Önce de cujus'u seç (Sosa no 1): Ayarlar → Kişi ve hayvan kartları → Numaralar ve kilit.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Blok diğerleri gibi yerleştirilir: Ayarlar → Kişi ve hayvan kartları → Bölümler ve bloklar.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Miras dosyaları görüntüleme modunda ve büyükanne-büyükbaba modunda gösterilmez.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ “🐾 Hayvanların izlenmesi” sekmesi gizli. Göstermek için: Ayarlar → Menüler ve sütun → Menü.
+Ouvrir les réglages (Thème et couleurs) ¦ Ayarları aç (Tema ve renkler)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Aynı anda birkaç kullanım: Ayarlar → Menüler ve sütun → Gösterilen ekranlar.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Fikrini sonradan değiştirebilirsin: Ayarlar → Menüler ve sütun → Gösterilen ekranlar → “⚖️ Dosyalar nerede durur”. Daha önce açılmış dosyalar kendiliğinden taşınmaz.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ İnternette ara içindeki “Sitelerim” (Ayarlar → Kişi ve hayvan kartları → İnternet)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Hiçbir şey kalıcı değil: Ayarlar → Menüler ve sütun → Gösterilen ekranlar.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Uçuş takibi: anahtar olmadan günde 500 istek. Ücretsiz bir anahtar daha fazlasını verir.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ adsb.lol/mmb adresinde: anahtarını oluştur. Başlık (header) adı: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Mapillary'ye giriş yap, “Developers” sayfasını aç, bir uygulama kaydet: “Client Token” değerini (MLY|…) kopyala. En az 16 yaşında olmak gerekir.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ CC BY-SA fotoğraflar (Mapillary aksini belirtmedikçe)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Herkese açık sunucunun ücretli anahtarı ya da ücretsiz ve anahtarsız kendi sunucun
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Herkese açık sunucu: portal.libretranslate.com adresinden bir anahtar satın al. Kendi sunucun: adresi yeterli, anahtar gerekmez.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Gönderilenler ve yanıtlar kötüye kullanımı izlemek için 30 gün saklanır (“sıfır saklama” ya da yasal zorunluluk dışında)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Planına göre gönderdiklerin eğitimde kullanılabilir: Mistral hesabında kontrol et ve reddet. “labs” modelleri bunları her zaman kullanabilir: uygulama bu modelleri devre dışı bırakır.
+Remis en place ¦ Yerine geri kondu
+📎 Une photo de l’acte (facultatif) ¦ 📎 Belgenin bir fotoğrafı (isteğe bağlı)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Hayvan: üreme (kızgınlık, yavrular, yumurtlama, süt sağımı)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Hayvan: her gün (yaş, yürüyüşler, eğitim, bakıcılık, ilan)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Koyu bir tema, “Koyu” teması gibi tüm uygulamayı koyu moda geçirir (koyu zemin üzerinde açık renk metin).
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Bir yerin ya da evin yakınındaki sokak fotoğrafları. Dışarı gönderilen: bir konum.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Ad ve simge üst çubukta görünür. Sekmeyi diğerleri arasında taşımak ya da gizlemek için: Ayarlar → Menüler ve sütun → Menü.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Bu günlük kilitli: onu kurtarma parolanla ya da kurtarma kâğıdınla aç (Ayarlar → Otomatik yedekleme). Hiçbir şey değişmedi.
+Le parcours scolaire ¦ Okul hayatı
+Valeur des objets ¦ Eşyaların değeri

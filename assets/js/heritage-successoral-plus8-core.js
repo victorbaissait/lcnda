@@ -337,7 +337,7 @@
      */
     function anonModel(D, R, P, {names = 'letters', places = 'dept', dates = 'year', question = '', depts = {}, today = todayIso(), t = T0} = {}) {
         const persons = D?.graph?.persons || {}, dec = persons[D.deceased_id] || {};
-        const heirs = heirsOf(R);
+        const heirs = heirsOf(R), confirm = [...(R?.confirm || [])];
         const alias = new Map(), placeNo = new Map();
         heirs.forEach((h, i) => alias.set(h.id, names === 'initials' ? `${String(persons[h.id]?.first || '?')[0] || '?'}. ${String(persons[h.id]?.last || '?')[0] || '?'}.`.toUpperCase() : t('Héritier {l}', {l: label(i)})));
         const pl = s => {
@@ -366,7 +366,7 @@
         }
         const cntTxt = Object.entries(cnt).map(([k, n]) => `${n} ${KIND[k]}${n > 1 ? 's' : ''}`).join(', ');
         const span = years.length ? ` (${anonDate(String(Math.min(...years)), dates === 'exact' ? 'year' : dates, t)} → ${anonDate(String(Math.max(...years)), dates === 'exact' ? 'year' : dates, t)})` : '';
-        return {title: t('Dossier X — demande d’avis'), made: t('Copie anonymisée faite le {d} · noms, lieux et dates modifiés', {d: today}),
+        return {confirm, title: t('Dossier X — demande d’avis'), made: t('Copie anonymisée faite le {d} · noms, lieux et dates modifiés', {d: today}),
             dec: `${t('Le défunt')}${facts.length ? ', ' + facts.join(', ') : ''}${where ? ` (${where})` : ''}. ${situ.join(' ')}`.trim(),
             rows, pieces: [...decP, cntTxt ? t('{list} dans les branches{span}.', {list: cntTxt, span}) : ''].filter(Boolean).join(' · '), question: String(question || '').trim(),
             tree: {dec: `${t('Le défunt')}${dt(dec.death) ? ' · † ' + dt(dec.death) : ''}`, heirs: rows.map(r => `${r.who}${r.born ? ' · ° ' + r.born : ''}`)}};
@@ -381,7 +381,7 @@
         const body = `<h1 style="font-size:16pt;margin:0 0 4px">${esc(M.title)}</h1><p style="color:#555;margin:0 0 14px">${esc(M.made)}</p>
             <h2 style="font-size:12pt">${esc(t('Le défunt'))}</h2><p>${esc(M.dec)}</p>
             <h2 style="font-size:12pt">${esc(t('L’arbre'))}</h2>${anonTreeSvg(M.tree)}
-            <h2 style="font-size:12pt">${esc(t('Héritiers et parts (indicatif)'))}</h2><table style="border-collapse:collapse;width:100%" border="1" cellpadding="5"><tbody>${M.rows.map(r => `<tr><td>${esc(r.who)}</td><td>${esc([r.kin, r.line].filter(Boolean).join(', '))}</td><td style="text-align:right"><b>${esc(r.share)}</b></td></tr>`).join('')}</tbody></table>
+            <h2 style="font-size:12pt">${esc(t('Héritiers et parts (indicatif)'))}</h2>${(M.confirm || []).map(c => `<p class="succ-confirm" style="border:1.5px solid currentColor;padding:2mm;font-weight:700">⚖️ ${esc(c)}</p>`).join('')}<table style="border-collapse:collapse;width:100%" border="1" cellpadding="5"><tbody>${M.rows.map(r => `<tr><td>${esc(r.who)}</td><td>${esc([r.kin, r.line].filter(Boolean).join(', '))}</td><td style="text-align:right"><b>${esc(r.share)}</b></td></tr>`).join('')}</tbody></table>
             <h2 style="font-size:12pt">${esc(t('Pièces'))}</h2><p>${esc(M.pieces || '—')}</p>
             ${M.question ? `<h2 style="font-size:12pt">${esc(t('Ma question'))}</h2><p style="white-space:pre-wrap">${esc(M.question)}</p>` : ''}
             <p style="font-size:9pt;color:#555;margin-top:18px">${esc(t('Parts indicatives, à faire vérifier par le notaire. Aucun nom, aucune adresse, aucune image d’acte.'))}</p>`;

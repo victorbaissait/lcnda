@@ -27,7 +27,7 @@
 .sc-chip > span:not(.sc-free):not(.sc-ini) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-chip small { color: var(--muted); }
 .sc-chip.is-free { border-style: dashed; }
-.sc-free, .sc-ini { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e3e3e3; color: #555; font-size: 10px; font-weight: 700; }
+.sc-free, .sc-ini { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e3e3e3; color: #000; font-size: 10px; font-weight: 700; }
 .sc-g-male { background: #dce9fb; color: #1d4f91; }
 .sc-g-female { background: #fbe0ec; color: #8f2456; }
 .sc-lbl { display: inline-block; min-width: 2.2em; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; margin-right: 4px; }
@@ -73,7 +73,7 @@
 }
 
 /* mode sombre (écrit à la main) */
-:root[data-theme="dark"] .sc-free, :root[data-theme="dark"] .sc-ini { background: #444; color: #ddd; }
+:root[data-theme="dark"] .sc-free, :root[data-theme="dark"] .sc-ini { background: #444; color: #fff; }
 :root[data-theme="dark"] .sc-g-male { background: #1e3554; color: #bcd6ff; }
 :root[data-theme="dark"] .sc-g-female { background: #4a2234; color: #ffc6dc; }
 :root[data-theme="dark"] .sc-step-year { color: #fff; }

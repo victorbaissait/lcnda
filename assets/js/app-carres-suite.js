@@ -4,7 +4,7 @@
  *      🔎 Tout chercher (app-tout-chercher.js) · 👶 Prénom (heritage-prenoms-france.js, saints, tr-prenoms) · 🔤 Alphabets des actes
  *      (heritage-alphabets.js) · ◔ Fiches à compléter (« Que manque-t-il ? », heritage-research-gaps.js) · 📎 Sans source (la liste de
  *      la colonne des personnes) · 📊 Complétude par génération (diagramme « Complétude », heritage-diagram-plus.js) · ⌨ Raccourcis
- *      clavier (la feuille F1) · ▤ Densité (Réglages → Apparence → A2, le même réglage) · 🎂 Dates à fêter (le carré 🎂 qui existait,
+ *      clavier (la feuille F1) · ▤ Densité (Réglages → Formes et tailles → Densité, le même réglage) · 🎂 Dates à fêter (le carré 🎂 qui existait,
  *      agrandi comme son widget, heritage-dates-feter.js).
  *  Tous cachés au départ (Réglages → Apparence → « Boutons en haut à droite »). Rien n'est envoyé en ligne. En consultation 🔒 et pour
  *  un invité du réseau : lecture seule, jamais un vivant ni une fiche confidentielle (le serveur les écarte déjà).
@@ -256,7 +256,7 @@
         D.write({...before, a2: {...before.a2, ...v.d, v: k, auto: before.a2?.auto ?? false}});
         undoToast(T('Densité : {d}', {d: T(DENS.find(x => x[0] === k)[1])}), () => { D.write(before); document.querySelectorAll('[data-cs-dn]').forEach(b => b.classList.toggle('is-on', b.dataset.csDn === densCur())); }, '▤');
     }
-    reg({id: 'densite', icon: '▤', label: 'Densité', tip: 'Densité : aérée, normale ou compacte (le même réglage que Réglages → Apparence → A2 ; existait déjà)', group: 'Affichage', pop: true,
+    reg({id: 'densite', icon: '▤', label: 'Densité', tip: 'Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà)', group: 'Affichage', pop: true,
         go: a => { const prev = readOnly() ? [] : (A().dashboardRecentPeople?.() || []).slice(0, 3);
             const body = () => `<div class="lc-cs-seg" role="group" aria-label="${esc(T('Densité'))}">${DENS.map(([k, l]) => `<button type="button" data-cs-dn="${k}" class="${densCur() === k ? 'is-on' : ''}" aria-pressed="${densCur() === k}">${esc(T(l))}</button>`).join('')}</div>
                 ${prev.length ? `<ul class="lc-cr-list lc-cs-dprev">${prev.map(r => `<li class="lc-cr-li is-static"><b>${esc(r.name)}</b><small>${esc(/\d/.test(r.years || '') ? r.years : '')}</small></li>`).join('')}</ul>` : ''}

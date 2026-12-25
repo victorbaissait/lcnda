@@ -63,6 +63,9 @@
 
     /* ═════════ l'état de la fenêtre ═════════ */
     let S = null;
+    // une photo d’un dossier, d’une fiche ou d’un album confidentiel arrive décochée (lib/annonces.php : ann_reasons)
+    const WHY = {dossier: 'Photo décochée au départ : elle vient d’un dossier confidentiel.', fiche: 'Photo décochée au départ : elle vient d’une fiche confidentielle.',
+        album: 'Photo décochée au départ : elle vient d’un album confidentiel.', photo: 'Photo décochée au départ : elle est confidentielle.'};
     const photoInfo = id => (S?.photos || []).find(p => Number(p.media_id) === Number(id));
     const chosen = () => (S?.draft.photos || []).filter(p => p.on).map(p => photoInfo(p.media_id)).filter(Boolean);
     const conf = () => (S?.names || []).filter(n => n.confidential);
@@ -313,7 +316,7 @@
             <label>${esc(T('Texte court'))}<textarea data-ann-f="text" rows="3" maxlength="3000">${esc(d.text)}</textarea></label>
             <div class="ann-two">${listHtml('known', T('Ce que l’on sait'))}${listHtml('sought', T('Ce que l’on cherche'))}</div>
             <p class="ui-hint">${esc(T('Les notes privées et les pistes ne sont jamais cochées d’office. Une fiche confidentielle n’est jamais reprise.'))}</p>
-            <fieldset class="ann-photos"><legend>${esc(T('Photos choisies par toi'))}</legend>${S.photos.length ? `<div class="ann-pgrid">${S.photos.map(p => { const x = d.photos.find(y => Number(y.media_id) === Number(p.media_id)); return `<label class="ann-ph"><input type="checkbox" data-ann-ph="${p.media_id}" ${x?.on ? 'checked' : ''}><img src="media/${encodeURIComponent(p.filename)}" alt=""><span>${esc(p.title || '')}</span>${facesOf(p)}</label>`; }).join('')}</div>` : `${window.LCNDA_APP.empty(T('Aucune image dans cette enquête.'))}`}
+            <fieldset class="ann-photos"><legend>${esc(T('Photos choisies par toi'))}</legend>${S.photos.length ? `<div class="ann-pgrid">${S.photos.map(p => { const x = d.photos.find(y => Number(y.media_id) === Number(p.media_id)); return `<label class="ann-ph"><input type="checkbox" data-ann-ph="${p.media_id}" ${x?.on ? 'checked' : ''}><img src="media/${encodeURIComponent(p.filename)}" alt=""><span>${esc(p.title || '')}</span>${facesOf(p)}</label>`; }).join('')}</div>` : `${window.LCNDA_APP.empty(T('Aucune image dans cette enquête.'))}`}${[...new Set(S.photos.map(p => p.why).filter(Boolean))].map(w => `<p class="ui-hint ann-why">${esc(T(WHY[w]))}</p>`).join('')}
                 <label class="ui-toggle"><input type="checkbox" data-ann-f="blur" ${d.blur !== false ? 'checked' : ''}><i></i>▦ ${esc(T('Flouter les visages des enfants et des personnes vivantes (sur l’ordinateur)'))}</label></fieldset>
             <label>${esc(T('Comment me répondre'))}<textarea data-ann-f="reply" rows="2" maxlength="500" placeholder="${esc(T('Ex. par message privé sur le forum, ou une adresse que tu tapes'))}">${esc(d.reply)}</textarea></label>
             <div class="ann-row ann-look"><label class="ui-toggle"><input type="checkbox" data-ann-f="qr" ${d.qr ? 'checked' : ''}><i></i>▦ ${esc(T('Un QR code de ce contact sur l’image et l’affiche'))}</label><span class="ann-color"><span>${esc(T('Couleur du bandeau'))}</span><span data-ann-color></span></span></div></div>`;

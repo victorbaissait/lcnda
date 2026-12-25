@@ -3,7 +3,7 @@
  *  1. la colonne de Graphiques : trois onglets « Graphiques | Diagrammes | Enregistrées » (role="tablist") ; « Graphiques » = l'ancien
  *     onglet « Diagrammes » (19 graphiques, 39 statistiques, Mes graphiques, Mes diagrammes, le pied de colonne) ;
  *  2. l'entrée « 📈 Diagrammes » du menu du haut : visible au départ, à côté de Graphiques (même numéro 03) ;
- *  3. l'onglet « Diagrammes » : tout l'écran Diagrammes (sa colonne garde les trois onglets) ; « Enregistrées » revient dans Graphiques ;
+ *  3. l'onglet « Diagrammes » : tout l'écran Diagrammes (sa colonne garde les trois onglets) ; « Enregistrées » : la liste commune (#diagrammes/enregistrees) ;
  *  4. au clavier : ← → Début Fin passent d'un onglet à l'autre, le focus suit ;
  *  5. « ＋ Créer un diagramme » ouvre l'onglet Diagrammes, sur « Nouveau diagramme » ;
  *  6. les anciennes adresses et les liens (#diagrammes, #diagrammes/corbeille, setModule('diagrammes'), ext.openDiagram, Je veux…) arrivent au bon endroit ;
@@ -36,7 +36,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         assert.ok(D1 > 0, 'le diagramme d’essai');
         const goGraph = async (extra = {}) => { await DO(e => { const A = window.LCNDA_APP; Object.assign(A.state, {graphTab: 'types', graphMode: 'ancestors', currentPersonId: 1}, e); A.setModule('graphiques'); }, extra); await idle(); };
 
-        await t('Graphiques : trois onglets « Graphiques | Diagrammes | Enregistrées », « Graphiques » = l’ancien onglet (19 graphiques, 39 statistiques, Mes graphiques, Mes diagrammes, le pied)', async () => {
+        await t('Graphiques : trois onglets « Graphiques | Diagrammes | Enregistrées », « Graphiques » = l’ancien onglet (19 graphiques, 40 statistiques, Mes graphiques, Mes diagrammes, le pied)', async () => {
             await goGraph();
             const s = await st();
             assert.deepStrictEqual(s.tabs.map(x => x.slice(0, 2)), [['types', 'Graphiques'], ['diagrams', 'Diagrammes'], ['saved', 'Enregistrées']]);
@@ -44,7 +44,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             assert.strictEqual(await DO(() => document.querySelector('#sidebar-content .gd-tabs').getAttribute('role')), 'tablist');
             const side = await DO(() => [...document.querySelectorAll('#sidebar-content .side-menu-item')].map(b => b.textContent.replace(/\s+/g, ' ').trim()));
             assert.strictEqual(side.filter(x => /^\d\d/.test(x)).length, 19, '19 graphiques');
-            assert.strictEqual(side.filter(x => /^S\d+/.test(x)).length, 39, '39 statistiques');
+            assert.strictEqual(side.filter(x => /^S\d+/.test(x)).length, 40, '40 statistiques');
             assert.ok(side.some(x => /Créer un graphique/.test(x)) && side.some(x => /Créer un diagramme/.test(x)), side.slice(-6).join(' | '));
             assert.ok(side.some(x => /Métiers des VALOMBRE/.test(x)), 'Mes diagrammes');
             const foot = await DO(() => [...document.querySelectorAll('#sidebar-footer button')].map(b => b.textContent.trim()));
@@ -60,7 +60,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             assert.strictEqual(s.on, false, 'hors de l’écran Diagrammes et sans l’avoir allumé soi-même : les diagrammes posés s’ouvrent comme avant');
         });
 
-        await t('onglet « Diagrammes » : tout l’écran Diagrammes (colonne + page), sa colonne garde les trois onglets ; « Enregistrées » revient dans Graphiques', async () => {
+        await t('onglet « Diagrammes » : tout l’écran Diagrammes (colonne + page), sa colonne garde les trois onglets ; « Enregistrées » ouvre la liste commune', async () => {
             await p.click('#sidebar-content .gd-tabs [data-graph-tab="diagrams"]'); await idle();
             let s = await st();
             assert.deepStrictEqual([s.module, s.hash, s.page, selected(s)], ['diagrammes', '#diagrammes', 'home', 'diagrams']);
@@ -74,8 +74,8 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             for (const sel of ['[data-dgo-new]', '[data-dgo-settings]', '[data-dgo-view="grid"]', '[data-dgo-view="list"]', '[data-dgo-sort]', '[data-dgo-fpanel]', '[data-dgo-multi]', `[data-dgo-star="${D1}"]`, `[data-dgo-more="${D1}"]`])
                 assert.ok(await p.$('#workspace ' + sel), 'la page : ' + sel);
             await p.click('#sidebar-content .gd-tabs [data-graph-tab="saved"]'); await idle();
-            s = await st(); assert.deepStrictEqual([s.module, s.graphTab, selected(s)], ['graphiques', 'saved', 'saved']);
-            assert.ok(await p.$('#sidebar-content .saved-list'), 'la liste des vues enregistrées');
+            s = await st(); assert.deepStrictEqual([s.module, s.hash, selected(s)], ['diagrammes', '#diagrammes/enregistrees', 'saved']);
+            assert.ok(await p.$('#workspace [data-dgo-kind="graph"]'), 'la liste commune, avec « Tout · Graphiques · Diagrammes »');
             await p.click('#sidebar-content .gd-tabs [data-graph-tab="types"]'); await idle(300);
             s = await st(); assert.deepStrictEqual([s.module, s.graphTab, selected(s)], ['graphiques', 'types', 'types']);
         });
@@ -85,7 +85,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await goGraph(); await p.click('#sidebar-content .gd-tabs [data-graph-tab="diagrams"]'); await idle();
             let s = await back(); assert.deepStrictEqual([s.module, selected(s)], ['diagrammes', 'diagrams'], 'Diagrammes retenu');
             await p.click('#sidebar-content .gd-tabs [data-graph-tab="saved"]'); await idle();
-            s = await back(); assert.deepStrictEqual([s.module, s.graphTab, selected(s)], ['graphiques', 'saved', 'saved'], 'Enregistrées retenu');
+            s = await back(); assert.deepStrictEqual([s.module, s.hash, selected(s)], ['diagrammes', '#diagrammes/enregistrees', 'saved'], 'Enregistrées retenu');
             await p.click('#sidebar-content .gd-tabs [data-graph-tab="types"]'); await idle();
             s = await back(); assert.deepStrictEqual([s.module, s.graphTab, selected(s)], ['graphiques', 'types', 'types'], 'Graphiques retenu');
             // un lien vers un graphique précis (Je veux…, statistique…) : l'onglet « Graphiques », même si « Diagrammes » était retenu
@@ -100,7 +100,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             let s = await st(); assert.deepStrictEqual([s.module, selected(s)], ['diagrammes', 'diagrams']);
             await p.waitForFunction(() => document.activeElement?.dataset?.graphTab === 'diagrams', null, {timeout: 5000});
             await p.keyboard.press('ArrowRight'); await idle();
-            s = await st(); assert.deepStrictEqual([s.module, selected(s)], ['graphiques', 'saved']);
+            s = await st(); assert.deepStrictEqual([s.module, selected(s)], ['diagrammes', 'saved']);
             await p.waitForFunction(() => document.activeElement?.dataset?.graphTab === 'saved', null, {timeout: 5000});
             await p.keyboard.press('ArrowRight'); await idle(300); // le dernier → le premier
             s = await st(); assert.strictEqual(selected(s), 'types');

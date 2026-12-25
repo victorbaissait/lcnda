@@ -1,0 +1,523 @@
+fr ¦ fi ¦ hu
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ alle minuutti ¦ kevesebb mint egy perc
+moins d’un jour ¦ alle päivä ¦ kevesebb mint egy nap
+la valeur de {n} ¦ arvo: {n} ¦ a(z) {n} értéke
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Jotkin luottamukselliset kohteet eivät avautuisi toisella tietokoneella ¦ Néhány bizalmas elem nem nyílna meg egy másik számítógépen
+Choisir un mot de passe ¦ Valitse salasana ¦ Jelszó választása
+Dans ta sauvegarde, mais sous clé : {list}. ¦ Varmuuskopiossasi, mutta lukon takana: {list}. ¦ Benne van a biztonsági mentésedben, de lakat alatt: {list}.
+Pareil pour {list}. ¦ Sama koskee näitä: {list}. ¦ Ugyanígy: {list}.
+Choisir un mot de passe de secours ¦ Valitse varasalasana ¦ Helyreállító jelszó választása
+Mot de passe de secours en place ¦ Varasalasana on käytössä ¦ A helyreállító jelszó be van állítva
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Varasalasanallasi tai palautusarkillasi. ¦ A helyreállító jelszavaddal vagy a lapoddal.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Sitä ennen tehdyt varmuuskopiot pysyvät muualla lukittuina. ¦ Az előtte készült biztonsági mentések máshol zárolva maradnak.
+Fermé ailleurs, à ta demande : {list}. ¦ Pyynnöstäsi muualla lukittuina: {list}. ¦ A kérésedre máshol zárolva: {list}.
+Feuille de secours : ¦ Palautusarkki: ¦ Helyreállító lap:
+imprimée ¦ tulostettu ¦ kinyomtatva
+pas encore imprimée ¦ ei vielä tulostettu ¦ még nincs kinyomtatva
+Te souviens-tu de ton mot de passe de secours ? ¦ Muistatko varasalasanasi? ¦ Emlékszel a helyreállító jelszavadra?
+Des carnets sont fermés sur cet ordinateur ¦ Joitakin vihkoja on lukittuina tällä tietokoneella ¦ Ezen a számítógépen zárolt füzetek vannak
+Ouvrir mes carnets fermés ¦ Avaa lukitut vihkoni ¦ Zárolt füzeteim megnyitása
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Ne ovat peräisin toiselta tietokoneelta ilman varasalasanaa: ne avautuvat vain siellä. ¦ Egy másik számítógépről származnak, helyreállító jelszó nélkül: csak ott nyílnak meg.
+Quels carnets s’ouvriront ailleurs ? ¦ Mitkä vihkot avautuvat muualla? ¦ Mely füzetek nyíljanak meg máshol?
+Au départ, tout est coché. ¦ Aluksi kaikki on merkitty. ¦ Kezdetben minden be van jelölve.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ Salasanalla tai arkilla kaikki avautuu toisella tietokoneella. ¦ A jelszóval vagy a lappal minden megnyílik egy másik számítógépen.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ ”Vain täällä”: vihko pysyy varmuuskopiossa, mutta lukittuna kaikkialla muualla, jopa salasanan kanssa. ¦ „Csak itt”: a füzet benne marad a biztonsági mentésben, de mindenhol máshol zárolva, még a jelszóval is.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Mikään ei enää avautuisi muualla: voit yhtä hyvin poistaa salasanan. ¦ Máshol már semmi sem nyílna meg: akár el is távolíthatod a jelszót.
+En place depuis le {date}. ¦ Käytössä {date} alkaen. ¦ Beállítva ekkortól: {date}.
+Le changer ¦ Vaihda se ¦ Módosítás
+Tes anciennes sauvegardes gardent l’ancien. ¦ Vanhoihin varmuuskopioihisi jää vanha salasana. ¦ A régi biztonsági mentéseid a régi jelszót őrzik meg.
+Refaire la feuille ¦ Tee uusi arkki ¦ Új lap készítése
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Uusi koodi. Vanha arkki ei enää avaa tulevia varmuuskopioita. ¦ Új kód. A régi lap nem nyitja meg a következő biztonsági mentéseket.
+Vérifier que je m’en souviens ¦ Tarkista, että muistan sen ¦ Ellenőrzés, hogy emlékszem-e rá
+L’app te le demande, sans rien bloquer. ¦ Sovellus kysyy sitä sinulta estämättä mitään. ¦ Az alkalmazás rákérdez, anélkül hogy bármit letiltana.
+Une fois par an ¦ Kerran vuodessa ¦ Évente egyszer
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Seuraavat varmuuskopiot palaavat alkutilaan: vihkot lukittuina muualla. ¦ A következő biztonsági mentések visszaállnak az eredeti állapotra: a füzetek máshol zárolva.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Varmuuskopiota ei voitu tehdä uudelleen: tee uusi mahdollisimman pian. ¦ A biztonsági mentést nem sikerült újra elkészíteni: készíts egyet, amint lehet.
+Le plus simple : ¦ Helpointa on: ¦ A legegyszerűbb:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 toisiinsa liittymätöntä sanaa tai oma lyhyt lause. ¦ 5 egymással össze nem függő szó, vagy egy rövid, saját mondat.
+un nom de ton arbre ({n}) ¦ nimi puustasi ({n}) ¦ egy név a fádból ({n})
+une année ({n}) ¦ vuosiluku ({n}) ¦ egy évszám ({n})
+Trop facile. ¦ Liian helppo. ¦ Túl könnyű.
+Moyen. ¦ Keskinkertainen. ¦ Közepes.
+Très solide. ¦ Erittäin vahva. ¦ Nagyon erős.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Näitä varas kokeilee ensimmäiseksi: {list}. ¦ Ezt próbálja ki először egy tolvaj: {list}.
+Ajoute un ou deux mots. ¦ Lisää yksi tai kaksi sanaa. ¦ Adj hozzá egy-két szót.
+Pour le deviner : {d} ¦ Sen arvaamiseen kuluu: {d} ¦ A kitalálásához szükséges idő: {d}
+(estimé, à mille essais par seconde) ¦ (arvio, tuhat yritystä sekunnissa) ¦ (becslés, másodpercenként ezer próbálkozással)
+🔒 Carnets confidentiels ¦ 🔒 Luottamukselliset vihkot ¦ 🔒 Bizalmas füzetek
+Un nouveau mot de passe de secours ¦ Uusi varasalasana ¦ Új helyreállító jelszó
+Ton mot de passe de secours ¦ Varasalasanasi ¦ A helyreállító jelszavad
+Garder l’ancien ¦ Pidä vanha ¦ A régi megtartása
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Valitse uusi. Vanhaa ei kysytä: vihkosi ovat jo auki täällä. ¦ Válaszd ki az újat. A régit nem kérjük: a füzeteid itt már nyitva vannak.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Se lukitsee vihkojesi avaimen kopion, joka säilytetään varmuuskopiossa. Täällä mikään ei muutu: vihkosi avautuvat kirjoittamatta mitään. ¦ Lezárja a füzeteid kulcsának egy másolatát, amely a biztonsági mentésben van. Itt semmi sem változik: a füzeteid gépelés nélkül megnyílnak.
+Propose-moi 5 mots ¦ Ehdota minulle 5 sanaa ¦ Javasolj nekem 5 szót
+Écris d’abord ton mot de passe. ¦ Kirjoita ensin salasanasi. ¦ Először írd be a jelszavadat.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Se on liian helppo arvata. Lisää yksi tai kaksi sanaa. ¦ Túl könnyű kitalálni. Adj hozzá egy-két szót.
+Coche la case : c’est le point le plus important. ¦ Merkitse ruutu: se on tärkein kohta. ¦ Jelöld be a négyzetet: ez a legfontosabb pont.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Salasana vaihdettu, varmuuskopio tehty uudelleen. Vanhoihin varmuuskopioihin jää vanha salasana. ¦ A jelszó módosítva, a biztonsági mentés újra elkészült. A régi biztonsági mentések a régi jelszót őrzik meg.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Varasalasana tallennettu, varmuuskopio tehty uudelleen. ¦ A helyreállító jelszó elmentve, a biztonsági mentés újra elkészült.
+Mot de passe changé. ¦ Salasana vaihdettu. ¦ A jelszó módosítva.
+Mot de passe de secours enregistré. ¦ Varasalasana tallennettu. ¦ A helyreállító jelszó elmentve.
+Feuille de secours ¦ Palautusarkki ¦ Helyreállító lap
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Luottamuksellisten vihkojeni avaamiseen toisella tietokoneella, jos olen unohtanut salasanani. ¦ A bizalmas füzeteim megnyitásához egy másik számítógépen, ha elfelejtettem a jelszavamat.
+Installer LCNDA et importer ma sauvegarde. ¦ Asenna LCNDA ja tuo varmuuskopioni. ¦ Az LCNDA telepítése és a biztonsági mentésem importálása.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ Kun näkyy ”Nämä vihkot on lukittu”, valitse ”Unohtuiko salasana?”. ¦ Az „Ezek a füzetek zárolva vannak” résznél az „Elfelejtetted a jelszót?” kiválasztása.
+Taper ce code. ¦ Kirjoita tämä koodi. ¦ Ennek a kódnak a beírása.
+À ranger loin de l’ordinateur ¦ Säilytä erillään tietokoneesta ¦ Tartsd a számítógéptől távol
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , tärkeiden papereiden kanssa tai luotettavan ihmisen luona: tällä arkilla ja varmuuskopiollani vihkoni voi lukea. ¦ , a fontos iratok között vagy egy megbízható embernél: ezzel a lappal és a biztonsági mentésemmel elolvashatók a füzeteim.
+Ta feuille de secours ¦ Palautusarkkisi ¦ A helyreállító lapod
+Ton mot de passe de secours est en place. ¦ Varasalasanasi on käytössä. ¦ A helyreállító jelszavad be van állítva.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Vielä yksi asia: tulosta arkkisi siltä varalta, että unohdat salasanan. ¦ Egy dolog maradt: nyomtasd ki a lapodat, arra az esetre, ha elfelejtenéd a jelszót.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Arkkisi on merkitty tulostetuksi: säilytä se erillään tietokoneesta. ¦ A lapod kinyomtatottként van megjelölve: tartsd a számítógéptől távol.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Jo tulostettu arkki ei enää avaa tulevia varmuuskopioita: uusi täytyy tulostaa ja vanha heittää pois. ¦ A már kinyomtatott lap nem fogja megnyitni a következő biztonsági mentéseket: ki kell nyomtatni az újat, és ki kell dobni a régit.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Uusi arkki on valmis ja varmuuskopio tehty uudelleen: tulosta se ja heitä vanha pois. ¦ Az új lap kész, a biztonsági mentés újra elkészült: nyomtasd ki, és dobd ki a régit.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Uusi arkki on valmis: tulosta se ja heitä vanha pois. ¦ Az új lap kész: nyomtasd ki, és dobd ki a régit.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Seuraavat varmuuskopiot palaavat alkutilaan: vihkot lukittuina muualla. Täällä mikään ei muutu. ¦ A következő biztonsági mentések visszaállnak az eredeti állapotra: a füzetek máshol zárolva. Itt semmi sem változik.
+Retirer le mot de passe de secours ¦ Poista varasalasana ¦ A helyreállító jelszó eltávolítása
+Mot de passe de secours retiré. ¦ Varasalasana poistettu. ¦ A helyreállító jelszó eltávolítva.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Mitään ei estetä: tämä on vain, jotta voit varmistua. ¦ Semmi sincs letiltva: ez csak arra való, hogy meggyőződj róla.
+Mot de passe de secours ¦ Varasalasana ¦ Helyreállító jelszó
+Je l’ai oublié : en choisir un autre ¦ Unohdin sen: valitse toinen ¦ Elfelejtettem: másik választása
+Ce n’est pas le bon mot de passe. ¦ Se ei ole oikea salasana. ¦ Ez nem a helyes jelszó.
+✓ C’est le bon mot de passe. ¦ ✓ Se on oikea salasana. ¦ ✓ Ez a helyes jelszó.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Täällä ei ole lukittuja vihkoja: kaikki avautuu. ¦ Itt nincs zárolt füzet: minden megnyílik.
+✓ ouvert ¦ ✓ auki ¦ ✓ nyitva
+🔒 reste fermé ¦ 🔒 pysyy lukittuna ¦ 🔒 zárolva marad
+🔒 fermé ¦ 🔒 lukittu ¦ 🔒 zárolva
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Nämä vihkot on lukittu: kirjoita varasalasanasi ¦ 🔒 Ezek a füzetek zárolva vannak: írd be a helyreállító jelszavadat
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Salasana unohtunut: mitä sinulla on vielä tallessa? ¦ Elfelejtett jelszó: mid maradt meg?
+📄 J’ai ma feuille de secours ¦ 📄 Minulla on palautusarkkini ¦ 📄 Megvan a helyreállító lapom
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 Minulla on vielä vanha tietokone, ja se toimii ¦ 💻 Még megvan a régi számítógép, és működik
+← Je m’en souviens, finalement ¦ ← Muistankin sen sittenkin ¦ ← Mégis emlékszem rá
+📄 Tape le code de ta feuille ¦ 📄 Kirjoita arkkisi koodi ¦ 📄 Írd be a lapodon lévő kódot
+Les 6 groupes de 4 signes ¦ 6 ryhmää, 4 merkkiä kussakin ¦ A 6 darab, 4 jelből álló csoport
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Mitään ei ole menetetty, jos vanha tietokone toimii vielä ¦ 💻 Semmi sem veszett el, ha a régi számítógép még működik
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Avaa LCNDA vanhalla tietokoneella: siellä vihkosi avautuvat ilman salasanaa. ¦ Nyisd meg az LCNDA-t a régi számítógépen: ott a füzeteid jelszó nélkül megnyílnak.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Valitse uusi varasalasana: Asetukset → Automaattinen varmuuskopio. ¦ Válassz új helyreállító jelszót: Beállítások → Automatikus biztonsági mentés.
+Refais une sauvegarde, puis importe-la ici. ¦ Tee uusi varmuuskopio ja tuo se sitten tänne. ¦ Készíts új biztonsági mentést, majd importáld ide.
+Alors personne ne peut les ouvrir ¦ Silloin kukaan ei voi avata niitä ¦ Akkor senki sem tudja megnyitni őket
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ Ei sovellus eikä asiantuntija: salasanaa ei ole kirjoitettu mihinkään. Juuri se suojaa vihkojasi varkaalta. ¦ Sem az alkalmazás, sem egy szakember: a jelszó sehol sincs leírva. Ez védi meg a füzeteidet a tolvajtól.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Ne säilyvät täällä lukittuina siltä varalta, että löydät salasanan tai arkin. ¦ Itt maradnak zárolva, arra az esetre, ha megtalálnád a jelszót vagy a lapot.
+Tout le reste de ta généalogie est là. ¦ Kaikki muu sukututkimuksesi on tallella. ¦ A családfád többi része mind itt van.
+✓ Des carnets sont ouverts ¦ ✓ Joitakin vihkoja on avattu ¦ ✓ Néhány füzet meg van nyitva
+✓ Tes carnets sont ouverts ¦ ✓ Vihkosi on avattu ¦ ✓ A füzeteid meg vannak nyitva
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Tästä lähtien ne avautuvat itsestään tällä tietokoneella. ¦ Mostantól ezen a számítógépen maguktól megnyílnak.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ Käytit arkkiasi: valitse uusi varasalasana tätä tietokonetta varten. ¦ Felhasználtad a lapodat: válassz új helyreállító jelszót ehhez a számítógéphez.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Palveluavaimesi puolestaan eivät koskaan avaudu muualla: kirjoita ne uudelleen kohdassa ”Omat avaimet”. ¦ 🔑 A szolgáltatási kulcsaid viszont máshol soha nem nyílnak meg: írd be őket újra itt: „Kulcsaim”.
+Ces carnets sont fermés ¦ Nämä vihkot on lukittu ¦ Ezek a füzetek zárolva vannak
+Ouvrir mes carnets ¦ Avaa vihkoni ¦ Füzeteim megnyitása
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Vihkosi pysyvät lukittuina. Voit avata ne milloin haluat: Asetukset → Automaattinen varmuuskopio → ”Avaa lukitut vihkoni”. ¦ 🔒 A füzeteid zárolva maradnak. Ha bármikor meg akarod nyitni őket: Beállítások → Automatikus biztonsági mentés → „Zárolt füzeteim megnyitása”.
+Tape le code de ta feuille. ¦ Kirjoita arkkisi koodi. ¦ Írd be a lapodon lévő kódot.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Tämä koodi ei avaa näitä vihkoja. Vertaa sitä arkkiin merkki merkiltä. ¦ Ez a kód nem nyitja meg ezeket a füzeteket. Hasonlítsd össze a lappal jelről jelre.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Se ei ole oikea salasana. Mitään ei ole muutettu, voit yrittää uudelleen. Tulostitko palautusarkin? Sekin avaa vihkosi. ¦ Ez nem a helyes jelszó. Semmi sem változott, újra próbálhatod. Kinyomtattál helyreállító lapot? Az is megnyitja a füzeteidet.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Se ei ole oikea salasana. Mitään ei ole muutettu, voit yrittää uudelleen. Tarkista isot kirjaimet ja aksenttimerkit. ¦ Ez nem a helyes jelszó. Semmi sem változott, újra próbálhatod. Ellenőrizd a nagybetűket és az ékezeteket.
+C’est noté. ¦ Selvä. ¦ Feljegyezve.
+L’app ne te le demandera pas. ¦ Sovellus ei kysy sitä sinulta. ¦ Az alkalmazás nem fogja kérni tőled.
+« {name} » s’ouvrira aussi ailleurs. ¦ ”{name}” avautuu myös muualla. ¦ A(z) „{name}” máshol is megnyílik.
+« {name} » : ici seulement. ¦ ”{name}”: vain täällä. ¦ „{name}”: csak itt.
+Cette copie du mot de passe de secours est abîmée. ¦ Tämä varasalasanan kopio on vioittunut. ¦ A helyreállító jelszónak ez a másolata sérült.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Vapaata muistia ei ole tarpeeksi salasanan tarkistamiseen: sulje muita ohjelmia ja yritä uudelleen. ¦ Nincs elég szabad memória a jelszó ellenőrzéséhez: zárj be más programokat, és próbáld újra.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Salausta ei voi lukea takaisin: mitään ei muutettu. ¦ A titkosított adat nem olvasható vissza: semmi sem változott.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Valitse ensin uusi varasalasana tällä tietokoneella. ¦ Először válassz új helyreállító jelszót ezen a számítógépen.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Tällä tietokoneella ei ole varasalasanaa. ¦ Ezen a számítógépen nincs helyreállító jelszó.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Tämän arkin koodi ei ole tällä tietokoneella: pyydä uusi arkki. ¦ Ennek a lapnak a kódja nincs meg ezen a számítógépen: kérj új lapot.
+Seulement sur l’ordinateur principal. ¦ Vain päätietokoneella. ¦ Csak a fő számítógépen.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Lukitut kohteet (luottamukselliset vihkot, salaiset paikat, ”Valmistele jälkeenpäin”): {n}. Varasalasanasi tai palautusarkkisi avaa ne: Asetukset → Automaattinen varmuuskopio. ¦ Zárolt elemek (bizalmas füzetek, titkos helyek, „Felkészülés az utána következőre”): {n}. A helyreállító jelszavad vagy a lapod nyitja meg őket: Beállítások → Automatikus biztonsági mentés.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Tätä versiota ei voi enää palauttaa: mitään ei muutettu. ¦ Ez a verzió már nem állítható vissza: semmi sem változott.
+quelques jours ¦ muutama päivä ¦ néhány nap
+quelques mois ¦ muutama kuukausi ¦ néhány hónap
+environ un an ¦ noin vuosi ¦ körülbelül egy év
+ailleurs aussi ¦ myös muualla ¦ máshol is
+ici seulement ¦ vain täällä ¦ csak itt
+un mot trop courant ¦ liian yleinen sana ¦ túl gyakori szó
+une suite trop simple ¦ liian yksinkertainen sarja ¦ túl egyszerű sorozat
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ Ymmärrän: jos hukkaan salasanan <b>ja</b> arkin, kukaan ei voi avata näitä vihkoja muualla. ¦ Megértettem: ha elveszítem a jelszót <b>és</b> a lapot, senki sem tudja máshol megnyitni ezeket a füzeteket.
+Généalogie <b>{name}</b>, le {date} ¦ Sukututkimus <b>{name}</b>, {date} ¦ <b>{name}</b> családfa, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Suojaa luottamukselliset vihkoni siltä varalta, että tietokone katoaa ¦ A bizalmas füzeteim védelme, ha a számítógép elvész
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Varasalasana ja tulostettava arkki: niillä vihkot avautuvat toisella tietokoneella. ¦ Egy helyreállító jelszó és egy kinyomtatható lap: meg fognak nyílni egy másik számítógépen.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Avaa luottamukselliset vihkoni toisella tietokoneella ¦ A bizalmas füzeteim újbóli megnyitása egy másik számítógépen
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Varasalasanallasi tai arkkisi koodilla. ¦ A helyreállító jelszavaddal vagy a lapodon lévő kóddal.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Luottamukselliset vihkosi, salaiset paikkasi ja ”Valmistele jälkeenpäin” ovat siinä myös, mutta salattuina: toisella tietokoneella tarvitset varasalasanasi tai palautusarkkisi (Asetukset → Automaattinen varmuuskopio). ¦ 🔒 A bizalmas füzeteid, a titkos helyeid és a „Felkészülés az utána következőre” is benne vannak, de titkosítva: egy másik számítógépen szükséged lesz a helyreállító jelszavadra vagy a lapodra (Beállítások → Automatikus biztonsági mentés).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Luottamukselliset vihkosi ovat siinä lukittuina: varasalasanasi tai palautusarkkisi avaa ne. ¦ A bizalmas füzeteid zárolva vannak benne: a helyreállító jelszavad vagy a lapod nyitja meg őket.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Tämän kopion laskurekisteriä ei voi lukea: täällä olevaan ei ole koskettu. ¦ 🧾 Ennek a másolatnak a számlanyilvántartása nem olvasható: az itteni nem változott.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Täällä olevaa laskurekisteriä ei voi lukea: siihen ei ole koskettu. ¦ 🧾 Az itteni számlanyilvántartás nem olvasható: nem változott.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Laskurekisteriä ei voitu yhdistää: täällä olevaan ei ole koskettu. ¦ 🧾 A számlanyilvántartást nem sikerült egyesíteni: az itteni nem változott.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Tarjousten ja laskujen rekisteri: palautetut tai päivitetyt asiakirjat: {n}. ¦ 🧾 Árajánlatok és számlák nyilvántartása: visszahelyezett vagy frissített bizonylatok: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Joitakin laskunumeroita on kummallakin puolella eri sisällöllä: {numbers}. Täällä olevat säilytetään sellaisinaan. Toinen rekisteri on tallennettu erikseen tarkistettavaksi: {path} ¦ 🧾 Egyes számlaszámok mindkét oldalon megvannak, eltérő tartalommal: {numbers}. Az itteniek változatlanul megmaradnak. A másik nyilvántartás külön van eltéve, ellenőrzésre: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Laskurekisteriä ei voitu kopioida (tila ei ehkä riitä?). ¦ 🧾 A számlanyilvántartást nem sikerült lemásolni (nincs elég hely?).
+Polices importées remises : {n}. ¦ Palautetut tuodut fontit: {n}. ¦ Visszahelyezett importált betűtípusok: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Muille laitteille tarjottavat asetukset on palautettu. ¦ A többi eszköznek felajánlott beállítások visszakerültek.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Toiselta tietokoneelta on saapunut tuotuja fontteja. ¦ Importált betűtípusok érkeztek a másik számítógépről.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Vioittuneen tietokannan siirtämiseen sivuun ei ole tarpeeksi tilaa: mitään ei muutettu. Vapauta tilaa ja yritä sitten uudelleen. ¦ Nincs elég hely a sérült adatbázis félretételéhez: semmi sem változott. Szabadíts fel helyet, majd próbáld újra.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Sukututkimuksesi tiedosto on vioittunut (se on tyhjä): database disk image is malformed. ¦ A családfád fájlja sérült (üres): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Tietokantaa ei voitu siirtää sivuun (levyltä puuttuu tilaa tai toinen ohjelma käyttää tiedostoa). Se ei ole liikkunut mihinkään. ¦ Az adatbázist nem sikerült félretenni (nincs elég hely a lemezen, vagy a fájlt egy másik program használja). Nem mozdult el.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Tietokantaa ei voi siirtää sivuun: levyllä ei ole enää tilaa. Se ei ole liikkunut mihinkään. ¦ Az adatbázis nem tehető félre: nincs több hely a lemezen. Nem mozdult el.
+Impossible de supprimer ce fichier. ¦ Tätä tiedostoa ei voi poistaa. ¦ Ez a fájl nem törölhető.
+Cette base n’est plus là. ¦ Tätä tietokantaa ei enää ole. ¦ Ez az adatbázis már nincs meg.
+La base n’a pas pu être remise : elle reste de côté. ¦ Tietokantaa ei voitu palauttaa: se pysyy sivussa. ¦ Az adatbázist nem sikerült visszahelyezni: félretéve marad.
+Plus de place sur le disque ¦ Levyllä ei ole enää tilaa ¦ Nincs több hely a lemezen
+Effacer pour de bon ¦ Hävitä lopullisesti ¦ Végleges törlés
+Base effacée pour de bon. ¦ Tietokanta hävitetty lopullisesti. ¦ Az adatbázis véglegesen törölve.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Levyllä on vain vähän tilaa ({size}). Voit hävittää sivuun siirrettyjä tietokantoja. ¦ Kevés hely maradt a lemezen ({size}). Törölhetsz a félretett adatbázisok közül.
+Bases mises de côté ¦ Sivuun siirretyt tietokannat ¦ Félretett adatbázisok
+il reste {n} ¦ jäljellä: {n} ¦ {n} van hátra
+sera effacée au prochain démarrage ¦ hävitetään seuraavan käynnistyksen yhteydessä ¦ a következő indításkor törlődik
+↶ La remettre ¦ ↶ Palauta se ¦ ↶ Visszahelyezés
+🗑 Effacer maintenant ¦ 🗑 Hävitä nyt ¦ 🗑 Törlés most
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ 30 päivän kuluttua sivuun siirretty tietokanta hävitetään, kun sovellus seuraavan kerran käynnistetään. ¦ A félretett adatbázis 30 nap után az alkalmazás következő indításakor törlődik.
+Base « {name} » remise. ¦ Tietokanta ”{name}” palautettu. ¦ A(z) „{name}” adatbázis visszahelyezve.
+Oui, effacer pour de bon ¦ Kyllä, hävitä lopullisesti ¦ Igen, végleges törlés
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Ladatut tiedot ja moottorit (sovellus osaa ladata ne uudelleen) ¦ Letöltött adatok és motorok (az alkalmazás újra le tudja tölteni őket)
+Conversations avec l’assistant IA ¦ Keskustelut tekoälyavustajan kanssa ¦ Beszélgetések az MI-asszisztenssel
+Copies reçues des cousins (coffre) ¦ Serkuilta saadut kopiot (arkku) ¦ Rokonoktól kapott másolatok (láda)
+Archives de dossiers de succession ¦ Perintöasioiden kansioiden arkistot ¦ Hagyatéki ügyek archívumai
+Autres bases rangées à côté (bases de test) ¦ Muut vierelle tallennetut tietokannat (testitietokannat) ¦ Mellette tárolt egyéb adatbázisok (tesztadatbázisok)
+Réglages et mots de passe de publication du site ¦ Sivuston julkaisuasetukset ja salasanat ¦ A webhely közzétételének beállításai és jelszavai
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Vastaanotetut, odottavat tiedostot ja muutaman päivän säilytettävät alkuperäiset ¦ Várakozó fogadott fájlok és néhány napig megőrzött eredetik
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Tarkistettavia laskuja ({numbers}): toinen rekisteri on tallennettu tänne: {path} ¦ 🧾 Ellenőrizendő számlák ({numbers}): egy másik nyilvántartás itt van eltéve: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Tarkistettava laskurekisteri on tallennettu tänne: {path} ¦ 🧾 Egy ellenőrizendő számlanyilvántartás itt van eltéve: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Mitä kopiosi sisältävät ¦ 📦 Mit tartalmaznak a másolataid
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Tietokanta, tuodut fontit, muille laitteille tarjottavat asetukset sekä tarjousten ja laskujen rekisteri kulkevat kopioiden mukana. ¦ Az adatbázis, az importált betűtípusok, a többi eszköznek felajánlott beállítások és az árajánlatok és számlák nyilvántartása bekerül a másolatokba.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Valokuvat ja asiakirjat kulkevat .zip-tiedoston mukana sekä automaattisten kopioiden mukana, jos ”Median kanssa” on päällä. Laskurekisteri ei koskaan lähde tietokoneelta salaamattomana, kun jollakin sukututkimuksella on salasana. ¦ A fényképek és dokumentumok a .zip fájlba kerülnek, az automatikus másolatokba pedig akkor, ha a „Médiával együtt” be van kapcsolva. A számlanyilvántartás soha nem hagyja el titkosítatlanul a számítógépet, ha valamelyik családfának jelszava van.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Automaattisen luennan mallit ({size}) eivät ole missään kopiossa: asenna ladatut uudelleen kohdassa Asetukset → Käsialan tunnistus ja kopioi itse kansio {dir}, jos olet kouluttanut omia malleja. ¦ Az automatikus olvasás modelljei ({size}) egyetlen másolatban sincsenek benne: telepítsd újra a letöltötteket itt: Beállítások → Kézírás-felismerés, és ha tanítottál modellt, a(z) {dir} mappát magad másold le.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Automaattisen luennan mallit eivät ole missään kopiossa: ne asennetaan uudelleen kohdassa Asetukset → Käsialan tunnistus. ¦ Az automatikus olvasás modelljei egyetlen másolatban sincsenek benne: újratelepíthetők itt: Beállítások → Kézírás-felismerés.
+Ce qui n’est dans aucune copie non plus ¦ Myöskään nämä eivät ole missään kopiossa ¦ Ami szintén nincs benne egyetlen másolatban sem
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Vioittunutta tietokantaa ei ole hävitetty. Se säilytetään täällä: {path} ¦ A sérült adatbázis nem törlődött. Itt őrizzük: {path}
+Ouverture de la copie… ¦ Avataan kopiota… ¦ A másolat megnyitása…
+Date de la copie : <b>{when}</b> ¦ Kopion päivämäärä: <b>{when}</b> ¦ A másolat dátuma: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Se sisältää: {persons}, {events}, {media}. ¦ Tartalma: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Puuttumaan jää: kaikki, mitä olet tehnyt tämän kopion jälkeen ({when}). ¦ Hiányozni fog: minden, amit e másolat óta csináltál ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Viimeisin kirjoitus vioittuneeseen tiedostoon: {when}. ¦ Utolsó írás a sérült fájlba: {when}.
+Il comptait {n}. ¦ Siinä oli: {n}. ¦ Ennyit tartalmazott: {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Uudemmat mutta vioittuneet kopiot, jotka jätettiin sivuun: {n}. ¦ Félretett, újabb, de sérült másolatok: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Vioittunutta tiedostoa ei hävitetä: se siirretään sivuun kansioon {path} ¦ A sérült fájl nem törlődik: félre lesz téve ebbe a mappába: {path}
+Choisir une autre copie ¦ Valitse toinen kopio ¦ Másik másolat választása
+Base « {name} » mise de côté pendant 30 jours. ¦ Tietokanta ”{name}” siirretty sivuun 30 päiväksi. ¦ A(z) „{name}” adatbázis 30 napra félretéve.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Yhtään ehjää kopiota ei löytynyt. Jos kopiosi ovat muistitikulla tai levyllä, kytke se ja lataa sitten sivu uudelleen. Vioittuneeseen tiedostoon ei kosketa: {path} ¦ Nem található jó másolat. Ha a másolataid pendrive-on vagy lemezen vannak, csatlakoztasd, majd töltsd újra az oldalt. A sérült fájlhoz nem nyúlunk: {path}
+Ta généalogie n’est pas ouverte. ¦ Sukututkimustasi ei ole avattu. ¦ A családfád nincs megnyitva.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Jotta pysytään adsb.lolin 500 päivittäisen pyynnön rajan alla (ilman avainta), lentojen seuranta pysähtyy: se jatkuu klo {h}. ¦ Hogy az adsb.lol napi 500 kéréses (kulcs nélküli) határa alatt maradjunk, a repülőkövetés leáll: folytatódik ekkor: {h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Jotta pysytään adsb.lolin 500 päivittäisen pyynnön rajan alla (ilman avainta), lentojen seuranta pysähtyy: se jatkuu huomenna klo {h}. ¦ Hogy az adsb.lol napi 500 kéréses (kulcs nélküli) határa alatt maradjunk, a repülőkövetés leáll: holnap folytatódik ekkor: {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol pyytää odottamaan (raja saavutettu): lentojen seuranta jatkuu klo {h}. ¦ Az adsb.lol várakozást kér (elértük a határt): a repülőkövetés folytatódik ekkor: {h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol pyytää odottamaan (raja saavutettu): lentojen seuranta jatkuu huomenna klo {h}. ¦ Az adsb.lol várakozást kér (elértük a határt): a repülőkövetés holnap folytatódik ekkor: {h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero pyytää pitämään tauon: käynnistä luku uudelleen {s} sekunnin kuluttua. ¦ A Zotero szünetet kér: indítsd újra a beolvasást {s} másodperc múlva.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero pyytää pitämään tauon: käynnistä lähetys uudelleen {s} sekunnin kuluttua. ¦ A Zotero szünetet kér: indítsd újra a küldést {s} másodperc múlva.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Mistralin ”labs”-mallit on jätetty pois (ne voivat kouluttautua lähettämilläsi tiedoilla): valitse toinen. ¦ A Mistral „labs” modelljei ki vannak zárva (taníthatják magukat azon, amit küldesz): válassz másikat.
+Confidentialité (officiel) ¦ Tietosuoja (virallinen) ¦ Adatvédelem (hivatalos)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Alaikäinen saa käyttää sitä vain vanhemman suostumuksella. ¦ Kiskorú csak szülői beleegyezéssel használhatja.
+regroupée en cases de {r}° ¦ ryhmitelty ruutuihin, joiden koko on {r}° ¦ {r}°-os cellákba csoportosítva
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Sinun täytyy olla vähintään 16-vuotias. Mapillary → Developers → rekisteröi sovellus: kopioi ”Client Token” (MLY|…). ¦ Legalább 16 évesnek kell lenned. Mapillary → Developers → regisztrálj egy alkalmazást: másold ki a „Client Token” értéket (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Julkinen palvelin: maksullinen avain osoitteesta portal.libretranslate.com; oma palvelimesi: ilmainen, ilman avainta. ¦ Nyilvános szerver: fizetős kulcs a portal.libretranslate.com oldalon; saját szervered: ingyenes, kulcs nélkül.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Jos julkaiset sellaisen verkossa, Mapillary pyytää näyttämään logonsa ja linkin valokuvaan. ¦ Ha egy ilyen képet újra közzéteszel az interneten, a Mapillary kéri, hogy jelenítsd meg a logóját és a fényképre mutató linket.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ luottamuksellinen vihko ei avautuisi toisella tietokoneella|luottamuksellista vihkoa ei avautuisi toisella tietokoneella ¦ bizalmas füzet nem nyílna meg egy másik számítógépen|bizalmas füzet nem nyílna meg egy másik számítógépen
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ luottamuksellinen vihko avautuu toisella tietokoneella|luottamuksellista vihkoa avautuu toisella tietokoneella ¦ bizalmas füzet megnyílik egy másik számítógépen|bizalmas füzet megnyílik egy másik számítógépen
+=coin secret ¦ salainen paikka|salaista paikkaa ¦ titkos hely|titkos hely
+=estimation ¦ arvio|arviota ¦ becslés|becslés
+=jour écrit ¦ kirjoitettu päivä|kirjoitettua päivää ¦ megírt nap|megírt nap
+=pièce jointe ¦ liite|liitettä ¦ melléklet|melléklet
+=position ¦ sijainti|sijaintia ¦ pozíció|pozíció
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Hae automaattisesti, kun kortti avataan ¦ Automatikus keresés egy adatlap megnyitásakor
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Mitään ei lähetetä ennen kuin napsautat. Sivustot: {s}. ¦ Semmi sem kerül elküldésre, amíg nem kattintasz. Oldalak: {s}.
+Rien n’a été demandé sur Internet. ¦ Internetistä ei ole pyydetty mitään. ¦ Semmit sem kértünk le az internetről.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Hae Ranskan kansalliskirjastosta ↗ ¦ 🔍 Keresés a Francia Nemzeti Könyvtárban ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Hae lähistön hautausmaita ↗ ¦ 🔍 Temetők keresése a környéken ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Hae vanhoista sanomalehdistä ↗ ¦ 🔍 Keresés régi újságokban ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Hae internetistä ↗ ¦ 🔍 Keresés az interneten ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Pois päältä: mitään ei pyydetä ilman sinua, kortissa on painike sitä varten. ¦ Kikapcsolva: nélküled semmit sem kér le, az adatlap egy gombot kínál.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Valokuvaa ei ole aluksi valittu: se on peräisin luottamuksellisesta kansiosta. ¦ A fénykép alapból nincs bejelölve: bizalmas dossziéból származik.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Valokuvaa ei ole aluksi valittu: se on peräisin luottamuksellisesta kortista. ¦ A fénykép alapból nincs bejelölve: bizalmas adatlapról származik.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Valokuvaa ei ole aluksi valittu: se on peräisin luottamuksellisesta albumista. ¦ A fénykép alapból nincs bejelölve: bizalmas albumból származik.
+Photo décochée au départ : elle est confidentielle. ¦ Valokuvaa ei ole aluksi valittu: se on luottamuksellinen. ¦ A fénykép alapból nincs bejelölve: bizalmas.
+Un nom de personne vivante ou confidentielle ¦ Elävän tai luottamuksellisen henkilön nimi ¦ Élő vagy bizalmas személy neve
+Continuer quand même ¦ Jatka silti ¦ Folytatás mégis
+Corriger le titre ¦ Korjaa otsikko ¦ A cím javítása
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Tässä tiedostossa näkyy: {noms}. Se lähtee sellaisenaan. ¦ Ezen a fájlon ez látszik: {noms}. Így, ahogy van, fog elmenni.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Korjaa teksti kaavion tai kartan asetuksissa ja aloita sitten uudelleen. ¦ Javítsd a szöveget a diagram vagy a térkép beállításaiban, majd kezdd újra.
+{n} photos au format HEIC (iPhone) ¦ HEIC-muotoisia valokuvia (iPhone): {n} ¦ {n} HEIC formátumú fénykép (iPhone)
+Une photo au format HEIC (iPhone) ¦ Yksi HEIC-muotoinen valokuva (iPhone) ¦ Egy HEIC formátumú fénykép (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Sovellus ei voi näyttää niitä sellaisinaan. Ne voidaan muuntaa JPEG-kuviksi täällä, tällä laitteella. Päivämäärä ja paikka säilyvät. ¦ Az alkalmazás így, ahogy vannak, nem tudja megjeleníteni őket. JPEG-képekké alakíthatók itt, ezen az eszközön. A dátum és a hely megmarad.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Alkuperäinen HEIC-tiedosto pidetään erikseen tallessa: löydät sen valokuvan kortista. ¦ Az eredeti HEIC fájlt külön megőrizzük: a fénykép adatlapján találod meg.
+🔄 Convertir en JPEG et importer ¦ 🔄 Muunna JPEG-muotoon ja tuo ¦ 🔄 Átalakítás JPEG-re és importálás
+PHOTOS HEIC ¦ HEIC-VALOKUVAT ¦ HEIC FÉNYKÉPEK
+Photos HEIC non converties : rien n’a été ajouté. ¦ HEIC-valokuvia ei muunnettu: mitään ei lisätty. ¦ A HEIC fényképek nem lettek átalakítva: semmi sem került be.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ Tiedostoa ”{name}” ei voitu muuntaa: mitään ei lisätty. ¦ Nem sikerült átalakítani: „{name}”. Semmi sem került be.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Valokuva on tuotu, mutta sen HEIC-tiedostoa ei voitu säilyttää: älä poista sitä tietokoneeltasi. ¦ A fénykép importálva, de a HEIC fájlját nem sikerült megőrizni: ne töröld a számítógépedről.
+↺ Revenir à l’original ¦ ↺ Palaa alkuperäiseen ¦ ↺ Visszatérés az eredetihez
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Lataa alkuperäinen HEIC ¦ ⤓ Az eredeti HEIC letöltése
+Nom d’origine : {name} ¦ Alkuperäinen nimi: {name} ¦ Eredeti név: {name}
+Photo revenue à l’original. ¦ Valokuva palautettu alkuperäiseksi. ¦ A fénykép visszaállt az eredetire.
+🗑 Supprimer ces originaux ¦ 🗑 Poista nämä alkuperäiset ¦ 🗑 Ezeknek az eredetiknek a törlése
+📷 Originaux des photos ¦ 📷 Valokuvien alkuperäiset ¦ 📷 A fényképek eredetijei
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Kun käännät valokuvaa tai HEIC muuttuu JPEG-kuvaksi, alkuperäinen pidetään erikseen tallessa. Se tulee mukaan varmuuskopioihin. ¦ Amikor elforgatsz egy fényképet, vagy egy HEIC JPEG lesz, az eredetit külön megőrizzük. Bekerül a mentésekbe is.
+Avant rotation : {n} ({s}) ¦ Ennen kääntöä: {n} ({s}) ¦ Forgatás előtt: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ Alkuperäiset HEIC-tiedostot: {n} ({s}) ¦ Eredeti HEIC: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Yksinkertaisella nimellä uudelleen nimettyjä valokuvia: {n} ¦ Egyszerű nevet kapott fényképek: {n}
+↺ Remettre les anciens noms ¦ ↺ Palauta vanhat nimet ¦ ↺ A régi nevek visszaállítása
+Supprimer les originaux ? ¦ Poistetaanko alkuperäiset? ¦ Törlöd az eredetiket?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ JPEG-valokuvat jäävät. Alkuperäiset HEIC-tiedostot poistetaan lopullisesti. ¦ A JPEG fényképek megmaradnak. Az eredeti HEIC fájlok véglegesen törlődnek.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Valokuvat jäävät sellaisiksi kuin ne ovat. Alkuperäiseen et voi enää palata. ¦ A fényképek úgy maradnak, ahogy vannak. Többé nem tudsz visszatérni az eredetihez.
+Originaux supprimés. ¦ Alkuperäiset poistettu. ¦ Az eredetik törölve.
+Les anciens noms sont revenus. ¦ Vanhat nimet on palautettu. ¦ A régi nevek visszaálltak.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ Monimutkaisen nimen tilalle yksinkertaisen nimen saaneita valokuvia: {n}. ¦ {n} bonyolult nevű fénykép egyszerű nevet kapott.
+Une photo au nom compliqué a reçu un nom simple. ¦ Yksi monimutkaisesti nimetty valokuva sai yksinkertaisen nimen. ¦ Egy bonyolult nevű fénykép egyszerű nevet kapott.
+Les images entrent dans le fichier… ¦ Kuvia lisätään tiedostoon… ¦ A képek bekerülnek a fájlba…
+Poids du fichier : {s} · images dedans : {n} ¦ Tiedoston koko: {s} · kuvia mukana: {n} ¦ A fájl mérete: {s} · képek benne: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Pois jätettyjä kuvia (luottamuksellisia, piilotettuja tai kadonneita): {n} ¦ Kihagyott képek (bizalmas, elrejtett vagy nem található): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Tämä on raskas sähköpostiin. .zip-tiedostossa on sivu ja sen kuvat vieressä: se täytyy purkaa ennen kuin sivua voi lukea. ¦ Ez e-mailhez nagy. A .zip az oldalt és mellette a képeit tartalmazza: az oldal olvasása előtt ki kell csomagolni.
+📦 Télécharger en .zip ¦ 📦 Lataa .zip-tiedostona ¦ 📦 Letöltés .zip formában
+Les images dans le fichier ¦ Kuvat tiedoston sisään ¦ A képek a fájlon belül
+⤓ Télécharger la page ¦ ⤓ Lataa sivu ¦ ⤓ Az oldal letöltése
+Grand côté des images ¦ Kuvien pidempi sivu ¦ A képek hosszabbik oldala
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Alkuperäistä ei voitu säilyttää (onko levy täynnä?): mitään ei muutettu. ¦ Nem sikerült megőrizni az eredetit (megtelt a lemez?): semmi sem változott.
+Aucun original gardé pour cette photo. ¦ Tälle valokuvalle ei ole säilytetty alkuperäistä. ¦ Ehhez a fényképhez nincs megőrzött eredeti.
+Trop tard : ce retour ne s’annule plus. ¦ Liian myöhäistä: tätä palautusta ei voi enää kumota. ¦ Túl késő: ez a visszaállítás már nem vonható vissza.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Kuvaa ei voitu tallentaa (onko levy täynnä?). ¦ Nem sikerült menteni a képet (megtelt a lemez?).
+Ce fichier n’est pas une photo HEIC. ¦ Tämä tiedosto ei ole HEIC-valokuva. ¦ Ez a fájl nem HEIC fénykép.
+Ce fichier n’est plus dans le dossier. ¦ Tätä tiedostoa ei ole enää kansiossa. ¦ Ez a fájl már nincs a mappában.
+Photo revenue à l’original ¦ Valokuva palautettu alkuperäiseksi ¦ A fénykép visszaállt az eredetire
+Retour à l’original annulé ¦ Alkuperäiseen palaaminen kumottu ¦ Az eredetihez való visszatérés visszavonva
+Fichiers HEIC d’origine effacés ¦ Alkuperäiset HEIC-tiedostot poistettu ¦ Az eredeti HEIC fájlok törölve
+Originaux des photos tournées effacés ¦ Käännettyjen valokuvien alkuperäiset poistettu ¦ Az elforgatott fényképek eredetijei törölve
+Photo HEIC du dossier Scans convertie en JPEG ¦ Scans-kansion HEIC-valokuva muunnettu JPEG-muotoon ¦ A Scans mappa HEIC fényképe JPEG-re alakítva
+Une photo au nom compliqué renommée ¦ Yksi monimutkaisesti nimetty valokuva nimetty uudelleen ¦ Egy bonyolult nevű fénykép átnevezve
+{n} photos au nom compliqué renommées ¦ Monimutkaisesti nimettyjä valokuvia nimetty uudelleen: {n} ¦ {n} bonyolult nevű fénykép átnevezve
+Un ancien nom de photo remis ¦ Yksi valokuvan vanha nimi palautettu ¦ Egy régi fényképnév visszaállítva
+{n} anciens noms de photo remis ¦ Valokuvien vanhoja nimiä palautettu: {n} ¦ {n} régi fényképnév visszaállítva
+les deux fiches sont de nouveau là ¦ molemmat kortit ovat taas olemassa ¦ mindkét adatlap újra megvan
+Fait depuis la fusion et gardé : {list} ¦ Yhdistämisen jälkeen tehty ja säilytetty: {list} ¦ Az egyesítés óta elvégzett és megtartott módosítások: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Yhdistäminen kumottu. Yhdistämisen jälkeen tehty ja säilytetty: {list} ¦ Egyesítés visszavonva. Az egyesítés óta elvégzett és megtartott módosítások: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Yhdistäminen kumottu: molemmat kortit ovat taas olemassa. ¦ Egyesítés visszavonva: mindkét adatlap újra megvan.
+↶ Annuler la fusion ¦ ↶ Kumoa yhdistäminen ¦ ↶ Egyesítés visszavonása
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Säilytettyä korttia ei enää ole: palauta se ensin ja kumoa sitten yhdistäminen. ¦ A megtartott adatlap már nem létezik: előbb állítsd vissza, majd vond vissza az egyesítést.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Poistetun kortin numero on jo toisen kortin käytössä. ¦ Az eltávolított adatlap számát már egy másik adatlap használja.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: muutettu yhdistämisen jälkeen, säilytetty sellaisena kuin jätit sen ({n}) ¦ {what}: az egyesítés óta módosult, úgy maradt, ahogy hagytad ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: poistettu yhdistämisen jälkeen, ei luotu uudelleen ({n}) ¦ {what}: az egyesítés óta törölve, nem jött létre újra ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: ei voida palauttaa nykyisten tietojen rinnalle ({n}) ¦ {what}: nem állítható vissza a ma meglévő mellé ({n})
+La copie gardée de cette fusion est illisible. ¦ Tästä yhdistämisestä säilytettyä kopiota ei voi lukea. ¦ Az egyesítésről megőrzött másolat nem olvasható.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Yhdistäminen kumottu: henkilöllä ”{name}” on taas oma kortti ¦ Egyesítés visszavonva: „{name}” újra saját adatlappal rendelkezik
+média relié ¦ media yhdistetty ¦ csatolt médiaelem
+source reliée ¦ lähde yhdistetty ¦ csatolt forrás
+étiquette posée ¦ tunniste lisätty ¦ hozzáadott címke
+dossier de personnes ¦ henkilökansio ¦ személyek dossziéja
+année à deux chiffres : précise le siècle ¦ kaksinumeroinen vuosiluku: tarkenna vuosisata ¦ kétjegyű évszám: add meg az évszázadot
+Année à deux chiffres : quel siècle ? ¦ Kaksinumeroinen vuosiluku: mikä vuosisata? ¦ Kétjegyű évszám: melyik évszázad?
+C’est bien l’an {y} ¦ Se on todella vuosi {y} ¦ Ez tényleg a(z) {y}. év
+✓ Compris : an {y} ¦ ✓ Selvä: vuosi {y} ¦ ✓ Értettem: {y}. év
+dates avec une année à deux chiffres ¦ päivämäärät, joissa on kaksinumeroinen vuosiluku ¦ kétjegyű évszámú dátumok
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Ne säilytetään sellaisinaan. Löydät ne kohdasta ”✅ Tietokannan tarkistus”. ¦ Úgy maradnak, ahogy vannak. Itt találod őket: „✅ Az adatbázis ellenőrzése”.
+Les {n} premières sont montrées. ¦ Näytetään ensimmäiset: {n}. ¦ Az első {n} látható.
+Année à deux chiffres : « {date} » ¦ Kaksinumeroinen vuosiluku: ”{date}” ¦ Kétjegyű évszám: „{date}”
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: tulkittu vuodeksi {y}. Kirjoita vuosiluku kokonaan (esimerkiksi 18{yy}). ¦ {event}: {y}. évnek olvasva. Írd ki a teljes évszámot (például 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ vuosi on kirjoitettu lyhennettynä tai otettu sellaisenaan tiedostosta: avaa tapahtuma, niin sovellus kysyy sinulta vuosisadan. ¦ az évszám rövidítve lett beírva, vagy változtatás nélkül került át egy fájlból: nyisd meg az eseményt, és az alkalmazás megkérdezi az évszázadot.
+Les voir dans « ✅ Contrôle de la base » ¦ Katso ne kohdassa ”✅ Tietokannan tarkistus” ¦ Megtekintés itt: „✅ Az adatbázis ellenőrzése”
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Varmistettava notaarilta: vain yhdellä suvun haaralla on perillisiä. ¦ Közjegyzővel meg kell erősíttetni: a családnak csak az egyik ágán vannak örökösök.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Varmistettava notaarilta: yksi perillinen on sukua suvun molemmilta puolilta. ¦ Közjegyzővel meg kell erősíttetni: az egyik örökös a család mindkét ágáról származik.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Varmistettava notaarilta: puoliso jakaa perinnön vainajan isän tai äidin kanssa. ¦ Közjegyzővel meg kell erősíttetni: a házastárs az elhunyt apjával vagy anyjával osztozik.
+À confirmer ¦ Varmistettava ¦ Megerősítendő
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Tämä projekti tallennettiin toisessa ikkunassa: tässä ei kirjoiteta mitään. ¦ Ezt a projektet egy másik ablakban mentették: itt semmi sem íródik ki.
+{name} (version remplacée) ¦ {name} (korvattu versio) ¦ {name} (lecserélt változat)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Tämä projekti tallennettiin toisessa ikkunassa. ¦ Ezt a projektet egy másik ablakban mentették.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Tämä projekti tallennettiin toisessa ikkunassa klo {h}.{min}. ¦ Ezt a projektet egy másik ablakban mentették ekkor: {h}:{min}.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Tämä projekti tallennettiin toisessa ikkunassa {date} klo {h}.{min}. ¦ Ezt a projektet egy másik ablakban mentették ekkor: {date}, {h}:{min}.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Mitään ei tallenneta ennen kuin olet valinnut. ¦ Semmi sem mentődik, amíg nem választasz.
+Garder les deux (enregistrer une copie) ¦ Säilytä molemmat (tallenna kopio) ¦ Mindkettő megtartása (másolat mentése)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Se, mitä näet tässä, menee kopioon; toinen versio pysyy ennallaan. ¦ Amit itt látsz, egy másolatba kerül; a másik változat nem módosul.
+Remplacer par ce que je vois ici ¦ Korvaa sillä, mitä näen tässä ¦ Csere arra, amit itt látok
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Toinen versio jää luetteloon erikseen. ¦ A másik változat külön megmarad a listában.
+Prendre l’autre version ¦ Ota toinen versio ¦ A másik változat átvétele
+La tienne reste dans la liste, à part. ¦ Sinun versiosi jää luetteloon erikseen. ¦ A tiéd külön megmarad a listában.
+Tes derniers changements d’ici sont abandonnés. ¦ Viimeisimmät tässä tekemäsi muutokset hylätään. ¦ Az itteni legutóbbi módosításaid elvesznek.
+L’autre version est gardée sous « {name} ». ¦ Toinen versio on tallessa nimellä ”{name}”. ¦ A másik változat ezen a néven maradt meg: „{name}”.
+Tu travailles maintenant sur la copie « {name} ». ¦ Työskentelet nyt kopiossa ”{name}”. ¦ Mostantól ezen a másolaton dolgozol: „{name}”.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Tässä on toinen versio. Sinun versiosi on tallessa nimellä ”{name}”. ¦ Íme a másik változat. A tiéd ezen a néven maradt meg: „{name}”.
+{name} (ma version) ¦ {name} (minun versioni) ¦ {name} (saját változatom)
+La tienne reste dans 🕘 Versions. ¦ Sinun versiosi jää kohtaan 🕘 Versiot. ¦ A tiéd a 🕘 Verziók között marad.
+L’autre version reste dans 🕘 Versions. ¦ Toinen versio jää kohtaan 🕘 Versiot. ¦ A másik változat a 🕘 Verziók között marad.
+La tienne est gardée comme une carte à part. ¦ Sinun versiosi säilytetään erillisenä karttana. ¦ A tiéd külön térképként maradt meg.
+L’autre version est gardée comme une carte à part. ¦ Toinen versio säilytetään erillisenä karttana. ¦ A másik változat külön térképként maradt meg.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Tallennetut kaaviosi samassa paikassa. ¦ A mentett grafikonjaid és diagramjaid egy helyen.
+Trier : mon ordre ¦ Lajittele: oma järjestykseni ¦ Rendezés: saját sorrendem
+Aucun graphique enregistré. ¦ Ei yhtään tallennettua kaaviota. ¦ Nincs mentett grafikon.
+Rien d’enregistré pour l’instant. ¦ Vielä ei ole tallennettu mitään. ¦ Egyelőre nincs semmi mentve.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Säädä kaavio ja tallenna se (💾), tai luo uusi kaavio. ¦ Állíts be egy grafikont, majd mentsd el (💾), vagy hozz létre egy diagramot.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Näkymä tallennettu. Löydät sen kohdasta ”Tallennetut”. ¦ A nézet mentve. Itt találod meg: „Mentettek”.
+Sa chaleur : alerte à partir de (°C) ¦ Sen kuumuus: hälytys alkaen (°C) ¦ Az állatnak meleg: riasztás ettől (°C)
+Son froid : alerte en dessous de (°C) ¦ Sen kylmyys: hälytys alle (°C) ¦ Az állatnak hideg: riasztás ez alatt (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Tyhjä: käytetään asetusten raja-arvoja ({h} °C ja {f} °C); säädä ne eläimen mukaan. ¦ Üres: a beállításokban megadott küszöbök érvényesek ({h} °C és {f} °C), ezeket az állathoz kell igazítani.
+Pas encore de prévisions gardées pour ce lieu. ¦ Tälle paikalle ei ole vielä tallennettu ennusteita. ¦ Ehhez a helyhez még nincs megőrzött előrejelzés.
+Les prévisions gardées sont trop anciennes. ¦ Tallennetut ennusteet ovat liian vanhoja. ¦ A megőrzött előrejelzés túl régi.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Ei mitään ilmoitettavaa tänään eikä kahtena seuraavana päivänä. ¦ Sem ma, sem a következő két napban nincs mire figyelmeztetni.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Katso lähipäivien sää ↗ ¦ 🌡 A következő napok időjárásának megtekintése ↗
+📍 Changer de lieu ¦ 📍 Vaihda paikkaa ¦ 📍 Hely módosítása
+📍 Choisir le lieu ¦ 📍 Valitse paikka ¦ 📍 Hely kiválasztása
+Choisis d’abord le lieu des prévisions. ¦ Valitse ensin paikka ennusteita varten. ¦ Először válaszd ki az előrejelzés helyét.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Tällä paikalla ei ole vielä sijaintia kartalla: täydennä se tai valitse toinen paikka. ¦ Ennek a helynek még nincs pozíciója a térképen: egészítsd ki, vagy válassz másikat.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Mitä lähetetään: vain paikan ”{l}” sijainti noin 1 km:n tarkkuuteen pyöristettynä, palvelulle MET Norway, kun napsautat. ¦ Ami elküldésre kerül: csak a(z) „{l}” hely pozíciója, körülbelül 1 km-re kerekítve, a MET Norway felé, amikor kattintasz.
+Prévisions de MET Norway du {d} à {h}. ¦ MET Norwayn ennusteet: {d} klo {h}. ¦ A MET Norway előrejelzése: {d}, {h}.
+Demandées le {d} à {h}. ¦ Pyydetty {d} klo {h}. ¦ Lekérve: {d}, {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway ilmoittaa, että tämä versio sen palvelusta lakkaa: sovellus täytyy päivittää. ¦ A MET Norway bejelentette szolgáltatása e változatának megszűnését: az alkalmazást frissíteni kell majd.
+D’après les données de MET Norway (CC BY 4.0) ¦ Perustuu MET Norwayn tietoihin (CC BY 4.0) ¦ A MET Norway adatai alapján (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Nämä ennusteet ovat vielä ajan tasalla: MET Norway antaa uudet ennusteet {h} jälkeen. ¦ Ez az előrejelzés még naprakész: a MET Norway {h} után ad újat.
+Le lieu des prévisions ¦ Ennusteiden paikka ¦ Az előrejelzés helye
+Prévisions météo ¦ Sääennusteet ¦ Időjárás-előrejelzés
+Impossible ici : PHP n’a pas l’extension curl. ¦ Ei onnistu täällä: PHP:ssä ei ole curl-laajennusta. ¦ Itt nem lehetséges: a PHP-ból hiányzik a curl bővítmény.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ MET Norwayn vastausta ei voi lukea: yritä myöhemmin uudelleen. ¦ A MET Norway válasza nem olvasható: próbáld újra később.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway saa liikaa pyyntöjä: yritä myöhemmin uudelleen. ¦ A MET Norway túl sok kérést kap: próbáld újra később.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway ei juuri nyt anna ennusteita: yritä myöhemmin uudelleen. ¦ A MET Norway jelenleg nem ad előrejelzést: próbáld újra később.
+Liste des thèmes remise comme au départ ¦ Teemaluettelo palautettu alkuperäiseksi ¦ A témák listája visszaállítva alapra
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Tämän työkalun näppäimet säädetään kaikkien muiden pikanäppäinten kanssa kohdassa Asetukset → Pikanäppäimet. ¦ Ennek az eszköznek a billentyűi a többi billentyűparanccsal együtt itt állíthatók be: Beállítások → Billentyűparancsok.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Säädä kohteen ”{nom}” pikanäppäimet ¦ ⌨️ „{nom}” billentyűparancsainak beállítása
+Tout ce que « Je veux… » connaît ¦ Kaikki, minkä ”Haluan…” tuntee ¦ Minden, amit a „Szeretnék…” ismer
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Sovelluksessa on näkymiä ja työkaluja: {n}. Niistä ”Haluan…” osaa avata: {m}. ¦ Az alkalmazás {n} képernyőt és eszközt kínál. A „Szeretnék…” ezek közül {m} megnyitására képes.
+tout y est ¦ kaikki on mukana ¦ minden benne van
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Se tuntee erilaisia pyyntöjä: {n}, joista yksitellen kirjoitettuja: {m}. ¦ {n} különböző kérést ismer, ebből {m} egyenként lett megírva.
+ces réglages de « Je veux… » ¦ nämä kohdan ”Haluan…” asetukset ¦ a „Szeretnék…” ezen beállításai
+Réglage de « Je veux… » appliqué ¦ Kohdan ”Haluan…” asetus otettu käyttöön ¦ A „Szeretnék…” beállítása alkalmazva
+les réglages de « Je veux… » ¦ kohdan ”Haluan…” asetukset ¦ a „Szeretnék…” beállításai
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Kojelaudalla. Siirrät sitä kuten muitakin lohkoja. ¦ Az irányítópulton. Ugyanúgy mozgathatod, mint a többi blokkot.
+Widget posé en haut du tableau de bord ¦ Pienoisohjelma sijoitettu kojelaudan yläosaan ¦ A widget az irányítópult tetejére került
+Widget retiré du tableau de bord ¦ Pienoisohjelma irrotettu kojelaudalta ¦ A widget eltávolítva az irányítópultról
+{screen} : ses réglages ¦ {screen}: sen asetukset ¦ {screen}: a beállításai
+⚙️ Un autre réglage ¦ ⚙️ Toinen asetus ¦ ⚙️ Másik beállítás
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Yläosan ruudut: elävät henkilöt piilotettu ¦ ⬛ Felső négyzetek: az élő személyek elrejtve
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Kuuntele: lukunopeus ¦ 🎧 Meghallgatás: a felolvasás sebessége
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Kartta: vanhat rajat näkyvissä ¦ 🗺 Térkép: a régi határok megjelenítése
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Kartta: kahden taustakartan vertailu ¦ 🗺 Térkép: két alaptérkép összehasonlítása
+🗺 Carte : les cartes postales ¦ 🗺 Kartta: postikortit ¦ 🗺 Térkép: a képeslapok
+🗺 Carte : les photos des lieux ¦ 🗺 Kartta: paikkojen valokuvat ¦ 🗺 Térkép: a helyek fényképei
+🏛 Musée : la lumière ¦ 🏛 Museo: valaistus ¦ 🏛 Múzeum: a világítás
+🏛 Musée : la visite facile ¦ 🏛 Museo: helppo kierros ¦ 🏛 Múzeum: a könnyű látogatás
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Museo: helpon kierroksen tekstikoko ¦ 🏛 Múzeum: a könnyű látogatás szövegmérete
+🏛 Musée : la visite facile en sombre ¦ 🏛 Museo: helppo kierros tummana ¦ 🏛 Múzeum: a könnyű látogatás sötét módban
+🏛 Musée : la musique ¦ 🏛 Museo: musiikki ¦ 🏛 Múzeum: a zene
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Luetteloiden galleriat: värillinen tai mustavalkoinen ¦ 🖼 A listák galériái: színes vagy fekete-fehér
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Jaettu näkymä: vierekkäin tai allekkain ¦ ◫ Osztott képernyő: egymás mellett vagy egymás alatt
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Jaettu näkymä: toisen puoliskon leveys ¦ ◫ Osztott képernyő: a második fél szélessége
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Jaettu näkymä: toisen puoliskon korkeus ¦ ◫ Osztott képernyő: a második fél magassága
+🎲 Jeux de famille : tes choix ¦ 🎲 Perhepelit: valintasi ¦ 🎲 Családi játékok: a te választásaid
+🎲 Labyrinthe : tes choix ¦ 🎲 Labyrintti: valintasi ¦ 🎲 Labirintus: a te választásaid
+🎲 Puzzle : tes choix ¦ 🎲 Palapeli: valintasi ¦ 🎲 Kirakó: a te választásaid
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Korttipelit: oma kuvasi korttien selkäpuolella ¦ 🎲 Kártyajátékok: a saját képed a kártyák hátlapján
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Isovanhempitila: tämän tietokoneen asetukset ¦ 🧓 Nagyszülő mód: ennek a számítógépnek a beállításai
+📜 Transcription des actes ¦ 📜 Asiakirjojen litterointi ¦ 📜 Bejegyzések átírása
+💎 Trésors ¦ 💎 Aarteet ¦ 💎 Kincsek
+📊 Données et idées ¦ 📊 Tiedot ja ideat ¦ 📊 Adatok és ötletek
+🧭 Menus, colonne et barres ¦ 🧭 Valikot, sarake ja palkit ¦ 🧭 Menük, oszlop és sávok
+🗺 Cartes et lieux ¦ 🗺 Kartat ja paikat ¦ 🗺 Térképek és helyek
+📊 Arbres et diagrammes ¦ 📊 Puut ja kaaviot ¦ 📊 Fák és diagramok
+🖼 Photos et images ¦ 🖼 Valokuvat ja kuvat ¦ 🖼 Fényképek és képek
+🎬 Son, vidéo et présentations ¦ 🎬 Ääni, video ja esitykset ¦ 🎬 Hang, videó és bemutatók
+📐 Documents et mise en page ¦ 📐 Asiakirjat ja taitto ¦ 📐 Dokumentumok és oldalelrendezés
+🗂 Sources et archives ¦ 🗂 Lähteet ja arkistot ¦ 🗂 Források és levéltárak
+⚖️ Dossiers et cousinade ¦ ⚖️ Kansiot ja sukukokous ¦ ⚖️ Dossziék és családi találkozó
+👤 Les fiches ¦ 👤 Kortit ¦ 👤 Az adatlapok
+🔎 Recherche et listes ¦ 🔎 Tutkimus ja luettelot ¦ 🔎 Kutatás és listák
+🎲 Jeux ¦ 🎲 Pelit ¦ 🎲 Játékok
+📚 Recueils, artistes et site ¦ 📚 Kokoelmat, taiteilijat ja sivusto ¦ 📚 Gyűjtemények, művészek és webhely
+🏠 Tableau de bord et outils ¦ 🏠 Kojelauta ja työkalut ¦ 🏠 Irányítópult és eszközök
+⚙️ Autres écrans ¦ ⚙️ Muut näkymät ¦ ⚙️ Egyéb képernyők
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — näkyy kaikissa korteissa (säädetty Asetuksissa) ¦ — minden adatlapon megjelenik (a Beállításokban állítható)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Miten näytän puun iäkkäälle henkilölle (isovanhempitila)? ¦ Hogyan mutassam meg a fát egy idős embernek (nagyszülő mód)?
+Mode grand-parent : lecture seule ¦ Isovanhempitila: vain luku ¦ Nagyszülő mód: csak olvasható
+Sénégal et Gambie ¦ Senegal ja Gambia ¦ Szenegál és Gambia
+Haïti et République dominicaine ¦ Haiti ja Dominikaaninen tasavalta ¦ Haiti és a Dominikai Köztársaság
+Malaisie, Singapour et Brunei ¦ Malesia, Singapore ja Brunei ¦ Malajzia, Szingapúr és Brunei
+Israël et Palestine ¦ Israel ja Palestiina ¦ Izrael és Palesztina
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Persianlahden maat (Saudi-Arabia, Arabiemiirikunnat, Kuwait, Bahrain, Qatar, Oman) ¦ Öböl menti országok (Szaúd-Arábia, Emírségek, Kuvait, Bahrein, Katar, Omán)
+Afrique du Sud et Lesotho ¦ Etelä-Afrikka ja Lesotho ¦ Dél-Afrika és Lesotho
+Jersey et Guernesey ¦ Jersey ja Guernsey ¦ Jersey és Guernsey
+Samoa américaines, Guam et Mariannes ¦ Amerikan Samoa, Guam ja Mariaanit ¦ Amerikai Szamoa, Guam és a Mariana-szigetek
+Voir lesquels sont prêts ¦ Katso, mitkä ovat valmiina ¦ Nézd meg, melyek vannak készen
+Tout ce continent (≈ {s}) ¦ Koko tämä maanosa (≈ {s}) ¦ Ez az egész kontinens (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Yksikään tämän maanosan maa ei ole vielä verkossa. ¦ Ennek a kontinensnek még egyetlen országa sincs fent az interneten.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ Maita, jotka eivät ole vielä verkossa: {n}. Ne jätetään pois. ¦ {n} ország még nincs fent az interneten: ezek kimaradnak.
+=date avec une année à deux chiffres ¦ päivämäärä, jossa on kaksinumeroinen vuosiluku|päivämäärää, joissa on kaksinumeroinen vuosiluku ¦ kétjegyű évszámú dátum|kétjegyű évszámú dátum
+=diagramme ¦ kaavio|kaaviota ¦ diagram|diagram
+=graphique ¦ kaavio|kaaviota ¦ grafikon|grafikon
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Tietokanta siirretään sivuun 30 päiväksi: voit palauttaa sen. Sen jälkeen se poistetaan pysyvästi. Medioihin ei kosketa. ¦ Az adatbázist 30 napra félretesszük: visszateheted. A határidő után törlődik. A médiafájlokat ez nem érinti.
+Supprimer la base « {name} » ? ¦ Poistetaanko tietokanta ”{name}”? ¦ Törlöd a(z) „{name}” adatbázist?
+Supprimer la base (gardée 30 jours) ¦ Poista tietokanta (säilytetään 30 päivää) ¦ Adatbázis törlése (30 napig megőrizve)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Sovellus ei enää pysty lukemaan sitä. Tässä on viimeisin ehjä kopiosi, juuri tarkistettu. ¦ Az alkalmazás már nem tudja beolvasni. Itt az utolsó jó másolatod, most ellenőrizve.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ ”{b}” yhdistetään henkilöön ”{a}”: kaikki häneen liittyvä siirtyy henkilölle ”{a}”, ja sitten hänen korttinsa katoaa. Voit kumota tämän. ¦ A(z) „{b}” beolvad ebbe: „{a}” – minden, ami hozzá tartozik, átkerül ide: „{a}”, majd az adatlapja eltűnik. Visszavonhatod.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Eläin: hoito, osa ”Terveys”-kohtaa (muistutukset, madotukset, hoidot, tutkimukset, ruoka) ¦ 🩺 Állat: gondozás, az „Egészség” egy része (emlékeztetők, féreghajtók, kezelés, vizsgálatok, etetés)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ varoitetaan etukäteen · ✗ yhteys, kun napsautat ¦ ✓ előre figyelmeztetve · ✗ kapcsolat, amikor kattintasz
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Ulkona eläville eläimille: lähipäivien sää, joka haetaan napsauttamalla, sekä helle- tai pakkashälytys. ¦ A kint élő állatoknak: a következő napok időjárása, kattintásra lekérve, valamint hőség- vagy fagyriasztás.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : lähes suorat kulmat, ohuet viivat, kevyt paperin rae sivujen takana. Jos haluat kermanvärisen taustan, valitse teema ”Paperiarkisto” (Asetukset → Teema ja värit → Teema). ¦ : szinte derékszögű sarkok, vékony vonalak, enyhe papírszemcse az oldalak mögött. A krémszínű háttérhez válaszd a „Papíralapú archívum” témát (Beállítások → Téma és színek → Téma).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Ota käyttöön ruutu 🎧 Kuuntele (Asetukset → Valikot ja sarake → Yläreunan painikkeet). ¦ Kapcsold be a 🎧 Hallgasd négyzetet (Beállítások → Menük és oszlop → Felső gombok).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Vaikuttaa sisämarginaaleihin ja lohkojen väliseen väliin. 100 % = kuten ennen. ”Teema ja värit” -kohdan ”Tekstin koko” on erillinen ja lisätään päälle; ”Tiivis”-asetukseen säädetty vasen sarake (välilehti Sarake) pitää oman kokonsa: Tiiviys ei vaikuta siihen. ¦ A belső margókra és a blokkok közötti távolságra hat. 100 % = mint eddig. A „Téma és színek” „Betűméret” beállítása külön marad, és hozzáadódik; a „Tömör” értékre állított bal oszlop (Oszlop fül) megtartja a saját méretét: a Sűrűség nem érinti.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Sinulla ei ole vielä omia muotoja. Luo sellainen kohdassa Asetukset → Muotokuvat ja avatarit → ”＋ Uusi muoto…” tai taulun kohdassa ”Omat muodot”. ¦ Még nincs saját alakzatod. Hozz létre egyet itt: Beállítások → Portrék és avatarok → „＋ Új alakzat…”, vagy egy tábla „Saját alakzatok” részében.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Siirry eteenpäin {time} (säädettävissä kohdassa Asetukset → Katselin ja soitin) ¦ Előreugrás: {time} (állítható itt: Beállítások → Megjelenítő és lejátszó)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Vaaleansininen = kuten ennen · harmaa · pääväri (seuraa mukana, jos vaihdat sen) · seepia · teemasi viivojen väri (✎ Omat teemat) · oma värisi. ¦ Halványkék = mint eddig · szürke · a fő szín (követi, ha megváltoztatod) · szépia · a témád vonalainak színe (✎ Saját témák) · egy saját szín.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Se, mikä näkyy lohkojen takana kaikilla sivuilla. Tausta pysyy hyvin vaaleana, ettei se koskaan häiritse lukemista; paperin väri tulee teemasta. ¦ Ami a blokkok mögött látszik, minden oldalon. A háttér nagyon halvány marad, hogy soha ne zavarja az olvasást; a papír színe a témából jön.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Nämä ovat myös pyöreiden muotokuvien värit (Asetukset → Muotokuvat ja avatarit: valintavalikko, luettelot). Kun muutat ne tässä, ne muuttuvat kaikkialla. ¦ Ezek a kerek portrék színei is (Beállítások → Portrék és avatarok: választómenü, listák). Ha itt módosítod őket, mindenhol megváltoznak.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Tämä edistynyt työkalu ei ole käytössä isovanhempitilassa. ¦ Ez a haladó eszköz nincs benne a nagyszülő módban.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Tiiviys: väljä, normaali tai tiivis (sama asetus kuin Asetukset → Muodot ja koot → Tiiviys; oli jo olemassa) ¦ Sűrűség: szellős, normál vagy tömör (ugyanaz a beállítás, mint Beállítások → Formák és méretek → Sűrűség; már eddig is megvolt)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Paksut viivat erottavat lohkot selvästi (hyödyllistä, jos näet huonosti); ohuet viivat keventävät sivuja, joilla on paljon kehyksiä. Niiden väri noudattaa ”Teema ja värit” -kohdan värejä; oma teema, jolla on omat viivansa (Asetukset → Teema ja värit → Teema), säilyttää ne. ¦ A vastag vonalak jól elválasztják a blokkokat (hasznos, ha rosszul látsz); a vékony vonalak könnyedebbé teszik a keretekkel teli oldalakat. A színük a „Téma és színek” színeit követi; egy saját vonalakkal rendelkező saját téma (Beállítások → Téma és színek → Téma) megtartja a sajátjait.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Se saa ”Teema ja värit” -kohdan päävärin (punaisesta tulee vaaleanpunainen). Täyttä väriä ei voi olla huomaamatta; vaalealla värillä harmaat tekstit ja merkit pysyvät luettavina. ¦ A „Téma és színek” fő színét veszi fel (a pirosból halványpiros lesz). A telt színt lehetetlen nem észrevenni; a halvány szín mellett a szürke szövegek és a jelvények is olvashatók maradnak.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Se on oikeassa yläkulmassa jokaiselle, joka avaa tämän sukupuun (sen paikka: Asetukset → Valikot ja sarake → Yläreunan painikkeet). ¦ Jobbra fent van, mindenkinek, aki megnyitja ezt a családfát (a helye: Beállítások → Menük és oszlop → Felső gombok).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Ei koskaan verkkosivustolla, perheen kanssa jakamisessa, paketeissa, kirjoissa, isovanhempitilassa eikä peleissä. ¦ Soha nem jelenik meg a weboldalon, a családdal való megosztásban, a csomagokban, a könyvekben, a nagyszülő módban és a játékokban.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Laskimen voi avata myös näppäimillä {x} (vaihda kohdassa Asetukset → Pikanäppäimet). Sen paikka yläpainikkeiden joukossa: Asetukset → Valikot ja sarake → Yläreunan painikkeet. ¦ A számológép ezzel is megnyílik: {x} (módosítható itt: Beállítások → Gyorsgombok). A helye a felső gombok között: Beállítások → Menük és oszlop → Felső gombok.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Painikkeiden korkeus ja marginaali: isoihin on helpompi osua, etenkin tabletilla; pienet jättävät enemmän tilaa sisällölle. Kirjainten koko pysyy ”Teema ja värit” -kohdan mukaisena. ¦ A gombok magassága és belső margója: a nagyokat könnyebb eltalálni, főleg táblagépen; a kicsik több helyet hagynak a tartalomnak. A betűk mérete a „Téma és színek” szerinti marad.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ Sama teema päivällä ja yöllä: ”Teema”-luettelosta valittu. ¦ Ugyanaz a téma éjjel-nappal: a „Téma” listában kiválasztott.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Teema: vaalea, tumma tai kellonaikojen mukaan, omat teemasi, pääväri, valittu teksti ja vierityspalkit ¦ A téma: világos, sötét vagy megadott időpontok szerint, a saját témáid, a fő szín, a kijelölt szöveg és a görgetősávok
+Le thème choisi dans la liste « Thème » ¦ ”Teema”-luettelosta valittu teema ¦ A „Téma” listában kiválasztott téma
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Toissijaiset painikkeet (Peruuta, Muokkaa, ＋ Lisää…); pääpainike pysyy aina täytettynä, ”Teema ja värit” -kohdan päävärillä. ¦ A másodlagos gombok (Mégse, Szerkesztés, ＋ Hozzáadás…); a fő gomb mindig kitöltött marad, a „Téma és színek” fő színével.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ ”Teema”-luettelossa tarjottavat teemat: merkitse näytettävät ja järjestä ne vetämällä ⠿ (tai ↑ ↓). Sovelluksen omia teemoja ei voi poistaa: poista niiden merkintä, niin ne piiloutuvat. Omia teemojasi (★, kohdassa ”✎ Omat teemat”) voi muokata, nimetä uudelleen, monistaa ja viedä. ¦ A „Téma” listában felkínált témák: pipáld ki a megjelenítendőket, és rendezd őket a ⠿ húzásával (vagy ↑ ↓). Az alkalmazás témái nem törölhetők: vedd ki a pipát, hogy elrejtsd őket. A sajátjaid (★, a „✎ Saját témák” között) szerkeszthetők, átnevezhetők, megkettőzhetők, exportálhatók.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Henkilöiden ja eläinten korttien viivat, varjot ja kulmat: lohkot, painikkeet, kentät. Muu sovellus ei muutu; värit ja fontti pysyvät ”Teema ja värit” -kohdan mukaisina. ¦ A személyek és állatok adatlapjainak vonalai, árnyékai és sarkai: blokkok, gombok, mezők. Az alkalmazás többi része nem változik; a színek és a betűtípus a „Téma és színek” szerintiek maradnak.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Kahden osion väli on kaksi kertaa kahden lohkon väli: se seuraa asetusta A2 Tiheys. Nauha saa ”Teema ja värit” -kohdan päävärin, joka on aina etusijalla. ¦ Két szakasz között kétszer akkora a távolság, mint két blokk között: az A2 Sűrűség beállítást követi. A szalag a „Téma és színek” fő színét veszi fel, amely mindig elsőbbséget élvez.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Videoeditointi, ääni, kuvankäsittely, taitto, piirtäminen, esitys, taulukkolaskenta, tekstinkäsittely, verkkosivusto…: omat näppäimesi, työkalu kerrallaan. ¦ Vágás, hang, retusálás, tördelés, rajz, prezentáció, táblázatkezelő, szövegszerkesztő, weboldal…: a saját billentyűid, eszközönként.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ Opastettua kierrosta ei ole isovanhempitilassa: palaa täyteen tilaan (painike ylhäällä), sitten ❓ Ohje → ”▶ Opastettu kierros”. ¦ Nagyszülő módban nincs vezetett bejárás: térj vissza a teljes módba (gomb fent), majd ❓ Súgó → „▶ Vezetett bejárás”.
+Pas en mode consultation ni en mode grand-parent. ¦ Ei selaustilassa eikä isovanhempitilassa. ¦ Megtekintő módban és nagyszülő módban nem érhető el.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Henkilölle, joka ei vielä ole tietokannassa, tai kun haluat lähteä liikkeelle kortista ja muuttaa jonkin yksityiskohdan. Sivustot avautuvat selaimessasi; niiden valinta ja järjestys säädetään kohdassa Asetukset → Henkilöiden ja eläinten kortit → Internet. ¦ Olyan személyhez, aki még nincs benne az adatbázisban, vagy ha egy adatlapból indulnál ki, és megváltoztatnál egy részletet. Az oldalak a böngésződben nyílnak meg; a kiválasztásuk és a sorrendjük itt állítható: Beállítások → Személyek és állatok adatlapjai → Internet.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Vie korkeutta; ilman valokuvaa nauha saa päävärin (Asetukset → Teema ja värit). ¦ Több helyet foglal magasságban; fénykép nélkül a szalag a fő színt veszi fel (Beállítások → Téma és színek).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Teemat, väri, typografia, valikoiden järjestys ja luetteloiden järjestys. Kaikki säilytetään tässä selaimessa. ¦ Témák, szín, tipográfia, a menük és a listák sorrendje. Minden ebben a böngészőben marad meg.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Säädä ne kohdassa Asetukset → Henkilöiden ja eläinten kortit → Internet. ¦ Állítsd be őket itt: Beállítások → Személyek és állatok adatlapjai → Internet.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Asetus tallennettu kaikille korteille (poikkeus mahdollinen kohdassa Asetukset → Henkilöiden ja eläinten kortit → Internet). ¦ A beállítás minden adatlaphoz elmentve (kivétel megadható itt: Beállítások → Személyek és állatok adatlapjai → Internet).
+Selon le thème ¦ Teeman mukaan ¦ A téma szerint
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Teema ”{name}” luotu: se on ”Teema”-luettelossa, kohdassa ”✎ Omat teemat”. ¦ A(z) „{name}” téma létrehozva: a „Téma” listában, a „✎ Saját témák” között találod.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Teema ”{name}” tuotu: valitse se ”Teema”-luettelosta. ¦ A(z) „{name}” téma importálva: válaszd ki a „Téma” listában.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Teema määrää koko sovelluksen värit: päävärin, sivun, paneelien, korttien ja niiden otsakkeiden taustan, tekstin sekä ympäröivät viivat (väri ja paksuus). Luo omasi olemassa olevan teeman pohjalta: se lisätään ”Teema”-luetteloon, kohtaan ”✎ Omat teemat”. ¦ A téma az egész alkalmazás színeit határozza meg: a fő színt, az oldal, a panelek, a kártyák és a kártyafejlécek hátterét, a szöveget és a körülvevő vonalakat (szín és vastagság). Készíts sajátot egy meglévő témából: bekerül a „Téma” listába, a „✎ Saját témák” közé.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Päävärinen kaista (”Teema ja värit” -kohdan väri), otsikko valkoisella. ¦ Egy sáv a fő színben (a „Téma és színek” színe), fehér címmel.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Valokuva tekee kortista elävän. Ilman sitä nimikirjaimet tulevat sen tilalle (nauha saa ”Teema ja värit” -kohdan päävärin). ¦ Egy fénykép élővé teszi az adatlapot. Nélküle a monogram kerül a helyére (a szalag a „Téma és színek” fő színét veszi fel).
+le thème, la couleur principale, la police, la taille du texte… ¦ teema, pääväri, fontti, tekstin koko… ¦ a téma, a fő szín, a betűtípus, a szövegméret…
+tes thèmes et leur ordre ¦ omat teemasi ja niiden järjestys ¦ a témáid és a sorrendjük
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Tiedosto valmis: kohteita {n} (puustasi {p}) ¦ 📤 A fájl elkészült: {n} elem ({p} a családfádból)
+📤 Partager « {n} » ¦ 📤 Jaa ”{n}” ¦ 📤 „{n}” megosztása
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Hallitse teemoja ({n}) ¦ ⚙️ Témák kezelése ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Henkilö nro 1 (Sosa 1): <b>{name}</b>{why}. Valitaksesi toisen: Asetukset → Henkilöiden ja eläinten kortit → Numerot ja lukko. ¦ ⭐ 1. számú személy (Sosa 1): <b>{name}</b>{why}. Másik választásához: Beállítások → Személyek és állatok adatlapjai → Számok és zár.
+📤 Partager, imprimer — « {name} » ¦ 📤 Jaa, tulosta — ”{name}” ¦ 📤 Megosztás, nyomtatás — „{name}”
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Korit → 📤 Jaa → Lähetä perhesivuston tilille ¦ 🧺 Kosarak → 📤 Megosztás → Küldés a családi webhely egyik fiókjának
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Ei henkilöä nro 1 (Sosa): valitse hänet kohdassa Asetukset → Henkilöiden ja eläinten kortit → Numerot ja lukko. ¦ Nincs 1. számú személy (Sosa): válaszd ki itt: Beállítások → Személyek és állatok adatlapjai → Számok és zár.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Ei henkilöä nro 1 (Sosa): valitse hänet ensin (Asetukset → Henkilöiden ja eläinten kortit → Numerot ja lukko). ¦ Nincs 1. számú személy (Sosa): előbb válaszd ki (Beállítások → Személyek és állatok adatlapjai → Számok és zár).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Valitse ensin de cujus (Sosa nro 1): Asetukset → Henkilöiden ja eläinten kortit → Numerot ja lukko. ¦ Előbb válaszd ki a próbanduszodat (Sosa 1.): Beállítások → Személyek és állatok adatlapjai → Számok és zár.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Lohko järjestetään kuten muutkin: Asetukset → Henkilöiden ja eläinten kortit → Osiot ja lohkot. ¦ A blokk ugyanúgy rendezhető, mint a többi: Beállítások → Személyek és állatok adatlapjai → Szakaszok és blokkok.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Perintökansioita ei näytetä selaustilassa eikä isovanhempitilassa. ¦ A hagyatéki dossziék nem jelennek meg megtekintő módban és nagyszülő módban.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Välilehti ”🐾 Eläinten seuranta” on piilotettu. Näytä se: Asetukset → Valikot ja sarake → Valikko. ¦ A „🐾 Állatok követése” fül rejtve van. Megjelenítéséhez: Beállítások → Menük és oszlop → Menü.
+Ouvrir les réglages (Thème et couleurs) ¦ Avaa asetukset (Teema ja värit) ¦ Beállítások megnyitása (Téma és színek)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Useita käyttötarkoituksia yhtä aikaa: Asetukset → Valikot ja sarake → Näytettävät näkymät. ¦ Több használati mód egyszerre: Beállítások → Menük és oszlop → Megjelenített képernyők.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Voit muuttaa mieltäsi: Asetukset → Valikot ja sarake → Näytettävät näkymät → ”⚖️ Mihin kansiot tallennetaan”. Jo avatut kansiot eivät siirry itsestään. ¦ Később meggondolhatod magad: Beállítások → Menük és oszlop → Megjelenített képernyők → „⚖️ Hová kerüljenek az ügyek”. A már megnyitott ügyek maguktól nem kerülnek át.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ ”Omat sivustoni” kohdassa Hae internetistä (Asetukset → Henkilöiden ja eläinten kortit → Internet) ¦ A „Saját oldalaim” a „Keresés az interneten” alatt (Beállítások → Személyek és állatok adatlapjai → Internet)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Mitään ei ole lyöty lukkoon: Asetukset → Valikot ja sarake → Näytettävät näkymät. ¦ ℹ️ Semmi sincs kőbe vésve: Beállítások → Menük és oszlop → Megjelenített képernyők.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Lentojen seuranta: ilman avainta 500 pyyntöä päivässä. Ilmaisella avaimella saa enemmän. ¦ Repülőjáratok követése: kulcs nélkül napi 500 kérés. Egy ingyenes kulccsal több jár.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Sivustolla adsb.lol/mmb: luo oma avaimesi. Otsakkeen nimi: x-api-key. ¦ Az adsb.lol/mmb oldalon: hozd létre a kulcsodat. A fejléc neve: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Kirjaudu Mapillaryyn, avaa ”Developers”, rekisteröi sovellus: kopioi ”Client Token” (MLY|…). Sinun täytyy olla vähintään 16-vuotias. ¦ Jelentkezz be a Mapillary oldalára, nyisd meg a „Developers” részt, regisztrálj egy alkalmazást: másold ki a „Client Token” értéket (MLY|…). Legalább 16 évesnek kell lenned.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ CC BY-SA -valokuvat (ellei Mapillary toisin mainitse) ¦ CC BY-SA fényképek (hacsak a Mapillary mást nem jelez)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Julkisen palvelimen maksullinen avain tai oma palvelimesi, ilmainen ja ilman avainta ¦ A nyilvános szerver fizetős kulcsa, vagy a saját szervered, ingyen és kulcs nélkül
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Julkinen palvelin: osta avain osoitteesta portal.libretranslate.com. Oma palvelimesi: pelkkä osoite riittää, ei avainta. ¦ Nyilvános szerver: vegyél kulcsot a portal.libretranslate.com oldalon. A saját szervered: elég a címe, kulcs nélkül.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Lähetykset ja vastaukset säilytetään 30 päivää väärinkäytösten valvontaa varten (paitsi ”nollasäilytys” tai lakisääteinen velvoite) ¦ A küldött adatokat és a válaszokat 30 napig őrzik a visszaélések figyelése céljából (kivéve „nulla adatmegőrzés” vagy törvényi kötelezettség esetén)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Tilauksestasi riippuen lähetyksiäsi voidaan käyttää koulutukseen: tarkista ja kiellä se Mistral-tililläsi. ”labs”-mallit saattavat aina käyttää niitä: sovellus jättää ne pois. ¦ A díjcsomagodtól függően az általad küldött adatok felhasználhatók tanításra: ellenőrizd, és tiltsd le a Mistral-fiókodban. A „labs” modellek mindig felhasználhatják őket: az alkalmazás kihagyja ezeket.
+Remis en place ¦ Palautettu paikalleen ¦ Visszatéve a helyére
+📎 Une photo de l’acte (facultatif) ¦ 📎 Valokuva asiakirjasta (valinnainen) ¦ 📎 Egy fénykép a bejegyzésről (nem kötelező)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Eläin: lisääntyminen (kiima, pentue, muninta, lypsy) ¦ 🐣 Állat: szaporodás (tüzelés, alom, tojásrakás, fejés)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Eläin: arki (ikä, lenkit, koulutus, hoito, ilmoitusjuliste) ¦ 🏡 Állat: mindennapok (életkor, séták, nevelés, felügyelet, plakát)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Tumma teema vaihtaa koko sovelluksen tummaan tilaan (vaaleat tekstit tummalla pohjalla), kuten teema ”Tumma”. ¦ A sötét téma az egész alkalmazást sötét módba kapcsolja (világos szöveg sötét háttéren), mint a „Sötét” téma.
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Katukuvat paikan tai talon läheltä. Lähtee: sijainti. ¦ Utcaképek egy hely vagy egy ház közelében. Kimegy: egy pozíció.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Nimi ja kuvake näkyvät yläpalkissa. Välilehden voi järjestää tai piilottaa muiden joukossa: Asetukset → Valikot ja sarake → Valikko. ¦ A név és az ikon a felső sávban jelenik meg. Ha a fület a többi között szeretnéd elhelyezni vagy elrejteni: Beállítások → Menük és oszlop → Menü.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Tämä vihko on lukittu: avaa se varasalasanallasi tai palautusarkillasi (Asetukset → Automaattinen varmuuskopio). Mitään ei muutettu. ¦ Ez a füzet zárolva van: nyisd meg a helyreállító jelszavaddal vagy a lapoddal (Beállítások → Automatikus biztonsági mentés). Semmi sem változott.
+Le parcours scolaire ¦ Koulunkäynti ¦ Iskolai évek
+Valeur des objets ¦ Esineiden arvo ¦ A tárgyak értéke

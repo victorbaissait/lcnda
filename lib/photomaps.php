@@ -1024,6 +1024,7 @@ function pm_upload(PDO $pdo, array $post, ?array $files): never
                 $target = MEDIA_DIR . '/' . $stored . '.jpg';
                 $cmd = str_ends_with($bin, 'sips') ? escapeshellarg($bin) . ' -s format jpeg ' . escapeshellarg($tmp) . ' --out ' . escapeshellarg($target) : escapeshellarg($bin) . ' ' . escapeshellarg($tmp . '[0]') . ' ' . escapeshellarg($target);
                 $o = []; $code = 1; exec($cmd . ' 2>&1', $o, $code);
+                if ($code === 0 && is_file($target)) { require_once __DIR__ . '/photo_originaux.php'; po_keep($pdo, $tmp, $stored . '.jpg', 'heic', $label, 'heic'); }
                 if ($code !== 0 || !is_file($target)) { @unlink($target); $refused[] = ['name' => $label, 'reason' => 'conversion HEIC impossible']; continue; }
                 $file = $stored . '.jpg'; $kind = 'image';
             } else {

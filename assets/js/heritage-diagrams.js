@@ -263,10 +263,19 @@
                 {key: 'size', type: 'radio', value: 'fit', choices: [['fit', 'Ajuster à la page'], ['real', 'Taille réelle']]}],
             html: c => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(name)}</title><style>body{margin:0;font:11px/1.4 system-ui,sans-serif;color:#111}.dg svg{display:block;margin:0 auto;${c.size === 'fit' ? `width:100%;height:auto;max-height:${Math.round((c.pageMm[1] - 24) * (c.data ? 0.62 : 0.97))}mm` : ''}}table{border-collapse:collapse;margin:6mm auto 0;break-inside:auto}caption{font-weight:700;text-align:left;padding:2px 0}th,td{border:1px solid #bbb;padding:2px 6px;text-align:left}th{background:#f2f3f5}</style></head><body><div class="dg">${c.legend ? full : bare}</div>${c.data ? table() : ''}</body></html>`});
     }
+    /** un nom de vivant ou de fiche confidentielle tapé dans ce qui sort : on prévient (heritage.js, titreGarde) */
+    async function titreOk(name, spec) {
+        if (!ext.titreGarde) return true;
+        // tout ce qui a été tapé dans les réglages (titre, sous-titre, notes, étiquettes) ; les noms tirés des fiches suivent leurs propres règles
+        const typed = [name, spec?.title], walk = (v, d) => { if (typeof v === 'string') { if (v.length < 2000 && !v.startsWith('data:')) typed.push(v); } else if (v && typeof v === 'object' && d < 4) Object.values(v).forEach(x => walk(x, d + 1)); };
+        walk(spec?.o, 0);
+        return ext.titreGarde(typed);
+    }
     async function exportAs(fmt, name, spec, o = {}) {
         if (fmt === 'csv' || fmt === 'json') spec = await sansVivants(spec); // les autres formats : resolveLive
         if (R().KINDS[spec.kind]?.logExport) post('access_note', {what: 'map_export', kind: spec.kind, format: fmt}).catch(() => {}); // 📜 Qui a vu quoi : une carte exportée (lib/verrou.php)
         const shared = await resolveLive(spec, {share: true}); let svg = drawSpec(shared, {exp: true}); // ce qui sort de l'app : figé, sans les vivants (♿ avec la phrase, si elle va dans les exports)
+        if (!await titreOk(name, spec)) return;
         if (o.fields?.theme === 'screen' && ext.diagramTheme?.exportSvg) { try { svg = ext.diagramTheme.exportSvg(svg); } catch (e) { console.error(e); } } // 🌗 « À l’export : comme à l’écran » (heritage-diagram-theme-survol.js) ; sinon clair, pour imprimer
         if (window.LCNDA_FONTS?.embedSvg) svg = await window.LCNDA_FONTS.embedSvg(svg); // 🔤 une police embarquée (Très lisible, OpenDyslexic) mise dans le fichier
         if (fmt === 'svg') return download(new Blob([svg], {type: 'image/svg+xml'}), o.filename || fileName(name) + '.svg');
@@ -287,6 +296,7 @@
         // 🌐 Page web (.html), 📐 atelier de mise en page, 🌗 « À l’export : clair / comme à l’écran » (heritage-diagram-theme-survol.js)
         let more = null; try { more = ext.diagramExportExtra ? ext.diagramExportExtra({name, getSpec, fileName: fileName(name)}) : null; } catch (e) { console.error(e); }
         UI.openExportDialog({title: name || 'Diagramme', defaultName: fileName(name), quality: 192, value, saveCopy: !!A().importMediaFile, fields: more?.fields || [],
+            gate: async () => titreOk(name, getSpec()),
             preview: async () => { const box = document.createElement('div'); box.className = 'h-dg-svg'; box.innerHTML = drawSpec(await resolveLive(getSpec(), {share: true})); return box; },
             formats: [{id: 'png', run: run('png')}, {id: 'jpg', run: run('jpg')}, {id: 'svg', hint: 'net à toutes les tailles', run: run('svg')},
                 {id: 'pdf', hint: i18n('par l’impression : « Enregistrer en PDF »'), ext: '', quality: false, run: run('print')}, {id: 'print', quality: false, run: run('print')},
@@ -522,7 +532,7 @@
         else if (id) { const d = await get(id); if (!d) return toast('Diagramme introuvable.', 'error');
             // 📈 un de mes graphiques posé ici : on le modifie dans l'Éditeur de graphiques (il se met à jour partout)
             if (followId(d.spec)) { document.querySelectorAll('dialog[open]').forEach(x => { try { x.close(); } catch (_) {} }); if (ext.editMyGraph) ext.editMyGraph(followId(d.spec)); return null; }
-            rec = {id: d.id, name: d.name, spec: specOf(d), links: clone(d.links || [])}; }
+            rec = {id: d.id, rev: d.rev || '', name: d.name, spec: specOf(d), links: clone(d.links || [])}; }
         else {
             const t = kind ? {kind} : await chooseType(host ? {host} : {}); if (!t) return null;
             if (t.fromData) startData = {src: 'list'};
@@ -855,7 +865,7 @@
         const close = async () => { if (dirty && !await A().confirmBox('Fermer sans enregistrer les changements ?', {title: 'Changements non enregistrés', okLabel: 'Fermer sans enregistrer', danger: true})) return; dlg.close(); dlg.remove(); onClose?.(); };
         if (!inline) { dlg.addEventListener('cancel', e => { if (e.target !== dlg) return; e.preventDefault(); close(); }); dlg.querySelector('[data-dg-close]').addEventListener('click', close); }
         else {
-            dlg.querySelector('[data-dg-back]').addEventListener('click', async () => { if (dirty) await saveInline(); onBack?.(); });
+            dlg.querySelector('[data-dg-back]').addEventListener('click', async () => { if (dirty) await saveInline(true); onBack?.(); });
             dlg.querySelector('[data-dg-undo]').addEventListener('click', () => travel(-1)); dlg.querySelector('[data-dg-redo]').addEventListener('click', () => travel(1));
             // ⌘Z / ⇧⌘Z dans l'éditeur : son ↶ ↷, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js,
             // écouté sur document en capture : il passait avant et ne défaisait rien du diagramme) ; data-own-undo : le ⌘Z du menu aussi
@@ -871,14 +881,19 @@
         dlg.querySelector('[data-dg-name]').addEventListener('input', e => { rec.name = e.target.value; dirty = true; showStatus(); touched(); onRename?.(rec.name); });
         dlg.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); dlg.querySelector('[data-dg-save]').click(); } });
         /** 📈 l'enregistrement tout seul (onglet Diagrammes) : la fenêtre reste ouverte ; un nouveau reçoit son numéro (onCreated) */
-        async function saveInline() {
+        const lu = A().versionLue(rec.rev); // 🔁 le même diagramme dans deux fenêtres
+        const putDg = (auto, body, reopen) => lu.save({auto, id: () => rec.id || 0, name: () => body.name, send: (i, n, more) => post('save_diagram', {...body, id: i, name: n, ...more}),
+            adopt: (i, n) => { rec.id = Number(i); rec.name = n; const el = dlg.querySelector('[data-dg-name]'); if (el) el.value = n; onRename?.(n); onCreated?.(rec.id); },
+            reopen: async () => { const keep = rec.id; dirty = false; await list(true); reopen(keep); }});
+        async function saveInline(asked = false) {
             clearTimeout(autoT); if (!inline) return;
             if (saving) { await saving; if (!dirty) return; }
-            const v0 = ver, wasNew = !rec.id;
+            const v0 = ver, wasNew = !rec.id; let stopped = false; // question fermée sans choisir : on ne relance pas l'envoi tout seul
             saving = (async () => {
                 try {
                     const {kind: k, ...rest} = spec;
-                    const r = await post('save_diagram', {id: rec.id || 0, name: rec.name.trim() || spec.o?.title || 'Mon diagramme', kind: k, spec: ext.course?.slim ? ext.course.slim(rest) : rest, links: rec.links.map(l => ({type: l.type, id: l.id}))});
+                    const r = await putDg(!asked, {name: rec.name.trim() || spec.o?.title || 'Mon diagramme', kind: k, spec: ext.course?.slim ? ext.course.slim(rest) : rest, links: rec.links.map(l => ({type: l.type, id: l.id}))}, keep => openDiagram(keep));
+                    if (!r) { stopped = true; return; }
                     rec.id = Number(r.result?.id || r.id || rec.id); dirty = ver !== v0;
                     await list(true); refreshEmbeds(rec.id);
                     showStatus();
@@ -887,9 +902,9 @@
                 } catch (e) { toast(e.message, 'error'); }
             })();
             await saving; saving = null;
-            if (dirty) { clearTimeout(autoT); autoT = setTimeout(() => saveInline(), 800); }
+            if (dirty && !stopped) { clearTimeout(autoT); autoT = setTimeout(() => saveInline(), 800); }
         }
-        rec.flush = () => (dirty ? saveInline() : Promise.resolve());
+        rec.flush = () => (dirty ? saveInline(true) : Promise.resolve());
         dlg.querySelectorAll('[data-dg-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.dgTab; paint(); }));
         dlg.querySelector('[data-dg-type]').addEventListener('click', async () => {
             const t = await chooseType({current: spec.kind, title: 'Changer de type'}); if (!t) return;
@@ -915,11 +930,12 @@
         window.LCNDA_UI?.onPrintKey?.(dlg, () => printSpec(rec.name || spec.o?.title || 'Diagramme', spec)); // L1 : ⌘P
         dlg.querySelector('[data-dg-save]').addEventListener('click', async () => {
             if (local) { dirty = false; dlg.close(); dlg.remove(); try { local(clone(spec), rec.name); } catch (e) { console.error(e); } return; }
-            if (inline) return saveInline();
+            if (inline) return saveInline(true);
             const btn = dlg.querySelector('[data-dg-save]'), now = () => JSON.stringify([spec, rec.name, rec.links]), sent = now(); btn.disabled = true;
             try {
                 const {kind: k, ...rest} = spec;
-                const r = await post('save_diagram', {id: rec.id || 0, name: rec.name.trim() || spec.o.title || 'Mon diagramme', kind: k, spec: ext.course?.slim ? ext.course.slim(rest) : rest, links: rec.links.map(l => ({type: l.type, id: l.id}))});
+                const r = await putDg(false, {name: rec.name.trim() || spec.o.title || 'Mon diagramme', kind: k, spec: ext.course?.slim ? ext.course.slim(rest) : rest, links: rec.links.map(l => ({type: l.type, id: l.id}))}, keep => { dlg.close(); dlg.remove(); openDiagram(keep); });
+                if (!r) return;
                 rec.id = Number(r.result?.id || r.id || rec.id);
                 await list(true); refreshEmbeds(rec.id); liveMem.clear();
                 if (now() !== sent) { dirty = true; showStatus(); onSave?.(rec.id); afterSave(rec.id); return; } // changé pendant l'envoi : la fenêtre reste ouverte, rien n'est perdu

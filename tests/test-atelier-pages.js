@@ -21,6 +21,7 @@ const http = require('http');
 let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+const glisser = require('./lib/glisser.js');
 const SHOTS = process.env.SHOTS || '';
 
 let fails = 0;
@@ -123,7 +124,7 @@ echo json_encode(['ok' => 1]);`, {TX_SOLO: SOLO, TX_SOLO_DATA: JSON.stringify({z
         });
         await t('l’ordre en glissant ⠿, puis ↶ Annuler', async () => {
             const grip = id => p.locator(`#workspace [data-ong-pages] [data-mp-id="${id}"] .dpg-grip`);
-            await grip(4).dragTo(p.locator('#workspace [data-ong-pages] [data-mp-id="2"]'), {targetPosition: {x: 20, y: 4}}); await sleep(700);
+            await glisser(p, grip(4), '#workspace [data-ong-pages] [data-mp-id="2"]', {x: 20, y: 4}); await sleep(700);
             assert.deepEqual((await pagesOf(1)).map(x => x[0]), [1, 4, 2, 3]);
             await undoLast('Ordre'); assert.deepEqual((await pagesOf(1)).map(x => x[0]), [1, 2, 3, 4]);
             // et au menu ⋯ (clic droit sur la ligne) : Descendre

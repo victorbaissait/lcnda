@@ -333,7 +333,7 @@
         const afterOptions = [['', 'à la fin (avant Réglages)'], ...Object.entries(app.appModules).filter(([k]) => !['jeu', 'maintenance'].includes(k)).map(([k, v]) => [k, 'après « ' + v[1] + ' »'])];
         const paint = () => {
             const known = new Map(catalog());
-            app.$('#workspace').innerHTML = `<section class="page collection-page h-ct-editor">${header('ÉDITEUR D’ONGLETS', existing ? `Modifier « ${t.name || 'Mon onglet'} »` : 'Nouvel onglet', 'Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Apparence → « Ordre du menu principal ».', '<button type="button" class="button secondary" data-ct-back>← Retour</button>')}
+            app.$('#workspace').innerHTML = `<section class="page collection-page h-ct-editor">${header('ÉDITEUR D’ONGLETS', existing ? `Modifier « ${t.name || 'Mon onglet'} »` : 'Nouvel onglet', 'Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu.', '<button type="button" class="button secondary" data-ct-back>← Retour</button>')}
                 <section class="maintenance-panel"><h3>1. L’onglet</h3><div class="form-grid">
                     <label>Nom<input data-ct="name" value="${esc(t.name || '')}" maxlength="40" placeholder="Ma Bretagne"></label>
                     <label>Icône<input data-ct="icon" value="${esc(t.icon || '')}" maxlength="16" class="h-be-icon" placeholder="🗂️"></label>

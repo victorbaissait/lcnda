@@ -36,6 +36,7 @@
 .mc-group-head h3 small { color: var(--muted, #777); font-weight: 400; margin-left: .25rem; }
 .mc-list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: 2px; }
 .mc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 14rem) auto; align-items: center; gap: .6rem; padding: .4rem .3rem; border-top: 1px solid var(--line, #eee); }
+.mc-row > .button { justify-self: end; } /* « ↗ Y aller » : à sa largeur, pas étiré sur toute la colonne */
 .mc-name { display: grid; min-width: 0; }
 .mc-name small { color: var(--muted, #777); font-size: .75rem; overflow-wrap: anywhere; }
 .mc-val { color: var(--muted, #666); font-size: .85rem; overflow-wrap: anywhere; }

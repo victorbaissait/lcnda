@@ -11,7 +11,7 @@
  * 🗺 Carte / 📍 GPS (communes ou coordonnées), ⤓ Exporter (cases protégées contre les formules), 🧺 Prendre… / Mettre dans…,
  * 📎 Insérer une info, 👤 noms reliés aux fiches (colonne « personne »).
  * Gérer (barre de la liste) : ✎ Modifier (nom, icône, source, colonnes), ＋ Ajouter une ligne, ⤒ Remplacer par un fichier, ＋ Ajouter un fichier
- * un fichier (fusion), ⇪ Partager (fichier, après confirmation), 🗑 Supprimer — chaque fois ↶ Annuler.
+ * un fichier (fusion), 📤 Partager (après confirmation, en fichier), 🗑 Supprimer — chaque fois ↶ Annuler.
  * Gardée dans la base (lib/listes_perso.php : tables ulist_lists, ulist_rows) ; en consultation, lecture seule.
  * API : LCNDA_EXT.listesPerso = {create({rows | file | text | url, name, source, licence, source_url}), open(id), lists(), reload(id), listBar}
  * Calcul : app-listes-perso-core.js. Essai : tests/test-listes-perso.js
@@ -326,7 +326,7 @@
             <button type="button" class="ui-listbar-btn" data-lpx-act="add">＋ ${esc(T('Ajouter une ligne'))}</button>
             <button type="button" class="ui-listbar-btn" data-lpx-act="replace">⤒ ${esc(T('Remplacer par un fichier'))}</button>
             <button type="button" class="ui-listbar-btn" data-lpx-act="merge">＋ ${esc(T('Ajouter un fichier'))}</button>
-            <button type="button" class="ui-listbar-btn" data-lpx-act="share">⇪ ${esc(T('Partager'))}</button>
+            <button type="button" class="ui-listbar-btn" data-lpx-act="share">📤 ${esc(T('Partager'))}</button>
             <button type="button" class="ui-listbar-btn lpx-danger" data-lpx-act="delete">🗑 ${esc(T('Supprimer'))}</button>`;
         const anchor = page.querySelector('.ld-source') || page.querySelector('.ld-saved');
         if (anchor) anchor.after(bar); else page.prepend(bar);

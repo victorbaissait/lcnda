@@ -420,7 +420,7 @@ function tc_walk(PDO $pdo, int $start, string $dir, int $gens): array
         foreach (array_chunk($front, 500) as $chunk) {
             $in = implode(',', array_map('intval', $chunk));
             $sql = $dir === 'asc'
-                ? "SELECT f.partner1_id AS id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id IN ($in) UNION SELECT f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id IN ($in)"
+                ? "SELECT f.partner1_id AS id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id IN ($in) AND COALESCE(fc.relation_to_partner1,'') NOT IN ('step','foster') UNION SELECT f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id IN ($in) AND COALESCE(fc.relation_to_partner2,'') NOT IN ('step','foster')"
                 : "SELECT fc.child_id AS id FROM families f JOIN family_children fc ON fc.family_id=f.id WHERE f.partner1_id IN ($in) OR f.partner2_id IN ($in)";
             foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN) as $id) { $id = (int) $id; if ($id && !isset($seen[$id])) { $seen[$id] = true; $next[] = $id; } }
         }
@@ -1110,7 +1110,7 @@ function tc_search_data(PDO $pdo, array $g): array
     foreach ($groups as &$gr) { $gr['icon'] = $labels[$gr['key']][0]; $gr['label'] = tc_t($labels[$gr['key']][1]); }
     unset($gr);
     $skip = array_values(array_map(static fn($l) => tc_t($l), array_keys($skipped))); // (noms traduits)
-    $out = ['ok' => true, 'sentence' => tc_sentence($ast, $o, $chips), 'chips' => $chips, 'terms' => array_values(array_map(static fn($k) => ['rx' => tc_term_rx($terms[$k], $o)], array_keys($posRx))),
+    $out = ['ok' => true, 'sentence' => tc_sentence($ast, $o, $chips), 'chips' => $chips, 'terms' => array_values(array_map(static fn($k) => ['rx' => tc_term_rx(['v' => function_exists('vis_guest_words') ? vis_guest_words((string) $terms[$k]['v']) : $terms[$k]['v']] + $terms[$k], $o)], array_keys($posRx))),
         'groups' => array_values($groups), 'skipped' => $skip, 'kiosk' => $kiosk, 'parts' => $o['parts'], 'part' => $only, 'index' => (bool) $fts,
         'ver' => tc_data_version($pdo) . ($kiosk ? 'k' : '') . (function_exists('i18n_lang') ? i18n_lang() : ''), 'ms' => (int) round((microtime(true) - $t0) * 1000)];
     if ($want('data')) { $out['data_pending'] = $dataPending; }

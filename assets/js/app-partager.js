@@ -42,7 +42,7 @@
             'Réglages → 🖧 Plusieurs ordinateurs', () => (ext.openReseauLocal ? ext.openReseauLocal() : tab('reseau_local'))],
         ['panier', '🧺', 'Envoyer un panier', 'à un compte de l’app',
             'Tu mets des fiches, des photos ou des sources dans un panier, puis tu l’envoies à un compte du site familial.',
-            '🧺 Paniers → ⇪ Partager → Envoyer à un compte du site familial', () => (ext.connexions?.openBasketView ? ext.connexions.openBasketView() : A().setModule('paniers'))],
+            '🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial', () => (ext.connexions?.openBasketView ? ext.connexions.openBasketView() : A().setModule('paniers'))],
         ['colis', '📦', 'Un colis', 'à quelqu’un qui a l’app',
             'Un recueil, des photos, des vidéos, des textes, un panier… avec les vrais fichiers, dans un ou plusieurs fichiers .lcnda-colis à donner par clé USB ou par mail. Rien ne part par Internet.',
             'Réglages → 📤 Partager → 📦 Colis', () => (ext.colis?.openPage ? ext.colis.openPage() : tab('colis'))],

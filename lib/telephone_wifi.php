@@ -545,7 +545,7 @@ function tw_purge(PDO $pdo, ?array $set = null): int
     $s->execute([$limit, $t - TW_TRASH_DAYS * 86400]);
     $n = 0;
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        if ($r['status'] === 'deleted') { tw_unlink_files((string) $r['file']); ct_forget($pdo, (int) $r['id']); }
+        if ($r['status'] === 'deleted') { tw_unlink_files((string) $r['file']); ct_forget($pdo, (int) $r['id']); require_once __DIR__ . '/photo_originaux.php'; po_drop($pdo, (string) $r['file']); }
         else { @unlink(tw_dir() . '/' . preg_replace('/\.[a-z]+$/', '-v.jpg', (string) $r['file'])); }
         $pdo->prepare('DELETE FROM phone_inbox WHERE id=?')->execute([(int) $r['id']]);
         $n++;
@@ -619,6 +619,7 @@ function tw_link(PDO $pdo, array $set, array $ids, string $kind, int $target, bo
                     $pdo->prepare('UPDATE photo_media_geo SET lat=?, lon=?, taken_at=? WHERE media_id=?')->execute([$lat, $lon, (string) $r['taken_at'], $mid]);
                 } catch (Throwable $_) {}
             }
+            require_once __DIR__ . '/photo_originaux.php'; po_rename($pdo, (string) $r['file'], $dest); // son original (photo tournée) la suit
             $pdo->prepare("UPDATE phone_inbox SET status='linked', linked_ts=?, media_id=?, link_kind=?, link_id=?, file=? WHERE id=?")->execute([tw_now(), $mid, $kind, $target, $r['file'], $id]);
             tw_log($pdo, 'tw_relie', $kind, $kind === 'visit' ? null : $target, $label, 'photo');
             $done[] = ['id' => (int) $id, 'media_id' => $mid];
@@ -645,7 +646,7 @@ function tw_unlink(PDO $pdo, array $ids): int
         $s = $pdo->prepare("SELECT * FROM phone_inbox WHERE id=? AND status='linked'"); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
         if (!$r || !tw_file_ok((string) $r['file'])) { continue; }
         $m = $pdo->prepare('SELECT filename FROM media WHERE id=?'); $m->execute([(int) $r['media_id']]); $fn = basename((string) $m->fetchColumn());
-        if ($fn !== '' && preg_match('/^[a-f0-9]{32}\.(jpg|png|webp|avif)$/', $fn) && is_file(MEDIA_DIR . '/' . $fn)) { @rename(MEDIA_DIR . '/' . $fn, tw_dir() . '/' . $r['file']); }
+        if ($fn !== '' && preg_match('/^[a-f0-9]{32}\.(jpg|png|webp|avif)$/', $fn) && is_file(MEDIA_DIR . '/' . $fn)) { @rename(MEDIA_DIR . '/' . $fn, tw_dir() . '/' . $r['file']); require_once __DIR__ . '/photo_originaux.php'; po_rename($pdo, $fn, (string) $r['file']); }
         $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([(int) $r['media_id']]);
         try { $pdo->prepare('DELETE FROM photo_media_geo WHERE media_id=?')->execute([(int) $r['media_id']]); } catch (Throwable $_) {}
         $pdo->prepare('DELETE FROM media WHERE id=?')->execute([(int) $r['media_id']]);
@@ -762,9 +763,11 @@ function tw_rotate(PDO $pdo, int $id, string $dir): array
     $loader = ['jpg' => 'imagecreatefromjpeg', 'png' => 'imagecreatefrompng', 'webp' => 'imagecreatefromwebp', 'avif' => 'imagecreatefromavif'][(string) $r['ext']] ?? '';
     $img = $loader !== '' && function_exists($loader) ? @$loader($path) : null;
     if (!$img instanceof GdImage) { throw new LcndaBadInput('Image abîmée ou illisible.'); }
-    $img = imagerotate($img, $dir === 'left' ? 90 : 270, 0);
-    $bytes = tw_encode($img, (string) $r['ext'], 92);
-    if (!file_replace_bytes($path, $bytes)) { throw new RuntimeException('Impossible de tourner la photo.'); }
+    require_once __DIR__ . '/photo_originaux.php'; // 📷 l'original gardé : quatre quarts de tour le redonnent
+    try { po_turn($pdo, $path, (string) $r['file'], $dir === 'left' ? -1 : 1); }
+    catch (LcndaBadInput $e) { throw new LcndaBadInput('Impossible de tourner la photo.'); }
+    $img = @$loader($path); $bytes = (string) @file_get_contents($path);
+    if (!$img instanceof GdImage) { throw new LcndaBadInput('Image abîmée ou illisible.'); }
     @file_put_contents(tw_dir() . '/' . preg_replace('/\.[a-z]+$/', '-v.jpg', (string) $r['file']), tw_encode(tw_resize($img, TW_THUMB_PX), 'jpg', 80));
     $pdo->prepare('UPDATE phone_inbox SET width=?, height=?, size=? WHERE id=?')->execute([imagesx($img), imagesy($img), strlen($bytes), $id]);
     return ['ok' => true];

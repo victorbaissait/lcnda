@@ -28,8 +28,19 @@ function premier_db_ready(string $path): bool
         $has = $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='app_settings'")->fetchColumn();
         if ($has && $pdo->query("SELECT 1 FROM app_settings WHERE key='genealogie-premier'")->fetchColumn()) { return true; }
     } catch (Throwable) {
-        return false;
+        return premier_needs_rescue($path);
     }
+    return false;
+}
+
+/** ⛔ La base ouverte est abîmée et des copies existent : l'app s'affiche pour proposer la dernière bonne copie (heritage-sauvegarde.js). */
+function premier_needs_rescue(string $path): bool
+{
+    if ($path !== DB_PATH) { return false; }
+    require_once __DIR__ . '/backup.php';
+    require_once __DIR__ . '/sauvegarde_auto.php';
+    if (!sa_damaged()) { return false; }
+    foreach (sa_rescue_folders() as $folder) { if (glob($folder . '/genealogie-backup-*.db')) { return true; } }
     return false;
 }
 

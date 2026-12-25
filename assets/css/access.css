@@ -50,11 +50,11 @@ html.a11y-safe .ui-status-txt.is-error { color: var(--a11y-bad-strong) !importan
 html.a11y-safe .status-dot { background: var(--a11y-good) !important; }
 html.a11y-safe .issue.error { border-color: var(--a11y-bad) !important; }
 html.a11y-safe .issue.warning { border-color: var(--a11y-warn) !important; }
-html.a11y-safe .pk-av.m, html.a11y-safe .label-linked-icon.gender-male, html.a11y-safe .label-list-icon.gender-male { background-color: #0072B2 !important; }
-html.a11y-safe .pk-av.f, html.a11y-safe .label-linked-icon.gender-female, html.a11y-safe .label-list-icon.gender-female { background-color: #CC79A7 !important; color: #111 !important; }
-html.a11y-safe .pk-av.a { background-color: #E69F00 !important; color: #111 !important; }
+html.a11y-safe .pk-av.m, html.a11y-safe .label-linked-icon.gender-male, html.a11y-safe .label-list-icon.gender-male { background-color: #0072B2 !important; color: #fff !important; }
+html.a11y-safe .pk-av.f, html.a11y-safe .label-linked-icon.gender-female, html.a11y-safe .label-list-icon.gender-female { background-color: #CC79A7 !important; color: #000 !important; }
+html.a11y-safe .pk-av.a { background-color: #E69F00 !important; color: #000 !important; }
 /* ♿ initiales « genre inconnu » : texte foncé sur le gris (5,8 : 1 au lieu de 3,3 : 1) */
-html.a11y-safe .pk-av.u:not(.photo) { color: #111 !important; }
+html.a11y-safe .pk-av.u:not(.photo) { color: #000 !important; }
 html.a11y-safe .investigation-media.interesting { box-shadow: 5px 5px 0 #8fd6c0 !important; }
 html.a11y-safe .investigation-media.rejected { box-shadow: 5px 5px 0 #f0b98f !important; }
 
@@ -247,7 +247,7 @@ html.side-right .a11y-dock, .app-shell.sidebar-collapsed ~ .a11y-dock { left: 16
 .a11y-demo-msgs { display: flex; flex-wrap: wrap; gap: 8px; }
 .a11y-demo-msgs .ui-notice { margin: 0; }
 .a11y-demo-people { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: 13px; }
-.a11y-demo-people .pk-av { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; color: #fff; font: 700 12px/1 system-ui, sans-serif; }
+.a11y-demo-people .pk-av { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; color: #000; font: 700 12px/1 system-ui, sans-serif; }
 .a11y-demo-chart { max-width: 520px; }
 .a11y-demo-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; }
 .a11y-demo-legend span { display: inline-flex; align-items: center; gap: 6px; }

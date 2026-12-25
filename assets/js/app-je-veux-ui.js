@@ -370,9 +370,19 @@
     }
 
     /* ═════ Réglages → Navigation → 🧭 Je veux… ═════ */
+    /* 💾 Réglages enregistrés de « Je veux… » (le cadre commun) : la page entière sous un nom */
+    function presetsFor(ws, redraw) {
+        const slot = ws.querySelector('[data-presets-slot="je-veux"]'); if (!slot || !A().keyedPresetsFrame || kiosk()) return;
+        const DEF = JV().DEF;
+        const clean = d => Object.fromEntries(Object.entries(d && typeof d === 'object' ? d : {}).filter(([k, v]) => k in DEF && typeof v === typeof DEF[k]));
+        A().keyedPresetsFrame(slot, {id: 'je-veux', what: T('ces réglages de « Je veux… »'), key: 'genealogie-je-veux-presets', field: 'jeveux', outil: 'je-veux', current: () => JV().settings(),
+            check: d => !!Object.keys(clean(d.jeveux)).length,
+            use: d => { const before = localStorage.getItem(JV().KEY); JV().reset(); JV().save(clean(d)); redraw(); A().undoToast?.(T('Réglage de « Je veux… » appliqué'), {undo: () => { if (before) localStorage.setItem(JV().KEY, before); else localStorage.removeItem(JV().KEY); JV().apply(); redraw(); }}); }});
+    }
     async function settingsPage(token) {
         const isHere = () => token === S().workspaceToken && S().module === 'maintenance' && S().maintenanceTab === 'je_veux';
         const ws = document.getElementById('workspace'); if (!ws || !isHere()) return;
+        const presets = () => presetsFor(ws, () => { if (isHere()) draw(); });
         const draw = () => {
             const s = JV().settings(), ro = kiosk(), K = UI().toggleHtml || ((l, o) => `<label class="ui-toggle"><input type="checkbox" ${o.attrs} ${o.checked ? 'checked' : ''}><i></i>${esc(l)}</label>`);
             const row = (key, label, sub, extra = '', dis = false) => `<div class="jv-setrow">${K(T(label), {checked: !!s[key], sub: T(sub), attrs: `data-jv-opt="${key}"`, disabled: ro || dis || (key !== 'on' && !s.on)})}${extra ? `<div class="jv-setx">${extra}</div>` : ''}</div>`;
@@ -388,7 +398,7 @@
                   ${row('cmdk', 'Dans ⌘K, en premier', 'Sinon, ⌘K cherche les personnes, les lieux et les écrans, comme avant.')}
                   ${row('recherche', 'Dans 🔍 Recherche', '« 🧭 Je veux faire… » en haut de la colonne.')}
                   ${row('top', 'Bouton dans la barre du haut', 'À ranger avec les autres boutons en haut à droite.')}
-                  ${row('widget', 'Widget « Que veux-tu faire ? »', 'Posé en haut du tableau de bord.')}
+                  <div class="jv-setrow">${K(T('Widget « Que veux-tu faire ? »'), {checked: !!A().dashboardWidgetShown?.('je_veux_widget'), sub: T('Sur le tableau de bord. Tu le déplaces comme les autres blocs.'), attrs: 'data-jv-dash', disabled: ro || !s.on})}</div>
                   ${row('bubbles', 'Dans les bulles « ? » des titres', '« Ce qu’on fait souvent ici ».')}</section>
                 <section class="maintenance-panel"><h3>${esc(T('Les réponses'))}</h3>
                   <div class="jv-setrow"><div><b>${esc(T('👣 Montre-moi tout seul'))}</b><small>${esc(T('Après ▶ M’y emmener, montrer aussi les boutons.'))}</small></div><div>${seg('show', [['never', 'Jamais'], ['first', 'La 1re fois'], ['always', 'Toujours']])}</div></div>
@@ -396,9 +406,13 @@
                   ${row('ia', '🤖 Reformuler avec l’IA de l’ordinateur', aiReady ? 'Seulement quand rien ne correspond. L’IA ne choisit pas : elle propose une autre phrase, que tu vois.' : 'Seulement si l’assistant IA est installé (Réglages → 🤖 IA). Ici : pas installé.', '', !aiReady)}
                   ${row('hist', 'Garder « Récemment demandé »', 'Sur cet ordinateur.', ` <button type="button" class="button small secondary" data-jv-clear${ro ? ' disabled' : ''}>🗑 ${esc(T('Vider maintenant'))}</button>`)}
                   ${row('often', 'Montrer « Souvent fait ici »', 'Compté sur cet ordinateur seulement.')}</section>
-                <section class="maintenance-panel"><h3>${esc(T('Couverture', {ctx: 'coverage'}))}</h3><p data-jv-cover>${esc(T('{n} choses de l’app, {m} avec une intention.', {n: things.total, m: things.total - things.missing.length}))} ${things.missing.length ? '' : `<span class="ui-badge is-green">${esc(T('complet'))}</span>`}</p>
-                  <p class="muted small">${esc(T('{n} intentions en tout, dont {m} écrites à la main.', {n: all.length, m: all.filter(i => i.src === 'main').length}))}</p>
-                  <div class="jv-chips"><button type="button" class="button small secondary" data-jv-tolist>📑 ${esc(T('Voir la liste'))}</button><button type="button" class="button small secondary" data-jv-tobrowse>🗂 ${esc(T('Tout parcourir'))}</button></div></section></div></section>`;
+                <section class="maintenance-panel"><h3>${esc(T('Tout ce que « Je veux… » connaît'))}</h3>
+                  <div class="jv-chips"><button type="button" class="button small secondary" data-jv-tolist>📑 ${esc(T('Voir la liste'))}</button><button type="button" class="button small secondary" data-jv-tobrowse>🗂 ${esc(T('Tout parcourir'))}</button></div>
+                  <details class="jv-adv"><summary>${esc(T('⚙️ Réglages avancés'))}</summary>
+                    <p data-jv-cover>${esc(T('L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}.', {n: things.total, m: things.total - things.missing.length}))} ${things.missing.length ? '' : `<span class="ui-badge is-green">${esc(T('tout y est'))}</span>`}</p>
+                    <p class="muted small">${esc(T('Il connaît {n} demandes différentes, dont {m} écrites une par une.', {n: all.length, m: all.filter(i => i.src === 'main').length}))}</p></details></section></div>
+                <div data-presets-slot="je-veux"></div></section>`;
+            presets();
         };
         draw();
         ws.onclick = e => {
@@ -410,7 +424,10 @@
             if (e.target.closest('[data-jv-tolist]')) { S().listType = 'je_veux'; A().setModule?.('listes'); return; }
             if (e.target.closest('[data-jv-tobrowse]')) { S().jeVeuxBrowse = true; JV().open(''); }
         };
-        ws.onchange = e => { const t = e.target.closest?.('[data-jv-opt]'); if (!t || !ws.querySelector('[data-jv-settings]')) return; JV().save({[t.dataset.jvOpt]: t.checked}); saved(); draw(); if (S().module === 'maintenance') A().renderSidebar?.(); };
+        ws.onchange = e => {
+            const d = e.target.closest?.('[data-jv-dash]');
+            if (d && ws.querySelector('[data-jv-settings]')) { const show = d.checked; A().undoLocalChange(show ? T('Widget posé en haut du tableau de bord') : T('Widget retiré du tableau de bord'), ['genealogie-dashboard-blocks'], () => A().dashboardWidgetPlace('je_veux_widget', show), () => { if (isHere()) draw(); }); saved(); return; }
+            const t = e.target.closest?.('[data-jv-opt]'); if (!t || !ws.querySelector('[data-jv-settings]')) return; JV().save({[t.dataset.jvOpt]: t.checked}); saved(); draw(); if (S().module === 'maintenance') A().renderSidebar?.(); };
         const saved = () => UI().pageSaved?.('saved');
     }
     /** ce que l'app a (onglets, pages des Réglages, outils) et ce qui n'a pas d'intention */

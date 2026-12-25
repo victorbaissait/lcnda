@@ -86,7 +86,7 @@
             const now = hasTab(after, t.id), was = before ? hasTab(before, t.id) : false;
             if (now === was) return;
             const cur = own.find(x => x && x.id === t.id);
-            if (now && !cur) { own.push({id: t.id, name: t.name, icon: t.icon, kind: 'screen', target: t.target, after: 'dashboard', intro: `Ajouté par l’usage « ${u.short} » (Réglages → Apparence → 🧭 Usage de l’app).`, hidden: false}); ownChanged = true; }
+            if (now && !cur) { own.push({id: t.id, name: t.name, icon: t.icon, kind: 'screen', target: t.target, after: 'dashboard', intro: `Ajouté par l’usage « ${u.short} » (Réglages → Menus et colonne → Écrans montrés).`, hidden: false}); ownChanged = true; }
             else if (cur && !!cur.hidden !== !now) { cur.hidden = !now; ownChanged = true; }
         }));
         if (ownChanged) out['genealogie-custom-tabs'] = JSON.stringify(own);
@@ -211,7 +211,7 @@
         const fold = document.createElement('div'); fold.className = 'pl-fold'; fold.id = 'pl-fold'; fold.hidden = true;
         fold.innerHTML = `<h3>Qu’est-ce que tu veux faire avec l’app ?</h3><p>Choisis ce qui te ressemble : l’app s’ouvre avec les bons onglets et le bon premier écran. Tu pourras tout changer après.</p>
             ${usagesGridHtml(current)}
-            <div class="pl-ofoot"><span>ℹ️ Rien n’est figé : Réglages → Apparence → « 🧭 Usage de l’app ».</span><button type="button" class="pl-lnk" data-pl-fold>▴ Replier</button></div>`;
+            <div class="pl-ofoot"><span>ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés.</span><button type="button" class="pl-lnk" data-pl-fold>▴ Replier</button></div>`;
         options.after(fold);
         const start = document.createElement('div'); start.className = 'pl-start';
         start.innerHTML = `<span class="pl-start-t">Ou bien :</span><button type="button" class="button secondary" data-pl-empty-any>Commencer avec une base vide</button><button type="button" class="button secondary" data-pl-example>🧪 Essayer avec une base d’exemple</button>
@@ -366,7 +366,7 @@
 
     /* ═════ « 🧭 Revoir le premier lancement » (Réglages, FAQ) : les usages, la base d'exemple, l'import ═════ */
     function openDialog() {
-        if (document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('ms-open')) return toast('Pas en mode consultation ni en mode simple.');
+        if (document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('ms-open')) return toast('Pas en mode consultation ni en mode grand-parent.');
         document.getElementById('pl-dialog')?.remove();
         const cfg = usageCfg();
         let choice = cfg.usages[0];
@@ -375,7 +375,7 @@
             <p class="muted">Choisis ce qui te ressemble : l’app garde tes fiches et change seulement ses onglets et son premier écran. ${cfg.usages.length > 1 ? `Tu as aujourd’hui ${cfg.usages.length} usages allumés : en choisir un ici les remplace.` : ''}</p>
             ${usagesGridHtml(choice)}
             <div class="pl-dlg-more"><button type="button" class="button secondary" data-pl-import>⤒ Importer un fichier…</button>${isExample() ? '' : '<button type="button" class="button secondary" data-pl-example>🧪 Essayer avec une base d’exemple</button>'}</div>
-            <p class="ui-hint">Plusieurs usages à la fois : Réglages → Apparence → « 🧭 Usage de l’app ».</p>
+            <p class="ui-hint">Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés.</p>
             <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-x>Annuler</button><button type="submit" class="button">Enregistrer</button></div></form>`;
         document.body.appendChild(dl);
         bindUsageGrid(dl.querySelector('.pl-usages'), k => { choice = k; });

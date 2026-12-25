@@ -17,7 +17,7 @@ data/reference/frontieres/com.csv et mvt.csv (lib/cartes_plus.php, lib/commune_h
 """
 import argparse, csv, datetime, gzip, io, json, os, re, sys, time, urllib.request, zipfile
 
-UA = 'LCNDA-genealogie/1.0 (fabrication des donnees de l app ; https://github.com/victorbaissait/lcnda)'
+UA = 'LCNDA-genealogie/1.0 (fabrication des donnees de l app ; open-source genealogy app)'
 BASE = 'https://www.insee.fr/fr/statistiques/fichier/'
 LICENCE = 'Licence Ouverte / Open Licence 2.0 (Etalab)'
 LICENCE_URL = 'https://www.insee.fr/fr/information/2008466'

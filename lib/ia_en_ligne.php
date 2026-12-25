@@ -70,9 +70,10 @@ function iael_providers(): array
         'mistral' => ['label' => 'Mistral AI', 'company' => 'Mistral AI (France)', 'service' => 'ia-mistral', 'api' => 'mistral', 'host' => 'api.mistral.ai',
             'chat' => 'https://api.mistral.ai/v1/chat/completions', 'models' => 'https://api.mistral.ai/v1/models',
             'where' => 'Union européenne par défaut, selon Mistral ; des sous-traitants peuvent être ailleurs (à vérifier ↗)',
-            'retention' => 'Gardé pour la surveillance des abus (30 jours selon des résumés non officiels) ; « zéro conservation » sur demande (à vérifier ↗)',
-            'training' => 'Désactivable ; la règle par défaut dépend de ton offre (à vérifier ↗)',
-            'links' => [['Entraînement : refuser que tes données servent', 'https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training'],
+            'retention' => 'Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi)',
+            'training' => 'Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte.',
+            'links' => [['Confidentialité (officiel)', 'https://legal.mistral.ai/terms/privacy-policy'],
+                ['Entraînement : refuser que tes données servent', 'https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training'],
                 ['Zéro conservation des données', 'https://docs.mistral.ai/admin/monitor-comply/zero-data-retention'],
                 ['Confidentialité et contrôle des données', 'https://docs.mistral.ai/admin/monitor-comply/privacy-data-controls'],
                 ['Documentation de l’API', 'https://docs.mistral.ai/']],
@@ -121,6 +122,8 @@ function iael_str($v, int $max): string
     return mb_substr(trim($s), 0, $max);
 }
 function iael_model_ok(string $m): bool { return (bool) preg_match('/^[A-Za-z0-9][A-Za-z0-9._:\/@-]{0,119}$/', $m); }
+/** Mistral : les modèles « labs » (essais) peuvent s'entraîner sur les envois et sont réservés aux professionnels : écartés */
+function iael_model_banned(string $provider, string $m): bool { return $provider === 'mistral' && stripos($m, 'labs') === 0; }
 
 function iael_clean_prices(array $rows): array
 {
@@ -142,7 +145,7 @@ function iael_clean_models(array $m): array
     $out = [];
     foreach (array_keys(iael_providers()) as $p) {
         $l = is_array($m[$p] ?? null) ? $m[$p] : [];
-        $out[$p] = array_values(array_unique(array_filter(array_map(static fn($x) => iael_str($x, 120), array_slice($l, 0, 200)), 'iael_model_ok')));
+        $out[$p] = array_values(array_unique(array_filter(array_map(static fn($x) => iael_str($x, 120), array_slice($l, 0, 200)), static fn($x) => iael_model_ok($x) && !iael_model_banned($p, $x))));
     }
     return $out;
 }
@@ -219,6 +222,7 @@ function iael_ready_reason(array $cfg): string
     if ($cfg['provider'] === 'compatible' && $cfg['base_url'] === '') { return i18n_t('Écris d’abord l’adresse de ton serveur.'); }
     if ($cfg['provider'] !== 'compatible' && iael_get_key($p['service']) === '') { return i18n_t('Aucune clé pour {s} : ajoute-la dans « 🔑 Mes clés ».', ['s' => $p['label']]); }
     if (!iael_model_ok($cfg['model'])) { return i18n_t('Choisis d’abord un modèle.'); }
+    if (iael_model_banned($cfg['provider'], $cfg['model'])) { return i18n_t('Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre.'); }
     if (iael_price($cfg, $cfg['provider'], $cfg['model']) === null) { return i18n_t('Le prix de ce modèle n’est pas dans le tableau des tarifs : remplis-le (réglages avancés), sinon impossible de compter la dépense.'); }
     return '';
 }
@@ -228,7 +232,7 @@ function iael_save(array $d): array
     $old = iael_config(true);
     $c = $old;
     if (isset($d['provider'])) { $p = (string) $d['provider']; if (!isset(iael_providers()[$p])) { throw new LcndaBadInput(i18n_t('Fournisseur inconnu.')); } $c['provider'] = $p; }
-    if (isset($d['model'])) { $m = iael_str($d['model'], 120); if ($m !== '' && !iael_model_ok($m)) { throw new LcndaBadInput(i18n_t('Nom de modèle illisible.')); } $c['model'] = $m; }
+    if (isset($d['model'])) { $m = iael_str($d['model'], 120); if ($m !== '' && !iael_model_ok($m)) { throw new LcndaBadInput(i18n_t('Nom de modèle illisible.')); } if (iael_model_banned((string) $c['provider'], $m)) { throw new LcndaBadInput(i18n_t('Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre.')); } $c['model'] = $m; }
     if (isset($d['base_url'])) {
         $u = rtrim(iael_str($d['base_url'], 300), '/');
         if ($u !== '') { iael_check_url($u . '/x', !empty($d['private_net'] ?? $c['private_net']), false); }
@@ -657,7 +661,7 @@ function iael_models(array $d): array
     $j = json_decode((string) $r['raw'], true);
     if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible du service.')); } // une page web (mauvaise adresse) : la liste d'avant reste
     $ids = [];
-    foreach ((array) (is_array($j) ? ($j['data'] ?? $j['models'] ?? []) : []) as $m) { $id = is_array($m) ? iael_str($m['id'] ?? '', 120) : ''; if (iael_model_ok($id)) { $ids[] = $id; } if (count($ids) >= 200) { break; } }
+    foreach ((array) (is_array($j) ? ($j['data'] ?? $j['models'] ?? []) : []) as $m) { $id = is_array($m) ? iael_str($m['id'] ?? '', 120) : ''; if (iael_model_ok($id) && !iael_model_banned($pid, $id)) { $ids[] = $id; } if (count($ids) >= 200) { break; } }
     $all = iael_config(true); $all['models'][$pid] = array_values(array_unique($ids));
     iael_write_json(iael_file(), $all); iael_config(true);
     return ['models' => $all['models'][$pid]];

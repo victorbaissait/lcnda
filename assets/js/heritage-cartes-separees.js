@@ -229,7 +229,10 @@
             if (!e.conflict || !c.sync.id) throw e; emit('conflict', {tool});
             const m = await load(c.sync.id), clash = []; m.spec = CL().normalize(m.spec);
             const merged = mergeSpecs(c.sync, live, m, clash);
-            if (clash.length) { const pick = await (A().conflictBox?.({what: 'Cette carte'}) ?? Promise.resolve(null));
+            if (clash.length) { const pick = await (A().conflictBox?.({copy: false, hints: [T('L’autre version est gardée comme une carte à part.'), T('La tienne est gardée comme une carte à part.')]}) ?? Promise.resolve(null));
+                const nm = name || m.name || T('Carte'); // 🔁 rien ne se perd : la version écartée devient une carte à part
+                if (pick === 'overwrite') await post('copy', {id: c.sync.id, name: T('{name} (version remplacée)', {name: nm})});
+                if (pick === 'reload') await A().api('save_diagram', {}, {method: 'POST', body: {name: T('{name} (ma version)', {name: nm}), kind: 'cartelibre', spec: tool.live()}});
                 if (pick === 'reload') { c.sync = m.sync; tool.reset(m.spec); return {id: m.id}; }
                 if (pick !== 'overwrite') { const x = new Error(T('Pas encore enregistrée : la carte a aussi changé dans une autre fenêtre.')); x.asked = true; throw x; } }
             c.sync = m.sync; tool.merge(merged); r = await store(tool.live(), c.sync, {name}); tool.redraw();

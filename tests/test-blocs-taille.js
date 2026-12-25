@@ -16,6 +16,7 @@ const {spawn, spawnSync} = require('child_process');
 let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
 const root = path.join(__dirname, '..');
 const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+const glisser = require('./lib/glisser.js');
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -103,7 +104,8 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
                 const b = await cards(); sameSizes(a, b, 'en rangeant');
                 const before = await p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), AKEY);
                 await p.evaluate(k => { const el = document.querySelector(`#workspace [data-bloc-key="${k}"]`); window.scrollBy(0, el.getBoundingClientRect().top - 160); }, ks[0]); await sleep(200);
-                await p.dragAndDrop(`#workspace [data-bloc-key="${ks[0]}"] .pb-grip`, `#workspace [data-bloc-key="${ks[1]}"]`, {targetPosition: await p.evaluate(k => { const r = document.querySelector(`#workspace [data-bloc-key="${k}"]`).getBoundingClientRect(); return {x: r.width - 30, y: r.height - 30}; }, ks[1])});
+                const but = await p.evaluate(k => { const r = document.querySelector(`#workspace [data-bloc-key="${k}"]`).getBoundingClientRect(); return {x: r.width - 30, y: r.height - 30}; }, ks[1]);
+                await glisser(p, `#workspace [data-bloc-key="${ks[0]}"] .pb-grip`, `#workspace [data-bloc-key="${ks[1]}"]`, but);
                 await sleep(400);
                 const after = await p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), AKEY);
                 assert.notDeepEqual(after, before, 'le ⠿ a rangé : ' + JSON.stringify(after));

@@ -38,8 +38,8 @@
 .ouc-note { width: 100%; box-sizing: border-box; resize: vertical; min-height: 84px; }
 .ouc-wall .ouc-row { grid-template-columns: 22px minmax(0, 1fr); }
 .ouc-wall .ouc-acts { grid-column: 2; flex-wrap: wrap; }
-.ouc-av { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 13px; font-weight: 700; color: #fff; background: #8a94a6; flex: none; }
-.ouc-av.is-m { background: #3b6fd8; }
+.ouc-av { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 13px; font-weight: 700; color: #000; background: #8a94a6; flex: none; }
+.ouc-av.is-m { background: #3b6fd8; color: #fff; }
 .ouc-av.is-f { background: #d84f8f; }
 /* widget */
 .ouc-w-counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
@@ -54,8 +54,8 @@
     .ouc-row { grid-template-columns: 22px minmax(0, 1fr); }
     .ouc-acts { grid-column: 2; flex-wrap: wrap; }
 }
-:root[data-theme="dark"] .ouc-av { color: #0f1218; background: #a7b0bf; }
-:root[data-theme="dark"] .ouc-av.is-m { background: #7fa6f5; }
+:root[data-theme="dark"] .ouc-av { color: #000; background: #a7b0bf; }
+:root[data-theme="dark"] .ouc-av.is-m { background: #7fa6f5; color: #000; }
 :root[data-theme="dark"] .ouc-av.is-f { background: #f08bbb; }
 /* ═════ Mode sombre automatique (scripts/build-dark-css.py, ne pas modifier à la main) ═════ */
 /* ═════ fin du mode sombre automatique ═════ */

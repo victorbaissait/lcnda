@@ -123,6 +123,7 @@ function save_workbook(PDO $pdo, array $data): array
     $infoJson = json_encode($info, JSON_UNESCAPED_UNICODE) ?: '{}';
     if ($id > 0) {
         // deux onglets sur le même classeur : on n'écrase pas sans le dire ce que l'autre a enregistré entre-temps (409, « Recharger / Garder ma version »)
+        $kept = vl_avant($pdo, 'workbooks', (int) $id, is_string($data['base_rev'] ?? null) ? $data['base_rev'] : '', !empty($data['force']));
         if (isset($data['base_rev']) && is_string($data['base_rev']) && $data['base_rev'] !== '' && empty($data['force'])) {
             $c = $pdo->prepare('SELECT data_json FROM workbooks WHERE id=?'); $c->execute([$id]); $now = $c->fetchColumn();
             if ($now !== false && content_rev((string) $now) !== $data['base_rev'] && (string) $now !== $json) {
@@ -137,7 +138,7 @@ function save_workbook(PDO $pdo, array $data): array
     }
     log_change($pdo, 'meta', 0, 'update', ($kind === 'template' ? 'Modèle de classeur enregistré : ' : 'Classeur enregistré : ') . $name);
     $u = $pdo->prepare('SELECT updated_at FROM workbooks WHERE id=?'); $u->execute([$id]);
-    return ['id' => $id, 'updated_at' => $u->fetchColumn(), 'rev' => content_rev($json)];
+    return ['id' => $id, 'updated_at' => $u->fetchColumn(), 'rev' => content_rev($json), 'kept' => $kept ?? ''];
 }
 
 function rename_workbook(PDO $pdo, array $data): array

@@ -335,19 +335,23 @@ echo json_encode($I);`], {cwd: appRoot, encoding: 'utf8', env});
                     await p.waitForSelector('[data-jv-settings] [data-jv-opt="top"]', {timeout: 20000});
                     assert.ok(await p.$('#sidebar-content [data-side-value="je_veux"]'), 'la page est dans la colonne des Réglages');
                     assert.match(await p.locator('#sidebar-content').textContent(), /🧭 Je veux…/);
-                    assert.match(await p.locator('[data-jv-cover]').innerText(), /avec une intention/);
+                    assert.match(await p.locator('[data-jv-cover]').textContent(), /sait en ouvrir/); // « ⚙️ Réglages avancés ▸ », replié
                     assert.ok(await p.$('[data-jv-cover] .ui-badge.is-green'), 'couverture complète');
                     await p.locator('[data-jv-settings] [data-jv-opt="top"]').check({force: true});
                     await p.waitForFunction(() => !document.querySelector('#jv-open').hidden);
-                    await p.locator('[data-jv-settings] [data-jv-opt="widget"]').check({force: true});
+                    assert.ok(await p.locator('[data-jv-settings] [data-jv-dash]').isChecked(), 'le bloc est déjà sur le tableau de bord');
                     await p.locator('[data-jv-settings] [data-jv-opt="bubbles"]').check({force: true});
                     await p.click('[data-jv-seg="n"][data-v="2"]');
                     await p.click('[data-jv-seg="show"][data-v="never"]');
-                    assert.deepEqual(await p.evaluate(() => { const s = window.LCNDA_EXT.jeVeux.settings(); return [s.top, s.widget, s.bubbles, s.n, s.show]; }), [true, true, true, 2, 'never']);
+                    await p.$eval('[data-jv-settings] [data-jv-dash]', x => { x.click(); }); await p.$eval('[data-jv-settings] [data-jv-dash]', x => { x.click(); }); // retiré puis reposé en haut (le message « ↶ Annuler » peut couvrir la case)
+                    assert.deepEqual(await p.evaluate(() => { const s = window.LCNDA_EXT.jeVeux.settings(); return [s.top, window.LCNDA_APP.dashboardWidgetShown('je_veux_widget'), s.bubbles, s.n, s.show]; }), [true, true, true, 2, 'never']);
                     await glue(p, '[data-jv-settings]', 'réglages');
                     await p.evaluate(() => window.LCNDA_APP.setModule('dashboard'));
-                    await p.waitForSelector('#workspace .jv-dash-top [data-jv-wform]', {timeout: 15000});
-                    await p.fill('#workspace .jv-dash-top input', 'fusionner deux lieux'); await p.press('#workspace .jv-dash-top input', 'Enter');
+                    const W = '#workspace [data-widget-type="je_veux_widget"]';
+                    await p.waitForSelector(W + ' [data-jv-wform]', {timeout: 15000});
+                    assert.equal(await p.$eval('#workspace .dashboard-widget', x => x.dataset.widgetType), 'je_veux_widget', 'en haut');
+                    assert.equal(await p.$$eval('#workspace [data-jv-wform]', x => x.length), 1, 'une seule fois');
+                    await p.fill(W + ' input', 'fusionner deux lieux'); await p.press(W + ' input', 'Enter');
                     await p.waitForSelector('[data-jv-page] .jv-ma.best', {timeout: 15000});
                     assert.equal(await p.$$eval('[data-jv-res] .jv-ma', x => x.length), 2, 'deux réponses');
                     const help = await p.$('#workspace .page-header .ui-help');

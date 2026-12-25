@@ -1,0 +1,10 @@
+MET Norway — prévisions météo (alerte chaleur et gel des animaux)
+
+Source : Institut météorologique norvégien (MET Norway), API Locationforecast 2.0 — https://api.met.no/
+Conditions : https://api.met.no/doc/TermsOfService
+Licences des données : Norwegian Licence for Open Government Data (NLOD) 2.0 et Creative Commons BY 4.0
+  https://api.met.no/doc/License
+Mention affichée dans l’application : « D’après les données de MET Norway (CC BY 4.0) ».
+
+Aucune donnée n’est livrée avec l’application : la prévision est demandée seulement au clic, pour le lieu choisi
+(position arrondie à environ 1 km), puis gardée sur l’ordinateur avec sa date.

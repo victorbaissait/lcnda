@@ -100,8 +100,8 @@ dialog.modal.xl-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .xl-chip { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--xl-line); padding: 0 5px 0 1px; line-height: 18px; max-width: 100%; vertical-align: middle; cursor: pointer; background: var(--xl-bg); color: var(--xl-ink); }
 .xl-chip.is-free { border-color: #8a8f99; color: var(--xl-muted); }
 .xl-av { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 9px/1 inherit; color: #fff; background: #3a6fd8; flex: none; }
-.xl-av.is-place { background: #2f8a55; }
-.xl-av.is-free { background: #8a8f99; }
+.xl-av.is-place { background: #2f8a55; color: #000; }
+.xl-av.is-free { background: #8a8f99; color: #000; }
 .xl-hc { position: absolute; box-sizing: border-box; border-right: 1px solid var(--xl-grid); border-bottom: 1px solid var(--xl-grid); font: 600 11.5px/1 inherit; color: var(--xl-head-ink); display: flex; align-items: center; justify-content: center; user-select: none; background: var(--xl-head); cursor: default; }
 .xl-hc.is-sel { background: var(--xl-soft); color: var(--xl-blue); }
 .xl-hc.is-col { cursor: s-resize; }

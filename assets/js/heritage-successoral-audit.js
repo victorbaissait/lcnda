@@ -139,7 +139,7 @@
         const dead = D.graph?.persons?.[D.deceased_id] || {};
         const stP = {have: i18n('reçue'), asked: i18n('demandée'), missing: i18n('à obtenir')};
         return `<section class="succ-devo"><h1>${esc(i18n('Tableau généalogique de dévolution'))}</h1>
-            <p class="succ-devo-sub">${esc(i18n('PROJET — à vérifier et compléter par le notaire. Calcul indicatif établi d’après les fiches de la base.'))}</p>
+            <p class="succ-devo-sub">${esc(i18n('PROJET — à vérifier et compléter par le notaire. Calcul indicatif établi d’après les fiches de la base.'))}</p>${window.LCNDA_SUCC_CORE?.confirmBlock?.(R) || ''}
             <table class="succ-devo-kv"><tr><th>${esc(i18n('Défunt'))}</th><td><b>${esc(D.deceased || '')}</b>${dead.birth?.year ? `, ${esc(i18n('né(e) en {y}', {y: dead.birth.year}))}` : ''}</td></tr>
                 <tr><th>${esc(i18n('Décès'))}</th><td>${esc([D.death_date_text || dead.death?.text, D.death_place_text || dead.death?.place].filter(Boolean).join(', ') || '—')}</td></tr>
                 <tr><th>${esc(i18n('Notaire'))}</th><td>${esc([D.notary, D.notary_ref].filter(Boolean).join(' · ') || '—')}</td></tr>

@@ -55,13 +55,24 @@
                 try {
                     const mark = asNew ? null : (this.dirty = this.dirty && {}); // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
                     const r = await post('save_textdoc', {id: asNew ? 0 : this.id, name, kind, data: this.docData(), rev: asNew ? '' : this.rev, force}), res = r.result || r, id = Number(res.id || 0);
+                    this.muted = false; if (res.kept) toast(i18n('L’autre version est gardée sous « {name} ».', {name: res.kept}));
                     if (!asNew) { const first = !this.id; this.id = id; this.rev = res.rev || ''; if (this.dirty === mark) this.dirty = false; this.savedAt = Date.now(); UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved'); if (first && !quiet) toast(i18n('Rangé dans Listes → 🛠️ Outils de modification → 📝 Traitement de texte.')); }
                     else { UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved'); toast(kind === 'template' ? i18n('Modèle « {name} » enregistré (Partir d’un modèle → Mes modèles).', {name}) : i18n('Copie « {name} » enregistrée.', {name})); }
                     this.ctx.onSaved?.(this.id);
                     return id;
                 } catch (e) {
                     UI()?.savedStatus?.(this.dlg, 'error');
-                    if (e.conflict || /modifié ailleurs/.test(e.message || '')) { if (await A().confirmBox(i18n('Une autre fenêtre a enregistré ce document entre-temps. Garder ta version effacera la sienne.'), {title: i18n('Document modifié ailleurs'), okLabel: i18n('Garder ma version'), danger: true})) return this._saveNow({asNew, kind, name, quiet, force: true}); return 0; }
+                    if ((e.conflict || /modifié ailleurs/.test(e.message || '')) && !asNew) { // 🔁 enregistré dans une autre fenêtre
+                        if (quiet && this.muted) return 0; // question déjà fermée sans choisir : l'automatique se tait
+                        const pick = await A().conflictBox({at: e.at});
+                        if (!pick) { this.muted = true; return 0; }
+                        this.muted = false;
+                        if (pick === 'overwrite') return this._saveNow({asNew, kind, name, quiet, force: true});
+                        const mine = i18n(pick === 'copy' ? '{name} (copie)' : '{name} (ma version)', {name}); let made;
+                        try { const r = await post('save_textdoc', {id: 0, name: mine, kind, data: this.docData(), rev: ''}); made = r.result || r; } catch (e2) { toast(e2.message, 'error'); return 0; }
+                        if (pick === 'copy') { this.id = Number(made.id); this.rev = made.rev || ''; this.name = mine; this.dirty = false; const inp = this.dlg.querySelector('[data-wp-name]'); if (inp) inp.value = mine; UI()?.savedStatus?.(this.dlg, 'saved'); this.ctx.onSaved?.(this.id); toast(i18n('Tu travailles maintenant sur la copie « {name} ».', {name: mine})); return this.id; }
+                        const keep = this.id; this.dirty = false; this.dlg.close(); toast(i18n('Voici l’autre version. La tienne est gardée sous « {name} ».', {name: mine})); setTimeout(() => openDoc({id: keep, onSaved: this.ctx.onSaved, onClose: this.ctx.onClose}), 50); return 0;
+                    }
                     toast(i18n('Impossible d’enregistrer : {error}', {error: e.message}), 'error', {retry: () => this.save({asNew, kind, name})}); return 0;
                 }
             },

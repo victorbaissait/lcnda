@@ -224,6 +224,7 @@ function save_board(PDO $pdo, array $data): array
         $fields['data_json'] = $json; $fields['item_count'] = count($items);
         if ($thumb !== '') { $fields['thumb'] = $thumb; }
     }
+    $kept = isset($fields['data_json']) ? vl_avant($pdo, 'boards', (int) $id, (string) ($data['base_rev'] ?? ''), !empty($data['force'])) : '';
     // deux onglets sur le même tableau : refusé si le contenu a changé ailleurs depuis la dernière lecture (base_rev), sauf « Garder ma version »
     if ($id && isset($fields['data_json']) && (string) ($data['base_rev'] ?? '') !== '' && empty($data['force'])) {
         $cur = $pdo->prepare('SELECT data_json FROM boards WHERE id=?'); $cur->execute([$id]); $now = $cur->fetchColumn();
@@ -248,7 +249,7 @@ function save_board(PDO $pdo, array $data): array
         $pdo->prepare('INSERT INTO boards(' . implode(',', $cols) . ') VALUES(' . implode(',', array_fill(0, count($cols), '?')) . ')')->execute(array_values($fields));
         $id = (int) $pdo->lastInsertId();
     }
-    return ['id' => $id, 'title' => $title] + (isset($fields['data_json']) ? ['rev' => content_rev($fields['data_json'])] : []);
+    return ['id' => $id, 'title' => $title, 'kept' => $kept] + (isset($fields['data_json']) ? ['rev' => content_rev($fields['data_json'])] : []);
 }
 
 /** Ce à quoi un tableau est associé, en plus de son rangement : des fiches, des enquêtes, des battues, des projets, des recueils… */

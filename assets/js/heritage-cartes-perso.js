@@ -55,9 +55,17 @@
         catch (e) { if (my === M.seq) { M.data = {layers: [], years: null}; toast(e.message, 'error'); } }
         return M.data;
     }
+    const lus = new Map(); // la version lue de chaque carte ouverte
     /** une carte enregistrée (une carte prête devient une des miennes au premier changement) */
     async function saveMap(m) {
-        const r = await post('save', {id: isReady(m) ? 0 : Number(m.id) || 0, name: m.name, description: m.description || '', def: C().forServer(m.def)});
+        const send = (id, name, more = {}) => post('save', {id, name, description: m.description || '', def: C().forServer(m.def), ...more});
+        const id = isReady(m) ? 0 : Number(m.id) || 0; let r;
+        if (m === M.map && id) { // 🔁 la carte ouverte, peut-être aussi dans une autre fenêtre
+            const lu = lus.get(id) || A().versionLue(m.rev); lus.set(id, lu);
+            r = await lu.save({id: () => id, name: () => m.name, send, adopt: (i, name) => { lus.set(Number(i), lu); m.id = Number(i); m.name = name; setCur(m.id); A().renderSidebar?.(); setTimeout(() => rerender(), 0); },
+                reopen: async () => { lus.delete(id); M.map = null; await loadList(true); open(id); }});
+            if (!r) return null;
+        } else r = await send(id, m.name);
         const saved = r.map;
         await loadList(true);
         return saved;
@@ -75,7 +83,7 @@
         await loadList();
         const m = M.cur ? findMap(M.cur) : null;
         if (!m) { setCur(null); M.map = null; S().mapMineBg = ''; await renderList(token); return false; }
-        if (!M.map || String(M.map.id) !== String(m.id)) { M.map = clone(m); M.map.def = C().cleanDef(M.map.def); M.saved = JSON.stringify(M.map); M.needFit = true; M.t = null; }
+        if (!M.map || String(M.map.id) !== String(m.id)) { M.map = clone(m); lus.set(Number(m.id), A().versionLue(m.rev)); M.map.def = C().cleanDef(M.map.def); M.saved = JSON.stringify(M.map); M.needFit = true; M.t = null; }
         S().mapMineBg = M.map.def.bg || '';
         await loadData();
         if (M.needFit) S().mapKeepCenter = true;
@@ -205,6 +213,7 @@
             const wasReady = isReady(M.map);
             try {
                 const saved = await saveMap(M.map);
+                if (!saved) return;
                 if (wasReady) { M.map.id = saved.id; setCur(saved.id); M.saved = JSON.stringify(M.map); A().renderSidebar?.(); toast(i18n('« {nm} » est gardée dans Mes cartes : tes changements y restent.', {nm: saved.name})); }
                 const sv = document.querySelector('.mcp-saved'); if (sv) { sv.hidden = false; clearTimeout(sv._t); sv._t = setTimeout(() => { sv.hidden = true; }, 2500); }
                 if (!wasReady) A().undoToast?.(p.label, {undo: () => restoreState(p.before), redo: () => restoreState(after)});

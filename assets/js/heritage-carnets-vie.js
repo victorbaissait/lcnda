@@ -302,10 +302,11 @@
         const acts = [btn(`← ${T('Tous les carnets')}`, 'data-cv-home'), btn(`🖨 ${T('Imprimer')}`, 'data-cv-print'), ...(d.share ? [btn(`📤 ${T('Partager')}`, 'data-cv-share')] : [])];
         const links = (d.links || []).map(([l, target]) => btn(T(l), `data-cv-link="${esc(target)}"`)).join('');
         host.innerHTML = `${pageHead(d.title, d.icon, d.help, acts)}${d.conf ? `<p class="cv-conf">🔒 ${esc(T('Confidentiel : chiffré sur cet ordinateur, jamais montré aux invités ni en consultation, jamais exporté.'))}</p>` : ''}${ro ? `<p class="cv-ro">${esc(T('👁 Lecture seule.'))}</p>` : ''}
-            ${links ? `<div class="cv-acts cv-links">${links}</div>` : ''}
+            ${links ? `<div class="cv-acts cv-links">${links}</div>` : ''}${!ro && items().some(x => x.unreadable) ? `<div data-csec="ferme" data-csec-g="${S.key}" hidden></div>` : ''}
             ${S.rec ? recPage(byId(S.rec), ro) : `<nav class="cv-tabs" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" aria-selected="${k === S.tab}" class="${k === S.tab ? 'is-on' : ''}" data-cv-tab="${k}">${i} ${esc(T(l))}</button>`).join('')}</nav><div class="cv-tabbody" data-cv-tabbody>${tabBody(d, ro)}</div>`}`;
         if (!S.rec && VIEWS[S.tab]) { const box = host.querySelector('[data-cv-view]'); try { VIEWS[S.tab].render(box, ctx()); } catch (e) { box.innerHTML = notice('error', e.message || String(e)); } }
         thumbs(host);
+        ext.carnetsSecours?.place(host); // 🔒 « Ouvrir mes carnets fermés » (app-carnets-vie.js)
     }
     const ctx = () => ({key: S.key, def: def(), D: S.D, recs: recs(), items: items(), entsOf, remsOf, filesOf, byId, ro: RO() || !!S.D?.ro, today: S.D?.today || today(), U});
     function tabBody(d, ro) {

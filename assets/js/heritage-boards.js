@@ -870,9 +870,9 @@
             clearTimeout(saveT); saveT = setTimeout(save, changed ? 900 : 2500);
         }
         // les enregistrements passent l'un après l'autre (un ancien ne peut pas écraser un plus récent)
-        let saveChain = Promise.resolve(), changes = 0, boardRev = b.rev || '', forceNext = false, conflictOpen = false;
+        let saveChain = Promise.resolve(), changes = 0, boardRev = b.rev || '', forceNext = false, conflictOpen = false, muted = false; // question fermée sans choisir : on se tait jusqu'au prochain 💾
         function save() { saveChain = saveChain.then(save1, save1); return saveChain; }
-        const saveNow = () => { clearTimeout(saveT); status('Enregistrement…'); return save(); };
+        const saveNow = () => { muted = false; clearTimeout(saveT); status('Enregistrement…'); return save(); };
         async function save1() {
             if (ext.boardsPlusA?.holdSave?.(root)) return; // ⏯ pendant le rejeu, le tableau montré n'est pas le vrai : rien n'est enregistré (heritage-boards-plus-a.js)
             clearTimeout(thumbT);
@@ -884,13 +884,18 @@
             if (thumb) body.thumb = thumb;
             if (boardRev) body.base_rev = boardRev; // deux onglets : le serveur refuse si le tableau a changé ailleurs
             if (forceNext) { body.force = 1; forceNext = false; }
-            if (conflictOpen) return; // la question « Recharger / Garder ma version » est déjà posée
-            try { const res = await api('save_board', {}, {method: 'POST', body}); if ((res.result || res).rev) boardRev = (res.result || res).rev; const sl = (res.result || res).links; if (Array.isArray(sl) && sl.length === links.length) { links = sl; renderLinks(); } if (at === changes) { dirty = false; status(boardLocked ? '🔒 Verrouillé' : 'Enregistré ✓'); } } catch (error) {
+            if (conflictOpen || muted) return; // la question « Recharger / Garder ma version » est déjà posée
+            try { const res = await api('save_board', {}, {method: 'POST', body}); if ((res.result || res).rev) boardRev = (res.result || res).rev; if ((res.result || res).kept) toast(i18n('L’autre version est gardée sous « {name} ».', {name: (res.result || res).kept})); const sl = (res.result || res).links; if (Array.isArray(sl) && sl.length === links.length) { links = sl; renderLinks(); } if (at === changes) { dirty = false; status(boardLocked ? '🔒 Verrouillé' : 'Enregistré ✓'); } } catch (error) {
                 if (!error.conflict) { status('⚠ ' + error.message); return; }
                 status('⚠ Modifié dans une autre fenêtre'); conflictOpen = true;
-                const choice = await (A().conflictBox?.({what: i18n('Ce tableau')}) ?? Promise.resolve(null)); conflictOpen = false;
-                if (choice === 'reload') { dirty = false; clearTimeout(saveT); go(b.id); }
+                const choice = await (A().conflictBox?.({at: error.at}) ?? Promise.resolve(null)); conflictOpen = false;
+                if (choice === 'copy' || choice === 'reload') { // 🔁 rien ne se perd : ce qui est ici part d'abord dans une copie
+                    const mine = i18n(choice === 'copy' ? '{name} (copie)' : '{name} (ma version)', {name: title}), copy = {...body, id: 0, title: mine}; delete copy.base_rev; delete copy.force;
+                    let made; try { const res = await api('save_board', {}, {method: 'POST', body: copy}); made = (res.result || res).id; } catch (e2) { status('⚠ ' + e2.message); return; }
+                    dirty = false; clearTimeout(saveT); toast(i18n(choice === 'copy' ? 'Tu travailles maintenant sur la copie « {name} ».' : 'Voici l’autre version. La tienne est gardée sous « {name} ».', {name: mine})); go(choice === 'copy' ? made : b.id);
+                }
                 else if (choice === 'overwrite') { forceNext = true; saveNow(); }
+                else muted = true;
             }
         }
         // ── miniature (et image PNG) : les éléments redessinés sur un canevas ──

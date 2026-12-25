@@ -49,7 +49,7 @@ function anim_project_get(PDO $pdo, int $id): array
     $s = $pdo->prepare('SELECT * FROM anim_projects WHERE id=?'); $s->execute([$id]);
     $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException('Projet introuvable (supprimé ?).'); }
-    return ['project' => ['id' => (int) $r['id'], 'title' => (string) $r['title'], 'data' => json_decode((string) $r['data'], true) ?: new stdClass(), 'updated_at' => (string) $r['updated_at']]];
+    return ['project' => ['id' => (int) $r['id'], 'title' => (string) $r['title'], 'data' => json_decode((string) $r['data'], true) ?: new stdClass(), 'updated_at' => (string) $r['updated_at'], 'rev' => vl_rev($pdo, 'anim_projects', $id)]];
 }
 
 /** les réglages d'un projet, nettoyés : un objet JSON, pas trop gros */
@@ -69,6 +69,7 @@ function save_anim_project(PDO $pdo, array $data): array
     $title = mb_substr(trim(safe_text((string) ($data['title'] ?? ''))), 0, 200) ?: 'Film sans titre';
     $json = anim_clean_data($data['data'] ?? []);
     $id = safe_int($data['id'] ?? 0);
+    $kept = vl_check($pdo, 'anim_projects', $id, $data);
     if ($id) {
         $s = $pdo->prepare('UPDATE anim_projects SET title=?, data=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$title, $json, $id]);
         if (!$s->rowCount()) { throw new RuntimeException('Projet introuvable (supprimé ?).'); }
@@ -76,7 +77,7 @@ function save_anim_project(PDO $pdo, array $data): array
         $pdo->prepare('INSERT INTO anim_projects(title, data) VALUES(?, ?)')->execute([$title, $json]);
         $id = (int) $pdo->lastInsertId();
     }
-    return ['id' => $id];
+    return ['id' => $id, 'rev' => vl_rev($pdo, 'anim_projects', $id), 'kept' => $kept, 'rev_avant' => $GLOBALS['vl_avant'] ?? ''];
 }
 
 /** POST rename_anim_project {id, title} */
@@ -85,9 +86,10 @@ function rename_anim_project(PDO $pdo, array $data): array
     anim_ensure($pdo);
     $title = mb_substr(trim(safe_text((string) ($data['title'] ?? ''))), 0, 200);
     if ($title === '') { throw new RuntimeException('Donne un nom au film.'); }
+    $avant = vl_rev($pdo, 'anim_projects', safe_int($data['id'] ?? 0));
     $s = $pdo->prepare('UPDATE anim_projects SET title=?, updated_at=CURRENT_TIMESTAMP WHERE id=?'); $s->execute([$title, safe_int($data['id'] ?? 0)]);
     if (!$s->rowCount()) { throw new RuntimeException('Projet introuvable (supprimé ?).'); }
-    return ['ok' => true];
+    return ['ok' => true, 'rev_avant' => $avant, 'rev' => vl_rev($pdo, 'anim_projects', safe_int($data['id'] ?? 0))];
 }
 
 /** POST delete_anim_project {id} → {row} (pour ↶ Annuler) */

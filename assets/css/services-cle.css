@@ -52,3 +52,5 @@
 [data-theme="dark"] .svk-ko, [data-theme="dark"] .svk-err, [data-theme="dark"] .svk-msg.is-error, [data-theme="dark"] .svk-err { color: #ff7a8a; }
 [data-theme="dark"] .svk-card, [data-theme="dark"] .svk-photo, [data-theme="dark"] .svk-pre, [data-theme="dark"] .svk-mail, [data-theme="dark"] .svk-secret code, [data-theme="dark"] .svk-badge, [data-theme="dark"] .svk-lines { border-color: var(--ink, #e8e8e8); }
 @media (max-width: 480px) { .svk-card { padding: 10px; box-shadow: 3px 3px 0 var(--blue-bright, #055dff); } .svk-meta { grid-template-columns: minmax(0, 1fr); } }
+/* sous chaque groupe de photos de la rue : d'où elles viennent, en toutes lettres */
+.svk-mlysrc { margin: 8px 0 0; padding: 4px 0; font-size: 14px; }

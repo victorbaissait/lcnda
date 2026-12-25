@@ -83,7 +83,7 @@
     const NO = 'Mode consultation : rien ne peut être modifié.';
     async function run(key, tool) {
         const x = TOOLS.find(t => t[0] === key); if (!x || !tool) return null;
-        if (simple()) { toast(T('Cet outil avancé n’est pas dans le mode simple.')); return null; }
+        if (simple()) { toast(T('Cet outil avancé n’est pas dans le mode grand-parent.')); return null; }
         if (x[5] && ro(tool)) { toast(T(NO)); return null; }
         await ready(); return x[4](tool);
     }

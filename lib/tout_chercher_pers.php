@@ -310,7 +310,8 @@ function tcp_step(PDO $pdo, array $ids, string $dir, string $gender = ''): array
         $in = implode(',', $ch ?: [0]);
         $g = $gender === '' ? '' : ($gender === 'female' ? " AND COALESCE(x.gender,'')='female'" : " AND COALESCE(x.gender,'')<>'female'");
         $sql = $dir === 'up'
-            ? "SELECT x.id FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons x ON x.id IN (f.partner1_id, f.partner2_id) WHERE fc.child_id IN ($in)$g"
+            ? "SELECT x.id FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons x ON x.id=f.partner1_id WHERE fc.child_id IN ($in) AND COALESCE(fc.relation_to_partner1,'') NOT IN ('step','foster')$g
+               UNION ALL SELECT x.id FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons x ON x.id=f.partner2_id WHERE fc.child_id IN ($in) AND COALESCE(fc.relation_to_partner2,'') NOT IN ('step','foster')$g"
             : "SELECT x.id FROM families f JOIN family_children fc ON fc.family_id=f.id JOIN persons x ON x.id=fc.child_id WHERE (f.partner1_id IN ($in) OR f.partner2_id IN ($in))$g";
         foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN) as $id) { $out[(int) $id] = true; }
     }

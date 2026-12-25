@@ -66,7 +66,8 @@
 
     /* ═════════ 📷 Mapillary ═════════ */
     const photosHtml = list => list.length ? `<div class="svk-photos">${list.map(p => `<figure class="svk-photo">${p.thumb ? `<img src="${esc(p.thumb)}" alt="${esc(T('Photo de la rue ({d})', {d: p.date}))}" loading="lazy">` : ''}
-        <figcaption><small>${esc(p.date)}${p.user ? ' · @' + esc(p.user) : ''}</small><small>${S().link(p.url, T('Voir sur Mapillary'))} · ${S().link(p.source.licence_url, p.source.licence)}</small></figcaption></figure>`).join('')}</div>`
+        <figcaption><small>${esc(p.date)}${p.user ? ' · @' + esc(p.user) : ''}</small><small>${S().link(p.url, T('Voir sur Mapillary'))} · ${S().link(p.source.licence_url, p.source.licence)}</small></figcaption></figure>`).join('')}</div>
+        <p class="svk-mlysrc"><strong>Mapillary</strong> · ${S().link('https://www.mapillary.com/', 'mapillary.com')} · ${esc(T('Photos CC BY-SA (sauf mention contraire de Mapillary)'))}<br><small>${esc(T('Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo.'))}</small></p>`
         : `${window.LCNDA_APP.empty(T('Aucune photo de la rue ici : quelqu’un doit y être passé avec Mapillary.'))}`;
     const mapBox = (lat, lon) => `<div class="svk-mly" data-svk-mly="${Number(lat)},${Number(lon)}"><p class="muted"><small>${esc(T('Seule la position ({p}) part chez Mapillary.', {p: `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`}))}</small></p>
         <button type="button" class="button small" data-svk-mlygo>📷 ${esc(T('Voir les photos de la rue'))}</button><div data-svk-mlyout aria-live="polite"></div></div>`;
@@ -213,6 +214,7 @@
         btn.disabled = true; const old = btn.textContent; btn.textContent = T('Lecture de Zotero…');
         try { const r = await post('zotero_pull', {project_id: here.project, folder_id: here.folder || 0});
             toast(T('Zotero : {a} nouvelles références ({b} déjà là).', {a: String(r.added), b: String(r.already)}), 'success');
+            if (r.pause_text) toast(r.pause_text, 'error');
             if (r.added) { const s = A().state; if (s) A().setModule?.(s.module); }
         } catch (e) { toast(e.message, 'error'); }
         finally { btn.disabled = false; btn.textContent = old; }

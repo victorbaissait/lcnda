@@ -425,6 +425,11 @@ function lot_dup_check(PDO $pdo, array $data): array
     $dups = [];
     if (!$want) { return ['dups' => (object) []]; }
     $seen = []; $hashed = 0;
+    if (db_table_exists($pdo, 'media_photo_originals')) { // un HEIC déjà importé, converti en JPEG : reconnu à son empreinte d'origine
+        foreach ($pdo->query("SELECT m.id, o.src_sha256 AS h FROM media_photo_originals o JOIN media m ON m.filename=o.filename WHERE o.kind='heic'")->fetchAll(PDO::FETCH_ASSOC) as $o) {
+            if (isset($want[(string) $o['h']])) { $dups[(string) $o['h']] = (int) $o['id']; }
+        }
+    }
     foreach ($pdo->query("SELECT id, filename FROM media WHERE filename<>'' ORDER BY id") as $m) {
         $f = basename((string) $m['filename']);
         if ($f === '' || isset($seen[$f]) || !preg_match('/^[A-Za-z0-9._-]{1,200}$/', $f)) { continue; }

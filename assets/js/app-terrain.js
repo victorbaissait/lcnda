@@ -168,7 +168,13 @@
     function bindReady() {
         const add = async files => {
             S.over = Math.max(0, files.length - 200); // le reste est annoncé, jamais tu
-            for (const f of [...files].slice(0, 200)) {
+            for (let f of [...files].slice(0, 200)) {
+                // 📷 une photo HEIC : « 🔄 Convertir en JPEG », ici sur le téléphone (app-heic.js) ; le HEIC reste dans le téléphone
+                if (window.LCNDA_HEIC && await window.LCNDA_HEIC.is(f)) {
+                    if (!await window.LCNDA_HEIC.ask([f.name])) continue;
+                    try { f = await window.LCNDA_HEIC.toJpeg(f); window.LCNDA_HEIC.agree(); }
+                    catch (_) { root.insertAdjacentHTML('afterbegin', msg('error', t('Ce format de photo ne se lit pas sur cet ordinateur : choisis-la en JPEG.'))); continue; }
+                }
                 const gps = await hasGps(f);
                 S.photos.push({blob: f, url: URL.createObjectURL(f), name: String(f.name || ''), gps, note: ''});
             }

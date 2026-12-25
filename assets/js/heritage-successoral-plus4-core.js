@@ -143,7 +143,7 @@
         const rows = [];
         const sec = (title, lines) => rows.push({title: t(title), lines: lines.length ? lines : [[t('(rien de noté dans le dossier)'), '']]});
         sec('Le défunt', [[t('Nom'), D.deceased || ''], [t('Date du décès'), D.death_date_text || ''], [t('Lieu du décès'), D.death_place_text || ''], [t('Dernier domicile'), D.last_address || ''], [t('Testament'), D.testament || '']]);
-        sec('Les héritiers, légataires et donataires', heirs.map(h => [h.name, `${h.kin || ''} · ${h.share}`]));
+        sec('Les héritiers, légataires et donataires', [...(R?.confirm || []).map(c => [t('À confirmer'), c]), ...heirs.map(h => [h.name, `${h.kin || ''} · ${h.share}`])]);
         sec('Les donations antérieures', (it.don || []).map(d => [`${d.donee || ''}${d.day ? ` (${d.day})` : ''}`, `${money(donValue(d))} · ${t((DON_RAPPORT.find(o => o[0] === d.rapportable) || DON_RAPPORT[0])[1])}`]));
         sec('Les contrats d’assurance-vie (à part)', av.rows.map(c => [`${c.assureur}${c.contrat ? ` · ${c.contrat}` : ''}`, `${money(Number(c.capital || 0))} · ${t('primes avant 70 ans')} ${money(Number(c.primes_avant || 0))} · ${t('après 70 ans')} ${money(Number(c.primes_apres || 0))}`]));
         sec('L’actif : immeubles', (it.immo || []).map(b => [`${b.label}${b.commune ? ` · ${b.commune}` : ''}${b.section || b.numero ? ` · ${t('cadastre')} ${b.section || ''} ${b.numero || ''}` : ''}`, b.value_cents != null ? money(Number(b.value_cents)) : '']));

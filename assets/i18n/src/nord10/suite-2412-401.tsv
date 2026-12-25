@@ -1,0 +1,523 @@
+fr ¦ sq ¦ mt
+# carnets-secours : les « carnets » confidentiels (journal, carnet de l’aidant…) = des cahiers de notes ; « fermé » = verrouillé, chiffré ; « ailleurs » = sur un autre ordinateur ; « mot de passe de secours » = le mot de passe choisi pour les rouvrir ailleurs ; « feuille de secours » = une feuille de papier imprimée avec un code
+moins d’une minute ¦ më pak se një minutë ¦ inqas minn minuta
+moins d’un jour ¦ më pak se një ditë ¦ inqas minn jum
+la valeur de {n} ¦ vlera e {n} ¦ il-valur ta’ {n}
+Des éléments confidentiels ne s’ouvriraient pas sur un autre ordinateur ¦ Disa elemente konfidenciale nuk do të hapeshin në një kompjuter tjetër ¦ Xi elementi kunfidenzjali ma jinfetħux fuq kompjuter ieħor
+Choisir un mot de passe ¦ Zgjidh një fjalëkalim ¦ Agħżel password
+Dans ta sauvegarde, mais sous clé : {list}. ¦ Në kopjeruajtjen tënde, por nën kyç: {list}. ¦ Fil-backup tiegħek, imma msakkar: {list}.
+Pareil pour {list}. ¦ Njësoj për {list}. ¦ L-istess għal: {list}.
+Choisir un mot de passe de secours ¦ Zgjidh një fjalëkalim rikuperimi ¦ Agħżel password ta’ rkupru
+Mot de passe de secours en place ¦ Fjalëkalimi i rikuperimit është vendosur ¦ Il-password ta’ rkupru hija f’postha
+Avec ton mot de passe de secours, ou avec ta feuille. ¦ Me fjalëkalimin tënd të rikuperimit, ose me fletën tënde. ¦ Bil-password ta’ rkupru tiegħek, jew bil-folja tiegħek.
+Les sauvegardes faites avant lui restent fermées ailleurs. ¦ Kopjeruajtjet e bëra para tij mbeten të kyçura gjetkë. ¦ Il-backups magħmula qabilha jibqgħu msakkrin band’oħra.
+Fermé ailleurs, à ta demande : {list}. ¦ E kyçur gjetkë, me kërkesën tënde: {list}. ¦ Imsakkar band’oħra, fuq talba tiegħek: {list}.
+Feuille de secours : ¦ Fleta e rikuperimit: ¦ Folja ta’ rkupru:
+imprimée ¦ e printuar ¦ stampata
+pas encore imprimée ¦ ende e paprintuar ¦ għadha mhux stampata
+Te souviens-tu de ton mot de passe de secours ? ¦ A e mban mend fjalëkalimin tënd të rikuperimit? ¦ Tiftakar il-password ta’ rkupru tiegħek?
+Des carnets sont fermés sur cet ordinateur ¦ Disa fletore janë të kyçura në këtë kompjuter ¦ Hemm kotba msakkrin fuq dan il-kompjuter
+Ouvrir mes carnets fermés ¦ Hap fletoret e mia të kyçura ¦ Iftaħ il-kotba msakkrin tiegħi
+Ils viennent d’un autre ordinateur, sans mot de passe de secours : ils ne s’ouvrent que là-bas. ¦ Ato vijnë nga një kompjuter tjetër, pa fjalëkalim rikuperimi: hapen vetëm atje. ¦ Ġejjin minn kompjuter ieħor, mingħajr password ta’ rkupru: jinfetħu biss hemmhekk.
+Quels carnets s’ouvriront ailleurs ? ¦ Cilat fletore do të hapen gjetkë? ¦ Liema kotba se jinfetħu band’oħra?
+Au départ, tout est coché. ¦ Në fillim, gjithçka është e shënuar. ¦ Fil-bidu, kollox immarkat.
+Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur. ¦ Me fjalëkalimin ose me fletën, gjithçka do të hapet në një kompjuter tjetër. ¦ Bil-password jew bil-folja, kollox jinfetaħ fuq kompjuter ieħor.
+« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe. ¦ «Vetëm këtu»: fletorja mbetet në kopjeruajtje, por e kyçur kudo tjetër, edhe me fjalëkalimin. ¦ “Hawn biss”: il-ktieb jibqa’ fil-backup, imma msakkar kullimkien band’oħra, anke bil-password.
+Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe. ¦ Asgjë nuk do të hapej më gjetkë: më mirë hiqe fjalëkalimin. ¦ Ma jkun jinfetaħ xejn iżjed band’oħra: tista’ wkoll tneħħi l-password.
+En place depuis le {date}. ¦ I vendosur që nga {date}. ¦ F’postha mid-{date}.
+Le changer ¦ Ndryshoje ¦ Ibdilha
+Tes anciennes sauvegardes gardent l’ancien. ¦ Kopjeruajtjet e tua të vjetra mbajnë të vjetrin. ¦ Il-backups il-qodma tiegħek iżommu l-qadima.
+Refaire la feuille ¦ Bëj sërish fletën ¦ Erġa’ agħmel il-folja
+Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes. ¦ Një kod i ri. Fleta e vjetër nuk i hap më kopjeruajtjet e ardhshme. ¦ Kodiċi ġdid. Il-folja l-qadima ma tiftaħx iżjed il-backups li jmiss.
+Vérifier que je m’en souviens ¦ Kontrollo që e mbaj mend ¦ Iċċekkja li niftakarha
+L’app te le demande, sans rien bloquer. ¦ Aplikacioni ta kërkon, pa bllokuar asgjë. ¦ L-app titlobhielek, mingħajr ma timblokka xejn.
+Une fois par an ¦ Një herë në vit ¦ Darba fis-sena
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. ¦ Kopjeruajtjet e ardhshme kthehen si në fillim: fletoret të kyçura gjetkë. ¦ Il-backups li jmiss jerġgħu kif kienu fil-bidu: kotba msakkrin band’oħra.
+La sauvegarde n’a pas pu être refaite : fais-en une dès que possible. ¦ Kopjeruajtja nuk u ribë dot: bëj një sa më shpejt të jetë e mundur. ¦ Il-backup ma setax jerġa’ jsir: agħmel wieħed malajr kemm jista’ jkun.
+Le plus simple : ¦ Mënyra më e thjeshtë: ¦ L-eħfef mod:
+5 mots sans rapport entre eux, ou une petite phrase à toi. ¦ 5 fjalë pa lidhje mes tyre, ose një fjali e shkurtër e jotja. ¦ 5 kliem bla rabta bejniethom, jew sentenza qasira tiegħek.
+un nom de ton arbre ({n}) ¦ një emër nga pema jote ({n}) ¦ isem mis-siġra tiegħek ({n})
+une année ({n}) ¦ një vit ({n}) ¦ sena ({n})
+Trop facile. ¦ Shumë i lehtë. ¦ Faċli wisq.
+Moyen. ¦ Mesatar. ¦ Medju.
+Très solide. ¦ Shumë i fortë. ¦ Qawwi ħafna.
+C’est ce qu’un voleur essaie en premier : {list}. ¦ Kjo është ajo që një hajdut provon i pari: {list}. ¦ Dan hu li ħalliel jipprova l-ewwel: {list}.
+Ajoute un ou deux mots. ¦ Shto një ose dy fjalë. ¦ Żid kelma jew tnejn.
+Pour le deviner : {d} ¦ Për ta gjetur me hamendje: {d} ¦ Biex wieħed jaqtagħha: {d}
+(estimé, à mille essais par seconde) ¦ (e vlerësuar, me një mijë prova në sekondë) ¦ (stmat, b’elf tentattiv kull sekonda)
+🔒 Carnets confidentiels ¦ 🔒 Fletore konfidenciale ¦ 🔒 Kotba kunfidenzjali
+Un nouveau mot de passe de secours ¦ Një fjalëkalim i ri rikuperimi ¦ Password ta’ rkupru ġdida
+Ton mot de passe de secours ¦ Fjalëkalimi yt i rikuperimit ¦ Il-password ta’ rkupru tiegħek
+Garder l’ancien ¦ Mbaj të vjetrin ¦ Żomm il-qadima
+Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici. ¦ Zgjidh të riun. I vjetri nuk kërkohet: fletoret e tua janë tashmë të hapura këtu. ¦ Agħżel il-ġdida. Il-qadima mhix mitluba: il-kotba tiegħek diġà miftuħin hawn.
+Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper. ¦ Ai kyç një kopje të çelësit të fletoreve të tua, të ruajtur në kopjeruajtje. Këtu asgjë nuk ndryshon: fletoret e tua hapen pa shtypur asgjë. ¦ Hija ssakkar kopja taċ-ċavetta tal-kotba tiegħek, merfugħa fil-backup. Hawn ma jinbidel xejn: il-kotba tiegħek jinfetħu bla ma tittajpja xejn.
+Propose-moi 5 mots ¦ Më propozo 5 fjalë ¦ Issuġġerili 5 kelmiet
+Écris d’abord ton mot de passe. ¦ Shkruaj më parë fjalëkalimin tënd. ¦ L-ewwel ittajpja l-password tiegħek.
+Il est trop facile à deviner. Ajoute un ou deux mots. ¦ Është shumë i lehtë për t'u gjetur me hamendje. Shto një ose dy fjalë. ¦ Faċli wisq li tinqata’. Żid kelma jew tnejn.
+Coche la case : c’est le point le plus important. ¦ Shëno kutinë: është pika më e rëndësishme. ¦ Immarka l-kaxxa: huwa l-aktar punt importanti.
+Mot de passe changé, sauvegarde refaite. Les anciennes sauvegardes gardent l’ancien. ¦ Fjalëkalimi u ndryshua, kopjeruajtja u ribë. Kopjeruajtjet e vjetra mbajnë të vjetrin. ¦ Il-password inbidlet, il-backup reġa’ sar. Il-backups il-qodma jżommu l-qadima.
+Mot de passe de secours enregistré, sauvegarde refaite. ¦ Fjalëkalimi i rikuperimit u ruajt, kopjeruajtja u ribë. ¦ Il-password ta’ rkupru ġiet issejvjata, il-backup reġa’ sar.
+Mot de passe changé. ¦ Fjalëkalimi u ndryshua. ¦ Il-password inbidlet.
+Mot de passe de secours enregistré. ¦ Fjalëkalimi i rikuperimit u ruajt. ¦ Il-password ta’ rkupru ġiet issejvjata.
+Feuille de secours ¦ Fleta e rikuperimit ¦ Folja ta’ rkupru
+Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe. ¦ Për të hapur fletoret e mia konfidenciale në një kompjuter tjetër, nëse e kam harruar fjalëkalimin. ¦ Biex niftaħ il-kotba kunfidenzjali tiegħi fuq kompjuter ieħor, jekk insejt il-password.
+Installer LCNDA et importer ma sauvegarde. ¦ Instalo LCNDA dhe importo kopjeruajtjen time. ¦ Installa LCNDA u importa l-backup tiegħi.
+À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ». ¦ Te «Këto fletore janë të kyçura», zgjidh «E harrove fjalëkalimin?». ¦ F’“Dawn il-kotba huma msakkrin”, agħżel “Insejt il-password?”.
+Taper ce code. ¦ Shtyp këtë kod. ¦ Ittajpja dan il-kodiċi.
+À ranger loin de l’ordinateur ¦ Për t'u ruajtur larg kompjuterit ¦ Erfagħha ’l bogħod mill-kompjuter
+, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets. ¦ , me letrat e rëndësishme ose te dikush i besuar: me këtë fletë dhe kopjeruajtjen time, fletoret e mia mund të lexohen. ¦ , mal-karti importanti jew għand xi ħadd ta’ fiduċja: b’din il-folja u l-backup tiegħi, il-kotba tiegħi jistgħu jinqraw.
+Ta feuille de secours ¦ Fleta jote e rikuperimit ¦ Il-folja ta’ rkupru tiegħek
+Ton mot de passe de secours est en place. ¦ Fjalëkalimi yt i rikuperimit është vendosur. ¦ Il-password ta’ rkupru tiegħek hija f’postha.
+Il reste une chose : imprimer ta feuille, au cas où tu l’oublies. ¦ Mbetet edhe një gjë: të printosh fletën tënde, në rast se e harron fjalëkalimin. ¦ Fadal ħaġa waħda: ipprintja l-folja tiegħek, f’każ li tinsa l-password.
+Ta feuille est notée comme imprimée : range-la loin de l’ordinateur. ¦ Fleta jote është shënuar si e printuar: ruaje larg kompjuterit. ¦ Il-folja tiegħek hija mmarkata bħala stampata: erfagħha ’l bogħod mill-kompjuter.
+La feuille déjà imprimée n’ouvrira plus les prochaines sauvegardes : il faudra imprimer la nouvelle et jeter l’ancienne. ¦ Fleta e printuar tashmë nuk do t'i hapë më kopjeruajtjet e ardhshme: do të duhet të printosh të renë dhe të hedhësh të vjetrën. ¦ Il-folja diġà stampata ma tiftaħx iżjed il-backups li jmiss: ikollok tipprintja l-ġdida u tarmi l-qadima.
+Nouvelle feuille prête, sauvegarde refaite : imprime-la et jette l’ancienne. ¦ Fleta e re është gati, kopjeruajtja u ribë: printoje dhe hidhe të vjetrën. ¦ Folja ġdida lesta, il-backup reġa’ sar: ipprintjaha u armi l-qadima.
+Nouvelle feuille prête : imprime-la et jette l’ancienne. ¦ Fleta e re është gati: printoje dhe hidhe të vjetrën. ¦ Folja ġdida lesta: ipprintjaha u armi l-qadima.
+Les prochaines sauvegardes redeviennent comme au départ : carnets fermés ailleurs. Ici, rien ne change. ¦ Kopjeruajtjet e ardhshme kthehen si në fillim: fletoret të kyçura gjetkë. Këtu asgjë nuk ndryshon. ¦ Il-backups li jmiss jerġgħu kif kienu fil-bidu: kotba msakkrin band’oħra. Hawn ma jinbidel xejn.
+Retirer le mot de passe de secours ¦ Hiq fjalëkalimin e rikuperimit ¦ Neħħi l-password ta’ rkupru
+Mot de passe de secours retiré. ¦ Fjalëkalimi i rikuperimit u hoq. ¦ Il-password ta’ rkupru tneħħiet.
+Rien n’est bloqué : c’est seulement pour t’en assurer. ¦ Asgjë nuk është bllokuar: është vetëm që të sigurohesh. ¦ Xejn mhu imblukkat: huwa biss biex tiżgura ruħek.
+Mot de passe de secours ¦ Fjalëkalimi i rikuperimit ¦ Password ta’ rkupru
+Je l’ai oublié : en choisir un autre ¦ E kam harruar: zgjidh një tjetër ¦ Insejtha: agħżel oħra
+Ce n’est pas le bon mot de passe. ¦ Ky nuk është fjalëkalimi i saktë. ¦ Din mhix il-password it-tajba.
+✓ C’est le bon mot de passe. ¦ ✓ Ky është fjalëkalimi i saktë. ¦ ✓ Din hija l-password it-tajba.
+Aucun carnet fermé ici : tout s’ouvre. ¦ Asnjë fletore e kyçur këtu: gjithçka hapet. ¦ M’hemm l-ebda ktieb imsakkar hawn: kollox jinfetaħ.
+✓ ouvert ¦ ✓ e hapur ¦ ✓ miftuħ
+🔒 reste fermé ¦ 🔒 mbetet e kyçur ¦ 🔒 jibqa’ msakkar
+🔒 fermé ¦ 🔒 e kyçur ¦ 🔒 imsakkar
+🔒 Ces carnets sont fermés : tape ton mot de passe de secours ¦ 🔒 Këto fletore janë të kyçura: shtyp fjalëkalimin tënd të rikuperimit ¦ 🔒 Dawn il-kotba huma msakkrin: ittajpja l-password ta’ rkupru tiegħek
+Mot de passe oublié : qu’est-ce qu’il te reste ? ¦ Fjalëkalimi i harruar: çfarë të ka mbetur? ¦ Insejt il-password: x’fadallek?
+📄 J’ai ma feuille de secours ¦ 📄 E kam fletën time të rikuperimit ¦ 📄 Għandi l-folja ta’ rkupru tiegħi
+💻 J’ai encore l’ancien ordinateur, et il marche ¦ 💻 E kam ende kompjuterin e vjetër, dhe ai punon ¦ 💻 Għad għandi l-kompjuter il-qadim, u jaħdem
+← Je m’en souviens, finalement ¦ ← E mbaj mend, në fund të fundit ¦ ← Wara kollox, niftakarha
+📄 Tape le code de ta feuille ¦ 📄 Shtyp kodin e fletës sate ¦ 📄 Ittajpja l-kodiċi tal-folja tiegħek
+Les 6 groupes de 4 signes ¦ 6 grupet me nga 4 shenja ¦ Is-6 gruppi ta’ 4 sinjali
+💻 Rien n’est perdu, si l’ancien ordinateur marche encore ¦ 💻 Asgjë nuk ka humbur, nëse kompjuteri i vjetër punon ende ¦ 💻 Xejn mhu mitluf, jekk il-kompjuter il-qadim għadu jaħdem
+Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe. ¦ Hap LCNDA në kompjuterin e vjetër: fletoret e tua hapen atje pa fjalëkalim. ¦ Iftaħ LCNDA fuq il-kompjuter il-qadim: il-kotba tiegħek jinfetħu hemm mingħajr password.
+Choisis un nouveau mot de passe de secours : Réglages → Sauvegarde automatique. ¦ Zgjidh një fjalëkalim të ri rikuperimi: Cilësimet → Kopjeruajtje automatike. ¦ Agħżel password ta’ rkupru ġdida: Issettjar → Backup awtomatiku.
+Refais une sauvegarde, puis importe-la ici. ¦ Bëj përsëri një kopjeruajtje, pastaj importoje këtu. ¦ Erġa’ agħmel backup, imbagħad importah hawn.
+Alors personne ne peut les ouvrir ¦ Atëherë askush nuk mund t'i hapë ¦ Allura ħadd ma jista’ jiftaħhom
+Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur. ¦ As aplikacioni, as një specialist: fjalëkalimi nuk është shkruar askund. Kjo është ajo që i mbron fletoret e tua nga një hajdut. ¦ La l-app u lanqas speċjalista: il-password mhix miktuba mkien. Dan hu li jipproteġi l-kotba tiegħek minn ħalliel.
+Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. ¦ Ato mbeten të ruajtura këtu, të kyçura, në rast se e gjen fjalëkalimin ose fletën. ¦ Jibqgħu merfugħin hawn, imsakkrin, f’każ li terġa’ ssib il-password jew il-folja.
+Tout le reste de ta généalogie est là. ¦ E gjithë pjesa tjetër e gjenealogjisë sate është këtu. ¦ Il-bqija kollha tal-ġenealoġija tiegħek qiegħda hawn.
+✓ Des carnets sont ouverts ¦ ✓ Disa fletore janë hapur ¦ ✓ Xi kotba nfetħu
+✓ Tes carnets sont ouverts ¦ ✓ Fletoret e tua janë hapur ¦ ✓ Il-kotba tiegħek infetħu
+Ils s’ouvriront maintenant tout seuls sur cet ordinateur. ¦ Tani e tutje do të hapen vetë në këtë kompjuter. ¦ Minn issa se jinfetħu waħedhom fuq dan il-kompjuter.
+Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur. ¦ E ke përdorur fletën tënde: zgjidh një fjalëkalim të ri rikuperimi për këtë kompjuter. ¦ Użajt il-folja tiegħek: agħżel password ta’ rkupru ġdida għal dan il-kompjuter.
+🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ». ¦ 🔑 Ndërsa çelësat e tu të shërbimeve nuk hapen kurrë gjetkë: shtypi përsëri te «Çelësat e mi». ¦ 🔑 Iċ-ċwievet tas-servizzi tiegħek, min-naħa l-oħra, qatt ma jinfetħu band’oħra: erġa’ ttajpjahom f’“Iċ-ċwievet tiegħi”.
+Ces carnets sont fermés ¦ Këto fletore janë të kyçura ¦ Dawn il-kotba huma msakkrin
+Ouvrir mes carnets ¦ Hap fletoret e mia ¦ Iftaħ il-kotba tiegħi
+🔒 Tes carnets restent fermés. Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ». ¦ 🔒 Fletoret e tua mbeten të kyçura. Për t'i hapur kur të duash: Cilësimet → Kopjeruajtje automatike → «Hap fletoret e mia të kyçura». ¦ 🔒 Il-kotba tiegħek jibqgħu msakkrin. Biex tiftaħhom meta trid: Issettjar → Backup awtomatiku → “Iftaħ il-kotba msakkrin tiegħi”.
+Tape le code de ta feuille. ¦ Shtyp kodin e fletës sate. ¦ Ittajpja l-kodiċi tal-folja tiegħek.
+Ce code n’ouvre pas ces carnets. Compare-le signe par signe avec la feuille. ¦ Ky kod nuk i hap këto fletore. Krahasoje me fletën, shenjë për shenjë. ¦ Dan il-kodiċi ma jiftaħx dawn il-kotba. Qabblu mal-folja, sinjal b’sinjal.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets. ¦ Ky nuk është fjalëkalimi i saktë. Asgjë nuk ka ndryshuar, mund të provosh përsëri. A ke printuar një fletë rikuperimi? Edhe ajo i hap fletoret e tua. ¦ Din mhix il-password it-tajba. Xejn ma nbidel, tista’ terġa’ tipprova. Ipprintjajt folja ta’ rkupru? Din tiftaħ ukoll il-kotba tiegħek.
+Ce n’est pas le bon mot de passe. Rien n’est changé, tu peux réessayer. Vérifie les majuscules et les accents. ¦ Ky nuk është fjalëkalimi i saktë. Asgjë nuk ka ndryshuar, mund të provosh përsëri. Kontrollo shkronjat e mëdha dhe shenjat mbi shkronja. ¦ Din mhix il-password it-tajba. Xejn ma nbidel, tista’ terġa’ tipprova. Iċċekkja l-ittri kapitali u l-aċċenti.
+C’est noté. ¦ U shënua. ¦ Innutat.
+L’app ne te le demandera pas. ¦ Aplikacioni nuk do të ta kërkojë. ¦ L-app mhux se titlobhielek.
+« {name} » s’ouvrira aussi ailleurs. ¦ «{name}» do të hapet edhe gjetkë. ¦ “{name}” se jinfetaħ band’oħra wkoll.
+« {name} » : ici seulement. ¦ «{name}»: vetëm këtu. ¦ “{name}”: hawn biss.
+Cette copie du mot de passe de secours est abîmée. ¦ Kjo kopje e fjalëkalimit të rikuperimit është e dëmtuar. ¦ Din il-kopja tal-password ta’ rkupru hija bil-ħsara.
+Pas assez de mémoire libre pour vérifier le mot de passe : ferme d’autres programmes et recommence. ¦ Nuk ka mjaft memorie të lirë për të kontrolluar fjalëkalimin: mbyll programe të tjera dhe provo përsëri. ¦ M’hemmx biżżejjed memorja ħielsa biex tiġi vverifikata l-password: agħlaq programmi oħra u erġa’ pprova.
+Le chiffrement ne se relit pas : rien n’a été changé. ¦ Enkriptimi nuk lexohet dot sërish: asgjë nuk u ndryshua. ¦ Il-kriptaġġ ma jistax jerġa’ jinqara: ma nbidel xejn.
+Choisis d’abord un nouveau mot de passe de secours sur cet ordinateur. ¦ Zgjidh më parë një fjalëkalim të ri rikuperimi në këtë kompjuter. ¦ L-ewwel agħżel password ta’ rkupru ġdida fuq dan il-kompjuter.
+Il n’y a pas de mot de passe de secours sur cet ordinateur. ¦ Nuk ka fjalëkalim rikuperimi në këtë kompjuter. ¦ M’hemmx password ta’ rkupru fuq dan il-kompjuter.
+Le code de cette feuille n’est pas sur cet ordinateur : demande une nouvelle feuille. ¦ Kodi i kësaj flete nuk është në këtë kompjuter: kërko një fletë të re. ¦ Il-kodiċi ta’ din il-folja mhux fuq dan il-kompjuter: itlob folja ġdida.
+Seulement sur l’ordinateur principal. ¦ Vetëm në kompjuterin kryesor. ¦ Fuq il-kompjuter prinċipali biss.
+Éléments fermés (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ton mot de passe de secours, ou ta feuille, les ouvre : Réglages → Sauvegarde automatique. ¦ Elemente të kyçura (fletore konfidenciale, vende sekrete, «Përgatitu për pas»): {n}. Fjalëkalimi yt i rikuperimit, ose fleta jote, i hap: Cilësimet → Kopjeruajtje automatike. ¦ Elementi msakkrin (kotba kunfidenzjali, postijiet sigrieti, “Ippreparah għall-wara”): {n}. Il-password ta’ rkupru tiegħek, jew il-folja tiegħek, tiftaħhom: Issettjar → Backup awtomatiku.
+Cette version ne peut plus être remise : rien n’est changé. ¦ Ky version nuk mund të rikthehet më: asgjë nuk ka ndryshuar. ¦ Din il-verżjoni ma tistax titreġġa’ lura iżjed: ma nbidel xejn.
+quelques jours ¦ disa ditë ¦ ftit jiem
+quelques mois ¦ disa muaj ¦ ftit xhur
+environ un an ¦ rreth një vit ¦ madwar sena
+ailleurs aussi ¦ edhe gjetkë ¦ band’oħra wkoll
+ici seulement ¦ vetëm këtu ¦ hawn biss
+un mot trop courant ¦ një fjalë shumë e zakonshme ¦ kelma komuni wisq
+une suite trop simple ¦ një varg shumë i thjeshtë ¦ sekwenza sempliċi wisq
+J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs. ¦ E kuptova: nëse humbas fjalëkalimin <b>dhe</b> fletën, askush nuk do të mund t'i hapë këto fletore gjetkë. ¦ Fhimt: jekk nitlef il-password <b>u</b> l-folja, ħadd ma jkun jista’ jiftaħ dawn il-kotba band’oħra.
+Généalogie <b>{name}</b>, le {date} ¦ Gjenealogjia <b>{name}</b>, më {date} ¦ Ġenealoġija <b>{name}</b>, {date}
+Protéger mes carnets confidentiels si l’ordinateur est perdu ¦ Mbro fletoret e mia konfidenciale nëse kompjuteri humbet ¦ Ipproteġi l-kotba kunfidenzjali tiegħi jekk jintilef il-kompjuter
+Un mot de passe de secours et une feuille à imprimer : ils s’ouvriront sur un autre ordinateur. ¦ Një fjalëkalim rikuperimi dhe një fletë për t'u printuar: ato do të hapen në një kompjuter tjetër. ¦ Password ta’ rkupru u folja x’tipprintja: il-kotba jinfetħu fuq kompjuter ieħor.
+Rouvrir mes carnets confidentiels sur un autre ordinateur ¦ Rihap fletoret e mia konfidenciale në një kompjuter tjetër ¦ Erġa’ iftaħ il-kotba kunfidenzjali tiegħi fuq kompjuter ieħor
+Avec ton mot de passe de secours, ou le code de ta feuille. ¦ Me fjalëkalimin tënd të rikuperimit, ose me kodin e fletës sate. ¦ Bil-password ta’ rkupru tiegħek, jew bil-kodiċi tal-folja tiegħek.
+🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » y sont aussi, mais chiffrés : sur un autre ordinateur, il faut ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). ¦ 🔒 Fletoret e tua konfidenciale, vendet e tua sekrete dhe «Përgatitu për pas» janë gjithashtu aty, por të enkriptuara: në një kompjuter tjetër duhet fjalëkalimi yt i rikuperimit ose fleta jote (Cilësimet → Kopjeruajtje automatike). ¦ 🔒 Il-kotba kunfidenzjali tiegħek, il-postijiet sigrieti tiegħek u “Ippreparah għall-wara” huma hemm ukoll, imma kriptati: fuq kompjuter ieħor, teħtieġ il-password ta’ rkupru tiegħek jew il-folja tiegħek (Issettjar → Backup awtomatiku).
+Tes carnets confidentiels y sont fermés : ton mot de passe de secours, ou ta feuille, les ouvrira. ¦ Fletoret e tua konfidenciale janë të kyçura aty: fjalëkalimi yt i rikuperimit, ose fleta jote, do t'i hapë. ¦ Il-kotba kunfidenzjali tiegħek huma msakkrin fih: il-password ta’ rkupru tiegħek, jew il-folja tiegħek, tiftaħhom.
+# sauvegardes et licences : « base » = la base de données (le fichier de la généalogie) ; « copie » = une copie de sauvegarde ; « mettre de côté » = garder 30 jours avant d’effacer ; « registre des factures » = la liste officielle des factures ; les dernières lignes « =… » sont des mots comptés
+🧾 Le registre des factures de cette copie est illisible : celui d’ici n’a pas été touché. ¦ 🧾 Regjistri i faturave i kësaj kopjeje është i palexueshëm: ai i këtushmi nuk u prek. ¦ 🧾 Ir-reġistru tal-fatturi ta’ din il-kopja ma jistax jinqara: dak ta’ hawn ma ntmessx.
+🧾 Le registre des factures d’ici est illisible : il n’a pas été touché. ¦ 🧾 Regjistri i faturave këtu është i palexueshëm: nuk u prek. ¦ 🧾 Ir-reġistru tal-fatturi ta’ hawn ma jistax jinqara: ma ntmessx.
+🧾 Le registre des factures n’a pas pu être fusionné : celui d’ici n’a pas été touché. ¦ 🧾 Regjistri i faturave nuk u shkri dot: ai i këtushmi nuk u prek. ¦ 🧾 Ir-reġistru tal-fatturi ma setax jingħaqad: dak ta’ hawn ma ntmessx.
+🧾 Registre des devis et factures : pièces remises ou mises à jour : {n}. ¦ 🧾 Regjistri i ofertave dhe faturave: dokumente të rikthyera ose të përditësuara: {n}. ¦ 🧾 Reġistru tal-kwotazzjonijiet u l-fatturi: dokumenti mreġġgħin lura jew aġġornati: {n}.
+🧾 Des numéros de factures existent des deux côtés avec un contenu différent : {numbers}. Celles d’ici sont gardées telles quelles. L’autre registre est rangé à part, à vérifier : {path} ¦ 🧾 Disa numra faturash ekzistojnë në të dyja anët me përmbajtje të ndryshme: {numbers}. Ato këtu mbahen siç janë. Regjistri tjetër ruhet veçmas, për t'u verifikuar: {path} ¦ 🧾 Xi numri ta’ fatturi jeżistu fuq iż-żewġ naħat b’kontenut differenti: {numbers}. Dawk ta’ hawn jinżammu kif inhuma. Ir-reġistru l-ieħor merfugħ għalih, biex jiġi ċċekkjat: {path}
+🧾 Le registre des factures n’a pas pu être copié (place insuffisante ?). ¦ 🧾 Regjistri i faturave nuk u kopjua dot (hapësirë e pamjaftueshme?). ¦ 🧾 Ir-reġistru tal-fatturi ma setax jiġi kkupjat (forsi m’hemmx biżżejjed spazju?).
+Polices importées remises : {n}. ¦ Fonte të importuara të rikthyera: {n}. ¦ Fonts importati mreġġgħin lura: {n}.
+Les réglages proposés aux autres appareils ont été remis. ¦ Cilësimet e propozuara për pajisjet e tjera u rikthyen. ¦ L-issettjar offrut lill-apparati l-oħra treġġa’ lura.
+Des polices importées sont arrivées de l’autre ordinateur. ¦ Kanë mbërritur fonte të importuara nga kompjuteri tjetër. ¦ Waslu fonts importati mill-kompjuter l-ieħor.
+Pas assez de place pour mettre la base abîmée de côté : rien n’a été changé. Libère de la place, puis recommence. ¦ Nuk ka mjaft vend për ta vënë mënjanë bazën e dëmtuar: asgjë nuk u ndryshua. Liro hapësirë, pastaj provo përsëri. ¦ M’hemmx biżżejjed spazju biex id-database bil-ħsara titqiegħed fil-ġenb: ma nbidel xejn. Illibera l-ispazju, imbagħad erġa’ pprova.
+Le fichier de ta généalogie est abîmé (il est vide) : database disk image is malformed. ¦ Skedari i gjenealogjisë sate është i dëmtuar (është bosh): database disk image is malformed. ¦ Il-fajl tal-ġenealoġija tiegħek huwa bil-ħsara (huwa vojt): database disk image is malformed.
+La base n’a pas pu être mise de côté (place manquante sur le disque, ou fichier tenu par un autre programme). Elle n’a pas bougé. ¦ Baza nuk u vu dot mënjanë (mungon hapësira në disk, ose skedari mbahet nga një program tjetër). Ajo nuk ka lëvizur. ¦ Id-database ma setgħetx titqiegħed fil-ġenb (nieqes l-ispazju fuq id-diska, jew il-fajl miżmum minn programm ieħor). Ma ċċaqilqitx.
+La base ne peut pas être mise de côté : il n’y a plus de place sur le disque. Elle n’a pas bougé. ¦ Baza nuk mund të vihet mënjanë: nuk ka më vend në disk. Ajo nuk ka lëvizur. ¦ Id-database ma tistax titqiegħed fil-ġenb: m’għadx hemm spazju fuq id-diska. Ma ċċaqilqitx.
+Impossible de supprimer ce fichier. ¦ Ky skedar nuk mund të fshihet. ¦ Dan il-fajl ma jistax jitħassar.
+Cette base n’est plus là. ¦ Kjo bazë nuk është më aty. ¦ Din id-database m’għadhiex hemm.
+La base n’a pas pu être remise : elle reste de côté. ¦ Baza nuk u rikthye dot: mbetet mënjanë. ¦ Id-database ma setgħetx titreġġa’ lura: tibqa’ fil-ġenb.
+Plus de place sur le disque ¦ Nuk ka më vend në disk ¦ M’għadx hemm spazju fuq id-diska
+Effacer pour de bon ¦ Fshi përgjithmonë ¦ Ħassar għal dejjem
+Base effacée pour de bon. ¦ Baza u fshi përgjithmonë. ¦ Id-database tħassret għal dejjem.
+Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté. ¦ Ka mbetur pak vend në disk ({size}). Mund të fshish baza të vëna mënjanë. ¦ Fadal ftit spazju fuq id-diska ({size}). Tista’ tħassar databases imqiegħda fil-ġenb.
+Bases mises de côté ¦ Baza të vëna mënjanë ¦ Databases imqiegħda fil-ġenb
+il reste {n} ¦ mbeten {n} ¦ fadal {n}
+sera effacée au prochain démarrage ¦ do të fshihet në nisjen e ardhshme ¦ titħassar fl-istartjar li jmiss
+↶ La remettre ¦ ↶ Riktheje ¦ ↶ Reġġagħha lura
+🗑 Effacer maintenant ¦ 🗑 Fshi tani ¦ 🗑 Ħassar issa
+Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app. ¦ Pas 30 ditësh, një bazë e vënë mënjanë fshihet në nisjen e ardhshme të aplikacionit. ¦ Wara 30 jum, database imqiegħda fil-ġenb titħassar meta l-app tinfetaħ il-darba li jmiss.
+Base « {name} » remise. ¦ Baza «{name}» u rikthye. ¦ Id-database “{name}” treġġgħet lura.
+Oui, effacer pour de bon ¦ Po, fshi përgjithmonë ¦ Iva, ħassar għal dejjem
+Données et moteurs téléchargés (l’app sait les retélécharger) ¦ Të dhëna dhe motorë të shkarkuar (aplikacioni mund t'i shkarkojë përsëri) ¦ Dejta u magni mniżżlin (l-app taf terġa’ tniżżilhom)
+Conversations avec l’assistant IA ¦ Biseda me asistentin IA ¦ Konversazzjonijiet mal-assistent tal-IA
+Copies reçues des cousins (coffre) ¦ Kopje të marra nga kushërinjtë (kasafortë) ¦ Kopji riċevuti mingħand il-kuġini (sandar)
+Archives de dossiers de succession ¦ Arkiva të dosjeve të trashëgimisë ¦ Arkivji ta’ fajls ta’ suċċessjoni
+Autres bases rangées à côté (bases de test) ¦ Baza të tjera të ruajtura pranë (baza prove) ¦ Databases oħra merfugħin maġenbha (databases tat-test)
+Réglages et mots de passe de publication du site ¦ Cilësimet dhe fjalëkalimet e publikimit të sajtit ¦ Issettjar u passwords tal-pubblikazzjoni tas-sit
+Fichiers reçus en attente et originaux gardés quelques jours ¦ Skedarë të marrë në pritje dhe origjinale të mbajtura disa ditë ¦ Fajls riċevuti li qed jistennew u oriġinali miżmumin għal ftit jiem
+🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path} ¦ 🧾 Fatura për t'u verifikuar ({numbers}): një regjistër tjetër ruhet këtu: {path} ¦ 🧾 Fatturi x’jiġu ċċekkjati ({numbers}): reġistru ieħor merfugħ hawn: {path}
+🧾 Un registre de factures à vérifier est rangé ici : {path} ¦ 🧾 Një regjistër faturash për t'u verifikuar ruhet këtu: {path} ¦ 🧾 Reġistru tal-fatturi x’jiġi ċċekkjat merfugħ hawn: {path}
+📦 Ce que contiennent tes copies ¦ 📦 Çfarë përmbajnë kopjet e tua ¦ 📦 X’fihom il-kopji tiegħek
+La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies. ¦ Baza, fontet e importuara, cilësimet e propozuara për pajisjet e tjera dhe regjistri i ofertave dhe faturave shkojnë me kopjet. ¦ Id-database, il-fonts importati, l-issettjar offrut lill-apparati l-oħra u r-reġistru tal-kwotazzjonijiet u l-fatturi jmorru mal-kopji.
+Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe. ¦ Fotot dhe dokumentet shkojnë me skedarin .zip, dhe me kopjet automatike nëse «Me mediat» është i ndezur. Regjistri i faturave nuk del kurrë i paenkriptuar nga kompjuteri kur një gjenealogji ka fjalëkalim. ¦ Ir-ritratti u d-dokumenti jmorru mal-fajl .zip, u mal-kopji awtomatiċi jekk “Bil-midja” jkun mixgħul. Ir-reġistru tal-fatturi qatt ma joħroġ mill-kompjuter mingħajr kriptaġġ meta ġenealoġija jkollha password.
+Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné. ¦ Modelet e leximit automatik ({size}) nuk janë në asnjë kopje: riinstalo ato të shkarkuara te Cilësimet → Njohja e dorëshkrimit, dhe kopjo vetë dosjen {dir} nëse ke stërvitur ndonjë. ¦ Il-mudelli tal-qari awtomatiku ({size}) mhumiex f’ebda kopja: erġa’ installa dawk imniżżlin f’Issettjar → Rikonoxximent tal-kitba, u kkopja int stess il-folder {dir} jekk ħarriġt xi wħud.
+Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture. ¦ Modelet e leximit automatik nuk janë në asnjë kopje: ato riinstalohen te Cilësimet → Njohja e dorëshkrimit. ¦ Il-mudelli tal-qari awtomatiku mhumiex f’ebda kopja: jerġgħu jiġu installati f’Issettjar → Rikonoxximent tal-kitba.
+Ce qui n’est dans aucune copie non plus ¦ Çfarë tjetër nuk është në asnjë kopje ¦ X’iktar mhu f’ebda kopja
+La base abîmée n’a pas été effacée. Elle est gardée ici : {path} ¦ Baza e dëmtuar nuk u fshi. Ajo ruhet këtu: {path} ¦ Id-database bil-ħsara ma tħassritx. Hija miżmuma hawn: {path}
+Ouverture de la copie… ¦ Po hapet kopja… ¦ Qed tinfetaħ il-kopja…
+Date de la copie : <b>{when}</b> ¦ Data e kopjes: <b>{when}</b> ¦ Data tal-kopja: <b>{when}</b>
+Elle contient : {persons}, {events}, {media}. ¦ Ajo përmban: {persons}, {events}, {media}. ¦ Fiha: {persons}, {events}, {media}.
+Il manquera : tout ce que tu as fait depuis cette copie ({when}). ¦ Do të mungojë: gjithçka që ke bërë që nga kjo kopje ({when}). ¦ Se jkun nieqes: dak kollu li għamilt minn din il-kopja ’l hawn ({when}).
+Dernière écriture dans le fichier abîmé : {when}. ¦ Shkrimi i fundit në skedarin e dëmtuar: {when}. ¦ L-aħħar kitba fil-fajl bil-ħsara: {when}.
+Il comptait {n}. ¦ Ai kishte {n}. ¦ Kien fih {n}.
+Copies plus récentes mais abîmées, laissées de côté : {n}. ¦ Kopje më të reja por të dëmtuara, të lëna mënjanë: {n}. ¦ Kopji aktar riċenti iżda bil-ħsara, imħollijin barra: {n}.
+Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path} ¦ Skedari i dëmtuar nuk do të fshihet: do të vihet mënjanë në dosjen {path} ¦ Il-fajl bil-ħsara mhux se jitħassar: se jitqiegħed fil-ġenb fil-folder {path}
+Choisir une autre copie ¦ Zgjidh një kopje tjetër ¦ Agħżel kopja oħra
+Base « {name} » mise de côté pendant 30 jours. ¦ Baza «{name}» u vu mënjanë për 30 ditë. ¦ Id-database “{name}” tqiegħdet fil-ġenb għal 30 jum.
+Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path} ¦ Nuk u gjet asnjë kopje e mirë. Nëse kopjet e tua janë në një USB ose në një disk, lidhe, pastaj ringarko faqen. Skedari i dëmtuar nuk preket: {path} ¦ Ma nstabet ebda kopja tajba. Jekk il-kopji tiegħek qegħdin fuq USB stick jew diska, qabbadha, imbagħad erġa’ illowdja l-paġna. Il-fajl bil-ħsara ma jintmessx: {path}
+Ta généalogie n’est pas ouverte. ¦ Gjenealogjia jote nuk është e hapur. ¦ Il-ġenealoġija tiegħek mhix miftuħa.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend à {h}. ¦ Për të qëndruar nën 500 kërkesat në ditë të adsb.lol (pa çelës), ndjekja e fluturimeve ndalet: rifillon në orën {h}. ¦ Biex nibqgħu taħt il-500 talba kuljum ta’ adsb.lol (mingħajr ċavetta), is-segwitu tat-titjiriet jieqaf: jerġa’ jibda fil-{h}.
+Pour rester sous les 500 demandes par jour d’adsb.lol (sans clé), le suivi des vols s’arrête : il reprend demain à {h}. ¦ Për të qëndruar nën 500 kërkesat në ditë të adsb.lol (pa çelës), ndjekja e fluturimeve ndalet: rifillon nesër në orën {h}. ¦ Biex nibqgħu taħt il-500 talba kuljum ta’ adsb.lol (mingħajr ċavetta), is-segwitu tat-titjiriet jieqaf: jerġa’ jibda għada fil-{h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend à {h}. ¦ adsb.lol kërkon të presësh (u arrit kufiri): ndjekja e fluturimeve rifillon në orën {h}. ¦ adsb.lol jitlob li nistennew (intlaħaq il-limitu): is-segwitu tat-titjiriet jerġa’ jibda fil-{h}.
+adsb.lol demande de patienter (limite atteinte) : le suivi des vols reprend demain à {h}. ¦ adsb.lol kërkon të presësh (u arrit kufiri): ndjekja e fluturimeve rifillon nesër në orën {h}. ¦ adsb.lol jitlob li nistennew (intlaħaq il-limitu): is-segwitu tat-titjiriet jerġa’ jibda għada fil-{h}.
+Zotero demande de faire une pause : relance la relecture dans {s} secondes. ¦ Zotero kërkon një pushim: rinise leximin pas {s} sekondash. ¦ Zotero jitlob pawża: erġa’ ibda l-qari fi {s} sekondi.
+Zotero demande de faire une pause : relance l’envoi dans {s} secondes. ¦ Zotero kërkon një pushim: rinise dërgimin pas {s} sekondash. ¦ Zotero jitlob pawża: erġa’ ibda l-bgħit fi {s} sekondi.
+Les modèles « labs » de Mistral sont écartés (ils peuvent s’entraîner sur tes envois) : choisis-en un autre. ¦ Modelet «labs» të Mistral janë përjashtuar (mund të stërviten me dërgesat e tua): zgjidh një tjetër. ¦ Il-mudelli “labs” ta’ Mistral huma esklużi (jistgħu jitħarrġu fuq dak li tibgħat): agħżel ieħor.
+Confidentialité (officiel) ¦ Privatësia (zyrtare) ¦ Privatezza (uffiċjali)
+Un mineur ne s’en sert qu’avec l’accord d’un parent. ¦ Një i mitur mund ta përdorë vetëm me pëlqimin e një prindi. ¦ Minorenni jista’ jużah biss bil-kunsens ta’ ġenitur.
+regroupée en cases de {r}° ¦ e grupuar në kuti {r}° ¦ miġbura f’kaxxi ta’ {r}°
+Il faut avoir 16 ans ou plus. Mapillary → Developers → enregistre une application : copie le « Client Token » (MLY|…). ¦ Duhet të jesh 16 vjeç ose më shumë. Mapillary → Developers → regjistro një aplikacion: kopjo «Client Token» (MLY|…). ¦ Trid ikollok 16-il sena jew aktar. Mapillary → Developers → irreġistra applikazzjoni: ikkopja “Client Token” (MLY|…).
+Serveur public : une clé payante sur portal.libretranslate.com ; ton serveur : gratuit, sans clé. ¦ Server publik: një çelës me pagesë te portal.libretranslate.com; serveri yt: falas, pa çelës. ¦ Server pubbliku: ċavetta bi ħlas fuq portal.libretranslate.com; is-server tiegħek: b’xejn, mingħajr ċavetta.
+Pour en remettre une en ligne, Mapillary demande d’afficher son logo et un lien vers la photo. ¦ Për të rivendosur një të tillë në internet, Mapillary kërkon të shfaqet logoja e saj dhe një lidhje te fotoja. ¦ Biex terġa’ tqiegħed waħda online, Mapillary jitlob li turi l-logo tiegħu u link għar-ritratt.
+=carnet confidentiel ne s’ouvrirait pas sur un autre ordinateur ¦ fletore konfidenciale nuk do të hapej në një kompjuter tjetër|fletore konfidenciale nuk do të hapeshin në një kompjuter tjetër ¦ ktieb kunfidenzjali ma jinfetaħx fuq kompjuter ieħor|kotba kunfidenzjali ma jinfetħux fuq kompjuter ieħor|kotba kunfidenzjali ma jinfetħux fuq kompjuter ieħor|ktieb kunfidenzjali ma jinfetaħx fuq kompjuter ieħor|ktieb kunfidenzjali ma jinfetaħx fuq kompjuter ieħor
+=carnet confidentiel s’ouvrira sur un autre ordinateur ¦ fletore konfidenciale do të hapet në një kompjuter tjetër|fletore konfidenciale do të hapen në një kompjuter tjetër ¦ ktieb kunfidenzjali se jinfetaħ fuq kompjuter ieħor|kotba kunfidenzjali se jinfetħu fuq kompjuter ieħor|kotba kunfidenzjali se jinfetħu fuq kompjuter ieħor|ktieb kunfidenzjali se jinfetaħ fuq kompjuter ieħor|ktieb kunfidenzjali se jinfetaħ fuq kompjuter ieħor
+=coin secret ¦ vend sekret|vende sekrete ¦ post sigriet|postijiet sigrieti|postijiet sigrieti|post sigriet|post sigriet
+=estimation ¦ vlerësim|vlerësime ¦ stima|stimi|stimi|stima|stima
+=jour écrit ¦ ditë e shkruar|ditë të shkruara ¦ jum miktub|jiem miktuba|jiem miktuba|jum miktub|jum miktub
+=pièce jointe ¦ bashkëngjitje|bashkëngjitje ¦ anness|annessi|annessi|anness|anness
+=position ¦ pozicion|pozicione ¦ pożizzjoni|pożizzjonijiet|pożizzjonijiet|pożizzjoni|pożizzjoni
+# photos, page web, fusion, dates, projets : « HEIC » = le format des photos d’iPhone ; « l’original » = la photo d’avant ; « fiche » = la page d’une personne (ou d’une photo) ; « fusion » = réunir deux fiches d’une même personne ; « notaire » = celui qui règle une succession en France ; « projet » = un travail enregistré (film, dessin, carte) ouvert dans deux fenêtres
+Chercher tout seul à l’ouverture d’une fiche ¦ Kërko vetë kur hapet një kartelë ¦ Fittex waħdek meta tinfetaħ skeda
+Rien n’est envoyé tant que tu n’as pas cliqué. Sites : {s}. ¦ Asgjë nuk dërgohet pa klikuar ti. Faqet: {s}. ¦ Xejn ma jintbagħat sakemm ma tikklikkjax. Siti: {s}.
+Rien n’a été demandé sur Internet. ¦ Asgjë nuk është kërkuar në internet. ¦ Ma ntalab xejn mill-Internet.
+🔍 Chercher à la Bibliothèque nationale ↗ ¦ 🔍 Kërko në Bibliotekën Kombëtare të Francës ↗ ¦ 🔍 Fittex fil-Librerija Nazzjonali Franċiża ↗
+🔍 Chercher les cimetières autour ↗ ¦ 🔍 Kërko varrezat përreth ↗ ¦ 🔍 Fittex iċ-ċimiterji fil-qrib ↗
+🔍 Chercher dans les vieux journaux ↗ ¦ 🔍 Kërko në gazetat e vjetra ↗ ¦ 🔍 Fittex fil-gazzetti l-qodma ↗
+🔍 Chercher sur Internet ↗ ¦ 🔍 Kërko në internet ↗ ¦ 🔍 Fittex fuq l-Internet ↗
+Éteint : rien n’est demandé sans toi, la fiche propose un bouton. ¦ Fikur: asgjë nuk kërkohet pa ty, kartela ofron një buton. ¦ Mitfi: xejn ma jintalab mingħajrek, l-iskeda toffri buttuna.
+Photo décochée au départ : elle vient d’un dossier confidentiel. ¦ Fotoja është e pazgjedhur në fillim: vjen nga një dosje konfidenciale. ¦ Ir-ritratt mhux immarkat mill-bidu: ġej minn folder kunfidenzjali.
+Photo décochée au départ : elle vient d’une fiche confidentielle. ¦ Fotoja është e pazgjedhur në fillim: vjen nga një kartelë konfidenciale. ¦ Ir-ritratt mhux immarkat mill-bidu: ġej minn skeda kunfidenzjali.
+Photo décochée au départ : elle vient d’un album confidentiel. ¦ Fotoja është e pazgjedhur në fillim: vjen nga një album konfidencial. ¦ Ir-ritratt mhux immarkat mill-bidu: ġej minn album kunfidenzjali.
+Photo décochée au départ : elle est confidentielle. ¦ Fotoja është e pazgjedhur në fillim: është konfidenciale. ¦ Ir-ritratt mhux immarkat mill-bidu: huwa kunfidenzjali.
+Un nom de personne vivante ou confidentielle ¦ Emri i një personi të gjallë ose konfidencial ¦ Isem ta’ persuna ħajja jew kunfidenzjali
+Continuer quand même ¦ Vazhdo gjithsesi ¦ Kompli xorta waħda
+Corriger le titre ¦ Korrigjo titullin ¦ Ikkoreġi t-titlu
+Ce fichier affiche : {noms}. Il partira tel quel. ¦ Ky skedar shfaq: {noms}. Do të niset ashtu siç është. ¦ Dan il-fajl juri: {noms}. Se jintbagħat kif inhu.
+Corrige le texte dans les réglages du diagramme ou de la carte, puis recommence. ¦ Korrigjoje tekstin te cilësimet e diagramit ose të hartës, pastaj fillo përsëri. ¦ Ikkoreġi t-test fl-issettjar tad-dijagramma jew tal-mappa, imbagħad erġa’ ibda.
+{n} photos au format HEIC (iPhone) ¦ {n} foto në formatin HEIC (iPhone) ¦ Ritratti fil-format HEIC (iPhone): {n}
+Une photo au format HEIC (iPhone) ¦ Një foto në formatin HEIC (iPhone) ¦ Ritratt wieħed fil-format HEIC (iPhone)
+L’app ne peut pas les montrer telles quelles. Elles peuvent devenir des JPEG, ici, sur cet appareil. La date et le lieu sont gardés. ¦ Aplikacioni nuk mund t’i shfaqë ashtu siç janë. Ato mund të bëhen JPEG, këtu, në këtë pajisje. Data dhe vendi ruhen. ¦ L-app ma tistax turihom kif inhuma. Jistgħu jsiru JPEG, hawn, fuq dan l-apparat. Id-data u l-post jinżammu.
+Le fichier HEIC d’origine est gardé de côté : tu le retrouves dans la fiche de la photo. ¦ Skedari origjinal HEIC ruhet mënjanë: e gjen te kartela e fotos. ¦ Il-fajl HEIC oriġinali jinżamm fil-ġenb: issibu fl-iskeda tar-ritratt.
+🔄 Convertir en JPEG et importer ¦ 🔄 Shndërro në JPEG dhe importo ¦ 🔄 Ikkonverti f’JPEG u importa
+PHOTOS HEIC ¦ FOTOT HEIC ¦ RITRATTI HEIC
+Photos HEIC non converties : rien n’a été ajouté. ¦ Fotot HEIC nuk u shndërruan: asgjë nuk u shtua. ¦ Ir-ritratti HEIC ma ġewx ikkonvertiti: ma żdied xejn.
+Impossible de convertir « {name} » : rien n’a été ajouté. ¦ Nuk u shndërrua dot «{name}»: asgjë nuk u shtua. ¦ Ma setax jiġi kkonvertit “{name}”: ma żdied xejn.
+La photo est importée, mais son fichier HEIC n’a pas pu être gardé : ne l’efface pas de ton ordinateur. ¦ Fotoja u importua, por skedari i saj HEIC nuk u ruajt dot: mos e fshi nga kompjuteri yt. ¦ Ir-ritratt ġie importat, iżda l-fajl HEIC tiegħu ma setax jinżamm: tħassrux mill-kompjuter tiegħek.
+↺ Revenir à l’original ¦ ↺ Kthehu te origjinali ¦ ↺ Erġa’ lura għall-oriġinal
+⤓ Télécharger le HEIC d’origine ¦ ⤓ Shkarko HEIC-un origjinal ¦ ⤓ Niżżel il-HEIC oriġinali
+Nom d’origine : {name} ¦ Emri origjinal: {name} ¦ Isem oriġinali: {name}
+Photo revenue à l’original. ¦ Fotoja u kthye te origjinali. ¦ Ir-ritratt reġa’ lura għall-oriġinal.
+🗑 Supprimer ces originaux ¦ 🗑 Fshi këto origjinale ¦ 🗑 Ħassar dawn l-oriġinali
+📷 Originaux des photos ¦ 📷 Origjinalet e fotove ¦ 📷 Oriġinali tar-ritratti
+Quand tu tournes une photo, ou qu’un HEIC devient un JPEG, l’original est gardé de côté. Il entre dans les sauvegardes. ¦ Kur rrotullon një foto, ose kur një HEIC bëhet JPEG, origjinali ruhet mënjanë. Ai përfshihet në kopjeruajtje. ¦ Meta ddawwar ritratt, jew meta HEIC isir JPEG, l-oriġinal jinżamm fil-ġenb. Jidħol fil-kopji ta’ sigurtà.
+Avant rotation : {n} ({s}) ¦ Para rrotullimit: {n} ({s}) ¦ Qabel id-dawran: {n} ({s})
+HEIC d’origine : {n} ({s}) ¦ HEIC origjinal: {n} ({s}) ¦ HEIC oriġinali: {n} ({s})
+Photos renommées avec un nom simple : {n} ¦ Foto të riemërtuara me një emër të thjeshtë: {n} ¦ Ritratti mogħtija isem sempliċi: {n}
+↺ Remettre les anciens noms ¦ ↺ Ktheji emrat e vjetër ¦ ↺ Erġa’ poġġi l-ismijiet il-qodma
+Supprimer les originaux ? ¦ Të fshihen origjinalet? ¦ Tħassar l-oriġinali?
+Les photos en JPEG restent. Les fichiers HEIC d’origine sont effacés pour de bon. ¦ Fotot JPEG mbeten. Skedarët origjinalë HEIC fshihen përgjithmonë. ¦ Ir-ritratti JPEG jibqgħu. Il-fajls HEIC oriġinali jitħassru għal dejjem.
+Les photos restent telles qu’elles sont. Tu ne pourras plus revenir à l’original. ¦ Fotot mbeten ashtu siç janë. Nuk do të mund të kthehesh më te origjinali. ¦ Ir-ritratti jibqgħu kif inhuma. Ma tkunx tista’ terġa’ lura għall-oriġinal.
+Originaux supprimés. ¦ Origjinalet u fshinë. ¦ L-oriġinali tħassru.
+Les anciens noms sont revenus. ¦ Emrat e vjetër u kthyen. ¦ L-ismijiet il-qodma reġgħu lura.
+{n} photos au nom compliqué ont reçu un nom simple. ¦ {n} foto me emër të ndërlikuar morën një emër të thjeshtë. ¦ Ritratti b’isem ikkumplikat li ngħataw isem sempliċi: {n}.
+Une photo au nom compliqué a reçu un nom simple. ¦ Një foto me emër të ndërlikuar mori një emër të thjeshtë. ¦ Ritratt wieħed b’isem ikkumplikat ingħata isem sempliċi.
+Les images entrent dans le fichier… ¦ Imazhet po futen në skedar… ¦ L-immaġini qed jidħlu fil-fajl…
+Poids du fichier : {s} · images dedans : {n} ¦ Madhësia e skedarit: {s} · imazhe brenda: {n} ¦ Daqs tal-fajl: {s} · immaġini ġewwa: {n}
+Images laissées de côté (confidentielles, masquées ou introuvables) : {n} ¦ Imazhe të lëna jashtë (konfidenciale, të fshehura ose që nuk u gjetën): {n} ¦ Immaġini mħollija barra (kunfidenzjali, moħbija jew mhux misjuba): {n}
+C’est lourd pour un courriel. Le .zip contient la page et ses images à côté : il faut l’ouvrir avant de lire la page. ¦ Është i rëndë për një email. Skedari .zip përmban faqen me imazhet e saj përbri: duhet hapur para se të lexosh faqen. ¦ Huwa tqil għal email. Il-fajl .zip fih il-paġna u l-immaġini tagħha maġenbha: trid tiftħu qabel taqra l-paġna.
+📦 Télécharger en .zip ¦ 📦 Shkarko si .zip ¦ 📦 Niżżel bħala .zip
+Les images dans le fichier ¦ Imazhet brenda skedarit ¦ L-immaġini ġewwa l-fajl
+⤓ Télécharger la page ¦ ⤓ Shkarko faqen ¦ ⤓ Niżżel il-paġna
+Grand côté des images ¦ Brinja më e gjatë e imazheve ¦ In-naħa l-kbira tal-immaġini
+Impossible de garder l’original (disque plein ?) : rien n’a été changé. ¦ Origjinali nuk u ruajt dot (disku plot?): asgjë nuk u ndryshua. ¦ Ma setax jinżamm l-oriġinal (id-diska mimlija?): ma nbidel xejn.
+Aucun original gardé pour cette photo. ¦ Nuk është ruajtur asnjë origjinal për këtë foto. ¦ Ma nżamm l-ebda oriġinal għal dan ir-ritratt.
+Trop tard : ce retour ne s’annule plus. ¦ Tepër vonë: ky kthim nuk mund të anulohet më. ¦ Tard wisq: dan ir-ritorn ma jistax jiġi annullat aktar.
+Impossible d’enregistrer l’image (disque plein ?). ¦ Imazhi nuk u ruajt dot (disku plot?). ¦ Ma setgħetx tiġi ssejvjata l-istampa (id-diska mimlija?).
+Ce fichier n’est pas une photo HEIC. ¦ Ky skedar nuk është foto HEIC. ¦ Dan il-fajl mhuwiex ritratt HEIC.
+Ce fichier n’est plus dans le dossier. ¦ Ky skedar nuk është më në dosje. ¦ Dan il-fajl m’għadux fil-folder.
+Photo revenue à l’original ¦ Fotoja u kthye te origjinali ¦ Ir-ritratt reġa’ lura għall-oriġinal
+Retour à l’original annulé ¦ Kthimi te origjinali u anulua ¦ Ir-ritorn għall-oriġinal ġie annullat
+Fichiers HEIC d’origine effacés ¦ Skedarët origjinalë HEIC u fshinë ¦ Il-fajls HEIC oriġinali tħassru
+Originaux des photos tournées effacés ¦ Origjinalet e fotove të rrotulluara u fshinë ¦ L-oriġinali tar-ritratti mdawra tħassru
+Photo HEIC du dossier Scans convertie en JPEG ¦ Fotoja HEIC nga dosja Scans u shndërrua në JPEG ¦ Ritratt HEIC mill-folder Scans ikkonvertit f’JPEG
+Une photo au nom compliqué renommée ¦ U riemërtua një foto me emër të ndërlikuar ¦ Ritratt wieħed b’isem ikkumplikat ingħata isem ġdid
+{n} photos au nom compliqué renommées ¦ U riemërtuan {n} foto me emër të ndërlikuar ¦ Ritratti b’isem ikkumplikat li ngħataw isem ġdid: {n}
+Un ancien nom de photo remis ¦ U kthye një emër i vjetër fotoje ¦ Isem qadim wieħed ta’ ritratt reġa’ tpoġġa
+{n} anciens noms de photo remis ¦ U kthyen {n} emra të vjetër fotosh ¦ Ismijiet qodma ta’ ritratti li reġgħu tpoġġew: {n}
+les deux fiches sont de nouveau là ¦ të dyja kartelat janë përsëri aty ¦ iż-żewġ skedi reġgħu qegħdin hemm
+Fait depuis la fusion et gardé : {list} ¦ Bërë pas bashkimit dhe ruajtur: {list} ¦ Magħmul wara l-għaqda u miżmum: {list}
+Fusion annulée. Fait depuis la fusion et gardé : {list} ¦ Bashkimi u anulua. Bërë pas bashkimit dhe ruajtur: {list} ¦ L-għaqda ġiet annullata. Magħmul wara l-għaqda u miżmum: {list}
+Fusion annulée : les deux fiches sont de nouveau là. ¦ Bashkimi u anulua: të dyja kartelat janë përsëri aty. ¦ L-għaqda ġiet annullata: iż-żewġ skedi reġgħu qegħdin hemm.
+↶ Annuler la fusion ¦ ↶ Anulo bashkimin ¦ ↶ Annulla l-għaqda
+La fiche gardée n’existe plus : remets-la d’abord, puis annule la fusion. ¦ Kartela që u mbajt nuk ekziston më: ktheje fillimisht, pastaj anulo bashkimin. ¦ L-iskeda li nżammet m’għadhiex teżisti: l-ewwel erġa’ poġġiha, imbagħad annulla l-għaqda.
+Le numéro de la fiche retirée est déjà repris par une autre fiche. ¦ Numri i kartelës së hequr është zënë tashmë nga një kartelë tjetër. ¦ In-numru tal-iskeda mneħħija diġà qed tużah skeda oħra.
+{what} : changé depuis la fusion, gardé comme tu l’as laissé ({n}) ¦ {what}: ndryshuar pas bashkimit, mbajtur ashtu siç e le ti ({n}) ¦ {what}: inbidel wara l-għaqda, inżamm kif ħallejtu int ({n})
+{what} : supprimé depuis la fusion, pas recréé ({n}) ¦ {what}: fshirë pas bashkimit, nuk u rikrijua ({n}) ¦ {what}: tħassar wara l-għaqda, ma reġax inħoloq ({n})
+{what} : impossible à remettre à côté de ce qui existe aujourd’hui ({n}) ¦ {what}: nuk mund të kthehet krahas asaj që ekziston sot ({n}) ¦ {what}: ma jistax jerġa’ jitpoġġa ħdejn dak li jeżisti llum ({n})
+La copie gardée de cette fusion est illisible. ¦ Kopja e ruajtur e këtij bashkimi nuk lexohet. ¦ Il-kopja miżmuma ta’ din l-għaqda ma tistax tinqara.
+Fusion annulée : « {name} » a de nouveau sa fiche ¦ Bashkimi u anulua: «{name}» ka përsëri kartelën e vet ¦ L-għaqda ġiet annullata: “{name}” reġa’ għandu l-iskeda tiegħu
+média relié ¦ media e lidhur ¦ midja marbuta
+source reliée ¦ burim i lidhur ¦ sors marbut
+étiquette posée ¦ etiketë e vendosur ¦ tikketta miżjuda
+dossier de personnes ¦ dosje personash ¦ folder ta’ persuni
+année à deux chiffres : précise le siècle ¦ vit me dy shifra: saktëso shekullin ¦ sena b’żewġ ċifri: speċifika s-seklu
+Année à deux chiffres : quel siècle ? ¦ Vit me dy shifra: cili shekull? ¦ Sena b’żewġ ċifri: liema seklu?
+C’est bien l’an {y} ¦ Është vërtet viti {y} ¦ Hija verament is-sena {y}
+✓ Compris : an {y} ¦ ✓ U kuptua: viti {y} ¦ ✓ Mifhum: is-sena {y}
+dates avec une année à deux chiffres ¦ data me vit me dy shifra ¦ dati b’sena ta’ żewġ ċifri
+Elles sont gardées telles quelles. Tu les retrouves dans « ✅ Contrôle de la base ». ¦ Ato ruhen ashtu siç janë. I gjen te «✅ Kontrolli i bazës». ¦ Jinżammu kif inhuma. Issibhom f’“✅ Kontroll tad-database”.
+Les {n} premières sont montrées. ¦ Shfaqen {n} të parat. ¦ Qed jintwerew l-ewwel {n}.
+Année à deux chiffres : « {date} » ¦ Vit me dy shifra: «{date}» ¦ Sena b’żewġ ċifri: “{date}”
+{event} : lue comme l’an {y}. Écris l’année en entier (par exemple 18{yy}). ¦ {event}: u lexua si viti {y}. Shkruaje vitin të plotë (për shembull 18{yy}). ¦ {event}: inqrat bħala s-sena {y}. Ikteb is-sena sħiħa (pereżempju 18{yy}).
+l’année tapée en raccourci, ou reprise telle quelle d’un fichier : ouvre l’événement, l’app te demande le siècle. ¦ viti i shtypur shkurt, ose i marrë ashtu siç është nga një skedar: hap ngjarjen dhe aplikacioni të pyet për shekullin. ¦ is-sena miktuba fil-qosor, jew meħuda kif inhi minn fajl: iftaħ l-avveniment, l-app tistaqsik is-seklu.
+Les voir dans « ✅ Contrôle de la base » ¦ Shihi te «✅ Kontrolli i bazës» ¦ Arahom f’“✅ Kontroll tad-database”
+À faire confirmer par un notaire : une seule branche de la famille a des héritiers. ¦ Duhet konfirmuar nga një noter: vetëm një degë e familjes ka trashëgimtarë. ¦ Għandu jiġi kkonfermat minn nutar: fergħa waħda biss tal-familja għandha werrieta.
+À faire confirmer par un notaire : un héritier vient des deux côtés de la famille. ¦ Duhet konfirmuar nga një noter: një trashëgimtar vjen nga të dyja anët e familjes. ¦ Għandu jiġi kkonfermat minn nutar: werriet wieħed ġej miż-żewġ naħat tal-familja.
+À faire confirmer par un notaire : le conjoint partage avec le père ou la mère du défunt. ¦ Duhet konfirmuar nga një noter: bashkëshorti e ndan me babanë ose nënën e të ndjerit. ¦ Għandu jiġi kkonfermat minn nutar: il-konjuġi jaqsam mal-missier jew l-omm tal-mejjet.
+À confirmer ¦ Për t’u konfirmuar ¦ Irid jiġi kkonfermat
+Ce projet a été enregistré dans une autre fenêtre : rien n’est écrit ici. ¦ Ky projekt u ruajt në një dritare tjetër: këtu nuk shkruhet asgjë. ¦ Dan il-proġett ġie ssejvjat f’tieqa oħra: hawn ma jinkiteb xejn.
+{name} (version remplacée) ¦ {name} (versioni i zëvendësuar) ¦ {name} (verżjoni sostitwita)
+Ce projet a été enregistré dans une autre fenêtre. ¦ Ky projekt u ruajt në një dritare tjetër. ¦ Dan il-proġett ġie ssejvjat f’tieqa oħra.
+Ce projet a été enregistré dans une autre fenêtre à {h} h {min}. ¦ Ky projekt u ruajt në një dritare tjetër në orën {h}:{min}. ¦ Dan il-proġett ġie ssejvjat f’tieqa oħra fil-ħin {h}:{min}.
+Ce projet a été enregistré dans une autre fenêtre le {date} à {h} h {min}. ¦ Ky projekt u ruajt në një dritare tjetër më {date} në orën {h}:{min}. ¦ Dan il-proġett ġie ssejvjat f’tieqa oħra nhar {date} fil-ħin {h}:{min}.
+Rien n’est enregistré tant que tu n’as pas choisi. ¦ Asgjë nuk ruhet derisa të zgjedhësh. ¦ Xejn ma jiġi ssejvjat sakemm ma tkunx għażilt.
+Garder les deux (enregistrer une copie) ¦ Mbaji të dyja (ruaj një kopje) ¦ Żomm it-tnejn (issejvja kopja)
+Ce que tu vois ici part dans une copie ; l’autre version ne bouge pas. ¦ Ajo që sheh këtu shkon në një kopje; versioni tjetër nuk preket. ¦ Dak li tara hawn imur f’kopja; il-verżjoni l-oħra tibqa’ kif inhi.
+Remplacer par ce que je vois ici ¦ Zëvendëso me atë që shoh këtu ¦ Ibdel b’dak li nara hawn
+# projets, météo des animaux, réglages : « l’autre version / la tienne » = les deux versions d’un même projet ; « MET Norway » = le service météo norvégien (nom gardé) ; « Je veux… » = le nom d’un écran (reprends sa traduction) ; « Carrés du haut » = les petites cases de chiffres en haut de l’écran ; « 🎲 … : tes choix » = tes réglages pour ce jeu ; les dernières lignes « =… » sont des mots comptés
+L’autre version reste dans la liste, à part. ¦ Versioni tjetër mbetet në listë, veçmas. ¦ Il-verżjoni l-oħra tibqa’ fil-lista, għaliha.
+Prendre l’autre version ¦ Merr versionin tjetër ¦ Ħu l-verżjoni l-oħra
+La tienne reste dans la liste, à part. ¦ Yti mbetet në listë, veçmas. ¦ Tiegħek tibqa’ fil-lista, għaliha.
+Tes derniers changements d’ici sont abandonnés. ¦ Ndryshimet e tua të fundit këtu braktisen. ¦ L-aħħar bidliet tiegħek minn hawn jintremew.
+L’autre version est gardée sous « {name} ». ¦ Versioni tjetër ruhet me emrin «{name}». ¦ Il-verżjoni l-oħra nżammet bl-isem “{name}”.
+Tu travailles maintenant sur la copie « {name} ». ¦ Tani po punon te kopja «{name}». ¦ Issa qed taħdem fuq il-kopja “{name}”.
+Voici l’autre version. La tienne est gardée sous « {name} ». ¦ Ja versioni tjetër. Yti ruhet me emrin «{name}». ¦ Din hi l-verżjoni l-oħra. Tiegħek inżammet bl-isem “{name}”.
+{name} (ma version) ¦ {name} (versioni im) ¦ {name} (il-verżjoni tiegħi)
+La tienne reste dans 🕘 Versions. ¦ Yti mbetet te 🕘 Versionet. ¦ Tiegħek tibqa’ f’🕘 Verżjonijiet.
+L’autre version reste dans 🕘 Versions. ¦ Versioni tjetër mbetet te 🕘 Versionet. ¦ Il-verżjoni l-oħra tibqa’ f’🕘 Verżjonijiet.
+La tienne est gardée comme une carte à part. ¦ Yti ruhet si hartë më vete. ¦ Tiegħek tinżamm bħala mappa separata.
+L’autre version est gardée comme une carte à part. ¦ Versioni tjetër ruhet si hartë më vete. ¦ Il-verżjoni l-oħra tinżamm bħala mappa separata.
+Tes graphiques et tes diagrammes enregistrés, au même endroit. ¦ Grafikët dhe diagramet e tua të ruajtura, në një vend. ¦ Il-grafiċi u d-dijagrammi ssejvjati tiegħek, f’post wieħed.
+Trier : mon ordre ¦ Rendit: radha ime ¦ Issortja: l-ordni tiegħi
+Aucun graphique enregistré. ¦ Asnjë grafik i ruajtur. ¦ L-ebda grafika ssejvjata.
+Rien d’enregistré pour l’instant. ¦ Ende asgjë e ruajtur. ¦ Għalissa ma hemm xejn issejvjat.
+Règle un graphique puis enregistre-le (💾), ou crée un diagramme. ¦ Cakto një grafik e pastaj ruaje (💾), ose krijo një diagram. ¦ Irranġa grafika u mbagħad issejvjaha (💾), jew oħloq dijagramma.
+Vue enregistrée. Tu la retrouves dans « Enregistrées ». ¦ Pamja u ruajt. E gjen te «Të ruajtura». ¦ Il-veduta ġiet issejvjata. Issibha f’“Issejvjati”.
+Sa chaleur : alerte à partir de (°C) ¦ Nxehtësia: alarm nga (°C) ¦ Sħana għalih: twissija minn (°C) ’il fuq
+Son froid : alerte en dessous de (°C) ¦ I ftohti: alarm nën (°C) ¦ Kesħa għalih: twissija taħt (°C)
+Vide : les seuils des réglages ({h} °C et {f} °C), à régler selon l’animal. ¦ Bosh: pragjet e cilësimeve ({h} °C dhe {f} °C), për t’u caktuar sipas kafshës. ¦ Vojt: jintużaw il-limiti mill-issettjar ({h} °C u {f} °C), li għandhom jiġu aġġustati skont l-annimal.
+Pas encore de prévisions gardées pour ce lieu. ¦ Ende nuk ka parashikime të ruajtura për këtë vend. ¦ Għad m’hemmx tbassir miżmum għal dan il-post.
+Les prévisions gardées sont trop anciennes. ¦ Parashikimet e ruajtura janë tepër të vjetra. ¦ It-tbassir miżmum huwa qadim wisq.
+Rien à signaler aujourd’hui ni les deux jours suivants. ¦ Asgjë për t’u shënuar sot as në dy ditët në vijim. ¦ Xejn x’tirrapporta llum u lanqas fil-jumejn li ġejjin.
+🌡 Regarder la météo des prochains jours ↗ ¦ 🌡 Shiko motin e ditëve në vijim ↗ ¦ 🌡 Ara t-temp tal-jiem li ġejjin ↗
+📍 Changer de lieu ¦ 📍 Ndrysho vendin ¦ 📍 Ibdel il-post
+📍 Choisir le lieu ¦ 📍 Zgjidh vendin ¦ 📍 Agħżel il-post
+Choisis d’abord le lieu des prévisions. ¦ Zgjidh fillimisht vendin e parashikimeve. ¦ L-ewwel agħżel il-post għat-tbassir.
+Ce lieu n’a pas encore de position sur la carte : complète-le, ou choisis-en un autre. ¦ Ky vend nuk ka ende pozicion në hartë: plotësoje, ose zgjidh një tjetër. ¦ Dan il-post għad m’għandux pożizzjoni fuq il-mappa: ikkompletah, jew agħżel ieħor.
+Ce qui part : seulement la position du lieu « {l} », arrondie à environ 1 km, vers MET Norway, quand tu cliques. ¦ Çfarë niset: vetëm pozicioni i vendit «{l}», i rrumbullakuar në rreth 1 km, drejt MET Norway, kur klikon. ¦ X’jintbagħat: biss il-pożizzjoni tal-post “{l}”, imqarrba għal madwar 1 km, lil MET Norway, meta tikklikkja.
+Prévisions de MET Norway du {d} à {h}. ¦ Parashikimet e MET Norway të datës {d} në orën {h}. ¦ Tbassir ta’ MET Norway: {d} fil-ħin {h}.
+Demandées le {d} à {h}. ¦ Kërkuar më {d} në orën {h}. ¦ Mitlub: {d} fil-ħin {h}.
+MET Norway annonce la fin de cette version de son service : une mise à jour de l’app sera nécessaire. ¦ MET Norway njofton fundin e këtij versioni të shërbimit të vet: do të nevojitet një përditësim i aplikacionit. ¦ MET Norway qed iħabbar it-tmiem ta’ din il-verżjoni tas-servizz tiegħu: se jkun meħtieġ aġġornament tal-app.
+D’après les données de MET Norway (CC BY 4.0) ¦ Sipas të dhënave të MET Norway (CC BY 4.0) ¦ Skont id-data ta’ MET Norway (CC BY 4.0)
+Ces prévisions sont encore à jour : MET Norway en donnera de nouvelles après {h}. ¦ Këto parashikime janë ende të përditësuara: MET Norway do të japë të reja pas orës {h}. ¦ Dan it-tbassir għadu aġġornat: MET Norway se joħroġ ieħor ġdid wara {h}.
+Le lieu des prévisions ¦ Vendi i parashikimeve ¦ Il-post għat-tbassir
+Prévisions météo ¦ Parashikimi i motit ¦ Tbassir tat-temp
+Impossible ici : PHP n’a pas l’extension curl. ¦ E pamundur këtu: PHP nuk e ka zgjerimin curl. ¦ Mhux possibbli hawn: PHP m’għandux l-estensjoni curl.
+La réponse de MET Norway est illisible : réessaie plus tard. ¦ Përgjigjja e MET Norway nuk lexohet: provo përsëri më vonë. ¦ It-tweġiba ta’ MET Norway ma tistax tinqara: erġa’ pprova aktar tard.
+MET Norway reçoit trop de demandes : réessaie plus tard. ¦ MET Norway po merr tepër kërkesa: provo përsëri më vonë. ¦ MET Norway qed jirċievi wisq talbiet: erġa’ pprova aktar tard.
+MET Norway ne donne pas les prévisions pour le moment : réessaie plus tard. ¦ MET Norway nuk po jep parashikime për momentin: provo përsëri më vonë. ¦ MET Norway mhux qed jagħti t-tbassir bħalissa: erġa’ pprova aktar tard.
+Liste des thèmes remise comme au départ ¦ Lista e temave u kthye si në fillim ¦ Il-lista tat-temi reġgħet saret kif kienet fil-bidu
+Les touches de cet outil se règlent avec tous les autres raccourcis, dans Réglages → Raccourcis clavier. ¦ Tastet e këtij mjeti caktohen bashkë me të gjitha shkurtoret e tjera, te Cilësimet → Shkurtoret e tastierës. ¦ It-tasti ta’ din l-għodda jiġu ssettjati flimkien max-shortcuts l-oħra kollha, f’Issettjar → Shortcuts tat-tastiera.
+⌨️ Régler les raccourcis de « {nom} » ¦ ⌨️ Cakto shkurtoret për «{nom}» ¦ ⌨️ Issettja x-shortcuts ta’ “{nom}”
+Tout ce que « Je veux… » connaît ¦ Gjithçka që njeh «Dua të…» ¦ Dak kollu li jaf “Irrid…”
+L’app propose {n} écrans et outils. « Je veux… » sait en ouvrir {m}. ¦ Aplikacioni ofron {n} ekrane dhe mjete. «Dua të…» di të hapë {m} prej tyre. ¦ Skrins u għodod fl-app: {n}. Minnhom “Irrid…” jaf jiftaħ: {m}.
+tout y est ¦ gjithçka është aty ¦ kollox qiegħed hemm
+Il connaît {n} demandes différentes, dont {m} écrites une par une. ¦ Njeh {n} kërkesa të ndryshme, nga të cilat {m} të shkruara një nga një. ¦ Jaf talbiet differenti: {n}, li minnhom miktuba waħda waħda: {m}.
+ces réglages de « Je veux… » ¦ këto cilësime të «Dua të…» ¦ dan l-issettjar ta’ “Irrid…”
+Réglage de « Je veux… » appliqué ¦ U zbatua cilësimi i «Dua të…» ¦ L-issettjar ta’ “Irrid…” ġie applikat
+les réglages de « Je veux… » ¦ cilësimet e «Dua të…» ¦ l-issettjar ta’ “Irrid…”
+Sur le tableau de bord. Tu le déplaces comme les autres blocs. ¦ Te paneli. E lëviz si blloqet e tjera. ¦ Fuq il-pannell. Iċċaqalqu bħall-blokki l-oħra.
+Widget posé en haut du tableau de bord ¦ Widget-i u vendos në krye të panelit ¦ Widget imqiegħed fil-quċċata tal-pannell
+Widget retiré du tableau de bord ¦ Widget-i u hoq nga paneli ¦ Widget imneħħi mill-pannell
+{screen} : ses réglages ¦ {screen}: cilësimet ¦ {screen}: l-issettjar tiegħu
+⚙️ Un autre réglage ¦ ⚙️ Një cilësim tjetër ¦ ⚙️ Issettjar ieħor
+⬛ Carrés du haut : personnes vivantes cachées ¦ ⬛ Katrorët lart: personat e gjallë të fshehur ¦ ⬛ Kaxxi ta’ fuq: persuni ħajjin moħbija
+🎧 Écouter : la vitesse de lecture ¦ 🎧 Dëgjo: shpejtësia e leximit ¦ 🎧 Isma’: il-veloċità tal-qari
+🗺 Carte : les anciennes frontières montrées ¦ 🗺 Harta: kufijtë e vjetër të shfaqur ¦ 🗺 Mappa: il-fruntieri l-qodma murija
+🗺 Carte : la comparaison de deux fonds ¦ 🗺 Harta: krahasimi i dy sfondeve ¦ 🗺 Mappa: it-tqabbil ta’ żewġ sfondi
+🗺 Carte : les cartes postales ¦ 🗺 Harta: kartolinat ¦ 🗺 Mappa: il-kartolini
+🗺 Carte : les photos des lieux ¦ 🗺 Harta: fotot e vendeve ¦ 🗺 Mappa: ir-ritratti tal-postijiet
+🏛 Musée : la lumière ¦ 🏛 Muzeu: drita ¦ 🏛 Mużew: id-dawl
+🏛 Musée : la visite facile ¦ 🏛 Muzeu: vizita e lehtë ¦ 🏛 Mużew: iż-żjara faċli
+🏛 Musée : la taille du texte de la visite facile ¦ 🏛 Muzeu: madhësia e tekstit të vizitës së lehtë ¦ 🏛 Mużew: id-daqs tat-test taż-żjara faċli
+🏛 Musée : la visite facile en sombre ¦ 🏛 Muzeu: vizita e lehtë në të errët ¦ 🏛 Mużew: iż-żjara faċli bi sfond skur
+🏛 Musée : la musique ¦ 🏛 Muzeu: muzika ¦ 🏛 Mużew: il-mużika
+🖼 Galeries des listes : couleur ou noir et blanc ¦ 🖼 Galeritë e listave: me ngjyra ose bardhë e zi ¦ 🖼 Galleriji tal-listi: kulur jew abjad u iswed
+◫ Écran divisé : côte à côte ou l’un sous l’autre ¦ ◫ Ekran i ndarë: krah për krah ose njëri poshtë tjetrit ¦ ◫ Skrin maqsum: ħdejn xulxin jew wieħed taħt l-ieħor
+◫ Écran divisé : la largeur de la deuxième moitié ¦ ◫ Ekran i ndarë: gjerësia e gjysmës së dytë ¦ ◫ Skrin maqsum: il-wisa’ tat-tieni nofs
+◫ Écran divisé : la hauteur de la deuxième moitié ¦ ◫ Ekran i ndarë: lartësia e gjysmës së dytë ¦ ◫ Skrin maqsum: l-għoli tat-tieni nofs
+🎲 Jeux de famille : tes choix ¦ 🎲 Lojëra familjare: zgjedhjet e tua ¦ 🎲 Logħob tal-familja: l-għażliet tiegħek
+🎲 Labyrinthe : tes choix ¦ 🎲 Labirinti: zgjedhjet e tua ¦ 🎲 Labirint: l-għażliet tiegħek
+🎲 Puzzle : tes choix ¦ 🎲 Puzzle: zgjedhjet e tua ¦ 🎲 Puzzle: l-għażliet tiegħek
+🎲 Jeux de cartes : ton image au dos des cartes ¦ 🎲 Lojëra me letra: imazhi yt në shpinën e letrave ¦ 🎲 Logħob tal-karti: l-istampa tiegħek fuq wara tal-karti
+🧓 Mode grand-parent : les réglages de cet ordinateur ¦ 🧓 Mënyra për gjyshërit: cilësimet e këtij kompjuteri ¦ 🧓 Modalità nanniet: l-issettjar ta’ dan il-kompjuter
+📜 Transcription des actes ¦ 📜 Transkriptimi i akteve ¦ 📜 Traskrizzjoni tal-atti
+💎 Trésors ¦ 💎 Thesare ¦ 💎 Teżori
+📊 Données et idées ¦ 📊 Të dhëna dhe ide ¦ 📊 Data u ideat
+🧭 Menus, colonne et barres ¦ 🧭 Menutë, kolona dhe shiritat ¦ 🧭 Menus, kolonna u bars
+🗺 Cartes et lieux ¦ 🗺 Harta dhe vende ¦ 🗺 Mapep u postijiet
+📊 Arbres et diagrammes ¦ 📊 Pemë dhe diagrame ¦ 📊 Siġar u dijagrammi
+🖼 Photos et images ¦ 🖼 Foto dhe imazhe ¦ 🖼 Ritratti u immaġini
+🎬 Son, vidéo et présentations ¦ 🎬 Tingull, video dhe prezantime ¦ 🎬 Ħoss, vidjo u preżentazzjonijiet
+📐 Documents et mise en page ¦ 📐 Dokumente dhe faqosje ¦ 📐 Dokumenti u tqassim tal-paġna
+🗂 Sources et archives ¦ 🗂 Burime dhe arkiva ¦ 🗂 Sorsi u arkivji
+⚖️ Dossiers et cousinade ¦ ⚖️ Dosje dhe takimi i familjes ¦ ⚖️ Folders u laqgħa tal-familja
+👤 Les fiches ¦ 👤 Kartelat ¦ 👤 L-iskedi
+🔎 Recherche et listes ¦ 🔎 Kërkime dhe lista ¦ 🔎 Riċerka u listi
+🎲 Jeux ¦ 🎲 Lojëra ¦ 🎲 Logħob
+📚 Recueils, artistes et site ¦ 📚 Përmbledhje, artistë dhe faqe interneti ¦ 📚 Ġabriet, artisti u sit
+🏠 Tableau de bord et outils ¦ 🏠 Paneli dhe mjetet ¦ 🏠 Pannell u għodod
+⚙️ Autres écrans ¦ ⚙️ Ekrane të tjera ¦ ⚙️ Skrins oħra
+— affiché sur toutes les fiches (réglé dans les Réglages) ¦ — shfaqet në të gjitha kartelat (caktuar te Cilësimet) ¦ — jidher fuq l-iskedi kollha (issettjat fl-Issettjar)
+Comment montrer l’arbre à une personne âgée (mode grand-parent) ? ¦ Si t’ia tregoj pemën një personi të moshuar (mënyra për gjyshërit)? ¦ Kif nuri s-siġra lil persuna anzjana (modalità nanniet)?
+Mode grand-parent : lecture seule ¦ Mënyra për gjyshërit: vetëm lexim ¦ Modalità nanniet: qari biss
+Sénégal et Gambie ¦ Senegali dhe Gambia ¦ Senegal u Gambja
+Haïti et République dominicaine ¦ Haiti dhe Republika Dominikane ¦ Ħaiti u r-Repubblika Dominikana
+Malaisie, Singapour et Brunei ¦ Malajzia, Singapori dhe Brunei ¦ Malażja, Singapor u Brunei
+Israël et Palestine ¦ Izraeli dhe Palestina ¦ Iżrael u Palestina
+Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman) ¦ Vendet e Gjirit (Arabia Saudite, Emiratet, Kuvajti, Bahreini, Katari, Omani) ¦ Pajjiżi tal-Golf (Arabja Sawdija, Emirati, Kuwajt, Baħrejn, Qatar, Oman)
+Afrique du Sud et Lesotho ¦ Afrika e Jugut dhe Lesoto ¦ Afrika t’Isfel u Lesotho
+Jersey et Guernesey ¦ Xhersi dhe Gernsi ¦ Jersey u Guernsey
+Samoa américaines, Guam et Mariannes ¦ Samoa Amerikane, Guami dhe Ishujt Mariana ¦ Samoa Amerikana, Guam u l-Gżejjer Marjana
+Voir lesquels sont prêts ¦ Shiko cilët janë gati ¦ Ara liema huma lesti
+Tout ce continent (≈ {s}) ¦ I gjithë ky kontinent (≈ {s}) ¦ Dan il-kontinent kollu (≈ {s})
+Aucun pays de ce continent n’est encore en ligne. ¦ Asnjë vend i këtij kontinenti nuk është ende në internet. ¦ L-ebda pajjiż ta’ dan il-kontinent għadu mhu online.
+{n} pays pas encore en ligne : ils sont laissés de côté. ¦ Vende ende jo në internet: {n}. Ato lihen mënjanë. ¦ Pajjiżi li għadhom mhumiex online: {n}. Dawn jitħallew barra.
+=date avec une année à deux chiffres ¦ datë me vit me dy shifra|data me vit me dy shifra ¦ data b’sena ta’ żewġ ċifri|dati b’sena ta’ żewġ ċifri|dati b’sena ta’ żewġ ċifri|data b’sena ta’ żewġ ċifri|data b’sena ta’ żewġ ċifri
+=diagramme ¦ diagram|diagrame ¦ dijagramma|dijagrammi|dijagrammi|dijagramma|dijagramma
+=graphique ¦ grafik|grafikë ¦ grafika|grafiċi|grafiċi|grafika|grafika
+# Réglages et écrans : noms des pages et onglets de Réglages (Thème et couleurs, Menus et colonne, Fiches personnes et animaux, Formes et tailles…) : reprendre exactement les noms déjà employés dans l’app ; « thème » = l’apparence de l’app (pas un sujet) ; « fiche » = la fiche d’une personne ; « Part : » = ce qui est envoyé sur Internet ; « mode grand-parent » = l’affichage simple pour les grands-parents ; « mode consultation » = lecture seule
+La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés. ¦ Baza ruhet veçmas për 30 ditë: mund ta rikthesh. Pas këtij afati, ajo fshihet përfundimisht. Mediat nuk preken. ¦ Id-database titwarrab għal 30 jum: tista’ terġa’ ġġibha lura. Wara dak iż-żmien titħassar. Il-midja ma tintmissx.
+Supprimer la base « {name} » ? ¦ Të fshihet baza «{name}»? ¦ Tħassar id-database “{name}”?
+Supprimer la base (gardée 30 jours) ¦ Fshi bazën (ruhet 30 ditë) ¦ Ħassar id-database (tinżamm 30 jum)
+L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant. ¦ Aplikacioni nuk arrin më ta lexojë. Ja kopja jote e fundit e mirë, e verifikuar tani. ¦ L-app ma tistax taqraha iktar. Hawn hi l-aħħar kopja tajba tiegħek, għadha kif ġiet iċċekkjata.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis sa fiche disparaît. Tu pourras annuler. ¦ «{b}» do të shkrihet te «{a}»: gjithçka që lidhet me të kalon te «{a}», pastaj kartela e saj zhduket. Do të mund ta anulosh. ¦ “{b}” se tingħaqad ma’ “{a}”: kull ma jikkonċernaha jgħaddi għal “{a}”, imbagħad l-iskeda tagħha tisparixxi. Tkun tista’ tannulla.
+🩺 Animal : soins, une partie de « Santé » (rappels, vermifuges, traitement, analyses, nourriture) ¦ 🩺 Kafshë: kujdesi, një pjesë e «Shëndeti» (kujtesa, ilaçe kundër parazitëve, trajtim, analiza, ushqim) ¦ 🩺 Annimal: kura, parti minn “Saħħa” (tfakkiriet, dewdiedi, trattament, analiżi, ikel)
+✓ prévenu à l’avance · ✗ une connexion quand tu cliques ¦ ✓ paralajmëruar që më parë · ✗ një lidhje kur klikon ¦ ✓ avżat minn qabel · ✗ konnessjoni meta tikklikkja
+Pour les animaux qui vivent dehors : la météo des prochains jours, demandée au clic, et une alerte chaleur ou gel. ¦ Për kafshët që jetojnë jashtë: moti i ditëve në vijim, i kërkuar me klikim, dhe një sinjalizim për vapë ose ngricë. ¦ Għall-annimali li jgħixu barra: it-temp tal-jiem li ġejjin, mitlub bi klikk, u twissija ta’ sħana jew ġlata.
+: coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème). ¦ : qoshe gati të drejta, vija të holla, një teksturë e lehtë letre pas faqeve. Për sfondin ngjyrë kremi, zgjidh temën «Arkivi në letër» (Cilësimet → Tema dhe ngjyrat → Tema). ¦ : kantunieri kważi dritti, linji rqaq, ħbejbiet ħfief ta’ karta wara l-paġni. Għal sfond krema, agħżel it-tema “Arkivju tal-karta” (Issettjar → Tema u kuluri → Tema).
+Active le carré 🎧 Écouter (Réglages → Menus et colonne → Boutons du haut). ¦ Aktivizo katrorin 🎧 Dëgjo (Cilësimet → Menytë dhe kolona → Butonat e sipërm). ¦ Attiva l-kaxxa 🎧 Isma’ (Issettjar → Menus u kolonna → Buttuni ta’ fuq).
+Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas. ¦ Vepron mbi hapësirat e brendshme dhe largësinë mes blloqeve. 100 % = si më parë. «Madhësia e tekstit» te «Tema dhe ngjyrat» mbetet më vete dhe shtohet; një kolonë majtas e caktuar si «Kompakt» (skeda Kolona) ruan madhësinë e vet: Dendësia nuk e prek. ¦ Jaffettwa l-marġni ta’ ġewwa u d-distakk bejn il-blokki. 100 % = bħal qabel. Id-“Daqs tat-test” ta’ “Tema u kuluri” jibqa’ għalih u jiżdied; kolonna tax-xellug issettjata “Kompatta” (tab Kolonna) iżżomm id-daqs tagħha: id-Densità ma tmisshiex.
+Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Portraits et avatars → « ＋ Nouvelle forme… », ou dans « Mes formes » d’un tableau. ¦ Për momentin nuk ke asnjë formë tënden. Krijo një te Cilësimet → Portrete dhe avatarë → «＋ Formë e re…», ose te «Format e mia» në një tabelë. ¦ Għad m’għandek l-ebda forma tiegħek. Oħloq waħda f’Issettjar → Ritratti u avatars → “＋ Forma ġdida…”, jew f’“Il-forom tiegħi” ta’ bord.
+Avancer de {time} (réglable dans Réglages → Visionneuse et lecteur) ¦ Kalo përpara {time} (mund të caktohet te Cilësimet → Shikuesi dhe luajtësi) ¦ Mexxi ’l quddiem {time} (tista’ tirranġah f’Issettjar → Viewer u plejer)
+Bleu pâle = comme avant · gris · la couleur principale (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi. ¦ Blu e çelët = si më parë · gri · ngjyra kryesore (ndjek ndryshimin nëse e ndryshon) · sepie · ngjyra e vijave të temës sate (✎ Temat e mia) · një ngjyrë sipas dëshirës sate. ¦ Blu ċar = bħal qabel · griż · il-kulur prinċipali (jimxi miegħu jekk tibdlu) · sepja · il-kulur tal-linji tat-tema tiegħek (✎ It-temi tiegħi) · kulur tiegħek.
+Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du thème. ¦ Ajo që shihet pas blloqeve, në të gjitha faqet. Sfondi mbetet shumë i zbehtë që të mos e pengojë kurrë leximin; ngjyra e letrës vjen nga tema. ¦ Dak li jidher wara l-blokki, fil-paġni kollha. L-isfond jibqa’ ċar ħafna biex qatt ma jtellef il-qari; il-kulur tal-karta jiġi mit-tema.
+Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout. ¦ Këto janë edhe ngjyrat e portreteve të rrumbullakëta (Cilësimet → Portrete dhe avatarë: menyja e zgjedhjes, listat). Po t’i ndryshosh këtu, ndryshojnë kudo. ¦ Dawn huma wkoll il-kuluri tar-ritratti tondi (Issettjar → Ritratti u avatars: menu tal-għażla, listi). Jekk tibdilhom hawn, jinbidlu kullimkien.
+Cet outil avancé n’est pas dans le mode grand-parent. ¦ Ky mjet i avancuar nuk është në mënyrën për gjyshërit. ¦ Din l-għodda avvanzata mhijiex fil-modalità nanniet.
+Densité : aérée, normale ou compacte (le même réglage que Réglages → Formes et tailles → Densité ; existait déjà) ¦ Dendësia: e ajrosur, normale ose kompakte (i njëjti cilësim si Cilësimet → Format dhe madhësitë → Dendësia; ekzistonte tashmë) ¦ Densità: miftuħa, normali jew kompatta (l-istess issettjar bħal Issettjar → Forom u daqsijiet → Densità; kien diġà hemm)
+Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens. ¦ Vijat e trasha i ndajnë qartë blloqet (e dobishme nëse nuk shikon mirë); vijat e holla i lehtësojnë faqet plot me korniza. Ngjyra e tyre ndjek ngjyrat e «Tema dhe ngjyrat»; një temë jotja që ka vijat e veta (Cilësimet → Tema dhe ngjyrat → Tema) i ruan të sajat. ¦ Linji ħoxnin jifirdu sew il-blokki (utli jekk ma tantx tara); linji rqaq iħaffu l-paġni mimlija oqfsa. Il-kulur tagħhom jimxi mal-kuluri ta’ “Tema u kuluri”; tema tiegħek li għandha l-linji tagħha (Issettjar → Tema u kuluri → Tema) iżżomm tagħha.
+Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges. ¦ Ajo merr ngjyrën kryesore të «Tema dhe ngjyrat» (e kuqja bëhet e kuqe e zbehtë). Ngjyra e plotë nuk mund të mos vihet re; ngjyra e zbehtë lë të lexohen gritë dhe distinktivët. ¦ Tieħu l-kulur prinċipali ta’ “Tema u kuluri” (aħmar isir aħmar ċar). Il-kulur mimli ma tistax ma tarahx; il-kulur ċar iħalli t-testi griżi u l-badges jinqraw.
+Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Menus et colonne → Boutons du haut). ¦ Ndodhet lart djathtas, për këdo që e hap këtë gjenealogji (vendi i tij: Cilësimet → Menytë dhe kolona → Butonat e sipërm). ¦ Qiegħed fuq nett fuq il-lemin, għal kull min jiftaħ din il-ġenealoġija (postu: Issettjar → Menus u kolonna → Buttuni ta’ fuq).
+Jamais sur le site web, dans le partage avec la famille, les paquets, les livres, le mode grand-parent ni les jeux. ¦ Kurrë në faqen e internetit, në ndarjen me familjen, në paketa, në libra, në mënyrën për gjyshërit as në lojëra. ¦ Qatt fuq is-sit web, fil-qsim mal-familja, fil-pakketti, fil-kotba, fil-modalità nanniet jew fil-logħob.
+La calculette s’ouvre aussi avec {x} (à changer dans Réglages → Raccourcis). Sa place parmi les boutons du haut : Réglages → Menus et colonne → Boutons du haut. ¦ Makina llogaritëse hapet edhe me {x} (ndryshohet te Cilësimet → Shkurtore). Vendi i saj mes butonave të sipërm: Cilësimet → Menytë dhe kolona → Butonat e sipërm. ¦ Il-kalkulatriċi tinfetaħ ukoll b’{x} (tista’ tibdlu f’Issettjar → Shortcuts). Postha fost il-buttuni ta’ fuq: Issettjar → Menus u kolonna → Buttuni ta’ fuq.
+La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ». ¦ Lartësia dhe hapësira e butonave: të mëdhenjtë qëllohen më lehtë, sidomos në tablet; të vegjlit lënë më shumë vend për përmbajtjen. Madhësia e shkronjave mbetet ajo e «Tema dhe ngjyrat». ¦ L-għoli u l-marġni tal-buttuni: il-kbar huma eħfef biex tolqothom, speċjalment fuq tablet; iż-żgħar iħallu iktar spazju għall-kontenut. Id-daqs tal-ittri jibqa’ dak ta’ “Tema u kuluri”.
+Le même thème jour et nuit : celui choisi dans la liste « Thème ». ¦ E njëjta temë ditë e natë: ajo e zgjedhur në listën «Tema». ¦ L-istess tema bi nhar u bil-lejl: dik magħżula fil-lista “Tema”.
+Le thème : clair, sombre ou à heures fixes, tes thèmes, la couleur principale, le texte sélectionné et les barres de défilement ¦ Tema: e çelët, e errët ose me orar të caktuar, temat e tua, ngjyra kryesore, teksti i përzgjedhur dhe shiritat e lëvizjes ¦ It-tema: ċara, skura jew f’ħinijiet fissi, it-temi tiegħek, il-kulur prinċipali, it-test magħżul u l-iscroll bars
+Le thème choisi dans la liste « Thème » ¦ Tema e zgjedhur në listën «Tema» ¦ It-tema magħżula fil-lista “Tema”
+Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ». ¦ Butonat dytësorë (Anulo, Ndrysho, ＋ Shto…); butoni kryesor mbetet gjithmonë i mbushur, me ngjyrën kryesore të «Tema dhe ngjyrat». ¦ Il-buttuni sekondarji (Ikkanċella, Editja, ＋ Żid…); il-buttuna prinċipali tibqa’ dejjem mimlija, bil-kulur prinċipali ta’ “Tema u kuluri”.
+Les thèmes proposés dans la liste « Thème » : coche ceux à montrer, range-les en glissant ⠿ (ou ↑ ↓). Ceux de l’app ne se suppriment pas : décoche-les pour les cacher. Les tiens (★, rangés dans « ✎ Mes thèmes ») se modifient, se renomment, se dupliquent, s’exportent. ¦ Temat që ofrohen në listën «Tema»: shëno ato që do të shfaqen dhe renditi duke tërhequr ⠿ (ose ↑ ↓). Temat e aplikacionit nuk eliminohen dot: hiqu shenjën për të mos i shfaqur. Të tuat (★, të vendosura te «✎ Temat e mia») mund të ndryshohen, riemërtohen, dyfishohen dhe eksportohen. ¦ It-temi offruti fil-lista “Tema”: immarka dawk li trid turi, u rranġahom billi tkaxkar ⠿ (jew ↑ ↓). Dawk tal-app ma jistgħux jitħassru: neħħi l-marka minnhom biex taħbihom. Dawk tiegħek (★, miżmuma f’“✎ It-temi tiegħi”) jistgħu jiġu editjati, jingħataw isem ġdid, jiġu dduplikati u esportati.
+Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ». ¦ Vijat, hijet dhe qoshet e kartelave të personave dhe kafshëve: blloqe, butona, fusha. Pjesa tjetër e aplikacionit nuk ndryshon; ngjyrat dhe fonti mbeten ato të «Tema dhe ngjyrat». ¦ Il-linji, l-ombri u l-kantunieri tal-iskedi tal-persuni u l-annimali: blokki, buttuni, oqsma. Il-bqija tal-app ma tinbidilx; il-kuluri u l-font jibqgħu dawk ta’ “Tema u kuluri”.
+L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de « Thème et couleurs », qui passe toujours devant. ¦ Hapësira mes dy seksioneve është sa dyfishi i largësisë mes dy blloqeve: ajo ndjek A2 Dendësia. Shiriti merr ngjyrën kryesore të «Tema dhe ngjyrat», e cila ka gjithmonë përparësi. ¦ L-ispazju bejn żewġ sezzjonijiet huwa d-doppju tad-distakk bejn żewġ blokki: jimxi ma’ A2 Densità. Il-banner jieħu l-kulur prinċipali ta’ “Tema u kuluri”, li dejjem jieħu preċedenza.
+Montage, son, retouche, mise en page, dessin, présentation, tableur, traitement de texte, site web… : tes touches à toi, outil par outil. ¦ Montazh, zë, retushim, faqosje, vizatim, prezantim, fletëllogaritje, përpunim teksti, faqe interneti…: tastet e tua, mjet pas mjeti. ¦ Montaġġ, ħoss, irtokk, tqassim tal-paġna, tpinġija, preżentazzjoni, spreadsheet, word processor, sit web…: it-tasti tiegħek, għodda b’għodda.
+Pas de visite guidée en mode grand-parent : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ». ¦ Nuk ka vizitë me guidë në mënyrën për gjyshërit: kthehu te mënyra e plotë (butoni lart), pastaj ❓ Ndihmë → «▶ Vizitë me guidë». ¦ M’hemmx żjara gwidata fil-modalità nanniet: erġa’ mur fil-modalità sħiħa (buttuna fuq), imbagħad ❓ Għajnuna → “▶ Żjara gwidata”.
+Pas en mode consultation ni en mode grand-parent. ¦ Jo në mënyrën e leximit as në mënyrën për gjyshërit. ¦ Mhux fil-modalità ta’ qari u lanqas fil-modalità nanniet.
+Pour une personne qui n’est pas encore dans la base, ou pour partir d’une fiche et changer un détail. Les sites s’ouvrent dans ton navigateur ; leur choix et leur ordre se règlent dans Réglages → Fiches personnes et animaux → Internet. ¦ Për një person që nuk është ende në bazë, ose për t’u nisur nga një kartelë dhe për të ndryshuar një hollësi. Faqet hapen në shfletuesin tënd; zgjedhja dhe renditja e tyre caktohen te Cilësimet → Kartelat e personave dhe kafshëve → Internet. ¦ Għal persuna li għadha mhix fid-database, jew biex titlaq minn skeda u tibdel dettall. Is-siti jinfetħu fil-browser tiegħek; l-għażla u l-ordni tagħhom jiġu ssettjati f’Issettjar → Skedi ta’ persuni u annimali → Internet.
+Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs). ¦ Zë më shumë vend në lartësi; pa foto, shiriti merr ngjyrën kryesore (Cilësimet → Tema dhe ngjyrat). ¦ Jieħu l-għoli; mingħajr ritratt, il-banner jieħu l-kulur prinċipali (Issettjar → Tema u kuluri).
+Thèmes, couleur, typo, ordre des menus et ordre des listes. Tout est gardé dans ce navigateur. ¦ Temat, ngjyra, tipografia, renditja e menyve dhe renditja e listave. Gjithçka ruhet në këtë shfletues. ¦ Temi, kulur, tipografija, ordni tal-menus u ordni tal-listi. Kollox jinżamm f’dan il-browser.
+Règle-les dans Réglages → Fiches personnes et animaux → Internet. ¦ Caktoji te Cilësimet → Kartelat e personave dhe kafshëve → Internet. ¦ Irranġahom f’Issettjar → Skedi ta’ persuni u annimali → Internet.
+Réglage enregistré pour toutes les fiches (exception possible dans Réglages → Fiches personnes et animaux → Internet). ¦ Cilësimi u ruajt për të gjitha kartelat (përjashtim i mundshëm te Cilësimet → Kartelat e personave dhe kafshëve → Internet). ¦ Issettjar issejvjat għall-iskedi kollha (eċċezzjoni possibbli f’Issettjar → Skedi ta’ persuni u annimali → Internet).
+Selon le thème ¦ Sipas temës ¦ Skont it-tema
+Thème « {name} » créé : il est dans la liste « Thème », dans « ✎ Mes thèmes ». ¦ Tema «{name}» u krijua: gjendet në listën «Tema», te «✎ Temat e mia». ¦ It-tema “{name}” inħolqot: tinsab fil-lista “Tema”, f’“✎ It-temi tiegħi”.
+Thème « {name} » importé : choisis-le dans la liste « Thème ». ¦ Tema «{name}» u importua: zgjidhe në listën «Tema». ¦ It-tema “{name}” ġiet importata: agħżilha fil-lista “Tema”.
+Un thème règle les couleurs de toute l’app : la couleur principale, le fond de la page, des panneaux, des cartes et de leurs en-têtes, le texte, et les traits qui entourent (couleur et épaisseur). Crée le tien à partir d’un thème existant : il s’ajoute à la liste « Thème », dans « ✎ Mes thèmes ». ¦ Një temë cakton ngjyrat e gjithë aplikacionit: ngjyrën kryesore, sfondin e faqes, të paneleve, të kartave dhe të krerëve të tyre, tekstin dhe vijat rreth tyre (ngjyrën dhe trashësinë). Krijo temën tënde duke u nisur nga një temë ekzistuese: ajo shtohet në listën «Tema», te «✎ Temat e mia». ¦ Tema tistabbilixxi l-kuluri tal-app kollha: il-kulur prinċipali, l-isfond tal-paġna, tal-pannelli, tal-karti u tal-intestaturi tagħhom, it-test, u l-linji ta’ madwar (kulur u ħxuna). Oħloq tiegħek minn tema eżistenti: tiżdied mal-lista “Tema”, f’“✎ It-temi tiegħi”.
+Une bande de la couleur principale (celle de « Thème et couleurs »), titre en blanc. ¦ Një rrip me ngjyrën kryesore (atë të «Tema dhe ngjyrat»), titulli me të bardhë. ¦ Faxxa bil-kulur prinċipali (dak ta’ “Tema u kuluri”), titlu bl-abjad.
+Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »). ¦ Një foto e bën kartelën të gjallë. Pa të, vendin e saj e zënë inicialet (shiriti merr ngjyrën kryesore të «Tema dhe ngjyrat»). ¦ Ritratt jagħti l-ħajja lill-iskeda. Mingħajru, l-inizjali jieħdu postu (il-banner jieħu l-kulur prinċipali ta’ “Tema u kuluri”).
+le thème, la couleur principale, la police, la taille du texte… ¦ tema, ngjyra kryesore, fonti, madhësia e tekstit… ¦ it-tema, il-kulur prinċipali, il-font, id-daqs tat-test…
+tes thèmes et leur ordre ¦ temat e tua dhe renditja e tyre ¦ it-temi tiegħek u l-ordni tagħhom
+📤 Fichier prêt : {n} éléments ({p} de ton arbre) ¦ 📤 Skedari gati: {n} elemente ({p} nga pema jote) ¦ 📤 Fajl lest: oġġetti: {n} (mis-siġra tiegħek: {p})
+📤 Partager « {n} » ¦ 📤 Ndaj «{n}» ¦ 📤 Aqsam “{n}”
+⚙️ Gérer les thèmes ({n}) ¦ ⚙️ Menaxho temat ({n}) ¦ ⚙️ Immaniġġja t-temi ({n})
+⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ ⭐ Personi nr. 1 (Sosa 1): <b>{name}</b>{why}. Për të zgjedhur një tjetër: Cilësimet → Kartelat e personave dhe kafshëve → Numrat dhe kyçi. ¦ ⭐ Persuna nru 1 (Sosa 1): <b>{name}</b>{why}. Biex tagħżel oħra: Issettjar → Skedi ta’ persuni u annimali → Numri u qfil.
+📤 Partager, imprimer — « {name} » ¦ 📤 Ndaj, printo — «{name}» ¦ 📤 Aqsam, ipprintja — “{name}”
+🧺 Paniers → 📤 Partager → Envoyer à un compte du site familial ¦ 🧺 Shportat → 📤 Ndaj → Dërgo te një llogari e faqes familjare ¦ 🧺 Qwaffi → 📤 Aqsam → Ibgħat lil kont tas-sit tal-familja
+Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Nuk ka person nr. 1 (Sosa): zgjidhe te Cilësimet → Kartelat e personave dhe kafshëve → Numrat dhe kyçi. ¦ M’hemm l-ebda persuna nru 1 (Sosa): agħżilha f’Issettjar → Skedi ta’ persuni u annimali → Numri u qfil.
+Aucune personne n°1 (Sosa) : choisis-la d’abord (Réglages → Fiches personnes et animaux → Numéros et verrou). ¦ Nuk ka person nr. 1 (Sosa): zgjidhe së pari (Cilësimet → Kartelat e personave dhe kafshëve → Numrat dhe kyçi). ¦ M’hemm l-ebda persuna nru 1 (Sosa): l-ewwel agħżilha (Issettjar → Skedi ta’ persuni u annimali → Numri u qfil).
+Choisis d’abord ton de cujus (Sosa n°1) : Réglages → Fiches personnes et animaux → Numéros et verrou. ¦ Së pari zgjidh de cujus-in tënd (Sosa nr. 1): Cilësimet → Kartelat e personave dhe kafshëve → Numrat dhe kyçi. ¦ L-ewwel agħżel id-de cujus tiegħek (Sosa nru 1): Issettjar → Skedi ta’ persuni u annimali → Numri u qfil.
+Le bloc se range comme les autres : Réglages → Fiches personnes et animaux → Sections et blocs. ¦ Blloku renditet si të tjerët: Cilësimet → Kartelat e personave dhe kafshëve → Seksione dhe blloqe. ¦ Il-blokk jitqiegħed f’postu bħall-oħrajn: Issettjar → Skedi ta’ persuni u annimali → Taqsimiet u blokki.
+Les dossiers de succession ne se montrent pas en mode consultation ni en mode grand-parent. ¦ Dosjet e trashëgimisë nuk shfaqen në mënyrën e leximit as në mënyrën për gjyshërit. ¦ Il-fajls ta’ suċċessjoni ma jidhrux fil-modalità ta’ qari u lanqas fil-modalità nanniet.
+L’onglet « 🐾 Suivi des animaux » est caché. Pour l’afficher : Réglages → Menus et colonne → Menu. ¦ Skeda «🐾 Ndjekja e kafshëve» është e fshehur. Për ta shfaqur: Cilësimet → Menytë dhe kolona → Menyja. ¦ It-tab “🐾 Segwitu tal-annimali” huwa moħbi. Biex turih: Issettjar → Menus u kolonna → Menu.
+Ouvrir les réglages (Thème et couleurs) ¦ Hap cilësimet (Tema dhe ngjyrat) ¦ Iftaħ l-issettjar (Tema u kuluri)
+Plusieurs usages à la fois : Réglages → Menus et colonne → Écrans montrés. ¦ Disa përdorime njëkohësisht: Cilësimet → Menytë dhe kolona → Ekranet e shfaqura. ¦ Diversi użi f’daqqa: Issettjar → Menus u kolonna → Skrins murija.
+Tu pourras changer d’avis : Réglages → Menus et colonne → Écrans montrés → « ⚖️ Où ranger les dossiers ». Les dossiers déjà ouverts ne bougent pas tout seuls. ¦ Mund të ndërrosh mendje: Cilësimet → Menytë dhe kolona → Ekranet e shfaqura → «⚖️ Ku ruhen dosjet». Dosjet e hapura tashmë nuk lëvizin vetvetiu. ¦ Tista’ tibdel fehmtek: Issettjar → Menus u kolonna → Skrins murija → “⚖️ Fejn jinżammu l-fajls”. Il-fajls diġà miftuħa ma jiċċaqalqux waħedhom.
+« Mes sites » de Chercher sur internet (Réglages → Fiches personnes et animaux → Internet) ¦ «Faqet e mia» te Kërko në internet (Cilësimet → Kartelat e personave dhe kafshëve → Internet) ¦ “Is-siti tiegħi” ta’ Fittex fuq l-internet (Issettjar → Skedi ta’ persuni u annimali → Internet)
+ℹ️ Rien n’est figé : Réglages → Menus et colonne → Écrans montrés. ¦ ℹ️ Asgjë nuk është e ngurtë: Cilësimet → Menytë dhe kolona → Ekranet e shfaqura. ¦ ℹ️ Xejn mhu fiss għal dejjem: Issettjar → Menus u kolonna → Skrins murija.
+Suivi des vols : sans clé, 500 demandes par jour. Une clé gratuite en donne plus. ¦ Ndjekja e fluturimeve: pa çelës, 500 kërkesa në ditë. Një çelës falas jep më shumë. ¦ Segwitu tat-titjiriet: mingħajr ċavetta, 500 talba kuljum. Ċavetta b’xejn tagħti iktar.
+Sur adsb.lol/mmb : crée ta clé. Nom de l’en-tête : x-api-key. ¦ Në adsb.lol/mmb: krijo çelësin tënd. Emri i kokës: x-api-key. ¦ Fuq adsb.lol/mmb: oħloq iċ-ċavetta tiegħek. Isem l-intestatura: x-api-key.
+Connecte-toi à Mapillary, ouvre « Developers », enregistre une application : copie le « Client Token » (MLY|…). Il faut avoir 16 ans ou plus. ¦ Hyr në Mapillary, hap «Developers», regjistro një aplikacion: kopjo «Client Token» (MLY|…). Duhet të jesh të paktën 16 vjeç. ¦ Idħol f’Mapillary, iftaħ “Developers”, irreġistra applikazzjoni: ikkopja l-“Client Token” (MLY|…). Irid ikollok 16-il sena jew iktar.
+Photos CC BY-SA (sauf mention contraire de Mapillary) ¦ Foto CC BY-SA (përveç kur Mapillary thotë ndryshe) ¦ Ritratti CC BY-SA (sakemm Mapillary ma jgħidx mod ieħor)
+La clé payante du serveur public, ou ton propre serveur, gratuit et sans clé ¦ Çelësi me pagesë i serverit publik, ose serveri yt, falas dhe pa çelës ¦ Iċ-ċavetta bi ħlas tas-server pubbliku, jew is-server tiegħek, b’xejn u mingħajr ċavetta
+Serveur public : achète une clé sur portal.libretranslate.com. Ton serveur : son adresse suffit, sans clé. ¦ Serveri publik: bli një çelës te portal.libretranslate.com. Serveri yt: mjafton adresa e tij, pa çelës. ¦ Server pubbliku: ixtri ċavetta fuq portal.libretranslate.com. Is-server tiegħek: biżżejjed l-indirizz tiegħu, mingħajr ċavetta.
+Envois et réponses gardés 30 jours pour surveiller les abus (sauf « zéro conservation », ou obligation de la loi) ¦ Dërgesat dhe përgjigjet ruhen 30 ditë për të mbikëqyrur abuzimet (përveç «zero ruajtje», ose detyrim ligjor) ¦ Dak li jintbagħat u t-tweġibiet jinżammu 30 jum biex jiġi mmonitorjat l-abbuż (ħlief b’“żero ħażna”, jew obbligu tal-liġi)
+Selon ton offre, tes envois peuvent servir à l’entraînement : vérifie et refuse dans ton compte Mistral. Les modèles « labs » peuvent toujours s’en servir : l’app les écarte. ¦ Sipas abonimit tënd, dërgesat e tua mund të përdoren për trajnim: kontrolloje dhe refuzoje te llogaria jote Mistral. Modelet «labs» mund t’i përdorin gjithmonë: aplikacioni i lë jashtë. ¦ Skont il-pjan tiegħek, dak li tibgħat jista’ jintuża għat-taħriġ: iċċekkja u rrifjuta fil-kont Mistral tiegħek. Il-mudelli “labs” jistgħu dejjem jużawh: l-app tħallihom barra.
+Remis en place ¦ U vendos përsëri në vend ¦ Tpoġġa lura f’postu
+📎 Une photo de l’acte (facultatif) ¦ 📎 Një foto e aktit (opsionale) ¦ 📎 Ritratt tal-att (mhux obbligatorju)
+🐣 Animal : reproduction (chaleurs, portée, ponte, traite) ¦ 🐣 Kafshë: riprodhimi (afshi, pjellja, bërja e vezëve, mjelja) ¦ 🐣 Annimal: riproduzzjoni (żmien it-tgħammir, ferħ, bidien, ħlib)
+🏡 Animal : tous les jours (âge, promenades, éducation, garde, affiche) ¦ 🏡 Kafshë: e përditshmja (mosha, shëtitjet, stërvitja, kujdestaria, njoftimi) ¦ 🏡 Annimal: kuljum (età, mixjiet, taħriġ, kustodja, poster)
+Un thème sombre passe toute l’app en mode sombre (textes clairs sur fond foncé), comme le thème « Sombre ». ¦ Një temë e errët e kalon gjithë aplikacionin në mënyrën e errët (tekste të çelëta mbi sfond të errët), si tema «E errët». ¦ Tema skura taqleb l-app kollha għall-modalità skura (testi ċari fuq sfond skur), bħat-tema “Skur”.
+Les photos de la rue près d’un lieu ou d’une maison. Part : une position. ¦ Fotot e rrugës pranë një vendi ose një shtëpie. Dërgohet: një pozicion. ¦ Ritratti tat-triq qrib post jew dar. Joħroġ: pożizzjoni.
+Le nom et l’icône apparaissent dans la barre du haut. Pour le ranger ou le masquer parmi les autres onglets : Réglages → Menus et colonne → Menu. ¦ Emri dhe ikona shfaqen në shiritin e sipërm. Për ta renditur ose fshehur mes skedave të tjera: Cilësimet → Menytë dhe kolona → Menyja. ¦ L-isem u l-ikona jidhru fil-bar ta’ fuq. Biex tirranġa jew taħbi t-tab fost l-oħrajn: Issettjar → Menus u kolonna → Menu.
+# Carnets confidentiels : noms de carnets (le parcours scolaire = le carnet de l’école ; valeur des objets = le carnet des estimations) et message quand un carnet est fermé à clé. Mêmes mots que dans les morceaux 401 et 402 pour carnet, mot de passe de secours et feuille.
+Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé. ¦ Kjo fletore është e kyçur: hape me fjalëkalimin tënd të rikuperimit ose me fletën tënde (Cilësimet → Kopje rezervë automatike). Asgjë nuk u ndryshua. ¦ Dan il-ktieb huwa msakkar: iftħu bil-password ta’ rkupru tiegħek jew bil-folja tiegħek (Issettjar → Backup awtomatiku). Ma nbidel xejn.
+Le parcours scolaire ¦ Shkollimi ¦ It-tagħlim fl-iskola
+Valeur des objets ¦ Vlera e sendeve ¦ Il-valur tal-oġġetti

@@ -5,7 +5,7 @@
     'use strict';
     const SENS = (s, c) => globalThis.LCNDA_I18N?.sens?.(s, c) ?? s; /* un mot à plusieurs sens : docs/I18N.md */
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
-    const {$, $$, actionButton, api, confirmBox, emptyState, plural, bengaliMonthDays, bengaliMonths, bengaliToJdn, bindLabelListToggles, bindReadingAids, bindTableLinks, burmeseYear, byzantineYear, calendarLabel, calendarYmdToJdn, confidenceText, converterCalendarOptions, copticMonths, copticToJdn, defaultCalendarValue, defaultMaintenanceTabs, easterStyle, empty, englishOldStyle, escapeHtml, ethiopicMonths, ethiopicToJdn, EVENT_ICON_GLYPHS, eventIconOptionsHtml, formatCalendarDate, formatChineseLunar, formatFileSize, formatKoreanLunar, formatRepublicanDate, formatUmmAlQura, formObject, frenchMonthNames, hebrewDateFromJdn, hebrewLeap, hebrewMonthName, hebrewMonthNames, htrLanguageForModel, hypothesisStatus, importUpload, indianMonthDays, indianMonths, indianToJdn, japaneseEras, jdnToBengali, jdnToCoptic, jdnToEthiopic, jdnToGregorian, jdnToHebrew, jdnToIndian, jdnToIslamic, jdnToJapanese, jdnToJulian, jdnToPersian, jdnToRepublican, journalierWageSols, koreanLunarParts, labelChip, labelEntityTypesText, loadOcrEngine, mayaLongCount, moduleHash, normalizedMediaType, openArchiveRoom, openSideReorderDialog, orderedMaintenanceTabs, persianMonthDays, persianMonths, persianToJdn, persistUiState, readDesignSettings, readingAidsHtml, reloadBootstrap, renderDesignTools, renderExportTools, renderMergeTool, renderShortcutSettings, renderSidebar, renderUpkeep, republicanLeap, republicanMonths, republicanToJdn, restoreDoneText, romanDate, saveLastRoute, setModule, sexagenaryName, sidebarSignal, sideButton, state, thaiMonths, thaiYear, toast, typeGlyph, updateBrowserRoute} = window.LCNDA_APP;
+    const {changeWord, $, $$, actionButton, api, confirmBox, emptyState, plural, bengaliMonthDays, bengaliMonths, bengaliToJdn, bindLabelListToggles, bindReadingAids, bindTableLinks, burmeseYear, byzantineYear, calendarLabel, calendarYmdToJdn, confidenceText, converterCalendarOptions, copticMonths, copticToJdn, defaultCalendarValue, defaultMaintenanceTabs, easterStyle, empty, englishOldStyle, escapeHtml, ethiopicMonths, ethiopicToJdn, EVENT_ICON_GLYPHS, eventIconOptionsHtml, formatCalendarDate, formatChineseLunar, formatFileSize, formatKoreanLunar, formatRepublicanDate, formatUmmAlQura, formObject, frenchMonthNames, hebrewDateFromJdn, hebrewLeap, hebrewMonthName, hebrewMonthNames, htrLanguageForModel, hypothesisStatus, importUpload, indianMonthDays, indianMonths, indianToJdn, japaneseEras, jdnToBengali, jdnToCoptic, jdnToEthiopic, jdnToGregorian, jdnToHebrew, jdnToIndian, jdnToIslamic, jdnToJapanese, jdnToJulian, jdnToPersian, jdnToRepublican, journalierWageSols, koreanLunarParts, labelChip, labelEntityTypesText, loadOcrEngine, mayaLongCount, moduleHash, normalizedMediaType, openArchiveRoom, openSideReorderDialog, orderedMaintenanceTabs, persianMonthDays, persianMonths, persianToJdn, persistUiState, readDesignSettings, readingAidsHtml, reloadBootstrap, renderDesignTools, renderExportTools, renderMergeTool, renderShortcutSettings, renderSidebar, renderUpkeep, republicanLeap, republicanMonths, republicanToJdn, restoreDoneText, romanDate, saveLastRoute, setModule, sexagenaryName, sidebarSignal, sideButton, state, thaiMonths, thaiYear, toast, typeGlyph, updateBrowserRoute} = window.LCNDA_APP;
     /* 🔎 « Ce que j'ai changé » et 🗄 « Santé de la base » : deux pages en plus (audit des onglets §17, plus bas) */
     [['mes_changements', '01g', '🔎 Ce que j’ai changé'], ['base_sante', '15b', '🗄 Santé de la base']].forEach(t => { if (!defaultMaintenanceTabs.some(x => x[0] === t[0])) defaultMaintenanceTabs.push(t); });
     /* ═════════ Les pages des Réglages rangées en groupes (Réordonner : groupes, ordre, ouverture) ═════════ */
@@ -351,11 +351,11 @@
     async function renderChanges(token=++state.workspaceToken){
         const data=await api('changes');
         if(token!==state.workspaceToken||state.module!=='maintenance'||state.maintenanceTab!=='changes')return;
-        const allActions=[...new Set(data.changes.map(row=>row.action).filter(Boolean))];
+        const allActions=[...new Set(data.changes.map(row=>changeWord(row.action)))]; // des mots simples : Ajouté, Modifié, Supprimé…
         let activeFilter=state.changesFilter||'all';
         const bindRestoreButtons=()=>{
             $$('[data-restore-change]').forEach(button=>button.addEventListener('click',async()=>{
-                if(!await confirmBox('L’élément supprimé sera remis dans la base.',{title:'Restaurer cette suppression ?',okLabel:'Restaurer',danger:false}))return;
+                if(!button.hasAttribute('data-restore-merge')&&!await confirmBox('L’élément supprimé sera remis dans la base.',{title:'Restaurer cette suppression ?',okLabel:'Restaurer',danger:false}))return;
                 button.disabled=true;
                 try{
                     const restored=await api('restore_change',{}, {method:'POST',body:{id:button.dataset.restoreChange}});
@@ -370,7 +370,7 @@
         // C6 : « N modifications · Trier : [menu] » et « Voir les 50 suivantes ↓ »
         let changeSort=window.LCNDA_UI?.sortOf?window.LCNDA_UI.sortOf('reglages-journal','recent'):'recent',changeShown=50,changeBar=null,changeMore=null;
         const renderList=()=>{
-            let filtered=activeFilter==='all'?data.changes:data.changes.filter(row=>row.action===activeFilter);
+            let filtered=activeFilter==='all'?data.changes:data.changes.filter(row=>changeWord(row.action)===activeFilter);
             if(changeSort==='old')filtered=[...filtered].reverse();
             const UI=window.LCNDA_UI,list=$('#change-list');
             if(UI?.sortBar&&!changeBar){changeBar=UI.sortBar({count:filtered.length,label:'modification',feminine:true,value:changeSort,options:[['recent','Les plus récentes'],['old','Les plus anciennes']],onChange:v=>{changeSort=v;UI.setSort?.('reglages-journal',v);changeShown=50;renderList();}});list.before(changeBar);}
@@ -378,10 +378,10 @@
             changeBar?.setCount(filtered.length);changeMore?.update(filtered.length-changeShown);
             if(changeMore)filtered=filtered.slice(0,changeShown);
             list.innerHTML=filtered.map(row=>{
-                const label=row.entity_label||`${row.entity_type} #${row.entity_id||'—'}`;
-                const technical=`${row.entity_type} #${row.entity_id||'—'} · ${row.action}`;
+                const label=row.entity_label||i18n('Élément');
+                const technical=changeWord(row.action);
                 const restoreButton=row.restore_available
-                    ? `<button class="button small secondary" data-restore-change="${row.id}">${i18n('Restaurer')}</button>`
+                    ? `<button class="button small secondary" data-restore-change="${row.id}"${row.action==='merge'?' data-restore-merge':''}>${row.action==='merge'?i18n('↶ Annuler la fusion'):i18n('Restaurer')}</button>`
                     : row.restore_blocked
                         ? `<button class="button small secondary is-disabled" disabled title="${escapeHtml(row.restore_block_reason||'Restauration bloquée')}">${i18n('Restaurer')}</button>`
                         : '';
@@ -627,7 +627,7 @@
                 const st=res.stats||{};window.LCNDA_APP.clearLineageCache?.();await reloadBootstrap();
                 const warns=[...(Number(st.loops_skipped)?[`${n(st.loops_skipped,'lien familial impossible ignoré','liens familiaux impossibles ignorés')}`]:[]),...(Number(st.media_missing)?[i18n('{n} (la fiche existe, sans le fichier)',{n:n(st.media_missing,'média introuvable','médias introuvables')})]:[]),...(Array.isArray(st.warnings)?st.warnings.slice(0,8).map(String):[])];
                 const box=$('#import-tree-result');
-                if(box){box.innerHTML=`${UI.notice('ok',i18n('Import de « {name} » : {list}.',{name:an.data.name,list:[n(st.persons,'personne'),st.families?n(st.families,'famille'):'',st.events?n(st.events,'événement'):'',st.media?n(st.media,'média'):'',st.media_links?n(st.media_links,'média en ligne gardé comme lien','médias en ligne gardés comme liens'):'',st.witnesses?n(st.witnesses,'témoin relié','témoins reliés'):''].filter(Boolean).join(', ')}))}<div data-import-start></div>${warns.map(w=>UI.notice('warn',w)).join('')}<div data-import-report></div>`;startPersonNotice(box.querySelector('[data-import-start]'),st);window.LCNDA_EXT?.gedcomImportReport?.(box.querySelector('[data-import-report]'),st,an.data.name);} // 🔎 rapport de l'import (heritage-gedcom-rapport.js)
+                if(box){box.innerHTML=`${UI.notice('ok',i18n('Import de « {name} » : {list}.',{name:an.data.name,list:[n(st.persons,'personne'),st.families?n(st.families,'famille'):'',st.events?n(st.events,'événement'):'',st.media?n(st.media,'média'):'',st.media_links?n(st.media_links,'média en ligne gardé comme lien','médias en ligne gardés comme liens'):'',st.witnesses?n(st.witnesses,'témoin relié','témoins reliés'):''].filter(Boolean).join(', ')}))}<div data-import-start></div>${warns.map(w=>UI.notice('warn',w)).join('')}${window.LCNDA_UI?.twoDigitNotice?.(st.two_digit)||''}<div data-import-report></div>`;startPersonNotice(box.querySelector('[data-import-start]'),st);window.LCNDA_EXT?.gedcomImportReport?.(box.querySelector('[data-import-report]'),st,an.data.name);} // 🔎 rapport de l'import (heritage-gedcom-rapport.js)
                 const msg=`${n(st.persons,'personne importée','personnes importées')}${st.producer_label?` (${st.producer_label})`:''}.`;
                 if(!res.undo)return {message:msg};
                 return {message:msg,undo:async()=>{await api('import_undo',{},{method:'POST',body:{token:res.undo}});window.LCNDA_APP.clearLineageCache?.();await reloadBootstrap();if(box)box.innerHTML=UI.notice('info',i18n('Import de « {name} » annulé : tout ce qu’il avait ajouté a été retiré.',{name:an.data.name}));}};
@@ -670,6 +670,18 @@
         paint();
     }
     window.LCNDA_APP=window.LCNDA_APP||{};window.LCNDA_APP.importTree=openTreeImport;window.LCNDA_APP.startPersonNotice=startPersonNotice;
+    // 🗑 Bases mises de côté (lib/bases_de_cote.php) : remettre, ou effacer en deux temps
+    function asideBasesHtml(profiles){const rows=profiles.aside||[];if(!rows.length)return '';
+        const size=n=>n>=1048576?`${(n/1048576).toFixed(1).replace('.',',')} Mo`:`${Math.max(1,Math.round(n/1024))} Ko`;
+        const low=profiles.free>0&&profiles.free<524288000?`<p class="ui-hint">⚠️ ${escapeHtml(i18n('Il reste peu de place sur le disque ({size}). Tu peux effacer des bases mises de côté.',{size:size(profiles.free)}))}</p>`:'';
+        return `<div class="db-aside"><h4>Bases mises de côté</h4>${low}<ul class="db-aside-list">${rows.map(b=>`<li data-aside="${escapeHtml(b.id)}"><span class="db-aside-text"><b>${escapeHtml(b.name)}</b><small class="muted">${window.LCNDA_UI.when(b.moved_at)} · ${size(b.size)} · ${escapeHtml(b.days_left>0?i18n('il reste {n}',{n:plural(b.days_left,'jour','jours')}):i18n('sera effacée au prochain démarrage'))}</small></span><span class="db-aside-actions"><button type="button" class="button small secondary" data-aside-back>↶ La remettre</button><button type="button" class="button small danger" data-aside-erase>🗑 Effacer maintenant</button></span></li>`).join('')}</ul><p class="ui-hint">Au bout de 30 jours, une base mise de côté est effacée au démarrage suivant de l’app.</p></div>`;}
+    function bindAsideBases(){$('.db-aside-list')?.addEventListener('click',async event=>{const button=event.target.closest('button'),id=button?.closest('[data-aside]')?.dataset.aside;if(!id)return;
+        try{
+            if(button.matches('[data-aside-back]')){const r=await api('database_put_back',{}, {method:'POST',body:{id}});toast(i18n('Base « {name} » remise.',{name:r.name}));await renderImportTools();return;}
+            if(!button.matches('[data-aside-erase]'))return;
+            if(!button.dataset.sure){button.dataset.sure='1';button.textContent=i18n('Oui, effacer pour de bon');setTimeout(()=>{if(button.isConnected){delete button.dataset.sure;button.textContent=i18n('🗑 Effacer maintenant');}},6000);return;}
+            await api('database_erase',{}, {method:'POST',body:{id}});toast('Base effacée pour de bon.');await renderImportTools();
+        }catch(err){toast(err.message,'error');}});}
     async function renderImportTools(token=++state.workspaceToken){const [data,dbProfiles]=await Promise.all([api('deed_preview'),api('database_profiles')]);if(token!==state.workspaceToken||state.module!=='maintenance'||state.maintenanceTab!=='import')return;$('#workspace').innerHTML=`<section class="page">${window.LCNDA_UI.pageHeader({title:i18n(`Importer des données`),help:`Analyse et import depuis GEDCOM, JSON, CSV, SQLite. Chaque format est analysé avant toute modification de la base.`})}
 ${window.LCNDA_EXT?.rangerTrouve?.porte?`<section class="maintenance-panel" id="import-ranger"><h3>${i18n('📚 Des photos, un PDF, une page web, un tableau')}</h3><p>${i18n('Donne tout ensemble, même mélangé : l’app relie chaque photo à ce qu’on en dit, et tu vérifies avant que rien n’entre.')}</p>${window.LCNDA_EXT.rangerTrouve.porte('button')}</section>`:''}
 <section class="maintenance-panel" id="import-tree-panel">
@@ -684,7 +696,7 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
   <h3 data-help="Une « base » est un fichier qui contient toute une généalogie. Tu peux en avoir plusieurs (la tienne, celle d’un ami) et passer de l’une à l’autre ; rien n’est mélangé." data-help-faq="base">Changer de base SQLite</h3>
   <p>${i18n('Permet d’ouvrir une autre généalogie locale sans réinstaller. Place les bases dans {a} ou {b}, puis recharge après sélection.',{a:'<code>data/</code>',b:'<code>data/bases/</code>'})}</p>
   <p class="muted">Sécurité : les imports sont analysés avant toute modification. Ajouter un GEDCOM ou un autre fichier ne doit pas remplacer la base ouverte sans confirmation explicite.</p>
-  <form id="database-profile-form" class="import-form"><label>Base active<select name="key" id="database-profile-select">${(dbProfiles.databases||[]).map(db=>`<option value="${escapeHtml(db.key)}" data-active="${db.active?'1':'0'}" ${db.active?'selected':''}>${escapeHtml(db.name)}${db.active?' — active':''}</option>`).join('')}</select></label><button class="button secondary" type="submit" ${(dbProfiles.databases||[]).length?'':'disabled'}>Utiliser cette base</button><button class="button danger" type="button" id="delete-database-profile" ${(dbProfiles.databases||[]).length?'':'disabled'}>Supprimer cette base</button></form>
+  <form id="database-profile-form" class="import-form"><label>Base active<select name="key" id="database-profile-select">${(dbProfiles.databases||[]).map(db=>`<option value="${escapeHtml(db.key)}" data-active="${db.active?'1':'0'}" ${db.active?'selected':''}>${escapeHtml(db.name)}${db.active?' — active':''}</option>`).join('')}</select></label><button class="button secondary" type="submit" ${(dbProfiles.databases||[]).length?'':'disabled'}>Utiliser cette base</button><button class="button danger" type="button" id="delete-database-profile" ${(dbProfiles.databases||[]).length?'':'disabled'}>Supprimer la base (gardée 30 jours)</button></form>${asideBasesHtml(dbProfiles)}
   <p class="muted">Base actuelle : ${escapeHtml(dbProfiles.current||'data/genealogy.sqlite')}</p>
 </section>
 
@@ -750,14 +762,18 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
 
     // ── Analyse SQLite .db (serveur) ──
     $('#import-db-form').addEventListener('submit',async event=>{event.preventDefault();const file=event.currentTarget.elements.file.files[0];if(!file){toast('Sélectionne un fichier .db','error');return;}const result=$('#import-db-result');result.innerHTML=window.LCNDA_UI.spinner('Analyse en cours…');try{const d=await importUpload('import_analyse',file);result.innerHTML=renderAnalyseResult(d);}catch(err){result.innerHTML='';toast('Analyse impossible : '+err.message,'error');}});
+    bindAsideBases();
     $('#database-profile-form')?.addEventListener('submit',async event=>{event.preventDefault();const key=event.currentTarget.elements.key.value;if(!key)return;try{await api('switch_database',{}, {method:'POST',body:{key}});toast('Base active changée. Rechargement…');setTimeout(()=>location.reload(),350);}catch(err){toast(err.message,'error');}});
     $('#delete-database-profile')?.addEventListener('click',async()=>{
         const select=$('#database-profile-select'),option=select?.selectedOptions?.[0],key=select?.value;
         if(!key)return;
         if(option?.dataset.active==='1'){toast('Impossible de supprimer la base active. Ouvre une autre base avant.','error');return;}
         const label=option?.textContent?.replace(/\s+— active$/,'')||key;
-        if(!await confirmBox('Cette action ne supprime que le fichier SQLite choisi, pas les médias.',{title:i18n('Supprimer définitivement la base « {name} » ?',{name:label}),okLabel:'Supprimer la base'}))return;
-        try{await api('delete_database',{}, {method:'POST',body:{key}});toast('Base supprimée.');await renderImportTools();}catch(err){toast(err.message,'error');}
+        if(!await confirmBox('La base est rangée à part pendant 30 jours : tu peux la remettre. Passé ce délai, elle est effacée. Les médias ne sont pas touchés.',{title:i18n('Supprimer la base « {name} » ?',{name:label}),okLabel:'Supprimer la base (gardée 30 jours)'}))return;
+        try{const r=await api('delete_database',{}, {method:'POST',body:{key}});
+            if(r.no_room){if(!await confirmBox(r.error,{title:'Plus de place sur le disque',okLabel:'Effacer pour de bon'}))return;await api('delete_database',{}, {method:'POST',body:{key,forever:true}});toast('Base effacée pour de bon.');}
+            else window.LCNDA_APP.undoToast(i18n('Base « {name} » mise de côté pendant 30 jours.',{name:label}),{undo:async()=>{const back=await api('database_put_back',{}, {method:'POST',body:{id:r.id}});r.back=back.key;await renderImportTools();},redo:async()=>{const again=await api('delete_database',{}, {method:'POST',body:{key:r.back}});r.id=again.id;await renderImportTools();}});
+            await renderImportTools();}catch(err){toast(err.message,'error');}
     });
 
     // ── Analyse JSON (serveur) ──
@@ -954,7 +970,7 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
         'genealogie-barres':'Barres d’actions : boutons affichés, menu ⋯ et son ordre','genealogie-menus':'Menus d’actions : ordre des lignes et lignes masquées','genealogie-tresors-groups':'Dossiers des Trésors'};
     /* 🔎 des noms qu’on comprend et « ↗ Y aller » (maquette docs/design/look-navigation-bilan.html, page 07) : clé → [nom, page des Réglages, onglet, ce que c’est].
        Le nom technique reste dans « ⋯ ». Ce que l’app retient toute seule (MC_AUTO) est rangé à part, replié. */
-    const MC_PLACES={'genealogie-design':['🎨 Thème et couleurs','look_theme','','le preset, la couleur principale, la police, la taille du texte…'],'genealogie-design-presets':['✎ Mes thèmes','look_theme','Thème','tes thèmes et l’ordre des presets'],
+    const MC_PLACES={'genealogie-design':['🎨 Thème et couleurs','look_theme','','le thème, la couleur principale, la police, la taille du texte…'],'genealogie-design-presets':['✎ Mes thèmes','look_theme','Thème','tes thèmes et leur ordre'],
         'genealogie-messages':['💬 Messages après une action','look_msgs','','coin, durée, couleurs, taille, nombre, son'],'genealogie-accessibilite':['♿ Accessibilité','accessibilite','','couleurs, texte, contraste, clavier, mouvement, voix'],
         'genealogie-designs':['🔘 Formes et tailles','look_formes','','boutons, listes, icônes, densité'],'genealogie-toggles':['🔁 Interrupteurs ou cases','look_formes','Interrupteurs',''],'genealogie-look-plus':['✨ Les nouveaux réglages du Look','look_ou','','texte sélectionné, barres de défilement, contour du clavier, interrupteurs, icônes, densité par page, langue des impressions'],
         'genealogie-liens-style':['🔗 Style des liens','look_theme','Texte et liens',''],'genealogie-fonds-onglets':['🧩 Fond des pages','look_theme','Fonds',''],'genealogie-fonds-perso':['🧩 Mes fonds','look_theme','Fonds',''],
@@ -972,6 +988,29 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
     /** ce que l’app retient toute seule (pas des réglages qu’on a choisis) : [nom, ce que fait le bouton] */
     const MC_AUTO={'genealogie-toolbar-defs':['🧰 Boutons des outils de modification (notés quand on les ouvre)','↺ Refaire la liste'],'genealogie-editor-cmds':['🛠 Commandes des outils de modification (notées quand on les ouvre)','↺ Refaire la liste'], // l’app les note elle-même au démarrage (heritage-keynote.js, heritage-studio.js) : pas des réglages choisis
         'genealogie-organiser-vus':['✨ Les « Nouveau » déjà vus','↺ Tout remontrer comme nouveau'],'genealogie-ui-sections':['▸ Sections ouvertes ou fermées','↺ Tout refermer'],'genealogie-reglages-ouverts':['💾 Cadres « Réglages enregistrés » ouverts ou fermés','↺ Tout refermer']};
+    /* les choix « lcnda-… » (gardés sur cet ordinateur) qui sont de vrais réglages, chacun avec son nom : clé → [nom, groupe].
+       Tout le reste de « lcnda-… » est l’état de l’écran (onglet ouvert, fenêtre pliée, brouillons, parties) : jamais montré, jamais effacé. */
+    const MC_LCNDA={'lcnda-carres-vivants-caches':['⬛ Carrés du haut : personnes vivantes cachées','g_menus'],'lcnda-ecouter-vitesse':['🎧 Écouter : la vitesse de lecture','g_other'],
+        'lcnda-map-frontieres':['🗺 Carte : les anciennes frontières montrées','g_maps'],'lcnda-map-compare':['🗺 Carte : la comparaison de deux fonds','g_maps'],
+        'lcnda-map-postcards':['🗺 Carte : les cartes postales','g_maps'],'lcnda-map-place-photos':['🗺 Carte : les photos des lieux','g_maps'],
+        'lcnda-museum-light':['🏛 Musée : la lumière','g_other'],'lcnda-museum-easy':['🏛 Musée : la visite facile','g_other'],'lcnda-museum-easy-size':['🏛 Musée : la taille du texte de la visite facile','g_other'],
+        'lcnda-museum-easy-dark':['🏛 Musée : la visite facile en sombre','g_other'],'lcnda-museum-music':['🏛 Musée : la musique','g_other'],
+        'lcnda-listes-galeries-rendu':['🖼 Galeries des listes : couleur ou noir et blanc','g_menus'],'lcnda-side-panel-orientation':['◫ Écran divisé : côte à côte ou l’un sous l’autre','g_menus'],
+        'lcnda-side-panel-width':['◫ Écran divisé : la largeur de la deuxième moitié','g_menus'],'lcnda-side-panel-height':['◫ Écran divisé : la hauteur de la deuxième moitié','g_menus'],
+        'lcnda-jeux-famille-prefs-v1':['🎲 Jeux de famille : tes choix','g_other'],'lcnda-laby-prefs-v1':['🎲 Labyrinthe : tes choix','g_other'],'lcnda-puzzle-prefs':['🎲 Puzzle : tes choix','g_other'],
+        'lcnda-jeux-dos-image':['🎲 Jeux de cartes : ton image au dos des cartes','g_other'],'lcnda-mode-simple-local':['🧓 Mode grand-parent : les réglages de cet ordinateur','g_look']};
+    /* les réglages « genealogie-* » sans nom à eux : réunis en une ligne par écran (jamais de nom technique) */
+    const MC_SCREENS=[[/^(tx-|htr|transcri|tr-era|ecriture|transcrire)/,'📜 Transcription des actes'],[/^tresor/,'💎 Trésors'],
+        [/^(telech|donnees|insee|elections|meteo|historical|wikidata|gov|pays|external|online|inattendues|idees|grande|lot)/,'📊 Données et idées'],
+        [/^(menu|side|column|topbar|toolbar|onglets|tab-|sommaire)/,'🧭 Menus, colonne et barres'],[/^(carte|map|tile|addrmap|minicarte|terre|relief|village|commune|parcelles|vols|proximite|autour|world|monde)/,'🗺 Cartes et lieux'],
+        [/^(tree|diagram|graph|lineage|arbre|occtree)/,'📊 Arbres et diagrammes'],[/^(retouch|idphoto|faces|photo|media|imgdup|lightbox|gif|collage|caviardage|pipette|color|gradients|patterns|brush)/,'🖼 Photos et images'],
+        [/^(audio|ecouter|musique|montage|video|av-|slideshow|presentation|keynote|anim|mt-|story)/,'🎬 Son, vidéo et présentations'],[/^(layout|booklet|decor|vector|board|tableaux|designs|formats|gabarits|cadres|print|export|pdf|liseuse|traitement|texte|glyphes|polices|tableur|house|maison)/,'📐 Documents et mise en page'],
+        [/^(source|archive|bases|brevets|periodicals|document|courriers|cite|registre|bureaux|fisc|acts)/,'🗂 Sources et archives'],[/^(succ|droit|decennale|cousinade)/,'⚖️ Dossiers et cousinade'],[/^(suivi|pet|animal)/,'🐾 Suivi des animaux'],
+        [/^(person|sheet|fiche|block|bloc|daboville|sosa|gender|identity|family|parents|branches|champs|kin|row-|events)/,'👤 Les fiches'],[/^(enquete|pistes|hypo|questions|battue|adn|gaps|boussole)/,'🔍 Enquêtes'],
+        [/^(recherche|research|tout-|list|listes|paniers|ranger|connexions|cx-|trouve|trouvailles|mylists|choix)/,'🔎 Recherche et listes'],[/^(jeux|goose)/,'🎲 Jeux'],
+        [/^(recueil|artist|site|web|monographie|heritage|tournee|gazette|recit|rapports|oeuvres)/,'📚 Recueils, artistes et site'],[/^(stats|dashboard|dash|widget|horloges|calculette|carres|pomodoro|journee|calendar)/,'🏠 Tableau de bord et outils'],[/./,'⚙️ Autres écrans']];
+    const mcScreen=key=>MC_SCREENS.findIndex(x=>x[0].test(key.slice(11)));
+    const mcNamed=key=>!!(MC_LCNDA[key]||MC_PLACES[key]||MC_AUTO[key]||MC_NAMES[key]||mcMenuTab(key));
     const MC_GROUP_PAGE={g_look:'look_theme',g_menus:'nav_menus',g_search:'recherche_fr',g_maps:'design_maps',g_sheets:'design_sheets',g_graphs:''};
     function mcPlace(key,group){const p=MC_PLACES[key];if(p)return {tab:p[1]&&(window.LCNDA_APP.reglagesA?.()||!/^(look_|nav_)/.test(p[1]))?p[1]:(p[1]?'design':''),sub:p[2],what:p[3]};const t=MC_GROUP_PAGE[group]||'';return {tab:t&&(window.LCNDA_APP.reglagesA?.()||!/^(look_|nav_)/.test(t))?t:(t?'design':''),sub:'',what:''};}
     function mcCount(raw){let v;try{v=JSON.parse(raw);}catch(_){return '';}if(Array.isArray(v))return plural(v.length,'élément');if(v&&typeof v==='object')return plural(Object.keys(v).length,'réglage');return '';}
@@ -980,15 +1019,26 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
     function changedSettings(){
         const isSet=window.LCNDA_EXT?.settingsRegistry?.isAllKey;
         const out=[];let n=0;try{n=localStorage.length;}catch(_){return out;}
-        for(let i=0;i<n;i++){const key=localStorage.key(i);if(!key||!/^genealogie-/.test(key)||MC_SKIP.test(key)||(isSet&&!isSet(key)&&!MC_AUTO[key]&&!/-\d+$/.test(key) /* le choix fait sur UNE fiche (« …-12 ») reste dans la liste, comme avant */))continue;
+        for(let i=0;i<n;i++){const key=localStorage.key(i);if(key&&MC_LCNDA[key]){out.push({key,group:MC_LCNDA[key][1],value:localStorage.getItem(key)});continue;}
+            if(!key||!/^genealogie-/.test(key)||MC_SKIP.test(key)||(isSet&&!isSet(key)&&!MC_AUTO[key]&&!/-\d+$/.test(key) /* le choix fait sur UNE fiche (« …-12 ») reste dans la liste, comme avant */))continue;
             const g=/* « shortcut-presets » : pas de l’apparence */ /^genealogie-shortcut/.test(key)?MC_GROUPS[MC_GROUPS.length-1]:MC_GROUPS.find(x=>x[3].test(key.slice(11)));out.push({key,group:g[0],value:localStorage.getItem(key)});}
-        return out.sort((a,b)=>a.key.localeCompare(b.key));
+        // les réglages sans nom à eux : une ligne par écran et par groupe
+        const rows=[],screens=new Map();
+        for(const r of out.sort((a,b)=>a.key.localeCompare(b.key))){
+            if(mcNamed(r.key)){rows.push(r);continue;}
+            const at=mcScreen(r.key),id=`ecran-${at}-${r.group}`;
+            if(!screens.has(id)){const row={key:id,screen:at,group:r.group,keys:[],value:''};screens.set(id,row);rows.push(row);}
+            screens.get(id).keys.push(r.key);
+        }
+        return rows;
     }
     /** « genealogie-menu-jeu » : l’onglet Jeux ajouté au menu (ou retiré) → son vrai nom, pas « Menu jeu » */
     const mcMenuTab=key=>{const k=(key.match(/^genealogie-menu-(\w+)$/)||[])[1],M=window.LCNDA_APP.appModules;return k&&M&&Object.hasOwn(M,k)?M[k][1]:'';};
-    const mcName=key=>{const nm=MC_PLACES[key]?.[0]||MC_AUTO[key]?.[0]||MC_NAMES[key],tab=nm?'':mcMenuTab(key);return tab?i18n('🧭 L’onglet « {name} »',{name:i18n(tab)}):i18n(nm||key.replace(/^genealogie-/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()));};
+    const mcName=key=>{const nm=MC_LCNDA[key]?.[0]||MC_PLACES[key]?.[0]||MC_AUTO[key]?.[0]||MC_NAMES[key],tab=nm?'':mcMenuTab(key);return tab?i18n('🧭 L’onglet « {name} »',{name:i18n(tab)}):i18n(nm||'⚙️ Un autre réglage');};
+    const mcRowName=r=>r.keys?i18n('{screen} : ses réglages',{screen:i18n(MC_SCREENS[r.screen][1])}):mcName(r.key);
     function mcValue(raw){let v;try{v=JSON.parse(raw);}catch(_){v=raw;}
         if(Array.isArray(v))return plural(v.length,'élément');if(v&&typeof v==='object')return plural(Object.keys(v).length,'réglage');
+        if(typeof v==='string'&&/^[a-z0-9_-]+$/i.test(v)&&/[a-z]/i.test(v))return i18n('changé'); // un mot de l’app (« round », « tilted ») : jamais montré tel quel
         if(v===true)return i18n('oui');if(v===false)return i18n('non');const t=String(v??'');return t.length>60?t.slice(0,60)+'…':t;}
     /** après une remise : l'apparence et la colonne suivent tout de suite ; le reste au prochain affichage */
     function afterSettingsReset(){try{window.LCNDA_APP.applyDesign?.();}catch(_){}try{renderSidebar();}catch(_){}}
@@ -996,8 +1046,8 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
         if(token!==state.workspaceToken||state.module!=='maintenance'||state.maintenanceTab!=='mes_changements')return;
         const all=changedSettings(),ro=isKiosk(),autoRows=all.filter(r=>MC_AUTO[r.key]),rows=all.filter(r=>!MC_AUTO[r.key]);
         const groups=MC_GROUPS.map(([id,icon,label])=>({id,icon,label,rows:rows.filter(r=>r.group===id)})).filter(g=>g.rows.length);
-        const rowHtml=r=>{const pl=mcPlace(r.key,r.group),n=mcCount(r.value),what=[pl.what?i18n(pl.what):'',n].filter(Boolean).join(' · ')||(mcMenuTab(r.key)&&!MC_PLACES[r.key]?i18n(/^(0|false|"?non"?)?$/.test(r.value||'')?'Caché':'Montré'):mcValue(r.value));
-            return `<li class="mc-row" data-mc-row><span class="mc-name"><b>${escapeHtml(mcName(r.key))}</b><small>${escapeHtml(what)}</small></span>${pl.tab?`<button class="button small secondary" type="button" data-mc-go="${escapeHtml(pl.tab)}" data-mc-sub="${escapeHtml(pl.sub||'')}">${escapeHtml(i18n('↗ Y aller'))}</button>`:''}${ro?'':`<button class="icon-button" type="button" data-mc-reset="${escapeHtml(r.key)}" title="${escapeHtml(i18n('Remettre comme au départ'))}" aria-label="${escapeHtml(i18n('Remettre « {name} » comme au départ',{name:mcName(r.key)}))}">↺</button>`}<details class="mc-tech"><summary title="${escapeHtml(i18n('Le nom technique'))}" aria-label="${escapeHtml(i18n('Le nom technique'))}">⋯</summary><code>${escapeHtml(r.key)}</code></details></li>`;};
+        const rowHtml=r=>{const pl=mcPlace(r.keys?r.keys[0]:r.key,r.group),n=r.keys?plural(r.keys.length,'réglage'):mcCount(r.value),what=[pl.what?i18n(pl.what):'',n].filter(Boolean).join(' · ')||(mcMenuTab(r.key)&&!MC_PLACES[r.key]?i18n(/^(0|false|"?non"?)?$/.test(r.value||'')?'Caché':'Montré'):mcValue(r.value));
+            return `<li class="mc-row" data-mc-row><span class="mc-name"><b>${escapeHtml(mcRowName(r))}</b><small>${escapeHtml(what)}</small></span>${pl.tab?`<button class="button small secondary" type="button" data-mc-go="${escapeHtml(pl.tab)}" data-mc-sub="${escapeHtml(pl.sub||'')}">${escapeHtml(i18n('↗ Y aller'))}</button>`:''}${ro?'':`<button class="icon-button" type="button" data-mc-reset="${escapeHtml(r.key)}" title="${escapeHtml(i18n('Remettre comme au départ'))}" aria-label="${escapeHtml(i18n('Remettre « {name} » comme au départ',{name:mcRowName(r)}))}">↺</button>`}</li>`;};
         const redo=()=>{if(state.module==='maintenance'&&state.maintenanceTab==='mes_changements')renderMyChanges();};
         const resetKeys=(keys,message)=>{window.LCNDA_APP.undoLocalChange(message,keys,()=>keys.forEach(k=>{try{localStorage.removeItem(k);}catch(_){}}),()=>{afterSettingsReset();redo();});afterSettingsReset();redo();};
         $('#workspace').innerHTML=`<section class="page mc-page">${window.LCNDA_UI.pageHeader({title:i18n('Ce que j’ai changé'),icon:'🔎',help:escapeHtml(i18n('Les réglages qui ne sont plus ceux de départ. « ↺ » remet un réglage comme au départ ; « ↶ Annuler » le rétablit. Certains réglages ne changent l’écran qu’après avoir rechargé la page.')),
@@ -1007,12 +1057,12 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
                 <ul class="mc-list">${g.rows.map(rowHtml).join('')}</ul></section>`).join('')
             :emptyState({icon:'✅',text:i18n('Tout est comme au départ.'),hint:i18n('Aucun réglage n’a été changé sur cette généalogie.')})}
             ${autoRows.length?`<section class="maintenance-panel mc-group mc-auto" data-mc-group="auto"><h3>${escapeHtml(i18n('🧠 Ce que l’app retient toute seule'))}</h3><p class="muted">${escapeHtml(i18n('Ce ne sont pas des réglages que tu as choisis : l’app s’en souvient pour toi. Ils sont rangés à part, repliés.'))}</p>
-                <details data-mc-auto><summary>${escapeHtml(i18n('Montrer ({n}) ▸',{n:autoRows.length}))}</summary><ul class="mc-list">${autoRows.map(r=>`<li class="mc-row" data-mc-row><span class="mc-name"><b>${escapeHtml(mcName(r.key))}</b><small>${escapeHtml(mcCount(r.value))}</small></span>${ro?'':`<button class="button small secondary" type="button" data-mc-reset="${escapeHtml(r.key)}">${escapeHtml(i18n(MC_AUTO[r.key][1]))}</button>`}<details class="mc-tech"><summary aria-label="${escapeHtml(i18n('Le nom technique'))}">⋯</summary><code>${escapeHtml(r.key)}</code></details></li>`).join('')}</ul></details></section>`:''}</section>`;
+                <details data-mc-auto><summary>${escapeHtml(i18n('Montrer ({n}) ▸',{n:autoRows.length}))}</summary><ul class="mc-list">${autoRows.map(r=>`<li class="mc-row" data-mc-row><span class="mc-name"><b>${escapeHtml(mcName(r.key))}</b><small>${escapeHtml(mcCount(r.value))}</small></span>${ro?'':`<button class="button small secondary" type="button" data-mc-reset="${escapeHtml(r.key)}">${escapeHtml(i18n(MC_AUTO[r.key][1]))}</button>`}</li>`).join('')}</ul></details></section>`:''}</section>`;
         const page=$('#workspace .mc-page');bindPageFilter(page);
         page.addEventListener('click',event=>{
-            const one=event.target.closest('[data-mc-reset]');if(one){resetKeys([one.dataset.mcReset],i18n('Réglage remis comme au départ : « {name} »',{name:mcName(one.dataset.mcReset)}));return;}
-            const grp=event.target.closest('[data-mc-reset-group]');if(grp){const g=groups.find(x=>x.id===grp.dataset.mcResetGroup);if(g)resetKeys(g.rows.map(r=>r.key),i18n('« {group} » remis comme au départ',{group:i18n(g.label)}));return;}
-            if(event.target.closest('[data-mc-reset-all]')){resetKeys(rows.map(r=>r.key),i18n('Tous les réglages remis comme au départ'));return;}
+            const one=event.target.closest('[data-mc-reset]');if(one){const r=all.find(x=>x.key===one.dataset.mcReset);if(r)resetKeys(r.keys||[r.key],i18n('Réglage remis comme au départ : « {name} »',{name:mcRowName(r)}));return;}
+            const grp=event.target.closest('[data-mc-reset-group]');if(grp){const g=groups.find(x=>x.id===grp.dataset.mcResetGroup);if(g)resetKeys(g.rows.flatMap(r=>r.keys||[r.key]),i18n('« {group} » remis comme au départ',{group:i18n(g.label)}));return;}
+            if(event.target.closest('[data-mc-reset-all]')){resetKeys(rows.flatMap(r=>r.keys||[r.key]),i18n('Tous les réglages remis comme au départ'));return;}
             if(event.target.closest('[data-mc-reload]'))location.reload();
             const go=event.target.closest('[data-mc-go]');if(go){const tab=go.dataset.mcGo,sub=go.dataset.mcSub;state.maintenanceTab=tab;if(sub)state.regATab={...(state.regATab||{}),[tab]:sub};persistUiState();renderSidebar();renderMaintenance();}
         });
@@ -1030,10 +1080,12 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
         $('#workspace').innerHTML=`<section class="page dbh-page">${window.LCNDA_UI.pageHeader({title:i18n('Santé de la base'),icon:'🗄',help:escapeHtml(i18n('La taille de la base et des médias, et le nombre de lignes de chaque table. « Compacter » rend au disque la place laissée par les suppressions : rien n’est effacé.')),
             primary:isKiosk()?'':`<button class="button" type="button" data-dbh-vacuum>${escapeHtml(i18n('🧹 Compacter la base'))}</button>`,actions:bar?bar.headActions():[]})}
             <div class="dbh-cards">${cards.map(([l,v,h])=>`<article class="dbh-card"><span>${escapeHtml(l)}</span><b>${escapeHtml(v)}</b><small>${escapeHtml(h||'')}</small></article>`).join('')}</div>
+            ${Number(d.two_digit)?`<div class="dbh-dates" data-dbh-dates>${window.LCNDA_UI.notice('warn',escapeHtml(plural(Number(d.two_digit),'date avec une année à deux chiffres','dates avec une année à deux chiffres'))+` <button type="button" class="button small secondary" data-dbh-two>${escapeHtml(i18n('Les voir dans « ✅ Contrôle de la base »'))}</button>`)}</div>`:''}
             ${pageFilterHtml('Chercher une table…')}
             <div class="data-table-wrap"><table class="data-table dbh-table"><thead><tr><th>${escapeHtml(i18n('Table'))}</th><th class="num">${escapeHtml(i18n('Lignes'))}</th></tr></thead><tbody>${d.tables.map(t=>`<tr data-mc-row><td>${escapeHtml(t.name)}</td><td class="num">${Number(t.rows).toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody></table></div></section>`;
         const page=$('#workspace .dbh-page');bindPageFilter(page);
         bar?.bindExportPrint(page,()=>({title:i18n('Santé de la base'),head:[i18n('Table'),i18n('Lignes')],rows:d.tables.map(t=>[t.name,String(t.rows)])}));
+        $('[data-dbh-two]',page)?.addEventListener('click',()=>window.LCNDA_EXT?.openControle?.({sort:'dates'}));
         $('[data-dbh-vacuum]',page)?.addEventListener('click',async event=>{const b=event.currentTarget;b.disabled=true;b.innerHTML=`<span class="ui-spin" aria-hidden="true"></span>${escapeHtml(i18n('Compactage…'))}`;
             try{const r=await roPost('ro_db_vacuum',{});toast(i18n('Base compactée : {a} → {b}.',{a:roSize(r.before),b:roSize(r.after)}));}catch(error){toast(error.message,'error');}
             if(live())renderDbHealth();});

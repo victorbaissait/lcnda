@@ -185,6 +185,7 @@ function save_textdoc(PDO $pdo, array $data): array
     if ($json === false || strlen($json) > TEXTDOC_MAX) { throw new LcndaBadInput('Document trop lourd (plus de 30 Mo) : range les images dans les médias, ou partage-le en plusieurs documents.'); }
     $infoJson = json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}';
     if ($id > 0) {
+        $kept = vl_avant($pdo, 'text_documents', (int) $id, is_string($data['rev'] ?? null) ? $data['rev'] : '', !empty($data['force']));
         // un autre onglet a enregistré entre-temps : on ne l'écrase pas sans le dire
         if (isset($data['rev']) && is_string($data['rev']) && $data['rev'] !== '') {
             $c = $pdo->prepare('SELECT data_json FROM text_documents WHERE id=?'); $c->execute([$id]); $cur = $c->fetchColumn();
@@ -198,7 +199,7 @@ function save_textdoc(PDO $pdo, array $data): array
     }
     log_change($pdo, 'meta', 0, 'update', ($kind === 'template' ? 'Modèle de document enregistré : ' : 'Document enregistré : ') . $name);
     $u = $pdo->prepare('SELECT updated_at FROM text_documents WHERE id=?'); $u->execute([$id]);
-    return ['id' => $id, 'updated_at' => $u->fetchColumn(), 'rev' => content_rev($json), 'words' => $info['words']];
+    return ['id' => $id, 'updated_at' => $u->fetchColumn(), 'rev' => content_rev($json), 'words' => $info['words'], 'kept' => $kept ?? ''];
 }
 
 function rename_textdoc(PDO $pdo, array $data): array

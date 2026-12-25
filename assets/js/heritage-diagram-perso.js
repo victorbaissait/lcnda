@@ -415,6 +415,7 @@
     async function recordVideo(spec, T, speed, btn) {
         const toast = (m, k) => A()?.toast?.(m, k);
         if (typeof MediaRecorder === 'undefined') return toast('Ce navigateur ne sait pas enregistrer de vidéo.', 'error');
+        if (ext.titreGarde && !await ext.titreGarde([spec.o?.title, spec.o?.subtitle], R().svg(T.at(T.years[0])))) return; // un nom de vivant dans le titre : on prévient
         btn.disabled = true; const old = btn.textContent;
         try {
             const rec = typeof ext.diagramPerso?.recordSvgs === 'function' ? ext.diagramPerso.recordSvgs : recordSvgs; // ⏱ seulement les années de l'intervalle De / À, au pas choisi

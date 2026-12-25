@@ -610,7 +610,8 @@
         const secs = secsOf(a), h = secs.find(x => x.k === 'health'), m = secs.find(x => x.k === 'measures');
         const parts = `${h?.body || ''}${m ? `<h4>📏 Poids et taille</h4>${m.body}` : ''}`; // (la partie « Alimentation » reste écrite ici ; 🥕 Ration, juste dessous, peut la convertir)
         const sv = `${ext.suiviPlus?.rationHolder ? ext.suiviPlus.rationHolder(a.id, a.data?.food || '') : ''}${ext.suivi?.healthHolder ? ext.suivi.healthHolder(a.id) : ''}`;
-        return A().card(index, '🩺 Santé', a.suivi?.health || '', `${parts ? `<div class="h-pet-health-notes">${parts}</div>` : ''}${sv}`, 'span-12', `<button type="button" class="button small secondary" data-pet-editfor="${a.id}" data-pet-jump="pe6" title="Modifier la santé">✎</button>`);
+        const care = ext.suiviSoins?.carePart?.(detail) || {html: '', first: false}, main = `${parts ? `<div class="h-pet-health-notes">${parts}</div>` : ''}${sv}`;
+        return A().card(index, '🩺 Santé', a.suivi?.health || '', care.first ? care.html + main : main + care.html, 'span-12', `<button type="button" class="button small secondary" data-pet-editfor="${a.id}" data-pet-jump="pe6" title="Modifier la santé">✎</button>`);
     };
     document.addEventListener('click', async e => {
         const cf = e.target.closest?.('[data-pet-createfor]');

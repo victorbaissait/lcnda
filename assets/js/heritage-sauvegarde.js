@@ -72,7 +72,6 @@
         if (st.missing) parts.push(msg('warn', `${esc(i18n(st.dir_error))} ${i18n('Rien n’est bloqué : continue à travailler.')}`));
         else if (st.dir_error) parts.push(msg('error', esc(st.dir_error)));
         else if (st.last_error && (!st.last_ok_time || st.last_error.time * 1000 >= new Date(st.last_ok_time).getTime())) parts.push(msg('error', i18n('Dernier essai raté : {error}', {error: esc(i18n(st.last_error.error))})));
-        if (st.sealed) parts.push(msg('info', '🔒 ' + esc(i18n('Tes carnets confidentiels, tes coins secrets et « Préparer l’après » sont chiffrés avec une clé qui reste sur cet ordinateur : les sauvegardes les gardent, mais ils ne se relisent qu’ici. Imprime ceux que tu veux garder ailleurs.'))));
         if (st.same_disk) parts.push(msg('warn', 'Ce dossier est sur le même disque que ta généalogie : il ne la protège pas d’une panne ou d’un vol. Prends plutôt une clé, un disque externe ou un dossier iCloud Drive, Dropbox, OneDrive…'));
         return parts.join('');
     }
@@ -83,6 +82,19 @@
             <td>${when(c.time)}${c.persons != null ? `<br><small class="muted">${plural(c.persons, 'personne', 'personnes')}</small>` : ''}</td><td>${esc(KIND[c.kind] || c.kind)}${/^bases\//.test(c.base || '') ? `<br><small class="muted">${esc(i18n('base de test « {name} »', {name: c.base.slice(6)}))}</small>` : ''}</td><td>${size(c.size)}</td>
             <td>${c.integrity === 'ok' ? badge('Vérifiée', 'green') : c.integrity ? badge('Abîmée', 'red') : badge('Pas vérifiée', 'grey')}</td>
             <td><button type="button" class="button small secondary" data-sa-restore="${esc(c.name)}" data-sa-when="${esc(whenText(c.time))}">↺ Revenir à cette copie</button></td></tr>`).join('')}</tbody></table></div>`;
+    }
+    /* 📦 Ce qui suit les copies, ce qui n'est dans aucune (lib/sauvegarde_auto.php : sa_content) */
+    const LEFT = {downloads: 'Données et moteurs téléchargés (l’app sait les retélécharger)', assistant: 'Conversations avec l’assistant IA', cousins: 'Copies reçues des cousins (coffre)',
+        archives: 'Archives de dossiers de succession', bases: 'Autres bases rangées à côté (bases de test)', aside: 'Bases mises de côté', publish: 'Réglages et mots de passe de publication du site', received: 'Fichiers reçus en attente et originaux gardés quelques jours'};
+    function contentHtml(st) {
+        const c = st.content; if (!c) return '';
+        const left = Object.entries(c.left || {}).map(([k, n]) => `<li>${esc(i18n(LEFT[k] || k))} <small class="muted">${size(n)}</small></li>`).join('');
+        const check = (c.to_check || []).map(x => msg('warn', esc(x.numbers.length ? i18n('🧾 Factures à vérifier ({numbers}) : un autre registre est rangé ici : {path}', {numbers: x.numbers.join(', '), path: x.path}) : i18n('🧾 Un registre de factures à vérifier est rangé ici : {path}', {path: x.path})))).join('');
+        return `<section class="maintenance-panel sa-content" data-sa-content><h3>📦 Ce que contiennent tes copies</h3>
+            <p>${esc(i18n('La base, les polices importées, les réglages proposés aux autres appareils et le registre des devis et factures suivent les copies.'))}</p>
+            ${hint('Les photos et documents suivent le fichier .zip, et les copies automatiques si « Avec les médias » est allumé. Le registre des factures ne part jamais en clair hors de l’ordinateur quand une généalogie a un mot de passe.')}
+            <p data-sa-models>${esc(c.models ? i18n('Les modèles de lecture automatique ({size}) ne sont dans aucune copie : réinstalle ceux téléchargés dans Réglages → Reconnaissance d’écriture, et copie toi-même le dossier {dir} si tu en as entraîné.', {size: size(c.models), dir: c.models_dir}) : i18n('Les modèles de lecture automatique ne sont dans aucune copie : ils se réinstallent dans Réglages → Reconnaissance d’écriture.'))}</p>
+            ${left ? `<details class="sa-left"><summary>${esc(i18n('Ce qui n’est dans aucune copie non plus'))}</summary><ul>${left}</ul></details>` : ''}${check}</section>`;
     }
     function formHtml(st) {
         const s = st.settings;
@@ -126,7 +138,7 @@
     ext.maintenance.sauvegarde = async token => {
         const ws = A().$('#workspace');
         let st;
-        try { st = await api('autobackup_status'); } catch (e) { if (token === S().workspaceToken) ws.innerHTML = `<section class="page">${msg('error', esc(e.message))}</section>`; return; }
+        try { st = await api('autobackup_status', {detail: 1}); } catch (e) { if (token === S().workspaceToken) ws.innerHTML = `<section class="page">${msg('error', esc(e.message))}</section>`; return; }
         if (token !== S().workspaceToken || S().module !== 'maintenance' || S().maintenanceTab !== 'sauvegarde') return;
         const head = UI().pageHeader ? UI().pageHeader({title: 'Sauvegarde automatique', saved: true,
             help: 'Une copie de ta généalogie, faite toute seule, vérifiée, rangée dans le dossier de ton choix.',
@@ -134,12 +146,15 @@
             actions: ['<button type="button" class="button secondary" data-ui-reset data-sa-reset>↺ Remettre comme au départ</button>']}) : '<h2>Sauvegarde automatique</h2>';
         ws.innerHTML = `<section class="page sa-page" data-sa-page>${head}
             <section class="maintenance-panel sa-status" data-sa-status>${statusHtml(st)}</section>
+            <div data-csec="sauvegarde" hidden></div>
             ${st.glock ? msg('info', '🔐 ' + esc(i18n('Cette généalogie est protégée par un mot de passe : dans le dossier choisi, elle n’est jamais copiée en clair. Une copie chiffrée (AES-256, même mot de passe) y est faite quand tu l’ouvres avec son mot de passe ; dans le dossier de l’app, les copies restent comme la base.'))) : ''}
             <div class="sa-grid">${formHtml(st)}</div>
+            ${contentHtml(st)}
             <section class="maintenance-panel"><h3>🗂 Les copies <small class="muted">${esc(st.folder || '')}</small></h3>${copiesHtml(st)}
             ${hint('« ↺ Revenir à cette copie » remplace ta généalogie par la copie choisie ; ta base actuelle est gardée d’abord (« avant restauration »).')}</section>
             <p class="muted sa-more">Autres protections : <button type="button" class="link-button" data-sa-go="export">🛟 Copie hors de cet ordinateur</button> · <button type="button" class="link-button" data-sa-go="sync">🔄 Deux ordinateurs</button> · <button type="button" class="link-button" data-sa-go="safety">Sécurité &amp; comparaison</button>${ext.gia ? ` · <button type="button" class="link-button" data-sa-go="plan_321">💾 ${esc(i18n('Plan 3-2-1 et santé des fichiers'))}</button>` : ''}${ext.openPortableGuide ? ' · <button type="button" class="link-button" data-tm-open>🕊 Transmettre ma généalogie</button> · <button type="button" class="link-button" data-tm-usb-open>💾 Sur une clé USB</button>' : ''}</p></section>`;
         const root = ws.querySelector('[data-sa-page]');
+        ext.carnetsSecours?.place(root); // 🔒 s'ouvriront-ils ailleurs ? mot de passe de secours, feuille (app-carnets-vie.js)
         let current = readForm(root);
         root.addEventListener('change', async e => {
             const f = e.target.closest('[data-sa-field]'); if (!f) return;
@@ -178,8 +193,20 @@
         try {
             const r = await post('autobackup_restore', {name});
             toast(i18n('✓ Généalogie remise comme dans la copie ({n}). L’ancienne est gardée : {file}.', {n: plural(Number(r.persons) || 0, 'personne', 'personnes'), file: r.safety}), 'success');
-            setTimeout(() => location.reload(), 1500);
+            afterRestore(r);
         } catch (e) { toast(e.message, 'error'); }
+    }
+    /* La page se recharge ; où est la base abîmée et ce qui a été remis en plus se redisent ensuite */
+    function afterRestore(r) {
+        try { sessionStorage.setItem('lcnda-sa-restored', JSON.stringify({aside: r.aside || '', notes: r.notes || []})); } catch (_) {}
+        ext.carnetsSecours?.apresImport(r); // 🔒 des carnets fermés : leur fenêtre s'ouvre après la recharge (app-carnets-vie.js)
+        setTimeout(() => location.reload(), 1500);
+    }
+    function sayRestored() {
+        let v = null; try { v = JSON.parse(sessionStorage.getItem('lcnda-sa-restored') || 'null'); sessionStorage.removeItem('lcnda-sa-restored'); } catch (_) {}
+        if (!v) return;
+        const lines = [...(v.aside ? [i18n('La base abîmée n’a pas été effacée. Elle est gardée ici : {path}', {path: v.aside})] : []), ...v.notes];
+        if (lines.length) toast(lines.join(' '), '', {action: {label: 'Compris', run: () => {}}});
     }
     async function backupNow(btn) {
         if (readOnlyMode()) return toast('Mode consultation : rien ne peut être modifié.');
@@ -231,6 +258,8 @@
         if (window.LCNDA_GUEST) return; // 🖧 appareil invité : la sauvegarde se fait sur l'ordinateur principal
         try {
             const r = await api('autobackup_tick');
+            // 🗑 les bases mises de côté depuis plus de 30 jours (lib/bases_de_cote.php) : effacées par un envoi, seulement s’il y en a
+            if (r.to_erase && !readOnlyMode() && !S()?.bootstrap?.kiosk?.on) post('databases_purge').catch(() => {});
             if (r.missing || (r.ran && !r.ok && r.error && !r.busy)) {
                 const last = Number(ls('lcnda-sa-warned', 0)) || 0;
                 if (Date.now() - last > 6 * 3600 * 1000) {
@@ -247,14 +276,42 @@
         if (S()?.bootstrap || window.LCNDA_GUEST || readOnlyMode() || !ws?.querySelector('.error-state')) return;
         let st; try { st = await api('autobackup_status', {check: 1}); } catch (_) { return; }
         if (!st.damaged || S()?.bootstrap) return;
-        ws.insertAdjacentHTML('afterbegin', `<section class="maintenance-panel sa-page" data-sa-rescue><h3>⛔ ${esc(i18n('Le fichier de ta généalogie est abîmé'))}</h3>
-            <p>${esc(i18n('L’app n’arrive plus à le lire. Reviens à ta copie la plus récente : le fichier abîmé est d’abord mis de côté dans les sauvegardes, jamais effacé.'))}</p>
-            ${(st.copies || []).length ? copiesHtml(st) : msg('warn', esc(i18n('Aucune copie dans {folder}. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page.', {folder: st.folder || st.settings?.dir || ''})))}</section>`);
-        ws.querySelector('[data-sa-rescue]').addEventListener('click', e => { const b = e.target.closest('[data-sa-restore]'); if (b) restore(b.dataset.saRestore, b.dataset.saWhen); });
+        // l'encadré dit tout : l'erreur en grand et les messages qui la répètent s'en vont (ses détails restent, repliés)
+        const err = ws.querySelector('.error-state'), more = err.querySelector('.error-state-details');
+        ws.insertAdjacentHTML('afterbegin', rescueHtml(st));
+        if (more) ws.querySelector('[data-sa-rescue]').append(more);
+        err.remove();
+        document.querySelectorAll('.toast.error').forEach(t => (t.close ? t.close() : t.remove()));
+        const load = document.querySelector('#sidebar-content .loading-block'); if (load) load.outerHTML = A().empty(i18n('Ta généalogie n’est pas ouverte.'));
+        ws.scrollIntoView({block: 'start'});
+        ws.querySelector('[data-sa-rescue]').addEventListener('click', async e => {
+            const b = e.target.closest('[data-sa-restore]'); if (b) return restore(b.dataset.saRestore, b.dataset.saWhen);
+            const open = e.target.closest('[data-sa-open-best]'); if (!open) return;
+            open.disabled = true;
+            try { afterRestore(await post('autobackup_restore', {name: open.dataset.saOpenBest})); toast('Ouverture de la copie…'); }
+            catch (err) { open.disabled = false; toast(err.message, 'error'); }
+        });
+    }
+    function rescueHtml(st) {
+        const best = st.best, broken = st.broken || {};
+        const head = `<section class="maintenance-panel sa-page" data-sa-rescue><h3>⛔ ${esc(i18n('Le fichier de ta généalogie est abîmé'))}</h3>`;
+        if (!best) return `${head}<p>${esc(i18n('Aucune bonne copie trouvée. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page. Le fichier abîmé n’est pas touché : {path}', {path: broken.path || ''}))}</p></section>`;
+        const date = whenText(best.time);
+        return `${head}<p>${esc(i18n('L’app n’arrive plus à le lire. Voici ta dernière bonne copie, vérifiée à l’instant.'))}</p>
+            <div class="sa-best" data-sa-best><p class="sa-best-title">${i18n('Date de la copie : <b>{when}</b>', {when: esc(date)})}</p>
+            <p>${esc(i18n('Elle contient : {persons}, {events}, {media}.', {persons: plural(best.persons, 'personne', 'personnes'), events: plural(best.events, 'événement', 'événements'), media: plural(best.media, 'média', 'médias')}))}</p>
+            <p>${esc(i18n('Il manquera : tout ce que tu as fait depuis cette copie ({when}).', {when: date}))}${broken.time ? ` ${esc(i18n('Dernière écriture dans le fichier abîmé : {when}.', {when: whenText(broken.time)}))}` : ''}${broken.persons != null ? ` ${esc(i18n('Il comptait {n}.', {n: plural(broken.persons, 'personne', 'personnes')}))}` : ''}</p>
+            ${best.skipped_bad ? `<p class="muted">${esc(i18n('Copies plus récentes mais abîmées, laissées de côté : {n}.', {n: best.skipped_bad}))}</p>` : ''}
+            <p>${esc(i18n('Le fichier abîmé ne sera pas effacé : il sera mis de côté dans le dossier {path}', {path: broken.aside || ''}))}</p>
+            <p><button type="button" class="button" data-sa-open-best="${esc(best.name)}">Ouvrir cette copie</button></p></div>
+            ${(st.copies || []).length ? `<details class="sa-left"><summary>${esc(i18n('Choisir une autre copie'))}</summary>${copiesHtml(st)}</details>` : ''}</section>`;
     }
     async function start() {
         if (started || SECONDARY || !window.GENEALOGY_READY) return;
         started = true;
+        // le jeton de la page : start() passe avant « bootstrap », et une base abîmée n’en donne jamais
+        if (S() && !S().csrf) S().csrf = window.INSTALL_CSRF || '';
+        sayRestored();
         rescue();
         await migrateOld();
         setTimeout(tick, 8000);
@@ -324,6 +381,7 @@
         if (r.applied) parts.push(from ? i18n('{n} de « {from} »', {n: plural(r.applied, 'changement reçu', 'changements reçus'), from}) : plural(r.applied, 'changement reçu', 'changements reçus'));
         if (r.sent) parts.push(`${plural(r.sent, 'changement envoyé', 'changements envoyés')}`);
         const text = `🔄 ${parts.join(' · ') || i18n('Déjà à jour')}`;
+        if ((r.notes || []).length) setTimeout(() => toast(r.notes.join(' '), '', {action: {label: 'Compris', run: () => {}}}), 300);
         if (r.applied && r.merge_id) A().undoToast?.(text, {undo: async () => { await post('sd_undo', {merge_id: r.merge_id}); redrawSync(); }, redo: async () => { await post('sd_redo', {merge_id: r.merge_id}); redrawSync(); }});
         else toast(text, 'success');
         if (r.conflicts) toast(i18n('⚠️ {n} : à toi de choisir.', {n: plural(r.conflicts, 'chose changée des deux côtés', 'choses changées des deux côtés')}), '', {action: {label: 'Voir', run: () => goPage('sync')}});
@@ -341,7 +399,7 @@
             const st = await api('sd_auto');
             if (!st.folder || !st.auto) return;
             const r = await post('sd_sync');
-            if (r.ok && (r.applied || r.conflicts)) syncToast(r);
+            if (r.ok && (r.applied || r.conflicts || (r.notes || []).length)) syncToast(r);
             else if (!r.ok && r.missing) { const last = Number(ls('lcnda-sd-warned', 0)) || 0; if (Date.now() - last > 6 * 3600 * 1000) { lsSet('lcnda-sd-warned', Date.now()); toast(`🔄 ${r.error}`, 'error'); } }
             if (r.ok) redrawSync();
         } catch (_) {}

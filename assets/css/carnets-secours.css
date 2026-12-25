@@ -1,0 +1,73 @@
+/* LCNDA — 🔒 Sauver les carnets confidentiels : mot de passe de secours et feuille à imprimer (heritage-carnets-secours.js) */
+.csec { --csec-warn: #8a4b00; --csec-ok: #17683a; --csec-ko: #b3261e; min-width: 0; }
+:root[data-theme="dark"] .csec { --csec-warn: #ffc46b; --csec-ok: #5ed39a; --csec-ko: #ff8a80; }
+.csec[data-csec]:not([hidden]) { display: grid; gap: 14px; margin: 18px 0; }
+.csec .link-button { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+.csec-bloc { border: var(--line); background: var(--white); box-shadow: var(--shadow-small); padding: 12px 16px 14px; min-width: 0; }
+.csec-bloc h4 { margin: 0 0 6px; font-size: 16px; line-height: 1.3; color: var(--ink); }
+.csec-bloc[data-ton="warn"] h4 { color: var(--csec-warn); }
+.csec-bloc[data-ton="ok"] h4 { color: var(--csec-ok); }
+.csec-bloc p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.csec-bloc > :last-child { margin-bottom: 0; }
+.csec-ligne { margin: 0; }
+.csec-actes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0; }
+.csec-verif { border-top: 1px solid var(--line-color); margin-top: 12px; padding-top: 10px; }
+.csec-verif p { margin: 0; }
+
+/* les carnets, un par ligne */
+.csec-liste { display: grid; border: var(--line); background: var(--white); margin: 10px 0; }
+.csec-car { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; min-height: 44px; border-top: 1px solid var(--line-color); }
+.csec-car:first-child { border-top: 0; }
+.csec-car b { display: block; line-height: 1.25; overflow-wrap: anywhere; }
+.csec-car small, .csec-lig small { display: block; color: var(--muted); }
+.csec-car input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+label.csec-car { cursor: pointer; }
+label.csec-car:hover { background: var(--blue-soft); }
+.csec-st { font-size: 13px; font-weight: 800; text-align: right; color: var(--csec-warn); }
+.csec-st[data-o="1"] { color: var(--csec-ok); }
+
+/* ⚙️ réglages avancés */
+.csec-avance { border: var(--line); background: var(--white); }
+.csec-avance > summary { cursor: pointer; font-weight: 800; padding: 10px 14px; }
+.csec-avance > summary:hover { background: var(--blue-soft); }
+.csec-dedans { padding: 4px 16px 12px; }
+.csec-dedans h4 { margin: 6px 0; font-size: 15px; }
+.csec-dedans p { margin: 0 0 8px; }
+.csec-lig { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; border-top: 1px solid var(--line-color); padding: 11px 0; }
+
+/* les fenêtres */
+.csec-form { display: grid; gap: 12px; padding-block: 6px 8px; }
+.csec-form p, .csec-form ol { margin: 0; }
+.csec-form ol { padding-left: 22px; }
+.csec-form .csec-actes { margin: 0; }
+.csec-form .csec-liste { margin: 0; }
+.csec-form > .link-button { justify-self: start; }
+.csec-champ { display: grid; gap: 6px; font-weight: 700; margin: 0; }
+.csec-champ input { width: 100%; box-sizing: border-box; }
+.csec-champ .csec-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .03em; }
+.csec-coche { display: flex; gap: 10px; align-items: flex-start; margin: 0; cursor: pointer; }
+.csec-coche input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--blue); }
+.csec-choix { display: grid; gap: 8px; }
+.csec-choix .button { text-align: left; white-space: normal; }
+.csec-force { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.csec-force i { height: 12px; border: var(--line); background: var(--white); }
+.csec-force[data-n="1"] i:nth-child(-n+1) { background: var(--csec-ko); }
+.csec-force[data-n="2"] i:nth-child(-n+2) { background: var(--csec-warn); }
+.csec-force[data-n="3"] i:nth-child(-n+3), .csec-force[data-n="4"] i { background: var(--csec-ok); }
+.csec-dit { min-height: 2.9em; }
+
+/* la feuille, telle qu'elle s'imprime (toujours en noir sur blanc) */
+.csec-feuille { background: #fff; color: #111; border: 2px solid #111; box-shadow: var(--shadow-small); padding: 16px 18px; margin: 10px 6px 12px 0; max-width: 460px; }
+.csec-feuille header { display: flex; justify-content: space-between; gap: 10px; font-weight: 800; border-bottom: 2px solid #111; padding: 0 0 8px; margin: 0 0 10px; }
+.csec-feuille p, .csec-feuille ol { margin: 0 0 9px; font-size: 14px; color: #111; }
+.csec-feuille ol { padding-left: 22px; }
+.csec-feuille .code { font: 800 20px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 2px solid #111; padding: 9px 6px; text-align: center; margin: 0 0 10px; color: #111; }
+.csec-feuille .code span { white-space: nowrap; }
+@media (max-width: 480px) {
+    .csec-bloc { padding: 10px 12px 12px; }
+    .csec-car { padding: 8px 10px; gap: 8px; }
+    .csec-lig { grid-template-columns: minmax(0, 1fr); }
+    .csec-lig > .button, .csec-lig > select { justify-self: start; }
+    .csec-feuille { padding: 14px 12px; }
+    .csec-feuille .code { font-size: 16px; }
+}

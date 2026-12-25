@@ -46,20 +46,20 @@
 
     /* ═════════════════════════ Les 8 réglages (textes de la maquette validée) : la forme, jamais la police ni les couleurs ═════════════════════════ */
     const DEFS = {
-        a1: {n: 'A1', icon: '🎨', title: 'Style des fiches', q: 'Quel style pour les fiches ?', help: 'Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de l’Apparence.', cols: 'four', screens: ['fiche'],
+        a1: {n: 'A1', icon: '🎨', title: 'Style des fiches', q: 'Quel style pour les fiches ?', help: 'Les traits, les ombres et les coins des fiches des personnes et des animaux : blocs, boutons, champs. Le reste de l’app ne change pas ; les couleurs et la police restent celles de « Thème et couleurs ».', cols: 'four', screens: ['fiche'],
             variants: [
                 {k: 'avant', t: 'Comme avant', sub: 'traits épais, ombres franches', d: {r: 0, bw: 2, sh: 'franches'},
                     why: [['👍', '<b>Rien ne bouge</b> : le style « néo-brutal » que tu connais, net et très lisible.'], ['👎', 'Beaucoup de traits épais et d’ombres décalées : ça peut paraître chargé sur un grand écran plein de blocs.']]},
                 {k: 'doux', t: 'Doux', sub: 'coins arrondis, ombres légères', d: {r: 10, bw: 1, sh: 'douces'},
                     why: [['👍', '<b>Plus calme pour les yeux</b> : traits fins et pâles, coins ronds, ombres floues comme sur un téléphone.'], ['👎', 'Les blocs se détachent un peu moins du fond.']]},
                 {k: 'papier', t: 'Papier ancien', sub: 'traits fins, grain du papier', d: {r: 3, bw: 1.5, sh: 'douces'},
-                    why: [['👍', '<b>L’ambiance des archives</b> : coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le Preset « Archive papier » dans Apparence.'], ['👎', 'Plus discret que « Comme avant » : les blocs se détachent un peu moins.']]},
+                    why: [['👍', '<b>L’ambiance des archives</b> : coins presque droits, traits fins, un léger grain de papier derrière les pages. Pour le fond crème, choisis le thème « Archive papier » (Réglages → Thème et couleurs → Thème).'], ['👎', 'Plus discret que « Comme avant » : les blocs se détachent un peu moins.']]},
                 {k: 'sobre', t: 'Sobre', sub: 'sans ombres, traits clairs', d: {r: 4, bw: 1, sh: 'aucune'},
                     why: [['👍', '<b>Le plus discret</b> : rien ne dépasse, seul le contenu compte. Idéal pour imprimer ou faire des captures.'], ['👎', 'Un peu « bureau » : moins de caractère que les autres.']]},
             ],
             settings: [
                 {k: 'r', type: 'range', label: 'Arrondi des coins', min: 0, max: 50, step: 1, unit: 'px', why: 'Des coins droits font « dossier d’archives » ; arrondis, l’app paraît plus douce et plus moderne. Le même arrondi va sur toute la fiche (blocs, boutons, champs).'},
-                {k: 'bw', type: 'range', label: 'Épaisseur des traits', min: .5, max: 6, step: .5, unit: 'px', why: 'Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de l’Apparence ; un thème à toi qui a ses propres traits (Apparence → ✎ Mes thèmes) garde les siens.'},
+                {k: 'bw', type: 'range', label: 'Épaisseur des traits', min: .5, max: 6, step: .5, unit: 'px', why: 'Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de « Thème et couleurs » ; un thème à toi qui a ses propres traits (Réglages → Thème et couleurs → Thème) garde les siens.'},
                 {k: 'sh', type: 'select', label: 'Ombres', options: [['franches', 'Franches, décalées en bleu (comme avant)'], ['douces', 'Douces et floues'], ['aucune', 'Aucune ombre'], ['perso', 'La mienne, à régler']], why: 'L’ombre dit « ceci est un bloc qu’on peut toucher ». Franches, elles donnent du relief ; douces, elles sont presque invisibles ; sans ombre, c’est le plus sobre (et le plus net à l’impression).'},
                 {k: 'shp', type: 'shadow', label: 'Ton ombre', why: 'Choisis le sens d’un clic, puis la distance, le flou et la couleur : la même ombre va sur tous les blocs de la fiche.'}, // seulement avec « La mienne » : 1 à 3 ombres, celles des cadres (heritage-cadres.js)
             ]},
@@ -73,7 +73,7 @@
                     why: [['👍', '<b>Plus d’informations à l’écran</b> : parfait pour les longues listes et les petits écrans.'], ['👎', 'Les cibles sont plus petites : demande plus de précision à la souris.']]},
             ],
             settings: [
-                {k: 'sp', type: 'range', label: 'Espace dans les blocs', min: 60, max: 140, step: 5, unit: '%', why: 'Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de l’Apparence reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas.'},
+                {k: 'sp', type: 'range', label: 'Espace dans les blocs', min: 60, max: 140, step: 5, unit: '%', why: 'Agit sur les marges intérieures et l’écart entre les blocs. 100 % = comme avant. La « Taille typographique » de « Thème et couleurs » reste à part et s’ajoute ; une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : la Densité ne la touche pas.'},
                 {k: 'rowh', type: 'range', label: 'Hauteur des lignes', min: 24, max: 56, step: 1, unit: 'px', why: 'Pour les listes, les tableaux et le menu de choix. Plus haut = plus facile à viser ; plus bas = plus de lignes visibles.'},
                 {k: 'auto', type: 'toggle', label: 'Petit écran', text: 'Passer en compact tout seul sur un petit écran', why: 'Sur un téléphone ou une tablette, l’app se resserre d’elle-même, puis reprend ton réglage sur le grand écran.'},
             ]},
@@ -97,14 +97,14 @@
                 {k: 'avant', t: 'En-tête actuel', sub: 'carré photo, grand nom', d: {photo: true, under: 'dates', badges: 'droite', bh: 150},
                     why: [['👍', '<b>Rien ne bouge</b> : grand nom très lisible, outils toujours à droite.'], ['👎', 'Beaucoup de blanc sous le nom ; la photo est petite et en gris.']]},
                 {k: 'bandeau', t: 'Bandeau photo large', sub: 'une photo de famille en haut', d: {photo: true, under: 'lieux', badges: 'sous', bh: 150},
-                    why: [['👍', '<b>Chaleureux</b> : une grande photo (la maison, la famille, le village) et le portrait rond par-dessus, comme un profil.'], ['👎', 'Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Apparence).']]},
+                    why: [['👍', '<b>Chaleureux</b> : une grande photo (la maison, la famille, le village) et le portrait rond par-dessus, comme un profil.'], ['👎', 'Prend de la hauteur ; sans photo, le bandeau prend la couleur principale (Réglages → Thème et couleurs).']]},
                 {k: 'acte', t: 'Style « acte ancien »', sub: 'papier, phrase d’état civil', d: {photo: true, under: 'tout', badges: 'sous', bh: 150},
                     why: [['👍', '<b>Se lit comme un acte</b> : « Née le … à …, décédée le … », portrait ovale sépia, tampon Sosa.'], ['👎', 'Moins de place pour les boutons ; plus décoratif que pratique.']]},
                 {k: 'carte', t: 'Style « carte d’identité »', sub: 'champs rangés, photo d’identité', d: {photo: true, under: 'tout', badges: 'droite', bh: 150},
                     why: [['👍', '<b>Tout d’un coup d’œil</b> : nom, prénoms, naissance, décès rangés dans des cases fixes.'], ['👎', 'Le nom est moins grand ; un style plus « administratif ».']]},
             ],
             settings: [
-                {k: 'photo', type: 'toggle', label: 'Photo', text: 'Montrer la photo de la fiche quand elle existe', why: 'Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de l’Apparence).'},
+                {k: 'photo', type: 'toggle', label: 'Photo', text: 'Montrer la photo de la fiche quand elle existe', why: 'Une photo rend la fiche vivante. Sans elle, les initiales prennent sa place (le bandeau prend la couleur principale de « Thème et couleurs »).'},
                 {k: 'under', type: 'select', label: 'Sous le nom', options: [['dates', 'Les dates seules (comme avant)'], ['lieux', 'Les dates et les lieux'], ['tout', 'Dates, lieux et métier']], why: 'Les lieux évitent d’ouvrir les blocs pour savoir d’où vient la personne ; le métier aide à distinguer les homonymes.'},
                 {k: 'badges', type: 'select', label: 'Pastilles', options: [['droite', 'À droite, les unes sous les autres (comme avant)'], ['sous', 'Sous le nom, sur une ligne']], why: 'À droite, elles ne gênent pas le nom ; sous le nom, elles se lisent avec lui et l’en-tête est moins haut.'},
                 {k: 'bh', type: 'range', label: 'Hauteur du bandeau', min: 90, max: 240, step: 10, unit: 'px', only: ['bandeau'], why: 'Plus haut, la photo se voit mieux ; plus bas, la fiche commence plus tôt. Seulement pour le bandeau photo.'},
@@ -142,12 +142,12 @@
             ],
             settings: [
                 {k: 'tw', type: 'range', label: 'Largeur des cases', min: 100, max: 240, step: 5, unit: 'px', why: 'Des cases larges montrent les noms en entier ; étroites, l’arbre tient sur l’écran.'},
-                {k: ['m', 'f'], type: 'colors', label: 'Couleurs du genre', labels: ['Homme', 'Femme'], why: 'Ce sont aussi les couleurs des portraits ronds (Apparence → 👤 Portraits : menu de choix, listes). Les changer ici les change partout.'},
+                {k: ['m', 'f'], type: 'colors', label: 'Couleurs du genre', labels: ['Homme', 'Femme'], why: 'Ce sont aussi les couleurs des portraits ronds (Réglages → Portraits et avatars : menu de choix, listes). Les changer ici les change partout.'},
                 {k: 'links', type: 'select', label: 'Traits entre les cases', options: [['droits', 'Droits, à angle (comme avant)'], ['arrondis', 'Coins arrondis']], why: 'Les angles droits vont avec les traits de l’app ; les coins arrondis rendent les grands arbres plus faciles à suivre de l’œil.'},
                 {k: 'dates', type: 'toggle', label: 'Dates', text: 'Écrire les dates dans les cases', why: 'Les dates évitent de confondre deux Louise BORIE ; sans elles, l’arbre est plus léger (elles restent au survol).'},
                 {k: 'sosa', type: 'toggle', label: 'Sosa', text: 'Petit badge Sosa sur la case', why: 'Tu vois tout de suite le numéro de chaque ancêtre direct, utile pour parler d’un ancêtre (« le 6 »).'},
             ]},
-        a6: {n: 'A6', icon: '🔘', title: 'Boutons', q: 'Quels boutons veux-tu ?', help: 'Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de l’Apparence.', cols: 'three', screens: ['fenetre', 'boutons', 'fiche'],
+        a6: {n: 'A6', icon: '🔘', title: 'Boutons', q: 'Quels boutons veux-tu ?', help: 'Les boutons secondaires (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste toujours plein, à la couleur principale de « Thème et couleurs ».', cols: 'three', screens: ['fenetre', 'boutons', 'fiche'],
             variants: [
                 {k: 'avant', t: 'Pleins', sub: 'comme avant', d: {size: 'normale', shadow: true, shape: 'blocs'},
                     why: [['👍', '<b>Rien ne bouge</b> : chaque bouton est une vraie « touche » encadrée, avec son ombre.'], ['👎', 'Quand il y a beaucoup de boutons, on ne voit plus lequel est important.']]},
@@ -157,7 +157,7 @@
                     why: [['👍', '<b>Le plus épuré</b> : « Annuler », « Modifier » deviennent des mots en couleur, soulignés au survol.'], ['👎', 'Peut se confondre avec un lien ; demande un peu d’habitude.']]},
             ],
             settings: [
-                {k: 'size', type: 'select', label: 'Taille', options: [['mini', 'Très petite (30 px)'], ['petite', 'Petite (34 px)'], ['moins', 'Un peu petite (38 px)'], ['normale', 'Normale, 42 px (comme avant)'], ['plus', 'Un peu grande (46 px)'], ['grande', 'Grande (50 px)'], ['tresgrande', 'Très grande (56 px)'], ['enorme', 'Énorme (62 px)']], why: 'La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de l’Apparence.'},
+                {k: 'size', type: 'select', label: 'Taille', options: [['mini', 'Très petite (30 px)'], ['petite', 'Petite (34 px)'], ['moins', 'Un peu petite (38 px)'], ['normale', 'Normale, 42 px (comme avant)'], ['plus', 'Un peu grande (46 px)'], ['grande', 'Grande (50 px)'], ['tresgrande', 'Très grande (56 px)'], ['enorme', 'Énorme (62 px)']], why: 'La hauteur et la marge des boutons : les grands sont plus faciles à viser, surtout sur une tablette ; les petits laissent plus de place au contenu. La taille des lettres reste celle de « Thème et couleurs ».'},
                 {k: 'shadow', type: 'toggle', label: 'Ombre', text: 'Une ombre sous les boutons', why: 'L’ombre fait « touche qu’on enfonce ». Elle suit le style général (franche, douce ou aucune).'},
                 {k: 'shape', type: 'select', label: 'Coins', options: [['blocs', 'Comme les blocs (réglage A1)'], ['pilule', 'Bien ronds (pilule)']], why: 'Des boutons bien ronds se distinguent des cadres et des champs ; comme les blocs, tout reste cohérent.'},
             ]},
@@ -189,7 +189,7 @@
             ],
             settings: [
                 {k: 'hover', type: 'select', label: 'Sous la souris', options: [['pale', 'Fond pâle (comme avant)'], ['trait', 'Trait de la couleur principale à gauche']], why: 'Le fond pâle se voit de loin ; le trait à gauche ne cache pas le gris des lignes alternées.'},
-                {k: 'sel', type: 'select', label: 'Ligne choisie', options: [['plein', 'Couleur principale pleine, texte blanc (comme avant)'], ['pale', 'Couleur principale pâle avec un trait']], why: 'Elle prend la couleur principale de l’Apparence (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges.'},
+                {k: 'sel', type: 'select', label: 'Ligne choisie', options: [['plein', 'Couleur principale pleine, texte blanc (comme avant)'], ['pale', 'Couleur principale pâle avec un trait']], why: 'Elle prend la couleur principale de « Thème et couleurs » (un rouge devient rouge pâle). La couleur pleine ne peut pas se rater ; la couleur pâle laisse lire les gris et les badges.'},
                 {k: 'av', type: 'toggle', label: 'Portrait', text: 'Un petit portrait au début de chaque ligne', why: 'Les visages et les couleurs du genre aident à retrouver une personne sans lire.'},
                 {k: 'sticky', type: 'toggle', label: 'En-têtes', text: 'Les titres des colonnes restent en haut quand on fait défiler', why: 'Dans une longue liste, tu sais toujours quelle colonne est la naissance et laquelle est le décès.'},
             ]},
@@ -689,8 +689,9 @@
      * et les écrans dessinés avec les classes de l'app et tes données (la fiche ouverte, tes personnes, ton arbre, ton tableau
      * de bord tel qu'il s'est affiché). Rien n'y est cliquable : on choisit en cliquant la carte. */
     const SNAP = {}; // dernières vues de l'app (en mémoire seulement) : dash, fiche
+    let INERT = null; // une copie faite là ne recharge aucune image (ni carte, ni photo)
     function cleanClone(el) {
-        const c = el.cloneNode(true);
+        const c = (INERT ||= document.implementation.createHTMLDocument('')).importNode(el, true);
         unwrapIcons(c);
         c.querySelectorAll('.person-hero').forEach(undecorateHero);
         c.querySelectorAll('.lc-dz, .lc-journal, .lc-row-av, .lc-tree-sosa, script').forEach(x => x.remove());

@@ -570,7 +570,7 @@
     /* ── 🖨 Imprimer / PDF (L1 UI.openPrintDialog) et ⤓ Exporter ── */
     function dashSheetHtml(){
         const grid=$('#workspace .dashboard-grid');if(!grid)return '';
-        const c=grid.cloneNode(true);c.querySelectorAll('.dashboard-widget-tools, .dashboard-widget-back, button, select, input, .card-head .button, [data-rcl-host] .rcl-scope').forEach(x=>x.remove());
+        const c=grid.cloneNode(true);c.querySelectorAll('.dashboard-widget-tools, .dashboard-widget-back, .cjl-also, button, select, input, .card-head .button, [data-rcl-host] .rcl-scope').forEach(x=>x.remove());
         return c.innerHTML;
     }
     function dashTitle(){const ownTab=currentCustomTab();return ownTab?(ownTab.name||i18n('Mon onglet')):`${i18n('Tableau de bord')} — ${currentDashboardPage().name||i18n('Vue d’ensemble')}`;}
@@ -578,7 +578,7 @@
         const css=[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>`<link rel="stylesheet" href="${escapeHtml(l.href)}">`).join('');
         const f=currentFilter?`<p class="dash-print-filter">🔎 ${escapeHtml(filterText(currentFilter))}</p>`:'';
         const when=new Date().toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'});
-        return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapeHtml(dashTitle())}</title><base href="${escapeHtml(location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''))}">${css}<style>body{background:#fff;padding:0;margin:0}.dash-print{padding:10mm}.dash-print h1{font-size:20pt;margin:0 0 2mm}.dash-print .dash-print-when{color:#555;margin:0 0 6mm}.dash-print .dashboard-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:4mm}.dash-print .card{break-inside:avoid;page-break-inside:avoid;box-shadow:none}.dash-print .span-12{grid-column:span 12}.dash-print .span-9{grid-column:span 9}.dash-print .span-8{grid-column:span 8}.dash-print .span-6{grid-column:span 6}.dash-print .span-4{grid-column:span 4}.dash-print .span-3{grid-column:span 3}</style></head><body><main class="dash-print"><h1>${escapeHtml(dashTitle())}</h1><p class="dash-print-when">${escapeHtml(i18n('Bilan du {date}',{date:when}))}</p>${f}<div class="card-grid dashboard-grid">${dashSheetHtml()}</div></main></body></html>`;
+        return `<!doctype html><html lang="${escapeHtml(window.LCNDA_I18N?.lang||'fr')}"><head><meta charset="utf-8"><title>${escapeHtml(dashTitle())}</title><base href="${escapeHtml(location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''))}">${css}<style>body{background:#fff;padding:0;margin:0}.dash-print{padding:10mm}.dash-print h1{font-size:20pt;margin:0 0 2mm}.dash-print .dash-print-when{color:#555;margin:0 0 6mm}.dash-print .dashboard-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:4mm}.dash-print .card{break-inside:avoid;page-break-inside:avoid;box-shadow:none}.dash-print .span-12{grid-column:span 12}.dash-print .span-9{grid-column:span 9}.dash-print .span-8{grid-column:span 8}.dash-print .span-6{grid-column:span 6}.dash-print .span-4{grid-column:span 4}.dash-print .span-3{grid-column:span 3}</style></head><body><main class="dash-print"><h1>${escapeHtml(dashTitle())}</h1><p class="dash-print-when">${escapeHtml(i18n('Bilan du {date}',{date:when}))}</p>${f}<div class="card-grid dashboard-grid">${dashSheetHtml()}</div></main></body></html>`;
     }
     function dashPrint(){
         if(UI().openPrintDialog)return UI().openPrintDialog({title:dashTitle(),icon:'🖨',key:'dashboard',html:dashPrintDoc(),photos:false});
@@ -904,7 +904,7 @@
     },true);
     /** un bloc de fiche que le widget ne sait pas dessiner lui-même : pris dans la vraie fiche (app.js : personPageHtml) */
     function realPersonBlockBody(detail,key){
-        try{const html=window.LCNDA_APP.personPageHtml?.(detail);if(!html)return '';const box=document.createElement('div');box.innerHTML=html;const c=box.querySelector(`[data-pblock="${CSS.escape(key)}"]`);if(!c)return '';c.querySelectorAll('button, form, input, select, textarea').forEach(x=>x.remove());return (c.querySelector('.card-body')||c).innerHTML;}catch(_){return '';}
+        try{const html=window.LCNDA_APP.personPageHtml?.(detail);if(!html)return '';const box=document.createElement('div');box.innerHTML=html;const c=box.querySelector(`[data-pblock="${CSS.escape(key)}"], [data-ss-part="${CSS.escape(key)}"]`);if(!c)return '';c.querySelectorAll('button, form, input, select, textarea').forEach(x=>x.remove());return (c.querySelector('.card-body')||c).innerHTML;}catch(_){return '';}
     }
     function progressSentence(p){
         const n=(v,one,many)=>v?plural(Number(v),one,many):'';
@@ -1169,7 +1169,7 @@
     }
     function dashboardChangeRows(items,restore){
         if(!items.length)return empty(restore?'Aucune suppression récente.':'Aucune modification récente.',{icon:'🕘'});
-        return `<div class="dashboard-list">${items.map(row=>`<article class="dashboard-row"><div><strong>${escapeHtml(row.summary||row.action||'Modification')}</strong><small>${window.LCNDA_UI?.when?.(row.created_at)||escapeHtml(row.created_at||'')} · ${escapeHtml(row.entity_label||row.entity_type||'')}</small></div>${restore&&row.restore_available?`<button class="button small secondary" data-dashboard-restore="${row.id}">${i18n('Restaurer')}</button>`:restore&&row.restore_blocked?`<button class="button small secondary is-disabled" disabled title="${escapeHtml(row.restore_block_reason||'Restauration bloquée')}">${i18n('Restaurer')}</button>`:''}</article>`).join('')}</div>`;
+        return `<div class="dashboard-list">${items.map(row=>`<article class="dashboard-row"><div><strong>${escapeHtml(row.summary||row.action||'Modification')}</strong><small>${window.LCNDA_UI?.when?.(row.created_at)||escapeHtml(row.created_at||'')} · ${escapeHtml(row.entity_label||row.entity_type||'')}</small></div>${restore&&row.restore_available?`<button class="button small secondary" data-dashboard-restore="${row.id}">${row.action==='merge'?i18n('↶ Annuler la fusion'):i18n('Restaurer')}</button>`:restore&&row.restore_blocked?`<button class="button small secondary is-disabled" disabled title="${escapeHtml(row.restore_block_reason||'Restauration bloquée')}">${i18n('Restaurer')}</button>`:''}</article>`).join('')}</div>`;
     }
     function dashboardRandomPersonCard(index,person,spanClass,isSpecific=false,widgetId=''){
         const body=person?`<div class="dashboard-person">${window.LCNDA_UI?.avatarOn?.()?window.LCNDA_UI.avatar({...person,name:personName(person),photo:person.portrait?`media/${encodeURIComponent(person.portrait)}`:''},48):`<div class="avatar">${escapeHtml((person.first_name||person.last_name||'?').slice(0,2).toUpperCase())}</div>`}<div><h4>${escapeHtml(personName(person))}</h4><p>${escapeHtml(years(person))}</p>${person.surname_group?`<small>Groupe : ${escapeHtml(person.surname_group)}</small>`:''}</div></div>`:empty('Aucune personne disponible.',{icon:'👥'});

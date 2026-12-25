@@ -390,6 +390,8 @@ function precise_place_detail(PDO $pdo, string $key, int $radius = 30): array
  */
 function lcnda_net_guard(): void
 {
+    // 🔌 la fiche s’ouvre : rien ne part tout seul (app-fiche-lazy.js) ; la réponse dit qu’il faudrait Internet, le bloc propose alors son bouton
+    if (!empty($_SERVER['HTTP_X_LCNDA_LOCAL'])) { $GLOBALS['LCNDA_NET_WAIT'] = true; throw new RuntimeException(i18n_t('Rien n’a été demandé sur Internet.')); }
     if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { throw new RuntimeException(i18n_t('Mode consultation : rien n’est envoyé à un site extérieur.')); }
 }
 

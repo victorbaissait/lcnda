@@ -100,11 +100,15 @@ function mode_simple_data(PDO $pdo): array
     $families = [];
     foreach ($pdo->query('SELECT id, partner1_id, partner2_id FROM families ORDER BY id') as $f) {
         $a = (int) $f['partner1_id']; $b = (int) $f['partner2_id'];
-        $families[(int) $f['id']] = ['id' => (int) $f['id'], 'a' => isset($persons[$a]) ? $a : 0, 'b' => isset($persons[$b]) ? $b : 0, 'marr' => null, 'c' => []];
+        $families[(int) $f['id']] = ['id' => (int) $f['id'], 'a' => isset($persons[$a]) ? $a : 0, 'b' => isset($persons[$b]) ? $b : 0, 'marr' => null, 'c' => [], 'x' => []];
     }
-    foreach ($pdo->query('SELECT family_id, child_id FROM family_children ORDER BY family_id, COALESCE(position, 0), id') as $c) {
+    foreach ($pdo->query('SELECT family_id, child_id, relation_to_partner1, relation_to_partner2 FROM family_children ORDER BY family_id, COALESCE(position, 0), id') as $c) {
         $fid = (int) $c['family_id']; $cid = (int) $c['child_id'];
-        if (isset($families[$fid], $persons[$cid])) { $families[$fid]['c'][] = $cid; }
+        if (isset($families[$fid], $persons[$cid])) {
+            $families[$fid]['c'][] = $cid;
+            // [enfant, parent] par alliance ou d'accueil : de la famille, mais pas un ancêtre
+            foreach (['a' => 'relation_to_partner1', 'b' => 'relation_to_partner2'] as $side => $col) { if ($families[$fid][$side] && in_array((string) $c[$col], ['step', 'foster'], true)) { $families[$fid]['x'][] = [$cid, $families[$fid][$side]]; } }
+        }
     }
     $marr = $pdo->query("SELECT e.family_id, e.date_text, e.year, pl.name AS place, pl.country FROM events e JOIN event_types t ON t.id=e.event_type_id
         LEFT JOIN places pl ON pl.id=e.place_id WHERE e.family_id IS NOT NULL AND t.gedcom_tag IN ('MARR','MARC','MARB') ORDER BY CASE t.gedcom_tag WHEN 'MARR' THEN 0 ELSE 1 END, COALESCE(e.year, 9999), e.id");

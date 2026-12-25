@@ -160,10 +160,10 @@
         return {kept, left};
     }
     /** le sommaire (qui, quoi, quand) et la façon de rouvrir les parties */
-    function summaryText({title = '', entries = [], purpose = 'share', left = 0, parts = 0, format = 'zip', password = false, date = new Date()} = {}) {
+    function summaryText({title = '', entries = [], purpose = 'share', parts = 0, format = 'zip', password = false, date = new Date()} = {}) {
         const f = FMT[format] || FMT.zip, L = [];
         L.push(T('Sommaire — {t}', {t: title}), T('Archive faite avec LCNDA le {d}.', {d: date.toLocaleDateString('fr-FR')}), '');
-        if (purpose === 'share') L.push(T('Pour partager : les éléments confidentiels et ceux qui touchent une personne vivante n’y sont pas ({n} laissé(s) de côté).', {n: String(left)}), '');
+        if (purpose === 'share') L.push(T('Sans les personnes vivantes ni les fiches confidentielles.'), ''); // dans un fichier qui part : jamais le nombre retiré
         for (const e of entries) L.push(`- ${e.path}${e.title && e.title !== e.path ? ` — ${e.title}` : ''}${e.date ? ` (${e.date})` : ''}${e.persons?.length ? ` · ${e.persons.join(', ')}` : ''}`);
         if (parts > 1) L.push('', T('Cette archive est découpée en {n} parties ({x}.001, .002…). Mets-les toutes dans le même dossier, puis ouvre la première (.001) avec 7-Zip, Keka ou LCNDA : les parties se recollent toutes seules.', {n: String(parts), x: f.ext}));
         if (password) L.push('', T('Il faut le mot de passe pour l’ouvrir (il n’est écrit nulle part dans l’archive).'));

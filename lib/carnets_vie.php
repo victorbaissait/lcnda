@@ -33,6 +33,8 @@ const CV_CARNETS = ['maison', 'vehicules', 'cave', 'prets', 'materiel', 'demenag
     'palmares', 'scolaire', 'potager', 'plantes', 'peche', 'rando', 'bateau', 'bois', 'collections', 'instruments', 'ouvrages', 'voyages',
     'associations', 'journal'];
 /** confidentiels : chiffrés, jamais montrés en consultation ni aux invités, jamais exportés */
+/** ce que dit un carnet fermé ici, quand le mot de passe de secours l'ouvre (lib/carnets_secours.php) */
+const CV_FERME = 'Ce carnet est fermé : ouvre-le avec ton mot de passe de secours ou ta feuille (Réglages → Sauvegarde automatique). Rien n’est changé.';
 const CV_CONF = ['aidant', 'scolaire', 'comptes', 'journal'];
 /** partageables par fichier (et lisibles par un invité du réseau) */
 const CV_SHARE = ['vacances', 'planning'];
@@ -69,20 +71,19 @@ function cv_schema(PDO $pdo): void
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_cv_files_item ON cv_files(item_id, deleted)');
 }
 
-/* ═════════ le chiffrement (la clé locale de 🔑 Mes clés, jamais dans la base) ═════════ */
+/* ═════════ le chiffrement (la clé du carnet, sinon celle de l'ordinateur : lib/carnets_secours.php ; jamais dans la base) ═════════ */
+require_once __DIR__ . '/carnets_secours.php';
 function cv_seal(string $ad, string $plain): string
 {
-    require_once __DIR__ . '/mes_cles.php';
     if (!function_exists('sodium_crypto_aead_xchacha20poly1305_ietf_encrypt')) { throw new RuntimeException('Le chiffrement n’est pas disponible avec ce PHP : rien n’a été gardé.'); }
-    return mes_cles_seal('carnets-vie:' . $ad, $plain);
+    return csec_seal('carnets-vie:' . $ad, $plain);
 }
 /** null : illisible ici (base venue d'un autre ordinateur, ou clé locale disparue) */
 function cv_unseal(string $ad, string $sealed): ?string
 {
     if ($sealed === '') { return ''; }
-    require_once __DIR__ . '/mes_cles.php';
     if (!function_exists('sodium_crypto_aead_xchacha20poly1305_ietf_decrypt')) { return null; }
-    return mes_cles_open('carnets-vie:' . $ad, $sealed);
+    return csec_open('carnets-vie:' . $ad, $sealed);
 }
 
 /* ═════════ petites aides ═════════ */
@@ -217,7 +218,7 @@ function cv_get(PDO $pdo, array $q): array
         $r = cv_row($pdo, safe_int($q['id'] ?? 0));
         if (!$r || (string) $r['spot'] === '') { return ['spot' => null]; }
         $p = cv_unseal('spot:' . $r['carnet'], (string) $r['spot']); $d = $p !== null ? json_decode($p, true) : null;
-        if ($p === null) { throw new RuntimeException(i18n_t('Cette position a été chiffrée sur un autre ordinateur : elle ne se lit que là-bas.')); }
+        if ($p === null) { throw new RuntimeException(csec_ouvrable('carnets-vie:spot:' . $r['carnet'], (string) $r['spot']) ? i18n_t(CV_FERME) : i18n_t('Cette position a été chiffrée sur un autre ordinateur : elle ne se lit que là-bas.')); }
         return ['spot' => is_array($d) && isset($d['lat'], $d['lon']) ? ['lat' => (float) $d['lat'], 'lon' => (float) $d['lon']] : null];
     }
     $c = cv_carnet($q['carnet'] ?? '');
@@ -398,7 +399,7 @@ function cv_write(PDO $pdo, array $p): array
 /** 🔒 une ligne chiffrée avec la clé d'un autre ordinateur n'est jamais réécrite ici : l'écran la montre vide, l'enregistrer effacerait son contenu */
 function cv_readable(array $r): void
 {
-    if ((string) $r['sealed'] !== '' && cv_unseal((string) $r['carnet'], (string) $r['sealed']) === null) { throw new RuntimeException(i18n_t('Cette ligne a été chiffrée sur un autre ordinateur : elle ne se lit et ne se modifie que là-bas. Rien n’est changé.')); }
+    if ((string) $r['sealed'] !== '' && cv_unseal((string) $r['carnet'], (string) $r['sealed']) === null) { throw new RuntimeException(csec_ouvrable('carnets-vie:' . $r['carnet'], (string) $r['sealed']) ? i18n_t(CV_FERME) : i18n_t('Cette ligne a été chiffrée sur un autre ordinateur : elle ne se lit et ne se modifie que là-bas. Rien n’est changé.')); }
 }
 
 /** enregistrer une fiche, une entrée ou un rappel ; rend {id, prev} (prev : l'état d'avant, pour « ↶ Annuler » ; une position secrète
@@ -426,14 +427,14 @@ function cv_save(PDO $pdo, array $p): array
     $spot = $old ? (string) $old['spot'] : '';
     if (array_key_exists('spot', $p)) {
         $sp = $p['spot'];
-        if ($spot !== '' && cv_unseal('spot:' . $c, $spot) === null) { throw new RuntimeException(i18n_t('Cette position a été chiffrée sur un autre ordinateur : elle ne se lit et ne se change que là-bas. Rien n’est changé. Pour noter un autre endroit ici, ajoute un nouveau coin.')); } // 🔒 comme une ligne de carnet : jamais réécrite ici
+        if ($spot !== '' && cv_unseal('spot:' . $c, $spot) === null) { throw new RuntimeException(csec_ouvrable('carnets-vie:spot:' . $c, $spot) ? i18n_t(CV_FERME) : i18n_t('Cette position a été chiffrée sur un autre ordinateur : elle ne se lit et ne se change que là-bas. Rien n’est changé. Pour noter un autre endroit ici, ajoute un nouveau coin.')); } // 🔒 comme une ligne de carnet : jamais réécrite ici
         if ($sp === null || $sp === '' || $sp === false) { $spot = ''; }
         elseif (is_array($sp) && is_numeric($sp['lat'] ?? null) && is_numeric($sp['lon'] ?? null) && abs((float) $sp['lat']) <= 90 && abs((float) $sp['lon']) <= 180) {
             if ($c !== 'peche') { throw new RuntimeException('Seuls les coins de pêche et de cueillette ont une position secrète.'); }
             $spot = cv_seal('spot:' . $c, json_encode(['lat' => round((float) $sp['lat'], 6), 'lon' => round((float) $sp['lon'], 6)]));
         } else { throw new RuntimeException('Position impossible : une latitude et une longitude.'); }
-    } elseif ($old && $c === 'peche' && is_string($p['spot_was'] ?? null) && ($p['spot_was'] === '' || cv_unseal('spot:' . $c, $p['spot_was']) !== null || preg_match('/^[kf]1:[A-Za-z0-9+\/=]{40,}$/', $p['spot_was']))) {
-        $spot = $p['spot_was']; // ↶ Annuler : la position d'avant, remise telle quelle (même chiffrée sur un autre ordinateur, donc illisible ici)
+    } elseif ($old && $c === 'peche' && is_string($p['spot_was'] ?? null) && ($p['spot_was'] === '' || ($was = csec_remettre('carnets-vie:spot:' . $c, $p['spot_was'])) !== null)) {
+        $spot = $p['spot_was'] === '' ? '' : $was; // ↶ Annuler : la position d'avant, remise (telle quelle si elle est fermée ici)
     }
     $conf = cv_conf($c);
     $sealed = ''; $tStore = $title; $dStore = cv_json($data);

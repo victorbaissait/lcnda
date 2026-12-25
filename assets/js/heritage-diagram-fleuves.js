@@ -12,7 +12,7 @@
  *     les deux fabriqués par .github/workflows/fleuves-bassins.yml (scripts/fleuves-bassins/build.py), installés à la demande
  *     (📦 Installer, app-grands-packs.js ; lot L, version « telech-l-donnees »), puis servis à assets/data/<pack>.json.gz ;
  *   · ailleurs, pays par pays : OpenStreetMap, « © les contributeurs d’OpenStreetMap », ODbL 1.0 — les grands packs
- *     « tl-fleuves_osm_<pays> » (toute l'Europe, Maghreb, Amériques, Australie…), même fabrique (« quoi : osm », scripts/fleuves-bassins/osm.py) ;
+ *     « tl-fleuves_osm_<pays> » (le monde entier : la table MONDE ci-dessous, scripts/fleuves-bassins/lots.txt), même fabrique (« quoi : osm », scripts/fleuves-bassins/osm.py) ;
  *     bases dérivées, publiées elles aussi sous ODbL 1.0 ; plusieurs pays installés se dessinent ensemble (échelle « Ma région / un pays ») ;
  *     les pays de la famille proposés d'abord (api gp_fleuves_family : calculé sur la base locale, sans vivants ni fiches confidentielles) ;
  *     le dessin reste en SVG (export, 📐 atelier) : seulement les cours d'eau du cadre, la classe minimale selon l'étendue montrée
@@ -28,6 +28,73 @@
     'use strict';
     const root = typeof window !== 'undefined' ? window : globalThis;
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
+    /* 🌍 Le reste du monde (scripts/fleuves-bassins/lots.txt) : par continent, code → [nom, poids estimé du pack en octets, cadre o,s,e,n].
+     * Un groupe de pays (un seul extrait chez Geofabrik) = un seul pack. Lu aussi par app-grands-packs.js (nom, poids, liste). */
+    const MONDE = {
+        af: {eg: ['Égypte', 2000000, [24.7,21.9,36.9,31.7]], ly: ['Libye', 520000, [9.3,19.4,25.2,33.2]], mr: ['Mauritanie', 320000, [-17.1,14.7,-4.8,27.3]],
+            ml: ['Mali', 1200000, [-12.3,10.1,4.3,25]], bf: ['Burkina Faso', 1200000, [-5.6,9.4,2.4,15.1]], ne: ['Niger', 1000000, [0.1,11.6,16,23.6]],
+            td: ['Tchad', 1200000, [13.4,7.4,24,23.5]], ci: ['Côte d’Ivoire', 1300000, [-8.7,4.3,-2.5,10.8]], gn: ['Guinée', 1200000, [-15.1,7.2,-7.6,12.7]],
+            bj: ['Bénin', 910000, [0.7,6.2,3.9,12.4]], tg: ['Togo', 780000, [-0.1,6,1.8,11.2]], gw: ['Guinée-Bissau', 200000, [-16.8,10.9,-13.7,12.7]],
+            sl: ['Sierra Leone', 780000, [-13.3,6.9,-10.2,10]], lr: ['Liberia', 650000, [-11.6,4.3,-7.3,8.6]], cv: ['Cap-Vert', 130000, [-25.4,14.8,-22.6,17.1]],
+            gh: ['Ghana', 1300000, [-3.3,4.7,1.2,11.2]], ng: ['Nigeria', 7800000, [2.6,4.2,14.7,13.9]], cm: ['Cameroun', 2600000, [8.5,1.6,16.2,13.1]],
+            cf: ['République centrafricaine', 910000, [14.4,2.2,27.5,11]], ga: ['Gabon', 320000, [8.7,-4,14.5,2.3]], cg: ['Congo-Brazzaville', 520000, [11.1,-5.1,18.7,3.7]],
+            cd: ['Congo (RDC)', 5200000, [12.2,-13.4,31.3,5.4]], gq: ['Guinée équatoriale', 100000, [8.4,1,11.4,3.8]], st: ['Sao Tomé-et-Principe', 50000, [6.4,0.1,7.5,1.6]],
+            rw: ['Rwanda', 1000000, [28.8,-2.9,30.9,-1]], bi: ['Burundi', 780000, [29,-4.5,30.8,-2.3]], dj: ['Djibouti', 100000, [41.7,10.9,43.5,12.8]],
+            km: ['Comores', 100000, [43.2,-12.4,44.6,-11.4]], mu: ['Maurice', 200000, [57.3,-20.5,57.8,-19.9]], sc: ['Seychelles', 50000, [55.5,-4.7,55.6,-4.6]],
+            re: ['La Réunion', 460000, [55.2,-21.4,55.9,-20.8]], yt: ['Mayotte', 130000, [45,-13.1,45.3,-12.6]], et: ['Éthiopie', 2000000, [33,3.4,48,14.9]],
+            er: ['Érythrée', 160000, [36.4,12.3,43.2,18.1]], so: ['Somalie', 1600000, [40.9,-1.7,51.4,12]], sd: ['Soudan', 2000000, [21.8,8.6,38.7,22]],
+            ss: ['Soudan du Sud', 1300000, [24.1,3.4,35.3,12.3]], ke: ['Kenya', 3900000, [33.9,-4.7,41.9,5.5]], ug: ['Ouganda', 4600000, [29.5,-1.4,35,4.3]],
+            tz: ['Tanzanie', 8400000, [29.3,-11.8,40.5,-1]], mz: ['Mozambique', 3200000, [30.2,-26.9,40.9,-10.4]], mw: ['Malawi', 2200000, [32.6,-17.2,35.9,-9.4]],
+            zm: ['Zambie', 3600000, [21.9,-18.1,33.7,-8.1]], zw: ['Zimbabwe', 1300000, [25.2,-22.5,33.1,-15.6]], bw: ['Botswana', 910000, [19.9,-26.9,29.4,-17.7]],
+            na: ['Namibie', 650000, [11.7,-29,25.3,-16.9]], za: ['Afrique du Sud et Lesotho', 5800000, [16.4,-34.9,32.9,-22.1]], sz: ['Eswatini', 200000, [30.7,-27.4,32.2,-25.7]],
+            ao: ['Angola', 1300000, [11.7,-18.1,24.1,-4.4]], sh: ['Sainte-Hélène', 50000, [-14.5,-40.4,-5.6,-7.8]], ic: ['Îles Canaries', 650000, [-18.2,27.6,-13.3,29.5]]},
+        as: {sy: ['Syrie', 1200000, [35.7,32.3,42.4,37.3]], jo: ['Jordanie', 520000, [34.9,29.1,39.3,33.4]], il: ['Israël et Palestine', 1700000, [34.2,29.4,35.9,33.4]],
+            iq: ['Irak', 1600000, [38.7,29,48.6,37.4]], sa: ['Pays du Golfe (Arabie saoudite, Émirats, Koweït, Bahreïn, Qatar, Oman)', 3400000, [34.5,16.3,59.9,32.2]],
+            ye: ['Yémen', 650000, [42.5,12.3,54.6,19]], ir: ['Iran', 3200000, [44,25.1,63.4,39.8]], kh: ['Cambodge', 650000, [102.3,10.4,107.7,14.8]],
+            la: ['Laos', 650000, [100.1,13.9,107.7,22.5]], th: ['Thaïlande', 4600000, [97.4,5.6,105.7,20.5]], mm: ['Myanmar (Birmanie)', 2000000, [92.1,9.9,101.2,28.6]],
+            my: ['Malaisie, Singapour et Brunei', 3900000, [99.6,0.8,119.3,7.4]], id: ['Indonésie', 21000000, [95.2,-11,141,5.9]], ph: ['Philippines', 6500000, [117,5,126.6,20.8]],
+            tl: ['Timor oriental', 200000, [124,-9.6,127.3,-8.1]], in: ['Inde', 20000000, [68.1,6.7,97.4,35.5]], pk: ['Pakistan', 2000000, [60.8,23.8,77.1,37.1]],
+            af: ['Afghanistan', 2000000, [60.4,29.3,74.9,38.5]], bd: ['Bangladesh', 4600000, [88,20.7,92.7,26.6]], np: ['Népal', 2000000, [80,26.3,88.2,30.4]],
+            bt: ['Bhoutan', 260000, [88.7,26.7,92.1,28.4]], lk: ['Sri Lanka', 1300000, [79.7,5.9,81.9,9.9]], mv: ['Maldives', 50000, [73.4,3.2,73.6,4.2]],
+            kz: ['Kazakhstan', 2600000, [46.6,40.6,87.4,55.4]], kg: ['Kirghizstan', 650000, [69.2,39.2,80.3,43.3]], uz: ['Ouzbékistan', 2000000, [55.9,37.1,73.2,45.6]],
+            tj: ['Tadjikistan', 520000, [67.3,36.6,75.2,41.1]], tm: ['Turkménistan', 320000, [52.4,35.1,66.7,42.8]], mn: ['Mongolie', 650000, [87.7,41.5,119.9,52.2]],
+            cn: ['Chine', 18000000, [73.6,18.2,134.8,53.6]], jp: ['Japon', 30000000, [123.8,24.2,145.9,45.6]], kr: ['Corée du Sud', 3200000, [126.1,33.2,131,38.7]],
+            kp: ['Corée du Nord', 650000, [124.3,37.7,130.7,43]], tw: ['Taïwan', 3900000, [118.4,21.9,122,25.3]]},
+        eu: {gg: ['Jersey et Guernesey', 78000, [-2.7,49.1,-1.9,49.8]]},
+        na: {gp: ['Guadeloupe', 320000, [-61.85,15.8,-60.95,16.55]], mq: ['Martinique', 260000, [-61.25,14.35,-60.8,14.9]],
+            ht: ['Haïti et République dominicaine', 1200000, [-74.5,17.4,-68.3,20.1]], cu: ['Cuba', 650000, [-84.9,19.8,-74.1,23.2]], jm: ['Jamaïque', 130000, [-78.3,17.7,-76.2,18.6]],
+            bs: ['Bahamas', 130000, [-78.8,20.9,-72.9,27]], bz: ['Belize', 130000, [-89.3,15.8,-87.8,18.5]], gt: ['Guatemala', 520000, [-92.3,13.7,-88.2,17.9]],
+            hn: ['Honduras', 520000, [-89.4,12.9,-83.1,16.5]], sv: ['Salvador', 260000, [-90.2,13.1,-87.7,14.5]], ni: ['Nicaragua', 520000, [-87.7,10.7,-83.1,15]],
+            cr: ['Costa Rica', 520000, [-86,8,-82.5,11.2]], pa: ['Panama', 390000, [-83.1,7.2,-77.2,9.6]], gl: ['Groenland', 520000, [-72.8,59.8,-11.4,83.6]]},
+        sa: {gf: ['Guyane', 130000, [-54.7,2.1,-51.6,5.8]], co: ['Colombie', 3900000, [-79.1,-4.3,-66.8,12.5]], ve: ['Venezuela', 1300000, [-73.4,0.6,-59.8,12.2]],
+            pe: ['Pérou', 2600000, [-81.4,-18.4,-68.6,0]], ec: ['Équateur', 1600000, [-91.7,-5,-75.2,1.5]], bo: ['Bolivie', 2000000, [-69.7,-22.9,-57.5,-9.7]],
+            py: ['Paraguay', 650000, [-62.7,-27.6,-54.2,-19.2]], uy: ['Uruguay', 520000, [-58.5,-35,-53.1,-30.1]], gy: ['Guyana', 130000, [-61.4,1.2,-56.4,8.6]],
+            sr: ['Suriname', 160000, [-58.1,1.8,-53.9,6]], fk: ['Îles Malouines', 50000, [-61.5,-52.5,-57.6,-50.9]]},
+        oc: {nz: ['Nouvelle-Zélande', 4600000, [166,-47.5,179,-34]], pg: ['Papouasie-Nouvelle-Guinée', 520000, [140.8,-11.6,156,-1.5]],
+            nc: ['Nouvelle-Calédonie', 260000, [159.9,-22.7,168.2,-19.3]], pf: ['Polynésie française', 130000, [-154.8,-28,-134.3,-7.8]],
+            wf: ['Wallis-et-Futuna', 50000, [-178.3,-14.4,-176,-13.1]], fj: ['Fidji', 200000, [176.8,-19.3,180,-16]], sb: ['Îles Salomon', 100000, [155.8,-11.8,167,-6.6]],
+            vu: ['Vanuatu', 78000, [166.5,-20.2,169.9,-13.9]], ws: ['Samoa', 50000, [-172.8,-14.1,-171.4,-13.4]], as: ['Samoa américaines, Guam et Mariannes', 50000, [-171,-14.6,-168,-11]],
+            to: ['Tonga', 50000, [-176,-22,-173.5,-15.5]], ki: ['Kiribati', 50000, [169,-5,180,5]], ck: ['Îles Cook', 50000, [-166,-22,-157,-8.9]],
+            nu: ['Niue', 50000, [-170,-19.2,-169.7,-18.9]], tk: ['Tokelau', 50000, [-172.6,-9.5,-171,-8.5]], tv: ['Tuvalu', 50000, [176,-10.8,179.9,-5.6]],
+            nr: ['Nauru', 50000, [166.8,-0.6,167,-0.4]], pw: ['Palaos', 50000, [131,2.8,134.8,8.2]], fm: ['Micronésie', 50000, [138,1,163.1,10.1]],
+            mh: ['Îles Marshall', 50000, [160,4.5,172.5,14.8]], pn: ['Îles Pitcairn', 50000, [-130.8,-25.1,-124.7,-23.9]]},
+    };
+    /** les codes sans pack à eux → le pack qui les contient */
+    const INCLUS = {sm: 'it', va: 'it', gm: 'sn', do: 'ht', sg: 'my', bn: 'my', ps: 'il', ae: 'sa', bh: 'sa', kw: 'sa', om: 'sa', qa: 'sa', ls: 'za', je: 'gg', eh: 'ma', hk: 'cn', mo: 'cn', gu: 'as', mp: 'as'};
+    // les packs d’avant : leur continent (les autres sont en Europe)
+    const CONT_AVANT = {dz: 'af', ma: 'af', tn: 'af', mg: 'af', sn: 'af', lb: 'as', vn: 'as', ca: 'na', us: 'na', mx: 'na', ar: 'sa', cl: 'sa', br: 'sa', au: 'oc'};
+    const CONTINENTS = {af: 'Afrique', na: 'Amérique du Nord', sa: 'Amérique du Sud', as: 'Asie', eu: 'Europe', oc: 'Océanie'};
+    const NEUFS = {}; Object.entries(MONDE).forEach(([k, l]) => Object.entries(l).forEach(([cc, v]) => { NEUFS[cc] = {nom: v[0], poids: v[1], box: v[2], cont: k}; }));
+    const GROUPES = ['il', 'my', 'sa', 'za', 'gg', 'ht', 'as'];
+    const tr = k => root.LCNDA_I18N?.t?.(k) ?? k;
+    let dn = null;
+    /** le nom d’un pays dans la langue de l’app (un nouveau pays seul : la liste du navigateur ; un groupe : notre phrase) */
+    const paysNom = (cc, fr) => {
+        const n = NEUFS[cc], lang = root.LCNDA_I18N?.lang || 'fr';
+        if (!n || lang === 'fr' || GROUPES.includes(cc)) return tr(fr || n?.nom || cc.toUpperCase());
+        try { if (!dn || dn.lang !== lang) dn = {lang, of: new Intl.DisplayNames([lang, 'fr'], {type: 'region'})}; return dn.of.of(cc.toUpperCase()) || n.nom; } catch (_) { return n.nom; }
+    };
+    ext.fleuvesMonde = {neufs: NEUFS, inclus: INCLUS, continents: CONTINENTS, nom: paysNom, contDe: cc => NEUFS[cc]?.cont || CONT_AVANT[cc] || 'eu'};
     const P2 = ext.diagramCartesPlus2, LD = ext.diagramLoinDe; if (!P2 || !LD?.kit) return;
     const {T, esc, num, clamp, r1, r2, str, C, pl, fold, bindGo, i18n, A, DR, GC, color, REC} = P2.H;
     const fmt = n => Number(n || 0).toLocaleString('fr-FR');
@@ -49,10 +116,11 @@
         no: ['Norvège', [4.5, 57.9, 31.2, 71.2]], rs: ['Serbie', [18.8, 42.2, 23.1, 46.2]], sk: ['Slovaquie', [16.8, 47.7, 22.6, 49.7]], si: ['Slovénie', [13.3, 45.4, 16.6, 46.9]],
         se: ['Suède', [10.9, 55.3, 24.2, 69.1]], ge: ['Géorgie', [40, 41, 46.8, 43.6]], am: ['Arménie', [43.4, 38.8, 46.6, 41.3]], az: ['Azerbaïdjan', [44.7, 38.4, 50.4, 41.9]],
         ru: ['Russie d’Europe', [19.6, 41.1, 66, 70]], dz: ['Algérie', [-8.7, 19, 12, 37.1]], ma: ['Maroc', [-13.2, 27.6, -1, 35.9]], tn: ['Tunisie', [7.5, 30.2, 11.6, 37.4]],
-        lb: ['Liban', [35.1, 33.05, 36.65, 34.7]], vn: ['Viêt Nam', [102.1, 8.4, 109.5, 23.4]], sn: ['Sénégal', [-17.6, 12.3, -11.3, 16.7]], mg: ['Madagascar', [43.2, -25.7, 50.5, -11.9]],
+        lb: ['Liban', [35.1, 33.05, 36.65, 34.7]], vn: ['Viêt Nam', [102.1, 8.4, 109.5, 23.4]], sn: ['Sénégal et Gambie', [-17.6, 12.3, -11.3, 16.7]], mg: ['Madagascar', [43.2, -25.7, 50.5, -11.9]],
         ca: ['Canada', [-141, 41.7, -52.6, 70]], us: ['États-Unis', [-125, 24.5, -66.9, 49.4]], ar: ['Argentine', [-73.6, -55.1, -53.6, -21.8]], cl: ['Chili', [-75.7, -56, -66.4, -17.5]],
         mx: ['Mexique', [-117.2, 14.5, -86.7, 32.7]], br: ['Brésil', [-74, -33.8, -34.8, 5.3]], au: ['Australie', [113, -43.7, 153.7, -10.6]]};
-    const OSM_ALIAS = {sm: 'it', va: 'it'}; // Saint-Marin, le Vatican : dans le pack de l'Italie
+    Object.entries(NEUFS).forEach(([cc, n]) => { OSM[cc] = [n.nom, n.box]; });
+    const OSM_ALIAS = INCLUS; // Saint-Marin, le Vatican : dans le pack de l'Italie ; la Gambie : avec le Sénégal…
     const OSM_ID = cc => 'tl-fleuves_osm_' + cc;
     const boxHit = (a, b) => !!a && !!b && a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
     const inBox = (b, x, y) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
@@ -343,17 +411,67 @@
         [...n.entries()].sort((a, b) => b[1] - a[1]).forEach(([cc]) => add(cc));
         return out;
     }
-    /** 🗺 les rivières de chaque pays (OpenStreetMap) : les pays de la famille d'abord, avec « 📦 Installer (≈ N Mo) » ; les autres repliés */
+    /** la recherche gardée quand le dessin se refait (les listes ouvertes, l’app s’en souvient déjà : app-ui.js) */
+    const VUE = {q: ''};
+    /** 🗺 les rivières de chaque pays (OpenStreetMap) : les pays de la famille d'abord, avec « 📦 Installer (≈ N Mo) » ; les autres repliés,
+     *  rangés par continent, avec une recherche. Rien n’est lu sur Internet avant un clic. */
     function osmOfferHtml(spec) {
         const GP = ext.grandsPacks; if (kiosk() || !GP?.offerHtml) return '';
-        const inst = DATA.get('inst')?.data || [], fam = famCcOf(spec).filter(cc => OSM[cc]), name = cc => i18n(OSM[cc][0]);
-        const item = (cc, pc) => `<li data-fb-osm-cc="${cc}"><b>${esc(name(cc))}</b> ${inst.includes(OSM_ID(cc)) ? `<span class="ui-badge">✓ ${esc(i18n('installé'))}</span>` : GP.offerHtml([OSM_ID(cc)])}${pc ? pcLine('toutes les rivières du pays', 'fichier plus gros') : ''}</li>`;
-        const rest = Object.keys(OSM).filter(cc => !fam.includes(cc)).sort((a, b) => name(a).localeCompare(name(b), 'fr'));
+        const inst = DATA.get('inst')?.data || [], fam = famCcOf(spec).filter(cc => OSM[cc]), name = cc => paysNom(cc, OSM[cc][0]);
+        // (pour la recherche : les noms des pays réunis dans un groupe, « Gambie », « Qatar »…)
+        const regionNom = k => { try { return new Intl.DisplayNames([root.LCNDA_I18N?.lang || 'fr', 'fr'], {type: 'region'}).of(k.toUpperCase()); } catch (_) { return k; } };
+        const noms = cc => fold([name(cc), OSM[cc][0], ...Object.keys(INCLUS).filter(k => INCLUS[k] === cc).map(regionNom)].join(' '));
+        const item = (cc, pc) => `<li data-fb-osm-cc="${cc}" data-fb-k="${esc(noms(cc))}"><b>${esc(name(cc))}</b> ${inst.includes(OSM_ID(cc)) ? `<span class="ui-badge">✓ ${esc(i18n('installé'))}</span>` : `<span data-fb-off="${cc}">${GP.offerHtml([OSM_ID(cc)])}</span>`}${pc ? pcLine('toutes les rivières du pays', 'fichier plus gros') : ''}</li>`;
+        const rest = Object.keys(OSM).filter(cc => !fam.includes(cc)).sort((a, b) => name(a).localeCompare(name(b), root.LCNDA_I18N?.lang || 'fr'));
+        const conts = Object.entries(CONTINENTS).map(([k, label]) => ({k, label: i18n(label), list: rest.filter(cc => ext.fleuvesMonde.contDe(cc) === k)}))
+            .filter(c => c.list.length).sort((a, b) => a.label.localeCompare(b.label));
         return `<div class="fb-offer fb-osm" data-fb-osm-offer><b>🗺 ${esc(i18n('Les rivières de chaque pays (OpenStreetMap)'))}</b>`
             + (famCcOf(spec).includes('fr') ? `<p class="muted"><small>${esc(i18n('La France garde la BD TOPAGE (plus précise).'))}</small></p>` : '')
             + (fam.length ? `<p class="muted">${esc(i18n('Les pays de ta famille d’abord :'))}</p><ul class="fb-osm-list">${fam.map(cc => item(cc, true)).join('')}</ul>` : '')
-            + `<details class="fb-osm-more"><summary>🌍 ${esc(i18n('Autres pays ({n}) ▸', {n: rest.length}))}</summary>${pcLine('toutes les rivières du pays', 'fichier plus gros')}<ul class="fb-osm-list">${rest.map(cc => item(cc, false)).join('')}</ul></details>`
+            + `<details class="fb-osm-more"${VUE.q ? ' open' : ''}><summary>🌍 ${esc(i18n('Autres pays ({n}) ▸', {n: rest.length}))}</summary>${pcLine('toutes les rivières du pays', 'fichier plus gros')}`
+            + `<div class="fb-osm-tools"><input type="search" data-fb-osm-q value="${esc(VUE.q)}" placeholder="${esc(i18n('Chercher un pays…'))}" aria-label="${esc(i18n('Chercher un pays…'))}">`
+            + `<button type="button" class="button small secondary" data-fb-osm-ready>🔎 ${esc(i18n('Voir lesquels sont prêts'))}</button></div>`
+            + conts.map(c => `<details class="fb-osm-cont" data-fb-cont="${c.k}"><summary>${esc(c.label)} (${c.list.length})</summary>`
+                + `<p class="fb-osm-all"><button type="button" class="button small secondary" data-fb-osm-all="${c.k}"></button></p><ul class="fb-osm-list">${c.list.map(cc => item(cc, false)).join('')}</ul></details>`).join('')
+            + `<p class="muted" data-fb-osm-none hidden>${esc(i18n('Aucun résultat.'))}</p></details>`
             + `<p class="muted"><small>${link('© les contributeurs d’OpenStreetMap', SRC.osm.url)} · ${link('ODbL 1.0', SRC.osm.lic)} — ${esc(i18n('base dérivée, publiée sous la même licence ; plusieurs pays installés se dessinent ensemble.'))}</small></p></div>`;
+    }
+    /** ce qui se met à jour sans redessiner : les pays pas encore fabriqués (si le sommaire a été lu), « Tout ce continent », la recherche */
+    function paintOffer(host) {
+        const box = host?.querySelector?.('[data-fb-osm-offer]'), GP = ext.grandsPacks; if (!box || !GP) return;
+        const known = GP.known?.() || null, inst = DATA.get('inst')?.data || [];
+        if (known) box.querySelectorAll('[data-fb-off]').forEach(el => {
+            const id = OSM_ID(el.dataset.fbOff);
+            el.innerHTML = known.packs?.[id] ? GP.offerHtml([id]) : `<span class="muted">${esc(i18n('Pas encore en ligne'))}</span>`;
+        });
+        box.querySelectorAll('[data-fb-osm-all]').forEach(b => {
+            const ids = [...b.closest('[data-fb-cont]').querySelectorAll('li[data-fb-osm-cc]')].map(li => OSM_ID(li.dataset.fbOsmCc))
+                .filter(id => !inst.includes(id) && (!known || known.packs?.[id]));
+            const size = ids.reduce((n, id) => n + (known?.packs?.[id]?.size || GP.approx(id)), 0);
+            b.hidden = !ids.length; b.dataset.fbIds = ids.join(',');
+            b.textContent = '📦 ' + i18n('Tout ce continent (≈ {s})', {s: GP.fmtSize(size)});
+        });
+        const q = fold(VUE.q).trim(); let any = false;
+        box.querySelectorAll('[data-fb-cont]').forEach(d => {
+            let hit = 0;
+            d.querySelectorAll('li[data-fb-osm-cc]').forEach(li => { const ok = !q || li.dataset.fbK.includes(q); li.hidden = !ok; if (ok) hit++; });
+            d.hidden = !hit; any = any || !!hit;
+            // en cherchant, les continents qui ont un résultat s’ouvrent ; la recherche effacée, ils reviennent comme avant
+            if (q) { d.dataset.fbAvant ??= d.open ? '1' : ''; d.open = !!hit; } else if (d.dataset.fbAvant !== undefined) { d.open = !!d.dataset.fbAvant; delete d.dataset.fbAvant; }
+        });
+        const none = box.querySelector('[data-fb-osm-none]'); if (none) none.hidden = any;
+    }
+    if (typeof root.document?.addEventListener === 'function') {
+        const D = root.document;
+        D.addEventListener('input', e => { const i = e.target?.closest?.('[data-fb-osm-q]'); if (!i) return; e.stopPropagation(); VUE.q = i.value; paintOffer(i.closest('[data-fb-note]')); }, true);
+        D.addEventListener('change', e => { if (e.target?.closest?.('[data-fb-osm-q]')) e.stopPropagation(); }, true);
+        D.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target?.closest?.('[data-fb-osm-q]')) e.preventDefault(); }, true); // Entrée n’enregistre pas le diagramme
+        D.addEventListener('click', e => {
+            const b = e.target?.closest?.('[data-fb-osm-ready], [data-fb-osm-all]'), GP = ext.grandsPacks; if (!b || !GP) return;
+            e.preventDefault(); const host = b.closest('[data-fb-note]'); b.disabled = true;
+            (b.dataset.fbOsmAll ? GP.installReady(String(b.dataset.fbIds || '').split(',').filter(Boolean)) : GP.check()).then(() => { if (host?.isConnected) paintOffer(host); })
+                .finally(() => { if (b.isConnected) b.disabled = false; });
+        });
     }
     function noteHtml(spec) {
         const o = spec.o || {}, scale = o.scale === 'monde' ? 'monde' : o.scale === 'region' ? 'region' : 'fr', RV = riversOf(scale, boxOf({...o, scale}, famOf(spec))), R = RV.R;
@@ -367,9 +485,9 @@
     function afterDraw(prev, api) {
         P2.H.afterDraw(prev, api);
         try { if (api?.spec?.()?.kind !== KIND) return; layoutButton(prev, api);
-            const host = prev?.parentElement; if (host) { host.querySelector(':scope > [data-fb-note]')?.remove(); const d = document.createElement('div'); d.className = 'fb-note'; d.dataset.fbNote = '1'; d.innerHTML = noteHtml(api.spec()); prev.after(d);
+            const host = prev?.parentElement; if (host) { host.querySelector(':scope > [data-fb-note]')?.remove(); const d = document.createElement('div'); d.className = 'fb-note'; d.dataset.fbNote = '1'; d.innerHTML = noteHtml(api.spec()); prev.after(d); paintOffer(d);
                 // 🗺 les pays de la famille pas encore lus (base locale) : la note est refaite dès qu'ils le sont
-                if (api.spec().o?.scale === 'region' && !kiosk() && !('data' in (DATA.get('famcc') || {}))) { famCountries(); DATA.get('famcc')?.promise?.then(() => { if (d.isConnected) d.innerHTML = noteHtml(api.spec()); }); } }
+                if (api.spec().o?.scale === 'region' && !kiosk() && !('data' in (DATA.get('famcc') || {}))) { famCountries(); DATA.get('famcc')?.promise?.then(() => { if (d.isConnected) { d.innerHTML = noteHtml(api.spec()); paintOffer(d); } }); } }
         } catch (_) {}
         if (kiosk()) return; // 💾 les derniers choix d'allure, pour les prochaines cartes
         try { const o = api.spec().o || {}, keep = {}; STYLE_KEYS.forEach(k => { if (o[k] !== undefined && o[k] !== '') keep[k] = o[k]; }); localStorage.setItem(LS_KEY, JSON.stringify(keep)); } catch (_) {}
@@ -449,7 +567,7 @@
             C('scale', 'Échelle', 'select', {choices: [['', 'France'], ['region', 'Ma région / un pays'], ['monde', 'Monde (grands bassins)']]}),
             PC('scale', {'': ['les six grands bassins', 'la famille partie au loin n’y est pas'], region: ['les rivières du coin, jusqu’aux affluents', 'les bassins voisins coupés au bord'], monde: ['les grands bassins de la Terre', 'seulement les grands fleuves']}),
             // 🗺 un pays (ses rivières OpenStreetMap une fois installées ; la France : BD TOPAGE)
-            C('pays', 'Pays', 'select', {choices: [['', 'Autour des lieux de la famille'], ['fr', 'France'], ...Object.entries(OSM).sort((a, b) => a[1][0].localeCompare(b[1][0], 'fr')).map(([cc, [nm]]) => [cc, nm])], when: s => s.o?.scale === 'region'}),
+            C('pays', 'Pays', 'select', {choices: [['', 'Autour des lieux de la famille'], ['fr', 'France'], ...Object.entries(OSM).map(([cc, v]) => [cc, [paysNom(cc, v[0]), v[1]]]).sort((a, b) => a[1][0].localeCompare(b[1][0], 'fr')).map(([cc, [nm]]) => [cc, nm])], when: s => s.o?.scale === 'region'}),
             C('famColor', 'Couleur des lieux de la famille', 'color', {def: '#ffffff', when: s => s.o?.showFam !== false}),
             C('labelsN', 'Noms de lieux écrits', 'range', {min: 0, max: 30, step: 1, def: 8, when: s => s.o?.showFam !== false}),
             C('showPanel', '👪 Ma famille par bassin', 'check', {def: true}), C('showJobs', '🚣 Les métiers de l’eau', 'check', {def: true}),
@@ -500,7 +618,9 @@
         const css = `.fb-note{margin:6px 0 0;overflow-wrap:anywhere}.fb-note .fb-src{font-size:.85em;margin:0 0 4px}.fb-note .fb-offer{border:2px solid var(--ink,#111);border-radius:0;padding:6px 8px;background:var(--white,#fff);box-shadow:3px 3px 0 var(--blue,#2b59c3);max-width:100%;margin:6px 0;box-sizing:border-box}
 .fb-osm-list{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:4px}.fb-osm-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}.fb-osm-list li .fb-pc{flex-basis:100%}
 .fb-osm-more>summary{cursor:pointer;font-weight:700;margin:4px 0}.fb-osm-more .fb-osm-list{max-height:16em;overflow:auto}
-[data-theme="dark"] .fb-note .fb-offer{background:var(--card-bg,#1c1f24)}.fb-pc{display:block}`;
+.fb-osm-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fb-osm-tools input{flex:1 1 14em;min-width:0;border-radius:0}
+.fb-osm-cont{margin:4px 0;border-top:1px solid var(--line-color,#111);padding-top:4px}.fb-osm-cont>summary{cursor:pointer;font-weight:700}.fb-osm-all{margin:8px 0}
+.fb-pc{display:block}`;
         const put = () => { if (document.getElementById('fb-css') || !document.head) return; const st = document.createElement('style'); st.id = 'fb-css'; st.textContent = css; document.head.appendChild(st); };
         if (document.head) put(); else document.addEventListener?.('DOMContentLoaded', put);
     }

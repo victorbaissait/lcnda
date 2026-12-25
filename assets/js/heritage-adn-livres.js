@@ -120,11 +120,11 @@
     const UI = () => root.LCNDA_UI || {};
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    const api = (a, q) => A().api(a, q);
+    const api = (a, q, o) => A().api(a, q, o);
     const post = async body => { const r = await A().api('adn_livres_write', {}, {method: 'POST', body}); return r?.result || r; };
     const toast = (m, k) => A().toast?.(m, k);
     const KEY = 'genealogie-adn-livres';
-    const DEF = {ancien: true, livres: true, auto: true};
+    const DEF = {ancien: true, livres: true, auto: false};
     const settings = () => { try { return {...DEF, ...(JSON.parse(localStorage.getItem(KEY) || '{}') || {})}; } catch (_) { return {...DEF}; } };
     const saveSettings = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} };
     const TAB = ['adn_livres', '25p', '🦴 ADN ancien · 📚 Auteurs'], BLOCK = ['adn_livres', '📚 Ses livres ?'];
@@ -246,13 +246,13 @@
         own.innerHTML = html;
         const card = own.closest('.card'); if (card) card.hidden = !html;
     }
-    async function lookup(pid, {fresh = false, cachedOnly = false} = {}) {
-        const res = await api('adn_livres', {person_id: pid, op: cachedOnly ? 'cached' : 'lookup', ...(fresh ? {fresh: 1} : {})});
+    async function lookup(pid, {fresh = false, cachedOnly = false, explicit = false} = {}) {
+        const res = await api('adn_livres', {person_id: pid, op: cachedOnly ? 'cached' : 'lookup', ...(fresh ? {fresh: 1} : {})}, ...(explicit ? [{lcExplicit: true}] : []));
         LIVES.set(pid, res); return res;
     }
     async function fillBooks(pid) {
         const s = settings(); if (!s.livres) return;
-        try { await lookup(pid, {cachedOnly: !s.auto}); } catch (_) { return; }
+        try { await lookup(pid); } catch (_) { return; } // « auto » éteint : la demande reste sur place et le bloc propose son bouton (app-fiche-lazy.js)
         placeBooks(pid);
     }
     const refreshAll = pid => { placeBooks(pid); document.querySelectorAll(`[data-adnl-batch-list] [data-adnl-pid="${pid}"]`).forEach(el => { const res = LIVES.get(pid); const c = res && res.candidates.find(x => x.ark === el.dataset.adnlCand); if (c) el.outerHTML = c.verdict === 'no' ? '' : candHtml(res, c, {withName: true}); }); };
@@ -333,7 +333,7 @@
         const p = Q.list[Q.i++];
         let wait = Q.gap;
         try {
-            const res = await lookup(p.id, {cachedOnly: p.searched});
+            const res = await lookup(p.id, {cachedOnly: p.searched, explicit: true});
             if (p.searched) wait = 50; // déjà demandé : rien ne part sur le réseau
             if (shown(res).length) Q.found.push(p.id);
             Q.err = '';
@@ -403,7 +403,7 @@
                 <section class="card"><h3>${esc(T('Montrer'))}</h3>
                     ${tg('ancien', '🦴 Les ancêtres très anciens de ta lignée', 'Dans le bloc « 🧬 ADN » de la fiche et dans « 🌳 Lignées Y, mt et X », quand un test a un haplogroupe.')}
                     ${tg('livres', '📚 Ton ancêtre a peut-être écrit un livre', 'Sur la fiche d’un ancêtre mort, et « Chercher mes ancêtres auteurs » dans « 🌍 Où chercher ? ».')}
-                    <div ${s.livres ? '' : 'hidden'}>${tg('auto', 'Demander à la BnF quand j’ouvre une fiche', 'Éteint : seulement ce qui a déjà été cherché (par « Chercher mes ancêtres auteurs »).')}</div>
+                    <div ${s.livres ? '' : 'hidden'}>${tg('auto', 'Demander à la BnF quand j’ouvre une fiche', 'Éteint : rien n’est demandé sans toi, la fiche propose un bouton.')}</div>
                 </section>
                 <section class="card"><h3>${esc(T('À propos des données'))}</h3>${about}</section></section>`;
         };
@@ -437,7 +437,7 @@
             host.innerHTML = `<div class="adnl-anc">${mapHtml({origin: {lat, lon, name: pl.name || ''}, list})}<ol class="adnl-list">${list.map((r, i) => rowLi({...r, mtRaw: [r.y && 'Y ' + r.y, r.mtRaw && 'mt ' + r.mtRaw].filter(Boolean).join(' · ')}, 'mt', i)).join('')}</ol>${sourceLine(D)}</div>`; }});
     ds({id: 'bnf_auteur', icon: '📚', label: 'A-t-il écrit un livre ? (BnF)', group: 'Chercher', needs: ['person'], installed: () => true,
         run: async (ctx, host) => { const pid = pidOf(ctx); if (!pid) return nothing(host, T('Choisis une personne.'));
-            const res = await lookup(pid);
+            const res = await lookup(pid, {explicit: true});
             if (!res.eligible) return nothing(host, T(res.reason === 'living' ? 'On ne cherche jamais une personne peut-être vivante.' : res.reason === 'private' ? 'Fiche confidentielle : rien n’est demandé.' : 'Il faut son prénom, son nom et son année de naissance.'));
             const html = booksHtml(res);
             host.innerHTML = html ? `<div class="adnl-books">${html}</div>` : `${window.LCNDA_APP.empty(T('Aucun auteur de ce nom, né en {y}, à la BnF.', {y: res.person.birth}))}`; }});
